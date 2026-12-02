@@ -29,6 +29,9 @@ const { config: C } = require('../js/net-protocol.js');
       const read = gamepad.read;
       input.suspended = false; gamepad.neutralRequired = false;   // a headless page may not have focus
       try {
+        // A connected pad reports every frame: one idle frame first, as a real pad sends between presses (a screen that
+        // opens under a held stick waits for it, gamepad.holdSteps).
+        gamepad.read = () => ({ buttons: [], axes: [0, 0, 0, 0] }); gamepad.poll(CONFIG.step);
         gamepad.read = () => ({ buttons: Array.from({ length: 16 }, (_, i) => ({ pressed: i === button, value: i === button ? 1 : 0 })), axes: [0, 0, 0, 0] });
         gamepad.poll(CONFIG.step);
         gamepad.read = () => ({ buttons: [], axes: [0, 0, 0, 0] }); gamepad.poll(CONFIG.step);

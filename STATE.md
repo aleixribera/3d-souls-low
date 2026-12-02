@@ -5,12 +5,12 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 ## Now
 - PLAN Now 2 (land the speed branch) waits on the Fedora laptop: offline 5 days, and its gauntlet needs the laptop's own
   display. Main merged into PR #15 (b112e13).
-- Pass 183 (PLAN Now 5b, 1 of 1): the controls panel shows only in a player's first two fights (a retry and a Rush run's
-  next fights don't count again; "Show lessons again" resets it); the FPS counter only in `#dev` or Options > Graphics.
-  Done: without `#dev`, fight 1 shows the panel, fight 3 neither, desktop and phone (`controls-panel-*.jpg`).
 - PLAN Now 4 (the phone): awaiting Aleix on his iPhone: play from the home screen, then `node tools/devices.cjs`
   shows his numbers against the speed line (60 fps on Normal).
-- Next (pass 184): PLAN Now 5c, the Pillager Captain's swing bloom never covers his body; then 5d, a long boss name clears the tally.
+- Pass 184 (step 2 Broken, 1 of 1): `rush-alone-browser` failed since ab85c27 (2026-11-21) because its pad sent no idle
+  frame, so the end screen's `holdSteps` ate the first press; players' pads send one every frame, so the game was fine.
+  The test sends one, passes here (20 s), and runs in CI's smoke half `reconnect-story`.
+- Next (pass 185): PLAN Now 5c, the Pillager Captain's swing bloom never covers his body; then 5d, a long boss name clears the tally.
 - Awaiting Aleix's playtest (PLAN "Last"): 3 solo Rush runs by Aleix, a newcomer's 2 runs and a Story boss, recorded.
 
 ## Works
@@ -29,7 +29,7 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 - Bosses fight the group (v7.35.0): `CONFIG.aggro`, `bossTarget`; `tests/boss-attention.cjs`.
 - Menus (pass 51, v7.72.0): title style everywhere, `optionsItems`, `pauseFacts`, `#runSummary`, Controls (`controlRows`); in-page `Menus:`.
 - Boss Rush (pass 65-73): `calling`, `offerAbilities`, `RUSH`, `CONFIG.endless`, `rushHealth`, `pickHold`
-  (`js/lobby-sim.js`); `tests/calling.cjs`, `calling-browser.cjs`, `rush-alone-browser.cjs`. Weekly: `tests/weekly.cjs`.
+  (`js/lobby-sim.js`); `tests/calling.cjs`, `calling-browser.cjs`, `rush-alone-browser.cjs` (CI smoke since pass 184). Weekly: `tests/weekly.cjs`.
 - The end of Act I (v7.36.0): `LORE.ending`, `showEnding` (`js/finale.js`), `LEVEL_5.next`, `goesOn`, `resume`;
   in-page `Story`, `Church`; `docs/scorecard/act1-*.jpg`.
 - Chapters 7-14 (v7.38.0-v7.51.0, rough): `js/levels/windward-moor.js`, `saltgrave.js`, `night-gaol.js`, `aurel.js`,
@@ -64,7 +64,6 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 ## Broken
 
 - `tools/touch-check.cjs` rush: the deflect hold read `stagger` once (a boss blow landed first), passed on rerun.
-- `tests/rush-alone-browser.cjs` (not in CI) fails here on main too: the run summary's right press lands on Again, not Lobby (pass 183).
 - Not in CI: `lobby-polish-browser` (flaky), `experience-browser` (320x568). `tests/revive.cjs` flaky once (pass 164). `calling-browser` runs in `browser-smoke`.
 
 ## Needs Aleix
