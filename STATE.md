@@ -3,10 +3,10 @@
 The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 
 ## Now
-- Awaiting Aleix's playtest: Aleix plays 3 solo Rush runs; a friend new to the genre plays 2 solo Rush runs and a
-  Story chapter boss; all recorded (replays). A second round fixes what they show (`docs/balance/README.md`).
-- Pass 174 (PLAN "Last" balance, 2 of 2): the bot takes its counter openings, Rush blows grow with the kit's might,
-  four legendaries up, Story bosses harder, CI fixed (v7.224.0). Acceptance: the plan's checks in `docs/balance/README.md`.
+- Pass 175 (PLAN Now 1, process, 1 of 1): `SCORECARD.md` written from review 2026-12-02 (Boss 2, Feel 2, Look 4);
+  the loop file names the fixed panel lineup. Acceptance: both files say so, the caps hook passes. Done.
+- Next: PLAN Now 2, land the speed branch (draft PR #15).
+- Awaiting Aleix's playtest (PLAN "Last"): 3 solo Rush runs by Aleix, a newcomer's 2 runs and a Story boss, recorded.
 
 ## Works
 
