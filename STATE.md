@@ -3,12 +3,10 @@
 The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 
 ## Now
-Paused by Aleix, 2026-11-21.
-- Why: the stop point (loop file) is reached; PLAN "Last" is met or cut.
-- Awaiting Aleix's playtest: Aleix plays 3 solo Rush runs; a friend new to the genre plays 2 solo Rush runs and a
-  Story chapter boss; all recorded (replays). A second round fixes what they show (`docs/balance/README.md`).
-- Pass 174 (PLAN "Last" balance, 2 of 2): the bot takes its counter openings, Rush blows grow with the kit's might,
-  four legendaries up, Story bosses harder, CI fixed (v7.224.0). Acceptance: the plan's checks in `docs/balance/README.md`.
+- Pass 175 (PLAN Now 1, process, 1 of 1): `SCORECARD.md` written from review 2026-12-02 (Boss 2, Feel 2, Look 4);
+  the loop file names the fixed panel lineup. Acceptance: both files say so, the caps hook passes. Done.
+- Next: PLAN Now 2, land the speed branch (draft PR #15).
+- Awaiting Aleix's playtest (PLAN "Last"): 3 solo Rush runs by Aleix, a newcomer's 2 runs and a Story boss, recorded.
 
 ## Works
 
@@ -70,15 +68,8 @@ Paused by Aleix, 2026-11-21.
 
 ## Needs Aleix
 
-- Fight Oswin (Practice; reworked: threefold, the leap and his hands now parried unless you say).
-- Fight Agathe (Practice; the Gale Reap and the Hook from the Storm's landing now parried unless you say).
-- Fight Gemini (Practice; the Lunar Tempest ends on a rising cut unless you say).
-- Fight the King's Blade (Practice; the Ember Leaps, the Shield Burns' swing and the Wall's cut parried unless you say).
-- Fight the Kindling Tree (Practice; reworked: its boughs parried, the Bramble Sweep and the Charge too, unless you say).
-- Fight the Regent Hollis (Practice; the Pavane is new, and the Feast's blade is parried unless you say).
-- Fight the Ringer (Practice; her stamping foot and Over the Line's ball are parried unless you say).
-- Fight Hale and Harrow (Practice; Harrow's axe stays hidden until the whole phase unless you say).
-- Fight Old Ostrey, the Antlered Hunger, Aldric, the Giant Skeleton and the Bell Warden too (Practice; calls in commits).
-- Fight the Pillager Captain (PLAN item 5's last gate; six judge rounds tried). Practice,
-  say what feels off or unfair.
+- Fight the reworked bosses in Practice and say what feels off or unfair: the Pillager Captain, Oswin, Agathe,
+  Gemini, the King's Blade, the Kindling Tree, the Regent Hollis, the Ringer, Hale and Harrow, Old Ostrey, the
+  Antlered Hunger, Aldric, the Giant Skeleton, the Bell Warden. Each one's calls (what is parried) are in its commits;
+  each stays "awaiting Aleix" until then (review 2026-12-02 merged the list).
 Answered: the art style is cel-shaded anime (Aleix, 2026-11-20). The home server's `/souls/` address is PUBLIC (Aleix, 2026-11-20).

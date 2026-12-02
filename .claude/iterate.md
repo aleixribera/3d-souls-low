@@ -47,6 +47,11 @@ node tools/pack-baked.cjs <stem>
   every boss fighting in Practice.
 - **References for judges:** `.scratch/ref-clips` (never committed); the panel's lineup and prompt are
   `docs/scorecard/panel/` (`lineup.py`, `prompt.txt`).
+- **Panel lineup (fixed since review 2026-12-02):** `.scratch/panel-2026-12-02/raw` (never committed): reference frames
+  `r1.jpg`-`r4.jpg` (Sekiro, Stellar Blade, 854x480) and ours `o-giant.jpg`, `o-pillagerCaptain.jpg`, `o-varn.jpg`
+  (Aldric); `key.txt` the last shuffle. Retake ours with `BOSS=<id> node tools/scorecard-frames.cjs docs/scorecard/now fights`
+  and copy them over the `o-*` files; shuffle with `python docs/scorecard/panel/lineup.py <raw> <out> 5`; prompt `docs/scorecard/panel/prompt.txt`. Every Boss/Feel/Look panel uses this lineup
+  (why: scores across reviews compared different frames, review 2026-12-02).
 - **Boss judge:** `docs/bosses/system.md` section 6; after each round `node tools/boss-judge.cjs` (plot, `FLAT`).
   Before filming a boss's strips, `node tools/body-check.cjs <bossId>` clears every hit (why: "only the weapon
   travels" was the judges' giveaway in 6 of 10 rounds, one round each, and the key poses show it in a second, retro 130).
