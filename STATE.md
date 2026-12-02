@@ -7,10 +7,9 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
   display. Main merged into PR #15 (b112e13).
 - PLAN Now 4 (the phone): awaiting Aleix on his iPhone: play from the home screen, then `node tools/devices.cjs`
   shows his numbers against the speed line (60 fps on Normal).
-- Pass 185 (PLAN Now 5c, 1 of 1): the Captain's own fire and light stay off his body (blaze fires, ground-fire
-  tongues, the gather glow, the phase star). Check: `node tools/bloom-check.cjs pillagerCaptain`, worst washed share
-  of his body 96-99% before, 7% after (max 20%).
-- Next (pass 186): PLAN Now 5d, a long boss name runs into the damage tally ("Corvel" and "-1080"); then 5's panel.
+- Pass 186 (PLAN Now 5d, 1 of 1): a long boss name no longer runs into the damage tally; the tally sits past the
+  bar's right end (under it when narrow). Check: in-page `never runs into the damage tally`, failed before, passes.
+- Next (pass 187): PLAN Now 5's panel (item 1's lineup, fight frames mid-exchange, Feel median 3+, a clip for Aleix).
 - Awaiting Aleix's playtest (PLAN "Last"): 3 solo Rush runs by Aleix, a newcomer's 2 runs and a Story boss, recorded.
 
 ## Works
@@ -50,6 +49,7 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 - Ultimates I-III (156-158): `tests/ultimates-{one,two,three}.cjs`, in-page `ultimates`, clips `ults1|2|3`.
 - Art style: cel by default (pass 155), `?style=classic|dark|paint`; `js/style-lab.js`, `sceneDepth` on Normal
   (`tools/style-cost.cjs`); `tests/style-browser.cjs`; frames `tools/now-frames.cjs cel`.
+- Boss bar tally beside the bar (pass 186): `#eBarLine`; in-page `damage tally`.
 - Effects off the boss (pass 185): `tools/bloom-check.cjs [bossId]` (not in CI); in-page `never cover his body`.
 - Body check (retro 130): `tools/body-check.cjs [bossId]`; `tests/body-check.cjs` holds every boss with a page.
 - Touch controls (pass 177): `js/touch.js`; `tools/touch-check.cjs [practice|rush]` (not in CI). Every screen by
