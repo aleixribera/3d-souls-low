@@ -566,6 +566,7 @@ Object.assign(Game, {
   },
   clearControls() {
     input.clear();
+    if (typeof touch !== 'undefined') touch.releaseAll();   // fingers held on the touch controls count again only once lifted
     if (this.player) this.player.buffer = null;
   },
   enterPlay() {

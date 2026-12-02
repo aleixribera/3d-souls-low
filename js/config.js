@@ -65,6 +65,28 @@ const CONFIG = {
   gamepad: { deadzone: 0.2, trigger: 0.35, lookYaw: 2.6, lookPitch: 1.4, flick: 0.75, flickReset: 0.35,
              menuStick: 0.6, menuDelay: 0.35, menuRepeat: 0.12,
              scroll: 900 },              // a list's scroll at full right-stick tilt (px/s)
+  // Touch (js/touch.js, PLAN.md item 9): a floating stick on the left half, the right half drags the camera (px times
+  // `lookScale` of a mouse's turn) and a tap on a foe (shorter than `tap.time` s, moving under `tap.move` px, within
+  // `tap.radius` px of it) locks on. The right thumb's buttons sit round the light attack, whose centre is `anchor`
+  // [right, bottom] px in from the corner: each at `r` px and `a` degrees (0 right, 90 up), `size` px across; `top`
+  // buttons sit in a row at the top right. A phone shorter than `refHeight` px scales them all down.
+  touch: { stick: { radius: 52, dead: 0.1 }, lookScale: 2.6, tap: { time: 0.25, move: 12, radius: 80 },
+           anchor: [92, 80], refHeight: 390, minScale: 0.75,
+           buttons: [
+             { id: 'light', code: 'TouchLight', r: 0, a: 0, size: 76 },
+             { id: 'heavy', code: 'TouchHeavy', r: 94, a: 182, size: 58 },
+             { id: 'dodge', code: 'TouchDodge', r: 94, a: 132, size: 58 },
+             { id: 'deflect', code: 'TouchBlock', r: 94, a: 84, size: 58 },
+             { id: 'ability1', code: 'TouchAbility1', r: 166, a: 192, size: 48 },
+             { id: 'ability2', code: 'TouchAbility2', r: 166, a: 162, size: 48 },
+             { id: 'ability3', code: 'TouchAbility3', r: 166, a: 132, size: 48 },
+             { id: 'ability4', code: 'TouchAbility4', r: 166, a: 102, size: 48 },
+             { id: 'jump', code: 'TouchJump', r: 166, a: 74, size: 44 },
+             { id: 'interact', code: 'TouchInteract', top: 3, size: 44 },   // rest at a fire, talk, read
+             { id: 'lock', code: 'TouchLock', top: 2, size: 44 },
+             { id: 'flask', code: 'TouchFlask', top: 1, size: 44 },
+             { id: 'pause', code: null, top: 0, size: 44 },
+           ] },
   lock: { range: 16, breakRange: 21, lostTime: 1.0, turnRate: 12, camYawRate: 5, frame: 0.45,
           coverTime: 1.5,             // a target hidden behind cover (not a closed gate) stays locked this long
           // Always-retarget's pick (Game.retargetPick): score = distance from the middle of the screen (0 middle,

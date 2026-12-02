@@ -21,6 +21,7 @@ const Game = {
   player: null, enemies: [], zones: [], renderHooks: [], timeScale: 1, hitstop: 0, shake: 0, shakeDur: 1, shakeAmp: 0, complete: false,
   lock: null, lockLost: 0, lockHidden: 0, restartArm: 0,
   retarget: true,        // always-retarget lock-on (see updateLock): off once Q lets go of a lock
+  tapLock: null,         // a foe tapped on the touch screen (js/touch.js), locked at the next updateLock
   spawn: null, deathTimer: 0,
   hazardTimers: new Map(),   // the human's hazard-floor tick clocks (Player.standInHazards)
   cleared: new Set(),    // checkpoints: keys of the enemies killed before the last rest (they stay dead until a restart)

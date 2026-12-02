@@ -225,6 +225,7 @@ function frame(now) {
   const frameDt = Math.min((now - lastTime) / 1000, 0.25);
   lastTime = now;
   gamepad.poll(frameDt);   // in menus too: the pad navigates them
+  touch.frame();           // the touch controls show while the game is played on a touch screen
   multiplayer.heartbeat(now);
   if (Game.mode === 'pause') Game.tickPause();   // online, pause's run clock goes on (redrawn once a second)
   document.body.classList.toggle('no-cursor', !bootReplay?.enabled && !multiplayer.panelOpen && !multiplayer.spectatorMode && !multiplayer.abilityOpen && (Game.mode === 'play' || input.device === 'pad'));   // spectator controls also accept clicks

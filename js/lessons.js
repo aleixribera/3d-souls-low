@@ -121,7 +121,7 @@ const lessons = (() => {
       if (key === 'switchTarget') return [{ text: 'Flick right stick', kind: 'stick' }];
       return pad.map(c => FACE[c] ? { text: keyLabel(c), kind: `face face-${FACE[c]}${gamepad.family === 'ps' ? ' ps' : ''}`, title: keyLabel(c) } : { text: keyLabel(c), kind: 'pad' });
     }
-    const k = codes.find(c => !c.startsWith('Mouse') && !isPadCode(c)), m = codes.find(c => c.startsWith('Mouse'));
+    const k = codes.find(isKeyCode), m = codes.find(c => c.startsWith('Mouse'));
     return [...(k ? [{ text: cap(keyLabel(k)), kind: 'key' }] : []), ...(m ? [{ text: keyLabel(m), kind: 'mouse' }] : [])];
   }
   function fill(def) {

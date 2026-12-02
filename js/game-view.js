@@ -66,6 +66,9 @@ Object.assign(Game, {
   // enemy's first encounter and the next target after a kill (nearest the middle of the screen).
   updateLock(dt) {
     const p = this.player;
+    // A tap on a foe (js/touch.js) locks onto it, if it may be locked now.
+    const tapped = this.tapLock; this.tapLock = null;
+    if (tapped && tapped !== this.lock && this.lockable().some(c => c.e === tapped)) { this.retarget = true; this.setLock(tapped); events.emit('lock'); }
     if (input.consume('lock')) {
       if (this.lock) { this.setLock(null); this.retarget = false; }
       else {
@@ -131,11 +134,12 @@ Object.assign(Game, {
   },
 
   // Movement input: relative to the target when locked on, otherwise to the camera's heading.
-  // Keys give full speed; the gamepad's left stick is analog (length 0..1), so a slight tilt walks slowly.
+  // Keys give full speed; the gamepad's left stick and the touch stick are analog (length 0..1), so a slight tilt walks slowly.
   moveInput() {
     let ix = (input.isHeld('right') ? 1 : 0) - (input.isHeld('left') ? 1 : 0);
     let iy = (input.isHeld('up') ? 1 : 0) - (input.isHeld('down') ? 1 : 0), mag = 1;
     if (!ix && !iy) { ix = gamepad.move.x; iy = gamepad.move.y; mag = Math.min(1, Math.hypot(ix, iy)); }
+    if (!ix && !iy && typeof touch !== 'undefined') { ix = touch.move.x; iy = touch.move.y; mag = Math.min(1, Math.hypot(ix, iy)); }   // the touch stick (js/touch.js)
     if (!ix && !iy) return { x: 0, z: 0, has: false };
     const p = this.player, yaw = this.lock ? Math.atan2(this.lock.x - p.x, this.lock.z - p.z) : this.cam.yaw;
     const fx = Math.sin(yaw), fz = Math.cos(yaw);

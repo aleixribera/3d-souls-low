@@ -3,13 +3,14 @@
 The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 
 ## Now
-- Pass 176 (PLAN Now 3, the Elden Ring names leave, 1 of 1): the five move-source bosses and `js/data/move-sources.js`
-  deleted, the Rending Brother's and the Rootbound's moves are their own data (identical but for 4 renamed poses), dead
-  kit builders gone. Acceptance: the plan's grep finds only the changelog (`tests/original-names.cjs`, node group); the
-  chapter tests pass. Done.
+- Pass 177 (PLAN Now 4a, touch controls in Practice and Boss Rush alone, 1 of 1): `js/touch.js`, `CONFIG.touch`, codes
+  `Touch*` in `DEFAULT_ACTIONS`. Acceptance: `node tools/touch-check.cjs` at 844x390 with touch only, from the title by
+  taps: stick walks, right-half drag turns, tap on the boss locks, light/heavy/deflect/ability/pause buttons act, two
+  thumbs at once; frames `docs/scorecard/now/phone-practice.jpg`, `phone-rush.jpg`. Done.
 - PLAN Now 2 (land the speed branch) waits on the Fedora laptop: offline 5 days, and its gauntlet needs the laptop's own
   display. Main is merged into PR #15 (b112e13) for when it is back.
-- Next: PLAN Now 4, the phone, slice (a): touch controls in Practice and Boss Rush alone.
+- Next: PLAN Now 4, the phone, slice (b): Story, the lobby online, the loadout panel, crates and every menu at phone
+  landscape (design-audit rule book); a gamepad on the phone too.
 - Awaiting Aleix's playtest (PLAN "Last"): 3 solo Rush runs by Aleix, a newcomer's 2 runs and a Story boss, recorded.
 
 ## Works
@@ -59,6 +60,7 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 - Art style: cel by default (pass 155), `?style=classic|dark|paint`; `js/style-lab.js`, `sceneDepth` on Normal
   (`tools/style-cost.cjs`); `tests/style-browser.cjs`; frames `tools/now-frames.cjs cel`.
 - Body check (retro 130): `tools/body-check.cjs [bossId]`; `tests/body-check.cjs` holds every boss with a page.
+- Touch controls (pass 177): `js/touch.js`; `tools/touch-check.cjs [practice|rush]` (not in CI).
 - Clawed bosses' tells (pass 133): `tellsGrow` on a model with `tells`; in-page `Church: a heavy wind-up`.
 - Scorecard frames: `tools/scorecard-frames.cjs`; current frames `docs/scorecard/now/` (`tools/now-frames.cjs`).
 

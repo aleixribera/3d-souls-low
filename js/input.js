@@ -2,8 +2,8 @@
 // ============================================================================
 // 3. input
 // ============================================================================
-// Keyboard codes, mouse buttons ('Mouse0'; 'Mouse3' and 'Mouse4' are the side buttons) and gamepad buttons ('PadRB',
-// see js/gamepad.js).
+// Keyboard codes, mouse buttons ('Mouse0'; 'Mouse3' and 'Mouse4' are the side buttons), gamepad buttons ('PadRB',
+// see js/gamepad.js) and the touch controls' buttons ('TouchLight', js/touch.js).
 // Movement and the camera on a gamepad come from the sticks (Game.moveInput, gamepad.js); a right-stick
 // flick presses 'PadFlickL' or 'PadFlickR'.
 // The default layout (PLAN.md, the player rework's controls): WASD, Shift dodge, Space jump, J light, K heavy, L block
@@ -12,19 +12,19 @@
 // ACTIONS always holds the live bindings, rebuilt from DEFAULT_ACTIONS by applyBindings().
 const DEFAULT_ACTIONS = Object.freeze({
   up: ['KeyW', 'ArrowUp'], down: ['KeyS', 'ArrowDown'], left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'],
-  jump: ['Space', 'PadA'], roll: ['ShiftLeft', 'ShiftRight', 'PadB'],
-  light: ['KeyJ', 'Mouse0', 'PadRB'], heavy: ['KeyK', 'Mouse2', 'PadRT'],   // no Ctrl anywhere: the browser keeps Ctrl+W
+  jump: ['Space', 'PadA', 'TouchJump'], roll: ['ShiftLeft', 'ShiftRight', 'PadB', 'TouchDodge'],
+  light: ['KeyJ', 'Mouse0', 'PadRB', 'TouchLight'], heavy: ['KeyK', 'Mouse2', 'PadRT', 'TouchHeavy'],   // no Ctrl anywhere: the browser keeps Ctrl+W
   // Block and deflect share one key: held, it guards; tapped as a blow lands, it turns the blow aside. Until the
   // moveset has a deflect of its own, the parry stands in for it: a press of a key bound to both counts as a parry only
   // while the player already guards (input.guarding), so a tap raises the guard for one step and the player's own rule
   // (a parry from the guard commits only when a blow is about to land) does the rest. A tap with nothing coming is a
   // short block, never a whiffed parry. The pad keeps its own parry button.
-  block: ['KeyL', 'PadLB'], parry: ['PadLT', 'KeyL'],
+  block: ['KeyL', 'PadLB', 'TouchBlock'], parry: ['PadLT', 'KeyL', 'TouchBlock'],
   // The four ability keys (Strike, Guard, Summon, Ultimate), bound here so they can be changed and shown; what each
   // fires is the moveset's (a press of `ability1`..`ability4`).
-  ability1: ['Digit1', 'PadUp'], ability2: ['Digit2', 'PadRight'], ability3: ['Digit3', 'PadDown'], ability4: ['Digit4', 'PadLeft'],
-  lock: ['KeyQ', 'PadR3'], switchTarget: ['Tab', 'PadFlickL', 'PadFlickR'], flask: ['KeyE', 'PadX'],
-  rest: ['KeyF', 'PadY'], talk: ['KeyF', 'PadY'],   // one interact key: rest at a fire, talk, read
+  ability1: ['Digit1', 'PadUp', 'TouchAbility1'], ability2: ['Digit2', 'PadRight', 'TouchAbility2'], ability3: ['Digit3', 'PadDown', 'TouchAbility3'], ability4: ['Digit4', 'PadLeft', 'TouchAbility4'],
+  lock: ['KeyQ', 'PadR3', 'TouchLock'], switchTarget: ['Tab', 'PadFlickL', 'PadFlickR'], flask: ['KeyE', 'PadX', 'TouchFlask'],
+  rest: ['KeyF', 'PadY', 'TouchInteract'], talk: ['KeyF', 'PadY', 'TouchInteract'],   // one interact key: rest at a fire, talk, read
 });
 const ACTIONS = {};
 for (const [a, codes] of Object.entries(DEFAULT_ACTIONS)) ACTIONS[a] = [...codes];
@@ -37,7 +37,8 @@ const MENU_KEYS = { up: ['KeyW', 'ArrowUp'], down: ['KeyS', 'ArrowDown'], left: 
 const MENU_PAD = { up: 'PadUp', down: 'PadDown', left: 'PadLeft', right: 'PadRight', confirm: 'PadA', back: 'PadB' };
 const GAME_CODES = new Set();   // every code the game takes in play (applyBindings fills it)
 const isPadCode = c => c.startsWith('Pad');
-const isKeyCode = c => !c.startsWith('Mouse') && !isPadCode(c);   // a keyboard key
+const isTouchCode = c => c.startsWith('Touch');   // a button of the touch controls (js/touch.js)
+const isKeyCode = c => !c.startsWith('Mouse') && !isPadCode(c) && !isTouchCode(c);   // a keyboard key
 // The keys a player can change, in the Controls screen's order. A slot is one keyboard key shared by its actions
 // (block and deflect; rest, talk and read). The mouse buttons, the spare keys (arrows, right Shift) and the pad's
 // buttons stay, except that a spare a slot takes over leaves the action it was a spare for.
@@ -120,7 +121,7 @@ function bindLabel(action, extraMouse) {
   const codes = ACTIONS[action];
   const pad = codes.filter(isPadCode);
   if (usingPad() && pad.length) return `[ ${pad.map(keyLabel).join(' / ')} ]`;
-  const key = codes.find(c => !c.startsWith('Mouse') && !isPadCode(c)), mouse = codes.find(c => c.startsWith('Mouse'));
+  const key = codes.find(isKeyCode), mouse = codes.find(c => c.startsWith('Mouse'));
   const parts = [keyLabel(key)];
   if (mouse) parts.push(keyLabel(mouse)); else if (extraMouse) parts.push(extraMouse);
   return `[ ${parts.join(' / ')} ]`;
