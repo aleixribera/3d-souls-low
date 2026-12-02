@@ -5,13 +5,12 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 ## Now
 - PLAN Now 2 (land the speed branch) waits on the Fedora laptop: offline 5 days, and its gauntlet needs the laptop's own
   display. Main merged into PR #15 (b112e13).
-- Pass 182 (PLAN Now 5a, 1 of 2): the player's fighting stance and deeper strike poses. Acceptance: in the fight strip
-  the body at rest near a foe is low and leaning, blade out, and a swing ends back in it; a blind judge prefers it.
-  Done: judge 3 vs 2 (conf. 7), `docs/scorecard/now/player-fight.{jpg,mp4}`. Next gap: the heavy's strike curls the
-  spine down (`heavyOverhead`).
+- Pass 183 (PLAN Now 5b, 1 of 1): the controls panel shows only in a player's first two fights (a retry and a Rush run's
+  next fights don't count again; "Show lessons again" resets it); the FPS counter only in `#dev` or Options > Graphics.
+  Done: without `#dev`, fight 1 shows the panel, fight 3 neither, desktop and phone (`controls-panel-*.jpg`).
 - PLAN Now 4 (the phone): awaiting Aleix on his iPhone: play from the home screen, then `node tools/devices.cjs`
   shows his numbers against the speed line (60 fps on Normal).
-- Next (pass 183): PLAN Now 5b, the controls panel steps aside after two fights and the FPS counter only in `#dev` or by option.
+- Next (pass 184): PLAN Now 5c, the Pillager Captain's swing bloom never covers his body; then 5d, a long boss name clears the tally.
 - Awaiting Aleix's playtest (PLAN "Last"): 3 solo Rush runs by Aleix, a newcomer's 2 runs and a Story boss, recorded.
 
 ## Works
@@ -24,7 +23,6 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
   Executioner, Shover, Antlered Hunger, Gargoyle (`tail`, `wingL`/`wingR`), Empty Sentinel, Pillager Captain, Bell Warden (`weapon.rest`), Giant Skeleton (`carve()`), Aldric (`burn: true` glow slots drawn only while the boss burns, `js/finale.js`). Checked by
   the in-page `model` filter, `Shover`, `Bowman`, `Wisp`, `Ultra performance` and
   validation at load.
-- Showcase (pass 166): in-page `Showcase`, clip `docs/scorecard/now/showcase.mp4`. Rush curve (pass 168): `pairTurns`, `settle`; `docs/scorecard/now/rush-curve.md`.
 - Pace: `CONFIG.pace`, `CONFIG.enemy.press`/`bossDamage`, `rushPace`; `tests/boss-pace.cjs`, `rush-flow.cjs`;
   `tools/rush-curve.cjs bosses|runs|pairs` (`SKILLED=1`, `KIT=`, `SPLIT=1`, overrides in its header);
   `CONFIG.endless.mightBlows`; `tools/story-curve.cjs` (`SKILLED=1`). Balance: `docs/balance/README.md`.
@@ -32,7 +30,6 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 - Menus (pass 51, v7.72.0): title style everywhere, `optionsItems`, `pauseFacts`, `#runSummary`, Controls (`controlRows`); in-page `Menus:`.
 - Boss Rush (pass 65-73): `calling`, `offerAbilities`, `RUSH`, `CONFIG.endless`, `rushHealth`, `pickHold`
   (`js/lobby-sim.js`); `tests/calling.cjs`, `calling-browser.cjs`, `rush-alone-browser.cjs`. Weekly: `tests/weekly.cjs`.
-- Revive (pass 64): `js/revive.js`; `tests/revive.cjs`, `revive-browser.cjs`.
 - The end of Act I (v7.36.0): `LORE.ending`, `showEnding` (`js/finale.js`), `LEVEL_5.next`, `goesOn`, `resume`;
   in-page `Story`, `Church`; `docs/scorecard/act1-*.jpg`.
 - Chapters 7-14 (v7.38.0-v7.51.0, rough): `js/levels/windward-moor.js`, `saltgrave.js`, `night-gaol.js`, `aurel.js`,
@@ -42,7 +39,6 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 - The story's ending (pass 30, 82): `LORE.endings`, `tellEnding` (`js/finale.js`); in-page `Story moments:`, `Still Mere:`.
 - Story's road (pass 79): `CONFIG.story.road`, `might`, `roadMight`/`roadFlasks`, `flaskFinds` (save `finds`);
   in-page `Story road:`, `Story: a flask`; `tools/story-curve.cjs`.
-- Bots: `tests/bot-temperament.cjs`, `bot-behavior.cjs`.
 - Replays (pass 104): `server/replays.cjs` (REPLAY_DIR, 60 days, starred kept, ~12 MB/h), viewer `js/replay.js` behind the tailnet-only door
   (REPLAY_PORT, homelab :3083), list `replays/`; notes `node tools/replays.cjs`; `tests/server-replays.cjs`.
 - Abilities and crates (pass 107, v7.162.0): `js/data/crates.js`, `js/progress.js` (save `v` 2), `js/crate-screen.js`;
@@ -59,6 +55,8 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
   touch and a pad on the phone (pass 178): `tools/phone-screens.cjs [menus|crate|story|lobby|pad]` (not in CI).
   Installable shell (pass 179): `js/app-shell.js`, `tools/phone-shell.cjs` (not in CI).
   Device reports (pass 181): `js/device-report.js`, `server/devices.cjs`, `tools/devices.cjs`; `tests/server-devices.cjs`, `tools/device-report-check.cjs` (not in CI).
+- Controls panel and FPS counter (pass 183): `CONFIG.hud.controlsTipsFights`, `settings.fpsCounter`; in-page
+  `controls panel`; `tools/controls-panel-check.cjs` (not in CI).
 - Fighting stance (pass 182): `ANIM_SETTINGS.stance`, `stancePose` (`js/player-pose.js`), player `poseScale`; in-page
   `fighting stance`; strip `node tools/anim-strip.cjs fight <out.jpg> 14 2 1.8`.
 - Scorecard frames: `tools/scorecard-frames.cjs`; current frames `docs/scorecard/now/` (`tools/now-frames.cjs`).
@@ -66,6 +64,7 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 ## Broken
 
 - `tools/touch-check.cjs` rush: the deflect hold read `stagger` once (a boss blow landed first), passed on rerun.
+- `tests/rush-alone-browser.cjs` (not in CI) fails here on main too: the run summary's right press lands on Again, not Lobby (pass 183).
 - Not in CI: `lobby-polish-browser` (flaky), `experience-browser` (320x568). `tests/revive.cjs` flaky once (pass 164). `calling-browser` runs in `browser-smoke`.
 
 ## Needs Aleix
@@ -78,4 +77,4 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
   Gemini, the King's Blade, the Kindling Tree, the Regent Hollis, the Ringer, Hale and Harrow, Old Ostrey, the
   Antlered Hunger, Aldric, the Giant Skeleton, the Bell Warden. Each one's calls (what is parried) are in its commits;
   each stays "awaiting Aleix" until then (review 2026-12-02 merged the list).
-Answered: the art style is cel-shaded anime (Aleix, 2026-11-20). The home server's `/souls/` address is PUBLIC (Aleix, 2026-11-20).
+Answered: the home server's `/souls/` address is PUBLIC (Aleix, 2026-11-20).

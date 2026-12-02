@@ -1040,7 +1040,8 @@ const multiplayer = (() => {
       if (msg.notice && roster.length > 1) notice(msg.notice, true);
     } else if (msg.type === 'start') {
       clearControlPending(); notice(''); crateScreen.close();   // a fight starting takes over from the Abilities page or a roll
-      const tipsRemaining = session && !msg.opening ? hud.controlsTipsTimer : CONFIG.hud.controlsTipsTime;
+      // A run's later fights carry the controls panel on (its time left, and whether this run already counted it).
+      const carryTips = !!session && !msg.opening, tipsRemaining = hud.controlsTipsTimer, tipsCounted = hud.controlsTipsCounted;
       session = msg.session; loaded = false; seq = 0; resetStream(); clearRemotes(); closeAbilities();
       const current = session;
       Game.story = false; closePanel();
@@ -1053,7 +1054,7 @@ const multiplayer = (() => {
           if (session !== current || !connected) return;
           Game.startFight(session.id, session.partners || []);
           Game.spawn = { ...session.spawn }; Game.spawnPlayer(); Game.player.grantAbilities(session.abilities?.[self]); restorePlayer(msg.resume);
-          hud.controlsTipsTimer = tipsRemaining;
+          if (carryTips) { hud.controlsTipsTimer = tipsRemaining; hud.controlsTipsCounted = tipsCounted; }
           for (const e of Game.enemies) e.netId = e.key || 'duel/' + e.baseDef.id;
           for (const e of Game.enemies) {   // Boss Rush: the server's bars, each boss's share of its own (rushHealth)
             const k = e.isBoss() && session.health && Object.hasOwn(session.health, e.baseDef.id) ? Number(session.health[e.baseDef.id]) : 1;

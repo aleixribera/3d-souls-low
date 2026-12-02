@@ -52,6 +52,7 @@ const measure = (page, ms) => page.evaluate(ms => new Promise(done => {
     await page.addInitScript(() => localStorage.setItem('combat-arena-3d.settings', JSON.stringify({ graphics: 'normal', volume: 0, lessons: false })));
     await page.goto(url + hash); await page.waitForFunction(() => window.__arenaReady, null, { timeout: 120000 });
     await page.evaluate(() => document.getElementById('publicLobby')?.classList.add('hidden'));
+    await page.addStyleTag({ content: '#fpsCounter{display:none!important}' });   // #dev shows it; players don't see it (pass 183)
     return page;
   };
   try {

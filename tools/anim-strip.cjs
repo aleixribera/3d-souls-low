@@ -33,6 +33,7 @@ const REPEAT = Math.max(1, +process.env.REPEAT || 1), VIEW = process.env.VIEW ||
     await page.addInitScript(() => localStorage.setItem('combat-arena-3d.settings', JSON.stringify({ graphics: 'normal', volume: 0 })));
     await page.goto(`http://127.0.0.1:${app.server.address().port}/combat-arena-3d.html${STYLE}#dev`);
     await page.waitForFunction(() => window.__arenaReady, null, { timeout: 120000 });
+    await page.addStyleTag({ content: '#fpsCounter{display:none!important}' });   // #dev shows it; players don't see it (pass 183)
     const data = await page.evaluate(async ([move, frames, every, zoom, clip, novia, repeat, view, hold]) => {
       const trace = [];
       if (novia) for (const P of Object.values(ATTACK_POSES)) for (const h of P.hits || []) delete h.via;

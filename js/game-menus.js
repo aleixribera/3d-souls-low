@@ -166,7 +166,7 @@ Object.assign(Game, {
         go: () => nameAsk.open({ action: 'Save', then: () => { if (this.screen === 'options') this.showMenu('options', true); } }) },
       toggle('game', 'Lessons', 'lessons', 'Cards and key hints that teach the controls the first times they are needed.'),
       { size: 'set', cat: 'game', name: 'Show lessons again', desc: 'Forget which lessons you have learned, so every card shows again.',
-        go: () => { lessons.forget(); worldHints.forget(); settings.lessons = true; saveSettings(); this.showMenu('options', true); } },
+        go: () => { lessons.forget(); worldHints.forget(); hud.forgetControlsTips(); settings.lessons = true; saveSettings(); this.showMenu('options', true); } },
       toggle('camera', 'Camera motion', 'cameraMotion', 'Swing and shake from attacks, rolls and impacts. Off for a steadier view.'),
       slider('camera', 'Camera speed', 'sensitivity', 1, 10, 'How fast the mouse and the right stick turn the camera.'),
       toggle('camera', 'Invert camera', 'invert', '', v => v === true),
@@ -179,6 +179,7 @@ Object.assign(Game, {
         } },
       { size: 'set', cat: 'graphics', name: 'Check graphics again', desc: autoQuality.summary(),
         go: () => { settings.graphics = 'auto'; autoQuality.recheck(); saveSettings(); applySettings(); this.showMenu('options', true); } },
+      toggle('graphics', 'FPS counter', 'fpsCounter', '', v => v === true),
       slider('sound', 'Volume', 'volume', 0, 10, ''),
       { name: 'Reset to defaults', size: 'foot', desc: '', go: () => {
         const graphics = settings.graphics;   // the quality stays: changing it rebuilds the shaders, and Auto already chose it
@@ -581,6 +582,7 @@ Object.assign(Game, {
     const d = ENEMY_BY_ID[id], L = d.arena && ALL_LEVELS.find(l => l.id === d.arena);
     this.kind = 'arena'; this.duelId = id; this.duelPartners = partners; this.practiceWon = won;
     this.level = L ? { ...L, fullTracking: ARENA.fullTracking, playerStart: d.playerStart, enemyStart: d.enemyStart } : ARENA;
+    hud.controlsTipsCounted = false;   // a new fight for the controls panel's count (js/hud.js)
     this.enterPlay(); this.reset(); this.showLoading(...this.duelCard(id, partners));
   },
   // Loading card for a duel, or for a group of opponents fought together.
@@ -589,7 +591,7 @@ Object.assign(Game, {
     return defs.length > 1 ? [`Duel: ${defs.map(d => d.name).join(' & ')}`, `${defs.length} ${defs.every(isBossDef) ? 'bosses' : 'foes'} at once. Fight them together.`] : [`Duel: ${defs[0].name}`, defs[0].description];
   },
   startLevel(id) {
-    this.kind = 'level'; this.duelPartners = []; this.level = ALL_LEVELS.find(l => l.id === id); this.enterPlay(); this.reset();
+    this.kind = 'level'; this.duelPartners = []; this.level = ALL_LEVELS.find(l => l.id === id); hud.controlsTipsCounted = false; this.enterPlay(); this.reset();
     const ch = this.story && story.chapter(id);
     if (ch) { this.showLoading(ch.title, ch.line); this.loading = CONFIG.story.titleTime; story.onLevelStart(); }   // Souls-style title over the load
     else this.showLoading(this.level.name, this.level.description);

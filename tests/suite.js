@@ -3936,6 +3936,30 @@
       expect.ok(Game.enemies[0].pace === CONFIG.pace.boss, 'Fight 1: its own pace');
     } finally { settings.practiceFight = was; saveSettings(); Game.practiceGroup.length = 0; Game.showMenu('main'); }
   });
+  test('Menus: the controls panel shows in the first two fights, then steps aside; the FPS counter is an option (pass 183)', () => {
+    const was = { seen: hud.controlsTipsSeen, fps: settings.fpsCounter, lessons: settings.lessons };
+    settings.lessons = false; hud.forgetControlsTips();
+    const fight = () => { Game.startFight('hollow'); Game.loading = 0; sim.begin(); sim.clearEnemies(); sim.step(30, 1); return !hud.controlsTips.hidden; };
+    try {
+      expect.ok(fight() && fight(), 'the panel shows in the first two fights');
+      Game.reset(); sim.step(30, 1);
+      expect.ok(!hud.controlsTips.hidden && hud.controlsTipsSeen === 2, `a retry of the second fight shows it again, uncounted (${hud.controlsTipsSeen})`);
+      expect.ok(hud.controlsTipsSeen === 2, `each fight counted once (${hud.controlsTipsSeen})`);
+      expect.ok(!fight(), 'the third fight starts without it');
+      hud.forgetControlsTips();
+      expect.ok(fight(), '"Show lessons again" brings it back');
+      const row = Game.optionsItems().find(it => it.name === 'FPS counter');
+      expect.ok(row && row.cat === 'graphics' && row.kind === 'toggle', 'Options, Graphics: FPS counter');
+      expect.ok(readSettings({}).fpsCounter === false, 'off by default');
+      expect.ok(readSettings({ fps: false, fpsCounter: true }).fpsCounter === true, 'a saved On stays on');
+      settings.fpsCounter = true; applySettings();
+      expect.ok(!document.getElementById('fpsCounter').hidden, 'On shows it');
+      settings.fpsCounter = false; expect.ok(fpsCounterShown() === DEV, 'Off: shown only in #dev');
+    } finally {
+      hud.controlsTipsSeen = was.seen; try { localStorage.setItem(CONTROLS_TIPS_KEY, String(was.seen)); } catch (e) { /* ignore */ }
+      settings.fpsCounter = was.fps; settings.lessons = was.lessons; applySettings(); sim.end();
+    }
+  });
   test('Menus: the gamepad alone walks the title, Practice, Options, Controls, the changelog and pause', () => {
     sim.begin();
     const read = gamepad.read, idle = { connected: true, buttons: PAD_BUTTONS.map(() => 0), axes: [0, 0, 0, 0] };

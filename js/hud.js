@@ -9,6 +9,7 @@
 // notices and the interaction prompt; bottom left, help.
 const $ = id => document.getElementById(id);
 const clamp01 = v => Math.max(0, Math.min(1, v));
+const CONTROLS_TIPS_KEY = 'combat-arena-3d.controlsTips';   // fights the controls panel has shown in (pass 183)
 // A bar that drops at once but drains its trailing highlight slowly, after a short hold.
 class LagMeter {
   constructor(value = 1) { this.set(value); }
@@ -80,7 +81,7 @@ const hud = {
   },
   reset(game) {
     this.root.classList.toggle('boss-battle', game.kind === 'bossBattle');
-    this.controlsTipsTimer = CONFIG.hud.controlsTipsTime;
+    this.controlsTipsTimer = this.controlsTipsTime();
     this.controlsTips.hidden = true;
     this.healingTip.hidden = true;
     this.healingTipState = 'pending';
@@ -99,11 +100,22 @@ const hud = {
     if (this.healingTipState === 'active') this.healingTipState = 'done';
     this.healingTip.hidden = true;
   },
+  // The controls panel (pass 183, PLAN Now 5b): a player's first CONFIG.hud.controlsTipsFights fights, each counted when
+  // the panel first shows in it, kept per browser; "Show lessons again" brings it back. A fight is one Game.startFight or
+  // startLevel (it clears `controlsTipsCounted`): a retry of a counted fight shows it again without counting.
+  controlsTipsSeen: (() => { try { return Math.max(0, Number(localStorage.getItem(CONTROLS_TIPS_KEY)) || 0); } catch (e) { return 0; } })(),
+  controlsTipsCounted: false,
+  controlsTipsTime() { return this.controlsTipsCounted || this.controlsTipsSeen < CONFIG.hud.controlsTipsFights ? CONFIG.hud.controlsTipsTime : 0; },
+  forgetControlsTips() { this.controlsTipsSeen = 0; try { localStorage.removeItem(CONTROLS_TIPS_KEY); } catch (e) { /* ignore */ } },
   updateControlsTips(game, dt) {
     const playing = game.mode === 'play' && game.loading <= 0 && !(typeof lessons !== 'undefined' && lessons.owns(game));   // lesson cards teach instead
     if (playing) this.controlsTipsTimer = Math.max(0, this.controlsTipsTimer - dt);
     const p = game.player, hidden = !playing || !p.alive() || this.helpOpen();
     this.controlsTips.hidden = hidden || this.controlsTipsTimer <= 0;
+    if (!this.controlsTips.hidden && !this.controlsTipsCounted) {
+      this.controlsTipsCounted = true; this.controlsTipsSeen++;
+      try { localStorage.setItem(CONTROLS_TIPS_KEY, String(this.controlsTipsSeen)); } catch (e) { /* ignore */ }
+    }
     // Offer the reminder once per level, keeping it dismissed after healing or death.
     if (this.healingTipState === 'active' && (!p.alive() || p.hp >= p.hpCap())) this.dismissHealingTip();
     this.healingTip.hidden = hidden || this.healingTipState === 'done' || this.controlsTipsTimer > 0 || p.hp >= p.hpCap() || p.item('flask').count <= 0 ||
@@ -467,11 +479,12 @@ function registerHudListeners() {
   events.on('flaskFound', d => hud.toast(H.toasts.flaskFound.replace('{n}', d.flasks)));   // pass 79: the flask row grows by one too
   events.on('abilityGiven', d => (hud.keyPressed(d.ability.key, true), hud.toast(H.toasts.abilityGiven.replace('{name}', d.ability.name).replace('{key}', abilityKeyBind(d.ability.key)))));   // pass 159: its key lights in the row
 }
-// Always-visible FPS counter: its own animation-frame loop, so it also counts in menus; refreshed every
-// CONFIG.hud.fps.interval s. Drawing only.
+// The FPS counter: its own animation-frame loop, so it also counts in menus; refreshed every CONFIG.hud.fps.interval s.
+// Shown only in #dev or with Options' "FPS counter" (pass 183, PLAN Now 5b: judges read it as clutter). Drawing only.
+const fpsCounterShown = () => DEV || settings.fpsCounter === true;
 (() => {
   const el = document.createElement('div');
-  el.id = 'fpsCounter';
+  el.id = 'fpsCounter'; el.hidden = !fpsCounterShown();
   el.style.cssText = 'position:fixed;top:6px;right:8px;z-index:50;font:600 13px/1 monospace;color:#e8e0c8;' +
     'background:rgba(0,0,0,0.45);padding:3px 6px;border-radius:3px;pointer-events:none';
   document.body.appendChild(el);
@@ -486,6 +499,7 @@ function registerHudListeners() {
 })();
 function applySettings() {
   hud.layout();
+  const fps = document.getElementById('fpsCounter'); if (fps) fps.hidden = !fpsCounterShown();
   const q = autoQuality.effective();   // Auto: the detected preset (js/autoquality.js)
   if (applySettings.graphics !== q) { applySettings.graphics = q; visuals.setQuality(q); }   // only when it changed: a quality change rebuilds shaders
   audio.setVolume(clamp(Number(settings.volume), 0, 10) / 10);

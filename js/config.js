@@ -638,6 +638,7 @@ const CONFIG = {
          // Damage numbers (only on a level with `damageNumbers`, the Ability Grounds): each rises `rise` px over `life` s.
          damageNumbers: { pool: 16, life: 0.9, rise: 54, spread: 58, lanes: [0, 1, -1, 0.5, -0.5], big: 120 },
          toastTime: 3.2, maxToasts: 3, controlsTipsTime: 30,
+         controlsTipsFights: 2,   // pass 183: the controls panel shows in a player's first this-many fights, then steps aside
          online: { noticeTime: 7 },
          text: { restBlocked: 'Enemies too close to rest', controller: 'Best played with a controller',
                  // One shows under YOU DIED, at random.
