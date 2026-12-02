@@ -10,6 +10,30 @@
   const frames = n => { for (let i = 0; i < n; i++) Game.render(1, CONFIG.step); };
   const disposed = new WeakSet(), watch = m => { if (m && !m.userData.renderAuditWatched) { m.userData.renderAuditWatched = true; m.addEventListener('dispose', () => disposed.add(m)); } };
 
+  // Aleix on his iPhone (2026-12-02): "the iphone screen is stretched". Safari's rotation sends its resize while
+  // innerWidth/innerHeight still read the old shape; the drawing must follow the canvas's own box. tools/phone-aspect.cjs
+  // plays the same on the iPhone 15 Pro's profile with frames.
+  test('Render audit: the picture keeps the shape of the canvas box when the sizes read stale (an iPhone turned), never stretched', async () => {
+    const c = canvas, frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const shape = () => { const box = c.clientWidth / c.clientHeight; return { cam: camera.aspect / box, buffer: c.width / c.height / box }; };
+    const stale = { w: innerWidth, h: innerHeight };
+    const own = ['innerWidth', 'innerHeight'].map(k => [k, Object.getOwnPropertyDescriptor(window, k)]);
+    try {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, get: () => stale.w });
+      Object.defineProperty(window, 'innerHeight', { configurable: true, get: () => stale.h });
+      c.style.width = '50%'; c.style.height = '90%';   // the box turns to a new shape
+      window.dispatchEvent(new Event('resize'));       // its event, with the old sizes
+      await frame();
+      const s = shape();
+      expect.ok(Math.abs(s.cam - 1) < 0.01 && Math.abs(s.buffer - 1) < 0.01, `camera x${s.cam.toFixed(3)}, buffer x${s.buffer.toFixed(3)} of the box's shape`);
+    } finally {
+      for (const [k, d] of own) { if (d) Object.defineProperty(window, k, d); else delete window[k]; }
+      c.style.width = c.style.height = ''; window.dispatchEvent(new Event('resize')); await frame();
+    }
+    const s = shape();
+    expect.ok(Math.abs(s.cam - 1) < 0.01, `back to the full window: camera x${s.cam.toFixed(3)}`);
+  });
+
   test('Render audit: a lost WebGL context holds the game behind Graphics stopped, and its return draws again', async () => {
     const gl = renderer.getContext(), lose = gl.getExtension('WEBGL_lose_context');
     expect.ok(!!lose, 'WEBGL_lose_context is there to test with');

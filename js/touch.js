@@ -26,11 +26,13 @@ const touch = {
   root: null, stickBase: null, stickKnob: null, buttons: [],
   pointers: new Map(),      // pointerId -> { kind: 'stick'|'look'|'button', ... }
   scale: 1,
+  padBusy: false, partyTop: 0, tl: null,   // a pad held last frame; the online party list's top (px) under the corner #aTL
 
   init() {
     let coarse = false;
     try { coarse = matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches; } catch (e) { /* no matchMedia */ }
     this.build();
+    this.tl = document.getElementById('aTL');
     if (coarse) this.enable(true);
     // The first touch anywhere turns it on (a laptop with a touch screen); a key press turns it off until the next touch.
     window.addEventListener('pointerdown', ev => { if (ev.pointerType === 'touch') this.enable(true); }, { capture: true, passive: true });
@@ -62,7 +64,10 @@ const touch = {
     const style = document.createElement('style'); style.id = 'touchStyle';
     style.textContent = `#touchPad{position:fixed;inset:0;z-index:6;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #touchPad[hidden]{display:none}
-html.touch #aBR,html.touch #controlsTips,html.touch #helpHint{display:none!important}
+html.touch #aBR,html.touch #controlsTips,html.touch #helpHint,html.touch #publicLobby .ui-key,html.touch .crates-esc,html.touch #lobbyPadHint,html.touch #promptKey,html.touch #talkKey{display:none!important}
+html.touch #publicLobby #lobbyModes .ui-row{min-height:44px}
+html.touch #onlineParty{left:calc(env(safe-area-inset-left,0px) + 12px);right:auto;top:var(--touch-party-top,76px);width:190px;max-height:calc(100vh - var(--touch-party-top,76px) - 90px);overflow:hidden}
+html.touch #onlineAlive{max-height:none;overflow:hidden;pointer-events:none}
 html.touch #fpsCounter{top:auto!important;right:auto!important;left:calc(env(safe-area-inset-left,0px) + 8px)!important;bottom:6px!important}
 .touch-btn{position:absolute;box-sizing:border-box;border-radius:50%;background:#0b0c10a6;border:1.5px solid #8a7444;display:grid;place-items:center;
   box-shadow:0 0 0 1px #000000a0;transform:translate(50%,50%)}
@@ -163,7 +168,7 @@ html.touch #fpsCounter{top:auto!important;right:auto!important;left:calc(env(saf
   // A tap: the lockable foe drawn nearest the finger, within `tap.radius` px, is locked at the next step.
   tapAt(x, y) {
     if (Game.mode !== 'play' || !Game.player) return;
-    const W = window.innerWidth, H = window.innerHeight, R = CONFIG.touch.tap.radius;
+    const W = canvas.clientWidth || window.innerWidth, H = canvas.clientHeight || window.innerHeight, R = CONFIG.touch.tap.radius;
     let best = null, bestD = R;
     for (const c of Game.lockable()) {
       if (!c.v) continue;
@@ -175,11 +180,20 @@ html.touch #fpsCounter{top:auto!important;right:auto!important;left:calc(env(saf
   // Each rendered frame: shown while the game is played on a touch screen and nothing sits over it; the ability
   // buttons mirror the HUD's ability keys (icon, rarity, charge).
   frame() {
+    // A gamepad paired to the phone takes over at a button press or a stick pushed well over (not a drifting stick):
+    // the controls hide and its button names show, until the next touch.
+    const pad = typeof gamepad !== 'undefined' && (gamepad.down.size > 0 || Math.hypot(gamepad.move.x, gamepad.move.y) > 0.6 || Math.hypot(gamepad.look.x, gamepad.look.y) > 0.6);
+    if (pad && !this.padBusy && this.enabled) this.enable(false);
+    this.padBusy = pad;
     const mp = typeof multiplayer !== 'undefined' ? multiplayer : null;
     const on = this.enabled && Game.mode === 'play' && !(mp && (mp.panelOpen || mp.abilityOpen || mp.spectatorMode || mp.runIntroActive))
       && !(typeof crateScreen !== 'undefined' && crateScreen.open) && !(typeof bootReplay !== 'undefined' && bootReplay?.enabled);
     this.show(on);
-    if (!on || !hud.keySlots) return;
+    if (!on) return;
+    // Online, the party list sits under the top-left corner's bars and tips (flask, group), never over them.
+    const top = this.tl.offsetTop + this.tl.offsetHeight + 10;
+    if (top !== this.partyTop) { this.partyTop = top; document.documentElement.style.setProperty('--touch-party-top', top + 'px'); }
+    if (!hud.keySlots) return;
     for (const b of this.buttons) {
       if (!b.ability) continue;
       const s = hud.keySlots.find(x => x.key === b.key), id = hud.keyOn && s ? s.id : null;

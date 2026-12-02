@@ -174,8 +174,12 @@ function couchScale() {
   root.classList.toggle('couch', on);
   if (on) root.style.setProperty('--couch', k.toFixed(3)); else root.style.removeProperty('--couch');
 }
+// The drawing follows the canvas as it is laid out (its CSS box), not innerWidth/innerHeight: on an iPhone those can
+// disagree with the box (Safari's resize event at a rotation still reads the old shape, and innerHeight counts the
+// strip under a collapsed toolbar), and every gap between the two is a stretched picture (Aleix, 2026-12-02).
 function resize() {
-  const w = Math.max(1, window.innerWidth), h = Math.max(1, window.innerHeight);
+  const w = Math.max(1, canvas.clientWidth || window.innerWidth), h = Math.max(1, canvas.clientHeight || window.innerHeight);
+  lastView.w = w; lastView.h = h;
   visuals.resize(w, h);   // renderer, post-processing and particle sizes
   hud.layout();           // the HUD stage scale and compact mode
   couchScale();           // the menus' size on a television
@@ -196,7 +200,12 @@ rootStyle.setProperty('--died-hint-delay', CONFIG.death.hintDelay + 's');
 rootStyle.setProperty('--dying-fade', CONFIG.death.slowTime + 's');
 rootStyle.setProperty('--fade-time', CONFIG.nextLevel.fadeTime + 's');
 registerListeners();
+const lastView = { w: 0, h: 0 };
 window.addEventListener('resize', resize);
+// The canvas's box itself: whatever changed it (a rotation whose sizes came after its event, Safari's toolbars, the
+// visual viewport), the drawing follows once the box has its new size.
+if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { if (canvas.clientWidth !== lastView.w || canvas.clientHeight !== lastView.h) resize(); }).observe(canvas);
+window.visualViewport?.addEventListener('resize', () => { if (canvas.clientWidth !== lastView.w || canvas.clientHeight !== lastView.h) resize(); });
 // Moving to a screen of another scale (or zooming) changes the pixel ratio without always resizing the window. The
 // scene follows the screen's own resolution (qualityDraw, js/visuals.js), so redraw at the new ratio.
 (function watchPixelRatio() {

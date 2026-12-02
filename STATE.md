@@ -3,14 +3,13 @@
 The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 
 ## Now
-- Pass 177 (PLAN Now 4a, touch controls in Practice and Boss Rush alone, 1 of 1): `js/touch.js`, `CONFIG.touch`, codes
-  `Touch*` in `DEFAULT_ACTIONS`. Acceptance: `node tools/touch-check.cjs` at 844x390 with touch only, from the title by
-  taps: stick walks, right-half drag turns, tap on the boss locks, light/heavy/deflect/ability/pause buttons act, two
-  thumbs at once; frames `docs/scorecard/now/phone-practice.jpg`, `phone-rush.jpg`. Done.
+- Pass 178 (PLAN Now 4b, 1 of 1): every screen by touch at 844x390 and a pad on the phone, `tools/phone-screens.cjs`
+  (MENU-03, TYP-01, reach; frames `docs/scorecard/now/phone-*.jpg`). Done. Owner's bug ("the iphone screen is
+  stretched"): the drawing follows the canvas box (`resize`, `js/boot.js`); `tools/phone-aspect.cjs`, in-page
+  `Render audit: the picture`. Not yet seen on his phone or in WebKit (not installed).
 - PLAN Now 2 (land the speed branch) waits on the Fedora laptop: offline 5 days, and its gauntlet needs the laptop's own
   display. Main is merged into PR #15 (b112e13) for when it is back.
-- Next: PLAN Now 4, the phone, slice (b): Story, the lobby online, the loadout panel, crates and every menu at phone
-  landscape (design-audit rule book); a gamepad on the phone too.
+- Next: PLAN Now 4, the phone, slice (c): installable (manifest, icon, notch, portrait "turn your phone").
 - Awaiting Aleix's playtest (PLAN "Last"): 3 solo Rush runs by Aleix, a newcomer's 2 runs and a Story boss, recorded.
 
 ## Works
@@ -60,12 +59,14 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 - Art style: cel by default (pass 155), `?style=classic|dark|paint`; `js/style-lab.js`, `sceneDepth` on Normal
   (`tools/style-cost.cjs`); `tests/style-browser.cjs`; frames `tools/now-frames.cjs cel`.
 - Body check (retro 130): `tools/body-check.cjs [bossId]`; `tests/body-check.cjs` holds every boss with a page.
-- Touch controls (pass 177): `js/touch.js`; `tools/touch-check.cjs [practice|rush]` (not in CI).
+- Touch controls (pass 177): `js/touch.js`; `tools/touch-check.cjs [practice|rush]` (not in CI). Every screen by
+  touch and a pad on the phone (pass 178): `tools/phone-screens.cjs [menus|crate|story|lobby|pad]` (not in CI).
 - Clawed bosses' tells (pass 133): `tellsGrow` on a model with `tells`; in-page `Church: a heavy wind-up`.
 - Scorecard frames: `tools/scorecard-frames.cjs`; current frames `docs/scorecard/now/` (`tools/now-frames.cjs`).
 
 ## Broken
 
+- `tools/touch-check.cjs` rush: the deflect hold read `stagger` once (a boss blow landed first), passed on rerun.
 - Not in CI: `lobby-polish-browser` (flaky), `experience-browser` (320x568). `tests/revive.cjs` flaky once (pass 164). `calling-browser` runs in `browser-smoke`.
 
 ## wip// branches

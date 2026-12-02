@@ -127,6 +127,13 @@ const crateScreen = (() => {
     .roll-band{height:168px;margin:0 -16px}.roll-strip{top:16px;gap:8px}.roll-strip .ctile{width:112px;height:136px;gap:6px;padding:8px 6px}
     .roll-strip .ctile-well{width:72px;height:72px}.roll-strip .ctile-well svg{width:52px;height:52px}.roll-strip .ctile-name{font-size:13px}
     #rollName{font-size:28px}}
+  @media (max-height:500px) and (min-width:560px){   /* a phone on its side: the roll, its name and Done in one screen */
+    #crates{padding-top:max(16px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}
+    .roll-view .crates-head{margin-bottom:10px}.roll-view .crates-head h2{font-size:26px}
+    .roll-band{height:146px}.roll-strip{top:12px;gap:8px}.roll-strip .ctile{width:104px;height:122px;gap:4px;padding:6px}
+    .roll-strip .ctile-well{width:64px;height:64px}.roll-strip .ctile-well svg{width:46px;height:46px}.roll-strip .ctile-name{font-size:13px}
+    .roll-reveal{margin-top:10px;min-height:0}#rollName{font-size:24px}.roll-text{margin-top:4px;font-size:15px}.roll-kind{margin-top:2px}
+    .roll-actions{margin-top:10px}}
   @media (hover:none) and (pointer:coarse){.crates-esc{display:none}}`;
   document.head.appendChild(style);
 

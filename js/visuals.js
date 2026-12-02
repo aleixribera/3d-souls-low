@@ -1497,7 +1497,7 @@ const visuals = (() => {
       grade.uniforms.uVig.value = quality.vignette ? VIS.vignette.strength : 0;
       grade.uniforms.uVigSoft.value = VIS.vignette.softness;
       grade.uniforms.uGrain.value = quality.grain ? (quality.ultra ? VIS.grain.ultra : VIS.grain.amount) : 0;
-      this.resize(window.innerWidth, window.innerHeight);
+      this.resize(canvas.clientWidth || window.innerWidth, canvas.clientHeight || window.innerHeight);   // the canvas box, as boot.js resize()
       applyCounts();
       if (stage && Game.player && Game.mode !== 'menu') this.warmUp(Game.cam);   // each quality draws through its own path, with its own shaders (from the title: at the next start)
       if (Game.mode === 'pause' && stage) this.draw();   // show the change behind the options menu
