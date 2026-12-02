@@ -6,6 +6,7 @@
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.231.0', title: 'Phone numbers', text: 'On a phone, the game now sends the home server how it runs while you play: frame rate, graphics setting and any errors, with nothing about you. That is how phone play gets tuned.' },
   { version: 'v7.230.0', title: 'Install it on your phone', text: 'On a phone, add the game to your home screen to play it full screen: the title shows how. The HUD and touch buttons keep clear of the notch and home bar, and holding the phone upright asks you to turn it.' },
   { version: 'v7.229.0', title: 'A true picture on the iPhone', text: 'On an iPhone the picture no longer stretches after you turn the phone. Every menu, the lobby, crates and Story now play by touch, and a controller paired to your phone takes over from the touch buttons.' },
   { version: 'v7.228.0', title: 'Play on your phone', text: 'On a phone or tablet, Practice and Boss Rush now play by touch: a stick under your left thumb, drag the right side to look, tap a foe to lock on, and the attack, dodge, deflect and ability buttons under your right thumb.' },
