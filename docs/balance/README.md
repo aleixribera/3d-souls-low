@@ -4,6 +4,34 @@ Two passes: 173 and 174 (the last). Every number here comes from the bots (`tool
 `tools/story-curve.cjs`: Node, headless), not from play. Next: Aleix's playtest (below). Pass 168's notes:
 `docs/scorecard/now/rush-curve.md`.
 
+## The skilled bot fitted to Aleix (pass 189, PLAN Now 6)
+
+Aleix's solo Rush run on v7.225.0 (replay `2026-11-21-0b8b4eaf55`, 22 fights won, median about 36 s) replayed fight by
+fight, as he fought it (his kit, the recorded pace, blows and health): `SKILLED=1 node tools/rush-curve.cjs replay
+<run.ndjson> 4` (fetch it with `ssh homelab "curl -s http://127.0.0.1:3082/api/runs/<id>/stream" > run.ndjson`).
+
+| a minute, his wins | deflects | counters | Finishing Blows | hits | bot time / his |
+|---|---|---|---|---|---|
+| Aleix | 6.9 | 8.3 | 2.1 | 53 | |
+| pass 174's skilled bot | 2.0 | 4.8 | 1.2 | 30 | 1.62 (3 of 22 fights within 20%) |
+| fitted (`tools/skilled-bot.cjs`) | 6.6 | 8.5 | 2.3 | 39 | 1.08 (15 of 22; 12 of 16 bosses) |
+
+The fit: it deflects every blow it can, stays close between strings, chains its lights, and a planned deflect cuts its
+own swing's recovery short (`CONFIG.bot.cancelDeflect`, only the fitted bot). Off by more than 20%: the warm-up's
+Antlered and Pillager Captain (one fight each, 1.6x) and Vesper (1.55x). SKILLED in `tools/story-curve.cjs` is this bot
+too, so Story's SKILLED numbers below are the old bot's.
+
+With the fitted bot on today's game (2 fights a boss, 20 runs):
+
+| | target | measured |
+|---|---|---|
+| fight 6, no kit (`bosses 2 6`) | 45-90 s | 53 s (27 of 30 won) |
+| fight 6, his kit (`KIT=<his picks>`) | 45-90 s | 45 s (29 of 30) |
+| Rush median, skilled, no kit | 12-15 | 13 (3-41) |
+
+Not yet: a real player's fights with a growing kit run under 45 s past fight 10 (his: about 36 s), as nothing grows
+the bosses' health with the kit. Pass 190 tunes that, then re-measures all three Rush medians.
+
 ## Where it stands (pass 174)
 
 | The plan's check | Target | Measured | |

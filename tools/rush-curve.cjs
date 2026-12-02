@@ -10,12 +10,19 @@
 // No abilities unless KIT (below): the no-ability target. ONLY=a,b limits the bosses (bosses mode). JOBS=n splits the work over n child processes, each at
 // idle priority. CURVE='{"rise":0.3}' merges into CONFIG.pace, to try a curve without editing js/config.js.
 // ABILITIES='{"pickTime":20}' merges into CONFIG.abilities. PRESS='{"rest":1.3}' merges into CONFIG.enemy.press (pass 96).
+// MOOD='{"spacing":[0.2,0.4]}' merges into every BOT_MOODS entry (pass 189).
 // BOT='{"aggression":0.1}' merges into every BOT_PROFILES entry (pass 173: a bot that presses every opening against one
 // that waits to deflect). BOTCFG='{"parryChanceScale":1,"tempo":{"comboBase":0.5}}' merges into CONFIG.bot (one level deep).
 // HITS=1.5 scales every player attack's damage; FINISHER='{"bossMul":12}' merges into CONFIG.finisher.damage (pass 173).
 // ENEMY='{"bossDamage":1.2}' merges into CONFIG.enemy (pass 173). COUNTER=3 sets the counter's worth in lights;
 // PARRY='{"counterReel":0.6}' merges into CONFIG.parry (pass 174).
 // SHARES='{"vesper":0.7}' merges into RUSH.health, a boss's Boss Rush share of its health (pass 168).
+//   node tools/rush-curve.cjs replay <run.ndjson> [trials]   (pass 189, PLAN Now 6) a recorded run's fights, each as he
+//                                                        fought it (boss, partners, modifiers, his kit, the recorded pace,
+//                                                        blows and health), `trials` bot fights each (default 4); prints
+//                                                        his time beside the bot's, and both players' deflects, counters
+//                                                        and Finishing Blows a minute. The file: a replay's stream
+//                                                        (ssh homelab "curl -s http://127.0.0.1:3082/api/runs/<id>/stream").
 // DUMP=file (runs mode) writes each run's fights (number, time, win, breaks, par, might) as JSON.
 // SPLIT=1 (bosses mode) prints each boss's damage by source (plain blows, counters, Finishing Blows, powers, other); the
 // TOTAL line always does (pass 173).
@@ -27,16 +34,17 @@
 // chance) or one phase's.
 const { createSimulation } = require('../server/headless.cjs');
 const { fork } = require('child_process');
+const { skilled } = require('./skilled-bot.cjs');
 const os = require('os');
 try { os.setPriority(0, os.constants.priority.PRIORITY_LOW); } catch (e) { /* not allowed: run as is */ }
 
-const mode = process.argv[2] || 'bosses', count = Number(process.argv[3] || (mode === 'runs' ? 12 : 6)), fightArg = Number(process.argv[4] || 0);
+const mode = process.argv[2] || 'bosses', count = Number(process.argv[mode === 'replay' ? 4 : 3] || (mode === 'runs' ? 12 : mode === 'replay' ? 4 : 6)), fightArg = Number(process.argv[4] || 0);
 const LIMIT = Number(process.env.LIMIT || 400);
 const curve = process.env.CURVE ? JSON.parse(process.env.CURVE) : null;
 const slow = process.env.SLOW ? JSON.parse(process.env.SLOW) : {};
 const patch = process.env.PATCH ? JSON.parse(process.env.PATCH) : {};
-// The stand-in's skill: SKILLED=1 is the skilled player of PLAN.md item 10's curve targets, the bot mistiming a quarter
-// as many rolls as its moods say and deflecting as often as its profile says (setup) (BOT_MOODS slip, 0.3 to 0.5: a decent friend new to the genre, the default).
+// The stand-in's skill: SKILLED=1 is the skilled player of the plan's curve targets, fitted to Aleix's replay (pass 189,
+// tools/skilled-bot.cjs); without it, the default bot (BOT_MOODS slip, 0.3 to 0.5: a decent friend new to the genre).
 const skill = process.env.SKILLED ? 0.25 : 1;
 // KIT (pass 56): the abilities held, the first the free pick before fight 1 (a rare since pass 96, CONFIG.abilities.first),
 // then one picked after each fight won, in this order: fight n holds the first n. KIT=strong is item 10's "rare, great
@@ -77,13 +85,14 @@ function setup(sim) {
   if (process.env.SHARES) Object.assign(global(sim, 'RUSH').health, JSON.parse(process.env.SHARES));
   // SKILLED also deflects at its profile's own rate (CONFIG.bot.parryChanceScale 1, the companions' 0.1): pass 173, as
   // Aleix's recorded solo fights ran 2-2.5x quicker than the skilled bot's (node tools/replays.cjs).
-  if (skill !== 1) { for (const m of Object.values(global(sim, 'BOT_MOODS'))) m.slip *= skill; global(sim, 'CONFIG').bot.parryChanceScale = 1; }
+  if (skill !== 1) skilled(name => global(sim, name));   // fitted to Aleix's replay (pass 189, tools/skilled-bot.cjs)
   if (process.env.COUNTER) global(sim, 'PLAYER_DEF').moveset.attacks.counter.riposte.damage = Number(process.env.COUNTER);
   if (process.env.PARRY) Object.assign(global(sim, 'CONFIG').parry, JSON.parse(process.env.PARRY));
   if (process.env.HITS) for (const a of Object.values(global(sim, 'PLAYER_DEF').moveset.attacks)) a.damage *= Number(process.env.HITS);
   if (process.env.FINISHER) Object.assign(global(sim, 'CONFIG').finisher.damage, JSON.parse(process.env.FINISHER));
   if (process.env.BOTCFG) for (const [k, v] of Object.entries(JSON.parse(process.env.BOTCFG))) { const B = global(sim, 'CONFIG').bot; B[k] = v && typeof v === 'object' && !Array.isArray(v) ? { ...B[k], ...v } : v; }
   if (process.env.BOT) for (const p of global(sim, 'BOT_PROFILES')) Object.assign(p, JSON.parse(process.env.BOT));
+  if (process.env.MOOD) for (const m of Object.values(global(sim, 'BOT_MOODS'))) Object.assign(m, JSON.parse(process.env.MOOD));
   const byId = global(sim, 'ENEMY_BY_ID');
   for (const [id, [cd, rec, fu, beat = 0]] of Object.entries(slow)) {
     const d = byId[id]; if (!d) throw new Error('SLOW: no boss ' + id);
@@ -109,14 +118,16 @@ function setup(sim) {
   }
 }
 // One fight alone: { result: 'win' | 'loss', time, taken }. `partners`: bosses fought with it; `mods`: Endless modifiers.
-function fight(boss, won, seed, partners = [], mods = []) {
+// `as` (replay mode): the recorded fight's kit, pace, blows and health shares, in place of the curve's.
+function fight(boss, won, seed, partners = [], mods = [], as = null) {
   const sim = createSimulation({ seed, maxBots: 1 }); setup(sim); sim.addBot();
   sim.start('arena', boss, partners); sim.setPlayers([]);
   const { Game, players } = sim.inspect(), body = players[0];
   delete body.botId;   // the person stand-in
-  const kit = kitList.slice(0, won + 1);   // the free pick and one a fight won
+  const kit = as ? as.kit : kitList.slice(0, won + 1);   // the free pick and one a fight won
   if (kit.length) sim.giveAbilities(body.id, kit);
   sim.setRushFight(won, mods, global(sim, 'kitMight')(kit));   // the kit's might grows the bosses' blows (pass 174)
+  if (as) for (const e of Game.enemies) if (e.isBoss()) { e.pace = as.pace; e.damageMul = as.blows; e.setHealth(as.health?.[e.baseDef.id] ?? 1); }
   const ES = global(sim, 'ES'), bosses = Game.enemies.filter(e => e.isBoss()), was = bosses.map(e => e.state);
   let time = 0, taken = 0, prev = body.hp, result = 'loss', blow = null, last = null, breaks = 0;   // last: what dealt the last damage (BY)
   const by = {};   // BY=1: the damage taken by what dealt it (an attack's id, or 'other' for fire, seams and the like)
@@ -131,13 +142,14 @@ function fight(boss, won, seed, partners = [], mods = []) {
   };
   global(sim, 'events').on('finisher', d => { if (d.enemy.isBoss()) { split.finisher += d.damage; struck += d.damage; } });
   // How often the stand-in deflects, opens a counter and lands one (pass 174): counters' share is their count times their worth.
-  const count = { deflects: 0, opens: 0, counters: 0, dodges: 0, dashes: 0, drinks: 0 };
+  const count = { deflects: 0, opens: 0, counters: 0, hits: 0, dodges: 0, dashes: 0, drinks: 0 };
   global(sim, 'events').on('parry', d => { if (d.player === body) count.deflects++; });
   global(sim, 'events').on('dodge', d => { if (d.player === body) count.dodges++; });
   global(sim, 'events').on('dash', d => { if (d.player === body) count.dashes++; });
   global(sim, 'events').on('itemUsed', d => { if (d.player === body && d.item === 'flask') count.drinks++; });
   global(sim, 'events').on('counterOpen', d => { if (d.player === body) count.opens++; });
-  global(sim, 'events').on('strike', d => { if (d.attacker === body && !d.blocked && d.strike && d.strike.riposte && d.target && d.target.isBoss && d.target.isBoss()) count.counters++; });
+  global(sim, 'events').on('strike', d => { if (d.attacker === body && !d.blocked && d.strike && d.strike.riposte && d.target && d.target.isBoss && d.target.isBoss()) count.counters++;
+    if (d.attacker === body && !d.blocked && d.strike && !d.strike.power && d.target && d.target.isBoss && d.target.isBoss()) count.hits++; });
   const hpOf = () => bosses.reduce((n, e) => n + Math.max(0, e.hp), 0);
   if (process.env.BY) global(sim, 'events').on('strike', d => { if (d.target === body) blow = (d.attacker && d.attacker.attack && d.attacker.attack.id + (process.env.BY === '2' ? '#' + d.attacker.hitIndex + (d.attacker.state === 'recover' || d.attacker.state === 'chase' ? d.attacker.state : '') : '')) || 'blow'; });
   for (; time < LIMIT; time += 1 / 60) {
@@ -167,6 +179,9 @@ function work(job) {
       }
       return r;
     });
+  }
+  if (job.mode === 'replay') {
+    return job.items.map(([i, t]) => { const g = job.fights[i]; return { i, ...fight(g.boss, g.won, Number(process.env.SEED || 1000) + t * 31 + i, g.partners, g.mods, g) }; });
   }
   if (job.mode === 'pairs') {
     const r = { boss: 'pairs', wins: 0, time: 0, winTime: 0, taken: 0, fights: 0, by: {}, fell: {} };
@@ -198,14 +213,17 @@ if (process.env.RUSH_CHILD) {
   // Bosses: each boss's fights in slices of at most 8, so one boss alone spreads over every job too.
   const slices = [];
   if (mode === 'bosses') for (const b of only) for (let t = 0; t < count; t += 8) slices.push([b, t, Math.min(count, t + 8)]);
-  const items = mode === 'bosses' ? slices : Array.from({ length: count }, (_, i) => i);   // runs, or pairs' trials
+  const recorded = mode === 'replay' ? readRun(process.argv[3]) : null;
+  const items = mode === 'bosses' ? slices : mode === 'replay' ? recorded.flatMap((g, i) => Array.from({ length: count }, (_, t) => [i, t]))
+    : Array.from({ length: count }, (_, i) => i);   // runs, or pairs' trials
   const parts = Array.from({ length: jobs }, (_, j) => items.filter((_, i) => i % jobs === j)).filter(p => p.length);
-  const job = p => mode === 'bosses' ? { mode, bosses: p, count, won: fightArg } : mode === 'pairs' ? { mode, trials: p, won: fightArg } : { mode, runs: p };
+  const job = p => mode === 'bosses' ? { mode, bosses: p, count, won: fightArg } : mode === 'replay' ? { mode, items: p, fights: recorded } : mode === 'pairs' ? { mode, trials: p, won: fightArg } : { mode, runs: p };
   Promise.all(parts.map(p => new Promise((res, rej) => {
     const child = fork(__filename, process.argv.slice(2), { env: { ...process.env, RUSH_CHILD: '1' } });
     child.on('message', res); child.on('error', rej); child.on('exit', code => code !== 0 && rej(new Error('a worker failed (exit ' + code + ')'))); child.send(job(p));
   }))).then(out => {
     let rows = out.flat();
+    if (mode === 'replay') return printReplay(recorded, rows);
     if (mode === 'pairs') {
       const m = rows.reduce((t, r) => { for (const k of ['wins', 'time', 'winTime', 'taken', 'fights']) t[k] += r[k]; Object.assign(t.fell, r.fell); return t; }, { wins: 0, time: 0, winTime: 0, taken: 0, fights: 0, fell: {} });
       console.log(`# pairs alone, ${count} fights at the pace for ${fightArg} won, pairRest ${global(probe, 'CONFIG').endless.pairRest}${process.env.ENDLESS ? ' (ENDLESS ' + process.env.ENDLESS + ')' : ''}, ${skill === 1 ? 'the default bot' : 'SKILLED'}`);
@@ -256,4 +274,59 @@ if (process.env.RUSH_CHILD) {
       }
     }
   });
+}
+
+// A recorded run (replay mode): each fight's setting as he fought it, and what he did in it.
+function readRun(file) {
+  const lines = require('fs').readFileSync(file, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l));
+  const starts = lines.filter(l => l.k === 'start'), out = [];
+  const me = starts[0].roster.find(p => !p.bot).id, picks = lines.filter(l => l.k === 'mark' && l.type === 'pick' && l.player === me);
+  starts.forEach((s, n) => {
+    const end = n + 1 < starts.length ? starts[n + 1].t : Infinity, g = s.session.gauntlet;
+    const won = lines.find(l => l.k === 'mark' && l.type === 'won' && l.t >= s.t && l.t < end);
+    const mine = { deflects: 0, counters: 0, finishers: 0, hits: 0 };
+    let last = s.t, fought = 0;
+    for (const l of lines) {
+      if (l.k !== 'f' || l.t < s.t || l.t >= end) continue;
+      last = l.t; if (l.m.frame.fought !== undefined) fought = l.m.frame.fought;
+      for (const e of l.m.frame.events || []) {
+        if (e.player !== me) continue;
+        if (e.type === 'parry') mine.deflects++;
+        else if (e.type === 'finisher') mine.finishers++;
+        else if (e.type === 'strike' && e.strike && !e.blocked && /^duel\//.test(e.enemy || '')) { mine.hits++; if (e.strike.riposte) mine.counters++; }   // on the fight's bosses, as the bot's
+      }
+    }
+    out.push({ won: g.fight, boss: g.boss, partners: g.partners || [], mods: g.modifiers || [], pace: s.session.pace, blows: s.session.blows,
+      health: s.session.health || null, kit: picks.filter(p => p.t < (won ? won.t : end)).map(p => p.ability),
+      time: won ? fought : null, lasted: last - s.t, mine });
+  });
+  return out;
+}
+function printReplay(fights, rows) {
+  const perMin = (c, t) => ['deflects', 'counters', 'finishers', 'hits'].map(k => `${k} ${(c[k] / (t / 60)).toFixed(1)}`).join('  ');
+  console.log(`# a recorded run, ${fights.length} fights, ${count} bot fights each, ${skill === 1 ? 'the default bot' : 'SKILLED'}${process.env.BOT ? ' BOT ' + process.env.BOT : ''}${process.env.BOTCFG ? ' BOTCFG ' + process.env.BOTCFG : ''}`);
+  const his = { deflects: 0, counters: 0, finishers: 0, hits: 0 }, bot = { deflects: 0, counters: 0, finishers: 0, hits: 0 };
+  let hisT = 0, botT = 0, ratios = [];
+  const byBoss = {};
+  fights.forEach((g, i) => {
+    const mine = rows.filter(r => r.i === i), wins = mine.filter(r => r.result === 'win');
+    const bt = wins.length ? wins.reduce((n, r) => n + r.time, 0) / wins.length : null;
+    const name = [g.boss, ...g.partners].join('+');
+    console.log(`fight ${String(g.won + 1).padStart(2)} ${name.padEnd(22)} him ${g.time === null ? 'lost ' : (g.time.toFixed(0) + 's').padStart(5)}  bot ${bt === null ? '  -  ' : (bt.toFixed(0) + 's').padStart(5)} (${wins.length}/${mine.length} won)` +
+      (bt !== null && g.time !== null ? `  bot/him ${(bt / g.time).toFixed(2)}` : ''));
+    if (g.time === null) return;
+    hisT += g.time; for (const k in his) his[k] += g.mine[k];
+    // Its wins only, as his.
+    for (const r of wins) { botT += r.time; bot.deflects += r.count.deflects; bot.counters += r.count.counters; bot.hits += r.count.hits; bot.finishers += r.breaks; }
+    if (bt !== null) { ratios.push(bt / g.time); (byBoss[name] = byBoss[name] || []).push([g.time, bt]); }
+  });
+  ratios.sort((a, b) => a - b);
+  const within = ratios.filter(r => r >= 0.8 && r <= 1.2).length;
+  console.log(`him  ${perMin(his, hisT)} a minute, fights won ${(hisT / fights.filter(g => g.time !== null).length).toFixed(0)}s on average`);
+  console.log(`bot  ${botT ? perMin(bot, botT) : '-'} a minute (its wins)`);
+  const each = Object.entries(byBoss).map(([k, v]) => { const h = v.reduce((n, x) => n + x[0], 0), b = v.reduce((n, x) => n + x[1], 0); return [k, b / h]; });
+  console.log('by boss, bot/him: ' + each.map(([k, r]) => `${k} ${r.toFixed(2)}`).join(', '));
+  console.log(`bosses within 20%: ${each.filter(([, r]) => r >= 0.8 && r <= 1.2).length} of ${each.length}`);
+  if (!ratios.length) { console.log('bot/him time: no fight won by both'); return; }
+  console.log(`bot/him time: median ${ratios[Math.floor(ratios.length / 2)].toFixed(2)}, mean ${(ratios.reduce((a, b) => a + b, 0) / ratios.length).toFixed(2)}, within 20%: ${within} of ${ratios.length}`);
 }

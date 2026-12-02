@@ -1382,6 +1382,7 @@ const CONFIG = {
     strafe: 0.55, strafeSwitch: [1.2, 3.4],   // sideways share of its walk, and how often it changes side
     roll: { margin: 0.15, reverseChance: 0.35, ringAngle: [0.15, 0.45], retreatAngle: [0.2, 0.7] },
     parryChanceScale: 0.1,      // one tenth of each companion's former parry preference
+    cancelDeflect: false,       // pass 189: a planned deflect cuts its own swing's recovery short, as a skilled player does
     // finisher / finisherOpening (pass 88): times its taste for heavies, the chance it ends a string with that point's
     // finisher (a real opening: the second); after the last light it always does.
     tempo: { comboBase: 0.12, comboAggression: 0.45, punishCombo: 0.9, punishWindow: 1.3,

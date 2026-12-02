@@ -16,9 +16,9 @@ try { os.setPriority(0, os.constants.priority.PRIORITY_LOW); } catch (e) { /* no
 const trials = Number(process.argv[2] || 8), LIMIT = Number(process.env.LIMIT || 400), base = !!process.env.BASE;
 const road = process.env.ROAD ? JSON.parse(process.env.ROAD) : null;
 const global = (sim, name) => sim.inspect().Game.update.constructor('return ' + name)();
-// SKILLED=1 (pass 174): the skilled player, as tools/rush-curve.cjs's (a quarter of the slips, deflects at its profile's rate).
+// SKILLED=1 (pass 174): the skilled player, as tools/rush-curve.cjs's (tools/skilled-bot.cjs: fitted to Aleix's replay, pass 189).
 function setup(sim) {
-  if (process.env.SKILLED) { for (const m of Object.values(global(sim, 'BOT_MOODS'))) m.slip *= 0.25; global(sim, 'CONFIG').bot.parryChanceScale = 1; }
+  if (process.env.SKILLED) require('./skilled-bot.cjs').skilled(name => global(sim, name));   // fitted to Aleix's replay (pass 189)
   if (road) for (const [who, set] of Object.entries(road)) Object.assign(global(sim, 'CONFIG').story.road[who], set);
 }
 const probe = createSimulation(); setup(probe);

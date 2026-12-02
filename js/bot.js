@@ -663,7 +663,7 @@ const bot = (() => {
         }
         if (s.plan === 'jump') return { mv: idle, lock: enemy, hold: true };
         if (s.plan === 'parry' && blow.eta <= s.lead) {
-          if (me.isFree() || me.state === PS.BLOCK) { hands.press('parry'); s.done = true; return { mv: idle, lock: enemy }; }
+          if (me.isFree() || me.state === PS.BLOCK || C.cancelDeflect && me.cancellable()) { hands.press('parry'); s.done = true; return { mv: idle, lock: enemy }; }
           if (blow.eta < 0) s.plan = 'roll';   // caught busy: fall back to whatever still works
         }
         if (s.plan === 'roll' && blow.eta <= lead) {

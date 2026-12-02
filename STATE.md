@@ -6,11 +6,11 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 - PLAN Now 2 (speed branch, PR #15) waits on the Fedora laptop (offline; its gauntlet needs its display).
 - PLAN Now 4 (the phone): awaiting Aleix on his iPhone: play from the home screen, then `node tools/devices.cjs`
   shows his numbers against the speed line (60 fps on Normal).
-- Pass 188 (PLAN Now 5's panel, 2 of 2): the lock-on camera rests 0.55 rad off the player-boss line (`CONFIG.lock.side`),
-  so the two silhouettes stand apart. Panel: Boss 3, Feel 2, Look 4, 15 of 15 spotted; Feel under 3 after two passes,
-  so PLAN Now 5 is cut to `BACKLOG.md` (giveaway: upright, flat-footed bodies, pasted-on arcs, no motion blur).
-- Next (pass 189): PLAN Now 6, Rush fights too short: fit the skilled bot to Aleix's replays, then tune to 45-90 s.
-  The pass that finishes it writes the pause line (the stop point).
+- Pass 189 (PLAN Now 6, 1 of 2): the skilled bot is fitted to Aleix's v7.225.0 replay (`tools/skilled-bot.cjs`;
+  `rush-curve.cjs replay`): 1.08x his times, 12 of 16 bosses within 20%. Fitted: fight 6 53 s no kit, 45 s with his
+  kit; skilled median 13. Fights with a grown kit still run ~36 s past fight 10 (`docs/balance/README.md`).
+- Next: pass 190 is a retro; pass 191 takes PLAN Now 6 (2 of 2): grow boss health with the kit (or the curve) so the
+  fitted bot with a kit lands 45-90 s, then all three Rush medians; the pass that finishes it writes the pause line.
 - Awaiting Aleix's playtest (PLAN "Last"): 3 solo Rush runs by Aleix, a newcomer's 2 runs and a Story boss, recorded.
 
 ## Works
@@ -23,6 +23,7 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
   Executioner, Shover, Antlered Hunger, Gargoyle (`tail`, `wingL`/`wingR`), Empty Sentinel, Pillager Captain, Bell Warden (`weapon.rest`), Giant Skeleton (`carve()`), Aldric (`burn: true` glow slots drawn only while the boss burns, `js/finale.js`). Checked by
   the in-page `model` filter, `Shover`, `Bowman`, `Wisp`, `Ultra performance` and
   validation at load.
+- Skilled bot fitted to Aleix's replay (pass 189): `tools/skilled-bot.cjs`, `rush-curve.cjs replay <run.ndjson>`.
 - Pace: `CONFIG.pace`, `CONFIG.enemy.press`/`bossDamage`, `rushPace`; `tests/boss-pace.cjs`, `rush-flow.cjs`;
   `tools/rush-curve.cjs bosses|runs|pairs` (`SKILLED=1`, `KIT=`, `SPLIT=1`, overrides in its header);
   `CONFIG.endless.mightBlows`; `tools/story-curve.cjs` (`SKILLED=1`). Balance: `docs/balance/README.md`.
@@ -63,11 +64,9 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
   `controls panel`; `tools/controls-panel-check.cjs` (not in CI).
 - Fighting stance (pass 182): `ANIM_SETTINGS.stance`, `stancePose` (`js/player-pose.js`), player `poseScale`; in-page
   `fighting stance`; strip `node tools/anim-strip.cjs fight <out.jpg> 14 2 1.8`.
-- Frames: `tools/scorecard-frames.cjs`, `tools/now-frames.cjs` into `docs/scorecard/now/`.
 
 ## Broken
 
-- `tools/touch-check.cjs` rush: the deflect hold read `stagger` once (a boss blow landed first), passed on rerun.
 - Not in CI: `lobby-polish-browser` (flaky), `experience-browser` (320x568). `tests/revive.cjs` flaky once (pass 164). `calling-browser` runs in `browser-smoke`.
 
 ## Needs Aleix
