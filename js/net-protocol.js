@@ -50,6 +50,11 @@
     sleepCheck: 0.5,
     // Static files: versioned (`?v=`) responses are immutable; compressed bodies are cached up to this many bytes.
     staticMaxAge: 31536000, compressMin: 1024, compressCache: 32 * 1024 * 1024,
+    // The phone's device report (js/device-report.js, server/devices.cjs): sent after every `every` s of play (a last
+    // one at `minPlay` s or more when the page goes), at most `perPage` a page load; the server takes one per page per
+    // `gap` s, `perAddress` an hour from one address (a home's phones share one) and `perHour` in all; a body under
+    // `maxBody` bytes with up to `errors` messages; the newest `keep` are kept.
+    device: Object.freeze({ path: 'api/device', every: 60, minPlay: 10, perPage: 30, gap: 15, perAddress: 240, perHour: 600, maxBody: 4096, errors: 5, keep: 3000 }),
   });
   const finite = (n, max = config.maxCoordinate) => typeof n === 'number' && Number.isFinite(n) && Math.abs(n) <= max;
   const id = s => typeof s === 'string' && s.length > 0 && s.length <= 240;

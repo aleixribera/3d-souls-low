@@ -415,7 +415,8 @@ function createReplays({ dir = null, keepDays = 60, batchSeconds = 30, now = Dat
 // and the API; the public lobby's port serves none of it. `serveFile(req, res, pathname, query, replay)` is the
 // lobby's static file server (index.cjs). A change is a POST from this same origin, with a JSON body; a GET never
 // changes anything.
-function replayDoor(replays, serveFile) {
+// `devices` (server/devices.cjs): the phones' device reports, read here at GET /api/devices?since=<ms>.
+function replayDoor(replays, serveFile, devices = null) {
   const json = (res, status, body) => {
     res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
     res.end(JSON.stringify(body));
@@ -452,6 +453,7 @@ function replayDoor(replays, serveFile) {
       return;
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405).end(); return; }
+    if (pathname === '/api/devices' && devices) { json(res, 200, { reports: devices.list(Number(query.get('since')) || 0), now: Date.now() }); return; }
     if (api) {
       const [, id, action, sub] = api;
       if (sub || (action && action !== 'stream')) { res.writeHead(404).end(); return; }   // the rest are POSTs

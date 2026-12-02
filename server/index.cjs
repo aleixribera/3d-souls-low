@@ -10,6 +10,7 @@ const { createSimulation, build, root } = require('./headless.cjs');
 const { createBoard } = require('./board.cjs');
 const { createLobby, runTitles } = require('../js/lobby-host.js');
 const { createReplays, replayDoor } = require('./replays.cjs');
+const { createDevices, deviceDoor } = require('./devices.cjs');
 const C = net.config;
 
 // The client's address: the socket's own, or the last X-Forwarded-For entry added by a loopback/private proxy
@@ -34,12 +35,17 @@ function createServer(options = {}) {
   const sim = createSimulation();
   // The weekly run (C.weekly): the week comes from the wall clock (`dateNow`, ms); its board is kept in `boardFile`.
   const dateNow = options.dateNow || Date.now;
-  const board = createBoard({ file: options.boardFile ?? process.env.BOARD_FILE ?? null, size: C.weekly.board,
+  const boardFile = options.boardFile ?? process.env.BOARD_FILE ?? null;
+  const board = createBoard({ file: boardFile, size: C.weekly.board,
     bosses: sim.catalog().bosses.map(e => e.id), weekOf: () => sim.weekOf(dateNow()) });
   // Replays (PLAN.md "replays"): every Boss Rush run recorded into REPLAY_DIR (`replayDir`), watched through the
   // replay door (`replayServer`, REPLAY_PORT), never through this server's own port. Off without a folder.
   const replayDir = options.replayDir !== undefined ? options.replayDir : process.env.REPLAY_DIR || null;
   const replays = replayDir ? createReplays({ dir: replayDir, ...(options.replayOptions || {}) }) : null;
+  // The phone's device reports (server/devices.cjs): in on this port, out on the replay door, so only with one. Kept in
+  // DEVICE_FILE, or beside the board's file so the home server keeps them across updates; in memory without either.
+  const deviceFile = options.deviceFile !== undefined ? options.deviceFile : process.env.DEVICE_FILE || (boardFile ? path.join(path.dirname(boardFile), 'devices.jsonl') : null);
+  const devices = replays ? createDevices({ file: deviceFile, now: dateNow }) : null;
   const lobby = createLobby({ sim, build, board, capacity, dateNow, replays, firstPick: options.firstPick, activityNow: options.activityNow, loadNow: options.loadNow,
     token: bytes => randomBytes(bytes).toString('hex'), uuid: randomUUID, byteLength: text => Buffer.byteLength(text) });
   const { clients, pending } = lobby;
@@ -71,6 +77,7 @@ function createServer(options = {}) {
   const server = http.createServer((req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'same-origin');
+    if (devices && req.method === 'POST' && req.url === '/' + C.device.path) { deviceDoor(devices, clientAddress(req, trustProxy))(req, res); return; }
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405).end(); return; }
     let pathname, query;
     try { const url = new URL(req.url, 'http://localhost'); pathname = decodeURIComponent(url.pathname); query = url.searchParams; } catch { res.writeHead(400).end(); return; }
@@ -110,7 +117,7 @@ function createServer(options = {}) {
     });
   }
   // The replay door: its own server, listened on by the caller (REPLAY_PORT below; tests pick a port).
-  const replayServer = replays ? http.createServer(replayDoor(replays, serveFile)) : null;
+  const replayServer = replays ? http.createServer(replayDoor(replays, serveFile, devices)) : null;
   const wss = new WebSocketServer({ noServer: true, maxPayload: C.maxMessage, perMessageDeflate: {
     threshold: C.compressionThreshold, serverNoContextTakeover: true, clientNoContextTakeover: true,
     concurrencyLimit: C.compressionConcurrency, zlibDeflateOptions: { level: C.compressionLevel },
@@ -157,7 +164,7 @@ function createServer(options = {}) {
     if (replays) { replays.close(); replays.stop(); replayServer.close(); }
     for (const ws of wss.clients) ws.terminate(); wss.close(); return new Promise(resolve => server.close(resolve));
   }
-  return { server, replayServer, replays, close, sim, lobby, clients, pending, get session() { return lobby.session; }, get leader() { return lobby.leader; }, get metrics() { return lobby.metrics; } };
+  return { server, replayServer, replays, devices, close, sim, lobby, clients, pending, get session() { return lobby.session; }, get leader() { return lobby.leader; }, get metrics() { return lobby.metrics; } };
 }
 if (require.main === module) {
   // Log everything; an uncaught exception leaves unknown state, so exit and let Docker restart the service.

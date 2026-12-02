@@ -94,5 +94,6 @@ const autoQuality = (() => {
     },
     // Available for saved Auto as well as first launch. Results live only in this page, never in localStorage.
     result: () => detected,
+    gpuName,   // the graphics chip's name, lower case ('' when the browser hides it): js/device-report.js
   };
 })();

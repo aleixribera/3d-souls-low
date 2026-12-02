@@ -3,14 +3,14 @@
 The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 
 ## Now
-- Pass 180 (retro, 1 of 1): measured passes 170-179, a commit-msg hook for release subjects, loop file trimmed.
-- Pass 179 (PLAN Now 4c, 1 of 1): installable. Manifest and icons (`assets/app/`, `tools/app-icons.cjs`), iOS tags
-  (black-translucent, viewport-fit=cover), HUD, touch buttons and menus inside `--safe-*` (insets plus a strip the
-  visual viewport leaves, `js/app-shell.js`), "Turn your phone" upright, the Add to Home Screen hint.
-  `tools/phone-shell.cjs` (notch and a forced 40 px strip; frames `phone-shell-*.jpg`). Not yet on his iPhone.
 - PLAN Now 2 (land the speed branch) waits on the Fedora laptop: offline 5 days, and its gauntlet needs the laptop's own
   display. Main is merged into PR #15 (b112e13) for when it is back.
-- Next (pass 181): PLAN Now 4, slice (d): the phone's device report (fps, preset, errors, iOS version, insets) to the home server.
+- Pass 181 (PLAN Now 4d, 1 of 1): the phone's device report. A phone in play POSTs fps (avg, 1% low, worst frame),
+  preset, GPU, iOS version, home screen or not, screen, insets, mode and errors every 60 s of play and when hidden
+  (`js/device-report.js`) to `/api/device`; kept beside the board, read on the replay door only (Works).
+- PLAN Now 4 (the phone): awaiting Aleix on his iPhone: play from the home screen, then `node tools/devices.cjs`
+  shows his numbers against the speed line (60 fps on Normal).
+- Next (pass 182): PLAN Now 5, Feel: (a) the player's anime stance and strike poses.
 - Awaiting Aleix's playtest (PLAN "Last"): 3 solo Rush runs by Aleix, a newcomer's 2 runs and a Story boss, recorded.
 
 ## Works
@@ -23,8 +23,6 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
   Executioner, Shover, Antlered Hunger, Gargoyle (`tail`, `wingL`/`wingR`), Empty Sentinel, Pillager Captain, Bell Warden (`weapon.rest`), Giant Skeleton (`carve()`), Aldric (`burn: true` glow slots drawn only while the boss burns, `js/finale.js`). Checked by
   the in-page `model` filter, `Shover`, `Bowman`, `Wisp`, `Ultra performance` and
   validation at load.
-- Figure lessons: thin limbs as open lofts (`hard`), not `soft()`; a band needs its own texture's slot; near-black
-  and edge-on sheets take the rim light white: lower `rim` (model or slot).
 - Showcase (pass 166, v7.215.0): the player's view, a fade the only cut, the Finishing Blow its finale; in-page
   `Showcase`, clip `docs/scorecard/now/showcase.mp4`. Rush curve (pass 168): `pairTurns`, `settle`; `docs/scorecard/now/rush-curve.md`.
 - Pace: `CONFIG.pace`, `CONFIG.enemy.press`/`bossDamage`, `rushPace`; `tests/boss-pace.cjs`, `rush-flow.cjs`;
@@ -48,8 +46,7 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
   in-page `Story road:`, `Story: a flask`; `tools/story-curve.cjs`.
 - Bots: `tests/bot-temperament.cjs`, `bot-behavior.cjs`; `tools/bot-fights.cjs story 10`.
 - Replays (pass 104): `server/replays.cjs` (REPLAY_DIR, 60 days, starred kept, ~12 MB/h), viewer `js/replay.js` behind the tailnet-only door
-  (REPLAY_PORT, homelab :3083), list `replays/`; notes `node tools/replays.cjs`; `tests/server-replays.cjs`; audit
-  `docs/design-audit/2026-11-15.md`.
+  (REPLAY_PORT, homelab :3083), list `replays/`; notes `node tools/replays.cjs`; `tests/server-replays.cjs`.
 - Abilities and crates (pass 107, v7.162.0): `js/data/crates.js`, `js/progress.js` (save `v` 2), `js/crate-screen.js`;
   `tests/crates.cjs`. Plain commons' touches (pass 109): `js/ability-touch.js`; in-page `plain commons`. Blade commons (pass 112): `js/common-fx.js`; `tests/blade-commons.cjs`, in-page `blade commons`. Guard commons (114, 117): `tests/guard-commons.cjs`, `mirror-shard.cjs`.
 - The Finishing Blow (pass 100-103, `js/finisher.js`, `js/finisher-fx.js`): the 3rd counter; its look ink (pass 171,
@@ -63,7 +60,7 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 - Touch controls (pass 177): `js/touch.js`; `tools/touch-check.cjs [practice|rush]` (not in CI). Every screen by
   touch and a pad on the phone (pass 178): `tools/phone-screens.cjs [menus|crate|story|lobby|pad]` (not in CI).
   Installable shell (pass 179): `js/app-shell.js`, `tools/phone-shell.cjs` (not in CI).
-- Clawed bosses' tells (pass 133): `tellsGrow` on a model with `tells`; in-page `Church: a heavy wind-up`.
+  Device reports (pass 181): `js/device-report.js`, `server/devices.cjs`, `tools/devices.cjs`; `tests/server-devices.cjs`, `tools/device-report-check.cjs` (not in CI).
 - Scorecard frames: `tools/scorecard-frames.cjs`; current frames `docs/scorecard/now/` (`tools/now-frames.cjs`).
 
 ## Broken
@@ -75,6 +72,8 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 
 - Turn on the Fedora laptop (`uni-laptop`), docked at home with its screen free: offline since about 2026-11-27, and
   PLAN Now 2's gauntlet runs headed on its display (`remote-test` says "unreachable"; ssh to both addresses times out).
+- Play the game on your iPhone from the home screen (Share, Add to Home Screen) for a few minutes of fights: the
+  phone's numbers then reach the server (`node tools/devices.cjs`) and PLAN Now 4 can close against the speed line.
 - Fight the reworked bosses in Practice and say what feels off or unfair: the Pillager Captain, Oswin, Agathe,
   Gemini, the King's Blade, the Kindling Tree, the Regent Hollis, the Ringer, Hale and Harrow, Old Ostrey, the
   Antlered Hunger, Aldric, the Giant Skeleton, the Bell Warden. Each one's calls (what is parried) are in its commits;
