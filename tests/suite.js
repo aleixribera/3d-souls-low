@@ -2587,6 +2587,36 @@
     Game.setLock(null); Game.retarget = false; sim.step(3);
     expect.ok(!Game.lock, 'an ordinary foe does not');
   });
+  test('lock-on camera: it rests off the player-target line, keeps its side, and changes side only when carried past', () => {
+    Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
+    sim.place(10, 0); Game.player.yaw = Math.PI / 2;
+    const h = sim.spawn('hollow', 16, 0, undefined, -Math.PI / 2); h.discovered = true; h.step = function (dt) { this.stateTime += dt; };
+    const Lk = CONFIG.lock, line = () => Math.atan2(h.x - Game.player.x, h.z - Game.player.z);
+    const across = () => angDiff(Game.cam.yaw, line());
+    Game.cam.yaw = Math.PI / 2 + 0.05; Game.setLock(h); Game.retarget = false; Game.updateCamera(0, true);
+    for (let i = 0; i < 400; i++) Game.updateCamera(STEP, false);
+    expect.near(across(), Lk.side, 0.05, `it rests ${Lk.side} rad off the line, on the side it began (${across().toFixed(3)})`);
+    // Fight frames saw the player in front of the boss (pass 187's judges): the two now stand apart on screen.
+    const v = Game.inView(h), me = new THREE.Vector3(Game.player.x, Game.player.y + 1, Game.player.z).project(Game.viewCam());
+    expect.ok(v && me && Math.abs(v.x - me.x) > 0.08, `boss and player apart on screen (${v && me ? (v.x - me.x).toFixed(3) : 'off screen'})`);
+    Game.cam.yaw = line() - Lk.sideFlip * 0.5;
+    for (let i = 0; i < 400; i++) Game.updateCamera(STEP, false);
+    expect.near(across(), Lk.side, 0.05, `a small push past the line keeps its side (${across().toFixed(3)})`);
+    Game.cam.yaw = line() - Lk.sideFlip - 0.1;
+    for (let i = 0; i < 400; i++) Game.updateCamera(STEP, false);
+    expect.near(across(), -Lk.side, 0.05, `carried past, it rests on the other side (${across().toFixed(3)})`);
+    // Circling at a walk 5 m out (the line turning 0.86 rad/s), either way: the camera never settles on the line.
+    for (const turn of [0.86, -0.86]) {
+      let a = Math.atan2(h.x - Game.player.x, h.z - Game.player.z), least = Infinity;
+      for (let i = 0; i < 360; i++) {
+        a += turn * STEP; h.x = Game.player.x + Math.sin(a) * 5; h.z = Game.player.z + Math.cos(a) * 5;
+        Game.updateCamera(STEP, false); if (i > 180) least = Math.min(least, Math.abs(across()));
+      }
+      expect.ok(least > 0.15, `circling ${turn > 0 ? 'one way' : 'the other'}, it stays off the line (${least.toFixed(3)} rad at least)`);
+    }
+    Game.setLock(null);
+    expect.ok(!Game.cam.lockSide, 'letting go forgets the side');
+  });
   test('Lessons: the first fight is a forgiving one: the Long Hall\'s first Hollow waits longer and hits half as hard', () => {
     Game.startLevel('long-hall'); sim.begin();
     const z = Game.zones.find(z => z.id === 'zone-hollow'), e = z.actors[0], road = roadMight('long-hall', false);

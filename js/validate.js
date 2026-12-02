@@ -528,6 +528,9 @@ function validateData({ visual = true } = {}) {
   const BF = botConfig.fire;
   need(BF && ['margin', 'push', 'ending'].every(k => num(BF[k]) && BF[k] >= 0), 'Bot fire needs non-negative margin (m), push and ending (s).');
   const ST = CONFIG.storm;
+  const LK = CONFIG.lock;
+  need(num(LK.side) && LK.side >= 0 && LK.side < Math.PI / 2 && num(LK.sideFlip) && LK.sideFlip >= 0,
+    'CONFIG.lock needs side (rad, 0 to under pi/2: the lock-on camera off the player-target line) and sideFlip (rad, 0 or more).');
   need(ST && num(ST.lock) && ST.lock > 0 && ST.lock < 1 && num(ST.minTell) && ST.minTell > 0, 'CONFIG.storm needs lock (0 to 1) and minTell (s).');
   const PR = CONFIG.prisms;
   need(PR && Number.isInteger(PR.max) && PR.max >= 1 && Number.isInteger(PR.callAt) && PR.callAt >= 1 && PR.callAt <= PR.max

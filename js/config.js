@@ -92,7 +92,8 @@ const CONFIG = {
           // Always-retarget's pick (Game.retargetPick): score = distance from the middle of the screen (0 middle,
           // 1 edge; `offScreenScore` if off it but in front) + distance from the player / `retargetDistance` m.
           retargetDistance: 10, offScreenScore: 1.5,
-          slack: 0.42, drift: 0.18,   // camera yaw slack (rad) and the slow drift inside it (1/s)
+          slack: 0.12, drift: 0.6,    // camera yaw slack (rad) and the slow drift inside it (1/s)
+          side: 0.55, sideFlip: 0.2,  // rad the camera rests off the player-target line (its side kept until carried `sideFlip` past it)
           autoRange: 9,               // first-encounter auto lock-on distance
           sizeDist: 0.6, sepDist: 0.28, maxExtra: 6, markerGap: 0.45 },
   player: {

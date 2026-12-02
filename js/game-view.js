@@ -6,7 +6,7 @@
 // Methods of `Game` (js/game.js). The drawn camera (shake, camera feel) is set in Game.render, never here.
 Object.assign(Game, {
   // ---- lock-on -----------------------------------------------------------------------------------
-  setLock(e) { this.lock = e; this.lockLost = 0; this.lockHidden = 0; },
+  setLock(e) { if (e !== this.lock && this.cam) this.cam.lockSide = 0; this.lock = e; this.lockLost = 0; this.lockHidden = 0; },   // a new target: the camera picks its side afresh
   addShake(time, amp) {
     if (settings.cameraMotion === false) return;
     if (amp * time < this.shakeAmp * this.shake) return;   // keep the stronger shake
@@ -198,7 +198,13 @@ Object.assign(Game, {
       const dx = lock.x - p.x, dz = lock.z - p.z, sep = Math.hypot(dx, dz);
       // Loose yaw: inside the slack the camera barely drifts, so circling the target leaves it
       // off to one side (seeing both); only the part beyond the slack is followed firmly.
-      const off = angDiff(Math.atan2(dx, dz), c.yaw);
+      // It rests `side` rad off the player-target line (pass 188, PLAN Now 5), on whichever side it is already on, so the
+      // two silhouettes stand apart on screen instead of one in front of the other; it changes side only once the
+      // player has carried it `sideFlip` rad past the line.
+      const line = Math.atan2(dx, dz), across = angDiff(c.yaw, line);
+      if (snap || !c.lockSide) c.lockSide = across < 0 ? -1 : 1;
+      else if (across * c.lockSide < -Lk.sideFlip) c.lockSide = -c.lockSide;
+      const off = angDiff(line + c.lockSide * Lk.side, c.yaw);
       const excess = Math.sign(off) * Math.max(0, Math.abs(off) - Lk.slack);
       if (snap) c.yaw += off;
       else c.yaw += excess * (1 - Math.exp(-Lk.camYawRate * dt)) + (off - excess) * Lk.drift * dt;

@@ -123,6 +123,7 @@ const measure = (page, ms) => page.evaluate(ms => new Promise(done => {
       await page.evaluate(id => { Game.manualClock = false; Game.startFight(id); }, id); await settle(page, 300);
       await page.evaluate(() => {
         Game.worldWaiting = false; const p = Game.player; p.maxHp = p.hp = 1e7; Game.setLock?.(Game.enemies[0]);
+        hud.healingTipState = 'done';   // the unkillable player's blows taken would raise the healing reminder (pass 188)
         const brain = bot.create(BOT_PROFILES[0]); p.ctl = brain.hands;
         Game.moveInput = () => brain.think(CONFIG.step, p, Game.enemies.filter(e => e.alive()), [], projectiles.live(), null).mv;
         window.__clash = null; window.__clashArmed = false; window.__clashLate = false;

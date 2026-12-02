@@ -6,12 +6,11 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 - PLAN Now 2 (speed branch, PR #15) waits on the Fedora laptop (offline; its gauntlet needs its display).
 - PLAN Now 4 (the phone): awaiting Aleix on his iPhone: play from the home screen, then `node tools/devices.cjs`
   shows his numbers against the speed line (60 fps on Normal).
-- Pass 187 (PLAN Now 5's panel, 1 of 2): fight frames now freeze mid-exchange (a bot at the keys, the frame held on a
-  landed blow or deflect) and the player's blows smear. Two panels on item 1's lineup: Boss 3 (was 2), Feel 2, Look 4;
-  15 of 15 spotted. Clip for Aleix: `docs/scorecard/now/cel-default-fight.mp4`.
-- Next (pass 188, PLAN Now 5's panel, 2 of 2): the judges' giveaway now (4 of 5): the player merged into the boss,
-  upright and stiff, no motion blur. Try two silhouettes apart (camera off the player-boss line when locked on, the
-  player's strike poses off balance); re-panel; Feel still under 3 cuts it to `BACKLOG.md` and moves on to item 6.
+- Pass 188 (PLAN Now 5's panel, 2 of 2): the lock-on camera rests 0.55 rad off the player-boss line (`CONFIG.lock.side`),
+  so the two silhouettes stand apart. Panel: Boss 3, Feel 2, Look 4, 15 of 15 spotted; Feel under 3 after two passes,
+  so PLAN Now 5 is cut to `BACKLOG.md` (giveaway: upright, flat-footed bodies, pasted-on arcs, no motion blur).
+- Next (pass 189): PLAN Now 6, Rush fights too short: fit the skilled bot to Aleix's replays, then tune to 45-90 s.
+  The pass that finishes it writes the pause line (the stop point).
 - Awaiting Aleix's playtest (PLAN "Last"): 3 solo Rush runs by Aleix, a newcomer's 2 runs and a Story boss, recorded.
 
 ## Works
@@ -51,6 +50,7 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 - Ultimates I-III (156-158): `tests/ultimates-{one,two,three}.cjs`, in-page `ultimates`, clips `ults1|2|3`.
 - Art style: cel by default (pass 155), `?style=classic|dark|paint`; `js/style-lab.js`, `sceneDepth` on Normal
   (`tools/style-cost.cjs`); `tests/style-browser.cjs`; frames `tools/now-frames.cjs cel`.
+- Lock-on camera off the line (pass 188): `CONFIG.lock.side`/`sideFlip`, in-page `lock-on camera`.
 - Mid-exchange fight frames (pass 187): `tools/scorecard-frames.cjs fights` (bot-driven, frozen on a clash); the
   player's smear `CONFIG.VISUALS.ultra.trails.playerSmear`, in-page `player's blows`.
 - Effects off the boss (pass 185): `tools/bloom-check.cjs [bossId]`; in-page `never cover his body`. Tally (186): `damage tally`.
