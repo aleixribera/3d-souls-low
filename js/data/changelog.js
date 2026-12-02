@@ -6,6 +6,7 @@
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.229.0', title: 'A true picture on the iPhone', text: 'On an iPhone the picture no longer stretches after you turn the phone. Every menu, the lobby, crates and Story now play by touch, and a controller paired to your phone takes over from the touch buttons.' },
   { version: 'v7.228.0', title: 'Play on your phone', text: 'On a phone or tablet, Practice and Boss Rush now play by touch: a stick under your left thumb, drag the right side to look, tap a foe to lock on, and the attack, dodge, deflect and ability buttons under your right thumb.' },
   { version: 'v7.227.0', title: 'When the graphics stop', text: 'If your browser loses the graphics card mid-game, the game now pauses on a Graphics stopped screen instead of playing on behind a frozen picture, and picks up in Pause once the graphics come back. Reload is there if they never do.' },
   { version: 'v7.226.0', title: 'Every boss, every run', text: 'Boss Rush now draws every fight from every boss, so no two runs open alike. The first four fights\' bosses come lighter, whoever they are.' },
