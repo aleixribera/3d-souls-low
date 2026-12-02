@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- The home-screen icon (PLAN.md item 9c): a blade across a low red sun, flat cel colour with ink edges, everything
+       inside the middle 70% so a maskable crop (Android) and iOS's rounded corners never cut it. Rendered to PNG by
+       tools/app-icons.cjs. -->
+  <rect width="512" height="512" fill="#07060a"/>
+  <circle cx="256" cy="262" r="148" fill="#a3302f"/>
+  <path d="M108 262a148 148 0 0 0 296 0z" fill="#7e2224"/>
+  <circle cx="256" cy="262" r="148" fill="none" stroke="#000" stroke-width="9"/>
+  <g transform="rotate(-38 256 256)" stroke="#000" stroke-width="7" stroke-linejoin="round">
+    <path d="M150 245 H398 L424 256 L398 267 H150 Z" fill="#e6d4a0"/>
+    <path d="M150 256 H404" stroke="#b79d5c" stroke-width="3"/>
+    <rect x="134" y="228" width="16" height="56" rx="3" fill="#c9a85e"/>
+    <rect x="86" y="246" width="48" height="20" rx="3" fill="#3a2a1e"/>
+  </g>
+</svg>

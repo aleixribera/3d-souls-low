@@ -2,7 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Installable (PLAN.md item 9c): the home-screen app runs full screen under the notch (iOS: black-translucent; its
+     safe areas and a status strip iOS may force back are read by js/app-shell.js). -->
+<link rel="manifest" href="assets/app/manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/app/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/app/icon-192.png">
+<meta name="theme-color" content="#07060a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Combat Arena">
 <title>Combat Arena 3D</title>
 <meta name="description" content="Fast, anime-style action with Souls-like bosses, in the browser: a story alone, or an endless Boss Rush with friends.">
 <style>
@@ -240,7 +250,13 @@
      --u (set from the window size by hud.layout) and pinned to the top-left corner, so the anchors below keep
      their corners and their proportions on any window size or aspect ratio. Each anchor is a flex column: its
      children stack instead of overlapping, and reserve their room even when invisible, so nothing jumps. */
-  #stage { position: absolute; left: 0; top: 0; width: calc(100% / var(--u)); height: calc(100% / var(--u));
+  /* The safe areas (js/app-shell.js): the notch, the home bar, and any strip the visual viewport leaves uncovered. */
+  :root { --safe-t: max(env(safe-area-inset-top, 0px), var(--vv-t, 0px)); --safe-r: env(safe-area-inset-right, 0px);
+    --safe-b: max(env(safe-area-inset-bottom, 0px), var(--vv-b, 0px)); --safe-l: env(safe-area-inset-left, 0px); }
+  #safeProbe { position: fixed; left: 0; top: 0; width: 0; height: 0; visibility: hidden; pointer-events: none;
+    padding: var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l); }
+  #stage { position: absolute; left: var(--safe-l); top: var(--safe-t);
+    width: calc((100% - var(--safe-l) - var(--safe-r)) / var(--u)); height: calc((100% - var(--safe-t) - var(--safe-b)) / var(--u));
     transform: scale(var(--u)); transform-origin: 0 0; }
   .anchor { position: absolute; display: flex; flex-direction: column; gap: 10px; }
   #aTL { left: var(--mx); top: var(--my); align-items: flex-start; }
@@ -542,6 +558,23 @@
     #lesson, #lesson.show.enter, #lesson .lesson-seal { animation: none !important; transform: none !important; }
     .menuBtn.hero .b::before { animation: none !important; }
   }
+  /* Menus keep clear of the notch and of a forced status strip (js/app-shell.js); the footer keeps its own bottom. */
+  #menu > #menuBox { left: var(--safe-l); right: var(--safe-r); top: var(--safe-t); }
+  /* A phone held upright (js/app-shell.js): the game is landscape only, and iOS cannot lock it. */
+  #turnPhone { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 18px; background: #07060a; color: var(--ui-ink, #e2d6b0); touch-action: none; }
+  #turnPhone[hidden] { display: none; }
+  #turnPhone svg { width: 96px; height: 96px; fill: none; stroke: #c9a85e; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  #turnPhone h2 { margin: 0; font: 400 24px/1.2 Georgia, 'Times New Roman', serif; letter-spacing: 3px; }
+  /* The Add to Home Screen hint, on the title only, top right. */
+  #installHint { display: none; position: absolute; z-index: 2; top: max(12px, var(--safe-t)); right: max(12px, var(--safe-r));
+    align-items: center; gap: 4px; padding-left: 14px; background: #0b0c10d9; border: 1px solid #6e5d36;
+    color: var(--ui-ink, #e2d6b0); font: 14px/1.3 Georgia, 'Times New Roman', serif; max-width: min(300px, calc(100% - 24px)); }
+  #menu.title-menu #installHint.on { display: flex; }
+  #installHint button { min-width: 44px; min-height: 44px; margin: 0; padding: 0 12px; border: 0; background: none; color: #e6d4a0;
+    font: inherit; cursor: pointer; }
+  #installHint #installHintGo { border-left: 1px solid #6e5d36; }
+  #installHint svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; vertical-align: middle; }
 </style>
 <script>
   // A slow download is recoverable. Only a real load/runtime error sets __bootShown,
@@ -908,6 +941,7 @@ const GAME_FILES = [
   'showcase-music.js',   // the showcase's music cue
   'showcase.js',   // the showcase: 30 s of the game played live (js/data/showcase.js)
   'replay.js',     // the replay viewer: the replay door's /watch only (server/replays.cjs)
+  'app-shell.js',  // the installed app: safe areas, the portrait "turn your phone" screen, the Add to Home Screen hint
   'touch.js',      // the touch controls: stick, camera drag, tap to lock, the right thumb's buttons (PLAN.md item 9)
   'boot.js',
 ];

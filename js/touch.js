@@ -66,9 +66,9 @@ const touch = {
 #touchPad[hidden]{display:none}
 html.touch #aBR,html.touch #controlsTips,html.touch #helpHint,html.touch #publicLobby .ui-key,html.touch .crates-esc,html.touch #lobbyPadHint,html.touch #promptKey,html.touch #talkKey{display:none!important}
 html.touch #publicLobby #lobbyModes .ui-row{min-height:44px}
-html.touch #onlineParty{left:calc(env(safe-area-inset-left,0px) + 12px);right:auto;top:var(--touch-party-top,76px);width:190px;max-height:calc(100vh - var(--touch-party-top,76px) - 90px);overflow:hidden}
+html.touch #onlineParty{left:calc(var(--safe-l,0px) + 12px);right:auto;top:var(--touch-party-top,76px);width:190px;max-height:calc(100vh - var(--touch-party-top,76px) - 90px);overflow:hidden}
 html.touch #onlineAlive{max-height:none;overflow:hidden;pointer-events:none}
-html.touch #fpsCounter{top:auto!important;right:auto!important;left:calc(env(safe-area-inset-left,0px) + 8px)!important;bottom:6px!important}
+html.touch #fpsCounter{top:auto!important;right:auto!important;left:calc(var(--safe-l,0px) + 8px)!important;bottom:6px!important}
 .touch-btn{position:absolute;box-sizing:border-box;border-radius:50%;background:#0b0c10a6;border:1.5px solid #8a7444;display:grid;place-items:center;
   box-shadow:0 0 0 1px #000000a0;transform:translate(50%,50%)}
 .touch-btn svg{width:46%;height:46%;fill:none;stroke:#e6d4a0;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -97,12 +97,12 @@ html.touch #fpsCounter{top:auto!important;right:auto!important;left:calc(env(saf
       const s = def.size * k, st = el.style;
       st.width = st.height = s + 'px';
       if (def.top !== undefined) {   // the row at the top right, in from the safe area
-        st.right = `calc(env(safe-area-inset-right, 0px) + ${(12 + def.top * (s + 10)).toFixed(1)}px)`;
-        st.top = 'calc(env(safe-area-inset-top, 0px) + 12px)';
+        st.right = `calc(var(--safe-r,0px) + ${(12 + def.top * (s + 10)).toFixed(1)}px)`;
+        st.top = 'calc(var(--safe-t,0px) + 12px)';
       } else {   // round the light attack: right/bottom of the button's centre (the transform centres it there)
         const a = def.a * Math.PI / 180;
-        st.right = `calc(env(safe-area-inset-right, 0px) + ${((T.anchor[0] - Math.cos(a) * def.r) * k).toFixed(1)}px)`;
-        st.bottom = `calc(env(safe-area-inset-bottom, 0px) + ${((T.anchor[1] + Math.sin(a) * def.r) * k).toFixed(1)}px)`;
+        st.right = `calc(var(--safe-r,0px) + ${((T.anchor[0] - Math.cos(a) * def.r) * k).toFixed(1)}px)`;
+        st.bottom = `calc(var(--safe-b,0px) + ${((T.anchor[1] + Math.sin(a) * def.r) * k).toFixed(1)}px)`;
       }
     }
     const d = T.stick.radius * 2 * k;

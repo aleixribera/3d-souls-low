@@ -47,8 +47,8 @@ function createServer(options = {}) {
   // Static files. The page's scripts load as `js/<file>?v=<LOAD_STAMP>`; the served page adds this release's build
   // hash to that query, so a matching versioned file is immutable while a redeploy always changes its URL.
   // Everything else revalidates (ETag of size + mtime + build). Text bodies are gzipped once and kept in memory.
-  const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.css': 'text/css', '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.json': 'application/json' };
-  const textTypes = new Set(['.html', '.js', '.svg', '.css', '.json']);
+  const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.css': 'text/css', '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
+  const textTypes = new Set(['.html', '.js', '.svg', '.css', '.json', '.webmanifest']);
   const stamp = fs.readFileSync(path.join(root, 'combat-arena-3d.html'), 'utf8').match(/const LOAD_STAMP = '([^']+)'/)?.[1];
   const version = stamp ? `${stamp}-${build}` : null;
   const bodies = new Map(); let bodyBytes = 0;   // path -> { mtime, raw, gzip }

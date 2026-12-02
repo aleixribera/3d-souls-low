@@ -119,7 +119,9 @@ const hud = {
   // The stage scale: fit a design-size window to the real one by its tighter side, within limits, times the
   // player's HUD scale. Called on resize and when the setting changes.
   layout() {
-    const H = CONFIG.hud, w = Math.max(1, window.innerWidth), h = Math.max(1, window.innerHeight);
+    // Inside the safe areas (js/app-shell.js): the notch, the home bar, a status strip iOS forces over the page.
+    const S = typeof appShell !== 'undefined' ? appShell.inset : { t: 0, r: 0, b: 0, l: 0 };
+    const H = CONFIG.hud, w = Math.max(1, window.innerWidth - S.l - S.r), h = Math.max(1, window.innerHeight - S.t - S.b);
     const u = Math.max(H.minScale, Math.min(H.maxScale, Math.min(w / H.refWidth, h / H.refHeight))) * settings.hudScale;
     const st = this.root.style;
     st.setProperty('--u', u.toFixed(4));

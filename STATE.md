@@ -3,13 +3,13 @@
 The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 
 ## Now
-- Pass 178 (PLAN Now 4b, 1 of 1): every screen by touch at 844x390 and a pad on the phone, `tools/phone-screens.cjs`
-  (MENU-03, TYP-01, reach; frames `docs/scorecard/now/phone-*.jpg`). Done. Owner's bug ("the iphone screen is
-  stretched"): the drawing follows the canvas box (`resize`, `js/boot.js`); `tools/phone-aspect.cjs`, in-page
-  `Render audit: the picture`. Not yet seen on his phone or in WebKit (not installed).
+- Pass 179 (PLAN Now 4c, 1 of 1): installable. Manifest and icons (`assets/app/`, `tools/app-icons.cjs`), iOS tags
+  (black-translucent, viewport-fit=cover), HUD, touch buttons and menus inside `--safe-*` (insets plus a strip the
+  visual viewport leaves, `js/app-shell.js`), "Turn your phone" upright, the Add to Home Screen hint.
+  `tools/phone-shell.cjs` (notch and a forced 40 px strip; frames `phone-shell-*.jpg`). Not yet on his iPhone.
 - PLAN Now 2 (land the speed branch) waits on the Fedora laptop: offline 5 days, and its gauntlet needs the laptop's own
   display. Main is merged into PR #15 (b112e13) for when it is back.
-- Next: PLAN Now 4, the phone, slice (c): installable (manifest, icon, notch, portrait "turn your phone").
+- Next: PLAN Now 4, slice (d): the phone's device report (fps, preset, errors, iOS version, insets) to the home server.
 - Awaiting Aleix's playtest (PLAN "Last"): 3 solo Rush runs by Aleix, a newcomer's 2 runs and a Story boss, recorded.
 
 ## Works
@@ -61,6 +61,7 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 - Body check (retro 130): `tools/body-check.cjs [bossId]`; `tests/body-check.cjs` holds every boss with a page.
 - Touch controls (pass 177): `js/touch.js`; `tools/touch-check.cjs [practice|rush]` (not in CI). Every screen by
   touch and a pad on the phone (pass 178): `tools/phone-screens.cjs [menus|crate|story|lobby|pad]` (not in CI).
+  Installable shell (pass 179): `js/app-shell.js`, `tools/phone-shell.cjs` (not in CI).
 - Clawed bosses' tells (pass 133): `tellsGrow` on a model with `tells`; in-page `Church: a heavy wind-up`.
 - Scorecard frames: `tools/scorecard-frames.cjs`; current frames `docs/scorecard/now/` (`tools/now-frames.cjs`).
 
