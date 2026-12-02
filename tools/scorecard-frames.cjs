@@ -49,7 +49,8 @@ const measure = (page, ms) => page.evaluate(ms => new Promise(done => {
   const open = async (w, h, hash = '') => {
     const page = await browser.newPage({ viewport: { width: w, height: h } });
     page.on('pageerror', e => errors.push(e.message.slice(0, 200)));
-    await page.addInitScript(() => localStorage.setItem('combat-arena-3d.settings', JSON.stringify({ graphics: 'normal', volume: 0, lessons: false })));
+    await page.addInitScript(() => { localStorage.setItem('combat-arena-3d.settings', JSON.stringify({ graphics: 'normal', volume: 0, lessons: false }));
+      localStorage.setItem('combat-arena-3d.controlsTips', '9'); });   // a returning player: the controls panel has stepped aside (pass 183)
     await page.goto(url + hash); await page.waitForFunction(() => window.__arenaReady, null, { timeout: 120000 });
     await page.evaluate(() => document.getElementById('publicLobby')?.classList.add('hidden'));
     await page.addStyleTag({ content: '#fpsCounter{display:none!important}' });   // #dev shows it; players don't see it (pass 183)
@@ -114,17 +115,40 @@ const measure = (page, ms) => page.evaluate(ms => new Promise(done => {
       await page.waitForTimeout(1800);
       await shot(page, `boss-${id}`); report.bosses.push(id); console.log('boss', id);
     }
-    // Each boss fights for real (the world awake, the player unkillable): 5 s, then past its phase change for 6 s more,
-    // a frame taken while it attacks. Page errors are counted below (PLAN.md item 2: no console error).
+    // Each boss fights for real, mid-exchange (pass 187, PLAN Now 5): a bot at the player's keys (unkillable), the world
+    // awake, locked on; after 4 s the boss is put past its phase change and the frame freezes on the next clash: a
+    // deflect within 12 s, else a blow of the player's that lands on the boss (else whatever is on screen 8 s later).
+    // Page errors are counted below (PLAN.md item 2: no console error).
     if (want('fights')) for (const id of await bossIds(page)) {
-      await page.evaluate(id => { Game.startFight(id); }, id); await settle(page, 300);
-      await page.evaluate(() => { Game.worldWaiting = false; const p = Game.player; p.maxHp = p.hp = 1e7; Game.setLock?.(Game.enemies[0]); });
-      await page.waitForTimeout(5000);
-      await page.evaluate(() => { for (const e of Game.enemies) if (e.alive() && e.def.phases) { e.hp = e.def.hp * 0.4; e.checkPhaseAt?.(); } Game.player.hp = Game.player.maxHp; });
-      await page.waitForFunction(() => Game.enemies.some(e => e.alive() && e.attack && e.state !== ES.RECOVER), null, { timeout: 6000 }).catch(() => {});
+      await page.evaluate(id => { Game.manualClock = false; Game.startFight(id); }, id); await settle(page, 300);
+      await page.evaluate(() => {
+        Game.worldWaiting = false; const p = Game.player; p.maxHp = p.hp = 1e7; Game.setLock?.(Game.enemies[0]);
+        const brain = bot.create(BOT_PROFILES[0]); p.ctl = brain.hands;
+        Game.moveInput = () => brain.think(CONFIG.step, p, Game.enemies.filter(e => e.alive()), [], projectiles.live(), null).mv;
+        window.__clash = null; window.__clashArmed = false; window.__clashLate = false;
+        if (!window.__clashHooked) {
+          window.__clashHooked = true;
+          const take = kind => {
+            if (!window.__clashArmed || window.__clash) return;
+            if (kind === 'hit' && !window.__clashLate) return;   // a deflect is the better frame: hits count only later
+            window.__clash = kind;
+            // Two frames on (the clash's spark drawn), the loop stops drawing (Game.manualClock): the canvas holds that frame,
+            // ribbons and sparks as a player saw them, while the screenshot is taken.
+            requestAnimationFrame(() => requestAnimationFrame(() => { if (window.__clashArmed && window.__clash) Game.manualClock = true; }));
+          };
+          events.on('parry', ev => { if (ev.player === Game.player) take('deflect'); });
+          events.on('strike', ev => { if (ev.attacker === Game.player && !ev.blocked && Game.enemies.includes(ev.target)) take('hit'); });
+        }
+      });
+      await page.waitForTimeout(4000);
+      await page.evaluate(() => { for (const e of Game.enemies) if (e.alive() && e.def.phases) { e.hp = e.def.hp * 0.4; e.checkPhaseAt?.(); } Game.player.hp = Game.player.maxHp; window.__clashArmed = true; });
+      const clash = ms => page.waitForFunction(() => window.__clash, null, { timeout: ms, polling: 50 }).then(h => h.jsonValue()).catch(() => null);
+      let kind = await clash(12000);
+      if (!kind) { await page.evaluate(() => { window.__clashLate = true; }); kind = await clash(8000) || 'none'; }
+      await page.waitForFunction(() => Game.manualClock || !window.__clash, null, { timeout: 2000 }).catch(() => {});
       await shot(page, `fight-${id}`);
-      await page.waitForTimeout(3000);
-      console.log('fight', id, errors.length ? `${errors.length} page errors so far` : 'clean');
+      await page.evaluate(() => { Game.manualClock = false; window.__clashArmed = false; });
+      console.log('fight', id, kind, errors.length ? `${errors.length} page errors so far` : 'clean');
     }
     await page.close();
   } finally { await browser.close(); app.server.close(); }

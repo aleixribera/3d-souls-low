@@ -3377,6 +3377,23 @@
       expect.ok(e.hp === hp, 'drawing changed nothing');
     } finally { applySettings.graphics = undefined; applySettings(); }
   });
+  // Pass 187 (PLAN Now 5, 5 of 5 judges: no smear or trail on the player's blows): the player's swing smears its blade
+  // and its ribbon lasts CONFIG.VISUALS.ultra.trails.playerLife; both clear once the blow is over; drawing only.
+  test("player's blows: a light swing smears the blade, and the smear clears", () => {
+    try {
+      A.visuals.setQuality('normal'); Game.startFight('pillagerCaptain'); Game.loading = 0; sim.begin(); sturdy(Game.player);
+      const e = Game.duel, p = Game.player, hp = p.hp; e.update = function () {};
+      e.x = p.x; e.z = p.z + 2.5;
+      sim.press('light');
+      let seen = 0;
+      for (let i = 0; i < 40; i++) { sim.step(); Game.render(1, STEP); seen = Math.max(seen, ultraFx.info().smears); }
+      expect.ok(seen === 1, `one smear follows the player's blade (${seen})`);
+      sim.until(() => p.state === PS.IDLE, 2);
+      for (let i = 0; i < 30; i++) Game.render(1, STEP);
+      expect.ok(ultraFx.info().smears === 0, 'the smear clears once the blow is over');
+      expect.ok(p.hp === hp, 'drawing changed nothing');
+    } finally { applySettings.graphics = undefined; applySettings(); }
+  });
   // Pass 100 (PLAN.md "Next, small" 2): the Finishing Blow, played through. Each deflected string leaves the Captain open;
   // the counter cracks its guard; the third counter is the Finishing Blow.
   test('Finishing Blow: each counter on the Pillager Captain cracks its guard, and the third is the Finishing Blow', () => {

@@ -193,6 +193,9 @@ function validateData({ visual = true } = {}) {
     if (pw.then === 'lantern') need(b.levels.every(v => num(v.heal) && v.heal > 0 && v.heal <= 1) && SUM.lantern.shot > 0,
       `Ability ${b.id}: heal a share above 0, at most 1, and CONFIG.abilities.summons.lantern a shot speed.`);
   }
+  if (visual) { const T = CONFIG.VISUALS.ultra.trails;   // the player's ribbon and smear (pass 187)
+    need(num(T.playerLife) && T.playerLife > 0 && T.playerLife <= 1 && num(T.playerSmear) && T.playerSmear >= 0 && T.playerSmear <= 1 && Number.isInteger(T.smear.max) && T.smear.max >= 1,
+      'CONFIG.VISUALS.ultra.trails: playerLife above 0 up to 1 s, playerSmear a share of the blade 0 to 1, smear.max a whole number from 1.'); }
   // A summon drawn as a figure (js/summon-figures.js): its own model and its own moves (pass 81), each a timeline of key
   // poses no enemy or boss strikes with (VISION.md: no two share attacks).
   const enemyPoses = new Set(ENEMY_DEFS.flatMap(d => [...(d.attacks || []), ...Object.values(d.phases || {}).flatMap(P => P.attacks || [])])

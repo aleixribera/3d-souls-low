@@ -3,13 +3,15 @@
 The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 
 ## Now
-- PLAN Now 2 (land the speed branch) waits on the Fedora laptop: offline 5 days, and its gauntlet needs the laptop's own
-  display. Main merged into PR #15 (b112e13).
+- PLAN Now 2 (speed branch, PR #15) waits on the Fedora laptop (offline; its gauntlet needs its display).
 - PLAN Now 4 (the phone): awaiting Aleix on his iPhone: play from the home screen, then `node tools/devices.cjs`
   shows his numbers against the speed line (60 fps on Normal).
-- Pass 186 (PLAN Now 5d, 1 of 1): a long boss name no longer runs into the damage tally; the tally sits past the
-  bar's right end (under it when narrow). Check: in-page `never runs into the damage tally`, failed before, passes.
-- Next (pass 187): PLAN Now 5's panel (item 1's lineup, fight frames mid-exchange, Feel median 3+, a clip for Aleix).
+- Pass 187 (PLAN Now 5's panel, 1 of 2): fight frames now freeze mid-exchange (a bot at the keys, the frame held on a
+  landed blow or deflect) and the player's blows smear. Two panels on item 1's lineup: Boss 3 (was 2), Feel 2, Look 4;
+  15 of 15 spotted. Clip for Aleix: `docs/scorecard/now/cel-default-fight.mp4`.
+- Next (pass 188, PLAN Now 5's panel, 2 of 2): the judges' giveaway now (4 of 5): the player merged into the boss,
+  upright and stiff, no motion blur. Try two silhouettes apart (camera off the player-boss line when locked on, the
+  player's strike poses off balance); re-panel; Feel still under 3 cuts it to `BACKLOG.md` and moves on to item 6.
 - Awaiting Aleix's playtest (PLAN "Last"): 3 solo Rush runs by Aleix, a newcomer's 2 runs and a Story boss, recorded.
 
 ## Works
@@ -49,8 +51,9 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 - Ultimates I-III (156-158): `tests/ultimates-{one,two,three}.cjs`, in-page `ultimates`, clips `ults1|2|3`.
 - Art style: cel by default (pass 155), `?style=classic|dark|paint`; `js/style-lab.js`, `sceneDepth` on Normal
   (`tools/style-cost.cjs`); `tests/style-browser.cjs`; frames `tools/now-frames.cjs cel`.
-- Boss bar tally beside the bar (pass 186): `#eBarLine`; in-page `damage tally`.
-- Effects off the boss (pass 185): `tools/bloom-check.cjs [bossId]` (not in CI); in-page `never cover his body`.
+- Mid-exchange fight frames (pass 187): `tools/scorecard-frames.cjs fights` (bot-driven, frozen on a clash); the
+  player's smear `CONFIG.VISUALS.ultra.trails.playerSmear`, in-page `player's blows`.
+- Effects off the boss (pass 185): `tools/bloom-check.cjs [bossId]`; in-page `never cover his body`. Tally (186): `damage tally`.
 - Body check (retro 130): `tools/body-check.cjs [bossId]`; `tests/body-check.cjs` holds every boss with a page.
 - Touch controls (pass 177): `js/touch.js`; `tools/touch-check.cjs [practice|rush]` (not in CI). Every screen by
   touch and a pad on the phone (pass 178): `tools/phone-screens.cjs [menus|crate|story|lobby|pad]` (not in CI).
@@ -60,7 +63,7 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
   `controls panel`; `tools/controls-panel-check.cjs` (not in CI).
 - Fighting stance (pass 182): `ANIM_SETTINGS.stance`, `stancePose` (`js/player-pose.js`), player `poseScale`; in-page
   `fighting stance`; strip `node tools/anim-strip.cjs fight <out.jpg> 14 2 1.8`.
-- Scorecard frames: `tools/scorecard-frames.cjs`; current frames `docs/scorecard/now/` (`tools/now-frames.cjs`).
+- Frames: `tools/scorecard-frames.cjs`, `tools/now-frames.cjs` into `docs/scorecard/now/`.
 
 ## Broken
 
@@ -73,8 +76,6 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
   PLAN Now 2's gauntlet runs headed on its display (`remote-test` says "unreachable"; ssh to both addresses times out).
 - Play the game on your iPhone from the home screen (Share, Add to Home Screen) for a few minutes of fights: the
   phone's numbers then reach the server (`node tools/devices.cjs`) and PLAN Now 4 can close against the speed line.
-- Fight the reworked bosses in Practice and say what feels off or unfair: the Pillager Captain, Oswin, Agathe,
-  Gemini, the King's Blade, the Kindling Tree, the Regent Hollis, the Ringer, Hale and Harrow, Old Ostrey, the
-  Antlered Hunger, Aldric, the Giant Skeleton, the Bell Warden. Each one's calls (what is parried) are in its commits;
-  each stays "awaiting Aleix" until then (review 2026-12-02 merged the list).
-Answered: the home server's `/souls/` address is PUBLIC (Aleix, 2026-11-20).
+- Fight the reworked bosses in Practice (all 14, the Pillager Captain to the Bell Warden) and say what feels off or
+  unfair; each one's calls are in its commits, each "awaiting Aleix" until then.
+Answered: `/souls/` on the home server is PUBLIC (Aleix, 2026-11-20).

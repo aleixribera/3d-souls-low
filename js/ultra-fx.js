@@ -653,11 +653,12 @@ void main() {
       if (!r && act) { r = ribbons.slice(0, budget().ribbons).find(x => !x.owner); if (r) { r.owner = b; ribbonOf.set(b, r); } }
       if (r) {
         const K = ANIM_SETTINGS.counterFx.trail, own = counter ? null : trailColor(b), shape = !isP && hooks.trailShape ? hooks.trailShape(b) : null;
-        const life = counter ? T.life * K.life : shape ? shape.life : T.life, from = shape ? 1.2 - 0.95 * shape.edge : 0.25;
+        const life = counter ? T.life * K.life : shape ? shape.life : isP ? T.playerLife : T.life, from = shape ? 1.2 - 0.95 * shape.edge : 0.25;
         if (!r.update(act, b.rig, ribbonClock, own ? own[0] : K.color, own ? own[1] : K.boost, life, from)) { r.owner = null; ribbonOf.delete(b); }
       }
       // (pass 121) a boss's `trail.smear`: the blade's head (that share of it from the tip) smeared over its last frames
-      const sm = isP || !hooks.trailShape ? null : (hooks.trailShape(b) || null), sw = sm && sm.smear ? sm.smear : 0;
+      // and this screen's player's every blow (pass 187), its share `T.playerSmear` (other players' leave the pool to the bosses)
+      const sm = isP || !hooks.trailShape ? null : (hooks.trailShape(b) || null), sw = b === game.player ? T.playerSmear : sm && sm.smear ? sm.smear : 0;
       let q = smearOf.get(b);
       if (!q && act && sw && budget().ribbons) { q = smears.find(x => !x.owner); if (q) { q.owner = b; smearOf.set(b, q); } }
       if (q && !q.update(act && sw > 0, b.rig, ribbonClock, T.smear.color, 1, T.smear.life, 1.2 - 0.95 * (sw || 1))) { q.owner = null; smearOf.delete(b); }
