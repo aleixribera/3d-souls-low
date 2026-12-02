@@ -6,6 +6,7 @@
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.237.0', title: 'Room to see him', text: 'Locked on to a foe, the camera now stands a little off to one side instead of straight behind you, so you see both yourself and the boss.' },
   { version: 'v7.236.0', title: 'Blows that cut the air', text: 'Your sword now leaves a longer trail and a smear of steel behind each blow, so every swing reads as a cut.' },
   { version: 'v7.235.0', title: 'A name that fits', text: 'A long boss name no longer runs into the damage numbers: they now sit beside the boss\'s health bar.' },
   { version: 'v7.234.0', title: 'Fire that lets you see', text: 'The Pillager Captain\'s fire no longer hides him: flames in front of a boss burn low, and his glow gathers on his blade, not his chest. A boss\'s change of phase flashes smaller and quicker, so you see what he does next.' },
