@@ -3,8 +3,6 @@
 The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 
 ## Now
-Paused by Aleix, 2026-11-21.
-- Why: the stop point (loop file) is reached; PLAN "Last" is met or cut.
 - Awaiting Aleix's playtest: Aleix plays 3 solo Rush runs; a friend new to the genre plays 2 solo Rush runs and a
   Story chapter boss; all recorded (replays). A second round fixes what they show (`docs/balance/README.md`).
 - Pass 174 (PLAN "Last" balance, 2 of 2): the bot takes its counter openings, Rush blows grow with the kit's might,
