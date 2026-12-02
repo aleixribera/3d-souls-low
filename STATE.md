@@ -3,12 +3,13 @@
 The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 
 ## Now
+Paused by Aleix, 2026-12-02.
 - PLAN Now 2 (speed branch, PR #15) waits on the Fedora laptop (offline; its gauntlet needs its display).
 - PLAN Now 4 (the phone): awaiting Aleix on his iPhone: play from the home screen, then `node tools/devices.cjs`
   shows his numbers against the speed line (60 fps on Normal).
-- Pass 191 (PLAN Now 6, 2 of 2) done, v7.238.0: a grown kit grows the bosses' bars (`CONFIG.endless.mightHealth` 0.6).
-  Fitted bot: strong kit's fights 57-63 s past fight 5, his kit 51-52 s, no kit 53 s at fight 6; medians new 4, skilled
-  13, strong kit 23 with 1 of 60 at the cap (pass 174's stand-in kept). `docs/balance/README.md`.
+- Pass 192 (Aleix's note on pass 191, 1 of 1) done, v7.239.0: the bars grow at most 3% a fight, never past 1.35x
+  (`rushGrowth`, `mightStep`, `mightCap`); `mightBlows` 0.35. Strong kit: largest step 10.1% -> 3.0%; fights
+  54/55/50/41 s (21+ under 45 s: Aleix's words win), median 25, 3 of 60 at the cap. `docs/balance/README.md`.
 - Awaiting Aleix's playtest (PLAN "Last"): 3 solo Rush runs by Aleix, a newcomer's 2 runs and a Story boss, recorded.
 
 ## Works
@@ -22,7 +23,7 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
   the in-page `model` filter, `Shover`, `Bowman`, `Wisp`, `Ultra performance` and
   validation at load.
 - Skilled bot fitted to Aleix's replay (pass 189): `tools/skilled-bot.cjs`, `rush-curve.cjs replay <run.ndjson>`.
-- A kit grows the bosses' bars (pass 191): `CONFIG.endless.mightHealth`, `rushBars`; `tests/rush-flow.cjs`.
+- A kit grows the bosses' bars, a step a fight (pass 191, 192): `CONFIG.endless.mightHealth`/`mightStep`/`mightCap`, `rushGrowth`; `tests/rush-flow.cjs`.
 - Pace: `CONFIG.pace`, `CONFIG.enemy.press`/`bossDamage`, `rushPace`; `tests/boss-pace.cjs`, `rush-flow.cjs`;
   `tools/rush-curve.cjs bosses|runs|pairs` (`SKILLED=1`, `KIT=`, `SPLIT=1`, overrides in its header);
   `CONFIG.endless.mightBlows`; `tools/story-curve.cjs` (`SKILLED=1`). Balance: `docs/balance/README.md`.
