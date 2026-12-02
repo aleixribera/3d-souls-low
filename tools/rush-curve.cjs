@@ -117,6 +117,13 @@ function setup(sim) {
     }
   }
 }
+// What the bars of fight `won` grew by (rushGrowth, pass 192), eased fight by fight as the server does: fight 1's at no
+// kit (its free pick comes after), fight n's at the free pick and n - 1 picks.
+function grownAt(sim, won) {
+  let g = 1;
+  for (let w = 0; w <= won; w++) g = sim.rushGrowth(g, w ? global(sim, 'kitMight')(kitList.slice(0, w + 1)) : 0);
+  return g;
+}
 // One fight alone: { result: 'win' | 'loss', time, taken }. `partners`: bosses fought with it; `mods`: Endless modifiers.
 // `as` (replay mode): the recorded fight's kit, pace, blows and health shares, in place of the curve's.
 function fight(boss, won, seed, partners = [], mods = [], as = null) {
@@ -126,7 +133,8 @@ function fight(boss, won, seed, partners = [], mods = [], as = null) {
   delete body.botId;   // the person stand-in
   const kit = as ? as.kit : kitList.slice(0, won + 1);   // the free pick and one a fight won
   if (kit.length) sim.giveAbilities(body.id, kit);
-  sim.setRushFight(won, mods, global(sim, 'kitMight')(kit));   // the kit's might grows the bosses' blows (pass 174) and bars (pass 191)
+  const grown = as ? 1 : grownAt(sim, won);   // a replayed fight takes its recorded bars (as.health) below
+  sim.setRushFight(won, mods, global(sim, 'kitMight')(kit), grown);   // the kit's might grows the bosses' blows (pass 174) and bars (pass 191, eased since 192)
   if (as) for (const e of Game.enemies) if (e.isBoss()) { e.pace = as.pace; e.damageMul = as.blows; e.setHealth(as.health?.[e.baseDef.id] ?? 1); }
   const ES = global(sim, 'ES'), bosses = Game.enemies.filter(e => e.isBoss()), was = bosses.map(e => e.state);
   let time = 0, taken = 0, prev = body.hp, result = 'loss', blow = null, last = null, breaks = 0;   // last: what dealt the last damage (BY)
@@ -161,9 +169,9 @@ function fight(boss, won, seed, partners = [], mods = [], as = null) {
     if (Game.enemies.every(e => !e.alive())) { result = 'win'; break; }
     if (sim.botsDown()) break;
   }
-  const might = global(sim, 'kitMight')(kit), par = global(sim, 'rushPar')(won, 1 + partners.length, might);
+  const might = global(sim, 'kitMight')(kit), par = global(sim, 'rushPar')(won, 1 + partners.length, might, grown);
   Enemy.prototype.takeHit = take;
-  return { result, time, taken, by, last: result === 'win' ? null : last, breaks, par, might, split, count };
+  return { result, time, taken, by, last: result === 'win' ? null : last, breaks, par, might, grown, split, count };
 }
 function work(job) {
   if (job.mode === 'bosses') {
@@ -201,7 +209,7 @@ function work(job) {
     for (let won = 0; ; won++) {
       const g = probe.calling(run, won), mods = process.env.MODS === '0' ? [] : g.modifiers;
       const f = fight(g.boss, won, 9000 + n * 101 + won, g.partners, mods);
-      fights.push({ number: won + 1, time: f.time, win: f.result === 'win', breaks: f.breaks, par: f.par, might: f.might, bosses: 1 + g.partners.length, split: f.split });
+      fights.push({ number: won + 1, time: f.time, win: f.result === 'win', breaks: f.breaks, par: f.par, might: f.might, grown: f.grown, bosses: 1 + g.partners.length, split: f.split });
       if (f.result !== 'win' || won >= 40) return { run: n, reached: won + 1, fell: f.result !== 'win' ? [g.boss, ...g.partners].join('+') : null, pace: probe.inspect().Game.update.constructor('return rushPace')()(won), fights };
     }
   });

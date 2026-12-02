@@ -40,7 +40,7 @@ async function peer(origin, name) {
   const kit = ['keen-edge', 'keen-edge', 'static-edge', 'gale-crescent'], might = 2 * S.might.common + S.might.rare + S.might.legendary;
   assert.ok(Math.abs(app.sim.inspect().Game.update.constructor('return kitMight')()(kit) - might) < 1e-9, 'a kit weighs its rarities, level by level');
   const pace6 = app.sim.inspect().Game.update.constructor('return rushPace')()(6);   // fight 7: under the cap with no kit (CONFIG.swift.max)
-  assert.equal(app.sim.rushPar(6, 1, might), Math.min(S.max, Math.round(S.late * pace6 * (1 + CONFIG.endless.mightHealth * might) / (1 + might))), 'after the warm-up, the late par divided by 1 + the might, times the bars it grows');
+  assert.equal(app.sim.rushPar(6, 1, might, 1.2), Math.min(S.max, Math.round(S.late * pace6 * 1.2 / (1 + might))), 'after the warm-up, the late par divided by 1 + the might, times what the bars grew by');
   assert.ok(app.sim.rushPar(6, 1, might) < app.sim.rushPar(6), 'a kit shortens the par');
   assert.equal(app.sim.rushPar(0, 1, 0), app.sim.rushPar(3, 1, 0), "the warm-up's par is the base pace's");
   // Pass 174: a boss's blows grow with the party's might (CONFIG.endless.mightBlows), not without a kit.
@@ -49,9 +49,18 @@ async function peer(origin, name) {
   probe.setRushFight(6, [], 0); assert.equal(boss().damageMul, CONFIG.enemy.bossDamage, 'no kit: the bosses hit as ever');
   probe.setRushFight(6, [], might);
   assert.ok(Math.abs(boss().damageMul - CONFIG.enemy.bossDamage * (1 + CONFIG.endless.mightBlows * might)) < 1e-9, 'a kit: harder blows');
-  // Pass 191: and its bars (CONFIG.endless.mightHealth), so a grown kit's fights stay 45-90 s.
-  assert.ok(CONFIG.endless.mightHealth > 0, 'a kit grows the bars');
-  assert.equal(boss().def.hp, Math.round(boss().baseDef.phases[boss().def.phaseId].hp * app.sim.rushHealth(1, 6, 'ostrey') * (1 + CONFIG.endless.mightHealth * might)), 'a kit: longer bars');
+  // Pass 191: and its bars (CONFIG.endless.mightHealth), so a grown kit's fights run longer; pass 192 (Aleix: "fairly
+  // gradual and not very noticeable"): at most mightStep more a fight (rushGrowth), never past mightCap.
+  const E = CONFIG.endless, grow = app.sim.rushGrowth;
+  assert.ok(E.mightHealth > 0, 'a kit grows the bars');
+  assert.equal(grow(1, 0), 1, 'no kit: whole bars');
+  assert.equal(grow(1, S.might.legendary), 1 + E.mightStep, 'a legendary at once: one small step, not its whole growth');
+  let g = 1; const steps = []; for (let n = 0; n < 40; n++) { const next = grow(g, 0.06 * n); steps.push(next - g); g = next; }
+  assert.ok(steps.every(d => d <= E.mightStep + 1e-9), 'never more than a step a fight');
+  assert.equal(g, E.mightCap, 'and never past the cap');
+  assert.equal(grow(E.mightCap, 0), +(E.mightCap - E.mightStep).toFixed(6), 'a party that holds less: back down a step');
+  probe.setRushFight(6, [], might, 1.2);
+  assert.equal(boss().def.hp, Math.round(boss().baseDef.phases[boss().def.phaseId].hp * app.sim.rushHealth(1, 6, 'ostrey') * 1.2), 'a kit: longer bars, by what they grew');
   probe.setRushFight(6, [], 0); assert.equal(boss().def.hp, Math.round(boss().baseDef.phases[boss().def.phaseId].hp * app.sim.rushHealth(1, 6, 'ostrey')), 'no kit: its own bars again');
 
   await new Promise(resolve => app.server.listen(0, '127.0.0.1', resolve));
@@ -84,7 +93,8 @@ async function peer(origin, name) {
     assert.equal(second.drop, true, 'the next boss drops straight in');
     const might = () => app.sim.partyMight([a.id, ...app.sim.botList().map(b => b.id)]);
     assert.ok(might() > 0);
-    assert.equal(second.par, app.sim.rushPar(1, 1, might()), "its par follows the curve's pace and the party's kit");
+    const grown1 = app.sim.rushGrowth(1, might());   // fight 1's bars were whole (no kit at its start); fight 2's a step on
+    assert.equal(second.par, app.sim.rushPar(1, 1, might(), grown1), "its par follows the curve's pace and the party's kit");
     await arrive(a);
 
     // Fight 2, won under par: nothing until the kill moment has played, then one more choice, marked swift.
@@ -99,8 +109,10 @@ async function peer(origin, name) {
     assert.equal(app.sim.abilities()[bot].length, 2, 'the bots chose too');
     a.send({ type: 'pickAbility', epoch: session.epoch, id: fast.offer[fast.offer.length - 1] });
     session = (await a.next('start')).session;
-    assert.equal(session.par, app.sim.rushPar(2, 1 + session.gauntlet.partners.length, might()));
-    const met = [session.gauntlet.boss, ...session.gauntlet.partners], shares = met.map(id => app.sim.rushBars(met.length, 2, id, might()));
+    const grown2 = app.sim.rushGrowth(grown1, might());
+    assert.ok(grown2 > grown1 && grown2 - grown1 <= CONFIG.endless.mightStep + 1e-9, 'the bars grow a small step a fight (pass 192)');
+    assert.equal(session.par, app.sim.rushPar(2, 1 + session.gauntlet.partners.length, might(), grown2));
+    const met = [session.gauntlet.boss, ...session.gauntlet.partners], shares = met.map(id => app.sim.rushBars(met.length, 2, id, grown2));
     assert.ok(might() > 0 && shares.every((k, i) => k > app.sim.rushHealth(met.length, 2, met[i])), "the party's kit grows each boss's bars (pass 191)");
     assert.deepEqual(session.health, Object.fromEntries(met.map((id, i) => [id, shares[i]]).filter(([, k]) => k !== 1)),
       'each boss off its whole health gets its share');
@@ -138,7 +150,7 @@ async function peer(origin, name) {
     a.send({ type: 'pickAbility', epoch: session.epoch, id: first.offer[1] });
     const taken = await a.next('firstPick');
     assert.deepEqual(taken.abilities[a.id], [first.offer[1]], 'the body takes the pick before fight 1');
-    assert.equal(taken.par, app.sim.rushPar(0, 1, might(), 0), 'the par follows it, its bars as they were before the pick (pass 191)');
+    assert.equal(taken.par, app.sim.rushPar(0, 1, might(), 1), 'the par follows it, its bars as they were before the pick (pass 191)');
     assert.equal(app.session.par, taken.par);
     await wait(300); pose(a); await flush(a);
     assert.ok(app.sim.state.fought > 0, 'then the boss wakes');

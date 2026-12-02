@@ -341,8 +341,11 @@ const CONFIG = {
   // and its par with them (rushPar): with a grown kit, the skilled bot fitted to Aleix's replay won fights past 10 in
   // 32-44 s (his: about 36 s), under the 45-90 s target. Sweep, 30 runs each, KIT=strong: 0.4 gave 48-56 s and 3 runs
   // of 30 at the 40-fight cap, 0.6 gave 56-62 s with a median of 26, 0.8 gave 61-68 s and a median of 22.
+  // `mightStep`, `mightCap` (pass 192, Aleix: "fairly gradual and not very noticeable"): the bars move toward that goal
+  // at most `mightStep` a fight (rushGrowth) and never past `mightCap`: a legendary had grown them 8-10% at one pick.
+  // The blows took up some of it: `mightBlows` 0.25 -> 0.35, the strong kit's median 25 (docs/balance/README.md).
   endless: { warmHealth: [0.55, 0.65, 0.75, 0.85], crowned: 5, crownedOffer: 4, pairFrom: 9, pairEvery: 5, pairRest: 0.5, pairTurns: true, pairHealth: 0.5, settle: [], mods: [8, 16, 26], longest: 999,
-             mightBlows: 0.25, mightHealth: 0.6 },
+             mightBlows: 0.35, mightHealth: 0.6, mightStep: 0.03, mightCap: 1.35 },
   // The kill moment (v7.69.0), drawn only: when a Boss Rush fight's last boss falls, its death and the effects play at
   // `slow` of their speed for `time` s (the simulation and the other players run on), `embers` embers burst from it
   // (a third as many under reduced motion, which also skips the slow), and "Boss n down" stands until the pick.

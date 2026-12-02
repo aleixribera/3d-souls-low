@@ -121,12 +121,11 @@ function rushPace(won) {
   return Math.min(P.max, P.boss * (1 + P.rise * (k - 1) + P.rise / P.scale * k * past));
 }
 // Boss Rush's par (CONFIG.swift): the target length in whole s of a fight after `won` fights won, against `bosses` at
-// once, for a party of `might` (kitMight, js/abilities.js): shorter by the kit, longer by the bars it grew at the
-// fight's start, for a party of `grown` (CONFIG.endless.mightHealth, pass 191; fight 1's free pick comes after).
-// Never under the base pace's par for a weaker boss.
-function rushPar(won, bosses = 1, might = 0, grown = might) {
+// once, for a party of `might` (kitMight, js/abilities.js): shorter by the kit, longer by `grown`, what the bars grew by
+// at the fight's start (rushGrowth, js/lobby-sim.js; pass 192). Never under the base pace's par for a weaker boss.
+function rushPar(won, bosses = 1, might = 0, grown = 1) {
   const S = CONFIG.swift, base = won < CONFIG.pace.warm ? S.par : S.late, m = Math.max(0, might);
-  return Math.min(S.max, Math.round(base * Math.max(1, rushPace(won) / CONFIG.pace.boss) * (1 + S.pair * (Math.max(1, bosses) - 1)) * (1 + CONFIG.endless.mightHealth * Math.max(0, grown)) / (1 + m)));
+  return Math.min(S.max, Math.round(base * Math.max(1, rushPace(won) / CONFIG.pace.boss) * (1 + S.pair * (Math.max(1, bosses) - 1)) * (Number(grown) > 0 ? Number(grown) : 1) / (1 + m)));
 }
 // Boss Rush's health share for boss `id`: its RUSH.health share in every fight, times CONFIG.endless.pairHealth when
 // `bosses` are fought at once, and CONFIG.endless.settle's shares in the fights right after the warm-up (the first

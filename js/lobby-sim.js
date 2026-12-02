@@ -216,15 +216,23 @@ globalThis.host = (() => {
   // Boss Rush's curve (CONFIG.pace): this fight's bosses at the pace for `won` fights won, and its modifiers' changes
   // (RUSH.modifiers); two or more bosses at once rest longer (CONFIG.endless.pairRest), take turns (pairTurns, js/crowd.js) and each has a share of its
   // health (rushHealth: CONFIG.endless.pairHealth). The party's `might` (partyMight) grows their blows
-  // (CONFIG.endless.mightBlows, pass 174) and their bars (rushBars: CONFIG.endless.mightHealth, pass 191). Returns the pace.
+  // (CONFIG.endless.mightBlows, pass 174) and their bars by `grown` (rushGrowth, pass 192). Returns the pace.
   const rushBlows = might => CONFIG.enemy.bossDamage * (1 + CONFIG.endless.mightBlows * Math.max(0, Number(might) || 0));
-  const rushBars = (bosses, won, id, might = 0) => rushHealth(bosses, won, id) * (1 + CONFIG.endless.mightHealth * Math.max(0, Number(might) || 0));
-  function setRushFight(won, modifiers = [], might = 0) {
+  // The bars' growth this fight (pass 192, Aleix: "fairly gradual and not very noticeable"): from last fight's `prev`
+  // (1 at a run's start) toward 1 + CONFIG.endless.mightHealth x the party's might, at most `mightStep` a fight either way
+  // and never past `mightCap`, so a legendary pick spreads over several fights.
+  function rushGrowth(prev, might) {
+    const E = CONFIG.endless, p = Number(prev) > 0 ? Number(prev) : 1;
+    const goal = Math.min(E.mightCap, 1 + E.mightHealth * Math.max(0, Number(might) || 0));
+    return +(p + Math.max(-E.mightStep, Math.min(E.mightStep, goal - p))).toFixed(6);
+  }
+  const rushBars = (bosses, won, id, grown = 1) => rushHealth(bosses, won, id) * (Number(grown) > 0 ? Number(grown) : 1);
+  function setRushFight(won, modifiers = [], might = 0, grown = 1) {
     const mods = modifiers.map(id => RUSH_MODIFIER_BY_ID[id]).filter(Boolean), times = key => mods.reduce((n, m) => n * (m[key] || 1), 1);
     const count = Game.enemies.filter(e => e.isBoss()).length, together = count > 1;
     const B = CONFIG.enemy.press;   // every boss's own press (item 4), under the modifiers
     const pace = rushPace(won) * times('pace'), rest = B.rest * times('rest') * (together ? CONFIG.endless.pairRest : 1), chain = B.chain * times('chain');
-    for (const e of Game.enemies) if (e.isBoss()) { e.pace = pace; e.rest = rest; e.chain = chain; e.turns = together && !!CONFIG.endless.pairTurns; e.setHealth(rushBars(count, won, e.baseDef.id, might));
+    for (const e of Game.enemies) if (e.isBoss()) { e.pace = pace; e.rest = rest; e.chain = chain; e.turns = together && !!CONFIG.endless.pairTurns; e.setHealth(rushBars(count, won, e.baseDef.id, grown));
       e.damageMul = rushBlows(might); }
     return pace;
   }
@@ -949,7 +957,7 @@ globalThis.host = (() => {
     playerMaxHp: PLAYER_DEF.stats.maxHp,
     offerAbilities, setGear, hasGear, poolOf: id => gear.has(id) ? [...gear.get(id)] : null, settleAbilities, pickAbility, giveAbilities, kitOf, maxHpOf, notePose, abilityClaim, vanishOf: id => perkOf(id).vanish,
     offerSize, abilityPickTime: CONFIG.abilities.pickTime, abilityPickHold: CONFIG.abilities.pickHold, abilityFirst: CONFIG.abilities.first,
-    rushPar, rushHealth, rushBars, rushBlows, partyMight, swiftExtra: CONFIG.swift.extra,
+    rushPar, rushHealth, rushBars, rushGrowth, rushBlows, partyMight, swiftExtra: CONFIG.swift.extra,
     abilities: () => Object.fromEntries(owned), abilityOffer: id => offers.get(id) || null,
     playerMaxFlasks: PLAYER_DEF.inventory.find(it => it.item === 'flask').max,
     arenaWipeDelay: CONFIG.death.respawnDelay,

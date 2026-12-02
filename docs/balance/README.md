@@ -60,6 +60,29 @@ At 0.6, the plan's checks (fitted bot):
 The strong kit's median and its share at the cap pull against each other (mightBlows 0.2 gives 26 but 15% at the cap),
 as in pass 174: the cap bound wins.
 
+## The bars grow gradually (pass 192, Aleix: "fairly gradual and not very noticeable")
+
+Pass 191's bars jumped with each pick: a legendary grew them 8-10% from one fight to the next, and a strong kit's boss
+had 1.8x its bars by fight 20 (the bar's length never changes, so what shows is how little each hit takes). Now the
+growth moves toward the same goal at most `CONFIG.endless.mightStep` (0.03) a fight and never past `mightCap` (1.35)
+(`rushGrowth`, `js/lobby-sim.js`; the server keeps it across a run's fights). Some of the toughness moved to the blows:
+`mightBlows` 0.25 -> 0.35.
+
+The strong kit's bars, fight by fight (pass 191 -> now): fight 4 (a legendary) +10.1% -> +2.8%; fight 9 +8.6% -> +2.5%;
+fight 13 +7.5% -> +1.5%; fight 20 x1.79 -> x1.35. Largest step 10.1% -> 3.0%.
+
+| | target | pass 191 | now |
+|---|---|---|---|
+| strong kit, fights 5-10 / 11-15 / 16-20 / 21+ (60 runs) | 45-90 s | 57 / 63 / 61 / 57 s | 54 / 55 / 50 / 41 s |
+| Rush median, skilled, strong kit, 60 runs | 25-30, under 5% at the cap | 23, 1 of 60 | 25, 3 of 60 (5%) |
+| fight 6, his kit | 45-90 s | 51 s | 48 s (28 of 30) |
+| fight 12, his kit | 45-90 s | 52 s | 50 s (30 of 30) |
+| no kit (fight 6, medians) | | 53 s; new 4, skilled 13 | unchanged: no kit, no growth |
+
+Aleix's words win over the 45-90 s target past fight 20 with a strong kit (41 s): longer bars there would be the very
+growth he asked to keep small. Sweep, 30 runs, strong kit at mightStep 0.03 / cap 1.35: mightBlows 0.25 median 31 and
+4 of 30 at the cap, 0.3 33 and 5, 0.35 30 and 1; cap 1.5 31 and 7. 60 runs: 0.35 25 and 3, 0.4 22 and 5.
+
 ## Where it stands (pass 174)
 
 | The plan's check | Target | Measured | |
