@@ -6,6 +6,7 @@
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.234.0', title: 'Fire that lets you see', text: 'The Pillager Captain\'s fire no longer hides him: flames in front of a boss burn low, and his glow gathers on his blade, not his chest. A boss\'s change of phase flashes smaller and quicker, so you see what he does next.' },
   { version: 'v7.233.0', title: 'A clearer screen', text: 'The controls panel now shows only in your first two fights; Show lessons again in Options brings it back. The frame counter is hidden unless you turn it on in Options, under Graphics.' },
   { version: 'v7.232.0', title: 'Ready to fight', text: 'Near a foe you drop into a low guard, blade out, and every swing ends back in it. Your strikes reach deeper and lower.' },
   { version: 'v7.231.0', title: 'Phone numbers', text: 'On a phone, the game now sends the home server how it runs while you play: frame rate, graphics setting and any errors, with nothing about you. That is how phone play gets tuned.' },
