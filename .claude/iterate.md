@@ -1,7 +1,7 @@
 # Iterate: Combat Arena 3D
 
 Model: opus, effort medium
-Skill synced: 52f48ae
+Skill synced: dceef5a
 Parts: judge (panel: `docs/scorecard/panel/`), review (weekly, from 2026-11-20), incidents (the game is played online).
 
 ## Vision and plan
@@ -10,32 +10,15 @@ Parts: judge (panel: `docs/scorecard/panel/`), review (weekly, from 2026-11-20),
   part two where it is going. The director writes it with Aleix; a pass moves a piece into part one when it ships.
 - Two tracks at once (when `PLAN.md` says so): each pass in its own worktree, by `docs/two-tracks.md`.
 - Stop point (Aleix, 2026-12-02, "Yes, items 1–6"): PLAN "Now" items 1 to 6 of the 2026-12-02 review done, the phone (item 4) as far as "awaiting Aleix on his iPhone" in STATE.md; the pass that reaches it writes the pause line.
-- Story levels (Aleix, 2026-11-21): "all story levels need redoing, or almost all of them, there are broken parts, not
-  only for the 7-14 ones." The Later Story item covers every chapter, and its broken parts are owner's bugs (step 2.2):
-  audit each chapter by playing it through, fix what's broken first, then redo the levels.
 - No per-release or per-model docs: the commit message holds the details, and the in-game changelog
   (`js/data/changelog.js`) is the one changelog. A model's notes are its `tools/blender/<name>.py` header.
 - Third-party assets: logged in the header of the file that uses it.
 
-## Build
+## Build and test
 
-No build step. A model:
-
-```
-blender -b --factory-startup -P tools/blender/run_asset.py -- <stem> --export
-node tools/pack-baked.cjs <stem>
-```
-
-- Blender 5.2 is on PATH, always headless (`-b`). The figure helpers are `tools/blender/figure_lib.py`.
-- The template is the closest finished figure (`rogue.py` for hooded Hollowed, `knight.py` / `warden.py` for plate).
-- The preview sheet lands in `tools/blender/out/previews/<stem>.png`. Register the set in `tools/pack-baked.cjs` and the
-  file in `GAME_FILES` (after the other `baked/*.js`).
-
-## Test
-
-- Validation runs at load (`js/validate.js`). `npm run test:node` covers data and server checks (fast).
-- In-page tests by name: `node tests/solo-browser.cjs "<filter>"`; test files: `node tests/run-all.cjs <file>`.
-- The full suite runs on CI (four shards plus `browser-smoke`) on every push, never locally.
+AGENTS.md "Stack" (the Blender build) and "Run and test". A model's template is the closest finished figure (`rogue.py`
+for hooded Hollowed, `knight.py` / `warden.py` for plate); its preview sheet is `tools/blender/out/previews/<stem>.png`;
+register it in `tools/pack-baked.cjs` and `GAME_FILES`.
 
 ## See it working
 
@@ -61,8 +44,8 @@ node tools/pack-baked.cjs <stem>
 - A release whenever a pass ships something players notice: `node tools/release.cjs` (AGENTS.md "Release") commits
   and tags; push with the line it prints, then check that the container workflow started.
 - Don't wait on CI after your push; the next pass reads what players get with `node tools/live-check.cjs` (its `BROKEN` line is step 2's Broken).
-- After many tests were added or removed, or when one shard runs far longer than the others, refresh the shard
-  weights from a green run: `node tools/shard-weights.cjs`, and commit `tests/shard-weights.json`.
+- `.git/hooks/commit-msg` runs `node tools/commit-msg.cjs "$1"` (its header has the hook): a release subject only on
+  the release files (why: pass 179's work went out titled "v7.229.0" from a stale COMMIT_EDITMSG, retro 180).
 
 ## Machine
 

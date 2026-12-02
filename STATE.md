@@ -3,13 +3,14 @@
 The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 
 ## Now
+- Pass 180 (retro, 1 of 1): measured passes 170-179, a commit-msg hook for release subjects, loop file trimmed.
 - Pass 179 (PLAN Now 4c, 1 of 1): installable. Manifest and icons (`assets/app/`, `tools/app-icons.cjs`), iOS tags
   (black-translucent, viewport-fit=cover), HUD, touch buttons and menus inside `--safe-*` (insets plus a strip the
   visual viewport leaves, `js/app-shell.js`), "Turn your phone" upright, the Add to Home Screen hint.
   `tools/phone-shell.cjs` (notch and a forced 40 px strip; frames `phone-shell-*.jpg`). Not yet on his iPhone.
 - PLAN Now 2 (land the speed branch) waits on the Fedora laptop: offline 5 days, and its gauntlet needs the laptop's own
   display. Main is merged into PR #15 (b112e13) for when it is back.
-- Next: PLAN Now 4, slice (d): the phone's device report (fps, preset, errors, iOS version, insets) to the home server.
+- Next (pass 181): PLAN Now 4, slice (d): the phone's device report (fps, preset, errors, iOS version, insets) to the home server.
 - Awaiting Aleix's playtest (PLAN "Last"): 3 solo Rush runs by Aleix, a newcomer's 2 runs and a Story boss, recorded.
 
 ## Works
@@ -69,10 +70,6 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 
 - `tools/touch-check.cjs` rush: the deflect hold read `stagger` once (a boss blow landed first), passed on rerun.
 - Not in CI: `lobby-polish-browser` (flaky), `experience-browser` (320x568). `tests/revive.cjs` flaky once (pass 164). `calling-browser` runs in `browser-smoke`.
-
-## wip// branches
-
-`wip/p101-dash-clip`, `wip/p102-dash-lunge`, `wip/p102-deflect-keys`: not adopted, kept for reference.
 
 ## Needs Aleix
 
