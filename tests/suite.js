@@ -3227,6 +3227,26 @@
     expect.below(e.def.hp, B.bellWarden.hp, 'less than the Bell Warden');
     expect.ok(!!e.rig.grip && !!e.rig.embers && e.rig.weaponSlotMeshes.burn && !e.rig.weaponSlotMeshes.burn.visible, 'a bill in both hands, its rags not yet burning');
   });
+  test('Pillager Captain: his long lit name never runs into the damage tally, wide or narrow (pass 186)', () => {
+    Game.startFight('pillagerCaptain'); sim.begin(); Game.render(1, STEP);
+    const e = Game.duel, hud = A.hud, name = e.def.name;
+    const longName = 'The Pillager Captain, Torch of Corvel';
+    const narrow = hud.root.classList.contains('narrow');
+    try {
+      e.def.name = longName;
+      for (const n of [false, true]) {
+        hud.root.classList.toggle('narrow', n);
+        e.hp -= 1080; sim.step(1); Game.render(1, STEP); sim.step(1); Game.render(1, STEP);
+        const r = document.createRange(); r.selectNodeContents(hud.eName);
+        const t = r.getBoundingClientRect(), box = hud.eName.getBoundingClientRect(), d = hud.eDmg.getBoundingClientRect();
+        const text = { left: Math.max(t.left, box.left), right: Math.min(t.right, box.right), top: t.top, bottom: t.bottom };
+        const meets = d.left < text.right && d.right > text.left && d.top < text.bottom && d.bottom > text.top;
+        expect.ok(hud.eDmg.classList.contains('show') && /\d/.test(hud.eDmg.textContent), `${n ? 'narrow' : 'wide'}: the tally shows (${hud.eDmg.textContent})`);
+        expect.ok(!meets, `${n ? 'narrow' : 'wide'}: tally ${JSON.stringify([d.left, d.top, d.right, d.bottom].map(Math.round))} clear of the name ${JSON.stringify([text.left, text.top, text.right, text.bottom].map(Math.round))}`);
+        expect.ok(d.right <= window.innerWidth + 0.5 && d.left >= 0, `${n ? 'narrow' : 'wide'}: the tally is on screen`);
+      }
+    } finally { e.def.name = name; hud.root.classList.toggle('narrow', narrow); }
+  });
   // ---- pass 63: the Captain's own fight: the hook drags you in; lit, the bill burns and leaves fire on the floor ---------
   test('Pillager Captain: the hook cannot be parried or blocked and drags you in to him; the chop after it can be parried', () => {
     Game.startFight('pillagerCaptain'); sim.begin(); log.length = 0; sturdy(Game.player);

@@ -350,7 +350,10 @@
   #eName::before, #eName::after { content: '\25C6'; font-size: 8px; color: var(--gilt); vertical-align: middle; margin: 0 12px; }
   #eHp { width: clamp(0px, calc(100vw / var(--u) - 840px), 620px); }   /* clear of the vitals on its left */
   #eHp { height: 11px; }
-  #eDmg { position: absolute; right: 0; top: 1px; font-size: 15px; letter-spacing: 1px; color: #f0d890; opacity: 0;
+  /* The damage tally (pass 186) sits on the bar's own line, past its right end, so a long boss name never runs into it;
+     on a narrow screen, where the bar spans it, under the bar's right end. */
+  #eBarLine { position: relative; width: fit-content; margin: 0 auto; }
+  #eDmg { position: absolute; left: calc(100% + 12px); top: 50%; transform: translateY(-50%); line-height: 1; white-space: nowrap; font-size: 15px; letter-spacing: 1px; color: #f0d890; opacity: 0;
     text-shadow: 0 0 4px #000, 0 0 10px #000; transition: opacity 0.4s; font-variant-numeric: tabular-nums; }
   #eDmg.show { opacity: 1; transition: opacity 0.08s; }
   /* Boss Rush's corner (pass 96): the fight, Crowned on a Crowned fight, and the clock while under par, under the boss bar. */
@@ -518,6 +521,7 @@
   #hud.narrow #aTC { top: 104px; }
   #hud.narrow #eHp { width: min(620px, calc(100vw / var(--u) - 2 * var(--mx))); }
   #hud.narrow #eName { font-size: 14px; letter-spacing: 3px; }
+  #hud.narrow #eDmg { left: auto; right: 0; top: calc(100% + 4px); transform: none; }
   #hud.narrow #died .big { font-size: 48px; letter-spacing: 8px; }
   #hud.narrow #complete .big { font-size: 34px; letter-spacing: 6px; }
   #hud.narrow #won .big, #hud.narrow #rested { font-size: 26px; letter-spacing: 6px; }
@@ -652,8 +656,10 @@
     <div class="anchor" id="aTC">
       <div id="eBars" class="hidden">
         <div id="eName"></div>
-        <div id="eDmg"></div>
-        <div class="bar" id="eHp"><div class="trail" id="eHpTrail"></div><div class="hp" id="eHpFill"></div><div class="mend" id="eHpMend"></div></div>
+        <div id="eBarLine">
+          <div class="bar" id="eHp"><div class="trail" id="eHpTrail"></div><div class="hp" id="eHpFill"></div><div class="mend" id="eHpMend"></div></div>
+          <div id="eDmg"></div>
+        </div>
       </div>
       <div id="rushClock" hidden><span id="rushFight"></span><span id="rushCrown" hidden>Crowned</span><span id="rushTime"></span></div>
       <div id="rushMods" hidden></div>
