@@ -5,8 +5,7 @@ reads it every pass and doesn't edit it: cuts and finds go to `BACKLOG.md`, asks
 
 ## How the work runs
 
-- **One pass at a time** until items 1 to 3 are done; then **two tracks** in parallel (`.claude/iterate.md`):
-  track 1 bosses then the phone, track 2 abilities and crates. The tracks touch different files.
+- **One pass at a time**, "Now" in order (review 2026-12-02); two tracks only if a plan says so again.
 - The bar is the vision's: AAA feel, runs on a toaster, anime action against fair, cunning bosses.
 - **Balance is the loop's** (Aleix, 2026-11-20: "current numbers are not final"): every number in the game and in
   this plan (damage, health, timings, windows, odds, the starter set's counts, the difficulty curve) is a starting
@@ -17,8 +16,44 @@ reads it every pass and doesn't edit it: cuts and finds go to `BACKLOG.md`, asks
 
 ## Now
 
-Done: the frames folder and reference set, green CI with a green-only container, the out-of-loop cuts and the
-counters (items 1-3, passes 104-110). Their text: git history.
+Review 2026-12-02 (`reports/2026-12-02.md`), in this order. Done before it: items 1-8, every "Later" item and the
+"Last" balance pass's bot half (passes 104-174); their text is in git history. Item 9 (below) never started: the stop
+point skipped it.
+
+1. **Process.** (a) Write `SCORECARD.md` (it was never re-created) from this review's panel: Boss 2, Feel 2, Look 4,
+   evidence `reports/2026-12-02.md`; Speed, Crates and Menus unjudged. (b) The loop file names the panel's fixed lineup,
+   `.scratch/panel-2026-12-02/raw` (4 reference frames, never committed; ours retaken by
+   `BOSS=<id> node tools/scorecard-frames.cjs docs/scorecard/now fights`), so every panel is comparable.
+   Check: both files say so; the caps hook passes.
+2. **Land the speed branch** (draft PR #15, `claude/affectionate-sanderson-86ac0c`, 10 days old): 1% low 25 to 46 on
+   the laptop's iGPU, no visual change. Merge main into it, rerun its gauntlet and visual check on the laptop
+   (`remote-test`), merge, release. Check: gauntlet 1% low 40+ with exit 0 on the merged commit; CI green; live-check
+   shows players on it.
+3. **The Elden Ring names leave** (VISION rule, 2026-11-13): `js/data/bosses/godfrey.js`, `godrick.js`, `radagon.js`,
+   `maliketh.js`, `crucible-knight.js` still load as move sources ("Godfrey, First Elden Lord"), with
+   `js/blackblade.js` and `js/data/move-sources.js`. Delete what nothing fights; rename what something borrows.
+   Check: `grep -riE "godfrey|godrick|radagon|maliketh|crucible|elden" js tests combat-arena-3d.html` finds only
+   changelog history; the tests that named them pass.
+4. **Item 9, the phone**, the weakest part of the game: no touch input exists (`js/input.js`). One slice a pass, each
+   by its own check from item 9: (a) touch controls in Practice and Boss Rush alone; (b) Story, the lobby online,
+   the loadout panel, crates and every menu at phone landscape, design-audit rule book; (c) installable: manifest,
+   icon, `black-translucent` + `viewport-fit=cover`, a portrait "turn your phone" screen (iOS ignores orientation lock
+   and its full screen is broken on 26.1+ and 27.2, `reports/research-2026-12-02.md`: lay the HUD out by
+   `visualViewport`, and shoot it with a forced 40 px top strip); (d) the phone's device report (fps, preset, errors,
+   iOS version, insets) to the home server. Then "awaiting Aleix on his iPhone" in `STATE.md`.
+5. **Feel, the judges' gap** (5 of 5 judges, both reviews): the player stands upright and idle, centred, with the
+   camera straight behind; the controls panel and FPS counter sit on screen. (a) The player's combat stance and strike
+   key poses read as anime: lowered, leaning, sharp holds (`js/player-pose.js`), judged on clips beside the
+   reference clips; (b) the controls panel steps aside after the first two fights and the FPS counter shows only in
+   `#dev` or by an option; (c) the Pillager Captain's swing bloom whites out his whole body (3 of 5 judges): his
+   effect never covers him (VISION); (d) a long boss name runs into the damage tally ("Corve" and "-1080" overlap).
+   Check: the same panel (item 1's lineup), fight frames taken mid-exchange in real play, Feel median 3+; a clip of a
+   fight for Aleix, since stills can't judge feel.
+6. **Rush fights are too short for a real player.** Aleix's run on v7.225.0 (replays, 2026-11-21): 22 fights won,
+   18-64 s, median about 36 s, against the 45-90 s target; the bots read 72 s at fight 6 (`docs/balance/README.md`).
+   Fit the skilled bot to his replays (deflects and counters a minute, fight times on the same bosses) before tuning,
+   then tune boss health or pace so the fitted bot lands 45-90 s. Check: the fitted bot's per-boss times within 20% of
+   his on the bosses both fought; then its fight-6 median 45-90 s and the three Rush medians still inside their targets.
 
 ## Track 1: bosses, then the phone
 
@@ -48,37 +83,13 @@ plays on his iPhone from the home screen, and his device's numbers in the server
 
 ## Track 2: abilities and crates (Aleix, 2026-11-20)
 
-### 7. Crates unlock abilities; each player picks their active pool
-
-- **No collectibles:** the crate cosmetics (weapon looks and the rest in `js/data/crates.js`) leave the game; the
-  Collection page becomes the abilities page. Story's flask finds stay (progression).
-- **Starter set:** 6 commons, 4 rares (one each on Strike, Guard and Summon, one triggered), 2 legendaries (one
-  Ultimate, one triggered). The loop picks which (a `Call:` line). The starter count per rarity is the minimum each
-  player keeps active.
-- **Crates:** one per level, opened on the end-of-run screen as now; each unlocks one ability the player doesn't own,
-  never a duplicate. Odds about 70% common, 25% rare, 5% legendary, re-weighted toward rarities with abilities left.
-  When everything is owned, the crate screen says the collection is complete. The crate roll stays the vision's
-  spectacle.
-- **Loadout panel:** opened from the lobby without leaving it, and from Boss Rush alone's start; abilities by rarity,
-  each on or off, the minimum per rarity enforced; locked while a run is on. Card offers come only from the player's
-  own active pool. The server checks it (rule 7).
-- **Everyone resets** to the starter set (Aleix): the save version bumps and the changelog says so.
-- Abilities not built yet appear once built; the starter set is drawn from abilities in the game.
-Check: a fresh profile owns exactly the starter set; a crate unlocks a new ability and never a duplicate (tested over
-the whole pool); the panel enforces the minimum and locks during a run, on desktop and phone width; an online run
-offers only active abilities; screenshots of the panel and a crate opening.
-
-### 8. The ability pool
-
-Build `design/abilities/` (110 abilities and Story's four) in the batches of its `BUILD-ORDER.md`, one batch a pass,
-to its `STYLE.md` and bars. Concept images there are references; the abilities' own art follows the chosen style
-(item 4). Card text: trigger and effect only (AGENTS.md rule 10).
-Check per batch: each ability fired in Practice with its effect and sound, its card text validated, an online fight
-with it held.
+Done: item 7 (crates unlock abilities, the starter set, the loadout panel; pass 107) and item 8 (the ability pool, batch
+by batch, passes 109-159). Their text: git history. A new ability follows `design/abilities/STYLE.md`; card text is
+trigger and effect only (AGENTS.md rule 10).
 
 ## Later, in brief
 
-In this order once the tracks above are through or idle: Boss Rush alone shown only when the lobby can't be reached,
+Done, passes 161-172 (kept for what each meant): Boss Rush alone shown only when the lobby can't be reached,
 or through a hidden button, the lobby the default (VISION, 2026-11-21); the style carried to enemies and levels; Story chapters 7 to
 14 out of rough form; the showcase's finale as the Finishing Blow (`js/showcase.js`); the Boss Rush curve as settled
 (no wall, ever: slowly harder every fight); the Finishing Blow's look (judge's last gaps in `STATE.md`).

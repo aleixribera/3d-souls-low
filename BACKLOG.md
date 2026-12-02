@@ -38,20 +38,12 @@ them (`git show 88f1abd:BACKLOG.md`).
   to full charge, so charge abilities are unmeasured by `tools/rush-curve.cjs`.
 - Crowned fights: no own final phase, no arena change; modifiers are pace-only.
 - Weekly: the end screen doesn't say where the run placed; a mid-week release changes that week's run.
-- Story's four (pass 159) left out: the scarf's hide swap on the wanderer, the painted faces turning to the player,
-  Ysolde's ringing scene for the Bell, frozen ash in the kneel, the two tolls' rings at different gaps. A gift whose
-  place was walked past in an existing save is not given until a jump or a new game.
 - Blessings aren't shown anywhere during a fight.
 - Two players' summons of one kind stand in the same spot.
-- Legendaries I (pass 151) left out of their design pages: Gale Crescent's tally on the blade; Time Rift's white-violet
-  recolour and grey world; Thousand Blades' sky ring and planted last ten; Pyre's flame tongues; Meteor's held beat
-  at the jump's top; the Ember Twin's floor-crack rise and `abilityTwinFade`; the crown's sky darkening.
 
 ## UI
 
 - Eyebrow labels break Aleix's rule: the title cards' "PLAY WITH FRIENDS" / "PLAY ALONE", the HUD's "CONTROLS".
-- The always-on controls panel was named a giveaway by 4 of 5 judges (review 2026-11-20): hide it after the first
-  fights.
 - The run intro (`#runIntroScreen`) keeps its own look (glowing crest, drifting embers) outside the one type system.
 
 ## Speed
@@ -64,8 +56,6 @@ them (`git show 88f1abd:BACKLOG.md`).
 - Kit parts no model uses (kit-identity.js, kit-premium.js, bodykit.js): `quiver`, `archerHarness`, `cowl`,
   `wispHat` and the rest listed in `git show 88f1abd:BACKLOG.md`.
 - Opt-in mechanics no content uses: `lifesteal`, hazard floors, flame `breath`.
-- Branches not adopted: `wip/p101-dash-clip`, `wip/p102-dash-lunge`, `wip/p102-deflect-keys` (unjudged),
-  `wip/blessing-tall-cards`.
 - Hollis's mantle (pass 143, `bars-1`): from the side camera it still fills the frame for a beat after the Pavane's first
   cut and through Ravenous's turns, his back turned; the game camera sees him. A shorter or split mantle on the model.
 - Oswin's mantle (pass 145): it still turns as one board through the Royal Progress's turn from the side camera; a
