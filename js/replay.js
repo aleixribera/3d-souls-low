@@ -143,7 +143,7 @@ const replayView = (() => {
       Game.enemies.forEach((e, i) => {
         e.netId = 'duel/' + (ids[i] ?? e.baseDef.id); enemyOf.set(e.netId, e);
         const k = e.isBoss() && s.health && Object.hasOwn(s.health, ids[i]) ? Number(s.health[ids[i]]) : 1;
-        if (k > 0 && k < 1) e.setHealth(k);
+        if (k > 0 && k !== 1) e.setHealth(k);   // above 1: the party's kit grew its bars (pass 191)
       });
       built = ch; cur = null; embersOf = null; chase.ready = false; projectiles.clear(); revive.clear();
       for (const r of bodies.values()) r.body.savePrev();

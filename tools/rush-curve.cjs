@@ -126,7 +126,7 @@ function fight(boss, won, seed, partners = [], mods = [], as = null) {
   delete body.botId;   // the person stand-in
   const kit = as ? as.kit : kitList.slice(0, won + 1);   // the free pick and one a fight won
   if (kit.length) sim.giveAbilities(body.id, kit);
-  sim.setRushFight(won, mods, global(sim, 'kitMight')(kit));   // the kit's might grows the bosses' blows (pass 174)
+  sim.setRushFight(won, mods, global(sim, 'kitMight')(kit));   // the kit's might grows the bosses' blows (pass 174) and bars (pass 191)
   if (as) for (const e of Game.enemies) if (e.isBoss()) { e.pace = as.pace; e.damageMul = as.blows; e.setHealth(as.health?.[e.baseDef.id] ?? 1); }
   const ES = global(sim, 'ES'), bosses = Game.enemies.filter(e => e.isBoss()), was = bosses.map(e => e.state);
   let time = 0, taken = 0, prev = body.hp, result = 'loss', blow = null, last = null, breaks = 0;   // last: what dealt the last damage (BY)

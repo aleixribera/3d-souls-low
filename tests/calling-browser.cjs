@@ -211,7 +211,8 @@ const out = process.env.CALLING_SHOTS || '.scratch/calling';
     // A pair (pass 67): each boss has a share of its health, and both browsers' bars match the server's.
     const pairBars = [...app.sim.inspect().Game.enemies].map(e => [e.baseDef.id, e.def.hp]);   // an array of this realm, not the simulation's
     assert.equal(pairBars.length, 2, `fight ${pairFrom}: two bosses`);
-    assert.ok(app.sim.inspect().Game.enemies.every(e => e.health === app.sim.rushHealth(2, pairFrom - 1, e.baseDef.id) && e.health < 1), 'each boss of a pair has a share of its health');
+    const kitMight = app.sim.partyMight(Object.keys(app.sim.abilities()));   // the kits held grow the bars (pass 191)
+    assert.ok(app.sim.inspect().Game.enemies.every(e => Math.abs(e.health - app.sim.rushBars(2, pairFrom - 1, e.baseDef.id, kitMight)) < 1e-9 && e.health < 1), 'each boss of a pair has a share of its health');
     for (const page of [a, b]) {
       await page.waitForFunction(ids => Game.enemies.map(e => e.baseDef.id).join() === ids, pairBars.map(([id]) => id).join(), { timeout: 30000 });
       assert.deepEqual(await page.evaluate(() => Game.enemies.map(e => [e.baseDef.id, e.def.hp])), pairBars, 'the browser draws the bars the server has');

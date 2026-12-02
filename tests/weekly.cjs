@@ -112,7 +112,10 @@ async function serve(options) {
     const lone = end.summary.times.filter(t => t.bosses.length === 1);
     assert.equal(posted.kills.length, new Set(lone.map(t => t.bosses[0])).size, 'a kill per boss met alone');
     assert.ok(posted.kills.every(k => k.names[0] === 'Ash' && Number.isInteger(k.time)));
-    // A Boss Rush run is not on the weekly board.
+    // A Boss Rush run is not on the weekly board. Boards sent before it (the weekly runs above) are drained first: under a
+    // busy CPU one arrived late and read as the Boss Rush run's (pass 191).
+    a.send({ type: 'ping' }); await a.next('pong');
+    for (let at; (at = a.queue.findIndex(m => m.type === 'board')) >= 0;) a.queue.splice(at, 1);
     a.send({ type: 'control', action: 'start', kind: 'calling', id: C.calling.id }); session = (await a.next('start')).session;
     await ready(); pose(true); await a.next('stop'); a.send({ type: 'ping' }); await a.next('pong');
     assert.ok(!a.queue.some(m => m.type === 'board'), 'Boss Rush runs stay off the weekly board');

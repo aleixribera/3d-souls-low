@@ -111,6 +111,7 @@
     // loaded, then 'open' while it is offered (the boss waits), null once taken or for any other fight. Never with
     // createServer({ firstPick: false }) (browser tests about later picks).
     let firstPick = null;
+    let grown = 0;   // Boss Rush: the party's might this fight's bars grew by (rushBars); fight 1's free pick comes after
     let tally = null;   // Boss Rush's totals across its fights: { run, startedAt, at (the fight it is in), won, crowned, players: id -> row }
     let lastSignature = null;   // the enemies' states in the last frame sent
     let metricsAt = last, ticks = 0, payloadBytes = 0, tickTimes = [];
@@ -263,12 +264,12 @@
       for (const p of clients.values()) if (p.hello) sim.registerPlayer(p.id, p.name);
       session.gauntlet = gauntlet;
       session.abilities = sim.abilities();   // player id -> ability ids held, for every body's kit
-      const might = partyMightNow();
+      const might = grown = partyMightNow();
       session.pace = sim.setRushFight(fight, gauntlet.modifiers, might);   // the curve, the fight's modifiers, the party's kit
       session.blows = sim.rushBlows(might);   // the bosses' blows (CONFIG.endless.mightBlows): each browser's bosses strike as hard
       session.par = rushParNow();   // the HUD's par time
-      // Each boss's share of its bars (rushHealth): a pair's, a warm-up boss's, its own; only those under 1.
-      const shares = [gauntlet.boss, ...gauntlet.partners].map(id => [id, sim.rushHealth(1 + gauntlet.partners.length, fight, id)]).filter(([, k]) => k < 1);
+      // Each boss's share of its bars (rushBars): a pair's, a warm-up boss's, its own, grown by the party's kit; only those not 1.
+      const shares = [gauntlet.boss, ...gauntlet.partners].map(id => [id, sim.rushBars(1 + gauntlet.partners.length, fight, id, might)]).filter(([, k]) => k !== 1);
       if (shares.length) session.health = Object.fromEntries(shares);
       if (fight > 0) session.drop = true;   // the next boss drops straight in: no loading card
       if (fight === 0) tally = { key: secret(8), run: gauntlet.run, id: gauntlet.id, name: gauntlet.name, startedAt: performance.now(), won: 0, crowned: 0, times: [], players: new Map() };
@@ -324,7 +325,7 @@
     }
     // Boss Rush's par for this fight (rushPar): its pace, its bosses and what the party holds (CONFIG.swift.might).
     const partyMightNow = () => sim.partyMight([...clients.values()].filter(p => p.hello).map(p => p.id).concat(sim.botList().map(b => b.id)));
-    const rushParNow = () => sim.rushPar(session.gauntlet.fight, 1 + session.gauntlet.partners.length, partyMightNow());
+    const rushParNow = () => sim.rushPar(session.gauntlet.fight, 1 + session.gauntlet.partners.length, partyMightNow(), grown);
     // Before fight 1 (firstPick): offered once the party has loaded; true once everyone has chosen (or the time ran
     // out). Then every body takes its kit (`firstPick`: the whole map, so a player still loading builds with it, and the
     // par that kit sets) and the boss wakes.

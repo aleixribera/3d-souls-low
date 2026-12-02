@@ -29,8 +29,36 @@ With the fitted bot on today's game (2 fights a boss, 20 runs):
 | fight 6, his kit (`KIT=<his picks>`) | 45-90 s | 45 s (29 of 30) |
 | Rush median, skilled, no kit | 12-15 | 13 (3-41) |
 
-Not yet: a real player's fights with a growing kit run under 45 s past fight 10 (his: about 36 s), as nothing grows
-the bosses' health with the kit. Pass 190 tunes that, then re-measures all three Rush medians.
+## A grown kit grows the bars (pass 191, PLAN Now 6)
+
+With the fitted bot, fights with a grown kit ran under 45 s past fight 10 (his: about 36 s), as only the bosses' blows grew
+with the kit. Now each boss's bars grow too: x (1 + `CONFIG.endless.mightHealth` x the party's might) (`rushBars`,
+`js/lobby-sim.js`; sent to every browser in `session.health`), and the par with them (`rushPar`). Sweep, 30 runs each,
+`SKILLED=1 KIT=strong node tools/rush-curve.cjs runs 30`, with `ENDLESS='{"mightHealth":x}'`:
+
+| mightHealth | win time, fights 5-10 / 11-15 / 16-20 / 21+ | median | at the 40-fight cap |
+|---|---|---|---|
+| 0 (before) | 46 / 44 / 38 / 32 s | 30 | |
+| 0.4 | 54 / 56 / 53 / 48 s | 31 | 3 of 30 |
+| **0.6 (kept)** | 58 / 62 / 59 / 56 s | 26 | 0 of 30 |
+| 0.8 | 61 / 68 / 68 / 64 s | 22 | 2 of 30 |
+| 0.7, mightBlows 0.15 | 59 / 65 / 64 / 60 s | 30 | 2 of 30 |
+| 0.6, mightBlows 0.2 (60 runs) | 57 / 63 / 61 / 56 s | 26 | 9 of 60 (15%) |
+
+At 0.6, the plan's checks (fitted bot):
+
+| | target | measured |
+|---|---|---|
+| fight 6, no kit (`bosses 2 6`) | 45-90 s | 53 s (27 of 30 won) |
+| fight 6, his kit | 45-90 s | 51 s (29 of 30) |
+| fight 12, his kit (`bosses 2 12`) | 45-90 s | 52 s (was 43 s) |
+| strong kit, fights 5-10 / 11-15 / 16-20 / 21+ (60 runs) | 45-90 s | 57 / 63 / 61 / 57 s |
+| Rush median, new player (default bot), 60 runs | 4-6 | 4 (1-10) |
+| Rush median, skilled, no kit, 60 runs | 12-15 | 13 (1-41) |
+| Rush median, skilled, strong kit, 60 runs | 25-30, under 5% past 40 | 23 (1-41), 1 of 60 at the cap: pass 174's stand-in kept |
+
+The strong kit's median and its share at the cap pull against each other (mightBlows 0.2 gives 26 but 15% at the cap),
+as in pass 174: the cap bound wins.
 
 ## Where it stands (pass 174)
 

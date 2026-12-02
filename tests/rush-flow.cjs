@@ -40,7 +40,7 @@ async function peer(origin, name) {
   const kit = ['keen-edge', 'keen-edge', 'static-edge', 'gale-crescent'], might = 2 * S.might.common + S.might.rare + S.might.legendary;
   assert.ok(Math.abs(app.sim.inspect().Game.update.constructor('return kitMight')()(kit) - might) < 1e-9, 'a kit weighs its rarities, level by level');
   const pace6 = app.sim.inspect().Game.update.constructor('return rushPace')()(6);   // fight 7: under the cap with no kit (CONFIG.swift.max)
-  assert.equal(app.sim.rushPar(6, 1, might), Math.min(S.max, Math.round(S.late * pace6 / (1 + might))), 'after the warm-up, the late par divided by 1 + the might');
+  assert.equal(app.sim.rushPar(6, 1, might), Math.min(S.max, Math.round(S.late * pace6 * (1 + CONFIG.endless.mightHealth * might) / (1 + might))), 'after the warm-up, the late par divided by 1 + the might, times the bars it grows');
   assert.ok(app.sim.rushPar(6, 1, might) < app.sim.rushPar(6), 'a kit shortens the par');
   assert.equal(app.sim.rushPar(0, 1, 0), app.sim.rushPar(3, 1, 0), "the warm-up's par is the base pace's");
   // Pass 174: a boss's blows grow with the party's might (CONFIG.endless.mightBlows), not without a kit.
@@ -49,6 +49,10 @@ async function peer(origin, name) {
   probe.setRushFight(6, [], 0); assert.equal(boss().damageMul, CONFIG.enemy.bossDamage, 'no kit: the bosses hit as ever');
   probe.setRushFight(6, [], might);
   assert.ok(Math.abs(boss().damageMul - CONFIG.enemy.bossDamage * (1 + CONFIG.endless.mightBlows * might)) < 1e-9, 'a kit: harder blows');
+  // Pass 191: and its bars (CONFIG.endless.mightHealth), so a grown kit's fights stay 45-90 s.
+  assert.ok(CONFIG.endless.mightHealth > 0, 'a kit grows the bars');
+  assert.equal(boss().def.hp, Math.round(boss().baseDef.phases[boss().def.phaseId].hp * app.sim.rushHealth(1, 6, 'ostrey') * (1 + CONFIG.endless.mightHealth * might)), 'a kit: longer bars');
+  probe.setRushFight(6, [], 0); assert.equal(boss().def.hp, Math.round(boss().baseDef.phases[boss().def.phaseId].hp * app.sim.rushHealth(1, 6, 'ostrey')), 'no kit: its own bars again');
 
   await new Promise(resolve => app.server.listen(0, '127.0.0.1', resolve));
   const origin = 'http://127.0.0.1:' + app.server.address().port;
@@ -96,9 +100,10 @@ async function peer(origin, name) {
     a.send({ type: 'pickAbility', epoch: session.epoch, id: fast.offer[fast.offer.length - 1] });
     session = (await a.next('start')).session;
     assert.equal(session.par, app.sim.rushPar(2, 1 + session.gauntlet.partners.length, might()));
-    const met = [session.gauntlet.boss, ...session.gauntlet.partners], shares = met.map(id => app.sim.rushHealth(met.length, 2, id));
-    assert.deepEqual(session.health, shares.some(k => k < 1) ? Object.fromEntries(met.map((id, i) => [id, shares[i]]).filter(([, k]) => k < 1)) : undefined,
-      'each boss under its whole health gets its share; none sent for the rest');
+    const met = [session.gauntlet.boss, ...session.gauntlet.partners], shares = met.map(id => app.sim.rushBars(met.length, 2, id, might()));
+    assert.ok(might() > 0 && shares.every((k, i) => k > app.sim.rushHealth(met.length, 2, met[i])), "the party's kit grows each boss's bars (pass 191)");
+    assert.deepEqual(session.health, Object.fromEntries(met.map((id, i) => [id, shares[i]]).filter(([, k]) => k !== 1)),
+      'each boss off its whole health gets its share');
     await arrive(a);
     assert.equal(app.session.gauntlet.number, 3);
 
@@ -133,7 +138,7 @@ async function peer(origin, name) {
     a.send({ type: 'pickAbility', epoch: session.epoch, id: first.offer[1] });
     const taken = await a.next('firstPick');
     assert.deepEqual(taken.abilities[a.id], [first.offer[1]], 'the body takes the pick before fight 1');
-    assert.equal(taken.par, app.sim.rushPar(0, 1, might()), 'the par follows it');
+    assert.equal(taken.par, app.sim.rushPar(0, 1, might(), 0), 'the par follows it, its bars as they were before the pick (pass 191)');
     assert.equal(app.session.par, taken.par);
     await wait(300); pose(a); await flush(a);
     assert.ok(app.sim.state.fought > 0, 'then the boss wakes');
