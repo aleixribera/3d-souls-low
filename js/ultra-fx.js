@@ -533,7 +533,9 @@ void main() {
     const e = d.enemy, c = chest(e), color = auraColor(e);
     moteBurst(c, 300, color, { r: e.radius, speed: 6, lift: 1.4, life: [1.0, 2.6], size: 1.4, swirl: 1.6, up: 0.4, drag: 1.0 });
     sparkBurst(c, 70, e.def.ignite === true ? 'ember' : 'gold', null, 0, 1.4);
-    flashAt(c, color, 26, 16); flare(c, color, 6, 0.7);
+    // (pass 185) the star small and quick: a 6 m flare held 0.7 s on his chest whited out his opener's wind-up (3 of 5
+    // judges, review 2026-12-02; VISION: nothing covers a wind-up)
+    flashAt(c, color, 26, 16); flare(c, color, U.boss.phaseFlare[0], U.boss.phaseFlare[1]);
     mark(e.x, e.y, e.z, color, 8 * scaleOf(e), 2.5, 1);
     dustRing(e.x, e.y, e.z, 20, 3, U.puffs.dust, 1.8);
     ultraPost.wave(c, 2, 2); ultraPost.pulse({ flash: 0.3, color });

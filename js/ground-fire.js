@@ -68,6 +68,10 @@ const groundFire = (() => {
         }
       }
       if (!e.fires || !e.fires.length || !e.alive()) continue;
+      // (pass 185) flames standing between the camera and their boss thin to `seeThrough`: added up, a fire's tongues
+      // whited out his whole body (3 of 5 judges, review 2026-12-02; VISION: an effect never covers him)
+      const bx = e.x - camera.position.x, bz = e.z - camera.position.z, bd = Math.hypot(bx, bz) || 1, ux = bx / bd, uz = bz / bd;
+      const br = (e.def.radius || 0.6) * (e.def.scale || 1) * C.veil.body;
       for (const f of e.fires) {
         if (si >= POOL) break;
         // up: flaring over `flare` s, held low until it has caught; down: the last `fade` s of its time
@@ -80,15 +84,20 @@ const groundFire = (() => {
           const a = (j / N) * 6.283 + f.no * 0.9, rr = j === 0 ? 0 : f.r * (0.45 + 0.25 * ((j * 7 + f.no) % 3) / 2);
           const lick = calm ? 1 : 0.8 + 0.2 * Math.sin(t * (9 + j) + f.no * 2.3 + j * 1.9);
           const h = C.flameH * f.r * (j === 0 ? 1.15 : 0.6 + 0.12 * ((j + f.no) % 4)) * k * lick;
-          dummy.position.set(f.x + Math.cos(a) * rr, f.y, f.z + Math.sin(a) * rr); dummy.rotation.set(0, cy, 0);
+          const fx = f.x + Math.cos(a) * rr, fz = f.z + Math.sin(a) * rr;
+          const ox = fx - camera.position.x, oz = fz - camera.position.z, along = ox * ux + oz * uz;
+          // how far off his line of sight this tongue stands, at his distance (its own half width counted): 0 over him
+          const off = along > 0.3 && along < bd + br ? Math.abs(ox * uz - oz * ux) * bd / along - br - C.flameW * f.r * 0.5 : 1e3;
+          const veil = off >= C.veil.soft ? 1 : C.veil.seeThrough + (1 - C.veil.seeThrough) * clamp(off / C.veil.soft, 0, 1);
+          dummy.position.set(fx, f.y, fz); dummy.rotation.set(0, cy, 0);
           dummy.scale.set(C.flameW * f.r * (0.8 + 0.3 * k), Math.max(0.001, h), 1);
           dummy.updateMatrix(); flames.setMatrixAt(fi, dummy.matrix);
-          flames.setColorAt(fi, col.copy(fire).lerp(hot, j === 0 ? 0.45 : 0.15).multiplyScalar((caught ? 0.95 : 0.55) * k)); fi++;
+          flames.setColorAt(fi, col.copy(fire).lerp(hot, j === 0 ? 0.45 : 0.15).multiplyScalar((caught ? 0.95 : 0.55) * k * veil)); fi++;
         }
       }
     }
     finish(scorches, si); finish(flames, fi);
   }
   Game.renderHooks.push(render);
-  return { live: () => { let n = 0; for (const e of Game.enemies) n += (e.fires && e.alive()) ? e.fires.length : 0; return n; } };
+  return { flames, live: () => { let n = 0; for (const e of Game.enemies) n += (e.fires && e.alive()) ? e.fires.length : 0; return n; } };
 })();

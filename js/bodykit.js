@@ -1749,7 +1749,7 @@ const KIT = (() => {
     if (eBox) {
       const T = M.edgeTell, len = eBox.max.z - eBox.min.z;
       rig.warnGlow.position.set((eBox.min.x + eBox.max.x) / 2, (eBox.min.y + eBox.max.y) / 2, eBox.min.z + len * T.along);
-      rig.warnGlow.scale.setScalar(T.size); rig.edgeTell = { size: T.size };
+      rig.warnGlow.scale.setScalar(T.size); rig.edgeTell = { size: T.size, slot: T.slot };
     }
     if (M.aura) {   // a faint aura marks a stronger variant
       const a = glowSprite(M.aura.color, 1.0, M.aura.size, M.aura.opacity, 0.7); a.position.set(0, 0.25, 0); rig.chest.add(a);

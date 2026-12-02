@@ -3296,6 +3296,35 @@
       expect.ok(fromHands > 1, `${id}: the halo is out on the weapon's head, ${fromHands.toFixed(2)} m from his hands`);
     }
   });
+  // Pass 185 (PLAN Now 5c; 3 of 5 judges, review 2026-12-02: the Captain's bloom whited out his whole body): his fire and
+  // light stay off him. Seen in the game by `node tools/bloom-check.cjs pillagerCaptain`.
+  test('Pillager Captain: his fire and light never cover his body', () => {
+    try {
+      A.visuals.setQuality('normal'); Game.startFight('pillagerCaptain'); Game.loading = 0; sim.begin(); sturdy(Game.player);
+      const e = Game.duel, p = Game.player; Game.render(0, STEP);
+      const cx = camera.position.x, cz = camera.position.z, d = Math.hypot(e.x - cx, e.z - cz), ux = (e.x - cx) / d, uz = (e.z - cz) / d;
+      // a blaze: none on his body, small between the camera and him, full size off to the side and behind him
+      const V = VIS.ultra.boss.blazeVeil, front = [e.x - ux * 1.8, e.z - uz * 1.8], side = [e.x + uz * 3, e.z - ux * 3], back = [e.x + ux * 1.8, e.z + uz * 1.8];
+      expect.ok(ultraBoss.blazeVeil(e.x, e.z, e) === 0, 'no blaze fire on his body');
+      expect.ok(ultraBoss.blazeVeil(...front, e) === V.size, 'a blaze fire before him burns small');
+      expect.ok(ultraBoss.blazeVeil(...side, e) === 1 && ultraBoss.blazeVeil(...back, e) === 1, 'beside and behind him, full size');
+      // the fires his bill leaves: a tongue standing before him draws at `seeThrough` of a tongue beside him
+      e.fires.length = 0;
+      for (const [x, z] of [front, side]) e.fires.push({ x, y: e.y, z, r: 1, time: 10, dps: 0, age: 2, no: e.fires.length + 7 });
+      Game.render(0, STEP);
+      const F = groundFire.flames, N = VIS.groundFire.flames, c = new THREE.Color(), sum = (from) => { let t = 0; for (let i = from; i < from + N; i++) { F.getColorAt(i, c); t += c.r + c.g + c.b; } return t; };
+      const bills = e.rig.embers && e.rig.embers.visible ? VIS.groundFire.bill.flames : 0, before = sum(bills), beside = sum(bills + N);
+      expect.ok(beside > 0 && before < beside * 0.6, `the fire before him dims (${before.toFixed(2)} against ${beside.toFixed(2)} beside him)`);
+      e.fires.length = 0;
+      // a heavy wind-up gathers its glow on the bill's edge, not 1 m up the haft at his chest
+      const heavy = e.def.attacks.find(a => a.id === 'captainOverhead');
+      e.attack = heavy; e.hitIndex = 0; e.holdLeft = 0; e.setState(ES.WINDUP); e.stateTime = heavy.hits[0].startup * 0.8; Game.render(1 / 60, STEP);
+      const g = ultraBoss.glowOf(e), chest = e.rig.chest.getWorldPosition(new THREE.Vector3());
+      expect.ok(g && g.visible && g.position.distanceTo(e.rig.warnGlow.getWorldPosition(new THREE.Vector3())) < 0.01, 'the gather glow sits on the edge tell');
+      expect.ok(g.position.distanceTo(chest) > 1.2, `the gather glow is off his chest (${g.position.distanceTo(chest).toFixed(2)} m)`);
+      expect.ok(VIS.ultra.boss.phaseFlare[0] <= 2 && VIS.ultra.boss.phaseFlare[1] <= 0.35, 'his phase change star is small and quick');
+    } finally { restoreQuality(); }
+  });
   // Pass 116 (the judge's round 3: the floor burst erupted while the bill was still raised): a hit's `impact.at` holds the
   // ground burst until the drawn blade lands, while the hitbox opens on time.
   test('Pillager Captain: the cleave\'s floor burst comes as the bill lands, not as the blow opens', () => {

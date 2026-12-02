@@ -7,10 +7,10 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
   display. Main merged into PR #15 (b112e13).
 - PLAN Now 4 (the phone): awaiting Aleix on his iPhone: play from the home screen, then `node tools/devices.cjs`
   shows his numbers against the speed line (60 fps on Normal).
-- Pass 184 (step 2 Broken, 1 of 1): `rush-alone-browser` failed since ab85c27 (2026-11-21) because its pad sent no idle
-  frame, so the end screen's `holdSteps` ate the first press; players' pads send one every frame, so the game was fine.
-  The test sends one, passes here (20 s), and runs in CI's smoke half `reconnect-story`.
-- Next (pass 185): PLAN Now 5c, the Pillager Captain's swing bloom never covers his body; then 5d, a long boss name clears the tally.
+- Pass 185 (PLAN Now 5c, 1 of 1): the Captain's own fire and light stay off his body (blaze fires, ground-fire
+  tongues, the gather glow, the phase star). Check: `node tools/bloom-check.cjs pillagerCaptain`, worst washed share
+  of his body 96-99% before, 7% after (max 20%).
+- Next (pass 186): PLAN Now 5d, a long boss name runs into the damage tally ("Corvel" and "-1080"); then 5's panel.
 - Awaiting Aleix's playtest (PLAN "Last"): 3 solo Rush runs by Aleix, a newcomer's 2 runs and a Story boss, recorded.
 
 ## Works
@@ -50,6 +50,7 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 - Ultimates I-III (156-158): `tests/ultimates-{one,two,three}.cjs`, in-page `ultimates`, clips `ults1|2|3`.
 - Art style: cel by default (pass 155), `?style=classic|dark|paint`; `js/style-lab.js`, `sceneDepth` on Normal
   (`tools/style-cost.cjs`); `tests/style-browser.cjs`; frames `tools/now-frames.cjs cel`.
+- Effects off the boss (pass 185): `tools/bloom-check.cjs [bossId]` (not in CI); in-page `never cover his body`.
 - Body check (retro 130): `tools/body-check.cjs [bossId]`; `tests/body-check.cjs` holds every boss with a page.
 - Touch controls (pass 177): `js/touch.js`; `tools/touch-check.cjs [practice|rush]` (not in CI). Every screen by
   touch and a pad on the phone (pass 178): `tools/phone-screens.cjs [menus|crate|story|lobby|pad]` (not in CI).

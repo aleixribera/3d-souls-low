@@ -123,6 +123,18 @@ void main() {
     fx.dustRing(x, y, z, Math.round(8 + 3 * s), s, U.puffs.dust, 0.8 + 0.25 * s);
     if (s >= 1.4) ultraPost.wave(P(x, y + 0.3, z), Math.min(1.7, s / 2.3), Math.min(2.2, s / 1.8));
   };
+  // (pass 185) How big a blaze's fire at (x, z) may burn: 0 on the striker's body, `blazeVeil.size` between the camera and
+  // him (within his width on screen, nearer than him), else 1. The fire never covers the boss who lit it (VISION).
+  const bodyR = e => (e.def.radius || 0.6) * (e.def.scale || 1) * BB.blazeVeil.body;
+  const blazeVeil = (x, z, e) => {
+    if (!e || typeof camera === 'undefined') return 1;
+    const V = BB.blazeVeil, br = bodyR(e);
+    if (Math.hypot(x - e.x, z - e.z) < br) return 0;
+    const bx = e.x - camera.position.x, bz = e.z - camera.position.z, bd = Math.hypot(bx, bz) || 1;
+    const ox = x - camera.position.x, oz = z - camera.position.z, along = (ox * bx + oz * bz) / bd;
+    if (along <= 0.3 || along >= bd) return 1;
+    return Math.abs(ox * bz - oz * bx) / along < br + V.margin ? V.size : 1;
+  };
   const IMPACT = {
     quake(x, y, z, s, L) {
       base(x, y, z, s, L);
@@ -147,11 +159,19 @@ void main() {
       groundRing(x, y, z, 0.2, s * 1.8, 0.55, L.el.glow, 0.4, 1);
       ultraPost.pulse({ flash: 0.06, color: L.el.core });
     },
-    blaze(x, y, z, s, L) {   // a ring of fire bursts up and burns on a moment
+    blaze(x, y, z, s, L, e) {   // a ring of fire bursts up and burns on a moment
       base(x, y, z, s, L, 0.7);
       const n = Math.round(6 + 4 * s), r = 0.6 + s * 0.55;
-      for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + rand(-0.2, 0.2), rr = r * rand(0.6, 1.1); groundFire(x + Math.cos(a) * rr, y, z + Math.sin(a) * rr, rand(0.8, 1.4) * (0.7 + 0.2 * s), undefined, L.el); }
-      groundFire(x, y, z, 1.6 + 0.3 * s, 1.2, L.el);
+      for (let i = 0; i < n; i++) {
+        const a = i / n * Math.PI * 2 + rand(-0.2, 0.2), rr = r * rand(0.6, 1.1);
+        let px = x + Math.cos(a) * rr, pz = z + Math.sin(a) * rr;
+        if (e) {   // a ring fire that would stand on his body burns at its edge instead
+          const dx = px - e.x, dz = pz - e.z, dd = Math.hypot(dx, dz), br = bodyR(e) + 0.05;
+          if (dd < br) { const u = dd > 1e-3 ? br / dd : 0; px = dd > 1e-3 ? e.x + dx * u : e.x + Math.cos(a) * br; pz = dd > 1e-3 ? e.z + dz * u : e.z + Math.sin(a) * br; }
+        }
+        groundFire(px, y, pz, rand(0.8, 1.4) * (0.7 + 0.2 * s) * blazeVeil(px, pz, e), undefined, L.el);
+      }
+      const k = blazeVeil(x, z, e); if (k > 0) groundFire(x, y, z, (1.6 + 0.3 * s) * k, 1.2, L.el);
       fx.moteBurst(P(x, y + 0.3, z), Math.round(60 + 20 * s), L.el.mote, { r: r, speed: 2, lift: 3.2, life: [0.7, 1.6], size: 0.8, up: 1.3 });
       fx.sparkBurst(P(x, y + 0.2, z), Math.round(30 * s), L.el.sparks, [0, 1, 0], 0.5, 1.1);
       fx.flashAt(P(x, y + 0.8, z), L.el.glow, 14 + 4 * s, 9 + 2 * s); fx.mark(x, y, z, L.el.glow, s * 2.6, 1.8, 1);
@@ -230,9 +250,14 @@ void main() {
   // its blow's effects sit on the part that strikes (the hit's `tell`), and a heavy's wind-up gathers nothing, since its
   // grown halo is the tell (the Kindling Tree's gather glow hung in the air beside it, bars-1).
   const bare = e => e.def.weapon === 'none' && !!e.rig.tellGlows;
-  const tip = (e, z, out, h) => {
+  const tip = (e, z, out, h, edge = false) => {
     const part = h && h.tell && bare(e) && e.rig.tellGlows[h.tell];
     if (part) return part.getWorldPosition(out);
+    // (pass 185) `edge`: a model with an `edgeTell` (a long haft held in the middle) gathers and flares on its blade's edge
+    // while that slot shows, not 1 m up the haft at his chest: there the glow whited out the Pillager Captain's body (3 of
+    // 5 judges, review 2026-12-02)
+    const T = edge && e.rig.edgeTell, shown = T && e.rig.weaponSlotMeshes && e.rig.weaponSlotMeshes[T.slot];
+    if (T && e.rig.warnGlow && (!shown || shown.visible)) return e.rig.warnGlow.getWorldPosition(out);
     e.rig.weapon.updateWorldMatrix(true, false); return out.set(0, 0, z).applyMatrix4(e.rig.weapon.matrixWorld);
   };
   when('attackPhase', d => {
@@ -253,7 +278,7 @@ void main() {
       if (R.to >= 5) ultraPost.wave(fx.chest(e), Math.min(1.6, R.to / 7), Math.min(2.5, R.to / 4));
     }
     if (isHeavy(L, a, h) && !a.projectile) {   // a heavy swing cracks the air at its blade
-      tip(e, 1.1, v1, h);
+      tip(e, 1.1, v1, h, true);
       fx.sparkBurst(v1, 14, L.el.sparks, null, 0, 0.9);
       fx.flare(v1, L.el.core, 1.2 * Math.sqrt(L.scale), 0.22);
       ultraPost.wave(v1, 0.35, 0.5);
@@ -289,7 +314,7 @@ void main() {
       let acc = rate.get(e) || 0;
       if (e.state === ES.WINDUP && isHeavy(L, a, h) && !bare(e)) {   // gather: motes pulled into the blade, a glow swelling on it
         const k = clamp(e.stateTime / Math.max(0.1, h.startup), 0, 1);
-        tip(e, 1.0, v1);
+        tip(e, 1.0, v1, null, true);
         acc += BB.gather * dt * sc * (0.4 + k) * VIS.fxBudgets[visuals.quality().fxBudget].density;
         for (; acc >= 1; acc--) {
           const ux = rand(-1, 1), uy = rand(-0.6, 1), uz = rand(-1, 1), l = Math.hypot(ux, uy, uz) || 1, r = rand(0.9, 1.7) * L.scale * 0.8, life = rand(0.25, 0.45);
@@ -364,6 +389,6 @@ void main() {
     }
   });
 
-  return { look, groundRing, pillar, groundFire, IMPACT,
+  return { look, groundRing, pillar, groundFire, IMPACT, blazeVeil, glowOf: e => glows.get(e) || null,
            info: () => ({ rings: rings.filter(r => r.m.visible).length, pillars: pillars.filter(p => p.m.visible).length, fires: fires.filter(f => f.m.visible).length, glows: glows.size }) };
 })();

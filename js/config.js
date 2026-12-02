@@ -1168,7 +1168,10 @@ const CONFIG = {
     // The Pillager Captain's fires on the floor (js/ground-fire.js): flames per fire, their width and height (m, times its
     // `r`), the scorch under it (its colour and glow), how long one takes to flare up and to die down (s), fires drawn at once.
     groundFire: { fire: 0xff6a1c, hot: 0xffc070, flames: 9, flameW: 0.5, flameH: 1.15, scorch: 0xff5a18, glow: 0.55, flare: 0.3, fade: 0.8, pool: 30,
-      bill: { flames: 6, w: 0.3, h: 0.8, spread: 0.1, drop: 0.25, bright: 1.1 } },   // a burning weapon's flames (scaled by the boss)
+      bill: { flames: 6, w: 0.3, h: 0.8, spread: 0.1, drop: 0.25, bright: 1.1 },   // a burning weapon's flames (scaled by the boss)
+      // (pass 185) a tongue over its boss on screen (his body `body` x his radius wide) draws at `seeThrough` of its
+      // light (the scorch beneath stays full: the hazard still reads), back to full `soft` m off him
+      veil: { body: 1.3, seeThrough: 0.3, soft: 0.8 } },
     // Mother Agathe's storm (js/storm-rend.js): the bolt's mark on the floor (`mark` m across), the bolt (`height` m of
     // jagged light in `segs` pieces, `width` m wide, lit `flash` s), the sparks off the hook.
     stormRend: { mark: 2.6, markColor: 0x9fc4ff, boltColor: 0xd8e8ff, height: 26, segs: 12, width: 0.32, jag: 1.5, flash: 0.28,
@@ -1347,7 +1350,11 @@ const CONFIG = {
       // ringing or striking the ground) gathers `gather` motes/s into the weapon; a swing sheds `shed` motes per frame;
       // impact rings are `ringWidth` m wide (ring hitboxes: js/ring-waves.js); impacts scale with the blow's ring size.
       boss: { heavy: 40, gather: 55, gatherGlow: 1.5, shed: 3, trailBoost: 1.4, ringWidth: 0.55, rings: 12, pillars: 6, fires: 28,
-              pillar: { time: 1.0, height: 11, radius: 0.9 }, fireTime: [0.6, 1.3] },
+              pillar: { time: 1.0, height: 11, radius: 0.9 }, fireTime: [0.6, 1.3],
+              // (pass 185) a blaze's fire standing between the camera and the boss who struck burns at `veil` of its
+              // size, none on his body (`body` x his radius): it whited him out (3 of 5 judges, review 2026-12-02)
+              blazeVeil: { size: 0.3, body: 1.3, margin: 0.6 },   // `margin`: m beyond his body a fire still counts as over him
+              phaseFlare: [1.8, 0.3] },   // (pass 185) a phase change's star on his chest: size (m), time (s)
       // What each blow looks like. Damage scales a hit's spray between `light` and `heavy` damage.
       hits: { light: 15, heavy: 55, drops: [10, 46], wave: 40 },
     },
