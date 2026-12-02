@@ -94,6 +94,27 @@ function deflectPose(p, r, dt, yaw) {
   }
 }
 
+// The fighting stance (pass 182, PLAN Now 5a; 5 of 5 judges: "the player stands upright and idle"): with a foe near or
+// locked on, the body at rest or walking sinks into a low, leaning guard, the blade held out toward the foe and the
+// free hand forward; away from fights it eases back upright. `stW` (visual, on the rig) is the blend, eased over `ease` s.
+// An attack's recovery settles into it (`w`: the share of the recovery gone), so a swing ends in guard, not upright.
+function fightNear(p) {
+  if (typeof Game === 'undefined') return false;
+  if (p === Game.player && Game.lock) return true;
+  const S = ANIM_SETTINGS.stance, n2 = S.near * S.near;
+  for (const e of Game.enemies) if (e.alive() && (e.x - p.x) * (e.x - p.x) + (e.z - p.z) * (e.z - p.z) < n2) return true;
+  return false;
+}
+function stancePose(p, r, dt, still, w = 1) {
+  const S = ANIM_SETTINGS.stance, want = fightNear(p) ? 1 : 0;
+  r.stW = r.stW === undefined ? want : r.stW + (want - r.stW) * (1 - Math.exp(-Math.min(dt || 0, 0.1) / S.ease));
+  const k = EASE.inOutSine(clamp(r.stW, 0, 1)) * w;
+  if (!(k > 0.001)) return;
+  poseToward(r, S.pose, k);
+  if (still) poseToward(r, S.legs, k);
+  r.crouch(S.drop * k); r.lean(S.lean * k);
+}
+
 // The counter window, shown (pass 94, PLAN.md "Next, small" 2): while a counter is open (after a perfect dodge or a
 // deflect that opened the foe) the blade burns a cold white, dimming as the window closes; a cue only. A steady glow,
 // no pulse, so it needs nothing for reducedMotion. Returns its strength (0 when shut); `cwFull` is the window's length.
@@ -157,8 +178,9 @@ Player.prototype.pose = function (tt, ctx) {
   switch (this.state) {
     case PS.IDLE:
       if (this.root > 0 && this.rootKind) { rootPose(r, this.rootKind, this.rootT); break; }   // Sparrow Flurry's thrusts, Quick Draw's stance
-      r.spin.scale.y = 1 + Math.sin(ctx.t * 1.6) * 0.012; r.armL.rotation.z = 0.04; r.weightLean(this.vx, this.vz, ctx.yaw, ctx.dt); break;
-    case PS.WALK: r.walk(this.walkPhase, 0.6); r.weightLean(this.vx, this.vz, ctx.yaw, ctx.dt); break;
+      r.spin.scale.y = 1 + Math.sin(ctx.t * 1.6) * 0.012; r.armL.rotation.z = 0.04; r.weightLean(this.vx, this.vz, ctx.yaw, ctx.dt);
+      stancePose(this, r, ctx.dt, true); break;
+    case PS.WALK: r.walk(this.walkPhase, 0.6); r.weightLean(this.vx, this.vz, ctx.yaw, ctx.dt); stancePose(this, r, ctx.dt, false); break;
     case PS.JUMP: case PS.FALL:
       r.legL.rotation.x = -0.5; r.legR.rotation.x = 0.3; r.kneeL.rotation.x = 0.9; r.kneeR.rotation.x = 0.5; r.armL.rotation.x = -0.9; r.armR.rotation.x = -0.9; break;
     case PS.ROLL: dashPose(r, tt, C.rollTime); break;   // the dash: a long, low, leaning lunge, blade trailing
@@ -167,6 +189,9 @@ Player.prototype.pose = function (tt, ctx) {
       if (this.attack.pose) {   // four-phase key poses (js/attack-anim.js)
         const k = ch ? this.chargeT / ch.hold : 0;
         glint = poseAttackKeys(r, this.attack, at, k, this.chainPose, ANIM_SETTINGS.playerEase);
+        const a = this.attack; let into = at;   // the share of the recovery gone, without attackTimeline's object
+        for (let i = 0; i < a.hits.length; i++) into -= a.hits[i].startup + a.hits[i].active + (a.hits[i].follow || 0);
+        if (into > 0) stancePose(this, r, ctx.dt, true, EASE.inOutSine(clamp(into / a.recovery, 0, 1)));
         if (this.charge === 1 && k >= 1) {   // full charge: the coiled body trembles and the blade glows
           const s = Math.sin(ctx.t * 55) * C.chargeTremble; r.spin.rotation.z += s; r.head.rotation.x += s * 0.6;
           this.chargeGlow = 0.45 + 0.25 * Math.sin(ctx.t * 18);

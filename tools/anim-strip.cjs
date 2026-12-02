@@ -2,7 +2,7 @@
 // A strip of the player's motion for the animation judge (PLAN.md item 3c): the game stepped by hand in an empty arena,
 // one frame every `every` steps from a fixed camera, tiled into one JPEG.
 //   node tools/anim-strip.cjs <move> <out.jpg> [frames=14] [every=2] [zoom=1] [width=640] [height=480]   (zoom 2: the camera half as far)
-// Moves: dash (a dash to the right across the view), deflect (a blow turned aside, filmed from the sword side),
+// Moves: fight (pass 182: the stance, a strafe, the light string and a heavy, locked on to a boss), dash (a dash to the right across the view), deflect (a blow turned aside, filmed from the sword side),
 // finisher (pass 103: three counters on a boss, the third the Finishing Blow, through the game's own camera; `frames`
 // spread over the blow, two from each counter before it), boss:<attackId> (pass 111, docs/bosses/system.md: that boss
 // attack from wind-up to recovery, filmed from the side at a fixed camera, the player standing in front out of reach,
@@ -43,8 +43,8 @@ const REPEAT = Math.max(1, +process.env.REPEAT || 1), VIEW = process.env.VIEW ||
       const [bossAttack, bossOnly] = move.startsWith('boss:') ? move.slice(5).split('@') : [null, null];   // boss:<attackId>@<bossId> (pass 127: ids like 'sweep' are shared)
       const bossDef = bossAttack && ENEMY_DEFS.find(d => (!bossOnly || d.id === bossOnly) && d.attacks.some(a => a.id === bossAttack));
       if (bossAttack && !bossDef) throw new Error('no enemy has the attack ' + bossAttack);
-      Game.startFight(move === 'finisher' ? 'pillagerCaptain' : bossDef ? bossDef.id : 'hollow'); Game.loading = 0;
-      if (move !== 'finisher' && !bossDef) { for (const e of Game.enemies) e.rig.dispose(); Game.enemies = []; for (const z of Game.zones) z.actors = []; }
+      Game.startFight(move === 'finisher' || move === 'fight' ? 'pillagerCaptain' : bossDef ? bossDef.id : 'hollow'); Game.loading = 0;
+      if (move !== 'finisher' && move !== 'fight' && !bossDef) { for (const e of Game.enemies) e.rig.dispose(); Game.enemies = []; for (const z of Game.zones) z.actors = []; }
       const p = Game.player;
       const cam = { pos: new THREE.Vector3(), look: new THREE.Vector3() }, at = new THREE.Vector3();
       let aim = () => {};
@@ -103,6 +103,26 @@ const REPEAT = Math.max(1, +process.env.REPEAT || 1), VIEW = process.env.VIEW ||
         const pick = new Set(Array.from({ length: frames }, (_, k) => Math.round(k * (blowSteps - 1) / Math.max(1, frames - 1))));
         roll(blowSteps, i => pick.has(i));
         roll(30);
+      } else if (move === 'fight') {
+        // (pass 182, PLAN Now 5a) the player's fighting body: locked on to a boss held still 6 m ahead, the stance at
+        // rest, a strafe, the light string and a heavy, filmed from its side, the boss off to the right.
+        const e = Game.duel || Game.enemies[0];
+        p.maxHp = p.hp = 1e6; e.update = function () {};
+        e.x = e.px = 6; e.z = e.pz = 0; e.yaw = -Math.PI / 2;
+        put(Math.PI / 2); Game.setLock(e);
+        aim = () => { cam.pos.set(p.x - 0.4, 1.45, p.z + 3.9); cam.look.set(p.x + 0.4, 0.85, p.z); };
+        const plan = { 60: 'light', 84: 'light', 108: 'light', 150: 'heavy' }, total = 230, strafe = [20, 45];
+        const pick = new Set(Array.from({ length: frames }, (_, j) => 10 + Math.round(j * (total - 11) / Math.max(1, frames - 1))));
+        for (let i = 0; i < total; i++) {
+          mv = i >= strafe[0] && i < strafe[1] ? { x: 0, z: -1 } : null;
+          if (plan[i]) press(plan[i]);
+          step(1); p.yaw = p.pyaw = Math.atan2(e.x - p.x, e.z - p.z);
+          const keep = pick.has(i), shot = clip || keep ? renderer.domElement.toDataURL('image/jpeg', 0.85) : null;
+          if (clip) film.push(shot);
+          if (keep) shots.push(shot);
+          trace.push(`${i} ${p.state} ${p.attack ? p.attack.id : ''}`);
+        }
+        mv = null;
       } else if (bossDef) {
         // The boss at the middle facing +x, the player in front of it beyond the attack's reach (it tracks them), the
         // camera square to its side. Its AI held while it settles; then the attack, every step drawn, `frames` of it kept.

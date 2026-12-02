@@ -37,55 +37,56 @@ const PLAYER_DEF = {
     dash: { light: 'dashLight', heavy: 'dashHeavy' },  // an attack pressed in a dash (CONFIG.player.dashAttackFrom)
     counter: { light: 'counter' },   // pressed while a riposte is open (a perfect dodge, an opening deflect)
     attacks: {
-      // Four-phase (js/attack-anim.js): wind-up, strike (hitbox on), follow-through, recovery.
+      // Four-phase (js/attack-anim.js): wind-up, strike (hitbox on), follow-through, recovery. `poseScale` (pass 182, PLAN
+      // Now 5a, the judges' "upright and idle"): the player's key poses pushed deeper, lower and further than an enemy's.
       // The light string: diagonal -> backhand -> overhead -> thrust (`next`: the attack a press during this one chains
       // into). A heavy pressed at any point of it is that point's own finisher instead of a charged heavy.
-      light: { id: 'light', flow: true, anim: 'sweep', pose: 'lightDiagonal', hits: [{ startup: 0.2, active: 0.08, follow: 0.1 }], recovery: 0.22,
+      light: { id: 'light', poseScale: 1.3, flow: true, anim: 'sweep', pose: 'lightDiagonal', hits: [{ startup: 0.2, active: 0.08, follow: 0.1 }], recovery: 0.22,
                next: { light: 'light2', heavy: 'finisher1' },
                markers: [{ at: 'windup', t: 0.7, event: 'sound', sound: 'swingLight', vel: 0.55 }, { at: 'active', t: 0, event: 'glint' }],
                damage: 30, poise: 22, knock: 3, lunge: 2.4, hitstop: 0.06, riposte: { damage: 2.4 },
                box: { w: 2.0, h: 1.6, d: 1.9, fwd: 1.25, y: 1.1 } },
-      light2: { id: 'light2', flow: true, anim: 'sweep', pose: 'lightBackhand', hits: [{ startup: 0.18, active: 0.08, follow: 0.1 }], recovery: 0.22,
+      light2: { id: 'light2', poseScale: 1.3, flow: true, anim: 'sweep', pose: 'lightBackhand', hits: [{ startup: 0.18, active: 0.08, follow: 0.1 }], recovery: 0.22,
                 next: { light: 'light3', heavy: 'finisher2' },
                 markers: [{ at: 'windup', t: 0.65, event: 'sound', sound: 'swingLight', vel: 0.55 }, { at: 'active', t: 0, event: 'glint' }],
                 damage: 30, poise: 22, knock: 3, lunge: 2.2, hitstop: 0.06, riposte: { damage: 2.4 },
                 box: { w: 2.0, h: 1.6, d: 1.9, fwd: 1.25, y: 1.1 } },
-      light3: { id: 'light3', flow: true, anim: 'overhead', pose: 'lightOverhead', hits: [{ startup: 0.24, active: 0.09, follow: 0.12 }], recovery: 0.24,
+      light3: { id: 'light3', poseScale: 1.3, flow: true, anim: 'overhead', pose: 'lightOverhead', hits: [{ startup: 0.24, active: 0.09, follow: 0.12 }], recovery: 0.24,
                 next: { light: 'light4', heavy: 'finisher3' },
                 markers: [{ at: 'windup', t: 0.75, event: 'sound', sound: 'swingLight', vel: 0.65 }, { at: 'active', t: 0, event: 'glint' }],
                 damage: 30, poise: 22, knock: 3, lunge: 2.6, hitstop: 0.07, riposte: { damage: 2.4 },
                 box: { w: 1.4, h: 2.2, d: 2.2, fwd: 1.35, y: 1.2 } },
-      light4: { id: 'light4', flow: true, stringEnd: true, anim: 'stab', pose: 'enemyStab', hits: [{ startup: 0.24, active: 0.09, follow: 0.12 }], recovery: 0.3,
+      light4: { id: 'light4', poseScale: 1.3, flow: true, stringEnd: true, anim: 'stab', pose: 'enemyStab', hits: [{ startup: 0.24, active: 0.09, follow: 0.12 }], recovery: 0.3,
                 next: { heavy: 'finisher4' },
                 markers: [{ at: 'windup', t: 0.7, event: 'sound', sound: 'swingLight', vel: 0.75 }, { at: 'active', t: 0, event: 'glint' }],
                 damage: 38, poise: 26, knock: 4, lunge: 3.4, hitstop: 0.08, riposte: { damage: 2.4 },
                 box: { w: 1.2, h: 1.6, d: 2.8, fwd: 1.6, y: 1.1 } },
       // Finishers: the heavy at each point of the string, each its own move, bigger the later it comes.
-      finisher1: { id: 'finisher1', anim: 'sweep', pose: 'enemySpin', feel: 'heavy', hits: [{ startup: 0.26, active: 0.12, follow: 0.12 }], recovery: 0.36,
+      finisher1: { id: 'finisher1', poseScale: 1.15, anim: 'sweep', pose: 'enemySpin', feel: 'heavy', hits: [{ startup: 0.26, active: 0.12, follow: 0.12 }], recovery: 0.36,
                    markers: [{ at: 'windup', t: 0.7, event: 'sound', sound: 'swingHeavy', vel: 0.7 }, { at: 'active', t: 0, event: 'glint' }],
                    damage: 57, poise: 40, knock: 5, lunge: 2.4, hitstop: 0.1, riposte: { damage: 2 },
                    box: { w: 3.4, h: 1.8, d: 3.0, fwd: 0.6, y: 1.1 } },
-      finisher2: { id: 'finisher2', anim: 'stab', pose: 'enemyThrust', feel: 'heavy', hits: [{ startup: 0.28, active: 0.12, follow: 0.14 }], recovery: 0.38,
+      finisher2: { id: 'finisher2', poseScale: 1.15, anim: 'stab', pose: 'enemyThrust', feel: 'heavy', hits: [{ startup: 0.28, active: 0.12, follow: 0.14 }], recovery: 0.38,
                    markers: [{ at: 'windup', t: 0.7, event: 'sound', sound: 'swingHeavy', vel: 0.75 }, { at: 'active', t: 0, event: 'glint' }],
                    damage: 68, poise: 46, knock: 6, lunge: 6.5, hitstop: 0.11, riposte: { damage: 2 },
                    box: { w: 1.2, h: 1.8, d: 3.4, fwd: 1.9, y: 1.1 } },
-      finisher3: { id: 'finisher3', anim: 'overhead', pose: 'heavyOverhead', feel: 'heavy', hits: [{ startup: 0.32, active: 0.13, follow: 0.18 }], recovery: 0.42,
+      finisher3: { id: 'finisher3', poseScale: 1.15, anim: 'overhead', pose: 'heavyOverhead', feel: 'heavy', hits: [{ startup: 0.32, active: 0.13, follow: 0.18 }], recovery: 0.42,
                    markers: [{ at: 'windup', t: 0.75, event: 'sound', sound: 'swingHeavy', vel: 0.85 }, { at: 'active', t: 0, event: 'glint' }],
                    damage: 84, poise: 56, knock: 7, lunge: 3.4, hitstop: 0.13, riposte: { damage: 2 },
                    box: { w: 1.3, h: 2.6, d: 2.8, fwd: 1.55, y: 1.3 } },
-      finisher4: { id: 'finisher4', anim: 'sweep', pose: 'enemySpin', feel: 'heavy', hits: [{ startup: 0.34, active: 0.16, follow: 0.18 }], recovery: 0.48,
+      finisher4: { id: 'finisher4', poseScale: 1.15, anim: 'sweep', pose: 'enemySpin', feel: 'heavy', hits: [{ startup: 0.34, active: 0.16, follow: 0.18 }], recovery: 0.48,
                    markers: [{ at: 'windup', t: 0.75, event: 'sound', sound: 'swingHeavy', vel: 1 }, { at: 'active', t: 0, event: 'glint' }],
                    damage: 106, poise: 70, knock: 9, lunge: 3, hitstop: 0.16, riposte: { damage: 2 },
                    box: { w: 3.8, h: 2.2, d: 3.6, fwd: 0.7, y: 1.2 } },
       // Heavy: hold the button to stop at `charge.at` of the wind-up, coiling for up to `hold` s; up to `mul` x damage and
       // `postureMul` x posture (a full charge is a skill move).
-      heavy: { id: 'heavy', anim: 'overhead', pose: 'heavyOverhead', hits: [{ startup: 0.4, active: 0.13, follow: 0.2 }], recovery: 0.44,
+      heavy: { id: 'heavy', poseScale: 1.15, anim: 'overhead', pose: 'heavyOverhead', hits: [{ startup: 0.4, active: 0.13, follow: 0.2 }], recovery: 0.44,
                charge: { action: 'heavy', at: 0.7, hold: 0.8, mul: 1.7, postureMul: 3, hitstopMul: 1.4 },
                markers: [{ at: 'windup', t: 0.8, event: 'sound', sound: 'swingHeavy', vel: 0.8 }, { at: 'active', t: 0, event: 'glint' }],
                damage: 68, poise: 52, knock: 7, lunge: 3.2, hitstop: 0.12, riposte: { damage: 2.6, poise: 2.5 },
                box: { w: 1.1, h: 2.6, d: 2.7, fwd: 1.55, y: 1.3 } },
       // Dash attacks: out of a dash, the momentum carried into a thrust (light) or a driving lunge (heavy).
-      dashLight: { id: 'dashLight', anim: 'stab', pose: 'enemyStab', hits: [{ startup: 0.12, active: 0.1, follow: 0.1 }], recovery: 0.28,
+      dashLight: { id: 'dashLight', poseScale: 1.3, anim: 'stab', pose: 'enemyStab', hits: [{ startup: 0.12, active: 0.1, follow: 0.1 }], recovery: 0.28,
                    next: { light: 'light2', heavy: 'finisher2' },
                    markers: [{ at: 'windup', t: 0.5, event: 'sound', sound: 'swingLight', vel: 0.7 }, { at: 'active', t: 0, event: 'glint' }],
                    damage: 42, poise: 30, knock: 4, lunge: 6, hitstop: 0.08, riposte: { damage: 2.4 },

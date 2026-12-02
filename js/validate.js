@@ -94,6 +94,9 @@ function validateData({ visual = true } = {}) {
       && Ff.burst.light >= 0 && Ff.burst.light <= 20 && ['parry', 'ember'].includes(Ff.burst.kind) && hex(Ff.burst.flashColor) && unit(Ff.burst.tint)
       && Ff.camera && Ff.camera.swing >= 0 && Ff.camera.swing < 1.2 && num(Ff.camera.back) && unit(Ff.camera.punch) && pos(Ff.camera.punchRate),
       'ANIM_SETTINGS.finisherFx: crack (size, depth 0 to 1, boost, colour, hot colour, pop s, breath under 0.5, pulse under 3 Hz, out and burstTime s), freeze (sat, vignette, hold, kick and flash 0 to 1, dark 0 to under 1, in and out s, tint [r, g, b] 0 to 2, flashColor), streak (width, life s, held 0 to 1, colour), cut (length, thin < wide m, held 0 to 1, show and delay s, colour, glow colour, heights 0 to 1, tilts rad), burst (size, time s, colour, sparks, flash 0 to 1, light 0 to 20, kind parry or ember, flashColor, tint 0 to 1) and camera (swing under 1.2 rad, back s, punch 0 to 1, punchRate 1/s).');
+    const St = A.stance;
+    need(St && St.near > 0 && St.ease > 0 && St.drop >= 0 && St.drop < 0.3 && Math.abs(St.lean) < 0.6 && rot(St.pose) && rot(St.legs),
+      'ANIM_SETTINGS.stance: near (m), ease (s), drop (0 to 0.3 m), lean (under 0.6 rad), and a pose and legs of [x, y, z] per bone.');
     const Gd = A.guard;
     need(Gd && Gd.drop >= 0 && Gd.drop < 0.3 && rot(Gd.pose), 'ANIM_SETTINGS.guard: drop (0 to 0.3 m) and a pose of [x, y, z] per bone.');
     need(L && num(L.rise) && num(L.hold) && num(L.fall) && num(L.drop) && num(L.min) && L.ref > 0 && Number.isFinite(L.lean), 'ANIM_SETTINGS.land: rise, hold and fall (s), drop (m), min (0 to 1), ref (m/s) and lean (rad).');

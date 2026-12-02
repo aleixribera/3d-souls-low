@@ -5080,6 +5080,21 @@
       `then the body comes back over the blade (${kick.chest.toFixed(2)} to ${sink.chest.toFixed(2)}) with the hips still down (${sink.hip.toFixed(2)} m, standing ${stand.toFixed(2)})`);
     sim.step(30, 1);
   });
+  test('Player look: near a foe the body sinks into a fighting stance and a swing settles back into it; away from fights it stands (pass 182)', () => {
+    Game.startFight('hollow'); Game.loading = 0; sim.begin();
+    const p = Game.player, r = p.rig, e = Game.enemies[0], S = ANIM_SETTINGS.stance;
+    e.update = function () {}; e.x = e.px = p.x + 4; e.z = e.pz = p.z;
+    sim.step(40, 1);
+    const fight = { hip: r.spin.position.y, lean: r.spin.rotation.x };
+    sim.press('light'); for (let i = 0; i < 120 && p.state === PS.ATTACK; i++) sim.step(1, 1);
+    const after = r.spin.position.y;
+    e.x = e.px = p.x + S.near + 20; Game.setLock(null); sim.step(60, 1);
+    const calm = { hip: r.spin.position.y, lean: r.spin.rotation.x };
+    expect.ok(fight.hip < calm.hip - 0.08 && fight.lean > calm.lean + 0.08,
+      `with a foe 4 m off the hips sit lower and the chest leans in (hip ${fight.hip.toFixed(2)} vs ${calm.hip.toFixed(2)} m, lean ${fight.lean.toFixed(2)} vs ${calm.lean.toFixed(2)})`);
+    expect.ok(Math.abs(after - fight.hip) < 0.05, `a light's recovery ends in the stance, not upright (${after.toFixed(2)} vs ${fight.hip.toFixed(2)} m)`);
+    delete e.update;
+  });
   test('Momentum: an attack from a run carries its speed, the light string steers and lets go into the run (pass 94)', () => {
     Game.startFight('hollow'); Game.loading = 0; sim.begin(); sim.clearEnemies(); sim.step(10);   // the open arena: room to run
     const p = Game.player, speed = () => Math.hypot(p.vx, p.vz);

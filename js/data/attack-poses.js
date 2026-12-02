@@ -65,12 +65,13 @@ const ATTACK_POSES = {
                 armL: [0.3, 0, 0.35], elbowL: [-0.15, 0, 0] },
     }],
   },
-  // Light attack 3 (combo finisher): both hands up, a short rise onto the toes, then straight down with the body.
+  // Light attack 3 (combo finisher): both hands up, the hips sunk and the shoulders coiled back over the rear leg (pass 182,
+  // the judge: "an upright T-pose, no coil"), then straight down with the body.
   lightOverhead: {
     hits: [{
-      windup: { crouch: 0.05, lean: -0.12, legL: [-0.15, 0, 0], legR: [0.1, 0, 0], spin: [0, -0.2, 0], chest: [-0.35, -0.15, 0],
-                neck: [-0.2, 0, 0], head: [-0.1, 0.1, 0], armR: [-2.6, 0, -0.2], elbowR: [-0.5, 0, 0], weapon: [-0.3, 0, 0],
-                armL: [-2.2, 0, 0.35], elbowL: [-0.6, 0, 0] },
+      windup: { crouch: 0.14, lean: -0.08, legL: [-0.3, 0, 0], kneeL: [0.15, 0, 0], legR: [0.3, 0, 0], kneeR: [0.3, 0, 0],
+                spin: [0, -0.5, 0], chest: [-0.3, -0.35, 0], neck: [-0.1, 0.3, 0], head: [-0.05, 0.35, 0],
+                armR: [-2.6, 0, -0.2], elbowR: [-0.5, 0, 0], weapon: [-0.3, 0, 0], armL: [-2.2, 0, 0.1], elbowL: [-0.9, 0, 0] },
       strike: { crouch: 0.24, lean: 0.32, legL: [-0.5, 0, 0], legR: [0.35, 0, 0], spin: [0, 0.1, 0], chest: [0.45, 0.05, 0],
                 neck: [0.2, 0, 0], head: [0.1, 0, 0], armR: [-0.7, 0, 0.15], elbowR: [0.1, 0, 0], weapon: [0.85, 0, 0],
                 armL: [-0.5, 0, -0.2], elbowL: [-0.2, 0, 0] },

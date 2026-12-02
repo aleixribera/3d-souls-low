@@ -77,6 +77,13 @@ const ANIM_SETTINGS = {
   },
   // The held guard (pass 94; a vertical high guard until then): the blade diagonal across the body, both hands on the
   // grip, the hips down `drop` m.
+  // The fighting stance (pass 182, js/player-pose.js stancePose): with a foe within `near` m or locked on, at rest or
+  // walking the hips drop `drop` m and the torso leans `lean` rad, the upper body takes `pose`; at rest the feet also
+  // split into `legs`. Blended in and out over `ease` s.
+  stance: { near: 12, ease: 0.18, drop: 0.13, lean: 0.14,
+            pose: { spin: [0, 0.2, 0], chest: [0.12, 0.12, 0], neck: [0, -0.15, 0], head: [0.05, -0.2, 0],
+                    armR: [-0.8, 0.2, 0.3], elbowR: [-0.9, 0, 0], weapon: [1.15, 0, -0.35], armL: [-0.6, 0, -0.45], elbowL: [-1.0, 0, 0] },
+            legs: { legL: [-0.4, 0, 0.12], kneeL: [0.2, 0, 0], legR: [0.38, 0, -0.1], kneeR: [0.35, 0, 0] } },
   guard: { drop: 0.05,
            pose: { armR: [-0.5, 0.56, 0.25], elbowR: [-1, 0, 0], weapon: [0.82, 0.49, 0], armL: [-0.92, -0.26, -0.79], elbowL: [-0.03, 0, 0] } },
   // The dash's key pose (pass 92, the blind judge: "a long, low, leaning lunge"): in `rise` s the front leg reaches far
