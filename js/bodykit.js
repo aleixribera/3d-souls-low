@@ -64,7 +64,7 @@ function rigidSkinning(mat) {
 }
 // Model detail (the Ultra preset): while a model is built, every round primitive takes `k` times its segments, so limbs,
 // rims, horns and tubes come out smooth. KIT.setDetail picks k; each detail level has its own cache (bodies spawned
-// after a change use it). Also used by parts defined in data (Malenia's, Maliketh's), which build inside modelParts.
+// after a change use it). Also used by parts defined in data, which build inside modelParts.
 const KIT_GEO = (() => {
   let k = 1;
   const s = (n, min = 3) => Math.max(min, Math.round(n * k));
@@ -354,24 +354,6 @@ const KIT = (() => {
       const tip = xf(KIT_GEO.Cone(0.045 * s, 0.2 * s, 5), 0.29 * s, -1.08 * s, -0.2 * s, Math.PI / 2, 0, 0);
       return [uvScale(a, 3, 1), uvScale(b, 3, 1), tip];
     },
-    // A grafted dragon's head on the end of the left forearm (Godrick's second phase), jaws along the arm (-y): skull,
-    // snout, open lower jaw, teeth, swept horns (all `o.slot`) and glowing eyes and a fire-lit throat (`o.glow`).
-    dragonHead(o) {
-      const s = o.size ?? 1, Y = -0.3 * s, out = [];
-      const skull = roughen(xf(sphere(0.13 * s, 8, 6), 0, Y - 0.08 * s, 0.02 * s, 0, 0, 0, 1, 1.25, 0.9), 0.02 * s, 7);
-      const snout = roughen(xf(new THREE.BoxGeometry(0.15 * s, 0.26 * s, 0.11 * s), 0, Y - 0.3 * s, 0.05 * s, 0.25, 0, 0), 0.015 * s, 9);
-      const jaw = xf(new THREE.BoxGeometry(0.12 * s, 0.24 * s, 0.05 * s), 0, Y - 0.27 * s, -0.08 * s, -0.45, 0, 0);
-      out.push(skull, snout, jaw);
-      for (let i = -2; i <= 2; i++) out.push(xf(KIT_GEO.Cone(0.012 * s, 0.05 * s, 3), i * 0.028 * s, Y - 0.38 * s, 0.0, 0, 0, Math.PI));
-      for (const sd of [-1, 1]) {
-        const horn = KIT_GEO.Cone(0.035 * s, 0.32 * s, 5, 3);
-        deform(horn, v => { const t = (v.y + 0.16 * s) / (0.32 * s); v.z += t * t * 0.12 * s; });
-        out.push(xf(horn, sd * 0.08 * s, Y + 0.08 * s, 0.07 * s, -0.5, 0, sd * 0.35));
-      }
-      const glow = [xf(sphere(0.022 * s, 5, 3), -0.06 * s, Y - 0.18 * s, 0.1 * s), xf(sphere(0.022 * s, 5, 3), 0.06 * s, Y - 0.18 * s, 0.1 * s),
-                    xf(sphere(0.05 * s, 6, 4), 0, Y - 0.36 * s, -0.02 * s, 0, 0, 0, 1, 0.6, 1)];
-      return [...out.map(geo => ({ slot: o.slot, geo: uvScale(geo, 2, 1) })), ...glow.map(geo => ({ slot: o.glow, geo }))];
-    },
     // A crown of twisted horn tendrils rising from the brow and temples (Margit): `count` curling spikes round the head.
     hornCrown(o) {
       const s = o.size ?? 1, n = o.count ?? 9, out = [];
@@ -416,13 +398,6 @@ const KIT = (() => {
       const s = o.size ?? 1, band = xf(KIT_GEO.Torus(0.24 * s, 0.018, 4, 14), 0, o.y ?? 0.05, 0, Math.PI / 2 + 0.25, 0, 0.2, 1, 1, 0.8);
       const ends = [-1, 1].map(i => xf(tube(0.016, 0.012, 0.42, 4), 0.06 * i, (o.y ?? 0.05) - 0.24, 0.2, 0.15, 0, i * 0.1));
       return [band, ...ends, xf(sphere(0.04, 5, 4), 0, (o.y ?? 0.05) - 0.02, 0.2)];
-    },
-    // A low gold circlet round the brow (head frame), a ring of short points on top (Godrick).
-    circlet(o) {
-      const r = o.r ?? 0.14, y = o.y ?? 0.2, out = [xf(KIT_GEO.Torus(r, 0.016, 4, 14), 0, y, 0.01, Math.PI / 2 + 0.12, 0, 0, 1, 1, 1)];
-      out.push(xf(KIT_GEO.Cylinder(r * 1.02, r * 1.05, 0.05, 14, 1, true), 0, y + 0.02, 0.01, 0.12, 0, 0));
-      for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU; out.push(xf(KIT_GEO.Cone(0.016, 0.07, 4), Math.sin(a) * r, y + 0.07, Math.cos(a) * r + 0.01, 0.12, 0, 0)); }
-      return out.map(g => uvScale(g, 3, 1));
     },
     // A wild mane of white hair: `count` tapering locks bursting out round the back, sides and top of the head.
     mane(o) {
@@ -476,45 +451,6 @@ const KIT = (() => {
         out.push(g);
       }
       return out;
-    },
-    // The Crucible Knight's helm (v5.5): a tall closed bucket with a vertical slit, a crest spike on the brow, a flat
-    // cross-guard over the crown and two broad horns sweeping out and up like a lyre (`metal` slot for the horns).
-    crucibleHelm(o) {
-      const s = o.size ?? 1, out = [];
-      const body = lathe([[0.12, -0.06], [0.142, 0.02], [0.15, 0.16], [0.14, 0.27], [0.1, 0.31], [0, 0.32]].map(([r, y]) => [r * s, y * s]), 9, 1.05);
-      deform(body, v => { if (v.z > 0.05 * s) v.z += (0.13 * s - Math.min(0.13 * s, Math.abs(v.x))) * 0.3; });   // a prow down the face
-      roughen(body, 0.005, 61);
-      out.push({ slot: o.slot, geo: uvScale(body, 3, 1) });
-      const ribs = [-0.05, 0, 0.05].map(x => xf(new THREE.BoxGeometry(0.014 * s, 0.24 * s, 0.02 * s), x * s, 0.13 * s, 0.17 * s));
-      const brow = xf(KIT_GEO.Torus(0.152 * s, 0.012 * s, 3, 9, Math.PI * 1.1), 0, 0.2 * s, 0.006 * s, Math.PI / 2, 0, -0.1, 1, 1.08, 1);
-      const cross = xf(new THREE.BoxGeometry(0.3 * s, 0.035 * s, 0.07 * s), 0, 0.33 * s, 0.02 * s);
-      const crest = xf(KIT_GEO.Cone(0.025 * s, 0.32 * s, 4), 0, 0.46 * s, 0.03 * s);
-      for (const g of [...ribs, brow, cross, crest]) out.push({ slot: o.metal ?? o.slot, geo: g });
-      for (const sd of [-1, 1]) {
-        const h = KIT_GEO.Cylinder(0.012 * s, 0.05 * s, 0.5 * s, 6, 8).translate(0, 0.25 * s, 0);
-        deform(h, v => { const t = v.y / (0.5 * s); v.x += sd * Math.sin(t * 2.2) * 0.22 * s; v.z -= t * t * 0.06 * s; v.y -= Math.max(0, t - 0.6) * 0.08 * s; });
-        xf(h, sd * 0.13 * s, 0.24 * s, -0.01 * s, 0, 0, -sd * 0.25);
-        roughen(h, 0.004, 17);
-        out.push({ slot: o.metal ?? o.slot, geo: h });
-      }
-      return out;
-    },
-    // A large oval shield on the left forearm, face forward and dished: board (`slot`), rim and boss (`metal`); swirling
-    // raised ribs over its face (the Crucible's tree and vortex reliefs). `w`, `h` in metres.
-    ovalShield(o) {
-      const w = o.w ?? 0.7, h = o.h ?? 1.0, at = o.at ?? [0.06, -0.2, 0.22], seg = 18, pts = [];
-      for (let i = 0; i < seg; i++) { const a = i / seg * Math.PI * 2; pts.push([Math.cos(a) * w / 2, Math.sin(a) * h / 2]); }
-      const dish = g => deform(g, v => { v.z -= ((v.x / (w / 2)) ** 2 + (v.y / (h / 2)) ** 2) * 0.07; });
-      const board = dish(plate(pts, 0.04, 0.012)); roughen(board, 0.006, 23);
-      const rim = dish(xf(KIT_GEO.Torus(0.5, 0.022, 3, seg * 2), 0, 0, 0.03, 0, 0, 0, w, h, 1));
-      const boss = xf(lathe([[0, 0], [0.07, 0], [0.055, 0.05], [0, 0.065]], 8), 0, 0.05, 0.05, Math.PI / 2, 0, 0);
-      const ribs = [];
-      for (let i = 0; i < 6; i++) {
-        const a = i / 6 * Math.PI * 2, r = new THREE.BoxGeometry(0.022, 0.32, 0.018, 1, 4, 1);
-        deform(r, v => { v.x += Math.sin((v.y / 0.32 + 0.5) * 2.4) * 0.06; });
-        ribs.push(dish(xf(r, Math.sin(a) * w * 0.22, Math.cos(a) * h * 0.22 + 0.03, 0.05, 0, 0, -a)));
-      }
-      return [board, rim, boss, ...ribs].map((g, i) => ({ slot: i ? o.metal : o.slot, geo: xf(g, ...at) }));
     },
     // Spikes on a shoulder: cones fanning up and out.
     spikes(o) {
@@ -1359,17 +1295,6 @@ const KIT = (() => {
       const crook = deform(tube(0.032, 0.03, 0.3, 5), v => { v.z -= v.y * v.y * 2.4; }); xf(crook, 0, 0.05, -0.32, Math.PI / 2, 0, 0);
       return { grip: [shaft, ...knots], blade: [ferrule], guard: [crook] };
     },
-    // Marika's Hammer (v5.7, Radagon): a long haft of stacked, knotted stone, a rough rock head set crosswise at the end,
-    // a blunt spike behind it and a golden band where head meets haft.
-    marikaHammer() {
-      const haft = roughen(xf(tube(0.04, 0.034, 1.5, 6), 0, 0, 0.5, Math.PI / 2, 0, 0), 0.008, 41);
-      const knots = [-0.1, 0.22, 0.52, 0.8, 1.05].map((z, i) => roughen(xf(sphere(0.06, 6, 4), 0, 0, z, 0, i, 0, 1, 1, 1.3), 0.012, 50 + i));
-      const head = roughen(xf(new THREE.BoxGeometry(0.42, 0.2, 0.22, 3, 2, 2), 0, 0, 1.36), 0.025, 77);
-      const face = roughen(xf(sphere(0.13, 6, 4), 0.21, 0, 1.36, 0, 0, 0, 0.6, 1, 1), 0.02, 78);
-      const spike = xf(KIT_GEO.Cone(0.07, 0.24, 5), -0.32, 0, 1.36, 0, 0, Math.PI / 2);
-      const band = xf(KIT_GEO.Torus(0.06, 0.02, 4, 10), 0, 0, 1.2);
-      return { blade: [head, face, spike], grip: [haft, ...knots], guard: [band] };
-    },
     // A heavy two-handed sword: broad blade, long grip.
     greatSword() {
       const blade = plate([[0.1, -0.075], [1.35, -0.072], [1.5, -0.03], [1.58, 0], [1.5, 0.03], [1.35, 0.072], [0.1, 0.075]], 0.035, 0.008);
@@ -1410,17 +1335,6 @@ const KIT = (() => {
       return { grip: [shaft], blade: [head], guard: [xf(tube(0.034, 0.03, 0.1, 5), 0, 0, 1.62, Math.PI / 2, 0, 0)] };
     },
     // A greataxe: long haft, a broad bearded crescent of iron and a spike on top.
-    // Godrick's great axe: a long gilded haft, two broad crescent bits back to back round an ornate square block, a
-    // spike on top and a heavy square pommel.
-    twinAxe() {
-      const haft = xf(tube(0.034, 0.03, 1.62, 6), 0, 0, 0.56, Math.PI / 2, 0, 0);
-      const pts = [[0.86, 0.05], [0.95, 0.1], [0.8, 0.28], [0.73, 0.42], [0.88, 0.5], [1.05, 0.54], [1.22, 0.5], [1.37, 0.42], [1.3, 0.28], [1.15, 0.1], [1.24, 0.05]];   // a convex crescent edge
-      const bits = [1, -1].map(s => { const g = plate(pts.map(([z, y]) => [z, y * s]), 0.035, 0.01); g.rotateY(-Math.PI / 2); xf(g, 0.018, 0, 0); return roughen(g, 0.008, 27 + s); });
-      const block = xf(new THREE.BoxGeometry(0.13, 0.15, 0.2), 0, 0, 1.05), boss = xf(KIT_GEO.Cylinder(0.05, 0.05, 0.16, 8), 0, 0, 1.05, 0, 0, Math.PI / 2);
-      const spike = xf(KIT_GEO.Cone(0.04, 0.24, 4), 0, 0, 1.48, Math.PI / 2, 0, 0);
-      const pommel = xf(new THREE.BoxGeometry(0.09, 0.09, 0.12), 0, 0, -0.3), collars = [0.8, 1.3, -0.18].map(z => xf(tube(0.048, 0.048, 0.05, 6), 0, 0, z, Math.PI / 2, 0, 0));
-      return { blade: [...bits.map(g => uvScale(g, 0.5, 0.5)), spike], grip: [haft], guard: [block, boss, pommel, ...collars] };
-    },
     greatAxe() {
       const haft = xf(tube(0.036, 0.036, 1.75, 5), 0, 0, 0.62, Math.PI / 2, 0, 0);
       const head = plate([[1.05, 0.16], [1.4, 0.18], [1.52, -0.05], [1.56, -0.45], [1.3, -0.52], [1.08, -0.28]], 0.05, 0.01);

@@ -24,7 +24,7 @@ function reachOf(attacks) {
 // Reactions (an attack's `when`, v5.3): the situations an enemy answers at once, whatever its cooldown or facing.
 //   behind: the player stands in its rear arc;  flank: close at its left (off-hand) side;
 //   healing: the player is drinking a flask or using an item;  staggered: the player reels (a broken guard);
-//   shielded: its shield took a blow within CONFIG.ai.reactions.shielded s (v5.5, the Crucible Knight's counter bash).
+//   shielded: its shield took a blow within CONFIG.ai.reactions.shielded s (v5.5, a counter bash).
 const REACTIONS = {
   behind: (e, p, rel) => Math.abs(rel) > CONFIG.ai.reactions.behind,
   flank: (e, p, rel) => rel > CONFIG.ai.reactions.flank[0] && rel < CONFIG.ai.reactions.flank[1],
@@ -308,7 +308,7 @@ class Enemy {
     events.emit('lifesteal', { enemy: this, amount: heal });
   }
   deplete() { if (this.alive() && !this.invulnerable()) { this.hp = 0; if (!this.outlast()) this.die(); } }
-  // An attack with `invulnerable` (v5.4, Godrick's arm chop) is untouchable through its wind-ups and strikes, not its recovery.
+  // An attack with `invulnerable` (v5.4) is untouchable through its wind-ups and strikes, not its recovery.
   // Under the floor in a hit's `burrow` (pass 50): from its `from` of the wind-up until it rises (js/root-heave.js).
   burrowed() {
     const h = this.attack && this.state === ES.WINDUP ? this.attack.hits[this.hitIndex] : null;
@@ -576,7 +576,7 @@ class Enemy {
           this.holdLeft = Math.random() < hit.hold.chance ? rand(hit.hold.time[0], hit.hold.time[1]) : 0;
         if (this.holdLeft > 0) { this.holdLeft -= dt; this.stateTime = Math.min(this.stateTime, hit.startup * hit.hold.at); }
         if (this.isTracking()) this.yaw = turnToward(this.yaw, toPlayer, ((a.tracking && a.tracking.rate) || a.track || d.trackRate) * (hit.leap ? 1 : this.moveRate()) * dt);   // a leap as it was (Aleix)
-        // A hit's `step` (v5.4, Godrick's rampage): from `from` of its wind-up (not while held) it closes in at `speed` m/s
+        // A hit's `step` (v5.4, a rampage): from `from` of its wind-up (not while held) it closes in at `speed` m/s
         // (stopping once the strike would reach) and drifts `side` m/s sideways (+ to its left): a stride into each cut.
         if (hit.step && this.stateTime >= hit.startup * hit.step.from && !(this.holdLeft > 0)) {
           const S = hit.step, fwd = dist > a.box.fwd + a.box.d * 0.25 + player.radius ? S.speed : 0;
@@ -595,7 +595,7 @@ class Enemy {
         if (hit.leap && !this.leaping && this.leapHit !== this.hitIndex && this.stateTime >= hit.startup * hit.leap.from) this.launchLeap(hit, dist);
         if (this.leaping && this.grounded && this.vy <= 0 && this.stateTime > hit.startup * hit.leap.from + 0.1) { this.leaping = false; this.vx = this.vz = 0; }   // landed early
         if (this.leaping) { tx = this.vx; tz = this.vz; }
-        // A hit's `blink` (v5.7, Radagon's teleport): at `from` of its wind-up it vanishes and rushes, unseen and untouchable,
+        // A hit's `blink` (v5.7, a teleport): at `from` of its wind-up it vanishes and rushes, unseen and untouchable,
         // in `time` s to `dist` m in front of the player (or `back` m away from them), facing them as it reappears.
         // A fast move, not a jump cut, so walls and ledges stop it like any step (integrateBody).
         if (hit.blink && this.blinkHit !== this.hitIndex && this.stateTime >= hit.startup * hit.blink.from) {

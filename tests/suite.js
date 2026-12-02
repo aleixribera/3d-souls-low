@@ -3365,9 +3365,7 @@
     expect.ok(!G || Math.abs(G.uSat.value - sat0) < 1e-6, `the grade is put back (${G && G.uSat.value}, ${sat0})`);
   });
 
-  // ---- Story boss moves borrowed from the move sources (js/data/bosses/) -------------------------------------------
-  const MOVE_SOURCES = [GODRICK, CRUCIBLE_KNIGHT, GODFREY, MALIKETH, RADAGON];   // unregistered since v7.54.0
-  const STORY_BOSS_MOVES = [];   // pass 68 and 72: the Bell Warden's and the Giant Skeleton's borrowed moves gave way to their own
+  // ---- Story bosses' health, every move their own (the move sources left in pass 176) ---------------------------------
   test('Story boss moves: none borrowed, and doubled health in levels and duels', () => {
     for (const b of [{ id: 'giant', level: 'long-hall', hp: 1920 }]) {
       expect.ok(!A.ENEMY_BY_ID[b.id].attacks.some(a => a.origin), `${b.id}: no borrowed moves`);
@@ -3385,40 +3383,6 @@
     const P = ATTACK_POSES, wind = id => JSON.stringify(P[id].hits[0].windup);
     expect.ok(wind('aldricSweep') !== wind('giantSweep') && wind('aldricTurningKey') === wind('aldricSweep'), 'the Gaol Sweep has its own wind-up; the Turning Key opens on it');
     for (const ph of ['field', 'throne']) expect.ok(aldric.phases[ph].attacks.filter(id => aldric.attacks.find(x => x.id === id).hits.length > 1).length >= 2, `Aldric's ${ph} bar holds two strings`);
-  });
-  test('Story boss moves: source animations and hit data are preserved without shared objects or foreign branches', () => {
-    for (const b of STORY_BOSS_MOVES) for (const a of A.ENEMY_BY_ID[b.id].attacks.filter(a => a.origin)) {
-      const source = MOVE_SOURCES.find(d => d.id === a.origin.enemy).attacks.find(s => s.id === a.origin.attack);
-      expect.ok(source && a !== source && a.hits !== source.hits && a.box !== source.box && a.tracking !== source.tracking, `${a.id}: independent copy`);
-      expect.ok(a.pose === source.pose && JSON.stringify(a.tracking) === JSON.stringify(source.tracking), `${a.id}: source animation and timing`);
-      // Recovery is the borrowing boss's own (pass 54: every boss's data is its 1x), never quicker than the source's.
-      expect.ok(a.recovery >= source.recovery, `${a.id}: recovers at the borrowing boss's pace (${a.recovery} s, source ${source.recovery} s)`);
-      expect.ok(!a.followUps, `${a.id}: no branches into the source boss's other moves`);
-      for (let i = 0; i < a.hits.length; i++) {
-        const h = a.hits[i], s = source.hits[i];
-        expect.ok(h !== s && h.startup === s.startup && h.active === s.active && h.follow === s.follow, `${a.id}/${i}: source hit timing`);
-        expect.ok(h.active <= CONFIG.player.rollIFrames - 0.08, `${a.id}/${i}: roll margin`);
-      }
-    }
-  });
-  test('Story boss moves: every borrowed attack strikes, deals damage and recovers with rendering', () => {
-    for (const b of STORY_BOSS_MOVES) for (const a of A.ENEMY_BY_ID[b.id].attacks.filter(a => a.origin)) {
-      Game.startFight(b.id); sim.begin();
-      const p = Game.player, e = Game.duel;
-      sturdy(p); faceOff(e, p, 2); quiet(e);
-      const hp = p.hp, seen = new Set();
-      e.beginAttack(a);
-      Game.render(1, STEP);
-      const done = sim.until(() => {
-        if (e.state === ES.ACTIVE && !seen.has(e.hitIndex)) { seen.add(e.hitIndex); Game.render(1, STEP); }
-        return e.state === ES.RECOVER;
-      }, 15);
-      Game.render(1, STEP);
-      expect.ok(done >= 0 && seen.size === a.hits.length, `${a.id}: every hit and a recovery`);
-      expect.below(p.hp, hp, `${a.id}: can damage the player`);
-      sim.until(() => e.state !== ES.RECOVER, 5);
-      expect.ok(e.state === ES.CHASE && e.cooldown > 0 && Number.isFinite(e.x) && Number.isFinite(e.y) && Number.isFinite(e.z), `${a.id}: completes at a finite position`);
-    }
   });
 
   // ---- v4.0 Level 3: The Burning Town ----------------------------------------------------------------------------

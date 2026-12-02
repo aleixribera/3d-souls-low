@@ -138,9 +138,9 @@
   });
   test('Saltgrave: the old road is gone from the fortress', () => {
     const ids = new Set([...A.LEVEL_8.gated.flatMap(z => z.enemies.map(m => m.enemy)), ...A.LEVEL_8.dispersed.map(s => s.enemy)]);
-    for (const old of ['graftedScion', 'omenkin', 'godrick']) expect.ok(!ids.has(old), `no ${old}`);
+    for (const old of ['graftedScion', 'omenkin']) expect.ok(!ids.has(old), `no ${old}`);
     expect.ok(ids.has('saltKnight') && ids.has('hale') && ids.has('harrow'), 'Salt Knights and the castellans');
-    expect.ok(!/Godrick|Stormveil|Rune/i.test(JSON.stringify(A.LEVEL_8)), 'no names of the old road');
+    expect.ok(!/Stormveil|Rune/i.test(JSON.stringify(A.LEVEL_8)), 'no names of the old road');
   });
   test('Saltgrave: Level 8 is written in the lore, Ysolde by the first bonfire, the garrison kneeling in stone', () => {
     const L = LORE.levels.saltgrave;

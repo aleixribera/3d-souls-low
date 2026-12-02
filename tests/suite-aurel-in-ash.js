@@ -39,10 +39,9 @@
     }
     expect.ok(!ids.has('twinTread') && !ids.has('grasp') && !ids.has('holdPunish') && ['royalProgress', 'emptyReign', 'swornFist', 'openHand'].every(n => ids.has(n)), 'the reworked moveset');
     for (const n of d.phases.uncrowned.attacks) for (const h of d.attacks.find(a => a.id === n).hits) if (n !== 'crownCastDown') expect.ok(h.tell, `${n}: with the axe cast down, each blow names its tell`);
-    expect.ok(!/Godfrey|Loux|Serosh|Elden|Hoarah|Erdtree/.test(JSON.stringify(d.attacks.map(a => a.name)) + JSON.stringify(Object.values(d.phases).map(p => p.name || '')) + d.name + d.description),
+    expect.ok(!/Loux|Serosh|Hoarah|Erdtree/.test(JSON.stringify(d.attacks.map(a => a.name)) + JSON.stringify(Object.values(d.phases).map(p => p.name || '')) + d.name + d.description),
       'no names of the old road');
     expect.ok(BOSS_FX.oswin && BOSS_FX.oswin.phases.uncrowned === 'fire' && Object.keys(BOSS_FX.oswin.attacks).every(id => ids.has(id)), 'his effects are written, for his own moves');
-    expect.ok(GODFREY.attacks.some(a => a.id === 'seroshShed') && GODFREY.name === 'Godfrey, First Elden Lord', 'Godfrey himself is untouched');
   });
   test('Aurel in Ash: Oswin\'s blows crack the floor and the cracks stay; called up, they burn where they lie and close (pass 47)', () => {
     Game.startFight('oswin'); sim.begin();
@@ -91,9 +90,9 @@
   });
   test('Aurel in Ash: Cinderfolk walk the burned city, and nothing of the old road is left in it', () => {
     const ids = new Set([...A.LEVEL_11.gated.flatMap(z => z.enemies.map(m => m.enemy)), ...A.LEVEL_11.dispersed.map(s => s.enemy)]);
-    for (const old of ['ashenWarrior', 'leyndellKnight', 'graftedScion', 'godfrey', 'lancer', 'rogue', 'hollow']) expect.ok(!ids.has(old), `no ${old}`);
+    for (const old of ['ashenWarrior', 'leyndellKnight', 'graftedScion', 'lancer', 'rogue', 'hollow']) expect.ok(!ids.has(old), `no ${old}`);
     expect.ok(ids.has('cinderfolk') && ids.has('oswin'), 'the Cinderfolk and the first king');
-    expect.ok(!/Leyndell|Erdtree|Elden|Godfrey|Seren|Hoarah|Lands/.test(JSON.stringify(A.LEVEL_11)), 'no names of the old road');
+    expect.ok(!/Leyndell|Erdtree|Seren|Hoarah|Lands/.test(JSON.stringify(A.LEVEL_11)), 'no names of the old road');
     expect.ok(!A.LEVEL_11.realm.tree, 'no great tree over the city');
     const C = A.ENEMY_BY_ID.cinderfolk, H = A.ENEMY_BY_ID.hollow;
     expect.ok(C.hp > H.hp && C.speed < H.speed && C.attacks.every(a => a.markers?.length), 'slower than a Hollow, harder to put down; its blows glint');

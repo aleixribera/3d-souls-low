@@ -572,13 +572,13 @@ function validateData({ visual = true } = {}) {
     if ('projectile' in a) need(a.projectile && num(a.projectile.speed) && a.projectile.speed > 0 && num(a.projectile.gravity) && a.projectile.gravity >= 0
       && num(a.projectile.size) && a.projectile.size > 0 && num(a.range), `${tag}: projectile needs speed > 0, gravity >= 0 and size > 0, and the attack a range.`);
     if ('shove' in a) need(typeof a.shove === 'boolean', `${tag}: shove must be true or false.`);
-    // v5.3 (Elden Ring bosses): blockable but not parryable, a spectral weapon drawn, a reaction, branching follow-ups.
+    // v5.3: blockable but not parryable, a spectral weapon drawn, a reaction, branching follow-ups.
     if ('noParry' in a) need(typeof a.noParry === 'boolean', `${tag}: noParry must be true or false.`);
-    // v5.4 (Godrick): untouchable through its wind-ups and strikes; a flame breath drawn from the off hand.
+    // v5.4: untouchable through its wind-ups and strikes; a flame breath drawn from the off hand.
     if ('invulnerable' in a) need(typeof a.invulnerable === 'boolean', `${tag}: invulnerable must be true or false.`);
     if ('breath' in a) need(a.breath && num(a.breath.len) && a.breath.len > 0 && num(a.breath.width) && a.breath.width > 0 && (!('from' in a.breath) || num(a.breath.from)),
       `${tag}: breath needs len and width (m, above 0), optionally from (the first hit it burns on).`);
-    // v5.8 (Maliketh): Destined Death on the player, the sphere drawn, a golden blast drawn along a hit's box, fanned or stone bolts.
+    // v5.8: Destined Death on the player, the sphere drawn, a golden blast drawn along a hit's box, fanned or stone bolts.
     if ('destined' in a) need(typeof a.destined === 'boolean', `${tag}: destined must be true or false.`);
     if ('sphere' in a) need(a.sphere && num(a.sphere.fwd) && num(a.sphere.r) && a.sphere.r > 0, `${tag}: sphere needs fwd (m) and r (m, above 0).`);
     if (a.hits) need(a.hits.every(h => !('line' in h) || typeof h.line === 'boolean'), `${tag}: a hit's line must be true or false.`);

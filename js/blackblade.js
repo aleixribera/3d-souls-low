@@ -1,6 +1,6 @@
 'use strict';
 // ============================================================================
-// The Black Blade (v5.8, Maliketh): drawing only
+// The cursed sphere and line blasts (v5.8): drawing only
 // ============================================================================
 // An enemy attack with `sphere: { fwd, r }` shows the Destined Death sphere: a ball of spinning crimson cuts centred `fwd`
 // m ahead of the owner, from its first strike to the end of its last follow-through. The hitboxes are the attack's own
@@ -11,7 +11,6 @@
 // moment (once the invulnerable opener strikes), with a burst of torn cloth. js/flame.js may hide them too: harmless.
 // No lights are added (a new light recompiles every shader).
 const blackBlade = (() => {
-  Object.assign(KIT.parts, MALIKETH_PARTS);   // his blades and muzzle (js/data/bosses/maliketh.js)
   const B = CONFIG.bossPowers.blackBlade, at = new THREE.Vector3();
   // One Destined Death sphere per enemy that casts it (js/effect-slots.js), freed once that enemy leaves the game.
   const spheres = effectSlots.slots((S, e) => {

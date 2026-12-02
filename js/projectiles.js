@@ -59,7 +59,7 @@ const projectiles = (() => {
   function prepareLook(b, A) {
     // `look: 'slash'` (v4.3.1): a crescent of cutting light flung from a blade instead of an arrow (Aldric's Ash Wave).
     // `look: 'dagger'` (v5.3): a spinning golden dagger (js/spectral.js).
-    // `look: 'rock'` (v5.8): a tumbling stone of `size` (Maliketh's pebbles and boulder).
+    // `look: 'rock'` (v5.8): a tumbling stone of `size` (pebbles, a boulder).
     // `look: 'coal'` (v7.58.0): a live coal flung from a lantern, lit from inside, its glint kept (Old Ostrey's).
     // `look: 'thorn'` (pass 50): a long thorn of the Kindling Tree's wood, its point lit like a coal, `size` thick.
     const slash = A.look === 'slash', dagger = A.look === 'dagger', rock = A.look === 'rock', coal = A.look === 'coal', thorn = A.look === 'thorn';
@@ -95,7 +95,7 @@ const projectiles = (() => {
     }
     if (b.slash) {
       b.slash.visible = slash;
-      // `colors: [core, rim]` (v5.8): a slash of another light (Maliketh's crimson waves).
+      // `colors: [core, rim]` (v5.8): a slash of another light (crimson waves).
       if (slash) { b.slash.scale.setScalar(A.size * 2.4); const [core, rim] = A.colors || [0xffd8a0, 0xff6a20]; b.slash.children[0].material.color.set(core); b.slash.children[1].material.color.set(rim); }
     }
     for (const c of b.mesh.children) if (c !== b.slash && c !== b.dagger && c !== b.rock && c !== b.coal && c !== b.thorn) c.visible = (!slash && !dagger && !rock && !coal && !thorn) || ((coal || thorn) && c === b.glow);
@@ -115,7 +115,7 @@ const projectiles = (() => {
       for (const b of pool) for (const A of looks.values()) prepareLook(b, A);
     },
     // Loose a bolt from `owner` (an enemy mid-attack) at the target body.
-    // `spread: [rad, ...]` (v5.8): one bolt per angle, fanned off the facing (Maliketh's sling).
+    // `spread: [rad, ...]` (v5.8): one bolt per angle, fanned off the facing (a sling of stones).
     fire(owner, attack, target) {
       const A = attack.projectile;
       if (!A.spread) return this.fireOne(owner, attack, target, 0);

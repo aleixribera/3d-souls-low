@@ -1,6 +1,6 @@
 'use strict';
 // ============================================================================
-// Flame breath and grafted parts (v5.4, Godrick the Grafted): drawing only
+// Flame breath and revealed parts (v5.4): drawing only
 // ============================================================================
 // An enemy attack with `breath: { len, width, from? }` shows a jet of fire from the off hand (the dragon head) out to
 // the far end of its hit's box, from the first strike of hit `from` (default 0) until its recovery; through the first
@@ -8,7 +8,7 @@
 // jet is aimed along it, so what burns is what is drawn.
 // A phase's `reveal: ['<slot>']` shows those material slots of the model (hidden by its `hidden`), from the moment the
 // phase's opener (an `invulnerable` attack, the arm chop) strikes, with a burst of fire. A phase's `conceal: ['<slot>' | 'weapon']`
-// hides them the same way (v5.5, Godfrey casting off Serosh, his armour and his axe), with a burst of dust.
+// hides them the same way (v5.5, a boss casting off armour and weapon), with a burst of dust.
 const flame = (() => {
   const F = CONFIG.bossPowers.flame, V3 = THREE.Vector3, from = new V3(), to = new V3(), dir = new V3(), Z = new V3(0, 0, 1);
   const coneGeo = (r, len) => new THREE.ConeGeometry(r, len, 12, 1, true).rotateX(-Math.PI / 2).translate(0, 0, len / 2);

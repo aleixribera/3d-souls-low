@@ -7,7 +7,7 @@
 // that the blow is holy and cannot be parried. Drawing only: the hitbox is the attack's own box, as for every attack.
 // Each builder returns { geos, look }: geometry along +z from the hand, like KIT_WEAPONS (js/bodykit.js), in metres at
 // scale 1, and `look`: 'holy' (marbled golden light, the holyLight texture) or 'prism' (a pale blade with a shifting sheen).
-// An optional `bone` (v5.5) mounts it on that rig bone instead of the weapon hand: the Crucible Knight's wings and tails.
+// An optional `bone` (v5.5) mounts it on that rig bone instead of the weapon hand: wings and tails.
 const SPECTRAL_WEAPONS = {
   dagger() {
     return { look: 'holy', geos: [new THREE.BoxGeometry(0.05, 0.012, 0.5).translate(0, 0, 0.35), new THREE.BoxGeometry(0.16, 0.03, 0.03).translate(0, 0, 0.08)] };
@@ -34,7 +34,7 @@ const SPECTRAL_WEAPONS = {
     return { look: 'holy', geos: [new THREE.CylinderGeometry(0.03, 0.03, 2.4, 6).rotateX(Math.PI / 2).translate(0, 0, 0.7),
       new THREE.ConeGeometry(0.09, 0.55, 4).scale(1, 1, 0.3).rotateX(Math.PI / 2).translate(0, 0, 2.15)] };
   },
-  // Aspect of the Crucible: Wings (v5.5): two fans of long golden feathers spreading up and out from the shoulder blades.
+  // Golden wings (v5.5): two fans of long golden feathers spreading up and out from the shoulder blades.
   wings() {
     const geos = [];
     for (const s of [-1, 1]) for (let i = 0; i < 7; i++) {
@@ -45,13 +45,13 @@ const SPECTRAL_WEAPONS = {
     }
     return { look: 'holy', bone: 'chest', geos };
   },
-  // Aspect of the Crucible: Tail (v5.5): a scaled golden tail from the small of the back, sweeping low behind him.
-  tail() { return { look: 'holy', bone: 'spin', geos: crucibleTail(1) }; },
+  // A golden tail (v5.5): a scaled golden tail from the small of the back, sweeping low behind him.
+  tail() { return { look: 'holy', bone: 'spin', geos: scaledTail(1) }; },
   // The double sweep's second tail: the same, about two and a half times as long.
-  tailGreat() { return { look: 'holy', bone: 'spin', geos: crucibleTail(2.5) }; },
+  tailGreat() { return { look: 'holy', bone: 'spin', geos: scaledTail(2.5) }; },
 };
 // A tapering chain of segments curving back and down, `k` times the base length (about 1.3 m at scale 1).
-function crucibleTail(k) {
+function scaledTail(k) {
   const geos = [], n = 9;
   let x = 0, y = -0.05, z = -0.18, a = 0.5;
   for (let i = 0; i < n; i++) {

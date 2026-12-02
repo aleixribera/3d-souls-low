@@ -502,10 +502,10 @@ const CONFIG = {
   // `intensity`. Flame breath (v5.4, js/flame.js, drawing only): jet colours (outer, middle, core), `opacity`, `flicker`
   // (0..1 of the width), fades (s), the light, embers per second along it, and the bursts as the jet burns and a head appears.
   bossPowers: {
-           // Destined Death (v5.8, Maliketh; an attack's `destined`, js/player.js): an unblocked hit cuts the player's maximum
+           // Destined Death (v5.8; an attack's `destined`, js/player.js): an unblocked hit cuts the player's maximum
            // health by `cut` for `time` s (a new hit restarts it, never stacks) and drains `drain` of the maximum over `drainTime` s.
            destined: { cut: 0.12, time: 15, drain: 0.04, drainTime: 3 },
-           // Maliketh's drawing (js/blackblade.js): the Destined Death sphere (`color`, `core`, `opacity`, `spin` rad/s)
+           // Its drawing (js/blackblade.js): the Destined Death sphere (`color`, `core`, `opacity`, `spin` rad/s)
            // and the blasts along a hit's box (`line`: `bursts` bursts of `burst`, or `rock` for a stone one); `doom` off a cursed
            // player, `shed` as the robes tear away.
            blackBlade: { color: 0xc01828, core: 0xff6070, opacity: 0.55, spin: 7,
@@ -515,8 +515,8 @@ const CONFIG = {
            flame: { outer: 0xff4a10, color: 0xff8a20, core: 0xffe2a0, opacity: 0.75, flicker: 0.12, fadeIn: 0.08, fadeOut: 0.25,
                     light: 4, lightRange: 9, embers: 30, emberBurst: { color: 0xff7a28, count: 3, speed: 3 },
                     revealBurst: { color: 0xff6a20, count: 40, speed: 6 },
-                    concealBurst: { color: 0xc8b890, count: 50, speed: 5 } },   // a phase's `conceal` (v5.5, Godfrey)
-           // Holy light (v5.7, Radagon, js/holy.js): `blinkTime` s a teleport (a hit's `blink`) takes unseen; its flash (`burst`,
+                    concealBurst: { color: 0xc8b890, count: 50, speed: 5 } },   // a phase's `conceal` (v5.5)
+           // Holy light (v5.7, js/holy.js): `blinkTime` s a teleport (a hit's `blink`) takes unseen; its flash (`burst`,
            // a ring `ring` m wide that fades in `ringTime` s); a hit's `sigil` rune glows on the floor through its wind-up,
            // brightening to `sigilPeak` as it nears the strike, then erupts in a pillar `pillar` m tall for `pillarTime` s.
            holy: { blinkTime: 0.16, color: 0xffd36a, core: 0xfff4c8, burst: { color: 0xffd36a, count: 26, speed: 6 }, ring: 2.6, ringTime: 0.45,

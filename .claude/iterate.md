@@ -9,8 +9,7 @@ Parts: judge (panel: `docs/scorecard/panel/`), review (weekly, from 2026-11-20),
 - `VISION.md`, `PLAN.md`; `STORY.md` is the story: part one is what is in the game (every in-game text agrees with it),
   part two where it is going. The director writes it with Aleix; a pass moves a piece into part one when it ships.
 - Two tracks at once (when `PLAN.md` says so): each pass in its own worktree, by `docs/two-tracks.md`.
-- Stop point (Aleix, 2026-11-21, "I want all of this done"): every `PLAN.md` "Later" item, in order and shipped on
-  (Aleix confirmed them), then the "Last" balance pass up to "awaiting Aleix's playtest".
+- Stop point (Aleix, 2026-12-02, "Yes, items 1–6"): PLAN "Now" items 1 to 6 of the 2026-12-02 review done, the phone (item 4) as far as "awaiting Aleix on his iPhone" in STATE.md; the pass that reaches it writes the pause line.
 - Story levels (Aleix, 2026-11-21): "all story levels need redoing, or almost all of them, there are broken parts, not
   only for the 7-14 ones." The Later Story item covers every chapter, and its broken parts are owner's bugs (step 2.2):
   audit each chapter by playing it through, fix what's broken first, then redo the levels.

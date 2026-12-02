@@ -3,9 +3,13 @@
 The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 
 ## Now
-- Pass 175 (PLAN Now 1, process, 1 of 1): `SCORECARD.md` written from review 2026-12-02 (Boss 2, Feel 2, Look 4);
-  the loop file names the fixed panel lineup. Acceptance: both files say so, the caps hook passes. Done.
-- Next: PLAN Now 2, land the speed branch (draft PR #15).
+- Pass 176 (PLAN Now 3, the Elden Ring names leave, 1 of 1): the five move-source bosses and `js/data/move-sources.js`
+  deleted, the Rending Brother's and the Rootbound's moves are their own data (identical but for 4 renamed poses), dead
+  kit builders gone. Acceptance: the plan's grep finds only the changelog (`tests/original-names.cjs`, node group); the
+  chapter tests pass. Done.
+- PLAN Now 2 (land the speed branch) waits on the Fedora laptop: offline 5 days, and its gauntlet needs the laptop's own
+  display. Main is merged into PR #15 (b112e13) for when it is back.
+- Next: PLAN Now 4, the phone, slice (a): touch controls in Practice and Boss Rush alone.
 - Awaiting Aleix's playtest (PLAN "Last"): 3 solo Rush runs by Aleix, a newcomer's 2 runs and a Story boss, recorded.
 
 ## Works
@@ -68,6 +72,8 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 
 ## Needs Aleix
 
+- Turn on the Fedora laptop (`uni-laptop`), docked at home with its screen free: offline since about 2026-11-27, and
+  PLAN Now 2's gauntlet runs headed on its display (`remote-test` says "unreachable"; ssh to both addresses times out).
 - Fight the reworked bosses in Practice and say what feels off or unfair: the Pillager Captain, Oswin, Agathe,
   Gemini, the King's Blade, the Kindling Tree, the Regent Hollis, the Ringer, Hale and Harrow, Old Ostrey, the
   Antlered Hunger, Aldric, the Giant Skeleton, the Bell Warden. Each one's calls (what is parried) are in its commits;

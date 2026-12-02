@@ -7,6 +7,10 @@ them (`git show 88f1abd:BACKLOG.md`).
 
 ## Combat and online (bugs and finds)
 
+- Other games' names left in code after pass 176 (PLAN Now 3 cleared Godfrey, Godrick, Radagon, Maliketh, Crucible,
+  Elden): Margit (26 lines), Malenia (10), Destined Death and `destined` (36, an opt-in nobody uses since pass 176, as
+  is `sphere`), Black Blade (`js/blackblade.js`), Tarnished, Mohg, Morgott, Erdtree, Leyndell; mostly comments and old
+  tests' "no old names" regexes. Clear one, then add it to `docs/old-names.txt` (`tests/original-names.cjs`).
 - Dead references to posture and executions since the Finishing Blow (pass 100): `camera-feel.js`, `animator.js`
   (ES.BROKEN), `lessons.js`, `data/lessons.js`, `levels/long-hall.js` (the lessons `stance` and `execute` wait on
   events that never come), `rig.js`, `world-hints.js`, `tests/onboarding.cjs`. Clear them with PLAN 3.

@@ -374,19 +374,44 @@ MODEL_DEFS.kindlingTree = {
 }
 
 // The Rootbound (Level 13; STORY.md 10i): thralls grown into the wood, and gone into it gladly. They sink into the roots
-// and rise where you stand, throw thorns of fire and mark the floor to burn. Rough: the Golden Zealot's moves
-// (ZEALOT_MOVES, js/data/move-sources.js) on the Hollow Soldier's Blender figure, its skin and clothes gone to bark.
+// and rise where you stand, throw thorns of fire and mark the floor to burn. On the Hollow Soldier's Blender figure, its
+// skin and clothes gone to bark. Their moves are their own data since pass 176 (no move source).
 {
-  const Z = ZEALOT_MOVES, NAMES = { gzHammer: ['rootLash', 'Lashing Branch'], gzSpear: ['rootThorn', 'Ember Thorn'],
-    gzBlink: ['rootRise', 'Up from the Roots'], gzRune: ['rootMark', 'The Burning Mark'] };
-  const ROOTBOUND = { ...Z, id: 'rootbound', model: 'rootbound', name: 'Rootbound',
+  const A = ATTACK_POSES, h = id => A[id].hits[0];
+  ATTACK_POSES.rootLashTwo = { hits: [h('hollowSwing'), h('lightBackhand')] };
+  ATTACK_POSES.rootMarkSlam = { hits: [h('heavyOverhead'), h('enemyStomp')] };
+  ATTACK_POSES.rootRise = { hits: [h('enemyStomp'), h('enemyStomp'), h('hollowSwing')] };
+  const ROOTBOUND = {
+    id: 'rootbound',
+    model: 'rootbound',
+    name: 'Rootbound',
     description: 'A thrall of Thrale grown into the Ember\'s wood, and gone into it gladly. It sinks into the roots and rises where you stand, throws thorns of fire, and its blow marks the floor to burn a moment later: step off it.',
-    color: 0x5a2a18, visual: { ...Z.visual, skin: 0x6a3a22, roughness: 0.85, rim: 0.7 },
+    scale: 1.35,
+    bulk: 1.05,
+    radius: 0.55,
+    color: 0x5a2a18,
+    weapon: 'club',
+    idle: 'still',
+    visual: { skin: 0x6a3a22, roughness: 0.85, rim: 0.7 },
+    hp: 440,
+    poise: 120,
+    speed: 2.5,
+    turnRate: 3.6,
+    trackRate: 1.8,
+    approach: 0.4,
+    kite: 0.2,
+    cooldown: [0.9, 1.8],
+    flinchTime: 0,
+    staggerTime: 1.2,
+    parriedTime: 1.9,
     holyLight: { color: 0xff8a2a, core: 0xffd890 },
-    attacks: Z.attacks.map(a => {
-      if (!NAMES[a.id]) throw new Error(`Rootbound: the Golden Zealot's "${a.id}" has no new name.`);
-      return { ...JSON.parse(JSON.stringify(a)), id: NAMES[a.id][0], name: NAMES[a.id][1] };
-    }) };
+    attacks: [
+      { id: 'rootLash', name: 'Lashing Branch', anim: 'sweep', pose: 'rootLashTwo', tracking: { rate: 3, commit: 0.65 }, markers: [{ event: 'glint', parry: true }, { event: 'glint', parry: true, hit: 1 }], poseScale: 1.2, hits: [{ startup: 0.8, active: 0.14, follow: 0.1 }, { startup: 0.5, active: 0.14, follow: 0.3 }], recovery: 0.9, damage: 24, poise: 50, knock: 6, lunge: 1.36, range: 2.38, box: { w: 2.99, h: 1.22, d: 2.45, fwd: 1.16, y: 0.75 }, chance: 1 },
+      { id: 'rootThorn', name: 'Ember Thorn', anim: 'overhead', pose: 'heavyOverhead', spectral: 'sword', tracking: { rate: 3, commit: 0.85 }, poseScale: 1.2, minRange: 7, chance: 0.4, projectile: { speed: 30, gravity: 0, size: 0.32, look: 'dagger' }, hits: [{ startup: 1, active: 0.05, follow: 0.15 }], recovery: 0.7, damage: 22, poise: 50, knock: 7, lunge: 0, range: 24, box: { w: 0.41, h: 0.41, d: 0.41, fwd: 0.41, y: 1.16 } },
+      { id: 'rootRise', name: 'Up from the Roots', anim: 'sweep', pose: 'rootRise', noParry: true, tracking: { rate: 3.2, commit: 0.8 }, poseScale: 1.2, minRange: 3.4, chance: 0.35, hits: [{ startup: 0.55, active: 0.12, follow: 0.05, box: { w: 0.68, h: 1.63, d: 0.68, fwd: 0, y: 0.82, ring: { from: 0, to: 1.63, width: 1.63, time: 0.12 } } }, { startup: 0.3, active: 0.12, follow: 0.05, blink: { from: 0, dist: 1.63 }, box: { w: 0.68, h: 1.63, d: 0.68, fwd: 0, y: 0.82, ring: { from: 0, to: 1.63, width: 1.63, time: 0.12 } } }, { startup: 0.45, active: 0.14, follow: 0.35 }], recovery: 1, damage: 20, poise: 40, knock: 6, lunge: 0.95, range: 13.6, box: { w: 2.99, h: 1.22, d: 2.45, fwd: 1.16, y: 0.75 } },
+      { id: 'rootMark', name: 'The Burning Mark', anim: 'chop', pose: 'rootMarkSlam', noParry: true, tracking: { rate: 2.2, commit: 0.5 }, poseScale: 1.2, chance: 0.35, hits: [{ startup: 1.5, active: 0.15, follow: 0.1, hold: { at: 0.6, time: [0.3, 0.7], chance: 0.6 }, box: { w: 1.36, h: 2.04, d: 2.45, fwd: 1.36, y: 0.82 }, impact: { ring: 2.04, crack: 1.22, dust: 18, shake: 0.15 } }, { startup: 1.5, active: 0.18, follow: 0.4, sigil: 2.18, box: { w: 4.08, h: 2.72, d: 4.08, fwd: 1.63, y: 1.02 }, impact: { ring: 2.31, crack: 0.68, dust: 10, shake: 0.12 } }], recovery: 1.4, damage: 28, heavy: true, poise: 75, knock: 9, lunge: 0.54, range: 2.45, box: { w: 1.36, h: 2.04, d: 2.45, fwd: 1.36, y: 0.82 } },
+    ],
+  };
   ENEMY_DEFS.push(ROOTBOUND); ENEMY_BY_ID[ROOTBOUND.id] = ROOTBOUND;
   MODEL_DEFS.rootbound = {
     extends: 'hollowSoldier', rim: 0.5,   // dark bark takes the full rim light as a white outline

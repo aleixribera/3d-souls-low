@@ -88,9 +88,9 @@
   });
   test('Night Gaol: the Keyless walk the cells, and nothing of the old road is left in the gaol', () => {
     const ids = new Set([...A.LEVEL_9.gated.flatMap(z => z.enemies.map(m => m.enemy)), ...A.LEVEL_9.dispersed.map(s => s.enemy)]);
-    for (const old of ['crucibleSquire', 'omenkin', 'graftedScion', 'crucibleKnight']) expect.ok(!ids.has(old), `no ${old}`);
+    for (const old of ['omenkin', 'graftedScion']) expect.ok(!ids.has(old), `no ${old}`);
     expect.ok(ids.has('keyless') && ids.has('ringer'), 'the Keyless and the Ringer');
-    expect.ok(!/Crucible|Evergaol|Great Rune|Seren|Golden Order|Stormhill/.test(JSON.stringify(A.LEVEL_9)), 'no names of the old road');
+    expect.ok(!/Evergaol|Great Rune|Seren|Golden Order|Stormhill/.test(JSON.stringify(A.LEVEL_9)), 'no names of the old road');
     const K = A.ENEMY_BY_ID.keyless, H = A.ENEMY_BY_ID.hollow;
     expect.ok(K.speed < H.speed && K.poise > H.poise, 'slower in their chains, harder to stagger');
     start();

@@ -28,7 +28,7 @@ const finisher = (() => {
   // `more`: the striker's Headsman ability (its kit's `finisher`).
   function damageFor(e, more = 0) {
     const D = CONFIG.finisher.damage, boss = isBossLike(e);
-    // `critMul` (v5.5, opt-in per def): a foe that shrugs off part of a critical blow (the Crucible Knight, 0.7).
+    // `critMul` (v5.5, opt-in per def): a foe that shrugs off part of a critical blow (0.7: 30% off).
     const dmg = D.base * (boss ? D.bossMul : D.mul) * (e.def.critMul ?? 1);
     return (boss ? Math.min(dmg, e.def.hp * D.bossCap) : dmg) * (1 + more);   // e.def: a boss's current phase, so its current bar
   }

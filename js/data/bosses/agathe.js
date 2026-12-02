@@ -369,20 +369,43 @@ MODEL_DEFS.motherAgathe = {
 }
 
 // The Rending Brothers (Level 12; STORY.md 10h): the monks who cut at the hill with her. They spring from the ruins, cut
-// four times with a hooked knife, fling stones and rend the floor into a line of shockwaves. Rough: the Beastman's moves
-// (BEASTMAN_MOVES, js/data/move-sources.js) on the Rogue's Blender figure in an undyed cowl, one hooked knife.
+// four times with a hooked knife, fling stones and rend the floor into a line of shockwaves. On the Rogue's Blender
+// figure in an undyed cowl, one hooked knife. Their moves are their own data since pass 176 (no move source).
 {
-  const B = BEASTMAN_MOVES, NAMES = { bmSlash: ['brotherCuts', 'Four Cuts'], bmClaw: ['brotherRend', 'The Floor Torn Open'],
-    bmSling: ['brotherStones', 'Flung Stones'], bmLunge: ['brotherLunge', 'Lunging Hook'], bmPounce: ['brotherLeap', 'Leaping Hook'] };
-  const BROTHER = { ...B, id: 'rendingBrother', model: 'rendingBrother', name: 'Rending Brother',
+  const A = ATTACK_POSES, h = id => A[id].hits[0];
+  ATTACK_POSES.brotherCuts4 = { hits: [h('lightDiagonal'), h('lightBackhand'), h('lightDiagonal'), h('lightBackhand')] };
+  const BROTHER = {
+    id: 'rendingBrother',
+    model: 'rendingBrother',
+    name: 'Rending Brother',
     description: 'A monk of the Torn Abbey, who cut at the hill with his abbess. He springs from the ruins, cuts four times with a hooked knife, flings stones, and rends the floor into a line of shockwaves (roll or jump).',
-    color: 0x6a5a48, visual: { ...B.visual, skin: 0x9a8e80 },
-    attacks: B.attacks.map(a => {
-      if (!NAMES[a.id]) throw new Error(`Rending Brother: the Beastman's "${a.id}" has no new name.`);
-      const m = { ...JSON.parse(JSON.stringify(a)), id: NAMES[a.id][0], name: NAMES[a.id][1] };
-      if (m.id === 'brotherRend') m.tracking.commit = 0.6;   // its line stops turning 0.4 s before it lands (CONFIG.area, pass 93)
-      return m;
-    }) };
+    scale: 1.15,
+    bulk: 0.95,
+    radius: 0.45,
+    color: 0x6a5a48,
+    weapon: 'sword',
+    idle: 'twitch',
+    visual: { skin: 0x9a8e80, roughness: 0.85, rim: 0.8 },
+    hp: 250,
+    poise: 55,
+    speed: 4,
+    turnRate: 7,
+    trackRate: 3.2,
+    approach: 0.7,
+    kite: 0.35,
+    cooldown: [0.55, 1.2],
+    crowd: { groupCooldown: 1.6 },
+    flinchTime: 0.22,
+    staggerTime: 1,
+    parriedTime: 1.7,
+    attacks: [
+      { id: 'brotherCuts', name: 'Four Cuts', anim: 'sweep', pose: 'brotherCuts4', noParry: true, tracking: { rate: 3.4, commit: 0.7 }, poseScale: 1.2, chance: 0.9, hits: [{ startup: 0.6, active: 0.12, follow: 0.06 }, { startup: 0.3, active: 0.12, follow: 0.06 }, { startup: 0.32, active: 0.12, follow: 0.06 }, { startup: 0.42, active: 0.12, follow: 0.25 }], recovery: 0.95, damage: 12, poise: 30, knock: 4, lunge: 1.04, range: 1.86, box: { w: 1.86, h: 1.04, d: 1.74, fwd: 0.93, y: 0.64 } },
+      { id: 'brotherRend', name: 'The Floor Torn Open', anim: 'sweep', pose: 'enemyStomp', noParry: true, rollOnly: true, tracking: { rate: 2.6, commit: 0.6 }, poseScale: 1.2, minRange: 1.45, chance: 0.35, hits: [{ startup: 1, active: 0.2, follow: 0.35, line: true, impact: { ring: 1.16, crack: 1.74, dust: 20, shake: 0.1 } }], recovery: 0.85, damage: 22, poise: 50, knock: 7, lunge: 0, range: 5.8, box: { w: 1.74, h: 0.35, d: 5.51, fwd: 3.25, y: 0.17, ground: true } },
+      { id: 'brotherStones', name: 'Flung Stones', anim: 'sweep', pose: 'lightBackhand', noParry: true, tracking: { rate: 3.2, commit: 0.85 }, minRange: 3, chance: 0.3, projectile: { speed: 19, gravity: 4, size: 0.2, look: 'rock', spread: [-0.32, -0.16, 0, 0.16, 0.32] }, hits: [{ startup: 0.62, active: 0.05, follow: 0.12 }], recovery: 0.3, damage: 8, poise: 15, knock: 3, lunge: 0, range: 12, box: { w: 0.23, h: 0.23, d: 0.23, fwd: 0.29, y: 0.58 } },
+      { id: 'brotherLunge', name: 'Lunging Hook', anim: 'sweep', pose: 'hollowSwing', noParry: true, tracking: { rate: 2.8, commit: 0.5 }, poseScale: 1.2, minRange: 2.61, dash: { speed: 9.5, from: 0.3 }, chance: 0.4, hits: [{ startup: 0.85, active: 0.14, follow: 0.25 }], recovery: 0.8, damage: 18, poise: 40, knock: 6, lunge: 1.28, range: 6.38, box: { w: 2.09, h: 1.04, d: 1.86, fwd: 0.99, y: 0.58 } },
+      { id: 'brotherLeap', name: 'Leaping Hook', anim: 'overhead', pose: 'clawPounce', tracking: { rate: 3, commit: 0.45 }, rollOnly: true, minRange: 3.5, chance: 0.35, hits: [{ startup: 0.95, active: 0.14, follow: 0.3, leap: { from: 0.45, max: 13, short: 1 } }], recovery: 0.95, damage: 22, poise: 40, knock: 6, lunge: 0, range: 13, box: { w: 2.2, h: 1.8, d: 2.4, fwd: 0.7, y: 0.9 }, impact: { ring: 2, crack: 0.9, dust: 10, shake: 0.06 } },
+    ],
+  };
   ENEMY_DEFS.push(BROTHER); ENEMY_BY_ID[BROTHER.id] = BROTHER;
   const R = MODEL_DEFS.rogue;
   MODEL_DEFS.rendingBrother = {

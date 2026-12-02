@@ -1,0 +1,10 @@
+# Names from other games that must never be in the game's code, data or tests (VISION: "Everything is original";
+# the Elden Ring bosses left in pass 176). One per line, matched case-insensitively as a word start.
+# Checked by tests/original-names.cjs over js/ (but the changelog's history), combat-arena-3d.html, tests/ and server/.
+# Add a name here once the code is clear of it.
+godfrey
+godrick
+radagon
+maliketh
+crucible
+elden

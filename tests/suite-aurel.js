@@ -93,9 +93,9 @@
   });
   test('Aurel: Gilded Thralls fill the city, and nothing of the old road is left in it', () => {
     const ids = new Set([...A.LEVEL_10.gated.flatMap(z => z.enemies.map(m => m.enemy)), ...A.LEVEL_10.dispersed.map(s => s.enemy)]);
-    for (const old of ['leyndellKnight', 'crucibleSquire', 'omenkin', 'morgott', 'lancer']) expect.ok(!ids.has(old), `no ${old}`);
+    for (const old of ['leyndellKnight', 'omenkin', 'morgott', 'lancer']) expect.ok(!ids.has(old), `no ${old}`);
     expect.ok(ids.has('gildedThrall') && ids.has('hollis'), 'the thralls and the Regent');
-    expect.ok(!/Leyndell|Erdtree|Elden|Morgott|Seren|Omen|Lands/.test(JSON.stringify(A.LEVEL_10)), 'no names of the old road');
+    expect.ok(!/Leyndell|Erdtree|Morgott|Seren|Omen|Lands/.test(JSON.stringify(A.LEVEL_10)), 'no names of the old road');
     expect.ok(!A.LEVEL_10.realm.tree, 'no great tree over the city');
     const T = A.ENEMY_BY_ID.gildedThrall, R = A.ENEMY_BY_ID.rogue;
     expect.ok(T.hp > R.hp && T.speed === R.speed && T.attacks.every(a => a.markers?.length), 'quick like the Rogue, a little harder to kill; its cuts glint');

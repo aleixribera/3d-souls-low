@@ -144,48 +144,6 @@
     return g;
   }
   const bump = (t, at, w) => Math.exp(-(((t - at) / w) ** 2));
-  // Grafted limbs (Godrick), remade: each entry of `arms` is [root, elbow, hand] in the bone's frame. One continuous
-  // swept limb (a shoulder mass, biceps, a knobbed elbow, a corded forearm, a thin wrist), a lumpy socket with a stitched
-  // graft seam where it was sewn on, and a hand: a broad palm, knuckles, four jointed fingers ending in hooked claws
-  // (`hand` m long; without it, three short fingers).
-  P.graftedArms = o => {
-    const out = [], r = o.r ?? 0.05, H = o.hand ?? 0, up = new V3(0, 1, 0);
-    o.arms.forEach(([root, elbow, hand], ai) => {
-      const R = new V3(...root), E = new V3(...elbow), Hd = new V3(...hand);
-      const mid1 = R.clone().lerp(E, 0.5).add(new V3(0, 0.03, 0)), mid2 = E.clone().lerp(Hd, 0.5);
-      const curve = new THREE.CatmullRomCurve3([R, mid1, E, mid2, Hd], false, 'centripetal');
-      const rFn = t => r * (1.25 - 0.6 * t + 0.28 * bump(t, 0.22, 0.12) + 0.22 * bump(t, 0.5, 0.05) + 0.16 * bump(t, 0.68, 0.1) - 0.12 * bump(t, 0.95, 0.06));
-      out.push(roughen(sweep(curve, rFn, 22, 9, 0.85), r * 0.06, 17 + ai));
-      out.push(roughen(xf(sphere(r * 1.55, 9, 7), R.x, R.y, R.z, 0, 0, 0, 1.1, 0.9, 1), r * 0.35, 13 + ai));   // the socket
-      const dir0 = curve.getTangentAt(0.02);
-      const seam = KIT_GEO.Torus(r * 1.35, r * 0.09, 4, 14); seam.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 0, 1), dir0));
-      out.push(roughen(seam.translate(R.x + dir0.x * r * 0.5, R.y + dir0.y * r * 0.5, R.z + dir0.z * r * 0.5), r * 0.08, 19 + ai));
-      const dir = curve.getTangentAt(1), side = new V3().crossVectors(dir, up).normalize();
-      if (side.lengthSq() < 0.1) side.set(1, 0, 0);
-      const down = new V3().crossVectors(side, dir).normalize();
-      if (!H) {
-        for (let i = -1; i <= 1; i++) {
-          const tip = Hd.clone().addScaledVector(dir, 0.12).addScaledVector(side, i * 0.04);
-          out.push(sweep(new THREE.LineCurve3(Hd.clone(), tip), t => r * (0.35 - 0.23 * t), 4, 5));
-        }
-        return;
-      }
-      const palm = roughen(xf(sphere(H * 0.36, 9, 6), 0, 0, 0, 0, 0, 0, 1.25, 0.55, 1.05), H * 0.03, 23 + ai);
-      palm.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), down)); palm.translate(...Hd.clone().addScaledVector(dir, H * 0.12).toArray());
-      out.push(palm);
-      for (let i = -1.5; i <= 1.5; i++) {
-        const base = Hd.clone().addScaledVector(side, i * H * 0.2).addScaledVector(dir, H * 0.32);
-        const k1 = base.clone().addScaledVector(dir, H * 0.34).addScaledVector(side, i * H * 0.06).addScaledVector(down, H * 0.06);
-        const k2 = k1.clone().addScaledVector(dir, H * 0.26).addScaledVector(down, H * 0.2);
-        const tip = k2.clone().addScaledVector(dir, H * 0.08).addScaledVector(down, H * 0.24).addScaledVector(dir, -H * 0.04);
-        const fc = new THREE.CatmullRomCurve3([base, k1, k2, tip], false, 'centripetal');
-        out.push(sweep(fc, t => r * (0.3 - 0.06 * t + 0.05 * bump(t, 0.36, 0.06) + 0.04 * bump(t, 0.68, 0.06)) * (t > 0.8 ? 1 - (t - 0.8) * 4.2 : 1), 12, 6));
-        out.push(xf(new THREE.SphereGeometry(r * 0.33, 6, 4), base.x, base.y, base.z));   // the knuckle
-      }
-    });
-    return out.map(geo => uvScale(geo, 1.5, 1));
-  };
-
   // A sculpted bare torso (chest frame; replaces the body's torso: give the model `body.torso: null`): rounded trapezius
   // and shoulders, pectorals over a crease, the sternum, a grid of abdominals either side of the linea alba, a V-taper
   // through the lats, shoulder blades and a spine groove down the back. `bulk` (1) thickens the muscle.

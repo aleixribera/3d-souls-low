@@ -1,6 +1,6 @@
 'use strict';
 // ============================================================================
-// Holy light (v5.7, Radagon of the Golden Order): drawing only
+// Holy light (v5.7): drawing only
 // ============================================================================
 // A teleport (a hit's `blink`, js/enemy.js) hides the body while it rushes unseen and flashes gold where it leaves and
 // where it appears (event `enemyBlink`). A hit's `sigil: r` draws a golden rune of radius r on the floor where its box
@@ -9,7 +9,7 @@
 const holy = (() => {
   const H = CONFIG.bossPowers.holy, flashes = [];
   const add = (color) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
-  // Shared geometry (unit radius, flat on the floor): two rings, the Elden Ring's crossing arcs and a vertical stroke.
+  // Shared geometry (unit radius, flat on the floor): two rings, two crossing arcs and a vertical stroke.
   const flat = g => g.rotateX(-Math.PI / 2);
   const RING = flat(new THREE.RingGeometry(0.86, 1, 40));
   const RUNE = (() => {

@@ -7,7 +7,7 @@
   const A = window.__arena, { Game, ES } = A, { sim, expect, test } = A.tests;
   const start = () => { Game.startLevel('ember-root'); Game.loading = 0; sim.begin(); };
   const tree = () => Game.enemies.find(e => e.baseDef.id === 'kindlingTree');
-  const OLD = /Radagon|Golden|Order|Marika|Elden|Erdtree|Zealot|Leyndell|Crucible|Beast|Seren|Lands|Spear|Rune|Teleport|Hammer/i;
+  const OLD = /Golden|Order|Marika|Erdtree|Zealot|Leyndell|Beast|Seren|Lands|Spear|Rune|Teleport|Hammer/i;
   test('Ember Root: Level 13 follows the Torn Abbey, as chapter 13 of the Story', () => {
     expect.ok(A.LEVELS[A.LEVELS.indexOf(A.LEVEL_13) - 1].id === 'torn-abbey', 'listed after the Torn Abbey');
     expect.ok(A.STORY.chapters[12].level === 'ember-root' && A.STORY.chapters[12].title === 'THE ROOT OF THE EMBER', 'chapter 13 of the Story');
@@ -25,7 +25,7 @@
     for (const a of d.attacks) for (const h of a.hits) if (!(h.box || a.box).ring) expect.ok(h.active <= 0.2, `${a.id}: active ${h.active}`);
     for (const P of Object.values(d.phases)) for (const id of P.attacks) expect.ok(ids.has(id), `phase move ${id} exists`);
     for (const a of d.attacks) for (const f of a.followUps || []) expect.ok(ids.has(f.attack), `${a.id} follows up into ${f.attack}`);
-    expect.ok(d.attacks.every(a => a.pose && a.pose.startsWith('tree')) && !d.attacks.some(a => RADAGON.attacks.some(r => r.id === a.id)), 'no borrowed moves: every pose is its own');
+    expect.ok(d.attacks.every(a => a.pose && a.pose.startsWith('tree')), 'no borrowed moves: every pose is its own');
     const M = MODEL_DEFS.kindlingTree;
     expect.ok(M.parts.length >= 25 && M.parts.every(q => q.use === 'baked' && q.mesh.startsWith('tree:')) && M.extends !== 'antleredHunger', 'its own Blender figure');
     expect.ok(d.hp === 2500 && d.poise === 270, 'health and poise as before');
@@ -44,7 +44,6 @@
       'no names of the old road');
     expect.ok(d.holyLight && d.holyLight.color !== CONFIG.bossPowers.holy.color, 'its marks burn in the Ember\'s light, not the old gold');
     expect.ok(BOSS_FX.kindlingTree && BOSS_FX.kindlingTree.phases.kindled === 'fire', 'its effects are written, fire once it catches');
-    expect.ok(RADAGON.name === 'Radagon of the Golden Order' && !RADAGON.holyLight && RADAGON.attacks.some(a => a.id === 'goldBreaker'), 'Radagon himself is untouched');
   });
   test('Ember Root: rooted, nothing shoves the tree and it does not walk to you', () => {
     const { e, p } = duel(1.0);
@@ -133,13 +132,12 @@
   });
   test('Ember Root: Rootbound hold the hollows, and nothing of the old road is left in them', () => {
     const L = A.LEVEL_13, ids = new Set([...L.gated.flatMap(z => z.enemies.map(m => m.enemy)), ...L.dispersed.map(s => s.enemy)]);
-    for (const old of ['goldenZealot', 'leyndellKnight', 'crucibleSquire', 'beastman', 'radagon']) expect.ok(!ids.has(old), `no ${old}`);
+    for (const old of ['goldenZealot', 'leyndellKnight', 'beastman']) expect.ok(!ids.has(old), `no ${old}`);
     expect.ok(ids.has('rootbound') && ids.has('kindlingTree'), 'the Rootbound and the tree');
     expect.ok(!OLD.test(JSON.stringify(L)), 'no names of the old road');
     expect.ok(!L.realm.halos && L.realm.grounds[0].kind === 'emberbark', 'no rings of light; the floor is the root\'s red-gold wood');
     const B = A.ENEMY_BY_ID.rootbound;
     expect.ok(!OLD.test(B.name + B.description + JSON.stringify(B.attacks.map(a => a.name))) && B.attacks.every(a => /^root/.test(a.id)), 'the Rootbound\'s own names');
-    expect.ok(ZEALOT_MOVES.attacks.every(a => /^gz/.test(a.id)), 'the Golden Zealot\'s moves themselves are untouched');
     start();
     expect.ok(Game.enemies.filter(e => e.baseDef.id === 'rootbound').length >= 6, 'Rootbound in the hollows');
   });

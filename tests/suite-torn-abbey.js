@@ -7,7 +7,7 @@
   const A = window.__arena, { Game, ES } = A, { sim, expect, test } = A.tests;
   const start = () => { Game.startLevel('torn-abbey'); Game.loading = 0; sim.begin(); };
   const agathe = () => Game.enemies.find(e => e.baseDef.id === 'agathe');
-  const OLD = /Maliketh|Black Blade|Destined|Gurranq|Farum|Azula|Cinquedea|Beast|Elden|dragon|Seren|Lands/i;
+  const OLD = /Black Blade|Destined|Gurranq|Farum|Azula|Cinquedea|Beast|dragon|Seren|Lands/i;
   test('Torn Abbey: Level 12 follows Aurel in Ash, as chapter 12 of the Story', () => {
     expect.ok(A.LEVELS[A.LEVELS.indexOf(A.LEVEL_12) - 1].id === 'aurel-in-ash', 'listed after Aurel in Ash');
     expect.ok(A.STORY.chapters[11].level === 'torn-abbey' && A.STORY.chapters[11].title === 'THE TORN ABBEY', 'chapter 12 of the Story');
@@ -21,7 +21,7 @@
     return { e, p };
   };
   test('Torn Abbey: Agathe fights with her own moves, each with its own wind-up; the storm comes at half (pass 48)', () => {
-    const d = A.ENEMY_BY_ID.agathe, ids = new Set(d.attacks.map(a => a.id)), M = MALIKETH;
+    const d = A.ENEMY_BY_ID.agathe, ids = new Set(d.attacks.map(a => a.id));
     for (const a of d.attacks) for (const h of a.hits) if (!(h.box || a.box).ring) expect.ok(h.active <= 0.26, `${a.id}: active ${h.active}`);
     for (const P of Object.values(d.phases)) for (const id of P.attacks) expect.ok(ids.has(id), `phase move ${id} exists`);
     for (const a of d.attacks) for (const f of a.followUps || []) expect.ok(ids.has(f.attack), `${a.id} follows up into ${f.attack}`);
@@ -42,7 +42,6 @@
     expect.ok(!OLD.test(JSON.stringify(d.attacks.map(a => a.name)) + JSON.stringify(Object.values(d.phases).map(p => p.name || '')) + d.name + d.description),
       'no names of the old road');
     expect.ok(BOSS_FX.agathe && BOSS_FX.agathe.phases.storm === 'storm', 'her effects are written, the storm\'s once it comes');
-    expect.ok(M.attacks.some(a => a.id === 'shedRobes') && M.name === 'Beast Clergyman' && M.phases.blackBlade.reveal, 'Maliketh himself is untouched');
   });
   // Pass 148 (docs/bosses/agathe.md, the moveset audit): every blow of the hook or its iron shoe can be parried; only the
   // furrow's line, the storm's rings and its bolts are rolled, jumped or stepped off, and a phase keeps roll-only moves to
@@ -105,7 +104,7 @@
   });
   test('Torn Abbey: Rending Brothers hold the ruins, and nothing of the old road is left in them', () => {
     const L = A.LEVEL_12, ids = new Set([...L.gated.flatMap(z => z.enemies.map(m => m.enemy)), ...L.dispersed.map(s => s.enemy)]);
-    for (const old of ['beastman', 'ashenWarrior', 'crucibleSquire', 'maliketh']) expect.ok(!ids.has(old), `no ${old}`);
+    for (const old of ['beastman', 'ashenWarrior']) expect.ok(!ids.has(old), `no ${old}`);
     expect.ok(ids.has('rendingBrother') && ids.has('agathe'), 'the Brothers and the abbess');
     expect.ok(!OLD.test(JSON.stringify(L)), 'no names of the old road');
     expect.ok(!L.realm.dragon && L.realm.lightning && L.realm.weather.some(w => w.kind === 'rain'), 'no dragon: a storm, rain and lightning');
