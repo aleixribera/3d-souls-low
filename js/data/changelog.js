@@ -6,6 +6,7 @@
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.239.0', title: 'Bosses that grow gently', text: 'In Boss Rush and the Weekly Run, a boss\'s health now grows only a little from one fight to the next as your abilities grow, and stops growing past a point; bosses hit a little harder instead.' },
   { version: 'v7.238.0', title: 'Bosses that grow with you', text: 'In Boss Rush and the Weekly Run, the stronger your abilities, the more health each boss has, so a fight with a big kit lasts about a minute instead of half that.' },
   { version: 'v7.237.0', title: 'Room to see him', text: 'Locked on to a foe, the camera now stands a little off to one side instead of straight behind you, so you see both yourself and the boss.' },
   { version: 'v7.236.0', title: 'Blows that cut the air', text: 'Your sword now leaves a longer trail and a smear of steel behind each blow, so every swing reads as a cut.' },
