@@ -9,7 +9,7 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 - Pass 189 (PLAN Now 6, 1 of 2): the skilled bot is fitted to Aleix's v7.225.0 replay (`tools/skilled-bot.cjs`;
   `rush-curve.cjs replay`): 1.08x his times, 12 of 16 bosses within 20%. Fitted: fight 6 53 s no kit, 45 s with his
   kit; skilled median 13. Fights with a grown kit still run ~36 s past fight 10 (`docs/balance/README.md`).
-- Next: pass 190 is a retro; pass 191 takes PLAN Now 6 (2 of 2): grow boss health with the kit (or the curve) so the
+- Retro 190 done. Next: pass 191 takes PLAN Now 6 (2 of 2): grow boss health with the kit (or the curve) so the
   fitted bot with a kit lands 45-90 s, then all three Rush medians; the pass that finishes it writes the pause line.
 - Awaiting Aleix's playtest (PLAN "Last"): 3 solo Rush runs by Aleix, a newcomer's 2 runs and a Story boss, recorded.
 
@@ -67,7 +67,7 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 
 ## Broken
 
-- Not in CI: `lobby-polish-browser` (flaky), `experience-browser` (320x568). `tests/revive.cjs` flaky once (pass 164). `calling-browser` runs in `browser-smoke`.
+- Not in CI: `lobby-polish-browser` (flaky), `experience-browser` (320x568). `tests/revive.cjs` flaky once (pass 164).
 
 ## Needs Aleix
 
@@ -77,4 +77,3 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
   phone's numbers then reach the server (`node tools/devices.cjs`) and PLAN Now 4 can close against the speed line.
 - Fight the reworked bosses in Practice (all 14, the Pillager Captain to the Bell Warden) and say what feels off or
   unfair; each one's calls are in its commits, each "awaiting Aleix" until then.
-Answered: `/souls/` on the home server is PUBLIC (Aleix, 2026-11-20).
