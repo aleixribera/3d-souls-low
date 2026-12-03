@@ -3,8 +3,8 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-- Story track: S1-S3 met. S4 stopped for the new direction (pass 217): Corvel off the title (Test Grounds only).
-  Left: 3 judges + reader on `corvel-clip.mp4`, popup, gate.
+- Story track: S1-S3 met; S4 paused (217). Left: judges + reader on `corvel-clip.mp4`, popup.
+- Pass 221 (Story): S4a pass 1: `STORY.md` done; figures below bar (`wip/pass-221`).
 - Pass 219 (Rush): Aldric's cloak, dust, overlap, pass 1: probe before/after; clipping left (BACKLOG).
 - Rush track stopped at R5 (pass 219): R5 waits on S4, R6 after it; bug fixes only.
 - Pass 216 (Story): S2b, pass 1. Direction A (3/3) built: title, Rush lobby, Story menu (v7.251.0); audit 8/27
