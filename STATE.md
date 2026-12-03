@@ -8,7 +8,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
   (`why` per zone, on `corvel-sketch-map.jpg`); smoke light. 237: floors burn as fire (3/3), his fight opens on him. S4 left: 232's figures as models (Brann big), the bot beating Brann
   (settled in 300 s), story-curve refit, judges, popup, old Story off; then S5 waits on Aleix's opinion of it (no time limit).
 - Pass 237 (Broken): CI green from v7.261.0, players on it.
-- Pass 233: S4c met (Gull Rock, level 0); Rush forces no tutorial.
+- Pass 238 (v7.263.0): S4c met (2 of 2): cards go with their fight; COUNTER/FINISHING BLOW taught; mast fixed.
 - S4b: Brann re-skinned (231, 3/3). Pass 236 (1 of 2): the Bell Warden as Hushfall's monk on `wip/pass-236`
   (`toon_rig.py`, blotch fix); judges fail: legs poke through his robe, striker hidden in Waking. 13 to go
 - Pass 232: S4a met, 15 cards (docs/story/world).
