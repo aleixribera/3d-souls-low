@@ -75,16 +75,17 @@
   // Pass 211: mechanics 2-6, each in its greybox duel (js/levels/kit-rooms.js), alone (Game.update) and drawn.
   const kitRoom = id => { sim.begin(); Game.startFight(id); Game.loading = 0; Game.worldWaiting = false; Game.player.maxHp = Game.player.hp = 1e5; return world.kit; };
   const shown = hex => scene.children.filter(m => m.isMesh && m.visible && m.material && m.material.color && m.material.color.getHex() === hex).length;
+  const barrels = () => scene.children.filter(m => m.userData.prop === 'barrel' && m.visible).length;   // the 'barrel' prop by id (pass 222)
   test('Arena kit: barrels, pads and ropes carry the player alone, drawn', () => {
     const V = CONFIG.arenaKit.view;
     let k = kitRoom('kitPropsCaptain'); const e = Game.enemies[0], p = Game.player, b = k.props[9];
     Game.render(1, STEP);
-    expect.ok(shown(V.prop) === 10, `ten barrels are drawn (${shown(V.prop)})`);
+    expect.ok(barrels() === 10, `ten barrels are drawn (${barrels()})`);
     const hp = e.hp;
     for (let i = 0; i < 90 && !(b.gone > 0); i++) { e.x = 6; e.z = 0; if (!Math.hypot(b.vx, b.vz)) { p.x = p.px = 12.9; p.z = p.pz = 0; } Game.update(STEP); }
     expect.ok(b.gone > 0 && hp - e.hp >= 60, `the player's kick sends a barrel into him (${(hp - e.hp).toFixed(0)})`);
     Game.render(1, STEP);
-    expect.ok(shown(V.prop) === 9, 'a broken barrel is not drawn');
+    expect.ok(barrels() === 9, 'a broken barrel is not drawn');
     k = kitRoom('kitAirCaptain');
     Game.render(1, STEP);
     expect.ok(shown(V.pad) === 4, `four pads are drawn (${shown(V.pad)})`);

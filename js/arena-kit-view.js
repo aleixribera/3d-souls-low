@@ -7,7 +7,7 @@
 // edge through their warning, then slide in with world.minX / maxX / halfZ; each slab has an ink shell (cel outline).
 // Built once per world (a new fight or level), nothing allocated per frame. The warning and the change each play a
 // sound once (the trap's: the same language as a trap's warning and spring).
-// Pass 211: props are barrels (orange, dark bands, an ink shell), pads cyan discs in an ink ring, spike plates dark red
+// Pass 211: props are barrels (the 'barrel' prop's look by id since pass 222, js/props-world.js), pads cyan discs in an ink ring, spike plates dark red
 // that pulse warning yellow before their spikes rise, belts dark strips with yellow stripes running with the flow, ropes
 // a pale line between two posts with a cyan disc at the end you step on. Each at its floor's `y` (pass 217, a level of rooms).
 const arenaKitView = (() => {
@@ -16,7 +16,6 @@ const arenaKitView = (() => {
   const flat = new THREE.PlaneGeometry(1, 1); flat.rotateX(-Math.PI / 2);
   const cube = new THREE.BoxGeometry(1, 1, 1); cube.translate(0, 0.5, 0);
   const disc = new THREE.CircleGeometry(1, 28); disc.rotateX(-Math.PI / 2);
-  const barrel = new THREE.CylinderGeometry(1, 1, 1, 14); barrel.translate(0, 0.5, 0);
   const cone = new THREE.ConeGeometry(1, 1, 6); cone.translate(0, 0.5, 0);
   let extras = null;   // pass 211's mechanics, drawn
   const mat = (color, extra) => new THREE.MeshBasicMaterial({ color, fog: true, ...extra });
@@ -66,9 +65,9 @@ const arenaKitView = (() => {
   // Props, pads, spike plates, belts, ropes: built once per world.
   function buildExtras(w, M) {
     const k = w.kit, R = CONFIG.arenaKit.props.r, I = 0.06;
-    const props = k.props.map(() => {
-      const shell = add(barrel, M.shell), body = add(barrel, M.prop), bands = [0.25, 0.75].map(() => add(barrel, M.band));
-      return { shell, body, bands };
+    const props = k.props.map(() => {   // each prop the 'barrel' prop by id (js/props-world.js): a new barrel model shows here too
+      const body = propModel('barrel'); body.visible = false; scene.add(body); parts.push(body);
+      return { body };
     });
     k.pads.forEach(p => {
       const r = CONFIG.arenaKit.pads.r, ink = add(disc, M.ink), fill = add(disc, M.pad, 2);
@@ -116,9 +115,7 @@ const arenaKitView = (() => {
     const X = extras, R = X.R;
     for (let i = 0; i < X.props.length; i++) {
       const p = k.props[i], v = X.props[i], on = !(p.gone > 0), roll = Math.hypot(p.vx, p.vz) > 0.1;
-      v.body.visible = v.shell.visible = on; v.body.position.set(p.x, p.y, p.z); v.body.scale.set(R, R * 2, R);
-      v.shell.position.set(p.x, p.y - 0.03, p.z); v.shell.scale.set(R + X.I, R * 2 + 0.08, R + X.I);
-      for (let j = 0; j < v.bands.length; j++) { const b = v.bands[j]; b.visible = on; b.position.set(p.x, p.y + R * 2 * (j ? 0.68 : 0.2), p.z); b.scale.set(R + 0.02, 0.12, R + 0.02); }
+      v.body.visible = on; v.body.position.set(p.x, p.y, p.z); v.body.scale.setScalar(R / CONFIG.arenaKit.props.lookR);
       v.body.rotation.y = roll ? Math.atan2(p.vx, p.vz) : 0;
     }
     for (const v of X.traps) {

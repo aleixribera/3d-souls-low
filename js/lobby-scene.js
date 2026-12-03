@@ -1,17 +1,31 @@
 'use strict';
-// The lobby's scene (pass 165, PLAN Later item 2: the cel style carried to the levels). While the lobby is open with no
-// run on, the party stands in the duel arena among its Blender ruins against the sunset, one wanderer per player (up to
-// CONFIG.VISUALS.lobbyScene.slots), drawn in the game's style between the lobby's columns; the camera drifts slowly
-// (still with reduced motion). Drawing only: no world, no simulation, nothing sent. It reuses the arena's stage, so a
-// Boss Rush started from here loads no second copy; a run that loads another level replaces it as any level does.
-// boot.js calls `frame(dt)` on every frame the simulation is idle (menus); the scene draws only while `wanted()`.
-// PLAN S2b (direction A, "verbs over the world"): the same scene stands behind the title and its More, and the Story
-// menu has its own: the wanderer in Corvel's street (CONFIG.VISUALS.lobbyScene.story). On a landscape screen the
-// figures stand right of centre (`shift`), clear of the menu low on the left; upright, they stand in the middle above it.
+// The menus' scene (pass 165; PLAN S2b). While a menu with a scene is open (the title and its More, Boss Rush's lobby,
+// the Story menu) and nothing is being played, a live scene stands behind it: Boss Rush and the title show the party on
+// your ship's deck (MENU_SCENES.deck), the Story menu you on the dock by your ship (MENU_SCENES.harbour). Every piece
+// is drawn by id (js/data/menu-scenes.js): each prop by its look in PROP_LOOKS, each body as the player's own model
+// (PLAYER_DEF.look.model), so a new model for any of them shows here with no work on the menus. One body per player in
+// the lobby (up to the scene's slots); the camera drifts slowly (still with reduced motion). On a landscape screen the
+// figures stand right of centre (`shift`), clear of the menu low on the left; upright, they stand in the middle.
+// Drawing only: no world, no simulation, nothing sent. A scene is a stage (layout 'menu', js/scene.js loadStage), so a
+// fight or level that starts replaces it as any level does. boot.js calls `frame(dt)` on every idle frame (menus).
 const lobbyScene = (() => {
-  let bodies = [], on = null, clock = 0, since = 0, cleared = true;
+  let bodies = [], on = null, clock = 0, since = 0, cleared = true, model = null;
   const look = new THREE.Vector3();
-  const TITLE = new Set(['main', 'more']), STORY = new Set(['storyRun', 'storyRunConfirm']);
+  const TITLE = new Set(['main', 'more']), STORY = new Set(['storyRun', 'storyRunConfirm', 'storyPick']);
+  const SCENE_OF = { rush: 'deck', story: 'harbour' };
+  // A scene's stage, built from its pieces by id. Kept per scene: loadStage builds it again only when another stage
+  // came between (a fight), and `rebuild()` drops it so a changed look shows at once.
+  let defs = {}, gen = 0;
+  const stageDef = name => defs[name] || (defs[name] = { id: `menu:${name}:${gen}`, layout: 'menu', name, atmosphere: MENU_SCENES[name].atmosphere, bonfires: [], scene: MENU_SCENES[name] });
+  BUILDERS.menu = def => {
+    const G = new THREE.Group();
+    for (const P of def.scene.pieces) {
+      const g = propModel(P.prop, P);
+      g.position.set(P.x || 0, P.y || 0, P.z || 0); g.rotation.y = P.yaw || 0; if (P.scale) g.scale.setScalar(P.scale);
+      G.add(g);
+    }
+    return { group: G, gates: [] };
+  };
   // Which scene the screen wants: 'rush' (the lobby, the title), 'story' (the Story menu) or null.
   function wanted() {
     const L = CONFIG.VISUALS.lobbyScene;
@@ -23,22 +37,24 @@ const lobbyScene = (() => {
     if (document.getElementById('menu').classList.contains('hidden')) return null;
     return TITLE.has(Game.screen) ? 'rush' : STORY.has(Game.screen) ? 'story' : null;
   }
-  const look_ = kind => kind === 'story' ? { ...CONFIG.VISUALS.lobbyScene, ...CONFIG.VISUALS.lobbyScene.story } : CONFIG.VISUALS.lobbyScene;
-  function fit(n, L) {   // one body per party slot, the first (you) at the front, each facing the camera
-    const fx = Math.sin(L.facing), fz = Math.cos(L.facing);   // away from the camera
+  function fit(n, S) {   // one body per party slot, the first (you) at the front, each facing the camera
+    const p = S.party, fx = Math.sin(p.facing), fz = Math.cos(p.facing);   // away from the camera
+    if (model !== PLAYER_DEF.look.model) { while (bodies.length) bodies.pop().rig.dispose(); model = PLAYER_DEF.look.model; }   // a new player model: new bodies
     while (bodies.length > n) bodies.pop().rig.dispose();
     while (bodies.length < n) {
-      const k = bodies.length, [side, back] = L.slots[k];
-      const x = L.at[0] - fz * side + fx * back, z = L.at[1] + fx * side + fz * back;
-      const b = new Player(PLAYER_DEF, x, z, L.facing + Math.PI + (k ? (k & 1 ? 1 : -1) * L.turn : 0));
+      const k = bodies.length, [side, back] = p.slots[k];
+      const x = p.at[0] - fz * side + fx * back, z = p.at[1] + fx * side + fz * back;
+      const b = new Player(PLAYER_DEF, x, z, p.facing + Math.PI + (k ? (k & 1 ? 1 : -1) * p.turn : 0));
       b.lobbySeed = k * 1.7; bodies.push(b);
     }
   }
   function start(kind) {
     on = kind; clock = 0; since = Infinity; cleared = false;
+    for (const b of bodies) b.rig.dispose();
+    bodies = [];
     document.getElementById('publicLobby').dataset.scene = String(kind === 'rush');   // the lobby's veil opens onto it
     document.getElementById('menu').classList.add('scene');   // the menu's own veil, likewise
-    loadStage(kind === 'story' ? ALL_LEVELS.find(l => l.id === CONFIG.VISUALS.lobbyScene.story.level) : ARENA);   // Rush: the stage a fight builds, a no-op when it stands
+    loadStage(stageDef(SCENE_OF[kind]));
     if (typeof lockMarker !== 'undefined') lockMarker.visible = false;
     visuals.clearMarks();   // the last fight's blood, rubble and effects stay with that fight
   }
@@ -54,19 +70,19 @@ const lobbyScene = (() => {
     const kind = wanted();
     if (kind !== on) { if (on) stop(); if (!kind) return; start(kind); }
     if (!kind) return;
-    const L = look_(kind);
+    const L = CONFIG.VISUALS.lobbyScene, S = MENU_SCENES[SCENE_OF[kind]], p = S.party, C = S.camera;
     clock += dt; since += dt;
     if (since < 1 / L.fps) return;   // the menus idle for minutes: a slow drift needs few frames
     const step = Math.min(since, 0.25); since = 0;
-    fit(kind === 'rush' && multiplayer.panelOpen ? Math.max(1, Math.min(L.slots.length, multiplayer.partySize)) : 1, L);
+    fit(kind === 'rush' && multiplayer.panelOpen ? Math.max(1, Math.min(p.slots.length, multiplayer.partySize)) : 1, S);
     const t = performance.now() / 1000;
-    const a = L.facing + (reducedMotion() ? 0 : Math.sin(clock * Math.PI * 2 / L.drift.period) * L.drift.angle);
-    const shift = innerWidth > innerHeight ? L.shift : 0, sx = Math.cos(a) * shift, sz = -Math.sin(a) * shift;   // the camera steps left: the figures stand right
-    look.set(L.at[0] + sx, L.lookHeight, L.at[1] + sz);
-    camera.position.set(L.at[0] - Math.sin(a) * L.distance + sx, L.height, L.at[1] - Math.cos(a) * L.distance + sz);
+    const a = p.facing + (reducedMotion() ? 0 : Math.sin(clock * Math.PI * 2 / C.drift.period) * C.drift.angle);
+    const shift = innerWidth > innerHeight ? C.shift : 0, sx = Math.cos(a) * shift, sz = -Math.sin(a) * shift;   // the camera steps left: the figures stand right
+    look.set(p.at[0] + sx, p.floor + C.lookHeight, p.at[1] + sz);
+    camera.position.set(p.at[0] - Math.sin(a) * C.distance + sx, p.floor + C.height, p.at[1] - Math.cos(a) * C.distance + sz);
     for (const b of bodies) {
       b.stateTime += step;
-      b.rig.place(b.x, L.floor || 0, b.z, b.yaw, 0);
+      b.rig.place(b.x, p.floor, b.z, b.yaw, 0);
       b.pose(b.stateTime, { t: t + b.lobbySeed, dt: step, yaw: b.yaw, px: camera.position.x, pz: camera.position.z });
     }
     if (camera.fov !== CONFIG.camera.fov) { camera.fov = CONFIG.camera.fov; camera.updateProjectionMatrix(); }
@@ -78,5 +94,11 @@ const lobbyScene = (() => {
     }
     visuals.render(Game, t, step);
   }
-  return { frame, wanted, get active() { return !!on; }, get kind() { return on; }, get bodies() { return bodies.length; } };
+  // Drop the scenes' stages and bodies, so the next frame builds them again from their ids (a model or look changed).
+  function rebuild() {
+    defs = {}; gen++;
+    if (on) { const kind = on; stop(); start(kind); }
+  }
+  return { frame, wanted, rebuild, get active() { return !!on; }, get kind() { return on; }, get bodies() { return bodies.length; },
+           get model() { return bodies.length ? model : null; }, get scene() { return on && SCENE_OF[on]; } };
 })();

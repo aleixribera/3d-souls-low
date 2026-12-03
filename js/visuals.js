@@ -1445,7 +1445,7 @@ const visuals = (() => {
       const geo = mergeGeometries(geos);
       geos.forEach(g => g.dispose());
       if (!geo) continue;
-      for (const o of list) { o.parent.remove(o); o.geometry.dispose(); }
+      for (const o of list) { o.parent.remove(o); if (!o.geometry.userData.shared) o.geometry.dispose(); }
       merged.push(new THREE.Mesh(geo, mat));
     }
     for (const m of merged) G.add(m);
@@ -1467,7 +1467,7 @@ const visuals = (() => {
       const geo = mergeGeometries(geos);
       geos.forEach(q => q.dispose());
       if (!geo) continue;
-      for (const o of list) { g.remove(o); o.geometry.dispose(); }
+      for (const o of list) { g.remove(o); if (!o.geometry.userData.shared) o.geometry.dispose(); }
       g.add(new THREE.Mesh(geo, mat));
     }
   }
@@ -1581,7 +1581,7 @@ const visuals = (() => {
       for (const b of d.bonfires || []) st.bonfires.push(dressBonfire(G, b, pools));
       if (d.layout === 'hall') dressHall(G, d, rnd, pools);
       else if (d.layout === 'rooms') dressRooms(G, d, rnd, pools);
-      else dressArena(G, d, rnd);
+      else if (d.layout !== 'menu') dressArena(G, d, rnd);   // a menu's scene (js/lobby-scene.js) is dressed by its own pieces
       // Room levels: the sky, distant ruins and grass belong to open rooms, so a level without any shows none.
       const rooms = d.layout === 'rooms', open = rooms ? terrainFor(d).regions.filter(R => R.kind === 'room' && R.open) : [];
       camera.far = VIS.farPlane; camera.updateProjectionMatrix();

@@ -50,20 +50,25 @@ const rush = 'calling/' + C.calling.id, weekly = 'calling/' + C.weekly.id, adven
     assert.equal(await a.evaluate(() => document.activeElement.id), 'lobbyStart', 'focus lands on Start when the lobby opens');
     await a.locator('#lobbyMore').click(); await a.locator('#lobbyHelp').click(); await a.locator('#lobbyControlsClose').click(); await a.locator('#lobbyMoreClose').click();   // Controls lives under More (PLAN S2b)
     assert.equal(await a.locator('#lobbyStart.pad-selected').count(), 0, 'a click takes the focus ring off Start');
-    // v7.63.0: the mode is a visible list mirroring the select; Start has the focus. Boss Rush has no settings (endless, pass 65).
-    assert.deepEqual(await a.locator('#lobbyModes .ui-row').evaluateAll(rows => rows.map(r => r.dataset.mode)), adventures, 'one row per mode');
-    assert.equal(await a.locator('#lobbyModes .ui-row[aria-pressed=true]').textContent(), 'Boss Rush');
+    // PLAN S2b (pass 222): the mode is one visible row mirroring the select (four choices at most); Start has the focus.
+    assert.equal(await a.locator('#lobbyModes .ui-row').count(), 1, 'one mode row');
+    assert.equal(await a.locator('#lobbyModes .lobby-mode .n').textContent(), 'Boss Rush');
     await navigate(a, 'lobbyStart');
     assert.match(await a.locator('#lobbyPadHint').textContent(), /D-pad.*Move.*✕.*Select/, 'hints follow the controller');
     assert.equal(await a.locator('#lobbyLeave .ui-key').textContent(), '◯', "Back's key sits on Leave lobby");
     await pad(a, 12);
-    assert.match(await a.evaluate(() => document.activeElement.dataset.padKey || ''), /^mode\//, 'up from Start reaches the mode list');
-    await navigate(a, 'mode/' + weekly); await pad(a, 0);
-    assert.equal(await a.locator('#lobbyAdventure').inputValue(), weekly, 'A picks the focused mode');
-    await navigate(a, 'mode/' + rush); await pad(a, 13, undefined, true);
-    assert.notEqual(await a.evaluate(() => document.activeElement.dataset.padKey), 'mode/' + weekly, 'held D-pad moves on past the next row');
+    assert.equal(await a.evaluate(() => document.activeElement.dataset.padKey || ''), 'mode', 'up from Start reaches the mode');
+    await pad(a, 0);
+    assert.equal(await a.locator('#lobbyAdventure').inputValue(), weekly, 'A steps to the next mode');
+    assert.equal(await a.locator('#lobbyModes .lobby-mode .n').textContent(), 'Weekly Run', 'the row names it');
+    await pad(a, 15);
+    assert.equal(await a.locator('#lobbyAdventure').inputValue(), rush, 'right steps the mode too');
+    assert.equal(await a.evaluate(() => document.activeElement.dataset.padKey), 'mode', 'and the focus stays on it');
+    await pad(a, 0);
+    await pad(a, 13);
+    assert.notEqual(await a.evaluate(() => document.activeElement.dataset.padKey), 'mode', 'down moves on');
     assert.equal(await a.locator('#lobbyAdventure').inputValue(), weekly, 'moving never changes the mode');
-    await navigate(a, 'mode/' + weekly);
+    await navigate(a, 'mode');
     await pad(a, null, [0, 1, 0, 0]);
     assert.equal(await a.evaluate(() => document.activeElement.id), 'lobbyStart', 'left stick moves focus');
     // The name and its pad keyboard are their own ask now (tests/name-browser.cjs).
@@ -79,7 +84,7 @@ const rush = 'calling/' + C.calling.id, weekly = 'calling/' + C.weekly.id, adven
     await pad(a, 0);
     await b.waitForFunction(() => multiplayer.info.self === multiplayer.info.leader);
     assert.ok(await a.evaluate(() => !!document.activeElement.offsetParent), 'leadership changes never leave focus in hidden controls');
-    await navigate(b, 'mode/' + weekly); await pad(b, 0);
+    await navigate(b, 'mode'); if (await b.locator('#lobbyAdventure').inputValue() !== weekly) await pad(b, 0);
     assert.equal(await b.locator('#lobbyAdventure').inputValue(), weekly);
     assert.deepEqual(await b.locator('#lobbyAdventure option').evaluateAll(options => options.map(o => o.value)), adventures);
     await navigate(b, 'lobbyStart'); await pad(b, 0);

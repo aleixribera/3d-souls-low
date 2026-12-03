@@ -94,6 +94,7 @@ const multiplayer = (() => {
     #publicLobby .lobby-more-list{display:flex;flex-direction:column;gap:2px}
     #publicLobby h2{margin:0}
     #lobbyModes{display:flex;flex-direction:column;gap:2px}
+    #publicLobby .lobby-mode{justify-content:space-between;gap:16px}#publicLobby .lobby-mode .lobby-mode-step{color:var(--ui-muted);font:400 24px/1 var(--ui-text);letter-spacing:6px}
     #publicLobby .lobby-summary{margin:10px 0 0;padding-left:16px;color:var(--ui-muted);line-height:1.5;min-height:3em}
     #publicLobby .lobby-primary{position:sticky;bottom:0;z-index:1;display:flex;flex-direction:column;gap:10px;margin-top:12px;padding:12px 0;background:#080a0c}
     #publicLobby[data-running=true] #lobbyStart{background:transparent;color:var(--ui-ink);border:1px solid var(--ui-line);min-height:44px;font-weight:500}
@@ -572,7 +573,7 @@ const multiplayer = (() => {
       return document.activeElement;
     }
     const preferred = [el('lobbyResume'), el('lobbyGuestResume'), el('lobbyStart'), el('lobbyRetry'), el('lobbyPrivate'),
-      el('lobbyModes').querySelector('[aria-pressed=true]'), el('lobbyLeave')].find(node => controls.includes(node));
+      el('lobbyModes').querySelector('.lobby-mode'), el('lobbyLeave')].find(node => controls.includes(node));
     const next = preferred || controls[0]; focusLobbyControl(next); return next;
   }
   // The keys for the device used last: Back's key sits on the button it presses (Return to game, Close or Leave lobby),
@@ -936,9 +937,14 @@ const multiplayer = (() => {
     fill(el('lobbyBoardKills'), Array.isArray(board.kills) ? board.kills : [], 'No kills yet this week.',
       k => [[ArenaNet.own(ENEMY_BY_ID, k.boss)?.name || k.boss, 'board-main'], [names(k), 'board-names'], [runClock(seconds(k.time)), 'board-time']]);
   }
+  function stepMode(d) {
+    const select = el('lobbyAdventure'), n = select.options.length;
+    if (!n) return;
+    select.selectedIndex = (select.selectedIndex + d + n) % n; select.dispatchEvent(new Event('change', { bubbles: true }));
+  }
   function adventureSummary() {
-    const value = el('lobbyAdventure').value;
-    for (const button of el('lobbyModes').children) button.setAttribute('aria-pressed', String(button.dataset.mode === value));
+    const select = el('lobbyAdventure'), row = el('lobbyModes').querySelector('.lobby-mode'), name = select.selectedOptions[0]?.textContent || '';
+    if (row) { row.dataset.mode = select.value; row.querySelector('.n').textContent = name; row.setAttribute('aria-label', `Mode: ${name}. Change mode`); }
     el('lobbyAdventureSummary').textContent = weeklyChosen() ? 'Boss Rush with this week\'s bosses, modifiers and abilities, the same for everyone.'
       : `Boss after boss until everyone falls, faster every fight. Every ${CONFIG.endless.crowned}th is a stronger, Crowned boss.`;
   }
@@ -1039,12 +1045,13 @@ const multiplayer = (() => {
       el('lobbyModes').textContent = '';
       for (const entry of modes) {
         const option = document.createElement('option'); option.value = `${entry.kind}/${entry.id}`; option.textContent = entry.name; select.appendChild(option);
-        // The visible list: one row per mode, mirroring the select.
-        const row = document.createElement('button'); row.type = 'button'; row.className = 'ui-row'; row.textContent = entry.name;
-        row.dataset.mode = option.value; row.dataset.padKey = 'mode/' + option.value;
-        row.onclick = () => { if (select.value !== option.value) { select.value = option.value; select.dispatchEvent(new Event('change', { bubbles: true })); } };
-        el('lobbyModes').appendChild(row);
       }
+      // The visible mode (PLAN S2b: four choices at most): one row, mirroring the select, that steps to the next mode on a
+      // click (or A), and either way on left and right.
+      const row = document.createElement('button'); row.type = 'button'; row.className = 'ui-row lobby-mode'; row.dataset.padKey = 'mode';
+      row.innerHTML = '<span class="n"></span><span class="lobby-mode-step" aria-hidden="true">‹ ›</span>';
+      row.onclick = () => stepMode(1);
+      el('lobbyModes').appendChild(row);
       select.value = `calling/${C.calling.id}`;
       el('lobbyStatus').textContent = ''; updateRoster();
       if (!panel.classList.contains('hidden')) focusLobbyControl(ensureLobbyFocus(true));   // joined: focus moves from Leave to Start
@@ -1424,6 +1431,7 @@ const multiplayer = (() => {
   function lobbyMove(direction) {
     const focus = ensureLobbyFocus(), controls = lobbyControls();
     if (!focus) return;
+    if (focus.classList.contains('lobby-mode') && (direction === 'left' || direction === 'right')) { stepMode(direction === 'left' ? -1 : 1); events.emit('menuMove'); return; }
     const current = controls.indexOf(focus), step = direction === 'up' || direction === 'left' ? -1 : 1;
     focusLobbyControl(controls[(current + step + controls.length) % controls.length]);
   }

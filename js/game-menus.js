@@ -77,7 +77,7 @@ Object.assign(Game, {
       main: { title: 'Combat Arena 3D', sub: '', layout: 'title', focus: 0, items: [
         { ...this.titleLobby(), size: 'mode', lead: true, online: true, name: 'Boss Rush', go: () => sparring.before(() => multiplayer.join()) },
         CONFIG.storyRun.onTitle ? { name: 'Story', size: 'mode', line: 'Boss after boss, each in the place it rules.', go: () => storyRun.open(this, 'main') }   // the Story frame (S4 turns it on)
-          : { name: 'Story', size: 'mode', line: S.main[0].line, go: S.main[0].newGame ? () => this.showMenu('storyPick') : S.main[0].go },
+          : { name: 'Story', size: 'mode', line: S.main[0].line, go: () => this.showMenu('storyPick') },   // Story's own menu, as Boss Rush has its lobby
         { name: 'Practice', size: 'mode', line: 'Any enemy, boss or level, straight away.', go: () => this.showMenu('practice') },
         { name: 'More', size: 'mode', line: '', go: () => this.showMenu('more') },
         ...(DEV ? [{ name: 'Test Grounds', size: 'foot', go: () => this.showMenu('tests') }] : []),
@@ -93,9 +93,12 @@ Object.assign(Game, {
         { name: 'Controls', desc: '', go: () => { this.controlsFrom = 'main'; this.menuHome = 'more'; this.showMenu('controls'); } },
         { name: 'Changelog', desc: '', go: () => this.showMenu('changelog') },
         { name: 'Back', desc: '', cue: 'menuBack', go: () => this.showMenu('main') }] },
-      storyPick: { title: 'Story', back: 'main', items: [
-        { name: 'Continue', desc: S.main[0].line, go: S.main[0].go },
-        { name: 'New game', desc: '', go: S.main[0].newGame || (() => {}) },
+      // The Story menu (PLAN S2b), the mirror of Boss Rush's lobby: you on the dock by your ship (js/lobby-scene.js), one
+      // primary action (Continue or Begin) heading the low column, New game under it only with a save, Back in the
+      // footer, and the party beside the column where the lobby has it (friends join Story with PLAN S7).
+      storyPick: { title: 'Story', layout: 'mode', party: true, back: 'main', items: [
+        { name: S.main[0].start, primary: true, desc: S.main[0].line, go: S.main[0].go },
+        ...(S.main[0].newGame ? [{ name: 'New game', desc: '', go: S.main[0].newGame }] : []),
         { name: 'Back', desc: '', cue: 'menuBack', go: () => this.showMenu('main') }] },
       tests: { title: 'Test grounds', back: 'main',
         items: [{ name: 'Story (new frame)', desc: 'The Story frame on its greybox: checkpoints, the result, the doors, cutscenes.', go: () => storyRun.open(this, 'tests') },
@@ -300,6 +303,7 @@ Object.assign(Game, {
         : at === 'foot' ? $('menuFootActions') : at === 'side' ? $('menuSide') : list).appendChild(b);
       this.menuButtons.push(b);
     });
+    this.menuParty(!!s.party);
     if (layout === 'pause') { this.pauseKey = null; this.tickPause(); }
     this.showMenuHint();   // draws the Controls screen's list too
     if (!keepSelection) this.menuTouched = false;
@@ -307,6 +311,15 @@ Object.assign(Game, {
     if (layout === 'options') this.chooseCategory(this.optionsCategory);
     this.select(keepSelection ? this.selected : s.focus ?? Math.max(0, s.items.findIndex(it => !it.disabled)), true);
     if (screen === 'main' && typeof multiplayer !== 'undefined') multiplayer.peek();   // who is online right now
+  },
+  // A mode menu's party (PLAN S2b): the lobby's panel mirrored beside the low column, its heading and your row.
+  // Story is played alone until friends can join it (PLAN S7), so it lists you alone.
+  menuParty(show) {
+    const box = $('menuParty'); box.hidden = !show; box.textContent = '';
+    if (!show) return;
+    box.innerHTML = '<div class="party-head"><h2>Party</h2></div><div class="party-row" data-self="true"><span class="party-name"></span><span class="party-role">Leader</span></div>';
+    const name = typeof progress !== 'undefined' && progress.name;
+    box.querySelector('.party-name').textContent = `${name || 'You'} (you)`;
   },
   // Where an entry sits off the title: Back (and any `size: 'foot'` entry) in the footer, Options' settings beside their
   // categories, everything else in the list.

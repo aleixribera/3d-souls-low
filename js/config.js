@@ -190,10 +190,10 @@ const CONFIG = {
   hazards: { tick: 0.5 },
   // The arena kit (PLAN S3, js/arena-kit.js): walls closing in slide over `close` s unless a shift says; the view's colours.
   // Pass 211: props (r m, kicked at `kick` m/s, slowing by `drag`, still under `stop`, striking at `hitSpeed` or more for
-  // `damage`, back `back` s after breaking), pads (`r` m, `rest` s between throws), traps (`warn` s), ropes (ridden at
+  // `damage`, back `back` s after breaking; drawn as the 'barrel' prop, its look built `lookR` m round), pads (`r` m, `rest` s between throws), traps (`warn` s), ropes (ridden at
   // `speed` m/s, hanging `hang` m under).
   arenaKit: { close: 4, resync: 0.25,
-    props: { r: 0.55, kick: 16, drag: 1.4, stop: 0.6, bounce: 0.5, hitSpeed: 4, damage: 90, back: 6 },
+    props: { r: 0.55, lookR: 0.4, kick: 16, drag: 1.4, stop: 0.6, bounce: 0.5, hitSpeed: 4, damage: 90, back: 6 },
     pads: { r: 1.1, rest: 0.6 }, traps: { warn: 0.8 }, ropes: { r: 1.1, speed: 8, hang: 1.9 }, knock: 4,   // knock: a kit blow's shove on a foe
     view: { warn: 0xffd23a, fire: 0xff5a1f, ink: 0x1a1210, wall: 0x1f8f8a, pulse: 1.5, wallH: 1.3, wallT: 0.7,
             prop: 0xc8641e, band: 0x2a1c14, pad: 0x26c6e8, plate: 0x6a2a2a, spike: 0xe8e2d0, belt: 0x3a3f4a, stripe: 0xffd23a,
@@ -716,18 +716,9 @@ const CONFIG = {
     // Reduced motion (the Camera motion option off, or the OS asking for less motion): full-screen flash and hurt pulses
     // are scaled to these shares (a subtle cue stays), refraction shockwaves stop and the lightning flash is capped here.
     reducedMotion: { flash: 0.3, hurt: 0.45, lightning: 0.35 },
-    // The lobby's scene (js/lobby-scene.js): the party in the duel arena, drawn at `fps` behind the lobby on screens at least
-    // `minWidth` px wide (narrower, its columns leave no room between them). The camera stands `distance` m from `at` (x, z)
-    // towards `facing` (rad, 0 = +z; the sunset behind the party), `height` m up, looking at `lookHeight`, and swings round
-    // by up to `drift.angle` rad over `drift.period` s. `slots`: each wanderer's place, m (to the camera's right, away
-    // from it), you first, each turned `turn` rad off facing the camera, alternately.
-    // The menus' scene (js/lobby-scene.js): the lobby, the title and the Story menu (PLAN S2b). `shift` (m) moves the
-    // camera left on a landscape screen so the figures stand clear of the menu; `story` overrides for the Story menu:
-    // Corvel's street (the Burning Town until S4's level), the wanderer facing the camera with the town behind him.
-    lobbyScene: { fps: 30, minWidth: 0, at: [-1, -1], facing: -2.19, distance: 6.2, height: 1.55, lookHeight: 1.05, shift: 1.7,
-                  slots: [[0, 0], [-1.3, 0.9], [1.3, 0.9], [-2.4, 1.9], [2.4, 1.9], [0, 2.4]], turn: 0.25,
-                  drift: { angle: 0.1, period: 40 },
-                  story: { level: 'burning-town', at: [44, 0], facing: 1.571, distance: 5.2, height: 1.6, lookHeight: 1.2, shift: 1.5 } },
+    // The menus' scene (js/lobby-scene.js; what stands in it: js/data/menu-scenes.js), drawn at `fps` behind the title,
+    // Boss Rush's lobby and the Story menu on screens at least `minWidth` px wide.
+    lobbyScene: { fps: 30, minWidth: 0 },
     // The one frame clock of drawn effects (js/effect-slots.js): the render delta capped at `maxDt` s (a test's hand-stepped
     // frame is one fixed step), slowed to `hitstop` of itself through a blow's hit-pause.
     effectClock: { maxDt: 0.1, hitstop: 0.12 },

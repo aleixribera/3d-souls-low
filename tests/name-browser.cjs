@@ -41,7 +41,7 @@ const { createServer } = require('../server/index.cjs');
     assert.equal(await a.evaluate(() => progress.name), '', 'empty storage: no name yet');
 
     // Solo never asks: Story starts straight away.
-    await a.evaluate(() => Game.menuItems.find(it => it.name === 'Story').go());
+    await a.evaluate(() => { Game.menuItems.find(it => it.name === 'Story').go(); Game.confirm(); });   // Story's menu, then its main action (PLAN S2b)
     await a.waitForFunction(() => Game.mode === 'play' && Game.loading <= 0, null, { timeout: 90000 });
     assert.equal(await asking(a), false, 'Story never asks for a name');
     await a.evaluate(() => Game.showMenu('main'));

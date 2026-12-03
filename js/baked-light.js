@@ -107,6 +107,7 @@ uniform float bkMoonOn, bkGain;
       }
       return { boxes, x0: -2, x1: L.length + 2, z0: -zMax, z1: zMax, y0: -1, y1: wh + 1 };
     }
+    if (def.layout === 'menu') return { boxes: [], x0: -16, x1: 16, z0: -24, z1: 16, y0: -2, y1: 18 };   // a menu's scene (js/lobby-scene.js): open sky round the party
     const A = def, t = A.wallThickness || 1, h = A.wallHeight || 6;   // arena: a walled yard under the sky
     return { boxes: [{ x0: -A.halfX - 8, x1: A.halfX + 8, y0: -2, y1: 0, z0: -A.halfZ - 8, z1: A.halfZ + 8 },
       { x0: -A.halfX - t, x1: -A.halfX, y0: 0, y1: h, z0: -A.halfZ - t, z1: A.halfZ + t }, { x0: A.halfX, x1: A.halfX + t, y0: 0, y1: h, z0: -A.halfZ - t, z1: A.halfZ + t },

@@ -978,6 +978,19 @@ function validateData({ visual = true } = {}) {
     if ('edge' in W) need(W.edge && tri3(W.edge.size) && tri3(W.edge.at), `Weapon "${id}": edge needs size [w, h, d] and at [x, y, z].`);
   }
   if (PLAYER_DEF.look.model) need(PLAYER_DEF.look.model in MODEL_DEFS, `Player: unknown model "${PLAYER_DEF.look.model}".`);
+  // The menus' scenes (PLAN S2b, js/data/menu-scenes.js): every piece a prop with a look, the party's slots and camera.
+  if (typeof MENU_SCENES !== 'undefined') for (const [name, S] of Object.entries(MENU_SCENES)) {
+    const tag = `Menu scene "${name}"`, num = v => typeof v === 'number' && Number.isFinite(v);
+    need(S && Array.isArray(S.pieces) && S.pieces.length, `${tag}: pieces must be a list of props.`);
+    for (const P of S && Array.isArray(S.pieces) ? S.pieces : []) {
+      need(P && typeof P.prop === 'string' && (!visual || (typeof PROP_LOOKS !== 'undefined' && P.prop in PROP_LOOKS)), `${tag}: unknown prop "${P && P.prop}".`);
+      for (const k of ['x', 'y', 'z', 'yaw', 'scale']) if (P && k in P) need(num(P[k]), `${tag} piece "${P.prop}": ${k} must be a number.`);
+    }
+    const p = S && S.party, C = S && S.camera;
+    need(p && Array.isArray(p.at) && p.at.length === 2 && p.at.every(num) && num(p.floor) && num(p.facing) && num(p.turn), `${tag}: party needs at [x, z], floor, facing and turn.`);
+    need(p && Array.isArray(p.slots) && p.slots.length >= 1 && p.slots.every(s => Array.isArray(s) && s.length === 2 && s.every(num)), `${tag}: party slots must be [side, back] pairs, at least one.`);
+    need(C && ['distance', 'height', 'lookHeight', 'shift'].every(k => num(C[k])) && C.drift && num(C.drift.angle) && C.drift.period > 0, `${tag}: camera needs distance, height, lookHeight, shift and drift { angle, period }.`);
+  }
   need(PLAYER_DEF.look.drawScale === undefined || (Number.isFinite(PLAYER_DEF.look.drawScale) && PLAYER_DEF.look.drawScale >= 0.8 && PLAYER_DEF.look.drawScale <= 1.4),
     'Player: look.drawScale (drawing only) must be a number from 0.8 to 1.4.');
   need(PLAYER_DEF.look.weapon in WEAPONS, `Player: unknown weapon "${PLAYER_DEF.look.weapon}".`);

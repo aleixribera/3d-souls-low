@@ -63,14 +63,14 @@ const { config: C } = require('../js/net-protocol.js');
     await a.locator('#lobbyMore').click(); await a.locator('#lobbyOptions').click(); await a.keyboard.press('Escape');
     assert.equal(await a.locator('#publicLobby').isVisible(), true, 'Options Escape also returns to lobby');
     await a.locator('#lobbyLeave').focus(); await a.keyboard.press('Tab');   // the footer's last control
-    assert.equal(await a.evaluate(() => document.activeElement.dataset.padKey), 'mode/calling/' + C.calling.id, 'Tab wraps inside the dialog');
+    assert.equal(await a.evaluate(() => document.activeElement.dataset.padKey), 'mode', 'Tab wraps inside the dialog');
     await a.keyboard.press('Shift+Tab');
     assert.equal(await a.evaluate(() => document.activeElement.id), 'lobbyLeave');
     await a.evaluate(() => document.activeElement.blur()); await a.keyboard.press('Shift+Tab');
     assert.equal(await a.evaluate(() => document.activeElement.id), 'lobbyLeave', 'backward Tab enters at the last control when focus was lost');
     // v7.63.0: the arrow keys move like the controller.
     await a.locator('#lobbyStart').focus(); await a.keyboard.press('ArrowUp');
-    assert.match(await a.evaluate(() => document.activeElement.dataset.padKey || ''), /^mode\//, 'arrow up from Start reaches the mode list');
+    assert.equal(await a.evaluate(() => document.activeElement.dataset.padKey || ''), 'mode', 'arrow up from Start reaches the mode');
     assert.match(await a.locator('#lobbyPadHint').textContent(), /Move.*Enter.*Select/, 'keyboard hints');
     assert.equal(await a.locator('#lobbyLeave .ui-key').textContent(), 'Esc', "Back's key sits on Leave lobby");
     const b = await player('Ember');
