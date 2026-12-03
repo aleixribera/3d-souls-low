@@ -77,7 +77,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Broken
 
-- CI green (pass 251, v7.269.0).
+- CI green (pass 258, v7.278.0).
 - Not in CI: `lobby-polish-browser` (flaky), `experience-browser` (320x568). `tests/revive.cjs` flaky once (pass 164).
 
 ## Needs Aleix
