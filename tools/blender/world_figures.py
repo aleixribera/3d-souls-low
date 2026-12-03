@@ -245,7 +245,7 @@ class Fig:
         J0 = joints(P); s = J0['s']; fat = P.get('fat', 0.0)
         xs = [abs(J0[k][q][0]) for k in ('wr', 'el', 'sh') for q in ('r', 'l')]
         x = max(xs) + 0.14 * s + wide * s; y0 = 0.3 * s + 0.12 * fat * s + wide * s
-        lo = (-x, -y0 - 0.08 * fat * s, -0.005); hi = (x, y0 + 0.06 * s, J0['hz'] + 1.6 * J0['hu'] + extra_up * s)
+        lo = (-x, -y0 - 0.08 * fat * s, -0.005); hi = (x, y0 + 0.06 * s, J0['hz'] + 2.1 * J0['hu'] + extra_up * s)   # room for hair locks above the crown
         self.g = Grid(lo, hi, VOX * s); self.F = {k: Field(self.g, k) for k in ('skin', 'eye', 'dark')}
         self.J = figure(self.F, P); keep(self.F['skin'], (0, 0, 0), (0, 0, 1))
         self.B = bases(self.g, self.J); self.P = P
@@ -332,13 +332,13 @@ CAST = [
 
 # ---- render --------------------------------------------------------------------------------------------------------
 def render_dir(subject, i, label, fn, h):
-    SB.clear(); t0 = time.time(); fn()
+    SB.clear(); SB.OPEN[0] = 0; t0 = time.time(); fn()
     obs = [o for o in bpy.context.scene.collection.objects if o.type == 'MESH']; lo, hi = SB.bbox(obs)
     r = max(hi.x - lo.x, hi.y - lo.y) * 0.6 + 0.25
     revolve('ground', [(0, 0), (r * 0.98, 0), (r, -0.01), (r, -0.04)], c=((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, 0), seg=64, subd=0)
+    assert SB.OPEN[0] == 0, f'{subject}-{"ABC"[i]}: {SB.OPEN[0]} open or mis-wound edges'
     SB.frame_cam(obs, W, H, yaw=25)
     f = os.path.join(OUT, f'{subject}-{"ABC"[i]}.png'); SB.render(f)
-    assert SB.OPEN[0] == 0, f'{subject}-{"ABC"[i]}: {SB.OPEN[0]} open edges'
     print('RENDERED', f, f'{time.time() - t0:.1f}s', 'faces', sum(len(o.data.polygons) for o in obs), flush=True)
     return dict(subject=subject, dir='ABC'[i], label=label, h=h, file=os.path.relpath(f, ROOT).replace(os.sep, '/'))
 
@@ -359,7 +359,8 @@ PICKS = {
 def render_look(subject, size=(900, 1200)):
     import sdf_look as LK
     d, line, pal = PICKS[subject]; fn = [x for c in CAST if c[0] == subject for x in c[2]]['ABC'.index(d)][1]
-    SB.clear(); fn()
+    SB.clear(); SB.OPEN[0] = 0; fn()
+    assert SB.OPEN[0] == 0, f'{subject}-{d}: {SB.OPEN[0]} open or mis-wound edges'
     obs = [o for o in bpy.context.scene.collection.objects if o.type == 'MESH']; lo, hi = SB.bbox(obs)
     r = max(hi.x - lo.x, hi.y - lo.y) * 0.6 + 0.25
     revolve('ground', [(0, 0), (r * 0.98, 0), (r, -0.01), (r, -0.04)], c=((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, 0), seg=64, subd=0)

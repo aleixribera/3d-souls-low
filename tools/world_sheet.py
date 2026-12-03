@@ -1,4 +1,4 @@
-# Lays out the world block-outs (tools/blender/world_blockouts.py) as one sheet per subject:
+# Lays out the world block-outs (tools/blender/world_figures.py) as one sheet per subject:
 #   python tools/world_sheet.py            -> docs/story/world/blockouts/<nn>-<subject>.png
 # Each sheet: the subject's title, then its 2-3 directions side by side, each with its letter, height and one line.
 import json, os, sys

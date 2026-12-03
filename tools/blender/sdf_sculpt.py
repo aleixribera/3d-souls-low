@@ -177,7 +177,7 @@ class Field:
         sl = self.g.slices(box)
         if sl is not None: self.a[sl] += fn(*self.g.coords(sl)).astype(F32)
         return self
-    def merge(self, other, k=0.0, op='add', where=None):
+    def merge(self, other, k=0.0, op='add'):
         b = other.a if isinstance(other, Field) else other
         if op == 'add': self.a = smin(self.a, b, k).astype(F32)
         elif op == 'sub': self.a = smax(self.a, -b, k).astype(F32)

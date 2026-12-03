@@ -8,16 +8,18 @@ from sdf_sculpt import mesh_field
 ROLE = {'skin': 0.82, 'cloth': 0.50, 'cloth2': 0.68, 'dark': 0.24, 'metal': 0.86, 'glow': 0.98, 'wood': 0.40,
         'ghost': 0.90, 'ground': 0.60, 'eye': 0.93, 'leather': 0.33, 'hair': 0.2}
 
-OPEN = [0]   # edges not shared by exactly two faces, over every mesh made (checked by world_figures.py)
+OPEN = [0]   # edges not walked exactly once each way, over the meshes since the last reset (world_figures.py checks it)
 
 def to_object(field, role=None, smooth_iter=2):
     m = mesh_field(field)
     if m is None: return None
     pts, quads = m; role = role or field.name
-    # invariant: a closed surface, every edge shared by exactly two faces (no holes, nothing inside out below)
-    e = np.sort(np.stack([quads, np.roll(quads, -1, 1)], -1).reshape(-1, 2), 1)
-    _, cnt = np.unique(e[:, 0].astype(np.int64) * (len(pts) + 1) + e[:, 1], return_counts=True)
-    OPEN[0] += int((cnt != 2).sum())
+    # invariant: a closed, consistently wound surface: every edge is walked once each way by its two faces (no holes,
+    # no patch facing the wrong way); with a positive volume below, every face points out
+    d = np.stack([quads, np.roll(quads, -1, 1)], -1).reshape(-1, 2).astype(np.int64); n = len(pts) + 1
+    fw, back = d[:, 0] * n + d[:, 1], d[:, 1] * n + d[:, 0]
+    u, cnt = np.unique(fw, return_counts=True)
+    OPEN[0] += int((cnt != 1).sum()) + int((~np.isin(back, u)).sum())
     me = bpy.data.meshes.new(field.name)
     me.vertices.add(len(pts)); me.vertices.foreach_set('co', pts.astype(np.float32).ravel())
     me.loops.add(quads.size); me.loops.foreach_set('vertex_index', quads.astype(np.int32)[:, ::-1].ravel())
