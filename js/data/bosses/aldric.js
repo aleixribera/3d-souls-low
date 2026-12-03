@@ -133,7 +133,7 @@ MODEL_DEFS.varn = {
     armR: [-1.6, 0, 0.05], elbowR: [-0.15, 0, 0], haft: [-0.9, 2.9, 3.14], armL: [-1.55, 0, -0.05], elbowL: [-0.2, 0, 0] };
   // Pass 130 (tools/body-check.cjs): every follow-through below carries the body on past its strike (on round, or bent
   // further over) instead of stopping dead on the strike's pose, the judges' "only the weapon travels".
-  const pommelledOn = { ...pommelled, crouch: 0.28, lean: 0.42, spin: [0, 0.15, 0], chest: [0.28, 0.08, 0] };
+  const pommelledOn = { ...pommelled, crouch: 0.28, lean: 0.37, spin: [0, 0.15, 0], chest: [0.25, 0.08, 0] };
   ATTACK_POSES.aldricTurningKey = { ease: cut, lag: { weapon: 0.08 },
     hits: [{ windup: shouldered, strike: sweptR, follow: sweptROn, via: sweepVia },
       { windup: turned, strike: keyBack, follow: { ...keyBack, spin: [0, 0.55, 0], haft: [0.3, 0.4, 1.57] } },
@@ -157,17 +157,20 @@ MODEL_DEFS.varn = {
   // fists up at his right ear; held, as long as he likes; brought over and straight down ahead.
   const yoke = { crouch: 0.1, lean: -0.15, legL: [-0.4, 0, 0], legR: [0.45, 0, 0], spin: [0, -0.35, 0], chest: [-0.25, -0.2, 0], neck: [-0.05, 0.15, 0], head: [-0.05, 0.2, 0],
     armR: [-2.6, 0, -0.6], elbowR: [-1.7, 0, 0], haft: [-0.15, 2.3, 4.71], armL: [-2.6, 0, 0.2], elbowL: [-1.6, 0, 0] };
-  const fell = { crouch: 0.26, lean: 0.38, legL: [-0.95, 0, 0], kneeL: [0.45, 0, 0], legR: [0.65, 0, 0], kneeR: [0.2, 0, 0], chest: [0.4, 0, 0], neck: [-0.2, 0, 0], head: [-0.3, 0, 0],
+  const fell = { crouch: 0.26, lean: 0.24, legL: [-0.95, 0, 0], kneeL: [0.45, 0, 0], legR: [0.65, 0, 0], kneeR: [0.2, 0, 0], chest: [0.34, 0, 0], neck: [-0.2, 0, 0], head: [-0.3, 0, 0],
     armR: [-1.35, 0, 0.1], elbowR: [0, 0, 0], haft: [0.95, 0.05, 3.14], armL: [-1.3, 0, -0.05], elbowL: [-0.1, 0, 0] };
-  const fellOn = { ...fell, crouch: 0.3, lean: 0.44, chest: [0.46, 0, 0], armR: [-1.15, 0, 0.1], haft: [1.15, 0.05, 3.14] };
+  const fellOn = { ...fell, crouch: 0.3, lean: 0.26, chest: [0.38, 0, 0], armR: [-1.15, 0, 0.1], haft: [1.15, 0.05, 3.14] };
   ATTACK_POSES.aldricSentence = { ease: heavy, lag: { weapon: 0.1 }, hits: [{ windup: yoke, strike: fell, follow: fellOn }] };
 
   // Shackle Lunge: drawn back level at his right hip, point at you, his weight back; he runs it through you.
+  // (pass 223) No blow of his leans him more than about 50 degrees from upright, hips to head (tools/rush-clip.cjs PROBE `tilt`,
+  // the in-page "tipped on his side"): the thrust, the ram, the Sentence's fall, the pommel and the leap's crash laid him 51-69 degrees
+  // over, which the release readers of passes 219 and 223 read as him tipped over on his side.
   const drawn = { crouch: 0.32, lean: 0.1, legL: [-0.7, 0, 0], kneeL: [0.3, 0, 0], legR: [0.55, 0, 0], spin: [0, -0.55, 0], chest: [0.1, -0.3, 0], neck: [0, 0.4, 0], head: [0, 0.5, 0],
     armR: [-0.55, 0, -0.3], elbowR: [-1.5, 0, 0], haft: [0, 0.5, 4.71], armL: [-0.9, 0, 0.1], elbowL: [-1.3, 0, 0] };
-  const thrust = { crouch: 0.3, lean: 0.5, legL: [-1.05, 0, 0], kneeL: [0.45, 0, 0], legR: [0.85, 0, 0], spin: [0, 0.15, 0], chest: [0.25, 0.1, 0], neck: [-0.15, -0.1, 0], head: [-0.2, -0.1, 0],
+  const thrust = { crouch: 0.3, lean: 0.35, legL: [-1.05, 0, 0], kneeL: [0.45, 0, 0], legR: [0.85, 0, 0], spin: [0, 0.15, 0], chest: [0.22, 0.1, 0], neck: [-0.15, -0.1, 0], head: [-0.2, -0.1, 0],
     armR: [-1.5, 0, 0.15], elbowR: [-0.05, 0, 0], haft: [0.05, -0.1, 4.71], armL: [-1.45, 0, 0.1], elbowL: [-0.15, 0, 0] };
-  const thrustOn = { ...thrust, crouch: 0.33, lean: 0.58, spin: [0, 0.25, 0], chest: [0.3, 0.15, 0] };
+  const thrustOn = { ...thrust, crouch: 0.33, lean: 0.4, spin: [0, 0.25, 0], chest: [0.27, 0.15, 0] };
   ATTACK_POSES.aldricLunge = { ease: lunge, lag: { weapon: 0.05 }, hits: [{ windup: drawn, strike: thrust, follow: thrustOn }] };
 
   // Iron Shoulder: the blade let down low along his right thigh, point trailing behind him, his left hand off it and his
@@ -175,18 +178,18 @@ MODEL_DEFS.varn = {
   // wind-up read as the Two Cuts'.) Blade up is always a cut; blade down and the shoulder forward, always the shove.
   const braced = { crouch: 0.38, lean: 0.25, legL: [-0.7, 0, 0], kneeL: [0.35, 0, 0], legR: [0.5, 0, 0], kneeR: [0.3, 0, 0], spin: [0, -0.5, 0], chest: [0.25, -0.6, 0],
     neck: [0, 0.6, 0], head: [-0.05, 0.75, 0], armR: [-0.3, 0, -0.35], elbowR: [-0.3, 0, 0], haft: [1.0, -1.3, 4.71], grip: false, armL: [-0.2, 0, 0.6], elbowL: [-1.8, 0, 0] };
-  const rammed = { crouch: 0.3, lean: 0.55, legL: [-1.05, 0, 0], kneeL: [0.45, 0, 0], legR: [0.85, 0, 0], spin: [0, -0.4, 0], chest: [0.35, -0.5, 0], neck: [-0.1, 0.5, 0], head: [-0.1, 0.65, 0],
+  const rammed = { crouch: 0.3, lean: 0.32, legL: [-1.05, 0, 0], kneeL: [0.45, 0, 0], legR: [0.85, 0, 0], spin: [0, -0.4, 0], chest: [0.3, -0.5, 0], neck: [-0.1, 0.5, 0], head: [-0.1, 0.65, 0],
     armR: [-0.4, 0, -0.4], elbowR: [-0.25, 0, 0], haft: [0.9, -1.2, 4.71], grip: false, armL: [-0.3, 0, 0.7], elbowL: [-1.9, 0, 0] };
-  const rammedOn = { ...rammed, lean: 0.62, spin: [0, -0.3, 0], chest: [0.4, -0.42, 0] };
+  const rammedOn = { ...rammed, lean: 0.35, spin: [0, -0.3, 0], chest: [0.32, -0.42, 0] };
   ATTACK_POSES.aldricShoulder = { ease: lunge, lag: { weapon: 0.04 }, hits: [{ windup: braced, strike: rammed, follow: rammedOn }] };
 
 
   // Judgement Leap: a deep crouch, the blade over his right shoulder with its point behind him; a leap along his locked aim,
   // and the blade comes down with him.
-  const coiled = { crouch: 0.45, lean: 0.35, legL: [-0.9, 0, 0], kneeL: [0.6, 0, 0], legR: [0.4, 0, 0], kneeR: [0.6, 0, 0], spin: [0, -0.4, 0], chest: [0.35, -0.25, 0], neck: [-0.25, 0.2, 0], head: [-0.3, 0.25, 0],
+  const coiled = { crouch: 0.45, lean: 0.28, legL: [-0.9, 0, 0], kneeL: [0.6, 0, 0], legR: [0.4, 0, 0], kneeR: [0.6, 0, 0], spin: [0, -0.4, 0], chest: [0.35, -0.25, 0], neck: [-0.25, 0.2, 0], head: [-0.3, 0.25, 0],
     armR: [-2.1, 0, -0.55], elbowR: [-1.2, 0, 0], haft: [-0.4, -2.25, 3.14], armL: [-1.6, 0, -0.4], elbowL: [-1.2, 0, 0] };
-  const crashed = { ...fell, crouch: 0.4, lean: 0.45, haft: [1.1, 0, 3.14] };
-  const crashedOn = { ...crashed, crouch: 0.44, lean: 0.52, spin: [0, 0.12, 0], chest: [0.48, 0.06, 0] };   // (pass 132) the coil's unwinding turns on too
+  const crashed = { ...fell, crouch: 0.4, lean: 0.2, haft: [1.1, 0, 3.14] };
+  const crashedOn = { ...crashed, crouch: 0.44, lean: 0.24, spin: [0, 0.12, 0], chest: [0.36, 0.06, 0] };   // (pass 132) the coil's unwinding turns on too
   ATTACK_POSES.aldricLeap = { ease: heavy, lag: { weapon: 0.08 }, hits: [{ windup: coiled, strike: crashed, follow: crashedOn }] };
 
   // Tolling Chain (burning): four cuts through four of his guards: over his right shoulder and down left; from low left up

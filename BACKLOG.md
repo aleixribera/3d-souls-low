@@ -62,8 +62,9 @@ run's blessings, Weekly and summons lines, the eyebrow labels, the run intro and
 - Pass 148's `bars-1` round (Agathe's) saw two older bosses' wind-ups covered: the Regent's Feast washes his whole body
   red and then a fire burst whites it out; the castellans' Hewing opens on a white flash over the body. Check against
   Oswin's fix (pass 146, `js/effect-lighting.js`).
-- Pass 219's clip reader (rush-clip-phone-sheet.jpg, Aldric, after the cloak, dust and body fixes): the player still
-  reads as clipping into him up close (from the camera's side, the probe says 7-10% of frames have a vertex of his
-  within 0.3 m of the player's axis, half his cloak behind him); his bar looks full through the bot's hits (check the
-  Ember's mending on Rush); 0:03 a pose reads as him tipped over; the round dust clouds read flat grey, a placeholder.
-  Other bosses' `bodyRadius`: measure with `PROBE=` on `tools/rush-clip.cjs OPENING=<id>` (pass 219 did only Aldric).
+- Cut (pass 223): the player still reads as sinking into Aldric up close (pass 223's reader, rush-clip-phone-sheet.jpg;
+  two passes on it). The figure gap in `tools/rush-clip.cjs PROBE=` (`overlap`, `overBone`) puts 5-17% of frames under 0,
+  run to run, mostly his arms in blows and his striding knee while the bot hugs him at bodyRadius; 1.2 m did not move it
+  past the noise. Try: his hold distance never inside body contact, or separation from his drawn figure. Same reader:
+  a full-screen red wash (0:07), the camera behind his cloak (0:04), the camera on the player at a wall (pass 223's
+  first sheet, 0:17); the round dust reads flat grey (the new look's). Other bosses' `bodyRadius`: `OPENING=<id>`.

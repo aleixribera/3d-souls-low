@@ -5345,6 +5345,23 @@
       expect.ok(sim.until(() => e.hp < hp, 1.5) >= 0, 'a light from there lands');
     } finally { delete e.update; }
   });
+  test("Aldric's blows: none lays him over past 52 degrees, as if tipped on his side (pass 223)", () => {
+    const v = new THREE.Vector3(), w = new THREE.Vector3(), q = new THREE.Vector3(), worst = [];
+    for (const id of ENEMY_BY_ID.varn.attacks.map(a => a.id)) {
+      Game.startFight('varn'); Game.loading = 0; sim.begin(); sturdy(Game.player);
+      const e = Game.duel, r = e.rig, a = e.baseDef.attacks.find(x => x.id === id); e.cooldown = 99; e.beginAttack(a);
+      let tilt = 0;
+      for (let i = 0; i < 480 && e.isAttacking() && e.attack === a; i++) {
+        sim.step(1, 1); r.root.updateMatrixWorld(true);
+        r.head.getWorldPosition(v); r.legL.getWorldPosition(w); r.legR.getWorldPosition(q); w.add(q).multiplyScalar(0.5);
+        tilt = Math.max(tilt, Math.acos(Math.min(1, (v.y - w.y) / v.distanceTo(w))) * 180 / Math.PI);
+      }
+      worst.push(`${id} ${tilt.toFixed(0)}`);
+    }
+    // 59-69 degrees read as him tipped over on his side (the release readers of passes 219 and 223); a degree or two of
+    // the sim's timing between runs
+    expect.ok(worst.every(s => +s.split(' ')[1] <= 52), `his lean from upright, hips to head, at most 52 degrees: ${worst.join(', ')}`);
+  });
   test('Momentum: an attack from a run carries its speed, the light string steers and lets go into the run (pass 94)', () => {
     Game.startFight('hollow'); Game.loading = 0; sim.begin(); sim.clearEnemies(); sim.step(10);   // the open arena: room to run
     const p = Game.player, speed = () => Math.hypot(p.vx, p.vz);

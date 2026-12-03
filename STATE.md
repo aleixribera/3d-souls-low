@@ -5,7 +5,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 ## Now
 - Story track: S1-S3 met; S4 paused (217). Left: judges + reader on `corvel-clip.mp4`, popup.
 - Pass 221 (Story): S4a pass 1: `STORY.md` done; figures below bar (`wip/pass-221`).
-- Pass 219 (Rush): Aldric's cloak, dust, overlap, pass 1: probe before/after; clipping left (BACKLOG).
+- Pass 223 (Rush): full bar was the clip tool (fixed); Aldric no longer tips over; clipping cut (BACKLOG).
 - Rush track stopped at R5 (pass 219): R5 waits on S4, R6 after it; bug fixes only.
 - Pass 222 (Story): S2b style-free half met (v7.253.0): scenes by id, 4 choices, Story menu, keys/touch/pad path.
   Waits on Aleix's look pick: look, audit, judges, reader; Story's live party on S7.
