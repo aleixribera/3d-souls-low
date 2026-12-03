@@ -6,6 +6,7 @@
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.284.0', title: 'Big Bertil, the Gaoler', text: 'The Giant Skeleton is now Big Bertil, Hook Rock\'s gentle giant gaoler: a giant iron key for a club, his prisoners in a birdcage on his hand, and a lamp on his cap that lights at half his strength. His moves keep their timing under new names. The boss bar now sits on a dark plate, so no boss up close hides it.' },
   { version: 'v7.283.0', title: 'Harder foes, four heals', text: 'Brann\'s crew fight hard now: they hit harder, come at you sooner and take more to put down, on Gull Rock too. You carry four flasks, refilled at each checkpoint. Gull Rock has two checkpoints now: the village and the lookout before Hob. The Captain is as he was.' },
   { version: 'v7.282.0', title: 'The young pirate, to scale', text: 'Your pirate is a person\'s size now, under the doors and beside his crew, with a smaller hat that sits on his head. He holds the pot-lid flat toward the foe, his backhand turns his whole body into the cut, the cutlass shows through its own trail, and his shoes are no longer lit blue.' },
   { version: 'v7.281.0', title: 'Darker, less washed out', text: 'Corvel and Gull Rock are darker and less washed out: no more white glare on sunlit walls, no milky haze over the sea, and the colours are stronger. Fires still glow.' },
