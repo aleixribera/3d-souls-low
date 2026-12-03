@@ -1,7 +1,7 @@
 # Iterate: Combat Arena 3D
 
 Model: opus, effort medium
-Skill synced: 88f0583
+Skill synced: 006c746
 Parts: judge (as "Judges" below), review (weekly from 2026-11-20, and mid-week, as "Reviews" below), incidents (the game is played online).
 
 ## Vision and plan
@@ -29,7 +29,7 @@ Parts: judge (as "Judges" below), review (weekly from 2026-11-20, and mid-week, 
   they cover, and pushes with `git push origin HEAD:main`. A refused push: rebase again and retry. When done:
   `git worktree remove .claude/worktrees/pass-<n>` and `git branch -D pass-<n>`. Unfinished work: push the branch as
   `wip/pass-<n>` and list it in `STATE.md`.
-- The main checkout is the loop chat's: a pass never edits it (pass 198 is the one exception, by its brief).
+- The main checkout is the loop chat's: a pass never edits it.
 - **`STATE.md` with parallel passes:** "Now" holds one line per running pass (`Pass <n> (Story|Rush): <item>, pass
   1|2 of it, check: ...`) and one line per track's state. A pass edits only its own lines; on a rebase conflict it
   keeps everyone else's lines as they are on `main`.

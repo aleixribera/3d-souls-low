@@ -8,7 +8,7 @@
 //                                                        `fight` fights won; ENDLESS='{"pairRest":0.4}' merges into CONFIG.endless
 // One body, its bot brain playing the person (no allied bot, item 9). A fight ends at a win, a fall or `LIMIT` s (a loss).
 // No abilities unless KIT (below): the no-ability target. ONLY=a,b limits the bosses (bosses mode). JOBS=n splits the work over n child processes, each at
-// idle priority. CURVE='{"rise":0.3}' merges into CONFIG.pace, to try a curve without editing js/config.js.
+// idle priority (default: half the threads, coach 200; any JOBS gives the same numbers). CURVE='{"rise":0.3}' merges into CONFIG.pace, to try a curve without editing js/config.js.
 // ABILITIES='{"pickTime":20}' merges into CONFIG.abilities. PRESS='{"rest":1.3}' merges into CONFIG.enemy.press (pass 96).
 // MOOD='{"spacing":[0.2,0.4]}' merges into every BOT_MOODS entry (pass 189).
 // BOT='{"aggression":0.1}' merges into every BOT_PROFILES entry (pass 173: a bot that presses every opening against one
@@ -217,7 +217,7 @@ function work(job) {
 if (process.env.RUSH_CHILD) {
   process.on('message', job => { process.send(work(job)); process.exit(0); });
 } else {
-  const jobs = Math.max(1, Number(process.env.JOBS || 1));
+  const jobs = Math.max(1, Number(process.env.JOBS || Math.floor(require('os').cpus().length / 2)));
   // Bosses: each boss's fights in slices of at most 8, so one boss alone spreads over every job too.
   const slices = [];
   if (mode === 'bosses') for (const b of only) for (let t = 0; t < count; t += 8) slices.push([b, t, Math.min(count, t + 8)]);

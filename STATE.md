@@ -3,10 +3,6 @@
 The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 
 ## Now
-- Pass 198 (item P, pass 1 of it). Check: `.claude/iterate.md` says the two tracks (a worktree per pass off `main`,
-  rebased before its push, track named in its brief; Story several at once on separate files, Rush one), no usage
-  limit, mid-week reviews through `souls-weekly-review`, the new judges (fixed panel lineup gone), `STORY.md` the
-  Story track's; caps pass. Met.
 - Story track: next S1 (and S2, S3 beside it, on separate files). Stops at S4.
 - Rush track: next R1. Stops at R6.
 - PLAN Now 2 (speed branch, PR #15) waits on the Fedora laptop (offline; its gauntlet needs its display).

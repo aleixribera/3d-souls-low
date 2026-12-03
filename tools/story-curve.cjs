@@ -6,7 +6,7 @@
 // The stand-in is the default bot (BOT_MOODS' slips: a decent friend new to the genre), its body the person (no allied bot,
 // no abilities). A fight ends at a win, a fall or LIMIT s (a loss). BASE=1: every boss as written (1x, 4 flasks), the
 // road off, for a before-and-after. ROAD='{"bosses":{"pace":[0.75,1]}}' merges into CONFIG.story.road to try a climb.
-// ONLY=giant,varn limits the bosses (by the first boss's id; with FOES, by level id: ONLY=ember-root). JOBS=n splits the work over n child processes (idle priority).
+// ONLY=giant,varn limits the bosses (by the first boss's id; with FOES, by level id: ONLY=ember-root). JOBS=n splits the work over n child processes (idle priority; default: half the threads, coach 200).
 // The boss fight is its level's last zone with a boss in it; a pair (Saltgrave's castellans) is fought together.
 // FOES=1 (pass 196): the ordinary foes instead ("they kill only the careless", PLAN "Story"): each chapter's gated fight
 // without a boss, its whole group at once in the arena (all awake from the start: harsher than the level, where some
@@ -72,7 +72,7 @@ if (process.env.STORY_CHILD) {
 } else {
   const slices = [];
   for (const [n, level, bosses, label, k] of chapters) for (let t = 0; t < trials; t += 4) slices.push([n, level, bosses, label, k, t, Math.min(trials, t + 4)]);
-  const jobs = Math.max(1, Number(process.env.JOBS || 1));
+  const jobs = Math.max(1, Number(process.env.JOBS || Math.floor(require('os').cpus().length / 2)));
   const parts = Array.from({ length: jobs }, (_, j) => slices.filter((_, i) => i % jobs === j)).filter(p => p.length);
   Promise.all(parts.map(p => new Promise((res, rej) => {
     const child = fork(__filename, process.argv.slice(2), { env: { ...process.env, STORY_CHILD: '1' } });
