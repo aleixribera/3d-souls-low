@@ -14,7 +14,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - S4 left (Aleix's notes first): Corvel pass 2; glitch sweep; Gull Rock dune, landing (BACKLOG);
   judges; popup. Then S5 waits on Aleix.
 - S4b: Brann re-skinned (231, 3/3). Bell Warden monk cut (239, `wip/pass-239`, BACKLOG); bronze warden stays.
-  Antlered Hunger (257, v7.278.0, 3/3). Big Bertil (261, v7.284.0; boss bar on a plate). 10 to go.
+  Antlered Hunger (257, v7.278.0, 3/3). Big Bertil (261, v7.284.0; boss bar on a plate). King's Blade (269,
+  v7.287.0; island 0/3 on kept tells: BACKLOG). 9 to go.
 - Menu stalls (267, Aleix, pass 1 of 2, v7.286.0): built once, switches 10-40 ms; open: fresh desktop browser's
   first lobby frame ~100 ms (GPU), `audio.init` (BACKLOG Menus).
 - Rush track stopped at R5 (pass 219): R5 waits on S4, R6 after it; bug fixes only.
