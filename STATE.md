@@ -8,12 +8,13 @@ Working note (`.claude/iterate.md`). Cap 8,000.
   (`why` per zone, on `corvel-sketch-map.jpg`); smoke light. Reader FAIL on `corvel-wharf-clip-sheet.jpg`: burning
   floors read as flat yellow quads (BACKLOG). S4 left: 232's figures as models (Brann big), the bot beating Brann
   (settled in 300 s), story-curve refit, judges, popup, 48 h gate, old Story off the menu.
+- Pass 233: S4c met (Gull Rock, level 0); Rush forces no tutorial.
 - Pass 231 (Story, v7.256.0): S4b split, Brann's attacks re-skinned (harbour/hook/fire), 3/3 judges; other 13 left.
 - Pass 232: S4a met, 15 cards (docs/story/world).
 - Pass 227 (Rush, v7.255.0): camera and red wash met; reader finds in BACKLOG.
 - Rush track stopped at R5 (pass 219): R5 waits on S4, R6 after it; bug fixes only.
 - Pass 228 (Story, v7.257.0): S2b met (pass 2 of 2): title, Story menu, Rush lobby in Bright and Bold at sea; judges 3/3;
-  audit 16/23 fixed, rest BACKLOG; reader's worst: Sparring forced on Rush (BACKLOG). Fixed red CI.
+  audit 16/23 fixed, rest BACKLOG. Fixed red CI.
 - PLAN Now 2 (speed branch, PR #15) waits on the Fedora laptop (offline; its gauntlet needs its display).
 - PLAN Now 4 (the phone): awaiting Aleix on his iPhone: play from the home screen, then `node tools/devices.cjs`
   shows his numbers against the speed line (60 fps on Normal).
