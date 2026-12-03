@@ -1,8 +1,7 @@
 # Plan
 
 The order of work under `VISION.md`, from the director's two grillings with Aleix on 2026-12-03 (the second: the
-pirate world). The loop reads it every pass and doesn't edit it: cuts and finds go to `BACKLOG.md`. Older plans: git
-history.
+pirate world). The loop reads it every pass and doesn't edit it: cuts and finds go to `BACKLOG.md`.
 
 ## How the work runs (Aleix, 2026-12-03)
 
@@ -10,8 +9,7 @@ history.
   passes at once on separate files; Rush one. A track waits on the other only where an
   item says so.
 - **No usage limit:** "remove the restrictions, I will stop it when I want".
-- **Nothing waits on Aleix but one gate:** "I am not going to be involved in the creation of the thing live ... if I find
-  something I will tell you." Taste picks are the judges' (below), each with a `Call:` line in the commit; what he finds when he plays
+- **Nothing waits on Aleix but one gate:** "if I find something I will tell you". Taste picks are the judges' (below), each with a `Call:` line in the commit; what he finds when he plays
   comes in as bugs, first in line.
 - **The one gate** ("Yes, gate it"): S5 waits for him to play the Captain's island (S4), as it is the template the
   other 13 copy; everything else goes on. If he hasn't played it 48 hours after S4's popup, S5 starts on the judges'
@@ -20,6 +18,10 @@ history.
   gameplay without the Souls look (`VISION.md` "The world"). Story work so far is reused where it fits.
 - **The look: Bright and Bold** (Aleix: "I am decided"): look C carried out to sea for the whole game and its
   presentation (`docs/style/board-1-boardc.jpg`; settings `tools/style-boards/directions.cjs` `boardc`).
+- **Never squary** (Aleix: "Don't make everything squary, all combat arenas currently are squares and perfect
+  shapes"): every room, land block and Rush's arena is an axis box today (`rect`, `halfX/halfZ`). The level kit takes
+  any outline, curved and broken (a coastline, a bending quay, rocks and houses biting the edge) for floor, walls, rails, land and collision; Corvel's draft, Gull Rock and every arena after use it, Rush's
+  in R5. Check: no arena's top-down map shows a box or a perfect circle.
 - **AAA where it counts** (Aleix: "top tier production, AAA quality (not graphics, gameplay and mechanics wise)"): a
   check passes on how a fight, foe, boss or level plays and moves; the graphics stay simple (cel, baked light, cheap).
 - **Weapons behave** ("Weapons play a big role for enemies, make them behave correctly";
@@ -42,7 +44,7 @@ history.
 
 ## Now
 
-Done: P, S1, S2, S3, R1-R4; S4 under way.
+Done: P, S1, S2, S3, S4c, R1-R4; S4 under way.
 
 ### Story track
 
@@ -83,18 +85,13 @@ a short sailing scene). The old Story leaves the menu (old saves dropped, a chan
 - then a popup on Aleix's PC that stays until he closes it ("The Captain's island is ready to play"), raised outside the
   app's sandbox by a one-off scheduled task (as `..\rl-maps\tools\install_shortcut.ps1`),
   a push to his phone, and five names for the game on title frames sent with it; "awaiting Aleix: play the Captain's
-  island (S5 waits until <S4's time + 48 h>)" in `STATE.md`. While S5 waits: S4b, S4c, S7, then S3's polish (ship
+  island (S5 waits until <S4's time + 48 h>)" in `STATE.md`. While S5 waits: S4b, S7, then S3's polish (ship
   decks and rigging join the kit).
 
 **S4b. The other 13 bosses' new models** (while the gate waits), each from the sheet, in Blender, seen standing and
 through every attack, the weapon check; its attacks show its island ("give each boss attacks that represent the island"):
 each old attack re-skinned (look, name, effects; timings and hitboxes kept) where it can be, a new one where it can't
 ("try to just re-skin old attacks if possible"); its bot numbers refit. Rush takes each as it lands.
-
-**S4c. Level 0, the tutorial island** (Aleix: "make it quick", skippable in-game "straight into the first real
-level"). The player's home island, 3-5 minutes: each move taught where it's needed against comic
-foes, a sparring partner to end, Corvel burning across the water, your boat. It replaces the Long Hall's lessons. Check: a fresh reader clears it in one go and names every move; the skip lands
-in Corvel.
 
 **S5. The other 13 islands** (after Aleix plays S4, or 48 hours after its popup), one boss each, sketched whole first as S4, built around its
 look, its foes each with a combat of their own ("unique enemies with unique combat", as the Captain's crew: panic,
