@@ -1,10 +1,10 @@
 # State
 
-The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
+Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-- Pass 199 (Story): S1, pass 1. Check: `docs/story/` looks and storyboard, `STORY.md` rewritten, popup raised. Met.
-- Story track: S1 awaits Aleix's look; S4 waits on it. Stops at S4.
+- Pass 207 (Story): S2, pass 1. Check: greybox by keys and touch (`tools/story-frame-check.cjs`). Met.
+- Story track: S1, S2 met; S3 next; stops at S4.
 - Pass 202 (Rush): R1, pass 1 of it. Check: a before/after clip of a real Rush fight
   (`docs/scorecard/now/rush-clip-before-after.mp4`, `tools/rush-clip.cjs`): cobalt cape, drawn 1.12x, per-attack hit
   marks (`js/hit-marks.js`, v7.243.0). Awaiting Aleix's word in `.claude/feedback.md`.
@@ -52,6 +52,8 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 - Ultimates I-III (156-158): `tests/ultimates-{one,two,three}.cjs`, in-page `ultimates`, clips `ults1|2|3`.
 - Art style: cel by default (pass 155), `?style=classic|dark|paint`; `js/style-lab.js`, `sceneDepth` on Normal
   (`tools/style-cost.cjs`); `tests/style-browser.cjs`; frames `tools/now-frames.cjs cel`.
+- Story frame (pass 207): `js/story-run.js`, greybox `js/levels/story-greybox.js` (Test Grounds until
+  `CONFIG.storyRun.onTitle`, S4); in-page `Story frame`, `tools/story-frame-check.cjs` (not in CI).
 - Lock-on camera off the line (pass 188): `CONFIG.lock.side`/`sideFlip`, in-page `lock-on camera`.
 - Mid-exchange fight frames (pass 187): `tools/scorecard-frames.cjs fights` (bot-driven, frozen on a clash); the
   player's smear `CONFIG.VISUALS.ultra.trails.playerSmear`, in-page `player's blows`.
@@ -72,7 +74,6 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 
 ## Needs Aleix
 
-- Pick a look for the Story, A, B or C (`docs/story/README.md`; the popup on your PC): the Captain's level (S4) waits.
 - Turn on the Fedora laptop (`uni-laptop`), docked at home with its screen free: offline since about 2026-11-27, and
   PLAN Now 2's gauntlet runs headed on its display (`remote-test` says "unreachable"; ssh to both addresses times out).
 - Play the game on your iPhone from the home screen (Share, Add to Home Screen) for a few minutes of fights: the
