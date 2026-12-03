@@ -4,7 +4,8 @@ on:
   push:
     branches: [main]
     # Notes-only pushes (state, plan, feedback, docs) test nothing, and each would cancel the code run in progress.
-    paths-ignore: ['**.md', '.claude/**']
+    # The pass log and the current frames too: no test reads them, and each run held the queue ~8 min (2026-12-03).
+    paths-ignore: ['**.md', '.claude/**', 'docs/*.csv', 'docs/scorecard/**']
   pull_request:
 
 permissions:
