@@ -189,7 +189,13 @@ function edgeFrame(r, k, dir = 1) {
   const ry = alongX ? (out > 0 ? 0 : Math.PI) : (out > 0 ? Math.PI / 2 : -Math.PI / 2);
   return { k, a0, a1, len: a1 - a0, pt, ry, alongX, out };
 }
-const houseSide = (r, k) => edgeFrame(r, k, 1);   // a house's side, facing out of it
+const houseSide = (r, k) => edgeFrame(r, k, 1);
+// The same frame along a shaped room's side (a solid's `line`: its ends and the normal into the room), facing the room.
+function lineFrame(L) {
+  const len = Math.hypot(L.x1 - L.x0, L.z1 - L.z0) || 1, ux = (L.x1 - L.x0) / len, uz = (L.z1 - L.z0) / len;
+  const pt = (a, y, off) => [L.x0 + ux * a + L.nx * off, y, L.z0 + uz * a + L.nz * off];
+  return { a0: 0, a1: len, len, pt, ry: Math.atan2(L.nx, L.nz), alongX: false, out: 1 };
+}   // a house's side, facing out of it
 // A box on a house side: `w` along it, `h` tall, `d` deep (out from the wall), its centre at a, y and `off` m out.
 function sideBox(g, S, w, h, d, mat, a, y, off, tilt = 0) {
   const [x, , z] = S.pt(a, y, off), m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
@@ -225,12 +231,33 @@ function townBit(g, piece, mats, x, y, z, ry) {
   g.add(p);
 }
 function buildHouses(G, L, TR, out) {
-  for (const H of L.houses) buildHouse(G, H, TR, seeded(strSeed(`${L.id}:${H.rect.join(',')}`)), out, L.bonfires, L.townLook);
+  for (const H of L.houses) {
+    const rnd = seeded(strSeed(`${L.id}:${H.rect.join(',')}`));
+    if (!H.turn) { buildHouse(G, H, TR, rnd, out, L.bonfires, L.townLook); continue; }
+    // (pass 241) A turned house: built square about its centre in a group of its own, the group turned; its fronts are
+    // the sides with walkable ground a step past them; its culled lights and smoke moved to where it stands.
+    const r = H.rect, cx = (r[0] + r[1]) / 2, cz = (r[2] + r[3]) / 2, g = new THREE.Group(), c = Math.cos(H.turn), s = Math.sin(H.turn);
+    g.position.set(cx, 0, cz); g.rotation.y = -H.turn; G.add(g);
+    const at = (lx, lz) => [cx + lx * c - lz * s, cz + lx * s + lz * c], hw = (r[1] - r[0]) / 2, hd = (r[3] - r[2]) / 2, f = 1.2, fronts = new Map();
+    const y = houseBase(H, TR.regions);
+    for (const [k, lx, lz, n] of [['n', 0, hd + f, hw], ['s', 0, -hd - f, hw], ['e', hw + f, 0, hd], ['w', -hw - f, 0, hd]]) {
+      let best = -Infinity;
+      for (const t of [-0.6, 0, 0.6]) {
+        const [x, z] = at(lx + (k === 'n' || k === 's' ? t * n : 0), lz + (k === 'e' || k === 'w' ? t * n : 0)), fl = TR.floorY(x, z, y + 6);
+        if (Number.isFinite(fl) && fl >= y - 0.5) best = Math.max(best, fl);
+      }
+      if (best > -Infinity) fronts.set(k, best);
+    }
+    const sunk = lightSink ? lightSink.length : 0, smoke = out.smoke.length;
+    buildHouse(g, { ...H, turn: 0, y, rect: [-hw, hw, -hd, hd] }, TR, rnd, out, L.bonfires, L.townLook, fronts);
+    if (lightSink) for (let i = sunk; i < lightSink.length; i++) { const p = lightSink[i].position, [x, z] = at(p.x - 0, p.z - 0); p.set(x, p.y, z); }
+    for (let i = smoke; i < out.smoke.length; i++) { const q = out.smoke[i], [x, z] = at(q.x, q.z); q.x = x; q.z = z; }
+  }
 }
-function buildHouse(G, H, TR, rnd, out, bonfires, townLook) {
+function buildHouse(G, H, TR, rnd, out, bonfires, townLook, frontsGiven = null) {
   const look = houseLook(townLook, rnd);
   const V = VIS.town, M = look ? look.M : TOWN_MAT, r = H.rect, y = houseBase(H, TR.regions), eaves = y + H.eaves, gr = 0.03;
-  const fronts = houseFronts(H, TR.regions), stone = !!H.stone || H.kind === 'tower', inner = TR.regions.filter(R => (H.rooms || []).includes(R.id));
+  const fronts = frontsGiven || houseFronts(H, TR.regions), stone = !!H.stone || H.kind === 'tower', inner = TR.regions.filter(R => (H.rooms || []).includes(R.id));
   const burnt = !!(H.burning || H.ruined), upperMat = burnt ? M.soot : M.plaster, wallMat = stone ? (burnt ? M.soot : M.stone) : upperMat;
   const groundTop = stone ? eaves : Math.min(eaves - 2, y + V.groundFloor), jet = k => !stone && fronts.has(k) ? V.jetty : 0;
   const cx = (r[0] + r[1]) / 2, cz = (r[2] + r[3]) / 2, T = CONFIG.rooms.wallThickness;
@@ -401,8 +428,10 @@ function dressTownStreets(G, L, TR, rnd, clearOf) {
     || (L.ramps || []).some(r => x > r.rect[0] - m && x < r.rect[1] + m && z > r.rect[2] - m && z < r.rect[3] + m);
   for (const w of TR.solids) {
     if (w.kind !== 'wall' || !w.region || w.region.kind !== 'room' || !w.region.open) continue;
-    // The wall stands outside its room's edge `w.edge`; its face toward the room is that edge.
-    const F = edgeFrame(w.region.rect, w.edge, -1), y = w.region.lo, a0 = F.alongX ? w.x0 : w.z0, a1 = F.alongX ? w.x1 : w.z1;
+    // The wall stands outside its room's edge `w.edge`; its face toward the room is that edge. A shaped room's wall
+    // (pass 241) keeps its stretch of side as `line`, with the normal into the room.
+    const F = w.line ? lineFrame(w.line) : edgeFrame(w.region.rect, w.edge, -1), y = w.region.lo;
+    const a0 = w.line ? 0 : F.alongX ? w.x0 : w.z0, a1 = w.line ? F.len : F.alongX ? w.x1 : w.z1;
     if (a1 - a0 < 3) continue;
     const put = (a, off, build) => {
       const [x, , z] = F.pt(a, y, off);

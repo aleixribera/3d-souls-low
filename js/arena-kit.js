@@ -77,8 +77,8 @@ const arenaKit = (() => {
   // The room (or ramp) a thing of the kit stands in, on a level of rooms: its rect, which a barrel stays inside.
   function roomOf(def, o) {
     if (def.layout !== 'rooms') return null;
-    const y = o.y ?? 0, r = [...(def.rooms || []), ...(def.ramps || [])].find(R => inRect(R.rect, o.at[0], o.at[1]) && (R.axis ? true : (R.y ?? 0) === y));
-    return r ? r.rect : null;
+    const y = o.y ?? 0, r = terrainFor(def).regions.find(R => inRegion(R, o.at[0], o.at[1]) && (R.kind === 'ramp' || R.lo === y));
+    return r ? r.rect : null;   // a shaped room's bounds (pass 241): a barrel flies inside them
   }
   // world.hazards and the bounds from the kit's clock and the shifts started so far.
   function apply(w) {
@@ -331,9 +331,10 @@ const arenaKit = (() => {
   function checkMore(L, where, need, num) {
     // the flat floor of an arena layout (y 0, inside its walls), or a level of rooms: a room at the thing's `y` holds it
     // (a rect's corners in one room or ramp; a ramp holds any height)
-    const rooms = L.layout === 'rooms' ? [...(L.rooms || []), ...(L.ramps || [])] : [];
+    let rooms = [];
+    try { if (L.layout === 'rooms') rooms = terrainFor(L).regions; } catch (e) { /* its rooms' own checks (js/validate.js) say what is wrong */ }
     let Y = 0;   // the floor being checked (null: any floor)
-    const inRoom = (x, z) => rooms.some(R => inRect(R.rect, x, z) && (R.axis || Y === null || (R.y ?? 0) === Y));
+    const inRoom = (x, z) => rooms.some(R => inRegion(R, x, z) && (R.kind === 'ramp' || Y === null || R.lo === Y));
     const inside = (x, z) => L.layout === 'rooms' ? inRoom(x, z) : Math.abs(x) <= L.halfX && Math.abs(z) <= L.halfZ;
     const pt = a => Array.isArray(a) && a.length === 2 && a.every(num) && inside(a[0], a[1]);
     const rect = r => Array.isArray(r) && r.length === 4 && r.every(num) && r[0] < r[1] && r[2] < r[3] && inside(r[0], r[2]) && inside(r[1], r[3]);

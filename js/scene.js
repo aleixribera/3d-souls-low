@@ -256,15 +256,23 @@ function buildRooms(L) {
     });
     return mats.get(src);
   };
-  const boxOf = (b, mat, shrinkTop = 0) =>
-    addBox(G, b.x1 - b.x0, b.y1 - b.y0 - shrinkTop, b.z1 - b.z0, mat, (b.x0 + b.x1) / 2, (b.y0 + b.y1 - shrinkTop) / 2, (b.z0 + b.z1) / 2);
+  // A box as it collides; a turned one (`ob`, pass 241) turned with it. `grow` widens it, `y0`/`y1` override its band.
+  const boxOf = (b, mat, shrinkTop = 0, grow = 0, y0 = b.y0, y1 = b.y1 - shrinkTop) => {
+    if (!b.ob) return addBox(G, b.x1 - b.x0 + grow, y1 - y0, b.z1 - b.z0 + grow, mat, (b.x0 + b.x1) / 2, (y0 + y1) / 2, (b.z0 + b.z1) / 2);
+    const o = b.ob, m = addBox(G, o.hx * 2 + grow, y1 - y0, o.hz * 2 + grow, mat, o.cx, (y0 + y1) / 2, o.cz);
+    m.rotation.y = -Math.atan2(o.s, o.c);
+    return m;
+  };
   for (const R of TR.regions) {
     const room = R.src, [x0, x1, z0, z1] = R.rect, w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, M = matsFor(room);
-    if (R.kind === 'ramp') { if (!room.unseen) buildRamp(G, R, M.floor); continue; }
+    if (R.kind === 'ramp') { if (!room.unseen) buildRamp(G, R, M.floor, L); continue; }
+    if (R.poly) {   // a shaped room (pass 241): its outline as a slab; pillars, lights and lamps as any room's below
+      if (!room.unseen) addPolySlab(G, R.poly, R.lo - H.slab, R.lo, M.floor);
+    }
     const y = R.lo, unseen = !!room.unseen, cutOut = [...R.pits, ...traps.filter(t => t.region === R).map(t => t.collapse)];
     // `unseen` (v7.20): a level's scenery (js/scenery.js) draws this room; it keeps its collision and its lights.
-    if (!unseen) for (const p of rectMinus(R.rect, cutOut)) boxOf({ x0: p[0], x1: p[1], z0: p[2], z1: p[3], y0: y - H.slab, y1: y }, M.floor);
-    if (!unseen) for (const sm of floorSeams(R)) for (const p of rectMinus(sm, cutOut)) boxOf({ x0: p[0], x1: p[1], z0: p[2], z1: p[3], y0: y, y1: y + 0.012 }, MAT.dark);
+    if (!unseen && !R.poly) for (const p of rectMinus(R.rect, cutOut)) boxOf({ x0: p[0], x1: p[1], z0: p[2], z1: p[3], y0: y - H.slab, y1: y }, M.floor);
+    if (!unseen && !R.poly) for (const sm of floorSeams(R)) for (const p of rectMinus(sm, cutOut)) boxOf({ x0: p[0], x1: p[1], z0: p[2], z1: p[3], y0: y, y1: y + 0.012 }, MAT.dark);
     if (!unseen) for (const p of R.roof) addBox(G, p[1] - p[0], H.slab, p[3] - p[2], MAT.ceiling, (p[0] + p[1]) / 2, R.top + H.slab / 2, (p[2] + p[3]) / 2);
     if (room.light !== undefined) {
       const light = new THREE.PointLight(room.light, room.dim ? C.dimLight : C.roomLight, Math.max(w, d) * 1.3, 1.0);
@@ -288,9 +296,16 @@ function buildRooms(L) {
     }
   }
   // Hide walls only inside a house's vertical band. Cellar walls beneath an elevated house must remain drawn.
-  const houses = (L.houses || []).map(H => ({ r: H.rect, base: houseBase(H, TR.regions), top: houseBase(H, TR.regions) + H.eaves + 0.5, own: H.rooms || [] }));
+  const houses = (L.houses || []).map(H => ({ r: H.rect, base: houseBase(H, TR.regions), top: houseBase(H, TR.regions) + H.eaves + 0.5, own: H.rooms || [],
+    box: H.turn ? turnedBox((H.rect[0] + H.rect[1]) / 2, (H.rect[2] + H.rect[3]) / 2, H.turn, (H.rect[1] - H.rect[0]) / 2, (H.rect[3] - H.rect[2]) / 2, 0, 1)
+      : { x0: H.rect[0], x1: H.rect[1], z0: H.rect[2], z1: H.rect[3] } }));
   const shown = s => {
-    if (!houses.length || !(s.kind === 'wall' || s.kind === 'post' || s.kind === 'lintel')) return [s];
+    // a turned wall (pass 241): hidden whole where its middle line runs inside a house in its band (the house's face is the wall)
+    if (s.ob && houses.length && (s.kind === 'wall' || s.kind === 'post' || s.kind === 'lintel')) {
+      const o = s.ob, inside = [-0.8, -0.4, 0, 0.4, 0.8].every(t => { const [x, z] = obWorld(o, o.hx * t, 0); return houses.some(h => s.y0 >= h.base - 0.05 && s.y1 <= h.top && boxHas(h.box, x, z, 0.05)); });
+      return inside ? [] : [s];
+    }
+    if (!houses.length || s.ob || !(s.kind === 'wall' || s.kind === 'post' || s.kind === 'lintel')) return [s];
     const hiding = houses.filter(h => s.y0 >= h.base && s.y1 <= h.top && !(s.region && h.own.includes(s.region.id))).map(h => h.r);
     return rectMinus([s.x0, s.x1, s.z0, s.z1], hiding).filter(p => p[1] - p[0] > 0.02 && p[3] - p[2] > 0.02)
       .map(p => ({ ...s, x0: p[0], x1: p[1], z0: p[2], z1: p[3] }));
@@ -302,10 +317,10 @@ function buildRooms(L) {
     for (const s of shown(whole)) {
       if (s.kind === 'face') boxOf(s, M.wall, 0.02);   // just under the floor above, so the two never flicker
       else boxOf(s, M.wall);
-      if (s.kind === 'rail') addBox(G, s.x1 - s.x0 + 0.08, 0.08, s.z1 - s.z0 + 0.08, MAT.edge, (s.x0 + s.x1) / 2, s.y1 + 0.04, (s.z0 + s.z1) / 2);
+      if (s.kind === 'rail') boxOf(s, MAT.edge, 0, 0.08, s.y1, s.y1 + 0.08);
       // In a town (a level with houses), the walls of open rooms are town walls: a coping along the top.
       if (houses.length && s.kind === 'wall' && s.region && s.region.open)
-        addBox(G, s.x1 - s.x0 + 0.2, 0.22, s.z1 - s.z0 + 0.2, MAT.edge, (s.x0 + s.x1) / 2, s.y1 + 0.11, (s.z0 + s.z1) / 2);
+        boxOf(s, MAT.edge, 0, 0.2, s.y1, s.y1 + 0.22);
     }
   }
   // Gates: a lintel above, a portcullis below; the closed portcullis is a solid box across the doorway.
@@ -317,16 +332,17 @@ function buildRooms(L) {
     const g = z.gate, alongX = g.along === 'x', gy = TR.floorY(g.x, g.z, g.y), wh = gateHeadroom(TR, g.x, g.z, gy);
     const barricade = g.style === 'barricade', th = barricade ? C.barricade.depth : t;
     const clear = !!L.clearGates || (!barricade && !gateWalled(TR, g, gy, gh));   // open on a side: no lintel to hang in the air
-    if (!barricade && wh > gh && !clear) addBox(G, alongX ? g.width : 1.2, wh - gh, alongX ? 1.2 : g.width, MAT.wall, g.x, gy + gh + (wh - gh) / 2, g.z);
+    if (!barricade && wh > gh && !clear) addBox(G, alongX ? g.width : 1.2, wh - gh, alongX ? 1.2 : g.width, MAT.wall, g.x, gy + gh + (wh - gh) / 2, g.z).rotation.y = g.along === 'x' || g.along === 'z' ? 0 : Math.PI / 2 - gateAngle(g);
     const mesh = barricade ? buildBarricade(G, g.width, gh, th, strSeed(z.id)) : buildPortcullis(G, g.x, g.width, gh);
-    mesh.position.set(g.x, gy, g.z); if (alongX) mesh.rotation.y = Math.PI / 2;
-    const box = alongX ? { x0: g.x - g.width / 2, x1: g.x + g.width / 2, z0: g.z - th / 2, z1: g.z + th / 2, y0: gy, y1: gy + gh }
-                       : { x0: g.x - th / 2, x1: g.x + th / 2, z0: g.z - g.width / 2, z1: g.z + g.width / 2, y0: gy, y1: gy + gh };
+    mesh.position.set(g.x, gy, g.z); mesh.rotation.y = Math.PI / 2 - gateAngle(g);   // its span along the gate's line
+    const box = gateBox(g, gy, gh, th);
     // Away from the zone: the side of the gate its trigger is not on, in the gate's own x (rotation.y turns +x to -z).
     let fall = 0;
     if (barricade && z.trigger) {
-      const r = Array.isArray(z.trigger[0]) ? z.trigger[0] : z.trigger, cx = (r[0] + r[1]) / 2, cz = (r[2] + r[3]) / 2;
-      fall = alongX ? -Math.sign(g.z - cz) || 1 : Math.sign(g.x - cx) || 1;
+      const r = isPoly(z.trigger) ? areaBounds(z.trigger) : Array.isArray(z.trigger[0]) ? z.trigger[0] : z.trigger, cx = (r[0] + r[1]) / 2, cz = (r[2] + r[3]) / 2;
+      // the side of the gate's line the trigger lies on, in the mesh's own x (its span turned to the gate's line)
+      const ga = gateAngle(g), side = -(cx - g.x) * Math.sin(ga) + (cz - g.z) * Math.cos(ga);
+      fall = alongX ? -Math.sign(g.z - cz) || 1 : g.along === 'z' ? Math.sign(g.x - cx) || 1 : Math.sign(side) || 1;
     }
     // A portcullis that would stand over the walls beside it once lifted goes out of sight too (`clear`'s lift, pass 167).
     const away = clear || (!barricade && gateLiftsAway(TR, g, gy, gh));
@@ -408,11 +424,25 @@ function placeGate(g) {
 }
 // Headroom over a gate: the lowest of the regions whose floor it stands on.
 function gateHeadroom(TR, x, z, y) {
-  const hs = TR.regions.filter(R => inRect(R.rect, x, z) && Math.abs(R.floorAt(x, z) - y) < 0.05).map(R => R.height);
+  const hs = TR.regions.filter(R => inRegion(R, x, z) && Math.abs(R.floorAt(x, z) - y) < 0.05).map(R => R.height);
   return hs.length ? Math.min(...hs) : CONFIG.height.rail;
 }
+// A polygon slab (a shaped room's floor, pass 241): its outline from y0 to y1.
+function addPolySlab(G, poly, y0, y1, mat) {
+  const shape = new THREE.Shape(poly.map(([x, z]) => new THREE.Vector2(x, -z)));
+  const g = new THREE.ExtrudeGeometry(shape, { depth: y1 - y0, bevelEnabled: false });
+  g.rotateX(-Math.PI / 2); g.translate(0, y0, 0);
+  const m = new THREE.Mesh(g, mat); G.add(m); return m;
+}
 // A ramp: a sloped slab, or (stairs) a flight of steps; either way it collides as a smooth slope.
-function buildRamp(G, R, mat) {
+// A turned ramp (pass 241) is built unturned about its centre in a group of its own, and the group turned.
+function buildRamp(G, R, mat, L) {
+  if (R.src.turn) {
+    const r = R.src.rect, cx = (r[0] + r[1]) / 2, cz = (r[2] + r[3]) / 2, g = new THREE.Group();
+    g.position.set(cx, 0, cz); g.rotation.y = -R.src.turn; G.add(g);
+    const R0 = makeRegion({ ...R.src, turn: 0, rect: [r[0] - cx, r[1] - cx, r[2] - cz, r[3] - cz] }, 'ramp', { wallHeight: R.height });
+    return buildRamp(g, R0, mat);
+  }
   const H = CONFIG.height, [x0, x1, z0, z1] = R.rect, ax = R.axis === 'x';
   const a0 = ax ? x0 : z0, a1 = ax ? x1 : z1, len = a1 - a0, width = ax ? z1 - z0 : x1 - x0, mid = ax ? (z0 + z1) / 2 : (x0 + x1) / 2;
   const f = s => ax ? R.floorAt(s) : R.floorAt(0, s), base = R.lo - H.slab;

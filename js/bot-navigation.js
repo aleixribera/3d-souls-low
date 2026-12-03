@@ -42,7 +42,7 @@ const BotNavigation = (() => {
         for (const g of w.gates) if (!g.open && Math.abs(p.x - g.x) < w.gateThickness / 2 + r) return false;
       }
       for (const b of obstacles(p)) if (b.y1 > p.y + H.stepUp && b.y0 < p.y + height &&
-        Math.hypot(p.x - clamp(p.x, b.x0, b.x1), p.z - clamp(p.z, b.z0, b.z1)) < r) return false;
+        boxDist(b, p.x, p.z) < r) return false;
       if (w.ceilingAt(p.x, p.z, p.y + H.stepUp) < p.y + height) return false;
       for (const [dx, dz] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) {
         const floor = w.groundAt(p.x + dx, p.z + dz, p.y);
@@ -69,7 +69,7 @@ const BotNavigation = (() => {
       const key = ix + ',' + iz;
       if (!cells.has(key)) {
         const x = ix * step, z = iz * step, floors = w.regions
-          ? w.regions.filter(R => inRect(R.rect, x, z)).map(R => R.floorAt(x, z)) : [0];
+          ? w.regions.filter(R => inRegion(R, x, z)).map(R => R.floorAt(x, z)) : [0];
         const nodes = [];
         for (const y of floors) if (!nodes.some(n => Math.abs(n.y - y) < C.heightTolerance) && walkable({ x, y, z }))
           nodes.push({ x, y, z, ix, iz, key: key + '/' + y });

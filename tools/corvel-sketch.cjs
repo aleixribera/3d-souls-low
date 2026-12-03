@@ -21,15 +21,16 @@ const parts = process.argv.slice(2), want = p => !parts.length || parts.includes
 // The way across, in the order a player walks it: [name, x, z, y]. Fights are the level's zones (their triggers).
 const WAY = [
   ['The quay', 6, -6, 0], ['Waterfront', 40, -4, 0], ['Market', 66, 0, 0], ['Rooftops', 44, 25, 4], ['The alley', 18, 32, 4],
-  ['Fountain terrace', 15, 59, 8], ['Church', 96, 62, 12], ['Loot yard', 136, 62, 12], ['Cliff road', 168, 62, 12],
-  ['Harbour stair', 198, 62, 7], ['The wharf', 222, 50, 3], ['Your ship', 222, 69, 3],
+  ['Fountain terrace', 15, 59, 8], ['Church', 96, 62, 12], ['Loot yard', 136, 62, 12], ['', 155.4, 59.2, 12],
+  ['Cliff road', 164.6, 55.5, 12], ['', 179.1, 59.5, 12], ['Harbour stair', 191.4, 59.4, 7.5], ['The wharf', 214.2, 42.8, 3],
+  ['Your ship', 219.8, 60.9, 3],   // the way east bends since pass 241; the wharf lies turned off the stair's foot
 ];
 // Fly-over keyframes: camera from, look at (world), seconds to the next.
 const FLY = [
   [[-30, 30, -60], [30, 0, -4], 2.2], [[30, 22, -40], [60, 0, 0], 2.2], [[60, 30, -28], [40, 4, 30], 2.2],
   [[20, 36, 10], [20, 8, 58], 2.2], [[50, 44, 30], [100, 12, 62], 2.2], [[100, 46, 34], [136, 12, 62], 2.4],
-  [[150, 40, 30], [200, 4, 60], 2.2], [[190, 26, 28], [228, 3, 46], 2.4], [[204, 16, 22], [228, 3, 52], 1.8],
-  [[214, 12, 40], [223, 4, 69], 0],
+  [[150, 40, 30], [196.1, 4, 58.8], 2.2], [[177.1, 26, 31.2], [218.7, 3, 37.2], 2.4], [[188.7, 16, 21.3], [220.5, 3, 42.9], 1.8],
+  [[203.6, 12, 35.6], [220.7, 4, 60.6], 0],
 ];
 
 (async () => {
@@ -75,9 +76,11 @@ const FLY = [
         // Each fight's ground, numbered in the order you meet them.
         const zones = Game.level.gated || [];
         zones.forEach((z, i) => {
-          const rects = Array.isArray(z.trigger[0]) ? z.trigger : [z.trigger], y = world.floorY(z.checkpoint.x, z.checkpoint.z) || 0;
-          for (const [x0, x1, z0, z1] of rects) {
-            const pts = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(([x, zz]) => P(x, y, zz).join(',')).join(' ');
+          // a trigger is a rect, a list of rects or (pass 241) a polygon
+          const shapes = isPoly(z.trigger) ? [z.trigger] : (Array.isArray(z.trigger[0]) ? z.trigger : [z.trigger]).map(([x0, x1, z0, z1]) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]);
+          const rects = shapes.map(s => [Math.min(...s.map(p => p[0])), 0, Math.min(...s.map(p => p[1]))]), y = world.floorY(z.checkpoint.x, z.checkpoint.z) || 0;
+          for (const shape of shapes) {
+            const pts = shape.map(([x, zz]) => P(x, y, zz).join(',')).join(' ');
             el('polygon', { points: pts, fill: 'rgba(214,62,40,0.22)', stroke: '#d63e28', 'stroke-width': 3, 'stroke-dasharray': '10 6' });
           }
           const [cx, cy] = P(rects[0][0] + 3, y, rects[0][2] + 3);   // the number in a corner, clear of the way's names

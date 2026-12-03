@@ -285,8 +285,11 @@ uniform float bkMoonOn, bkGain;
       const i0 = Math.max(0, Math.ceil((b.x0 - P - V.ox) / cell - 0.5)), i1 = Math.min(nx - 1, Math.floor((b.x1 + P - V.ox) / cell - 0.5));
       const j0 = Math.max(0, Math.ceil((b.y0 - P - V.oy) / cell - 0.5)), j1 = Math.min(ny - 1, Math.floor((b.y1 + P - V.oy) / cell - 0.5));
       const k0 = Math.max(0, Math.ceil((b.z0 - P - V.oz) / cell - 0.5)), k1 = Math.min(nz - 1, Math.floor((b.z1 + P - V.oz) / cell - 0.5));
-      const f = b.roof ? 2 : 1;
-      for (let k = k0; k <= k1; k++) for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const g = (k * ny + j) * nx + i; if (V.solid[g] !== 1) V.solid[g] = f; }
+      const f = b.roof ? 2 : 1, shaped = !!(b.ob || b.poly);   // a turned box or a polygon slab (pass 241): only the cells it holds
+      for (let k = k0; k <= k1; k++) for (let i = i0; i <= i1; i++) {
+        if (shaped && !boxHas(b, V.ox + (i + 0.5) * cell, V.oz + (k + 0.5) * cell, P)) continue;
+        for (let j = j0; j <= j1; j++) { const g = (k * ny + j) * nx + i; if (V.solid[g] !== 1) V.solid[g] = f; }
+      }
     }
     sweepMoon(V, moonLight.position.clone().normalize());
     const lights = stageLights(built);

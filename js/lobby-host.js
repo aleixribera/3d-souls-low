@@ -325,8 +325,7 @@
     function door(p, msg) {
       const level = sim.storyLevel(session.story.level), d = level && level.doors.find(d => d.id === msg.door);
       if (!d || !sim.state.complete || !p.pose || !claim(p, `door/${session.epoch}`)) return;
-      const [x0, x1, z0, z1] = d.trigger, slack = C.contactTolerance;
-      if (p.pose.hp <= 0 || p.pose.x < x0 - slack || p.pose.x > x1 + slack || p.pose.z < z0 - slack || p.pose.z > z1 + slack) { p.claims.delete(`door/${session.epoch}`); return; }
+      if (p.pose.hp <= 0 || !sim.inDoor(d, p.pose.x, p.pose.z, C.contactTolerance)) { p.claims.delete(`door/${session.epoch}`); return; }
       startStory(d.to);
     }
     // Boss Rush, between fights (CONFIG.abilities): once the kill moment has played, every connected player is offered

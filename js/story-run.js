@@ -224,7 +224,7 @@ const storyRun = (() => {
     else { if (p.hp < lastHp && !run.done) run.damage += lastHp - p.hp; lastHp = p.hp; }
     if (!run.done && (online || !game.worldWaiting)) run.time += dt;   // online the world never waits for this player
     if (p.alive() && !online) for (const c of def.story.cutscenes || [])
-      if (c.trigger && !run.played.has(c.id) && inRect(c.trigger, p.x, p.z)) { play(c); return true; }
+      if (c.trigger && !run.played.has(c.id) && inArea(c.trigger, p.x, p.z)) { play(c); return true; }
     if (run.done && !run.resultSeen) {
       run.doneFor += dt;
       if (run.doneFor >= S().resultDelay && p.alive()) {
@@ -236,7 +236,7 @@ const storyRun = (() => {
     }
     const helm = def.story.helm;
     if (run.resultSeen && p.alive() && helm && !sailing && !leaving) {   // the helm: the chart of the islands in reach
-      const on = inRect(helm.trigger, p.x, p.z);
+      const on = inArea(helm.trigger, p.x, p.z);
       if (on && !helmOff) { openChart(); return true; }
       if (!on) helmOff = false;
     }

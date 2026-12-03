@@ -1190,7 +1190,7 @@ const visuals = (() => {
     const places = [...def.rooms, ...(def.ramps || [])], base = lookNow();
     areas = { base, drawn: false, list: A.areas.map(a => ({ k: 0, to: areaLook(base, a), at: a.rooms.map(id => {
       const R = places.find(r => r.id === id), lo = R.y ?? Math.min(R.from ?? 0, R.to ?? 0), hi = Math.max(R.y ?? 0, R.from ?? 0, R.to ?? 0);
-      return { rect: R.rect, y0: lo - 1, y1: hi + (R.height ?? def.wallHeight) };
+      return { rect: R.outline || (R.turn ? turnedCorners(R.rect, R.turn) : R.rect), y0: lo - 1, y1: hi + (R.height ?? def.wallHeight) };   // inArea: a rect or a polygon
     }) })) };
   }
   function updateAreas(p, dt) {
@@ -1201,7 +1201,7 @@ const visuals = (() => {
     let moved = false;
     for (const a of areas.list) {
       let inside = false;
-      for (const r of a.at) if (inRect(r.rect, p.x, p.z) && p.y >= r.y0 && p.y <= r.y1) { inside = true; break; }
+      for (const r of a.at) if (inArea(r.rect, p.x, p.z) && p.y >= r.y0 && p.y <= r.y1) { inside = true; break; }
       const k = a.k + ((inside ? 1 : 0) - a.k) * rate, k2 = k < 0.002 ? 0 : k > 0.998 ? 1 : k;
       if (k2 !== a.k) { a.k = k2; moved = true; }
     }
@@ -1319,7 +1319,7 @@ const visuals = (() => {
       && !L.rooms.some(R => (R.braziers || []).some(([bx, bz]) => Math.hypot(bx - x, bz - z) < r));
     // Rubble and banners along full walls of rooms (not ramps, rails or ledge faces), on that room's floor.
     for (const w of TR.solids) {
-      if (w.kind !== 'wall' || !w.region || w.region.kind !== 'room' || w.region.src.unseen) continue;
+      if (w.kind !== 'wall' || !w.region || w.region.kind !== 'room' || w.region.src.unseen || w.ob) continue;   // a shaped room's sides: js/town.js dresses them
       const lx = w.x1 - w.x0, lz = w.z1 - w.z0, r = w.region.rect, y = w.region.lo;
       if (Math.max(lx, lz) < 1.5) continue;
       const alongX = w.edge === 'n' || w.edge === 's', hi = w.edge === 'n' || w.edge === 'e';
@@ -1387,7 +1387,7 @@ const visuals = (() => {
       let pick = rnd() * total, R = rooms[0];
       for (const r of rooms) { pick -= Math.max(0, area(r)); if (pick <= 0) { R = r; break; } }
       const x = R.rect[0] + m + rnd() * (R.rect[1] - R.rect[0] - 2 * m), z = R.rect[2] + m + rnd() * (R.rect[3] - R.rect[2] - 2 * m);
-      if (inPit(R, x, z) || near(x, z) || onTrap(L, x, z, R.lo) || (R.src.pillars || []).some(([px, pz]) => Math.hypot(px - x, pz - z) < 1.4)) return null;
+      if (!inRegion(R, x, z) || inPit(R, x, z) || near(x, z) || onTrap(L, x, z, R.lo) || (R.src.pillars || []).some(([px, pz]) => Math.hypot(px - x, pz - z) < 1.4)) return null;
       return [x, R.lo - 0.05, z];
     }, VIS.grass.roomSize);
     G.add(st.grass);

@@ -71,7 +71,21 @@ function collideSolids(b) {
     for (const g of world.gates) if (!g.open && g.box.y1 > lo && g.box.y0 < hi) pushOutOfBox(b, g.box, r);
   }
 }
+// A turned box (`ob`, js/helpers.js): the same push in its own frame, on a stand-in body.
+const OB_BODY = { x: 0, z: 0, px: 0, pz: 0 }, OB_BOX = { x0: 0, x1: 0, z0: 0, z1: 0 };
 function pushOutOfBox(b, s, r) {
+  if (s.ob) {
+    const o = s.ob;
+    if (b.x < s.x0 - r || b.x > s.x1 + r || b.z < s.z0 - r || b.z > s.z1 + r) return;
+    const ex = b.x - o.cx, ez = b.z - o.cz, lx = ex * o.c + ez * o.s, lz = -ex * o.s + ez * o.c;   // its own frame, no allocation
+    if (Math.abs(lx) >= o.hx + r || Math.abs(lz) >= o.hz + r) return;
+    const qx = (b.px ?? b.x) - o.cx, qz = (b.pz ?? b.z) - o.cz;
+    OB_BODY.x = lx; OB_BODY.z = lz; OB_BODY.px = qx * o.c + qz * o.s; OB_BODY.pz = -qx * o.s + qz * o.c;
+    OB_BOX.x0 = -o.hx; OB_BOX.x1 = o.hx; OB_BOX.z0 = -o.hz; OB_BOX.z1 = o.hz;
+    pushOutOfBox(OB_BODY, OB_BOX, r);
+    b.x = o.cx + OB_BODY.x * o.c - OB_BODY.z * o.s; b.z = o.cz + OB_BODY.x * o.s + OB_BODY.z * o.c;
+    return;
+  }
   const cx = clamp(b.x, s.x0, s.x1), cz = clamp(b.z, s.z0, s.z1), dx = b.x - cx, dz = b.z - cz, d2 = dx * dx + dz * dz;
   if (d2 >= r * r) return;
   if (d2 > 1e-10) { const d = Math.sqrt(d2); b.x = cx + dx / d * r; b.z = cz + dz / d * r; return; }

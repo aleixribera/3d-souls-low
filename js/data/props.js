@@ -4,7 +4,8 @@
 // y up from the floor it stands on: `x` and `z` place a box's centre (default 0), `w` x `d` x `h` is its size, `y` its
 // bottom (default 0). Bodies walk round props, and props stop bolts, sight and the camera wherever they are tall enough
 // to meet the line: a well (lower than the eyes) hides nobody, a stall's back panel does. A prop turns by `yaw` in
-// quarter turns only, so its boxes stay square to the level. Its look is in js/town.js (PROP_LOOKS), under the same name.
+// quarter turns, its boxes square to the level, or (pass 241, "A more organic world") at any angle, its boxes turned with
+// it (js/helpers.js turnedBox). Its look is in js/town.js (PROP_LOOKS), under the same name.
 const PROP_KINDS = {
   fountain: { boxes: [{ w: 4.4, d: 4.4, h: 0.85 }, { w: 0.9, d: 0.9, h: 2.8 }] },   // a basin round a column
   gildedFountain: { boxes: [{ w: 4.4, d: 4.4, h: 0.85 }, { w: 0.9, d: 0.9, h: 2.8 }] },   // Aurel's: the same, its trim gilt (pass 167)
@@ -22,6 +23,14 @@ const PROP_KINDS = {
 };
 // A prop's collision boxes in the level: { x0, x1, z0, z1, y0, y1 }, standing on floor height y.
 function propBoxes(P, y) {
+  const yaw = P.yaw || 0, quarter = Math.abs(yaw / (Math.PI / 2) - Math.round(yaw / (Math.PI / 2))) < 1e-6;
+  if (!quarter) {
+    const c = Math.cos(yaw), s = Math.sin(yaw);
+    return PROP_KINDS[P.kind].boxes.map(b => {
+      const lx = b.x || 0, lz = b.z || 0, y0 = y + (b.y || 0);
+      return turnedBox(P.x + lx * c + lz * s, P.z - lx * s + lz * c, -yaw, b.w / 2, b.d / 2, y0, y0 + b.h);
+    });
+  }
   const q = Math.round((P.yaw || 0) / (Math.PI / 2)), c = Math.round(Math.cos(q * Math.PI / 2)), s = Math.round(Math.sin(q * Math.PI / 2));
   return PROP_KINDS[P.kind].boxes.map(b => {
     const lx = b.x || 0, lz = b.z || 0, cx = P.x + lx * c + lz * s, cz = P.z - lx * s + lz * c;   // Three.js rotation.y by yaw

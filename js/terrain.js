@@ -29,22 +29,32 @@ const EDGES = {   // fixed coordinate (rect index), outward sign, the axis the e
 const LEVEL_LAYOUTS = ['arena', 'hall', 'rooms'];
 // Every entry of a room level with a gate: its zones, shortcuts and sealed gates.
 const gatedEntries = L => [...L.gated, ...(L.shortcuts || []), ...(L.sealed || [])];
+// A gate's line: `along` 'x' or 'z', or (pass 241) any angle in radians from +x toward +z.
+const gateAngle = g => g.along === 'x' ? 0 : g.along === 'z' ? Math.PI / 2 : g.along;
+// A closed gate's box: `th` thick across its line, standing on gy, gh tall.
+function gateBox(g, gy, gh, th) {
+  if (g.along === 'x') return { x0: g.x - g.width / 2, x1: g.x + g.width / 2, z0: g.z - th / 2, z1: g.z + th / 2, y0: gy, y1: gy + gh };
+  if (g.along === 'z') return { x0: g.x - th / 2, x1: g.x + th / 2, z0: g.z - g.width / 2, z1: g.z + g.width / 2, y0: gy, y1: gy + gh };
+  return turnedBox(g.x, g.z, g.along, g.width / 2, th / 2, gy, gy + gh);
+}
+// The two ends of a gate, `half` m either way along its line.
+const gateEnds = (g, half) => { const a = gateAngle(g), c = Math.cos(a), s = Math.sin(a); return [[g.x - c * half, g.z - s * half], [g.x + c * half, g.z + s * half]]; };
 // Whether a gate `g` (standing on the floor at `gy`, `gh` m tall) has a wall at both ends reaching over its top, so a
 // lintel over it joins them. In an open place (a walkway, a court with open edges) it does not: the lintel would hang
 // in the air, and the gate lifts out of sight instead (js/scene.js; pass 163, the Story audit: 14 floating lintels).
 function gateWalled(T, g, gy, gh) {
   const half = g.width / 2 + 0.35, top = gy + gh + 0.3, e = 0.05;
-  const wall = (x, z) => T.solids.some(s => !s.low && s.kind !== 'prop' && x >= s.x0 - e && x <= s.x1 + e && z >= s.z0 - e && z <= s.z1 + e &&
-    s.y1 >= top && s.y0 <= gy + 1);
-  return g.along === 'x' ? wall(g.x - half, g.z) && wall(g.x + half, g.z) : wall(g.x, g.z - half) && wall(g.x, g.z + half);
+  const wall = (x, z) => T.solids.some(s => !s.low && s.kind !== 'prop' && boxHas(s, x, z, e) && s.y1 >= top && s.y0 <= gy + 1);
+  const [[ax, az], [bx, bz]] = gateEnds(g, half);
+  return wall(ax, az) && wall(bx, bz);
 }
 // (pass 167) The top of the lower of the two walls beside a gate (Infinity with none): a lifted portcullis taller than
 // it showed its bars over a low wall (docs/story/audit.md), so it lifts out of sight instead (js/scene.js placeGate).
 function gateWallTop(T, g, gy) {
   const half = g.width / 2 + 0.35, e = 0.05;
-  const top = (x, z) => T.solids.reduce((m, s) => !s.low && s.kind !== 'prop' && x >= s.x0 - e && x <= s.x1 + e && z >= s.z0 - e && z <= s.z1 + e &&
+  const top = (x, z) => T.solids.reduce((m, s) => !s.low && s.kind !== 'prop' && boxHas(s, x, z, e) &&
     s.y0 <= gy + 1 && s.y1 > gy + 1 ? Math.max(m, s.y1) : m, -Infinity);
-  const a = g.along === 'x' ? top(g.x - half, g.z) : top(g.x, g.z - half), b = g.along === 'x' ? top(g.x + half, g.z) : top(g.x, g.z + half);
+  const [[ax, az], [bx, bz]] = gateEnds(g, half), a = top(ax, az), b = top(bx, bz);
   const t = Math.min(a, b);
   return t > -Infinity ? t : Infinity;
 }
@@ -56,20 +66,36 @@ function gateLiftsAway(T, g, gy, gh) {
 }
 
 // A room or ramp as a region: floorAt(x, z), its floor range lo..hi, and `top` (lo..hi plus headroom).
+// (pass 241, "A more organic world") A room may have an `outline` (a polygon [[x, z], ...]) in place of its rect, and a
+// room or ramp a `turn` (radians: its rect turned about its centre, as turnedCorners). Either is a shaped region:
+// `poly` its outline, `rect` only its bounds; its edges are drawn piece by piece along each side (polyEdgeSolids), with
+// `edges` one kind for every side or a list of them, one per side (side i from point i to i + 1; a turned rect's sides
+// are s, e, n, w in that order, so its `edges` object keeps its meaning). A shaped region joins its neighbours by
+// overlapping them at the same floor height: wherever another region lies just past a side, that side opens.
 function makeRegion(src, kind, L) {
-  const r = src.rect, height = src.height ?? L.wallHeight;
-  const edges = { n: 'wall', s: 'wall', e: 'wall', w: 'wall', ...(src.edges || {}) };
+  const height = src.height ?? L.wallHeight, shaped = !!src.outline || !!src.turn;
+  const poly = src.outline ? src.outline.map(p => [p[0], p[1]]) : src.turn ? turnedCorners(src.rect, src.turn) : null;
+  const r = poly ? polyBounds(poly) : src.rect;
+  const sideKinds = !shaped ? null : typeof src.edges === 'string' ? poly.map(() => src.edges) : Array.isArray(src.edges) ? src.edges.slice()
+    : src.turn ? ['s', 'e', 'n', 'w'].map(k => (src.edges || {})[k] || 'wall') : poly.map(() => 'wall');
+  const edges = shaped ? {} : { n: 'wall', s: 'wall', e: 'wall', w: 'wall', ...(src.edges || {}) };
+  // a turned ramp's floor, read in its own (unturned) frame
+  const c = Math.cos(src.turn || 0), s = Math.sin(src.turn || 0), cx = src.rect ? (src.rect[0] + src.rect[1]) / 2 : 0, cz = src.rect ? (src.rect[2] + src.rect[3]) / 2 : 0;
+  const unturn = src.turn ? (x, z) => { const dx = x - cx, dz = z - cz; return [cx + dx * c + dz * s, cz - dx * s + dz * c]; } : null;
   if (kind === 'ramp') {
-    const i = src.axis === 'x' ? 0 : 2, len = r[i + 1] - r[i];
-    const floorAt = src.axis === 'x' ? (x) => lerp(src.from, src.to, clamp((x - r[0]) / len, 0, 1))
-                                     : (x, z) => lerp(src.from, src.to, clamp((z - r[2]) / len, 0, 1));
+    const R0 = src.rect, i = src.axis === 'x' ? 0 : 2, len = R0[i + 1] - R0[i];
+    const flat = src.axis === 'x' ? (x) => lerp(src.from, src.to, clamp((x - R0[0]) / len, 0, 1))
+                                  : (x, z) => lerp(src.from, src.to, clamp((z - R0[2]) / len, 0, 1));
+    const floorAt = unturn ? (x, z) => flat(...unturn(x, z)) : flat;
     const lo = Math.min(src.from, src.to), hi = Math.max(src.from, src.to);
-    return { id: src.id, kind, src, rect: r, axis: src.axis, floorAt, lo, hi, height, top: hi + height, open: true, edges, pits: [] };
+    return { id: src.id, kind, src, rect: r, poly, sideKinds, unturn, axis: src.axis, floorAt, lo, hi, height, top: hi + height, open: true, edges, pits: [] };
   }
   const y = src.y ?? 0;
-  return { id: src.id, kind, src, rect: r, axis: null, floorAt: () => y, lo: y, hi: y, height, top: y + height,
+  return { id: src.id, kind, src, rect: r, poly, sideKinds, axis: null, floorAt: () => y, lo: y, hi: y, height, top: y + height,
            open: !!src.open, edges, pits: src.pits || [] };
 }
+// Whether (x, z) lies on region R's ground (its rect, or its outline).
+const inRegion = (R, x, z) => x >= R.rect[0] && x <= R.rect[1] && z >= R.rect[2] && z <= R.rect[3] && (!R.poly || inPoly(R.poly, x, z));
 
 // The parts of rect r not covered by any of the holes (axis-aligned rects).
 function rectMinus(r, holes) {
@@ -101,7 +127,7 @@ function groundIn(regions, x, z, y, holes) {
   let best = -Infinity;
   for (const R of regions) {
     const r = R.rect;
-    if (x < r[0] || x > r[1] || z < r[2] || z > r[3]) continue;
+    if (x < r[0] || x > r[1] || z < r[2] || z > r[3] || (R.poly && !inPoly(R.poly, x, z))) continue;
     const h = R.floorAt(x, z);
     if (h > lim || h <= best || inPit(R, x, z, holes)) continue;
     best = h;
@@ -114,7 +140,7 @@ function ceilingIn(regions, x, z, y, holes) {
   let best = Infinity;
   for (const R of regions) {
     const r = R.rect;
-    if (x < r[0] || x > r[1] || z < r[2] || z > r[3]) continue;
+    if (x < r[0] || x > r[1] || z < r[2] || z > r[3] || (R.poly && !inPoly(R.poly, x, z))) continue;
     const under = R.floorAt(x, z) - slab;
     if (under >= y && under < best && !inPit(R, x, z, holes)) best = under;
     if (!R.open && R.top >= y && R.top < best) best = R.top;
@@ -125,7 +151,7 @@ function ceilingIn(regions, x, z, y, holes) {
 // The room a trap's collapse area lies in, on its floor (the one at the trap's `y`, or the top-most there), or null.
 function trapRoom(TR, t) {
   const c = t.collapse, y = TR.floorY((c[0] + c[1]) / 2, (c[2] + c[3]) / 2, t.y);
-  return TR.regions.find(R => R.kind === 'room' && Math.abs(R.lo - y) < 1e-6
+  return TR.regions.find(R => R.kind === 'room' && !R.poly && Math.abs(R.lo - y) < 1e-6   // a shaped room has no pits
     && c[0] >= R.rect[0] && c[1] <= R.rect[1] && c[2] >= R.rect[2] && c[3] <= R.rect[3]) || null;
 }
 
@@ -155,6 +181,8 @@ function terrainFor(L) {
   if (!terrainCache.has(L)) terrainCache.set(L, buildTerrain(L));
   return terrainCache.get(L);
 }
+// A shaped region's sides are decided in pieces this long (m), probed this far past the side.
+const PIECE = 0.5, PROBE = 0.05;
 function buildTerrain(L) {
   const H = CONFIG.height, T = CONFIG.rooms.wallThickness, eps = 1e-6, tol = 0.05;
   const regions = [...L.rooms.map(R => makeRegion(R, 'room', L)), ...(L.ramps || []).map(R => makeRegion(R, 'ramp', L))];
@@ -173,11 +201,11 @@ function buildTerrain(L) {
     const E = EDGES[k], O_E = EDGES[E.opp], r = R.rect, at = r[E.at], lo = r[E.lo], hi = r[E.hi];
     const pt = s => E.along === 'x' ? [s, at] : [at, s];
     const ptOut = s => E.along === 'x' ? [s, at + E.out * T] : [at + E.out * T, s];   // a wall's depth into the neighbour
-    const touching = regions.filter(O => O !== R && Math.abs(O.rect[O_E.at] - at) < eps
+    const touching = regions.filter(O => O !== R && !O.poly && Math.abs(O.rect[O_E.at] - at) < eps
       && O.rect[O_E.lo] < hi - eps && O.rect[O_E.hi] > lo + eps);
     // Regions stacked under R along this edge (a walkway under a walkway): a ledge face stops at their top.
     const [s0, s1] = E.out > 0 ? [at - T, at] : [at, at + T], strip = E.along === 'x' ? [lo, hi, s0, s1] : [s0, s1, lo, hi];
-    const stacked = regions.filter(O => O !== R && O.top <= R.lo - H.slab + eps && O.rect[0] < strip[1] - eps && O.rect[1] > strip[0] + eps
+    const stacked = regions.filter(O => O !== R && !O.poly && O.top <= R.lo - H.slab + eps && O.rect[0] < strip[1] - eps && O.rect[1] > strip[0] + eps
       && O.rect[2] < strip[3] - eps && O.rect[3] > strip[2] + eps);
     const span = O => E.along === 'x' ? [O.rect[0], O.rect[1]] : [O.rect[2], O.rect[3]];
     let cuts = [lo, hi];
@@ -185,6 +213,10 @@ function buildTerrain(L) {
     for (const O of stacked) cuts.push(...span(O).map(c => clamp(c, lo, hi)));
     if (R.axis === E.along || touching.some(O => O.axis === E.along))
       for (let s = lo + H.segment; s < hi - eps; s += H.segment) cuts.push(s);
+    // Shaped regions (an outline, a turn) just past this edge: read piece by piece where they reach it.
+    const ptOff = (s, d) => E.along === 'x' ? [s, at + E.out * d] : [at + E.out * d, s];
+    const shapedNear = regions.filter(O => O !== R && O.poly && rectAnd(O.rect, E.along === 'x' ? [lo, hi, at - 0.2, at + 0.2] : [at - 0.2, at + 0.2, lo, hi]));
+    if (shapedNear.length) for (let s = lo + PIECE; s < hi - eps; s += PIECE) cuts.push(s);
     cuts = cuts.sort((a, b) => a - b).filter((c, i, a) => i === 0 || c - a[i - 1] > eps);
     const pieces = [];
     const piece = (kind, a, b, y0, y1) => {
@@ -206,6 +238,14 @@ function buildTerrain(L) {
         else if (Math.max(n0, n1) < hA - tol) lowest = Math.min(lowest, n0, n1);
         else if (Math.max(n0, n1) > hA + tol) higher = true;   // even partly higher (a stair's side): it closes the gap
       }
+      for (const O of shapedNear) {
+        const q = ptOff(m, PROBE);
+        if (!inRegion(O, ...q) || inPit(O, ...q)) continue;
+        const n0 = O.floorAt(...ptOff(a, PROBE)), n1 = O.floorAt(...ptOff(b, PROBE));
+        if (Math.abs(n0 - hA0) <= H.stepUp && Math.abs(n1 - hA1) <= H.stepUp) { if (!same) same = { O, top: R.open || O.open ? Infinity : Math.max(n0, n1) + O.height }; }
+        else if (Math.max(n0, n1) < hA - tol) lowest = Math.min(lowest, n0, n1);
+        else if (Math.max(n0, n1) > hA + tol && O.lo < R.top) higher = true;
+      }
       const below = Math.max(-Infinity, ...stacked.filter(O => span(O)[0] <= m && span(O)[1] >= m).map(O => O.top));
       if (same) { if (topA > same.top + eps) piece('lintel', a, b, same.top, topA); }   // doorway
       else if (!higher) {   // a higher neighbour's own ledge face covers this stretch
@@ -222,7 +262,81 @@ function buildTerrain(L) {
     }
   }
 
+  // A shaped region's sides (pass 241): each cut into pieces of PIECE m, each piece decided by what lies just past it
+  // (another region at the same floor: open; a lower one: a ledge face down to it; a higher one: its own face), runs of
+  // equal pieces merged into one turned box: a wall outside the side, a rail or ledge face inside it. A wall reaches
+  // past a convex corner by half its thickness, so the corner is closed. Each box keeps its `line` (the side's stretch,
+  // with the normal into the region) for whatever is drawn along it.
+  function polyEdgeSolids(R) {
+    const P = R.poly, n = P.length;
+    let area = 0;
+    for (let i = 0; i < n; i++) { const [ax, az] = P[i], [bx, bz] = P[(i + 1) % n]; area += ax * bz - bx * az; }
+    const dir = i => { const [ax, az] = P[i], [bx, bz] = P[(i + 1) % n], l = Math.hypot(bx - ax, bz - az) || 1; return [(bx - ax) / l, (bz - az) / l, l]; };
+    const outOf = (ux, uz) => area > 0 ? [uz, -ux] : [-uz, ux];
+    const convex = i => { const [px, pz] = dir((i + n - 1) % n), [ux, uz] = dir(i), cr = px * uz - pz * ux; return area > 0 ? cr > 1e-6 : cr < -1e-6; };
+    for (let i = 0; i < n; i++) {
+      const [ux, uz, len] = dir(i), [ox, oz] = outOf(ux, uz), [sx, sz] = P[i], kind = R.sideKinds[i];
+      const at = (a, d) => [sx + ux * a + ox * d, sz + uz * a + oz * d];
+      const pieces = [], count = Math.max(1, Math.ceil(len / PIECE - 1e-6));
+      const piece = (k, a, b, y0, y1) => {
+        const last = pieces[pieces.length - 1];
+        if (last && last.kind === k && Math.abs(last.b - a) < eps && Math.abs(last.y0 - y0) < tol && Math.abs(last.y1 - y1) < tol) { last.b = b; last.y0 = Math.min(last.y0, y0); last.y1 = Math.max(last.y1, y1); }
+        else if (y1 - y0 > eps) pieces.push({ kind: k, a, b, y0, y1 });
+      };
+      for (let j = 0; j < count; j++) {
+        const a = len * j / count, b = len * (j + 1) / count, m = (a + b) / 2;
+        const hA0 = R.floorAt(...at(a, -PROBE)), hA1 = R.floorAt(...at(b, -PROBE)), hA = Math.min(hA0, hA1), hAx = Math.max(hA0, hA1);
+        let same = false, higher = false, lowest = Infinity;
+        for (const O of regions) {
+          if (O === R) continue;
+          const q = at(m, PROBE);
+          if (!inRegion(O, ...q) || inPit(O, ...q)) continue;
+          if (O.lo - H.slab >= R.top - eps) continue;   // a floor high over this one (a walkway above): no part of this side
+          const n0 = O.floorAt(...at(a, PROBE)), n1 = O.floorAt(...at(b, PROBE));
+          if (Math.abs(n0 - hA0) <= H.stepUp && Math.abs(n1 - hA1) <= H.stepUp) same = true;   // a join within a step: walked across
+          else if (Math.max(n0, n1) < hA - tol) lowest = Math.min(lowest, n0, n1);
+          else if (Math.max(n0, n1) > hA + tol) higher = true;
+        }
+        if (!same && !higher) {
+          if (kind === 'wall') piece('wall', a, b, hA, hAx + R.height);
+          else if (kind === 'rail') piece('rail', a, b, hA, hAx + (R.src.railHeight ?? H.rail));
+        }
+        if (!same && lowest < Infinity) piece('face', a, b, lowest, hA);
+      }
+      for (const p of pieces) {
+        const inside = p.kind !== 'wall', t = p.kind === 'rail' ? H.railThickness : T;
+        // past a convex corner by T / 2, unless another region lies there (a join at the corner)
+        const free = (along, out) => { const q = at(along, out); return !regions.some(O => O !== R && inRegion(O, ...q) && O.lo < R.top && O.top > R.lo); };
+        const a = p.a - (p.kind === 'wall' && p.a < eps && convex(i) && free(-T / 2, T / 2) ? T / 2 : 0);
+        const b = p.b + (p.kind === 'wall' && p.b > len - eps && convex((i + 1) % n) && free(len + T / 2, T / 2) ? T / 2 : 0);
+        const [cx, cz] = at((a + b) / 2, (inside ? -1 : 1) * t / 2), [lx0, lz0] = at(p.a, 0), [lx1, lz1] = at(p.b, 0);
+        solids.push(turnedBox(cx, cz, Math.atan2(uz, ux), (b - a) / 2, t / 2, p.y0, p.y1,
+          { kind: p.kind, region: R, edge: i, low: p.kind === 'rail', line: { x0: lx0, z0: lz0, x1: lx1, z1: lz1, nx: -ox, nz: -oz } }));
+      }
+    }
+  }
+
   for (const R of regions) {
+    if (R.poly) {
+      polyEdgeSolids(R);
+      if (R.kind === 'ramp') {   // a turned ramp: steps in its own frame, each a turned slab
+        const r0 = R.src.rect, ax = R.axis === 'x', a0 = ax ? r0[0] : r0[2], a1 = ax ? r0[1] : r0[3], c = Math.cos(R.src.turn), s = Math.sin(R.src.turn);
+        const rcx = (r0[0] + r0[1]) / 2, rcz = (r0[2] + r0[3]) / 2, fl = R.src.axis === 'x' ? v => lerp(R.src.from, R.src.to, clamp((v - r0[0]) / (r0[1] - r0[0]), 0, 1)) : v => lerp(R.src.from, R.src.to, clamp((v - r0[2]) / (r0[3] - r0[2]), 0, 1));
+        for (let v = a0; v < a1 - eps; v += H.segment) {
+          const v1 = Math.min(a1, v + H.segment), y = Math.min(fl(v), fl(v1));
+          const lx = ax ? (v + v1) / 2 : rcx, lz = ax ? rcz : (v + v1) / 2, dx = lx - rcx, dz = lz - rcz;
+          push(slabs, turnedBox(rcx + dx * c - dz * s, rcz + dx * s + dz * c, R.src.turn, ax ? (v1 - v) / 2 : (r0[1] - r0[0]) / 2, ax ? (r0[3] - r0[2]) / 2 : (v1 - v) / 2, y - H.slab, y, { kind: 'floor', region: R }));
+        }
+      } else {
+        const [x0, x1, z0, z1] = R.rect;
+        slabs.push({ x0, x1, z0, z1, y0: R.lo - H.slab, y1: R.lo, poly: R.poly, kind: 'floor', region: R });
+      }
+      for (const [px, pz, size] of (R.src.pillars || [])) {
+        const s = (size ?? R.src.pillarSize ?? CONFIG.rooms.pillarSize) / 2;
+        solids.push(Object.assign(box(px - s, px + s, pz - s, pz + s, R.lo, R.src.pillarHeight ? R.lo + R.src.pillarHeight : R.top), { kind: 'pillar', region: R, low: false }));
+      }
+      continue;
+    }
     for (const k of Object.keys(EDGES)) edgeSolids(R, k);
     const [x0, x1, z0, z1] = R.rect;
     // Corner posts outside the corners between two walls, unless another region (in the same height band) is there.
@@ -259,6 +373,11 @@ function buildTerrain(L) {
   for (const Hs of L.houses || []) {
     const y = houseBase(Hs, regions), top = y + houseHeight(Hs), inner = regions.filter(R => (Hs.rooms || []).includes(R.id));
     const solid = { kind: 'house', region: null, house: Hs, low: false };
+    if (Hs.turn) {   // (pass 241) a house turned about its centre, to face a street at its own angle
+      const r = Hs.rect;
+      solids.push(turnedBox((r[0] + r[1]) / 2, (r[2] + r[3]) / 2, Hs.turn, (r[1] - r[0]) / 2, (r[3] - r[2]) / 2, y, top, solid));
+      continue;
+    }
     for (const p of rectMinus(Hs.rect, inner.map(R => R.rect))) push(solids, box(p[0], p[1], p[2], p[3], y, top, solid));
     for (const R of inner) {
       const hi = Math.max(...inner.filter(O => rectAnd(O.rect, R.rect)).map(O => O.top));

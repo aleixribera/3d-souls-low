@@ -7,8 +7,9 @@
 //            stepping from shallow to deep by distance from the shore (the land, the decks, the hulls), foam hugging them,
 //            crescent wave marks, fading to the fog far out.
 //   land     [{ rect, top, kind: 'wall' | 'rock' }]: what the town stands on, from under the sea to `top`: a stone sea
-//            wall (a weed line at the water, a coping on top) or a cliff of banded rock.
-//   decks    [{ room, piles }]: rooms the level marks `unseen`, drawn here as planking (a dark board under the gaps), piles
+//            wall (a weed line at the water, a coping on top) or a cliff of banded rock. (pass 241) A piece may be any
+//            outline at any angle: `outline` [[x, z], ...] in place of its rect, or a `turn` (radians) turning its rect.
+//   decks    [{ room, piles }]: rooms the level marks `unseen` (a rect, turned or not), drawn here as planking (a dark board under the gaps), piles
 //            down into the sea (`piles`), bollards at the corners and a rope rail along their 'rail' edges.
 //   ships    [{ id, at: [x, z], yaw, len, beam, deck, colours..., burning, list }]: a lofted hull (bow along `yaw`, its deck
 //            at y `deck`), a wale, gun ports, a mast with two yards and a bellied sail, stays and a flag. `burning`: blackened,
@@ -65,22 +66,22 @@ const seaDress = (() => {
   };
 
   // ---- the sea ------------------------------------------------------------------------------------------------------
-  const MAX_BOXES = 12, MAX_HULLS = 4;
+  const MAX_HULLS = 4, SHORE_FAR = 24, SHORE_CELL = 1, SHORE_MAX = 420;
   const SEA_VERT = 'varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }';
-  const SEA_FRAG = `uniform vec3 uShallow, uMid, uDeep, uFoam, uMark, uHorizon;
-uniform vec4 uBoxes[${MAX_BOXES}]; uniform vec4 uHulls[${MAX_HULLS}];
+  const SEA_FRAG = `#define SHORE_FAR ${SHORE_FAR.toFixed(1)}
+uniform vec3 uShallow, uMid, uDeep, uFoam, uMark, uHorizon;
+uniform sampler2D uShore; uniform vec4 uShoreBox; uniform vec4 uHulls[${MAX_HULLS}];
 uniform vec2 uFade, uBands; uniform float uMarks, uFoamW, uMarkScale, uTime;
 varying vec3 vW;
 float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float n2(vec2 p) { vec2 i = floor(p), u = fract(p); u = u * u * (3.0 - 2.0 * u);
   return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), u.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), u.x), u.y); }
-float sdBox(vec2 p, vec4 b) { vec2 d = abs(p - b.xy) - b.zw; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0); }
 float sdHull(vec2 p, vec4 s) { vec2 q = (p - s.xy) / s.zw; return (length(q) - 1.0) * min(s.z, s.w); }
 float under(float x, float e) { float w = fwidth(x) * 0.75; return 1.0 - smoothstep(e - w, e + w, x); }
 void main() {
   vec2 p = vW.xz;
-  float d = 1e3;
-  for (int i = 0; i < ${MAX_BOXES}; i++) d = min(d, sdBox(p, uBoxes[i]));
+  vec2 su = (p - uShoreBox.xy) / uShoreBox.zw;
+  float d = any(lessThan(su, vec2(0.0))) || any(greaterThan(su, vec2(1.0))) ? SHORE_FAR : texture2D(uShore, su).r * SHORE_FAR;
   for (int i = 0; i < ${MAX_HULLS}; i++) d = min(d, sdHull(p, uHulls[i]));
   float dd = d + (n2(p * 0.16) - 0.5) * 2.2 + (n2(p * 0.6) - 0.5) * 0.6;
   vec3 c = mix(uDeep, uMid, under(dd, uBands.y));
@@ -98,20 +99,38 @@ void main() {
   gl_FragColor = vec4(c, 1.0);
   ${COLOR_OUT}
 }`;
-  // The shore as the sea's shader sees it: land and decks as boxes (centre, half size), hulls as ellipses.
-  function shoreBoxes(H, L) {
-    const rects = [...(H.land || []).map(l => l.rect), ...(H.decks || []).map(d => L.rooms.find(R => R.id === d.room).rect)];
-    const out = rects.slice(0, MAX_BOXES).map(r => new THREE.Vector4((r[0] + r[1]) / 2, (r[2] + r[3]) / 2, (r[1] - r[0]) / 2, (r[3] - r[2]) / 2));
-    while (out.length < MAX_BOXES) out.push(new THREE.Vector4(0, 0, 0, 0).setX(1e5));
-    return out;
+  // A land piece or deck as an outline (pass 241): its `outline`, its rect turned by `turn`, or its rect.
+  const outlineOf = o => o.outline ? o.outline : o.turn ? turnedCorners(o.rect, o.turn) : turnedCorners(o.rect, 0);
+  // The shore as the sea's shader sees it (pass 241: any outline, where it was 12 boxes): the distance from the land and
+  // the decks, in metres up to SHORE_FAR, baked once into a texture over their bounds (SHORE_CELL m a texel), and
+  // hulls as ellipses.
+  function shoreField(H, L) {
+    const polys = [...(H.land || []).map(outlineOf), ...(H.decks || []).map(d => outlineOf(L.rooms.find(R => R.id === d.room)))];
+    const b = polys.reduce((a, P) => { const q = polyBounds(P); return [Math.min(a[0], q[0]), Math.max(a[1], q[1]), Math.min(a[2], q[2]), Math.max(a[3], q[3])]; }, [Infinity, -Infinity, Infinity, -Infinity]);
+    const m = SHORE_FAR + 2, x0 = b[0] - m, z0 = b[2] - m, w = b[1] - b[0] + 2 * m, d = b[3] - b[2] + 2 * m;
+    const nx = Math.min(SHORE_MAX, Math.ceil(w / SHORE_CELL)), nz = Math.min(SHORE_MAX, Math.ceil(d / SHORE_CELL)), data = new Uint8Array(nx * nz);
+    const boxes = polys.map(polyBounds);
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+      const x = x0 + (i + 0.5) * w / nx, z = z0 + (j + 0.5) * d / nz;
+      let best = SHORE_FAR;
+      for (let k = 0; k < polys.length && best > 0; k++) {
+        const q = boxes[k];
+        if (x < q[0] - best || x > q[1] + best || z < q[2] - best || z > q[3] + best) continue;
+        best = Math.min(best, inPoly(polys[k], x, z) ? 0 : polyDist(polys[k], x, z));
+      }
+      data[j * nx + i] = Math.round(best / SHORE_FAR * 255);
+    }
+    const tex = new THREE.DataTexture(data, nx, nz, THREE.RedFormat, THREE.UnsignedByteType);
+    tex.magFilter = tex.minFilter = THREE.LinearFilter; tex.needsUpdate = true;
+    return { tex, box: new THREE.Vector4(x0, z0, w, d) };
   }
-  function sea(G, S, boxes) {
+  function sea(G, S, shore) {
     const hulls = Array.from({ length: MAX_HULLS }, () => new THREE.Vector4(1e5, 1e5, 1, 1));
     const m = new THREE.Mesh(new THREE.PlaneGeometry(S.size, S.size), new THREE.ShaderMaterial({
       uniforms: {
         uShallow: { value: col(S.shallow) }, uMid: { value: col(S.mid) }, uDeep: { value: col(S.deep) }, uFoam: { value: col(S.foam) },
         uMark: { value: col(S.mark) }, uHorizon: { value: scene.fog ? scene.fog.color.clone() : col(S.deep) },
-        uBoxes: { value: boxes }, uHulls: { value: hulls },
+        uShore: { value: shore.tex }, uShoreBox: { value: shore.box }, uHulls: { value: hulls },
         uFade: { value: new THREE.Vector2(S.fade ? S.fade[0] : 90, S.fade ? S.fade[1] : 300) }, uBands: { value: new THREE.Vector2(...(S.bands || [3.5, 14])) },
         uMarks: { value: S.marks }, uFoamW: { value: S.foamW ?? 0.55 }, uMarkScale: { value: S.markScale ?? 5 }, uTime: vTime,
       },
@@ -127,6 +146,7 @@ void main() {
   function land(G, H, seaY) {
     const parts = [];
     for (const l of H.land || []) {
+      if (l.outline || l.turn) { shapedLand(G, H, l, seaY, parts); continue; }
       const [x0, x1, z0, z1] = l.rect, y0 = seaY - 3, y1 = l.top, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
       if (l.kind === 'wall') {
         parts.push({ geo: box(cx, (y0 + y1) / 2, cz, x1 - x0, y1 - y0, z1 - z0), tint: H.colors.wall });
@@ -155,11 +175,52 @@ void main() {
     if (parts.length) mesh(G, merge(parts), painted());
   }
 
+  // A land piece of any outline (pass 241): its sides a band of quads every ~2.2 m along and ~1.6 m up, a rock's pushed
+  // out by noise along the side's normal (more toward the water), a wall's straight with its weed line and coping.
+  function shapedLand(G, H, l, seaY, parts) {
+    const P = outlineOf(l), n = P.length, y0 = seaY - 3, y1 = l.top, rock = l.kind !== 'wall';
+    let area = 0; for (let i = 0; i < n; i++) area += P[i][0] * P[(i + 1) % n][1] - P[(i + 1) % n][0] * P[i][1];
+    const pos = [], colors = [], band = [col(H.colors.rock), col(H.colors.rock2), col(H.colors.rock3)], grass = col(H.colors.grass), wallC = col(H.colors.wall);
+    const rows = rock ? Math.max(3, Math.round((y1 - y0) / 1.6)) : 1;
+    const push = (x, y, z, ox, oz) => { const k = rock ? (noise(x * 0.18 + y * 0.1, z * 0.18 - y * 0.07) - 0.35) * 2.4 * (1 - Math.max(0, y - (y1 - 1.5)) / 1.5) : 0; return [x + ox * k, y, z + oz * k]; };
+    const tint = (x, y, z) => !rock ? wallC : y > y1 - 0.7 ? grass : band[Math.floor((y * 0.55 + noise(x * 0.05, z * 0.05) * 2.2) % 3 + 3) % 3];
+    for (let i = 0; i < n; i++) {
+      const [ax, az] = P[i], [bx, bz] = P[(i + 1) % n], len = Math.hypot(bx - ax, bz - az) || 1, ux = (bx - ax) / len, uz = (bz - az) / len;
+      const [ox, oz] = area > 0 ? [uz, -ux] : [-uz, ux], cols = Math.max(1, Math.round(len / 2.2));
+      const v = (c, r) => { const t = c / cols, y = y0 + (y1 - y0) * r / rows, x = ax + (bx - ax) * t, z = az + (bz - az) * t, edge = c === 0 || c === cols; return push(x, y, z, edge ? 0 : ox, edge ? 0 : oz); };
+      for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) {
+        const a = v(c, r), b = v(c + 1, r), cc = v(c + 1, r + 1), d = v(c, r + 1), k = tint(...a);
+        const tri = area > 0 ? [a, b, cc, a, cc, d] : [a, cc, b, a, d, cc];
+        for (const q of tri) { pos.push(...q); colors.push(k.r, k.g, k.b); }
+      }
+    }
+    const top = new THREE.ShapeGeometry(new THREE.Shape(P.map(([x, z]) => new THREE.Vector2(x, -z)))).toNonIndexed();
+    top.rotateX(-Math.PI / 2); top.translate(0, y1, 0);
+    const T = top.attributes.position, topC = rock ? grass : col(H.colors.coping);
+    for (let i = 0; i < T.count; i++) { pos.push(T.getX(i), T.getY(i), T.getZ(i)); colors.push(topC.r, topC.g, topC.b); }
+    top.dispose();
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    g.computeVertexNormals();
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(pos.length / 3 * 2).fill(0), 2));
+    mesh(G, g, painted());
+    if (!rock) {   // the weed line at the water and the coping along the top: a thin strip along each side
+      for (let i = 0; i < n; i++) {
+        const [ax, az] = P[i], [bx, bz] = P[(i + 1) % n], len = Math.hypot(bx - ax, bz - az), ry = -Math.atan2(bz - az, bx - ax);
+        const [ox, oz] = area > 0 ? [(bz - az) / len, -(bx - ax) / len] : [-(bz - az) / len, (bx - ax) / len];
+        parts.push({ geo: box((ax + bx) / 2 + ox * 0.04, seaY + 0.25, (az + bz) / 2 + oz * 0.04, len, 0.7, 0.08, ry), tint: H.colors.weed });
+        parts.push({ geo: box((ax + bx) / 2 + ox * 0.08, y1 - 0.12, (az + bz) / 2 + oz * 0.08, len + 0.3, 0.24, 0.5, ry), tint: H.colors.coping });
+      }
+    }
+  }
+
   // ---- decks: piers, the jetty, the gangway --------------------------------------------------------------------------
   function decks(G, H, L, seaY) {
     const C = H.colors, planks = [], wood = [], rope = [], rails = terrainFor(L).solids.filter(q => q.kind === 'rail');
     for (const D of H.decks || []) {
-      const R = L.rooms.find(r => r.id === D.room), [x0, x1, z0, z1] = R.rect, y = R.y || 0, alongX = x1 - x0 > z1 - z0;
+      const R = L.rooms.find(r => r.id === D.room);
+      if (R.turn) { turnedDeck(G, H, L, D, R, seaY); continue; }
+      const [x0, x1, z0, z1] = R.rect, y = R.y || 0, alongX = x1 - x0 > z1 - z0;
       const [a0, a1, b0, b1] = alongX ? [z0, z1, x0, x1] : [x0, x1, z0, z1];   // planks run along b, laid across a
       for (let a = a0 + 0.03, i = 0; a < a1 - 0.1; a += 0.56, i++) {
         const tint = [C.plank, C.plank2, C.plank, C.plank3][i % 4], w = Math.min(0.5, a1 - a - 0.03), m = a + w / 2;
@@ -192,6 +253,27 @@ void main() {
     if (planks.length) mesh(G, merge(planks), painted());
     if (wood.length) mesh(G, merge(wood), painted());
     if (rope.length) mesh(G, merge(rope), painted());
+  }
+  // A turned deck (pass 241): the same deck built square about its centre in a group turned with it; its rope rail along
+  // the rails the terrain gave it (each with its `line`), turned back into the group's frame.
+  function turnedDeck(G, H, L, D, R, seaY) {
+    const r = R.rect, cx = (r[0] + r[1]) / 2, cz = (r[2] + r[3]) / 2, g = new THREE.Group(), c = Math.cos(R.turn), s = Math.sin(R.turn);
+    g.position.set(cx, 0, cz); g.rotation.y = -R.turn; G.add(g);
+    const local = (x, z) => { const dx = x - cx, dz = z - cz; return [dx * c + dz * s, -dx * s + dz * c]; };
+    const room = { ...R, turn: 0, rect: [r[0] - cx, r[1] - cx, r[2] - cz, r[3] - cz], edges: {} };
+    decks(g, { ...H, decks: [{ ...D, room: room.id, bollards: (D.bollards || []).map(([x, z]) => local(x, z)) }] }, { ...L, rooms: [room], ramps: [], houses: [], props: [], blocks: [] }, seaY);
+    const C = H.colors, wood = [], rope = [], y = R.y || 0;
+    for (const q of terrainFor(L).solids.filter(q => q.kind === 'rail' && q.region.src === R && q.line)) {
+      const [ax, az] = local(q.line.x0, q.line.z0), [bx, bz] = local(q.line.x1, q.line.z1), n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 2.6));
+      for (let i = 0; i <= n; i++) {
+        const x = ax + (bx - ax) * i / n, z = az + (bz - az) * i / n;
+        wood.push({ geo: cyl(x, y + 0.55, z, 0.09, 1.1, 6), tint: C.post });
+        if (i < n) { const x2 = ax + (bx - ax) * (i + 1) / n, z2 = az + (bz - az) * (i + 1) / n;
+          for (const h of [0.55, 1.0]) rope.push({ geo: rod([x, y + h, z], [x2, y + h - 0.04, z2], 0.035, 4), tint: C.rope }); }
+      }
+    }
+    if (wood.length) mesh(g, merge(wood), painted());
+    if (rope.length) mesh(g, merge(rope), painted());
   }
 
   // ---- hulls --------------------------------------------------------------------------------------------------------
@@ -386,7 +468,7 @@ void main() {
     if (!H) return;
     const G = b.group, seaY = H.sea.y;
     st = { def, ships: [], helm: null };
-    st.sea = sea(G, H.sea, shoreBoxes(H, def));
+    st.sea = sea(G, H.sea, shoreField(H, def));
     land(G, H, seaY);
     decks(G, H, def, seaY);
     (H.ships || []).forEach((S, i) => {

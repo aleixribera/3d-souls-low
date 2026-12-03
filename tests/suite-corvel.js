@@ -28,7 +28,7 @@
   }
   // Every fighter of a zone down, from inside it, and its gate open.
   function win(id) {
-    const z = zone(id), c = Array.isArray(z.trigger[0]) ? z.trigger[0] : z.trigger, y = z.actors.length ? z.actors[0].home.y : undefined;
+    const z = zone(id), c = isPoly(z.trigger) ? areaBounds(z.trigger) : Array.isArray(z.trigger[0]) ? z.trigger[0] : z.trigger, y = z.actors.length ? z.actors[0].home.y : undefined;
     sim.place((c[0] + c[1]) / 2, (c[2] + c[3]) / 2, y);
     sim.until(() => !storyCutscene.active, 6);
     for (const a of z.actors) { a.hp = 0; a.die(); }
@@ -139,18 +139,22 @@
     start();
     for (const id of ['cv-street', 'cv-market', 'cv-roofs', 'cv-ambush', 'cv-fountain', 'cv-church', 'cv-loot']) win(id);
     expect.ok(storyRun.run.checkpoint === 'cv-loot' && storyRun.data.checkpoint === 'cv-loot', 'every won fight saves');
+    // The wharf lies turned off the harbour stair's foot since pass 241 (js/levels/corvel.js WF): an old straight-layout
+    // point (stair foot x 206) to where it is now.
+    const WF = (x, z) => { const a = -0.3, dx = x - 206, dz = z - 62; return [202.433 + dx * Math.cos(a) - dz * Math.sin(a), 58.947 + dx * Math.sin(a) + dz * Math.cos(a)]; };
+    const stair = d => [180.442 + Math.cos(-0.04) * d, 59.827 + Math.sin(-0.04) * d];   // along the harbour stair from its head
     // Down the harbour stair: a floor all the way to the wharf.
-    for (const [x, z, y] of [[188, 62, 11.25], [198, 62, 7.5], [212, 62, 3], [228, 40, 3]])
+    for (const [x, z, y] of [[...stair(2), 11.18], [...stair(12), 7.09], [...WF(208, 62), 3], [...WF(228, 40), 3]])
       expect.ok(Math.abs(world.floorY(x, z, y + 1) - y) < 1.2, `a floor at (${x}, ${z}): ${world.floorY(x, z, y + 1)}`);
-    sim.place(196, 62, 8);
-    sim.move(1, 0); const walked = sim.until(() => storyCutscene.active, 8) >= 0; sim.move(null);
+    sim.place(...stair(10), 8);
+    sim.move(Math.cos(-0.04), Math.sin(-0.04)); const walked = sim.until(() => storyCutscene.active, 8) >= 0; sim.move(null);
     expect.ok(walked && storyCutscene.active && storyCutscene.id === 'cv-captain', `his entrance plays as you walk down to the foot of the harbour stair (${Game.player.x.toFixed(1)})`);
     sim.until(() => !storyCutscene.active, 5);
-    const onto = sim.until(() => { const p = Game.player; p.hp = p.maxHp; sim.move(216 - p.x, 60 - p.z); return Math.hypot(216 - p.x, 60 - p.z) < 0.5; }, 4) >= 0; sim.move(null);
+    const onto = sim.until(() => { const p = Game.player; p.hp = p.maxHp; const [tx, tz] = WF(216, 60); sim.move(tx - p.x, tz - p.z); return Math.hypot(tx - p.x, tz - p.z) < 0.5; }, 4) >= 0; sim.move(null);
     expect.ok(onto && Math.abs(Game.player.y - 3) < 0.2, `and on onto the wharf's planking (${Game.player.x.toFixed(1)}, ${Game.player.y.toFixed(2)}, ${Game.player.z.toFixed(1)})`);
     const cap = Game.enemies.find(e => e.def.id === 'pillagerCaptain'), shifted = () => world.kit.starts.length;
     const was = shifted();   // the market's and the tower's (both zones won), or the tower's comes on the next step
-    sim.place(214, 40, 3);
+    sim.place(...WF(214, 40), 3);
     for (let i = 0; i < 600 && arenaKit.bossHealth(Game.enemies) > 0.45; i++) { if (cap.state !== ES.PHASE) cap.hp = Math.max(1, cap.hp - cap.def.hp * 0.02); Game.player.hp = Game.player.maxHp; Game.update(STEP); }
     live(3);
     expect.ok(shifted() === 3 && hazard('wharf-middle'), `at half his health the middle of the wharf burns (${arenaKit.bossHealth(Game.enemies).toFixed(2)}, shifts ${was} -> ${shifted()})`);
@@ -163,7 +167,7 @@
     document.querySelector('#storyResult .ui-primary').click();
     // Across the wharf, up the gangway: the ship's deck is walkable all the way to her helm.
     const H = L().story.helm;
-    for (const [x, z, y] of [[222, 61, 3], [222, 65.5, 3], [222, 69, 3]])
+    for (const [x, z, y] of [[...WF(222, 61), 3], [...WF(222, 65.5), 3], [...WF(222, 69), 3]])
       expect.ok(Math.abs(world.floorY(x, z, y + 1) - y) < 1.2, `a floor at (${x}, ${z}): ${world.floorY(x, z, y + 1)}`);
     expect.ok(!storyChart.open, 'no chart before the helm');
     sim.place(H.at[0], H.at[1], 3); sim.step(2);

@@ -52,9 +52,7 @@ globalThis.host = (() => {
     const T = terrainFor(L), gh = L.gateHeight;
     const gates = [...L.gated, ...(L.shortcuts || []), ...(L.sealed || [])].map(z => {
       const g = z.gate, y = T.floorY(g.x, g.z, g.y), th = g.style === 'barricade' ? CONFIG.rooms.barricade.depth : L.gateThickness;
-      const box = g.along === 'x'
-        ? { x0: g.x - g.width / 2, x1: g.x + g.width / 2, z0: g.z - th / 2, z1: g.z + th / 2, y0: y, y1: y + gh }
-        : { x0: g.x - th / 2, x1: g.x + th / 2, z0: g.z - g.width / 2, z1: g.z + g.width / 2, y0: y, y1: y + gh };
+      const box = gateBox(g, y, gh, th);
       return { id: z.id, x: g.x, z: g.z, y, box, opensFrom: z.opensFrom };
     });
     return { terrain: T, solids: T.solids, slabs: T.slabs, gates,
@@ -1049,8 +1047,11 @@ globalThis.host = (() => {
     playerMaxFlasks: PLAYER_DEF.inventory.find(it => it.item === 'flask').max,
     arenaWipeDelay: CONFIG.death.respawnDelay,
     get state() { return { epoch, time, checkpoint, complete: Game.complete, completedFor, fought }; },
-    storyLevel: id => { const L = storyLevel(id); return L ? { id: L.id, name: L.name, doors: L.story.doors.map(d => ({ id: d.id, to: d.to, trigger: [...(d.trigger || L.story.helm.trigger)] })) } : null; },
+    storyLevel: id => { const L = storyLevel(id); return L ? { id: L.id, name: L.name, doors: L.story.doors.map(d => ({ id: d.id, to: d.to, trigger: JSON.parse(JSON.stringify(d.trigger || L.story.helm.trigger)) })) } : null; },
     levelProgress,
+    // Whether (x, z) is in a door's trigger, a rect or (pass 241) a polygon, give or take `slack`.
+    inDoor: (d, x, z, slack) => isPoly(d.trigger) ? inPoly(d.trigger, x, z) || polyDist(d.trigger, x, z) <= slack
+      : x >= d.trigger[0] - slack && x <= d.trigger[1] + slack && z >= d.trigger[2] - slack && z <= d.trigger[3] + slack,
     get sleeping() { return sleeping; },
     // Server-side whitelist for relayed poses: a real player attack id (own property) or nothing.
     playerAttack: id => ArenaNet.own(PLAYER_DEF.moveset.attacks, id) ? id : null,

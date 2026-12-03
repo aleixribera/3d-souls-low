@@ -26,12 +26,19 @@ const { createServer } = require('../server/index.cjs');
 const out = path.join(__dirname, '..', 'docs', 'scorecard', 'now');
 const args = process.argv.slice(2), parts = args.filter(a => !a.startsWith('--')), want = p => !parts.length || parts.includes(p);
 const only = (args.find(a => a.startsWith('--fight=')) || '').slice(8).split(',').filter(Boolean), fought = id => !only.length || only.includes(id);
+// The wharf, the ships and the gangway lie turned off the harbour stair's foot since pass 241 (js/levels/corvel.js `WF`):
+// WF takes a point of the old straight layout (stair foot at x 206) to where it is now, WFy a facing; OLD_Z (a page
+// expression) is the player's z in that old layout, which the gangway's end (z 66) is measured in.
+const FOOT0 = [206, 62], FOOT = [202.433, 58.947], WA = -0.3;
+const WF = (x, z) => { const dx = x - FOOT0[0], dz = z - FOOT0[1]; return [FOOT[0] + dx * Math.cos(WA) - dz * Math.sin(WA), FOOT[1] + dx * Math.sin(WA) + dz * Math.cos(WA)]; };
+const WFy = yaw => yaw - WA;
+const OLD_Z = `(${FOOT0[1]} - (Game.player.x - ${FOOT[0]}) * ${Math.sin(WA)} + (Game.player.z - ${FOOT[1]}) * ${Math.cos(WA)})`;
 // Each fight: its zone, where the player walks in (x, z, floor y, facing), the most seconds the bot gets.
 const FIGHTS = [
   ['cv-street', 36, 0, 0, Math.PI / 2, 60], ['cv-market', 54, 0, 0, Math.PI / 2, 75], ['cv-roofs', 64, 25, 4, -Math.PI / 2, 90],
   ['cv-ambush', 21, 24.5, 4, -Math.PI / 2, 90], ['cv-fountain', 18, 48.5, 8, 0, 75], ['cv-church', 78, 62, 12, Math.PI / 2, 100],
   ['cv-loot', 121, 62, 12, Math.PI / 2, 75, [128, 62]],   // into the yard: it wakes as you walk in
-  ['cv-captain', 213, 62, 3, Math.PI / 2, 300, [216, 56]],   // walked down the harbour stair by W first (his entrance), then the bot
+  ['cv-captain', ...WF(213, 62), 3, WFy(Math.PI / 2), 300, WF(216, 56)],   // walked down the harbour stair by W first (his entrance), then the bot
 ];
 
 (async () => {
@@ -126,14 +133,14 @@ const FIGHTS = [
       await page.evaluate(id => { window.__corvelZone = id; window.__corvel.frames = []; window.__corvel.measure = true; }, id);
       if (id === 'cv-captain') {   // the keys again: down the harbour stair onto the wharf, his entrance on the way
         await page.evaluate(() => { Game.moveInput = window.__corvel.move; Game.player.ctl = input; });
-        await put(page, 180, 62, 12, Math.PI / 2); await page.waitForTimeout(400); await shot('stair');
+        await put(page, 179.5, 59.9, 12, Math.PI / 2 + 0.04); await page.waitForTimeout(400); await shot('stair');
         await walk(7000);
         const seen = await page.evaluate(() => storyCutscene.id === 'cv-captain' || storyCutscene.seen('cv-captain'));
         await page.waitForFunction(() => !storyCutscene.active, null, { timeout: 10000 });
         await page.evaluate(() => { Game.cam.yaw = Math.PI / 2; Game.updateCamera(0, true); });   // the cutscene leaves the camera where it was: face on down
         await walk(1500);
         const down = await page.evaluate(() => ({ x: Game.player.x, y: Game.player.y }));
-        step(down.x > 210 && Math.abs(down.y - 3) < 0.6 && seen, `walking (W) down the harbour stair onto the wharf, his entrance on the way (x ${down.x.toFixed(1)}, y ${down.y.toFixed(1)}, entrance ${seen})`);
+        step(down.x > 203 && Math.abs(down.y - 3) < 0.6 && seen, `walking (W) down the harbour stair onto the wharf, his entrance on the way (x ${down.x.toFixed(1)}, y ${down.y.toFixed(1)}, entrance ${seen})`);
         await page.evaluate(() => { const c = window.__corvel; Game.moveInput = () => { const p = Game.player; if (p.ctl !== c.brain.hands) p.ctl = c.brain.hands; return c.brain.think(CONFIG.step, p, Game.enemies.filter(e => e.alive() && !e.figure && e.zone === window.__corvelZone), [], projectiles.live(), null).mv; }; Game.player.ctl = c.brain.hands; });
         marks.captain = (Date.now() - t0) / 1000;
       } else await put(page, x, z, y, yaw);
@@ -167,11 +174,11 @@ const FIGHTS = [
     await shot('result');
     await page.keyboard.press('Enter');
     step(await page.evaluate(() => !storyResult.open && storyRun.run.resultSeen), 'Enter closes it; the way to the ship is open');
-    await put(page, 222, 58, 3, 0); await page.waitForTimeout(400); await shot('ship');
-    await walk(8000, () => Game.player.z > 67 && Game.player.grounded);   // onto her deck, past the gangway's end (z 66)
-    const up = await page.evaluate(() => ({ z: Game.player.z, y: Game.player.y }));
+    await put(page, ...WF(222, 58), 3, WFy(0)); await page.waitForTimeout(400); await shot('ship');
+    await walk(8000, `${OLD_Z} > 67 && Game.player.grounded`);   // onto her deck, past the gangway's end (z 66)
+    const up = await page.evaluate(`({ z: ${OLD_Z}, y: Game.player.y })`);
     step(up.z > 66 && Math.abs(up.y - 3) < 0.6, `walking (W) up the gangway onto your ship (z ${up.z.toFixed(1)}, y ${up.y.toFixed(1)})`);
-    await put(page, 219, 69, 3, -Math.PI / 2);
+    await put(page, ...WF(219, 69), 3, WFy(-Math.PI / 2));
     await walk(6000, () => storyChart.open);
     await page.waitForFunction(() => storyChart.open, null, { timeout: 5000 }).catch(() => {});
     step(await page.evaluate(() => storyChart.open), 'walking (W) along the deck onto the helm opens the chart');
@@ -221,7 +228,7 @@ const FIGHTS = [
     await shot('phone-result');
     await tap('#storyResult .ui-primary');
     step(await page.evaluate(() => !storyResult.open && storyRun.run.resultSeen), 'a tap closes the result');
-    await put(page, 219, 69, 3, -Math.PI / 2); await page.waitForTimeout(300);
+    await put(page, ...WF(219, 69), 3, WFy(-Math.PI / 2)); await page.waitForTimeout(300);
     await walk(6000, () => storyChart.open);
     await page.waitForFunction(() => storyChart.open, null, { timeout: 5000 }).catch(() => {});
     step(await page.evaluate(() => storyChart.open), 'the stick walks the player onto the helm: the chart');

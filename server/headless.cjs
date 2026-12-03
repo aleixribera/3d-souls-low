@@ -35,6 +35,13 @@ function validate(context) {
 // `seed` (tests): a seeded Math.random inside this simulation, so bot fights replay the same way. `maxBots` (tools):
 // more bots than the lobby allows, for a four-body party of bots.
 function createSimulation({ seed, maxBots } = {}) {
+  const context = engineContext({ seed, maxBots });
+  validate(context);
+  vm.runInContext(fs.readFileSync(path.join(root, 'js', 'lobby-sim.js'), 'utf8'), context, { filename: 'lobby-sim.js' });
+  return context.host;
+}
+// The engine's scripts loaded in a VM of their own, nothing started (tests of the engine's parts: tests/arena-kit-shapes.cjs).
+function engineContext({ seed, maxBots } = {}) {
   // An ordinary isolated VM global avoids Node's contextified-property proxy
   // on every shared helper call in terrain, collision and AI hot loops.
   const context = vm.createContext(vm.constants.DONT_CONTEXTIFY);
@@ -50,8 +57,6 @@ function createSimulation({ seed, maxBots } = {}) {
   vm.runInContext('const Math = globalThis.Math, Number = globalThis.Number;', context);
   if (Number.isInteger(seed)) vm.runInContext(`{ let s = ${seed} >>> 0; Math.random = () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }`, context);
   for (const file of scripts) vm.runInContext(fs.readFileSync(path.join(root, 'js', file), 'utf8'), context, { filename: file });
-  validate(context);
-  vm.runInContext(fs.readFileSync(path.join(root, 'js', 'lobby-sim.js'), 'utf8'), context, { filename: 'lobby-sim.js' });
-  return context.host;
+  return context;
 }
-module.exports = { createSimulation, build, root };
+module.exports = { createSimulation, engineContext, build, root };

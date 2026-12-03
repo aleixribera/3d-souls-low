@@ -1390,7 +1390,22 @@ function validateLessons(L, where, need) {
 function validateRooms(L, where, need, num, visual = true) {
   const H = CONFIG.height, eps = 1e-6;
   const rectOk = r => Array.isArray(r) && r.length === 4 && r.every(num) && r[0] < r[1] && r[2] < r[3];
-  const areaOk = a => rectOk(a) || (Array.isArray(a) && a.length > 0 && a.every(rectOk));   // a rect, or a list of them
+  // (pass 241) A polygon: at least 3 points, no side crossing another, some area.
+  const polyOk = P => {
+    if (!isPoly(P) || !P.every(p => p.every(num))) return false;
+    const n = P.length, cross = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    let area = 0;
+    for (let i = 0; i < n; i++) area += cross([0, 0], P[i], P[(i + 1) % n]);
+    if (Math.abs(area) / 2 < 1) return false;
+    for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) {
+      if (i === 0 && j === n - 1) continue;
+      const a = P[i], b = P[(i + 1) % n], c = P[j], d = P[(j + 1) % n];
+      if (cross(a, b, c) * cross(a, b, d) < 0 && cross(c, d, a) * cross(c, d, b) < 0) return false;
+    }
+    return true;
+  };
+  const areaOk = a => rectOk(a) || polyOk(a) || (Array.isArray(a) && a.length > 0 && a.every(rectOk));   // a rect, a list of them, or a polygon
+  const turnOk = t => t === undefined || (num(t) && Math.abs(t) <= Math.PI * 2);
   const within = (p, r) => p[0] >= r[0] && p[1] <= r[1] && p[2] >= r[2] && p[3] <= r[3];
   const edgesOk = e => e === undefined || (!!e && typeof e === 'object' && Object.entries(e).every(([k, v]) => k in EDGES && EDGE_KINDS.includes(v)));
   let shapesOk = true;
@@ -1400,11 +1415,19 @@ function validateRooms(L, where, need, num, visual = true) {
   for (const R of L.rooms) {
     const tag = `${where} room "${R.id}"`;
     check(typeof R.id === 'string' && !ids.has(R.id), `${tag}: missing or duplicate id.`); ids.add(R.id);
-    check(rectOk(R.rect), `${tag}: rect must be [x0, x1, z0, z1] with x0 < x1 and z0 < z1.`);
+    // (pass 241) A shaped room: an outline in place of its rect, or its rect turned; open to the sky, its sides' kinds
+    // one for all ('wall', 'rail', 'open') or a list of them, one per side (a turned rect keeps its n, s, e, w).
+    const shaped = 'outline' in R || !!R.turn;
+    if ('outline' in R) check(!('rect' in R) && !('turn' in R) && polyOk(R.outline), `${tag}: outline must be a polygon [[x, z], ...] (3 points or more, no side crossing another), in place of a rect (and no turn).`);
+    else check(rectOk(R.rect), `${tag}: rect must be [x0, x1, z0, z1] with x0 < x1 and z0 < z1.`);
+    check(turnOk(R.turn), `${tag}: turn must be an angle in radians.`);
+    if (shaped) check(R.open === true && !('pits' in R) && !('lamps' in R), `${tag}: a shaped room (an outline or a turn) is open to the sky, with no pits or lamps.`);
     if ('y' in R) check(num(R.y), `${tag}: y (floor height) must be a number.`);
     if ('height' in R) check(num(R.height) && R.height >= 2.5, `${tag}: height (headroom) must be at least 2.5 m.`);
     if ('open' in R) check(typeof R.open === 'boolean', `${tag}: open must be true or false.`);
-    check(edgesOk(R.edges), `${tag}: edges must map n, s, e or w to 'wall', 'rail' or 'open'.`);
+    if ('outline' in R) check(R.edges === undefined || EDGE_KINDS.includes(R.edges) || (Array.isArray(R.edges) && isPoly(R.outline) && R.edges.length === R.outline.length && R.edges.every(k => EDGE_KINDS.includes(k))),
+      `${tag}: edges must be one of 'wall', 'rail' or 'open', or a list of them, one per side of its outline.`);
+    else check(edgesOk(R.edges) || (!!R.turn && EDGE_KINDS.includes(R.edges)), `${tag}: edges must map n, s, e or w to 'wall', 'rail' or 'open'.`);
     if ('railHeight' in R) check(num(R.railHeight) && R.railHeight > H.stepUp, `${tag}: railHeight must be a number above CONFIG.height.stepUp (${H.stepUp} m), or a rail could be walked over.`);
     if ('pits' in R) check(Array.isArray(R.pits) && rectOk(R.rect) && R.pits.every(p => rectOk(p) && within(p, R.rect)), `${tag}: pits must be rects inside the room.`);
     if ('grass' in R) check(typeof R.grass === 'boolean' && (!R.grass || R.open === true), `${tag}: grass must be true or false, and grows only in an open room.`);
@@ -1425,6 +1448,7 @@ function validateRooms(L, where, need, num, visual = true) {
     check(typeof R.id === 'string' && !ids.has(R.id), `${tag}: missing or duplicate id.`); ids.add(R.id);
     check(rectOk(R.rect), `${tag}: rect must be [x0, x1, z0, z1] with x0 < x1 and z0 < z1.`);
     check(R.axis === 'x' || R.axis === 'z', `${tag}: axis must be 'x' or 'z' (the direction it rises along).`);
+    check(turnOk(R.turn), `${tag}: turn must be an angle in radians.`);
     check(num(R.from) && num(R.to), `${tag}: from and to (the floor height at the low and high coordinate ends) must be numbers.`);
     if ('height' in R) check(num(R.height) && R.height >= 2.5, `${tag}: height (headroom) must be at least 2.5 m.`);
     if ('stairs' in R) check(typeof R.stairs === 'boolean', `${tag}: stairs must be true or false.`);
@@ -1475,6 +1499,7 @@ function validateRooms(L, where, need, num, visual = true) {
     check(Hs.kind === undefined || HOUSE_KINDS.includes(Hs.kind), `${tag}: unknown kind "${Hs.kind}" (use ${HOUSE_KINDS.join(' or ')}).`);
     if (Hs.kind !== 'tower') check(Hs.ridge === 'x' || Hs.ridge === 'z', `${tag}: ridge must be 'x' or 'z' (the direction its roof's ridge runs).`);
     if ('y' in Hs) check(num(Hs.y), `${tag}: y (its base) must be a number.`);
+    if ('turn' in Hs) check(turnOk(Hs.turn) && !('rooms' in Hs) && Number.isFinite(Hs.y), `${tag}: turn must be an angle in radians (a turned house has no rooms inside, and stands at its own y).`);
     for (const k of ['stone', 'burning', 'ruined']) if (k in Hs) check(typeof Hs[k] === 'boolean', `${tag}: ${k} must be true or false.`);
     if ('lit' in Hs) check(num(Hs.lit) && Hs.lit >= 0 && Hs.lit <= 1, `${tag}: lit (the share of glowing windows) must be from 0 to 1.`);
     if ('rooms' in Hs) check(Array.isArray(Hs.rooms) && Hs.rooms.every(id => ids.has(id)),
@@ -1486,26 +1511,49 @@ function validateRooms(L, where, need, num, visual = true) {
     check(P && P.kind in PROP_KINDS && (!visual || P.kind in PROP_LOOKS), `${tag}: unknown prop kind "${P && P.kind}" (known: ${Object.keys(PROP_KINDS).join(', ')}).`);
     if (!P) continue;
     check(num(P.x) && num(P.z) && (!('y' in P) || num(P.y)), `${tag}: x and z (and y, if given) must be numbers.`);
-    const q = (P.yaw || 0) / (Math.PI / 2);
-    check(num(q) && Math.abs(q - Math.round(q)) < 1e-6, `${tag}: yaw must be a quarter turn (a multiple of Math.PI / 2).`);
+    check(!('yaw' in P) || num(P.yaw), `${tag}: yaw must be an angle in radians.`);
   }
   if (!shapesOk) return;
 
   const T = terrainFor(L), regions = T.regions;
   const overlap = (a, b) => a[0] < b[1] - eps && a[1] > b[0] + eps && a[2] < b[3] - eps && a[3] > b[2] + eps;
-  // Regions over the same ground must sit in separate height bands (a walkway above a courtyard).
+  // (pass 241) Points every `step` m over the part of rect r inside both regions or boxes (a shaped one by its outline).
+  const sharedPoints = (r, has, step = 0.5) => {
+    const out = [];
+    for (let x = r[0] + step / 2; x < r[1]; x += step) for (let z = r[2] + step / 2; z < r[3]; z += step) if (has(x, z)) out.push([x, z]);
+    return out;
+  };
+  // Regions over the same ground must sit in separate height bands (a walkway above a courtyard). A shaped region joins
+  // its neighbours by overlapping them (pass 241): there their floors meet within a step.
   for (let i = 0; i < regions.length; i++) for (let j = i + 1; j < regions.length; j++) {
-    const A = regions[i], B = regions[j];
-    if (overlap(A.rect, B.rect)) need(A.top <= B.lo - H.slab + eps || B.top <= A.lo - H.slab + eps,
-      `${where}: "${A.id}" and "${B.id}" overlap. Regions over the same ground need separate heights: one's top at or below the other's floor slab.`);
+    const A = regions[i], B = regions[j], r = rectAnd(A.rect, B.rect);
+    if (!r || !overlap(A.rect, B.rect) || A.top <= B.lo - H.slab + eps || B.top <= A.lo - H.slab + eps) continue;
+    if (!A.poly && !B.poly) { need(false, `${where}: "${A.id}" and "${B.id}" overlap. Regions over the same ground need separate heights: one's top at or below the other's floor slab.`); continue; }
+    const pts = sharedPoints(r, (x, z) => inRegion(A, x, z) && inRegion(B, x, z));
+    const bad = pts.find(([x, z]) => Math.abs(A.floorAt(x, z) - B.floorAt(x, z)) > H.stepUp);
+    need(!bad, `${where}: "${A.id}" and "${B.id}" overlap at (${bad && bad[0].toFixed(1)}, ${bad && bad[1].toFixed(1)}) with floors more than a step apart. Shaped regions join their neighbours at the same floor; others need separate heights.`);
   }
   // Both ends of every ramp meet a floor at the ramp's height there.
-  for (const R of regions.filter(R => R.kind === 'ramp')) {
+  for (const R of regions.filter(R => R.kind === 'ramp' && R.src.turn)) {   // a turned ramp (pass 241): floor just past each end, all across it
+    const r = R.src.rect, cx = (r[0] + r[1]) / 2, cz = (r[2] + r[3]) / 2, c = Math.cos(R.src.turn), s = Math.sin(R.src.turn);
+    const at = (x, z) => { const dx = x - cx, dz = z - cz; return [cx + dx * c - dz * s, cz + dx * s + dz * c]; };
+    for (const end of [0, 1]) {
+      const pts = R.axis === 'x' ? [0.02, 0.5, 0.98].map(t => [end ? r[1] + 0.1 : r[0] - 0.1, lerp(r[2], r[3], t)]) : [0.02, 0.5, 0.98].map(t => [lerp(r[0], r[1], t), end ? r[3] + 0.1 : r[2] - 0.1]);
+      const h = end ? R.src.to : R.src.from;   // its corners too: a turned end meets a straight side by overlapping it
+      const met = pts.every(([x, z]) => regions.some(O => O !== R && inRegion(O, ...at(x, z)) && Math.abs(O.floorAt(...at(x, z)) - h) < CONFIG.height.stepUp));
+      need(met, `${where} ramp "${R.id}": its ${end ? 'high-coordinate' : 'low-coordinate'} end must meet a floor at height ${h} across its whole width.`);
+    }
+  }
+  for (const R of regions.filter(R => R.kind === 'ramp' && !R.src.turn)) {
     for (const k of R.axis === 'x' ? ['w', 'e'] : ['s', 'n']) {
       const E = EDGES[k], O_E = EDGES[E.opp], at = R.rect[E.at], mid = (R.rect[E.lo] + R.rect[E.hi]) / 2;
       const [x, z] = E.along === 'x' ? [mid, at] : [at, mid], h = R.floorAt(x, z);
       const met = regions.some(O => O !== R && Math.abs(O.rect[O_E.at] - at) < eps && O.rect[O_E.lo] <= R.rect[E.lo] + eps
-        && O.rect[O_E.hi] >= R.rect[E.hi] - eps && Math.abs(O.floorAt(x, z) - h) < 0.05);
+        && O.rect[O_E.hi] >= R.rect[E.hi] - eps && Math.abs(O.floorAt(x, z) - h) < 0.05)
+        || [0.2, 0.5, 0.8].every(t => {   // (pass 241) or shaped floors just past it, all across it
+          const s = lerp(R.rect[E.lo], R.rect[E.hi], t), [px, pz] = E.along === 'x' ? [s, at + E.out * 0.1] : [at + E.out * 0.1, s];
+          return regions.some(O => O !== R && O.poly && inRegion(O, px, pz) && Math.abs(O.floorAt(px, pz) - h) < 0.15);
+        });
       need(met, `${where} ramp "${R.id}": its ${k} end must meet a room or ramp across its whole width at height ${h}.`);
     }
   }
@@ -1518,10 +1566,21 @@ function validateRooms(L, where, need, num, visual = true) {
     return [Math.min(...f), Math.max(...f) + R.height];
   };
   let cuts = 0;
+  // A turned box or a shaped region (pass 241) meets another where points of one lie in the other (0.25 m apart).
+  const boxMeets = (s, R) => {
+    const r = rectAnd([s.x0, s.x1, s.z0, s.z1], R.rect);
+    if (!r || !overlap([s.x0, s.x1, s.z0, s.z1], R.rect)) return false;
+    if (!s.ob && !R.poly) return true;
+    // a shaped side is decided in half-metre pieces, so where two meet at an angle a wall may graze the other's edge:
+    // only a wall reaching 0.3 m into it cuts
+    const deep = (x, z) => R.poly ? polyDist(R.poly, x, z) >= 0.3 : Math.min(x - R.rect[0], R.rect[1] - x, z - R.rect[2], R.rect[3] - z) >= 0.3;
+    return sharedPoints(r, (x, z) => boxHas(s, x, z, -0.05) && inRegion(R, x, z) && deep(x, z), 0.25).length > 0;
+  };
   for (const s of T.solids) for (const R of regions) {
     if (s.region === R || s.kind === 'prop' || s.kind === 'house' || cuts >= 3) continue;   // props and houses: checked below
+    if ((s.ob || R.poly) && s.y1 - s.y0 <= H.stepUp) continue;   // a step's face where a shaped join meets a ramp: walked onto
     const [lo, top] = bandOver(R, s);
-    if (overlap([s.x0, s.x1, s.z0, s.z1], R.rect) && s.y0 < top - eps && s.y1 > lo + eps) {
+    if (s.y0 < top - eps && s.y1 > lo + eps && boxMeets(s, R)) {
       cuts++;
       need(false, `${where}: a ${s.kind} near (${s.x0.toFixed(1)}, ${s.z0.toFixed(1)}) cuts into "${R.id}"; rooms must touch edge to edge, not overlap.`);
     }
@@ -1532,12 +1591,12 @@ function validateRooms(L, where, need, num, visual = true) {
     const f = T.floorY(x, z, y);
     if (!Number.isFinite(f) || (y !== undefined && Math.abs(f - y) > H.stepUp)) return false;
     return regions.some(R => x >= R.rect[0] + 0.3 && x <= R.rect[1] - 0.3 && z >= R.rect[2] + 0.3 && z <= R.rect[3] - 0.3
-      && Math.abs(R.floorAt(x, z) - f) < 0.01);
+      && (!R.poly || (inPoly(R.poly, x, z) && polyDist(R.poly, x, z) >= 0.3)) && Math.abs(R.floorAt(x, z) - f) < 0.01);
   };
   need(onFloor(L.start.x, L.start.z, L.start.y), `${where}: the start point does not stand on a floor.`);
   // A gate in a doorway: a zone's, a shortcut's or a sealed one.
   const checkGate = (gt, tag) => {
-    need(gt && num(gt.x) && num(gt.z) && num(gt.width) && (gt.along === 'x' || gt.along === 'z'), `${tag}: gate needs x, z, width and along ('x' or 'z').`);
+    need(gt && num(gt.x) && num(gt.z) && num(gt.width) && (gt.along === 'x' || gt.along === 'z' || num(gt.along)), `${tag}: gate needs x, z, width and along ('x', 'z', or its line's angle in radians).`);
     if (gt && num(gt.x) && num(gt.z)) need(Number.isFinite(T.floorY(gt.x, gt.z, gt.y)), `${tag}: the gate does not stand on a floor.`);
     if (gt && 'style' in gt) need(GATE_STYLES.includes(gt.style), `${tag}: unknown gate style "${gt.style}" (use ${GATE_STYLES.join(' or ')}).`);
   };
@@ -1546,7 +1605,7 @@ function validateRooms(L, where, need, num, visual = true) {
     const tag = `${where} zone "${g.id}"`;
     validateZoneMight(g, tag, need);
     need(!zoneIds.has(g.id), `${tag}: duplicate id.`); zoneIds.add(g.id);
-    need(areaOk(g.trigger), `${tag}: trigger must be a rect [x0, x1, z0, z1], or a list of them.`);
+    need(areaOk(g.trigger), `${tag}: trigger must be a rect [x0, x1, z0, z1], a list of them, or a polygon [[x, z], ...].`);
     checkGate(g.gate, tag);
     need(Array.isArray(g.enemies) && g.enemies.length > 0, `${tag}: needs at least one enemy.`);
     for (const m of g.enemies || []) {
@@ -1579,6 +1638,8 @@ function validateRooms(L, where, need, num, visual = true) {
     checkGate(sg.gate, tag);
     if ('fog' in sg) need(L.gated.some(g => g.id === sg.fog), `${tag}: fog must name the zone it seals (a zone of the level).`);
     if ('fogColor' in sg) need('fog' in sg && Number.isInteger(sg.fogColor) && sg.fogColor >= 0 && sg.fogColor <= 0xffffff, `${tag}: fogColor is a fog gate's colour (0xrrggbb), on a gate with fog.`);
+    const fogged = 'fog' in sg && L.gated.find(g => g.id === sg.fog);
+    if (fogged && fogged.gate) need(fogged.gate.along === 'x' || fogged.gate.along === 'z', `${tag}: a fog gate's zone gate runs along 'x' or 'z' (its fog wall is drawn square to the world).`);
   }
   // Traps: a collapse area on one room's floor, with a floor below it to land on; a trigger on a floor; a warning time.
   if ('traps' in L) need(Array.isArray(L.traps), `${where}: traps must be a list.`);
@@ -1644,17 +1705,28 @@ function validateRooms(L, where, need, num, visual = true) {
   for (const h of L.hints || []) need(h.kind === 'corpse' && onFloor(h.x, h.z, h.y) && num(h.yaw), `${where}: a hint must be { kind: 'corpse', x, z, yaw } on a floor.`);
   for (const j of L.devJumps || []) need(typeof j.name === 'string' && (j.at === null || L.bonfires.some(b => b.id === j.at)) && Array.isArray(j.won) && j.won.every(id => L.gated.some(g => g.id === id)),
     `${where}: dev jump "${j.name}" needs at (a bonfire id or null) and won (zone ids).`);
+  // A house's footprint as a box (turned, pass 241), its corners, and whether two boxes share ground.
+  const houseBox = Hs => Hs.turn ? turnedBox((Hs.rect[0] + Hs.rect[1]) / 2, (Hs.rect[2] + Hs.rect[3]) / 2, Hs.turn, (Hs.rect[1] - Hs.rect[0]) / 2, (Hs.rect[3] - Hs.rect[2]) / 2, 0, 1)
+    : { x0: Hs.rect[0], x1: Hs.rect[1], z0: Hs.rect[2], z1: Hs.rect[3] };
+  const corners = b => b.ob ? [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, k]) => obWorld(b.ob, i * b.ob.hx, k * b.ob.hz)) : [[b.x0, b.z0], [b.x1, b.z0], [b.x1, b.z1], [b.x0, b.z1]];
+  const boxesMeet = (a, b) => {
+    const r = rectAnd([a.x0, a.x1, a.z0, a.z1], [b.x0, b.x1, b.z0, b.z1]);
+    if (!r || !overlap([a.x0, a.x1, a.z0, a.z1], [b.x0, b.x1, b.z0, b.z1])) return false;
+    if (!a.ob && !b.ob) return true;
+    return sharedPoints(r, (x, z) => boxHas(a, x, z, -0.05) && boxHas(b, x, z, -0.05), 0.25).length > 0;
+  };
   // Houses stand outside the rooms (or free on an open room's floor), on or below the floors they face; an enterable
   // house's rooms lie inside it.
   for (const Hs of L.houses || []) {
     const tag = houseTag(Hs), inner = regions.filter(R => (Hs.rooms || []).includes(R.id)), y = houseBase(Hs, regions), top = y + houseHeight(Hs);
     for (const R of inner) need(within(R.rect, Hs.rect), `${tag}: its room "${R.id}" must lie inside it.`);
+    const hb = houseBox(Hs);
     for (const R of regions) {
-      if (inner.includes(R) || !overlap(Hs.rect, R.rect) || R.lo - H.slab >= top || R.top <= y) continue;
-      const free = R.kind === 'room' && R.open && within(Hs.rect, R.rect) && Math.abs(R.lo - y) < 0.05;
+      if (inner.includes(R) || !overlap(Hs.rect, R.rect) || R.lo - H.slab >= top || R.top <= y || !boxMeets(hb, R)) continue;
+      const free = R.kind === 'room' && R.open && Math.abs(R.lo - y) < 0.05 && (R.poly || hb.ob ? corners(hb).every(([x, z]) => inRegion(R, x, z)) : within(Hs.rect, R.rect));
       need(free, `${tag}: overlaps "${R.id}". A house stands outside the rooms, or free on an open room's floor.`);
     }
-    const other = (L.houses || []).find(O => O !== Hs && overlap(O.rect, Hs.rect));
+    const other = (L.houses || []).find(O => O !== Hs && overlap(O.rect, Hs.rect) && boxesMeet(houseBox(O), hb));
     need(!other, `${tag}: overlaps the house at [${other && other.rect.join(', ')}]; houses may touch, not overlap.`);
     // v7.0: a house given its own `y` may stand over a room that lies wholly beneath it (a cellar under a street).
     const faces = houseFaces(Hs, regions).filter(R => !(Hs.y !== undefined && R.top <= y + 0.05));
@@ -1678,9 +1750,15 @@ function validateRooms(L, where, need, num, visual = true) {
   }
   const gateRects = gatedEntries(L).filter(e => e.gate && num(e.gate.x) && num(e.gate.z) && num(e.gate.width)).map(e => {
     const g = e.gate, w = g.width / 2 + 0.5;
+    if (g.along !== 'x' && g.along !== 'z') { const b = turnedBox(g.x, g.z, g.along, w, 1.5, 0, 1); return { id: e.id, r: [b.x0, b.x1, b.z0, b.z1] }; }
     return { id: e.id, r: g.along === 'x' ? [g.x - w, g.x + w, g.z - 1.5, g.z + 1.5] : [g.x - 1.5, g.x + 1.5, g.z - w, g.z + w] };
   });
   const rampEnds = regions.filter(R => R.kind === 'ramp').flatMap(R => {
+    if (R.src.turn) {   // a turned ramp (pass 241): the bounds of a 1.5 m strip past each end, turned with it
+      const r = R.src.rect, cx = (r[0] + r[1]) / 2, cz = (r[2] + r[3]) / 2, c = Math.cos(R.src.turn), s = Math.sin(R.src.turn), hl = (R.axis === 'x' ? r[1] - r[0] : r[3] - r[2]) / 2 + 0.75;
+      const hw = (R.axis === 'x' ? r[3] - r[2] : r[1] - r[0]) / 2, a = R.src.turn + (R.axis === 'x' ? 0 : Math.PI / 2);
+      return [-1, 1].map(k => { const b = turnedBox(cx + Math.cos(a) * hl * k, cz + Math.sin(a) * hl * k, a, 0.75, hw, 0, 1); return { id: R.id, r: [b.x0, b.x1, b.z0, b.z1] }; });
+    }
     const r = R.rect;
     return R.axis === 'x' ? [[r[0] - 1.5, r[0], r[2], r[3]], [r[1], r[1] + 1.5, r[2], r[3]]].map(e => ({ id: R.id, r: e }))
                           : [[r[0], r[1], r[2] - 1.5, r[2]], [r[0], r[1], r[3], r[3] + 1.5]].map(e => ({ id: R.id, r: e }));
@@ -1691,7 +1769,7 @@ function validateRooms(L, where, need, num, visual = true) {
     if (!onFloor(P.x, P.z, P.y)) { need(false, `${tag}: does not stand on a floor (or stands over a pit).`); continue; }
     const boxes = propBoxes(P, T.floorY(P.x, P.z, P.y)), flat = boxes.map(b => [b.x0, b.x1, b.z0, b.z1]);
     const hits = r => flat.some(f => overlap(f, r));
-    const wall = walls.find(s => boxes.some(b => overlap([b.x0, b.x1, b.z0, b.z1], [s.x0, s.x1, s.z0, s.z1]) && b.y0 < s.y1 - eps && b.y1 > s.y0 + eps));
+    const wall = walls.find(s => boxes.some(b => boxesMeet(b, s) && b.y0 < s.y1 - eps && b.y1 > s.y0 + eps));
     need(!wall, `${tag}: cuts into a wall or house (a ${wall && wall.kind} near (${wall && wall.x0.toFixed(1)}, ${wall && wall.z0.toFixed(1)})).`);
     const door = doorways.find(d => hits(d.r));
     need(!door, `${tag}: blocks the doorway between "${door && door.ids[0]}" and "${door && door.ids[1]}".`);
@@ -1713,8 +1791,9 @@ function validateHarbour(L, where, need, num, visual) {
   need(L.layout === 'rooms' && H && typeof H === 'object' && H.sea && num(H.sea.y), `${tag}: only a rooms level has one, with a sea at a height y.`);
   if (!H || !H.sea) return;
   const rooms = new Map((L.rooms || []).map(R => [R.id, R]));
-  need((H.land || []).every(l => l && rectOk(l.rect) && num(l.top) && l.top > H.sea.y && (l.kind === 'wall' || l.kind === 'rock')), `${tag}: land is a list of { rect, top above the sea, kind 'wall' or 'rock' }.`);
-  need((H.decks || []).every(d => d && rooms.has(d.room) && rooms.get(d.room).unseen === true), `${tag}: each deck names an unseen room.`);
+  const shapeOk = l => (rectOk(l.rect) && !('outline' in l) && (!('turn' in l) || num(l.turn))) || (!('rect' in l) && isPoly(l.outline) && l.outline.length >= 3 && l.outline.every(p => p.every(num)));
+  need((H.land || []).every(l => l && shapeOk(l) && num(l.top) && l.top > H.sea.y && (l.kind === 'wall' || l.kind === 'rock')), `${tag}: land is a list of { rect (and a turn), or an outline; top above the sea; kind 'wall' or 'rock' }.`);
+  need((H.decks || []).every(d => d && rooms.has(d.room) && rooms.get(d.room).unseen === true && rectOk(rooms.get(d.room).rect)), `${tag}: each deck names an unseen room with a rect (turned or not).`);
   const ids = new Set();
   for (const S of H.ships || []) {
     need(S && typeof S.id === 'string' && !ids.has(S.id) && Array.isArray(S.at) && S.at.length === 2 && S.at.every(num) && num(S.yaw)
@@ -1773,8 +1852,9 @@ function validateStoryLevel(L, where, need, num) {
   for (const k of ['helm', 'chart', 'sail']) need(!(k in St) === !('helm' in St), `${tag}: helm, chart and sail come together.`);
   if (St.helm) {
     const H = St.helm, ship = L.harbour && (L.harbour.ships || []).find(s => s.id === H.ship);
-    need(!!ship && Array.isArray(H.at) && H.at.length === 2 && H.at.every(num) && rectOk(H.trigger) && inRect(H.trigger, H.at[0], H.at[1])
-      && Number.isFinite(T.floorY((H.trigger[0] + H.trigger[1]) / 2, (H.trigger[2] + H.trigger[3]) / 2)), `${tag} helm: ship names a ship of its harbour, at [x, z] inside a trigger rect on a floor.`);
+    const zoneOk = a => rectOk(a) || (isPoly(a) && a.every(p => p.every(num)));   // (pass 241) a rect, or a polygon
+    need(!!ship && Array.isArray(H.at) && H.at.length === 2 && H.at.every(num) && zoneOk(H.trigger) && inArea(H.trigger, H.at[0], H.at[1])
+      && Number.isFinite(T.floorY(H.at[0], H.at[1])), `${tag} helm: ship names a ship of its harbour, at [x, z] on a floor inside a trigger (a rect or a polygon).`);
     need(St.chart && St.chart.here && typeof St.chart.here.name === 'string' && uv(St.chart.here.at) && (!('dark' in St.chart) || (Array.isArray(St.chart.dark) && St.chart.dark.every(uv))),
       `${tag} chart: here { name, at: [u, v] } and dark: a list of [u, v], each 0 to 1.`);
     const S = St.sail;
@@ -1789,7 +1869,8 @@ function validateStoryLevel(L, where, need, num) {
   need(Array.isArray(St.cutscenes), `${tag}: cutscenes must be a list.`);
   for (const c of St.cutscenes || []) {
     need(typeof c.id === 'string' && !ids.has(c.id), `${tag}: a cutscene needs its own id.`); ids.add(c.id);
-    need((c.at === 'start' || c.at === 'end') !== ('trigger' in c) && (!('trigger' in c) || rectOk(c.trigger)), `${tag} cutscene "${c.id}": plays at 'start', at 'end' or in a trigger rect, one of them.`);
+    need((c.at === 'start' || c.at === 'end') !== ('trigger' in c) && (!('trigger' in c) || rectOk(c.trigger) || (isPoly(c.trigger) && c.trigger.every(p => p.every(num)))),
+      `${tag} cutscene "${c.id}": plays at 'start', at 'end' or in a trigger (a rect or a polygon), one of them.`);
     need(!('figures' in c) || (Array.isArray(c.figures) && c.figures.every(f => f && f.enemy in ENEMY_BY_ID && pt(f.at) && num(f.yaw))),
       `${tag} cutscene "${c.id}": figures must be a list of { enemy, at: [x, y, z], yaw }.`);
     need(!('then' in c) || (c.then && Array.isArray(c.then.at) && c.then.at.length === 2 && c.then.at.every(num) && num(c.then.yaw)),
