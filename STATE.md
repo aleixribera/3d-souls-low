@@ -3,14 +3,17 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-- Story track: S1-S3, S7 met; S4 paused (217). Left: judges + reader on `corvel-clip.mp4`, popup.
+- Story track: S1-S3, S7 met; S4 under way, its draft playable (Practice > Play a level > Corvel, draft).
+- Pass 229 (Story): S4 draft met: Corvel sketched whole (`corvel-sketch-map.jpg`, `-fly.mp4`), greybox harbour end
+  to end (quay to your ship: helm, chart, sail). S4 left: 224's models in, story-curve refit,
+  judges, popup, 48 h gate, old Story off the menu. Next (Aleix): his fight out on the docks/market by the water;
+  every foe placed for a reason on the sketch (rats on roofs/stalls, Brute through a door, Torchboys by fires).
 - Pass 231 (Story, v7.256.0): S4b split, Brann's attacks re-skinned (harbour/hook/fire), 3/3 judges; other 13 left.
-- Pass 224 (Story): S4a cut: player, Captain cards (docs/story/world); 13 cut.
-- Pass 227 (Rush, v7.255.0): camera and red wash (pass 223's reader) met; new reader finds in BACKLOG.
+- Pass 224: S4a cut: player, Captain cards (docs/story/world); 13 cut.
+- Pass 227 (Rush, v7.255.0): camera and red wash met; reader finds in BACKLOG.
 - Rush track stopped at R5 (pass 219): R5 waits on S4, R6 after it; bug fixes only.
 - Pass 228 (Story, v7.257.0): S2b met (pass 2 of 2): title, Story menu, Rush lobby in Bright and Bold at sea; judges 3/3;
   audit 16/23 fixed, rest BACKLOG; reader's worst: Sparring forced on Rush (BACKLOG). Fixed red CI.
-- Pass 226 (Story): S7 met (greybox); Corvel: BACKLOG.
 - PLAN Now 2 (speed branch, PR #15) waits on the Fedora laptop (offline; its gauntlet needs its display).
 - PLAN Now 4 (the phone): awaiting Aleix on his iPhone: play from the home screen, then `node tools/devices.cjs`
   shows his numbers against the speed line (60 fps on Normal).
@@ -38,11 +41,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Menus (pass 51, v7.72.0): title style everywhere, `optionsItems`, `pauseFacts`, `#runSummary`, Controls (`controlRows`); in-page `Menus:`.
 - Boss Rush (pass 65-73): `calling`, `offerAbilities`, `RUSH`, `CONFIG.endless`, `rushHealth`, `pickHold`
   (`js/lobby-sim.js`); `tests/calling.cjs`, `calling-browser.cjs`, `rush-alone-browser.cjs` (CI smoke since pass 184). Weekly: `tests/weekly.cjs`.
-- The end of Act I (v7.36.0): `LORE.ending`, `showEnding` (`js/finale.js`), `LEVEL_5.next`, `goesOn`, `resume`;
-  in-page `Story`, `Church`; `docs/scorecard/act1-*.jpg`.
-- The story's ending (pass 30, 82): `LORE.endings`, `tellEnding` (`js/finale.js`); in-page `Story moments:`, `Still Mere:`.
-- Story's road (pass 79): `CONFIG.story.road`, `might`, `roadMight`/`roadFlasks`, `flaskFinds` (save `finds`);
-  in-page `Story road:`, `Story: a flask`; `tools/story-curve.cjs`.
+- Old Story (pass 30-82): `js/finale.js`, `CONFIG.story.road`; in-page `Story`, `Church`, `Story moments:`, `Story road:`.
 - Replays (104): `server/replays.cjs` (REPLAY_DIR, 60 days, starred kept), viewer `js/replay.js` behind the tailnet-only door
   (REPLAY_PORT, homelab :3083), list `replays/`; notes `node tools/replays.cjs`; `tests/server-replays.cjs`.
 - Abilities and crates (pass 107, v7.162.0): `js/data/crates.js`, `js/progress.js` (save `v` 2), `js/crate-screen.js`;
@@ -57,7 +56,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Story frame (207): `js/story-run.js`, `js/levels/story-greybox.js`; in-page `Story frame`, `tools/story-frame-check.cjs`;
   online (226): `story-together.cjs` in tests/ and tools/.
 - Arena kit (S3): `js/arena-kit.js`, rooms `js/levels/kit-*.js`; `tests/arena-kit*.cjs`, in-page `Arena kit`;
-  `tools/kit-clip.cjs`, `tools/kit-play.cjs`. Rooms levels and Corvel (217): in-page `Corvel`, `tools/corvel-play.cjs`.
+  `tools/kit-clip.cjs`, `tools/kit-play.cjs`. Corvel (217, 229): in-page `Corvel`, `tools/corvel-{play,views,sketch}.cjs`.
 - The player seen through what covers them (pass 218): `js/player-xray.js`, `ANIM_SETTINGS.xray`; swing weight `swingCarry`;
   in-page `Player seen through`, `swing leans`; `tools/xray-check.cjs`. `bodyRadius` (219).
 - Mid-exchange fight frames (pass 187): `tools/scorecard-frames.cjs fights` (bot-driven, frozen on a clash); the
