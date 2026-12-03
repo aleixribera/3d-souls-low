@@ -267,7 +267,7 @@
       const might = partyMightNow();
       grown = sim.rushGrowth(fight > 0 ? grown : 1, might);   // a run's bars start whole and grow a little a fight (pass 192)
       session.pace = sim.setRushFight(fight, gauntlet.modifiers, might, grown);   // the curve, the fight's modifiers, the party's kit
-      session.blows = sim.rushBlows(might);   // the bosses' blows (CONFIG.endless.mightBlows): each browser's bosses strike as hard
+      session.blows = sim.rushBlows(might, fight);   // the bosses' blows (CONFIG.endless.mightBlows): each browser's bosses strike as hard
       session.par = rushParNow();   // the HUD's par time
       // Each boss's share of its bars (rushBars): a pair's, a warm-up boss's, its own, grown by the party's kit; only those not 1.
       const shares = [gauntlet.boss, ...gauntlet.partners].map(id => [id, sim.rushBars(1 + gauntlet.partners.length, fight, id, grown)]).filter(([, k]) => k !== 1);

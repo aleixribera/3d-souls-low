@@ -912,6 +912,7 @@ function validateData({ visual = true } = {}) {
   need(num(EN.mightBlows) && EN.mightBlows >= 0 && EN.mightBlows <= 2, "CONFIG.endless.mightBlows: 0 to 2, what each point of the party's might adds to a boss's blows (pass 174).");
   need(num(EN.mightHealth) && EN.mightHealth >= 0 && EN.mightHealth <= 2, "CONFIG.endless.mightHealth: 0 to 2, what each point of the party's might adds to a boss's bars (pass 191).");
   need(num(EN.mightStep) && EN.mightStep > 0 && EN.mightStep <= 0.5, "CONFIG.endless.mightStep: above 0, at most 0.5, the most a boss's bars grow from one fight to the next (pass 192).");
+  need(num(EN.mightLate) && EN.mightLate >= 0 && EN.mightLate <= 1 && whole(EN.mightLateFrom, 1), "CONFIG.endless.mightLate: 0 to 1, how much more the kit's share of the blows grows each fight past mightLateFrom (a whole number, 1 or more) fights won (pass 193).");
   need(num(EN.mightCap) && EN.mightCap >= 1 && EN.mightCap <= 3, "CONFIG.endless.mightCap: 1 to 3, the most a kit grows a boss's bars (pass 192).");
   need(num(CONFIG.bot.counterReach) && CONFIG.bot.counterReach > 0 && CONFIG.bot.counterReach <= 1, "CONFIG.bot.counterReach: a share in (0, 1] of the counter's flash-step range (pass 174).");
   if (CONFIG.fx && CONFIG.fx.strikeShake) need(num(CONFIG.fx.strikeShake.player) && CONFIG.fx.strikeShake.player > 0, "CONFIG.fx.strikeShake.player: above 0, what a player's blow is divided by before it shakes the camera (pass 174).");

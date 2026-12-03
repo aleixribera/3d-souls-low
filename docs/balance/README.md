@@ -83,13 +83,34 @@ Aleix's words win over the 45-90 s target past fight 20 with a strong kit (41 s)
 growth he asked to keep small. Sweep, 30 runs, strong kit at mightStep 0.03 / cap 1.35: mightBlows 0.25 median 31 and
 4 of 30 at the cap, 0.3 33 and 5, 0.35 30 and 1; cap 1.5 31 and 7. 60 runs: 0.35 25 and 3, 0.4 22 and 5.
 
+## A strong kit's long runs end (pass 193, the backlog cut of pass 174)
+
+The strong kit's median and its share at the 40-fight cap pulled against each other through one knob (`mightBlows`).
+Now a second one acts only late: past `CONFIG.endless.mightLateFrom` (25) fights won, the kit's share of the blows
+grows `mightLate` (0.15) more each fight (`rushBlows(might, won)`, `js/lobby-sim.js`; the server sends it in
+`session.blows`). Fights before 25 are untouched by it, so the median can rise while the tail is cut; `mightBlows`
+0.35 -> 0.25. No kit, no change. Sweep, 60 runs each (same seeds), `SKILLED=1 KIT=strong node tools/rush-curve.cjs runs 60`:
+
+| mightBlows, mightLate (from 25) | median | at the cap |
+|---|---|---|
+| 0.35, 0 (before) | 25 | 3 of 60 |
+| 0.35, 0.05 | 25 | 1 |
+| 0.3, 0.08 | 26 | 0 |
+| 0.3, 0.05 from 20 | 26 | 1 |
+| 0.28, 0.12 | 27 | 1 |
+| 0.28, 0.2 | 27 | 0 |
+| **0.25, 0.15 (kept)** | 28 | 1 |
+
+Kept, at 120 runs: median 28 (1-41), 1 of 120 at the cap: the plan's 25-30, under 5%, met. Win times by fights
+54 / 55 / 50 / 40 s (5-10 / 11-15 / 16-20 / 21+). His kit: fight 6 49 s (29 of 30), fight 12 50 s (30 of 30).
+
 ## Where it stands (pass 174)
 
 | The plan's check | Target | Measured | |
 |---|---|---|---|
 | Rush median, new player (default bot), 60 runs | 4-6 | 6 (1-11) | met |
 | Rush median, skilled, no kit, 60 runs | 12-15 | 12 (5-26) | met |
-| Rush median, skilled, strong kit, 60 runs | 25-30, under 5% past 40 | 24 (5-41), 4 of 60 past 40 (7%) | cut: closest stand-in |
+| Rush median, skilled, strong kit, 60 runs | 25-30, under 5% past 40 | 24 (5-41), 4 of 60 past 40 (7%) | cut; met in pass 193 (28, 1 of 120) |
 | One boss fight, skilled, fight 6 (`bosses 2 6`) | 45-90 s | 72 s; per boss 46-98 s | met but Agathe (98 s) |
 | Pressing every opening kills faster than waiting to deflect | faster | 65 s against 72 s | met |
 | Counters and Finishing Blows, skilled | about a third | 31% (16% + 15%) | met |

@@ -49,6 +49,12 @@ async function peer(origin, name) {
   probe.setRushFight(6, [], 0); assert.equal(boss().damageMul, CONFIG.enemy.bossDamage, 'no kit: the bosses hit as ever');
   probe.setRushFight(6, [], might);
   assert.ok(Math.abs(boss().damageMul - CONFIG.enemy.bossDamage * (1 + CONFIG.endless.mightBlows * might)) < 1e-9, 'a kit: harder blows');
+  // Pass 193: past mightLateFrom fights won, the kit's share grows a little more each fight; no kit, still no change.
+  const L = CONFIG.endless.mightLateFrom, rb = app.sim.rushBlows;
+  assert.equal(rb(might, L), rb(might, 0), 'until mightLateFrom, the blows wait');
+  if (CONFIG.endless.mightLate > 0) assert.ok(rb(might, L + 5) > rb(might, L + 1) && rb(might, L + 1) > rb(might, L), 'past it, a strong kit meets harder blows each fight');
+  assert.equal(rb(0, L + 10), CONFIG.enemy.bossDamage, 'no kit: no late growth');
+  probe.setRushFight(L + 4, [], might); assert.ok(Math.abs(boss().damageMul - rb(might, L + 4)) < 1e-9, 'a fight takes its blows by its number');
   // Pass 191: and its bars (CONFIG.endless.mightHealth), so a grown kit's fights run longer; pass 192 (Aleix: "fairly
   // gradual and not very noticeable"): at most mightStep more a fight (rushGrowth), never past mightCap.
   const E = CONFIG.endless, grow = app.sim.rushGrowth;

@@ -217,7 +217,10 @@ globalThis.host = (() => {
   // (RUSH.modifiers); two or more bosses at once rest longer (CONFIG.endless.pairRest), take turns (pairTurns, js/crowd.js) and each has a share of its
   // health (rushHealth: CONFIG.endless.pairHealth). The party's `might` (partyMight) grows their blows
   // (CONFIG.endless.mightBlows, pass 174) and their bars by `grown` (rushGrowth, pass 192). Returns the pace.
-  const rushBlows = might => CONFIG.enemy.bossDamage * (1 + CONFIG.endless.mightBlows * Math.max(0, Number(might) || 0));
+  // Past `mightLateFrom` fights won, the kit's share of the blows grows by `mightLate` a fight more (pass 193): a strong
+  // kit's runs ended past fight 40 while its median sat at 24-25. Only the kit's share: no kit, no change.
+  const rushBlows = (might, won = 0) => { const E = CONFIG.endless, late = 1 + E.mightLate * Math.max(0, (Number(won) || 0) - E.mightLateFrom);
+    return CONFIG.enemy.bossDamage * (1 + E.mightBlows * late * Math.max(0, Number(might) || 0)); };
   // The bars' growth this fight (pass 192, Aleix: "fairly gradual and not very noticeable"): from last fight's `prev`
   // (1 at a run's start) toward 1 + CONFIG.endless.mightHealth x the party's might, at most `mightStep` a fight either way
   // and never past `mightCap`, so a legendary pick spreads over several fights.
@@ -233,7 +236,7 @@ globalThis.host = (() => {
     const B = CONFIG.enemy.press;   // every boss's own press (item 4), under the modifiers
     const pace = rushPace(won) * times('pace'), rest = B.rest * times('rest') * (together ? CONFIG.endless.pairRest : 1), chain = B.chain * times('chain');
     for (const e of Game.enemies) if (e.isBoss()) { e.pace = pace; e.rest = rest; e.chain = chain; e.turns = together && !!CONFIG.endless.pairTurns; e.setHealth(rushBars(count, won, e.baseDef.id, grown));
-      e.damageMul = rushBlows(might); }
+      e.damageMul = rushBlows(might, won); }
     return pace;
   }
   // The party's might (kitMight, CONFIG.swift.might): the mean over `ids` of what each holds. Boss Rush's par divides by it.
