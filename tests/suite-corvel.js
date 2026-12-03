@@ -192,10 +192,10 @@
     expect.ok(seen.air && !cap0.offstage && inPoly(turnedCorners(wharf.rect, wharf.turn), cap0.x, cap0.z) && Math.abs(cap0.y - 3) < 0.1 && cap0.state === ES.IDLE,
       `he leaps from his ship onto the wharf and stands there to fight (${cap0.x.toFixed(1)}, ${cap0.y.toFixed(1)}, ${cap0.z.toFixed(1)})`);
     const onto = sim.until(() => { const p = Game.player; p.hp = p.maxHp; const [tx, tz] = WF(216, 60); sim.move(tx - p.x, tz - p.z); return Math.hypot(tx - p.x, tz - p.z) < 0.5; }, 4) >= 0; sim.move(null);
-    expect.ok(onto && Math.abs(Game.player.y - 3) < 0.2, `and on onto the wharf's planking (${Game.player.x.toFixed(1)}, ${Game.player.y.toFixed(2)}, ${Game.player.z.toFixed(1)})`);
+    expect.ok(onto && Math.abs(Game.player.y - 3) < 0.2, `and on onto the wharf's quay (${Game.player.x.toFixed(1)}, ${Game.player.y.toFixed(2)}, ${Game.player.z.toFixed(1)})`);
     const cap = Game.enemies.find(e => e.def.id === 'pillagerCaptain'), shifted = () => world.kit.starts.length;
     const was = shifted();   // the market's and the tower's (both zones won), or the tower's comes on the next step
-    sim.place(...WF(214, 40), 3);
+    sim.place(...WF(216, 50), 3);   // (pass 270) on the quay, clear of its parapet
     for (let i = 0; i < 600 && arenaKit.bossHealth(Game.enemies) > 0.45; i++) { if (cap.state !== ES.PHASE) cap.hp = Math.max(1, cap.hp - cap.def.hp * 0.02); Game.player.hp = Game.player.maxHp; Game.update(STEP); }
     live(3);
     expect.ok(shifted() === 3 && hazard('wharf-middle'), `at half his health the middle of the wharf burns (${arenaKit.bossHealth(Game.enemies).toFixed(2)}, shifts ${was} -> ${shifted()})`);

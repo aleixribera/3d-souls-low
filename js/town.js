@@ -120,6 +120,71 @@ const PROP_LOOKS = {
     for (const [slot, mat] of [['wood', TOWN_MAT.wood], ['iron', MAT.iron]])
       g.add(new THREE.Mesh(bakedGeometry(`castle-bits:rack__${slot}`), mat));
   },
+  // (pass 270) Corvel's working harbour (js/data/props.js): stalls, nets, loot, barrels, a crane, rock. Bright and Bold
+  // colours (VISION), each prop's own by its `color`.
+  awningStall(g, P = {}) {
+    const M = TOWN_MAT, C = [0xd0402a, 0x2a5aa8, 0xe8b030, 0x2a9090, 0x3a8a3a], cloth = townCloth(C[(P.color || 0) % C.length]), white = townCloth(0xf4ecd8);
+    townBox(g, 3.0, 0.9, 1.0, M.wood, 0, 0.45, 0.25);
+    townBox(g, 3.1, 0.1, 1.1, townLookMat('timber', 0x4a2a18), 0, 0.95, 0.25);
+    for (const sx of [-1.45, 1.45]) for (const sz of [-0.3, 0.75]) townBox(g, 0.12, sz > 0 ? 2.3 : 2.7, 0.12, M.timber, sx, sz > 0 ? 1.15 : 1.35, sz);
+    for (let k = 0; k < 6; k++) townBox(g, 0.54, 0.06, 1.6, k % 2 ? white : cloth, -1.35 + k * 0.54, 2.55, 0.25, 0, 0.32);
+    for (let k = 0; k < 6; k++) townBox(g, 0.54, 0.3, 0.04, k % 2 ? white : cloth, -1.35 + k * 0.54, 2.2, 1.02);   // the valance
+    const goods = [townCloth(0x8ab0c8), townCloth(0xe07a2a), townCloth(0xc8302a), townCloth(0xe8c040)];
+    for (let i = 0; i < 5; i++) {   // baskets of fish and fruit along the counter
+      const x = -1.15 + i * 0.58;
+      townCyl(g, 0.26, 0.2, 0.22, 8, townLookMat('timber', 0x8a6a3a), x, 1.11, 0.3);
+      for (let k = 0; k < 3; k++) townBox(g, 0.16, 0.12, 0.16, goods[(i + (P.color || 0)) % goods.length], x + (k - 1) * 0.12, 1.25, 0.3 + (k % 2) * 0.08, k);
+    }
+    townBox(g, 0.7, 0.45, 0.5, M.sack, -1.0, 0.22, -0.55, 0.3); barrel(g, 1.0, 0, -0.55);
+  },
+  nets(g) {
+    const M = TOWN_MAT, net = townCloth(0x3a5a4a), cork = townCloth(0xe8b030);
+    for (const s of [-1.55, 1.55]) townBox(g, 0.16, 2.6, 0.16, M.timber, s, 1.3, 0);
+    townBox(g, 3.4, 0.12, 0.12, M.timber, 0, 2.5, 0);
+    townBox(g, 3.0, 1.9, 0.04, net, 0, 1.5, 0.05, 0, 0.08);
+    for (let k = 0; k < 7; k++) townBox(g, 0.14, 0.14, 0.14, cork, -1.35 + k * 0.45, 2.38, 0.1);
+    townBox(g, 1.6, 0.35, 0.9, net, 0.6, 0.18, 0.25, 0.3); townBox(g, 1.1, 0.25, 0.7, net, -0.8, 0.13, 0.15, -0.2);
+    for (let k = 0; k < 3; k++) townBox(g, 0.16, 0.16, 0.16, cork, 0.2 + k * 0.4, 0.4, 0.3);
+  },
+  loot(g) {
+    const M = TOWN_MAT, chest = townLookMat('timber', 0x7a3a1e), band = MAT.iron, silver = (() => {
+      const key = 'silver'; if (!TOWN_LOOK_MATS.has(key)) { const m = new THREE.MeshStandardMaterial({ color: 0xd8dce4, roughness: 0.3, metalness: 0.7 }); m.userData.weathered = 'none'; TOWN_LOOK_MATS.set(key, m); }
+      return TOWN_LOOK_MATS.get(key); })();
+    for (const [x, z, r] of [[-0.6, -0.2, 0.15], [0.7, 0.25, -0.3]]) {   // two open chests heaped with coin
+      townBox(g, 1.0, 0.55, 0.65, chest, x, 0.28, z, r);
+      townBox(g, 1.04, 0.08, 0.69, band, x, 0.4, z, r);
+      townBox(g, 0.9, 0.18, 0.55, M.gilt, x, 0.6, z, r);
+      const lid = townBox(g, 1.0, 0.5, 0.08, chest, x - Math.sin(r) * 0.36, 0.8, z - Math.cos(r) * 0.36, r); lid.rotateX(-0.35);
+    }
+    townBox(g, 0.6, 0.5, 0.45, M.sack, -0.9, 0.25, 0.55, 0.4); townBox(g, 0.55, 0.42, 0.42, M.sack, 1.05, 0.21, -0.55, -0.3);
+    for (const [x, z] of [[0.05, 0.6], [-0.15, -0.65]]) { townCyl(g, 0.12, 0.18, 0.08, 8, silver, x, 0.04, z); townCyl(g, 0.04, 0.04, 0.6, 6, silver, x, 0.38, z); townCyl(g, 0.1, 0.06, 0.08, 8, silver, x, 0.7, z); }
+    townCyl(g, 0.32, 0.32, 0.04, 12, silver, 0.15, 0.05, -0.05, 0.25, 0.4);   // a plate dropped on the stones
+  },
+  barrels(g) {
+    for (const [x, z] of [[-0.5, -0.35], [0.15, -0.4], [0.75, -0.3], [-0.2, 0.3], [0.45, 0.32]]) barrel(g, x, 0, z);
+    barrel(g, -0.15, 0.8, -0.35); barrel(g, 0.45, 0.8, -0.35);
+    barrel(g, -0.75, 0, 0.45, true);
+  },
+  crane(g) {
+    const M = TOWN_MAT, beam = townLookMat('timber', 0x5a3420), rope = townCloth(0xc8a870);
+    townBox(g, 1.8, 1.0, 1.8, M.stone, 0, 0.5, 0);
+    townBox(g, 0.7, 6.4, 0.7, beam, 0, 3.2, 0);
+    for (const [x, z] of [[0.75, 0], [-0.75, 0], [0, -0.75]]) townBox(g, 0.18, 2.4, 0.18, beam, x * 0.6, 2.1, z * 0.6, 0, z ? -0.35 * Math.sign(z) : 0, x ? 0.35 * Math.sign(x) : 0);
+    const jib = townBox(g, 0.4, 0.4, 6.4, beam, 0, 6.6, 2.6); jib.rotateX(-0.32);   // up and out over the water
+    townBox(g, 0.4, 0.4, 2.0, beam, 0, 6.2, -0.8);
+    townBox(g, 0.9, 0.9, 0.9, M.stone, 0, 6.2, -1.6);   // its counterweight
+    townBox(g, 0.05, 3.2, 0.05, rope, 0, 6.3, 5.6);
+    townCyl(g, 0.35, 0.35, 0.5, 10, M.timber, 0.45, 1.6, 0, 0, Math.PI / 2);   // the winch drum
+    const load = townCloth(0x6a5a3a);
+    townBox(g, 1.2, 1.0, 1.2, load, 0, 4.3, 5.6, 0.3); townBox(g, 0.8, 0.7, 0.8, M.wood, 0.1, 4.25, 5.6, -0.2);   // a net of cargo, hoisted
+  },
+  boulders(g) {
+    const rock = [0xc29a6a, 0xb08458, 0xd4ae7a].map(townCloth);
+    for (const [x, z, r, h, k] of [[-0.6, 0, 0.75, 1.0, 0], [0.55, -0.35, 0.6, 0.8, 1], [0.35, 0.55, 0.45, 0.55, 2], [-0.1, -0.7, 0.4, 0.45, 1]]) {
+      const m = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), rock[k]);
+      m.position.set(x, h * 0.45, z); m.scale.set(1.1, h / r * 0.55, 0.9); m.rotation.set(0.3 * k, 0.9 * k + 0.4, 0.2); g.add(m);
+    }
+  },
 };
 const bakedCastleBits = () => typeof BAKED !== 'undefined' && !!BAKED['castle-bits:gibbet__wood'];
 
@@ -219,9 +284,22 @@ function townLookMat(kind, color) {
 function houseLook(look, rnd) {
   if (!look) return null;
   const pick = list => list[Math.floor(rnd() * list.length) % list.length];
-  return { M: { ...TOWN_MAT, plaster: townLookMat('plaster', pick(look.plaster)), roof: townLookMat('roof', pick(look.roof)),
+  const out = { M: { ...TOWN_MAT, plaster: townLookMat('plaster', pick(look.plaster)), roof: townLookMat('roof', pick(look.roof)),
                 timber: townLookMat('timber', pick(look.timber)) },
            pattern: pick(look.patterns || ['ends']), oriel: rnd() < (look.oriels || 0), dormer: rnd() < (look.dormers || 0) };
+  // (pass 270, Corvel) `shops`: each house's ground storey a shop front, painted, its doors and shutters in a second
+  // colour, an awning on a share of them: { ground: [colours], paint: [colours], awnings: [colours], awning: share }.
+  // Drawn only when a level opts in, so its draws never move the other levels' houses.
+  const S = look.shops;
+  if (S) out.shop = { ground: townLookMat('plaster', pick(S.ground)), paint: townLookMat('timber', pick(S.paint)),
+    awning: rnd() < (S.awning ?? 0.5) ? townCloth(pick(S.awnings)) : null };
+  return out;
+}
+// A plain, unweathered cloth (an awning's colour and its white stripes), one material per colour.
+function townCloth(color) {
+  const key = `cloth:${color}`;
+  if (!TOWN_LOOK_MATS.has(key)) { const m = new THREE.MeshStandardMaterial({ color, roughness: 0.9 }); m.userData.weathered = 'none'; TOWN_LOOK_MATS.set(key, m); }
+  return TOWN_LOOK_MATS.get(key);
 }
 const bakedTownBits = () => typeof BAKED !== 'undefined' && !!BAKED['town-bits:oriel__plaster'];
 // A Blender piece (oriel or dormer) in g at x, y, z turned by ry, its slots in the house's materials.
@@ -257,6 +335,7 @@ function buildHouses(G, L, TR, out) {
 function buildHouse(G, H, TR, rnd, out, bonfires, townLook, frontsGiven = null) {
   const look = houseLook(townLook, rnd);
   const V = VIS.town, M = look ? look.M : TOWN_MAT, r = H.rect, y = houseBase(H, TR.regions), eaves = y + H.eaves, gr = 0.03;
+  const shop = look && look.shop && !H.stone && H.kind !== 'tower' && !H.burning && !H.ruined ? look.shop : null;
   const fronts = frontsGiven || houseFronts(H, TR.regions), stone = !!H.stone || H.kind === 'tower', inner = TR.regions.filter(R => (H.rooms || []).includes(R.id));
   const burnt = !!(H.burning || H.ruined), upperMat = burnt ? M.soot : M.plaster, wallMat = stone ? (burnt ? M.soot : M.stone) : upperMat;
   const groundTop = stone ? eaves : Math.min(eaves - 2, y + V.groundFloor), jet = k => !stone && fronts.has(k) ? V.jetty : 0;
@@ -310,6 +389,7 @@ function buildHouse(G, H, TR, rnd, out, bonfires, townLook, frontsGiven = null) 
           const m = windowMat(true), wy = b0 + Math.min(1.35, (b1 - b0) * 0.55);
           sideBox(G, S, Math.min(0.8, bay * 0.6), 1.0, 0.1, m, S.a0 + (i + 0.5) * bay, wy, j + 0.05);
           sideBox(G, S, Math.min(1.0, bay * 0.75), 0.1, 0.22, M.timber, S.a0 + (i + 0.5) * bay, wy - 0.56, j + 0.1);
+          if (shop && bay >= 1.4) for (const t of [-1, 1]) sideBox(G, S, 0.34, 1.0, 0.06, shop.paint, S.a0 + (i + 0.5) * bay + t * (Math.min(0.8, bay * 0.6) / 2 + 0.2), wy, j + 0.08);
           if (m === M.fire) fires.push({ S, a: S.a0 + (i + 0.5) * bay, y: wy, off: j + 0.25 });
           glazed.add(i);
         }
@@ -333,7 +413,8 @@ function buildHouse(G, H, TR, rnd, out, bonfires, townLook, frontsGiven = null) 
       for (const a of [d.a0 - 0.12, d.a1 + 0.12]) sideBox(G, S, 0.24, d.top - d.lo, 0.2, M.timber, a, (d.lo + d.top) / 2, gr + 0.1);
       sideBox(G, S, d.a1 - d.a0 + 0.6, 0.28, 0.22, M.timber, (d.a0 + d.a1) / 2, d.top + 0.1, gr + 0.1);
     }
-    if (!open.length && !inner.length && S.len >= 3 && sf < groundTop - 1.5) {
+    if (shop && !open.length && !inner.length && S.len >= 3 && sf + 2.6 < eaves) shopFront(G, S, sf, Math.min(eaves - 0.3, sf + V.groundFloor), shop, M, windowMat, rnd);
+    else if (!open.length && !inner.length && S.len >= 3 && sf < groundTop - 1.5) {
       const nd = S.len >= 9 ? 2 : 1;
       for (let i = 0; i < nd; i++) {
         const a = S.a0 + S.len * (i + 0.5) / nd + (rnd() - 0.5) * Math.min(2, S.len * 0.2);
@@ -418,11 +499,65 @@ function buildHouse(G, H, TR, rnd, out, bonfires, townLook, frontsGiven = null) 
   if (H.burning || H.ruined) out.smoke.push({ x: cx, y: top, z: cz, k: H.burning ? 1 : V.fire.ruinSmoke });   // a ruin still smoulders
 }
 
+// (pass 270, Corvel: "bare plaster walls") A house front's ground storey as a shop, from its street's floor sf up to
+// top: the storey painted, a stone plinth, timber corner posts; in bays of about 3 m a painted door in its frame or a
+// shop window with open shutters, under a striped awning on the houses that have one. At least one door to a front.
+function shopFront(G, S, sf, top, shop, M, windowMat, rnd) {
+  const gr = 0.03, h = top - sf, n = Math.max(1, Math.floor(S.len / 3.1)), bay = S.len / n, door = Math.floor(rnd() * n);
+  sideBox(G, S, S.len, h, 0.05, shop.ground, (S.a0 + S.a1) / 2, sf + h / 2, gr + 0.02);
+  sideBox(G, S, S.len + 0.08, 0.4, 0.14, M.stone, (S.a0 + S.a1) / 2, sf + 0.2, gr + 0.07);
+  for (const a of [S.a0 + 0.1, S.a1 - 0.1]) sideBox(G, S, 0.2, h, 0.16, M.timber, a, sf + h / 2, gr + 0.08);
+  for (let i = 0; i < n; i++) {
+    const a = S.a0 + (i + 0.5) * bay;
+    if (i === door || (bay > 2.6 && rnd() < 0.3)) {   // a door, painted, in a timber frame
+      const dh = Math.min(2.3, h - 0.35);
+      sideBox(G, S, 1.1, dh, 0.08, shop.paint, a, sf + dh / 2, gr + 0.06);
+      for (const t of [-1, 1]) sideBox(G, S, 0.16, dh + 0.1, 0.14, M.timber, a + t * 0.63, sf + dh / 2, gr + 0.08);
+      sideBox(G, S, 1.5, 0.18, 0.18, M.timber, a, sf + dh + 0.08, gr + 0.1);
+    } else if (bay >= 2.2) {   // a shop window, its shutters thrown open
+      const wy = sf + Math.min(1.45, h * 0.5), ww = Math.min(1.5, bay - 1.2);
+      sideBox(G, S, ww, 1.1, 0.06, windowMat(false), a, wy, gr + 0.05);
+      sideBox(G, S, ww + 0.3, 0.12, 0.3, M.timber, a, wy - 0.6, gr + 0.14);
+      for (const t of [-1, 1]) sideBox(G, S, ww / 2, 1.1, 0.06, shop.paint, a + t * (ww * 0.75 + 0.06), wy, gr + 0.07);
+      if (shop.awning && wy + 1.05 < top) {   // a striped awning over it, sloping down to the street
+        const aw = ww + 0.8, ay = Math.min(top - 0.15, wy + 1.0);
+        for (let k = 0; k < 4; k++) sideBox(G, S, aw / 4, 0.05, 1.0, k % 2 ? townCloth(0xf4ecd8) : shop.awning, a - aw / 2 + (k + 0.5) * aw / 4, ay - 0.2, gr + 0.5).rotateX(0.38);
+      }
+    }
+  }
+}
+
+// (pass 270, Corvel: "bare plaster walls") A town wall standing bare in front of its houses dressed as a row of low
+// houses built against it: shops on the ground storey (shopFront), a timber-framed storey with shuttered windows up to
+// its top, a pent roof along it. `look` is a house look (houseLook) with its `shop`.
+function wallFront(G, F, a0, a1, y, top, look, rnd) {
+  const M = look.M, shop = look.shop, len = a1 - a0, mid = (a0 + a1) / 2, g1 = Math.min(top, y + 3.1);
+  shopFront(G, { ...F, a0, a1, len }, y, g1, shop, M, () => rnd() < 0.3 ? M.windowLit : M.windowDark, rnd);
+  if (top - g1 < 1.2) return;
+  sideBox(G, F, len, top - g1, 0.05, M.plaster, mid, (g1 + top) / 2, 0.05);
+  for (const yy of [g1 + 0.1, top - 0.12]) sideBox(G, F, len + 0.1, 0.22, 0.16, M.timber, mid, yy, 0.1);
+  const n = Math.max(1, Math.round(len / 1.6)), bay = len / n;
+  for (let i = 0; i <= n; i++) sideBox(G, F, 0.16, top - g1, 0.12, M.timber, a0 + i * bay, (g1 + top) / 2, 0.08);
+  if (top - g1 >= 2) for (let i = 1; i < n - 1; i += 2) {
+    const wy = g1 + (top - g1) * 0.52, a = a0 + (i + 0.5) * bay;
+    sideBox(G, F, Math.min(0.8, bay * 0.55), 0.95, 0.06, rnd() < 0.3 ? M.windowLit : M.windowDark, a, wy, 0.08);
+    for (const t of [-1, 1]) sideBox(G, F, 0.32, 0.95, 0.05, shop.paint, a + t * (Math.min(0.8, bay * 0.55) / 2 + 0.19), wy, 0.1);
+  }
+  sideBox(G, F, len + 0.4, 0.14, 1.3, M.roof, mid, top + 0.08, 0.35).rotateX(0.42);   // its pent roof, eaves out over the street
+}
+
 // ---- street clutter -----------------------------------------------------------------------------------------
 // Along the walls of a town's open rooms (where the house fronts are): barrels, crates and sacks at their foot, hanging
 // signs and lanterns on iron brackets above. Rendering only: none of it collides. Kept clear of wall ends (doorways),
 // gates, bonfires and fires (clearOf), props and ramps.
 function dressTownStreets(G, L, TR, rnd, clearOf) {
+  // A wall drawn whole in front of the houses (js/scene.js hides only a wall the houses cover all along): is it covered?
+  const hs = L.houses.map(H => { const r = H.rect, base = houseBase(H, TR.regions);
+    return { cx: (r[0] + r[1]) / 2, cz: (r[2] + r[3]) / 2, hw: (r[1] - r[0]) / 2 + 0.05, hd: (r[3] - r[2]) / 2 + 0.05, c: Math.cos(H.turn || 0), s: Math.sin(H.turn || 0), base, top: base + H.eaves + 0.5 }; });
+  const housed = (w, F, a0, a1) => [0.1, 0.3, 0.5, 0.7, 0.9].every(t => {
+    const [x, , z] = F.pt(a0 + (a1 - a0) * t, 0, -0.2);
+    return hs.some(h => w.y0 >= h.base - 0.05 && w.y1 <= h.top && Math.abs((x - h.cx) * h.c + (z - h.cz) * h.s) <= h.hw && Math.abs(-(x - h.cx) * h.s + (z - h.cz) * h.c) <= h.hd);
+  });
   const V = VIS.town, M = TOWN_MAT, glowMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(V.lanternColor).multiplyScalar(2) });
   const near = (x, z, m) => TR.solids.some(s => s.kind === 'prop' && x > s.x0 - m && x < s.x1 + m && z > s.z0 - m && z < s.z1 + m)
     || (L.ramps || []).some(r => x > r.rect[0] - m && x < r.rect[1] + m && z > r.rect[2] - m && z < r.rect[3] + m);
@@ -433,6 +568,7 @@ function dressTownStreets(G, L, TR, rnd, clearOf) {
     const F = w.line ? lineFrame(w.line) : edgeFrame(w.region.rect, w.edge, -1), y = w.region.lo;
     const a0 = w.line ? 0 : F.alongX ? w.x0 : w.z0, a1 = w.line ? F.len : F.alongX ? w.x1 : w.z1;
     if (a1 - a0 < 3) continue;
+    if (L.townLook && L.townLook.shops && !housed(w, F, a0, a1)) wallFront(G, F, a0, a1, y, w.y1, houseLook(L.townLook, rnd), rnd);
     const put = (a, off, build) => {
       const [x, , z] = F.pt(a, y, off);
       if (!clearOf(x, z, V.clutterClear.flames) || near(x, z, V.clutterClear.props)) return;
@@ -467,7 +603,7 @@ function buildProps(G, L, TR) {
     const y = TR.floorY(P.x, P.z, P.y);
     if (!Number.isFinite(y)) continue;
     const g = new THREE.Group(); g.position.set(P.x, y, P.z); g.rotation.y = P.yaw || 0;
-    PROP_LOOKS[P.kind](g);
+    PROP_LOOKS[P.kind](g, P);
     G.add(g);
   }
 }

@@ -22,6 +22,14 @@ const PROP_KINDS = {
   gibbet: { boxes: [{ w: 1.1, d: 1.1, h: 0.42 }, { w: 0.3, d: 0.3, h: 4.35 }, { x: 1.35, y: 1.4, w: 0.8, d: 0.8, h: 1.8 }] },
   rack: { boxes: [{ w: 2.9, d: 1.3, h: 2.2 }] },
   palm: { boxes: [{ w: 0.6, d: 0.6, h: 5 }] },   // (pass 233) Gull Rock's: its trunk (js/props-world.js draws it, leaning)
+  // (pass 270, Corvel's judges: "fights on bare floor") a harbour town's working things. A prop may carry `color` (an
+  // index into its look's colours) where it has one.
+  awningStall: { boxes: [{ z: 0.25, w: 3.0, d: 1.0, h: 1.0 }] },   // a market stall: its counter of goods under a striped awning on posts
+  nets: { boxes: [{ w: 3.4, d: 0.7, h: 2.4 }] },                     // fishing nets hung to dry between two posts, a heap of net at their foot
+  loot: { boxes: [{ w: 2.6, d: 1.6, h: 0.95 }] },                    // the town's silver and plate: open chests, sacks, candlesticks
+  barrels: { boxes: [{ w: 1.9, d: 1.5, h: 1.6 }] },                  // a stack of barrels
+  crane: { boxes: [{ w: 1.8, d: 1.8, h: 1.0 }, { w: 0.7, d: 0.7, h: 6.4 }] },   // a dock crane: its footing and post (the jib overhead, out along +z)
+  boulders: { boxes: [{ w: 2.4, d: 2.0, h: 1.2 }] },                 // broken rock on an outcrop's top
 };
 // A prop's collision boxes in the level: { x0, x1, z0, z1, y0, y1 }, standing on floor height y.
 function propBoxes(P, y) {

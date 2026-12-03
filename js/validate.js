@@ -1519,6 +1519,8 @@ function validateRooms(L, where, need, num, visual = true) {
     check(T && 'houses' in L && cols(T.plaster) && cols(T.roof) && cols(T.timber) && share(T.oriels) && share(T.dormers)
       && (T.patterns === undefined || Array.isArray(T.patterns) && T.patterns.length > 0 && T.patterns.every(k => ['ends', 'cross', 'rail'].includes(k))),
       `${where}: townLook needs houses, and plaster, roof and timber lists of colours; patterns of 'ends', 'cross' or 'rail'; oriels and dormers shares 0..1.`);
+    if (T && T.shops !== undefined) check(T.shops && cols(T.shops.ground) && cols(T.shops.paint) && cols(T.shops.awnings) && share(T.shops.awning),
+      `${where}: townLook.shops needs ground, paint and awnings lists of colours, and an awning share 0..1.`);   // pass 270
   }
   for (const Hs of Array.isArray(L.houses) ? L.houses : []) {
     const tag = houseTag(Hs);

@@ -45,7 +45,11 @@ const CORVEL = (() => {
     // (pass 234) Smoke a light warm grey: the night town's near-black read as smudges from above under the noon sky.
     smoke: { color: 0x9c98a4, light: 0xffb27a, opacity: 0.5 } };
   const townLook = { ...town.townLook, plaster: [0xf4ecd8, 0xf2c45a, 0xec9478, 0xa6d49c, 0x7ab8e0],
-    roof: [0xd0402a, 0x2a5aa8, 0xe07a2a, 0x2a9090], timber: [0x4a2a18, 0x2a2420, 0x5a3420] };
+    roof: [0xd0402a, 0x2a5aa8, 0xe07a2a, 0x2a9090], timber: [0x4a2a18, 0x2a2420, 0x5a3420],
+    // (pass 270, judges: "bare plaster walls") a shop on every ground storey, in the darker Bright and Bold of pass 263:
+    // deep painted storeys, doors and shutters in a strong second colour, striped awnings on most
+    shops: { ground: [0xa8502c, 0x2e6a86, 0x4a6e34, 0xb8862a, 0x7a3426, 0x34548e], paint: [0xc8302a, 0x1e4a9a, 0x2a7a4a, 0xe0a020, 0x1e7a7a],
+      awnings: [0xd0402a, 0x2a5aa8, 0xe8b030, 0x2a9090, 0x3a8a3a], awning: 0.65 } };
   // ---- Corvel's own ground (pass 264) ----
   // Aleix: "not everything needs to be organic, some squared things are fine, like a normal town": straight streets
   // and square-ish places where a harbour town has them (the quay, the rope walk, the street to the yard), bends where
@@ -83,7 +87,9 @@ const CORVEL = (() => {
   const ALLEY = [[32.4, 42.6], [38.6, 45.6], [41, 53], [38, 58], [41, 63.5], [35, 65.5], [31, 60], [34, 54]];
   const COOPER = [[20, 49], [27, 50], [34, 54], [31, 60], [22, 61], [18, 55]];
   // The well square (y 8) and the lane east from it under the church terrace.
-  const WELL = [[30, 77.7], [44.5, 72.9], [50, 74], [53, 82], [48, 93], [38, 95], [29, 88]];
+  // (pass 270, judges: "symmetric, one straight facade") no two sides alike: the dyer's house juts into its north-east
+  // corner, the north side steps back twice at an angle, the west side leans out.
+  const WELL = [[30, 77.7], [44.5, 72.9], [50, 74], [53, 82], [51, 86], [47, 86.8], [46, 93.4], [40, 95.4], [36, 92], [31, 91.4], [28, 85.4]];
   const LANE = [[50, 74], [60, 73], [72, 74], [86, 72], [88, 80], [74, 82], [62, 81.5], [53, 82]];
   // The church square (y 12), its south-west corner cut back round the turning stair's landing.
   const CHURCH = [[71.5, 88.6], [78.5, 90.6], [84.5, 90.6], [88, 92], [98, 96], [101, 105], [94, 114], [80, 117], [68, 112], [63, 103], [66, 96.5], [71.5, 95.8]];
@@ -111,6 +117,7 @@ const CORVEL = (() => {
   const WF3 = ([x, y, z]) => { const [a, b] = WF(x, z); return [a, y, b]; };
   const WFy = yaw => yaw - WA, WFr = r => { const [cx, cz] = WF((r[0] + r[1]) / 2, (r[2] + r[3]) / 2), hx = (r[1] - r[0]) / 2, hz = (r[3] - r[2]) / 2; return [cx - hx, cx + hx, cz - hz, cz + hz].map(r3); };
   const WFpoly = r => turnedCorners(r, 0).map(([x, z]) => WF(x, z));
+  const WHARF = [210, 246, 40, 65], PIER = [234.5, 245.5, 21, 40.3];   // his quay and its pier, in the square layout
   const landing = hull([...stair.head(0.3), WF(210.5, 59), WF(210.5, 65), WF(206.5, 58.5), WF(206.5, 65.5)]);
 
   // ---- Edges, side by side round each outline: 'wall' where houses front it, 'rail' over the water or a drop ----
@@ -125,7 +132,7 @@ const CORVEL = (() => {
     room('rope-walk', ROPE, 4, stone, [W_, W_, W_, W_, W_, W_, W_, W_, W_, O_, W_], { height: 6 }),
     room('alley', ALLEY, 4, stone, [O_, W_, W_, W_, O_, W_, O_, W_], { height: 6 }),
     room('cooper-yard', COOPER, 4, cobble, [W_, W_, O_, W_, W_, W_], { height: 6 }),
-    room('well-square', WELL, 8, cobble, [W_, W_, O_, W_, W_, W_, W_], { height: 6 }),
+    room('well-square', WELL, 8, cobble, [W_, W_, O_, W_, W_, W_, W_, W_, W_, W_, W_], { height: 6 }),
     room('church-lane', LANE, 8, stone, [W_, W_, W_, W_, W_, W_, W_, O_], { height: 6 }),
     { id: 'stair-landing', rect: LANDING_A, y: 10, open: true, height: 4, edges: { w: R_, n: R_ }, railHeight, ...stone },
     room('church-square', CHURCH, 12, cobble, [W_, W_, W_, W_, O_, W_, W_, W_, W_, W_, W_, W_], { height: 6 }),
@@ -141,8 +148,11 @@ const CORVEL = (() => {
     // The lookouts: the harbourmaster's roof over the market's corner, a balcony over the rope walk.
     { id: 'harbour-roof', rect: [94, 100, 21, 27], y: 5, open: true, height: 4, edges: { n: R_, s: R_, e: R_, w: R_ }, railHeight: 0.7, floor: 0x9a5a3a, wall: 0xd6cab4 },
     { id: 'rope-balcony', rect: [56, 64, 44.5, 48], y: 8, open: true, height: 4, edges: { n: R_, s: R_, e: R_, w: R_ }, railHeight: 0.7, floor: 0x7a5434, wall: 0xd6cab4 },
-    // The wharf (pass 234): his fight, 36 by 39 m of open planking over the water, your ship moored along its east side.
-    { id: 'wharf', rect: WFr([210, 246, 26, 65]), turn: WA, y: 3, open: true, unseen: true, edges: { n: R_, e: R_, s: R_, w: R_ }, ...plank },
+    // The wharf (pass 234): his fight, your ship moored along its east side. (pass 270, judges: "still the old railed deck
+    // with a ship alongside") A stone quay, 36 by 25 m, its parapet round it and a crane at its corner, and a timber pier
+    // running on out from it: an L round a notch of water where a boat is tied.
+    { id: 'wharf', rect: WFr(WHARF), turn: WA, y: 3, open: true, edges: { n: R_, e: R_, s: R_, w: R_ }, ...quayStone },
+    { id: 'wharf-pier', rect: WFr(PIER), turn: WA, y: 3, open: true, unseen: true, edges: { n: R_, e: R_, s: R_, w: R_ }, ...plank },
     { id: 'gangway', rect: WFr([220, 224, 64.6, 66.4]), turn: WA, y: 3, open: true, unseen: true, edges: { e: R_, w: R_, n: O_, s: O_ }, ...plank },
     // Your ship's deck (js/sea-dress.js draws her): her gunwale the rail, her mast a pillar.
     { id: 'deck', rect: WFr([212.4, 234, 66, 72]), turn: WA, y: 3, open: true, unseen: true, height: 6, edges: { n: R_, e: R_, s: R_, w: R_ },
@@ -216,6 +226,8 @@ const CORVEL = (() => {
     ...around([[24, -50], [26, -44], [33, -40]], [36, -47], 6, [6, 5], [4, 4.6]),
     // the quay's warehouses and houses, straight, tall
     ...around([[41, -40], [40, -33], [43, -22], [45, -10], [48, 1]], [52, -22], 10, [6, 7, 5.5], [8.5, 10, 9]),
+    // (pass 270) the stepped street up to the rope walk between house sides, not bare stair walls
+    ...around([[76.5, 26], [76.5, 34.5]], [79, 30], 5, [4.5, 4], [10.5, 11.5]), ...around([[81.5, 26], [81.5, 34.5]], [79, 30], 5, [4, 4.5], [11, 10.5]),
     // round the market, its waterfront left open
     ...around([[55, 8], [62, 17], [68, 24], [76, 27], [90, 25], [96, 18]], [78, 10], 9, [6, 5, 7, 5.5], [9, 10.5, 8, 11], { burning: true }),
     // the rope walk's north side, the alley's east, the cooper's yard round its back
@@ -224,10 +236,20 @@ const CORVEL = (() => {
     ...around([[38, 44], [41, 53], [38, 60], [41, 66]], [35, 55], 9, [5.5, 6], [9, 10]),
     ...around([[34, 54], [27, 50], [20, 49], [18, 55], [22, 61], [32, 62]], [27, 55], 7, [5.5, 6.5], [7.5, 8.5], { burning: true }),
     ...around([[31, 62], [35, 69]], [36, 62], 6, [5], [8]),
+    // (pass 270, judges: "bare walls") the alley's stair climbs between house sides, not walls
+    ...[2.5, -2.5].flatMap((k, i) => around([stairAlley.at(0, k), stairAlley.at(stairAlley.len, k)], stairAlley.at(stairAlley.len / 2), 6, i ? [5.5, 4.5] : [5, 5.5], i ? [10.5, 9] : [9.5, 11])),
     // the well square's sides; the lane's south (rising from the rope walk's houses) and north between the stairs
-    ...around([[44.5, 72.9], [30, 77.7], [29, 88], [38, 95], [48, 93]], [40, 84], 9, [6, 5, 6.5], [9, 10, 8.5]),
+    // (pass 270) each side its own height and depth: a low west side, the tall dyer's house in the corner, the north
+    // side's two angled steps of different heights
+    ...around([[50, 74], [44.5, 72.9]], [40, 84], 8, [5.5], [10]),
+    ...around([[44.5, 72.9], [30, 77.7], [28, 85.4]], [40, 84], 8, [5.5, 6.5], [7.5, 8.5]),
+    ...around([[28, 85.4], [31, 91.4], [36, 92]], [40, 84], 9, [6, 5], [10.5, 9]),
+    ...around([[36, 92], [40, 95.4], [46, 93.4]], [40, 84], 9, [6.5], [12.5]),
+    ...around([[46, 93.4], [47, 86.8], [51, 86], [53, 82]], [42, 84], 8, [7, 4.5, 5], [14, 14, 11]),
     ...around([[49, 76], [60, 73], [72, 74], [86, 72]], [70, 78], 16, [6, 7, 5.5], [13, 14.5, 12.5]),
     ...around([[63.5, 81.5], [74, 82], [78.5, 81.8]], [70, 78], 7, [5, 5.5], [8.5, 9]),
+    // (pass 270) the two church stairs' outer sides
+    ...around([[58, 81.5], [58, 88]], [60.5, 84], 6, [6.5], [10.5]), ...around([[84, 81], [84, 90.6]], [81.5, 85], 6, [5, 5.5], [11, 10]),
     // the church square's west and east sides; the street's two sides; the loot yard round
     ...around([[71.5, 95.8], [66, 96.5], [63, 103], [68, 112], [80, 117]], [82, 103], 9, [6, 7, 5], [9, 10.5, 8.5]),
     ...around([[88, 92], [98, 96], [101, 105]], [88, 103], 7, [5.5, 6], [8.5, 9.5], { burning: true }),
@@ -245,8 +267,15 @@ const CORVEL = (() => {
     // the fish quay: the crane's net of cargo on the jut, a cart, crates, the catch's rack
     { kind: 'crates', x: 57.6, z: -26.4, yaw: 0.2 }, { kind: 'cart', x: 47.6, z: -31, yaw: 1.3 }, { kind: 'crates', x: 53.4, z: -14, yaw: -0.4 },
     { kind: 'rack', x: 46.6, z: -20.8, yaw: 1.4 }, { kind: 'heap', x: 50.4, z: -3.6, yaw: 0.2 },
+    // (pass 270) the crane on the jut that swung the cargo ashore, its jib out over the water; nets drying, barrels
+    { kind: 'crane', x: 58.6, z: -23.6, yaw: E }, { kind: 'nets', x: 56.4, z: -13.4, yaw: 1.4 }, { kind: 'barrels', x: 44.8, z: -26, yaw: 0.4 },
     // the market: four stalls round it, never in a row, a well off-centre, crates by the water, a palm
-    { kind: 'stall', x: 63.4, z: 8.6, yaw: 2.2 }, { kind: 'stall', x: 74, z: 20.6, yaw: Math.PI + 0.25 }, { kind: 'stall', x: 85.6, z: 4.4, yaw: -0.15 },
+    { kind: 'awningStall', x: 63.4, z: 8.6, yaw: 2.2, color: 0 }, { kind: 'awningStall', x: 74, z: 20.6, yaw: Math.PI + 0.25, color: 1 },
+    { kind: 'awningStall', x: 85.6, z: 4.4, yaw: -0.15, color: 2 },
+    // (pass 270, judges: "fights on bare floor") the fishwives' nets by the water, barrels off the boats, the haul they
+    // were carrying off heaped by the cart
+    { kind: 'nets', x: 78, z: -0.4, yaw: 0.1 }, { kind: 'nets', x: 92.6, z: 3.6, yaw: -0.75 }, { kind: 'barrels', x: 60.8, z: 2.4, yaw: 0.3 },
+    { kind: 'barrels', x: 87.6, z: 21.2, yaw: 0.4 }, { kind: 'loot', x: 79.4, z: 15, yaw: 0.6 }, { kind: 'awningStall', x: 61, z: 11.4, yaw: 2.35, color: 3 },
     { kind: 'brokenStall', x: 89.8, z: 16, yaw: 0.9 }, { kind: 'well', x: 76.4, z: 9.6 }, { kind: 'crates', x: 70, z: 0.6, yaw: 0.4 }, { kind: 'palm', x: 66.4, z: 16.2 },
     // (pass 264, judges: "the middle bare") an island of dropped goods mid-floor, a cart abandoned across it
     { kind: 'crates', x: 70.4, z: 12.4, yaw: 0.7 }, { kind: 'heap', x: 72.6, z: 14.2, yaw: -0.3 }, { kind: 'cart', x: 82, z: 11.4, yaw: 0.7 },
@@ -256,8 +285,10 @@ const CORVEL = (() => {
     { kind: 'crates', x: 22.6, z: 52.4, yaw: 0.4 }, { kind: 'heap', x: 26.4, z: 58.4, yaw: 0.6 },
     // the well square: its well toward the west corner by a smashed stall, the laundry's crates and baskets heaped east
     // (pass 264, judges: "the well dead centre, mirrored")
-    { kind: 'well', x: 35.6, z: 89.4, yaw: 0.4 }, { kind: 'brokenStall', x: 33.4, z: 80.6, yaw: 1.1 }, { kind: 'crates', x: 49.4, z: 85.6, yaw: 0.9 },
-    { kind: 'heap', x: 44.6, z: 92.2, yaw: 0.3 },
+    { kind: 'well', x: 35.6, z: 89.4, yaw: 0.4 }, { kind: 'brokenStall', x: 33.4, z: 80.6, yaw: 1.1 }, { kind: 'crates', x: 48.6, z: 83.4, yaw: 0.9 },
+    { kind: 'heap', x: 39, z: 92.2, yaw: -0.32 },
+    // (pass 270) the dyer's stall in the north-east corner, cut loose; barrels against the west side
+    { kind: 'awningStall', x: 43.6, z: 90.2, yaw: -2.33, color: 3 }, { kind: 'barrels', x: 30.4, z: 84.4, yaw: 1.3 },
     // the lane: crates against a wall, a barricade the townsfolk failed to hold
     { kind: 'crates', x: 70, z: 76.6, yaw: 0.2 }, { kind: 'heap', x: 84.4, z: 76.4, yaw: 1.4 },
     // the church square: the cart taking the church's plate by its door, the well robbed, a stall, a gibbet, palms
@@ -271,12 +302,18 @@ const CORVEL = (() => {
     { kind: 'cart', x: 131, z: 82, yaw: -0.4 }, { kind: 'cart', x: 141.4, z: 94, yaw: 0.6 }, { kind: 'crates', x: 145.6, z: 85.4, yaw: 0.2 },
     { kind: 'crates', x: 127, z: 96.6, yaw: -0.3 }, { kind: 'rack', x: 122.6, z: 91, yaw: 1.2 },
     { kind: 'crates', x: 134.8, z: 90.4, yaw: 0.8 }, { kind: 'heap', x: 137.8, z: 87.2, yaw: -0.4 },   // the silver sorted mid-yard (pass 264)
+    // (pass 270, judges: "bare floor") the town's plate and silver heaped for the carts, barrels of its wine
+    { kind: 'loot', x: 136.4, z: 94, yaw: 0.3 }, { kind: 'loot', x: 128.4, z: 86.4, yaw: -0.5 }, { kind: 'barrels', x: 146.4, z: 92.2, yaw: 0.2 },
+    { kind: 'crates', x: 139.4, z: 79.6, yaw: 0.5 },
     // (pass 252) the cutting's lips: the cargo his rearguard crouches behind, at the road side of each outcrop
     { kind: 'crates', x: 145.2, z: 56.8, y: CUT_E_Y, yaw: 1.2 }, { kind: 'heap', x: 145.4, z: 53.4, y: CUT_E_Y, yaw: 1.2 },
     { kind: 'crates', x: 132.4, z: 45.4, y: CUT_W_Y, yaw: 1.2 },
-    // the wharf's cargo, to circle and break his line: two stacks and a cart, the middle kept open
-    // (pass 264, judges: "the old pier") a working dock: cargo stacked along its south and east edges, unloaded and waiting
-    ...[[217, 36, 0], [239, 55, 0], [238, 32, Math.PI / 2], [212, 30, 0.4], [231, 27.4, 1.3], [244.2, 40, 0.2]].map(([x, z, yaw], i) => ({ kind: ['crates', 'crates', 'cart', 'crates', 'heap', 'crates'][i], x: WF(x, z)[0], z: WF(x, z)[1], yaw: WFy(yaw) })),
+    { kind: 'boulders', x: 127, z: 48.2, y: CUT_W_Y, yaw: 0.7 }, { kind: 'boulders', x: 132.6, z: 48, y: CUT_W_Y, yaw: -0.4 },   // (pass 252's "flat outcrops", pass 270) broken rock on its top
+    // the wharf's cargo, to circle and break his line, the middle kept open (pass 264, 270): the crane at the quay's corner
+    // swinging out over the water, cargo landed round its edges, the pier's own barrels and nets
+    ...[['crane', 213.6, 43.6, Math.PI], ['crates', 218.4, 42.6, 0.2], ['barrels', 227, 42.4, 0.5], ['crates', 243.4, 58, 0.2], ['nets', 244.2, 47, E],
+      ['barrels', 212.4, 48.4, 0.3], ['cart', 237, 61.6, E + 0.1], ['crates', 237.2, 26, 0.3], ['barrels', 242.6, 32.4, 1.2], ['loot', 231, 62, 0.2]]
+      .map(([kind, x, z, yaw]) => ({ kind, x: WF(x, z)[0], z: WF(x, z)[1], yaw: WFy(yaw) })),
   ];
 
   // ---- The land: the island's low ground, the hill in three steps, the east arm's stair and landing, the outcrops ----
@@ -298,9 +335,10 @@ const CORVEL = (() => {
       landRock(piece(stair.at(4, 0), stair.a, 6, 6), 7.4, 1.6), landRock(piece(stair.at(10, 0), stair.a, 6, 6), 4.9, 1.6),
       { outline: hull([...landing, ...turnedCorners(landRock(piece(stair.at(16, 0), stair.a, 6, 6), 0).rect, stair.a)]), top: 2.9, kind: 'rock' },
       { outline: CUT_E, top: CUT_E_Y - 0.25, kind: 'rock' }, { outline: CUT_W, top: CUT_W_Y - 0.25, kind: 'rock' },   // the cutting's outcrops
+      { outline: WFpoly(WHARF), top: 2.9, kind: 'wall' },   // (pass 270) his quay's sea wall
     ],
     decks: [
-      { room: 'wharf', piles: true, bollards: [[211, 26.6], [245.4, 26.6], [245.4, 45], [245.4, 64.4], [230, 64.4], [214, 64.4]].map(([x, z]) => WF(x, z)) },
+      { room: 'wharf-pier', piles: true, bollards: [[235, 21.5], [245, 21.5], [245, 31], [235, 31]].map(([x, z]) => WF(x, z)) },
       { room: 'gangway', piles: false },
     ],
     ships: [
@@ -311,7 +349,7 @@ const CORVEL = (() => {
       { id: 'captains', at: WF(262, 42), yaw: WFy(0.08), len: 34, beam: 9, deck: 1.4, mast: 21, list: 0.12, burning: true,
         hull: 0x3a2418, wale: 0x7a2a1a, trim: 0x3a2418, castle: 0x3a2418, sail: 0x2a2420, flag: 0x2a2420, window: 0xff8a3c, spar: 0x2a1e16, rope: 0x2a1e16 },
     ],
-    boats: [[36, -59, 0.5], [70, -12, -0.3], [104, 10, 1.1], [20, -60, 2.2]],   // your rowboat at the slip; the town's, tied up and adrift
+    boats: [[36, -59, 0.5], [70, -12, -0.3], [104, 10, 1.1], [20, -60, 2.2], [...WF(228, 31), WFy(0.2)]],   // (pass 270) one in the quay's notch   // your rowboat at the slip; the town's, tied up and adrift
     islands: [[-80, -280, 90, 26, 40, 0.35], [130, -300, 60, 18, 30, 0.5], [360, -140, 80, 24, 36, 0.42], [390, 100, 70, 20, 30, 0.5], [190, -230, 40, 12, 20, 0.55]],
     clouds: [[-60, 80, -270, 150, 0], [130, 92, -290, 170, 1], [350, 72, -60, 130, 2], [360, 86, 170, 150, 3], [40, 98, -220, 120, 4], [300, 90, 40, 120, 5]],
     colors: { wall: 0xb8ac98, weed: 0x3e6a4a, coping: 0xd6cab4, rock: 0xc29a6a, rock2: 0xb08458, rock3: 0xd4ae7a, grass: 0x6aa86a,
@@ -362,7 +400,7 @@ const CORVEL = (() => {
         enemies: [foe(T, 36, 4, 53, S), foe(T, 37, 4, 57.2, S - 0.3), at(B, 24, 4, 55.4, [36, 53])] },
       { id: 'cv-well', trigger: WELL, gate: { x: 55, z: 77.8, along: 'z', width: 9.6, style: 'barricade' },
         why: 'at the well\'s bucket, a smashed stall, the washing; a Rat on the steps',
-        enemies: [by(T, 8, [35.6, 89.4], [38, 86.4]), by(T, 8, [33.4, 80.6], [36, 79]), by(T, 8, [49.4, 85.6], [46.4, 84]), at(RAT, 47.4, 8, 79, [40.5, 74])] },
+        enemies: [by(T, 8, [35.6, 89.4], [38, 86.4]), by(T, 8, [33.4, 80.6], [36, 79]), by(T, 8, [48.6, 83.4], [45.6, 82.4]), at(RAT, 47.4, 8, 79, [40.5, 74])] },
       // (pass 250's idea, on its own ground) The square over the town: the church's plate going onto a cart, its well
       // robbed, a stall smashed; the Brute in the open between the two stair heads, facing down them.
       { id: 'cv-church', view: { distance: 1.2 }, trigger: CHURCH, gate: { x: 103.4, z: 98.1, along: 'z', width: 11.4, style: 'barricade' },
@@ -380,7 +418,7 @@ const CORVEL = (() => {
         why: 'his rearguard crouched behind cargo on both rocks over the bend',
         enemies: [{ ...at(T, 147.6, CUT_E_Y, 57.2, roadB.at(1)), behavior: 'ambush', drop: roadB.at(1, 1.5) }, { ...at(T, 147.8, CUT_E_Y, 53.4, roadB.at(4)), behavior: 'ambush', drop: roadB.at(4.5, 2) },
           { ...at(T, 129.8, CUT_W_Y, 46.6, roadB.at(6)), behavior: 'ambush', drop: roadB.at(6, -1.8) }] },
-      { id: 'cv-captain', view: { distance: 1.25 }, trigger: WFpoly([210, 246, 26, 65]), gate: { x: WF(222, 65.5)[0], z: WF(222, 65.5)[1], along: WA, width: 4 },
+      { id: 'cv-captain', view: { distance: 1.25 }, trigger: hull([...WFpoly(WHARF), ...WFpoly(PIER)]), gate: { x: WF(222, 65.5)[0], z: WF(222, 65.5)[1], along: WA, width: 4 },
         why: 'his ship burns, so he stands between you and yours',
         // tools/story-curve.cjs LEVEL=corvel (pass 217): a new player beats him in 3.4 tries (14/48), a skilled one in 1.5 (16/24)
         might: { damage: 1.8, pace: 1.35, health: 1.3 },
@@ -396,11 +434,11 @@ const CORVEL = (() => {
     // The arena kit (js/arena-kit.js), each at its floor's height.
     kickables: [
       { id: 'quay-1', at: [46, -37] }, { id: 'quay-2', at: [51, -38.4] }, { id: 'quay-3', at: [49.2, -33.2] },
-      { id: 'well-1', at: [34, 86], y: 8 }, { id: 'well-2', at: [45, 80], y: 8 }, { id: 'well-3', at: [42, 91], y: 8 },
+      { id: 'well-1', at: [34, 86], y: 8 }, { id: 'well-2', at: [45, 80], y: 8 }, { id: 'well-3', at: [40.5, 88.5], y: 8 },
       { id: 'church-1', at: [70, 106.6], y: 12 }, { id: 'church-2', at: [82, 98], y: 12 }, { id: 'church-3', at: [94, 103.6], y: 12 },
-      ...[[213, 29], [243, 29], [243, 61], [213, 48]].map(([x, z], i) => ({ id: `pitch-${i + 1}`, at: WF(x, z), y: 3 })),
+      ...[[216, 47.5], [240, 28], [243, 61], [213, 52]].map(([x, z], i) => ({ id: `pitch-${i + 1}`, at: WF(x, z), y: 3 })),
     ],
-    ropes: [{ id: 'washing-line', from: [32, 79], to: [47, 90.6], y: 8, height: 5.5 }],
+    ropes: [{ id: 'washing-line', from: [32, 79], to: [45.6, 90.8], y: 8, height: 5.5 }],
     shifts: [
       { id: 'market-falls', at: { zone: 'cv-market', time: 12 }, warn: 3,
         hazards: [{ id: 'market-east', rect: [86, 98, -2, 26], dps: 14 }] },
