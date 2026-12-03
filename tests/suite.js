@@ -3274,7 +3274,7 @@
     rejects(A.LEVEL_1, 'props', [], ['props belong in room levels']);
     rejects(A.LEVEL_3.dispersed.find(d => d.zone), 'zone', 'zone-nowhere', ['zone "zone-nowhere"']);
     rejects(cart, 'kind', 'boulder', ['prop', 'boulder']);
-    rejects(cart, 'yaw', 0.3, ['prop', 'yaw']);
+    rejects(cart, 'yaw', 'east', ['prop', 'yaw']);   // (pass 243, red CI) any angle stands since pass 241; a yaw that is not one doesn't
     rejects(cart, 'z', 200, ['prop', 'floor']);
     const withProp = (P, words) => {   // one more prop, somewhere it must not stand
       L.props.push(P); const errors = A.validateData(); L.props.pop();
