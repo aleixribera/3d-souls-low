@@ -13,7 +13,7 @@
 // `rope: { color, time }` (an attack's, pass 231): a hit that hauls its victim in (`pull`) draws a taut rope from the blade to
 // them for `time` s once it lands. `burst: <size>` (an attack's, pass 231): each of its blows throws the element's impact
 // where it lands, as it strikes (drawing only; a blow round the body rolls a wave out from it).
-const BOSS_FX_IMPACTS = ['quake', 'pillar', 'blaze', 'geyser', 'bloom', 'void', 'gale', 'roar', 'toll', 'shatter', 'prism', 'splash'];
+const BOSS_FX_IMPACTS = ['quake', 'pillar', 'blaze', 'geyser', 'bloom', 'void', 'gale', 'roar', 'toll', 'shatter', 'prism', 'splash', 'hush'];
 const FX_ELEMENTS = {
   // core: the hot centre of its light; glow: its colour; mote: the dust it sheds; trail: its swing ribbon; sparks: a spark
   // palette (VISUALS.ultra.sparks.colors); impact: default ground effect; smoke: a dark colour its blade trails, if any.
@@ -32,6 +32,9 @@ const FX_ELEMENTS = {
   // (pass 231) the sea in the noon sun (Bright and Bold's sea, tools/style-boards/directions.cjs `boardc`): white foam, the
   // shallows' teal, its spray thrown up as water out of the stones (`splash`)
   harbour: { core: 0xffffff, glow: 0x52c8dc, mote: 0xd8f2ff, trail: 0x9ae4f2, sparks: 'storm', impact: 'splash' },
+  // (pass 236) Hushfall's muffled bronze: a bell's note in saffron and gold, and the prayer slips its rings shake loose
+  // (`hush`); `foam` (optional): the colour a blow round the body throws out low (the harbour's is sea foam)
+  hush: { core: 0xfff4d8, glow: 0xffaa3a, mote: 0xfff0c8, trail: 0xffd27a, sparks: 'holy', impact: 'hush', foam: 0xffe2a8 },
 };
 const BOSS_FX = {
   giant: { element: 'bone', aura: 0xd8d0c0, trail: { edge: 0.3, life: 0.18, smear: 0.35 }, phases: { gathered: 'fire' }, attacks: { stomp: { impact: 'shatter', windup: 'gather' },
@@ -45,9 +48,12 @@ const BOSS_FX = {
     captainWheel: { burst: 1.5 }, captainHaftBack: { burst: 1.0 },
     captainKindling: { element: 'fire', impact: 'blaze', windup: 'gather' }, captainOverheadLit: { impact: 'blaze', windup: 'gather', trail: { edge: 0.12, life: 0.36, smear: 0.45 } },
     captainFurrowLit: { impact: 'blaze' }, captainFirebrand: { element: 'fire' } } },
-  bellWarden: { element: 'toll', aura: 0xb8d4f0, trail: { edge: 0.2, life: 0.18, smear: 0.3 }, attacks: { wardenHammerfall: { impact: 'toll', windup: 'gather' }, wardenBackhand: { impact: 'toll' },
-    wardenAnswer: { impact: 'toll', windup: 'gather' }, wardenAnswerTwice: { impact: 'toll', windup: 'gather' }, wardenWaking: { impact: 'toll', windup: 'gather' },
-    wardenFall: { impact: 'toll' }, wardenThreeTolls: { impact: 'toll' } } },
+  // The Bell Warden of Hushfall (pass 236, PLAN S4b): a monk who can't stand noise; his blows ring as muffled bronze, the
+  // sound rings shaking loose the prayer slips hung round the bell court, his sweeps rolling a ring out where they land.
+  bellWarden: { element: 'hush', aura: 0xffd8a0, trail: { edge: 0.2, life: 0.18, smear: 0.3 }, attacks: { wardenHammerfall: { impact: 'hush', windup: 'gather' }, wardenBackhand: { impact: 'hush' },
+    wardenAnswer: { impact: 'hush', windup: 'gather' }, wardenAnswerTwice: { impact: 'hush', windup: 'gather' }, wardenWaking: { impact: 'hush', windup: 'gather' },
+    wardenFall: { impact: 'hush' }, wardenThreeTolls: { impact: 'hush' }, wardenSweep: { burst: 1.1 }, wardenSweepReturn: { burst: 1.0 }, wardenUpswing: { burst: 1.0 },
+    wardenPush: { burst: 0.8 }, wardenCharge: { burst: 1.0 }, wardenChargePunish: { burst: 1.0 } } },
   varn: { element: 'steel', aura: 0xff8040, trail: { edge: 1, life: 0.16, smear: 0.45 }, phases: { throne: 'fire', knell: 'fire' }, attacks: {
     varnLeap: { impact: 'shatter' }, knellSweep: { element: 'fire' }, knellKey: { element: 'fire' }, knellLeap: { impact: 'blaze' },
     tollingChain: { element: 'toll' }, lastToll: { element: 'toll', impact: 'toll', windup: 'gather' },
