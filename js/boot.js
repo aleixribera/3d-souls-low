@@ -133,6 +133,20 @@ canvas.addEventListener('webglcontextrestored', () => {
   if (Game.screen === 'graphicsLost') Game.showMenu(Game.graphicsInGame ? 'pause' : 'main');
   events.emit('graphicsRestored');
 });
+// A scripted browser (navigator.webdriver) gets a pointer lock that stays inside the page. A real one in a headless Edge
+// or Chrome on Windows confines the PC's own mouse to an invisible box the size of the page until that browser closes.
+// This one answers as headless Edge's does (the promise, then a pointerlockchange per request) and moves nothing.
+// A script that already replaced pointerLockElement or requestPointerLock (its own fake, a counter) keeps its own.
+if (navigator.webdriver) {
+  const native = f => typeof f === 'function' && /\[native code\]\s*\}\s*$/.test(Function.prototype.toString.call(f));
+  if (native(Object.getOwnPropertyDescriptor(Document.prototype, 'pointerLockElement')?.get) && native(Element.prototype.requestPointerLock)) {
+    let held = null;
+    const changed = () => document.dispatchEvent(new Event('pointerlockchange'));
+    Object.defineProperty(Document.prototype, 'pointerLockElement', { configurable: true, get() { return held; } });
+    Element.prototype.requestPointerLock = function () { held = this; setTimeout(changed); return Promise.resolve(); };
+    Document.prototype.exitPointerLock = function () { if (held) { held = null; setTimeout(changed); } };
+  }
+}
 let pointerCaptureFailed = false;
 document.addEventListener('pointerlockerror', () => { pointerCaptureFailed = true; });
 canvas.addEventListener('mousedown', ev => {
