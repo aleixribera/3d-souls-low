@@ -5593,11 +5593,13 @@
   // ---- Lessons (v7.19.0): the controls taught inside Level 1, and a little in Levels 2 and 3 -------------------------
   const card = () => A.lessons.card ? A.lessons.card.id : null;
   const lessonsIn = id => (A.ALL_LEVELS.find(l => l.id === id).lessons || []).map(e => e.lesson);
-  test('Lessons: Level 1 teaches the basics first, in order; Levels 2 and 3 add one each; the rest have none', () => {
+  test('Lessons: Level 1 teaches the basics first, in order; Levels 2 and 3 add one each; the new Story teaches on Gull Rock; the rest have none', () => {
     const hall = lessonsIn('long-hall');
     expect.ok(hall.join() === 'move,light,roll,lock,block,flask,heavy,jumpAttack,stance,execute,parry,rest,switch,dodge,grip', `Level 1's course: ${hall}`);
     expect.ok(lessonsIn('sunken-keep').join() === 'shield' && lessonsIn('burning-town').join() === 'blue', 'one lesson in Level 2 and one in Level 3');
-    const others = A.ALL_LEVELS.filter(l => l.lessons && !['long-hall', 'sunken-keep', 'burning-town'].includes(l.id)).map(l => l.id);
+    // Gull Rock, the new Story's home island (PLAN S4c, pass 233), teaches the basics first too, out in the open
+    expect.ok(lessonsIn('gull-rock').slice(0, 3).join() === 'move,light,roll', `Gull Rock's course starts with the basics: ${lessonsIn('gull-rock')}`);
+    const others = A.ALL_LEVELS.filter(l => l.lessons && !['long-hall', 'sunken-keep', 'burning-town', 'gull-rock'].includes(l.id)).map(l => l.id);
     expect.ok(others.length === 0, `no other level teaches: ${others}`);
     expect.ok(!A.ALL_LEVELS.some(l => l.id === 'tutorial') && !A.STORY.chapters.some(c => c.level === 'tutorial'), 'the Training Hall is gone from the road');
   });

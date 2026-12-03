@@ -171,9 +171,13 @@ const timeout = opt('--timeout', 90);
     // The arguments pass through as they are, with no shell between (why: on Windows a joined cmd.exe line broke
     // `run <pass> -- bash -c '...'`'s quoting and ran nothing, pass 233). Only a .cmd/.bat (npm, npx), which Windows
     // starts through cmd.exe alone, goes through a shell, each argument quoted.
-    const viaCmd = process.platform === 'win32' && (/\.(cmd|bat)$/i.test(command[0]) || /^(npm|npx|pnpm|yarn)$/i.test(command[0]));
+    // A whole command given as one string (`-- "a && b"`) keeps its shell too, and on Windows so does a name that is a
+    // .cmd shim on PATH (tsc, playwright from node_modules/.bin).
+    const shim = name => { try { return /\.(cmd|bat)\s*$/im.test(execFileSync('where', [name], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split(/\r?\n/)[0]); } catch (e) { return false; } };
+    const viaCmd = command.length === 1 && /\s/.test(command[0]) ? true
+      : process.platform === 'win32' && (/\.(cmd|bat)$/i.test(command[0]) || /^(npm|npx|pnpm|yarn)$/i.test(command[0]) || (command[0] !== 'node' && !/\.exe$/i.test(command[0]) && shim(command[0])));
     const child = command[0] === 'node' ? spawn(process.execPath, command.slice(1), { stdio: 'inherit', env })
-      : viaCmd ? spawn(command.map(a => /^[\w.:\/\=-]+$/.test(a) ? a : '"' + a.replace(/"/g, '""') + '"').join(' '), { stdio: 'inherit', shell: true, env })
+      : viaCmd ? spawn(command.length === 1 ? command[0] : command.map(a => /^[\w.:\/\=-]+$/.test(a) ? a : '"' + a.replace(/"/g, '""') + '"').join(' '), { stdio: 'inherit', shell: true, env })
       : spawn(command[0], command.slice(1), { stdio: 'inherit', env });
     const done = code => { clearInterval(t); if (dir) release(pass); process.exit(code); };
     for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(s, () => { child.kill(); done(130); });
