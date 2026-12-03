@@ -78,9 +78,9 @@ side by side, and each should feel like the main event.
     2026-12-03, after his first play of Corvel: "The enemies couldn't be any easier, they are flies, but I get to the
     boss, and since it has a lot of health and I only have 2 heals, it is too much. I suggest turning the heals all the
     way up, and reducing the mid checkpoints to 1 or 2 max, and make all enemies way harder overall, don't touch the
-    boss").
-  - No bonfires: one or two checkpoints in a level before its boss, at most, each saving and refilling the heals.
-    Heals are many, so the player reaches the boss with enough to learn it.
+    boss").  - No bonfires: two checkpoints a level, one in its middle and one always right before the boss, each saving and
+    refilling the heals; 4 heals (Aleix: "On checkpoint before the boss always, and only another one in the middle of
+    the level. Also, 4 heals should be perfect").
   - Each level ends with a result: time, damage taken, a rank from S to D.
   - Progression is the player's own skill and a very small set of hand-crafted permanent Story abilities, fewer than
     four, unlocked by playing the Story, apart from Boss Rush's run abilities. No levelling, no stat sheet.

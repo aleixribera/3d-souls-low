@@ -73,7 +73,7 @@ pirate, his crew, his entrance, the ambush, the result, your ship at the dock (h
   flicker or z-fighting in a clip;
 - `tools/story-curve.cjs` refit: the Captain untouched ("don't touch the boss"), still 2-4 tries for a new player, 1-2
   for a skilled one; foes "way harder overall" (they were "flies"): every fight costs a new player real health and
-  can kill a careless one; "heals all the way up"; "mid checkpoints to 1 or 2 max"; 60 fps on Normal;
+  can kill a careless one; 4 heals; two checkpoints, one mid-level, one always before the boss; 60 fps on Normal;
 - three fresh judges and one reader on the clip;
 - then a popup on Aleix's PC that stays until he closes it ("The Captain's island is ready to play"), raised outside the
   app's sandbox by a one-off scheduled task (as `..\rl-maps\tools\install_shortcut.ps1`),
