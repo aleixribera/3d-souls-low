@@ -98,6 +98,9 @@ const { config: C } = require('../js/net-protocol.js');
     await page.locator('#abilityScreen').waitFor({ state: 'hidden', timeout: 30000 });
     await page.waitForFunction(() => multiplayer.info.ready && Game.loading <= 0 && !multiplayer.abilityPending && multiplayer.rush?.fight === 2, null, { timeout: 90000 });
     assert.deepEqual(await page.evaluate(() => Game.player.kit.ids), [free[0], cards[1]], 'A took the focused card');
+    // The browser's boss runs at the session's pace (pass 203, PLAN R2): its parry lead counts the quicker wind-ups.
+    assert.notEqual(app.session.pace, 1, 'a warm-up fight runs under the base pace');
+    assert.equal(await page.evaluate(() => Game.enemies.find(e => e.isBoss()).pace), app.session.pace, "the browser's boss runs at the session's pace");
     // Alone, a fall ends the run.
     app.sim.arenaWipeDelay = 0.1;
     await page.evaluate(() => { Game.player.hp = 0; Game.player.setState(PS.DEAD); Game.onPlayerDeath(); });

@@ -516,7 +516,7 @@
           claim(p, `ability/${msg.when}/${msg.enemy}/${msg.when === 'dodge' ? msg.serial ?? msg.seq : msg.seq}`)) sim.abilityClaim(p.id, msg);   // a dodge: one a blow; the rest each its own (charges and cooldowns limit them)
       } else if (msg.type === 'lifesteal') {
         if (net.id(msg.enemy) && claim(p, `heal/${msg.enemy}/${msg.serial}/${msg.hitIndex}`)) sim.lifesteal(p.id, msg);
-      } else if (msg.type === 'landed') {   // pass 77: an attack the Antlered Hunger would learn struck this player
+      } else if (msg.type === 'landed') {   // a blow struck this player (pass 77: one the Antlered Hunger would learn; pass 203: any)
         if (net.id(msg.enemy) && claim(p, `land/${msg.enemy}/${msg.serial}/${msg.hitIndex}`)) sim.landed(p.id, msg);
       }
     }

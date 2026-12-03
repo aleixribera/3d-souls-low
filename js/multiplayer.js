@@ -1060,6 +1060,7 @@ const multiplayer = (() => {
             const k = e.isBoss() && session.health && Object.hasOwn(session.health, e.baseDef.id) ? Number(session.health[e.baseDef.id]) : 1;
             if (k > 0 && k !== 1) e.setHealth(k);   // above 1: the party's kit grows its bars (pass 191)
             if (e.isBoss() && Number.isFinite(session.blows) && session.blows > 0) e.damageMul = session.blows;   // the party's kit grows its blows (pass 174)
+            if (e.isBoss() && Number.isFinite(session.pace) && session.pace > 0) e.pace = session.pace;   // its pace: the parry lead counts its quicker wind-ups (pass 203)
           }
           loaded = true; updateRoster();
         };
@@ -1102,6 +1103,7 @@ const multiplayer = (() => {
       else if (d.type === 'guardDome' && d.holder !== self) netView.guardDome(d, viewCtx);   // another's Moon Dome (its own: raised here)
       else if (d.type === 'revive') presentRevive(d);
       else if (d.type === 'finisher' && d.player === self) startFinisher(d.enemy);   // pass 100: the server granted this player's Finishing Blow
+      else if (d.type === 'pressRefused' && d.player === self) Game.player.pressRefused(d.key);   // nothing came of the press: its charge back
       else if (d.type === 'opened' && d.player === self) {   // this player's blow broke a stance or a wind-up: a counter (as solo)
         const e = Game.enemies.find(e => e.netId === d.enemy);
         if (e && Game.player.alive()) Game.player.openCounter(CONFIG.parry.riposteTime, 'break', e);
@@ -1325,7 +1327,7 @@ const multiplayer = (() => {
   // A perfect dodge (pass 85): the server marks it, so the counter's riposte that follows is allowed.
   function dodged(e) { publishPose(); command('dodged', { enemy: e.netId, serial: e.netSerial }); }   // the dash pose goes first
   function lifesteal(e) { command('lifesteal', { enemy: e.netId, serial: e.netSerial, hitIndex: e.hitIndex }); }
-  function landed(e) { command('landed', { enemy: e.netId, serial: e.netSerial, hitIndex: e.hitIndex }); }   // pass 77: an attack it would learn struck me
+  function landed(e) { command('landed', { enemy: e.netId, serial: e.netSerial, hitIndex: e.hitIndex }); }   // its blow struck me (pass 77: an attack it would learn; pass 203: any, for the long recovery)
   // An ability's trigger only this browser sees (ABILITY_CLAIMS, js/abilities.js): the server checks it and fires.
   // The pose that shows it (drinking, landing, rolling, this low) goes first: the server waits only C.claimWait s for
   // it, and a slow frame after a drink used to let that run out, so the Ember Twin never came (pass 83).

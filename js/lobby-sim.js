@@ -446,10 +446,13 @@ globalThis.host = (() => {
     if (msg.when === 'press') {   // a number key: its ability held, its charge full by this server's own count
       const slot = ABILITY_KEYS.includes(msg.key) && kit.pressed[msg.key], st = perkOf(id);
       // A Guard's press (a perk, settled on their own body) is claimed only for Echoing Blade (`cast`): it arms the echoes.
+      // A power refused for want of an enemy in its reach gives its browser back the charge it spent (pass 203, PLAN R2):
+      // nothing came of the press. Not one refused by this server's count of the charge: refunded, its browser would
+      // press it again at once, its own side of it (Oath Guard's guard, a dive) free each time.
       if (!slot || st.charge[msg.key] < slot.v.charge * (1 - CONFIG.abilities.press.slack) - 1e-9) return false;
       const live = Game.enemies.filter(e => !e.invulnerable()), aim = enemy(msg.enemy);   // their lock, if in reach; else the nearest
       const e = slot.power ? pressTarget(p, live, aim && live.includes(aim) ? aim : null) : null;
-      if (!pressOpen(slot, p, e, CONFIG.abilities.press.reachSlack)) return false;   // no enemy for it, or not near enough (Thunderclap)
+      if (!pressOpen(slot, p, e, CONFIG.abilities.press.reachSlack)) { eventList.push({ type: 'pressRefused', player: id, key: msg.key }); return false; }   // no enemy for it, or not near enough (Thunderclap)
       const over = abilityOver(kit, st, msg.key);   // Overcharge, by this server's own count
       st.charge[msg.key] = 0;
       abilityPowers.trigger(id, body, kit, 'press', { key: msg.key, enemy: e, over, yaw: p.yaw });   // an aim along their facing when no enemy is near (Colossus, Ash Legion)
@@ -950,10 +953,10 @@ globalThis.host = (() => {
   // An attack it would learn landed on this player (pass 77, an attack's `learns`): only the attack it is in now, only if
   // it was in that hit (the history) when the player says so, and only within that hit's reach of where it stood then.
   function landed(id, msg) {
-    const e = enemy(msg.enemy), p = players.find(p => p.id === id), a = e?.attack, h = a?.learns && a.hits[msg.hitIndex];
+    const e = enemy(msg.enemy), p = players.find(p => p.id === id), a = e?.attack, h = a && Number.isSafeInteger(msg.hitIndex) && a.hits[msg.hitIndex];
     if (!h || !p || !p.alive() || e.netAttack !== msg.serial) return;
     const box = h.box || a.box, reach = (box ? reachOf(box) : 0) + p.radius;
-    if (within(p, e, reach, [-Infinity, Infinity], s => s.attack === msg.serial && s.hit === msg.hitIndex)) e.landed = true;
+    if (within(p, e, reach, [-Infinity, Infinity], s => s.attack === msg.serial && s.hit === msg.hitIndex)) e.landedOn();
   }
   return { addBot, removeBot, clearBots, botFrames, botList, botsDown, catalog, calling, newRun, weeklyRun, weekOf, offerSeed, setRushFight, describe, start, setPlayers, registerPlayer, noteDeath, fightTally, tick,
     fall, dropEmber: id => embers.delete(id), takeRisen: () => risen.splice(0), get fightKiller() { return killer; },

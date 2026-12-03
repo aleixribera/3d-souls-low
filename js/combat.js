@@ -86,7 +86,9 @@ function parryTiming(p, e, extra) {
   const P = CONFIG.parry, wide = 1 + (p.kit?.mods.parryWindow || 0);   // Keen Eye widens both edges
   let rem;
   if (!canParryHit(e.attack, e.hitIndex)) return null;   // roll-only, bolts, `noParry` (blockable), a gilt echo or a wall of fire: cannot be parried
-  if (e.state === ES.WINDUP) rem = e.attack.hits[e.hitIndex].startup - e.stateTime;
+  // In real seconds: a fast boss's wind-up clock runs quicker (Enemy.windupRate), and the lead must not shrink with it
+  // (pass 203, PLAN R2: it fell to 0.078 s at fight 40).
+  if (e.state === ES.WINDUP) rem = (e.attack.hits[e.hitIndex].startup - e.stateTime) / e.windupRate();
   else if (e.state === ES.ACTIVE) rem = -e.stateTime;
   else return null;
   if (rem > P.lead * wide + extra || rem < -P.grace * wide) return null;
@@ -133,6 +135,14 @@ function perfectDodge(p, hb) {
   const step = p.kit.perks['dodge/flashBehind'];
   if (step && p.perk.step <= 0) { p.perk.step = step.cooldown; p.riposte = Math.max(p.riposte, step.window); p.flashBehind(hb.owner); }
   abilityReport(p, 'dodge', { enemy: hb.owner });
+}
+
+// An enemy's blow met this player (pass 77: an attack's `learns`; pass 203: no long recovery for a blow that landed).
+// Online the server hears it from this player, whatever the attack: a teammate's perfect dodge of the same blow
+// must not give the boss the long recovery.
+function blowLanded(e) {
+  e.landedOn();
+  if (e.attack && typeof multiplayer !== 'undefined' && multiplayer.active()) multiplayer.landed(e);
 }
 
 // Order each step: deflect, then player hitboxes against enemies, then enemy hitboxes against the player.
@@ -215,11 +225,10 @@ function resolveCombat(game) {
     const area = isAreaHitbox(hb);
     if (area && abilityDomes.list.length) {
       const o = hb.lines ? hb.near : hb.anchor && hb.anchor.bolt ? hb.anchor.cut : hb.owner, dome = abilityDomes.shelter(p, o.x, o.y ?? p.y, o.z);
-      if (dome) { hb.markHit(p); hb.owner.landed = true; events.emit('abilityPerk', { body: p, perk: 'dome/stop', dome, at: { x: o.x, y: p.y + 1, z: o.z } }); continue; }   // (met, as a guard: nothing escaped to learn from)
+      if (dome) { hb.markHit(p); blowLanded(hb.owner); events.emit('abilityPerk', { body: p, perk: 'dome/stop', dome, at: { x: o.x, y: p.y + 1, z: o.z } }); continue; }   // (met, as a guard: nothing escaped to learn from)
     }
     hb.markHit(p);   // (a blow dodged is marked too, so the counter out of it is never caught by it: perfectDodge)
-    hb.owner.landed = true;   // pass 77: it landed (an attack's `learns`); online the server hears it from this player
-    if (hb.owner.attack && hb.owner.attack.learns && typeof multiplayer !== 'undefined' && multiplayer.active()) multiplayer.landed(hb.owner);
+    blowLanded(hb.owner);
     // A wall of fire pushes away from its seam, a bolt from where it fell, not from him.
     const res = p.takeHit(hb.payload, hb.lines ? hb.near : hb.anchor && hb.anchor.bolt ? hb.anchor.cut : hb.owner, { enemy: hb.owner, shot: false, area });
     if (res.warded || res.answered) continue;   // Mirror Ward, Waiting Blade: nothing reached the body (no blood, lifesteal or hurt; their own cues)

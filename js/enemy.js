@@ -253,6 +253,8 @@ class Enemy {
     const P = CONFIG.pace;
     return this.pace <= P.boss ? 1 : Math.min(1 / P.tellFloor, Math.pow(this.pace / P.boss, P.tell));
   }
+  // How fast its current wind-up's clock runs (stateTime a real second): a ground area hit keeps its own length.
+  windupRate() { return areaHit(this.attack, this.hitIndex) ? 1 : this.tellRate(); }
   // How fast a boss walks, turns and tracks at its pace (CONFIG.bossMove): its own at a boss's base pace. Others: 1.
   moveRate() {
     if (!this.isBoss()) return 1;
@@ -403,7 +405,7 @@ class Enemy {
     // A faster pace (CONFIG.pace) cuts recoveries short and, past a boss's base pace, quickens its wind-ups a little.
     // A boss dashed through recovers `recoverMul` times as long (CONFIG.bossMove): the opening the dash earned.
     // A ground area hit's wind-up keeps its own length at any pace (CONFIG.area: its tell is a promise).
-    this.stateTime += this.state === ES.RECOVER ? dt * this.pace / this.recoverMul : this.state === ES.WINDUP ? dt * (areaHit(this.attack, this.hitIndex) ? 1 : this.tellRate()) : dt;
+    this.stateTime += this.state === ES.RECOVER ? dt * this.pace / this.recoverMul : this.state === ES.WINDUP ? dt * this.windupRate() : dt;
     this.updateFeedback(dt);
     this.chainTime += dt; this.blockTime += dt; this.struckTime += dt;
     const held = this.state === ES.EXECUTED;   // through a Finishing Blow (js/finisher.js)
@@ -1027,6 +1029,12 @@ class Enemy {
     this.dashedThrough = true;
     const a = this.attack;
     if (this.state === ES.RECOVER && this.isBoss() && !this.landed && a && !a.hits.some(h => h.leap)) this.recoverMul = CONFIG.bossMove.dodged.recovery;
+  }
+  // Its attack landed on someone (online: a teammate's browser says so, maybe after another's dodge was heard). A blow
+  // that landed earns no long recovery (pass 203, PLAN R2): a recovery already lengthened by a dash goes back to its own.
+  landedOn() {
+    this.landed = true;
+    if (this.dashedThrough && this.state === ES.RECOVER && this.recoverMul === CONFIG.bossMove.dodged.recovery) this.recoverMul = 1;
   }
   // Follow-ups (an attack's `followUps`, v5.3): as the last hit's follow-through ends, the first entry whose condition
   // (`if`, FOLLOW_IF) holds and whose `chance` rolls starts at once instead of the recovery: a combo that branches.

@@ -679,6 +679,7 @@ class Player {
         if (this.state === PS.WALK) this.setState(PS.IDLE);
       }
       const over = abilityOver(this.kit, this.perk, key);   // Overcharge: the share filled past full
+      (this.pressSpent ||= {})[key] = this.perk.charge[key];   // given back if the server refuses it (pressRefused)
       this.perk.charge[key] = 0;
       events.emit('abilityPress', { body: this, key, ability: slot.id, over: over > 0 ? over : undefined });
       if (slot.power) {
@@ -688,6 +689,15 @@ class Player {
         if (slot.then === 'oathShield') this.perk.oath = slot.v.time;   // Oath Guard: this body deflects from any side (online too: the browser owns its defence)
       } else { abilityPressPerk(this, slot, over, this.id || 'self'); abilityReport(this, 'press', { key, over }); }   // a Guard's press arms Echoing Blade too
     }
+  }
+  // Online, the server refused this body's press of `key` (no enemy in its reach by its own view): nothing came of it,
+  // so the charge it spent comes back on top of what the key gained since (pass 203, PLAN R2).
+  pressRefused(key) {
+    const slot = this.kit.pressed[key], spent = this.pressSpent && this.pressSpent[key];
+    if (!slot || !slot.power || !(spent > 0)) return;
+    this.pressSpent[key] = 0;
+    const most = this.kit.perks['ready/overcharge'] ? 1 + CONFIG.abilities.overcharge.most : 1;
+    this.perk.charge[key] = Math.min(slot.v.charge * most, this.perk.charge[key] + spent);
   }
   // Points toward the number keys (CONFIG.abilities.press.gain): a landed blow's, a deflect's, a dodge's, a Finishing Blow's.
   // `skip`: a key that gets nothing (an untimed deflect in Iron Stance: the Guard key).
