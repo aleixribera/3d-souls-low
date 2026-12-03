@@ -4,14 +4,14 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
 - Story track: S1-S3, S7 met; S4 under way, its draft playable (Practice > Play a level > Corvel, draft).
-- Pass 234 (Story, v7.259.0, S4 pass 1 of Aleix's notes): Brann on an open wharf by your ship; every foe at what it loots
-  (`why` per zone, on `corvel-sketch-map.jpg`); smoke light. 237: floors burn as fire (3/3), his fight opens on him. S4 left: 232's crew as models (Brann done), the bot beating Brann
-  (settled in 300 s), story-curve refit, judges, popup, old Story off; then S5 waits on Aleix's opinion of it (no time limit).
-- 241 (S4, 1/2): kit any angle; judges 0/3, next Fountain-Church line.
+- S4 done: island sketched, draft playable; Brann on an open wharf, foes with a `why` (234); floors burn (237);
+  kit any angle, Corvel's quay and road wind (241); Brann's giant model (243, v7.267.0).
+- S4 left: Corvel organic pass 2 (Fountain-Church-Loot line, church square; 244 on it); Gull Rock reshaped the same way;
+  the young pirate's model (Rush's player too; still the wanderer); Brann's crew as models; entrance, ambush; ship scene;
+  story-curve refit; full play keyboard+touch; judges; popup; old Story off. Then S5 waits on Aleix (no time limit).
 - Pass 238 (v7.263.0): S4c met (2 of 2): cards go with their fight; COUNTER/FINISHING BLOW taught; mast fixed.
 - S4b: Brann re-skinned (231, 3/3). Bell Warden monk cut (pass 239, 2 of 2: judges look 0/3, weapon 1/3, island
   0/3; work on `wip/pass-239`, BACKLOG); the bronze warden stays, his bell on the floor (v7.264.0). 12 to go.
-- Pass 243 (v7.267.0): S4 Brann's model met (2/2): look 3/3, weapon 2/3, island 3/3; `tools/weapon-sheet.cjs`.
 - Rush track stopped at R5 (pass 219): R5 waits on S4, R6 after it; bug fixes only.
 - PLAN Now 2 (speed branch, PR #15) waits on the Fedora laptop (offline, needs its display).
 - PLAN Now 4 (the phone): awaiting Aleix on his iPhone; then `node tools/devices.cjs` (60 fps on Normal).
