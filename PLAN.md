@@ -51,6 +51,14 @@ camera, skippable after its first viewing, control back at once). Check: a greyb
 death returns you to the last cleared room with flasks full, the result ranks, a door loads the next level; in-page
 tests; frames at desktop and phone width; the menu passes the design-audit rule book.
 
+**S2b. Story's own menu, as Boss Rush has its lobby** (Aleix, 2026-12-03: "a dedicated story mode menu, like we have
+the boss rush menu"; the UI's look stays). S2's menu is a title and "Begin" on black. Build it on the lobby's layout:
+the player standing in the Story's world behind it; Continue (naming where you are) and New Story; friends joining
+in a party panel, as the lobby's; Controls, Options and Back in the footer; a line on the selected item. Navigation:
+the title's Story and Boss Rush each open their own menu, and Back returns to the title; what a mode owns lives in its
+menu. Check: frames of the Story menu beside the lobby at desktop and phone width, the design-audit rule book, and
+the path title, Story menu, Continue, a level, pause, back to the menu, by keys, touch and pad.
+
 **S3. The arena kit** (doesn't wait on the look). The mechanics that keep coming back, each a field a level opts into:
 arenas that change mid-fight, things to grab, kick or throw, rooftops and fighting in the air (with any player move it
 needs, on touch too), traps that hurt foes too, moving ground, ropes. Each runs in the shared simulation, so Boss Rush
