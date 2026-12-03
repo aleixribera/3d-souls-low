@@ -32,7 +32,7 @@ run's blessings, Weekly and summons lines, the eyebrow labels, the run intro and
   tests' "no old names" regexes. Clear one, then add it to `docs/old-names.txt` (`tests/original-names.cjs`).
 - Dead references to posture and executions since the Finishing Blow (pass 100): `camera-feel.js`, `animator.js`
   (ES.BROKEN), `lessons.js`, `data/lessons.js`, `levels/long-hall.js` (the lessons `stance` and `execute` wait on
-  events that never come), `rig.js`, `world-hints.js`, `tests/onboarding.cjs`. Clear them with PLAN 3.
+  events that never come), `rig.js`, `world-hints.js`, `tests/onboarding.cjs` (PLAN 3).
 - Server claim gaps (harmless among friends): flask use (`useItem`) is not checked; a parry claim during a gilt echo
   is not rejected; a bolt inside a parryable attack is checked with `canParryAttack`, not `canParryHit`.
 - 92 of 197 boss attacks can't be deflected (area hits, leaps); PLAN 5's "`noParry` on a quarter at most" applies
@@ -43,6 +43,9 @@ run's blessings, Weekly and summons lines, the eyebrow labels, the run intro and
 - Flaky: `abilities` Node check (`tests/abilities.cjs:572`, run 43632565109); `lobby-polish-browser` preset switch.
 
 ## Story
+- Open (pass 252, S4 Corvel, judges): the cutting's outcrops read as flat boxes; haze and bloom wash cutscenes, sail
+  and subtitles; deck, helm and gangplank bare and flat; a mast behind Brann as he stands. Pass 250's: no view from
+  the terrace down to the fountain, one lane straight, a blank wall behind the church square.
 - Open (pass 247, S4 Gull Rock, re-checks spent): the cliff path doglegs 75 degrees but still reads as a walled chute:
   the kit draws a flight's wall tops as stacked steps and its inland side as a plain wall; wants a rock-face `wall` side.
 - Cut (pass 239): S4b's Bell Warden as the Hushfall monk, two passes (236, 239), judges round 4: look 0/3, weapon 1/3,
@@ -56,8 +59,8 @@ run's blessings, Weekly and summons lines, the eyebrow labels, the run intro and
 - Find (pass 232): the world cards' weak spots, each named by one judge of three: blotchy cel bands on the big coats
   (Bertil, Ostrey, Oswin, Agathe, Hale), Hollis's melted sash, Aldric's slab sash end, the Ringer's chain as loose
   rings, the King's Blade's blank face, the Hunger's moss blob. Fix in the in-game model swap (S4b).
-- Find (pass 224): `tools/figure-sheet.cjs` has no shipped-game reference on disk; pass 224 used Aldric's preview
-  (`.scratch/c225/ref.png`) and all 18 judges failed the reference itself. Downloading one needs Aleix's yes.
+- Find (pass 224): `tools/figure-sheet.cjs` has no shipped-game reference on disk (all 18 judges failed Aldric's
+  preview as one); downloading one needs Aleix's yes.
 
 ## Boss Rush
 
