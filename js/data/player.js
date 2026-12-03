@@ -23,7 +23,7 @@ const ITEMS = {
 
 const PLAYER_DEF = {
   name: 'Knight', radius: 0.36,
-  look: { scale: 1.0, drawScale: 1.12, bulk: 1.0, color: 0xb59a5a, weapon: 'sword', weaponColor: 0xb8bcc4, model: 'wanderer',
+  look: { scale: 1.0, drawScale: 1.12, bulk: 1.0, color: 0xb59a5a, weapon: 'sword', weaponColor: 0xb8bcc4, model: 'youngPirate',
           visual: { skin: 0x8a867c, skinMetal: 0.15, roughness: 0.7 } },   // helmed knight
   stats: { maxHp: 120 },
   inventory: [{ item: 'flask', count: 4, max: 4 }],
@@ -63,7 +63,7 @@ const PLAYER_DEF = {
                 damage: 38, poise: 26, knock: 4, lunge: 3.4, hitstop: 0.08, riposte: { damage: 2.4 },
                 box: { w: 1.2, h: 1.6, d: 2.8, fwd: 1.6, y: 1.1 } },
       // Finishers: the heavy at each point of the string, each its own move, bigger the later it comes.
-      finisher1: { id: 'finisher1', mark: { kind: 'arc' },  poseScale: 1.15, anim: 'sweep', pose: 'enemySpin', feel: 'heavy', hits: [{ startup: 0.26, active: 0.12, follow: 0.12 }], recovery: 0.36,
+      finisher1: { id: 'finisher1', mark: { kind: 'arc' },  poseScale: 1.15, anim: 'sweep', pose: 'playerSpin', feel: 'heavy', hits: [{ startup: 0.26, active: 0.12, follow: 0.12 }], recovery: 0.36,
                    markers: [{ at: 'windup', t: 0.7, event: 'sound', sound: 'swingHeavy', vel: 0.7 }, { at: 'active', t: 0, event: 'glint' }],
                    damage: 57, poise: 40, knock: 5, lunge: 2.4, hitstop: 0.1, riposte: { damage: 2 },
                    box: { w: 3.4, h: 1.8, d: 3.0, fwd: 0.6, y: 1.1 } },
@@ -75,7 +75,7 @@ const PLAYER_DEF = {
                    markers: [{ at: 'windup', t: 0.75, event: 'sound', sound: 'swingHeavy', vel: 0.85 }, { at: 'active', t: 0, event: 'glint' }],
                    damage: 84, poise: 56, knock: 7, lunge: 3.4, hitstop: 0.13, riposte: { damage: 2 },
                    box: { w: 1.3, h: 2.6, d: 2.8, fwd: 1.55, y: 1.3 } },
-      finisher4: { id: 'finisher4', mark: { kind: 'arc' },  poseScale: 1.15, anim: 'sweep', pose: 'enemySpin', feel: 'heavy', hits: [{ startup: 0.34, active: 0.16, follow: 0.18 }], recovery: 0.48,
+      finisher4: { id: 'finisher4', mark: { kind: 'arc' },  poseScale: 1.15, anim: 'sweep', pose: 'playerSpin', feel: 'heavy', hits: [{ startup: 0.34, active: 0.16, follow: 0.18 }], recovery: 0.48,
                    markers: [{ at: 'windup', t: 0.75, event: 'sound', sound: 'swingHeavy', vel: 1 }, { at: 'active', t: 0, event: 'glint' }],
                    damage: 106, poise: 70, knock: 9, lunge: 3, hitstop: 0.16, riposte: { damage: 2 },
                    box: { w: 3.8, h: 2.2, d: 3.6, fwd: 0.7, y: 1.2 } },

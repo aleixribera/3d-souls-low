@@ -262,6 +262,11 @@ const ATTACK_POSES = {
 // Combos built from single cuts: a quick diagonal then a backhand; three cuts end in a big overhead (the final hit has the
 // biggest wind-up).
 ATTACK_POSES.enemyDoubleSlash = { hits: [ATTACK_POSES.lightDiagonal.hits[0], ATTACK_POSES.lightBackhand.hits[0]] };
+// The player's spin (pass 246, the young pirate's cutlass has one edge): enemySpin with the sword forearm turned over
+// (elbowR's roll, a half turn once the player's poseScale of 1.15 deepens it), so the edge leads the turn, not the back
+// (tools/edge-lead.cjs). The roll comes in through the wind-up, as a wrist turns for a backhand.
+ATTACK_POSES.playerSpin = { ...ATTACK_POSES.enemySpin, hits: ATTACK_POSES.enemySpin.hits.map(h => Object.fromEntries(Object.entries(h).map(([k, q]) =>
+  [k, ['windup', 'strike', 'follow'].includes(k) ? { ...q, elbowR: [0, Math.PI / 1.15, 0] } : q]))) };
 ATTACK_POSES.enemyTripleCut = { hits: [ATTACK_POSES.lightDiagonal.hits[0], ATTACK_POSES.lightBackhand.hits[0], ATTACK_POSES.hollowOverhead.hits[0]] };
 // Aldric's own poses: js/data/bosses/aldric.js (pass 75).
 // The Gargoyle's own (v4.3.1): it has no weapon, so its blows are claws and its whole body. A rake with the right claw,

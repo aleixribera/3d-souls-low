@@ -111,7 +111,7 @@ const lore = (() => {
       const stone = mat(0x6a6660), E = s.of && ENEMY_BY_ID[s.of];
       box(g, 1.4, 0.9, 1.0, stone, 0, 0.45, 0); box(g, 1.6, 0.12, 1.2, stone, 0, 0.94, 0);
       const r = new Rig(E ? { scale: E.scale, bulk: E.bulk, color: 0x6a6660, weapon: E.weapon, model: E.model }
-        : { scale: 1.15, bulk: 1, color: 0x6a6660, weapon: 'sword', model: PLAYER_DEF.look.model });
+        : { scale: 1.15, bulk: 1, color: 0x6a6660, weapon: 'sword', model: 'wanderer' });   // the old champion, hooded (pass 246: the player is the young pirate now)
       for (const m of r.mats) {
         const red = !E && m.color && m.color.r > m.color.g * 1.6 && m.color.r > 0.3;
         if (m.color) m.color.setHex(red ? 0x9a4436 : E && m.isMeshBasicMaterial ? 0x2a2826 : 0xb0aca4);   // unlit (an enemy's eyes): a dark slit

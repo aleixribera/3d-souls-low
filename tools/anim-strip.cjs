@@ -2,7 +2,7 @@
 // A strip of the player's motion for the animation judge (PLAN.md item 3c): the game stepped by hand in an empty arena,
 // one frame every `every` steps from a fixed camera, tiled into one JPEG.
 //   node tools/anim-strip.cjs <move> <out.jpg> [frames=14] [every=2] [zoom=1] [width=640] [height=480]   (zoom 2: the camera half as far)
-// Moves: fight (pass 182: the stance, a strafe, the light string and a heavy, locked on to a boss), dash (a dash to the right across the view), deflect (a blow turned aside, filmed from the sword side),
+// Moves: turn (pass 246: the player turned round at the game camera's distance), fight (pass 182: the stance, a strafe, the light string and a heavy, locked on to a boss), dash (a dash to the right across the view), deflect (a blow turned aside, filmed from the sword side),
 // finisher (pass 103: three counters on a boss, the third the Finishing Blow, through the game's own camera; `frames`
 // spread over the blow, two from each counter before it), boss:<attackId> (pass 111, docs/bosses/system.md: that boss
 // attack from wind-up to recovery, filmed from the side at a fixed camera, the player standing in front out of reach,
@@ -73,6 +73,13 @@ const REPEAT = Math.max(1, +process.env.REPEAT || 1), VIEW = process.env.VIEW ||
         mv = { x: 1, z: 0 }; press('roll');
         for (let i = 1; i < frames; i++) { step(every); shoot(); }
         mv = null;
+      } else if (move === 'turn') {
+        // (pass 246) a turnaround at the game's own camera distance and height: the camera put where the game's camera
+        // sits behind the player at rest, held there, the player turned a step a frame (the judges' cheapest form).
+        put(0); for (let i = 0; i < 60; i++) { clock += STEP; Game.update(STEP); Game.render(1, STEP); }
+        const off = Game.cam.pos.clone().sub(new THREE.Vector3(p.x, 0, p.z)), lk = Game.cam.look.clone().sub(new THREE.Vector3(p.x, 0, p.z));
+        aim = () => { cam.pos.set(p.x + off.x, off.y, p.z + off.z); cam.look.set(p.x + lk.x, lk.y, p.z + lk.z); };
+        for (let i = 0; i < frames; i++) { const y = Math.PI + i * 2 * Math.PI / frames; p.yaw = p.pyaw = y; step(every); p.yaw = p.pyaw = y; draw(); shoot(); }
       } else if (move === 'deflect') {
         cam.pos.set(2.4, 1.7, 3.2); cam.look.set(0, 1.0, 0);
         put(Math.PI / 2); step(30);

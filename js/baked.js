@@ -53,6 +53,12 @@ function bakedGeometry(name, { tile = 1, plan = false } = {}) {
   g.setAttribute('uv', new THREE.BufferAttribute(uv.slice(0, used * 2), 2)); g.setIndex(new THREE.BufferAttribute(seq, 1));
   return g;
 }
+// A kit weapon built in Blender (pass 246): its pieces baked at the rig's rest pose on the weapon bone, which sits `at`
+// (the bone's rest position), moved into the bone's frame; `slots` maps a kit weapon's keys (blade, grip, guard) to the
+// baked meshes' names. As a kit weapon, it is what the abilities copy (the Thousand Blades' ghosts) and what trails follow.
+KIT.bakedWeapon = (slots, at) => () => Object.fromEntries(Object.entries(slots).map(([key, names]) =>
+  [key, names.map(n => bakedGeometry(n, { tile: 0.3 }).translate(-at[0], -at[1], -at[2]))]));
+KIT.weapons.pirateCutlass = KIT.bakedWeapon({ blade: ['pirate:weapon__blade'], grip: ['pirate:weapon__grip'], guard: ['pirate:weapon__brass'] }, [-0.3, 0.95, 0]);
 // A kit part: `mesh`, modelled at the rig's rest pose in one piece per bone, moved into its bone's frame.
 KIT.parts.baked = (o, M, bind) => {
   const g = bakedGeometry(o.mesh, { tile: o.tile ?? 0.5 }), rest = new THREE.Vector3().setFromMatrixPosition(bind[o.bone]);

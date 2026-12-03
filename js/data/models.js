@@ -187,6 +187,58 @@ MODEL_DEFS.wanderer = {
 };
 }
 
+// The young pirate (pass 246, PLAN S4): the player in Story and Boss Rush, the world card's figure
+// (docs/story/world/00-player.png) built in Blender (tools/blender/young_pirate.py, packed into js/baked/young-pirate.js),
+// one piece per bone named pirate:<bone>__<slot>. His dad's coat too big for him, to the shins, in a muted tan with dark cuffs (earth
+// tones: Aleix turned the blue down, docs/rejected.csv 202), a cream shirt in its open front, a broad belt with a big gold
+// buckle, a black-brown tricorn too big for him, knee boots; the cutlass in his right fist (a kit weapon from its baked
+// pieces, js/baked.js `pirateCutlass`), the dented pot-lid on his left. Flat bold fills, the player's edge light (`rim`).
+// The wanderer stays above for the figures built on it (the Ember Twin, the shade clone, Ysolde).
+{
+  const piecesOf = {
+    head: ['skin', 'eye', 'dark', 'hair', 'hat'], neck: ['skin'], chest: ['coat', 'trim', 'shirt'], spin: ['coat', 'trim', 'trousers', 'belt', 'gold'],
+    armL: ['coat'], armR: ['coat'], elbowL: ['coat', 'trim', 'skin', 'lid', 'strap'], elbowR: ['coat', 'trim', 'skin'],
+    legL: ['trousers'], legR: ['trousers'], kneeL: ['boots'], kneeR: ['boots'],
+  };
+  MODEL_DEFS.youngPirate = {
+    // `rim` 2.4: the edge light that finds him from behind (round 1's judges); the coat's value is its texture's (archerCanvas)
+    faction: 'wanderer', budget: 'player', fit: 1.0, limbSides: 8, rim: 2.4,
+    proportions: MODEL_DEFS.wanderer.proportions, limbs: MODEL_DEFS.wanderer.limbs,
+    posture: { chest: [0.1, 0, 0], neck: [0.06, 0, 0], head: [0.02, 0, 0], elbowL: [-0.15, 0, 0], elbowR: [-0.28, 0, 0] },
+    materials: {
+      coat: { tex: 'crackedLeather', tint: 0xb4b080, decay: 0 },   // (a tint gives the hue only: the texture's base sets the value, js/textures.js; linen and canvas read orange or yellow in the warm arenas)
+      trim: { tex: 'crackedLeather', tint: 0x3a2010, decay: 0 },
+      shirt: { tex: 'abbeyLinen', tint: 0xf0e4c8, decay: 0 },
+      trousers: { tex: 'crackedLeather', tint: 0x5a3820, decay: 0.1 },
+      belt: { tex: 'crackedLeather', tint: 0x241410, decay: 0 },
+      gold: { tex: 'wornGilt', tint: 0xf6c850, decay: 0 },
+      boots: { tex: 'ashSoot', tint: 0x3a2214, decay: 0 },
+      skin: { tex: 'paleSkin', tint: 0xeeaa7c, decay: 0.1 },
+      eye: { tex: 'archerCanvas', tint: 0xffffff, decay: 0 },
+      dark: { tex: 'ashSoot', tint: 0x1a100c, decay: 0.2 },
+      hair: { tex: 'ashSoot', tint: 0x6e3a1a, decay: 0 },
+      hat: { tex: 'ashSoot', tint: 0x221610, decay: 0 },
+      lid: { tex: 'dentedSteel', tint: 0xc4c8d0, decay: 0.15 },
+      strap: { tex: 'crackedLeather', tint: 0x5a321c, decay: 0.2 },
+      blade: { tex: 'dentedSteel', tint: 0xdce0e8, decay: 0.1, rim: 0.5 },   // the brightest thing on him
+      brass: { tex: 'wornGilt', tint: 0xe0a848, decay: 0 },
+      grip: { tex: 'crackedLeather', tint: 0x4a2a18, decay: 0.2 },
+    },
+    body: { torso: null, pelvis: null, arms: null, legs: null, head: null, neck: null, hands: null, feet: null },
+    bones: {},
+    parts: Object.entries(piecesOf).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `pirate:${bone}__${s}`, bone, slot: s, tile: 0.3 }))),
+    softJoints: { chest: 0.3, neck: 0.08, armL: 0.12, armR: 0.12, elbowL: 0.1, elbowR: 0.1, legL: 0.16, legR: 0.16, kneeL: 0.12, kneeR: 0.12 },
+    skirt: { from: 0.86, to: 0.28, take: 0.85, width: 0.1 },   // the long coat moves as cloth over his legs (bodykit, pass 239)
+    weapon: { use: 'pirateCutlass', slots: { blade: 'blade', grip: 'grip', guard: 'brass' } },
+    eyes: null,
+    anim: {
+      idle: { breathRate: 1.6, breath: 0.018, headDrift: 0.04, sway: 0.015, twitch: 0 },
+      walk: { twist: 0.12, roll: 0.04, headNod: 0.03, elbow: 0.3, drag: 0 },
+      flinch: { head: 1, chest: 1, arms: 1 }, death: { buckle: 1, slump: 1 }, cloth: [],
+    },
+  };
+}
+
 // Ysolde of Corvel (v5.1, js/lore.js): the one friendly soul. Unarmed and slight, a long blue-grey shawl worn as a
 // hood and trailing down the back, a bellwright's leather apron, rope still round both wrists. No eyes glow: she is
 // the only figure in the game whose face is just a face. Built on the wanderer so the shawl moves like the cape.

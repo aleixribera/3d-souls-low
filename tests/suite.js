@@ -4892,7 +4892,7 @@
   test('High models: hero subdivision sits between Low and Ultra without implicitly changing anatomy', () => {
     const was = KIT.detail(), Q = CONFIG.VISUALS.quality;
     try {
-      for (const id of [PLAYER_DEF.look.model]) {   // (Old Ostrey left in v7.58.0, the Castellans in v7.60.0, the Ringer in pass 42, Hollis in pass 44: all Blender now, one detail)
+      for (const id of ['wanderer']) {   // (the player is the young pirate since pass 246, Blender to his cutlass: one detail. Old Ostrey left in v7.58.0, the Castellans in v7.60.0, the Ringer in pass 42, Hollis in pass 44: all Blender now, one detail)
         KIT.setDetail(Q.bare.modelDetail); const low = KIT.modelParts(id);
         KIT.setDetail(Q.normal.modelDetail); const high = KIT.modelParts(id);
         KIT.setDetail(Q.ultra.modelDetail); const ultra = KIT.modelParts(id);
