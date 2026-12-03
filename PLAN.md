@@ -8,6 +8,12 @@ The order of work under `VISION.md`, from the director's grillings with Aleix on
   separate files ("We can make it finish faster"), sharing the two browser slots; Rush one. A track waits on the other
   only where an item says so.
 - **No usage limit:** "I will stop it when I want".
+- **Fast passes** ("Passes take about 50 minutes ... way too much, the testing/rendering or whatever has bloat for
+  sure, cut the time to 1/10th"): a pass's median wall time 5 min, from 52.5 (`docs/passes.csv` 226-243: model 17.5,
+  tools 32, 157 calls; subagents 87 min in all, browser 86, scripts 81, waits 51, whole-level plays 35). A pass proves
+  its change with the one test and one frame that cover it; judges, readers, clips and whole-level plays run once per
+  item, at its end, all at once in the background with the diff review; nothing re-run that didn't change; a warm
+  game per browser slot, not a launch per check; few large turns, no rereading. Check: the median of the last 10.
 - **Nothing waits on Aleix but one gate:** "if I find something I will tell you". Taste picks are the judges' (below), each with a `Call:` line in the commit; what he finds when he plays
   comes in as bugs, first in line.
 - **The one gate** ("after the first island is playable, I play it, and only then, after I give my opinion, it moves
@@ -45,25 +51,9 @@ The order of work under `VISION.md`, from the director's grillings with Aleix on
 
 ## Now
 
-Done: P, S1, S2, S3, S4c, R1-R4; S4 under way.
+Done: P, S1, S2, S2b, S3, S4a, S4c, R1-R4; S4 under way.
 
 ### Story track
-
-**S2b. Fresh menus: bright, simple, alive** ("a fresh new menu? Bright, reflects what the game is
-about"). Pass 222 built the frame: scenes drawn from the game's models by id ("a new
-player model or a new barrel model instantly works in the menu"), four choices at most, Story's own menu, the path by
-keys, touch and pad. Left: the title, lobby and Story menu in Bright and Bold, showing the pirate world (Story: your
-ship in harbour; Rush: its deck); the HUD stays. Check: a test swaps a model and the menu draws the new one; frames at
-desktop and phone width; the full design-audit; a fresh reader starts a Story with a friend and a Rush run alone, each
-in one try.
-
-**S4a. The world sheet** (beside S4's draft). `STORY.md` rewritten to the pirate world: the young pirate, the 14
-bosses' new looks, their islands and crews. Per boss: who they are now (big almost always, a few human-size: "big bosses are cool"),
-the island built around their look and its style (coherent inside, varied from the next), a palette, references the
-loop chooses (bright cel-shaded island games, never One Piece's own); 2-3 directions as Blender figures on frames, sculpted and simple, never primitive stacks (VISION "Exceptional models"),
-three fresh judges pick. Then one image per boss and one for the player: the picked look with a one-line description
-in the image. Send all 15 to Aleix (files and a phone push); nothing waits on his reply, and what
-he says is fixed first. Check: the 15 images; the judges' picks in the report.
 
 **S4. The Captain's island, built to the bar.** First, the island sketched whole ("a coherent island
 sketch first, and places the encounters in coherent places"): a top-down map and a fly-over of its shape, landmarks and
