@@ -5,10 +5,10 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 ## Now
 - Pass 207 (Story): S2, pass 1. Check: greybox by keys and touch (`tools/story-frame-check.cjs`). Met.
 - Story track: S1, S2 met; S3 next; stops at S4.
-- Pass 202 (Rush): R1, pass 1 of it. Check: a before/after clip of a real Rush fight
-  (`docs/scorecard/now/rush-clip-before-after.mp4`, `tools/rush-clip.cjs`): cobalt cape, drawn 1.12x, per-attack hit
-  marks (`js/hit-marks.js`, v7.243.0). Awaiting Aleix's word in `.claude/feedback.md`.
-- Rush track: R1 awaiting Aleix; next R2. Stops at R6.
+- Pass 206 (Rush): R1, Aleix's complaint on pass 202's blue (pass 2 of R1). Check: a before/after clip of the same Rush
+  fight (`docs/scorecard/now/rush-clip-before-after.mp4`, `tools/rush-clip.cjs`): earth tones, rim 1.8 (v7.244.0).
+  Awaiting Aleix's word.
+- Rush track: R1 awaiting Aleix; next R2, resuming branch `wip/pass-203`. Stops at R6.
 - PLAN Now 2 (speed branch, PR #15) waits on the Fedora laptop (offline; its gauntlet needs its display).
 - PLAN Now 4 (the phone): awaiting Aleix on his iPhone: play from the home screen, then `node tools/devices.cjs`
   shows his numbers against the speed line (60 fps on Normal).
