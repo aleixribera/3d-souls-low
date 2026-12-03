@@ -42,12 +42,9 @@ history.
 
 ## Now
 
-Done: P, S1, S2, S3 (grab, rooftops and swinging ropes cut to stand-ins),
-R1-R4. S4 begun: the Captain's crew (pass 212), Corvel's first fights switched off (217).
+Done: P, S1, S2, S3, R1-R4; S4 under way.
 
 ### Story track
-
-The old Story is a failed draft: read it for what to avoid, reuse only sound code.
 
 **S2b. Fresh menus: bright, simple, alive** ("make both menus way better and simple", then "a fresh new menu?
 Bright, reflects what the game is about"). Pass 222 built the frame: scenes drawn from the game's models by id ("a new
@@ -65,9 +62,11 @@ three fresh judges pick. Then one image per boss and one for the player: the pic
 in the image. Send all 15 to Aleix (files from the loop chat, and a phone push); nothing waits on his reply, and what
 he says is fixed first. Check: the 15 images; the judges' picks in the report.
 
-**S4. The Captain's island, built to the bar.** First, a playable draft (Aleix: "I want to see a draft for it from
-the loop itself while it is being built, a simpler working level with all the systems and layout in place, grayboxes,
-and the color and style from the island, and not pause the loop itself"): the whole island end to end in greybox
+**S4. The Captain's island, built to the bar.** First, the island sketched whole ("a coherent island
+sketch first, and places the encounters in coherent places"): a top-down map and a fly-over of its shape, landmarks and
+the way across it, each fight where it belongs ("a fight in the beach, then in the town centre, and then maybe at a
+closed palace"). Then a playable draft ("a simpler working level with all the systems and layout in place, grayboxes,
+and the color and style from the island"): the whole island end to end in greybox
 shapes, in Corvel's colours and Bright and Bold: every fight and its mechanics, the ambush, the Captain's fight (his
 current model until the new one), checkpoints and flasks, the result, the ship at the dock. Playable on the live game
 from Practice ("Corvel, draft"); a clip and how to reach it sent to him with a phone push. The build goes on over it,
@@ -92,12 +91,12 @@ through every attack, the weapon check; its attacks show its island ("give each 
 each old attack re-skinned (look, name, effects; timings and hitboxes kept) where it can be, a new one where it can't
 ("try to just re-skin old attacks if possible"); its bot numbers refit. Rush takes each as it lands.
 
-**S4c. Level 0, the tutorial island** (Aleix: "make it quick", with "the option to skip it in-game, and jump straight
-into the first real level"). The player's home island, 3-5 minutes: each move taught where it's needed against comic
+**S4c. Level 0, the tutorial island** (Aleix: "make it quick", skippable in-game "straight into the first real
+level"). The player's home island, 3-5 minutes: each move taught where it's needed against comic
 foes, a sparring partner to end, Corvel burning across the water, your boat. It replaces the Long Hall's lessons. Check: a fresh reader who has never played clears it in one go and names every move; the skip lands
 in Corvel.
 
-**S5. The other 13 islands** (after Aleix plays S4, or 48 hours after its popup), one boss each, built around its
+**S5. The other 13 islands** (after Aleix plays S4, or 48 hours after its popup), one boss each, sketched whole first as S4, built around its
 look, its foes each with a combat of their own ("unique enemies with unique combat", as the Captain's crew: panic,
 trample, flee), in `STORY.md`'s order, each through S4's check (no popup). What Aleix says about S4 is fixed in S4 first. Boss
 tries for a new player rise from 2-4 early to 3-6 late, a skilled one's from 1-2 to 2-3.

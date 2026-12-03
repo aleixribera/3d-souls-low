@@ -35,8 +35,9 @@ side by side, and each should feel like the main event.
   can be, a new one where it can't. The absurdity and excitement of One Piece, never its look.
 - **Story** (Aleix, 2026-12-03). The Story built before is a past failed project: nothing in it carries over by
   default. Each boss gets the level it deserves, the island it rules, Gemini included: one level per boss, after a quick
-  level 0, a tutorial island that can be skipped in-game straight to the first real level. Combat and
-  bosses come first; the story is secondary and never forced, told the way an action anime tells it.
+  level 0, a tutorial island that can be skipped in-game straight to the first real level. An "island" is any place at sea (Aleix, 2026-12-03):
+  beaches and jungle, an artificial island built of stone, a floating island of ships, or no island at all, a fight out
+  at sea against a sea monster or a pirate crew. Combat and bosses come first; the story is secondary and never forced, told the way an action anime tells it.
   - The same player combat as Boss Rush.
   - Bosses are villains with big personalities. The key ones are met early, in a scene that makes the player want to
     go and beat them; others are found and beaten within their own level, as most villains in a long anime are.
@@ -45,7 +46,10 @@ side by side, and each should feel like the main event.
   - Levels are simple, arcade and built for combat. Most fights are out in the open, under the sky (Aleix,
     2026-12-03: "I don't want all fights to be closed spaces, in fact, I think most of them should be out in the
     open"): a square, a quay, a beach, a deck, the rooftops, each shaped by what stands in it to make the fight fun,
-    never a bare field. A closed space only where the island calls for one.
+    never a bare field. A closed space only where the island calls for one ("a fight in the beach, then in the town
+    centre, and then maybe at a closed palace is what we want"). Each level is one coherent place: the island is
+    sketched whole first, and its fights are placed where they belong in it, never designed apart and joined up
+    (Aleix: "it builds a coherent island sketch first, and places the encounters in coherent places").
     Mechanics keep coming back and combine, several per arena: arenas that change mid-fight (Devil May Cry), things
     to grab and use (God of War), rooftops and fighting in the air (Sekiro), traps that hurt foes too (Hades), moving
     ground, ropes. New player moves and new foe mechanics are welcome experiments.
