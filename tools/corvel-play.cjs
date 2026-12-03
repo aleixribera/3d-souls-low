@@ -141,6 +141,8 @@ const FIGHTS = [
       await page.evaluate(id => { window.__corvelZone = id; window.__corvel.frames = []; window.__corvel.measure = true; }, id);
       if (id === 'cv-captain') {   // the keys again: down the harbour stair onto the wharf, his entrance on the way
         await page.evaluate(() => { Game.moveInput = window.__corvel.move; Game.player.ctl = input; });
+        // a death in the fight before (pass 244's run) respawns the player at its checkpoint after the put: wait it out
+        await page.waitForFunction(() => Game.player.alive() && !storyCutscene.active, null, { timeout: 30000 }); await page.waitForTimeout(1500);
         await put(page, 179.5, 59.9, 12, Math.PI / 2 + 0.04); await page.waitForTimeout(400); await shot('stair');
         await walk(7000);
         const seen = await page.evaluate(() => storyCutscene.id === 'cv-captain' || storyCutscene.seen('cv-captain'));

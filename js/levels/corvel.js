@@ -239,9 +239,9 @@ const CORVEL = (() => {
       // and the yard's own life, off the way across it: its well, a silver-seller's stall, a rack of nets, crates at the road
       { kind: 'well', x: 130.5, z: 57.8, yaw: 0.5 }, { kind: 'stall', x: 141.6, z: 53.6, yaw: -0.42 }, { kind: 'rack', x: 127.4, z: 69.2, yaw: 2.1 },
       { kind: 'crates', x: 146.2, z: 56.4, yaw: 0.4 }, { kind: 'crates', x: 26.6, z: 65.8, yaw: 0.6 },   // the fountain's, off its cut corner
-      // (pass 244) The church square's: the cart taking the church's plate, the smashed stall, the broken crates, a gibbet
+      // (pass 244) The church square's: the cart taking the church's plate, the smashed stall, a gibbet
       // before the church front, a well and a burnt barricade on the east side, a rack of nets on the south: none in a row.
-      { kind: 'cart', x: 87.5, z: 67, yaw: 0.35 }, { kind: 'brokenStall', x: 84.5, z: 56.6, yaw: 0.1 }, { kind: 'crates', x: 86.4, z: 78.9, yaw: 0.25 },
+      { kind: 'cart', x: 87.5, z: 67, yaw: 0.35 }, { kind: 'brokenStall', x: 84.5, z: 56.6, yaw: 0.1 }, 
       { kind: 'gibbet', x: 92.5, z: 76, yaw: 0.5 }, { kind: 'well', x: 110, z: 68, yaw: 0.3 },
       { kind: 'rack', x: 82.5, z: 63.6, yaw: 0.08 }, { kind: 'crates', x: 113.6, z: 61.4, yaw: -0.3 },
       // The wharf's cargo, to circle and break his line: two stacks and a cart, the middle kept open.
@@ -313,12 +313,12 @@ const CORVEL = (() => {
       { id: 'cv-fountain', trigger: [0, 30, 47, 71], gate: { x: 30, z: 59.5, along: 'z', width: 4, style: 'barricade' },
         checkpoint: { x: 28, z: 59.5, yaw: E }, why: 'fishing coins from the fountain, smashing a stall; a Rat off the line',
         enemies: [foe(T, 13, 8, 64.2, S), foe(T, 9, 8, 54, S), foe(T, 25.2, 8, 68.5, 2.6), foe(RAT, 4.5, 8, 51.5, N)] },
-      // (pass 244) The square as it is now: the church's plate going onto a cart, its stall smashed, its crates broken
-      // into, the Brute in the open middle facing the stair you come up.
+      // (pass 244) The square as it is now: the church's plate going onto a cart, its stall smashed, its well robbed
+      // the Brute in the open middle facing the stair you come up.
       { id: 'cv-church', trigger: CHURCH, gate: { x: 120.2, z: 56.2, along: LANE2_A + Math.PI / 2, width: 7.6, style: 'barricade' },
         checkpoint: { x: 122.6, z: 54, yaw: Math.PI / 2 - LANE2_A }, might: { damage: 1.6, pace: 1.2 },
-        why: 'the church robbed: its plate on a cart, crates; the Brute holds it',
-        enemies: [foe(T, 88.5, 12, 69.6, -2.77), foe(T, 85, 12, 59, -2.93), foe(T, 86.6, 12, 76.2, 0), foe(B, 97, 12, 70.5, W)] },
+        why: 'the church robbed: its plate on a cart, its well, a stall; the Brute holds it',
+        enemies: [foe(T, 88.5, 12, 69.6, -2.77), foe(T, 85, 12, 59, -2.93), foe(T, 110, 12, 70.3, S), foe(B, 97, 12, 70.5, W)] },
       { id: 'cv-loot', trigger: YARD, gate: { x: roadA.at(9.5, 0)[0], z: roadA.at(9.5, 0)[1], along: roadA.a + Math.PI / 2, width: 8.4, style: 'barricade' },
         checkpoint: { x: roadA.at(14, 0)[0], z: roadA.at(14, 0)[1], yaw: Math.PI / 2 - roadA.a }, why: 'his crew loading the town\'s silver on carts for his ship',
         enemies: [foe(T, 135.5, 12, 54, -2.68), foe(T, 133.5, 12, 70, -0.79), foe(T, 141.4, 12, 66.4, 0.79)] },
