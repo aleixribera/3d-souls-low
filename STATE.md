@@ -10,8 +10,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Pass 206 (Rush): R1, Aleix's complaint on pass 202's blue (pass 2 of R1). Check: a before/after clip of the same Rush
   fight (`docs/scorecard/now/rush-clip-before-after.mp4`, `tools/rush-clip.cjs`): earth tones, rim 1.8 (v7.244.0).
   Awaiting Aleix's word.
-- Pass 209 (Rush): R2, pass 1. Check: `tests/fair-to-player.cjs` fails on the old code. Met (v7.245.0).
-- Rush track: R1 awaiting Aleix; R2 met; next R3. Stops at R6.
+- Pass 213 (Rush): R3, pass 1. Check: `tests/run-shows.cjs` fails on old code; frames `weekly-*`: met.
+- Rush track: R1 awaiting Aleix; R2, R3 met; next R4; stops at R6.
 - PLAN Now 2 (speed branch, PR #15) waits on the Fedora laptop (offline; its gauntlet needs its display).
 - PLAN Now 4 (the phone): awaiting Aleix on his iPhone: play from the home screen, then `node tools/devices.cjs`
   shows his numbers against the speed line (60 fps on Normal).
@@ -29,6 +29,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Skilled bot fitted to Aleix's replay (pass 189): `tools/skilled-bot.cjs`, `rush-curve.cjs replay <run.ndjson>`.
 - A kit grows the bosses' bars, a step a fight (pass 191, 192), and its blows late in a run (193): `CONFIG.endless.mightHealth`/`mightStep`/`mightCap`/`mightLate`, `rushGrowth`, `rushBlows`; `tests/rush-flow.cjs`.
 - Fair to the player (pass 209): `windupRate` parry lead, `pressRefused`, `landedOn`; `tests/fair-to-player.cjs`.
+- What a run shows (213): `#pHeld`, weekly `placeOf`/`pin`, `spread`; `tests/run-shows.cjs`, in-page `held abilities`
 - Pace: `CONFIG.pace`, `CONFIG.enemy.press`/`bossDamage`, `rushPace`; `tests/boss-pace.cjs`, `rush-flow.cjs`;
   `tools/rush-curve.cjs bosses|runs|pairs` (`SKILLED=1`, `KIT=`, `SPLIT=1`, overrides in its header);
   `CONFIG.endless.mightBlows`; `tools/story-curve.cjs` (`SKILLED=1`, `FOES=1`). Balance: `docs/balance/README.md`.
