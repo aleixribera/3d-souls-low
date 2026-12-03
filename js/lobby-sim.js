@@ -1049,7 +1049,7 @@ globalThis.host = (() => {
     playerMaxFlasks: PLAYER_DEF.inventory.find(it => it.item === 'flask').max,
     arenaWipeDelay: CONFIG.death.respawnDelay,
     get state() { return { epoch, time, checkpoint, complete: Game.complete, completedFor, fought }; },
-    storyLevel: id => { const L = storyLevel(id); return L ? { id: L.id, name: L.name, doors: L.story.doors.map(d => ({ id: d.id, to: d.to, trigger: [...d.trigger] })) } : null; },
+    storyLevel: id => { const L = storyLevel(id); return L ? { id: L.id, name: L.name, doors: L.story.doors.map(d => ({ id: d.id, to: d.to, trigger: [...(d.trigger || L.story.helm.trigger)] })) } : null; },
     levelProgress,
     get sleeping() { return sleeping; },
     // Server-side whitelist for relayed poses: a real player attack id (own property) or nothing.

@@ -1019,6 +1019,7 @@ function validateData({ visual = true } = {}) {
     if ('damageNumbers' in L) need(L.damageNumbers === true, `${where}: damageNumbers must be true or left out (Boss Rush and Story have none).`);
     for (const k of ['wakeZones', 'clearGates', 'steer', 'fullTracking']) if (k in L) need(typeof L[k] === 'boolean', `${where}: ${k} must be true or false.`);
     if ('story' in L || (L.gated || []).some(g => 'checkpoint' in g)) validateStoryLevel(L, where, need, num);   // the Story frame (PLAN S2)
+    if ('harbour' in L) validateHarbour(L, where, need, num, visual);   // a harbour's sea and ships (PLAN S4, js/sea-dress.js)
     if (typeof arenaKit !== 'undefined') arenaKit.check(L, where, need, num);   // the arena kit's fields (js/arena-kit.js; tools that load only the data skip it)
     if (L.layout === 'rooms') { validateRooms(L, where, need, num, visual); continue; }
     if (L.layout === 'arena') {   // a level in the duel arena (the Ability Grounds): training dummies inside its walls
@@ -1405,7 +1406,8 @@ function validateRooms(L, where, need, num, visual = true) {
     if ('railHeight' in R) check(num(R.railHeight) && R.railHeight > H.stepUp, `${tag}: railHeight must be a number above CONFIG.height.stepUp (${H.stepUp} m), or a rail could be walked over.`);
     if ('pits' in R) check(Array.isArray(R.pits) && rectOk(R.rect) && R.pits.every(p => rectOk(p) && within(p, R.rect)), `${tag}: pits must be rects inside the room.`);
     if ('grass' in R) check(typeof R.grass === 'boolean' && (!R.grass || R.open === true), `${tag}: grass must be true or false, and grows only in an open room.`);
-    if ('unseen' in R) check(typeof R.unseen === 'boolean' && !!L.scenery, `${tag}: unseen must be true or false, and needs a level scenery to draw the room.`);
+    const harbourDraws = !!L.harbour && [...(L.harbour.decks || []).map(d => d.room), ...(L.harbour.ships || []).map(s => s.room)].includes(R.id);   // js/sea-dress.js
+    if ('unseen' in R) check(typeof R.unseen === 'boolean' && (!!L.scenery || harbourDraws), `${tag}: unseen must be true or false, and needs a level scenery (or its harbour's decks or ships) to draw the room.`);
     if ('pillarSize' in R) check(num(R.pillarSize) && R.pillarSize > 0, `${tag}: pillarSize must be a positive number.`);
     if ('pillarHeight' in R) check(num(R.pillarHeight) && R.pillarHeight > H.stepUp && R.pillarHeight <= (R.height ?? L.wallHeight ?? Infinity) && 'pillars' in R,
       `${tag}: pillarHeight must be above CONFIG.height.stepUp (${H.stepUp} m), at most the room's height, with pillars to raise.`);   // v7.62.0
@@ -1700,6 +1702,43 @@ function validateRooms(L, where, need, num, visual = true) {
   }
 }
 
+// A harbour (PLAN S4, js/sea-dress.js): the sea, the land under the town, decks drawn for `unseen` rooms, ships (one
+// may carry a deck room), boats, far islands and clouds. Drawing only, so only its shape is checked off the page.
+function validateHarbour(L, where, need, num, visual) {
+  const H = L.harbour, tag = `${where} harbour`;
+  const rectOk = r => Array.isArray(r) && r.length === 4 && r.every(num) && r[0] < r[1] && r[2] < r[3];
+  const hex = v => Number.isInteger(v) && v >= 0 && v <= 0xffffff;
+  need(L.layout === 'rooms' && H && typeof H === 'object' && H.sea && num(H.sea.y), `${tag}: only a rooms level has one, with a sea at a height y.`);
+  if (!H || !H.sea) return;
+  const rooms = new Map((L.rooms || []).map(R => [R.id, R]));
+  need((H.land || []).every(l => l && rectOk(l.rect) && num(l.top) && l.top > H.sea.y && (l.kind === 'wall' || l.kind === 'rock')), `${tag}: land is a list of { rect, top above the sea, kind 'wall' or 'rock' }.`);
+  need((H.decks || []).every(d => d && rooms.has(d.room) && rooms.get(d.room).unseen === true), `${tag}: each deck names an unseen room.`);
+  const ids = new Set();
+  for (const S of H.ships || []) {
+    need(S && typeof S.id === 'string' && !ids.has(S.id) && Array.isArray(S.at) && S.at.length === 2 && S.at.every(num) && num(S.yaw)
+      && ['len', 'beam', 'deck'].every(k => num(S[k]) && S[k] > 0) && S.deck > H.sea.y && (!('room' in S) || (rooms.has(S.room) && rooms.get(S.room).unseen === true)),
+      `${tag} ship "${S && S.id}": an id of its own, at [x, z], yaw, len, beam and a deck above the sea; room names an unseen room.`);
+    if (S && typeof S.id === 'string') ids.add(S.id);
+  }
+  if (!visual) return;
+  const S = H.sea;
+  need(['shallow', 'mid', 'deep', 'foam', 'mark'].every(k => hex(S[k])) && num(S.marks) && Array.isArray(S.centre) && S.centre.length === 2 && S.centre.every(num) && num(S.size) && S.size > 0,
+    `${tag} sea: shallow, mid, deep, foam and mark colours, marks, centre [x, z] and size.`);
+  need((H.land || []).length + (H.decks || []).length <= 12 && (H.ships || []).length <= 4, `${tag}: at most 12 land and decks and 4 ships (the sea's shader sees that many shores).`);
+  const NEED = ['wall', 'weed', 'coping', 'rock', 'rock2', 'rock3', 'grass', 'plank', 'plank2', 'plank3', 'dark', 'beam', 'pile', 'bollard', 'post', 'rope',
+    'port', 'boat', 'boatSeat', 'wheel', 'island', 'islandTop', 'charred', 'charredWale', 'charredDeck', 'charredSail', 'fireGlow'];
+  need(H.colors && typeof H.colors === 'object' && NEED.every(k => hex(H.colors[k])), `${tag}: colors needs a colour for each of ${NEED.join(', ')}.`);
+  const pair = v => Array.isArray(v) && v.length === 2 && v.every(num) && v[0] < v[1];
+  need(['fade', 'bands'].every(k => !(k in S) || pair(S[k])) && ['foamW', 'markScale'].every(k => !(k in S) || (num(S[k]) && S[k] > 0)) && (!('far' in H) || (num(H.far) && H.far > 0)),
+    `${tag} sea: fade and bands as [near, far], foamW and markScale above 0; far above 0.`);
+  need((H.decks || []).every(d => (!('piles' in d) || typeof d.piles === 'boolean') && (!('bollards' in d) || (Array.isArray(d.bollards) && d.bollards.every(b => Array.isArray(b) && b.length === 2 && b.every(num))))),
+    `${tag}: a deck's piles is true or false, its bollards a list of [x, z].`);
+  for (const Sh of H.ships || []) need(['hull', 'wale', 'trim', 'castle', 'sail', 'flag', 'window', 'spar', 'rope'].every(k => hex(Sh[k])) && (!('stripe' in Sh) || hex(Sh.stripe))
+    && (!('mast' in Sh) || (num(Sh.mast) && Sh.mast > 4)) && (!('list' in Sh) || (num(Sh.list) && Math.abs(Sh.list) < 0.6)) && (!('burning' in Sh) || typeof Sh.burning === 'boolean'),
+    `${tag} ship "${Sh.id}": hull, wale, trim, castle, sail, flag, window, spar and rope colours (stripe optional), mast above 4 m, list under 0.6, burning true or false.`);
+  for (const k of ['boats', 'islands', 'clouds']) need(!(k in H) || (Array.isArray(H[k]) && H[k].every(a => Array.isArray(a) && a.every(num))), `${tag}: ${k} must be a list of number lists.`);
+}
+
 // A Story frame level (PLAN S2, js/story-run.js): a rooms level with `story` { boss, par, doors, cutscenes }; every zone
 // a checkpoint ({ x, z, yaw } on a floor, outside its own trigger's foes' reach is the level's call); each door leads to
 // another Story level; each cutscene plays at the start or in a trigger, its shots moving between [x, y, z] points.
@@ -1716,11 +1755,28 @@ function validateStoryLevel(L, where, need, num) {
   for (const g of L.gated) need(g.checkpoint && num(g.checkpoint.x) && num(g.checkpoint.z) && num(g.checkpoint.yaw) && Number.isFinite(T.floorY(g.checkpoint.x, g.checkpoint.z)),
     `${tag} zone "${g.id}": every zone is a checkpoint, with x, z and yaw on a floor.`);
   need(Array.isArray(St.doors) && St.doors.length > 0, `${tag}: needs at least one door.`);
-  const ids = new Set();
+  const ids = new Set(), uv = a => Array.isArray(a) && a.length === 2 && a.every(v => num(v) && v >= 0 && v <= 1);
   for (const d of St.doors || []) {
     need(typeof d.id === 'string' && !ids.has(d.id), `${tag}: a door needs its own id.`); ids.add(d.id);
     need(ALL_LEVELS.some(o => o.id === d.to && o.story), `${tag} door "${d.id}": to must name a Story level.`);
-    need(num(d.x) && num(d.z) && num(d.yaw) && Number.isFinite(T.floorY(d.x, d.z)) && rectOk(d.trigger), `${tag} door "${d.id}": needs x, z, yaw on a floor and a trigger rect.`);
+    // With a helm (PLAN S4) the doors are the chart's islands: a name and a place on the chart, no frame in the world.
+    if (St.helm) need(typeof d.island === 'string' && d.island.trim() && uv(d.at) && !('trigger' in d), `${tag} door "${d.id}": at a helm, an island name and at: [u, v] on the chart (0 to 1), no trigger.`);
+    else need(num(d.x) && num(d.z) && num(d.yaw) && Number.isFinite(T.floorY(d.x, d.z)) && rectOk(d.trigger), `${tag} door "${d.id}": needs x, z, yaw on a floor and a trigger rect.`);
+  }
+  // The helm (js/story-run.js): on a ship of the level's harbour, its trigger on a floor round it; the chart; the sail
+  // scene, a cutscene moving that ship `distance` m along her bow.
+  for (const k of ['helm', 'chart', 'sail']) need(!(k in St) === !('helm' in St), `${tag}: helm, chart and sail come together.`);
+  if (St.helm) {
+    const H = St.helm, ship = L.harbour && (L.harbour.ships || []).find(s => s.id === H.ship);
+    need(!!ship && Array.isArray(H.at) && H.at.length === 2 && H.at.every(num) && rectOk(H.trigger) && inRect(H.trigger, H.at[0], H.at[1])
+      && Number.isFinite(T.floorY((H.trigger[0] + H.trigger[1]) / 2, (H.trigger[2] + H.trigger[3]) / 2)), `${tag} helm: ship names a ship of its harbour, at [x, z] inside a trigger rect on a floor.`);
+    need(St.chart && St.chart.here && typeof St.chart.here.name === 'string' && uv(St.chart.here.at) && (!('dark' in St.chart) || (Array.isArray(St.chart.dark) && St.chart.dark.every(uv))),
+      `${tag} chart: here { name, at: [u, v] } and dark: a list of [u, v], each 0 to 1.`);
+    const S = St.sail;
+    need(S && typeof S.id === 'string' && !ids.has(S.id) && S.ship === H.ship && num(S.distance) && S.distance > 0 && Array.isArray(S.shots) && S.shots.length > 0
+      && S.shots.every(s => num(s.time) && s.time > 0 && pt(s.from) && pt(s.to) && pt(s.look) && (!('lookTo' in s) || pt(s.lookTo))),
+      `${tag} sail: an id of its own, the helm's ship, distance above 0 and shots (time > 0, from, to, look as [x, y, z]).`);
+    if (S && typeof S.id === 'string') ids.add(S.id);
   }
   need(Array.isArray(St.cutscenes), `${tag}: cutscenes must be a list.`);
   for (const c of St.cutscenes || []) {

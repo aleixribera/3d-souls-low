@@ -178,7 +178,7 @@ document.addEventListener('mousemove', ev => {
 });
 // Leaving pointer capture (the browser uses Escape for this) opens the pause menu.
 document.addEventListener('pointerlockchange', () => {
-  if (!document.pointerLockElement && Game.mode === 'play' && !bootReplay?.enabled) Game.pause(true);
+  if (!document.pointerLockElement && Game.mode === 'play' && !bootReplay?.enabled && !(typeof storyChart !== 'undefined' && storyChart.open)) Game.pause(true);   // the chart frees the mouse itself
 });
 
 // On a controller the player is likely on a couch before a television: the menus (laid out for a 1280x720 window) grow

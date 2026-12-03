@@ -1,0 +1,403 @@
+'use strict';
+// ============================================================================
+// A harbour level's sea and what floats on it (PLAN S4, Corvel; drawing only)
+// ============================================================================
+// A rooms level's `harbour` block, drawn round its rooms (js/levels/corvel.js is the first):
+//   sea      { y, shallow, mid, deep, foam, mark, marks, centre: [x, z], size }: an unlit cel sea, its colour bands
+//            stepping from shallow to deep by distance from the shore (the land, the decks, the hulls), foam hugging them,
+//            crescent wave marks, fading to the fog far out.
+//   land     [{ rect, top, kind: 'wall' | 'rock' }]: what the town stands on, from under the sea to `top`: a stone sea
+//            wall (a weed line at the water, a coping on top) or a cliff of banded rock.
+//   decks    [{ room, piles }]: rooms the level marks `unseen`, drawn here as planking (a dark board under the gaps), piles
+//            down into the sea (`piles`), bollards at the corners and a rope rail along their 'rail' edges.
+//   ships    [{ id, at: [x, z], yaw, len, beam, deck, colours..., burning, list }]: a lofted hull (bow along `yaw`, its deck
+//            at y `deck`), a wale, gun ports, a mast with two yards and a bellied sail, stays and a flag. `burning`: blackened,
+//            listing by `list` (radians), its sail burnt to rags, fire along the deck and smoke over it.
+//   boats    [[x, z, yaw]]: rowboats.   islands: [[x, z, w, h, d, haze]] far off.   clouds: true.
+// The Story's helm (story.helm.at) gets its wheel, on the ship it stands on; a ship sailing (storyRun.sail) is drawn
+// where the run has moved it. Nothing here changes the game's state.
+const seaDress = (() => {
+  const col = h => new THREE.Color(h);
+  const lit = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.92, metalness: 0, ...o });
+  const painted = () => lit(0xffffff, { vertexColors: true });
+
+  // ---- geometry helpers ---------------------------------------------------------------------------------------------
+  // Many small pieces as one mesh: position, normal, uv and a vertex colour per piece (`tint`).
+  function merge(parts) {
+    const pos = [], nor = [], uv = [], colr = [], idx = [];
+    let base = 0;
+    for (const { geo, tint } of parts) {
+      const P = geo.attributes.position, N = geo.attributes.normal, U = geo.attributes.uv, c = tint !== undefined ? col(tint) : new THREE.Color(1, 1, 1);
+      for (let i = 0; i < P.count; i++) {
+        pos.push(P.getX(i), P.getY(i), P.getZ(i)); nor.push(N.getX(i), N.getY(i), N.getZ(i));
+        uv.push(U ? U.getX(i) : 0, U ? U.getY(i) : 0); colr.push(c.r, c.g, c.b);
+      }
+      if (geo.index) for (let i = 0; i < geo.index.count; i++) idx.push(base + geo.index.getX(i));
+      else for (let i = 0; i < P.count; i++) idx.push(base + i);
+      base += P.count;
+      geo.dispose();
+    }
+    const out = new THREE.BufferGeometry();
+    out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    out.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    out.setAttribute('color', new THREE.Float32BufferAttribute(colr, 3));
+    out.setIndex(idx);
+    return out;
+  }
+  const box = (x, y, z, w, h, d, ry = 0) => { const g = new THREE.BoxGeometry(w, h, d); if (ry) g.rotateY(ry); g.translate(x, y, z); return g; };
+  const cyl = (x, y, z, r, h, seg = 8, r2 = r) => { const g = new THREE.CylinderGeometry(r2, r, h, seg); g.translate(x, y, z); return g; };
+  const rod = (a, b, r, seg = 6) => {   // a cylinder from point a to point b
+    const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), len = A.distanceTo(B);
+    const g = new THREE.CylinderGeometry(r, r, len, seg);
+    g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize()));
+    g.translate((A.x + B.x) / 2, (A.y + B.y) / 2, (A.z + B.z) / 2);
+    return g;
+  };
+  const mesh = (G, geo, material) => { const m = new THREE.Mesh(geo, material); G.add(m); return m; };
+  const hash = (x, z) => { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.floor(s); };
+  const noise = (x, z) => {   // smooth value noise, 0..1
+    const xi = Math.floor(x), zi = Math.floor(z), u = x - xi, v = z - zi, su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v);
+    const a = hash(xi, zi), b = hash(xi + 1, zi), c = hash(xi, zi + 1), d = hash(xi + 1, zi + 1);
+    return a + (b - a) * su + (c - a) * sv + (a - b - c + d) * su * sv;
+  };
+
+  // ---- the sea ------------------------------------------------------------------------------------------------------
+  const MAX_BOXES = 12, MAX_HULLS = 4;
+  const SEA_VERT = 'varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }';
+  const SEA_FRAG = `uniform vec3 uShallow, uMid, uDeep, uFoam, uMark, uHorizon;
+uniform vec4 uBoxes[${MAX_BOXES}]; uniform vec4 uHulls[${MAX_HULLS}];
+uniform vec2 uFade, uBands; uniform float uMarks, uFoamW, uMarkScale, uTime;
+varying vec3 vW;
+float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float n2(vec2 p) { vec2 i = floor(p), u = fract(p); u = u * u * (3.0 - 2.0 * u);
+  return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), u.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), u.x), u.y); }
+float sdBox(vec2 p, vec4 b) { vec2 d = abs(p - b.xy) - b.zw; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0); }
+float sdHull(vec2 p, vec4 s) { vec2 q = (p - s.xy) / s.zw; return (length(q) - 1.0) * min(s.z, s.w); }
+float under(float x, float e) { float w = fwidth(x) * 0.75; return 1.0 - smoothstep(e - w, e + w, x); }
+void main() {
+  vec2 p = vW.xz;
+  float d = 1e3;
+  for (int i = 0; i < ${MAX_BOXES}; i++) d = min(d, sdBox(p, uBoxes[i]));
+  for (int i = 0; i < ${MAX_HULLS}; i++) d = min(d, sdHull(p, uHulls[i]));
+  float dd = d + (n2(p * 0.16) - 0.5) * 2.2 + (n2(p * 0.6) - 0.5) * 0.6;
+  vec3 c = mix(uDeep, uMid, under(dd, uBands.y));
+  c = mix(c, uShallow, under(dd, uBands.x));
+  float lap = sin(uTime * 1.3 + n2(p * 0.4) * 6.0) * 0.12;
+  float foam = under(dd - (n2(p * 1.3) - 0.5) * 0.5 - lap, uFoamW);
+  float ring = under(abs(dd - uFoamW * 2.8 - lap * 2.0), uFoamW * 0.32) * under(0.55, n2(p * 0.8 + 3.1));
+  vec2 g = (p + vec2(uTime * 0.35, uTime * 0.12)) / uMarkScale, id = floor(g), f = fract(g) - 0.5;
+  float keep = under(h21(id), uMarks) * (1.0 - under(dd, uFoamW * 3.2));
+  vec2 o = (vec2(h21(id + 7.1), h21(id + 3.3)) - 0.5) * 0.45, q = (f - o) * vec2(1.0, 2.8);
+  float mark = under(abs(length(q) - 0.2), 0.04) * step(0.04, q.y) * keep;
+  c = mix(c, uMark, mark);
+  c = mix(c, uFoam, max(foam, ring));
+  c = mix(c, uHorizon, smoothstep(uFade.x, uFade.y, distance(p, cameraPosition.xz)));
+  gl_FragColor = vec4(c, 1.0);
+  ${COLOR_OUT}
+}`;
+  // The shore as the sea's shader sees it: land and decks as boxes (centre, half size), hulls as ellipses.
+  function shoreBoxes(H, L) {
+    const rects = [...(H.land || []).map(l => l.rect), ...(H.decks || []).map(d => L.rooms.find(R => R.id === d.room).rect)];
+    const out = rects.slice(0, MAX_BOXES).map(r => new THREE.Vector4((r[0] + r[1]) / 2, (r[2] + r[3]) / 2, (r[1] - r[0]) / 2, (r[3] - r[2]) / 2));
+    while (out.length < MAX_BOXES) out.push(new THREE.Vector4(0, 0, 0, 0).setX(1e5));
+    return out;
+  }
+  function sea(G, S, boxes) {
+    const hulls = Array.from({ length: MAX_HULLS }, () => new THREE.Vector4(1e5, 1e5, 1, 1));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(S.size, S.size), new THREE.ShaderMaterial({
+      uniforms: {
+        uShallow: { value: col(S.shallow) }, uMid: { value: col(S.mid) }, uDeep: { value: col(S.deep) }, uFoam: { value: col(S.foam) },
+        uMark: { value: col(S.mark) }, uHorizon: { value: scene.fog ? scene.fog.color.clone() : col(S.deep) },
+        uBoxes: { value: boxes }, uHulls: { value: hulls },
+        uFade: { value: new THREE.Vector2(S.fade ? S.fade[0] : 90, S.fade ? S.fade[1] : 300) }, uBands: { value: new THREE.Vector2(...(S.bands || [3.5, 14])) },
+        uMarks: { value: S.marks }, uFoamW: { value: S.foamW ?? 0.55 }, uMarkScale: { value: S.markScale ?? 5 }, uTime: vTime,
+      },
+      vertexShader: SEA_VERT, fragmentShader: SEA_FRAG }));
+    m.rotation.x = -Math.PI / 2; m.position.set(S.centre[0], S.y, S.centre[1]); m.renderOrder = -1;
+    G.add(m);
+    return { mesh: m, hulls };
+  }
+
+  // ---- what the town stands on --------------------------------------------------------------------------------------
+  // A sea wall: dressed stone, the weed line at the water, a coping along the top. A cliff: a box of rock pushed out by
+  // noise on its sides, in sandstone bands, a grass lip on top.
+  function land(G, H, seaY) {
+    const parts = [];
+    for (const l of H.land || []) {
+      const [x0, x1, z0, z1] = l.rect, y0 = seaY - 3, y1 = l.top, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+      if (l.kind === 'wall') {
+        parts.push({ geo: box(cx, (y0 + y1) / 2, cz, x1 - x0, y1 - y0, z1 - z0), tint: H.colors.wall });
+        parts.push({ geo: box(cx, seaY + 0.25, cz, x1 - x0 + 0.08, 0.7, z1 - z0 + 0.08), tint: H.colors.weed });
+        parts.push({ geo: box(cx, y1 - 0.12, cz, x1 - x0 + 0.3, 0.24, z1 - z0 + 0.3), tint: H.colors.coping });
+        continue;
+      }
+      const w = x1 - x0, d = z1 - z0, h = y1 - y0, sx = Math.max(2, Math.round(w / 2.2)), sz = Math.max(2, Math.round(d / 2.2)), sy = Math.max(3, Math.round(h / 1.6));
+      const g = new THREE.BoxGeometry(w, h, d, sx, sy, sz).toNonIndexed(), P = g.attributes.position;
+      const colors = new Float32Array(P.count * 3), band = [col(H.colors.rock), col(H.colors.rock2), col(H.colors.rock3)], grass = col(H.colors.grass);
+      for (let i = 0; i < P.count; i++) {
+        const lx = P.getX(i), ly = P.getY(i), lz = P.getZ(i), wx = cx + lx, wy = (y0 + y1) / 2 + ly, wz = cz + lz;
+        const top = ly > h / 2 - 0.01, edge = Math.min(w / 2 - Math.abs(lx), d / 2 - Math.abs(lz));
+        if (!top && edge < 0.01) {   // a side: pushed out, more toward the water
+          const push = (noise(wx * 0.18 + wy * 0.1, wz * 0.18 - wy * 0.07) - 0.35) * 2.4 * (1 - Math.max(0, wy - (y1 - 1.5)) / 1.5);
+          if (Math.abs(lx) >= w / 2 - 0.01) P.setX(i, lx + Math.sign(lx) * push);
+          if (Math.abs(lz) >= d / 2 - 0.01) P.setZ(i, lz + Math.sign(lz) * push);
+        }
+        const k = Math.floor((wy * 0.55 + noise(wx * 0.05, wz * 0.05) * 2.2) % 3 + 3) % 3, c = top || wy > y1 - 0.7 ? grass : band[k];
+        colors.set([c.r, c.g, c.b], i * 3);
+      }
+      g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      g.translate(cx, (y0 + y1) / 2, cz); g.computeVertexNormals();   // flat faces: cel bands read each facet of the rock
+      mesh(G, g, painted());
+    }
+    if (parts.length) mesh(G, merge(parts), painted());
+  }
+
+  // ---- decks: piers, the jetty, the gangway --------------------------------------------------------------------------
+  function decks(G, H, L, seaY) {
+    const C = H.colors, planks = [], wood = [], rope = [];
+    for (const D of H.decks || []) {
+      const R = L.rooms.find(r => r.id === D.room), [x0, x1, z0, z1] = R.rect, y = R.y || 0, alongX = x1 - x0 > z1 - z0;
+      const [a0, a1, b0, b1] = alongX ? [z0, z1, x0, x1] : [x0, x1, z0, z1];   // planks run along b, laid across a
+      for (let a = a0 + 0.03, i = 0; a < a1 - 0.1; a += 0.56, i++) {
+        const tint = [C.plank, C.plank2, C.plank, C.plank3][i % 4], w = Math.min(0.5, a1 - a - 0.03), m = a + w / 2;
+        planks.push({ geo: alongX ? box((b0 + b1) / 2, y - 0.035, m, b1 - b0 - 0.04, 0.07, w) : box(m, y - 0.035, (b0 + b1) / 2, w, 0.07, b1 - b0 - 0.04), tint });
+      }
+      planks.push({ geo: box((x0 + x1) / 2, y - 0.1, (z0 + z1) / 2, x1 - x0, 0.06, z1 - z0), tint: C.dark });
+      // Edge beams under the planks; piles to the sea bed every 3 m along the edges; bollards on the corners.
+      wood.push({ geo: box((x0 + x1) / 2, y - 0.35, z0 + 0.15, x1 - x0, 0.42, 0.3), tint: C.beam }, { geo: box((x0 + x1) / 2, y - 0.35, z1 - 0.15, x1 - x0, 0.42, 0.3), tint: C.beam },
+                { geo: box(x0 + 0.15, y - 0.35, (z0 + z1) / 2, 0.3, 0.42, z1 - z0), tint: C.beam }, { geo: box(x1 - 0.15, y - 0.35, (z0 + z1) / 2, 0.3, 0.42, z1 - z0), tint: C.beam });
+      if (D.piles) {
+        const len = y - seaY + 3, my = y - 0.2 - len / 2;
+        for (let b = b0 + 0.4; b <= b1 - 0.3; b += 3) for (const a of [a0 + 0.25, a1 - 0.25])
+          wood.push({ geo: alongX ? cyl(b, my, a, 0.24, len, 8) : cyl(a, my, b, 0.24, len, 8), tint: C.pile });
+      }
+      for (const [x, z] of D.bollards || []) wood.push({ geo: cyl(x, y + 0.45, z, 0.22, 0.9, 10, 0.26), tint: C.bollard }, { geo: cyl(x, y + 0.92, z, 0.28, 0.08, 10), tint: C.bollard });
+      // A rope rail on posts along each 'rail' edge.
+      const edges = R.edges || {}, seg = { n: [[x0, z1], [x1, z1]], s: [[x0, z0], [x1, z0]], e: [[x1, z0], [x1, z1]], w: [[x0, z0], [x0, z1]] };
+      for (const k of Object.keys(seg)) {
+        if (edges[k] !== 'rail') continue;
+        const [[ax, az], [bx, bz]] = seg[k], n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 2.6));
+        for (let i = 0; i <= n; i++) {
+          const x = ax + (bx - ax) * i / n, z = az + (bz - az) * i / n;
+          wood.push({ geo: cyl(x, y + 0.55, z, 0.09, 1.1, 6), tint: C.post });
+          if (i < n) { const x2 = ax + (bx - ax) * (i + 1) / n, z2 = az + (bz - az) * (i + 1) / n;
+            for (const h of [0.55, 1.0]) rope.push({ geo: rod([x, y + h, z], [x2, y + h - 0.04, z2], 0.035, 4), tint: C.rope }); }
+        }
+      }
+    }
+    if (planks.length) mesh(G, merge(planks), painted());
+    if (wood.length) mesh(G, merge(wood), painted());
+    if (rope.length) mesh(G, merge(rope), painted());
+  }
+
+  // ---- hulls --------------------------------------------------------------------------------------------------------
+  // A lofted hull, bow toward -z: `len` long, `beam` wide, `depth` from its gunwale to the keel, the gunwale rising at
+  // bow and stern (`sheer`). One indexed grid, so its normals are smooth; the stern closed by a fan.
+  const halfBeam = (t, beam) => { const b = beam / 2; return t > 0.62 ? b * Math.sqrt(Math.max(0, 1 - ((t - 0.62) / 0.38) ** 2)) : b * (0.86 + 0.14 * Math.sin(t / 0.62 * Math.PI / 2)); };
+  function deckGeo(len, beam, inset = 0.25) {
+    const shape = new THREE.Shape(), N = 26, zAt = t => len / 2 - t * len + (t === 1 ? inset : 0);
+    for (let i = 0; i <= N; i++) { const t = i / N; shape[i ? 'lineTo' : 'moveTo'](Math.max(halfBeam(t, beam) - inset, 0.01), -zAt(t)); }
+    for (let i = N; i >= 0; i--) { const t = i / N; shape.lineTo(-Math.max(halfBeam(t, beam) - inset, 0.01), -zAt(t)); }
+    const g = new THREE.ShapeGeometry(shape); g.rotateX(-Math.PI / 2);
+    return g;
+  }
+  function hullGeo(len, beam, depth, sheer) {
+    const N = 26, M = 16, pos = [], idx = [];
+    for (let i = 0; i <= N; i++) {
+      const t = i / N, z = len / 2 - t * len, b = Math.max(halfBeam(t, beam), 0.02), top = sheer * ((2 * t - 1) ** 2), deep = depth * (t > 0.8 ? 1 - (t - 0.8) * 1.6 : 1);
+      for (let j = 0; j <= M; j++) { const a = -Math.PI / 2 + j / M * Math.PI; pos.push(Math.sin(a) * b, top - deep * Math.pow(Math.cos(a), 0.55), z); }
+    }
+    for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = i * (M + 1) + j, b = a + M + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+    const c0 = pos.length / 3; pos.push(0, sheer * 0.6 - depth * 0.3, len / 2);
+    for (let j = 0; j < M; j++) idx.push(c0, j, j + 1);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setIndex(idx); g.computeVertexNormals();
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(pos.length / 3 * 2).fill(0), 2));
+    return g;
+  }
+  // The deck's planks as a texture, metres in its uvs.
+  let deckTex = null;
+  function planksTexture(C) {
+    if (deckTex) return deckTex;
+    const cv = document.createElement('canvas'); cv.width = 64; cv.height = 256;
+    const g = cv.getContext('2d'), tones = [C.plank, C.plank2, C.plank, C.plank3].map(h => '#' + col(h).getHexString());
+    for (let i = 0; i < 4; i++) { g.fillStyle = tones[i]; g.fillRect(0, i * 64, 64, 64); g.fillStyle = '#' + col(C.dark).getHexString(); g.fillRect(0, i * 64, 64, 5); }
+    deckTex = new THREE.CanvasTexture(cv); deckTex.colorSpace = THREE.SRGBColorSpace; deckTex.wrapS = deckTex.wrapT = THREE.RepeatWrapping;
+    deckTex.repeat.set(1 / 2.4, 1 / 2.4);   // four planks of 0.6 m in a tile
+    return deckTex;
+  }
+  // A ship, in its own frame (bow toward -z, the deck at y 0), as a group placed at `at` facing `yaw`.
+  function ship(G, S, H, seaY) {
+    const C = H.colors, g = new THREE.Group(), L = S.len, B = S.beam, free = S.deck - seaY, sheer = 0.9, burnt = !!S.burning;
+    const hullC = burnt ? C.charred : S.hull, waleC = burnt ? C.charredWale : S.wale;
+    const hull = mesh(g, hullGeo(L, B, 1.1 + free + 1.6, sheer), lit(hullC, { side: THREE.DoubleSide })); hull.position.y = 1.1;
+    mesh(g, hullGeo(L * 1.004, B * 1.035, 0.55, sheer), lit(waleC)).position.y = -0.05;
+    mesh(g, hullGeo(L * 1.006, B * 1.04, 0.3, sheer), lit(burnt ? C.charred : S.trim)).position.y = 1.15;   // the gunwale's cap
+    const deck = mesh(g, deckGeo(L, B), lit(burnt ? C.charredDeck : 0xffffff, burnt ? {} : { map: planksTexture(C) })); deck.position.y = 0.01;
+    const parts = [];
+    parts.push({ geo: box(0, 1.0, L / 2 - 2.3, B * 0.84, 2.0, 3.6), tint: burnt ? C.charred : S.castle });   // the stern house
+    parts.push({ geo: box(0, 2.08, L / 2 - 2.3, B * 0.9, 0.18, 4.0), tint: burnt ? C.charred : S.trim });
+    for (let z = -L / 2 + 6; z <= L / 2 - 5; z += 2.8) for (const sx of [-1, 1])   // gun ports, their lids hinged open
+      parts.push({ geo: box(sx * (halfBeam((L / 2 - z) / L, B) + 0.02), -0.9, z, 0.12, 0.6, 0.7), tint: C.port },
+                 { geo: box(sx * (halfBeam((L / 2 - z) / L, B) + 0.18), -0.45, z, 0.06, 0.32, 0.74), tint: waleC });
+    for (const z of [L / 2 - 3.4, L / 2 - 1.6]) for (const sx of [-1, 1]) parts.push({ geo: box(sx * B * 0.43, 1.15, z, 0.1, 0.55, 0.8), tint: burnt ? C.fireGlow : S.window });
+    parts.push({ geo: box(0, 1.15, L / 2 + 0.02, B * 0.5, 0.55, 0.1), tint: burnt ? C.fireGlow : S.window });   // the stern windows
+    mesh(g, merge(parts), painted());
+    const mastH = S.mast || 19, mz = -L * 0.06;
+    const spars = [
+      { geo: cyl(0, mastH / 2, mz, 0.3, mastH, 10, 0.18), tint: S.spar },
+      { geo: rod([-6.4, mastH - 2.6, mz], [6.4, mastH - 2.6, mz], 0.14), tint: S.spar },
+      { geo: rod([-5.2, mastH - 11.6, mz], [5.2, mastH - 11.6, mz], 0.14), tint: S.spar },
+      { geo: rod([0, 1.2, -L / 2 + 1.6], [0, 4.6, -L / 2 - 5.5], 0.16), tint: S.spar },   // the bowsprit
+      { geo: box(0, mastH - 5.5, mz, 1.6, 0.25, 1.6), tint: S.spar },                     // the top
+    ];
+    if (!burnt) for (const [a, b] of [[[0, mastH, mz], [0, 4.4, -L / 2 - 5.2]], [[0, mastH, mz], [0, 2.1, L / 2 - 0.8]], [[-6.3, mastH - 2.6, mz], [-B / 2 + 0.3, 1.1, mz + 1.5]],
+      [[6.3, mastH - 2.6, mz], [B / 2 - 0.3, 1.1, mz + 1.5]], [[0, mastH - 5.4, mz], [-B / 2 + 0.3, 1.1, mz - 2]], [[0, mastH - 5.4, mz], [B / 2 - 0.3, 1.1, mz - 2]]])
+      spars.push({ geo: rod(a, b, 0.045, 4), tint: S.rope });
+    mesh(g, merge(spars), painted());
+    // The sail, bellied toward the bow; a broad band across it. A burnt one: rags off the upper yard.
+    const sailH = burnt ? 3.2 : 8.6, sail = new THREE.PlaneGeometry(12, sailH, 12, 8), P = sail.attributes.position;
+    for (let i = 0; i < P.count; i++) {
+      const x = P.getX(i), y = P.getY(i), u = x / 6, v = y / (sailH / 2);
+      P.setZ(i, -(1 - u * u) * (1 - 0.35 * v * v) * (burnt ? 0.4 : 1.5) - (v + 1) * 0.15);
+      P.setX(i, x * (0.86 + 0.14 * (v + 1) / 2));
+      if (burnt && v < 0) P.setY(i, y + (noise(x * 0.9, 3) - 0.5) * 2.4 * (1 - v));   // a ragged lower edge
+    }
+    sail.computeVertexNormals();
+    const sm = mesh(g, sail, lit(burnt ? C.charredSail : S.sail, { side: THREE.DoubleSide })); sm.position.set(0, mastH - 2.6 - sailH / 2 - 0.1, mz - 0.15);
+    if (!burnt && S.stripe) {
+      const band = new THREE.PlaneGeometry(12.06, 1.8, 12, 1), Q = band.attributes.position;
+      for (let i = 0; i < Q.count; i++) { const x = Q.getX(i), y = Q.getY(i), u = x / 6, v = y / 4.3;
+        Q.setZ(i, -(1 - u * u) * (1 - 0.35 * v * v) * 1.5 - (v + 1) * 0.15 - 0.03); Q.setX(i, x * (0.86 + 0.14 * (v + 1) / 2)); }
+      band.computeVertexNormals();
+      mesh(g, band, lit(S.stripe, { side: THREE.DoubleSide })).position.copy(sm.position);
+    }
+    const flag = new THREE.PlaneGeometry(2.6, 1.5, 6, 1), F = flag.attributes.position;
+    for (let i = 0; i < F.count; i++) F.setZ(i, Math.sin(F.getX(i) * 1.6) * 0.18);
+    flag.computeVertexNormals();
+    const fm = mesh(g, flag, lit(burnt ? C.charredSail : S.flag, { side: THREE.DoubleSide })); fm.position.set(1.3, mastH + 0.6, mz); fm.rotation.y = Math.PI / 2;
+    g.position.set(S.at[0], S.deck, S.at[1]); g.rotation.y = S.yaw + Math.PI;
+    if (S.list) g.rotation.z = S.list;
+    G.add(g);
+    if (burnt) burn(G, g, S, H);
+    return g;
+  }
+  // Fire along a burning ship's deck and up its stern house, glows over it and smoke from it, in world space.
+  function burn(G, g, S, H) {
+    g.updateMatrixWorld(true);
+    const at = (x, y, z) => g.localToWorld(new THREE.Vector3(x, y, z)), L = S.len, B = S.beam, smoke = [];
+    const spots = [[0, 0.3, L / 2 - 2.3, 4.2], [-B * 0.25, 0.2, L * 0.2, 3.4], [B * 0.2, 0.2, -L * 0.05, 3.8], [-B * 0.15, 0.2, -L * 0.28, 3.0],
+                   [B * 0.28, 0.2, L * 0.36, 2.6], [0, 2.2, L / 2 - 2.3, 3.6], [0.4, 0.2, -L * 0.4, 2.4]];
+    for (const [x, y, z, size] of spots) {
+      const p = at(x, y, z);
+      addFlame(G, p.x, p.y + size * 0.42, p.z, size, null, 0xff7a30);
+      addFlame(G, p.x + 0.5, p.y + size * 0.3, p.z - 0.4, size * 0.6, null, 0xffc060);
+      const glow = glowSprite(0xff8a3c, 1.3, size * 1.7, 0.4, null); glow.position.set(p.x, p.y + size * 0.6, p.z); G.add(glow);
+    }
+    for (const [x, z] of [[0, L / 2 - 2.3], [0, 0], [0, -L * 0.3]]) { const p = at(x, 2, z); smoke.push({ x: p.x, y: p.y, z: p.z, k: 1 }); }
+    const sm = smokeMesh(smoke); sm.scale.setScalar(1); G.add(sm);
+  }
+  // The helm: a spoked wheel on a post, at the stern of the ship it stands on.
+  function wheel(G, at, y, yaw, C) {
+    const g = new THREE.Group(), parts = [];
+    parts.push({ geo: box(0, 0.55, 0, 0.32, 1.1, 0.32), tint: C.beam });
+    const ring = new THREE.TorusGeometry(0.62, 0.06, 6, 20); ring.translate(0, 1.25, 0.24); parts.push({ geo: ring, tint: C.wheel });
+    const hub = new THREE.CylinderGeometry(0.12, 0.12, 0.2, 8); hub.rotateX(Math.PI / 2); hub.translate(0, 1.25, 0.24); parts.push({ geo: hub, tint: C.wheel });
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
+      parts.push({ geo: rod([c * 0.1, 1.25 + s * 0.1, 0.24], [c * 0.85, 1.25 + s * 0.85, 0.24], 0.04, 5), tint: C.wheel });
+    }
+    mesh(g, merge(parts), painted());
+    g.position.set(at[0], y, at[1]); g.rotation.y = yaw;
+    G.add(g);
+    // Lit once the level's result is closed: a warm halo over the wheel, the way on.
+    const halo = glowSprite(0xffd27a, 1.4, 3.2, 0.0, null); halo.position.set(at[0], y + 1.4, at[1]); G.add(halo);
+    return { group: g, halo };
+  }
+  function rowboat(G, x, z, yaw, seaY, C) {
+    const g = new THREE.Group(); g.position.set(x, seaY + 0.1, z); g.rotation.y = yaw; G.add(g);
+    mesh(g, hullGeo(5, 2.0, 0.9, 0.25), lit(C.boat, { side: THREE.DoubleSide })).position.y = 0.55;
+    mesh(g, merge([{ geo: box(0, 0.42, 0.4, 1.7, 0.08, 0.35), tint: C.boatSeat }, { geo: box(0, 0.42, -0.9, 1.5, 0.08, 0.35), tint: C.boatSeat },
+                   { geo: rod([-0.6, 0.5, 0.4], [-1.9, 0.0, 1.6], 0.04), tint: C.boatSeat }]), painted());
+  }
+
+  // ---- far islands and clouds ---------------------------------------------------------------------------------------
+  function islands(G, list, seaY, C) {
+    const haze = scene.fog ? scene.fog.color.clone() : col(0xbfdcf4);
+    for (const [x, z, w, h, d, k] of list) {
+      const geo = new THREE.SphereGeometry(1, 16, 7, 0, Math.PI * 2, 0, Math.PI / 2); geo.scale(w / 2, h, d / 2);
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: col(C.island).lerp(haze, k), fog: false }));
+      m.position.set(x, seaY - 0.5, z); G.add(m);
+      const top = new THREE.SphereGeometry(1, 16, 5, 0, Math.PI * 2, 0, Math.PI / 3.2); top.scale(w / 2.25, h * 0.98, d / 2.25);
+      const t = new THREE.Mesh(top, new THREE.MeshBasicMaterial({ color: col(C.islandTop).lerp(haze, k), fog: false }));
+      t.position.set(x - w * 0.06, seaY - 0.5, z + 1.5); G.add(t);
+    }
+  }
+  function cloudTex(seed) {
+    const W = 512, H = 256, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d');
+    let s = seed * 9301 + 49297; const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+    const puffs = [], n = 7;
+    for (let i = 0; i < n; i++) { const t = i / (n - 1), x = 70 + t * (W - 140) + (rnd() - 0.5) * 30, r = 52 + Math.sin(t * Math.PI) * 58 + rnd() * 18;
+      puffs.push([x, H - 46 - r * 0.8 + (rnd() - 0.5) * 10, r]); }
+    const shape = (dy = 0) => { g.beginPath(); for (const [x, y, r] of puffs) { g.moveTo(x + r, y + dy); g.arc(x, y + dy, r, 0, Math.PI * 2); }
+      g.rect(puffs[0][0], H - 70 + dy, puffs[n - 1][0] - puffs[0][0], 26); };
+    g.fillStyle = '#d6e4f4'; shape(); g.fill();
+    g.save(); shape(); g.clip(); g.fillStyle = '#ffffff'; shape(-22); g.fill(); g.restore();
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+  const cloudTexs = new Map();   // one per seed, kept for the page's life (a stage frees materials, not textures)
+  function clouds(G, list) {
+    for (const [x, y, z, w, seed] of list) {
+      if (!cloudTexs.has(seed)) cloudTexs.set(seed, cloudTex(seed + 1));
+      const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTexs.get(seed), fog: false, depthWrite: false, transparent: true }));
+      m.position.set(x, y, z); m.scale.set(w, w / 2, 1); m.renderOrder = -1; G.add(m);
+    }
+  }
+
+  // ---- the stage and each frame ---------------------------------------------------------------------------------------
+  let st = null;   // { def, sea, ships: [{ id, group, base, fwd, hull, ... }], helm }
+  visuals.hooks.stage.push((def, b) => {
+    st = null;
+    const H = def.harbour;
+    if (!H) return;
+    const G = b.group, seaY = H.sea.y;
+    st = { def, ships: [], helm: null };
+    st.sea = sea(G, H.sea, shoreBoxes(H, def));
+    land(G, H, seaY);
+    decks(G, H, def, seaY);
+    (H.ships || []).forEach((S, i) => {
+      const g = ship(G, S, H, seaY), fwd = new THREE.Vector3(Math.sin(S.yaw), 0, Math.cos(S.yaw));
+      const along = Math.abs(fwd.x) > Math.abs(fwd.z), hull = st.sea.hulls[i];
+      hull.set(S.at[0], S.at[1], along ? S.len / 2 : S.beam / 2, along ? S.beam / 2 : S.len / 2);
+      st.ships.push({ id: S.id, group: g, base: g.position.clone(), fwd, hull, hx: S.at[0], hz: S.at[1], bob: !S.burning, seed: i * 1.7 });
+    });
+    for (const [x, z, yaw] of H.boats || []) rowboat(G, x, z, yaw, seaY, H.colors);
+    if (H.islands) islands(G, H.islands, seaY, H.colors);
+    if (H.clouds) clouds(G, H.clouds);
+    const helm = def.story && def.story.helm;
+    if (helm) {
+      const S = (H.ships || []).find(s => s.id === helm.ship), on = st.ships.find(s => s.id === helm.ship);
+      on.group.updateMatrixWorld(true);
+      const local = on.group.worldToLocal(new THREE.Vector3(helm.at[0], S.deck, helm.at[1]));   // on the ship: it sails with her
+      st.helm = wheel(on.group, [local.x, local.z], 0, 0, H.colors);
+      st.helm.halo.removeFromParent(); on.group.add(st.helm.halo); st.helm.halo.position.set(local.x, 1.5, local.z);
+    }
+    camera.far = Math.max(camera.far, H.far || 420); camera.updateProjectionMatrix();
+  });
+  visuals.hooks.beforeDraw.push(() => {
+    if (!st || typeof Game === 'undefined' || Game.level !== st.def) return;
+    const t = vTime.value, sail = typeof storyRun !== 'undefined' ? storyRun.sail : null;
+    for (let i = 0; i < st.ships.length; i++) {
+      const s = st.ships[i], d = sail && sail.ship === s.id ? sail.offset : 0;
+      s.group.position.set(s.base.x + s.fwd.x * d, s.base.y + (s.bob ? Math.sin(t * 0.9 + s.seed) * 0.06 : 0), s.base.z + s.fwd.z * d);
+      if (s.bob) s.group.rotation.z = Math.sin(t * 0.7 + s.seed) * 0.012;
+      s.hull.x = s.hx + s.fwd.x * d; s.hull.y = s.hz + s.fwd.z * d;
+    }
+    if (st.helm) st.helm.halo.material.opacity = typeof storyRun !== 'undefined' && storyRun.active() && storyRun.run.resultSeen ? 0.55 + Math.sin(t * 3) * 0.15 : 0;
+  });
+  return { get state() { return st; } };
+})();

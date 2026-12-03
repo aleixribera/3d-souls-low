@@ -117,7 +117,7 @@
     expect.ok(brute && brute.alive() && !brute.in('unaware'), 'the Brute is up and coming');
   }));
 
-  test('Corvel: at half the Captain the square burns; Gemini watches him fall; the result; three doors', () => aside(() => {
+  test('Corvel: at half the Captain the square burns; Gemini watches him fall; the result; the helm, the chart, the sail out', () => aside(() => {
     start();
     for (const id of ['cv-street', 'cv-market', 'cv-roofs', 'cv-ambush', 'cv-fountain', 'cv-church']) win(id);
     expect.ok(storyRun.run.checkpoint === 'cv-church' && storyRun.data.checkpoint === 'cv-church', 'every won fight saves');
@@ -138,10 +138,26 @@
     expect.ok(!Game.enemies.some(e => e.figure), 'gone when it ends');
     expect.ok(sim.until(() => storyResult.open, 2) >= 0, 'then the result');
     document.querySelector('#storyResult .ui-primary').click();
-    expect.ok(storyRun.doors.map(d => d.name).join(', ') === 'Giant Skeleton, Bell Warden, The Antlered Hunger', `three doors: ${storyRun.doors.map(d => d.name).join(', ')}`);
-    const door = L().story.doors[1];
-    sim.place((door.trigger[0] + door.trigger[1]) / 2, (door.trigger[2] + door.trigger[3]) / 2, 12);
-    expect.ok(sim.until(() => Game.level.id === 'story-bell', 3) >= 0, 'walking into one loads that boss\'s level');
+    // Down the harbour stair, along the jetty, up the gangway: the ship's deck is walkable all the way to her helm.
+    const H = L().story.helm;
+    for (const [x, z, y] of [[188, 62, 11.25], [198, 62, 7.5], [222, 61, 3], [222, 65.5, 3], [222, 69, 3]])
+      expect.ok(Math.abs(world.floorY(x, z, y + 1) - y) < 1.2, `a floor at (${x}, ${z}): ${world.floorY(x, z, y + 1)}`);
+    expect.ok(!storyChart.open, 'no chart before the helm');
+    sim.place(H.at[0], H.at[1], 3); sim.step(2);
+    expect.ok(storyChart.open && storyRun.holding(), 'at the helm the chart opens and the world holds');
+    expect.ok(storyChart.text.includes('Mosshorn') && storyChart.text.includes('Hook Rock') && storyChart.text.includes('Hushfall'), `the islands in reach: ${storyChart.text.replace(/\s+/g, ' ')}`);
+    document.querySelector('#storyChart .back').click();
+    sim.step(5);
+    expect.ok(!storyChart.open, 'Not yet closes it, and it stays closed while the player stands at the helm');
+    sim.place(H.at[0] + 6, H.at[1], 3); sim.step(2); sim.place(H.at[0], H.at[1], 3); sim.step(2);
+    expect.ok(storyChart.open, 'stepping off the helm and back on opens it again');
+    storyChart.choose(2);
+    const x0 = Game.player.x;
+    document.querySelector('#storyChart .sail').click();
+    expect.ok(storyCutscene.active && storyCutscene.id === 'cv-sail', 'Set sail plays the sail out');
+    sim.seconds(2.5);
+    expect.ok(storyRun.sail && storyRun.sail.offset > 1 && Game.player.x > x0 + 1, `she pulls away with the player aboard (offset ${storyRun.sail && storyRun.sail.offset.toFixed(1)}, x ${x0.toFixed(1)} -> ${Game.player.x.toFixed(1)})`);
+    expect.ok(sim.until(() => Game.level.id === 'story-bell', 12) >= 0, 'then Hushfall, the island chosen, loads');
     expect.ok(storyRun.data.best.corvel, 'Corvel\'s best is kept');
   }));
 })();

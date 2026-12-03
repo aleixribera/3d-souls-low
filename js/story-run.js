@@ -14,6 +14,10 @@
 //   their `trigger`, or when the last zone falls, before the result (`at: 'end'`); the world holds while one plays. A
 //   cutscene's `figures` ([{ enemy, at: [x, y, z], yaw }]) stand in it while it plays and are gone after (pass 217: Gemini
 //   on the gate tower, watching).
+// - A level with a `helm` (PLAN S4: your ship at the dock in place of doors): once the result is closed, stepping onto the
+//   helm opens the chart (js/story-chart.js) of the islands in reach, the level's doors; Set sail plays the level's `sail`
+//   scene, its ship (`sail.ship`, js/sea-dress.js draws it) and the player on it moving `sail.distance` m along its bow,
+//   then the chosen island loads. Not yet closes the chart until the player steps off the helm and back on.
 // Game.update asks `step` first each fixed step: true while a cutscene, the result or a door's fade holds the world.
 //
 // Save (version CONFIG.storyRun.saveVersion): { v, level, checkpoint: <zone id> | null, cleared: [placement keys],
@@ -27,6 +31,8 @@ const storyRun = (() => {
   let run = null;               // this visit: { time, damage, checkpoint, played, done, doneFor, resultSeen, result }
   let body = null, lastHp = 0;  // the body whose health is watched for damage taken, and its health a step ago
   let leaving = null;           // a door walked into: { door, t }
+  let sailing = null;           // the sail scene playing: { door, t, len, ship, distance, offset, x, z, fwd }
+  let helmOff = false;          // the chart was closed: the helm waits until the player steps off it
   let data = null, status = 'none', storageOk = true, restoring = false;
   let menuBack = 'main';
   // Online (PLAN S7, friends as the crew): the lobby's simulation owns the level (js/lobby-sim.js), so this frame keeps the
@@ -73,7 +79,7 @@ const storyRun = (() => {
 
   // ---- the run --------------------------------------------------------------------------------------------------------
   function active() { return on && !!def && Game.kind === 'level' && Game.level === def; }
-  function holding() { return active() && (storyCutscene.active || storyResult.open || !!leaving); }
+  function holding() { return active() && (storyCutscene.active || storyResult.open || storyChart.open || !!sailing || !!leaving); }
   // At most the frame's flasks, all of them full.
   function fillFlasks(p) {
     const it = p && p.inventory.flask;
@@ -82,8 +88,8 @@ const storyRun = (() => {
   }
   function end() {
     if (!on) return;
-    on = false; leaving = null; online = false; doorAsked = null;
-    storyCutscene.stop(); storyResult.hide(); clearFigures();
+    on = false; leaving = null; online = false; doorAsked = null; sailing = null; helmOff = false;
+    storyCutscene.stop(); storyResult.hide(); storyChart.hide(); clearFigures();
   }
   // Start a level of the run. `from`: a save to rebuild (Continue), else the level's start.
   function begin(id, from = null, net = false) {
@@ -171,9 +177,11 @@ const storyRun = (() => {
     if (holding()) {   // frozen as in a hit-pause: every body's last step is this one, so drawing holds still
       for (const a of game.allies()) a.savePrev(); for (const e of game.enemies) e.savePrev();
       if (!storyCutscene.active) { game.cam.prevPos.copy(game.cam.pos); game.cam.prevLook.copy(game.cam.look); }   // a cutscene moves its own camera
+      if (sailing) sail(dt);
     }
     if (storyCutscene.active) return storyCutscene.step(dt) || true;
     if (storyResult.open) { storyResult.poll(); return true; }
+    if (storyChart.open) { storyChart.poll(); return true; }
     if (leaving) {
       leaving.t += dt;
       if (leaving.t >= CONFIG.nextLevel.fadeTime) {
@@ -197,13 +205,42 @@ const storyRun = (() => {
         showResult(); return true;
       }
     }
+    const helm = def.story.helm;
+    if (run.resultSeen && p.alive() && helm && !sailing && !leaving) {   // the helm: the chart of the islands in reach
+      const on = inRect(helm.trigger, p.x, p.z);
+      if (on && !helmOff) { openChart(); return true; }
+      if (!on) helmOff = false;
+    }
     if (run.resultSeen && p.alive() && online) {   // the server takes the party on (multiplayer 'start'); asked once a visit to each doorway
-      const d = def.story.doors.find(d => inRect(d.trigger, p.x, p.z));
+      const d = def.story.doors.find(d => d.trigger && inRect(d.trigger, p.x, p.z));
       if (d && doorAsked !== d.id) { doorAsked = d.id; multiplayer.door(d); events.emit('storyDoor', { door: d.id, to: d.to }); }
       else if (!d) doorAsked = null;
     } else if (run.resultSeen && p.alive()) for (const d of def.story.doors)
-      if (inRect(d.trigger, p.x, p.z)) { leaving = { door: d, t: 0 }; $('fade').classList.add('show'); save(); events.emit('storyDoor', { door: d.id, to: d.to }); return true; }
+      if (d.trigger && inRect(d.trigger, p.x, p.z)) { leaving = { door: d, t: 0 }; $('fade').classList.add('show'); save(); events.emit('storyDoor', { door: d.id, to: d.to }); return true; }
     return false;
+  }
+
+  // ---- the helm, the chart and the sail out ------------------------------------------------------------------------
+  function openChart() {
+    const islands = def.story.doors.map(d => { const to = levelOf(d.to), boss = to && ENEMY_BY_ID[to.story.boss]; return { ...d, boss: boss ? boss.name : '' }; });
+    storyChart.show(islands, def.story.chart, setSail, () => { helmOff = true; });
+  }
+  function setSail(d) {
+    if (online) { helmOff = true; multiplayer.door(d); events.emit('storyDoor', { door: d.id, to: d.to }); return; }   // the server takes the party on
+    const S = def.story.sail, ship = def.harbour.ships.find(s => s.id === S.ship), p = Game.player;
+    sailing = { door: d, t: 0, len: storyCutscene.length(S), ship: S.ship, distance: S.distance, offset: 0, x: p.x, z: p.z,
+      fwd: [Math.sin(ship.yaw), Math.cos(ship.yaw)], yaw: ship.yaw };
+    p.yaw = ship.yaw;
+    events.emit('storySail', { door: d.id, to: d.to });
+    storyCutscene.play(S, { onEnd: () => { if (!on || !sailing) return; leaving = { door: d, t: 0 }; $('fade').classList.add('show'); save(); events.emit('storyDoor', { door: d.id, to: d.to }); } });
+  }
+  // The ship pulls away from the dock, slowly, then faster; the player stands on her deck.
+  function sail(dt) {
+    const s = sailing, p = Game.player;
+    s.t = Math.min(s.len, s.t + dt);
+    const k = s.t / s.len;
+    s.offset = s.distance * k * k;
+    if (p) { p.x = s.x + s.fwd[0] * s.offset; p.z = s.z + s.fwd[1] * s.offset; p.yaw = s.yaw; }
   }
 
   // ---- the doors: a frame and a panel each, named for the next level's boss; lit once the result is closed ----------
@@ -230,7 +267,7 @@ const storyRun = (() => {
         if (typeof stage === 'undefined' || !stage || !stage.group) return;
         if (!stage.storyDoors) {
           const frameMat = new THREE.MeshLambertMaterial({ color: 0x3a3c42 });
-          stage.storyDoors = L.story.doors.map(d => {
+          stage.storyDoors = L.story.doors.filter(d => d.trigger).map(d => {
             const g = new THREE.Group(), y = world.floorY(d.x, d.z);
             const post = new THREE.BoxGeometry(0.45, 4.2, 0.45), lintel = new THREE.BoxGeometry(3.1, 0.5, 0.45);
             for (const sx of [-1.3, 1.3]) { const m = new THREE.Mesh(post, frameMat); m.position.set(sx, 2.1, 0); g.add(m); }
@@ -281,7 +318,7 @@ const storyRun = (() => {
   events.on('gateOpened', d => { if (active() && !d.shortcut) { const z = Game.zones.find(q => q.gate === d.gate); if (z) checkpoint(z); } });
   events.on('levelComplete', () => { if (active()) complete(); });
   // Pause and back under a cutscene or the result: the HUD stays hidden (Game.resume shows it).
-  events.on('resume', () => { if (active() && (storyCutscene.active || storyResult.open)) hud.root.classList.add('hidden'); });
+  events.on('resume', () => { if (active() && (storyCutscene.active || storyResult.open || storyChart.open)) hud.root.classList.add('hidden'); });
   events.on('respawn', () => { if (active()) { fillFlasks(Game.player); body = null; } });
   const autosave = () => { if (active() && Game.player && Game.player.alive() && !leaving) save(); };
   window.addEventListener('pagehide', autosave);
@@ -290,6 +327,8 @@ const storyRun = (() => {
   const api = {
     step, screens, begin, end, active, holding, save, load, erase, storyRank,
     get run() { return run; }, get data() { return data; }, get status() { return status; }, get doors() { return doors.list; },
+    // The ship sailing out (js/sea-dress.js draws it there): { ship, offset } or null.
+    get sail() { return sailing; },   // { ship, offset, ... }: read, never written, by the drawing
     // The Story menu, opened from the title (CONFIG.storyRun.onTitle) or the Test Grounds; Back returns there.
     open(game, from = 'main') { menuBack = from; load(); game.showMenu('storyRun'); },
     newGame() { erase(); const L = levelOf(S().first); Game.loadingFirst(L.name, L.description, () => begin(L.id)); },

@@ -3,11 +3,13 @@
 //   desktop (1280x720, keyboard): the Story menu by Enter, the opening watched, a barrel kicked by walking into it (W),
 //     then every fight in the level's order fought for real by the test bot driving the player's hands (deaths allowed:
 //     a death returns to the checkpoint and the bot fights on; a fight not won in its time is settled by script and
-//     said so), his entrance, the Captain, Gemini's scene, the result closed by Enter, a door walked into (W).
+//     said so), his entrance, the Captain, Gemini's scene, the result closed by Enter, down the harbour stair (W) to the
+//     jetty, along your ship's deck (W) onto her helm, the chart (Down twice to Hushfall, Enter), the sail out, Hushfall.
 //     Recorded: docs/scorecard/now/corvel-run.mp4 (the whole run) and corvel-clip.mp4 (15 s of his fight); a frame per
-//     fight (corvel-<zone>.jpg), the opening, the result and the doors; the frame rate in each fight.
+//     fight (corvel-<zone>.jpg), the opening, the result, the ship, the chart and the sail; the frame rate in each fight.
 //   phone (844x390, an iPhone held sideways, touch): Begin tapped, the opening skipped by tap, the stick walking into a
-//     barrel, the attack button striking a Torchboy, the result's button tapped, the stick through a door. Frames
+//     barrel, the attack button striking a Torchboy, the result's button tapped, the stick onto the helm, Hushfall and Set sail
+//     tapped on the chart, the sail out. Frames
 //     corvel-phone-*.jpg.
 // The bot stands in for the person between the menus (kept to the zone it fights: placed at each fight's way in).
 // Exit 1 on a failed step or a page error.
@@ -140,11 +142,23 @@ const FIGHTS = [
     step(/[SABCD]/.test(res.rank), `the result: rank ${res.rank}, ${res.time.toFixed(0)} s, ${Math.round(res.damage)} damage`);
     await shot('result');
     await page.keyboard.press('Enter');
-    step(await page.evaluate(() => !storyResult.open && storyRun.run.resultSeen), 'Enter closes it; the doors open');
-    await put(page, 178, 62, 12, Math.PI / 2); await page.waitForTimeout(400); await shot('doors');
-    await walk(2200);
+    step(await page.evaluate(() => !storyResult.open && storyRun.run.resultSeen), 'Enter closes it; the way to the ship is open');
+    await put(page, 180, 62, 12, Math.PI / 2); await page.waitForTimeout(400); await shot('ship');
+    await walk(8000);
+    const down = await page.evaluate(() => ({ x: Game.player.x, y: Game.player.y }));
+    step(down.x > 208 && Math.abs(down.y - 3) < 0.6, `walking (W) down the harbour stair to the jetty (x ${down.x.toFixed(1)}, y ${down.y.toFixed(1)})`);
+    await put(page, 219, 69, 3, -Math.PI / 2);
+    await walk(1500);
+    await page.waitForFunction(() => storyChart.open, null, { timeout: 5000 }).catch(() => {});
+    step(await page.evaluate(() => storyChart.open), 'walking (W) along the deck onto the helm opens the chart');
+    await page.waitForTimeout(300); await shot('chart');
+    await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown');
+    step(await page.evaluate(() => storyChart.chosen && storyChart.chosen.island === 'Hushfall'), 'Down twice chooses Hushfall');
+    await page.keyboard.press('Enter');
+    step(await page.evaluate(() => storyCutscene.id === 'cv-sail'), 'Enter sets sail');
+    await page.waitForTimeout(2600); await shot('sail');
     await page.waitForFunction(() => Game.level.id === 'story-bell' && Game.loading <= 0, null, { timeout: 30000 }).catch(() => {});
-    step(await page.evaluate(() => Game.level.id === 'story-bell' && storyRun.active()), 'walking (W) through the Bell Warden\'s door loads its level');
+    step(await page.evaluate(() => Game.level.id === 'story-bell' && storyRun.active()), 'she sails out, and Hushfall (the Bell Warden\'s) loads');
     const deaths = await page.evaluate(() => window.__corvel.deaths);
     console.log(`  deaths on the way: ${deaths}`);
     step(!errors.length, `console clean${errors.length ? ': ' + errors.join(' | ') : ''}`);
@@ -180,10 +194,16 @@ const FIGHTS = [
     await shot('phone-result');
     await tap('#storyResult .ui-primary');
     step(await page.evaluate(() => !storyResult.open && storyRun.run.resultSeen), 'a tap closes the result');
-    await put(page, 178, 62, 12, Math.PI / 2); await page.waitForTimeout(300);
-    await walk(2400);
+    await put(page, 219, 69, 3, -Math.PI / 2); await page.waitForTimeout(300);
+    await walk(1500);
+    await page.waitForFunction(() => storyChart.open, null, { timeout: 5000 }).catch(() => {});
+    step(await page.evaluate(() => storyChart.open), 'the stick walks the player onto the helm: the chart');
+    await shot('phone-chart');
+    await tap('#storyChart .isles .ui-row:nth-child(3)');
+    await tap('#storyChart .sail');
+    step(await page.evaluate(() => storyCutscene.id === 'cv-sail'), 'Hushfall and Set sail tapped: she sails');
     await page.waitForFunction(() => Game.level.id === 'story-bell' && Game.loading <= 0, null, { timeout: 30000 }).catch(() => {});
-    step(await page.evaluate(() => Game.level.id === 'story-bell'), 'the stick walks through a door into the next level');
+    step(await page.evaluate(() => Game.level.id === 'story-bell'), 'and Hushfall loads');
     step(!errors.length, `console clean${errors.length ? ': ' + errors.join(' | ') : ''}`);
     await ctx.close();
   }
