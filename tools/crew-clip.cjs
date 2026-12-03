@@ -44,11 +44,13 @@ const dir = path.resolve(process.argv[2] || 'docs/scorecard/now'), seconds = Num
     };
     // A frame of each foe fighting: its duel, caught as it winds up an attack (or after 8 s, whatever it is doing).
     const frames = {};
-    for (const [id, name] of [['crewYardTorchboy', 'torchboy'], ['crewYardPillagerBrute', 'brute'], ['crewYardRoofRat', 'roof-rat']]) {
+    for (const [id, name, want] of [['crewYardTorchboy', 'torchboy'], ['crewYardPillagerBrute', 'brute'], ['crewYardRoofRat', 'roof-rat', 'slingShot']]) {   // (pass 248) the Rat caught slinging, his weapon
       await fight(id);
-      await page.waitForFunction(() => { const e = Game.enemies[0]; return e && e.state === 'windup' && e.stateTime > 0.25; }, null, { timeout: 8000 }).catch(() => {});
+      // (pass 248) the foe outlives the bot until its frame is taken: the Roof Rat's sling was lost to an early death
+      await page.evaluate(() => { clearInterval(window.__foeKeep); window.__foeKeep = setInterval(() => { const e = Game.enemies[0]; if (e && e.alive()) e.hp = Math.max(e.hp, (e.maxHp || e.def.hp) * 0.9); }, 100); });
+      await page.waitForFunction(want => { const e = Game.enemies[0]; return e && e.state === 'windup' && e.stateTime > 0.4 && (!want || (e.attack && e.attack.id === want)); }, want, { timeout: 15000 }).catch(() => {});
       await page.screenshot({ path: path.join(dir, `crew-${name}.jpg`), type: 'jpeg', quality: 80 });
-      frames[name] = await page.evaluate(() => { const e = Game.enemies[0]; return `${e.state}${e.attack ? ' ' + e.attack.id : ''}`; });
+      frames[name] = await page.evaluate(() => { clearInterval(window.__foeKeep); const e = Game.enemies[0]; return `${e.state}${e.attack ? ' ' + e.attack.id : ''}`; });
     }
     // The fight together.
     await fight('crewYardTorchboy', ['torchboy', 'pillagerBrute', 'torchboy', 'torchboy', 'roofRat']);

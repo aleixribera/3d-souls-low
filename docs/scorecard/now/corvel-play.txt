@@ -1,10 +1,10 @@
-cv-street: SETTLED by script in 0 s
-cv-market: SETTLED by script in 0 s, 35 fps median, 14 at the 95th percentile
-cv-roofs: SETTLED by script in 0 s
-cv-ambush: SETTLED by script in 3 s, 68 fps median, 44 at the 95th percentile
+cv-street: won by the bot in 7 s, 72 fps median, 51 at the 95th percentile
+cv-market: SETTLED by script in 0 s
+cv-roofs: won by the bot in 16 s, 72 fps median, 38 at the 95th percentile
+cv-ambush: won by the bot in 47 s, 72 fps median, 49 at the 95th percentile
 cv-fountain: SETTLED by script in 0 s
 cv-church: SETTLED by script in 0 s
 cv-loot: SETTLED by script in 0 s
-cv-captain: won by the bot in 177 s, 72 fps median, 33 at the 95th percentile
-deaths 1
-result S 180 s 191 damage
+cv-captain: SETTLED by script in 0 s, 82 fps median, 52 at the 95th percentile
+deaths 0
+result S 76 s 18 damage

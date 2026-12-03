@@ -1,146 +1,109 @@
-# The Torchboy, the Pillager Captain's smallest crew (STORY.md "The first level: Corvel, burning"; PLAN S4): a little comic
-# arsonist. Parry one and his own torch sets his trousers alight; he runs off screaming, into his friends (`panic`).
-# One rigid mesh per game bone (js/rig.js skeleton at scale 1, MODEL_DEFS.torchboy), named torchboy:<bone>__<slot>[.n].
-# The game scales him 0.74x, so everything that sells him is big: a head too large for him under an upturned iron cooking
-# pot (its handle sticking out over his left ear, a ladle-dent in the side), a wide grin, huge balloon trousers in bright
-# teal (what catches fire) patched in mustard, the Captain's red sash knotted at his waist with long tails, a mustard
-# jerkin over a cream shirt with rolled sleeves, skinny bare forearms, boots two sizes too big. In his right fist a torch:
-# a stick, a pitch-wrapped head, and its flame (the `burn` slot, a glow).
-# Rest pose: upright, arms hanging. Bones at rest: spin (0, .95, 0), chest (0, 1.0, 0), neck (0, 1.62, 0), head (0, 1.69, 0);
-# arms at x +-.29, y 1.5; elbows y 1.22, wrists y .93; hips x +-.15, y .90, knees y .45, soles y 0. The torch is baked on
-# the `weapon` bone, along +z through the right fist (its origin the right wrist).
-# Look C (bright and bold, Aleix 2026-12-03): flat saturated fills in three values, a light mass (mustard), a dark
-# (boots, pot) and a hue accent (teal), so he reads at the game's camera on bright plaster. Enemy budget 3,000 tris.
-import math, random
-import importlib, snow_lib, figure_lib; importlib.reload(snow_lib); importlib.reload(figure_lib)
-from snow_lib import G, blob
-from figure_lib import *
-import bpy, bmesh
-from mathutils import Vector
+# The Torchboy, the smallest of Captain Brann's crew (STORY.md "Corvel"; PLAN S4, pass 248): a little comic arsonist.
+# Parry one and his own torch sets his trousers alight; he runs off screaming, into his friends (`panic`).
+# Sculpted as Brann is (tools/blender/brann.py, crew_lib.py): one rigid piece per game bone at scale 1, named
+# torchboy:<bone>__<slot>; the game scales him .74x, so what sells him is big: a head too large for him under an upturned
+# black cooking pot with its long handle out over his left ear (his signature, with the torch), a wide grin, Brann's red
+# on his shirt and Brann's gold sash at his waist (he is his), huge teal balloon trousers (what catches fire), big black
+# boots. In his right fist a torch as long as his arm: a stick, a pitch-wrapped head and a big flame (the `burn` glow).
+# The torch is baked on the `weapon` bone, along +z through the right fist (its origin the right wrist).
+#   blender -b --factory-startup -P tools/blender/run_asset.py -- torchboy --export
+import math, importlib
+import bpy
+import numpy as np
+import toon, toon_rig, toon_props, sdf_blender, crew_lib
+for m in (sdf_blender, toon_props, toon, toon_rig, crew_lib): importlib.reload(m)
+from sdf_sculpt import Field, v3, sphere, ellipsoid, cone, chain, ellipse_loft, Prim
+from toon import smooth_rows, lerp
+from toon_rig import P, Rig, surface, cut, band, decimate
+from crew_lib import body, split, below_y, above_y, EL, WR, FY, KNEE, WAIST
+from mathutils import Matrix, Vector
+import toon_props as TP
+import sdf_blender as SB
 
-begin({'skin': (0.86, 0.6, 0.45), 'pot': (0.16, 0.16, 0.18), 'jerkin': (0.88, 0.66, 0.16), 'shirt': (0.92, 0.88, 0.76),
-       'trousers': (0.1, 0.55, 0.6), 'patch': (0.88, 0.66, 0.16), 'sash': (0.78, 0.18, 0.1), 'boot': (0.22, 0.14, 0.1),
-       'wood': (0.45, 0.3, 0.18), 'pitch': (0.1, 0.08, 0.07), 'burn': (1.0, 0.55, 0.12), 'mouth': (0.15, 0.05, 0.04), 'white': (0.97, 0.95, 0.9)},
-      prefix='torchboy:')
-SX, EL, WR = .29, 1.22, .93
+SB.OPEN[0] = 0
+COL = {'skin': (0.75, 0.38, 0.22), 'eye': (1, 1, 1), 'dark': (0.01, 0.005, 0.004), 'pot': (0.02, 0.02, 0.025), 'shirt': (0.69, 0.05, 0.023), 'stripe': (0.9, 0.86, 0.78),
+       'sash': (0.89, 0.55, 0.1), 'trousers': (0.02, 0.4, 0.45), 'boots': (0.02, 0.01, 0.006), 'wood': (0.3, 0.13, 0.04), 'pitch': (0.03, 0.02, 0.015),
+       'burn': (1.0, 0.6, 0.15)}
+R = Rig('torchboy:', COL)
+SX = 0.29
+h = 2.0
+B = body(h, SX, head=0.13, chest=0.095, waist=0.085, hips=0.095, depth=0.8, belly=0.25, hand=1.55, limb=0.72, fore=0.78, leg_r=0.72)
+def F(name): return B.field(name)
 
-# ---- spin: the balloon trousers' seat, the jerkin's skirt, the sash and its tails --------------------------------------
-def seat(bm):
-    loft(bm, [(1.04, 0, 0, .16, .12), (.96, 0, -.005, .2, .15), (.88, 0, -.01, .23, .17), (.8, 0, -.01, .2, .15)], 12)
-soft('spin__trousers', seat, 110)
+# ---- the head: a wide cheeky grin under the pot ------------------------------------------------------------------------
+B.head(dict(open=0.75, brow=-0.15, eye=1.25, nose=1.2, jaw=0.95, ears=1.25, gaze=(-0.05, -0.02), browh=0.85))
+u = B.rh; hy = B.hy; hz = B.hz
+R.put('head', 'skin', surface(B.F['skin'], 240))
+R.put('head', 'eye', surface(B.F['eye'], 60, 2, 1)); R.put('head', 'dark', surface(B.F['dark'], 110, 2, 1))
+# the pot, upturned: a deep round body down to his brows, a rolled rim, tipped back a little; the long handle out over
+# his left ear and up (it reads from every side, at the game's camera)
+c = (0, hy + 0.05 * u, hz + 0.28 * u); PR = 1.05 * u; PH = 0.95 * u
+prof = [(0, PH), (PR * 0.82, PH), (PR * 0.95, PH * 0.9), (PR, PH * 0.5), (PR * 1.02, 0.08 * u), (PR * 1.14, 0.02 * u), (PR * 1.14, -0.07 * u), (PR * 0.98, -0.07 * u)]
+pot = TP.revolve('pot', prof, c=c, seg=28, thick=0.014, subd=1)
+pot.data.transform(Matrix.Translation(Vector(c)) @ Matrix.Rotation(math.radians(-10), 4, 'X') @ Matrix.Translation(-Vector(c))); pot.data.update()
+R.put('head', 'pot', pot)
+hp = [v3((PR * 0.9, c[1], c[2] + 0.45 * u)), v3((PR * 1.5, c[1], c[2] + 0.62 * u)), v3((PR * 2.05, c[1], c[2] + 0.85 * u)), v3((PR * 2.35, c[1], c[2] + 0.98 * u))]
+R.put('head', 'pot', TP.tube('pot', hp, [0.17 * u, 0.15 * u, 0.14 * u, 0.16 * u], seg=10, subd=1))
+neck = F('neck'); neck.add(cone(P(0, 1.5, 0.0), P(0, 1.74, -0.01), 0.075, 0.07), 0.0)
+R.put('neck', 'skin', surface(neck, 60))
 
-def sash(bm):
-    loft(bm, [(1.06, 0, 0, .19, .145), (.99, 0, 0, .205, .158)], 12, cap=False)
-    blob(bm, (.16, 1.02, .1), .045, (1, 1.1, .8), 1)   # the knot, on his left hip
-hard('spin__sash', sash, thick=.018)
-def tails(bm):   # two long tails from the knot, swinging out behind his left hip
-    for k, (dz, ln) in enumerate(((.0, .36), (-.05, .3))):
-        sheet(bm, 1, 4, lambda u, v, dz=dz, ln=ln: (.19 + .03 * v + (u - .5) * .05, 1.0 - ln * v, .09 + dz - .06 * v + .04 * math.sin(v * 4)), ragged=.02, seed=k + 3)
-hard('spin__sash.1', tails, thick=.01)
+# ---- the shirt: Brann's red, round over a little belly, cut at the waist; the gold sash knotted on his left hip ---------
+sh = F('shirt'); B.torso(sh, 0.014 * h); below_y(above_y(sh, 0.86), 1.7)
+ob = surface(sh, 250, 10, 6)
+up, down = cut(ob, P(0, WAIST, 0), (0, 0, 1)); R.put('chest', 'shirt', up); R.put('spin', 'shirt', down)
+st = F('stripe'); rows = B.torso_rows(0.03 * h)   # (pass 248, judges: "nothing says pirate") a sailor's white stripes round the red
+for z in (1.12, 1.26, 1.4): st.add(band(rows, z, 0.032))
+R.put('chest', 'stripe', surface(st, 150, 4, 2))
+sa = F('sash'); rows = B.torso_rows(0.034 * h); z = 0.95
+sa.add(band(rows, z, 0.055))
+rx = float(np.interp(z, [r[0] for r in rows], [r[1] for r in rows])); xt = rx * 0.75
+sa.add(sphere(v3((xt, -rx * 0.55, z)), 0.06), 0.03)
+for dx, L in ((0.0, 0.34), (0.06, 0.26)):   # two tails, flying loose at his hip
+    sa.add(chain([v3((xt + dx, -rx * 0.6, z)), v3((xt * 1.15 + dx, -rx * 0.62, z - L * 0.5)), v3((xt * 1.25 + dx, -rx * 0.5, z - L))], [0.045, 0.05, 0.035], 0.03), 0.03)
+R.put('spin', 'sash', surface(sa, 160))
 
-# ---- chest: the cream shirt, the mustard jerkin laced open over it ------------------------------------------------------
-def shirt(bm):
-    loft(bm, [(1.0, 0, 0, .17, .12), (1.18, 0, .006, .175, .125), (1.36, 0, .01, .19, .13), (1.48, 0, 0, .19, .125),
-              (1.55, 0, -.01, .15, .105), (1.6, 0, -.012, .09, .08)], 12)
-    for s in (-1, 1): blob(bm, (s * .21, 1.47, -.005), .07, (1.1, .8, 1), 1)
-soft('chest__shirt', shirt, 220)
-def jerkin(bm):   # open at the front: a gap of shirt shows down the middle
-    rows = [(1.0, .182, .132), (1.2, .188, .137), (1.38, .203, .143), (1.5, .2, .135), (1.56, .16, .114)]
-    rings = []
-    for y, rx, rz in rows:
-        rings.append(ring(bm, y, 0, 0, rx, rz, 14, .28, math.tau - .28, closed=False))
-    bridge(bm, rings, closed=False)
-hard('chest__jerkin', jerkin, thick=.022, outward=lambda g: (0, g.y, 0))
-def laces(bm):   # three crossed laces over the gap
-    for k in range(3):
-        y = 1.12 + k * .12
-        for s in (-1, 1):
-            tube(bm, [(s * .05, y + .03, .138), (-s * .05, y - .03, .138)], [.006, .006], 4)
-hard('chest__boot', laces)
+# ---- the arms: short red sleeves, skinny bare forearms, big mitten fists ------------------------------------------------
+for k, side, bone in (('r', -1, 'R'), ('l', 1, 'L')):
+    sl = F('sleeve' + k); B.arm(sl, k, 0.016 * h, to=0.12)
+    sl.add(sphere(B.sh[k] - v3((0, 0, 0.02)), 0.085), 0.05)
+    sl.add(cone(lerp(B.arms[k]['el'], B.arms[k]['fist'], -0.1), lerp(B.arms[k]['el'], B.arms[k]['fist'], 0.08), 0.07, 0.078), 0.01)   # the rolled cuff
+    split(R, surface(sl, 120), EL, 'arm' + bone, 'elbow' + bone, 'shirt', overlap=0.07)
+    hand = F('hand' + k); B.arm(hand, k, 0.0, upper=False); B.fist(hand, k)
+    below_y(hand, EL - 0.04)
+    R.put('elbow' + bone, 'skin', surface(hand, 125))
 
-# ---- neck and the big head: a wide grin, a snub nose, ears out, under the upturned pot ----------------------------------
-soft('neck__skin', lambda bm: loft(bm, [(1.72, 0, .0, .055, .052), (1.6, 0, -.005, .06, .056)], 8), 40)
-def face(bm):
-    blob(bm, (0, 1.82, .0), .15, (1.0, .98, 1.0), 2)            # the head, too big for him
-    blob(bm, (0, 1.74, .045), .1, (1.15, .7, .95), 2)             # round cheeks and jaw
-    blob(bm, (0, 1.8, .15), .035, (1.0, .8, 1.0), 1)              # snub nose
-    for s in (-1, 1): blob(bm, (s * .15, 1.8, -.005), .04, (.5, 1.0, .8), 1)   # ears that stick out
-def grin(g):   # the mouth pressed in, a wide crescent; eye pits under the pot's rim
-    d = 0.0
-    for s in (-1, 1):
-        r = (g - Vector((s * .052, 1.86, .125))).length; d -= .014 * max(0, 1 - r / .03)
-    return d
-soft('head__skin', face, 250, voxel=.007, after=grin)
-def mouth(bm):   # the grin: a dark crescent from cheek to cheek, teeth left to the eye
-    pts = [(math.sin(a) * .1, 1.712 + .04 * math.sin(a) ** 2, .1 + .042 * math.cos(a)) for a in [(-1 + 2 * k / 8) * 1.0 for k in range(9)]]
-    tube(bm, pts, [.008, .012, .016, .018, .018, .018, .016, .012, .008], 6)
-hard('head__mouth', mouth)
-def eyes(bm):   # big round eyes, wide open: whites, and the pupils (the mouth's dark) looking ahead
-    for s in (-1, 1): blob(bm, (s * .055, 1.8, .128), .034, (1, 1.15, .6), 2)
-soft('head__white', eyes, 120, voxel=.005)
-def pupils(bm):
-    for s in (-1, 1): blob(bm, (s * .05, 1.795, .148), .014, (1, 1.2, .6), 1)
-hard('head__mouth.1', pupils)
-def pot(bm):   # an iron cooking pot upturned for a helmet: a deep round body, a rolled rim, tipped back off his brow
-    c = (0, 1.9, -.02)
-    loft(bm, [(1.84, 0, -.02, .19, .19), (1.92, 0, -.025, .195, .195), (2.02, 0, -.03, .18, .18), (2.07, 0, -.03, .13, .13), (2.085, 0, -.03, .02, .02)], 12)
-    loft(bm, [(1.865, 0, -.02, .205, .205), (1.83, 0, -.02, .212, .212), (1.81, 0, -.02, .2, .2)], 12, cap=False)   # the rim, rolled
-    tube(bm, [(.17, 1.97, -.03), (.29, 1.99, -.03), (.36, 2.03, -.03)], [.022, .02, .017], 6)   # the handle out over his left ear
-    blob(bm, (.37, 2.035, -.03), .03, (1, 1, 1), 1)
-    for a in (0.6, 2.1, 3.6, 5.1): blob(bm, (math.sin(a) * .185, 2.0, -.025 + math.cos(a) * .185), .018, (1, .6, 1), 1)   # rivets
-def dent(g):
-    r = (g - Vector((-.15, 1.98, .08))).length; return -.025 * max(0, 1 - r / .07)
-soft('head__pot', pot, 220, voxel=.008, after=dent)
+# ---- the balloon trousers: a seat on the hips, each leg a big round puff to below the knee, tied into the boots ---------
+seat = F('seat'); rows = B.torso_rows(0.022 * h)
+seat.add(ellipse_loft(smooth_rows([(0.8, rows[0][1] * 1.0, rows[0][2] * 1.0, 0.0), (0.9, rows[1][1] * 1.02, rows[1][2] * 1.02, 0.0), (0.95, rows[1][1] * 0.98, rows[1][2] * 0.98, 0.0)]),
+                      (P(-1, 0.76, 1), P(1, 1.02, -1))))
+R.put('spin', 'trousers', surface(seat, 110))
+for k, side, bone in (('r', -1, 'R'), ('l', 1, 'L')):
+    tr = F('leg' + k); hip, kn, an = B.hipj[k], B.knee[k], B.ank[k]
+    tr.add(chain([hip + v3((0, 0, 0.04)), lerp(hip, kn, 0.6), lerp(kn, an, 0.35)], [0.13, 0.2, 0.1], 0.05))    # the puff, widest at the knee
+    tr.add(ellipsoid(lerp(hip, kn, 0.65) + v3((side * 0.03, 0, 0)), (0.2, 0.19, 0.24)), 0.06)
+    tr.add(cone(lerp(kn, an, 0.3), lerp(kn, an, 0.5), 0.085, 0.06), 0.03)                                       # tied in under the knee
+    split(R, surface(tr, 165), KNEE, 'leg' + bone, 'knee' + bone, 'trousers', overlap=0.08)
+    bt = F('boot' + k); B.boot(bt, k, top=0.62, size=1.45, cuff=0.012 * h)
+    R.put('knee' + bone, 'boots', surface(bt, 130))
 
-# ---- arms: puffed shirt sleeves rolled to the elbow, skinny bare forearms, big fists ------------------------------------
-for s, n in ((1, 'L'), (-1, 'R')):
-    x = s * SX
-    def upper(bm, x=x, s=s):
-        loft(bm, [(1.54, x - s * .04, -.005, .05, .055), (1.47, x, 0, .07, .07), (1.36, x + s * .005, 0, .07, .068), (EL + .04, x, 0, .058, .058)], 10)
-        loft(bm, [(EL + .07, x, 0, .066, .066), (EL + .02, x, 0, .068, .068), (EL - .02, x, 0, .06, .06)], 10)   # the rolled cuff
-    soft(f'arm{n}__shirt', upper, 110)
-    def fore(bm, x=x):
-        loft(bm, [(EL + .02, x, 0, .036, .036), (EL - .12, x, .004, .04, .04), (WR + .05, x, .008, .03, .032)], 8)
-        blob(bm, (x, WR - .03, .02), .052, (.95, 1.0, 1.15), 2)   # a big fist
-        blob(bm, (x - s * .04, WR - .01, .055), .022, (1, 1.4, 1), 1)
-    soft(f'elbow{n}__skin', fore, 110, voxel=.007)
+# ---- the torch (the weapon bone): along +z through the right fist ------------------------------------------------------
+BX, BY = -SX, FY
+def W(zz, dy=0.0): return tuple(P(BX, BY + dy, zz))
+R.put('weapon', 'wood', TP.tube('wood', [W(z) for z in np.linspace(-0.2, 0.5, 5)], [0.032, 0.034, 0.036, 0.038, 0.04], seg=10, subd=1))
+R.put('weapon', 'pitch', TP.revolve('pitch', [(0.0, 0.2), (0.05, 0.19), (0.075, 0.12), (0.08, 0.04), (0.06, -0.02), (0.042, -0.04)], c=W(0.48), axis=tuple(P(0, 0, 1)), seg=14, subd=1))
+bf = {}
+TP.fire(bf, P(BX, BY, 0.6), 0.85, seed=3, n=4)
+for f in bf.values():   # sculpted rising up (Blender +z); turned to rise along the torch (game +z)
+    ob = surface(f, 260, 2, 1); cc = Vector(P(BX, BY, 0.6))
+    ob.data.transform(Matrix.Translation(cc) @ Matrix.Rotation(math.radians(90), 4, 'X') @ Matrix.Translation(-cc)); ob.data.update()
+    R.put('weapon', 'burn', ob)
 
-# ---- legs: balloon trousers gathered at the shin, patched; boots two sizes too big --------------------------------------
-for s, n in ((1, 'L'), (-1, 'R')):
-    hx = s * .15
-    def thigh(bm, hx=hx):
-        loft(bm, [(.98, hx * .7, -.01, .12, .12), (.82, hx * 1.1, 0, .145, .14), (.62, hx * 1.15, .01, .14, .135), (.47, hx, .01, .09, .09)], 12)
-    soft(f'leg{n}__trousers', thigh, 130, after=lambda g: .006 * math.sin(math.atan2(g.x, g.z) * 7 + g.y * 9))
-    def patch(bm, hx=hx, s=s):   # a square mustard patch, stitched on the outside of the thigh (front of the right)
-        a = s * 1.2 if s > 0 else -.35
-        cx, cz = hx * 1.12 + math.sin(a) * .148, .005 + math.cos(a) * .143
-        tx, tz = math.cos(a), -math.sin(a)
-        sheet(bm, 2, 2, lambda u, v: (cx + tx * (u - .5) * .11, .78 - v * .11, cz + tz * (u - .5) * .11))
-    hard(f'leg{n}__patch', patch, thick=.008, outward=(hx, .72, 0))
-    def shin(bm, hx=hx):
-        loft(bm, [(.5, hx, .01, .085, .085), (.4, hx, 0, .1, .1), (.32, hx, 0, .075, .075)], 10)
-    soft(f'knee{n}__trousers', shin, 70)
-    def boot(bm, hx=hx):
-        loft(bm, [(.34, hx, 0, .08, .085), (.2, hx, -.005, .074, .08), (.09, hx, 0, .078, .09)], 10)
-        loft(bm, [(.12, hx, .05, .075, .14), (.06, hx, .1, .08, .17), (.0, hx, .1, .08, .18)], 10)   # the long toe
-        blob(bm, (hx, .06, .25), .07, (1.05, .85, 1.0), 1)   # its round toe-cap
-        loft(bm, [(.37, hx, 0, .1, .1), (.31, hx, 0, .095, .098)], 10)   # the floppy top
-    soft(f'knee{n}__boot', boot, 130, voxel=.01)
-
-# ---- the torch (weapon bone): a stick, the pitch-wrapped head, its flame --------------------------------------------------
-TX, TY = -SX, WR - .03
-hard('weapon__wood', lambda bm: tube(bm, [(TX, TY, -.16), (TX, TY, .2), (TX, TY, .52)], [.022, .024, .028], 7))
-def pitch(bm):
-    r = random.Random(4)
-    for k in range(4): blob(bm, (TX, TY, .5 + k * .04), .05 + r.uniform(-.004, .006), (1, 1, .8), 1)
-soft('weapon__pitch', pitch, 120, voxel=.008)
-def flame(bm):   # a fat teardrop of fire off the head, three licks round it
-    blob(bm, (TX, TY, .68), .085, (1.0, 1.0, 1.5), 2)
-    r = random.Random(7)
-    for k in range(3):
-        a = k / 3 * math.tau + .4
-        tube(bm, [(TX + math.sin(a) * .05, TY + math.cos(a) * .05, .64), (TX + math.sin(a) * .06, TY + math.cos(a) * .06, .76),
-                  (TX + math.sin(a + .5) * .03, TY + math.cos(a + .5) * .03, .88 + r.uniform(0, .05))], [.04, .028, .004], 6)
-soft('weapon__burn', flame, 140, voxel=.012)
-
-result = tally()
+CAP = {'weapon': {'wood': 70, 'pitch': 90, 'burn': 140}, 'head': {'pot': 160}}
+for (bone, slot), obs in R.parts.items():
+    cap = CAP.get(bone, {}).get(slot)
+    if cap:
+        each = max(40, cap // len(obs))
+        for o in obs: decimate(o, each)
+names = R.bake()
+result = toon_rig.report(names)
+assert result['open'] == 0, f'{result["open"]} open or mis-wound edges in the sculpted fields'

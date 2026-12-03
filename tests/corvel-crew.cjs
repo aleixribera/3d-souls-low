@@ -91,7 +91,8 @@ const hold = (b, x, z) => () => { b.maxHp = Math.max(b.maxHp, 1e6); b.hp = b.max
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/baked/corvel-crew.js'), 'utf8'), ctx);
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/data/corvel-crew.js'), 'utf8'), ctx);
   const bytes = b64 => new Uint8Array(Buffer.from(b64, 'base64'));
-  for (const [model, height] of [['torchboy', [1.95, 2.2]], ['pillagerBrute', [1.9, 2.1]], ['roofRat', [2.0, 2.25]]]) {
+  // (pass 248) the Torchboy's pot handle rises over his head: 2.3 at the top
+  for (const [model, height] of [['torchboy', [1.95, 2.3]], ['pillagerBrute', [1.8, 2.1]], ['roofRat', [2.0, 2.25]]]) {
     const M = ctx.MODEL_DEFS[model];
     let tris = 0, top = -1, bottom = 9;
     for (const part of M.parts) {

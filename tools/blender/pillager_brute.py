@@ -1,136 +1,144 @@
-# The Pillager Brute, the Captain's wall of a man (STORY.md "The first level: Corvel, burning"; PLAN S4): he carries a
-# house door, torn off its hinges, for a shield. In the ambush he smashes through his own Torchboys to get at you
-# (an attack's `trample`). One rigid mesh per game bone (js/rig.js skeleton at scale 1, MODEL_DEFS.pillagerBrute), named
-# brute:<bone>__<slot>[.n]. The game scales him 1.38x.
-# The look: a barrel of a body on short legs, a small head sunk between shoulders like hams, a jaw like a anvil under a
-# bristling ginger beard and a tiny iron skullcap; bare, sunburnt arms as thick as his thighs; a leather harness crossed
-# over a bare chest, the Captain's red sash wound round his belly; brown breeches, iron-shod boots; leather bracers. The
-# door: a Corvel house door painted bright blue (look C), planked, iron strap hinges, a ring knocker, a little barred
-# window, its hinge side splintered where he tore it off; he holds it on his left forearm (baked on elbowL).
-# Rest pose: upright, arms hanging. Bones at rest: spin (0, .95, 0), chest (0, 1.0, 0), neck (0, 1.62, 0), head (0, 1.69, 0);
-# arms at x +-.42, y 1.5; elbows y 1.2, wrists y .9; hips x +-.15, y .90, knees y .45, soles y 0.
-# Enemy budget about 3,000 triangles.
-import math, random
-import importlib, snow_lib, figure_lib; importlib.reload(snow_lib); importlib.reload(figure_lib)
-from snow_lib import G, blob, box
-from figure_lib import *
+# The Pillager Brute, Captain Brann's wall of a man (STORY.md "Corvel"; PLAN S4, pass 248): he carries a burning house
+# door, torn off its hinges, for a shield; in the ambush he smashes through his own Torchboys to get at you (`trample`).
+# Sculpted as Brann is (tools/blender/brann.py, crew_lib.py): one rigid piece per game bone at scale 1, named
+# brute:<bone>__<slot>; the game scales him 1.38x.
+# The look: a barrel of a body, a small bald head sunk between his shoulders under a black kerchief, a big black beard
+# in one mass, huge bare arms and mitten fists; Brann's red on an open waistcoat over his bare belly, Brann's gold sash,
+# dark trousers, big black boots. The door (his signature): a Corvel house door painted bright blue, planked, two black
+# iron straps, a brass ring knocker, its top corner still burning from the house it came off. He grips a brace on its back
+# in his left fist (a bar along z, through the fist), a rope round his forearm, so it rides upright before his left side
+# (baked on elbowL; js/data/corvel-crew.js's door poses keep it upright).
+#   blender -b --factory-startup -P tools/blender/run_asset.py -- pillager_brute --export
+import math, importlib
 import bpy, bmesh
-from mathutils import Vector
+import numpy as np
+import toon, toon_rig, toon_props, sdf_blender, crew_lib
+for m in (sdf_blender, toon_props, toon, toon_rig, crew_lib): importlib.reload(m)
+from sdf_sculpt import Field, v3, sphere, ellipsoid, cone, chain, rbox, ellipse_loft, Prim
+from toon import smooth_rows, lerp, coat
+from toon_rig import P, Rig, surface, cut, band, decimate
+from crew_lib import body, split, below_y, above_y, EL, WR, FY, KNEE, WAIST
+from mathutils import Matrix, Vector
+import toon_props as TP
+import sdf_blender as SB
 
-begin({'skin': (0.85, 0.5, 0.36), 'beard': (0.85, 0.36, 0.1), 'iron': (0.25, 0.25, 0.27), 'leather': (0.3, 0.18, 0.1),
-       'sash': (0.78, 0.18, 0.1), 'breeches': (0.42, 0.3, 0.2), 'boot': (0.16, 0.11, 0.08), 'door': (0.15, 0.4, 0.8),
-       'wood': (0.62, 0.45, 0.28), 'void': (0.04, 0.03, 0.03), 'white': (0.97, 0.95, 0.9)}, prefix='brute:')
-SX, EL, WR = .42, 1.2, .9
+SB.OPEN[0] = 0
+COL = {'skin': (0.2, 0.06, 0.03), 'eye': (1, 1, 1), 'dark': (0.01, 0.005, 0.004), 'beard': (0.02, 0.01, 0.006), 'cap': (0.012, 0.014, 0.02),
+       'vest': (0.69, 0.05, 0.023), 'sash': (0.89, 0.55, 0.1), 'trousers': (0.07, 0.025, 0.01), 'boots': (0.02, 0.01, 0.006),
+       'door': (0.03, 0.2, 0.75), 'iron': (0.02, 0.02, 0.025), 'brass': (0.85, 0.55, 0.12), 'rope': (0.32, 0.17, 0.06), 'char': (0.01, 0.008, 0.006),
+       'burn': (1.0, 0.6, 0.15)}
+R = Rig('brute:', COL)
+SX = 0.42
+h = 2.0
+B = body(h, SX, head=0.086, neck=0.0, hy=0.05, chest=0.165, waist=0.165, hips=0.14, depth=0.85, belly=0.9, hand=2.1, limb=1.75, fore=1.85, leg_r=1.35,
+         extra=(0.3, 0.6, 0, 0.3, 0.2, 0.1))
+def F(name): return B.field(name)
 
-# ---- spin: the breeches' seat, the sash wound round the belly, a belt --------------------------------------------------
-soft('spin__breeches', lambda bm: loft(bm, [(1.02, 0, 0, .25, .2), (.92, 0, -.01, .27, .2), (.82, 0, -.01, .25, .18)], 12), 110)
-def sash(bm):
-    loft(bm, [(1.14, 0, .01, .29, .25), (1.06, 0, .005, .3, .25), (.98, 0, 0, .28, .22)], 14, cap=False)
-hard('spin__sash', sash, thick=.02)
-def tail(bm):
-    sheet(bm, 1, 3, lambda u, v: (-.2 + (u - .5) * .07, 1.02 - .3 * v, .2 + .03 * v), ragged=.03, seed=2)
-hard('spin__sash.1', tail, thick=.01)
+# ---- the head: small, bald, angry, under a black kerchief; a big black beard in one mass --------------------------------
+B.head(dict(open=0.55, brow=0.45, eye=0.95, nose=1.45, jaw=1.25, ears=1.1, gaze=(-0.04, 0.0), browh=0.8))
+u = B.rh; hy = B.hy; hz = B.hz
+bd = F('beard')
+bd.add(ellipsoid(v3((0, hy - 0.55 * u, hz - 1.0 * u)), (1.15 * u, 0.8 * u, 0.9 * u)), 0.0)
+bd.add(chain([v3((0, hy - 0.8 * u, hz - 1.3 * u)), v3((0, hy - 1.2 * u, hz - 2.0 * u)), v3((0, hy - 1.3 * u, hz - 2.6 * u))], [1.0 * u, 0.75 * u, 0.3 * u], 0.15 * u), 0.3 * u)
+for sx in (-1, 1):
+    bd.add(ellipsoid(v3((sx * 0.8 * u, hy - 0.3 * u, hz - 0.5 * u)), (0.32 * u, 0.42 * u, 0.6 * u)), 0.25 * u)
+    bd.add(chain([v3((sx * 0.1 * u, hy - 0.98 * u, hz - 0.3 * u)), v3((sx * 0.6 * u, hy - 0.95 * u, hz - 0.5 * u)), v3((sx * 0.85 * u, hy - 0.8 * u, hz - 0.85 * u))],
+                 [0.18 * u, 0.16 * u, 0.08 * u], 0.04 * u), 0.03 * u)                                       # the moustache, drooping
+bd.sub(ellipsoid(v3((0, hy - 1.0 * u, hz - 0.58 * u)), (0.38 * u, 0.24 * u, 0.2 * u)), 0.05 * u)                  # room for the snarl
+cap = F('cap')   # (pass 248, judges: "a bandana") a black kerchief, Brann's black headwear: a skullcap down to the brows, knotted at the back with two tails
+cap.add(ellipsoid(v3((0, hy + 0.05 * u, hz + 0.2 * u)), (0.95 * u, 0.98 * u, 0.88 * u)), 0.0)
+cap.clip(Prim(lambda x, y, z: (hz + 0.3 * u - 0.45 * (y - hy)) - z, P(-9, -9, 9), P(9, 9, -9)), 0.02 * u)   # lower at the back
+cap.add(sphere(v3((0, hy + 0.95 * u, hz + 0.25 * u)), 0.22 * u), 0.08 * u)
+for sx in (-1, 1): cap.add(chain([v3((sx * 0.1 * u, hy + 1.05 * u, hz + 0.25 * u)), v3((sx * 0.4 * u, hy + 1.45 * u, hz - 0.3 * u)), v3((sx * 0.5 * u, hy + 1.4 * u, hz - 0.9 * u))], [0.17 * u, 0.12 * u, 0.05 * u], 0.03 * u), 0.04 * u)
+R.put('head', 'skin', surface(B.F['skin'], 150))
+R.put('head', 'eye', surface(B.F['eye'], 40, 2, 1)); R.put('head', 'dark', surface(B.F['dark'], 80, 2, 1))
+R.put('head', 'beard', surface(bd, 150)); R.put('head', 'cap', surface(cap, 110))
+R.put('head', 'brass', TP.revolve('brass', [(0.3 * u, 0.06 * u), (0.38 * u, 0.0), (0.3 * u, -0.06 * u), (0.22 * u, 0.0)], c=(0.92 * u, hy - 0.1 * u, hz - 0.55 * u), axis=(0, -1, 0), seg=14, subd=0))   # a gold hoop in his left ear
+neck = F('neck'); neck.add(cone(P(0, 1.45, 0.0), P(0, 1.7, -0.01), 0.17, 0.14), 0.0)
+R.put('neck', 'skin', surface(neck, 50))
 
-# ---- chest: a barrel of a chest and belly, bare, a harness crossed over it, shoulders like hams ----------------------------
-TORSO = [(1.0, 0, .02, .27, .24), (1.14, 0, .04, .3, .26), (1.3, 0, .03, .31, .24), (1.45, 0, .01, .33, .21), (1.55, 0, -.01, .3, .18),
-         (1.62, 0, -.02, .2, .14)]
-def torso(bm):
-    loft(bm, TORSO, 14)
-    for s in (-1, 1):
-        blob(bm, (s * .3, 1.52, -.01), .13, (1.1, .85, 1), 1)          # the shoulders
-        blob(bm, (s * .12, 1.42, .17), .1, (1.15, .7, .55), 1)          # the pecs
-        blob(bm, (s * .13, 1.62, -.04), .09, (1.3, .6, 1), 1)           # the traps, up to the ears
-soft('chest__skin', torso, 300)
-def harness(bm):   # two straps crossed over the chest and back, a ring where they cross
-    for sign in (1, -1):
-        for sx in (-1, 1):
-            pts = []
-            for i in range(5):
-                t = i / 4; y = 1.58 - .42 * t; x = sx * (-.22 + .44 * t)
-                rz = .2 + .07 * math.sin(t * math.pi) + .02
-                z = .02 + sign * rz * math.sqrt(max(.05, 1 - (x / .34) ** 2))
-                pts.append((x, y, z))
-            sheet(bm, 1, 4, lambda u, v, p=pts: (p[round(v * 4)][0] + (u - .5) * .06, p[round(v * 4)][1] + (u - .5) * .04, p[round(v * 4)][2]))
-hard('chest__leather', harness, thick=.012)
-hard('chest__iron', lambda bm: tube(bm, [(0, 1.37, .27), (0, 1.37, .29)], [.04, .04], 10))
+# ---- the body: a bare barrel of a belly in an open red waistcoat, the gold sash wound round it --------------------------
+bod = F('body'); B.torso(bod, 0.0)
+for s in (-1, 1): bod.add(sphere(P(s * SX * 0.88, 1.5, 0.0), 0.17), 0.1)                                            # shoulders like hams
+above_y(bod, 0.86)
+vest = bod.copy('vest'); vest.a -= np.float32(0.03)                                                    # the body grown by the cloth, solid
+for s_ in (-1, 1): vest.sub(sphere(P(s_ * SX * 0.95, 1.47, 0.0), 0.2), 0.03)                           # no sleeves: his arms out bare
+above_y(vest, 0.88); below_y(vest, 1.66)
+def opening(x, y, z):   # open down the front, wide over the belly
+    w = 0.06 + 0.12 * np.clip((1.5 - z) / 0.6, 0, 1) ** 0.7
+    return np.maximum(np.abs(x) - w, y + 0.05)
+vest.sub(Prim(opening, P(-0.5, 0.8, 0.6), P(0.5, 1.7, 0.0)), 0.01)   # (game z .6 ahead: Blender's front)
+bod.clip(Prim(lambda x, y, z: opening(x, y + 0.08, z) - 0.035, P(-9, -9, 9), P(9, 9, -9)))           # the skin under it: only what the opening shows (no low-poly skin poking through the cloth)
+up, down = cut(surface(bod, 170), P(0, WAIST, 0), (0, 0, 1)); R.put('chest', 'skin', up); R.put('spin', 'skin', down)
+up, down = cut(surface(vest, 220), P(0, WAIST, 0), (0, 0, 1)); R.put('chest', 'vest', up); R.put('spin', 'vest', down)
+sa = F('sash'); rows = B.torso_rows(0.03 * h); z = 0.95
+sa.add(band(rows, z, 0.06))
+rx = float(np.interp(z, [r[0] for r in rows], [r[1] for r in rows])); xt = rx * 0.78
+sa.add(sphere(v3((xt, -rx * 0.5, z)), 0.075), 0.04)
+sa.add(chain([v3((xt, -rx * 0.55, z)), v3((xt * 1.08, -rx * 0.58, z - 0.18)), v3((xt * 1.12, -rx * 0.5, z - 0.34))], [0.06, 0.065, 0.05], 0.04), 0.04)
+R.put('spin', 'sash', surface(sa, 120))
 
-# ---- neck and head: sunk between the shoulders, an anvil jaw, a ginger beard, a tiny skullcap ----------------------------
-soft('neck__skin', lambda bm: loft(bm, [(1.74, 0, 0, .09, .085), (1.6, 0, -.01, .11, .1)], 8), 50)
-def face(bm):
-    blob(bm, (0, 1.8, -.01), .1, (1.0, 1.0, 1.05), 2)
-    blob(bm, (0, 1.72, .05), .085, (1.35, .8, 1.0), 2)                # the jaw, wider than the skull
-    blob(bm, (0, 1.82, .1), .03, (1.2, .8, 1.0), 1)                   # a broken nose
-    blob(bm, (0, 1.86, .08), .05, (2.0, .4, .6), 1)                   # one brow across both eyes
-soft('head__skin', face, 180, voxel=.007)
-def eyes(bm):   # small mean eyes under the brow
-    for s in (-1, 1): blob(bm, (s * .04, 1.835, .093), .013, (1.2, .7, .5), 1)
-hard('head__void', eyes)
-def beard(bm):   # a bristling ginger spade from ear to ear, the mouth a gap in it
-    shell(bm, (0, 1.74, .02), .125, .11, .1, -1.2, .1, -1.6, 1.6, nu=10, nv=4,
-          warp=lambda p, a, e: (p[0], p[1] - .05 * max(0, -e) * math.cos(a) ** 2, p[2] + .04 * max(0, -e)))
-hard('head__beard', beard, thick=.03, outward=(0, 1.76, -.02))
-def cap(bm):
-    shell(bm, (0, 1.85, -.02), .1, .075, .105, .25, 1.5, 0, math.tau, nu=10, nv=3)
-    tube(bm, [(0, 1.93, -.02), (0, 1.95, -.02)], [.015, .004], 6)
-hard('head__iron', cap)
+# ---- the arms: bare, huge, mitten fists; the left closed round the door's brace --------------------------------------
+for k, side, bone in (('r', -1, 'R'), ('l', 1, 'L')):
+    ar = F('arm' + k); B.arm(ar, k, 0.0); B.fist(ar, k)
+    ar.add(sphere(B.sh[k] - v3((0, 0, 0.03)), 0.16), 0.1)
+    split(R, surface(ar, 180), EL, 'arm' + bone, 'elbow' + bone, 'skin', overlap=0.08)
 
-# ---- arms: bare, sunburnt, as thick as thighs, leather bracers, fists like hams ------------------------------------------
-for s, n in ((1, 'L'), (-1, 'R')):
-    x = s * SX
-    def upper(bm, x=x, s=s):
-        loft(bm, [(1.56, x - s * .05, -.01, .08, .09), (1.46, x, 0, .11, .11), (1.33, x + s * .01, 0, .105, .1), (EL + .02, x, 0, .08, .08)], 10)
-    soft(f'arm{n}__skin', upper, 100)
-    def fore(bm, x=x, s=s):
-        loft(bm, [(EL + .02, x, 0, .08, .08), (EL - .1, x, .01, .095, .09), (WR + .08, x, .01, .07, .07)], 10)
-        blob(bm, (x, WR - .03, .03), .085, (1.0, 1.0, 1.1), 2)            # the fist
-        blob(bm, (x - s * .06, WR, .08), .032, (1, 1.3, 1), 1)
-    soft(f'elbow{n}__skin', fore, 110, voxel=.008)
-    def bracer(bm, x=x):
-        loft(bm, [(WR + .24, x, .01, .1, .097), (WR + .06, x, .01, .083, .081)], 10, cap=False)
-        for y in (WR + .2, WR + .1): loft(bm, [(y + .012, x, .01, .102, .099), (y - .012, x, .01, .102, .099)], 10, cap=False)
-    hard(f'elbow{n}__leather', bracer, thick=.01)
+# ---- the legs: dark trousers, big black boots --------------------------------------------------------------------------
+seat = F('seat'); rows = B.torso_rows(0.02 * h)
+seat.add(ellipse_loft(smooth_rows([(0.8, rows[0][1], rows[0][2], 0.0), (0.9, rows[1][1] * 1.02, rows[1][2] * 1.02, 0.0), (0.96, rows[1][1] * 0.98, rows[1][2] * 0.98, 0.0)]),
+                      (P(-1, 0.78, 1), P(1, 0.98, -1))))
+R.put('spin', 'trousers', surface(seat, 80))
+for k, side, bone in (('r', -1, 'R'), ('l', 1, 'L')):
+    tr = F('leg' + k); B.leg(tr, k, 0.03 * h, to=0.7)
+    split(R, surface(tr, 120), KNEE, 'leg' + bone, 'knee' + bone, 'trousers', overlap=0.07)
+    bt = F('boot' + k); B.boot(bt, k, top=0.7, size=1.55, cuff=0.014 * h)
+    R.put('knee' + bone, 'boots', surface(bt, 100))
 
-# ---- legs: short, thick, breeches gathered at the knee, iron-shod boots ------------------------------------------------
-for s, n in ((1, 'L'), (-1, 'R')):
-    hx = s * .16
-    soft(f'leg{n}__breeches', lambda bm, hx=hx: loft(bm, [(.98, hx * .8, -.01, .14, .14), (.8, hx, 0, .14, .14), (.55, hx, .01, .11, .11), (.45, hx, .01, .1, .1)], 10), 110)
-    def boot(bm, hx=hx):
-        loft(bm, [(.5, hx, 0, .11, .11), (.3, hx, -.005, .095, .1), (.12, hx, 0, .095, .105)], 10)
-        loft(bm, [(.14, hx, .05, .09, .14), (.06, hx, .09, .095, .17), (.0, hx, .09, .1, .18)], 10)
-        loft(bm, [(.52, hx, 0, .125, .125), (.44, hx, 0, .12, .12)], 10)   # the boot's turned top
-    soft(f'knee{n}__boot', boot, 120, voxel=.01)
-    hard(f'knee{n}__iron', lambda bm, hx=hx: shell(bm, (hx, .05, .19), .1, .07, .09, 0, 1.4, -1.3, 1.3, nu=6, nv=3))
+# ---- the door (elbowL): before his left forearm, upright, its face to the front -------------------------------------
+# (pass 248, judges: "the door covers almost all of him") shorter and lower than the old door, a little out to his left, so his
+# head and shoulders show over it and his body beside it; still before his left forearm, where the door poses swing it
+DX, DY, DZ = SX + 0.06, 0.8, 0.36
+W, H, T = 0.72, 1.2, 0.06
+def D(x, y, z): return P(DX + x, DY + y, DZ + z)
+# the door's own grid: it reaches past the body's
+from sdf_sculpt import Grid
+g = Grid(np.minimum(D(-W, -H, -0.5), D(W, H, 0.3)) - 0.05, np.maximum(D(-W, -H, -0.5), D(W, H, 0.3)) + 0.05, 0.008)
+ir = Field(g, 'iron'); br = Field(g, 'brass'); ch = Field(g, 'char'); rp = Field(g, 'rope')
+def slab(role, c, half, bevel=0.012):
+    # a bevelled board (flat faces stay flat: a voxel slab ripples once decimated); half sizes in game axes
+    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.0)
+    bmesh.ops.scale(bm, vec=Vector((2 * half[0], 2 * half[2], 2 * half[1])), verts=bm.verts)
+    bmesh.ops.translate(bm, vec=Vector(c), verts=bm.verts)
+    bmesh.ops.bevel(bm, geom=bm.edges[:], offset=bevel, segments=1, affect='EDGES')
+    return TP.mesh_from(bm, role, 0, 0)
+for i in range(4):   # four planks side by side, the bevels their grooves; the two on his right burnt short, charred at the top
+    x0 = -W / 2 + (i + 0.5) * W / 4; top = H / 2 - (0.16, 0.07, 0.0, 0.02)[i]; burnt = 0.06 if i < 2 else 0.0
+    R.put('elbowL', 'door', slab('door', D(x0, (top - burnt - H / 2) / 2, 0), (W / 8, (top - burnt + H / 2) / 2, T / 2)))
+    if burnt: R.put('elbowL', 'char', slab('char', D(x0, top - burnt / 2, 0), (W / 8 - 0.004, burnt / 2, T / 2 - 0.003), 0.01))
+for yy in (0.38, -0.42):   # two iron straps across the front, round nail heads
+    ir.add(rbox(D(0, yy, T / 2 + 0.01), (W / 2 + 0.01, 0.014, 0.045), rad=0.01), 0.0)
+br.add(sphere(D(0.2, 0.06, T / 2 + 0.03), 0.04), 0.0)                                                 # the knocker's boss
+pts = [D(0.2 + 0.1 * math.sin(a), -0.04 - 0.1 * math.cos(a), T / 2 + 0.035) for a in np.linspace(0, math.tau, 13)]
+for a, b in zip(pts, pts[1:]): br.add(cone(a, b, 0.02, 0.02), 0.01)                                     # its ring
+rp.add(rbox(D(0, 0, -T / 2 - 0.03), (W / 2 - 0.05, 0.03, 0.05), rad=0.015), 0.0)                      # the brace on its back
+brace = [D(-0.02, 0.0, -T / 2 - 0.03), P(SX, FY, 0.18), P(SX, FY, -0.12)]                               # the bar his fist closes round
+rp.add(chain(brace, [0.05, 0.035, 0.035], 0.02), 0.02)
+for zz, yy in ((0.0, EL - 0.12),):   # the rope round his forearm, tied to the brace
+    rp.add(cone(P(SX, yy + 0.025, zz), P(SX, yy - 0.025, zz), 0.165, 0.16), 0.005)
+    rp.add(chain([P(SX, yy, 0.12), D(-0.02, 0.18, -T / 2 - 0.03)], [0.03, 0.03], 0.01), 0.01)
+R.put('elbowL', 'iron', surface(ir, 60, 2, 1)); R.put('elbowL', 'brass', surface(br, 50, 2, 1)); R.put('elbowL', 'rope', surface(rp, 64, 4, 2))
+bf = {}
+for i, (x, y, s) in enumerate(((-W / 2 + 0.09, H / 2 - 0.2, 0.6), (-W / 2 + 0.29, H / 2 - 0.12, 0.45))):   # the burnt planks still burning
+    TP.fire(bf, D(x, y, 0), s, seed=20 + i, n=2)
+for f in bf.values(): R.put('elbowL', 'burn', surface(f, 70, 2, 1))
 
-# ---- the door, on his left forearm: planks, strap hinges, a ring knocker, a barred window, its torn hinge side ------------
-DX, DY, DZ = SX + .02, .98, .36   # its centre: before his left forearm
-W, H, T = .76, 1.5, .05
-def door(bm):
-    r = random.Random(9)
-    for k in range(5):   # five planks, the hinge side (his right, the -x edge) splintered
-        x0 = DX - W / 2 + k * W / 5; x1 = x0 + W / 5 - .006
-        top = DY + H / 2 - (r.uniform(.0, .03) if k else .0); bot = DY - H / 2 + (r.uniform(.0, .05) if k == 0 else 0)
-        box(bm, x0, x1, bot, top, DZ - T / 2, DZ + T / 2)
-    for i in range(3):   # splinters off the torn side
-        y = DY + (i - 1) * .45
-        bm_s = [bm.verts.new(G(DX - W / 2, y + dy, DZ + dz)) for dy, dz in ((-.03, -.02), (.03, -.02), (0, .02))]
-        tip = bm.verts.new(G(DX - W / 2 - .09 - .04 * i, y + .02, DZ))
-        for a, b in ((0, 1), (1, 2), (2, 0)): bm.faces.new((bm_s[a], bm_s[b], tip))
-hard('elbowL__door', door, smooth=False)
-def ledges(bm):   # the back's ledge and brace (a Z of raw wood), behind, toward him
-    for y in (DY + .5, DY - .5): box(bm, DX - W / 2 + .03, DX + W / 2 - .03, y - .06, y + .06, DZ - T / 2 - .035, DZ - T / 2)
-    p0, p1 = Vector((DX + W / 2 - .08, DY - .45, DZ - T / 2 - .018)), Vector((DX - W / 2 + .08, DY + .45, DZ - T / 2 - .018))
-    tube(bm, [p0, p1], [.04, .04], 4)
-hard('elbowL__wood', ledges, smooth=False)
-def hinges(bm):   # two long iron straps from the torn side, a ring knocker, studs
-    for y in (DY + .48, DY - .48):
-        box(bm, DX - W / 2 - .01, DX + W * .25, y - .03, y + .03, DZ + T / 2, DZ + T / 2 + .012)
-        for k in range(4): blob(bm, (DX - W / 2 + .06 + k * .14, y, DZ + T / 2 + .016), .012, (1, 1, .6), 1)
-    tube(bm, [(DX + .22 + .07 * math.sin(a), DY - .02 - .07 * math.cos(a), DZ + T / 2 + .03) for a in [k / 10 * math.tau for k in range(11)]], [.012] * 11, 6)   # the knocker
-    blob(bm, (DX + .22, DY + .05, DZ + T / 2 + .02), .025, (1, 1, .7), 1)
-    for k in range(3): box(bm, DX - .1 + k * .1 - .008, DX - .1 + k * .1 + .008, DY + .26, DY + .48, DZ + T / 2, DZ + T / 2 + .016)   # the window's bars
-hard('elbowL__iron', hinges, smooth=False)
-def window(bm):   # the dark of the little window behind its bars
-    box(bm, DX - .16, DX + .16, DY + .25, DY + .49, DZ + T / 2 - .002, DZ + T / 2 + .006)
-hard('elbowL__void', window, smooth=False)
-
-result = tally()
+CAP = {'elbowL': {'burn': 120}}
+for (bone, slot), obs in R.parts.items():
+    cap = CAP.get(bone, {}).get(slot)
+    if cap:
+        each = max(40, cap // len(obs))
+        for o in obs: decimate(o, each)
+names = R.bake()
+result = toon_rig.report(names)
+assert result['open'] == 0, f'{result["open"]} open or mis-wound edges in the sculpted fields'

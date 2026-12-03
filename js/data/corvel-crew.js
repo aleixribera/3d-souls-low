@@ -10,102 +10,108 @@
 //   Pillager Brute  a wall of a man behind a house door. Blows from the front land on the door; a heavy knocks it
 //                   aside. A door bash to parry, the door brought down flat (roll), and a charge that bowls over his
 //                   own crew to get at you (`trample`). The level's ambush.
-//   Roof Rat        a sling-thrower from the ridges. Stones from afar; come close and he runs (`flee`), then turns and
+//   Roof Rat        a sling-thrower from the ridges. Live coals from afar; come close and he runs (`flee`), then turns and
 //                   slings again; cornered, he kicks.
 // Loaded after data/pose-library.js: it adds the foes to ENEMY_DEFS (Practice, "Fight an enemy") and its key poses to
 // ATTACK_POSES. js/levels/crew-yard.js puts them in a yard together (Test Grounds).
 {
   const crewAnim = { attackMul: 1, idle: { breathRate: 1.6, breath: 0.03, headDrift: 0.14, sway: 0.04, twitch: 0.2 },
     walk: { twist: 0.22, roll: 0.08, headNod: 0.08, elbow: 0.5, drag: 0 }, flinch: { head: 1, chest: 1, arms: 1 }, death: { buckle: 1, slump: 1 } };
-  const joints = { chest: 0.12, neck: 0.06, armL: 0.1, armR: 0.1, elbowL: 0.08, elbowR: 0.08, legL: 0.11, legR: 0.11, kneeL: 0.08, kneeR: 0.08 };
+  // (pass 248) their joints bend as one body, as Brann's do: the sculpted pieces are cut at each joint
+  const joints = { chest: 0.3, neck: 0.1, armL: 0.15, armR: 0.15, elbowL: 0.12, elbowR: 0.12, legL: 0.15, legR: 0.15, kneeL: 0.12, kneeR: 0.12 };
   const baked = (prefix, piecesOf) => Object.entries(piecesOf).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `${prefix}:${bone}__${s}`, bone,
     slot: s.split('.')[0], tile: 0.42, ...(bone === 'weapon' ? { weapon: true } : {}) })));
   const noBody = { torso: null, pelvis: null, arms: null, legs: null, head: null, neck: null, hands: null, feet: null };
+  // (pass 248) Brann's own fills (js/data/bosses/pillager-captain.js): his red, his gold, his black, flat (decay 0), so
+  // the three read as his men beside him; each keeps one colour of its own (the teal trousers, the blue door, the green breeches).
+  const CREW = {
+    skin: { tex: 'paleSkin', tint: 0xe09a70, decay: 0.15 },
+    eye: { tex: 'archerCanvas', tint: 0xffffff, decay: 0 },
+    dark: { tex: 'ashSoot', tint: 0x1a100c, decay: 0.2 },
+    red: { tex: 'abbeyLinen', tint: 0xd8402a, decay: 0 },
+    sash: { tex: 'wornGilt', tint: 0xf2c45a, decay: 0 },
+    boots: { tex: 'ashSoot', tint: 0x1a120e, decay: 0 },
+    black: { tex: 'ashSoot', tint: 0x1c2029, decay: 0 },
+    brass: { tex: 'wornGilt', tint: 0xf2b040, decay: 0, rim: 0.4 },
+    rope: { tex: 'crackedLeather', tint: 0x8a5a2c, decay: 0.15 },
+    white: { tex: 'abbeyLinen', tint: 0xf4ecd8, decay: 0 },   // a sailor's stripes (pass 248, judges: "nothing says pirate")
+  };
 
-  // The Torchboy (tools/blender/torchboy.py): an upturned cooking pot for a helmet, a grin, balloon trousers in teal.
+  // The Torchboy (tools/blender/torchboy.py): a big head under an upturned black pot, its long handle out over his ear, a
+  // grin, Brann's red in a striped shirt and his gold sash, huge teal balloon trousers, a torch with a big flame.
   MODEL_DEFS.torchboy = {
     faction: 'ashen', budget: 'enemy', fit: 1.0,
     proportions: { shoulderX: 0.29, torsoW: 0.18, torsoD: 0.13, armR: 0.045, legR: 0.1, headR: 0.15, handR: 0.05, footLen: 0.3 },
     posture: { chest: [0.1, 0, 0], neck: [0.06, 0, 0], head: [0.04, 0, 0.06], elbowL: [-0.2, 0, 0], elbowR: [-0.5, 0, 0] },
     materials: {
-      skin: { tex: 'paleSkin', tint: 0xf0b48c, decay: 0.2 },
-      pot: { tex: 'rustedIron', tint: 0x34343a, decay: 0.3 },   // dark iron: as steel its glint drew it white
-      jerkin: { tex: 'crackedLeather', tint: 0xf0b030, decay: 0.2 },
-      shirt: { tex: 'archerCanvas', tint: 0xf4ecd8, decay: 0.15 },
-      trousers: { tex: 'rottenCloth', tint: 0x20a8b4, decay: 0.15 },
-      patch: { tex: 'rottenCloth', tint: 0xf0b030, decay: 0.15, double: true },
-      sash: { tex: 'rottenCloth', tint: 0xd83a20, decay: 0.15, double: true },
-      boot: { tex: 'crackedLeather', tint: 0x4a2c1c, decay: 0.3 },
-      white: { tex: 'archerCanvas', tint: 0xffffff, decay: 0 },
-      mouth: { tex: 'ashSoot', tint: 0x2a0c08, decay: 0.2 },
-      wood: { tex: 'paviseWood', tint: 0x8a5a30, decay: 0.3 },
-      pitch: { tex: 'ashSoot', tint: 0x2a221c, decay: 0.5 },
+      skin: CREW.skin, eye: CREW.eye, dark: CREW.dark, shirt: CREW.red, stripe: CREW.white, sash: CREW.sash, boots: CREW.boots,
+      pot: CREW.black,
+      trousers: { tex: 'abbeyLinen', tint: 0x20a8b4, decay: 0 },
+      wood: { tex: 'paviseWood', tint: 0x8a5a30, decay: 0.2 },
+      pitch: { tex: 'ashSoot', tint: 0x2a221c, decay: 0.3 },
       burn: { glow: 0xff8a20 },
     },
     body: noBody,
     parts: baked('torchboy', {
-      spin: ['trousers', 'sash', 'sash.1'], chest: ['shirt', 'jerkin', 'boot'], neck: ['skin'], head: ['skin', 'mouth', 'white', 'mouth.1', 'pot'],
-      armL: ['shirt'], armR: ['shirt'], elbowL: ['skin'], elbowR: ['skin'],
-      legL: ['trousers', 'patch'], legR: ['trousers', 'patch'], kneeL: ['trousers', 'boot'], kneeR: ['trousers', 'boot'],
+      head: ['skin', 'eye', 'dark', 'pot'], neck: ['skin'], chest: ['shirt', 'stripe'], spin: ['shirt', 'sash', 'trousers'],
+      armL: ['shirt'], armR: ['shirt'], elbowL: ['shirt', 'skin'], elbowR: ['shirt', 'skin'],
+      legL: ['trousers'], legR: ['trousers'], kneeL: ['trousers', 'boots'], kneeR: ['trousers', 'boots'],
       weapon: ['wood', 'pitch', 'burn'],
     }),
     softJoints: joints, weapon: null, eyes: null, anim: crewAnim,
     edgeTell: { slot: 'pitch', size: 0.35, along: 0.8 },   // the wind-up glows on the torch's head, not over his body
   };
 
-  // The Pillager Brute (tools/blender/pillager_brute.py): a bare barrel of a man, a ginger beard, a blue house door.
+  // The Pillager Brute (tools/blender/pillager_brute.py): a bare barrel of a man in Brann's red waistcoat and gold sash,
+  // a black beard, a black kerchief (Brann's black headwear) and a gold earring, and a blue house door still burning at its top corner, gripped by a brace on its back.
   MODEL_DEFS.pillagerBrute = {
     faction: 'ashen', budget: 'enemy', fit: 1.0,
     proportions: { shoulderX: 0.42, torsoW: 0.3, torsoD: 0.24, armR: 0.1, legR: 0.13, headR: 0.1, handR: 0.08, footLen: 0.3 },
     posture: { chest: [0.18, 0, 0], neck: [0.12, 0, 0], head: [-0.02, 0, 0], elbowL: [-0.1, 0, 0], elbowR: [-0.35, 0, 0] },   // the door rides on his forearm: these keep it upright
     materials: {
-      skin: { tex: 'paleSkin', tint: 0xd89c7c, decay: 0.2 },   // sunburnt, not orange: 0xe89070 read as clay
-      beard: { tex: 'rottenCloth', tint: 0xe86a18, decay: 0.15 },
-      iron: { tex: 'rustedIron', tint: 0x40424a, decay: 0.3 },
-      leather: { tex: 'crackedLeather', tint: 0x5a3018, decay: 0.3 },
-      sash: { tex: 'rottenCloth', tint: 0xd83a20, decay: 0.15, double: true },
-      breeches: { tex: 'rottenCloth', tint: 0x7a5434, decay: 0.25 },
-      boot: { tex: 'crackedLeather', tint: 0x3a2418, decay: 0.3 },
-      door: { tex: 'paviseWood', tint: 0x2a6ad8, decay: 0.2 },
-      wood: { tex: 'paviseWood', tint: 0xc89a60, decay: 0.3 },
-      void: { tex: 'ashSoot', tint: 0x0a0808, decay: 0.3 },
+      skin: CREW.skin, eye: CREW.eye, dark: CREW.dark, vest: CREW.red, sash: CREW.sash, boots: CREW.boots, cap: CREW.black, brass: CREW.brass, rope: CREW.rope,
+      skin: { tex: 'paleSkin', tint: 0x5e3a2a, decay: 0.15 },   // (pass 248, judges twice: "an orange lump, melts into the flame") deep brown, apart from the door's fire and his red vest
+      beard: { tex: 'abbeyLinen', tint: 0x2a1a12, decay: 0 },   // a black beard: his face apart from his skin at the game's camera (pass 248, judges)
+      trousers: { tex: 'crackedLeather', tint: 0x4a2a18, decay: 0.2 },
+      door: { tex: 'paviseWood', tint: 0x2a6ad8, decay: 0.15 },
+      iron: { tex: 'ashSoot', tint: 0x24262c, decay: 0 },
+      char: { tex: 'ashSoot', tint: 0x140c08, decay: 0.3 },
+      burn: { glow: 0xff8a20 },
     },
     body: noBody,
     parts: baked('brute', {
-      spin: ['breeches', 'sash', 'sash.1'], chest: ['skin', 'leather', 'iron'], neck: ['skin'], head: ['skin', 'void', 'beard', 'iron'],
-      armL: ['skin'], armR: ['skin'], elbowL: ['skin', 'leather', 'door', 'wood', 'iron', 'void'], elbowR: ['skin', 'leather'],
-      legL: ['breeches'], legR: ['breeches'], kneeL: ['boot', 'iron'], kneeR: ['boot', 'iron'],
+      head: ['skin', 'eye', 'dark', 'beard', 'cap', 'brass'], neck: ['skin'], chest: ['skin', 'vest'], spin: ['skin', 'vest', 'sash', 'trousers'],
+      armL: ['skin'], armR: ['skin'], elbowL: ['skin', 'door', 'char', 'iron', 'brass', 'rope', 'burn'], elbowR: ['skin'],
+      legL: ['trousers'], legR: ['trousers'], kneeL: ['trousers', 'boots'], kneeR: ['trousers', 'boots'],
     }),
     softJoints: joints, weapon: null, eyes: null, anim: { ...crewAnim, walk: { twist: 0.12, roll: 0.1, headNod: 0.05, elbow: 0.3, drag: 0 } },
     guardArm: { armL: [-0.2, 0, -0.2], elbowL: [-0.02, 0, 0] },   // guarding: the door upright, square before him (the x angles down his arm sum to ~0)
   };
 
-  // The Roof Rat (tools/blender/roof_rat.py): a violet hood with felt rat's ears, goggles, a yellow scarf, a rope tail.
+  // The Roof Rat (tools/blender/roof_rat.py): Brann's red bandana knotted behind, brass goggles, a long nose, a sailor's
+  // striped shirt under a long black coat, Brann's gold sash, a rope tail, and a sling with a live coal in its cradle.
   MODEL_DEFS.roofRat = {
     faction: 'ashen', budget: 'enemy', fit: 1.0,
     proportions: { shoulderX: 0.28, torsoW: 0.17, torsoD: 0.12, armR: 0.05, legR: 0.08, headR: 0.11, handR: 0.045, footLen: 0.26 },
     posture: { chest: [0.32, 0, 0], neck: [0.2, 0, 0], head: [-0.15, 0, 0], elbowL: [-0.5, 0, 0], elbowR: [-0.4, 0, 0] },   // hunched, nose up
     materials: {
-      jacket: { tex: 'archerCanvas', tint: 0x7a52c8, decay: 0.15, double: true },
-      felt: { tex: 'archerCanvas', tint: 0xf4a0a0, decay: 0.1, double: true },
-      scarf: { tex: 'rottenCloth', tint: 0xf8c418, decay: 0.15, double: true },
-      skin: { tex: 'paleSkin', tint: 0xe8a888, decay: 0.2 },
-      glass: { tex: 'ashSoot', tint: 0x101418, decay: 0.1 },
-      brass: { tex: 'wornGilt', tint: 0xe0b050, decay: 0.2 },
-      breeches: { tex: 'rottenCloth', tint: 0x3a7a30, decay: 0.2 },
-      rags: { tex: 'archerCanvas', tint: 0xf0e4c8, decay: 0.2 },
-      rope: { tex: 'crackedLeather', tint: 0xb08a50, decay: 0.2 },
-      leather: { tex: 'crackedLeather', tint: 0x5a3418, decay: 0.3 },
-      sash: { tex: 'rottenCloth', tint: 0xd83a20, decay: 0.15, double: true },
-      stone: { tex: 'dentedSteel', tint: 0x9a9aa0, decay: 0.3 },
+      skin: CREW.skin, eye: CREW.eye, dark: CREW.dark, scarf: CREW.red, sash: CREW.sash, brass: CREW.brass, rope: CREW.rope,
+      coat: CREW.black, shirt: CREW.white, stripe: CREW.red,
+      cord: { tex: 'abbeyLinen', tint: 0xf0dca0, decay: 0, rim: 0.4 },   // the sling's cords, bright (pass 248, judges: "the sling never shows")
+      glass: { tex: 'ashSoot', tint: 0x101418, decay: 0, rim: 0.5 },
+      breeches: { tex: 'abbeyLinen', tint: 0x2a7a34, decay: 0 },
+      rags: { tex: 'archerCanvas', tint: 0x9a7a58, decay: 0.2 },
+      leather: { tex: 'crackedLeather', tint: 0x9a6a34, decay: 0.1 },   // the pouch, light tan against his black coat
+      burn: { glow: 0xff6a20 },
     },
     body: noBody,
     parts: baked('roofrat', {
-      spin: ['breeches', 'jacket', 'leather', 'leather.1', 'rope'], chest: ['jacket', 'scarf'], neck: ['skin'],
-      head: ['skin', 'brass', 'glass', 'jacket', 'felt'], armL: ['jacket', 'sash', 'sash.1'], armR: ['jacket'], elbowL: ['jacket'], elbowR: ['jacket'],
-      legL: ['breeches'], legR: ['breeches'], kneeL: ['rags'], kneeR: ['rags'], weapon: ['rope', 'leather', 'stone'],
+      head: ['skin', 'eye', 'dark', 'scarf', 'glass', 'brass'], neck: ['skin'], chest: ['coat', 'shirt', 'stripe'], spin: ['coat', 'shirt', 'sash', 'rope', 'breeches'],
+      armL: ['coat'], armR: ['coat'], elbowL: ['coat', 'skin'], elbowR: ['coat', 'skin'],
+      legL: ['breeches'], legR: ['breeches'], kneeL: ['breeches', 'rags'], kneeR: ['breeches', 'rags'], weapon: ['cord', 'leather', 'burn'],
     }),
     softJoints: joints, weapon: null, eyes: null, anim: crewAnim,
+    skirt: { from: 0.88, to: 0.44, take: 0.85, width: 0.1 },   // the coat's tails move as cloth over his thighs (bodykit, pass 239)
   };
 
   // ---- key poses (js/data/attack-poses.js format) -----------------------------------------------------------------------
@@ -202,14 +208,15 @@
     ],
   };
   const ROOF_RAT = {
-    id: 'roofRat', model: 'roofRat', name: 'Roof Rat', description: 'A sling-thrower of the Captain\'s crew. Runs when you close in, then slings again. Corner him.',
+    id: 'roofRat', model: 'roofRat', name: 'Roof Rat', description: 'A sling-thrower of the Captain\'s crew. Slings live coals from the roofs; runs when you close in. Corner him.',
     scale: 0.86, bulk: 0.8, radius: 0.34, color: 0x7a52c8, weapon: 'none', idle: 'twitch', autoLock: false,
     hp: 70, poise: 22, speed: 3.4, turnRate: 6, trackRate: 2.6, approach: 0, kite: 0.7,
     cooldown: [0.9, 1.8], flinchTime: 0.26, staggerTime: 1.0, parriedTime: 1.5,
     flee: { reach: 3.2, time: 1.4, rest: 3.5, speed: 1.25 },
     attacks: [
-      { id: 'slingShot', name: 'Sling Stone', anim: 'draw', pose: 'slingWhirl', tracking: { rate: 2.6, commit: 0.8 },
-        projectile: { speed: 20, gravity: 7, size: 0.1, look: 'rock' }, minRange: 3.5, range: 22,
+      { id: 'slingShot', name: 'Hot Coal',   // (pass 248) a live coal from the burning roofs, not a stone: Corvel burning
+        anim: 'draw', pose: 'slingWhirl', tracking: { rate: 2.6, commit: 0.8 },
+        projectile: { speed: 20, gravity: 7, size: 0.1, look: 'coal' }, minRange: 3.5, range: 22,
         hits: [{ startup: 1.0, active: 0.1, follow: 0.12 }], recovery: 0.55, damage: 14, poise: 18, knock: 3, lunge: 0,
         box: { w: 0.4, h: 0.4, d: 0.4, fwd: 0.5, y: 1.5 } },
       { id: 'ratKick', name: 'Kick', anim: 'kick', pose: 'enemyKick', tracking: { rate: 3, commit: 0.7 }, markers: glint,
