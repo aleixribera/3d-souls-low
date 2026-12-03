@@ -12,11 +12,13 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Corvel redrawn whole, a harbour town (264, pass 1 of 2): 2 checkpoints, cameras fitted per arena; map
   judges met; frames SQUARES 0/3, RESKIN 1/3 (middles, well square, wharf: BACKLOG).
 - S4 left (Aleix's notes first): Corvel pass 2; glitch sweep; Gull Rock dune, landing (BACKLOG);
-  judges; popup. Then S5 waits on Aleix (no time limit).
+  judges; popup. Then S5 waits on Aleix.
 - S4b: Brann re-skinned (231, 3/3). Bell Warden monk cut (239, `wip/pass-239`, BACKLOG); bronze warden stays.
   Antlered Hunger (257, v7.278.0, 3/3). Big Bertil (261, v7.284.0; boss bar on a plate). 10 to go.
+- Menu stalls (267, Aleix, pass 1 of 2, v7.286.0): built once, switches 10-40 ms; open: fresh desktop browser's
+  first lobby frame ~100 ms (GPU), `audio.init` (BACKLOG Menus).
 - Rush track stopped at R5 (pass 219): R5 waits on S4, R6 after it; bug fixes only.
-- PLAN Now 2 (speed branch, PR #15) waits on the Fedora laptop (offline, needs its display).
+- PLAN Now 2 (speed branch, PR #15) waits on the Fedora laptop (needs its display).
 - PLAN Now 4 (the phone): awaiting Aleix on his iPhone; then `node tools/devices.cjs` (60 fps on Normal).
 
 ## Works
@@ -32,14 +34,14 @@ Working note (`.claude/iterate.md`). Cap 8,000.
   the in-page `model` filter, `Shover`, `Bowman`, `Wisp`, `Ultra performance` and
   validation at load.
 - Skilled bot (189): `tools/skilled-bot.cjs`, `rush-curve.cjs replay`.
-- A kit grows the bosses' bars, a step a fight (pass 191, 192), and its blows late in a run (193): `CONFIG.endless.mightHealth`/`mightStep`/`mightCap`/`mightLate`, `rushGrowth`, `rushBlows`; `tests/rush-flow.cjs`.
+- A kit grows the bosses' bars a step a fight (191, 192), its blows late in a run (193): `CONFIG.endless.might*`, `rushGrowth`, `rushBlows`; `tests/rush-flow.cjs`.
 - Fair to the player (pass 209): `windupRate` parry lead, `pressRefused`, `landedOn`; `tests/fair-to-player.cjs`.
 - What a run shows (213): `#pHeld`, weekly `placeOf`/`pin`, `spread`; `tests/run-shows.cjs`, in-page `held abilities`
 - Pace: `CONFIG.pace`, `CONFIG.enemy.press`/`bossDamage`, `rushPace`; `tests/boss-pace.cjs`, `rush-flow.cjs`;
   `tools/rush-curve.cjs bosses|runs|pairs` (`SKILLED=1`, `KIT=`, `SPLIT=1`; header);
   `CONFIG.endless.mightBlows`; `tools/story-curve.cjs` (`SKILLED=1`, `FOES=1`). Balance: `docs/balance/README.md`.
 - Bosses fight the group (v7.35.0): `CONFIG.aggro`, `bossTarget`; `tests/boss-attention.cjs`.
-- Menus (216, 222): `MENU_SCENES` by id, `propModel`; in-page `Menus:`, `tools/menu-path.cjs`, `menu-frames.cjs`.
+- Menus (216, 222, 267): `MENU_SCENES` by id; in-page `Menus:`; `tools/menu-path.cjs`, `menu-frames`, `menu-perf`.
 - Boss Rush (pass 65-73): `calling`, `offerAbilities`, `RUSH`, `CONFIG.endless`, `rushHealth`, `pickHold`
   (`js/lobby-sim.js`); `tests/calling.cjs`, `calling-browser.cjs`, `rush-alone-browser.cjs` (CI smoke since pass 184). Weekly: `tests/weekly.cjs`.
 - Old Story (30-82, off the title 262): Practice, Test Grounds; in-page `Story`, `Church`, `Story road:`.
@@ -49,7 +51,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
   `tests/crates.cjs`. Plain commons' touches (pass 109): `js/ability-touch.js`; in-page `plain commons`. Blade commons (pass 112): `js/common-fx.js`; `tests/blade-commons.cjs`, in-page `blade commons`. Guard commons (114, 117): `tests/guard-commons.cjs`, `mirror-shard.cjs`.
 - The Finishing Blow (pass 100-103, `js/finisher.js`, `js/finisher-fx.js`): the 3rd counter; its look ink (pass 171,
   Aleix's pick, `ANIM_SETTINGS.finisherFx`); in-page `its look`.
-- Summons (141-147): `js/summon-beasts.js` (hound, fox), `summon-lantern.js`, `summon-figures.js` (archer, ronin, puppet), `summon-birds.js`, `summon-crows.js`, `summon-brutes.js` (bear, mantis), `summon-coil.js`; `tests/summons-{one,two,three}.cjs`, in-page `summons`; clips `tools/ability-clips.cjs summons|summons2|summons3`, `tools/summon-closeups.cjs`.
+- Summons (141-147): `js/summon-*.js`; `tests/summons-{one,two,three}.cjs`, in-page `summons`; clips `tools/ability-clips.cjs summons|summons2|summons3`, `tools/summon-closeups.cjs`.
 - Legendaries I, II (151, 154): `tests/legendaries-{one,two}.cjs`, in-page `legendaries one|two`, clips `legends1|2`.
 - Ultimates I-III (156-158): `tests/ultimates-{one,two,three}.cjs`, in-page `ultimates`, clips `ults1|2|3`.
 - Art style: cel by default (pass 155), `?style=classic|dark|paint`; `js/style-lab.js`, `sceneDepth` on Normal
