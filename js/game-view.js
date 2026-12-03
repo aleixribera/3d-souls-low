@@ -175,6 +175,35 @@ Object.assign(Game, {
     for (const g of world.gates) if (!g.open) f = Math.min(f, segBox3(x, y, z, dx, dy, dz, g.box, m));
     return f;
   },
+  // (pass 227) Keep the player in view: the camera swings round, toward the clear side, while a big body (a boss) stands
+  // on the boom between it and the player, or a wall cuts the boom short (a reader saw the camera behind Aldric's
+  // cloak, and pressed on the player's back at a wall). Unlocked it turns the yaw (`clear.rate` rad/s at full); locked,
+  // it changes the side the lock rests on (CONFIG.lock.side), so the lock's own swing carries it there.
+  clearView(dt, dist, boomAt) {
+    const C = CONFIG.camera.clear, c = this.cam, p = this.player, lock = this.lock;
+    if (!lock && this.mouseHold > 0) return;   // the player is turning it: theirs
+    const fx = Math.sin(c.yaw), fz = Math.cos(c.yaw), t = boomAt(c.yaw), reach = dist * t;
+    let push = 0;
+    for (const e of this.enemies) {
+      if (e === lock || !e.alive() || e.height < C.minHeight) continue;
+      const rx = e.x - p.x, rz = e.z - p.z, back = -(rx * fx + rz * fz), lat = rx * fz - rz * fx, r = (e.bodyRadius ?? e.radius) + C.margin;
+      if (back > 0 && back < reach + r && Math.abs(lat) < r) push += (lat >= 0 ? 1 : -1) * (1 - 0.5 * Math.abs(lat) / r);
+    }
+    if (lock) {   // a body: the other side; a wall: the side whose boom fits further, by a clear margin (no flapping)
+      const line = Math.atan2(lock.x - p.x, lock.z - p.z), side = CONFIG.lock.side;
+      let want = c.lockSide;
+      if (Math.abs(push) > 0.3) want = push > 0 ? 1 : -1;
+      else if (t < C.wall && boomAt(line - c.lockSide * side) > boomAt(line + c.lockSide * side) + C.flip) want = -c.lockSide;
+      if (want !== c.lockSide) { c.lockSide = want; c.sideHeld = C.hold; }   // held while the lock's swing carries it over the line
+      return;
+    }
+    if (t < C.wall) {   // a wall: toward the side whose boom fits further (its back flat on one: either, the same each time)
+      let l = 0, rgt = 0;
+      for (let k = 1; k <= 3; k++) { l += boomAt(c.yaw - C.probe * k); rgt += boomAt(c.yaw + C.probe * k); }
+      push += (rgt >= l ? 1 : -1) * (C.wall - t) / C.wall;
+    }
+    c.yaw += clamp(push, -1, 1) * C.rate * dt;
+  },
   // A camera height at (x, z): above the floor there and under the roof (or walkway) over the player's head.
   camY(x, z, y, base) {
     const K = CONFIG.camera, floor = world.groundAt(x, z, y), ceil = world.ceilingAt(x, z, base + K.lookHeight);
@@ -203,7 +232,8 @@ Object.assign(Game, {
       // player has carried it `sideFlip` rad past the line.
       const line = Math.atan2(dx, dz), across = angDiff(c.yaw, line);
       if (snap || !c.lockSide) c.lockSide = across < 0 ? -1 : 1;
-      else if (across * c.lockSide < -Lk.sideFlip) c.lockSide = -c.lockSide;
+      else if (!(c.sideHeld > 0) && across * c.lockSide < -Lk.sideFlip) c.lockSide = -c.lockSide;
+      c.sideHeld = Math.max(0, (c.sideHeld || 0) - dt);   // a side clearView chose (pass 227) holds a moment
       const off = angDiff(line + c.lockSide * Lk.side, c.yaw);
       const excess = Math.sign(off) * Math.max(0, Math.abs(off) - Lk.slack);
       if (snap) c.yaw += off;
@@ -238,25 +268,29 @@ Object.assign(Game, {
     const fv = typeof finisherFx !== 'undefined' ? finisherFx.view : null, swing = fv ? fv.swing : 0;
     if (fv && fv.punch) dist *= 1 - fv.punch;
     const height = dist * (Z.heightRatio + pitch);
-    const fx = Math.sin(c.yaw + swing), fz = Math.cos(c.yaw + swing);
     // Keep the camera inside the walls and on the player's side of closed gates:
     // shorten the boom from the player until it fits.
     // (the arena's own walls: the arena kit's walls closing in are low, and the camera looks over them, js/arena-kit.js)
     const B = W.kit ? W.kit.base : W, loX = B.minX + K.wallMargin, hiX = B.maxX - K.wallMargin, limZ = B.halfZ - K.wallMargin;
-    const ox = -fx * dist, oz = -fz * dist, head = base + K.lookHeight;
-    let t = 1;
-    const fit = (from, off, lim, above) => { if (above ? from + off > lim : from + off < lim) t = Math.min(t, (lim - from) / off); };
-    if (W.solids) {   // room levels: stop short of any wall, ledge, floor, roof or closed gate, in 3D
-      const ty = this.camY(p.x + ox, p.z + oz, base + height, base);
-      t = this.boomFit(p.x, head, p.z, ox, ty - head, oz);
-    } else {
+    const head = base + K.lookHeight;
+    const boomAt = yaw => {   // the share (0..1) of the boom at this yaw that fits
+      const ox = -Math.sin(yaw) * dist, oz = -Math.cos(yaw) * dist;
+      if (W.solids) {   // room levels: stop short of any wall, ledge, floor, roof or closed gate, in 3D
+        const ty = this.camY(p.x + ox, p.z + oz, base + height, base);
+        return Math.max(0, this.boomFit(p.x, head, p.z, ox, ty - head, oz));
+      }
+      let t = 1;
+      const fit = (from, off, lim, above) => { if (above ? from + off > lim : from + off < lim) t = Math.min(t, (lim - from) / off); };
       fit(p.x, ox, hiX, true); fit(p.x, ox, loX, false); fit(p.z, oz, limZ, true); fit(p.z, oz, -limZ, false);
       for (const g of W.gates) {
         if (g.open) continue;
         if (p.x < g.x) fit(p.x, ox, g.x - K.gateMargin, true); else fit(p.x, ox, g.x + K.gateMargin, false);
       }
-    }
-    t = Math.max(0, t);
+      return Math.max(0, t);
+    };
+    if (!snap && !swing && !(fv && fv.punch)) this.clearView(dt, dist, boomAt);   // a Finishing Blow's swing keeps its own path
+    const fx = Math.sin(c.yaw + swing), fz = Math.cos(c.yaw + swing);
+    const ox = -fx * dist, oz = -fz * dist, t = boomAt(c.yaw + swing);
     const wx = p.x + ox * t, wz = p.z + oz * t;
     const want = new THREE.Vector3(wx, this.camY(wx, wz, base + height * Math.max(t, 0.5) + (1 - t) * K.closeRaise, base), wz);
     // A snap (a level start, a respawn) copies: a lerp keeps a NaN forever, so one bad frame followed the camera into

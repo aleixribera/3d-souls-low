@@ -2646,6 +2646,39 @@
     Game.setLock(null);
     expect.ok(!Game.cam.lockSide, 'letting go forgets the side');
   });
+  // Pass 227 (pass 223's reader: the camera behind Aldric's cloak, and pressed on the player at a wall).
+  test('camera keeps the player in view: it swings off a boss standing on its boom, and off a wall at its back', () => {
+    Game.startFight('varn'); sim.begin();
+    const p = Game.player, e = Game.enemies.find(x => x.isBoss()), c = Game.cam;
+    e.step = function (dt) { this.stateTime += dt; };
+    Game.setLock(null); Game.retarget = false; p.vx = p.vz = 0;
+    const chest = () => new THREE.Vector3(p.x, p.y + 1.2, p.z);
+    const hidden = () => {   // his body on the line from the camera to the player's chest
+      const a = chest().sub(c.pos), s = new THREE.Vector3(e.x - c.pos.x, e.y + e.height * 0.5 - c.pos.y, e.z - c.pos.z).dot(a) / a.lengthSq();
+      if (s <= 0 || s >= 1) return false;
+      const q = c.pos.clone().addScaledVector(a, s); return Math.hypot(q.x - e.x, q.z - e.z) < e.bodyRadius;
+    };
+    p.x = 0; p.z = 0; e.x = 0.2; e.z = -2.4; c.yaw = 0; Game.updateCamera(0, true);
+    expect.ok(hidden(), 'set up: he stands between the camera and the player');
+    let t = 0; while (hidden() && t < 3) { Game.updateCamera(STEP, false); t += STEP; }
+    expect.ok(!hidden() && t < 1.5, `the camera swings off him (${t.toFixed(2)} s)`);
+    e.x = 0; e.z = 6;   // out of the way; the player's back to the south wall
+    const B = world.kit ? world.kit.base : world;
+    p.x = 0; p.z = -B.halfZ + 1; c.yaw = 0.1; Game.updateCamera(0, true);
+    const before = c.pos.distanceTo(chest());
+    for (let i = 0; i < 180; i++) Game.updateCamera(STEP, false);
+    const after = c.pos.distanceTo(chest());
+    expect.ok(before < 2.5 && after > before + 1, `off the wall, the camera stands back from the player (${before.toFixed(2)} m, then ${after.toFixed(2)} m)`);
+    // Locked on, the camera resting on the wall's side: the lock changes side, and the swing carries it over the line.
+    const L = CONFIG.lock;
+    p.x = B.maxX - 1.5; p.z = 0; e.x = p.x; e.z = 6; Game.setLock(e); Game.retarget = false;
+    c.yaw = -L.side; c.lockSide = -1; Game.updateCamera(0, true); c.lockSide = -1; c.yaw = -L.side; Game.updateCamera(0, true);
+    const pinned = c.pos.distanceTo(chest());
+    for (let i = 0; i < 180; i++) Game.updateCamera(STEP, false);
+    const across = angDiff(c.yaw, Math.atan2(e.x - p.x, e.z - p.z));
+    expect.ok(c.lockSide === 1 && across > L.side * 0.7 && c.pos.distanceTo(chest()) > pinned + 1, `locked: it rests on the open side (side ${c.lockSide}, ${across.toFixed(2)} rad off the line; ${pinned.toFixed(2)} m, then ${c.pos.distanceTo(chest()).toFixed(2)} m)`);
+    Game.setLock(null);
+  });
   test('Lessons: the first fight is a forgiving one: the Long Hall\'s first Hollow waits longer and hits half as hard', () => {
     Game.startLevel('long-hall'); sim.begin();
     const z = Game.zones.find(z => z.id === 'zone-hollow'), e = z.actors[0], road = roadMight('long-hall', false);

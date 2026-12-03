@@ -65,6 +65,8 @@ run's blessings, Weekly and summons lines, the eyebrow labels, the run intro and
 - Cut (pass 223): the player still reads as sinking into Aldric up close (pass 223's reader, rush-clip-phone-sheet.jpg;
   two passes on it). The figure gap in `tools/rush-clip.cjs PROBE=` (`overlap`, `overBone`) puts 5-17% of frames under 0,
   run to run, mostly his arms in blows and his striding knee while the bot hugs him at bodyRadius; 1.2 m did not move it
-  past the noise. Try: his hold distance never inside body contact, or separation from his drawn figure. Same reader:
-  a full-screen red wash (0:07), the camera behind his cloak (0:04), the camera on the player at a wall (pass 223's
-  first sheet, 0:17); the round dust reads flat grey (the new look's). Other bosses' `bodyRadius`: `OPENING=<id>`.
+  past the noise. Try: his hold distance never inside body contact, or separation from his drawn figure. The round
+  dust reads flat grey (the new look's). Other bosses' `bodyRadius`: `OPENING=<id>`.
+- Found (pass 227's reader, rush-clip-phone-sheet.jpg, Aldric at phone size): his pose reads squashed into a low
+  crouch on spindly legs (0:04, 0:11); a white flash washes out both fighters (0:09, 0:13); the player stretched at an
+  odd diagonal (0:03, a roll?); an orange burst over his name and bar (0:14); the overlap above (0:19).

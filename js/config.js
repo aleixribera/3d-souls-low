@@ -32,6 +32,11 @@ const CONFIG = {
     leanRange: 11, leanAmount: 0.38, leanPullback: 1.4, leanRaise: 0.5,
     wallMargin: 0.3, gateMargin: 0.6, closeRaise: 1.6, floor: 0.6, ceilingMargin: 0.7,
     refRate: 8,           // how fast the camera's ground height follows stairs and drops (1/s)
+    // (pass 227, js/game-view.js clearView) the camera swings off a body (at least `minHeight` m tall, `margin` m past its
+    // body) standing between it and the player, and off a wall that cuts its boom below `wall` of its length (testing
+    // 1-3 `probe` rad to each side): unlocked at up to `rate` rad/s (not while the player turns it); locked, the lock rests
+    // on the other side when that side's boom fits `flip` further, held `hold` s while the camera swings over.
+    clear: { minHeight: 2.2, margin: 0.35, wall: 0.7, probe: 0.5, rate: 2.2, flip: 0.15, hold: 1.2 },
     // Camera feel (js/camera-feel.js, drawing only; the "Camera motion" option turns it off): critically damped springs
     // of stiffness `omega` (1/s). Offsets in m, rolls in rad, fov in degrees. A swing nudges forward (`swing`, heavies
     // `heavy` and dip), a roll widens and dips, a blow taken pushes away from the attacker (scaled by damage over

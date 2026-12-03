@@ -15,7 +15,8 @@
 // `inside`, the share of frames where some vertex of the boss's figure (his weapon left out: a blow passes through)
 // stands inside the player's body (a cylinder of `PROBE_R` m, default 0.3, from the shins to the shoulders), with the
 // bones it came from; `cape`, the largest swing of the boss's lowest cloak strip from plumb, to the side and out behind;
-// and `puffEdge`, the dust sprite's alpha along its border (0: no square edges).
+// and `puffEdge`, the dust sprite's alpha along its border (0: no square edges). Pass 227 adds the camera and the
+// hurt edge (`occluded`, `camClose`, `wash`, `hurtHz`, `locked`, `line`, `ev`) and the picture's `redMiddle`.
 require('../tests/low-priority.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -82,6 +83,8 @@ const out = path.resolve(process.argv[2] || 'docs/scorecard/now/rush-clip.mp4'),
       setInterval(() => { if (p.alive()) p.hp = p.maxHp; }, 50);
       const take = p.takeHit.bind(p); p.takeHit = (s, from, by) => take({ ...s, damage: Math.min(s.damage, p.hp - 1) }, from, by);
     });
+    // UNLOCK=1 (pass 227) fights without the lock-on, as a player who let it go: the camera is the player's own.
+    if (process.env.UNLOCK) await page.evaluate(() => { Game.retarget = false; setInterval(() => { if (Game.lock) Game.setLock(null); Game.retarget = false; }, 50); });
     await page.waitForTimeout(2500);
     if (process.env.PROBE) await page.evaluate(R => {
       const P = window.__probe = { frames: 0, inside: 0, byBone: {}, side: 0, out: 0, sideOver: 0, minGap: 99,
@@ -101,6 +104,8 @@ const out = path.resolve(process.argv[2] || 'docs/scorecard/now/rush-clip.mp4'),
       // drawn boss stood off his body. `hp`: his bar each second (hp / bar, open wound); `struck`: blows this browser
       // thought landed (`net`: claims sent, and the server's answers, the ones that count).
       events.on('strike', d => { if (d.attacker === Game.player && !d.blocked) P.struck++; });
+      P.start = performance.now() / 1000; P.ev = [];   // (pass 227) what happened when, beside the clip's own clock
+      { const emit = events.emit.bind(events); events.emit = (type, d) => { if (P.ev.length < 400 && !/^(step|tick|pose|sound|frame)/.test(type)) P.ev.push([+(performance.now() / 1000 - P.start).toFixed(2), type, d && d.strike ? Math.round(d.strike.damage || 0) + (d.target === Game.player ? ':me' : '') : '']); return emit(type, d); }; }
       const v = new THREE.Vector3(), boss = () => Game.enemies.find(e => e.alive() && e.isBoss && e.isBoss() && e.rig);
       let meshes = null, of = null;
       const scan = e => {   // a vertex every few of each piece of his figure (skinned: placed by his bones each frame), with its bone
@@ -156,6 +161,22 @@ const out = path.resolve(process.argv[2] || 'docs/scorecard/now/rush-clip.mp4'),
             if (t > 45) { P.tipped = (P.tipped || 0) + 1; const k = e.state + ':' + (e.attack?.id || '') + '@' + e.stateTime.toFixed(1); if (Object.keys(P.tipAt).length < 12) P.tipAt[k] = +t.toFixed(0); } }
           bp.set(px, p.y + 1.2, pz); P.camNear = Math.min(P.camNear ?? 99, +camera.position.distanceTo(bp).toFixed(2));
           if (camera.position.distanceTo(bp) < 2.5) P.camClose = (P.camClose || 0) + 1;
+          // (pass 227) What the reader of pass 223's sheet named: `occluded`, frames where his body stands on the line
+          // from the camera to the player's chest (he hides the player, the camera behind his cloak); `camClose` above;
+          // `wash`, frames where the hurt edge (the grade's uHurt) is above 0.5, and `hurtOnsets`, its rises (a flash
+          // each), with `hurtHz` the most in any one second (AGENTS.md rule 9: under 3); `locked`, frames locked on.
+          { const ax = bp.x - camera.position.x, ay = bp.y - camera.position.y, az = bp.z - camera.position.z, L2 = ax * ax + ay * ay + az * az;
+            const s = ((e.x - camera.position.x) * ax + (e.y + e.height * 0.5 - camera.position.y) * ay + (e.z - camera.position.z) * az) / L2;
+            if (s > 0 && s < 1) { const qx = camera.position.x + ax * s, qy = camera.position.y + ay * s, qz = camera.position.z + az * s;
+              if (Math.hypot(qx - e.x, qz - e.z) < (e.bodyRadius ?? e.radius) && qy > e.y && qy < e.y + e.height) { P.occluded = (P.occluded || 0) + 1; P.occRun = (P.occRun || 0) + 1; P.occMax = Math.max(P.occMax || 0, P.occRun); } else P.occRun = 0; } else P.occRun = 0; }
+          if (camera.position.distanceTo(bp) < 2.5) { P.closeRun = (P.closeRun || 0) + 1; P.closeMax = Math.max(P.closeMax || 0, P.closeRun); } else P.closeRun = 0;
+          if (Game.lock) P.locked = (P.locked || 0) + 1;
+          { const h = visuals.passes.grade.uniforms.uHurt.value, now = performance.now() / 1000; P.hurtMax = Math.max(P.hurtMax || 0, +h.toFixed(2));
+            if (h > 0.5) P.wash = (P.wash || 0) + 1;
+            if (h > (P.lastHurt || 0) + 0.15) { if (!P.rising) { P.hurtOnsets = (P.hurtOnsets || 0) + 1; (P.onsetAt = P.onsetAt || []).push(now); P.onsetAt = P.onsetAt.filter(t => now - t < 1); P.hurtHz = Math.max(P.hurtHz || 0, P.onsetAt.length); } P.rising = true; } else if (h < (P.lastHurt || 0)) P.rising = false;
+            P.lastHurt = h;
+            const G = visuals.passes.grade.uniforms, fl = G.uFlash.value, t = +(now - P.start).toFixed(2), dim = +(document.getElementById('vignette')?.style.opacity || 0);
+            if ((fl > 0.03 || h > 0.1 || dim > 0.1) && (P.line = P.line || []).length < 300) P.line.push([t, +fl.toFixed(2), G.uFlashCol.value.getHexString(), +h.toFixed(2), dim, +G.uSat.value.toFixed(2)]); }
           const cx = camera.position.x, cz = camera.position.z, front = Math.hypot(px - cx, pz - cz) < Math.hypot(e.x - cx, e.z - cz);
           if (front) P.front++;
           if (into) { P.into++; P.intoBone[into] = (P.intoBone[into] || 0) + 1; if (front) P.intoFront++; }
@@ -182,12 +203,20 @@ const out = path.resolve(process.argv[2] || 'docs/scorecard/now/rush-clip.mp4'),
     await page.waitForTimeout(seconds * 1000 / (stills + 1) + 500);
     if (process.env.PROBE) {
       const P = await page.evaluate(() => { const P = window.__probe, f = Math.max(1, P.frames); P.share = +(P.inside / f).toFixed(3);
-        P.intoShare = +(P.into / f).toFixed(3); P.frontShare = +(P.front / f).toFixed(3); P.intoFrontShare = +(P.intoFront / f).toFixed(3); P.net = window.__net; P.overlapShare = +((P.overlap || 0) / f).toFixed(3); P.nearShare = +((P.near || 0) / f).toFixed(3); return P; });
+        P.intoShare = +(P.into / f).toFixed(3); P.frontShare = +(P.front / f).toFixed(3); P.intoFrontShare = +(P.intoFront / f).toFixed(3); P.net = window.__net; P.overlapShare = +((P.overlap || 0) / f).toFixed(3); P.nearShare = +((P.near || 0) / f).toFixed(3); for (const k of ['occluded', 'camClose', 'wash', 'locked']) P[k + 'Share'] = +((P[k] || 0) / f).toFixed(3); P.occMaxS = +((P.occMax || 0) / 60).toFixed(2); P.closeMaxS = +((P.closeMax || 0) / 60).toFixed(2); return P; });
       fs.writeFileSync(process.env.PROBE, JSON.stringify(P, null, 1)); console.log('probe', JSON.stringify(P));
     }
     const video = page.video(); await context.close();
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', from.toFixed(2), '-i', await video.path(), '-t', String(seconds), '-an', '-c:v', 'libx264',
       '-pix_fmt', 'yuv420p', '-crf', '28', '-preset', 'slow', '-movflags', '+faststart', out]);
+    if (process.env.PROBE) {   // (pass 227) the picture itself: frames whose middle third (of width and height) reads washed red
+      const raw = execFileSync('ffmpeg', ['-loglevel', 'error', '-i', out, '-vf', 'fps=15,crop=iw/3:ih/3,scale=32:18', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: 1 << 28 });
+      const n = 32 * 18 * 3, frames = Math.floor(raw.length / n); let red = 0, worst = 0;
+      for (let f = 0; f < frames; f++) { let r = 0, g = 0; for (let i = f * n; i < (f + 1) * n; i += 3) { r += raw[i]; g += raw[i + 1]; }
+        const k = r / Math.max(1, g); worst = Math.max(worst, k); if (k > 2.2) red++; }
+      const P = JSON.parse(fs.readFileSync(process.env.PROBE, 'utf8')); P.redMiddle = +(red / Math.max(1, frames)).toFixed(3); P.redMiddleWorst = +worst.toFixed(2);
+      fs.writeFileSync(process.env.PROBE, JSON.stringify(P, null, 1)); console.log('picture', JSON.stringify({ redMiddle: P.redMiddle, redMiddleWorst: P.redMiddleWorst }));
+    }
     console.log('clip', out, errors.length ? 'page errors: ' + errors.join(' | ') : 'console clean');
   } finally {
     await browser.close(); try { fs.rmSync(dir, { recursive: true, force: true }); } catch {}   // a video still open must not hide the real error

@@ -656,7 +656,9 @@ void main() {
   c *= 1.0 - v * clamp(uVig + uLow * 0.35, 0.0, 1.0);
   c = mix(c, c * vec3(1.0, 0.35, 0.3), v * uLow * 0.7);
   c += (hash(vUv * uRes + fract(uTime * 7.13) * 91.7) - 0.5) * uGrain;
-  float edge = smoothstep(0.3, 1.0, length(q) / 0.8);
+  // (pass 227) The hurt edge rings the screen's own frame, whatever its shape: measured on the aspect-scaled q, a wide
+  // phone's view washed red but for a thin middle column (a reader of the phone clip saw a full-screen red wash).
+  float edge = smoothstep(0.65, 1.15, length((vUv - 0.5) * 2.0));
   c = mix(c, c * vec3(1.25, 0.3, 0.25) + vec3(0.1, 0.0, 0.0), clamp(edge * uHurt, 0.0, 1.0));
   // World of Ink: inside its circle the picture turns to ink on paper (black ink, a grey wash, paper white); ember, the
   // scarf and the boss's red tells keep their colour.
