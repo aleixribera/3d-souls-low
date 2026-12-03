@@ -321,7 +321,7 @@ void main() {
       const letters = [...M.text], widths = letters.map(l => g.measureText(l).width), total = widths.reduce((a, b) => a + b, 0) * 0.92;
       let x = -total / 2;
       letters.forEach((l, i) => {
-        const jy = (rnd() - 0.5) * S * 0.04, rot = (rnd() - 0.5) * 0.22, sc = 1 + (i === 0 ? 0.25 : (rnd() - 0.4) * 0.16);
+        const jy = (rnd() - 0.5) * S * 0.04, rot = (rnd() - 0.5) * 0.22, sc = 1 + (i === 0 ? 0.12 : (rnd() - 0.4) * 0.14);
         g.save(); g.translate(x + widths[i] * 0.46, jy); g.rotate(rot); g.scale(sc, sc);
         if (M.shadow) { g.fillStyle = M.shadow; g.fillText(l, S * 0.022, S * 0.022); }
         g.lineJoin = 'round'; g.lineWidth = M.textLineW || 18; g.strokeStyle = M.textLine || M.line; g.strokeText(l, 0, 0);

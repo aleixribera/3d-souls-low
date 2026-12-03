@@ -198,11 +198,11 @@ async function boards(browser) {
     console.log(`${D.id}: board`);
   }
   // The comparison sheet: every direction side by side, the same four moments.
-  const rows = [['wide', 'The fight'], ['close', 'Bodies'], ['hit', 'A hit'], ['ui-intro', 'Villain intro']];
+  const rows = [['wide', 'The fight'], ['close', 'Bodies'], ['hit', 'A hit'], ['ui-title', 'Title screen'], ['ui-intro', 'Villain intro']];
   const ALL = DIRECTIONS.filter(D => fs.existsSync(path.join(dirOf(D), 'ui-intro.jpg'))), F = Object.fromEntries(ALL.map(D => [D.id, frameUrls(D)]));
   await page.setContent(`<!doctype html><meta charset="utf-8"><style>*{box-sizing:border-box;margin:0}
-    body{width:1920px;height:1080px;background:#131518;color:#ececec;font:400 18px 'Segoe UI',sans-serif;padding:26px 24px;overflow:hidden}
-    .g{display:grid;grid-template-columns:96px repeat(${ALL.length},1fr);gap:10px;align-items:center}
+    body{width:1920px;height:1080px;background:#131518;color:#ececec;font:400 18px 'Segoe UI',sans-serif;padding:22px 24px;overflow:hidden}
+    .g{display:grid;grid-template-columns:110px repeat(${ALL.length},322px);gap:9px 12px;align-items:center;justify-content:center}
     .n{align-self:end;line-height:1.05;color:#fff;padding-bottom:2px}.n small{display:block;font:400 14px 'Segoe UI',sans-serif;color:#aab;margin-top:4px;text-transform:none;filter:none}
     .r{font-size:16px;color:#aab}img{display:block;width:100%;aspect-ratio:16/9}</style>
     <div class="g"><div></div>${ALL.map(D => `<div class="n"><div style="font:${FACE[D.id].replace(/\d+px/, '34px')}">${D.name}</div><small>${D.learned.split(/[;(]/)[0].trim()}</small></div>`).join('')}
