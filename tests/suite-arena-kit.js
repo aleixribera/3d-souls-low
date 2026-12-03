@@ -24,12 +24,12 @@
     expect.ok(k.starts.length === 1 && k.on[0] < 0, `the first shift warns (on ${k.on[0]})`);
     // pass 237: a floor about to burn is charred ground with glowing cracks (CONFIG.arenaKit.view.burn), then flames
     const glowing = () => scene.children.filter(m => m.isMesh && !m.isInstancedMesh && m.visible && m.material && m.material.color && m.material.color.getHex() === CONFIG.arenaKit.view.burn.ember && m.material.opacity > 0.3);
-    const flames = () => scene.children.find(m => m.isInstancedMesh && m.visible && m.material && m.material.map && m.count > 0 && m.renderOrder === 3);
+    const flames = () => arenaKitView.flames;   // by name: other effects' instanced meshes stay in the scene between tests (CI, v7.262.0)
     expect.ok(glowing().length === 2, `both warned floors glow (${glowing().length})`);
     steps(3, kept);
     expect.ok(world.hazards.length === 2, 'both ends burn after the warning');
     const burning = flames();
-    expect.ok(glowing().length === 2 && burning && burning.count >= 20, `the burning floors glow under their flames (${glowing().length}, ${burning ? burning.count : 0} flames)`);
+    expect.ok(glowing().length === 2 && burning && burning.visible && burning.count >= 20, `the burning floors glow under their flames (${glowing().length}, ${burning ? burning.count : 0} flames)`);
     // Alone (not a level), the kit burns the player: held on the west end, it falls through Player.die and the death sequence.
     p.maxHp = 100; p.hp = 20;
     for (let i = 0; i < 240 && p.alive(); i++) { p.x = p.px = -15; p.z = p.pz = 0; e.x = 14; e.z = 0; Game.update(STEP); }

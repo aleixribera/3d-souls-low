@@ -276,5 +276,5 @@ const arenaKitView = (() => {
   }
   const dummy = new THREE.Object3D(), burnCol = { fire: new THREE.Color(), hot: new THREE.Color(), c: new THREE.Color() };
   Game.renderHooks.push(render);
-  return { render, clear };
+  return { render, clear, get flames() { return flames; } };   // flames: the burning floors' InstancedMesh (tests)
 })();
