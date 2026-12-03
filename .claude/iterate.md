@@ -1,7 +1,7 @@
 # Iterate: Combat Arena 3D
 
 Model: opus, effort medium
-Skill synced: f4be5fa
+Skill synced: df0657f
 Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the game is played online).
 
 ## Vision and plan
@@ -39,7 +39,7 @@ Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the
 ## Reviews
 
 - The weekly review is the scheduled task `souls-weekly-review` (`~/.claude/scheduled-tasks/souls-weekly-review`).
-- **Mid-week** (Aleix, 2026-12-03: "the roblox game had mid-week reviews running when passes finished"): when a track
+- **Mid-week** (Aleix, 2026-12-03): when a track
   reaches its stop or runs out of items, the loop chat runs that review at once, by its `SKILL.md`, after the running
   passes of that track finish; the next pass on that track takes the plan it writes.
 
@@ -59,7 +59,7 @@ Why: in Swarm Survivors, still-frame judges passed a first minute 3 of 3 that Al
   each fixed the last reader's find and drew a new one: $23.9, 83 min, no check met, coach 230).
 - **The full panel is the reviewer's,** once a week, with new references it picks (bright, bold cel-shaded action
   games, never One Piece's own games), asking "which would you rather play?", not likeness. Passes don't run it and
-  don't keep a fixed lineup. The reviewer names its reference set here: (none yet).
+  don't keep a fixed lineup.
 - **Boss judge:** `docs/bosses/system.md` section 6 (its still checks only for what stills can show).
 - Clips: record a real run headless to `docs/scorecard/now/`. Before a pass calls a
   clip's check met, `node tools/clip-sheet.cjs <clip.mp4>` and one fresh reader with only that sheet and the question it
@@ -89,7 +89,9 @@ register it in `tools/pack-baked.cjs` and `GAME_FILES`.
 ## Ship and release
 
 - A release (AGENTS.md "Release") whenever a pass ships something players notice.
-- Don't wait on CI after your push; the next pass reads what players get with `node tools/live-check.cjs` (its `BROKEN` line is step 2's Broken).
+- Don't wait on CI after your push. A push to main refuses while main's CI is red two runs running (`tools/pre-push.cjs`,
+  the hook): that red is step 2's Broken; the fix's subject says `red CI` (why: red 3 h, v7.258-v7.260 never reached
+  players, coach 240).
 
 ## Machine
 
