@@ -6,7 +6,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Pass 207 (Story): S2, pass 1. Check: greybox by keys and touch (`tools/story-frame-check.cjs`). Met.
 - Pass 211 (Story): S3, pass 2 (208's shifts was not met: Aleix "broken"; fixed here). Met with stand-ins, cuts in
   `BACKLOG.md`; clips `docs/scorecard/now/kit-*.mp4`, sheets read fresh.
-- Story track: S1, S2, S3 met; next S2b or S4 (plan order); stops at S4.
+- Story track: S1-S3 met; S4's crew (pass 212, v7.248.0, clip `crew-fight.mp4`); next its rooms;
+  panic offline (S7).
 - Pass 206 (Rush): R1, Aleix's complaint on pass 202's blue (pass 2 of R1). Check: a before/after clip of the same Rush
   fight (`docs/scorecard/now/rush-clip-before-after.mp4`, `tools/rush-clip.cjs`): earth tones, rim 1.8 (v7.244.0).
   Awaiting Aleix's word.
@@ -23,7 +24,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
   `node tools/anim-strip.cjs boss:<attackId>`; judge prompt `docs/bosses/judge-prompt.txt`.
 - Baked figures (`js/baked/*.js`, triangle counts in each `docs/<name>-model-*.md`): wanderer, Hollow Soldier, Ashen
   Lancer, Rogue, Undead Knight, Pale Duelist, Shield Warden, Rampart Bowman, Toll Wisp, Executioner, Shover,
-  Antlered Hunger, Gargoyle, Empty Sentinel, Pillager Captain, Bell Warden, Giant Skeleton, Aldric (`burn: true`). Checked by
+  Antlered Hunger, Gargoyle, Empty Sentinel, Pillager Captain, Bell Warden, Giant Skeleton, Aldric (`burn: true`),
+  his crew (`tests/corvel-crew.cjs`). Checked by
   the in-page `model` filter, `Shover`, `Bowman`, `Wisp`, `Ultra performance` and
   validation at load.
 - Skilled bot fitted to Aleix's replay (pass 189): `tools/skilled-bot.cjs`, `rush-curve.cjs replay <run.ndjson>`.
