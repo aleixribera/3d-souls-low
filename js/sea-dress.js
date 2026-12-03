@@ -155,7 +155,7 @@ void main() {
 
   // ---- decks: piers, the jetty, the gangway --------------------------------------------------------------------------
   function decks(G, H, L, seaY) {
-    const C = H.colors, planks = [], wood = [], rope = [];
+    const C = H.colors, planks = [], wood = [], rope = [], rails = terrainFor(L).solids.filter(q => q.kind === 'rail');
     for (const D of H.decks || []) {
       const R = L.rooms.find(r => r.id === D.room), [x0, x1, z0, z1] = R.rect, y = R.y || 0, alongX = x1 - x0 > z1 - z0;
       const [a0, a1, b0, b1] = alongX ? [z0, z1, x0, x1] : [x0, x1, z0, z1];   // planks run along b, laid across a
@@ -173,11 +173,12 @@ void main() {
           wood.push({ geo: alongX ? cyl(b, my, a, 0.24, len, 8) : cyl(a, my, b, 0.24, len, 8), tint: C.pile });
       }
       for (const [x, z] of D.bollards || []) wood.push({ geo: cyl(x, y + 0.45, z, 0.22, 0.9, 10, 0.26), tint: C.bollard }, { geo: cyl(x, y + 0.92, z, 0.28, 0.08, 10), tint: C.bollard });
-      // A rope rail on posts along each 'rail' edge.
-      const edges = R.edges || {}, seg = { n: [[x0, z1], [x1, z1]], s: [[x0, z0], [x1, z0]], e: [[x1, z0], [x1, z1]], w: [[x0, z0], [x0, z1]] };
-      for (const k of Object.keys(seg)) {
-        if (edges[k] !== 'rail') continue;
-        const [[ax, az], [bx, bz]] = seg[k], n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 2.6));
+      // A rope rail on posts along each 'rail' edge, where the terrain has one: a doorway (a stair's foot, a gangway)
+      // stays open (pass 234).
+      const seg = { n: z1, s: z0, e: x1, w: x0 };
+      for (const r of rails.filter(q => q.region.src === R)) {
+        const along = r.edge === 'n' || r.edge === 's', at = seg[r.edge];
+        const [[ax, az], [bx, bz]] = along ? [[r.x0, at], [r.x1, at]] : [[at, r.z0], [at, r.z1]], n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 2.6));
         for (let i = 0; i <= n; i++) {
           const x = ax + (bx - ax) * i / n, z = az + (bz - az) * i / n;
           wood.push({ geo: cyl(x, y + 0.55, z, 0.09, 1.1, 6), tint: C.post });
@@ -297,7 +298,7 @@ void main() {
       const glow = glowSprite(0xff8a3c, 1.3, size * 1.7, 0.4, null); glow.position.set(p.x, p.y + size * 0.6, p.z); G.add(glow);
     }
     for (const [x, z] of [[0, L / 2 - 2.3], [0, 0], [0, -L * 0.3]]) { const p = at(x, 2, z); smoke.push({ x: p.x, y: p.y, z: p.z, k: 1 }); }
-    const sm = smokeMesh(smoke); sm.scale.setScalar(1); G.add(sm);
+    const sm = smokeMesh(smoke, st.def.atmosphere && st.def.atmosphere.smoke); sm.scale.setScalar(1); G.add(sm);
   }
   // The helm: a spoked wheel on a post, at the stern of the ship it stands on.
   function wheel(G, at, y, yaw, C) {

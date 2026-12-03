@@ -34,7 +34,7 @@ function qualityDraw(q, dpr) {
   return { ratio, soft: Math.min(1, q.softRatio / ratio), msaa: ratio >= VIS.denseScreen ? q.denseMsaa : q.msaa };
 }
 const ATMOSPHERE_KEYS = ['background', 'fog', 'fogDensity', 'moon', 'ambient', 'hemi', 'exposure', 'ash', 'dust', 'rim',
-  'grade', 'surface', 'shafts', 'banners', 'debris', 'sky', 'silhouettes', 'grass', 'landmark', 'embers', 'interior', 'areas'];
+  'grade', 'surface', 'shafts', 'banners', 'debris', 'sky', 'silhouettes', 'grass', 'landmark', 'embers', 'interior', 'areas', 'smoke'];
 
 // Optional look fields, checked at load (called from validateData).
 function checkVisualData(need, num) {
@@ -161,6 +161,8 @@ function checkVisualData(need, num) {
       need(S && (L.layout === 'hall' ? num(S.every) && S.every >= 4 : L.layout === 'rooms' ? S.rooms === true : false),
         `${w}: shafts need "every" (metres, at least 4) in a hall level or "rooms: true" in a room level.`);
     }
+    if ('smoke' in A) need(A.smoke && Object.keys(A.smoke).every(k => ['color', 'light', 'opacity'].includes(k)) && ['color', 'light'].every(k => !(k in A.smoke) || isCol(A.smoke[k]))
+      && (!('opacity' in A.smoke) || amount(A.smoke.opacity, 1)), `${w}: smoke takes color and light colours and an opacity (0..1), each optional.`);
     if ('banners' in A) need(Array.isArray(A.banners) && A.banners.length > 0 && A.banners.every(isCol), `${w}: banners must be a list of colours.`);
     if ('sky' in A) need(A.sky && isCol(A.sky.zenith) && isCol(A.sky.sun) && tri(A.sky.sunDir), `${w}: sky needs zenith and sun colours and sunDir [x, y, z].`);
     if ('silhouettes' in A) need(Number.isInteger(A.silhouettes) && A.silhouettes >= 0 && A.silhouettes <= VIS.silhouettes.radii.length,
@@ -881,8 +883,8 @@ function landmarkGeometry(rnd, w, h) {
   add(new THREE.ConeGeometry(tw * 0.8, h * 0.14, 4), kw * 0.15, hill + tt + h * 0.07, -kw * 0.1, Math.PI / 4);
   return mergeGeometries(parts.map(g => g.index ? g : g.toNonIndexed()).map(g => { for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k); return g; }));
 }
-function smokeMesh(columns) {
-  const S = VIS.smoke, n = columns.length * S.puffs, pos = new Float32Array(n * 3), seed = new Float32Array(n * 4), strength = new Float32Array(n);
+function smokeMesh(columns, look) {   // look: a level's atmosphere.smoke { color, light, opacity } over VIS.smoke
+  const S = { ...VIS.smoke, ...(look || {}) }, n = columns.length * S.puffs, pos = new Float32Array(n * 3), seed = new Float32Array(n * 4), strength = new Float32Array(n);
   for (let i = 0; i < S.puffs; i++) columns.forEach((c, j) => {   // puff-major, so a shorter draw range thins every column alike
     const v = i * columns.length + j;
     pos.set([c.x, c.y, c.z], v * 3); seed.set([Math.random(), Math.random(), Math.random(), Math.random()], v * 4); strength[v] = c.k;
@@ -1597,7 +1599,7 @@ const visuals = (() => {
       }
       if (A.grass && open.length) addRoomGrass(G, d, rnd, open);
       if (A.landmark) st.landmark = addLandmark(G, A.landmark, rnd);
-      if (built.smoke && built.smoke.length) { st.smoke = smokeMesh(built.smoke); G.add(st.smoke); }
+      if (built.smoke && built.smoke.length) { st.smoke = smokeMesh(built.smoke, A.smoke); G.add(st.smoke); }
       if (pools.length) { const m = poolMesh(pools); G.add(m); st.glows.push(m); }
       st.lights = built.lightPool || []; st.pooled = !!built.lightPool;   // the lights quality.lights limits: the pool, or every light of an unculled level
       if (!built.lightPool) G.traverse(o => { if (o.isPointLight) st.lights.push(o); });

@@ -1,9 +1,10 @@
-cv-street: won by the bot in 6 s, 58 fps median, 27 at the 95th percentile
-cv-market: won by the bot in 16 s, 60 fps median, 30 at the 95th percentile
-cv-roofs: SETTLED by script in 91 s, 60 fps median, 56 at the 95th percentile
-cv-ambush: won by the bot in 44 s, 60 fps median, 56 at the 95th percentile
-cv-fountain: won by the bot in 27 s, 60 fps median, 53 at the 95th percentile
-cv-church: won by the bot in 24 s, 60 fps median, 58 at the 95th percentile
+cv-street: won by the bot in 13 s, 60 fps median, 58 at the 95th percentile
+cv-market: won by the bot in 12 s, 60 fps median, 58 at the 95th percentile
+cv-roofs: won by the bot in 42 s, 60 fps median, 58 at the 95th percentile
+cv-ambush: won by the bot in 35 s, 60 fps median, 58 at the 95th percentile
+cv-fountain: won by the bot in 33 s, 60 fps median, 58 at the 95th percentile
+cv-church: won by the bot in 68 s, 60 fps median, 58 at the 95th percentile
+cv-loot: won by the bot in 11 s, 60 fps median, 58 at the 95th percentile
 cv-captain: SETTLED by script in 300 s, 60 fps median, 58 at the 95th percentile
-deaths 5
-result C 493 s 739 damage
+result C, 513 s, 660 damage
+deaths on the way: 4

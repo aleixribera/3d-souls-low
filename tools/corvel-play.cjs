@@ -3,9 +3,9 @@
 //   desktop (1280x720, keyboard): the Story menu by Enter, the opening watched, a barrel kicked by walking into it (W),
 //     then every fight in the level's order fought for real by the test bot driving the player's hands (deaths allowed:
 //     a death returns to the checkpoint and the bot fights on; a fight not won in its time is settled by script and
-//     said so), his entrance, the Captain, Gemini's scene, the result closed by Enter, down the harbour stair (W) to the
-//     jetty, along your ship's deck (W) onto her helm, the chart (Down twice to Hushfall, Enter), the sail out, Hushfall.
-//     Recorded: docs/scorecard/now/corvel-run.mp4 (the whole run) and corvel-clip.mp4 (15 s of his fight); a frame per
+//     said so), down the harbour stair (W) to the wharf and his entrance, the Captain, Gemini's scene, the result closed
+//     by Enter, up the gangway (W) onto your ship, along her deck (W) onto her helm, the chart (Down twice to Hushfall, Enter), the sail out, Hushfall.
+//     Recorded: docs/scorecard/now/corvel-run.mp4 (the whole run) and corvel-clip.mp4 (15 s of his fight from its first moment); a frame per
 //     fight (corvel-<zone>.jpg), the opening, the result, the ship, the chart and the sail; the frame rate in each fight.
 //   phone (844x390, an iPhone held sideways, touch): Begin tapped, the opening skipped by tap, the stick walking into a
 //     barrel, the attack button striking a Torchboy, the result's button tapped, the stick onto the helm, Hushfall and Set sail
@@ -30,7 +30,8 @@ const only = (args.find(a => a.startsWith('--fight=')) || '').slice(8).split(','
 const FIGHTS = [
   ['cv-street', 36, 0, 0, Math.PI / 2, 60], ['cv-market', 54, 0, 0, Math.PI / 2, 75], ['cv-roofs', 64, 25, 4, -Math.PI / 2, 90],
   ['cv-ambush', 21, 24.5, 4, -Math.PI / 2, 90], ['cv-fountain', 18, 48.5, 8, 0, 75], ['cv-church', 78, 62, 12, Math.PI / 2, 100],
-  ['cv-captain', 121, 62, 12, Math.PI / 2, 300, [128, 62]],   // his entrance on the way in, then into his square
+  ['cv-loot', 121, 62, 12, Math.PI / 2, 75, [128, 62]],   // into the yard: it wakes as you walk in
+  ['cv-captain', 213, 62, 3, Math.PI / 2, 300, [216, 56]],   // walked down the harbour stair by W first (his entrance), then the bot
 ];
 
 (async () => {
@@ -114,8 +115,19 @@ const FIGHTS = [
     const report = [];
     for (const [id, x, z, y, yaw, limit, then] of FIGHTS) {
       await page.evaluate(id => { window.__corvelZone = id; window.__corvel.frames = []; window.__corvel.measure = true; }, id);
-      if (id === 'cv-captain') marks.captain = (Date.now() - t0) / 1000;
-      await put(page, x, z, y, yaw);
+      if (id === 'cv-captain') {   // the keys again: down the harbour stair onto the wharf, his entrance on the way
+        await page.evaluate(() => { Game.moveInput = window.__corvel.move; Game.player.ctl = input; });
+        await put(page, 180, 62, 12, Math.PI / 2); await page.waitForTimeout(400); await shot('stair');
+        await walk(7000);
+        const seen = await page.evaluate(() => storyCutscene.id === 'cv-captain' || storyCutscene.seen('cv-captain'));
+        await page.waitForFunction(() => !storyCutscene.active, null, { timeout: 10000 });
+        await page.evaluate(() => { Game.cam.yaw = Math.PI / 2; Game.updateCamera(0, true); });   // the cutscene leaves the camera where it was: face on down
+        await walk(1500);
+        const down = await page.evaluate(() => ({ x: Game.player.x, y: Game.player.y }));
+        step(down.x > 210 && Math.abs(down.y - 3) < 0.6 && seen, `walking (W) down the harbour stair onto the wharf, his entrance on the way (x ${down.x.toFixed(1)}, y ${down.y.toFixed(1)}, entrance ${seen})`);
+        await page.evaluate(() => { const c = window.__corvel; Game.moveInput = () => { const p = Game.player; if (p.ctl !== c.brain.hands) p.ctl = c.brain.hands; return c.brain.think(CONFIG.step, p, Game.enemies.filter(e => e.alive() && !e.figure && e.zone === window.__corvelZone), [], projectiles.live(), null).mv; }; Game.player.ctl = c.brain.hands; });
+        marks.captain = (Date.now() - t0) / 1000;
+      } else await put(page, x, z, y, yaw);
       const t = Date.now(); let won = false, shotTaken = false;
       while (fought(id) && (Date.now() - t) / 1000 < limit) {
         await page.waitForTimeout(500);
@@ -146,10 +158,10 @@ const FIGHTS = [
     await shot('result');
     await page.keyboard.press('Enter');
     step(await page.evaluate(() => !storyResult.open && storyRun.run.resultSeen), 'Enter closes it; the way to the ship is open');
-    await put(page, 180, 62, 12, Math.PI / 2); await page.waitForTimeout(400); await shot('ship');
-    await walk(8000);
-    const down = await page.evaluate(() => ({ x: Game.player.x, y: Game.player.y }));
-    step(down.x > 208 && Math.abs(down.y - 3) < 0.6, `walking (W) down the harbour stair to the jetty (x ${down.x.toFixed(1)}, y ${down.y.toFixed(1)})`);
+    await put(page, 222, 58, 3, 0); await page.waitForTimeout(400); await shot('ship');
+    await walk(2500);
+    const up = await page.evaluate(() => ({ z: Game.player.z, y: Game.player.y }));
+    step(up.z > 66 && Math.abs(up.y - 3) < 0.6, `walking (W) up the gangway onto your ship (z ${up.z.toFixed(1)}, y ${up.y.toFixed(1)})`);
     await put(page, 219, 69, 3, -Math.PI / 2);
     await walk(1500);
     await page.waitForFunction(() => storyChart.open, null, { timeout: 5000 }).catch(() => {});
@@ -168,7 +180,7 @@ const FIGHTS = [
     const video = page.video(); await ctx.close();
     const raw = await video.path(), run = path.join(out, 'corvel-run.mp4'), clip = path.join(out, 'corvel-clip.mp4');
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', raw, '-vf', 'setpts=PTS/4,scale=960:-2', '-an', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '30', '-preset', 'slow', '-movflags', '+faststart', run]);
-    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(Math.max(0, marks.captain + 6).toFixed(1)), '-i', raw, '-t', '15', '-an', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '28', '-preset', 'slow', '-movflags', '+faststart', clip]);
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(Math.max(0, marks.captain + 0.5).toFixed(1)), '-i', raw, '-t', '15', '-an', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '28', '-preset', 'slow', '-movflags', '+faststart', clip]);
     fs.rmSync(vdir, { recursive: true, force: true });
     console.log(`  the run at 4x: ${run}; his fight: ${clip}`);
     fs.writeFileSync(path.join(out, 'corvel-play.txt'), report.join('\n') + `\ndeaths ${deaths}\nresult ${res.rank} ${res.time.toFixed(0)} s ${Math.round(res.damage)} damage\n`);
@@ -190,7 +202,10 @@ const FIGHTS = [
     const hp1 = await page.evaluate(() => Game.zones[0].actors[0].hp);
     step(hp1 < hp0, `the attack button strikes a Torchboy (${hp0} -> ${hp1})`);
     await shot('phone-fight');
-    for (const [id] of FIGHTS) { await page.evaluate(id => { const z = Game.zones.find(q => q.id === id), c = z.checkpoint; Game.player.x = c.x; Game.player.z = c.z; }, id); await settle(page, id); await page.waitForTimeout(150); }
+    for (const [id, , , y] of FIGHTS) {   // each fight's checkpoint, standing on its floor
+      const c = await page.evaluate(id => Game.zones.find(q => q.id === id).checkpoint, id);
+      await put(page, c.x, c.z, y, c.yaw); await settle(page, id); await page.waitForTimeout(150);
+    }
     await page.waitForFunction(() => storyCutscene.active || storyResult.open, null, { timeout: 15000 });
     if (await page.evaluate(() => storyCutscene.active)) { await shot('phone-gemini'); await page.waitForFunction(() => !storyCutscene.active, null, { timeout: 15000 }); }
     await page.waitForFunction(() => storyResult.open, null, { timeout: 15000 });

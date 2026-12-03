@@ -47,9 +47,18 @@
     expect.ok(Game.level.atmosphere.background === 0x8ec4f0 && Game.level.bonfires.length === 0, 'a noon sky (look C), no bonfires');
     const ids = Game.enemies.map(e => e.def.id), n = id => ids.filter(i => i === id).length;
     expect.ok(n('torchboy') >= 12 && n('pillagerBrute') === 2 && n('roofRat') >= 3 && n('pillagerCaptain') === 1,
-      `his crew holds the town (${n('torchboy')} Torchboys, ${n('pillagerBrute')} Brutes, ${n('roofRat')} Roof Rats) and he waits at the top`);
+      `his crew holds the town (${n('torchboy')} Torchboys, ${n('pillagerBrute')} Brutes, ${n('roofRat')} Roof Rats) and he waits on the wharf`);
+    const cap = Game.enemies.find(e => e.def.id === 'pillagerCaptain'), wharf = L().rooms.find(r => r.id === 'wharf');
+    expect.ok(cap.y === 3 && cap.x > wharf.rect[0] && cap.x < wharf.rect[1] && cap.z > wharf.rect[2] && cap.z < wharf.rect[3] && wharf.open,
+      `the Captain waits out in the open, on the wharf by the water (${cap.x}, ${cap.y}, ${cap.z})`);
+    // Aleix: "don't spam them randomly": no three foes of a zone standing in a line, each on its own reason.
+    for (const g of L().gated) {
+      const s = g.enemies.map(m => m.spawn);
+      const line = s.some((a, i) => s.some((b, j) => j > i && s.some((c, k) => k > j && Math.abs((b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x)) < 4)));
+      expect.ok(!line && typeof g.why === 'string', `zone ${g.id}: its foes placed for a reason, not in a row (${g.why})`);
+    }
     expect.ok(!ids.some(i => ['hollow', 'lancer', 'duelist', 'warden', 'knight', 'bowman'].includes(i)), 'none of the old Story\'s foes');
-    expect.ok(Game.zones.length === 7 && L().gated.every(g => g.checkpoint), 'seven fights, each a checkpoint');
+    expect.ok(Game.zones.length === 8 && L().gated.every(g => g.checkpoint), 'eight fights, each a checkpoint');
     sim.until(() => !storyCutscene.active, 10);
     expect.ok(Game.player.x < 10 && Game.player.y < 0.5, 'control back at the lower gate');
   }));
@@ -126,20 +135,25 @@
     expect.ok(brute && brute.alive() && !brute.in('unaware'), 'the Brute is up and coming');
   }));
 
-  test('Corvel: at half the Captain the square burns; Gemini watches him fall; the result; the helm, the chart, the sail out', () => aside(() => {
+  test('Corvel: at half the Captain the wharf burns; Gemini watches him fall; the result; the helm, the chart, the sail out', () => aside(() => {
     start();
-    for (const id of ['cv-street', 'cv-market', 'cv-roofs', 'cv-ambush', 'cv-fountain', 'cv-church']) win(id);
-    expect.ok(storyRun.run.checkpoint === 'cv-church' && storyRun.data.checkpoint === 'cv-church', 'every won fight saves');
-    sim.place(120, 62, 12);
-    sim.step(2);
-    expect.ok(storyCutscene.active && storyCutscene.id === 'cv-captain', 'his entrance plays on the way into his square');
+    for (const id of ['cv-street', 'cv-market', 'cv-roofs', 'cv-ambush', 'cv-fountain', 'cv-church', 'cv-loot']) win(id);
+    expect.ok(storyRun.run.checkpoint === 'cv-loot' && storyRun.data.checkpoint === 'cv-loot', 'every won fight saves');
+    // Down the harbour stair: a floor all the way to the wharf.
+    for (const [x, z, y] of [[188, 62, 11.25], [198, 62, 7.5], [212, 62, 3], [228, 40, 3]])
+      expect.ok(Math.abs(world.floorY(x, z, y + 1) - y) < 1.2, `a floor at (${x}, ${z}): ${world.floorY(x, z, y + 1)}`);
+    sim.place(196, 62, 8);
+    sim.move(1, 0); const walked = sim.until(() => storyCutscene.active, 8) >= 0; sim.move(null);
+    expect.ok(walked && storyCutscene.active && storyCutscene.id === 'cv-captain', `his entrance plays as you walk down to the foot of the harbour stair (${Game.player.x.toFixed(1)})`);
     sim.until(() => !storyCutscene.active, 5);
+    const onto = sim.until(() => { const p = Game.player; p.hp = p.maxHp; sim.move(216 - p.x, 60 - p.z); return Math.hypot(216 - p.x, 60 - p.z) < 0.5; }, 4) >= 0; sim.move(null);
+    expect.ok(onto && Math.abs(Game.player.y - 3) < 0.2, `and on onto the wharf's planking (${Game.player.x.toFixed(1)}, ${Game.player.y.toFixed(2)}, ${Game.player.z.toFixed(1)})`);
     const cap = Game.enemies.find(e => e.def.id === 'pillagerCaptain'), shifted = () => world.kit.starts.length;
     const was = shifted();   // the market's and the tower's (both zones won), or the tower's comes on the next step
-    sim.place(128, 54, 12);
+    sim.place(214, 40, 3);
     for (let i = 0; i < 600 && arenaKit.bossHealth(Game.enemies) > 0.45; i++) { if (cap.state !== ES.PHASE) cap.hp = Math.max(1, cap.hp - cap.def.hp * 0.02); Game.player.hp = Game.player.maxHp; Game.update(STEP); }
     live(3);
-    expect.ok(shifted() === 3 && hazard('square-middle'), `at half his health the middle of the square burns (${arenaKit.bossHealth(Game.enemies).toFixed(2)}, shifts ${was} -> ${shifted()})`);
+    expect.ok(shifted() === 3 && hazard('wharf-middle'), `at half his health the middle of the wharf burns (${arenaKit.bossHealth(Game.enemies).toFixed(2)}, shifts ${was} -> ${shifted()})`);
     win('cv-captain');
     expect.ok(sim.until(() => storyCutscene.active, R.resultDelay + 1) >= 0 && storyCutscene.id === 'cv-gemini', 'when he falls, Gemini\'s scene plays');
     expect.ok(Game.enemies.some(e => e.def.id === 'vesper' && e.figure), 'and she stands in the gate');
@@ -147,9 +161,9 @@
     expect.ok(!Game.enemies.some(e => e.figure), 'gone when it ends');
     expect.ok(sim.until(() => storyResult.open, 2) >= 0, 'then the result');
     document.querySelector('#storyResult .ui-primary').click();
-    // Down the harbour stair, along the jetty, up the gangway: the ship's deck is walkable all the way to her helm.
+    // Across the wharf, up the gangway: the ship's deck is walkable all the way to her helm.
     const H = L().story.helm;
-    for (const [x, z, y] of [[188, 62, 11.25], [198, 62, 7.5], [222, 61, 3], [222, 65.5, 3], [222, 69, 3]])
+    for (const [x, z, y] of [[222, 61, 3], [222, 65.5, 3], [222, 69, 3]])
       expect.ok(Math.abs(world.floorY(x, z, y + 1) - y) < 1.2, `a floor at (${x}, ${z}): ${world.floorY(x, z, y + 1)}`);
     expect.ok(!storyChart.open, 'no chart before the helm');
     sim.place(H.at[0], H.at[1], 3); sim.step(2);

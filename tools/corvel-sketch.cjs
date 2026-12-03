@@ -2,9 +2,10 @@
 // Corvel sketched whole (PLAN S4, "each island sketched whole first, fights placed in it"): the island as one place,
 // from the game itself, headless Edge on Normal.
 //   map: a top-down frame of the whole town with the way across it drawn on (quay, streets, market, the hill, the
-//     Captain's court, the cliff road, your ship), each fight's ground and its number in the order you meet them.
+//     loot yard, the cliff road, the wharf, your ship), each fight's ground and its number in the order you meet them,
+//     every foe with a tick toward what it is at, and each fight's reason (its zone's `why`) in a list.
 //     docs/scorecard/now/corvel-sketch-map.jpg
-//   fly: a fly-over along that way, low over the quay, up the hill, over his court and down to your ship (about 16 s).
+//   fly: a fly-over along that way, low over the quay, up the hill, down to the wharf and your ship (about 18 s).
 //     docs/scorecard/now/corvel-sketch-fly.mp4 (frames rendered one by one, so it is smooth on any machine)
 // Usage: node tools/browser-lock.cjs run <pass> -- node tools/corvel-sketch.cjs [map] [fly]
 require('../tests/low-priority.cjs');
@@ -20,14 +21,15 @@ const parts = process.argv.slice(2), want = p => !parts.length || parts.includes
 // The way across, in the order a player walks it: [name, x, z, y]. Fights are the level's zones (their triggers).
 const WAY = [
   ['The quay', 6, -6, 0], ['Waterfront', 40, -4, 0], ['Market', 66, 0, 0], ['Rooftops', 44, 25, 4], ['The alley', 18, 32, 4],
-  ['Fountain terrace', 15, 59, 8], ['Church', 96, 62, 12], ["The Captain's court", 136, 62, 12], ['Cliff road', 168, 62, 12],
-  ['Harbour stair', 198, 62, 7], ['Your ship', 223, 69, 3],
+  ['Fountain terrace', 15, 59, 8], ['Church', 96, 62, 12], ['Loot yard', 136, 62, 12], ['Cliff road', 168, 62, 12],
+  ['Harbour stair', 198, 62, 7], ['The wharf', 222, 50, 3], ['Your ship', 222, 69, 3],
 ];
 // Fly-over keyframes: camera from, look at (world), seconds to the next.
 const FLY = [
   [[-30, 30, -60], [30, 0, -4], 2.2], [[30, 22, -40], [60, 0, 0], 2.2], [[60, 30, -28], [40, 4, 30], 2.2],
   [[20, 36, 10], [20, 8, 58], 2.2], [[50, 44, 30], [100, 12, 62], 2.2], [[100, 46, 34], [136, 12, 62], 2.4],
-  [[150, 40, 30], [200, 4, 66], 2.2], [[196, 26, 40], [223, 4, 69], 1.6], [[204, 20, 48], [223, 4, 69], 0],
+  [[150, 40, 30], [200, 4, 60], 2.2], [[190, 26, 28], [228, 3, 46], 2.4], [[204, 16, 22], [228, 3, 52], 1.8],
+  [[214, 12, 40], [223, 4, 69], 0],
 ];
 
 (async () => {
@@ -58,7 +60,7 @@ const FLY = [
 
     if (want('map')) {
       await page.evaluate(() => { scene.fog.density = 0; });
-      await look([104, 215, 22], [104, 0, 21.4]);   // looking a hair south: east is to the right, the sea at the top
+      await look([122, 222, 22], [122, 0, 21.4]);   // looking a hair south: east is to the right, the sea at the top
       await page.waitForTimeout(900);
       await page.evaluate(([WAY]) => {
         const v = new THREE.Vector3(), W = innerWidth, H = innerHeight;
@@ -94,14 +96,21 @@ const FLY = [
         const KIND = { torchboy: ['T', '#ff9a3c'], roofRat: ['R', '#b8f070'], pillagerBrute: ['B', '#ff5a8a'] };
         for (const z of Game.zones) for (const e of z.actors) {
           const [ch, col] = KIND[e.def.id] || ['C', '#ffd45a'], [x, y] = P(e.x, e.y, e.z), r = ch === 'C' ? 13 : 8;
+          const [fx, fy] = P(e.x + Math.sin(e.yaw) * 3.2, e.y, e.z + Math.cos(e.yaw) * 3.2);   // which way it faces: at what it is doing
+          el('line', { x1: x, y1: y, x2: fx, y2: fy, stroke: '#14110d', 'stroke-width': 3.5, 'stroke-linecap': 'round' });
           el('circle', { cx: x, cy: y, r, fill: col, stroke: '#14110d', 'stroke-width': 2.5 });
           el('text', { x, y: y + 4, 'font-size': ch === 'C' ? 14 : 11, fill: '#14110d', 'text-anchor': 'middle' }, ch);
         }
-        const [bx, by] = P(104, 1.4, -52); label(bx, by - 40, "His ship, burning", 17, '#ffb08a');
+        const ship = Game.level.harbour.ships.find(s => s.burning), [bx, by] = P(ship.at[0], 1.4, ship.at[1]); label(bx, by + 6, 'His ship, burning', 17, '#ffb08a');
+        // Why each fight's foes stand where they do, by number.
+        const why = el('g', {}), rows = zones.map((z, i) => `${i + 1}  ${z.why || ''}`);
+        why.innerHTML = `<rect x="${W - 560}" y="18" width="542" height="${44 + rows.length * 22}" fill="rgba(20,17,13,0.82)"/>
+          <text x="${W - 544}" y="46" font-size="18" fill="#ffe9b8">Why they stand there</text>` +
+          rows.map((t, i) => `<text x="${W - 544}" y="${72 + i * 22}" font-size="14" fill="#fff7e6">${t.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</text>`).join('');
         // Legend.
         const lg = el('g', {});
         lg.innerHTML = `<rect x="24" y="${H - 158}" width="420" height="134" fill="rgba(20,17,13,0.82)"/>
-          <text x="40" y="${H - 106}" font-size="14" fill="#fff7e6">foes: T Torchboy, R Roof Rat, B Brute, C the Captain</text>
+          <text x="40" y="${H - 106}" font-size="14" fill="#fff7e6">foes: T Torchboy, R Roof Rat, B Brute, C the Captain; a tick: facing</text>
           <text x="40" y="${H - 132}" font-size="20" fill="#ffe9b8">Corvel, sketched whole</text>
           <polygon points="40,${H - 82} 66,${H - 82} 66,${H - 66} 40,${H - 66}" fill="rgba(214,62,40,0.35)" stroke="#d63e28" stroke-width="2"/>
           <text x="78" y="${H - 69}" font-size="15" fill="#fff7e6">a fight, in the order you meet it</text>

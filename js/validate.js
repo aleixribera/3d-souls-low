@@ -1752,6 +1752,8 @@ function validateStoryLevel(L, where, need, num) {
   const T = terrainFor(L);
   need(St.boss in ENEMY_BY_ID && L.gated.some(g => g.enemies.some(m => m.enemy === St.boss)), `${tag}: boss must name an enemy that stands in one of its zones.`);
   need(St.par && num(St.par.time) && St.par.time > 0 && num(St.par.damage) && St.par.damage > 0, `${tag}: par needs time (s) and damage, both above 0.`);
+  // A zone's `why` (pass 234): one line on why its foes stand where they do, drawn on the island's sketch map.
+  for (const g of L.gated) need(!('why' in g) || (typeof g.why === 'string' && g.why.trim().length > 0 && g.why.length <= 90), `${tag} zone "${g.id}": why is one line of at most 90 characters.`);
   for (const g of L.gated) need(g.checkpoint && num(g.checkpoint.x) && num(g.checkpoint.z) && num(g.checkpoint.yaw) && Number.isFinite(T.floorY(g.checkpoint.x, g.checkpoint.z)),
     `${tag} zone "${g.id}": every zone is a checkpoint, with x, z and yaw on a floor.`);
   need(Array.isArray(St.doors) && St.doors.length > 0, `${tag}: needs at least one door.`);
