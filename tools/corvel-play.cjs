@@ -39,8 +39,8 @@ const OLD_Z = `(${FOOT0[1]} - (Game.player.x - ${FOOT[0]}) * ${Math.sin(WA)} + (
 // Each fight: its zone, where the player walks in (x, z, floor y, facing), the most seconds the bot gets.
 const FIGHTS = [
   ['cv-street', 36, 0, 0, Math.PI / 2, 60], ['cv-market', 54, 0, 0, Math.PI / 2, 75], ['cv-roofs', 64, 25, 4, -Math.PI / 2, 90],
-  ['cv-ambush', 21, 24.5, 4, -Math.PI / 2, 90], ['cv-fountain', 18, 48.5, 8, 0, 75], ['cv-church', 72.5, 69, 12, Math.PI / 2, 100],
-  ['cv-loot', 122.6, 54, 12, Math.PI / 2 + 0.7, 75, [128, 54]],   // into the yard: it wakes as you walk in (the lane from the church since pass 244)
+  ['cv-ambush', 21, 24.5, 4, -Math.PI / 2, 90], ['cv-fountain', 18, 48.5, 8, 0, 75], ['cv-church', 62.5, 77.5, 12, 0.17, 100],   // up the stair that turns (pass 250)
+  ['cv-loot', 121, 77, 12, 2.36, 75, [129, 68]],   // into the yard: it wakes as you walk in (down the street from the church since pass 250)
   ['cv-captain', ...WF(213, 62), 3, WFy(Math.PI / 2), 300, WF(216, 56)],   // walked down the harbour stair by W first (his entrance), then the bot
 ];
 

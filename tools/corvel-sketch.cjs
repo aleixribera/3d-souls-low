@@ -21,10 +21,16 @@ const parts = process.argv.slice(2), want = p => !parts.length || parts.includes
 // The way across, in the order a player walks it: [name, x, z, y]. Fights are the level's zones (their triggers).
 const WAY = [
   ['The quay', 6, -6, 0], ['Waterfront', 40, -4, 0], ['Market', 66, 0, 0], ['Rooftops', 44, 25, 4], ['The alley', 18, 32, 4],
-  ['Fountain terrace', 15, 59, 8], ['', 38, 59.5, 8], ['', 47, 59.5, 8], ['', 55, 66, 8], ['', 62, 69, 9],
-  ['Church', 92, 70, 12], ['', 113, 61.5, 12], ['', 122, 54.5, 12], ['Loot yard', 136, 58, 12], ['', 155.4, 59.2, 12],   // (pass 244) the hill bent: up a lane north-east, out by the south-east
+  ['Fountain terrace', 15, 59, 8], ['', 38, 59.5, 8], ['Lane', 48.5, 62, 8], ['', 48.5, 71.5, 9], ['turning stair', 51, 77.5, 10], ['', 61, 77.5, 11.5],   // (pass 250) the hill re-sketched:
+  ['Church terrace, 4 m up', 64, 92, 12], ['', 88, 96, 12], ['Street', 104, 89, 12], ['', 118, 76, 12], ['Loot yard', 136, 62, 12], ['', 155.4, 59.2, 12],   // a stair that turns up to the church, a street down to the yard
   ['Cliff road', 164.6, 55.5, 12], ['', 179.1, 59.5, 12], ['Harbour stair', 191.4, 59.4, 7.5], ['The wharf', 214.2, 42.8, 3],
   ['Your ship', 219.8, 60.9, 3],   // the way east bends since pass 241; the wharf lies turned off the stair's foot
+];
+// (pass 250) The other ways: the long stair from the lane to the church square, and the lane on under the street to
+// the yard's back, barred until it is opened from the yard.
+const OTHER = [
+  ['long stair', [[48.5, 62, 8], [66, 63, 8], [79, 68, 8], [79, 86, 12], [72, 90, 12]]],
+  ['back way (opens from the yard)', [[79, 68, 8], [96, 61, 8], [104, 60, 8], [116, 60, 12], [124, 58, 12]]],
 ];
 // Fly-over keyframes: camera from, look at (world), seconds to the next.
 const FLY = [
@@ -62,9 +68,9 @@ const FLY = [
 
     if (want('map')) {
       await page.evaluate(() => { scene.fog.density = 0; });
-      await look([122, 222, 22], [122, 0, 21.4]);   // looking a hair south: east is to the right, the sea at the top
+      await look([122, 236, 40], [122, 0, 39.4]);   // (pass 250) further north: the church terrace lies north of the fountain   // looking a hair south: east is to the right, the sea at the top
       await page.waitForTimeout(900);
-      await page.evaluate(([WAY]) => {
+      await page.evaluate(([WAY, OTHER]) => {
         const v = new THREE.Vector3(), W = innerWidth, H = innerHeight;
         const P = (x, y, z) => { v.set(x, y, z).project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
         const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
@@ -93,6 +99,12 @@ const FLY = [
         el('polyline', { points: way.map(p => p.join(',')).join(' '), fill: 'none', stroke: '#14110d', 'stroke-width': 9, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
         el('polyline', { points: way.map(p => p.join(',')).join(' '), fill: 'none', stroke: '#ffd45a', 'stroke-width': 4, 'stroke-dasharray': '2 9', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
         WAY.forEach(([name], i) => { const [x, y] = way[i]; label(x, y - 24, name, 17, '#ffe9b8'); });
+        for (const [name, pts] of OTHER) {   // the other ways, thinner
+          const o = pts.map(([x, z, y]) => P(x, y, z)), d = o.map(p => p.join(',')).join(' ');
+          el('polyline', { points: d, fill: 'none', stroke: '#14110d', 'stroke-width': 6, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
+          el('polyline', { points: d, fill: 'none', stroke: '#9fe0ff', 'stroke-width': 3, 'stroke-dasharray': '2 7', 'stroke-linecap': 'round' });
+          const m = o[Math.floor(o.length / 2)]; label(m[0] + 10, m[1] + 22, name, 14, '#cdeeff');
+        }
         // Checkpoints: one per won fight.
         zones.forEach(z => { const [x, y] = P(z.checkpoint.x, world.floorY(z.checkpoint.x, z.checkpoint.z) || 0, z.checkpoint.z);
           el('rect', { x: x - 6, y: y - 6, width: 12, height: 12, fill: '#5ad1ff', stroke: '#14110d', 'stroke-width': 2.5, transform: `rotate(45 ${x} ${y})` }); });
@@ -113,15 +125,15 @@ const FLY = [
           rows.map((t, i) => `<text x="${W - 544}" y="${72 + i * 22}" font-size="14" fill="#fff7e6">${t.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</text>`).join('');
         // Legend.
         const lg = el('g', {});
-        lg.innerHTML = `<rect x="24" y="${H - 158}" width="420" height="134" fill="rgba(20,17,13,0.82)"/>
-          <text x="40" y="${H - 106}" font-size="14" fill="#fff7e6">foes: T Torchboy, R Roof Rat, B Brute, C the Captain; a tick: facing</text>
-          <text x="40" y="${H - 132}" font-size="20" fill="#ffe9b8">Corvel, sketched whole</text>
-          <polygon points="40,${H - 82} 66,${H - 82} 66,${H - 66} 40,${H - 66}" fill="rgba(214,62,40,0.35)" stroke="#d63e28" stroke-width="2"/>
-          <text x="78" y="${H - 69}" font-size="15" fill="#fff7e6">a fight, in the order you meet it</text>
-          <rect x="47" y="${H - 54}" width="10" height="10" fill="#5ad1ff" transform="rotate(45 52 ${H - 49})"/>
-          <text x="78" y="${H - 44}" font-size="15" fill="#fff7e6">checkpoint once it is won</text>`;
+        lg.innerHTML = `<rect x="24" y="18" width="420" height="134" fill="rgba(20,17,13,0.82)"/>
+          <text x="40" y="70" font-size="14" fill="#fff7e6">foes: T Torchboy, R Roof Rat, B Brute, C the Captain; a tick: facing</text>
+          <text x="40" y="44" font-size="20" fill="#ffe9b8">Corvel, sketched whole</text>
+          <polygon points="40,94 66,94 66,110 40,110" fill="rgba(214,62,40,0.35)" stroke="#d63e28" stroke-width="2"/>
+          <text x="78" y="107" font-size="15" fill="#fff7e6">a fight, in the order you meet it</text>
+          <rect x="47" y="122" width="10" height="10" fill="#5ad1ff" transform="rotate(45 52 127)"/>
+          <text x="78" y="132" font-size="15" fill="#fff7e6">checkpoint once it is won</text>`;
         document.body.appendChild(svg);
-      }, [WAY]);
+      }, [WAY, OTHER]);
       await page.screenshot({ path: path.join(out, 'corvel-sketch-map.jpg'), type: 'jpeg', quality: 86 });
       await page.evaluate(() => { document.querySelectorAll('body > svg').forEach(s => s.remove()); scene.fog.density = Game.level.atmosphere?.fogDensity ?? scene.fog.density; });
       console.log('  map: docs/scorecard/now/corvel-sketch-map.jpg');
