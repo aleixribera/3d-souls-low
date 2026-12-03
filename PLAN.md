@@ -34,8 +34,7 @@ The order of work under `VISION.md`, from the director's grillings with Aleix on
 - **AAA where it counts** (Aleix: "top tier production, AAA quality (not graphics, gameplay and mechanics wise)"): a
   check passes on how a fight, foe, boss or level plays and moves; the graphics stay simple (cel, baked light, cheap).
 - **Weapons behave** ("Weapons play a big role for enemies, make them behave correctly"): every new or changed foe and boss gets a weapon check
-  on a clip at the game's camera: the grip, the angle through the swing, the hit where the weapon is. Side strips
-  (`tools/anim-strip.cjs`) are the builder's tool, not a judge's.
+  on a clip at the game's camera: the grip, the angle through the swing, the hit where the weapon is.
 - **The loop's story is a starting point** ("if the loop thinks there are better ways, allow it to deviate"): the premise, the order, names and places change when the
   building shows something better, with a `Call:` line.
 - **No stop point:** a track out of items runs `souls-weekly-review` at once; the next pass takes the plan it writes.
@@ -44,7 +43,7 @@ The order of work under `VISION.md`, from the director's grillings with Aleix on
   - Feel and look in play are judged on 10-15 s clips, never on stills; a taste pick on frames of each option.  - Stills judge only what stills can: text size and contrast, a boss or foe reading against its arena.
   - A judge fails only what a player would notice in play, at the game's camera (Aleix: "maybe they are too strict for
     the wrong things which don't end up mattering anyways"): side strips, close-ups and the model lab are for the
-    builder, never a reason to fail (Hollis's and Oswin's mantles failed side views the game camera never shows).
+    builder, never a reason to fail (two mantles failed on side views alone).
   - A fail doesn't end the pass ("the whole redo of the pass is what the judges are adding"): each FAIL names the
     gap and its fix; the same pass fixes the named gaps and one fresh judge re-checks only those, twice at most, then
     it ships and what's left goes to `BACKLOG.md`. A new pass only for a rebuild. A block-out, turnaround or one
@@ -88,9 +87,11 @@ through every attack, the weapon check; its attacks show its island ("give each 
 each old attack re-skinned (look, name, effects; timings and hitboxes kept) where it can be, a new one where it can't
 ("try to just re-skin old attacks if possible"); its bot numbers refit. Rush takes each as it lands.
 
-**S5. The other 13 islands** (after Aleix plays S4 and gives his opinion), one boss each, sketched whole first as S4, built around its
-look, its foes each with a combat of their own ("unique enemies with unique combat", as the Captain's crew: panic,
-trample, flee), in `STORY.md`'s order, each through S4's check (no popup). Boss
+**S5. The other 13 islands** (after Aleix's opinion on S4; "I hope the next levels that get built are faster"). S4's
+last pass writes `docs/story/island-recipe.md`: the steps, tools, judge prompts and fails that built Corvel, so no
+island relearns them. Then two islands at once from it, in `STORY.md`'s order, each with one boss, sketched whole
+first, built around its look, its foes each with a combat of their own ("unique enemies with unique combat", as the
+Captain's crew: panic, trample, flee), each through S4's check (no popup); hours per island set against S4's. Boss
 tries for a new player rise from 2-4 early to 3-6 late, a skilled one's from 1-2 to 2-3.
 
 **S6. Story's abilities:** 2 or 3, hand-crafted and permanent, each won from a boss, placed where the order needs
@@ -110,8 +111,7 @@ browsers), frames, the weapon check. Waits on S4.
 
 **R6. The playtest, then the freeze** (after the last new boss reaches Rush). Fresh readers play 3 solo Rush runs as a
 skilled player and 2 as a newcomer (the bots' runs beside them, `tools/rush-curve.cjs`); a second round fixes what they
-show against the targets below. Aleix's and his friends' replays, whenever they come (`node tools/replays.cjs`), are
-bugs first in line. Also: land PR #15 (speed) when the Fedora laptop is back.
+show against the targets below. Also: land PR #15 (speed) when the Fedora laptop is back.
 
 ## Later, not now
 
