@@ -3,12 +3,13 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-- Story track: S1-S3 met; S4 paused (217). Left: judges + reader on `corvel-clip.mp4`, popup.
+- Story track: S1-S3, S7 met; S4 paused (217). Left: judges + reader on `corvel-clip.mp4`, popup.
 - Pass 221 (Story): S4a pass 1: `STORY.md` done; figures below bar (`wip/pass-221`).
 - Pass 227 (Rush, v7.255.0): camera and red wash (pass 223's reader) met; new reader finds in BACKLOG.
 - Rush track stopped at R5 (pass 219): R5 waits on S4, R6 after it; bug fixes only.
 - Pass 222 (Story): S2b style-free half met (v7.253.0): scenes by id, 4 choices, Story menu, keys/touch/pad path.
-  Waits on Aleix's look pick: look, audit, judges, reader; live party: S7.
+  Waits on Aleix's look pick.
+- Pass 226 (Story): S7 met (greybox); Corvel: BACKLOG.
 - PLAN Now 2 (speed branch, PR #15) waits on the Fedora laptop (offline; its gauntlet needs its display).
 - PLAN Now 4 (the phone): awaiting Aleix on his iPhone: play from the home screen, then `node tools/devices.cjs`
   shows his numbers against the speed line (60 fps on Normal).
@@ -52,8 +53,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Ultimates I-III (156-158): `tests/ultimates-{one,two,three}.cjs`, in-page `ultimates`, clips `ults1|2|3`.
 - Art style: cel by default (pass 155), `?style=classic|dark|paint`; `js/style-lab.js`, `sceneDepth` on Normal
   (`tools/style-cost.cjs`); `tests/style-browser.cjs`; frames `tools/now-frames.cjs cel`.
-- Story frame (pass 207): `js/story-run.js`, greybox `js/levels/story-greybox.js` (Test Grounds until
-  `CONFIG.storyRun.onTitle`, S4); in-page `Story frame`, `tools/story-frame-check.cjs` (not in CI).
+- Story frame (207): `js/story-run.js`, `js/levels/story-greybox.js`; in-page `Story frame`, `tools/story-frame-check.cjs`;
+  online (226): `story-together.cjs` in tests/ and tools/.
 - Arena kit (S3): `js/arena-kit.js`, rooms `js/levels/kit-*.js`; `tests/arena-kit*.cjs`, in-page `Arena kit`;
   `tools/kit-clip.cjs`, `tools/kit-play.cjs`. Rooms levels and Corvel (217): in-page `Corvel`, `tools/corvel-play.cjs`.
 - The player seen through what covers them (pass 218): `js/player-xray.js`, `ANIM_SETTINGS.xray`; swing weight `swingCarry`;
