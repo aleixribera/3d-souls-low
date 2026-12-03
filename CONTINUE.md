@@ -32,10 +32,11 @@ its closing check passes and the island release is live (`node tools/live-check.
   (v7.286.0), glitch sweep (v7.288.0), Big Bertil, the Antlered Hunger, the King's Blade models, two Rush smoke
   flakes hardened (7c51e740).
 - Pass 270 (Corvel pass 2 of 2: the well square, market and loot yard dressing, streets, wharf, walls, the save bug)
-  released v7.289.0; check that it went live (see Next).
+  met (judges' recheck 4/4); v7.289.0's publish was held by a red test, so v7.290.0 was cut on the green fix and is
+  live (players on v7.290.0, 2026-12-04 00:22).
 
 ## Next
-1. Check `node tools/live-check.cjs`: players should be on v7.289.0 or later. If CI or the publish is red, fix that
+1. Check `node tools/live-check.cjs`: players were on v7.290.0 at the pause. If CI or the publish is red, fix that
    first ("Fix red CI" commit).
 2. When Aleix unpauses: run S4's closing check as one pass (PLAN S4 "Check"): a full play start to finish with keys
    and touch, the weapon check, `tools/story-curve.cjs` (LEVEL=corvel and gull-rock), three fresh judges and one
