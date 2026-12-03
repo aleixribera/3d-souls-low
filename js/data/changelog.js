@@ -6,6 +6,7 @@
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.281.0', title: 'Darker, less washed out', text: 'Corvel and Gull Rock are darker and less washed out: no more white glare on sunlit walls, no milky haze over the sea, and the colours are stronger. Fires still glow.' },
   { version: 'v7.280.0', title: 'Story is now the pirate story', text: 'Story on the title now starts the pirate story: Begin at Gull Rock, then sail to Corvel. The old Ashmere story has left the menu, and its saves are gone; its levels are still in Practice. On a phone, each lesson card shows its button and that button glows, and Skip to Corvel is easier to tap.' },
   { version: 'v7.279.0', title: 'Gull Rock\'s cliff path cut into the rock', text: 'Gull Rock\'s cliff path and steps are cut into the rock, with a crag inland and boulders on the sea side. Each place has its own edges: the cove, the beach open to wet sand and surf rocks, the green, the lookout and the slip.' },
   { version: 'v7.278.0', title: 'The Antlered Hunger of Mosshorn', text: 'The Antlered Hunger is now the moss stag from its card: a bare white skull with yellow eyes, ribs down its flanks, moss on its back, and the hats of the crews it ate hung on its long antlers. Its attacks are Mosshorn\'s: the Moss Rake, the Hat Rack, the Root Stamp, the Thicket Charge, the Bellow and the Canopy Drop tear up moss and burst the floor into spores. A mushroom lights on its antlers for each move it learns. It fights as before.' },
