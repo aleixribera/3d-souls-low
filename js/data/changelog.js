@@ -6,6 +6,7 @@
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.282.0', title: 'The young pirate, to scale', text: 'Your pirate is a person\'s size now, under the doors and beside his crew, with a smaller hat that sits on his head. He holds the pot-lid flat toward the foe, his backhand turns his whole body into the cut, the cutlass shows through its own trail, and his shoes are no longer lit blue.' },
   { version: 'v7.281.0', title: 'Darker, less washed out', text: 'Corvel and Gull Rock are darker and less washed out: no more white glare on sunlit walls, no milky haze over the sea, and the colours are stronger. Fires still glow.' },
   { version: 'v7.280.0', title: 'Story is now the pirate story', text: 'Story on the title now starts the pirate story: Begin at Gull Rock, then sail to Corvel. The old Ashmere story has left the menu, and its saves are gone; its levels are still in Practice. On a phone, each lesson card shows its button and that button glows, and Skip to Corvel is easier to tap.' },
   { version: 'v7.279.0', title: 'Gull Rock\'s cliff path cut into the rock', text: 'Gull Rock\'s cliff path and steps are cut into the rock, with a crag inland and boulders on the sea side. Each place has its own edges: the cove, the beach open to wet sand and surf rocks, the green, the lookout and the slip.' },
