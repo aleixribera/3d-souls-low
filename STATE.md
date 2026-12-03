@@ -9,9 +9,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
   the young pirate (246), re-cut (253), to scale, lid to the foe (259, v7.282.0); crew re-sculpted (248, v7.273.0);
   Rat's sling; story curve in band (256); entrance, ambush, sail (252, 3/3, v7.275.0); old Story off,
   full play keys+touch (262, v7.280.0); darker (263, v7.281.0); foes harder, 4 heals (266, v7.283.0)
-- Corvel redrawn whole, a harbour town (264, pass 1 of 2): 2 checkpoints, cameras fitted per arena; map
-  judges met; frames SQUARES 0/3, RESKIN 1/3 (middles, well square, wharf: BACKLOG).
-- S4 left: Corvel pass 2; Gull Rock dune, landing (BACKLOG); judges; popup. Then S5 waits on Aleix.
+- Corvel pass 2 (270, v7.289.0): shops, uneven well square, stall fights, quay+pier; judges met; clip rest: BACKLOG.
+- S4 left: Gull Rock dune, landing (BACKLOG); judges; popup. Then S5 waits on Aleix.
   Glitch sweep met (268, v7.288.0).
 - S4b: Brann re-skinned (231, 3/3). Bell Warden monk cut (239, `wip/pass-239`, BACKLOG); bronze warden stays.
   Antlered Hunger (257, v7.278.0, 3/3). Big Bertil (261, v7.284.0; boss bar on a plate). King's Blade (269,
