@@ -8,7 +8,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Pass 227 (Rush, v7.255.0): camera and red wash (pass 223's reader) met; new reader finds in BACKLOG.
 - Rush track stopped at R5 (pass 219): R5 waits on S4, R6 after it; bug fixes only.
 - Pass 222 (Story): S2b style-free half met (v7.253.0): scenes by id, 4 choices, Story menu, keys/touch/pad path.
-  Waits on Aleix's look pick.
+  Its look half: pass 228 (Bright and Bold, Aleix's pick 56eb217e).
 - Pass 226 (Story): S7 met (greybox); Corvel: BACKLOG.
 - PLAN Now 2 (speed branch, PR #15) waits on the Fedora laptop (offline; its gauntlet needs its display).
 - PLAN Now 4 (the phone): awaiting Aleix on his iPhone: play from the home screen, then `node tools/devices.cjs`
@@ -83,5 +83,3 @@ Working note (`.claude/iterate.md`). Cap 8,000.
   PLAN Now 2's gauntlet runs headed on its display (`remote-test` says "unreachable"; ssh to both addresses times out).
 - Play the game on your iPhone from the home screen (Share, Add to Home Screen) for a few minutes of fights: the
   phone's numbers then reach the server (`node tools/devices.cjs`) and PLAN Now 4 can close against the speed line.
-- Fight the reworked bosses in Practice (all 14, the Pillager Captain to the Bell Warden) and say what feels off or
-  unfair; each one's calls are in its commits, each "awaiting Aleix" until then.
