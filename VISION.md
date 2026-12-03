@@ -28,7 +28,7 @@ side by side, and each should feel like the main event.
 - **The world** (Aleix, 2026-12-03): "less castle/souls and more pirate/one piece". The whole world feels like
   islands and pirates, but not everyone is a pirate and not every town is a pirate town: each island has its own
   style, coherent inside, varied from the next. The Souls gameplay stays; the Souls look goes (no gothic castles,
-  undead or gloom). The player is a young pirate, in both modes. Every boss gets a new look made for this world (a
+  undead or gloom). The player is a young pirate, in both modes. His coat stays brown (Aleix, 2026-12-03, on the card's blue: "Keep the current brownish color"). Every boss gets a new look made for this world (a
   new model, big almost always, only a few human-size: "bosses should be big almost always ... big bosses are cool"), and its island is built around that look. Each boss's attacks show its island, and each island's foes fight in a
   way of their own (Aleix, 2026-12-03: "give each boss attacks that represent the island and unique enemies with
   unique combat ... new attacks, but try to just re-skin old attacks if possible"): an old attack re-skinned where it
