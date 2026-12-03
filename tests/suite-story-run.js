@@ -124,6 +124,28 @@
     expect.ok(Game.screen === 'storyRunConfirm', 'New game asks before replacing the save');
   }));
 
+  // (pass 270) A zone won past the last checkpoint comes back the same way on a reload as on a death: its fighters at
+  // their posts again (before, a reload kept it won from the save while a death brought it back).
+  test('Story frame: a room won without a checkpoint comes back on a reload as on a death', () => {
+    const L = A.ALL_LEVELS.find(l => l.id === 'story-greybox'), g = L.gated.find(z => z.id === 'gb-group'), cp = g.checkpoint;
+    delete g.checkpoint;
+    try {
+      aside(() => {
+        start();
+        win('gb-pair'); win('gb-group');
+        expect.ok(storyRun.run.checkpoint === 'gb-pair' && zone('gb-group').gate.open, 'the second room won, its gate open, no checkpoint there');
+        storyRun.save();
+        expect.ok(JSON.stringify(storyRun.data.zones) === '["gb-pair"]', `the save keeps the zones won as of the checkpoint (${JSON.stringify(storyRun.data.zones)})`);
+        die();
+        const back = () => zone('gb-group').actors.filter(a => a.alive()).length;
+        const afterDeath = back();
+        storyRun.quit(); storyRun.resume();
+        expect.ok(afterDeath === 3 && back() === 3, `its three fighters back after a death (${afterDeath}) and after a reload (${back()})`);
+        expect.ok(zone('gb-pair').gate.open && !zone('gb-pair').actors.some(a => a.alive()), 'the room with the checkpoint stays won');
+      });
+    } finally { g.checkpoint = cp; }
+  });
+
   test('Story frame: a cutscene holds the world, skips only after its first viewing, and hands control back at once', () => aside(() => {
     storyRun.newGame();
     const p = Game.player, x0 = p.x, len = storyCutscene.length(A.ALL_LEVELS.find(l => l.id === R.first).story.cutscenes[0]);

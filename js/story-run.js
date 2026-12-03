@@ -23,14 +23,14 @@
 // Game.update asks `step` first each fixed step: true while a cutscene, the result or a door's fade holds the world.
 //
 // Save (version CONFIG.storyRun.saveVersion; an older one is dropped as no save, pass 262): { v, level, checkpoint: <zone id> | null, cleared: [placement keys],
-//   zones: [won zone ids], played: [cutscene ids played this visit], time, damage, done, resultSeen,
+//   zones: [zone ids won as of the last checkpoint, or all of them once the level is done], played: [cutscene ids played this visit], time, damage, done, resultSeen,
 //   best: { <level id>: { rank, time, damage } }, savedAt }. A save that is missing, unreadable or names something this
 //   build lacks is no save (New game).
 const storyRun = (() => {
   const S = () => CONFIG.storyRun;
   const levelOf = id => ALL_LEVELS.find(l => l.id === id && l.story) || null;
   let on = false, def = null;   // a Story run is being played, on this level
-  let run = null;               // this visit: { time, damage, checkpoint, played, done, doneFor, resultSeen, result }
+  let run = null;               // this visit: { time, damage, checkpoint, zones (won as of it), played, done, doneFor, resultSeen, result }
   let body = null, lastHp = 0;  // the body whose health is watched for damage taken, and its health a step ago
   let leaving = null;           // a door walked into: { door, t }
   let sailing = null;           // the sail scene playing: { door, t, len, ship, distance, offset, x, z, fwd }
@@ -80,7 +80,9 @@ const storyRun = (() => {
     if (!active() || restoring || online || draft) return false;
     data = {
       v: S().saveVersion, level: def.id, checkpoint: run.checkpoint,
-      cleared: [...Game.cleared], zones: Game.zones.filter(z => z.gate.open).map(z => z.id), played: [...run.played],
+      // (pass 270) The zones won as of the last checkpoint, not every open gate: a zone won past it comes back on a reload
+      // as it does on a death (its fighters at their posts), so a reload never skips a fight a death would not.
+      cleared: [...Game.cleared], zones: run.done ? openZones() : run.zones, played: [...run.played],
       time: run.time, damage: run.damage, done: run.done, resultSeen: run.resultSeen,
       best: data ? data.best : {}, savedAt: Date.now(),
     };
@@ -89,6 +91,7 @@ const storyRun = (() => {
   }
 
   // ---- the run --------------------------------------------------------------------------------------------------------
+  const openZones = () => Game.zones.filter(z => z.gate.open).map(z => z.id);
   function active() { return on && !!def && Game.kind === 'level' && Game.level === def; }
   function holding() { return active() && (storyCutscene.active || storyResult.open || storyChart.open || !!sailing || !!leaving); }
   // At most the frame's flasks, all of them full.
@@ -134,7 +137,7 @@ const storyRun = (() => {
     online = net; draft = practice;
     Game.story = false;
     on = true; def = L; leaving = null; body = null;
-    run = { time: 0, damage: 0, checkpoint: null, played: new Set(), done: false, doneFor: 0, resultSeen: false, result: null };
+    run = { time: 0, damage: 0, checkpoint: null, zones: [], played: new Set(), done: false, doneFor: 0, resultSeen: false, result: null };
     Game.startLevel(id);
     restoring = true;
     try {
@@ -160,7 +163,7 @@ const storyRun = (() => {
     Game.respawnEnemies();
     const cp = d.checkpoint && def.gated.find(z => z.id === d.checkpoint);
     if (cp) { Game.spawn = { ...cp.checkpoint }; Game.spawnPlayer(); }
-    Object.assign(run, { time: d.time, damage: d.damage, checkpoint: d.checkpoint, played: new Set(d.played), done: d.done, resultSeen: d.resultSeen });
+    Object.assign(run, { time: d.time, damage: d.damage, checkpoint: d.checkpoint, zones: openZones(), played: new Set(d.played), done: d.done, resultSeen: d.resultSeen });
     if (d.done) run.result = { name: def.name, time: d.time, damage: d.damage, ...storyRank(d.time, d.damage, def.story.par) };
   }
   let figures = [];   // the bodies standing in cutscenes playing, gone when each ends
@@ -228,7 +231,7 @@ const storyRun = (() => {
   function checkpoint(z) {
     if (!z.checkpoint) return;
     Game.spawn = { ...z.checkpoint };
-    run.checkpoint = z.id;
+    run.checkpoint = z.id; run.zones = openZones();
     for (const e of Game.enemies) if (!e.alive() && e.key) Game.cleared.add(e.key);
     fillFlasks(Game.player);
     events.emit('storyCheckpoint', { zone: z.id });
