@@ -2,7 +2,7 @@
 
 Model: opus, effort medium
 Skill synced: 5e51705
-Parts: judge (as "Judges" below), review (weekly from 2026-11-20, and mid-week, as "Reviews" below), incidents (the game is played online).
+Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the game is played online).
 
 ## Vision and plan
 
@@ -41,8 +41,8 @@ Parts: judge (as "Judges" below), review (weekly from 2026-11-20, and mid-week, 
 
 ## Usage
 
-No usage limit for this game, this week or later (Aleix, 2026-12-03: "remove the restrictions, I will stop it when
-I want"). The loop starts passes without counting the allowance; only Aleix's pause line or a track's stop ends them.
+No usage limit (Aleix, 2026-12-03: "remove the restrictions, I will stop it when I want"); only the pause line or a
+track's stop ends passes.
 
 ## Reviews
 
@@ -66,7 +66,10 @@ Why: in Swarm Survivors, still-frame judges passed a first minute 3 of 3 that Al
   games, never One Piece's own games), asking "which would you rather play?", not likeness. Passes don't run it and
   don't keep a fixed lineup. The reviewer names its reference set here: (none yet).
 - **Boss judge:** `docs/bosses/system.md` section 6 (its still checks only for what stills can show).
-- Clips: record a real run headless through `node tools/browser-lock.cjs` (one browser at a time) to `docs/scorecard/now/`.
+- Clips: record a real run headless through `node tools/browser-lock.cjs` to `docs/scorecard/now/`. Before a pass calls a
+  clip's check met, `node tools/clip-sheet.cjs <clip.mp4>` and one fresh reader with only that sheet and the question it
+  prints; the pass fixes what it names or lists it in the report (why: pass 208's shifting arena, met on a clip only it
+  saw, Aleix found broken; a reader of its sheet named the camera crammed into the walls in 11 s, coach 210).
 
 ## Build and test
 
@@ -85,9 +88,7 @@ register it in `tools/pack-baked.cjs` and `GAME_FILES`.
 
 ## Ship and release
 
-- Commit to `main` (from the pass's worktree, as "Tracks") and push; CI runs on the push.
-- A release whenever a pass ships something players notice: `node tools/release.cjs` (AGENTS.md "Release") commits
-  and tags; push with the line it prints, then check that the container workflow started.
+- A release (AGENTS.md "Release") whenever a pass ships something players notice.
 - Don't wait on CI after your push; the next pass reads what players get with `node tools/live-check.cjs` (its `BROKEN` line is step 2's Broken).
 
 ## Machine
@@ -96,7 +97,7 @@ The PC is CPU-starved: a browser only through `node tools/browser-lock.cjs` (one
 game paused while open), tests at idle priority (`tests/low-priority.cjs`). Parallel Story passes share that lock, so
 a pass does its code work first and takes the browser once, for its proof round. This project's own checks are named
 for the pass log in `.claude/checks.json`; a new test runner or check tool gets a line there (why: 30 passes logged
-only "test" and "diff review", so no check could be ranked, coach 195).
+only "test" and "diff review", coach 195).
 
 ## Feedback
 

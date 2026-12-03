@@ -6,5 +6,6 @@
   {"pattern": "tools/(live-check)\\.cjs", "name": "{1}", "fail": "BROKEN:"},
   {"pattern": "tools/([\\w-]+-check)\\.cjs", "name": "{1}", "fail": "(?i)\\bFAIL\\b|AssertionError"},
   {"pattern": "tools/([\\w-]+-(?:frames|strip|clips|clip))\\.cjs", "name": "frames {1}", "fail": null},
+  {"pattern": "tools/(clip-sheet)\\.cjs", "name": "{1}", "fail": null},
   {"pattern": "tools/(story-looks)\\.cjs", "name": "frames {1}", "fail": "(?m)^page errors:"}
 ]
