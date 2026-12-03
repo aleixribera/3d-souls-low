@@ -471,7 +471,7 @@ const bot = (() => {
         const end = { ...me, x: me.x + v.x * travel, z: me.z + v.z * travel };
         // A safe escape cannot pass through a body; a forward gamble accepts that collision.
         const near = clamp(-(dx * v.x + dz * v.z), 0, travel);
-        if (!risky && Math.hypot(dx + v.x * near, dz + v.z * near) < me.radius + e.radius + C.margin) return false;
+        if (!risky && Math.hypot(dx + v.x * near, dz + v.z * near) < me.radius + (e.bodyRadius ?? e.radius) + C.margin) return false;
         if (!clearPath(me, { x: me.x + v.x * fullTravel, z: me.z + v.z * fullTravel, y: me.y, height: me.height })) return false;
         if (risky) return true;
         const ex = end.x - e.x, ez = end.z - e.z, forward = ex * s + ez * c, left = ez * s - ex * c;

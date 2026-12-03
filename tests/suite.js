@@ -5308,6 +5308,43 @@
     const [restLean, restTurn] = pose(end + h.follow * 0.001 + a.recovery, true);
     expect.ok(Math.abs(restLean) < 1e-3 && Math.abs(restTurn) < 1e-3, 'and it settles by the end of the recovery');
   });
+  // Pass 219 (pass 218's clip reader): square white dust patches on the floor, Aldric's cloak a flat board.
+  test("Dust puffs: each a soft round cloud, nothing at its sprite's edge (pass 219)", () => {
+    const img = ultraFx.puffs.mesh.material.uniforms.uTex.value.image, n = img.width, a = img.getContext('2d').getImageData(0, 0, n, n).data;
+    let edge = 0; for (let i = 0; i < n; i++) for (const [x, y] of [[i, 0], [i, n - 1], [0, i], [n - 1, i]]) edge = Math.max(edge, a[(y * n + x) * 4 + 3]);
+    const mid = a[((n >> 1) * n + (n >> 1)) * 4 + 3];
+    expect.ok(edge === 0 && mid > 40, `the puff's sprite is empty along its edge (${edge}) and cloudy in the middle (${mid})`);
+    // and a puff kicked up at the feet never sinks its sprite into the floor, where the floor cut it straight
+    try {
+      A.visuals.setQuality('normal'); Game.startFight('hale'); sim.begin();
+      const p = Game.player, P = ultraFx.puffs; P.clear();
+      for (let i = 0; i < 8 && !P.count(); i++) ultraFx.puff(p.x, p.y + 0.1, p.z, 0x8a8070, 0.5, 2, 1, [0, 0, 0], 0.3);   // the budget thins puffs
+      P.update(0.6);
+      const y = P.mesh.geometry.attributes.position.getY(0), size = P.mesh.geometry.attributes.size.getX(0);
+      expect.ok(P.count() >= 1 && y - p.y >= size * 0.4, `its cloud's centre ${(y - p.y).toFixed(2)} m above the floor at ${size.toFixed(2)} m across`);
+    } finally { ultraFx.puffs.clear(); restoreQuality(); }
+  });
+  test("Aldric's cloak: a strafe swings it a little, never out to the side as a board (pass 219)", () => {
+    Game.startFight('varn'); Game.loading = 0; sim.begin();
+    const e = Game.duel, an = e.rig.anim, r = e.rig, hem = an.cloth.find(c => c.c.bone === 'capeD'), yaw = e.yaw;
+    const run = (vx, vz, bend) => { let side = 0, out = 0;
+      for (let i = 0; i < 120; i++) { e.vx = vx; e.vz = vz; r.chest.rotation.x = bend ? 0.6 * Math.min(1, i / 18) : 0;
+        an.updateCloth(e, { t: i * STEP, dt: STEP, yaw }, STEP); side = Math.max(side, Math.abs(hem.ds)); out = Math.max(out, hem.da); }
+      r.chest.rotation.x = 0; e.vx = e.vz = 0; return [side, out]; };
+    const [side] = run(Math.cos(yaw) * 5, -Math.sin(yaw) * 5, false);   // the fastest a body moves the cloth (clothSpeed)
+    expect.ok(side < 0.6, `a strafe swings his hem ${side.toFixed(2)} rad to the side (it stood out to the 1.1 rad limit)`);
+  });
+  test("Aldric's body: the player stands off his pauldrons, and still lands a light on him (pass 219)", () => {
+    Game.startFight('varn'); Game.loading = 0; sim.begin(); sturdy(Game.player);
+    const p = Game.player, e = Game.duel; e.update = function () {};
+    try {
+      p.x = e.x; p.z = e.z + 0.5; p.savePrev(); sim.step(2);
+      const d = Math.hypot(p.x - e.x, p.z - e.z);
+      expect.ok(e.radius === 0.78 && Math.abs(d - (e.bodyRadius + p.radius)) < 0.02, `pushed out to ${d.toFixed(2)} m (his body ${e.bodyRadius} m, his blows' ${e.radius} m)`);
+      p.yaw = Math.atan2(e.x - p.x, e.z - p.z); const hp = e.hp; sim.press('light');
+      expect.ok(sim.until(() => e.hp < hp, 1.5) >= 0, 'a light from there lands');
+    } finally { delete e.update; }
+  });
   test('Momentum: an attack from a run carries its speed, the light string steers and lets go into the run (pass 94)', () => {
     Game.startFight('hollow'); Game.loading = 0; sim.begin(); sim.clearEnemies(); sim.step(10);   // the open arena: room to run
     const p = Game.player, speed = () => Math.hypot(p.vx, p.vz);

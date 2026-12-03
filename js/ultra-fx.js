@@ -116,8 +116,14 @@ void main() {
       grd.addColorStop(0, 'rgba(255,255,255,0.22)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
       g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
     }
+    // (pass 219) faded to nothing before the sprite's edge: blobs cut off by the canvas drew each puff as a square patch
+    // on the floor (pass 218's clip reader: "square white dust patches")
+    const edge = g.createRadialGradient(64, 64, 34, 64, 64, 62);
+    edge.addColorStop(0, 'rgba(255,255,255,1)'); edge.addColorStop(1, 'rgba(255,255,255,0)');
+    g.globalCompositeOperation = 'destination-in'; g.fillStyle = edge; g.fillRect(0, 0, 128, 128);
     return new THREE.CanvasTexture(c);
   }
+  const FLOOR_CLEAR = 0.42;   // a floor puff's centre stays this share of its size above the floor (its cloud's radius)
   function makePoints(max, additive, maxPx, tex) {
     const pos = new Float32Array(max * 3), tint = new Float32Array(max * 4), size = new Float32Array(max);
     const geo = new THREE.BufferGeometry();
@@ -160,9 +166,10 @@ void main() {
           }
           p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
           const f = 1 - p.life / p.max, inA = Math.min(1, f / (p.fadeIn || 0.08)), a = inA * (1 - f) * (p.pulse ? 0.75 + 0.25 * Math.sin(p.life * p.pulse) : 1);
-          pos[n * 3] = p.x; pos[n * 3 + 1] = p.y; pos[n * 3 + 2] = p.z;
+          const sz = lerp(p.s0, p.s1 ?? p.s0, p.grow ? Math.sqrt(f) : f);
+          pos[n * 3] = p.x; pos[n * 3 + 1] = p.floor === undefined ? p.y : Math.max(p.y, p.floor + sz * FLOOR_CLEAR); pos[n * 3 + 2] = p.z;
           tint[n * 4] = p.r; tint[n * 4 + 1] = p.g; tint[n * 4 + 2] = p.b; tint[n * 4 + 3] = a * (p.a ?? 1);
-          size[n] = lerp(p.s0, p.s1 ?? p.s0, p.grow ? Math.sqrt(f) : f);
+          size[n] = sz;
           n++;
         }
         written(geo.attributes.position, n * 3); written(geo.attributes.tint, n * 4); written(geo.attributes.size, n);
@@ -403,8 +410,11 @@ void main() {
     if (!count('puffs', 1)) return;
     const v = vel || [rand(-0.6, 0.6), rand(0.2, 0.8), rand(-0.6, 0.6)];
     col.set(color);
+    // (pass 219) a puff near the floor keeps its sprite above it (`floor`): a facing sprite sunk into the floor was cut by
+    // it along a straight line, a square-edged white patch under the fighters (pass 218's clip reader)
+    const g = groundBelow(x, y, z), floor = y - g < 0.6 ? g : undefined;
     puffs.spawn({ x, y, z, vx: v[0] + rand(-0.3, 0.3), vy: v[1], vz: v[2] + rand(-0.3, 0.3), drag: 2.2, lift: 0.15, life: life * rand(0.8, 1.2), max: life,
-                  s0, s1, grow: true, r: col.r, g: col.g, b: col.b, a, fadeIn: 0.15 });
+                  s0, s1, grow: true, r: col.r, g: col.g, b: col.b, a, fadeIn: 0.15, floor });
   }
   function dustRing(x, y, z, n, radius, color = U.puffs.dust, s = 1) {
     for (let i = 0; i < n; i++) {
@@ -750,7 +760,7 @@ void main() {
 
   return {
     on, count, hooks, isBoss, chest, dirOf, groundBelow, auraColor, clear: clearEffects,
-    sparkBurst, bloodSpray, moteBurst, puff, dustRing, flashAt, flare, mark, chunkBurst, motes, sparks, drops, fireMat, fireGeo,
+    sparkBurst, bloodSpray, moteBurst, puff, dustRing, flashAt, flare, mark, chunkBurst, motes, sparks, drops, puffs, fireMat, fireGeo,
     info: () => ({ sparks: sparks.count(), drops: drops.count(), motes: motes.count(), puffs: puffs.count(), chunks: chunks.length,
                    ribbons: ribbons.filter(r => r.owner).length, smears: smears.filter(r => r.owner && r.mesh.visible).length, flashes: flashes.map(l => l.intensity),
                    fires: flames.filter(f => f.ultraFire && f.ultraFire.visible).length }),

@@ -146,7 +146,8 @@ class Enemy {
     const E = CONFIG.enemy, B = lookup(BEHAVIORS, opts.behavior, 'behaviour', 'gated');
     this.def = def;
     this.rig = new Rig({ scale: def.scale, bulk: def.bulk, color: def.color, weapon: def.weapon, offhand: def.offhand, visual: def.visual, model: def.model, variant: opts.variant });
-    this.radius = def.radius; this.height = BODY_HEIGHT * def.scale;
+    // `bodyRadius` (pass 219, opt-in): how near another body may stand (js/combat.js separatePair); blows still meet `radius`
+    this.radius = def.radius; this.bodyRadius = def.bodyRadius ?? def.radius; this.height = BODY_HEIGHT * def.scale;
     this.behavior = opts.behavior; this.notice = opts.notice; this.wide = !!opts.wide;   // wide: sees all round even unaware (a lookout)
     this.leash = opts.leash ?? Infinity; this.homeLeash = opts.homeLeash ?? Infinity;
     this.home = { x: opts.x, y: opts.y ?? 0, z: opts.z, yaw: opts.yaw, state: B.home };

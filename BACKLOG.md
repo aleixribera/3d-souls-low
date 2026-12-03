@@ -62,5 +62,8 @@ run's blessings, Weekly and summons lines, the eyebrow labels, the run intro and
 - Pass 148's `bars-1` round (Agathe's) saw two older bosses' wind-ups covered: the Regent's Feast washes his whole body
   red and then a fire burst whites it out; the castellans' Hewing opens on a white flash over the body. Check against
   Oswin's fix (pass 146, `js/effect-lighting.js`).
-- Pass 218's clip reader (rush-clip-phone-sheet.jpg, Aldric): his cape reads as a flat board cutting the floor and the
-  player; bodies overlap at close range; square white dust patches under the fighters read as a glitch.
+- Pass 219's clip reader (rush-clip-phone-sheet.jpg, Aldric, after the cloak, dust and body fixes): the player still
+  reads as clipping into him up close (from the camera's side, the probe says 7-10% of frames have a vertex of his
+  within 0.3 m of the player's axis, half his cloak behind him); his bar looks full through the bot's hits (check the
+  Ember's mending on Rush); 0:03 a pose reads as him tipped over; the round dust clouds read flat grey, a placeholder.
+  Other bosses' `bodyRadius`: measure with `PROBE=` on `tools/rush-clip.cjs OPENING=<id>` (pass 219 did only Aldric).

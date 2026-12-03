@@ -91,8 +91,11 @@ MODEL_DEFS.varn = {
     idle: { breathRate: 0.95, breath: 0.014, headDrift: 0.03, sway: 0.01, twitch: 0 }, walk: { twist: 0.08, roll: 0.03, headNod: 0.03, elbow: 0.25, drag: 0 },
     flinch: { head: 0.35, chest: 0.35, arms: 0.35 }, death: { buckle: 1, slump: 0.6 },
     cloth: [{ bone: 'loinF', gain: 0.1, k: 66, damp: 5.6, flutter: 0.03 }, { bone: 'loinB', gain: 0.14, k: 56, damp: 5, flutter: 0.04 },
-            { bone: 'capeA', gain: 0.08, k: 40, damp: 4.4, flutter: 0.03 }, { bone: 'capeB', gain: 0.07, k: 36, damp: 3.8, flutter: 0.045 },
-            { bone: 'capeC', gain: 0.07, k: 32, damp: 3.4, flutter: 0.06, sideways: 1.2 }, { bone: 'capeD', gain: 0.1, k: 24, damp: 2.8, flutter: 0.09, sideways: 1.4 }],
+            // (pass 219) the cloak hangs from his shoulders and swings little to the side: a strafe swung the whole sheet
+            // out to 60 degrees as one flat board over the floor and the player (pass 218's clip reader); out behind, each
+            // strip stays within `max` of his back (as the Regent's, pass 143)
+            { bone: 'capeA', gain: 0.08, k: 40, damp: 4.4, flutter: 0.03, plumb: 0.6, max: 0.35, sideways: 0.2 }, { bone: 'capeB', gain: 0.07, k: 36, damp: 3.8, flutter: 0.045, max: 0.25, sideways: 0.2 },
+            { bone: 'capeC', gain: 0.07, k: 32, damp: 3.4, flutter: 0.06, max: 0.25, sideways: 0.25 }, { bone: 'capeD', gain: 0.1, k: 24, damp: 2.8, flutter: 0.09, max: 0.3, sideways: 0.3 }],
   },
 };
 
@@ -334,6 +337,9 @@ MODEL_DEFS.varn = {
     id: 'varn', model: 'varn', name: 'Aldric, the Gaoler King',
     description: 'Aldric, king of Ashmere, who took the Undying Ember to cheat death, and it will not let him stay hurt. In his throne room every wound you give him glows, and the Ember closes it once you stop: keep at him, or break his guard to make the wounds stay. Strike too long and he shoulders you off. His sweep, his two cuts, his withheld sentence and his lunge can be parried; his leap only rolled. In the end he burns.',
     scale: 1.75, bulk: 1.25, radius: 0.78, color: 0x5a4a36, weapon: 'sword', idle: 'guard',
+    // (pass 219) the player stands off his broad pauldrons and planted feet: at 0.78 m a vertex of his figure stood inside
+    // the player's body in 18% of a close fight's frames (tools/rush-clip.cjs PROBE); his blows still meet `radius`
+    bodyRadius: 1.0,
     visual: { skin: 0x5a5048, skinMetal: 0.45, metal: 0.4, roughness: 0.45, rim: 0.9 },
     hp: 1600, poise: 240, speed: 2.1, turnRate: 3.0, trackRate: 1.5, approach: 0.45, kite: 0.2,   // v7.65.0: a skilled player alone beats it in about a minute (tools/bot-fights.cjs, BOTS=1 CLEAN=1)
     cooldown: [2.8, 5.2], flinchTime: 0, staggerTime: 1.5, parriedTime: 2.0, deathFade: 7,
