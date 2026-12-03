@@ -80,8 +80,14 @@ const { config: C } = require('../js/net-protocol.js');
     await page.waitForFunction(id => Game.player.kit.ids.includes(id), free[0], { timeout: 10000 });
     await page.waitForTimeout(400);
     assert.equal(app.sim.state.fought, 0, 'the boss still waits until the player moves');
-    await page.keyboard.down('KeyW'); await page.waitForTimeout(250); await page.keyboard.up('KeyW');
-    await page.waitForTimeout(600);
+    // W held until the server has the player's move (a starved runner draws few frames, so a fixed tap could end before
+    // one moved him: CI run 47202439786), then the boss wakes within a few of the lobby's ticks.
+    const player = [...app.clients.values()][0], moved = () => player.acted;
+    await page.keyboard.down('KeyW');
+    for (let t = 0; t < 400 && !moved(); t++) await page.waitForTimeout(25);
+    await page.keyboard.up('KeyW');
+    assert.ok(moved(), 'the server sees the player move');
+    for (let t = 0; t < 400 && !(app.sim.state.fought > 0); t++) await page.waitForTimeout(25);
     assert.ok(app.sim.state.fought > 0, 'then the boss wakes once the player moves');
     await page.screenshot({ path: path.join(shots, 'fight-alone.png') });
     // The first boss falls: the ability pick, walked and taken by pad.

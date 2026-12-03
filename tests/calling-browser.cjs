@@ -117,6 +117,12 @@ const out = process.env.CALLING_SHOTS || '.scratch/calling';
     await a.screenshot({ path: `${out}/ability-chosen.png` });
     assert.equal(app.session.epoch, epoch, 'the next fight waits for every pick');
     const bPick = await b.locator('#abilityChoices button').first().getAttribute('data-ability');
+    // The hold runs on the lobby's own clock (its ticks; a starved runner ticks slower than the wall), so it is counted
+    // in game time: the sim's steps from b's pick landing to the next fight's epoch (CI run 47206198910: 10.8 s of wall
+    // for a 2 s hold).
+    const pickAbility = app.sim.pickAbility, simTick = app.sim.tick; let gameHeld = null;
+    app.sim.pickAbility = (id, ability) => { const ok = pickAbility(id, ability); if (ok && id === bId) gameHeld = 0; return ok; };
+    app.sim.tick = (dt, hold) => { if (gameHeld !== null && app.session.epoch === epoch) gameHeld += dt; return simTick(dt, hold); };
     await b.keyboard.press('Digit1');
     await b.keyboard.press('Space');
     assert.equal(await b.locator('#abilityConfirm').isDisabled(), false, 'Space and number keys only highlight');
@@ -124,9 +130,11 @@ const out = process.env.CALLING_SHOTS || '.scratch/calling';
     await b.keyboard.press('Enter');
     const lastPick = Date.now();
     await a.waitForFunction(() => !document.getElementById('abilityStatus').textContent, null, { timeout: 5000 });   // everyone chose: no more waiting
-    await a.waitForFunction(epoch => multiplayer.info.session?.epoch > epoch, epoch, { timeout: 30000 });
+    await a.waitForFunction(epoch => multiplayer.info.session?.epoch > epoch, epoch, { timeout: 60000 });
+    app.sim.pickAbility = pickAbility; app.sim.tick = simTick;
     const held = Date.now() - lastPick, hold = await a.evaluate(() => CONFIG.abilities.pickHold);
-    assert.ok(held >= hold * 1000 - 250 && held < hold * 1000 + 8000, `everyone chose: the pick holds ${hold} s, then goes on (${held} ms)`);
+    assert.ok(Math.abs(gameHeld - hold) <= 2 / C.tickRate + 1e-9, `everyone chose: the pick holds ${hold} s of game time, then goes on (${gameHeld?.toFixed(3)} s; ${held} ms of wall)`);
+    assert.ok(held >= hold * 1000 - 300, `the hold is never shorter than ${hold} s of wall time either (${held} ms)`);   // the lobby's catch-up (0.25 s a tick) cannot outrun the wall
     assert.equal(await b.evaluate(() => multiplayer.info.session.drop && !document.getElementById('loading').classList.contains('show')), true, 'the next boss drops straight in, no loading card');
     await Promise.all([ready(a), ready(b)]);
     assert.equal(await a.locator('#abilityScreen').isVisible(), false);
