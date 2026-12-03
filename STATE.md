@@ -5,7 +5,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 ## Now
 - Story track: S1-S3 met; S4's crew (pass 212, v7.248.0, clip `crew-fight.mp4`); next its rooms;
   panic offline (S7).
-- Rush track: R1 goes to three judges (Aleix no longer reviews live); R2-R4 met; R5 waits on S4. Next: the boss hides the player up close.
+- Pass 218 (Rush): R1, pass 3 (the boss hid the player). Check: before/after Rush clip, judges 3 of 3: met (v7.250.0).
+- Rush track: R1-R4 met; R5 waits on S4. Next: R5, or Aldric's board-like cape (`BACKLOG.md`).
 - PLAN Now 2 (speed branch, PR #15) waits on the Fedora laptop (offline; its gauntlet needs its display).
 - PLAN Now 4 (the phone): awaiting Aleix on his iPhone: play from the home screen, then `node tools/devices.cjs`
   shows his numbers against the speed line (60 fps on Normal).
@@ -52,6 +53,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
   `CONFIG.storyRun.onTitle`, S4); in-page `Story frame`, `tools/story-frame-check.cjs` (not in CI).
 - Arena kit (S3): `js/arena-kit.js`, rooms `js/levels/kit-*.js`; `tests/arena-kit*.cjs`, in-page `Arena kit`;
   `tools/kit-clip.cjs`, `tools/kit-play.cjs`.
+- The player seen through what covers them (pass 218): `js/player-xray.js`, `ANIM_SETTINGS.xray`; swing weight `swingCarry`;
+  in-page `Player seen through`, `swing leans`; `tools/xray-check.cjs`.
 - Lock-on camera off the line (pass 188): `CONFIG.lock.side`/`sideFlip`, in-page `lock-on camera`.
 - Mid-exchange fight frames (pass 187): `tools/scorecard-frames.cjs fights` (bot-driven, frozen on a clash); the
   player's smear `CONFIG.VISUALS.ultra.trails.playerSmear`, in-page `player's blows`.
