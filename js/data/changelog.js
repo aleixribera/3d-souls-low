@@ -6,6 +6,7 @@
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.268.0', title: 'Corvel\'s hill', text: 'The way up through Corvel winds now: a lane climbs from the tavern to an uneven church square with a side court and a burning house in its middle; you leave it by a corner lane into the loot yard. The alley opens wide onto the Brute\'s yard.' },
   { version: 'v7.267.0', title: 'Captain Brann, the giant', text: 'Captain Brann has his own model: a laughing giant twice your size, with a red coat, a big black beard with lit fuses in it, an iron hook raised by his shoulder and a long burning bill he holds in fist and hook through every blow.' },
   { version: 'v7.266.0', title: 'Corvel winds', text: 'The harbour\'s edge bends along the sea, the loot yard is an uneven square with its well and stalls, and the road to the wharf winds down the cliff to a turned stair and a wharf at its own angle.' },
   { version: 'v7.265.0', title: 'Fire on the ground', text: 'Burning streets and the wharf now look like fire: charred ground, glowing cracks and flames, catching before they burn. Brann\'s fight opens facing him on the wharf.' },
