@@ -8,8 +8,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Pass 224 (Story): S4a cut: player, Captain cards (docs/story/world); 13 cut.
 - Pass 227 (Rush, v7.255.0): camera and red wash (pass 223's reader) met; new reader finds in BACKLOG.
 - Rush track stopped at R5 (pass 219): R5 waits on S4, R6 after it; bug fixes only.
-- Pass 222 (Story): S2b style-free half met (v7.253.0): scenes by id, 4 choices, Story menu, keys/touch/pad path.
-  Its look half: pass 228 (Bright and Bold, Aleix's pick 56eb217e).
+- Pass 228 (Story, v7.257.0): S2b met (pass 2 of 2): title, Story menu, Rush lobby in Bright and Bold at sea; judges 3/3;
+  audit 16/23 fixed, rest BACKLOG; reader's worst: Sparring forced on Rush (BACKLOG). Fixed red CI.
 - Pass 226 (Story): S7 met (greybox); Corvel: BACKLOG.
 - PLAN Now 2 (speed branch, PR #15) waits on the Fedora laptop (offline; its gauntlet needs its display).
 - PLAN Now 4 (the phone): awaiting Aleix on his iPhone: play from the home screen, then `node tools/devices.cjs`
