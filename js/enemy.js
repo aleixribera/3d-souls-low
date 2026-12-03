@@ -245,7 +245,7 @@ class Enemy {
   // its bars at `health` of its own, its blows, bolts and fires at `damage` of theirs.
   setMight(m) {
     if (!m) return;
-    this.pace *= m.pace; this.damageMul = m.damage * (this.isBoss() ? CONFIG.enemy.bossDamage : 1); this.setHealth(m.health);
+    this.pace *= m.pace; this.rest *= m.rest ?? 1; this.damageMul = m.damage * (this.isBoss() ? CONFIG.enemy.bossDamage : 1); this.setHealth(m.health);
   }
   // A boss: a def with phases (isBossDef), or any `boss` placement. The one rule for the Finishing Blow (a boss's result
   // waits for the end of it), checkpoints and saves (a beaten boss stays beaten).

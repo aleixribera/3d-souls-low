@@ -39,7 +39,8 @@
     expect.ok(storyCutscene.active && storyCutscene.id === 'gr-opening', 'the opening plays: Corvel burning, the Torchboys landed');
     const ids = Game.enemies.map(e => e.def.id), n = id => ids.filter(i => i === id).length;
     expect.ok(n('torchboy') === 7 && n('hob') === 1 && n('roofRat') === 1, `the rock's foes: ${ids.join(', ')}`);
-    expect.ok(Game.zones.length === 4 && L().gated.every(g => g.checkpoint), 'four fights, each a checkpoint');
+    const cps = L().gated.filter(g => g.checkpoint).map(g => g.id).join(', ');
+    expect.ok(Game.zones.length === 4 && cps === 'gr-village, gr-headland', `four fights, two checkpoints: mid-way and before Hob (${cps})`);
     expect.ok(L().rooms.filter(r => !r.unseen).every(r => r.open), 'every fight under the sky');
     const taught = L().lessons.map(l => l.lesson);
     for (const m of ['move', 'light', 'roll', 'lock', 'block', 'flask', 'parry', 'dodge', 'switch', 'heavy', 'jumpAttack', 'counter', 'blue', 'finisher'])

@@ -227,10 +227,14 @@ const CONFIG = {
   // The Story frame (PLAN S2, js/story-run.js), the title's Story since pass 262: its own save and the cutscenes seen on
   // this device; New starts `first`. saveVersion 2 (pass 262): saves of the greybox frame, and the old road's
   // (CONFIG.story.saveVersion 2), are dropped as the old Story left the title (PLAN S4). At most `flasks` flasks, refilled at
-  // each cleared room. The result shows `resultDelay` s after the last zone falls; its rank scores time and damage
+  // each checkpoint (pass 266, Aleix: "4 heals should be perfect"). `foes` (pass 266, Aleix: the foes "are flies ... make
+  // all enemies way harder overall, don't touch the boss"): every foe of a Story level but its boss (a boss def, a `boss`
+  // placement, or the level's `story.boss`) fights at these shares on top of its zone's `might`: its blows' damage, its
+  // pace (recoveries, idle gaps, a little of its wind-ups), its idle gaps' speed (`rest`) and its health. Story's alone:
+  // Boss Rush never meets it (Game.onRoad, storyFoeMight). The result shows `resultDelay` s after the last zone falls; its rank scores time and damage
   // against the level's par (1 at or under par, 0 at `parSpan` times it), averaged, then the first of `ranks` reached.
   storyRun: { saveKey: 'combatArena.storyRun', seenKey: 'combatArena.storyRun.seen', saveVersion: 2, first: 'gull-rock',
-              flasks: 2, resultDelay: 1.6, parSpan: 2, ranks: [['S', 0.9], ['A', 0.72], ['B', 0.52], ['C', 0.3]], fallback: 'D' },
+              flasks: 4, foes: { damage: 2, pace: 1.25, rest: 1.4, health: 1.25 }, resultDelay: 1.6, parSpan: 2, ranks: [['S', 0.9], ['A', 0.72], ['B', 0.52], ['C', 0.3]], fallback: 'D' },
   // Bolts (js/projectiles.js): a pool of `max`, each `length` m, leaving the bow at `muzzle` of the archer's
   // height and aimed at `aimAt` of the target's; gone after `life` s. Speed, arc and size are per attack.
   projectile: { max: 24, length: 0.7, color: 0x8a7458, glow: 0xffd8a0, glowSize: 0.6, muzzle: 0.72, aimAt: 0.6, life: 4 },

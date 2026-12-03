@@ -176,8 +176,8 @@
   const TORCHBOY = {
     id: 'torchboy', model: 'torchboy', name: 'Torchboy', description: 'A little arsonist of the Captain\'s crew. Parry him and his own torch sets his trousers alight.',
     scale: 0.74, bulk: 0.8, radius: 0.32, color: 0x20a8b4, weapon: 'club', idle: 'twitch',
-    hp: 55, poise: 18, speed: 3.8, turnRate: 6, trackRate: 3, kite: 0.2,
-    cooldown: [0.7, 1.5], flinchTime: 0.26, staggerTime: 1.0, parriedTime: 1.4,
+    hp: 65, poise: 18, speed: 4.2, turnRate: 6, trackRate: 3, kite: 0.2,   // (pass 266, Aleix: "they are flies") tougher, quicker, at you sooner
+    cooldown: [0.35, 0.9], flinchTime: 0.26, staggerTime: 1.0, parriedTime: 1.4,
     // Parried: he reels a moment, then runs 3.2 s, burning, into whoever of his crew is nearest; the fire spreads.
     panic: { after: 0.35, time: 3.2, speed: 6.2, dps: 9, seek: 9, burn: { r: 0.7, dps: 28 }, trail: { every: 0.22, r: 0.55, time: 1.4, dps: 8 } },
     attacks: [
@@ -217,7 +217,7 @@
     id: 'roofRat', model: 'roofRat', name: 'Roof Rat', description: 'A sling-thrower of the Captain\'s crew. Slings live coals from the roofs; runs when you close in. Corner him.',
     scale: 0.86, bulk: 0.8, radius: 0.34, color: 0x7a52c8, weapon: 'none', idle: 'twitch', autoLock: false,
     hp: 70, poise: 22, speed: 3.4, turnRate: 6, trackRate: 2.6, approach: 0, kite: 0.7,
-    cooldown: [0.9, 1.8], flinchTime: 0.26, staggerTime: 1.0, parriedTime: 1.5,
+    cooldown: [0.6, 1.3], flinchTime: 0.26, staggerTime: 1.0, parriedTime: 1.5,   // (pass 266) slings sooner
     flee: { reach: 3.2, time: 1.4, rest: 3.5, speed: 1.25 },
     attacks: [
       { id: 'slingShot', name: 'Hot Coal',   // (pass 248) a live coal from the burning roofs, not a stone: Corvel burning

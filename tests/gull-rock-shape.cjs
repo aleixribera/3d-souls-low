@@ -104,7 +104,7 @@ for (const R of regions) {
 // --- the way across: every fight's checkpoint and the helm reached from your hut
 const routeTo = (x, z) => run(`(() => { const s = L.start, me = { x: s.x, y: 0, z: s.z, radius: 0.5 }, y = T.groundAt(${x}, ${z}, 10);
   const r = BotNavigation.route(me, { x: ${x}, y, z: ${z} }); return r ? r.length : 0; })()`);
-for (const z of L.gated) assert.ok(routeTo(z.checkpoint.x, z.checkpoint.z) > 0, `the way from your hut reaches ${z.id}'s checkpoint`);
+for (const z of L.gated.filter(q => q.checkpoint)) assert.ok(routeTo(z.checkpoint.x, z.checkpoint.z) > 0, `the way from your hut reaches ${z.id}'s checkpoint`);
 assert.ok(routeTo(...L.story.helm.at) > 0, 'and your boat\'s helm');
 
 console.log(`gull-rock-shape: ok (${regions.length} floors, ${walks} walks)`);

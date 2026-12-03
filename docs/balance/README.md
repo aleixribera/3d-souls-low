@@ -4,6 +4,44 @@ Two passes: 173 and 174 (the last). Every number here comes from the bots (`tool
 `tools/story-curve.cjs`: Node, headless), not from play. Next: Aleix's playtest (below). Pass 168's notes:
 `docs/scorecard/now/rush-curve.md`.
 
+## Harder foes, 4 heals, two checkpoints (pass 266, Aleix 2026-12-03)
+
+Aleix played Corvel: the foes "are flies", the Captain too much on 2 heals. Asked: "4 heals", "one checkpoint before the
+boss always, and only another one in the middle", "make all enemies way harder overall, don't touch the boss".
+
+- `CONFIG.storyRun.flasks` 2 -> 4, refilled at each checkpoint.
+- `CONFIG.storyRun.foes` `{ damage: 2, pace: 1.25, rest: 1.4, health: 1.25 }`: every foe of a Story level but its boss
+  (a boss def or placement, or the level's `story.boss`: Brann, Hob), on top of its zone's `might` (`storyFoeMight`,
+  `js/game-level.js`; `rest` is new in `Enemy.setMight`: idle gaps run that much faster). Boss Rush never meets it.
+- The crew: Torchboy hp 55 -> 65, speed 3.8 -> 4.2, cooldown [0.7, 1.5] -> [0.35, 0.9]; Roof Rat cooldown [0.9, 1.8] ->
+  [0.6, 1.3] (`js/data/corvel-crew.js`). The story-wide share alone left Torchboy fights near 0-5% of a bar lost while
+  the Brute's fights already downed half the time: the Torchboys needed it in their own def.
+- Gull Rock's `gentle` 0.5 / 0.8 -> 0.9 / 0.9 damage / pace (times the story-wide share). Two checkpoints: the
+  village (mid-way) and the headland (before Hob); `story.twoCheckpoints` makes `js/validate.js` hold it.
+- Brann untouched, as the level spawns him, before = after: pace 1.35, rest 1.3, chain 1.4, damage x2.25, health x1.3,
+  hp 2340 (every enemy of both levels spawned through `Game.spawnZone`). Hob too (0.85, 0.5, 336).
+  `tests/story-foe-might.cjs` holds it: Story foes at the share, Brann and Hob at their zones' might, Rush at 1.
+
+`LEVEL=<corvel|gull-rock> [SKILLED=1] [FOES=1] JOBS=6 node tools/story-curve.cjs <n>`; before ran with
+`CONF='{"storyRun":{"flasks":2}}'` (the old flasks; the foe share was 1). `lost`: health lost a fight, a share of a bar.
+Each group fights at once, all awake, in the arena (harsher than the level). 8 trials a fight (6 in the sweep).
+
+| | before: falls, lost a fight | after: falls, lost a fight |
+|---|---|---|
+| Corvel foes, default bot | 1/64 (church 1/8); 1-25%, five fights 1-5% | 6/64 (ambush 3/8, church 2/8, cutting 1/8); 6-57%, 0.75 a walk |
+| Corvel foes, skilled | 0/64; 0-20% | 2/64 (ambush 2/8); 1-49%, 0.25 a walk |
+| Gull Rock foes, default bot | 0/32; 0-3% | 0/32; 6-14% (Hob 3%) |
+| Gull Rock foes, skilled | 0/32; 0-3% | 0/32; 0-7% |
+| Brann, default bot (24) | 11/24, 2.2 tries (2 flasks) | 10/24, 2.4 tries (4 flasks): in 2-4 |
+| Brann, skilled (24) | 16/24, 1.5 tries | 16/24, 1.5 tries: in 1-2 |
+
+Sweep on Corvel, default bot, 6 a fight (falls; walk): share 2 / 1.2 / 1.3 / 1.2 alone 7/48, 1.17 (ambush 3/6, church
+4/6, Torchboys 0-18% lost); 2.5 / 1.3 / 1.5 / 1.4 alone 7/48 (Torchboys 2-27%); 3 / 1.35 / 1.6 / 1.5 alone 10/48, 1.67;
+the pick (with the crew's defs) 5/48, 0.83; 1.7 / 1.2 / 1.4 / 1.2 with a quicker Torchboy 8/48, 1.33.
+In the real page (`ARENA_FAST=8 node tools/gull-rock-play.cjs desktop`): the bot following the cards wins all four
+Gull Rock fights with 0 deaths. Watch: the bots almost never drink (0.0-0.4 a fight) because they wait for a window a
+group never leaves, so 4 flasks barely move Brann's numbers; a person drinks, so falls here run high for one who heals.
+
 ## Corvel's story-curve refit (pass 256, PLAN S4)
 
 PLAN S4's check: on Corvel a new player beats the Captain in 2-4 tries (wins 25-50%), a skilled one in 1-2 (50%+), and

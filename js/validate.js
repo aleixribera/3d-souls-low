@@ -1845,8 +1845,10 @@ function validateHarbour(L, where, need, num, visual) {
   need(!('fires' in H) || (Array.isArray(H.fires) && H.fires.every(f => Array.isArray(f) && f.length === 4 && f.every(num) && f[3] > 0)), `${tag}: fires must be a list of [x, z, y, size above 0].`);
 }
 
-// A Story frame level (PLAN S2, js/story-run.js): a rooms level with `story` { boss, par, doors, cutscenes }; every zone
-// a checkpoint ({ x, z, yaw } on a floor, outside its own trigger's foes' reach is the level's call); each door leads to
+// A Story frame level (PLAN S2, js/story-run.js): a rooms level with `story` { boss, par, doors, cutscenes }; a zone may
+// be a checkpoint ({ x, z, yaw } on a floor, outside its own trigger's foes' reach is the level's call); with
+// `twoCheckpoints` (pass 266, Aleix: "one checkpoint before the boss always, and only another one in the middle of the
+// level") exactly two zones are, the last of them the zone right before the boss's, the other before it; each door leads to
 // another Story level; each cutscene plays at the start or in a trigger, its shots moving between [x, y, z] points.
 function validateStoryLevel(L, where, need, num) {
   const St = L.story, tag = `${where} story`;
@@ -1860,8 +1862,15 @@ function validateStoryLevel(L, where, need, num) {
   need(St.par && num(St.par.time) && St.par.time > 0 && num(St.par.damage) && St.par.damage > 0, `${tag}: par needs time (s) and damage, both above 0.`);
   // A zone's `why` (pass 234): one line on why its foes stand where they do, drawn on the island's sketch map.
   for (const g of L.gated) need(!('why' in g) || (typeof g.why === 'string' && g.why.trim().length > 0 && g.why.length <= 90), `${tag} zone "${g.id}": why is one line of at most 90 characters.`);
-  for (const g of L.gated) need(g.checkpoint && num(g.checkpoint.x) && num(g.checkpoint.z) && num(g.checkpoint.yaw) && Number.isFinite(T.floorY(g.checkpoint.x, g.checkpoint.z)),
-    `${tag} zone "${g.id}": every zone is a checkpoint, with x, z and yaw on a floor.`);
+  for (const g of L.gated) need(!('checkpoint' in g) || (g.checkpoint && num(g.checkpoint.x) && num(g.checkpoint.z) && num(g.checkpoint.yaw) && Number.isFinite(T.floorY(g.checkpoint.x, g.checkpoint.z))),
+    `${tag} zone "${g.id}": a checkpoint needs x, z and yaw on a floor.`);
+  need(!('twoCheckpoints' in St) || St.twoCheckpoints === true, `${tag}: twoCheckpoints is true or left out.`);
+  if (St.twoCheckpoints) {
+    const at = L.gated.map((g, i) => g.checkpoint ? i : -1).filter(i => i >= 0), boss = L.gated.findIndex(g => g.enemies.some(m => m.enemy === St.boss));
+    need(at.length === 2 && boss > 0 && at[1] === boss - 1, `${tag}: exactly two zones are checkpoints, the last the zone right before the boss's (zones ${at.map(i => L.gated[i].id).join(', ') || 'none'}).`);
+  }
+  const F = CONFIG.storyRun.foes;
+  need(F && ['damage', 'pace', 'rest', 'health'].every(k => num(F[k]) && F[k] > 0), 'CONFIG.storyRun.foes: damage, pace, rest and health, each above 0.');
   need(Array.isArray(St.doors) && St.doors.length > 0, `${tag}: needs at least one door.`);
   const ids = new Set(), uv = a => Array.isArray(a) && a.length === 2 && a.every(v => num(v) && v >= 0 && v <= 1);
   for (const d of St.doors || []) {

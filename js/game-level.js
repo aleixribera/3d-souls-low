@@ -42,13 +42,21 @@ function roadGifts(levelId, through = false) {
 const roadFinds = levelId => STORY.chapters.slice(0, Math.max(0, STORY.chapters.findIndex(c => c.level === levelId)))
   .flatMap(c => (ALL_LEVELS.find(l => l.id === c.level).flaskFinds || []).map(f => f.id));
 
+// The Story frame's foe might (CONFIG.storyRun.foes, pass 266) for enemy `e` in level `L`: every foe of a level with a
+// `story` block but its boss (a boss, or the level's `story.boss`, e.g. Gull Rock's Hob); null otherwise.
+function storyFoeMight(L, e) {
+  return L && L.story && !e.isBoss() && e.baseDef.id !== L.story.boss ? CONFIG.storyRun.foes : null;
+}
+
 Object.assign(Game, {
   // A level's enemy, made as strong as its chapter of the road (roadMight); unchanged off it. `own`: its zone's own
-  // `might` ({ pace, health, damage }, each a share of the road's), e.g. a gentler first fight.
+  // `might` ({ pace, health, damage }, each a share of the road's), e.g. a gentler first fight; a Story level's foes
+  // also take the frame's foe might (storyFoeMight).
   onRoad(e, own) {
     if (this.kind !== 'level') return e;
-    const m = roadMight(this.level.id, e.isBoss()) || { pace: 1, health: 1, damage: 1 }, o = own || {};
-    e.setMight({ pace: m.pace * (o.pace ?? 1), health: m.health * (o.health ?? 1), damage: m.damage * (o.damage ?? 1) });
+    const m = roadMight(this.level.id, e.isBoss()) || { pace: 1, health: 1, damage: 1 }, o = own || {}, s = storyFoeMight(this.level, e) || {};
+    e.setMight({ pace: m.pace * (o.pace ?? 1) * (s.pace ?? 1), health: m.health * (o.health ?? 1) * (s.health ?? 1),
+      damage: m.damage * (o.damage ?? 1) * (s.damage ?? 1), rest: s.rest ?? 1 });
     return e;
   },
   // ---- level -------------------------------------------------------------------------------------

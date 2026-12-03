@@ -128,7 +128,7 @@ const WAY = [['Your hut', 4, 1, 0], ['Shore path', 19.8, -4.7, 0], ['The beach',
       el('polyline', { points: pts, fill: 'none', stroke: '#14110d', 'stroke-width': 9, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
       el('polyline', { points: pts, fill: 'none', stroke: '#ffd45a', 'stroke-width': 4, 'stroke-dasharray': '2 9', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
       way.forEach(([name, x, y]) => { if (name) label(x, y - 16, name, 16, '#ffe9b8'); });
-      zones.forEach(z => { const [x, y] = P(z.checkpoint.x, world.floorY(z.checkpoint.x, z.checkpoint.z, 6) || 0, z.checkpoint.z);
+      zones.filter(z => z.checkpoint).forEach(z => { const [x, y] = P(z.checkpoint.x, world.floorY(z.checkpoint.x, z.checkpoint.z, 6) || 0, z.checkpoint.z);
         el('rect', { x: x - 6, y: y - 6, width: 12, height: 12, fill: '#5ad1ff', stroke: '#14110d', 'stroke-width': 2.5, transform: `rotate(45 ${x} ${y})` }); });
       // Every foe where it stands, a tick toward what it is at.
       const KIND = { torchboy: ['T', '#ff9a3c'], roofRat: ['R', '#b8f070'], hob: ['H', '#ff5a8a'] };

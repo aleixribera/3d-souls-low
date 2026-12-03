@@ -40,7 +40,7 @@ const GULL_ROCK = (() => {
   const T = 'torchboy';
   const SAND = { floor: 0xc8a466, wall: 0xa8804c }, WET = { floor: 0xa8895a, wall: 0xa8804c }, GRASS = { floor: 0x5c9a4c, wall: 0xa8804c }, PLANK = { floor: 0x9a6a40, wall: 0x6a4428 };
   const rail = { railHeight: 0.6 };
-  const gentle = { damage: 0.5, pace: 0.8 };   // the rock's Torchboys: the Captain's least
+  const gentle = { damage: 0.9, pace: 0.9 };   // the rock's Torchboys: the Captain's least (times CONFIG.storyRun.foes; pass 266: were 0.5 and 0.8, "flies")
   const C0 = Math.cos, S0 = Math.sin, r3 = v => Math.round(v * 1000) / 1000;
   const yawOf = a => E - a;                    // a facing along angle a (radians from +x toward +z)
   const face = (x, z, at) => Math.atan2(at[0] - x, at[1] - z);   // a facing from (x, z) toward a point
@@ -188,10 +188,12 @@ const GULL_ROCK = (() => {
     ],
     kickables: [{ id: 'green-1', at: [59.6, 13.6] }, { id: 'green-2', at: [58.2, 12.2] }, { id: 'green-3', at: [54, 23.4] }],
     bonfires: [],
-    // Each foe at what it is doing when you walk in (Aleix: "don't spam them randomly, be thoughtful"), facing it.
+    // Each foe at what it is doing when you walk in (Aleix: "don't spam them randomly, be thoughtful"), facing it. Two
+    // checkpoints (pass 266, Aleix: "one checkpoint before the boss always, and only another one in the middle"): the
+    // village's, mid-way, and the headland's, before Hob.
     gated: [
       { id: 'gr-beach', trigger: BEACH, gate: { x: along(DUNE_IN, DUNE_OUT, 0.5)[0], z: along(DUNE_IN, DUNE_OUT, 0.5)[1], along: dune1A + E, width: 6.6, style: 'barricade' },
-        checkpoint: { x: along(DUNE_IN, DUNE_OUT, 0.8)[0], z: along(DUNE_IN, DUNE_OUT, 0.8)[1], yaw: yawOf(dune1A) }, might: gentle,
+        might: gentle,
         why: 'one drags the village\'s sea chest to their rowboat; one strips the fish rack',
         enemies: [foe(T, 33.4, 0, -18.9, face(33.4, -18.9, [31, -20.8])), foe(T, 34.8, 0, -12.2, face(34.8, -12.2, [35.4, -9.6]))] },
       { id: 'gr-village', trigger: VILLAGE, gate: { x: along(LANE_IN, climb1.at(0.5), 0.62)[0], z: along(LANE_IN, climb1.at(0.5), 0.62)[1], along: laneA + E, width: 6.4, style: 'barricade' },
@@ -203,7 +205,7 @@ const GULL_ROCK = (() => {
         why: 'one gawks at Corvel burning, one counts their loot; a Rat keeps watch',
         enemies: [foe(T, 99.2, 4, 31.6, E), foe(T, 87.2, 4, 33.2, face(87.2, 33.2, [86, 35.6]))] },
       { id: 'gr-spar', trigger: SLIP, gate: { x: JF(148, 0)[0], z: JF(148, 0)[1], along: JA + E, width: 4 },
-        checkpoint: { x: JF(150, 0)[0], z: JF(150, 0)[1], yaw: yawOf(JA) }, might: { damage: 0.5, pace: 0.85, health: 0.8 },
+        might: { damage: 0.5, pace: 0.85, health: 0.8 },
         why: 'old Hob stands between you and your boat, as he always has',
         enemies: [foe('hob', 107, 0, 6.5, face(107, 6.5, steps.at(12.5)))] },
     ],
@@ -260,6 +262,7 @@ const GULL_ROCK = (() => {
     },
     story: {
       boss: 'hob',
+      twoCheckpoints: true,   // (pass 266) js/validate.js holds it to two: one mid-way, the last before Hob
       par: { time: 300, damage: 200 },
       result: false,     // a tutorial: no rank, the jetty opens as Hob goes down
       skip: 'corvel',    // pause (or the button on screen) goes straight there
