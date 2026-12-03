@@ -5,7 +5,8 @@
 //     a death returns to the checkpoint and the bot fights on; a fight not won in its time is settled by script and
 //     said so), down the harbour stair (W) to the wharf and his entrance, the Captain, Gemini's scene, the result closed
 //     by Enter, up the gangway (W) onto your ship, along her deck (W) onto her helm, the chart (Down twice to Hushfall, Enter), the sail out, Hushfall.
-//     Recorded: docs/scorecard/now/corvel-run.mp4 (the whole run) and corvel-clip.mp4 (15 s of his fight from its first moment); a frame per
+//     Recorded: docs/scorecard/now/corvel-run.mp4 (the whole run), corvel-clip.mp4 (15 s of his fight from its first moment),
+//     corvel-cutting-clip.mp4 and corvel-entrance-clip.mp4 (12 s each: the ambush, his entrance); a frame per
 //     fight (corvel-<zone>.jpg), the opening, the result, the ship, the chart and the sail; the frame rate in each fight.
 //   phone (844x390, an iPhone held sideways, touch): Begin tapped, the opening skipped by tap, the stick walking into a
 //     barrel, the attack button striking a Torchboy, the result's button tapped, the stick onto the helm, Hushfall and Set sail
@@ -41,7 +42,7 @@ const FIGHTS = [
   ['cv-street', 36, 0, 0, Math.PI / 2, 60], ['cv-market', 54, 0, 0, Math.PI / 2, 75], ['cv-roofs', 64, 25, 4, -Math.PI / 2, 90],
   ['cv-ambush', 21, 24.5, 4, -Math.PI / 2, 90], ['cv-fountain', 18, 48.5, 8, 0, 75], ['cv-church', 62.5, 77.5, 12, 0.17, 100],   // up the stair that turns (pass 250)
   ['cv-loot', 121, 77, 12, 2.36, 75, [129, 68]],   // into the yard: it wakes as you walk in (down the street from the church since pass 250)
-  ['cv-cutting', 147 + Math.cos(-0.38) * 15.5, 62.5 + Math.sin(-0.38) * 15.5, 12, Math.PI / 2 + 0.38, 75],   // (pass 252) down the cliff road into the cutting: its cue, then the ambush
+  ['cv-cutting', 147 + Math.cos(-0.38) * 13, 62.5 + Math.sin(-0.38) * 13, 12, Math.PI / 2 + 0.38, 75],   // (pass 252) walked (W) down the cliff road into the cutting: its cue, then the ambush
   ['cv-captain', ...WF(213, 62), 3, WFy(Math.PI / 2), 300, WF(216, 56)],   // walked down the harbour stair by W first (his entrance), then the bot
 ];
 
@@ -145,6 +146,7 @@ const FIGHTS = [
         // a death in the fight before (pass 244's run) respawns the player at its checkpoint after the put: wait it out
         await page.waitForFunction(() => Game.player.alive() && !storyCutscene.active, null, { timeout: 30000 }); await page.waitForTimeout(1500);
         await put(page, 179.5, 59.9, 12, Math.PI / 2 + 0.04); await page.waitForTimeout(400); await shot('stair');
+        marks.entrance = (Date.now() - t0) / 1000;
         // (pass 252) Walked until his entrance starts, then waited out by the game's own clock: pass 250's run timed out here
         // once on a fixed 7 s walk and a 10 s wait, the scene's seconds running slow while the frame rate dipped.
         await walk(20000, () => storyCutscene.id === 'cv-captain');
@@ -157,6 +159,17 @@ const FIGHTS = [
         await page.evaluate(() => { const c = window.__corvel; Game.moveInput = () => { const p = Game.player; if (p.ctl !== c.brain.hands) p.ctl = c.brain.hands; return c.brain.think(CONFIG.step, p, Game.enemies.filter(e => e.alive() && !e.figure && e.zone === window.__corvelZone), [], projectiles.live(), null).mv; }; Game.player.ctl = c.brain.hands; });
         marks.captain = (Date.now() - t0) / 1000;
       } else await put(page, x, z, y, yaw);
+      if (id === 'cv-cutting') {   // the keys: down the road into the bend, its cue on the way, until the rearguard springs
+        marks.cutting = (Date.now() - t0) / 1000;
+        await page.evaluate(() => { Game.moveInput = window.__corvel.move; Game.player.ctl = input; });
+        await walk(15000, () => storyCutscene.id === 'cv-cutting' || storyCutscene.seen('cv-cutting'));
+        await page.waitForFunction(() => !storyCutscene.active, null, { timeout: 60000 });
+        await page.evaluate(() => { Game.cam.yaw = Math.PI / 2 + 0.38; Game.updateCamera(0, true); });
+        await walk(8000, () => Game.zones.find(q => q.id === 'cv-cutting').actors.every(a => a.state !== ES.LURK));
+        const sprang = await page.evaluate(() => Game.zones.find(q => q.id === 'cv-cutting').actors.every(a => a.state !== ES.LURK));
+        step(sprang, 'walking (W) into the cutting: its cue, and his rearguard springs off the rocks');
+        await page.evaluate(() => { const c = window.__corvel; Game.moveInput = () => { const p = Game.player; if (p.ctl !== c.brain.hands) p.ctl = c.brain.hands; return c.brain.think(CONFIG.step, p, Game.enemies.filter(e => e.alive() && !e.figure && e.zone === window.__corvelZone), [], projectiles.live(), null).mv; }; Game.player.ctl = c.brain.hands; });
+      }
       const t = Date.now(); let won = false, shotTaken = false, ticks = 0;
       while (fought(id) && (Date.now() - t) / 1000 < limit) {
         await page.waitForTimeout(500);
@@ -214,6 +227,9 @@ const FIGHTS = [
     const raw = await video.path(), run = path.join(out, 'corvel-run.mp4'), clip = path.join(out, 'corvel-clip.mp4');
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', raw, '-vf', 'setpts=PTS/4,scale=960:-2', '-an', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '30', '-preset', 'slow', '-movflags', '+faststart', run]);
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(Math.max(0, marks.captain + 0.5).toFixed(1)), '-i', raw, '-t', '15', '-an', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '28', '-preset', 'slow', '-movflags', '+faststart', clip]);
+    // (pass 252) and the way down: the cutting's ambush from its cue, his entrance from the stair head (12 s each)
+    for (const [name, at] of [['cutting', marks.cutting], ['entrance', marks.entrance]]) if (at !== undefined)
+      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(Math.max(0, at).toFixed(1)), '-i', raw, '-t', '12', '-an', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '28', '-preset', 'slow', '-movflags', '+faststart', path.join(out, `corvel-${name}-clip.mp4`)]);
     fs.rmSync(vdir, { recursive: true, force: true });
     console.log(`  the run at 4x: ${run}; his fight: ${clip}`);
     fs.writeFileSync(path.join(out, 'corvel-play.txt'), report.join('\n') + `\ndeaths ${deaths}\nresult ${res.rank} ${res.time.toFixed(0)} s ${Math.round(res.damage)} damage\n`);
