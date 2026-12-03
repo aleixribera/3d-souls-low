@@ -9,9 +9,9 @@ Working note (`.claude/iterate.md`). Cap 8,000.
   terrace off the line, two stairs (250, 3/3, v7.270.0);
   the young pirate (246), re-cut (253, v7.276.0; gaps BACKLOG); crew re-sculpted (248, v7.273.0);
   Rat's sling; story curve in band (256); entrance, ambush, sail (252, 3/3, v7.275.0)
-- S4 left: Gull Rock on `wip/pass-254`;
+- S4 left (Aleix's notes first): player size/hat/shield (259); brightness (263); Corvel redrawn, 2 checkpoints (264);
+  balance: foes way harder, 4 heals, 2 checkpoints per level, Brann untouched; glitch sweep; Gull Rock dune, landing (BACKLOG);
   full play keys+touch; judges; popup; old Story off. Then S5 waits on Aleix (no time limit).
-- Pass 238 (v7.263.0): S4c met: cards go with their fight; COUNTER taught.
 - S4b: Brann re-skinned (231, 3/3). Bell Warden monk cut (pass 239, 2 of 2: judges look 0/3, weapon 1/3, island
   0/3; work on `wip/pass-239`, BACKLOG); bronze warden stays (v7.264.0).
   Antlered Hunger (257, v7.278.0, 3/3). 11 to go.
@@ -40,7 +40,6 @@ Working note (`.claude/iterate.md`). Cap 8,000.
   `CONFIG.endless.mightBlows`; `tools/story-curve.cjs` (`SKILLED=1`, `FOES=1`). Balance: `docs/balance/README.md`.
 - Bosses fight the group (v7.35.0): `CONFIG.aggro`, `bossTarget`; `tests/boss-attention.cjs`.
 - Menus (216, 222): `MENU_SCENES` by id, `propModel`; in-page `Menus:`, `tools/menu-path.cjs`, `menu-frames.cjs`.
-- Menus (pass 51, v7.72.0): title style everywhere, `optionsItems`, `pauseFacts`, `#runSummary`, Controls (`controlRows`); in-page `Menus:`.
 - Boss Rush (pass 65-73): `calling`, `offerAbilities`, `RUSH`, `CONFIG.endless`, `rushHealth`, `pickHold`
   (`js/lobby-sim.js`); `tests/calling.cjs`, `calling-browser.cjs`, `rush-alone-browser.cjs` (CI smoke since pass 184). Weekly: `tests/weekly.cjs`.
 - Old Story (pass 30-82): `js/finale.js`, `CONFIG.story.road`; in-page `Story`, `Church`, `Story moments:`, `Story road:`.
