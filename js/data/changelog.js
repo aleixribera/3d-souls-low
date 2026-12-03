@@ -6,6 +6,7 @@
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.251.0', title: 'New menus', text: 'The title and both modes\' menus are rebuilt: a few large words over the arena, Boss Rush first. Boss Rush\'s lobby keeps your party beside Start and moves Tutorial, Controls, Options and playing alone into More. The Story menu stands over the Burning Town street.' },
   { version: 'v7.250.0', title: 'Seen through the king', text: 'When a boss stands between you and the camera, your figure now shows through him as a warm silhouette, so you never lose yourself behind him. Your swings lean into each blow and carry on round past it.' },
   { version: 'v7.249.0', title: 'Readable on every screen', text: 'Boss Rush: the fight\'s text never draws too small on a phone, and the level numbers on your held abilities are bigger. The corner panels and the party list lose their small titles, and the party list shows only when someone plays beside you. Ground attacks now mark the floor in a bright yellow-green of their own, away from the red of a blade you can deflect.' },
   { version: 'v7.248.0', title: 'The Captain\'s crew', text: 'Practice, Fight an enemy: three of the Pillager Captain\'s crew. A Torchboy you parry catches fire and runs burning into his friends; the Pillager Brute hides behind a house door and charges through his own crew; the Roof Rat slings stones and runs when you close in.' },
