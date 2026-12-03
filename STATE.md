@@ -3,7 +3,7 @@
 The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 
 ## Now
-Paused by Aleix, 2026-12-02.
+- Resumed by Aleix, 2026-12-03: stop point is the four backlog `Cut` steps (`.claude/iterate.md`).
 - PLAN Now 2 (speed branch, PR #15) waits on the Fedora laptop (offline; its gauntlet needs its display).
 - PLAN Now 4 (the phone): awaiting Aleix on his iPhone: play from the home screen, then `node tools/devices.cjs`
   shows his numbers against the speed line (60 fps on Normal).

@@ -8,7 +8,9 @@ Parts: judge (panel: `docs/scorecard/panel/`), review (weekly, from 2026-11-20),
 
 - `VISION.md`, `PLAN.md`; `STORY.md` is the story: part one is what is in the game (every in-game text agrees with it),
   part two where it is going. The director writes it with Aleix; a pass moves a piece into part one when it ships.
-- Stop point (Aleix, 2026-12-02, "Yes, items 1–6"): PLAN "Now" items 1 to 6 of the 2026-12-02 review done, the phone (item 4) as far as "awaiting Aleix on his iPhone" in STATE.md; the pass that reaches it writes the pause line.
+- Stop point (Aleix, 2026-12-03, "All 4 cuts"): the four `Cut` steps in `BACKLOG.md`, one pass each in backlog order (the three
+  from pass 174: strong-kit Rush median, Bell Warden's opening sweeps, Story's ordinary foes; then pass 188's Feel 3+);
+  the pass that finishes the fourth writes the pause line.
 - No per-release or per-model docs: the commit message holds the details, and the in-game changelog
   (`js/data/changelog.js`) is the one changelog. A model's notes are its `tools/blender/<name>.py` header.
 - Third-party assets: logged in the header of the file that uses it.
