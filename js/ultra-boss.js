@@ -132,6 +132,7 @@ void main() {
   // (pass 231) the sea's own colours for a splash (Bright and Bold's sea, `boardc`): foam tinted by the shallows, a spout of sea blue
   const SEA_FOAM = 0xa8ecf4, SPOUT = { glow: 0x2a92d4, core: 0x9ae4f2 };
   const MOSS_SOD = 0x3c8a24;   // (pass 257) torn moss thrown up by Mosshorn's blows (Bright and Bold's jungle green, a step darker)
+  const LIME = 0xf2efe6;   // (pass 261) Hook Rock's whitewash: lime dust off the yard's flagstones
   const base = (x, y, z, s, L, chunks = 1) => {   // what every heavy blow on the ground does
     fx.chunkBurst(x, y, z, Math.round((5 + 4 * s) * chunks), 0.6 + 0.25 * s);
     fx.dustRing(x, y, z, Math.round(8 + 3 * s), s, U.puffs.dust, 0.8 + 0.25 * s);
@@ -243,6 +244,13 @@ void main() {
       fx.sparkBurst(P(x, y + 0.15, z), Math.round(18 * s), L.el.sparks, [0, 1, 0], 0.45, 0.9);
       fx.mark(x, y, z, L.el.glow, s * 2.2, 1.6, 0.9); groundRing(x, y, z, 0.3, s * 1.6, 0.5, L.el.glow, 0.45, 0.8);
       fx.flashAt(P(x, y + 0.8, z), L.el.glow, 6 + 3 * s, 5 + 2 * s);
+    },
+    lime(x, y, z, s, L) {   // (pass 261, Hook Rock) the whitewashed flagstones break: white chips, a low cloud of lime dust, iron sparks
+      base(x, y, z, s, L, 1.2);
+      for (let i = 0; i < 6 + 2 * s; i++) { const a = rand(0, Math.PI * 2), sp = rand(1.2, 3) * Math.sqrt(s); fx.puff(x, y + rand(0.05, 0.3), z, LIME, 0.4, 1.1 + 0.35 * s, 0.75, [Math.cos(a) * sp, rand(0.2, 0.9), Math.sin(a) * sp], 0.7); }
+      fx.sparkBurst(P(x, y + 0.15, z), Math.round(20 * s), L.el.sparks, [0, 1, 0], 0.4, 1.0);
+      fx.mark(x, y, z, L.el.glow, s * 2.4, 1.6, 0.9); groundRing(x, y, z, 0.3, s * 1.6, 0.45, LIME, 0.5, 0.8);
+      fx.flashAt(P(x, y + 0.6, z), L.el.glow, 6 + 3 * s, 5 + 2 * s);
     },
     splash(x, y, z, s, L, e) {   // (pass 231) the sea bursts up out of the stones: a crown of water, foam thrown out low, a wave ring
       base(x, y, z, s, L, 0.5);

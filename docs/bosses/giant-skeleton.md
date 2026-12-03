@@ -1,4 +1,25 @@
-# The Giant Skeleton, the Gaol's Dead
+# Big Bertil, the Gaoler of Hook Rock (was the Giant Skeleton)
+
+**Pass 261 (PLAN S4b):** the world card's gentle giant gaoler (`docs/story/world/03-bertil.png`, STORY.md 3), a new model
+(`tools/blender/giant.py`: navy cap, sky-blue tunic, a giant key in his right fist, his prisoners in a birdcage on his
+open left palm, 5 m) and his attacks re-skinned for Hook Rock, the whitewashed prison island (`js/data/boss-fx.js`
+`gaol`, lit `lamp`): the yard's flagstones break into lime dust and chips. Timings and hitboxes are the old fight's
+(`tests/bertil-reskin.cjs`); his grip now lifts you 3.2 m, to his face. The old names, for the history below:
+
+| Was | Now |
+|---|---|
+| Club Sweep | Key Swing |
+| Stomp | Bootstomp |
+| The Long Claw | Cage Swipe |
+| Gaol Slam | Lock Down |
+| The Taking | Into the Collection |
+| Club and Claw | Key and Cage |
+| Claw and Taking | Swipe and Collect |
+| The Gathering | Lamp Lit (the phase: Big Bertil, Lamp Lit) |
+| The Reaching Hand | The Big Catch |
+| The Bonewheel | Turnkey |
+| Pit Stomps | Lockstep |
+
 
 The third boss through the system (`system.md`; PLAN item 6, the roster in the order players meet them). Data:
 `js/data/bosses/giant-skeleton.js`; model: `tools/blender/giant.py`. Status: pass 125, the moveset audit (below) and a

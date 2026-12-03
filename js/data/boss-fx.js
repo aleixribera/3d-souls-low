@@ -13,7 +13,7 @@
 // `rope: { color, time }` (an attack's, pass 231): a hit that hauls its victim in (`pull`) draws a taut rope from the blade to
 // them for `time` s once it lands. `burst: <size>` (an attack's, pass 231): each of its blows throws the element's impact
 // where it lands, as it strikes (drawing only; a blow round the body rolls a wave out from it).
-const BOSS_FX_IMPACTS = ['quake', 'pillar', 'blaze', 'geyser', 'bloom', 'void', 'gale', 'roar', 'toll', 'shatter', 'prism', 'splash', 'spores'];
+const BOSS_FX_IMPACTS = ['quake', 'pillar', 'blaze', 'geyser', 'bloom', 'void', 'gale', 'roar', 'toll', 'shatter', 'prism', 'splash', 'spores', 'lime'];
 const FX_ELEMENTS = {
   // core: the hot centre of its light; glow: its colour; mote: the dust it sheds; trail: its swing ribbon; sparks: a spark
   // palette (VISUALS.ultra.sparks.colors); impact: default ground effect; smoke: a dark colour its blade trails, if any.
@@ -34,11 +34,18 @@ const FX_ELEMENTS = {
   harbour: { core: 0xffffff, glow: 0x52c8dc, mote: 0xd8f2ff, trail: 0x9ae4f2, sparks: 'storm', impact: 'splash' },
   // (pass 257) Mosshorn's jungle in Bright and Bold: moss green, pale spores, torn sods and roots out of the floor (`spores`)
   moss: { core: 0xf4ffd8, glow: 0x6cd43a, mote: 0xe0f48a, trail: 0xc8f080, sparks: 'moss', impact: 'spores' },
+  // (pass 261) Hook Rock's whitewashed prison yard in Bright and Bold: lime-white, the navy's sky blue, iron sparks off the
+  // flagstones, which break into white chips under a cloud of lime dust (`lime`); lit, the lighthouse lamp's yellow
+  gaol: { core: 0xffffff, glow: 0x8ab8ff, mote: 0xf6f4ec, trail: 0xe4eeff, sparks: 'clash', impact: 'lime' },
+  lamp: { core: 0xfffbe0, glow: 0xffd040, mote: 0xfff0b0, trail: 0xffe8a0, sparks: 'gold', impact: 'lime' },
 };
 const BOSS_FX = {
-  giant: { element: 'bone', aura: 0xd8d0c0, trail: { edge: 0.3, life: 0.18, smear: 0.35 }, phases: { gathered: 'fire' }, attacks: { stomp: { impact: 'shatter', windup: 'gather' },
-    giantSlam: { impact: 'shatter', windup: 'gather' }, giantClubClaw: { impact: 'shatter' }, giantGathering: { impact: 'shatter', windup: 'gather' },
-    giantPitStomps: { impact: 'shatter' }, giantReach: { impact: 'shatter', windup: 'gather' } } },
+  // Big Bertil (pass 261, Hook Rock): the yard's whitewashed flagstones break into lime dust and chips under his key and
+  // boots, and his key swings and cage swipes knock lime off where they land; lit, the lighthouse lamp's yellow.
+  giant: { element: 'gaol', aura: 0xdce8ff, trail: { edge: 0.3, life: 0.18, smear: 0.35 }, phases: { gathered: 'lamp' }, attacks: {
+    sweep: { burst: 0.9 }, giantClaw: { burst: 0.8 }, giantWheel: { burst: 0.9 }, stomp: { impact: 'lime', windup: 'gather' },
+    giantSlam: { impact: 'lime', windup: 'gather' }, giantClubClaw: { impact: 'lime' }, giantGathering: { impact: 'lime', windup: 'gather' },
+    giantPitStomps: { impact: 'lime' }, giantReach: { impact: 'lime', windup: 'gather' } } },
   // Captain Brann (pass 231, PLAN S4b): Corvel's harbour while his bill is cold (the anchor and the keel throw the sea up
   // out of the stones, the hook reels you in on a rope), its fire once he torches the town.
   pillagerCaptain: { element: 'harbour', aura: 0xbfeaf4, trail: { edge: 0.35, life: 0.16, smear: 0.45 }, phases: { lit: 'fire' }, attacks: {

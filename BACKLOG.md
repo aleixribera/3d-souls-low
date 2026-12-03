@@ -39,8 +39,10 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 - Flaky: `abilities` Node check (`tests/abilities.cjs:572`, run 43632565109); `lobby-polish-browser` preset switch.
 
 ## Story
+- Open (pass 261, Bertil): key teeth read rounded; the rush clip has the old key. `judge-round tally` misreads a
+  gap that says "still".
 - Open (pass 257, S4b Hunger): forelegs apelike head-on; steep back; faint ribs; Hind Kick hooves under the rump;
-  antlers cover the boss bar up close; old meshes in snow-church.js.
+  old meshes in snow-church.js.
 - Open (pass 252, S4 Corvel, judges): the cutting's outcrops read as flat boxes; haze and bloom wash cutscenes, sail
   and subtitles; deck, helm and gangplank bare and flat; a mast behind Brann as he stands. Pass 250's: no view from
   the terrace down to the fountain, one lane straight, a blank wall behind the church square.
@@ -56,7 +58,7 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
   silence. Try: a monk built for the camera (neck, shoulders, a hem that flares), the yoke smaller and lower, effects
   at the striker's head, a shush pose.
 - Find (pass 232): the world cards' weak spots, each named by one judge of three: blotchy cel bands on the big coats
-  (Bertil, Ostrey, Oswin, Agathe, Hale), Hollis's melted sash, Aldric's slab sash end, the Ringer's chain as loose
+  (Ostrey, Oswin, Agathe, Hale), Hollis's melted sash, Aldric's slab sash end, the Ringer's chain as loose
   rings, the King's Blade's blank face. Fix in the in-game model swap (S4b).
 
 ## Boss Rush

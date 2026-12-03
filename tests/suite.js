@@ -2050,14 +2050,14 @@
     expect.ok(e.def.resonance.max < A.ENEMY_BY_ID.bellWarden.phases.silent.resonance.max, 'his bronze fills sooner');
     expect.ok(e.def.attacks.some(a => a.id === 'wardenAnswerTwice') || A.ENEMY_BY_ID.bellWarden.phases.woken.attacks.includes('wardenAnswerTwice'), 'and answers twice');
   });
-  // Pass 72: the Giant Skeleton's own fight. Its long hand takes you (a hit's `seize`, Player.seize).
+  // Pass 72: the Giant Skeleton's own fight, Big Bertil's since pass 261. His cage hand takes you (a hit's `seize`, Player.seize).
   const freed = [];   // every grip that ended: who, whether thrown
   A.events.on('seizeEnd', d => freed.push(d));
   const taken = (e, p, id = 'giantTaking') => {   // the giant's hand closing on a player before it
     faceOff(e, p, 2.4); quiet(e); e.beginAttack(e.def.attacks.find(a => a.id === id));
     sim.until(() => p.state === PS.HELD, 3);
   };
-  test('Giant Skeleton: its hand takes you up to its skull and burns you; it throws you down when it lets go', () => {
+  test('Big Bertil: his hand lifts you up to his face and squeezes; he throws you down when he lets go', () => {
     Game.startFight('giant'); sim.begin(); Game.render(1, STEP);
     const e = Game.duel, p = Game.player, S = e.def.attacks.find(a => a.id === 'giantTaking').hits[0].seize;
     p.maxHp = p.hp = 400; freed.length = 0;
@@ -2068,10 +2068,10 @@
     const dps = S.dps * e.damageMul;   // its blows' share (CONFIG.enemy.bossDamage, pass 173)
     const t0 = clock - p.stateTime, hp0 = p.hp + dps * p.stateTime;
     sim.seconds(S.lift + 0.1);
-    expect.above(p.y - e.y, S.at[1] - 0.2, 'lifted up before its skull');
+    expect.above(p.y - e.y, S.at[1] - 0.2, 'lifted up before his face');
     expect.near(Math.hypot(p.x - e.x, p.z - e.z), Math.hypot(S.at[0], S.at[2]), 0.3, 'held in its hand, not left where you stood');
     sim.seconds(1);
-    expect.near(hp0 - p.hp, dps * (clock - t0), 3, 'its heat burns you while it holds you');
+    expect.near(hp0 - p.hp, dps * (clock - t0), 3, 'his grip hurts you while he holds you');
     sim.until(() => p.state !== PS.HELD, 4);
     expect.near(clock - t0, S.time, 0.1, `held its full ${S.time} s when you do not struggle`);
     expect.ok(freed.length === 1 && freed[0].thrown && freed[0].body === p, 'and thrown when it lets go');
@@ -2080,7 +2080,7 @@
     sim.until(() => p.grounded, 3); sim.step(30);
     expect.ok(p.alive() && p.state !== PS.HELD, `you land and fight on (${p.state})`);
   });
-  test('Giant Skeleton: struggling tears you loose sooner, and a Finishing Blow opens its hand', () => {
+  test('Big Bertil: struggling tears you loose sooner, and a Finishing Blow opens its hand', () => {
     Game.startFight('giant'); sim.begin(); Game.render(1, STEP);
     const e = Game.duel, p = Game.player, S = e.def.attacks.find(a => a.id === 'giantTaking').hits[0].seize;
     p.maxHp = p.hp = 400; freed.length = 0;
@@ -2098,7 +2098,7 @@
     expect.ok(p2.state !== PS.HELD && freed.length === 1 && !freed[0].thrown, 'and its hand opens: dropped, not thrown');
   });
   // Pass 125 (docs/bosses/giant-skeleton.md, the moveset audit): a second gaol string, the rake and then the open hand.
-  test('Giant Skeleton: Claw and Taking: the rake parries, the hand that follows takes you', () => {
+  test('Big Bertil: Claw and Taking: the rake parries, the hand that follows takes you', () => {
     Game.startFight('giant'); sim.begin();
     const e = Game.duel, p = Game.player, a = e.def.attacks.find(x => x.id === 'giantClawTaking');
     p.maxHp = p.hp = 400;
@@ -2109,7 +2109,7 @@
     taken(e, p, 'giantClawTaking');
     expect.ok(p.state === PS.HELD && e.hitIndex === 1, `stood through both: the second blow closes on you (${p.state}, hit ${e.hitIndex})`);
   });
-  test('Giant Skeleton: a roll through the open hand is never caught, and a death in its hand is a death', () => {
+  test('Big Bertil: a roll through the open hand is never caught, and a death in its hand is a death', () => {
     Game.startFight('giant'); sim.begin();
     const e = Game.duel, p = Game.player; sturdy(p);
     faceOff(e, p, 2.4); quiet(e); e.beginAttack(e.def.attacks.find(a => a.id === 'giantTaking'));
@@ -2122,7 +2122,7 @@
     taken(e2, p2); sim.until(() => !p2.alive(), 3);
     expect.ok(!p2.alive() && p2.state === PS.DEAD && !p2.held, `burned to death in its hand (${p2.state})`);
   });
-  test('Giant Skeleton: its hand never carries you through a wall, and struggling free is not a plunge', () => {
+  test('Big Bertil: its hand never carries you through a wall, and struggling free is not a plunge', () => {
     Game.startFight('giant'); sim.begin();
     const e = Game.duel, p = Game.player, W = world; p.maxHp = p.hp = 400;
     expect.ok(!W.solids && Number.isFinite(W.maxX), 'the duel is an open arena with a wall at maxX');
@@ -2136,15 +2136,15 @@
     for (let i = 0; i < 20 && !p.grounded; i++) { sim.press('light'); sim.step(2); plunged = plunged || p.state === PS.JUMP_ATTACK; }
     expect.ok(!plunged, 'the presses that tore you loose do not become a plunging attack on the way down');
   });
-  test('Giant Skeleton: at half its strength it gathers more of its dead; the heat fills its ribs, and it reaches for you from afar', () => {
+  test('Big Bertil: at half his strength the lamp on his cap lights, and he reaches for you from afar', () => {
     Game.startFight('giant'); sim.begin(); sturdy(Game.player); Game.render(1, STEP);
-    const e = Game.duel, H = e.rig.slotMeshes.heat;
-    expect.ok(H && !H.visible, 'its ribs dark at first');
+    const e = Game.duel, H = e.rig.slotMeshes.lamp;
+    expect.ok(H && !H.visible, 'his lamp dark at first');
     e.takeHit({ ...strikeOf('heavy'), damage: e.hp * 0.55 }, behind(e));
-    sim.until(() => e.def.name === 'The Giant Skeleton, Gathered' && e.state === ES.ACTIVE && e.attack.id === 'giantGathering', 12);
+    sim.until(() => e.def.name === 'Big Bertil, Lamp Lit' && e.state === ES.ACTIVE && e.attack.id === 'giantGathering', 12);
     expect.ok(e.attack && e.attack.id === 'giantGathering', `it gathers (${e.attack && e.attack.id})`);
     sim.until(() => e.state !== ES.ACTIVE, 2); sim.step(2); Game.render(1, STEP);
-    expect.ok(H.visible, 'the heat fills its ribs');
+    expect.ok(H.visible, 'the lamp on his cap lit');
     const reach = e.def.attacks.find(a => a.id === 'giantReach');
     expect.ok(reach && reach.minRange >= 4 && reach.hits[0].leap && reach.hits[0].seize, 'and it leaps hand first on you from afar');
     expect.ok(!A.ENEMY_BY_ID.giant.phases.gaol.attacks.includes('giantReach'), 'only once gathered');

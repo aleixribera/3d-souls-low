@@ -1,11 +1,11 @@
 'use strict';
 // Phase 6: boss models (the format is explained in js/data/models.js; texture size up to 512, budget 6000 triangles).
 // Each boss has one focal point you could draw from memory:
-//   Giant Skeleton   (OLD BONES)  a spectral giant: a huge domed skull hung low, pale glowing bone, a white-hot spine (Blender, v7.45.0)
+//   Big Bertil       (HOOK ROCK)  the gaoler: navy cap, sky-blue tunic, a giant key, a birdcage of prisoners (Blender, pass 261)
 //   Pillager Captain (ASHEN HOST) a horned helm, a cloak torn into strips, a halberd whose edge glows
 //   Bell Warden      (IRONBOUND)  a verdigris bronze colossus: bell helm, bell skirt, a temple bell for a hammer (Blender, v7.43.0)
 
-// MODEL_DEFS.giantSkeleton: js/data/bosses/giant-skeleton.js (pass 72).
+// MODEL_DEFS.bigBertil: js/data/bosses/giant-skeleton.js (pass 72; Big Bertil since pass 261).
 
 // MODEL_DEFS.bellWarden: js/data/bosses/bell-warden.js (pass 68).
 
