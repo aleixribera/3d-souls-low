@@ -342,7 +342,7 @@ class Enemy {
     if (player) this.lastSeen = { x: player.x, z: player.z };
     const pounce = this.state === ES.LURK && this.behavior === 'perch' && this.def.attacks.find(a => a.hits[0].leap);
     if (pounce && player) { this.yaw = Math.atan2(player.x - this.x, player.z - this.z); this.beginAttack(pounce); return true; }   // a percher springs straight at them
-    if (this.state === ES.LURK && this.behavior === 'ambush' && player) {   // (pass 252) a zone's ambusher, woken with its zone, springs out:
+    if (this.state === ES.LURK && this.drop && player) {   // (pass 252) a zone's ambusher, woken with its zone, springs out:
       const E = CONFIG.enemy, to = this.drop || [player.x, player.z], dx = to[0] - this.x, dz = to[1] - this.z, d = Math.hypot(dx, dz) || 1;   // down onto its `drop`
       const g = CONFIG.gravity, vy = this.drop ? Math.sqrt(2 * g * E.ambushHop) : E.leapVelocity;   // up over the cover it crouched behind
       const h = Math.max(0, this.y - world.floorY(to[0], to[1], this.y)), T = (vy + Math.sqrt(vy * vy + 2 * g * h)) / g;
@@ -498,6 +498,7 @@ class Enemy {
         if (sees && dist <= this.leash && this.behavior === 'perch' && d.attacks.some(a => a.hits[0].leap)) {   // even down off its ledge   // a percher pounces with its leaping attack
           this.yaw = toPlayer; this.cooldown = 0; this.beginAttack(d.attacks.find(a => a.hits[0].leap)); break;
         }
+        if (engage && this.drop) { this.wake(player); break; }   // a zone's ambusher springs onto its own spot
         if (engage) {
           this.yaw = toPlayer; this.vy = E.leapVelocity;
           this.vx = dx / dist * E.leapSpeed; this.vz = dz / dist * E.leapSpeed;
@@ -748,7 +749,7 @@ class Enemy {
   checkFall() {
     if (!this.alive()) return;
     if (this.inPit) { this.hp = 0; this.die(); events.emit('fell', { body: this }); return; }
-    const leapt = this.state === ES.LEAP || (this.attack && this.in('attacking') && this.attack.hits.some(h => h.leap));   // a leap (an ambusher's too) lands on purpose
+    const leapt = (this.state === ES.LEAP && this.drop) || (this.attack && this.in('attacking') && this.attack.hits.some(h => h.leap));   // a leap (an ambusher's too) lands on purpose
     const dmg = this.fallHeight > 0 && !leapt ? fallDamage(this.fallHeight) : 0;
     if (dmg <= 0) return;
     this.hp = Math.max(0, this.hp - dmg); this.tint = 1;

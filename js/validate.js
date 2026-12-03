@@ -1885,7 +1885,7 @@ function validateStoryLevel(L, where, need, num) {
     need(Array.isArray(c.shots) && c.shots.length > 0 && c.shots.every(s => num(s.time) && s.time > 0 && pt(s.from) && pt(s.to) && pt(s.look) && (!('lookTo' in s) || pt(s.lookTo)) && (!('line' in s) || typeof s.line === 'string')),
       `${tag} cutscene "${c.id}": each shot needs time > 0 and from, to and look as [x, y, z] (lookTo and line optional).`);
     // (pass 252) `cast`: a zone whose first fighter the shots' `move`s carry (js/story-run.js)
-    need(!('cast' in c) || L.gated.some(g => g.id === c.cast), `${tag} cutscene "${c.id}": cast must name one of the level's zones.`);
+    need(!('cast' in c) || (L.gated.some(g => g.id === c.cast) && c.at !== 'end'), `${tag} cutscene "${c.id}": cast must name one of the level's zones, and play at the start or in a trigger (at the end its fighter would wait for good).`);
     for (const s of c.shots || []) if (s && 'move' in s) {
       const m = s.move;
       need('cast' in c && m && pt(m.from) && pt(m.to) && num(m.yaw) && (!('arc' in m) || (num(m.arc) && m.arc >= 0)) && (!('pose' in m) || ['leap', 'crouch', 'stand'].includes(m.pose)),

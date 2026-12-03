@@ -133,7 +133,7 @@ const arenaKit = (() => {
       if (!z) return false;
       // won before the clock started over (a death after it, Continue): changed at once; won live, its warning first
       if (z.gate && z.gate.open && !k.zoneSeen.has(s.id)) return 'won';
-      const floor = z.actors && z.actors.length ? z.actors[0].home.y : null;   // on the zone's floor, as the game's own zone entry (Game.updateLevel)
+      const floor = z.floor ?? (z.actors && z.actors.length ? z.actors[0].home.y : null);   // on the zone's floor, as the game's own zone entry (Game.updateLevel)
       const inZone = b => b && b.alive() && inArea(z.trigger, b.x, b.z) && (floor === null || Math.abs(b.y - floor) <= CONFIG.height.reach + CONFIG.level.zoneFloorSlack);
       if (!k.zoneSeen.has(s.id) && (own || []).some(inZone)) k.zoneSeen.set(s.id, k.time);
       if (z.gate && z.gate.open) return true;

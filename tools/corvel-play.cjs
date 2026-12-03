@@ -109,6 +109,7 @@ const FIGHTS = [
   async function desktop() {
     console.log('Corvel, desktop (keyboard and the bot)');
     const vdir = path.join(out, '.video-corvel');
+    const tc = Date.now();   // the video starts with the page, before it loads
     const { page, ctx, errors, walk, shot } = await open({ width: 1280, height: 720 }, false, vdir);
     const t0 = Date.now(), marks = {};
     await startOpening(page, true);
@@ -118,9 +119,11 @@ const FIGHTS = [
     await page.waitForFunction(() => !storyCutscene.active, null, { timeout: 20000 });
     step(true, 'the opening plays to its end, control back');
     // A barrel kicked by walking into it.
+    // (pass 252) walked until it goes, 3 s at most: a fixed 0.7 s fell short once at 1x as the frame rate dipped
+    const isKicked = () => { const b = world.kit.props.find(q => q.def.id === 'street-1'); return b.x > 31 || b.gone > 0; };
     await put(page, 27.6, -2, 0, Math.PI / 2);
-    await walk(700);
-    const kicked = await page.evaluate(() => { const b = world.kit.props.find(q => q.def.id === 'street-1'); return b.x > 31 || b.gone > 0; });
+    await walk(3000, isKicked);
+    const kicked = await page.evaluate(isKicked);
     step(kicked, 'walking (W) into a barrel kicks it down the street');
     // The fights, fought by the bot driving the player's hands.
     if (process.env.SKILLED) await page.evaluate(F => {   // the skilled player's fit, applied in the page as skilled-bot.cjs does in the simulation
@@ -223,13 +226,18 @@ const FIGHTS = [
     const deaths = await page.evaluate(() => window.__corvel.deaths);
     console.log(`  deaths on the way: ${deaths}`);
     step(!errors.length, `console clean${errors.length ? ': ' + errors.join(' | ') : ''}`);
-    const video = page.video(); await ctx.close();
+    const wall = (Date.now() - tc) / 1000, video = page.video(); await ctx.close();
     const raw = await video.path(), run = path.join(out, 'corvel-run.mp4'), clip = path.join(out, 'corvel-clip.mp4');
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', raw, '-vf', 'setpts=PTS/4,scale=960:-2', '-an', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '30', '-preset', 'slow', '-movflags', '+faststart', run]);
-    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(Math.max(0, marks.captain + 0.5).toFixed(1)), '-i', raw, '-t', '15', '-an', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '28', '-preset', 'slow', '-movflags', '+faststart', clip]);
+    // (pass 252) A mark is seconds after the page loaded; the video starts before the load and records fewer seconds than the
+    // wall clock ran when the frame rate dips, so each mark is moved onto the video's own clock (the ambush clip showed the
+    // fight before it).
+    const span = Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', raw], { encoding: 'utf8' }).trim()) || wall;
+    const onVideo = mark => Math.max(0, (mark + (t0 - tc) / 1000) * span / wall);
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(onVideo(marks.captain + 0.5).toFixed(1)), '-i', raw, '-t', '15', '-an', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '28', '-preset', 'slow', '-movflags', '+faststart', clip]);
     // (pass 252) and the way down: the cutting's ambush from its cue, his entrance from the stair head (12 s each)
     for (const [name, at] of [['cutting', marks.cutting], ['entrance', marks.entrance]]) if (at !== undefined)
-      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(Math.max(0, at).toFixed(1)), '-i', raw, '-t', '12', '-an', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '28', '-preset', 'slow', '-movflags', '+faststart', path.join(out, `corvel-${name}-clip.mp4`)]);
+      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(onVideo(at).toFixed(1)), '-i', raw, '-t', '12', '-an', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '28', '-preset', 'slow', '-movflags', '+faststart', path.join(out, `corvel-${name}-clip.mp4`)]);
     fs.rmSync(vdir, { recursive: true, force: true });
     console.log(`  the run at 4x: ${run}; his fight: ${clip}`);
     fs.writeFileSync(path.join(out, 'corvel-play.txt'), report.join('\n') + `\ndeaths ${deaths}\nresult ${res.rank} ${res.time.toFixed(0)} s ${Math.round(res.damage)} damage\n`);
@@ -242,9 +250,10 @@ const FIGHTS = [
     step(await page.evaluate(() => storyCutscene.skippable), 'Begin tapped; the opening (seen before) may be skipped');
     await tap('#storyCut .skip');
     step(await page.evaluate(() => !storyCutscene.active), 'a tap on Skip ends it');
+    const isKicked = () => { const b = world.kit.props.find(q => q.def.id === 'street-1'); return b.x > 31 || b.gone > 0; };
     await put(page, 27.6, -2, 0, Math.PI / 2);
-    await walk(700);
-    step(await page.evaluate(() => { const b = world.kit.props.find(q => q.def.id === 'street-1'); return b.x > 31 || b.gone > 0; }), 'the stick walks the player into a barrel: kicked');
+    await walk(3000, isKicked);
+    step(await page.evaluate(isKicked), 'the stick walks the player into a barrel: kicked');
     await page.evaluate(() => { const e = Game.zones[0].actors[0]; e.x = e.px = Game.player.x + 1.6; e.z = e.pz = Game.player.z; e.yaw = -Math.PI / 2; });
     const hp0 = await page.evaluate(() => Game.zones[0].actors[0].hp);
     for (let i = 0; i < 3; i++) { await tap('#touchPad [data-touch="light"]'); await page.waitForTimeout(350); }

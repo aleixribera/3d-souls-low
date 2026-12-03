@@ -173,9 +173,10 @@ const storyRun = (() => {
       const e = castOf(c), first = c.shots.find(s => s.move);
       if (!e) continue;
       e.offstage = true;
-      if (first) { const m = first.move; e.savePrev(); e.x = m.from[0]; e.y = m.from[1]; e.z = m.from[2]; e.yaw = m.yaw; e.vx = e.vy = e.vz = 0; }
+      if (first) toStart(e, first.move);
     }
   }
+  function toStart(e, m) { e.x = e.px = m.from[0]; e.y = e.py = m.from[1]; e.z = e.pz = m.from[2]; e.yaw = e.pyaw = m.yaw; e.vx = e.vy = e.vz = 0; }
   function placeCast(e, m, k, dt) {
     const at = (i) => m.from[i] + (m.to[i] - m.from[i]) * (i === 1 ? k : k * k * (3 - 2 * k));
     e.x = at(0); e.z = at(2); e.y = at(1) + (m.arc || 0) * 4 * k * (1 - k); e.yaw = m.yaw;
@@ -204,7 +205,10 @@ const storyRun = (() => {
   }
   function play(cut) {
     run.played.add(cut.id);
-    if (cut.cast) { const e = castOf(cut); if (e) { e.offstage = false; e.castShot = -1; } }
+    if (cut.cast) {   // in place before its first shot draws (a shot before any move holds it at the first move's start)
+      const e = castOf(cut), first = cut.shots.find(s => s.move);
+      if (e) { e.offstage = false; e.castShot = -1; if (first) toStart(e, first.move); }
+    }
     const mine = (cut.figures || []).map(f => {
       const e = new Enemy(ENEMY_BY_ID[f.enemy], Game.spawnSpec({ spawn: { x: f.at[0], y: f.at[1], z: f.at[2], yaw: f.yaw } }, 'gated'));
       e.figure = true; return e;

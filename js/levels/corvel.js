@@ -474,7 +474,7 @@ const CORVEL = (() => {
         // in one bound and lands on the planks in a crouch, dust and a shake; he stands up, the bill toward your ship. Each
         // camera out over the open planking or the water, never into a wall. It ends with you off the stair's foot, facing
         // him, so his fight opens on him, not the stair's wall (pass 237).
-        { id: 'cv-captain', trigger: landing, cast: 'cv-captain', then: { at: WF(219, 60), yaw: WFy(Math.atan2(BRANN[0] - 219, BRANN[2] - 60)) }, shots: [
+        { id: 'cv-captain', trigger: landing, cast: 'cv-captain', then: { at: WF(224, 57), yaw: WFy(Math.atan2(BRANN[0] - 224, BRANN[2] - 57)) }, shots: [
           { time: 2.2, from: [240, 6.8, 46.5], to: [242, 6.4, 46], look: [259.5, 3.6, 44], lookTo: [259.5, 3.9, 44], line: 'Ha! A ship that floats!',
             move: { from: BRANN_SHIP, to: BRANN_SHIP, yaw: W } },
           { time: 1.5, from: [238, 7, 33.5], to: [237, 6.6, 35], look: [252, 9.5, 45.5], lookTo: [238, 6, 49.5],
