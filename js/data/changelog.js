@@ -6,6 +6,7 @@
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.273.0', title: 'Captain Brann\'s crew', text: 'Brann\'s men are re-made to look like his crew: the Torchboy in a striped shirt under his cooking pot, the Brute with a black kerchief and beard behind a burning blue door, and the Roof Rat as a pirate in a long black coat, slinging hot coals.' },
   { version: 'v7.272.0', title: 'Gull Rock, reshaped', text: 'Home is a winding island now: from your cove along the shore to the beach, up the dunes to the village green, a cliff path that turns at a landing up to the lookout, and down the steps to Hob\'s slip and your boat. No two places in a row, and every square lived in.' },
   { version: 'v7.271.0', title: 'The young pirate', text: 'You are the young pirate now, in Story and Boss Rush and online: his dad\'s coat too big for him, the big tricorn, a cutlass in his right hand and a dented pot-lid on his left that turns the blows you deflect. The spinning finishers cut with the edge.' },
   { version: 'v7.270.0', title: 'Corvel\'s hill, re-drawn', text: 'The church now stands on a terrace above the fountain: climb to it by a stair that turns or by the long stair, then take the street down to the loot yard. From the lane you can see the yard\'s back gate before you reach it; open it from the yard side.' },
