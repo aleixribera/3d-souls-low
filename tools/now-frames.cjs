@@ -222,6 +222,7 @@ const shot = (page, name, clip) => page.screenshot({ path: path.join(out, name +
           // browser's own kit, as the HUD reads it.
           await page.evaluate(() => Game.player.grantAbilities(['keen-edge', 'keen-edge', 'keen-edge', 'iron-blood', 'light-step', 'light-step', 'spark-step', 'grave-hound']));
           await page.keyboard.down('w'); await page.waitForTimeout(600); await page.keyboard.up('w');
+          if (tag === 'phone') await page.evaluate(() => touch.enable(true));   // a phone's own controls (tools/rush-hud-check.cjs, pass 214)
           await page.waitForTimeout(2500);
           await shot(page, `weekly-held-${tag}`);
           const held = await page.evaluate(() => [...document.querySelectorAll('#pHeld .pheld')].map(t => t.dataset.id + (t.querySelector('b')?.textContent || '')).join(' '));

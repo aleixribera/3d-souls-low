@@ -864,8 +864,10 @@ const CONFIG = {
     // flash and `dust` when it breaks.
     ringWave: { color: 0xf0e2c0, opacity: 0.8, fade: 0.3, pool: 6 },
     // A ground area attack's whole reach on the floor from the start of its wind-up (js/area-marks.js, CONFIG.area, pass 93):
-    // its line and fill at `opacity`, gone `fade` s after its strike; `pool` marks at once.
-    areaMark: { color: 0xff5a2a, opacity: 0.85, fade: 0.25, pool: 8 },
+    // its line and fill at `opacity`, gone `fade` s after its strike; `pool` marks at once. Its colour is its own (PLAN R4):
+    // an acid yellow-green, away from the wind-up glow's red (windupGlow), the heavy's amber, the unparryable's blue and
+    // the ring waves' cream, so the floor's "get out" never reads as the blade's "deflect now".
+    areaMark: { color: 0xc8f03c, opacity: 0.85, fade: 0.25, pool: 8 },
     // Boss Rush's legendaries drawn (js/ability-fx.js). `near`: within this many m of the player a power shakes
     // the camera; `cool`: the colour a meteor's crater cools to. Meteor: its column of fire `column` m tall falls
     // in `fall` s, `width` m wide, the shock ring spreads in `ring` s, the crater (`glow` times as bright) cools by

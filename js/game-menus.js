@@ -592,10 +592,11 @@ Object.assign(Game, {
     hud.controlsTipsCounted = false;   // a new fight for the controls panel's count (js/hud.js)
     this.enterPlay(); this.reset(); this.showLoading(...this.duelCard(id, partners));
   },
-  // Loading card for a duel, or for a group of opponents fought together.
+  // Loading card for a duel, or for a group of opponents fought together. A Boss Rush fight's card names only its boss
+  // ("Duel:" is Practice's word, PLAN R4).
   duelCard(id, partners = []) {
-    const defs = [id, ...partners].map(i => ENEMY_BY_ID[i]);
-    return defs.length > 1 ? [`Duel: ${defs.map(d => d.name).join(' & ')}`, `${defs.length} ${defs.every(isBossDef) ? 'bosses' : 'foes'} at once. Fight them together.`] : [`Duel: ${defs[0].name}`, defs[0].description];
+    const defs = [id, ...partners].map(i => ENEMY_BY_ID[i]), duel = typeof multiplayer !== 'undefined' && multiplayer.connected && multiplayer.info.session ? '' : 'Duel: ';
+    return defs.length > 1 ? [`${duel}${defs.map(d => d.name).join(' & ')}`, `${defs.length} ${defs.every(isBossDef) ? 'bosses' : 'foes'} at once. Fight them together.`] : [`${duel}${defs[0].name}`, defs[0].description];
   },
   startLevel(id) {
     this.kind = 'level'; this.duelPartners = []; this.level = ALL_LEVELS.find(l => l.id === id); hud.controlsTipsCounted = false; this.enterPlay(); this.reset();

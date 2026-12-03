@@ -187,7 +187,7 @@ const hud = {
   .akey.empty{background:#0b0c1060;border-color:#6e5d3660}
   .akey-fill{position:absolute;left:0;right:0;bottom:0;height:100%;background:color-mix(in srgb,var(--rc) 26%,transparent);transform:scaleY(var(--k,0));transform-origin:bottom}
   .akey-icon{position:absolute;inset:7px}.akey-icon svg{width:100%;height:100%;fill:none;stroke:var(--rc);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.55}
-  .akey-bind{position:absolute;left:3px;top:2px;font:600 12px/1 Georgia,'Times New Roman',serif;color:#d9c792;text-shadow:0 1px 2px #000}
+  .akey-bind{position:absolute;left:3px;top:2px;font:600 max(12px,calc(12px / var(--u)))/1 Georgia,'Times New Roman',serif;color:#d9c792;text-shadow:0 1px 2px #000}
   .akey.empty .akey-bind{color:#6f6753}
   .akey.ready{border-color:#f0d690;box-shadow:0 0 0 1px #000000c0,0 0 10px 1px color-mix(in srgb,var(--rc) 55%,transparent)}.akey.ready .akey-icon svg{opacity:1}
   .akey.fired{animation:akeyFire .45s ease-out}.akey.denied{animation:akeyDeny .3s ease-out}
@@ -236,17 +236,18 @@ const hud = {
   },
   // The abilities held without a key (PLAN R3: what a run shows), under the flasks: one small square each, its icon in
   // its rarity's colour and its level's numeral past the first; it lights when its ability acts. The keyed ones are the
-  // number keys' row; each one's words are the pause screen's. Written only when the kit changes.
+  // number keys' row; each one's words are the pause screen's. Written only when the kit changes. On a phone the stage
+  // draws small (--u 0.7), so a square keeps 24 px on the screen and its numeral 13 px on a plate of its own (PLAN R4).
   syncHeld(kit) {
     if (!this.heldRow) {
       const row = this.heldRow = document.createElement('div'); row.id = 'pHeld'; row.setAttribute('aria-hidden', 'true');
       document.getElementById('pBars').appendChild(row);
       const style = document.createElement('style'); style.id = 'heldAbilities';
-      style.textContent = `#pHeld{display:flex;flex-wrap:wrap;gap:5px;width:320px;margin-top:10px}#pHeld:empty{display:none}#hud.narrow #pHeld{width:220px}
-  .pheld{--rc:#cfc8b6;position:relative;width:26px;height:26px;box-sizing:border-box;background:#0b0c10b8;border:1px solid #6e5d36;box-shadow:0 0 0 1px #000000c0}
+      style.textContent = `#pHeld{--ps:max(26px,calc(24px / var(--u)));display:flex;flex-wrap:wrap;gap:max(5px,calc(4px / var(--u))) max(7px,calc(6px / var(--u)));width:320px;margin-top:10px}#pHeld:empty{display:none}#hud.narrow #pHeld{width:220px}
+  .pheld{--rc:#cfc8b6;position:relative;width:var(--ps);height:var(--ps);box-sizing:border-box;background:#0b0c10b8;border:1px solid #6e5d36;box-shadow:0 0 0 1px #000000c0}
   .pheld[data-rarity=rare]{--rc:#8fb8dc}.pheld[data-rarity=legendary]{--rc:#e59a5c;border-color:#b07a45}.pheld[data-rarity=story]{--rc:#d8545a}
-  .pheld svg{position:absolute;inset:3px;width:18px;height:18px;fill:none;stroke:var(--rc);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-  .pheld b{position:absolute;right:-3px;bottom:-5px;font:600 12px/1 Georgia,'Times New Roman',serif;color:#f0e2b4;text-shadow:0 0 2px #000,0 1px 2px #000}
+  .pheld svg{position:absolute;inset:12%;width:76%;height:76%;fill:none;stroke:var(--rc);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+  .pheld b{position:absolute;right:-5px;bottom:-6px;min-width:.9em;padding:1px 2px 2px;box-sizing:border-box;text-align:center;font:600 max(13px,calc(13px / var(--u)))/1 Georgia,'Times New Roman',serif;color:#f0e2b4;background:#0b0c10e6;border:1px solid #6e5d36}
   .pheld.fired{animation:pheldFire .5s ease-out}
   @keyframes pheldFire{0%{background:color-mix(in srgb,var(--rc) 65%,#0b0c10);border-color:#f0d690}100%{background:#0b0c10b8}}
   @media (prefers-reduced-motion:reduce){.pheld.fired{animation:none}}`;

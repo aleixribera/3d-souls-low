@@ -226,12 +226,15 @@
   #fade.show { opacity: 1; }
   /* Loading screen (Game.loading): the level's name and a tip, the controller note with a small pad icon at the foot. */
   #loading { position: fixed; inset: 0; z-index: 9; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    background: radial-gradient(ellipse at 50% 45%, #100d0c 0%, #020202 75%); opacity: 0; pointer-events: none; transition: opacity var(--load-fade, 0.6s); }
+    background: var(--ui-well, #06080a); opacity: 0; pointer-events: none; transition: opacity var(--load-fade, 0.6s); }
   #loading.show { opacity: 1; transition: none; }
-  #loadName { font-size: clamp(22px, 3.4vw, 44px); letter-spacing: 6px; color: #d9bd7c; text-shadow: 0 0 18px #b8903c50; text-align: center; padding: 0 5vw; }
-  #loadTip { margin-top: 18px; font-size: 15px; color: #8f866c; letter-spacing: 1px; text-align: center; max-width: 80vw; }
+  /* The card is in the one type system (js/ui-theme.js, PLAN R4): the name in the display face at the title size, the line
+     under it in the text face, flat on the well. */
+  #loadName { font: 400 clamp(28px, 4vw, var(--ui-size-title, 40px))/1.1 var(--ui-display, Georgia, serif); letter-spacing: .01em; color: var(--ui-ink, #ece5d3);
+    text-align: center; padding: 0 5vw; text-wrap: balance; }
+  #loadTip { margin-top: 14px; font: 400 var(--ui-size-text, 15px)/1.5 var(--ui-text, sans-serif); color: var(--ui-muted, #aaa493); text-align: center; max-width: min(80vw, 560px); text-wrap: pretty; }
   #loadTip:empty { display: none; }
-  #loadPad { position: absolute; bottom: 7vh; display: flex; align-items: center; gap: 10px; font-size: 13px; letter-spacing: 2px; color: #7a7058; }
+  #loadPad { position: absolute; bottom: 7vh; display: flex; align-items: center; gap: 10px; font: 400 var(--ui-size-hint, 13px)/1.4 var(--ui-text, sans-serif); color: var(--ui-muted, #aaa493); }
   #loadPad svg { width: 30px; height: 20px; }
   #bootError { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
     background: #07060af0; }
@@ -263,17 +266,13 @@
   #aTC { left: 0; right: 0; top: var(--my); align-items: center; }
   #aBC { left: 0; right: 0; bottom: 13%; align-items: center; gap: 6px; }
   #aBL { left: var(--mx); bottom: 16px; align-items: flex-start; justify-content: flex-end; }
-  .hud-tip { position: relative; margin-top: 18px; padding: 14px 18px 16px; min-width: 182px;
-    background: linear-gradient(90deg, #0b0c1057, #0b0c1010); border-radius: 2px;
+  /* The HUD's panels (the controls, a healing reminder, a group's count) have no title over them (PLAN R4, Aleix's
+     no-eyebrow rule): what they list says what they are. */
+  .hud-tip { position: relative; margin-top: 18px; padding: 12px 18px 14px; min-width: 182px;
+    background: #0b0c1047; border-radius: 0;
     color: #e1ddd2; font: 14px/1.5 Georgia, 'Times New Roman', serif; text-shadow: 0 1px 3px #000c; }
-  .hud-tip::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 1px;
-    background: linear-gradient(transparent, #c7ad7580 20%, #c7ad7533 80%, transparent); }
+  .hud-tip::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: #c7ad7566; }
   .hud-tip[hidden] { display: none; }
-  .hud-tip .title { display: flex; align-items: center; gap: 9px; margin-bottom: 12px;
-    font: 12px/1.5 Arial, sans-serif; letter-spacing: 2.5px; color: #c7ad75; }
-  .hud-tip .title::before { content: ''; width: 4px; height: 4px; transform: rotate(45deg);
-    border: 1px solid #c7ad7599; }
-  .hud-tip .title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, #c7ad754d, transparent); }
   #controlsTipsRows { display: grid; gap: 6px; }
   #controlsTipsRows > div { display: flex; align-items: baseline; justify-content: space-between; gap: 26px; }
   #controlsTipsRows > div > span:last-child { color: #f1e4c8; font: 12px/1.5 Arial, sans-serif; }
@@ -525,6 +524,18 @@
   #hud.narrow #died .big { font-size: 48px; letter-spacing: 8px; }
   #hud.narrow #complete .big { font-size: 34px; letter-spacing: 6px; }
   #hud.narrow #won .big, #hud.narrow #rested { font-size: 26px; letter-spacing: 6px; }
+  /* Readable on a phone (PLAN R4, the rule book's TYP-01): the stage draws at --u (0.7 on a phone held sideways), so text
+     a player reads in a fight is floored at 12 px on the screen (13 px for the boss's name), whatever the scale. */
+  #stage { --t12: calc(12px / var(--u)); --t13: calc(13px / var(--u)); }
+  #stage .hud-tip { font-size: max(14px, var(--t12)); }
+  #stage #controlsTipsRows > div > span:last-child, #stage #subName { font-size: max(12px, var(--t12)); }
+  #stage #eName { font-size: max(16px, var(--t13)); }
+  #hud.narrow #stage #eName { font-size: max(14px, var(--t13)); }
+  #stage #eDmg, #stage #prompt, #stage #confirm, #stage #talk { font-size: max(15px, var(--t12)); }
+  #stage #rushClock, #stage .toast { font-size: max(14px, var(--t12)); }
+  #stage #rushMods, #stage .key:not(.lesson-cap), #stage #helpHint { font-size: max(13px, var(--t12)); }
+  #stage #died .small, #stage #won .small, #stage #complete .small { font-size: max(16px, var(--t12)); }
+  #stage #died .small.tip { font-size: max(14px, var(--t12)); }
   /* Boss team builder: two rosters, with shared start/back actions below them. */
   #menu.boss-team-menu #menuBox { grid-template-columns: minmax(0, 880px); grid-template-rows: auto auto auto minmax(0, max-content) auto;
     grid-template-areas: "title" "sub" "notice" "list" "desc"; }
@@ -644,13 +655,13 @@
         <div id="pFlasks"></div>
       </div>
       <aside id="controlsTips" class="hud-tip" aria-label="Basic controls" hidden>
-        <div class="title">CONTROLS</div><div id="controlsTipsRows"></div>
+        <div id="controlsTipsRows"></div>
       </aside>
       <aside id="healingTip" class="hud-tip" aria-label="Healing reminder" hidden>
-        <div class="title">HEALING</div><div id="healingTipText"></div>
+        <div id="healingTipText"></div>
       </aside>
       <aside id="groupTip" class="hud-tip" aria-label="Boss group reminder" hidden>
-        <div class="title">BOSSES</div><div id="groupTipCount"></div><div id="groupTipText"></div>
+        <div id="groupTipCount"></div><div id="groupTipText"></div>
       </aside>
     </div>
     <div class="anchor" id="aTC">

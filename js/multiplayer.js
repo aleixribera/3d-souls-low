@@ -132,26 +132,25 @@ const multiplayer = (() => {
       #publicLobby .lobby-summary{min-height:0}#publicLobby .lobby-footer{margin-top:28px}}
     @media(max-height:640px) and (min-width:761px){#publicLobby .lobby-card{padding-top:20px}#publicLobby .lobby-header{margin-bottom:14px}#publicLobby .ui-title{font-size:32px}
       #publicLobby #lobbyModes .ui-row{min-height:36px}#publicLobby .lobby-summary{min-height:0;margin-top:6px}#publicLobby .lobby-primary{margin-top:16px}}
-    #onlineParty{position:fixed;right:18px;top:42px;z-index:25;width:210px;max-width:calc(100vw - 36px);box-sizing:border-box;pointer-events:none;color:var(--mp-ink);font:12px/1.5 system-ui;text-shadow:0 1px 2px #000;background:linear-gradient(160deg,#12171acc,#0d1113a8);padding:10px 12px;border:1px solid var(--mp-line);border-radius:8px;box-shadow:0 8px 24px #0006;backdrop-filter:blur(3px)}
+    #onlineParty{position:fixed;right:18px;top:42px;z-index:25;width:210px;max-width:calc(100vw - 36px);box-sizing:border-box;pointer-events:none;color:var(--mp-ink);font:400 13px/1.4 var(--ui-text);text-shadow:0 1px 2px #000;background:#0b0c1066;padding:10px 12px 4px;border-left:1px solid #c7ad7566}
     .online-level{margin:0 0 8px;color:var(--mp-gold-hi,#f3dca3);font:600 11px/1.4 system-ui;text-align:left;letter-spacing:.1em;text-transform:uppercase}
     .online-level[hidden]{display:none}
-    #onlineAlive{margin-top:6px;text-align:left;font:12px/1.5 system-ui;max-height:24vh;overflow:auto;pointer-events:auto;scrollbar-width:thin;scrollbar-color:#756443 transparent}
-    #onlineAlive .alive-title{color:var(--mp-muted);font-size:10px;font-weight:600;letter-spacing:.14em;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--mp-line)}
+    #onlineAlive{text-align:left;font:400 13px/1.4 var(--ui-text);max-height:24vh;overflow:auto;pointer-events:auto;scrollbar-width:thin;scrollbar-color:#756443 transparent}
     #onlineAlive .alive-player{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:3px 7px;margin-bottom:8px}
     #onlineAlive .alive-player:before{content:'';width:7px;height:7px;border-radius:50%;background:var(--mp-faint)}
     #onlineAlive .alive-player span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     #onlineAlive .alive:before{background:var(--mp-good);box-shadow:0 0 6px #a9cf8e88}#onlineAlive .fallen:before{background:var(--mp-bad)}
     #onlineAlive .fallen span{color:#b9a49e;text-decoration:line-through;text-decoration-color:#d8938388}#onlineAlive .loading span{color:var(--mp-muted)}
-    #onlineAlive strong{white-space:nowrap;font-weight:600;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--mp-muted)}
+    #onlineAlive strong{white-space:nowrap;font-weight:600;font-size:12px;color:var(--mp-muted)}
     #onlineAlive .alive strong{color:var(--mp-good)}#onlineAlive .fallen strong{color:var(--mp-bad)}
-    .ally-health{height:4px;background:#050907d9;border:1px solid #ffffff1f;border-radius:3px;overflow:hidden;box-sizing:content-box}.ally-health[hidden]{display:none}
+    .ally-health{height:4px;background:#050907d9;border:1px solid #ffffff1f;border-radius:0;overflow:hidden;box-sizing:content-box}.ally-health[hidden]{display:none}
     .ally-health-fill{display:block;width:100%;height:100%;background:linear-gradient(90deg,#5f9a6a,#c5dfa0);transform-origin:left;transition:transform .18s linear}
     #onlineAlive .ally-health{grid-column:2/-1}
     .online-name{position:fixed;z-index:21;pointer-events:none;min-width:84px;max-width:190px;box-sizing:border-box;text-align:center;color:#f2e0ab;background:linear-gradient(180deg,#14191ccc,#0c1012cc);border:1px solid #c9a96a40;padding:3px 8px 4px;border-radius:5px;font:600 12px/1.3 system-ui;letter-spacing:.02em;text-shadow:0 1px 2px #000;transform:translate(-50%,-100%);white-space:nowrap;box-shadow:0 3px 10px #0007}
     .online-name:after{content:'';position:absolute;left:50%;bottom:-5px;width:8px;height:8px;margin-left:-4px;background:#0c1012cc;border-right:1px solid #c9a96a40;border-bottom:1px solid #c9a96a40;transform:rotate(45deg)}
     .online-name-text{display:block;overflow:hidden;text-overflow:ellipsis}.online-name .ally-health{margin:4px 0 1px}
     @media(prefers-reduced-motion:reduce){.ally-health-fill,#publicLobby button,#publicLobby input,#publicLobby select{transition:none}#publicLobby .lobby-card{animation:none}#publicLobby button:active{transform:none}}
-    @media(max-width:800px){#onlineParty{top:118px;width:168px;right:12px;font-size:11px;padding:8px 10px}}
+    @media(max-width:800px){#onlineParty{top:118px;width:168px;right:12px;padding:8px 10px 2px}}
     @media(max-width:640px){#onlineParty{top:162px}}
     #onlineSpectator{position:fixed;z-index:50;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(460px,calc(100vw - 24px));color:#fff0c9;text-align:center;font:14px/1.5 system-ui}
     #onlineSpectator[hidden],#spectatorControls[hidden]{display:none}
@@ -498,7 +497,9 @@ const multiplayer = (() => {
     return true;
   }
   const party = document.createElement('div'); party.id = 'onlineParty'; party.className = 'hidden'; document.body.appendChild(party);
-  party.innerHTML = '<div id="onlineCurrentLevel" class="online-level" hidden></div><section id="onlineAlive" aria-label="Players alive"></section>';
+  // The party in a fight (PLAN R4): one row a player, no title over them (the fight's number is the HUD's, top centre),
+  // and only with someone beside you: alone, the HUD's own bars say it all.
+  party.innerHTML = '<section id="onlineAlive" aria-label="Players alive"></section>';
   const allyMeters = new Map();
   function makeAllyHealth(parent, id) {
     const meter = document.createElement('div'), fill = document.createElement('span');
@@ -528,7 +529,6 @@ const multiplayer = (() => {
     const signature = JSON.stringify(players.map(({ id, name, status }) => ({ id, name, status }))), pane = el('onlineAlive');
     if (pane.dataset.players !== signature) {
       pane.dataset.players = signature; pane.textContent = ''; allyMeters.clear();
-      const title = document.createElement('div'); title.className = 'alive-title'; title.textContent = `PLAYERS ALIVE · ${players.filter(p => p.status === 'Alive').length}/${players.length}`; pane.appendChild(title);
       for (const p of players) {
         const row = document.createElement('div'); row.className = 'alive-player ' + p.status.toLowerCase();
         const name = document.createElement('span'), status = document.createElement('strong');
@@ -770,7 +770,7 @@ const multiplayer = (() => {
   }
   function overlayVisibility() {
     drawAbilities();
-    party.hidden = solo || !active() || Game.mode !== 'play' || Game.loading > 0 || !panel.classList.contains('hidden');
+    party.hidden = solo || roster.length < 2 || !active() || Game.mode !== 'play' || Game.loading > 0 || !panel.classList.contains('hidden');
     if (party.hidden) for (const remote of remotes.values()) remote.label.hidden = true;
   }
   function show() {
@@ -996,11 +996,9 @@ const multiplayer = (() => {
   }
   function updateStatus() {
     const levelTag = session?.gauntlet ? `${session.gauntlet.name} · Fight ${session.gauntlet.number}` : '';
-    for (const id of ['onlineCurrentLevel', 'lobbyCurrentLevel']) {
-      const tag = el(id);
-      tag.hidden = !connected || !levelTag;
-      tag.textContent = levelTag;
-    }
+    const tag = el('lobbyCurrentLevel');
+    tag.hidden = !connected || !levelTag;
+    tag.textContent = levelTag;
     updateAlivePanel();
     party.classList.toggle('hidden', !active()); updateConnection(); overlayVisibility();
   }
