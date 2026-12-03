@@ -5,10 +5,8 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 ## Combat and online (bugs and finds)
 - Found (pass 262): `tools/touch-check.cjs practice` fails a different step each run (a tap on the boss locks; the deflect
   held guards, hurt mid-hold): the boss moves between the frame read and the tap. Pause the boss, or retry the step.
-- Open (pass 253, the young pirate, after 2 re-checks; `docs/scorecard/now/pirate-states-game.jpg`, game camera;
-  `node tools/anim-strip.cjs states` prints each state's lid and blade share in view): the lid hidden in the backhand
-  and the stab (light2, light4: 15-20%); the backhand still reads as a stiff side-on curve; the blade a thin dark
-  line in the parry and finisher (`weaponGlow`); the swing trails' white flare covers the blade (strike fx).
+- Open (pass 259, the young pirate, after 2 re-checks; `docs/scorecard/now/pirate-backhand-game.jpg`): the blade a thin
+  dark stroke against the floor in the backhand's wind-up (frames 1-3); the clang pose still shows the lid's face.
 - Find (pass 231, its six judges): Brann's sea leans on one cyan ring and foam; they asked for harbour objects (an anchor on a
   chain, a rolling wave crest, wet patches that stay like his fires) and a second hook pull. The opaque drop streaks
   (`ultraFx.drops`) drew nothing in a side strip (live, 300 of them): worth a look before blood relies on them.
