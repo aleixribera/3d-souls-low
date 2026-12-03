@@ -1555,9 +1555,7 @@ const visuals = (() => {
           if (!quality.combatFx) renderer.compile(scene, camera);
           // r160 initializes compiled variants lazily when their uniforms are first read. Finish hidden variants
           // during loading, before old rigs/NPCs can release their pending programs on the next reset.
-          // Not while the context is lost (a level loading behind Graphics stopped): r160 reads each shader's log
-          // then, null on a lost context, and throws; the restore compiles afresh anyway.
-          if (!renderer.getContext().isContextLost()) for (const program of renderer.info.programs) program.getUniforms();
+          for (const program of renderer.info.programs) program.getUniforms();
         }
         finally { renderer.setViewport(viewport); renderer.setScissor(scissor); renderer.setScissorTest(scissorTest); }
       }
