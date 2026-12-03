@@ -6,6 +6,7 @@
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.254.0', title: 'Aldric, upright', text: 'Aldric\'s lunge, shoulder charge, falling blow and leap no longer lay him over on his side.' },
   { version: 'v7.253.0', title: 'Menus at sea', text: 'The title and Boss Rush now stand on your ship\'s deck at sea, and Story has its own menu on the dock by your ship. Boss Rush\'s lobby is simpler: one row picks Boss Rush or the Weekly Run. Plain stand-in looks for now.' },
   { version: 'v7.252.0', title: 'Aldric, steadier', text: 'Aldric\'s cloak hangs from his shoulders instead of swinging out like a board, you stand off his armour instead of inside it, and the dust kicked up in a fight is a soft cloud, not a white square.' },
   { version: 'v7.251.0', title: 'New menus', text: 'The title and both modes\' menus are rebuilt: a few large words over the arena, Boss Rush first. Boss Rush\'s lobby keeps your party beside Start and moves Tutorial, Controls, Options and playing alone into More. The Story menu stands over the Burning Town street.' },
