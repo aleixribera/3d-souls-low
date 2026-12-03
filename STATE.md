@@ -5,8 +5,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 ## Now
 - Story track: S1-S3 met. S4 stopped for the new direction (pass 217): Corvel off the title (Test Grounds only).
   Left: 3 judges + reader on `corvel-clip.mp4`, popup, gate.
-- Pass 218 (Rush): R1, pass 3 (the boss hid the player). Check: before/after Rush clip, judges 3 of 3: met (v7.250.0).
-- Rush track: R1-R4 met; R5 waits on S4. Next: R5, or Aldric's board-like cape (`BACKLOG.md`).
+- Pass 219 (Rush): Aldric's cloak, dust, overlap, pass 1: probe before/after; clipping left (BACKLOG).
+- Rush track stopped at R5 (pass 219): R5 waits on S4, R6 after it; bug fixes only.
 - Pass 216 (Story): S2b, pass 1. Direction A (3/3) built: title, Rush lobby, Story menu (v7.251.0); audit 8/27
   fixed (`docs/design-audit/2026-12-03.md`). Pass 2: audit rest, fresh reader, keys/touch/pad path.
 - PLAN Now 2 (speed branch, PR #15) waits on the Fedora laptop (offline; its gauntlet needs its display).
@@ -57,11 +57,11 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Arena kit (S3): `js/arena-kit.js`, rooms `js/levels/kit-*.js`; `tests/arena-kit*.cjs`, in-page `Arena kit`;
   `tools/kit-clip.cjs`, `tools/kit-play.cjs`. Rooms levels and Corvel (217): in-page `Corvel`, `tools/corvel-play.cjs`.
 - The player seen through what covers them (pass 218): `js/player-xray.js`, `ANIM_SETTINGS.xray`; swing weight `swingCarry`;
-  in-page `Player seen through`, `swing leans`; `tools/xray-check.cjs`.
+  in-page `Player seen through`, `swing leans`; `tools/xray-check.cjs`. `bodyRadius` (219).
 - Mid-exchange fight frames (pass 187): `tools/scorecard-frames.cjs fights` (bot-driven, frozen on a clash); the
   player's smear `CONFIG.VISUALS.ultra.trails.playerSmear`, in-page `player's blows`.
 - Effects off the boss (pass 185): `tools/bloom-check.cjs [bossId]`; in-page `never cover his body`.
-- Body check: `tools/body-check.cjs [bossId]`; `tests/body-check.cjs`.
+- Body check: `tools/body-check.cjs`, `tests/body-check.cjs`.
 - Touch controls (pass 177): `js/touch.js`; `tools/touch-check.cjs [practice|rush]` (not in CI). Every screen by
   touch and a pad on the phone (pass 178): `tools/phone-screens.cjs [menus|crate|story|lobby|pad]` (not in CI).
   Installable shell (pass 179): `js/app-shell.js`, `tools/phone-shell.cjs` (not in CI).
