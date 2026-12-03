@@ -55,7 +55,11 @@
   /* Running text on a solid ink plate. */
   ${T} #menuDesc, ${L} .lobby-summary, ${L} #lobbyStatus, ${L} .lobby-hint { align-self: start; justify-self: start; width: fit-content; max-width: 440px; box-sizing: border-box;
     padding: 8px 14px; background: var(--bb-ink); color: var(--bb-paper); font: 600 16px/1.45 var(--bb-text); text-shadow: none; }
-  ${T} #menuDesc:empty, ${L} #lobbyStatus:empty { display: none; }
+  ${L} #lobbyStatus:empty { display: none; }
+  /* The line's place is kept when it is empty, one line tall, so pointing at a row never moves the menu (Aleix:
+     "when you hover one option, the text below moves everything"). */
+  ${T} #menuDesc { min-height: calc(1.45em + 16px); }
+  ${T} #menuDesc:empty { visibility: hidden; }
   ${L} .lobby-summary { margin: 12px 0 0; min-height: 0; }
   ${L} .lobby-hint { margin: 0; border-top: 3px solid var(--bb-sea); }
   /* The mode row is the lobby's heading (Boss Rush or Weekly Run, stepped by its arrows): the screen's own title above it

@@ -4037,7 +4037,7 @@
     const at = name => Game.menuItems.findIndex(it => it.name === name);
     expect.ok(Game.selected === at('Boss Rush') && Game.menuItems[at('Boss Rush')].lead, 'the title opens on Boss Rush, the leading mode');
     Game.select(at('Story'), false);
-    expect.ok($('menuDesc').textContent === Game.menuItems[at('Story')].line, 'Story shows its line');
+    expect.ok($('menuDesc').textContent === '', `Story shows no explaining line (${$('menuDesc').textContent})`);
     const join = multiplayer.join, playAlone = multiplayer.playAlone, look = Object.getOwnPropertyDescriptor(multiplayer, 'lobby');
     let joined = 0, played = 0; multiplayer.join = () => { joined++; }; multiplayer.playAlone = () => { played++; };
     const lobbyIs = state => Object.defineProperty(multiplayer, 'lobby', { configurable: true, get: () => ({ state, players: 0, capacity: 16, playing: null }) });

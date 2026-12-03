@@ -49,7 +49,7 @@ const versionCheck = (() => {
     const what = newer.sameVersion ? `A newer build of ${VERSION.replace(/^v/, '')} is out.` : `Version ${newer.version.replace(/^v/, '')} is out; this page runs ${VERSION.replace(/^v/, '')}.`;
     const then = where === 'online' ? ' Reloading leaves this run; join the lobby again from the title.'
       : where === 'story' ? ' Saves first. Continue returns you to your last bonfire.' : where === 'fight' ? ' Reloading ends this fight.' : '';
-    return { name: 'New version — Reload', desc: what + then, size: 'update', go: reload };
+    return { name: 'New version — Reload', desc: what + then, info: true, size: 'update', go: reload };
   }
   if (!absent) timer = setTimeout(ask, CONFIG.versionCheck.interval * 1000);
   return { note, item, reload, ask, get newer() { return newer; } };

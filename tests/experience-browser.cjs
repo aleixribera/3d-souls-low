@@ -36,10 +36,11 @@ const { createServer } = require('../server/index.cjs');
     assert.deepEqual(await selection(), { selected: 0, focus: 0, stops: 1 });
     await page.keyboard.press('Shift+Tab');
     assert.equal((await selection()).selected, await page.evaluate(() => Game.menuButtons.length - 1), 'backward Tab wraps');
-    // Hovering a mode shows its line; one click starts it.
+    // Hovering a mode explains nothing under it (Aleix: "Why is there a subtext there though?"); one click starts it.
     const practiceRow = page.getByRole('button', { name: 'Practice', exact: true });
     await practiceRow.hover({ position: { x: 40, y: 10 } }); await practiceRow.hover({ position: { x: 44, y: 12 } });
-    assert.equal(await page.locator('#menuDesc').textContent(), await page.evaluate(() => Game.menuItems.find(it => it.name === 'Practice').line), 'hovering Practice shows its line');
+    assert.equal(await page.evaluate(() => Game.menuItems[Game.selected].name), 'Practice', 'pointing at a mode chooses it');
+    assert.equal(await page.locator('#menuDesc').textContent(), '', 'hovering Practice shows no explaining line');
     await practiceRow.click();
     assert.equal(await page.evaluate(() => Game.screen), 'practice', 'one click on a mode starts it');
     await page.evaluate(() => Game.showMenu('main'));

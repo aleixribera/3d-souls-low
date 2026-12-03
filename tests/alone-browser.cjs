@@ -28,7 +28,7 @@ const { chromium } = require('./browser.cjs');
 
     // The title: Boss Rush leads; a file has no lobby, so joining fails and the lobby screen offers Play in private.
     await page.waitForFunction(() => multiplayer.lobby.state === 'absent');
-    assert.match(await page.locator('#menuDesc').textContent(), /^Boss after boss/);
+    assert.equal(await page.locator('#menuDesc').textContent(), '', 'no line explains Boss Rush (Aleix: no unnecessary subtext)');
     await page.screenshot({ path: path.join(shots, 'title-alone-desktop.png') });
     await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(300);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the title fits a phone');

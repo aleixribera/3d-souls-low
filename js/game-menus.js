@@ -79,8 +79,8 @@ Object.assign(Game, {
         { ...this.titleLobby(), size: 'mode', lead: true, online: true, name: 'Boss Rush', go: () => multiplayer.join() },   // never through a tutorial (pass 233): the lobby offers it
         // Story's own menu (js/story-run.js), as Boss Rush has its lobby: the pirate story from Gull Rock (PLAN S4; the old
         // Ashmere road left the title in pass 262 and lives on in Practice's levels and the Test Grounds' jumps).
-        { name: 'Story', size: 'mode', line: 'From Gull Rock, island after island, each with its boss.', go: () => storyRun.open(this, 'main') },
-        { name: 'Practice', size: 'mode', line: 'Any enemy, boss or level, straight away.', go: () => this.showMenu('practice') },
+        { name: 'Story', size: 'mode', line: '', go: () => storyRun.open(this, 'main') },
+        { name: 'Practice', size: 'mode', line: '', go: () => this.showMenu('practice') },
         { name: 'More', size: 'mode', line: '', go: () => this.showMenu('more') },
         ...(DEV ? [{ name: 'Test Grounds', size: 'foot', go: () => this.showMenu('tests') }] : []),
         ...(update('title') ? [update('title')] : []),
@@ -89,7 +89,7 @@ Object.assign(Game, {
       more: { title: 'More', layout: 'mode', back: 'main', items: [
         { name: 'Tutorial', desc: 'Watch a fight, then learn the moves against a sparring partner.', go: () => this.playTutorial() },
         // Abilities (js/crate-screen.js): your level, the crates to open, the abilities you own and which are on.
-        ...(typeof crateScreen !== 'undefined' ? [{ name: 'Abilities', desc: crateScreen.titleLine(), collection: true,
+        ...(typeof crateScreen !== 'undefined' ? [{ name: 'Abilities', desc: crateScreen.titleLine(), info: true, collection: true,
           go: () => crateScreen.collection(() => this.showMenu('more', true)) }] : []),
         { name: 'Options', desc: '', go: () => { this.optionsFrom = 'main'; this.menuHome = 'more'; this.showMenu('options'); } },
         { name: 'Controls', desc: '', go: () => { this.controlsFrom = 'main'; this.menuHome = 'more'; this.showMenu('controls'); } },
@@ -191,7 +191,7 @@ Object.assign(Game, {
           settings.graphics = c[(i + d + c.length) % c.length];
           if (settings.graphics === 'auto') autoQuality.recheck();
         } },
-      { size: 'set', cat: 'graphics', name: 'Check graphics again', desc: autoQuality.summary(),
+      { size: 'set', cat: 'graphics', name: 'Check graphics again', desc: autoQuality.summary(), info: true,
         go: () => { settings.graphics = 'auto'; autoQuality.recheck(); saveSettings(); applySettings(); this.showMenu('options', true); } },
       toggle('graphics', 'FPS counter', 'fpsCounter', '', v => v === true),
       slider('sound', 'Volume', 'volume', 0, 10, ''),
@@ -209,8 +209,8 @@ Object.assign(Game, {
   titleLobby() {
     const L = typeof multiplayer !== 'undefined' ? multiplayer.lobby : { state: 'absent' }, n = L.players;
     const live = L.state === 'online' && n > 0, reachable = L.state === 'online';
-    const line = live ? `${n} playing online now${L.playing ? ` · ${L.playing}` : ' · in the lobby'}` : `Boss after boss until you fall, faster every fight. Every ${CONFIG.endless.crowned}th is a stronger, Crowned boss.`;
-    return { line, lobbyState: live ? 'live' : reachable ? 'open' : L.state, reachable };
+    const line = live ? `${n} playing online now${L.playing ? ` · ${L.playing}` : ' · in the lobby'}` : '';
+    return { line, info: live, lobbyState: live ? 'live' : reachable ? 'open' : L.state, reachable };
   },
   // A new answer from the lobby: rewrite Boss Rush's line in place (the screen and the selection stay).
   refreshTitleLobby() {
@@ -218,7 +218,7 @@ Object.assign(Game, {
     const at = (this.menuItems || []).findIndex(it => it.online);
     if (at < 0) return;
     Object.assign(this.menuItems[at], this.titleLobby());
-    this.titleLine();
+    this.titleLine(); this.holdLine();
   },
   // The title's Tutorial: the showcase, then the sparring scene, then the title again (js/showcase.js, js/sparring.js).
   playTutorial() {
@@ -237,7 +237,7 @@ Object.assign(Game, {
   // the last mode pointed at.
   titleLine() {
     const items = this.menuItems || [], it = items[this.selected], mode = items[this.titleMode];
-    $('menuDesc').textContent = it && it.desc ? it.desc : mode ? mode.line || '' : '';
+    $('menuDesc').textContent = this.descOf(it) || (mode ? mode.line || '' : '');
   },
   showMenu(screen, keepSelection) {
     if (screen === 'lobby') { multiplayer.show(); return; }
@@ -310,6 +310,7 @@ Object.assign(Game, {
     if (title) this.chooseMode(keepSelection && this.titleMode != null ? this.titleMode : s.focus);
     if (layout === 'options') this.chooseCategory(this.optionsCategory);
     this.select(keepSelection ? this.selected : s.focus ?? Math.max(0, s.items.findIndex(it => !it.disabled)), true);
+    this.holdLine();
     if (screen === 'main' && typeof multiplayer !== 'undefined') multiplayer.peek();   // who is online right now
   },
   // A mode menu's party (PLAN S2b): the lobby's panel mirrored beside the low column, its heading and your row.
@@ -546,7 +547,29 @@ Object.assign(Game, {
     if (it && it.size === 'cat' && !this.hovering) this.chooseCategory(it.cat);
     if (it && this.itemPlace(it) !== 'foot') this.lastColumn = this.itemPlace(it);
     if (title) { if (it && it.size === 'mode') this.chooseMode(this.selected); this.titleLine(); this.titleKeys(); }
-    else $('menuDesc').textContent = it ? it.desc || '' : '';
+    else $('menuDesc').textContent = this.descOf(it);
+  },
+  // The line under a menu's rows says only what the rows don't show: live state (an item's `info`: who is online, where
+  // Continue resumes, a save that failed, crates to open, a new version) or a changelog entry, which is that screen's
+  // text. No line explains a row (Aleix, 2026-12-03: "Why is there a subtext there though? ... avoid those annoying
+  // subtitles and unnecessary texts").
+  descOf(it) { return it && (it.info || this.screen === 'changelog') ? it.desc || '' : ''; },
+  // The line keeps the height of the tallest one this screen can show (one line is the CSS's), so moving between rows
+  // never moves the menu, even when a line wraps: a save that can't be written, a new version in a wide font.
+  holdLine() {
+    const el = $('menuDesc'), shown = el.textContent, title = this.menuLayout === 'title';
+    el.style.minHeight = ''; el.textContent = '';
+    const empty = el.offsetHeight;
+    let tallest = 0;
+    for (const it of this.menuItems || []) for (const text of [it.info && it.desc, title && it.line]) {
+      if (!text) continue;
+      el.textContent = text; tallest = Math.max(tallest, el.offsetHeight);
+    }
+    el.textContent = shown;
+    if (tallest <= empty) return;
+    const cs = getComputedStyle(el), edge = cs.boxSizing === 'border-box' ? 0
+      : ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].reduce((n, k) => n + (parseFloat(cs[k]) || 0), 0);
+    el.style.minHeight = `${tallest - edge}px`;
   },
   confirm() { const it = (this.menuItems || [])[this.selected]; if (!it || it.disabled) return; if (it.go) { events.emit(it.cue || 'menuConfirm'); it.go(); } else this.adjust(it.kind === 'toggle' ? 0 : 1); },
   adjust(d) {
@@ -558,7 +581,7 @@ Object.assign(Game, {
     const items = this.screens()[this.screen].items, btns = this.menuButtons;
     this.menuItems = items;
     items.forEach((x, i) => { if (btns[i]) this.fillRow(btns[i], x); });
-    $('menuDesc').textContent = items[this.selected] ? items[this.selected].desc || '' : '';
+    $('menuDesc').textContent = this.descOf(items[this.selected]);
   },
   // Esc or pad B: pause resumes; on an Options setting it goes back to its category first; elsewhere one screen back.
   menuBack() {

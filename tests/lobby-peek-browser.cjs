@@ -30,7 +30,7 @@ const { createServer } = require('../server/index.cjs');
   try {
     const a = await open('Ash');
     await a.waitForFunction(() => multiplayer.lobby.state === 'online');
-    assert.match(await badge(a).first().textContent(), /^Boss after boss/, 'nobody inside: the line is the mode');
+    assert.equal(await badge(a).first().textContent(), '', 'nobody inside: no line (Aleix: no unnecessary subtext)');
     assert.equal(await a.evaluate(() => [Game.menuItems[0].name, Game.menuItems[1].name, Game.selected].join()), 'Boss Rush,Story,0', 'Boss Rush leads the title');
     // A friend joins and starts a run: the line says so, without the title being touched.
     const b = await open('Birch');
@@ -72,7 +72,7 @@ const { createServer } = require('../server/index.cjs');
     // The lobby stops answering: Boss Rush still tries it, and the failed join offers Play in private.
     await a.route('**/api/lobby', route => route.abort());
     await a.waitForFunction(() => multiplayer.lobby.state === 'offline');
-    assert.match(await badge(a).first().textContent(), /^Boss after boss/);
+    assert.equal(await badge(a).first().textContent(), '', 'the lobby unreachable: no line');
     await card(a).click();
     await a.locator('#lobbyPrivate').waitFor({ state: 'visible' });
     assert.equal(await a.evaluate(() => document.getElementById('lobbyAlone').hidden), true, 'unreachable: the big button, not the entry under More');

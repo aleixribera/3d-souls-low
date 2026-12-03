@@ -56,6 +56,35 @@
     expect.ok(Game.screen === 'main' && $('menuParty').hidden, `Back returns to the title (${Game.screen})`);
   }));
 
+  // Aleix (2026-12-03): "when you hover one option, the text below moves everything", and "Why is there a subtext there
+  // though?". No line explains a row; the line that says live state keeps its place, so pointing at any row moves
+  // nothing on the menu. The mouse and phone sizes: tools/menu-hover-shift.cjs.
+  test('Menus: pointing at a row moves nothing on the menu, and no line explains a row', () => onTitle(() => {
+    const at = () => [...document.querySelectorAll('#menuBox h1, #menuList, #menuList button, #menuFoot')]
+      .filter(el => el.offsetWidth || el.offsetHeight)
+      .map(el => { let x = 0, y = 0; for (let e = el; e && e.id !== 'menuBox'; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return `${x},${y},${el.offsetWidth},${el.offsetHeight}`; }).join(' ');
+    for (const screen of ['main', 'more', 'practice', 'storyRun']) {
+      if (screen === 'storyRun') storyRun.open(Game, 'main'); else Game.showMenu(screen);
+      const before = at();
+      Game.menuItems.forEach((it, i) => {
+        if (Game.menuButtons[i].hidden) return;
+        Game.select(i, false);
+        expect.ok(at() === before, `${screen}: pointing at ${it.name} moves the menu`);
+        expect.ok(!$('menuDesc').textContent || it.info, `${screen}: ${it.name} is explained by a line (${$('menuDesc').textContent})`);
+      });
+    }
+    // A live line that wraps (a save that can't be written) holds its two lines on every row.
+    storyRun.open(Game, 'main');
+    Game.menuItems[0].desc = `Gull Rock · Level start.${' Progress cannot be saved in this window.'.repeat(3)}`;
+    Game.select(0, false); Game.holdLine();
+    const held = at();
+    Game.menuItems.forEach((it, i) => {
+      if (Game.menuButtons[i].hidden) return;
+      Game.select(i, false);
+      expect.ok(at() === held, `Story with a wrapping line: pointing at ${it.name} moves the menu`);
+    });
+  }));
+
   // The pad's path (the keys' and touch's: tools/menu-path.cjs): title, Story's menu, Back, Boss Rush, Story's main
   // action into play, pause, play.
   test('Menus: the pad walks the title to Story and back, to Boss Rush, and from Story into play, pause and back', () => onTitle(async () => {

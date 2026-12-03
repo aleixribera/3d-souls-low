@@ -385,12 +385,12 @@ const storyRun = (() => {
     const together = typeof multiplayer === 'undefined' ? [] : [{ name: 'With friends', desc: '',
       go: () => multiplayer.playStory(L ? L.id : S().first) }];
     const items = status === 'ok' ? [
-      { name: 'Continue', primary: true, desc: `${L.name} · ${data.checkpoint ? 'Last cleared room' : 'Level start'}${noSave}`,
+      { name: 'Continue', primary: true, info: true, desc: `${L.name} · ${data.checkpoint ? 'Last cleared room' : 'Level start'}${noSave}`,
         go: () => game.loadingFirst(L.name, L.description, () => api.resume()) },
       { name: 'New game', desc: '', go: () => game.showMenu('storyRunConfirm') },
       ...together, back,
     ] : [
-      { name: 'Begin', primary: true, desc: (status === 'broken' ? 'The save could not be loaded. Begin a new game.' : '') + noSave, go: () => api.newGame() },
+      { name: 'Begin', primary: true, info: true, desc: (status === 'broken' ? 'The save could not be loaded. Begin a new game.' : '') + noSave, go: () => api.newGame() },
       ...together, back,
     ];
     return {
