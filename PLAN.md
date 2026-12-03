@@ -9,10 +9,9 @@ history (`git show f9473c2:PLAN.md`).
 - **Two tracks side by side:** Boss Rush (R) and Story (S), each taking its own items in order. Story may run several
   passes at once on separate files; Rush one. A track waits on the other only where an
   item says so.
-- **No usage limit** for this game, this week or later: "remove the restrictions, I will stop it when I want".
-- **Nothing waits on Aleix but one gate:** "I am not going to be involved in the creation of the thing live, I will
-  occasionally play the game myself at a random time, boot the story/boss rush, and if I find something I will tell
-  you." Taste picks are the judges' (below), each with a `Call:` line in the commit; what he finds when he plays
+- **No usage limit:** "remove the restrictions, I will stop it when I want".
+- **Nothing waits on Aleix but one gate:** "I am not going to be involved in the creation of the thing live ... if I find
+  something I will tell you." Taste picks are the judges' (below), each with a `Call:` line in the commit; what he finds when he plays
   comes in as bugs, first in line.
 - **The one gate** ("Yes, gate it"): S5 waits for him to play the Captain's island (S4), as it is the template the
   other 13 copy; everything else goes on. If he hasn't played it 48 hours after S4's popup, S5 starts on the judges'
@@ -60,8 +59,7 @@ menus show the pirate world (Story: your ship in harbour; Rush: its deck); the s
 own models and props by id, so "a new player model or a new barrel model instantly works in the menu without the agent
 needing to do anything"; one main action per menu, big and obvious; four visible choices at most, the rest behind
 one; the two menus mirror each other; one party panel for friends in both; the title's Story and Boss Rush each open
-their own menu, Back returns. First 3 directions on frames, each naming the real games' menus it learned from; three
-fresh judges pick; then build. Check: a test swaps a model and the menu draws the new one; frames of both at desktop
+their own menu, Back returns. Its look: Bright and Bold. Check: a test swaps a model and the menu draws the new one; frames of both at desktop
 and phone width; the full design-audit; a fresh reader starts a Story with a friend and a Rush run alone, each in one
 try; title, menu, play, pause, back by keys, touch and pad.
 
@@ -90,17 +88,18 @@ a short sailing scene). The old Story leaves the menu (old saves dropped, a chan
   decks and rigging join the kit).
 
 **S4b. The other 13 bosses' new models** (while the gate waits), each from the sheet, in Blender, seen standing and
-through every attack, the weapon check; its fight kept, attacks and animations changed where the new look needs it
-(Aleix: "freedom to change some attacks and animations"); its bot numbers refit. Rush takes each as it lands.
+through every attack, the weapon check; its attacks show its island ("give each boss attacks that represent the island"):
+each old attack re-skinned (look, name, effects; timings and hitboxes kept) where it can be, a new one where it can't
+("try to just re-skin old attacks if possible"); its bot numbers refit. Rush takes each as it lands.
 
 **S4c. Level 0, the tutorial island** (Aleix: "make it quick", with "the option to skip it in-game, and jump straight
 into the first real level"). The player's home island, 3-5 minutes: each move taught where it's needed against comic
-foes, a sparring partner to end, Corvel burning across the water, your boat. It replaces the old onboarding (the Long
-Hall's lessons). Check: a fresh reader who has never played clears it in one go and names every move; the skip lands
+foes, a sparring partner to end, Corvel burning across the water, your boat. It replaces the Long Hall's lessons. Check: a fresh reader who has never played clears it in one go and names every move; the skip lands
 in Corvel.
 
 **S5. The other 13 islands** (after Aleix plays S4, or 48 hours after its popup), one boss each, built around its
-look, in `STORY.md`'s order, each through S4's check (no popup). What Aleix says about S4 is fixed in S4 first. Boss
+look, its foes each with a combat of their own ("unique enemies with unique combat", as the Captain's crew: panic,
+trample, flee), in `STORY.md`'s order, each through S4's check (no popup). What Aleix says about S4 is fixed in S4 first. Boss
 tries for a new player rise from 2-4 early to 3-6 late, a skilled one's from 1-2 to 2-3.
 
 **S6. Story's abilities:** 2 or 3, hand-crafted and permanent, each won from a boss, placed where the order needs

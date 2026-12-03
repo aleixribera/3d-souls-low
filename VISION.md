@@ -29,8 +29,10 @@ side by side, and each should feel like the main event.
   islands and pirates, but not everyone is a pirate and not every town is a pirate town: each island has its own
   style, coherent inside, varied from the next. The Souls gameplay stays; the Souls look goes (no gothic castles,
   undead or gloom). The player is a young pirate, in both modes. Every boss gets a new look made for this world (a
-  new model, any size: a human-size boss works as well as a giant), and its island is built around that look; the
-  fights stay, their attacks and animations free to change where the new look needs it.
+  new model, any size: a human-size boss works as well as a giant), and its island is built around that look. Each boss's attacks show its island, and each island's foes fight in a
+  way of their own (Aleix, 2026-12-03: "give each boss attacks that represent the island and unique enemies with
+  unique combat ... new attacks, but try to just re-skin old attacks if possible"): an old attack re-skinned where it
+  can be, a new one where it can't. The absurdity and excitement of One Piece, never its look.
 - **Story** (Aleix, 2026-12-03). The Story built before is a past failed project: nothing in it carries over by
   default. Each boss gets the level it deserves, the island it rules, Gemini included: one level per boss, after a quick
   level 0, a tutorial island that can be skipped in-game straight to the first real level. Combat and
