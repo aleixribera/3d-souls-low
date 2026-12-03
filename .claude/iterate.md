@@ -8,7 +8,6 @@ Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the
 
 - `VISION.md`, `PLAN.md` (two tracks since 2026-12-03). `STORY.md` is the Story track's to write (Aleix delegated
   the story to the loop, 2026-12-03): the old Story is a failed draft, and PLAN S1 rewrites it.
-- Third-party assets: logged in the header of the file that uses it.
 
 ## Tracks (Aleix, 2026-12-03; this overrides the skill's one pass at a time)
 
@@ -18,7 +17,6 @@ Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the
   files don't overlap; the brief names its files). **Rush** runs one pass at a time.
 - **Every brief names its track** (`Track: Story` or `Track: Rush`) and, for a Story pass running beside others,
   the files it owns. A pass works only on its track's items; step 2 "Broken" still comes first on either track.
-- Pass numbers are global, one counter for both tracks, so `STATE.md` and the pass log stay one sequence.
 - **Each pass works in its own git worktree off `main`** (why: parallel passes in one folder lift each other's work):
   `node tools/pass-worktree.cjs add <n> [origin/wip/pass-<m>]`, commits there, `git pull --rebase origin main` (re-runs
   its tests only if the rebase touched what they cover), `git push origin HEAD:main`; refused: rebase and retry. When done: `node tools/pass-worktree.cjs remove <n>`. Unfinished work: push the
@@ -57,7 +55,9 @@ Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the
 - **Boss judge:** `docs/bosses/system.md` section 6 (its still checks only for what stills can show).
 - Clips: record a real run headless to `docs/scorecard/now/`. Before a pass calls a clip's check met,
   `node tools/clip-sheet.cjs <clip.mp4>` and one fresh reader with only that sheet and the question it prints; the pass
-  fixes what it names or lists it in the report.
+  fixes what it names or lists it in the report. The once-per-item reader of a whole level or run adds `--look
+  docs/style/board-1-boardc.jpg` (why: on v7.275.0's Corvel run, Aleix's build, it named 3 of his 10 notes where the
+  plain question named 1, and passes 250-252 met Corvel with no whole-run reader at all, coach 265).
 - Figures: before one is shown or met, `node tools/figure-sheet.cjs <render> <reference>` (a shipped game's
   finished figure) and three judges on its question, failing only what reads at the game's camera (why: a judge of
   pass 221's rejected block-out named Aleix's reasons, coach 225).
