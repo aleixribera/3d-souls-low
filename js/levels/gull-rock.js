@@ -38,7 +38,7 @@ const GULL_ROCK = (() => {
   const E = Math.PI / 2;
   const foe = (enemy, x, y, z, yaw) => ({ enemy, spawn: { x, ...(y ? { y } : {}), z, yaw } });
   const T = 'torchboy';
-  const SAND = { floor: 0xc8a466, wall: 0xa8804c }, GRASS = { floor: 0x5c9a4c, wall: 0xa8804c }, PLANK = { floor: 0x9a6a40, wall: 0x6a4428 };
+  const SAND = { floor: 0xc8a466, wall: 0xa8804c }, WET = { floor: 0xa8895a, wall: 0xa8804c }, GRASS = { floor: 0x5c9a4c, wall: 0xa8804c }, PLANK = { floor: 0x9a6a40, wall: 0x6a4428 };
   const rail = { railHeight: 0.6 };
   const gentle = { damage: 0.5, pace: 0.8 };   // the rock's Torchboys: the Captain's least
   const C0 = Math.cos, S0 = Math.sin, r3 = v => Math.round(v * 1000) / 1000;
@@ -70,8 +70,11 @@ const GULL_ROCK = (() => {
 
   // ---- The places, west to east, each its own uneven outline (counter-clockwise) ----
   const COVE = [[-4.5, -1], [1, -7], [11, -8], [16.5, -4.5], [16, 3.5], [10.5, 8], [2, 8.5], [-2.5, 5.5]];
-  const BEACH = [[20, -12], [21.5, -18], [27.5, -23], [36, -24.5], [45, -22.5], [50, -16.5], [47.5, -10.5], [40, -8], [31, -6.5], [22, -7]];
-  const VILLAGE = [[41, 5.5], [53, 3.5], [65, 9], [66.5, 20], [62, 29.5], [50, 32.5], [43.5, 29], [38.5, 15.5]];
+  // (pass 254) The beach a bay, its sea side curving in, open to a strip of wet sand (the shallows) and the surf's rocks;
+  // the green dented where the field's boulders push in.
+  const BEACH = [[20, -12], [21.5, -18], [27, -22.5], [31.5, -21.4], [36, -22.2], [41, -23.6], [46, -21.5], [50, -16.5], [47.5, -10.5], [40, -8], [31, -6.5], [22, -7]];
+  const SHALLOWS = [[21.5, -18], [27, -22.5], [31.5, -21.4], [36, -22.2], [41, -23.6], [46, -21.5], [50, -16.5], [53, -17.6], [49, -24.8], [41.5, -27.4], [36, -25.8], [31.5, -25], [26.4, -26.2], [18.8, -19.6]];
+  const VILLAGE = [[41, 5.5], [47, 3], [52.5, 7.2], [58, 5.2], [65, 9], [66.5, 20], [62, 29.5], [50, 32.5], [43.5, 29], [38.5, 15.5]];
   // The cliff path up from the green and the steps down to the slip: turned flights, each joined to its floors by a mouth
   // square to it 0.5 m in (a rail piece's length, js/terrain.js PIECE: no rail stub pokes past the join) (a floor within a step of the flight's there, so the join is walked across).
   // The cliff path doglegs (pass 247, judged twice: a gentle bend still read as a chute): up east-north-east to a landing,
@@ -84,7 +87,9 @@ const GULL_ROCK = (() => {
   // ---- The way between them: overlapping pieces, each between two mouths, bending at every join ----
   const way = (...m) => hull(m.flatMap(([p, a, w]) => mouth(p, a, w)));
   const SHORE1 = way([[13, -2.5], -0.3, 6], [[20, -4.8], -0.6, 6]), SHORE2 = way([[19.6, -4.6], -0.6, 6], [[26.5, -12], -0.75, 6]);
-  const DUNE1 = way([[43, -11.8], 1.74, 6], [[41.6, -3], 1.6, 6]), DUNE2 = way([[41.7, -3.4], 1.5, 6], [[46.5, 8], 1.18, 6]);
+  // (pass 254: the dune track read as a straight walled chute) it narrows off the beach, then bends hard right and
+  // widens onto the green
+  const DUNE1 = way([[43, -11.8], 1.74, 8], [[41.6, -3], 1.6, 4.6]), DUNE2 = way([[41.7, -3.4], 1.45, 4.6], [[48.5, 7.5], 0.95, 8]);
   const LANE = hull([...mouth([62.8, 21.2], 0.12, 5.6), climb1.at(0, -2.6), climb1.at(0, 2.6), climb1.at(0.5, -2.6), climb1.at(0.5, 2.6)]);
   const DUNE_IN = [43, -11.8], DUNE_OUT = [41.6, -3], LANE_IN = [62.8, 21.2];
   const dune1A = Math.atan2(DUNE_OUT[1] - DUNE_IN[1], DUNE_OUT[0] - DUNE_IN[0]), laneA = Math.atan2(climb1.at(0.5)[1] - LANE_IN[1], climb1.at(0.5)[0] - LANE_IN[0]);
@@ -99,12 +104,30 @@ const GULL_ROCK = (() => {
   const JFshot = ({ from, to, look, lookTo, ...o }) => ({ ...o, from: JF3(from), to: JF3(to), look: JF3(look), ...(lookTo ? { lookTo: JF3(lookTo) } : {}) });
 
   const room = (id, outline, look, o = {}) => ({ id, outline, open: true, ...look, ...rail, edges: 'rail', ...o });
-  const flight = (id, p, from, to, look, edges = { n: 'rail', s: 'rail' }) => ({ id, rect: p.rect, turn: p.turn, axis: 'x', from, to, ...(from > to ? { stairs: true } : {}), height: 5, ...look, ...rail, edges });
-  const CUT = { floor: GRASS.floor, wall: 0xb08458 };   // the cliff path: cut into the rock on its inland side, railed on the sea's
+  // (pass 254; a judge: "similar walled octagons") Each place its own edges, side by side round its outline: `R` a rail
+  // (a low wall), `[h]` the island's rock h m over the floor (a crag over 1.8, a rim of boulders under it). A side where
+  // the way or another place joins opens whatever it is.
+  const sides = (...k) => ({ edges: k.map(v => Array.isArray(v) ? 'rock' : 'rail'), rockHeight: k.map(v => Array.isArray(v) ? v[0] : null) });
+  const R = 'R';
+  // A piece of the way (pass 254): its two long sides differ, `left` and `right` of its line at angle a (a rail `R`, or
+  // `[h]` rock), its ends whatever (they are joins).
+  const waySides = (P, a, left, right) => {
+    let area = 0; P.forEach((p, i) => { const q = P[(i + 1) % P.length]; area += p[0] * q[1] - q[0] * p[1]; });
+    return sides(...P.map((p, i) => {
+      const q = P[(i + 1) % P.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, o = area > 0 ? [(q[1] - p[1]) / l, -(q[0] - p[0]) / l] : [-(q[1] - p[1]) / l, (q[0] - p[0]) / l];
+      const k = o[0] * -S0(a) + o[1] * C0(a);   // its outward side along the line's left
+      return k > 0.5 ? left : k < -0.5 ? right : R;
+    }));
+  };
+  const flight = (id, p, from, to, look, edges = { n: 'rail', s: 'rail' }, o = {}) => ({ id, rect: p.rect, turn: p.turn, axis: 'x', from, to, ...(from > to ? { stairs: true } : {}), height: 5, ...look, ...rail, edges, ...o });
+  // (pass 254) The cliff path and the steps are cut into the island's rock: on the inland side the rock rises over the
+  // way as land (`cliff` m), on the sea's a rim of boulders (`rim` m); both collide as walls (js/terrain.js 'rock').
+  // (the upper flight's rock lower: from the lookout it stood over the headland like a wall)
+  const cliff = 3.2, rim = 1.0, cut = { edges: { n: 'rock', s: 'rock' }, rockHeight: { s: cliff, n: rim } };
+  const CUT = { floor: 0x8c7250, wall: 0xb08458 };   // the cliff path: worn earth, cut into the rock (pass 254)
   // the land (the sea's shader sees at most 12 shores, decks included): the hull of each two places the way joins, grown,
-  // and the headland's rock, with a shoulder of rock either side of the path and the steps over their upper two thirds
+  // the shallows, and the headland's rock
   const landOf = (P, g, top) => ({ outline: grow(P, g), top, kind: 'rock' });
-  const besideFlight = (p, k, from, len, top) => ({ rect: piece(p.at(from, k), p.a, len, 4).rect, turn: p.a, top, kind: 'rock' });
   return {
     id: 'gull-rock', layout: 'rooms', alert: true, cull: true, wakeZones: true, clearGates: true,   // gates lift out of sight: no lintel over open ground
     name: 'Gull Rock',
@@ -122,9 +145,19 @@ const GULL_ROCK = (() => {
                 timber: [0x4a2a18, 0x5a3420], patterns: ['ends', 'rail'], oriels: 0, dormers: 0.2 },
     start: { x: 3, z: 1, yaw: face(3, 1, [13, -3]) },
     rooms: [
-      room('cove', COVE, SAND), room('shore-1', SHORE1, SAND), room('shore-2', SHORE2, SAND), room('beach', BEACH, SAND),
-      room('dune-1', DUNE1, SAND), room('dune-2', DUNE2, SAND), room('village', VILLAGE, GRASS), room('lane', LANE, GRASS),
-      room('landing', LANDING, GRASS, { y: 2 }), room('headland', HEADLAND, GRASS, { y: 4 }), room('slip', SLIP, SAND),
+      // the cove: a crag at its back to the south, boulders along the water, a rail by the hut and the shore path
+      room('cove', COVE, SAND, sides([0.9], [2.6], [2.4], R, [1.1], R, [0.9], [1.0])), room('shore-1', SHORE1, SAND, waySides(SHORE1, -0.45, [0.9], R)), room('shore-2', SHORE2, SAND, waySides(SHORE2, -0.7, R, [1.0])),
+      // the beach: open to the wet sand and the surf's rocks, a crag at each end, a low wall along the dunes
+      room('beach', BEACH, SAND, sides([2.2], R, R, R, R, R, R, [2.4], R, R, R, R)), room('shallows', SHALLOWS, WET, { edges: 'rock', rockHeight: 0.8 }),
+      // the dune track: banks of boulders off the beach, then a low wall on one side to the green
+      room('dune-1', DUNE1, SAND, waySides(DUNE1, 1.67, [0.9], [1.3])), room('dune-2', DUNE2, SAND, waySides(DUNE2, 1.2, R, [1.1])),
+      // the green: garden walls by the huts, the field's boulders pushing in to the south, the ground rising to the cliff
+      room('village', VILLAGE, GRASS, sides(R, [1.0], [1.1], R, R, [2.4], R, [1.0], R, R)), room('lane', LANE, GRASS),
+      room('landing', LANDING, CUT, { y: 2, edges: 'rock', rockHeight: rim }),
+      // the lookout: a rail along the drop over the path and over the sea, boulders round its far rim
+      room('headland', HEADLAND, GRASS, { y: 4, ...sides(R, R, R, R, R, R, R, R, [1.0], [1.2], [1.0], [0.9]) }),
+      // the slip: boulders along the water, a rail by the shed and the jetty, the ground rising behind
+      room('slip', SLIP, SAND, sides(R, R, [0.9], [1.0], R, R, [0.9], [2.2], R)),
       { id: 'jetty', rect: JFr([144, 168, -2, 2]), turn: JA, open: true, unseen: true, ...PLANK, edges: { n: 'rail', s: 'rail', e: 'rail', w: 'rail' } },
       { id: 'gangway', rect: JFr([155, 158, 1.6, 3.4]), turn: JA, open: true, unseen: true, ...PLANK, edges: { e: 'rail', w: 'rail' } },
       // Your boat's deck (js/sea-dress.js draws her): her gunwale the rail, her mast a pillar where it stands (her `at` + len
@@ -132,7 +165,7 @@ const GULL_ROCK = (() => {
       { id: 'deck', rect: JFr([150, 164, 3, 6.6]), turn: JA, open: true, unseen: true, height: 6, ...PLANK, edges: { n: 'rail', e: 'rail', s: 'rail', w: 'rail' },
         pillars: [[...JF(158.08, 4.8), 0.8]] },
     ],
-    ramps: [flight('cliff-path', climb1, 0, 2, CUT, { n: 'rail', s: 'wall' }), flight('cliff-path-2', climb, 2, 4, CUT, { n: 'rail', s: 'wall' }), flight('cliff-steps', steps, 4, 0, GRASS)],
+    ramps: [flight('cliff-path', climb1, 0, 2, CUT, cut.edges, cut), flight('cliff-path-2', climb, 2, 4, CUT, cut.edges, { rockHeight: { s: 2.4, n: rim } }), flight('cliff-steps', steps, 4, 0, GRASS, { n: 'rail', s: 'rock' }, { rockHeight: { s: 2.4 } })],
     // Your hut at the cove; the huts round the green's north and west (one leaning on another, none in a row); Hob's
     // shed on the slip's west side.
     houses: [
@@ -199,11 +232,12 @@ const GULL_ROCK = (() => {
       far: 900,
       land: [
         // the low rock: the hull of each two places the way joins (the way between them inside it)
-        landOf(hull([...COVE, ...BEACH]), 2.5, -0.03), landOf(hull([...BEACH, ...VILLAGE]), 2, -0.04),
+        landOf(hull([...COVE, ...BEACH]), 2.5, -0.03), landOf(hull([...BEACH, ...VILLAGE]), 2, -0.04), landOf(hull(SHALLOWS), 1.2, -0.07),
         landOf(hull([...VILLAGE, ...LANE, ...HEADLAND]), 2, -0.05), landOf(hull([...HEADLAND, ...SLIP]), 1.5, -0.06),
-        // the headland, its cliff faces flush with its rails, and the rock shouldering the path and the steps
+        // the headland, its cliff faces flush with its rails
         { outline: HEADLAND, top: 3.97, kind: 'rock' },
-        besideFlight(climb1, -4.6, 0, 7, 2.97), besideFlight(climb, -4.6, 0, 5, 4.97), besideFlight(steps, -4.6, 0, 8.7, 2.64), besideFlight(steps, 4.6, 0, 8.7, 2.64),
+        // (pass 254: the cliff path's and the steps' own rock, js/scene.js buildRockFaces, rises beside them; the flat
+        // shoulders of rock here read as blocks, and the slip's camera sat in them)
       ],
       decks: [{ room: 'jetty', piles: true, bollards: [[149, -1.6], [167, -1.6], [167, 1.6]].map(([x, z]) => JF(x, z)) }, { room: 'gangway', piles: false }],
       ships: [

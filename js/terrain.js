@@ -15,9 +15,15 @@
 // A region's roof (`roof`, a list of rects) leaves out wherever it would lie inside another room's floor slab: that
 // floor is already the ceiling there (it would only flicker against it), and holes cut in it show the room below.
 // Room edges: n = +z (rect[3]), s = -z (rect[2]), e = +x (rect[1]), w = -x (rect[0]). Each is 'wall' (the
-// default), 'rail' or 'open'. Where another region touches an edge at the same floor height it is a doorway;
+// default), 'rail', 'open' or (pass 254) 'rock': a wall to bodies and the camera (a `wall` solid with `rock: true`,
+// `rockHeight` m over the floor if the region sets it, else its full height; `rockHeight` may be one number, or one per
+// side: an object of n, s, e, w (a rect, turned or not) or a list, one per side of an outline), drawn as an uneven face of the island's
+// rock rising from the floor (js/scene.js buildRockFaces), never as built stone. Where another region touches an edge at the same floor height it is a doorway;
 // where a lower region touches it, a ledge face fills the drop below the floor.
-const EDGE_KINDS = ['wall', 'rail', 'open'];
+const EDGE_KINDS = ['wall', 'rail', 'open', 'rock'];
+// A side's solid: a rock side collides as a wall, marked so it is drawn as rock.
+const edgeSolidKind = k => k === 'rock' ? 'wall' : k;
+const rockTop = (R, hAx, side) => { const h = R.src.rockHeight, v = typeof h === 'number' ? h : h && h[side]; return hAx + Math.min(R.height, v ?? R.height); };
 const EDGES = {   // fixed coordinate (rect index), outward sign, the axis the edge runs along (rect indices lo/hi)
   n: { at: 3, out: 1, along: 'x', lo: 0, hi: 1, opp: 's' },
   s: { at: 2, out: -1, along: 'x', lo: 0, hi: 1, opp: 'n' },
@@ -250,6 +256,7 @@ function buildTerrain(L) {
       if (same) { if (topA > same.top + eps) piece('lintel', a, b, same.top, topA); }   // doorway
       else if (!higher) {   // a higher neighbour's own ledge face covers this stretch
         if (R.edges[k] === 'wall') piece('wall', a, b, hA, topA);
+        else if (R.edges[k] === 'rock') piece('rock', a, b, hA, rockTop(R, hAx, k));
         else if (R.edges[k] === 'rail') piece('rail', a, b, hA, hAx + (R.src.railHeight ?? H.rail));   // a room may set a lower rail
       }
       if (lowest < Infinity) piece('face', a, b, Math.max(lowest, below), hA);
@@ -258,7 +265,8 @@ function buildTerrain(L) {
       const inside = p.kind === 'rail' || p.kind === 'face', t = p.kind === 'rail' ? H.railThickness : T;
       const [c0, c1] = inside ? (E.out > 0 ? [at - t, at] : [at, at + t]) : (E.out > 0 ? [at, at + t] : [at - t, at]);
       const b = E.along === 'x' ? box(p.a, p.b, c0, c1, p.y0, p.y1) : box(c0, c1, p.a, p.b, p.y0, p.y1);
-      if (b) solids.push(Object.assign(b, { kind: p.kind, region: R, edge: k, low: p.kind === 'rail' }));
+      if (b) solids.push(Object.assign(b, { kind: edgeSolidKind(p.kind), region: R, edge: k, low: p.kind === 'rail', ...(p.kind === 'rock' ? { rock: true,
+        line: E.along === 'x' ? { x0: p.a, z0: at, x1: p.b, z1: at, nx: 0, nz: -E.out } : { x0: at, z0: p.a, x1: at, z1: p.b, nx: -E.out, nz: 0 } } : {}) }));
     }
   }
 
@@ -299,19 +307,20 @@ function buildTerrain(L) {
         }
         if (!same && !higher) {
           if (kind === 'wall') piece('wall', a, b, hA, hAx + R.height);
+          else if (kind === 'rock') piece('rock', a, b, hA, rockTop(R, hAx, R.src.turn && !R.src.outline ? ['s', 'e', 'n', 'w'][i] : i));
           else if (kind === 'rail') piece('rail', a, b, hA, hAx + (R.src.railHeight ?? H.rail));
         }
         if (!same && lowest < Infinity) piece('face', a, b, lowest, hA);
       }
       for (const p of pieces) {
-        const inside = p.kind !== 'wall', t = p.kind === 'rail' ? H.railThickness : T;
+        const walled = p.kind === 'wall' || p.kind === 'rock', inside = !walled, t = p.kind === 'rail' ? H.railThickness : T;
         // past a convex corner by T / 2, unless another region lies there (a join at the corner)
         const free = (along, out) => { const q = at(along, out); return !regions.some(O => O !== R && inRegion(O, ...q) && O.lo < R.top && O.top > R.lo); };
-        const a = p.a - (p.kind === 'wall' && p.a < eps && convex(i) && free(-T / 2, T / 2) ? T / 2 : 0);
-        const b = p.b + (p.kind === 'wall' && p.b > len - eps && convex((i + 1) % n) && free(len + T / 2, T / 2) ? T / 2 : 0);
+        const a = p.a - (walled && p.a < eps && convex(i) && free(-T / 2, T / 2) ? T / 2 : 0);
+        const b = p.b + (walled && p.b > len - eps && convex((i + 1) % n) && free(len + T / 2, T / 2) ? T / 2 : 0);
         const [cx, cz] = at((a + b) / 2, (inside ? -1 : 1) * t / 2), [lx0, lz0] = at(p.a, 0), [lx1, lz1] = at(p.b, 0);
         solids.push(turnedBox(cx, cz, Math.atan2(uz, ux), (b - a) / 2, t / 2, p.y0, p.y1,
-          { kind: p.kind, region: R, edge: i, low: p.kind === 'rail', line: { x0: lx0, z0: lz0, x1: lx1, z1: lz1, nx: -ox, nz: -oz } }));
+          { kind: edgeSolidKind(p.kind), region: R, edge: i, low: p.kind === 'rail', ...(p.kind === 'rock' ? { rock: true } : {}), line: { x0: lx0, z0: lz0, x1: lx1, z1: lz1, nx: -ox, nz: -oz } }));
       }
     }
   }
@@ -341,7 +350,7 @@ function buildTerrain(L) {
     const [x0, x1, z0, z1] = R.rect;
     // Corner posts outside the corners between two walls, unless another region (in the same height band) is there.
     for (const [cx, kx] of [[x0, 'w'], [x1, 'e']]) for (const [cz, kz] of [[z0, 's'], [z1, 'n']]) {
-      if (R.edges[kx] !== 'wall' || R.edges[kz] !== 'wall') continue;
+      if (R.edges[kx] !== 'wall' || R.edges[kz] !== 'wall') continue;   // (a rock side's face closes its own corner)
       const bx = cx === x0 ? x0 - T : x1, bz = cz === z0 ? z0 - T : z1, y0 = R.floorAt(cx, cz), y1 = y0 + R.height;
       const taken = regions.some(O => bx < O.rect[1] - eps && bx + T > O.rect[0] + eps && bz < O.rect[3] - eps && bz + T > O.rect[2] + eps
         && y0 < O.top && y1 > O.lo - H.slab);

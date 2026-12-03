@@ -427,7 +427,7 @@ function dressTownStreets(G, L, TR, rnd, clearOf) {
   const near = (x, z, m) => TR.solids.some(s => s.kind === 'prop' && x > s.x0 - m && x < s.x1 + m && z > s.z0 - m && z < s.z1 + m)
     || (L.ramps || []).some(r => x > r.rect[0] - m && x < r.rect[1] + m && z > r.rect[2] - m && z < r.rect[3] + m);
   for (const w of TR.solids) {
-    if (w.kind !== 'wall' || !w.region || w.region.kind !== 'room' || !w.region.open) continue;
+    if (w.kind !== 'wall' || w.rock || !w.region || w.region.kind !== 'room' || !w.region.open) continue;   // rock (pass 254): no house fronts there
     // The wall stands outside its room's edge `w.edge`; its face toward the room is that edge. A shaped room's wall
     // (pass 241) keeps its stretch of side as `line`, with the normal into the room.
     const F = w.line ? lineFrame(w.line) : edgeFrame(w.region.rect, w.edge, -1), y = w.region.lo;

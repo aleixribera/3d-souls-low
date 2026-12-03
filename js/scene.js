@@ -310,9 +310,11 @@ function buildRooms(L) {
     return rectMinus([s.x0, s.x1, s.z0, s.z1], hiding).filter(p => p[1] - p[0] > 0.02 && p[3] - p[2] > 0.02)
       .map(p => ({ ...s, x0: p[0], x1: p[1], z0: p[2], z1: p[3] }));
   };
+  const rocks = [];   // 'rock' sides (pass 254): drawn as the island's rock below, not as boxes
   for (const whole of TR.solids) {
     if (whole.kind === 'pillar' || whole.kind === 'prop' || whole.kind === 'house') continue;   // pillars above; props, houses: js/town.js
     if (whole.region && whole.region.src.unseen) continue;
+    if (whole.rock) { rocks.push(whole); continue; }
     const M = matsFor(whole.region ? whole.region.src : whole.block);
     for (const s of shown(whole)) {
       if (s.kind === 'face') boxOf(s, M.wall, 0.02);   // just under the floor above, so the two never flicker
@@ -323,6 +325,7 @@ function buildRooms(L) {
         boxOf(s, MAT.edge, 0, 0.2, s.y1, s.y1 + 0.22);
     }
   }
+  if (rocks.length) buildRockFaces(G, rocks, L);
   // Gates: a lintel above, a portcullis below; the closed portcullis is a solid box across the doorway.
   // Zone gates lift when their zone is won; shortcut gates (`shortcuts`, with `opensFrom`) from their far side;
   // sealed gates (`sealed`) never. A gate with `style: 'barricade'` is a heap of carts, beams and stakes instead
@@ -426,6 +429,114 @@ function placeGate(g) {
 function gateHeadroom(TR, x, z, y) {
   const hs = TR.regions.filter(R => inRegion(R, x, z) && Math.abs(R.floorAt(x, z) - y) < 0.05).map(R => R.height);
   return hs.length ? Math.min(...hs) : CONFIG.height.rail;
+}
+// A region's 'rock' sides (pass 254, js/terrain.js), the island's rock, never built stone (a judge read the first form,
+// two smooth faces, as a walled chute): a tall side (over `tall` m) is a face from under the floor to about its top,
+// leaning back off the way, with a ledge part way up here and there, its foot wobbling and scree along it, a lip of
+// grass behind (the ground rising); a low side is a rim of separate boulders with gaps between, the sky and sea seen
+// through. Faces follow the floor along a slope, so a flight's side climbs with it, never in steps. Bands of the level's
+// harbour rock colours (else the room's wall colour), a shade darker than the land's, flat-shaded for the cel bands.
+// Collision is the side's wall box (js/terrain.js): the drawing never reaches more than `intrude` m over the side's line.
+const rockNoise = (() => {
+  const hash = (x, z) => { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.floor(s); };
+  return (x, z) => {
+    const xi = Math.floor(x), zi = Math.floor(z), u = x - xi, v = z - zi, su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v);
+    const a = hash(xi, zi), b = hash(xi + 1, zi), c = hash(xi, zi + 1), d = hash(xi + 1, zi + 1);
+    return a + (b - a) * su + (c - a) * sv + (a - b - c + d) * su * sv;
+  };
+})();
+function buildRockFaces(G, rocks, L) {
+  const C = CONFIG.rooms.rock, HC = (L.harbour && L.harbour.colors) || null;
+  const pos = [], colors = [];
+  const runs = new Map();   // the pieces of one side, in order along it
+  for (const s of rocks) { const k = s.region.id + ':' + s.edge; if (!runs.has(k)) runs.set(k, []); runs.get(k).push(s); }
+  const tri = (a, b, c, k) => { pos.push(...a, ...b, ...c); for (let i = 0; i < 3; i++) colors.push(k.r, k.g, k.b); };
+  const stone = new THREE.IcosahedronGeometry(1, 0).toNonIndexed(), SP = stone.attributes.position;
+  // A lump of rock: the stone stretched (w along the side, h up, d out), turned to the side, each corner pushed by noise.
+  const lump = (x, y, z, w, h, d, ux, uz, nx, nz, k, seed) => {
+    for (let i = 0; i < SP.count; i += 3) {
+      const v = [0, 1, 2].map(j => {
+        const lx = SP.getX(i + j), ly = SP.getY(i + j), lz = SP.getZ(i + j), m = 0.8 + 0.4 * rockNoise(lx * 1.7 + seed, lz * 1.7 + ly * 1.3);
+        const a = lx * w * m, b = Math.max(ly, -0.35) * h * m, c = lz * d * m;   // flat underneath, sunk into the ground
+        return [x + ux * a - nx * c, y + b, z + uz * a - nz * c];
+      });
+      tri(v[0], v[1], v[2], k);
+    }
+  };
+  for (const list of runs.values()) {
+    const R = list[0].region, L0 = list[0].line, ux0 = L0.x1 - L0.x0, uz0 = L0.z1 - L0.z0, l0 = Math.hypot(ux0, uz0) || 1, ux = ux0 / l0, uz = uz0 / l0;
+    const nx = L0.nx, nz = L0.nz, along = (x, z) => (x - L0.x0) * ux + (z - L0.z0) * uz;
+    const spans = list.map(s => { const a = along(s.line.x0, s.line.z0), b = along(s.line.x1, s.line.z1); return [Math.min(a, b), Math.max(a, b), s]; }).sort((p, q) => p[0] - q[0]);
+    const merged = [];   // runs of touching pieces
+    for (const sp of spans) { const last = merged[merged.length - 1]; if (last && sp[0] - last[1] < 0.05) { last[1] = Math.max(last[1], sp[1]); last[2].push(sp[2]); } else merged.push([sp[0], sp[1], [sp[2]]]); }
+    const base = new THREE.Color(HC ? HC.rock : R.src.wall ?? 0xa8804c);
+    const band = [base, new THREE.Color(HC ? HC.rock2 : base.clone().multiplyScalar(0.88)), new THREE.Color(HC ? HC.rock3 : base.clone().multiplyScalar(1.08))].map(c => c.clone().multiplyScalar(C.shade));
+    const lip = new THREE.Color(HC ? HC.grass : R.src.floor ?? 0x5c9a4c);
+    const floor = (x, z) => R.floorAt(x + nx * 0.3, z + nz * 0.3);
+    for (const [a0, a1, parts] of merged) {
+      const len = a1 - a0, top = parts.reduce((m, s) => Math.max(m, s.y1 - Math.max(floor(s.line.x0, s.line.z0), floor(s.line.x1, s.line.z1))), 0);   // its height over the floor
+      if (top <= C.tall) {   // a rim of boulders, gaps between them
+        for (let d = a0 + 0.3, i = 0; d < a1 - 0.2; i++) {
+          const bx = L0.x0 + ux * d, bz = L0.z0 + uz * d, q = rockNoise(bx * 0.9, bz * 0.9), w = C.boulder * (0.35 + 0.35 * q), h = top * (0.55 + 0.6 * rockNoise(bz * 1.3, bx * 1.3));
+          const o = w * 0.9 - C.intrude;   // its middle out past the line: at most `intrude` of it over the way
+          lump(bx - nx * o, floor(bx, bz) - 0.1, bz - nz * o, w, h, w * 0.9, ux, uz, nx, nz, band[i % 3], i * 3.1);
+          if (q > 0.55) lump(bx + ux * w * 0.6 - nx * (o + w * 0.9), floor(bx, bz) - 0.1, bz + uz * w * 0.6 - nz * (o + w * 0.9), w * 0.6, h * 0.6, w * 0.6, ux, uz, nx, nz, band[(i + 1) % 3], i * 1.7 + 5);   // one behind
+          d += w * 1.6 + C.gap * rockNoise(bx * 2.1, bz * 2.1);
+        }
+        continue;
+      }
+      const cols = Math.max(1, Math.round(len / C.step)), rows = Math.max(3, Math.round(top / C.row));
+      // a column of the face: points from the foot to the crest, then the lip going back
+      const column = c => {
+        const d = a0 + len * c / cols, bx = L0.x0 + ux * d, bz = L0.z0 + uz * d, f = floor(bx, bz);
+        const end = c === 0 || c === cols, h = top * (1 - C.ragged / 2 + C.ragged * rockNoise(bx * 0.45, bz * 0.45)) * (end ? 0.8 : 1);
+        const shelf = rockNoise(bx * 0.25 + 7, bz * 0.25) > 0.5 ? C.ledge : 0, at = Math.max(2, Math.round(rows * (0.4 + 0.25 * rockNoise(bz * 0.3, bx * 0.3))));   // never at the foot
+        const pts = [];
+        for (let r = 0; r <= rows; r++) {
+          const t = r / rows, y = f - C.foot + (h + C.foot) * t;
+          let out = C.lean * h * Math.pow(t, 1.3) + (r > 0 && !end ? C.jag * rockNoise(bx * 0.7 + y * 0.6, bz * 0.7 - y * 0.5) : 0);
+          if (r >= at && r > 1) out += shelf;                                                  // a ledge part way up
+          if (r <= 1 && !end) out -= C.intrude * rockNoise(bx * 1.3, bz * 1.3 + r);              // the foot wobbles, onto the way a little
+          if (r === at && shelf) pts.push([bx - nx * (out - shelf), y - 0.15, bz - nz * (out - shelf)]);   // the ledge's lip, then its back
+          pts.push([bx - nx * out, r === at && shelf ? y - 0.15 : y, bz - nz * out]);
+        }
+        const crest = pts[pts.length - 1];
+        pts.push([crest[0] - nx * C.land * 0.5, crest[1] + 0.05, crest[2] - nz * C.land * 0.5]);
+        pts.push([crest[0] - nx * C.land, crest[1] - 0.1, crest[2] - nz * C.land]);
+        const back = C.land + 1 + (h + C.foot) * C.fall;   // and down the far side to the ground, a ridge, never a shell
+        pts.push([crest[0] - nx * back, f - C.foot, crest[2] - nz * back]);
+        return pts;
+      };
+      // every column the same count of points: a column with no ledge repeats one
+      const P = []; for (let c = 0; c <= cols; c++) P.push(column(c));
+      const n = Math.max(...P.map(p => p.length));
+      for (const p of P) while (p.length < n) p.splice(1, 0, p[1].slice());
+      const tint = (p, r) => r === n - 2 ? band[1] : r >= n - 4 ? lip : band[Math.floor((p[1] * 0.8 + rockNoise(p[0] * 0.08, p[2] * 0.08) * 2.4) % 3 + 3) % 3];
+      for (let c = 0; c < cols; c++) for (let r = 0; r < n - 1; r++) {
+        const p = P[c][r], q = P[c + 1][r], qq = P[c + 1][r + 1], pp = P[c][r + 1], k = tint(p, r);
+        tri(p, pp, q, k); tri(q, pp, qq, k);
+      }
+      for (const [c, flip] of [[0, false], [cols, true]]) {   // the two ends, closed: a fan from the foot of the lip
+        const Q = P[c], o = Q[Q.length - 1], k = band[1];
+        for (let r = 0; r < Q.length - 2; r++) flip ? tri(o, Q[r], Q[r + 1], k) : tri(o, Q[r + 1], Q[r], k);
+      }
+      for (let d = a0 + 0.5, i = 0; d < a1 - 0.4; d += C.scree, i++) {   // scree along the foot
+        const bx = L0.x0 + ux * d, bz = L0.z0 + uz * d, q = rockNoise(bx * 1.9, bz * 1.9);
+        if (q < 0.45) continue;
+        const w = 0.14 + 0.22 * q, o = C.intrude * 0.6;
+        lump(bx + nx * o, floor(bx, bz) - 0.04, bz + nz * o, w, w * 0.7, w, ux, uz, nx, nz, band[(i + 2) % 3], i * 2.3);
+      }
+    }
+  }
+  stone.dispose();
+  if (!pos.length) return;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  g.computeVertexNormals();
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(pos.length / 3 * 2).fill(0), 2));
+  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.92, metalness: 0, side: THREE.DoubleSide });
+  mat.userData.weathered = 'rock';   // rock, not dressed stone: js/visuals.js weather() leaves it be (no block lines)
+  G.add(new THREE.Mesh(g, mat));
 }
 // A polygon slab (a shaped room's floor, pass 241): its outline from y0 to y1.
 function addPolySlab(G, poly, y0, y1, mat) {

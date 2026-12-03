@@ -1319,7 +1319,7 @@ const visuals = (() => {
       && !L.rooms.some(R => (R.braziers || []).some(([bx, bz]) => Math.hypot(bx - x, bz - z) < r));
     // Rubble and banners along full walls of rooms (not ramps, rails or ledge faces), on that room's floor.
     for (const w of TR.solids) {
-      if (w.kind !== 'wall' || !w.region || w.region.kind !== 'room' || w.region.src.unseen || w.ob) continue;   // a shaped room's sides: js/town.js dresses them
+      if (w.kind !== 'wall' || w.rock || !w.region || w.region.kind !== 'room' || w.region.src.unseen || w.ob) continue;   // a shaped room's sides: js/town.js dresses them
       const lx = w.x1 - w.x0, lz = w.z1 - w.z0, r = w.region.rect, y = w.region.lo;
       if (Math.max(lx, lz) < 1.5) continue;
       const alongX = w.edge === 'n' || w.edge === 's', hi = w.edge === 'n' || w.edge === 'e';

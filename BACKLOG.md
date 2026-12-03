@@ -48,8 +48,9 @@ run's blessings, Weekly and summons lines, the eyebrow labels, the run intro and
 - Open (pass 252, S4 Corvel, judges): the cutting's outcrops read as flat boxes; haze and bloom wash cutscenes, sail
   and subtitles; deck, helm and gangplank bare and flat; a mast behind Brann as he stands. Pass 250's: no view from
   the terrace down to the fountain, one lane straight, a blank wall behind the church square.
-- Open (pass 247, S4 Gull Rock, re-checks spent): the cliff path doglegs 75 degrees but still reads as a walled chute:
-  the kit draws a flight's wall tops as stacked steps and its inland side as a plain wall; wants a rock-face `wall` side.
+- Open (pass 254, S4 Gull Rock layout, re-checks spent; cliff path and places met): the dune track reads straight at
+  the camera (a way piece is straight; its bend is at the join, out of view): wants a curved way piece in the kit. The
+  landing's camera crowded by the upper flight's rock and the rim's boulders.
 - Cut (pass 239): S4b's Bell Warden as the Hushfall monk, two passes (236, 239), judges round 4: look 0/3, weapon 1/3,
   island 0/3. The old bronze warden stays live. On `wip/pass-239`: the
   monk, a robe skinned to the legs (`skirt`), the `hush` element and

@@ -1416,6 +1416,18 @@ function validateRooms(L, where, need, num, visual = true) {
   const edgesOk = e => e === undefined || (!!e && typeof e === 'object' && Object.entries(e).every(([k, v]) => k in EDGES && EDGE_KINDS.includes(v)));
   let shapesOk = true;
   const check = (ok, msg) => { need(ok, msg); if (!ok) shapesOk = false; };
+  // (pass 254) A 'rock' side is the island's rock rising beside an open-air floor (js/scene.js buildRockFaces): never in a
+  // roofed room, where it would be a cave wall under a ceiling; `rockHeight` (its height over the floor, else the
+  // region's) only with a rock side, above a step (or it could be walked over) and at most the region's height.
+  const rockOk = (R, tag, room) => {
+    const kinds = typeof R.edges === 'string' ? [R.edges] : Array.isArray(R.edges) ? R.edges : R.edges && typeof R.edges === 'object' ? Object.values(R.edges) : [];
+    const rock = kinds.includes('rock');
+    if (rock && room) check(R.open === true, `${tag}: a 'rock' side stands only beside an open room (open: true), not under a roof.`);
+    const hOk = h => num(h) && h > H.stepUp && h <= (R.height ?? L.wallHeight ?? Infinity), rh = R.rockHeight;
+    if ('rockHeight' in R) check(rock && (hOk(rh) || (Array.isArray(rh) ? Array.isArray(R.outline) && rh.length === R.outline.length && rh.every(h => h === null || hOk(h))
+      : !!rh && typeof rh === 'object' && !('outline' in R) && Object.entries(rh).every(([k, h]) => k in EDGES && hOk(h)))),
+      `${tag}: rockHeight needs a 'rock' side; one height, or one per side (n, s, e, w; a list for an outline, null for the region's), each above CONFIG.height.stepUp (${H.stepUp} m) and at most the region's height.`);
+  };
   check(num(L.wallHeight), `${where}: wallHeight must be a number.`);
   const ids = new Set();
   for (const R of L.rooms) {
@@ -1432,9 +1444,10 @@ function validateRooms(L, where, need, num, visual = true) {
     if ('height' in R) check(num(R.height) && R.height >= 2.5, `${tag}: height (headroom) must be at least 2.5 m.`);
     if ('open' in R) check(typeof R.open === 'boolean', `${tag}: open must be true or false.`);
     if ('outline' in R) check(R.edges === undefined || EDGE_KINDS.includes(R.edges) || (Array.isArray(R.edges) && isPoly(R.outline) && R.edges.length === R.outline.length && R.edges.every(k => EDGE_KINDS.includes(k))),
-      `${tag}: edges must be one of 'wall', 'rail' or 'open', or a list of them, one per side of its outline.`);
-    else check(edgesOk(R.edges) || (!!R.turn && EDGE_KINDS.includes(R.edges)), `${tag}: edges must map n, s, e or w to 'wall', 'rail' or 'open'.`);
+      `${tag}: edges must be one of 'wall', 'rail', 'open' or 'rock', or a list of them, one per side of its outline.`);
+    else check(edgesOk(R.edges) || (!!R.turn && EDGE_KINDS.includes(R.edges)), `${tag}: edges must map n, s, e or w to 'wall', 'rail', 'open' or 'rock'.`);
     if ('railHeight' in R) check(num(R.railHeight) && R.railHeight > H.stepUp, `${tag}: railHeight must be a number above CONFIG.height.stepUp (${H.stepUp} m), or a rail could be walked over.`);
+    rockOk(R, tag, true);
     if ('pits' in R) check(Array.isArray(R.pits) && rectOk(R.rect) && R.pits.every(p => rectOk(p) && within(p, R.rect)), `${tag}: pits must be rects inside the room.`);
     if ('grass' in R) check(typeof R.grass === 'boolean' && (!R.grass || R.open === true), `${tag}: grass must be true or false, and grows only in an open room.`);
     const harbourDraws = !!L.harbour && [...(L.harbour.decks || []).map(d => d.room), ...(L.harbour.ships || []).map(s => s.room)].includes(R.id);   // js/sea-dress.js
@@ -1458,7 +1471,8 @@ function validateRooms(L, where, need, num, visual = true) {
     check(num(R.from) && num(R.to), `${tag}: from and to (the floor height at the low and high coordinate ends) must be numbers.`);
     if ('height' in R) check(num(R.height) && R.height >= 2.5, `${tag}: height (headroom) must be at least 2.5 m.`);
     if ('stairs' in R) check(typeof R.stairs === 'boolean', `${tag}: stairs must be true or false.`);
-    check(edgesOk(R.edges), `${tag}: edges must map n, s, e or w to 'wall', 'rail' or 'open'.`);
+    check(edgesOk(R.edges), `${tag}: edges must map n, s, e or w to 'wall', 'rail', 'open' or 'rock'.`);
+    rockOk(R, tag, false);
     if (rectOk(R.rect) && num(R.from) && num(R.to) && (R.axis === 'x' || R.axis === 'z')) {
       const len = R.axis === 'x' ? R.rect[1] - R.rect[0] : R.rect[3] - R.rect[2];
       check(Math.abs(R.to - R.from) / len <= H.maxSlope + eps, `${tag}: too steep (more than ${H.maxSlope} m of rise per metre).`);

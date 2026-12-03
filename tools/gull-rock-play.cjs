@@ -23,7 +23,9 @@ const { chromium } = require('../tests/browser.cjs');
 const { createServer } = require('../server/index.cjs');
 
 const out = path.join(__dirname, '..', 'docs', 'scorecard', 'now');
-const parts = process.argv.slice(2), want = p => !parts.length || parts.includes(p);
+const parts = process.argv.slice(2), want = p => !parts.length || parts.some(q => q === p || q.startsWith(p + ':'));
+// `places:climb,steps` takes only those places' frames (desktop and phone), for a quick look while working.
+const onlyPlaces = (parts.find(q => q.startsWith('places:')) || '').slice(7).split(',').filter(Boolean);
 const E = Math.PI / 2;
 // Each fight: its zone, where the player walks in (x, z, floor y, facing), the most seconds the bot gets.
 // Each fight: its zone, where the player walks in (x, z, floor y, facing), the most seconds the bot gets. Since pass 247
@@ -53,6 +55,7 @@ const WAY = [['Your hut', 4, 1, 0], ['Shore path', 19.8, -4.7, 0], ['The beach',
       if (fresh) return;
       localStorage.setItem('combat-arena-3d.settings', JSON.stringify({ graphics: 'normal', volume: 0, lessons: true }));
       localStorage.setItem('combatArena.showcase', JSON.stringify({ seen: '9.9.9', at: Date.now() }));
+      localStorage.setItem('combatArena.sparring', JSON.stringify({ seen: true, done: true }));   // no sparring offer over the island (pass 254)
     }, fresh);
     await page.goto(url); await page.waitForFunction(() => window.__arenaReady, null, { timeout: 120000 });
     await page.evaluate(() => { if (typeof showcase !== 'undefined' && showcase.running) showcase.stop(); });
@@ -78,7 +81,9 @@ const WAY = [['Your hut', 4, 1, 0], ['Shore path', 19.8, -4.7, 0], ['The beach',
       return [cx + dx * Math.cos(a) - z * Math.sin(a), cz + dx * Math.sin(a) + z * Math.cos(a), a]; }, [x, z]);
     return put(page, jx, jz, 0, yaw - a);
   };
-  const settle = (page, id) => page.evaluate(id => { const z = Game.zones.find(q => q.id === id); for (const a of z.actors) if (a.alive()) { a.hp = 0; a.die(); } }, id);
+  // A fight settled by script: its foes down, and the zone won (a foe far from the player sleeps, js/game.js `cull`, so its
+  // fall would never finish and the gate stayed shut: pass 247's place frames showed it standing, its notice frozen).
+  const settle = (page, id) => page.evaluate(id => { const z = Game.zones.find(q => q.id === id); for (const a of z.actors) if (a.alive()) { a.hp = 0; a.die(); } z.beaten = true; }, id);
   const begin = async (page, tap) => {
     await page.evaluate(() => storyRun.open(Game, 'tests'));
     if (tap) await tap('#menu button:has-text("Begin")'); else await page.keyboard.press('Enter');
@@ -280,24 +285,35 @@ const WAY = [['Your hut', 4, 1, 0], ['Shore path', 19.8, -4.7, 0], ['The beach',
   // [name, x, z, floor y (the highest floor at or below it), facing, the fight already won behind it (its gate open, as a
   // player walking on finds it)]
   const PLACES = [['cove', 1, -0.5, 0, 1.75], ['shore', 15.5, -2.2, 0, 2.05], ['beach', 24.5, -10.2, 0, 2.2], ['dunes', 42.9, -6.5, 0, -0.1, 'gr-beach'],
-    ['village', 45.6, 6.2, 0, 0.55], ['climb', 72, 23, 1.5, 1.12, 'gr-village'], ['landing', 76.6, 25, 2.2, 0.2], ['lookout', 78, 35.6, 4, 1.75], ['steps', 94, 23.6, 4, 2.5, 'gr-headland'], ['slip', 101.5, 14.6, 0, 2.4]];
+    ['village', 45.6, 6.2, 0, 0.55], ['climb', 72, 23, 1.5, 1.12, 'gr-village'], ['landing', 79.6, 24.6, 2.2, -0.1], ['lookout', 78, 35.6, 4, 1.75], ['steps', 94, 23.6, 4, 2.5, 'gr-headland'], ['slip', 104.2, 11.8, 0, 2.4]];
+  let CONFIG_TOAST = 3.2;
   async function places() {
     for (const [view, phone, tag] of [[{ width: 1280, height: 720 }, false, ''], [{ width: 844, height: 390 }, true, '-phone']]) {
       console.log(`Gull Rock, each place${tag}`);
       const { page, ctx, errors, shot } = await open(view, phone);
       await page.evaluate(() => { storyRun.draft('gull-rock'); });
       await page.waitForFunction(() => Game.level && Game.level.id === 'gull-rock' && Game.loading <= 0, null, { timeout: 90000 });
-      await page.evaluate(() => storyCutscene.stop());
+      await page.evaluate(() => { storyCutscene.stop(); Game.worldWaiting = false; });   // the world runs (it waits for a first key)
+      CONFIG_TOAST = await page.evaluate(() => CONFIG.hud.toastTime);
       await page.addStyleTag({ content: '#lesson{display:none!important}' });   // the place, not the course's cards
       let i = 0;
       for (const [name, x, z, y, yaw, won] of PLACES) {
-        if (won) { await settle(page, won); await page.waitForFunction(id => Game.zones.find(q => q.id === id).gate.open, won, { timeout: 10000 }); }
+        // the fight behind it won, as a player walking on finds it: its gate down and gone, its notice gone (pass 254: the
+        // frames caught the barricade mid-fall round the camera and its caption on screen)
+        if (won) {
+          const t0 = await page.evaluate(() => hud.clock);
+          await settle(page, won); await page.waitForFunction(id => { const g = Game.zones.find(q => q.id === id).gate; return g.open && g.lift >= 1 && !hud.toastList.length; }, won, { timeout: 15000 });
+          const t = await page.evaluate(() => hud.clock) - t0;
+          step(t <= CONFIG_TOAST + 0.6, `${won}: the barricade down and its notice gone ${t.toFixed(1)} s after the fight (the notice lasts ${CONFIG_TOAST} s)`);
+        }
+        if (onlyPlaces.length && !onlyPlaces.includes(name)) { ++i; continue; }
         await page.evaluate(() => storyCutscene.stop());
         await put(page, x, z, y, yaw); await page.waitForTimeout(700);
         await page.evaluate(() => storyCutscene.stop());
         await shot(`place-${++i}-${name}${tag}`);
       }
-      await settle(page, 'gr-spar'); await page.waitForFunction(() => Game.zones.find(q => q.id === 'gr-spar').gate.open, null, { timeout: 10000 });
+      if (onlyPlaces.length && !onlyPlaces.includes('jetty')) { await ctx.close(); continue; }
+      await settle(page, 'gr-spar'); await page.waitForFunction(() => { const g = Game.zones.find(q => q.id === 'gr-spar').gate; return g.open && g.lift >= 1 && !hud.toastList.length; }, null, { timeout: 15000 });
       await putJ(page, 149, 0, Math.PI / 2 - 0.5); await page.waitForTimeout(700); await shot(`place-${++i}-jetty${tag}`);
       step(!errors.length, `places${tag}: console clean${errors.length ? ': ' + errors.join(' | ') : ''}`);
       await ctx.close();

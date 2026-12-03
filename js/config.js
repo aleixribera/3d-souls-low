@@ -589,7 +589,15 @@ const CONFIG = {
   rooms: { wallThickness: 1, pillarSize: 1.2, roomLight: 9, dimLight: 3.5, brazierSize: 0.7, lampLight: 5, lampRange: 14,
            // A barricade gate: `depth` m deep (its collision too); opening, it tips over by `topple` rad, and once `sinkFrom`
            // of the way open it sinks `sink` m out of sight.
-           barricade: { depth: 1.0, topple: 1.4, sinkFrom: 0.7, sink: 1.5 } },
+           barricade: { depth: 1.0, topple: 1.4, sinkFrom: 0.7, sink: 1.5 },
+           // A 'rock' side (pass 254, js/scene.js buildRockFaces). A face over `tall` m: a column every `step` m, a row every
+           // `row` m up, `foot` m sunk under the floor; its crest varies by `ragged` of its height, it leans back `lean` of
+           // its height at the top, each point juts up to `jag` m out of it, a ledge `ledge` m deep along half of it, its
+           // foot up to `intrude` m onto the way, scree every `scree` m, a lip of land `land` m deep behind it, then
+           // its far side falling `fall` m out per metre down. A lower one:
+           // boulders up to `boulder` m across, up to `gap` m between them. Colours `shade` of the land's.
+           rock: { step: 1.1, row: 0.9, foot: 0.6, ragged: 0.5, lean: 0.35, jag: 0.8, ledge: 0.7, intrude: 0.25, scree: 0.7, land: 3, fall: 0.8,
+                   tall: 1.8, boulder: 1.6, gap: 0.6, shade: 0.72 } },
   // Houses (a level's `houses`, js/terrain.js): a gable roof rises `pitch` m per metre to its ridge, a tower's spire is
   // `spire` times its width; a house faces the regions within `face` m of its walls (and stands on the lowest of them).
   houses: { pitch: 0.85, spire: 1.1, face: 1.2 },
