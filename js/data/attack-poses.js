@@ -269,9 +269,21 @@ ATTACK_POSES.playerSpin = { ...ATTACK_POSES.enemySpin, hits: ATTACK_POSES.enemyS
   [k, ['windup', 'strike', 'follow'].includes(k) ? { ...q, elbowR: [0, Math.PI / 1.15, 0] } : q]))) };
 // The player's backhand (pass 253, the young pirate; a judge: "contorted, the hat on edge"): lightBackhand with the cut
 // carried lower and wider at his right, the blade outside his outline from the camera behind him, the head kept level.
+// Pass 259 (the judges: "a stiff side-on curve"): a swing, not a bend. The wind-up loads: hips and chest coiled to his
+// left, weight on the left leg, the forearm folded across him and the blade laid out level past his left side. The
+// strike unwinds hips first (POSE_SETTINGS.lag), the arm straightens and sweeps the blade flat across his front to the
+// right while the forearm rolls over (elbowR's roll: the wrist turning so the edge leads, tools/edge-lead.cjs), the
+// weight steps onto the right leg; the follow-through carries it on past his right side, rolled further. The sword-arm
+// keys were solved for where the hand and blade sit at each key (the hand by the left shoulder, out front, past the
+// right hip), then checked in frames at the game camera. Upright through it (no lean or side
+// bend: turned side-on, any lean read as the body curving away); swingCarry's sway tips the weight onto the right foot.
 ATTACK_POSES.playerBackhand = { ...ATTACK_POSES.lightBackhand, hits: ATTACK_POSES.lightBackhand.hits.map(h => ({ ...h,
-  strike: { ...h.strike, armR: [-0.6, 0, -1.25], weapon: [0, 0, -0.6], spin: [0, -0.35, 0.03], chest: [0.12, -0.3, 0.05], neck: [0.05, 0.05, 0], head: [0, 0.05, 0] },
-  follow: { ...h.follow, armR: [-0.5, 0, -1.35], weapon: [0.2, 0, -0.7], spin: [0, -0.5, 0.05], chest: [0.14, -0.4, 0.08], neck: [0.05, 0.08, 0], head: [0, 0.08, 0] } })) };
+  windup: { ...h.windup, crouch: 0.14, legL: [0.2, 0, 0.05], legR: [-0.25, 0, -0.05], spin: [0, 0.8, 0], chest: [-0.05, 0.6, -0.08],
+            armR: [0.4, -0.22, 0.46], elbowR: [-1.81, 1.44, 0], weapon: [0.32, 0.36, -0.57] },   // the flat to the camera: 4x the steel in view
+  strike: { ...h.strike, crouch: 0.18, lean: 0, legL: [-0.2, 0, 0.1], legR: [0.3, 0, -0.12], armR: [-1.77, 0.62, 1.06], elbowR: [-0.01, -0.36, 0], weapon: [0.98, -0.46, -0.55],
+            spin: [0, -0.4, 0], chest: [0, -0.3, 0], neck: [0.05, 0.05, 0], head: [0, 0.05, 0] },
+  follow: { ...h.follow, crouch: 0.16, lean: 0, legL: [-0.15, 0, 0.1], legR: [0.3, 0, -0.14], armR: [-0.89, 0.81, 0.54], elbowR: [-0.33, 1.2, 0], weapon: [1.4, 0.48, 0.54],
+            spin: [0, -0.55, 0], chest: [0.02, -0.4, 0], neck: [0.05, 0.1, 0], head: [0, 0.1, 0] } })) };
 ATTACK_POSES.enemyTripleCut = { hits: [ATTACK_POSES.lightDiagonal.hits[0], ATTACK_POSES.lightBackhand.hits[0], ATTACK_POSES.hollowOverhead.hits[0]] };
 // Aldric's own poses: js/data/bosses/aldric.js (pass 75).
 // The Gargoyle's own (v4.3.1): it has no weapon, so its blows are claws and its whole body. A rake with the right claw,

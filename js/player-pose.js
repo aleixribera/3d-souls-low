@@ -67,7 +67,11 @@ function swingCarry(r, a, tt) {
   if (i === a.hits.length) { i--; const k = 1 - EASE.inOutSine(clamp(t / a.recovery, 0, 1)); lean = k; carry = k; }
   const P = H[Math.min(i, H.length - 1)], turn = ((P.strike.spin && P.strike.spin[1]) || 0) - ((P.windup.spin && P.windup.spin[1]) || 0);
   r.lean(S.lean * lean);
-  if (Math.abs(turn) > 0.2) { const y = Math.sign(turn) * S.twist * carry; r.spin.rotation.y += y * 0.6; if (r.chest) r.chest.rotation.y += y * 0.4; }
+  if (Math.abs(turn) > 0.2) {
+    const y = Math.sign(turn) * S.twist * carry; r.spin.rotation.y += y * 0.6; if (r.chest) r.chest.rotation.y += y * 0.4;
+    // (pass 259) the weight goes with the cut: the whole body tips at the feet over onto the leg on the side it swung to
+    r.tip.rotation.z -= Math.sign(turn) * S.sway * carry;
+  }
 }
 // The hip's height over one foot, in leg segments: thigh at `a`, knee bent `k`, the body tipped by atan(tn) at the feet.
 function footReach(a, k, tn) { return Math.cos(a) + Math.cos(a + k) - (Math.sin(a) + Math.sin(a + k)) * tn; }
@@ -224,7 +228,7 @@ Player.prototype.pose = function (tt, ctx) {
         // (pass 253) the pot-lid kept out at his left through the blow, and the sword arm carried out to his right, so the
         // game's camera behind him sees both (an overhead fell hidden in front of his chest)
         const LC = ANIM_SETTINGS.lidCarry;
-        if (!LC.skip.includes(this.attack.pose)) { poseToward(r, LC.pose, LC.k); if (!LC.bladeSkip.includes(this.attack.pose)) addPose(r, LC.blade, 1); }
+        if (!LC.skip.includes(this.attack.pose)) { poseToward(r, LC.by[this.attack.pose] || LC.pose, LC.k); if (!LC.bladeSkip.includes(this.attack.pose)) addPose(r, LC.blade, 1); }
         const a = this.attack; let into = at;   // the share of the recovery gone, without attackTimeline's object
         for (let i = 0; i < a.hits.length; i++) into -= a.hits[i].startup + a.hits[i].active + (a.hits[i].follow || 0);
         if (into > 0) stancePose(this, r, ctx.dt, true, EASE.inOutSine(clamp(into / a.recovery, 0, 1)));

@@ -11,6 +11,8 @@
 // itself (2), so the body covers its own twin and never shows its back arm through its chest. The twins write no
 // depth and are left out of the depth pre-passes (`noDepth`), so they never draw ink lines. Drawing only: a render hook
 // follows the body's mesh visibility and hides the twins while the body dies or fades; nothing is allocated per frame.
+// A twin's depth is drawn `bias` m nearer than the body (pass 259), so only something that far in front shows it: a sole
+// dipping into the floor in a crouch did (blue shoes).
 const playerXray = (() => {
   let rig = null, rimMat = null, softMat = null;
   const pairs = [];
@@ -27,7 +29,8 @@ const playerXray = (() => {
         #else
           vXrayN = normalMatrix * objectNormal;
         #endif
-        vXrayV = -mvPosition.xyz;`);
+        vXrayV = -mvPosition.xyz;
+        { vec4 xrayQ = projectionMatrix * vec4(mvPosition.xy, mvPosition.z + ${X.bias.toFixed(3)}, 1.0); gl_Position.z = xrayQ.z / xrayQ.w * gl_Position.w; }`);
       sh.fragmentShader = 'uniform vec3 uXrayRim;\nvarying vec3 vXrayN, vXrayV;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `float xrayEdge = 1.0 - abs(dot(normalize(vXrayN), normalize(vXrayV)));
         diffuseColor.rgb = mix(diffuseColor.rgb, uXrayRim, smoothstep(${X.edge[0].toFixed(3)}, ${X.edge[1].toFixed(3)}, xrayEdge));
         #include <opaque_fragment>`);

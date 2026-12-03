@@ -252,19 +252,20 @@ void main() {
     geo.setAttribute('aT', new THREE.BufferAttribute(aT, 1).setUsage(THREE.DynamicDrawUsage));
     geo.setAttribute('aS', new THREE.BufferAttribute(aS, 1)); geo.setIndex(idx);
     const mat = new THREE.ShaderMaterial({
-      uniforms: { uColor: { value: new THREE.Color() }, uOpacity: { value: smear ? T.smear.opacity : T.opacity } },
+      uniforms: { uColor: { value: new THREE.Color() }, uOpacity: { value: smear ? T.smear.opacity : T.opacity }, uLead: { value: 0 } },
       transparent: true, depthWrite: false, blending: smear ? THREE.NormalBlending : THREE.AdditiveBlending, side: THREE.DoubleSide,
       vertexShader: 'attribute float aT; attribute float aS; varying float vT; varying float vS; void main() { vT = aT; vS = aS; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: (smear ? '#define SMEAR\n' : '') + `uniform vec3 uColor; uniform float uOpacity; varying float vT; varying float vS;
+      fragmentShader: (smear ? '#define SMEAR\n' : '') + `uniform vec3 uColor; uniform float uOpacity; uniform float uLead; varying float vT; varying float vS;
 void main() {
+  float lead = uLead > 0.0 ? smoothstep(0.0, uLead, vT) : 1.0;   // (pass 259) the newest stretch, over the blade itself, left clear
 #ifdef SMEAR
-  float a = (1.0 - vT) * (0.35 + 0.65 * vS) * uOpacity;   // densest at the tip and the blade's last place
+  float a = (1.0 - vT) * (0.35 + 0.65 * vS) * uOpacity * lead;   // densest at the tip and the blade's last place
   if (a < 0.01) discard;
   gl_FragColor = vec4(uColor, a);
 #else
   float fade = pow(clamp(1.0 - vT, 0.0, 1.0), 1.7);
   float body = smoothstep(0.0, 0.55, vS) * (0.3 + 0.7 * vS), edge = smoothstep(0.82, 1.0, vS) * 1.6;
-  float a = (body + edge) * fade * uOpacity;
+  float a = (body + edge) * fade * uOpacity * lead;
   if (a < 0.003) discard;
   gl_FragColor = vec4(uColor * (1.0 + edge * fade), a);
 #endif
@@ -287,7 +288,7 @@ void main() {
     return {
       mesh, owner: null, windupLife: 0,
       // seg (pass 256, an attack's `windupTrail`): the ribbon's two edges as points in the weapon bone's frame, in place of the blade
-      update(active, rig, now, color, boost, life = T.life, from = 0.25, seg = null) {   // from: where along the blade the ribbon starts (0.25 the hilt, 1.2 the tip)
+      update(active, rig, now, color, boost, life = T.life, from = 0.25, seg = null, lead = 0) {   // from: where along the blade the ribbon starts (0.25 the hilt, 1.2 the tip); lead: the share of its life left clear behind the blade
         if (active) {
           rig.weapon.updateWorldMatrix(true, false);
           const m = rig.weapon.matrixWorld;
@@ -300,7 +301,7 @@ void main() {
         }
         while (pts.length && now - pts[pts.length - 1].time > life) spare.push(pts.pop());
         if (pts.length < 2) { mesh.visible = false; return pts.length > 0; }
-        mat.uniforms.uColor.value.set(color).multiplyScalar(boost);
+        mat.uniforms.uColor.value.set(color).multiplyScalar(boost); mat.uniforms.uLead.value = lead;
         let n = 0;
         for (let i = 0; i < pts.length - 1; i++) {
           const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
@@ -669,15 +670,15 @@ void main() {
       if (r) {
         const K = ANIM_SETTINGS.counterFx.trail, own = counter ? null : trailColor(b), shape = !isP && hooks.trailShape ? hooks.trailShape(b) : null;
         if (wt) r.windupLife = wt.life;   // kept after the release, so the whirl's fan fades at its own pace, not cut short
-        const life = r.windupLife || (counter ? T.life * K.life : shape ? shape.life : isP ? T.playerLife : T.life), from = shape ? 1.2 - 0.95 * shape.edge : 0.25;
-        if (!r.update(act, b.rig, ribbonClock, own ? own[0] : K.color, own ? own[1] : K.boost, life, from, wt)) { r.owner = null; r.windupLife = 0; ribbonOf.delete(b); }
+        const life = r.windupLife || (counter ? T.life * K.life : shape ? shape.life : isP ? T.playerLife : T.life), from = shape ? 1.2 - 0.95 * shape.edge : isP && !counter ? T.playerFrom : 0.25;
+        if (!r.update(act, b.rig, ribbonClock, own ? own[0] : K.color, own ? own[1] : K.boost, life, from, wt, isP && !counter ? T.playerLead : 0)) { r.owner = null; r.windupLife = 0; ribbonOf.delete(b); }
       }
       // (pass 121) a boss's `trail.smear`: the blade's head (that share of it from the tip) smeared over its last frames
       // and this screen's player's every blow (pass 187), its share `T.playerSmear` (other players' leave the pool to the bosses)
       const sm = isP || !hooks.trailShape ? null : (hooks.trailShape(b) || null), sw = b === game.player ? T.playerSmear : sm && sm.smear ? sm.smear : 0;
       let q = smearOf.get(b);
       if (!q && act && sw && budget().ribbons) { q = smears.find(x => !x.owner); if (q) { q.owner = b; smearOf.set(b, q); } }
-      if (q && !q.update(act && sw > 0, b.rig, ribbonClock, T.smear.color, 1, T.smear.life, 1.2 - 0.95 * (sw || 1))) { q.owner = null; smearOf.delete(b); }
+      if (q && !q.update(act && sw > 0, b.rig, ribbonClock, T.smear.color, 1, T.smear.life, 1.2 - 0.95 * (sw || 1), null, b === game.player ? T.playerLead : 0)) { q.owner = null; smearOf.delete(b); }
     }
     // living bosses: an aura of motes; burning phases shed embers; big bodies kick up dust; dying bodies crumble to ash
     for (const [b] of placed) {

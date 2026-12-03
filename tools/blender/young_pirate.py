@@ -27,7 +27,7 @@ SB.OPEN[0] = 0
 COL = {'skin': (0.8, 0.52, 0.36), 'eye': (1, 1, 1), 'dark': (0.02, 0.012, 0.01), 'hair': (0.16, 0.07, 0.03), 'hat': (0.05, 0.03, 0.02),
        'coat': (0.62, 0.36, 0.12), 'trim': (0.2, 0.09, 0.04), 'shirt': (0.86, 0.8, 0.66), 'trousers': (0.26, 0.15, 0.08),
        'belt': (0.08, 0.04, 0.02), 'gold': (0.95, 0.68, 0.18), 'boots': (0.12, 0.06, 0.03),
-       'blade': (0.78, 0.8, 0.84), 'brass': (0.85, 0.6, 0.2), 'grip': (0.2, 0.1, 0.05), 'lid': (0.6, 0.62, 0.66), 'strap': (0.25, 0.13, 0.06)}
+       'blade': (0.9, 0.92, 0.95), 'brass': (0.85, 0.6, 0.2), 'grip': (0.2, 0.1, 0.05), 'lid': (0.6, 0.62, 0.66), 'strap': (0.25, 0.13, 0.06)}
 R = Rig('pirate:', COL)
 SX, EL, WR, FY = 0.30, 1.25, 0.95, 0.93
 h = 2.0
@@ -52,7 +52,7 @@ R.put('head', 'skin', surface(B.F['skin'], 620))
 R.put('head', 'eye', surface(B.F['eye'], 140, 2, 1)); R.put('head', 'dark', surface(B.F['dark'], 260, 2, 1))
 R.put('head', 'hair', surface(hair, 380))
 J = dict(hz=B.hz, hu=u, s=h / 1.7, hy=B.hy)
-R.put('head', 'hat', TP.tricorn(J, 'hat', scale=1.4, tilt=-0.35, lift=0.45))            # too big for him: the card's signature
+R.put('head', 'hat', TP.tricorn(J, 'hat', scale=1.0, tilt=-0.2, lift=0.25))   # (pass 259, Aleix: "the pirate hat is too big and obnoxious") modest, sat down on his head; the card's big hat overruled
 neck = F('neck'); neck.add(cone(P(0, 1.5, -0.005), P(0, 1.7, 0.0), 0.06, 0.052), 0.0)
 R.put('neck', 'skin', surface(neck, 120))
 
@@ -142,7 +142,7 @@ for t in np.linspace(0.12, 0.88, 7):
     ang = math.pi * t; bow.append(c + a * math.cos(ang) * 0.08 * s + fd * (0.04 + 0.05 * math.sin(ang)) * s)
 bow.append(c - a * 0.085 * s + fd * 0.015 * s)
 R.put('weapon', 'brass', TP.tube('brass', [Wv(p) for p in bow], [0.01 * s] * len(bow), seg=8, subd=1))   # the knuckle bow round his fingers
-L, wB, CURVE = 0.86, 0.068, 0.1
+L, wB, CURVE = 0.86, 0.08, 0.1   # (pass 259) broader and lighter: at a person's size the blade read as a dark line
 pts, wid = [], []
 for i in range(14):
     t = i / 13; pts.append(Wv(b0 + a * L * t + fd * 0.004 - fd * CURVE * t * t))
@@ -155,10 +155,13 @@ n = -palm; RL = 0.31; disc = c + n * 0.058
 R.put('elbowL', 'lid', TP.revolve('lid', [(0, 0.045), (RL * 0.4, 0.038), (RL * 0.85, 0.014), (RL, 0.0), (RL * 1.06, -0.004), (RL * 1.03, -0.014), (0, -0.01)], c=Wv(disc), axis=Wv(n),
                                 deform=lambda ang, r, z: (0, -0.016 * math.exp(-((ang - 2.2) ** 2) * 4) * (r / RL)), seg=40, subd=1))   # the dent
 R.put('elbowL', 'lid', TP.revolve('lid', [(0, 0.075), (0.026, 0.072), (0.034, 0.058), (0.026, 0.044), (0, 0.044)], c=Wv(disc), axis=Wv(n), seg=16, subd=1))   # the knob, out front
+# (pass 259) a dark leather backing on the inside, so from behind (the game's camera) the lid reads as its back, turned
+# to the foe, not as its white face turned to the camera (three judges read it so)
+R.put('elbowL', 'strap', TP.revolve('strap', [(0, -0.011), (RL * 0.93, -0.013), (RL * 0.9, -0.02), (0, -0.02)], c=Wv(disc), axis=Wv(n), seg=24, subd=1))
 e = 0.07 * s; back = disc - n * 0.03
 R.put('elbowL', 'strap', TP.tube('strap', [Wv(back - a * e), Wv(c - a * e * 0.8), Wv(c), Wv(c + a * e * 0.8), Wv(back + a * e)], [0.014] * 5, seg=10, subd=1))
 
-CAP = {'weapon': {'grip': 120, 'brass': 380, 'blade': 300}, 'elbowL': {'lid': 640, 'strap': 100}, 'head': {'hat': 560}}
+CAP = {'weapon': {'grip': 120, 'brass': 380, 'blade': 300}, 'elbowL': {'lid': 640, 'strap': 300}, 'head': {'hat': 560}}
 for (bone, slot), obs in R.parts.items():
     cap = CAP.get(bone, {}).get(slot)
     if cap:

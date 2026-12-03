@@ -24,6 +24,7 @@ const CLIP = process.env.CLIP || '';
 const NOVIA = !!process.env.NOVIA;   // NOVIA=1: every key pose's in-between keys left out (a before/after of a `via`)
 const STYLE = process.env.STYLE ? `?style=${encodeURIComponent(process.env.STYLE)}` : '';
 const TILE = (process.env.TILE || '320x240').split('x').map(Number);   // TILE=<w>x<h> (pass 239): each frame's tile, for a closer look
+const SEQ = process.env.SEQ || '';   // SEQ=<attackId> with states (pass 259): instead of the state frames, that blow's first time through the run, every 3rd step from its wind-up to the end of its recovery
 const REPEAT = Math.max(1, +process.env.REPEAT || 1), VIEW = process.env.VIEW || 'side', HOLD = process.env.HOLD ?? null, NEAR = +process.env.NEAR || 0;
 
 (async () => {
@@ -37,7 +38,7 @@ const REPEAT = Math.max(1, +process.env.REPEAT || 1), VIEW = process.env.VIEW ||
     await page.waitForFunction(() => window.__arenaReady, null, { timeout: 120000 });
     await page.addStyleTag({ content: '#fpsCounter{display:none!important}' });   // #dev shows it; players don't see it (pass 183)
     if (process.env.PATCH) await page.evaluate(fs.readFileSync(process.env.PATCH, 'utf8'));   // PATCH=<file.js> (pass 253): run in the page first, to try a pose before writing it
-    const data = await page.evaluate(async ([move, frames, every, zoom, clip, novia, repeat, view, hold, near, tile]) => {
+    const data = await page.evaluate(async ([move, frames, every, zoom, clip, novia, repeat, view, hold, near, tile, seq]) => {
       const trace = [];
       if (novia) for (const P of Object.values(ATTACK_POSES)) for (const h of P.hits || []) delete h.via;
       const STEP = CONFIG.step; let clock = 0;
@@ -60,9 +61,16 @@ const REPEAT = Math.max(1, +process.env.REPEAT || 1), VIEW = process.env.VIEW ||
         const c = Game.cam; c.prevPos.copy(at); c.pos.copy(at); c.prevLook.copy(cam.look); c.look.copy(cam.look);
         Game.render(1, STEP);
       };
-      const step = n => { for (let i = 0; i < n; i++) { clock += STEP; Game.update(STEP); draw(); } };
+      let seqN = 0, seqDone = false;   // SEQ: steps of that blow filmed so far; done once it has ended
+      const step = n => { for (let i = 0; i < n; i++) {
+        clock += STEP; Game.update(STEP); draw();
+        if (seq && !seqDone) {
+          const on = p.state === PS.ATTACK && p.attack && p.attack.id === seq;
+          if (on) { if (seqN++ % 3 === 0) shots.push(renderer.domElement.toDataURL('image/jpeg', 0.85)); } else if (seqN) seqDone = true;
+        }
+      } };
       const shots = [];
-      const shoot = () => shots.push(renderer.domElement.toDataURL('image/jpeg', 0.85));
+      const shoot = () => { if (!seq) shots.push(renderer.domElement.toDataURL('image/jpeg', 0.85)); };
       const press = a => { const code = ACTIONS[a][0]; input.down(code); input.up(code); };
       const film = [];   // every step of the finisher move, for the clip
       // The player at the arena's middle, facing +x, at rest.
@@ -130,8 +138,9 @@ const REPEAT = Math.max(1, +process.env.REPEAT || 1), VIEW = process.env.VIEW ||
         const measure = label => {
           const r = p.rig, meshes = []; r.root.traverse(o => { if (o.isMesh || o.isSprite || o.isPoints || o.isLine) meshes.push([o, o.material, o.visible]); });
           const lid = r.slotMeshes && r.slotMeshes.lid, blade = r.weaponSlotMeshes && r.weaponSlotMeshes.blade;
+          const back = r.slotMeshes && r.slotMeshes.strap;   // (pass 259) the lid's leather back and strap: from behind, the lid is mostly its back
           const count = only => {
-            for (const [o, , v] of meshes) { o.visible = v && o.isSkinnedMesh && (!only || o === only); o.material = o === lid ? ids.lid : o === blade ? ids.blade : ids.body; }
+            for (const [o, , v] of meshes) { o.visible = v && o.isSkinnedMesh && (!only || o === only || (only === lid && o === back)); o.material = o === lid || o === back ? ids.lid : o === blade ? ids.blade : ids.body; }
             const clr = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha();
             renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(r.root, camera);
             renderer.readRenderTargetPixels(rt, 0, 0, RW, RH, px); renderer.setRenderTarget(null); renderer.setClearColor(clr, ca);
@@ -239,7 +248,7 @@ const REPEAT = Math.max(1, +process.env.REPEAT || 1), VIEW = process.env.VIEW ||
         g.fillStyle = '#ff0'; g.font = '16px sans-serif'; g.fillText(String(i), (i % cols) * W + 4, Math.floor(i / cols) * H + 18);
       });
       return { strip: cv.toDataURL('image/jpeg', 0.82), film, trace };
-    }, [move, +frames, +every, +zoom, !!CLIP, NOVIA, REPEAT, VIEW, HOLD, NEAR, TILE]);
+    }, [move, +frames, +every, +zoom, !!CLIP, NOVIA, REPEAT, VIEW, HOLD, NEAR, TILE, SEQ]);
     if (process.env.TRACE || move === 'states') console.log(data.trace.join('\n'));   // TRACE=1: the boss's state each step
     fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
     fs.writeFileSync(out, Buffer.from(data.strip.split(',')[1], 'base64'));

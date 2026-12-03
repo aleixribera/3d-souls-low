@@ -3,7 +3,7 @@
 // not its back. For every attack of the player's moveset, the blade's point is followed through the strike (the active
 // phase) and its motion read in the weapon bone's own frame (the attacks out of a roll too, pass 253): `lead` is the share of that motion along -y, the side the
 // model puts its edge on (tools/blender/young_pirate.py: the knuckle side, -y at rest), from -1 (the back leads) to 1.
-//   node tools/browser-lock.cjs run <pass> -- node tools/edge-lead.cjs [minLead=0.2]
+//   node tools/browser-lock.cjs run <pass> -- node tools/edge-lead.cjs [minLead=0.2]   (PATCH=<file.js>: run in the page first)
 // Exits 1 when a blow's lead is under minLead. One headless Edge, closed at the end; idle priority.
 require('../tests/low-priority.cjs');
 const { chromium } = require('../tests/browser.cjs');
@@ -19,6 +19,7 @@ const minLead = +(process.argv[2] || 0.2);
     await page.addInitScript(() => localStorage.setItem('combat-arena-3d.settings', JSON.stringify({ graphics: 'low', volume: 0 })));
     await page.goto(`http://127.0.0.1:${app.server.address().port}/combat-arena-3d.html#dev`);
     await page.waitForFunction(() => window.__arenaReady, null, { timeout: 120000 });
+    if (process.env.PATCH) await page.evaluate(require('node:fs').readFileSync(process.env.PATCH, 'utf8'));   // PATCH=<file.js> (pass 259): run in the page first, to try a pose before writing it
     const rows = await page.evaluate(() => {
       const STEP = CONFIG.step; let clock = 0;
       Game.manualClock = true; input.now = () => clock; gamepad.poll = () => {}; gamepad.move = { x: 0, y: 0 };

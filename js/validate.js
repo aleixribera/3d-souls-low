@@ -55,8 +55,9 @@ function validateData({ visual = true } = {}) {
     const Rb = D && D.clang && D.clang.rebound;
     need(Rb && num(Rb.delay) && num(Rb.rise) && num(Rb.hold) && num(Rb.fall) && num(Rb.drop) && rot(Rb.pose),
       'ANIM_SETTINGS.deflect.clang.rebound: delay, rise, hold and fall (s), drop (m) and a pose of [x, y, z] per bone.');
-    need(rot(A.rest) && A.lidCarry && num(A.lidCarry.k) && rot(A.lidCarry.pose) && rot(A.lidCarry.blade) && [A.lidCarry.skip, A.lidCarry.bladeSkip].every(L => Array.isArray(L) && L.every(n => ATTACK_POSES[n])),
-      'ANIM_SETTINGS.rest ([x, y, z] per bone) and lidCarry: k (0 to 1), pose and blade ([x, y, z] per bone), skip and bladeSkip (ATTACK_POSES names).');
+    need(rot(A.rest) && A.lidCarry && num(A.lidCarry.k) && rot(A.lidCarry.pose) && rot(A.lidCarry.blade) && [A.lidCarry.skip, A.lidCarry.bladeSkip].every(L => Array.isArray(L) && L.every(n => ATTACK_POSES[n]))
+      && A.lidCarry.by && Object.entries(A.lidCarry.by).every(([n, P]) => ATTACK_POSES[n] && rot(P)),
+      'ANIM_SETTINGS.rest ([x, y, z] per bone) and lidCarry: k (0 to 1), pose and blade ([x, y, z] per bone), skip and bladeSkip (ATTACK_POSES names), by (an ATTACK_POSES name to its own pose).');
     need(A.clothClamp > 0 && A.clothSpeed > 0, 'ANIM_SETTINGS.clothClamp (rad) and clothSpeed (m/s): both above 0.');
     for (const [id, M] of Object.entries(MODEL_DEFS)) {
       for (const c of (M.anim && M.anim.cloth) || [])
@@ -111,11 +112,11 @@ function validateData({ visual = true } = {}) {
       && Object.keys(CONFIG.VISUALS.fxBudgets).every(b => Number.isInteger(G.perDash && G.perDash[b]) && G.perDash[b] >= 1 && G.perDash[b] <= G.pool),
       'ANIM_SETTINGS.afterimage: pool (1 to 12 figures), gap (m), core and inLine (0 to 1), cover (m), clear ([from, to] m), life and opacity (0 to 1), a colour, perDash per effect budget (1 to pool), and the same look for `dodge` and `finisher` (its perStep: copies a flash step, 1 to pool).');
     const Sw = A.swing;
-    need(Sw && Math.abs(Sw.lean) < 0.5 && Sw.load >= 0 && Sw.load <= 1 && Sw.twist >= 0 && Sw.twist < 0.8 && Sw.reach >= 0 && Sw.reach <= 1,
-      'ANIM_SETTINGS.swing: lean (under 0.5 rad), load (0 to 1), twist (0 to 0.8 rad), reach (0 to 1).');   // (pass 218)
+    need(Sw && Math.abs(Sw.lean) < 0.5 && Sw.load >= 0 && Sw.load <= 1 && Sw.twist >= 0 && Sw.twist < 0.8 && Sw.reach >= 0 && Sw.reach <= 1 && Sw.sway >= 0 && Sw.sway < 0.3,
+      'ANIM_SETTINGS.swing: lean (under 0.5 rad), load (0 to 1), twist (0 to 0.8 rad), reach (0 to 1), sway (0 to 0.3 rad).');   // (pass 218)
     const X = A.xray;
-    need(X && typeof X.on === 'boolean' && hex(X.core) && hex(X.rim) && Array.isArray(X.edge) && X.edge.length === 2 && X.edge[0] >= 0 && X.edge[1] > X.edge[0] && X.edge[1] <= 1,
-      'ANIM_SETTINGS.xray: on (true or false), core and rim colours, edge ([from, to] within 0 to 1).');   // (pass 218)
+    need(X && typeof X.on === 'boolean' && hex(X.core) && hex(X.rim) && Array.isArray(X.edge) && X.edge.length === 2 && X.edge[0] >= 0 && X.edge[1] > X.edge[0] && X.edge[1] <= 1 && X.bias >= 0 && X.bias <= 1,
+      'ANIM_SETTINGS.xray: on (true or false), core and rim colours, edge ([from, to] within 0 to 1), bias (0 to 1 m).');   // (pass 218)
   }
   // The changelog in the game (js/data/changelog.js): newest first, starting at the running version.
   need(Array.isArray(CHANGELOG) && CHANGELOG.length && CHANGELOG[0].version === VERSION, `Changelog: the first entry must be the running version ${VERSION} (js/data/changelog.js).`);
@@ -209,8 +210,8 @@ function validateData({ visual = true } = {}) {
       `Ability ${b.id}: heal a share above 0, at most 1, and CONFIG.abilities.summons.lantern a shot speed.`);
   }
   if (visual) { const T = CONFIG.VISUALS.ultra.trails;   // the player's ribbon and smear (pass 187)
-    need(num(T.playerLife) && T.playerLife > 0 && T.playerLife <= 1 && num(T.playerSmear) && T.playerSmear >= 0 && T.playerSmear <= 1 && Number.isInteger(T.smear.max) && T.smear.max >= 1,
-      'CONFIG.VISUALS.ultra.trails: playerLife above 0 up to 1 s, playerSmear a share of the blade 0 to 1, smear.max a whole number from 1.'); }
+    need(num(T.playerLife) && T.playerLife > 0 && T.playerLife <= 1 && num(T.playerSmear) && T.playerSmear >= 0 && T.playerSmear <= 1 && num(T.playerLead) && T.playerLead >= 0 && T.playerLead < 1 && num(T.playerFrom) && T.playerFrom >= 0 && T.playerFrom < 1.2 && Number.isInteger(T.smear.max) && T.smear.max >= 1,
+      'CONFIG.VISUALS.ultra.trails: playerLife above 0 up to 1 s, playerSmear a share of the blade 0 to 1, playerLead a share of the life 0 to under 1, playerFrom 0 to under 1.2 along the blade, smear.max a whole number from 1.'); }
   // A summon drawn as a figure (js/summon-figures.js): its own model and its own moves (pass 81), each a timeline of key
   // poses no enemy or boss strikes with (VISION.md: no two share attacks).
   const enemyPoses = new Set(ENEMY_DEFS.flatMap(d => [...(d.attacks || []), ...Object.values(d.phases || {}).flatMap(P => P.attacks || [])])

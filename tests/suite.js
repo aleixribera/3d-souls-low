@@ -5237,7 +5237,10 @@
       const hilt = r.weapon.getWorldPosition(v).applyMatrix4(inv), d = r.glint.sprite.getWorldPosition(w).applyMatrix4(inv).sub(hilt).normalize();
       // (pass 253, the young pirate) the pot-lid raised out at the off side, the cutlass drawn back at the sword side
       const lid = r.elbowL.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv);
-      expect.ok(lid.x > 0.3 && lid.y > 1.3 && hilt.x < -0.25 && d.x < 0,
+      // (pass 259) heights at his drawn size: he was cut down from 1.12 to a person's size next to the crew and doors
+      const ds = PLAYER_DEF.look.drawScale;
+      // and the lid arm re-solved to face the foe (measured 0.20 out, 1.31 up at drawScale 0.92)
+      expect.ok(lid.x > 0.15 && lid.y > 1.2 * ds && hilt.x < -0.25 * ds && d.x < 0,
         `the held guard raises the pot-lid out at the off side, the cutlass back at the sword side (lid ${lid.x.toFixed(2)}, ${lid.y.toFixed(2)}; hilt ${hilt.x.toFixed(2)}; dir ${d.x.toFixed(2)})`);
     }
     sim.release('block'); sim.step(30, 1);
@@ -5266,7 +5269,8 @@
     const kick = { chest: r.spin.rotation.x, hand: hand() };
     sim.release('block'); sim.step(6, 1);
     const sink = { chest: r.spin.rotation.x, hip: r.spin.position.y };
-    expect.ok(kick.hand > guard + 0.1 && kick.chest < -0.05, `the blow flings the sword hand up (${guard.toFixed(2)} to ${kick.hand.toFixed(2)} m high) and the shoulders back (${kick.chest.toFixed(2)})`);
+    expect.ok(kick.hand > guard + 0.1 * PLAYER_DEF.look.drawScale / 1.12 && kick.chest < -0.05,   // (pass 259) the old 0.1 m, at his new drawn size
+      `the blow flings the sword hand up (${guard.toFixed(2)} to ${kick.hand.toFixed(2)} m high) and the shoulders back (${kick.chest.toFixed(2)})`);
     expect.ok(sink.chest > kick.chest + 0.1 && sink.hip < stand - 0.03,
       `then the body comes back over the blade (${kick.chest.toFixed(2)} to ${sink.chest.toFixed(2)}) with the hips still down (${sink.hip.toFixed(2)} m, standing ${stand.toFixed(2)})`);
     sim.step(30, 1);
@@ -5326,8 +5330,11 @@
       const sx = Math.round((v.x + 1) / 2 * (W - 1)), sy = Math.round((v.y + 1) / 2 * (H - 1));
       const shot = show => { for (const t of twins) t.visible = show; renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, camera); renderer.readRenderTargetPixels(rt, sx, sy, 1, 1, px); renderer.setRenderTarget(null); return [...px.slice(0, 3)]; };
       const hidden = shot(false), seen = shot(true); rt.dispose();
-      const sum = c => c[0] + c[1] + c[2], gap = sum(seen) - sum(hidden);   // drawn raw, before the grade: dark either way
-      expect.ok(gap > 40 && sum(seen) > sum(hidden) * 1.8, `the player's chest shows through the boss (${hidden} without, ${seen} with)`);
+      // (pass 259) the pixel turns to the see-through blue: at the player's new drawn size his chest sits over the boss's
+      // bright red coat, so it is the colour that changes, not only the brightness
+      const blue = c => c[2] - Math.max(c[0], c[1]);
+      expect.ok(blue(seen) > blue(hidden) + 60 && Math.abs(seen[0] - hidden[0]) + Math.abs(seen[1] - hidden[1]) + Math.abs(seen[2] - hidden[2]) > 80,
+        `the player's chest shows through the boss (${hidden} without, ${seen} with)`);
       Game.render(1, STEP); p.rig.setOpacity(0.5); playerXray.sync(Game);   // posing sets the opacity back each frame: fade it after
       expect.ok(playerXray.showing === 0, 'a body fading out takes its twins with it');
       Game.render(1, STEP);

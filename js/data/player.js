@@ -23,7 +23,7 @@ const ITEMS = {
 
 const PLAYER_DEF = {
   name: 'Knight', radius: 0.36,
-  look: { scale: 1.0, drawScale: 1.12, bulk: 1.0, color: 0xb59a5a, weapon: 'sword', weaponColor: 0xb8bcc4, model: 'youngPirate',
+  look: { scale: 1.0, drawScale: 0.92, bulk: 1.0, color: 0xb59a5a, weapon: 'sword', weaponColor: 0xb8bcc4, model: 'youngPirate',
           visual: { skin: 0x8a867c, skinMetal: 0.15, roughness: 0.7 } },   // helmed knight
   stats: { maxHp: 120 },
   inventory: [{ item: 'flask', count: 4, max: 4 }],

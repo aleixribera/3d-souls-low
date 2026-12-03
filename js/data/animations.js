@@ -60,8 +60,10 @@ const ANIM_SETTINGS = {
     rise: 0.045, hold: 0.07, fall: 0.16, drop: 0.15,
     // (pass 253, the young pirate) the pot-lid thrust up and out to his left, its face to the blow, the body upright, the
     // cutlass drawn back low at his right for the answer: both clear of his outline from the game's camera behind him
-    // (pass 246's lid before his chest read as a hunch with nothing in his hands, three judges)
-    pose: { armR: [-0.2, 0, -0.6], elbowR: [-0.6, 0, 0], weapon: [0.3, -1.0, 0], armL: [-1.6, 0, 0.7], elbowL: [-0.6, -1.57, 0],
+    // (pass 246's lid before his chest read as a hunch with nothing in his hands, three judges). Pass 259 (the judges: "the
+    // blade a thin dark line"): the cutlass rolled flat to the camera (weapon z), a quarter more of it in view, here, in
+    // the rebound and in the held guard.
+    pose: { armR: [-0.2, 0, -0.6], elbowR: [-0.6, 0, 0], weapon: [0, -1.0, -0.8], armL: [-0.23, 1.33, -0.5], elbowL: [-2.02, 2.31, 0],
             chest: [0, 0.2, 0], head: [0, -0.1, 0], spin: [0, 0.1, 0], legL: [-0.45, 0, 0.06], kneeL: [0.7, 0, 0], legR: [0.4, 0, -0.06], kneeR: [0.6, 0, 0] },   // knees braced (pass 94)
     // Pass 99 (two fresh judges, the Sekiro deflect as the reference): the blow knocks the sword arm and blade out and
     // aside (3 frames in) while the torso gives only a little, and `rebound` starts `delay` s after it, during the hold,
@@ -73,7 +75,7 @@ const ANIM_SETTINGS = {
                      tip: [-0.12, 0, 0.12], spin: [-0.2, -0.38, -0.12], armL: [-1.9, 0, 0.9], elbowL: [-0.3, -1.57, 0],   // (pass 253) the lid knocked up high, the cutlass flung out wide at his right
                      legL: [-0.12, 0, 0.06], kneeL: [0.2, 0, 0], legR: [0.62, 0, -0.1], kneeR: [0.5, 0, 0] },
              rebound: { delay: 0.06, rise: 0.07, hold: 0.01, fall: 0.3, drop: 0.07,
-                        pose: { armR: [-0.2, 0, -0.6], elbowR: [-0.6, 0, 0], weapon: [0.3, -1.0, 0], armL: [-1.6, 0, 0.7], elbowL: [-0.6, -1.57, 0],
+                        pose: { armR: [-0.2, 0, -0.6], elbowR: [-0.6, 0, 0], weapon: [0, -1.0, -0.8], armL: [-0.23, 1.33, -0.5], elbowL: [-2.02, 2.31, 0],
                                 chest: [0.05, 0.2, 0], head: [0, -0.1, 0], tip: [0.03, 0, 0], spin: [0, 0.1, 0],   // back behind the lid
                                 legL: [-0.6, 0, 0.1], kneeL: [0.85, 0, 0], legR: [0.5, 0, -0.1], kneeR: [0.7, 0, 0] } } },   // wide and low
   },
@@ -86,17 +88,23 @@ const ANIM_SETTINGS = {
             pose: { spin: [0, 0.2, 0], chest: [0.12, 0.12, 0], neck: [0, -0.15, 0], head: [0.05, -0.2, 0],
                     // (pass 253) the cutlass forward at his right, its point up and out past his shoulder; the pot-lid out
                     // before him at his left, face to the foe: both outside his outline from the camera behind him
-                    armR: [-0.6, 0, -0.7], elbowR: [-0.4, 0, 0], weapon: [-0.6, -0.5, 0.5], armL: [-1.1, 0, 0.85], elbowL: [-1.1, -1.57, 0] },
+                    armR: [-0.6, 0, -0.7], elbowR: [-0.4, 0, 0], weapon: [-0.6, -0.5, 0.5], armL: [-0.31, 1.2, -0.5], elbowL: [-1.88, 2.51, 0] },
             legs: { legL: [-0.4, 0, 0.12], kneeL: [0.2, 0, 0], legR: [0.38, 0, -0.1], kneeR: [0.35, 0, 0] } },
   guard: { drop: 0.05,
-           pose: { armR: [-0.2, 0, -0.6], elbowR: [-0.6, 0, 0], weapon: [0.3, -1.0, 0], armL: [-1.6, 0, 0.7], elbowL: [-0.6, -1.57, 0] } },   // (pass 253) the parry's: lid up, cutlass back
+           pose: { armR: [-0.2, 0, -0.6], elbowR: [-0.6, 0, 0], weapon: [0, -1.0, -0.8], armL: [-0.23, 1.33, -0.5], elbowL: [-2.02, 2.31, 0] } },   // (pass 253) the parry's: lid up, cutlass back
   // (pass 253, the young pirate) at rest and walking, added onto the pose (js/player-pose.js restPose): the cutlass low
   // and out from his right hip, the pot-lid out from his left, each clear of the coat from the camera behind him.
-  rest: { armR: [0, 0, -0.35], weapon: [0.5, -1.2, 0], armL: [0, 0, 0.3], elbowL: [-0.3, -0.8, 0] },
+  rest: { armR: [0, 0, -0.35], weapon: [0.5, -1.2, 0], armL: [0.24, 0.09, 0.24], elbowL: [-0.06, -1.34, 0] },
   // (pass 253) through every blow but the spins: the lid's arm drawn `k` of the way to `pose` (out before him at his
   // left), and `blade` added to the sword arm (out to his right), so an overhead no longer falls hidden in front of him.
-  lidCarry: { k: 0.95, pose: { armL: [-0.6, 0.4, 1.25], elbowL: [-1.2, -1.2, 0] },   // out at his side, its face turned back to the camera
+  lidCarry: { k: 0.95, pose: { armL: [-0.04, 0.09, -0.5], elbowL: [-1.99, -3.16, 0] },   // out at his left side, its face to the foe (pass 259)
               blade: { armR: [0, 0, -0.5] }, skip: ['playerSpin'],
+              // (pass 259) a blow's own: where the body turns the lid's side away, the lid arm swings back and out instead
+              // (found by a sweep of the arm at the end of the wind-up and the blow's middle, scored by the lid's pixels in view
+              // and kept left of his body on screen): the backhand and the thrust both turn his left side away from the camera,
+              // so the lid arm pulls back and low at his left, a buckler fighter's counterweight, its face to the camera.
+              by: { playerBackhand: { armL: [1.49, 0.68, -0.5], elbowL: [-0.85, -0.93, 0] }, enemyStab: { armL: [1.5, 0.62, -0.5], elbowL: [-1.02, -1.09, 0] },
+                    lightOverhead: { armL: [0.09, 1.74, 0.32], elbowL: [-1.52, -1.56, 0] }, heavyOverhead: { armL: [0.09, 1.74, 0.32], elbowL: [-1.52, -1.56, 0] } },
               bladeSkip: ['playerBackhand'] },   // a backhand already sweeps out to his right; pushed further, its edge barely led (tools/edge-lead.cjs)
   // The dash's key pose (pass 92, the blind judge: "a long, low, leaning lunge"): in `rise` s the front leg reaches far
   // ahead, the back leg stretches out behind and the hips sink between them (as far as the front foot stays planted),
@@ -189,11 +197,14 @@ const ANIM_SETTINGS = {
   // The swing's weight (pass 218, js/player-pose.js swingCarry): every player attack also leans `lean` rad into the blow,
   // after a counter-lean of `load` of that through the wind-up, and a cut carries `twist` rad further round the way it
   // went by the end of its follow-through (`reach` of that already as it lands), both settling through the recovery.
-  swing: { lean: 0.16, load: 0.35, twist: 0.32, reach: 0.4 },
+  // `sway` (pass 259): rad the body tips at the feet onto the leg on the side the cut went, with the twist.
+  swing: { lean: 0.16, load: 0.35, twist: 0.32, reach: 0.4, sway: 0.08 },
   // The player seen through what covers them (pass 218, js/player-xray.js): where a boss or a wall hides the body, its
   // silhouette shows through in `core`, shading to `rim` at its edges (`edge`: from, to, of 1 - |normal . view|). Cool blue,
   // the dash afterimages' family, so it reads against the warm coats and stone of every boss (pass 251: brown vanished into Brann).
-  xray: { on: true, core: 0x5a7cb8, rim: 0xd8ecff, edge: [0.35, 0.85] },
+  // `bias` (pass 259): m something must stand in front of a part before it shows through, so soles that dip into the floor
+  // in a crouch don't light up blue (the young pirate's shoes, every frame of his stance).
+  xray: { on: true, core: 0x5a7cb8, rim: 0xd8ecff, edge: [0.35, 0.85], bias: 0.6 },
   // Dash afterimages (pass 91, js/afterimage.js): a pale copy of the body every `gap` m of a dash, frozen and fading over
   // `life` s, at most `perDash` per dash by effect budget (`pool` figures in all); a perfect dodge's are `dodge`. A copy
   // is lit at its edges and `core` of that across its middle, and fades in as the body leaves it (`clear`: from, to m);

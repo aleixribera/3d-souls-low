@@ -202,7 +202,7 @@ MODEL_DEFS.wanderer = {
   };
   MODEL_DEFS.youngPirate = {
     // `rim` 1.1: the edge light that finds him from behind (pass 246's judges; 2.4 washed his colours grey, pass 253)
-    faction: 'pirate', budget: 'player', fit: 1.0, limbSides: 8, rim: 1.1, weaponGlow: 0xa8acb4,   // (pass 253) the cutlass silver from behind too
+    faction: 'pirate', budget: 'player', fit: 1.0, limbSides: 8, rim: 1.1, weaponGlow: 0xc8ccd4,   // (pass 253) the cutlass silver from behind too; brighter (pass 259): edge-on it read as a dark line
     proportions: MODEL_DEFS.wanderer.proportions, limbs: MODEL_DEFS.wanderer.limbs,
     posture: { chest: [0.1, 0, 0], neck: [0.06, 0, 0], head: [0.02, 0, 0], elbowL: [-0.15, 0, 0], elbowR: [-0.28, 0, 0] },
     materials: {
