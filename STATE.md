@@ -6,10 +6,10 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Story track: S1-S3, S7 met; S4 under way, its draft playable (Practice > Play a level > Corvel, draft).
 - S4 done: island sketched, draft playable; Brann on an open wharf, foes with a `why` (234); floors burn (237);
   kit any angle, Corvel's quay and road wind (241); Brann's giant model (243, v7.267.0); Corvel's hill re-sketched,
-  church terrace off the line, two stairs up (250, 3/3, v7.270.0);
+  terrace off the line, two stairs (250, 3/3, v7.270.0);
   the young pirate is the player (246, v7.271.0; look/weapon unmet, BACKLOG); crew re-sculpted (248, v7.273.0);
-  Rat's sling; story curve in band (256).
-- S4 left: Gull Rock on `wip/pass-254` (CI red); entrance, ambush; ship;
+  Rat's sling; story curve in band (256); entrance, ambush, sail (252, 3/3, v7.275.0)
+- S4 left: Gull Rock on `wip/pass-254`;
   full play keys+touch; judges; popup; old Story off. Then S5 waits on Aleix (no time limit).
 - Pass 238 (v7.263.0): S4c met: cards go with their fight; COUNTER taught.
 - S4b: Brann re-skinned (231, 3/3). Bell Warden monk cut (pass 239, 2 of 2: judges look 0/3, weapon 1/3, island
