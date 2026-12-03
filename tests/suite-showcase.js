@@ -51,7 +51,7 @@
     const second = watch().marks;
     expect.ok(first.length > 25 && first.join(';') === second.join(';'), `two runs differ: ${first.find((m, i) => m !== second[i])} / ${second.find((m, i) => m !== first[i])}`);
     Game.showMenu('main');
-    expect.ok(Game.menuItems.some(it => it.name === 'Tutorial (Recommended)'), 'the title\'s Tutorial plays it again');
+    expect.ok(Game.screens().more.items.some(it => it.name === 'Tutorial'), "the title's More plays it again");
   });
   // Aleix (2026-11-21): skippable after the first showing; Esc skips, a small cap says so.
   test('Showcase: a later showing shows the skip cap and Esc ends it; a key brings the cap back', () => {

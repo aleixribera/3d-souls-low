@@ -3971,7 +3971,7 @@
   }));
   test('Story: a new game saves at the level start and Story offers Continue and New together', withSave(() => {
     S().erase(); Game.showMenu('main');
-    expect.ok(Game.screens().main.items.map(i => i.name).slice(0, 4).join() === 'Boss Rush,Story,Tutorial (Recommended),Practice', 'Boss Rush, Story, Tutorial, Practice, whatever the save');
+    expect.ok(Game.screens().main.items.map(i => i.name).slice(0, 4).join() === 'Boss Rush,Story,Practice,More', 'Boss Rush, Story, Practice, More, whatever the save (PLAN S2b)');
     S().newGame(); sim.begin();
     expect.ok(Game.story && Game.level.id === 'long-hall', 'a new story starts in Level 1');
     expect.ok(S().data.level === 'long-hall' && S().data.bonfire === null, 'saved at the level start');
@@ -4008,7 +4008,7 @@
     // Tutorial: the showcase, then the sparring scene.
     const play = showcase.play, start = S.start; let shown = 0, spar = null;
     showcase.play = o => { shown++; o.onEnd(); return true; }; S.start = o => { spar = o; };
-    try { pick('main', 'Tutorial (Recommended)'); } finally { showcase.play = play; S.start = start; }
+    try { pick('more', 'Tutorial'); } finally { showcase.play = play; S.start = start; }
     expect.ok(shown === 1 && spar && spar.back === 'main', 'Tutorial plays the show, then the sparring scene, back to the title');
     pick('main', 'Practice'); expect.ok(Game.screen === 'practice', 'Practice opens');
     const boss = ENEMY_DEFS.find(isBossDef), foe = ENEMY_DEFS.find(d => !isBossDef(d));
@@ -4106,9 +4106,9 @@
       until('PadDown', 'Fight a boss'); press('PadA'); expect.ok(Game.screen === 'practiceBosses', 'and opens a list');   // past the Tutorial (pass 97)
       press('PadB'); expect.ok(Game.screen === 'practice', 'B goes back a screen');
       press('PadB'); expect.ok(Game.screen === 'main', 'and back to the title');
-      // The title's footer: down to it, then along it to Options.
-      for (let i = 0; i < 8 && Game.menuItems[Game.selected].size !== 'foot'; i++) press('PadDown');
-      until('PadRight', 'Options'); press('PadA'); expect.ok(Game.screen === 'options', 'Options from the footer');
+      // The title's More (PLAN S2b): Options, Controls and the changelog behind it, each returning there.
+      until('PadDown', 'More'); press('PadA'); expect.ok(Game.screen === 'more', `More opens (${Game.screen})`);
+      until('PadDown', 'Options'); press('PadA'); expect.ok(Game.screen === 'options', 'Options from More');
       until('PadDown', 'Camera');
       press('PadRight'); expect.ok(on() === 'Camera motion', `right goes into the category's settings (${on()})`);
       const motion = settings.cameraMotion;
@@ -4118,10 +4118,9 @@
       expect.ok(on() === 'Camera speed' && settings.sensitivity === Math.min(10, speed + 1), 'right steps a slider');
       press('PadLeft'); expect.ok(settings.sensitivity === speed, 'left steps it back');
       press('PadB'); expect.ok(on() === 'Camera', 'B on a setting returns to its category');
-      until('PadDown', 'Reset to defaults'); until('PadRight', 'Back'); press('PadA'); expect.ok(Game.screen === 'main', 'Back in the footer leaves Options');
-      // Controls from the footer: every control with its pad button (the pad was used last), B back.
-      for (let i = 0; i < 8 && Game.menuItems[Game.selected].size !== 'foot'; i++) press('PadDown');
-      until('PadRight', 'Controls'); press('PadA');
+      until('PadDown', 'Reset to defaults'); until('PadRight', 'Back'); press('PadA'); expect.ok(Game.screen === 'more', `Back in the footer leaves Options for More (${Game.screen})`);
+      // Controls from More: every control with its pad button (the pad was used last), B back.
+      until('PadDown', 'Controls'); press('PadA');
       const binding = name => { const row = [...document.querySelectorAll('#menuSide .menu-binds .bind')].find(r => r.querySelector('.n').textContent === name); return row && row.querySelector('.v').textContent; };
       const fixed = name => { const row = [...document.querySelectorAll('#menuSide .menu-controls div')].find(r => r.firstChild.textContent === name); return row && row.lastChild.textContent; };
       expect.ok(Game.screen === 'controls' && on() === 'Back' && binding('Dodge') === '◯' && binding('Light attack') === 'R1',
@@ -4129,12 +4128,12 @@
       expect.ok(binding('Block and deflect') === 'L1, L2' && !fixed('Help'), `the pad's own deflect trigger, F1 left out (${binding('Block and deflect')})`);
       input.use('keyboard'); expect.ok(binding('Dodge') === 'Shift' && binding('Block and deflect') === 'L' && fixed('Help') === 'F1', `the keys after a key press (${binding('Dodge')}, ${binding('Block and deflect')})`);
       input.use('pad');
-      press('PadB'); expect.ok(Game.screen === 'main', 'B leaves Controls');
-      for (let i = 0; i < 8 && Game.menuItems[Game.selected].size !== 'foot'; i++) press('PadDown');
-      until('PadRight', 'Changelog'); press('PadA');
+      press('PadB'); expect.ok(Game.screen === 'more', 'B leaves Controls for More');
+      until('PadDown', 'Changelog'); press('PadA');
       expect.ok(Game.screen === 'changelog' && on() === `${CHANGELOG[0].version}  ·  ${CHANGELOG[0].title}`, `the changelog opens on the newest entry (${on()})`);
       press('PadDown'); expect.ok($('menuDesc').textContent === CHANGELOG[1].text, 'down reads the next entry');
-      press('PadB'); expect.ok(Game.screen === 'main', 'B leaves the changelog');
+      press('PadB'); expect.ok(Game.screen === 'more', 'B leaves the changelog');
+      press('PadB'); expect.ok(Game.screen === 'main', 'and More for the title');
       // Pause: Start opens it, Options and back, Start resumes.
       Game.startFight(ENEMY_DEFS.find(isBossDef).id); Game.tickLoading(CONFIG.loading.time + 0.01);
       expect.ok(Game.mode === 'play', `a fight (${Game.mode})`);

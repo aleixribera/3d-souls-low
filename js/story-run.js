@@ -230,17 +230,19 @@ const storyRun = (() => {
     const noSave = storageOk ? '' : ' Progress cannot be saved in this window.';
     const back = { name: 'Back', desc: '', cue: 'menuBack', go: () => game.showMenu(menuBack) };
     const items = status === 'ok' ? [
-      { name: 'Continue', desc: `${L.name} · ${data.checkpoint ? 'Last cleared room' : 'Level start'}${noSave}`,
+      { name: 'Continue', primary: true, desc: `${L.name} · ${data.checkpoint ? 'Last cleared room' : 'Level start'}${noSave}`,
         go: () => game.loadingFirst(L.name, L.description, () => api.resume()) },
       { name: 'New game', desc: '', go: () => game.showMenu('storyRunConfirm') },
       back,
     ] : [
-      { name: 'Begin', desc: (status === 'broken' ? 'The save could not be loaded. Begin a new game.' : '') + noSave, go: () => api.newGame() },
+      { name: 'Begin', primary: true, desc: (status === 'broken' ? 'The save could not be loaded. Begin a new game.' : '') + noSave, go: () => api.newGame() },
       back,
     ];
     return {
-      storyRun: { title: 'Story', back: menuBack, items },
-      storyRunConfirm: { title: 'New game?', notice: 'Your saved game will be replaced.', back: 'storyRun', items: [
+      // Story's menu (PLAN S2b, direction A): its own scene behind (js/lobby-scene.js), the one action at the head of a low
+      // column, Back in the footer, as Boss Rush's lobby mirrors it.
+      storyRun: { title: 'Story', layout: 'mode', back: menuBack, items },
+      storyRunConfirm: { title: 'New game?', layout: 'mode', notice: 'Your saved game will be replaced.', back: 'storyRun', items: [
         { name: 'Cancel', desc: '', cue: 'menuBack', go: () => game.showMenu('storyRun') },
         { name: 'New game', desc: '', go: () => api.newGame() }] },
     };

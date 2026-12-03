@@ -1,0 +1,129 @@
+<!doctype html>
+<!-- PLAN S2b's three directions for the title, the Boss Rush menu and the Story menu, drawn on the game's own frames in
+     its own type and colours (js/ui-theme.js). Not shipped: tools/menu-directions.cjs shoots it as
+     mock.html?d=<a|b|c>&s=<title|rush|story> at desktop and phone width. -->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--veil:#080a0c;--ink:#ece5d3;--muted:#aaa493;--accent:#d9b56b;--accent-hi:#f1d9a1;--accent-ink:#17130b;--line:#ffffff1a;
+  --display:'Palatino Linotype','Book Antiqua',Palatino,Georgia,serif;--text:'Segoe UI',system-ui,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#000;color:var(--ink);font:15px/1.5 var(--text);overflow:hidden}
+.scene{position:fixed;inset:0;background-repeat:no-repeat}
+/* the game's frames, cropped clear of their HUD */
+.scene.rush{background-image:url(../scorecard/now/lobby-scene-wide.jpg);background-size:auto 218%;background-position:50% 52%}
+.scene.story{background-image:url(../story/looks/c-church-square.jpg);background-size:auto 135%;background-position:52% 42%}
+.scene.split{display:grid;grid-template-columns:1fr 1fr}
+.scene.split>div{background-repeat:no-repeat;position:relative}
+.key{display:inline-grid;place-items:center;min-width:26px;height:24px;padding:0 6px;font:600 12px/1 var(--text);color:var(--ink);
+  border:1px solid #ffffff40;border-bottom-width:2px;border-radius:3px;background:#ffffff0a}
+.primary .key{color:var(--accent-ink);border-color:#17130b66;background:transparent}
+.title{margin:0;font:400 40px/1.1 var(--display);color:var(--ink)}
+.primary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:0 22px;font:600 20px/1 var(--text);
+  color:var(--accent-ink);background:var(--accent);border:0;border-radius:2px;outline:2px solid var(--ink);outline-offset:3px}
+.row{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 14px 0 13px;font:400 19px/1.2 var(--display);color:#cfc8b6;border-left:3px solid transparent}
+.text-btn{display:inline-flex;align-items:center;gap:10px;min-height:40px;padding:0 10px;font:500 15px/1.2 var(--text);color:var(--muted)}
+.where{font:400 14px/1.4 var(--text);color:var(--muted)}
+.seg{display:flex;border:1px solid var(--line)}.seg span{flex:1;padding:10px 14px;text-align:center;font:400 17px/1.2 var(--display);color:var(--muted)}
+.seg span.on{color:var(--accent-hi);background:#d9b56b24;box-shadow:inset 0 -3px var(--accent)}
+.plate{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;padding:6px 12px 6px 13px;border-bottom:1px solid var(--line);border-left:3px solid transparent;font:400 18px/1.3 var(--display)}
+.plate.self{border-left-color:var(--accent)}.plate small{font:600 13px/1 var(--text);color:var(--accent)}
+.plate.invite{color:var(--muted);font:500 15px/1 var(--text)}
+.party h2{margin:0 0 12px;font:400 24px/1.2 var(--display);display:flex;justify-content:space-between;align-items:baseline}
+.party h2 span{font:13px var(--text);color:var(--muted)}
+
+/* ---- A. Verbs over the world (Sekiro, Elden Ring, Hades): the scene full; a short column of big words low on the left ---- */
+.a .shade{position:fixed;inset:0;background:linear-gradient(90deg,#080a0ce6 0,#080a0ca6 30%,#080a0c00 55%)}
+.a .shade.right{background:linear-gradient(90deg,#080a0ce6 0,#080a0ca6 30%,#080a0c00 55%,#080a0c00 68%,#080a0cb3 82%)}
+.a .head{position:fixed;left:64px;top:48px}
+.a .verbs{position:fixed;left:64px;bottom:72px;width:380px;display:flex;flex-direction:column;gap:6px}
+.a .verb{font:400 34px/1.15 var(--display);color:#cfc8b6;padding:6px 0 6px 16px;border-left:3px solid transparent}
+.a .verb.on{color:var(--accent-hi);border-left-color:var(--accent)}
+.a .verb.small{font-size:24px;color:var(--muted)}
+.a .party{position:fixed;right:48px;top:40px;width:340px;padding:14px 16px 8px;background:#080a0cd9}
+.a .foot{position:fixed;left:54px;bottom:20px;display:flex;gap:4px}
+.a .verbs .primary{margin:0 0 14px;width:340px}
+
+/* ---- B. The party is the scene (Fortnite, Apex Legends lobbies; Street Fighter 6's mode panels for the title) ---- */
+.b .shade{position:fixed;inset:0;background:linear-gradient(0deg,#080a0ce6 0,#080a0c99 18%,#080a0c00 38%),linear-gradient(180deg,#080a0cb3 0,#080a0c00 22%)}
+.b .head{position:fixed;left:64px;top:40px;display:flex;align-items:center;gap:16px}
+.b .names{position:fixed;left:0;right:0;top:63%;display:flex;justify-content:center;gap:26px}
+.b .names div{min-width:150px;padding:8px 12px;text-align:center;background:#080a0cc7;border-top:3px solid #ffffff33;font:400 17px/1.2 var(--display)}
+.b .names div.self{border-top-color:var(--accent)}.b .names div small{display:block;font:600 12px/1.4 var(--text);color:var(--accent)}
+.b .names div.invite{background:#080a0c80;border:1px dashed #ffffff40;color:var(--muted);font:500 14px/1.2 var(--text);display:grid;place-items:center}
+.b .dock{position:fixed;right:64px;bottom:44px;width:380px;display:flex;flex-direction:column;gap:12px}
+.b .dock .primary{min-height:72px;font-size:22px}
+.b .foot{position:fixed;left:54px;bottom:44px;display:flex;gap:4px}
+.b .panel{position:relative;overflow:hidden}
+.b .panel .label{position:absolute;left:48px;bottom:120px;font:400 56px/1 var(--display);color:var(--ink);text-shadow:0 2px 12px #000c}
+.b .panel.on{outline:3px solid var(--accent);outline-offset:-3px}.b .panel.on .label{color:var(--accent-hi)}
+.b .panel .tint{position:absolute;inset:0;background:linear-gradient(0deg,#080a0ce6 0,#080a0c00 50%)}
+.b .panel:not(.on) .tint{background:linear-gradient(0deg,#080a0ce6 0,#080a0c66 50%,#080a0c66 100%)}
+.b .titlehead{position:fixed;left:48px;top:36px;z-index:2;text-shadow:0 2px 10px #000,0 0 3px #000}
+
+/* ---- C. One plate on the side (God of War 2018, Ghost of Tsushima): everything in one dark column, the world beside it ---- */
+.c .plate-col{position:fixed;left:0;top:0;bottom:0;width:440px;padding:48px 40px 28px 56px;background:#080a0cf0;display:flex;flex-direction:column;gap:14px;border-right:1px solid var(--line)}
+.c .plate-col .primary{margin:22px 0 8px}
+.c .party{margin-top:auto}
+.c .foot{display:flex;gap:4px;margin:12px 0 0 -10px;padding-top:10px;border-top:1px solid var(--line)}
+.c .rows{display:flex;flex-direction:column;gap:2px;margin-top:22px}
+.c .row.on{color:var(--accent-hi);border-left-color:var(--accent);background:#d9b56b24}
+
+/* ---- phone (390 x 844) ---- */
+@media (max-width:600px){
+  .title{font-size:32px}
+  .a .head{left:20px;top:52px}.a .verbs{left:20px;right:20px;width:auto;bottom:64px}.a .verbs .primary{width:auto}
+  .a .verb{font-size:30px}.a .verb.small{font-size:21px}
+  .a .party{left:20px;right:20px;top:auto;bottom:310px;width:auto;padding:10px 12px 4px}.a .party h2{font-size:20px;margin-bottom:6px}
+  .a .shade,.a .shade.right{background:linear-gradient(0deg,#080a0cf2 0,#080a0ccc 50%,#080a0c00 72%),linear-gradient(180deg,#080a0cb3 0,#080a0c00 16%)}
+  .a .foot{left:10px;bottom:16px}
+  .b .head{left:20px;top:52px}.b .dock{left:20px;right:20px;width:auto;bottom:76px}.b .foot{left:10px;bottom:20px}
+  .b .names{top:auto;bottom:320px;gap:8px;padding:0 12px;flex-wrap:wrap}.b .names div{min-width:0;flex:1;font-size:15px;padding:8px 6px}
+  .b .shade{background:linear-gradient(0deg,#080a0cf2 0,#080a0ccc 36%,#080a0c00 60%),linear-gradient(180deg,#080a0cb3 0,#080a0c00 16%)}
+  .scene.split{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+  .b .panel .label{left:20px;bottom:24px;font-size:42px}.b .foot[style]{top:auto!important;bottom:28px!important;right:12px!important}.b .titlehead{left:20px;top:44px}
+  .c .plate-col{top:auto;width:auto;right:0;height:72%;gap:8px;padding:24px 20px 16px;border-right:0;border-top:1px solid var(--line)}
+  .c .rows{margin-top:6px}.c .plate-col .primary{margin:8px 0 2px}
+}
+</style></head><body>
+<script>
+const q = new URLSearchParams(location.search), d = q.get('d') || 'a', s = q.get('s') || 'title', phone = innerWidth < 600;
+const Esc = '<span class="key">Esc</span>', Enter = '<span class="key">Enter</span>';
+const RUSH = { title: 'Boss Rush', scene: 'rush', primary: 'Start', where: '',
+  rows: ['Weekly Run', 'Abilities', 'More'], seg: ['Boss Rush', 'Weekly Run'], party: [['Wanderer (you)', 'Leader'], ['Mara', ''], ['Tobi', '']], count: '3 / 16' };
+const STORY = { title: 'Story', scene: 'story', primary: 'Continue', where: 'Corvel · the market',
+  rows: ['New game', 'More'], party: [['Wanderer (you)', 'Leader'], ['Mara', '']], count: '2 / 4' };
+const plates = m => m.party.map(([n, r], i) => `<div class="plate${i ? '' : ' self'}"><span>${n}</span><small>${r}</small></div>`).join('')
+  + '<div class="plate invite">Invite a friend</div>';
+let html = '';
+if (d === 'a') {
+  if (s === 'title') html = `<div class="scene rush"></div><div class="shade"></div><div class="head"><h1 class="title">Combat Arena 3D</h1></div>
+    <div class="verbs"><div class="verb on">Story</div><div class="verb">Boss Rush</div><div class="verb small">Practice</div><div class="verb small">More</div></div>`;
+  else { const m = s === 'rush' ? RUSH : STORY;
+    html = `<div class="scene ${m.scene}"></div><div class="shade right"></div><div class="head"><h1 class="title">${m.title}</h1></div>
+    <div class="verbs"><div class="primary">${m.primary}${Enter}</div>${m.where ? `<div class="where" style="margin:-8px 0 8px 2px">${m.where}</div>` : ''}
+    ${m.rows.map(r => `<div class="verb small">${r}</div>`).join('')}</div>
+    <div class="party"><h2>Party <span>${m.count}</span></h2>${plates(m)}</div>
+    <div class="foot"><span class="text-btn">${Esc}Back</span></div>`; }
+} else if (d === 'b') {
+  if (s === 'title') html = `<div class="scene split"><div class="panel on" style="background-image:url(../story/looks/c-church-square.jpg);background-size:auto 135%;background-position:48% 42%"><div class="tint"></div><div class="label">Story</div></div>
+    <div class="panel" style="background-image:url(../scorecard/now/lobby-scene-wide.jpg);background-size:auto 218%;background-position:50% 52%"><div class="tint"></div><div class="label">Boss Rush</div></div></div>
+    <div class="titlehead"><h1 class="title">Combat Arena 3D</h1></div>
+    <div class="b"><div class="foot" style="left:auto;right:40px;top:36px;bottom:auto"><span class="text-btn">Practice</span><span class="text-btn">More</span></div></div>`;
+  else { const m = s === 'rush' ? RUSH : STORY;
+    html = `<div class="scene ${m.scene}"></div><div class="shade"></div><div class="head"><span class="key">Esc</span><h1 class="title">${m.title}</h1></div>
+    <div class="names">${m.party.map(([n, r], i) => `<div class="${i ? '' : 'self'}">${n}<small>${r || '&nbsp;'}</small></div>`).join('')}<div class="invite">Invite</div></div>
+    <div class="dock">${m.seg ? `<div class="seg">${m.seg.map((x, i) => `<span class="${i ? '' : 'on'}">${x}</span>`).join('')}</div>` : `<div class="where">${m.where}</div>`}
+    <div class="primary">${m.primary}${Enter}</div></div>
+    <div class="foot">${(s === 'rush' ? ['Abilities', 'More'] : ['New game', 'More']).map(x => `<span class="text-btn">${x}</span>`).join('')}</div>`; }
+} else {
+  if (s === 'title') html = `<div class="scene rush" style="background-position:${phone ? '50%' : '62%'} 52%"></div><div class="plate-col"><h1 class="title">Combat Arena 3D</h1>
+    <div class="rows"><div class="row on">Story</div><div class="row">Boss Rush</div><div class="row">Practice</div><div class="row">More</div></div>
+    <div class="foot" style="margin-top:auto;border:0"><span class="text-btn" style="margin-left:auto">v7.247.0</span></div></div>`;
+  else { const m = s === 'rush' ? RUSH : STORY;
+    html = `<div class="scene ${m.scene}" style="background-position:${phone ? '52%' : '70%'} ${s === 'rush' ? '52%' : '42%'}"></div><div class="plate-col"><h1 class="title">${m.title}</h1>
+    <div class="primary">${m.primary}${Enter}</div>${m.where ? `<div class="where">${m.where}</div>` : ''}
+    <div class="rows" style="margin-top:4px">${m.rows.map(r => `<div class="row">${r}</div>`).join('')}</div>
+    <div class="party"><h2>Party <span>${m.count}</span></h2>${plates(m)}</div>
+    <div class="foot"><span class="text-btn">${Esc}Back</span></div></div>`; }
+}
+document.body.className = d; document.body.innerHTML = html;
+</script></body></html>

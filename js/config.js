@@ -721,9 +721,13 @@ const CONFIG = {
     // towards `facing` (rad, 0 = +z; the sunset behind the party), `height` m up, looking at `lookHeight`, and swings round
     // by up to `drift.angle` rad over `drift.period` s. `slots`: each wanderer's place, m (to the camera's right, away
     // from it), you first, each turned `turn` rad off facing the camera, alternately.
-    lobbyScene: { fps: 30, minWidth: 1100, at: [-1, -1], facing: -2.19, distance: 6.2, height: 1.55, lookHeight: 1.05,
+    // The menus' scene (js/lobby-scene.js): the lobby, the title and the Story menu (PLAN S2b). `shift` (m) moves the
+    // camera left on a landscape screen so the figures stand clear of the menu; `story` overrides for the Story menu:
+    // Corvel's street (the Burning Town until S4's level), the wanderer facing the camera with the town behind him.
+    lobbyScene: { fps: 30, minWidth: 0, at: [-1, -1], facing: -2.19, distance: 6.2, height: 1.55, lookHeight: 1.05, shift: 1.7,
                   slots: [[0, 0], [-1.3, 0.9], [1.3, 0.9], [-2.4, 1.9], [2.4, 1.9], [0, 2.4]], turn: 0.25,
-                  drift: { angle: 0.1, period: 40 } },
+                  drift: { angle: 0.1, period: 40 },
+                  story: { level: 'burning-town', at: [44, 0], facing: 1.571, distance: 5.2, height: 1.6, lookHeight: 1.2, shift: 1.5 } },
     // The one frame clock of drawn effects (js/effect-slots.js): the render delta capped at `maxDt` s (a test's hand-stepped
     // frame is one fixed step), slowed to `hitstop` of itself through a blow's hit-pause.
     effectClock: { maxDt: 0.1, hitstop: 0.12 },

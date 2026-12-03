@@ -5,16 +5,25 @@
 // (still with reduced motion). Drawing only: no world, no simulation, nothing sent. It reuses the arena's stage, so a
 // Boss Rush started from here loads no second copy; a run that loads another level replaces it as any level does.
 // boot.js calls `frame(dt)` on every frame the simulation is idle (menus); the scene draws only while `wanted()`.
+// PLAN S2b (direction A, "verbs over the world"): the same scene stands behind the title and its More, and the Story
+// menu has its own: the wanderer in Corvel's street (CONFIG.VISUALS.lobbyScene.story). On a landscape screen the
+// figures stand right of centre (`shift`), clear of the menu low on the left; upright, they stand in the middle above it.
 const lobbyScene = (() => {
-  let bodies = [], on = false, clock = 0, since = 0, cleared = true;
+  let bodies = [], on = null, clock = 0, since = 0, cleared = true;
   const look = new THREE.Vector3();
+  const TITLE = new Set(['main', 'more']), STORY = new Set(['storyRun', 'storyRunConfirm']);
+  // Which scene the screen wants: 'rush' (the lobby, the title), 'story' (the Story menu) or null.
   function wanted() {
     const L = CONFIG.VISUALS.lobbyScene;
-    return typeof multiplayer !== 'undefined' && multiplayer.panelOpen && !Game.player && Game.mode === 'menu' && !(Game.loading > 0)
-      && !Game.manualClock && innerWidth >= L.minWidth && !document.hidden;
+    if (typeof multiplayer === 'undefined' || Game.player || Game.mode !== 'menu' || Game.loading > 0 || Game.manualClock
+      || innerWidth < L.minWidth || document.hidden) return null;
+    if (multiplayer.panelOpen) return 'rush';
+    if (document.getElementById('menu').classList.contains('hidden')) return null;
+    return TITLE.has(Game.screen) ? 'rush' : STORY.has(Game.screen) ? 'story' : null;
   }
-  function fit(n) {   // one body per party slot, the first (you) at the front, each facing the camera
-    const L = CONFIG.VISUALS.lobbyScene, fx = Math.sin(L.facing), fz = Math.cos(L.facing);   // away from the camera
+  const look_ = kind => kind === 'story' ? { ...CONFIG.VISUALS.lobbyScene, ...CONFIG.VISUALS.lobbyScene.story } : CONFIG.VISUALS.lobbyScene;
+  function fit(n, L) {   // one body per party slot, the first (you) at the front, each facing the camera
+    const fx = Math.sin(L.facing), fz = Math.cos(L.facing);   // away from the camera
     while (bodies.length > n) bodies.pop().rig.dispose();
     while (bodies.length < n) {
       const k = bodies.length, [side, back] = L.slots[k];
@@ -23,35 +32,39 @@ const lobbyScene = (() => {
       b.lobbySeed = k * 1.7; bodies.push(b);
     }
   }
-  function start() {
-    on = true; clock = 0; since = Infinity; cleared = false;
-    document.getElementById('publicLobby').dataset.scene = 'true';   // the lobby's veil opens between its columns
-    loadStage(ARENA);   // the same stage a Boss Rush fight builds; a no-op when it stands already
+  function start(kind) {
+    on = kind; clock = 0; since = Infinity; cleared = false;
+    document.getElementById('publicLobby').dataset.scene = String(kind === 'rush');   // the lobby's veil opens onto it
+    document.getElementById('menu').classList.add('scene');   // the menu's own veil, likewise
+    loadStage(kind === 'story' ? ALL_LEVELS.find(l => l.id === CONFIG.VISUALS.lobbyScene.story.level) : ARENA);   // Rush: the stage a fight builds, a no-op when it stands
     if (typeof lockMarker !== 'undefined') lockMarker.visible = false;
     visuals.clearMarks();   // the last fight's blood, rubble and effects stay with that fight
   }
   function stop() {
-    on = false;
+    on = null;
     document.getElementById('publicLobby').dataset.scene = 'false';
+    document.getElementById('menu').classList.remove('scene');
     for (const b of bodies) b.rig.dispose();
     bodies = [];
     if (!cleared) { renderer.setRenderTarget(null); renderer.clear(); cleared = true; }   // a menu over a bare canvas, not a frozen frame
   }
   function frame(dt) {
-    if (!wanted()) { if (on) stop(); return; }
-    if (!on) start();
-    const L = CONFIG.VISUALS.lobbyScene;
+    const kind = wanted();
+    if (kind !== on) { if (on) stop(); if (!kind) return; start(kind); }
+    if (!kind) return;
+    const L = look_(kind);
     clock += dt; since += dt;
-    if (since < 1 / L.fps) return;   // the lobby idles for minutes: a slow drift needs few frames
+    if (since < 1 / L.fps) return;   // the menus idle for minutes: a slow drift needs few frames
     const step = Math.min(since, 0.25); since = 0;
-    fit(Math.max(1, Math.min(L.slots.length, multiplayer.partySize)));
+    fit(kind === 'rush' && multiplayer.panelOpen ? Math.max(1, Math.min(L.slots.length, multiplayer.partySize)) : 1, L);
     const t = performance.now() / 1000;
     const a = L.facing + (reducedMotion() ? 0 : Math.sin(clock * Math.PI * 2 / L.drift.period) * L.drift.angle);
-    look.set(L.at[0], L.lookHeight, L.at[1]);
-    camera.position.set(L.at[0] - Math.sin(a) * L.distance, L.height, L.at[1] - Math.cos(a) * L.distance);
+    const shift = innerWidth > innerHeight ? L.shift : 0, sx = Math.cos(a) * shift, sz = -Math.sin(a) * shift;   // the camera steps left: the figures stand right
+    look.set(L.at[0] + sx, L.lookHeight, L.at[1] + sz);
+    camera.position.set(L.at[0] - Math.sin(a) * L.distance + sx, L.height, L.at[1] - Math.cos(a) * L.distance + sz);
     for (const b of bodies) {
       b.stateTime += step;
-      b.rig.place(b.x, 0, b.z, b.yaw, 0);
+      b.rig.place(b.x, L.floor || 0, b.z, b.yaw, 0);
       b.pose(b.stateTime, { t: t + b.lobbySeed, dt: step, yaw: b.yaw, px: camera.position.x, pz: camera.position.z });
     }
     if (camera.fov !== CONFIG.camera.fov) { camera.fov = CONFIG.camera.fov; camera.updateProjectionMatrix(); }
@@ -63,5 +76,5 @@ const lobbyScene = (() => {
     }
     visuals.render(Game, t, step);
   }
-  return { frame, wanted, get active() { return on; }, get bodies() { return bodies.length; } };
+  return { frame, wanted, get active() { return !!on; }, get kind() { return on; }, get bodies() { return bodies.length; } };
 })();

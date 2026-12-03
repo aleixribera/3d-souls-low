@@ -90,7 +90,7 @@ const { createServer } = require('../server/index.cjs');
     assert.ok(!(await partyNames(b)).some(n => /^Player \d/.test(n)), 'no made-up Player N');
 
     // Renamed in Options, from the lobby: the friend's party list shows it at once.
-    await a.locator('#lobbyOptions').click();
+    await a.locator('#lobbyMore').click(); await a.locator('#lobbyOptions').click();   // Options lives under More (PLAN S2b)
     const row = a.locator('#menuSide .menuBtn.setting', { hasText: 'Name' });
     assert.equal(await row.locator('.v').textContent(), 'Ser Vale', 'the Name row shows the name');
     await a.screenshot({ path: `${out}/options-desktop.png` });

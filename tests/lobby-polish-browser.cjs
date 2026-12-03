@@ -47,26 +47,27 @@ const { config: C } = require('../js/net-protocol.js');
       assert.ok(await a.locator('.lobby-card').evaluate(node => node.scrollWidth <= node.clientWidth));
     }
     await a.setViewportSize({ width: 1280, height: 720 });
-    await a.locator('#lobbyHelp').click();
+    await a.locator('#lobbyMore').click(); await a.locator('#lobbyHelp').click();
     assert.equal(await a.locator('#lobbyHelp').getAttribute('aria-expanded'), 'true');
     const behindSheet = () => a.evaluate(() => !!document.getElementById('lobbyStart').closest('[inert]'));
     assert.equal(await behindSheet(), true, 'the lobby behind the controls sheet takes no clicks');
     await a.keyboard.press('Escape');
     assert.equal(await a.locator('#lobbyControls').isVisible(), false, 'Escape dismisses help first');
+    await a.keyboard.press('Escape');   // and then More, which Controls came from
     assert.equal(await behindSheet(), false);
     assert.equal(await a.evaluate(() => multiplayer.connected), true);
-    await a.locator('#lobbyOptions').click();
+    await a.locator('#lobbyMore').click(); await a.locator('#lobbyOptions').click();
     assert.equal(await a.evaluate(() => Game.screen), 'options');
     await a.getByRole('button', { name: 'Back', exact: true }).click();
     assert.equal(await a.locator('#publicLobby').isVisible(), true, 'Options Back returns to the idle lobby');
-    await a.locator('#lobbyOptions').click(); await a.keyboard.press('Escape');
+    await a.locator('#lobbyMore').click(); await a.locator('#lobbyOptions').click(); await a.keyboard.press('Escape');
     assert.equal(await a.locator('#publicLobby').isVisible(), true, 'Options Escape also returns to lobby');
-    await a.locator('#lobbyTutorial').focus(); await a.keyboard.press('Tab');   // the footer's last control
+    await a.locator('#lobbyLeave').focus(); await a.keyboard.press('Tab');   // the footer's last control
     assert.equal(await a.evaluate(() => document.activeElement.dataset.padKey), 'mode/calling/' + C.calling.id, 'Tab wraps inside the dialog');
     await a.keyboard.press('Shift+Tab');
-    assert.equal(await a.evaluate(() => document.activeElement.id), 'lobbyTutorial');
+    assert.equal(await a.evaluate(() => document.activeElement.id), 'lobbyLeave');
     await a.evaluate(() => document.activeElement.blur()); await a.keyboard.press('Shift+Tab');
-    assert.equal(await a.evaluate(() => document.activeElement.id), 'lobbyTutorial', 'backward Tab enters at the last control when focus was lost');
+    assert.equal(await a.evaluate(() => document.activeElement.id), 'lobbyLeave', 'backward Tab enters at the last control when focus was lost');
     // v7.63.0: the arrow keys move like the controller.
     await a.locator('#lobbyStart').focus(); await a.keyboard.press('ArrowUp');
     assert.match(await a.evaluate(() => document.activeElement.dataset.padKey || ''), /^mode\//, 'arrow up from Start reaches the mode list');
@@ -87,10 +88,10 @@ const { config: C } = require('../js/net-protocol.js');
     for (const ws of guests) ws.close(1000, 'Left lobby');
     await a.waitForFunction(() => multiplayer.info.players.length === 2);
     assert.equal(await a.locator('#lobbyPlayers .lobby-player-actions button').first().isVisible(), false);
-    await a.locator('#lobbyHelp').focus();
+    await a.locator('#lobbyMore').focus();
     await b.evaluate(() => progress.setName('A very long teammate name'));
     await a.waitForFunction(() => multiplayer.info.players.some(p => p.name === 'A very long teammate name'.slice(0, 24)));
-    assert.equal(await a.evaluate(() => document.activeElement.id), 'lobbyHelp', 'roster update preserves keyboard focus');
+    assert.equal(await a.evaluate(() => document.activeElement.id), 'lobbyMore', 'roster update preserves keyboard focus');
     await a.locator('#lobbyManage').click();
     assert.equal(await a.locator('#lobbyPlayers .lobby-player-actions button').first().isVisible(), true);
     await a.locator('#lobbyAdventure').selectOption('calling/' + C.calling.id);
@@ -116,7 +117,7 @@ const { config: C } = require('../js/net-protocol.js');
     assert.equal(await a.locator('#menuTitle').textContent(), 'Boss Rush', 'online menu never implies a paused world');
     await a.waitForFunction(() => document.getElementById('onlineParty').hidden);
     await a.keyboard.press('Escape');
-    await a.evaluate(() => multiplayer.show()); await a.locator('#lobbyOptions').click();
+    await a.evaluate(() => multiplayer.show()); await a.locator('#lobbyMore').click(); await a.locator('#lobbyOptions').click();
     await a.keyboard.press('Escape'); await a.locator('#lobbyResume').click();
     assert.equal(app.session.epoch, epoch, 'lobby Options never replaces the run');
     await a.evaluate(() => { Game.player.hp = 0; Game.player.setState(PS.DEAD); Game.onPlayerDeath(); });

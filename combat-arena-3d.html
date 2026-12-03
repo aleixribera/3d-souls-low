@@ -208,6 +208,36 @@
   @media (hover: none) and (pointer: coarse) {   /* a touch screen has no keys to hint: only the version stays */
     #menu.title-menu .title-lead .ui-key, #menu.title-menu #menuHint span:not(:last-child) { display: none; }
   }
+  /* PLAN S2b, direction A ("verbs over the world": Sekiro's title menu, Hades' main menu). The menus'
+     scene (js/lobby-scene.js) stands behind the title, More and the Story menu (#menu.scene): a veil from the left
+     keeps the words readable and leaves the figures, right of centre, in the open. The title's name sits top-left and
+     its four words low on the left, the chosen one gold with its edge; the mode menu (layout 'mode', the Story menu)
+     puts its one primary action at the head of the same low column. */
+  #menu.scene { background: linear-gradient(90deg, #080a0ceb 0, #080a0cc2 min(560px, 52%), #080a0c00 min(900px, 78%)),
+    linear-gradient(0deg, #080a0ccc 0, #080a0c00 120px), linear-gradient(180deg, #080a0c99 0, #080a0c00 140px); }
+  #menu.title-menu #menuBox, #menu.mode-menu #menuBox { grid-template-columns: minmax(0, 440px); grid-template-rows: auto auto auto minmax(0, 1fr) auto auto auto;
+    grid-template-areas: "title" "sub" "notice" "." "list" "desc" "act"; align-content: stretch; padding: 56px 64px 96px; }
+  #menu.title-menu #menuList, #menu.mode-menu #menuList { margin-top: 24px; gap: 4px; max-height: none; overflow: visible; }
+  #menu.title-menu .title-mode { min-height: 0; padding: 4px 0 4px 18px; font: 400 clamp(32px, 3.4vw, 52px)/1.15 var(--ui-display);
+    color: #cfc8b6; background: transparent; outline: none; }
+  #menu.title-menu .title-mode.sel, #menu.title-menu .title-mode:hover { color: var(--ui-accent-hi); border-left-color: var(--ui-accent); background: transparent; outline: none; }
+  #menu.title-menu .title-mode.sel { text-shadow: 0 0 18px #d9b56b40; }
+  #menu.title-menu .title-lead { margin-bottom: 0; font-size: clamp(32px, 3.4vw, 52px); justify-content: flex-start; }
+  #menu.title-menu #menuDesc, #menu.mode-menu #menuDesc { margin-top: 16px; min-height: 1.5em; max-width: 440px; color: var(--ui-muted); }
+  #menu.mode-menu .menuBtn { min-height: 48px; font-size: 24px; }
+  #menu.mode-menu .menuBtn.ui-primary { min-height: 64px; margin-bottom: 10px; font: 600 20px/1 var(--ui-text); justify-content: center; padding: 0 22px; }
+  #menu.mode-menu .menuBtn.ui-primary.sel { outline: 2px solid var(--ui-ink); outline-offset: 3px; }
+  #menu.mode-menu .menuBtn.ui-primary .n { flex: none; }
+  @media (max-width: 640px) {   /* a phone upright: the scene above, the words at the bottom */
+    #menu.scene { background: linear-gradient(0deg, #080a0cf2 0, #080a0cd1 50%, #080a0c00 74%), linear-gradient(180deg, #080a0c99 0, #080a0c00 140px); }
+    #menu.title-menu #menuBox, #menu.mode-menu #menuBox { padding: max(40px, env(safe-area-inset-top)) 20px 110px; grid-template-columns: minmax(0, 1fr); }
+    #menu.title-menu .title-mode, #menu.title-menu .title-lead { font-size: 34px; min-height: 52px; }
+  }
+  @media (max-height: 500px) and (min-width: 560px) {   /* a phone on its side: the words smaller, the name and the column closer */
+    #menu.title-menu #menuBox, #menu.mode-menu #menuBox { grid-template-columns: minmax(0, 360px); grid-template-areas: "title" "sub" "notice" "." "list" "desc" "act"; padding: 20px 32px 72px; }
+    #menu.title-menu .title-mode, #menu.title-menu .title-lead { font-size: 28px; min-height: 44px; }
+    #menu.title-menu #menuDesc, #menu.mode-menu #menuDesc { margin-top: 8px; }
+  }
   /* A newer version on the server (js/version-check.js): an ember-lit row in pause. */
   .menuBtn.update .n { color: #f3c98a; }
   .menuBtn.update .n::before { content: ''; display: inline-block; width: 7px; height: 7px; margin: 0 10px 2px 0; border-radius: 50%;

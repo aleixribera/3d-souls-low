@@ -48,7 +48,7 @@ const rush = 'calling/' + C.calling.id, weekly = 'calling/' + C.weekly.id, adven
     assert.equal(await a.locator('#lobbyAdventure option[value^="level/"]').count(), 0, 'no individual levels in the dropdown');
     assert.equal(await a.getByRole('button', { name: 'Edit name', exact: true }).count(), 0, 'no separate name-edit action');
     assert.equal(await a.evaluate(() => document.activeElement.id), 'lobbyStart', 'focus lands on Start when the lobby opens');
-    await a.locator('#lobbyHelp').click(); await a.locator('#lobbyControlsClose').click();
+    await a.locator('#lobbyMore').click(); await a.locator('#lobbyHelp').click(); await a.locator('#lobbyControlsClose').click(); await a.locator('#lobbyMoreClose').click();   // Controls lives under More (PLAN S2b)
     assert.equal(await a.locator('#lobbyStart.pad-selected').count(), 0, 'a click takes the focus ring off Start');
     // v7.63.0: the mode is a visible list mirroring the select; Start has the focus. Boss Rush has no settings (endless, pass 65).
     assert.deepEqual(await a.locator('#lobbyModes .ui-row').evaluateAll(rows => rows.map(r => r.dataset.mode)), adventures, 'one row per mode');

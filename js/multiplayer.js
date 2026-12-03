@@ -26,19 +26,21 @@ const multiplayer = (() => {
   const panel = document.createElement('section');
   panel.id = 'publicLobby'; panel.className = 'hidden'; panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-labelledby', 'lobbyTitle');
-  // The lobby (v7.63.0, the first screen on js/ui-theme.js): full screen, edge-anchored. Left: the mode list and its
-  // settings, with the one strong action, Start, under them (focus lands there). Right: the party. Bottom: quiet actions
-  // and the navigation keys for the device used last. The mode list mirrors the hidden select (#lobbyAdventure), which
-  // stays the mode's single source of truth.
+  // Boss Rush's menu, the lobby (PLAN S2b, direction A, "verbs over the world": Sekiro's title menu,
+  // Hades' main menu; the party beside the action as in Fortnite's and Apex Legends' lobbies). The scene fills the
+  // screen (js/lobby-scene.js); low on the left the mode rows and the one strong action, Start (focus lands there), then
+  // Abilities and More; the party beside them. More opens a sheet with the rest (Tutorial, Controls, Options, Play in
+  // private). The footer holds Back and the navigation keys for the device used last. The mode list mirrors the hidden
+  // select (#lobbyAdventure), which stays the mode's single source of truth.
   panel.innerHTML = `<div class="lobby-card">
-    <header class="lobby-header"><h1 id="lobbyTitle" class="ui-title">Lobby</h1>
+    <header class="lobby-header"><h1 id="lobbyTitle" class="ui-title">Boss Rush</h1>
     <span id="lobbyConnection" class="lobby-connection">Connecting</span></header>
     <p id="lobbyStatus" role="status" aria-live="polite">Connecting…</p>
     <p id="lobbyNotice" role="alert" hidden></p>
     <div class="lobby-layout"><section class="lobby-adventure" aria-labelledby="lobbyAdventureTitle">
     <div id="lobbyCurrentLevel" class="online-level" hidden></div>
     <p id="lobbyLiveWarning" class="lobby-hint" hidden>The world keeps running while you are here.</p>
-    <div id="lobbyLeader"><h2 id="lobbyAdventureTitle" class="ui-label">Mode</h2>
+    <div id="lobbyLeader"><h2 id="lobbyAdventureTitle" class="ui-mirror">Mode</h2>
     <select id="lobbyAdventure" class="ui-mirror" tabindex="-1" aria-hidden="true"></select>
     <div id="lobbyModes" role="group" aria-labelledby="lobbyAdventureTitle"></div>
     <p id="lobbyAdventureSummary" class="lobby-summary"></p>
@@ -47,6 +49,7 @@ const multiplayer = (() => {
     <button id="lobbyReturn" class="ui-button">Return everyone to lobby</button></div></div>
     <div id="lobbyWaiting"><p class="lobby-waiting-text"></p><button id="lobbyGuestResume" class="ui-primary"><span class="ui-key" aria-hidden="true"></span>Return to game</button></div>
     <button id="lobbyRetry" class="ui-primary" hidden>Try again</button><button id="lobbyPrivate" class="ui-button" hidden>Play in private</button>
+    <div class="lobby-more-rows"><button id="lobbyCollection" class="ui-row">Abilities</button><button id="lobbyMore" class="ui-row" aria-expanded="false" aria-controls="lobbyMoreSheet">More</button></div>
     </section><section class="lobby-party" aria-labelledby="lobbyPartyTitle">
     <div class="lobby-section-title"><h2 id="lobbyPartyTitle">Party</h2><span id="lobbyCount"></span></div>
     <div id="lobbyPlayers" aria-label="Players"></div>
@@ -55,9 +58,11 @@ const multiplayer = (() => {
     <h3 class="ui-label">Furthest</h3><ol id="lobbyBoardRuns" aria-label="Furthest runs this week"></ol>
     <h3 class="ui-label">Fastest kills</h3><ol id="lobbyBoardKills" aria-label="Fastest kills this week"></ol></section>
     </section></div>
-    <footer class="lobby-footer"><div class="lobby-footer-actions"><button id="lobbyLeave" class="ui-text-button"><span class="ui-key" aria-hidden="true"></span><span>Leave lobby</span></button>
-    <button id="lobbyHelp" class="ui-text-button" aria-expanded="false" aria-controls="lobbyControls">Controls</button>
-    <button id="lobbyOptions" class="ui-text-button">Options</button><button id="lobbyCollection" class="ui-text-button">Abilities</button><button id="lobbyAlone" class="ui-text-button" hidden>Play in private</button><button id="lobbyTutorial" class="ui-text-button">Tutorial</button></div><p id="lobbyPadHint" class="ui-hints"></p></footer>
+    <footer class="lobby-footer"><div class="lobby-footer-actions"><button id="lobbyLeave" class="ui-text-button"><span class="ui-key" aria-hidden="true"></span><span>Back</span></button></div><p id="lobbyPadHint" class="ui-hints"></p></footer>
+    <section id="lobbyMoreSheet" class="lobby-controls lobby-more" aria-labelledby="lobbyMoreTitle" hidden><div class="lobby-controls-head"><h2 id="lobbyMoreTitle">More</h2>
+    <button id="lobbyMoreClose" class="ui-text-button"><span class="ui-key" aria-hidden="true"></span>Close</button></div>
+    <div class="lobby-more-list"><button id="lobbyTutorial" class="ui-row">Tutorial</button><button id="lobbyHelp" class="ui-row" aria-expanded="false" aria-controls="lobbyControls">Controls</button>
+    <button id="lobbyOptions" class="ui-row">Options</button><button id="lobbyAlone" class="ui-row" hidden>Play in private</button></div></section>
     <section id="lobbyControls" class="lobby-controls" aria-labelledby="lobbyControlsTitle" hidden><div class="lobby-controls-head"><h2 id="lobbyControlsTitle">Controls</h2>
     <button id="lobbyControlsClose" class="ui-text-button"><span class="ui-key" aria-hidden="true"></span>Close</button></div>
     <dl id="lobbyControlsList"></dl>
@@ -67,13 +72,11 @@ const multiplayer = (() => {
   style.textContent = `#publicLobby,#onlineParty,#onlineSpectator,.online-name{--mp-gold:#dcbb74;--mp-gold-hi:#f3dca3;--mp-ink:#ece4d1;--mp-muted:#a9a798;--mp-faint:#7f7d72;--mp-line:#c9a96a2e;--mp-line-hi:#c9a96a66;--mp-panel:#14181af2;--mp-well:#0a0d0fb3;--mp-good:#a9cf8e;--mp-bad:#d89383}
     #publicLobby{position:fixed;inset:0;z-index:90;background:var(--ui-veil);color:var(--ui-ink);font:var(--ui-size-text)/1.5 var(--ui-text);overflow:auto;box-sizing:border-box;color-scheme:dark;scrollbar-width:thin;scrollbar-color:#6b5c3f transparent;overscroll-behavior:contain}
     #publicLobby .lobby-adventure :is(.ui-row,select){scroll-margin-bottom:96px}
-    #publicLobby[data-scene=true]{--lobby-l:calc(max(16px,5vw) + 420px);--lobby-r:calc(100% - max(16px,5vw) - 380px);--lobby-foot:calc(max(16px,3.5vh) + 76px);
-      background:linear-gradient(0deg,#080a0cd9 var(--lobby-foot),#080a0c00 calc(var(--lobby-foot) + 28px)),
-        linear-gradient(90deg,#080a0cd9 calc(var(--lobby-l) + 12px),#080a0c1a calc(var(--lobby-l) + 60px),#080a0c1a calc(var(--lobby-r) - 60px),#080a0cd9 calc(var(--lobby-r) - 12px))}
+    #publicLobby[data-scene=true]{background:linear-gradient(90deg,#080a0ceb 0,#080a0cc7 min(780px,58%),#080a0c00 min(1060px,80%)),linear-gradient(0deg,#080a0ccc 0,#080a0c00 120px),linear-gradient(180deg,#080a0c99 0,#080a0c00 120px)}
     #publicLobby[data-scene=true] .lobby-primary{background:none}
     #publicLobby.hidden,#publicLobby [hidden]{display:none!important}#publicLobby *{box-sizing:border-box}
-    #publicLobby .lobby-card{min-height:100%;display:grid;grid-template-columns:minmax(0,420px) minmax(24px,1fr) minmax(0,380px);grid-template-rows:auto auto 1fr auto;
-      grid-template-areas:"head head head" "status status status" "setup . party" "foot foot foot";
+    #publicLobby .lobby-card{min-height:100%;display:grid;grid-template-columns:minmax(0,400px) minmax(0,340px) minmax(0,1fr);column-gap:48px;grid-template-rows:auto auto minmax(0,1fr) auto auto;
+      grid-template-areas:"head head head" "status status status" ". . ." "setup party ." "foot foot foot";
       padding:max(28px,5vh) max(16px,5vw) max(16px,3.5vh);animation:lobby-arrive .2s ease-out}
     #publicLobby .lobby-layout{display:contents}
     #publicLobby .lobby-header{grid-area:head;display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:max(18px,3.5vh)}
@@ -81,8 +84,14 @@ const multiplayer = (() => {
     #publicLobby .lobby-connection:before{content:'';width:8px;height:8px;background:var(--ui-accent)}#publicLobby[data-connected=true] .lobby-connection:before{background:var(--ui-good)}
     #lobbyStatus{grid-area:status;margin:-8px 0 20px;color:var(--ui-muted)}#lobbyStatus:empty{display:none}
     #lobbyNotice{grid-area:status;align-self:start;margin:-8px 0 20px;padding:8px 14px;border-left:3px solid var(--ui-accent);background:var(--ui-accent-wash);color:var(--ui-accent-hi);overflow-wrap:anywhere}
-    #publicLobby .lobby-adventure{grid-area:setup;min-width:0;display:flex;flex-direction:column}
-    #publicLobby .lobby-party{grid-area:party;min-width:0}
+    #publicLobby .lobby-adventure{grid-area:setup;align-self:end;min-width:0;display:flex;flex-direction:column}
+    #publicLobby .lobby-party{grid-area:party;align-self:end;min-width:0}
+    #publicLobby #lobbyModes .ui-row{min-height:50px;font-size:28px;padding-left:16px}
+    #publicLobby #lobbyStart,#publicLobby #lobbyResume,#publicLobby #lobbyGuestResume,#publicLobby #lobbyRetry{min-height:64px;font-size:20px}
+    #publicLobby .lobby-more-rows{display:flex;flex-direction:column;margin-top:8px}
+    #publicLobby .lobby-more-rows .ui-row,#publicLobby .lobby-more-list .ui-row{min-height:46px;font-size:22px;color:#cfc8b6}
+    #publicLobby .lobby-controls.lobby-more{width:min(420px,calc((100vw - 32px) / var(--couch,1)))}
+    #publicLobby .lobby-more-list{display:flex;flex-direction:column;gap:2px}
     #publicLobby h2{margin:0}
     #lobbyModes{display:flex;flex-direction:column;gap:2px}
     #publicLobby .lobby-summary{margin:10px 0 0;padding-left:16px;color:var(--ui-muted);line-height:1.5;min-height:3em}
@@ -127,8 +136,9 @@ const multiplayer = (() => {
     #publicLobby .lobby-controls-tip{margin:14px 0 0;color:var(--ui-muted)}
     @keyframes lobby-arrive{from{opacity:0}to{opacity:1}}
     @media (prefers-reduced-motion:reduce){#publicLobby .lobby-card{animation-duration:.01s}}
-    @media(max-width:760px){#publicLobby .lobby-card{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "status" "setup" "party" "foot";padding:max(24px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
-      #publicLobby .lobby-party{margin-top:32px}#publicLobby .ui-title{font-size:32px}#lobbyControlsList{grid-template-columns:1fr}#lobbyPlayers{max-height:none}
+    @media(max-width:760px){#publicLobby .lobby-card{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto auto;grid-template-areas:"head" "status" "." "party" "setup" "foot";padding:max(24px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+      #publicLobby[data-scene=true]{background:linear-gradient(0deg,#080a0cf2 0,#080a0cd9 55%,#080a0c00 78%),linear-gradient(180deg,#080a0c99 0,#080a0c00 120px)}
+      #publicLobby .lobby-party{margin:24px 0 16px}#publicLobby #lobbyModes .ui-row{font-size:24px;min-height:46px}#publicLobby .ui-title{font-size:32px}#lobbyControlsList{grid-template-columns:1fr}#lobbyPlayers{max-height:none}
       #publicLobby .lobby-summary{min-height:0}#publicLobby .lobby-footer{margin-top:28px}}
     @media(max-height:640px) and (min-width:761px){#publicLobby .lobby-card{padding-top:20px}#publicLobby .lobby-header{margin-bottom:14px}#publicLobby .ui-title{font-size:32px}
       #publicLobby #lobbyModes .ui-row{min-height:36px}#publicLobby .lobby-summary{min-height:0;margin-top:6px}#publicLobby .lobby-primary{margin-top:16px}}
@@ -541,8 +551,11 @@ const multiplayer = (() => {
   const el = id => document.getElementById(id);
   // What the controller and the arrow keys move through: the controls sheet while it is open, else the whole lobby (the
   // mirrored mode select is skipped: the mode list is its row).
+  // The two sheets over the lobby (More, and Controls opened from it): at most one open, the lobby behind it inert.
+  const SHEETS = { lobbyMoreSheet: ['lobbyMore', 'lobbyMoreClose'], lobbyControls: ['lobbyHelp', 'lobbyControlsClose'] };
+  const openSheet = () => Object.keys(SHEETS).find(id => !el(id).hidden) || null;
   function lobbyControls() {
-    const root = !el('lobbyControls').hidden ? el('lobbyControls') : panel;
+    const root = openSheet() ? el(openSheet()) : panel;
     return [...root.querySelectorAll('button,input,select')].filter(node => !node.disabled && !node.hidden && node.offsetParent
       && !node.classList.contains('ui-mirror'));
   }
@@ -567,9 +580,9 @@ const multiplayer = (() => {
   function updateLobbyPadHint() {
     const pad = usingPad();
     panel.classList.toggle('lobby-pad', pad);
-    const back = !el('lobbyControls').hidden ? 'lobbyControlsClose'
+    const back = openSheet() ? SHEETS[openSheet()][1]
       : ['lobbyResume', 'lobbyGuestResume'].find(id => !el(id).hidden && el(id).offsetParent) || 'lobbyLeave';
-    for (const id of ['lobbyResume', 'lobbyGuestResume', 'lobbyLeave', 'lobbyControlsClose'])
+    for (const id of ['lobbyResume', 'lobbyGuestResume', 'lobbyLeave', 'lobbyControlsClose', 'lobbyMoreClose'])
       el(id).querySelector('.ui-key').textContent = id === back ? pad ? keyLabel('PadB') : 'Esc' : '';
     const hints = el('lobbyPadHint'); hints.textContent = '';
     for (const [key, label] of [[pad ? 'D-pad' : '↑ ↓', 'Move'], [pad ? keyLabel('PadA') : 'Enter', 'Select']]) {
@@ -578,19 +591,26 @@ const multiplayer = (() => {
     }
   }
   events.on('device', updateLobbyPadHint);
-  // The controls sheet: one overlay over the lobby, with its own Close (Esc, or the pad's back button).
-  // While it is open, the lobby behind it takes no clicks.
-  function setLobbyHelp(open) {
-    el('lobbyControls').hidden = !open; el('lobbyHelp').setAttribute('aria-expanded', String(open));
-    for (const node of panel.querySelectorAll('.lobby-header,#lobbyStatus,#lobbyNotice,.lobby-layout,.lobby-footer')) node.inert = open;
+  // A sheet is one overlay over the lobby with its own Close (Esc, or the pad's back button); while one is open, the
+  // lobby behind it takes no clicks. Controls opens from More and closes back into it.
+  function setSheet(id, open) {
+    el(id).hidden = !open; el(SHEETS[id][0]).setAttribute('aria-expanded', String(open));
+    const any = !!openSheet();
+    for (const node of panel.querySelectorAll('.lobby-header,#lobbyStatus,#lobbyNotice,.lobby-layout,.lobby-footer')) node.inert = any;
+  }
+  function closeSheets() { for (const id of Object.keys(SHEETS)) if (!el(id).hidden) setSheet(id, false); }
+  function toggleMore(open = el('lobbyMoreSheet').hidden) {
+    closeSheets(); if (open) setSheet('lobbyMoreSheet', true); updateLobbyPadHint();
+    focusLobbyControl(open ? el('lobbyTutorial') : el('lobbyMore'));
   }
   function toggleLobbyHelp(open = el('lobbyControls').hidden) {
-    setLobbyHelp(open); updateLobbyPadHint();
+    closeSheets(); setSheet(open ? 'lobbyControls' : 'lobbyMoreSheet', true); updateLobbyPadHint();
     focusLobbyControl(open ? el('lobbyControlsClose') : el('lobbyHelp'));
   }
   function lobbyBack() {
     if (summary) { closeRunSummary(); return; }
     if (!el('lobbyControls').hidden) toggleLobbyHelp(false);
+    else if (!el('lobbyMoreSheet').hidden) toggleMore(false);
     else if (active()) hide();
     else leave();
   }
@@ -774,7 +794,7 @@ const multiplayer = (() => {
     if (party.hidden) for (const remote of remotes.values()) remote.label.hidden = true;
   }
   function show() {
-    setLobbyHelp(false);
+    closeSheets();
     lobbyPadDirection = null; lobbyPadTimer = 0;
     panel.classList.remove('hidden');
     el('menu').inert = true; hud.root.inert = true;
@@ -786,7 +806,7 @@ const multiplayer = (() => {
     updateRoster(); overlayVisibility();
     updateLobbyPadHint(); focusLobbyControl(ensureLobbyFocus());
   }
-  function hide() { setLobbyHelp(false); closePanel(); if (active()) Game.resume(); overlayVisibility(); }
+  function hide() { closeSheets(); closePanel(); if (active()) Game.resume(); overlayVisibility(); }
   function active() { return connected && !!session && loaded; }
   function clearRemotes() { for (const r of remotes.values()) { r.body.rig.dispose(); r.label.remove(); } remotes.clear(); }
   function resetStream() { closeRunSummary(false); tracks.clear(); decoder.reset(); latestFrame = null; receivedFrames = 0; playback = null; ready = false; lastPose = 0; deferredStart = null; resetSpectator(); embers = []; rescuer = null; revive.clear(); }
@@ -800,7 +820,7 @@ const multiplayer = (() => {
   }
   function leave(message = '', retry = false) {
     publishPose();
-    setLobbyHelp(false);
+    closeSheets();
     joinAttempt++;
     clearTimeout(reconnectTimer); reconnectTimer = null;
     if (!retry) { reconnectWanted = false; reconnectAttempt = 0; }
@@ -813,7 +833,7 @@ const multiplayer = (() => {
     party.classList.add('hidden'); closePanel(); notice('');
     if (Game.player) Game.clearActors();
     Game.loading = 0; el('loading').classList.remove('show'); Game.showMenu('main');
-    if (message) { show(); el('lobbyStatus').textContent = message; el('lobbyLeave').lastElementChild.textContent = retry ? 'Leave lobby' : 'Back to main menu'; }
+    if (message) { show(); el('lobbyStatus').textContent = message; el('lobbyLeave').lastElementChild.textContent = 'Back'; }
   }
   // A socket to the lobby (the server's, or alone the page's own): hello once open, then every message to receive().
   function attach(next, build) {
@@ -847,7 +867,7 @@ const multiplayer = (() => {
     const attempt = ++joinAttempt;
     starting = true; intentionalClose = false; show(); notice('');
     el('lobbyStatus').textContent = 'Connecting to the public lobby…';
-    el('lobbyLeave').lastElementChild.textContent = 'Leave lobby';
+    el('lobbyLeave').lastElementChild.textContent = 'Back';
     try {
       if (!/^https?:$/.test(location.protocol)) throw new Error('Open the game’s home server link to join the public lobby.');
       const response = await fetch('api/lobby', { cache: 'no-store', signal: AbortSignal.timeout(C.connectTimeout) });
@@ -878,7 +898,7 @@ const multiplayer = (() => {
     el('lobbyRetry').hidden = connected || starting || reconnectWanted;
     el('lobbyRetry').textContent = needsReload ? 'Reload game' : 'Try again';
     el('lobbyPrivate').hidden = connected || starting || needsReload;   // the lobby failed or is being retried: Boss Rush in private instead (Aleix)
-    el('lobbyAlone').hidden = !connected || !!session || solo;   // the lobby answers: Boss Rush alone stays a quiet footer entry, off the title (VISION, 2026-11-21)
+    el('lobbyAlone').hidden = !connected || !!session || solo;   // the lobby answers: Boss Rush alone stays a quiet entry under More, off the title (VISION, 2026-11-21)
     el('lobbyWaiting').hidden = connected && self === leader || !connected;
     el('lobbyCount').textContent = connected ? `${roster.length} / ${capacity}` : '—';
   }
@@ -1362,7 +1382,9 @@ const multiplayer = (() => {
   };
   el('lobbyHelp').onclick = () => toggleLobbyHelp();
   el('lobbyControlsClose').onclick = () => toggleLobbyHelp(false);
-  el('lobbyOptions').onclick = () => { closePanel(); Game.optionsFrom = 'lobby'; Game.showMenu('options'); };
+  el('lobbyMore').onclick = () => toggleMore(true);
+  el('lobbyMoreClose').onclick = () => toggleMore(false);
+  el('lobbyOptions').onclick = () => { closeSheets(); closePanel(); Game.optionsFrom = 'lobby'; Game.showMenu('options'); };
   el('lobbyCollection').onclick = () => crateScreen.collection(null, () => !!session);
   // This browser's active pool (js/progress.js): Boss Rush offers it only those abilities. Sent with hello, and again
   // whenever it changes; the server keeps a change made during a run for the run's end.

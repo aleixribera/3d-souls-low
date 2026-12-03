@@ -69,28 +69,30 @@ Object.assign(Game, {
       adjust: d => { const i = Math.max(0, fights.indexOf(settings.practiceFight)); settings.practiceFight = fights[(i + (d || 1) + fights.length) % fights.length]; } };
     return {
       ...S.screens, ...bossBattle.screens(this), ...(typeof storyRun !== 'undefined' ? storyRun.screens(this) : {}),
-      // The title (the mockups' menu style on js/ui-theme.js): the game's name, the modes as rows, the line of the mode
-      // pointed at, and a footer of quiet entries. Boss Rush's line says who is in the lobby right now (multiplayer.lobby,
-      // asked while the title shows).
-      // One click starts each mode (Aleix 2026-11-15). Boss Rush leads and always tries the public lobby: playing in
-      // private is offered only when the lobby cannot be reached (the lobby screen's button, js/multiplayer.js). Story
-      // asks Continue or New game only when there is a save. Tutorial plays the showcase, then the sparring scene.
+      // The title (PLAN S2b, direction A, "verbs over the world": Sekiro's title menu, Hades' main
+      // menu): the game's name top-left, the lobby's scene behind (js/lobby-scene.js), and four big words low on the
+      // left. Each mode opens its own menu; the rest lives behind More. Boss Rush leads and always tries the public
+      // lobby: playing in private is offered only when the lobby cannot be reached (js/multiplayer.js). Boss Rush's line
+      // says who is in the lobby right now (multiplayer.lobby, asked while the title shows).
       main: { title: 'Combat Arena 3D', sub: '', layout: 'title', focus: 0, items: [
         { ...this.titleLobby(), size: 'mode', lead: true, online: true, name: 'Boss Rush', go: () => sparring.before(() => multiplayer.join()) },
         CONFIG.storyRun.onTitle ? { name: 'Story', size: 'mode', line: 'Boss after boss, each in the place it rules.', go: () => storyRun.open(this, 'main') }   // the Story frame (S4 turns it on)
           : { name: 'Story', size: 'mode', line: S.main[0].line, go: S.main[0].newGame ? () => this.showMenu('storyPick') : S.main[0].go },
-        { name: 'Tutorial (Recommended)', size: 'mode', line: 'Watch a fight, then learn the moves against a sparring partner.', go: () => this.playTutorial() },
         { name: 'Practice', size: 'mode', line: 'Any enemy, boss or level, straight away.', go: () => this.showMenu('practice') },
-        // Abilities (js/crate-screen.js): your level, the crates to open, the abilities you own and which are on. Its line
-        // is redrawn on the way back.
-        ...(typeof crateScreen !== 'undefined' ? [{ name: 'Abilities', size: 'mode', collection: true, line: crateScreen.titleLine(),
-          go: () => crateScreen.collection(() => this.refreshTitleCollection()) }] : []),
-        { name: 'Options', size: 'foot', go: () => { this.optionsFrom = 'main'; this.showMenu('options'); } },
-        { name: 'Controls', size: 'foot', go: () => { this.controlsFrom = 'main'; this.showMenu('controls'); } },
-        { name: 'Changelog', size: 'foot', go: () => this.showMenu('changelog') },
+        { name: 'More', size: 'mode', line: '', go: () => this.showMenu('more') },
         ...(DEV ? [{ name: 'Test Grounds', size: 'foot', go: () => this.showMenu('tests') }] : []),
         ...(update('title') ? [update('title')] : []),
       ] },
+      // The title's More: everything that is not a mode. Options and Controls come back here.
+      more: { title: 'More', layout: 'mode', back: 'main', items: [
+        { name: 'Tutorial', desc: 'Watch a fight, then learn the moves against a sparring partner.', go: () => this.playTutorial() },
+        // Abilities (js/crate-screen.js): your level, the crates to open, the abilities you own and which are on.
+        ...(typeof crateScreen !== 'undefined' ? [{ name: 'Abilities', desc: crateScreen.titleLine(), collection: true,
+          go: () => crateScreen.collection(() => this.showMenu('more', true)) }] : []),
+        { name: 'Options', desc: '', go: () => { this.optionsFrom = 'main'; this.menuHome = 'more'; this.showMenu('options'); } },
+        { name: 'Controls', desc: '', go: () => { this.controlsFrom = 'main'; this.menuHome = 'more'; this.showMenu('controls'); } },
+        { name: 'Changelog', desc: '', go: () => this.showMenu('changelog') },
+        { name: 'Back', desc: '', cue: 'menuBack', go: () => this.showMenu('main') }] },
       storyPick: { title: 'Story', back: 'main', items: [
         { name: 'Continue', desc: S.main[0].line, go: S.main[0].go },
         { name: 'New game', desc: '', go: S.main[0].newGame || (() => {}) },
@@ -105,9 +107,9 @@ Object.assign(Game, {
       sparOffer: { title: 'The new combat', back: 'main', items: [
         { name: 'Spar', desc: 'About a minute. Skip it from the pause menu at any time.', go: () => sparring.start({ back: 'main' }) },
         { name: 'Not now', desc: '', cue: 'menuBack', go: () => this.showMenu('main') }] },
-      changelog: { title: 'Changelog', back: 'main', items: [   // js/data/changelog.js, newest first
+      changelog: { title: 'Changelog', back: 'more', items: [   // js/data/changelog.js, newest first
         ...CHANGELOG.map(c => ({ name: `${c.version}  ·  ${c.title}`, desc: c.text })),
-        { name: 'Back', desc: '', cue: 'menuBack', go: () => this.showMenu('main') }] },
+        { name: 'Back', desc: '', cue: 'menuBack', go: () => this.showMenu('more') }] },
       // Practice: any enemy, boss or level, fighting within two picks. It replaced the 1v1 Arena and the Levels menu.
       practice: { title: 'Practice', back: 'main', items: [
         { name: 'Tutorial', desc: 'The moves, one at a time, against a sparring partner.', go: () => sparring.start({ back: 'practice' }) },
@@ -145,15 +147,15 @@ Object.assign(Game, {
       graphicsLost: { title: 'Graphics stopped', layout: 'pause', overlay: true, items: [{ name: 'Reload', desc: '', go: () => location.reload() }] },
       // Options (the mockups' "Options"): categories on the left, the chosen one's settings beside them (optionsItems).
       options: { title: 'Options', layout: 'options', overlay: this.optionsFrom !== 'main' && this.optionsFrom !== 'lobby',
-        back: this.optionsFrom === 'lobby' ? 'lobby' : this.optionsFrom === 'main' ? 'main' : 'pause', items: options,
+        back: this.optionsFrom === 'lobby' ? 'lobby' : this.optionsFrom === 'main' ? this.menuHome || 'main' : 'pause', items: options,
         focus: Math.max(0, options.findIndex(it => it.size === 'cat' && it.cat === this.optionsCategory)) },
       // Controls (the title's footer and pause): every key the player can change, one row each (choose it, then press the
       // new key; js/input.js bindKey), then the fixed ones for the device used last (showControls draws both).
-      controls: { title: 'Controls', layout: 'controls', overlay: this.controlsFrom === 'pause', back: this.controlsFrom === 'pause' ? 'pause' : 'main',
+      controls: { title: 'Controls', layout: 'controls', overlay: this.controlsFrom === 'pause', back: this.controlsFrom === 'pause' ? 'pause' : this.menuHome || 'main',
         focus: usingPad() ? BIND_SLOTS.length + 1 : 0,   // a pad's buttons stay put (its rows only show them): it starts on Back
         items: [...BIND_SLOTS.map(s => ({ name: s.name, note: s.desc || '', size: 'bind', kind: 'bind', slot: s.id, go: () => this.rebind(s.id) })),
           { name: 'Reset keys', size: 'foot', desc: '', go: () => { this.rebinding = null; resetBindings(); events.emit('device', { device: input.device }); } },
-          { name: 'Back', desc: '', cue: 'menuBack', go: () => this.showMenu(this.controlsFrom === 'pause' ? 'pause' : 'main') }] },
+          { name: 'Back', desc: '', cue: 'menuBack', go: () => this.showMenu(this.controlsFrom === 'pause' ? 'pause' : this.menuHome || 'main') }] },
     };
   },
   // Options' entries. A setting's `kind` is its control: 'toggle' (Off/On), 'cycle' (‹ value ›), 'slider' (`min`..`max`
@@ -164,7 +166,7 @@ Object.assign(Game, {
       adjust: d => { settings[key] = d ? d > 0 : !on(settings[key]); } });   // left is Off, right is On, Enter flips
     const slider = (cat, name, key, min, max, desc) => ({ size: 'set', cat, name, kind: 'slider', value: settings[key], min, max, desc,
       adjust: d => { settings[key] = clamp(Math.round(Number(settings[key])) + d, min, max); } });
-    const back = this.optionsFrom === 'lobby' ? 'lobby' : this.optionsFrom === 'main' ? 'main' : 'pause';
+    const back = this.optionsFrom === 'lobby' ? 'lobby' : this.optionsFrom === 'main' ? this.menuHome || 'main' : 'pause';
     return [
       ...[['game', 'Game'], ['camera', 'Camera'], ['graphics', 'Graphics'], ['sound', 'Sound']].map(([cat, name]) => ({ size: 'cat', cat, name, desc: '',
         go: () => { this.chooseCategory(cat); this.select(this.menuItems.findIndex(it => it.size === 'set' && it.cat === cat)); } })),
@@ -219,11 +221,6 @@ Object.assign(Game, {
     const spar = () => { if (!started) { started = true; sparring.start({ back: 'main' }); } };
     if (typeof showcase === 'undefined' || !showcase.play({ toMenu: false, onEnd: spar })) spar();
   },
-  refreshTitleCollection() {
-    if (this.screen !== 'main' || this.mode !== 'menu') return;
-    const it = (this.menuItems || []).find(x => x.collection);
-    if (it) { it.line = crateScreen.titleLine(); this.chooseMode(this.titleMode); }
-  },
   // The title's mode under the pointer or the keys: the line under the rows describes it.
   chooseMode(i) {
     const it = (this.menuItems || [])[i];
@@ -240,6 +237,7 @@ Object.assign(Game, {
   showMenu(screen, keepSelection) {
     if (screen === 'lobby') { multiplayer.show(); return; }
     if (screen === 'practice' || screen === 'practiceGroup') this.practiceAdding = false;   // Esc from a list being added from
+    if (screen === 'main') this.menuHome = 'main';   // Options and Controls opened from the title's More return there
     if (screen === 'main') { this.story = false; story.load(); if (typeof storyRun !== 'undefined') storyRun.end(); }   // the title ends any story session (saved on the way out)
     const s = this.screens()[screen], list = $('menuList');
     const inGame = screen === 'pause' || (screen === 'graphicsLost' && this.graphicsInGame) || (screen === 'options' && this.optionsFrom !== 'main' && (this.optionsFrom !== 'lobby' || multiplayer.active()))
@@ -256,6 +254,7 @@ Object.assign(Game, {
     menu.classList.toggle('pause-menu', layout === 'pause');
     menu.classList.toggle('options-menu', layout === 'options');
     menu.classList.toggle('controls-menu', layout === 'controls');
+    menu.classList.toggle('mode-menu', layout === 'mode');   // a mode's own menu (the Story menu): its primary action heads the low column
     menu.classList.toggle('still', reducedMotion());
     menu.classList.toggle('story-menu', screen === 'story');
     menu.classList.toggle('boss-team-menu', screen === 'bossBattle');
@@ -274,11 +273,10 @@ Object.assign(Game, {
       const b = document.createElement('button'), at = this.itemPlace(it);
       b.type = 'button';
       if (title ? it.size === 'mode' || it.desc : at !== 'foot') b.setAttribute('aria-describedby', 'menuDesc');
-      b.className = title ? it.lead ? 'title-mode title-lead ui-primary' : titleClass[it.size] : at === 'foot' ? 'ui-text-button' + (this.isBackItem(it) ? ' menu-back' : '')
-        : 'menuBtn ui-row' + (it.size === 'set' || it.size === 'bind' ? ' setting' : '') + (it.size ? ` ${it.size}` : '');
+      b.className = title ? it.lead ? 'title-mode title-lead ui-row' : titleClass[it.size] : at === 'foot' ? 'ui-text-button' + (this.isBackItem(it) ? ' menu-back' : '')
+        : it.primary ? 'menuBtn ui-primary' : 'menuBtn ui-row' + (it.size === 'set' || it.size === 'bind' ? ' setting' : '') + (it.size ? ` ${it.size}` : '');
       b.innerHTML = '<span class="n"></span>';
       if (it.note) { const note = document.createElement('span'); note.className = 'note'; note.textContent = it.note; b.appendChild(note); }
-      if (title && it.lead) { const key = document.createElement('span'); key.className = 'ui-key'; key.setAttribute('aria-hidden', 'true'); b.appendChild(key); }
       if (!title && this.isBackItem(it)) { const key = document.createElement('span'); key.className = 'ui-key'; key.setAttribute('aria-hidden', 'true'); b.prepend(key); }
       if (it.kind) b.appendChild(this.menuControl(it, i));
       if (it.size === 'cat') b.setAttribute('aria-pressed', 'false');
