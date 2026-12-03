@@ -1,141 +1,220 @@
 # STORY: The Stolen Stars
 
-The Story mode's story, rewritten from zero (PLAN S1, 2026-12-03). Aleix gave the story to the loop; `VISION.md`
-binds it: combat and bosses first, the story secondary and never forced, told the way an action anime tells it. The
-old Story (the Gaoler King, Ysolde, Thrale, the bonfires) is a failed draft, in git history only
-(`git show 5391d50:STORY.md`). The levels it built keep their places and bosses as raw material, nothing more.
+The Story mode's story, rewritten to the pirate world (PLAN S4a, pass 221, 2026-12-03). `VISION.md` binds it: islands
+and pirates, the Souls gameplay without the Souls look, combat and bosses first, the story secondary and never forced,
+told the way an action anime tells it. The castle draft before this is in git history (`git show 13bdb5b:STORY.md`);
+its fights carry over, its places and looks don't.
 
-What this file holds: the premise in a breath, the player, the 14 villains (their places, personalities and fights),
-which ones are met early and how, and the order of the levels with the bot runs behind it. The Captain's level on
-paper: `docs/story/storyboard.md`. Its looks: `docs/story/looks.jpg`.
+What this file holds: the premise, the player, the 14 villains (who they are now, their island and crew, what their
+fight keeps), who is met early, and the order. The look of all of it (colour, surface, palettes) waits on Aleix's style
+pick (PLAN "The look is Aleix's pick"); what is here is style-free: who, where, size, silhouette, weapon.
+
+Directions: 2-3 per character, named in each entry below. Sculpted figures of them are in progress (branch
+`wip/pass-221`, `tools/blender/world_figures.py`): the player's and the Captain's exist but don't yet meet VISION
+"Exceptional models" (a fresh reviewer, pass 221: smooth, but capsule limbs and balloon torsos, no real anatomy or
+cloth folds). No direction is picked: the pick is judged once the style is known and the figures meet the bar.
 
 ## How it is told
 
-- **In scenes, short and loud.** A villain's entrance, an ambush, a taunt: 4 to 8 seconds, a moving camera,
-  skippable after the first viewing, control back the instant it ends. Nothing longer, no text screens, no lore to
-  read. A villain says one or two lines, in their own voice.
-- **The fight says the rest.** Each villain's moveset is their personality: the Captain grabs, the Bell Warden hates
-  noise, the King's Blade answers you the way you answer him. A player who skips every scene still knows who they
-  fought.
-- **Some of it is funny.** Villains have big personalities and their crews can be absurd (VISION: "some absurd and
-  comic to break the seriousness"). The tone is an action anime's: high stakes, big gestures, a joke between fights.
-- **One thing changes in the world:** the sky. It is black when the game starts. Each villain beaten puts a star
-  back; the next level's sky has one more. By the last door the sky is full, but for one.
+- **In scenes, short and loud.** An entrance, an ambush, a taunt: 4 to 8 seconds, a moving camera, skippable after
+  the first viewing, control back the instant it ends. No text screens, no lore to read. A villain says one or two
+  lines in their own voice.
+- **The fight says the rest.** Each villain's moveset is their personality. A player who skips every scene still knows
+  who they fought.
+- **Some of it is funny.** Big personalities, absurd crews, a joke between fights, high stakes around them.
+- **The sky is the map.** Sailors steer by the stars, and the stars are gone: nobody can sail past sight of their own
+  island. Each villain beaten puts a star back, and the chart at your helm lights the islands it now reaches.
 
 ## The premise
 
-One night the sky went out. Gemini, the watcher of Neon High, a glass observatory above the clouds, pulled the stars
-down and set each in a crystal prism. She gave thirteen of them away, each to someone who wanted something badly
-enough to rule a place for it: a pirate who wanted everything that shines, a king who wanted never to die, a dead
-king who wanted his throne back, two sisters who wanted the same castle. With a star in hand each became the villain
-of their place. Why Gemini did it is the one question the story keeps; she answers it at the end, in her own fight.
+One night the sky went out. Gemini, the Lightkeeper of Starspire, the lighthouse above the clouds, pulled the stars
+down and set each in a crystal prism. She gave thirteen away, each to someone who wanted something badly enough to rule
+an island for it: a raider who wanted everything that shines, a governor who wanted to be gold, an old king who wanted
+never to die, two sisters who wanted the same suit. With a star in hand each became the villain of their island, and
+the sea went dark between them. Why Gemini did it is the one question the story keeps; she answers it in her fight.
+
+Call: the stars stay (they were the old draft's best idea) but now mean navigation, so the ship's chart (VISION: "a
+chart of the islands in reach") is the story's progress bar. Override: if the ship's chart should show every island
+from the start.
 
 ## The player
 
-A wanderer: red scarf, round shield, a sword, few words. Corvel, a river town of bells, is the nearest thing to home
-they have. The game starts the night Corvel burns. No name, no backstory on screen, no levelling: what grows is the
-player's skill and two or three Story abilities won from bosses (PLAN S6).
+**The young pirate.** A kid with a cutlass, a buckler and a boat, captain of a crew of one (friends who join are the
+crew). Few words, big grin, no name on screen. Home is a fishing rock in sight of Corvel; the game starts the night
+Corvel burns across the water (level 0, the tutorial island, S4c). What grows is skill and two or three Story
+abilities won from bosses (S6). Directions: bandana kid / dad's coat / deckhand. Every direction
+keeps the round buckler, since parry is the player's verb.
 
 ## The villains
 
-Fourteen, one level each (VISION: "one level per boss", Gemini included; Hale and Harrow are one villain in two
-bodies). Each line: the place, who they are, how the fight shows it. Places marked *new* have no level in the game
-yet; the others reuse a place the old Story built, rebuilt to S4's bar when their turn comes.
+Fourteen, one island each (Hale and Harrow are one villain in two bodies). Not every island is a pirate island:
+pirate crews turn up across the world, but each island has its own people and its own style, built around its boss.
+The fights stay; attacks and animations change only where the new look needs it (noted per boss).
 
-| # | Villain | Place | Who they are |
-|---|---|---|---|
-| 1 | **The Pillager Captain** | Corvel, burning | A loud, greedy raider who burns what he can't carry. Took Corvel's star off its bell tower. Laughs while he fights; his hook drags you in to be chopped, and at half he sets his bill alight and fills the square with fire. |
-| 2 | **The Antlered Hunger** | The Church in the Pass | A starving stag that ate its star and is still hungry. Silent, curious: every move of its own you escape, it learns, and the next one comes built to catch you. Break its guard and it forgets them all. |
-| 3 | **The Giant Skeleton** | The Long Hall, a gaol | A prison's dead stood up as one giant. Collects prisoners: its left hand is a cell that closes on you and lifts you to its face. Childlike about it, proud of its collection. |
-| 4 | **The Bell Warden** | The Tower Bell, above the clouds | A bellkeeper cast in bronze who can't stand noise. Every blow you land makes him hum louder until he tolls it all back at once. Two or three blows and away. Shushes the player. |
-| 5 | **The King's Blade** | The Still Mere, a frozen lake | The rival. A swordsman with a round shield who fights exactly as the player does: waits behind the shield and answers. Wants the one opponent who can beat him, and doesn't think it's you yet. |
-| 6 | **Old Ostrey, the Porter** | The Windward Moor gate | A grumpy toll-keeper who charges for everything, breathing included. His star burns in his lantern; hurt enough, he opens it and fights with the fire. |
-| 7 | **The Regent Hollis** | Aurel, the Gilded City | Gracious, vain and cruel. Gilds everything he owns, his cuts included: each one hangs in the air as gold leaf and cuts again a beat later. Bows while it falls. |
-| 8 | **Aldric, the Gaoler King** | The Final Castle | A king terrified of dying, who traded for the star that mends him. Every wound you open closes unless you keep at him. A soldier still: greed gets you shouldered off. |
-| 9 | **The Kindling Tree** | The Ember Root, *new* | A burning tree that never walks: it reaches you through the floor, roots running after you. At 60 % it tears itself out and comes for you on fire. |
-| 10 | **Oswin, the First Crown** | The Grave Court, *new* | A long-dead king who climbed out from under his own throne and wants it back. Pompous, shouts "Long live the king!", cracks the floor with every stamp until the cracks stand up as walls of fire. |
-| 11 | **Mother Agathe** | The Torn Abbey, in the storm | An abbess with a great hook who holds on and never lets go. At half the storm comes at her back and lightning falls where you stand. |
-| 12 | **The Ringer** | The Night Gaol, among the stars | A bell-ringer's daughter chained inside a ring for ringing without leave. Her chain broke long ago and she hasn't noticed: she fights inside its circle, until at half she steps over the line for the first time. |
-| 13 | **Hale and Harrow** | Saltgrave, a sea fortress | Twin sisters who split one suit of armour and bicker in the middle of the fight. Hale has the top half and the axe, Harrow the bottom half and the boots; their blows set each other up. When one falls the other puts on the whole suit. |
-| 14 | **Gemini, Neon High** | Neon High, the glass observatory, *new* | The one who stole the sky. Poised, amused, always watching. Plants crystal prisms round the arena and fires them all at once; past half she opens an eclipse and blinks through silver mist. |
+### 1. Captain Brann, the Pillager: Corvel, the harbour town
+- **Who:** a loud, greedy raider who burns what he can't carry. Took Corvel's star off its bell tower. Laughs while he
+  fights.
+- **Island:** Corvel, a harbour town of bells, stacked plaster houses round a horseshoe bay, quays, cranes, a bell
+  tower over the square (Aleix: "like pirate town from blox fruits"). Burning the night you arrive; his ship burns in
+  the harbour. His arena: the market square before the harbour gate.
+- **Crew:** Torchboys (comic arsonists who set their own trousers alight), the Pillager Brute (a door for a shield,
+  smashes through his own crew), Roof Rats (sling-throwers on the roofs). Pass 212's models, refitted to the island.
+- **Fight kept:** the hook drags you in to be chopped; the boarding bill cleaves; at half he lights it. Directions:
+  bonfire belly / lanky torch / powder keg, all with the hook hand and the bill.
+
+### 2. The Antlered Hunger: Mosshorn, the jungle island
+- **Who:** a starving stag the size of a house that ate its star and is still hungry. Silent and curious: every move
+  you escape it learns. Not a pirate: pirates are what it eats (their hats hang on its antlers).
+- **Island:** a jungle of giant mushrooms and roots over a drowned temple, shipwrecks in the trees from crews that
+  came for the star. Arena: a clearing ringed by roots, the ground bones and hats.
+- **Crew:** none of its own; the island's absurd fauna (puffed frogs that bounce, crab-hermits wearing barrels) and a
+  pirate crew that came for the star and is losing.
+- **Fight kept:** claw rake, antler hook, rearing pound, antler charge, and its learning. Directions: moss stag /
+  starved moose / shell-back.
+
+### 3. Big Bertil, the Gaoler: Hook Rock, the prison island
+- **Who:** a giant gaoler of the navy's prison rock, childlike and proud of his collection of prisoners. Carries them
+  in a cage on his left hand. Was the Giant Skeleton; no undead in this world.
+- **Island:** a whitewashed prison fortress on a sea stack, walkways and cell blocks round a lighthouse, the cells
+  open now and the prisoners loose in it. Arena: the exercise yard.
+- **Crew:** prisoners in stripes who fight anyone (each other first), and small navy warders hopelessly outnumbered.
+- **Fight kept:** the cage-hand grab that lifts you to his face; the club (a giant key now). Directions: gentle
+  gaoler / walking prison / giant boy.
+
+### 4. The Bell Warden: Hushfall, the silent monastery
+- **Who:** a monk who keeps one great bronze bell and can't stand noise. Shushes the player. Not a pirate.
+- **Island:** a monastery on sea pillars linked by rope bridges, bells hung everywhere and wrapped so they can't ring.
+  Arena: the bell court on the highest pillar.
+- **Crew:** novice monks sworn to silence (they mime their threats), and their temple dogs.
+- **Fight kept:** every blow you land makes him hum louder until he tolls it all back at once; two or three blows
+  and away. Directions: bronze monk / bell-head / thin ascetic.
+
+### 5. The King's Blade: Frostgate, the navy's winter fortress
+- **Who:** the rival, the navy's best swordsman. Sword and round shield, waits and answers, exactly as you do. Wants
+  the one opponent who can beat him, and doesn't think it's you yet.
+- **Island:** a navy fortress on an ice island, a frozen harbour with ships locked in the ice. Arena: the frozen
+  parade ground.
+- **Crew:** marines in drill, comic in their discipline (they fall in step even mid-fight).
+- **Fight kept:** all of it. Directions: navy ace / bounty hunter / young lieutenant.
+
+### 6. Old Ostrey, the Harbourmaster: Gust Strait, the toll town
+- **Who:** a grumpy toll-keeper who charges for everything, breathing included. His star burns in his lantern; hurt
+  enough, he opens it and fights with the fire.
+- **Island:** a town of windmills on stilts across a windy strait, locks and toll gates on every canal. Arena: the
+  great lock gate, the wind changing across it.
+- **Crew:** toll clerks with ledgers and rubber stamps; customs men on stilts.
+- **Fight kept:** the iron bar, the lantern's fire at half. Directions: harbourmaster / toll troll / windmill porter
+ .
+
+### 7. Hollis, the Gilded Governor: Aurel, the golden port
+- **Who:** gracious, vain and cruel. Gilds everything he owns, his cuts included: each one hangs in the air as gold
+  leaf and cuts again a beat later. Bows while it falls.
+- **Island:** a domed trade port in the desert, markets, minarets, everything gilded that holds still. Arena: the
+  governor's courtyard of fountains.
+- **Crew:** gilded guards (they creak), merchants who throw coins, a pirate crew in his pay.
+- **Fight kept:** the gold-leaf delayed cuts. Directions: gilded sultan / peacock governor / gilded man
+ .
+
+### 8. Aldric, the Wreck King: the Wreck Throne
+- **Who:** an old pirate king terrified of dying, who traded for the star that mends him. Every wound you open closes
+  unless you keep at him. A fighter still: greed gets you shouldered off.
+- **Island:** a palace built of stacked shipwrecks in a ship graveyard, hulls for halls, masts for towers. Arena: the
+  throne deck at the top of the stack.
+- **Crew:** his old crew, as old as he is and still boarding (one has a walking frame).
+- **Fight kept:** the mending, the great cutlass, the shoulder charge. Directions: patchwork king / figurehead king /
+  old admiral (B is BACKLOG's "board-like cape").
+
+### 9. The Kindling Tree: Ember Isle, the volcano
+- **Who:** a burning tree on a volcano, older than anyone on the sea. Never walks: it reaches you through the floor.
+  At 60 % it tears itself out and comes for you on fire.
+- **Island:** a volcano with hot springs and fern terraces, a village of fire-walkers on its slope. Arena: the crater
+  rim round the tree.
+- **Crew:** fire-walkers who worship it; ember sprites from its leaves.
+- **Fight kept:** roots through the floor, the uprooting. Directions: ember banyan / coal palm / lava baobab
+ .
+
+### 10. Oswin, the Carnival King: Confetti Key
+- **Who:** a deposed king who crowned himself again on the island that throws the biggest carnival on the sea.
+  Pompous, shouts "Long live the king!", and every stamp cracks the parade floor until the cracks stand up as walls of
+  fireworks. Was the First Crown, a dead king; no undead in this world.
+- **Island:** a carnival town of floats, stilt-walkers and paper giants, the parade that never ends. Arena: the
+  parade stage.
+- **Crew:** drummers, masked dancers, a marching band that plays his entrance every time.
+- **Fight changed:** walls of fire become walls of fireworks (same hitboxes). Directions: parade king / ringmaster
+  king / stilt king.
+
+### 11. Mother Agathe: Stormhold, the whaling village
+- **Who:** the matriarch of a whaling island in an endless storm, with a great gaff hook. Holds on and never lets go.
+  At half the storm comes at her back and lightning falls where you stand.
+- **Island:** a fishing village of steep-roofed houses on stilts, drying racks, a lighthouse in the rain. Arena: the
+  flensing deck at the end of the pier.
+- **Crew:** her sons, the whalers, enormous and well-mannered (the Rending Brother is the eldest).
+- **Fight kept:** the hook and haul, the storm at half. Directions: whaling matron / storm abbess / harpoon granny
+ .
+
+### 12. The Ringer: Bellbrawl, the fighting island
+- **Who:** a ring fighter chained inside the ring for ringing the bell without leave. Her chain broke long ago and she
+  hasn't noticed: she fights inside its circle until, at half, she steps over the ropes for the first time.
+- **Island:** a tournament island of moored junks and lantern streets, a ring on every deck. Arena: the champion's
+  ring, its bell overhead.
+- **Crew:** challengers waiting their turn, a referee who keeps getting knocked out.
+- **Fight kept:** the chain, the ring, the step over at half. Directions: ring champion / chained bell-girl / iron hoop
+ .
+
+### 13. Hale and Harrow: Brassdeep, the salvage island
+- **Who:** twin sisters who split one diving suit and bicker mid-fight. Hale has the helmet and the axe, Harrow the
+  lead boots. When one falls the other puts on the whole suit.
+- **Island:** a salvage town on pontoons and diving bells over a sunken city, cranes hauling up wrecks. Arena: the
+  great diving bell's deck.
+- **Crew:** salvage divers in mismatched suits, a crane crew that drops things.
+- **Fight kept:** the pair's blows set each other up; the survivor in the full suit. Directions: split suit / stacked /
+  twin divers.
+
+### 14. Gemini, the Lightkeeper: Starspire
+- **Who:** the one who stole the sky. Poised, amused, always watching. Plants crystal prisms round the arena and fires
+  them all at once; past half she opens an eclipse and blinks through silver mist.
+- **Island:** a lighthouse and observatory on the highest island, above the clouds, the stars kept in its lens.
+  Arena: the lamp room's gallery.
+- **Crew:** none; her prisms and her reflections.
+- **Fight kept:** the prisms, the eclipse. Directions: lightkeeper / two faces / astronomer.
 
 ## Met early
 
-The key villains are met early, in a scene that makes the player want to go and beat them (VISION).
-
-- **Gemini**, at the end of the first level: when the Captain falls, Corvel's star lifts off his bill and stops in her
-  hand on the gate tower. "One down. Twelve to go, and then me. I'll keep this one warm." She keeps Corvel's star to
-  the end: the player's reason to climb.
-- **The King's Blade**, at the start of the second level, whichever door: he is already there, standing over the
-  level's first crew, all of them down. He turns, crosses blades with the player once (a single parry, scripted, the
-  shield ringing), nods, and leaves. "Not yet." He is fought in the third tier, when the doors offer him.
-- **The Pillager Captain** meets the player in the first scene of the game (`docs/story/storyboard.md` panel 01).
-- The others are found and beaten in their own level, as most villains in a long anime are; their scene is their
-  entrance in their arena.
+- **Gemini**, at the end of the first level: when Brann falls, Corvel's star lifts off his bill and stops in her hand
+  on the bell tower. "One down. Twelve to go, and then me." She keeps it to the end: the reason to sail on.
+- **The King's Blade**, at the start of the second island, whichever it is: he stands over its first crew, all of them
+  down, crosses blades with you once (a scripted parry), nods and leaves. "Not yet."
+- **Captain Brann** in the first scene of the game, across the water from your home rock (level 0).
+- The others are found and beaten on their own island, as most villains in a long anime are.
 
 ## The order
 
-The player picks the next boss in the world, at the end of the level just finished (VISION): the level ends at doors,
-each marked with who waits behind it. So the order is a set of **tiers**: each level's doors offer the unbeaten
-villains of the lowest tier left, and a tier opens when the one before it is cleared. Within a tier the player
-chooses; across tiers it gets harder. On top of the tiers, the Story road (`CONFIG.story.road`) scales the bosses by
-how many levels the player has cleared, not by which ones, so the level-by-level climb holds whatever door is taken.
+The player picks the next island at the helm, from the chart of islands in reach. The order is a set of **tiers**:
+the chart offers the unbeaten islands of the lowest tier left; a tier opens when the one before is cleared. Within a
+tier the player chooses; across tiers it gets harder. The Story road (`CONFIG.story.road`) scales bosses by how many
+islands are cleared, not which. Measured in pass 199 (`tools/rush-curve.cjs bosses`; the table is in
+`git show 13bdb5b:STORY.md`), refit per island by S5's `tools/story-curve.cjs` pass.
 
-| Tier | Villains | Why here |
+| Tier | Islands | Why here |
 |---|---|---|
-| 1 | The Pillager Captain | The easiest fight measured (no falls in 36, least damage taken), a clear teacher (parry the cuts, roll the cleave, step out of fires), and the most readable villain to open on. |
-| 2 | The Antlered Hunger, the Giant Skeleton, the Bell Warden | The next easiest; each teaches one thing (escape well, break a grab, strike and leave). |
-| 3 | The King's Blade, Old Ostrey, the Regent Hollis | Middle of the field. The King's Blade measures as easy as the Bell Warden (the bot waits him out), but he is the rival: he comes when the player can answer him, and the road's scaling makes him the harder fight there. |
-| 4 | Aldric, the Kindling Tree, Oswin | Falls rise to 1 in 6 to 1 in 4 for a new player; the floor itself starts to fight (seams, roots). |
-| 5 | Mother Agathe, the Ringer, Hale and Harrow | The hardest measured: a new player falls in a quarter to a third of fights; the sisters together, as written, beat the new-player bot 3 times in 4. |
-| 6 | Gemini | The finale, by the story. Measured alone she sits mid-field (bot falls 1 in 18, but the second-most damage taken); as the last fight she gets the road's full scaling and her S5 level adds a third phase. Her S5 check proves she is the hardest fight of the Story. |
+| 1 | Corvel (Brann) | The easiest fight measured and the clearest teacher. |
+| 2 | Mosshorn, Hook Rock, Hushfall | Next easiest; each teaches one thing (escape well, break a grab, strike and leave). |
+| 3 | Frostgate, Gust Strait, Aurel | Mid-field; the rival comes when the player can answer him. |
+| 4 | Wreck Throne, Ember Isle, Confetti Key | Falls rise; the floor starts to fight. |
+| 5 | Stormhold, Bellbrawl, Brassdeep | The hardest measured; the sisters together the hardest of all. |
+| 6 | Starspire (Gemini) | The finale; her S5 check proves her the hardest fight of the Story. |
 
-**How it was measured** (pass 199, `tools/rush-curve.cjs bosses`, each boss alone at the start of a run, no
-abilities): the default bot, a friend new to the genre, 36 fights per boss (12, then 24); the skilled bot (fitted to
-Aleix's replay) 8 per boss; the pair with `BASE=1 ONLY=hale tools/story-curve.cjs 16`. Ranked by falls, then damage
-taken (the new-player bot won almost every fight, so falls alone barely separate them):
+## Waits on the style pick
 
-| Boss | New player: falls a fight | Damage taken | Skilled: wins |
-|---|---|---|---|
-| Pillager Captain | 0.00 | 33 | 8/8 |
-| Antlered Hunger | 0.00 | 36 | 7/8 |
-| Giant Skeleton | 0.08 | 48 | 8/8 |
-| Bell Warden | 0.11 | 54 | 8/8 |
-| King's Blade | 0.06 | 51 | 8/8 |
-| Old Ostrey | 0.11 | 58 | 8/8 |
-| Regent Hollis | 0.11 | 66 | 8/8 |
-| Gemini | 0.06 | 83 | 7/8 |
-| Aldric | 0.22 | 65 | 8/8 |
-| Kindling Tree | 0.17 | 71 | 7/8 |
-| Oswin | 0.25 | 87 | 8/8 |
-| Mother Agathe | 0.25 | 89 | 8/8 |
-| The Ringer | 0.33 | 95 | 8/8 |
-| Hale and Harrow, together | 0.75 | (16 fights, 4 flasks) | not run |
-
-Laid out in tier order, 5 % of pairs of villains are out of order by this measure (the old chapter order put the
-Captain third and the Giant first). The numbers are today's bosses: each level's S5 pass refits its boss with
-`tools/story-curve.cjs` to the plan's tries (a new player 2-4 early, 3-6 late; skilled 1-2 early, 2-3 late), and the
-tiers move if a refit changes the ranking.
-
-## The first level: Corvel, burning
-
-The Pillager Captain's level, on paper: `docs/story/storyboard.md` (eleven panels, `docs/story/storyboard.jpg`).
-Five rooms and an ambush through the burning town, up to his square before the gate; Gemini on the gate tower; the
-result; three doors to the second tier.
-
-His crew, made for this combat (S4 builds them as Blender models):
-- **Torchboys:** small, fast, comic arsonists. Parry one and his own torch sets his trousers alight; he runs off
-  screaming, into his friends.
-- **The Pillager Brute:** a wall of a man with a door for a shield. The ambush: he smashes through his own Torchboys
-  to get at you.
-- **Roof Rats:** sling-throwers on the ridges, who flee along the roof when you close in.
+- Each island's palette and references, the pick between directions (three fresh judges, 2 of 3, on sculpted
+  figures in the picked style), and the 15 images in `docs/story/world/` (the picked look, a line each).
 
 ## Names
 
 | Thing | Name |
 |---|---|
 | The story | The Stolen Stars |
-| The player | the wanderer (never named on screen) |
-| The first town | Corvel, a river town of bells |
-| The thief of the sky | Gemini, the watcher of Neon High |
+| The player | the young pirate (never named on screen) |
+| The first town | Corvel, a harbour town of bells |
+| The thief of the sky | Gemini, the Lightkeeper of Starspire |
 | What she handed out | the stars, each set in a crystal prism |
