@@ -90,7 +90,9 @@ class Rig {
   }
   walk(phase, amount) {
     const s = Math.sin(phase) * amount;
-    this.legL.rotation.x = s; this.legR.rotation.x = -s; this.armL.rotation.x = -0.1 - s * 0.6;
+    // (pass 243) a model whose resting posture raises the left arm (Brann's hook by his shoulder) keeps it raised, swinging a little
+    const held = this.armLRest;
+    this.legL.rotation.x = s; this.legR.rotation.x = -s; this.armL.rotation.x = held == null ? -0.1 - s * 0.6 : held - s * 0.15;
     // Knee lifts on the leg that is swinging through.
     const lift = Math.sin(phase - 1.2) * amount * 1.4;
     this.kneeL.rotation.x = Math.max(0, lift); this.kneeR.rotation.x = Math.max(0, -lift);
@@ -182,7 +184,10 @@ class Rig {
   holdHaft(w) {
     this.weapon.position.copy(this.gripWrist);
     if (!(w > 0.001)) return;
-    const T = HAFT_TMP, G = this.grip, H = this.haftNow, gw = this.gripW * w;
+    // (pass 243, the weapon probe: the left hand was still 0.4 m off the haft when its hold passed half) the hand reaches
+    // the haft by the time the hold is half on, and leaves it only in the hold's last half
+    const g2 = Math.min(1, 2 * this.gripW * w);
+    const T = HAFT_TMP, G = this.grip, H = this.haftNow, gw = g2 * g2 * (3 - 2 * g2);
     this.root.updateMatrixWorld(true);
     const me = this.chest.matrixWorld.elements, heading = Math.atan2(me[8], me[10]);   // where the chest faces
     T.eu.set(H[0], heading + H[1], H[2], 'YXZ'); T.qh.setFromEuler(T.eu);             // the haft in the world

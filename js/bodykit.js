@@ -1536,6 +1536,34 @@ const KIT = (() => {
         got.forEach(([b, w], j) => { si[i * 4 + 1 + j] = index[b]; sw[i * 4 + 1 + j] = w * k; });
       }
     }
+    // (pass 239, opt-in) `skirt: { from, to, take, width }`: a long robe on the spin bone moves as cloth over the legs, not
+    // as one cone that tips with the hips while the knees break through its front. A spin vertex below `from` (m, at rest)
+    // follows the legs more the lower it hangs, `take` of it at the hem's height `to`, the shins below the knees; its side's
+    // leg alone, both alike across the middle (`width` m either side of x = 0), so a stride spreads the hem between them.
+    const skirt = M.skirt || null;
+    function skirtWeights(pos, si, sw) {
+      const v = new V3(), kneeY = pivot ? pivot.kneeL.y : new V3().setFromMatrixPosition(bind.kneeL).y, got = [];
+      const ease = t => t * t * (3 - 2 * t);
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i);
+        if (v.y >= skirt.from) continue;
+        const d = Math.min(1, (skirt.from - v.y) / (skirt.from - skirt.to)), L = skirt.take * ease(d);
+        const sL = ease(Math.min(1, Math.max(0, 0.5 + v.x / (2 * skirt.width)))), k = 0.75 * Math.min(1, Math.max(0, (kneeY - v.y) / (kneeY - skirt.to)));
+        // the weights it had (its own bone, and softJoints' share across the waist and hips) keep 1 - L, so there is no
+        // seam at `from`; the legs take L, each side's thigh and shin
+        got.length = 0;
+        const add = (b, w) => { if (!(w > 0)) return; const g = got.find(q => q[0] === b); if (g) g[1] += w; else got.push([b, w]); };
+        for (let j = 0; j < 4; j++) add(spec[si[i * 4 + j]].name, sw[i * 4 + j] * (1 - L));
+        add('legL', L * sL * (1 - k)); add('kneeL', L * sL * k); add('legR', L * (1 - sL) * (1 - k)); add('kneeR', L * (1 - sL) * k);
+        while (got.length > 4) {   // five or more: the least folds into its partner (a shin into its thigh, a thigh into its shin, else the most), never dropped
+          got.sort((a, b) => b[1] - a[1]); const [b, w] = got.pop(), side = b.slice(-1);
+          const into = /^(leg|knee)[LR]$/.test(b) && got.find(q => q[0] === (b.startsWith('leg') ? 'knee' : 'leg') + side) || got[0];
+          into[1] += w;
+        }
+        const sum = got.reduce((a, g) => a + g[1], 0);
+        for (let j = 0; j < 4; j++) { si[i * 4 + j] = j < got.length ? index[got[j][0]] : 0; sw[i * 4 + j] = j < got.length ? got[j][1] / sum : 0; }
+      }
+    }
     // The weapon's pieces merge apart from the body's, even where they share a material slot, so the weapon gets its
     // own material: its wind-up glow and hit flash light the weapon only, never the armour.
     const push = (bone, slot, geo, weapon = false) => {
@@ -1545,6 +1573,7 @@ const KIT = (() => {
       const n = geo.attributes.position.count, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
       for (let i = 0; i < n; i++) { si[i * 4] = index[bone]; sw[i * 4] = 1; }
       if (soft && !weapon) softWeights(bone, geo.attributes.position, si, sw);
+      if (skirt && bone === 'spin') skirtWeights(geo.attributes.position, si, sw);
       geo.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
       const key = weapon ? 'weapon:' + slot : slot;
       (groups.get(key) || groups.set(key, { slot, weapon, list: [] }).get(key)).list.push(geo);
@@ -1591,8 +1620,12 @@ const KIT = (() => {
       bad('tellsGrow must be true, on a model with tells.');   // pass 133; (pass 139) beside an edgeTell too: the weapon's blows grow on its edge, the others on their part
     if ('softJoints' in M && !(M.softJoints && Object.entries(M.softJoints).every(([b, r]) => known(b) && b !== 'weapon' && b !== 'spin' && typeof r === 'number' && r > 0 && r <= 0.5)))
       bad('softJoints maps bones (not the weapon, not spin: the root has no joint above it) to a radius above 0, up to 0.5 m.');   // pass 118
+    if ('holdArmL' in M && !(M.holdArmL === true && M.posture && Array.isArray(M.posture.armL)))
+      bad('holdArmL is true, with the raised arm in posture.armL.');   // pass 243
     if ('weaponFloor' in M && !(M.grip && M.weaponFloor && typeof M.weaponFloor.at === 'number' && M.weaponFloor.at > 0 && typeof M.weaponFloor.r === 'number' && M.weaponFloor.r >= 0))
       bad('weaponFloor needs at (m along the weapon, above 0) and r (m, 0 or more), on a model with a grip.');   // pass 239
+    if ('skirt' in M && !(M.skirt && [M.skirt.from, M.skirt.to, M.skirt.take, M.skirt.width].every(n => typeof n === 'number' && Number.isFinite(n)) && M.skirt.from > M.skirt.to && M.skirt.to >= 0 && M.skirt.to < HIP - LEG_SEG - 0.05 && M.skirt.take > 0 && M.skirt.take <= 1 && M.skirt.width > 0))
+      bad(`skirt needs from above to (heights in m at rest, to 0 or more and below the knees' ${(HIP - LEG_SEG - 0.05).toFixed(2)}), take in (0, 1] and width above 0.`);   // pass 239
     if ('hum' in M && !(M.hum && known(M.hum.bone) && Array.isArray(M.hum.at) && M.hum.at.length === 3 && Number.isInteger(M.hum.color) && M.hum.size > 0))
       bad('hum needs a bone, at [x, y, z], a color and a size above 0.');   // pass 68
     for (const c of M.anim?.cloth || []) if (!known(c.bone)) bad(`anim.cloth names unknown bone "${c.bone}" (a model's own \`bones\` replace the ones it extends).`);
@@ -1719,6 +1752,7 @@ const KIT = (() => {
     if (M.weaponRest != null) rig.weaponRest = M.weaponRest;   // (pass 42, opt-in) the same for a weapon baked into the figure
     if (M.weapon && M.weapon.rest != null) rig.weaponRest = M.weapon.rest;   // (v7.43.0, opt-in) the angle a resting weapon hangs at
     rig.rest = Object.entries(M.posture || {}).map(([b, r]) => [rig.bones[b], r]);
+    rig.armLRest = M.holdArmL ? M.posture.armL[0] : null;   // (pass 243, opt-in) a raised left arm the walk keeps (Rig.walk)
     if (M.grip) { rig.grip = { y: -0.045, gap: 0.2, fist: 0.06, ...M.grip }; rig.gripWrist = rig.weapon.position.clone(); rig.haftNow = [...M.grip.rest]; rig.gripW = 0; rig.gripZ = 0; rig.haftW = 1; }   // (pass 53, opt-in) a two-handed haft: Rig.holdHaft
     if (M.weaponFloor) rig.weaponFloor = M.weaponFloor;   // (pass 239, opt-in) Rig.keepOffFloor
     rig.warnGlow = makeWarnGlow(); rig.weapon.add(rig.warnGlow);

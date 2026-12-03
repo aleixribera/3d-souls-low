@@ -16,6 +16,7 @@
 // Usage: node tools/browser-lock.cjs run <pass> -- node tools/corvel-play.cjs [desktop|phone]
 //   --fight=<zone>[,<zone>]: only those fights are fought by the bot, the rest settled at once (a run in minutes, not ~15;
 //   corvel-clip.mp4 is his fight only when cv-captain is fought). Fight everything once, before an S4 check is met.
+//   SKILLED=1 (pass 242): the bot is the skilled player (tools/skilled-bot.cjs, as story-curve's and rush-curve's).
 require('../tests/low-priority.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -118,6 +119,11 @@ const FIGHTS = [
     const kicked = await page.evaluate(() => { const b = world.kit.props.find(q => q.def.id === 'street-1'); return b.x > 31 || b.gone > 0; });
     step(kicked, 'walking (W) into a barrel kicks it down the street');
     // The fights, fought by the bot driving the player's hands.
+    if (process.env.SKILLED) await page.evaluate(F => {   // the skilled player's fit, applied in the page as skilled-bot.cjs does in the simulation
+      for (const m of Object.values(BOT_MOODS)) { Object.assign(m, F.mood); m.slip *= F.slip; }
+      for (const p of BOT_PROFILES) Object.assign(p, F.profile);
+      Object.assign(CONFIG.bot, F.bot); CONFIG.bot.tempo = { ...CONFIG.bot.tempo, ...F.tempo };
+    }, require('./skilled-bot.cjs').FIT);
     await page.evaluate(() => {
       const brain = bot.create(BOT_PROFILES[0]);
       window.__corvel = { deaths: 0, frames: [], brain, move: Game.moveInput };

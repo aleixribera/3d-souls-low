@@ -5,6 +5,7 @@
 // haft. It flags the steps where the head sinks into the floor, where it hides behind his body from the side camera
 // anim-strip films with (the camera on his left), and where a hand meant to hold the haft lets go of it.
 //   node tools/weapon-probe.cjs <bossId> [headAt=1.2] [attackId,...]   (headAt: the head's centre along the weapon bone, m at scale 1)
+// DUMP=1: every 4th step's head as state+time:ahead/left/up (m, his frame), for tuning a pose.
 // Prints one line per attack: its worst floor depth, its hidden share, the free hand's worst gap, and the steps flagged.
 // One headless Edge, closed at the end; idle priority. Run it under node tools/browser-lock.cjs.
 require('../tests/low-priority.cjs');
@@ -23,7 +24,7 @@ const [bossId = 'bellWarden', headAt = '1.2', only = ''] = process.argv.slice(2)
     await page.addInitScript(() => localStorage.setItem('combat-arena-3d.settings', JSON.stringify({ graphics: 'normal', volume: 0 })));
     await page.goto(`http://127.0.0.1:${app.server.address().port}/combat-arena-3d.html#dev`);
     await page.waitForFunction(() => window.__arenaReady, null, { timeout: 120000 });
-    const rows = await page.evaluate(([bossId, headAt, only]) => {
+    const rows = await page.evaluate(([bossId, headAt, only, dump]) => {
       const STEP = CONFIG.step; let clock = 0;
       Game.manualClock = true; input.now = () => clock; gamepad.poll = () => {}; gamepad.move = { x: 0, y: 0 };
       Game.moveInput = () => ({ x: 0, z: 0, has: false }); input.clear();
@@ -60,14 +61,15 @@ const [bossId = 'bellWarden', headAt = '1.2', only = ''] = process.argv.slice(2)
           a0.set(0, 0, -0.5).applyMatrix4(e.rig.weapon.matrixWorld); a1.set(0, 0, 1.0).applyMatrix4(e.rig.weapon.matrixWorld); seg.set(a0, a1);
           const free = seg.closestPointToPoint(handOf('L'), true, near).distanceTo(hand) / k;
           const holds = (e.rig.gripW || 0) > 0.5;   // the pose means the left hand to hold the haft
+          if (dump && i % 4 === 0) flags.push(`${e.state[0]}${e.stateTime.toFixed(2)}:${ahead.toFixed(1)}/${left.toFixed(1)}/${up.toFixed(1)}`);
           floor = Math.min(floor, sink); if (behind) hidden++; if (holds) gap = Math.max(gap, free);
           if (sink < -0.05 || behind || (holds && free > 0.15)) flags.push(`${e.state}@${e.stateTime.toFixed(2)}${sink < -0.05 ? ` sinks ${(-sink).toFixed(2)}` : ''}${behind ? ' hidden' : ''}${holds && free > 0.15 ? ` lets go ${free.toFixed(2)}` : ''}`);
         }
-        out.push({ id, floor: +floor.toFixed(2), hidden: +(hidden / total).toFixed(2), gap: +gap.toFixed(2), flags: flags.filter((f, j) => j % 6 === 0).slice(0, 6) });
+        out.push({ id, floor: +floor.toFixed(2), hidden: +(hidden / total).toFixed(2), gap: +gap.toFixed(2), flags: dump ? flags : flags.filter((f, j) => j % 6 === 0).slice(0, 6) });
         e.attack = null; e.setState && e.setState(ES.IDLE);
       }
       return out;
-    }, [bossId, +headAt, only]);
+    }, [bossId, +headAt, only, !!process.env.DUMP]);
     for (const r of rows) console.log(`${r.id.padEnd(20)} floor ${String(r.floor).padStart(5)}  hidden ${String(r.hidden).padStart(4)}  held hand's worst gap ${r.gap}  ${r.flags.join(', ')}`);
     if (errors.length) console.log('page errors:\n  ' + errors.join('\n  '));
   } finally { await browser.close(); await app.close(); }

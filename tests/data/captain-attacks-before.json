@@ -817,9 +817,10 @@
  "boss": {
   "id": "pillagerCaptain",
   "model": "pillagerCaptain",
-  "scale": 1.45,
-  "bulk": 1.25,
+  "scale": 1.6,
+  "bulk": 1,
   "radius": 0.66,
+  "bodyRadius": 0.9,
   "color": 3812392,
   "weapon": "spear",
   "idle": "guard",

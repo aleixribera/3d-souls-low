@@ -24,7 +24,7 @@ const FILES = {
   'corvel-crew': { sources: ['torchboy', 'pillager_brute', 'roof_rat'] },   // the Pillager Captain's crew (PLAN S4)
   'gargoyle': { sources: ['gargoyle'] },
   'sentinel': { sources: ['sentinel'] },
-  'captain': { sources: ['captain'] },
+  'captain': { sources: ['brann'] },   // Captain Brann (pass 242, PLAN S4: the world card's figure)
   'bellwarden': { sources: ['bellwarden'] },
   'giant': { sources: ['giant'] },
   'aldric': { sources: ['aldric'] },

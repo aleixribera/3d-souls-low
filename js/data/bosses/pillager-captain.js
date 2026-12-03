@@ -4,92 +4,87 @@
 // js/levels/burning-town.js (STORY.md, part one)
 // ============================================================================
 // The Ashbound's commander, who put Corvel to the torch. He burns what he takes. He fights with a bill: a long haft with a
-// cleaver's blade, a hook behind it and a spike on top, held in both hands. Cold, it teaches the town's lessons hard: a
+// cleaver's blade, a hook behind it and a spike on top, held in his right fist and his left hook. Cold, it teaches the town's lessons hard: a
 // dashing thrust and three cuts to parry, an overhead cleave to roll, and the hook, swept low from his right, that does
 // not knock you away but drags you in (a hit's `pull`) for the chop that follows (parry it). At half his strength he
-// lights it: the pitch-soaked rags under the head catch, the edge glows (the phase's `reveal`, `ignite: 'weapon'`: his
-// armour stays cold), and where the burning bill lands, fires stay on the floor and burn (a hit's `fire`,
+// lights it: the cloth wrap under the head catches, the edge glows (the phase's `reveal`, `ignite: 'weapon'`: only
+// the bill burns), and where the burning bill lands, fires stay on the floor and burn (a hit's `fire`,
 // Enemy.noteFires, drawn by js/ground-fire.js). Step out of them; he fills his court with them.
 //
 // Every wind-up is his own. The haft levelled low at the hip, drawn back (the thrust); the bill raised high over his right
 // shoulder (three cuts); the bill heaved up behind his head, his back arched (the cleave); the bill laid out low on his
 // right, the hook turned toward you (the hook); wound right round, his back half to you (the reaping wheel); crouched, the
 // blade dragged behind him along the floor (the furrow); the haft gripped short, a look back over his shoulder (haft
-// back). Lit: the bill raised to the sky and the rags catching (kindling); the bill swung back low on his right, burning
-// (the firebrand). He holds the haft in both hands (the model's `grip`, Rig.holdHaft): each key pose says where it
+// back). Lit: the bill raised to the sky and the wrap catching (kindling); the bill swung back low on his right, burning
+// (the firebrand). He holds the haft in his fist and hook (the model's `grip`, Rig.holdHaft): each key pose says where it
 // points, `haft: [pitch, yaw, roll]` in his chest's heading (pitch 0 level ahead, -1.57 straight up, positive dips the
 // head; yaw + to his left; roll turns the blade round the haft: 3.14 hangs it under a level haft and forward of an
 // upright one, 4.7 to his left, 1.6 to his right; the hook is always on the other side).
 
-// ---- his figure: built in Blender (tools/blender/captain.py), one piece per bone ----------------------------------------
-// Blackened plate over mail, wearing no colours. A sallet with a keeled crown and a flared tail, a dark eye slit with the
-// ember light behind it, a brow over the slit and a pointed bevor with breaths; iron ram horns curling from its temples. A
-// gorget of lames, a keeled breastplate with rivets and a plackart; layered pauldrons with spikes; fanned couters,
-// vambraces and gauntlets; a buckled belt, fauld lames and a mail skirt; scorched loincloths with a red rag of sash;
-// cuisses, knee cops, keeled greaves and sabatons; a dark cloak torn into strips below the knee. The bill: an ash haft,
-// iron-shod, a cleaver's blade, a recurved hook and a square spike, pitch-soaked rags wound under the head. Its `burn`
-// slot (the lit edge, the hook's inner edge, fire in the rags) is hidden (`hidden`) until the lit phase reveals it.
+// ---- his figure: the world card's (docs/story/world/01-captain.png, pass 232), built in Blender (tools/blender/brann.py,
+// pass 242, PLAN S4), one piece per bone ------------------------------------------------------------------------------
+// A laughing giant of a raider, twice the young pirate (scale 1.6: 3.1 m): a red coat over a barrel of a belly to the
+// knees, open below a gold sash whose tail hangs on his left hip; a small head under a big black tricorn, a black beard in
+// one mass with a curled moustache and four lit fuses in it; big black boots; a hook for a left hand. The bill: an ash
+// haft, iron-shod, a broad cleaver with a back hook and a spike, a cloth wrap under the head; the old bill's reach in the
+// world (every length along it x .906 for his new scale), so the hitboxes and key poses hold. Its `burn` slot (the edge
+// red-hot, fire in the wrap and on the head) is hidden (`hidden`) until the lit phase reveals it. Flat bold fills, as the
+// Corvel crew (Bright and Bold).
 {
   const MATS = {
-    skin: { tex: 'paleSkin', tint: 0x6a5e58, decay: 0.85 },
-    mail: { tex: 'knightMail', tint: 0x2c2b2e, decay: 0.9, size: 512 },
-    iron: { tex: 'rustedIron', tint: 0x6a5e58, decay: 0.8 },
-    plate: { tex: 'wardenPlate', tint: 0x222128, decay: 0.85, size: 512 },   // blackened (v7.41.0: 0x4a4644 read silver in the burning town; pass 118: dentedSteel read light grey in cel, a tint sets hue only)
-    cloak: { tex: 'rottenCloth', tint: 0x3a2828, decay: 0.8, size: 512, double: true, rim: 0.15 },   // broad sheets: edge-on they take the rim as white
-    cloakHem: { tex: 'tatteredFabric', tint: 0x3a2828, decay: 0.85, size: 512, double: true, rim: 0.15 },
-    scorch: { tex: 'rottenCloth', tint: 0x7a3a2c, decay: 0.85, double: true },
-    sash: { tex: 'rottenCloth', tint: 0xb03a22, decay: 0.5, double: true },
-    leather: { tex: 'crackedLeather', tint: 0x3a3a3c, decay: 0.8 },
-    void: { tex: 'ashSoot', tint: 0x0a0908, decay: 0.9 },
+    coat: { tex: 'abbeyLinen', tint: 0xd8402a, decay: 0 },
+    skin: { tex: 'paleSkin', tint: 0xe09a70, decay: 0.15 },
+    eye: { tex: 'archerCanvas', tint: 0xffffff, decay: 0 },
+    dark: { tex: 'ashSoot', tint: 0x1a100c, decay: 0.2 },
+    beard: { tex: 'ashSoot', tint: 0x16100c, decay: 0.2 },
+    hat: { tex: 'ashSoot', tint: 0x1c2029, decay: 0 },
+    sash: { tex: 'wornGilt', tint: 0xf2c45a, decay: 0 },
+    trousers: { tex: 'crackedLeather', tint: 0x4a2a18, decay: 0.2 },
+    boots: { tex: 'ashSoot', tint: 0x1a120e, decay: 0 },
+    leather: { tex: 'crackedLeather', tint: 0x5a321c, decay: 0.2 },
+    metal: { tex: 'dentedSteel', tint: 0xc8ccd4, decay: 0.2, steel: true },
+    hook: { tex: 'dentedSteel', tint: 0xf0f3f8, decay: 0, rim: 0.6 },   // his left hand, bright as the blade: the card's signature (pass 243: not `steel`, whose dark reflections hid it)
+    fuse: { tex: 'ashSoot', tint: 0x2a1a12, decay: 0.2 },
+    flame: { glow: 0xffb030 },
     // the bill
-    wood: { tex: 'paviseWood', tint: 0x6a5444, decay: 0.6 },
-    blade: { tex: 'dentedSteel', tint: 0x8a8480, decay: 0.7, size: 512, rim: 0.5, steel: true },   // (pass 121) in cel: banded steel and a hard glint, not a body's light (it drew flat white)
-    pitch: { tex: 'ashSoot', tint: 0x2a221c, decay: 0.9 },
+    wood: { tex: 'paviseWood', tint: 0x7a4a28, decay: 0.25 },
+    blade: { tex: 'dentedSteel', tint: 0xdce0e8, decay: 0.15, rim: 0.5, steel: true },   // his reach: the brightest thing on him
+    wrap: { tex: 'abbeyLinen', tint: 0xf4ecd8, decay: 0.1 },
     burn: { glow: 0xff6a20 },
-    eye: { glow: 0xff7a30 },
   };
   MODEL_DEFS.pillagerCaptain = {
-    extends: 'ashBase', faction: 'ashen', budget: 'boss', fit: 1.02, rim: 0.4,
-    proportions: { shoulderX: 0.4, torsoW: 0.26, torsoD: 0.18, armR: 0.07, legR: 0.09, headR: 0.13, handR: 0.065, footLen: 0.32 },
-    posture: { chest: [0.1, 0, 0], neck: [0.06, 0, 0], head: [0.02, 0, 0.03], elbowL: [-0.35, 0, 0], elbowR: [-0.4, 0, 0] },
+    extends: 'ashBase', faction: 'ashen', budget: 'boss', fit: 1.0, limbSides: 8, rim: 0.3,
+    proportions: { shoulderX: 0.46, torsoW: 0.3, torsoD: 0.26, armR: 0.1, legR: 0.1, headR: 0.15, handR: 0.08, footLen: 0.36 },
+    // (pass 243, the card's) the hook held up by his shoulder at rest and in his walk (`holdArmL`: Rig.walk keeps it raised)
+    posture: { chest: [0.06, 0, 0], neck: [0.04, 0, 0], head: [0.0, 0, 0.03], armL: [-1.1, 0, 0.2], elbowL: [-1.9, 0, 0], elbowR: [-0.4, 0, 0] },
+    holdArmL: true,
     materials: MATS,
     body: { torso: null, pelvis: null, arms: null, legs: null, head: null, neck: null, hands: null, feet: null },
-    bones: {
-      loinF: { parent: 'spin', at: [0.0, -0.02, 0.17] }, loinB: { parent: 'spin', at: [0.0, -0.02, -0.17] },
-      capeA: { parent: 'chest', at: [0, 0.58, -0.24] }, capeB: { parent: 'capeA', at: [0, -0.42, 0] }, capeC: { parent: 'capeB', at: [0, -0.42, 0] }, capeD: { parent: 'capeC', at: [0, -0.34, 0] },
-    },
+    bones: {},               // no loincloths or cloak (the old figure's): the coat's skirt moves with his legs (`skirt`)
     parts: Object.entries({
-      head: ['plate', 'plate.1', 'void', 'void.1', 'iron', 'iron.1'], neck: ['mail'],
-      chest: ['plate', 'plate.1', 'iron'], spin: ['leather', 'iron', 'plate', 'mail'],
-      loinF: ['scorch', 'sash'], loinB: ['scorch'],
-      capeA: ['cloak'], capeB: ['cloak'], capeC: ['cloak'], capeD: ['cloakHem'],
-      armL: ['mail', 'plate', 'iron'], armR: ['mail', 'plate', 'iron'],
-      elbowL: ['plate', 'plate.1', 'plate.2'], elbowR: ['plate', 'plate.1', 'plate.2'],
-      legL: ['mail', 'plate'], legR: ['mail', 'plate'],
-      kneeL: ['plate', 'plate.1'], kneeR: ['plate', 'plate.1'],
-      weapon: ['wood', 'blade', 'iron', 'pitch', 'burn'],
-    }).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `captain:${bone}__${s}`, bone, slot: s.split('.')[0], tile: 0.42,
-      ...(bone === 'weapon' ? { weapon: true } : {}) }))),
-    // (pass 118) his joints bend as one body: waist, neck, shoulders, elbows, hips, knees, the loincloths, the cloak's chain
-    softJoints: { chest: 0.16, neck: 0.08, armL: 0.13, armR: 0.13, elbowL: 0.1, elbowR: 0.1, legL: 0.14, legR: 0.14, kneeL: 0.1, kneeR: 0.1,
-                  loinF: 0.12, loinB: 0.12, capeB: 0.22, capeC: 0.22, capeD: 0.18 },
+      head: ['skin', 'eye', 'dark', 'beard', 'fuse', 'flame', 'hat'], neck: ['skin'],
+      chest: ['coat'], spin: ['coat', 'trousers', 'sash'],
+      armL: ['coat'], armR: ['coat'], elbowL: ['coat', 'leather', 'metal', 'hook'], elbowR: ['coat', 'skin'],
+      legL: ['trousers'], legR: ['trousers'], kneeL: ['boots'], kneeR: ['boots'],
+      weapon: ['wood', 'metal', 'blade', 'wrap', 'burn'],
+    }).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `brann:${bone}__${s}`, bone, slot: s, tile: 0.42, ...(bone === 'weapon' ? { weapon: true } : {}) }))),
+    // his joints bend as one body (the coat's waist is wide: its seam within reach)
+    softJoints: { chest: 0.5, neck: 0.12, armL: 0.2, armR: 0.2, elbowL: 0.16, elbowR: 0.16, legL: 0.2, legR: 0.2, kneeL: 0.14, kneeR: 0.14 },
+    skirt: { from: 0.88, to: 0.44, take: 0.85, width: 0.12 },   // the coat's skirt moves as cloth over his thighs (bodykit, pass 239)
+    weaponFloor: { at: 1.09, r: 0.24 },   // the cleaver's root comes down on the stones (the anchor dropped, the kindling) and rests there; the spike may bite in
     weapon: null,          // the bill is part of the figure (the `weapon: true` pieces above)
     edgeTell: { slot: 'blade', size: 0.55, along: 0.9 },   // (pass 113) his wind-ups glow on the bill's edge, not over his hands and body
-    hidden: ['burn'],      // the lit edge and the fire in the rags: shown by the lit phase's `reveal`
-    grip: { span: [-0.7, 1.0], rest: [-0.95, 0.25, 3.14] },   // at rest the bill slants up across him, the blade toward you
+    hidden: ['burn'],      // the lit edge and the fire: shown by the lit phase's `reveal`
+    grip: { span: [-0.63, 0.9], gap: 0.18, rest: [-0.95, 0.25, 3.14] },   // at rest the bill slants up across him, the blade toward you
     weaponRest: -1.0,      // where views that don't hold the haft (the codex, the finale) stand it
-    embers: { head: [0, -0.05, 0.95] },   // the rags burning under the head (shown only while he burns: js/finale.js)
-    eyes: { color: 0xff7a30, size: 0.018, spread: 0.05, at: [0, 0.135, 0.13] },
+    embers: { head: [0, -0.045, 0.69] },   // the wrap burning under the head (shown only while he burns: js/finale.js)
+    eyes: null,
     anim: {
-      idle: { breathRate: 1.1, breath: 0.015, headDrift: 0.03, sway: 0.01, twitch: 0 }, walk: { twist: 0.1, roll: 0.04, headNod: 0.04, elbow: 0.15, drag: 0 },
-      flinch: { head: 0.4, chest: 0.4, arms: 0.4 }, death: { buckle: 1, slump: 0.8 },
-      cloth: [{ bone: 'loinF', gain: 0.12, k: 60, damp: 5, flutter: 0.03 }, { bone: 'loinB', gain: 0.16, k: 50, damp: 4.5, flutter: 0.05 },
-              { bone: 'capeA', gain: 0.08, k: 40, damp: 4.4, flutter: 0.03 }, { bone: 'capeB', gain: 0.07, k: 36, damp: 3.8, flutter: 0.045 },
-              { bone: 'capeC', gain: 0.07, k: 32, damp: 3.4, flutter: 0.06, sideways: 1.2 }, { bone: 'capeD', gain: 0.1, k: 24, damp: 2.8, flutter: 0.09, sideways: 1.4 }],
+      idle: { breathRate: 1.1, breath: 0.018, headDrift: 0.03, sway: 0.012, twitch: 0 }, walk: { twist: 0.1, roll: 0.05, headNod: 0.04, elbow: 0.15, drag: 0 },
+      flinch: { head: 0.4, chest: 0.4, arms: 0.4 }, death: { buckle: 1, slump: 0.8 }, cloth: [],
     },
   };
 }
-
 // ---- key poses (js/data/attack-poses.js format) -------------------------------------------------------------------------
 {
   const swing = { windup: 'inOutCubic', active: 'outExpo', follow: 'outCubic', recovery: 'inOutCubic' };
@@ -150,8 +145,10 @@
 
   // The Hook: the bill laid out low on his right, the hook turned toward you, his eyes on you over his left shoulder; swept
   // across at your shins and hauled in (you with it); then a short chop down.
+  // (pass 243, the weapon judges: hidden behind him from his left) the wind-ups that lay the bill out on his right (the hook, the wheel,
+  // the firebrand) lift its head or point it more ahead, so it shows past his body from either side
   const laidOut = { crouch: 0.3, lean: 0.2, legL: [-0.4, 0, 0], legR: [0.45, 0, 0], spin: [0, -1.0, 0], chest: [0.1, -0.3, 0], neck: [0, 0.4, 0], head: [0, 0.5, 0],
-    armR: [-0.9, 0, -1.0], elbowR: [-0.1, 0, 0], haft: [0.45, -0.75, 1.6], armL: [-0.8, 0, -0.3], elbowL: [-0.8, 0, 0] };
+    armR: [-0.9, 0, -1.0], elbowR: [-0.1, 0, 0], haft: [0.3, 0.2, 1.6], armL: [-0.8, 0, -0.3], elbowL: [-0.8, 0, 0] };
   const hooked = { crouch: 0.32, lean: 0.25, legL: [-0.6, 0, 0], legR: [0.4, 0, 0], spin: [0, 0.6, 0], chest: [0.15, 0.25, 0], neck: [0, -0.2, 0], head: [0, -0.3, 0],
     armR: [-1.1, 0, 0.4], elbowR: [-0.1, 0, 0], haft: [0.4, 0.5, 1.6], armL: [-0.7, 0, 0.4], elbowL: [-0.5, 0, 0] };
   // (pass 66) Hauled in: square in a wide horse stance, he leans away, both fists pulled to his right hip, the head trailing low across
@@ -162,7 +159,7 @@
     armR: [-2.4, 0, 0.1], elbowR: [-1.0, 0, 0], haft: [-1.5, 0.05, 3.14], armL: [-2.1, 0, -0.1], elbowL: [-1.1, 0, 0] };
   // (pass 66) The chop after the hook is short and choked up, the haft angled across to his right, his weight back.
   const hookChop = { crouch: 0.2, lean: 0.12, legL: [-0.5, 0, 0], legR: [0.55, 0, 0], kneeR: [0.2, 0, 0], spin: [0, -0.3, 0], chest: [0.2, -0.15, 0], head: [0.1, 0.2, 0],
-    armR: [-1.15, 0, -0.25], elbowR: [-0.6, 0, 0], haft: [0.66, -0.3, 3.14], armL: [-0.95, 0, 0.1], elbowL: [-1.0, 0, 0] };
+    armR: [-1.15, 0, -0.25], elbowR: [-0.6, 0, 0], haft: [0.5, -0.3, 3.14], armL: [-0.95, 0, 0.1], elbowL: [-1.0, 0, 0] };   // (pass 242) .66 drove the head at the camera below his feet
   ATTACK_POSES.pillagerHook = { ease: swing, lag: { weapon: 0.1 },
     hits: [{ windup: laidOut, strike: hooked, follow: hauledIn, via: {
       // (pass 132) the sweep carries him on round to his left before he hauls back
@@ -172,14 +169,16 @@
   // The Reaping Wheel: wound right round, his back half to you, looking over his left shoulder; he turns full round with
   // the bill at full reach, and back the other way, low.
   const wound = { crouch: 0.22, lean: 0.1, legL: [-0.3, 0, 0], legR: [0.45, 0, 0], spin: [0, -1.5, 0], chest: [0, -0.45, 0], neck: [0, 0.6, 0], head: [0, 0.9, 0],
-    armR: [-1.2, 0, -1.2], elbowR: [-0.1, 0, 0], haft: [0.1, -0.7, 4.7], armL: [-1.0, 0, -0.6], elbowL: [-0.6, 0, 0] };
+    armR: [-1.2, 0, -1.2], elbowR: [-0.1, 0, 0], haft: [-0.45, -0.7, 4.7], armL: [-1.0, 0, -0.6], elbowL: [-0.6, 0, 0] };
   // (pass 66) The first turn ends tall, the bill at shoulder height and full reach.
   const wheeled = { crouch: 0.08, lean: -0.05, legL: [-0.45, 0, 0], legR: [0.4, 0, 0], spin: [0, 5.0, 0], chest: [-0.05, 0.4, 0], neck: [0, -0.3, 0], head: [0, -0.4, 0],
     armR: [-1.75, 0, 1.1], elbowR: [0, 0, 0], haft: [-0.2, 0.5, 4.7], armL: [-1.0, 0, 0.8], elbowL: [-0.4, 0, 0] };
+  // (pass 243, the weapon judges: the bill vanished behind him) the reap ends with the bill out ahead of him at full reach, and the
+  // second turn's wind-up carries it raised over his shoulder, not low behind his back
   const reapBack = { crouch: 0.42, lean: 0.3, legL: [-0.55, 0, 0], kneeL: [0.3, 0, 0], legR: [0.5, 0, 0], spin: [0, 2.6, 0], chest: [0.25, -0.5, 0], neck: [0, 0.4, 0], head: [0, 0.6, 0],
-    armR: [-1.2, 0, -1.0], elbowR: [0, 0, 0], haft: [0.45, -0.4, 1.6], armL: [-0.8, 0, -0.5], elbowL: [-0.5, 0, 0] };
+    armR: [-1.2, 0, -1.0], elbowR: [0, 0, 0], haft: [0.45, -1.2, 1.6], armL: [-0.8, 0, -0.5], elbowL: [-0.5, 0, 0] };
   ATTACK_POSES.pillagerWheel = { ease: { ...swing, active: 'linear' }, lag: { weapon: 0.08, armR: 0.04 },
-    hits: [{ windup: wound, strike: wheeled, follow: { ...wheeled, spin: [0, 5.4, 0] } }, { windup: { ...wheeled, spin: [0, 5.6, 0], crouch: 0.35 }, strike: reapBack, follow: { ...reapBack, spin: [0, 2.3, 0] } }] };
+    hits: [{ windup: wound, strike: wheeled, follow: { ...wheeled, spin: [0, 5.4, 0] } }, { windup: { ...wheeled, spin: [0, 5.6, 0], crouch: 0.35, haft: [-0.7, 0.5, 4.7] }, strike: reapBack, follow: { ...reapBack, spin: [0, 2.3, 0] } }] };
 
   // The Furrow: crouched, the blade dragged behind him on his right along the floor, sparks off the stones; dragged up
   // through the floor ahead of him, then a rising cut.
@@ -187,7 +186,7 @@
     armR: [0.3, 0, -0.5], elbowR: [-0.1, 0, 0], haft: [0.35, -2.0, 3.14], armL: [-0.5, 0, -0.4], elbowL: [-0.8, 0, 0] };
   // (pass 66) It ends in a deep squat, twisted to his left, the blade flat along the floor ahead of his left foot.
   const scraped = { crouch: 0.55, lean: 0.35, legL: [-0.95, 0, -0.15], kneeL: [0.6, 0, 0], legR: [0.75, 0, 0.1], kneeR: [0.45, 0, 0], spin: [0, 0.6, 0], chest: [0.35, 0.25, 0], neck: [-0.15, 0, 0], head: [-0.15, -0.2, 0],
-    armR: [-0.45, 0, 0.3], elbowR: [0, 0, 0], haft: [0.38, 0.45, 3.14], armL: [-0.25, 0, 0.3], elbowL: [-0.3, 0, 0] };
+    armR: [-0.45, 0, 0.3], elbowR: [0, 0, 0], haft: [0.38, 0.2, 3.14], armL: [-0.25, 0, 0.3], elbowL: [-0.3, 0, 0] };
   const risen = { crouch: 0.08, lean: -0.15, legL: [-0.5, 0, 0], legR: [0.4, 0, 0], spin: [0, 0.2, 0], chest: [-0.2, 0.1, 0], head: [-0.15, 0, 0],
     armR: [-2.6, 0, 0.1], elbowR: [-0.2, 0, 0], haft: [-1.3, 0.05, 0], armL: [-2.2, 0, -0.1], elbowL: [-0.4, 0, 0] };
   ATTACK_POSES.pillagerFurrow = { ease: { windup: 'inOutSine', active: 'inQuad', follow: 'outCubic', recovery: 'inOutCubic' }, lag: { weapon: 0.1 },
@@ -198,26 +197,29 @@
   const gathered = { crouch: 0.15, spin: [0, -0.3, 0], chest: [0, -0.2, 0], neck: [0, -0.5, 0], head: [0, -1.0, 0],
     armR: [-1.1, 0, -0.1], elbowR: [-0.4, 0, 0], haft: [-0.1, 0.05, 3.14], armL: [-1.1, 0, -0.2], elbowL: [-0.3, 0, 0] };
   // (pass 66) He stands up tall, feet together, and leans back into you, turned half round, both fists pulled to his right hip so the shoe drives out behind.
+  // (pass 243, the weapon judges: "the blade sits in his chest") the haft runs straight out ahead of his turned hips, the shoe behind
   const rammed = { crouch: 0.03, lean: -0.22, legL: [-0.05, 0, -0.05], legR: [0.12, 0, 0.05], spin: [0, -0.7, 0], chest: [-0.15, -0.35, 0], neck: [0, -0.6, 0], head: [0, -1.0, 0],
-    armR: [0.5, 0, -0.25], elbowR: [-1.3, 0, 0], haft: [0.15, 0.1, 3.14], armL: [0.3, 0, -0.1], elbowL: [-1.4, 0, 0] };
+    armR: [0.5, 0, -0.25], elbowR: [-1.3, 0, 0], haft: [0.15, 1.2, 3.14], armL: [0.3, 0, -0.1], elbowL: [-1.4, 0, 0] };
   ATTACK_POSES.pillagerHaftBack = { ease: { windup: 'inOutSine', active: 'outExpo', follow: 'outQuad', recovery: 'inOutCubic' }, lag: { weapon: 0.05 },
     hits: [{ windup: gathered, strike: rammed, follow: followOn(gathered, rammed) }] };
 
   // ---- lit (second phase) ----
-  // Kindling (the phase opener): the bill raised to the sky in both hands, the rags catching; driven down head-first at
+  // Kindling (the phase opener): the bill raised to the sky in fist and hook, the wrap catching; driven down head-first at
   // his feet, and the fire runs out round him.
-  const skyward = { crouch: 0.25, lean: -0.15, legL: [-0.35, 0, 0], legR: [0.35, 0, 0], chest: [-0.3, 0, 0], neck: [-0.3, 0, 0], head: [-0.55, 0, 0],
+  const skyward = { crouch: 0.25, lean: -0.25, legL: [-0.35, 0, 0], legR: [0.35, 0, 0], chest: [-0.5, 0, 0], neck: [-0.3, 0, 0], head: [-0.55, 0, 0],
     armR: [-3.0, 0, 0.15], elbowR: [-0.2, 0, 0], haft: [-1.6, 0, 3.14], armL: [-2.9, 0, -0.15], elbowL: [-0.3, 0, 0] };
   // (pass 66) He ends on one knee, the bill planted head-first at his feet like a stake, his head bowed over it.
   // (pass 132) his whole back folds down over the stake with the blow, not only his arms
-  const grounded = { crouch: 0.6, lean: 0.4, legL: [-1.25, 0, 0], kneeL: [1.2, 0, 0], legR: [0.35, 0, 0], kneeR: [1.4, 0, 0], chest: [0.45, 0, 0], neck: [0.2, 0, 0], head: [0.35, 0, 0],
+  // (pass 242) less deep for his new barrel of a body: at crouch .6 and lean .4 the belly lay on the stones, a judge saw him "sprawled"
+  // (pass 243, the weapon judges: "he sprawls sideways") kneeling upright over the stake, his back no more than half bent
+  const grounded = { crouch: 0.32, lean: 0.2, legL: [-1.25, 0, 0], kneeL: [1.2, 0, 0], legR: [0.35, 0, 0], kneeR: [1.4, 0, 0], chest: [0.32, 0, 0], neck: [0.1, 0, 0], head: [0.25, 0, 0],
     armR: [-1.7, 0, 0], elbowR: [-1.2, 0, 0], haft: [1.25, 0, 3.14], armL: [-1.75, 0, -0.1], elbowL: [-1.25, 0, 0] };
   ATTACK_POSES.pillagerKindling = { ease: { windup: 'inOutSine', active: 'outExpo', follow: 'outCubic', recovery: 'inOutCubic' }, hits: [{ windup: skyward, strike: grounded, follow: followOn(skyward, grounded) }] };
 
   // The Firebrand: the burning bill swung back low on his right; a wide sweep across in front of him that leaves a crescent
   // of fire, then the haft levelled and the spike driven through it at you.
   const brandBack = { crouch: 0.3, lean: 0.15, legL: [-0.4, 0, 0], legR: [0.5, 0, 0], spin: [0, -1.1, 0], chest: [0.05, -0.35, 0], neck: [0, 0.4, 0], head: [0, 0.55, 0],
-    armR: [-1.0, 0, -1.1], elbowR: [-0.1, 0, 0], haft: [0.3, -0.9, 4.7], armL: [-0.9, 0, -0.3], elbowL: [-0.8, 0, 0] };
+    armR: [-1.0, 0, -1.1], elbowR: [-0.1, 0, 0], haft: [-0.2, -0.9, 4.7], armL: [-0.9, 0, -0.3], elbowL: [-0.8, 0, 0] };
   // (pass 66) The sweep ends side-on in a wide straddle, one-handed at full reach out to his left, the left hand let go and flung back.
   const brandAcross = { crouch: 0.3, lean: 0.12, legL: [-0.25, 0, -0.5], kneeL: [0.3, 0, 0], legR: [0.2, 0, 0.45], spin: [0, 1.3, 0], chest: [0.15, 0.45, 0], neck: [0, -0.4, 0], head: [0, -0.5, 0],
     armR: [-1.3, 0, 1.25], elbowR: [0, 0, 0], haft: [0.3, 1.4, 4.7], grip: false, armL: [-0.2, 0, -0.9], elbowL: [-0.3, 0, 0] };
@@ -294,7 +296,7 @@
     hits: [{ startup: 0.7, active: 0.16, follow: 0.2 }], tracking: { rate: 3.2, commit: 0.6 } };
 
   // ---- lit: the fire -----------------------------------------------------------------------------------------------------
-  // Torch the Harbour! (the phase opener): the bill raised to the sky, the rags catch; driven down at his feet, a ring of fire runs
+  // Torch the Harbour! (the phase opener): the bill raised to the sky, the wrap catches; driven down at his feet, a ring of fire runs
   // out along the floor (jump or roll it) and fires stand round him. He cannot be hurt through it (as every boss's change).
   const kindling = { id: 'captainKindling', name: 'Torch the Harbour!', anim: 'stomp', pose: 'pillagerKindling', noParry: true, rollOnly: true, invulnerable: true, tracking: { rate: 1.6, commit: 0.5 }, chance: 0.1,
     hits: [{ startup: 1.6, active: 0.5, follow: 0.4, box: RING(0.6, 7.0, 1.3, 0.55), impact: { ring: 4.0, crack: 1.4, dust: 18, shake: 0.16 },
@@ -314,8 +316,8 @@
   const CAPTAIN = {
     id: 'pillagerCaptain', model: 'pillagerCaptain', name: 'Captain Brann',
     description: 'Captain Brann of Corvel, who burns what he can\'t carry. His bill harpoons you from afar, cuts the rigging three times (parry them), drops like an anchor (roll it), and its hook reels you in for the chop. At half his strength he torches the harbour: where the burning bill lands, fire stays on the floor. Step out of it.',
-    scale: 1.45, bulk: 1.25, radius: 0.66, color: 0x3a2c28, weapon: 'spear', idle: 'guard',
-    visual: { skin: 0x4a4440, skinMetal: 0.4, metal: 0.35, roughness: 0.55, rim: 0.9, cloak: true },   // blackened mail, a dark cloak (the rags' embers: the model's)
+    scale: 1.6, bulk: 1.0, radius: 0.66, bodyRadius: 0.9, color: 0x3a2c28, weapon: 'spear', idle: 'guard',
+    visual: { skin: 0x4a4440, skinMetal: 0.4, metal: 0.35, roughness: 0.55, rim: 0.9, cloak: true },   // only the box rig's, drawn when the model is off: his look is MODEL_DEFS.pillagerCaptain's
     // hp: the old Captain's (v7.41.0), now over two phases on one bar.
     hp: 1800, poise: 200, speed: 2.4, turnRate: 3.4, trackRate: 1.6, approach: 0.55, kite: 0.15,
     cooldown: [1.18, 2.35], flinchTime: 0, staggerTime: 1.4, parriedTime: 1.9,

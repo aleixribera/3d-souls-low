@@ -1,7 +1,9 @@
 # The Pillager Captain, Torch of Corvel
 
 The first boss through the system (`system.md`). Data: `js/data/bosses/pillager-captain.js`; model:
-`tools/blender/captain.py`. Status: design and animation pipeline done (pass 111); the cel model (pass 118: black plate, flared pauldrons, soft joints; pass 121: the bill in banded steel, a smear on every swing). Pass 132: every follow-through carries the body on past the strike (`tools/body-check.cjs`, none flagged). Awaiting Aleix.
+`tools/blender/brann.py` (pass 242: the world card's Captain Brann, `docs/story/world/01-captain.png`, at 1.6x: a red coat
+over a barrel belly, a black tricorn and beard with lit fuses, a hook for a left hand; the bill's reach in the world kept;
+the old black-plate figure, `tools/blender/captain.py`, is in git history). Status: design and animation pipeline done (pass 111); the cel model (pass 118: black plate, flared pauldrons, soft joints; pass 121: the bill in banded steel, a smear on every swing). Pass 132: every follow-through carries the body on past the strike (`tools/body-check.cjs`, none flagged). Awaiting Aleix.
 
 ## Idea
 

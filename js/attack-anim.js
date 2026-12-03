@@ -160,7 +160,10 @@ function poseAttackKeys(rig, a, tt, charge = 0, fromPose = null, style = null) {
   if (rig.grip) {
     const G = rig.grip, k = at('weapon'), hf = (from && from.haft) || G.rest, hg = (to && to.haft) || G.rest;
     for (let j = 0; j < 3; j++) rig.haftNow[j] = blend(hf[j], hg[j], k, 'haft', j);
-    rig.gripW = lerp(from && from.grip !== false ? 1 : 0, to && to.grip !== false ? 1 : 0, k);
+    // (pass 242, the weapon judges: "the hook never visibly braces the haft") the left hand takes hold in the first half
+    // of the change and lets go only in its second half, so it is on the haft for most of a blow, not drifting to it
+    const g0 = from && from.grip !== false ? 1 : 0, g1 = to && to.grip !== false ? 1 : 0;
+    rig.gripW = lerp(g0, g1, g1 > g0 ? Math.min(1, 2 * k) : Math.max(0, 2 * k - 1));
   }
   let glint = 0;
   if (a.markers) for (const m of a.markers) if (m.event === 'glint') {
