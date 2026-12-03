@@ -5,8 +5,9 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 ## Now
 - Story track: S1-S3, S7 met; S4 under way, its draft playable (Practice > Play a level > Corvel, draft).
 - S4 done: island sketched, draft playable; Brann on an open wharf, foes with a `why` (234); floors burn (237);
-  kit any angle, Corvel's quay and road wind (241); Brann's giant model (243, v7.267.0).
-- S4 left: Corvel organic cut (244, v7.268.0: hill bent, judges 0/3 twice, plazas in a row; BACKLOG); Gull Rock reshaped;
+  kit any angle, Corvel's quay and road wind (241); Brann's giant model (243, v7.267.0); Corvel's hill re-sketched,
+  church terrace off the line, two stairs up (250, 3/3, v7.270.0).
+- S4 left: Gull Rock reshaped;
   the young pirate's model (Rush's player too; still the wanderer); Brann's crew as models; entrance, ambush; ship scene;
   story-curve refit; full play keyboard+touch; judges; popup; old Story off. Then S5 waits on Aleix (no time limit).
 - Pass 238 (v7.263.0): S4c met (2 of 2): cards go with their fight; COUNTER/FINISHING BLOW taught; mast fixed.
