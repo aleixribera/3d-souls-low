@@ -44,6 +44,10 @@ The order of work under `VISION.md`, from the director's grillings with Aleix on
   - A judge fails only what a player would notice in play, at the game's camera (Aleix: "maybe they are too strict for
     the wrong things which don't end up mattering anyways"): side strips, close-ups and the model lab are for the
     builder, never a reason to fail (Hollis's and Oswin's mantles failed side views the game camera never shows).
+  - A fail doesn't end the pass ("the whole redo of the pass is what the judges are adding"): each FAIL names the
+    gap and its fix; the same pass fixes the named gaps and one fresh judge re-checks only those, twice at most, then
+    it ships and what's left goes to `BACKLOG.md`. A new pass only for a rebuild. A block-out, turnaround or one
+    attack is judged before the rest is built on it.
   - A check or pick a judge decides gets three fresh judges in one message, each ending `VERDICT: PASS` or
     `VERDICT: FAIL` (or naming its pick); it passes on 2 of 3. The clip or frames go in the report.  - Once per finished item, one fresh reader plays a whole level or run at phone size and names the worst thing in it: the
     whole, not the feature (five additions that each passed their own check made Swarm worse).
