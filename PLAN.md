@@ -20,6 +20,10 @@ history (the last before the grillings, `git show f9473c2:PLAN.md`).
 - **The world changed** ("a bit less castle/souls and more pirate/one piece"): islands and pirates, the Souls
   gameplay without the Souls look (`VISION.md` "The world"). Story work so far (`STORY.md`, the crew of pass 212,
   Corvel's rooms of pass 217) is reused where it fits the new world and reworked where it doesn't.
+- **The look is Aleix's pick** ("a whole visual overhaul of the entire game and presentation ... multiple styles for
+  me to choose from"): the director's style boards (branch `style-boards`, `docs/style/`) go to him. Until his pick is
+  in `VISION.md`, S2b's look, S4a's images and S4's art wait; their style-free parts go on (who the bosses are, the
+  islands, layouts, rooms, mechanics, block-outs).
 - **AAA where it counts** (Aleix: "top tier production, AAA quality (not graphics, gameplay and mechanics wise)"): a
   check passes on how a fight, foe, boss or level plays and moves; the graphics stay simple (cel, baked light, cheap).
 - **Weapons behave** ("Weapons play a big role for enemies, make them behave correctly, I've had issues with weapon
@@ -29,8 +33,7 @@ history (the last before the grillings, `git show f9473c2:PLAN.md`).
 - **The loop's story is a starting point** ("if the loop thinks there are better ways, allow it to deviate ... as the
   game gets built, some decisions might make more sense"): the premise, the order, names and places change when the
   building shows something better, with a `Call:` line. References are the loop's pick too ("let it choose the best").
-- **No stop point:** when a track runs out of items, the loop chat runs the review at once (`souls-weekly-review`), as
-  Swarm Survivors does, and the next pass takes the plan it writes.
+- **No stop point:** a track out of items runs `souls-weekly-review` at once; the next pass takes the plan it writes.
 - **Balance is the loop's** (Aleix, 2026-11-20): every number is a starting point, changed with evidence in the commit.
 - **Judges** ("refine the judges"; still-frame judges passed a Swarm Survivors minute Aleix quit after 10 s):
   - Feel and look in play are judged on 10-15 s clips, never on stills; a taste pick on frames of each option.
@@ -49,8 +52,7 @@ R1-R4. S4 begun: the Captain's crew (pass 212), Corvel's rooms switched off (217
 
 ### Story track
 
-The old Story (its chapters, foes, Ysolde, Finn, bonfires, its four abilities) is a failed draft. Read it for what to
-avoid; reuse code only where it's sound. Aleix liked the Burning Town and the Captain's crew.
+The old Story is a failed draft: read it for what to avoid, reuse only sound code.
 
 **S2b. Fresh menus: bright, simple, alive** ("make both menus way better and simple", then "a fresh new menu? Bright,
 reflects what the game is about"). It owns the title, the Rush lobby and the Story menu; the HUD stays. Aims: the
@@ -82,7 +84,7 @@ a short sailing scene). The old Story leaves the menu (old saves dropped, a chan
   careless; 60 fps on Normal;
 - three fresh judges and one reader on the clip;
 - then a popup on Aleix's PC that stays until he closes it ("The Captain's island is ready to play"), raised through a
-  one-off scheduled task outside the app's sandbox (as `C:\Users\Aleix\Documents\CLAUDE\rl-maps\tools\install_shortcut.ps1`),
+  one-off scheduled task outside the app's sandbox (as `..\rl-maps\tools\install_shortcut.ps1`),
   a push to his phone, and five names for the game on title frames sent with it; "awaiting Aleix: play the Captain's
   island (S5 waits until <S4's time + 48 h>)" in `STATE.md`. While S5 waits: S4b, S4c, S7, then S3's polish (ship
   decks and rigging join the kit).
@@ -140,7 +142,7 @@ bugs first in line. Also: land the speed branch (draft PR #15) when the Fedora l
 What a 5 means (`SCORECARD.md`); judged as "Judges" says:
 - **Boss:** a blind judge can't tell our boss clip from a reference game's on readability and spectacle.
 - **Feel:** on a fight clip: anime action, sharp poses, weight on hits, counters landing clean.
-- **Look:** islands and pirates in look C, consistent across player, boss and island in one frame.
+- **Look:** islands and pirates in Aleix's picked look, consistent across player, boss and island in one frame.
 - **Levels:** a fresh reader plays a level and wants another go for the rank.
 - **Speed:** 60 fps on Normal at 100% render scale on integrated graphics, every effect on.
 - **Crates:** a crate opening a judge would watch twice.
