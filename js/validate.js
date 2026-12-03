@@ -814,6 +814,18 @@ function validateData({ visual = true } = {}) {
       ['crouch', 'lean', 'kneel'].includes(k) ? num(v) && Math.abs(v) <= 1.5 : Array.isArray(v) && v.length === 3 && v.every(x => num(x) && Math.abs(x) <= 4)),
       `Enemy "${d.id}": brokenPose is a key pose (bone: [x, y, z] rad; crouch, lean, kneel numbers).`);
     if ('rooted' in d) need(typeof d.rooted === 'boolean', `Enemy "${d.id}": rooted must be true or false.`);   // pass 50 (the Kindling Tree)
+    // PLAN S4 (the Pillager Captain's crew, js/enemy.js catchFire, flees, trampleKin; js/data/corvel-crew.js).
+    if ('panic' in d) { const P = d.panic, T = P && P.trail, G = CONFIG.groundFire;
+      need(P && num(P.after) && P.after >= 0 && P.after < 1 && num(P.time) && P.time > 0 && P.time <= 8 && num(P.speed) && P.speed > 0 && P.speed <= 12
+        && num(P.dps) && P.dps >= 0 && num(P.seek) && P.seek > 0 && P.burn && num(P.burn.r) && P.burn.r > 0 && P.burn.r <= 3 && num(P.burn.dps) && P.burn.dps >= 0
+        && T && num(T.every) && T.every >= 0.1 && num(T.r) && T.r >= 0.4 && T.r <= 3 && num(T.time) && T.time > G.kindle && T.time <= G.maxTime && num(T.dps) && T.dps > 0 && T.dps <= G.maxDps && !d.phases,
+        `Enemy "${d.id}": panic needs after (0 to below 1 s), time (up to 8 s), speed (up to 12 m/s), dps, seek (m), burn { r (up to 3 m), dps } and trail { every (0.1 s or more), r, time, dps } within CONFIG.groundFire's limits; not on a boss.`); }
+    if ('flee' in d) need(d.flee && num(d.flee.reach) && d.flee.reach > 0 && num(d.flee.time) && d.flee.time > 0 && d.flee.time <= 5 && num(d.flee.rest) && d.flee.rest >= 0
+      && num(d.flee.speed) && d.flee.speed > 0 && d.flee.speed <= 2.5 && !d.phases,
+      `Enemy "${d.id}": flee needs reach (m), time (up to 5 s), rest (s) and speed (times its own, up to 2.5); not on a boss.`);
+    for (const a of d.attacks) if (a && 'trample' in a) need(a.trample && num(a.trample.damage) && a.trample.damage >= 0 && num(a.trample.knock) && a.trample.knock >= 0
+      && num(a.trample.poise) && a.trample.poise >= 0 && num(a.trample.reach) && a.trample.reach > 0 && a.trample.reach <= 3 && !!a.dash,
+      `Enemy "${d.id}" attack "${a.id}": trample needs damage, knock and poise (0 or more) and reach (up to 3 m), on a dashing attack.`);
     // Pass 68 (the Bell Warden): blows landed on him fill his resonance; at max a `when: 'resonant'` attack answers. A phase may carry its own.
     const resOk = R => R && typeof R === 'object' && num(R.max) && R.max > 0 && num(R.light) && R.light >= 0 && num(R.heavy) && R.heavy >= 0
       && Array.isArray(R.breakers) && R.breakers.every(b => typeof b === 'string') && num(R.delay) && R.delay >= 0 && num(R.decay) && R.decay >= 0

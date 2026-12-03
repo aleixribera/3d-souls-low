@@ -319,7 +319,7 @@ class Enemy {
   }
   invulnerable() { return this.in('invulnerable') || this.blinkLeft > 0 || this.burrowed() || (!!this.attack && !!this.attack.invulnerable && (this.state === ES.WINDUP || this.state === ES.ACTIVE)); }
   savePrev() { this.px = this.x; this.py = this.y; this.pz = this.z; this.pyaw = this.yaw; }
-  setState(s) { this.parriedFor = null; this.state = s; this.stateTime = 0; this.leaping = false; this.blinkLeft = 0; this.markerSeen = null; if (s !== ES.CHASE) this.cued = null; }
+  setState(s) { if (this.fleeLeft > 0) this.fleeRest = this.def.flee.rest; this.parriedFor = null; this.panicking = false; this.fleeLeft = 0; this.state = s; this.stateTime = 0; this.leaping = false; this.blinkLeft = 0; this.markerSeen = null; if (s !== ES.CHASE) this.cued = null; }
   in(group) { return ENEMY_GROUPS[group].has(this.state); }
   alive() { return this.state !== ES.DEAD && this.state !== ES.GONE; }
   isAttacking() { return this.in('attacking'); }
@@ -556,6 +556,7 @@ class Enemy {
           const a = this.def.attacks.find(x => x.id === this.cued.attack); this.cued = null;
           if (a && dist >= (a.minRange || 0) && dist <= a.range) { this.beginAttack(a); break; }
         }
+        if (d.flee && this.flees(dist, dt)) { [tx, tz] = this.fleeVelocity(player, dist, dt); break; }   // (S4) it runs off along the roof
         const a = !this.cued && (this.react(player, dist, toPlayer, dt) || this.chooseAttack(dist, toPlayer, dt));   // a cued one waits for her cue
         if (a) { this.beginAttack(a); break; }
         if (this.stepIn) {   // stepping in: back to holding at its longer range once the player gets well away
@@ -593,6 +594,7 @@ class Enemy {
         if (a.dash && this.hitIndex === 0 && this.stateTime >= hit.startup * a.dash.from && dist > a.box.fwd + a.box.d * 0.25 + player.radius) {
           tx = this.vx = Math.sin(this.yaw) * a.dash.speed; tz = this.vz = Math.cos(this.yaw) * a.dash.speed;   // full speed at once
         }
+        if (a.trample && this.hitIndex === 0 && this.stateTime >= hit.startup * a.dash.from) this.trampleKin();   // (S4) through its own crew
         // Leaping strike (a hit's `leap`): at `from` of the wind-up (after its aim has locked) it jumps along its facing
         // toward where the player stands then (at most `max` m, stopping `short` m short), landing as the strike opens.
         if (hit.leap && !this.leaping && this.leapHit !== this.hitIndex && this.stateTime >= hit.startup * hit.leap.from) this.launchLeap(hit, dist);
@@ -636,6 +638,7 @@ class Enemy {
         if (!striking) this.hitbox = null;
         // A ground area hit stays where its mark lay (CONFIG.area): no lunge under it.
         if (striking && !this.attack.hits[this.hitIndex].echo && !areaHit(this.attack, this.hitIndex)) { tx = Math.sin(this.yaw) * this.attack.lunge; tz = Math.cos(this.yaw) * this.attack.lunge; }
+        if (striking && this.attack.trample) this.trampleKin();
         this.endStrikeWhenDone();
         break;
       }
@@ -656,6 +659,7 @@ class Enemy {
         if (this.stateTime >= d.staggerTime) { this.poise = d.poise; this.cooldown = d.cooldown[0]; this.setState(ES.CHASE); }
         break;
       case ES.PARRIED:
+        if (this.panicking && this.stateTime >= d.panic.after) { [tx, tz] = this.panicRun(player, dt); if (!this.alive()) break; }
         if (this.stateTime >= (this.parriedFor ?? d.parriedTime)) { this.poise = d.poise; this.cooldown = d.cooldown[0]; this.setState(ES.CHASE); }
         break;
       case ES.PHASE: {   // between two health bars: kneels, rises, the new bar fills; nothing it does can hurt
@@ -1092,12 +1096,84 @@ class Enemy {
     this.hitbox = null; this.crack = 1; this.chainTime = 0; this.setState(ES.PARRIED);
     return true;
   }
-  // A successful parry ends the current attack and leaves the enemy open.
-  getParried() {
+  // A successful parry ends the current attack and leaves the enemy open. One with a `panic` catches fire (a parried
+  // attack only: a counter's reel, which comes here too, passes `light` false).
+  getParried(light = true) {
+    const lights = light && this.def.panic && this.in('attacking');
     this.hitbox = null;
     this.learn();   // a parried attack was answered: it learns it
     this.chainTime = 0;
     this.setState(ES.PARRIED);
+    if (lights) this.catchFire();
+  }
+  // ---- the Pillager Captain's crew (PLAN S4, js/data/corvel-crew.js): three fields any foe may opt into -------------------
+  // A def's `panic` (the Torchboy): parried, his own torch sets his trousers alight. He reels open for `after` s, then
+  // runs for `time` s at `speed` m/s, screaming, away from the player and into the nearest of his friends within `seek`
+  // m; he burns `dps` a second and leaves a trail of fires (`trail`, as a hit's `fire`: they hurt the player who follows
+  // through them). Any other foe within `burn.r` m of him burns `burn.dps` a second, and one with a `panic` of its own
+  // catches fire too. A boss is never burned. Open all the while: a parry's counter still lands (it ends the run).
+  catchFire() {
+    const P = this.def.panic;
+    this.hitbox = null; this.setState(ES.PARRIED); this.parriedFor = P.after + P.time; this.panicking = true; this.trailLeft = 0;
+    events.emit('enemyPanic', { enemy: this });
+  }
+  panicRun(player, dt) {
+    const P = this.def.panic, list = Game.enemies || [];
+    let ax = this.x - player.x, az = this.z - player.z;
+    const al = Math.hypot(ax, az) || 1; ax /= al; az /= al;
+    let kin = null, kd = P.seek;
+    for (const e of list) {
+      if (e === this || !e.alive() || e.training || e.isBoss()) continue;
+      const d = Math.hypot(e.x - this.x, e.z - this.z);
+      if (d < kd) { kd = d; kin = e; }
+    }
+    if (kin) { kd = Math.max(kd, 1e-3); ax = ax * 0.35 + (kin.x - this.x) / kd; az = az * 0.35 + (kin.z - this.z) / kd; }
+    const want = Math.atan2(ax, az) + Math.sin(this.stateTime * 6.5 + this.seed) * 0.55;   // a zig-zag, arms up
+    this.yaw = turnToward(this.yaw, want, 12 * dt);   // he runs the way he wants at once; his body swings round after
+    if ((this.trailLeft -= dt) <= 0) {
+      const T = P.trail; this.trailLeft = T.every;
+      this.fires.push({ x: this.x, y: this.y, z: this.z, r: T.r, time: T.time, dps: T.dps * this.damageMul, age: 0, no: ++this.fireNo });
+      if (this.fires.length > CONFIG.groundFire.max) this.fires.shift();
+    }
+    for (const e of list) {
+      if (e === this || !e.alive() || e.training || e.isBoss() || e.invulnerable() || Math.hypot(e.x - this.x, e.z - this.z) > P.burn.r + e.radius) continue;
+      e.hp = Math.max(0, e.hp - P.burn.dps * dt); e.tint = Math.max(e.tint, 0.6);
+      if (e.hp <= 0) { e.die(); events.emit('enemyBurned', { enemy: e, by: this }); }
+      else if (e.def.panic && !e.panicking) e.catchFire();
+    }
+    this.hp = Math.max(0, this.hp - P.dps * dt);
+    if (this.hp <= 0) { this.die(); events.emit('enemyBurned', { enemy: this, by: this }); return [0, 0]; }
+    return [Math.sin(want) * P.speed, Math.cos(want) * P.speed];
+  }
+  // A def's `flee` (the Roof Rat): a player who comes within `reach` m makes it run, facing away, at `speed` times its own
+  // pace for `time` s; then it turns to fight, and won't run again for `rest` s (cornered, it kicks).
+  flees(dist, dt) {
+    const F = this.def.flee;
+    this.fleeRest = Math.max(0, (this.fleeRest || 0) - dt);
+    if (this.fleeLeft > 0) { if ((this.fleeLeft -= dt) <= 0) { this.fleeLeft = 0; this.fleeRest = F.rest; return false; } return true; }
+    if (dist >= F.reach || this.fleeRest > 0) return false;
+    this.fleeLeft = F.time; this.stepIn = false;
+    events.emit('enemyFlee', { enemy: this });
+    return true;
+  }
+  fleeVelocity(player, dist, dt) {
+    const sp = this.def.speed * this.def.flee.speed, ax = (this.x - player.x) / Math.max(dist, 1e-3), az = (this.z - player.z) / Math.max(dist, 1e-3);
+    this.yaw = turnToward(this.yaw, Math.atan2(ax, az), this.def.turnRate * 2 * dt);
+    return [Math.sin(this.yaw) * sp, Math.cos(this.yaw) * sp];
+  }
+  // An attack's `trample` (the Pillager Brute's charge): any other foe in its way as it dashes and strikes (ahead of it
+  // within its radius plus `reach` m, and within the two bodies' width to either side) is bowled over: `damage`, `knock`
+  // m/s, once an attack. A boss stands. The player is hit by the attack's own box as usual.
+  trampleKin() {
+    const T = this.attack.trample, s = Math.sin(this.yaw), c = Math.cos(this.yaw), key = this.attackNo;
+    for (const e of Game.enemies || []) {
+      if (e === this || !e.alive() || e.training || e.isBoss() || e.trampled === key + ':' + this.seed) continue;
+      const dx = e.x - this.x, dz = e.z - this.z, fwd = dx * s + dz * c, side = Math.abs(dx * c - dz * s);
+      if (fwd < 0 || fwd > this.radius + e.radius + T.reach || side > this.radius + e.radius) continue;
+      e.trampled = key + ':' + this.seed;
+      const r = e.takeHit({ damage: T.damage, poise: T.poise, knock: T.knock, attackId: this.attack.id }, this);
+      events.emit('enemyTrample', { enemy: this, victim: e, died: !!(r && r.died) });
+    }
   }
   // A deflect (pass 85, CONFIG.parry): the last blow of its attack deflected ends it, open (getParried); an earlier blow
   // is turned aside and the string goes on. Every deflect opens the player counter.
@@ -1200,7 +1276,7 @@ class Enemy {
     const finisher = counter && crackGuard(this, from);
     if (counter) {
       this.shatterPrisms();
-      this.getParried(); this.parriedFor = CONFIG.parry.counterReel;
+      this.getParried(false); this.parriedFor = CONFIG.parry.counterReel;
       return { died: false, finisher };
     }
     if (this.isBoss()) {
@@ -1309,7 +1385,11 @@ class Enemy {
       }
       case ES.HURT: flinchPose(r, false, tt / d.flinchTime, tt, this.hitK || 1); break;
       case ES.STAGGER: flinchPose(r, true, tt / d.staggerTime, tt); break;
-      case ES.PARRIED: {
+      case ES.PARRIED: if (this.panicking && tt >= d.panic.after) {   // (S4) running, on fire: arms flung up and flailing, head back
+        r.walk(this.walkPhase, 1); r.lean(0.25); r.head.rotation.x = -0.45 + Math.sin(tt * 17) * 0.12;
+        r.armR.rotation.set(-2.7 + Math.sin(tt * 15) * 0.45, 0, -0.35); r.armL.rotation.set(-2.6 + Math.sin(tt * 15 + 2) * 0.45, 0, 0.35);
+        break;
+      } else {
         // Parried: the weapon flung up and wide, the torso thrown back over a stumbling back foot, wide open (riposte
         // window), then a slow haul back to guard.
         const k = ease(clamp(tt / 0.12, 0, 1)) * (1 - ease((tt - d.parriedTime * 0.6) / (d.parriedTime * 0.4)));

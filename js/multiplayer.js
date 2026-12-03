@@ -1311,7 +1311,7 @@ const multiplayer = (() => {
     if (!blocked && strike.riposte && strike.attackId === PLAYER_DEF.moveset.counter.light) {
       // Health is client-owned: stop the struck string immediately, as on a last-hit deflect, while the claim travels.
       const known = e.learned.length;
-      e.getParried(); e.parriedFor = CONFIG.parry.counterReel;
+      e.getParried(false); e.parriedFor = CONFIG.parry.counterReel;   // a counter's reel: no Torchboy's panic
       e.netCounterSerial = e.netSerial;
       e.netCounterUntil = performance.now() / 1000 + CONFIG.parry.counterReel + C.interpolation;
       e.learned.length = known;

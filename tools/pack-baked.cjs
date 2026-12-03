@@ -21,6 +21,7 @@ const FILES = {
   'wisp': { sources: ['wisp'] },
   'executioner': { sources: ['executioner'] },
   'shover': { sources: ['shover'] },
+  'corvel-crew': { sources: ['torchboy', 'pillager_brute', 'roof_rat'] },   // the Pillager Captain's crew (PLAN S4)
   'gargoyle': { sources: ['gargoyle'] },
   'sentinel': { sources: ['sentinel'] },
   'captain': { sources: ['captain'] },
