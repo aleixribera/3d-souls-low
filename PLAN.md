@@ -17,20 +17,16 @@ history.
   other 13 copy; everything else goes on. If he hasn't played it 48 hours after S4's popup, S5 starts on the judges'
   word, and what he finds later comes in as bugs.
 - **The world changed** ("a bit less castle/souls and more pirate/one piece"): islands and pirates, the Souls
-  gameplay without the Souls look (`VISION.md` "The world"). Story work so far (`STORY.md`, the crew of pass 212,
-  Corvel's rooms of pass 217) is reused where it fits the new world and reworked where it doesn't.
-- **The look: Bright and Bold** (Aleix: "1. Bright and Bold, no need to do more tests, I am decided, pass everything
-  to the loop and let's start everything!"): look C carried out to sea, `docs/style/board-1-boardc.jpg`, its settings
-  `tools/style-boards/directions.cjs` (`boardc`), its harbour `tools/style-boards/harbour-dress.js`. The whole game and
-  its presentation move to it; all that waited on the pick starts now.
+  gameplay without the Souls look (`VISION.md` "The world"). Story work so far is reused where it fits.
+- **The look: Bright and Bold** (Aleix: "I am decided"): look C carried out to sea for the whole game and its
+  presentation (`docs/style/board-1-boardc.jpg`; settings `tools/style-boards/directions.cjs` `boardc`).
 - **AAA where it counts** (Aleix: "top tier production, AAA quality (not graphics, gameplay and mechanics wise)"): a
   check passes on how a fight, foe, boss or level plays and moves; the graphics stay simple (cel, baked light, cheap).
-- **Weapons behave** ("Weapons play a big role for enemies, make them behave correctly, I've had issues with weapon
-  animation before"; Agathe's hook, `.claude/feedback.md`): every new or changed foe and boss gets a weapon check, a
+- **Weapons behave** ("Weapons play a big role for enemies, make them behave correctly";
+  Agathe's hook, `.claude/feedback.md`): every new or changed foe and boss gets a weapon check, a
   clip at the game's camera and a side strip of every attack (`tools/anim-strip.cjs`): the grip, the angle all
   through the swing, the hit where the weapon is.
-- **The loop's story is a starting point** ("if the loop thinks there are better ways, allow it to deviate ... as the
-  game gets built, some decisions might make more sense"): the premise, the order, names and places change when the
+- **The loop's story is a starting point** ("if the loop thinks there are better ways, allow it to deviate"): the premise, the order, names and places change when the
   building shows something better, with a `Call:` line. References are the loop's pick too ("let it choose the best").
 - **No stop point:** a track out of items runs `souls-weekly-review` at once; the next pass takes the plan it writes.
 - **Balance is the loop's** (Aleix, 2026-11-20): every number is a starting point, changed with evidence in the commit.
@@ -53,17 +49,15 @@ R1-R4. S4 begun: the Captain's crew (pass 212), Corvel's rooms switched off (217
 
 The old Story is a failed draft: read it for what to avoid, reuse only sound code.
 
-**S2b. Fresh menus: bright, simple, alive** ("make both menus way better and simple", then "a fresh new menu? Bright,
-reflects what the game is about"). It owns the title, the Rush lobby and the Story menu; the HUD stays. Aims: the
-menus show the pirate world (Story: your ship in harbour; Rush: its deck); the scene is live, drawn from the game's
-own models and props by id, so "a new player model or a new barrel model instantly works in the menu without the agent
-needing to do anything"; one main action per menu, big and obvious; four visible choices at most, the rest behind
-one; the two menus mirror each other; one party panel for friends in both; the title's Story and Boss Rush each open
-their own menu, Back returns. Its look: Bright and Bold. Check: a test swaps a model and the menu draws the new one; frames of both at desktop
-and phone width; the full design-audit; a fresh reader starts a Story with a friend and a Rush run alone, each in one
-try; title, menu, play, pause, back by keys, touch and pad.
+**S2b. Fresh menus: bright, simple, alive** ("make both menus way better and simple", then "a fresh new menu?
+Bright, reflects what the game is about"). Pass 222 built the frame: scenes drawn from the game's models by id ("a new
+player model or a new barrel model instantly works in the menu"), four choices at most, Story's own menu, the path by
+keys, touch and pad. Left: the title, lobby and Story menu in Bright and Bold, showing the pirate world (Story: your
+ship in harbour; Rush: its deck); the HUD stays. Check: a test swaps a model and the menu draws the new one; frames at
+desktop and phone width; the full design-audit; a fresh reader starts a Story with a friend and a Rush run alone, each
+in one try.
 
-**S4a. The world sheet, before more of S4.** `STORY.md` rewritten to the pirate world: the young pirate, the 14
+**S4a. The world sheet** (beside S4's draft). `STORY.md` rewritten to the pirate world: the young pirate, the 14
 bosses' new looks, their islands and crews. Per boss: who they are now (big almost always, a few human-size: "big bosses are cool"),
 the island built around their look and its style (coherent inside, varied from the next), a palette, references the
 loop chooses (bright cel-shaded island games, never One Piece's own); 2-3 directions as Blender figures on frames, sculpted and simple, never primitive stacks (VISION "Exceptional models"),
@@ -71,7 +65,13 @@ three fresh judges pick. Then one image per boss and one for the player: the pic
 in the image. Send all 15 to Aleix (files from the loop chat, and a phone push); nothing waits on his reply, and what
 he says is fixed first. Check: the 15 images; the judges' picks in the report.
 
-**S4. The Captain's island, built to the bar.** Corvel as a harbour town (Aleix: "like pirate town from blox
+**S4. The Captain's island, built to the bar.** First, a playable draft (Aleix: "I want to see a draft for it from
+the loop itself while it is being built, a simpler working level with all the systems and layout in place, grayboxes,
+and the color and style from the island, and not pause the loop itself"): the whole island end to end in greybox
+shapes, in Corvel's colours and Bright and Bold: every room and its mechanics, the ambush, the Captain's fight (his
+current model until the new one), checkpoints and flasks, the result, the ship at the dock. Playable on the live game
+from Practice ("Corvel, draft"); a clip and how to reach it sent to him with a phone push. The build goes on over it,
+every S4 pass keeping it playable; nothing waits on his reply, and what he says is fixed first. Then: Corvel as a harbour town (Aleix: "like pirate town from blox
 fruits"): its burning streets kept, with docks, the sea and his ship burning in the harbour. His new model; the young
 pirate's model (Rush's player too); his crew fitted to the island; his entrance and an ambush; rooms combining S3's
 mechanics; his arena; the result; your ship at the dock in place of doors (the helm, a chart of the islands in reach,
@@ -81,8 +81,8 @@ a short sailing scene). The old Story leaves the menu (old saves dropped, a chan
 - `tools/story-curve.cjs` refit: a new player beats the Captain in 2-4 tries, a skilled one in 1-2; foes down only the
   careless; 60 fps on Normal;
 - three fresh judges and one reader on the clip;
-- then a popup on Aleix's PC that stays until he closes it ("The Captain's island is ready to play"), raised through a
-  one-off scheduled task outside the app's sandbox (as `..\rl-maps\tools\install_shortcut.ps1`),
+- then a popup on Aleix's PC that stays until he closes it ("The Captain's island is ready to play"), raised outside the
+  app's sandbox by a one-off scheduled task (as `..\rl-maps\tools\install_shortcut.ps1`),
   a push to his phone, and five names for the game on title frames sent with it; "awaiting Aleix: play the Captain's
   island (S5 waits until <S4's time + 48 h>)" in `STATE.md`. While S5 waits: S4b, S4c, S7, then S3's polish (ship
   decks and rigging join the kit).
