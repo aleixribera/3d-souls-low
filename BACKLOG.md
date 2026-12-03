@@ -1,12 +1,10 @@
 # Backlog
 
-The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`. Cut to the 2026-11-20 plan by the
-review (`reports/2026-11-20.md`): every boss is rebuilt through the boss system (PLAN 5-6), the art style is chosen
-anew (PLAN 4) and crates unlock abilities (PLAN 7), so each old boss's, model's and crate's leftovers went. Git keeps
-them (`git show 88f1abd:BACKLOG.md`). Promoted into the 2026-12-03 plan (R2-R4): the pace, refund and dodge bugs, the
-run's blessings, Weekly and summons lines, the eyebrow labels, the run intro and the area marks' colour.
+The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`. Older cuts: `git show 88f1abd:BACKLOG.md`.
 
 ## Combat and online (bugs and finds)
+- Found (pass 262): `tools/touch-check.cjs practice` fails a different step each run (a tap on the boss locks; the deflect
+  held guards, hurt mid-hold): the boss moves between the frame read and the tap. Pause the boss, or retry the step.
 - Open (pass 253, the young pirate, after 2 re-checks; `docs/scorecard/now/pirate-states-game.jpg`, game camera;
   `node tools/anim-strip.cjs states` prints each state's lid and blade share in view): the lid hidden in the backhand
   and the stab (light2, light4: 15-20%); the backhand still reads as a stiff side-on curve; the blade a thin dark
