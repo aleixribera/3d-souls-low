@@ -1128,8 +1128,8 @@ function validateData({ visual = true } = {}) {
     && (t.smear === undefined || num(t.smear) && t.smear > 0 && t.smear <= 1);   // (pass 121) smear: the share of the blade from its tip smeared
   for (const [n, E] of Object.entries(FX_ELEMENTS))
     need(['core', 'glow', 'mote', 'trail'].every(k => isCol(E[k])) && E.sparks in CONFIG.VISUALS.ultra.sparks.colors && BOSS_FX_IMPACTS.includes(E.impact)
-      && (E.smoke === undefined || isCol(E.smoke)) && (E.foam === undefined || isCol(E.foam)),
-      `FX_ELEMENTS.${n}: core, glow, mote and trail colours, sparks (a spark palette) and an impact (${BOSS_FX_IMPACTS.join(', ')}); smoke and foam, if given, colours.`);
+      && (E.smoke === undefined || isCol(E.smoke)) && (E.foam === undefined || isCol(E.foam)) && (E.slips === undefined || isCol(E.slips)),
+      `FX_ELEMENTS.${n}: core, glow, mote and trail colours, sparks (a spark palette) and an impact (${BOSS_FX_IMPACTS.join(', ')}); smoke, foam and slips, if given, colours.`);
   for (const [id, B] of Object.entries(BOSS_FX)) {
     const d = ENEMY_BY_ID[id], w = `BOSS_FX.${id}`;
     need(!!d, `${w}: no enemy "${id}".`);

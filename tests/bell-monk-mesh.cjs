@@ -32,5 +32,5 @@ for (const name of names) {
 }
 assert.ok(total <= 14000, `the monk stays inside a boss's 14000 triangles (${total})`);
 // the bones' main pieces are baked under the names the model definition uses
-for (const bone of ['head', 'chest', 'spin', 'weapon', 'kneeL', 'elbowR']) assert.ok(names.includes(`monk:${bone}__${bone === 'weapon' ? 'wood' : bone === 'head' ? 'skin' : 'robe'}`), `monk:${bone} is baked`);
+for (const bone of ['head', 'chest', 'spin', 'weapon', 'kneeL', 'elbowR']) assert.ok(names.includes(`monk:${bone}__${bone === 'weapon' ? 'wood' : bone === 'head' ? 'skin' : bone === 'kneeL' ? 'boots' : 'robe'}`), `monk:${bone} is baked`);
 console.log(`bell monk mesh: ${names.length} pieces, ${total} triangles, every piece faces outward`);

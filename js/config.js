@@ -1385,7 +1385,7 @@ const CONFIG = {
       // Boss attacks (js/ultra-boss.js with js/data/boss-fx.js): a heavy wind-up (from `heavy` damage, or held, leaping,
       // ringing or striking the ground) gathers `gather` motes/s into the weapon; a swing sheds `shed` motes per frame;
       // impact rings are `ringWidth` m wide (ring hitboxes: js/ring-waves.js); impacts scale with the blow's ring size.
-      boss: { heavy: 40, gather: 55, gatherGlow: 1.5, shed: 3, trailBoost: 1.4, ringWidth: 0.55, rings: 12, pillars: 6, fires: 28,
+      boss: { heavy: 40, gather: 55, gatherGlow: 1.5, shed: 3, trailBoost: 1.4, ringWidth: 0.55, rings: 12, pillars: 6, fires: 28, slips: 48,
               pillar: { time: 1.0, height: 11, radius: 0.9 }, fireTime: [0.6, 1.3],
               // (pass 185) a blaze's fire standing between the camera and the boss who struck burns at `veil` of its
               // size, none on his body (`body` x his radius): it whited him out (3 of 5 judges, review 2026-12-02)

@@ -54,7 +54,7 @@ rows = [(0.06, r0[1] * 1.62, r0[2] * 1.7, 0.02), (0.35, r0[1] * 1.42, r0[2] * 1.
 robe.add(ellipse_loft(smooth_rows(rows), (P(-1.2, -0.1, 1.2), P(1.2, 2.0, -1.2))))
 robe.add(ellipsoid((0, 0.004 * h, tr[-1][0] - 0.025 * h), (tr[-2][1] * 0.98, tr[-2][2] * 0.9, 0.045 * h + 0.02 * h)), 0.05 * h)   # the shoulders' dome
 robe.add(ellipsoid(P(0, 1.58, -0.02), (0.2, 0.17, 0.06)), 0.03)   # the collar closed round the neck
-ob = surface(robe, 2200, 12, 8)
+ob = surface(robe, 3000, 12, 8)   # (pass 239) denser: the skirt bends with the legs
 up, down = cut(ob, P(0, 1.0, 0), (0, 0, 1))
 R.put('chest', 'robe', up); R.put('spin', 'robe', down)
 rope = F('rope'); rows = B.torso_rows(0.045 * h); z = 1.0     # on the waist's cut, so a bend or twist there opens nothing you see
@@ -79,12 +79,9 @@ for k, side, bone in (('r', -1, 'R'), ('l', 1, 'L')):
     B.fist(hand, k)
     R.put('elbow' + bone, 'skin', surface(hand, 650))
 
-# ---- the legs under the robe, and big sandalled feet -------------------------------------------------------------------
+# ---- big sandalled feet under the hem (pass 239: no legs: the robe's skirt is skinned to them in the game, MODEL_DEFS
+# `skirt`, so it moves as cloth over legs it hides; legs of their own broke through its front in a lunge) --------------
 for k, side, bone in (('r', -1, 'R'), ('l', 1, 'L')):
-    lg = F('leg' + k); B.leg(lg, k, 0.004)
-    ob = surface(lg, 340)
-    up, down = cut(ob, P(side * 0.15, 0.45, 0), (0, 0, 1))
-    R.put('leg' + bone, 'robe', up); R.put('knee' + bone, 'robe', down)   # robe-coloured: a leg out of the skirt in a lunge reads as cloth
     ft = F('foot' + k); B.foot(ft, k, size=1.2, pad=0.006 * h)
     R.put('knee' + bone, 'boots', surface(ft, 360))
 

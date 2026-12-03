@@ -123,6 +123,30 @@ void main() {
     m.visible = false; m.frustumCulled = ink.frustumCulled = false; m.renderOrder = 3; scene.add(m); pooledFx.push(m);
     return { m, age: Infinity, time: 1, e: null, to: null };
   });
+  // (pass 239) Paper slips (an element's `slips`: Hushfall's prayer slips): flat paper sprites thrown up by a blow that
+  // flutter down, swaying and turning, unlit and drawn as paper (not light), so they read as the place, not as a glow.
+  const SLIP_TEX = (() => {
+    const c = document.createElement('canvas'); c.width = 16; c.height = 32; const g = c.getContext('2d');
+    g.fillStyle = '#1a1210'; g.fillRect(1, 1, 14, 30); g.fillStyle = '#ffffff'; g.fillRect(2.5, 2.5, 11, 27);
+    g.fillStyle = '#b8241a'; for (const y of [6, 12, 18, 24]) g.fillRect(6, y, 4, 3);   // a column of red ink marks
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const slips = Array.from({ length: BB.slips }, () => {
+    const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: SLIP_TEX, transparent: true, depthWrite: false, fog: false }));
+    m.visible = false; m.renderOrder = 5; m.frustumCulled = false; scene.add(m); pooledFx.push(m);
+    return { m, age: Infinity, life: 1, vx: 0, vy: 0, vz: 0, spin: 0, phase: 0, size: 0.2, floor: 0 };
+  });
+  // `n` slips from (x, y, z), thrown out at up to `speed` m/s (along `dir` [x, z] if given, else all round) and up `up` m/s.
+  function throwSlips(x, y, z, n, color, speed, up, dir = null) {
+    n = Math.round(n * (VIS.fxBudgets[visuals.quality().fxBudget] || { density: 1 }).density);
+    for (let i = 0; i < n; i++) {
+      const S = slips.reduce((a, b) => b.age / b.life > a.age / a.life ? b : a), ang = Math.random() * Math.PI * 2, sp = speed * rand(0.3, 1);
+      S.age = 0; S.floor = y + 0.03; S.life = rand(1.4, 2.4); S.spin = rand(-4, 4); S.phase = Math.random() * 6.3; S.size = rand(0.3, 0.44);
+      S.vx = Math.cos(ang) * sp * (dir ? 0.45 : 1) + (dir ? dir[0] * speed : 0); S.vz = Math.sin(ang) * sp * (dir ? 0.45 : 1) + (dir ? dir[1] * speed : 0); S.vy = up * rand(0.5, 1.1);
+      S.m.position.set(x + rand(-0.3, 0.3), y + rand(0.1, 0.5), z + rand(-0.3, 0.3)); S.m.material.color.set(color); S.m.material.opacity = 1;
+      S.m.material.rotation = Math.random() * 6.3; S.m.scale.set(S.size * 0.5, S.size, 1); S.m.visible = true;
+    }
+  }
   const glows = new Map(), glowPool = Array.from({ length: 6 }, () => {
     const s = glowSprite(0xffffff, 1, 1, 0, null); s.visible = false; s.renderOrder = 6; scene.add(s); pooledFx.push(s); return s;
   });
@@ -235,12 +259,11 @@ void main() {
       fx.moteBurst(P(x, y + 0.5, z), 60, L.el.mote, { r: s * 0.5, speed: 3, lift: 0.6, life: [0.6, 1.4], size: 0.9 });
       ultraPost.wave(P(x, y + 1, z), 1.4, 2); fx.flashAt(P(x, y + 1, z), L.el.glow, 10, 10);
     },
-    hush(x, y, z, s, L) {   // (pass 236) Hushfall's bell, struck: saffron rings of sound one after another, a gold flare, and the prayer slips they shake loose drifting down
-      base(x, y, z, s, L, 0.4);
-      for (let i = 0; i < 3; i++) later(() => groundRing(x, y, z, 0.3, s * (1.4 + i * 0.75), 0.8 + i * 0.2, i === 1 ? L.el.core : L.el.glow, 0.55, 1 - i * 0.2), i * 140);
-      fx.flare(P(x, y + 0.6, z), L.el.glow, 1.4 + s * 0.5, 0.3);
-      fx.moteBurst(P(x, y + 0.5, z), Math.round(50 + 20 * s), L.el.mote, { r: s * 0.8, speed: 2.6, lift: 3, life: [1.4, 2.6], size: 2, swirl: 1.4, up: 1.2 });
-      ultraPost.wave(P(x, y + 1, z), 1.4, 2); fx.flashAt(P(x, y + 0.8, z), L.el.glow, 8, 9);   // the air shakes with the note, as the old toll
+    hush(x, y, z, s, L) {   // (pass 236; pass 239 re-skinned) Hushfall's bell, struck: one muffled ring of its note, and the prayer slips it shakes loose fluttering down
+      base(x, y, z, s, L, 0.3);
+      groundRing(x, y, z, 0.3, s * 2.2, 0.9, L.el.glow, 0.4, 0.6);
+      if (L.el.slips) throwSlips(x, y, z, Math.round(10 + 8 * s), L.el.slips, 2.6 * Math.sqrt(s), 4);
+      ultraPost.wave(P(x, y + 1, z), 1.2, 1.8);   // the air shakes with the note
     },
     splash(x, y, z, s, L, e) {   // (pass 231) the sea bursts up out of the stones: a crown of water, foam thrown out low, a wave ring
       base(x, y, z, s, L, 0.5);
@@ -292,6 +315,15 @@ void main() {
     const c = e.hitbox && e.hitbox.center ? e.hitbox.center() : { x: e.x + Math.sin(e.yaw) * (box.fwd || 0) * L.scale, z: e.z + Math.cos(e.yaw) * (box.fwd || 0) * L.scale };
     if (Math.hypot(c.x - e.x, c.z - e.z) > bodyR(e) + 0.4) { IMPACT[L.el.impact](c.x, y, c.z, s, L, e); return; }
     const r0 = bodyR(e) + 0.2;
+    if (L.el.slips) {   // (pass 239) a broom's sweep of the cloister floor: its dust and prayer slips thrown out ahead, no ring of light
+      const fx0 = Math.sin(e.yaw), fz0 = Math.cos(e.yaw);
+      throwSlips(e.x + fx0 * r0, y, e.z + fz0 * r0, Math.round(12 + 8 * s), L.el.slips, 3.2 * Math.sqrt(s), 2.4, [fx0, fz0]);
+      for (let i = 0, n = 8 + 4 * s; i < n; i++) {
+        const ang = e.yaw + rand(-1.1, 1.1), sp = rand(1.8, 3.2) * Math.sqrt(s);
+        fx.puff(e.x + Math.sin(ang) * r0, y + 0.15, e.z + Math.cos(ang) * r0, L.el.foam ?? SEA_FOAM, 0.4, 1.0 + 0.2 * s, 0.9, [Math.sin(ang) * sp, rand(0.1, 0.4), Math.cos(ang) * sp], 0.5);
+      }
+      return;
+    }
     groundRing(e.x, y, e.z, r0, r0 + s * 2.2, 0.6, L.el.glow, 0.5, 1);
     later(() => groundRing(e.x, y, e.z, r0, r0 + s * 2.8, 0.8, L.el.core, 0.35, 0.7), 110);
     for (let i = 0, n = 10 + 4 * s; i < n; i++) {
@@ -365,7 +397,7 @@ void main() {
     generation++;
     for (const g of glows.values()) { g.visible = false; glowPool.push(g); }
     glows.clear();
-    for (const pool of [rings, pillars, fires, ropes]) for (const o of pool) { o.m.visible = false; o.age = Infinity; }
+    for (const pool of [rings, pillars, fires, ropes, slips]) for (const o of pool) { o.m.visible = false; o.age = Infinity; }
   }
   visuals.hooks.stage.push(clearEffects);
   visuals.hooks.quality.push(clearEffects);
@@ -457,6 +489,16 @@ void main() {
       Rp.m.position.copy(v1); if (len > 1e-3) Rp.m.quaternion.setFromUnitVectors(UP, v2.divideScalar(len));
       Rp.m.scale.set(r, Math.max(0.01, len), r);
     }
+    for (const S of slips) {   // paper: thrown up, then it falls slowly, swaying side to side and turning
+      if (!S.m.visible) continue;
+      S.age += dt; const p = S.age / S.life;
+      if (p >= 1) { S.m.visible = false; S.age = Infinity; continue; }
+      const k = Math.exp(-2.2 * dt); S.vx *= k; S.vz *= k; S.vy = Math.max(-0.9, S.vy - 6 * dt);
+      const sway = Math.sin(S.age * 5 + S.phase) * 0.9;
+      S.m.position.x += (S.vx + sway) * dt; S.m.position.y = Math.max(S.floor, S.m.position.y + S.vy * dt);   // it settles on the floor it was struck from S.m.position.z += (S.vz + sway * 0.5) * dt;
+      S.m.material.rotation += S.spin * dt; S.m.scale.x = S.size * 0.5 * Math.abs(Math.cos(S.age * 4 + S.phase));   // it turns edge-on and back as it falls
+      S.m.material.opacity = p > 0.8 ? (1 - p) / 0.2 : 1;
+    }
     for (const F of fires) {
       if (!F.m.visible) continue;
       F.age += dt; const p = F.age / F.life;
@@ -466,5 +508,5 @@ void main() {
   });
 
   return { look, groundRing, pillar, groundFire, IMPACT, blazeVeil, glowOf: e => glows.get(e) || null,
-           info: () => ({ ropes: ropes.filter(r => r.m.visible).length, rings: rings.filter(r => r.m.visible).length, pillars: pillars.filter(p => p.m.visible).length, fires: fires.filter(f => f.m.visible).length, glows: glows.size }) };
+           info: () => ({ slips: slips.filter(q => q.m.visible).length, ropes: ropes.filter(r => r.m.visible).length, rings: rings.filter(r => r.m.visible).length, pillars: pillars.filter(p => p.m.visible).length, fires: fires.filter(f => f.m.visible).length, glows: glows.size }) };
 })();

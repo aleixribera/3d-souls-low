@@ -32,9 +32,11 @@ const FX_ELEMENTS = {
   // (pass 231) the sea in the noon sun (Bright and Bold's sea, tools/style-boards/directions.cjs `boardc`): white foam, the
   // shallows' teal, its spray thrown up as water out of the stones (`splash`)
   harbour: { core: 0xffffff, glow: 0x52c8dc, mote: 0xd8f2ff, trail: 0x9ae4f2, sparks: 'storm', impact: 'splash' },
-  // (pass 236) Hushfall's muffled bronze: a bell's note in saffron and gold, and the prayer slips its rings shake loose
-  // (`hush`); `foam` (optional): the colour a blow round the body throws out low (the harbour's is sea foam)
-  hush: { core: 0xfff4d8, glow: 0xffaa3a, mote: 0xfff0c8, trail: 0xffd27a, sparks: 'holy', impact: 'hush', foam: 0xffe2a8 },
+  // (pass 236) Hushfall's muffled bronze: a bell's note in saffron, and the prayer slips its blows shake loose (`hush`);
+  // `foam` (optional): the colour a blow round the body throws out low (the harbour's is sea foam; here the cloister's
+  // stone dust); `slips` (optional, pass 239): paper slips a blow throws up, this tint (prayer slips, red-inked); `smoke`
+  // here the incense the striker trails as it swings
+  hush: { core: 0xfff4d8, glow: 0xffaa3a, mote: 0xfff0c8, trail: 0xf4e6c8, sparks: 'holy', impact: 'hush', foam: 0xd8c8a8, slips: 0xfff6e4, smoke: 0xb8aea4 },
 };
 const BOSS_FX = {
   giant: { element: 'bone', aura: 0xd8d0c0, trail: { edge: 0.3, life: 0.18, smear: 0.35 }, phases: { gathered: 'fire' }, attacks: { stomp: { impact: 'shatter', windup: 'gather' },

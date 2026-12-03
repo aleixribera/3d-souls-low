@@ -50,11 +50,14 @@ MODEL_DEFS.bellWarden = {
     head: ['skin', 'eye', 'dark'], neck: ['skin'],
     chest: ['robe', 'wood', 'rope', 'bronze', 'muffle', 'toll'], spin: ['robe', 'rope'],
     armL: ['robe'], armR: ['robe'], elbowL: ['robe', 'skin'], elbowR: ['robe', 'skin'],
-    legL: ['robe'], legR: ['robe'], kneeL: ['robe', 'boots'], kneeR: ['robe', 'boots'],
+    kneeL: ['boots'], kneeR: ['boots'],
     weapon: ['wood', 'head', 'muffle', 'rope', 'toll'],
   }).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `monk:${bone}__${s}`, bone, slot: s, tile: 0.42, ...(bone === 'weapon' ? { weapon: true } : {}) }))),
   // his joints bend as one body: waist, neck, shoulders, elbows, hips, knees (the robe's waist is wide: its seam within reach)
   softJoints: { chest: 0.5, neck: 0.12, armL: 0.2, armR: 0.2, elbowL: 0.16, elbowR: 0.16, legL: 0.2, legR: 0.2, kneeL: 0.14, kneeR: 0.14 },
+  // (pass 239) the robe's skirt moves as cloth over his legs (they're under it: only the sandals show)
+  skirt: { from: 0.88, to: 0.1, take: 0.92, width: 0.12 },
+  weaponFloor: { at: 1.2, r: 0.17 },   // (pass 239) the striker's head comes down on the stones, never through them
   edgeTell: { slot: 'head', size: 0.6, along: 0.9 },   // his wind-ups glow on the striker's head, not over his hands, haft and body
   weapon: null,            // the striker is part of the figure (the `weapon: true` pieces above)
   hidden: ['toll'],        // the bell's lit lip and the striker's face: shown by the woken phase's `reveal`
@@ -183,12 +186,12 @@ MODEL_DEFS.bellWarden = {
     hits: [{ windup: hugged, strike: stamped, follow: followOn(hugged, stamped) }, { windup: { ...hugged, crouch: 0.16 }, strike: stamped, follow: followOn(hugged, stamped) }] };
 
   // ---- woken (second phase) ----
-  // The Waking (the phase opener): the maul swung out wide on his right at shoulder height, his head turned to look at it;
-  // hauled up and over until it stands straight above his helm, and the toll breaks out of him.
-  const wide = { crouch: 0.2, lean: 0, legL: [-0.4, 0, -0.1], legR: [0.35, 0, 0.1], spin: [0, -0.6, 0], chest: [-0.1, -0.35, 0], neck: [0, -0.4, 0], head: [0, -0.6, 0.15],
-    armR: [-1.5, 0, -1.3], elbowR: [-0.2, 0, 0], haft: [-0.8, -1.3, 3.14], grip: false, armL: [-0.55, 0, 0.55], elbowL: [-0.5, 0, 0] };   // (pass 236) the free hand out clear of the robe
+  // The Waking (the phase opener): the striker swung out wide ahead of his right at shoulder height, his head turned to it;
+  // hauled up in both fists until it stands over his head, tipped forward, and the toll breaks out of him.
+  const wide = { crouch: 0.2, lean: 0, legL: [-0.4, 0, -0.1], legR: [0.35, 0, 0.1], spin: [0, -0.25, 0], chest: [-0.1, -0.15, 0], neck: [0, -0.3, 0], head: [0, -0.45, 0.15],
+    armR: [-1.4, 0, -0.9], elbowR: [-0.2, 0, 0], haft: [-0.3, -0.5, 3.14], grip: false, armL: [-0.55, 0, 0.55], elbowL: [-0.5, 0, 0] };   // (pass 236) the free hand out clear of the robe; (pass 239) the striker out ahead of his right, not behind him
   const rung = { crouch: 0.3, lean: -0.08, legL: [-0.45, 0, -0.15], legR: [0.4, 0, 0.15], spin: [0, 0.35, 0], chest: [-0.05, 0.3, 0], neck: [0, 0.2, 0.2], head: [0.05, 0.25, 0.35],
-    armR: [-2.1, 0, 0.75], elbowR: [-1.0, 0, 0], haft: [-1.0, 1.15, 3.14], armL: [-1.2, 0, 0.6], elbowL: [-1.3, 0, 0] };
+    armR: [-2.6, 0, 0.2], elbowR: [-0.5, 0, 0], haft: [-1.35, -0.25, 3.14], armL: [-2.5, 0, -0.2], elbowL: [-0.6, 0, 0] };   // (pass 239) held up in both fists before his face, in sight
   ATTACK_POSES.wardenWaking = { ease: { windup: 'inOutSine', active: 'outExpo', follow: 'outCubic', recovery: 'inOutCubic' }, lag: { weapon: 0.1 },
     hits: [{ windup: wide, strike: rung, follow: followOn(wide, rung, { crouch: 0.36, head: [0.15, 0.3, 0.4] }) }] };
 

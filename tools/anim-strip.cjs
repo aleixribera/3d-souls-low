@@ -23,6 +23,7 @@ const [move = 'dash', out = '.scratch/strip.jpg', frames = '14', every = '2', zo
 const CLIP = process.env.CLIP || '';
 const NOVIA = !!process.env.NOVIA;   // NOVIA=1: every key pose's in-between keys left out (a before/after of a `via`)
 const STYLE = process.env.STYLE ? `?style=${encodeURIComponent(process.env.STYLE)}` : '';
+const TILE = (process.env.TILE || '320x240').split('x').map(Number);   // TILE=<w>x<h> (pass 239): each frame's tile, for a closer look
 const REPEAT = Math.max(1, +process.env.REPEAT || 1), VIEW = process.env.VIEW || 'side', HOLD = process.env.HOLD ?? null, NEAR = +process.env.NEAR || 0;
 
 (async () => {
@@ -35,7 +36,7 @@ const REPEAT = Math.max(1, +process.env.REPEAT || 1), VIEW = process.env.VIEW ||
     await page.goto(`http://127.0.0.1:${app.server.address().port}/combat-arena-3d.html${STYLE}#dev`);
     await page.waitForFunction(() => window.__arenaReady, null, { timeout: 120000 });
     await page.addStyleTag({ content: '#fpsCounter{display:none!important}' });   // #dev shows it; players don't see it (pass 183)
-    const data = await page.evaluate(async ([move, frames, every, zoom, clip, novia, repeat, view, hold, near]) => {
+    const data = await page.evaluate(async ([move, frames, every, zoom, clip, novia, repeat, view, hold, near, tile]) => {
       const trace = [];
       if (novia) for (const P of Object.values(ATTACK_POSES)) for (const h of P.hits || []) delete h.via;
       const STEP = CONFIG.step; let clock = 0;
@@ -163,7 +164,7 @@ const REPEAT = Math.max(1, +process.env.REPEAT || 1), VIEW = process.env.VIEW ||
       } else throw new Error('unknown move ' + move);
       // Tile: one row, each frame cropped to the middle and numbered.
       const imgs = await Promise.all(shots.map(src => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.src = src; })));
-      const W = 320, H = 240, cols = Math.min(imgs.length, 7), rows = Math.ceil(imgs.length / cols);
+      const [W, H] = tile, cols = Math.min(imgs.length, 7), rows = Math.ceil(imgs.length / cols);
       const cv = document.createElement('canvas'); cv.width = W * cols; cv.height = H * rows;
       const g = cv.getContext('2d');
       imgs.forEach((im, i) => {
@@ -174,7 +175,7 @@ const REPEAT = Math.max(1, +process.env.REPEAT || 1), VIEW = process.env.VIEW ||
         g.fillStyle = '#ff0'; g.font = '16px sans-serif'; g.fillText(String(i), (i % cols) * W + 4, Math.floor(i / cols) * H + 18);
       });
       return { strip: cv.toDataURL('image/jpeg', 0.82), film, trace };
-    }, [move, +frames, +every, +zoom, !!CLIP, NOVIA, REPEAT, VIEW, HOLD, NEAR]);
+    }, [move, +frames, +every, +zoom, !!CLIP, NOVIA, REPEAT, VIEW, HOLD, NEAR, TILE]);
     if (process.env.TRACE) console.log(data.trace.join('\n'));   // TRACE=1: the boss's state each step
     fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
     fs.writeFileSync(out, Buffer.from(data.strip.split(',')[1], 'base64'));

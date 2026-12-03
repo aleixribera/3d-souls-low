@@ -38,21 +38,24 @@ So he keeps his moves; the work is the look, the animation and the judge.
 
 ## Moveset (13 attacks; 4 strings)
 
+Pass 236's Hushfall names first, the old ones in brackets (the Answer's stamp and the Waking's striker held up before
+him are pass 236's and 239's poses).
+
 | Attack | Tell (his own pose) | Answer | Punishes |
 | --- | --- | --- | --- |
-| Bronze Sweep | maul hauled back low on his right, the bell trailing at his heel | parry | standing at his side |
-| The Hammerfall | raised straight up, up on his toes, held | roll | greed after a combo |
-| The Ward Push | haft crosswise before his chest, shoulder down | parry | standing near the edge |
-| Rampart Charge | head down like a bull, the bell levelled under his arm | parry | backing off |
-| Backhand and Hammer | maul high over his LEFT shoulder | parry the backhand; roll the hammer | rolling early |
-| Sweep and Return | the sweep's haul, then the maul lifted over his left shoulder | parry, parry | rolling away after the sweep |
-| The Upswing | bell let down on the floor ahead, crouched over it | parry | standing in front |
-| The Answering Toll | maul hugged upright, head bowed, shaking | roll, or be out of reach | too many blows |
+| Sweep the Cloister (Bronze Sweep) | maul hauled back low on his right, the bell trailing at his heel | parry | standing at his side |
+| Silence! (the Hammerfall) | raised straight up, up on his toes, held | roll | greed after a combo |
+| Out of the Cloister (the Ward Push) | haft crosswise before his chest, shoulder down | parry | standing near the edge |
+| Late for Prayers (Rampart Charge) | head down like a bull, the bell levelled under his arm | parry | backing off |
+| Shush and Strike (Backhand and Hammer) | maul high over his LEFT shoulder | parry the backhand; roll the hammer | rolling early |
+| Sweep, and Again (Sweep and Return) | the sweep's haul, then the maul lifted over his left shoulder | parry, parry | rolling away after the sweep |
+| Strike the Bell (the Upswing) | bell let down on the floor ahead, crouched over it | parry | standing in front |
+| Hush! (the Answering Toll) | maul hugged upright, head bowed, shaking | roll, or be out of reach | too many blows |
 | Rampart Charge (punish) | the charge, sooner | don't drink in his sight | healing |
-| The Waking (woken opener) | maul swung out wide on his right, his head turned to it | roll, or be out of reach | standing close at the change |
-| The Bronze Fall (woken) | crouched, the bell swung behind him | roll | keeping your distance |
-| Three Tolls (woken) | over his right shoulder, then his left, then straight up | parry, parry, roll | mashing |
-| The Answering Peal (woken) | the answer's hug | roll twice | too many blows |
+| Unwrap the Bell (the Waking, woken opener) | maul swung out wide on his right, his head turned to it | roll, or be out of reach | standing close at the change |
+| The Bell Drops (the Bronze Fall, woken) | crouched, the bell swung behind him | roll | keeping your distance |
+| Matins, Lauds, Vespers (Three Tolls, woken) | over his right shoulder, then his left, then straight up | parry, parry, roll | mashing |
+| Hush, Hush! (the Answering Peal, woken) | the answer's hug | roll twice | too many blows |
 
 Strings, every one broken by a counter (PLAN item 3): **Backhand and Hammer** (the backhand decides where the hammer
 falls); **Sweep and Return** (the sweep carries him round, and the backhand comes straight back); **Three Tolls**, right, left, then the held fall; **the Answering Peal**, two tolls. Unparryable: the Answering Toll, the Waking and the Peal (3 of 12; the
