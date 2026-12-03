@@ -96,3 +96,34 @@ const realm = sim => name => sim.inspect().Game.update.constructor('return ' + n
   for (const order of ['dodge first', 'land after recovery']) assert.equal(run(order).mul, 1, `${order}: a blow that landed on a teammate gives no long recovery`);
   console.log('a blow on a teammate: no long recovery, whichever claim comes first');
 }
+
+// ---- 4. The edges of 2 and 3 (pass 209's review) -------------------------------------------------------------------
+{
+  const sim = createSimulation({ seed: 7 }), g = realm(sim); sim.start('arena', 'pillagerCaptain');
+  const ES = g('ES'), Player = g('Player'), PLAYER_DEF = g('PLAYER_DEF'), Hitbox = g('Hitbox'), blowLanded = g('blowLanded');
+  const e = sim.inspect().Game.enemies.find(e => e.isBoss());
+  // A power that acted in this browser before the server refused it (Phoenix Dive: the dive began) keeps its charge
+  // spent: refunded, it would dive again at once, free.
+  const body = new Player(PLAYER_DEF, e.x, e.z + e.radius + 1, Math.PI, e.y);
+  body.grantAbilities(['phoenix-dive']);
+  body.perk.charge.ultimate = body.kit.pressed.ultimate.v.charge;
+  body.ctl = { consume: action => action === 'ability4' };
+  body.pressAbilities([e], e);
+  assert.ok(body.dive, 'the dive began in the browser');
+  body.pressRefused('ultimate');
+  assert.equal(body.perk.charge.ultimate, 0, 'a refused dive: no charge back');
+  // A bolt, seam or fire from an earlier blow that lands once its owner moved on says nothing of the new blow.
+  const a = e.baseDef.attacks.find(a => !a.projectile && !a.hits.some(h => h.leap));
+  e.frozen = 0; e.beginAttack(a);
+  const late = new Hitbox(e, a.hits[0].box || a.box, {});
+  e.beginAttack(a);
+  blowLanded(late);
+  assert.equal(e.landed, false, 'a late blow from the attack before: not this one landing');
+  blowLanded(new Hitbox(e, a.hits[0].box || a.box, {}));
+  assert.equal(e.landed, true, "this blow's own: landed");
+  // A sealed attack (Binding Seal) keeps its seal's longer recovery through a dash.
+  e.beginAttack(a); e.landed = false; e.sealNo = e.attackNo; e.state = ES.RECOVER; e.recoverMul = 3;
+  e.dashedThroughBy();
+  assert.equal(e.recoverMul, 3, "a dash through a sealed attack keeps the seal's recovery");
+  console.log('a refused dive keeps its charge spent; a late blow lands on no new one; a seal keeps its recovery');
+}

@@ -470,6 +470,9 @@ function pressTarget(body, enemies, lock) {
 // The pressed powers whose enemy must stand within reach of the holder: the level's `reach` m (Thunderclap's cone), else
 // CONFIG.abilities.<then>.reach (Sparrow Flurry's). Their holder turns to that enemy as it presses, as Quick Draw's does.
 const PRESS_NEAR = new Set(['clap', 'spikes', 'flurry']);
+// The pressed powers that act in their holder's browser before the server answers (Player.pressAbilities): a husk left,
+// a dive begun, an oath taken. Refused, they keep their charge spent (Player.pressRefused).
+const PRESS_HERE = new Set(['husk', 'phoenix', 'oathShield']);
 const PRESS_TURN = new Set([...PRESS_NEAR, 'iai']);
 // The s a pressed power roots its holder in place (Player.root): its flurry, its stance; 0 for the rest.
 const pressRoot = then => then === 'flurry' ? CONFIG.abilities.flurry.time : then === 'iai' ? CONFIG.abilities.iai.stance : 0;

@@ -28,6 +28,7 @@ class Hitbox {
   constructor(owner, box, payload, anchor = null, lines = null, lineSpec = null) {
     this.owner = owner; this.box = box; this.payload = payload; this.hit = new Set(); this.anchor = anchor; this.lines = lines; this.lineSpec = lineSpec;
     this.weighed = null; this.dodged = false;   // the dash it was last weighed against (Player.dashNo), and whether it was dodged (resolveCombat)
+    this.no = owner.attackNo; this.hitNo = owner.hitIndex;   // the blow it was made for (online, attackNo is the server's serial: js/net-view.js)
     this.x = 0; this.y = 0; this.z = 0; this.yaw = 0; this.near = { x: 0, y: 0, z: 0 };
   }
   // The frame the box sits in this step (no allocation: it is read on every step).
@@ -139,8 +140,11 @@ function perfectDodge(p, hb) {
 
 // An enemy's blow met this player (pass 77: an attack's `learns`; pass 203: no long recovery for a blow that landed).
 // Online the server hears it from this player, whatever the attack: a teammate's perfect dodge of the same blow
-// must not give the boss the long recovery.
-function blowLanded(e) {
+// must not give the boss the long recovery. A bolt, seam or fire that lands after its owner moved on to its next blow
+// says nothing of that blow (pass 209).
+function blowLanded(hb) {
+  const e = hb.owner;
+  if (hb.no !== e.attackNo || hb.hitNo !== e.hitIndex) return;
   e.landedOn();
   if (e.attack && typeof multiplayer !== 'undefined' && multiplayer.active()) multiplayer.landed(e);
 }
@@ -225,10 +229,10 @@ function resolveCombat(game) {
     const area = isAreaHitbox(hb);
     if (area && abilityDomes.list.length) {
       const o = hb.lines ? hb.near : hb.anchor && hb.anchor.bolt ? hb.anchor.cut : hb.owner, dome = abilityDomes.shelter(p, o.x, o.y ?? p.y, o.z);
-      if (dome) { hb.markHit(p); blowLanded(hb.owner); events.emit('abilityPerk', { body: p, perk: 'dome/stop', dome, at: { x: o.x, y: p.y + 1, z: o.z } }); continue; }   // (met, as a guard: nothing escaped to learn from)
+      if (dome) { hb.markHit(p); blowLanded(hb); events.emit('abilityPerk', { body: p, perk: 'dome/stop', dome, at: { x: o.x, y: p.y + 1, z: o.z } }); continue; }   // (met, as a guard: nothing escaped to learn from)
     }
     hb.markHit(p);   // (a blow dodged is marked too, so the counter out of it is never caught by it: perfectDodge)
-    blowLanded(hb.owner);
+    blowLanded(hb);
     // A wall of fire pushes away from its seam, a bolt from where it fell, not from him.
     const res = p.takeHit(hb.payload, hb.lines ? hb.near : hb.anchor && hb.anchor.bolt ? hb.anchor.cut : hb.owner, { enemy: hb.owner, shot: false, area });
     if (res.warded || res.answered) continue;   // Mirror Ward, Waiting Blade: nothing reached the body (no blood, lifesteal or hurt; their own cues)

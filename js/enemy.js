@@ -1027,8 +1027,8 @@ class Enemy {
   // from its recovery's start or from now if it is already recovering. Not a leap (Aleix: the leaps stay as they are).
   dashedThroughBy() {
     this.dashedThrough = true;
-    const a = this.attack;
-    if (this.state === ES.RECOVER && this.isBoss() && !this.landed && a && !a.hits.some(h => h.leap)) this.recoverMul = CONFIG.bossMove.dodged.recovery;
+    const a = this.attack;   // a sealed attack keeps its seal's longer recovery (Binding Seal)
+    if (this.state === ES.RECOVER && this.isBoss() && !this.landed && this.sealNo !== this.attackNo && a && !a.hits.some(h => h.leap)) this.recoverMul = CONFIG.bossMove.dodged.recovery;
   }
   // Its attack landed on someone (online: a teammate's browser says so, maybe after another's dodge was heard). A blow
   // that landed earns no long recovery (pass 203, PLAN R2): a recovery already lengthened by a dash goes back to its own.

@@ -691,10 +691,11 @@ class Player {
     }
   }
   // Online, the server refused this body's press of `key` (no enemy in its reach by its own view): nothing came of it,
-  // so the charge it spent comes back on top of what the key gained since (pass 203, PLAN R2).
+  // so the charge it spent comes back on top of what the key gained since (pass 203, PLAN R2). Not a power that acted
+  // in this browser already (PRESS_HERE): pressed again at once, its own side would be free (pass 209).
   pressRefused(key) {
     const slot = this.kit.pressed[key], spent = this.pressSpent && this.pressSpent[key];
-    if (!slot || !slot.power || !(spent > 0)) return;
+    if (!slot || !slot.power || PRESS_HERE.has(slot.then) || !(spent > 0)) return;
     this.pressSpent[key] = 0;
     const most = this.kit.perks['ready/overcharge'] ? 1 + CONFIG.abilities.overcharge.most : 1;
     this.perk.charge[key] = Math.min(slot.v.charge * most, this.perk.charge[key] + spent);
