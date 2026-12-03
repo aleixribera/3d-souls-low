@@ -25,7 +25,9 @@ const t0 = Date.now(), step = name => console.log(`[${((Date.now() - t0) / 1000)
       localStorage.setItem('combat-arena-3d.settings', JSON.stringify({ graphics: 'bare', volume: 0 })); localStorage.setItem('combatArena.sparring', JSON.stringify({ done: true }));
       if (!localStorage.getItem('combatArena.onlineName')) localStorage.setItem('combatArena.onlineName', name);
     }, name);
-    await page.goto(url);
+    // 'commit', not 'load': on CI's software GL a joiner's load event beside a frozen leader passed 30 s (main, 2026-12-03);
+    // the ready wait below is the real gate.
+    await page.goto(url, { waitUntil: 'commit', timeout: 120000 });
     await page.waitForFunction(() => window.__arenaReady, null, { timeout: 120000 });
     await page.locator('#menuList .title-lead').click();
     await page.waitForFunction(() => multiplayer.connected);

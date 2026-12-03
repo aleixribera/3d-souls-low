@@ -20,16 +20,16 @@ only bright metal, the rags under the head the one warm colour until they burn.
 
 | Attack | Tell (his own pose) | Answer | Punishes |
 | --- | --- | --- | --- |
-| Dashing Thrust | haft levelled at the hip, drawn back | parry | backing off |
-| Three Cuts | bill raised over his right shoulder | parry each | mashing |
-| Overhead Cleave | bill heaved behind his head, back arched, held | roll | greed after a combo |
-| The Hook, then the Chop | bill laid out low on his right, hook toward you | roll the hook; parry the chop | standing at mid range |
-| The Reaping Wheel | wound right round, back half to you | roll, then roll or jump the low return | circling him |
-| The Furrow | crouched, blade dragged behind him | roll or jump the line; parry the rising cut | backing off in a line |
-| Haft Back | haft gripped short, a look over his shoulder | step away | standing behind him |
-| Thrust (punish) | the thrust, sooner | don't drink in his sight | healing |
-| Kindling (lit opener) | bill raised to the sky, rags catching | jump or roll the ring | standing close at the change |
-| The Firebrand (lit) | bill swung back low on his right, burning | roll the sweep; parry the thrust | rolling forward |
+| Harpoon Charge (Dashing Thrust) | haft levelled at the hip, drawn back | parry | backing off |
+| Cut the Rigging (Three Cuts) | bill raised over his right shoulder | parry each | mashing |
+| Drop Anchor! (Overhead Cleave) | bill heaved behind his head, back arched, held | roll | greed after a combo |
+| Reel In (the Hook, then the Chop) | bill laid out low on his right, hook toward you | roll the hook; parry the chop | standing at mid range |
+| Hard to Port! (the Reaping Wheel) | wound right round, back half to you | roll, then roll or jump the low return | circling him |
+| Keelhaul (the Furrow) | crouched, blade dragged behind him | roll or jump the line; parry the rising cut | backing off in a line |
+| Off My Deck! (Haft Back) | haft gripped short, a look over his shoulder | step away | standing behind him |
+| No Drinking on Deck! (thrust, punish) | the thrust, sooner | don't drink in his sight | healing |
+| Torch the Harbour! (Kindling, lit opener) | bill raised to the sky, rags catching | jump or roll the ring | standing close at the change |
+| Fire Ship (the Firebrand, lit) | bill swung back low on his right, burning | roll the sweep; parry the thrust | rolling forward |
 
 Strings, every one broken by a counter (PLAN item 3): **Three Cuts into Haft Back** (if you got behind him);
 **the Hook into the Chop** (the drag decides where the chop lands); **the Reaping Wheel**, out and back low; **the
@@ -46,8 +46,8 @@ Firebrand**, sweep then thrust through the flames. Unparryable: the Wheel and Ki
 ## Phase two
 
 The bill burns and the fight's rule changes: wherever the burning bill lands, fire stays on the floor and burns
-(`fire` on the hit). The cuts, the Cleave and the Furrow leave fire (Three Burning Cuts, the Burning Cleave, the
-Burning Furrow); the Firebrand is new. He comes closer and keeps
+(`fire` on the hit). The cuts, the Cleave and the Furrow leave fire (Burn the Rigging, Red-Hot Anchor, Keelhaul Ablaze);
+the Firebrand is new. He comes closer and keeps
 coming (approach 0.75, kite 0.05): the court gets smaller every exchange.
 
 ## Effects
