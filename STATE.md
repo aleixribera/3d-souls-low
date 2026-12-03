@@ -9,17 +9,17 @@ Working note (`.claude/iterate.md`). Cap 8,000.
   (settled in 300 s), story-curve refit, judges, popup, old Story off; then S5 waits on Aleix's opinion of it (no time limit).
 - Pass 237 (Broken): CI green from v7.261.0, players on it.
 - Pass 238 (v7.263.0): S4c met (2 of 2): cards go with their fight; COUNTER/FINISHING BLOW taught; mast fixed.
-- S4b: Brann re-skinned (231, 3/3). Pass 236 (1 of 2): the Bell Warden as Hushfall's monk on `wip/pass-236`
-  (`toon_rig.py`, blotch fix); judges fail: legs poke through his robe, striker hidden in Waking. 13 to go
+- S4b: Brann re-skinned (231, 3/3). Bell Warden monk cut (pass 239, 2 of 2: judges look 0/3, weapon 1/3, island
+  0/3; work on `wip/pass-239`, BACKLOG); the bronze warden stays, his bell on the floor (v7.264.0). 12 to go.
 - Pass 232: S4a met, 15 cards (docs/story/world).
 - Rush track stopped at R5 (pass 219): R5 waits on S4, R6 after it; bug fixes only.
-- Pass 228: S2b met (v7.257.0, menus in Bright and Bold); audit rest in BACKLOG.
+- Pass 228: S2b met (v7.257.0); audit rest in BACKLOG.
 - PLAN Now 2 (speed branch, PR #15) waits on the Fedora laptop (offline, needs its display).
-- PLAN Now 4 (the phone): awaiting Aleix on his iPhone: play from the home screen, then `node tools/devices.cjs`
-  shows his numbers against the speed line (60 fps on Normal).
+- PLAN Now 4 (the phone): awaiting Aleix on his iPhone; then `node tools/devices.cjs` (60 fps on Normal).
 
 ## Works
 
+- Weapon check (239): `weaponFloor`; `node tools/weapon-probe.cjs <bossId>`.
 - Boss animation (pass 111): `via` in-between keys and `POSE_LIBRARY` (`js/data/pose-library.js`), checked by
   `tests/pose-via.cjs`; `tools/motion/` (clip to MediaPipe landmarks to rig fit to via keys); boss strips
   `node tools/anim-strip.cjs boss:<attackId>`; judge prompt `docs/bosses/judge-prompt.txt`.
