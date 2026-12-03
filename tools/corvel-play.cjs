@@ -82,6 +82,9 @@ const FIGHTS = [
   const startOpening = async (page, enter, tap) => {
     await page.evaluate(() => storyRun.open(Game, 'tests'));
     if (tap) await tap('#menu button:has-text("Begin")'); else await page.keyboard.press('Enter');
+    // Begin opens Gull Rock, level 0 (pass 233); its skip lands in Corvel the way a player's does
+    await page.waitForFunction(() => storyRun.active() && Game.level.id === 'gull-rock' && Game.loading <= 0, null, { timeout: 90000 });
+    await page.evaluate(() => { storyCutscene.stop(); storyRun.skip(); });
     await page.waitForFunction(() => storyRun.active() && Game.level.id === 'corvel' && Game.loading <= 0 && storyCutscene.active, null, { timeout: 90000 });
   };
 
