@@ -24,63 +24,59 @@
 // left forearm's angle: -1.57 the shield faced straight ahead, 0 faced at the floor), both worked out into the bone
 // angles by the loop after the poses.
 
-// ---- its figure: built in Blender (tools/blender/kings_blade.py), one piece per bone ----------------------------------
-// The champion's statue in the castle chapel come down off its plinth in ash: a deep hood and mantle, a mail hauberk under
-// a surcoat with the seven-pointed crown on its breast, a great layered pauldron on the shield side, vambraces, a mail
-// skirt, greaves, a long cape; all charred black. Only the scarf keeps its red. No face: struck off, as on the statue,
-// two embers in its cracks. A big round shield on a centre grip; the King's sword, long and bright. Cracks of fire
-// (`burn`) across the face, the breast and the shield show only while it burns.
+// ---- his figure: the world card's navy ace (docs/story/world/05-kings_blade.png), built in Blender -------------------------
+// tools/blender/kings_blade.py, packed as js/baked/kings-blade.js (pass 269, PLAN S4b): one piece per bone. A royal-blue
+// coat cut close over a deep chest, its skirts to the knee, two rows of gold buttons, a red standing collar, red cuffs and
+// a red sash; gold epaulettes; dark navy trousers and black knee boots; a modest black bicorne worn athwart over brown
+// curls. A straight officer's sword with a brass guard; a big round royal-blue shield, gold-rimmed and bossed, held by its
+// centre grip. Frostgate's rime (`frost`) grows over the shield's face and his epaulettes in his second phase.
 {
   const PST = { chest: [0.03, 0, 0], neck: [0.04, 0, 0], head: [0.02, 0, 0], armR: [-0.12, 0, 0], elbowR: [-0.25, 0, 0],
-    armL: [-0.05, 0, 0], elbowL: [-1.45, 0, 0], weapon: [0, 0, 0] };   // upright; the shield carried before it at the hip
+    armL: [-0.05, 0, 0], elbowL: [-1.45, 0, 0], weapon: [0, 0, 0] };   // upright; the shield carried before him at the hip
+  const flat = (tint, decay = 0) => ({ tex: 'abbeyLinen', tint, decay });
+  const bonesOf = {
+    head: ['skin', 'eye', 'dark', 'hair', 'hat', 'gold'], neck: ['skin'],
+    chest: ['coat', 'trim', 'gold', 'frost'], spin: ['coat', 'trim', 'trousers'],
+    armL: ['coat'], armR: ['coat'], elbowL: ['coat', 'trim', 'skin', 'shield', 'gold', 'back', 'frost'], elbowR: ['coat', 'trim', 'skin'],
+    legL: ['trousers'], legR: ['trousers'], kneeL: ['boots'], kneeR: ['boots'],
+    weapon: ['blade', 'gold', 'grip'],
+  };
   MODEL_DEFS.kingsBlade = {
-    extends: 'ironKnight', faction: 'ironbound', budget: 'boss', fit: 1.0, limbSides: 8, rim: 0.5,
-    proportions: { shoulderX: 0.34, torsoW: 0.22, torsoD: 0.16, armR: 0.065, legR: 0.085, headR: 0.12, handR: 0.06, footLen: 0.32 },
+    extends: 'hollowBase', faction: 'frostgate', budget: 'boss', fit: 1.0, limbSides: 8, rim: 0.5,
+    limbs: {},   // both arms the rig's own length: the figure is built with both elbows at 1.25 (hollowBase's long left arm is not his)
+    proportions: { shoulderX: 0.34, torsoW: 0.22, torsoD: 0.16, armR: 0.065, legR: 0.085, headR: 0.15, handR: 0.06, footLen: 0.32 },
     posture: PST,
     materials: {
-      ash: { tex: 'ashSoot', tint: 0x6a625a, decay: 0.55, rim: 0.4 },
-      hood: { tex: 'ashSoot', tint: 0x5a5450, decay: 0.6, double: true, rim: 0.5 },
-      cloth: { tex: 'ashSoot', tint: 0x7a7068, decay: 0.55, double: true },
-      cape: { tex: 'tatteredFabric', tint: 0x4a4440, decay: 0.75, double: true, rim: 0.5 },
-      mail: { tex: 'knightMail', tint: 0x4a4644, decay: 0.75 },
-      iron: { tex: 'dentedSteel', tint: 0x6a6460, decay: 0.65, rim: 0.5 },
-      leather: { tex: 'crackedLeather', tint: 0x3a3430, decay: 0.7 },
-      strap: { tex: 'crackedLeather', tint: 0x2a2420, decay: 0.75 },
-      wood: { tex: 'paviseWood', tint: 0x5a4a3e, decay: 0.7 },
-      scarf: { tex: 'rottenCloth', tint: 0xd0302a, decay: 0.35, double: true },   // the one thing the fire left its colour
-      blade: { tex: 'dentedSteel', tint: 0xe8e4dc, decay: 0.15, rim: 0.6, steel: true },   // the King's sword: kept bright; banded as steel in cel (pass 152)
-      burn: { glow: 0xff6a20, burn: true },
-      eye: { glow: 0xff7a2a },
-    },
-    bones: {
-      loinF: { parent: 'spin', at: [0, -0.02, 0.2] }, loinB: { parent: 'spin', at: [0, -0.02, -0.2] },
-      capeA: { parent: 'chest', at: [0, 0.56, -0.24] }, capeB: { parent: 'capeA', at: [0, -0.42, -0.03] }, capeC: { parent: 'capeB', at: [0, -0.42, -0.03] },
-      scarfA: { parent: 'chest', at: [0.06, 0.6, -0.14] }, scarfB: { parent: 'scarfA', at: [0.01, -0.33, -0.19] },
+      skin: { tex: 'paleSkin', tint: 0xffb486, decay: 0 }, eye: flat(0xffffff), dark: { tex: 'ashSoot', tint: 0x1a100c, decay: 0.2 },
+      hair: { tex: 'ashSoot', tint: 0x6e3a1a, decay: 0 }, hat: { tex: 'ashSoot', tint: 0x16161c, decay: 0, rim: 0.3 },
+      coat: { tex: 'abbeyLinen', tint: 0x2f5ad8, decay: 0 },   // the card's royal blue: bold, never the player's ochre
+      trim: { tex: 'abbeyLinen', tint: 0xd8382a, decay: 0 },   // collar, cuffs and sash: the card's red
+      gold: { tex: 'abbeyLinen', tint: 0xffd84a, decay: 0, rim: 0.5 },   // a clear yellow gold (pass 269's first judge: worn gilt went orange-red in the warm light)
+      trousers: { tex: 'oathLinen', tint: 0x2a3466, decay: 0 }, boots: { tex: 'ashSoot', tint: 0x1a1818, decay: 0 },
+      shield: { tex: 'abbeyLinen', tint: 0x3a72f0, decay: 0, rim: 0.4 },   // the card's bright shield blue, a step lighter than his coat
+      back: { tex: 'paviseWood', tint: 0x5a4a3e, decay: 0.2 },
+      blade: { tex: 'abbeyLinen', tint: 0xf0f4ff, decay: 0, rim: 1.2, steel: true },   // bright steel, the brightest thing on him (pass 269's first judge: dented steel read as a dark line)
+      grip: { tex: 'crackedLeather', tint: 0x2a1810, decay: 0.2 },
+      frost: { glow: 0xa8e4ff },   // Frostgate's rime, shown by his second phase's `reveal`
     },
     body: { torso: null, pelvis: null, arms: null, legs: null, head: null, neck: null, hands: null, feet: null },
-    parts: Object.entries({
-      head: ['ash', 'hood', 'burn'], neck: ['scarf'], chest: ['mail', 'cloth', 'iron', 'hood', 'strap', 'burn'], spin: ['mail', 'leather'],
-      loinF: ['cloth'], loinB: ['cloth'], capeA: ['cape'], capeB: ['cape'], capeC: ['cape'], scarfA: ['scarf'], scarfB: ['scarf'],
-      armL: ['mail', 'iron', 'iron.2'], armR: ['mail', 'iron'], elbowL: ['iron', 'leather', 'wood', 'iron.2', 'strap', 'burn'], elbowR: ['iron', 'leather'],
-      legL: ['mail'], legR: ['mail'], kneeL: ['leather', 'iron', 'strap'], kneeR: ['leather', 'iron', 'strap'],
-      weapon: ['blade', 'iron', 'strap'],   // (its fuller's fire, weapon__burn, is left out: a weapon piece is never hidden)
-    }).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `kingsBlade:${bone}__${s}`, bone, slot: s.split('.')[0], tile: 0.42,
+    bones: {},   // no loincloths (the base's loin bones)
+    parts: Object.entries(bonesOf).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `kingsBlade:${bone}__${s}`, bone, slot: s, tile: 0.42,
       ...(bone === 'weapon' ? { weapon: true } : {}) }))),
-    weapon: null,          // the King's sword is part of the figure (the `weapon: true` pieces above)
-    weaponRest: 1.15,      // at rest its point is low before it (the `sway` idle)
-    guardArm: { armL: [-0.85, 0, -0.12], elbowL: [-0.78, 0, 0] },   // guarding: the shield high before its chest, faced at you
-    shieldTell: { bone: 'elbowL', at: [0.015, -0.42, 0.01] },   // a shield blow's wind-up glows on the shield's face, not the sword
+    weapon: null,          // the sword is part of the figure (the `weapon: true` pieces above)
+    weaponRest: 1.15,      // at rest its point is low before him (the `sway` idle)
+    hidden: ['frost'],     // the rime: shown by his second phase's `reveal`
+    guardArm: { armL: [-0.85, 0, -0.12], elbowL: [-0.78, 0, 0] },   // guarding: the shield high before his chest, faced at you
+    shieldTell: { bone: 'elbowL', at: [0, -0.43, 0] },   // a shield blow's wind-up glows on the shield's face, not the sword
     // (pass 152, docs/bosses/system.md 4) a sword blow's wind-up tell sits on the blade's edge, and a heavy grows it there
     // instead of washing the whole body orange.
     edgeTell: { slot: 'blade', size: 0.42, along: 0.85 },
-    eyes: { color: 0xff7a2a, size: 0.009, spread: 0.03, at: [0, 0.115, 0.066] },   // embers in the struck-off face
+    softJoints: { chest: 0.3, neck: 0.08, armL: 0.12, armR: 0.12, elbowL: 0.1, elbowR: 0.1, legL: 0.16, legR: 0.16, kneeL: 0.12, kneeR: 0.12 },
+    skirt: { from: 0.9, to: 0.44, take: 0.6, width: 0.1 },   // the coat's skirts move as cloth over his thighs
+    eyes: null,
     anim: {
-      idle: { breathRate: 0.6, breath: 0.012, headDrift: 0.02, sway: 0.006, twitch: 0 }, walk: { twist: 0.05, roll: 0.03, headNod: 0.02, elbow: 0.08, drag: 0.04 },
-      flinch: { head: 0.3, chest: 0.3, arms: 0.2 }, death: { buckle: 0.8, slump: 0.9 },
-      cloth: [{ bone: 'loinF', gain: 0.1, k: 60, damp: 5.4, flutter: 0.03 }, { bone: 'loinB', gain: 0.14, k: 52, damp: 5, flutter: 0.04 },
-        { bone: 'capeA', gain: 0.12, k: 40, damp: 4.4, flutter: 0.03 }, { bone: 'capeB', gain: 0.16, k: 34, damp: 3.8, flutter: 0.04 },
-        { bone: 'capeC', gain: 0.2, k: 28, damp: 3.2, flutter: 0.06 },
-        { bone: 'scarfA', gain: 0.22, k: 30, damp: 3.0, flutter: 0.08 }, { bone: 'scarfB', gain: 0.3, k: 24, damp: 2.6, flutter: 0.12 }],
+      idle: { breathRate: 0.8, breath: 0.012, headDrift: 0.02, sway: 0.006, twitch: 0 }, walk: { twist: 0.05, roll: 0.03, headNod: 0.02, elbow: 0.08, drag: 0 },
+      flinch: { head: 0.3, chest: 0.3, arms: 0.2 }, death: { buckle: 0.8, slump: 0.9 }, cloth: [],
     },
   };
 
@@ -146,7 +142,7 @@
   const high = { crouch: 0.14, lean: -0.08, legL: [-0.5, 0, 0], legR: [0.35, 0, 0], chest: [-0.15, 0.1, 0], head: [-0.15, 0, 0],
     armL: [-2.7, 0, -0.3], face: -3.0, armR: [-2.6, 0, -0.3], elbowR: [-1.6, 0, 0], pitch: -3.35 };
   const down = { crouch: 0.36, lean: 0.5, legL: [-0.85, 0, 0], kneeL: [0.35, 0, 0], legR: [0.55, 0, 0], chest: [0.35, -0.1, 0], head: [0.1, 0, 0],
-    armL: [-0.3, 0, 0.75], face: -0.9, armR: [-1.05, 0, -0.05], elbowR: [0, 0, 0], pitch: 0.6 };
+    armL: [-0.3, 0, 0.75], face: -0.9, armR: [-1.05, 0, -0.05], elbowR: [0, 0, 0], pitch: 0.4 };   // (pass 269) at his size 0.6 sank the blade 0.18 m into the ice
   ATTACK_POSES.kbCrown = { ease: { windup: 'inOutSine', active: 'inQuad', follow: 'outCubic', recovery: 'inOutCubic' }, lag: { weapon: 0.1 },
     hits: [{ windup: high, strike: down, follow: { ...down, crouch: 0.35, lean: 0.5 } }] };
 
@@ -177,8 +173,9 @@
   // down into the ice, and the fire runs out from it.
   const torch = { crouch: 0.05, lean: -0.2, legL: [-0.3, 0, 0], legR: [0.25, 0, 0], chest: [-0.25, 0, 0], neck: [-0.2, 0, 0], head: [-0.4, 0, 0],
     armL: [-0.2, 0, 0.6], face: -0.5, armR: [-2.9, 0, 0.2], elbowR: [-0.25, 0, 0], pitch: -1.55 };
-  const driven = { crouch: 0.5, lean: 0.45, legL: [-1.1, 0, 0], kneeL: [1.2, 0, 0], legR: [0.4, 0, 0], kneeR: [1.3, 0, 0], chest: [0.3, 0, 0], head: [0.25, 0, 0],
-    armL: [-0.3, 0, 0.5], face: -0.4, armR: [-1.1, 0, 0.1], elbowR: [-0.2, 0, 0], pitch: 1.5 };
+  const driven = { crouch: 0.42, lean: 0.45,   // (pass 269) crouch 0.5 and pitch 1.5 buried half the blade at his size
+    legL: [-1.1, 0, 0], kneeL: [1.2, 0, 0], legR: [0.4, 0, 0], kneeR: [1.3, 0, 0], chest: [0.3, 0, 0], head: [0.25, 0, 0],
+    armL: [-0.3, 0, 0.5], face: -0.4, armR: [-1.1, 0, 0.1], elbowR: [-0.2, 0, 0], pitch: 1.25 };
   ATTACK_POSES.kbTorch = { ease: { windup: 'inOutSine', active: 'inQuad', follow: 'outCubic', recovery: 'inOutCubic' }, lag: { weapon: 0.06 },
     hits: [{ windup: torch, strike: driven, follow: driven }] };
   // Corvel Burns: the torch raised, held, shaking; driven down, and the fire runs out across the ice twice.
@@ -208,7 +205,7 @@
   const spring = { crouch: 0.55, lean: 0.4, legL: [-1.05, 0, 0], kneeL: [0.95, 0, 0], legR: [0.55, 0, 0], kneeR: [0.75, 0, 0],
     spin: [0, -0.45, 0], chest: [0.3, -0.2, 0], head: [-0.35, 0.35, 0], armL: [-0.95, 0, -0.2], face: -1.5,
     armR: [0.55, 0, -0.45], elbowR: [-0.15, 0, 0], pitch: 2.35 };
-  const landed = { ...down, crouch: 0.42, lean: 0.55, spin: [0, 0.3, 0], chest: [0.4, 0.1, 0] };
+  const landed = { ...down, crouch: 0.42, lean: 0.55, spin: [0, 0.3, 0], chest: [0.4, 0.1, 0], pitch: 0.2 };
   ATTACK_POSES.kbLeap = { ease: { windup: 'inOutCubic', active: 'inQuad', follow: 'outCubic', recovery: 'inOutCubic' }, lag: { weapon: 0.06 },
     hits: [{ windup: spring, strike: landed, follow: { ...landed, crouch: 0.46, lean: 0.62 } }] };
 
@@ -216,7 +213,7 @@
   const shieldUp = { crouch: 0.22, lean: 0.05, legL: [-0.35, 0, 0.12], legR: [0.35, 0, 0], spin: [0, 0.7, 0], chest: [-0.1, 0.25, 0], head: [0, 0.45, 0],
     armL: [-1.3, 0, 1.35], face: -1.5, armR: [-0.4, 0, -0.3], pitch: 0.8 };   // flung out wide at arm's length on its shield side, not overhead
   const slammed = { crouch: 0.45, lean: 0.45, legL: [-0.9, 0, 0], kneeL: [0.8, 0, 0], legR: [0.5, 0, 0], kneeR: [0.8, 0, 0], spin: [0, 0.3, 0], chest: [0.3, 0.1, 0],
-    armL: [-0.7, 0, 0.3], face: 0, armR: [-0.3, 0, -0.4], pitch: 0.9 };
+    armL: [-0.7, 0, 0.3], face: 0, armR: [-0.3, 0, -0.4], pitch: 0.35 };   // (pass 269) the sword held clear of the ice as the shield slams
   // (pass 152) first the burning shield swung across into you, rim first (parry it), then raised and slammed flat.
   const swungAcross = { crouch: 0.28, lean: 0.25, legL: [-0.6, 0, 0], legR: [0.45, 0, 0], spin: [0, -0.55, 0], chest: [0.15, -0.3, 0], head: [0, 0.3, 0],
     armL: [-1.25, 0, -0.45], face: -1.55, armR: [-0.4, 0, -0.5], pitch: 0.8 };
@@ -283,9 +280,9 @@
   const SHIELD = { w: 1.8, h: 2.0, d: 1.8, fwd: 1.2, y: 1.1 };
   const BLADE = {
     id: 'kingsBlade', model: 'kingsBlade', name: 'The King\'s Blade',
-    description: 'The hunger in the last body it kept: the champion of Ashmere, red scarf, round shield, the King\'s sword. It fights as you fight: it waits behind the shield and answers. A blow into its Oath Guard is turned and answered; a heavy blow breaks it open. Past half the hunger takes the memory: the sword becomes the torch and the shield burns. Strike it as it raises the torch, and the memory refuses.',
-    scale: 1.4, bulk: 1.0, radius: 0.55, color: 0x5a544e, weapon: 'sword', idle: 'sway',
-    visual: { skin: 0x5a544e, roughness: 0.75, rim: 0.8 },
+    description: "The navy's finest swordsman, the King's Blade of Frostgate: your size, and your match. Sword and round shield, and he fights as you fight: he waits behind the shield and answers. A blow into his guard is turned and answered; a heavy blow breaks it open. At half his strength the frost takes his shield and he drops his guard to come at you. Strike him while he holds his salute, and he goes down on one knee.",
+    scale: 0.97, bulk: 1.0, radius: 0.55, color: 0x2f5ad8, weapon: 'sword', idle: 'sway',   // (pass 269) the player's size: the one boss your size, on purpose (STORY.md 5)
+    visual: { skin: 0xffb486, roughness: 0.75, rim: 0.8 },
     hp: 3000,   // v7.65.0: a skilled player alone beats it in about a minute (tools/bot-fights.cjs, BOTS=1 CLEAN=1)
     poise: 200, speed: 3.1, turnRate: 4.0, trackRate: 2.0, approach: 0.7, kite: 0.1,
     cooldown: [1.98, 3.74], flinchTime: 0, staggerTime: 1.4, parriedTime: 1.8, deathFade: 6, noRepeat: 2,
@@ -297,8 +294,8 @@
     phases: {
       blade: { hp: 3000,
         attacks: ['oathGuard', 'theAnswer', 'keepingRiver', 'kingsReach', 'shieldWall', 'crownsWeight', 'givesGround', 'theTurn', 'rimStrike', 'reachPunish'] },
-      // Past half the hunger takes the memory: the torch, the burning shield, and no guard.
-      emberWorn: { at: 0.5, name: 'The King\'s Blade, Ember-Worn', ignite: true, opener: 'torchTaken', guard: null,
+      // Past half the frost takes his shield (Frostgate's rime grows over it, `reveal`) and he drops his guard to come at you.
+      emberWorn: { at: 0.5, name: 'The King\'s Blade, Hard Frost', reveal: ['frost'], revealBurst: { color: 0xa8e4ff, count: 44, speed: 6 }, opener: 'torchTaken', guard: null,
         cooldown: [1.32, 2.86], approach: 0.85, kite: 0.05, speed: 3.4, trackRate: 2.3,
         attacks: ['torchTaken', 'corvel', 'hungerCuts', 'emberLeap', 'shieldBurns', 'kingsReach', 'crownsWeight', 'keepingRiver', 'theTurn', 'reachPunish'] },
     },
@@ -306,77 +303,77 @@
       // ---- the blade --------------------------------------------------------------------------------------------------
       // The Oath Guard: the shield high, the sword over its rim; it waits. Strike its front and it turns the blow and
       // answers; a heavy blow breaks the stance open; wait, or circle, and the sword comes over the rim (parry it).
-      { id: 'oathGuard', name: 'The Oath Guard', anim: 'thrust', pose: 'kbOath', tracking: { rate: 3.2, commit: 0.85 }, markers: glint(0), chance: 1.3,
+      { id: 'oathGuard', name: 'On Guard', anim: 'thrust', pose: 'kbOath', tracking: { rate: 3.2, commit: 0.85 }, markers: glint(0), chance: 1.3,
         hits: [{ startup: 1.9, active: 0.14, follow: 0.3, hold: { at: 0.75, time: [0.4, 1.4], chance: 0.6 }, counter: { answer: 'theAnswer', from: 0.12 } }], recovery: 1.6,
         damage: 32, poise: 50, knock: 7, lunge: 2.0, range: 4.6, box: THRUST },
       // The Answer: only ever a blow turned on the Oath Guard; the shield into you, then the sword down across.
-      { id: 'theAnswer', name: 'The Answer', anim: 'sweep', pose: 'kbAnswer', tracking: { rate: 3.4, commit: 0.75 }, markers: glint(1), chance: 0,
+      { id: 'theAnswer', name: 'The Riposte', anim: 'sweep', pose: 'kbAnswer', tracking: { rate: 3.4, commit: 0.75 }, markers: glint(1), chance: 0,
         hits: [{ startup: 0.42, active: 0.12, follow: 0.42, damage: 16, box: SHIELD, tell: 'shield' }, { startup: 0.5, active: 0.14, follow: 0.25 }], recovery: 1.6,
         damage: 30, poise: 55, knock: 8, lunge: 1.4, range: 4, box: CUT },
       // Keeping the River: across at the waist; a step and up from low; the shield driven after it.
-      { id: 'keepingRiver', name: 'Keeping the River', anim: 'sweep', pose: 'kbRiver', tracking: { rate: 2.8, commit: 0.65 }, markers: glint(0, 1), chance: 0.9,
+      { id: 'keepingRiver', name: 'Parade Drill', anim: 'sweep', pose: 'kbRiver', tracking: { rate: 2.8, commit: 0.65 }, markers: glint(0, 1), chance: 0.9,
         hits: [{ startup: 0.95, active: 0.16, follow: 0.42 },
                { startup: 0.45, active: 0.14, follow: 0.45, step: { from: 0.2, speed: 3, side: 0 }, box: CUT },
                { startup: 0.45, active: 0.12, follow: 0.2, damage: 14, box: SHIELD, tell: 'shield' }], recovery: 1.8,
         followUps: [{ attack: 'theTurn', if: 'behind', chance: 0.36 }],
         damage: 26, poise: 45, knock: 6, lunge: 1.2, range: 3.8, box: WAIST },
       // The King's Reach: drawn back at the shoulder, held; a long lunge.
-      { id: 'kingsReach', name: 'The King\'s Reach', anim: 'thrust', pose: 'kbReach', tracking: { rate: 3.0, commit: 0.75 }, markers: glint(0), chance: 0.7,
+      { id: 'kingsReach', name: 'The Long Lunge', anim: 'thrust', pose: 'kbReach', tracking: { rate: 3.0, commit: 0.75 }, markers: glint(0), chance: 0.7,
         hits: [{ startup: 1.15, active: 0.14, follow: 0.3, hold: { at: 0.6, time: [0.3, 1.1], chance: 0.55 } }], recovery: 1.8,
         damage: 36, poise: 55, knock: 8, lunge: 5.0, range: 6.5, box: THRUST },
       // The Shield Wall: from off, a run behind the shield, the shield first (roll it: it cannot be parried); a cut over it
       // (parry it; pass 152, the whole attack was unparriable).
-      { id: 'shieldWall', name: 'The Shield Wall', anim: 'bash', pose: 'kbWall', tracking: { rate: 3.0, commit: 0.45 }, chance: 0.5, minRange: 4.5, dash: { speed: 10, from: 0.45 }, markers: glint(1),
+      { id: 'shieldWall', name: 'Boarding Rush', anim: 'bash', pose: 'kbWall', tracking: { rate: 3.0, commit: 0.45 }, chance: 0.5, minRange: 4.5, dash: { speed: 10, from: 0.45 }, markers: glint(1),
         hits: [{ startup: 0.95, active: 0.14, follow: 0.45, noParry: true, box: SHIELD, tell: 'shield' }, { startup: 0.55, active: 0.14, follow: 0.25, damage: 28, box: CUT }], recovery: 1.9,
         damage: 24, heavy: true, poise: 70, knock: 10, lunge: 0, range: 11, box: SHIELD },
       // The Crown's Weight: the shield a roof over its head, the sword laid back under it, held; straight down.
-      { id: 'crownsWeight', name: 'The Crown\'s Weight', anim: 'chop', pose: 'kbCrown', tracking: { rate: 2.2, commit: 0.6 }, markers: glint(0), chance: 0.6,
+      { id: 'crownsWeight', name: 'Icebreaker', anim: 'chop', pose: 'kbCrown', tracking: { rate: 2.2, commit: 0.6 }, markers: glint(0), chance: 0.6,
         hits: [{ startup: 1.3, active: 0.14, follow: 0.35, hold: { at: 0.6, time: [0.3, 1.0], chance: 0.5 }, impact: { ring: 1.8, crack: 1.0, dust: 10, shake: 0.08 } }], recovery: 2.1,
         followUps: [{ attack: 'keepingRiver', if: 'near', chance: 0.18 }],
         damage: 42, heavy: true, poise: 70, knock: 8, lunge: 1.0, range: 4.0, box: CHOP },
       // Gives Ground: struck, it springs back with a parting cut, then comes again with the reach.
-      { id: 'givesGround', name: 'Gives Ground', anim: 'sweep', pose: 'kbGround', when: 'struck', tracking: { rate: 3.0, commit: 0.7 }, markers: glint(1), chance: 0.8,
+      { id: 'givesGround', name: 'Give Ground', anim: 'sweep', pose: 'kbGround', when: 'struck', tracking: { rate: 3.0, commit: 0.7 }, markers: glint(1), chance: 0.8,
         hits: [{ startup: 0.45, active: 0.14, follow: 0.45, leap: { from: 0.15, max: 6, back: 4.5 }, box: CUT },
                { startup: 0.75, active: 0.14, follow: 0.3, damage: 34, box: THRUST }], recovery: 1.8,
         damage: 22, poise: 45, knock: 6, lunge: 5.0, range: 3.4, box: CUT },
       // The Turn: behind it, a look over its shoulder; the sword comes round.
-      { id: 'theTurn', name: 'The Turn', anim: 'sweep', pose: 'kbTurn', when: 'behind', tracking: { rate: 1, commit: 0.3 }, chance: 4,
+      { id: 'theTurn', name: 'About Turn', anim: 'sweep', pose: 'kbTurn', when: 'behind', tracking: { rate: 1, commit: 0.3 }, chance: 4,
         hits: [{ startup: 0.6, active: 0.16, follow: 0.3 }], recovery: 1.4,
         damage: 26, poise: 40, knock: 8, lunge: 0, range: 3.4, box: { w: 4.6, h: 1.8, d: 4.6, fwd: -0.6, y: 1.1 } },
       // The Shield's Rim: at its shield side, the shield swung out at you, rim first.
-      { id: 'rimStrike', name: 'The Shield\'s Rim', anim: 'bash', pose: 'kbRim', when: 'flank', tracking: { rate: 4, commit: 0.5 }, chance: 2,
+      { id: 'rimStrike', name: 'Rim Strike', anim: 'bash', pose: 'kbRim', when: 'flank', tracking: { rate: 4, commit: 0.5 }, chance: 2,
         hits: [{ startup: 0.5, active: 0.14, follow: 0.2, tell: 'shield' }], recovery: 1.4,
         damage: 18, heavy: true, poise: 60, knock: 9, lunge: 0.6, range: 2.8, box: { w: 2.6, h: 1.8, d: 2.4, fwd: 0.8, y: 1.1 } },
       // Drinking where it can see you: the reach, sooner and longer.
-      { id: 'reachPunish', name: 'The King\'s Reach', anim: 'thrust', pose: 'kbReach', when: 'healing', tracking: { rate: 3.4, commit: 0.8 }, markers: glint(0), chance: 3,
+      { id: 'reachPunish', name: 'The Long Lunge', anim: 'thrust', pose: 'kbReach', when: 'healing', tracking: { rate: 3.4, commit: 0.8 }, markers: glint(0), chance: 3,
         hits: [{ startup: 0.7, active: 0.16, follow: 0.35 }], recovery: 1.6,
         damage: 32, poise: 55, knock: 8, lunge: 6.0, range: 7.5, box: THRUST },
       // ---- Ember-Worn ---------------------------------------------------------------------------------------------------
       // The Torch Taken Up (the phase opener): raised like a torch, driven into the ice; the fire runs out from it.
       // It cannot be hurt through it (as every boss's change).
-      { id: 'torchTaken', name: 'The Torch Taken Up', anim: 'chop', pose: 'kbTorch', noParry: true, rollOnly: true, invulnerable: true, tracking: { rate: 1.6, commit: 0.5 }, chance: 0.1,
+      { id: 'torchTaken', name: 'The Salute', anim: 'chop', pose: 'kbTorch', noParry: true, rollOnly: true, invulnerable: true, tracking: { rate: 1.6, commit: 0.5 }, chance: 0.1,
         hits: [{ startup: 1.6, active: 0.5, follow: 0.4, box: RING(0.6, 8, 1.4, 0.5), impact: { ring: 4.0, crack: 1.8, dust: 18, shake: 0.16 } }], recovery: 2.2,
         damage: 30, poise: 50, knock: 9, lunge: 0, range: 7, box: RING(0.6, 8, 1.4, 0.5) },
       // Corvel Burns: the torch raised, held; three blows landed through it and the memory refuses (it kneels, open).
       // Otherwise it is driven down, and the fire runs out across the ice twice: roll each.
-      { id: 'corvel', name: 'Corvel Burns', anim: 'chop', pose: 'kbCorvel', noParry: true, rollOnly: true, tracking: { rate: 1.6, commit: 0.4 }, chance: 0.35,
+      { id: 'corvel', name: 'Frostgate Holds', anim: 'chop', pose: 'kbCorvel', noParry: true, rollOnly: true, tracking: { rate: 1.6, commit: 0.4 }, chance: 0.35,
         hits: [{ startup: 2.4, active: 0.5, follow: 0.6, falter: { hits: 3 }, box: RING(0.6, 7, 1.4, 0.5), impact: { ring: 4.0, crack: 1.8, dust: 18, shake: 0.16 } },
                { startup: 0.7, active: 0.5, follow: 0.4, damage: 26, box: RING(0.6, 11, 1.6, 0.7) }], recovery: 2.4,
         damage: 34, heavy: true, poise: 60, knock: 9, lunge: 0, range: 9, box: RING(0.6, 7, 1.4, 0.5) },
       // The Hunger's Cuts: the burning shield driven in, the blade over its rim, then raised over the shield and down across.
-      { id: 'hungerCuts', name: 'The Hunger\'s Cuts', anim: 'sweep', pose: 'kbHunger', tracking: { rate: 3.2, commit: 0.7 }, markers: glint(0, 1, 2), chance: 0.9,
+      { id: 'hungerCuts', name: 'Count of Three', anim: 'sweep', pose: 'kbHunger', tracking: { rate: 3.2, commit: 0.7 }, markers: glint(0, 1, 2), chance: 0.9,
         hits: [{ startup: 0.72, active: 0.12, follow: 0.38, damage: 16, box: SHIELD, tell: 'shield', step: { from: 0.3, speed: 4, side: 0 } },
                { startup: 0.3, active: 0.12, follow: 0.42, box: THRUST },
                { startup: 0.6, active: 0.14, follow: 0.25, damage: 32, box: CHOP, step: { from: 0.2, speed: 3, side: 0 } }], recovery: 2.1,
         damage: 22, poise: 35, knock: 5, lunge: 1.0, range: 3.6, box: { w: 4.0, h: 1.6, d: 3.0, fwd: 1.6, y: 1.0 } },
       // The Ember Leaps: sunk low to spring, a leap from far off, and down where you were, in fire. Parried as it lands
       // (pass 152): the King's sword, not the fire (the fire is its impact).
-      { id: 'emberLeap', name: 'The Ember Leaps', anim: 'chop', pose: 'kbLeap', tracking: { rate: 2.6, commit: 0.6 }, chance: 0.5, minRange: 5, markers: glint(0),
+      { id: 'emberLeap', name: 'Ice Leap', anim: 'chop', pose: 'kbLeap', tracking: { rate: 2.6, commit: 0.6 }, chance: 0.5, minRange: 5, markers: glint(0),
         hits: [{ startup: 1.2, active: 0.16, follow: 0.4, leap: { from: 0.35, max: 11, short: 1.2 }, impact: { ring: 3.0, crack: 1.6, dust: 16, shake: 0.14 } }], recovery: 2.4,
         damage: 44, heavy: true, poise: 80, knock: 10, lunge: 0, range: 12, box: { w: 2.6, h: 2.6, d: 3.0, fwd: 1.0, y: 1.0 } },
       // The Shield Burns: at its shield side, the burning shield flung out wide and swung across into you (parry it); then
       // raised and slammed into the ice, the fire running out round it (roll it). Two blows since pass 152; it was the slam alone.
-      { id: 'shieldBurns', name: 'The Shield Burns', anim: 'stomp', pose: 'kbShieldBurns', when: 'flank', tracking: { rate: 1, commit: 0.4 }, chance: 1.5, markers: glint(0),
+      { id: 'shieldBurns', name: 'Rime Shield', anim: 'stomp', pose: 'kbShieldBurns', when: 'flank', tracking: { rate: 1, commit: 0.4 }, chance: 1.5, markers: glint(0),
         hits: [{ startup: 0.8, active: 0.14, follow: 0.25, damage: 18, tell: 'shield', box: { w: 3.0, h: 1.8, d: 2.6, fwd: 0.9, y: 1.1 } },
                { startup: 0.55, active: 0.35, follow: 0.3, noParry: true, tell: 'shield', box: RING(0.4, 4, 1.2, 0.35), impact: { ring: 2.4, crack: 1.2, dust: 12, shake: 0.1 } }], recovery: 1.9,
         damage: 26, heavy: true, poise: 60, knock: 9, lunge: 0, range: 3.5, box: RING(0.4, 4, 1.2, 0.35) },

@@ -1,4 +1,26 @@
-# The King's Blade
+# The King's Blade, the navy's finest (Frostgate)
+
+**Pass 269 (PLAN S4b):** the world card's navy ace (`docs/story/world/05-kings_blade.png`, STORY.md 5), a new model
+(`tools/blender/kings_blade.py`: a royal-blue coat with gold epaulettes and two rows of gold buttons, red collar, cuffs and
+sash, dark trousers, black knee boots, a modest black bicorne over brown curls; a straight officer's sword and a big round
+royal-blue shield, gold-rimmed and bossed, on a centre grip). He is drawn at the player's size (scale 0.97, about 1.9 m to
+the bicorne): the one boss your size, on purpose. His attacks are re-skinned for Frostgate, the navy's winter fortress
+(`js/data/boss-fx.js` `parade`, past half `frost`): the parade ground's ice breaks into rime and snow under his heavy blows,
+his drill cuts kick snow, and past half rime grows over his shield and epaulettes (`reveal: ['frost']`). He never burns
+any more. Timings and hitboxes are the old fight's (`tests/kings-blade-reskin.cjs`); the ids stay. The old names, for the
+history below:
+
+| Was | Now |
+|---|---|
+| The Oath Guard / The Answer | On Guard / The Riposte |
+| Keeping the River | Parade Drill |
+| The King's Reach | The Long Lunge |
+| The Shield Wall | Boarding Rush |
+| The Crown's Weight | Icebreaker |
+| Gives Ground / The Turn / The Shield's Rim | Give Ground / About Turn / Rim Strike |
+| Ember-Worn (phase) | Hard Frost |
+| The Torch Taken Up / Corvel Burns | The Salute / Frostgate Holds |
+| The Hunger's Cuts / The Ember Leaps / The Shield Burns | Count of Three / Ice Leap / Rime Shield |
 
 The thirteenth boss through the system (`system.md`; PLAN item 6, the roster in the order players meet them). Data:
 `js/data/bosses/kings-blade.js` (boss id `kingsBlade`, model `kingsBlade`); model: `tools/blender/kings_blade.py`; level:

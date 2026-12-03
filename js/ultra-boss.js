@@ -133,6 +133,7 @@ void main() {
   const SEA_FOAM = 0xa8ecf4, SPOUT = { glow: 0x2a92d4, core: 0x9ae4f2 };
   const MOSS_SOD = 0x3c8a24;   // (pass 257) torn moss thrown up by Mosshorn's blows (Bright and Bold's jungle green, a step darker)
   const LIME = 0xf2efe6;   // (pass 261) Hook Rock's whitewash: lime dust off the yard's flagstones
+  const SNOW = 0xf4f8ff, RIME = 0xbfe8ff;   // (pass 269) Frostgate's parade ground: snow thrown up, the ring of rime it leaves
   const base = (x, y, z, s, L, chunks = 1) => {   // what every heavy blow on the ground does
     fx.chunkBurst(x, y, z, Math.round((5 + 4 * s) * chunks), 0.6 + 0.25 * s);
     fx.dustRing(x, y, z, Math.round(8 + 3 * s), s, U.puffs.dust, 0.8 + 0.25 * s);
@@ -251,6 +252,16 @@ void main() {
       fx.sparkBurst(P(x, y + 0.15, z), Math.round(20 * s), L.el.sparks, [0, 1, 0], 0.4, 1.0);
       fx.mark(x, y, z, L.el.glow, s * 2.4, 1.6, 0.9); groundRing(x, y, z, 0.3, s * 1.6, 0.45, LIME, 0.5, 0.8);
       fx.flashAt(P(x, y + 0.6, z), L.el.glow, 6 + 3 * s, 5 + 2 * s);
+    },
+    rime(x, y, z, s, L) {   // (pass 269, Frostgate) the parade ground's ice breaks: white chips, snow thrown out low, a ring of rime
+      // (pass 269's judges: a tall white cloud and a bright flash turned him into a white ghost) the snow starts a step out
+      // from the blow and stays low and thin, and the flash is soft, so his blue coat reads through it
+      base(x, y, z, s, L, 0.8);
+      for (let i = 0; i < 5 + s; i++) { const a = rand(0, Math.PI * 2), sp = rand(1.4, 3.2) * Math.sqrt(s), r0 = 0.5 + 0.2 * s; fx.puff(x + Math.cos(a) * r0, y + rand(0.02, 0.15), z + Math.sin(a) * r0, SNOW, 0.35, 0.8 + 0.25 * s, 0.6, [Math.cos(a) * sp, rand(0.1, 0.5), Math.sin(a) * sp], 0.45); }
+      fx.moteBurst(P(x, y + 0.3, z), Math.round(30 + 15 * s), L.el.mote, { r: s * 0.7, speed: 2, lift: 0.8, life: [0.8, 1.6], size: 0.7, swirl: 0.6, up: 0.5, drag: 1.4 });
+      fx.sparkBurst(P(x, y + 0.15, z), Math.round(16 * s), L.el.sparks, [0, 1, 0], 0.4, 1.0);
+      fx.mark(x, y, z, L.el.glow, s * 2.4, 1.8, 0.9); groundRing(x, y, z, 0.3, s * 1.7, 0.5, RIME, 0.55, 0.85);
+      fx.flashAt(P(x, y + 0.4, z), L.el.glow, 3 + 1.5 * s, 4 + s);
     },
     splash(x, y, z, s, L, e) {   // (pass 231) the sea bursts up out of the stones: a crown of water, foam thrown out low, a wave ring
       base(x, y, z, s, L, 0.5);

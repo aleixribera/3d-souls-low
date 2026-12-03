@@ -13,7 +13,7 @@
 // `rope: { color, time }` (an attack's, pass 231): a hit that hauls its victim in (`pull`) draws a taut rope from the blade to
 // them for `time` s once it lands. `burst: <size>` (an attack's, pass 231): each of its blows throws the element's impact
 // where it lands, as it strikes (drawing only; a blow round the body rolls a wave out from it).
-const BOSS_FX_IMPACTS = ['quake', 'pillar', 'blaze', 'geyser', 'bloom', 'void', 'gale', 'roar', 'toll', 'shatter', 'prism', 'splash', 'spores', 'lime'];
+const BOSS_FX_IMPACTS = ['quake', 'pillar', 'blaze', 'geyser', 'bloom', 'void', 'gale', 'roar', 'toll', 'shatter', 'prism', 'splash', 'spores', 'lime', 'rime'];
 const FX_ELEMENTS = {
   // core: the hot centre of its light; glow: its colour; mote: the dust it sheds; trail: its swing ribbon; sparks: a spark
   // palette (VISUALS.ultra.sparks.colors); impact: default ground effect; smoke: a dark colour its blade trails, if any.
@@ -38,6 +38,11 @@ const FX_ELEMENTS = {
   // flagstones, which break into white chips under a cloud of lime dust (`lime`); lit, the lighthouse lamp's yellow
   gaol: { core: 0xffffff, glow: 0x8ab8ff, mote: 0xf6f4ec, trail: 0xe4eeff, sparks: 'clash', impact: 'lime' },
   lamp: { core: 0xfffbe0, glow: 0xffd040, mote: 0xfff0b0, trail: 0xffe8a0, sparks: 'gold', impact: 'lime' },
+  // (pass 269) Frostgate's parade ground in Bright and Bold: cold steel and snow, the ice of the square breaking into white
+  // chips and a puff of snow under a ring of rime (`rime`); past half, the frost: ice blue, glittering
+  // (the judges of pass 269: 'clash' threw orange sparks that read as embers, and a near-white trail as a glassy wing)
+  parade: { core: 0xffffff, glow: 0x9cc8ff, mote: 0xf4f8ff, trail: 0x9cc8ff, sparks: 'storm', impact: 'rime' },
+  frost: { core: 0xffffff, glow: 0x6cd0ff, mote: 0xd8f4ff, trail: 0x7cc4f4, sparks: 'lunar', impact: 'rime' },
 };
 const BOSS_FX = {
   // Big Bertil (pass 261, Hook Rock): the yard's whitewashed flagstones break into lime dust and chips under his key and
@@ -139,12 +144,12 @@ const BOSS_FX = {
     fallingTree: { element: 'fire', impact: 'blaze' } } },
   // The Rootbound (Level 13): wood, and the mark that burns.
   rootbound: { element: 'earth', aura: 0xff9a50, attacks: { rootMark: { element: 'fire', impact: 'blaze', windup: 'gather' }, rootThorn: { element: 'fire' } } },
-  // The King's Blade (Level 14): the champion's steel, until the Ember shows through it (the second phase)
-  // (js/data/bosses/kings-blade.js, loaded after this file).
-  kingsBlade: { element: 'steel', aura: 0xff8a40, trail: { edge: 0.25, life: 0.16, smear: 0.4 }, phases: { emberWorn: 'fire' }, attacks: {
-    crownsWeight: { impact: 'shatter', windup: 'gather' }, torchTaken: { element: 'fire', impact: 'blaze', windup: 'gather' },
-    corvel: { element: 'fire', impact: 'blaze', windup: 'gather' }, emberLeap: { element: 'fire', impact: 'shatter', windup: 'gather' },   // (pass 153) shatter, not blaze: the fire hid it for half a second as it landed (bars-1)
-    shieldBurns: { element: 'fire', impact: 'blaze' } } },
+  // The King's Blade (pass 269, Frostgate): the parade ground's ice breaks into rime under his heavy blows and his drill
+  // cuts kick snow off it; past half, the frost that grows over his shield.
+  kingsBlade: { element: 'parade', aura: 0xd8ecff, trail: { edge: 0.25, life: 0.16, smear: 0.2 }, phases: { emberWorn: 'frost' }, attacks: {
+    keepingRiver: { burst: 0.6 }, shieldWall: { burst: 0.8 }, hungerCuts: { burst: 0.7 },
+    crownsWeight: { impact: 'rime', windup: 'gather' }, torchTaken: { impact: 'rime', windup: 'gather' },
+    corvel: { impact: 'rime', windup: 'gather' }, emberLeap: { impact: 'rime', windup: 'gather' }, shieldBurns: { impact: 'rime' } } },
   // Vesper, the Pale Meridian (Boss Rush / Practice): cold moonlight silver & ice-cyan glass prisms; past half her
   // strength the eclipse opens, her rings flare violet-silver and her blade trails dark astral mist. (pass 153) Her parried
   // heavies gather nothing: a cyan or violet glow over the crescent read as a roll against its red edge tell (bars-1).

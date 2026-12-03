@@ -26,10 +26,10 @@
     expect.ok(by('corvel').hits[0].falter && by('corvel').hits[0].falter.hits === 3 && d.phases.emberWorn.attacks.includes('corvel'), 'Corvel Burns falters under three blows');
     expect.ok(d.attacks.some(a => a.when === 'healing') && d.attacks.some(a => a.when === 'behind') && d.attacks.some(a => a.when === 'flank') && d.guard, 'it punishes a drink, a back and its shield side');
     const E = d.phases.emberWorn;
-    expect.ok(E.at === 0.5 && E.opener === 'torchTaken' && E.ignite && E.guard === null && E.name === 'The King\'s Blade, Ember-Worn', 'past half the hunger takes the torch, and the guard is gone');
+    expect.ok(E.at === 0.5 && E.opener === 'torchTaken' && !E.ignite && E.reveal && E.guard === null && E.name === 'The King\'s Blade, Hard Frost', 'past half the frost takes his shield, and the guard is gone');
     expect.ok(d.brokenPose && d.brokenPose.kneel === 1, 'every Finishing Blow is the refusal: knelt');
     expect.ok(d.hp === 3000, 'its health is kept');
-    expect.ok(BOSS_FX.kingsBlade && BOSS_FX.kingsBlade.phases.emberWorn === 'fire', 'its effects are written, fire once the Ember shows');
+    expect.ok(BOSS_FX.kingsBlade && BOSS_FX.kingsBlade.phases.emberWorn === 'frost', 'its effects are written, Frostgate\'s frost past half');
     expect.ok(!OLD.test(JSON.stringify(d.attacks.map(a => a.name)) + d.name + d.description), 'no names of the old road');
     expect.ok(MODEL_DEFS.kingsBlade.parts.length > 30 && MODEL_DEFS.kingsBlade.parts.every(p => p.use === 'baked'), 'its own Blender figure');
     for (const a of d.attacks) for (const h of a.hits) if ((h.box || a.box) === by('shieldWall').box) expect.ok(h.tell === 'shield', `${a.id}: a shield blow is told on the shield`);
@@ -83,8 +83,8 @@
     sim.place(e.x - 6, e.z, e.y); p.yaw = Math.PI / 2; p.hp = p.maxHp = 1e6; e.wake?.(); sim.step(0.5);
     e.hp = e.def.hp * 0.45; sim.step(0.5); sim.until(() => e.state !== ES.PHASE && e.def.phaseId === 'emberWorn', 12);
     let opened = null; sim.until(() => (opened = e.attack && e.attack.id) === 'torchTaken', 4);
-    expect.ok(opened === 'torchTaken', `the phase opens with the Torch Taken Up (${opened})`);
-    expect.ok(e.def.phaseId === 'emberWorn' && e.def.name === 'The King\'s Blade, Ember-Worn', `past half the Ember shows (${e.def.phaseId})`);
+    expect.ok(opened === 'torchTaken', `the phase opens with the Salute (${opened})`);
+    expect.ok(e.def.phaseId === 'emberWorn' && e.def.name === 'The King\'s Blade, Hard Frost', `past half the frost (${e.def.phaseId})`);
     for (let i = 0; i < 6 && e.alive(); i++) { e.deplete(); sim.step(1); sim.until(() => e.state !== ES.PHASE && !e.invulnerable(), 20); }
     sim.until(() => Game.complete, 10);
     expect.ok(!e.alive() && zone.gate.open && Game.complete, `gate open, level complete (hp ${Math.round(e.hp)})`);

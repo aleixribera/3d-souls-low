@@ -4,7 +4,7 @@
 // distance with the camera behind them, the boss turned to face the camera, then his left, his back and his right; the
 // four frames tiled beside the world card into one JPEG (ffmpeg on PATH). It also prints his height and where his
 // bones stand (m, his frame: side, up, forward), for fitting a grip's `at`.
-//   node tools/browser-lock.cjs run <pass> -- node tools/boss-turnaround.cjs <bossId> <card.png> <out.jpg>
+//   node tools/browser-lock.cjs run <pass> -- node tools/boss-turnaround.cjs <bossId> <card.png> <out.jpg>   (DIST=<m>: the player that far off; PHASE=<n>: his n-th phase, 0 the first)
 // One headless Edge, closed at the end.
 'use strict';
 const fs = require('node:fs');
@@ -30,16 +30,17 @@ if (!boss || !card || !out) { console.error('usage: node tools/boss-turnaround.c
     await page.evaluate(() => document.getElementById('publicLobby')?.classList.add('hidden'));
     await page.addStyleTag({ content: '#fpsCounter{display:none!important} #hud{display:none!important}' });
     await page.evaluate(id => Game.startFight(id), boss);
+    if (process.env.PHASE) await page.evaluate(i => { Game.enemies[0].enterPhase(i); }, Number(process.env.PHASE));   // PHASE=<n>: in his n-th phase (0 the first)
     await page.waitForFunction(() => Game.player && Game.loading <= 0, null, { timeout: 120000 });
     await page.waitForTimeout(500);
     const turns = [0, Math.PI / 2, Math.PI, -Math.PI / 2];
     for (const [i, turn] of turns.entries()) {
-      await page.evaluate(turn => {
-        const e = Game.enemies[0], p = Game.player, d = 4 + (e.def.scale || 1) * 2.5;
+      await page.evaluate(([turn, dist]) => {
+        const e = Game.enemies[0], p = Game.player, d = dist || 4 + (e.def.scale || 1) * 2.5;   // DIST=<m>: a human-size boss is fought closer
         for (const o of Game.enemies) o.step = function (dt) { this.stateTime += dt; };
         p.x = e.x; p.z = e.z + d; p.yaw = Math.PI; if (Game.cam) Game.cam.yaw = p.yaw; Game.setLock?.(null); p.rig.root.visible = false;
         e.yaw = turn;   // 0: he faces the player
-      }, turn);
+      }, [turn, Number(process.env.DIST) || 0]);
       await page.waitForTimeout(1200);
       await page.screenshot({ path: path.join(tmp, `t${i}.png`) });
     }

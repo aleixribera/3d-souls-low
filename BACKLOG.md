@@ -37,8 +37,9 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 - Flaky: `abilities` Node check (`tests/abilities.cjs:572`); `lobby-polish-browser` preset switch.
 
 ## Story
-- Open (pass 261, Bertil): key teeth read rounded; the rush clip has the old key. `judge-round tally` misreads a
-  gap that says "still".
+- Open (269, King's Blade): judges read the red parry tell as fire, the roll-only blue on a warm floor as green
+  (kept); rime whitens him in side strips. Bertil: hollowBase's long left arm.
+- Open (261, Bertil): key teeth read rounded; `judge-round tally` misreads a gap that says "still".
 - Open (pass 257, S4b Hunger): forelegs apelike head-on; steep back; faint ribs; Hind Kick hooves under the rump;
   old meshes in snow-church.js.
 - Open (pass 264, Corvel redrawn, frame judges): the well square reads symmetric (one
@@ -58,7 +59,7 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
   silence. Try: a monk built for the camera (neck, shoulders, a hem that flares), the yoke smaller and lower, effects
   at the striker's head, a shush pose.
 - Find (pass 232, world cards): blotchy cel bands on big coats (Ostrey, Oswin, Agathe, Hale), Hollis's sash, Aldric's
-  sash end, the Ringer's chain, the King's Blade's blank face. Fix in the model swap (S4b).
+  sash end, the Ringer's chain. Fix in the model swap (S4b).
 
 ## Menus
 - Find (267, `tools/menu-perf.cjs --profile`): a fresh browser's first lobby open drops a 100 ms frame, no script
