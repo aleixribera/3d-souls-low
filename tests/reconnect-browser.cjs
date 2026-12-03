@@ -111,7 +111,11 @@ const t0 = Date.now(), step = name => console.log(`[${((Date.now() - t0) / 1000)
 
     step('leave and removal');
     // Deliberate leave/removal cancels retries but keeps the run and saved resources.
-    await a.evaluate(() => { Game.player.item('flask').count = 0; multiplayer.leave(); });
+    // The pose carrying the spent flask reaches the server before the leave (the rejoin restores what it last heard).
+    await a.evaluate(() => { Game.player.item('flask').count = 0; });
+    for (const until = Date.now() + 5000; app.clients.get(oldId).pose?.flasks !== 0 && Date.now() < until;) await a.waitForTimeout(50);
+    assert.equal(app.clients.get(oldId).pose.flasks, 0);
+    await a.evaluate(() => multiplayer.leave());
     app.clients.get(friendId).ws.close(1008, 'Removed by the lobby leader.');
     await b.waitForFunction(() => !multiplayer.connected); await wait(1200);
     assert.equal(app.clients.size, 0); assert.equal(app.session.epoch, epoch);
