@@ -10,10 +10,13 @@ pass and doesn't edit it: cuts and finds go to `BACKLOG.md`. Older plans: git hi
   passes at once on separate files ("let it use what it needs"); Rush one. A track waits on the other only where an
   item says so.
 - **No usage limit** for this game, this week or later: "remove the restrictions, I will stop it when I want".
-- **Nothing waits on Aleix:** "I am not going to be involved in the creation of the thing live, I will occasionally
-  play the game myself at a random time, boot the story/boss rush, and if I find something I will tell you." Taste
-  picks and feel are decided by judges (below), each with a `Call:` line in the commit; what he finds when he plays
-  comes in as bugs, first in line. His picks so far stand: look C for the Story, the blue cape rejected.
+- **Nothing waits on Aleix but one gate:** "I am not going to be involved in the creation of the thing live, I will
+  occasionally play the game myself at a random time, boot the story/boss rush, and if I find something I will tell
+  you." Taste picks and feel are decided by judges (below), each with a `Call:` line in the commit; what he finds when
+  he plays comes in as bugs, first in line. His picks so far stand: look C for the Story, the blue cape rejected.
+- **The one gate** (Aleix, 2026-12-03, "Yes, gate it"): S5 waits for him to play the Captain's level (S4), as it is the
+  template the other 13 copy; everything else goes on. If he hasn't played it 48 hours after S4's popup, S5 starts on
+  the judges' word, and what he finds later comes in as bugs.
 - **No stop point:** when a track runs out of items, the loop chat runs the review at once (`souls-weekly-review`), as
   Swarm Survivors does, and the next pass takes the plan it writes.
 - **Balance is the loop's** (Aleix, 2026-11-20): every number is a starting point, changed with evidence in the commit.
@@ -64,9 +67,11 @@ the result and the doors. The old Story leaves the menu (old saves dropped, a ch
 - three fresh judges and one reader on the clip;
 - then a popup on Aleix's PC that stays until he closes it ("The Captain's level is ready to play"), raised through a
   one-off scheduled task outside the app's sandbox (as `C:\Users\Aleix\Documents\CLAUDE\rl-maps\tools\install_shortcut.ps1`),
-  and a push to his phone: his own ask, a heads-up only; the track goes straight on to S5.
+  and a push to his phone; "awaiting Aleix: play the Captain's level (S5 waits until <S4's time + 48 h>)" in
+  `STATE.md`. While S5 waits, the Story track takes S7 on the Captain's level, then S3's polish.
 
-**S5. The other 13 levels**, one boss each, in `STORY.md`'s order, each through S4's check (no popup). Boss tries for a
+**S5. The other 13 levels** (after Aleix plays S4, or 48 hours after its popup), one boss each, in `STORY.md`'s
+order, each through S4's check (no popup). What Aleix says about S4 is fixed in S4 first. Boss tries for a
 new player rise from 2-4 early to 3-6 late, a skilled one's from 1-2 to 2-3.
 
 **S6. Story's abilities:** 2 or 3, hand-crafted and permanent, each won from a boss, placed where the order needs
