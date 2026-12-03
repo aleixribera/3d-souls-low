@@ -14,6 +14,8 @@
 // The bot stands in for the person between the menus (kept to the zone it fights: placed at each fight's way in).
 // Exit 1 on a failed step or a page error.
 // Usage: node tools/browser-lock.cjs run <pass> -- node tools/corvel-play.cjs [desktop|phone]
+//   --fight=<zone>[,<zone>]: only those fights are fought by the bot, the rest settled at once (a run in minutes, not ~15;
+//   corvel-clip.mp4 is his fight only when cv-captain is fought). Fight everything once, before an S4 check is met.
 require('../tests/low-priority.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -22,7 +24,8 @@ const { chromium } = require('../tests/browser.cjs');
 const { createServer } = require('../server/index.cjs');
 
 const out = path.join(__dirname, '..', 'docs', 'scorecard', 'now');
-const parts = process.argv.slice(2), want = p => !parts.length || parts.includes(p);
+const args = process.argv.slice(2), parts = args.filter(a => !a.startsWith('--')), want = p => !parts.length || parts.includes(p);
+const only = (args.find(a => a.startsWith('--fight=')) || '').slice(8).split(',').filter(Boolean), fought = id => !only.length || only.includes(id);
 // Each fight: its zone, where the player walks in (x, z, floor y, facing), the most seconds the bot gets.
 const FIGHTS = [
   ['cv-street', 36, 0, 0, Math.PI / 2, 60], ['cv-market', 54, 0, 0, Math.PI / 2, 75], ['cv-roofs', 64, 25, 4, -Math.PI / 2, 90],
@@ -114,7 +117,7 @@ const FIGHTS = [
       if (id === 'cv-captain') marks.captain = (Date.now() - t0) / 1000;
       await put(page, x, z, y, yaw);
       const t = Date.now(); let won = false, shotTaken = false;
-      while ((Date.now() - t) / 1000 < limit) {
+      while (fought(id) && (Date.now() - t) / 1000 < limit) {
         await page.waitForTimeout(500);
         const s = await page.evaluate(id => {
           const zn = Game.zones.find(q => q.id === id), p = Game.player;

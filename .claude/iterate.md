@@ -1,15 +1,13 @@
 # Iterate: Combat Arena 3D
 
 Model: opus, effort medium
-Skill synced: d18ec01
+Skill synced: f4be5fa
 Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the game is played online).
 
 ## Vision and plan
 
 - `VISION.md`, `PLAN.md` (two tracks since 2026-12-03). `STORY.md` is the Story track's to write (Aleix delegated
   the story to the loop, 2026-12-03): the old Story is a failed draft, and PLAN S1 rewrites it.
-- Stop point, usage limit and the S5 gate: PLAN "How the work runs" and S4 (no stop point, no limit).
-- No per-release or per-model docs: commit messages, `js/data/changelog.js`, a model's `.py` header.
 - Third-party assets: logged in the header of the file that uses it.
 
 ## Tracks (Aleix, 2026-12-03; this overrides the skill's one pass at a time)
@@ -63,7 +61,7 @@ Why: in Swarm Survivors, still-frame judges passed a first minute 3 of 3 that Al
   games, never One Piece's own games), asking "which would you rather play?", not likeness. Passes don't run it and
   don't keep a fixed lineup. The reviewer names its reference set here: (none yet).
 - **Boss judge:** `docs/bosses/system.md` section 6 (its still checks only for what stills can show).
-- Clips: record a real run headless through `node tools/browser-lock.cjs` to `docs/scorecard/now/`. Before a pass calls a
+- Clips: record a real run headless to `docs/scorecard/now/`. Before a pass calls a
   clip's check met, `node tools/clip-sheet.cjs <clip.mp4>` and one fresh reader with only that sheet and the question it
   prints; the pass fixes what it names or lists it in the report (why: pass 208's shifting arena, met on a clip only it
   saw, Aleix found broken; a reader of its sheet named the camera crammed into the walls in 11 s, coach 210).
@@ -85,6 +83,8 @@ register it in `tools/pack-baked.cjs` and `GAME_FILES`.
 - **Current frames:** `docs/scorecard/now/`. `node tools/now-frames.cjs [lobby|rush|crate]` retakes the lobby
   (desktop, phone), a Boss Rush fight and a crate roll; `node tools/scorecard-frames.cjs docs/scorecard/now fights`
   every boss fighting in Practice. Story frames and storyboards: `docs/story/`.
+- Corvel: `tools/corvel-play.cjs desktop --fight=<zone>` while working; the whole run once before a check is met
+  (why: pass 229 ran it whole 15 times: 21 min of waits and lock holds, coach 235).
 
 ## Ship and release
 
