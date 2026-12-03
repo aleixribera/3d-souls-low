@@ -81,8 +81,8 @@ def hand_frame(J, k, roll=0.0):
     el, wr = J['el'][k], J['wr'][k]; d = nrm(wr - el)
     med = -side_dirs(k); n = nrm(med - d * float(med @ d))
     t = nrm(np.cross(n, d)) * (-1 if k == 'r' else 1)
-    if roll == 'up':   # turn the fist so its handle runs upright (a staff, a polearm)
-        up = v3((0, 0, 1)); roll = math.atan2(-float(n @ up), float(t @ up))
+    if roll in ('up', 'out'):   # turn the fist so its handle runs upright (a staff) or out to the side (a blade held out)
+        up = v3((0, 0, 1)) if roll == 'up' else side_dirs(k); roll = math.atan2(-float(n @ up), float(t @ up))
     if roll:   # pronate: turn the palm about the forearm
         c, si = math.cos(roll), math.sin(roll); n, t = n * c + t * si, t * c - n * si
     return np.stack([t, n, d], 1)

@@ -92,7 +92,7 @@ def tube(role, pts, radii, seg=12, subd=1):
     bm.faces.new(list(reversed(rings[0]))); bm.faces.new(rings[-1])
     return mesh_from(bm, role, 0, subd)
 
-def cutlass(J, k='r', length=0.72, up=-0.25, out=0.45):
+def cutlass(J, k='r', length=0.72, up=0.3, out=0.0):
     """A cutlass in the fist: the grip runs through the closed fingers along the hand's thumb axis; at rest the blade
     points forward, out and a little down."""
     s = J['s']; gp, R = J['grip'][k]; t = Vector(R[:, 0]); g = Vector(gp)
@@ -160,7 +160,7 @@ def bill(J, k='r', L=2.5, flames=0.0):
         revolve('metal', [(0.02 * s, 0.012 * s), (0.022 * s, 0), (0.02 * s, -0.012 * s)], c=top - d * (0.46 + t * 4) * s, axis=d, seg=16, subd=1)
     return (top - d * 0.15 * s + side * 0.1 * s) if flames else None
 
-def tricorn(J, role='dark', scale=1.0, tilt=0.0, lift=0.55):
+def tricorn(J, role='dark', scale=1.0, tilt=0.0, lift=0.25):
     hz, hr = J['hz'], J['hu']; R = hr * 2.1 * scale
     prof = [(0.0, hr * 0.95), (hr * 0.6, hr * 0.92), (hr * 0.95, hr * 0.6), (hr * 1.04, hr * 0.15), (R * 0.75, hr * 0.02), (R, 0.0)]
     def up(a, r, z):
@@ -213,17 +213,21 @@ def scarf(F, J, seed=11):
     f.disp(folds, (n - v3((0.12, 0.15, 0.3)) * s, n + v3((0.12, 0.12, 0.1)) * s))
     F['scarf'] = f
 
-def fire(F, at, size, seed=0, n=7):
-    """Tongues of flame: a distance field of curling, tapering licks, twisted by noise."""
-    f = F.get('fire') or Field(F['skin'].g, 'fire'); F['fire'] = f; at = v3(at); rng = np.random.default_rng(seed)
-    f.add(ellipsoid(at, (0.07 * size, 0.07 * size, 0.05 * size)), 0.03 * size)
-    for i in range(n):
-        a = math.tau * i / n + rng.uniform(-0.3, 0.3); b = at + v3((math.sin(a) * 0.05, math.cos(a) * 0.05, 0.0)) * size
-        h = (0.2 + 0.15 * rng.random()) * size; tip = b + v3((math.sin(a * 2.1) * 0.06 * size, math.cos(a * 1.7) * 0.05 * size, h))
-        mid = b.copy() * 0.5 + tip * 0.5 + v3((rng.uniform(-0.04, 0.04) * size, rng.uniform(-0.03, 0.03) * size, 0))
-        f.add(chain([b, mid, tip], [0.045 * size, 0.028 * size, 0.002 * size]), 0.035 * size)
-    def lick(x, y, z): return -0.012 * size * noise(x, y, z, 30.0 / size, seed)
-    f.disp(lick, (at - v3((0.2, 0.2, 0.1)) * size, at + v3((0.2, 0.2, 0.5)) * size))
+def fire(F, at, size, seed=0, n=3):
+    """A flame: one broad tongue curling up to a point, smaller licks fused to its sides (sculpted, stylised)."""
+    at = v3(at); rng = np.random.default_rng(seed)       # each fire on its own small grid, above any figure's
+    f = Field(Grid(at - v3((0.25, 0.25, 0.08)) * size, at + v3((0.25, 0.25, 0.7)) * size, size / 110), 'fire'); F[f'fire{len(F)}'] = f
+    f.add(ellipsoid(at + v3((0, 0, 0.06 * size)), (0.1 * size, 0.09 * size, 0.08 * size)), 0.04 * size)
+    for i in range(n + 1):
+        main = i == 0; a = rng.uniform(0, math.tau); r0 = 0 if main else 0.07 * size
+        b = at + v3((math.sin(a) * r0, math.cos(a) * r0, 0.04 * size))
+        h = (0.55 if main else 0.22 + 0.15 * rng.random()) * size; sw = (0.05 if main else 0.035) * size
+        side = v3((math.cos(a), -math.sin(a), 0)); out = v3((math.sin(a), math.cos(a), 0)) * (0 if main else 0.06 * size)
+        w = (0.1 if main else 0.05) * size
+        pts = [b, b + v3((0, 0, h * 0.35)) + side * sw + out, b + v3((0, 0, h * 0.7)) - side * sw * 0.7 + out * 1.4, b + v3((0, 0, h)) + side * sw * 0.4 + out * 1.6]
+        f.add(chain(pts, [w, w * 0.75, w * 0.38, 0.002 * size]), 0.05 * size)
+    def wobble(x, y, z): return -0.012 * size * noise(x, y, z, 14.0 / size, seed)
+    f.disp(wobble, (at - v3((0.25, 0.25, 0.08)) * size, at + v3((0.25, 0.25, 0.7)) * size))
 
 def fuses(J, count, s_):
     """Lit fuses braided into the beard: dark cords, each with a spark."""
@@ -249,7 +253,7 @@ class Fig:
         obs = []
         for name, f in self.F.items():
             if name.startswith('base') or name == 'tmp': continue
-            ob = SB.to_object(f, roles.get(name, name if name in ROLE else 'cloth'))
+            ob = SB.to_object(f, 'glow' if name.startswith('fire') else roles.get(name, name if name in ROLE else 'cloth'))
             if ob: obs.append(ob)
         return obs
 
@@ -258,20 +262,20 @@ ROLES = dict(skin='skin', eye='eye', dark='dark', shirt='cloth2', trousers='clot
              scarf='cloth2', fire='glow')
 
 def player_A():
-    f = Fig(dict(h=1.62, head=1.22, w=0.92, muscle=0.95, grip={'r': 'fist', 'l': 'hold'}, eyes=1.15, jaw=0.9))
+    f = Fig(dict(h=1.62, head=1.22, w=0.92, muscle=0.95, grip={'r': 'fist', 'l': 'hold'}, roll={'r': 'out'}, eyes=1.15, jaw=0.9))
     F, B, J = f.F, f.B, f.J
     shirt(F, B, J, sleeves='puff', puff=0.012, cuff_at=0.55); trousers(F, B, J, baggy=0.012, end=0.5, roll=True)
     vest(F, B, J); sash(F, B, J); bandana(F, J)
     obs = f.mesh(dict(ROLES)); cutlass(J); buckler(J, 'wood'); return J
 def player_B():
-    f = Fig(dict(h=1.58, head=1.22, w=0.9, muscle=0.9, boots=True, grip={'r': 'fist', 'l': 'hold'}, eyes=1.15, jaw=0.9), wide=0.06)
+    f = Fig(dict(h=1.58, head=1.22, w=0.9, muscle=0.9, boots=True, grip={'r': 'fist', 'l': 'hold'}, roll={'r': 'out'}, eyes=1.15, jaw=0.9), wide=0.06)
     F, B, J = f.F, f.B, f.J
     shirt(F, B, J, sleeves='long'); trousers(F, B, J, end=0.8); boots(F, B, J, top=0.36, slouch=0.008)
     coat(F, B, J, hem=0.12, ease=0.05, flare=1.3, open_top=0.035, open_bot=0.2, folds=8, fold_amp=0.02, sleeve_scale=1.2, sleeve_long=0.05)
     belt(F, B, J); hair_spiky(F, J, n=9, length=0.7)
-    f.mesh(ROLES); tricorn(J, 'dark', scale=1.3, tilt=-0.12, lift=0.75); cutlass(J); buckler(J, 'lid', 0.2); return J
+    f.mesh(ROLES); tricorn(J, 'dark', scale=1.3, tilt=-0.12, lift=0.5); cutlass(J); buckler(J, 'lid', 0.2); return J
 def player_C():
-    f = Fig(dict(h=1.65, head=1.18, w=0.95, boots=True, grip={'r': 'fist', 'l': 'hold'}, eyes=1.1))
+    f = Fig(dict(h=1.65, head=1.18, w=0.95, boots=True, grip={'r': 'fist', 'l': 'hold'}, roll={'r': 'out'}, eyes=1.1))
     F, B, J = f.F, f.B, f.J
     shirt(F, B, J, sleeves='long'); trousers(F, B, J, baggy=0.006, end=0.8); boots(F, B, J, top=0.3, cuff=True)
     coat(F, B, J, hem=0.86, ease=0.03, flare=0.3, open_top=0.04, open_bot=0.1, folds=6, fold_amp=0.01)
@@ -287,10 +291,10 @@ def captain_A():
     sash(F, B, J, side=1); beard(F, J, size=1.35)
     hf = bill(J, 'r', 2.6, flames=0.6)
     tips = fuses(J, 5, J['s'])
-    for i, t in enumerate(tips): fire(F, t, 0.1 * J['s'], seed=i, n=3)
+    for i, t in enumerate(tips): fire(F, t, 0.08 * J['s'], seed=i, n=1)
     if hf is not None: fire(F, hf, 0.6 * J['s'], seed=9)
-    fire(F, V(0.05 * J['s'], 0.08 * J['s'], J['hz'] + J['hu'] * 1.9), 0.55 * J['s'], seed=4, n=6)
-    f.mesh(ROLES); tricorn(J, 'dark', 1.15, -0.08); hook_hand(J, 'l'); return J
+    fire(F, V(0.0, 0.08 * J['s'], J['hz'] + J['hu'] * 1.15), 0.5 * J['s'], seed=4)
+    f.mesh(ROLES); tricorn(J, 'dark', 1.15, -0.08, lift=-0.05); hook_hand(J, 'l'); return J
 def captain_B():
     f = Fig(dict(h=2.5, head=0.92, w=0.88, legs=1.12, muscle=0.85, boots=True, age=1.0, jaw=0.85, grip={'r': 'fist', 'l': 'hook'}, roll={'r': 'up'},
                  arms={'r': dict(el=(-0.27, -0.02, 1.2), wr=(-0.3, -0.18, 1.08)), 'l': dict(el=(0.26, 0.0, 1.16), wr=(0.22, -0.2, 1.1))}), wide=0.12, extra_up=0.15)
@@ -300,7 +304,7 @@ def captain_B():
     belt(F, B, J); beard(F, J, size=0.7, braids=2)
     hf = bill(J, 'r', 3.0, flames=0.9)
     if hf is not None: fire(F, hf, 0.8 * J['s'], seed=3)
-    fire(F, V(0, 0.0, J['hz'] + J['hu'] * 2.0), 0.7 * J['s'], seed=5, n=8)
+    fire(F, V(0, 0.0, J['hz'] + J['hu'] * 1.75), 0.6 * J['s'], seed=5)
     f.mesh(ROLES); bicorne(J, 'dark'); hook_hand(J, 'l'); return J
 def captain_C():
     f = Fig(dict(h=2.0, head=1.0, w=1.6, fat=0.9, muscle=1.6, hands=1.4, legs=0.85, boots=True, patch=True, age=1.0, jaw=1.3,
@@ -311,8 +315,8 @@ def captain_C():
     sash(F, B, J, side=-1); bandana(F, J); beard(F, J, size=1.0)
     hf = bill(J, 'r', 2.3, flames=0.4)
     if hf is not None: fire(F, hf, 0.4 * J['s'], seed=2)
-    kt = keg(J); fire(F, kt, 0.2 * J['s'], seed=7, n=4)
-    for i, t in enumerate(fuses(J, 3, J['s'])): fire(F, t, 0.1 * J['s'], seed=20 + i, n=3)
+    kt = keg(J); fire(F, kt, 0.2 * J['s'], seed=7, n=2)
+    for i, t in enumerate(fuses(J, 3, J['s'])): fire(F, t, 0.08 * J['s'], seed=20 + i, n=1)
     f.mesh(ROLES); hook_hand(J, 'l'); return J
 
 CAST = [
@@ -334,6 +338,7 @@ def render_dir(subject, i, label, fn, h):
     revolve('ground', [(0, 0), (r * 0.98, 0), (r, -0.01), (r, -0.04)], c=((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, 0), seg=64, subd=0)
     SB.frame_cam(obs, W, H, yaw=25)
     f = os.path.join(OUT, f'{subject}-{"ABC"[i]}.png'); SB.render(f)
+    assert SB.OPEN[0] == 0, f'{subject}-{"ABC"[i]}: {SB.OPEN[0]} open edges'
     print('RENDERED', f, f'{time.time() - t0:.1f}s', 'faces', sum(len(o.data.polygons) for o in obs), flush=True)
     return dict(subject=subject, dir='ABC'[i], label=label, h=h, file=os.path.relpath(f, ROOT).replace(os.sep, '/'))
 

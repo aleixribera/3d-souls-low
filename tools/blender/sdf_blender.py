@@ -8,10 +8,16 @@ from sdf_sculpt import mesh_field
 ROLE = {'skin': 0.82, 'cloth': 0.50, 'cloth2': 0.68, 'dark': 0.24, 'metal': 0.86, 'glow': 0.98, 'wood': 0.40,
         'ghost': 0.90, 'ground': 0.60, 'eye': 0.93, 'leather': 0.33, 'hair': 0.2}
 
+OPEN = [0]   # edges not shared by exactly two faces, over every mesh made (checked by world_figures.py)
+
 def to_object(field, role=None, smooth_iter=2):
     m = mesh_field(field)
     if m is None: return None
     pts, quads = m; role = role or field.name
+    # invariant: a closed surface, every edge shared by exactly two faces (no holes, nothing inside out below)
+    e = np.sort(np.stack([quads, np.roll(quads, -1, 1)], -1).reshape(-1, 2), 1)
+    _, cnt = np.unique(e[:, 0].astype(np.int64) * (len(pts) + 1) + e[:, 1], return_counts=True)
+    OPEN[0] += int((cnt != 2).sum())
     me = bpy.data.meshes.new(field.name)
     me.vertices.add(len(pts)); me.vertices.foreach_set('co', pts.astype(np.float32).ravel())
     me.loops.add(quads.size); me.loops.foreach_set('vertex_index', quads.astype(np.int32)[:, ::-1].ravel())
@@ -21,6 +27,7 @@ def to_object(field, role=None, smooth_iter=2):
     v = ROLE.get(role, 0.6); ob.color = (v, v, v, 1); ob['role'] = role
     # outward normals: the signed volume of a closed surface is positive
     if signed_volume(me) < 0: me.flip_normals()
+    assert signed_volume(me) > 0, f'{field.name}: inside out'
     me.polygons.foreach_set('use_smooth', np.ones(len(me.polygons), dtype=bool))
     if smooth_iter:
         m = ob.modifiers.new('s', 'SMOOTH'); m.iterations = smooth_iter; m.factor = 0.5

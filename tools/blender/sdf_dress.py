@@ -29,8 +29,9 @@ def bases(g, J):
     l.add(ellipsoid(S(0, 0.025, 0.92), (0.145 * w * s + 0.05 * fat * s, 0.11 * s + 0.045 * fat * s, 0.1 * s)), 0.06 * s)
     for k_ in ('r', 'l'):
         hp, kn, an = J['hipj'][k_], J['knee'][k_], J['ank'][k_]
-        l.add(cone(hp, kn, (0.082 + 0.03 * fat) * s, 0.053 * s), 0.04 * s); l.add(cone(kn, an, 0.05 * s, 0.032 * s), 0.02 * s)
-        l.add(ell_along(kn, an, 0.27, (0.04 * s, 0.042 * s), 0.1 * s, off=v3((0, 0.028 * s, 0))), 0.03 * s)
+        mu = J['mu']
+        l.add(cone(hp, kn, (0.082 + 0.03 * fat) * s * mu ** 0.5, 0.053 * s * mu ** 0.3), 0.04 * s); l.add(cone(kn, an, 0.05 * s * mu ** 0.3, 0.032 * s), 0.02 * s)
+        l.add(ell_along(kn, an, 0.27, (0.04 * s * mu, 0.042 * s * mu), 0.1 * s, off=v3((0, 0.028 * s, 0))), 0.03 * s)
     B['legs'] = l
     return B
 
@@ -268,7 +269,7 @@ def hair_spiky(F, J, name='hair', n=13, length=1.0, seed=8):
     hz, u = J['hz'], J['hu']; f = Field(F['skin'].g, name); s = J['s']
     def H(x, y, z): return v3((x * u, y * u, hz + z * u))
     f.add(ellipsoid(H(0, 0.12, 0.2), (1.0 * u, 1.13 * u, 1.02 * u)), 0.1 * u)
-    keep(f, H(0, 0, 0.22), (0, -0.55, 1))
+    keep(f, H(0, 0, 0.15), (0, 0.25, 1))
     rng = np.random.default_rng(seed)
     for i in range(n):           # locks sweeping up and back, curling at the tips
         a = -2.4 + 4.8 * i / (n - 1) + rng.uniform(-0.15, 0.15); el = 0.35 + 0.4 * (1 - abs(a) / 2.4) + rng.uniform(-0.1, 0.1)
@@ -290,7 +291,7 @@ def bandana(F, J, name='bandana', tails=True, seed=9):
     hz, u = J['hz'], J['hu']; f = Field(F['skin'].g, name); s = J['s']
     def H(x, y, z): return v3((x * u, y * u, hz + z * u))
     f.add(ellipsoid(H(0, 0.1, 0.18), (1.03 * u, 1.15 * u, 1.05 * u)), 0.1 * u)
-    keep(f, H(0, 0, 0.32), (0, -0.75, 1), k=0.03 * u)
+    keep(f, H(0, 0, 0.2), (0, 0.3, 1), k=0.03 * u)
     kp = H(0, 1.2, 0.05); f.add(ellipsoid(kp, (0.2 * u, 0.15 * u, 0.15 * u)), 0.08 * u)
     if tails:
         for sx in (-1, 1):
@@ -302,8 +303,7 @@ def bandana(F, J, name='bandana', tails=True, seed=9):
     f.disp(folds, (H(-1.4, -1.4, -1.3), H(1.4, 1.8, 1.4)))
     F[name] = f
     fr = Field(F['skin'].g, 'hair')   # locks escaping under it at the brow and the sides
-    fr.add(chain([H(0.3, -0.86, 0.62), H(0.48, -0.96, 0.45), H(0.6, -0.92, 0.3)], [0.13 * u, 0.09 * u, 0.02 * u]), 0.06 * u)   # two locks escaping at the brow
-    fr.add(chain([H(-0.2, -0.9, 0.62), H(-0.32, -0.98, 0.48), H(-0.45, -0.95, 0.36)], [0.11 * u, 0.08 * u, 0.02 * u]), 0.06 * u)
+    fr.add(chain([H(0.42, -0.86, 0.36), H(0.56, -0.92, 0.22), H(0.64, -0.88, 0.1)], [0.1 * u, 0.07 * u, 0.02 * u]), 0.05 * u)   # a lock escaping at the brow
     def strands(x, y, z): return -0.02 * u * fold_profile(np.sin((x / u) * 14 + (z / u) * 5 + 2 * noise(x, y, z, 40 / s, seed)))
     fr.disp(strands, (H(-1.2, -1.3, -0.6), H(1.2, 1.2, 0.8)))
     for sx in (-1, 1): fr.add(chain([H(sx * 0.86, 0.15, 0.3), H(sx * 0.96, 0.25, -0.05), H(sx * 0.9, 0.4, -0.35)], [0.17 * u, 0.13 * u, 0.03 * u]), 0.06 * u)
