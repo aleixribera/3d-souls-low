@@ -1,0 +1,9 @@
+cv-street: won by the bot in 8 s, 143 fps median, 72 at the 95th percentile
+cv-market: won by the bot in 10 s, 143 fps median, 72 at the 95th percentile
+cv-roofs: won by the bot in 20 s, 143 fps median, 72 at the 95th percentile
+cv-ambush: won by the bot in 19 s, 143 fps median, 71 at the 95th percentile
+cv-fountain: won by the bot in 14 s, 143 fps median, 72 at the 95th percentile
+cv-church: won by the bot in 30 s, 141 fps median, 71 at the 95th percentile
+cv-captain: won by the bot in 126 s, 143 fps median, 71 at the 95th percentile
+deaths 0
+result S 217 s 119 damage

@@ -10,7 +10,8 @@
 //   The street (y 0)        Torchboys down the street; barrels to kick into them.
 //   The market (y 0)        a crowd of Torchboys; 12 s in, the east end of the market catches fire for good (a shift
 //                           on the zone); a Roof Rat slings from the overlook above (optional).
-//   The steep street (y 4)  Torchboys below, Roof Rats along the balcony (up through the stair house).
+//   The steep street (y 4)  Torchboys and a Roof Rat; two more Rats sling from the balcony (optional: up through the
+//                           stair house; the bot never found the way, pass 217).
 //   The alley (y 4)         the ambush: two Torchboys, and a Pillager Brute out of the yard behind them.
 //   The fountain (y 8)      a crowd round the fountain; a washing line across the square to ride and drop from;
 //                           barrels to kick.
@@ -55,7 +56,7 @@ const CORVEL = (() => {
         enemies: [foe(T, 62, 0, -5, W), foe(T, 64, 0, 5, W), foe(T, 70, 0, -2, W), foe(T, 74, 0, 4, W)] },
       { id: 'cv-roofs', trigger: [22, 68, 22, 28], gate: { x: 22, z: 25, along: 'z', width: 7, style: 'barricade' },
         checkpoint: { x: 24, z: 25, yaw: W },
-        enemies: [foe(T, 44, 4, 25, E), foe(T, 50, 4, 24, E), foe(RAT, 36, 8, 31, S), foe(RAT, 42, 8, 31, S)] },
+        enemies: [foe(T, 44, 4, 25, E), foe(T, 50, 4, 24, E), foe(RAT, 34, 4, 26, E)] },
       { id: 'cv-ambush', trigger: [[14, 22, 22, 27], [16, 20, 27, 40]], gate: { x: 18, z: 40, along: 'x', width: 5, style: 'barricade' },
         checkpoint: { x: 18, z: 38, yaw: N }, might: { damage: 1.6, pace: 1.2 },   // the first fight that can down a careless player
         enemies: [foe(T, 17, 4, 31, S), foe(T, 19, 4, 34, S), foe(B, 17, 4, 15, N)] },
@@ -74,6 +75,8 @@ const CORVEL = (() => {
     // Optional: a lookout never holds a barricade shut. They wake with their zone's fight.
     dispersed: [
       { behavior: 'sentry', enemy: RAT, x: 74, y: 7.5, z: 13, yaw: S, zone: 'cv-market' },     // the overlook above the market
+      { behavior: 'sentry', enemy: RAT, x: 36, y: 8, z: 31, yaw: S, zone: 'cv-roofs' },         // the balcony over the steep street,
+      { behavior: 'sentry', enemy: RAT, x: 42, y: 8, z: 31, yaw: S, zone: 'cv-roofs' },         // up through the stair house
       { behavior: 'sentry', enemy: RAT, x: 98, y: 17, z: 81.5, yaw: S, zone: 'cv-church' },    // the church gallery
     ],
     // The arena kit (js/arena-kit.js), each at its floor's height.

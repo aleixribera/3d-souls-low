@@ -25,7 +25,7 @@ const parts = process.argv.slice(2), want = p => !parts.length || parts.includes
 const FIGHTS = [
   ['cv-street', 36, 0, 0, Math.PI / 2, 60], ['cv-market', 54, 0, 0, Math.PI / 2, 75], ['cv-roofs', 64, 25, 4, -Math.PI / 2, 90],
   ['cv-ambush', 21, 24.5, 4, -Math.PI / 2, 90], ['cv-fountain', 18, 48.5, 8, 0, 75], ['cv-church', 78, 62, 12, Math.PI / 2, 100],
-  ['cv-captain', 121, 62, 12, Math.PI / 2, 300],
+  ['cv-captain', 121, 62, 12, Math.PI / 2, 300, [128, 62]],   // his entrance on the way in, then into his square
 ];
 
 (async () => {
@@ -98,16 +98,16 @@ const FIGHTS = [
     // The fights, fought by the bot driving the player's hands.
     await page.evaluate(() => {
       const brain = bot.create(BOT_PROFILES[0]);
-      window.__corvel = { deaths: 0, frames: [], brain };
+      window.__corvel = { deaths: 0, frames: [], brain, move: Game.moveInput };
       events.on('playerDeath', () => window.__corvel.deaths++);
       const hook = () => { const p = Game.player; p.ctl = brain.hands; };
-      events.on('respawn', () => { hook(); window.__corvel.respawned = true; }); hook();
+      events.on('respawn', () => { if (window.__corvelZone) hook(); window.__corvel.respawned = true; }); hook();
       Game.moveInput = () => { const p = Game.player; if (p.ctl !== brain.hands) p.ctl = brain.hands; return brain.think(CONFIG.step, p, Game.enemies.filter(e => e.alive() && !e.figure && e.zone === window.__corvelZone), [], projectiles.live(), null).mv; };
       let last = performance.now();
       (function tick(now) { const c = window.__corvel; if (c.measure) c.frames.push(now - last); last = now; requestAnimationFrame(tick); })(last);
     });
     const report = [];
-    for (const [id, x, z, y, yaw, limit] of FIGHTS) {
+    for (const [id, x, z, y, yaw, limit, then] of FIGHTS) {
       await page.evaluate(id => { window.__corvelZone = id; window.__corvel.frames = []; window.__corvel.measure = true; }, id);
       if (id === 'cv-captain') marks.captain = (Date.now() - t0) / 1000;
       await put(page, x, z, y, yaw);
@@ -120,6 +120,7 @@ const FIGHTS = [
           return { open: zn.gate.open, fighting: zn.actors.some(a => a.alive() && !a.in('unaware')), alive: p.alive(), far: Math.hypot(p.x - zn.checkpoint.x, p.z - zn.checkpoint.z), cut: storyCutscene.active, spawn: Game.spawn };
         }, id);
         if (s.open) { won = true; break; }
+        if (then && !s.fighting && !s.cut && Date.now() - t > 3000) await put(page, then[0], then[1], y, yaw);   // past the entrance: into the fight
         if (!shotTaken && s.fighting && !s.cut && (Date.now() - t) > 4000) { await shot(id.slice(3)); shotTaken = true; }
         const back = await page.evaluate(() => Game.player.alive() && !storyCutscene.active && window.__corvel.respawned);
         if (back) { await page.evaluate(() => { window.__corvel.respawned = false; }); await put(page, x, z, y, yaw); }
@@ -130,7 +131,7 @@ const FIGHTS = [
       report.push(line); console.log('  ' + line);
     }
     marks.captainEnd = (Date.now() - t0) / 1000;
-    await page.evaluate(() => { window.__corvelZone = null; });
+    await page.evaluate(() => { window.__corvelZone = null; Game.moveInput = window.__corvel.move; Game.player.ctl = input; });   // the keys again
     await page.waitForFunction(() => storyCutscene.active && storyCutscene.id === 'cv-gemini', null, { timeout: 15000 }).catch(() => {});
     step(await page.evaluate(() => storyCutscene.id === 'cv-gemini' && Game.enemies.some(e => e.figure)), 'when the Captain falls, Gemini\'s scene plays, she in the gate');
     await page.waitForTimeout(1500); await shot('gemini');
