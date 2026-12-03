@@ -119,3 +119,5 @@ took it (once taken).
 - 2026-12-03, Aleix, on pass 202's clip (R1, cobalt cape): "Why the player blue though? I think it looks weird."
 
 - 2026-12-03, Aleix, on pass 208's shifting arena (S3, `docs/scorecard/now/kit-shifts.mp4`): "About the first special arena effect, I like the idea but it is broken"
+
+- 2026-12-03, Aleix, to the loop chat: "I am not going to be involved in the creation of the thing live, I will occasionally play the game myself at a random time, boot the story/boss rush, and if I find something I will tell you."

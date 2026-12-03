@@ -8,7 +8,7 @@ Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the
 
 - `VISION.md`, `PLAN.md` (two tracks since 2026-12-03). `STORY.md` is the Story track's to write (Aleix delegated
   the story to the loop, 2026-12-03): the old Story is a failed draft, and PLAN S1 rewrites it.
-- Stop point (Aleix, 2026-12-03, through the director): Story stops at PLAN S4 (for Aleix to play), Boss Rush at R6.
+- Stop point (Aleix, 2026-12-03, through the director): Story stops at PLAN S4, Boss Rush at R6 (no ask to Aleix at either: he plays when he chooses).
 - No per-release or per-model docs: the commit message holds the details, and the in-game changelog
   (`js/data/changelog.js`) is the one changelog. A model's notes are its `tools/blender/<name>.py` header.
 - Third-party assets: logged in the header of the file that uses it.
@@ -54,8 +54,11 @@ track's stop ends passes.
 ## Judges (PLAN "How the work runs", 2026-12-03)
 
 Why: in Swarm Survivors, still-frame judges passed a first minute 3 of 3 that Aleix quit after 10 seconds.
-- **Feel and look in play are Aleix's**, judged on a 10-15 s clip in the pass's report, never on stills. The report's
-  "Checked" line links it; the item stays "awaiting Aleix" until his word in `.claude/feedback.md`.
+- **Aleix doesn't review live** (2026-12-03: "I am not going to be involved in the creation of the thing live, I will
+  occasionally play the game myself at a random time ... and if I find something I will tell you"). Nothing waits on
+  his word: a taste pick (looks, menus) is the loop's call, made by three fresh judges on frames or a clip sheet, shipped
+  with a `Call:` line; feel and look in play are judged the same way on a 10-15 s clip, never on stills. What he finds
+  when he plays comes in as his bugs (step 2) and outranks the plan.
 - **Stills judge only what stills can:** text size and contrast, a boss or foe reading against its arena.
 - **A check a judge decides:** three fresh judge subagents in one message, each ending `VERDICT: PASS` or
   `VERDICT: FAIL`; it passes on 2 of 3. Their verdicts go in the commit message.
