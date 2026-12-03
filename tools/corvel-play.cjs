@@ -260,6 +260,9 @@ const FIGHTS = [
     step(await page.evaluate(() => storyCutscene.skippable), 'Begin tapped; the opening (seen before) may be skipped');
     await tap('#storyCut .skip');
     step(await page.evaluate(() => !storyCutscene.active), 'a tap on Skip ends it');
+    // (pass 266's foes, twice as hard, killed the player mid-kick and he woke at the start): these steps test the touch
+    // controls, not the fight, so he is kept at full health through them; the bot's fights on the desktop test the fight
+    await page.evaluate(() => { const u = Game.update; Game.update = function (dt) { if (window.__keepAlive) this.player.hp = this.player.maxHp; return u.call(this, dt); }; window.__keepAlive = true; });
     const isKicked = () => { const b = world.kit.props.find(q => q.def.id === 'quay-1'); return b.z > -35.5 || b.gone > 0; };
     // (pass 264) on the line from the cart's Torchboy back through the barrel: the quay wakes as you stand on it, and a
     // walk bends toward the nearest foe, so one aimed past him (or begun far off, the stick slower) slid by the barrel
@@ -272,8 +275,10 @@ const FIGHTS = [
     const hp0 = await page.evaluate(() => Game.zones[0].actors[0].hp);
     for (let i = 0; i < 3; i++) { await tap('#touchPad [data-touch="light"]'); await page.waitForTimeout(350); }
     const hp1 = await page.evaluate(() => Game.zones[0].actors[0].hp);
+    if (hp1 >= hp0) console.log('  (debug) ' + await page.evaluate(() => { const e = Game.zones[0].actors[0], p = Game.player; return `e ${e.x.toFixed(1)},${e.z.toFixed(1)} ${e.state} alive ${e.alive()}; p ${p.x.toFixed(1)},${p.z.toFixed(1)} yaw ${p.yaw.toFixed(2)} ${p.state} hp ${p.hp}`; }));
     step(hp1 < hp0, `the attack button strikes a Torchboy (${hp0} -> ${hp1})`);
     await shot('phone-fight');
+    await page.evaluate(() => { window.__keepAlive = false; });
     for (const [id, x, z, y, yaw] of FIGHTS) {   // each fight's way in, standing on its floor (two zones only are checkpoints since pass 264)
       await put(page, x, z, y, yaw); await settle(page, id); await page.waitForTimeout(150);
     }
