@@ -1122,7 +1122,8 @@ function validateData({ visual = true } = {}) {
     && (t.smear === undefined || num(t.smear) && t.smear > 0 && t.smear <= 1);   // (pass 121) smear: the share of the blade from its tip smeared
   for (const [n, E] of Object.entries(FX_ELEMENTS))
     need(['core', 'glow', 'mote', 'trail'].every(k => isCol(E[k])) && E.sparks in CONFIG.VISUALS.ultra.sparks.colors && BOSS_FX_IMPACTS.includes(E.impact)
-      && (E.smoke === undefined || isCol(E.smoke)), `FX_ELEMENTS.${n}: core, glow, mote and trail colours, sparks (a spark palette) and an impact (${BOSS_FX_IMPACTS.join(', ')}).`);
+      && (E.smoke === undefined || isCol(E.smoke)),
+      `FX_ELEMENTS.${n}: core, glow, mote and trail colours, sparks (a spark palette) and an impact (${BOSS_FX_IMPACTS.join(', ')}).`);
   for (const [id, B] of Object.entries(BOSS_FX)) {
     const d = ENEMY_BY_ID[id], w = `BOSS_FX.${id}`;
     need(!!d, `${w}: no enemy "${id}".`);
@@ -1140,6 +1141,10 @@ function validateData({ visual = true } = {}) {
       if (A.windup !== undefined) need(['gather', 'none'].includes(A.windup), `${w}.attacks.${aid}: windup is "gather" or "none".`);
       if (A.aura !== undefined) need(isCol(A.aura), `${w}.attacks.${aid}: aura must be a colour.`);
       if (A.trail !== undefined) need(trailOk(A.trail), `${w}.attacks.${aid}: trail is { edge (0 to 1), life (s, above 0, at most 1), smear (0 to 1, optional) }.`);
+      if (A.burst !== undefined) need(num(A.burst) && A.burst >= 0.5 && A.burst <= 3, `${w}.attacks.${aid}: burst is an impact's size, 0.5 to 3.`);
+      if (A.rope !== undefined) need(!!A.rope && isCol(A.rope.color) && num(A.rope.time) && A.rope.time > 0 && A.rope.time <= 2
+        && [...(d.attacks || []), ...Object.values(d.phases || {}).flatMap(P => P.attacks || [])].some(a => a && a.id === aid && a.hits.some(h => h.pull)),
+        `${w}.attacks.${aid}: rope is { color, time (s, above 0, at most 2) }, on an attack with a hit that pulls.`);
     }
   }
   // Story mode (js/data/story.js): each campaign's chapters name a real level, once each, with a title and

@@ -1,0 +1,901 @@
+{
+ "attacks": {
+  "captainThrust": {
+   "id": "captainThrust",
+   "anim": "thrust",
+   "pose": "pillagerThrust",
+   "tracking": {
+    "rate": 2.6,
+    "commit": 0.4
+   },
+   "markers": [
+    {
+     "event": "glint",
+     "parry": true
+    }
+   ],
+   "minRange": 4.5,
+   "dash": {
+    "speed": 10.5,
+    "from": 0.45
+   },
+   "hits": [
+    {
+     "startup": 1.05,
+     "active": 0.16,
+     "follow": 0.2
+    }
+   ],
+   "recovery": 1.02,
+   "damage": 34,
+   "poise": 50,
+   "knock": 7,
+   "lunge": 2.5,
+   "range": 10,
+   "box": {
+    "w": 1.2,
+    "h": 1.6,
+    "d": 3,
+    "fwd": 1.8,
+    "y": 1.2
+   }
+  },
+  "captainCombo": {
+   "id": "captainCombo",
+   "anim": "sweep",
+   "pose": "pillagerThreeCuts",
+   "tracking": {
+    "rate": 3.2,
+    "commit": 0.75
+   },
+   "markers": [
+    {
+     "event": "glint",
+     "parry": true
+    },
+    {
+     "event": "glint",
+     "parry": true,
+     "hit": 1
+    },
+    {
+     "event": "glint",
+     "parry": true,
+     "hit": 2
+    }
+   ],
+   "hits": [
+    {
+     "startup": 0.75,
+     "active": 0.14,
+     "follow": 0.18
+    },
+    {
+     "startup": 0.45,
+     "active": 0.14,
+     "follow": 0.18
+    },
+    {
+     "startup": 0.85,
+     "active": 0.16,
+     "follow": 0.3,
+     "box": {
+      "w": 1.6,
+      "h": 2.8,
+      "d": 3.4,
+      "fwd": 1.9,
+      "y": 1.1
+     },
+     "damage": 28
+    }
+   ],
+   "followUps": [
+    {
+     "attack": "captainHaftBack",
+     "if": "behind",
+     "chance": 0.4
+    }
+   ],
+   "recovery": 0.95,
+   "damage": 22,
+   "poise": 30,
+   "knock": 5,
+   "lunge": 1.8,
+   "range": 2.8,
+   "box": {
+    "w": 3.4,
+    "h": 1.6,
+    "d": 2.8,
+    "fwd": 1.6,
+    "y": 1.2
+   }
+  },
+  "captainOverhead": {
+   "id": "captainOverhead",
+   "anim": "chop",
+   "pose": "pillagerCleave",
+   "tracking": {
+    "rate": 2.2,
+    "commit": 0.5
+   },
+   "rollOnly": true,
+   "chance": 0.4,
+   "hits": [
+    {
+     "startup": 1.45,
+     "active": 0.14,
+     "follow": 0.4,
+     "hold": {
+      "at": 0.55,
+      "time": [
+       0.4,
+       1
+      ],
+      "chance": 0.6,
+      "creep": 0.22
+     },
+     "impact": {
+      "ring": 2.6,
+      "crack": 1.4,
+      "dust": 12,
+      "shake": 0.1,
+      "at": 0.85
+     }
+    }
+   ],
+   "recovery": 1.32,
+   "damage": 58,
+   "heavy": true,
+   "poise": 80,
+   "knock": 8,
+   "lunge": 1.4,
+   "range": 3.2,
+   "box": {
+    "w": 1.8,
+    "h": 3,
+    "d": 3.8,
+    "fwd": 2.1,
+    "y": 1.2
+   }
+  },
+  "captainHook": {
+   "id": "captainHook",
+   "anim": "sweep",
+   "pose": "pillagerHook",
+   "tracking": {
+    "rate": 2.6,
+    "commit": 0.65
+   },
+   "markers": [
+    {
+     "event": "glint",
+     "parry": true,
+     "hit": 1
+    }
+   ],
+   "chance": 0.55,
+   "hits": [
+    {
+     "startup": 1.1,
+     "active": 0.16,
+     "follow": 0.3,
+     "pull": 1.5,
+     "damage": 14,
+     "box": {
+      "w": 5.4,
+      "h": 1,
+      "d": 3.2,
+      "fwd": 1.9,
+      "y": 0.55
+     }
+    },
+    {
+     "startup": 0.5,
+     "active": 0.14,
+     "follow": 0.3,
+     "still": true
+    }
+   ],
+   "recovery": 1.5,
+   "damage": 30,
+   "poise": 50,
+   "knock": 6,
+   "lunge": 0.8,
+   "range": 4,
+   "box": {
+    "w": 1.6,
+    "h": 2.8,
+    "d": 3.4,
+    "fwd": 1.9,
+    "y": 1.1
+   }
+  },
+  "captainWheel": {
+   "id": "captainWheel",
+   "anim": "sweep",
+   "pose": "pillagerWheel",
+   "noParry": true,
+   "tracking": {
+    "rate": 2,
+    "commit": 0.55
+   },
+   "chance": 0.45,
+   "hits": [
+    {
+     "startup": 1.15,
+     "active": 0.2,
+     "follow": 0.1,
+     "box": {
+      "w": 6.6,
+      "h": 1.6,
+      "d": 6.6,
+      "fwd": 0,
+      "y": 1.1
+     }
+    },
+    {
+     "startup": 0.55,
+     "active": 0.2,
+     "follow": 0.35,
+     "damage": 22,
+     "box": {
+      "w": 6.6,
+      "h": 0.9,
+      "d": 6.6,
+      "fwd": 0,
+      "y": 0.45
+     }
+    }
+   ],
+   "recovery": 1.92,
+   "damage": 26,
+   "poise": 45,
+   "knock": 7,
+   "lunge": 0.5,
+   "range": 3.6,
+   "box": {
+    "w": 6.6,
+    "h": 1.6,
+    "d": 6.6,
+    "fwd": 0,
+    "y": 1.1
+   }
+  },
+  "captainFurrow": {
+   "id": "captainFurrow",
+   "anim": "chop",
+   "pose": "pillagerFurrow",
+   "tracking": {
+    "rate": 2.4,
+    "commit": 0.65
+   },
+   "markers": [
+    {
+     "event": "glint",
+     "parry": true,
+     "hit": 1
+    }
+   ],
+   "minRange": 2.5,
+   "chance": 0.5,
+   "hits": [
+    {
+     "startup": 1.2,
+     "active": 0.18,
+     "follow": 0.12,
+     "line": true,
+     "noParry": true,
+     "box": {
+      "w": 1.6,
+      "h": 0.7,
+      "d": 5.6,
+      "fwd": 3,
+      "y": 0.35,
+      "ground": true
+     },
+     "impact": {
+      "ring": 1.6,
+      "crack": 2.4,
+      "dust": 16,
+      "shake": 0.08
+     }
+    },
+    {
+     "startup": 0.5,
+     "active": 0.14,
+     "follow": 0.3,
+     "damage": 26,
+     "box": {
+      "w": 1.6,
+      "h": 3,
+      "d": 3,
+      "fwd": 1.6,
+      "y": 1.4
+     }
+    }
+   ],
+   "recovery": 1.2,
+   "damage": 28,
+   "poise": 45,
+   "knock": 6,
+   "lunge": 0,
+   "range": 6,
+   "box": {
+    "w": 1.6,
+    "h": 0.7,
+    "d": 5.6,
+    "fwd": 3,
+    "y": 0.35,
+    "ground": true
+   }
+  },
+  "captainHaftBack": {
+   "id": "captainHaftBack",
+   "anim": "thrust",
+   "pose": "pillagerHaftBack",
+   "when": "behind",
+   "tracking": {
+    "rate": 1,
+    "commit": 0.3
+   },
+   "chance": 4,
+   "hits": [
+    {
+     "startup": 0.6,
+     "active": 0.14,
+     "follow": 0.25
+    }
+   ],
+   "recovery": 1.1,
+   "damage": 20,
+   "poise": 40,
+   "knock": 9,
+   "lunge": 0,
+   "range": 2.6,
+   "box": {
+    "w": 1.5,
+    "h": 1.6,
+    "d": 2.2,
+    "fwd": -1.3,
+    "y": 1.1
+   }
+  },
+  "captainThrustPunish": {
+   "id": "captainThrustPunish",
+   "anim": "thrust",
+   "pose": "pillagerThrust",
+   "tracking": {
+    "rate": 3.2,
+    "commit": 0.6
+   },
+   "markers": [
+    {
+     "event": "glint",
+     "parry": true
+    }
+   ],
+   "minRange": 0,
+   "dash": {
+    "speed": 10.5,
+    "from": 0.45
+   },
+   "hits": [
+    {
+     "startup": 0.7,
+     "active": 0.16,
+     "follow": 0.2
+    }
+   ],
+   "recovery": 1.02,
+   "damage": 34,
+   "poise": 50,
+   "knock": 7,
+   "lunge": 2.5,
+   "range": 10,
+   "box": {
+    "w": 1.2,
+    "h": 1.6,
+    "d": 3,
+    "fwd": 1.8,
+    "y": 1.2
+   },
+   "when": "healing",
+   "chance": 3
+  },
+  "captainKindling": {
+   "id": "captainKindling",
+   "anim": "stomp",
+   "pose": "pillagerKindling",
+   "noParry": true,
+   "rollOnly": true,
+   "invulnerable": true,
+   "tracking": {
+    "rate": 1.6,
+    "commit": 0.5
+   },
+   "chance": 0.1,
+   "hits": [
+    {
+     "startup": 1.6,
+     "active": 0.5,
+     "follow": 0.4,
+     "box": {
+      "w": 1,
+      "h": 0.6,
+      "d": 1,
+      "fwd": 0,
+      "y": 0.3,
+      "ground": true,
+      "ring": {
+       "from": 0.6,
+       "to": 7,
+       "width": 1.3,
+       "time": 0.55
+      }
+     },
+     "impact": {
+      "ring": 4,
+      "crack": 1.4,
+      "dust": 18,
+      "shake": 0.16
+     },
+     "fire": {
+      "at": [
+       [
+        4.6,
+        0
+       ],
+       [
+        2.29,
+        3.99
+       ],
+       [
+        -2.32,
+        3.97
+       ],
+       [
+        -4.6,
+        0.01
+       ],
+       [
+        -2.3,
+        -3.99
+       ],
+       [
+        2.32,
+        -3.97
+       ]
+      ],
+      "r": 1.2,
+      "time": 9,
+      "dps": 12
+     }
+    }
+   ],
+   "recovery": 2.1,
+   "damage": 28,
+   "poise": 50,
+   "knock": 8,
+   "lunge": 0,
+   "range": 6,
+   "box": {
+    "w": 1,
+    "h": 0.6,
+    "d": 1,
+    "fwd": 0,
+    "y": 0.3,
+    "ground": true,
+    "ring": {
+     "from": 0.6,
+     "to": 7,
+     "width": 1.3,
+     "time": 0.55
+    }
+   }
+  },
+  "captainFirebrand": {
+   "id": "captainFirebrand",
+   "anim": "sweep",
+   "pose": "pillagerFirebrand",
+   "tracking": {
+    "rate": 2.4,
+    "commit": 0.6
+   },
+   "markers": [
+    {
+     "event": "glint",
+     "parry": true,
+     "hit": 1
+    }
+   ],
+   "chance": 0.6,
+   "hits": [
+    {
+     "startup": 1.15,
+     "active": 0.18,
+     "follow": 0.15,
+     "noParry": true,
+     "box": {
+      "w": 6.6,
+      "h": 1.4,
+      "d": 3.6,
+      "fwd": 2,
+      "y": 1
+     },
+     "fire": {
+      "at": [
+       [
+        1.78,
+        -2.78
+       ],
+       [
+        2.9,
+        -1.58
+       ],
+       [
+        3.3,
+        0
+       ],
+       [
+        2.9,
+        1.58
+       ],
+       [
+        1.78,
+        2.78
+       ]
+      ],
+      "r": 0.95,
+      "time": 7,
+      "dps": 12
+     }
+    },
+    {
+     "startup": 0.6,
+     "active": 0.16,
+     "follow": 0.3,
+     "damage": 30,
+     "box": {
+      "w": 1.2,
+      "h": 1.6,
+      "d": 3.4,
+      "fwd": 2.2,
+      "y": 1.2
+     }
+    }
+   ],
+   "recovery": 1.5,
+   "damage": 26,
+   "poise": 45,
+   "knock": 6,
+   "lunge": 0.6,
+   "range": 4,
+   "box": {
+    "w": 6.6,
+    "h": 1.4,
+    "d": 3.6,
+    "fwd": 2,
+    "y": 1
+   }
+  },
+  "captainComboLit": {
+   "id": "captainComboLit",
+   "anim": "sweep",
+   "pose": "pillagerThreeCuts",
+   "tracking": {
+    "rate": 3.2,
+    "commit": 0.75
+   },
+   "markers": [
+    {
+     "event": "glint",
+     "parry": true
+    },
+    {
+     "event": "glint",
+     "parry": true,
+     "hit": 1
+    },
+    {
+     "event": "glint",
+     "parry": true,
+     "hit": 2
+    }
+   ],
+   "hits": [
+    {
+     "startup": 0.75,
+     "active": 0.14,
+     "follow": 0.18
+    },
+    {
+     "startup": 0.45,
+     "active": 0.14,
+     "follow": 0.18
+    },
+    {
+     "startup": 0.85,
+     "active": 0.16,
+     "follow": 0.3,
+     "box": {
+      "w": 1.6,
+      "h": 2.8,
+      "d": 3.4,
+      "fwd": 1.9,
+      "y": 1.1
+     },
+     "damage": 28,
+     "fire": {
+      "at": [
+       [
+        2.2,
+        0
+       ]
+      ],
+      "r": 1.1,
+      "time": 6,
+      "dps": 12
+     }
+    }
+   ],
+   "followUps": [
+    {
+     "attack": "captainHaftBack",
+     "if": "behind",
+     "chance": 0.4
+    }
+   ],
+   "recovery": 0.95,
+   "damage": 22,
+   "poise": 30,
+   "knock": 5,
+   "lunge": 1.8,
+   "range": 2.8,
+   "box": {
+    "w": 3.4,
+    "h": 1.6,
+    "d": 2.8,
+    "fwd": 1.6,
+    "y": 1.2
+   }
+  },
+  "captainOverheadLit": {
+   "id": "captainOverheadLit",
+   "anim": "chop",
+   "pose": "pillagerCleave",
+   "tracking": {
+    "rate": 2.2,
+    "commit": 0.5
+   },
+   "rollOnly": true,
+   "chance": 0.4,
+   "hits": [
+    {
+     "startup": 1.45,
+     "active": 0.14,
+     "follow": 0.4,
+     "hold": {
+      "at": 0.55,
+      "time": [
+       0.4,
+       1
+      ],
+      "chance": 0.6,
+      "creep": 0.22
+     },
+     "impact": {
+      "ring": 2.6,
+      "crack": 1.4,
+      "dust": 12,
+      "shake": 0.1,
+      "at": 0.85
+     },
+     "fire": {
+      "at": [
+       [
+        2.6,
+        0
+       ],
+       [
+        4.1,
+        0.2
+       ],
+       [
+        5.6,
+        -0.2
+       ]
+      ],
+      "r": 1,
+      "time": 7,
+      "dps": 12
+     }
+    }
+   ],
+   "recovery": 1.32,
+   "damage": 58,
+   "heavy": true,
+   "poise": 80,
+   "knock": 8,
+   "lunge": 1.4,
+   "range": 3.2,
+   "box": {
+    "w": 1.8,
+    "h": 3,
+    "d": 3.8,
+    "fwd": 2.1,
+    "y": 1.2
+   }
+  },
+  "captainFurrowLit": {
+   "id": "captainFurrowLit",
+   "anim": "chop",
+   "pose": "pillagerFurrow",
+   "tracking": {
+    "rate": 2.4,
+    "commit": 0.65
+   },
+   "markers": [
+    {
+     "event": "glint",
+     "parry": true,
+     "hit": 1
+    }
+   ],
+   "minRange": 2.5,
+   "chance": 0.5,
+   "hits": [
+    {
+     "startup": 1.2,
+     "active": 0.18,
+     "follow": 0.12,
+     "line": true,
+     "noParry": true,
+     "box": {
+      "w": 1.6,
+      "h": 0.7,
+      "d": 5.6,
+      "fwd": 3,
+      "y": 0.35,
+      "ground": true
+     },
+     "impact": {
+      "ring": 1.6,
+      "crack": 2.4,
+      "dust": 16,
+      "shake": 0.08
+     },
+     "fire": {
+      "at": [
+       [
+        1.6,
+        0
+       ],
+       [
+        3.1,
+        0
+       ],
+       [
+        4.6,
+        0
+       ]
+      ],
+      "r": 0.9,
+      "time": 7,
+      "dps": 12
+     }
+    },
+    {
+     "startup": 0.5,
+     "active": 0.14,
+     "follow": 0.3,
+     "damage": 26,
+     "box": {
+      "w": 1.6,
+      "h": 3,
+      "d": 3,
+      "fwd": 1.6,
+      "y": 1.4
+     }
+    }
+   ],
+   "recovery": 1.2,
+   "damage": 28,
+   "poise": 45,
+   "knock": 6,
+   "lunge": 0,
+   "range": 6,
+   "box": {
+    "w": 1.6,
+    "h": 0.7,
+    "d": 5.6,
+    "fwd": 3,
+    "y": 0.35,
+    "ground": true
+   }
+  }
+ },
+ "boss": {
+  "id": "pillagerCaptain",
+  "model": "pillagerCaptain",
+  "scale": 1.45,
+  "bulk": 1.25,
+  "radius": 0.66,
+  "color": 3812392,
+  "weapon": "spear",
+  "idle": "guard",
+  "visual": {
+   "skin": 4867136,
+   "skinMetal": 0.4,
+   "metal": 0.35,
+   "roughness": 0.55,
+   "rim": 0.9,
+   "cloak": true
+  },
+  "hp": 1800,
+  "poise": 200,
+  "speed": 2.4,
+  "turnRate": 3.4,
+  "trackRate": 1.6,
+  "approach": 0.55,
+  "kite": 0.15,
+  "cooldown": [
+   1.18,
+   2.35
+  ],
+  "flinchTime": 0,
+  "staggerTime": 1.4,
+  "parriedTime": 1.9,
+  "defaultPhases": [
+   "cold",
+   "lit"
+  ],
+  "phases": {
+   "cold": {
+    "hp": 1800,
+    "attacks": [
+     "captainThrust",
+     "captainCombo",
+     "captainOverhead",
+     "captainHook",
+     "captainWheel",
+     "captainFurrow",
+     "captainHaftBack",
+     "captainThrustPunish"
+    ]
+   },
+   "lit": {
+    "at": 0.5,
+    "opener": "captainKindling",
+    "ignite": "weapon",
+    "reveal": [
+     "burn"
+    ],
+    "revealBurst": {
+     "color": 16738848,
+     "count": 40,
+     "speed": 6
+    },
+    "cooldown": [
+     1,
+     2.1
+    ],
+    "approach": 0.75,
+    "kite": 0.05,
+    "speed": 2.7,
+    "trackRate": 1.9,
+    "attacks": [
+     "captainKindling",
+     "captainThrust",
+     "captainComboLit",
+     "captainOverheadLit",
+     "captainHook",
+     "captainWheel",
+     "captainFurrowLit",
+     "captainFirebrand",
+     "captainHaftBack",
+     "captainThrustPunish"
+    ]
+   }
+  }
+ }
+}

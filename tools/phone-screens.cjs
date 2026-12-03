@@ -122,7 +122,7 @@ function audit(scope) {
       await visit('practice', 'Several at once', 'practiceGroup', 'practice-group');
       // Pause in a fight, then its Options and Controls.
       await tapEl('#menu button:has-text("Fight a boss")'); await page.waitForFunction(() => Game.screen === 'practiceBosses');
-      await tapEl('#menu button:has-text("Pillager Captain")');
+      await tapEl('#menu button:has-text("Captain Brann")');
       await page.waitForFunction(() => Game.mode === 'play' && Game.loading <= 0, null, { timeout: 60000 });
       await tapEl('[data-touch=pause]'); await page.waitForFunction(() => Game.mode === 'pause');
       await check(page, 'pause');
@@ -216,7 +216,7 @@ function audit(scope) {
       await page.waitForFunction(() => Game.screen === 'main');
       await tapEl('#menu button:has-text("Practice")'); await page.waitForFunction(() => Game.screen === 'practice');
       await tapEl('#menu button:has-text("Fight a boss")'); await page.waitForFunction(() => Game.screen === 'practiceBosses');
-      await tapEl('#menu button:has-text("Pillager Captain")');
+      await tapEl('#menu button:has-text("Captain Brann")');
       await page.waitForFunction(() => Game.mode === 'play' && Game.loading <= 0, null, { timeout: 60000 });
       await page.waitForFunction(() => !document.getElementById('touchPad').hidden, null, { timeout: 30000 });
       const p0 = await page.evaluate(() => ({ x: Game.player.x, z: Game.player.z }));

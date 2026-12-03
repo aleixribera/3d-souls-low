@@ -251,64 +251,69 @@
   const lit = (a, id, name, fires) => ({ ...JSON.parse(JSON.stringify(a)), id, name,
     hits: a.hits.map((h, i) => (fires[i] ? { ...JSON.parse(JSON.stringify(h)), fire: fires[i] } : JSON.parse(JSON.stringify(h)))) });
 
-  // ---- cold --------------------------------------------------------------------------------------------------------------
-  // Dashing Thrust: levelled at the hip and drawn back; a dash and the spike at full reach. Parry it.
-  const thrust = { id: 'captainThrust', name: 'Dashing Thrust', anim: 'thrust', pose: 'pillagerThrust', tracking: { rate: 2.6, commit: 0.4 }, markers: glint(0), minRange: 4.5, dash: { speed: 10.5, from: 0.45 },
+  // ---- cold: the harbour (pass 231) -----------------------------------------------------------------------------------
+  // Captain Brann of Corvel (STORY.md) fights his harbour first: each blow re-skinned in its water (BOSS_FX.pillagerCaptain's
+  // `harbour`), the anchor and the keel splashing the sea up out of the stones (`splash`), the hook hauling you in on a
+  // rope; at half he torches the town and every blow burns. Ids, timings and hitboxes are the old ones
+  // (tests/captain-reskin.cjs): only the names, said as he shouts them, and the look changed.
+  // Harpoon Charge: levelled at the hip and drawn back; a dash and the spike at full reach, as a harpoon. Parry it.
+  const thrust = { id: 'captainThrust', name: 'Harpoon Charge', anim: 'thrust', pose: 'pillagerThrust', tracking: { rate: 2.6, commit: 0.4 }, markers: glint(0), minRange: 4.5, dash: { speed: 10.5, from: 0.45 },
     hits: [{ startup: 1.05, active: 0.16, follow: 0.2 }], recovery: 1.02, damage: 34, poise: 50, knock: 7, lunge: 2.5, range: 10, box: THRUST };
-  // Three Cuts: down across, back up across, then straight down. Parry all three.
-  const threeCuts = { id: 'captainCombo', name: 'Three Cuts', anim: 'sweep', pose: 'pillagerThreeCuts', tracking: { rate: 3.2, commit: 0.75 }, markers: glint(0, 1, 2),
+  // Cut the Rigging: down across, back up across, then straight down. Parry all three.
+  const threeCuts = { id: 'captainCombo', name: 'Cut the Rigging', anim: 'sweep', pose: 'pillagerThreeCuts', tracking: { rate: 3.2, commit: 0.75 }, markers: glint(0, 1, 2),
     hits: [{ startup: 0.75, active: 0.14, follow: 0.18 }, { startup: 0.45, active: 0.14, follow: 0.18 }, { startup: 0.85, active: 0.16, follow: 0.3, box: CHOP, damage: 28 }],
     followUps: [{ attack: 'captainHaftBack', if: 'behind', chance: 0.4 }],
     recovery: 0.95, damage: 22, poise: 30, knock: 5, lunge: 1.8, range: 2.8, box: CUT };
-  // Overhead Cleave: heaved back behind his head, held; down into the floor. Roll it.
-  const cleave = { id: 'captainOverhead', name: 'Overhead Cleave', anim: 'chop', pose: 'pillagerCleave', tracking: { rate: 2.2, commit: 0.5 }, rollOnly: true, chance: 0.4,
+  // Drop Anchor!: heaved back behind his head, held; down into the floor like an anchor into the bay, the sea bursting up
+  // round it. Roll it.
+  const cleave = { id: 'captainOverhead', name: 'Drop Anchor!', anim: 'chop', pose: 'pillagerCleave', tracking: { rate: 2.2, commit: 0.5 }, rollOnly: true, chance: 0.4,
     hits: [{ startup: 1.45, active: 0.14, follow: 0.4, hold: { at: 0.55, time: [0.4, 1], chance: 0.6, creep: 0.22 }, impact: { ring: 2.6, crack: 1.4, dust: 12, shake: 0.1, at: 0.85 } }],
     recovery: 1.32, damage: 58, heavy: true, poise: 80, knock: 8, lunge: 1.4, range: 3.2, box: CLEAVE };
-  // The Hook: laid out low on his right; swept at your shins and hauled in, you with it (roll it: nothing stops it but a
-  // roll); then a short chop where it dragged you (parry it).
-  const hook = { id: 'captainHook', name: 'The Hook', anim: 'sweep', pose: 'pillagerHook', tracking: { rate: 2.6, commit: 0.65 }, markers: glint(1), chance: 0.55,
+  // Reel In: laid out low on his right; swept at your shins and hauled in on a rope like a catch, you with it (roll it:
+  // nothing stops it but a roll); then a short chop where it landed you (parry it).
+  const hook = { id: 'captainHook', name: 'Reel In', anim: 'sweep', pose: 'pillagerHook', tracking: { rate: 2.6, commit: 0.65 }, markers: glint(1), chance: 0.55,
     hits: [{ startup: 1.1, active: 0.16, follow: 0.3, pull: 1.5, damage: 14, box: HOOK },
            { startup: 0.5, active: 0.14, follow: 0.3, still: true }], recovery: 1.5,
     damage: 30, poise: 50, knock: 6, lunge: 0.8, range: 4.0, box: CHOP };
-  // The Reaping Wheel: wound right round; full round at full reach, then back the other way, low. Roll the first; jump
-  // or roll the second.
-  const wheel = { id: 'captainWheel', name: 'The Reaping Wheel', anim: 'sweep', pose: 'pillagerWheel', noParry: true, tracking: { rate: 2.0, commit: 0.55 }, chance: 0.45,
+  // Hard to Port!: wound right round like a helm; full round at full reach, then back the other way, low, a ring of spray
+  // off the bill. Roll the first; jump or roll the second.
+  const wheel = { id: 'captainWheel', name: 'Hard to Port!', anim: 'sweep', pose: 'pillagerWheel', noParry: true, tracking: { rate: 2.0, commit: 0.55 }, chance: 0.45,
     hits: [{ startup: 1.15, active: 0.2, follow: 0.1, box: WHEEL }, { startup: 0.55, active: 0.2, follow: 0.35, damage: 22, box: WHEEL_LOW }], recovery: 1.92,
     damage: 26, poise: 45, knock: 7, lunge: 0.5, range: 3.6, box: WHEEL };
-  // The Furrow: the blade dragged behind him along the floor, then up through the floor ahead (roll or jump), then a
-  // rising cut (parry it).
-  const furrow = { id: 'captainFurrow', name: 'The Furrow', anim: 'chop', pose: 'pillagerFurrow', tracking: { rate: 2.4, commit: 0.65 }, markers: glint(1), minRange: 2.5, chance: 0.5,
+  // Keelhaul: the blade dragged behind him along the floor like a keel, then up through the floor ahead in a burst of
+  // sea (roll or jump), then a rising cut (parry it).
+  const furrow = { id: 'captainFurrow', name: 'Keelhaul', anim: 'chop', pose: 'pillagerFurrow', tracking: { rate: 2.4, commit: 0.65 }, markers: glint(1), minRange: 2.5, chance: 0.5,
     hits: [{ startup: 1.2, active: 0.18, follow: 0.12, line: true, noParry: true, box: FURROW, impact: { ring: 1.6, crack: 2.4, dust: 16, shake: 0.08 } },
            { startup: 0.5, active: 0.14, follow: 0.3, damage: 26, box: RISE }], recovery: 1.2,
     damage: 28, poise: 45, knock: 6, lunge: 0, range: 6.0, box: FURROW };
-  // Haft Back: you are behind him; a look back over his shoulder and the iron shoe rammed into you.
-  const haftBack = { id: 'captainHaftBack', name: 'Haft Back', anim: 'thrust', pose: 'pillagerHaftBack', when: 'behind', tracking: { rate: 1, commit: 0.3 }, chance: 4,
+  // Off My Deck!: you are behind him; a look back over his shoulder and the iron shoe rammed into you.
+  const haftBack = { id: 'captainHaftBack', name: 'Off My Deck!', anim: 'thrust', pose: 'pillagerHaftBack', when: 'behind', tracking: { rate: 1, commit: 0.3 }, chance: 4,
     hits: [{ startup: 0.6, active: 0.14, follow: 0.25 }], recovery: 1.1, damage: 20, poise: 40, knock: 9, lunge: 0, range: 2.6, box: BUTT };
-  // Drinking where he can see it: the thrust, sooner.
-  const thrustPunish = { ...JSON.parse(JSON.stringify(thrust)), id: 'captainThrustPunish', when: 'healing', minRange: 0, chance: 3,
+  // No Drinking on Deck!: drinking where he can see it; the harpoon, sooner.
+  const thrustPunish = { ...JSON.parse(JSON.stringify(thrust)), id: 'captainThrustPunish', name: 'No Drinking on Deck!', when: 'healing', minRange: 0, chance: 3,
     hits: [{ startup: 0.7, active: 0.16, follow: 0.2 }], tracking: { rate: 3.2, commit: 0.6 } };
 
-  // ---- lit ---------------------------------------------------------------------------------------------------------------
-  // Kindling (the phase opener): the bill raised to the sky, the rags catch; driven down at his feet, a ring of fire runs
+  // ---- lit: the fire -----------------------------------------------------------------------------------------------------
+  // Torch the Harbour! (the phase opener): the bill raised to the sky, the rags catch; driven down at his feet, a ring of fire runs
   // out along the floor (jump or roll it) and fires stand round him. He cannot be hurt through it (as every boss's change).
-  const kindling = { id: 'captainKindling', name: 'Kindling', anim: 'stomp', pose: 'pillagerKindling', noParry: true, rollOnly: true, invulnerable: true, tracking: { rate: 1.6, commit: 0.5 }, chance: 0.1,
+  const kindling = { id: 'captainKindling', name: 'Torch the Harbour!', anim: 'stomp', pose: 'pillagerKindling', noParry: true, rollOnly: true, invulnerable: true, tracking: { rate: 1.6, commit: 0.5 }, chance: 0.1,
     hits: [{ startup: 1.6, active: 0.5, follow: 0.4, box: RING(0.6, 7.0, 1.3, 0.55), impact: { ring: 4.0, crack: 1.4, dust: 18, shake: 0.16 },
       fire: FIRE(arc(4.6, [0, 1.05, 2.1, 3.14, 4.19, 5.24]), 1.2, 9, 12) }], recovery: 2.1,
     damage: 28, poise: 50, knock: 8, lunge: 0, range: 6, box: RING(0.6, 7.0, 1.3, 0.55) };
-  // The Firebrand: swung back low and burning; a wide sweep that leaves a crescent of fire ahead of him (roll it), then
+  // Fire Ship: swung back low and burning, as a fire ship sent into the harbour; a wide sweep that leaves a crescent of fire ahead of him (roll it), then
   // the spike driven through the flames at you (parry it).
-  const firebrand = { id: 'captainFirebrand', name: 'The Firebrand', anim: 'sweep', pose: 'pillagerFirebrand', tracking: { rate: 2.4, commit: 0.6 }, markers: glint(1), chance: 0.6,
+  const firebrand = { id: 'captainFirebrand', name: 'Fire Ship', anim: 'sweep', pose: 'pillagerFirebrand', tracking: { rate: 2.4, commit: 0.6 }, markers: glint(1), chance: 0.6,
     hits: [{ startup: 1.15, active: 0.18, follow: 0.15, noParry: true, box: SWEEP, fire: FIRE(arc(3.3, [-1.0, -0.5, 0, 0.5, 1.0]), 0.95, 7, 12) },
            { startup: 0.6, active: 0.16, follow: 0.3, damage: 30, box: { ...THRUST, d: 3.4, fwd: 2.2 } }], recovery: 1.5,
     damage: 26, poise: 45, knock: 6, lunge: 0.6, range: 4.0, box: SWEEP };
   // Burning variants: the finishing chop, the cleave and the furrow leave fire where they land.
-  const cutsLit = lit(threeCuts, 'captainComboLit', 'Three Burning Cuts', { 2: FIRE([[2.2, 0]], 1.1, 6) });
-  const cleaveLit = lit(cleave, 'captainOverheadLit', 'Burning Cleave', { 0: FIRE([[2.6, 0], [4.1, 0.2], [5.6, -0.2]], 1.0, 7) });
-  const furrowLit = lit(furrow, 'captainFurrowLit', 'Burning Furrow', { 0: FIRE([[1.6, 0], [3.1, 0], [4.6, 0]], 0.9, 7) });
+  const cutsLit = lit(threeCuts, 'captainComboLit', 'Burn the Rigging', { 2: FIRE([[2.2, 0]], 1.1, 6) });
+  const cleaveLit = lit(cleave, 'captainOverheadLit', 'Red-Hot Anchor', { 0: FIRE([[2.6, 0], [4.1, 0.2], [5.6, -0.2]], 1.0, 7) });
+  const furrowLit = lit(furrow, 'captainFurrowLit', 'Keelhaul Ablaze', { 0: FIRE([[1.6, 0], [3.1, 0], [4.6, 0]], 0.9, 7) });
 
   const CAPTAIN = {
-    id: 'pillagerCaptain', model: 'pillagerCaptain', name: 'Pillager Captain',
-    description: 'The Ashbound\'s commander, who put Corvel to the torch. He burns what he takes. His bill thrusts from afar, cuts three times (parry them), cleaves from above (roll it), and its hook sweeps your legs and drags you in for the chop. At half his strength he lights it: where the burning bill lands, fire stays on the floor. Step out of it.',
+    id: 'pillagerCaptain', model: 'pillagerCaptain', name: 'Captain Brann',
+    description: 'Captain Brann of Corvel, who burns what he can\'t carry. His bill harpoons you from afar, cuts the rigging three times (parry them), drops like an anchor (roll it), and its hook reels you in for the chop. At half his strength he torches the harbour: where the burning bill lands, fire stays on the floor. Step out of it.',
     scale: 1.45, bulk: 1.25, radius: 0.66, color: 0x3a2c28, weapon: 'spear', idle: 'guard',
     visual: { skin: 0x4a4440, skinMetal: 0.4, metal: 0.35, roughness: 0.55, rim: 0.9, cloak: true },   // blackened mail, a dark cloak (the rags' embers: the model's)
     // hp: the old Captain's (v7.41.0), now over two phases on one bar.
@@ -318,7 +323,7 @@
     phases: {
       cold: { hp: 1800, attacks: ['captainThrust', 'captainCombo', 'captainOverhead', 'captainHook', 'captainWheel', 'captainFurrow', 'captainHaftBack', 'captainThrustPunish'] },
       // At half his strength he lights the bill: only the bill burns (his armour stays cold), and it leaves fire behind.
-      lit: { at: 0.5, name: 'The Pillager Captain, Torch of Corvel', opener: 'captainKindling', ignite: 'weapon', reveal: ['burn'],
+      lit: { at: 0.5, name: 'Captain Brann, Corvel Ablaze', opener: 'captainKindling', ignite: 'weapon', reveal: ['burn'],
         revealBurst: { color: 0xff6a20, count: 40, speed: 6 },
         cooldown: [1.0, 2.1], approach: 0.75, kite: 0.05, speed: 2.7, trackRate: 1.9,
         attacks: ['captainKindling', 'captainThrust', 'captainComboLit', 'captainOverheadLit', 'captainHook', 'captainWheel', 'captainFurrowLit', 'captainFirebrand',

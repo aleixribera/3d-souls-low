@@ -10,7 +10,10 @@
 // (1: hilt to tip) and fades in `life` s, a thin quick arc instead of a band hiding the swing (pass 116); `smear` (pass 121):
 // that share of the blade from its tip is also smeared in flat steel over its last few frames (CONFIG ultra.trails.smear).
 // Checked at load (js/validate.js): every boss, phase and attack named here must exist.
-const BOSS_FX_IMPACTS = ['quake', 'pillar', 'blaze', 'geyser', 'bloom', 'void', 'gale', 'roar', 'toll', 'shatter', 'prism'];
+// `rope: { color, time }` (an attack's, pass 231): a hit that hauls its victim in (`pull`) draws a taut rope from the blade to
+// them for `time` s once it lands. `burst: <size>` (an attack's, pass 231): each of its blows throws the element's impact
+// where it lands, as it strikes (drawing only; a blow round the body rolls a wave out from it).
+const BOSS_FX_IMPACTS = ['quake', 'pillar', 'blaze', 'geyser', 'bloom', 'void', 'gale', 'roar', 'toll', 'shatter', 'prism', 'splash'];
 const FX_ELEMENTS = {
   // core: the hot centre of its light; glow: its colour; mote: the dust it sheds; trail: its swing ribbon; sparks: a spark
   // palette (VISUALS.ultra.sparks.colors); impact: default ground effect; smoke: a dark colour its blade trails, if any.
@@ -26,13 +29,22 @@ const FX_ELEMENTS = {
   toll:  { core: 0xe8f4ff, glow: 0x7aa8d8, mote: 0xb8d4f0, trail: 0xc8dcf0, sparks: 'storm', impact: 'toll' },
   lunar:   { core: 0xf4fbff, glow: 0x78c8ff, mote: 0xc0e6ff, trail: 0xa4daff, sparks: 'lunar', impact: 'prism' },
   eclipse: { core: 0xfff0ff, glow: 0x9c54ff, mote: 0xd4a4ff, trail: 0xb874ff, sparks: 'eclipse', impact: 'prism', smoke: 0x120820 },
+  // (pass 231) the sea in the noon sun (Bright and Bold's sea, tools/style-boards/directions.cjs `boardc`): white foam, the
+  // shallows' teal, its spray thrown up as water out of the stones (`splash`)
+  harbour: { core: 0xffffff, glow: 0x52c8dc, mote: 0xd8f2ff, trail: 0x9ae4f2, sparks: 'storm', impact: 'splash' },
 };
 const BOSS_FX = {
   giant: { element: 'bone', aura: 0xd8d0c0, trail: { edge: 0.3, life: 0.18, smear: 0.35 }, phases: { gathered: 'fire' }, attacks: { stomp: { impact: 'shatter', windup: 'gather' },
     giantSlam: { impact: 'shatter', windup: 'gather' }, giantClubClaw: { impact: 'shatter' }, giantGathering: { impact: 'shatter', windup: 'gather' },
     giantPitStomps: { impact: 'shatter' }, giantReach: { impact: 'shatter', windup: 'gather' } } },
-  pillagerCaptain: { element: 'steel', aura: 0xff9a50, trail: { edge: 1, life: 0.16, smear: 0.45 }, phases: { lit: 'fire' }, attacks: { captainOverhead: { impact: 'shatter', windup: 'gather', trail: { edge: 0.12, life: 0.36, smear: 0.45 } },
-    captainKindling: { element: 'fire', impact: 'blaze', windup: 'gather' }, captainOverheadLit: { impact: 'blaze', windup: 'gather', trail: { edge: 0.12, life: 0.36, smear: 0.45 } } } },
+  // Captain Brann (pass 231, PLAN S4b): Corvel's harbour while his bill is cold (the anchor and the keel throw the sea up
+  // out of the stones, the hook reels you in on a rope), its fire once he torches the town.
+  pillagerCaptain: { element: 'harbour', aura: 0xbfeaf4, trail: { edge: 0.35, life: 0.16, smear: 0.45 }, phases: { lit: 'fire' }, attacks: {
+    captainOverhead: { impact: 'splash', windup: 'gather', trail: { edge: 0.12, life: 0.36, smear: 0.45 } }, captainFurrow: { impact: 'splash' },
+    captainHook: { rope: { color: 0xc8a870, time: 0.75 } }, captainThrust: { burst: 1.2 }, captainThrustPunish: { burst: 1.2 }, captainCombo: { burst: 0.9 },
+    captainWheel: { burst: 1.5 }, captainHaftBack: { burst: 1.0 },
+    captainKindling: { element: 'fire', impact: 'blaze', windup: 'gather' }, captainOverheadLit: { impact: 'blaze', windup: 'gather', trail: { edge: 0.12, life: 0.36, smear: 0.45 } },
+    captainFurrowLit: { impact: 'blaze' }, captainFirebrand: { element: 'fire' } } },
   bellWarden: { element: 'toll', aura: 0xb8d4f0, trail: { edge: 0.2, life: 0.18, smear: 0.3 }, attacks: { wardenHammerfall: { impact: 'toll', windup: 'gather' }, wardenBackhand: { impact: 'toll' },
     wardenAnswer: { impact: 'toll', windup: 'gather' }, wardenAnswerTwice: { impact: 'toll', windup: 'gather' }, wardenWaking: { impact: 'toll', windup: 'gather' },
     wardenFall: { impact: 'toll' }, wardenThreeTolls: { impact: 'toll' } } },

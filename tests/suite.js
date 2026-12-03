@@ -3313,7 +3313,7 @@
     Game.startFight('pillagerCaptain'); sim.begin(); Game.render(1, STEP);
     const e = Game.duel, B = A.ENEMY_BY_ID;
     expect.ok(!A.hud.eBars.classList.contains('hidden') && !document.getElementById('ePost'), 'its health on the big bar at the top of the screen, and no posture bar (pass 100)');
-    expect.ok(A.hud.eBars.textContent.includes('Pillager Captain'), 'named on the boss bar');
+    expect.ok(A.hud.eBars.textContent.includes('Captain Brann'), 'named on the boss bar (Captain Brann since pass 231)');
     expect.near(e.def.hp, 1800, 0, '1800 HP (doubled from 900)');
     expect.above(e.def.hp, Math.max(B.knight.hp, B.warden.hp), 'tougher than either of Level 2\'s throne pair');
     expect.below(e.def.hp, B.bellWarden.hp, 'less than the Bell Warden');

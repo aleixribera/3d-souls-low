@@ -10,7 +10,8 @@
 // (ffmpeg on PATH). For boss:<attackId> clips (pass 113): REPEAT=<n> plays the attack n times (the strip keeps the first),
 // VIEW=game films through the game's own camera behind the player instead of from the side. HOLD=<s> (pass 115): every
 // hit with a `hold` takes it, for exactly that long (0: never), so a delayed wind-up can be filmed the same way twice.
-// boss:<attackId>@<bossId> (pass 127) picks the boss when two share an attack id. STYLE=<id> (pass 116): drawn in that art style (js/data/styles.js; cel is the game's chosen look).
+// boss:<attackId>@<bossId> (pass 127) picks the boss when two share an attack id. NEAR=<m> (pass 231): the player stands
+// that far in front of him instead, left free (unkillable), so the blows land and what they do to a body shows (a hook's pull). STYLE=<id> (pass 116): drawn in that art style (js/data/styles.js; cel is the game's chosen look).
 // One headless Edge, closed at the end; idle priority. Run it under node tools/browser-lock.cjs run <pass> --.
 require('../tests/low-priority.cjs');
 const fs = require('node:fs');
@@ -22,7 +23,7 @@ const [move = 'dash', out = '.scratch/strip.jpg', frames = '14', every = '2', zo
 const CLIP = process.env.CLIP || '';
 const NOVIA = !!process.env.NOVIA;   // NOVIA=1: every key pose's in-between keys left out (a before/after of a `via`)
 const STYLE = process.env.STYLE ? `?style=${encodeURIComponent(process.env.STYLE)}` : '';
-const REPEAT = Math.max(1, +process.env.REPEAT || 1), VIEW = process.env.VIEW || 'side', HOLD = process.env.HOLD ?? null;
+const REPEAT = Math.max(1, +process.env.REPEAT || 1), VIEW = process.env.VIEW || 'side', HOLD = process.env.HOLD ?? null, NEAR = +process.env.NEAR || 0;
 
 (async () => {
   const app = createServer({ dev: true }); await new Promise(r => app.server.listen(0, '127.0.0.1', r));
@@ -34,7 +35,7 @@ const REPEAT = Math.max(1, +process.env.REPEAT || 1), VIEW = process.env.VIEW ||
     await page.goto(`http://127.0.0.1:${app.server.address().port}/combat-arena-3d.html${STYLE}#dev`);
     await page.waitForFunction(() => window.__arenaReady, null, { timeout: 120000 });
     await page.addStyleTag({ content: '#fpsCounter{display:none!important}' });   // #dev shows it; players don't see it (pass 183)
-    const data = await page.evaluate(async ([move, frames, every, zoom, clip, novia, repeat, view, hold]) => {
+    const data = await page.evaluate(async ([move, frames, every, zoom, clip, novia, repeat, view, hold, near]) => {
       const trace = [];
       if (novia) for (const P of Object.values(ATTACK_POSES)) for (const h of P.hits || []) delete h.via;
       const STEP = CONFIG.step; let clock = 0;
@@ -132,7 +133,7 @@ const REPEAT = Math.max(1, +process.env.REPEAT || 1), VIEW = process.env.VIEW ||
         const inPhase = (e.phaseIds || []).findIndex(id => (e.baseDef.phases[id].attacks || []).includes(bossAttack));
         if (inPhase > 0 && !(e.baseDef.phases[e.phaseIds[0]].attacks || []).includes(bossAttack)) e.enterPhase(inPhase);
         p.maxHp = p.hp = 1e6;
-        const k = Math.max(1, e.def.scale || 1), far = (a.range || 3) + (a.lunge || 0) + (view === 'game' ? 2 : 4);   // the game's camera: nearer, as a player stands
+        const k = Math.max(1, e.def.scale || 1), far = near || (a.range || 3) + (a.lunge || 0) + (view === 'game' ? 2 : 4);   // the game's camera: nearer, as a player stands
         e.x = e.px = 0; e.z = e.pz = 0; e.yaw = Math.PI / 2;
         p.x = p.px = far; p.z = p.pz = 0; p.yaw = p.pyaw = -Math.PI / 2; p.vx = p.vz = 0;
         aim = () => { cam.pos.set(e.x + 1.2 * k, 1.7 * k, 7.5 * k); cam.look.set(e.x + 1.2 * k, 1.1 * k, e.z); };
@@ -147,9 +148,10 @@ const REPEAT = Math.max(1, +process.env.REPEAT || 1), VIEW = process.env.VIEW ||
           e.update = function () {}; step(view === 'game' && !n ? 120 : 40); delete e.update;   // the game's camera settles behind the player first
           if (clip && n) for (let i = 0; i < 20; i++) { e.update = function () {}; step(1); delete e.update; film.push(renderer.domElement.toDataURL('image/jpeg', 0.85)); }
           e.x = e.px = 0; e.z = e.pz = 0;
+          if (near) { p.x = p.px = far; p.z = p.pz = 0; p.vx = p.vz = 0; p.hp = p.maxHp; p.setState(PS.IDLE); }
           e.beginAttack(a);
           for (let i = 0; i < total; i++) {
-            p.x = p.px = far; p.z = p.pz = 0; p.vx = p.vz = 0;   // the player stays put, out of reach
+            if (!near) { p.x = p.px = far; p.z = p.pz = 0; p.vx = p.vz = 0; }   // the player stays put, out of reach
             if (view === 'game') p.yaw = p.pyaw = Math.atan2(e.x - p.x, e.z - p.z);
             step(1);
             const keep = !n && pick.has(i), shot = clip || keep ? renderer.domElement.toDataURL('image/jpeg', 0.85) : null;
@@ -172,7 +174,7 @@ const REPEAT = Math.max(1, +process.env.REPEAT || 1), VIEW = process.env.VIEW ||
         g.fillStyle = '#ff0'; g.font = '16px sans-serif'; g.fillText(String(i), (i % cols) * W + 4, Math.floor(i / cols) * H + 18);
       });
       return { strip: cv.toDataURL('image/jpeg', 0.82), film, trace };
-    }, [move, +frames, +every, +zoom, !!CLIP, NOVIA, REPEAT, VIEW, HOLD]);
+    }, [move, +frames, +every, +zoom, !!CLIP, NOVIA, REPEAT, VIEW, HOLD, NEAR]);
     if (process.env.TRACE) console.log(data.trace.join('\n'));   // TRACE=1: the boss's state each step
     fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
     fs.writeFileSync(out, Buffer.from(data.strip.split(',')[1], 'base64'));

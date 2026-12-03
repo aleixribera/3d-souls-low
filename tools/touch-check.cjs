@@ -109,8 +109,8 @@ const W = 844, H = 390;   // an iPhone 14 held sideways (CSS px)
       await page.waitForFunction(() => Game.screen === 'main');
       await tapEl('#menu button:has-text("Practice")'); await page.waitForFunction(() => Game.screen === 'practice');
       await tapEl('#menu button:has-text("Fight a boss")'); await page.waitForFunction(() => Game.screen === 'practiceBosses');
-      await page.locator('#menu button:has-text("Pillager Captain")').first().scrollIntoViewIfNeeded();
-      await tapEl('#menu button:has-text("Pillager Captain") >> nth=0');
+      await page.locator('#menu button:has-text("Captain Brann")').first().scrollIntoViewIfNeeded();
+      await tapEl('#menu button:has-text("Captain Brann") >> nth=0');
       await page.waitForFunction(() => Game.mode === 'play' && Game.loading <= 0, null, { timeout: 60000 });
       await play(s, 'practice');
       await page.context().close();

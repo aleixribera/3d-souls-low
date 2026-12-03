@@ -9,7 +9,8 @@
 //   rings     a ring hitbox draws an expanding ground ring in step with it, its edge throwing motes outward
 //   leaps     the body trails the element through the air
 //   ground    each impact kind its own: quake, shatter, holy pillar, fire blaze, blood geyser, rot bloom,
-//             black void, storm gale, roar, bell toll
+//             black void, storm gale, roar, bell toll, harbour splash (pass 231)
+//   ropes     a hook that hauls its victim in draws a taut rope to them (an attack's `rope`, pass 231)
 //   breath, sphere, bolts: embers along the flame jet, a vortex into Destined Death, element trails on projectiles
 const ultraBoss = (() => {
   const U = VIS.ultra, BB = U.boss, fx = ultraFx, on = () => fx.on();
@@ -112,12 +113,24 @@ void main() {
     u.uCore.value.set(tint ? tint.core : Fc.core).multiplyScalar(Fc.boost); u.uMid.value.set(tint ? tint.glow : Fc.mid).multiplyScalar(Fc.boost * 0.8);
     u.uEdge.value.set(tint ? tint.glow : Fc.edge).multiplyScalar(Fc.boost * 0.5);
   }
+  // (pass 231) Ropes: a hook's line from the blade to whoever it hauls in, a rope's colour inside a thin ink shell (the cel
+  // outline), taut while they are dragged, thinning away at the end.
+  const ropeGeo = new THREE.CylinderGeometry(1, 1, 1, 6, 1, true).translate(0, 0.5, 0), UP = new THREE.Vector3(0, 1, 0);
+  const ropes = Array.from({ length: 2 }, () => {
+    const m = new THREE.Mesh(ropeGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    const ink = new THREE.Mesh(ropeGeo, new THREE.MeshBasicMaterial({ color: 0x1a1210, side: THREE.BackSide }));
+    ink.scale.set(1.8, 1, 1.8); m.add(ink);
+    m.visible = false; m.frustumCulled = ink.frustumCulled = false; m.renderOrder = 3; scene.add(m); pooledFx.push(m);
+    return { m, age: Infinity, time: 1, e: null, to: null };
+  });
   const glows = new Map(), glowPool = Array.from({ length: 6 }, () => {
     const s = glowSprite(0xffffff, 1, 1, 0, null); s.visible = false; s.renderOrder = 6; scene.add(s); pooledFx.push(s); return s;
   });
 
   // ---- ground impacts, one per kind ---------------------------------------------------------------------------------------
   const P = (x, y, z) => ({ x, y, z });
+  // (pass 231) the sea's own colours for a splash (Bright and Bold's sea, `boardc`): foam tinted by the shallows, a spout of sea blue
+  const SEA_FOAM = 0xa8ecf4, SPOUT = { glow: 0x2a92d4, core: 0x9ae4f2 };
   const base = (x, y, z, s, L, chunks = 1) => {   // what every heavy blow on the ground does
     fx.chunkBurst(x, y, z, Math.round((5 + 4 * s) * chunks), 0.6 + 0.25 * s);
     fx.dustRing(x, y, z, Math.round(8 + 3 * s), s, U.puffs.dust, 0.8 + 0.25 * s);
@@ -222,6 +235,28 @@ void main() {
       fx.moteBurst(P(x, y + 0.5, z), 60, L.el.mote, { r: s * 0.5, speed: 3, lift: 0.6, life: [0.6, 1.4], size: 0.9 });
       ultraPost.wave(P(x, y + 1, z), 1.4, 2); fx.flashAt(P(x, y + 1, z), L.el.glow, 10, 10);
     },
+    splash(x, y, z, s, L, e) {   // (pass 231) the sea bursts up out of the stones: a crown of water, foam thrown out low, a wave ring
+      base(x, y, z, s, L, 0.5);
+      let ox = 0, oz = 0;   // the water leans away from the striker, never back over his body
+      if (e) { const dx = x - e.x, dz = z - e.z, d = Math.hypot(dx, dz); if (d > 1e-3) { ox = dx / d; oz = dz / d; } }
+      const B = U.blood, ground = fx.groundBelow(x, y, z), n = fx.count('sparks', Math.round(90 + 40 * s)), rs = Math.sqrt(s);
+      for (let i = 0; i < n; i++) {   // streaks of water, foam white and shallow teal, thrown up and falling back (the sparks' pool: the opaque drops' never showed in the side strips)
+        const a = rand(0, Math.PI * 2), r = rand(0.15, 0.6) * rs, out = rand(0.5, 2.2) * rs, up = rand(4, 7.5), life = rand(0.7, 1.2);
+        col.set(Math.random() < 0.55 ? L.el.core : L.el.glow);
+        fx.sparks.spawn({ x: x + Math.cos(a) * r + ox * 0.3, y: y + 0.3, z: z + Math.sin(a) * r + oz * 0.3, vx: Math.cos(a) * out + ox * 1.4, vy: up, vz: Math.sin(a) * out + oz * 1.4,
+                         life, max: life, w: B.width * rand(1.2, 2.4), str: B.stretch * 1.5, gr: B.gravity, drag: 0.6, bounce: 0, ground,
+                         r: col.r * 3.2, g: col.g * 3.2, b: col.b * 3.2, fade: true, cool: false, shrink: true });
+      }
+      for (let i = 0; i < 6 + 2 * s; i++) {   // foam rolled out along the floor, away from him
+        const a = rand(0, Math.PI * 2), sp = rand(1.2, 2.8) * rs;
+        fx.puff(x + Math.cos(a) * 0.4, y + 0.2, z + Math.sin(a) * 0.4, SEA_FOAM, 0.4, 1.1 + 0.25 * s, 0.8, [Math.cos(a) * sp + ox * 1.5, rand(0.1, 0.4), Math.sin(a) * sp + oz * 1.5], 0.55);
+      }
+      fx.sparkBurst(P(x, y + 0.2, z), Math.round(16 * s), L.el.sparks, [ox * 0.3, 1, oz * 0.3], 0.6, 0.9);
+      if (s >= 1.4) pillar(x + ox * 0.3, y, z + oz * 0.3, BB.pillar.radius * 0.5, BB.pillar.height * 0.45, SPOUT);   // the spout of sea, for a big blow only (a small one's stood on him as he lunged through it)
+      fx.mark(x, y, z, L.el.glow, s * 2.2, 1.4, 0.8);
+      groundRing(x, y, z, 0.3, s * 1.6, 0.5, L.el.glow, 0.4, 1);
+      later(() => groundRing(x, y, z, 0.2, s * 2.3, 0.75, L.el.core, 0.3, 0.7), 120);   // the wave behind the burst
+    },
     prism(x, y, z, s, L) {   // shattered starlight: twin sharp meridian rings, perimeter starlight pillars on big bursts, clean center
       base(x, y, z, s, L, 0.65);
       groundRing(x, y, z, 0.25, s * 1.9, 0.52, L.el.glow, 0.32, 1);
@@ -242,6 +277,21 @@ void main() {
     },
   };
 
+  // (pass 231) An attack's `burst` (js/data/boss-fx.js): each blow throws its element's impact where its box lands, as it
+  // strikes, drawing only (no shake, no sound, no heavy look: its tells stay its own). A blow round the body itself (a
+  // spin) rolls a wave out from him instead, so nothing stands on his body.
+  function burst(e, a, h, L, y) {
+    const box = h.box || a.box || {}, s = L.a.burst;
+    const c = e.hitbox && e.hitbox.center ? e.hitbox.center() : { x: e.x + Math.sin(e.yaw) * (box.fwd || 0) * L.scale, z: e.z + Math.cos(e.yaw) * (box.fwd || 0) * L.scale };
+    if (Math.hypot(c.x - e.x, c.z - e.z) > bodyR(e) + 0.4) { IMPACT[L.el.impact](c.x, y, c.z, s, L, e); return; }
+    const r0 = bodyR(e) + 0.2;
+    groundRing(e.x, y, e.z, r0, r0 + s * 2.2, 0.6, L.el.glow, 0.5, 1);
+    later(() => groundRing(e.x, y, e.z, r0, r0 + s * 2.8, 0.8, L.el.core, 0.35, 0.7), 110);
+    for (let i = 0, n = 10 + 4 * s; i < n; i++) {
+      const ang = i / n * Math.PI * 2, sp = rand(2.2, 3.4) * Math.sqrt(s);
+      fx.puff(e.x + Math.sin(ang) * r0, y + 0.2, e.z + Math.cos(ang) * r0, SEA_FOAM, 0.4, 1.1 + 0.2 * s, 0.8, [Math.sin(ang) * sp, rand(0.2, 0.6), Math.cos(ang) * sp], 0.6);
+    }
+  }
   // ---- attack moments -----------------------------------------------------------------------------------------------------
   const isHeavy = (L, a, h) => L.a && L.a.windup === 'none' ? false : (L.a && L.a.windup === 'gather') || (h.damage || a.damage || 0) >= BB.heavy
     || !!(h.hold || h.leap || h.sigil || (h.box || a.box || {}).ring || h.impact || a.impact);
@@ -283,7 +333,17 @@ void main() {
       fx.flare(v1, L.el.core, 1.2 * Math.sqrt(L.scale), 0.22);
       ultraPost.wave(v1, 0.35, 0.5);
     }
+    if (L.a && L.a.burst) burst(e, a, h, L, y);
     const g = glows.get(e); if (g) { g.visible = false; glowPool.push(g); glows.delete(e); }
+  });
+  when('strike', d => {   // (pass 231) a hook that lands hauls its victim in on a rope
+    if (!d.strike || !d.strike.pull || d.blocked || !d.attacker || !d.target) return;
+    const L = look(d.attacker), spec = L && L.a && L.a.rope;
+    if (!spec) return;
+    const R = ropes.reduce((a, b) => b.age / b.time > a.age / a.time ? b : a);
+    Object.assign(R, { age: 0, time: spec.time, e: d.attacker, to: d.target });
+    R.m.material.color.set(spec.color); R.m.visible = true;
+    fx.sparkBurst(P(d.target.x, d.target.y + 0.4, d.target.z), 14, L.el.sparks, null, 0, 0.8);
   });
   when('shot', d => { const L = look(d.enemy); if (L) { fx.moteBurst(d.bolt, 16, L.el.mote, { r: 0.1, speed: 2, lift: 0.2, life: [0.2, 0.5], size: 0.9 }); fx.flashAt(d.bolt, L.el.glow, 5, 5); } });
   when('bossLeap', d => { const L = look(d.enemy); if (L) fx.moteBurst(fx.chest(d.enemy), 40, L.el.mote, { r: d.enemy.radius, speed: 2, lift: 0.5, life: [0.5, 1], size: 1 }); });
@@ -298,7 +358,7 @@ void main() {
     generation++;
     for (const g of glows.values()) { g.visible = false; glowPool.push(g); }
     glows.clear();
-    for (const pool of [rings, pillars, fires]) for (const o of pool) { o.m.visible = false; o.age = Infinity; }
+    for (const pool of [rings, pillars, fires, ropes]) for (const o of pool) { o.m.visible = false; o.age = Infinity; }
   }
   visuals.hooks.stage.push(clearEffects);
   visuals.hooks.quality.push(clearEffects);
@@ -381,6 +441,15 @@ void main() {
       Pl.m.scale.set(Pl.r * (1 - 0.6 * p), Pl.h * Math.min(1, p * 6), Pl.r * (1 - 0.6 * p));
       Pl.m.material.uniforms.uOpacity.value = p < 0.1 ? 1 : (1 - p) / 0.9;
     }
+    for (const Rp of ropes) {
+      if (!Rp.m.visible) continue;
+      Rp.age += dt; const p = Rp.age / Rp.time;
+      if (p >= 1 || !Rp.e.alive() || !game.enemies.includes(Rp.e) || !(Rp.to.hp > 0)) { Rp.m.visible = false; Rp.age = Infinity; continue; }
+      tip(Rp.e, 1.0, v1, null, true); v2.set(Rp.to.x - v1.x, Rp.to.y + (Rp.to.height || 1.7) * 0.45 - v1.y, Rp.to.z - v1.z);
+      const len = v2.length(), r = 0.045 * (p < 0.75 ? 1 : 1 - (p - 0.75) / 0.25) + 0.002;
+      Rp.m.position.copy(v1); if (len > 1e-3) Rp.m.quaternion.setFromUnitVectors(UP, v2.divideScalar(len));
+      Rp.m.scale.set(r, Math.max(0.01, len), r);
+    }
     for (const F of fires) {
       if (!F.m.visible) continue;
       F.age += dt; const p = F.age / F.life;
@@ -390,5 +459,5 @@ void main() {
   });
 
   return { look, groundRing, pillar, groundFire, IMPACT, blazeVeil, glowOf: e => glows.get(e) || null,
-           info: () => ({ rings: rings.filter(r => r.m.visible).length, pillars: pillars.filter(p => p.m.visible).length, fires: fires.filter(f => f.m.visible).length, glows: glows.size }) };
+           info: () => ({ ropes: ropes.filter(r => r.m.visible).length, rings: rings.filter(r => r.m.visible).length, pillars: pillars.filter(p => p.m.visible).length, fires: fires.filter(f => f.m.visible).length, glows: glows.size }) };
 })();
