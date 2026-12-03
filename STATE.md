@@ -3,11 +3,11 @@
 The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 
 ## Now
-- Resumed by Aleix, 2026-12-03: stop point is the four backlog `Cut` steps (`.claude/iterate.md`).
-- Pass 196 (backlog cut 3 of 4: Story's ordinary foes, 1 of 1). Check: `FOES=1 [SKILLED=1] JOBS=5 node
-  tools/story-curve.cjs 24` (new) has the skilled bot falling in at most 1 in 5 of any gated fight and under 0.1 a
-  chapter's walk, the default bot in at most 1 in 3: 13% / 0.06 and 33%, after the grafting hollow lost a Rootbound and the
-  courtyard a lancer (v7.242.0; `docs/balance/README.md`). Next: cut 4, pass 188's Feel 3+, then the pause line.
+Paused by Aleix, 2026-12-03.
+- Stop point reached: the four backlog `Cut` steps are done (passes 193, 194, 196, 197).
+- Pass 197 (backlog cut 4 of 4: pass 188's Feel 3+, tried again). Check: the fixed panel lineup, Feel median 3+. Not
+  met: a body drive under every swing scored Feel 2 from all 5 (15 of 15 spotted), so it was dropped; the Cut line is
+  gone, its find in `BACKLOG.md`. Also: CI's one-in-60 jump-attack landing flake hardened (`tests/suite.js`).
 - PLAN Now 2 (speed branch, PR #15) waits on the Fedora laptop (offline; its gauntlet needs its display).
 - PLAN Now 4 (the phone): awaiting Aleix on his iPhone: play from the home screen, then `node tools/devices.cjs`
   shows his numbers against the speed line (60 fps on Normal).

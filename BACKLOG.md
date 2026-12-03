@@ -7,10 +7,10 @@ them (`git show 88f1abd:BACKLOG.md`).
 
 ## Combat and online (bugs and finds)
 
-- Cut (pass 188): PLAN Now 5's Feel 3+ (two passes: mid-exchange frames, the player's smear, the lock-on camera off
-  the line; Feel stayed 2, 15 of 15 spotted). Judges' giveaway (4 of 5): bodies upright and flat-footed, no lean,
-  crouch or motion blur; every hit the same white arc and star. Next try: player and boss strike key poses that
-  twist and lunge (`js/player-pose.js`, boss `via` keys), a per-hit varied impact shape, body motion blur.
+- Find (pass 197, the Cut of pass 188 tried again): a body drive under every player swing (wind-up coil, strike lunge
+  from the ankles) showed on close strips but not to the panel: Feel 2 from all 5, 15 of 15 spotted; dropped, not
+  shipped. Giveaway (4 of 5): at the game's camera the player reads as a small brown cloaked blob with no readable
+  limbs or pose, and no motion blur. Next lever is the player's read at distance (silhouette, contrast, size), not poses.
 - Other games' names left in code after pass 176 (PLAN Now 3 cleared Godfrey, Godrick, Radagon, Maliketh, Crucible,
   Elden): Margit (26 lines), Malenia (10), Destined Death and `destined` (36, an opt-in nobody uses since pass 176, as
   is `sphere`), Black Blade (`js/blackblade.js`), Tarnished, Mohg, Morgott, Erdtree, Leyndell; mostly comments and old
