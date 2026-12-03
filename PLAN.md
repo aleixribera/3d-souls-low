@@ -10,9 +10,9 @@ The order of work under `VISION.md`, from the director's grillings with Aleix on
 - **No usage limit:** "I will stop it when I want".
 - **Nothing waits on Aleix but one gate:** "if I find something I will tell you". Taste picks are the judges' (below), each with a `Call:` line in the commit; what he finds when he plays
   comes in as bugs, first in line.
-- **The one gate** ("Yes, gate it"): S5 waits for him to play the Captain's island (S4), as it is the template the
-  other 13 copy; everything else goes on. If he hasn't played it 48 hours after S4's popup, S5 starts on the judges'
-  word, and what he finds later comes in as bugs.
+- **The one gate** ("after the first island is playable, I play it, and only then, after I give my opinion, it moves
+  to different islands"): S5 waits for his opinion on the Captain's island (S4), the template the other 13 copy, with
+  no time limit; everything else goes on.
 - **The world changed** ("a bit less castle/souls and more pirate/one piece"): islands and pirates, the Souls
   gameplay without the Souls look (`VISION.md` "The world").
 - **The look: Bright and Bold** (Aleix: "I am decided"): look C carried out to sea for the whole game and its
@@ -70,8 +70,7 @@ sketch first, and places the encounters in coherent places"): a top-down map and
 the way across it, each fight where it belongs. Then a playable draft ("a simpler working level with all the systems and layout in place, grayboxes,
 and the color and style from the island"): the whole island end to end in greybox
 shapes, in Corvel's colours and Bright and Bold: every fight and its mechanics, the ambush, the Captain's fight (his
-current model until the new one), checkpoints and flasks, the result, the ship at the dock. Playable on the live game
-from Practice ("Corvel, draft"); a clip and how to reach it sent to him with a phone push. The build goes on over it,
+current model until the new one), checkpoints and flasks, the result, the ship at the dock. Once it follows "A more organic world", playable on the live game from Practice ("Corvel, draft"); a clip and how to reach it sent to him with a phone push. The build goes on over it,
 every S4 pass keeping it playable; nothing waits on his reply, and what he says is fixed first. Then: Corvel as a harbour town (Aleix: "like pirate town from blox
 fruits"): its burning streets kept, with docks, the sea and his ship burning in the harbour. His new model; the young
 pirate's model (Rush's player too); his crew fitted to the island; his entrance and an ambush; fights combining S3's
@@ -86,7 +85,7 @@ a short sailing scene). The old Story leaves the menu (old saves dropped, a chan
 - then a popup on Aleix's PC that stays until he closes it ("The Captain's island is ready to play"), raised outside the
   app's sandbox by a one-off scheduled task (as `..\rl-maps\tools\install_shortcut.ps1`),
   a push to his phone, and five names for the game on title frames sent with it; "awaiting Aleix: play the Captain's
-  island (S5 waits until <S4's time + 48 h>)" in `STATE.md`. While S5 waits: S4b, S7, then S3's polish (ship
+  island and give his opinion (S5 waits on it)" in `STATE.md`. While S5 waits: S4b, S7, then S3's polish (ship
   decks and rigging join the kit).
 
 **S4b. The other 13 bosses' new models** (while the gate waits), each from the sheet, in Blender, seen standing and
@@ -94,7 +93,7 @@ through every attack, the weapon check; its attacks show its island ("give each 
 each old attack re-skinned (look, name, effects; timings and hitboxes kept) where it can be, a new one where it can't
 ("try to just re-skin old attacks if possible"); its bot numbers refit. Rush takes each as it lands.
 
-**S5. The other 13 islands** (after Aleix plays S4, or 48 hours after its popup), one boss each, sketched whole first as S4, built around its
+**S5. The other 13 islands** (after Aleix plays S4 and gives his opinion), one boss each, sketched whole first as S4, built around its
 look, its foes each with a combat of their own ("unique enemies with unique combat", as the Captain's crew: panic,
 trample, flee), in `STORY.md`'s order, each through S4's check (no popup). Boss
 tries for a new player rise from 2-4 early to 3-6 late, a skilled one's from 1-2 to 2-3.
