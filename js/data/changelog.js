@@ -6,6 +6,7 @@
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.256.0', title: 'Captain Brann\'s harbour', text: 'The Pillager Captain is Captain Brann now, and he fights with Corvel\'s harbour: his anchor drop and keelhaul burst the sea up out of the stones, his blows throw spray, and his hook reels you in on a rope. At half his health he torches the harbour and every blow burns. His moves are the same as before.' },
   { version: 'v7.255.0', title: 'The fight in view', text: 'A heavy blow reddens only the edges of the screen, not the whole view, on phones most of all. The camera swings round when a boss stands between it and you, or when a wall pushes it onto your back.' },
   { version: 'v7.254.0', title: 'Aldric, upright', text: 'Aldric\'s lunge, shoulder charge, falling blow and leap no longer lay him over on his side.' },
   { version: 'v7.253.0', title: 'Menus at sea', text: 'The title and Boss Rush now stand on your ship\'s deck at sea, and Story has its own menu on the dock by your ship. Boss Rush\'s lobby is simpler: one row picks Boss Rush or the Weekly Run. Plain stand-in looks for now.' },
