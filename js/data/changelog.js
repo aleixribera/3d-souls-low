@@ -6,6 +6,7 @@
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.277.0', title: 'Graphics come back after a GPU reset', text: 'If your graphics driver resets while a level loads, the game now waits behind Graphics stopped and draws again once the browser restores it, instead of failing.' },
   { version: 'v7.276.0', title: 'The young pirate, re-cut', text: 'The young pirate looks like his card: his dad\'s coat to the ankles with big puffed sleeves, a clean friendly face and a white pot-lid. He holds his cutlass and pot-lid out where you can see them, at rest, in his stance, through his swings and rolls, and the parry raises the lid high.' },
   { version: 'v7.275.0', title: 'Brann\'s entrance', text: 'On the way down to the wharf his rearguard springs off the rocks over the road; Captain Brann leaps from his burning ship onto the wharf to meet you; after his fight your ship sails out past Corvel in flames.' },
   { version: 'v7.274.0', title: 'The Roof Rat\'s sling', text: 'The Roof Rat now whirls his sling round his raised fist before he throws, a fan of fire at its end, so you can see a hot coal coming.' },
