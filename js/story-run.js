@@ -50,6 +50,12 @@ const storyRun = (() => {
     if (!d || typeof d !== 'object' || d.v !== S().saveVersion) return null;
     const L = levelOf(d.level);
     if (!L) return null;
+    // A checkpoint that is one no longer (pass 266: Gull Rock kept two of its four): the last won zone that still is, else
+    // the level's start. The save stays.
+    if (typeof d.checkpoint === 'string' && L.gated.some(z => z.id === d.checkpoint && !z.checkpoint)) {
+      const won = strs(d.zones) ? L.gated.filter(z => z.checkpoint && d.zones.includes(z.id)) : [];
+      d.checkpoint = won.length ? won[won.length - 1].id : null;
+    }
     if (d.checkpoint !== null && !(typeof d.checkpoint === 'string' && L.gated.some(z => z.id === d.checkpoint && z.checkpoint))) return null;
     if (![d.cleared, d.zones, d.played].every(strs) || !finite(d.time) || !finite(d.damage)) return null;
     if (typeof d.done !== 'boolean' || typeof d.resultSeen !== 'boolean' || !d.best || typeof d.best !== 'object') return null;

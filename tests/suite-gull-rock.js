@@ -62,6 +62,15 @@
     expect.ok(storyRun.data && storyRun.data.level === 'corvel', 'the save is in Corvel');
   }));
 
+  test('Gull Rock: a save on a zone that is no longer a checkpoint loads from the last one that is (pass 266)', () => aside(() => {
+    const save = cp => ({ v: R.saveVersion, level: 'gull-rock', checkpoint: cp, cleared: [], zones: ['gr-beach', 'gr-village', 'gr-headland', 'gr-spar'].slice(0, cp === 'gr-beach' ? 1 : 4),
+      played: [], time: 10, damage: 5, done: false, resultSeen: false, best: { corvel: { rank: 'B', time: 300, damage: 90 } }, savedAt: 1 });
+    for (const [cp, want] of [['gr-beach', null], ['gr-spar', 'gr-headland']]) {
+      localStorage.setItem(R.saveKey, JSON.stringify(save(cp))); storyRun.load();
+      expect.ok(storyRun.status === 'ok' && storyRun.data.checkpoint === want && storyRun.data.best.corvel, `a save at ${cp} loads, from ${want || 'the start'} (${storyRun.status})`);
+    }
+  }));
+
   test('Gull Rock: old Hob down, the jetty opens with no result; the helm charts Corvel and the boat sails there', () => aside(() => {
     start();
     for (const id of ['gr-beach', 'gr-village', 'gr-headland']) win(id);
