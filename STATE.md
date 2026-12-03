@@ -4,10 +4,10 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
 - Story track: S1-S3, S7 met; S4 under way, its draft playable (Practice > Play a level > Corvel, draft).
-- Pass 229 (Story): S4 draft met: Corvel sketched whole (`corvel-sketch-map.jpg`, `-fly.mp4`), greybox harbour end
-  to end (quay to your ship: helm, chart, sail). S4 left: 232's figures in as models, story-curve refit,
-  judges, popup, 48 h gate, old Story off the menu. Next (Aleix): his fight out on the docks/market by the water;
-  every foe placed for a reason on the sketch (rats on roofs/stalls, Brute through a door, Torchboys by fires).
+- Pass 234 (Story, v7.259.0, S4 pass 1 of Aleix's notes): Brann on an open wharf by your ship; every foe at what it loots
+  (`why` per zone, on `corvel-sketch-map.jpg`); smoke light. Reader FAIL on `corvel-wharf-clip-sheet.jpg`: burning
+  floors read as flat yellow quads (BACKLOG). S4 left: 232's figures as models (Brann big), the bot beating Brann
+  (settled in 300 s), story-curve refit, judges, popup, 48 h gate, old Story off the menu.
 - Pass 231 (Story, v7.256.0): S4b split, Brann's attacks re-skinned (harbour/hook/fire), 3/3 judges; other 13 left.
 - Pass 232: S4a met, 15 cards (docs/story/world).
 - Pass 227 (Rush, v7.255.0): camera and red wash met; reader finds in BACKLOG.
