@@ -6,6 +6,7 @@
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.263.0', title: 'Gull Rock: clearer lessons', text: 'On Gull Rock a lesson card now leaves when its fight is over, so none sits over the walk or your boat, and Old Hob teaches the counter and the Finishing Blow instead of two moves the game no longer has. He spars longer, and the camera no longer ends up inside your boat\'s mast.' },
   { version: 'v7.262.0', title: 'Fire on the ground', text: 'Burning streets and the wharf now look like fire: charred ground, glowing cracks and flames, catching before they burn. Brann\'s fight opens facing him on the wharf.' },
   { version: 'v7.261.0', title: 'Gull Rock and Corvel, out to you', text: 'The last three updates (Gull Rock, Corvel\'s wharf) were held back by our own checks; they now reach the game.' },
   { version: 'v7.260.0', title: 'Gull Rock', text: 'A new first island: your home, Gull Rock. Learn every move against Brann\'s Torchboys and spar with Old Hob, then sail for burning Corvel. Already know the ropes? Skip straight to Corvel. Boss Rush no longer pushes new players into a tutorial.' },
