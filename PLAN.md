@@ -32,19 +32,20 @@ The order of work under `VISION.md`, from the director's grillings with Aleix on
   top-down map shows a bare symmetric box or circle, or a row of same-facing places; arena sizes vary.
 - **AAA where it counts** (Aleix: "top tier production, AAA quality (not graphics, gameplay and mechanics wise)"): a
   check passes on how a fight, foe, boss or level plays and moves; the graphics stay simple (cel, baked light, cheap).
-- **Weapons behave** ("Weapons play a big role for enemies, make them behave correctly"): every new or changed foe and boss gets a weapon check, a
-  clip at the game's camera and a side strip of every attack (`tools/anim-strip.cjs`): the grip, the angle all
-  through the swing, the hit where the weapon is.
+- **Weapons behave** ("Weapons play a big role for enemies, make them behave correctly"): every new or changed foe and boss gets a weapon check
+  on a clip at the game's camera: the grip, the angle through the swing, the hit where the weapon is. Side strips
+  (`tools/anim-strip.cjs`) are the builder's tool, not a judge's.
 - **The loop's story is a starting point** ("if the loop thinks there are better ways, allow it to deviate"): the premise, the order, names and places change when the
   building shows something better, with a `Call:` line.
 - **No stop point:** a track out of items runs `souls-weekly-review` at once; the next pass takes the plan it writes.
 - **Balance is the loop's** (Aleix, 2026-11-20): every number is a starting point, changed with evidence in the commit.
 - **Judges** ("refine the judges"; still-frame judges passed a game Aleix quit after 10 s):
-  - Feel and look in play are judged on 10-15 s clips, never on stills; a taste pick on frames of each option.
-  - Stills judge only what stills can: text size and contrast, a boss or foe reading against its arena.
+  - Feel and look in play are judged on 10-15 s clips, never on stills; a taste pick on frames of each option.  - Stills judge only what stills can: text size and contrast, a boss or foe reading against its arena.
+  - A judge fails only what a player would notice in play, at the game's camera (Aleix: "maybe they are too strict for
+    the wrong things which don't end up mattering anyways"): side strips, close-ups and the model lab are for the
+    builder, never a reason to fail (Hollis's and Oswin's mantles failed side views the game camera never shows).
   - A check or pick a judge decides gets three fresh judges in one message, each ending `VERDICT: PASS` or
-    `VERDICT: FAIL` (or naming its pick); it passes on 2 of 3. The clip or frames go in the report.
-  - Once per release, one fresh reader plays a whole level or run at phone size and names the worst thing in it: the
+    `VERDICT: FAIL` (or naming its pick); it passes on 2 of 3. The clip or frames go in the report.  - Once per finished item, one fresh reader plays a whole level or run at phone size and names the worst thing in it: the
     whole, not the feature (five additions that each passed their own check made Swarm worse).
   - One full panel a week, by the reviewer, with new references: bright, bold cel-shaded action games (never One
     Piece's own games: its look is off limits), asking "which would you rather play?", not likeness.
