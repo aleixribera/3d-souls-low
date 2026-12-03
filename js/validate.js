@@ -153,6 +153,7 @@ function validateData({ visual = true } = {}) {
   need(CONFIG.bossBattle.maxTeam === 6, 'Boss battle team limit must be six.');
   for (const k of ['notice', 'spacing', 'startX', 'rowWidth', 'victoryTime']) need(num(CONFIG.bossBattle[k]) && CONFIG.bossBattle[k] > 0, `Boss battle: ${k} must be positive.`);
   for (const [k, v] of Object.entries(CONFIG.bossBattle.camera)) need(num(v) && v > 0, `Boss battle camera: ${k} must be positive.`);
+  need(num(CONFIG.camera.fitRate) && CONFIG.camera.fitRate > 0, 'CONFIG.camera.fitRate must be positive.');
   { const Cc = CONFIG.camera.clear; need(Cc && [Cc.minHeight, Cc.margin, Cc.probe, Cc.rate, Cc.hold].every(v => num(v) && v > 0) && Cc.wall > 0 && Cc.wall <= 1 && Cc.flip >= 0 && Cc.flip < 1, 'CONFIG.camera.clear: minHeight, margin (m), probe (rad), rate (rad/s) and hold (s) positive; wall above 0 to 1; flip 0 to under 1.'); }
   need(Number.isInteger(CONFIG.practice.maxGroup) && CONFIG.practice.maxGroup >= 2, 'Practice: maxGroup must be a whole number, 2 or more.');
   const PF = CONFIG.practice.fights;
@@ -1027,6 +1028,8 @@ function validateData({ visual = true } = {}) {
     if ('damageNumbers' in L) need(L.damageNumbers === true, `${where}: damageNumbers must be true or left out (Boss Rush and Story have none).`);
     for (const k of ['wakeZones', 'clearGates', 'steer', 'fullTracking']) if (k in L) need(typeof L[k] === 'boolean', `${where}: ${k} must be true or false.`);
     if ('story' in L || (L.gated || []).some(g => 'checkpoint' in g)) validateStoryLevel(L, where, need, num);   // the Story frame (PLAN S2)
+    // (pass 264) a zone's camera fit, read by js/game-view.js on any level
+    for (const g of L.gated || []) need(!('view' in g) || (!!g.view && num(g.view.distance) && g.view.distance >= 0.6 && g.view.distance <= 1.6), `${where} zone "${g.id}": view is { distance } from 0.6 to 1.6 (a share of the camera's distance).`);
     if ('harbour' in L) validateHarbour(L, where, need, num, visual);   // a harbour's sea and ships (PLAN S4, js/sea-dress.js)
     if (typeof arenaKit !== 'undefined') arenaKit.check(L, where, need, num);   // the arena kit's fields (js/arena-kit.js; tools that load only the data skip it)
     if (L.layout === 'rooms') { validateRooms(L, where, need, num, visual); continue; }

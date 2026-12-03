@@ -220,6 +220,17 @@ Object.assign(Game, {
     c.ref = snap || c.ref === undefined ? ref : c.ref + (ref - c.ref) * (1 - Math.exp(-K.refRate * dt));
     const base = c.ref + (p.y - c.ref) * 0.5;
     let dist = c.zoom, pitch = c.pitch;
+    // (pass 264, PLAN S4: "the camera fitted to each" arena) A zone's `view` ({ distance }: a share of the camera's own)
+    // while the player is in it and its fight goes on: back for a wide square or a big boss, in for a cramped alley.
+    // The player's own place decides it (not a companion's), alive or falling, so a death doesn't swing the camera out.
+    let fitTo = 1;
+    for (const z of this.zones) {
+      if (!z.view || z.gate.open || !(typeof z.trigger === 'number' ? p.x > z.trigger : inArea(z.trigger, p.x, p.z))) continue;
+      const floor = z.floor ?? (z.actors.length ? z.actors[0].home.y : p.y);
+      if (Math.abs(p.y - floor) <= CONFIG.height.reach + CONFIG.level.zoneFloorSlack) { fitTo = z.view.distance; break; }
+    }
+    c.fit = snap || c.fit === undefined ? fitTo : c.fit + (fitTo - c.fit) * (1 - Math.exp(-K.fitRate * dt));
+    dist *= c.fit;
     const look = new THREE.Vector3(p.x, base + K.lookHeight, p.z);
     const lock = this.lock;
     if (lock) {

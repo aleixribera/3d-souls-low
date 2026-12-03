@@ -26,6 +26,7 @@ const CONFIG = {
     lead: 0.45,           // m the aim leads ahead of the player at full speed (unlocked), so the view opens where they go
     lookRate: 11,         // aim smoothing (1/s): quicker than the position, so the player never drifts out of frame
     followRate: 7,        // position smoothing (1/s)
+    fitRate: 1.6,         // (pass 264) how fast (1/s) the camera eases to a fight's own distance (a zone's `view`) and back
     yawFollow: 1.15,      // how fast the camera swings behind the facing while the player moves (rad/s at 90 deg off)
     moveSpeed: 3,         // planar speed (m/s) at which the swing and the auto-levelling reach full strength; none standing still
     levelPitch: 0, levelRate: 1.4,   // auto-levelling: the camera height eases back to this pitch (1/s) while the player moves

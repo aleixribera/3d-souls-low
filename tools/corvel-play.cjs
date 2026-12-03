@@ -30,19 +30,22 @@ const out = path.join(__dirname, '..', 'docs', 'scorecard', 'now');
 const args = process.argv.slice(2), parts = args.filter(a => !a.startsWith('--')), want = p => !parts.length || parts.includes(p);
 const trace = args.includes('--trace');   // log the fighting zone's foes and the player every 3 s
 const only = (args.find(a => a.startsWith('--fight=')) || '').slice(8).split(',').filter(Boolean), fought = id => !only.length || only.includes(id);
-// The wharf, the ships and the gangway lie turned off the harbour stair's foot since pass 241 (js/levels/corvel.js `WF`):
-// WF takes a point of the old straight layout (stair foot at x 206) to where it is now, WFy a facing; OLD_Z (a page
-// expression) is the player's z in that old layout, which the gangway's end (z 66) is measured in.
-const FOOT0 = [206, 62], FOOT = [202.433, 58.947], WA = -0.3;
+// The wharf, the ships and the gangway are laid out square and turned onto the harbour stair's foot (js/levels/corvel.js
+// `WF`; since pass 264 at the east arm's tip, the stair running south): WF takes a point of the square layout (stair foot
+// at x 206) to where it is now, WFy a facing; OLD_Z (a page expression) is the player's z in that layout, which the
+// gangway's end (z 66) is measured in. Pass 264 redrew the town whole: every point below is on its new ground.
+const FOOT0 = [206, 62], FOOT = [143.805, 17.743], WA = -1.65;
+const ROAD_A = [139, 78.5, -1.62], ROAD_B = [137.844, 55.028, -1.2], STAIR = [143.787, 39.743, -1.57];   // start x, z and angle
+const on = ([x, z, a], d) => [x + Math.cos(a) * d, z + Math.sin(a) * d], yawOf = a => Math.PI / 2 - a;
 const WF = (x, z) => { const dx = x - FOOT0[0], dz = z - FOOT0[1]; return [FOOT[0] + dx * Math.cos(WA) - dz * Math.sin(WA), FOOT[1] + dx * Math.sin(WA) + dz * Math.cos(WA)]; };
 const WFy = yaw => yaw - WA;
 const OLD_Z = `(${FOOT0[1]} - (Game.player.x - ${FOOT[0]}) * ${Math.sin(WA)} + (Game.player.z - ${FOOT[1]}) * ${Math.cos(WA)})`;
 // Each fight: its zone, where the player walks in (x, z, floor y, facing), the most seconds the bot gets.
 const FIGHTS = [
-  ['cv-street', 36, 0, 0, Math.PI / 2, 60], ['cv-market', 54, 0, 0, Math.PI / 2, 75], ['cv-roofs', 64, 25, 4, -Math.PI / 2, 90],
-  ['cv-ambush', 21, 24.5, 4, -Math.PI / 2, 90], ['cv-fountain', 18, 48.5, 8, 0, 75], ['cv-church', 62.5, 77.5, 12, 0.17, 100],   // up the stair that turns (pass 250)
-  ['cv-loot', 121, 77, 12, 2.36, 75, [129, 68]],   // into the yard: it wakes as you walk in (down the street from the church since pass 250)
-  ['cv-cutting', 147 + Math.cos(-0.38) * 13, 62.5 + Math.sin(-0.38) * 13, 12, Math.PI / 2 + 0.38, 75],   // (pass 252) walked (W) down the cliff road into the cutting: its cue, then the ambush
+  ['cv-quay', 45.6, -39, 0, 0.5, 60], ['cv-market', 57, 2, 0, 1.1, 75], ['cv-rope', 80, 37, 4, -Math.PI / 2, 90],
+  ['cv-ambush', 36, 46.4, 4, 0, 90], ['cv-well', 40.8, 75.6, 8, 0, 75], ['cv-church', 74.5, 93, 12, 0.6, 100],   // up the stair that turns
+  ['cv-loot', 121.5, 91, 12, Math.PI / 2, 75, [131, 88]],   // into the yard from the street: it wakes as you walk in
+  ['cv-cutting', ...on(ROAD_A, 17), 12, yawOf(ROAD_A[2]), 75],   // (pass 252) walked (W) down the cliff road into the cutting: its cue, then the ambush
   ['cv-captain', ...WF(213, 62), 3, WFy(Math.PI / 2), 300, WF(216, 56)],   // walked down the harbour stair by W first (his entrance), then the bot
 ];
 
@@ -124,11 +127,14 @@ const FIGHTS = [
     step(true, 'the opening plays to its end, control back');
     // A barrel kicked by walking into it.
     // (pass 252) walked until it goes, 3 s at most: a fixed 0.7 s fell short once at 1x as the frame rate dipped
-    const isKicked = () => { const b = world.kit.props.find(q => q.def.id === 'street-1'); return b.x > 31 || b.gone > 0; };
-    await put(page, 27.6, -2, 0, Math.PI / 2);
+    const isKicked = () => { const b = world.kit.props.find(q => q.def.id === 'quay-1'); return b.z > -35.5 || b.gone > 0; };
+    // (pass 264) on the line from the cart's Torchboy back through the barrel: the quay wakes as you stand on it, and a
+    // walk bends toward the nearest foe, so one aimed past him (or begun far off, the stick slower) slid by the barrel
+    await put(page, 45.47, -38.19, 0, 0.42);
     await walk(3000, isKicked);
     const kicked = await page.evaluate(isKicked);
-    step(kicked, 'walking (W) into a barrel kicks it down the street');
+    const kb = await page.evaluate(() => { const b = world.kit.props.find(q => q.def.id === 'quay-1'), p = Game.player; return `barrel ${b.x.toFixed(1)}, ${b.z.toFixed(1)}; player ${p.x.toFixed(1)}, ${p.z.toFixed(1)}`; });
+    step(kicked, `walking (W) into a barrel kicks it up the quay (${kb})`);
     // The fights, fought by the bot driving the player's hands.
     if (process.env.SKILLED) await page.evaluate(F => {   // the skilled player's fit, applied in the page as skilled-bot.cjs does in the simulation
       for (const m of Object.values(BOT_MOODS)) { Object.assign(m, F.mood); m.slip *= F.slip; }
@@ -152,17 +158,17 @@ const FIGHTS = [
         await page.evaluate(() => { Game.moveInput = window.__corvel.move; Game.player.ctl = input; });
         // a death in the fight before (pass 244's run) respawns the player at its checkpoint after the put: wait it out
         await page.waitForFunction(() => Game.player.alive() && !storyCutscene.active, null, { timeout: 30000 }); await page.waitForTimeout(1500);
-        await put(page, 179.5, 59.9, 12, Math.PI / 2 + 0.04); await page.waitForTimeout(400); await shot('stair');
+        await put(page, ...on(STAIR, -1), 12, yawOf(STAIR[2])); await page.waitForTimeout(400); await shot('stair');
         marks.entrance = (Date.now() - t0) / 1000;
         // (pass 252) Walked until his entrance starts, then waited out by the game's own clock: pass 250's run timed out here
         // once on a fixed 7 s walk and a 10 s wait, the scene's seconds running slow while the frame rate dipped.
         await walk(20000, () => storyCutscene.id === 'cv-captain');
         const seen = await page.evaluate(() => storyCutscene.id === 'cv-captain' || storyCutscene.seen('cv-captain'));
         await page.waitForFunction(() => !storyCutscene.active, null, { timeout: 60000 });
-        await page.evaluate(() => { Game.cam.yaw = Math.PI / 2; Game.updateCamera(0, true); });   // the cutscene leaves the camera where it was: face on down
+        await page.evaluate(yaw => { Game.cam.yaw = yaw; Game.updateCamera(0, true); }, yawOf(STAIR[2]));   // the cutscene leaves the camera where it was: face on down
         await walk(1500);
-        const down = await page.evaluate(() => ({ x: Game.player.x, y: Game.player.y }));
-        step(down.x > 203 && Math.abs(down.y - 3) < 0.6 && seen, `walking (W) down the harbour stair onto the wharf, his entrance on the way (x ${down.x.toFixed(1)}, y ${down.y.toFixed(1)}, entrance ${seen})`);
+        const down = await page.evaluate(() => ({ z: Game.player.z, y: Game.player.y }));
+        step(down.z < FOOT[1] + 1 && Math.abs(down.y - 3) < 0.6 && seen, `walking (W) down the harbour stair onto the wharf, his entrance on the way (z ${down.z.toFixed(1)}, y ${down.y.toFixed(1)}, entrance ${seen})`);
         await page.evaluate(() => { const c = window.__corvel; Game.moveInput = () => { const p = Game.player; if (p.ctl !== c.brain.hands) p.ctl = c.brain.hands; return c.brain.think(CONFIG.step, p, Game.enemies.filter(e => e.alive() && !e.figure && e.zone === window.__corvelZone), [], projectiles.live(), null).mv; }; Game.player.ctl = c.brain.hands; });
         marks.captain = (Date.now() - t0) / 1000;
       } else await put(page, x, z, y, yaw);
@@ -171,7 +177,7 @@ const FIGHTS = [
         await page.evaluate(() => { Game.moveInput = window.__corvel.move; Game.player.ctl = input; });
         await walk(15000, () => storyCutscene.id === 'cv-cutting' || storyCutscene.seen('cv-cutting'));
         await page.waitForFunction(() => !storyCutscene.active, null, { timeout: 60000 });
-        await page.evaluate(() => { Game.cam.yaw = Math.PI / 2 + 0.38; Game.updateCamera(0, true); });
+        await page.evaluate(yaw => { Game.cam.yaw = yaw; Game.updateCamera(0, true); }, yawOf(ROAD_B[2]));
         await walk(8000, () => Game.zones.find(q => q.id === 'cv-cutting').actors.every(a => a.state !== ES.LURK));
         const sprang = await page.evaluate(() => Game.zones.find(q => q.id === 'cv-cutting').actors.every(a => a.state !== ES.LURK));
         step(sprang, 'walking (W) into the cutting: its cue, and his rearguard springs off the rocks');
@@ -183,7 +189,7 @@ const FIGHTS = [
         const s = await page.evaluate(id => {
           const zn = Game.zones.find(q => q.id === id), p = Game.player;
           // a death returns to the last checkpoint: walk back in
-          return { open: zn.gate.open, fighting: zn.actors.some(a => a.alive() && !a.in('unaware')), alive: p.alive(), far: Math.hypot(p.x - zn.checkpoint.x, p.z - zn.checkpoint.z), cut: storyCutscene.active, spawn: Game.spawn };
+          return { open: zn.gate.open, fighting: zn.actors.some(a => a.alive() && !a.in('unaware')), alive: p.alive(), far: zn.checkpoint ? Math.hypot(p.x - zn.checkpoint.x, p.z - zn.checkpoint.z) : 0, cut: storyCutscene.active, spawn: Game.spawn };
         }, id);
         if (s.open) { won = true; break; }
         if (trace && ++ticks % 6 === 0) console.log('    ' + await page.evaluate(id => {   // --trace: who is where, every 3 s
@@ -254,19 +260,22 @@ const FIGHTS = [
     step(await page.evaluate(() => storyCutscene.skippable), 'Begin tapped; the opening (seen before) may be skipped');
     await tap('#storyCut .skip');
     step(await page.evaluate(() => !storyCutscene.active), 'a tap on Skip ends it');
-    const isKicked = () => { const b = world.kit.props.find(q => q.def.id === 'street-1'); return b.x > 31 || b.gone > 0; };
-    await put(page, 27.6, -2, 0, Math.PI / 2);
+    const isKicked = () => { const b = world.kit.props.find(q => q.def.id === 'quay-1'); return b.z > -35.5 || b.gone > 0; };
+    // (pass 264) on the line from the cart's Torchboy back through the barrel: the quay wakes as you stand on it, and a
+    // walk bends toward the nearest foe, so one aimed past him (or begun far off, the stick slower) slid by the barrel
+    await put(page, 45.47, -38.19, 0, 0.42);
     await walk(3000, isKicked);
-    step(await page.evaluate(isKicked), 'the stick walks the player into a barrel: kicked');
-    await page.evaluate(() => { const e = Game.zones[0].actors[0]; e.x = e.px = Game.player.x + 1.6; e.z = e.pz = Game.player.z; e.yaw = -Math.PI / 2; });
+    const kp = await page.evaluate(() => { const b = world.kit.props.find(q => q.def.id === 'quay-1'), p = Game.player; return `barrel ${b.x.toFixed(1)}, ${b.z.toFixed(1)}; player ${p.x.toFixed(1)}, ${p.z.toFixed(1)}, yaw ${p.yaw.toFixed(2)}`; });
+    step(await page.evaluate(isKicked), `the stick walks the player into a barrel: kicked (${kp})`);
+    await page.waitForTimeout(600);   // (pass 264) the kick done, the player free to strike, facing him
+    await page.evaluate(() => { const e = Game.zones[0].actors[0], p = Game.player; e.x = e.px = p.x + 1.6; e.z = e.pz = p.z; e.yaw = -Math.PI / 2; p.yaw = p.pyaw = Math.PI / 2; });
     const hp0 = await page.evaluate(() => Game.zones[0].actors[0].hp);
     for (let i = 0; i < 3; i++) { await tap('#touchPad [data-touch="light"]'); await page.waitForTimeout(350); }
     const hp1 = await page.evaluate(() => Game.zones[0].actors[0].hp);
     step(hp1 < hp0, `the attack button strikes a Torchboy (${hp0} -> ${hp1})`);
     await shot('phone-fight');
-    for (const [id, , , y] of FIGHTS) {   // each fight's checkpoint, standing on its floor
-      const c = await page.evaluate(id => Game.zones.find(q => q.id === id).checkpoint, id);
-      await put(page, c.x, c.z, y, c.yaw); await settle(page, id); await page.waitForTimeout(150);
+    for (const [id, x, z, y, yaw] of FIGHTS) {   // each fight's way in, standing on its floor (two zones only are checkpoints since pass 264)
+      await put(page, x, z, y, yaw); await settle(page, id); await page.waitForTimeout(150);
     }
     await page.waitForFunction(() => storyCutscene.active || storyResult.open, null, { timeout: 15000 });
     if (await page.evaluate(() => storyCutscene.active)) { await shot('phone-gemini'); await page.waitForFunction(() => !storyCutscene.active, null, { timeout: 15000 }); }

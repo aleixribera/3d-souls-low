@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 cv-street: won by the bot in 9 s, 18 fps median, 12 at the 95th percentile
 cv-market: won by the bot in 25 s, 29 fps median, 11 at the 95th percentile
 cv-roofs: SETTLED by script in 1 s
@@ -9,3 +10,16 @@ cv-cutting: SETTLED by script in 2 s, 65 fps median, 14 at the 95th percentile
 cv-captain: SETTLED by script in 1 s, 143 fps median, 36 at the 95th percentile
 deaths 0
 result S 57 s 49 damage
+=======
+cv-quay: SETTLED by script in 1 s
+cv-market: won by the bot in 18 s, 48 fps median, 13 at the 95th percentile
+cv-rope: SETTLED by script in 1 s
+cv-ambush: SETTLED by script in 3 s, 114 fps median, 71 at the 95th percentile
+cv-well: won by the bot in 16 s, 36 fps median, 21 at the 95th percentile
+cv-church: won by the bot in 19 s, 16 fps median, 9 at the 95th percentile
+cv-loot: won by the bot in 15 s, 21 fps median, 10 at the 95th percentile
+cv-cutting: SETTLED by script in 1 s, 46 fps median, 5 at the 95th percentile
+cv-captain: won by the bot in 288 s, 48 fps median, 19 at the 95th percentile
+deaths 3
+result C 345 s 554 damage
+>>>>>>> d2d380be (Corvel redrawn whole: a harbour town round a horseshoe bay, none of the Burning Town's rooms (pass 264, Aleix))

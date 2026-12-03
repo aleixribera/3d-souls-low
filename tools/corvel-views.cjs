@@ -19,33 +19,21 @@ const { createServer } = require('../server/index.cjs');
 const out = path.join(__dirname, '..', 'docs', 'scorecard', 'now');
 const args = process.argv.slice(2), only = (args.find(a => a.startsWith('only=')) || '').slice(5).split(',').filter(Boolean);
 const parts = args.filter(a => !a.startsWith('only=')), want = p => !parts.length || parts.includes(p);
-// The wharf's layout turned off the stair's foot (pass 241; js/levels/corvel.js `WF`): an old point to where it is now.
-const FOOT0 = [206, 62], FOOT = [202.433, 58.947], WA = -0.3;
+// The wharf's layout turned onto the harbour stair's foot (js/levels/corvel.js `WF`; pass 264: the east arm's tip): a
+// square-layout point to where it is now. Pass 264 redrew the town whole; every view below is on its new ground.
+const FOOT0 = [206, 62], FOOT = [143.805, 17.743], WA = -1.65;
 const WF = (x, z) => { const dx = x - FOOT0[0], dz = z - FOOT0[1]; return [FOOT[0] + dx * Math.cos(WA) - dz * Math.sin(WA), FOOT[1] + dx * Math.sin(WA) + dz * Math.cos(WA)]; };
-const WFy = yaw => yaw - WA;
-// [name, camera from, look at]
+const WFy = yaw => yaw - WA, WF3 = ([x, y, z]) => { const [a, b] = WF(x, z); return [a, y, b]; };
+// [name, camera from, look at], in the order you walk the town
 const VIEWS = [
-  ['quay', [8, 2.4, -6], [40, 1.2, -14]],
-  ['pier', [62, 3.2, -6], [96, 3, -50]],
-  ['harbour', [40, 6, -70], [80, 8, 0]],
-  ['cliff', [176, 16, 63], [219.5, 3, 60]],   // the stair-head down onto the wharf, turned off its foot since pass 241
-  ['wharf', [192.4, 8, 26.5], [223, 3, 44.2]],
-  ['road', [140, 18, 66], [175, 12, 57]],
-  ['landing', [194, 13, 50], [205, 3, 58.5]],
-  ['sea', [300, 20, -10], [150, 12, 50]],   // clear of his burning ship (pass 234)
-  ['street', [14, 2.2, 0], [50, 1.6, -2]],
-  // the hill re-sketched (pass 250): the fountain terrace from its south-west corner; the lane from the tavern's back,
-  // the church terrace above it; the stair that turns; the square from its top; the church front; the street down to
-  // the yard; the yard from the street's end; and the yard's back seen from the lane, barred
-  ['fountain', [9, 14.5, 48.2], [20, 8, 66]],
-  ['lane', [47, 11.5, 60], [80, 12, 72]],
-  ['stair', [49, 12, 62], [53, 11, 79]],
-  ['square', [63, 16.5, 77], [70, 13, 100]],
-  ['church', [84, 16.5, 88], [56, 14, 108]],
-  ['yardstreet', [90, 16.5, 96], [118, 12, 76]],
-  ['loot', [119, 16, 80], [138, 12.5, 60]],
-  ['back', [94, 12, 61], [120, 13, 59]],
-  ['cutting-top', [170, 60, 56], [170, 0, 57]],   // (pass 252) the cutting from above: the bend between its two outcrops
+  ['slip', [30, 3.5, -52], [46, 1, -36]], ['quay', [44, 3.5, -40], [57, 1, -20]], ['market', [58, 4, -1], [84, 1.5, 16]],
+  ['market-bay', [70, 4, 2], [110, 4, -30]], ['steps', [79, 3.5, 22], [79, 5, 36]], ['rope', [84, 7.5, 37.5], [50, 5, 41]],
+  ['alley', [36, 7, 46], [38, 5, 60]], ['cooper', [37, 7, 52], [22, 5, 55]], ['well', [41, 11, 75.5], [40, 9, 90]],
+  ['lane', [52, 11, 78], [84, 10, 77]], ['stairs', [70, 11, 76], [66, 12, 92]], ['square', [75, 15.5, 93], [88, 13, 108]],
+  ['church-bay', [90, 16, 100], [110, 0, -20]], ['street', [100, 15.5, 97], [128, 13, 90]], ['loot', [122, 15.5, 92], [145, 12.5, 86]],
+  ['road', [138, 15.5, 74], [141, 12, 48]], ['cliff', [143.8, 16, 42], [130, 3, 0]],
+  ['wharf', WF3([192.4, 8, 26.5]), WF3([223, 3, 44.2])], ['landing', WF3([194, 13, 50]), WF3([205, 3, 58.5])],
+  ['sea', [60, 25, -120], [100, 10, 40]], ['cutting-top', [138, 60, 48], [138.5, 0, 49]], ['bay-top', [90, 150, -70], [90, 0, 30]],
 ];
 
 (async () => {
@@ -78,7 +66,7 @@ const VIEWS = [
   const clearLevel = async page => {
     await page.evaluate(() => storyCutscene.stop());
     for (const id of await page.evaluate(() => Game.zones.map(z => z.id))) {
-      await page.evaluate(id => { const z = Game.zones.find(q => q.id === id), c = z.checkpoint, p = Game.player;
+      await page.evaluate(id => { const z = Game.zones.find(q => q.id === id), p = Game.player, c = z.checkpoint || (z.actors[0] && z.actors[0].home) || p;
         p.x = p.px = c.x; p.z = p.pz = c.z; p.y = p.py = world.floorY(c.x, c.z); storyCutscene.stop();
         for (const a of z.actors) if (a.alive()) { a.hp = 0; a.die(); } }, id);
       await page.waitForTimeout(200);
@@ -104,14 +92,14 @@ const VIEWS = [
         p.yaw = p.pyaw = yaw; p.vx = p.vz = 0; Game.cam.yaw = yaw; Game.updateCamera(0, true); }, [x, z, y, yaw]);
       const walk = async ms => { await page.keyboard.down('KeyW'); await page.waitForTimeout(ms); await page.keyboard.up('KeyW'); };
       const at = (i, t) => page.waitForFunction(([i, t]) => storyCutscene.shot > i || (storyCutscene.shot === i && storyCutscene.shotTime >= t) || !storyCutscene.active, [i, t], { timeout: 30000 });
-      const roadA = (d, k = 0) => [147 + Math.cos(-0.38) * d - Math.sin(-0.38) * k, 62.5 + Math.sin(-0.38) * d + Math.cos(-0.38) * k];
-      const yawA = Math.PI / 2 + 0.38;
+      const roadA = (d, k = 0) => [139 + Math.cos(-1.62) * d - Math.sin(-1.62) * k, 78.5 + Math.sin(-1.62) * d + Math.cos(-1.62) * k];
+      const yawA = Math.PI / 2 + 1.62;
       for (const id of await page.evaluate(() => Game.zones.map(z => z.id).filter(id => id !== 'cv-cutting' && id !== 'cv-captain')))   // the way down open
         await page.evaluate(id => { for (const a of Game.zones.find(q => q.id === id).actors) if (a.alive()) { a.hp = 0; a.die(); } }, id);
       await page.waitForTimeout(600);
       if (!only.length || only.includes('cutting')) {
-        await put(...roadA(6), 12, yawA); await page.waitForTimeout(700); await shot(page, 'cutting-approach');
-        await put(...roadA(13.5), 12, yawA); await walk(500);
+        await put(...roadA(10), 12, yawA); await page.waitForTimeout(700); await shot(page, 'cutting-approach');
+        await put(...roadA(17.5), 12, yawA); await walk(500);
         await page.waitForFunction(() => storyCutscene.id === 'cv-cutting', null, { timeout: 10000 });
         await at(0, 1.6); await shot(page, 'cutting-cue');
         await page.waitForFunction(() => !storyCutscene.active, null, { timeout: 30000 });
@@ -127,7 +115,7 @@ const VIEWS = [
         await page.waitForFunction(() => Game.player.alive() && !storyCutscene.active, null, { timeout: 30000 });
         await page.evaluate(() => { Game.player.hp = Game.player.maxHp ?? Game.player.hp; });
         await page.evaluate(() => { const z = Game.zones.find(q => q.id === 'cv-captain'); return z.actors[0].offstage; }).then(o => console.log(`  Brann off stage before his entrance: ${o}`));
-        await put(201, 58.6, 3.5, Math.PI / 2 + 0.3); await walk(600);
+        await put(143.79, 19.7, 3.8, Math.PI / 2 + 1.57); await walk(600);
         await page.waitForFunction(() => storyCutscene.id === 'cv-captain', null, { timeout: 10000 });
         await at(0, 1.3); await shot(page, 'entrance-1');
         await at(1, 0.75); await shot(page, 'entrance-2');
@@ -143,8 +131,8 @@ const VIEWS = [
       const { page, ctx } = await open({ width: 1280, height: 720 });
       await page.addStyleTag({ content: '#storyCut{display:none!important}' });
       // [hazard, camera from, look at, warning share (null: burning)]
-      for (const [name, from, look, warn] of [['market-east', [62, 3.6, -3], [76, 0.4, 0]], ['tower-front', [109, 17, 63], [110, 12, 76]],
-        ['wharf-middle', [216, 6.5, 33], [228, 3, 45]], ['wharf-middle-warning', [216, 6.5, 33], [228, 3, 45], 0.5]]) {
+      for (const [name, from, look, warn] of [['market-east', [76, 3.6, 6], [92, 0.4, 10]], ['tower-front', [80, 16, 96], [94, 12, 106]],
+        ['wharf-middle', WF3([216, 6.5, 33]), WF3([228, 3, 45])], ['wharf-middle-warning', WF3([216, 6.5, 33]), WF3([228, 3, 45]), 0.5]]) {
         if (only.length && !only.includes(name)) continue;
         await page.evaluate(warn => { const k = world.kit; k.starts = k.shifts.map(s => k.time - (warn === undefined ? s.warn + 5 : s.warn * warn)); arenaKit.apply(world); }, warn);   // the world holds under the view's cut: applied by hand
         await page.evaluate(([from, look]) => storyCutscene.play({ id: 'view', shots: [{ time: 999, from, to: from, look }] }), [from, look]);
