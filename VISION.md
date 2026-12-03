@@ -23,9 +23,27 @@ players want to keep coming back. The end result must be excellent.
 An action game in the browser with Souls-like bosses, that Aleix plays with his friends, who are new to the genre. It has two main modes, built
 side by side, and each should feel like the main event.
 
-- **Story**, alone: one road through a dark world, chapter by chapter. It keeps growing until Aleix says it's done.
-  Progression is the player's own skill, a few more flasks along the way, four abilities given at points along the road (one per number key, each keeping its key), and harder enemies. No levelling, no stat
-  sheet.
+- **Story** (Aleix, 2026-12-03). The Story built before is a past failed project: nothing in it carries over by
+  default. Each boss gets the level it deserves, the place it rules, Gemini included: one level per boss. Combat and
+  bosses come first; the story is secondary and never forced, told the way an action anime tells it.
+  - The same player combat as Boss Rush.
+  - Bosses are villains with big personalities. The key ones are met early, in a scene that makes the player want to
+    go and beat them; others are found and beaten within their own level, as most villains in a long anime are.
+  - The player picks the next boss in the world, at the end of the level just finished: no menus.
+  - Levels are simple, arcade and built for combat: every fight in a space that makes it fun, never an open field.
+    Mechanics keep coming back and combine, several per arena: arenas that change mid-fight (Devil May Cry), things
+    to grab and use (God of War), rooftops and fighting in the air (Sekiro), traps that hurt foes too (Hades), moving
+    ground, ropes. New player moves and new foe mechanics are welcome experiments.
+  - Foes are designed for this combat, some absurd and comic to break the seriousness. Ambushes happen: stronger foes
+    cut through the weak ones, then come for you.
+  - Hard but fair: challenging and rewarding, harder level by level, the foes more varied; never a setback that makes
+    the player want to quit.
+  - No bonfires: every cleared room or group is a checkpoint that saves. At most 2 flasks, refilled there.
+  - Each level ends with a result: time, damage taken, a rank from S to D.
+  - Progression is the player's own skill and a very small set of hand-crafted permanent Story abilities, fewer than
+    four, unlocked by playing the Story, apart from Boss Rush's run abilities. No levelling, no stat sheet.
+  - Built for one player; friends can join from Story's own menu (simple, not bloated), and nothing changes when
+    they do, as in Boss Rush.
 - **Boss Rush**, with friends, the lobby's default, and alone offline, with no server (Aleix, 2026-11-14). It is the
   only mode played together, with its Weekly run on the week's seed. It has to play well and be fun and challenging. An endless run of
   bosses, balanced for one player: every number is tuned for a player alone, and nothing changes when friends join;
@@ -44,7 +62,8 @@ side by side, and each should feel like the main event.
   starts with a small starter set; the starter set's count per rarity is the minimum each player keeps active. From a
   panel in the lobby (and Boss Rush alone's start), without leaving it, each player picks which of their abilities are
   active; it locks while a run is on. No cosmetics, no collectibles, no money and no shop: menus are not where the game
-  is played.
+  is played. Each boss fights in its own arena, the one from its Story level, its mechanics included (Aleix,
+  2026-12-03).
 - **The crates** must be addictive: players play again just to open the next one. Opening one is a roll, like the old
   CS case opening (a strip of rewards spinning past and slowing onto one). One ability per crate, never a duplicate, shown with its
   name, card and everything it does. The crates look great: cool animations, cool effects, all of it.
@@ -69,17 +88,18 @@ side by side, and each should feel like the main event.
 - **Spectacular bosses.** Each boss is its own idea, with its own meaning and backstory, its own moveset, big effects
   and high-quality animation. No two bosses share attacks. Big effects on impacts, signature moments and phase
   changes; during a wind-up nothing covers the boss's body or weapon (Aleix, 2026-11-20).
-- **One art style for the whole game,** chosen by Aleix from built examples (cel-shaded anime among them); until he
-  picks, today's look stands (Aleix, 2026-11-20).
+- **One art style for the whole game:** cel-shaded anime (Aleix's pick, 2026-11-20), moving toward a brighter,
+  bolder, more colourful look with more contrast, in the spirit of One Piece and never its look: not everything dark
+  and moody, without going too far (Aleix, 2026-12-03). The bosses keep their models; their colours follow the style.
 - **Exceptional models,** the big bosses most of all: the best detail and art direction.
 - **Smooth animation.** No hard edges: motion follows smooth curves with real-world acceleration and easing.
-- **A compelling story,** told in whatever way works best, without ever taking control from the player: movement and
-  the camera are always theirs. The one exception (Aleix, 2026-11-14): the showcase, a 30-second cinematic of the
-  game at its best that a new player watches before the sparring scene; a show before play, never during it.
+- **The story is secondary, never forced** (Aleix, 2026-12-03). Short, epic, dynamic cutscenes are allowed: a
+  villain's entrance, an ambush, a taunt; each skippable after its first viewing. The showcase stays: a 30-second
+  cinematic of the game at its best that a new player watches first (Aleix, 2026-11-14).
 - **Learn from the best.** Take what works and what is acclaimed in popular, praised games (Dark Souls 1-3,
   Bloodborne, Sekiro, Lies of P, Elden Ring and others): attack patterns, combos, boss and level design, UI. Build our
   own version of the core idea. Ideas and mechanics only, never their names, characters, looks or story.
-- **The UI** fits the game's dark tone, is easy to use and looks great. Plain English in menus, the HUD and end screens.
+- **The UI** fits the game's tone, is easy to use and looks great. Plain English in menus, the HUD and end screens.
 - **Smooth on integrated graphics:** at least 60 fps on the Normal preset. Two presets: Normal for everyone, Ultra for
   Aleix's PC. Models may be as detailed as they need to be within that. No preset ever renders below 100% render
   scale (CSS pixels; sharpness capped at 2x on phones, Aleix 2026-11-21) (it looks terrible): find the speed elsewhere. Normal has all of Ultra's cool effects, just toned down
@@ -93,8 +113,5 @@ side by side, and each should feel like the main event.
 - A new model or boss is seen working in a preview, standing and through every attack, and judged on whether it will
   work in the game.
 - Everything is original. The Elden Ring bosses and the Lands Between leave the game (Aleix, 2026-11-13).
-- The story and its levels aren't fixed. Many levels were built long ago and some have clear flaws: they are weak
-  foundations, and a pass working near one should see that and improve, redesign or rework it. Replacing a level
-  with one built from zero is allowed when it's really needed, but it isn't the norm and never the default choice.
 - Story saves may be dropped when the story changes a lot, with a line in the changelog. Otherwise they keep working.
 - Screen flashes stay under 3 a second.

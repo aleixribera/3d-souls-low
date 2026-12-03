@@ -1,5 +1,8 @@
 # STORY: The Hunger That Wears a King
 
+**A failed draft (Aleix, 2026-12-03).** Everything below is the old Story, kept only as history while the new one is
+written: the Story track rewrites this file (`PLAN.md` S1) under `VISION.md`'s new Story, one level per boss.
+
 The game's one story, in two parts. **Part one is what is in the game today**: every line of story in the game (chapter
 titles and lines, boss names, level descriptions, Ysolde's dialogues, the inscriptions, the endings, the credits) must
 agree with it. Change the story here first, then in the game. **Part two is where it is going**: a working draft,
