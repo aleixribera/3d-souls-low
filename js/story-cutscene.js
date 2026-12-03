@@ -78,6 +78,11 @@ const storyCutscene = (() => {
     if (!skipped) markSeen(c.def.id);
     show(false);
     input.clear();   // the press that skipped it does nothing in play
+    const P = Game.player, then = c.def.then;
+    if (P && then && P.alive()) {   // `then`: where the player stands when it ends (walked on during the cut), facing `yaw`
+      P.x = P.px = then.at[0]; P.z = P.pz = then.at[1]; P.y = P.py = world.floorY(P.x, P.z, P.y); P.yaw = P.pyaw = then.yaw;
+      P.vx = P.vz = 0;
+    }
     if (Game.player) { Game.cam.yaw = Game.player.yaw; Game.updateCamera(0, true); Game.cam.prevPos.copy(Game.cam.pos); Game.cam.prevLook.copy(Game.cam.look); }
     events.emit('cutsceneEnd', { id: c.def.id, skipped });
     if (c.onEnd) c.onEnd(skipped);

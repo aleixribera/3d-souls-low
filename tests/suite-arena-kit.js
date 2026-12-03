@@ -22,12 +22,14 @@
     e.hp = e.def.hp * 0.7;
     steps(0.2, kept);
     expect.ok(k.starts.length === 1 && k.on[0] < 0, `the first shift warns (on ${k.on[0]})`);
-    const view = scene.children.filter(m => m.isMesh && m.visible && m.material && m.material.color && m.material.color.getHex() === CONFIG.arenaKit.view.warn);
-    expect.ok(view.length === 2, `both warned floors are drawn in the warning colour (${view.length})`);
+    // pass 237: a floor about to burn is charred ground with glowing cracks (CONFIG.arenaKit.view.burn), then flames
+    const glowing = () => scene.children.filter(m => m.isMesh && !m.isInstancedMesh && m.visible && m.material && m.material.color && m.material.color.getHex() === CONFIG.arenaKit.view.burn.ember && m.material.opacity > 0.3);
+    const flames = () => scene.children.find(m => m.isInstancedMesh && m.visible && m.material && m.material.map && m.count > 0 && m.renderOrder === 3);
+    expect.ok(glowing().length === 2, `both warned floors glow (${glowing().length})`);
     steps(3, kept);
     expect.ok(world.hazards.length === 2, 'both ends burn after the warning');
-    const fire = scene.children.filter(m => m.isMesh && m.visible && m.material && m.material.color && m.material.color.getHex() === CONFIG.arenaKit.view.fire);
-    expect.ok(fire.length === 2, `the burning floors are drawn hot (${fire.length})`);
+    const burning = flames();
+    expect.ok(glowing().length === 2 && burning && burning.count >= 20, `the burning floors glow under their flames (${glowing().length}, ${burning ? burning.count : 0} flames)`);
     // Alone (not a level), the kit burns the player: held on the west end, it falls through Player.die and the death sequence.
     p.maxHp = 100; p.hp = 20;
     for (let i = 0; i < 240 && p.alive(); i++) { p.x = p.px = -15; p.z = p.pz = 0; e.x = 14; e.z = 0; Game.update(STEP); }
@@ -67,7 +69,8 @@
     try {
       Game.startFight('kitShiftsCaptain'); Game.loading = 0; Game.worldWaiting = false;
       arenaKit.sync(world, { time: 1, starts: [0] }); Game.render(1, STEP);
-      const warn = scene.children.find(m => m.isMesh && m.visible && m.material && m.material.color && m.material.color.getHex() === CONFIG.arenaKit.view.warn);
+      const warn = scene.children.find(m => m.isMesh && !m.isInstancedMesh && m.visible && m.material && m.material.color && m.material.color.getHex() === CONFIG.arenaKit.view.burn.ember);
+      expect.ok(!!warn, 'the warned floor glows');
       const a = warn.material.opacity; Game.render(1, STEP);
       expect.ok(a === warn.material.opacity, 'reduced motion: the warning does not pulse');
     } finally { reducedMotion.force(null); }

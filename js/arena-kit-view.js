@@ -2,8 +2,11 @@
 // ============================================================================
 // The arena kit, drawn (PLAN S3; the rules: js/arena-kit.js). Drawing only: it reads world.kit and never changes it.
 // ============================================================================
-// Shifts: a floor about to burn pulses warning yellow inside an ink frame for its `warn` s (steady under reducedMotion;
-// the pulse stays under 3 Hz), then burns hot orange for good. Walls closing in rise out of the floor at the arena's
+// Shifts: a floor about to burn chars over its `warn` s, its embers' glow pulsing in (under 3 Hz, steady under
+// reducedMotion) and the first flames catching here and there, then burns for good: blackened ground with glowing
+// cracks under a field of licking flames (pass 237: a reader saw the old flat yellow and orange quads as placeholders,
+// not fire). Its edge is ragged, never the rule's rectangle drawn as a box; flames between the camera and a boss thin
+// as the Captain's fires do (CONFIG.arenaKit.view.burn, VIS.groundFire.veil). Walls closing in rise out of the floor at the arena's
 // edge through their warning, then slide in with world.minX / maxX / halfZ; each slab has an ink shell (cel outline).
 // Built once per world (a new fight or level), nothing allocated per frame. The warning and the change each play a
 // sound once (the trap's: the same language as a trap's warning and spring).
@@ -11,7 +14,7 @@
 // that pulse warning yellow before their spikes rise, belts dark strips with yellow stripes running with the flow, ropes
 // a pale line between two posts with a cyan disc at the end you step on. Each at its floor's `y` (pass 217, a level of rooms).
 const arenaKitView = (() => {
-  const V = () => CONFIG.arenaKit.view, INK = 0.12;
+  const V = () => CONFIG.arenaKit.view;
   let built = null, parts = [], views = [];   // the world drawn, its meshes, and each shift's
   const flat = new THREE.PlaneGeometry(1, 1); flat.rotateX(-Math.PI / 2);
   const cube = new THREE.BoxGeometry(1, 1, 1); cube.translate(0, 0.5, 0);
@@ -35,7 +38,10 @@ const arenaKitView = (() => {
   }
   function clear() {
     for (const m of parts) scene.remove(m);
-    parts = []; views = []; built = null; extras = null;
+    if (flames) flames.dispose();
+    for (const g of geos) g.dispose(); geos.length = 0;
+    for (const m of floorMats) m.dispose(); floorMats.length = 0;
+    parts = []; views = []; built = null; extras = null; flames = null;
   }
   const add = (geo, material, order = 1) => { const m = new THREE.Mesh(geo, material); m.renderOrder = order; m.visible = false; m.frustumCulled = false; scene.add(m); parts.push(m); return m; };
   // One world's meshes: per shift, each floor's ink frame and fill; for a shift that closes the walls, four slabs.
@@ -44,17 +50,98 @@ const arenaKitView = (() => {
     const M = materials();
     buildExtras(w, M);
     views = w.kit.shifts.map((s, i) => ({
-      floors: w.kit.hazards[i].map(h => {
-        const [x0, x1, z0, z1] = h.rect, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
-        const ink = add(flat, M.ink); ink.position.set(cx, h.y + 0.015, cz); ink.scale.set(x1 - x0, 1, z1 - z0);
-        const fill = add(flat, M.warn, 2); fill.position.set(cx, h.y + 0.025, cz); fill.scale.set(x1 - x0 - 2 * INK * 3, 1, z1 - z0 - 2 * INK * 3);
-        return { ink, fill };
-      }),
+      floors: w.kit.hazards[i].map((h, j) => burnFloor(h, i * 7 + j, M)),
       walls: s.bounds ? [0, 1, 2, 3].map(() => ({ slab: add(cube, M.wall), shell: add(cube, M.shell) })) : null,
       heard: 0,   // 1: the warning sounded, 2: the change too
       // where its sounds play: its first burning floor's middle (a level of rooms is far from the origin), else the arena's
       at: w.kit.hazards[i].length ? w.kit.hazards[i].map(h => [(h.rect[0] + h.rect[1]) / 2, (h.rect[2] + h.rect[3]) / 2])[0] : [0, 0],
     }));
+    // every burning floor's flames in one InstancedMesh, built with the world (nothing allocated per frame)
+    const n = views.reduce((a, v) => a + v.floors.reduce((b, f) => b + f.flames.length, 0), 0);
+    if (n) {
+      flames = new THREE.InstancedMesh(tongueGeo, burnMats().flame, n);
+      flames.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      flames.setColorAt(0, new THREE.Color()); flames.instanceColor.setUsage(THREE.DynamicDrawUsage);
+      flames.frustumCulled = false; flames.renderOrder = 3; flames.count = 0; scene.add(flames); parts.push(flames);
+    }
+  }
+  // A burning floor: the char (a ragged soot field a little past the rule's edge), the glow of its cracks (additive),
+  // and its flames' places, scattered by a seeded jitter so no two floors look alike and none stands in rows.
+  let burnTex = null, flames = null; const geos = [], floorMats = [];
+  const rng = seed => () => { seed = (seed * 16807 + 11) % 2147483647; return seed / 2147483647; };
+  function canvasTex(size, draw) { const c = document.createElement('canvas'); c.width = c.height = size; draw(c.getContext('2d'), size); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+  function textures() {
+    if (burnTex) return burnTex;
+    const r = rng(237), S = 256;
+    burnTex = {
+      char: canvasTex(S, (g, n) => {   // soot blots, dense in the middle and broken up toward a ragged edge
+        for (let i = 0; i < 420; i++) {
+          const a = r() * 6.283, d = Math.sqrt(r()) * 0.47, x = n / 2 + Math.cos(a) * d * n, y = n / 2 + Math.sin(a) * d * n;
+          const rad = n * (0.04 + 0.08 * r()) * (1.2 - d), al = 0.35 + 0.5 * (1 - d * 2) * r();
+          const grd = g.createRadialGradient(x, y, 0, x, y, rad);
+          grd.addColorStop(0, `rgba(255,255,255,${Math.max(0.05, al)})`); grd.addColorStop(1, 'rgba(255,255,255,0)');
+          g.fillStyle = grd; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+        }
+      }),
+      cracks: canvasTex(S, (g, n) => {   // glowing seams: jagged lines that wander and fork, softened by a blur, over a faint heat
+        g.fillStyle = 'rgba(255,255,255,0.07)'; g.fillRect(0, 0, n, n);
+        g.lineCap = 'round'; g.strokeStyle = '#fff'; g.shadowColor = '#fff'; g.shadowBlur = 6;
+        for (let i = 0; i < 20; i++) {
+          let x = n * r(), y = n * r(), a = r() * 6.283;
+          g.lineWidth = 1 + 2.5 * r(); g.beginPath(); g.moveTo(x, y);
+          for (let k = 0, m = 4 + (r() * 6 | 0); k < m; k++) { a += (r() - 0.5) * 1.6; x += Math.cos(a) * n * 0.05; y += Math.sin(a) * n * 0.05; g.lineTo(x, y); }
+          g.stroke();
+        }
+      }),
+      tongue: canvasTex(64, (g) => {   // a flame: a tongue with a sharp tip, white at its root, fading up (as js/ground-fire.js)
+        g.canvas.height = 128;
+        const grd = g.createRadialGradient(32, 108, 1, 32, 96, 40);
+        grd.addColorStop(0, 'rgba(255,255,255,1)'); grd.addColorStop(0.45, 'rgba(255,255,255,0.65)'); grd.addColorStop(1, 'rgba(255,255,255,0.25)');
+        g.fillStyle = grd; g.beginPath(); g.moveTo(34, 0); g.bezierCurveTo(40, 40, 60, 80, 47, 112); g.quadraticCurveTo(32, 128, 17, 112);
+        g.bezierCurveTo(5, 84, 26, 50, 34, 0); g.fill();
+        g.globalCompositeOperation = 'destination-in';
+        const up = g.createLinearGradient(0, 0, 0, 128); up.addColorStop(0, 'rgba(255,255,255,0)'); up.addColorStop(0.5, 'rgba(255,255,255,0.85)'); up.addColorStop(1, 'rgba(255,255,255,1)');
+        g.fillStyle = up; g.fillRect(0, 0, 64, 128);
+      }),
+    };
+    burnTex.cracks.wrapS = burnTex.cracks.wrapT = THREE.RepeatWrapping; burnTex.cracks.channel = 1;   // tiled by the metre (uv1)
+    // the char's blots on black: the cracks' alpha (uv, the whole floor), so the glow ends where the soot does, ragged
+    burnTex.mask = canvasTex(S, (g, n) => { g.fillStyle = '#000'; g.fillRect(0, 0, n, n); g.drawImage(burnTex.char.image, 0, 0); });
+    burnTex.mask.colorSpace = THREE.NoColorSpace;   // a mask: read as drawn, not decoded as a colour
+    return burnTex;
+  }
+  let bmats = null;
+  function burnMats() {
+    if (bmats) return bmats;
+    const T = textures(), B = V().burn;
+    bmats = { char: mat(B.char, { map: T.char, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }),
+              cracks: mat(B.ember, { map: T.cracks, alphaMap: T.mask, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, polygonOffset: true, polygonOffsetFactor: -3 }),
+              flame: new THREE.MeshBasicMaterial({ color: 0xffffff, map: T.tongue, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }) };
+    return bmats;
+  }
+  const tongueGeo = new THREE.PlaneGeometry(1, 1); tongueGeo.translate(0, 0.5, 0);   // stands on its root
+  function burnFloor(h, seed, M) {
+    const B = V().burn, [x0, x1, z0, z1] = h.rect, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, sx = x1 - x0, sz = z1 - z0, Bm = burnMats();
+    // its own char and glow materials (the textures shared): each floor darkens and glows with its own shift's clock
+    const charM = Bm.char.clone(), crackM = Bm.cracks.clone(); floorMats.push(charM, crackM);
+    const char = add(flat, charM, 1), cracks = add(flat, crackM, 2), r = rng(seed * 7919 + 1);
+    char.position.set(cx, h.y + 0.015, cz); char.scale.set(sx + B.spill * 2, 1, sz + B.spill * 2); char.rotation.y = seed % 2 ? Math.PI : 0;   // the soot field turned end for end on every other floor
+    const wx = sx + B.spill * 2, wz = sz + B.spill * 2;
+    cracks.position.set(cx, h.y + 0.025, cz); cracks.scale.set(wx, 1, wz); cracks.rotation.y = char.rotation.y;
+    const geo = flat.clone(), uv = geo.attributes.uv, uv1 = uv.clone();   // its cracks tile every `crackTile` m, never stretched
+    for (let i = 0; i < uv1.count; i++) uv1.setXY(i, uv.getX(i) * wx / B.crackTile + seed * 0.37, uv.getY(i) * wz / B.crackTile);
+    geo.setAttribute('uv1', uv1); cracks.geometry = geo; geos.push(geo);
+    // flames in clumps, as a fire takes hold: a tall one at each heart, shorter ones leaning round it; the edge ragged
+    const list = [], clumps = Math.min(B.maxFlames / B.clump, Math.max(2, Math.round(sx * sz * B.density / B.clump)));
+    for (let i = 0; i < clumps; i++) {
+      const hx = x0 + (r() * 1.1 - 0.05) * sx, hz = z0 + (r() * 1.1 - 0.05) * sz, big = 0.7 + 0.6 * r(), caught = r();
+      for (let j = 0; j < B.clump; j++) {
+        const a = r() * 6.283, d = j ? B.clumpR * (0.35 + 0.65 * r()) * big : 0;
+        list.push({ x: hx + Math.cos(a) * d, z: hz + Math.sin(a) * d, y: h.y, size: big * (j ? 0.45 + 0.4 * r() : 1), wide: 0.8 + 0.4 * r(),
+          catch: Math.min(0.999, caught + j * 0.04), phase: r() * 6.283, rate: 6 + 6 * r(), hot: j ? r() * 0.6 : 0.9 });
+      }
+    }
+    return { char, cracks, flames: list };
   }
   function sound(id, x, z) { try { if (typeof audio !== 'undefined') audio.play(id, { pos: { x, y: 0.5, z }, vel: 1 }); } catch (e) { /* drawing never breaks the game */ } }
   function placeWall(wall, x, z, sx, sz, h) {
@@ -143,12 +230,36 @@ const arenaKitView = (() => {
     const M = materials(), calm = typeof reducedMotion === 'function' && reducedMotion(), t = performance.now() / 1000;
     const pulse = calm ? 0.55 : 0.35 + 0.35 * (0.5 + 0.5 * Math.sin(t * Math.PI * 2 * V().pulse));
     M.warn.opacity = pulse;
+    const B = V().burn, G = VIS.groundFire, fire = burnCol.fire.set(G.fire), hot = burnCol.hot.set(G.hot);
+    // the boss on screen, for the veil: flames between the camera and him thin (VISION: an effect never covers him)
+    let boss = null; for (const e of Game.enemies) if (e.isBoss() && e.alive()) { boss = e; break; }
+    const cx = camera.position.x, cz = camera.position.z, bx = boss ? boss.x - cx : 0, bz = boss ? boss.z - cz : 0, bd = Math.hypot(bx, bz) || 1;
+    const ux = bx / bd, uz = bz / bd, br = boss ? (boss.def.radius || 0.6) * (boss.def.scale || 1) * G.veil.body : 0;
+    let fi = 0;
     for (let i = 0; i < views.length; i++) {
       const view = views[i], on = i < k.on.length ? k.on[i] : null, live = on === 1;
       if (on === null) view.heard = 0;   // the fight started over (arenaKit.reset): its sounds play again
+      const p = on === null ? 0 : live ? 1 : on + 1;   // how far it has caught: 0..1 through the warning
+      // the char darkens in through the warning; the cracks glow from its first moment, pulsing (under 3 Hz), and smoulder
+      // once burning (three judges, pass 237: a faint warning passed for a cloud's shadow on the deck)
+      const charA = B.charA * Math.min(1, 0.35 + p);
+      const glow = live ? B.glow * (calm ? 1 : 0.85 + 0.15 * Math.sin(t * 2.1)) : B.glow * (0.55 + 0.45 * p) * (calm ? 0.9 : 0.6 + pulse / 1.75);
       for (const f of view.floors) {
-        f.ink.visible = f.fill.visible = on !== null;
-        f.fill.material = live ? M.fire : M.warn;
+        f.char.visible = f.cracks.visible = on !== null;
+        f.char.material.opacity = charA; f.cracks.material.opacity = glow;
+        if (on === null || !flames) continue;
+        for (const q of f.flames) {
+          if (q.catch > (live ? 1 : p * B.warnCatch)) continue;   // through the warning the first few catch
+          const grow = live ? 1 : B.warnH * clamp((p * B.warnCatch - q.catch) * 4, 0, 1);
+          const lick = calm ? 1 : 0.78 + 0.22 * Math.sin(t * q.rate + q.phase);
+          const ox = q.x - cx, oz = q.z - cz, along = ox * ux + oz * uz;
+          const off = boss && along > 0.3 && along < bd + br ? Math.abs(ox * uz - oz * ux) * bd / along - br - B.flameW * q.size * 0.5 : 1e3;
+          const veil = off >= G.veil.soft ? 1 : G.veil.seeThrough + (1 - G.veil.seeThrough) * clamp(off / G.veil.soft, 0, 1);
+          dummy.position.set(q.x, q.y, q.z); dummy.rotation.set(0, Math.atan2(cx - q.x, cz - q.z), 0);
+          dummy.scale.set(B.flameW * q.size * q.wide, Math.max(0.001, B.flameH * q.size * grow * lick), 1);
+          dummy.updateMatrix(); flames.setMatrixAt(fi, dummy.matrix);
+          flames.setColorAt(fi, burnCol.c.copy(fire).lerp(hot, q.hot * 0.5).multiplyScalar(B.bright * veil * (live ? 1 : 0.8))); fi++;
+        }
       }
       if (live && view.heard === 0) view.heard = 2;   // changed with no warning seen (its zone already won): no sound
       if (on !== null && view.heard < 1) { view.heard = 1; sound('trapWarning', view.at[0], view.at[1]); }
@@ -161,7 +272,9 @@ const arenaKitView = (() => {
       placeWall(view.walls[2], (x0 + x1) / 2, -hz - T / 2, span, T, h);
       placeWall(view.walls[3], (x0 + x1) / 2, hz + T / 2, span, T, h);
     }
+    if (flames) { flames.count = fi; flames.visible = fi > 0; if (fi) { flames.instanceMatrix.needsUpdate = true; flames.instanceColor.needsUpdate = true; } }
   }
+  const dummy = new THREE.Object3D(), burnCol = { fire: new THREE.Color(), hot: new THREE.Color(), c: new THREE.Color() };
   Game.renderHooks.push(render);
   return { render, clear };
 })();

@@ -1790,6 +1790,8 @@ function validateStoryLevel(L, where, need, num) {
     need((c.at === 'start' || c.at === 'end') !== ('trigger' in c) && (!('trigger' in c) || rectOk(c.trigger)), `${tag} cutscene "${c.id}": plays at 'start', at 'end' or in a trigger rect, one of them.`);
     need(!('figures' in c) || (Array.isArray(c.figures) && c.figures.every(f => f && f.enemy in ENEMY_BY_ID && pt(f.at) && num(f.yaw))),
       `${tag} cutscene "${c.id}": figures must be a list of { enemy, at: [x, y, z], yaw }.`);
+    need(!('then' in c) || (c.then && Array.isArray(c.then.at) && c.then.at.length === 2 && c.then.at.every(num) && num(c.then.yaw)),
+      `${tag} cutscene "${c.id}": then must be { at: [x, z], yaw }, where the player stands when it ends.`);
     need(Array.isArray(c.shots) && c.shots.length > 0 && c.shots.every(s => num(s.time) && s.time > 0 && pt(s.from) && pt(s.to) && pt(s.look) && (!('lookTo' in s) || pt(s.lookTo)) && (!('line' in s) || typeof s.line === 'string')),
       `${tag} cutscene "${c.id}": each shot needs time > 0 and from, to and look as [x, y, z] (lookTo and line optional).`);
   }

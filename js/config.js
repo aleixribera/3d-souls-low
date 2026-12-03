@@ -202,7 +202,13 @@ const CONFIG = {
     pads: { r: 1.1, rest: 0.6 }, traps: { warn: 0.8 }, ropes: { r: 1.1, speed: 8, hang: 1.9 }, knock: 4,   // knock: a kit blow's shove on a foe
     view: { warn: 0xffd23a, fire: 0xff5a1f, ink: 0x1a1210, wall: 0x1f8f8a, pulse: 1.5, wallH: 1.3, wallT: 0.7,
             prop: 0xc8641e, band: 0x2a1c14, pad: 0x26c6e8, plate: 0x6a2a2a, spike: 0xe8e2d0, belt: 0x3a3f4a, stripe: 0xffd23a,
-            rope: 0xe8c890, post: 0x5a4030, beltStripes: 1.5 } },
+            rope: 0xe8c890, post: 0x5a4030, beltStripes: 1.5,
+            // A burning floor (pass 237): its char's colour and opacity, reaching `spill` m past the rule's edge; its
+            // cracks' glow, tiled every `crackTile` m; flames `density` a square metre (at most `maxFlames` a floor) in
+            // clumps of `clump` within `clumpR` m, `flameW` x `flameH` m at their full size, `bright`; through the
+            // warning up to `warnCatch` of them catch, at `warnH` of their height.
+            burn: { char: 0x1a120e, charA: 0.95, spill: 0.8, ember: 0xff6a1c, glow: 0.9, crackTile: 6, density: 0.45, maxFlames: 150,
+                    clump: 5, clumpR: 0.9, flameW: 0.8, flameH: 2.4, bright: 0.9, warnCatch: 0.35, warnH: 0.4 } } },
   // saveKeys: one save slot per campaign of STORIES (js/data/story.js); saveKey is Ashmere's, kept for old saves.
   // The road's climb (pass 79, PLAN.md track A item 5; roadMight, js/game-level.js): from the first chapter to the last,
   // Story's regular enemies (`foes`) and bosses run their pace (Enemy.pace), health and damage from [first, last], linear

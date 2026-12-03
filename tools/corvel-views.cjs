@@ -4,7 +4,9 @@
 //   views (1280x720): the quay, the pier and his burning ship, the harbour from the water, the cliff road down to
 //     the jetty, your ship at the jetty, the town from out at sea; then the chart at the helm (and at 844x390, the
 //     phone) and the sail scene. Frames docs/scorecard/now/corvel-view-<name>.jpg; the frame rate in each view.
-// Usage: node tools/browser-lock.cjs run <pass> -- node tools/corvel-views.cjs [views] [chart] [sail] [only=<name,...>]
+//   fires (1280x720): each burning floor (the level's `shifts`) burning, and the wharf's caught halfway through its
+//     warning, from where a player fighting there sees it: corvel-view-fire-<hazard>.jpg (pass 237).
+// Usage: node tools/browser-lock.cjs run <pass> -- node tools/corvel-views.cjs [views] [chart] [sail] [fires] [only=<name,...>]
 require('../tests/low-priority.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -72,6 +74,21 @@ const VIEWS = [
         await page.waitForTimeout(700);
         const f = await fps(page);
         await shot(page, name); console.log(`  ${name}: ${f.toFixed(0)} fps`);
+      }
+      await ctx.close();
+    }
+    if (want('fires')) {
+      const { page, ctx } = await open({ width: 1280, height: 720 });
+      await page.addStyleTag({ content: '#storyCut{display:none!important}' });
+      // [hazard, camera from, look at, warning share (null: burning)]
+      for (const [name, from, look, warn] of [['market-east', [62, 3.6, -3], [76, 0.4, 0]], ['tower-front', [109, 17, 63], [110, 12, 76]],
+        ['wharf-middle', [216, 6.5, 33], [228, 3, 45]], ['wharf-middle-warning', [216, 6.5, 33], [228, 3, 45], 0.5]]) {
+        if (only.length && !only.includes(name)) continue;
+        await page.evaluate(warn => { const k = world.kit; k.starts = k.shifts.map(s => k.time - (warn === undefined ? s.warn + 5 : s.warn * warn)); arenaKit.apply(world); }, warn);   // the world holds under the view's cut: applied by hand
+        await page.evaluate(([from, look]) => storyCutscene.play({ id: 'view', shots: [{ time: 999, from, to: from, look }] }), [from, look]);
+        await page.waitForTimeout(700);
+        const f = await fps(page);
+        await shot(page, 'fire-' + name); console.log(`  fire-${name}: ${f.toFixed(0)} fps`);
       }
       await ctx.close();
     }

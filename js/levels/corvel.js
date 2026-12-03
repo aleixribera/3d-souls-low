@@ -208,7 +208,8 @@ const CORVEL = (() => {
           { time: 3, from: [19.5, 6.4, 27], to: [18.5, 6, 24], look: [17, 5.2, 15], lookTo: [17, 5.6, 16], line: 'Brute! Leave some for us!' },
         ] },
         // 07: the wharf. He has been waiting by your ship; the camera out over the open planking, never into a wall.
-        { id: 'cv-captain', trigger: [204, 212, 59, 65], shots: [
+        // He ends it with you off the stair's foot and facing him, so his fight opens on him, not the stair's wall (pass 237).
+        { id: 'cv-captain', trigger: [204, 212, 59, 65], then: { at: [219, 60], yaw: Math.atan2(226 - 219, 56 - 60) }, shots: [
           { time: 3, from: [212, 6.2, 46], to: [215, 5.4, 49], look: [226, 4.8, 56], lookTo: [226, 5.2, 56], line: 'Nice ship. I\'ll take her!' },
         ] },
         // 09: the one who was watching. At the foot of the harbour stair when he falls; Corvel's star is hers now.
