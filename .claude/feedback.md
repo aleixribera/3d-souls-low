@@ -123,3 +123,5 @@ took it (once taken).
 - 2026-12-03, Aleix, to the loop chat: "I am not going to be involved in the creation of the thing live, I will occasionally play the game myself at a random time, boot the story/boss rush, and if I find something I will tell you."
 
 - 2026-12-03, Aleix, on pass 224's young pirate and Captain Brann (`docs/story/world/00-player.png`, `01-captain.png`): "They look decent, make them less realistic if it helps with a better overall character, and make sure the weapons are right."
+
+- 2026-12-03, Aleix, on the weapon check: "When I say weapons, I mostly mean how they are held, how the character interacts with them, etc, not only about the sword model itself."
