@@ -28,10 +28,10 @@ const E = Math.PI / 2;
 // Each fight: its zone, where the player walks in (x, z, floor y, facing), the most seconds the bot gets.
 // Each fight: its zone, where the player walks in (x, z, floor y, facing), the most seconds the bot gets. Since pass 247
 // the island winds (js/levels/gull-rock.js): each is where the way comes into that fight's ground.
-const FIGHTS = [['gr-beach', 26, -11.5, 0, 2.32, 60], ['gr-village', 46, 7, 0, 0.5, 75], ['gr-headland', 81.2, 32, 4, 1.48, 75], ['gr-spar', 100.8, 15.1, 0, 2.52, 120]];
+const FIGHTS = [['gr-beach', 26, -11.5, 0, 2.32, 60], ['gr-village', 46, 7, 0, 0.5, 75], ['gr-headland', 78.4, 35.6, 4, 1.8, 75], ['gr-spar', 100.8, 15.1, 0, 2.52, 120]];
 // The way across, in the order a player walks it: [name, x, z, y] (the boat is added from the level: her helm).
 const WAY = [['Your hut', 4, 1, 0], ['Shore path', 19.8, -4.7, 0], ['The beach', 31, -14, 0], ['Dune track', 42, -3.2, 0], ['The village green', 50, 16, 0],
-  ['', 63.5, 21.4, 0], ['Cliff path', 73.5, 23.4, 1], ['', 78, 25.8, 2], ['', 80.2, 30, 3.5], ['The lookout', 89, 33, 4], ['Steps', 97.3, 19.4, 2], ['The slip', 106, 8, 0], ['', 118.2, 6.5, 0]];
+  ['', 63.5, 21.4, 0], ['Cliff path', 73.5, 23.4, 1], ['', 78, 25.8, 2], ['', 78.1, 30.6, 3], ['The lookout', 89, 33, 4], ['Steps', 97.3, 19.4, 2], ['The slip', 106, 8, 0], ['', 118.2, 6.5, 0]];
 
 (async () => {
   fs.mkdirSync(out, { recursive: true });
@@ -280,7 +280,7 @@ const WAY = [['Your hut', 4, 1, 0], ['Shore path', 19.8, -4.7, 0], ['The beach',
   // [name, x, z, floor y (the highest floor at or below it), facing, the fight already won behind it (its gate open, as a
   // player walking on finds it)]
   const PLACES = [['cove', 1, -0.5, 0, 1.75], ['shore', 15.5, -2.2, 0, 2.05], ['beach', 24.5, -10.2, 0, 2.2], ['dunes', 42.9, -6.5, 0, -0.1, 'gr-beach'],
-    ['village', 45.6, 6.2, 0, 0.55], ['climb', 72, 23, 1.5, 1.12, 'gr-village'], ['landing', 76.6, 25.2, 2.5, 0.75], ['lookout', 81.6, 32.6, 4, 1.45], ['steps', 94, 23.6, 4, 2.5, 'gr-headland'], ['slip', 101.5, 14.6, 0, 2.4]];
+    ['village', 45.6, 6.2, 0, 0.55], ['climb', 72, 23, 1.5, 1.12, 'gr-village'], ['landing', 76.6, 25, 2.2, 0.2], ['lookout', 78, 35.6, 4, 1.75], ['steps', 94, 23.6, 4, 2.5, 'gr-headland'], ['slip', 101.5, 14.6, 0, 2.4]];
   async function places() {
     for (const [view, phone, tag] of [[{ width: 1280, height: 720 }, false, ''], [{ width: 844, height: 390 }, true, '-phone']]) {
       console.log(`Gull Rock, each place${tag}`);

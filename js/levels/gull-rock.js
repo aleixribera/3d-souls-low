@@ -74,12 +74,12 @@ const GULL_ROCK = (() => {
   const VILLAGE = [[41, 5.5], [53, 3.5], [65, 9], [66.5, 20], [62, 29.5], [50, 32.5], [43.5, 29], [38.5, 15.5]];
   // The cliff path up from the green and the steps down to the slip: turned flights, each joined to its floors by a mouth
   // square to it 0.5 m in (a rail piece's length, js/terrain.js PIECE: no rail stub pokes past the join) (a floor within a step of the flight's there, so the join is walked across).
-  // The cliff path doglegs (pass 247, judged: one straight flight read as a chute): up north-east to a landing, then
-  // turning north up onto the headland.
-  const climb1 = piece([70, 21.8], 0.45, 7, 5), climb = piece(climb1.at(8.2), 1.05, 7.5, 5), steps = piece([92.83, 25.17], -0.9, 13, 5);
-  const LANDING = hull([climb1.at(6.5, -2.6), climb1.at(6.5, 2.6), climb.at(0.5, -2.6), climb.at(0.5, 2.6), climb1.at(8.6, -3.4)]);
-  const HEADLAND = [climb.at(7, -2.6), [89, 23.5], steps.at(0.5, -2.6), steps.at(0.5, 2.6), [97.5, 26], [102, 32], [97, 38.5],
-    [88.5, 41], [81.5, 37], climb.at(7, 2.6)];
+  // The cliff path doglegs (pass 247, judged twice: a gentle bend still read as a chute): up east-north-east to a landing,
+  // then turning hard left, north, up onto the headland.
+  const climb1 = piece([70, 21.8], 0.45, 7, 5), climb = piece(climb1.at(10.2, 1), 1.75, 7.5, 5), steps = piece([92.83, 25.17], -0.9, 13, 5);
+  const LANDING = hull([climb1.at(6.5, -2.6), climb1.at(6.5, 2.6), climb.at(0.5, -2.6), climb.at(0.5, 2.6), climb1.at(12.4, -2.4), climb1.at(10, -3.4)]);
+  const HEADLAND = [climb.at(7, -2.6), climb.at(7, -5.5), [89, 23.5], steps.at(0.5, -2.6), steps.at(0.5, 2.6), [97.5, 26], [102, 32], [97, 38.5],
+    [88.5, 41], [80.5, 38.5], [74, 37.5], climb.at(7, 2.6)];
   const SLIP = [steps.at(12.5, -2.6), [96, 10], [97, 2], [103, -3], [112, -3.5], [117.5, 3], [116, 10.5], [109.5, 15.5], steps.at(12.5, 2.6)];
   // ---- The way between them: overlapping pieces, each between two mouths, bending at every join ----
   const way = (...m) => hull(m.flatMap(([p, a, w]) => mouth(p, a, w)));
@@ -141,11 +141,11 @@ const GULL_ROCK = (() => {
       ...houseLine([43.5, 29], [38.5, 15.5], 6, [8, 6.4], [3.3, 3.8]),
       ...houseLine([96, 10], [97, 2], 5.5, [8], [3.6]),
     ].map(H => ({ ...H, y: 0 })),
-    // Every prop a thing someone was doing: your nets, well and crates at the cove; the beach's sea chest and fish rack, palms for cover; the green's drying rack,
+    // Every prop a thing someone was doing: your nets, well, crates and handcart at the cove; the beach's sea chest and fish rack, palms for cover; the green's drying rack,
     // its well off to one side, a fish stall and a cart, crates by the huts; the lookout's loot, stacked and dumped; nets, a cart, cargo and rope along
     // the slip's edges, its middle kept open for Hob.
     props: [
-      { kind: 'palm', x: 9, z: 4.5 }, { kind: 'rack', x: 10.6, z: -4.6, yaw: 0.6 }, { kind: 'crates', x: 7.6, z: 6.2, yaw: 0.15 }, { kind: 'well', x: -0.6, z: 3.4 }, { kind: 'palm', x: 27, z: -10 }, { kind: 'palm', x: 40.5, z: -19 }, { kind: 'palm', x: 24.5, z: -19.5 },
+      { kind: 'palm', x: 9, z: 4.5 }, { kind: 'rack', x: 10.6, z: -4.6, yaw: 0.6 }, { kind: 'crates', x: 7.6, z: 6.2, yaw: 0.15 }, { kind: 'well', x: -0.6, z: 3.4 }, { kind: 'crates', x: 6.4, z: -3.8, yaw: 0.4 }, { kind: 'cart', x: 8.4, z: 2.8, yaw: -0.7 }, { kind: 'palm', x: 27, z: -10 }, { kind: 'palm', x: 40.5, z: -19 }, { kind: 'palm', x: 24.5, z: -19.5 },
       { kind: 'crates', x: 31, z: -20.8, yaw: 0.35 }, { kind: 'rack', x: 35.4, z: -9.6, yaw: 0.25 },
       { kind: 'rack', x: 45.2, z: 11.6, yaw: -0.3 }, { kind: 'well', x: 55.5, z: 15.6, yaw: 0.5 }, { kind: 'stall', x: 56.6, z: 26, yaw: -2.6 },
       { kind: 'cart', x: 46.4, z: 25.4, yaw: 0.9 }, { kind: 'crates', x: 61.8, z: 11.4, yaw: 0.2 },
@@ -203,7 +203,7 @@ const GULL_ROCK = (() => {
         landOf(hull([...VILLAGE, ...LANE, ...HEADLAND]), 2, -0.05), landOf(hull([...HEADLAND, ...SLIP]), 1.5, -0.06),
         // the headland, its cliff faces flush with its rails, and the rock shouldering the path and the steps
         { outline: HEADLAND, top: 3.97, kind: 'rock' },
-        besideFlight(climb1, -4.6, 0, 7, 2.97), besideFlight(climb, -4.6, 0, 7.5, 4.97), besideFlight(steps, -4.6, 0, 8.7, 2.64), besideFlight(steps, 4.6, 0, 8.7, 2.64),
+        besideFlight(climb1, -4.6, 0, 7, 2.97), besideFlight(climb, -4.6, 0, 5, 4.97), besideFlight(steps, -4.6, 0, 8.7, 2.64), besideFlight(steps, 4.6, 0, 8.7, 2.64),
       ],
       decks: [{ room: 'jetty', piles: true, bollards: [[149, -1.6], [167, -1.6], [167, 1.6]].map(([x, z]) => JF(x, z)) }, { room: 'gangway', piles: false }],
       ships: [

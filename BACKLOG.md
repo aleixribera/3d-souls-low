@@ -16,9 +16,6 @@ run's blessings, Weekly and summons lines, the eyebrow labels, the run intro and
   (`ultraFx.drops`) drew nothing in a side strip (live, 300 of them): worth a look before blood relies on them.
 - Find (pass 237, 3/3 judges passed the new burning floors on `corvel-view-fire-*.jpg`): their one shared find, the flames are
   soft teardrop sprites with no ink or light bands, like stock particles beside the inked world; also no smoke over a patch.
-- Cut (pass 211): S3's grab and throw (a press to lift a prop and aim it); kick by touch stands in (`kickables`).
-- Cut (pass 211): S3's rooftops (fighting on raised ground in an arena); launch `pads` stand in.
-- Cut (pass 211): S3's swinging and climbing ropes; one-way `ropes` ridden on their own stand in.
 - Found (pass 217): in a level of rooms a kicked barrel stays inside its one room rect: it stops at the seam to the next open room and passes through solids inside it (the fountain). Collide it with the world's solids instead.
 - Stand-in (pass 217, S4): Corvel's set pieces are kit stand-ins: the house falling across the market and the bell tower are burning floors (`shifts` on a zone), the Brute walks out of the yard (no wall breaks), pitch jars are kicked barrels, no throw. The real ones when S3's polish comes.
 - Found (pass 226, S7): Story online is proven on the greybox; Corvel online still needs its zone `shifts` started by people
@@ -46,6 +43,8 @@ run's blessings, Weekly and summons lines, the eyebrow labels, the run intro and
 - Flaky: `abilities` Node check (`tests/abilities.cjs:572`, run 43632565109); `lobby-polish-browser` preset switch.
 
 ## Story
+- Open (pass 247, S4 Gull Rock, re-checks spent): the cliff path doglegs 75 degrees but still reads as a walled chute:
+  the kit draws a flight's wall tops as stacked steps and its inland side as a plain wall; wants a rock-face `wall` side.
 - Cut (pass 239): S4b's Bell Warden as the Hushfall monk, two passes (236, 239), judges round 4: look 0/3, weapon 1/3,
   island 0/3. The old bronze warden stays live. On `wip/pass-239`: the
   monk (`tools/blender/bell_monk.py`, `toon_rig.py`), a robe skinned to the legs (`skirt`), the `hush` element and
