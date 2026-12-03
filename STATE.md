@@ -5,13 +5,13 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 ## Now
 - Story track: S1-S3, S7 met; S4 under way, played from the title (Story > Begin: Gull Rock, then Corvel).
 - S4 done: island sketched, draft playable; Brann on an open wharf, foes with a `why` (234); floors burn (237);
-  kit any angle, Corvel's quay and road wind (241); Brann's giant model (243, v7.267.0); Corvel's hill re-sketched,
-  terrace off the line, two stairs (250, 3/3, v7.270.0);
+  kit any angle (241); Brann's giant model (243, v7.267.0);
   the young pirate (246), re-cut (253), to scale, lid to the foe (259, v7.282.0); crew re-sculpted (248, v7.273.0);
   Rat's sling; story curve in band (256); entrance, ambush, sail (252, 3/3, v7.275.0); old Story off,
   full play keys+touch (262, v7.280.0); darker (263, v7.281.0); foes harder, 4 heals (266, v7.283.0)
-- S4 left (Aleix's notes first): Corvel redrawn, 2 checkpoints (264);
-  Corvel: `story.twoCheckpoints` once at 2 (264); glitch sweep; Gull Rock dune, landing (BACKLOG);
+- Corvel redrawn whole, a harbour town (264, pass 1 of 2): 2 checkpoints, cameras fitted per arena; map
+  judges met; frames SQUARES 0/3, RESKIN 1/3 (middles, well square, wharf: BACKLOG).
+- S4 left (Aleix's notes first): Corvel pass 2; glitch sweep; Gull Rock dune, landing (BACKLOG);
   judges; popup. Then S5 waits on Aleix (no time limit).
 - S4b: Brann re-skinned (231, 3/3). Bell Warden monk cut (239, `wip/pass-239`, BACKLOG); bronze warden stays.
   Antlered Hunger (257, v7.278.0, 3/3). Big Bertil (261, v7.284.0; boss bar on a plate). 10 to go.
@@ -57,7 +57,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Story frame (207): `js/story-run.js`, `js/levels/story-greybox.js`; in-page `Story frame`, `tools/story-frame-check.cjs`;
   online (226): `story-together.cjs` in tests/ and tools/.
 - Arena kit (S3): `js/arena-kit.js`, rooms `js/levels/kit-*.js`; `tests/arena-kit*.cjs`, in-page `Arena kit`;
-  `tools/kit-clip.cjs`, `tools/kit-play.cjs`. Corvel (217, 229): in-page `Corvel`, `tools/corvel-{play,views,sketch}.cjs`.
+  `tools/kit-clip.cjs`, `tools/kit-play.cjs`. Corvel (217, 229): in-page `Corvel`, `tools/corvel-{play,views,plan}.cjs`.
 - The player seen through what covers them (pass 218): `js/player-xray.js`, `ANIM_SETTINGS.xray`; swing weight `swingCarry`;
   in-page `Player seen through`, `swing leans`; `tools/xray-check.cjs`. `bodyRadius` (219).
 - Mid-exchange fight frames (pass 187): `tools/scorecard-frames.cjs fights` (bot-driven, frozen on a clash); the
