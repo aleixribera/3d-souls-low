@@ -387,7 +387,13 @@
   @keyframes dryNudge { 50% { opacity: 1; } }
 
   /* Boss bar, top centre: fades and settles in, never blinks. Its slot is reserved, so the lines below never move. */
-  #eBars { text-align: center; transition: opacity 0.45s, transform 0.45s; position: relative; min-height: 50px; }
+  #eBars { text-align: center; transition: opacity 0.45s, transform 0.45s; position: relative; min-height: 50px; isolation: isolate; }
+  /* (pass 261) A dark plate behind the name and the bar, opaque where they sit: a big boss up close (the Hunger's antlers
+     and hats) never shows through them. Feathered at the ends only, so it reads as the bar's backing, not a box. */
+  #eBars::before { content: ''; position: absolute; z-index: -1; pointer-events: none; inset: -6px -56px -8px;
+    background-color: #0a0807eb; border-block: 1px solid #c9a85e40;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent); }
   #eBars.hidden { opacity: 0; transform: translateY(-8px); visibility: hidden; transition: opacity 0.35s, transform 0.35s, visibility 0s 0.35s; }
   #eName { font-size: 16px; letter-spacing: 4px; color: var(--ink); text-shadow: 0 0 3px #000, 0 0 10px #000; margin-bottom: 6px;
     font-variant: small-caps; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
