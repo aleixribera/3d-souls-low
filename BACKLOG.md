@@ -7,6 +7,10 @@ them (`git show 88f1abd:BACKLOG.md`). Promoted into the 2026-12-03 plan (R2-R4):
 run's blessings, Weekly and summons lines, the eyebrow labels, the run intro and the area marks' colour.
 
 ## Combat and online (bugs and finds)
+- Open (pass 246, the young pirate, shipped after 2 gap re-checks; `docs/scorecard/now/pirate-*`, game camera): his
+  coat reads fitted, not his dad's (wider shoulders, baggier sleeves); the pot-lid and the cutlass hidden behind him
+  in idle and the parry, which reads as a hunch; his face dark under the brim; the hat short of the card's size.
+  `tools/edge-lead.cjs` skips roll attacks.
 - Find (pass 231, its six judges): Brann's sea leans on one cyan ring and foam; they asked for harbour objects (an anchor on a
   chain, a rolling wave crest, wet patches that stay like his fires) and a second hook pull. The opaque drop streaks
   (`ultraFx.drops`) drew nothing in a side strip (live, 300 of them): worth a look before blood relies on them.
@@ -23,11 +27,8 @@ run's blessings, Weekly and summons lines, the eyebrow labels, the run intro and
 - Find (pass 211, fresh readers of the kit clips): spikes strike a player with no flinch (`loseHp`, not a hit); barrels and rope
   posts can stand in front of the camera; barrels drawn without interpolation; kit blows give no damage credit online.
 
-- Find (pass 197, the Cut of pass 188 tried again): a body drive under every player swing (wind-up coil, strike lunge
-  from the ankles) showed on close strips but not to the panel: Feel 2 from all 5, 15 of 15 spotted; dropped, not
-  shipped. Giveaway (4 of 5): at the game's camera the player reads as a small brown cloaked blob with no readable
-  limbs or pose, and no motion blur. Pass 202 took the read at distance (colour, size) and per-attack hit marks; still
-  open: a lean and follow-through in the swings, motion blur.
+- Find (pass 197): a body drive under every player swing showed on close strips, not to the panel (Feel 2 from
+  all 5). Pass 202 took the read at distance; still open: motion blur in the swings.
 - Other games' names left in code after pass 176 (PLAN Now 3 cleared Godfrey, Godrick, Radagon, Maliketh, Crucible,
   Elden): Margit (26 lines), Malenia (10), Destined Death and `destined` (36, an opt-in nobody uses since pass 176, as
   is `sphere`), Black Blade (`js/blackblade.js`), Tarnished, Mohg, Morgott, Erdtree, Leyndell; mostly comments and old
