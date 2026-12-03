@@ -1,0 +1,521 @@
+{
+  "project": "combat-arena-3d",
+  "date": "2026-12-03b",
+  "commit": "d705ecc4",
+  "dirty": true,
+  "findings": [
+    {
+      "id": "F01",
+      "screen": "more",
+      "viewport": "phone",
+      "rule": "NEW",
+      "severity": "high",
+      "lenses": [
+        "hierarchy",
+        "hud",
+        "rules"
+      ],
+      "title": "Description plate is drawn on top of the Controls and Changelog rows",
+      "detail": "NEW: a description plate must never cover menu rows; it belongs in free space after the list. On phone the dark plate for the focused item sits at a fixed height across the list, so 'Changelog' is printed over the description's second line and the bottom of 'Controls' is cut, and neither the row nor the sentence can be read. On title@phone the same plate butts into the 'More' row (plate top ~257, 'More' text bottom 261, its button runs to 266).",
+      "fix": "Lay the description out in flow after the last row (or in the right half of the screen on phone landscape), never absolutely positioned over the list; if it can't fit, drop it on phone.",
+      "evidence": "more@phone.dom.json: description 'Watch a fight, then learn the moves against a sparring partner.' at [42,272,287,39]; 'Changelog' at [48,289,136,35] and its button [32,283,360,48]; 'Controls' button [32,231,360,48] ends at 279. Screenshot shows 'Changelog' over the garbled second line 'sparring partner.' · more@phone.dom.json: description [42,272,287,39] overlaps Controls text [48,237,108,35] and Changelog text [48,289,136,35] (Changelog control [32,283,360,48]); in the screenshot the second line of 'Watch a fight, then learn the moves against a sparring partner.' is hidden under 'Changelog'. title@phone: description [42,262,336,39] directly under More [32,226,68,35]. · more@phone.dom.json: plate text [42,272,287,39]; Controls button [32,231,360,48], Changelog button [32,283,360,48], Changelog text [48,289,136,35] overlap the plate. Screenshot shows 'Changelog' over 'sparring partner'. title@phone: plate [42,262,336,39] vs More button [15,222,360,44].",
+      "box": [
+        32,
+        231,
+        360,
+        93
+      ],
+      "alsoNoted": [
+        "hud: The focused item's description box is drawn over the Controls and Changelog rows",
+        "rules: Item description plate sits on top of 'Controls' and 'Changelog'"
+      ]
+    },
+    {
+      "id": "F02",
+      "screen": "more",
+      "viewport": "phone",
+      "rule": "NEW",
+      "severity": "high",
+      "lenses": [
+        "accessibility",
+        "first-time"
+      ],
+      "title": "Description plate covers the Controls and Changelog rows on phone",
+      "detail": "At 844x390 the ink description plate is drawn on top of the menu list: \"Changelog\" sits over the plate text and the plate cuts through \"Controls\", so both the rows and the description become unreadable and the rows are partly untappable.",
+      "fix": "On short landscape viewports place the description in flow below the list (or beside it, right of x 400) instead of at a fixed bottom offset, or drop it on phone; reserve its height so it never overlaps a row.",
+      "evidence": "Plate text box 42,272,287,39 overlaps Controls (button 32,231,360,48) and Changelog (button 32,283,360,48); screenshot shows \"sparring partner\" hidden under \"Changelog\". contrast.md: Changelog p10 1. · more@phone.png: the black box (text [42,272,287,39]) sits on top of the Changelog button [32,283,360,48]; 'sparring partner' is hidden behind 'Changelog'.",
+      "box": [
+        32,
+        267,
+        360,
+        51
+      ],
+      "alsoNoted": [
+        "first-time: Tutorial description box covers the Changelog row on phone"
+      ]
+    },
+    {
+      "id": "F03",
+      "screen": "rush-lobby",
+      "viewport": "phone",
+      "rule": "MENU-02",
+      "severity": "high",
+      "lenses": [
+        "first-time"
+      ],
+      "title": "On phone the lobby runs off the bottom: no Back in view and More is cut in half",
+      "detail": "The lobby is taller than the 390 px phone screen. A new player sees Start and half of More, with no Back and no hint that the page scrolls. The only way out of the lobby is hidden below the fold.",
+      "fix": "Fit the lobby to 390 px: drop the duplicate 'Boss Rush' heading on phone, shorten the mode description to one line, and pin the Back bar to the bottom of the viewport as on the other phone screens.",
+      "evidence": "rush-lobby@phone.dom.json: More button box [64,358,310,48] ends at 406 px on a 390 px viewport; no Back control in the sampled controls. Back only appears in rush-more@phone after the page has scrolled (title at y=-18).",
+      "box": [
+        64,
+        266,
+        310,
+        124
+      ]
+    },
+    {
+      "id": "F04",
+      "screen": "rush-lobby",
+      "viewport": "phone",
+      "rule": "HUD-03",
+      "severity": "high",
+      "lenses": [
+        "hud"
+      ],
+      "title": "The lobby overflows the phone screen: More is cut in half and Back is off-screen",
+      "detail": "The lobby column is taller than the 390 px viewport, so the More button is cut by the bottom edge, the Party panel runs off the bottom, and the footer Back control is not on screen at all. Opening More then scrolls the page by about 92 px, cutting the 'Boss Rush' heading and hiding the ping chip.",
+      "fix": "Fit the phone lobby in 390 px: drop the duplicate 'Boss Rush' page heading (the mode selector already names it) or put the description beside the selector, shrink row heights to 44 px, and keep the footer Back bar fixed inside the viewport.",
+      "evidence": "rush-lobby@phone.dom.json: More control [64,358,310,48] ends at y=406 > 390; the Party panel text ends at y=376 with the panel cut by the screen edge; no 'Back' text in the DOM sample. rush-more@phone.dom.json: Mode label and 'Boss Rush' at y=-18/-14 (page scrolled), Back appears at [64,352].",
+      "box": [
+        64,
+        304,
+        650,
+        86
+      ]
+    },
+    {
+      "id": "F05",
+      "screen": "rush-lobby",
+      "viewport": "phone",
+      "rule": "MENU-02",
+      "severity": "high",
+      "lenses": [
+        "accessibility",
+        "hierarchy",
+        "rules"
+      ],
+      "title": "Phone lobby overflows: More is cut off and there is no Back control on screen",
+      "detail": "At 390 px tall the lobby column runs past the bottom edge: the More row is clipped and the bottom bar with Back is gone, so a touch player has no visible way out of the lobby and a half-hidden option.",
+      "fix": "Fit the phone lobby in 390 px: drop the duplicate mode heading or the summary plate on phone, tighten row spacing, and keep the bottom bar with Back fixed and visible.",
+      "evidence": "rush-lobby@phone.dom.json: More button box 64,358,310,48 ends at y 406 > viewport 390; controls list has no Back (title, More, Story phone shots all have Back at 22,340,56,44). Screenshot shows \"More\" sliced at the bottom edge. · rush-lobby@phone.dom.json: 'More' button [64,358,310,48] ends at 406 > 390; no 'Back' text in the DOM sample (rush-more@phone, scrolled, shows it at [64,352,36,21] and the page offset with 'Mode' at y -18). · rush-lobby@phone.dom.json controls: More [64,358,310,48] ends at y 406 > 390; no Back control in the sample (more@phone and story-menu@phone have Back at [22,340,56,44]). Screenshot shows 'More' half cut and no bottom bar.",
+      "box": [
+        64,
+        358,
+        310,
+        32
+      ],
+      "alsoNoted": [
+        "hierarchy: Lobby overflows the phone screen: More is cut off and Back is out of view",
+        "rules: Lobby on phone has no visible Back, and 'More' is cut off at the bottom"
+      ]
+    },
+    {
+      "id": "F06",
+      "screen": "rush-more",
+      "viewport": "desktop",
+      "rule": "COL-01",
+      "severity": "high",
+      "lenses": [
+        "accessibility",
+        "hierarchy",
+        "rules"
+      ],
+      "title": "Selected row in the lobby More sheet is white text on the yellow slab",
+      "detail": "The focused row keeps its white label (with ink shadow) on the sun-yellow selection slab, so the one item the player must read is the least legible. Every other menu draws the selected label in ink on yellow. Same on phone.",
+      "fix": "Give .ui-row.pad-selected inside the lobby More sheet the same ink label colour (#1a1210, no white shadow) the title and More menus use on the yellow slab.",
+      "evidence": "contrast.md: \"Tutorial\" 26px bold, colour [255,255,255] on the slab, p50 1.64 / p10 1.64, need 3:1, fail (desktop box 795,472,102,35; phone 257,129,102,35, also 1.64 fail). Title and More menus' selected labels are [26,18,16] ink. · DOM: 'Tutorial' colour [255,255,255] on the yellow slab; contrast.md measures 1.64:1 (needs 3:1), p50 and p10 both 1.64. On title@desktop the selected 'Boss Rush' is [26,18,16] ink, and on more@desktop the selected 'Tutorial' is [26,18,16]. · contrast.md: rush-more@desktop 'Tutorial' 26 b, declared/p50/p10 1.64 (needs 3) = fail; rush-more@phone same 1.64 fail. DOM colour [255,255,255] vs [26,18,16] for focused rows elsewhere.",
+      "box": [
+        779,
+        466,
+        358,
+        48
+      ],
+      "alsoNoted": [
+        "hierarchy: Focused item in the Boss Rush More sheet is white text on the sun-yellow slab",
+        "rules: Focused 'Tutorial' in the lobby More sheet is white text on the sun-yellow slab"
+      ]
+    },
+    {
+      "id": "F07",
+      "screen": "title",
+      "viewport": "desktop",
+      "rule": "ONB-01",
+      "severity": "medium",
+      "lenses": [
+        "first-time",
+        "hierarchy"
+      ],
+      "title": "The Tutorial is buried in More while the hardest mode is the default",
+      "detail": "A first-timer lands with focus on Boss Rush and presses Enter, straight into boss fights without knowing a single control. Nothing on the title screen says a Tutorial exists; it is the first item inside More, a label that promises nothing.",
+      "fix": "On a first launch (no save), put Tutorial on the title menu (or focus it first); move it back into More once it has been played.",
+      "evidence": "title@desktop.png: menu is Boss Rush (focused, yellow plate), Story, Practice, More. Tutorial only appears in more@desktop at [62,636,440,48]. · title@desktop: selected 'Boss Rush' button [45,582,440,70]; description [78,913,384,44] directly below 'More' [47,806,440,70]. more@desktop: selected 'Tutorial' [62,636,440,48]; description [78,931,328,44] under 'Changelog' [64,846,440,48].",
+      "box": [
+        45,
+        582,
+        440,
+        294
+      ],
+      "alsoNoted": [
+        "hierarchy: Item description sits under the last row, not next to the item it describes"
+      ]
+    },
+    {
+      "id": "F08",
+      "screen": "title",
+      "viewport": "desktop",
+      "rule": "ONB-02",
+      "severity": "medium",
+      "lenses": [
+        "first-time"
+      ],
+      "title": "Nothing on the title says which mode plays with friends",
+      "detail": "The game is played with friends, but the Boss Rush description reads as a solo mode ('until you fall'), and Story and Practice give no hint either way. A player who came to join friends has to guess, and only learns in the lobby that Boss Rush is shared ('until everyone falls').",
+      "fix": "Make the title description of Boss Rush say it is the mode with friends, e.g. 'Boss after boss with your friends, faster every fight.'",
+      "evidence": "title@desktop.dom.json: 'Boss after boss until you fall, faster every fight. Every 5th is a stronger, Crowned boss.' vs rush-lobby: 'Boss after boss until everyone falls...' and 'Friends who choose Boss Rush join you here.'",
+      "box": [
+        64,
+        904,
+        440,
+        62
+      ]
+    },
+    {
+      "id": "F09",
+      "screen": "title",
+      "viewport": "phone",
+      "rule": "HUD-03",
+      "severity": "medium",
+      "lenses": [
+        "hud",
+        "rules"
+      ],
+      "title": "Phone title, More and Story menus hug the left edge, inside the landscape notch area",
+      "detail": "In landscape the notch and rounded corners sit on the left or right edge, and the safe inset is about 47 px. These menus put their selection slabs at 13-25 px and their text at 30-32 px, so on a notched phone the start of each label and the yellow slab can be clipped. The phone lobby already uses x=64, so the phone screens are inconsistent too.",
+      "fix": "Pad the menu column with max(48px, env(safe-area-inset-left)) on the left (and the right equivalent), using the same inset on every phone screen.",
+      "evidence": "title@phone.dom.json: Boss Rush control [13,76,360,44], labels at x=30-32, title 'Combat Arena 3D' at x=32. more@phone: Tutorial control [30,73,...], Back control [22,340,56,44]. story-menu@phone: Begin slab starts at about x=25 (50 px in the 2x shot). rush-lobby@phone: controls at x=64. · title@phone.dom.json: 'Combat Arena 3D' [32,14,290,46], 'Boss Rush' button [13,76,360,44]; more@phone 'More' [32,16,72,37], Back [22,340,56,44]. · title@phone controls: Boss Rush [13,76,360,44] ends 120, Story starts 126; more@phone Tutorial ends 121, Abilities starts 127; rush-lobby@phone Abilities ends 352, More starts 358.",
+      "box": [
+        13,
+        14,
+        362,
+        252
+      ],
+      "alsoNoted": [
+        "rules: Phone menus put text and controls inside the landscape notch inset",
+        "rules: Stacked phone menu buttons are only 6 px apart"
+      ]
+    },
+    {
+      "id": "F10",
+      "screen": "title",
+      "viewport": "phone",
+      "rule": "NEW",
+      "severity": "medium",
+      "lenses": [
+        "accessibility"
+      ],
+      "title": "Description plate overlaps the bottom of the More row on the phone title",
+      "detail": "The plate starts above the end of the More button, so its top edge clips the label's descender area and steals the lower part of the touch target.",
+      "fix": "Add at least 8 px of space between the last menu row and the plate (start it at y >= 274), or move the plate to the right column on landscape phones.",
+      "evidence": "More button box 15,222,360,44 (ends y 266) and label 32,226,68,35 (ends y 261); plate text box 42,262,336,39 with its plate starting about y 257.",
+      "box": [
+        32,
+        257,
+        360,
+        50
+      ]
+    },
+    {
+      "id": "F11",
+      "screen": "story-menu",
+      "viewport": "desktop",
+      "rule": "ONB-02",
+      "severity": "medium",
+      "lenses": [
+        "first-time"
+      ],
+      "title": "Story offers only 'Begin' with no word on what it is",
+      "detail": "Every other mode has a description, but the Story screen is a title and one button. A first-timer does not know whether it is solo, how long it is, or whether Begin starts over a saved game.",
+      "fix": "Add the same dark description plate above Begin with one line saying what the Story is (solo, chapters, where you left off), as the title and lobby do for Boss Rush.",
+      "evidence": "story-menu@desktop.dom.json: only 'Story', 'Begin' [62,900,440,68] and the hint bar; no description run.",
+      "box": [
+        62,
+        900,
+        440,
+        68
+      ]
+    },
+    {
+      "id": "F12",
+      "screen": "rush-lobby",
+      "viewport": "desktop",
+      "rule": "ONB-03",
+      "severity": "medium",
+      "lenses": [
+        "first-time",
+        "hierarchy"
+      ],
+      "title": "The mode switcher does not look like a choice",
+      "detail": "The mode row reads as a second 'Boss Rush' heading under the 'Boss Rush' title. Its tiny ‹ › arrows sit far to the right and the 'Mode' label is not drawn, so a new player won't find the Weekly Run.",
+      "fix": "Draw the row as a selector: a visible plate with large ‹ › at both ends of the label, and show the label 'Mode' or the number of modes (1/2). Retitle the screen so it doesn't repeat the mode name, e.g. 'Lobby'.",
+      "evidence": "rush-lobby@desktop.png: 'Boss Rush' title at [64,49] and 'Boss Rush' mode row at [83,647] with ‹ › at [403,652,44,35], small and faint; DOM has a 'Mode' text run at [63,645] that is not visible in the shot. · Picker button [64,645,400,50]; value text ends at x 252, '‹ ›' at [403,652,44,35]; contrast.md p10 1.93 desktop, p50 1.22 / p10 1.12 on phone ('‹ ›' [313,78,44,35]). No backing plate unlike the description and Party panels.",
+      "box": [
+        64,
+        645,
+        400,
+        50
+      ],
+      "alsoNoted": [
+        "hierarchy: Mode picker does not read as a control: arrows float far from the value over the scene"
+      ]
+    },
+    {
+      "id": "F13",
+      "screen": "rush-lobby",
+      "viewport": "desktop",
+      "rule": "MENU-04",
+      "severity": "medium",
+      "lenses": [
+        "accessibility"
+      ],
+      "title": "Focus on Start is only a thin white ring around an always-yellow button",
+      "detail": "Start is yellow whether focused or not, and yellow is the focus slab on every other menu; focus here is marked only by a few-pixel white outline that disappears against pale sand, sails and sky. When focus moves to Abilities a second yellow slab appears beside the yellow Start, so it is ambiguous which one is focused.",
+      "fix": "Mark focus on the primary with something stronger than the outline: an ink-dark fill with yellow label, or a thick ink frame plus offset shadow, and give unfocused Start a calmer state so only one item looks selected.",
+      "evidence": "Start cls \"ui-primary pad-selected\" (focused) vs \"ui-primary\" in rush-more (unfocused) both render yellow fill; the focused difference is the ~4 px white outline around box 62,792,400,68. Story menu Begin uses the same treatment.",
+      "box": [
+        62,
+        792,
+        400,
+        68
+      ]
+    },
+    {
+      "id": "F14",
+      "screen": "rush-lobby",
+      "viewport": "phone",
+      "rule": "TYP-06",
+      "severity": "medium",
+      "lenses": [
+        "hierarchy",
+        "rules"
+      ],
+      "title": "'Boss Rush' is said twice in the first 120 px, as two near-identical headings",
+      "detail": "The screen title 'Boss Rush' (32 px) and the mode picker value 'Boss Rush' (26 px) stack directly under each other in the same heavy outlined white style, so the phone shows two titles and the picker reads as a repeated heading instead of a choice. On desktop the two are farther apart but still the same style, and 'Boss Rush' appears a third and fourth time in the description and the Party note.",
+      "fix": "Name the screen by what it is (e.g. 'Lobby' or the crew/party name) or drop the screen title and let the mode picker be the heading; style the picker value as a control on its own plate rather than as a title.",
+      "evidence": "rush-lobby@phone.dom.json: title 'Boss Rush' [64,16,156,43] 32px/900; picker 'Boss Rush' [83,78,129,35] 26px/900, both white. Also 'Friends who choose Boss Rush join you here.' and 'Boss after boss…'. · rush-lobby@phone.dom.json: h1 'Boss Rush' [64,16,156,43] 32 px 900; mode 'Boss Rush' [83,78,129,35] 26 px 900; 'Friends who choose Boss Rush join you here.' [443,332,253,44].",
+      "box": [
+        64,
+        16,
+        310,
+        102
+      ],
+      "alsoNoted": [
+        "rules: 'Boss Rush' is said twice, as the screen title and as the mode picker value"
+      ]
+    },
+    {
+      "id": "F15",
+      "screen": "rush-lobby",
+      "viewport": "phone",
+      "rule": "COL-01",
+      "severity": "medium",
+      "lenses": [
+        "accessibility"
+      ],
+      "title": "Mode-switch chevrons almost vanish against the pale sky",
+      "detail": "The only sign that the mode row can be changed is a pair of thin white chevrons over the bright sail and cloud; on phone they barely read, so the Weekly Run is easy to miss. On desktop they are also faint (p10 1.93).",
+      "fix": "Draw the chevrons as solid ink-plate keycap arrows (dark fill, white glyph, 2 px ink outline) of at least 24 px, matching the ink plates used for descriptions.",
+      "evidence": "contrast.md: \"‹ ›\" 26px, p50 1.22 / p10 1.12 on phone (box 313,78,44,35); desktop p50 3.59 / p10 1.93 (box 403,652,44,35). Glyphs render about 10 px wide in the screenshot.",
+      "box": [
+        313,
+        78,
+        44,
+        35
+      ]
+    },
+    {
+      "id": "F16",
+      "screen": "rush-more",
+      "viewport": "desktop",
+      "rule": "ONB-03",
+      "severity": "medium",
+      "lenses": [
+        "first-time"
+      ],
+      "title": "'Play in private' is unexplained and hidden in More",
+      "detail": "The lobby never says whether it is open to others, and the sheet offers 'Play in private' with no description, unlike the title's More, which describes each item. A new player can't tell who can join or what pressing it changes for the friends already waiting.",
+      "fix": "Show the party's state in the Party panel (Open / Private) and give 'Play in private' the same one-line description the title's More gives its items, saying who can join after it.",
+      "evidence": "rush-more@desktop.png: list Tutorial, Controls, Options, Play in private [781,618,358,48], no description line; the Party panel shows '1 / 16' and 'Friends who choose Boss Rush join you here.' with no open/private state.",
+      "box": [
+        781,
+        618,
+        358,
+        48
+      ]
+    },
+    {
+      "id": "F17",
+      "screen": "title",
+      "viewport": "desktop",
+      "rule": "ONB-03",
+      "severity": "low",
+      "lenses": [
+        "first-time"
+      ],
+      "title": "'Crowned boss' is jargon on the first screen",
+      "detail": "The capitalised 'Crowned' reads as a game term the player is expected to know. 'A stronger boss' already says what matters.",
+      "fix": "Write 'Every 5th boss is stronger.' and introduce the Crowned name in play, when the first one appears.",
+      "evidence": "title@desktop.dom.json: '...Every 5th is a stronger, Crowned boss.' [78,913,384,44]; the same line repeats in the lobby.",
+      "box": [
+        78,
+        913,
+        384,
+        44
+      ]
+    },
+    {
+      "id": "F18",
+      "screen": "title",
+      "viewport": "desktop",
+      "rule": "TYP-01",
+      "severity": "low",
+      "lenses": [
+        "accessibility",
+        "hierarchy",
+        "hud",
+        "rules"
+      ],
+      "title": "Keycap glyphs in the bottom hint bar are 12 px at 1920x1080",
+      "detail": "The key names players need to learn the controls (arrows, Enter, Esc) are the smallest text in the menus, and the arrow glyph is hard to make out from couch distance. Same bar on every desktop screen.",
+      "fix": "Raise .ui-key to 14 px with matching keycap padding and set the hint labels to 14 px everywhere.",
+      "evidence": "contrast.md: \"↑ ↓\" 12px (box 71,1048,15,16), \"Enter\" 12px, \"Esc\" 12px on More/Story/lobby; labels \"Move\"/\"Select\" 13px on title (14px elsewhere). Size warn on every desktop shot. · title@desktop: 'Move' [101,1047,32,17] and 'Select' [201,1047,34,17] at 13px/400 colour [170,164,147], beside 'v7.255.0'. more@desktop / story-menu@desktop / rush-lobby@desktop: 'Move' [1714,1038,36,19] and 'Select' [1818,1038,38,19] at 14px/600 colour [240,235,226]. · title@desktop: '↑ ↓ Move', 'Enter Select' at x=71-235, y=1047. more, story-menu, rush-lobby@desktop: '↑ ↓' at x=1685, 'Enter' at x=1775, 'Select' ending x=1856; Esc Back at x=54-151. · title@desktop.dom.json: 'Move' [101,1047,32,17] 13 px, 'Select' [201,1047,34,17] 13 px, 'v7.255.0' [253,1047,47,17] 13 px; rush-lobby@desktop '7 ms' [1817,80,29,17] 13 px.",
+      "box": [
+        64,
+        1040,
+        240,
+        30
+      ],
+      "alsoNoted": [
+        "hierarchy: Title screen's key hints use a different place and style from every other screen",
+        "hud: The Move / Select input hints switch sides between the title and every other menu",
+        "rules: Title hint bar labels and version are 13 px, mixed-case"
+      ]
+    },
+    {
+      "id": "F19",
+      "screen": "title",
+      "viewport": "phone",
+      "rule": "NEW",
+      "severity": "low",
+      "lenses": [
+        "first-time"
+      ],
+      "title": "Description plate touches the More button on phone",
+      "detail": "The description box starts right at the bottom of 'More', so 'More' looks like the heading of the description rather than a fourth button.",
+      "fix": "Leave at least 12 px between the last menu row and the description plate on phone, or place the plate to the right of the list.",
+      "evidence": "title@phone.dom.json: More text [32,226,68,35] ends at 261 px; description plate starts at about 257 px (text at [42,262]).",
+      "box": [
+        15,
+        222,
+        380,
+        80
+      ]
+    },
+    {
+      "id": "F20",
+      "screen": "more",
+      "viewport": "phone",
+      "rule": "TYP-02",
+      "severity": "low",
+      "lenses": [
+        "hierarchy"
+      ],
+      "title": "Screen title is barely bigger than the menu rows on phone",
+      "detail": "'More' (28 px) and the rows (26 px) share weight, colour and outline, so the title reads as one more row rather than the screen's name. Same in the Boss Rush More sheet on both viewports (heading 28 px over 26 px rows) and story-menu@phone (title 28 px).",
+      "fix": "Open a clear step between title and rows (e.g. title 36-40 px on phone, rows 22-24 px), or set the rows a weight lighter, so the title wins by size alone.",
+      "evidence": "more@phone.dom.json: 'More' [32,16,72,37] 28px/900 white; 'Abilities' etc 26px/900 white. rush-more: sheet 'More' [781,415,73,37] 28px vs rows 26px.",
+      "box": [
+        32,
+        16,
+        72,
+        37
+      ]
+    },
+    {
+      "id": "F21",
+      "screen": "rush-lobby",
+      "viewport": "desktop",
+      "rule": "TYP-01",
+      "severity": "low",
+      "lenses": [
+        "accessibility",
+        "first-time",
+        "hud"
+      ],
+      "title": "Connection readout is 13 px and its quality is carried by the dot colour",
+      "detail": "The ping chip is below the 14 px floor and the green square is the only cue of connection quality besides the raw number.",
+      "fix": "Set the chip to 14-15 px and pair the colour dot with a shape or word for bad states (e.g. a warning glyph or \"Lag\") so it does not rely on colour.",
+      "evidence": "\"7 ms\" 13px bold, box 1817,80,29,17 (contrast.md size warn; phone \"1 ms\" 13px too). · rush-lobby@desktop.png: chip at top right, text '7 ms' [1817,80,29,17]; phone shows '1 ms' [741,39,29,17]. · rush-lobby@desktop.dom.json: '7 ms' [1817,80,29,17], the only text in the chip; rush-lobby@phone: '1 ms' [741,39,29,17].",
+      "box": [
+        1792,
+        76,
+        64,
+        26
+      ],
+      "alsoNoted": [
+        "first-time: Unlabelled '7 ms' chip in the corner",
+        "hud: The connection chip is a bare '7 ms' with no word saying what it measures"
+      ]
+    },
+    {
+      "id": "F22",
+      "screen": "rush-lobby",
+      "viewport": "desktop",
+      "rule": "TYP-02",
+      "severity": "low",
+      "lenses": [
+        "rules"
+      ],
+      "title": "Lobby uses ten font sizes, five of them within 1 px of each other",
+      "detail": "Sizes 12, 13, 14, 15, 16 sit side by side (key caps, ping, Leader tag, party count, description, Back), so labels and body text don't separate into clear steps. rush-more@desktop adds a 28 px step for eleven sizes.",
+      "fix": "Collapse to about five steps, e.g. 14 (labels, counts, ping), 16 (body), 19-20 (row values), 26 (menu items), 40 (title); key caps stay at the label size.",
+      "evidence": "contrast.md font sizes, rush-lobby@desktop: 12, 13, 14, 15, 16, 19, 22.5, 26, 34, 40; rush-more@desktop: 12, 13, 14, 15, 16, 19, 22.5, 26, 28, 34, 40.",
+      "box": [
+        533,
+        810,
+        298,
+        145
+      ]
+    },
+    {
+      "id": "F23",
+      "screen": "rush-lobby",
+      "viewport": "desktop",
+      "rule": "TYP-03",
+      "severity": "low",
+      "lenses": [
+        "rules"
+      ],
+      "title": "Party count '1 / 16' uses proportional digits",
+      "detail": "The party count changes as friends join and leave, but it is set without tabular figures, so it will shift sideways in its right-aligned slot. Same on phone.",
+      "fix": "Add font-variant-numeric: tabular-nums to the party count.",
+      "evidence": "rush-lobby@desktop.dom.json: '1 / 16' [790,822,41,20] tabular: false (the ping chip right next to it has tabular: true).",
+      "box": [
+        790,
+        822,
+        41,
+        20
+      ]
+    }
+  ]
+}

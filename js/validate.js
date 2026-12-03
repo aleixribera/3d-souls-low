@@ -979,13 +979,18 @@ function validateData({ visual = true } = {}) {
     if ('edge' in W) need(W.edge && tri3(W.edge.size) && tri3(W.edge.at), `Weapon "${id}": edge needs size [w, h, d] and at [x, y, z].`);
   }
   if (PLAYER_DEF.look.model) need(PLAYER_DEF.look.model in MODEL_DEFS, `Player: unknown model "${PLAYER_DEF.look.model}".`);
+  need(Number.isFinite(CONFIG.VISUALS.lobbyScene.bloomThreshold) && CONFIG.VISUALS.lobbyScene.bloomThreshold > 0, 'CONFIG.VISUALS.lobbyScene.bloomThreshold must be a positive number.');
   // The menus' scenes (PLAN S2b, js/data/menu-scenes.js): every piece a prop with a look, the party's slots and camera.
   if (typeof MENU_SCENES !== 'undefined') for (const [name, S] of Object.entries(MENU_SCENES)) {
     const tag = `Menu scene "${name}"`, num = v => typeof v === 'number' && Number.isFinite(v);
     need(S && Array.isArray(S.pieces) && S.pieces.length, `${tag}: pieces must be a list of props.`);
     for (const P of S && Array.isArray(S.pieces) ? S.pieces : []) {
       need(P && typeof P.prop === 'string' && (!visual || (typeof PROP_LOOKS !== 'undefined' && P.prop in PROP_LOOKS)), `${tag}: unknown prop "${P && P.prop}".`);
-      for (const k of ['x', 'y', 'z', 'yaw', 'scale']) if (P && k in P) need(num(P[k]), `${tag} piece "${P.prop}": ${k} must be a number.`);
+      for (const k of ['x', 'y', 'z', 'yaw', 'scale', 'size', 'length', 'w', 'd', 'eaves', 'seed']) if (P && k in P) need(num(P[k]), `${tag} piece "${P.prop}": ${k} must be a number.`);
+      const quads = (L, n) => L === undefined || (Array.isArray(L) && L.length <= n && L.every(q => Array.isArray(q) && q.length === 4 && q.every(num)));
+      if (P) need(quads(P.hulls, 2) && quads(P.boxes, 4), `${tag} piece "${P.prop}": hulls (up to 2) and boxes (up to 4) must be [x, z, half x, half z].`);
+      if (P && 'at' in P) need(Array.isArray(P.at) && P.at.every(c => Array.isArray(c) && c.length === 5 && c.every(num)), `${tag} piece "${P.prop}": at must be a list of [x, y, z, width, seed].`);
+      if (P && 'ridge' in P) need(P.ridge === 'x' || P.ridge === 'z', `${tag} piece "${P.prop}": ridge must be 'x' or 'z'.`);
     }
     const p = S && S.party, C = S && S.camera;
     need(p && Array.isArray(p.at) && p.at.length === 2 && p.at.every(num) && num(p.floor) && num(p.facing) && num(p.turn), `${tag}: party needs at [x, z], floor, facing and turn.`);

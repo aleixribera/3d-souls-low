@@ -9,7 +9,7 @@
 // Drawing only: no world, no simulation, nothing sent. A scene is a stage (layout 'menu', js/scene.js loadStage), so a
 // fight or level that starts replaces it as any level does. boot.js calls `frame(dt)` on every idle frame (menus).
 const lobbyScene = (() => {
-  let bodies = [], on = null, clock = 0, since = 0, cleared = true, model = null;
+  let bodies = [], on = null, clock = 0, since = 0, cleared = true, model = null, bloomAt = null;
   const look = new THREE.Vector3();
   const TITLE = new Set(['main', 'more']), STORY = new Set(['storyRun', 'storyRunConfirm', 'storyPick']);
   const SCENE_OF = { rush: 'deck', story: 'harbour' };
@@ -55,17 +55,28 @@ const lobbyScene = (() => {
     document.getElementById('publicLobby').dataset.scene = String(kind === 'rush');   // the lobby's veil opens onto it
     document.getElementById('menu').classList.add('scene');   // the menu's own veil, likewise
     loadStage(stageDef(SCENE_OF[kind]));
+    // By day only flames and sparks bloom (the style boards' daylight, tools/style-boards.cjs): at the game's threshold
+    // every sunlit plank and sail did, and the noon scene washed out. Put back when the scene goes.
+    const B = visuals.passes && visuals.passes.bloom;
+    if (B && bloomAt === null) { bloomAt = B.threshold; B.threshold = CONFIG.VISUALS.lobbyScene.bloomThreshold; }
     if (typeof lockMarker !== 'undefined') lockMarker.visible = false;
     visuals.clearMarks();   // the last fight's blood, rubble and effects stay with that fight
   }
-  function stop() {
+  function release() {   // the scene's marks on the page and the bloom, and its bodies
     on = null;
     document.getElementById('publicLobby').dataset.scene = 'false';
     document.getElementById('menu').classList.remove('scene');
+    if (bloomAt !== null) { visuals.passes.bloom.threshold = bloomAt; bloomAt = null; }
     for (const b of bodies) b.rig.dispose();
     bodies = [];
+  }
+  function stop() {
+    release();
     if (!cleared) { renderer.setRenderTarget(null); renderer.clear(); cleared = true; }   // a menu over a bare canvas, not a frozen frame
   }
+  // A fight or level starts straight from a menu (play begins before the next idle frame could see it): its stage
+  // takes the scene's place, so the fight draws at the game's bloom and its pause and end screens in the plain theme.
+  visuals.hooks.stage.push(def => { if (on && def.layout !== 'menu') { release(); cleared = true; } });
   function frame(dt) {
     const kind = wanted();
     if (kind !== on) { if (on) stop(); if (!kind) return; start(kind); }
@@ -77,7 +88,8 @@ const lobbyScene = (() => {
     fit(kind === 'rush' && multiplayer.panelOpen ? Math.max(1, Math.min(p.slots.length, multiplayer.partySize)) : 1, S);
     const t = performance.now() / 1000;
     const a = p.facing + (reducedMotion() ? 0 : Math.sin(clock * Math.PI * 2 / C.drift.period) * C.drift.angle);
-    const shift = innerWidth > innerHeight ? C.shift : 0, sx = Math.cos(a) * shift, sz = -Math.sin(a) * shift;   // the camera steps left: the figures stand right
+    // On a phone on its side the figures step further right, past the column and the party.
+    const shift = innerWidth > innerHeight ? C.shift * Math.max(1, innerWidth / innerHeight / 1.5) : 0, sx = Math.cos(a) * shift, sz = -Math.sin(a) * shift;   // the camera steps left: the figures stand right
     look.set(p.at[0] + sx, p.floor + C.lookHeight, p.at[1] + sz);
     camera.position.set(p.at[0] - Math.sin(a) * C.distance + sx, p.floor + C.height, p.at[1] - Math.cos(a) * C.distance + sz);
     for (const b of bodies) {

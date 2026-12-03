@@ -1,0 +1,93 @@
+{
+  "lens": "accessibility",
+  "findings": [
+    {
+      "screen": "rush-more",
+      "viewport": "desktop",
+      "rule": "COL-01",
+      "severity": "high",
+      "title": "Selected row in the lobby More sheet is white text on the yellow slab",
+      "detail": "The focused row keeps its white label (with ink shadow) on the sun-yellow selection slab, so the one item the player must read is the least legible. Every other menu draws the selected label in ink on yellow. Same on phone.",
+      "evidence": "contrast.md: \"Tutorial\" 26px bold, colour [255,255,255] on the slab, p50 1.64 / p10 1.64, need 3:1, fail (desktop box 795,472,102,35; phone 257,129,102,35, also 1.64 fail). Title and More menus' selected labels are [26,18,16] ink.",
+      "fix": "Give .ui-row.pad-selected inside the lobby More sheet the same ink label colour (#1a1210, no white shadow) the title and More menus use on the yellow slab.",
+      "box": [779, 466, 358, 48]
+    },
+    {
+      "screen": "more",
+      "viewport": "phone",
+      "rule": "NEW",
+      "severity": "high",
+      "title": "Description plate covers the Controls and Changelog rows on phone",
+      "detail": "At 844x390 the ink description plate is drawn on top of the menu list: \"Changelog\" sits over the plate text and the plate cuts through \"Controls\", so both the rows and the description become unreadable and the rows are partly untappable.",
+      "evidence": "Plate text box 42,272,287,39 overlaps Controls (button 32,231,360,48) and Changelog (button 32,283,360,48); screenshot shows \"sparring partner\" hidden under \"Changelog\". contrast.md: Changelog p10 1.",
+      "fix": "On short landscape viewports place the description in flow below the list (or beside it, right of x 400) instead of at a fixed bottom offset, or drop it on phone; reserve its height so it never overlaps a row.",
+      "box": [32, 267, 360, 51]
+    },
+    {
+      "screen": "rush-lobby",
+      "viewport": "phone",
+      "rule": "MENU-02",
+      "severity": "high",
+      "title": "Phone lobby overflows: More is cut off and there is no Back control on screen",
+      "detail": "At 390 px tall the lobby column runs past the bottom edge: the More row is clipped and the bottom bar with Back is gone, so a touch player has no visible way out of the lobby and a half-hidden option.",
+      "evidence": "rush-lobby@phone.dom.json: More button box 64,358,310,48 ends at y 406 > viewport 390; controls list has no Back (title, More, Story phone shots all have Back at 22,340,56,44). Screenshot shows \"More\" sliced at the bottom edge.",
+      "fix": "Fit the phone lobby in 390 px: drop the duplicate mode heading or the summary plate on phone, tighten row spacing, and keep the bottom bar with Back fixed and visible.",
+      "box": [64, 358, 310, 48]
+    },
+    {
+      "screen": "title",
+      "viewport": "phone",
+      "rule": "NEW",
+      "severity": "medium",
+      "title": "Description plate overlaps the bottom of the More row on the phone title",
+      "detail": "The plate starts above the end of the More button, so its top edge clips the label's descender area and steals the lower part of the touch target.",
+      "evidence": "More button box 15,222,360,44 (ends y 266) and label 32,226,68,35 (ends y 261); plate text box 42,262,336,39 with its plate starting about y 257.",
+      "fix": "Add at least 8 px of space between the last menu row and the plate (start it at y >= 274), or move the plate to the right column on landscape phones.",
+      "box": [32, 257, 360, 50]
+    },
+    {
+      "screen": "rush-lobby",
+      "viewport": "phone",
+      "rule": "COL-01",
+      "severity": "medium",
+      "title": "Mode-switch chevrons almost vanish against the pale sky",
+      "detail": "The only sign that the mode row can be changed is a pair of thin white chevrons over the bright sail and cloud; on phone they barely read, so the Weekly Run is easy to miss. On desktop they are also faint (p10 1.93).",
+      "evidence": "contrast.md: \"‹ ›\" 26px, p50 1.22 / p10 1.12 on phone (box 313,78,44,35); desktop p50 3.59 / p10 1.93 (box 403,652,44,35). Glyphs render about 10 px wide in the screenshot.",
+      "fix": "Draw the chevrons as solid ink-plate keycap arrows (dark fill, white glyph, 2 px ink outline) of at least 24 px, matching the ink plates used for descriptions.",
+      "box": [313, 78, 44, 35]
+    },
+    {
+      "screen": "rush-lobby",
+      "viewport": "desktop",
+      "rule": "MENU-04",
+      "severity": "medium",
+      "title": "Focus on Start is only a thin white ring around an always-yellow button",
+      "detail": "Start is yellow whether focused or not, and yellow is the focus slab on every other menu; focus here is marked only by a few-pixel white outline that disappears against pale sand, sails and sky. When focus moves to Abilities a second yellow slab appears beside the yellow Start, so it is ambiguous which one is focused.",
+      "evidence": "Start cls \"ui-primary pad-selected\" (focused) vs \"ui-primary\" in rush-more (unfocused) both render yellow fill; the focused difference is the ~4 px white outline around box 62,792,400,68. Story menu Begin uses the same treatment.",
+      "fix": "Mark focus on the primary with something stronger than the outline: an ink-dark fill with yellow label, or a thick ink frame plus offset shadow, and give unfocused Start a calmer state so only one item looks selected.",
+      "box": [62, 792, 400, 68]
+    },
+    {
+      "screen": "title",
+      "viewport": "desktop",
+      "rule": "TYP-01",
+      "severity": "low",
+      "title": "Keycap glyphs in the bottom hint bar are 12 px at 1920x1080",
+      "detail": "The key names players need to learn the controls (arrows, Enter, Esc) are the smallest text in the menus, and the arrow glyph is hard to make out from couch distance. Same bar on every desktop screen.",
+      "evidence": "contrast.md: \"↑ ↓\" 12px (box 71,1048,15,16), \"Enter\" 12px, \"Esc\" 12px on More/Story/lobby; labels \"Move\"/\"Select\" 13px on title (14px elsewhere). Size warn on every desktop shot.",
+      "fix": "Raise .ui-key to 14 px with matching keycap padding and set the hint labels to 14 px everywhere.",
+      "box": [64, 1040, 240, 30]
+    },
+    {
+      "screen": "rush-lobby",
+      "viewport": "desktop",
+      "rule": "TYP-01",
+      "severity": "low",
+      "title": "Connection readout is 13 px and its quality is carried by the dot colour",
+      "detail": "The ping chip is below the 14 px floor and the green square is the only cue of connection quality besides the raw number.",
+      "evidence": "\"7 ms\" 13px bold, box 1817,80,29,17 (contrast.md size warn; phone \"1 ms\" 13px too).",
+      "fix": "Set the chip to 14-15 px and pair the colour dot with a shape or word for bad states (e.g. a warning glyph or \"Lag\") so it does not rely on colour.",
+      "box": [1792, 76, 64, 26]
+    }
+  ]
+}

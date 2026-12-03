@@ -4,13 +4,15 @@
 // with the menus' scene behind it (js/lobby-scene.js; pass 222: the ship's deck, the harbour).
 //   node tools/browser-lock.cjs run <pass> -- node tools/menu-frames.cjs
 // Out: docs/scorecard/now/menu-<screen>-<desktop|phone>.jpg. Fails on a page error.
+//   --out <dir>   write the frames there instead (a quick look while working); --only <desktop|phone|phone-wide> one size.
 require('../tests/low-priority.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('../tests/browser.cjs');
 const { createServer } = require('../server/index.cjs');
 
-const out = path.join(__dirname, '..', 'docs', 'scorecard', 'now');
+const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
+const out = path.resolve(arg('--out') || path.join(__dirname, '..', 'docs', 'scorecard', 'now'));
 (async () => {
   fs.mkdirSync(out, { recursive: true });
   const app = createServer({ dev: true }); await new Promise(r => app.server.listen(0, '127.0.0.1', r));
@@ -18,7 +20,7 @@ const out = path.join(__dirname, '..', 'docs', 'scorecard', 'now');
   const browser = await chromium.launch({ channel: 'msedge', headless: true });
   const errors = [];
   try {
-    for (const [w, h, tag] of [[1280, 720, 'desktop'], [390, 844, 'phone'], [844, 390, 'phone-wide']]) {
+    for (const [w, h, tag] of [[1280, 720, 'desktop'], [390, 844, 'phone'], [844, 390, 'phone-wide']].filter(s => !arg('--only') || s[2] === arg('--only'))) {
       const page = await browser.newPage({ viewport: { width: w, height: h } });
       page.on('pageerror', e => errors.push(e.message.slice(0, 200)));
       await page.addInitScript(() => {

@@ -79,6 +79,9 @@
       for (let i = 0; i < 60 && (Game.pendingLoad || Game.mode !== 'play'); i++) { await new Promise(r => requestAnimationFrame(r)); Game.tickLoading(CONFIG.loading.time + 0.01); }
       if (typeof storyCutscene !== 'undefined' && storyCutscene.active) storyCutscene.stop();
       expect.ok(Game.mode === 'play' && !!Game.player, `A on the main action plays the Story (${Game.mode})`);
+      // The menus' scene lets go when play takes its stage (pass 228): the fight blooms as the game does, its pause is plain.
+      expect.ok(visuals.passes.bloom.threshold === CONFIG.VISUALS.bloom.threshold && !$('menu').classList.contains('scene') && !lobbyScene.active,
+        `the scene let go of the bloom (${visuals.passes.bloom.threshold}) and the menu's look (${$('menu').className})`);
       press('PadStart'); expect.ok(Game.mode === 'pause' && Game.screen === 'pause', `Start pauses (${Game.mode})`);
       press('PadStart'); expect.ok(Game.mode === 'play', `and Start plays on (${Game.mode})`);
     } finally { gamepad.read = read; gamepad.release(); sparring.before = before; if (Game.player) Game.clearActors(); }

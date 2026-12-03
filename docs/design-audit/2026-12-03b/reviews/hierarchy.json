@@ -1,0 +1,93 @@
+{
+  "lens": "hierarchy",
+  "findings": [
+    {
+      "screen": "rush-more",
+      "viewport": "desktop",
+      "rule": "COL-01",
+      "severity": "high",
+      "title": "Focused item in the Boss Rush More sheet is white text on the sun-yellow slab",
+      "detail": "The one item the eye lands on first in the sheet is the hardest to read: 'Tutorial' washes out into the yellow selection slab, so the player sees a bright bar but not what it says. Every other menu (title, title More) inks the selected label dark; this sheet keeps it white. Same on phone (Tutorial at [257,129,102,35] in a [241,123,358,48] slab).",
+      "evidence": "DOM: 'Tutorial' colour [255,255,255] on the yellow slab; contrast.md measures 1.64:1 (needs 3:1), p50 and p10 both 1.64. On title@desktop the selected 'Boss Rush' is [26,18,16] ink, and on more@desktop the selected 'Tutorial' is [26,18,16].",
+      "fix": "Use the same selected-item style as the other menus: dark ink (#1a1210) label on the yellow slab, with no white outline, when a sheet row is focused.",
+      "box": [779, 466, 358, 48]
+    },
+    {
+      "screen": "more",
+      "viewport": "phone",
+      "rule": "NEW",
+      "severity": "high",
+      "title": "Description plate is drawn on top of the Controls and Changelog rows",
+      "detail": "NEW: a description plate must never cover menu rows; it belongs in free space after the list. On phone the dark plate for the focused item sits at a fixed height across the list, so 'Changelog' is printed over the description's second line and the bottom of 'Controls' is cut, and neither the row nor the sentence can be read. On title@phone the same plate butts into the 'More' row (plate top ~257, 'More' text bottom 261, its button runs to 266).",
+      "evidence": "more@phone.dom.json: description 'Watch a fight, then learn the moves against a sparring partner.' at [42,272,287,39]; 'Changelog' at [48,289,136,35] and its button [32,283,360,48]; 'Controls' button [32,231,360,48] ends at 279. Screenshot shows 'Changelog' over the garbled second line 'sparring partner.'",
+      "fix": "Lay the description out in flow after the last row (or in the right half of the screen on phone landscape), never absolutely positioned over the list; if it can't fit, drop it on phone.",
+      "box": [32, 231, 360, 93]
+    },
+    {
+      "screen": "title",
+      "viewport": "desktop",
+      "rule": "NEW",
+      "severity": "medium",
+      "title": "Item description sits under the last row, not next to the item it describes",
+      "detail": "NEW: a focused item's description reads as belonging to whatever it is closest to. The Boss Rush description sits right under 'More', three rows and ~250 px away from the selected 'Boss Rush', so a first-time player reads it as the description of More. Same on more@desktop: the Tutorial text sits below 'Changelog', 280 px from the selected 'Tutorial'.",
+      "evidence": "title@desktop: selected 'Boss Rush' button [45,582,440,70]; description [78,913,384,44] directly below 'More' [47,806,440,70]. more@desktop: selected 'Tutorial' [62,636,440,48]; description [78,931,328,44] under 'Changelog' [64,846,440,48].",
+      "fix": "Tie the description to the selection: place it beside the selected row (to the right of the slab, top-aligned with it), or move it to a fixed info panel clearly separated from the list (e.g. right column) with a visible gap from the last row.",
+      "box": [45, 582, 460, 384]
+    },
+    {
+      "screen": "rush-lobby",
+      "viewport": "phone",
+      "rule": "TYP-06",
+      "severity": "medium",
+      "title": "'Boss Rush' is said twice in the first 120 px, as two near-identical headings",
+      "detail": "The screen title 'Boss Rush' (32 px) and the mode picker value 'Boss Rush' (26 px) stack directly under each other in the same heavy outlined white style, so the phone shows two titles and the picker reads as a repeated heading instead of a choice. On desktop the two are farther apart but still the same style, and 'Boss Rush' appears a third and fourth time in the description and the Party note.",
+      "evidence": "rush-lobby@phone.dom.json: title 'Boss Rush' [64,16,156,43] 32px/900; picker 'Boss Rush' [83,78,129,35] 26px/900, both white. Also 'Friends who choose Boss Rush join you here.' and 'Boss after boss…'.",
+      "fix": "Name the screen by what it is (e.g. 'Lobby' or the crew/party name) or drop the screen title and let the mode picker be the heading; style the picker value as a control on its own plate rather than as a title.",
+      "box": [64, 16, 310, 102]
+    },
+    {
+      "screen": "rush-lobby",
+      "viewport": "desktop",
+      "rule": "NEW",
+      "severity": "medium",
+      "title": "Mode picker does not read as a control: arrows float far from the value over the scene",
+      "detail": "NEW: a value the player can change must look changeable. 'Boss Rush' looks like a section heading, and the small ‹ › sit 150 px to its right on bare sky/deck with no plate, so the player doesn't see that Weekly Run is one press away. On phone the arrows sit over bright sky and nearly vanish.",
+      "evidence": "Picker button [64,645,400,50]; value text ends at x 252, '‹ ›' at [403,652,44,35]; contrast.md p10 1.93 desktop, p50 1.22 / p10 1.12 on phone ('‹ ›' [313,78,44,35]). No backing plate unlike the description and Party panels.",
+      "fix": "Put the picker on a solid ink plate like the description box, with the arrows hugging the value (‹ Boss Rush ›) or as larger end caps inside the plate, and keep the value text clearly smaller than the screen title.",
+      "box": [64, 645, 400, 50]
+    },
+    {
+      "screen": "rush-lobby",
+      "viewport": "phone",
+      "rule": "MENU-02",
+      "severity": "medium",
+      "title": "Lobby overflows the phone screen: More is cut off and Back is out of view",
+      "detail": "On a 390 px tall phone the left column runs past the bottom edge, so 'More' is clipped mid-word and the Back bar that every other phone screen shows is missing until the player scrolls; the Party panel is also cut. A player can't see the way back.",
+      "evidence": "rush-lobby@phone.dom.json: 'More' button [64,358,310,48] ends at 406 > 390; no 'Back' text in the DOM sample (rush-more@phone, scrolled, shows it at [64,352,36,21] and the page offset with 'Mode' at y -18).",
+      "fix": "Fit the lobby to 390 px: drop or shorten the description on phone, shrink the picker and rows to the More screen's 48 px rhythm, and keep the footer Back bar pinned like on more@phone and story-menu@phone.",
+      "box": [64, 304, 310, 86]
+    },
+    {
+      "screen": "more",
+      "viewport": "phone",
+      "rule": "TYP-02",
+      "severity": "low",
+      "title": "Screen title is barely bigger than the menu rows on phone",
+      "detail": "'More' (28 px) and the rows (26 px) share weight, colour and outline, so the title reads as one more row rather than the screen's name. Same in the Boss Rush More sheet on both viewports (heading 28 px over 26 px rows) and story-menu@phone (title 28 px).",
+      "evidence": "more@phone.dom.json: 'More' [32,16,72,37] 28px/900 white; 'Abilities' etc 26px/900 white. rush-more: sheet 'More' [781,415,73,37] 28px vs rows 26px.",
+      "fix": "Open a clear step between title and rows (e.g. title 36-40 px on phone, rows 22-24 px), or set the rows a weight lighter, so the title wins by size alone.",
+      "box": [32, 16, 72, 37]
+    },
+    {
+      "screen": "title",
+      "viewport": "desktop",
+      "rule": "MENU-02",
+      "severity": "low",
+      "title": "Title screen's key hints use a different place and style from every other screen",
+      "detail": "On the title the Move/Select hints sit bottom-left in small grey regular text next to the version, while on More, Story and the lobby they sit bottom-right in brighter semibold text with Back on the left, so the eye has to re-find the hints after the first screen.",
+      "evidence": "title@desktop: 'Move' [101,1047,32,17] and 'Select' [201,1047,34,17] at 13px/400 colour [170,164,147], beside 'v7.255.0'. more@desktop / story-menu@desktop / rush-lobby@desktop: 'Move' [1714,1038,36,19] and 'Select' [1818,1038,38,19] at 14px/600 colour [240,235,226].",
+      "fix": "Use one footer layout on all screens: hints bottom-right in the 14px/600 style, the version alone and quieter bottom-left.",
+      "box": [64, 1040, 240, 28]
+    }
+  ]
+}

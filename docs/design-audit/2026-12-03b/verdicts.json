@@ -1,0 +1,110 @@
+{
+ "F01": {
+  "verdict": "PASS",
+  "note": "More sheet: the description sits below the rows, nothing overlaps",
+  "evidence": "after/ capture"
+ },
+ "F02": {
+  "verdict": "PASS",
+  "note": "phone More: two columns, the plate beside the list",
+  "evidence": "after/ capture"
+ },
+ "F03": {
+  "verdict": "PASS",
+  "note": "phone lobby fits: Abilities and More side by side, footer in view",
+  "evidence": "after/ capture"
+ },
+ "F04": {
+  "verdict": "PASS",
+  "note": "same fix as F03",
+  "evidence": "after/ capture"
+ },
+ "F05": {
+  "verdict": "PASS",
+  "note": "same fix as F03; Back in the footer rail",
+  "evidence": "after/ capture"
+ },
+ "F06": {
+  "verdict": "PASS",
+  "note": "selected row text is ink on yellow",
+  "evidence": "after/ capture"
+ },
+ "F07": {
+  "verdict": "FAIL",
+  "note": "Deferred to BACKLOG: copy and onboarding, not the look"
+ },
+ "F08": {
+  "verdict": "FAIL",
+  "note": "Deferred to BACKLOG: copy"
+ },
+ "F09": {
+  "verdict": "PASS",
+  "note": "safe-area left padding",
+  "evidence": "after/ capture"
+ },
+ "F10": {
+  "verdict": "PASS",
+  "note": "two-column short-landscape title",
+  "evidence": "after/ capture"
+ },
+ "F11": {
+  "verdict": "FAIL",
+  "note": "Deferred to BACKLOG: copy"
+ },
+ "F12": {
+  "verdict": "PASS",
+  "note": "the stepper is a white plate beside the mode name",
+  "evidence": "after/ capture"
+ },
+ "F13": {
+  "verdict": "PASS",
+  "note": "focus: white ring plus ink outline",
+  "evidence": "after/ capture"
+ },
+ "F14": {
+  "verdict": "PASS",
+  "note": "the lobby h1 is visually hidden, the mode row heads it",
+  "evidence": "after/ capture"
+ },
+ "F15": {
+  "verdict": "PASS",
+  "note": "ink glyphs on a white plate",
+  "evidence": "after/ capture"
+ },
+ "F16": {
+  "verdict": "FAIL",
+  "note": "Deferred to BACKLOG: copy"
+ },
+ "F17": {
+  "verdict": "FAIL",
+  "note": "Deferred to BACKLOG: copy"
+ },
+ "F18": {
+  "verdict": "PASS",
+  "note": "keycaps enlarged",
+  "evidence": "after/ capture"
+ },
+ "F19": {
+  "verdict": "PASS",
+  "note": "bottom padding 48 on short landscape",
+  "evidence": "after/ capture"
+ },
+ "F20": {
+  "verdict": "FAIL",
+  "note": "Deferred to BACKLOG: type-scale polish"
+ },
+ "F21": {
+  "verdict": "PASS",
+  "note": "readout enlarged",
+  "evidence": "after/ capture"
+ },
+ "F22": {
+  "verdict": "FAIL",
+  "note": "Deferred to BACKLOG: type-scale polish"
+ },
+ "F23": {
+  "verdict": "PASS",
+  "note": "tabular digits",
+  "evidence": "after/ capture"
+ }
+}

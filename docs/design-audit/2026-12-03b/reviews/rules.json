@@ -1,0 +1,130 @@
+{
+  "lens": "rules",
+  "findings": [
+    {
+      "screen": "rush-more",
+      "viewport": "desktop",
+      "rule": "COL-01",
+      "severity": "high",
+      "title": "Focused 'Tutorial' in the lobby More sheet is white text on the sun-yellow slab",
+      "detail": "On every other screen the focused slab uses dark ink text (title 'Boss Rush', More 'Tutorial', Story 'Begin'), but in the lobby's More sheet the focused row keeps its white text on yellow, so the item the player is on is the hardest one to read. Same on phone (rush-more@phone, Tutorial at [257,129,102,35]); it also breaks the fixed meaning of the focus colour (COL-03).",
+      "evidence": "contrast.md: rush-more@desktop 'Tutorial' 26 b, declared/p50/p10 1.64 (needs 3) = fail; rush-more@phone same 1.64 fail. DOM colour [255,255,255] vs [26,18,16] for focused rows elsewhere.",
+      "fix": "Give the focused row in the More sheet the same focused-text style as the other menus (ink #1a1210 text, no white outline), ideally by reusing the shared focused-item class.",
+      "box": [779, 466, 358, 48]
+    },
+    {
+      "screen": "more",
+      "viewport": "phone",
+      "rule": "COL-01",
+      "severity": "high",
+      "title": "Item description plate sits on top of 'Controls' and 'Changelog'",
+      "detail": "On phone the description plate is placed over the list instead of below it: it covers the bottom of 'Controls' and the 'Changelog' label draws through its second line, so neither the description ('...sparring partner') nor the menu items read cleanly, and the plate sits over the Changelog hit area. On title@phone the same plate butts into the 'More' row (plate text at y 262, More button ends at 266).",
+      "evidence": "more@phone.dom.json: plate text [42,272,287,39]; Controls button [32,231,360,48], Changelog button [32,283,360,48], Changelog text [48,289,136,35] overlap the plate. Screenshot shows 'Changelog' over 'sparring partner'. title@phone: plate [42,262,336,39] vs More button [15,222,360,44].",
+      "fix": "On short landscape viewports, lay the description out beside the list (right column) or reserve its height below the last item so the list scrolls instead of overlapping; never position it absolutely over list rows.",
+      "box": [32, 231, 360, 100]
+    },
+    {
+      "screen": "rush-lobby",
+      "viewport": "phone",
+      "rule": "MENU-02",
+      "severity": "high",
+      "title": "Lobby on phone has no visible Back, and 'More' is cut off at the bottom",
+      "detail": "At 844x390 the lobby content overflows: the 'More' row runs past the bottom edge and the bottom bar with Back (present on every other phone screen) is not on screen, so a touch player has no visible way out of the lobby. The Party panel is clipped too.",
+      "evidence": "rush-lobby@phone.dom.json controls: More [64,358,310,48] ends at y 406 > 390; no Back control in the sample (more@phone and story-menu@phone have Back at [22,340,56,44]). Screenshot shows 'More' half cut and no bottom bar.",
+      "fix": "Fit the lobby to the phone height (tighter row spacing, description beside the mode picker, Party panel in the right column) and keep the fixed bottom bar with Back as on the other phone screens.",
+      "box": [64, 358, 310, 48]
+    },
+    {
+      "screen": "rush-lobby",
+      "viewport": "phone",
+      "rule": "TYP-06",
+      "severity": "medium",
+      "title": "'Boss Rush' is said twice, as the screen title and as the mode picker value",
+      "detail": "The heading 'Boss Rush' sits directly above a second 'Boss Rush' (the selected mode) in nearly the same style, so the screen reads as a duplicated title; the Party note repeats it a third time. Same on desktop (title at [64,49], mode at [83,647]) and behind the rush-more sheet.",
+      "evidence": "rush-lobby@phone.dom.json: h1 'Boss Rush' [64,16,156,43] 32 px 900; mode 'Boss Rush' [83,78,129,35] 26 px 900; 'Friends who choose Boss Rush join you here.' [443,332,253,44].",
+      "fix": "Title the screen by what it is (e.g. 'Lobby' or 'Party') and let the mode picker alone carry the mode name, or drop the separate heading and make the mode picker the title.",
+      "box": [64, 16, 310, 97]
+    },
+    {
+      "screen": "title",
+      "viewport": "phone",
+      "rule": "HUD-03",
+      "severity": "medium",
+      "title": "Phone menus put text and controls inside the landscape notch inset",
+      "detail": "In landscape the notch and rounded corners sit on the left/right edges (inset about 47 px), but the phone menus start text at x 32 and buttons at x 13-15, so titles and the selected slab can run under the notch. Same on more@phone (title x 32, buttons x 30-32) and story-menu@phone.",
+      "evidence": "title@phone.dom.json: 'Combat Arena 3D' [32,14,290,46], 'Boss Rush' button [13,76,360,44]; more@phone 'More' [32,16,72,37], Back [22,340,56,44].",
+      "fix": "Pad the menu root with max(32px, env(safe-area-inset-left/right)) and use viewport-fit=cover so the inset is honoured on notched phones.",
+      "box": [13, 14, 360, 252]
+    },
+    {
+      "screen": "title",
+      "viewport": "phone",
+      "rule": "MENU-03",
+      "severity": "low",
+      "title": "Stacked phone menu buttons are only 6 px apart",
+      "detail": "The full-width touch rows are 44-48 px tall but only 6 px separate neighbours, under the 8 px minimum, so a thumb between rows can hit the wrong one. Same gaps on more@phone and rush-lobby@phone (Abilities/More).",
+      "evidence": "title@phone controls: Boss Rush [13,76,360,44] ends 120, Story starts 126; more@phone Tutorial ends 121, Abilities starts 127; rush-lobby@phone Abilities ends 352, More starts 358.",
+      "fix": "Raise the row gap to at least 8 px on touch (e.g. gap: 8px in the menu list).",
+      "box": [13, 76, 362, 190]
+    },
+    {
+      "screen": "rush-lobby",
+      "viewport": "desktop",
+      "rule": "TYP-02",
+      "severity": "low",
+      "title": "Lobby uses ten font sizes, five of them within 1 px of each other",
+      "detail": "Sizes 12, 13, 14, 15, 16 sit side by side (key caps, ping, Leader tag, party count, description, Back), so labels and body text don't separate into clear steps. rush-more@desktop adds a 28 px step for eleven sizes.",
+      "evidence": "contrast.md font sizes, rush-lobby@desktop: 12, 13, 14, 15, 16, 19, 22.5, 26, 34, 40; rush-more@desktop: 12, 13, 14, 15, 16, 19, 22.5, 26, 28, 34, 40.",
+      "fix": "Collapse to about five steps, e.g. 14 (labels, counts, ping), 16 (body), 19-20 (row values), 26 (menu items), 40 (title); key caps stay at the label size.",
+      "box": [533, 810, 298, 145]
+    },
+    {
+      "screen": "title",
+      "viewport": "desktop",
+      "rule": "TYP-01",
+      "severity": "low",
+      "title": "Title hint bar labels and version are 13 px, mixed-case",
+      "detail": "'Move', 'Select' and the version on the title screen are 13 px and not uppercase, below the 14 px floor; the same hints on the other desktop screens are 14 px, so the title bar is the odd one out. The ping readout ('7 ms' on desktop lobby, '1 ms' and 'v7.255.0' on phone) is also 13 px.",
+      "evidence": "title@desktop.dom.json: 'Move' [101,1047,32,17] 13 px, 'Select' [201,1047,34,17] 13 px, 'v7.255.0' [253,1047,47,17] 13 px; rush-lobby@desktop '7 ms' [1817,80,29,17] 13 px.",
+      "fix": "Use the 14 px hint style on the title screen's bar and for the ping and version text.",
+      "box": [64, 1040, 240, 26]
+    },
+    {
+      "screen": "rush-lobby",
+      "viewport": "desktop",
+      "rule": "TYP-03",
+      "severity": "low",
+      "title": "Party count '1 / 16' uses proportional digits",
+      "detail": "The party count changes as friends join and leave, but it is set without tabular figures, so it will shift sideways in its right-aligned slot. Same on phone.",
+      "evidence": "rush-lobby@desktop.dom.json: '1 / 16' [790,822,41,20] tabular: false (the ping chip right next to it has tabular: true).",
+      "fix": "Add font-variant-numeric: tabular-nums to the party count.",
+      "box": [790, 822, 41, 20]
+    }
+  ],
+  "coverage": {
+    "HUD-01": "n/a",
+    "HUD-02": "n/a",
+    "HUD-03": "fail",
+    "HUD-04": "n/a",
+    "HUD-05": "n/a",
+    "MENU-01": "pass",
+    "MENU-02": "fail",
+    "MENU-03": "fail",
+    "MENU-04": "pass",
+    "TYP-01": "fail",
+    "TYP-02": "fail",
+    "TYP-03": "fail",
+    "TYP-04": "pass",
+    "TYP-05": "pass",
+    "TYP-06": "fail",
+    "COL-01": "fail",
+    "COL-02": "pass",
+    "COL-03": "pass",
+    "FB-01": "pass",
+    "FB-02": "n/a",
+    "FB-03": "n/a",
+    "ONB-01": "pass",
+    "ONB-02": "n/a",
+    "ONB-03": "pass"
+  }
+}

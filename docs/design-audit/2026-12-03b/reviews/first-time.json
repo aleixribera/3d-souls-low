@@ -1,0 +1,115 @@
+{
+  "lens": "first-time",
+  "findings": [
+    {
+      "screen": "rush-lobby",
+      "viewport": "phone",
+      "rule": "MENU-02",
+      "severity": "high",
+      "title": "On phone the lobby runs off the bottom: no Back in view and More is cut in half",
+      "detail": "The lobby is taller than the 390 px phone screen. A new player sees Start and half of More, with no Back and no hint that the page scrolls. The only way out of the lobby is hidden below the fold.",
+      "evidence": "rush-lobby@phone.dom.json: More button box [64,358,310,48] ends at 406 px on a 390 px viewport; no Back control in the sampled controls. Back only appears in rush-more@phone after the page has scrolled (title at y=-18).",
+      "fix": "Fit the lobby to 390 px: drop the duplicate 'Boss Rush' heading on phone, shorten the mode description to one line, and pin the Back bar to the bottom of the viewport as on the other phone screens.",
+      "box": [64, 266, 310, 124]
+    },
+    {
+      "screen": "more",
+      "viewport": "phone",
+      "rule": "NEW",
+      "severity": "medium",
+      "title": "Tutorial description box covers the Changelog row on phone",
+      "detail": "The focused item's description is drawn over the last menu row. The player can read neither the second line of the Tutorial description nor Changelog cleanly, and on the one screen that explains how to learn the game.",
+      "evidence": "more@phone.png: the black box (text [42,272,287,39]) sits on top of the Changelog button [32,283,360,48]; 'sparring partner' is hidden behind 'Changelog'.",
+      "fix": "On phone, place the description to the right of the list (the right half is empty scene) or below the last row, never over a button.",
+      "box": [32, 267, 360, 64]
+    },
+    {
+      "screen": "title",
+      "viewport": "desktop",
+      "rule": "ONB-01",
+      "severity": "medium",
+      "title": "The Tutorial is buried in More while the hardest mode is the default",
+      "detail": "A first-timer lands with focus on Boss Rush and presses Enter, straight into boss fights without knowing a single control. Nothing on the title screen says a Tutorial exists; it is the first item inside More, a label that promises nothing.",
+      "evidence": "title@desktop.png: menu is Boss Rush (focused, yellow plate), Story, Practice, More. Tutorial only appears in more@desktop at [62,636,440,48].",
+      "fix": "On a first launch (no save), put Tutorial on the title menu (or focus it first); move it back into More once it has been played.",
+      "box": [45, 582, 440, 294]
+    },
+    {
+      "screen": "title",
+      "viewport": "desktop",
+      "rule": "ONB-02",
+      "severity": "medium",
+      "title": "Nothing on the title says which mode plays with friends",
+      "detail": "The game is played with friends, but the Boss Rush description reads as a solo mode ('until you fall'), and Story and Practice give no hint either way. A player who came to join friends has to guess, and only learns in the lobby that Boss Rush is shared ('until everyone falls').",
+      "evidence": "title@desktop.dom.json: 'Boss after boss until you fall, faster every fight. Every 5th is a stronger, Crowned boss.' vs rush-lobby: 'Boss after boss until everyone falls...' and 'Friends who choose Boss Rush join you here.'",
+      "fix": "Make the title description of Boss Rush say it is the mode with friends, e.g. 'Boss after boss with your friends, faster every fight.'",
+      "box": [64, 904, 440, 62]
+    },
+    {
+      "screen": "rush-lobby",
+      "viewport": "desktop",
+      "rule": "ONB-03",
+      "severity": "medium",
+      "title": "The mode switcher does not look like a choice",
+      "detail": "The mode row reads as a second 'Boss Rush' heading under the 'Boss Rush' title. Its tiny ‹ › arrows sit far to the right and the 'Mode' label is not drawn, so a new player won't find the Weekly Run.",
+      "evidence": "rush-lobby@desktop.png: 'Boss Rush' title at [64,49] and 'Boss Rush' mode row at [83,647] with ‹ › at [403,652,44,35], small and faint; DOM has a 'Mode' text run at [63,645] that is not visible in the shot.",
+      "fix": "Draw the row as a selector: a visible plate with large ‹ › at both ends of the label, and show the label 'Mode' or the number of modes (1/2). Retitle the screen so it doesn't repeat the mode name, e.g. 'Lobby'.",
+      "box": [64, 645, 400, 50]
+    },
+    {
+      "screen": "rush-more",
+      "viewport": "desktop",
+      "rule": "ONB-03",
+      "severity": "medium",
+      "title": "'Play in private' is unexplained and hidden in More",
+      "detail": "The lobby never says whether it is open to others, and the sheet offers 'Play in private' with no description, unlike the title's More, which describes each item. A new player can't tell who can join or what pressing it changes for the friends already waiting.",
+      "evidence": "rush-more@desktop.png: list Tutorial, Controls, Options, Play in private [781,618,358,48], no description line; the Party panel shows '1 / 16' and 'Friends who choose Boss Rush join you here.' with no open/private state.",
+      "fix": "Show the party's state in the Party panel (Open / Private) and give 'Play in private' the same one-line description the title's More gives its items, saying who can join after it.",
+      "box": [781, 618, 358, 48]
+    },
+    {
+      "screen": "story-menu",
+      "viewport": "desktop",
+      "rule": "ONB-02",
+      "severity": "medium",
+      "title": "Story offers only 'Begin' with no word on what it is",
+      "detail": "Every other mode has a description, but the Story screen is a title and one button. A first-timer does not know whether it is solo, how long it is, or whether Begin starts over a saved game.",
+      "evidence": "story-menu@desktop.dom.json: only 'Story', 'Begin' [62,900,440,68] and the hint bar; no description run.",
+      "fix": "Add the same dark description plate above Begin with one line saying what the Story is (solo, chapters, where you left off), as the title and lobby do for Boss Rush.",
+      "box": [62, 900, 440, 68]
+    },
+    {
+      "screen": "title",
+      "viewport": "desktop",
+      "rule": "ONB-03",
+      "severity": "low",
+      "title": "'Crowned boss' is jargon on the first screen",
+      "detail": "The capitalised 'Crowned' reads as a game term the player is expected to know. 'A stronger boss' already says what matters.",
+      "evidence": "title@desktop.dom.json: '...Every 5th is a stronger, Crowned boss.' [78,913,384,44]; the same line repeats in the lobby.",
+      "fix": "Write 'Every 5th boss is stronger.' and introduce the Crowned name in play, when the first one appears.",
+      "box": [78, 913, 384, 44]
+    },
+    {
+      "screen": "rush-lobby",
+      "viewport": "desktop",
+      "rule": "ONB-03",
+      "severity": "low",
+      "title": "Unlabelled '7 ms' chip in the corner",
+      "detail": "A small green square and '7 ms' means nothing to a new player; it reads as a timer or a debug readout.",
+      "evidence": "rush-lobby@desktop.png: chip at top right, text '7 ms' [1817,80,29,17]; phone shows '1 ms' [741,39,29,17].",
+      "fix": "Hide the ping while it is good and only show it, labelled ('Ping 180 ms'), when the connection is poor.",
+      "box": [1790, 76, 66, 26]
+    },
+    {
+      "screen": "title",
+      "viewport": "phone",
+      "rule": "NEW",
+      "severity": "low",
+      "title": "Description plate touches the More button on phone",
+      "detail": "The description box starts right at the bottom of 'More', so 'More' looks like the heading of the description rather than a fourth button.",
+      "evidence": "title@phone.dom.json: More text [32,226,68,35] ends at 261 px; description plate starts at about 257 px (text at [42,262]).",
+      "fix": "Leave at least 12 px between the last menu row and the description plate on phone, or place the plate to the right of the list.",
+      "box": [15, 222, 380, 80]
+    }
+  ]
+}

@@ -84,3 +84,9 @@ run's blessings, Weekly and summons lines, the eyebrow labels, the run intro and
 - Found (pass 227's reader, rush-clip-phone-sheet.jpg, Aldric at phone size): his pose reads squashed into a low
   crouch on spindly legs (0:04, 0:11); a white flash washes out both fighters (0:09, 0:13); the player stretched at an
   odd diagonal (0:03, a roll?); an orange burst over his name and bar (0:14); the overlap above (0:19).
+- Found (pass 228's reader, Rush alone on a fresh save): tapping Boss Rush drops a new player into the Sparring
+  tutorial unannounced, even with lessons off; the only way out is "Skip the tutorial" behind pause. Touch also shows
+  keyboard key hints, and the lobby background is black right after the name screen.
+- Deferred (pass 228's design-audit, docs/design-audit/2026-12-03b.md): copy and onboarding F07 (Tutorial buried in
+  More), F08 (which mode plays with friends), F11 (Story's Begin says nothing), F16 (Play in private), F17 ("Crowned");
+  type scale F20, F22. Judges: the lobby's ‹ › mode stepper has no label.

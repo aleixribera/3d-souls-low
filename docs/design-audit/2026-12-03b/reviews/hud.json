@@ -1,0 +1,60 @@
+{
+  "lens": "hud",
+  "findings": [
+    {
+      "screen": "more",
+      "viewport": "phone",
+      "rule": "NEW",
+      "severity": "high",
+      "title": "The focused item's description box is drawn over the Controls and Changelog rows",
+      "detail": "On a 390 px tall phone the description plate sits at a fixed spot that overlaps the menu list, so 'Changelog' is drawn on top of the description and both become unreadable. The title screen shows the same layout grazing: its description box starts at y=257 while 'More' ends at y=261.",
+      "evidence": "more@phone.dom.json: description [42,272,287,39] overlaps Controls text [48,237,108,35] and Changelog text [48,289,136,35] (Changelog control [32,283,360,48]); in the screenshot the second line of 'Watch a fight, then learn the moves against a sparring partner.' is hidden under 'Changelog'. title@phone: description [42,262,336,39] directly under More [32,226,68,35].",
+      "fix": "On short viewports, put the description in the layout flow below the last menu item (or beside the list, to the right of x=400) instead of positioning it absolutely, and leave at least 8 px between it and the nearest row.",
+      "box": [32, 231, 360, 100]
+    },
+    {
+      "screen": "rush-lobby",
+      "viewport": "phone",
+      "rule": "HUD-03",
+      "severity": "high",
+      "title": "The lobby overflows the phone screen: More is cut in half and Back is off-screen",
+      "detail": "The lobby column is taller than the 390 px viewport, so the More button is cut by the bottom edge, the Party panel runs off the bottom, and the footer Back control is not on screen at all. Opening More then scrolls the page by about 92 px, cutting the 'Boss Rush' heading and hiding the ping chip.",
+      "evidence": "rush-lobby@phone.dom.json: More control [64,358,310,48] ends at y=406 > 390; the Party panel text ends at y=376 with the panel cut by the screen edge; no 'Back' text in the DOM sample. rush-more@phone.dom.json: Mode label and 'Boss Rush' at y=-18/-14 (page scrolled), Back appears at [64,352].",
+      "fix": "Fit the phone lobby in 390 px: drop the duplicate 'Boss Rush' page heading (the mode selector already names it) or put the description beside the selector, shrink row heights to 44 px, and keep the footer Back bar fixed inside the viewport.",
+      "box": [64, 304, 650, 86]
+    },
+    {
+      "screen": "title",
+      "viewport": "phone",
+      "rule": "HUD-03",
+      "severity": "medium",
+      "title": "Phone title, More and Story menus hug the left edge, inside the landscape notch area",
+      "detail": "In landscape the notch and rounded corners sit on the left or right edge, and the safe inset is about 47 px. These menus put their selection slabs at 13-25 px and their text at 30-32 px, so on a notched phone the start of each label and the yellow slab can be clipped. The phone lobby already uses x=64, so the phone screens are inconsistent too.",
+      "evidence": "title@phone.dom.json: Boss Rush control [13,76,360,44], labels at x=30-32, title 'Combat Arena 3D' at x=32. more@phone: Tutorial control [30,73,...], Back control [22,340,56,44]. story-menu@phone: Begin slab starts at about x=25 (50 px in the 2x shot). rush-lobby@phone: controls at x=64.",
+      "fix": "Pad the menu column with max(48px, env(safe-area-inset-left)) on the left (and the right equivalent), using the same inset on every phone screen.",
+      "box": [13, 14, 362, 252]
+    },
+    {
+      "screen": "title",
+      "viewport": "desktop",
+      "rule": "HUD-02",
+      "severity": "low",
+      "title": "The Move / Select input hints switch sides between the title and every other menu",
+      "detail": "On the title the hints sit bottom-left, but on More, Story and the lobby they sit bottom-right, with Back taking the left. A player looking for the confirm key finds it in a different corner on the first screen.",
+      "evidence": "title@desktop: '↑ ↓ Move', 'Enter Select' at x=71-235, y=1047. more, story-menu, rush-lobby@desktop: '↑ ↓' at x=1685, 'Enter' at x=1775, 'Select' ending x=1856; Esc Back at x=54-151.",
+      "fix": "Right-align the Move/Select hints on the title as on the other menus, keeping the version number bottom-left.",
+      "box": [64, 1040, 240, 24]
+    },
+    {
+      "screen": "rush-lobby",
+      "viewport": "desktop",
+      "rule": "HUD-04",
+      "severity": "low",
+      "title": "The connection chip is a bare '7 ms' with no word saying what it measures",
+      "detail": "The only status readout in the lobby is a small green square and a millisecond number in the top-right corner. Players can't tell whether it is ping, frame time or a server state, so a bad value would not read as a warning.",
+      "evidence": "rush-lobby@desktop.dom.json: '7 ms' [1817,80,29,17], the only text in the chip; rush-lobby@phone: '1 ms' [741,39,29,17].",
+      "fix": "Label it ('Ping 7 ms') and give it a critical state (amber over ~120 ms, red with 'Reconnecting' when the link drops), or hide it when playing alone.",
+      "box": [1792, 76, 64, 26]
+    }
+  ]
+}

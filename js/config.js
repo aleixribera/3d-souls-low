@@ -723,7 +723,7 @@ const CONFIG = {
     reducedMotion: { flash: 0.3, hurt: 0.45, lightning: 0.35 },
     // The menus' scene (js/lobby-scene.js; what stands in it: js/data/menu-scenes.js), drawn at `fps` behind the title,
     // Boss Rush's lobby and the Story menu on screens at least `minWidth` px wide.
-    lobbyScene: { fps: 30, minWidth: 0 },
+    lobbyScene: { fps: 30, minWidth: 0, bloomThreshold: 2.2 },   // bloomThreshold: the menus' noon scene's (js/lobby-scene.js)
     // The one frame clock of drawn effects (js/effect-slots.js): the render delta capped at `maxDt` s (a test's hand-stepped
     // frame is one fixed step), slowed to `hitstop` of itself through a blow's hit-pause.
     effectClock: { maxDt: 0.1, hitstop: 0.12 },
