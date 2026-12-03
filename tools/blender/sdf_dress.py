@@ -132,7 +132,7 @@ def shirt(F, B, J, name='shirt', sleeves='long', ease=0.012, tuck=True, neck='v'
     F[name] = f; return f
 
 def trousers(F, B, J, name='trousers', ease=0.012, baggy=0.0, end=0.85, roll=False, seed=2):
-    s = J['s']; f = grown(B['legs'], name, ease * s)
+    s = J['s']; f = grown(B['legs'], name, (ease + baggy * 0.5) * s)
     if baggy:
         for k in ('r', 'l'):
             hp, kn, an = J['hipj'][k], J['knee'][k], J['ank'][k]

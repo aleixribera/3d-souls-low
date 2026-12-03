@@ -30,7 +30,7 @@ for n, (subject, info) in enumerate(man.items()):
     sheet = Image.new('RGB', (pad + len(ims) * (w + pad), top + h + cap + pad), (24, 24, 26))
     d = ImageDraw.Draw(sheet); ft, fl, fs = font(22, True), font(18, True), font(13)
     d.text((pad, 12), info['title'], font=ft, fill=(240, 240, 240))
-    note = 'grey figure: 1.75 m, for scale' if subject != 'player' else ''
+    note = ''
     if note: d.text((sheet.width - pad - d.textlength(note, font=fs), 18), note, font=fs, fill=(170, 170, 170))
     for i, (im, dd) in enumerate(zip(ims, info['dirs'])):
         x = pad + i * (w + pad); sheet.paste(im, (x, top))

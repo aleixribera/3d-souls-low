@@ -145,9 +145,10 @@ def hook_hand(J, k='l'):
 
 def bill(J, k='r', L=2.5, flames=0.0):
     """A boarding bill held upright in the fist: a long haft, a cleaver head, a back hook and a spike."""
-    s = J['s']; gp, R = J['grip'][k]; g = Vector(gp); d = Vector(R[:, 0]).normalized()
-    if d.z < 0: d = -d
-    foot = g - d * ((g.z - 0.02) / max(d.z, 0.3)); b = foot + d * L
+    s = J['s']; gp, R = J['grip'][k]; g = Vector(gp); t = Vector(R[:, 0]).normalized()
+    if t.z < 0: t = -t
+    d = (Vector((0, 0, 1)) + Vector((t.x, t.y, 0)) * 0.12).normalized()     # upright, leaning a touch the fist's way
+    foot = g - d * ((g.z - 0.02) / d.z); b = foot + d * L
     tube('wood', [foot + (b - foot) * t for t in np.linspace(0, 1, 6)], [0.017 * s, 0.017 * s, 0.016 * s, 0.016 * s, 0.015 * s, 0.015 * s], seg=12)
     side = d.cross(V(-math.sin(0.44), -math.cos(0.44), 0)).normalized(); side = side if side.x < 0 else -side; top = b - d * 0.05 * s
     n = 9; pts = [top - d * (0.44 - 0.47 * i / (n - 1)) * s + side * 0.01 * s for i in range(n)]
@@ -328,12 +329,6 @@ CAST = [
 # ---- render --------------------------------------------------------------------------------------------------------
 def render_dir(subject, i, label, fn, h):
     SB.clear(); t0 = time.time(); fn()
-    main = list(bpy.context.scene.collection.objects)
-    if subject != 'player':     # the young pirate beside every boss, for scale
-        lo, hi = SB.bbox(main); before = set(bpy.context.scene.collection.objects)
-        player_A()
-        for ob in set(bpy.context.scene.collection.objects) - before:
-            ob.location.x += hi.x + 0.45 - (-0.5)
     obs = [o for o in bpy.context.scene.collection.objects if o.type == 'MESH']; lo, hi = SB.bbox(obs)
     r = max(hi.x - lo.x, hi.y - lo.y) * 0.6 + 0.25
     revolve('ground', [(0, 0), (r * 0.98, 0), (r, -0.01), (r, -0.04)], c=((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, 0), seg=64, subd=0)
