@@ -2,12 +2,12 @@
 
 The order of work under `VISION.md`, from the director's two grillings with Aleix on 2026-12-03 (the second: the
 pirate world). The loop reads it every pass and doesn't edit it: cuts and finds go to `BACKLOG.md`. Older plans: git
-history (the last before the grillings, `git show f9473c2:PLAN.md`).
+history (`git show f9473c2:PLAN.md`).
 
 ## How the work runs (Aleix, 2026-12-03)
 
 - **Two tracks side by side:** Boss Rush (R) and Story (S), each taking its own items in order. Story may run several
-  passes at once on separate files ("let it use what it needs"); Rush one. A track waits on the other only where an
+  passes at once on separate files; Rush one. A track waits on the other only where an
   item says so.
 - **No usage limit** for this game, this week or later: "remove the restrictions, I will stop it when I want".
 - **Nothing waits on Aleix but one gate:** "I am not going to be involved in the creation of the thing live, I will
@@ -68,7 +68,7 @@ try; title, menu, play, pause, back by keys, touch and pad.
 **S4a. The world sheet, before more of S4.** `STORY.md` rewritten to the pirate world: the young pirate, the 14
 bosses' new looks, their islands and crews. Per boss: who they are now (any size: "a human-size boss also works"),
 the island built around their look and its style (coherent inside, varied from the next), a palette, references the
-loop chooses (bright cel-shaded island games, never One Piece's own); 2-3 directions as Blender block-outs on frames,
+loop chooses (bright cel-shaded island games, never One Piece's own); 2-3 directions as Blender figures on frames, sculpted, never primitive stacks (VISION "Exceptional models"),
 three fresh judges pick. Then one image per boss and one for the player: the picked look with a one-line description
 in the image. Send all 15 to Aleix (files from the loop chat, and a phone push); nothing waits on his reply, and what
 he says is fixed first. Check: the 15 images; the judges' picks in the report.

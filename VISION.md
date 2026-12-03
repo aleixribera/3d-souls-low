@@ -102,7 +102,10 @@ side by side, and each should feel like the main event.
 - **One art style for the whole game:** cel-shaded anime (Aleix's pick, 2026-11-20), moving toward a brighter,
   bolder, more colourful look with more contrast, in the spirit of One Piece and never its look: not everything dark
   and moody, without going too far (Aleix, 2026-12-03).
-- **Exceptional models,** the bosses most of all: the best detail and art direction.
+- **Exceptional models,** the bosses most of all: the best detail and art direction. Every figure looks sculpted
+  and finished, concept sheets included: smooth organic forms, real anatomy, clothing with weight and folds; never
+  low-poly facets, flat slabs or perfect primitive shapes (Aleix, 2026-12-03, on a block-out: "low-poly shape, flat
+  surfaces, perfectly round polygons, feels weird").
 - **Smooth animation.** No hard edges: motion follows smooth curves with real-world acceleration and easing.
 - **Weapons behave like weapons** (Aleix, 2026-12-03: "Weapons play a big role for enemies, make them behave
   correctly"): held with the right grip, swung by the arm, at the right angle through every attack, striking where
