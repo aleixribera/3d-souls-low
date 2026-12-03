@@ -5,9 +5,9 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 ## Now
 - Story track: S1-S3, S7 met; S4 under way, its draft playable (Practice > Play a level > Corvel, draft).
 - Pass 234 (Story, v7.259.0, S4 pass 1 of Aleix's notes): Brann on an open wharf by your ship; every foe at what it loots
-  (`why` per zone, on `corvel-sketch-map.jpg`); smoke light. Reader FAIL on `corvel-wharf-clip-sheet.jpg`: burning
-  floors read as flat yellow quads (BACKLOG). S4 left: 232's figures as models (Brann big), the bot beating Brann
+  (`why` per zone, on `corvel-sketch-map.jpg`); smoke light. 237: floors burn as fire (3/3), his fight opens on him. S4 left: 232's figures as models (Brann big), the bot beating Brann
   (settled in 300 s), story-curve refit, judges, popup, old Story off; then S5 waits on Aleix's opinion of it (no time limit).
+- Pass 237 (Broken): CI green from v7.261.0, players on it.
 - Pass 233: S4c met (Gull Rock, level 0); Rush forces no tutorial.
 - S4b: Brann re-skinned (231, 3/3). Pass 236 (1 of 2): the Bell Warden as Hushfall's monk on `wip/pass-236`
   (`toon_rig.py`, blotch fix); judges fail: legs poke through his robe, striker hidden in Waking. 13 to go
