@@ -7,6 +7,11 @@ them (`git show 88f1abd:BACKLOG.md`). Promoted into the 2026-12-03 plan (R2-R4):
 run's blessings, Weekly and summons lines, the eyebrow labels, the run intro and the area marks' colour.
 
 ## Combat and online (bugs and finds)
+- Cut (pass 211): S3's grab and throw (a press to lift a prop and aim it); kick by touch stands in (`kickables`).
+- Cut (pass 211): S3's rooftops (fighting on raised ground in an arena); launch `pads` stand in.
+- Cut (pass 211): S3's swinging and climbing ropes; one-way `ropes` ridden on their own stand in.
+- Find (pass 211, fresh readers of the kit clips): spikes strike a player with no flinch (`loseHp`, not a hit); barrels and rope
+  posts can stand in front of the camera; barrels drawn without interpolation; kit blows give no damage credit online.
 
 - Find (pass 197, the Cut of pass 188 tried again): a body drive under every player swing (wind-up coil, strike lunge
   from the ankles) showed on close strips but not to the panel: Feel 2 from all 5, 15 of 15 spotted; dropped, not

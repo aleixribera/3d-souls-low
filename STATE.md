@@ -4,9 +4,9 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
 - Pass 207 (Story): S2, pass 1. Check: greybox by keys and touch (`tools/story-frame-check.cjs`). Met.
-- Pass 208 (Story): S3, pass 1. Check: a greybox and clip per mechanic. Mechanic 1 (`shifts`) met
-  (`docs/scorecard/now/kit-shifts.mp4`); S3's next pass: grab/kick/throw, then air, foe-hurting traps, moving ground, ropes.
-- Story track: S1, S2 met; S3 under way (1 of 6); stops at S4.
+- Pass 211 (Story): S3, pass 2 (208's shifts was not met: Aleix "broken"; fixed here). Met with stand-ins, cuts in
+  `BACKLOG.md`; clips `docs/scorecard/now/kit-*.mp4`, sheets read fresh.
+- Story track: S1, S2, S3 met; next S2b or S4 (plan order); stops at S4.
 - Pass 206 (Rush): R1, Aleix's complaint on pass 202's blue (pass 2 of R1). Check: a before/after clip of the same Rush
   fight (`docs/scorecard/now/rush-clip-before-after.mp4`, `tools/rush-clip.cjs`): earth tones, rim 1.8 (v7.244.0).
   Awaiting Aleix's word.
@@ -55,8 +55,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
   (`tools/style-cost.cjs`); `tests/style-browser.cjs`; frames `tools/now-frames.cjs cel`.
 - Story frame (pass 207): `js/story-run.js`, greybox `js/levels/story-greybox.js` (Test Grounds until
   `CONFIG.storyRun.onTitle`, S4); in-page `Story frame`, `tools/story-frame-check.cjs` (not in CI).
-- Arena kit (pass 208, PLAN S3): `js/arena-kit.js` (`shifts`), `arena-kit-view.js`, greybox `js/levels/kit-*.js` +
-  duel `kitShiftsCaptain`; `tests/arena-kit.cjs`, in-page `Arena kit`; clip `tools/kit-clip.cjs`.
+- Arena kit (S3): `js/arena-kit.js`, rooms `js/levels/kit-*.js`; `tests/arena-kit*.cjs`, in-page `Arena kit`;
+  `tools/kit-clip.cjs`, `tools/kit-play.cjs`.
 - Lock-on camera off the line (pass 188): `CONFIG.lock.side`/`sideFlip`, in-page `lock-on camera`.
 - Mid-exchange fight frames (pass 187): `tools/scorecard-frames.cjs fights` (bot-driven, frozen on a clash); the
   player's smear `CONFIG.VISUALS.ultra.trails.playerSmear`, in-page `player's blows`.
