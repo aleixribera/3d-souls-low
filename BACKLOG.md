@@ -85,9 +85,11 @@ run's blessings, Weekly and summons lines, the eyebrow labels, the run intro and
 - Found (pass 227's reader, rush-clip-phone-sheet.jpg, Aldric at phone size): his pose reads squashed into a low
   crouch on spindly legs (0:04, 0:11); a white flash washes out both fighters (0:09, 0:13); the player stretched at an
   odd diagonal (0:03, a roll?); an orange burst over his name and bar (0:14); the overlap above (0:19).
-- Found (pass 228's reader, Rush alone on a fresh save): tapping Boss Rush drops a new player into the Sparring
-  tutorial unannounced, even with lessons off; the only way out is "Skip the tutorial" behind pause. Touch also shows
-  keyboard key hints, and the lobby background is black right after the name screen.
+- Found (pass 228's reader): the Rush lobby's background is black right after the name screen; touch shows keyboard
+  keys in world hints over foes (lesson cards fixed, pass 233).
+- Found (pass 233's reader on gull-rock-run-sheet.jpg, the bot's run): lesson cards a player never does sit up to their
+  time over the fights (Switch target, Deflect still up on the boat), so a run shows 5 of 14; the camera goes into the
+  boat's mast at the helm; the Long Hall keeps its lessons until the old Story leaves the menu (S4).
 - Deferred (pass 228's design-audit, docs/design-audit/2026-12-03b.md): copy and onboarding F07 (Tutorial buried in
   More), F08 (which mode plays with friends), F11 (Story's Begin says nothing), F16 (Play in private), F17 ("Crowned");
   type scale F20, F22. Judges: the lobby's ‹ › mode stepper has no label.

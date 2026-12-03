@@ -18,6 +18,7 @@ const PROP_KINDS = {
   // a weapon rack with its spears.
   gibbet: { boxes: [{ w: 1.1, d: 1.1, h: 0.42 }, { w: 0.3, d: 0.3, h: 4.35 }, { x: 1.35, y: 1.4, w: 0.8, d: 0.8, h: 1.8 }] },
   rack: { boxes: [{ w: 2.9, d: 1.3, h: 2.2 }] },
+  palm: { boxes: [{ w: 0.6, d: 0.6, h: 5 }] },   // (pass 233) Gull Rock's: its trunk (js/props-world.js draws it, leaning)
 };
 // A prop's collision boxes in the level: { x0, x1, z0, z1, y0, y1 }, standing on floor height y.
 function propBoxes(P, y) {

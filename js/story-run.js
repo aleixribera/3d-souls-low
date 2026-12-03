@@ -18,6 +18,8 @@
 //   helm opens the chart (js/story-chart.js) of the islands in reach, the level's doors; Set sail plays the level's `sail`
 //   scene, its ship (`sail.ship`, js/sea-dress.js draws it) and the player on it moving `sail.distance` m along its bow,
 //   then the chosen island loads. Not yet closes the chart until the player steps off the helm and back on.
+// - A level with `skip` (level 0, the tutorial island, PLAN S4c): pause and a button on screen go straight to that level.
+//   `result: false`: no result screen; the way on opens as the last zone falls.
 // Game.update asks `step` first each fixed step: true while a cutscene, the result or a door's fade holds the world.
 //
 // Save (version CONFIG.storyRun.saveVersion): { v, level, checkpoint: <zone id> | null, cleared: [placement keys],
@@ -90,8 +92,32 @@ const storyRun = (() => {
   function end() {
     if (!on) return;
     on = false; leaving = null; online = false; doorAsked = null; sailing = null; helmOff = false; draft = false;
-    storyCutscene.stop(); storyResult.hide(); storyChart.hide(); clearFigures();
+    storyCutscene.stop(); storyResult.hide(); storyChart.hide(); clearFigures(); skipButton(false);
   }
+  // The skip (level 0): its button shown while the player plays the level, never under a cutscene, the chart or a fade.
+  const skipLevel = () => active() && !online && def.story.skip ? levelOf(def.story.skip) : null;
+  let skipShown = null, skipArmed = 0;   // skipArmed: until when a first press waits for the second (below)
+  function skipButton(show) {
+    const el = typeof document !== 'undefined' && $('storySkip');
+    if (!el || show === skipShown) return;
+    skipShown = show; el.hidden = !show;
+    if (show && performance.now() >= skipArmed) { const L = skipLevel(); $('storySkipKey').textContent = usingPad() ? 'Start' : keyLabel(SYSTEM_KEYS.pause); $('storySkipText').textContent = `Skip to ${L.name.split(',')[0]}`; }
+  }
+  function skip() {
+    const L = skipLevel();
+    if (!L) return false;
+    const practice = draft;
+    events.emit('storySkip', { from: def.id, to: L.id });
+    Game.loadingFirst(L.name, L.description, () => begin(L.id, null, false, practice));
+    return true;
+  }
+  // The button asks twice (a stray thumb by the move stick skips nothing): the first press arms it for a few seconds.
+  if (typeof document !== 'undefined' && $('storySkip')) $('storySkip').onclick = () => {
+    if (Game.mode !== 'play' || !skipLevel()) return;
+    if (performance.now() < skipArmed) { skipArmed = 0; skip(); return; }
+    skipArmed = performance.now() + 3000; $('storySkipText').textContent = typeof touch !== 'undefined' && touch.enabled ? 'Tap again to skip' : 'Click again to skip';
+    setTimeout(() => { if (skipShown && performance.now() >= skipArmed) { skipShown = null; skipButton(!!skipLevel()); } }, 3100);
+  };
   // Start a level of the run. `from`: a save to rebuild (Continue), else the level's start.
   function begin(id, from = null, net = false, practice = false) {
     const L = levelOf(id);
@@ -175,6 +201,7 @@ const storyRun = (() => {
   function step(game, dt) {
     if (!on) return false;
     if (!active()) { end(); return false; }
+    skipButton(!!skipLevel() && game.mode === 'play' && !holding() && !(run.done && def.story.result === false));
     if (holding()) {   // frozen as in a hit-pause: every body's last step is this one, so drawing holds still
       for (const a of game.allies()) a.savePrev(); for (const e of game.enemies) e.savePrev();
       if (!storyCutscene.active) { game.cam.prevPos.copy(game.cam.pos); game.cam.prevLook.copy(game.cam.look); }   // a cutscene moves its own camera
@@ -203,7 +230,8 @@ const storyRun = (() => {
       if (run.doneFor >= S().resultDelay && p.alive()) {
         const fin = (def.story.cutscenes || []).find(c => c.at === 'end');
         if (fin && !online && !run.played.has(fin.id)) { play(fin); return true; }   // the closing scene first, then the result
-        showResult(); return true;
+        if (def.story.result === false) { run.resultSeen = true; doors.open(true); save(); }   // a tutorial (level 0): no rank, the way on opens
+        else { showResult(); return true; }
       }
     }
     const helm = def.story.helm;
@@ -326,7 +354,8 @@ const storyRun = (() => {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') autosave(); });
 
   const api = {
-    step, screens, begin, end, active, holding, save, load, erase, storyRank,
+    step, screens, begin, end, active, holding, save, load, erase, storyRank, skip,
+    get skipTo() { return skipLevel(); },   // level 0's skip: the level it goes to, while it can be taken
     get run() { return run; }, get data() { return data; }, get status() { return status; }, get doors() { return doors.list; },
     // The ship sailing out (js/sea-dress.js draws it there): { ship, offset } or null.
     get sail() { return sailing; },   // { ship, offset, ... }: read, never written, by the drawing

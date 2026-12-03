@@ -14,6 +14,8 @@
 //            at y `deck`), a wale, gun ports, a mast with two yards and a bellied sail, stays and a flag. `burning`: blackened,
 //            listing by `list` (radians), its sail burnt to rags, fire along the deck and smoke over it.
 //   boats    [[x, z, yaw]]: rowboats.   islands: [[x, z, w, h, d, haze]] far off.   clouds: true.
+//   fires    [[x, z, y, size]]: a town burning far across the water (pass 233, Gull Rock's Corvel): a glow at y and a dark
+//            plume of cloud puffs rising from it, `size` m across, read at a distance where smoke particles are specks.
 // The Story's helm (story.helm.at) gets its wheel, on the ship it stands on; a ship sailing (storyRun.sail) is drawn
 // where the run has moved it. Nothing here changes the game's state.
 const seaDress = (() => {
@@ -359,6 +361,20 @@ void main() {
     }
   }
 
+  // A far fire: a glow and a plume of the clouds' puffs, darkened, drifting downwind as it rises. Unfogged, as the islands.
+  function fires(G, list) {
+    for (const [x, z, y, s] of list) {
+      const glow = glowSprite(0xff7a30, 1.5, s * 0.9, 0.75, null); glow.material.fog = false; glow.position.set(x, y + s * 0.15, z); G.add(glow);
+      for (let i = 0; i < 4; i++) {
+        const seed = 10 + i;
+        if (!cloudTexs.has(seed)) cloudTexs.set(seed, cloudTex(seed + 1));
+        const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTexs.get(seed), color: i ? 0x5a5258 : 0x3a3034, fog: false, depthWrite: false,
+          transparent: true, opacity: 0.92 - i * 0.14 }));
+        m.position.set(x + i * s * 0.28, y + s * (0.35 + i * 0.42), z - i * s * 0.1); m.scale.set(s * (0.7 + i * 0.35), s * (0.45 + i * 0.12), 1); G.add(m);
+      }
+    }
+  }
+
   // ---- the stage and each frame ---------------------------------------------------------------------------------------
   let st = null;   // { def, sea, ships: [{ id, group, base, fwd, hull, ... }], helm }
   visuals.hooks.stage.push((def, b) => {
@@ -379,6 +395,7 @@ void main() {
     for (const [x, z, yaw] of H.boats || []) rowboat(G, x, z, yaw, seaY, H.colors);
     if (H.islands) islands(G, H.islands, seaY, H.colors);
     if (H.clouds) clouds(G, H.clouds);
+    if (H.fires) fires(G, H.fires);
     const helm = def.story && def.story.helm;
     if (helm) {
       const S = (H.ships || []).find(s => s.id === helm.ship), on = st.ships.find(s => s.id === helm.ship);

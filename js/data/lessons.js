@@ -13,7 +13,9 @@
 const lessonBy = (d, g) => d.attacker === g.player || d.player === g.player;
 const LESSONS = {
   move: { title: 'MOVE', keys: ['move', 'camera'],
-    text: () => usingPad() ? 'Walk with the left stick. Turn the view with the right.' : 'Walk, and turn the view with the mouse. Click the view to capture it.',
+    text: () => usingPad() ? 'Walk with the left stick. Turn the view with the right.'
+      : typeof touch !== 'undefined' && touch.enabled ? 'Walk with your left thumb. Drag on the right to turn the view.'   // a phone (pass 233)
+      : 'Walk, and turn the view with the mouse. Click the view to capture it.',
     check: (g, t) => t.dist >= 5 },
   roll: { title: 'DASH', keys: ['roll'], text: () => 'Dash out of harm. You have three dashes; they come back one at a time.',
     check: g => g.player.state === PS.ROLL },

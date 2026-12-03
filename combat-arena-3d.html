@@ -480,6 +480,12 @@
   #help td:first-child { color: #b79d5c; }
   #help .level { color: #c9b26a; font-size: 12px; margin-top: 8px; max-width: 320px; }
   #help .level:empty { display: none; }
+  /* Level 0's skip (PLAN S4c, js/story-run.js): a plain tab under the bars, tappable; the key is pause's. */
+  #storySkip { pointer-events: auto; display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 6px 12px 6px 8px; border: 0;
+    border-radius: 3px; background: #0b1a2acc; color: #f4ecd8; font: inherit; font-size: max(13px, var(--t12)); letter-spacing: 1px; cursor: pointer; }
+  #storySkip[hidden] { display: none; }
+  html.touch #storySkipKey, html.touch #lessonKeys { display: none; }   /* keyboard keys mean nothing on a phone (pass 233) */
+  #storySkip:hover, #storySkip:focus-visible { background: #12304ee6; outline: 2px solid #f2c45a; outline-offset: 1px; }
   #helpHint { font-size: 13px; color: #c4b99e; text-shadow: 0 1px 2px #000, 0 0 4px #000; transition: opacity 0.4s; opacity: calc(0.75 + var(--calm) * 0.25); }
 
   /* Edge vignette: red at low health, a flare when hurt. Opacity comes from hud.js. */
@@ -699,6 +705,7 @@
         </div>
         <div id="pFlasks"></div>
       </div>
+      <button id="storySkip" type="button" data-tap hidden><span class="key" id="storySkipKey"></span><span id="storySkipText"></span></button>
       <aside id="controlsTips" class="hud-tip" aria-label="Basic controls" hidden>
         <div id="controlsTipsRows"></div>
       </aside>
@@ -854,6 +861,7 @@ const GAME_FILES = [
   'levels/sparring.js',
   'levels/story-greybox.js',   // the Story frame's greybox levels (STORY_LEVELS, PLAN S2)
   'levels/corvel.js',   // the Story's first level, the Pillager Captain's (PLAN S4)
+  'levels/gull-rock.js',   // level 0, the tutorial island (PLAN S4c)
   'data/levels.js',
   'levels/kit-shifts.js',   // the arena kit's greybox rooms add themselves to the test levels
   'levels/kit-rooms.js',
@@ -1063,6 +1071,7 @@ if (location.hash === '#dev' && !window.__bootShown) {
   await loadScript('suite-showcase.js', 'tests/');   // the showcase: every beat still happens
   await loadScript('suite-story-run.js', 'tests/');   // the Story frame (PLAN S2)
   await loadScript('suite-corvel.js', 'tests/');   // Corvel, burning: the Captain's level (PLAN S4)
+  await loadScript('suite-gull-rock.js', 'tests/');   // Gull Rock: level 0, the tutorial island (PLAN S4c)
   await loadScript('suite-menus.js', 'tests/');   // the menus (PLAN S2b): their scenes by id, their shape
   // Developer viewers: F8 texture lab, F9 model lab (MODELLAB.open('<model id>')).
   await loadScript('texture-lab.js'); await loadScript('model-lab.js');

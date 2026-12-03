@@ -21,8 +21,8 @@
   const zone = id => Game.zones.find(z => z.id === id);
   // A new game, its opening watched to the end.
   function start() {
-    storyRun.newGame();
-    expect.ok(storyRun.active() && Game.level.id === 'corvel', 'a new Story game starts Corvel');
+    storyRun.begin('corvel');   // the Story's first island, after level 0 (js/levels/gull-rock.js)
+    expect.ok(storyRun.active() && Game.level.id === 'corvel', 'Corvel starts as a Story run');
     sim.until(() => !storyCutscene.active, 10);
     Game.worldWaiting = false;
   }
@@ -41,8 +41,8 @@
   // Seconds of play with the player kept alive (the foes fight on; only the mechanic is checked).
   const live = (s, each = () => {}) => { for (let i = 0; i < Math.round(s / STEP); i++) { each(); Game.player.hp = Game.player.maxHp; Game.update(STEP); } };
 
-  test('Corvel: a new Story game opens on the Captain in look C, the crew in its streets', () => aside(() => {
-    storyRun.newGame();
+  test('Corvel: it opens on the Captain in look C, the crew in its streets', () => aside(() => {
+    storyRun.begin('corvel');
     expect.ok(storyCutscene.active && storyCutscene.id === 'cv-opening', 'the opening plays: he sees you');
     expect.ok(Game.level.atmosphere.background === 0x8ec4f0 && Game.level.bonfires.length === 0, 'a noon sky (look C), no bonfires');
     const ids = Game.enemies.map(e => e.def.id), n = id => ids.filter(i => i === id).length;

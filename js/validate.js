@@ -1737,6 +1737,7 @@ function validateHarbour(L, where, need, num, visual) {
     && (!('mast' in Sh) || (num(Sh.mast) && Sh.mast > 4)) && (!('list' in Sh) || (num(Sh.list) && Math.abs(Sh.list) < 0.6)) && (!('burning' in Sh) || typeof Sh.burning === 'boolean'),
     `${tag} ship "${Sh.id}": hull, wale, trim, castle, sail, flag, window, spar and rope colours (stripe optional), mast above 4 m, list under 0.6, burning true or false.`);
   for (const k of ['boats', 'islands', 'clouds']) need(!(k in H) || (Array.isArray(H[k]) && H[k].every(a => Array.isArray(a) && a.every(num))), `${tag}: ${k} must be a list of number lists.`);
+  need(!('fires' in H) || (Array.isArray(H.fires) && H.fires.every(f => Array.isArray(f) && f.length === 4 && f.every(num) && f[3] > 0)), `${tag}: fires must be a list of [x, z, y, size above 0].`);
 }
 
 // A Story frame level (PLAN S2, js/story-run.js): a rooms level with `story` { boss, par, doors, cutscenes }; every zone
@@ -1780,6 +1781,9 @@ function validateStoryLevel(L, where, need, num) {
       `${tag} sail: an id of its own, the helm's ship, distance above 0 and shots (time > 0, from, to, look as [x, y, z]).`);
     if (S && typeof S.id === 'string') ids.add(S.id);
   }
+  // Level 0 (PLAN S4c): `result: false` shows no result screen; `skip` names the Story level the skip goes to.
+  if ('result' in St) need(St.result === false, `${tag}: result is false (no result screen) or left out.`);
+  if ('skip' in St) need(St.skip !== L.id && ALL_LEVELS.some(o => o.id === St.skip && o.story), `${tag}: skip must name another Story level.`);
   need(Array.isArray(St.cutscenes), `${tag}: cutscenes must be a list.`);
   for (const c of St.cutscenes || []) {
     need(typeof c.id === 'string' && !ids.has(c.id), `${tag}: a cutscene needs its own id.`); ids.add(c.id);

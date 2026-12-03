@@ -237,10 +237,11 @@ if (bootReplay?.enabled) bootReplay.boot();
 else {
 Game.showMenu('main');
 autoQuality.show();
-// A launch on a new version plays the showcase, once a day at most (js/showcase.js). After it, the very first launch
-// goes on to the sparring scene for a new player (js/sparring.js); every launch offers that scene to a player from before.
+// A launch on a new version plays the showcase, once a day at most (js/showcase.js), then the title. No one is sent into a
+// tutorial (pass 233: the lessons live on Story's level 0, js/levels/gull-rock.js; the lobby offers the sparring scene);
+// a player from before it is still offered that scene at launch (js/sparring.js).
 const toTitle = () => { if (!sparring.offerAtLaunch()) Game.showMenu('main'); };
-if (!showcase.firstLaunch(first => first ? sparring.offerAtLaunch() || sparring.before(() => Game.showMenu('main')) : toTitle())) sparring.offerAtLaunch();
+if (!showcase.firstLaunch(toTitle)) sparring.offerAtLaunch();
 }
 
 // Fixed-step simulation, rendering at the display's native rate with interpolation.

@@ -120,6 +120,11 @@ html.touch #fpsCounter{top:auto!important;right:auto!important;left:calc(var(--s
   },
   down(ev) {
     ev.preventDefault();
+    // A HUD button under the pad (`data-tap`, e.g. level 0's skip, pass 233): the pad lies over the HUD, so it takes the tap.
+    for (const el of document.querySelectorAll('#hud [data-tap]')) {
+      const r = !el.hidden && el.getBoundingClientRect();
+      if (r && r.width && ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom) { el.click(); return; }
+    }
     if (multiplayer.active()) multiplayer.activity();
     try { this.root.setPointerCapture(ev.pointerId); } catch (e) { /* already gone */ }
     const el = ev.target.closest && ev.target.closest('.touch-btn'), b = el && this.buttons.find(x => x.el === el);

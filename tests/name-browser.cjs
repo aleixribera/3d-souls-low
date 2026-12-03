@@ -122,18 +122,17 @@ const { createServer } = require('../server/index.cjs');
     assert.equal(await a.evaluate(() => progress.name), 'Vale the SecondA', 'Start keeps the name');
     await b.waitForFunction(() => multiplayer.info.players.some(p => p.name === 'Vale the SecondA'));
 
-    // A brand-new player (truly empty storage) spars first; leaving the sparring scene goes on to the ask.
+    // A brand-new player (truly empty storage) goes straight to the ask, never into a tutorial (pass 233).
     const freshContext = await browser.newContext({ viewport: { width: 1280, height: 720 } });
     await freshContext.addInitScript(() => { if (!localStorage.getItem('combat-arena-3d.settings')) localStorage.setItem('combat-arena-3d.settings', JSON.stringify({ graphics: 'bare', volume: 0 })); });
     const c = await open(freshContext);
     await c.locator('#menuList .title-lead').click();
-    await c.waitForFunction(() => sparring.active(), null, { timeout: 90000 });
-    assert.equal(await asking(c), false, 'no ask over the sparring scene');
-    await c.evaluate(() => sparring.skip());
-    assert.equal(await asking(c), true, 'after sparring, joining asks for the name');
+    await c.waitForFunction(() => nameAsk.isOpen || sparring.active(), null, { timeout: 30000 }).catch(() => {});
+    assert.equal(await c.evaluate(() => sparring.active()), false, 'no tutorial on the way to the lobby');
+    assert.equal(await asking(c), true, 'joining asks for the name at once');
     assert.equal(await c.evaluate(() => multiplayer.connected), false);
     await c.close();
     assert.deepEqual(errors, []);
-    console.log('Name: solo never asks, online asks once, kept with the save, reload joins, Options renames live, pad keyboard, new players spar first passed.');
+    console.log('Name: solo never asks, online asks once, kept with the save, reload joins, Options renames live, pad keyboard, new players go straight to the ask passed.');
   } finally { await browser.close(); await app.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });

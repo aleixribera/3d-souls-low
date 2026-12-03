@@ -29,6 +29,7 @@ Object.assign(Game, {
         controlsRow,
       ] : typeof storyRun !== 'undefined' && storyRun.active() ? [   // the Story frame (js/story-run.js)
         { name: 'Resume', desc: '', go: () => this.resume() },
+        ...(storyRun.skipTo ? [{ name: `Skip to ${storyRun.skipTo.name.split(',')[0]}`, desc: 'Straight into the first island.', go: () => storyRun.skip() }] : []),   // level 0 (PLAN S4c)
         { name: 'Options', desc: '', go: () => { this.optionsFrom = 'pause'; this.showMenu('options'); } },
         controlsRow,
         { name: 'Quit to title', desc: 'Continue returns you to your last cleared room.', cue: 'menuBack', go: () => storyRun.quit() },
@@ -75,7 +76,7 @@ Object.assign(Game, {
       // lobby: playing in private is offered only when the lobby cannot be reached (js/multiplayer.js). Boss Rush's line
       // says who is in the lobby right now (multiplayer.lobby, asked while the title shows).
       main: { title: 'Combat Arena 3D', sub: '', layout: 'title', focus: 0, items: [
-        { ...this.titleLobby(), size: 'mode', lead: true, online: true, name: 'Boss Rush', go: () => sparring.before(() => multiplayer.join()) },
+        { ...this.titleLobby(), size: 'mode', lead: true, online: true, name: 'Boss Rush', go: () => multiplayer.join() },   // never through a tutorial (pass 233): the lobby offers it
         CONFIG.storyRun.onTitle ? { name: 'Story', size: 'mode', line: 'Boss after boss, each in the place it rules.', go: () => storyRun.open(this, 'main') }   // the Story frame (S4 turns it on)
           : { name: 'Story', size: 'mode', line: S.main[0].line, go: () => this.showMenu('storyPick') },   // Story's own menu, as Boss Rush has its lobby
         { name: 'Practice', size: 'mode', line: 'Any enemy, boss or level, straight away.', go: () => this.showMenu('practice') },
@@ -142,6 +143,9 @@ Object.assign(Game, {
         { name: 'Back', desc: '', cue: 'menuBack', go: () => this.showMenu('practice') }] },
       // S4's island, while it is built (PLAN S4): the draft of Corvel, the harbour town, played end to end in Story's frame.
       practiceLevels: { title: 'Play a level', back: 'practice', items: [...LEVELS.map(levelItem),
+        ...(typeof storyRun !== 'undefined' && ALL_LEVELS.some(l => l.id === 'gull-rock') ? [{ name: 'Gull Rock, draft',
+          desc: 'Level 0, the tutorial island, as it is being built: home, the moves, old Hob, your boat.',
+          go: () => storyRun.draft('gull-rock') }] : []),
         ...(typeof storyRun !== 'undefined' && ALL_LEVELS.some(l => l.id === 'corvel') ? [{ name: 'Corvel, draft',
           desc: "The Captain's island as it is being built: the quay, the town, the Captain, your ship.",
           go: () => storyRun.draft('corvel') }] : []),

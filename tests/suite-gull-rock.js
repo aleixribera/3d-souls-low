@@ -1,0 +1,90 @@
+'use strict';
+// ============================================================================
+// Gull Rock: level 0, the tutorial island (PLAN S4c, js/levels/gull-rock.js), and Boss Rush with no tutorial forced
+// ============================================================================
+// Loaded after tests/suite-corvel.js (only with #dev): `await __arena.tests.run('Gull Rock')`. Each test keeps the
+// player's own Story save and seen cutscenes and puts them back after. Fights are settled by script.
+(function () {
+  const A = window.__arena, { Game, CONFIG } = A, { sim, expect, test } = A.tests;
+  const R = CONFIG.storyRun, keys = [R.saveKey, R.seenKey];
+  function aside(fn) {
+    const kept = keys.map(k => { try { return localStorage.getItem(k); } catch (e) { return null; } });
+    try { for (const k of keys) localStorage.removeItem(k); storyCutscene.forget(); storyRun.load(); sim.begin(); fn(); }
+    finally {
+      storyRun.end(); storyCutscene.stop();
+      keys.forEach((k, i) => { try { if (kept[i] === null) localStorage.removeItem(k); else localStorage.setItem(k, kept[i]); } catch (e) { /* none */ } });
+      storyCutscene.forget(); storyRun.load(); $('fade').classList.remove('show');
+    }
+  }
+  const L = () => A.ALL_LEVELS.find(l => l.id === 'gull-rock');
+  const zone = id => Game.zones.find(z => z.id === id);
+  function start() {
+    storyRun.newGame();
+    expect.ok(storyRun.active() && Game.level.id === 'gull-rock', 'a new Story game starts on Gull Rock, level 0');
+    sim.until(() => !storyCutscene.active, 10);
+    Game.worldWaiting = false;
+  }
+  function win(id) {
+    const z = zone(id), c = z.trigger, y = z.actors.length ? z.actors[0].home.y : undefined;
+    sim.place((c[0] + c[1]) / 2, (c[2] + c[3]) / 2, y);
+    sim.until(() => !storyCutscene.active, 6);
+    for (const a of z.actors) { a.hp = 0; a.die(); }
+    expect.ok(sim.until(() => z.gate.open, 3) >= 0, `zone ${id}: its gate opens once its fighters are down`);
+  }
+
+  test('Gull Rock: a new Story game opens on home, Corvel burning; four fights out in the open teach every move', () => aside(() => {
+    storyRun.newGame();
+    expect.ok(storyCutscene.active && storyCutscene.id === 'gr-opening', 'the opening plays: Corvel burning, the Torchboys landed');
+    const ids = Game.enemies.map(e => e.def.id), n = id => ids.filter(i => i === id).length;
+    expect.ok(n('torchboy') === 7 && n('hob') === 1 && n('roofRat') === 1, `the rock's foes: ${ids.join(', ')}`);
+    expect.ok(Game.zones.length === 4 && L().gated.every(g => g.checkpoint), 'four fights, each a checkpoint');
+    expect.ok(L().rooms.filter(r => !r.unseen).every(r => r.open), 'every fight under the sky');
+    const taught = L().lessons.map(l => l.lesson);
+    for (const m of ['move', 'light', 'roll', 'lock', 'block', 'flask', 'parry', 'dodge', 'heavy', 'stance', 'execute'])
+      expect.ok(taught.includes(m), `the island teaches ${m}`);
+    sim.until(() => !storyCutscene.active, 10);
+    expect.ok(Game.player.x < 8, 'control back at your hut');
+  }));
+
+  test('Gull Rock: the skip, on screen and in pause, goes straight to Corvel', () => aside(() => {
+    start();
+    sim.step(2);
+    expect.ok(!$('storySkip').hidden && $('storySkipText').textContent === 'Skip to Corvel', `the skip shows on screen (${$('storySkipText').textContent})`);
+    const item = Game.screens().pause.items.find(i => i.name === 'Skip to Corvel');
+    expect.ok(item, 'pause offers Skip to Corvel');
+    item.go();
+    expect.ok(sim.until(() => Game.level && Game.level.id === 'corvel', 6) >= 0 && storyRun.active(), 'and Corvel loads as a Story run');
+    sim.step(1);
+    expect.ok($('storySkip').hidden, 'no skip in Corvel');
+    expect.ok(storyRun.data && storyRun.data.level === 'corvel', 'the save is in Corvel');
+  }));
+
+  test('Gull Rock: old Hob down, the jetty opens with no result; the helm charts Corvel and the boat sails there', () => aside(() => {
+    start();
+    for (const id of ['gr-beach', 'gr-village', 'gr-headland']) win(id);
+    sim.place(130, 0); sim.step(2);
+    expect.ok(storyCutscene.active && storyCutscene.id === 'gr-hob', 'old Hob steps up by the slip');
+    sim.until(() => !storyCutscene.active, 5);
+    win('gr-spar');
+    sim.seconds(R.resultDelay + 0.5);
+    expect.ok(!storyResult.open && storyRun.run.resultSeen, 'no result screen: the way on is open');
+    expect.ok($('storySkip').hidden, 'and the skip steps aside');
+    const H = L().story.helm;
+    sim.place(H.at[0], H.at[1]); sim.step(2);
+    expect.ok(storyChart.open && storyChart.text.includes('Corvel'), `at the helm the chart shows Corvel (${storyChart.text.replace(/\s+/g, ' ')})`);
+    storyChart.choose(0);
+    document.querySelector('#storyChart .sail').click();
+    expect.ok(storyCutscene.active && storyCutscene.id === 'gr-sail', 'Set sail plays the sail out');
+    expect.ok(sim.until(() => Game.level.id === 'corvel', 12) >= 0, 'then Corvel loads');
+  }));
+
+  test('Boss Rush: a new player taps it and lands in the lobby, never in a tutorial', () => {
+    const join = multiplayer.join, spar = sparring.start, before = sparring.before;
+    let joined = 0, sparred = 0;
+    multiplayer.join = () => { joined++; }; sparring.start = () => { sparred++; }; sparring.before = () => { sparred++; };
+    try {
+      Game.screens().main.items.find(i => i.name === 'Boss Rush').go();
+      expect.ok(joined === 1 && sparred === 0, `Boss Rush opens its lobby (joined ${joined}, sparred ${sparred})`);
+    } finally { multiplayer.join = join; sparring.start = spar; sparring.before = before; }
+  });
+})();
