@@ -4,9 +4,10 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 
 ## Now
 - Resumed by Aleix, 2026-12-03: stop point is the four backlog `Cut` steps (`.claude/iterate.md`).
-- Pass 194 (backlog cut 2 of 4: the Bell Warden's opening, 1 of 1). Check: `SKILLED=1 BY=2 ONLY=bellWarden node
-  tools/rush-curve.cjs bosses 120 6` falls near the field's (6%), none before 19 s, win time 45-90: 11 of 120, first
-  at 19 s, 46 s (Bronze Sweep 34 -> 26, Rush share 0.75 -> 0.85; `docs/balance/README.md`). Next: cut 3, Story's ordinary foes.
+- Pass 196 (backlog cut 3 of 4: Story's ordinary foes, 1 of 1). Check: `FOES=1 [SKILLED=1] JOBS=5 node
+  tools/story-curve.cjs 24` (new) has the skilled bot falling in at most 1 in 5 of any gated fight and under 0.1 a
+  chapter's walk, the default bot in at most 1 in 3: 13% / 0.06 and 33%, after the grafting hollow lost a Rootbound and the
+  courtyard a lancer (v7.242.0; `docs/balance/README.md`). Next: cut 4, pass 188's Feel 3+, then the pause line.
 - PLAN Now 2 (speed branch, PR #15) waits on the Fedora laptop (offline; its gauntlet needs its display).
 - PLAN Now 4 (the phone): awaiting Aleix on his iPhone: play from the home screen, then `node tools/devices.cjs`
   shows his numbers against the speed line (60 fps on Normal).
@@ -26,7 +27,7 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 - A kit grows the bosses' bars, a step a fight (pass 191, 192), and its blows late in a run (193): `CONFIG.endless.mightHealth`/`mightStep`/`mightCap`/`mightLate`, `rushGrowth`, `rushBlows`; `tests/rush-flow.cjs`.
 - Pace: `CONFIG.pace`, `CONFIG.enemy.press`/`bossDamage`, `rushPace`; `tests/boss-pace.cjs`, `rush-flow.cjs`;
   `tools/rush-curve.cjs bosses|runs|pairs` (`SKILLED=1`, `KIT=`, `SPLIT=1`, overrides in its header);
-  `CONFIG.endless.mightBlows`; `tools/story-curve.cjs` (`SKILLED=1`). Balance: `docs/balance/README.md`.
+  `CONFIG.endless.mightBlows`; `tools/story-curve.cjs` (`SKILLED=1`, `FOES=1`). Balance: `docs/balance/README.md`.
 - Bosses fight the group (v7.35.0): `CONFIG.aggro`, `bossTarget`; `tests/boss-attention.cjs`.
 - Menus (pass 51, v7.72.0): title style everywhere, `optionsItems`, `pauseFacts`, `#runSummary`, Controls (`controlRows`); in-page `Menus:`.
 - Boss Rush (pass 65-73): `calling`, `offerAbilities`, `RUSH`, `CONFIG.endless`, `rushHealth`, `pickHold`
