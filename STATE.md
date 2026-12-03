@@ -13,9 +13,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - S4 left (Aleix's notes first): Corvel redrawn, 2 checkpoints (264);
   Corvel: `story.twoCheckpoints` once at 2 (264); glitch sweep; Gull Rock dune, landing (BACKLOG);
   judges; popup. Then S5 waits on Aleix (no time limit).
-- S4b: Brann re-skinned (231, 3/3). Bell Warden monk cut (pass 239, 2 of 2: judges look 0/3, weapon 1/3, island
-  0/3; work on `wip/pass-239`, BACKLOG); bronze warden stays (v7.264.0).
-  Antlered Hunger (257, v7.278.0, 3/3). 11 to go.
+- S4b: Brann re-skinned (231, 3/3). Bell Warden monk cut (239, `wip/pass-239`, BACKLOG); bronze warden stays.
+  Antlered Hunger (257, v7.278.0, 3/3). Big Bertil (261, v7.284.0; boss bar on a plate). 10 to go.
 - Rush track stopped at R5 (pass 219): R5 waits on S4, R6 after it; bug fixes only.
 - PLAN Now 2 (speed branch, PR #15) waits on the Fedora laptop (offline, needs its display).
 - PLAN Now 4 (the phone): awaiting Aleix on his iPhone; then `node tools/devices.cjs` (60 fps on Normal).
