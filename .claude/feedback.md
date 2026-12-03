@@ -125,3 +125,5 @@ took it (once taken).
 - 2026-12-03, Aleix, on pass 224's young pirate and Captain Brann (`docs/story/world/00-player.png`, `01-captain.png`): "They look decent, make them less realistic if it helps with a better overall character, and make sure the weapons are right."
 
 - 2026-12-03, Aleix, on the weapon check: "When I say weapons, I mostly mean how they are held, how the character interacts with them, etc, not only about the sword model itself."
+
+- 2026-12-03, Aleix, on the island order example: "It doesn't need to be exactly like this, I don't want the captain in a closed space, that was just an example, but this captain is better suited for an open space, maybe a dock, a market, etc..."
