@@ -129,3 +129,7 @@ took it (once taken).
 - 2026-12-03, Aleix, on the island order example: "It doesn't need to be exactly like this, I don't want the captain in a closed space, that was just an example, but this captain is better suited for an open space, maybe a dock, a market, etc..."
 
 - 2026-12-03, Aleix, on placing bosses and foes: "That apies to all bosses and enemies, don't spam them randomly, be thoughtful."
+
+- 2026-12-03, Aleix, after playing Corvel on v7.275.0: "there are a lot of issues, the character is too big compared to everything else, the pirate hat is too big and obnoxious, the shield is wrong angled. The level is way way way too bright, overexposed, visual glitches, etc, and right now it is just a reskin of the other level, the latest organic town ideas are not built right?"
+
+- 2026-12-03, Aleix, on reviewing live: "I need the error to get fixed asap. Also, I need the playable level now, no more waiting, and I review while it keeps getting finished."
