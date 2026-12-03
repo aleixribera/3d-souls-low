@@ -4,9 +4,9 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 
 ## Now
 - Resumed by Aleix, 2026-12-03: stop point is the four backlog `Cut` steps (`.claude/iterate.md`).
-- Pass 193 (backlog cut 1 of 4: the strong kit's Rush median, 1 of 1) done, v7.240.0. Check: `SKILLED=1 KIT=strong
-  node tools/rush-curve.cjs runs 120` median 25-30, under 5% at the cap: 28, 1 of 120 (`mightLate` 0.15 past fight 25,
-  `mightBlows` 0.35 -> 0.25; `docs/balance/README.md`). Next: cut 2, the Bell Warden's opening sweeps.
+- Pass 194 (backlog cut 2 of 4: the Bell Warden's opening, 1 of 1). Check: `SKILLED=1 BY=2 ONLY=bellWarden node
+  tools/rush-curve.cjs bosses 120 6` falls near the field's (6%), none before 19 s, win time 45-90: 11 of 120, first
+  at 19 s, 46 s (Bronze Sweep 34 -> 26, Rush share 0.75 -> 0.85; `docs/balance/README.md`). Next: cut 3, Story's ordinary foes.
 - PLAN Now 2 (speed branch, PR #15) waits on the Fedora laptop (offline; its gauntlet needs its display).
 - PLAN Now 4 (the phone): awaiting Aleix on his iPhone: play from the home screen, then `node tools/devices.cjs`
   shows his numbers against the speed line (60 fps on Normal).
