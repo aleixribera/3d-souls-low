@@ -113,3 +113,5 @@ took it (once taken).
   the system starts with an audit of its moveset against the bars (`docs/bosses/system.md` step 0): rework or restyle.
 
 - 2026-12-03, Aleix, to the loop chat: "Yeah the iteration speed, efficiency, and quality are important"
+
+- 2026-12-03, Aleix, Story look (PLAN S1, `docs/story/looks.jpg`): "Go with C, the bright and bold look"
