@@ -1509,6 +1509,9 @@ const visuals = (() => {
     // Draw every pooled effect once, fully transparent and in front of the camera (cam: { pos, look }), so that its
     // shader is ready before play starts rather than compiled the moment a first hit, block or landing shows it.
     warmUp(cam) {
+      // With the context lost (Graphics stopped), nothing can compile: three's lazy program check would read a null
+      // info log and throw. The restore rebuilds every program on its next draw, and the next warm-up runs in full.
+      if (renderer.getContext().isContextLost()) return;
       spectral.prepare(Game.enemies); flame.prepare(Game.enemies); holy.prepare(Game.enemies); blackBlade.prepare(Game.enemies);
       projectiles.prepare(Game.enemies);
       camera.position.copy(cam.pos); camera.lookAt(cam.look); camera.updateMatrixWorld();
