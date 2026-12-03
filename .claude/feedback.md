@@ -139,3 +139,7 @@ took it (once taken).
 - 2026-12-03, Aleix, refining the organic rule: "not everything needs to be organic, some squared things are fine, like a normal town"
 
 - 2026-12-03, Aleix, exact balance numbers: "On checkpoint before the boss always, and only another one in the middle of the level. Also, 4 heals should be perfect."
+
+- 2026-12-03, Aleix, on the main menu: "OMG the main menu is broken, when you hover one option, the text below moves everything."
+
+- 2026-12-03, Aleix, on menu loading: "the render loading slows down the entire main menu for everything while loading, going back, etc, poorly built."
