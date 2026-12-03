@@ -3,7 +3,7 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-- Story track: S1-S3, S7 met; S4 under way, played from the title (Story > Begin: Gull Rock, then Corvel).
+- Story track: S1-S3, S7 met; S4 under way (Gull Rock, then Corvel).
 - S4 done: island sketched, draft playable; Brann on an open wharf, foes with a `why` (234); floors burn (237);
   kit any angle (241); Brann's giant model (243, v7.267.0);
   the young pirate (246), re-cut (253), to scale, lid to the foe (259, v7.282.0); crew re-sculpted (248, v7.273.0);
@@ -11,8 +11,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
   full play keys+touch (262, v7.280.0); darker (263, v7.281.0); foes harder, 4 heals (266, v7.283.0)
 - Corvel redrawn whole, a harbour town (264, pass 1 of 2): 2 checkpoints, cameras fitted per arena; map
   judges met; frames SQUARES 0/3, RESKIN 1/3 (middles, well square, wharf: BACKLOG).
-- S4 left (Aleix's notes first): Corvel pass 2; glitch sweep; Gull Rock dune, landing (BACKLOG);
-  judges; popup. Then S5 waits on Aleix.
+- S4 left: Corvel pass 2; Gull Rock dune, landing (BACKLOG); judges; popup. Then S5 waits on Aleix.
+  Glitch sweep met (268, v7.288.0).
 - S4b: Brann re-skinned (231, 3/3). Bell Warden monk cut (239, `wip/pass-239`, BACKLOG); bronze warden stays.
   Antlered Hunger (257, v7.278.0, 3/3). Big Bertil (261, v7.284.0; boss bar on a plate). King's Blade (269,
   v7.287.0; island 0/3 on kept tells: BACKLOG). 9 to go.
@@ -24,6 +24,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Works
 
+- Glitch sweep (268): `tools/glitch-sweep.cjs`.
 - Weapon check (239): `weaponFloor`; `node tools/weapon-probe.cjs <bossId>`.
 - Boss animation (pass 111): `via` in-between keys and `POSE_LIBRARY` (`js/data/pose-library.js`), checked by
   `tests/pose-via.cjs`; `tools/motion/` (clip to MediaPipe landmarks to rig fit to via keys); boss strips
@@ -79,7 +80,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Broken
 
-- CI green (pass 258, v7.278.0).
+- CI green (268 fixed 269's red).
 - Not in CI: `lobby-polish-browser` (flaky), `experience-browser` (320x568). Flaky once: `revive` (164). Both Rush smoke flakes hardened (271).
 
 ## Needs Aleix
