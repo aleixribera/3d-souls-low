@@ -31,15 +31,24 @@ different. Every board looked at by the agent as a harsh art director and fixed.
   labels, decorative monospace labels, no eyebrow or subhead text over/under a title.
 
 ## Done
-- Read VISION.md, PLAN.md, js/style-lab.js, js/data/styles.js, tools/story-looks.cjs, tools/style-cost.cjs.
+- The five directions (docs/style/pirate/directions.md: nine candidates, five kept): Bright and Bold (baseline, look C),
+  Trade Wind, Sakuga, Ink and Tone, Pop Print. Data: tools/style-boards/directions.cjs.
+- Test scene: js/levels/style-harbour.js (not in GAME_FILES; the tool adds it to the page) + tools/style-boards/harbour-dress.js
+  (sea, pier, ship, rowboat, islands, clouds, hit marks). Style-lab extensions for the boards only:
+  tools/style-boards/style-lab-patch.cjs. Shots: tools/style-boards/shots.js. Screens: tools/style-boards/ui.cjs.
+- Driver tools/style-boards.cjs (frames, ui, cost, boards, all). Round 1 of boards rendered and reviewed; round-2 fixes
+  applied in the data (Trade Wind moved away from look C, Sakuga intro band, Ink and Tone impact and intro panels,
+  Pop burst position, Bold title veil).
 
 ## Next
-1. Brainstorm 8 directions, pick 5 (write them into tools/style-boards.cjs DIRECTIONS).
-2. Test scene: js/levels/style-harbour.js (rooms layout: dock, quay, houses) injected only by the tool; sea + ship
-   block-out built in-page by the tool.
-3. tools/style-boards.cjs: per direction shoot wide/close/hit frames, HTML presentation, palette, cost; compose boards.
-4. Comparison sheet; art-director review; fix; push branch `style-boards`.
+1. Wait for/redo the cost run (`... style-boards.cjs cost`), which writes docs/style/cost/<host>.json.
+2. Re-render all (`... style-boards.cjs all`), review every board again, fix, repeat.
+3. Try the laptop's integrated GPU for cost: `remote-test --pull docs/style/cost -- node tools/style-boards.cjs cost`
+   (it was unreachable on 2026-12-03); then `... style-boards.cjs boards` to put its numbers on the boards.
+4. Commit tools, level and docs/style outputs on branch worktree-agent-aa6a778989f6fd6c9, push as `style-boards`.
 
 ## How to run and measure
-- `node tools/browser-lock.cjs run style-boards -- node tools/style-boards.cjs [direction ids|all] [--cost]`
-- Outputs: docs/style/<id>/*.jpg (single frames), docs/style/<id>.jpg (boards), docs/style/compare.jpg.
+- The worktree has no node_modules: `export NODE_PATH="C:/Users/Aleix/Documents/CLAUDE/3d-souls-low/node_modules;C:/Users/Aleix/Documents/CLAUDE/3d-souls-low/server/node_modules"`
+- `node tools/browser-lock.cjs run style-boards -- node tools/style-boards.cjs <frames|ui|cost|boards|all> [ids]`
+- Outputs: docs/style/pirate/<id>/*.jpg (frames, ui-*.jpg screens), docs/style/board-<n>-<id>.jpg, docs/style/compare.jpg,
+  docs/style/cost/<host>.json.
