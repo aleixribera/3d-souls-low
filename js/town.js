@@ -504,8 +504,10 @@ function buildHouse(G, H, TR, rnd, out, bonfires, townLook, frontsGiven = null) 
 // (pass 270, Corvel: "bare plaster walls") A house front's ground storey as a shop, from its street's floor sf up to
 // top: the storey painted, a stone plinth, timber corner posts; in bays of about 3 m a painted door in its frame or a
 // shop window with open shutters, under a striped awning on the houses that have one. At least one door to a front.
-function shopFront(G, S, sf, top, shop, M, windowMat, rnd) {
-  const gr = 0.03, h = top - sf, n = Math.max(1, Math.floor(S.len / 3.1)), bay = S.len / n, door = Math.floor(rnd() * n);
+// Each front stands its own few cm proud (gr, from g0): two houses in a row on one street line would flicker where they
+// overlap; a wall's front (wallFront, g0 past every house's) never shares a plane with the house front before it.
+function shopFront(G, S, sf, top, shop, M, windowMat, rnd, g0 = 0.03) {
+  const gr = g0 + Math.floor(rnd() * 5) * 0.012, h = top - sf, n = Math.max(1, Math.floor(S.len / 3.1)), bay = S.len / n, door = Math.floor(rnd() * n);
   sideBox(G, S, S.len, h, 0.05, shop.ground, (S.a0 + S.a1) / 2, sf + h / 2, gr + 0.02);
   sideBox(G, S, S.len + 0.08, 0.4, 0.14, M.stone, (S.a0 + S.a1) / 2, sf + 0.2, gr + 0.07);
   for (const a of [S.a0 + 0.1, S.a1 - 0.1]) sideBox(G, S, 0.2, h, 0.16, M.timber, a, sf + h / 2, gr + 0.08);
@@ -534,7 +536,7 @@ function shopFront(G, S, sf, top, shop, M, windowMat, rnd) {
 // its top, a pent roof along it. `look` is a house look (houseLook) with its `shop`.
 function wallFront(G, F, a0, a1, y, top, look, rnd) {
   const M = look.M, shop = look.shop, len = a1 - a0, mid = (a0 + a1) / 2, g1 = Math.min(top, y + 3.1);
-  shopFront(G, { ...F, a0, a1, len }, y, g1, shop, M, () => rnd() < 0.3 ? M.windowLit : M.windowDark, rnd);
+  shopFront(G, { ...F, a0, a1, len }, y, g1, shop, M, () => rnd() < 0.3 ? M.windowLit : M.windowDark, rnd, 0.09);
   if (top - g1 < 1.2) return;
   sideBox(G, F, len, top - g1, 0.05, M.plaster, mid, (g1 + top) / 2, 0.05);
   for (const yy of [g1 + 0.1, top - 0.12]) sideBox(G, F, len + 0.1, 0.22, 0.16, M.timber, mid, yy, 0.1);

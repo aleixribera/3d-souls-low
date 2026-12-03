@@ -38,16 +38,16 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
   see-through at the landing camera: the cliff path's rock faces cross the rim's (buildRockFaces; hidden, it's
   gone: `docs/scorecard/now/glitch-gull-rock-landing.jpg`). Three z-fights inside a mesh (the bar's 3): a side
   skirt under the slip (115,-0.1,9), the cliff path's side (69,0,24), two kerb ends (31,0.7,-6.7).
-- Open (pass 268, Corvel, for its pass 2; same tool): 14 z-fight pairs (land 581 m2 at -12,-4.6,0; coping 184 m2 at
-  69.5,10,35), the camera 0.2 m off coping at (72,25), Torchboys in the player at
-  the well and rope fights, rerun since their `lean`.
+- Open (Corvel, `glitch-sweep.cjs zfight --level=corvel`): 33 z-fight pairs (land 606 m2 at 145,2.9,0; coping 129 m2
+  at 35.6,10,35; house walls and timber on shared planes); the camera off coping at (72,25); Torchboy contact (well, rope).
 - Open (269, King's Blade): judges read the red parry tell as fire, the roll-only blue on a warm floor as green
   (kept); rime whitens him in side strips. Bertil: hollowBase's long left arm.
 - Open (261, Bertil): key teeth read rounded; `judge-round tally` misreads a gap that says "still".
 - Open (pass 257, S4b Hunger): forelegs apelike head-on; steep back; faint ribs; Hind Kick hooves under the rump;
   old meshes in snow-church.js.
-- Open (pass 270, Corvel pass 2; judges met): the deck and helm bare (props can't ride the ship: dress her in
-  sea-dress); outcrop faces flat tan blocks; a plaster house side bare down to the alley stair; corvel-views cameras unchecked.
+- Open (pass 270, Corvel pass 2; judges met, clip reader FAIL): Torchboys small and doll-like; a red figure in mid-air over
+  the ship; fire-floor cracks read as a broken texture; the run ends on the sail; flat yellow slab and red panel by
+  the wharf and street (corvel-frame-wharf/street.jpg); deck and helm bare; outcrops flat; corvel-views unchecked.
 - Open (pass 254, S4 Gull Rock layout, re-checks spent; cliff path and places met): the dune track reads straight at
   the camera (a way piece is straight; its bend is at the join, out of view): wants a curved way piece in the kit. The
   landing's camera crowded by the upper flight's rock and the rim's boulders.
