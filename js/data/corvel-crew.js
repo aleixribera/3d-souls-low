@@ -57,7 +57,7 @@
   MODEL_DEFS.pillagerBrute = {
     faction: 'ashen', budget: 'enemy', fit: 1.0,
     proportions: { shoulderX: 0.42, torsoW: 0.3, torsoD: 0.24, armR: 0.1, legR: 0.13, headR: 0.1, handR: 0.08, footLen: 0.3 },
-    posture: { chest: [0.18, 0, 0], neck: [0.12, 0, 0], head: [-0.02, 0, 0], elbowL: [-0.5, 0, 0], elbowR: [-0.35, 0, 0] },
+    posture: { chest: [0.18, 0, 0], neck: [0.12, 0, 0], head: [-0.02, 0, 0], elbowL: [-0.1, 0, 0], elbowR: [-0.35, 0, 0] },   // the door rides on his forearm: these keep it upright
     materials: {
       skin: { tex: 'paleSkin', tint: 0xd89c7c, decay: 0.2 },   // sunburnt, not orange: 0xe89070 read as clay
       beard: { tex: 'rottenCloth', tint: 0xe86a18, decay: 0.15 },
@@ -77,7 +77,7 @@
       legL: ['breeches'], legR: ['breeches'], kneeL: ['boot', 'iron'], kneeR: ['boot', 'iron'],
     }),
     softJoints: joints, weapon: null, eyes: null, anim: { ...crewAnim, walk: { twist: 0.12, roll: 0.1, headNod: 0.05, elbow: 0.3, drag: 0 } },
-    guardArm: { armL: [-0.55, 0, -0.25], elbowL: [-0.9, 0, 0] },   // guarding: the door up square before him
+    guardArm: { armL: [-0.2, 0, -0.2], elbowL: [-0.02, 0, 0] },   // guarding: the door upright, square before him (the x angles down his arm sum to ~0)
   };
 
   // The Roof Rat (tools/blender/roof_rat.py): a violet hood with felt rat's ears, goggles, a yellow scarf, a rope tail.
@@ -121,16 +121,42 @@
                 armR: [-0.6, 0, 0.3], elbowR: [-0.1, 0, 0], weapon: [1.2, 0, 0], armL: [0.35, 0, 0.3], elbowL: [-0.2, 0, 0] },
     }],
   };
-  // The charge: head down like a bull, the door levelled before him, then the whole weight run into it.
+  // The Brute's door rides on his left forearm, so its tilt is the sum of the x angles from the hips down that arm (lean,
+  // chest, armL, elbowL; + tips its top forward). A generic pose lifts the arm and lays the door flat like a blade: his own
+  // poses keep that sum near 0 (upright) and lay it down only for the slam.
+  // The charge: head down like a bull, shoulder behind the door, then the whole weight run into it.
   ATTACK_POSES.doorCharge = {
     ease: { windup: 'inOutCubic', active: 'outExpo', follow: 'outCubic', recovery: 'inOutSine' },
     hits: [{
-      windup: { crouch: 0.22, lean: 0.35, legL: [-0.3, 0, 0], legR: [0.4, 0, 0], spin: [0, 0.4, 0], chest: [0.3, 0.3, 0], neck: [-0.3, -0.2, 0], head: [-0.2, -0.2, 0],
-                armL: [-1.2, 0, -0.3], elbowL: [-1.1, 0, 0], armR: [-0.4, 0, 0.3], elbowR: [-0.8, 0, 0] },
-      strike: { crouch: 0.16, lean: 0.5, legL: [-0.8, 0, 0], legR: [0.55, 0, 0], spin: [0, 0.2, 0], chest: [0.35, 0.15, 0], neck: [-0.35, -0.1, 0], head: [-0.2, -0.1, 0],
-                armL: [-1.45, 0, -0.1], elbowL: [-0.6, 0, 0], armR: [-0.9, 0, 0.2], elbowR: [-0.9, 0, 0] },
-      follow: { crouch: 0.2, lean: 0.45, legL: [-0.7, 0, 0], legR: [0.5, 0, 0], spin: [0, 0.15, 0], chest: [0.3, 0.1, 0], neck: [-0.3, 0, 0], head: [-0.15, 0, 0],
-                armL: [-1.3, 0, -0.1], elbowL: [-0.7, 0, 0], armR: [-0.7, 0, 0.2], elbowR: [-0.8, 0, 0] },
+      windup: { crouch: 0.22, lean: 0.2, legL: [-0.3, 0, 0], legR: [0.4, 0, 0], spin: [0, 0.3, 0], chest: [0.15, 0.25, 0], neck: [-0.2, -0.2, 0], head: [-0.15, -0.2, 0],
+                armL: [-0.3, 0, -0.25], elbowL: [-0.05, 0, 0], armR: [-0.5, 0, 0.3], elbowR: [-1.2, 0, 0] },
+      strike: { crouch: 0.16, lean: 0.3, legL: [-0.8, 0, 0], legR: [0.55, 0, 0], spin: [0, 0.15, 0], chest: [0.2, 0.1, 0], neck: [-0.3, -0.1, 0], head: [-0.15, -0.1, 0],
+                armL: [-0.45, 0, -0.15], elbowL: [-0.05, 0, 0], armR: [-0.7, 0, 0.2], elbowR: [-1.1, 0, 0] },
+      follow: { crouch: 0.2, lean: 0.28, legL: [-0.7, 0, 0], legR: [0.5, 0, 0], spin: [0, 0.1, 0], chest: [0.18, 0.05, 0], neck: [-0.25, 0, 0], head: [-0.1, 0, 0],
+                armL: [-0.42, 0, -0.15], elbowL: [-0.04, 0, 0], armR: [-0.6, 0, 0.2], elbowR: [-1.0, 0, 0] },
+    }],
+  };
+  // The bash: the door drawn in, his side turned, then shoved square into you.
+  ATTACK_POSES.doorShove = {
+    hits: [{
+      windup: { crouch: 0.14, legR: [-0.2, 0, 0], legL: [0.15, 0, 0], spin: [0, 0.5, 0], chest: [-0.05, 0.25, 0], neck: [0, -0.2, 0], head: [0, -0.25, 0],
+                armL: [0.15, 0, -0.3], elbowL: [-0.3, 0, 0], armR: [-0.4, 0, 0.3], elbowR: [-1.0, 0, 0] },
+      strike: { crouch: 0.18, lean: 0.3, legL: [-0.55, 0, 0], legR: [0.38, 0, 0], spin: [0, -0.4, 0], chest: [0.2, -0.3, 0], neck: [0.05, 0.15, 0], head: [0, 0.2, 0],
+                armL: [-0.55, 0, -0.1], elbowL: [-0.02, 0, 0], armR: [0.2, 0, -0.2], elbowR: [-0.4, 0, 0] },
+      follow: { crouch: 0.2, lean: 0.34, legL: [-0.58, 0, 0], legR: [0.4, 0, 0], spin: [0, -0.5, 0], chest: [0.24, -0.35, 0], neck: [0.05, 0.2, 0], head: [0, 0.25, 0],
+                armL: [-0.6, 0, -0.05], elbowL: [-0.02, 0, 0], armR: [0.25, 0, -0.25], elbowR: [-0.4, 0, 0] },
+    }],
+  };
+  // The slam: the door hoisted high over his head in both hands, then brought down flat before him.
+  ATTACK_POSES.doorDrop = {
+    ease: { windup: 'inOutCubic', active: 'outExpo', follow: 'outQuad', recovery: 'inOutSine' },
+    hits: [{
+      windup: { crouch: 0.12, lean: -0.2, legL: [-0.3, 0, 0], legR: [0.28, 0, 0], chest: [-0.35, 0, 0], neck: [-0.15, 0, 0], head: [0.1, 0, 0],
+                armL: [-2.3, 0, -0.3], elbowL: [-0.3, 0, 0], armR: [-2.5, 0, 0.35], elbowR: [-0.6, 0, 0] },
+      strike: { crouch: 0.26, lean: 0.35, legL: [-0.55, 0, 0], legR: [0.4, 0, 0], chest: [0.4, 0, 0], neck: [0.15, 0, 0], head: [0.05, 0, 0],
+                armL: [-1.9, 0, -0.2], elbowL: [-0.1, 0, 0], armR: [-1.4, 0, 0.25], elbowR: [-0.3, 0, 0] },
+      follow: { crouch: 0.3, lean: 0.38, legL: [-0.6, 0, 0], legR: [0.42, 0, 0], chest: [0.42, 0, 0], neck: [0.15, 0, 0], head: [0.05, 0, 0],
+                armL: [-1.9, 0, -0.2], elbowL: [-0.1, 0, 0], armR: [-1.35, 0, 0.25], elbowR: [-0.3, 0, 0] },
     }],
   };
 
@@ -160,11 +186,11 @@
     // The door: blows from the front land on it; a heavy knocks it aside and he reels, open.
     guard: { arc: 1.0, damageMul: 0.25, knockMul: 0.2, lowerReach: 1.0, breakers: ['heavy', 'jumpHeavy'] },
     attacks: [
-      { id: 'doorBash', name: 'Door Bash', anim: 'bash', pose: 'enemyBash', tracking: { rate: 2.2, commit: 0.7 }, markers: glint,
+      { id: 'doorBash', name: 'Door Bash', anim: 'bash', pose: 'doorShove', tracking: { rate: 2.2, commit: 0.7 }, markers: glint,
         hits: [{ startup: 0.7, active: 0.14, follow: 0.18 }], recovery: 0.7,
         damage: 22, poise: 34, knock: 9, lunge: 2.8, range: 2.2, box: { w: 1.8, h: 2.0, d: 1.6, fwd: 1.3, y: 1.2 } },
       // The door hoisted overhead and brought down flat: roll it.
-      { id: 'doorSlam', name: 'Door Slam', anim: 'overhead', pose: 'hollowOverhead', tracking: { rate: 1.8, commit: 0.55 }, rollOnly: true, chance: 0.4, poseScale: 1.1,
+      { id: 'doorSlam', name: 'Door Slam', anim: 'overhead', pose: 'doorDrop', tracking: { rate: 1.8, commit: 0.55 }, rollOnly: true, chance: 0.4,
         hits: [{ startup: 1.35, active: 0.14, follow: 0.35 }], recovery: 1.1,
         damage: 40, heavy: true, poise: 60, knock: 7, lunge: 1.0, range: 2.6, box: { w: 1.6, h: 2.2, d: 2.6, fwd: 1.6, y: 0.9 },
         impact: { ring: 2.0, crack: 1.0, dust: 12, shake: 0.08 } },
