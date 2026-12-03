@@ -809,7 +809,10 @@ const CONFIG = {
                    projectile: 0.65, breath: 1.4, sigil: 1.5, pulseSlots: 6,
                    elements: ['holy', 'fire', 'blood', 'rot', 'black', 'storm', 'toll', 'lunar', 'eclipse'],
                    storm: { intensity: 1.8, ambient: 0.24, direction: [0.7, 1, -0.45] } },
-    exposure: 1.1,                                            // tone-mapping exposure unless a level sets its own
+    // Tone-mapping exposure unless a level sets its own. (pass 263) 1.1 to 0.9, the bloom's threshold 1.0 to 1.5 and the
+    // mist halved: Aleix found Corvel "way way way too bright, overexposed" (v7.275.0); under the cel style's own x1.4
+    // its sunlit plaster bloomed into a cream glare and the white mist washed the colour out. tools/brightness-check.cjs.
+    exposure: 0.9,
     hemi: { sky: 0x000000, ground: 0x000000, intensity: 0 },  // sky/ground fill; off unless a level sets `hemi`
     // Shared art direction; expensive screen lighting remains strictly tiered. scatterLights: how many lights glow in
     // the fog (volumetrics, at most ultra.scatter.lights); moonSteps: the steps of the moon's rays through its shadow map;
@@ -818,15 +821,15 @@ const CONFIG = {
     // PCF-soft, and occlusion reading the scene's own depth instead of a second draw: none gained over 3% there.)
     cinematic: {
       bare: { cloudLayers: 1, shadowMap: 0, aoScale: 0.25, aoSamples: 8, mist: 0, scatterLights: 1, moonSteps: 4, weatheredEnv: false },
-      normal: { cloudLayers: 3, shadowMap: 1024, aoScale: 0.35, aoSamples: 8, mist: 0.012, scatterLights: 2, moonSteps: 6, weatheredEnv: false },
-      ultra: { cloudLayers: 5, shadowMap: 2048, aoScale: 0.5, aoSamples: 16, mist: 0.022, scatterLights: 4, moonSteps: 12, weatheredEnv: true },
+      normal: { cloudLayers: 3, shadowMap: 1024, aoScale: 0.35, aoSamples: 8, mist: 0.006, scatterLights: 2, moonSteps: 6, weatheredEnv: false },
+      ultra: { cloudLayers: 5, shadowMap: 2048, aoScale: 0.5, aoSamples: 16, mist: 0.011, scatterLights: 4, moonSteps: 12, weatheredEnv: true },
       clouds: { size: 256, scale: 0.65, speed: 0.003, cover: 0.48, opacity: 0.8, silver: 1.3 },
       mist: { height: 3.2, distance: 65, max: 0.32 },
       stone: { variation: 0.22, cavity: 0.24, mineral: [0.78, 0.86, 0.94] },
       surface: { macroScale: 0.065, variation: 0.24, damp: 0.38, roughness: 0.27, environment: 0.65, floorSeams: false },
       foliage: { segments: 3, bend: 0.38, rootShade: 0.38, tipShade: 1.18 },
     },
-    bloom: { strength: 0.42, radius: 0.65, threshold: 1.0 },
+    bloom: { strength: 0.35, radius: 0.65, threshold: 1.5 },   // (pass 263) only what glows blooms (fire, sparks), not a sunlit wall
     // Colour grade (after tone mapping): cool shadows, warm highlights, a little desaturation.
     // Strongly red pixels skip the desaturation so the wind-up telegraph never dulls.
     grade: { shadowTint: [0.9, 0.96, 1.08], highlightTint: [1.07, 1.0, 0.9], saturation: 0.8, contrast: 1.05 },
@@ -1234,7 +1237,7 @@ const CONFIG = {
     // ring (`ring` colour) that brightens and tightens once it holds still.
     rootHeave: { depth: 1.05, rise: 0.32, step: 0.55, life: 1.8, clod: 0.42, clodColor: 0x3a1a0e, glowColor: 0xff7a24, ring: 0xffa040 },
     tether: { color: 0xb8c8ff, opacity: 0.7, width: 0.28, fadeIn: 1.5, fadeOut: 1.4, flash: 2.5, dust: 4, links: 72 },
-    flameGlow: { size: 4.2, opacity: 0.55, hdr: 1.7, pierce: 0.6 },   // halo around every flame; flames get brighter for bloom
+    flameGlow: { size: 4.2, opacity: 0.55, hdr: 2.4, pierce: 0.6 },   // halo around every flame; flames get brighter for bloom (over its threshold)
     pools: { torch: { radius: 3.2, k: 0.18 }, brazier: { radius: 2.4, k: 0.14 }, bonfire: { radius: 3.8, k: 0.26 },
              shaft: { k: 0.22 } },   // warm (or pale) light pools on the floor
     // Floating ash (falls) and dust motes (drift) in a box that follows the camera. Levels set `ash` and `dust` 0..2.

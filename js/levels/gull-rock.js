@@ -135,9 +135,9 @@ const GULL_ROCK = (() => {
     help: 'Every cleared fight saves. Skip to Corvel from the pause menu at any time.',
     wallHeight: 6, gateHeight: 3.4, gateThickness: 0.5,
     // Bright and Bold (look C, as Corvel): noon, full colour.
-    atmosphere: { background: 0x8ec4f0, fog: 0xbfdcf4, fogDensity: 0.0018,
+    atmosphere: { background: 0x8ec4f0, fog: 0x8ec4f0, fogDensity: 0.0018,   // (pass 263) fog and mist the sky's blue, not a milky white
       moon: { color: 0xfff0d8, intensity: 3.4, position: [40, 62, -26] }, ambient: { color: 0xa8b4d0, intensity: 1.35 },
-      hemi: { sky: 0x9ccaf8, ground: 0x6a4c30, intensity: 1.0 }, exposure: 1.1, rim: 0xfff0c0,
+      hemi: { sky: 0x9ccaf8, ground: 0x6a4c30, intensity: 0.7 }, rim: 0xfff0c0,   // (pass 263) the default exposure; less fill, so shadows keep their bands
       grade: { shadowTint: [0.84, 0.9, 1.16], highlightTint: [1.05, 1.0, 0.92], saturation: 1.2 },
       sky: { zenith: 0x2a74d8, sun: 0xfff2c8, sunDir: [0.6, 0.55, -0.2] }, embers: 0, dust: 0.05,
       surface: { moss: 0.1, grime: 0.3 }, banners: [0xc83a2a, 0x2a5ab0] },

@@ -36,13 +36,13 @@
 // Loaded after js/levels/story-greybox.js (it adds itself to STORY_LEVELS) and before js/data/levels.js.
 const CORVEL = (() => {
   const { bonfires, gated, dispersed, next, lessons, completeHint, ...town } = LEVEL_3;
-  const { landmark, silhouettes, ...townAir } = town.atmosphere;   // no castle on the horizon, no far towers: the sea
+  const { landmark, silhouettes, exposure: townExposure, ...townAir } = town.atmosphere;   // no castle on the horizon, no far towers: the sea; the default exposure (pass 263)
   // Look C (tools/story-looks.cjs, look 'c'): the sky, light and grade over the town's own (its landmark, silhouettes,
   // debris kept), and its plaster and roofs. Streets open to the sky take its stone; rooms indoors keep theirs.
   const atmosphere = { ...townAir,
-    background: 0x8ec4f0, fog: 0xbfdcf4, fogDensity: 0.0022,   // (pass 229) thinner: the harbour is seen across the water
+    background: 0x8ec4f0, fog: 0x8ec4f0, fogDensity: 0.0022,   // (pass 229) thinner: the harbour is seen across the water; (pass 263) the sky's blue, not a milky white
     moon: { color: 0xfff0d8, intensity: 3.4, position: [40, 62, 26] }, ambient: { color: 0xa8b4d0, intensity: 1.35 },
-    hemi: { sky: 0x9ccaf8, ground: 0x6a4c30, intensity: 1.0 }, exposure: 1.1, rim: 0xfff0c0,
+    hemi: { sky: 0x9ccaf8, ground: 0x6a4c30, intensity: 0.7 }, rim: 0xfff0c0,   // (pass 263) the default exposure; less fill, so shadows keep their bands
     grade: { shadowTint: [0.84, 0.9, 1.16], highlightTint: [1.05, 1.0, 0.92], saturation: 1.2 },
     sky: { ...town.atmosphere.sky, zenith: 0x2a74d8, sun: 0xfff2c8, sunDir: [0.6, 0.55, 0.2] }, embers: 0.6,
     surface: { moss: 0.1, grime: 0.45 }, banners: [0xc83a2a, 0x2a5ab0],
