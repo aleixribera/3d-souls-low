@@ -3,11 +3,12 @@
 The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 
 ## Now
-- Resumed by Aleix, 2026-12-03 (director 5391d50): item P, then the Story and Rush tracks; stops at S4 and R6.
-- Stop point reached: the four backlog `Cut` steps are done (passes 193, 194, 196, 197).
-- Pass 197 (backlog cut 4 of 4: pass 188's Feel 3+, tried again). Check: the fixed panel lineup, Feel median 3+. Not
-  met: a body drive under every swing scored Feel 2 from all 5 (15 of 15 spotted), so it was dropped; the Cut line is
-  gone, its find in `BACKLOG.md`. Also: CI's one-in-60 jump-attack landing flake hardened (`tests/suite.js`).
+- Pass 198 (item P, pass 1 of it). Check: `.claude/iterate.md` says the two tracks (a worktree per pass off `main`,
+  rebased before its push, track named in its brief; Story several at once on separate files, Rush one), no usage
+  limit, mid-week reviews through `souls-weekly-review`, the new judges (fixed panel lineup gone), `STORY.md` the
+  Story track's; caps pass. Met.
+- Story track: next S1 (and S2, S3 beside it, on separate files). Stops at S4.
+- Rush track: next R1. Stops at R6.
 - PLAN Now 2 (speed branch, PR #15) waits on the Fedora laptop (offline; its gauntlet needs its display).
 - PLAN Now 4 (the phone): awaiting Aleix on his iPhone: play from the home screen, then `node tools/devices.cjs`
   shows his numbers against the speed line (60 fps on Normal).
