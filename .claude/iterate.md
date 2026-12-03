@@ -1,7 +1,7 @@
 # Iterate: Combat Arena 3D
 
 Model: opus, effort medium
-Skill synced: 2d4e41c
+Skill synced: 88f0583
 Parts: judge (panel: `docs/scorecard/panel/`), review (weekly, from 2026-11-20), incidents (the game is played online).
 
 ## Vision and plan
@@ -45,9 +45,9 @@ register it in `tools/pack-baked.cjs` and `GAME_FILES`.
 ## Machine
 
 The PC is CPU-starved: a browser only through `node tools/browser-lock.cjs` (one at a time, the game paused while
-open), tests at idle priority (`tests/low-priority.cjs`), and a retro reads
-`node tools/browser-lock.cjs log` for where browser time went (why: rounds took 5 to 25 min in passes 160-169 and
-nothing measured the wait, retro 170).
+open), tests at idle priority (`tests/low-priority.cjs`). This project's own checks are named for the pass log in
+`.claude/checks.json`; a new test runner or check tool gets a line there (why: 30 passes logged only "test" and
+"diff review", so no check could be ranked, coach 195).
 
 ## Feedback
 
