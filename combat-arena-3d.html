@@ -838,6 +838,7 @@ const GAME_FILES = [
   'levels/test-abilities.js',
   'levels/sparring.js',
   'levels/story-greybox.js',   // the Story frame's greybox levels (STORY_LEVELS, PLAN S2)
+  'levels/corvel.js',   // the Story's first level, the Pillager Captain's (PLAN S4)
   'data/levels.js',
   'levels/kit-shifts.js',   // the arena kit's greybox rooms add themselves to the test levels
   'levels/kit-rooms.js',
@@ -1042,6 +1043,7 @@ if (location.hash === '#dev' && !window.__bootShown) {
   await loadScript('suite-arena-kit.js', 'tests/');   // the arena kit (PLAN S3)
   await loadScript('suite-showcase.js', 'tests/');   // the showcase: every beat still happens
   await loadScript('suite-story-run.js', 'tests/');   // the Story frame (PLAN S2)
+  await loadScript('suite-corvel.js', 'tests/');   // Corvel, burning: the Captain's level (PLAN S4)
   // Developer viewers: F8 texture lab, F9 model lab (MODELLAB.open('<model id>')).
   await loadScript('texture-lab.js'); await loadScript('model-lab.js');
   await loadScript('debug-combat.js');   // F6 slow motion, F7 enemy tracking colours

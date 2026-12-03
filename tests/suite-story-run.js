@@ -10,9 +10,10 @@
   // Run `fn` with this device's Story save and seen cutscenes set aside (restored after, whatever happens).
   function aside(fn) {
     const kept = keys.map(k => { try { return localStorage.getItem(k); } catch (e) { return null; } });
-    try { for (const k of keys) localStorage.removeItem(k); storyCutscene.forget(); storyRun.load(); sim.begin(); fn(); }
+    const first = R.first;
+    try { R.first = 'story-greybox'; for (const k of keys) localStorage.removeItem(k); storyCutscene.forget(); storyRun.load(); sim.begin(); fn(); }
     finally {
-      storyRun.end(); storyCutscene.stop();
+      R.first = first; storyRun.end(); storyCutscene.stop();
       keys.forEach((k, i) => { try { if (kept[i] === null) localStorage.removeItem(k); else localStorage.setItem(k, kept[i]); } catch (e) { /* none */ } });
       storyCutscene.forget(); storyRun.load(); $('fade').classList.remove('show');
     }

@@ -9,7 +9,7 @@
 // sound once (the trap's: the same language as a trap's warning and spring).
 // Pass 211: props are barrels (orange, dark bands, an ink shell), pads cyan discs in an ink ring, spike plates dark red
 // that pulse warning yellow before their spikes rise, belts dark strips with yellow stripes running with the flow, ropes
-// a pale line between two posts with a cyan disc at the end you step on.
+// a pale line between two posts with a cyan disc at the end you step on. Each at its floor's `y` (pass 217, a level of rooms).
 const arenaKitView = (() => {
   const V = () => CONFIG.arenaKit.view, INK = 0.12;
   let built = null, parts = [], views = [];   // the world drawn, its meshes, and each shift's
@@ -53,6 +53,8 @@ const arenaKitView = (() => {
       }),
       walls: s.bounds ? [0, 1, 2, 3].map(() => ({ slab: add(cube, M.wall), shell: add(cube, M.shell) })) : null,
       heard: 0,   // 1: the warning sounded, 2: the change too
+      // where its sounds play: its first burning floor's middle (a level of rooms is far from the origin), else the arena's
+      at: w.kit.hazards[i].length ? w.kit.hazards[i].map(h => [(h.rect[0] + h.rect[1]) / 2, (h.rect[2] + h.rect[3]) / 2])[0] : [0, 0],
     }));
   }
   function sound(id, x, z) { try { if (typeof audio !== 'undefined') audio.play(id, { pos: { x, y: 0.5, z }, vel: 1 }); } catch (e) { /* drawing never breaks the game */ } }
@@ -70,41 +72,42 @@ const arenaKitView = (() => {
     });
     k.pads.forEach(p => {
       const r = CONFIG.arenaKit.pads.r, ink = add(disc, M.ink), fill = add(disc, M.pad, 2);
-      ink.position.set(p.at[0], 0.015, p.at[1]); ink.scale.setScalar(r); fill.position.set(p.at[0], 0.025, p.at[1]); fill.scale.setScalar(r - 0.15);
+      const y = p.y ?? 0;
+      ink.position.set(p.at[0], y + 0.015, p.at[1]); ink.scale.setScalar(r); fill.position.set(p.at[0], y + 0.025, p.at[1]); fill.scale.setScalar(r - 0.15);
       ink.visible = fill.visible = true;
     });
     const traps = k.spikes.map(t => {
-      const [x0, x1, z0, z1] = t.rect, ink = add(flat, M.ink), plate = add(flat, M.plate, 2), spikes = [];
-      ink.position.set((x0 + x1) / 2, 0.015, (z0 + z1) / 2); ink.scale.set(x1 - x0, 1, z1 - z0);
-      plate.position.set((x0 + x1) / 2, 0.025, (z0 + z1) / 2); plate.scale.set(x1 - x0 - 0.3, 1, z1 - z0 - 0.3);
+      const [x0, x1, z0, z1] = t.rect, ink = add(flat, M.ink), plate = add(flat, M.plate, 2), spikes = [], y = t.y ?? 0;
+      ink.position.set((x0 + x1) / 2, y + 0.015, (z0 + z1) / 2); ink.scale.set(x1 - x0, 1, z1 - z0);
+      plate.position.set((x0 + x1) / 2, y + 0.025, (z0 + z1) / 2); plate.scale.set(x1 - x0 - 0.3, 1, z1 - z0 - 0.3);
       ink.visible = plate.visible = true;
       for (let x = x0 + 0.6; x < x1 - 0.3; x += 1.1) for (let z = z0 + 0.6; z < z1 - 0.3; z += 1.1) {
-        const c = add(cone, M.spike); c.position.set(x, 0, z); c.scale.set(0.28, 1, 0.28); spikes.push(c);
+        const c = add(cone, M.spike); c.position.set(x, y, z); c.scale.set(0.28, 1, 0.28); spikes.push(c);
       }
       return { t, plate, spikes };
     });
     const belts = k.belts.map(t => {
-      const [x0, x1, z0, z1] = t.rect, ink = add(flat, M.ink), fill = add(flat, M.belt, 2), along = Math.abs(t.flow[0]) >= Math.abs(t.flow[1]);
-      ink.position.set((x0 + x1) / 2, 0.015, (z0 + z1) / 2); ink.scale.set(x1 - x0, 1, z1 - z0);
-      fill.position.set((x0 + x1) / 2, 0.025, (z0 + z1) / 2); fill.scale.set(x1 - x0 - 0.3, 1, z1 - z0 - 0.3);
+      const [x0, x1, z0, z1] = t.rect, ink = add(flat, M.ink), fill = add(flat, M.belt, 2), along = Math.abs(t.flow[0]) >= Math.abs(t.flow[1]), y = t.y ?? 0;
+      ink.position.set((x0 + x1) / 2, y + 0.015, (z0 + z1) / 2); ink.scale.set(x1 - x0, 1, z1 - z0);
+      fill.position.set((x0 + x1) / 2, y + 0.025, (z0 + z1) / 2); fill.scale.set(x1 - x0 - 0.3, 1, z1 - z0 - 0.3);
       ink.visible = fill.visible = true;
       const len = along ? x1 - x0 : z1 - z0, gap = CONFIG.arenaKit.view.beltStripes, stripes = [];
       for (let i = 0; i < Math.floor(len / gap); i++) {
         const m = add(flat, M.stripe, 3); m.scale.set(along ? 0.35 : x1 - x0 - 0.6, 1, along ? z1 - z0 - 0.6 : 0.35); m.visible = true; stripes.push(m);
       }
-      return { t, along, len, gap, stripes };
+      return { t, along, len, gap, stripes, y };
     });
     k.ropes.forEach(r => {
-      const dx = r.to[0] - r.from[0], dz = r.to[1] - r.from[1], len = Math.hypot(dx, dz), yaw = Math.atan2(dx, dz);
+      const dx = r.to[0] - r.from[0], dz = r.to[1] - r.from[1], len = Math.hypot(dx, dz), yaw = Math.atan2(dx, dz), y = r.y ?? 0;
       for (const [x, z] of [r.from, r.to]) {
         const post = add(cube, M.post), shell = add(cube, M.shell);
-        post.position.set(x, 0, z); post.scale.set(0.35, r.height + 0.3, 0.35); shell.position.set(x, -0.02, z); shell.scale.set(0.45, r.height + 0.38, 0.45);
+        post.position.set(x, y, z); post.scale.set(0.35, r.height + 0.3, 0.35); shell.position.set(x, y - 0.02, z); shell.scale.set(0.45, r.height + 0.38, 0.45);
         post.visible = shell.visible = true;
       }
-      const line = add(cube, M.rope); line.position.set(r.from[0] + dx / 2, r.height - 0.06, r.from[1] + dz / 2);
+      const line = add(cube, M.rope); line.position.set(r.from[0] + dx / 2, y + r.height - 0.06, r.from[1] + dz / 2);
       line.rotation.y = yaw; line.scale.set(0.12, 0.12, len); line.visible = true;
       const ink = add(disc, M.ink), fill = add(disc, M.pad, 2), rr = CONFIG.arenaKit.ropes.r;
-      ink.position.set(r.from[0], 0.015, r.from[1]); ink.scale.setScalar(rr); fill.position.set(r.from[0], 0.025, r.from[1]); fill.scale.setScalar(rr - 0.15);
+      ink.position.set(r.from[0], y + 0.015, r.from[1]); ink.scale.setScalar(rr); fill.position.set(r.from[0], y + 0.025, r.from[1]); fill.scale.setScalar(rr - 0.15);
       ink.visible = fill.visible = true;
     });
     extras = { props, traps, belts, R, I };
@@ -113,9 +116,9 @@ const arenaKitView = (() => {
     const X = extras, R = X.R;
     for (let i = 0; i < X.props.length; i++) {
       const p = k.props[i], v = X.props[i], on = !(p.gone > 0), roll = Math.hypot(p.vx, p.vz) > 0.1;
-      v.body.visible = v.shell.visible = on; v.body.position.set(p.x, 0, p.z); v.body.scale.set(R, R * 2, R);
-      v.shell.position.set(p.x, -0.03, p.z); v.shell.scale.set(R + X.I, R * 2 + 0.08, R + X.I);
-      for (let j = 0; j < v.bands.length; j++) { const b = v.bands[j]; b.visible = on; b.position.set(p.x, R * 2 * (j ? 0.68 : 0.2), p.z); b.scale.set(R + 0.02, 0.12, R + 0.02); }
+      v.body.visible = v.shell.visible = on; v.body.position.set(p.x, p.y, p.z); v.body.scale.set(R, R * 2, R);
+      v.shell.position.set(p.x, p.y - 0.03, p.z); v.shell.scale.set(R + X.I, R * 2 + 0.08, R + X.I);
+      for (let j = 0; j < v.bands.length; j++) { const b = v.bands[j]; b.visible = on; b.position.set(p.x, p.y + R * 2 * (j ? 0.68 : 0.2), p.z); b.scale.set(R + 0.02, 0.12, R + 0.02); }
       v.body.rotation.y = roll ? Math.atan2(p.vx, p.vz) : 0;
     }
     for (const v of X.traps) {
@@ -131,7 +134,7 @@ const arenaKitView = (() => {
       const shift = ((k.time * speed) % span + span) % span;
       for (let i = 0; i < v.stripes.length; i++) {
         const m = v.stripes[i], d = (i * v.gap + shift) % span + (v.len - span) / 2 + v.gap / 2;
-        if (v.along) m.position.set(x0 + d, 0.035, (z0 + z1) / 2); else m.position.set((x0 + x1) / 2, 0.035, z0 + d);
+        if (v.along) m.position.set(x0 + d, v.y + 0.035, (z0 + z1) / 2); else m.position.set((x0 + x1) / 2, v.y + 0.035, z0 + d);
       }
     }
   }
@@ -150,8 +153,9 @@ const arenaKitView = (() => {
         f.ink.visible = f.fill.visible = on !== null;
         f.fill.material = live ? M.fire : M.warn;
       }
-      if (on !== null && view.heard < 1) { view.heard = 1; sound('trapWarning', 0, 0); }
-      if (live && view.heard < 2) { view.heard = 2; sound('trapSprung', 0, 0); }
+      if (live && view.heard === 0) view.heard = 2;   // changed with no warning seen (its zone already won): no sound
+      if (on !== null && view.heard < 1) { view.heard = 1; sound('trapWarning', view.at[0], view.at[1]); }
+      if (live && view.heard < 2) { view.heard = 2; sound('trapSprung', view.at[0], view.at[1]); }
       if (!view.walls) continue;
       // the slabs stand at the walls' current place; they rise through the warning
       const T = V().wallT, H = V().wallH, h = on === null ? 0 : live ? H : H * (on + 1), x0 = w.minX, x1 = w.maxX, hz = w.halfZ, span = x1 - x0 + 2 * T;

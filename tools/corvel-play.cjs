@@ -1,0 +1,196 @@
+'use strict';
+// Corvel, burning (PLAN S4, js/levels/corvel.js) played start to finish in the real page, headless Edge on Normal:
+//   desktop (1280x720, keyboard): the Story menu by Enter, the opening watched, a barrel kicked by walking into it (W),
+//     then every fight in the level's order fought for real by the test bot driving the player's hands (deaths allowed:
+//     a death returns to the checkpoint and the bot fights on; a fight not won in its time is settled by script and
+//     said so), his entrance, the Captain, Gemini's scene, the result closed by Enter, a door walked into (W).
+//     Recorded: docs/scorecard/now/corvel-run.mp4 (the whole run) and corvel-clip.mp4 (15 s of his fight); a frame per
+//     fight (corvel-<zone>.jpg), the opening, the result and the doors; the frame rate in each fight.
+//   phone (844x390, an iPhone held sideways, touch): Begin tapped, the opening skipped by tap, the stick walking into a
+//     barrel, the attack button striking a Torchboy, the result's button tapped, the stick through a door. Frames
+//     corvel-phone-*.jpg.
+// The bot stands in for the person between the menus (kept to the zone it fights: placed at each fight's way in).
+// Exit 1 on a failed step or a page error.
+// Usage: node tools/browser-lock.cjs run <pass> -- node tools/corvel-play.cjs [desktop|phone]
+require('../tests/low-priority.cjs');
+const fs = require('node:fs');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+const { chromium } = require('../tests/browser.cjs');
+const { createServer } = require('../server/index.cjs');
+
+const out = path.join(__dirname, '..', 'docs', 'scorecard', 'now');
+const parts = process.argv.slice(2), want = p => !parts.length || parts.includes(p);
+// Each fight: its zone, where the player walks in (x, z, floor y, facing), the most seconds the bot gets.
+const FIGHTS = [
+  ['cv-street', 36, 0, 0, Math.PI / 2, 60], ['cv-market', 54, 0, 0, Math.PI / 2, 75], ['cv-roofs', 64, 25, 4, -Math.PI / 2, 90],
+  ['cv-ambush', 21, 24.5, 4, -Math.PI / 2, 90], ['cv-fountain', 18, 48.5, 8, 0, 75], ['cv-church', 78, 62, 12, Math.PI / 2, 100],
+  ['cv-captain', 121, 62, 12, Math.PI / 2, 300],
+];
+
+(async () => {
+  fs.mkdirSync(out, { recursive: true });
+  const app = createServer({ dev: true }); await new Promise(r => app.server.listen(0, '127.0.0.1', r));
+  const url = `http://127.0.0.1:${app.server.address().port}/combat-arena-3d.html#dev`;
+  const browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const failed = [];
+  const step = (cond, what) => { if (!cond) failed.push(what); console.log(`  ${cond ? 'ok' : 'FAIL'}: ${what}`); };
+  async function open(view, phone, video) {
+    const ctx = await browser.newContext({ viewport: view, deviceScaleFactor: phone ? 2 : 1, hasTouch: phone, isMobile: phone,
+      ...(video ? { recordVideo: { dir: video, size: view } } : {}) });
+    const page = await ctx.newPage(), errors = [];
+    page.on('pageerror', e => errors.push(e.message.slice(0, 200)));
+    page.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|favicon/.test(m.text())) errors.push('console: ' + m.text().slice(0, 200)); });
+    await page.addInitScript(phone => {
+      localStorage.setItem('combat-arena-3d.settings', JSON.stringify({ graphics: 'normal', volume: 0, lessons: false }));
+      localStorage.setItem('combatArena.sparring', JSON.stringify({ done: true }));
+      localStorage.setItem('combatArena.showcase', JSON.stringify({ seen: '9.9.9', at: Date.now() }));
+      localStorage.removeItem('combatArena.storyRun');
+      if (phone) localStorage.setItem('combatArena.storyRun.seen', JSON.stringify(['cv-opening']));
+    }, phone);
+    await page.goto(url); await page.waitForFunction(() => window.__arenaReady, null, { timeout: 120000 });
+    await page.evaluate(() => { if (typeof showcase !== 'undefined' && showcase.running) showcase.stop(); Game.showMenu('tests'); });
+    const cdp = phone ? await ctx.newCDPSession(page) : null;
+    const tap = async sel => {
+      const loc = page.locator(sel).first(); await loc.waitFor({ state: 'visible', timeout: 30000 });
+      const r = await loc.boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 9 }] }); await page.waitForTimeout(60);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.waitForTimeout(150);
+    };
+    // Forward (the camera's way) for `ms`: W, or the stick pushed up.
+    const walk = async ms => {
+      if (!phone) { await page.keyboard.down('KeyW'); await page.waitForTimeout(ms); await page.keyboard.up('KeyW'); return; }
+      const pt = (x, y, type = 'touchMove') => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [{ x, y, id: 1 }] });
+      await pt(160, 300, 'touchStart'); await pt(160, 270); await pt(160, 240);
+      await page.waitForTimeout(ms);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    };
+    const shot = async name => { await page.waitForTimeout(250); await page.screenshot({ path: path.join(out, `corvel-${name}.jpg`), type: 'jpeg', quality: 78 }); };
+    return { page, ctx, errors, tap, walk, shot };
+  }
+  const put = (page, x, z, y, yaw) => page.evaluate(([x, z, y, yaw]) => {
+    const p = Game.player; p.x = p.px = x; p.z = p.pz = z; p.y = p.py = world.floorY(x, z, y); p.yaw = p.pyaw = yaw;
+    p.vx = p.vz = p.vy = 0; p.grounded = true; p.peak = p.y; Game.cam.yaw = yaw; Game.updateCamera(0, true);
+  }, [x, z, y, yaw]);
+  const settle = (page, id) => page.evaluate(id => { const z = Game.zones.find(q => q.id === id); for (const a of z.actors) if (a.alive()) { a.hp = 0; a.die(); } }, id);
+  const startOpening = async (page, enter, tap) => {
+    await page.evaluate(() => storyRun.open(Game, 'tests'));
+    if (tap) await tap('#menu button:has-text("Begin")'); else await page.keyboard.press('Enter');
+    await page.waitForFunction(() => storyRun.active() && Game.level.id === 'corvel' && Game.loading <= 0 && storyCutscene.active, null, { timeout: 90000 });
+  };
+
+  async function desktop() {
+    console.log('Corvel, desktop (keyboard and the bot)');
+    const vdir = path.join(out, '.video-corvel');
+    const { page, ctx, errors, walk, shot } = await open({ width: 1280, height: 720 }, false, vdir);
+    const t0 = Date.now(), marks = {};
+    await startOpening(page, true);
+    step(true, 'Enter on Begin starts Corvel, the opening playing');
+    await page.waitForFunction(() => document.querySelector('#storyCut .line').textContent, null, { timeout: 20000 });
+    await page.waitForTimeout(900); await shot('opening');
+    await page.waitForFunction(() => !storyCutscene.active, null, { timeout: 20000 });
+    step(true, 'the opening plays to its end, control back');
+    // A barrel kicked by walking into it.
+    await put(page, 27.6, -2, 0, Math.PI / 2);
+    await walk(700);
+    const kicked = await page.evaluate(() => { const b = world.kit.props.find(q => q.def.id === 'street-1'); return b.x > 31 || b.gone > 0; });
+    step(kicked, 'walking (W) into a barrel kicks it down the street');
+    // The fights, fought by the bot driving the player's hands.
+    await page.evaluate(() => {
+      const brain = bot.create(BOT_PROFILES[0]);
+      window.__corvel = { deaths: 0, frames: [], brain };
+      events.on('playerDeath', () => window.__corvel.deaths++);
+      const hook = () => { const p = Game.player; p.ctl = brain.hands; };
+      events.on('respawn', () => { hook(); window.__corvel.respawned = true; }); hook();
+      Game.moveInput = () => { const p = Game.player; if (p.ctl !== brain.hands) p.ctl = brain.hands; return brain.think(CONFIG.step, p, Game.enemies.filter(e => e.alive() && !e.figure && e.zone === window.__corvelZone), [], projectiles.live(), null).mv; };
+      let last = performance.now();
+      (function tick(now) { const c = window.__corvel; if (c.measure) c.frames.push(now - last); last = now; requestAnimationFrame(tick); })(last);
+    });
+    const report = [];
+    for (const [id, x, z, y, yaw, limit] of FIGHTS) {
+      await page.evaluate(id => { window.__corvelZone = id; window.__corvel.frames = []; window.__corvel.measure = true; }, id);
+      if (id === 'cv-captain') marks.captain = (Date.now() - t0) / 1000;
+      await put(page, x, z, y, yaw);
+      const t = Date.now(); let won = false, shotTaken = false;
+      while ((Date.now() - t) / 1000 < limit) {
+        await page.waitForTimeout(500);
+        const s = await page.evaluate(id => {
+          const zn = Game.zones.find(q => q.id === id), p = Game.player;
+          // a death returns to the last checkpoint: walk back in
+          return { open: zn.gate.open, fighting: zn.actors.some(a => a.alive() && !a.in('unaware')), alive: p.alive(), far: Math.hypot(p.x - zn.checkpoint.x, p.z - zn.checkpoint.z), cut: storyCutscene.active, spawn: Game.spawn };
+        }, id);
+        if (s.open) { won = true; break; }
+        if (!shotTaken && s.fighting && !s.cut && (Date.now() - t) > 4000) { await shot(id.slice(3)); shotTaken = true; }
+        const back = await page.evaluate(() => Game.player.alive() && !storyCutscene.active && window.__corvel.respawned);
+        if (back) { await page.evaluate(() => { window.__corvel.respawned = false; }); await put(page, x, z, y, yaw); }
+      }
+      if (!won) { await settle(page, id); await page.waitForFunction(id => Game.zones.find(q => q.id === id).gate.open, id, { timeout: 10000 }); }
+      const ft = await page.evaluate(() => { const f = window.__corvel.frames.slice(5).sort((a, b) => a - b); window.__corvel.measure = false; return f.length ? { fps: 1000 / f[Math.floor(f.length / 2)], low: 1000 / f[Math.floor(f.length * 0.95)] } : null; });
+      const line = `${id}: ${won ? 'won by the bot' : 'SETTLED by script'} in ${((Date.now() - t) / 1000).toFixed(0)} s` + (ft ? `, ${ft.fps.toFixed(0)} fps median, ${ft.low.toFixed(0)} at the 95th percentile` : '');
+      report.push(line); console.log('  ' + line);
+    }
+    marks.captainEnd = (Date.now() - t0) / 1000;
+    await page.evaluate(() => { window.__corvelZone = null; });
+    await page.waitForFunction(() => storyCutscene.active && storyCutscene.id === 'cv-gemini', null, { timeout: 15000 }).catch(() => {});
+    step(await page.evaluate(() => storyCutscene.id === 'cv-gemini' && Game.enemies.some(e => e.figure)), 'when the Captain falls, Gemini\'s scene plays, she in the gate');
+    await page.waitForTimeout(1500); await shot('gemini');
+    await page.waitForFunction(() => storyResult.open, null, { timeout: 20000 });
+    const res = await page.evaluate(() => ({ ...storyRun.run.result }));
+    step(/[SABCD]/.test(res.rank), `the result: rank ${res.rank}, ${res.time.toFixed(0)} s, ${Math.round(res.damage)} damage`);
+    await shot('result');
+    await page.keyboard.press('Enter');
+    step(await page.evaluate(() => !storyResult.open && storyRun.run.resultSeen), 'Enter closes it; the doors open');
+    await put(page, 178, 62, 12, Math.PI / 2); await page.waitForTimeout(400); await shot('doors');
+    await walk(2200);
+    await page.waitForFunction(() => Game.level.id === 'story-bell' && Game.loading <= 0, null, { timeout: 30000 }).catch(() => {});
+    step(await page.evaluate(() => Game.level.id === 'story-bell' && storyRun.active()), 'walking (W) through the Bell Warden\'s door loads its level');
+    const deaths = await page.evaluate(() => window.__corvel.deaths);
+    console.log(`  deaths on the way: ${deaths}`);
+    step(!errors.length, `console clean${errors.length ? ': ' + errors.join(' | ') : ''}`);
+    const video = page.video(); await ctx.close();
+    const raw = await video.path(), run = path.join(out, 'corvel-run.mp4'), clip = path.join(out, 'corvel-clip.mp4');
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', raw, '-vf', 'setpts=PTS/4,scale=960:-2', '-an', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '30', '-preset', 'slow', '-movflags', '+faststart', run]);
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(Math.max(0, marks.captain + 6).toFixed(1)), '-i', raw, '-t', '15', '-an', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '28', '-preset', 'slow', '-movflags', '+faststart', clip]);
+    fs.rmSync(vdir, { recursive: true, force: true });
+    console.log(`  the run at 4x: ${run}; his fight: ${clip}`);
+    fs.writeFileSync(path.join(out, 'corvel-play.txt'), report.join('\n') + `\ndeaths ${deaths}\nresult ${res.rank} ${res.time.toFixed(0)} s ${Math.round(res.damage)} damage\n`);
+  }
+
+  async function phone() {
+    console.log('Corvel, phone (touch)');
+    const { page, ctx, errors, tap, walk, shot } = await open({ width: 844, height: 390 }, true);
+    await startOpening(page, false, tap);
+    step(await page.evaluate(() => storyCutscene.skippable), 'Begin tapped; the opening (seen before) may be skipped');
+    await tap('#storyCut .skip');
+    step(await page.evaluate(() => !storyCutscene.active), 'a tap on Skip ends it');
+    await put(page, 27.6, -2, 0, Math.PI / 2);
+    await walk(700);
+    step(await page.evaluate(() => { const b = world.kit.props.find(q => q.def.id === 'street-1'); return b.x > 31 || b.gone > 0; }), 'the stick walks the player into a barrel: kicked');
+    await page.evaluate(() => { const e = Game.zones[0].actors[0]; e.x = e.px = Game.player.x + 1.6; e.z = e.pz = Game.player.z; e.yaw = -Math.PI / 2; });
+    const hp0 = await page.evaluate(() => Game.zones[0].actors[0].hp);
+    for (let i = 0; i < 3; i++) { await tap('#touchPad [data-touch="light"]'); await page.waitForTimeout(350); }
+    const hp1 = await page.evaluate(() => Game.zones[0].actors[0].hp);
+    step(hp1 < hp0, `the attack button strikes a Torchboy (${hp0} -> ${hp1})`);
+    await shot('phone-fight');
+    for (const [id] of FIGHTS) { await page.evaluate(id => { const z = Game.zones.find(q => q.id === id), c = z.checkpoint; Game.player.x = c.x; Game.player.z = c.z; }, id); await settle(page, id); await page.waitForTimeout(150); }
+    await page.waitForFunction(() => storyCutscene.active || storyResult.open, null, { timeout: 15000 });
+    if (await page.evaluate(() => storyCutscene.active)) { await shot('phone-gemini'); await page.waitForFunction(() => !storyCutscene.active, null, { timeout: 15000 }); }
+    await page.waitForFunction(() => storyResult.open, null, { timeout: 15000 });
+    await shot('phone-result');
+    await tap('#storyResult .ui-primary');
+    step(await page.evaluate(() => !storyResult.open && storyRun.run.resultSeen), 'a tap closes the result');
+    await put(page, 178, 62, 12, Math.PI / 2); await page.waitForTimeout(300);
+    await walk(2400);
+    await page.waitForFunction(() => Game.level.id === 'story-bell' && Game.loading <= 0, null, { timeout: 30000 }).catch(() => {});
+    step(await page.evaluate(() => Game.level.id === 'story-bell'), 'the stick walks through a door into the next level');
+    step(!errors.length, `console clean${errors.length ? ': ' + errors.join(' | ') : ''}`);
+    await ctx.close();
+  }
+  try {
+    if (want('desktop')) await desktop();
+    if (want('phone')) await phone();
+  } catch (e) { failed.push(e.message.split('\n')[0]); console.log('  FAIL: ' + e.message.split('\n')[0]); }
+  finally { await browser.close(); app.server.close(); app.close?.(); }
+  console.log(failed.length ? `${failed.length} failed` : 'all ok');
+  process.exit(failed.length ? 1 : 0);
+})();

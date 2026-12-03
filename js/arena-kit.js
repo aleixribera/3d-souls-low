@@ -12,6 +12,8 @@
 // for the one before it, then starts when its `at` is met:
 //   at: { health: f }   the fight's bosses (with none, its foes) have `f` of their health left or less, every phase counted
 //   at: { time: s }     `s` seconds into the fight
+//   at: { zone: id, time? } (pass 217, a level of rooms) `time` s (0 if left out) after a player first stands in that gated
+//                       zone's trigger; a zone already won (a death after it, a saved game) has it changed at once
 // From its start it warns for `warn` s (drawn on the floor and walls), then changes the arena for good:
 //   hazards: [{ id, rect: [x0, x1, z0, z1], dps, y? }]   floors that burn whoever stands on them (world.hazards, so
 //                       Player.standInHazards, the bots and their route search all see them); a jump clears them
@@ -31,6 +33,9 @@
 //   belts: [{ id, rect, flow: [vx, vz] }]   moving ground: whoever stands on it (players and foes) is carried at `flow` m/s.
 //   ropes: [{ id, from: [x, z], to: [x, z], height }]   a rope slung across the arena: a player who steps on its `from`
 //                       end rides it to `to`, hanging CONFIG.arenaKit.ropes.hang m under it; an air attack lets go (a plunge).
+// Every one of these may carry `y` (pass 217): the floor it stands on in a level of rooms (`layout: 'rooms'`, its
+// floors at several heights; 0 if left out). A body more than a step off that floor passes over or under it; a rope's
+// `height` is above its `y`; a barrel flies inside the room (or ramp) it stands in. On an arena layout `y` stays 0.
 // The players' own bodies (Game.update's, the lobby's bots, a browser's own body online) get the pads, ropes, belts and
 // spikes where they are simulated; the foes everywhere the fight is (never in a browser online: it follows frames).
 const arenaKit = (() => {
@@ -62,11 +67,18 @@ const arenaKit = (() => {
     // each shift's burning floors, made once (their identities key the burn clocks: Player.standInHazards)
     const hazards = shifts.map(s => (s.hazards || []).map(h => ({ ...h, y: h.y ?? 0, kind: 'fire', shift: s.id })));
     w.kit = { shifts, hazards, time: 0, starts: [], base, baseHazards: w.hazards || [], timers: new Map(), on: [], stamp: '',
-              props: list(def, 'kickables').map(p => ({ def: p, x: p.at[0], z: p.at[1], vx: 0, vz: 0, gone: 0 })),
+              props: list(def, 'kickables').map(p => ({ def: p, x: p.at[0], z: p.at[1], y: p.y ?? 0, vx: 0, vz: 0, gone: 0, box: roomOf(def, p) })),
+              zoneSeen: new Map(),
               pads: list(def, 'pads'), spikes: list(def, 'spikes'), belts: list(def, 'belts'), ropes: list(def, 'ropes'),
               riders: new WeakMap(), sprung: new WeakMap(), lastPad: new WeakMap() };
     apply(w);
     return w;
+  }
+  // The room (or ramp) a thing of the kit stands in, on a level of rooms: its rect, which a barrel stays inside.
+  function roomOf(def, o) {
+    if (def.layout !== 'rooms') return null;
+    const y = o.y ?? 0, r = [...(def.rooms || []), ...(def.ramps || [])].find(R => inRect(R.rect, o.at[0], o.at[1]) && (R.axis ? true : (R.y ?? 0) === y));
+    return r ? r.rect : null;
   }
   // world.hazards and the bounds from the kit's clock and the shifts started so far.
   function apply(w) {
@@ -91,7 +103,7 @@ const arenaKit = (() => {
   // The fight starts over in the same world (a death or a rest alone: Game.respawnEnemies): the arena as it began.
   function reset(w) {
     const k = w && w.kit; if (!k) return;
-    k.time = 0; k.starts = []; k.timers.clear(); k.riders = new WeakMap(); k.sprung = new WeakMap(); k.lastPad = new WeakMap();
+    k.time = 0; k.starts = []; k.timers.clear(); k.zoneSeen.clear(); k.riders = new WeakMap(); k.sprung = new WeakMap(); k.lastPad = new WeakMap();
     for (const p of k.props) home(p);
     apply(w);
   }
@@ -102,9 +114,9 @@ const arenaKit = (() => {
   function step(game, dt, body = null, own = null, near = own) {
     const w = world, k = w && w.kit; if (!k || game.complete) return;
     k.time += dt;
-    const next = k.shifts[k.starts.length];
-    if (next && (next.at.time !== undefined ? k.time >= next.at.time : bossHealth(game.enemies) <= next.at.health)) {
-      k.starts.push(k.time);
+    const next = k.shifts[k.starts.length], due = next && dueAt(k, next, game, own);
+    if (due) {
+      k.starts.push(due === 'won' ? k.time - next.warn - 1e-6 : k.time);   // a zone already won: changed at once, no warning
       events.emit('arenaShift', { shift: next, index: k.starts.length - 1 });
     }
     apply(w);
@@ -113,6 +125,24 @@ const arenaKit = (() => {
     for (const e of game.enemies) if (e.alive()) foeStep(k, e, dt);
     if (k.props.length) kickProps(k, w, dt, near || [], game.enemies);
   }
+  // Whether a shift starts this step: true, 'won' (its zone is already won: changed at once), or false.
+  function dueAt(k, s, game, own) {
+    const a = s.at;
+    if (a.zone !== undefined) {
+      const z = (game.zones || []).find(q => q.id === a.zone);
+      if (!z) return false;
+      // won before the clock started over (a death after it, Continue): changed at once; won live, its warning first
+      if (z.gate && z.gate.open && !k.zoneSeen.has(s.id)) return 'won';
+      const floor = z.actors && z.actors.length ? z.actors[0].home.y : null;   // on the zone's floor, as the game's own zone entry (Game.updateLevel)
+      const inZone = b => b && b.alive() && inArea(z.trigger, b.x, b.z) && (floor === null || Math.abs(b.y - floor) <= CONFIG.height.reach + CONFIG.level.zoneFloorSlack);
+      if (!k.zoneSeen.has(s.id) && (own || []).some(inZone)) k.zoneSeen.set(s.id, k.time);
+      if (z.gate && z.gate.open) return true;
+      return k.zoneSeen.has(s.id) && k.time - k.zoneSeen.get(s.id) >= (a.time || 0);
+    }
+    return a.time !== undefined ? k.time >= a.time : bossHealth(game.enemies) <= a.health;
+  }
+  // A body on the floor a thing of the kit stands on (`y`), within a step of it.
+  const onFloor = (b, o) => Math.abs(b.y - (o.y ?? 0)) <= CONFIG.height.stepUp + 0.2;
   // A browser in the lobby between frames: its clock runs on, so the walls slide smoothly and the props fly on; only a
   // frame starts a shift or strikes with a prop.
   function follow(w, dt) {
@@ -136,14 +166,14 @@ const arenaKit = (() => {
     const ride = k.riders.get(b);
     if (ride) { hang(k, b, ride, dt); return; }
     for (const r of k.ropes) {
-      if (canStart(b) && Math.hypot(b.x - r.from[0], b.z - r.from[1]) <= R().r) {
+      if (canStart(b) && onFloor(b, r) && Math.hypot(b.x - r.from[0], b.z - r.from[1]) <= R().r) {
         const ride = { rope: r, s: 0 }; k.riders.set(b, ride); b.setState(PS.FALL); hang(k, b, ride, 0);
         events.emit('arenaKit', { what: 'rope', x: b.x, z: b.z }); return;
       }
     }
     // a pad: thrown up, towards its `to`
     for (const p of k.pads) {
-      if (!canStart(b) || Math.hypot(b.x - p.at[0], b.z - p.at[1]) > P().r || k.time - (k.lastPad.get(b) ?? -Infinity) < P().rest) continue;
+      if (!canStart(b) || !onFloor(b, p) || Math.hypot(b.x - p.at[0], b.z - p.at[1]) > P().r || k.time - (k.lastPad.get(b) ?? -Infinity) < P().rest) continue;
       const vy = Math.sqrt(2 * CONFIG.gravity * p.height), flight = 2 * vy / CONFIG.gravity;
       b.vy = vy; b.grounded = false; b.peak = b.y;
       if (p.to) { b.vx = (p.to[0] - b.x) / flight; b.vz = (p.to[1] - b.z) / flight; }
@@ -157,7 +187,7 @@ const arenaKit = (() => {
     if (b.state !== PS.FALL && b.state !== PS.JUMP) { k.riders.delete(b); return; }   // an air attack: the drop
     ride.s = Math.min(len, ride.s + R().speed * dt);
     const u = ride.s / len;
-    b.x = r.from[0] + dx * u; b.z = r.from[1] + dz * u; b.y = r.height - R().hang; b.peak = b.y;
+    b.x = r.from[0] + dx * u; b.z = r.from[1] + dz * u; b.y = (r.y ?? 0) + r.height - R().hang; b.peak = b.y;
     b.vx = dx / len * R().speed; b.vz = dz / len * R().speed; b.vy = 0; b.grounded = false;
     b.yaw = Math.atan2(dx, dz);
     if (ride.s >= len) k.riders.delete(b);   // the far end: it lets go and falls
@@ -168,14 +198,14 @@ const arenaKit = (() => {
     || (b.def && b.def.rooted) || (b.burrowed && b.burrowed()));
   function belt(k, b, dt) {
     if (!k.belts.length || b.grounded === false || pinned(b)) return;
-    for (const t of k.belts) if (inRect(t.rect, b.x, b.z)) { b.x += t.flow[0] * dt; b.z += t.flow[1] * dt; clampToWorld(b); }
+    for (const t of k.belts) if (inRect(t.rect, b.x, b.z) && onFloor(b, t)) { b.x += t.flow[0] * dt; b.z += t.flow[1] * dt; clampToWorld(b); }
   }
   // Spikes up under a body on the ground strike it once a spring: a player loses the health, a foe takes the blow.
   const springN = (k, t) => Math.floor((k.time + (t.offset || 0)) / t.period);   // which spring of its cycle
   const springAt = (k, t) => { const u = k.time + (t.offset || 0); return u - Math.floor(u / t.period) * t.period; };   // seconds into it
   function spikes(k, b, foe) {
     for (const t of k.spikes) {
-      if (springAt(k, t) >= t.up || b.grounded === false || !inRect(t.rect, b.x, b.z)) continue;
+      if (springAt(k, t) >= t.up || b.grounded === false || !inRect(t.rect, b.x, b.z) || !onFloor(b, t)) continue;
       const n = springN(k, t);
       let seen = k.sprung.get(b); if (!seen) k.sprung.set(b, seen = new Map());
       if (seen.get(t) === n || b.invulnerable()) continue;   // once a spring, and only a blow that lands counts
@@ -209,9 +239,16 @@ const arenaKit = (() => {
   function flyProp(p, w, dt) {
     const sp = Math.hypot(p.vx, p.vz); if (!sp) return;
     p.x += p.vx * dt; p.z += p.vz * dt;
-    const r = K().props.r, lo = w.minX + r, hi = w.maxX - r, hz = w.halfZ - r;
-    if (Number.isFinite(lo) && (p.x < lo || p.x > hi)) { p.x = clamp(p.x, lo, hi); p.vx = -p.vx * K().props.bounce; }
-    if (Number.isFinite(hz) && Math.abs(p.z) > hz) { p.z = Math.sign(p.z) * hz; p.vz = -p.vz * K().props.bounce; }
+    const r = K().props.r, B = K().props.bounce;
+    if (p.box) {   // a level of rooms: inside the room it stands in
+      const [x0, x1, z0, z1] = p.box;
+      if (p.x < x0 + r || p.x > x1 - r) { p.x = clamp(p.x, x0 + r, x1 - r); p.vx = -p.vx * B; }
+      if (p.z < z0 + r || p.z > z1 - r) { p.z = clamp(p.z, z0 + r, z1 - r); p.vz = -p.vz * B; }
+    } else {
+      const lo = w.minX + r, hi = w.maxX - r, hz = w.halfZ - r;
+      if (Number.isFinite(lo) && (p.x < lo || p.x > hi)) { p.x = clamp(p.x, lo, hi); p.vx = -p.vx * B; }
+      if (Number.isFinite(hz) && Math.abs(p.z) > hz) { p.z = Math.sign(p.z) * hz; p.vz = -p.vz * B; }
+    }
     const f = Math.exp(-K().props.drag * dt); p.vx *= f; p.vz *= f;
     if (Math.hypot(p.vx, p.vz) < K().props.stop) p.vx = p.vz = 0;
   }
@@ -221,7 +258,7 @@ const arenaKit = (() => {
       if (p.gone > 0) { if ((p.gone -= dt) <= 0) home(p); continue; }
       // a body walking or rolling into it kicks it away
       for (const b of near) {
-        if (!b || !b.alive() || b.y > 1) continue;
+        if (!b || !b.alive() || b.y - p.y > 1 || p.y - b.y > 0.5) continue;
         const dx = p.x - b.x, dz = p.z - b.z, d = Math.hypot(dx, dz);
         if (d < 1e-3 || d > C.r + (b.radius || 0.5) || Math.hypot(p.vx, p.vz) > C.kick * 0.5) continue;
         p.vx = dx / (d || 1) * C.kick; p.vz = dz / (d || 1) * C.kick;
@@ -231,7 +268,7 @@ const arenaKit = (() => {
       flyProp(p, w, dt);
       if (Math.hypot(p.vx, p.vz) < C.hitSpeed) continue;
       for (const e of enemies) {
-        if (!canStrike(e) || Math.hypot(e.x - p.x, e.z - p.z) > C.r + e.radius) continue;
+        if (!canStrike(e) || Math.abs(e.y - p.y) > 1.5 || Math.hypot(e.x - p.x, e.z - p.z) > C.r + e.radius) continue;
         strikeFoe(e, p.def.damage ?? C.damage, p.x, p.z, 'arenaProp');
         p.gone = C.back; p.vx = p.vz = 0;
         break;
@@ -271,8 +308,9 @@ const arenaKit = (() => {
       const tag = `${where} shift "${s && s.id}"`;
       need(s && typeof s.id === 'string' && !ids.has(s.id), `${tag}: missing or duplicate id.`); if (!s) continue; ids.add(s.id);
       const a = s.at || {};
-      need((num(a.health) && a.health > 0 && a.health < 1 && !('time' in a)) || (num(a.time) && a.time >= 0 && !('health' in a)),
-        `${tag}: at must be { health: a share between 0 and 1 } or { time: seconds }.`);
+      need((num(a.health) && a.health > 0 && a.health < 1 && !('time' in a) && !('zone' in a)) || (num(a.time) && a.time >= 0 && !('health' in a) && !('zone' in a))
+        || ('zone' in a && !('health' in a) && (L.gated || []).some(z => z.id === a.zone) && (!('time' in a) || (num(a.time) && a.time >= 0))),
+        `${tag}: at must be { health: a share between 0 and 1 }, { time: seconds } or { zone: a gated zone's id, time?: seconds }.`);
       need(num(s.warn) && s.warn > 0, `${tag}: warn must be seconds above 0 (the warning before the arena changes).`);
       need(!!s.hazards || !!s.bounds, `${tag}: changes nothing (hazards or bounds).`);
       if ('hazards' in s) need(Array.isArray(s.hazards) && s.hazards.length > 0 && s.hazards.every(h => h && typeof h.id === 'string' && rect(h.rect) && num(h.dps) && h.dps > 0 && (!('y' in h) || num(h.y))),
@@ -291,13 +329,18 @@ const arenaKit = (() => {
   }
   // Mechanics 2-6's fields.
   function checkMore(L, where, need, num) {
-    // the flat floor of an arena layout (y 0, inside its walls) is all these know
-    const inside = (x, z) => Math.abs(x) <= L.halfX && Math.abs(z) <= L.halfZ;
+    // the flat floor of an arena layout (y 0, inside its walls), or a level of rooms: a room at the thing's `y` holds it
+    // (a rect's corners in one room or ramp; a ramp holds any height)
+    const rooms = L.layout === 'rooms' ? [...(L.rooms || []), ...(L.ramps || [])] : [];
+    let Y = 0;   // the floor being checked (null: any floor)
+    const inRoom = (x, z) => rooms.some(R => inRect(R.rect, x, z) && (R.axis || Y === null || (R.y ?? 0) === Y));
+    const inside = (x, z) => L.layout === 'rooms' ? inRoom(x, z) : Math.abs(x) <= L.halfX && Math.abs(z) <= L.halfZ;
     const pt = a => Array.isArray(a) && a.length === 2 && a.every(num) && inside(a[0], a[1]);
     const rect = r => Array.isArray(r) && r.length === 4 && r.every(num) && r[0] < r[1] && r[2] < r[3] && inside(r[0], r[2]) && inside(r[1], r[3]);
-    const each = (f, ok, say) => {
+    const each = (f, ok0, say) => {
       if (!(f in L)) return;
-      need(L.layout === 'arena', `${where}: ${f} needs an arena layout (a flat floor inside walls).`);
+      const ok = o => { Y = o.y ?? 0; return (!('y' in o) || (num(o.y) && L.layout === 'rooms')) && ok0(o); };
+      need(L.layout === 'arena' || L.layout === 'rooms', `${where}: ${f} needs an arena layout or a level of rooms (a floor inside walls).`);
       need(Array.isArray(L[f]) && L[f].length > 0, `${where}: ${f} must be a list.`);
       const ids = new Set();
       for (const o of Array.isArray(L[f]) ? L[f] : []) {
@@ -306,11 +349,12 @@ const arenaKit = (() => {
       }
     };
     each('kickables', o => pt(o.at) && (!('damage' in o) || (num(o.damage) && o.damage > 0)), 'at must be [x, z] inside the arena (damage, if given, above 0).');
-    each('pads', o => pt(o.at) && num(o.height) && o.height > 0 && o.height < CONFIG.fall.safe && (!('to' in o) || pt(o.to)),
+    const anyFloor = a => { const was = Y; Y = null; try { return pt(a); } finally { Y = was; } };   // a pad may throw you onto another floor
+    each('pads', o => pt(o.at) && num(o.height) && o.height > 0 && o.height < CONFIG.fall.safe && (!('to' in o) || anyFloor(o.to)),
       `at must be [x, z], height between 0 and CONFIG.fall.safe (${CONFIG.fall.safe}), to (if given) [x, z].`);
     each('spikes', o => rect(o.rect) && num(o.period) && num(o.up) && o.up > 0 && o.period >= o.up + K().traps.warn && num(o.damage) && o.damage > 0 && (!('offset' in o) || num(o.offset)) && (!('foeDamage' in o) || (num(o.foeDamage) && o.foeDamage > 0)),
       'rect [x0, x1, z0, z1], up above 0, period at least up plus the warning, damage above 0 (offset, if given, a number).');
-    each('belts', o => rect(o.rect) && pt(o.flow) && Math.hypot(o.flow[0], o.flow[1]) > 0, 'rect [x0, x1, z0, z1] and flow [vx, vz], not still.');
+    each('belts', o => rect(o.rect) && Array.isArray(o.flow) && o.flow.length === 2 && o.flow.every(num) && Math.hypot(o.flow[0], o.flow[1]) > 0, 'rect [x0, x1, z0, z1] and flow [vx, vz], not still.');
     each('ropes', o => pt(o.from) && pt(o.to) && Math.hypot(o.to[0] - o.from[0], o.to[1] - o.from[1]) >= 4 && num(o.height)
       && o.height - K().ropes.hang > 1 && o.height - K().ropes.hang < CONFIG.fall.safe, `from and to [x, z] at least 4 m apart; height less hang (${K().ropes.hang}) between 1 and CONFIG.fall.safe.`);
   }

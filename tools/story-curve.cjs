@@ -13,6 +13,9 @@
 // sleep or come later), as strong as the chapter's foes (roadMight) with the flasks found before the chapter, each at
 // full health (a bonfire before it). Prints falls per fight and per chapter's walk (the sum: falls expected on the way
 // to the boss). Loose foes (`dispersed`) are not fought.
+// LEVEL=corvel (pass 217, PLAN S4): a Story run's level (js/story-run.js, a `story` block) instead of the old road: its
+// boss zone (or with FOES its other zones) with that zone's own `might`, the run's flasks (CONFIG.storyRun.flasks), and
+// the tries a fall costs (MIGHT='{"damage":1.5}' tries a might in place of the zone's): a new player should beat the boss in 2-4 tries (wins 25-50%), a skilled one in 1-2 (50%+).
 const { createSimulation } = require('../server/headless.cjs');
 const { fork } = require('child_process');
 const os = require('os');
@@ -28,7 +31,9 @@ function setup(sim) {
 }
 const probe = createSimulation(); setup(probe);
 // Each fight: [chapter number, level id, enemy ids, label]: the chapter's boss fight, or with FOES its ordinary gated fights.
-const chapters = global(probe, 'STORY').chapters.flatMap((c, i) => {
+const LEVEL = process.env.LEVEL || null;
+const roadOf = () => LEVEL ? [{ level: LEVEL }] : global(probe, 'STORY').chapters;
+const chapters = roadOf().flatMap((c, i) => {
   const L = global(probe, 'ALL_LEVELS').find(l => l.id === c.level), byId = global(probe, 'ENEMY_BY_ID'), isBoss = global(probe, 'isBossDef');
   const groups = (L.gated || []).map(z => ({ id: z.id, list: z.enemies || [{ enemy: z.enemy, boss: z.boss }] }));
   if (foes) return groups.filter(g => g.list.length && !g.list.some(m => m.boss || isBoss(byId[m.enemy])))
@@ -37,14 +42,17 @@ const chapters = global(probe, 'STORY').chapters.flatMap((c, i) => {
   return zones.length ? [[i + 1, c.level, zones[zones.length - 1], zones[zones.length - 1].join('+'), 0]] : [];
 }).filter(c => !process.env.ONLY || process.env.ONLY.split(',').includes(foes ? c[1] : c[2][0]));
 
-function fight(level, bosses, seed) {
+// A Story run's zone: its own might and the run's flasks.
+const zoneOf = (sim, level, label) => (global(sim, 'ALL_LEVELS').find(l => l.id === level).gated || []).find(z => z.id === label || (z.enemies || []).map(m => m.enemy).join('+') === label);
+function fight(level, bosses, seed, label) {
   const sim = createSimulation({ seed, maxBots: 1 }); setup(sim); sim.addBot();
   sim.start('arena', bosses[0], bosses.slice(1)); sim.setPlayers([]);
   const { Game, players } = sim.inspect(), body = players[0];
   delete body.botId;   // the person stand-in
-  const flasks = base ? null : global(sim, 'roadFlasks')(level, !foes), it = body.inventory.flask;
+  const flasks = LEVEL ? global(sim, 'CONFIG').storyRun.flasks : base ? null : global(sim, 'roadFlasks')(level, !foes), it = body.inventory.flask;
   if (flasks) it.max = it.count = flasks;
-  if (!base) for (const e of Game.enemies) e.setMight(global(sim, 'roadMight')(level, e.isBoss()));
+  if (LEVEL) { const m = process.env.MIGHT ? JSON.parse(process.env.MIGHT) : zoneOf(sim, level, label).might; if (m) for (const e of Game.enemies) e.setMight({ pace: m.pace ?? 1, health: m.health ?? 1, damage: m.damage ?? 1 }); }
+  else if (!base) for (const e of Game.enemies) e.setMight(global(sim, 'roadMight')(level, e.isBoss()));
   let time = 0, result = 'loss', drunk = 0, was = it.count;
   for (; time < LIMIT; time += 1 / 60) {
     sim.setPlayers([]); sim.tick(1 / 60);
@@ -59,7 +67,7 @@ function work(job) {
   return job.map(([n, level, bosses, label, k, from, to]) => {
     const r = { n, level, label, boss: label, wins: 0, fell: 0, fights: 0, time: 0, winTime: 0, drunk: 0, flasks: 0, pace: 0, hp: 0 };
     for (let t = from; t < to; t++) {
-      const f = fight(level, bosses, Number(process.env.SEED || 2000) + n * 97 + (foes ? 50000 + n * 1000 + k * 100 : 0) + t);
+      const f = fight(level, bosses, Number(process.env.SEED || 2000) + n * 97 + (foes ? 50000 + n * 1000 + k * 100 : 0) + t, label);
       r.fights++; r.time += f.time; r.drunk += f.drunk; r.flasks = f.flasks; r.pace = f.pace; r.hp = f.hp;
       if (f.result === 'win') { r.wins++; r.winTime += f.time; }
       if (f.result === 'fell') r.fell++;
@@ -106,6 +114,6 @@ if (process.env.STORY_CHILD) {
       w += r.wins; n += r.fights;
       console.log(`${String(r.n).padStart(2)} ${r.boss.padEnd(18)} wins ${String(r.wins).padStart(2)}/${r.fights}  ${(r.wins / r.fights * 100).toFixed(0).padStart(3)}%  pace ${r.pace.toFixed(2)}  hp ${r.hp}  flasks ${r.flasks}  drunk ${(r.drunk / r.fights).toFixed(1)}  time ${(r.time / r.fights).toFixed(0)}s  win time ${r.wins ? (r.winTime / r.wins).toFixed(0) + 's' : '-'}`);
     }
-    console.log(`TOTAL wins ${w}/${n} (${(w / n * 100).toFixed(0)}%)`);
+    console.log(`TOTAL wins ${w}/${n} (${(w / n * 100).toFixed(0)}%)${LEVEL ? `  tries to beat it ${w ? (n / w).toFixed(1) : 'never'}` : ''}`);
   });
 }

@@ -10,6 +10,8 @@ run's blessings, Weekly and summons lines, the eyebrow labels, the run intro and
 - Cut (pass 211): S3's grab and throw (a press to lift a prop and aim it); kick by touch stands in (`kickables`).
 - Cut (pass 211): S3's rooftops (fighting on raised ground in an arena); launch `pads` stand in.
 - Cut (pass 211): S3's swinging and climbing ropes; one-way `ropes` ridden on their own stand in.
+- Found (pass 217): in a level of rooms a kicked barrel stays inside its one room rect: it stops at the seam to the next open room and passes through solids inside it (the fountain). Collide it with the world's solids instead.
+- Stand-in (pass 217, S4): Corvel's set pieces are kit stand-ins: the house falling across the market and the bell tower are burning floors (`shifts` on a zone), the Brute walks out of the yard (no wall breaks), pitch jars are kicked barrels, no throw. The real ones when S3's polish comes.
 - Find (pass 211, fresh readers of the kit clips): spikes strike a player with no flinch (`loseHp`, not a hit); barrels and rope
   posts can stand in front of the camera; barrels drawn without interpolation; kit blows give no damage credit online.
 

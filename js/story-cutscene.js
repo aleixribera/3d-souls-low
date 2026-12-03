@@ -130,7 +130,7 @@ const storyCutscene = (() => {
     },
     skip() { if (cur && cur.skippable) { finish(true); return true; } return false; },
     // Ends it at once, watched or not (leaving the level, a test).
-    stop() { if (cur) { const c = cur; cur = null; show(false); events.emit('cutsceneEnd', { id: c.def.id, skipped: true, stopped: true }); } },
+    stop() { if (cur) { const c = cur; cur = null; show(false); events.emit('cutsceneEnd', { id: c.def.id, skipped: true, stopped: true }); if (c.onEnd) c.onEnd(true); } },
     // The whole cutscene's length in s.
     length: def => def.shots.reduce((n, s) => n + s.time, 0),
   };

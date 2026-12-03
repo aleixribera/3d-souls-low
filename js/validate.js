@@ -1700,7 +1700,9 @@ function validateStoryLevel(L, where, need, num) {
   need(Array.isArray(St.cutscenes), `${tag}: cutscenes must be a list.`);
   for (const c of St.cutscenes || []) {
     need(typeof c.id === 'string' && !ids.has(c.id), `${tag}: a cutscene needs its own id.`); ids.add(c.id);
-    need((c.at === 'start') !== ('trigger' in c) && (!('trigger' in c) || rectOk(c.trigger)), `${tag} cutscene "${c.id}": plays at 'start' or in a trigger rect, one of them.`);
+    need((c.at === 'start' || c.at === 'end') !== ('trigger' in c) && (!('trigger' in c) || rectOk(c.trigger)), `${tag} cutscene "${c.id}": plays at 'start', at 'end' or in a trigger rect, one of them.`);
+    need(!('figures' in c) || (Array.isArray(c.figures) && c.figures.every(f => f && f.enemy in ENEMY_BY_ID && pt(f.at) && num(f.yaw))),
+      `${tag} cutscene "${c.id}": figures must be a list of { enemy, at: [x, y, z], yaw }.`);
     need(Array.isArray(c.shots) && c.shots.length > 0 && c.shots.every(s => num(s.time) && s.time > 0 && pt(s.from) && pt(s.to) && pt(s.look) && (!('lookTo' in s) || pt(s.lookTo)) && (!('line' in s) || typeof s.line === 'string')),
       `${tag} cutscene "${c.id}": each shot needs time > 0 and from, to and look as [x, y, z] (lookTo and line optional).`);
   }

@@ -217,7 +217,7 @@ const CONFIG = {
   // `onTitle` sends the title's Story there (off until the first real level, S4). At most `flasks` flasks, refilled at
   // each cleared room. The result shows `resultDelay` s after the last zone falls; its rank scores time and damage
   // against the level's par (1 at or under par, 0 at `parSpan` times it), averaged, then the first of `ranks` reached.
-  storyRun: { saveKey: 'combatArena.storyRun', seenKey: 'combatArena.storyRun.seen', saveVersion: 1, first: 'story-greybox', onTitle: false,
+  storyRun: { saveKey: 'combatArena.storyRun', seenKey: 'combatArena.storyRun.seen', saveVersion: 1, first: 'corvel', onTitle: false,
               flasks: 2, resultDelay: 1.6, parSpan: 2, ranks: [['S', 0.9], ['A', 0.72], ['B', 0.52], ['C', 0.3]], fallback: 'D' },
   // Bolts (js/projectiles.js): a pool of `max`, each `length` m, leaving the bow at `muzzle` of the archer's
   // height and aimed at `aimAt` of the target's; gone after `life` s. Speed, arc and size are per attack.

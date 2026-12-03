@@ -10,8 +10,10 @@
 //   cleared stand at their posts again. A player holds at most CONFIG.storyRun.flasks flasks.
 // - When the level's last zone falls the clock stops and, after a beat, the result shows (js/story-result.js). Closing
 //   it opens the level's doors, each named for the boss of the level it leads to; walking into one loads that level.
-// - Cutscenes (js/story-cutscene.js) play at the level's start (`at: 'start'`) or the first time the player walks into
-//   their `trigger`; the world holds while one plays.
+// - Cutscenes (js/story-cutscene.js) play at the level's start (`at: 'start'`), the first time the player walks into
+//   their `trigger`, or when the last zone falls, before the result (`at: 'end'`); the world holds while one plays. A
+//   cutscene's `figures` ([{ enemy, at: [x, y, z], yaw }]) stand in it while it plays and are gone after (pass 217: Gemini
+//   on the gate tower, watching).
 // Game.update asks `step` first each fixed step: true while a cutscene, the result or a door's fade holds the world.
 //
 // Save (version CONFIG.storyRun.saveVersion): { v, level, checkpoint: <zone id> | null, cleared: [placement keys],
@@ -77,7 +79,7 @@ const storyRun = (() => {
   function end() {
     if (!on) return;
     on = false; leaving = null;
-    storyCutscene.stop(); storyResult.hide();
+    storyCutscene.stop(); storyResult.hide(); clearFigures();
   }
   // Start a level of the run. `from`: a save to rebuild (Continue), else the level's start.
   function begin(id, from = null) {
@@ -115,9 +117,20 @@ const storyRun = (() => {
     Object.assign(run, { time: d.time, damage: d.damage, checkpoint: d.checkpoint, played: new Set(d.played), done: d.done, resultSeen: d.resultSeen });
     if (d.done) run.result = { name: def.name, time: d.time, damage: d.damage, ...storyRank(d.time, d.damage, def.story.par) };
   }
+  let figures = [];   // the bodies standing in cutscenes playing, gone when each ends
+  function clearFigures(list = figures) {
+    if (!list.length) return;
+    for (const e of list) e.rig.dispose();
+    Game.enemies = Game.enemies.filter(e => !list.includes(e)); figures = figures.filter(e => !list.includes(e));
+  }
   function play(cut) {
     run.played.add(cut.id);
-    storyCutscene.play(cut);
+    const mine = (cut.figures || []).map(f => {
+      const e = new Enemy(ENEMY_BY_ID[f.enemy], Game.spawnSpec({ spawn: { x: f.at[0], y: f.at[1], z: f.at[2], yaw: f.yaw } }, 'gated'));
+      e.figure = true; return e;
+    });
+    storyCutscene.play(cut, { onEnd: () => clearFigures(mine) });   // a cutscene cut short ends its own figures first
+    figures.push(...mine); Game.enemies.push(...mine);
   }
   // A zone won: its checkpoint.
   function checkpoint(z) {
@@ -172,7 +185,11 @@ const storyRun = (() => {
       if (c.trigger && !run.played.has(c.id) && inRect(c.trigger, p.x, p.z)) { play(c); return true; }
     if (run.done && !run.resultSeen) {
       run.doneFor += dt;
-      if (run.doneFor >= S().resultDelay && p.alive()) { showResult(); return true; }
+      if (run.doneFor >= S().resultDelay && p.alive()) {
+        const fin = (def.story.cutscenes || []).find(c => c.at === 'end');
+        if (fin && !run.played.has(fin.id)) { play(fin); return true; }   // the closing scene first, then the result
+        showResult(); return true;
+      }
     }
     if (run.resultSeen && p.alive()) for (const d of def.story.doors)
       if (inRect(d.trigger, p.x, p.z)) { leaving = { door: d, t: 0 }; $('fade').classList.add('show'); save(); events.emit('storyDoor', { door: d.id, to: d.to }); return true; }
