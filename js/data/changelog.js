@@ -6,6 +6,7 @@
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.279.0', title: 'Gull Rock\'s cliff path cut into the rock', text: 'Gull Rock\'s cliff path and steps are cut into the rock, with a crag inland and boulders on the sea side. Each place has its own edges: the cove, the beach open to wet sand and surf rocks, the green, the lookout and the slip.' },
   { version: 'v7.278.0', title: 'The Antlered Hunger of Mosshorn', text: 'The Antlered Hunger is now the moss stag from its card: a bare white skull with yellow eyes, ribs down its flanks, moss on its back, and the hats of the crews it ate hung on its long antlers. Its attacks are Mosshorn\'s: the Moss Rake, the Hat Rack, the Root Stamp, the Thicket Charge, the Bellow and the Canopy Drop tear up moss and burst the floor into spores. A mushroom lights on its antlers for each move it learns. It fights as before.' },
   { version: 'v7.277.0', title: 'Graphics come back after a GPU reset', text: 'If your graphics driver resets while a level loads, the game now waits behind Graphics stopped and draws again once the browser restores it, instead of failing.' },
   { version: 'v7.276.0', title: 'The young pirate, re-cut', text: 'The young pirate looks like his card: his dad\'s coat to the ankles with big puffed sleeves, a clean friendly face and a white pot-lid. He holds his cutlass and pot-lid out where you can see them, at rest, in his stance, through his swings and rolls, and the parry raises the lid high.' },
