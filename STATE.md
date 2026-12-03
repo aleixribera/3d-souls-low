@@ -7,14 +7,13 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Pass 234 (Story, v7.259.0, S4 pass 1 of Aleix's notes): Brann on an open wharf by your ship; every foe at what it loots
   (`why` per zone, on `corvel-sketch-map.jpg`); smoke light. Reader FAIL on `corvel-wharf-clip-sheet.jpg`: burning
   floors read as flat yellow quads (BACKLOG). S4 left: 232's figures as models (Brann big), the bot beating Brann
-  (settled in 300 s), story-curve refit, judges, popup, 48 h gate, old Story off the menu.
+  (settled in 300 s), story-curve refit, judges, popup, old Story off; then S5 waits on Aleix's opinion of it (no time limit).
 - Pass 233: S4c met (Gull Rock, level 0); Rush forces no tutorial.
 - S4b: Brann re-skinned (231, 3/3). Pass 236 (1 of 2): the Bell Warden as Hushfall's monk on `wip/pass-236`
   (`toon_rig.py`, blotch fix); judges fail: legs poke through his robe, striker hidden in Waking. 13 to go
 - Pass 232: S4a met, 15 cards (docs/story/world).
 - Rush track stopped at R5 (pass 219): R5 waits on S4, R6 after it; bug fixes only.
-- Pass 228 (Story, v7.257.0): S2b met (pass 2 of 2): title, Story menu, Rush lobby in Bright and Bold at sea; judges 3/3;
-  audit 16/23 fixed, rest BACKLOG. Fixed red CI.
+- Pass 228: S2b met (v7.257.0, menus in Bright and Bold); audit rest in BACKLOG.
 - PLAN Now 2 (speed branch, PR #15) waits on the Fedora laptop (offline, needs its display).
 - PLAN Now 4 (the phone): awaiting Aleix on his iPhone: play from the home screen, then `node tools/devices.cjs`
   shows his numbers against the speed line (60 fps on Normal).
