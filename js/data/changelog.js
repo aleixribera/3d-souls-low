@@ -6,6 +6,7 @@
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.275.0', title: 'Brann\'s entrance', text: 'On the way down to the wharf his rearguard springs off the rocks over the road; Captain Brann leaps from his burning ship onto the wharf to meet you; after his fight your ship sails out past Corvel in flames.' },
   { version: 'v7.274.0', title: 'The Roof Rat\'s sling', text: 'The Roof Rat now whirls his sling round his raised fist before he throws, a fan of fire at its end, so you can see a hot coal coming.' },
   { version: 'v7.273.0', title: 'Captain Brann\'s crew', text: 'Brann\'s men are re-made to look like his crew: the Torchboy in a striped shirt under his cooking pot, the Brute with a black kerchief and beard behind a burning blue door, and the Roof Rat as a pirate in a long black coat, slinging hot coals.' },
   { version: 'v7.272.0', title: 'Gull Rock, reshaped', text: 'Home is a winding island now: from your cove along the shore to the beach, up the dunes to the village green, a cliff path that turns at a landing up to the lookout, and down the steps to Hob\'s slip and your boat. No two places in a row, and every square lived in.' },
