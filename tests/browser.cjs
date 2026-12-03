@@ -38,7 +38,41 @@ const GPU_ARGS = ['--use-angle=vulkan', '--enable-gpu', '--ignore-gpu-blocklist'
 // make held (main, 2026-12-03, runs 47118448904, 47118727585, 47122444780). Each test's own ready wait (120 s and
 // more) is the real gate, so navigation gets as long here, for every browser test at once.
 const NAV_TIMEOUT = 120000;
-const navTimeout = context => { context.setDefaultNavigationTimeout(NAV_TIMEOUT); return context; };
+// ARENA_FAST=<n> (2-16): the game's clock runs n times as fast once the page is ready (Game.timeScale, more fixed
+// steps a frame), and so does this script's: Date.now and page.waitForTimeout count game time, so a tool's walks,
+// fight limits and pauses keep their meaning with no change to the tool. A scripted whole-level play goes 8x without
+// a dropped step (headless Edge drew Corvel at 46-53 fps at 1x, 4x and 8x, the simulation 0.97x, 3.97x and 7.99x of
+// real time, coach 249). Videos, clip timings, frame rates and anything a judge watches are off: those runs
+// stay at 1x, once per item. Story and solo plays only: Boss Rush alone ticks its host at real time (js/alone.js).
+const FAST = Math.min(16, Math.max(1, Math.floor(Number(process.env.ARENA_FAST)) || 1));
+if (FAST > 1) {
+  const realNow = Date.now, start = realNow();
+  Date.now = () => Math.round(start + (realNow() - start) * FAST);
+  console.log(`ARENA_FAST=${FAST}: the game and this script's clock run ${FAST}x; no video, clip or frame rate from this run is for judging`);
+}
+const fastPage = page => {
+  if (FAST <= 1 || page.__fast) return page;
+  const wait = page.waitForTimeout.bind(page);
+  page.waitForTimeout = ms => wait(ms / FAST);
+  page.__fast = true;
+  return page;
+};
+const fastContext = context => {
+  if (FAST <= 1 || context.__fast) return context;
+  context.__fast = true;
+  context.addInitScript(n => {   // Game and CONFIG are lexical globals, not on window
+    const set = () => {
+      if (window.__arenaReady && typeof Game !== 'undefined' && typeof CONFIG !== 'undefined') { Game.timeScale = n; CONFIG.maxSteps = Math.max(CONFIG.maxSteps, 5 * n); }
+      else setTimeout(set, 50);
+    };
+    set();
+  }, FAST);
+  context.on('page', fastPage);
+  const newPage = context.newPage.bind(context);
+  context.newPage = async (...a) => fastPage(await newPage(...a));
+  return context;
+};
+const navTimeout = context => { context.setDefaultNavigationTimeout(NAV_TIMEOUT); return fastContext(context); };
 const launch = playwright.chromium.launch.bind(playwright.chromium);
 playwright.chromium.launch = async (options = {}) => {
   const args = softwareGL ? [...new Set([...(options.args || []), '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])]
@@ -49,7 +83,7 @@ playwright.chromium.launch = async (options = {}) => {
   const newContext = browser.newContext.bind(browser);
   browser.newContext = async (...a) => navTimeout(await newContext(...a));
   const newPage = browser.newPage.bind(browser);
-  browser.newPage = async (...a) => { const page = await newPage(...a); navTimeout(page.context()); return page; };
+  browser.newPage = async (...a) => { const page = await newPage(...a); navTimeout(page.context()); return fastPage(page); };
   return browser;
 };
 module.exports = playwright;

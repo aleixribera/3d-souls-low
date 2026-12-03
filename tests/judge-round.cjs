@@ -1,7 +1,7 @@
 // tools/judge-round.cjs: a question passes on 2 of 3 judges, and a judge that names a BLOCKING gap fails it.
 'use strict';
 const assert = require('node:assert');
-const { judge, questions } = require('../tools/judge-round.cjs');
+const { judge, questions, fixedIn } = require('../tools/judge-round.cjs');
 
 const qs = questions('Bosses big, a clear silhouette.\nLOOK: does the model read as the card?\nWEAPON: is the bill held?');
 assert.deepStrictEqual(qs.map(q => q.name), ['LOOK', 'WEAPON']);
@@ -28,4 +28,9 @@ const styled = 'BLOCKING:\n**LOOK \u2014 PASS**\n- **WEAPON:** PASS';
 v = judge(qs, [styled, styled, '**BLOCKING: LOOK:** hook small**\nLOOK: FAIL\nWEAPON: PASS']);
 assert.strictEqual(v.line, 'LOOK 2/3, WEAPON 3/3');
 assert.deepStrictEqual(v.blocking, ['LOOK: hook small']);
+// A re-check (coach 249): one judge marks only the named gaps; a gap left unanswered or STILL stays open.
+const gaps = ['LOOK: the hook is a stub at his hip FIX: raise it by his shoulder', 'WEAPON: the bill goes through the deck FIX: lift the grip'];
+assert.deepStrictEqual(fixedIn(gaps, '- LOOK: the hook is a stub at his hip: FIXED\n- WEAPON: the bill goes through the deck: STILL clips at the end'), [gaps[0]]);
+assert.deepStrictEqual(fixedIn(gaps, 'LOOK: the hook is a stub at his hip, FIX: raise it: fixed'), [gaps[0]]);
+assert.deepStrictEqual(fixedIn(gaps, 'all good'), []);
 console.log('judge-round: ok');

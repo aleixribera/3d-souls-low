@@ -1,7 +1,7 @@
 # Iterate: Combat Arena 3D
 
 Model: opus, effort medium
-Skill synced: 77ea62d
+Skill synced: f046091
 Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the game is played online).
 
 ## Vision and plan
@@ -20,71 +20,73 @@ Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the
   the files it owns. A pass works only on its track's items; step 2 "Broken" still comes first on either track.
 - Pass numbers are global, one counter for both tracks, so `STATE.md` and the pass log stay one sequence.
 - **Each pass works in its own git worktree off `main`** (why: parallel passes in one folder lift each other's work):
-  `node tools/pass-worktree.cjs add <n> [origin/wip/pass-<m>]` (ready to test, `server/node_modules` linked), works
-  and tests there, commits on its branch, then `git pull --rebase origin main` and re-runs the tests its change
-  covers if the rebase brought in changes to files they cover, and pushes with `git push origin HEAD:main`. A refused
-  push: rebase again and retry. When done: `node tools/pass-worktree.cjs remove <n>`. Unfinished work: push the
+  `node tools/pass-worktree.cjs add <n> [origin/wip/pass-<m>]`, commits there, `git pull --rebase origin main` (re-runs
+  its tests only if the rebase touched what they cover), `git push origin HEAD:main`; refused: rebase and retry. When done: `node tools/pass-worktree.cjs remove <n>`. Unfinished work: push the
   branch as `wip/pass-<n>` and list it in `STATE.md`.
 - The main checkout is the loop chat's: a pass never edits it.
-- **`STATE.md` with parallel passes:** "Now" holds one line per running pass (`Pass <n> (Story|Rush): <item>, pass
-  1|2 of it, check: ...`) and one line per track's state. A pass edits only its own lines; on a rebase conflict it
-  keeps everyone else's lines as they are on `main`.
+- **`STATE.md` "Now":** one line per running pass (`Pass <n> (Story|Rush): <item>, pass 1|2 of it, check: ...`) and
+  per track. A pass edits only its own lines and keeps the others as `main` has them.
 - **A track's stop:** the pass that reaches its track's stop point, or finds its track out of items, writes
   `<Track> track stopped at <item> (pass <n>)` in "Now" (not the pause line: the other track goes on). The loop chat
   starts no more passes on that track and runs a mid-week review ("Reviews").
-- **Releases from parallel passes:** `node tools/release.cjs` runs in the pass's worktree after its rebase. If the
-  atomic push is refused (someone else pushed or took the version), delete the local tag (`git tag -d v<version>`),
-  drop the release commit (`git reset --hard HEAD~1`), rebase, and run `release.cjs` again.
+- **Releases:** `node tools/release.cjs` in the worktree after its rebase. A refused atomic push: `git tag -d
+  v<version>`, `git reset --hard HEAD~1`, rebase, run it again.
 
 ## Reviews
 
 - The weekly review is the scheduled task `souls-weekly-review` (`~/.claude/scheduled-tasks/souls-weekly-review`).
-- **Mid-week** (Aleix, 2026-12-03): when a track
-  reaches its stop or runs out of items, the loop chat runs that review at once, by its `SKILL.md`, after the running
-  passes of that track finish; the next pass on that track takes the plan it writes.
+- **Mid-week** (Aleix, 2026-12-03): a track at its stop or out of items gets that review at once, after its running
+  passes finish; its next pass takes the plan it writes.
 
 ## Judges (PLAN "How the work runs", 2026-12-03)
 
-Why: in Swarm Survivors, still-frame judges passed a first minute 3 of 3 that Aleix quit after 10 seconds.
-- **Aleix doesn't review live** (2026-12-03: "I am not going to be involved in the creation of the thing live, I will
-  occasionally play the game myself at a random time ... and if I find something I will tell you"). Nothing waits on
-  his word: a taste pick (looks, menus) is the loop's call, made by three fresh judges on frames or a clip sheet, shipped
-  with a `Call:` line; feel and look in play are judged the same way on a 10-15 s clip; stills only for text and
-  contrast. What he finds when he plays comes in as his bugs (step 2) and outranks the plan.
+- PLAN "Nothing waits on Aleix" and "Judges" hold the rules; this section says how they run here. A taste pick ships
+  with a `Call:` line; what Aleix finds when he plays is step 2's bug and outranks the plan.
 - **A check a judge decides** runs on `node tools/judge-round.cjs`: `start` freezes the bar before round 1, `prompt`
   gives three fresh judges (one message) the same words, `tally` turns their reports (2 of 3, a BLOCKING gap fails)
-  into the commit's verdict line. A bar changed after a round restarts with `--new-bar` and a `Call:` line (why: pass
-  242's judges named one gap twice, voting 3/3 then 0/3; pass 243 rewrote its bar before round 3, coach 245).
-- **Once per release:** one fresh reader plays a whole level or run at phone size (or watches its full clip) and
+  into the commit's verdict line, each blocking gap with its fix. Not met: the same pass fixes them and `recheck` has
+  one fresh judge look at only those, twice at most, then it ships and open gaps go to `BACKLOG.md`; a new full round
+  or pass only for a rebuild (Aleix: judges' redos cost whole passes). Judge the cheapest form first (block-out, one
+  attack). A changed bar restarts with `--new-bar` and a `Call:` line (why: votes flipped on the same gaps, coach 245).
+- **In play only:** a judge fails only what a player notices at the game's camera, never a side strip, close-up or
+  the model lab (mantles failed side views). Weapons on the game-camera clip. `judge-round.cjs` prompts carry it.
+- **Once per finished item:** one fresh reader plays a whole level or run at phone size (or watches its full clip) and
   names the single worst thing in it: the whole, not the feature. That worst thing is the next pass's first look on
   its track; on a stopped track it goes to `BACKLOG.md` and starts no pass (why: stopped Rush's passes 219-227
-  each fixed one find and drew a new one: $23.9, no check met, coach 230).
-- **The full panel is the reviewer's,** once a week, with new references it picks (bright, bold cel-shaded action
-  games, never One Piece's own games), asking "which would you rather play?", not likeness. Passes don't run it and
-  don't keep a fixed lineup.
+  each fixed one find and drew a new one, coach 230).
 - **Boss judge:** `docs/bosses/system.md` section 6 (its still checks only for what stills can show).
 - Clips: record a real run headless to `docs/scorecard/now/`. Before a pass calls a clip's check met,
   `node tools/clip-sheet.cjs <clip.mp4>` and one fresh reader with only that sheet and the question it prints; the pass
   fixes what it names or lists it in the report.
 - Figures: before one is shown or met, `node tools/figure-sheet.cjs <render> <reference>` (a shipped game's
-  finished figure) and three judges on its question (why: a judge of pass 221's rejected block-out named Aleix's
-  reasons, coach 225).
+  finished figure) and three judges on its question, failing only what reads at the game's camera (why: a judge of
+  pass 221's rejected block-out named Aleix's reasons, coach 225).
+
+## Fast passes (PLAN "Fast passes", coach 249)
+
+- Scripted plays and fights run at `ARENA_FAST=8` while working (any tool on `tests/browser.cjs`: `ARENA_FAST=8 node
+  tools/browser-lock.cjs run <n> -- node tools/corvel-play.cjs desktop --fight=<zone>`): the game and the script's clock go 8x with
+  no dropped step (Corvel whole: 12.3 min at 1x, 1.3 at 8x, all ok). The once-per-item run a judge sees and any
+  frame-rate reading stay at 1x.
+- At an item's end, one message starts everything slow together, each once: the diff review (its prompt carries
+  `git diff -W origin/main...HEAD`, so it reads little else), the judges or reader, and the 1x play in the background
+  (why: 17 diff reviews took 4 min each with 15-51 reads, alone after the judges, coach 249).
+- Browser: two slots across all passes (`node tools/browser-lock.cjs`), `run` per command. `take` only around a script that needs several browsers in a row, never
+  across thinking (why: 13 takes held a slot 135 min, median 3.9, while passes waited 75 min for one, coach 249).
 
 ## Build and test
 
 AGENTS.md "Stack" (the Blender build) and "Run and test". A model's template is the closest finished figure (`rogue.py`
 for hooded Hollowed, `knight.py` / `warden.py` for plate); its preview sheet is `tools/blender/out/previews/<stem>.png`;
-register it in `tools/pack-baked.cjs` and `GAME_FILES`.
+register it in `tools/pack-baked.cjs` and `GAME_FILES`. New check tools get a line in `.claude/checks.json`.
 
 ## See it working
 
-- Serve: `python -m http.server <port> --bind 127.0.0.1` from the pass's worktree (each pass its own port, e.g.
-  `8100 + <n> % 100`), open `combat-arena-3d.html#dev`, then `MODELLAB.open('<modelId>')` (F9): front, back, side
-  and silhouette.
+- Serve the worktree on port `8100 + <n> % 100`, open `combat-arena-3d.html#dev`; `MODELLAB.open('<modelId>')` (F9)
+  is the builder's view of a model.
 - **Current frames:** `docs/scorecard/now/`. `node tools/now-frames.cjs [lobby|rush|crate]` retakes the lobby
   (desktop, phone), a Boss Rush fight and a crate roll; `node tools/scorecard-frames.cjs docs/scorecard/now fights`
   every boss fighting in Practice. Story frames and storyboards: `docs/story/`.
-- Corvel: `tools/corvel-play.cjs desktop --fight=<zone>` while working; the whole run once before a check is met.
 
 ## Ship and release
 
@@ -92,11 +94,6 @@ register it in `tools/pack-baked.cjs` and `GAME_FILES`.
 - Don't wait on CI after your push. A push to main refuses while main's CI is red two runs running (`tools/pre-push.cjs`,
   the hook): that red is step 2's Broken; the fix's subject says `red CI` (why: red 3 h, v7.258-v7.260 never reached
   players, coach 240).
-
-## Machine
-
-The PC is CPU-starved: a browser only through `node tools/browser-lock.cjs` (two slots across all passes, one per
-pass, the game paused while open), tests at idle priority (`tests/low-priority.cjs`). New check tools get a line in `.claude/checks.json`.
 
 ## Feedback
 
