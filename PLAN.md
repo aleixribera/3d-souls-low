@@ -2,7 +2,7 @@
 
 The order of work under `VISION.md`, from the director's two grillings with Aleix on 2026-12-03 (the second: the
 pirate world). The loop reads it every pass and doesn't edit it: cuts and finds go to `BACKLOG.md`. Older plans: git
-history (`git show f9473c2:PLAN.md`).
+history.
 
 ## How the work runs (Aleix, 2026-12-03)
 
@@ -46,7 +46,7 @@ history (`git show f9473c2:PLAN.md`).
 
 ## Now
 
-Done: P, S1, S2 (the Story frame), S3 (the arena kit; grab-and-throw, rooftops and swinging ropes cut to stand-ins),
+Done: P, S1, S2, S3 (grab, rooftops and swinging ropes cut to stand-ins),
 R1-R4. S4 begun: the Captain's crew (pass 212), Corvel's rooms switched off (217).
 
 ### Story track
@@ -64,9 +64,9 @@ and phone width; the full design-audit; a fresh reader starts a Story with a fri
 try; title, menu, play, pause, back by keys, touch and pad.
 
 **S4a. The world sheet, before more of S4.** `STORY.md` rewritten to the pirate world: the young pirate, the 14
-bosses' new looks, their islands and crews. Per boss: who they are now (any size: "a human-size boss also works"),
+bosses' new looks, their islands and crews. Per boss: who they are now (big almost always, a few human-size: "big bosses are cool"),
 the island built around their look and its style (coherent inside, varied from the next), a palette, references the
-loop chooses (bright cel-shaded island games, never One Piece's own); 2-3 directions as Blender figures on frames, sculpted, never primitive stacks (VISION "Exceptional models"),
+loop chooses (bright cel-shaded island games, never One Piece's own); 2-3 directions as Blender figures on frames, sculpted and simple, never primitive stacks (VISION "Exceptional models"),
 three fresh judges pick. Then one image per boss and one for the player: the picked look with a one-line description
 in the image. Send all 15 to Aleix (files from the loop chat, and a phone push); nothing waits on his reply, and what
 he says is fixed first. Check: the 15 images; the judges' picks in the report.

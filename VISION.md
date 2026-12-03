@@ -29,7 +29,7 @@ side by side, and each should feel like the main event.
   islands and pirates, but not everyone is a pirate and not every town is a pirate town: each island has its own
   style, coherent inside, varied from the next. The Souls gameplay stays; the Souls look goes (no gothic castles,
   undead or gloom). The player is a young pirate, in both modes. Every boss gets a new look made for this world (a
-  new model, any size: a human-size boss works as well as a giant), and its island is built around that look. Each boss's attacks show its island, and each island's foes fight in a
+  new model, big almost always, only a few human-size: "bosses should be big almost always ... big bosses are cool"), and its island is built around that look. Each boss's attacks show its island, and each island's foes fight in a
   way of their own (Aleix, 2026-12-03: "give each boss attacks that represent the island and unique enemies with
   unique combat ... new attacks, but try to just re-skin old attacks if possible"): an old attack re-skinned where it
   can be, a new one where it can't. The absurdity and excitement of One Piece, never its look.
@@ -106,10 +106,13 @@ side by side, and each should feel like the main event.
   and moody, without going too far (Aleix, 2026-12-03). The look is **Bright and Bold** (Aleix's pick from five
   style boards, 2026-12-03: "I am decided"): look C carried out to sea, noon sun, full colour, the game's own ink and
   light bands (`docs/style/board-1-boardc.jpg`).
-- **Exceptional models,** the bosses most of all: the best detail and art direction. Every figure looks sculpted
-  and finished, concept sheets included: smooth organic forms, real anatomy, clothing with weight and folds; never
-  low-poly facets, flat slabs or perfect primitive shapes (Aleix, 2026-12-03, on a block-out: "low-poly shape, flat
-  surfaces, perfectly round polygons, feels weird").
+- **Exceptional models,** the bosses most of all: the best art direction. Characters are simple to see and
+  understand (Aleix, 2026-12-03: "all enemies tend to have a lot more important details that look wrong when the
+  models are built. Let's make the characters simpler to see and understand so that it doesn't look bad"): a clear
+  silhouette, a few big bold shapes and colour areas, one or two signature details that read at the game's camera,
+  stylised hands and faces, nothing fiddly that can come out wrong. Simple, never crude: every figure looks sculpted
+  and finished, concept sheets included, with smooth forms, never low-poly facets, flat slabs or perfect primitive
+  shapes (Aleix, on a block-out: "low-poly shape, flat surfaces, perfectly round polygons, feels weird").
 - **Smooth animation.** No hard edges: motion follows smooth curves with real-world acceleration and easing.
 - **Weapons behave like weapons** (Aleix, 2026-12-03: "Weapons play a big role for enemies, make them behave
   correctly"): held with the right grip, swung by the arm, at the right angle through every attack, striking where
