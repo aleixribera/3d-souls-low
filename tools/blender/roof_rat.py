@@ -104,15 +104,19 @@ for k, side, bone in (('r', -1, 'R'), ('l', 1, 'L')):
     for t in (0.62, 0.74, 0.86): rg.add(cone(lerp(B.hipj[k], B.ank[k], t - 0.02), lerp(B.hipj[k], B.ank[k], t + 0.02), 0.07, 0.068), 0.01)   # the bindings
     R.put('knee' + bone, 'rags', surface(rg, 120))
 
-# ---- the sling (the weapon bone): two cords from the right fist down to a leather cradle holding a live coal ---------
+# ---- the sling (the weapon bone): two long cords from the right fist down to a leather cradle holding a live coal ----
+# (pass 256, BACKLOG pass 248: "the sling doesn't read at the game's camera"; the judge's fix: "a long bright cord whirled
+# wide, the pouch glowing with the coal") The cords run 0.72 m, to his shins at rest, so his wind-up (js/data/corvel-crew.js
+# slingWhirl) can whirl them out wide round his raised fist; a big coal sits proud of a shallow cradle, so it glows from
+# any side.
 BX, BY = -SX, FY
-cy = BY - 0.5
-for dz in (-0.045, 0.045):
-    R.put('weapon', 'cord', TP.tube('cord', [tuple(P(BX, BY - 0.02, 0.0)), tuple(P(BX, BY - 0.25, dz * 0.8)), tuple(P(BX, cy + 0.04, dz * 1.3))], [0.045, 0.042, 0.038], seg=6, subd=0))   # (pass 248, judges twice: "the sling never shows") thick, bright, a big pouch and coal
-cr = F('cradle'); cr.add(ellipsoid(P(BX, cy, 0.0), (0.16, 0.1, 0.17)), 0.0)
-cr.sub(ellipsoid(P(BX, cy + 0.075, 0.0), (0.1, 0.085, 0.11)), 0.01)                                                       # cupped
+cy = BY - 0.72
+for dz in (-0.05, 0.05):
+    R.put('weapon', 'cord', TP.tube('cord', [tuple(P(BX, BY - 0.02, 0.0)), tuple(P(BX, BY - 0.36, dz * 0.8)), tuple(P(BX, cy + 0.04, dz * 1.5))], [0.05, 0.048, 0.045], seg=6, subd=0))
+cr = F('cradle'); cr.add(ellipsoid(P(BX, cy, 0.0), (0.15, 0.08, 0.16)), 0.0)
+cr.sub(ellipsoid(P(BX, cy + 0.06, 0.0), (0.11, 0.07, 0.12)), 0.01)                                                        # a shallow cup
 R.put('weapon', 'leather', surface(cr, 70, 2, 1))
-co = F('coal'); co.add(ellipsoid(P(BX, cy + 0.07, 0.0), (0.14, 0.12, 0.14)), 0.0)
+co = F('coal'); co.add(ellipsoid(P(BX, cy + 0.08, 0.0), (0.17, 0.15, 0.17)), 0.0)                                         # proud of the cup
 R.put('weapon', 'burn', surface(co, 50, 2, 1))
 
 CAP = {'head': {'brass': 80}}

@@ -115,16 +115,22 @@
   };
 
   // ---- key poses (js/data/attack-poses.js format) -----------------------------------------------------------------------
-  // The sling: the arm whirled up over his head, side-on, then whipped forward and down as the stone goes.
+  // The sling: the fist raised over his head whirls the cords flat round it, twice, the coal out wide at their end, then
+  // the arm whips forward and down as the coal goes. (pass 256, BACKLOG pass 248, the judge: "a long bright cord whirled
+  // wide") The weapon bone's z lays the cords out flat from the fist held up before him and its y then turns them round
+  // the forearm (in the XYZ order z acts on the cords first, y after); the via keys spin y through two turns.
+  // Strike and follow keep y at the last turn's 4 pi, so nothing unwinds: with z back at 0, y only rolls the cords.
+  const TURN = Math.PI * 2, whirl = (t, k) => ({ t, armR: [-1.45, 0, -0.5], elbowR: [-0.1, 0, 0], weapon: [0, k * TURN, 1.57] });   // the fist up by 0.2 of the wind-up
   ATTACK_POSES.slingWhirl = {
-    ease: { windup: 'inOutSine', active: 'outExpo', follow: 'outCubic', recovery: 'inOutCubic' },
+    ease: { windup: 'linear', active: 'outExpo', follow: 'outCubic', recovery: 'inOutCubic' },
     hits: [{
-      windup: { crouch: 0.08, lean: -0.1, legR: [0.25, 0, 0], spin: [0, -0.6, 0], chest: [-0.15, -0.3, 0], neck: [0, 0.4, 0], head: [0, 0.45, 0],
-                armR: [-2.9, 0, -0.3], elbowR: [-0.6, 0, 0], weapon: [-1.2, 0, 0], armL: [-1.1, 0, 0.6], elbowL: [-0.4, 0, 0] },
+      windup: { crouch: 0.08, lean: -0.1, legR: [0.25, 0, 0], spin: [0, -0.4, 0], chest: [-0.15, -0.2, 0], neck: [0, 0.3, 0], head: [0, 0.35, 0],
+                armR: [-1.45, 0, -0.5], elbowR: [-0.1, 0, 0], weapon: [0, 2 * TURN, 1.57], armL: [-1.1, 0, 0.6], elbowL: [-0.4, 0, 0] },
       strike: { crouch: 0.14, lean: 0.3, legL: [-0.5, 0, 0], legR: [0.35, 0, 0], spin: [0, 0.5, 0], chest: [0.3, 0.3, 0], neck: [0.05, -0.2, 0], head: [0, -0.2, 0],
-                armR: [-1.4, 0, 0.2], elbowR: [-0.05, 0, 0], weapon: [0.8, 0, 0], armL: [0.3, 0, 0.3], elbowL: [-0.2, 0, 0] },
+                armR: [-1.4, 0, 0.2], elbowR: [-0.05, 0, 0], weapon: [0.8, 2 * TURN, 0], armL: [0.3, 0, 0.3], elbowL: [-0.2, 0, 0] },
       follow: { crouch: 0.16, lean: 0.35, legL: [-0.52, 0, 0], legR: [0.36, 0, 0], spin: [0, 0.6, 0], chest: [0.35, 0.35, 0], neck: [0.05, -0.25, 0], head: [0, -0.25, 0],
-                armR: [-0.6, 0, 0.3], elbowR: [-0.1, 0, 0], weapon: [1.2, 0, 0], armL: [0.35, 0, 0.3], elbowL: [-0.2, 0, 0] },
+                armR: [-0.6, 0, 0.3], elbowR: [-0.1, 0, 0], weapon: [1.2, 2 * TURN, 0], armL: [0.35, 0, 0.3], elbowL: [-0.2, 0, 0] },
+      via: { windup: [whirl(0.2, 0), whirl(0.3, 0.25), whirl(0.4, 0.5), whirl(0.5, 0.75), whirl(0.6, 1), whirl(0.7, 1.25), whirl(0.8, 1.5), whirl(0.9, 1.75)] },
     }],
   };
   // The Brute's door rides on his left forearm, so its tilt is the sum of the x angles from the hips down that arm (lean,
@@ -216,6 +222,7 @@
     attacks: [
       { id: 'slingShot', name: 'Hot Coal',   // (pass 248) a live coal from the burning roofs, not a stone: Corvel burning
         anim: 'draw', pose: 'slingWhirl', tracking: { rate: 2.6, commit: 0.8 },
+        windupTrail: { from: [0, -0.42, 0], to: [0, -0.84, 0], life: 0.26 },   // (pass 256) the whirled cords' outer half and the coal, a fan of fire
         projectile: { speed: 20, gravity: 7, size: 0.1, look: 'coal' }, minRange: 3.5, range: 22,
         hits: [{ startup: 1.0, active: 0.1, follow: 0.12 }], recovery: 0.55, damage: 14, poise: 18, knock: 3, lunge: 0,
         box: { w: 0.4, h: 0.4, d: 0.4, fwd: 0.5, y: 1.5 } },

@@ -4,6 +4,28 @@ Two passes: 173 and 174 (the last). Every number here comes from the bots (`tool
 `tools/story-curve.cjs`: Node, headless), not from play. Next: Aleix's playtest (below). Pass 168's notes:
 `docs/scorecard/now/rush-curve.md`.
 
+## Corvel's story-curve refit (pass 256, PLAN S4)
+
+PLAN S4's check: on Corvel a new player beats the Captain in 2-4 tries (wins 25-50%), a skilled one in 1-2 (50%+), and
+the foes take down only the careless (the bands of "Story's ordinary foes" below: the default bot falls in at most 1 in 3
+of any fight, the skilled one in at most 1 in 5 and under 0.1 a walk). Measured after Brann's giant (243), his crew (248)
+and the town's new hill (250), from origin/main at v7.273.0:
+`LEVEL=corvel [SKILLED=1] [FOES=1] JOBS=6 node tools/story-curve.cjs <n>`; Rush's Brann:
+`ONLY=pillagerCaptain [SKILLED=1] node tools/rush-curve.cjs bosses`.
+
+| Corvel | trials | result | band |
+|---|---|---|---|
+| Brann, default bot | 16, then 48 | 6/16 (38%), 20/48 (42%): 2.4 tries | 2-4 tries: in |
+| Brann, skilled | 16, then 48 | 11/16 (69%), 31/48 (65%): 1.5 tries | 1-2 tries: in |
+| foes, default bot | 8 a fight, 7 fights | 1/56 falls (the church 1/8), 0.13 a walk | at most 1 in 3 a fight: in |
+| foes, skilled | 8 a fight | 0/56, 0.00 a walk | at most 1 in 5, under 0.1 a walk: in |
+| Rush Brann, default / skilled | 6 each | 6/6 in 42 s / 6/6 in 31 s | unchanged (nothing it reads changed) |
+
+Before = after: every number sits inside its band, so nothing was tuned (the pass's other change, the Roof Rat's sling,
+is drawing only: model, pose and a wind-up ribbon; his timings and hitboxes are as they were). At 48 trials the spread is
+about 7 points, so 42% and 65% are inside their bands by more than the noise. Watch: the foes never make either bot drink
+(0.0 of 2 flasks a fight); the check's bands cap falls but has no "careless" stand-in to show they do take one down.
+
 ## The skilled bot fitted to Aleix (pass 189, PLAN Now 6)
 
 Aleix's solo Rush run on v7.225.0 (replay `2026-11-21-0b8b4eaf55`, 22 fights won, median about 36 s) replayed fight by

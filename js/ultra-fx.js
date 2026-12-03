@@ -285,13 +285,16 @@ void main() {
         0.5 * (2 * p1.z + (-p0.z + p2.z) * t + (2 * p0.z - 5 * p1.z + 4 * p2.z - p3.z) * t2 + (-p0.z + 3 * p1.z - 3 * p2.z + p3.z) * t3));
     };
     return {
-      mesh, owner: null,
-      update(active, rig, now, color, boost, life = T.life, from = 0.25) {   // from: where along the blade the ribbon starts (0.25 the hilt, 1.2 the tip)
+      mesh, owner: null, windupLife: 0,
+      // seg (pass 256, an attack's `windupTrail`): the ribbon's two edges as points in the weapon bone's frame, in place of the blade
+      update(active, rig, now, color, boost, life = T.life, from = 0.25, seg = null) {   // from: where along the blade the ribbon starts (0.25 the hilt, 1.2 the tip)
         if (active) {
           rig.weapon.updateWorldMatrix(true, false);
           const m = rig.weapon.matrixWorld;
           const p = spare.pop() || { b: new THREE.Vector3(), t: new THREE.Vector3(), time: 0 };
-          p.b.set(0, 0, from).applyMatrix4(m); p.t.set(0, 0, 1.2).applyMatrix4(m); p.time = now;
+          if (seg) { p.b.fromArray(seg.from).applyMatrix4(m); p.t.fromArray(seg.to).applyMatrix4(m); }
+          else { p.b.set(0, 0, from).applyMatrix4(m); p.t.set(0, 0, 1.2).applyMatrix4(m); }
+          p.time = now;
           pts.unshift(p);
           if (pts.length > T.samples) spare.push(pts.pop());
         }
@@ -316,7 +319,7 @@ void main() {
         geo.setDrawRange(0, (n - 1) * 6); mesh.visible = true;
         return true;
       },
-      clear() { while (pts.length) spare.push(pts.pop()); mesh.visible = false; this.owner = null; },
+      clear() { while (pts.length) spare.push(pts.pop()); mesh.visible = false; this.owner = null; this.windupLife = 0; },
     };
   }
   // The ribbons age on the effect clock (pass 116): a strip or clip stepped by hand ages them a frame a step, as the game
@@ -658,13 +661,16 @@ void main() {
       const isP = b instanceof Player;
       // An open counter (pass 95) trails the blade the whole window, and the counter's own swing leaves a longer ribbon.
       const counter = isP && (b.riposte > 0 || (b.state === PS.ATTACK && b.payload && b.payload.riposte && b.attack && b.attackPhase() !== PHASE.RECOVERY));
-      const act = isP ? (b.state === PS.JUMP_ATTACK || (b.state === PS.ATTACK && !!b.hitbox) || counter) : b.state === ES.ACTIVE && !!b.hitbox && !b.asleep;
+      // (pass 256) an attack's `windupTrail` (a sling's whirl) draws its ribbon through the wind-up, from its own two points
+      const wt = !isP && b.state === ES.WINDUP && b.attack && b.attack.windupTrail && !b.asleep ? b.attack.windupTrail : null;
+      const act = isP ? (b.state === PS.JUMP_ATTACK || (b.state === PS.ATTACK && !!b.hitbox) || counter) : (b.state === ES.ACTIVE && !!b.hitbox && !b.asleep) || !!wt;
       let r = ribbonOf.get(b);
       if (!r && act) { r = ribbons.slice(0, budget().ribbons).find(x => !x.owner); if (r) { r.owner = b; ribbonOf.set(b, r); } }
       if (r) {
         const K = ANIM_SETTINGS.counterFx.trail, own = counter ? null : trailColor(b), shape = !isP && hooks.trailShape ? hooks.trailShape(b) : null;
-        const life = counter ? T.life * K.life : shape ? shape.life : isP ? T.playerLife : T.life, from = shape ? 1.2 - 0.95 * shape.edge : 0.25;
-        if (!r.update(act, b.rig, ribbonClock, own ? own[0] : K.color, own ? own[1] : K.boost, life, from)) { r.owner = null; ribbonOf.delete(b); }
+        if (wt) r.windupLife = wt.life;   // kept after the release, so the whirl's fan fades at its own pace, not cut short
+        const life = r.windupLife || (counter ? T.life * K.life : shape ? shape.life : isP ? T.playerLife : T.life), from = shape ? 1.2 - 0.95 * shape.edge : 0.25;
+        if (!r.update(act, b.rig, ribbonClock, own ? own[0] : K.color, own ? own[1] : K.boost, life, from, wt)) { r.owner = null; r.windupLife = 0; ribbonOf.delete(b); }
       }
       // (pass 121) a boss's `trail.smear`: the blade's head (that share of it from the tip) smeared over its last frames
       // and this screen's player's every blow (pass 187), its share `T.playerSmear` (other players' leave the pool to the bosses)

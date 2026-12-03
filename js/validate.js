@@ -589,6 +589,10 @@ function validateData({ visual = true } = {}) {
     if ('cut' in a) need(a.cut && ['line', 'arc'].includes(a.cut.kind) && num(a.cut.open) && a.cut.open >= 0 && a.cut.open < 1, `${tag}: cut needs kind ('line' or 'arc') and open (0 to 1 s).`);
     // Optional mechanics (enemy attacks): roll-only, gap-closing dash, tracking.
     if ('rollOnly' in a) need(typeof a.rollOnly === 'boolean', `${tag}: rollOnly must be true or false.`);
+    if ('windupTrail' in a) {   // (pass 256) a ribbon drawn through the wind-up between two points on the weapon bone (a sling's whirl)
+      const W = a.windupTrail, pt = v => Array.isArray(v) && v.length === 3 && v.every(num);
+      need(W && pt(W.from) && pt(W.to) && num(W.life) && W.life > 0 && W.life <= 0.4, `${tag}: windupTrail needs from and to ([x, y, z] m on the weapon bone) and a life in s (0 to 0.4).`);
+    }
     if ('minRange' in a) need(num(a.minRange) && num(a.range) && a.minRange < a.range, `${tag}: minRange must be a number below range.`);
     if ('chance' in a) need(num(a.chance) && a.chance >= 0, `${tag}: chance must be a number of 0 or more (per second).`);
     if ('dash' in a) need(a.dash && num(a.dash.speed) && a.dash.speed > 0 && num(a.dash.from) && a.dash.from >= 0 && a.dash.from < 1,

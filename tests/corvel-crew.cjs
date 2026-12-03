@@ -2,7 +2,7 @@
 // The Pillager Captain's crew (PLAN S4, js/data/corvel-crew.js) in the lobby's simulation, the one Story with friends
 // will run: a parried Torchboy runs burning into his friends and sets them alight (`panic`); a counter's reel does not
 // light him; the Brute's charge bowls over his own crew in its way (`trample`); a Roof Rat runs when you close in, then
-// turns (`flee`). And their Blender figures (js/baked/corvel-crew.js): every piece the models name is baked, in budget,
+// turns (`flee`). The Rat's sling whirls long (pass 256). And their Blender figures (js/baked/corvel-crew.js): every piece the models name is baked, in budget,
 // facing out, and the right height.
 // node tests/corvel-crew.cjs
 const assert = require('node:assert/strict');
@@ -119,5 +119,16 @@ const hold = (b, x, z) => () => { b.maxHp = Math.max(b.maxHp, 1e6); b.hp = b.max
     const prefix = M.parts[0].mesh.split(':')[0] + ':', named = new Set(M.parts.map(p => p.mesh));
     for (const n of Object.keys(ctx.BAKED).filter(n => n.startsWith(prefix))) assert.ok(named.has(n), `${model}: baked piece ${n} is worn`);
   }
+  // (pass 256, BACKLOG pass 248: the sling unseen at the game's camera) the Rat's cords run long, the coal at their end,
+  // and his wind-up whirls them two turns with a ribbon of fire at the coal's reach.
+  // Pieces are baked at the rest pose; the weapon bone's origin is the right wrist, 0.95 m up (tools/blender/crew_lib.py WR).
+  const R = ctx.MODEL_DEFS.roofRat, WR = 0.95, sling = R.parts.filter(p => p.bone === 'weapon').map(p => ctx.BAKED[p.mesh]);
+  const low = Math.min(...sling.map(B => B.min[1])) - WR, coal = ctx.BAKED[R.parts.find(p => p.bone === 'weapon' && p.slot === 'burn').mesh];
+  assert.ok(low <= -0.85, `the sling hangs ${(-low).toFixed(2)} m from his wrist (long enough to whirl wide)`);
+  const shot = ctx.ENEMY_BY_ID.roofRat.attacks.find(a => a.id === 'slingShot'), W = shot.windupTrail;
+  const c0 = coal.min[1] - WR, c1 = c0 + coal.span[1];
+  assert.ok(W && W.to[1] <= c1 && W.to[1] >= c0 - 0.15, `the wind-up's ribbon runs at the coal (${W && W.to[1]} in ${c0.toFixed(2)}..${c1.toFixed(2)})`);
+  const P = ctx.ATTACK_POSES[shot.pose].hits[0], turns = P.windup.weapon[1] / (2 * Math.PI);
+  assert.ok(turns >= 2 && P.via.windup.length >= 6, `the wind-up whirls the sling ${turns} turns`);
 }
 console.log('corvel-crew: ok');
