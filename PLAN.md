@@ -62,7 +62,8 @@ Done: P, S1, S2, S2b, S3, S4a, S4c, R1-R4; S4 under way.
 sketch first, and places the encounters in coherent places"): a top-down map and a fly-over of its shape, landmarks and
 the way across it, each fight where it belongs. Then a playable draft ("a simpler working level with all the systems and layout in place, grayboxes,
 and the color and style from the island"): the whole island end to end in greybox
-shapes, in Corvel's colours and Bright and Bold: every fight and its mechanics, the ambush, the Captain's fight, checkpoints and flasks, the result, the ship at the dock. Once it follows "A more organic world", playable on the live game from Practice ("Corvel, draft"); a clip and how to reach it sent to him with a phone push. The build goes on over it,
+shapes, in Corvel's colours and Bright and Bold: every fight and its mechanics, the ambush, the Captain's fight, checkpoints and flasks, the result, the ship at the dock. Aleix plays it now ("I need the playable level now, no more waiting, and I review while it keeps getting finished"),
+from Practice ("Corvel, draft") on the live game; his notes are fixed first, and each S4 release tells him what changed. The build goes on over it,
 every S4 pass keeping it playable; nothing waits on his reply, and what he says is fixed first. Then: Corvel as a harbour town (Aleix: "like pirate town from blox
 fruits"): its burning streets kept, with docks, the sea and his ship burning in the harbour. His new model; the young
 pirate's model (Rush's player too); his crew fitted to the island; his entrance and an ambush; fights combining S3's
