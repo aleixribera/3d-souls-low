@@ -64,11 +64,17 @@ const FIGHTS = [
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.waitForTimeout(150);
     };
     // Forward (the camera's way) for `ms`: W, or the stick pushed up.
-    const walk = async ms => {
-      if (!phone) { await page.keyboard.down('KeyW'); await page.waitForTimeout(ms); await page.keyboard.up('KeyW'); return; }
+    // Holds W (or the stick) for `ms`, or with `until` (a page function) until it holds, `ms` at most: a walk timed by
+    // the clock alone stopped at z 65.9 of the gangway's 66 when the frame rate dipped (pass 233's run, pass 237).
+    const hold = async (ms, until) => {
+      if (!until) return page.waitForTimeout(ms);
+      for (const end = Date.now() + ms; Date.now() < end && !(await page.evaluate(until));) await page.waitForTimeout(100);
+    };
+    const walk = async (ms, until) => {
+      if (!phone) { await page.keyboard.down('KeyW'); await hold(ms, until); await page.keyboard.up('KeyW'); return; }
       const pt = (x, y, type = 'touchMove') => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [{ x, y, id: 1 }] });
       await pt(160, 300, 'touchStart'); await pt(160, 270); await pt(160, 240);
-      await page.waitForTimeout(ms);
+      await hold(ms, until);
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     };
     const shot = async name => { await page.waitForTimeout(250); await page.screenshot({ path: path.join(out, `corvel-${name}.jpg`), type: 'jpeg', quality: 78 }); };
@@ -162,11 +168,11 @@ const FIGHTS = [
     await page.keyboard.press('Enter');
     step(await page.evaluate(() => !storyResult.open && storyRun.run.resultSeen), 'Enter closes it; the way to the ship is open');
     await put(page, 222, 58, 3, 0); await page.waitForTimeout(400); await shot('ship');
-    await walk(2500);
+    await walk(8000, () => Game.player.z > 67 && Game.player.grounded);   // onto her deck, past the gangway's end (z 66)
     const up = await page.evaluate(() => ({ z: Game.player.z, y: Game.player.y }));
     step(up.z > 66 && Math.abs(up.y - 3) < 0.6, `walking (W) up the gangway onto your ship (z ${up.z.toFixed(1)}, y ${up.y.toFixed(1)})`);
     await put(page, 219, 69, 3, -Math.PI / 2);
-    await walk(1500);
+    await walk(6000, () => storyChart.open);
     await page.waitForFunction(() => storyChart.open, null, { timeout: 5000 }).catch(() => {});
     step(await page.evaluate(() => storyChart.open), 'walking (W) along the deck onto the helm opens the chart');
     await page.waitForTimeout(300); await shot('chart');
@@ -216,7 +222,7 @@ const FIGHTS = [
     await tap('#storyResult .ui-primary');
     step(await page.evaluate(() => !storyResult.open && storyRun.run.resultSeen), 'a tap closes the result');
     await put(page, 219, 69, 3, -Math.PI / 2); await page.waitForTimeout(300);
-    await walk(1500);
+    await walk(6000, () => storyChart.open);
     await page.waitForFunction(() => storyChart.open, null, { timeout: 5000 }).catch(() => {});
     step(await page.evaluate(() => storyChart.open), 'the stick walks the player onto the helm: the chart');
     await shot('phone-chart');

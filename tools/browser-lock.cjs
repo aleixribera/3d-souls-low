@@ -168,8 +168,13 @@ const timeout = opt('--timeout', 90);
     if (inside) console.log(`browser-lock: pass ${pass} already holds a slot; running inside it`);
     const dir = inside ? null : await waitTake(pass, process.pid, null, timeout, command.join(' '));
     const t = setInterval(() => dir && beat(dir), BEAT_EVERY);
+    // The arguments pass through as they are, with no shell between (why: on Windows a joined cmd.exe line broke
+    // `run <pass> -- bash -c '...'`'s quoting and ran nothing, pass 233). Only a .cmd/.bat (npm, npx), which Windows
+    // starts through cmd.exe alone, goes through a shell, each argument quoted.
+    const viaCmd = process.platform === 'win32' && (/\.(cmd|bat)$/i.test(command[0]) || /^(npm|npx|pnpm|yarn)$/i.test(command[0]));
     const child = command[0] === 'node' ? spawn(process.execPath, command.slice(1), { stdio: 'inherit', env })
-      : spawn(command.join(' '), { stdio: 'inherit', shell: true, env });
+      : viaCmd ? spawn(command.map(a => /^[\w.:\/\=-]+$/.test(a) ? a : '"' + a.replace(/"/g, '""') + '"').join(' '), { stdio: 'inherit', shell: true, env })
+      : spawn(command[0], command.slice(1), { stdio: 'inherit', env });
     const done = code => { clearInterval(t); if (dir) release(pass); process.exit(code); };
     for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(s, () => { child.kill(); done(130); });
     child.on('exit', code => done(code ?? 1));
