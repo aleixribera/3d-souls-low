@@ -7,8 +7,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Pass 221 (Story): S4a pass 1: `STORY.md` done; figures below bar (`wip/pass-221`).
 - Pass 219 (Rush): Aldric's cloak, dust, overlap, pass 1: probe before/after; clipping left (BACKLOG).
 - Rush track stopped at R5 (pass 219): R5 waits on S4, R6 after it; bug fixes only.
-- Pass 216 (Story): S2b, pass 1. Direction A (3/3) built: title, Rush lobby, Story menu (v7.251.0); audit 8/27
-  fixed (`docs/design-audit/2026-12-03.md`). Pass 2: audit rest, fresh reader, keys/touch/pad path.
+- Pass 222 (Story): S2b style-free half met (v7.253.0): scenes by id, 4 choices, Story menu, keys/touch/pad path.
+  Waits on Aleix's look pick: look, audit, judges, reader; Story's live party on S7.
 - PLAN Now 2 (speed branch, PR #15) waits on the Fedora laptop (offline; its gauntlet needs its display).
 - PLAN Now 4 (the phone): awaiting Aleix on his iPhone: play from the home screen, then `node tools/devices.cjs`
   shows his numbers against the speed line (60 fps on Normal).
@@ -32,7 +32,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
   `tools/rush-curve.cjs bosses|runs|pairs` (`SKILLED=1`, `KIT=`, `SPLIT=1`, overrides in its header);
   `CONFIG.endless.mightBlows`; `tools/story-curve.cjs` (`SKILLED=1`, `FOES=1`). Balance: `docs/balance/README.md`.
 - Bosses fight the group (v7.35.0): `CONFIG.aggro`, `bossTarget`; `tests/boss-attention.cjs`.
-- Mode menus (pass 216): layout `mode`, `lobbyScene`, `#lobbyMoreSheet`; `tools/menu-frames.cjs`.
+- Menus (216, 222): `MENU_SCENES` by id, `propModel`; in-page `Menus:`, `tools/menu-path.cjs`, `menu-frames.cjs`.
 - Menus (pass 51, v7.72.0): title style everywhere, `optionsItems`, `pauseFacts`, `#runSummary`, Controls (`controlRows`); in-page `Menus:`.
 - Boss Rush (pass 65-73): `calling`, `offerAbilities`, `RUSH`, `CONFIG.endless`, `rushHealth`, `pickHold`
   (`js/lobby-sim.js`); `tests/calling.cjs`, `calling-browser.cjs`, `rush-alone-browser.cjs` (CI smoke since pass 184). Weekly: `tests/weekly.cjs`.
