@@ -111,7 +111,8 @@
       };
       const enemies = changes('enemies', frame.enemies), people = changes('players', players);
       return { type: 'frame', full, frame: { epoch: frame.epoch, time: frame.time, complete: frame.complete, fought: frame.fought,
-        enemies: enemies.patches, events: frame.events, shots: frame.shots, embers: (frame.embers || []).map(wire), ...(frame.kit ? { kit: frame.kit } : null), server: frame.server }, players: people.patches,
+        enemies: enemies.patches, events: frame.events, shots: frame.shots, embers: (frame.embers || []).map(wire), ...(frame.kit ? { kit: frame.kit } : null),
+        ...(frame.gates ? { gates: frame.gates, checkpoint: wire(frame.checkpoint), reached: frame.reached } : null), server: frame.server }, players: people.patches,
         removed: { enemies: enemies.removed, players: people.removed } };
     }
   }

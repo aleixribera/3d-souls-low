@@ -10,6 +10,7 @@ const multiplayer = (() => {
   let remotes = new Map(), roster = [], lastPose = 0, lastPing = 0;
   let intentionalClose = false, grantedEnemy = null, deferredStart = null, latestFrame = null, receivedFrames = 0, lastStats = 0;
   let reconnectWanted = false, reconnectTimer = null, reconnectAttempt = 0, joinAttempt = 0;
+  let storyWanted = null;   // Story with friends (PLAN S7): the level to start once this joins the lobby as its leader
   let solo = false;   // Boss Rush alone (js/alone.js, the global `alone`): the lobby runs in this page, its socket is the page's
   const ALONE_FAILED = 'Boss Rush stopped after an error.';
   const rushView = { fight: 0, clock: 0, par: 0, crowned: false, modifiers: [] };   // what `multiplayer.rush` hands the HUD
@@ -827,7 +828,7 @@ const multiplayer = (() => {
     if (!retry) { reconnectWanted = false; reconnectAttempt = 0; }
     intentionalClose = true;
     if (retry) socket?.close(); else socket?.close(1000, 'Left lobby');
-    socket = null; solo = false;
+    socket = null; solo = false; storyWanted = null;
     connected = false; self = leader = null; session = null; loaded = false; starting = false; ping = null; resetStream(); clearRemotes(); clearControlPending();
     roster = []; rosterSignature = ''; panel.classList.remove('managing-party'); el('lobbyManage').setAttribute('aria-expanded', 'false');
     heldActivity.clear(); activityPending = false; lastActivitySent = -Infinity;
@@ -1056,6 +1057,7 @@ const multiplayer = (() => {
       el('lobbyStatus').textContent = ''; updateRoster();
       if (!panel.classList.contains('hidden')) focusLobbyControl(ensureLobbyFocus(true));   // joined: focus moves from Leave to Start
       if (solo) control('start', { kind: 'calling', id: C.calling.id });
+      else if (storyWanted && self === leader && !msg.session) { control('start', { kind: 'story', id: storyWanted }); storyWanted = null; }
       else if (Array.isArray(msg.results)) {
         const showLast = msg.session ? null : msg.results.at(-1);
         for (const result of msg.results) {
@@ -1077,15 +1079,19 @@ const multiplayer = (() => {
       session = msg.session; loaded = false; seq = 0; resetStream(); clearRemotes(); closeAbilities();
       const current = session;
       Game.story = false; closePanel();
-      const loadingCard = Game.duelCard(session.id, session.partners || []);
-      el('lobbyAdventure').value = `calling/${session.gauntlet.id}`;
+      const storyLevel = session.story && ALL_LEVELS.find(l => l.id === session.story.level);   // Story with friends (PLAN S7)
+      const loadingCard = storyLevel ? [storyLevel.name, storyLevel.description] : Game.duelCard(session.id, session.partners || []);
+      if (session.gauntlet) el('lobbyAdventure').value = `calling/${session.gauntlet.id}`;
       const begin = () => {
         if (session !== current || !connected) return;
         if (Game.pendingLoad) { deferredStart = begin; return; }
         const build = () => {
           if (session !== current || !connected) return;
-          Game.startFight(session.id, session.partners || []);
+          // Story: the level through the Story frame (js/story-run.js), from the progress the session kept (a party wipe).
+          if (storyLevel) storyRun.beginOnline(storyLevel.id, session.from || null);
+          else Game.startFight(session.id, session.partners || []);
           Game.spawn = { ...session.spawn }; Game.spawnPlayer(); Game.player.grantAbilities(session.abilities?.[self]); restorePlayer(msg.resume);
+          if (storyLevel) storyRun.respawned();
           if (carryTips) { hud.controlsTipsTimer = tipsRemaining; hud.controlsTipsCounted = tipsCounted; }
           for (const e of Game.enemies) e.netId = e.key || 'duel/' + e.baseDef.id;
           for (const e of Game.enemies) {   // Boss Rush: the server's bars, each boss's share of its own (rushHealth)
@@ -1145,7 +1151,7 @@ const multiplayer = (() => {
         reviving: `Reviving ${nameOf(m.id)}`, standIn: `Stand in the ring to revive ${nameOf(m.id)}` }));
       rescuer = embers.find(m => m.id === self)?.by || null;
       revive.set(embers, self);
-      applyProgress(frame);
+      applyProgress(frame, msg.full);
     } else if (msg.type === 'revive') riseAgain(msg);
     else if (msg.type === 'abilitiesChosen' && session) { if (ability) { ability.done = true; drawAbilities(); } }   // everyone has chosen: the hold
     // The free pick before fight 1 is over (CONFIG.abilities.first): this body takes its kit, the par follows it, and the boss wakes.
@@ -1268,8 +1274,35 @@ const multiplayer = (() => {
     playback = oldest;
   }
   // The fight's end is authoritative and immediate; it never waits behind an enemy's personal presentation clock.
-  function applyProgress(frame) {
-    if (frame.complete && !Game.complete) { Game.complete = true; updateRoster(); }
+  // A Story level's gates and checkpoint too (PLAN S7): a gate the server opened lifts here, with the checkpoint it brings.
+  function applyProgress(frame, full = false) {
+    if (Array.isArray(frame.gates)) {
+      for (const s of frame.gates) {
+        const g = world.gates.find(g => g.id === s.id);
+        if (!g || g.open || !s.open) continue;
+        g.open = true; if (full) g.lift = 1;
+        const z = Game.zones.find(z => z.gate === g);
+        if (z) z.beaten = true;
+        events.emit('gateOpened', { gate: g, shortcut: !z });
+      }
+      if (frame.checkpoint && ArenaNet.finite(frame.checkpoint.x) && ArenaNet.finite(frame.checkpoint.z)) Game.spawn = { ...frame.checkpoint };
+    }
+    if (frame.complete && !Game.complete) {
+      Game.complete = true; updateRoster();
+      if (session.story) events.emit('levelComplete');   // the Story frame's result (js/story-run.js)
+    }
+  }
+  // A fallen player in a Story level rises at the checkpoint on their own, as alone, while anyone else still stands; when
+  // the whole party is down the server brings the level back from the checkpoint for everyone (js/lobby-host.js).
+  function storyRespawn() {
+    if (!session.story || Game.deathTimer < CONFIG.death.respawnDelay) return false;
+    if (![...remotes.values()].some(r => (r.samples.at(-1)?.hp ?? 0) > 0)) return false;
+    Game.spawnPlayer(); Game.setLock(null); Game.retarget = true; canvas.classList.remove('dying');
+    events.emit('respawn', { player: Game.player }); lastPose = 0;
+    return true;
+  }
+  function liftGates(dt) {
+    for (const g of world.gates) if (g.open && g.lift < 1) g.lift = Math.min(1, g.lift + dt / CONFIG.level.gateLiftTime);
   }
   // A legendary, anyone's (js/ability-fx.js draws it): one on an enemy comes with that enemy's sample, one on none (a
   // Meteor's blast, a Blood Moon) as its frame arrives. The Blood Moon's own part, its drink, is this body's.
@@ -1285,8 +1318,10 @@ const multiplayer = (() => {
     // 'ending' mode: the shared stream still steps, the player's own movement and combat do not. The endings no longer
     // set it (pass 82: they play over the world); tests use it to run this update with the player held still.
     if (Game.mode === 'ending') return;
+    if (session.story) liftGates(dt);
     if (!p.alive()) {
-      Game.deathTimer += dt;   // the fallen watch (or are revived) until the fight ends: no respawn online
+      Game.deathTimer += dt;   // Boss Rush: the fallen watch (or are revived) until the fight ends; Story: storyRespawn
+      if (storyRespawn()) return;
       p.update(dt, { x: 0, z: 0, has: false }, [], null);
     } else if (Game.hitstop > 0) { Game.hitstop = Math.max(0, Game.hitstop - dt); input.hold(dt); }
     else {
@@ -1357,6 +1392,8 @@ const multiplayer = (() => {
     return res;
   }
   // A perfect dodge (pass 85): the server marks it, so the counter's riposte that follows is allowed.
+  // Story: a door taken after the result (PLAN S7); the server checks the doorway and takes the party on.
+  function door(d) { publishPose(); command('door', { door: d.id }); }
   function dodged(e) { publishPose(); command('dodged', { enemy: e.netId, serial: e.netSerial }); }   // the dash pose goes first
   function lifesteal(e) { command('lifesteal', { enemy: e.netId, serial: e.netSerial, hitIndex: e.hitIndex }); }
   function landed(e) { command('landed', { enemy: e.netId, serial: e.netSerial, hitIndex: e.hitIndex }); }   // its blow struck me (pass 77: an attack it would learn; pass 203: any, for the long recovery)
@@ -1454,7 +1491,10 @@ const multiplayer = (() => {
   }
   events.on('finisherEnd', d => { if (active() && d.player === Game.player) command('finisherEnd', { enemy: d.enemy.netId }); });
   Game.renderHooks.push(render);
-  return { join, playAlone, restart: () => control('restart'), leave, show, hide, active, peek, heartbeat, activity, update, hit, parry, dodged, lifesteal, landed, pad,
+  return { join, playAlone, restart: () => control('restart'), leave, show, hide, active, peek, heartbeat, activity, update, hit, parry, dodged, lifesteal, landed, pad, door,
+    // Story with friends (PLAN S7): join the lobby, and as its leader start Story level `id` for the party.
+    playStory(id) { storyWanted = id; if (connected && self === leader && !session) control('start', { kind: 'story', id }); else join(); },
+    get story() { return connected ? session?.story || null : null; },
     applySpectatorView, captureView, spectatorKey, spectatorPad, lobbyBack, abilityPad, abilityClaim, summaryPad, showRunSummary,
     get abilityOpen() { return !abilityScreen.hidden; }, get abilityPending() { return !!ability; },
     get lobby() { return { ...peekState }; },

@@ -295,6 +295,40 @@
       recording?.chapter(session, replayRoster(roster()));
       broadcast({ type: 'start', session, opening: !!session.opening }); sendRoster();
     }
+    // Story with friends (PLAN S7): the party plays Story level `id` as one crew, on the lobby's simulation; nothing else
+    // changes (no abilities offered, no tally, no board). `from` (a party wipe): the progress kept, as a death alone keeps it.
+    // `drop`: rebuilt in place, with no loading card. A Boss Rush run left for it ends as a run left does.
+    function startStory(id, from = null, drop = false) {
+      const level = sim.storyLevel(id);
+      if (!level) throw Object.assign(new Error('Unknown level'), { rejected: true });
+      const abandoned = tally ? abandonedRun() : null;
+      takePools();
+      try { session = sim.start('level', id, [], false, from); } catch (e) {
+        if (!e.rejected && session) stop('The session stopped after a server error. The leader can start again.', 'error');
+        throw e;
+      }
+      if (abandoned) {
+        recordWeekly(abandoned); retainResult(abandoned); endRecording('left', abandoned);
+        for (const p of clients.values()) if (abandoned.players.some(row => row.id === p.id)) send(p, { type: 'runResult', summary: abandoned });
+      }
+      tally = null; tallied = false; firstPick = null; grown = 1;
+      for (const p of clients.values()) if (p.hello) sim.registerPlayer(p.id, p.name);
+      session.story = { level: level.id, name: level.name };
+      if (drop) session.drop = true;
+      for (const p of clients.values()) { p.ready = false; p.pose = null; p.startPose = null; p.acted = false; p.arenaDefeated = false; p.revive = null; p.claims.clear(); p.lastSeq = 0; p.encoder.reset(); p.loadingSince = performance.now(); remember(p); }
+      arenaWipeFor = 0; bossStarted = true; loadStarted = loadNow(); abilityFor = null; abilityRound.clear();
+      accumulator = 0; sinceSnapshot = 0; lastSignature = null;
+      broadcast({ type: 'start', session, opening: false }); sendRoster();
+    }
+    // A door walked into after a Story level's result (PLAN S7): anyone in the party may take it, once the level is won and
+    // only from inside its doorway (their last pose, with the contact slack); it takes the whole party to its level.
+    function door(p, msg) {
+      const level = sim.storyLevel(session.story.level), d = level && level.doors.find(d => d.id === msg.door);
+      if (!d || !sim.state.complete || !p.pose || !claim(p, `door/${session.epoch}`)) return;
+      const [x0, x1, z0, z1] = d.trigger, slack = C.contactTolerance;
+      if (p.pose.hp <= 0 || p.pose.x < x0 - slack || p.pose.x > x1 + slack || p.pose.z < z0 - slack || p.pose.z > z1 + slack) { p.claims.delete(`door/${session.epoch}`); return; }
+      startStory(d.to);
+    }
     // Boss Rush, between fights (CONFIG.abilities): once the kill moment has played, every connected player is offered
     // abilities, and the next fight waits until each has chosen or the pick time runs out (then every open offer gets its
     // first ability, someone who left included).
@@ -388,14 +422,21 @@
       p.memory.results = pendingResults(p.memory);
       const results = p.memory.results.map(r => r.summary);
       send(p, { id: p.id, token: p.token, build, catalog: sim.catalog(), board: board.current(), ...roster(), type: 'welcome', ...(results.length ? { results } : {}) });
-      if (session) send(p, { type: 'start', session, resume: p.pose });
+      // A Story level joined mid-way (PLAN S7): built from where the party stands now, at its current checkpoint.
+      const now = session && session.story ? { ...session, spawn: sim.state.checkpoint, from: sim.levelProgress() } : session;
+      if (session) send(p, { type: 'start', session: now, resume: p.pose });
       if (session) offerLate(p);
       queueRoster();
     }
     function control(p, msg) {
       noteActivity(p);
       if (p.id !== leader) { error(p, 'Only the lobby leader can use that control.'); return; }
-      if (msg.action === 'start') {
+      if (msg.action === 'start' && msg.kind === 'story') {   // Story with friends (PLAN S7)
+        try { startStory(msg.id); } catch (e) {
+          if (!e.rejected) console.error('Start failed:', e);
+          error(p, e.rejected ? e.message : 'That level could not start. Try again.');
+        }
+      } else if (msg.action === 'start') {
         // The lobby starts Boss Rush or the weekly run, nothing else. `opening` (optional): the first fights' bosses by
         // hand (tests, tools); the draw goes on after them. The weekly run has none: its run is this week's.
         const weekly = msg.id === C.weekly.id;
@@ -410,7 +451,8 @@
           error(p, e.rejected ? e.message : 'That run could not start. Try again.');
         }
       // A weekly run restarts as this week's run (it may have begun last week); any other Boss Rush run as itself.
-      } else if (msg.action === 'restart' && session) start(session.gauntlet.run.week ? weeklyRun() : session.gauntlet.run, 0, true);
+      } else if (msg.action === 'restart' && session?.story) startStory(session.story.level);
+      else if (msg.action === 'restart' && session) start(session.gauntlet.run.week ? weeklyRun() : session.gauntlet.run, 0, true);
       else if (msg.action === 'lobby') {
         stop('The leader returned everyone to the lobby.');
       } else if (msg.action === 'transfer' && clients.has(msg.player) && clients.get(msg.player).hello) {
@@ -525,6 +567,8 @@
           claim(p, `ability/${msg.when}/${msg.enemy}/${msg.when === 'dodge' ? msg.serial ?? msg.seq : msg.seq}`)) sim.abilityClaim(p.id, msg);   // a dodge: one a blow; the rest each its own (charges and cooldowns limit them)
       } else if (msg.type === 'lifesteal') {
         if (net.id(msg.enemy) && claim(p, `heal/${msg.enemy}/${msg.serial}/${msg.hitIndex}`)) sim.lifesteal(p.id, msg);
+      } else if (msg.type === 'door') {   // Story: a door taken after the result (PLAN S7)
+        if (session.story && net.id(msg.door)) door(p, msg);
       } else if (msg.type === 'landed') {   // a blow struck this player (pass 77: one the Antlered Hunger would learn; pass 203: any)
         if (net.id(msg.enemy) && claim(p, `land/${msg.enemy}/${msg.serial}/${msg.hitIndex}`)) sim.landed(p.id, msg);
       }
@@ -618,8 +662,16 @@
               recording?.frame(frame, players);
             }
           }
+          // Story (PLAN S7): when the whole party is down at once, the level comes back as a death alone brings it back:
+          // from the last checkpoint, the won rooms kept, the rest standing at their posts again. Each fallen player
+          // otherwise rises at the checkpoint on their own (js/multiplayer.js).
+          if (session.story) {
+            const party = [...clients.values()].filter(p => p.hello && p.ready && p.pose && (participating(p) || p.pose.hp <= 0));
+            arenaWipeFor = party.length && party.every(p => p.pose.hp <= 0 || p.pose.state === 'dead') ? arenaWipeFor + 1 / C.tickRate : 0;
+            if (arenaWipeFor >= sim.arenaWipeDelay) { startStory(session.story.level, sim.levelProgress(), true); break; }
+          }
           // Boss Rush: once the kill moment has played, the fight's time is kept and the ability pick opens in the arena.
-          if (sim.state.completedFor >= C.rushKillTime) {
+          if (session.gauntlet && sim.state.completedFor >= C.rushKillTime) {
             if (!tallied) { tallyFight(true); tallied = true; }
             if (session.gauntlet.next && !abilitiesChosen()) continue;
             // The fallen rise for the next fight with everyone else; the run ends only when everyone falls (or at

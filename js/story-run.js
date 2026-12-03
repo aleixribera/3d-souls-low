@@ -29,6 +29,10 @@ const storyRun = (() => {
   let leaving = null;           // a door walked into: { door, t }
   let data = null, status = 'none', storageOk = true, restoring = false;
   let menuBack = 'main';
+  // Online (PLAN S7, friends as the crew): the lobby's simulation owns the level (js/lobby-sim.js), so this frame keeps the
+  // clock, the damage, the checkpoints it is told of, the result and the doors, and leaves the rest to it: no save (the
+  // party's progress is the session's), no cutscene (the world cannot hold for one player), and a door asks the server.
+  let online = false, doorAsked = null;
 
   // ---- storage, every access wrapped -------------------------------------------------------------------------------
   const strs = a => Array.isArray(a) && a.every(s => typeof s === 'string');
@@ -56,7 +60,7 @@ const storyRun = (() => {
   }
   function erase() { try { localStorage.removeItem(S().saveKey); } catch (err) { storageOk = false; } data = null; status = 'none'; }
   function save() {
-    if (!active() || restoring) return false;
+    if (!active() || restoring || online) return false;
     data = {
       v: S().saveVersion, level: def.id, checkpoint: run.checkpoint,
       cleared: [...Game.cleared], zones: Game.zones.filter(z => z.gate.open).map(z => z.id), played: [...run.played],
@@ -78,14 +82,15 @@ const storyRun = (() => {
   }
   function end() {
     if (!on) return;
-    on = false; leaving = null;
+    on = false; leaving = null; online = false; doorAsked = null;
     storyCutscene.stop(); storyResult.hide(); clearFigures();
   }
   // Start a level of the run. `from`: a save to rebuild (Continue), else the level's start.
-  function begin(id, from = null) {
+  function begin(id, from = null, net = false) {
     const L = levelOf(id);
     if (!L) throw new Error(`Story: "${id}" is not a Story level.`);
     end();
+    online = net;
     Game.story = false;
     on = true; def = L; leaving = null; body = null;
     run = { time: 0, damage: 0, checkpoint: null, played: new Set(), done: false, doneFor: 0, resultSeen: false, result: null };
@@ -97,7 +102,7 @@ const storyRun = (() => {
       doors.build(L);
       doors.open(run.resultSeen);   // a visit saved after its result: the doors stand open
     } finally { restoring = false; }
-    const opening = !from && (L.story.cutscenes || []).find(c => c.at === 'start');
+    const opening = !from && !online && (L.story.cutscenes || []).find(c => c.at === 'start');
     if (opening) play(opening);
     save();
   }
@@ -148,6 +153,7 @@ const storyRun = (() => {
     if (p === body && p.hp < lastHp) { run.damage += lastHp - p.hp; lastHp = p.hp; }   // a blow taken on the killing step
     run.done = true; run.doneFor = 0;
     run.result = { name: def.name, time: run.time, damage: run.damage, ...storyRank(run.time, run.damage, def.story.par) };
+    if (online) return;   // a party's result is the visit's, never this save's best
     const best = { ...(data ? data.best : {}) }, was = best[def.id];
     if (!was || run.result.score > storyRank(was.time, was.damage, def.story.par).score)
       best[def.id] = { rank: run.result.rank, time: run.time, damage: run.damage };
@@ -180,18 +186,22 @@ const storyRun = (() => {
     const p = game.player;
     if (p !== body) { body = p; lastHp = p.hp; }
     else { if (p.hp < lastHp && !run.done) run.damage += lastHp - p.hp; lastHp = p.hp; }
-    if (!run.done && !game.worldWaiting) run.time += dt;
-    if (p.alive()) for (const c of def.story.cutscenes || [])
+    if (!run.done && (online || !game.worldWaiting)) run.time += dt;   // online the world never waits for this player
+    if (p.alive() && !online) for (const c of def.story.cutscenes || [])
       if (c.trigger && !run.played.has(c.id) && inRect(c.trigger, p.x, p.z)) { play(c); return true; }
     if (run.done && !run.resultSeen) {
       run.doneFor += dt;
       if (run.doneFor >= S().resultDelay && p.alive()) {
         const fin = (def.story.cutscenes || []).find(c => c.at === 'end');
-        if (fin && !run.played.has(fin.id)) { play(fin); return true; }   // the closing scene first, then the result
+        if (fin && !online && !run.played.has(fin.id)) { play(fin); return true; }   // the closing scene first, then the result
         showResult(); return true;
       }
     }
-    if (run.resultSeen && p.alive()) for (const d of def.story.doors)
+    if (run.resultSeen && p.alive() && online) {   // the server takes the party on (multiplayer 'start'); asked once a visit to each doorway
+      const d = def.story.doors.find(d => inRect(d.trigger, p.x, p.z));
+      if (d && doorAsked !== d.id) { doorAsked = d.id; multiplayer.door(d); events.emit('storyDoor', { door: d.id, to: d.to }); }
+      else if (!d) doorAsked = null;
+    } else if (run.resultSeen && p.alive()) for (const d of def.story.doors)
       if (inRect(d.trigger, p.x, p.z)) { leaving = { door: d, t: 0 }; $('fade').classList.add('show'); save(); events.emit('storyDoor', { door: d.id, to: d.to }); return true; }
     return false;
   }
@@ -246,19 +256,22 @@ const storyRun = (() => {
     const L = status === 'ok' ? levelOf(data.level) : null;
     const noSave = storageOk ? '' : ' Progress cannot be saved in this window.';
     const back = { name: 'Back', desc: '', cue: 'menuBack', go: () => game.showMenu(menuBack) };
+    // Friends join as your crew (PLAN S7): the public lobby plays your level together, from its start.
+    const together = typeof multiplayer === 'undefined' ? [] : [{ name: 'With friends', desc: '',
+      go: () => multiplayer.playStory(L ? L.id : S().first) }];
     const items = status === 'ok' ? [
       { name: 'Continue', primary: true, desc: `${L.name} · ${data.checkpoint ? 'Last cleared room' : 'Level start'}${noSave}`,
         go: () => game.loadingFirst(L.name, L.description, () => api.resume()) },
       { name: 'New game', desc: '', go: () => game.showMenu('storyRunConfirm') },
-      back,
+      ...together, back,
     ] : [
       { name: 'Begin', primary: true, desc: (status === 'broken' ? 'The save could not be loaded. Begin a new game.' : '') + noSave, go: () => api.newGame() },
-      back,
+      ...together, back,
     ];
     return {
       // Story's menu (PLAN S2b, direction A): its own scene behind (js/lobby-scene.js), the one action at the head of a low
       // column, Back in the footer, as Boss Rush's lobby mirrors it.
-      storyRun: { title: 'Story', layout: 'mode', back: menuBack, items },
+      storyRun: { title: 'Story', layout: 'mode', party: true, back: menuBack, items },
       storyRunConfirm: { title: 'New game?', layout: 'mode', notice: 'Your saved game will be replaced.', back: 'storyRun', items: [
         { name: 'Cancel', desc: '', cue: 'menuBack', go: () => game.showMenu('storyRun') },
         { name: 'New game', desc: '', go: () => api.newGame() }] },
@@ -283,6 +296,17 @@ const storyRun = (() => {
     resume() { load(); if (status !== 'ok') { Game.showMenu('storyRun'); return; } begin(data.level, data); },
     // Pause's Quit to title: saved first, Continue brings the player back to the last cleared room.
     quit() { save(); end(); Game.reset(); Game.showMenu('main'); },
+    // Story with friends (PLAN S7, js/multiplayer.js): level `id` as the session started it, `from` the progress it kept
+    // (a party wipe: { zones, cleared, checkpoint }); the same level again keeps this visit's clock and damage.
+    beginOnline(id, from) {
+      const prev = on && online && def && def.id === id ? run : null;
+      const d = from ? { zones: from.zones, cleared: from.cleared, checkpoint: from.checkpoint, time: prev ? prev.time : 0, damage: prev ? prev.damage : 0,
+        played: [], done: false, resultSeen: false } : null;
+      begin(id, d, true);
+    },
+    // The session's body, spawned after the level was built: the frame's flasks, its damage watched from here.
+    respawned() { fillFlasks(Game.player); body = null; },
+    get online() { return active() && online; },
   };
   load();
   return api;

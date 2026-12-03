@@ -4,7 +4,7 @@
 // progress run here, even when the lobby leader has a slow or backgrounded tab.
 globalThis.host = (() => {
   let epoch = 0, time = 0, attackSerial = 0, bolts = [], eventList = [], history = [];
-  let players = [], checkpoint = null;
+  let players = [], checkpoint = null, reached = null;   // reached: a Story level's last checkpoint zone (PLAN S7)
   let completedFor = 0;
   let fought = 0;   // s of this fight played (not held for loading, not after the last enemy fell): Boss Rush's clock
   let damage = new Map(), closed = false, deaths = new Map(), fightBots = new Set();   // this fight's damage, falls and bots (`closed`: the fight is won, its numbers kept)
@@ -152,8 +152,9 @@ globalThis.host = (() => {
     return { version: VERSION, bosses: ENEMY_DEFS.filter(isBossDef).map(e => ({ id: e.id, name: e.name })) };
   }
   // What a session is, in a few words, for the title screen of someone about to join (v7.19.0): "Boss Rush",
-  // "Weekly Run". Null when nothing runs.
+  // "Weekly Run", "Story". Null when nothing runs.
   function describe(session) {
+    if (session?.story) return 'Story';
     if (!session?.gauntlet) return null;
     return session.gauntlet.name.toLowerCase().replace(/\b\w/g, ch => ch.toUpperCase());
   }
@@ -258,33 +259,64 @@ globalThis.host = (() => {
   const partyMight = ids => ids.length ? ids.reduce((n, id) => n + kitMight(owned.get(id)), 0) / ids.length : 0;
   // A fight in the arena: enemy `id` and its `partners` (Boss Rush's fights; the tests and tools fight any enemy).
   // `keepAbilities`: a later fight of the same Boss Rush run; anything else starts with none.
-  function start(kind, id, partners = [], keepAbilities = false) {
+  // `kind` 'level' (PLAN S7, Story with friends): Story level `id` (one with a `story` block), from its start or from
+  // `from`, the progress a party wipe keeps ({ zones: won zone ids, cleared: placement keys, checkpoint: zone id|null }).
+  function start(kind, id, partners = [], keepAbilities = false, from = null) {
     // Validate every wire-supplied id before touching Game/world, so a refused start leaves the run intact.
-    if (kind !== 'arena') throw rejected('Unknown game mode');
+    if (kind !== 'arena' && kind !== 'level') throw rejected('Unknown game mode');
     if (!Array.isArray(partners)) throw rejected('Unknown opponent');
     const own = id => ArenaNet.own(ENEMY_BY_ID, id);
-    if (!own(id) || partners.some(p => !own(p))) throw rejected('Unknown opponent');
-    const d = own(id), L = d.arena && ALL_LEVELS.find(l => l.id === d.arena);
-    const level = L ? { ...L, fullTracking: ARENA.fullTracking, playerStart: d.playerStart, enemyStart: d.enemyStart } : ARENA;
+    if (kind === 'level' && (!storyLevel(id) || partners.length)) throw rejected('Unknown level');
+    if (kind === 'arena' && (!own(id) || partners.some(p => !own(p)))) throw rejected('Unknown opponent');
+    const d = kind === 'arena' && own(id), L = d && d.arena && ALL_LEVELS.find(l => l.id === d.arena);
+    const level = kind === 'level' ? storyLevel(id) : L ? { ...L, fullTracking: ARENA.fullTracking, playerStart: d.playerStart, enemyStart: d.enemyStart } : ARENA;
+    const kept = kind === 'level' ? keptProgress(level, from) : null;
     const nextWorld = makeWorld(level, collisionStage(level));
-    Game.kind = kind; Game.story = false; Game.duelId = id; Game.duelPartners = [...partners];
+    Game.kind = kind; Game.story = false; Game.duelId = kind === 'arena' ? id : null; Game.duelPartners = [...partners];
     Game.level = level; world = nextWorld;
-    Game.cleared = new Set(); Game.complete = false; crowd.reset(); crowdClocks.clear();
+    Game.cleared = new Set(kept ? kept.cleared : []); Game.complete = false; crowd.reset(); crowdClocks.clear();
     const s = Game.level.playerStart || Game.level.start;
     checkpoint = { ...s, y: world.floorY(s.x, s.z, s.y) };
-    Game.zones = [];
+    // A level's zones as Game.reset builds them; every zone's fighters stand at their posts from the start.
+    Game.zones = kind !== 'level' ? [] : (level.gated || []).map(g => ({ ...g, members: g.enemies || [{ enemy: g.enemy, spawn: g.spawn }],
+      spawned: false, actors: [], gate: world.gates.find(w => w.id === g.id) }));
     Game.enemies = Game.makeEnemies();
+    for (const z of Game.zones) Game.spawnZone(z);
+    reached = kept ? kept.checkpoint : null;
+    if (kept) {   // as storyRun.restore: the won zones open and empty, the party at the last checkpoint
+      for (const z of Game.zones) if (kept.zones.includes(z.id)) { z.gate.open = true; z.gate.lift = 1; z.beaten = true; z.actors = []; }
+      Game.enemies = Game.enemies.filter(e => !(e.zone && kept.zones.includes(e.zone)));   // a won zone's fighters and those tied to it
+      const cp = kept.checkpoint && Game.zones.find(z => z.id === kept.checkpoint);
+      if (cp) checkpoint = { ...cp.checkpoint, y: world.floorY(cp.checkpoint.x, cp.checkpoint.z, cp.checkpoint.y) };
+    }
     for (const e of Game.enemies) { e.netId = enemyId(e); e.netAttack = 0; e.netTarget = null; }
     epoch++; time = 0; completedFor = 0; fought = 0; eventList = []; bolts = []; flying.length = 0; shotsFired.length = 0; history = []; players = []; trails.clear();
     damage = new Map(); closed = false; deaths = new Map(); fightBots = new Set();
     feats = new Map(); lastHit = null; killer = null; embers.clear(); risen.length = 0;
     hitBudget.clear(); lastParry.clear(); spentOpening.clear(); defended.clear(); sleeping = false; settleCheck = 0;
-    wipeOnly = isBossDef(d);
+    wipeOnly = !!d && isBossDef(d);
     if (!keepAbilities) { owned.clear(); offers.clear(); }
     kits.clear(); perks.clear(); lastDodge.clear(); stepDodge.clear(); cycloneAt.clear(); dashAt.clear(); pendingClaims.length = 0;
     let index = 0;
     for (const b of bots.values()) { registerPlayer(b.id, b.name); spawnBot(b, index++); }
-    return { epoch, kind, id, ...(partners.length ? { partners: [...partners] } : {}), spawn: checkpoint, teamWipeOnly: isBossDef(d) };
+    return { epoch, kind, id, ...(partners.length ? { partners: [...partners] } : {}), spawn: checkpoint, teamWipeOnly: wipeOnly,
+      ...(kept && from ? { from: kept } : null) };
+  }
+  // Story's levels (PLAN S7): only one with a `story` block is played together.
+  const storyLevel = id => typeof id === 'string' && ALL_LEVELS.find(l => l.id === id && l.story) || null;
+  // The progress a level's session starts from: what `from` names that this level has, or a fresh start.
+  function keptProgress(L, from) {
+    const strs = a => Array.isArray(a) ? a.filter(s => typeof s === 'string') : [];
+    const zones = strs(from?.zones).filter(id => L.gated.some(z => z.id === id));
+    const cp = typeof from?.checkpoint === 'string' && zones.includes(from.checkpoint) && L.gated.find(z => z.id === from.checkpoint && z.checkpoint) ? from.checkpoint : null;
+    return { zones, cleared: strs(from?.cleared), checkpoint: cp };
+  }
+  // What a party wipe keeps (PLAN S7, as a death alone: storyRun's checkpoint): the zones won, every placement killed in
+  // them, and the last checkpoint reached.
+  // `Game.cleared` grows at each checkpoint, as storyRun.checkpoint does alone: every fallen placement so far stays down.
+  function levelProgress() {
+    if (Game.kind !== 'level') return null;
+    return { zones: Game.zones.filter(z => z.gate.open).map(z => z.id), cleared: [...Game.cleared], checkpoint: reached };
   }
   function setPlayers(list) {
     players = list.map(s => proxy(s, s.id)).concat(botBodies());
@@ -677,9 +709,37 @@ globalThis.host = (() => {
   }
   // The fight is won once every enemy is down: its numbers are kept from then on, and the embers go.
   function progress(dt) {
-    Game.complete = Game.enemies.every(e => !e.alive());
+    if (Game.kind === 'level') levelStep();
+    Game.complete = Game.kind === 'level' ? Game.zones.length > 0 && Game.zones.every(z => z.gate.open) : Game.enemies.every(e => !e.alive());
     completedFor = Game.complete ? completedFor + dt : 0;
     if (Game.complete && !closed) { closed = true; killer = lastHit; embers.clear(); }
+  }
+  // A Story level's rules for the party (PLAN S7; Game.updateLevel alone): a zone's gate lifts once its fighters fall, and
+  // its `checkpoint` becomes everyone's (the kills so far stay down, as storyRun.checkpoint); a shortcut opens once
+  // anyone reaches its far side. `wakeZones` wakes a zone's fighters while anyone stands in it.
+  function levelStep() {
+    const living = players.filter(p => p.alive());
+    for (const z of Game.zones) {
+      if (Game.level.wakeZones && !z.gate.open) for (const p of living) {
+        const floor = z.actors[0]?.home.y ?? p.y;
+        if (!inArea(z.trigger, p.x, p.z) || Math.abs(p.y - floor) > CONFIG.height.reach + CONFIG.level.zoneFloorSlack) continue;
+        for (const e of Game.enemies) if (e.zone === z.id && e.alive()) {
+          e.huntTime = CONFIG.ai.huntTime;
+          if (e.state === ES.SEARCH) { e.lastSeen = { x: p.x, z: p.z }; e.searchLook = 0; e.stateTime = 0; }
+          else if (e.in('unaware') || e.state === ES.DORMANT) e.wake(p);
+        }
+      }
+      if ((z.beaten || z.actors.length && z.actors.every(e => !e.alive())) && !z.gate.open) {
+        z.gate.open = true; z.gate.lift = 1; eventList.push({ type: 'gateOpened', id: z.id });
+        if (z.checkpoint) {
+          reached = z.id; checkpoint = { ...z.checkpoint, y: world.floorY(z.checkpoint.x, z.checkpoint.z, z.checkpoint.y) };
+          for (const e of Game.enemies) if (!e.alive() && e.key) Game.cleared.add(e.key);
+        }
+      }
+    }
+    for (const g of world.gates) if (!g.open && g.opensFrom && living.some(p => inRect(g.opensFrom, p.x, p.z) && Math.abs(p.y - g.y) <= CONFIG.height.reach)) {
+      g.open = true; g.lift = 1; eventList.push({ type: 'gateOpened', id: g.id, shortcut: true });
+    }
   }
   // Nothing left to simulate: no bots, bolts or reservations, and every enemy dead or resting with its
   // guard whole again (patrols simply pause). The world clock keeps running; any living player wakes the run.
@@ -806,7 +866,9 @@ globalThis.host = (() => {
       exec: e.netExec ? { player: e.netExec.player, time: e.stateTime } : null,
     })), events: drain ? eventList.splice(0) : [], shots: drain ? bolts.splice(0) : [],
       ...(world && world.kit ? { kit: arenaKit.state(world) } : null),   // the arena kit's clock (js/arena-kit.js)
-      embers: [...embers].map(([id, m]) => ({ id, x: m.x, y: m.y, z: m.z, t: Math.min(1, m.t / CONFIG.revive.time), by: m.by })) };
+      embers: [...embers].map(([id, m]) => ({ id, x: m.x, y: m.y, z: m.z, t: Math.min(1, m.t / CONFIG.revive.time), by: m.by })),
+      // A Story level (PLAN S7): which gates stand open, and where the fallen come back.
+      ...(Game.kind === 'level' ? { gates: world.gates.map(g => ({ id: g.id, open: g.open })), checkpoint: { ...checkpoint }, reached } : null) };
     return result;
   }
   // Clients report contacts against their displayed world. Resolve values from
@@ -987,6 +1049,8 @@ globalThis.host = (() => {
     playerMaxFlasks: PLAYER_DEF.inventory.find(it => it.item === 'flask').max,
     arenaWipeDelay: CONFIG.death.respawnDelay,
     get state() { return { epoch, time, checkpoint, complete: Game.complete, completedFor, fought }; },
+    storyLevel: id => { const L = storyLevel(id); return L ? { id: L.id, name: L.name, doors: L.story.doors.map(d => ({ id: d.id, to: d.to, trigger: [...d.trigger] })) } : null; },
+    levelProgress,
     get sleeping() { return sleeping; },
     // Server-side whitelist for relayed poses: a real player attack id (own property) or nothing.
     playerAttack: id => ArenaNet.own(PLAYER_DEF.moveset.attacks, id) ? id : null,
