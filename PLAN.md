@@ -22,7 +22,8 @@ The order of work under `VISION.md`, from the director's grillings with Aleix on
   no time limit; everything else goes on.
 - **The look: Bright and Bold** (Aleix: "I am decided"): look C carried out to sea for the whole game and its
   presentation (`docs/style/board-1-boardc.jpg`; settings `tools/style-boards/directions.cjs` `boardc`).
-- **A more organic world** ("a bit more organic world"; his notes on squares, rows and size in VISION's Levels): today
+- **A more organic world** ("a bit more organic world", yet "not everything needs to be organic, some squared things
+  are fine, like a normal town"; his notes on squares, rows and size in VISION's Levels): today
   rooms, land and Rush's arena are axis boxes in a line (`rect`, `halfX/halfZ`). The level kit takes any outline at
   any angle for floor, walls, rails, land and collision; the way across an island winds and turns; a square place may
   stay square, with streets off it at uneven places, unlike sides, props breaking it up. Each boss's arena is sized to
