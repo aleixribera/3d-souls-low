@@ -12,7 +12,7 @@ Read by a pass that runs in a worktree, when `PLAN.md` runs two tracks (moved fr
   `cmd /c mklink /J node_modules C:\Users\Aleix\Documents\CLAUDE\3d-souls-low\node_modules`, and the same for
   `server\node_modules`. The capture scripts live in the main checkout's `.scratch/`; copy the ones you need into your
   worktree's `.scratch/`. Serve on a free port (8124 or 8125), not 8123.
-- **One browser at a time, across both passes.** This covers screenshots and browser tests (`solo-browser.cjs`, the
+- **Two browsers at most, one per pass** (the lock's two slots; `BROWSER_SLOTS` changes it). This covers screenshots and browser tests (`solo-browser.cjs`, the
   `*-browser.cjs` tests, `tools/ability-clips.cjs`). Use the script, never `mkdir`/`rm` on the lock folder by hand:
   `node tools/browser-lock.cjs run <pass> -- node tests/solo-browser.cjs "<filter>"` waits for the lock, runs the
   command and releases it, even on failure. To hold it across several commands: `take <pass>` (a 20-minute lease a

@@ -94,9 +94,8 @@ register it in `tools/pack-baked.cjs` and `GAME_FILES`.
 
 ## Machine
 
-The PC is CPU-starved: a browser only through `node tools/browser-lock.cjs` (one at a time across all passes, the
-game paused while open), tests at idle priority (`tests/low-priority.cjs`). Parallel Story passes share that lock, so
-a pass does its code work first and takes the browser once, for its proof round. This project's own checks are named
+The PC is CPU-starved: a browser only through `node tools/browser-lock.cjs` (two slots across all passes, one per
+pass, the game paused while open), tests at idle priority (`tests/low-priority.cjs`). This project's own checks are named
 for the pass log in `.claude/checks.json`; a new test runner or check tool gets a line there (why: 30 passes logged
 only "test" and "diff review", coach 195).
 
