@@ -133,3 +133,7 @@ took it (once taken).
 - 2026-12-03, Aleix, after playing Corvel on v7.275.0: "there are a lot of issues, the character is too big compared to everything else, the pirate hat is too big and obnoxious, the shield is wrong angled. The level is way way way too bright, overexposed, visual glitches, etc, and right now it is just a reskin of the other level, the latest organic town ideas are not built right?"
 
 - 2026-12-03, Aleix, on reviewing live: "I need the error to get fixed asap. Also, I need the playable level now, no more waiting, and I review while it keeps getting finished."
+
+- 2026-12-03, Aleix, on balance after playing Corvel: "OMG the balancing is off haha. The enemies couldn't be any easier, they are flies, but I get to the boss, and since it has a lot of health and I only have 2 heals, it is too much. I suggest turning the heals all the way up, and reducing the mid checkpoints to 1 or 2 max, and make all enemies way harder overall, don't touch the boss."
+
+- 2026-12-03, Aleix, refining the organic rule: "not everything needs to be organic, some squared things are fine, like a normal town"
