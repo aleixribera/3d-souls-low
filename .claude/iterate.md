@@ -1,7 +1,7 @@
 # Iterate: Combat Arena 3D
 
 Model: opus, effort medium
-Skill synced: ad91c61
+Skill synced: a4fee5c
 Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the game is played online).
 
 ## Vision and plan
@@ -12,8 +12,7 @@ Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the
   gets the mid-week review ("Reviews") and goes on with the plan it writes.
 - One gate (Aleix, "Yes, gate it", PLAN 3278100): S5 waits until Aleix has played the Captain's level or 48 h after
   S4's popup; the S4 pass writes that time in `STATE.md`. Meanwhile Story takes S7 on that level, then S3's polish.
-- No per-release or per-model docs: the commit message holds the details, and the in-game changelog
-  (`js/data/changelog.js`) is the one changelog. A model's notes are its `tools/blender/<name>.py` header.
+- No per-release or per-model docs: commit messages, `js/data/changelog.js`, a model's `.py` header.
 - Third-party assets: logged in the header of the file that uses it.
 
 ## Tracks (Aleix, 2026-12-03; this overrides the skill's one pass at a time)
@@ -71,6 +70,9 @@ Why: in Swarm Survivors, still-frame judges passed a first minute 3 of 3 that Al
   clip's check met, `node tools/clip-sheet.cjs <clip.mp4>` and one fresh reader with only that sheet and the question it
   prints; the pass fixes what it names or lists it in the report (why: pass 208's shifting arena, met on a clip only it
   saw, Aleix found broken; a reader of its sheet named the camera crammed into the walls in 11 s, coach 210).
+- Figures: before one is shown or met, `node tools/figure-sheet.cjs <render> <reference>` (a shipped game's
+  finished figure) and three judges on its question (why: a judge of pass 221's rejected block-out named Aleix's
+  reasons, coach 225).
 
 ## Build and test
 
@@ -95,9 +97,7 @@ register it in `tools/pack-baked.cjs` and `GAME_FILES`.
 ## Machine
 
 The PC is CPU-starved: a browser only through `node tools/browser-lock.cjs` (two slots across all passes, one per
-pass, the game paused while open), tests at idle priority (`tests/low-priority.cjs`). This project's own checks are named
-for the pass log in `.claude/checks.json`; a new test runner or check tool gets a line there (why: 30 passes logged
-only "test" and "diff review", coach 195).
+pass, the game paused while open), tests at idle priority (`tests/low-priority.cjs`). New check tools get a line in `.claude/checks.json`.
 
 ## Feedback
 
