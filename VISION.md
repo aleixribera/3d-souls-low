@@ -59,7 +59,9 @@ side by side, and each should feel like the main event.
     (Aleix: "it builds a coherent island sketch first, and places the encounters in coherent places"). Every boss
     fights where it suits who it is, and every foe stands where it makes sense (Aleix: "this captain is better suited
     for an open space, maybe a dock, a market ... That applies to all bosses and enemies, don't spam them randomly, be
-    thoughtful").
+    thoughtful"). An arena is as big as its boss and its fight call for, from a cramped room to the inside of a huge
+    volcano (Aleix, 2026-12-03: "don't be afraid to have larger arenas for the bosses, or smaller arenas, for example,
+    a DS1 boss is famous for its small room, while another one is famous and it is inside a huge volcano").
     Mechanics keep coming back and combine, several per arena: arenas that change mid-fight (Devil May Cry), things
     to grab and use (God of War), rooftops and fighting in the air (Sekiro), traps that hurt foes too (Hades), moving
     ground, ropes. New player moves and new foe mechanics are welcome experiments.

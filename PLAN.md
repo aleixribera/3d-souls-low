@@ -17,13 +17,13 @@ The order of work under `VISION.md`, from the director's grillings with Aleix on
   gameplay without the Souls look (`VISION.md` "The world").
 - **The look: Bright and Bold** (Aleix: "I am decided"): look C carried out to sea for the whole game and its
   presentation (`docs/style/board-1-boardc.jpg`; settings `tools/style-boards/directions.cjs` `boardc`).
-- **A more organic world** ("a bit more organic world"; "all combat arenas currently are squares and perfect shapes"; "it can be squared
-  sometimes, but ... even a squared market, has different streets, different symmetry, different environment items";
-  "the rooms are too 'straight' one after another, same orientation, and all in a kind of grid"): today rooms, land and
-  Rush's arena are axis boxes in a line (`rect`, `halfX/halfZ`). The level kit takes any outline at any angle for
-  floor, walls, rails, land and collision; the way across an island winds and turns; a square place may stay square,
-  with streets off it at uneven places, unlike sides, props breaking it up. Corvel's draft, Gull Rock and later arenas
-  use it, Rush's in R5. Check: no top-down map shows a bare symmetric box or circle, or a row of same-facing places.
+- **A more organic world** ("a bit more organic world"; his notes on squares, rows and size in VISION's Levels): today
+  rooms, land and Rush's arena are axis boxes in a line (`rect`, `halfX/halfZ`). The level kit takes any outline at
+  any angle for floor, walls, rails, land and collision; the way across an island winds and turns; a square place may
+  stay square, with streets off it at uneven places, unlike sides, props breaking it up. Each boss's arena is sized to
+  it, from a cramped room to a huge crater ("don't be afraid to have larger arenas for the bosses, or smaller
+  arenas"), the camera fitted to each. Corvel's draft, Gull Rock and later arenas use it, Rush's in R5. Check: no
+  top-down map shows a bare symmetric box or circle, or a row of same-facing places; arena sizes vary.
 - **AAA where it counts** (Aleix: "top tier production, AAA quality (not graphics, gameplay and mechanics wise)"): a
   check passes on how a fight, foe, boss or level plays and moves; the graphics stay simple (cel, baked light, cheap).
 - **Weapons behave** ("Weapons play a big role for enemies, make them behave correctly"): every new or changed foe and boss gets a weapon check, a
