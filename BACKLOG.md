@@ -87,9 +87,10 @@ run's blessings, Weekly and summons lines, the eyebrow labels, the run intro and
   odd diagonal (0:03, a roll?); an orange burst over his name and bar (0:14); the overlap above (0:19).
 - Found (pass 228's reader): the Rush lobby's background is black right after the name screen; touch shows keyboard
   keys in world hints over foes (lesson cards fixed, pass 233).
-- Found (pass 233's reader on gull-rock-run-sheet.jpg, the bot's run): lesson cards a player never does sit up to their
-  time over the fights (Switch target, Deflect still up on the boat), so a run shows 5 of 14; the camera goes into the
-  boat's mast at the helm; the Long Hall keeps its lessons until the old Story leaves the menu (S4).
+- Found (pass 238's reader, gull-rock-run-sheet.jpg + cards-sheet.jpg, PASS): a palm trunk between camera and player in
+  the first BLOCK fight, under a white flash; the MOVE card faint over the cove's fog; "The barricade falls" over cards.
+  The FINISHING BLOW card did not show in the bot's run. The Long Hall still teaches STANCE/EXECUTE (and Sunken Keep
+  SHIELDS), which nothing can complete since the Finishing Blow: gone with the old Story (S4).
 - Deferred (pass 228's design-audit, docs/design-audit/2026-12-03b.md): copy and onboarding F07 (Tutorial buried in
   More), F08 (which mode plays with friends), F11 (Story's Begin says nothing), F16 (Play in private), F17 ("Crowned");
   type scale F20, F22. Judges: the lobby's ‹ › mode stepper has no label.
