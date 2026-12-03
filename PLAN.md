@@ -15,17 +15,18 @@ pirate world). The loop reads it every pass and doesn't edit it: cuts and finds 
   other 13 copy; everything else goes on. If he hasn't played it 48 hours after S4's popup, S5 starts on the judges'
   word, and what he finds later comes in as bugs.
 - **The world changed** ("a bit less castle/souls and more pirate/one piece"): islands and pirates, the Souls
-  gameplay without the Souls look (`VISION.md` "The world"). Story work so far is reused where it fits.
+  gameplay without the Souls look (`VISION.md` "The world").
 - **The look: Bright and Bold** (Aleix: "I am decided"): look C carried out to sea for the whole game and its
   presentation (`docs/style/board-1-boardc.jpg`; settings `tools/style-boards/directions.cjs` `boardc`).
-- **Never squary** (Aleix: "Don't make everything squary, all combat arenas currently are squares and perfect
-  shapes"): every room, land block and Rush's arena is an axis box today (`rect`, `halfX/halfZ`). The level kit takes
-  any outline, curved and broken (a coastline, a bending quay, rocks and houses biting the edge) for floor, walls, rails, land and collision; Corvel's draft, Gull Rock and every arena after use it, Rush's
-  in R5. Check: no arena's top-down map shows a box or a perfect circle.
+- **Not squary** ("all combat arenas currently are squares and perfect shapes"; "it can be squared sometimes, but
+  ... even a squared market, has different streets, different symmetry, different environment items"): rooms, land
+  and Rush's arena are axis boxes today (`rect`, `halfX/halfZ`). The level kit takes any outline (a coastline, a
+  bending quay) for floor, walls, rails, land and collision; a square place may stay square, with streets off it at
+  uneven places, unlike sides, props breaking it up. Corvel's draft, Gull Rock and later arenas use it, Rush's in R5.
+  Check: no arena's top-down map is a bare, symmetric box or circle.
 - **AAA where it counts** (Aleix: "top tier production, AAA quality (not graphics, gameplay and mechanics wise)"): a
   check passes on how a fight, foe, boss or level plays and moves; the graphics stay simple (cel, baked light, cheap).
-- **Weapons behave** ("Weapons play a big role for enemies, make them behave correctly";
-  Agathe's hook, `.claude/feedback.md`): every new or changed foe and boss gets a weapon check, a
+- **Weapons behave** ("Weapons play a big role for enemies, make them behave correctly"): every new or changed foe and boss gets a weapon check, a
   clip at the game's camera and a side strip of every attack (`tools/anim-strip.cjs`): the grip, the angle all
   through the swing, the hit where the weapon is.
 - **The loop's story is a starting point** ("if the loop thinks there are better ways, allow it to deviate"): the premise, the order, names and places change when the
@@ -48,8 +49,8 @@ Done: P, S1, S2, S3, S4c, R1-R4; S4 under way.
 
 ### Story track
 
-**S2b. Fresh menus: bright, simple, alive** ("make both menus way better and simple", then "a fresh new menu?
-Bright, reflects what the game is about"). Pass 222 built the frame: scenes drawn from the game's models by id ("a new
+**S2b. Fresh menus: bright, simple, alive** ("a fresh new menu? Bright, reflects what the game is
+about"). Pass 222 built the frame: scenes drawn from the game's models by id ("a new
 player model or a new barrel model instantly works in the menu"), four choices at most, Story's own menu, the path by
 keys, touch and pad. Left: the title, lobby and Story menu in Bright and Bold, showing the pirate world (Story: your
 ship in harbour; Rush: its deck); the HUD stays. Check: a test swaps a model and the menu draws the new one; frames at

@@ -46,9 +46,11 @@ side by side, and each should feel like the main event.
   - Levels are simple, arcade and built for combat. Most fights are out in the open, under the sky (Aleix,
     2026-12-03: "I don't want all fights to be closed spaces, in fact, I think most of them should be out in the
     open"): a square, a quay, a beach, a deck, the rooftops, each shaped by what stands in it to make the fight fun,
-    never a bare field. No fight is squared off (Aleix, 2026-12-03: "Don't make everything squary, all combat arenas
-    currently are squares and perfect shapes"): its ground takes the shape of the place, a coastline, a quay that
-    bends, a street opening into a square, rocks and buildings breaking its edge, never a box or a perfect circle,
+    never a bare field. No fight is a bare, perfect shape (Aleix, 2026-12-03: "Don't make everything squary, all combat
+    arenas currently are squares and perfect shapes", then "it can be squared sometimes, but the thing is, even a
+    squared market, has different streets, different symmetry, different environment items, not all perfectly
+    squared"): its ground takes the shape of the place, a coastline, a quay that bends, and where the place is square,
+    as a market can be, streets leave it at uneven places, its sides differ and stalls, crates and houses break it up.
     Boss Rush's arenas included. A closed space only where the island calls for one ("a fight in the beach, then in the town
     centre, and then maybe at a closed palace is what we want"). Each level is one coherent place: the island is
     sketched whole first, and its fights are placed where they belong in it, never designed apart and joined up
