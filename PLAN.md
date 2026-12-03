@@ -20,10 +20,10 @@ history (`git show f9473c2:PLAN.md`).
 - **The world changed** ("a bit less castle/souls and more pirate/one piece"): islands and pirates, the Souls
   gameplay without the Souls look (`VISION.md` "The world"). Story work so far (`STORY.md`, the crew of pass 212,
   Corvel's rooms of pass 217) is reused where it fits the new world and reworked where it doesn't.
-- **The look is Aleix's pick** ("a whole visual overhaul of the entire game and presentation ... multiple styles for
-  me to choose from"): the director's style boards (branch `style-boards`, `docs/style/`) go to him. Until his pick is
-  in `VISION.md`, S2b's look, S4a's images and S4's art wait; their style-free parts go on (who the bosses are, the
-  islands, layouts, rooms, mechanics, block-outs).
+- **The look: Bright and Bold** (Aleix: "1. Bright and Bold, no need to do more tests, I am decided, pass everything
+  to the loop and let's start everything!"): look C carried out to sea, `docs/style/board-1-boardc.jpg`, its settings
+  `tools/style-boards/directions.cjs` (`boardc`), its harbour `tools/style-boards/harbour-dress.js`. The whole game and
+  its presentation move to it; all that waited on the pick starts now.
 - **AAA where it counts** (Aleix: "top tier production, AAA quality (not graphics, gameplay and mechanics wise)"): a
   check passes on how a fight, foe, boss or level plays and moves; the graphics stay simple (cel, baked light, cheap).
 - **Weapons behave** ("Weapons play a big role for enemies, make them behave correctly, I've had issues with weapon
@@ -121,7 +121,7 @@ browsers), frames, the weapon check. Waits on S4.
 **R6. The playtest, then the freeze** (after the last new boss reaches Rush). Fresh readers play 3 solo Rush runs as a
 skilled player and 2 as a newcomer (the bots' runs beside them, `tools/rush-curve.cjs`); a second round fixes what they
 show against the targets below. Aleix's and his friends' replays, whenever they come (`node tools/replays.cjs`), are
-bugs first in line. Also: land the speed branch (draft PR #15) when the Fedora laptop is back online.
+bugs first in line. Also: land PR #15 (speed) when the Fedora laptop is back.
 
 ## Later, not now
 
