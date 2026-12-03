@@ -4,9 +4,9 @@ The order of work under `VISION.md`, from the director's grillings with Aleix on
 
 ## How the work runs (Aleix, 2026-12-03)
 
-- **Two tracks side by side:** Boss Rush (R) and Story (S), each taking its own items in order. Story may run several
-  passes at once on separate files; Rush one. A track waits on the other only where an
-  item says so.
+- **Two tracks side by side:** Boss Rush (R) and Story (S), each taking its own items in order. Story runs up to four passes at once on
+  separate files ("We can make it finish faster"), sharing the two browser slots; Rush one. A track waits on the other
+  only where an item says so.
 - **No usage limit:** "I will stop it when I want".
 - **Nothing waits on Aleix but one gate:** "if I find something I will tell you". Taste picks are the judges' (below), each with a `Call:` line in the commit; what he finds when he plays
   comes in as bugs, first in line.
@@ -33,7 +33,7 @@ The order of work under `VISION.md`, from the director's grillings with Aleix on
   building shows something better, with a `Call:` line.
 - **No stop point:** a track out of items runs `souls-weekly-review` at once; the next pass takes the plan it writes.
 - **Balance is the loop's** (Aleix, 2026-11-20): every number is a starting point, changed with evidence in the commit.
-- **Judges** ("refine the judges"; still-frame judges passed a Swarm Survivors minute Aleix quit after 10 s):
+- **Judges** ("refine the judges"; still-frame judges passed a game Aleix quit after 10 s):
   - Feel and look in play are judged on 10-15 s clips, never on stills; a taste pick on frames of each option.
   - Stills judge only what stills can: text size and contrast, a boss or foe reading against its arena.
   - A check or pick a judge decides gets three fresh judges in one message, each ending `VERDICT: PASS` or
@@ -69,8 +69,7 @@ he says is fixed first. Check: the 15 images; the judges' picks in the report.
 sketch first, and places the encounters in coherent places"): a top-down map and a fly-over of its shape, landmarks and
 the way across it, each fight where it belongs. Then a playable draft ("a simpler working level with all the systems and layout in place, grayboxes,
 and the color and style from the island"): the whole island end to end in greybox
-shapes, in Corvel's colours and Bright and Bold: every fight and its mechanics, the ambush, the Captain's fight (his
-current model until the new one), checkpoints and flasks, the result, the ship at the dock. Once it follows "A more organic world", playable on the live game from Practice ("Corvel, draft"); a clip and how to reach it sent to him with a phone push. The build goes on over it,
+shapes, in Corvel's colours and Bright and Bold: every fight and its mechanics, the ambush, the Captain's fight, checkpoints and flasks, the result, the ship at the dock. Once it follows "A more organic world", playable on the live game from Practice ("Corvel, draft"); a clip and how to reach it sent to him with a phone push. The build goes on over it,
 every S4 pass keeping it playable; nothing waits on his reply, and what he says is fixed first. Then: Corvel as a harbour town (Aleix: "like pirate town from blox
 fruits"): its burning streets kept, with docks, the sea and his ship burning in the harbour. His new model; the young
 pirate's model (Rush's player too); his crew fitted to the island; his entrance and an ambush; fights combining S3's
