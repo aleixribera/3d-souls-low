@@ -6,6 +6,7 @@
 // Usage: node tools/rush-clip.cjs <out.mp4> [seconds = 14]   (stills: <out>-1.jpg ...). One headless Edge, closed at
 // the end; take the browser lock first (node tools/browser-lock.cjs run <pass> -- node tools/rush-clip.cjs ...).
 // For a before/after, run the same script from a checkout of the old commit: it serves the tree it sits in.
+// SIZE=<w>x<h> films at that size (a phone below 1000 px wide).
 // LOOK=<file.json> tries a look on the wanderer before the run starts, without editing the game (pass 206): its
 // `materials` merge over MODEL_DEFS.wanderer.materials slot by slot, its other keys (`rim`) over the definition.
 // OPENING=<bossId>[,<bossId>] starts the run on those bosses (the lobby's `opening`), so two looks or two builds fight
@@ -25,7 +26,9 @@ const out = path.resolve(process.argv[2] || 'docs/scorecard/now/rush-clip.mp4'),
   const browser = await chromium.launch({ channel: 'msedge', headless: true });
   const dir = path.join(path.dirname(out), '.video-' + path.basename(out, '.mp4')), errors = [];
   try {
-    const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, recordVideo: { dir, size: { width: 1280, height: 720 } } });
+    // SIZE=844x390 films a phone held sideways (touch controls on, pass 214), for the release's one fresh reader.
+    const [W, H] = (process.env.SIZE || '1280x720').split('x').map(Number), phone = W < 1000;
+    const context = await browser.newContext({ viewport: { width: W, height: H }, recordVideo: { dir, size: { width: W, height: H } }, ...(phone ? { isMobile: true, hasTouch: true } : {}) });
     const page = await context.newPage(), t0 = Date.now();
     page.on('pageerror', e => errors.push(e.message.slice(0, 200)));
     await page.addInitScript(opening => {
@@ -57,6 +60,7 @@ const out = path.resolve(process.argv[2] || 'docs/scorecard/now/rush-clip.mp4'),
       await page.locator('#abilityConfirm').waitFor({ state: 'hidden', timeout: 15000 });
     }
     await page.keyboard.down('w'); await page.waitForTimeout(500); await page.keyboard.up('w');   // the world waits for a step
+    if (phone) await page.evaluate(() => touch.enable(true));   // the key press turned the phone's controls off
     await page.evaluate(() => {
       const p = Game.player, brain = bot.create(BOT_PROFILES[0]); p.ctl = brain.hands;
       Game.moveInput = () => brain.think(CONFIG.step, p, Game.enemies.filter(e => e.alive()), [], projectiles.live(), null).mv;

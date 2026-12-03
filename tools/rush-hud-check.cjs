@@ -84,6 +84,7 @@ function smallText([roots, min]) {
         await check(page, `intro ${tag}`, ['#loading']);
         const name = await page.evaluate(() => document.getElementById('loadName').textContent);
         if (/^Duel:/.test(name)) fail(`intro ${tag}: Practice's "Duel:" on the run's card (${name})`);
+        if (tag === 'phone' && await page.evaluate(() => document.getElementById('loadPad').checkVisibility())) fail('intro phone: the controller note on a phone');
         console.log('intro', tag, JSON.stringify(name));
       }
       await page.waitForFunction(() => multiplayer.info.ready && multiplayer.info.receivedFrames > 2, null, { timeout: 90000 });

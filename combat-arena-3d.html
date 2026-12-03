@@ -236,6 +236,7 @@
   #loadTip:empty { display: none; }
   #loadPad { position: absolute; bottom: 7vh; display: flex; align-items: center; gap: 10px; font: 400 var(--ui-size-hint, 13px)/1.4 var(--ui-text, sans-serif); color: var(--ui-muted, #aaa493); }
   #loadPad svg { width: 30px; height: 20px; }
+  html.touch #loadPad { display: none; }   /* "Best played with a controller" is not for a phone in the hand (pass 214's reader) */
   #bootError { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
     background: #07060af0; }
   #bootError.hidden { display: none; }
