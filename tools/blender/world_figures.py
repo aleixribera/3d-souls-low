@@ -342,7 +342,36 @@ def render_dir(subject, i, label, fn, h):
     print('RENDERED', f, f'{time.time() - t0:.1f}s', 'faces', sum(len(o.data.polygons) for o in obs), flush=True)
     return dict(subject=subject, dir='ABC'[i], label=label, h=h, file=os.path.relpath(f, ROOT).replace(os.sep, '/'))
 
+# ---- the picked look (Aleix, "Bright and Bold") -------------------------------------------------------------------
+# The judges' picks (pass 224: player B 3/3, Captain A 3/3), coloured from the board's palette: sky 8ec4f0, sea
+# 2a92d4, plaster f2c45a / ec9478, roofs d0402a / 2a5aa8, timber 4a2a18, menu gold d9b56b.
+PICKS = {
+  'player': ('B', "The young pirate: his dad's coat to the ankles, a hat too big, a cutlass and a dented pot-lid.",
+             dict(skin=0xeab48a, eye=0xfbf8f0, dark=0x2a1a12, hair=0x3a2418, shirt=0xf4ecd8, trousers=0x9a6a40,
+                  coat=0x2a5aa8, boots=0x4a2a18, soles=0x2a1a12, belt=0x5a3420, buckle=0xd9b56b, metal=0xc8ccd4,
+                  wood=0x8a5c36, ground=0xc88a4a)),
+  'captain': ('A', 'Captain Brann, the Pillager: a raider the size of a door, fuses burning in his beard, a hook and a burning bill.',
+              dict(skin=0xd88e6a, eye=0xfbf8f0, dark=0x1e1410, hair=0x2a1a12, beard=0x2a1a12, shirt=0xf4ecd8, trousers=0x4a2a18,
+                   coat=0xd0402a, sash=0xf2c45a, boots=0x2a1c14, soles=0x1a120c, metal=0xc8ccd4, wood=0x6a4428,
+                   fire=0xffa62a, glow=0xffa62a, ground=0xc88a4a)),
+}
+
+def render_look(subject, size=(900, 1200)):
+    import sdf_look as LK
+    d, line, pal = PICKS[subject]; fn = [x for c in CAST if c[0] == subject for x in c[2]]['ABC'.index(d)][1]
+    SB.clear(); fn()
+    obs = [o for o in bpy.context.scene.collection.objects if o.type == 'MESH']; lo, hi = SB.bbox(obs)
+    r = max(hi.x - lo.x, hi.y - lo.y) * 0.6 + 0.25
+    revolve('ground', [(0, 0), (r * 0.98, 0), (r, -0.01), (r, -0.04)], c=((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, 0), seg=64, subd=0)
+    s = max(hi.z - lo.z, 1.0) / 1.7
+    LK.scene(*size); LK.apply(pal, 0.0035 * s); bpy.context.scene.render.film_transparent = True
+    SB.frame_cam(obs, *size, yaw=25)
+    f = os.path.join(OUT, f'{subject}-{d}-look.png'); SB.render(f); print('LOOK', f, flush=True)
+
 def main():
+    if arg('--look'):
+        for subject in arg('--look').split(','): render_look(subject)
+        return
     os.makedirs(OUT, exist_ok=True); SB.scene_setup(W, H)
     man_f = os.path.join(OUT, 'manifest.json')
     man = json.load(open(man_f)) if os.path.exists(man_f) else {}

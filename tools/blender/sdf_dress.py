@@ -200,8 +200,8 @@ def boots(F, B, J, name='boots', top=0.36, cuff=False, slouch=0.006, seed=6):
     s = J['s']; f = Field(B['legs'].g, name)
     for k in ('r', 'l'):
         kn, an = J['knee'][k], J['ank'][k]; u = nrm(kn - an); topp = an + u * (top * s - an[2])
-        f.add(cone(an - u * 0.03 * s, topp, 0.045 * s, 0.056 * s), 0.02 * s)
-        f.add(ell_along(an, topp, 0.5, (0.05 * s, 0.054 * s), 0.13 * s, off=v3((0, 0.012 * s, 0))), 0.03 * s)   # over the calf
+        f.add(cone(an - u * 0.03 * s, topp, 0.047 * s, 0.066 * s), 0.02 * s)
+        f.add(ell_along(an, topp, 0.5, (0.058 * s, 0.063 * s), 0.13 * s, off=v3((0, 0.012 * s, 0))), 0.03 * s)   # over the calf and the trousers
         x, y = an[0], an[1]
         f.add(ellipsoid(v3((x, y + 0.03 * s, 0.045 * s)), (0.042 * s, 0.05 * s, 0.05 * s)), 0.02 * s)
         f.add(rbox(v3((x, y - 0.06 * s, 0.045 * s)), (0.045 * s, 0.085 * s, 0.042 * s), rad=0.03 * s), 0.03 * s)
@@ -241,7 +241,7 @@ def coat(F, B, J, name='coat', hem=0.15, ease=0.03, th=0.014, flare=1.0, open_to
         sl = Field(g, 'tmp')
         for k in ('r', 'l'):
             sh, el, wr = J['sh'][k], J['el'][k], J['wr'][k]; u = nrm(wr - el); end = wr - u * (0.035 - sleeve_long) * s; q = sleeve_scale
-            sl.add(cone(sh + (el - sh) * 0.06, el, 0.058 * s * J['mu'] * q, 0.054 * s * q), 0.04 * s); sl.add(cone(el, end, 0.054 * s * q, 0.05 * s * q), 0.02 * s)
+            sl.add(cone(sh + (el - sh) * 0.06, el, 0.068 * s * J['mu'] * q, 0.062 * s * q), 0.04 * s); sl.add(cone(el, end, 0.062 * s * q, 0.056 * s * q), 0.02 * s)
             if cuffs: sl.add(cone(end - u * 0.075 * s, end, 0.064 * s * q, 0.07 * s * q), 0.006 * s)
             cut_beyond(sl, el, end, 0.13 * s, s)
             sl.sub(cone(end - u * 0.03 * s, end + u * 0.05 * s, 0.045 * s * q, 0.05 * s * q), 0.004 * s)     # the opening

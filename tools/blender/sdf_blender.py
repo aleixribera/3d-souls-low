@@ -29,9 +29,28 @@ def to_object(field, role=None, smooth_iter=2):
     if signed_volume(me) < 0: me.flip_normals()
     assert signed_volume(me) > 0, f'{field.name}: inside out'
     me.polygons.foreach_set('use_smooth', np.ones(len(me.polygons), dtype=bool))
+    ob = drop_crumbs(ob)
     if smooth_iter:
         m = ob.modifiers.new('s', 'SMOOTH'); m.iterations = smooth_iter; m.factor = 0.5
     return ob
+
+def drop_crumbs(ob, keep=0.01):
+    """Delete loose bits under `keep` of the biggest part (slivers a hem cut leaves), then join the rest back."""
+    name, role, color = ob.name, ob.get('role'), tuple(ob.color)
+    for o in bpy.context.selected_objects: o.select_set(False)
+    ob.select_set(True); bpy.context.view_layer.objects.active = ob
+    bpy.ops.mesh.separate(type='LOOSE')
+    sizes = {p.name: len(p.data.vertices) for p in bpy.context.selected_objects}
+    if len(sizes) == 1: return ob
+    big = max(sizes.values()); kept = [n for n, v in sizes.items() if v >= keep * big]
+    for n, v in sizes.items():
+        if v < keep * big: bpy.data.objects.remove(bpy.data.objects[n])
+    for o in bpy.context.selected_objects: o.select_set(False)
+    for n in kept: bpy.data.objects[n].select_set(True)
+    bpy.context.view_layer.objects.active = bpy.data.objects[kept[0]]
+    if len(kept) > 1: bpy.ops.object.join()
+    out = bpy.context.view_layer.objects.active; out.name = name; out['role'] = role; out.color = color
+    return out
 
 def signed_volume(me):
     co = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
