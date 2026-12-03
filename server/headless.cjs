@@ -20,6 +20,15 @@ const hash = crypto.createHash('sha256');
 for (const f of [...files, ...net.hostFiles]) hash.update(f).update(fs.readFileSync(path.join(root, 'js', f)));
 const build = hash.digest('hex').slice(0, 24);
 
+// Each file is read and compiled once per process; every simulation runs the same compiled script in its own VM
+// (bot-behavior builds ~150 simulations: the node group's slowest file, coach 255).
+const compiled = new Map();
+function run(file, context) {
+  let script = compiled.get(file);
+  if (!script) compiled.set(file, script = new vm.Script(fs.readFileSync(path.join(root, 'js', file), 'utf8'), { filename: file }));
+  return script.runInContext(context);
+}
+
 class Vector3 { constructor() { this.x = this.y = this.z = 0; } }
 class Rig { dispose() {} }
 // The data check runs once per process, on the first simulation: the same validateData the browser runs at load,
@@ -27,7 +36,7 @@ class Rig { dispose() {} }
 let validated = false;
 function validate(context) {
   if (validated) return;
-  vm.runInContext(fs.readFileSync(path.join(root, 'js', 'validate.js'), 'utf8'), context, { filename: 'validate.js' });
+  run('validate.js', context);
   const errors = vm.runInContext('validateData({ visual: false })', context);
   if (errors.length) throw new Error(`Game data check failed (${errors.length}):\n- ${errors.join('\n- ')}`);
   validated = true;
@@ -37,7 +46,7 @@ function validate(context) {
 function createSimulation({ seed, maxBots } = {}) {
   const context = engineContext({ seed, maxBots });
   validate(context);
-  vm.runInContext(fs.readFileSync(path.join(root, 'js', 'lobby-sim.js'), 'utf8'), context, { filename: 'lobby-sim.js' });
+  run('lobby-sim.js', context);
   return context.host;
 }
 // The engine's scripts loaded in a VM of their own, nothing started (tests of the engine's parts: tests/arena-kit-shapes.cjs).
@@ -56,7 +65,7 @@ function engineContext({ seed, maxBots } = {}) {
   // lookups through a contextified global are much slower than normal scripts.
   vm.runInContext('const Math = globalThis.Math, Number = globalThis.Number;', context);
   if (Number.isInteger(seed)) vm.runInContext(`{ let s = ${seed} >>> 0; Math.random = () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }`, context);
-  for (const file of scripts) vm.runInContext(fs.readFileSync(path.join(root, 'js', file), 'utf8'), context, { filename: file });
+  for (const file of scripts) run(file, context);
   return context;
 }
 module.exports = { createSimulation, engineContext, build, root };
