@@ -111,7 +111,7 @@
     storyRun.quit();
     expect.ok(!storyRun.active() && Game.mode === 'menu', 'Quit to title saves and leaves');
     storyRun.open(Game, 'tests');
-    expect.ok(Game.menuItems.map(i => i.name).join(',') === 'Continue,New game,Back' && /Last cleared room/.test(Game.menuItems[0].desc), `the menu: ${Game.menuItems.map(i => i.name)}`);
+    expect.ok(Game.menuItems.map(i => i.name).join(',') === 'Continue,New game,With friends,Back' && /Last cleared room/.test(Game.menuItems[0].desc), `the menu: ${Game.menuItems.map(i => i.name)}`);
     storyRun.resume();
     const cp = A.ALL_LEVELS.find(l => l.id === R.first).gated[0].checkpoint, p = Game.player;
     expect.ok(storyRun.active() && !storyCutscene.active, 'back in the level, no opening again');
