@@ -1,0 +1,592 @@
+{
+  "project": "combat-arena-3d",
+  "date": "2026-12-03",
+  "commit": "ab84b01",
+  "dirty": true,
+  "findings": [
+    {
+      "id": "F01",
+      "screen": "rush-lobby",
+      "viewport": "desktop",
+      "rule": "ONB-02",
+      "severity": "high",
+      "lenses": [
+        "first-time"
+      ],
+      "title": "The lobby never says how a friend joins",
+      "detail": "The game is played with friends, but the lobby shows only a party count and the host's own name. A newcomer who wants to bring a friend in finds no invite, link, code or hint that friends just open the same page, so they either Start alone or leave to ask someone.",
+      "fix": "Add one line or an empty party slot under the party list, e.g. \"Friends who open this page join you here\", with a Copy link button.",
+      "evidence": "\"Party\" \"1 / 16\" \"Wanderer (you)\" \"Leader\"; no text or control about joining",
+      "box": [
+        544,
+        851,
+        340,
+        94
+      ]
+    },
+    {
+      "id": "F02",
+      "screen": "rush-lobby",
+      "viewport": "phone",
+      "rule": "COL-01",
+      "severity": "high",
+      "lenses": [
+        "accessibility",
+        "hierarchy",
+        "hud"
+      ],
+      "title": "The 'Turn your phone' prompt shows through the lobby on top of the mode list",
+      "detail": "On a portrait phone the lobby is drawn, but a faded copy of the rotate prompt (phone icon, arrow and 'Turn your phone') sits over the Boss Rush and Weekly Run rows. The ghost text runs through 'Weekly Run', so the mode names are harder to read and the player can't tell whether to rotate or carry on.",
+      "fix": "Hide the orientation prompt completely (display:none or visibility:hidden, not just low opacity) on every screen that has a portrait layout, or give it an opaque full-screen backing whenever it shows.",
+      "evidence": "rush-lobby@phone.png: 'Turn your phone' (24 px, DOM box [83,465,224,27]) overlaps 'Weekly Run' ([35,450,130,32]); the phone icon (about [160,360,53,85] CSS px) overlaps the 'Boss Rush' row ([16,398,358,44]). The same text node is in rush-more@phone.dom.json. · rush-lobby@phone.dom.json: \"Turn your phone\" 24 px at [83,465,224,27], overlapping \"Weekly Run\" [35,450,130,32]; the screenshot shows the phone icon over the Boss Rush row (~y 360-445) and the faint serif text across Weekly Run. · DOM text 'Turn your phone' at [83,465,224,27] overlaps 'Weekly Run' [35,450,130,32]; the icon sits over the selected 'Boss Rush' row [16,398,358,44]. Same text is in rush-more@phone DOM, hidden only by the More panel.",
+      "box": [
+        16,
+        360,
+        358,
+        135
+      ],
+      "alsoNoted": [
+        "hierarchy: Ghosted \"Turn your phone\" text shows through the mode list",
+        "hud: The 'Turn your phone' prompt shows through the Boss Rush lobby"
+      ]
+    },
+    {
+      "id": "F03",
+      "screen": "title",
+      "viewport": "desktop",
+      "rule": "ONB-01",
+      "severity": "medium",
+      "lenses": [
+        "first-time",
+        "rules"
+      ],
+      "title": "Tutorial is buried two levels down while Boss Rush is the default",
+      "detail": "Friends new to the genre land on Boss Rush already highlighted; Enter drops them straight into a boss fight with no controls shown. The Tutorial (and Controls) sit inside More, the last item, so they would only find it after dying.",
+      "fix": "Until the tutorial has been played once, put Tutorial on the title menu (or focus Practice/Tutorial first), or offer it when Boss Rush starts for the first time.",
+      "evidence": "Focus on \"Boss Rush\"; menu \"Boss Rush / Story / Practice / More\"; \"Tutorial\" only appears inside More · Boss Rush, Story, Practice, More all 52 px Palatino; focused text rgb(241,217,161) vs rgb(207,200,182) for the others, plus a ~3 px gold bar.",
+      "box": [
+        64,
+        622,
+        440,
+        283
+      ],
+      "alsoNoted": [
+        "rules: No dominant action on the title: four equal 52 px entries"
+      ]
+    },
+    {
+      "id": "F04",
+      "screen": "title",
+      "viewport": "desktop",
+      "rule": "NEW",
+      "severity": "medium",
+      "lenses": [
+        "hierarchy"
+      ],
+      "title": "Description of the focused item sits under a different item",
+      "detail": "The line describing the focused item is placed under the last item in the list, not next to the item it describes. On the title, \"Boss after boss until you fall...\" describes Boss Rush (top) but sits 16 px under More and about 230 px from Boss Rush, so it reads as a description of More. Same on the title's More screen (\"Watch a fight, then learn the moves...\" describes Tutorial but sits under Changelog) and in the lobby (the Boss Rush description sits under Weekly Run). NEW idea: a focus description belongs to its item, or in a fixed slot visibly apart from the list.",
+      "fix": "Set the description apart from the list: add a 24-32 px gap and a hairline rule, or move it into a fixed panel to the right of the list, so it reads as \"about the focused item\" and not as the last item's caption.",
+      "evidence": "title@desktop: focused \"Boss Rush\" [85,620,236,71]; description [64,922,372,43] is 16 px below \"More\" [85,835,123,71]. more@desktop: focused \"Tutorial\" [80,696] vs description [64,962,413,20] under \"Changelog\" [80,904]. rush-lobby@desktop: description [112,713] directly under \"Weekly Run\" [115,658] while Boss Rush is selected.",
+      "box": [
+        64,
+        835,
+        440,
+        130
+      ]
+    },
+    {
+      "id": "F05",
+      "screen": "title",
+      "viewport": "desktop",
+      "rule": "ONB-03",
+      "severity": "medium",
+      "lenses": [
+        "first-time"
+      ],
+      "title": "\"Crowned\" is unexplained jargon in the mode's one-line description",
+      "detail": "The single line that explains Boss Rush ends on a term a newcomer has never seen, so they can't tell whether a Crowned boss is a reward, a harder boss or a milestone.",
+      "fix": "Say it in plain words, e.g. \"Every 5th boss is a stronger Crowned boss.\"",
+      "evidence": "\"Boss after boss until you fall, faster every fight. Every 5th is Crowned.\"",
+      "box": [
+        64,
+        922,
+        372,
+        43
+      ]
+    },
+    {
+      "id": "F06",
+      "screen": "title",
+      "viewport": "phone",
+      "rule": "NEW",
+      "severity": "medium",
+      "lenses": [
+        "accessibility"
+      ],
+      "title": "In portrait, the title, More and Story menus are hidden but the Boss Rush lobby isn't",
+      "detail": "A player holding the phone upright sees only 'Turn your phone' on the title, More and Story screens. The Boss Rush lobby, though, has a full portrait layout. Anyone with rotation lock on is stuck at the first screen, even though the lobby shows that the menus can work in portrait.",
+      "fix": "Either give the title, More and Story menus the same portrait layout as the lobby and ask for landscape only when a fight loads, or require landscape everywhere, lobby included, so the rule is the same on every screen.",
+      "evidence": "title@phone.png, more@phone.png and story-menu@phone.png show only the rotate prompt on black (#050508-ish), while the DOM still lists the menu buttons (title: Boss Rush/Story/Practice/More, each 350x52). The contrast check reads 'Begin' on story-menu@phone at p50 1.09 (declared 9.5) because the prompt covers it. rush-lobby@phone.png shows a working portrait lobby.",
+      "box": [
+        0,
+        0,
+        390,
+        844
+      ]
+    },
+    {
+      "id": "F07",
+      "screen": "title",
+      "viewport": "phone",
+      "rule": "MENU-01",
+      "severity": "medium",
+      "lenses": [
+        "first-time",
+        "rules"
+      ],
+      "title": "On a portrait phone the title menu is fully hidden by the rotate prompt",
+      "detail": "A friend opening the link on a phone sees only \"Turn your phone\" on the title, More and Story screens, although the menus underneath are laid out for portrait and the lobby is usable in portrait. Anyone with rotation lock on is stuck with no other way forward.",
+      "fix": "Let the menus work in portrait and ask to rotate only when the fight starts.",
+      "evidence": "Screenshot shows only \"Turn your phone\"; DOM has \"Boss Rush\", \"Story\", \"Practice\", \"More\" buttons underneath at 20,435-655 · title@phone, more@phone, story-menu@phone: only 'Turn your phone' on black; rush-lobby@phone and rush-more@phone: full single-column menus at 390x844.",
+      "box": [
+        83,
+        360,
+        224,
+        135
+      ],
+      "alsoNoted": [
+        "rules: Portrait support differs by screen: title, More and Story are blocked, the Boss Rush lobby is not"
+      ]
+    },
+    {
+      "id": "F08",
+      "screen": "rush-lobby",
+      "viewport": "desktop",
+      "rule": "MENU-04",
+      "severity": "medium",
+      "lenses": [
+        "accessibility",
+        "rules"
+      ],
+      "title": "Two items look highlighted: the selected mode reuses the title's focus marker",
+      "detail": "On the title, the gold left bar means 'focused'. In the lobby, the same gold bar and tinted row mark the selected mode (Boss Rush), while keyboard focus is actually on Start, which has a white ring. A keyboard or gamepad player coming from the title sees two highlighted items and has to work out which one Enter will press. The party row 'Wanderer (you)' carries the same gold bar too.",
+      "fix": "Use a separate mark for 'selected' (for example a check or a filled radio dot beside the mode name) and keep the gold bar plus outline for focus only. Drop the gold bar from the party row or use a non-focus mark there.",
+      "evidence": "rush-lobby@desktop.png: 'Boss Rush' row [96,600,400,50] has a gold 3 px left bar, a tinted fill and gold text (rgb 241,217,161). 'Start' [96,781,400,64] has a white focus ring. On title@desktop.png, focus on 'Boss Rush' is the same gold bar and gold text. The party row [544,898,340,46] also has a gold left bar. · Boss Rush row [96,600,400,50]: text rgb(241,217,161) on a filled plate rgb(26,22,19) with a gold left bar; Start [96,781,400,64]: filled gold with a white focus ring. Two highlighted items in one shot.",
+      "box": [
+        96,
+        600,
+        400,
+        245
+      ],
+      "alsoNoted": [
+        "rules: Two items look selected at once: the Boss Rush mode row and the Start button"
+      ]
+    },
+    {
+      "id": "F09",
+      "screen": "rush-lobby",
+      "viewport": "desktop",
+      "rule": "ONB-03",
+      "severity": "medium",
+      "lenses": [
+        "first-time",
+        "rules"
+      ],
+      "title": "\"Crowned\" is unexplained here too, and the shown line covers only the focused mode",
+      "detail": "The lobby repeats the jargon line; a newcomer reading it to decide between Boss Rush and Weekly Run still doesn't know what Crowned means.",
+      "fix": "Use the same plain-word description as the title, e.g. \"Every 5th boss is a stronger Crowned boss.\"",
+      "evidence": "\"Boss after boss until everyone falls, faster every fight. Every 5th is Crowned.\" · 'Boss after boss until everyone falls, faster every fight. Every 5th is Crowned.' [112,713,349,43]; same on the title.",
+      "box": [
+        112,
+        713,
+        349,
+        43
+      ],
+      "alsoNoted": [
+        "rules: 'Crowned' is used without saying what it is"
+      ]
+    },
+    {
+      "id": "F10",
+      "screen": "rush-lobby",
+      "viewport": "phone",
+      "rule": "HUD-03",
+      "severity": "medium",
+      "lenses": [
+        "hud"
+      ],
+      "title": "Title, ping readout and Back sit inside the phone's notch and home-bar zones",
+      "detail": "The screen title and the connection readout start well within the top 47 px, and the Back label ends within the bottom 34 px, where a notch, status bar or home indicator would cover or crowd them. Same layout in rush-more.",
+      "fix": "Pad the lobby with max(env(safe-area-inset-top), 47px) at the top and max(env(safe-area-inset-bottom), 34px) at the bottom (viewport-fit=cover).",
+      "evidence": "'Boss Rush' title top y=19, '1 ms' top y=41 (limit 47); 'Back' text [16,796,32,20] ends at 816, 28 px from the 844 bottom (limit 34).",
+      "box": [
+        16,
+        19,
+        358,
+        44
+      ]
+    },
+    {
+      "id": "F11",
+      "screen": "rush-lobby",
+      "viewport": "phone",
+      "rule": "MENU-01",
+      "severity": "medium",
+      "lenses": [
+        "hierarchy"
+      ],
+      "title": "Party block comes before the mode choice and Start",
+      "detail": "On a phone the first thing under the title is the Party list (one row when alone), with an empty 210 px band above it; the mode choice and Start come after it. The eye lands on a list the player can't act on before it reaches the choice and the button that matter. On desktop the order is modes, Start, then Party.",
+      "fix": "Order the phone column as on desktop: modes, description, Start, then Party under Abilities/More (or Party directly under Start), and drop the empty band so Start sits higher.",
+      "evidence": "rush-lobby@phone.dom.json: title ends at y 63; \"Party\" [16,276], \"Wanderer (you)\" [32,334]; modes start at y 398, Start [16,567,358,64]. Nothing is drawn between y 63 and 276.",
+      "box": [
+        16,
+        63,
+        358,
+        300
+      ]
+    },
+    {
+      "id": "F12",
+      "screen": "rush-lobby",
+      "viewport": "phone",
+      "rule": "NEW",
+      "severity": "medium",
+      "lenses": [
+        "first-time",
+        "rules"
+      ],
+      "title": "The \"Turn your phone\" prompt shows through behind the lobby",
+      "detail": "On a portrait phone the lobby draws on top of a faded rotate prompt, so a phone icon and \"Turn your phone\" ghost through the mode list. The player can't tell whether they must rotate or can use the menu; the title, More and Story screens instead hide everything behind the prompt.",
+      "fix": "Pick one behaviour for portrait: either hide the rotate prompt on menu screens (they are already laid out for portrait) or keep it fully opaque above every screen.",
+      "evidence": "Faded phone icon and \"Turn your phone\" behind \"Boss Rush\" / \"Weekly Run\" · Screenshot: the phone icon and 'Turn your phone' (DOM [83,465,224,27], 24 px) are visible at low opacity across 'Boss Rush' and 'Weekly Run' (rows at y 398-488). Title, More and Story in the same viewport show the prompt opaque instead of the menu.",
+      "box": [
+        83,
+        360,
+        224,
+        135
+      ],
+      "alsoNoted": [
+        "rules: The 'Turn your phone' prompt shows through behind the mode list"
+      ]
+    },
+    {
+      "id": "F13",
+      "screen": "rush-lobby",
+      "viewport": "phone",
+      "rule": "MENU-03",
+      "severity": "medium",
+      "lenses": [
+        "rules"
+      ],
+      "title": "Stacked touch targets have 0-2 px between them",
+      "detail": "On a phone the mode rows and the Abilities/More rows touch each other, so a thumb landing on the seam opens the wrong item.",
+      "fix": "Add at least 8 px of margin between neighbouring row buttons (e.g. gap: 8px on the list containers), keeping each row 44 px or taller.",
+      "evidence": "Boss Rush [16,398,358,44] and Weekly Run [16,444,358,44]: 2 px gap; Abilities [16,651,358,46] and More [16,697,358,46]: 0 px gap (rule: at least 8 px). Same pattern on desktop: lobby Abilities/More 0 px, title list 4 px, More list 4 px, Boss Rush More sheet 2 px.",
+      "box": [
+        16,
+        398,
+        358,
+        345
+      ]
+    },
+    {
+      "id": "F14",
+      "screen": "rush-more",
+      "viewport": "phone",
+      "rule": "NEW",
+      "severity": "medium",
+      "lenses": [
+        "hierarchy"
+      ],
+      "title": "Dimmed Start button reads as the More sheet's footer",
+      "detail": "The More sheet ends exactly where the dimmed Start button begins, edge to edge and the same width, so the brown Start bar looks like the sheet's own confirm button. A player may tap it expecting it to belong to the sheet. NEW idea: a modal sheet keeps a visible gap from the controls behind it.",
+      "fix": "Dim the page behind the sheet more (Start to near-black like Abilities and More), or anchor the sheet so a clear gap of dimmed page shows above and below it (e.g. centre it vertically, or dock it to the bottom as a full sheet that covers Start).",
+      "evidence": "Screenshot: the sheet spans y ~273-570 CSS px, x 16-374; Start control [16,567,358,64] starts at y 567, same x and width, with only the dim between them.",
+      "box": [
+        16,
+        273,
+        358,
+        358
+      ]
+    },
+    {
+      "id": "F15",
+      "screen": "rush-more",
+      "viewport": "phone",
+      "rule": "MENU-04",
+      "severity": "medium",
+      "lenses": [
+        "accessibility"
+      ],
+      "title": "The dimmed Start button looks like the More sheet's own footer button",
+      "detail": "On phone the More sheet ends exactly where the lobby's Start button begins. The dimmed Start reads as the sheet's primary button, but it sits behind the scrim, has very low text contrast and isn't the action this sheet offers.",
+      "fix": "Leave a clear gap between the sheet and the dimmed lobby controls (for example, anchor the sheet to the bottom over Start, or centre it with a margin), and make the sheet's width visibly different from the buttons behind it.",
+      "evidence": "rush-more@phone.png: the sheet border ends at about y 570 CSS px and Start's box starts at [16,567,358,64], at the same width as the sheet. Contrast for 'Start' (20 px) is p50 1.77 against a need of 4.5 (declared 9.5).",
+      "box": [
+        16,
+        567,
+        358,
+        64
+      ]
+    },
+    {
+      "id": "F16",
+      "screen": "title",
+      "viewport": "desktop",
+      "rule": "TYP-02",
+      "severity": "low",
+      "lenses": [
+        "hierarchy"
+      ],
+      "title": "Game name is smaller than the menu items under it",
+      "detail": "The game's name is 48 px and the four menu items are 52 px, so the name reads as a header slightly quieter than the list, with sizes too close to read as a deliberate step. On phone both are 34 px.",
+      "fix": "Make a clear step: either the name clearly larger (64-72 px) or the items clearly smaller (36-40 px), so one is plainly the name and the other plainly the list.",
+      "evidence": "title@desktop.dom.json: \"Combat Arena 3D\" 48 px [64,50,391,64]; \"Boss Rush\"/\"Story\"/\"Practice\"/\"More\" 52 px. title@phone.dom.json: both 34 px.",
+      "box": [
+        64,
+        50,
+        440,
+        856
+      ]
+    },
+    {
+      "id": "F17",
+      "screen": "title",
+      "viewport": "desktop",
+      "rule": "MENU-04",
+      "severity": "low",
+      "lenses": [
+        "accessibility"
+      ],
+      "title": "The title's focus marker is much weaker than on every other menu",
+      "detail": "On the title, the focused item is marked only by a thin gold bar and a slightly warmer text colour. The More screen uses a full outlined box and Start uses a white ring. From the couch with a gamepad, the title's focus is the easiest to lose.",
+      "fix": "Use the same focus treatment as the More screen (an outlined, tinted row) on the title menu, or at least a tinted row behind the focused item.",
+      "evidence": "title@desktop.png: focused 'Boss Rush' has a ~3 px bar at x 64. Its text is rgb(241,217,161) against rgb(207,200,182) for the other items, both 48 px. more@desktop.png marks focus with a 440x48 outlined, filled box around 'Tutorial'.",
+      "box": [
+        64,
+        622,
+        300,
+        68
+      ]
+    },
+    {
+      "id": "F18",
+      "screen": "more",
+      "viewport": "desktop",
+      "rule": "HUD-03",
+      "severity": "low",
+      "lenses": [
+        "hud"
+      ],
+      "title": "Footer key hints hug the bottom edge on desktop",
+      "detail": "The Esc Back / Move / Select footer sits about 24-28 px from the bottom of a 1080 px screen, under half the ~3% (58 px) margin; on a TV with overscan it would be cut. Title and Story menus share the same footer position.",
+      "fix": "Raise the footer bar so its bottom edge sits at least ~3% of the viewport width (about 56 px at 1920) above the bottom, e.g. bottom: max(3vw, 32px).",
+      "evidence": "more: 'Esc Back' control [54,1016,93,40] ends at 1056 (24 px gap); title: 'v7.249.0' / 'Select' text ends at 1052 (28 px); story-menu: 'Esc Back' ends at 1056.",
+      "box": [
+        54,
+        1016,
+        1812,
+        40
+      ]
+    },
+    {
+      "id": "F19",
+      "screen": "story-menu",
+      "viewport": "desktop",
+      "rule": "ONB-02",
+      "severity": "low",
+      "lenses": [
+        "first-time"
+      ],
+      "title": "The Story screen says nothing about what Begin leads to",
+      "detail": "The screen is a title and one Begin button; a newcomer doesn't know it is a short early build, whether it saves, or how long it takes, so they can't judge it against Boss Rush.",
+      "fix": "Add one line above Begin with what the player needs, e.g. \"An early slice of the story, about 15 minutes.\"",
+      "evidence": "\"Story\" and \"Begin\" only",
+      "box": [
+        64,
+        872,
+        440,
+        64
+      ]
+    },
+    {
+      "id": "F20",
+      "screen": "rush-lobby",
+      "viewport": "desktop",
+      "rule": "TYP-06",
+      "severity": "low",
+      "lenses": [
+        "hierarchy",
+        "rules"
+      ],
+      "title": "\"Boss Rush\" is read twice: page title and selected mode",
+      "detail": "The page title and the first, selected mode are the same words, so the top of the left column reads \"Boss Rush ... Boss Rush\". The repeat spends the second-loudest text on the screen on something the title already says. Same on phone.",
+      "fix": "Name the screen for what it is (the lobby or the party) or leave the title off and let the selected mode carry the name; keep the mode list as the one place that says Boss Rush or Weekly Run.",
+      "evidence": "Title \"Boss Rush\" 40 px at [96,49]; selected mode \"Boss Rush\" 28 px gold at [115,606]. · h1 'Boss Rush' [96,49,185,54] and mode row 'Boss Rush' [115,606,127,37] on one screen.",
+      "box": [
+        96,
+        49,
+        400,
+        600
+      ],
+      "alsoNoted": [
+        "rules: 'Boss Rush' appears as both the screen title and the selected mode"
+      ]
+    },
+    {
+      "id": "F21",
+      "screen": "rush-lobby",
+      "viewport": "desktop",
+      "rule": "HUD-02",
+      "severity": "low",
+      "lenses": [
+        "hud"
+      ],
+      "title": "Title, menu and footer shift 32 px between the More and Boss Rush screens",
+      "detail": "Every other menu anchors its title, list and Back hint at x=64, but the Boss Rush lobby moves them to x=96 and lifts the footer 14 px, so the fixed elements jump when moving between screens over the same 3D scene.",
+      "fix": "Use the same page inset (64 px sides, same footer bottom) for the lobby as for the title, More and Story screens.",
+      "evidence": "Title: more [64,51], rush-lobby [96,49]. Back control: more [54,1016], rush-lobby [86,1002]. Move/Select hint: more x=1692-1856 y=1027, rush-lobby x=1660-1824 y=1013.",
+      "box": [
+        86,
+        49,
+        1738,
+        993
+      ]
+    },
+    {
+      "id": "F22",
+      "screen": "rush-lobby",
+      "viewport": "desktop",
+      "rule": "COL-01",
+      "severity": "low",
+      "lenses": [
+        "accessibility",
+        "first-time",
+        "hierarchy",
+        "hud",
+        "rules"
+      ],
+      "title": "The ping readout drops below 4.5:1 over the bright sky and relies on a green square",
+      "detail": "The connection readout sits top-right over the sunlit sky with no backing, so at small size it fades where the clouds are bright. Its quality is shown by a green square that only differs by colour.",
+      "fix": "Put a dark plate behind the ping readout (as the footer hints have), and change the square's shape or add a word for poor connection (e.g. 'slow') so the state isn't carried by colour alone.",
+      "evidence": "contrast.md rush-lobby@desktop: '4 ms' at 13 px, box [1797,79,27,17], p50 7.04 but p10 3.36 against a need of 4.5 (warn). The status square to its left is a plain green square. · \"4 ms\" top right · contrast.md rush-lobby@desktop: \"4 ms\" [1797,79,27,17] 13 px, p50 7.04, p10 3.36 (warn). · '4 ms' [1797,79,27,17], 13 px; contrast p50 7.04, p10 3.36 (warn) in contrast.md; status square is green only. · '4 ms' [1797,79,27,17], 13 px: p10 contrast 3.36:1, needs 4.5:1.",
+      "box": [
+        1780,
+        79,
+        44,
+        17
+      ],
+      "alsoNoted": [
+        "first-time: Unlabelled \"4 ms\" in the corner",
+        "hierarchy: Ping readout sits on a bright pillar with no backing",
+        "hud: Connection readout is a tiny corner label that drops to 3.4:1 over the bright sky",
+        "rules: Ping readout fades into the bright sky"
+      ]
+    },
+    {
+      "id": "F23",
+      "screen": "rush-lobby",
+      "viewport": "desktop",
+      "rule": "TYP-02",
+      "severity": "low",
+      "lenses": [
+        "hierarchy",
+        "rules"
+      ],
+      "title": "Ten font sizes, several 1-2 px apart",
+      "detail": "The lobby uses ten sizes; the middle steps (20, 22, 22.5, 24) are too close to tell apart, so Abilities/More (22), Party (24) and the More sheet items (24) look like near-misses, not deliberate levels. The More sheet over it adds the same set.",
+      "fix": "Collapse to about four steps, e.g. 40 title, 28 mode names, 22 secondary items and section heads (Party at 22), 15 body/hints with 13 for small meta.",
+      "evidence": "contrast.md font sizes for rush-lobby@desktop: 12, 13, 15, 18, 20, 22, 22.5, 24, 28, 40. Abilities/More 22 px, Party 24 px, Start 20 px, mode names 28 px. · Visible sizes: 12, 13, 15, 18, 20, 22, 24, 28, 40 px; near pairs 12/13, 20/22, 22/24.",
+      "box": [
+        96,
+        600,
+        790,
+        345
+      ],
+      "alsoNoted": [
+        "rules: Nine font sizes on one screen, several 1-2 px apart"
+      ]
+    },
+    {
+      "id": "F24",
+      "screen": "rush-lobby",
+      "viewport": "desktop",
+      "rule": "TYP-01",
+      "severity": "low",
+      "lenses": [
+        "rules"
+      ],
+      "title": "Lowercase labels at 13 px: 'Leader', '1 / 16', ping and the footer hint words",
+      "detail": "At couch distance the party size, the Leader tag and the Move/Select hint words are hard to read; they are under 14 px and not short uppercase labels.",
+      "fix": "Raise these to 14-15 px (or make the short tags uppercase at 12-13 px with letter-spacing).",
+      "evidence": "contrast.md size warns: 'Leader' 13 px, '1 / 16' 13 px, '4 ms' 13 px, 'Move'/'Select' 13 px (also on title, More, Story; title's 'v7.249.0' 13 px).",
+      "box": [
+        840,
+        862,
+        44,
+        68
+      ]
+    },
+    {
+      "id": "F25",
+      "screen": "rush-lobby",
+      "viewport": "desktop",
+      "rule": "ONB-03",
+      "severity": "low",
+      "lenses": [
+        "first-time"
+      ],
+      "title": "\"Abilities\" before a run gives no hint what it does",
+      "detail": "A first-timer doesn't know whether Abilities is something to set up before pressing Start or just a list to read, so they hesitate or skip it.",
+      "fix": "Name it for what it does there (e.g. \"Ability list\" if it is a catalogue, or \"Choose abilities\" if it changes the run).",
+      "evidence": "\"Abilities\" between \"Start\" and \"More\"",
+      "box": [
+        96,
+        865,
+        400,
+        46
+      ]
+    },
+    {
+      "id": "F26",
+      "screen": "rush-lobby",
+      "viewport": "desktop",
+      "rule": "COL-03",
+      "severity": "low",
+      "lenses": [
+        "rules"
+      ],
+      "title": "The gold left bar and gold text mean focus, chosen mode, 'you' and 'Leader'",
+      "detail": "Gold is the interactive/focus colour on the title, but in the lobby the same gold bar marks the chosen mode and the player's own party row, and gold text labels the non-interactive 'Leader' tag, so players can't learn what gold means.",
+      "fix": "Reserve the gold bar for focus; mark the player's own row and the leader with a non-accent treatment (bold name, neutral tag colour).",
+      "evidence": "Title: focused 'Boss Rush' has the gold bar. Lobby: 'Boss Rush' mode row [96,600,400,50] gold bar (selection, not focus); 'Wanderer (you)' row at x 544 gold bar; 'Leader' [840,913,40,17] in rgb(217,181,107).",
+      "box": [
+        544,
+        898,
+        340,
+        46
+      ]
+    },
+    {
+      "id": "F27",
+      "screen": "rush-lobby",
+      "viewport": "desktop",
+      "rule": "TYP-01",
+      "severity": "low",
+      "lenses": [
+        "accessibility"
+      ],
+      "title": "Key hints, party count, 'Leader' and the version are 12-13 px at 1920x1080",
+      "detail": "The footer hints and small readouts are under the 14 px minimum. From sofa distance, 'Move', 'Select', 'Back', the party count and 'Leader' are hard to read.",
+      "fix": "Raise hint labels and small readouts to 14-15 px and key caps to 13-14 px (uppercase), keeping their colour.",
+      "evidence": "contrast.md: 'Move' and 'Select' 13 px, key caps 'Esc', 'Enter' and '↑ ↓' 12 px, '1 / 16' 13 px, 'Leader' 13 px, '4 ms' 13 px (8 size warnings on rush-lobby@desktop; 5 each on title, more and story-menu desktop; 'v7.249.0' 13 px on title). On phone, '1 / 16', 'Leader' and '1 ms' are also 13 px.",
+      "box": [
+        96,
+        1002,
+        1728,
+        40
+      ]
+    }
+  ]
+}

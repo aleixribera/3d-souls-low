@@ -204,7 +204,7 @@ Object.assign(Game, {
   titleLobby() {
     const L = typeof multiplayer !== 'undefined' ? multiplayer.lobby : { state: 'absent' }, n = L.players;
     const live = L.state === 'online' && n > 0, reachable = L.state === 'online';
-    const line = live ? `${n} playing online now${L.playing ? ` · ${L.playing}` : ' · in the lobby'}` : `Boss after boss until you fall, faster every fight. Every ${CONFIG.endless.crowned}th is Crowned.`;
+    const line = live ? `${n} playing online now${L.playing ? ` · ${L.playing}` : ' · in the lobby'}` : `Boss after boss until you fall, faster every fight. Every ${CONFIG.endless.crowned}th is a stronger, Crowned boss.`;
     return { line, lobbyState: live ? 'live' : reachable ? 'open' : L.state, reachable };
   },
   // A new answer from the lobby: rewrite Boss Rush's line in place (the screen and the selection stay).

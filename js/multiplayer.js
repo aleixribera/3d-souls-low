@@ -52,7 +52,7 @@ const multiplayer = (() => {
     <div class="lobby-more-rows"><button id="lobbyCollection" class="ui-row">Abilities</button><button id="lobbyMore" class="ui-row" aria-expanded="false" aria-controls="lobbyMoreSheet">More</button></div>
     </section><section class="lobby-party" aria-labelledby="lobbyPartyTitle">
     <div class="lobby-section-title"><h2 id="lobbyPartyTitle">Party</h2><span id="lobbyCount"></span></div>
-    <div id="lobbyPlayers" aria-label="Players"></div>
+    <div id="lobbyPlayers" aria-label="Players"></div><p id="lobbyInvite" class="lobby-hint" hidden>Friends who choose Boss Rush join you here.</p>
     <div class="lobby-party-actions"><button id="lobbyManage" class="ui-text-button" aria-expanded="false" aria-controls="lobbyPlayers" hidden>Manage party</button></div>
     <section id="lobbyBoard" aria-labelledby="lobbyBoardTitle" hidden><div class="lobby-section-title"><h2 id="lobbyBoardTitle">This week</h2><span id="lobbyBoardReset"></span></div>
     <h3 class="ui-label">Furthest</h3><ol id="lobbyBoardRuns" aria-label="Furthest runs this week"></ol>
@@ -77,7 +77,7 @@ const multiplayer = (() => {
     #publicLobby.hidden,#publicLobby [hidden]{display:none!important}#publicLobby *{box-sizing:border-box}
     #publicLobby .lobby-card{min-height:100%;display:grid;grid-template-columns:minmax(0,400px) minmax(0,340px) minmax(0,1fr);column-gap:48px;grid-template-rows:auto auto minmax(0,1fr) auto auto;
       grid-template-areas:"head head head" "status status status" ". . ." "setup party ." "foot foot foot";
-      padding:max(28px,5vh) max(16px,5vw) max(16px,3.5vh);animation:lobby-arrive .2s ease-out}
+      padding:max(28px,5vh) 64px max(16px,3.5vh);animation:lobby-arrive .2s ease-out}
     #publicLobby .lobby-layout{display:contents}
     #publicLobby .lobby-header{grid-area:head;display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:max(18px,3.5vh)}
     #publicLobby .lobby-connection{flex:none;display:inline-flex;align-items:center;gap:8px;font:var(--ui-size-hint)/1 var(--ui-text);color:var(--ui-muted);font-variant-numeric:tabular-nums}
@@ -901,6 +901,7 @@ const multiplayer = (() => {
     el('lobbyAlone').hidden = !connected || !!session || solo;   // the lobby answers: Boss Rush alone stays a quiet entry under More, off the title (VISION, 2026-11-21)
     el('lobbyWaiting').hidden = connected && self === leader || !connected;
     el('lobbyCount').textContent = connected ? `${roster.length} / ${capacity}` : '—';
+    el('lobbyInvite').hidden = !connected || solo || roster.length > 1;   // alone in the public lobby: how a friend joins (design audit 2026-12-03)
   }
   const weeklyChosen = () => el('lobbyAdventure').value === 'calling/' + C.weekly.id;
   // The weekly board (server/board.cjs): this week's furthest runs and fastest kills, by the party's names. The leader
@@ -939,7 +940,7 @@ const multiplayer = (() => {
     const value = el('lobbyAdventure').value;
     for (const button of el('lobbyModes').children) button.setAttribute('aria-pressed', String(button.dataset.mode === value));
     el('lobbyAdventureSummary').textContent = weeklyChosen() ? 'Boss Rush with this week\'s bosses, modifiers and abilities, the same for everyone.'
-      : `Boss after boss until everyone falls, faster every fight. Every ${CONFIG.endless.crowned}th is Crowned.`;
+      : `Boss after boss until everyone falls, faster every fight. Every ${CONFIG.endless.crowned}th is a stronger, Crowned boss.`;
   }
   // ---- the title screen's look at the lobby (v7.19.0) ------------------------------------------------------------
   // How many are inside and what they play, asked only while the title shows (CONFIG.titleLobby). A page with no lobby

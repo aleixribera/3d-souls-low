@@ -17,6 +17,8 @@ const lobbyScene = (() => {
     const L = CONFIG.VISUALS.lobbyScene;
     if (typeof multiplayer === 'undefined' || Game.player || Game.mode !== 'menu' || Game.loading > 0 || Game.manualClock
       || innerWidth < L.minWidth || document.hidden) return null;
+    const turn = document.getElementById('turnPhone');
+    if (turn && !turn.hidden) return null;   // a phone held upright is asked to turn (js/app-shell.js): nothing to draw behind it
     if (multiplayer.panelOpen) return 'rush';
     if (document.getElementById('menu').classList.contains('hidden')) return null;
     return TITLE.has(Game.screen) ? 'rush' : STORY.has(Game.screen) ? 'story' : null;

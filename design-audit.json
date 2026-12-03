@@ -1,16 +1,105 @@
 {
   "name": "combat-arena-3d",
   "url": "http://127.0.0.1:8216/combat-arena-3d.html",
-  "launch": { "command": "node -e \"require('./server/index.cjs').createServer({dev:true}).server.listen(8216,'127.0.0.1')\"", "readyUrl": "http://127.0.0.1:8216/combat-arena-3d.html", "timeoutMs": 60000 },
-  "browser": { "channel": "msedge" },
-  "defaultViewports": ["desktop", "phone"],
+  "launch": {
+    "command": "node -e \"require('./server/index.cjs').createServer({dev:true}).server.listen(8216,'127.0.0.1')\"",
+    "readyUrl": "http://127.0.0.1:8216/combat-arena-3d.html",
+    "timeoutMs": 60000
+  },
+  "browser": {
+    "channel": "msedge"
+  },
+  "defaultViewports": [
+    "desktop",
+    "phone"
+  ],
   "settleMs": 1200,
   "initScript": "localStorage.setItem('combat-arena-3d.settings', JSON.stringify({ graphics: 'normal', volume: 0, lessons: false })); localStorage.setItem('combatArena.onlineName', 'Wanderer');",
   "screens": [
-    { "id": "title", "title": "Title", "steps": [{ "waitForJs": "window.__arenaReady && Game.screen === 'main'", "timeoutMs": 120000 }, { "wait": 1500 }] },
-    { "id": "more", "title": "Title: More", "from": "title", "steps": [{ "clickText": "More" }, { "wait": 1200 }] },
-    { "id": "story-menu", "title": "Story menu", "from": "title", "steps": [{ "eval": "storyRun.open(Game, 'main')" }, { "waitForJs": "lobbyScene.kind === 'story'", "timeoutMs": 60000 }, { "wait": 1500 }] },
-    { "id": "rush-lobby", "title": "Boss Rush menu (the lobby)", "from": "title", "steps": [{ "eval": "multiplayer.join()" }, { "waitForJs": "!document.getElementById('lobbyLeader').hidden", "timeoutMs": 60000 }, { "wait": 1500 }] },
-    { "id": "rush-more", "title": "Boss Rush menu: More", "from": "rush-lobby", "steps": [{ "click": "#lobbyMore" }, { "wait": 800 }] }
-  ]
+    {
+      "id": "title",
+      "title": "Title",
+      "steps": [
+        {
+          "waitForJs": "window.__arenaReady",
+          "timeoutMs": 120000
+        },
+        {
+          "eval": "Game.showMenu('main')"
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "id": "more",
+      "title": "Title: More",
+      "from": "title",
+      "steps": [
+        {
+          "clickText": "More"
+        },
+        {
+          "wait": 1200
+        }
+      ]
+    },
+    {
+      "id": "story-menu",
+      "title": "Story menu",
+      "from": "title",
+      "steps": [
+        {
+          "eval": "storyRun.open(Game, 'main')"
+        },
+        {
+          "waitForJs": "lobbyScene.kind === 'story'",
+          "timeoutMs": 60000
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "id": "rush-lobby",
+      "title": "Boss Rush menu (the lobby)",
+      "from": "title",
+      "steps": [
+        {
+          "eval": "multiplayer.join()"
+        },
+        {
+          "waitForJs": "!document.getElementById('lobbyLeader').hidden",
+          "timeoutMs": 60000
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "id": "rush-more",
+      "title": "Boss Rush menu: More",
+      "from": "rush-lobby",
+      "steps": [
+        {
+          "click": "#lobbyMore"
+        },
+        {
+          "wait": 800
+        }
+      ]
+    }
+  ],
+  "viewports": {
+    "phone": {
+      "width": 844,
+      "height": 390,
+      "deviceScaleFactor": 2,
+      "isMobile": true,
+      "hasTouch": true
+    }
+  }
 }

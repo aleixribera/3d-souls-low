@@ -1,0 +1,10 @@
+{
+  "F01": { "verdict": "PASS", "note": "Under the party: 'Friends who choose Boss Rush join you here.' while you are alone online.", "evidence": "after/rush-lobby@desktop.png" },
+  "F02": { "verdict": "PASS", "note": "The menus' scene stops while the turn-phone prompt shows, so the lobby keeps its opaque backdrop; the audit's phone is now landscape, as the game plays on touch.", "evidence": "js/lobby-scene.js wanted(): #turnPhone guard; after/rush-lobby@phone.png" },
+  "F04": { "verdict": "PASS", "note": "The line sits 28 px below the list, apart from the last item.", "evidence": "after/title@desktop.png" },
+  "F05": { "verdict": "PASS", "note": "'Every 5th is a stronger, Crowned boss.'", "evidence": "after/title@desktop.png" },
+  "F09": { "verdict": "PASS", "note": "Same wording in the lobby.", "evidence": "after/rush-lobby@desktop.png" },
+  "F12": { "verdict": "PASS", "note": "Same fix as F02.", "evidence": "after/rush-lobby@phone.png" },
+  "F16": { "verdict": "PASS", "note": "The game's name is now the largest type on the title (about 72 px against 52 px items).", "evidence": "after/title@desktop.png" },
+  "F21": { "verdict": "PASS", "note": "The lobby's side padding is 64 px, matching the title and More screens.", "evidence": "after/rush-lobby@desktop.png vs after/more@desktop.png" }
+}

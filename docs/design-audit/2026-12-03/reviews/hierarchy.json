@@ -1,0 +1,93 @@
+{
+  "lens": "hierarchy",
+  "findings": [
+    {
+      "screen": "rush-lobby",
+      "viewport": "phone",
+      "rule": "COL-01",
+      "severity": "medium",
+      "title": "Ghosted \"Turn your phone\" text shows through the mode list",
+      "detail": "In portrait the lobby is usable, but the rotate overlay's icon and \"Turn your phone\" still show at low opacity across the Weekly Run row and the mode description, so two lines of text sit on top of each other where the player is choosing a mode. It may be the overlay caught while fading out, but the DOM sample also reports it as visible text in the same place. On title, more and story-menu the same overlay covers the whole screen, so portrait looks inconsistent from screen to screen.",
+      "evidence": "rush-lobby@phone.dom.json: \"Turn your phone\" 24 px at [83,465,224,27], overlapping \"Weekly Run\" [35,450,130,32]; the screenshot shows the phone icon over the Boss Rush row (~y 360-445) and the faint serif text across Weekly Run.",
+      "fix": "Remove the overlay from the layout (display:none, or visibility:hidden once its fade ends) wherever the screen supports portrait, so nothing is drawn over the menu.",
+      "box": [16, 360, 358, 135]
+    },
+    {
+      "screen": "title",
+      "viewport": "desktop",
+      "rule": "NEW",
+      "severity": "medium",
+      "title": "Description of the focused item sits under a different item",
+      "detail": "The line describing the focused item is placed under the last item in the list, not next to the item it describes. On the title, \"Boss after boss until you fall...\" describes Boss Rush (top) but sits 16 px under More and about 230 px from Boss Rush, so it reads as a description of More. Same on the title's More screen (\"Watch a fight, then learn the moves...\" describes Tutorial but sits under Changelog) and in the lobby (the Boss Rush description sits under Weekly Run). NEW idea: a focus description belongs to its item, or in a fixed slot visibly apart from the list.",
+      "evidence": "title@desktop: focused \"Boss Rush\" [85,620,236,71]; description [64,922,372,43] is 16 px below \"More\" [85,835,123,71]. more@desktop: focused \"Tutorial\" [80,696] vs description [64,962,413,20] under \"Changelog\" [80,904]. rush-lobby@desktop: description [112,713] directly under \"Weekly Run\" [115,658] while Boss Rush is selected.",
+      "fix": "Set the description apart from the list: add a 24-32 px gap and a hairline rule, or move it into a fixed panel to the right of the list, so it reads as \"about the focused item\" and not as the last item's caption.",
+      "box": [64, 835, 440, 130]
+    },
+    {
+      "screen": "rush-more",
+      "viewport": "phone",
+      "rule": "NEW",
+      "severity": "medium",
+      "title": "Dimmed Start button reads as the More sheet's footer",
+      "detail": "The More sheet ends exactly where the dimmed Start button begins, edge to edge and the same width, so the brown Start bar looks like the sheet's own confirm button. A player may tap it expecting it to belong to the sheet. NEW idea: a modal sheet keeps a visible gap from the controls behind it.",
+      "evidence": "Screenshot: the sheet spans y ~273-570 CSS px, x 16-374; Start control [16,567,358,64] starts at y 567, same x and width, with only the dim between them.",
+      "fix": "Dim the page behind the sheet more (Start to near-black like Abilities and More), or anchor the sheet so a clear gap of dimmed page shows above and below it (e.g. centre it vertically, or dock it to the bottom as a full sheet that covers Start).",
+      "box": [16, 273, 358, 358]
+    },
+    {
+      "screen": "rush-lobby",
+      "viewport": "phone",
+      "rule": "MENU-01",
+      "severity": "medium",
+      "title": "Party block comes before the mode choice and Start",
+      "detail": "On a phone the first thing under the title is the Party list (one row when alone), with an empty 210 px band above it; the mode choice and Start come after it. The eye lands on a list the player can't act on before it reaches the choice and the button that matter. On desktop the order is modes, Start, then Party.",
+      "evidence": "rush-lobby@phone.dom.json: title ends at y 63; \"Party\" [16,276], \"Wanderer (you)\" [32,334]; modes start at y 398, Start [16,567,358,64]. Nothing is drawn between y 63 and 276.",
+      "fix": "Order the phone column as on desktop: modes, description, Start, then Party under Abilities/More (or Party directly under Start), and drop the empty band so Start sits higher.",
+      "box": [16, 63, 358, 300]
+    },
+    {
+      "screen": "rush-lobby",
+      "viewport": "desktop",
+      "rule": "TYP-06",
+      "severity": "low",
+      "title": "\"Boss Rush\" is read twice: page title and selected mode",
+      "detail": "The page title and the first, selected mode are the same words, so the top of the left column reads \"Boss Rush ... Boss Rush\". The repeat spends the second-loudest text on the screen on something the title already says. Same on phone.",
+      "evidence": "Title \"Boss Rush\" 40 px at [96,49]; selected mode \"Boss Rush\" 28 px gold at [115,606].",
+      "fix": "Name the screen for what it is (the lobby or the party) or leave the title off and let the selected mode carry the name; keep the mode list as the one place that says Boss Rush or Weekly Run.",
+      "box": [96, 49, 400, 600]
+    },
+    {
+      "screen": "title",
+      "viewport": "desktop",
+      "rule": "TYP-02",
+      "severity": "low",
+      "title": "Game name is smaller than the menu items under it",
+      "detail": "The game's name is 48 px and the four menu items are 52 px, so the name reads as a header slightly quieter than the list, with sizes too close to read as a deliberate step. On phone both are 34 px.",
+      "evidence": "title@desktop.dom.json: \"Combat Arena 3D\" 48 px [64,50,391,64]; \"Boss Rush\"/\"Story\"/\"Practice\"/\"More\" 52 px. title@phone.dom.json: both 34 px.",
+      "fix": "Make a clear step: either the name clearly larger (64-72 px) or the items clearly smaller (36-40 px), so one is plainly the name and the other plainly the list.",
+      "box": [64, 50, 440, 856]
+    },
+    {
+      "screen": "rush-lobby",
+      "viewport": "desktop",
+      "rule": "TYP-02",
+      "severity": "low",
+      "title": "Ten font sizes, several 1-2 px apart",
+      "detail": "The lobby uses ten sizes; the middle steps (20, 22, 22.5, 24) are too close to tell apart, so Abilities/More (22), Party (24) and the More sheet items (24) look like near-misses, not deliberate levels. The More sheet over it adds the same set.",
+      "evidence": "contrast.md font sizes for rush-lobby@desktop: 12, 13, 15, 18, 20, 22, 22.5, 24, 28, 40. Abilities/More 22 px, Party 24 px, Start 20 px, mode names 28 px.",
+      "fix": "Collapse to about four steps, e.g. 40 title, 28 mode names, 22 secondary items and section heads (Party at 22), 15 body/hints with 13 for small meta.",
+      "box": [96, 600, 790, 345]
+    },
+    {
+      "screen": "rush-lobby",
+      "viewport": "desktop",
+      "rule": "COL-01",
+      "severity": "low",
+      "title": "Ping readout sits on a bright pillar with no backing",
+      "detail": "The \"4 ms\" readout sits alone in the top-right corner over the lit pillar capital and sky, where its worst-case background drops below the 4.5:1 it needs at 13 px.",
+      "evidence": "contrast.md rush-lobby@desktop: \"4 ms\" [1797,79,27,17] 13 px, p50 7.04, p10 3.36 (warn).",
+      "fix": "Give the ping the same dark scrim the left column has (a small backing plate or text shadow), or move it into the bottom hint bar.",
+      "box": [1778, 76, 50, 22]
+    }
+  ]
+}

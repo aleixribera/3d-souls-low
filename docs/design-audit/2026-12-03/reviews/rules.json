@@ -1,0 +1,152 @@
+{
+  "lens": "rules",
+  "findings": [
+    {
+      "screen": "rush-lobby",
+      "viewport": "desktop",
+      "rule": "MENU-04",
+      "severity": "medium",
+      "title": "Two items look selected at once: the Boss Rush mode row and the Start button",
+      "detail": "A keyboard or gamepad player sees the Boss Rush row lit (gold text, filled plate, gold left bar) and Start ringed in white at the same time, and can't tell at a glance which one Enter will act on.",
+      "evidence": "Boss Rush row [96,600,400,50]: text rgb(241,217,161) on a filled plate rgb(26,22,19) with a gold left bar; Start [96,781,400,64]: filled gold with a white focus ring. Two highlighted items in one shot.",
+      "fix": "Keep the gold bar and fill only for the focused row; mark the chosen mode with a quieter, different mark (a small tick or plain gold text without plate and bar) so only the focused control carries the focus treatment.",
+      "box": [92, 596, 408, 253]
+    },
+    {
+      "screen": "rush-lobby",
+      "viewport": "phone",
+      "rule": "MENU-03",
+      "severity": "medium",
+      "title": "Stacked touch targets have 0-2 px between them",
+      "detail": "On a phone the mode rows and the Abilities/More rows touch each other, so a thumb landing on the seam opens the wrong item.",
+      "evidence": "Boss Rush [16,398,358,44] and Weekly Run [16,444,358,44]: 2 px gap; Abilities [16,651,358,46] and More [16,697,358,46]: 0 px gap (rule: at least 8 px). Same pattern on desktop: lobby Abilities/More 0 px, title list 4 px, More list 4 px, Boss Rush More sheet 2 px.",
+      "fix": "Add at least 8 px of margin between neighbouring row buttons (e.g. gap: 8px on the list containers), keeping each row 44 px or taller.",
+      "box": [16, 398, 358, 345]
+    },
+    {
+      "screen": "rush-lobby",
+      "viewport": "phone",
+      "rule": "NEW",
+      "severity": "medium",
+      "title": "The 'Turn your phone' prompt shows through behind the mode list",
+      "detail": "In portrait the lobby renders, but a faded rotate icon and 'Turn your phone' sit over the Boss Rush and Weekly Run rows, muddying the mode names and telling the player to rotate on a screen that works upright.",
+      "evidence": "Screenshot: the phone icon and 'Turn your phone' (DOM [83,465,224,27], 24 px) are visible at low opacity across 'Boss Rush' and 'Weekly Run' (rows at y 398-488). Title, More and Story in the same viewport show the prompt opaque instead of the menu.",
+      "fix": "Hide the rotate overlay completely (display:none, not a partial fade) whenever the current screen supports portrait, and decide once whether portrait is supported so all menus agree.",
+      "box": [83, 360, 224, 132]
+    },
+    {
+      "screen": "title",
+      "viewport": "phone",
+      "rule": "NEW",
+      "severity": "low",
+      "title": "Portrait support differs by screen: title, More and Story are blocked, the Boss Rush lobby is not",
+      "detail": "A player holding the phone upright is told to turn it on the title, yet the Boss Rush lobby and its More sheet lay out fine in portrait, so the rule they learn doesn't hold.",
+      "evidence": "title@phone, more@phone, story-menu@phone: only 'Turn your phone' on black; rush-lobby@phone and rush-more@phone: full single-column menus at 390x844.",
+      "fix": "Either give title, More and Story the same portrait column layout the lobby already has, or block portrait on the lobby too.",
+      "box": [83, 360, 224, 132]
+    },
+    {
+      "screen": "rush-lobby",
+      "viewport": "desktop",
+      "rule": "COL-03",
+      "severity": "low",
+      "title": "The gold left bar and gold text mean focus, chosen mode, 'you' and 'Leader'",
+      "detail": "Gold is the interactive/focus colour on the title, but in the lobby the same gold bar marks the chosen mode and the player's own party row, and gold text labels the non-interactive 'Leader' tag, so players can't learn what gold means.",
+      "evidence": "Title: focused 'Boss Rush' has the gold bar. Lobby: 'Boss Rush' mode row [96,600,400,50] gold bar (selection, not focus); 'Wanderer (you)' row at x 544 gold bar; 'Leader' [840,913,40,17] in rgb(217,181,107).",
+      "fix": "Reserve the gold bar for focus; mark the player's own row and the leader with a non-accent treatment (bold name, neutral tag colour).",
+      "box": [544, 898, 340, 46]
+    },
+    {
+      "screen": "rush-lobby",
+      "viewport": "desktop",
+      "rule": "TYP-01",
+      "severity": "low",
+      "title": "Lowercase labels at 13 px: 'Leader', '1 / 16', ping and the footer hint words",
+      "detail": "At couch distance the party size, the Leader tag and the Move/Select hint words are hard to read; they are under 14 px and not short uppercase labels.",
+      "evidence": "contrast.md size warns: 'Leader' 13 px, '1 / 16' 13 px, '4 ms' 13 px, 'Move'/'Select' 13 px (also on title, More, Story; title's 'v7.249.0' 13 px).",
+      "fix": "Raise these to 14-15 px (or make the short tags uppercase at 12-13 px with letter-spacing).",
+      "box": [840, 862, 44, 68]
+    },
+    {
+      "screen": "rush-lobby",
+      "viewport": "desktop",
+      "rule": "TYP-02",
+      "severity": "low",
+      "title": "Nine font sizes on one screen, several 1-2 px apart",
+      "detail": "Abilities/More (22 px), Party (24 px) and the mode rows (28 px) sit close in size and face, so the hierarchy between heading, options and secondary actions blurs.",
+      "evidence": "Visible sizes: 12, 13, 15, 18, 20, 22, 24, 28, 40 px; near pairs 12/13, 20/22, 22/24.",
+      "fix": "Collapse to about four steps, e.g. 13 (hints), 15 (body/labels), 22 (rows and section headings), 40 (title).",
+      "box": [96, 600, 788, 357]
+    },
+    {
+      "screen": "rush-lobby",
+      "viewport": "desktop",
+      "rule": "COL-01",
+      "severity": "low",
+      "title": "Ping readout fades into the bright sky",
+      "detail": "The connection readout in the top right sits over the sunlit sky and pillar, so it is hard to read in the worst part of the scene.",
+      "evidence": "'4 ms' [1797,79,27,17], 13 px: p10 contrast 3.36:1, needs 4.5:1.",
+      "fix": "Put a dark backing plate or text shadow behind the readout, or move it onto the darker left/bottom band.",
+      "box": [1780, 79, 44, 17]
+    },
+    {
+      "screen": "title",
+      "viewport": "desktop",
+      "rule": "MENU-01",
+      "severity": "low",
+      "title": "No dominant action on the title: four equal 52 px entries",
+      "detail": "Every other menu answers 'what do I press' with a filled gold button, but the title's four entries are the same size and weight, with Boss Rush set apart only by a slightly warmer tint and a thin bar.",
+      "evidence": "Boss Rush, Story, Practice, More all 52 px Palatino; focused text rgb(241,217,161) vs rgb(207,200,182) for the others, plus a ~3 px gold bar.",
+      "fix": "Give the focused entry a stronger state (the outlined plate the More list uses, or a filled plate), or make Boss Rush visibly larger as the primary entry.",
+      "box": [64, 622, 440, 283]
+    },
+    {
+      "screen": "rush-lobby",
+      "viewport": "desktop",
+      "rule": "TYP-06",
+      "severity": "low",
+      "title": "'Boss Rush' appears as both the screen title and the selected mode",
+      "detail": "The heading and the first mode row say the same words, so the player reads it twice and can't tell whether the title changes with the mode.",
+      "evidence": "h1 'Boss Rush' [96,49,185,54] and mode row 'Boss Rush' [115,606,127,37] on one screen.",
+      "fix": "Title the screen by what it is (e.g. the lobby/party) or let the mode rows carry the name alone.",
+      "box": [96, 49, 400, 601]
+    },
+    {
+      "screen": "rush-lobby",
+      "viewport": "desktop",
+      "rule": "ONB-03",
+      "severity": "low",
+      "title": "'Crowned' is used without saying what it is",
+      "detail": "The mode description promises that every 5th boss is Crowned, but a new player has no way to learn what a Crowned boss does differently.",
+      "evidence": "'Boss after boss until everyone falls, faster every fight. Every 5th is Crowned.' [112,713,349,43]; same on the title.",
+      "fix": "Replace with plain words for the effect (e.g. 'Every 5th boss is stronger and drops a rarer ability') or say it in a few words the first time.",
+      "box": [112, 735, 349, 21]
+    }
+  ],
+  "coverage": {
+    "HUD-01": "n/a",
+    "HUD-02": "n/a",
+    "HUD-03": "n/a",
+    "HUD-04": "n/a",
+    "HUD-05": "n/a",
+    "MENU-01": "fail",
+    "MENU-02": "pass",
+    "MENU-03": "fail",
+    "MENU-04": "fail",
+    "TYP-01": "fail",
+    "TYP-02": "fail",
+    "TYP-03": "pass",
+    "TYP-04": "pass",
+    "TYP-05": "pass",
+    "TYP-06": "fail",
+    "COL-01": "fail",
+    "COL-02": "pass",
+    "COL-03": "fail",
+    "FB-01": "pass",
+    "FB-02": "n/a",
+    "FB-03": "n/a",
+    "ONB-01": "pass",
+    "ONB-02": "n/a",
+    "ONB-03": "fail"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "lens": "accessibility",
+  "findings": [
+    {
+      "screen": "rush-lobby",
+      "viewport": "phone",
+      "rule": "COL-01",
+      "severity": "high",
+      "title": "The 'Turn your phone' prompt shows through the lobby on top of the mode list",
+      "detail": "On a portrait phone the lobby is drawn, but a faded copy of the rotate prompt (phone icon, arrow and 'Turn your phone') sits over the Boss Rush and Weekly Run rows. The ghost text runs through 'Weekly Run', so the mode names are harder to read and the player can't tell whether to rotate or carry on.",
+      "evidence": "rush-lobby@phone.png: 'Turn your phone' (24 px, DOM box [83,465,224,27]) overlaps 'Weekly Run' ([35,450,130,32]); the phone icon (about [160,360,53,85] CSS px) overlaps the 'Boss Rush' row ([16,398,358,44]). The same text node is in rush-more@phone.dom.json.",
+      "fix": "Hide the orientation prompt completely (display:none or visibility:hidden, not just low opacity) on every screen that has a portrait layout, or give it an opaque full-screen backing whenever it shows.",
+      "box": [16, 360, 358, 135]
+    },
+    {
+      "screen": "title",
+      "viewport": "phone",
+      "rule": "NEW",
+      "severity": "medium",
+      "title": "In portrait, the title, More and Story menus are hidden but the Boss Rush lobby isn't",
+      "detail": "A player holding the phone upright sees only 'Turn your phone' on the title, More and Story screens. The Boss Rush lobby, though, has a full portrait layout. Anyone with rotation lock on is stuck at the first screen, even though the lobby shows that the menus can work in portrait.",
+      "evidence": "title@phone.png, more@phone.png and story-menu@phone.png show only the rotate prompt on black (#050508-ish), while the DOM still lists the menu buttons (title: Boss Rush/Story/Practice/More, each 350x52). The contrast check reads 'Begin' on story-menu@phone at p50 1.09 (declared 9.5) because the prompt covers it. rush-lobby@phone.png shows a working portrait lobby.",
+      "fix": "Either give the title, More and Story menus the same portrait layout as the lobby and ask for landscape only when a fight loads, or require landscape everywhere, lobby included, so the rule is the same on every screen.",
+      "box": [0, 0, 390, 844]
+    },
+    {
+      "screen": "rush-more",
+      "viewport": "phone",
+      "rule": "MENU-04",
+      "severity": "medium",
+      "title": "The dimmed Start button looks like the More sheet's own footer button",
+      "detail": "On phone the More sheet ends exactly where the lobby's Start button begins. The dimmed Start reads as the sheet's primary button, but it sits behind the scrim, has very low text contrast and isn't the action this sheet offers.",
+      "evidence": "rush-more@phone.png: the sheet border ends at about y 570 CSS px and Start's box starts at [16,567,358,64], at the same width as the sheet. Contrast for 'Start' (20 px) is p50 1.77 against a need of 4.5 (declared 9.5).",
+      "fix": "Leave a clear gap between the sheet and the dimmed lobby controls (for example, anchor the sheet to the bottom over Start, or centre it with a margin), and make the sheet's width visibly different from the buttons behind it.",
+      "box": [16, 567, 358, 64]
+    },
+    {
+      "screen": "rush-lobby",
+      "viewport": "desktop",
+      "rule": "MENU-04",
+      "severity": "medium",
+      "title": "Two items look highlighted: the selected mode reuses the title's focus marker",
+      "detail": "On the title, the gold left bar means 'focused'. In the lobby, the same gold bar and tinted row mark the selected mode (Boss Rush), while keyboard focus is actually on Start, which has a white ring. A keyboard or gamepad player coming from the title sees two highlighted items and has to work out which one Enter will press. The party row 'Wanderer (you)' carries the same gold bar too.",
+      "evidence": "rush-lobby@desktop.png: 'Boss Rush' row [96,600,400,50] has a gold 3 px left bar, a tinted fill and gold text (rgb 241,217,161). 'Start' [96,781,400,64] has a white focus ring. On title@desktop.png, focus on 'Boss Rush' is the same gold bar and gold text. The party row [544,898,340,46] also has a gold left bar.",
+      "fix": "Use a separate mark for 'selected' (for example a check or a filled radio dot beside the mode name) and keep the gold bar plus outline for focus only. Drop the gold bar from the party row or use a non-focus mark there.",
+      "box": [96, 600, 400, 245]
+    },
+    {
+      "screen": "title",
+      "viewport": "desktop",
+      "rule": "MENU-04",
+      "severity": "low",
+      "title": "The title's focus marker is much weaker than on every other menu",
+      "detail": "On the title, the focused item is marked only by a thin gold bar and a slightly warmer text colour. The More screen uses a full outlined box and Start uses a white ring. From the couch with a gamepad, the title's focus is the easiest to lose.",
+      "evidence": "title@desktop.png: focused 'Boss Rush' has a ~3 px bar at x 64. Its text is rgb(241,217,161) against rgb(207,200,182) for the other items, both 48 px. more@desktop.png marks focus with a 440x48 outlined, filled box around 'Tutorial'.",
+      "fix": "Use the same focus treatment as the More screen (an outlined, tinted row) on the title menu, or at least a tinted row behind the focused item.",
+      "box": [64, 622, 300, 68]
+    },
+    {
+      "screen": "rush-lobby",
+      "viewport": "desktop",
+      "rule": "COL-01",
+      "severity": "low",
+      "title": "The ping readout drops below 4.5:1 over the bright sky and relies on a green square",
+      "detail": "The connection readout sits top-right over the sunlit sky with no backing, so at small size it fades where the clouds are bright. Its quality is shown by a green square that only differs by colour.",
+      "evidence": "contrast.md rush-lobby@desktop: '4 ms' at 13 px, box [1797,79,27,17], p50 7.04 but p10 3.36 against a need of 4.5 (warn). The status square to its left is a plain green square.",
+      "fix": "Put a dark plate behind the ping readout (as the footer hints have), and change the square's shape or add a word for poor connection (e.g. 'slow') so the state isn't carried by colour alone.",
+      "box": [1780, 79, 44, 17]
+    },
+    {
+      "screen": "rush-lobby",
+      "viewport": "desktop",
+      "rule": "TYP-01",
+      "severity": "low",
+      "title": "Key hints, party count, 'Leader' and the version are 12-13 px at 1920x1080",
+      "detail": "The footer hints and small readouts are under the 14 px minimum. From sofa distance, 'Move', 'Select', 'Back', the party count and 'Leader' are hard to read.",
+      "evidence": "contrast.md: 'Move' and 'Select' 13 px, key caps 'Esc', 'Enter' and '↑ ↓' 12 px, '1 / 16' 13 px, 'Leader' 13 px, '4 ms' 13 px (8 size warnings on rush-lobby@desktop; 5 each on title, more and story-menu desktop; 'v7.249.0' 13 px on title). On phone, '1 / 16', 'Leader' and '1 ms' are also 13 px.",
+      "fix": "Raise hint labels and small readouts to 14-15 px and key caps to 13-14 px (uppercase), keeping their colour.",
+      "box": [96, 1002, 1728, 40]
+    }
+  ]
+}
