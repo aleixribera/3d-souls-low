@@ -6,6 +6,7 @@
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.243.0', title: 'You stand out', text: 'Boss Rush: your wanderer wears a bright blue cape and hood and is drawn a little bigger, so you can find yourself in a fight; each kind of blow now lands with its own cut: slashes, overhead smashes, thrusts and spins.' },
   { version: 'v7.242.0', title: 'Fewer walls on the road', text: 'Story: two crowd fights that downed new players far too often lose a foe: the Tower\'s courtyard a lancer, Ember Root\'s grafting hollow a Rootbound.' },
   { version: 'v7.241.0', title: 'A fairer bell', text: 'The Bell Warden\'s Bronze Sweep hits a little softer, so his opening no longer ends a fight in seconds; in Boss Rush he has a little more health, so his fight lasts about as long as the others.' },
   { version: 'v7.240.0', title: 'Long runs end fairly', text: 'With a strong set of abilities, bosses past fight 25 hit a little harder each fight, while earlier fights hit a little softer than before.' },
