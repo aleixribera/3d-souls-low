@@ -43,6 +43,8 @@ run's blessings, Weekly and summons lines, the eyebrow labels, the run intro and
 - Flaky: `abilities` Node check (`tests/abilities.cjs:572`, run 43632565109); `lobby-polish-browser` preset switch.
 
 ## Story
+- Open (pass 248, S4 crew, re-checks spent): the Roof Rat's sling doesn't read at the game's camera in his wind-up (a
+  thin dark figure, hand up). Try: a long bright cord whirled in a wide arc beside him, the pouch glowing with the coal.
 - Open (pass 247, S4 Gull Rock, re-checks spent): the cliff path doglegs 75 degrees but still reads as a walled chute:
   the kit draws a flight's wall tops as stacked steps and its inland side as a plain wall; wants a rock-face `wall` side.
 - Cut (pass 239): S4b's Bell Warden as the Hushfall monk, two passes (236, 239), judges round 4: look 0/3, weapon 1/3,
