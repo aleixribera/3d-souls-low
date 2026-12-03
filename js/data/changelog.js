@@ -6,6 +6,7 @@
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.287.0', title: 'The King\'s Blade, the navy\'s finest', text: 'The King\'s Blade is redrawn as the navy\'s finest swordsman of Frostgate: a blue officer\'s coat, gold epaulettes, a bicorne, a round blue shield, and your size. His attacks keep their timing but now break the ice into rime and snow, and past half the frost grows over his shield.' },
   { version: 'v7.286.0', title: 'The menus no longer stall', text: 'The menu\'s 3D scene is built once, a little at a time, so opening Story, going Back and opening the lobby answer at once; hovering menu options no longer shifts the menu; the menu\'s daylight is less washed out.' },
   { version: 'v7.285.0', title: 'Corvel, redrawn', text: 'Corvel is a new place: a harbour town round a burning bay, walked once round its rim from the slip to Brann\'s wharf, with two places to save and the camera fitted to each fight.' },
   { version: 'v7.284.0', title: 'Big Bertil, the Gaoler', text: 'The Giant Skeleton is now Big Bertil, Hook Rock\'s gentle giant gaoler: a giant iron key for a club, his prisoners in a birdcage on his hand, and a lamp on his cap that lights at half his strength. His moves keep their timing under new names. The boss bar now sits on a dark plate, so no boss up close hides it.' },
