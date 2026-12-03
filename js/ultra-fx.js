@@ -317,7 +317,7 @@ void main() {
   const ribbons = Array.from({ length: T.max }, () => makeRibbon()), ribbonOf = new Map(); let ribbonClock = 0;
   const smears = Array.from({ length: T.smear.max }, () => makeRibbon(true)), smearOf = new Map();
   function trailColor(b) {
-    if (b instanceof Player) return (hooks.playerTrail && hooks.playerTrail(b)) || [T.player, T.playerBoost];
+    if (b instanceof Player) return (hooks.playerTrail && hooks.playerTrail(b)) || [b.attack && (b.attack.feel === 'heavy' || b.attack.charge) ? T.playerHeavy : T.player, T.playerBoost];
     const a = b.attack, own = hooks.trail && hooks.trail(b);
     if (a && a.rollOnly) return [T.rollOnly, T.enemyBoost * 1.2];
     if (own) return own;

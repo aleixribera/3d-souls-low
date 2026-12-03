@@ -190,6 +190,7 @@ const counterFx = (() => {
   return {
     attach() { make(); Game.renderHooks.push(render); visuals.hooks.clear.push(clear); },
     clear,
+    textures() { textures(); return { line: LINE, arc: ARC }; },   // js/hit-marks.js draws with them
     get lastCut() { return last; },
     // tests: what shows now
     get state() { return { dim, cuts: cuts.filter(c => c.age !== Infinity).map(c => ({ kind: c.kind, age: c.age, open: c.age >= c.open, w: c.s.scale.y })),

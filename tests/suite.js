@@ -5226,6 +5226,25 @@
     expect.ok(Math.abs(after - fight.hip) < 0.05, `a light's recovery ends in the stance, not upright (${after.toFixed(2)} vs ${fight.hip.toFixed(2)} m)`);
     delete e.update;
   });
+  test('Player look: each blow lands its own way, a mirrored slash for the backhand, an overhead smashes down; the body is drawn bigger than it is (pass 202)', () => {
+    Game.startFight('hollow'); Game.loading = 0; sim.begin();
+    const p = Game.player, e = Game.enemies[0], seen = [];
+    e.update = function () {}; e.maxHp = e.hp = 1e6; e.x = e.px = p.x; e.z = e.pz = p.z + 1.6; p.yaw = 0;
+    expect.ok(Math.abs(p.rig.root.scale.y - PLAYER_DEF.look.drawScale * (p.rig.fit || 1)) < 1e-6 && Math.abs(p.height - BODY_HEIGHT * PLAYER_DEF.look.scale) < 1e-6,
+      `drawn at ${p.rig.root.scale.y.toFixed(2)}x, the body the fight knows unchanged (${p.height.toFixed(2)} m)`);
+    const landed = () => { const n = seen.length; return sim.until(() => hitMarks.state.length > n && (seen.push(hitMarks.state[hitMarks.state.length - 1]), true), 1.5) >= 0; };
+    hitMarks.clear(); sim.press('light'); expect.ok(landed(), 'the first light lands a mark');
+    sim.press('light'); for (let i = 0; i < 90 && !(p.attack && p.attack.id === 'light2' && hitMarks.state.some(m => m.rot < 0)); i++) { sim.step(1, 1); Game.render(1, STEP); }
+    const one = seen[0], two = hitMarks.state.find(m => m.rot < 0);
+    expect.ok(one && one.kind === 'slash' && one.rot > 0 && two && two.kind === 'slash' && !two.heavy,
+      `the diagonal and the backhand cut opposite ways (${JSON.stringify(one)}, ${JSON.stringify(two)})`);
+    sim.until(() => p.isFree(), 3); sim.step(30, 1); hitMarks.clear();
+    p.yaw = 0; e.x = e.px = p.x; e.z = e.pz = p.z + 1.6;   // the lunges carried the player on: the foe in reach again
+    sim.press('heavy'); for (let i = 0; i < 120 && !hitMarks.state.length; i++) { sim.step(1, 1); Game.render(1, STEP); }
+    const h = hitMarks.state[0];
+    expect.ok(h && h.kind === 'smash' && h.heavy && Math.abs(h.rot - Math.PI / 2) < 0.3, `a heavy overhead smashes straight down, in gold (${JSON.stringify(h)})`);
+    delete e.update;
+  });
   test('Momentum: an attack from a run carries its speed, the light string steers and lets go into the run (pass 94)', () => {
     Game.startFight('hollow'); Game.loading = 0; sim.begin(); sim.clearEnemies(); sim.step(10);   // the open arena: room to run
     const p = Game.player, speed = () => Math.hypot(p.vx, p.vz);

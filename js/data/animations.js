@@ -123,6 +123,15 @@ const ANIM_SETTINGS = {
   // peak darkness, in and out s) while it lasts; the foe shows an open mark at its chest (`mark`: size m, s); the blade
   // leaves a trail (`trail`: colour, brightness, how much longer it lasts than a swing's). The counter's cut: a thin line
   // across the foe (`cut`: length m, width m thin and opened, s it shows after opening), sparks as it opens.
+  // Each blow lands its own way (pass 202, PLAN R1, js/hit-marks.js): a light blow's mark and a heavy's (`length` m,
+  // `width` m, shown `show` s, `boost` bright, `sparks` thrown), drawn in over `draw` s; an overhead throws `dust.puffs`
+  // round the feet over `dust.radius` m, and a heavy one leaves a scorch `dust.scorch` m wide. Player attacks only.
+  hitMarks: {
+    light: { color: 0xe6f2ff, length: 1.6, width: 0.045, show: 0.2, boost: 1.6, sparks: 16 },
+    heavy: { color: 0xffbe5a, length: 2.5, width: 0.08, show: 0.32, boost: 1.9, sparks: 34 },
+    draw: 0.04, dust: { puffs: 10, radius: 1.1, scorch: 2.2 },
+    flatBelow: 0.04, flatTilt: 0.12,   // a thrust whose path spans less than that much of the screen's width is drawn at flatTilt rad
+  },
   counterFx: {
     dim: { peak: 0.8, in: 0.1, out: 0.3 },
     mark: { size: 1.5, time: 0.5, color: 0xe8f4ff },

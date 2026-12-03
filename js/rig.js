@@ -20,7 +20,7 @@ const POLE_R = new THREE.Vector3(-0.55, -1, -0.35).normalize();
 const quarterTurn = t => t > Math.PI / 2 ? t - Math.PI : t < -Math.PI / 2 ? t + Math.PI : t;   // a fist holds a haft either way round
 const Y_AXIS = new THREE.Vector3(0, 1, 0);
 class Rig {
-  constructor({ scale, bulk, color, weapon, weaponColor, offhand, visual, model, variant }) {
+  constructor({ scale, bulk, drawScale = 1, color, weapon, weaponColor, offhand, visual, model, variant }) {
     this.fit = 1; this.alphaK = 1;
     if (model) buildModelRig(this, model, variant);   // a character with a model definition (js/data/models.js)
     else {
@@ -66,6 +66,7 @@ class Rig {
       O.build((geo, m, x, y, z) => part(this.armL, geo, m, x, y, z), mat);
     }
     }
+    scale *= drawScale;   // drawn bigger than the body the simulation knows (the player, pass 202): drawing only
     this.root.scale.set(scale * bulk, scale * this.fit, scale * bulk);
     this.shadow = new THREE.Mesh(shadowGeo, new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.45, depthWrite: false }));
     this.shadow.rotation.x = -Math.PI / 2;

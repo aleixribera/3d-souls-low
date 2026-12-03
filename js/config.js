@@ -1352,7 +1352,8 @@ const CONFIG = {
                 smear: { color: 0x9aa0a8, opacity: 0.85, life: 0.07, max: 5 },
                 // (pass 187, PLAN Now 5: 5 of 5 judges saw no smear or trail on the player's blows) the player's ribbon lasts
                 // `playerLife` s, and each blow drags a smear over that share of the blade (`playerSmear`, from the tip)
-                playerLife: 0.26, playerSmear: 0.7 },
+                playerLife: 0.26, playerSmear: 0.7,
+                playerHeavy: 0xffc878 },   // (pass 202) a heavy blow's ribbon, warm: each hit lands its own way
       trailColors: { varn: 0xff7a3a },
       // Boss auras: motes per second round a living boss, in its colour (`auraColors` by enemy id, else `aura`); a burning
       // (`ignite`) phase adds rising embers. `stepDust`: big bodies (scale >= `from`) kick dust as they move fast.

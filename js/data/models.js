@@ -125,6 +125,8 @@ MODEL_DEFS.hollowSoldier = {
 
 // The player: a worn wanderer, not a hero. Practical layers (cloth, leather jerkin, a mail skirt, one steel pauldron),
 // a hood, a long cape that reacts to movement, a round shield slung on the back, and one faded-red scarf as the accent.
+// Pass 202 (PLAN R1, the judges: "a small brown cloaked blob" at the game's camera): hood and cape a bold cobalt, the
+// scarf bright red and the shield's face pale, so the figure reads against the warm arenas from the camera's distance.
 // The back view matters most: hood, cape and the round shield make the silhouette from behind.
 // v7.21: built in Blender (tools/blender/wanderer.py, packed into js/baked/wanderer.js), one rigid piece per bone named
 // <bone>__<material slot>[.n]: a deep hood and shoulder mantle, the wound scarf drawn over the face, a quilted gambeson
@@ -146,15 +148,15 @@ MODEL_DEFS.wanderer = {
   materials: {
     skin: { tex: 'paleSkin', tint: 0x8f867a, decay: 0.4, size: 512 },
     cloth: { tex: 'rottenCloth', tint: 0x6a6252, decay: 0.45, size: 512 },
-    hood: { tex: 'rottenCloth', tint: 0x4e5240, decay: 0.55, double: true },
-    cape: { tex: 'rottenCloth', tint: 0x5a5444, decay: 0.55, size: 512, double: true },
-    capeHem: { tex: 'tatteredFabric', tint: 0x5a5444, decay: 0.6, size: 512, double: true },
+    hood: { tex: 'archerCanvas', tint: 0x2a56d0, decay: 0.4, double: true },
+    cape: { tex: 'archerCanvas', tint: 0x2a56d0, decay: 0.4, size: 512, double: true },
+    capeHem: { tex: 'tatteredFabric', tint: 0x2448b8, decay: 0.5, size: 512, double: true },
     leather: { tex: 'crackedLeather', tint: 0x5e6860, decay: 0.5, size: 512 },
     mail: { tex: 'dentedSteel', tint: 0x6c7078, decay: 0.7 },
     iron: { tex: 'dentedSteel', tint: 0x8a8e94, decay: 0.55 },
-    wood: { tex: 'barkMoss', tint: 0x7a6a58, decay: 0.15 },
+    wood: { tex: 'oathLinen', tint: 0xf0dcb0, decay: 0.2 },
     blade: { tex: 'dentedSteel', tint: 0xa0a4aa, decay: 0.4, size: 512 },
-    scarf: { tex: 'rottenCloth', tint: 0xc03a2a, decay: 0.45, double: true },
+    scarf: { tex: 'archerCanvas', tint: 0xe8301e, decay: 0.35, double: true },
     coat: { tex: 'rottenCloth', tint: 0x5c5646, decay: 0.5, size: 512, double: true },
     strap: { tex: 'crackedLeather', tint: 0x3e3428, decay: 0.55 },
   },

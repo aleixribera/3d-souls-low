@@ -318,7 +318,7 @@ const guardFx2 = (() => {
         else {   // pressed: an ash copy where its holder stood, in its pose
           const h = q || free(husks);
           Object.assign(h, { holder: d.holder, age: 0, life: d.v && d.v.time || 3, x: d.x, y: d.y, z: d.z, end: -1, ember: 0, draw: 0 });
-          if (!(b && b.rig && copyPose(b.rig, h.rig))) { h.rig.root.quaternion.identity(); h.rig.root.scale.setScalar(1); }
+          if (!(b && b.rig && copyPose(b.rig, h.rig))) { h.rig.root.quaternion.identity(); h.rig.root.scale.setScalar(PLAYER_DEF.look.drawScale || 1); }
           h.rig.root.position.set(d.x, d.y, d.z);
           if (Number.isFinite(d.yaw)) h.rig.root.rotation.set(0, d.yaw, 0);
           h.mat.opacity = 0; h.rig.root.visible = true;

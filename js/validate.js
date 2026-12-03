@@ -75,6 +75,9 @@ function validateData({ visual = true } = {}) {
       && Cg.flare >= 0 && Cg.flare <= 4 && num(Cg.flareTime),
       'ANIM_SETTINGS.counterGlow: a colour and a bone colour, emissive (above 0, at most 4), min (0 to 1), glint (0 to 1), flare (0 to 4) and flareTime (s).');
     const Cf = A.counterFx, hex = c => Number.isInteger(c) && c >= 0 && c <= 0xffffff, pos = v => typeof v === 'number' && v > 0 && v < 20;
+    const Hm = A.hitMarks, hmOk = P => P && hex(P.color) && pos(P.length) && pos(P.width) && P.show > 0 && P.show < 1 && pos(P.boost) && Number.isInteger(P.sparks) && P.sparks >= 0;
+    need(Hm && hmOk(Hm.light) && hmOk(Hm.heavy) && Hm.draw > 0 && Hm.draw < Hm.light.show && Hm.dust && Number.isInteger(Hm.dust.puffs) && pos(Hm.dust.radius) && pos(Hm.dust.scorch) && Hm.flatBelow >= 0 && Hm.flatBelow < 1 && Math.abs(Hm.flatTilt) < 1.6,
+      'ANIM_SETTINGS.hitMarks: light and heavy (colour, length and width m, show under 1 s, boost, a whole count of sparks), draw (s, shorter than a light\'s show) dust (puffs, radius m, scorch m), flatBelow (0 to 1) and flatTilt (rad).');
     need(Cf && Cf.dim && Cf.dim.peak >= 0 && Cf.dim.peak <= 0.8 && num(Cf.dim.in) && num(Cf.dim.out) && Cf.mark && pos(Cf.mark.size) && num(Cf.mark.time) && hex(Cf.mark.color)
       && Cf.trail && hex(Cf.trail.color) && pos(Cf.trail.boost) && Cf.trail.life >= 1 && Cf.trail.life < 6 && Cf.cut && pos(Cf.cut.length) && num(Cf.cut.thin) && Cf.cut.wide > Cf.cut.thin
       && num(Cf.cut.show) && hex(Cf.cut.color) && Number.isInteger(Cf.cut.sparks) && Number.isInteger(Cf.cut.arcSparks) && Number.isFinite(Cf.cut.tilt)
@@ -571,6 +574,8 @@ function validateData({ visual = true } = {}) {
     if ('flashStep' in a) { const F = a.flashStep; need(F && [F.past, F.min, F.max, F.range, F.cone, F.brake, F.exit].every(v => num(v) && v >= 0) && F.min > 0 && F.max >= F.min && F.max <= 9 && a.hits.length === 1 && num(a.hits[0].active) && a.hits[0].active > 0
       && F.max / a.hits[0].active * CONFIG.step < PLAYER_DEF.radius + CONFIG.height.railThickness,
       `${tag}: flashStep needs past, min <= max (at most 9 m), range, cone, brake (m/s^2) and exit (m/s), on a one-hit attack whose active phase covers max in steps shorter than the body's radius and a rail (no tunnelling through walls).`); }
+    if ('mark' in a) need(a.mark && ['slash', 'smash', 'pierce', 'arc'].includes(a.mark.kind) && (a.mark.tilt === undefined || (Number.isFinite(a.mark.tilt) && Math.abs(a.mark.tilt) <= Math.PI)),
+      `${tag}: mark needs kind ('slash', 'smash', 'pierce' or 'arc') and an optional tilt (rad, at most pi either way).`);
     if ('cut' in a) need(a.cut && ['line', 'arc'].includes(a.cut.kind) && num(a.cut.open) && a.cut.open >= 0 && a.cut.open < 1, `${tag}: cut needs kind ('line' or 'arc') and open (0 to 1 s).`);
     // Optional mechanics (enemy attacks): roll-only, gap-closing dash, tracking.
     if ('rollOnly' in a) need(typeof a.rollOnly === 'boolean', `${tag}: rollOnly must be true or false.`);
@@ -952,6 +957,8 @@ function validateData({ visual = true } = {}) {
     if ('edge' in W) need(W.edge && tri3(W.edge.size) && tri3(W.edge.at), `Weapon "${id}": edge needs size [w, h, d] and at [x, y, z].`);
   }
   if (PLAYER_DEF.look.model) need(PLAYER_DEF.look.model in MODEL_DEFS, `Player: unknown model "${PLAYER_DEF.look.model}".`);
+  need(PLAYER_DEF.look.drawScale === undefined || (Number.isFinite(PLAYER_DEF.look.drawScale) && PLAYER_DEF.look.drawScale >= 0.8 && PLAYER_DEF.look.drawScale <= 1.4),
+    'Player: look.drawScale (drawing only) must be a number from 0.8 to 1.4.');
   need(PLAYER_DEF.look.weapon in WEAPONS, `Player: unknown weapon "${PLAYER_DEF.look.weapon}".`);
   need(typeof ARENA.fullTracking === 'boolean' && typeof BOSS_BATTLE_ARENA.fullTracking === 'boolean', 'Arena: fullTracking must be true or false.');
   // Levels
