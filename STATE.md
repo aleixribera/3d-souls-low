@@ -77,7 +77,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 ## Broken
 
 - CI green (pass 258, v7.278.0).
-- Not in CI: `lobby-polish-browser` (flaky), `experience-browser` (320x568). Flaky once: `revive` (164), `rush-alone-browser` (v7.283.0).
+- Not in CI: `lobby-polish-browser` (flaky), `experience-browser` (320x568). Flaky once: `revive` (164). Both Rush smoke flakes hardened (271).
 
 ## Needs Aleix
 
