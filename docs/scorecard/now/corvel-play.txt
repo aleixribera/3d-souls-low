@@ -1,11 +1,11 @@
-cv-quay: won by the bot in 22 s, 48 fps median, 18 at the 95th percentile
-cv-market: won by the bot in 21 s, 29 fps median, 7 at the 95th percentile
-cv-rope: won by the bot in 15 s, 24 fps median, 9 at the 95th percentile
-cv-ambush: SETTLED by script in 91 s, 69 fps median, 35 at the 95th percentile
-cv-well: won by the bot in 34 s, 36 fps median, 12 at the 95th percentile
-cv-church: won by the bot in 95 s, 48 fps median, 18 at the 95th percentile
-cv-loot: won by the bot in 16 s, 65 fps median, 30 at the 95th percentile
-cv-cutting: won by the bot in 14 s, 71 fps median, 29 at the 95th percentile
-cv-captain: won by the bot in 153 s, 72 fps median, 48 at the 95th percentile
-deaths 4
-result C 427 s 530 damage
+cv-quay: won by the bot in 25 s, 72 fps median, 70 at the 95th percentile
+cv-market: won by the bot in 44 s, 141 fps median, 71 at the 95th percentile
+cv-rope: won by the bot in 36 s, 143 fps median, 71 at the 95th percentile
+cv-ambush: SETTLED by script in 90 s, 143 fps median, 71 at the 95th percentile
+cv-well: won by the bot in 16 s, 72 fps median, 71 at the 95th percentile
+cv-church: won by the bot in 79 s, 72 fps median, 71 at the 95th percentile
+cv-loot: won by the bot in 28 s, 135 fps median, 71 at the 95th percentile
+cv-cutting: won by the bot in 15 s, 72 fps median, 70 at the 95th percentile
+cv-captain: SETTLED by script in 300 s, 143 fps median, 71 at the 95th percentile
+deaths 6
+result C 633 s 898 damage

@@ -44,11 +44,13 @@ const CORVEL = (() => {
     surface: { moss: 0.1, grime: 0.45 }, banners: [0xc83a2a, 0x2a5ab0],
     // (pass 234) Smoke a light warm grey: the night town's near-black read as smudges from above under the noon sky.
     smoke: { color: 0x9c98a4, light: 0xffb27a, opacity: 0.5 } };
-  const townLook = { ...town.townLook, plaster: [0xf4ecd8, 0xf2c45a, 0xec9478, 0xa6d49c, 0x7ab8e0],
+  const townLook = { ...town.townLook, plaster: [0xf0e6d0, 0xece0c4, 0xe4cc98, 0xe0b8a4, 0xd0d8c8, 0xccd6e0],   // low-chroma plasters: look C's grading
+    // saturates them (pass 270 clip reader: whole walls of pure blue and yellow read as a toy set); colour rides roofs and shops
     roof: [0xd0402a, 0x2a5aa8, 0xe07a2a, 0x2a9090], timber: [0x4a2a18, 0x2a2420, 0x5a3420],
-    // (pass 270, judges: "bare plaster walls") a shop on every ground storey, in the darker Bright and Bold of pass 263:
-    // deep painted storeys, doors and shutters in a strong second colour, striped awnings on most
-    shops: { ground: [0xa8502c, 0x2e6a86, 0x4a6e34, 0xb8862a, 0x7a3426, 0x34548e], paint: [0xc8302a, 0x1e4a9a, 0x2a7a4a, 0xe0a020, 0x1e7a7a],
+    // (pass 270, judges: "bare plaster walls") a shop on every ground storey: painted storeys in the board's warm
+    // plasters a shade deeper (the clip reader: pure greens and royal blues read as a toy set), doors and shutters in a
+    // strong second colour, striped awnings on most
+    shops: { ground: [0xc89a80, 0xccae78, 0x9aaabb, 0xa8b498, 0xc09080, 0xb8a488], paint: [0xb8342a, 0x2a4a8a, 0x3a6a4a, 0x8a3a24, 0x2a6a7a],
       awnings: [0xd0402a, 0x2a5aa8, 0xe8b030, 0x2a9090, 0x3a8a3a], awning: 0.65 } };
   // ---- Corvel's own ground (pass 264) ----
   // Aleix: "not everything needs to be organic, some squared things are fine, like a normal town": straight streets
