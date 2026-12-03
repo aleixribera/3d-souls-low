@@ -13,7 +13,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
   full play keys+touch; judges; popup; old Story off. Then S5 waits on Aleix (no time limit).
 - Pass 238 (v7.263.0): S4c met: cards go with their fight; COUNTER taught.
 - S4b: Brann re-skinned (231, 3/3). Bell Warden monk cut (pass 239, 2 of 2: judges look 0/3, weapon 1/3, island
-  0/3; work on `wip/pass-239`, BACKLOG); the bronze warden stays, his bell on the floor (v7.264.0). 12 to go.
+  0/3; work on `wip/pass-239`, BACKLOG); bronze warden stays (v7.264.0).
+  Antlered Hunger (257, v7.278.0, 3/3). 11 to go.
 - Rush track stopped at R5 (pass 219): R5 waits on S4, R6 after it; bug fixes only.
 - PLAN Now 2 (speed branch, PR #15) waits on the Fedora laptop (offline, needs its display).
 - PLAN Now 4 (the phone): awaiting Aleix on his iPhone; then `node tools/devices.cjs` (60 fps on Normal).

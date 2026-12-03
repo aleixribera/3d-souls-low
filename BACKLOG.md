@@ -43,6 +43,8 @@ run's blessings, Weekly and summons lines, the eyebrow labels, the run intro and
 - Flaky: `abilities` Node check (`tests/abilities.cjs:572`, run 43632565109); `lobby-polish-browser` preset switch.
 
 ## Story
+- Open (pass 257, S4b Hunger): forelegs apelike head-on; steep back; faint ribs; Hind Kick hooves under the rump;
+  antlers cover the boss bar up close; old meshes in snow-church.js.
 - Open (pass 252, S4 Corvel, judges): the cutting's outcrops read as flat boxes; haze and bloom wash cutscenes, sail
   and subtitles; deck, helm and gangplank bare and flat; a mast behind Brann as he stands. Pass 250's: no view from
   the terrace down to the fountain, one lane straight, a blank wall behind the church square.
@@ -50,7 +52,7 @@ run's blessings, Weekly and summons lines, the eyebrow labels, the run intro and
   the kit draws a flight's wall tops as stacked steps and its inland side as a plain wall; wants a rock-face `wall` side.
 - Cut (pass 239): S4b's Bell Warden as the Hushfall monk, two passes (236, 239), judges round 4: look 0/3, weapon 1/3,
   island 0/3. The old bronze warden stays live. On `wip/pass-239`: the
-  monk (`tools/blender/bell_monk.py`, `toon_rig.py`), a robe skinned to the legs (`skirt`), the `hush` element and
+  monk, a robe skinned to the legs (`skirt`), the `hush` element and
   paper prayer slips (`js/ultra-boss.js`). Judges' gaps: in crouches the robe bunches into a lumpy sack with knee
   shapes, the body a bean with the head sunk in; the yoke crosses his head in lunges (Sweep and Return); blows burst on
   the floor while the striker is overhead or behind him (sweeps, Upswing); slips read as stone rubble, nothing says
@@ -58,9 +60,7 @@ run's blessings, Weekly and summons lines, the eyebrow labels, the run intro and
   at the striker's head, a shush pose.
 - Find (pass 232): the world cards' weak spots, each named by one judge of three: blotchy cel bands on the big coats
   (Bertil, Ostrey, Oswin, Agathe, Hale), Hollis's melted sash, Aldric's slab sash end, the Ringer's chain as loose
-  rings, the King's Blade's blank face, the Hunger's moss blob. Fix in the in-game model swap (S4b).
-- Find (pass 224): `tools/figure-sheet.cjs` has no shipped-game reference on disk (all 18 judges failed Aldric's
-  preview as one); downloading one needs Aleix's yes.
+  rings, the King's Blade's blank face. Fix in the in-game model swap (S4b).
 
 ## Boss Rush
 
