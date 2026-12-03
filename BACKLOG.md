@@ -45,8 +45,10 @@ run's blessings, Weekly and summons lines, the eyebrow labels, the run intro and
 - Flaky: `abilities` Node check (`tests/abilities.cjs:572`, run 43632565109); `lobby-polish-browser` preset switch.
 
 ## Story
+- Cut (pass 244): S4's organic town, passes 241 and 244, judges 0/3 twice: fountain, church and yard still plazas
+  on one east-west line. Re-sketch the hill: a branch or loop, a level change, a place tucked behind another.
 - Cut (pass 239): S4b's Bell Warden as the Hushfall monk, two passes (236, 239), judges round 4: look 0/3, weapon 1/3,
-  island 0/3. The old bronze warden stays live (his bell now rests on the floor: `weaponFloor`). On `wip/pass-239`: the
+  island 0/3. The old bronze warden stays live. On `wip/pass-239`: the
   monk (`tools/blender/bell_monk.py`, `toon_rig.py`), a robe skinned to the legs (`skirt`), the `hush` element and
   paper prayer slips (`js/ultra-boss.js`). Judges' gaps: in crouches the robe bunches into a lumpy sack with knee
   shapes, the body a bean with the head sunk in; the yoke crosses his head in lunges (Sweep and Return); blows burst on

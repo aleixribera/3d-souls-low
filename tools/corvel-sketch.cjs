@@ -21,14 +21,15 @@ const parts = process.argv.slice(2), want = p => !parts.length || parts.includes
 // The way across, in the order a player walks it: [name, x, z, y]. Fights are the level's zones (their triggers).
 const WAY = [
   ['The quay', 6, -6, 0], ['Waterfront', 40, -4, 0], ['Market', 66, 0, 0], ['Rooftops', 44, 25, 4], ['The alley', 18, 32, 4],
-  ['Fountain terrace', 15, 59, 8], ['Church', 96, 62, 12], ['Loot yard', 136, 62, 12], ['', 155.4, 59.2, 12],
+  ['Fountain terrace', 15, 59, 8], ['', 38, 59.5, 8], ['', 47, 59.5, 8], ['', 55, 66, 8], ['', 62, 69, 9],
+  ['Church', 92, 70, 12], ['', 113, 61.5, 12], ['', 122, 54.5, 12], ['Loot yard', 136, 58, 12], ['', 155.4, 59.2, 12],   // (pass 244) the hill bent: up a lane north-east, out by the south-east
   ['Cliff road', 164.6, 55.5, 12], ['', 179.1, 59.5, 12], ['Harbour stair', 191.4, 59.4, 7.5], ['The wharf', 214.2, 42.8, 3],
   ['Your ship', 219.8, 60.9, 3],   // the way east bends since pass 241; the wharf lies turned off the stair's foot
 ];
 // Fly-over keyframes: camera from, look at (world), seconds to the next.
 const FLY = [
   [[-30, 30, -60], [30, 0, -4], 2.2], [[30, 22, -40], [60, 0, 0], 2.2], [[60, 30, -28], [40, 4, 30], 2.2],
-  [[20, 36, 10], [20, 8, 58], 2.2], [[50, 44, 30], [100, 12, 62], 2.2], [[100, 46, 34], [136, 12, 62], 2.4],
+  [[20, 36, 10], [20, 8, 58], 2.2], [[50, 44, 30], [92, 12, 70], 2.2], [[100, 46, 34], [136, 12, 62], 2.4],
   [[150, 40, 30], [196.1, 4, 58.8], 2.2], [[177.1, 26, 31.2], [218.7, 3, 37.2], 2.4], [[188.7, 16, 21.3], [220.5, 3, 42.9], 1.8],
   [[203.6, 12, 35.6], [220.7, 4, 60.6], 0],
 ];

@@ -81,7 +81,7 @@ const CORVEL = (() => {
   const water = { 'lower-gate': [0, 26, -6, 4], 'first-street': [26, 52, -6, 4], market: [52, 80, -6, 10] };
   // The loot yard (his square until pass 234): an uneven yard, wider at its west where the street comes in, its east
   // narrowing to the road out; his crew loads the town's silver on carts there.
-  const YARD = [[124, 57], [126.5, 48.5], [137, 45.5], [146.5, 49], [150.5, 57.5], [150.5, 66.5], [144, 75], [131, 77.5], [124, 68]];
+  const YARD = [[124, 57], [126, 50.2], [126.5, 48.5], [137, 45.5], [146.5, 49], [150.5, 57.5], [150.5, 66.5], [144, 75], [131, 77.5], [124, 68]];
   // The way east: the cliff road south-east, a bend, north-east, the harbour stair down at its own angle, a landing.
   // The stair starts 1.4 m past the road's end, so the road's corner (it turns 0.31 rad there) never reaches over the steps.
   const roadA = piece([147, 62.5], -0.38, 19, 8), roadB = piece(roadA.end, 0.27, 15, 8), stair = piece(roadB.at(16.4, 0), -0.04, 22, 6);
@@ -94,12 +94,38 @@ const CORVEL = (() => {
   const WFy = yaw => yaw - WA, WFr = r => { const [cx, cz] = WF((r[0] + r[1]) / 2, (r[2] + r[3]) / 2), hx = (r[1] - r[0]) / 2, hz = (r[3] - r[2]) / 2; return [cx - hx, cx + hx, cz - hz, cz + hz]; };
   const WFpoly = r => turnedCorners(r, 0).map(([x, z]) => WF(x, z));
   const landing = hull([...stair.head(0.3), WF(210.5, 59), WF(210.5, 65), WF(206.5, 58.5), WF(206.5, 65.5)]);
-  const rooms = town.rooms.filter(R => !['town-gate', 'cliff-road'].includes(R.id))
+  // ---- The hill, bent (pass 244, PLAN S4 pass 2) ----
+  // Pass 241's judges: the fountain terrace, the church square and the loot yard sat on one dead-straight line (all
+  // centred on z 60, joined by straight lanes), and the church square was a bare 40 by 36 m box. Now out of the tavern
+  // a lane climbs north-east to the church stair, so the square is entered high on its west side; the square is an
+  // uneven place drawn in under the church front (never symmetric: a cut north-west corner, a jagged south side, the bell
+  // tower's corner bulging east), its middle 11 m north of the fountain's; you leave it by its south-east corner down a
+  // lane falling south-east into the yard's south-west corner, 18 m south of where you came in; a side court off its
+  // south-west (the smashed stall's) and a house standing free east of its middle. Its fight fits it: four foes on about
+  // 850 m2, not 1,440.
+  // The fountain terrace keeps its ways in (the alley stair, the long stair, the tavern door) but not its box: its
+  // corners cut at three different slants, the north-east one deepest, the north side longer than the south.
+  const FOUNTAIN = [[0, 50], [3, 47], [8, 47], [16, 47], [20, 47], [26, 47], [30, 51], [30, 67.5], [25.5, 71], [9, 71], [3, 69], [0, 65]];
+  const LANE = [[46, 57], [50.5, 57.2], [56, 61.5], [60.5, 66], [60.5, 72], [55, 70], [50, 64.5], [46, 62]];
+  const CHURCH = [[70, 65.5], [74, 63], [79, 61], [80.5, 55], [88, 54], [91, 60], [98, 59.5], [106.5, 60.5], [112.5, 58.5], [117, 64.5], [115, 71],
+    [108.5, 80], [82, 80], [76, 74.5], [70, 73]];
+  const CHURCH_STAIRS = [60.5, 70, 66, 72];
+  // Out of the square's south-east corner, south-east into the yard: its ends lie along the square's edge and the yard's.
+  const LANE2 = [[112.5, 58.5], [119, 52.6], [126, 50.2], [124, 57], [121.8, 57.4], [117, 64.5]];
+  const LANE2_A = -0.7;   // its way, from the square to the yard (radians from +x toward +z)
+  const rooms = town.rooms.filter(R => !['town-gate', 'cliff-road', 'upper-lane', 'upper-street'].includes(R.id))
     .map(R => R.dim ? R : { ...R, floor: 0x7c7468, wall: 0xd6cab4, ...(R.light ? { light: 0xfff0dc } : {}) })
+    // (pass 244) The alley opens wide onto the Brute's yard: through the old 3 m passage the bot and the Brute fought
+    // nose to wall and the camera ground in the walls (pass 241's run ran the ambush out of time; 242's clips).
+    .map(R => R.id === 'yard-passage' ? { ...R, rect: [14, 22, 20, 22] } : R)
     .map(R => water[R.id] ? { ...R, rect: water[R.id], edges: { s: 'rail' }, railHeight }
-      : R.id === 'upper-square' ? (({ rect, ...Y }) => ({ ...Y, outline: YARD, edges: 'wall' }))(R) : R)
+      : R.id === 'upper-square' ? (({ rect, ...Y }) => ({ ...Y, outline: YARD, edges: 'wall' }))(R)
+      : R.id === 'church-square' ? (({ rect, ...Y }) => ({ ...Y, outline: CHURCH, edges: 'wall' }))(R)
+      : R.id === 'fountain-square' ? (({ rect, ...Y }) => ({ ...Y, outline: FOUNTAIN, edges: 'wall' }))(R) : R)
     .concat([
       quayside,
+      { id: 'church-lane', outline: LANE, y: 8, open: true, edges: 'wall', floor: 0x7c7468, wall: 0xd6cab4 },
+      { id: 'yard-lane', outline: LANE2, y: 12, open: true, height: 4.5, edges: 'wall', floor: 0x7c7468, wall: 0xd6cab4 },
       { id: 'pier', rect: [59, 67, -44, -15], turn: -0.22, open: true, unseen: true, edges: { e: 'rail', w: 'rail', s: 'rail', n: 'open' }, floor: 0x9a6a40 },
       { id: 'cliff-road', rect: roadA.rect, turn: roadA.turn, y: 12, open: true, height: 4, edges: { n: 'rail', s: 'rail', e: 'open', w: 'open' }, floor: 0x7c7468, wall: 0xd6cab4 },
       { id: 'cliff-bend', outline: bend, y: 12, open: true, height: 4, edges: 'rail', floor: 0x7c7468, wall: 0xd6cab4 },
@@ -114,6 +140,7 @@ const CORVEL = (() => {
         pillars: [[...WF(224.8, 69), 0.7]], floor: 0xa07850 },
     ]);
   const ramps = town.ramps.map(R => R.floor === 0x3a3028 || R.floor === 0x3a3428 ? R : { ...R, floor: 0x7c7468, wall: 0xd6cab4 })
+    .map(R => R.id === 'church-stairs' ? { ...R, rect: CHURCH_STAIRS } : R)   // off the lane's top, onto the square's high west side
     .concat([{ id: 'harbour-stair', rect: stair.rect, turn: stair.turn, axis: 'x', from: 12, to: 3, stairs: true, height: 6, edges: { n: 'rail', s: 'rail' }, floor: 0x7c7468, wall: 0xd6cab4 }]);
   // The houses that stood where the quay is now, and the upper gate's towers (the road leaves the yard at its own angle).
   // The loot yard's north and south houses stand 6 m further out; its new sides fronted by houses at their angles.
@@ -123,18 +150,100 @@ const CORVEL = (() => {
     ...houseLine([144, 75], [131, 77.5], 7, [6, 7], [8.5, 9], {}, 1),
     ...houseLine([150.5, 66.5], [144, 75], 7, [5.5], [10], { burning: true }, 1),
   ].map(H => ({ ...H, y: 12 }));
-  const houses = town.houses.filter(H => !(H.rect[3] <= -4 && H.rect[0] >= 0) && !(H.rect[0] >= 148 && H.rect[1] <= 154))
+  // (pass 244) The hill's new sides fronted the same way: the lane's, the stair's, the square's and the yard lane's, each
+  // house at its side's angle, then a few square-set blocks filling behind them. A house that would overlap one already
+  // placed, or a room, is left out (`fit`), so the lines can be drawn generously and the gaps close up.
+  const box4 = H => turnedCorners(H.rect, H.turn || 0);
+  const apart = (A, B) => [A, B].some(P => P.some((p, i) => {   // separating axis between two convex quads, touching allowed
+    const q = P[(i + 1) % 4], ax = q[1] - p[1], az = p[0] - q[0], pr = Q => Q.map(([x, z]) => x * ax + z * az), a = pr(A), b = pr(B), L = Math.hypot(ax, az);
+    return Math.max(...a) <= Math.min(...b) + 0.05 * L || Math.max(...b) <= Math.min(...a) + 0.05 * L;
+  }));
+  // A house fronting a side (from lineOf or plugs: `tries`, its shapes from the largest down) takes the first shape that
+  // fits; any other is placed as it is or left out. One that would front no room (the kit's rule: every house faces a
+  // floor) is left out.
+  const fit = (list, solid, keep = []) => list.flatMap(H0 => {
+    for (const H of H0.tries || [H0]) {
+      const Q = box4(H), [cx, cz] = [(H.rect[0] + H.rect[1]) / 2, (H.rect[2] + H.rect[3]) / 2];
+      const pts = [...Q.map(([x, z]) => [x + (cx - x) * 0.04, z + (cz - z) * 0.04]), ...Q.map(([x, z], i) => [(x + Q[(i + 1) % 4][0]) / 2 * 0.96 + cx * 0.04, (z + Q[(i + 1) % 4][1]) / 2 * 0.96 + cz * 0.04]), [cx, cz]];
+      const f = CONFIG.houses.face, faces = solid.some(R => rectAnd(R.outline ? polyBounds(R.outline) : R.rect, [H.rect[0] - f, H.rect[1] + f, H.rect[2] - f, H.rect[3] + f]));
+      if (faces && !pts.some(([x, z]) => insideRooms(solid, x, z, 0)) && !keep.some(K => !apart(box4(K), Q))) { keep.push(H); return [H]; }
+    }
+    return [];
+  });
+  const hillRooms = [{ outline: LANE }, { outline: CHURCH }, { outline: LANE2 }, { rect: CHURCH_STAIRS }, { outline: YARD },
+    { rect: [44, 46, 58, 61] }, { outline: FOUNTAIN }];
+  const hillOld = H => (H.rect[2] === 64 && H.rect[0] >= 46 && H.rect[1] <= 76) || (H.rect[0] === 116 && H.rect[1] === 124)
+    || (H.rect[3] === 44 && H.rect[0] >= 76 && H.rect[1] <= 116)   // the old square's south row: fronting nothing now
+    || (H.rect[2] === 44 && H.rect[3] === 56 && H.rect[0] >= 46 && H.rect[1] <= 76);   // the old lane's south row: built again below
+  const oldHouses = town.houses.filter(H => !(H.rect[3] <= -4 && H.rect[0] >= 0) && !(H.rect[0] >= 148 && H.rect[1] <= 154))
     .filter(H => !(H.rect[0] >= 124 && H.rect[1] <= 148 && (H.rect[2] === 38 || H.rect[2] === 74)))
-    .concat(yardHouses,
+    .filter(H => !hillOld(H))
+    .filter(H => !(H.rect[2] === 20 && H.rect[3] === 22 && (H.rect[0] === 12 || H.rect[0] === 19)))   // the passage's sides, opened
+    .concat([{ rect: [12, 14, 20, 22], eaves: 7, ridge: 'z' }]);
+  // Houses fronting the line through pts, as houseLine lays them (lots cut along each side, `depth` deep on its `side`),
+  // each able to give way: less deep from its back, a metre at a time down to 3 m, then narrower from either end, where
+  // a turning side's lots meet their neighbours'.
+  const lineOf = (pts, side, depth, lots, eaves, y, extra = {}) => pts.slice(1).flatMap((b, i) => {
+    const a = pts[i], len = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / len, uz = (b[1] - a[1]) / len, nx = uz * side, nz = -ux * side;
+    const turn = Math.atan2(uz, ux), out = [];
+    for (let s0 = 0, k = 0; s0 < len - 1.5; k++) {
+      const w = Math.min(lots[k % lots.length], len - s0), tries = [];
+      for (const [t0, t1] of [[0, 0], [1, 0], [0, 1], [1, 1], [2, 0], [0, 2], [2, 2], [3, 0], [0, 3]]) {
+        if (w - t0 - t1 < 3) continue;
+        for (let d = depth; d >= 3; d--) {
+          const m = s0 + t0 + (w - t0 - t1) / 2, cx = a[0] + ux * m + nx * d / 2, cz = a[1] + uz * m + nz * d / 2, hw = (w - t0 - t1) / 2;
+          tries.push({ rect: [cx - hw, cx + hw, cz - d / 2, cz + d / 2], turn, eaves: eaves[k % eaves.length], ridge: 'x', y, ...extra });
+        }
+      }
+      out.push({ tries }); s0 += w;
+    }
+    return out;
+  });
+  // And a small house tucked into each corner a side turns outward at (the wedge two lines' lots leave open there),
+  // the largest of 6, 5, 4 or 3 m that fits.
+  const plugs = (pts, side, y, eaves, extra = {}) => pts.flatMap((p, i) => {
+    const seg = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[1] - a[1]) / l * side, -(b[0] - a[0]) / l * side]; };
+    const ns = [i > 0 && seg(pts[i - 1], p), i < pts.length - 1 && seg(p, pts[i + 1])].filter(Boolean);
+    let nx = ns.reduce((t, n) => t + n[0], 0), nz = ns.reduce((t, n) => t + n[1], 0); const l = Math.hypot(nx, nz); nx /= l; nz /= l;
+    const turn = Math.atan2(nx, -nz);
+    return [{ tries: [6, 5, 4, 3].map(d => { const x = p[0] + nx * (d / 2 + 0.3), z = p[1] + nz * (d / 2 + 0.3); return { rect: [x - d / 2, x + d / 2, z - d / 2, z + d / 2], turn, y, eaves: eaves[i % eaves.length], ridge: 'x', ...extra }; }) }];
+  });
+  const SQ_S = [[70, 65.5], [74, 63], [79, 61], [80.5, 55], [88, 54], [91, 60], [98, 59.5], [106.5, 60.5], [112.5, 58.5], [119, 52.6], [126, 50.2]];
+  const hillHouses = fit([
+    { rect: [117.5, 124, 66, 80], eaves: 9.5, ridge: 'z' },   // behind the yard's west side, square to the old town
+    { rect: [121, 124, 59, 66], eaves: 8.5, ridge: 'z' },
+    ...lineOf([[124, 68], [131, 77.5]], -1, 7, [5.5, 6], [9, 10], 11.9, {}),   // the yard's north-west side (bare since pass 241)
+    ...lineOf([[46, 62], [50, 64.5], [55, 70], [60.5, 72], [70, 72]], -1, 11, [5, 6, 4.5], [9, 10.5, 8.5], 7.9, {}),
+    ...lineOf([[46, 57], [50.5, 57.2], [56, 61.5], [60.5, 66], [70, 66]], 1, 11, [5.5, 4.5], [8.5, 9.5], 7.9, {}),
+    ...lineOf([[70, 73], [76, 74.5], [82, 80]], -1, 8, [6, 5], [10.5, 12], 11.9, { burning: true }),
+    ...lineOf(SQ_S, 1, 11, [5, 6, 4.5], [9, 10, 8.5], 11.9, {}),
+    ...lineOf([[117, 64.5], [115, 71], [108.5, 80]], 1, 8, [5, 6], [9.5, 11], 11.9, {}),
+    ...lineOf([[117, 64.5], [121.8, 57.4], [124, 57]], -1, 8, [4, 4.5], [9, 10], 11.9, { burning: true }),
+    ...plugs(SQ_S, 1, 11.9, [8.5, 9.5]), ...plugs([[70, 73], [76, 74.5], [82, 80]], -1, 11.9, [9.5]), ...plugs([[117, 64.5], [115, 71], [108.5, 80]], 1, 11.9, [9]),
+    ...plugs([[46, 62], [50, 64.5], [55, 70], [60.5, 72], [70, 72]], -1, 7.9, [8.5]), ...plugs([[46, 57], [50.5, 57.2], [56, 61.5], [60.5, 66], [70, 66]], 1, 7.9, [8]),
+    ...plugs([[26, 47], [30, 51]], 1, 7.9, [8]).slice(0, 1), ...plugs([[30, 67.5], [25.5, 71]], 1, 7.9, [8.5]), ...plugs([[3, 69], [0, 65]], 1, 7.9, [9]),
+  ], hillRooms, [...oldHouses]);
+  // A house standing free in the church square, east of its middle (pass 244's judges: the square read as one long
+  // straight hall): it closes the view down its length, and the fight goes round it either side.
+  const squareBlock = { rect: [99, 106, 64.8, 70.3], turn: 0.25, y: 12, eaves: 8.5, ridge: 'x', burning: true };
+  const houses = oldHouses
+    .concat(hillHouses, [squareBlock], yardHouses,
       [{ kind: 'tower', rect: (([x, z]) => [x - 3, x + 3, z - 3.5, z + 3.5])(roadA.at(9.5, -7.6)), turn: roadA.turn, eaves: 13, y: 11.9 },
        { kind: 'tower', rect: (([x, z]) => [x - 3, x + 3, z - 3.5, z + 3.5])(roadA.at(9.5, 7.6)), turn: roadA.turn, eaves: 13, y: 11.9 }]);
   const props = town.props.filter(P => !(P.kind === 'heap' && P.z < -10) && !(P.x > 124 && P.x < 150))   // it stood against the old houses; now in the barricade's way
+    .filter(P => !(P.x > 76 && P.x < 117 && P.z > 44 && P.z < 80))   // the church square's, laid again below
+    .filter(P => !(P.kind === 'crates' && P.x === 27 && P.z === 68.5))
     .concat([{ kind: 'crates', x: 12, z: -10.4, yaw: 0.3 }, { kind: 'cart', x: 46, z: -11, yaw: Math.PI / 2 + 0.35 },   // cargo along the quay
       { kind: 'cart', x: 134, z: 51, yaw: -0.3 }, { kind: 'crates', x: 131, z: 72.5, yaw: 0.2 }, { kind: 'crates', x: 128, z: 52.5, yaw: -0.5 },   // the loot yard's carts and chests
       { kind: 'heap', x: 144.5, z: 70, yaw: 2.4 },
       // and the yard's own life, off the way across it: its well, a silver-seller's stall, a rack of nets, crates at the road
       { kind: 'well', x: 130.5, z: 57.8, yaw: 0.5 }, { kind: 'stall', x: 141.6, z: 53.6, yaw: -0.42 }, { kind: 'rack', x: 127.4, z: 69.2, yaw: 2.1 },
-      { kind: 'crates', x: 146.2, z: 56.4, yaw: 0.4 },
+      { kind: 'crates', x: 146.2, z: 56.4, yaw: 0.4 }, { kind: 'crates', x: 26.6, z: 65.8, yaw: 0.6 },   // the fountain's, off its cut corner
+      // (pass 244) The church square's: the cart taking the church's plate, the smashed stall, the broken crates, a gibbet
+      // before the church front, a well and a burnt barricade on the east side, a rack of nets on the south: none in a row.
+      { kind: 'cart', x: 87.5, z: 67, yaw: 0.35 }, { kind: 'brokenStall', x: 84.5, z: 56.6, yaw: 0.1 }, { kind: 'crates', x: 86.4, z: 78.9, yaw: 0.25 },
+      { kind: 'gibbet', x: 92.5, z: 76, yaw: 0.5 }, { kind: 'well', x: 110, z: 68, yaw: 0.3 },
+      { kind: 'rack', x: 82.5, z: 63.6, yaw: 0.08 }, { kind: 'crates', x: 113.6, z: 61.4, yaw: -0.3 },
       // The wharf's cargo, to circle and break his line: two stacks and a cart, the middle kept open.
       ...[[217, 36, 0], [239, 55, 0], [238, 32, Math.PI / 2]].map(([x, z, yaw], i) => ({ kind: i < 2 ? 'crates' : 'cart', x: WF(x, z)[0], z: WF(x, z)[1], yaw: WFy(yaw) }))]);
   const SEA = -1.6;
@@ -143,7 +252,9 @@ const CORVEL = (() => {
     sea: { y: SEA, shallow: 0x52c8dc, mid: 0x2a92d4, deep: 0x1a5cae, foam: 0xffffff, mark: 0xd8f2ff, marks: 0.35, centre: [110, 10], size: 900, fade: [110, 360] },
     land: [
       { outline: [[-16, 47.5], [-16, -18], [-0.6, -18], ...COAST, [92, -9], [92, 47.5]], top: -0.03, kind: 'wall' },   // the sea wall the lower town stands on, along the quay
-      { rect: [80, 154, 32, 100], top: 11.9, kind: 'rock' },                // the cliff under the upper town
+      // the cliff under the upper town, its sea side (pass 244) following the houses round the church square and the yard,
+      // its north side round the yard's, and west under the square's west houses, so no bare hilltop is left behind them
+      { outline: [[69.6, 100], [69.6, 50], [73, 46.5], [79, 43], [87, 43], [93, 45.5], [100, 46], [106, 44], [112, 41.5], [118, 39], [126, 38], [136, 37.5], [146, 39], [154, 44], [156.5, 58], [157, 68], [151, 80], [140, 86.5], [126, 86.5], [118, 94], [116, 100]], top: 11.9, kind: 'rock' },
       { outline: hull([...turnedCorners(roadA.rect, roadA.turn), ...turnedCorners(roadB.rect, roadB.turn)].map(([x, z]) => [x, z])), top: 11.9, kind: 'rock' },   // and under the cliff road
       { outline: hull([...roadB.head(3).map(([x, z]) => [x, z]), ...stair.tail(0).map(([x, z]) => [x, z]), roadB.at(15, -6), roadB.at(15, 6)]), top: 11.9, kind: 'rock' },
       // stepping down beside the harbour stair, each top under the steps at its low end (a top over them hid the flight)
@@ -201,11 +312,13 @@ const CORVEL = (() => {
         enemies: [foe(T, 17, 4, 31, S), foe(T, 19, 4, 34, S), foe(B, 17, 4, 15, N)] },
       { id: 'cv-fountain', trigger: [0, 30, 47, 71], gate: { x: 30, z: 59.5, along: 'z', width: 4, style: 'barricade' },
         checkpoint: { x: 28, z: 59.5, yaw: E }, why: 'fishing coins from the fountain, smashing a stall; a Rat off the line',
-        enemies: [foe(T, 13, 8, 64.2, S), foe(T, 9, 8, 54, S), foe(T, 25.2, 8, 68.5, E), foe(RAT, 4.5, 8, 51.5, N)] },
-      { id: 'cv-church', trigger: [76, 116, 44, 80], gate: { x: 116, z: 62, along: 'z', width: 7, style: 'barricade' },
-        checkpoint: { x: 114, z: 62, yaw: E }, might: { damage: 1.6, pace: 1.2 },
-        why: 'the Brute holds the square; Torchboys at a cart, a stall, a crate stack',
-        enemies: [foe(T, 84, 12, 51, S), foe(T, 101, 12, 49, S), foe(T, 80.8, 12, 77, W), foe(B, 96, 12, 62, W)] },
+        enemies: [foe(T, 13, 8, 64.2, S), foe(T, 9, 8, 54, S), foe(T, 25.2, 8, 68.5, 2.6), foe(RAT, 4.5, 8, 51.5, N)] },
+      // (pass 244) The square as it is now: the church's plate going onto a cart, its stall smashed, its crates broken
+      // into, the Brute in the open middle facing the stair you come up.
+      { id: 'cv-church', trigger: CHURCH, gate: { x: 120.2, z: 56.2, along: LANE2_A + Math.PI / 2, width: 7.6, style: 'barricade' },
+        checkpoint: { x: 122.6, z: 54, yaw: Math.PI / 2 - LANE2_A }, might: { damage: 1.6, pace: 1.2 },
+        why: 'the church robbed: its plate on a cart, crates; the Brute holds it',
+        enemies: [foe(T, 88.5, 12, 69.6, -2.77), foe(T, 85, 12, 59, -2.93), foe(T, 86.6, 12, 76.2, 0), foe(B, 97, 12, 70.5, W)] },
       { id: 'cv-loot', trigger: YARD, gate: { x: roadA.at(9.5, 0)[0], z: roadA.at(9.5, 0)[1], along: roadA.a + Math.PI / 2, width: 8.4, style: 'barricade' },
         checkpoint: { x: roadA.at(14, 0)[0], z: roadA.at(14, 0)[1], yaw: Math.PI / 2 - roadA.a }, why: 'his crew loading the town\'s silver on carts for his ship',
         enemies: [foe(T, 135.5, 12, 54, -2.68), foe(T, 133.5, 12, 70, -0.79), foe(T, 141.4, 12, 66.4, 0.79)] },
@@ -226,7 +339,7 @@ const CORVEL = (() => {
     kickables: [
       { id: 'street-1', at: [30, -2] }, { id: 'street-2', at: [30, 2] }, { id: 'street-3', at: [33, 0.5] },
       { id: 'fountain-1', at: [7, 56], y: 8 }, { id: 'fountain-2', at: [21, 67], y: 8 }, { id: 'fountain-3', at: [24, 57.5], y: 8 },
-      { id: 'church-1', at: [82, 50], y: 12 }, { id: 'church-2', at: [82, 74], y: 12 }, { id: 'church-3', at: [100, 72], y: 12 },
+      { id: 'church-1', at: [84, 72], y: 12 }, { id: 'church-2', at: [94, 64.5], y: 12 }, { id: 'church-3', at: [110, 65], y: 12 },
       ...[[213, 29], [243, 29], [243, 61], [213, 48]].map(([x, z], i) => ({ id: `pitch-${i + 1}`, at: WF(x, z), y: 3 })),
     ],
     ropes: [{ id: 'washing-line', from: [3, 50], to: [26, 69], y: 8, height: 5.5 }],

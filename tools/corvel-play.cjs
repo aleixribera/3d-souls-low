@@ -17,6 +17,7 @@
 //   --fight=<zone>[,<zone>]: only those fights are fought by the bot, the rest settled at once (a run in minutes, not ~15;
 //   corvel-clip.mp4 is his fight only when cv-captain is fought). Fight everything once, before an S4 check is met.
 //   SKILLED=1 (pass 242): the bot is the skilled player (tools/skilled-bot.cjs, as story-curve's and rush-curve's).
+//   --trace: every 3 s of a fought fight, where the player and each living foe are and what state they are in.
 require('../tests/low-priority.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -26,6 +27,7 @@ const { createServer } = require('../server/index.cjs');
 
 const out = path.join(__dirname, '..', 'docs', 'scorecard', 'now');
 const args = process.argv.slice(2), parts = args.filter(a => !a.startsWith('--')), want = p => !parts.length || parts.includes(p);
+const trace = args.includes('--trace');   // log the fighting zone's foes and the player every 3 s
 const only = (args.find(a => a.startsWith('--fight=')) || '').slice(8).split(',').filter(Boolean), fought = id => !only.length || only.includes(id);
 // The wharf, the ships and the gangway lie turned off the harbour stair's foot since pass 241 (js/levels/corvel.js `WF`):
 // WF takes a point of the old straight layout (stair foot at x 206) to where it is now, WFy a facing; OLD_Z (a page
@@ -37,8 +39,8 @@ const OLD_Z = `(${FOOT0[1]} - (Game.player.x - ${FOOT[0]}) * ${Math.sin(WA)} + (
 // Each fight: its zone, where the player walks in (x, z, floor y, facing), the most seconds the bot gets.
 const FIGHTS = [
   ['cv-street', 36, 0, 0, Math.PI / 2, 60], ['cv-market', 54, 0, 0, Math.PI / 2, 75], ['cv-roofs', 64, 25, 4, -Math.PI / 2, 90],
-  ['cv-ambush', 21, 24.5, 4, -Math.PI / 2, 90], ['cv-fountain', 18, 48.5, 8, 0, 75], ['cv-church', 78, 62, 12, Math.PI / 2, 100],
-  ['cv-loot', 121, 62, 12, Math.PI / 2, 75, [128, 62]],   // into the yard: it wakes as you walk in
+  ['cv-ambush', 21, 24.5, 4, -Math.PI / 2, 90], ['cv-fountain', 18, 48.5, 8, 0, 75], ['cv-church', 72.5, 69, 12, Math.PI / 2, 100],
+  ['cv-loot', 122.6, 54, 12, Math.PI / 2 + 0.7, 75, [128, 54]],   // into the yard: it wakes as you walk in (the lane from the church since pass 244)
   ['cv-captain', ...WF(213, 62), 3, WFy(Math.PI / 2), 300, WF(216, 56)],   // walked down the harbour stair by W first (his entrance), then the bot
 ];
 
@@ -150,7 +152,7 @@ const FIGHTS = [
         await page.evaluate(() => { const c = window.__corvel; Game.moveInput = () => { const p = Game.player; if (p.ctl !== c.brain.hands) p.ctl = c.brain.hands; return c.brain.think(CONFIG.step, p, Game.enemies.filter(e => e.alive() && !e.figure && e.zone === window.__corvelZone), [], projectiles.live(), null).mv; }; Game.player.ctl = c.brain.hands; });
         marks.captain = (Date.now() - t0) / 1000;
       } else await put(page, x, z, y, yaw);
-      const t = Date.now(); let won = false, shotTaken = false;
+      const t = Date.now(); let won = false, shotTaken = false, ticks = 0;
       while (fought(id) && (Date.now() - t) / 1000 < limit) {
         await page.waitForTimeout(500);
         const s = await page.evaluate(id => {
@@ -159,6 +161,10 @@ const FIGHTS = [
           return { open: zn.gate.open, fighting: zn.actors.some(a => a.alive() && !a.in('unaware')), alive: p.alive(), far: Math.hypot(p.x - zn.checkpoint.x, p.z - zn.checkpoint.z), cut: storyCutscene.active, spawn: Game.spawn };
         }, id);
         if (s.open) { won = true; break; }
+        if (trace && ++ticks % 6 === 0) console.log('    ' + await page.evaluate(id => {   // --trace: who is where, every 3 s
+          const zn = Game.zones.find(q => q.id === id), p = Game.player, f = v => v.toFixed(1);
+          return `player (${f(p.x)}, ${f(p.z)}) hp ${p.hp | 0} ${p.state || ''} | ` + zn.actors.filter(a => a.alive()).map(a => `${a.def.id} (${f(a.x)}, ${f(a.z)}) ${a.state}`).join(', ');
+        }, id));
         if (then && !s.fighting && !s.cut && Date.now() - t > 3000) await put(page, then[0], then[1], y, yaw);   // past the entrance: into the fight
         if (!shotTaken && s.fighting && !s.cut && (Date.now() - t) > 4000) { await shot(id.slice(3)); shotTaken = true; }
         const back = await page.evaluate(() => Game.player.alive() && !storyCutscene.active && window.__corvel.respawned);

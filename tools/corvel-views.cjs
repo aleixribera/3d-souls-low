@@ -27,7 +27,12 @@ const VIEWS = [
   ['landing', [194, 13, 50], [205, 3, 58.5]],
   ['sea', [300, 20, -10], [150, 12, 50]],   // clear of his burning ship (pass 234)
   ['street', [14, 2.2, 0], [50, 1.6, -2]],
-  ['loot', [119, 17, 62], [140, 13, 62]],
+  ['loot', [121.5, 15.5, 54.5], [140, 12.5, 61]],   // down the lane from the church into the yard (pass 244)
+  // the hill bent (pass 244): the fountain terrace from its south-west corner, the lane up from the tavern, the church square
+  // from the top of its stair
+  ['fountain', [9, 14.5, 48.2], [20, 8, 66]],
+  ['lane', [46.5, 11.5, 59.5], [64, 10.5, 69]],
+  ['square', [71, 17.5, 68.5], [100, 12, 66]],
 ];
 
 (async () => {
