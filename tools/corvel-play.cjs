@@ -98,7 +98,11 @@ const FIGHTS = [
   }, [x, z, y, yaw]);
   const settle = (page, id) => page.evaluate(id => { const z = Game.zones.find(q => q.id === id); for (const a of z.actors) if (a.alive()) { a.hp = 0; a.die(); } }, id);
   const startOpening = async (page, enter, tap) => {
-    await page.evaluate(() => storyRun.open(Game, 'tests'));
+    // From the title, as a player (pass 262: the title's Story is the pirate story): Story, then Begin.
+    await page.evaluate(() => Game.showMenu('main'));
+    if (tap) await tap('#menu button:has-text("Story")');
+    else { for (let i = 0; i < 6 && await page.evaluate(() => Game.menuItems[Game.selected].name) !== 'Story'; i++) await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); }
+    await page.waitForFunction(() => Game.screen === 'storyRun', null, { timeout: 15000 });
     if (tap) await tap('#menu button:has-text("Begin")'); else await page.keyboard.press('Enter');
     // Begin opens Gull Rock, level 0 (pass 233); its skip lands in Corvel the way a player's does
     await page.waitForFunction(() => storyRun.active() && Game.level.id === 'gull-rock' && Game.loading <= 0, null, { timeout: 90000 });

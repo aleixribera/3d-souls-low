@@ -85,7 +85,11 @@ const WAY = [['Your hut', 4, 1, 0], ['Shore path', 19.8, -4.7, 0], ['The beach',
   // fall would never finish and the gate stayed shut: pass 247's place frames showed it standing, its notice frozen).
   const settle = (page, id) => page.evaluate(id => { const z = Game.zones.find(q => q.id === id); for (const a of z.actors) if (a.alive()) { a.hp = 0; a.die(); } z.beaten = true; }, id);
   const begin = async (page, tap) => {
-    await page.evaluate(() => storyRun.open(Game, 'tests'));
+    // From the title, as a player (pass 262: the title's Story is the pirate story): Story, then Begin.
+    await page.evaluate(() => Game.showMenu('main'));
+    if (tap) await tap('#menu button:has-text("Story")');
+    else { for (let i = 0; i < 6 && await page.evaluate(() => Game.menuItems[Game.selected].name) !== 'Story'; i++) await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); }
+    await page.waitForFunction(() => Game.screen === 'storyRun', null, { timeout: 15000 });
     if (tap) await tap('#menu button:has-text("Begin")'); else await page.keyboard.press('Enter');
     await page.waitForFunction(() => storyRun.active() && Game.level.id === 'gull-rock' && Game.loading <= 0 && storyCutscene.active, null, { timeout: 90000 });
   };
@@ -327,6 +331,16 @@ const WAY = [['Your hut', 4, 1, 0], ['Shore path', 19.8, -4.7, 0], ['The beach',
     step(true, 'Begin tapped: Gull Rock, the opening playing');
     await page.waitForFunction(() => !storyCutscene.active, null, { timeout: 20000 });
     await page.waitForTimeout(800); await shot('phone-cove');
+    // The cards on a phone (pass 262): no keyboard keys, the thumb's way and the button's own icon, the button ringed.
+    await page.waitForFunction(() => document.getElementById('lesson').classList.contains('show'), null, { timeout: 15000 }).catch(() => {});
+    const move = await page.evaluate(() => ({ title: $('lessonTitle').textContent, caps: [...document.querySelectorAll('#lessonKeys .lesson-cap')].map(c => c.textContent), shown: !!$('lessonKeys').offsetParent }));
+    step(move.title === 'MOVE' && move.shown && move.caps.join() === 'Left thumb,Drag right', `the MOVE card names the thumbs, no keys (${JSON.stringify(move)})`);
+    await page.evaluate(() => lessons.show('light')); await page.waitForTimeout(500); await shot('phone-card');
+    const light = await page.evaluate(() => ({ title: $('lessonTitle').textContent, icons: document.querySelectorAll('#lessonKeys .lesson-cap.touch svg').length,
+      ringed: [...document.querySelectorAll('#touchPad .touch-btn.teach')].map(b => b.dataset.touch) }));
+    step(light.title === 'ATTACK' && light.icons === 1 && light.ringed.join() === 'light', `the ATTACK card shows the attack button's icon and rings that button (${JSON.stringify(light)})`);
+    const box = await page.evaluate(() => { const r = $('storySkip').getBoundingClientRect(); return [r.width, r.height]; });
+    step(box[1] >= 44, `the skip is a thumb's target (${box.map(Math.round).join('x')})`);
     step(await page.evaluate(() => !document.getElementById('storySkip').hidden), 'the skip shows on screen');
     await tap('#storySkip');
     step(await page.evaluate(() => document.getElementById('storySkipText').textContent === 'Tap again to skip' && Game.level.id === 'gull-rock'), 'one tap asks again (a stray thumb skips nothing)');

@@ -120,7 +120,26 @@ const lessons = (() => {
   const NAMES = { move: 'Move', camera: 'Look', block: 'Block', parry: 'Deflect', jump: 'Jump', heavy: 'Heavy', light: 'Attack', roll: 'Dash' };
   const FACE = { PadA: 'a', PadB: 'b', PadX: 'x', PadY: 'y' };   // the face buttons by place (bottom, right, left, top)
   const cap = label => label.length === 1 ? label.toUpperCase() : label;
+  // On a phone (pass 262: the cards named no button there, so a player had to guess which icon each move was): the
+  // button's own icon (js/touch.js), the button itself ringed while its card shows. A lesson's action -> its button.
+  const onTouch = () => typeof touch !== 'undefined' && touch.enabled && !usingPad();
+  const TOUCH_OF = { light: 'light', heavy: 'heavy', roll: 'dodge', block: 'deflect', parry: 'deflect', jump: 'jump', lock: 'lock', flask: 'flask', rest: 'interact' };
+  function touchCaps(key) {
+    if (key === 'move') return [{ text: 'Left thumb', kind: 'stick' }];
+    if (key === 'camera') return [{ text: 'Drag right', kind: 'stick' }];
+    if (key === 'switchTarget') return [{ text: 'Tap a foe', kind: 'stick' }];
+    const id = TOUCH_OF[key];
+    return id && TOUCH_ICONS[id] ? [{ icon: id, kind: 'touch' }] : [];
+  }
+  let taught = [];   // the touch buttons ringed for the card on screen
+  function teach(ids) {
+    if (!ids.length && !taught.length) return;
+    for (const el of taught) el.classList.remove('teach');
+    taught = typeof touch === 'undefined' ? [] : touch.buttons.filter(b => ids.includes(b.def.id)).map(b => b.el);
+    for (const el of taught) el.classList.add('teach');
+  }
   function caps(key) {
+    if (onTouch()) return touchCaps(typeof key === 'object' ? key.action : key);
     if (typeof key === 'object') {   // { action, key }: that one key on a keyboard, while it is still bound
       if (!usingPad() && ACTIONS[key.action].includes(key.key)) return [{ text: cap(keyLabel(key.key)), kind: 'key' }];
       key = key.action;
@@ -144,7 +163,9 @@ const lessons = (() => {
       const group = document.createElement('span'); group.className = 'lesson-group';
       if (def.keys.length > 1) { const name = document.createElement('span'); name.className = 'lesson-name'; name.textContent = NAMES[k.action || k] || k.action || k; group.appendChild(name); }
       for (const c of caps(k)) {
-        const el = document.createElement('kbd'); el.className = `lesson-cap ${c.kind}`; el.textContent = c.text;
+        const el = document.createElement('kbd'); el.className = `lesson-cap ${c.kind}`;
+        if (c.icon) el.innerHTML = `<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">${TOUCH_ICONS[c.icon]}</svg>`;   // our own constant
+        else el.textContent = c.text;
         if (c.title) el.title = c.title;
         group.appendChild(el);
       }
@@ -156,19 +177,21 @@ const lessons = (() => {
     const box = $('lesson');
     if (!box) return;
     const on = !!card && owns(g) && playing(g), still = reducedMotion();
-    const sig = on ? `${card.id}|${input.device}|${input.bindings}|${card.done > 0}|${card.hintTimer > 0 ? card.hint : ''}|${still}` : '';
+    const sig = on ? `${card.id}|${input.device}|${onTouch()}|${input.bindings}|${card.done > 0}|${card.hintTimer > 0 ? card.hint : ''}|${still}` : '';
     if (sig !== drawn) {
       drawn = sig;
       box.classList.toggle('still', still);   // Camera motion Off or the OS preference: plain fades only
       box.classList.toggle('show', on);
       box.setAttribute('aria-hidden', String(!on));
       if (on) {
-        if (box.dataset.lesson !== card.id || box.dataset.device !== input.device) { fill(LESSONS[card.id]); box.dataset.lesson = card.id; box.dataset.device = input.device; restartAnim(box); }
+        const device = onTouch() ? 'touch' : input.device;
+        if (box.dataset.lesson !== card.id || box.dataset.device !== device) { fill(LESSONS[card.id]); box.dataset.lesson = card.id; box.dataset.device = device; restartAnim(box); }
         else if (box.dataset.keys !== String(input.bindings)) fill(LESSONS[card.id]);   // a key changed in Controls
         box.dataset.keys = String(input.bindings);
         box.classList.toggle('done', card.done > 0);
         $('lessonHint').textContent = card.hintTimer > 0 ? card.hint : '';
       } else { box.classList.remove('done'); delete box.dataset.lesson; }
+      teach(on && onTouch() ? LESSONS[card.id].keys.map(k => TOUCH_OF[typeof k === 'object' ? k.action : k]).filter(Boolean) : []);
     }
     drawArrow(g, on && LESSONS[card.id].arrow ? plan.find(e => e.lesson === card.id) : null);
   }

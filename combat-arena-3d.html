@@ -484,7 +484,12 @@
   #storySkip { pointer-events: auto; display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 6px 12px 6px 8px; border: 0;
     border-radius: 3px; background: #0b1a2acc; color: #f4ecd8; font: inherit; font-size: max(13px, var(--t12)); letter-spacing: 1px; cursor: pointer; }
   #storySkip[hidden] { display: none; }
-  html.touch #storySkipKey, html.touch #lessonKeys { display: none; }   /* keyboard keys mean nothing on a phone (pass 233) */
+  html.touch #storySkipKey { display: none; }   /* keyboard keys mean nothing on a phone (pass 233) */
+  /* On a phone a card shows the button's icon (pass 262), and that button wears a gold ring while the card shows. */
+  .lesson-cap.touch { width: 34px; height: 34px; padding: 0; border-radius: 50%; }
+  .lesson-cap.touch svg { width: 60%; height: 60%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  #touchPad .touch-btn.teach { border: 3px solid #f2c45a; box-shadow: 0 0 0 1px #000000a0, 0 0 16px #f2c45a99; }
+  html.touch #storySkip { min-height: calc(46px / var(--u)); padding: 8px 14px; }   /* a thumb's target on screen, the HUD's scale undone (MENU-03, pass 262: it was 22 px) */
   #storySkip:hover, #storySkip:focus-visible { background: #12304ee6; outline: 2px solid #f2c45a; outline-offset: 1px; }
   #helpHint { font-size: 13px; color: #c4b99e; text-shadow: 0 1px 2px #000, 0 0 4px #000; transition: opacity 0.4s; opacity: calc(0.75 + var(--calm) * 0.25); }
 
