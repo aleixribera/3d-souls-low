@@ -15,26 +15,37 @@ only with Aleix's OK.
 
 ## The bar
 
-The game must feel AAA in quality and polish, run on a toaster, be fun and challenging, and give the rush that makes
-players want to keep coming back. The end result must be excellent.
+Top-tier production: AAA quality in the gameplay and mechanics (Aleix, 2026-12-03), meaning the fights, foes,
+bosses, levels, animation, feel and polish. Not in the graphics: they stay simple, cel-shaded with baked lighting,
+easy to run on a toaster. Fun and challenging, with the rush that makes players want to keep coming back. The end
+result must be excellent.
 
 ## The game
 
 An action game in the browser with Souls-like bosses, that Aleix plays with his friends, who are new to the genre. It has two main modes, built
 side by side, and each should feel like the main event.
 
+- **The world** (Aleix, 2026-12-03): "less castle/souls and more pirate/one piece". The whole world feels like
+  islands and pirates, but not everyone is a pirate and not every town is a pirate town: each island has its own
+  style, coherent inside, varied from the next. The Souls gameplay stays; the Souls look goes (no gothic castles,
+  undead or gloom). The player is a young pirate, in both modes. Every boss gets a new look made for this world (a
+  new model, any size: a human-size boss works as well as a giant), and its island is built around that look; the
+  fights stay, their attacks and animations free to change where the new look needs it.
 - **Story** (Aleix, 2026-12-03). The Story built before is a past failed project: nothing in it carries over by
-  default. Each boss gets the level it deserves, the place it rules, Gemini included: one level per boss. Combat and
+  default. Each boss gets the level it deserves, the island it rules, Gemini included: one level per boss, after a quick
+  level 0, a tutorial island that can be skipped in-game straight to the first real level. Combat and
   bosses come first; the story is secondary and never forced, told the way an action anime tells it.
   - The same player combat as Boss Rush.
   - Bosses are villains with big personalities. The key ones are met early, in a scene that makes the player want to
     go and beat them; others are found and beaten within their own level, as most villains in a long anime are.
-  - The player picks the next boss in the world, at the end of the level just finished: no menus.
+  - The player picks the next island at their ship, docked at the end of the level just finished: the helm, a chart
+    of the islands in reach, a short sailing scene. No menus, no sailing gameplay.
   - Levels are simple, arcade and built for combat: every fight in a space that makes it fun, never an open field.
     Mechanics keep coming back and combine, several per arena: arenas that change mid-fight (Devil May Cry), things
     to grab and use (God of War), rooftops and fighting in the air (Sekiro), traps that hurt foes too (Hades), moving
     ground, ropes. New player moves and new foe mechanics are welcome experiments.
-  - Foes are designed for this combat, some absurd and comic to break the seriousness. Ambushes happen: stronger foes
+  - Foes are designed for this combat, with personality, many absurd and comic to break the seriousness (One
+    Piece's feel, never copied). Each island has its own; pirate crews turn up across the world. Ambushes happen: stronger foes
     cut through the weak ones, then come for you.
   - Hard but fair: challenging and rewarding, harder level by level, the foes more varied; never a setback that makes
     the player want to quit.
@@ -42,8 +53,8 @@ side by side, and each should feel like the main event.
   - Each level ends with a result: time, damage taken, a rank from S to D.
   - Progression is the player's own skill and a very small set of hand-crafted permanent Story abilities, fewer than
     four, unlocked by playing the Story, apart from Boss Rush's run abilities. No levelling, no stat sheet.
-  - Built for one player; friends can join from Story's own menu (simple, not bloated), and nothing changes when
-    they do, as in Boss Rush.
+  - Built for one player; friends can join from Story's own menu (simple, not bloated) as the player's crew, and
+    nothing changes when they do, as in Boss Rush.
 - **Boss Rush**, with friends, the lobby's default, and alone offline, with no server (Aleix, 2026-11-14). It is the
   only mode played together, with its Weekly run on the week's seed. It has to play well and be fun and challenging. An endless run of
   bosses, balanced for one player: every number is tuned for a player alone, and nothing changes when friends join;
@@ -90,16 +101,22 @@ side by side, and each should feel like the main event.
   changes; during a wind-up nothing covers the boss's body or weapon (Aleix, 2026-11-20).
 - **One art style for the whole game:** cel-shaded anime (Aleix's pick, 2026-11-20), moving toward a brighter,
   bolder, more colourful look with more contrast, in the spirit of One Piece and never its look: not everything dark
-  and moody, without going too far (Aleix, 2026-12-03). The bosses keep their models; their colours follow the style.
-- **Exceptional models,** the big bosses most of all: the best detail and art direction.
+  and moody, without going too far (Aleix, 2026-12-03).
+- **Exceptional models,** the bosses most of all: the best detail and art direction.
 - **Smooth animation.** No hard edges: motion follows smooth curves with real-world acceleration and easing.
+- **Weapons behave like weapons** (Aleix, 2026-12-03: "Weapons play a big role for enemies, make them behave
+  correctly"): held with the right grip, swung by the arm, at the right angle through every attack, striking where
+  they are seen.
 - **The story is secondary, never forced** (Aleix, 2026-12-03). Short, epic, dynamic cutscenes are allowed: a
   villain's entrance, an ambush, a taunt; each skippable after its first viewing. The showcase stays: a 30-second
   cinematic of the game at its best that a new player watches first (Aleix, 2026-11-14).
 - **Learn from the best.** Take what works and what is acclaimed in popular, praised games (Dark Souls 1-3,
   Bloodborne, Sekiro, Lies of P, Elden Ring and others): attack patterns, combos, boss and level design, UI. Build our
-  own version of the core idea. Ideas and mechanics only, never their names, characters, looks or story.
+  own version of the core idea. Ideas and mechanics only (the Souls gameplay), never their names, characters, looks
+  or story.
 - **The UI** fits the game's tone, is easy to use and looks great. Plain English in menus, the HUD and end screens.
+  The menus are fresh and bright and show what the game is about, drawn live from the game's own models, so a new
+  model shows there with no work on the menu (Aleix, 2026-12-03).
 - **Smooth on integrated graphics:** at least 60 fps on the Normal preset. Two presets: Normal for everyone, Ultra for
   Aleix's PC. Models may be as detailed as they need to be within that. No preset ever renders below 100% render
   scale (CSS pixels; sharpness capped at 2x on phones, Aleix 2026-11-21) (it looks terrible): find the speed elsewhere. Normal has all of Ultra's cool effects, just toned down
