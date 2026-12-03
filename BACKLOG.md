@@ -60,3 +60,5 @@ run's blessings, Weekly and summons lines, the eyebrow labels, the run intro and
 - Pass 148's `bars-1` round (Agathe's) saw two older bosses' wind-ups covered: the Regent's Feast washes his whole body
   red and then a fire burst whites it out; the castellans' Hewing opens on a white flash over the body. Check against
   Oswin's fix (pass 146, `js/effect-lighting.js`).
+- Pass 218's clip reader (rush-clip-phone-sheet.jpg, Aldric): his cape reads as a flat board cutting the floor and the
+  player; bodies overlap at close range; square white dust patches under the fighters read as a glitch.
