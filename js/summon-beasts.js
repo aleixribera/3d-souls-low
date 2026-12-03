@@ -221,7 +221,7 @@ const summonBeasts = (() => {
     const F = VIS.abilityFx[d.then], body = d.body;
     const renew = !!h && h.left > F.fade;   // one fading away comes again fresh, as the engine's does
     h = h || beasts.find(q => q.kind === d.then && !q.body) || beasts.filter(q => q.kind === d.then).reduce((a, b) => (a.left < b.left ? a : b));
-    h.body = body; h.enemy = d.enemy; h.left = d.v.time; h.enemies = Game.enemies;
+    h.body = body; h.enemy = d.enemy; h.left = d.v.time; h.enemies = Game.enemies; h.spread = d.spread || 0;   // its own place beside another holder's (spreadFor)
     if (renew) { h.time = d.v.time + F.rise; h.gone = false; return; }   // risen already: it stays up
     h.time = d.v.time; h.gone = false; h.lunge = h.howl = Infinity; h.speed = 0; h.age = 0; h.trail = 0;
     const from = body || d;

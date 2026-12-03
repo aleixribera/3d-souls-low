@@ -329,7 +329,8 @@ function summonStep(s, e, body, dt) {
   if (S.perch && body) { const yaw = body.yaw || 0, side = S.side ?? K.side; x = body.x - Math.cos(yaw) * side; z = body.z + Math.sin(yaw) * side; }   // at its holder's shoulder
   else if (e) {
     const dx = body ? e.x - body.x : Math.sin(e.yaw), dz = body ? e.z - body.z : Math.cos(e.yaw), l = Math.hypot(dx, dz) || 1;
-    const turn = (s.flank ?? S.flank) + (S.orbit || 0) * (s.age || 0);   // a shade clone stands at its own place (`flanks`)
+    // a shade clone stands at its own place (`flanks`); another holder's of the same kind at its own `spread` (spreadFor)
+    const turn = (s.flank ?? S.flank) + (Number.isFinite(s.spread) ? s.spread : 0) + (S.orbit || 0) * (s.age || 0);
     const c = Math.cos(turn), sn = Math.sin(turn), fx = dx / l, fz = dz / l, r = (e.radius || 1) + S.gap;
     x = e.x + (fx * c - fz * sn) * r; z = e.z + (fx * sn + fz * c) * r;
   } else if (body) { x = body.x + Math.cos(body.yaw || 0) * K.side; z = body.z - Math.sin(body.yaw || 0) * K.side; }
@@ -822,6 +823,18 @@ const abilityPowers = (() => {
     if (pw.when === 'press') { if (s && (s.kind !== pw.then || s.until <= clock)) summons.delete(holder); return false; }
     return !!s && (s.until > clock ? s.kind !== pw.then : !!s.lure);
   }
+  // Two holders' summons of one kind stand apart (PLAN R3): a new one takes the first turn of
+  // CONFIG.abilities.summons.spread (rad, added to its flank) that no other holder's live summon of that kind has; a
+  // renewed one keeps its own. The Seven stand in their ring. The call's event carries it to every browser's drawing.
+  function spreadFor(holder, kind) {
+    const own = summons.get(holder), turns = CONFIG.abilities.summons.spread;
+    if (own && own.kind === kind && own.until > clock) return own.spread || 0;
+    if (kind === 'seven') return 0;
+    const taken = new Set();
+    for (const [h, o] of summons) if (h !== holder && o.kind === kind && o.until > clock) taken.add(o.spread || 0);
+    for (let round = 0; round < 16; round++) for (const t of turns) if (!taken.has(t + round * 0.8)) return t + round * 0.8;   // a fifth holder's: between them
+    return 0;
+  }
   // Every enemy within `width` m of the line from (fx, fz) along (ux, uz) for `reach` m, near height `fy` (`also`: struck anyway).
   function line(fx, fy, fz, ux, uz, reach, width, damage, holder, id, also = null) {
     for (const o of Game.enemies) {
@@ -843,7 +856,8 @@ const abilityPowers = (() => {
     const flight = pw.then === 'reflect' ? clamp(ctx.flight ?? 0.3, 0.05, CONFIG.abilities.commons.reflectMax) : undefined;
     // Thunder God Step's line says how many it cut (`crossed`), or that it is cooling (`idle`): drawn the same either way.
     const cut = pw.then === 'lightningDash' && path && !ctx.idle ? dashCrossed(path.from, path.to, enemies) : null;
-    events.emit('abilityPower', { power: pw.id, then: pw.then, holder, body, enemy: e, x, y, z, v, path, flight, yaw: ctx.yaw, over: ctx.over > 0 ? ctx.over : undefined,
+    const spread = SUMMONS.has(pw.then) ? spreadFor(holder, pw.then) : undefined;
+    events.emit('abilityPower', { power: pw.id, then: pw.then, holder, body, enemy: e, x, y, z, v, path, flight, yaw: ctx.yaw, over: ctx.over > 0 ? ctx.over : undefined, spread,
       idle: ctx.idle || undefined, crossed: cut ? cut.length : undefined, boss: cut ? cut.some(o => o.isBoss()) || undefined : undefined,
       first: pw.then === 'shadeClone' && !hostOut(holder) || undefined });   // a shade host's first clone (its camera kick, its impact frame)
     switch (pw.then) {
@@ -928,7 +942,7 @@ const abilityPowers = (() => {
         const out = pw.then === 'seven' ? null : summonOf(holder), from = out || at, K = CONFIG.abilities.summons;   // the Seven always rise afresh
         const s = { kind: pw.then, pw, body, until: clock + v.time, n: out ? out.n : 0, x: from.x, y: from.y, z: from.z, yaw: from.yaw || 0,
           enemy: e, wait: out ? 0 : summonArrive(pw.then), bite: 0, drew: out ? out.drew : false, parried: !!(out && out.parried), lure: out ? out.lure : null, lureUntil: out ? out.lureUntil : 0, decoy: null,
-          age: out ? out.age : 0, shots: (out && out.shots) || [] };
+          age: out ? out.age : 0, shots: (out && out.shots) || [], spread: spreadFor(holder, pw.then) };
         if (K[pw.then].rises && !out) summonStep(s, foeOf(s), body, 60);   // a twin or a guardian rises where it stands; a hound or a lancer runs there
         else if (!out) summonStart(s, foeOf(s), body);   // a lancer from the arena's edge
         s.mark = !!(kit && kit.perks['summonHit/empower']);   // Hunting Call: its blows mark the enemy
@@ -1069,7 +1083,7 @@ const abilityPowers = (() => {
     let s = summonOf(holder);
     if (!s || s.kind !== 'shadeClone') {
       s = { kind: 'shadeClone', pw, body, until: 0, n: 0, x, y, z, yaw: (body && body.yaw) || 0, enemy: e, wait: 0, bite: 0, drew: true, parried: false,
-        lure: null, lureUntil: 0, decoy: null, age: 0, shots: [], clones: [] };
+        lure: null, lureUntil: 0, decoy: null, age: 0, shots: [], clones: [], spread: spreadFor(holder, 'shadeClone') };
       s.decoy = { decoy: true, holder, x, y, z, radius: K.radius, height: K.shadeClone.height, state: null, alive: () => true, isAttacking: () => false };
       summons.set(holder, s);
     }
@@ -1079,7 +1093,7 @@ const abilityPowers = (() => {
     else {
       const used = new Set(s.clones.map(q => q.slot));
       let slot = 0; while (used.has(slot)) slot++;
-      c = { kind: 'shadeClone', slot, flank: K.shadeClone.flanks[slot % K.shadeClone.flanks.length], x, z, yaw: (body && body.yaw) || 0 };
+      c = { kind: 'shadeClone', slot, flank: K.shadeClone.flanks[slot % K.shadeClone.flanks.length], spread: s.spread, x, z, yaw: (body && body.yaw) || 0 };
       s.clones.push(c);
     }
     c.until = clock + v.time;

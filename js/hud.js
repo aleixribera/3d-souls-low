@@ -25,6 +25,9 @@ class LagMeter {
 }
 // Retriggers a CSS animation class (hit shake, empty pulse): drop it, force a reflow, add it back.
 const restart = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+// An ability's id by its perk's 'when/then' (a held one lights when its perk acts), made once.
+let heldByPerk = null;
+const HELD_BY_PERK = () => heldByPerk || (heldByPerk = Object.fromEntries(ABILITIES.filter(b => b.perk && !b.key).map(b => [b.perk.when + '/' + b.perk.then, b.id])));
 const keycap = label => label.replace(/^\[\s*|\s*\]$/g, '');   // "[ F ]" -> "F"
 const IRON_FRAME = ['', '1', '2', '3', '4'];   // Iron Blood's frame by level (no string made per frame)
 const hud = {
@@ -200,6 +203,7 @@ const hud = {
       document.head.appendChild(style);
     }
     const kit = p.kit;
+    if (kit !== this.keyKit) this.syncHeld(kit);
     if (kit !== this.keyKit) {   // a new pick: who sits in which key
       const on = this.keyOn = !!kit && Object.keys(kit.pressed).length > 0;
       this.keyKit = kit; this.keyRow.classList.toggle('off', !on); this.keyLabelAt = 0;
@@ -229,6 +233,41 @@ const hud = {
       s.o = o; s.over.style.setProperty('--o', o); s.over.classList.toggle('on', o > 0);
       s.over.style.left = (s.el.offsetLeft - 4) + 'px';
     }
+  },
+  // The abilities held without a key (PLAN R3: what a run shows), under the flasks: one small square each, its icon in
+  // its rarity's colour and its level's numeral past the first; it lights when its ability acts. The keyed ones are the
+  // number keys' row; each one's words are the pause screen's. Written only when the kit changes.
+  syncHeld(kit) {
+    if (!this.heldRow) {
+      const row = this.heldRow = document.createElement('div'); row.id = 'pHeld'; row.setAttribute('aria-hidden', 'true');
+      document.getElementById('pBars').appendChild(row);
+      const style = document.createElement('style'); style.id = 'heldAbilities';
+      style.textContent = `#pHeld{display:flex;flex-wrap:wrap;gap:5px;width:320px;margin-top:10px}#pHeld:empty{display:none}#hud.narrow #pHeld{width:220px}
+  .pheld{--rc:#cfc8b6;position:relative;width:26px;height:26px;box-sizing:border-box;background:#0b0c10b8;border:1px solid #6e5d36;box-shadow:0 0 0 1px #000000c0}
+  .pheld[data-rarity=rare]{--rc:#8fb8dc}.pheld[data-rarity=legendary]{--rc:#e59a5c;border-color:#b07a45}.pheld[data-rarity=story]{--rc:#d8545a}
+  .pheld svg{position:absolute;inset:3px;width:18px;height:18px;fill:none;stroke:var(--rc);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+  .pheld b{position:absolute;right:-3px;bottom:-5px;font:600 12px/1 Georgia,'Times New Roman',serif;color:#f0e2b4;text-shadow:0 0 2px #000,0 1px 2px #000}
+  .pheld.fired{animation:pheldFire .5s ease-out}
+  @keyframes pheldFire{0%{background:color-mix(in srgb,var(--rc) 65%,#0b0c10);border-color:#f0d690}100%{background:#0b0c10b8}}
+  @media (prefers-reduced-motion:reduce){.pheld.fired{animation:none}}`;
+      document.head.appendChild(style);
+      this.heldTiles = new Map();
+    }
+    const ids = kit ? [...new Set(kit.ids)].filter(id => !ABILITY_BY_ID[id].key) : [];
+    const key = ids.map(id => id + abilityLevel(ABILITY_BY_ID[id], kit.ids)).join(' ');
+    if (key === this.heldKey) return;
+    this.heldKey = key; this.heldRow.textContent = ''; this.heldTiles.clear();
+    for (const id of ids) {
+      const b = ABILITY_BY_ID[id], level = Math.min(abilityLevel(b, kit.ids), b.levels.length), tile = document.createElement('span');
+      tile.className = 'pheld'; tile.dataset.rarity = b.rarity; tile.dataset.id = id;
+      tile.innerHTML = `<svg viewBox="0 0 48 48" focusable="false">${ABILITY_ICONS[id] || ''}</svg>` + (level > 1 ? `<b>${level}</b>` : '');
+      this.heldRow.appendChild(tile); this.heldTiles.set(id, tile);
+    }
+  },
+  // One of them acted: its square lights (by its id, or a perk's 'when/then').
+  heldFired(id) {
+    const tile = this.heldTiles && (this.heldTiles.get(id) || this.heldTiles.get(HELD_BY_PERK()[id]));
+    if (tile) restart(tile, 'fired');
   },
   // A press of a number key: the square flashes when its ability fires, its edge reddens when not yet charged.
   keyPressed(key, fired) {
@@ -470,6 +509,8 @@ function registerHudListeners() {
   } });
   events.on('rest', () => { hud.healTimer = H.healFlash; hud.dismissHealingTip(); });
   events.on('abilityPress', d => { if (d.body === Game.player) hud.keyPressed(d.key, true); });
+  events.on('abilityPower', d => { if (d.body === Game.player && !d.draw && !d.land) hud.heldFired(d.power); });   // a held ability acting lights its square
+  events.on('abilityPerk', d => { if (d.body === Game.player) hud.heldFired(d.perk); });
   events.on('abilityNotReady', d => { if (d.body === Game.player) hud.keyPressed(d.key, false); });
   events.on('abilityPower', d => { if (d.then === 'refillKeys' && d.strike && d.body === Game.player && Array.isArray(d.keys)) for (const k of d.keys) hud.keyPressed(k, true); });   // Fourfold: the caps flare full
   // Kindling's and Tithe's points: every held key's cap flares.

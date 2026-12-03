@@ -174,7 +174,7 @@ const multiplayer = (() => {
   // the player closes it (Escape, B, Lobby) or the leader starts the same run again for the same group.
   const runSummary = document.createElement('section'); runSummary.id = 'runSummary'; runSummary.hidden = true;
   runSummary.setAttribute('role', 'dialog'); runSummary.setAttribute('aria-modal', 'true'); runSummary.setAttribute('aria-labelledby', 'runSummaryTitle');
-  runSummary.innerHTML = '<div class="summary-panel"><header class="summary-head"><h2 id="runSummaryTitle"></h2><dl class="summary-facts"><div><dt>Crowned</dt><dd id="runSummaryCrowned"></dd></div><div><dt>Time</dt><dd id="runSummaryTime"></dd></div></dl></header>'
+  runSummary.innerHTML = '<div class="summary-panel"><header class="summary-head"><h2 id="runSummaryTitle"></h2><dl class="summary-facts"><div id="runSummaryPlaceFact" hidden><dt>This week</dt><dd id="runSummaryPlace"></dd></div><div><dt>Crowned</dt><dd id="runSummaryCrowned"></dd></div><div><dt>Time</dt><dd id="runSummaryTime"></dd></div></dl></header>'
     + '<div class="summary-body"><div class="summary-main"><table><thead><tr><th scope="col">Player</th><th scope="col">Damage</th><th scope="col">Deaths</th></tr></thead><tbody id="runSummaryRows"></tbody></table>'
     + '<section id="runSummaryRewards" aria-label="Rewards"></section></div>'
     + '<section class="summary-fights"><h3 id="runSummaryFightsTitle">Bosses</h3><ol id="runSummaryTimes" aria-labelledby="runSummaryFightsTitle"></ol></section></div>'
@@ -237,6 +237,7 @@ const multiplayer = (() => {
   document.head.appendChild(summaryStyle);
   let summary = null;   // the last run's summary while its screen is open
   const runClock = seconds => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
   function settleRunResult(data) {
     if ((data.players || []).some(r => r.id === self)) progress.award(data, data.key);
     if (data.key) send({ type: 'runResultSeen', key: data.key });
@@ -250,6 +251,11 @@ const multiplayer = (() => {
     el('runSummaryTitle').textContent = `Reached fight ${reached}`;
     el('runSummaryCrowned').textContent = String(Math.max(0, Math.floor(Number(data.crowned) || 0)));
     el('runSummaryTime').textContent = runClock(Math.max(0, Math.round(Number(data.time) || 0)));
+    // A weekly run: where it placed among the week's parties (PLAN R3), "2nd of 14".
+    const place = data.place, at = Math.floor(Number(place?.place)), of = Math.floor(Number(place?.of));
+    const placed = at >= 1 && of >= at && of < 1e6;
+    el('runSummaryPlaceFact').hidden = !placed;
+    el('runSummaryPlace').textContent = placed ? `${ordinal(at)} of ${of}` : '';
     // Each boss's time against its par; under par was a swift kill.
     const times = el('runSummaryTimes'); times.replaceChildren();
     for (const t of Array.isArray(data.times) ? data.times : []) {

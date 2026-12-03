@@ -107,7 +107,8 @@ async function serve(options) {
     assert.equal(first[1].partners.length, 1, 'fight 2 was two bosses');
     assert.equal(end.summary.won, 3, 'three fights won, the pair one of them'); assert.equal(end.summary.times.length, 3);
     assert.equal(session.gauntlet.number, 4, 'the HUD showed fight 4'); assert.equal(end.summary.reached, 4, 'the end screen: fight 4');
-    assert.equal(posted.runs[0].reached, 4, 'the board: fight 4'); assert.ok(!('beaten' in posted.runs[0]) && !('beaten' in end.summary), 'no boss count');
+    assert.equal(posted.runs[0].reached, 4, 'the board: fight 4');
+    assert.deepEqual(end.summary.place, { place: 1, of: 1 }, 'the end screen says where it placed this week (PLAN R3)'); assert.ok(!('beaten' in posted.runs[0]) && !('beaten' in end.summary), 'no boss count');
     E.pairFrom = pairs[0]; E.pairEvery = pairs[1];
     const lone = end.summary.times.filter(t => t.bosses.length === 1);
     assert.equal(posted.kills.length, new Set(lone.map(t => t.bosses[0])).size, 'a kill per boss met alone');

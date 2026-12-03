@@ -6,6 +6,7 @@
 // The frame is built once, from the page's own script URLs (already cached), the first time a run starts.
 const alone = (() => {
   const BUILD = 'alone';   // the hello's build: the frame's lobby runs this page's files, nothing to compare
+  const POOL_KEY = 'combatArena.weeklyPool';   // the weekly run's pool alone (pinWeek)
   let booting = null, lobby = null, ticker = null;
   const hex = bytes => Array.from(crypto.getRandomValues(new Uint8Array(bytes)), b => b.toString(16).padStart(2, '0')).join('');
   const uuid = () => { const h = hex(16); return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`; };
@@ -58,12 +59,23 @@ const alone = (() => {
       close(code = 1000, reason = '') { ended(code, reason); } };
     client.send = text => { if (client.readyState === 1 && lobby) lobby.receive(player, JSON.parse(text)); };
     client.close = (code = 1000, reason = '') => ended(code, reason);
+    // The week's pool, kept under POOL_KEY as { week, pool }: the one kept for `week`, else `offered`, kept now.
+    function pinWeek(week, offered) {
+      try {
+        const kept = JSON.parse(localStorage.getItem(POOL_KEY) || 'null');
+        if (kept && kept.week === week && kept.pool && Array.isArray(kept.pool.bosses) && kept.pool.bosses.length && Array.isArray(kept.pool.modifiers)
+          && Array.isArray(kept.pool.abilities) && kept.pool.abilities.length) return kept.pool;
+      } catch (e) { /* unreadable: this release's pool */ }
+      try { localStorage.setItem(POOL_KEY, JSON.stringify({ week, pool: offered })); } catch (e) { /* storage off: this release's pool */ }
+      return offered;
+    }
     boot().then(w => {
       if (client.readyState !== 0) return;
       lobby?.close();
-      // No weekly board alone, and the one player never goes idle: an end screen left open still offers Run again.
+      // No weekly board alone, and the one player never goes idle: an end screen left open still offers Run again. The
+      // week's pool is kept in this browser (PLAN R3: a release mid-week doesn't change that week's run alone either).
       lobby = w.ArenaLobby.createLobby({ sim: w.host, build: BUILD, capacity: 1, token: hex, uuid, activityNow: () => 0,
-        board: { current: () => null, record: () => false } });
+        board: { current: () => null, record: () => false, pin: pinWeek } });
       player = lobby.connect(server);
       run(paused);
       client.readyState = 1; client.onopen?.();

@@ -225,8 +225,17 @@
       const week = tally?.run.week;
       if (!week || tally.recorded || summary.outcome === 'left' && !summary.won) return;   // given up before a win: nothing to show
       tally.recorded = true;
+      const run = { names: summary.players.filter(r => !r.bot).map(r => r.name), reached: summary.reached, time: summary.time };
+      const place = board.placeOf && board.placeOf(week, run);   // where it placed, for its end screen (PLAN R3)
+      if (place) summary.place = place;
       if (board.record(week, { names: summary.players.filter(r => !r.bot).map(r => r.name), reached: summary.reached, time: summary.time, fights: summary.times }))
         broadcast({ type: 'board', board: board.current() });
+    }
+    // This week's run, on the pool the board kept from its first run (PLAN R3: a release mid-week changes nothing).
+    function weeklyRun() {
+      const run = sim.weeklyRun(dateNow()), pool = board.pin && board.pin(run.week, sim.weekPool());
+      if (pool) sim.pinWeek(run.week, pool);
+      return run;
     }
     // A Boss Rush run's end: the summary for the end screen, after a weekly run's board has it.
     function endRun(outcome) { const summary = runSummary(outcome); recordWeekly(summary); return summary; }
@@ -320,7 +329,7 @@
     // This round's offers to `ids`: after a fight, its own (a swift kill's extra card, a Crowned win's legendary); before
     // fight 1, the free pick (seeded apart from the fights' offers, so the weekly run's is the same for everyone).
     function offerRound(ids, withBots, round) {
-      const g = session.gauntlet, pools = !g.run?.week;   // the weekly run: one pool for everyone
+      const g = session.gauntlet, pools = g.run?.week ? sim.weekAbilities(g.run.week) : true;   // the weekly run: one pool for everyone, its week's
       if (firstPick) sim.offerAbilities(ids, withBots, 0, 0, false, sim.offerSeed(g.run, -1, round), pools, sim.abilityFirst);
       else sim.offerAbilities(ids, withBots, swiftKill() ? sim.swiftExtra : 0, g.fight + 1, !!g.crowned, sim.offerSeed(g.run, g.fight, round), pools);
     }
@@ -392,7 +401,7 @@
         const weekly = msg.id === C.weekly.id;
         if (msg.kind !== 'calling' || !weekly && msg.id !== C.calling.id || msg.opening !== undefined && (weekly || !Array.isArray(msg.opening) || msg.opening.length > sim.catalog().bosses.length)) return;
         try {
-          const run = weekly ? sim.weeklyRun(dateNow()) : sim.newRun(msg.opening ? msg.opening.map(String) : []);
+          const run = weekly ? weeklyRun() : sim.newRun(msg.opening ? msg.opening.map(String) : []);
           sim.calling(run);   // refuse a bad opening before anything starts
           // Boss Rush is the party against the bosses (PLAN.md track B item 9): no bot ever fills it.
           start(run, 0, true);
@@ -401,7 +410,7 @@
           error(p, e.rejected ? e.message : 'That run could not start. Try again.');
         }
       // A weekly run restarts as this week's run (it may have begun last week); any other Boss Rush run as itself.
-      } else if (msg.action === 'restart' && session) start(session.gauntlet.run.week ? sim.weeklyRun(dateNow()) : session.gauntlet.run, 0, true);
+      } else if (msg.action === 'restart' && session) start(session.gauntlet.run.week ? weeklyRun() : session.gauntlet.run, 0, true);
       else if (msg.action === 'lobby') {
         stop('The leader returned everyone to the lobby.');
       } else if (msg.action === 'transfer' && clients.has(msg.player) && clients.get(msg.player).hello) {

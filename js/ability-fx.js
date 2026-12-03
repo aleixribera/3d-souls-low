@@ -542,7 +542,7 @@ const abilityFx = (() => {
         else if (o.isSprite || o.isPoints) o.visible = false;   // a glint, an aura: not on the twin
       });
       rig.root.visible = rig.shadow.visible = false; made.push(rig.root);
-      twins.push({ rig, u, body: null, left: 0, time: 1, x: 0, y: 0, z: 0, yaw: 0, placed: false, mote: 0, boost: 0, gone: false, stood: false, enemy: null });
+      twins.push({ rig, u, body: null, left: 0, time: 1, x: 0, y: 0, z: 0, yaw: 0, spread: 0, placed: false, mote: 0, boost: 0, gone: false, stood: false, enemy: null });
     }
   }
   const twinAt = { x: 0, y: 0, z: 0 }, twinPose = { t: 0, dt: 0, yaw: 0, px: 0, pz: 0 }, TWIN_MOTES = { r: 0.35, speed: 0.4, lift: 1.4, life: [0.4, 0.9], up: 1, size: 0.8 };
@@ -551,7 +551,7 @@ const abilityFx = (() => {
     if (!body || !twins.length) return;
     const t = twins.find(q => q.body === body) || twins.find(q => !q.body) || twins.reduce((a, b) => (a.left < b.left ? a : b));
     const renew = t.body === body && t.left > 0 && !t.gone;
-    t.body = body; t.left = t.time = d.v.time; t.placed = renew && t.placed; t.boost = 0; t.gone = false; t.stood = renew && t.stood; t.enemies = Game.enemies; t.enemy = d.enemy || null;
+    t.body = body; t.left = t.time = d.v.time; t.placed = renew && t.placed; t.boost = 0; t.gone = false; t.stood = renew && t.stood; t.enemies = Game.enemies; t.enemy = d.enemy || null; t.spread = d.spread || 0;
     place(t, 0);
     const c = { x: t.x, y: t.y + 1, z: t.z };
     groundFx.ring(t.x, t.z, 1.8, T.color, 0.8, t.y); spawnBurst(c, T.burst);
@@ -565,7 +565,7 @@ const abilityFx = (() => {
     const b = t.body;
     let foe = t.enemy && t.enemy.alive() && Game.enemies.includes(t.enemy) ? t.enemy : null, best = CONFIG.abilities.summons.near;
     if (!foe) { for (const e of Game.enemies) if (e.alive()) { const dd = Math.hypot(e.x - b.x, e.z - b.z); if (dd < best) { best = dd; foe = e; } } t.enemy = foe; }
-    twinStep.x = t.placed ? t.x : b.x; twinStep.z = t.placed ? t.z : b.z; twinStep.yaw = t.yaw;
+    twinStep.x = t.placed ? t.x : b.x; twinStep.z = t.placed ? t.z : b.z; twinStep.yaw = t.yaw; twinStep.spread = t.spread;
     summonStep(twinStep, foe, b, t.placed ? dt : 60);
     t.x = twinStep.x; t.z = twinStep.z; t.yaw += angDiff(foe ? twinStep.yaw : b.yaw, t.yaw) * (t.placed ? 1 - Math.exp(-T.turn * dt) : 1);
     t.y = world.groundAt(t.x, t.z, b.y + 0.5); if (!Number.isFinite(t.y)) t.y = b.y;

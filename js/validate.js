@@ -174,6 +174,8 @@ function validateData({ visual = true } = {}) {
   need(SUM && [SUM.arrive, SUM.near, SUM.side, SUM.radius].every(x => num(x) && x >= 0) && [...SUMMONS].every(k => SUM[k] && num(SUM[k].gap) && SUM[k].gap >= 0
     && num(SUM[k].flank) && num(SUM[k].speed) && SUM[k].speed > 0 && num(SUM[k].height) && SUM[k].height > 0 && [undefined, true, false].includes(SUM[k].rises)) && [...SUMMON_STRIKERS].every(k => num(SUM[k].reach) && SUM[k].reach > 0),
     `CONFIG.abilities.summons: arrive, near, side and radius 0 or more; each summon (${[...SUMMONS].join(', ')}) a gap, a flank, a speed and a height above 0 (rises true or false); each that strikes (${[...SUMMON_STRIKERS].join(', ')}) a reach above 0.`);
+  need(SUM && Array.isArray(SUM.spread) && SUM.spread.length >= 2 && SUM.spread[0] === 0 && SUM.spread.every(num) && new Set(SUM.spread).size === SUM.spread.length,
+    'CONFIG.abilities.summons.spread: a list of different turns (rad), the first 0 (one per holder of a summon of one kind).');
   // Batch 10's placements: a kind's own arrive, a charge's start (`from`, `fromTurn`, `hold`), a circle (`orbit`), a perch
   // (its `side`, `lift` and `shot` speed; a perched kind never draws the boss: its levels carry no `draw`).
   if (SUM) for (const k of SUMMONS) {

@@ -159,7 +159,7 @@ const summonBirds = (() => {
     let h = mine(d);
     const F = VIS.abilityFx[d.then], body = d.body, renew = !!h && h.left > F.fade;
     h = h || birds.find(q => q.kind === d.then && !q.body) || birds.filter(q => q.kind === d.then).reduce((a, b) => (a.left < b.left ? a : b));
-    h.body = body; h.enemy = d.enemy || null; h.left = d.v.time; h.enemies = Game.enemies;
+    h.body = body; h.enemy = d.enemy || null; h.left = d.v.time; h.enemies = Game.enemies; h.spread = d.spread || 0;   // its own place beside another holder's (spreadFor)
     if (renew) { h.time = d.v.time + F.rise; h.gone = false; return; }   // up already: it stays up
     h.time = d.v.time; h.gone = false; h.age = 0; h.dive = h.climb = Infinity; h.glow = 0; h.bank = h.pitch = 0;
     const from = body || d;

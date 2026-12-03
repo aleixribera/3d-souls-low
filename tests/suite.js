@@ -2598,6 +2598,24 @@
     Game.setLock(null); Game.retarget = false; sim.step(3);
     expect.ok(!Game.lock, 'an ordinary foe does not');
   });
+  // Pass 213 (PLAN R3): the abilities held without a key show during a fight, under the flasks, a square each with its
+  // level past the first; the keyed ones stay in the number keys' row; one acting lights its square.
+  test('held abilities: the ones without a key show in the fight', () => {
+    Game.startFight('pillagerCaptain'); Game.loading = 0; sim.begin();
+    const p = Game.player, tiles = () => [...document.querySelectorAll('#pHeld .pheld')];
+    try {
+      p.grantAbilities([]); Game.render(1, STEP);
+      expect.ok(tiles().length === 0, 'nothing held: no row');
+      p.grantAbilities(['keen-edge', 'keen-edge', 'iron-blood', 'grave-hound']); Game.render(1, STEP);
+      const shown = tiles().map(t => t.dataset.id + (t.querySelector('b')?.textContent || ''));
+      expect.ok(shown.join(' ') === 'keen-edge2 iron-blood', `two squares, a level 2 marked, the hound on its key (${shown})`);
+      const row = document.getElementById('pHeld').getBoundingClientRect(), bars = document.getElementById('pHp').getBoundingClientRect();
+      expect.ok(row.height > 0 && row.top > bars.bottom && row.left < bars.left + 40, 'under the health bar, on screen');
+      expect.ok(tiles().every(t => t.querySelector('svg path, svg circle, svg line, svg polyline, svg polygon, svg rect')), 'each has its icon');
+      events.emit('abilityPerk', { body: p, perk: 'nope/none' });
+      hud.heldFired('iron-blood'); expect.ok(tiles()[1].classList.contains('fired'), 'acting lights it');
+    } finally { p.grantAbilities([]); Game.render(1, STEP); }
+  });
   test('lock-on camera: it rests off the player-target line, keeps its side, and changes side only when carried past', () => {
     Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
     sim.place(10, 0); Game.player.yaw = Math.PI / 2;

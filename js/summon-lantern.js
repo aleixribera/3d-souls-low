@@ -125,7 +125,7 @@ const summonLantern = (() => {
     let h = mine(d);
     const renew = !!h && h.left > F.fade;
     h = h || lanterns.find(q => !q.body) || lanterns.reduce((a, b) => (a.left < b.left ? a : b));
-    h.body = d.body; h.enemy = d.enemy; h.left = d.v.time; h.enemies = Game.enemies;
+    h.body = d.body; h.enemy = d.enemy; h.left = d.v.time; h.enemies = Game.enemies; h.spread = d.spread || 0;
     if (renew) { h.time = d.v.time + F.rise; h.gone = false; return; }   // up already: it stays
     h.time = d.v.time; h.gone = false; h.puff = Infinity; h.age = 0; h.vx = h.vz = 0;
     const from = d.body || d;

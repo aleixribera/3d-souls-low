@@ -6,6 +6,9 @@
 //   lobby-private-desktop / -phone  `private`: the lobby that can't be reached, Play in private its big button (pass 161)
 //   rush-fight                    a Boss Rush run started from the lobby, its first boss attacking
 //   crate-roll                    a crate's roll landing on its reward
+//   weekly-held-desktop / -phone  `weekly` (pass 213, PLAN R3; the phone held sideways): a Weekly Run fight holding four abilities without a key
+//                                 (their squares under the flasks) and a summon on its key; weekly-end-desktop / -phone:
+//                                 its end screen, where it placed among a seeded week of eight other parties
 //   abilities-desktop / -phone    the Abilities page (PLAN.md item 7) opened from the lobby: a few unlocked, one off;
 //   abilities-phone-end           the phone page scrolled to its legendaries; abilities-locked: opened during a run
 //   blade-*                       the blade commons' effects (pass 112) in the cel style, on the Pillager Captain
@@ -187,6 +190,50 @@ const shot = (page, name, clip) => page.screenshot({ path: path.join(out, name +
       await page.waitForTimeout(3500);
       await shot(page, 'rush-fight'); await page.close();
       console.log('rush');
+    }
+    if (want('weekly')) {
+      // Its own server, its board file seeded with this week's other parties, so the end screen has a place to say.
+      const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'now-weekly-')), boardFile = path.join(dir, 'board.json');
+      const week = app.sim.weekOf(Date.now()), parties = [[9, 610], [7, 540], [6, 300], [5, 420], [4, 200], [3, 260], [2, 90], [1, 40]]
+        .map(([reached, time], i) => ({ names: ['Party ' + (i + 1)], reached, time }));
+      fs.writeFileSync(boardFile, JSON.stringify({ version: 1, week, runs: parties.slice(0, 3), kills: [], parties }));
+      const weekly = createServer({ dev: true, boardFile }); await new Promise(r => weekly.server.listen(0, '127.0.0.1', r));
+      const at = `http://127.0.0.1:${weekly.server.address().port}/combat-arena-3d.html`;
+      try {
+        for (const [w, h, tag] of [[1280, 720, 'desktop'], [844, 390, 'phone']].filter(([, , t]) => !process.env.ONLY || process.env.ONLY === t)) {
+          const page = await browser.newPage({ viewport: { width: w, height: h }, ...(tag === 'phone' ? { isMobile: true, hasTouch: true } : {}) });
+          page.on('pageerror', e => errors.push(e.message.slice(0, 200)));
+          await page.addInitScript(() => {
+            localStorage.setItem('combat-arena-3d.settings', JSON.stringify({ graphics: 'normal', volume: 0, lessons: false }));
+            localStorage.setItem('combatArena.onlineName', 'Wanderer');
+          });
+          await page.goto(at); await page.waitForFunction(() => window.__arenaReady, null, { timeout: 120000 });
+          await joinLobby(page);
+          await page.evaluate(() => { const s = document.getElementById('lobbyAdventure'); s.value = 'calling/weekly'; s.dispatchEvent(new Event('change', { bubbles: true })); });
+          await page.evaluate(() => document.getElementById('lobbyStart').click());
+          await page.waitForFunction(() => multiplayer.info.ready && multiplayer.info.receivedFrames > 2, null, { timeout: 90000 });
+          await page.waitForTimeout(1500);
+          if (await page.locator('#abilityConfirm').waitFor({ state: 'visible', timeout: 10000 }).then(() => true, () => false)) {
+            await page.evaluate(() => document.querySelector('button.bcard').click());   // the phone's cards scroll: clicked as a tap would
+            await page.evaluate(() => document.getElementById('abilityConfirm').click());
+            await page.locator('#abilityConfirm').waitFor({ state: 'hidden', timeout: 15000 });
+          }
+          // A kit some fights in: four held without a key (one at level 3, one at 2) and the hound on its key. This
+          // browser's own kit, as the HUD reads it.
+          await page.evaluate(() => Game.player.grantAbilities(['keen-edge', 'keen-edge', 'keen-edge', 'iron-blood', 'light-step', 'light-step', 'spark-step', 'grave-hound']));
+          await page.keyboard.down('w'); await page.waitForTimeout(600); await page.keyboard.up('w');
+          await page.waitForTimeout(2500);
+          await shot(page, `weekly-held-${tag}`);
+          const held = await page.evaluate(() => [...document.querySelectorAll('#pHeld .pheld')].map(t => t.dataset.id + (t.querySelector('b')?.textContent || '')).join(' '));
+          // The run ends: the player falls (the one death route), the party wiped.
+          await page.evaluate(() => { Game.player.hp = 0; Game.player.die(); });
+          await page.locator('#runSummary').waitFor({ state: 'visible', timeout: 60000 }); await page.waitForTimeout(800);
+          await shot(page, `weekly-end-${tag}`);
+          const place = await page.evaluate(() => document.getElementById('runSummaryPlaceFact').hidden ? null : document.getElementById('runSummaryPlace').textContent);
+          console.log('weekly', tag, '| held:', held, '| placed:', place);
+          await page.close();
+        }
+      } finally { weekly.server.close(); weekly.lobby?.close?.(); fs.rmSync(dir, { recursive: true, force: true }); }
     }
     if (want('crate')) {
       const page = await open(1280, 720, 1);

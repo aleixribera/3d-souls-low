@@ -86,7 +86,7 @@ const summonBrutes = (() => {
     let h = mine(d);
     const F = VIS.abilityFx[d.then], renew = !!h && h.left > F.fade;   // one fading away comes again fresh, as the engine's does
     h = h || brutes.find(q => q.kind === d.then && !q.body) || brutes.filter(q => q.kind === d.then).reduce((a, b) => (a.left < b.left ? a : b));
-    h.body = d.body; h.enemy = d.enemy || null; h.left = d.v.time; h.enemies = Game.enemies;
+    h.body = d.body; h.enemy = d.enemy || null; h.left = d.v.time; h.enemies = Game.enemies; h.spread = d.spread || 0;   // its own place beside another holder's (spreadFor)
     if (renew) { h.time = d.v.time + F.rise; h.gone = false; return; }   // up already: it stays up
     h.time = d.v.time; h.gone = false; h.rear = h.swipe = h.cut = h.cry = Infinity; h.speed = 0; h.n = 0; h.see = 1;
     const from = d.body || d;

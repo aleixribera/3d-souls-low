@@ -81,7 +81,7 @@ globalThis.host = (() => {
     if (type === 'abilityPower') eventList.push({ type, power: d.power, then: d.then, holder: d.holder, enemy: d.enemy?.netId || null,
       x: d.x, y: d.y, z: d.z, v: d.v, strike: d.strike, draw: d.draw || undefined, parry: d.parry || undefined, path: d.path, flight: d.flight, mark: d.mark || undefined, yaw: d.yaw, over: d.over, end: d.end,
       burst: d.burst || undefined, sputter: d.sputter || undefined, heal: d.heal || undefined, land: d.land || undefined,
-      idle: d.idle || undefined, crossed: d.crossed, boss: d.boss || undefined, keys: d.keys, clone: d.clone, first: d.first || undefined });   // Thunder God Step's line, Fourfold's keys, a shade clone's place   // an Ash Husk bursting, a Binding Seal burning out, a lantern's heal
+      idle: d.idle || undefined, crossed: d.crossed, boss: d.boss || undefined, keys: d.keys, clone: d.clone, first: d.first || undefined, spread: d.spread || undefined });   // Thunder God Step's line, Fourfold's keys, a shade clone's place   // an Ash Husk bursting, a Binding Seal burning out, a lantern's heal
     const e = d.enemy || d.actor;
     if (type === 'attackStart' && e) e.netAttack = ++attackSerial;
     if (['attackStart', 'attackPhase', 'bossPhase', 'bossRetreat', 'bossGone', 'enemyBlink', 'impact'].includes(type))
@@ -163,9 +163,11 @@ globalThis.host = (() => {
   // modifiers; `opening` (ids, optional) sets the first fights' bosses by hand (tests, tools). The same shape as a
   // fight: its first boss, the others (`partners`), the run to carry on, whether it is Crowned and its modifiers' ids.
   const rushSeed = seed => { let s = seed >>> 0; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
-  // A weekly run (C.weekly) carries its `week` ('2026-W46'), whose seed it must be, and no opening.
+  // A weekly run (C.weekly) carries its `week` ('2026-W46'), whose seed it must be, and no opening. A week pinned
+  // (pinWeek) draws from its pool: the bosses in its order and the modifiers it had, whatever this release added.
   function calling(run, fight = 0) {
-    const E = CONFIG.endless, all = catalog().bosses.map(e => e.id), opening = run?.opening || [], week = run?.week;
+    const E = CONFIG.endless, opening = run?.opening || [], week = run?.week, pin = week !== undefined && pins.get(week);
+    const known = catalog().bosses.map(e => e.id), kept = pin ? pin.bosses.filter(id => known.includes(id)) : [], all = kept.length ? kept : known;
     if (!run || !Number.isInteger(run.seed) || run.seed < 0 || run.seed > 0xffffffff || !Array.isArray(opening) || opening.length > all.length ||
       opening.some(id => typeof id !== 'string' || !all.includes(id)) || new Set(opening).size !== opening.length ||
       week !== undefined && (typeof week !== 'string' || !/^\d{4}-W\d{2}$/.test(week) || run.seed !== weekSeed(week) || opening.length)) throw rejected('Unknown Boss Rush run');
@@ -191,7 +193,8 @@ globalThis.host = (() => {
         bosses.push(id); seen.add(id); drawn.push(id);
       }
       const count = E.mods.filter(from => number >= from).length + (crowned && number >= E.mods[0] ? 1 : 0);
-      const open = RUSH.modifiers.filter(m => number >= m.from).map(m => m.id), modifiers = [];
+      const open = RUSH.modifiers.filter(m => number >= m.from && (!pin || pin.modifiers.includes(m.id))).map(m => m.id), modifiers = [];
+      if (pin) open.sort((a, b) => pin.modifiers.indexOf(a) - pin.modifiers.indexOf(b));   // in the week's order, whatever the release's
       while (modifiers.length < count && open.length) modifiers.push(open.splice(Math.floor(rng() * open.length), 1)[0]);
       plan = { bosses, crowned, modifiers, defeated };
       defeated += bosses.length; prev = bosses;
@@ -213,6 +216,18 @@ globalThis.host = (() => {
   const weekSeed = week => fnv([...('weekly:' + week)].map(c => c.charCodeAt(0)));
   const mixSeed = (...ints) => fnv(ints.flatMap(n => [n, n >>> 8, n >>> 16, n >>> 24]));
   const weeklyRun = (ms = Date.now()) => { const week = weekOf(ms); return { seed: weekSeed(week), opening: [], week }; };
+  // A week's pool (PLAN R3: a release mid-week doesn't change that week's run): what this release has (weekPool), and
+  // the one its host kept from the week's first run (pinWeek: server/board.cjs's pin), which that week's draws and
+  // offers then use. A week's pins are its only; a few weeks are kept.
+  const pins = new Map();
+  const weekPool = () => ({ bosses: catalog().bosses.map(e => e.id), modifiers: RUSH.modifiers.map(m => m.id), abilities: ABILITIES.map(b => b.id) });
+  function pinWeek(week, pool) {
+    if (typeof week !== 'string' || !pool || !Array.isArray(pool.bosses) || !Array.isArray(pool.modifiers) || !Array.isArray(pool.abilities)) return;
+    pins.set(week, { bosses: [...pool.bosses], modifiers: [...pool.modifiers], abilities: new Map(pool.abilities.map((id, i) => [id, i])) });
+    while (pins.size > 4) pins.delete(pins.keys().next().value);
+  }
+  // The abilities a week's run offers: its pinned pool, else every one (false).
+  const weekAbilities = week => pins.get(week)?.abilities || false;
   // Boss Rush's curve (CONFIG.pace): this fight's bosses at the pace for `won` fights won, and its modifiers' changes
   // (RUSH.modifiers); two or more bosses at once rest longer (CONFIG.endless.pairRest), take turns (pairTurns, js/crowd.js) and each has a share of its
   // health (rushHealth: CONFIG.endless.pairHealth). The party's `might` (partyMight) grows their blows
@@ -307,7 +322,8 @@ globalThis.host = (() => {
   // `crownedOffer` cards, and one of them, at a random place, is a legendary while one is left to offer. With a `seed`
   // (offerSeed: a Boss Rush run's fight) the nth player's draw is mixSeed(seed, n)'s, so a weekly run offers the same
   // cards to everyone who holds the same abilities.
-  // `pools` false (the weekly run: one pool for everyone) offers from every ability; else a player is offered only their
+  // `pools` false (the weekly run: one pool for everyone) offers from every ability, a Map (a pinned week's: id to its
+  // place) from those, in that order; else a player is offered only their
   // own active pool (setGear), and one with none set (a bot) every ability. `rarities` (a list) keeps the offer to
   // those: the free pick before fight 1 (CONFIG.abilities.first).
   // A number key (ABILITY_KEYS) holds one ability: once one is taken, no other for that key is offered (pass 87, Aleix).
@@ -333,7 +349,7 @@ globalThis.host = (() => {
       if (offers.has(id)) continue;
       random = seed === null ? Math.random : rushSeed(mixSeed(seed, nth));
       const held = owned.get(id) || [];
-      const pool = pools && gear.get(id);
+      const pool = pools instanceof Map ? pools : pools && gear.get(id);
       // A number key once filled stays: no other ability for it is offered, only the one held, as its next level.
       const keyOf = new Map(held.map(h => ABILITY_BY_ID[h]).filter(b => b && b.key).map(b => [b.key, b.id]));
       const open = ABILITIES.filter(b => abilityLevel(b, held) < b.levels.length
@@ -341,6 +357,7 @@ globalThis.host = (() => {
         && (!pool || pool.has(b.id)) && (!rarities || rarities.includes(b.rarity))
         && !(b.party && (people < 2 || bots.has(id)))
         && !(b.needs && !keyOf.has(b.needs)));   // Fourfold: only to one holding a key-4 ability
+      if (pools instanceof Map) open.sort((a, b) => pools.get(a.id) - pools.get(b.id));   // a pinned week's order
       const offer = [], legend = crowned && pick(open.filter(b => b.rarity === 'legendary'));
       if (legend) offer.push(legend.id);
       for (let i = offer.length; i < cards; i++) {
@@ -958,7 +975,7 @@ globalThis.host = (() => {
     const box = h.box || a.box, reach = (box ? reachOf(box) : 0) + p.radius;
     if (within(p, e, reach, [-Infinity, Infinity], s => s.attack === msg.serial && s.hit === msg.hitIndex)) e.landedOn();
   }
-  return { addBot, removeBot, clearBots, botFrames, botList, botsDown, catalog, calling, newRun, weeklyRun, weekOf, offerSeed, setRushFight, describe, start, setPlayers, registerPlayer, noteDeath, fightTally, tick,
+  return { addBot, removeBot, clearBots, botFrames, botList, botsDown, catalog, calling, newRun, weeklyRun, weekOf, weekPool, pinWeek, weekAbilities, offerSeed, setRushFight, describe, start, setPlayers, registerPlayer, noteDeath, fightTally, tick,
     fall, dropEmber: id => embers.delete(id), takeRisen: () => risen.splice(0), get fightKiller() { return killer; },
     // A fallen player's bar as they rise, raised by their reviver's Kindred Ember (`by`), never over full.
     reviveHealth: (id, by) => maxHpOf(id) * Math.min(1, CONFIG.revive.health + ((by && kitOf(by).perks['revive/reviveHeal']) || { heal: 0 }).heal), frame, hit, parry, dodged, endFinisher, lifesteal, landed,

@@ -374,7 +374,7 @@ const legendFx2 = (() => {
       c.slot = slot; c.body = b; c.age = 0; c.opened = false; c.x = b.x; c.z = b.z; c.y = b.y; c.yaw = b.yaw || 0; c.boost = 0; c.first = !!d.first;
       c.step.flank = CONFIG.abilities.summons.shadeClone.flanks[slot % CONFIG.abilities.summons.shadeClone.flanks.length];
     }
-    c.gone = false; c.until = now + (v.time || 6); c.enemy = d.enemy || null; c.enemies = Game.enemies;
+    c.gone = false; c.until = now + (v.time || 6); c.enemy = d.enemy || null; c.enemies = Game.enemies; c.step.spread = d.spread || 0;   // another holder's host stands apart (spreadFor)
   }
   function cloneStrike(d, e) {
     const c = clones.find(q => q.body === d.body && q.slot === d.clone && q.age !== Infinity);

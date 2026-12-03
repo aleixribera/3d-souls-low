@@ -147,7 +147,7 @@ const summonFigures = (() => {
     let f = mine(d);
     const F = VIS.abilityFx[d.then], K = CONFIG.abilities.summons[d.then], renew = !!f && f.left > F.fade;   // one fading away comes again fresh, as the engine's does
     f = f || pool.find(q => q.kind === d.then && !q.body) || pool.filter(q => q.kind === d.then).reduce((p, q) => (p.left < q.left ? p : q));
-    f.body = d.body; f.enemy = d.enemy || null; f.left = d.v.time; f.every = d.v.every; f.enemies = Game.enemies;
+    f.body = d.body; f.enemy = d.enemy || null; f.left = d.v.time; f.every = d.v.every; f.enemies = Game.enemies; f.spread = d.spread || 0;   // its own place beside another holder's (spreadFor)
     if (renew) { f.time = d.v.time + F.rise; f.gone = false; return; }   // up already: it stays up
     f.time = d.v.time; f.gone = false; f.ac = f.cry = f.next = f.parry = Infinity; f.speed = 0; f.boost = 0; f.m = null; f.n = f.mn = 0; f.landed = true; f.hop = 0;
     f.dropped = !K.drop; f.see = 1;

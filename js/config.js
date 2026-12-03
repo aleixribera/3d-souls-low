@@ -462,7 +462,9 @@ const CONFIG = {
     // forms, then charges in; `orbit` (the fox): its flank turns on at that many rad/s, so it circles the enemy; `perch`
     // (the lantern): it floats `side` m to its holder's left and `lift` m up, and shoots from up to `reach` m, each
     // fireball flying at `shot` m/s.
-    summons: { arrive: 0.7, near: 16, side: 1.4, radius: 0.5,
+    // `spread` (PLAN R3): turns (rad) added to a kind's flank for a second, third and fourth holder's summon of that kind,
+    // so two players' hounds never stand in one spot (abilities.js spreadFor); the first is 0.
+    summons: { arrive: 0.7, near: 16, side: 1.4, radius: 0.5, spread: [0, 1.6, -1.6, 3.1],
       twin: { gap: 1.1, flank: 0.85, speed: 14, height: 1.8, rises: true }, hound: { gap: 0.6, flank: -1.25, speed: 10, height: 1, reach: 1.3 },
       guardian: { gap: 0.7, flank: 1.75, speed: 4, height: 2.3, reach: 1.5, rises: true },
       lancer: { gap: 1.3, flank: -0.4, speed: 16, height: 1.9, reach: 2.2, arrive: 1.1, from: 12, fromTurn: 0.6, hold: 0.4 },

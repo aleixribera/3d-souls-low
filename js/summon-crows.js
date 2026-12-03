@@ -85,7 +85,7 @@ const summonCrows = (() => {
     let w = mine(d);
     const F = VIS.abilityFx.crows, renew = !!w && w.left > F.fade;
     w = w || swarms.find(q => !q.body) || swarms.reduce((a, b) => (a.left < b.left ? a : b));
-    w.body = d.body; w.enemy = d.enemy || null; w.left = d.v.time; w.enemies = Game.enemies;
+    w.body = d.body; w.enemy = d.enemy || null; w.left = d.v.time; w.enemies = Game.enemies; w.spread = d.spread || 0;   // its own place beside another holder's (spreadFor)
     if (renew) { w.time = d.v.time + F.pour; w.gone = false; return; }   // in the air already: it stays
     w.time = d.v.time; w.gone = false; w.age = 0; w.cry = Infinity;
     const from = d.body || d;
