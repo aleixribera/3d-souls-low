@@ -137,21 +137,32 @@
     const frame = () => { const t0 = performance.now(); sim.step(1); Game.render(1, STEP); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); frames.push(performance.now() - t0); };
     const median = xs => [...xs].sort((a, b) => a - b)[xs.length >> 1];
     Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
-    const p = Game.player, report = [];
-    for (const [when, hit] of [['first', false], ['first', true], ['later', false], ['later', true]]) {
+    const p = Game.player, report = [], programs = () => (A.renderer.info.programs || []).length;
+    const measure = (when, hit) => {
       sim.place(12, 0); p.yaw = Math.PI / 2;
       const target = hit ? sim.spawn('hollow', 13.6, 0, undefined, -Math.PI / 2) : null;
       if (target) quiet(target);
       frames.length = 0; landedAt = -1;
       for (let i = 0; i < 30; i++) frame();
       sim.press('jump'); frame(); frame(); frame(); sim.press('heavy');
+      const before = programs();
       while (landedAt < 0 && frames.length < 150) frame();
       for (let i = 0; i < 10; i++) frame();
       expect.ok(landedAt >= 0, `${when}: a jump attack landed`);
-      const base = median(frames.slice(0, 30)), worst = Math.max(...frames.slice(landedAt, landedAt + 3));
-      report.push(`${when}${hit ? ' hit' : ''}: landing ${worst.toFixed(1)} ms, before ${base.toFixed(1)} ms`);
+      const r = { base: median(frames.slice(0, 30)), worst: Math.max(...frames.slice(landedAt, landedAt + 3)), compiled: programs() - before };
       if (target) { expect.below(target.hp, target.def.hp, `${when}: the jump attack hit`); sim.clearEnemies(); }
-      expect.below(worst, base * margin.ratio + margin.ms, `${when} landing${hit ? ' with a hit' : ''}: its slowest frame against ${base.toFixed(1)} ms before`);
+      return r;
+    };
+    // The first landing's own stall is a shader compiled on the spot: counted exactly, never retried. Its frame time
+    // is then measured again on a slow frame, since one busy-runner frame on CI's SwiftShader (54.7 ms against 17 ms,
+    // once in 60 runs, pass 197) is noise, while a real stall repeats.
+    const slow = r => r.worst >= r.base * margin.ratio + margin.ms;
+    for (const [when, hit] of [['first', false], ['first', true], ['later', false], ['later', true]]) {
+      let r = measure(when, hit);
+      expect.ok(r.compiled === 0, `${when} landing${hit ? ' with a hit' : ''}: compiled ${r.compiled} shader(s) on the spot`);
+      if (slow(r)) r = measure(when, hit);
+      report.push(`${when}${hit ? ' hit' : ''}: landing ${r.worst.toFixed(1)} ms, before ${r.base.toFixed(1)} ms`);
+      expect.below(r.worst, r.base * margin.ratio + margin.ms, `${when} landing${hit ? ' with a hit' : ''}: its slowest frame against ${r.base.toFixed(1)} ms before`);
     }
     metrics.jumpLanding = report;
   });
