@@ -206,6 +206,7 @@ const Game = {
     for (const e of this.enemies) if (!keep.has(e)) e.rig.dispose();
     this.enemies = [...keep, ...this.makeEnemies()];
     for (const z of this.zones) { const kept = z.actors.filter(a => keep.has(a)); z.actors = []; this.spawnZone(z, kept); }
+    arenaKit.reset(world);   // the arena kit's shifts start over with the fight (js/arena-kit.js)
   },
   // Zone enemies stand at their posts from the start (visible down the hall), and wait there until they notice the player.
   // kept: beaten bosses of the zone that stay as they are (respawnEnemies).
@@ -300,6 +301,7 @@ const Game = {
     companions.resolve(this);
     projectiles.update(this, dt);
     burnInFires(this, dt, p, this.companion && this.companion.body);   // the fires left on the floor (a hit's `fire`, js/enemy.js)
+    arenaKit.step(this, dt, this.kind === 'level' ? null : p);   // the arena kit (js/arena-kit.js); a level's own rules burn its player
     if (alerting) this.spreadAlert(unaware);
     for (const e of this.enemies) if (!e.alive() && !e.rewarded) { e.rewarded = true; events.emit('enemyDeath', { enemy: e }); }
     if (this.kind === 'level') { this.updateLevel(dt); finale.update(this, dt); lore.update(this, dt); }

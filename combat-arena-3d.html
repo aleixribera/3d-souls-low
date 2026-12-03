@@ -795,6 +795,7 @@ const GAME_FILES = [
   'levels/sparring.js',
   'levels/story-greybox.js',   // the Story frame's greybox levels (STORY_LEVELS, PLAN S2)
   'data/levels.js',
+  'levels/kit-shifts.js',   // the arena kit's greybox rooms add themselves to the test levels
   'data/bonfire-guidance.js',
   'data/story.js',
   'data/lobby-intros.js',
@@ -807,6 +808,7 @@ const GAME_FILES = [
   'gamepad.js',
   'events.js',
   'world.js',
+  'arena-kit.js',   // the arena kit (PLAN S3): mechanics a level opts into, in the shared simulation
   'scene.js',
   'rig.js',
   'bodykit.js',
@@ -903,7 +905,7 @@ const GAME_FILES = [
   'area-marks.js',
   'tether.js',
   'gilt-echo.js',
-  'ember-seams.js', 'ground-fire.js',
+  'ember-seams.js', 'ground-fire.js', 'arena-kit-view.js',
   'storm-rend.js',
   'astral-prisms.js',
   'root-heave.js',
@@ -990,6 +992,7 @@ if (location.hash === '#dev' && !window.__bootShown) {
   await loadScript('suite-ember-root.js', 'tests/');   // v7.50.0: Level 13
   await loadScript('suite-still-mere.js', 'tests/');   // v7.51.0: Level 14
   await loadScript('suite-vesper.js', 'tests/');   // Vesper, the Pale Meridian (Boss Rush & Practice)
+  await loadScript('suite-arena-kit.js', 'tests/');   // the arena kit (PLAN S3)
   await loadScript('suite-showcase.js', 'tests/');   // the showcase: every beat still happens
   await loadScript('suite-story-run.js', 'tests/');   // the Story frame (PLAN S2)
   // Developer viewers: F8 texture lab, F9 model lab (MODELLAB.open('<model id>')).

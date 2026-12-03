@@ -881,10 +881,10 @@ function validateData({ visual = true } = {}) {
         need(at >= 0 && !untold.length, `Enemy "${d.id}": its edgeTell slot "${ES}" is hidden, so a phase must reveal it, and every blow before then needs a tell (untold: ${[...new Set(untold)].join(', ')}).`);
       }
     }
-    if ('arena' in d) {   // a duel fought on a room level: both starts must stand on its floors
-      const L = ALL_LEVELS.find(l => l.id === d.arena), ok = p => p && num(p.x) && num(p.z) && num(p.yaw)
-        && L && L.layout === 'rooms' && Number.isFinite(terrainFor(L).floorY(p.x, p.z, p.y));
-      need(!!L && L.layout === 'rooms', `Enemy "${d.id}": arena "${d.arena}" must be a room level.`);
+    if ('arena' in d) {   // a duel fought on a room level, or in an arena layout (the arena kit's greybox): both starts on its floor
+      const L = ALL_LEVELS.find(l => l.id === d.arena), ok = p => p && num(p.x) && num(p.z) && num(p.yaw) && L
+        && (L.layout === 'arena' ? Math.abs(p.x) < L.halfX && Math.abs(p.z) < L.halfZ : L.layout === 'rooms' && Number.isFinite(terrainFor(L).floorY(p.x, p.z, p.y)));
+      need(!!L && (L.layout === 'rooms' || L.layout === 'arena'), `Enemy "${d.id}": arena "${d.arena}" must be a room or arena level.`);
       need(ok(d.playerStart) && ok(d.enemyStart), `Enemy "${d.id}": playerStart and enemyStart need x, z and yaw on a floor of "${d.arena}".`);
     }
   }
@@ -979,6 +979,7 @@ function validateData({ visual = true } = {}) {
     if ('damageNumbers' in L) need(L.damageNumbers === true, `${where}: damageNumbers must be true or left out (Boss Rush and Story have none).`);
     for (const k of ['wakeZones', 'clearGates', 'steer', 'fullTracking']) if (k in L) need(typeof L[k] === 'boolean', `${where}: ${k} must be true or false.`);
     if ('story' in L || (L.gated || []).some(g => 'checkpoint' in g)) validateStoryLevel(L, where, need, num);   // the Story frame (PLAN S2)
+    if (typeof arenaKit !== 'undefined') arenaKit.check(L, where, need, num);   // the arena kit's fields (js/arena-kit.js; tools that load only the data skip it)
     if (L.layout === 'rooms') { validateRooms(L, where, need, num, visual); continue; }
     if (L.layout === 'arena') {   // a level in the duel arena (the Ability Grounds): training dummies inside its walls
       const inA = s => !!s && num(s.x) && num(s.z) && Math.abs(s.x) < L.halfX && Math.abs(s.z) < L.halfZ;

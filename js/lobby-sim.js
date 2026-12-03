@@ -707,6 +707,7 @@ globalThis.host = (() => {
     else if ((settleCheck -= dt) <= 0) { settleCheck = C.sleepCheck; sleeping = settled(); }
     if (sleeping) { progress(dt); return; }
     ageFires(Game, dt); updateBots(dt); flyBolts(dt);   // the fires enemies left (js/enemy.js) burn down here too
+    arenaKit.step(Game, dt);   // the arena kit (js/arena-kit.js): its clock and shifts; the bots burn in its floors above
     for (const st of perks.values()) abilityClocks(st, dt);
     for (const p of players) if (!p.botId && VANISH_ENDS.has(p.state) && perks.has(p.id)) perks.get(p.id).vanish = 0;   // their attack or flask ends a vanish
     abilityPools.tick(dt); abilityDomes.tick(dt);   // Still Water's pools (the bots heal in them: Player.poolStep), Moon Dome's domes
@@ -784,6 +785,7 @@ globalThis.host = (() => {
       ...(e.sealed > 0 || e.sealNo === e.attackNo ? { sealed: Math.round(e.sealed * 10) / 10, seal: e.sealNo === e.attackNo } : null),   // Binding Seal
       exec: e.netExec ? { player: e.netExec.player, time: e.stateTime } : null,
     })), events: drain ? eventList.splice(0) : [], shots: drain ? bolts.splice(0) : [],
+      ...(world && world.kit ? { kit: arenaKit.state(world) } : null),   // the arena kit's clock (js/arena-kit.js)
       embers: [...embers].map(([id, m]) => ({ id, x: m.x, y: m.y, z: m.z, t: Math.min(1, m.t / CONFIG.revive.time), by: m.by })) };
     return result;
   }

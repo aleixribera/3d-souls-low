@@ -14,7 +14,7 @@ const BotNavigation = (() => {
   function gridFor(w, body) {
     const C = CONFIG.bot.navigation;
     // Gates and collapsed floors change connectivity, so retire cached edges at those changes.
-    const stamp = w.gates.map(g => g.open ? '1' : '0').join('') + '/' + (w.traps || []).map(t => t.state).join(',');
+    const stamp = w.gates.map(g => g.open ? '1' : '0').join('') + '/' + (w.traps || []).map(t => t.state).join(',') + '/' + (w.kit ? w.kit.stamp : '');   // the arena kit's shifts too
     let grid = grids.get(w);
     if (grid && grid.stamp === stamp && grid.slabs === w.slabs) return grid;
     const cells = new Map(), edges = new Map(), buckets = new Map(), tile = C.tile;

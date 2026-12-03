@@ -1079,6 +1079,7 @@ const multiplayer = (() => {
       const packet = decoder.decode(msg), frame = packet.frame;
       if (latestFrame && frame.time <= latestFrame.time) return;
       latestFrame = frame; receivedFrames++; updateRemotes(packet.players || []); updateAlivePanel();
+      if (frame.kit) arenaKit.sync(world, frame.kit);
       for (const s of frame.enemies) {
         let track = tracks.get(s.id);
         if (!track) {
@@ -1263,6 +1264,7 @@ const multiplayer = (() => {
     }
     projectiles.update(Game, dt);
     burnInFires(Game, dt, Game.player);   // the fires the server's enemies left (laid here from their strikes, Enemy.noteFires)
+    arenaKit.follow(world, dt); arenaKit.hurt(Game.player, dt);   // the arena kit's shifts, as the server's frames say (js/arena-kit.js)
     Game.updateCamera(dt, false);
     // One death sequence per body, whatever killed it (a blow, rot, a script): as Game.update does.
     if (!Game.player.alive() && Game.deathOf !== Game.player) Game.onPlayerDeath();

@@ -3,7 +3,8 @@
 // (the floor a body there stands on), ceilingAt(x, z, y), floorY(x, z, y) for placements, and killY (pits).
 // Hall and arena levels are flat: the floor is y = 0 everywhere.
 const STEER_PROPS = new Set(['prop']), STEER_ALL = new Set(['prop', 'house', 'pillar', 'block']);
-function makeWorld(def, st) {
+function makeWorld(def, st) { return arenaKit.attach(def, layoutWorld(def, st)); }   // the arena kit's state rides on it (js/arena-kit.js)
+function layoutWorld(def, st) {
   const flat = { groundAt: () => 0, floorY: () => 0, killY: -Infinity, traps: [], hazards: [] };
   if (def.layout === 'arena')
     return { ...flat, minX: -def.halfX, maxX: def.halfX, halfZ: def.halfZ, ceilingAt: () => Infinity, alcoves: [], gates: [], gateThickness: 0, bonfires: def.bonfires };

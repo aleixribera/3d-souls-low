@@ -188,6 +188,8 @@ const CONFIG = {
           spirit: { opacity: 0.5, halo: 0xffe2a0, haloSize: 4.2, haloOpacity: 0.5, hover: 0.08 } },
   // Hazard floors (v7.0, a level's `hazards`, js/game.js): the `hazard` event (sound, a flash of the health bar) every `tick` s.
   hazards: { tick: 0.5 },
+  // The arena kit (PLAN S3, js/arena-kit.js): walls closing in slide over `close` s unless a shift says; the view's colours.
+  arenaKit: { close: 4, resync: 0.25, view: { warn: 0xffd23a, fire: 0xff5a1f, ink: 0x1a1210, wall: 0x1f8f8a, pulse: 1.5, wallH: 2.4, wallT: 0.7 } },
   // saveKeys: one save slot per campaign of STORIES (js/data/story.js); saveKey is Ashmere's, kept for old saves.
   // The road's climb (pass 79, PLAN.md track A item 5; roadMight, js/game-level.js): from the first chapter to the last,
   // Story's regular enemies (`foes`) and bosses run their pace (Enemy.pace), health and damage from [first, last], linear
