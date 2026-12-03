@@ -4,7 +4,9 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
 - Pass 207 (Story): S2, pass 1. Check: greybox by keys and touch (`tools/story-frame-check.cjs`). Met.
-- Story track: S1, S2 met; S3 next; stops at S4.
+- Pass 208 (Story): S3, pass 1. Check: a greybox and clip per mechanic. Mechanic 1 (`shifts`) met
+  (`docs/scorecard/now/kit-shifts.mp4`); S3's next pass: grab/kick/throw, then air, foe-hurting traps, moving ground, ropes.
+- Story track: S1, S2 met; S3 under way (1 of 6); stops at S4.
 - Pass 206 (Rush): R1, Aleix's complaint on pass 202's blue (pass 2 of R1). Check: a before/after clip of the same Rush
   fight (`docs/scorecard/now/rush-clip-before-after.mp4`, `tools/rush-clip.cjs`): earth tones, rim 1.8 (v7.244.0).
   Awaiting Aleix's word.
@@ -19,8 +21,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
   `tests/pose-via.cjs`; `tools/motion/` (clip to MediaPipe landmarks to rig fit to via keys); boss strips
   `node tools/anim-strip.cjs boss:<attackId>`; judge prompt `docs/bosses/judge-prompt.txt`.
 - Baked figures (`js/baked/*.js`, triangle counts in each `docs/<name>-model-*.md`): wanderer, Hollow Soldier, Ashen
-  Lancer, Rogue, Undead Knight, Pale Duelist, Shield Warden, Rampart Bowman, Toll Wisp,
-  Executioner, Shover, Antlered Hunger, Gargoyle (`tail`, `wingL`/`wingR`), Empty Sentinel, Pillager Captain, Bell Warden (`weapon.rest`), Giant Skeleton (`carve()`), Aldric (`burn: true` glow slots drawn only while the boss burns, `js/finale.js`). Checked by
+  Lancer, Rogue, Undead Knight, Pale Duelist, Shield Warden, Rampart Bowman, Toll Wisp, Executioner, Shover,
+  Antlered Hunger, Gargoyle, Empty Sentinel, Pillager Captain, Bell Warden, Giant Skeleton, Aldric (`burn: true`). Checked by
   the in-page `model` filter, `Shover`, `Bowman`, `Wisp`, `Ultra performance` and
   validation at load.
 - Skilled bot fitted to Aleix's replay (pass 189): `tools/skilled-bot.cjs`, `rush-curve.cjs replay <run.ndjson>`.
@@ -34,10 +36,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
   (`js/lobby-sim.js`); `tests/calling.cjs`, `calling-browser.cjs`, `rush-alone-browser.cjs` (CI smoke since pass 184). Weekly: `tests/weekly.cjs`.
 - The end of Act I (v7.36.0): `LORE.ending`, `showEnding` (`js/finale.js`), `LEVEL_5.next`, `goesOn`, `resume`;
   in-page `Story`, `Church`; `docs/scorecard/act1-*.jpg`.
-- Chapters 7-14 (v7.38.0-v7.51.0, rough): `js/levels/windward-moor.js`, `saltgrave.js`, `night-gaol.js`, `aurel.js`,
-  `aurel-in-ash.js`, `torn-abbey.js`, `ember-root.js`, `still-mere.js`; bosses in `js/data/bosses/` (`castellans.js`:
-  the opt-in `alone` phase; `kindling-tree.js`: `holyLight`); baked `weapon: true` parts, `anim.hang`, `halos`, `breathFrom`. In-page filters by chapter name (`Moor`, `Saltgrave`, `Night Gaol`,
-  `Aurel`, `Aurel in Ash`, `Torn Abbey`, `Ember Root`, `Still Mere`). A material's `tint` sets hue only. A phase's `opener` must be in its own `attacks` (validated since v7.51.0).
+- Old Story chapters 7-14 (v7.38-7.51, a failed draft, PLAN S1): `js/levels/*.js`, bosses in `js/data/bosses/`; in-page
+  filters by chapter name. A phase's `opener` must be in its own `attacks`.
 - The story's ending (pass 30, 82): `LORE.endings`, `tellEnding` (`js/finale.js`); in-page `Story moments:`, `Still Mere:`.
 - Story's road (pass 79): `CONFIG.story.road`, `might`, `roadMight`/`roadFlasks`, `flaskFinds` (save `finds`);
   in-page `Story road:`, `Story: a flask`; `tools/story-curve.cjs`.
@@ -54,11 +54,13 @@ Working note (`.claude/iterate.md`). Cap 8,000.
   (`tools/style-cost.cjs`); `tests/style-browser.cjs`; frames `tools/now-frames.cjs cel`.
 - Story frame (pass 207): `js/story-run.js`, greybox `js/levels/story-greybox.js` (Test Grounds until
   `CONFIG.storyRun.onTitle`, S4); in-page `Story frame`, `tools/story-frame-check.cjs` (not in CI).
+- Arena kit (pass 208, PLAN S3): `js/arena-kit.js` (`shifts`), `arena-kit-view.js`, greybox `js/levels/kit-*.js` +
+  duel `kitShiftsCaptain`; `tests/arena-kit.cjs`, in-page `Arena kit`; clip `tools/kit-clip.cjs`.
 - Lock-on camera off the line (pass 188): `CONFIG.lock.side`/`sideFlip`, in-page `lock-on camera`.
 - Mid-exchange fight frames (pass 187): `tools/scorecard-frames.cjs fights` (bot-driven, frozen on a clash); the
   player's smear `CONFIG.VISUALS.ultra.trails.playerSmear`, in-page `player's blows`.
 - Effects off the boss (pass 185): `tools/bloom-check.cjs [bossId]`; in-page `never cover his body`. Tally (186): `damage tally`.
-- Body check (retro 130): `tools/body-check.cjs [bossId]`; `tests/body-check.cjs` holds every boss with a page.
+- Body check: `tools/body-check.cjs [bossId]`; `tests/body-check.cjs`.
 - Touch controls (pass 177): `js/touch.js`; `tools/touch-check.cjs [practice|rush]` (not in CI). Every screen by
   touch and a pad on the phone (pass 178): `tools/phone-screens.cjs [menus|crate|story|lobby|pad]` (not in CI).
   Installable shell (pass 179): `js/app-shell.js`, `tools/phone-shell.cjs` (not in CI).
