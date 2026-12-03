@@ -12,7 +12,7 @@
 //   rest:  the rests between their attacks run this many times faster.
 //   chain: their follow-ups come as if their pace were this many times higher (longer strings).
 const RUSH = {
-  health: { bellWarden: 0.75, oswin: 0.85, ostrey: 0.85, varn: 0.9 },
+  health: { bellWarden: 0.85, oswin: 0.85, ostrey: 0.85, varn: 0.9 },
   modifiers: [
     { id: 'quickened', name: 'Faster', from: 4, pace: 1.12 },
     { id: 'restless', name: 'Fewer pauses', from: 4, rest: 1.5 },

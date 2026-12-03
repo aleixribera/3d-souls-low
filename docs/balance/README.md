@@ -104,6 +104,26 @@ grows `mightLate` (0.15) more each fight (`rushBlows(might, won)`, `js/lobby-sim
 Kept, at 120 runs: median 28 (1-41), 1 of 120 at the cap: the plan's 25-30, under 5%, met. Win times by fights
 54 / 55 / 50 / 40 s (5-10 / 11-15 / 16-20 / 21+). His kit: fight 6 49 s (29 of 30), fight 12 50 s (30 of 30).
 
+## The Bell Warden's opening (pass 194, the backlog cut of pass 174)
+
+Pass 174's bot fell to the Warden's opening sweeps in half its fights at fight 6. The bot fitted to Aleix's replay
+(pass 189) falls in 9% of them (field 6%), but the early falls are still his: 6 of 11 before 25 s, the sweep the most
+damage (26 a fight) and the last blow of 6. Bronze Sweep damage 34 -> 26 (Story and Practice too), and his Boss Rush
+share `RUSH.health.bellWarden` 0.75 -> 0.85 (his fight ran 42 s, under 45-90). `SKILLED=1 BY=2 ONLY=bellWarden node
+tools/rush-curve.cjs bosses 120 6` (BY now prints each fall's time):
+
+| | falls | first falls | win time |
+|---|---|---|---|
+| before | 11 of 120 | 14 15 19 19 19 21 23 s | 42 s |
+| sweep 26 | 11 | 19 23 24 26 30 s | 42 s |
+| share 0.85 | 15 | 14 15 19 19 19 s | 46 s |
+| sweep 28, share 0.85 | 13 | 19 23 24 26 32 s | 46 s |
+| **sweep 26, share 0.85 (kept)** | 11 | 19 23 24 26 32 s | 46 s |
+
+Agathe, pass 174's other miss (98 s), runs 63 s with today's bot: no change. Story's Warden (chapter 4, 40 fights):
+default bot 26 -> 24 wins, skilled 33 -> 33 (inside the noise). Whole runs, skilled, 60: strong kit median 29 (was 28), no kit 14
+(was 13).
+
 ## Where it stands (pass 174)
 
 | The plan's check | Target | Measured | |

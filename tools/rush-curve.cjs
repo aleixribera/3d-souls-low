@@ -26,7 +26,7 @@
 // DUMP=file (runs mode) writes each run's fights (number, time, win, breaks, par, might) as JSON.
 // SPLIT=1 (bosses mode) prints each boss's damage by source (plain blows, counters, Finishing Blows, powers, other); the
 // TOTAL line always does (pass 173).
-// BY=1 adds the damage taken by what dealt it, and the last blow of each fall (BY=2: by blow of a string).
+// BY=1 adds the damage taken by what dealt it, and the last blow and time of each fall (BY=2: by blow of a string).
 // SLOW='{"oswin":[1.2,1.1,0.8,0.2]}' scales a boss's idle gaps (every `cooldown`), recoveries and follow-up chances, and adds
 // seconds to the beat between the blows of each string (every hit's `follow` but the last), to try a
 // pace before writing it into the boss's own data. PATCH='{"varn":{"lastToll":{"chance":0.1,"beat":0.3,"hold":0.5},
@@ -176,14 +176,14 @@ function fight(boss, won, seed, partners = [], mods = [], as = null) {
 function work(job) {
   if (job.mode === 'bosses') {
     return job.bosses.map(([boss, from, to]) => {
-      const r = { boss, wins: 0, time: 0, winTime: 0, taken: 0, fights: 0, by: {}, fell: {}, breaks: 0, swift: 0, split: {}, count: {} };
+      const r = { boss, wins: 0, time: 0, winTime: 0, taken: 0, fights: 0, by: {}, fell: {}, fellAt: [], breaks: 0, swift: 0, split: {}, count: {} };
       for (let t = from; t < to; t++) {
         const f = fight(boss, job.won, Number(process.env.SEED || 1000) + t);
         r.fights++; r.time += f.time; r.taken += f.taken; r.breaks += f.breaks; if (f.result === 'win' && f.time <= f.par) r.swift++;
         for (const [k, v] of Object.entries(f.by)) r.by[k] = (r.by[k] || 0) + v;
         for (const [k, v] of Object.entries(f.split)) r.split[k] = (r.split[k] || 0) + v;
         for (const [k, v] of Object.entries(f.count)) r.count[k] = (r.count[k] || 0) + v;
-        if (f.result === 'win') { r.wins++; r.winTime += f.time; } else if (f.last) r.fell[f.last] = (r.fell[f.last] || 0) + 1;
+        if (f.result === 'win') { r.wins++; r.winTime += f.time; } else { r.fellAt.push(Math.round(f.time)); if (f.last) r.fell[f.last] = (r.fell[f.last] || 0) + 1; }
       }
       return r;
     });
@@ -246,6 +246,7 @@ if (process.env.RUSH_CHILD) {
         for (const [k, v] of Object.entries(r.split)) m.split[k] = (m.split[k] || 0) + v;
         for (const [k, v] of Object.entries(r.count)) m.count[k] = (m.count[k] || 0) + v;
         for (const [k, v] of Object.entries(r.fell)) m.fell[k] = (m.fell[k] || 0) + v;
+        m.fellAt.push(...r.fellAt);
       }
       rows = [...merged.values()];
       rows.sort((a, b) => ALL.indexOf(a.boss) - ALL.indexOf(b.boss));
@@ -261,7 +262,8 @@ if (process.env.RUSH_CHILD) {
         if (process.env.SPLIT) console.log(`${''.padEnd(14)} damage: ${shares(r.split)}  ${perMin(r.count, r.time)}`);
         console.log(`${r.boss.padEnd(14)} wins ${r.wins}/${r.fights}  falls ${((r.fights - r.wins) / r.fights).toFixed(2)}  time ${(r.time / r.fights).toFixed(0)}s  win time ${r.wins ? (r.winTime / r.wins).toFixed(0) + 's' : '-'}  taken ${(r.taken / r.fights).toFixed(0)}  swift ${r.swift}  s/break ${r.breaks ? (r.time / r.breaks).toFixed(0) : '-'}` +
           (process.env.BY ? '  by ' + Object.entries(r.by).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${(v / r.fights).toFixed(0)}`).join(', ') +
-            '  last blow ' + Object.entries(r.fell).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', ') : ''));
+            '  last blow ' + Object.entries(r.fell).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', ') +
+            (r.fellAt.length ? '  fell at ' + r.fellAt.sort((a, b) => a - b).map(t => t + 's').join(' ') : '') : ''));
       }
       console.log(`TOTAL          wins ${w}/${n}  falls ${((n - w) / n).toFixed(2)}  win time ${ws ? (wt / ws).toFixed(0) + 's' : '-'}  damage: ${shares(all)}  ${perMin(counts, rows.reduce((t, r) => t + r.time, 0))}`);
     } else {

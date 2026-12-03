@@ -239,9 +239,10 @@ MODEL_DEFS.bellWarden = {
   const tollSound = vel => ({ at: 'windup', t: 0, event: 'sound', sound: 'bellToll', vel });
 
   // ---- cold: the bell chained silent ---------------------------------------------------------------------------------------
-  // Bronze Sweep: hauled back low on his right; flat across at your hips. Parry it.
+  // Bronze Sweep: hauled back low on his right; flat across at your hips. Parry it. Damage 34 -> 26 (pass 194): his most
+  // frequent blow downed the skilled bot in the fight's first 20 s.
   const sweep = { id: 'wardenSweep', name: 'Bronze Sweep', anim: 'sweep', pose: 'wardenSweep', tracking: { rate: 2.2, commit: 0.7 }, markers: glint(0),
-    hits: [{ startup: 1.25, active: 0.16, follow: 0.4 }], recovery: 1.15, damage: 34, heavy: true, poise: 60, knock: 8, lunge: 1.0, range: 3.6, box: SWEEP };
+    hits: [{ startup: 1.25, active: 0.16, follow: 0.4 }], recovery: 1.15, damage: 26, heavy: true, poise: 60, knock: 8, lunge: 1.0, range: 3.6, box: SWEEP };
   // The Hammerfall: raised straight up, held; down mouth-first ahead. Roll it.
   const hammerfall = { id: 'wardenHammerfall', name: 'The Hammerfall', anim: 'chop', pose: 'wardenHammerfall', tracking: { rate: 2, commit: 0.5 }, rollOnly: true, chance: 0.45,
     hits: [{ startup: 1.55, active: 0.14, follow: 0.45, hold: { at: 0.55, time: [0.4, 1.0], chance: 0.6, creep: 0.22 }, impact: TOLL }], recovery: 1.4,
