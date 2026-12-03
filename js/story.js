@@ -90,6 +90,8 @@ function makeCampaign(C) {
     if (raw === null) { data = null; status = 'none'; return; }
     let parsed = null;
     try { parsed = JSON.parse(raw); } catch (err) { parsed = null; }
+    // Saves from before the road left the title (version 1, pass 262) are dropped: no save.
+    if (record(parsed) && typeof parsed.v === 'number' && parsed.v < S().saveVersion) { erase(); return; }
     data = check(parsed); status = data ? 'ok' : 'broken';
   }
 
@@ -242,22 +244,9 @@ function makeCampaign(C) {
   }
   // A story level's title card, shown before the build (Game.loadingFirst): its chapter title and line.
   const card = id => { const ch = chapter(id), L = ALL_LEVELS.find(l => l.id === id); return ch ? [ch.title, ch.line] : [L ? L.name : '', L ? L.description : '']; };
-  // Both campaigns share one screen. Continue loads immediately; New only confirms replacing a save.
-  function items(game) {
-    const noSave = storageOk ? '' : ' Progress cannot be saved in this window.';
-    const actions = status === 'ok' ? [
-      { name: 'Continue', desc: `${levelName(data.level)} · ${data.bonfire ? 'Last bonfire' : 'Level start'}${data.completed ? ' · Completed' : ''}${noSave}`,
-        go: () => { story.use(C.id); Game.loadingFirst(...Game.levelCard(data.level), () => resume()); } },
-    ] : [];
-    actions.push({ name: 'New', desc: (status === 'broken' ? 'Save could not be loaded. Start a new game.' : C.description) + noSave,
-      go: () => { story.use(C.id); if (status === 'ok') game.showMenu('storyConfirm'); else story.startNew(); } });
-    actions.forEach(it => { it.campaign = C.id; it.label = `${C.menuTitle}: ${it.name}`; });
-    actions[0].group = C.menuTitle;
-    return actions;
-  }
   load();
   return {
-    def: C, items, newGame, resume, jumpTo, quit, save, erase, load, onLevelStart, nextLevelId, applyProgress, chapter,
+    def: C, newGame, resume, jumpTo, quit, save, erase, load, onLevelStart, nextLevelId, applyProgress, chapter,
     storyLevels, chapterIds, levelName, card, bossBeaten, autosave, finish, goesOn,
     get data() { return data; }, get status() { return status; }, get storageOk() { return storageOk; },
   };
@@ -268,10 +257,6 @@ const story = (() => {
   const campaigns = Object.fromEntries(STORIES.map(C => [C.id, makeCampaign(C)]));
   let active = campaigns[STORIES[0].id];
   const A = () => active;
-  const startNew = () => sparring.before(() => {   // a new player spars first (js/sparring.js)
-    const campaign = A();
-    Game.loadingFirst(...campaign.card(campaign.chapterIds()[0]), () => campaign.newGame());
-  });
   events.on('enemyDeath', d => { const e = d.enemy; if (Game.story && e.isBoss()) A().bossBeaten(e); });
   events.on('rest', d => { if (Game.story) A().save(d.bonfire.id); });
   events.on('gateOpened', () => A().autosave());
@@ -290,21 +275,9 @@ const story = (() => {
       { name: 'Story: jump to a level', desc: 'Developer: a fresh story starting at any level.', go: () => game.showMenu('storyJump') },
       { name: 'Story: clear the saves', desc: 'Developer: deletes all story saves.', go: () => { for (const c of Object.values(campaigns)) c.erase(); game.showMenu('tests'); } },
     ] : [];
-    // The title's Story mode (v7.70.0): it starts the road last played (Continue), or the first one (Begin); its line
-    // says where that road stands, and New game replaces a save after asking.
-    const last = Object.values(campaigns).filter(c => c.status === 'ok' && !c.data.completed).sort((a, b) => (b.data.savedAt || 0) - (a.data.savedAt || 0))[0];
-    const road = last || campaigns[STORIES[0].id], [first, again] = road.items(game);
-    const line = road.status === 'ok' ? `${road.def.short} · ${first.desc}` : road.status === 'broken' ? first.desc : 'Begin in Ashmere. The controls are taught on the way.';
-    return { main: [{ name: 'Story', line, start: again ? 'Continue' : 'Begin', go: first.go, newGame: again ? again.go : null }],
-      devItems: devJumps, screens: {
-      story: { title: 'Story', back: 'main', items: [
-        ...STORIES.flatMap(S => campaigns[S.id].items(game)),
-        { name: 'Back', desc: '', cue: 'menuBack', go: () => game.showMenu('main') },
-      ] },
-      storyConfirm: { title: 'New game?', notice: `Your saved game in ${C.short} will be replaced.`, back: 'main', items: [
-        { name: 'Cancel', desc: '', cue: 'menuBack', go: () => game.showMenu('main') },
-        { name: 'New', desc: '', go: startNew },
-      ] },
+    // The old road left the title in pass 262 (PLAN S4: the pirate story, js/story-run.js, is the title's Story). Its levels
+    // stay in Practice, its jumps in the Test Grounds, and its last screen for a road played to its end from there.
+    return { devItems: devJumps, screens: {
       storyDone: { title: A().goesOn() ? 'The road goes on' : 'Story complete', notice: A().goesOn() ? C.goesOn : C.done, items: [
         { name: 'Return to title', desc: '', go: () => game.showMenu('main') },
       ] },
@@ -316,7 +289,7 @@ const story = (() => {
   }
 
   return {
-    screens, campaigns, owner, startNew,
+    screens, campaigns, owner,
     // Make a campaign the active one (the menus pick it; jumps and Continue follow it).
     use(id) { if (!campaigns[id]) throw new Error(`Unknown story "${id}".`); active = campaigns[id]; return active; },
     get active() { return active; },

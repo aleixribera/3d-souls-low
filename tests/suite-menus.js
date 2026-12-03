@@ -37,7 +37,7 @@
       lobbyScene.rebuild(); draw();
       expect.ok(built === want, `the new barrel look drew every barrel (${built} of ${want})`);
       expect.ok(lobbyScene.model === other && lobbyScene.bodies === 1, `the new player model stands there (${lobbyScene.model}, wanted ${other})`);
-      Game.showMenu('storyPick'); draw();
+      Game.showMenu('storyRun'); draw();
       expect.ok(lobbyScene.scene === 'harbour' && built > want, `the Story menu's harbour, built from the same ids (${lobbyScene.scene}, ${built - want} barrels)`);
     } finally { PROP_LOOKS.barrel = barrel; PLAYER_DEF.look.model = model; lobbyScene.rebuild(); }
   }));
@@ -48,7 +48,7 @@
     expect.ok(visible().length <= 4, `the title: ${visible().map(b => b.textContent).join(', ')}`);
     const story = Game.menuItems.findIndex(it => it.name === 'Story');
     Game.select(story); Game.confirm();
-    expect.ok(Game.screen === 'storyPick' && Game.menuLayout === 'mode', `Story opens its own menu (${Game.screen}, ${Game.menuLayout})`);
+    expect.ok(Game.screen === 'storyRun' && Game.menuLayout === 'mode', `Story opens its own menu (${Game.screen}, ${Game.menuLayout})`);
     const primary = document.querySelectorAll('#menuList .ui-primary');
     expect.ok(primary.length === 1 && primary[0].classList.contains('sel'), `one main action, focused (${primary.length})`);
     expect.ok(visible().length <= 4 && !$('menuParty').hidden && /\(you\)/.test($('menuParty').textContent), `four choices at most and the party beside them (${visible().length}, ${$('menuParty').textContent})`);
@@ -72,7 +72,7 @@
     try {
       gamepad.release(); gamepad.neutralRequired = false; gamepad.read = () => idle;
       until('Story'); press('PadA');
-      expect.ok(Game.screen === 'storyPick' && Game.menuItems[Game.selected].primary, `A opens Story's menu on its main action (${Game.screen}, ${on()})`);
+      expect.ok(Game.screen === 'storyRun' && Game.menuItems[Game.selected].primary, `A opens Story's menu on its main action (${Game.screen}, ${on()})`);
       press('PadB'); expect.ok(Game.screen === 'main', `B returns to the title (${Game.screen})`);
       until('Boss Rush'); press('PadA'); expect.ok(joined === 1, 'A on Boss Rush opens its lobby');
       until('Story'); press('PadA'); press('PadA');

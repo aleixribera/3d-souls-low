@@ -74,8 +74,10 @@ if (process.argv.includes('--baseline')) {
   for (const patch of [
     { bonfire: 42 }, { bonfire: {} }, { bonfire: '' }, { spawn: { x: '1', z: 2, yaw: 0 } },
     { spawn: { x: 1, z: 2, yaw: null } }, { spawn: { x: 1, z: 2, yaw: 0, y: '2' } },
-    { level: 'removed-level' }, { v: 0 }, { progress: [] }, { finds: [3] },
+    { level: 'removed-level' }, { v: 99 }, { progress: [] }, { finds: [3] },
   ]) assert.equal(fixture({ ...valid, ...patch }, []).campaign.status, 'broken', JSON.stringify(patch));
   for (const raw of ['{bad', 'null', '[]']) assert.equal(fixture(raw).campaign.status, 'broken');
+  // An older version is dropped as no save (pass 262: the old road left the title).
+  assert.equal(fixture({ ...valid, v: 0 }, []).campaign.status, 'none', 'an older save is dropped');
   console.log('PASS: moved/removed checkpoints, progress retained, hall offset, null spawn, malformed save rejection');
 }

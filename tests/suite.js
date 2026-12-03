@@ -4002,20 +4002,27 @@
     order.slice(0, -1).forEach((id, i) => expect.ok(S().nextLevelId(id) === order[i + 1], `${id} leads to ${order[i + 1]}`));
     expect.ok(S().nextLevelId('still-mere') === null, 'nothing after the Still Mere yet');
   }));
-  test('Story: a new game saves at the level start and Story offers Continue and New together', withSave(() => {
-    S().erase(); Game.showMenu('main');
-    expect.ok(Game.screens().main.items.map(i => i.name).slice(0, 4).join() === 'Boss Rush,Story,Practice,More', 'Boss Rush, Story, Practice, More, whatever the save (PLAN S2b)');
-    S().newGame(); sim.begin();
-    expect.ok(Game.story && Game.level.id === 'long-hall', 'a new story starts in Level 1');
-    expect.ok(S().data.level === 'long-hall' && S().data.bonfire === null, 'saved at the level start');
-    Game.showMenu('main');
-    const names = Game.screens().main.items.map(i => i.name), road = Game.screens().story.items.filter(i => i.campaign === 'ashmere').map(i => i.name);
-    expect.ok(names[1] === 'Story' && names.includes('Practice') && road.join() === 'Continue,New', `Story offers Continue and New together (${road})`);
-    Game.select(1, false); Game.confirm();
-    expect.ok(Game.screen === 'storyPick' && Game.menuItems.map(i => i.name).join() === 'Continue,New game,Back', `one click on Story asks Continue or New game (${Game.screen})`);
-    Game.select(1, false); Game.confirm();
-    expect.ok(Game.screen === 'storyConfirm', `New game asks before replacing the save (${Game.screen})`);
-    Game.menuBack(); expect.ok(Game.screen === 'main', 'and going back returns to the title');
+  // Pass 262 (PLAN S4): the old road left the title. Story opens the pirate story's own menu (js/story-run.js), whose
+  // Begin starts Gull Rock; saves from before (the road's, the greybox frame's: version 1) are dropped as no save.
+  test("Story: the title's Story is the pirate story from Gull Rock; the old road's and the greybox frame's saves are dropped", withSave(() => {
+    const R = CONFIG.storyRun; let kept = null;
+    try { kept = localStorage.getItem(R.saveKey); } catch (e) { /* none */ }
+    try {
+      localStorage.setItem(CONFIG.story.saveKey, JSON.stringify({ v: 1, level: 'long-hall', bonfire: null }));
+      localStorage.setItem(R.saveKey, JSON.stringify({ v: 1, level: 'story-greybox', checkpoint: null }));
+      Game.showMenu('main');
+      expect.ok(Game.screens().main.items.map(i => i.name).slice(0, 4).join() === 'Boss Rush,Story,Practice,More', 'Boss Rush, Story, Practice, More (PLAN S2b)');
+      expect.ok(S().status === 'none' && localStorage.getItem(CONFIG.story.saveKey) === null, `the old road's save is dropped (${S().status})`);
+      Game.select(Game.menuItems.findIndex(i => i.name === 'Story'), false); Game.confirm();
+      expect.ok(Game.screen === 'storyRun' && storyRun.status === 'none' && localStorage.getItem(R.saveKey) === null, `Story opens the pirate story's menu, the greybox save dropped (${Game.screen}, ${storyRun.status})`);
+      expect.ok(Game.menuItems[0].name === 'Begin' && Game.menuItems[0].primary && !Game.menuItems.some(i => i.campaign), `Begin heads it, nothing of the old road (${Game.menuItems.map(i => i.name)})`);
+      expect.ok(R.first === 'gull-rock' && A.ALL_LEVELS.some(l => l.id === 'gull-rock' && l.story && l.story.skip === 'corvel'), 'Begin starts Gull Rock, which goes on to Corvel');
+      expect.ok(!('storyPick' in Game.screens()) && !('story' in Game.screens()) && !('storyConfirm' in Game.screens()), "the old road's menus are gone");
+      Game.menuBack(); expect.ok(Game.screen === 'main', 'Back returns to the title');
+    } finally {
+      try { if (kept === null) localStorage.removeItem(R.saveKey); else localStorage.setItem(R.saveKey, kept); } catch (e) { /* none */ }
+      storyRun.load();
+    }
   }));
   test('Title: Boss Rush, Story, Tutorial and Practice each start in one click, and Practice fights anything within two picks', withSparring(S => {
     sim.begin();   // the stepped clock: a pick's loading card builds the fight at once (alone, the runner's own clock hid this)
@@ -4291,7 +4298,7 @@
     expect.ok(Game.duel.pace === CONFIG.pace.boss && Game.duel.damageMul === CONFIG.enemy.bossDamage && Game.duel.health === 1, 'a duel is the boss as written (its blows at CONFIG.enemy.bossDamage, pass 173)');
   });
   test('Story: a broken or foreign save never crashes and offers a new story', withSave(() => {
-    for (const bad of ['{not json', JSON.stringify({ v: 1, level: 'nowhere' }), JSON.stringify({ v: 99 }), '"x"']) {
+    for (const bad of ['{not json', JSON.stringify({ v: CONFIG.story.saveVersion, level: 'nowhere' }), JSON.stringify({ v: 99 }), '"x"']) {
       localStorage.setItem(CONFIG.story.saveKey, bad);
       Game.showMenu('main');
       expect.ok(S().status === 'broken' && Game.screens().main.items.some(i => i.name === 'Story'), `refused: ${bad}`);

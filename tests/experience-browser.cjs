@@ -92,7 +92,7 @@ const { createServer } = require('../server/index.cjs');
       { width: 800, height: 600 }, { width: 844, height: 390 }, { width: 640, height: 360 },
       { width: 390, height: 740 }, { width: 320, height: 568 }]) {
       await page.setViewportSize(viewport);
-      for (const screen of ['main', 'story', 'options', 'practice', 'practiceLevels', 'practiceGroup', 'storyConfirm', 'storyDone']) {
+      for (const screen of ['main', 'storyRun', 'options', 'practice', 'practiceLevels', 'practiceGroup', 'storyRunConfirm', 'storyDone']) {
         const issues = await page.evaluate(screen => {
           Game.optionsFrom = 'main'; Game.showMenu(screen);
           const issues = [], box = id => document.getElementById(id).getBoundingClientRect();

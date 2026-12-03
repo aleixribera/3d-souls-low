@@ -37,44 +37,21 @@ const server = http.createServer((req, res) => {
         await page.getByRole('button', { name: 'Options', exact: true }).click();
     assert.equal(await page.getByRole('button', { name: /^Fullscreen:/ }).count(), 0, 'Options omits the fullscreen control');
     assert.equal(await page.evaluate(() => !!document.fullscreenElement), false, 'Options never enters fullscreen');
-    // Prepare a saved game, keeping all starting actions on the same screen.
-    await page.evaluate(() => {
-      Game.manualClock = true;
-      story.use('ashmere'); story.newGame(false);
-      Game.showMenu('main'); Game.showMenu('story');
-      document.getElementById('loading').classList.remove('show');
-    });
-    const labels = await page.locator('#menuList .n').allTextContents();
-    assert.deepEqual(labels, ['Continue', 'New']);
+    // The title's Story (pass 262: the pirate story, js/story-run.js): its menu fits, and Begin starts Gull Rock.
+    await page.evaluate(() => { Game.manualClock = true; localStorage.removeItem(CONFIG.storyRun.saveKey); storyRun.load(); Game.showMenu('main'); });
+    await page.getByRole('button', { name: 'Story', exact: true }).click();
+    assert.equal(await page.evaluate(() => Game.screen), 'storyRun');
     for (const [width, height] of [[1280, 720], [800, 600], [640, 480]]) {
       await page.setViewportSize({ width, height });
-      const boxes = await page.locator('#menuList .menuBtn').evaluateAll(btns => btns.map(b => {
+      const boxes = await page.locator('#menuList .menuBtn').evaluateAll(btns => btns.filter(b => b.offsetParent).map(b => {
         const r = b.getBoundingClientRect(); return { x: r.x, y: r.y, right: r.right, bottom: r.bottom };
       }));
       assert.ok(boxes.every(b => b.x >= 0 && b.right <= width && b.y >= 0 && b.bottom <= height), 'all Story actions fit');
       await page.screenshot({ path: path.join(out, `story-${width}.png`) });
     }
     await page.setViewportSize({ width: 1280, height: 720 });
-    // A real controller confirmation loads the saved game directly.
-    await page.evaluate(() => {
-      Game.select(Game.menuItems.findIndex(i => i.campaign === 'ashmere' && i.name === 'Continue'));
-      gamepad.menuInput(['PadA'], CONFIG.step);
-    });
-    assert.ok(await page.evaluate(() => Game.mode === 'play' && Game.story && Game.level.id === STORY.chapters[0].level));
-    // A new game needs only an overwrite confirmation; Cancel preserves it.
-    await page.evaluate(() => { Game.showMenu('main'); Game.showMenu('story'); });
-    const kept = await page.evaluate(() => localStorage.getItem(CONFIG.story.saveKeys.ashmere));
-    await page.getByRole('button', { name: 'ASHMERE: New', exact: true }).click();
-    assert.equal(await page.evaluate(() => Game.screen), 'storyConfirm');
-    await page.getByRole('button', { name: 'Cancel', exact: true }).click();
-    assert.equal(await page.evaluate(() => localStorage.getItem(CONFIG.story.saveKeys.ashmere)), kept);
-    assert.equal(await page.evaluate(() => Game.screen), 'main', 'Cancel returns to the title');
-    // The title's own way in: choose Story, then New game beside Continue.
-    await page.getByRole('button', { name: 'Story', exact: true }).click();
-    await page.getByRole('button', { name: 'New game', exact: true }).click();
-    await page.getByRole('button', { name: 'New', exact: true }).click();
-    // A new Ashmere game starts in Level 1 itself: the controls are taught there.
-    assert.ok(await page.evaluate(() => Game.mode === 'play' && Game.story && Game.level.id === STORY.chapters[0].level && lessons.owns(Game)));
+    await page.evaluate(() => { Game.select(Game.menuItems.findIndex(i => i.primary)); gamepad.menuInput(['PadA'], CONFIG.step); for (let i = 0; i < 5 && Game.pendingLoad; i++) Game.tickLoading(CONFIG.loading.time + 0.01); });
+    assert.ok(await page.evaluate(() => storyRun.active() && Game.level.id === CONFIG.storyRun.first), 'Begin starts the pirate story at Gull Rock');
     // Lesson cards stay whole on screen, with their keys, on both input devices.
     for (const [id, device] of [['move', 'keyboard'], ['block', 'keyboard'], ['jumpAttack', 'keyboard'], ['rest', 'keyboard'], ['execute', 'pad'], ['block', 'pad']]) {
       await page.evaluate(({ id, device }) => {
@@ -95,6 +72,6 @@ const server = http.createServer((req, res) => {
       }
     }
     assert.deepEqual(errors, []);
-    console.log('Onboarding: no auto fullscreen, simplified Options, Story mouse/controller flow, save protection and lesson card layouts passed.');
+    console.log('Onboarding: no auto fullscreen, simplified Options, the Story menu and Begin, and lesson card layouts passed.');
   } finally { await browser.close(); }
 })().catch(err => { console.error(err); process.exitCode = 1; }).finally(() => server.close());

@@ -2,9 +2,9 @@
 // ============================================================================
 // The Story frame (PLAN S2): Story's menu, room checkpoints, the result, the doors to the next boss, cutscenes
 // ============================================================================
-// A Story run plays levels that carry a `story` block (js/levels/story-greybox.js until the first real level, S4). It
-// stands apart from the old Story (js/story.js, the Ashmere road, which keeps its bonfires until S4 takes it off the
-// menu): its own save (CONFIG.storyRun.saveKey), no bonfires, no levelling.
+// A Story run plays levels that carry a `story` block (Gull Rock, then Corvel; js/levels/story-greybox.js for the tests).
+// It is the title's Story since pass 262 and stands apart from the old Story (js/story.js, the Ashmere road, now only in
+// Practice and the Test Grounds): its own save (CONFIG.storyRun.saveKey), no bonfires, no levelling.
 // - Every gated zone a level clears is a checkpoint (its `checkpoint`): the kills so far stay dead, the flasks refill,
 //   and the run saves. A death returns the player there at full health with full flasks; the foes of rooms not yet
 //   cleared stand at their posts again. A player holds at most CONFIG.storyRun.flasks flasks.
@@ -22,7 +22,7 @@
 //   `result: false`: no result screen; the way on opens as the last zone falls.
 // Game.update asks `step` first each fixed step: true while a cutscene, the result or a door's fade holds the world.
 //
-// Save (version CONFIG.storyRun.saveVersion): { v, level, checkpoint: <zone id> | null, cleared: [placement keys],
+// Save (version CONFIG.storyRun.saveVersion; an older one is dropped as no save, pass 262): { v, level, checkpoint: <zone id> | null, cleared: [placement keys],
 //   zones: [won zone ids], played: [cutscene ids played this visit], time, damage, done, resultSeen,
 //   best: { <level id>: { rank, time, damage } }, savedAt }. A save that is missing, unreadable or names something this
 //   build lacks is no save (New game).
@@ -61,6 +61,8 @@ const storyRun = (() => {
     if (raw === null) { data = null; status = 'none'; return; }
     let parsed = null;
     try { parsed = JSON.parse(raw); } catch (err) { parsed = null; }
+    // A save from an older version (the greybox frame's, before the pirate story took the title) is dropped: no save.
+    if (parsed && typeof parsed === 'object' && typeof parsed.v === 'number' && parsed.v < S().saveVersion) { erase(); return; }
     data = check(parsed); status = data ? 'ok' : 'broken';
   }
   function write() {
@@ -410,7 +412,7 @@ const storyRun = (() => {
     get run() { return run; }, get data() { return data; }, get status() { return status; }, get doors() { return doors.list; },
     // The ship sailing out (js/sea-dress.js draws it there): { ship, offset } or null.
     get sail() { return sailing; },   // { ship, offset, ... }: read, never written, by the drawing
-    // The Story menu, opened from the title (CONFIG.storyRun.onTitle) or the Test Grounds; Back returns there.
+    // The Story menu, opened from the title's Story or the Test Grounds; Back returns there.
     open(game, from = 'main') { menuBack = from; load(); game.showMenu('storyRun'); },
     // Practice's "Corvel, draft" (PLAN S4): level `id` in the Story's frame, played through without saving.
     draft(id) { const L = levelOf(id); Game.loadingFirst(L.name, L.description, () => begin(id, null, false, true)); },

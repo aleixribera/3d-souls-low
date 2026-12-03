@@ -35,7 +35,7 @@ const { createServer } = require('../server/index.cjs');
       await page.evaluate(() => Game.showMenu('main'));
       await expect('the title on the deck', () => Game.screen === 'main' && lobbyScene.scene === 'deck');
       if (touch) await tap(word('Story')); else { while (await page.evaluate(() => Game.menuItems[Game.selected].name) !== 'Story') await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); }
-      await expect('Story opens its own menu in the harbour', () => Game.screen === 'storyPick' && lobbyScene.scene === 'harbour');
+      await expect('Story opens its own menu in the harbour', () => Game.screen === 'storyRun' && lobbyScene.scene === 'harbour');
       if (touch) await tap(page.locator('#menuFootActions button', { hasText: 'Back' })); else await page.keyboard.press('Escape');
       await expect('Back returns to the title', () => Game.screen === 'main');
       if (touch) await tap(word('Boss Rush')); else { while (await page.evaluate(() => Game.menuItems[Game.selected].name) !== 'Boss Rush') await page.keyboard.press('ArrowUp'); await page.keyboard.press('Enter'); }
@@ -43,7 +43,7 @@ const { createServer } = require('../server/index.cjs');
       if (touch) await tap(page.locator('#lobbyLeave')); else await page.keyboard.press('Escape');
       await expect('Back returns to the title', () => !multiplayer.panelOpen && Game.screen === 'main');
       if (touch) await tap(word('Story')); else { while (await page.evaluate(() => Game.menuItems[Game.selected].name) !== 'Story') await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); }
-      await expect('Story again', () => Game.screen === 'storyPick');
+      await expect('Story again', () => Game.screen === 'storyRun');
       if (touch) await tap(page.locator('#menuList .ui-primary')); else await page.keyboard.press('Enter');   // the focus is on the main action
       await expect('the main action starts the Story', () => Game.mode === 'play' && Game.loading <= 0 && !!Game.player, 120000);
       await page.waitForTimeout(1500);

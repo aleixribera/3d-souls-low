@@ -77,8 +77,9 @@ Object.assign(Game, {
       // says who is in the lobby right now (multiplayer.lobby, asked while the title shows).
       main: { title: 'Combat Arena 3D', sub: '', layout: 'title', focus: 0, items: [
         { ...this.titleLobby(), size: 'mode', lead: true, online: true, name: 'Boss Rush', go: () => multiplayer.join() },   // never through a tutorial (pass 233): the lobby offers it
-        CONFIG.storyRun.onTitle ? { name: 'Story', size: 'mode', line: 'Boss after boss, each in the place it rules.', go: () => storyRun.open(this, 'main') }   // the Story frame (S4 turns it on)
-          : { name: 'Story', size: 'mode', line: S.main[0].line, go: () => this.showMenu('storyPick') },   // Story's own menu, as Boss Rush has its lobby
+        // Story's own menu (js/story-run.js), as Boss Rush has its lobby: the pirate story from Gull Rock (PLAN S4; the old
+        // Ashmere road left the title in pass 262 and lives on in Practice's levels and the Test Grounds' jumps).
+        { name: 'Story', size: 'mode', line: 'From Gull Rock, island after island, each with its boss.', go: () => storyRun.open(this, 'main') },
         { name: 'Practice', size: 'mode', line: 'Any enemy, boss or level, straight away.', go: () => this.showMenu('practice') },
         { name: 'More', size: 'mode', line: '', go: () => this.showMenu('more') },
         ...(DEV ? [{ name: 'Test Grounds', size: 'foot', go: () => this.showMenu('tests') }] : []),
@@ -93,13 +94,6 @@ Object.assign(Game, {
         { name: 'Options', desc: '', go: () => { this.optionsFrom = 'main'; this.menuHome = 'more'; this.showMenu('options'); } },
         { name: 'Controls', desc: '', go: () => { this.controlsFrom = 'main'; this.menuHome = 'more'; this.showMenu('controls'); } },
         { name: 'Changelog', desc: '', go: () => this.showMenu('changelog') },
-        { name: 'Back', desc: '', cue: 'menuBack', go: () => this.showMenu('main') }] },
-      // The Story menu (PLAN S2b), the mirror of Boss Rush's lobby: you on the dock by your ship (js/lobby-scene.js), one
-      // primary action (Continue or Begin) heading the low column, New game under it only with a save, Back in the
-      // footer, and the party beside the column where the lobby has it (friends join Story with PLAN S7).
-      storyPick: { title: 'Story', layout: 'mode', party: true, back: 'main', items: [
-        { name: S.main[0].start, primary: true, desc: S.main[0].line, go: S.main[0].go },
-        ...(S.main[0].newGame ? [{ name: 'New game', desc: '', go: S.main[0].newGame }] : []),
         { name: 'Back', desc: '', cue: 'menuBack', go: () => this.showMenu('main') }] },
       tests: { title: 'Test grounds', back: 'main',
         items: [{ name: 'Story (new frame)', desc: 'The Story frame on its greybox: checkpoints, the result, the doors, cutscenes.', go: () => storyRun.open(this, 'tests') },
@@ -267,7 +261,6 @@ Object.assign(Game, {
     menu.classList.toggle('controls-menu', layout === 'controls');
     menu.classList.toggle('mode-menu', layout === 'mode');   // a mode's own menu (the Story menu): its primary action heads the low column
     menu.classList.toggle('still', reducedMotion());
-    menu.classList.toggle('story-menu', screen === 'story');
     menu.classList.toggle('boss-team-menu', screen === 'bossBattle');
     menu.classList.remove('hidden'); menu.classList.toggle('overlay', !!s.overlay);
     hud.root.classList.add('hidden');   // in a game, pause and options veil the held frame without the HUD (resume brings it back)
@@ -291,7 +284,6 @@ Object.assign(Game, {
       if (!title && this.isBackItem(it)) { const key = document.createElement('span'); key.className = 'ui-key'; key.setAttribute('aria-hidden', 'true'); b.prepend(key); }
       if (it.kind) b.appendChild(this.menuControl(it, i));
       if (it.size === 'cat') b.setAttribute('aria-pressed', 'false');
-      if (it.group) { b.dataset.group = it.group; b.classList.add('campaign-start'); }
       if (it.label) b.setAttribute('aria-label', it.label);
       if (it.team) b.dataset.team = it.team;
       if (it.row) b.style.gridRow = it.row;

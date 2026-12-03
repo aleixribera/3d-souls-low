@@ -11,7 +11,7 @@
 const lobbyScene = (() => {
   let bodies = [], on = null, clock = 0, since = 0, cleared = true, model = null, bloomAt = null;
   const look = new THREE.Vector3();
-  const TITLE = new Set(['main', 'more']), STORY = new Set(['storyRun', 'storyRunConfirm', 'storyPick']);
+  const TITLE = new Set(['main', 'more']), STORY = new Set(['storyRun', 'storyRunConfirm']);
   const SCENE_OF = { rush: 'deck', story: 'harbour' };
   // A scene's stage, built from its pieces by id. Kept per scene: loadStage builds it again only when another stage
   // came between (a fight), and `rebuild()` drops it so a changed look shows at once.

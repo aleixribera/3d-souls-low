@@ -167,9 +167,13 @@ function audit(scope) {
       const s = await open(), { page, tapEl } = s;
       await page.waitForFunction(() => Game.screen === 'main');
       await tapEl('#menu button:has-text("Story")');
+      await page.waitForFunction(() => Game.screen === 'storyRun', null, { timeout: 15000 });
+      await check(page, 'story-menu');
+      await tapEl('#menuList .ui-primary');   // Begin (or Continue): the pirate story, from Gull Rock (pass 262)
       await page.waitForFunction(() => Game.mode === 'play' && Game.loading <= 0 && !Game.pendingLoad, null, { timeout: 90000 });
-      step(await page.evaluate(() => Game.story), 'Story starts from the title by a tap');
+      step(await page.evaluate(() => storyRun.active()), 'Story starts from the title by two taps');
       await page.waitForTimeout(1500);
+      await page.evaluate(() => { if (storyCutscene.active) storyCutscene.stop(); });
       await walks(s, 'story');
       await page.waitForTimeout(400);
       await check(page, 'story', '#hud');
