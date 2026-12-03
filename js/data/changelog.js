@@ -6,6 +6,7 @@
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.269.0', title: 'Your outline behind the boss', text: 'When a boss stands between you and the camera, your outline now shows through him in cool blue, easy to see against any coat.' },
   { version: 'v7.268.0', title: 'Corvel\'s hill', text: 'The way up through Corvel winds now: a lane climbs from the tavern to an uneven church square with a side court and a burning house in its middle; you leave it by a corner lane into the loot yard. The alley opens wide onto the Brute\'s yard.' },
   { version: 'v7.267.0', title: 'Captain Brann, the giant', text: 'Captain Brann has his own model: a laughing giant twice your size, with a red coat, a big black beard with lit fuses in it, an iron hook raised by his shoulder and a long burning bill he holds in fist and hook through every blow.' },
   { version: 'v7.266.0', title: 'Corvel winds', text: 'The harbour\'s edge bends along the sea, the loot yard is an uneven square with its well and stalls, and the road to the wharf winds down the cliff to a turned stair and a wharf at its own angle.' },
