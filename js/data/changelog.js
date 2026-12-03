@@ -6,6 +6,7 @@
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.289.0', title: 'Corvel rebuilt', text: 'Corvel is its own town now: shops and awnings on every street, an uneven well square, market stalls and loot in the fights, and a stone quay and pier where Captain Brann waits. A reload after a fight past a checkpoint now matches a death.' },
   { version: 'v7.288.0', title: 'Fewer glitches', text: 'Glitch sweep: you no longer sink into a foe when you dash or strike next to him, and Torchboys and the Brute no longer push their bodies into yours. On Gull Rock the camera no longer starts inside the well\'s roof, and the floors where two places meet no longer flicker.' },
   { version: 'v7.287.0', title: 'The King\'s Blade, the navy\'s finest', text: 'The King\'s Blade is redrawn as the navy\'s finest swordsman of Frostgate: a blue officer\'s coat, gold epaulettes, a bicorne, a round blue shield, and your size. His attacks keep their timing but now break the ice into rime and snow, and past half the frost grows over his shield.' },
   { version: 'v7.286.0', title: 'The menus no longer stall', text: 'The menu\'s 3D scene is built once, a little at a time, so opening Story, going Back and opening the lobby answer at once; hovering menu options no longer shifts the menu; the menu\'s daylight is less washed out.' },
