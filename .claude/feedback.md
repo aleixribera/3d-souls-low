@@ -111,3 +111,5 @@ took it (once taken).
 - 2026-11-21, Aleix, on the cel style: "OMG cel shaded graphics are so good!"
 - 2026-11-21, Aleix: "Keep in mind that some bosses still need to be reworked, not just restyled." So every boss through
   the system starts with an audit of its moveset against the bars (`docs/bosses/system.md` step 0): rework or restyle.
+
+- 2026-12-03, Aleix, to the loop chat: "Yeah the iteration speed, efficiency, and quality are important"
