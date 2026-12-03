@@ -115,3 +115,5 @@ took it (once taken).
 - 2026-12-03, Aleix, to the loop chat: "Yeah the iteration speed, efficiency, and quality are important"
 
 - 2026-12-03, Aleix, Story look (PLAN S1, `docs/story/looks.jpg`): "Go with C, the bright and bold look"
+
+- 2026-12-03, Aleix, on pass 202's clip (R1, cobalt cape): "Why the player blue though? I think it looks weird."
