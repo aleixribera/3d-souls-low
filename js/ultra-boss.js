@@ -235,6 +235,13 @@ void main() {
       fx.moteBurst(P(x, y + 0.5, z), 60, L.el.mote, { r: s * 0.5, speed: 3, lift: 0.6, life: [0.6, 1.4], size: 0.9 });
       ultraPost.wave(P(x, y + 1, z), 1.4, 2); fx.flashAt(P(x, y + 1, z), L.el.glow, 10, 10);
     },
+    hush(x, y, z, s, L) {   // (pass 236) Hushfall's bell, struck: saffron rings of sound one after another, a gold flare, and the prayer slips they shake loose drifting down
+      base(x, y, z, s, L, 0.4);
+      for (let i = 0; i < 3; i++) later(() => groundRing(x, y, z, 0.3, s * (1.4 + i * 0.75), 0.8 + i * 0.2, i === 1 ? L.el.core : L.el.glow, 0.55, 1 - i * 0.2), i * 140);
+      fx.flare(P(x, y + 0.6, z), L.el.glow, 1.4 + s * 0.5, 0.3);
+      fx.moteBurst(P(x, y + 0.5, z), Math.round(50 + 20 * s), L.el.mote, { r: s * 0.8, speed: 2.6, lift: 3, life: [1.4, 2.6], size: 2, swirl: 1.4, up: 1.2 });
+      ultraPost.wave(P(x, y + 1, z), 1.4, 2); fx.flashAt(P(x, y + 0.8, z), L.el.glow, 8, 9);   // the air shakes with the note, as the old toll
+    },
     splash(x, y, z, s, L, e) {   // (pass 231) the sea bursts up out of the stones: a crown of water, foam thrown out low, a wave ring
       base(x, y, z, s, L, 0.5);
       let ox = 0, oz = 0;   // the water leans away from the striker, never back over his body
@@ -289,7 +296,7 @@ void main() {
     later(() => groundRing(e.x, y, e.z, r0, r0 + s * 2.8, 0.8, L.el.core, 0.35, 0.7), 110);
     for (let i = 0, n = 10 + 4 * s; i < n; i++) {
       const ang = i / n * Math.PI * 2, sp = rand(2.2, 3.4) * Math.sqrt(s);
-      fx.puff(e.x + Math.sin(ang) * r0, y + 0.2, e.z + Math.cos(ang) * r0, SEA_FOAM, 0.4, 1.1 + 0.2 * s, 0.8, [Math.sin(ang) * sp, rand(0.2, 0.6), Math.cos(ang) * sp], 0.6);
+      fx.puff(e.x + Math.sin(ang) * r0, y + 0.2, e.z + Math.cos(ang) * r0, L.el.foam ?? SEA_FOAM, 0.4, 1.1 + 0.2 * s, 0.8, [Math.sin(ang) * sp, rand(0.2, 0.6), Math.cos(ang) * sp], 0.6);
     }
   }
   // ---- attack moments -----------------------------------------------------------------------------------------------------

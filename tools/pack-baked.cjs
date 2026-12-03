@@ -25,7 +25,7 @@ const FILES = {
   'gargoyle': { sources: ['gargoyle'] },
   'sentinel': { sources: ['sentinel'] },
   'captain': { sources: ['captain'] },
-  'bellwarden': { sources: ['bellwarden'] },
+  'bell-monk': { sources: ['bell_monk'] },   // the Bell Warden of Hushfall (PLAN S4b, pass 236)
   'giant': { sources: ['giant'] },
   'aldric': { sources: ['aldric'] },
   'ostrey': { sources: ['ostrey'] },
