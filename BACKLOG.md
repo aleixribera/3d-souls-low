@@ -7,6 +7,9 @@ them (`git show 88f1abd:BACKLOG.md`). Promoted into the 2026-12-03 plan (R2-R4):
 run's blessings, Weekly and summons lines, the eyebrow labels, the run intro and the area marks' colour.
 
 ## Combat and online (bugs and finds)
+- Find (pass 231, its six judges): Brann's sea leans on one cyan ring and foam; they asked for harbour objects (an anchor on a
+  chain, a rolling wave crest, wet patches that stay like his fires) and a second hook pull. The opaque drop streaks
+  (`ultraFx.drops`) drew nothing in a side strip (live, 300 of them): worth a look before blood relies on them.
 - Cut (pass 211): S3's grab and throw (a press to lift a prop and aim it); kick by touch stands in (`kickables`).
 - Cut (pass 211): S3's rooftops (fighting on raised ground in an arena); launch `pads` stand in.
 - Cut (pass 211): S3's swinging and climbing ropes; one-way `ropes` ridden on their own stand in.

@@ -4,6 +4,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
 - Story track: S1-S3, S7 met; S4 paused (217). Left: judges + reader on `corvel-clip.mp4`, popup.
+- Pass 231 (Story, v7.256.0): S4b split, Brann's attacks re-skinned (harbour/hook/fire), 3/3 judges; other 13 left.
 - Pass 224 (Story): S4a cut: player, Captain cards (docs/story/world); 13 cut.
 - Pass 227 (Rush, v7.255.0): camera and red wash (pass 223's reader) met; new reader finds in BACKLOG.
 - Rush track stopped at R5 (pass 219): R5 waits on S4, R6 after it; bug fixes only.
