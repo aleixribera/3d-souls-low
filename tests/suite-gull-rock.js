@@ -24,9 +24,11 @@
     sim.until(() => !storyCutscene.active, 10);
     Game.worldWaiting = false;
   }
+  // the middle of an area: a polygon's corners averaged (the island's places are uneven outlines, pass 247), or a rect's
+  const middle = a => isPoly(a) ? a.reduce((m, p) => [m[0] + p[0] / a.length, m[1] + p[1] / a.length], [0, 0]) : [(a[0] + a[1]) / 2, (a[2] + a[3]) / 2];
   function win(id) {
-    const z = zone(id), c = z.trigger, y = z.actors.length ? z.actors[0].home.y : undefined;
-    sim.place((c[0] + c[1]) / 2, (c[2] + c[3]) / 2, y);
+    const z = zone(id), [cx, cz] = middle(z.trigger), y = z.actors.length ? z.actors[0].home.y : undefined;
+    sim.place(cx, cz, y);
     sim.until(() => !storyCutscene.active, 6);
     for (const a of z.actors) { a.hp = 0; a.die(); }
     expect.ok(sim.until(() => z.gate.open, 3) >= 0, `zone ${id}: its gate opens once its fighters are down`);
@@ -62,7 +64,7 @@
   test('Gull Rock: old Hob down, the jetty opens with no result; the helm charts Corvel and the boat sails there', () => aside(() => {
     start();
     for (const id of ['gr-beach', 'gr-village', 'gr-headland']) win(id);
-    sim.place(130, 0); sim.step(2);
+    sim.place(...middle(L().story.cutscenes.find(c => c.id === 'gr-hob').trigger), 2); sim.step(2);
     expect.ok(storyCutscene.active && storyCutscene.id === 'gr-hob', 'old Hob steps up by the slip');
     sim.until(() => !storyCutscene.active, 5);
     win('gr-spar');
