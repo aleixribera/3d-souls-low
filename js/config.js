@@ -189,7 +189,15 @@ const CONFIG = {
   // Hazard floors (v7.0, a level's `hazards`, js/game.js): the `hazard` event (sound, a flash of the health bar) every `tick` s.
   hazards: { tick: 0.5 },
   // The arena kit (PLAN S3, js/arena-kit.js): walls closing in slide over `close` s unless a shift says; the view's colours.
-  arenaKit: { close: 4, resync: 0.25, view: { warn: 0xffd23a, fire: 0xff5a1f, ink: 0x1a1210, wall: 0x1f8f8a, pulse: 1.5, wallH: 2.4, wallT: 0.7 } },
+  // Pass 211: props (r m, kicked at `kick` m/s, slowing by `drag`, still under `stop`, striking at `hitSpeed` or more for
+  // `damage`, back `back` s after breaking), pads (`r` m, `rest` s between throws), traps (`warn` s), ropes (ridden at
+  // `speed` m/s, hanging `hang` m under).
+  arenaKit: { close: 4, resync: 0.25,
+    props: { r: 0.55, kick: 16, drag: 1.4, stop: 0.6, bounce: 0.5, hitSpeed: 4, damage: 90, back: 6 },
+    pads: { r: 1.1, rest: 0.6 }, traps: { warn: 0.8 }, ropes: { r: 1.1, speed: 8, hang: 1.9 }, knock: 4,   // knock: a kit blow's shove on a foe
+    view: { warn: 0xffd23a, fire: 0xff5a1f, ink: 0x1a1210, wall: 0x1f8f8a, pulse: 1.5, wallH: 1.3, wallT: 0.7,
+            prop: 0xc8641e, band: 0x2a1c14, pad: 0x26c6e8, plate: 0x6a2a2a, spike: 0xe8e2d0, belt: 0x3a3f4a, stripe: 0xffd23a,
+            rope: 0xe8c890, post: 0x5a4030, beltStripes: 1.5 } },
   // saveKeys: one save slot per campaign of STORIES (js/data/story.js); saveKey is Ashmere's, kept for old saves.
   // The road's climb (pass 79, PLAN.md track A item 5; roadMight, js/game-level.js): from the first chapter to the last,
   // Story's regular enemies (`foes`) and bosses run their pace (Enemy.pace), health and damage from [first, last], linear

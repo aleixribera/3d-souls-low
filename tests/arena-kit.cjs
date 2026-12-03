@@ -44,7 +44,7 @@ run(1, pin);
 const lost = 300 - body.hp;
 assert.ok(lost > 10 && lost < 20, `the burning floor costs about 14 a second (lost ${lost.toFixed(1)})`);
 
-// Under 0.45 of his health (lit by now): the walls close to 9 by 7 over 5 s.
+// Under 0.45 of his health (lit by now): the walls close to 13 by 8 over 5 s.
 boss.hp = boss.def.hp * 0.5;
 run(0.5, keepAlive);
 assert.equal(world.kit.starts.length, 1, 'not yet at half');
@@ -55,11 +55,16 @@ assert.equal(world.kit.starts.length, 2, 'the second shift starts');
 run(1.5, keepAlive);
 assert.ok(world.maxX > 17, 'the walls hold through the warning');
 run(4.5, keepAlive);
-assert.ok(world.maxX < 18 && world.maxX > 9, `the walls are sliding in (x ${world.maxX.toFixed(2)})`);
+assert.ok(world.maxX < 18 && world.maxX > 13, `the walls are sliding in (x ${world.maxX.toFixed(2)})`);
 run(3, () => { keepAlive(); body.x = body.px = 16; body.z = body.pz = 12; });
-assert.ok(Math.abs(world.maxX - 9) < 1e-9 && Math.abs(world.minX + 9) < 1e-9 && Math.abs(world.halfZ - 7) < 1e-9, 'the walls stop at 9 by 7');
+assert.ok(Math.abs(world.maxX - 13) < 1e-9 && Math.abs(world.minX + 13) < 1e-9 && Math.abs(world.halfZ - 8) < 1e-9, 'the walls stop at 13 by 8');
 run(0.2, keepAlive);
-for (const b of [body, ...Game.enemies]) assert.ok(Math.abs(b.x) <= 9 + 1e-6 && Math.abs(b.z) <= 7 + 1e-6, `every body is pushed inside (${b.x.toFixed(2)}, ${b.z.toFixed(2)})`);
+for (const b of [body, ...Game.enemies]) assert.ok(Math.abs(b.x) <= 13 + 1e-6 && Math.abs(b.z) <= 8 + 1e-6, `every body is pushed inside (${b.x.toFixed(2)}, ${b.z.toFixed(2)})`);
+// Aleix, 2026-12-03 ("I like the idea but it is broken"): the walls closed onto the burning ends' edge, so the first
+// shift vanished. Inside the closed walls, the ends still burn: a bot pressed against the east wall loses its health.
+body.maxHp = 300; body.hp = 300;
+run(1, () => { body.x = body.px = 30; body.z = body.pz = 0; boss.x = -8; boss.z = 0; });
+assert.ok(body.x > 9 && 300 - body.hp > 10, `the east end still burns inside the closed walls (lost ${(300 - body.hp).toFixed(1)}, at x ${body.x.toFixed(2)})`);
 frame = sim.frame(false);
 assert.equal(frame.kit.starts.length, 2);
 

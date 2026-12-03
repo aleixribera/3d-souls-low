@@ -301,7 +301,7 @@ const Game = {
     companions.resolve(this);
     projectiles.update(this, dt);
     burnInFires(this, dt, p, this.companion && this.companion.body);   // the fires left on the floor (a hit's `fire`, js/enemy.js)
-    arenaKit.step(this, dt, this.kind === 'level' ? null : p);   // the arena kit (js/arena-kit.js); a level's own rules burn its player
+    arenaKit.step(this, dt, this.kind === 'level' ? null : p, [p]);   // the arena kit (js/arena-kit.js); a level's own rules burn its player
     if (alerting) this.spreadAlert(unaware);
     for (const e of this.enemies) if (!e.alive() && !e.rewarded) { e.rewarded = true; events.emit('enemyDeath', { enemy: e }); }
     if (this.kind === 'level') { this.updateLevel(dt); finale.update(this, dt); lore.update(this, dt); }

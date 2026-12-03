@@ -18,7 +18,7 @@ const KIT_SHIFTS = (({ ruins, bonfires, ...arena }) => ({
   shifts: [
     { id: 'ends-burn', at: { health: 0.75 }, warn: 3,
       hazards: [{ id: 'west-end', rect: [-18, -9, -13, 13], dps: 14 }, { id: 'east-end', rect: [9, 18, -13, 13], dps: 14 }] },
-    { id: 'walls-close', at: { health: 0.45 }, warn: 3, bounds: { halfX: 9, halfZ: 7 }, close: 5 },
+    { id: 'walls-close', at: { health: 0.45 }, warn: 3, bounds: { halfX: 13, halfZ: 8 }, close: 5 },   // the burning ends stay 4 m deep inside
   ],
 }))(ARENA);
 TEST_LEVELS.push(KIT_SHIFTS); ALL_LEVELS.push(KIT_SHIFTS);

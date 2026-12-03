@@ -17,8 +17,22 @@
 //                       Player.standInHazards, the bots and their route search all see them); a jump clears them
 //   bounds: { halfX, halfZ }   (arena layout) the walls close in to these half sizes, sliding over `close` s
 //                       (CONFIG.arenaKit.close if left out); bodies outside are pushed in with them (character.js)
-// Mechanics 2-6 (things to grab and throw, rooftops and the air, traps that hurt foes, moving ground, ropes): to come,
-// each its own field here, in PLAN order (STATE.md).
+//
+// Mechanics 2-6 (pass 211; the crude first form of each, the fuller one in BACKLOG.md):
+//   kickables: [{ id, at: [x, z], damage? }]   things to kick: a barrel any player walks or rolls into flies off, away from
+//                       them; one that meets a foe in flight strikes it (`damage`, CONFIG.arenaKit.props.damage) and breaks,
+//                       back at its place `back` s later. The simulation owns them; frames carry where they are.
+//   pads: [{ id, at: [x, z], height, to? }]   the air: a player who steps on one is thrown `height` m up (towards `to`,
+//                       landing there); the jump attack from that height is the plunge. Fall damage starts past
+//                       CONFIG.fall.safe, so `height` stays under it.
+//   spikes: [{ id, rect, period, up, offset?, damage, foeDamage? }]   spikes that hurt foes too: every `period` s (shifted `offset` s)
+//                       a plate warns for CONFIG.arenaKit.traps.warn s, then springs for `up` s; each body on it then
+//                       (players, the boss, its foes) takes `damage` (a foe `foeDamage`, if given) once a spring. A clock, so a browser draws it alone.
+//   belts: [{ id, rect, flow: [vx, vz] }]   moving ground: whoever stands on it (players and foes) is carried at `flow` m/s.
+//   ropes: [{ id, from: [x, z], to: [x, z], height }]   a rope slung across the arena: a player who steps on its `from`
+//                       end rides it to `to`, hanging CONFIG.arenaKit.ropes.hang m under it; an air attack lets go (a plunge).
+// The players' own bodies (Game.update's, the lobby's bots, a browser's own body online) get the pads, ropes, belts and
+// spikes where they are simulated; the foes everywhere the fight is (never in a browser online: it follows frames).
 const arenaKit = (() => {
   const K = () => CONFIG.arenaKit;
   // The share of their health the fight's bosses have left, 0-1: each boss's bars still to come and the one it is on,
@@ -40,12 +54,17 @@ const arenaKit = (() => {
     return list.length ? sum / list.length : 1;
   }
   // A world's kit, made with it (makeWorld): null for a level that opts into nothing.
+  const FIELDS = ['shifts', 'kickables', 'pads', 'spikes', 'belts', 'ropes'];
+  const list = (def, f) => Array.isArray(def[f]) ? def[f] : [];
   function attach(def, w) {
-    if (!Array.isArray(def.shifts) || !def.shifts.length) { w.kit = null; return w; }
-    const base = { minX: w.minX, maxX: w.maxX, halfZ: w.halfZ };
+    if (!FIELDS.some(f => list(def, f).length)) { w.kit = null; return w; }
+    const base = { minX: w.minX, maxX: w.maxX, halfZ: w.halfZ }, shifts = list(def, 'shifts');
     // each shift's burning floors, made once (their identities key the burn clocks: Player.standInHazards)
-    const hazards = def.shifts.map(s => (s.hazards || []).map(h => ({ ...h, y: h.y ?? 0, kind: 'fire', shift: s.id })));
-    w.kit = { shifts: def.shifts, hazards, time: 0, starts: [], base, baseHazards: w.hazards || [], timers: new Map(), on: [], stamp: '' };
+    const hazards = shifts.map(s => (s.hazards || []).map(h => ({ ...h, y: h.y ?? 0, kind: 'fire', shift: s.id })));
+    w.kit = { shifts, hazards, time: 0, starts: [], base, baseHazards: w.hazards || [], timers: new Map(), on: [], stamp: '',
+              props: list(def, 'kickables').map(p => ({ def: p, x: p.at[0], z: p.at[1], vx: 0, vz: 0, gone: 0 })),
+              pads: list(def, 'pads'), spikes: list(def, 'spikes'), belts: list(def, 'belts'), ropes: list(def, 'ropes'),
+              riders: new WeakMap(), sprung: new WeakMap(), lastPad: new WeakMap() };
     apply(w);
     return w;
   }
@@ -72,11 +91,15 @@ const arenaKit = (() => {
   // The fight starts over in the same world (a death or a rest alone: Game.respawnEnemies): the arena as it began.
   function reset(w) {
     const k = w && w.kit; if (!k) return;
-    k.time = 0; k.starts = []; k.timers.clear(); apply(w);
+    k.time = 0; k.starts = []; k.timers.clear(); k.riders = new WeakMap(); k.sprung = new WeakMap(); k.lastPad = new WeakMap();
+    for (const p of k.props) home(p);
+    apply(w);
   }
   // One step of the fight, where it is simulated. `body`: a body this step also burns (a fight alone that is not a
   // level, whose own rules burn the player: Game.updateLevel); none on the lobby's simulation (its bots burn there).
-  function step(game, dt, body = null) {
+  // `own`: the players' bodies this simulation moves (Game.update's player; the lobby's bots), which get the pads, ropes,
+  // belts and spikes; `near`: every player body that can kick a prop (the lobby's people too, where their browsers put them).
+  function step(game, dt, body = null, own = null, near = own) {
     const w = world, k = w && w.kit; if (!k || game.complete) return;
     k.time += dt;
     const next = k.shifts[k.starts.length];
@@ -86,21 +109,147 @@ const arenaKit = (() => {
     }
     apply(w);
     if (body) hurt(body, dt);
+    else if (own) for (const b of own) if (b) moveOwn(k, b, dt);
+    for (const e of game.enemies) if (e.alive()) foeStep(k, e, dt);
+    if (k.props.length) kickProps(k, w, dt, near || [], game.enemies);
   }
-  // A browser in the lobby between frames: its clock runs on, so the walls slide smoothly; only a frame starts a shift.
+  // A browser in the lobby between frames: its clock runs on, so the walls slide smoothly and the props fly on; only a
+  // frame starts a shift or strikes with a prop.
   function follow(w, dt) {
-    const k = w && w.kit; if (!k || !k.starts.length) return;
+    const k = w && w.kit; if (!k) return;
     k.time += dt; apply(w);
+    for (const p of k.props) {
+      if (p.gone > 0) { if ((p.gone -= dt) <= 0) home(p); }   // back at its place, as the simulation puts it
+      else flyProp(p, w, dt);
+    }
+  }
+
+  // ---- the players' bodies: pads, ropes, belts, spikes ----
+  const R = () => K().ropes, P = () => K().pads;
+  const canStart = b => b.alive() && b.grounded && (b.state === PS.IDLE || b.state === PS.WALK || b.state === PS.ROLL);
+  function moveOwn(k, b, dt) {
+    if (!b.alive || !b.alive()) { k.riders.delete(b); return; }
+    belt(k, b, dt);
+    spikes(k, b, false);
+    if (!b.alive()) return;
+    // a rope: ridden from its `from` end; an air attack (or a blow, a grab) lets go
+    const ride = k.riders.get(b);
+    if (ride) { hang(k, b, ride, dt); return; }
+    for (const r of k.ropes) {
+      if (canStart(b) && Math.hypot(b.x - r.from[0], b.z - r.from[1]) <= R().r) {
+        const ride = { rope: r, s: 0 }; k.riders.set(b, ride); b.setState(PS.FALL); hang(k, b, ride, 0);
+        events.emit('arenaKit', { what: 'rope', x: b.x, z: b.z }); return;
+      }
+    }
+    // a pad: thrown up, towards its `to`
+    for (const p of k.pads) {
+      if (!canStart(b) || Math.hypot(b.x - p.at[0], b.z - p.at[1]) > P().r || k.time - (k.lastPad.get(b) ?? -Infinity) < P().rest) continue;
+      const vy = Math.sqrt(2 * CONFIG.gravity * p.height), flight = 2 * vy / CONFIG.gravity;
+      b.vy = vy; b.grounded = false; b.peak = b.y;
+      if (p.to) { b.vx = (p.to[0] - b.x) / flight; b.vz = (p.to[1] - b.z) / flight; }
+      b.setState(PS.JUMP); k.lastPad.set(b, k.time);
+      events.emit('arenaKit', { what: 'pad', x: b.x, z: b.z });
+      return;
+    }
+  }
+  function hang(k, b, ride, dt) {
+    const r = ride.rope, dx = r.to[0] - r.from[0], dz = r.to[1] - r.from[1], len = Math.hypot(dx, dz) || 1;
+    if (b.state !== PS.FALL && b.state !== PS.JUMP) { k.riders.delete(b); return; }   // an air attack: the drop
+    ride.s = Math.min(len, ride.s + R().speed * dt);
+    const u = ride.s / len;
+    b.x = r.from[0] + dx * u; b.z = r.from[1] + dz * u; b.y = r.height - R().hang; b.peak = b.y;
+    b.vx = dx / len * R().speed; b.vz = dz / len * R().speed; b.vy = 0; b.grounded = false;
+    b.yaw = Math.atan2(dx, dz);
+    if (ride.s >= len) k.riders.delete(b);   // the far end: it lets go and falls
+  }
+  // A body on a belt is carried with it (only on the ground: a jump clears it).
+  // Pinned bodies stay: a Finishing Blow (both sides), a grip, a rooted or burrowed foe.
+  const pinned = b => !!(b.exec || b.held || b.netExec || b.state === PS.EXECUTE || b.state === PS.HELD || b.state === ES.EXECUTED
+    || (b.def && b.def.rooted) || (b.burrowed && b.burrowed()));
+  function belt(k, b, dt) {
+    if (!k.belts.length || b.grounded === false || pinned(b)) return;
+    for (const t of k.belts) if (inRect(t.rect, b.x, b.z)) { b.x += t.flow[0] * dt; b.z += t.flow[1] * dt; clampToWorld(b); }
+  }
+  // Spikes up under a body on the ground strike it once a spring: a player loses the health, a foe takes the blow.
+  const springN = (k, t) => Math.floor((k.time + (t.offset || 0)) / t.period);   // which spring of its cycle
+  const springAt = (k, t) => { const u = k.time + (t.offset || 0); return u - Math.floor(u / t.period) * t.period; };   // seconds into it
+  function spikes(k, b, foe) {
+    for (const t of k.spikes) {
+      if (springAt(k, t) >= t.up || b.grounded === false || !inRect(t.rect, b.x, b.z)) continue;
+      const n = springN(k, t);
+      let seen = k.sprung.get(b); if (!seen) k.sprung.set(b, seen = new Map());
+      if (seen.get(t) === n || b.invulnerable()) continue;   // once a spring, and only a blow that lands counts
+      seen.set(t, n);
+      events.emit('arenaKit', { what: 'spike', x: b.x, z: b.z });
+      if (foe) strikeFoe(b, t.foeDamage ?? t.damage, (t.rect[0] + t.rect[1]) / 2, (t.rect[2] + t.rect[3]) / 2, 'arenaSpikes');
+      else {
+        b.loseHp(t.damage); b.tint = 1;
+        if (b.hp <= 0) { b.die(); events.emit('hazardDeath', { hazard: t, player: b }); }
+      }
+    }
+  }
+  function foeStep(k, e, dt) { belt(k, e, dt); spikes(k, e, true); }
+  // The arena strikes a foe as a power does (js/abilities.js wound): from behind its facing, so no shield turns it.
+  // A small shove away from where the blow came from (x, z), unless the foe is rooted.
+  const canStrike = e => e.alive() && !e.invulnerable() && !e.netExec && e.state !== ES.EXECUTED;
+  function strikeFoe(e, damage, x, z, attackId) {
+    if (!canStrike(e)) return;
+    const strike = { attackId, air: false, riposte: false, rollOnly: false, shove: false, charge: 0, damage, poise: damage,
+      knock: 0, destined: false, hitstop: 0, power: true };
+    const hp = e.hp;
+    e.takeHit(strike, { x: e.x - Math.sin(e.yaw), y: e.y, z: e.z - Math.cos(e.yaw) });
+    if (!Number.isFinite(e.hp)) e.hp = hp;
+    const dx = e.x - x, dz = e.z - z, d = Math.hypot(dx, dz);
+    if (d > 1e-3 && !e.def.rooted) { e.kx += dx / d * K().knock; e.kz += dz / d * K().knock; }
+    events.emit('arenaKit', { what: 'struck', x: e.x, z: e.z, enemy: e, damage: hp - e.hp });
+  }
+
+  // ---- props: kicked by contact, flying until they slow, striking the first foe they meet ----
+  function home(p) { p.gone = 0; p.x = p.def.at[0]; p.z = p.def.at[1]; p.vx = p.vz = 0; }
+  function flyProp(p, w, dt) {
+    const sp = Math.hypot(p.vx, p.vz); if (!sp) return;
+    p.x += p.vx * dt; p.z += p.vz * dt;
+    const r = K().props.r, lo = w.minX + r, hi = w.maxX - r, hz = w.halfZ - r;
+    if (Number.isFinite(lo) && (p.x < lo || p.x > hi)) { p.x = clamp(p.x, lo, hi); p.vx = -p.vx * K().props.bounce; }
+    if (Number.isFinite(hz) && Math.abs(p.z) > hz) { p.z = Math.sign(p.z) * hz; p.vz = -p.vz * K().props.bounce; }
+    const f = Math.exp(-K().props.drag * dt); p.vx *= f; p.vz *= f;
+    if (Math.hypot(p.vx, p.vz) < K().props.stop) p.vx = p.vz = 0;
+  }
+  function kickProps(k, w, dt, near, enemies) {
+    const C = K().props;
+    for (const p of k.props) {
+      if (p.gone > 0) { if ((p.gone -= dt) <= 0) home(p); continue; }
+      // a body walking or rolling into it kicks it away
+      for (const b of near) {
+        if (!b || !b.alive() || b.y > 1) continue;
+        const dx = p.x - b.x, dz = p.z - b.z, d = Math.hypot(dx, dz);
+        if (d < 1e-3 || d > C.r + (b.radius || 0.5) || Math.hypot(p.vx, p.vz) > C.kick * 0.5) continue;
+        p.vx = dx / (d || 1) * C.kick; p.vz = dz / (d || 1) * C.kick;
+        events.emit('arenaKit', { what: 'kick', x: p.x, z: p.z });
+        break;
+      }
+      flyProp(p, w, dt);
+      if (Math.hypot(p.vx, p.vz) < C.hitSpeed) continue;
+      for (const e of enemies) {
+        if (!canStrike(e) || Math.hypot(e.x - p.x, e.z - p.z) > C.r + e.radius) continue;
+        strikeFoe(e, p.def.damage ?? C.damage, p.x, p.z, 'arenaProp');
+        p.gone = C.back; p.vx = p.vz = 0;
+        break;
+      }
+    }
   }
   // A body in a burning floor loses its health: a fight alone that is not a level, and a browser's own body online
   // (js/multiplayer.js), which burns in every floor of world.hazards as the server's bots do (js/lobby-sim.js).
   const looseTimers = new Map();
   function hurt(body, dt) {
-    if (!world || !body || !body.standInHazards || !world.hazards || !world.hazards.length) return;
-    body.standInHazards(dt, world.kit ? world.kit.timers : looseTimers);
+    if (!world || !body || !body.standInHazards) return;
+    if (world.kit && !(typeof Game !== 'undefined' && Game.hitstop > 0)) moveOwn(world.kit, body, dt);   // a browser's own body online: the pads, ropes, belts and spikes too (frozen in a hit-pause, as alone)
+    if (world.hazards && world.hazards.length) body.standInHazards(dt, world.kit ? world.kit.timers : looseTimers);
   }
   // What a frame carries ({ time, starts }), and a browser copying it.
-  const state = w => w && w.kit ? { time: Math.round(w.kit.time * 100) / 100, starts: w.kit.starts.map(s => Math.round(s * 100) / 100) } : null;
+  const r2 = v => Math.round(v * 100) / 100;
+  const state = w => w && w.kit ? { time: r2(w.kit.time), starts: w.kit.starts.map(r2),
+    ...(w.kit.props.length ? { props: w.kit.props.map(p => [r2(p.x), r2(p.z), r2(p.vx), r2(p.vz), r2(p.gone)]) } : null) } : null;
   function sync(w, s) {
     const k = w && w.kit; if (!k || !s || !Number.isFinite(s.time) || !Array.isArray(s.starts)) return;
     const was = k.starts.length;
@@ -108,10 +257,13 @@ const arenaKit = (() => {
     if (k.time < s.time || k.time - s.time > K().resync) k.time = s.time;
     k.starts = s.starts.filter(Number.isFinite).slice(0, k.shifts.length);
     for (let i = was; i < k.starts.length; i++) events.emit('arenaShift', { shift: k.shifts[i], index: i });
+    if (Array.isArray(s.props) && s.props.length === k.props.length)
+      s.props.forEach((q, i) => { if (Array.isArray(q) && q.length === 5 && q.every(Number.isFinite)) Object.assign(k.props[i], { x: q[0], z: q[1], vx: q[2], vz: q[3], gone: q[4] }); });
     apply(w);
   }
   // The data check (js/validate.js): a level's kit fields.
   function check(L, where, need, num) {
+    checkMore(L, where, need, num);
     if (!('shifts' in L)) return;
     need(Array.isArray(L.shifts) && L.shifts.length > 0, `${where}: shifts must be a list of the arena's changes.`);
     const ids = new Set(), rect = r => Array.isArray(r) && r.length === 4 && r.every(num) && r[0] < r[1] && r[2] < r[3];
@@ -125,10 +277,49 @@ const arenaKit = (() => {
       need(!!s.hazards || !!s.bounds, `${tag}: changes nothing (hazards or bounds).`);
       if ('hazards' in s) need(Array.isArray(s.hazards) && s.hazards.length > 0 && s.hazards.every(h => h && typeof h.id === 'string' && rect(h.rect) && num(h.dps) && h.dps > 0 && (!('y' in h) || num(h.y))),
         `${tag}: each hazard needs an id, a rect [x0, x1, z0, z1] and dps above 0 (y, if given, a number).`);
+      // a shift's walls never hide an earlier shift's burning floor: at least 2 m of each stays inside (Aleix, 2026-12-03:
+      // the walls closed onto the burning ends' edge and the first shift vanished)
+      if (s.bounds) for (const h of (L.shifts.slice(0, L.shifts.indexOf(s)).flatMap(o => (o && o.hazards) || []))) {
+        const r = h && h.rect; if (!Array.isArray(r)) continue;
+        const wx = Math.min(r[1], s.bounds.halfX) - Math.max(r[0], -s.bounds.halfX), wz = Math.min(r[3], s.bounds.halfZ) - Math.max(r[2], -s.bounds.halfZ);
+        need(wx >= 2 && wz >= 2, `${tag}: its walls close over the burning floor "${h.id}" (keep at least 2 m of it inside).`);
+      }
       if ('bounds' in s) need(L.layout === 'arena' && !!s.bounds && num(s.bounds.halfX) && num(s.bounds.halfZ) && s.bounds.halfX >= 4 && s.bounds.halfZ >= 4
         && s.bounds.halfX <= L.halfX && s.bounds.halfZ <= L.halfZ && (!('close' in s) || (num(s.close) && s.close > 0)),
         `${tag}: bounds close an arena layout's walls in: halfX and halfZ at least 4 and inside the arena's (close, if given, seconds above 0).`);
     }
   }
-  return { attach, apply, reset, step, follow, hurt, state, sync, check, bossHealth };
+  // Mechanics 2-6's fields.
+  function checkMore(L, where, need, num) {
+    // the flat floor of an arena layout (y 0, inside its walls) is all these know
+    const inside = (x, z) => Math.abs(x) <= L.halfX && Math.abs(z) <= L.halfZ;
+    const pt = a => Array.isArray(a) && a.length === 2 && a.every(num) && inside(a[0], a[1]);
+    const rect = r => Array.isArray(r) && r.length === 4 && r.every(num) && r[0] < r[1] && r[2] < r[3] && inside(r[0], r[2]) && inside(r[1], r[3]);
+    const each = (f, ok, say) => {
+      if (!(f in L)) return;
+      need(L.layout === 'arena', `${where}: ${f} needs an arena layout (a flat floor inside walls).`);
+      need(Array.isArray(L[f]) && L[f].length > 0, `${where}: ${f} must be a list.`);
+      const ids = new Set();
+      for (const o of Array.isArray(L[f]) ? L[f] : []) {
+        need(!!o && typeof o.id === 'string' && !ids.has(o.id), `${where} ${f}: missing or duplicate id.`); if (!o) continue; ids.add(o.id);
+        need(ok(o), `${where} ${f} "${o.id}": ${say}`);
+      }
+    };
+    each('kickables', o => pt(o.at) && (!('damage' in o) || (num(o.damage) && o.damage > 0)), 'at must be [x, z] inside the arena (damage, if given, above 0).');
+    each('pads', o => pt(o.at) && num(o.height) && o.height > 0 && o.height < CONFIG.fall.safe && (!('to' in o) || pt(o.to)),
+      `at must be [x, z], height between 0 and CONFIG.fall.safe (${CONFIG.fall.safe}), to (if given) [x, z].`);
+    each('spikes', o => rect(o.rect) && num(o.period) && num(o.up) && o.up > 0 && o.period >= o.up + K().traps.warn && num(o.damage) && o.damage > 0 && (!('offset' in o) || num(o.offset)) && (!('foeDamage' in o) || (num(o.foeDamage) && o.foeDamage > 0)),
+      'rect [x0, x1, z0, z1], up above 0, period at least up plus the warning, damage above 0 (offset, if given, a number).');
+    each('belts', o => rect(o.rect) && pt(o.flow) && Math.hypot(o.flow[0], o.flow[1]) > 0, 'rect [x0, x1, z0, z1] and flow [vx, vz], not still.');
+    each('ropes', o => pt(o.from) && pt(o.to) && Math.hypot(o.to[0] - o.from[0], o.to[1] - o.from[1]) >= 4 && num(o.height)
+      && o.height - K().ropes.hang > 1 && o.height - K().ropes.hang < CONFIG.fall.safe, `from and to [x, z] at least 4 m apart; height less hang (${K().ropes.hang}) between 1 and CONFIG.fall.safe.`);
+  }
+  // The spikes' place in their cycle, for drawing: 1 up, -1..0 warning (0 springing), null down.
+  function trapPhase(k, t) {
+    const at = springAt(k, t), warn = K().traps.warn;
+    if (at < t.up) return 1;
+    if (at >= t.period - warn) return (at - t.period) / warn;
+    return null;
+  }
+  return { attach, apply, reset, step, follow, hurt, state, sync, check, bossHealth, trapPhase, riding: (w, b) => !!(w && w.kit && w.kit.riders.has(b)) };
 })();

@@ -241,7 +241,8 @@ Object.assign(Game, {
     const fx = Math.sin(c.yaw + swing), fz = Math.cos(c.yaw + swing);
     // Keep the camera inside the walls and on the player's side of closed gates:
     // shorten the boom from the player until it fits.
-    const loX = W.minX + K.wallMargin, hiX = W.maxX - K.wallMargin, limZ = W.halfZ - K.wallMargin;
+    // (the arena's own walls: the arena kit's walls closing in are low, and the camera looks over them, js/arena-kit.js)
+    const B = W.kit ? W.kit.base : W, loX = B.minX + K.wallMargin, hiX = B.maxX - K.wallMargin, limZ = B.halfZ - K.wallMargin;
     const ox = -fx * dist, oz = -fz * dist, head = base + K.lookHeight;
     let t = 1;
     const fit = (from, off, lim, above) => { if (above ? from + off > lim : from + off < lim) t = Math.min(t, (lim - from) / off); };
