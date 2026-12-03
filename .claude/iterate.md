@@ -8,7 +8,8 @@ Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the
 
 - `VISION.md`, `PLAN.md` (two tracks since 2026-12-03). `STORY.md` is the Story track's to write (Aleix delegated
   the story to the loop, 2026-12-03): the old Story is a failed draft, and PLAN S1 rewrites it.
-- Stop point (Aleix, 2026-12-03, through the director): Story stops at PLAN S4, Boss Rush at R6 (no ask to Aleix at either: he plays when he chooses).
+- Stop point: none (Aleix, 2026-12-03: "I will stop it when I want"; PLAN c76bca4). A track that runs out of items
+  gets the mid-week review ("Reviews") and goes on with the plan it writes.
 - No per-release or per-model docs: the commit message holds the details, and the in-game changelog
   (`js/data/changelog.js`) is the one changelog. A model's notes are its `tools/blender/<name>.py` header.
 - Third-party assets: logged in the header of the file that uses it.
