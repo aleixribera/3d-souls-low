@@ -42,7 +42,10 @@ side by side, and each should feel like the main event.
     go and beat them; others are found and beaten within their own level, as most villains in a long anime are.
   - The player picks the next island at their ship, docked at the end of the level just finished: the helm, a chart
     of the islands in reach, a short sailing scene. No menus, no sailing gameplay.
-  - Levels are simple, arcade and built for combat: every fight in a space that makes it fun, never an open field.
+  - Levels are simple, arcade and built for combat. Most fights are out in the open, under the sky (Aleix,
+    2026-12-03: "I don't want all fights to be closed spaces, in fact, I think most of them should be out in the
+    open"): a square, a quay, a beach, a deck, the rooftops, each shaped by what stands in it to make the fight fun,
+    never a bare field. A closed space only where the island calls for one.
     Mechanics keep coming back and combine, several per arena: arenas that change mid-fight (Devil May Cry), things
     to grab and use (God of War), rooftops and fighting in the air (Sekiro), traps that hurt foes too (Hades), moving
     ground, ropes. New player moves and new foe mechanics are welcome experiments.
@@ -51,7 +54,7 @@ side by side, and each should feel like the main event.
     cut through the weak ones, then come for you.
   - Hard but fair: challenging and rewarding, harder level by level, the foes more varied; never a setback that makes
     the player want to quit.
-  - No bonfires: every cleared room or group is a checkpoint that saves. At most 2 flasks, refilled there.
+  - No bonfires: every cleared fight is a checkpoint that saves. At most 2 flasks, refilled there.
   - Each level ends with a result: time, damage taken, a rank from S to D.
   - Progression is the player's own skill and a very small set of hand-crafted permanent Story abilities, fewer than
     four, unlocked by playing the Story, apart from Boss Rush's run abilities. No levelling, no stat sheet.

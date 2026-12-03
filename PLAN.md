@@ -43,7 +43,7 @@ history.
 ## Now
 
 Done: P, S1, S2, S3 (grab, rooftops and swinging ropes cut to stand-ins),
-R1-R4. S4 begun: the Captain's crew (pass 212), Corvel's rooms switched off (217).
+R1-R4. S4 begun: the Captain's crew (pass 212), Corvel's first fights switched off (217).
 
 ### Story track
 
@@ -68,12 +68,12 @@ he says is fixed first. Check: the 15 images; the judges' picks in the report.
 **S4. The Captain's island, built to the bar.** First, a playable draft (Aleix: "I want to see a draft for it from
 the loop itself while it is being built, a simpler working level with all the systems and layout in place, grayboxes,
 and the color and style from the island, and not pause the loop itself"): the whole island end to end in greybox
-shapes, in Corvel's colours and Bright and Bold: every room and its mechanics, the ambush, the Captain's fight (his
+shapes, in Corvel's colours and Bright and Bold: every fight and its mechanics, the ambush, the Captain's fight (his
 current model until the new one), checkpoints and flasks, the result, the ship at the dock. Playable on the live game
 from Practice ("Corvel, draft"); a clip and how to reach it sent to him with a phone push. The build goes on over it,
 every S4 pass keeping it playable; nothing waits on his reply, and what he says is fixed first. Then: Corvel as a harbour town (Aleix: "like pirate town from blox
 fruits"): its burning streets kept, with docks, the sea and his ship burning in the harbour. His new model; the young
-pirate's model (Rush's player too); his crew fitted to the island; his entrance and an ambush; rooms combining S3's
+pirate's model (Rush's player too); his crew fitted to the island; his entrance and an ambush; fights combining S3's
 mechanics; his arena; the result; your ship at the dock in place of doors (the helm, a chart of the islands in reach,
 a short sailing scene). The old Story leaves the menu (old saves dropped, a changelog line). Check:
 - played start to finish with keyboard and touch, console clean, frames and a clip; the weapon check on him and every
