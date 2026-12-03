@@ -28,7 +28,9 @@ side by side, and each should feel like the main event.
 - **The world** (Aleix, 2026-12-03): "less castle/souls and more pirate/one piece". The whole world feels like
   islands and pirates, but not everyone is a pirate and not every town is a pirate town: each island has its own
   style, coherent inside, varied from the next. The Souls gameplay stays; the Souls look goes (no gothic castles,
-  undead or gloom). The player is a young pirate, in both modes. His coat stays brown (Aleix, 2026-12-03, on the card's blue: "Keep the current brownish color"). Every boss gets a new look made for this world (a
+  undead or gloom). The player is a young pirate, in both modes. His coat stays brown (Aleix, 2026-12-03, on the card's blue: "Keep the current brownish color"); he stands to
+  scale with the world, his hat modest and his shield held true (Aleix, on his first play: "the character is too big
+  compared to everything else, the pirate hat is too big and obnoxious, the shield is wrong angled"). Every boss gets a new look made for this world (a
   new model, big almost always, only a few human-size: "bosses should be big almost always ... big bosses are cool"), and its island is built around that look. Each boss's attacks show its island, and each island's foes fight in a
   way of their own (Aleix, 2026-12-03: "give each boss attacks that represent the island and unique enemies with
   unique combat ... new attacks, but try to just re-skin old attacks if possible"): an old attack re-skinned where it
@@ -125,7 +127,8 @@ side by side, and each should feel like the main event.
   bolder, more colourful look with more contrast, in the spirit of One Piece and never its look: not everything dark
   and moody, without going too far (Aleix, 2026-12-03). The look is **Bright and Bold** (Aleix's pick from five
   style boards, 2026-12-03: "I am decided"): look C carried out to sea, noon sun, full colour, the game's own ink and
-  light bands (`docs/style/board-1-boardc.jpg`).
+  light bands (`docs/style/board-1-boardc.jpg`). Bright means bold colour, never blown-out light (Aleix, 2026-12-03,
+  on Corvel: "way way way too bright, overexposed").
 - **Exceptional models,** the bosses most of all: the best art direction. Characters are simple to see and
   understand (Aleix, 2026-12-03: "all enemies tend to have a lot more important details that look wrong when the
   models are built. Let's make the characters simpler to see and understand so that it doesn't look bad"): a clear
