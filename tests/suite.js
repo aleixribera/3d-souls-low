@@ -5385,7 +5385,9 @@
       const e = Game.duel, r = e.rig, a = e.baseDef.attacks.find(x => x.id === id); e.cooldown = 99; e.beginAttack(a);
       let tilt = 0;
       for (let i = 0; i < 480 && e.isAttacking() && e.attack === a; i++) {
-        sim.step(1, 1); r.root.updateMatrixWorld(true);
+        // His pose alone, as Game.render poses him, without drawing the frame: drawn, it took 177-331 s on CI's software GL.
+        sim.step(1); e.pose(e.stateTime + STEP, { t: 0, dt: STEP, yaw: e.yaw, px: Game.player.x, pz: Game.player.z });
+        r.root.updateMatrixWorld(true);
         r.head.getWorldPosition(v); r.legL.getWorldPosition(w); r.legR.getWorldPosition(q); w.add(q).multiplyScalar(0.5);
         tilt = Math.max(tilt, Math.acos(Math.min(1, (v.y - w.y) / v.distanceTo(w))) * 180 / Math.PI);
       }

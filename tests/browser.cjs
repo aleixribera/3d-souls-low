@@ -33,15 +33,23 @@ const noEdge = process.platform === 'linux' && !require('node:fs').existsSync('/
 const gpuGL = !softwareGL && (process.env.ARENA_GL ? process.env.ARENA_GL === 'gpu'
   : process.platform === 'linux' && !process.env.CI && require('node:fs').existsSync('/dev/dri/renderD128'));
 const GPU_ARGS = ['--use-angle=vulkan', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'];
-if (lowered || softwareGL || noEdge || gpuGL) {
-  const launch = playwright.chromium.launch.bind(playwright.chromium);
-  playwright.chromium.launch = async (options = {}) => {
-    const args = softwareGL ? [...new Set([...(options.args || []), '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])]
-      : gpuGL ? [...new Set([...(options.args || []).filter(a => !/^--use-angle=/.test(a)), ...GPU_ARGS])] : options.args;
-    const { channel, ...rest } = options;
-    const browser = await launch({ ...rest, ...(noEdge && channel === 'msedge' ? {} : { channel }), args });
-    if (lowered) watch();
-    return browser;
-  };
-}
+// A page's load (every game script run) on CI's software GL, beside another page drawing a fight, passed Playwright's
+// default 30 s: reconnect-browser's reload and calling-browser's second player failed on it while every check they
+// make held (main, 2026-12-03, runs 47118448904, 47118727585, 47122444780). Each test's own ready wait (120 s and
+// more) is the real gate, so navigation gets as long here, for every browser test at once.
+const NAV_TIMEOUT = 120000;
+const navTimeout = context => { context.setDefaultNavigationTimeout(NAV_TIMEOUT); return context; };
+const launch = playwright.chromium.launch.bind(playwright.chromium);
+playwright.chromium.launch = async (options = {}) => {
+  const args = softwareGL ? [...new Set([...(options.args || []), '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])]
+    : gpuGL ? [...new Set([...(options.args || []).filter(a => !/^--use-angle=/.test(a)), ...GPU_ARGS])] : options.args;
+  const { channel, ...rest } = options;
+  const browser = await launch({ ...rest, ...(noEdge && channel === 'msedge' ? {} : { channel }), args });
+  if (lowered) watch();
+  const newContext = browser.newContext.bind(browser);
+  browser.newContext = async (...a) => navTimeout(await newContext(...a));
+  const newPage = browser.newPage.bind(browser);
+  browser.newPage = async (...a) => { const page = await newPage(...a); navTimeout(page.context()); return page; };
+  return browser;
+};
 module.exports = playwright;
