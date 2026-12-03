@@ -20,8 +20,6 @@ The order of work under `VISION.md`, from the director's grillings with Aleix on
 - **The one gate** ("after the first island is playable, I play it, and only then, after I give my opinion, it moves
   to different islands"): S5 waits for his opinion on the Captain's island (S4), the template the other 13 copy, with
   no time limit; everything else goes on.
-- **The world changed** ("a bit less castle/souls and more pirate/one piece"): islands and pirates, the Souls
-  gameplay without the Souls look (`VISION.md` "The world").
 - **The look: Bright and Bold** (Aleix: "I am decided"): look C carried out to sea for the whole game and its
   presentation (`docs/style/board-1-boardc.jpg`; settings `tools/style-boards/directions.cjs` `boardc`).
 - **A more organic world** ("a bit more organic world"; his notes on squares, rows and size in VISION's Levels): today
@@ -88,8 +86,7 @@ each old attack re-skinned (look, name, effects; timings and hitboxes kept) wher
 ("try to just re-skin old attacks if possible"); its bot numbers refit. Rush takes each as it lands.
 
 **S5. The other 13 islands** (after Aleix's opinion on S4; "I hope the next levels that get built are faster"). S4's
-last pass writes `docs/story/island-recipe.md`: the steps, tools, judge prompts and fails that built Corvel, so no
-island relearns them. Then two islands at once from it, in `STORY.md`'s order, each with one boss, sketched whole
+last pass writes `docs/story/island-recipe.md`: the steps, tools, judge prompts and fails that built Corvel, so no island relearns them: how to build, never what ("bigger, smaller, different shapes ... not just a reskin"). Then two islands at once from it, in `STORY.md`'s order, each with one boss, sketched whole
 first, built around its look, its foes each with a combat of their own ("unique enemies with unique combat", as the
 Captain's crew: panic, trample, flee), each through S4's check (no popup); hours per island set against S4's. Boss
 tries for a new player rise from 2-4 early to 3-6 late, a skilled one's from 1-2 to 2-3.

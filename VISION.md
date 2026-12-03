@@ -36,8 +36,9 @@ side by side, and each should feel like the main event.
 - **Story** (Aleix, 2026-12-03). The Story built before is a past failed project: nothing in it carries over by
   default. Each boss gets the level it deserves, the island it rules, Gemini included: one level per boss, after a quick
   level 0, a tutorial island that can be skipped in-game straight to the first real level. An "island" is any place at sea (Aleix, 2026-12-03):
-  beaches and jungle, an artificial island built of stone, a floating island of ships, or no island at all, a fight out
-  at sea against a sea monster or a pirate crew. Combat and bosses come first; the story is secondary and never forced, told the way an action anime tells it.
+  beaches and jungle, an artificial island built of stone, a floating island of ships, or no island at all, a fight out at sea against a sea monster or a pirate crew. Islands differ in size and shape, and each has things of
+  its own, never a reskin of another (Aleix, 2026-12-03: "future islands can be bigger, smaller, different shapes,
+  each one will have its own unique things, not just a reskin"). Combat and bosses come first; the story is secondary and never forced, told the way an action anime tells it.
   - The same player combat as Boss Rush.
   - Bosses are villains with big personalities. The key ones are met early, in a scene that makes the player want to
     go and beat them; others are found and beaten within their own level, as most villains in a long anime are.
