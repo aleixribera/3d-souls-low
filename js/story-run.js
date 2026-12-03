@@ -23,7 +23,8 @@
 // Game.update asks `step` first each fixed step: true while a cutscene, the result or a door's fade holds the world.
 //
 // Save (version CONFIG.storyRun.saveVersion; an older one is dropped as no save, pass 262): { v, level, checkpoint: <zone id> | null, cleared: [placement keys],
-//   zones: [zone ids won as of the last checkpoint, or all of them once the level is done], played: [cutscene ids played this visit], time, damage, done, resultSeen,
+//   zones: [zone ids won as of the last checkpoint, or all of them once the level is done], opened: [zone ids whose gates
+//   stand open] (pass 270; a save without it opens only `zones`), played: [cutscene ids played this visit], time, damage, done, resultSeen,
 //   best: { <level id>: { rank, time, damage } }, savedAt }. A save that is missing, unreadable or names something this
 //   build lacks is no save (New game).
 const storyRun = (() => {
@@ -57,7 +58,7 @@ const storyRun = (() => {
       d.checkpoint = won.length ? won[won.length - 1].id : null;
     }
     if (d.checkpoint !== null && !(typeof d.checkpoint === 'string' && L.gated.some(z => z.id === d.checkpoint && z.checkpoint))) return null;
-    if (![d.cleared, d.zones, d.played].every(strs) || !finite(d.time) || !finite(d.damage)) return null;
+    if (![d.cleared, d.zones, d.played].every(strs) || !finite(d.time) || !finite(d.damage) || (d.opened !== undefined && !strs(d.opened))) return null;
     if (typeof d.done !== 'boolean' || typeof d.resultSeen !== 'boolean' || !d.best || typeof d.best !== 'object') return null;
     return d;
   }
@@ -81,8 +82,8 @@ const storyRun = (() => {
     data = {
       v: S().saveVersion, level: def.id, checkpoint: run.checkpoint,
       // (pass 270) The zones won as of the last checkpoint, not every open gate: a zone won past it comes back on a reload
-      // as it does on a death (its fighters at their posts), so a reload never skips a fight a death would not.
-      cleared: [...Game.cleared], zones: run.done ? openZones() : run.zones, played: [...run.played],
+      // as it does on a death, its gate open and its fighters at their posts, so a reload never skips a fight a death would not.
+      cleared: [...Game.cleared], zones: run.done ? openZones() : run.zones, opened: openZones(), played: [...run.played],
       time: run.time, damage: run.damage, done: run.done, resultSeen: run.resultSeen,
       best: data ? data.best : {}, savedAt: Date.now(),
     };
@@ -161,9 +162,10 @@ const storyRun = (() => {
       Game.enemies = Game.enemies.filter(e => !z.actors.includes(e)); z.actors = [];
     }
     Game.respawnEnemies();
+    for (const z of Game.zones) if ((d.opened || []).includes(z.id) && !z.gate.open) { z.gate.open = true; z.gate.lift = 1; }   // won past the checkpoint: open, its fighters back
     const cp = d.checkpoint && def.gated.find(z => z.id === d.checkpoint);
     if (cp) { Game.spawn = { ...cp.checkpoint }; Game.spawnPlayer(); }
-    Object.assign(run, { time: d.time, damage: d.damage, checkpoint: d.checkpoint, zones: openZones(), played: new Set(d.played), done: d.done, resultSeen: d.resultSeen });
+    Object.assign(run, { time: d.time, damage: d.damage, checkpoint: d.checkpoint, zones: d.zones.filter(id => Game.zones.some(z => z.id === id)), played: new Set(d.played), done: d.done, resultSeen: d.resultSeen });
     if (d.done) run.result = { name: def.name, time: d.time, damage: d.damage, ...storyRank(d.time, d.damage, def.story.par) };
   }
   let figures = [];   // the bodies standing in cutscenes playing, gone when each ends

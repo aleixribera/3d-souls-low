@@ -181,7 +181,7 @@
     const WF = (x, z) => { const a = -1.65, dx = x - 206, dz = z - 62; return [143.805 + dx * Math.cos(a) - dz * Math.sin(a), 17.743 + dx * Math.sin(a) + dz * Math.cos(a)]; };
     const SA = -1.57, stair = d => [143.787 + Math.cos(SA) * d, 39.743 + Math.sin(SA) * d];   // along the harbour stair from its head
     // Down the harbour stair: a floor all the way to the wharf.
-    for (const [x, z, y] of [[...stair(2), 11.18], [...stair(12), 7.09], [...WF(208, 62), 3], [...WF(228, 40), 3]])
+    for (const [x, z, y] of [[...stair(2), 11.18], [...stair(12), 7.09], [...WF(208, 62), 3], [...WF(228, 44), 3]])
       expect.ok(Math.abs(world.floorY(x, z, y + 1) - y) < 1.2, `a floor at (${x}, ${z}): ${world.floorY(x, z, y + 1)}`);
     sim.place(...stair(10), 8);
     sim.move(Math.cos(SA), Math.sin(SA)); const walked = sim.until(() => storyCutscene.active, 8) >= 0; sim.move(null);

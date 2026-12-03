@@ -117,7 +117,7 @@ const CORVEL = (() => {
   const WF3 = ([x, y, z]) => { const [a, b] = WF(x, z); return [a, y, b]; };
   const WFy = yaw => yaw - WA, WFr = r => { const [cx, cz] = WF((r[0] + r[1]) / 2, (r[2] + r[3]) / 2), hx = (r[1] - r[0]) / 2, hz = (r[3] - r[2]) / 2; return [cx - hx, cx + hx, cz - hz, cz + hz].map(r3); };
   const WFpoly = r => turnedCorners(r, 0).map(([x, z]) => WF(x, z));
-  const WHARF = [210, 246, 40, 65], PIER = [234.5, 245.5, 21, 40.3];   // his quay and its pier, in the square layout
+  const QUAY_W = [210, 222.2, 40, 65], WHARF = [222, 246, 40, 65], PIER = [234.5, 245.5, 21, 40.3];   // the quay, his wharf, its pier (square layout)
   const landing = hull([...stair.head(0.3), WF(210.5, 59), WF(210.5, 65), WF(206.5, 58.5), WF(206.5, 65.5)]);
 
   // ---- Edges, side by side round each outline: 'wall' where houses front it, 'rail' over the water or a drop ----
@@ -149,9 +149,10 @@ const CORVEL = (() => {
     { id: 'harbour-roof', rect: [94, 100, 21, 27], y: 5, open: true, height: 4, edges: { n: R_, s: R_, e: R_, w: R_ }, railHeight: 0.7, floor: 0x9a5a3a, wall: 0xd6cab4 },
     { id: 'rope-balcony', rect: [56, 64, 44.5, 48], y: 8, open: true, height: 4, edges: { n: R_, s: R_, e: R_, w: R_ }, railHeight: 0.7, floor: 0x7a5434, wall: 0xd6cab4 },
     // The wharf (pass 234): his fight, your ship moored along its east side. (pass 270, judges: "still the old railed deck
-    // with a ship alongside") A stone quay, 36 by 25 m, its parapet round it and a crane at its corner, and a timber pier
-    // running on out from it: an L round a notch of water where a boat is tied.
-    { id: 'wharf', rect: WFr(WHARF), turn: WA, y: 3, open: true, edges: { n: R_, e: R_, s: R_, w: R_ }, ...quayStone },
+    // with a ship alongside") A stone quay at the stair's foot, a crane at its corner, then the timber wharf he fights on
+    // (24 by 25 m, piles and bollards), and its pier running on out: an L round a notch of water where a boat is tied.
+    { id: 'wharf-quay', rect: WFr(QUAY_W), turn: WA, y: 3, open: true, edges: { n: R_, e: O_, s: R_, w: R_ }, ...quayStone },
+    { id: 'wharf', rect: WFr(WHARF), turn: WA, y: 3, open: true, unseen: true, edges: { n: R_, e: R_, s: R_, w: O_ }, ...plank },
     { id: 'wharf-pier', rect: WFr(PIER), turn: WA, y: 3, open: true, unseen: true, edges: { n: R_, e: R_, s: R_, w: R_ }, ...plank },
     { id: 'gangway', rect: WFr([220, 224, 64.6, 66.4]), turn: WA, y: 3, open: true, unseen: true, edges: { e: R_, w: R_, n: O_, s: O_ }, ...plank },
     // Your ship's deck (js/sea-dress.js draws her): her gunwale the rail, her mast a pillar.
@@ -308,11 +309,15 @@ const CORVEL = (() => {
     // (pass 252) the cutting's lips: the cargo his rearguard crouches behind, at the road side of each outcrop
     { kind: 'crates', x: 145.2, z: 56.8, y: CUT_E_Y, yaw: 1.2 }, { kind: 'heap', x: 145.4, z: 53.4, y: CUT_E_Y, yaw: 1.2 },
     { kind: 'crates', x: 132.4, z: 45.4, y: CUT_W_Y, yaw: 1.2 },
+    // (pass 270, judges: "a corridor of blank walls") rock fallen at the outcrops' feet, cargo dropped on the way down
+    ...[['boulders', 9.5, -2.9], ['boulders', 7.6, 3.1], ['barrels', 2.8, 3.1], ['crates', 3, -3.1]].map(([kind, d, k]) => ({ kind, x: roadB.at(d, k)[0], z: roadB.at(d, k)[1], yaw: r3(yawOf(roadB.a)) })),
     { kind: 'boulders', x: 127, z: 48.2, y: CUT_W_Y, yaw: 0.7 }, { kind: 'boulders', x: 132.6, z: 48, y: CUT_W_Y, yaw: -0.4 },   // (pass 252's "flat outcrops", pass 270) broken rock on its top
     // the wharf's cargo, to circle and break his line, the middle kept open (pass 264, 270): the crane at the quay's corner
     // swinging out over the water, cargo landed round its edges, the pier's own barrels and nets
     ...[['crane', 213.6, 43.6, Math.PI], ['crates', 218.4, 42.6, 0.2], ['barrels', 227, 42.4, 0.5], ['crates', 243.4, 58, 0.2], ['nets', 244.2, 47, E],
-      ['barrels', 212.4, 48.4, 0.3], ['cart', 237, 61.6, E + 0.1], ['crates', 237.2, 26, 0.3], ['barrels', 242.6, 32.4, 1.2], ['loot', 231, 62, 0.2]]
+      ['barrels', 212.4, 48.4, 0.3], ['cart', 237, 61.6, E + 0.1], ['crates', 237.2, 26, 0.3], ['barrels', 242.6, 32.4, 1.2], ['loot', 231, 62, 0.2],
+      // (pass 270, judges: "props pushed to the corners") cargo landed out on the planks, lanes kept round him
+      ['crates', 227.4, 58.6, 0.4], ['barrels', 240.4, 44.2, -0.3], ['nets', 229, 44, 0.15]]
       .map(([kind, x, z, yaw]) => ({ kind, x: WF(x, z)[0], z: WF(x, z)[1], yaw: WFy(yaw) })),
   ];
 
@@ -333,11 +338,12 @@ const CORVEL = (() => {
       { outline: HILL4, top: 3.9, kind: 'rock' }, { outline: HILL8, top: 7.9, kind: 'rock' }, { outline: HILL12, top: 11.9, kind: 'rock' },
       // stepping down beside the harbour stair, each top under the steps at its low end; the last with the landing
       landRock(piece(stair.at(4, 0), stair.a, 6, 6), 7.4, 1.6), landRock(piece(stair.at(10, 0), stair.a, 6, 6), 4.9, 1.6),
-      { outline: hull([...landing, ...turnedCorners(landRock(piece(stair.at(16, 0), stair.a, 6, 6), 0).rect, stair.a)]), top: 2.9, kind: 'rock' },
+      // (pass 270) and on under the stone quay at its foot (the sea's shader sees 12 shores at most: one piece for both)
+      { outline: hull([...landing, ...turnedCorners(landRock(piece(stair.at(16, 0), stair.a, 6, 6), 0).rect, stair.a), ...WFpoly(QUAY_W)]), top: 2.9, kind: 'rock' },
       { outline: CUT_E, top: CUT_E_Y - 0.25, kind: 'rock' }, { outline: CUT_W, top: CUT_W_Y - 0.25, kind: 'rock' },   // the cutting's outcrops
-      { outline: WFpoly(WHARF), top: 2.9, kind: 'wall' },   // (pass 270) his quay's sea wall
     ],
     decks: [
+      { room: 'wharf', piles: true, bollards: [[223, 40.6], [245.4, 40.6], [245.4, 52], [245.4, 64.4], [230, 64.4]].map(([x, z]) => WF(x, z)) },
       { room: 'wharf-pier', piles: true, bollards: [[235, 21.5], [245, 21.5], [245, 31], [235, 31]].map(([x, z]) => WF(x, z)) },
       { room: 'gangway', piles: false },
     ],
@@ -418,7 +424,7 @@ const CORVEL = (() => {
         why: 'his rearguard crouched behind cargo on both rocks over the bend',
         enemies: [{ ...at(T, 147.6, CUT_E_Y, 57.2, roadB.at(1)), behavior: 'ambush', drop: roadB.at(1, 1.5) }, { ...at(T, 147.8, CUT_E_Y, 53.4, roadB.at(4)), behavior: 'ambush', drop: roadB.at(4.5, 2) },
           { ...at(T, 129.8, CUT_W_Y, 46.6, roadB.at(6)), behavior: 'ambush', drop: roadB.at(6, -1.8) }] },
-      { id: 'cv-captain', view: { distance: 1.25 }, trigger: hull([...WFpoly(WHARF), ...WFpoly(PIER)]), gate: { x: WF(222, 65.5)[0], z: WF(222, 65.5)[1], along: WA, width: 4 },
+      { id: 'cv-captain', view: { distance: 1.25 }, trigger: hull([...WFpoly(QUAY_W), ...WFpoly(WHARF), ...WFpoly(PIER)]), gate: { x: WF(222, 65.5)[0], z: WF(222, 65.5)[1], along: WA, width: 4 },
         why: 'his ship burns, so he stands between you and yours',
         // tools/story-curve.cjs LEVEL=corvel (pass 217): a new player beats him in 3.4 tries (14/48), a skilled one in 1.5 (16/24)
         might: { damage: 1.8, pace: 1.35, health: 1.3 },
@@ -446,7 +452,7 @@ const CORVEL = (() => {
         hazards: [{ id: 'tower-front', rect: [88, 99, 100, 112], y: 12, dps: 14 }] },
       // A burning spar off his ship falls across the wharf's middle.
       { id: 'wharf-burns', at: { health: 0.5 }, warn: 2.5,
-        hazards: [{ id: 'wharf-middle', rect: WFr([222, 234, 40, 50]), y: 3, dps: 16 }] },
+        hazards: [{ id: 'wharf-middle', rect: WFr([222, 234, 47, 57]), y: 3, dps: 16 }] },
     ],
     story: {
       boss: 'pillagerCaptain',

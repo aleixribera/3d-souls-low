@@ -46,11 +46,8 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 - Open (261, Bertil): key teeth read rounded; `judge-round tally` misreads a gap that says "still".
 - Open (pass 257, S4b Hunger): forelegs apelike head-on; steep back; faint ribs; Hind Kick hooves under the rump;
   old meshes in snow-church.js.
-- Open (pass 264, Corvel redrawn, frame judges): the well square reads symmetric (one
-  straight facade); market and loot fights on bare floor by blank walls; streets between squares
-  straight walled runs; the wharf still the old railed deck with a ship alongside (an L or broken quay, a crane, cargo);
-  bare plaster walls. (252): outcrops flat, deck and helm bare. Some corvel-views cameras face a barricade or wall. A zone won without a checkpoint stays won on a reload (story-run saves
-  open gates) but comes back on a death: save the won list at checkpoints.
+- Open (pass 270, Corvel pass 2; judges met): the deck and helm bare (props can't ride the ship: dress her in
+  sea-dress); outcrop faces flat tan blocks; a plaster house side bare down to the alley stair; corvel-views cameras unchecked.
 - Open (pass 254, S4 Gull Rock layout, re-checks spent; cliff path and places met): the dune track reads straight at
   the camera (a way piece is straight; its bend is at the join, out of view): wants a curved way piece in the kit. The
   landing's camera crowded by the upper flight's rock and the rim's boulders.

@@ -138,10 +138,12 @@ const PROP_LOOKS = {
     townBox(g, 0.7, 0.45, 0.5, M.sack, -1.0, 0.22, -0.55, 0.3); barrel(g, 1.0, 0, -0.55);
   },
   nets(g) {
-    const M = TOWN_MAT, net = townCloth(0x3a5a4a), cork = townCloth(0xe8b030);
+    const M = TOWN_MAT, net = townCloth(0x2a3a30), cork = townCloth(0xe8b030);
     for (const s of [-1.55, 1.55]) townBox(g, 0.16, 2.6, 0.16, M.timber, s, 1.3, 0);
     townBox(g, 3.4, 0.12, 0.12, M.timber, 0, 2.5, 0);
-    townBox(g, 3.0, 1.9, 0.04, net, 0, 1.5, 0.05, 0, 0.08);
+    // the net itself as strands, sagging in the middle (a solid sheet read as a board)
+    for (let k = 0; k < 9; k++) { const x = -1.4 + k * 0.35, sag = 0.25 * Math.sin(Math.PI * (k / 8)); townBox(g, 0.035, 1.9 - sag, 0.035, net, x, 1.5 + sag / 2 - sag, 0.05); }
+    for (let k = 0; k < 6; k++) for (let j = 0; j < 8; j++) { const x = -1.225 + j * 0.35, sag = 0.25 * Math.sin(Math.PI * ((j + 0.5) / 8)); townBox(g, 0.36, 0.035, 0.035, net, x, 2.42 - k * 0.36 - sag, 0.05); }
     for (let k = 0; k < 7; k++) townBox(g, 0.14, 0.14, 0.14, cork, -1.35 + k * 0.45, 2.38, 0.1);
     townBox(g, 1.6, 0.35, 0.9, net, 0.6, 0.18, 0.25, 0.3); townBox(g, 1.1, 0.25, 0.7, net, -0.8, 0.13, 0.15, -0.2);
     for (let k = 0; k < 3; k++) townBox(g, 0.16, 0.16, 0.16, cork, 0.2 + k * 0.4, 0.4, 0.3);
@@ -551,13 +553,22 @@ function wallFront(G, F, a0, a1, y, top, look, rnd) {
 // signs and lanterns on iron brackets above. Rendering only: none of it collides. Kept clear of wall ends (doorways),
 // gates, bonfires and fires (clearOf), props and ramps.
 function dressTownStreets(G, L, TR, rnd, clearOf) {
-  // A wall drawn whole in front of the houses (js/scene.js hides only a wall the houses cover all along): is it covered?
+  // A wall standing bare in front of the houses (js/scene.js draws a shaped room's wall whole unless the houses cover it
+  // all along): its stretches no house stands behind, each at least 3 m, half a metre at a time.
   const hs = L.houses.map(H => { const r = H.rect, base = houseBase(H, TR.regions);
     return { cx: (r[0] + r[1]) / 2, cz: (r[2] + r[3]) / 2, hw: (r[1] - r[0]) / 2 + 0.05, hd: (r[3] - r[2]) / 2 + 0.05, c: Math.cos(H.turn || 0), s: Math.sin(H.turn || 0), base, top: base + H.eaves + 0.5 }; });
-  const housed = (w, F, a0, a1) => [0.1, 0.3, 0.5, 0.7, 0.9].every(t => {
-    const [x, , z] = F.pt(a0 + (a1 - a0) * t, 0, -0.2);
-    return hs.some(h => w.y0 >= h.base - 0.05 && w.y1 <= h.top && Math.abs((x - h.cx) * h.c + (z - h.cz) * h.s) <= h.hw && Math.abs(-(x - h.cx) * h.s + (z - h.cz) * h.c) <= h.hd);
-  });
+  const housed = (w, F, a) => { const [x, , z] = F.pt(a, 0, -0.2);
+    return hs.some(h => w.y0 >= h.base - 0.05 && w.y1 <= h.top && Math.abs((x - h.cx) * h.c + (z - h.cz) * h.s) <= h.hw && Math.abs(-(x - h.cx) * h.s + (z - h.cz) * h.c) <= h.hd); };
+  const bare = (w, F, a0, a1) => {
+    const out = [], n = Math.max(1, Math.round((a1 - a0) / 0.5)), d = (a1 - a0) / n;
+    let r0 = null;
+    for (let i = 0; i <= n; i++) {
+      const open = i < n && !housed(w, F, a0 + (i + 0.5) * d);
+      if (open && r0 === null) r0 = a0 + i * d;
+      if (!open && r0 !== null) { if (a0 + i * d - r0 >= 3) out.push([r0, a0 + i * d]); r0 = null; }
+    }
+    return out;
+  };
   const V = VIS.town, M = TOWN_MAT, glowMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(V.lanternColor).multiplyScalar(2) });
   const near = (x, z, m) => TR.solids.some(s => s.kind === 'prop' && x > s.x0 - m && x < s.x1 + m && z > s.z0 - m && z < s.z1 + m)
     || (L.ramps || []).some(r => x > r.rect[0] - m && x < r.rect[1] + m && z > r.rect[2] - m && z < r.rect[3] + m);
@@ -568,7 +579,7 @@ function dressTownStreets(G, L, TR, rnd, clearOf) {
     const F = w.line ? lineFrame(w.line) : edgeFrame(w.region.rect, w.edge, -1), y = w.region.lo;
     const a0 = w.line ? 0 : F.alongX ? w.x0 : w.z0, a1 = w.line ? F.len : F.alongX ? w.x1 : w.z1;
     if (a1 - a0 < 3) continue;
-    if (L.townLook && L.townLook.shops && !housed(w, F, a0, a1)) wallFront(G, F, a0, a1, y, w.y1, houseLook(L.townLook, rnd), rnd);
+    if (L.townLook && L.townLook.shops) for (const [b0, b1] of bare(w, F, a0, a1)) wallFront(G, F, b0, b1, y, w.y1, houseLook(L.townLook, rnd), rnd);
     const put = (a, off, build) => {
       const [x, , z] = F.pt(a, y, off);
       if (!clearOf(x, z, V.clutterClear.flames) || near(x, z, V.clutterClear.props)) return;

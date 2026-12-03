@@ -1543,6 +1543,7 @@ function validateRooms(L, where, need, num, visual = true) {
     if (!P) continue;
     check(num(P.x) && num(P.z) && (!('y' in P) || num(P.y)), `${tag}: x and z (and y, if given) must be numbers.`);
     check(!('yaw' in P) || num(P.yaw), `${tag}: yaw must be an angle in radians.`);
+    check(!('color' in P) || (Number.isInteger(P.color) && P.color >= 0), `${tag}: color must be a whole number 0 or more (an index into its look's colours).`);   // pass 270
   }
   if (!shapesOk) return;
 

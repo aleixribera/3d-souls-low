@@ -139,8 +139,10 @@
         die();
         const back = () => zone('gb-group').actors.filter(a => a.alive()).length;
         const afterDeath = back();
+        const openAfterDeath = zone('gb-group').gate.open;
         storyRun.quit(); storyRun.resume();
         expect.ok(afterDeath === 3 && back() === 3, `its three fighters back after a death (${afterDeath}) and after a reload (${back()})`);
+        expect.ok(openAfterDeath && zone('gb-group').gate.open, `its gate open after both (death ${openAfterDeath}, reload ${zone('gb-group').gate.open})`);
         expect.ok(zone('gb-pair').gate.open && !zone('gb-pair').actors.some(a => a.alive()), 'the room with the checkpoint stays won');
       });
     } finally { g.checkpoint = cp; }
