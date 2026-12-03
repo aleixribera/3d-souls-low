@@ -4,7 +4,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
 - Story track: S1-S3, S7 met; S4 paused (217). Left: judges + reader on `corvel-clip.mp4`, popup.
-- Pass 221 (Story): S4a pass 1: `STORY.md` done; figures below bar (`wip/pass-221`).
+- Pass 224 (Story): S4a cut: player, Captain cards (docs/story/world); 13 cut.
 - Pass 227 (Rush, v7.255.0): camera and red wash (pass 223's reader) met; new reader finds in BACKLOG.
 - Rush track stopped at R5 (pass 219): R5 waits on S4, R6 after it; bug fixes only.
 - Pass 222 (Story): S2b style-free half met (v7.253.0): scenes by id, 4 choices, Story menu, keys/touch/pad path.
