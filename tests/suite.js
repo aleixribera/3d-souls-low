@@ -3405,7 +3405,10 @@
       expect.ok(r.bodyMats.every(m => m.emissive.r + m.emissive.g + m.emissive.b < 0.01), `${id}: no heavy tint on the body`);
       expect.ok(r.warnGlow.visible && late > early && early < 1, `${id}: the halo is small and grows (${early.toFixed(2)} to ${late.toFixed(2)} m)`);
       const fromHands = r.warnGlow.getWorldPosition(new THREE.Vector3()).distanceTo(r.weapon.getWorldPosition(new THREE.Vector3()));
-      expect.ok(fromHands > 1, `${id}: the halo is out on the weapon's head, ${fromHands.toFixed(2)} m from his hands`);
+      // (pass 268, Fix red CI) 1 m out for a big boss; a boss the player's size (the King's Blade at 0.97, pass 269) has
+      // a sword that short, so the bar shrinks with him
+      const out = Math.min(1, 0.8 * e.def.scale);
+      expect.ok(fromHands > out, `${id}: the halo is out on the weapon's head, ${fromHands.toFixed(2)} m from his hands (over ${out.toFixed(2)})`);
     }
   });
   // Pass 185 (PLAN Now 5c; 3 of 5 judges, review 2026-12-02: the Captain's bloom whited out his whole body): his fire and
