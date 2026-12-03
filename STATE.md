@@ -9,8 +9,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
   terrace off the line, two stairs (250, 3/3, v7.270.0);
   the young pirate (246), re-cut (253, v7.276.0; gaps BACKLOG); crew re-sculpted (248, v7.273.0);
   Rat's sling; story curve in band (256); entrance, ambush, sail (252, 3/3, v7.275.0); old Story off,
-  full play keys+touch (262, v7.280.0)
-- S4 left (Aleix's notes first): player size/hat/shield (259); brightness (263); Corvel redrawn, 2 checkpoints (264);
+  full play keys+touch (262, v7.280.0); darker (263, v7.281.0)
+- S4 left (Aleix's notes first): player size/hat/shield (259); Corvel redrawn, 2 checkpoints (264);
   balance: foes way harder, 4 heals, 2 checkpoints per level, Brann untouched; glitch sweep; Gull Rock dune, landing (BACKLOG);
   judges; popup. Then S5 waits on Aleix (no time limit).
 - S4b: Brann re-skinned (231, 3/3). Bell Warden monk cut (pass 239, 2 of 2: judges look 0/3, weapon 1/3, island
