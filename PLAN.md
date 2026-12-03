@@ -8,12 +8,13 @@ The order of work under `VISION.md`, from the director's grillings with Aleix on
   separate files ("We can make it finish faster"), sharing the two browser slots; Rush one. A track waits on the other
   only where an item says so.
 - **No usage limit:** "I will stop it when I want".
-- **Fast passes** ("Passes take about 50 minutes ... way too much, the testing/rendering or whatever has bloat for
-  sure, cut the time to 1/10th"): a pass's median wall time 5 min, from 52.5 (`docs/passes.csv` 226-243: model 17.5,
-  tools 32, 157 calls; subagents 87 min in all, browser 86, scripts 81, waits 51, whole-level plays 35). A pass proves
-  its change with the one test and one frame that cover it; judges, readers, clips and whole-level plays run once per
-  item, at its end, all at once in the background with the diff review; nothing re-run that didn't change; a warm
-  game per browser slot, not a launch per check; few large turns, no rereading. Check: the median of the last 10.
+- **Fast passes** ("Passes take about 50 minutes ... cut the time to 1/10th"; then "I know some steps can't really be
+  that faster, but there was a lot of bloat"): measured per item met, 136 min and $36 today (coach 249, passes
+  226-243), toward a tenth. A pass is as short as its work allows (coach 249's floor: the model's own 17.5 min, a
+  Blender build 15-20, a judged play at 1x 12). It proves its change with the one test and frame that cover it;
+  judges, readers, clips and 1x plays run once per item, at its end, all at once with the diff review; checks no
+  judge watches play at `ARENA_FAST`; nothing re-run unchanged; few large turns, no rereading. Check: minutes per item
+  met over the last 10 items.
 - **Nothing waits on Aleix but one gate:** "if I find something I will tell you". Taste picks are the judges' (below), each with a `Call:` line in the commit; what he finds when he plays
   comes in as bugs, first in line.
 - **The one gate** ("after the first island is playable, I play it, and only then, after I give my opinion, it moves
