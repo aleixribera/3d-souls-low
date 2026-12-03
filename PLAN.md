@@ -60,14 +60,15 @@ Done: P, S1, S2, S2b, S3, S4a, S4c, R1-R4; S4 under way.
 ### Story track
 
 **S4. The Captain's island, built to the bar.** Aleix plays it now ("I need the playable level now, no more waiting,
-and I review while it keeps getting finished"), from Practice ("Corvel, draft") on the live game; each S4 release
-tells him what changed. His first play, first in line (2026-12-03): the player "too big compared to everything else",
+and I review while it keeps getting finished"), from the title (Story) on the live game; each S4 release
+tells him what changed. He wants it public, "finished of course, soon" (2026-12-03): S4 goes before S4b, every Story
+slot on it where files allow. His first play, first in line (2026-12-03): the player "too big compared to everything else",
 "the pirate hat is too big and obnoxious", "the shield is wrong angled"; "way way way too bright, overexposed, visual
-glitches"; "just a reskin of the other level". Corvel still stands on the Burning Town's rooms and houses
-(`js/levels/corvel.js`): it is redrawn whole from its own sketch, none of them kept, a harbour town ("like pirate town
+glitches"; "just a reskin of the other level". Corvel is redrawn whole (pass 264), none of the Burning Town kept; its second pass fixes the frame judges' gaps
+(BACKLOG): a harbour town ("like pirate town
 from blox fruits"), his arena out in the open ("better suited for an open space, maybe a dock, a market"), foes placed
 with thought ("don't spam them randomly"), and fights combining S3's mechanics. In already: his model, the young
-pirate, his crew, his entrance, the ambush, the result, your ship at the dock (helm, chart, sailing scene). The old Story leaves the menu (old saves dropped, a changelog line). Check:
+pirate, his crew, his entrance, the ambush, the result, your ship at the dock. Check:
 - played start to finish with keyboard and touch, console clean, frames and a clip; the weapon check on him and every
   foe; the player to scale beside doors, crates and the crew; no part of a frame blown to white outside effects; no
   flicker or z-fighting in a clip;
