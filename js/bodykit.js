@@ -1658,6 +1658,8 @@ const KIT = (() => {
       bad('marks lists glow slots of the figure (not burn or storm), one lit for each attack the boss has learned (see an attack `learns`).');   // (pass 77)
     for (const [k, v] of Object.entries(M.materials)) if ('storm' in v && !(v.storm === true && 'glow' in v && !v.burn)) bad(`material "${k}": storm must be true, on a glow slot that does not burn.`);
     for (const [k, v] of Object.entries(M.materials)) if ('rim' in v && !(typeof v.rim === 'number' && v.rim >= 0 && v.rim <= 2)) bad(`material "${k}": rim must be a number from 0 to 2.`);
+    for (const [k, v] of Object.entries(M.materials)) if ('lift' in v && !(typeof v.lift === 'number' && v.lift > 0 && v.lift <= 1 && !('glow' in v))) bad(`material "${k}": lift must be a number above 0, at most 1 (not on a glow).`);
+    if ('weaponGlow' in M && !(Number.isInteger(M.weaponGlow) && M.weaponGlow >= 0 && M.weaponGlow <= 0xffffff)) bad('weaponGlow (the blade own light) must be a colour, 0x000000 to 0xffffff.');
     if ('rim' in M && !(typeof M.rim === 'number' && M.rim >= 0 && M.rim <= 3)) bad(`rim (the figure's rim light, times each slot's) must be a number from 0 to 3.`);   // (pass 206)
     for (const [k, v] of Object.entries(M.materials)) if ('steel' in v && !(v.steel === true && !('glow' in v))) bad(`material "${k}": steel must be true, on a textured slot.`);   // (pass 121)
   }
@@ -1691,8 +1693,11 @@ const KIT = (() => {
     for (const [slot, spec] of Object.entries(M.materials)) {
       if (!usedSlots.has(slot)) continue;   // unused inherited slots need no textures or material clones
       mats[slot] = makeMat(spec);
-      if (!('glow' in spec)) rig.bodyMats.push(mats[slot]);   // hit tint: the body, never the weapon
-      if (!('glow' in spec) && mats[slot].map && typeof styleLab !== 'undefined' && styleLab.def && styleLab.def.tintFromSkin) skinTint(mats[slot]);
+      // (pass 253) `lift` 0-1: a piece of kit lit by its own colours that much, so it reads in any light (the young
+      // pirate's white pot-lid went grey-brown in the warm arenas); it keeps its own light, so it takes no hit tint
+      if (spec.lift) { mats[slot].emissive.setScalar(spec.lift); mats[slot].emissiveMap = mats[slot].map; }
+      else if (!('glow' in spec)) rig.bodyMats.push(mats[slot]);   // hit tint: the body, never the weapon
+      if (!('glow' in spec) && !spec.lift && mats[slot].map && typeof styleLab !== 'undefined' && styleLab.def && styleLab.def.tintFromSkin) skinTint(mats[slot]);
     }
     // The weapon's own copies of its slots' materials (see modelParts).
     const bakedWeapon = M.parts.filter(o => o.weapon).map(o => o.slot);   // a weapon built in Blender (`weapon: true` parts)
@@ -1702,6 +1707,7 @@ const KIT = (() => {
     rig.weaponMat = mainSlot ? weaponMats[mainSlot] : new THREE.MeshStandardMaterial();
     if (!mainSlot) rig.mats.push(rig.weaponMat);
     rig.weaponBase = new THREE.Color(0xffffff);
+    if (M.weaponGlow) rig.weaponGlow = new THREE.Color(M.weaponGlow);   // (pass 253) a blade that keeps a little light of its own, so it never reads black from behind (js/rig.js setFlash)
     // Bones (THREE.Bone, one skeleton per body) and the shared skinned geometry: one mesh per material.
     rig.root = new THREE.Group();
     rig.bones = {}; const list = [];

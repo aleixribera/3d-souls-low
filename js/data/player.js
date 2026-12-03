@@ -47,7 +47,7 @@ const PLAYER_DEF = {
                markers: [{ at: 'windup', t: 0.7, event: 'sound', sound: 'swingLight', vel: 0.55 }, { at: 'active', t: 0, event: 'glint' }],
                damage: 30, poise: 22, knock: 3, lunge: 2.4, hitstop: 0.06, riposte: { damage: 2.4 },
                box: { w: 2.0, h: 1.6, d: 1.9, fwd: 1.25, y: 1.1 } },
-      light2: { id: 'light2', mark: { kind: 'slash', tilt: -0.6 },  poseScale: 1.3, flow: true, anim: 'sweep', pose: 'lightBackhand', hits: [{ startup: 0.18, active: 0.08, follow: 0.1 }], recovery: 0.22,
+      light2: { id: 'light2', mark: { kind: 'slash', tilt: -0.6 },  poseScale: 1.3, flow: true, anim: 'sweep', pose: 'playerBackhand', hits: [{ startup: 0.18, active: 0.08, follow: 0.1 }], recovery: 0.22,
                 next: { light: 'light3', heavy: 'finisher2' },
                 markers: [{ at: 'windup', t: 0.65, event: 'sound', sound: 'swingLight', vel: 0.55 }, { at: 'active', t: 0, event: 'glint' }],
                 damage: 30, poise: 22, knock: 3, lunge: 2.2, hitstop: 0.06, riposte: { damage: 2.4 },

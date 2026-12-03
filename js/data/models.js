@@ -201,26 +201,28 @@ MODEL_DEFS.wanderer = {
     legL: ['trousers'], legR: ['trousers'], kneeL: ['boots'], kneeR: ['boots'],
   };
   MODEL_DEFS.youngPirate = {
-    // `rim` 2.4: the edge light that finds him from behind (round 1's judges); the coat's value is its texture's (archerCanvas)
-    faction: 'wanderer', budget: 'player', fit: 1.0, limbSides: 8, rim: 2.4,
+    // `rim` 1.1: the edge light that finds him from behind (pass 246's judges; 2.4 washed his colours grey, pass 253)
+    faction: 'pirate', budget: 'player', fit: 1.0, limbSides: 8, rim: 1.1, weaponGlow: 0xa8acb4,   // (pass 253) the cutlass silver from behind too
     proportions: MODEL_DEFS.wanderer.proportions, limbs: MODEL_DEFS.wanderer.limbs,
     posture: { chest: [0.1, 0, 0], neck: [0.06, 0, 0], head: [0.02, 0, 0], elbowL: [-0.15, 0, 0], elbowR: [-0.28, 0, 0] },
     materials: {
-      coat: { tex: 'crackedLeather', tint: 0xb4b080, decay: 0 },   // (a tint gives the hue only: the texture's base sets the value, js/textures.js; linen and canvas read orange or yellow in the warm arenas)
+      // (pass 253) one clean saddle brown (Aleix: "keep the current brownish color"): a tint gives the hue only, the
+      // texture's base the value (js/textures.js); the old olive tint on dark leather read muddy. The card's blue: tint 0x2f6fd6.
+      coat: { tex: 'rottenCloth', tint: 0xc08a58, decay: 0 },
       trim: { tex: 'crackedLeather', tint: 0x3a2010, decay: 0 },
-      shirt: { tex: 'abbeyLinen', tint: 0xf0e4c8, decay: 0 },
-      trousers: { tex: 'crackedLeather', tint: 0x5a3820, decay: 0.1 },
+      shirt: { tex: 'abbeyLinen', tint: 0xfff2d8, decay: 0 },
+      trousers: { tex: 'oathLinen', tint: 0xc08a4c, decay: 0 },   // (pass 253) the card's tan, lighter than the coat
       belt: { tex: 'crackedLeather', tint: 0x241410, decay: 0 },
       gold: { tex: 'wornGilt', tint: 0xf6c850, decay: 0 },
       boots: { tex: 'ashSoot', tint: 0x3a2214, decay: 0 },
-      skin: { tex: 'paleSkin', tint: 0xeeaa7c, decay: 0.1 },
-      eye: { tex: 'archerCanvas', tint: 0xffffff, decay: 0 },
+      skin: { tex: 'paleSkin', tint: 0xffb486, decay: 0 },
+      eye: { tex: 'abbeyLinen', tint: 0xffffff, decay: 0 },   // (pass 253) white, as the card's: grey canvas read as a dark mask in the hat's shade
       dark: { tex: 'ashSoot', tint: 0x1a100c, decay: 0.2 },
       hair: { tex: 'ashSoot', tint: 0x6e3a1a, decay: 0 },
-      hat: { tex: 'ashSoot', tint: 0x221610, decay: 0 },
-      lid: { tex: 'dentedSteel', tint: 0xc4c8d0, decay: 0.15 },
+      hat: { tex: 'ashSoot', tint: 0x221610, decay: 0, rim: 0.3 },   // (pass 253) dark as the card's: the edge light greyed it
+      lid: { tex: 'abbeyLinen', tint: 0xf4f6fa, decay: 0, rim: 0.5, steel: true, lift: 0.35 },   // (pass 253) the card's big white lid
       strap: { tex: 'crackedLeather', tint: 0x5a321c, decay: 0.2 },
-      blade: { tex: 'dentedSteel', tint: 0xdce0e8, decay: 0.1, rim: 0.5 },   // the brightest thing on him
+      blade: { tex: 'dentedSteel', tint: 0xdce0e8, decay: 0.1, rim: 1.2, steel: true },   // the brightest thing on him; (pass 253) a full edge light and steel's glint, so it reads silver from behind him, not a black stick
       brass: { tex: 'wornGilt', tint: 0xe0a848, decay: 0 },
       grip: { tex: 'crackedLeather', tint: 0x4a2a18, decay: 0.2 },
     },
@@ -228,7 +230,7 @@ MODEL_DEFS.wanderer = {
     bones: {},
     parts: Object.entries(piecesOf).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `pirate:${bone}__${s}`, bone, slot: s, tile: 0.3 }))),
     softJoints: { chest: 0.3, neck: 0.08, armL: 0.12, armR: 0.12, elbowL: 0.1, elbowR: 0.1, legL: 0.16, legR: 0.16, kneeL: 0.12, kneeR: 0.12 },
-    skirt: { from: 0.86, to: 0.28, take: 0.85, width: 0.1 },   // the long coat moves as cloth over his legs (bodykit, pass 239)
+    skirt: { from: 0.86, to: 0.1, take: 0.85, width: 0.1 },   // the long coat moves as cloth over his legs (bodykit, pass 239)
     weapon: { use: 'pirateCutlass', slots: { blade: 'blade', grip: 'grip', guard: 'brass' } },
     eyes: null,
     anim: {

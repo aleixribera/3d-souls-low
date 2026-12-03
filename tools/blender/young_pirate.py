@@ -31,42 +31,43 @@ COL = {'skin': (0.8, 0.52, 0.36), 'eye': (1, 1, 1), 'dark': (0.02, 0.012, 0.01),
 R = Rig('pirate:', COL)
 SX, EL, WR, FY = 0.30, 1.25, 0.95, 0.93
 h = 2.0
-B = Body(dict(h=h, head=0.079, neck=0.02, hy=0.0, legs=0.45, shz=0.795, sw=0.15, chest=0.118, waist=0.09, hips=0.09, depth=0.74,
+B = Body(dict(h=h, head=0.09,   # (pass 253) a bigger head: the card's young, cartoon proportions
+              neck=0.02, hy=0.0, legs=0.45, shz=0.795, sw=0.15, chest=0.118, waist=0.09, hips=0.09, depth=0.74,
               hand=1.3, limb=0.62, fore=0.82, leg_r=0.62,
               arms={'r': dict(el=P(-SX, EL, 0.0), fist=P(-SX, FY, 0.0), a=(0, -1, 0)), 'l': dict(el=P(SX, EL, 0.0), fist=P(SX, FY, 0.0), a=(0, -1, 0))},
               stance=0.075, feet={'r': P(-0.15, 0.06, 0.0), 'l': P(0.15, 0.06, 0.0)}), extra=(0.1, 0.1, 0, 0.1, 0.1, 0.1))
 def F(name): return B.field(name)
 
 # ---- the head: the card's young face, big eyes, a crooked grin; a mop of hair; the big tricorn --------------------------
-B.head(dict(open=0.35, brow=-0.1, eye=1.2, nose=1.0, gaze=(-0.04, 0.0), jaw=0.9, ears=1.0))
+B.head(dict(open=0.0, grin=0.75, brow=0.0, browh=1.45, eye=1.2, nose=0.8, gaze=(0.0, 0.0), jaw=0.9, ears=1.0))   # (pass 253) the card's clean, friendly face: a plain grin, big eyes
 u = B.rh
 hair = F('hair')
-for az, zz, out in [(-95, 0.05, 1.0), (95, 0.05, 1.0), (-60, -0.1, 0.9), (60, -0.1, 0.9), (0, -0.2, 0.7), (-25, -0.15, 0.8), (25, -0.15, 0.8),
-                    (160, 0.55, 0.5), (-165, 0.5, 0.55), (180, 0.1, 0.8), (130, 0.05, 0.9), (-130, 0.05, 0.9)]:
+for az, zz, out in [(-95, 0.05, 1.0), (95, 0.05, 1.0), (-60, -0.1, 0.9), (60, -0.1, 0.9), (0, -0.2, 0.7), (-25, -0.15, 0.8), (25, -0.15, 0.8)]:
+    # (pass 253) tufts at the sides and back only (az 180 is his face): the fringe's lumps hid his face like a mask
     a = math.radians(az); base = v3((math.sin(a) * 0.8 * u, math.cos(a) * 0.8 * u, B.hz + zz * u))
     d = nrm(v3((math.sin(a), math.cos(a), 0)) * out + v3((0, 0, -0.4 + 0.3 * zz)))
     hair.add(chain([base, base + d * 0.7 * u * 0.6, base + d * 0.7 * u + v3((0, 0, 0.1 * u))], [0.27 * u, 0.27 * u * 0.6, 0.02 * u], 0.05 * u), 0.08 * u)
-hair.add(ellipsoid(v3((0, 0.12 * u, B.hz + 0.35 * u)), (0.9 * u, 0.85 * u, 0.6 * u)), 0.1 * u)   # the cap of hair under the hat
+hair.add(ellipsoid(v3((0, 0.3 * u, B.hz + 0.5 * u)), (0.88 * u, 0.75 * u, 0.55 * u)), 0.1 * u)   # the cap of hair under the hat, back off his brow (pass 253)
 R.put('head', 'skin', surface(B.F['skin'], 620))
 R.put('head', 'eye', surface(B.F['eye'], 140, 2, 1)); R.put('head', 'dark', surface(B.F['dark'], 260, 2, 1))
 R.put('head', 'hair', surface(hair, 380))
 J = dict(hz=B.hz, hu=u, s=h / 1.7, hy=B.hy)
-R.put('head', 'hat', TP.tricorn(J, 'hat', scale=1.42, tilt=-0.1, lift=0.45))            # too big for him: the card's signature
+R.put('head', 'hat', TP.tricorn(J, 'hat', scale=1.4, tilt=-0.35, lift=0.45))            # too big for him: the card's signature
 neck = F('neck'); neck.add(cone(P(0, 1.5, -0.005), P(0, 1.7, 0.0), 0.06, 0.052), 0.0)
 R.put('neck', 'skin', surface(neck, 120))
 
 # ---- the coat: one ochre mass from the shoulders to the shins, open down the front (shirt above the belt, trousers
 # below), cut at the waist (chest above, spin below); solid, as Brann's (a shell's inside doubles the triangles)
 coat = F('coat'); tr = B.torso_rows(0.016 * h); r0 = tr[1]
-HEM = 0.27
-rows = [(HEM, r0[1] * 1.7, r0[2] * 1.5, -0.01), (0.55, r0[1] * 1.45, r0[2] * 1.32, -0.006), (0.8, r0[1] * 1.14, r0[2] * 1.14, 0.0)] + [r for r in tr if r[0] > 0.9]
+HEM = 0.1   # (pass 253) to the ankles, the card's
+rows = [(HEM, r0[1] * 1.85, r0[2] * 1.6, -0.01), (0.55, r0[1] * 1.5, r0[2] * 1.36, -0.006), (0.8, r0[1] * 1.14, r0[2] * 1.14, 0.0)] + [r for r in tr if r[0] > 0.9]
 coat.add(ellipse_loft(smooth_rows(rows), (P(-1.2, HEM - 0.02, 1.2), P(1.2, 2.0, -1.2))))
 coat.add(ellipsoid((0, 0.004 * h, tr[-1][0] - 0.025 * h), (tr[-2][1] * 0.98, tr[-2][2] * 0.9, 0.05 * h)), 0.05 * h)
-for s in (-1, 1): coat.add(sphere(P(s * SX * 1.02, 1.5, 0.0), 0.1), 0.09)                                       # his dad's shoulders, wider than his                                      # round shoulders under the cloth
+for s in (-1, 1): coat.add(sphere(P(s * SX * 1.2, 1.49, 0.0), 0.14), 0.1)   # (pass 253) wider still: his dad's                                       # his dad's shoulders, wider than his                                      # round shoulders under the cloth
 coat.add(ellipsoid(P(0, 1.58, -0.015), (0.13, 0.09, 0.11)), 0.04)                                                # the collar round the neck
 TOPV, BELT = 1.56, 1.0
 def opening(x, y, z):   # Blender space (z up, front at -y): a V from the collar to the belt, a slit widening to the hem
-    upper = 0.02 + 0.07 * np.clip((TOPV - z) / (TOPV - BELT), 0, 1) ** 0.8
+    upper = 0.03 + 0.09 * np.clip((TOPV - z) / (TOPV - BELT), 0, 1) ** 0.8
     lower = 0.03 + 0.11 * np.clip((BELT - z) / (BELT - HEM), 0, 1) ** 0.8
     w = np.where(z > BELT, upper, lower)
     return np.maximum(np.abs(x) - w, np.maximum(y + 0.07, z - TOPV))
@@ -106,14 +107,14 @@ R.put('spin', 'gold', surface(bk, 120, 2, 1))
 
 # ---- the arms: the coat's sleeves cut at the elbow, dark cuffs turned back, big mitten fists -----------------------------
 for k, side, bone in (('r', -1, 'R'), ('l', 1, 'L')):
-    sl = F('sleeve' + k); B.arm(sl, k, 0.03 * h, to=0.7)
+    sl = F('sleeve' + k); B.arm(sl, k, 0.055 * h, to=0.7)   # (pass 253) baggy: his dad's sleeves
     el, fs = B.arms[k]['el'], B.arms[k]['fist']
-    sl.add(sphere(B.sh[k] - v3((0, 0, 0.04)), 0.1), 0.07)
+    sl.add(sphere(B.sh[k] - v3((0, 0, 0.04)) + v3((side * 0.04, 0, 0)), 0.14), 0.08)   # (pass 253, a judge) puffed shoulders past his own
     ob = surface(sl, 520)
     ob2 = ob.copy(); ob2.data = ob.data.copy(); bpy.context.scene.collection.objects.link(ob2)
     upo, _ = cut(ob, P(side * SX, EL, 0), (0, 0, 1)); _, downo = cut(ob2, P(side * SX, EL + 0.07, 0), (0, 0, 1))
     R.put('arm' + bone, 'coat', upo); R.put('elbow' + bone, 'coat', downo)
-    cf = F('cuff' + k); cf.add(cone(lerp(el, fs, 0.42), lerp(el, fs, 0.8), 0.085, 0.11), 0.01)                        # big cuffs
+    cf = F('cuff' + k); cf.add(cone(lerp(el, fs, 0.42), lerp(el, fs, 0.8), 0.11, 0.15), 0.01)   # bell cuffs                        # big cuffs
     cf.sub(cone(lerp(el, fs, 0.6), lerp(el, fs, 0.8), 0.04, 0.05), 0.0)
     R.put('elbow' + bone, 'trim', surface(cf, 180))
     hand = F('hand' + k); B.arm(hand, k, 0.0, upper=False); B.fist(hand, k)
@@ -150,7 +151,7 @@ R.put('weapon', 'blade', TP.blade('blade', pts, wid, Wv(fd), thick=0.007, subd=1
 
 # ---- the pot-lid (elbowL): dome out on the back of the left hand, its loop handle through the fist -----------------------
 c, a, fd, palm = B.grip['l']; s = B.hs['l']
-n = -palm; RL = 0.28; disc = c + n * 0.058
+n = -palm; RL = 0.31; disc = c + n * 0.058
 R.put('elbowL', 'lid', TP.revolve('lid', [(0, 0.045), (RL * 0.4, 0.038), (RL * 0.85, 0.014), (RL, 0.0), (RL * 1.06, -0.004), (RL * 1.03, -0.014), (0, -0.01)], c=Wv(disc), axis=Wv(n),
                                 deform=lambda ang, r, z: (0, -0.016 * math.exp(-((ang - 2.2) ** 2) * 4) * (r / RL)), seg=40, subd=1))   # the dent
 R.put('elbowL', 'lid', TP.revolve('lid', [(0, 0.075), (0.026, 0.072), (0.034, 0.058), (0.026, 0.044), (0, 0.044)], c=Wv(disc), axis=Wv(n), seg=16, subd=1))   # the knob, out front

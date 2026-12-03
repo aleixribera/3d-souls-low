@@ -118,6 +118,13 @@ function deflectPose(p, r, dt, yaw) {
   }
 }
 
+// At rest and walking (pass 253, the young pirate): the cutlass held low and out from his right hip, the pot-lid out
+// from his left, each clear of the coat's outline so the game's camera behind him sees both (they hung against the coat,
+// hidden: three judges). Added onto the pose already set (the walk's arm swing stays); the stance blends over it.
+function addPose(r, pose, k) {
+  for (const name in pose) { const b = r[name], v = pose[name]; if (b) { b.rotation.x += v[0] * k; b.rotation.y += v[1] * k; b.rotation.z += v[2] * k; } }
+}
+function restPose(r, k) { addPose(r, ANIM_SETTINGS.rest, k); }
 // The fighting stance (pass 182, PLAN Now 5a; 5 of 5 judges: "the player stands upright and idle"): with a foe near or
 // locked on, the body at rest or walking sinks into a low, leaning guard, the blade held out toward the foe and the
 // free hand forward; away from fights it eases back upright. `stW` (visual, on the rig) is the blend, eased over `ease` s.
@@ -202,9 +209,9 @@ Player.prototype.pose = function (tt, ctx) {
   switch (this.state) {
     case PS.IDLE:
       if (this.root > 0 && this.rootKind) { rootPose(r, this.rootKind, this.rootT); break; }   // Sparrow Flurry's thrusts, Quick Draw's stance
-      r.spin.scale.y = 1 + Math.sin(ctx.t * 1.6) * 0.012; r.armL.rotation.z = 0.04; r.weightLean(this.vx, this.vz, ctx.yaw, ctx.dt);
+      r.spin.scale.y = 1 + Math.sin(ctx.t * 1.6) * 0.012; restPose(r, 1); r.weightLean(this.vx, this.vz, ctx.yaw, ctx.dt);
       stancePose(this, r, ctx.dt, true); break;
-    case PS.WALK: r.walk(this.walkPhase, 0.6); r.weightLean(this.vx, this.vz, ctx.yaw, ctx.dt); stancePose(this, r, ctx.dt, false); break;
+    case PS.WALK: r.walk(this.walkPhase, 0.6); restPose(r, 1); r.weightLean(this.vx, this.vz, ctx.yaw, ctx.dt); stancePose(this, r, ctx.dt, false); break;
     case PS.JUMP: case PS.FALL:
       r.legL.rotation.x = -0.5; r.legR.rotation.x = 0.3; r.kneeL.rotation.x = 0.9; r.kneeR.rotation.x = 0.5; r.armL.rotation.x = -0.9; r.armR.rotation.x = -0.9; break;
     case PS.ROLL: dashPose(r, tt, C.rollTime); break;   // the dash: a long, low, leaning lunge, blade trailing
@@ -214,6 +221,10 @@ Player.prototype.pose = function (tt, ctx) {
         const k = ch ? this.chargeT / ch.hold : 0;
         glint = poseAttackKeys(r, this.attack, at, k, this.chainPose, ANIM_SETTINGS.playerEase);
         swingCarry(r, this.attack, at);   // (pass 218) the body's weight into the blow and the swing carried on past it
+        // (pass 253) the pot-lid kept out at his left through the blow, and the sword arm carried out to his right, so the
+        // game's camera behind him sees both (an overhead fell hidden in front of his chest)
+        const LC = ANIM_SETTINGS.lidCarry;
+        if (!LC.skip.includes(this.attack.pose)) { poseToward(r, LC.pose, LC.k); if (!LC.bladeSkip.includes(this.attack.pose)) addPose(r, LC.blade, 1); }
         const a = this.attack; let into = at;   // the share of the recovery gone, without attackTimeline's object
         for (let i = 0; i < a.hits.length; i++) into -= a.hits[i].startup + a.hits[i].active + (a.hits[i].follow || 0);
         if (into > 0) stancePose(this, r, ctx.dt, true, EASE.inOutSine(clamp(into / a.recovery, 0, 1)));

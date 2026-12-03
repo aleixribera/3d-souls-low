@@ -267,6 +267,11 @@ ATTACK_POSES.enemyDoubleSlash = { hits: [ATTACK_POSES.lightDiagonal.hits[0], ATT
 // (tools/edge-lead.cjs). The roll comes in through the wind-up, as a wrist turns for a backhand.
 ATTACK_POSES.playerSpin = { ...ATTACK_POSES.enemySpin, hits: ATTACK_POSES.enemySpin.hits.map(h => Object.fromEntries(Object.entries(h).map(([k, q]) =>
   [k, ['windup', 'strike', 'follow'].includes(k) ? { ...q, elbowR: [0, Math.PI / 1.15, 0] } : q]))) };
+// The player's backhand (pass 253, the young pirate; a judge: "contorted, the hat on edge"): lightBackhand with the cut
+// carried lower and wider at his right, the blade outside his outline from the camera behind him, the head kept level.
+ATTACK_POSES.playerBackhand = { ...ATTACK_POSES.lightBackhand, hits: ATTACK_POSES.lightBackhand.hits.map(h => ({ ...h,
+  strike: { ...h.strike, armR: [-0.6, 0, -1.25], weapon: [0, 0, -0.6], spin: [0, -0.35, 0.03], chest: [0.12, -0.3, 0.05], neck: [0.05, 0.05, 0], head: [0, 0.05, 0] },
+  follow: { ...h.follow, armR: [-0.5, 0, -1.35], weapon: [0.2, 0, -0.7], spin: [0, -0.5, 0.05], chest: [0.14, -0.4, 0.08], neck: [0.05, 0.08, 0], head: [0, 0.08, 0] } })) };
 ATTACK_POSES.enemyTripleCut = { hits: [ATTACK_POSES.lightDiagonal.hits[0], ATTACK_POSES.lightBackhand.hits[0], ATTACK_POSES.hollowOverhead.hits[0]] };
 // Aldric's own poses: js/data/bosses/aldric.js (pass 75).
 // The Gargoyle's own (v4.3.1): it has no weapon, so its blows are claws and its whole body. A rake with the right claw,

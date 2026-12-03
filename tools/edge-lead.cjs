@@ -1,7 +1,7 @@
 'use strict';
 // Which side of the player's blade leads each blow (pass 246, the cutlass): a single-edged blade must cut with its edge,
 // not its back. For every attack of the player's moveset, the blade's point is followed through the strike (the active
-// phase) and its motion read in the weapon bone's own frame: `lead` is the share of that motion along -y, the side the
+// phase) and its motion read in the weapon bone's own frame (the attacks out of a roll too, pass 253): `lead` is the share of that motion along -y, the side the
 // model puts its edge on (tools/blender/young_pirate.py: the knuckle side, -y at rest), from -1 (the back leads) to 1.
 //   node tools/browser-lock.cjs run <pass> -- node tools/edge-lead.cjs [minLead=0.2]
 // Exits 1 when a blow's lead is under minLead. One headless Edge, closed at the end; idle priority.
@@ -35,7 +35,9 @@ const minLead = +(process.argv[2] || 0.2);
       for (const plan of plans) {
         reset(); let k = 0, had = false, was = null;
         for (let i = 0; i < 260; i++) {
-          if (k < plan.length && (i === 0 || (p.state === PS.ATTACK && p.attack && p.attackT > p.attack.hits[0].startup + p.attack.hits[0].active && p.attack.id !== was))) { press(plan[k++]); was = p.attack ? p.attack.id : null; }
+          const next = i === 0 || (p.state === PS.ATTACK && p.attack && p.attackT > p.attack.hits[0].startup + p.attack.hits[0].active && p.attack.id !== was)
+            || (plan[k - 1] === 'roll' && p.state === PS.ROLL && p.stateTime > 0.05);   // (pass 253) an attack out of the roll, pressed in it
+          if (k < plan.length && next) { press(plan[k++]); was = p.attack ? p.attack.id : null; }
           step();
           const w = p.rig.weapon; w.updateWorldMatrix(true, false);
           tip.set(0, 0, 0.85).applyMatrix4(w.matrixWorld);

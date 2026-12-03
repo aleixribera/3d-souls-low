@@ -7,10 +7,10 @@ them (`git show 88f1abd:BACKLOG.md`). Promoted into the 2026-12-03 plan (R2-R4):
 run's blessings, Weekly and summons lines, the eyebrow labels, the run intro and the area marks' colour.
 
 ## Combat and online (bugs and finds)
-- Open (pass 246, the young pirate, shipped after 2 gap re-checks; `docs/scorecard/now/pirate-*`, game camera): his
-  coat reads fitted, not his dad's (wider shoulders, baggier sleeves); the pot-lid and the cutlass hidden behind him
-  in idle and the parry, which reads as a hunch; his face dark under the brim; the hat short of the card's size.
-  `tools/edge-lead.cjs` skips roll attacks.
+- Open (pass 253, the young pirate, after 2 re-checks; `docs/scorecard/now/pirate-states-game.jpg`, game camera;
+  `node tools/anim-strip.cjs states` prints each state's lid and blade share in view): the lid hidden in the backhand
+  and the stab (light2, light4: 15-20%); the backhand still reads as a stiff side-on curve; the blade a thin dark
+  line in the parry and finisher (`weaponGlow`); the swing trails' white flare covers the blade (strike fx).
 - Find (pass 231, its six judges): Brann's sea leans on one cyan ring and foam; they asked for harbour objects (an anchor on a
   chain, a rolling wave crest, wet patches that stay like his fires) and a second hook pull. The opaque drop streaks
   (`ultraFx.drops`) drew nothing in a side strip (live, 300 of them): worth a look before blood relies on them.

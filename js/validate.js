@@ -55,6 +55,8 @@ function validateData({ visual = true } = {}) {
     const Rb = D && D.clang && D.clang.rebound;
     need(Rb && num(Rb.delay) && num(Rb.rise) && num(Rb.hold) && num(Rb.fall) && num(Rb.drop) && rot(Rb.pose),
       'ANIM_SETTINGS.deflect.clang.rebound: delay, rise, hold and fall (s), drop (m) and a pose of [x, y, z] per bone.');
+    need(rot(A.rest) && A.lidCarry && num(A.lidCarry.k) && rot(A.lidCarry.pose) && rot(A.lidCarry.blade) && [A.lidCarry.skip, A.lidCarry.bladeSkip].every(L => Array.isArray(L) && L.every(n => ATTACK_POSES[n])),
+      'ANIM_SETTINGS.rest ([x, y, z] per bone) and lidCarry: k (0 to 1), pose and blade ([x, y, z] per bone), skip and bladeSkip (ATTACK_POSES names).');
     need(A.clothClamp > 0 && A.clothSpeed > 0, 'ANIM_SETTINGS.clothClamp (rad) and clothSpeed (m/s): both above 0.');
     for (const [id, M] of Object.entries(MODEL_DEFS)) {
       for (const c of (M.anim && M.anim.cloth) || [])

@@ -5204,8 +5204,9 @@
     sim.hold('block'); sim.step(3, 1);
     expect.ok(r.spin.position.y < standHip - 0.05, `a deflect press braces the hips (${r.spin.position.y.toFixed(2)} of ${standHip.toFixed(2)} m)`);
     p.deflectedBlow = { enemy: null, key: 'look' }; sim.step(4, 1);
-    const byHilt = r.elbowL.getWorldPosition(new THREE.Vector3()).distanceTo(r.weapon.getWorldPosition(v));   // forearm's length or so
-    expect.ok(r.tip.rotation.x < -0.05 && byHilt < 0.5, `a blow turned aside rocks the body back, the off-hand kept by the hilt (${r.tip.rotation.x.toFixed(2)}, elbow ${byHilt.toFixed(2)} m from it)`);
+    // (pass 253, the young pirate) the pot-lid knocked up: the off arm's elbow above its shoulder
+    const lift = r.elbowL.getWorldPosition(new THREE.Vector3()).y - r.armL.getWorldPosition(v).y;
+    expect.ok(r.tip.rotation.x < -0.05 && lift > 0.1, `a blow turned aside rocks the body back, the pot-lid knocked up high (${r.tip.rotation.x.toFixed(2)}, elbow ${lift.toFixed(2)} m over the shoulder)`);
     const off = Math.hypot(r.root.position.x - p.x, r.root.position.z - p.z);
     expect.ok(off > 0.12, `and the body is drawn stepped off its line, where the player stands still (${off.toFixed(2)} m)`);
     sim.release('block'); sim.step(40, 1);
@@ -5214,7 +5215,7 @@
     sim.step(3, 1);
     expect.ok(r.spin.position.y < standHip - 0.04, `a landing bends the knees (${r.spin.position.y.toFixed(2)} m)`);
   });
-  test('Player look: the dash steps through its poses, the guard holds the blade across the body, an open counter lights the blade (pass 94)', () => {
+  test('Player look: the dash steps through its poses, the guard raises the pot-lid, an open counter lights the blade (pass 94)', () => {
     Game.startLevel('long-hall'); Game.loading = 0; sim.begin(); sim.clearEnemies();
     const p = Game.player, r = p.rig, v = new THREE.Vector3(), w = new THREE.Vector3(), inv = new THREE.Matrix4();
     sim.step(30, 1);
@@ -5227,8 +5228,10 @@
     if (r.glint) {   // a modelled body: the blade from its hilt to its glint, in the body's own frame (x: the off side)
       r.root.updateMatrixWorld(true); inv.copy(r.root.matrixWorld).invert();
       const hilt = r.weapon.getWorldPosition(v).applyMatrix4(inv), d = r.glint.sprite.getWorldPosition(w).applyMatrix4(inv).sub(hilt).normalize();
-      expect.ok(d.y > 0.2 && d.y < 0.8 && d.x > 0.5 && Math.abs(hilt.x) < 0.3 && hilt.z > 0.2,
-        `the held guard lays the blade across the body, tip up to the off side (dir ${d.x.toFixed(2)}, ${d.y.toFixed(2)}, ${d.z.toFixed(2)}; hilt ${hilt.x.toFixed(2)}, ${hilt.z.toFixed(2)})`);
+      // (pass 253, the young pirate) the pot-lid raised out at the off side, the cutlass drawn back at the sword side
+      const lid = r.elbowL.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv);
+      expect.ok(lid.x > 0.3 && lid.y > 1.3 && hilt.x < -0.25 && d.x < 0,
+        `the held guard raises the pot-lid out at the off side, the cutlass back at the sword side (lid ${lid.x.toFixed(2)}, ${lid.y.toFixed(2)}; hilt ${hilt.x.toFixed(2)}; dir ${d.x.toFixed(2)})`);
     }
     sim.release('block'); sim.step(30, 1);
     const glow = () => r.weaponMat.emissive.b, plain = glow();

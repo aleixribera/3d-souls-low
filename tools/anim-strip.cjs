@@ -2,7 +2,7 @@
 // A strip of the player's motion for the animation judge (PLAN.md item 3c): the game stepped by hand in an empty arena,
 // one frame every `every` steps from a fixed camera, tiled into one JPEG.
 //   node tools/anim-strip.cjs <move> <out.jpg> [frames=14] [every=2] [zoom=1] [width=640] [height=480]   (zoom 2: the camera half as far)
-// Moves: turn (pass 246: the player turned round at the game camera's distance), fight (pass 182: the stance, a strafe, the light string and a heavy, locked on to a boss), dash (a dash to the right across the view), deflect (a blow turned aside, filmed from the sword side),
+// Moves: states (pass 253: one frame of each state at the game's own camera: idle, stance, the string, heavy, roll, roll attack, parry, clang, finisher), turn (pass 246: the player turned round at the game camera's distance), fight (pass 182: the stance, a strafe, the light string and a heavy, locked on to a boss), dash (a dash to the right across the view), deflect (a blow turned aside, filmed from the sword side),
 // finisher (pass 103: three counters on a boss, the third the Finishing Blow, through the game's own camera; `frames`
 // spread over the blow, two from each counter before it), boss:<attackId> (pass 111, docs/bosses/system.md: that boss
 // attack from wind-up to recovery, filmed from the side at a fixed camera, the player standing in front out of reach,
@@ -36,6 +36,7 @@ const REPEAT = Math.max(1, +process.env.REPEAT || 1), VIEW = process.env.VIEW ||
     await page.goto(`http://127.0.0.1:${app.server.address().port}/combat-arena-3d.html${STYLE}#dev`);
     await page.waitForFunction(() => window.__arenaReady, null, { timeout: 120000 });
     await page.addStyleTag({ content: '#fpsCounter{display:none!important}' });   // #dev shows it; players don't see it (pass 183)
+    if (process.env.PATCH) await page.evaluate(fs.readFileSync(process.env.PATCH, 'utf8'));   // PATCH=<file.js> (pass 253): run in the page first, to try a pose before writing it
     const data = await page.evaluate(async ([move, frames, every, zoom, clip, novia, repeat, view, hold, near, tile]) => {
       const trace = [];
       if (novia) for (const P of Object.values(ATTACK_POSES)) for (const h of P.hits || []) delete h.via;
@@ -46,15 +47,15 @@ const REPEAT = Math.max(1, +process.env.REPEAT || 1), VIEW = process.env.VIEW ||
       const [bossAttack, bossOnly] = move.startsWith('boss:') ? move.slice(5).split('@') : [null, null];   // boss:<attackId>@<bossId> (pass 127: ids like 'sweep' are shared)
       const bossDef = bossAttack && ENEMY_DEFS.find(d => (!bossOnly || d.id === bossOnly) && d.attacks.some(a => a.id === bossAttack));
       if (bossAttack && !bossDef) throw new Error('no enemy has the attack ' + bossAttack);
-      Game.startFight(move === 'finisher' || move === 'fight' ? 'pillagerCaptain' : bossDef ? bossDef.id : 'hollow'); Game.loading = 0;
-      if (move !== 'finisher' && move !== 'fight' && !bossDef) { for (const e of Game.enemies) e.rig.dispose(); Game.enemies = []; for (const z of Game.zones) z.actors = []; }
+      Game.startFight(move === 'finisher' || move === 'fight' || move === 'states' ?'pillagerCaptain' : bossDef ? bossDef.id : 'hollow'); Game.loading = 0;
+      if (move !== 'finisher' && move !== 'fight' && move !== 'states' && !bossDef) { for (const e of Game.enemies) e.rig.dispose(); Game.enemies = []; for (const z of Game.zones) z.actors = []; }
       const p = Game.player;
       const cam = { pos: new THREE.Vector3(), look: new THREE.Vector3() }, at = new THREE.Vector3();
       let aim = () => {};
       // Every step is drawn, as the game draws each frame at 60 Hz: the pose's visual clocks (the deflect's, the
       // landing's, afterimages) run on the drawn frames' time, so drawing only the filmed steps slowed them (pass 102).
       const draw = () => {
-        if (move === 'finisher' || view === 'game') { Game.render(1, STEP); return; }   // the game's own camera
+        if (move === 'finisher' || move === 'states' || view === 'game') { Game.render(1, STEP); return; }   // the game's own camera
         aim(); at.subVectors(cam.pos, cam.look).divideScalar(zoom).add(cam.look);
         const c = Game.cam; c.prevPos.copy(at); c.pos.copy(at); c.prevLook.copy(cam.look); c.look.copy(cam.look);
         Game.render(1, STEP);
@@ -113,6 +114,61 @@ const REPEAT = Math.max(1, +process.env.REPEAT || 1), VIEW = process.env.VIEW ||
         const pick = new Set(Array.from({ length: frames }, (_, k) => Math.round(k * (blowSteps - 1) / Math.max(1, frames - 1))));
         roll(blowSteps, i => pick.has(i));
         roll(30);
+      } else if (move === 'states') {
+        // (pass 253) one frame of every state the weapons must read in, through the game's own camera behind the player:
+        // idle with no foe near, the stance locked on, each light of the string at its blow, the heavy, mid-roll, an
+        // attack out of a roll, the parry held, the parry's clang and the string's last finisher. `frames`/`every` unused.
+        const e = Game.duel || Game.enemies[0];
+        p.maxHp = p.hp = 1e6; e.update = function () {}; e.yaw = -Math.PI / 2;
+        const far = () => { e.x = e.px = 40; e.z = e.pz = 0; }, near = () => { e.x = e.px = 5; e.z = e.pz = 0; };
+        const settle = n => { for (let i = 0; i < n; i++) { p.x = p.px = 0; p.z = p.pz = 0; p.vx = p.vz = 0; p.yaw = p.pyaw = Math.PI / 2; step(1); } };
+        // What a player sees of each: the share of the pot-lid's and the blade's pixels the body leaves in view at this
+        // camera (each drawn flat into a small target, alone and then with the whole body in front), printed per frame.
+        const RW = renderer.domElement.width, RH = renderer.domElement.height, rt = new THREE.WebGLRenderTarget(RW, RH), px = new Uint8Array(RW * RH * 4), flat = c => new THREE.MeshBasicMaterial({ color: c });
+        const ids = { lid: flat(0xff0000), blade: flat(0x00ff00), body: flat(0x0000ff) };
+        const seen = [];
+        const measure = label => {
+          const r = p.rig, meshes = []; r.root.traverse(o => { if (o.isMesh || o.isSprite || o.isPoints || o.isLine) meshes.push([o, o.material, o.visible]); });
+          const lid = r.slotMeshes && r.slotMeshes.lid, blade = r.weaponSlotMeshes && r.weaponSlotMeshes.blade;
+          const count = only => {
+            for (const [o, , v] of meshes) { o.visible = v && o.isSkinnedMesh && (!only || o === only); o.material = o === lid ? ids.lid : o === blade ? ids.blade : ids.body; }
+            const clr = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha();
+            renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(r.root, camera);
+            renderer.readRenderTargetPixels(rt, 0, 0, RW, RH, px); renderer.setRenderTarget(null); renderer.setClearColor(clr, ca);
+            let l = 0, b = 0; for (let i = 0; i < px.length; i += 4) { if (px[i] > 200 && px[i + 1] < 60) l++; else if (px[i + 1] > 200 && px[i] < 60) b++; }
+            return [l, b];
+          };
+          const [l0] = lid ? count(lid) : [0], [, b0] = blade ? count(blade) : [0, 0], [l1, b1] = count(null);
+          for (const [o, m, v] of meshes) { o.material = m; o.visible = v; }
+          return { label, lid: l0 ? l1 / l0 : 0, blade: b0 ? b1 / b0 : 0, lidPx: l1, bladePx: b1, lidAll: l0, bladeAll: b0 };
+        };
+        const snap = label => { shoot(); seen.push(measure(label)); };
+        // An attack: on to its first active span, measured every step of it (the mean), shot at its middle.
+        const atBlow = (from, label) => {
+          for (let i = 0; i < 120; i++) {
+            const tl = p.state === PS.ATTACK && p.attack && attackTimeline(p.attack, p.attackT);
+            if (tl && tl.phase === PHASE.ACTIVE && (!from || p.attack.id !== from)) break;
+            step(1);
+          }
+          const id = p.attack ? p.attack.id : null, tl = p.attack && attackTimeline(p.attack, p.attackT);
+          const n = tl ? Math.max(1, Math.round(p.attack.hits[tl.hitIndex].active / STEP)) : 1, rows = [];
+          for (let j = 0; j < n; j++) { step(1); rows.push(measure(label ? label + ':' + id : id)); if (j === n >> 1) shoot(); }
+          const mean = k => rows.reduce((t, r) => t + r[k], 0) / rows.length;
+          seen.push({ label: label ? label + ':' + id : id, lid: mean('lid'), blade: mean('blade'), lidPx: Math.round(mean('lidPx')), bladePx: Math.round(mean('bladePx')), lidAll: Math.round(mean('lidAll')), bladeAll: Math.round(mean('bladeAll')) });
+          return id;
+        };
+        far(); put(Math.PI / 2); settle(90); snap('idle');
+        near(); Game.setLock(e); settle(60); snap('stance');
+        let was = null;
+        for (let k = 0; k < 4; k++) { press('light'); was = atBlow(was); }
+        settle(70); press('heavy'); atBlow(null); settle(80);
+        mv = { x: 0, z: -1 }; press('roll'); step(Math.round(CONFIG.player.rollTime * 0.45 / STEP)); snap('roll');
+        press('light'); atBlow(null, 'roll+light'); mv = null; settle(80);
+        input.down(ACTIONS.block[0]); step(4); snap('parry');
+        p.deflectedBlow = { enemy: null, key: 'states' }; step(4); snap('clang'); input.up(ACTIONS.block[0]); settle(60);
+        for (let k = 0; k < 4; k++) { press('light'); was = atBlow(was); }
+        press('heavy'); atBlow(was, 'finisher');
+        for (const r of seen) trace.push(`${r.label.padEnd(20)} lid ${(r.lid * 100).toFixed(0).padStart(3)}% (${r.lidPx}/${r.lidAll} px)  blade ${(r.blade * 100).toFixed(0).padStart(3)}% (${r.bladePx}/${r.bladeAll} px)`);
       } else if (move === 'fight') {
         // (pass 182, PLAN Now 5a) the player's fighting body: locked on to a boss held still 6 m ahead, the stance at
         // rest, a strafe, the light string and a heavy, filmed from its side, the boss off to the right.
@@ -184,7 +240,7 @@ const REPEAT = Math.max(1, +process.env.REPEAT || 1), VIEW = process.env.VIEW ||
       });
       return { strip: cv.toDataURL('image/jpeg', 0.82), film, trace };
     }, [move, +frames, +every, +zoom, !!CLIP, NOVIA, REPEAT, VIEW, HOLD, NEAR, TILE]);
-    if (process.env.TRACE) console.log(data.trace.join('\n'));   // TRACE=1: the boss's state each step
+    if (process.env.TRACE || move === 'states') console.log(data.trace.join('\n'));   // TRACE=1: the boss's state each step
     fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
     fs.writeFileSync(out, Buffer.from(data.strip.split(',')[1], 'base64'));
     if (CLIP && data.film.length) {   // the clip: every step at 60 fps
