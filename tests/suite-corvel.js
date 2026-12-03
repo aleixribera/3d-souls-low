@@ -48,9 +48,8 @@
     const ids = Game.enemies.map(e => e.def.id), n = id => ids.filter(i => i === id).length;
     expect.ok(n('torchboy') >= 12 && n('pillagerBrute') === 2 && n('roofRat') >= 3 && n('pillagerCaptain') === 1,
       `his crew holds the town (${n('torchboy')} Torchboys, ${n('pillagerBrute')} Brutes, ${n('roofRat')} Roof Rats) and he waits on the wharf`);
-    const cap = Game.enemies.find(e => e.def.id === 'pillagerCaptain'), wharf = L().rooms.find(r => r.id === 'wharf');
-    expect.ok(cap.y === 3 && cap.x > wharf.rect[0] && cap.x < wharf.rect[1] && cap.z > wharf.rect[2] && cap.z < wharf.rect[3] && wharf.open,
-      `the Captain waits out in the open, on the wharf by the water (${cap.x}, ${cap.y}, ${cap.z})`);
+    const cap = Game.enemies.find(e => e.def.id === 'pillagerCaptain'), wharf = L().rooms.find(r => r.id === 'wharf'), on = (b, r) => inPoly(turnedCorners(r.rect, r.turn), b.x, b.z);
+    expect.ok(on(cap.home, wharf) && cap.home.y === 3 && wharf.open, `the Captain fights out in the open, on the wharf by the water (${cap.home.x.toFixed(1)}, ${cap.home.z.toFixed(1)})`);
     // Aleix: "don't spam them randomly": no three foes of a zone standing in a line, each on its own reason.
     for (const g of L().gated) {
       const s = g.enemies.map(m => m.spawn);
@@ -58,9 +57,13 @@
       expect.ok(!line && typeof g.why === 'string', `zone ${g.id}: its foes placed for a reason, not in a row (${g.why})`);
     }
     expect.ok(!ids.some(i => ['hollow', 'lancer', 'duelist', 'warden', 'knight', 'bowman'].includes(i)), 'none of the old Story\'s foes');
-    expect.ok(Game.zones.length === 8 && L().gated.every(g => g.checkpoint), 'eight fights, each a checkpoint');
+    expect.ok(Game.zones.length === 9 && L().gated.every(g => g.checkpoint), 'nine fights, each a checkpoint');
     sim.until(() => !storyCutscene.active, 10);
     expect.ok(Game.player.x < 10 && Game.player.y < 0.5, 'control back at the lower gate');
+    sim.step(2);   // (pass 252) he waits on his own burning ship until his entrance: seen there, never acting
+    const ship = L().harbour.ships.find(s => s.id === 'captains');
+    expect.ok(cap.offstage && !cap.asleep && Math.hypot(cap.x - ship.at[0], cap.z - ship.at[1]) < 6 && cap.y < 3,
+      `after the opening he waits on his burning ship, off the wharf (${cap.x.toFixed(1)}, ${cap.y.toFixed(1)}, ${cap.z.toFixed(1)})`);
   }));
 
   test('Corvel: Practice plays "Corvel, draft" through the Story frame, and the Story save is never written', () => aside(() => {
@@ -135,10 +138,25 @@
     expect.ok(brute && brute.alive() && !brute.in('unaware'), 'the Brute is up and coming');
   }));
 
-  test('Corvel: at half the Captain the wharf burns; Gemini watches him fall; the result; the helm, the chart, the sail out', () => aside(() => {
+  test('Corvel: in the cutting on the way down, his rearguard springs off both outcrops onto the road', () => aside(() => {
     start();
     for (const id of ['cv-street', 'cv-market', 'cv-roofs', 'cv-ambush', 'cv-fountain', 'cv-church', 'cv-loot']) win(id);
-    expect.ok(storyRun.run.checkpoint === 'cv-loot' && storyRun.data.checkpoint === 'cv-loot', 'every won fight saves');
+    const z = zone('cv-cutting'), a = -0.38, A = d => [147 + Math.cos(a) * d, 62.5 + Math.sin(a) * d];
+    expect.ok(z.actors.length === 3 && z.actors.every(e => e.state === ES.LURK && e.y > 15) && new Set(z.actors.map(e => e.z > 58)).size === 2,
+      'crouched up on both outcrops');
+    sim.place(...A(13), 12);
+    sim.move(Math.cos(a), Math.sin(a)); const cue = sim.until(() => storyCutscene.id === 'cv-cutting', 4) >= 0;
+    expect.ok(cue, 'the cue plays as you come down to the bend');
+    sim.until(() => !storyCutscene.active, 6);
+    const down = sim.until(() => { Game.player.hp = Game.player.maxHp; return z.actors.every(e => e.state !== ES.LURK && e.state !== ES.LEAP && Math.abs(e.y - 12) < 0.3); }, 5) >= 0;
+    sim.move(null);
+    expect.ok(down && z.actors.every(e => e.alive()), `into the bend they spring down onto the road, unhurt (${z.actors.map(e => `${e.state} ${e.y.toFixed(1)} ${e.hp}`).join(', ')})`);
+  }));
+
+  test('Corvel: at half the Captain the wharf burns; Gemini watches him fall; the result; the helm, the chart, the sail out', () => aside(() => {
+    start();
+    for (const id of ['cv-street', 'cv-market', 'cv-roofs', 'cv-ambush', 'cv-fountain', 'cv-church', 'cv-loot', 'cv-cutting']) win(id);
+    expect.ok(storyRun.run.checkpoint === 'cv-cutting' && storyRun.data.checkpoint === 'cv-cutting', 'every won fight saves');
     // The wharf lies turned off the harbour stair's foot since pass 241 (js/levels/corvel.js WF): an old straight-layout
     // point (stair foot x 206) to where it is now.
     const WF = (x, z) => { const a = -0.3, dx = x - 206, dz = z - 62; return [202.433 + dx * Math.cos(a) - dz * Math.sin(a), 58.947 + dx * Math.sin(a) + dz * Math.cos(a)]; };
@@ -149,7 +167,11 @@
     sim.place(...stair(10), 8);
     sim.move(Math.cos(-0.04), Math.sin(-0.04)); const walked = sim.until(() => storyCutscene.active, 8) >= 0; sim.move(null);
     expect.ok(walked && storyCutscene.active && storyCutscene.id === 'cv-captain', `his entrance plays as you walk down to the foot of the harbour stair (${Game.player.x.toFixed(1)})`);
-    sim.until(() => !storyCutscene.active, 5);
+    const cap0 = Game.enemies.find(e => e.def.id === 'pillagerCaptain'), seen = { air: false };
+    sim.until(() => { if (cap0.state === ES.LEAP && cap0.y > 6) seen.air = true; return !storyCutscene.active; }, 12);
+    const wharf = L().rooms.find(r => r.id === 'wharf');
+    expect.ok(seen.air && !cap0.offstage && inPoly(turnedCorners(wharf.rect, wharf.turn), cap0.x, cap0.z) && Math.abs(cap0.y - 3) < 0.1 && cap0.state === ES.IDLE,
+      `he leaps from his ship onto the wharf and stands there to fight (${cap0.x.toFixed(1)}, ${cap0.y.toFixed(1)}, ${cap0.z.toFixed(1)})`);
     const onto = sim.until(() => { const p = Game.player; p.hp = p.maxHp; const [tx, tz] = WF(216, 60); sim.move(tx - p.x, tz - p.z); return Math.hypot(tx - p.x, tz - p.z) < 0.5; }, 4) >= 0; sim.move(null);
     expect.ok(onto && Math.abs(Game.player.y - 3) < 0.2, `and on onto the wharf's planking (${Game.player.x.toFixed(1)}, ${Game.player.y.toFixed(2)}, ${Game.player.z.toFixed(1)})`);
     const cap = Game.enemies.find(e => e.def.id === 'pillagerCaptain'), shifted = () => world.kit.starts.length;

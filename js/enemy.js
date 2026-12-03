@@ -149,6 +149,7 @@ class Enemy {
     // `bodyRadius` (pass 219, opt-in): how near another body may stand (js/combat.js separatePair); blows still meet `radius`
     this.radius = def.radius; this.bodyRadius = def.bodyRadius ?? def.radius; this.height = BODY_HEIGHT * def.scale;
     this.behavior = opts.behavior; this.notice = opts.notice; this.wide = !!opts.wide;   // wide: sees all round even unaware (a lookout)
+    this.drop = opts.drop || null;   // (pass 252) a zone's ambusher: the [x, z] it springs down onto when its zone wakes
     this.leash = opts.leash ?? Infinity; this.homeLeash = opts.homeLeash ?? Infinity;
     this.home = { x: opts.x, y: opts.y ?? 0, z: opts.z, yaw: opts.yaw, state: B.home };
     this.path = opts.path || null; this.pathZ = opts.z; this.pathDir = 1;
@@ -341,6 +342,14 @@ class Enemy {
     if (player) this.lastSeen = { x: player.x, z: player.z };
     const pounce = this.state === ES.LURK && this.behavior === 'perch' && this.def.attacks.find(a => a.hits[0].leap);
     if (pounce && player) { this.yaw = Math.atan2(player.x - this.x, player.z - this.z); this.beginAttack(pounce); return true; }   // a percher springs straight at them
+    if (this.state === ES.LURK && this.behavior === 'ambush' && player) {   // (pass 252) a zone's ambusher, woken with its zone, springs out:
+      const E = CONFIG.enemy, to = this.drop || [player.x, player.z], dx = to[0] - this.x, dz = to[1] - this.z, d = Math.hypot(dx, dz) || 1;   // down onto its `drop`
+      const g = CONFIG.gravity, vy = this.drop ? Math.sqrt(2 * g * E.ambushHop) : E.leapVelocity;   // up over the cover it crouched behind
+      const h = Math.max(0, this.y - world.floorY(to[0], to[1], this.y)), T = (vy + Math.sqrt(vy * vy + 2 * g * h)) / g;
+      const v = this.drop ? d / T : E.leapSpeed;   // landing there, whatever the drop
+      this.yaw = Math.atan2(player.x - this.x, player.z - this.z); this.vy = vy; this.vx = dx / d * v; this.vz = dz / d * v;
+      this.setState(ES.LEAP); return true;
+    }
     if (this.state === ES.SEARCH) { this.setState(ES.CHASE); return true; }
     if (this.state === ES.DORMANT) this.setState(ES.RISE);
     else if (this.in('unaware')) this.setState(ES.CHASE);
@@ -739,7 +748,7 @@ class Enemy {
   checkFall() {
     if (!this.alive()) return;
     if (this.inPit) { this.hp = 0; this.die(); events.emit('fell', { body: this }); return; }
-    const leapt = this.attack && this.in('attacking') && this.attack.hits.some(h => h.leap);   // a leaping strike lands on purpose
+    const leapt = this.state === ES.LEAP || (this.attack && this.in('attacking') && this.attack.hits.some(h => h.leap));   // a leap (an ambusher's too) lands on purpose
     const dmg = this.fallHeight > 0 && !leapt ? fallDamage(this.fallHeight) : 0;
     if (dmg <= 0) return;
     this.hp = Math.max(0, this.hp - dmg); this.tint = 1;

@@ -41,6 +41,7 @@ const FIGHTS = [
   ['cv-street', 36, 0, 0, Math.PI / 2, 60], ['cv-market', 54, 0, 0, Math.PI / 2, 75], ['cv-roofs', 64, 25, 4, -Math.PI / 2, 90],
   ['cv-ambush', 21, 24.5, 4, -Math.PI / 2, 90], ['cv-fountain', 18, 48.5, 8, 0, 75], ['cv-church', 62.5, 77.5, 12, 0.17, 100],   // up the stair that turns (pass 250)
   ['cv-loot', 121, 77, 12, 2.36, 75, [129, 68]],   // into the yard: it wakes as you walk in (down the street from the church since pass 250)
+  ['cv-cutting', 147 + Math.cos(-0.38) * 15.5, 62.5 + Math.sin(-0.38) * 15.5, 12, Math.PI / 2 + 0.38, 75],   // (pass 252) down the cliff road into the cutting: its cue, then the ambush
   ['cv-captain', ...WF(213, 62), 3, WFy(Math.PI / 2), 300, WF(216, 56)],   // walked down the harbour stair by W first (his entrance), then the bot
 ];
 
@@ -144,9 +145,11 @@ const FIGHTS = [
         // a death in the fight before (pass 244's run) respawns the player at its checkpoint after the put: wait it out
         await page.waitForFunction(() => Game.player.alive() && !storyCutscene.active, null, { timeout: 30000 }); await page.waitForTimeout(1500);
         await put(page, 179.5, 59.9, 12, Math.PI / 2 + 0.04); await page.waitForTimeout(400); await shot('stair');
-        await walk(7000);
+        // (pass 252) Walked until his entrance starts, then waited out by the game's own clock: pass 250's run timed out here
+        // once on a fixed 7 s walk and a 10 s wait, the scene's seconds running slow while the frame rate dipped.
+        await walk(20000, () => storyCutscene.id === 'cv-captain');
         const seen = await page.evaluate(() => storyCutscene.id === 'cv-captain' || storyCutscene.seen('cv-captain'));
-        await page.waitForFunction(() => !storyCutscene.active, null, { timeout: 10000 });
+        await page.waitForFunction(() => !storyCutscene.active, null, { timeout: 60000 });
         await page.evaluate(() => { Game.cam.yaw = Math.PI / 2; Game.updateCamera(0, true); });   // the cutscene leaves the camera where it was: face on down
         await walk(1500);
         const down = await page.evaluate(() => ({ x: Game.player.x, y: Game.player.y }));

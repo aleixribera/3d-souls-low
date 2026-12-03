@@ -348,6 +348,8 @@ const finale = (() => {
   // ---- events ------------------------------------------------------------------------------------------------------
   events.on('bossRetreat', d => { Game.addShake(0.4, 0.06); play('postureBreak', { x: d.enemy.x, y: d.enemy.y + 1.5, z: d.enemy.z }, 1); });
   events.on('bossLeap', d => { groundFx.puff(d.enemy.x, d.enemy.z, 14, d.enemy.y, 1.2); if (burning(d.enemy)) spawnBurst({ x: d.enemy.x, y: d.enemy.y + 0.5, z: d.enemy.z }, { color: 0xff7a28, count: 18, speed: 5 }); });
+  // A cutscene's cast lands its leap (js/story-run.js, pass 252: Brann onto his wharf): dust, a kick of the camera, a thud.
+  events.on('castLanded', d => { groundFx.puff(d.enemy.x, d.enemy.z, 26, d.enemy.y, 1.6); Game.addShake(0.5, 0.1); play('postureBreak', { x: d.enemy.x, y: d.enemy.y + 0.5, z: d.enemy.z }, 1); });
   // He is gone over the wall: the gate gives way (it lifts as its zone is won), dust and a crash where it stands.
   events.on('bossGone', () => {
     if (!st) return;

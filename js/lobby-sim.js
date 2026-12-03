@@ -719,7 +719,7 @@ globalThis.host = (() => {
     const living = players.filter(p => p.alive());
     for (const z of Game.zones) {
       if (Game.level.wakeZones && !z.gate.open) for (const p of living) {
-        const floor = z.actors[0]?.home.y ?? p.y;
+        const floor = z.floor ?? z.actors[0]?.home.y ?? p.y;   // a zone may name its floor (pass 252)
         if (!inArea(z.trigger, p.x, p.z) || Math.abs(p.y - floor) > CONFIG.height.reach + CONFIG.level.zoneFloorSlack) continue;
         for (const e of Game.enemies) if (e.zone === z.id && e.alive()) {
           e.huntTime = CONFIG.ai.huntTime;

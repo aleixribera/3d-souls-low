@@ -1611,12 +1611,15 @@ function validateRooms(L, where, need, num, visual = true) {
     need(!zoneIds.has(g.id), `${tag}: duplicate id.`); zoneIds.add(g.id);
     need(areaOk(g.trigger), `${tag}: trigger must be a rect [x0, x1, z0, z1], a list of them, or a polygon [[x, z], ...].`);
     checkGate(g.gate, tag);
+    if ('floor' in g) need(num(g.floor), `${tag}: floor is the y a player fights it on.`);
     need(Array.isArray(g.enemies) && g.enemies.length > 0, `${tag}: needs at least one enemy.`);
     for (const m of g.enemies || []) {
       need(m.enemy in ENEMY_BY_ID, `${tag}: unknown enemy "${m.enemy}".`);
-      need(!m.behavior || m.behavior === 'gated' || m.behavior === 'slumber', `${tag}: enemy behaviour must be gated or slumber.`);
+      need(!m.behavior || ['gated', 'slumber', 'ambush'].includes(m.behavior), `${tag}: enemy behaviour must be gated, slumber or ambush.`);
       need(m.spawn && onFloor(m.spawn.x, m.spawn.z, m.spawn.y) && num(m.spawn.yaw), `${tag}: enemy "${m.enemy}" spawn does not stand on a floor (or has no yaw).`);
       if ('arena' in m) need(typeof m.arena === 'boolean', `${tag}: arena must be true or false.`);
+      if ('drop' in m) need(m.behavior === 'ambush' && Array.isArray(m.drop) && m.drop.length === 2 && m.drop.every(num) && Number.isFinite(T.floorY(m.drop[0], m.drop[1], m.spawn.y ?? 0)),
+        `${tag}: drop is an ambusher's [x, z], over a floor.`);
       if ('boss' in m) {   // a boss placement: which phases it fights, and an optional retreat when the last one ends
         const D = ENEMY_BY_ID[m.enemy], B = m.boss, R = B && B.retreat, tri = v => Array.isArray(v) && v.length === 3 && v.every(num);
         need(D && D.phases && B && Array.isArray(B.phases) && B.phases.length > 0 && B.phases.every(id => id in D.phases),
@@ -1881,5 +1884,12 @@ function validateStoryLevel(L, where, need, num) {
       `${tag} cutscene "${c.id}": then must be { at: [x, z], yaw }, where the player stands when it ends.`);
     need(Array.isArray(c.shots) && c.shots.length > 0 && c.shots.every(s => num(s.time) && s.time > 0 && pt(s.from) && pt(s.to) && pt(s.look) && (!('lookTo' in s) || pt(s.lookTo)) && (!('line' in s) || typeof s.line === 'string')),
       `${tag} cutscene "${c.id}": each shot needs time > 0 and from, to and look as [x, y, z] (lookTo and line optional).`);
+    // (pass 252) `cast`: a zone whose first fighter the shots' `move`s carry (js/story-run.js)
+    need(!('cast' in c) || L.gated.some(g => g.id === c.cast), `${tag} cutscene "${c.id}": cast must name one of the level's zones.`);
+    for (const s of c.shots || []) if (s && 'move' in s) {
+      const m = s.move;
+      need('cast' in c && m && pt(m.from) && pt(m.to) && num(m.yaw) && (!('arc' in m) || (num(m.arc) && m.arc >= 0)) && (!('pose' in m) || ['leap', 'crouch', 'stand'].includes(m.pose)),
+        `${tag} cutscene "${c.id}": a shot's move needs the cutscene's cast and from, to ([x, y, z]), yaw, an arc >= 0 and a pose of leap, crouch or stand.`);
+    }
   }
 }

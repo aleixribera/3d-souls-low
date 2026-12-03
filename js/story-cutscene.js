@@ -92,6 +92,9 @@ const storyCutscene = (() => {
     get active() { return !!cur; },
     get skippable() { return !!cur && cur.skippable; },
     get id() { return cur ? cur.def.id : null; },
+    get def() { return cur ? cur.def : null; },
+    get shot() { return cur ? cur.shot : -1; },   // the shot playing and its time in s (js/story-run.js moves a cast by them)
+    get shotTime() { return cur ? cur.t : 0; },
     seen(id) { return readSeen().has(id); },
     forget() { seen = new Set(); try { localStorage.removeItem(S().seenKey); } catch (err) { /* nothing kept */ } },
     play(def, { onEnd } = {}) {

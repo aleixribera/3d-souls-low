@@ -62,7 +62,7 @@ const Game = {
   placement(entry, behavior) {
     const L = this.level, V = CONFIG.level;
     const base = { behavior, notice: entry.notice ?? CONFIG.notice[behavior], leash: entry.leash ?? V.leash, homeLeash: entry.homeLeash ?? V.homeLeash, variant: entry.variant, wide: entry.wide };   // a placement may set its own notice and leashes (a boss)
-    if (behavior === 'ambush') {
+    if (behavior === 'ambush' && entry.alcove) {   // an alcove's; a zone's ambusher stands at its spawn (pass 252)
       const a = L.alcoves.find(al => al.id === entry.alcove);
       return { ...base, x: a.x, z: a.side * (L.halfZ + L.alcoveDepth * V.ambushDepth), yaw: a.side > 0 ? Math.PI : 0 };
     }
@@ -214,7 +214,7 @@ const Game = {
     z.spawned = true;
     const fresh = z.members.map(m => [m, this.placementKey({ ...m, ...m.spawn }, z.id + '/')])
       .filter(([, key]) => !this.cleared.has(key) && !kept.some(a => a.key === key))
-      .map(([m, key]) => this.onRoad(new Enemy(ENEMY_BY_ID[m.enemy], { ...this.spawnSpec({ ...m, ...m.spawn }, m.behavior || 'gated'), zone: z.id, key, boss: m.boss,
+      .map(([m, key]) => this.onRoad(new Enemy(ENEMY_BY_ID[m.enemy], { ...this.spawnSpec({ ...m, ...m.spawn }, m.behavior || 'gated'), zone: z.id, key, boss: m.boss, drop: m.drop,
         arena: m.arena ? z.trigger : null }), z.might));
     z.actors = [...kept, ...fresh];
     for (const a of z.actors) a.kin = z.actors;   // its zone's fighters: an `alone` boss phase waits for the rest to fall
@@ -233,6 +233,7 @@ const Game = {
   // Culled levels: an unaware enemy far from the player sleeps (no update, not drawn) until the player comes
   // near or an alert wakes it. Enemies that are fighting, reeling or dying always run.
   sleeps(e) {
+    if (e.offstage) { e.asleep = false; return true; }   // a cutscene's cast waiting for its entrance (js/story-run.js): seen, never acting
     const p = this.player, ally = this.companion && this.companion.body, range = Math.max(CONFIG.cull.enemyRange, e.notice + CONFIG.cull.noticeMargin);
     e.asleep = this.kind === 'level' && !!this.level.cull && !e.boss && e.alive() && (e.in('unaware') || e.state === ES.DORMANT)   // a boss placement never sleeps
       && Math.hypot(e.x - p.x, e.z - p.z) > range && (!ally || !ally.alive() || Math.hypot(e.x - ally.x, e.z - ally.z) > range);   // a far-sighted placement stays awake to see

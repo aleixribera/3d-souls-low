@@ -161,13 +161,55 @@ const storyRun = (() => {
     for (const e of list) e.rig.dispose();
     Game.enemies = Game.enemies.filter(e => !list.includes(e)); figures = figures.filter(e => !list.includes(e));
   }
+  // A cutscene's `cast` (pass 252, Brann's entrance): until the cutscene plays, the first fighter of that zone waits where
+  // its first `move` starts (his burning ship's deck), seen but never acting; while it plays each shot's `move` carries it
+  // from `from` to `to` (an `arc` m high at its middle), facing `yaw`, held in `pose` ('leap', 'crouch' or 'stand'); it
+  // ends standing where the last move left it, and fights from there.
+  const POSES = { leap: 'LEAP', crouch: 'LURK', stand: 'IDLE' };
+  const castOf = cut => { const z = cut.cast && Game.zones.find(q => q.id === cut.cast); return z ? z.actors.find(a => a.alive()) : null; };
+  function waitCasts() {
+    for (const c of def.story.cutscenes || []) {
+      if (!c.cast || run.played.has(c.id)) continue;
+      const e = castOf(c), first = c.shots.find(s => s.move);
+      if (!e) continue;
+      e.offstage = true;
+      if (first) { const m = first.move; e.savePrev(); e.x = m.from[0]; e.y = m.from[1]; e.z = m.from[2]; e.yaw = m.yaw; e.vx = e.vy = e.vz = 0; }
+    }
+  }
+  function placeCast(e, m, k, dt) {
+    const at = (i) => m.from[i] + (m.to[i] - m.from[i]) * (i === 1 ? k : k * k * (3 - 2 * k));
+    e.x = at(0); e.z = at(2); e.y = at(1) + (m.arc || 0) * 4 * k * (1 - k); e.yaw = m.yaw;
+    e.vx = e.vy = e.vz = 0; e.hitbox = null;
+    const st = ES[POSES[m.pose || 'stand']];
+    if (e.state !== st) { e.state = st; e.stateTime = 0; } else e.stateTime += dt;
+  }
+  function stageCast(cut, dt) {
+    const e = castOf(cut), i = storyCutscene.shot;
+    if (!e || i < 0) return;
+    let m = null;   // this shot's move, or the last one before it (held where it ended)
+    for (let j = i; j >= 0 && !m; j--) if (cut.shots[j].move) m = j === i ? cut.shots[j].move : { ...cut.shots[j].move, from: cut.shots[j].move.to, arc: 0, pose: 'stand' };
+    if (!m) return;
+    const s = cut.shots[i], k = s.move ? clamp(storyCutscene.shotTime / s.time, 0, 1) : 1;
+    if (e.castShot !== i) { if (e.castShot >= 0 && cut.shots[e.castShot].move && cut.shots[e.castShot].move.pose === 'leap') events.emit('castLanded', { enemy: e }); e.castShot = i; }
+    placeCast(e, m, k, dt);
+  }
+  function endCast(cut) {
+    const e = castOf(cut), last = [...cut.shots].reverse().find(s => s.move);
+    if (!e || !last) return;
+    const m = last.move;
+    if (m.pose === 'leap' && e.castShot !== -1) events.emit('castLanded', { enemy: e });
+    const y = world.floorY(m.to[0], m.to[2], m.to[1] + 0.5);   // a move ending off any floor (his ship's deck) keeps its own y
+    e.x = e.px = m.to[0]; e.z = e.pz = m.to[2]; e.y = e.py = Number.isFinite(y) && Math.abs(y - m.to[1]) < 1 ? y : m.to[1]; e.yaw = e.pyaw = m.yaw;
+    e.vx = e.vy = e.vz = 0; e.grounded = true; e.castShot = -1; e.setState(ES.IDLE);
+  }
   function play(cut) {
     run.played.add(cut.id);
+    if (cut.cast) { const e = castOf(cut); if (e) { e.offstage = false; e.castShot = -1; } }
     const mine = (cut.figures || []).map(f => {
       const e = new Enemy(ENEMY_BY_ID[f.enemy], Game.spawnSpec({ spawn: { x: f.at[0], y: f.at[1], z: f.at[2], yaw: f.yaw } }, 'gated'));
       e.figure = true; return e;
     });
-    storyCutscene.play(cut, { onEnd: () => clearFigures(mine) });   // a cutscene cut short ends its own figures first
+    storyCutscene.play(cut, { onEnd: () => { clearFigures(mine); if (cut.cast) endCast(cut); } });   // a cutscene cut short ends its own figures first
     figures.push(...mine); Game.enemies.push(...mine);
   }
   // A zone won: its checkpoint.
@@ -207,7 +249,11 @@ const storyRun = (() => {
       if (!storyCutscene.active) { game.cam.prevPos.copy(game.cam.pos); game.cam.prevLook.copy(game.cam.look); }   // a cutscene moves its own camera
       if (sailing) sail(dt);
     }
-    if (storyCutscene.active) return storyCutscene.step(dt) || true;
+    if (storyCutscene.active) {
+      const cut = storyCutscene.def, going = storyCutscene.step(dt);
+      if (going && cut && cut.cast) stageCast(cut, dt);
+      return true;
+    }
     if (storyResult.open) { storyResult.poll(); return true; }
     if (storyChart.open) { storyChart.poll(); return true; }
     if (leaving) {
@@ -223,6 +269,7 @@ const storyRun = (() => {
     if (p !== body) { body = p; lastHp = p.hp; }
     else { if (p.hp < lastHp && !run.done) run.damage += lastHp - p.hp; lastHp = p.hp; }
     if (!run.done && (online || !game.worldWaiting)) run.time += dt;   // online the world never waits for this player
+    if (!online) waitCasts();
     if (p.alive() && !online) for (const c of def.story.cutscenes || [])
       if (c.trigger && !run.played.has(c.id) && inArea(c.trigger, p.x, p.z)) { play(c); return true; }
     if (run.done && !run.resultSeen) {

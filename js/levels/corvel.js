@@ -18,7 +18,9 @@
 //   The church square (y 12) the biggest fight, a Brute among them and a Rat on the church gallery; 20 s in, the burning
 //                           bell tower's front comes down in fire.
 //   The loot yard (y 12)    his crew loading the town's silver on carts for the harbour (his old square, pass 234).
-//   The wharf (y 3)         down the cliff road and the harbour stair: the Captain, out in the open by the water
+//   The cutting (y 12)      (pass 252) the ambush on the way down: where the cliff road bends between two outcrops,
+//                           his rearguard crouched behind cargo on both springs down round you; a Rat slings from above.
+//   The wharf (y 3)         down the harbour stair, his entrance: he leaps from his burning ship onto the wharf. The Captain, out in the open by the water
 //                           (Aleix: "better suited for an open space, maybe a dock, a market"), his own ship burning off
 //                           the wharf's end and yours moored at it: he wants her. Cargo to circle, pitch barrels in the
 //                           corners; at half his health a burning spar falls across the middle. Once he has fallen, up
@@ -94,6 +96,18 @@ const CORVEL = (() => {
   const WFy = yaw => yaw - WA, WFr = r => { const [cx, cz] = WF((r[0] + r[1]) / 2, (r[2] + r[3]) / 2), hx = (r[1] - r[0]) / 2, hz = (r[3] - r[2]) / 2; return [cx - hx, cx + hx, cz - hz, cz + hz]; };
   const WFpoly = r => turnedCorners(r, 0).map(([x, z]) => WF(x, z));
   const landing = hull([...stair.head(0.3), WF(210.5, 59), WF(210.5, 65), WF(206.5, 58.5), WF(206.5, 65.5)]);
+  // ---- The cutting (pass 252, PLAN S4: his crew's ambush on the way down) ----
+  // Where the cliff road bends it runs between two outcrops of the cliff, 3.5 and 4 m high: from the road you see
+  // neither their tops nor round the bend. His rearguard waits up there, crouched behind the lip, over the last way down
+  // to his wharf; one more bars the stair head. Each outcrop is drawn as rock (harbour.land), solid as a block, its top a
+  // floor the crew stands on.
+  const CUT_N = [[163.2, 62.2], [164.8, 61.3], [166.4, 61], [168.2, 61.6], [169.8, 62], [170.9, 63.6], [171.4, 65.6], [170.2, 67.9], [167.6, 69.6],
+    [165.1, 69.4], [163.4, 68.4], [162.9, 65.2]];
+  const CUT_S = [[167.4, 51], [169.6, 51.8], [172.2, 52.3], [175, 53.1], [178, 53.8], [179.2, 52], [179.6, 49.6], [177.9, 47.2], [175.2, 45.8],
+    [171.8, 45.6], [168.6, 46.4], [167.5, 48.6]];
+  const CUT_N_TOP = [164, 169.5, 62.6, 67.4], CUT_S_TOP = [169, 176.4, 47, 51.2], CUT_N_Y = 15.5, CUT_S_Y = 16;
+  const cutting = hull([...roadA.head(2.5), ...roadB.tail(14.5)]);   // the zone: the road from just before the bend to the stair head
+  const cuttingCue = hull([roadA.at(14.8, -4), roadA.at(14.8, 4), roadA.at(16.4, -4), roadA.at(16.4, 4)]);   // the cue, just short of it
   // ---- The hill, re-sketched (pass 250, PLAN S4) ----
   // Passes 241 and 244 bent the old hill, and its judges still saw "fountain, church and yard still plazas on one
   // east-west line". Now the three make a triangle, not a row. Out of the tavern's back a lane runs east at the
@@ -114,7 +128,7 @@ const CORVEL = (() => {
   const CDX = -36, CDZ = 28;   // the church, its gallery, tower and neighbours: from the old square's north side to the new one's
   const CHURCH_ROOMS = ['church-porch', 'gallery', 'church-door', 'church-aisle', 'church-loft', 'church-landing', 'church-walk', 'church-upper', 'church-stair'];
   const moved = r => [r[0] + CDX, r[1] + CDX, r[2] + CDZ, r[3] + CDZ];
-  const stone = { floor: 0x7c7468, wall: 0xd6cab4 };
+  const stone = { floor: 0x7c7468, wall: 0xd6cab4 }, rockTop = { floor: 0xc29a6a, wall: 0xb08458 }, OPEN = { n: 'open', s: 'open', e: 'open', w: 'open' };
   const rooms = town.rooms.filter(R => !['town-gate', 'cliff-road', 'upper-lane', 'upper-street'].includes(R.id))
     .map(R => R.dim ? R : { ...R, ...stone, ...(R.light ? { light: 0xfff0dc } : {}) })
     // (pass 244) The alley opens wide onto the Brute's yard: through the old 3 m passage the bot and the Brute fought
@@ -137,6 +151,8 @@ const CORVEL = (() => {
       { id: 'cliff-road-b', rect: roadB.rect, turn: roadB.turn, y: 12, open: true, height: 4, edges: { n: 'rail', s: 'rail', e: 'open', w: 'open' }, ...stone },
       { id: 'stair-head', outline: stairTop, y: 12, open: true, height: 4, edges: 'rail', ...stone },
       { id: 'landing', outline: landing, y: 3, open: true, height: 6, edges: 'rail', ...stone },
+      { id: 'cutting-north', rect: CUT_N_TOP, y: CUT_N_Y, open: true, height: 4, edges: OPEN, ...rockTop },   // the outcrops' tops
+      { id: 'cutting-south', rect: CUT_S_TOP, y: CUT_S_Y, open: true, height: 4, edges: OPEN, ...rockTop },
       // The wharf (pass 234): his fight, 36 by 39 m of open planking over the sea, your ship moored along its north edge.
       { id: 'wharf', rect: WFr([210, 246, 26, 65]), turn: WA, y: 3, open: true, unseen: true, edges: { n: 'rail', e: 'rail', s: 'rail', w: 'rail' }, floor: 0x9a6a40 },
       { id: 'gangway', rect: WFr([220, 224, 64.6, 66.4]), turn: WA, y: 3, open: true, unseen: true, edges: { e: 'rail', w: 'rail', n: 'open', s: 'open' }, floor: 0x9a6a40 },
@@ -153,7 +169,8 @@ const CORVEL = (() => {
       { id: 'church-stair-b', rect: STAIR_B, axis: 'z', from: 8, to: 12, stairs: true, height: 6, ...stone },     // the long stair
       { id: 'yard-back-stair', rect: STAIR_C, axis: 'x', from: 8, to: 12, stairs: true, height: 6, ...stone },
       { id: 'harbour-stair', rect: stair.rect, turn: stair.turn, axis: 'x', from: 12, to: 3, stairs: true, height: 6, edges: { n: 'rail', s: 'rail' }, ...stone }]);
-  const blocks = town.blocks.map(B => ({ ...B, rect: moved(B.rect) }));   // the stone under the church's gallery
+  const blocks = town.blocks.map(B => ({ ...B, rect: moved(B.rect) }))   // the stone under the church's gallery
+    .concat([{ rect: CUT_N_TOP, y0: 11.9, y1: CUT_N_Y, wall: 0xc29a6a }, { rect: CUT_S_TOP, y0: 11.9, y1: CUT_S_Y, wall: 0xc29a6a }]);   // and the cutting's rock
   // The loot yard's sides fronted by houses at their angles (pass 241).
   const yardHouses = [
     ...houseLine([126.5, 48.5], [137, 45.5], 7, [5, 6], [8, 9], { burning: true }, 1),
@@ -282,6 +299,9 @@ const CORVEL = (() => {
       { kind: 'heap', x: 66.5, z: 76.5, yaw: 0.8 },
       // the lane under the terrace: crates against a wall, the townsfolk's failed barricade by the back stair
       { kind: 'crates', x: 66, z: 59.6, yaw: 0.2 }, { kind: 'heap', x: 99, z: 59.2, yaw: 0.4 },
+      // (pass 252) The cutting's lips: the cargo his rearguard crouches behind, at the road side of each outcrop.
+      { kind: 'crates', x: 164.9, z: 63.5, yaw: 0 }, { kind: 'heap', x: 167.6, z: 63.4, yaw: 0 },
+      { kind: 'crates', x: 171, z: 50.3, yaw: 0 }, { kind: 'heap', x: 174.4, z: 50.45, yaw: 0 },
       // The wharf's cargo, to circle and break his line: two stacks and a cart, the middle kept open.
       ...[[217, 36, 0], [239, 55, 0], [238, 32, Math.PI / 2]].map(([x, z, yaw], i) => ({ kind: i < 2 ? 'crates' : 'cart', x: WF(x, z)[0], z: WF(x, z)[1], yaw: WFy(yaw) }))]);
   const SEA = -1.6;
@@ -297,12 +317,14 @@ const CORVEL = (() => {
       { outline: [[28, 84], [44, 81.5], [61.5, 81.5], [61.5, 74.2], [69, 72.8], [75.5, 72.8], [75.5, 86.5], [82.5, 86.5], [82.5, 72.6], [86, 70.8], [94, 66.6], [104, 64.1],
         [116.3, 64.1], [116.3, 56], [117, 50], [118, 39], [126, 38], [136, 37.5], [146, 39], [154, 44], [156.5, 58], [157, 68], [151, 80], [140, 86.5], [126, 86.5],
         [118, 96], [104, 108], [86, 120], [82, 132], [34, 132], [28, 112]], top: 11.9, kind: 'rock' },
-      { outline: hull([...turnedCorners(roadA.rect, roadA.turn), ...turnedCorners(roadB.rect, roadB.turn)].map(([x, z]) => [x, z])), top: 11.9, kind: 'rock' },   // and under the cliff road
-      { outline: hull([...roadB.head(3).map(([x, z]) => [x, z]), ...stair.tail(0).map(([x, z]) => [x, z]), roadB.at(15, -6), roadB.at(15, 6)]), top: 11.9, kind: 'rock' },
-      // stepping down beside the harbour stair, each top under the steps at its low end (a top over them hid the flight)
+      // and under the cliff road and its stair head, one piece (pass 252: the sea's shader sees 12 shores, and the cutting
+      // took two)
+      { outline: hull([...turnedCorners(roadA.rect, roadA.turn), ...turnedCorners(roadB.rect, roadB.turn), ...stair.tail(0), roadB.at(15, -6), roadB.at(15, 6)]), top: 11.9, kind: 'rock' },
+      // stepping down beside the harbour stair, each top under the steps at its low end (a top over them hid the flight);
+      // the last with the landing
       landRock(piece(stair.at(4, 0), stair.a, 6, 6), 7.4, 1.6), landRock(piece(stair.at(10, 0), stair.a, 6, 6), 4.9, 1.6),
-      landRock(piece(stair.at(16, 0), stair.a, 6, 6), 2.6, 1.6),
-      { outline: landing, top: 2.9, kind: 'rock' },
+      { outline: hull([...landing, ...turnedCorners(landRock(piece(stair.at(16, 0), stair.a, 6, 6), 0).rect, stair.a)]), top: 2.9, kind: 'rock' },
+      { outline: CUT_N, top: CUT_N_Y - 0.25, kind: 'rock' }, { outline: CUT_S, top: CUT_S_Y - 0.25, kind: 'rock' },   // the cutting's outcrops
     ],
     decks: [
       { room: 'pier', piles: true, bollards: [[61, -39], [67, -39], [67, -26], [61, -22]].map(([x, z]) => turnedCorners([x, x, z, z], -0.22, [63, -29.5])[0]) },
@@ -329,6 +351,11 @@ const CORVEL = (() => {
   const W = -Math.PI / 2, E = Math.PI / 2, N = 0, S = Math.PI;   // facings: west (-x), east (+x), north (+z), south (-z)
   const foe = (enemy, x, y, z, yaw) => ({ enemy, spawn: { x, ...(y ? { y } : {}), z, yaw } });
   const T = 'torchboy', B = 'pillagerBrute', RAT = 'roofRat';
+  // Brann's entrance (pass 252), in the wharf's own layout (WF turns it into place): he waits on his burning ship's deck,
+  // by her rail (BRANN_SHIP); as you reach the stair's foot he leaps the water onto the wharf (BRANN), facing you.
+  const BRANN_SHIP = [259.5, 1.6, 44], BRANN = [235, 3, 50], BRANN_YAW = Math.atan2(219 - 235, 60 - 50);
+  const turned = ({ from, to, look, lookTo, move, ...o }) => ({ ...o, from: WF3(from), to: WF3(to), look: WF3(look), ...(lookTo ? { lookTo: WF3(lookTo) } : {}),
+    ...(move ? { move: { ...move, from: WF3(move.from), to: WF3(move.to), yaw: WFy(move.yaw) } } : {}) });
   return {
     ...town, id: 'corvel', alert: true, cull: true, wakeZones: true,
     name: 'Corvel, burning',
@@ -365,11 +392,19 @@ const CORVEL = (() => {
       { id: 'cv-loot', trigger: YARD, gate: { x: roadA.at(9.5, 0)[0], z: roadA.at(9.5, 0)[1], along: roadA.a + Math.PI / 2, width: 8.4, style: 'barricade' },
         checkpoint: { x: roadA.at(14, 0)[0], z: roadA.at(14, 0)[1], yaw: Math.PI / 2 - roadA.a }, why: 'his crew loading the town\'s silver on carts for his ship',
         enemies: [foe(T, 135.5, 12, 54, -2.68), foe(T, 133.5, 12, 70, -0.79), foe(T, 141.4, 12, 66.4, 0.79)] },
+      // (pass 252) The ambush on the way down: his rearguard crouched behind the cargo at the lips of both outcrops springs
+      // down round you as you come into the bend, each onto its own spot of the road (`drop`), from both sides at once; the
+      // Rat stays up top and slings. Its barricade holds the stair head. Its floor is the road's (the fighters start above).
+      { id: 'cv-cutting', trigger: cutting, floor: 12, gate: { x: roadB.at(15.6, 0)[0], z: roadB.at(15.6, 0)[1], along: roadB.a + Math.PI / 2, width: 8.4, style: 'barricade' },
+        checkpoint: { x: roadB.at(12, 0)[0], z: roadB.at(12, 0)[1], yaw: Math.PI / 2 - roadB.a },
+        why: 'his rearguard crouched behind cargo on both rocks over the bend',
+        enemies: [{ ...foe(T, 164.9, CUT_N_Y, 65.9, S), behavior: 'ambush', drop: roadB.at(1, 1.5) }, { ...foe(T, 167.6, CUT_N_Y, 65.9, S), behavior: 'ambush', drop: roadB.at(4.5, 2) },
+          { ...foe(T, 171, CUT_S_Y, 48, N), behavior: 'ambush', drop: roadB.at(6, -1.8) }] },
       { id: 'cv-captain', trigger: WFpoly([210, 246, 26, 65]), gate: { x: WF(222, 65.5)[0], z: WF(222, 65.5)[1], along: WA, width: 4 },
         checkpoint: { x: WF(222, 62)[0], z: WF(222, 62)[1], yaw: WFy(N) }, why: 'his ship burns, so he stands between you and yours',
         // tools/story-curve.cjs LEVEL=corvel (pass 217): a new player beats him in 3.4 tries (14/48), a skilled one in 1.5 (16/24)
         might: { damage: 1.8, pace: 1.35, health: 1.3 },
-        enemies: [foe('pillagerCaptain', WF(226, 56)[0], 3, WF(226, 56)[1], WFy(W))] },
+        enemies: [foe('pillagerCaptain', WF(BRANN[0], BRANN[2])[0], 3, WF(BRANN[0], BRANN[2])[1], WFy(BRANN_YAW))] },
     ],
     // Optional: a lookout never holds a barricade shut. They wake with their zone's fight.
     dispersed: [
@@ -377,6 +412,8 @@ const CORVEL = (() => {
       { behavior: 'sentry', enemy: RAT, x: 36, y: 8, z: 31, yaw: S, zone: 'cv-roofs' },         // the balcony over the steep street,
       { behavior: 'sentry', enemy: RAT, x: 42, y: 8, z: 31, yaw: S, zone: 'cv-roofs' },         // up through the stair house
       { behavior: 'sentry', enemy: RAT, x: 62, y: 17, z: 109.5, yaw: S, zone: 'cv-church' },   // the church gallery
+      { behavior: 'sentry', enemy: RAT, x: 174.6, y: CUT_S_Y, z: 48.2, yaw: N - 0.3, zone: 'cv-cutting', notice: 10 },   // the cutting's south outcrop:
+      // it sees only into the cutting (notice 10), so it never wakes the rearguard from the road above
     ],
     // The arena kit (js/arena-kit.js), each at its floor's height.
     kickables: [
@@ -407,28 +444,46 @@ const CORVEL = (() => {
       chart: { here: { name: 'Corvel', at: [0.16, 0.52] }, dark: [[0.93, 0.16], [0.95, 0.84], [0.7, 0.06], [0.24, 0.9]] },
       helm: { ship: 'brig', at: WF(214.2, 69), trigger: WFpoly([212.4, 216, 67.4, 70.6]) },
       // Set sail: she pulls away from the wharf and out past the cliff, toward the open sea.
-      sail: { id: 'cv-sail', ship: 'brig', distance: 80, shots: [
+      sail: { id: 'cv-sail', ship: 'brig', distance: 110, shots: [
         // From the wharf, the player at the helm kept near the frame's middle as she gathers way (pass 234).
         { time: 2.8, from: [206, 9, 52], to: [208, 8.6, 53], look: [218, 5, 69], lookTo: [226, 5, 69] },
         { time: 3.4, from: [190, 17, 62], to: [191, 17.6, 63], look: [246, 5, 70], lookTo: [290, 5, 71] },
+        // (pass 252) Out at sea ahead of her, looking back: she runs out under full sail, Corvel burning behind.
+        { time: 2.8, from: [352, 6.5, 50], to: [354, 7.4, 53], look: [298, 7, 69], lookTo: [326, 8, 69] },
       ].map(({ from, to, look, lookTo, ...o }) => ({ ...o, from: WF3(from), to: WF3(to), look: WF3(look), ...(lookTo ? { lookTo: WF3(lookTo) } : {}) })) },
       cutscenes: [
         // 01: he sees you. His ship burning off the wharf; on the wharf by your ship, then across the town to the lower
         // gate where you stand.
-        { id: 'cv-opening', at: 'start', shots: [
-          ...[{ time: 2.6, from: [292, 9, 12], to: [288, 8, 18], look: [262, 4, 42], lookTo: [250, 4.5, 50] },
-            { time: 3.2, from: [216, 5.6, 49], to: [218.5, 5, 51.5], look: [226, 4.8, 56], lookTo: [226, 5.2, 56], line: 'Everything that shines is mine!' }].map(({ from, to, look, lookTo, ...o }) => ({ ...o, from: WF3(from), to: WF3(to), look: WF3(look), ...(lookTo ? { lookTo: WF3(lookTo) } : {}) })),
+        // (pass 252) He is on his own burning ship, at her rail: he leaps for the wharf only when you get there.
+        { id: 'cv-opening', at: 'start', cast: 'cv-captain', shots: [
+          ...[{ time: 2.6, from: [292, 9, 12], to: [288, 8, 18], look: [262, 4, 42], lookTo: [258, 4, 44] },
+            { time: 3.2, from: [251, 4.4, 47.5], to: [252.2, 4, 47], look: [259.5, 4.2, 44], lookTo: [259.5, 4.5, 44], line: 'Everything that shines is mine!',
+              move: { from: BRANN_SHIP, to: BRANN_SHIP, yaw: W } }].map(turned),
           { time: 2.6, from: [1, 4.2, -3.4], to: [7, 3.2, 0.6], look: [30, 1.6, 0], lookTo: [40, 1.6, 0] },
         ] },
         // 04: the ambush. The alley turns; the yard behind it is the Brute's.
         { id: 'cv-ambush', trigger: [20, 22, 22, 27], shots: [
           { time: 3, from: [19.5, 6.4, 27], to: [18.5, 6, 24], look: [17, 5.2, 15], lookTo: [17, 5.6, 16], line: 'Brute! Leave some for us!' },
         ] },
-        // 07: the wharf. He has been waiting by your ship; the camera out over the open planking, never into a wall.
-        // He ends it with you off the stair's foot and facing him, so his fight opens on him, not the stair's wall (pass 237).
-        { id: 'cv-captain', trigger: landing, then: { at: WF(219, 60), yaw: WFy(Math.atan2(226 - 219, 56 - 60)) }, shots: [
-          { time: 3, from: [212, 6.2, 46], to: [215, 5.4, 49], look: [226, 4.8, 56], lookTo: [226, 5.2, 56], line: 'Nice ship. I\'ll take her!' },
-        ].map(({ from, to, look, lookTo, ...o }) => ({ ...o, from: WF3(from), to: WF3(to), look: WF3(look), ...(lookTo ? { lookTo: WF3(lookTo) } : {}) })) },
+        // 06b: the cutting (pass 252). Round the bend the road runs between two outcrops; something moves on top of them.
+        { id: 'cv-cutting', trigger: cuttingCue, shots: [
+          { time: 2.4, from: [...roadA.at(13.5, 1), 14.4], to: [...roadA.at(14.8, 0.6), 14.2], look: [...roadB.at(6, 0), 14.8], lookTo: [...roadB.at(7, 0), 15.2],
+            line: 'Up, lads! Nobody bothers the Captain!' },
+        ].map(({ from, to, look, lookTo, ...o }) => ({ ...o, from: [from[0], from[2], from[1]], to: [to[0], to[2], to[1]], look: [look[0], look[2], look[1]], lookTo: [lookTo[0], lookTo[2], lookTo[1]] })) },
+        // 07: his entrance (pass 252). From the wharf: him at his burning ship's rail, looking your way; he leaps the water
+        // in one bound and lands on the planks in a crouch, dust and a shake; he stands up, the bill toward your ship. Each
+        // camera out over the open planking or the water, never into a wall. It ends with you off the stair's foot, facing
+        // him, so his fight opens on him, not the stair's wall (pass 237).
+        { id: 'cv-captain', trigger: landing, cast: 'cv-captain', then: { at: WF(219, 60), yaw: WFy(Math.atan2(BRANN[0] - 219, BRANN[2] - 60)) }, shots: [
+          { time: 2.2, from: [240, 6.8, 46.5], to: [242, 6.4, 46], look: [259.5, 3.6, 44], lookTo: [259.5, 3.9, 44], line: 'Ha! A ship that floats!',
+            move: { from: BRANN_SHIP, to: BRANN_SHIP, yaw: W } },
+          { time: 1.5, from: [238, 7, 33.5], to: [237, 6.6, 35], look: [253, 7, 45], lookTo: [238, 5.5, 49.5],
+            move: { from: BRANN_SHIP, to: BRANN, arc: 6.5, yaw: Math.atan2(BRANN[0] - BRANN_SHIP[0], BRANN[2] - BRANN_SHIP[2]), pose: 'leap' } },
+          { time: 0.7, from: [229.6, 3.9, 53.2], to: [229.8, 4, 53], look: [235, 4.4, 50], lookTo: [235, 4.8, 50],
+            move: { from: BRANN, to: BRANN, yaw: BRANN_YAW, pose: 'crouch' } },
+          { time: 2.4, from: [229.8, 4, 53], to: [230.6, 4.4, 52.5], look: [235, 4.8, 50], lookTo: [235, 5.4, 50], line: 'Nice ship. I\'ll take her!',
+            move: { from: BRANN, to: BRANN, yaw: BRANN_YAW } },
+        ].map(turned) },
         // 09: the one who was watching. At the foot of the harbour stair when he falls; Corvel's star is hers now.
         { id: 'cv-gemini', at: 'end', figures: [{ enemy: 'vesper', at: WF3([212, 3, 62]), yaw: WFy(E) }], shots: [
           { time: 2.4, from: [222, 5, 57], to: [219.5, 4.8, 58.5], look: [212, 5, 62], lookTo: [212, 5.2, 62], line: 'One down. Twelve to go, and then me.' },

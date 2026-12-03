@@ -59,7 +59,8 @@ Object.assign(Game, {
   updateLevel(dt) {
     const p = this.player, V = CONFIG.level, party = this.allies().filter(a => a.alive());
     for (const z of this.zones) {
-      const floor = z.actors.length ? z.actors[0].home.y : p.y, onFloor = a => Math.abs(a.y - floor) <= CONFIG.height.reach + V.zoneFloorSlack;
+      // a zone may name its floor (pass 252: its fighters start above it)
+      const floor = z.floor ?? (z.actors.length ? z.actors[0].home.y : p.y), onFloor = a => Math.abs(a.y - floor) <= CONFIG.height.reach + V.zoneFloorSlack;
       const actor = party.find(a => (typeof z.trigger === 'number' ? a.x > z.trigger : inArea(z.trigger, a.x, a.z)) && onFloor(a));
       const entered = !!actor;
       if (!z.spawned && entered) this.spawnZone(z);   // normally already standing there since the start

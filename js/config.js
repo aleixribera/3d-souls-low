@@ -257,6 +257,7 @@ const CONFIG = {
            attackFacing: 0.4,        // must face the player within this angle (rad) to start an attack
            deathFade: 2.0, poiseResetTime: 5,
            riseTime: 1.5, leapVelocity: 6.5, leapSpeed: 6.5, leapTime: 0.5,
+           ambushHop: 2.4,      // (pass 252) a zone's ambusher springing down onto its `drop` rises this many m first, over its cover
            patrolSpeedMul: 0.42, returnSpeedMul: 0.8, homeArrive: 0.6,
            transition: 3,       // a refilled boss phase's kneel (s) when its phase sets no `transition`
            retreatSpeed: 24,    // a `boss.retreat` leap's top speed (m/s) when it sets no `speed`
