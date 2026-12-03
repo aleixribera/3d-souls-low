@@ -6,6 +6,7 @@
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.241.0', title: 'A fairer bell', text: 'The Bell Warden\'s Bronze Sweep hits a little softer, so his opening no longer ends a fight in seconds; in Boss Rush he has a little more health, so his fight lasts about as long as the others.' },
   { version: 'v7.240.0', title: 'Long runs end fairly', text: 'With a strong set of abilities, bosses past fight 25 hit a little harder each fight, while earlier fights hit a little softer than before.' },
   { version: 'v7.239.0', title: 'Bosses that grow gently', text: 'In Boss Rush and the Weekly Run, a boss\'s health now grows only a little from one fight to the next as your abilities grow, and stops growing past a point; bosses hit a little harder instead.' },
   { version: 'v7.238.0', title: 'Bosses that grow with you', text: 'In Boss Rush and the Weekly Run, the stronger your abilities, the more health each boss has, so a fight with a big kit lasts about a minute instead of half that.' },
