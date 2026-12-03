@@ -54,6 +54,15 @@
     expect.ok(Game.player.x < 10 && Game.player.y < 0.5, 'control back at the lower gate');
   }));
 
+  test('Corvel: Practice plays "Corvel, draft" through the Story frame, and the Story save is never written', () => aside(() => {
+    const item = Game.screens().practiceLevels.items.find(i => i.name === 'Corvel, draft');
+    expect.ok(item, 'Practice > Play a level lists "Corvel, draft"');
+    item.go();
+    expect.ok(storyRun.active() && Game.level.id === 'corvel', 'the draft starts Corvel in the Story frame');
+    storyCutscene.stop();
+    let saved = null; try { saved = localStorage.getItem(R.saveKey); } catch (e) { /* none */ }
+    expect.ok(saved === null, 'no Story save written by the draft');
+  }));
   test('Corvel: a barrel kicked down the street strikes a Torchboy; one on the fountain\'s floor stays on it', () => aside(() => {
     start();
     const k = world.kit, b = k.props.find(q => q.def.id === 'street-1'), e = zone('cv-street').actors[0], p = Game.player, hp = e.hp;

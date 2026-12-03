@@ -76,9 +76,9 @@ const CORVEL = (() => {
       { rect: [80, 154, 32, 100], top: 11.9, kind: 'rock' },                // the cliff under the upper town
       { rect: [148, 188, 55, 69], top: 11.9, kind: 'rock' },                // and under the cliff road
       { rect: [0, 80, 47.5, 86], top: 7.9, kind: 'rock' },                  // under the fountain square's terrace
-      { rect: [186, 196, 56, 68], top: 8.6, kind: 'rock' },                 // stepping down beside the harbour stair
-      { rect: [196, 204, 56, 68], top: 5.8, kind: 'rock' },
-      { rect: [204, 210, 56, 68], top: 3.2, kind: 'rock' },
+      { rect: [186, 196, 56, 68], top: 7.7, kind: 'rock' },                 // stepping down beside the harbour stair
+      { rect: [196, 204, 56, 68], top: 4.7, kind: 'rock' },
+      { rect: [204, 210, 56, 68], top: 2.5, kind: 'rock' },
     ],
     decks: [
       { room: 'pier', piles: true, bollards: [[61, -39], [67, -39], [67, -26], [61, -22]] },

@@ -39,6 +39,7 @@ const storyRun = (() => {
   // clock, the damage, the checkpoints it is told of, the result and the doors, and leaves the rest to it: no save (the
   // party's progress is the session's), no cutscene (the world cannot hold for one player), and a door asks the server.
   let online = false, doorAsked = null;
+  let draft = false;   // a level played from Practice ("Corvel, draft"): the Story's save is never touched
 
   // ---- storage, every access wrapped -------------------------------------------------------------------------------
   const strs = a => Array.isArray(a) && a.every(s => typeof s === 'string');
@@ -66,7 +67,7 @@ const storyRun = (() => {
   }
   function erase() { try { localStorage.removeItem(S().saveKey); } catch (err) { storageOk = false; } data = null; status = 'none'; }
   function save() {
-    if (!active() || restoring || online) return false;
+    if (!active() || restoring || online || draft) return false;
     data = {
       v: S().saveVersion, level: def.id, checkpoint: run.checkpoint,
       cleared: [...Game.cleared], zones: Game.zones.filter(z => z.gate.open).map(z => z.id), played: [...run.played],
@@ -88,15 +89,15 @@ const storyRun = (() => {
   }
   function end() {
     if (!on) return;
-    on = false; leaving = null; online = false; doorAsked = null; sailing = null; helmOff = false;
+    on = false; leaving = null; online = false; doorAsked = null; sailing = null; helmOff = false; draft = false;
     storyCutscene.stop(); storyResult.hide(); storyChart.hide(); clearFigures();
   }
   // Start a level of the run. `from`: a save to rebuild (Continue), else the level's start.
-  function begin(id, from = null, net = false) {
+  function begin(id, from = null, net = false, practice = false) {
     const L = levelOf(id);
     if (!L) throw new Error(`Story: "${id}" is not a Story level.`);
     end();
-    online = net;
+    online = net; draft = practice;
     Game.story = false;
     on = true; def = L; leaving = null; body = null;
     run = { time: 0, damage: 0, checkpoint: null, played: new Set(), done: false, doneFor: 0, resultSeen: false, result: null };
@@ -159,7 +160,7 @@ const storyRun = (() => {
     if (p === body && p.hp < lastHp) { run.damage += lastHp - p.hp; lastHp = p.hp; }   // a blow taken on the killing step
     run.done = true; run.doneFor = 0;
     run.result = { name: def.name, time: run.time, damage: run.damage, ...storyRank(run.time, run.damage, def.story.par) };
-    if (online) return;   // a party's result is the visit's, never this save's best
+    if (online || draft) return;   // a party's result is the visit's, never this save's best; a draft's is no one's
     const best = { ...(data ? data.best : {}) }, was = best[def.id];
     if (!was || run.result.score > storyRank(was.time, was.damage, def.story.par).score)
       best[def.id] = { rank: run.result.rank, time: run.time, damage: run.damage };
@@ -187,7 +188,7 @@ const storyRun = (() => {
       if (leaving.t >= CONFIG.nextLevel.fadeTime) {
         const to = leaving.door.to, L = levelOf(to);
         leaving = null;
-        Game.loadingFirst(L.name, L.description, () => begin(to));
+        Game.loadingFirst(L.name, L.description, () => begin(to, null, false, draft));
       }
       return true;
     }
@@ -331,6 +332,8 @@ const storyRun = (() => {
     get sail() { return sailing; },   // { ship, offset, ... }: read, never written, by the drawing
     // The Story menu, opened from the title (CONFIG.storyRun.onTitle) or the Test Grounds; Back returns there.
     open(game, from = 'main') { menuBack = from; load(); game.showMenu('storyRun'); },
+    // Practice's "Corvel, draft" (PLAN S4): level `id` in the Story's frame, played through without saving.
+    draft(id) { const L = levelOf(id); Game.loadingFirst(L.name, L.description, () => begin(id, null, false, true)); },
     newGame() { erase(); const L = levelOf(S().first); Game.loadingFirst(L.name, L.description, () => begin(L.id)); },
     resume() { load(); if (status !== 'ok') { Game.showMenu('storyRun'); return; } begin(data.level, data); },
     // Pause's Quit to title: saved first, Continue brings the player back to the last cleared room.

@@ -140,7 +140,11 @@ Object.assign(Game, {
         { name: 'Fight', disabled: !group.length, desc: group.length > 1 ? `Fight all ${group.length} at once.` : group.length ? 'Fight it alone, or add more first.' : 'Add at least one enemy or boss.',
           go: () => { const [first, ...rest] = group; this.practiceFromGroup = true; this.loadingFirst(...this.duelCard(first, rest), () => this.startFight(first, rest, settings.practiceFight - 1)); } },
         { name: 'Back', desc: '', cue: 'menuBack', go: () => this.showMenu('practice') }] },
+      // S4's island, while it is built (PLAN S4): the draft of Corvel, the harbour town, played end to end in Story's frame.
       practiceLevels: { title: 'Play a level', back: 'practice', items: [...LEVELS.map(levelItem),
+        ...(typeof storyRun !== 'undefined' && ALL_LEVELS.some(l => l.id === 'corvel') ? [{ name: 'Corvel, draft',
+          desc: "The Captain's island as it is being built: the quay, the town, the Captain, your ship.",
+          go: () => storyRun.draft('corvel') }] : []),
         { name: 'Back', desc: '', cue: 'menuBack', go: () => this.showMenu('practice') }] },
       // Pause (the mockups' "Pause"): its rows on the left, what the run or the fight stands at on the right
       // (pauseFacts). Online the world goes on, so the screen is named for the run instead of "Paused".
