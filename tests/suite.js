@@ -5263,6 +5263,52 @@
     expect.ok(h && h.kind === 'smash' && h.heavy && Math.abs(h.rot - Math.PI / 2) < 0.3, `a heavy overhead smashes straight down, in gold (${JSON.stringify(h)})`);
     delete e.update;
   });
+  // Pass 218 (PLAN R1; pass 214's release reader: up close the boss hid the player's own figure): where a boss stands
+  // between the camera and the player, the player's silhouette shows through him; the body still covers its own twin,
+  // the twins go with the body when it dies, and drawing changes nothing.
+  test('Player seen through: a boss between the camera and the player shows the player through him (pass 218)', () => {
+    Game.startFight('pillagerCaptain'); Game.loading = 0; sim.begin(); sturdy(Game.player);
+    const p = Game.player, e = Game.duel, hp = p.hp; e.update = function () {};
+    try {
+      Game.render(1, STEP);
+      expect.ok(playerXray.twins > 0 && playerXray.showing === playerXray.twins, `the body's twins are made and shown (${playerXray.showing} of ${playerXray.twins})`);
+      const twins = []; p.rig.root.traverse(o => { if (o.userData.xray) twins.push(o); });
+      expect.ok(twins.every(t => t.renderOrder === 1 && t.material.depthFunc === THREE.GreaterDepth && !t.material.depthWrite && t.userData.noDepth),
+        'twins draw before the body, only where something nearer is drawn, and write no depth');
+      expect.ok(p.rig.root.children.filter(o => o.isSkinnedMesh && !o.userData.xray && !o.material.transparent).every(o => o.renderOrder === 2), 'the body draws after its twins');
+      // the boss set between the camera and the player's chest: the chest's pixel changes only with the twins shown
+      const chest = p.rig.chest.getWorldPosition(new THREE.Vector3()), cam = camera.position, dx = cam.x - chest.x, dz = cam.z - chest.z, d = Math.hypot(dx, dz);
+      e.x = e.px = chest.x + dx / d * 1.6; e.z = e.pz = chest.z + dz / d * 1.6; e.yaw = Math.atan2(-dx, -dz);
+      Game.render(1, STEP);
+      const W = 160, H = 90, rt = new THREE.WebGLRenderTarget(W, H), px = new Uint8Array(4), v = p.rig.chest.getWorldPosition(new THREE.Vector3()).project(camera);
+      const sx = Math.round((v.x + 1) / 2 * (W - 1)), sy = Math.round((v.y + 1) / 2 * (H - 1));
+      const shot = show => { for (const t of twins) t.visible = show; renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, camera); renderer.readRenderTargetPixels(rt, sx, sy, 1, 1, px); renderer.setRenderTarget(null); return [...px.slice(0, 3)]; };
+      const hidden = shot(false), seen = shot(true); rt.dispose();
+      const sum = c => c[0] + c[1] + c[2], gap = sum(seen) - sum(hidden);   // drawn raw, before the grade: dark either way
+      expect.ok(gap > 40 && sum(seen) > sum(hidden) * 1.8, `the player's chest shows through the boss (${hidden} without, ${seen} with)`);
+      Game.render(1, STEP); p.rig.setOpacity(0.5); playerXray.sync(Game);   // posing sets the opacity back each frame: fade it after
+      expect.ok(playerXray.showing === 0, 'a body fading out takes its twins with it');
+      Game.render(1, STEP);
+      expect.ok(p.hp === hp && playerXray.showing === playerXray.twins, 'and back; drawing changed nothing');
+    } finally { delete e.update; }
+  });
+  // Pass 218 (PLAN R1, the rest of pass 202's step): a cut leans into its blow and carries on round past it.
+  test("Player look: a swing leans into the blow and carries on round past it (pass 218)", () => {
+    Game.startFight('hollow'); Game.loading = 0; sim.begin(); sturdy(Game.player);
+    const p = Game.player, r = p.rig, S = ANIM_SETTINGS.swing, a = PLAYER_DEF.moveset.attacks.light, h = a.hits[0];
+    // the same key pose drawn with and without the swing's weight, at the end of the follow-through
+    const pose = (t, on) => { const keep = { ...S }; if (!on) Object.assign(ANIM_SETTINGS.swing, { lean: 0, twist: 0, load: 0 });
+      try { r.spin.rotation.set(0, 0, 0); r.chest.rotation.set(0, 0, 0); r.legL.rotation.set(0, 0, 0); r.legR.rotation.set(0, 0, 0); swingCarry(r, a, t); return [r.spin.rotation.x, r.spin.rotation.y + r.chest.rotation.y]; }
+      finally { Object.assign(ANIM_SETTINGS.swing, keep); } };
+    const end = h.startup + h.active + h.follow * 0.999, [lean, turn] = pose(end, true), [lean0, turn0] = pose(end, false);
+    const P = ATTACK_POSES[a.pose].hits[0], way = Math.sign(P.strike.spin[1] - P.windup.spin[1]);
+    expect.ok(Math.abs(lean - lean0 - S.lean) < 0.01, `it leans ${(lean - lean0).toFixed(2)} rad into the blow`);
+    expect.ok(Math.abs((turn - turn0) - way * S.twist) < 0.02, `and turns ${(turn - turn0).toFixed(2)} rad on the way the cut went`);
+    const [loadLean] = pose(h.startup * 0.99, true);
+    expect.ok(loadLean < 0, `the wind-up loads back first (${loadLean.toFixed(2)} rad)`);
+    const [restLean, restTurn] = pose(end + h.follow * 0.001 + a.recovery, true);
+    expect.ok(Math.abs(restLean) < 1e-3 && Math.abs(restTurn) < 1e-3, 'and it settles by the end of the recovery');
+  });
   test('Momentum: an attack from a run carries its speed, the light string steers and lets go into the run (pass 94)', () => {
     Game.startFight('hollow'); Game.loading = 0; sim.begin(); sim.clearEnemies(); sim.step(10);   // the open arena: room to run
     const p = Game.player, speed = () => Math.hypot(p.vx, p.vz);

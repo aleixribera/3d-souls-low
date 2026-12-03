@@ -45,6 +45,30 @@ function dashPose(r, tt, rollTime) {
   r.lean(keyCurve(K, i, s, 'lean', -1)); r.tip.rotation.x += tip; r.head.rotation.x += keyCurve(K, i, s, 'head', -1);
 }
 const DASH_LIMBS = ['armR', 'armL', 'weapon'];
+// The swing's weight (pass 218, PLAN R1; ANIM_SETTINGS.swing): on top of an attack's key poses, the body leans into the
+// blow as it lands and the hips and chest carry on turning the way the cut went for a beat after it, then settle
+// through the recovery, so a swing reads as thrown by the whole body rather than stopped at the arm. The turn's way is
+// the hit's own keys (its strike's hip turn against its wind-up's); a thrust with no turn only leans. A small
+// counter-lean through the wind-up loads it. Allocates nothing (the phase is found inline, as above).
+function swingCarry(r, a, tt) {
+  const S = ANIM_SETTINGS.swing, H = ATTACK_POSES[a.pose].hits;
+  let t = tt, lean = 0, carry = 0, i = 0;
+  for (; i < a.hits.length; i++) {
+    const h = a.hits[i], f = h.follow || 0;
+    if (t < h.startup) {   // a later hit's wind-up starts where the last one left the body
+      const e = EASE.inOutSine(t / h.startup), was = i ? 1 : 0; lean = was + (-S.load - was) * e; carry = was * (1 - e); break;
+    }
+    t -= h.startup;
+    if (t < h.active) { const u = EASE.outCubic(t / h.active); lean = -S.load + (1 + S.load) * u; carry = (f > 0 ? S.reach : 1) * u; break; }
+    t -= h.active;
+    if (t < f) { lean = 1; carry = S.reach + (1 - S.reach) * EASE.outCubic(t / f); break; }
+    t -= f;
+  }
+  if (i === a.hits.length) { i--; const k = 1 - EASE.inOutSine(clamp(t / a.recovery, 0, 1)); lean = k; carry = k; }
+  const P = H[Math.min(i, H.length - 1)], turn = ((P.strike.spin && P.strike.spin[1]) || 0) - ((P.windup.spin && P.windup.spin[1]) || 0);
+  r.lean(S.lean * lean);
+  if (Math.abs(turn) > 0.2) { const y = Math.sign(turn) * S.twist * carry; r.spin.rotation.y += y * 0.6; if (r.chest) r.chest.rotation.y += y * 0.4; }
+}
 // The hip's height over one foot, in leg segments: thigh at `a`, knee bent `k`, the body tipped by atan(tn) at the feet.
 function footReach(a, k, tn) { return Math.cos(a) + Math.cos(a + k) - (Math.sin(a) + Math.sin(a + k)) * tn; }
 // A landing with weight (pass 92): the knees give under the fall and come back up (visual clock `ldAge` on the rig).
@@ -189,6 +213,7 @@ Player.prototype.pose = function (tt, ctx) {
       if (this.attack.pose) {   // four-phase key poses (js/attack-anim.js)
         const k = ch ? this.chargeT / ch.hold : 0;
         glint = poseAttackKeys(r, this.attack, at, k, this.chainPose, ANIM_SETTINGS.playerEase);
+        swingCarry(r, this.attack, at);   // (pass 218) the body's weight into the blow and the swing carried on past it
         const a = this.attack; let into = at;   // the share of the recovery gone, without attackTimeline's object
         for (let i = 0; i < a.hits.length; i++) into -= a.hits[i].startup + a.hits[i].active + (a.hits[i].follow || 0);
         if (into > 0) stancePose(this, r, ctx.dt, true, EASE.inOutSine(clamp(into / a.recovery, 0, 1)));

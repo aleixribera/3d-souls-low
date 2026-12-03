@@ -108,6 +108,12 @@ function validateData({ visual = true } = {}) {
     need(G && look(G) && look(G.dodge) && look(G.finisher) && Number.isInteger(G.finisher.perStep) && G.finisher.perStep >= 1 && G.finisher.perStep <= G.pool && num(G.core) && num(G.inLine) && G.cover > 0 && Array.isArray(G.clear) && G.clear.length === 2 && G.clear[0] >= 0 && G.clear[1] > G.clear[0] && Number.isInteger(G.pool) && G.pool >= 1 && G.pool <= 12 && G.gap > 0
       && Object.keys(CONFIG.VISUALS.fxBudgets).every(b => Number.isInteger(G.perDash && G.perDash[b]) && G.perDash[b] >= 1 && G.perDash[b] <= G.pool),
       'ANIM_SETTINGS.afterimage: pool (1 to 12 figures), gap (m), core and inLine (0 to 1), cover (m), clear ([from, to] m), life and opacity (0 to 1), a colour, perDash per effect budget (1 to pool), and the same look for `dodge` and `finisher` (its perStep: copies a flash step, 1 to pool).');
+    const Sw = A.swing;
+    need(Sw && Math.abs(Sw.lean) < 0.5 && Sw.load >= 0 && Sw.load <= 1 && Sw.twist >= 0 && Sw.twist < 0.8 && Sw.reach >= 0 && Sw.reach <= 1,
+      'ANIM_SETTINGS.swing: lean (under 0.5 rad), load (0 to 1), twist (0 to 0.8 rad), reach (0 to 1).');   // (pass 218)
+    const X = A.xray;
+    need(X && typeof X.on === 'boolean' && hex(X.core) && hex(X.rim) && Array.isArray(X.edge) && X.edge.length === 2 && X.edge[0] >= 0 && X.edge[1] > X.edge[0] && X.edge[1] <= 1,
+      'ANIM_SETTINGS.xray: on (true or false), core and rim colours, edge ([from, to] within 0 to 1).');   // (pass 218)
   }
   // The changelog in the game (js/data/changelog.js): newest first, starting at the running version.
   need(Array.isArray(CHANGELOG) && CHANGELOG.length && CHANGELOG[0].version === VERSION, `Changelog: the first entry must be the running version ${VERSION} (js/data/changelog.js).`);

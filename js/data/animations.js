@@ -174,6 +174,13 @@ const ANIM_SETTINGS = {
   },
   // A landing with weight (pass 92): the knees take it, `drop` m at most for a fall at `ref` m/s or faster.
   land: { rise: 0.04, hold: 0.05, fall: 0.22, drop: 0.2, min: 0.35, ref: 9, lean: 0.18 },
+  // The swing's weight (pass 218, js/player-pose.js swingCarry): every player attack also leans `lean` rad into the blow,
+  // after a counter-lean of `load` of that through the wind-up, and a cut carries `twist` rad further round the way it
+  // went by the end of its follow-through (`reach` of that already as it lands), both settling through the recovery.
+  swing: { lean: 0.16, load: 0.35, twist: 0.32, reach: 0.4 },
+  // The player seen through what covers them (pass 218, js/player-xray.js): where a boss or a wall hides the body, its
+  // silhouette shows through in `core`, shading to `rim` at its edges (`edge`: from, to, of 1 - |normal . view|).
+  xray: { on: true, core: 0x7a5a3a, rim: 0xffe0a8, edge: [0.35, 0.85] },
   // Dash afterimages (pass 91, js/afterimage.js): a pale copy of the body every `gap` m of a dash, frozen and fading over
   // `life` s, at most `perDash` per dash by effect budget (`pool` figures in all); a perfect dodge's are `dodge`. A copy
   // is lit at its edges and `core` of that across its middle, and fades in as the body leaves it (`clear`: from, to m);
