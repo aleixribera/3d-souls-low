@@ -1437,7 +1437,7 @@ class Enemy {
     r.applyLag(ctx.yaw, Math.hypot(this.vx, this.vz), ctx.dt);
     if (r.grip) {   // a two-handed haft (pass 53): held as the key poses say while she stands, walks and fights; let go to the old pose when thrown about
       r.haftW += ((HAFT_HELD[this.state] ? 1 : 0) - r.haftW) * (1 - Math.exp(-CONFIG.fx.haftBlendRate * ctx.dt));
-      r.holdHaft(r.haftW);
+      r.floorY = this.leaping ? -Infinity : r.root.position.y; r.holdHaft(r.haftW);   // (pass 239) the floor a `weaponFloor` head rests on (the drawn body's, Rig.place); none in a leap's air
     }
     r.setWarning(warn, canParryHit(a, this.hitIndex) ? WARN_COLOR : ROLL_ONLY_COLOR, warn > 0 && a.hits[this.hitIndex].tell || null);   // red: parryable; blue: cannot be parried (this hit); on the shield, claw or foot when that strikes
     if (r.edgeTell) r.warnGlow.scale.setScalar(r.edgeTell.size * (1 + heavy * CONFIG.VISUALS.heavyTell.edge));   // (pass 113) a heavy's tell grows on the edge instead of warming the body

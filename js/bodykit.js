@@ -1591,6 +1591,8 @@ const KIT = (() => {
       bad('tellsGrow must be true, on a model with tells.');   // pass 133; (pass 139) beside an edgeTell too: the weapon's blows grow on its edge, the others on their part
     if ('softJoints' in M && !(M.softJoints && Object.entries(M.softJoints).every(([b, r]) => known(b) && b !== 'weapon' && b !== 'spin' && typeof r === 'number' && r > 0 && r <= 0.5)))
       bad('softJoints maps bones (not the weapon, not spin: the root has no joint above it) to a radius above 0, up to 0.5 m.');   // pass 118
+    if ('weaponFloor' in M && !(M.grip && M.weaponFloor && typeof M.weaponFloor.at === 'number' && M.weaponFloor.at > 0 && typeof M.weaponFloor.r === 'number' && M.weaponFloor.r >= 0))
+      bad('weaponFloor needs at (m along the weapon, above 0) and r (m, 0 or more), on a model with a grip.');   // pass 239
     if ('hum' in M && !(M.hum && known(M.hum.bone) && Array.isArray(M.hum.at) && M.hum.at.length === 3 && Number.isInteger(M.hum.color) && M.hum.size > 0))
       bad('hum needs a bone, at [x, y, z], a color and a size above 0.');   // pass 68
     for (const c of M.anim?.cloth || []) if (!known(c.bone)) bad(`anim.cloth names unknown bone "${c.bone}" (a model's own \`bones\` replace the ones it extends).`);
@@ -1718,6 +1720,7 @@ const KIT = (() => {
     if (M.weapon && M.weapon.rest != null) rig.weaponRest = M.weapon.rest;   // (v7.43.0, opt-in) the angle a resting weapon hangs at
     rig.rest = Object.entries(M.posture || {}).map(([b, r]) => [rig.bones[b], r]);
     if (M.grip) { rig.grip = { y: -0.045, gap: 0.2, fist: 0.06, ...M.grip }; rig.gripWrist = rig.weapon.position.clone(); rig.haftNow = [...M.grip.rest]; rig.gripW = 0; rig.gripZ = 0; rig.haftW = 1; }   // (pass 53, opt-in) a two-handed haft: Rig.holdHaft
+    if (M.weaponFloor) rig.weaponFloor = M.weaponFloor;   // (pass 239, opt-in) Rig.keepOffFloor
     rig.warnGlow = makeWarnGlow(); rig.weapon.add(rig.warnGlow);
     // (pass 55, opt-in) the wind-up halo on the shield, for hits whose blow is the shield's (`tell: 'shield'`); (pass 72) on
     // any named part of the figure (`tells`: a claw, a foot), for hits whose blow is that part's (`tell: '<name>'`)

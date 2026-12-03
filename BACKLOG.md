@@ -45,6 +45,14 @@ run's blessings, Weekly and summons lines, the eyebrow labels, the run intro and
 - Flaky: `abilities` Node check (`tests/abilities.cjs:572`, run 43632565109); `lobby-polish-browser` preset switch.
 
 ## Story
+- Cut (pass 239): S4b's Bell Warden as the Hushfall monk, two passes (236, 239), judges round 4: look 0/3, weapon 1/3,
+  island 0/3. The old bronze warden stays live (his bell now rests on the floor: `weaponFloor`). On `wip/pass-239`: the
+  monk (`tools/blender/bell_monk.py`, `toon_rig.py`), a robe skinned to the legs (`skirt`), the `hush` element and
+  paper prayer slips (`js/ultra-boss.js`). Judges' gaps: in crouches the robe bunches into a lumpy sack with knee
+  shapes, the body a bean with the head sunk in; the yoke crosses his head in lunges (Sweep and Return); blows burst on
+  the floor while the striker is overhead or behind him (sweeps, Upswing); slips read as stone rubble, nothing says
+  silence. Try: a monk built for the camera (neck, shoulders, a hem that flares), the yoke smaller and lower, effects
+  at the striker's head, a shush pose.
 - Find (pass 232): the world cards' weak spots, each named by one judge of three: blotchy cel bands on the big coats
   (Bertil, Ostrey, Oswin, Agathe, Hale), Hollis's melted sash, Aldric's slab sash end, the Ringer's chain as loose
   rings, the King's Blade's blank face, the Hunger's moss blob. Fix in the in-game model swap (S4b).

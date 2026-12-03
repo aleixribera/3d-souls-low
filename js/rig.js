@@ -14,7 +14,7 @@ const HIP = 0.95, LEG_SEG = 0.45;   // hip pivot height; thigh and shin length
 // Scratch for Rig.holdHaft (one body at a time; nothing allocated per frame).
 const HAFT_TMP = { v: new THREE.Vector3(), h: new THREE.Vector3(), d: new THREE.Vector3(), e: new THREE.Vector3(), p: new THREE.Vector3(),
   n: new THREE.Vector3(), f: new THREE.Vector3(), q: new THREE.Quaternion(), q2: new THREE.Quaternion(), qt: new THREE.Quaternion(),
-  qh: new THREE.Quaternion(), eu: new THREE.Euler() };
+  qh: new THREE.Quaternion(), eu: new THREE.Euler(), w: new THREE.Vector3() };
 const POLE_L = new THREE.Vector3(0.55, -1, -0.35).normalize();   // where an elbow points when its hand is on a haft: out, down, a little back
 const POLE_R = new THREE.Vector3(-0.55, -1, -0.35).normalize();
 const quarterTurn = t => t > Math.PI / 2 ? t - Math.PI : t < -Math.PI / 2 ? t + Math.PI : t;   // a fist holds a haft either way round
@@ -209,6 +209,7 @@ class Rig {
     T.d.set(0, G.y, 0).applyQuaternion(this.weapon.quaternion);
     T.e.copy(this.gripWrist).multiplyScalar((wl + G.fist) / wl).sub(T.d);
     this.weapon.position.lerp(T.e, w); this.weapon.updateMatrixWorld(true);
+    if (this.weaponFloor) this.keepOffFloor(w);
     if (gw < 0.001) return;
     // The left hand: its place on the haft, in the chest's frame, and a shoulder-elbow-palm reach to it.
     this.weapon.getWorldPosition(T.f); this.chest.worldToLocal(T.f);
@@ -218,6 +219,31 @@ class Rig {
     // The left fist turns round the forearm, as the right, so the haft runs through it.
     T.v.copy(T.n).applyQuaternion(T.q2.copy(T.q).invert()).applyAxisAngle(T.e.set(1, 0, 0), bend);   // the haft, in the forearm's frame before its turn
     const r = this.elbowL.rotation; r.y = lerp(r.y, quarterTurn(Math.atan2(T.v.x, T.v.z)), gw);
+  }
+  // (pass 239, opt-in: a model's `weaponFloor: { at, r }`) the weapon's head (`at` m along it, `r` m round) comes down
+  // on the floor and rests there instead of sinking through it: the haft pitches up about the fist, its heading kept, as
+  // far as lifts the head clear (a pose that plants the head ahead of the feet, a scoop, a stamp, keeps it on the stones).
+  // Before the left hand takes its place, so that hand follows the haft. `w`: the haft's hold, the lift fading with it (a
+  // full lift up to the frame the hold lets go would drop the head through the floor at once).
+  keepOffFloor(w) {
+    const T = HAFT_TMP, F = this.weaponFloor, k = this.root.getWorldScale(T.w).y;
+    const floorY = (this.floorY ?? this.root.getWorldPosition(T.h).y) + F.r * k;   // the body's floor (Enemy.pose sets it)
+    this.weapon.getWorldPosition(T.f);
+    T.p.set(0, 0, F.at); this.weapon.localToWorld(T.p);
+    if (T.p.y >= floorY) return;
+    T.d.subVectors(T.p, T.f); const len = T.d.length();
+    if (len < 1e-4) return;
+    T.d.divideScalar(len);
+    const dy = Math.max(-1, Math.min(1, (floorY - T.f.y) / len)), flat = Math.hypot(T.d.x, T.d.z), keep = Math.sqrt(1 - dy * dy);
+    if (flat > 1e-4) T.v.set(T.d.x / flat * keep, dy, T.d.z / flat * keep); else T.v.set(keep, dy, 0);
+    // the turn found in the forearm's own frame (its world matrix may mirror), from where the head is to where it goes
+    const up = this.weapon.parent; T.e.copy(T.f).addScaledVector(T.v, len);
+    up.worldToLocal(T.f); up.worldToLocal(T.p); up.worldToLocal(T.e);
+    T.d.subVectors(T.p, T.f).normalize(); T.v.subVectors(T.e, T.f).normalize();
+    T.qt.setFromUnitVectors(T.d, T.v); if (w < 1) T.qt.slerp(T.q.identity(), 1 - w); this.weapon.quaternion.premultiply(T.qt);
+    this.weapon.updateMatrixWorld(true);
+    // the haft's new heading in the chest's frame, where the left hand finds its place on it
+    T.d.set(0, 0, 1).applyQuaternion(this.weapon.getWorldQuaternion(T.q2)); this.chest.getWorldQuaternion(T.q).invert(); T.n.copy(T.d.applyQuaternion(T.q));
   }
   // Where the left hand holds the haft: along it from the right fist (at f, chest frame; direction HAFT_TMP.n), the place
   // nearest the left shoulder s, within grip.span and at least grip.gap from the fist.

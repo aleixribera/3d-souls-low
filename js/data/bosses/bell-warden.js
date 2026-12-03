@@ -65,6 +65,7 @@ MODEL_DEFS.bellWarden = {
   hidden: ['toll'],        // the lit crack: shown by the woken phase's `reveal`
   grip: { span: [-0.5, 0.75], rest: [0.5, -0.45, 3.14] },   // at rest the bell hangs low ahead of his right foot, its lip off the floor
   weaponRest: 0.5,
+  weaponFloor: { at: 1.2, r: 0.2 },   // (pass 239) the maul's bell comes down on the stones and rests there, never through them (the Upswing's scoop sank it ~1.9 m)
   // The hum (pass 68): a pale light at his breast that swells with his `resonance` (Enemy.pose).
   hum: { bone: 'chest', at: [0, 0.4, 0.22], color: 0xb8ffd0, size: 1.5 },
   eyes: { color: 0xb8ffd0, size: 0.016, spread: 0.06, at: [0, 0.062, 0.165] },
