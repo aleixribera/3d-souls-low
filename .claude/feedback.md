@@ -137,3 +137,5 @@ took it (once taken).
 - 2026-12-03, Aleix, on balance after playing Corvel: "OMG the balancing is off haha. The enemies couldn't be any easier, they are flies, but I get to the boss, and since it has a lot of health and I only have 2 heals, it is too much. I suggest turning the heals all the way up, and reducing the mid checkpoints to 1 or 2 max, and make all enemies way harder overall, don't touch the boss."
 
 - 2026-12-03, Aleix, refining the organic rule: "not everything needs to be organic, some squared things are fine, like a normal town"
+
+- 2026-12-03, Aleix, exact balance numbers: "On checkpoint before the boss always, and only another one in the middle of the level. Also, 4 heals should be perfect."
