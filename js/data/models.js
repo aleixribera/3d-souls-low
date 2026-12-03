@@ -125,8 +125,11 @@ MODEL_DEFS.hollowSoldier = {
 
 // The player: a worn wanderer, not a hero. Practical layers (cloth, leather jerkin, a mail skirt, one steel pauldron),
 // a hood, a long cape that reacts to movement, a round shield slung on the back, and one faded-red scarf as the accent.
-// Pass 202 (PLAN R1, the judges: "a small brown cloaked blob" at the game's camera): hood and cape a bold cobalt, the
-// scarf bright red and the shield's face pale, so the figure reads against the warm arenas from the camera's distance.
+// Reading at the game's camera (PLAN R1; the judges: "a small brown cloaked blob"): pass 202 dyed hood and cape cobalt,
+// and Aleix turned it down ("Why the player blue though? I think it looks weird."). Pass 206 keeps him in earth tones and
+// makes him read by value and light instead: an undyed bone-wool hood and mantle (the lightest thing on him, and what the
+// camera sees first, from behind and above), a sand cape a step darker with a dark umber hem as its edge, a rust scarf,
+// a plain wood shield, and the rim light at 1.8x (`rim`): the old dark browns sat in the arenas' own floor values.
 // The back view matters most: hood, cape and the round shield make the silhouette from behind.
 // v7.21: built in Blender (tools/blender/wanderer.py, packed into js/baked/wanderer.js), one rigid piece per bone named
 // <bone>__<material slot>[.n]: a deep hood and shoulder mantle, the wound scarf drawn over the face, a quilted gambeson
@@ -141,22 +144,22 @@ MODEL_DEFS.hollowSoldier = {
     capeA: ['cape'], capeB: ['cape'], capeC: ['capeHem'], scarfTail: ['scarf'],
   };
 MODEL_DEFS.wanderer = {
-  faction: 'wanderer', budget: 'player', fit: 1.0, limbSides: 8,
+  faction: 'wanderer', budget: 'player', fit: 1.0, limbSides: 8, rim: 1.8,
   proportions: { shoulderX: 0.3, torsoW: 0.19, torsoD: 0.12, armR: 0.054, legR: 0.075, headR: 0.118, handR: 0.05, footLen: 0.28 },
   limbs: { armR: { thick: 1.0 }, armL: { thick: 1.05 } },
   posture: { chest: [0.14, 0, 0], neck: [0.1, 0, 0], head: [0.04, 0, 0], elbowL: [-0.15, 0, 0], elbowR: [-0.28, 0, 0] },
   materials: {
     skin: { tex: 'paleSkin', tint: 0x8f867a, decay: 0.4, size: 512 },
     cloth: { tex: 'rottenCloth', tint: 0x6a6252, decay: 0.45, size: 512 },
-    hood: { tex: 'archerCanvas', tint: 0x2a56d0, decay: 0.4, double: true },
-    cape: { tex: 'archerCanvas', tint: 0x2a56d0, decay: 0.4, size: 512, double: true },
-    capeHem: { tex: 'tatteredFabric', tint: 0x2448b8, decay: 0.5, size: 512, double: true },
+    hood: { tex: 'archerCanvas', tint: 0xc0ae88, decay: 0.35, double: true },
+    cape: { tex: 'archerCanvas', tint: 0x9a8462, decay: 0.4, size: 512, double: true },
+    capeHem: { tex: 'tatteredFabric', tint: 0x4a3628, decay: 0.5, size: 512, double: true },
     leather: { tex: 'crackedLeather', tint: 0x5e6860, decay: 0.5, size: 512 },
     mail: { tex: 'dentedSteel', tint: 0x6c7078, decay: 0.7 },
     iron: { tex: 'dentedSteel', tint: 0x8a8e94, decay: 0.55 },
-    wood: { tex: 'oathLinen', tint: 0xf0dcb0, decay: 0.2 },
+    wood: { tex: 'barkMoss', tint: 0x9a7a52, decay: 0.15 },
     blade: { tex: 'dentedSteel', tint: 0xa0a4aa, decay: 0.4, size: 512 },
-    scarf: { tex: 'archerCanvas', tint: 0xe8301e, decay: 0.35, double: true },
+    scarf: { tex: 'rottenCloth', tint: 0xa83a22, decay: 0.4, double: true },
     coat: { tex: 'rottenCloth', tint: 0x5c5646, decay: 0.5, size: 512, double: true },
     strap: { tex: 'crackedLeather', tint: 0x3e3428, decay: 0.55 },
   },
@@ -188,7 +191,7 @@ MODEL_DEFS.wanderer = {
 // hood and trailing down the back, a bellwright's leather apron, rope still round both wrists. No eyes glow: she is
 // the only figure in the game whose face is just a face. Built on the wanderer so the shawl moves like the cape.
 MODEL_DEFS.ysolde = {
-  extends: 'wanderer', faction: 'wanderer', budget: 'enemy', limbSides: 6,
+  extends: 'wanderer', faction: 'wanderer', budget: 'enemy', limbSides: 6, rim: 1,   // the wanderer's 1.8 is his alone
   proportions: { shoulderX: 0.27, torsoW: 0.165, torsoD: 0.11, armR: 0.044, legR: 0.066, headR: 0.112, handR: 0.044, footLen: 0.25 },
   limbs: {},
   posture: { chest: [0.2, 0, 0], neck: [0.16, 0, 0], head: [0.06, 0, 0], elbowL: [-0.5, 0, 0], elbowR: [-0.5, 0, 0] },

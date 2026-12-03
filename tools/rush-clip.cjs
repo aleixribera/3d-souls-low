@@ -6,6 +6,10 @@
 // Usage: node tools/rush-clip.cjs <out.mp4> [seconds = 14]   (stills: <out>-1.jpg ...). One headless Edge, closed at
 // the end; take the browser lock first (node tools/browser-lock.cjs run <pass> -- node tools/rush-clip.cjs ...).
 // For a before/after, run the same script from a checkout of the old commit: it serves the tree it sits in.
+// LOOK=<file.json> tries a look on the wanderer before the run starts, without editing the game (pass 206): its
+// `materials` merge over MODEL_DEFS.wanderer.materials slot by slot, its other keys (`rim`) over the definition.
+// OPENING=<bossId>[,<bossId>] starts the run on those bosses (the lobby's `opening`), so two looks or two builds fight
+// the same boss in the same arena.
 require('../tests/low-priority.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -24,11 +28,25 @@ const out = path.resolve(process.argv[2] || 'docs/scorecard/now/rush-clip.mp4'),
     const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, recordVideo: { dir, size: { width: 1280, height: 720 } } });
     const page = await context.newPage(), t0 = Date.now();
     page.on('pageerror', e => errors.push(e.message.slice(0, 200)));
-    await page.addInitScript(() => {
+    await page.addInitScript(opening => {
+      if (opening) {   // the leader's start carries the opening bosses, as tests/bot.cjs sends it
+        const send = WebSocket.prototype.send;
+        WebSocket.prototype.send = function (data) {
+          if (typeof data === 'string' && data.includes('"control"') && data.includes('"start"')) {
+            const msg = JSON.parse(data); if (msg.type === 'control' && msg.action === 'start') data = JSON.stringify({ ...msg, opening: opening.split(',') });
+          }
+          return send.call(this, data);
+        };
+      }
       localStorage.setItem('combat-arena-3d.settings', JSON.stringify({ graphics: 'normal', volume: 0, lessons: false }));
       localStorage.setItem('combatArena.onlineName', 'Wanderer'); localStorage.setItem('combatArena.sparring', JSON.stringify({ done: true }));
-    });
+    }, process.env.OPENING || '');
     await page.goto(url); await page.waitForFunction(() => window.__arenaReady, null, { timeout: 120000 });
+    if (process.env.LOOK) await page.evaluate(look => {
+      const M = MODEL_DEFS.wanderer, { materials = {}, ...rest } = look;
+      for (const [slot, spec] of Object.entries(materials)) M.materials[slot] = { ...M.materials[slot], ...spec };
+      Object.assign(M, rest);
+    }, JSON.parse(fs.readFileSync(process.env.LOOK, 'utf8')));
     await page.evaluate(() => multiplayer.join());
     await page.waitForFunction(() => !document.getElementById('lobbyLeader').hidden, null, { timeout: 30000 });
     await page.evaluate(() => { const s = document.getElementById('lobbyAdventure'); s.value = 'calling/boss-rush'; s.dispatchEvent(new Event('change', { bubbles: true })); });
@@ -56,8 +74,8 @@ const out = path.resolve(process.argv[2] || 'docs/scorecard/now/rush-clip.mp4'),
       '-pix_fmt', 'yuv420p', '-crf', '28', '-preset', 'slow', '-movflags', '+faststart', out]);
     console.log('clip', out, errors.length ? 'page errors: ' + errors.join(' | ') : 'console clean');
   } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
-    await browser.close(); app.server.close(); app.close?.();
+    await browser.close(); try { fs.rmSync(dir, { recursive: true, force: true }); } catch {}   // a video still open must not hide the real error
+    app.server.close(); app.close?.();
   }
   process.exit(errors.length ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
