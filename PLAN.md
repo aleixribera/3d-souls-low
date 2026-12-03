@@ -64,8 +64,7 @@ he says is fixed first. Check: the 15 images; the judges' picks in the report.
 
 **S4. The Captain's island, built to the bar.** First, the island sketched whole ("a coherent island
 sketch first, and places the encounters in coherent places"): a top-down map and a fly-over of its shape, landmarks and
-the way across it, each fight where it belongs ("a fight in the beach, then in the town centre, and then maybe at a
-closed palace"). Then a playable draft ("a simpler working level with all the systems and layout in place, grayboxes,
+the way across it, each fight where it belongs. Then a playable draft ("a simpler working level with all the systems and layout in place, grayboxes,
 and the color and style from the island"): the whole island end to end in greybox
 shapes, in Corvel's colours and Bright and Bold: every fight and its mechanics, the ambush, the Captain's fight (his
 current model until the new one), checkpoints and flasks, the result, the ship at the dock. Playable on the live game
@@ -73,7 +72,8 @@ from Practice ("Corvel, draft"); a clip and how to reach it sent to him with a p
 every S4 pass keeping it playable; nothing waits on his reply, and what he says is fixed first. Then: Corvel as a harbour town (Aleix: "like pirate town from blox
 fruits"): its burning streets kept, with docks, the sea and his ship burning in the harbour. His new model; the young
 pirate's model (Rush's player too); his crew fitted to the island; his entrance and an ambush; fights combining S3's
-mechanics; his arena; the result; your ship at the dock in place of doors (the helm, a chart of the islands in reach,
+mechanics; his arena out in the open ("better suited for an open space, maybe a dock, a market"), foes placed with
+thought ("don't spam them randomly"); the result; your ship at the dock in place of doors (the helm, a chart of the islands in reach,
 a short sailing scene). The old Story leaves the menu (old saves dropped, a changelog line). Check:
 - played start to finish with keyboard and touch, console clean, frames and a clip; the weapon check on him and every
   foe;
@@ -93,7 +93,7 @@ each old attack re-skinned (look, name, effects; timings and hitboxes kept) wher
 
 **S4c. Level 0, the tutorial island** (Aleix: "make it quick", skippable in-game "straight into the first real
 level"). The player's home island, 3-5 minutes: each move taught where it's needed against comic
-foes, a sparring partner to end, Corvel burning across the water, your boat. It replaces the Long Hall's lessons. Check: a fresh reader who has never played clears it in one go and names every move; the skip lands
+foes, a sparring partner to end, Corvel burning across the water, your boat. It replaces the Long Hall's lessons. Check: a fresh reader clears it in one go and names every move; the skip lands
 in Corvel.
 
 **S5. The other 13 islands** (after Aleix plays S4, or 48 hours after its popup), one boss each, sketched whole first as S4, built around its

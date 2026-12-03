@@ -49,7 +49,10 @@ side by side, and each should feel like the main event.
     never a bare field. A closed space only where the island calls for one ("a fight in the beach, then in the town
     centre, and then maybe at a closed palace is what we want"). Each level is one coherent place: the island is
     sketched whole first, and its fights are placed where they belong in it, never designed apart and joined up
-    (Aleix: "it builds a coherent island sketch first, and places the encounters in coherent places").
+    (Aleix: "it builds a coherent island sketch first, and places the encounters in coherent places"). Every boss
+    fights where it suits who it is, and every foe stands where it makes sense (Aleix: "this captain is better suited
+    for an open space, maybe a dock, a market ... That applies to all bosses and enemies, don't spam them randomly, be
+    thoughtful").
     Mechanics keep coming back and combine, several per arena: arenas that change mid-fight (Devil May Cry), things
     to grab and use (God of War), rooftops and fighting in the air (Sekiro), traps that hurt foes too (Hades), moving
     ground, ropes. New player moves and new foe mechanics are welcome experiments.
