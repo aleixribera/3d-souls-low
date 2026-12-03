@@ -17,7 +17,7 @@ The order of work under `VISION.md`, from the director's grillings with Aleix on
   gameplay without the Souls look (`VISION.md` "The world").
 - **The look: Bright and Bold** (Aleix: "I am decided"): look C carried out to sea for the whole game and its
   presentation (`docs/style/board-1-boardc.jpg`; settings `tools/style-boards/directions.cjs` `boardc`).
-- **Not squary, not in a row** ("all combat arenas currently are squares and perfect shapes"; "it can be squared
+- **A more organic world** ("a bit more organic world"; "all combat arenas currently are squares and perfect shapes"; "it can be squared
   sometimes, but ... even a squared market, has different streets, different symmetry, different environment items";
   "the rooms are too 'straight' one after another, same orientation, and all in a kind of grid"): today rooms, land and
   Rush's arena are axis boxes in a line (`rect`, `halfX/halfZ`). The level kit takes any outline at any angle for

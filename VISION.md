@@ -53,7 +53,7 @@ side by side, and each should feel like the main event.
     as a market can be, streets leave it at uneven places, its sides differ and stalls, crates and houses break it up.
     Boss Rush's arenas included. Nor are an island's places set in a row (Aleix: "the rooms are too 'straight' one
     after another, same orientation, and all in a kind of grid"): the way across it winds, turns and climbs, and each
-    place sits at its own angle, as a real town or coast would. A closed space only where the island calls for one ("a fight in the beach, then in the town
+    place sits at its own angle, as a real town or coast would ("what we want is a bit more organic world"). A closed space only where the island calls for one ("a fight in the beach, then in the town
     centre, and then maybe at a closed palace is what we want"). Each level is one coherent place: the island is
     sketched whole first, and its fights are placed where they belong in it, never designed apart and joined up
     (Aleix: "it builds a coherent island sketch first, and places the encounters in coherent places"). Every boss
