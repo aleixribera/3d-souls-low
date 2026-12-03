@@ -125,6 +125,7 @@ function validateData({ visual = true } = {}) {
   for (const [id, s] of Object.entries(LESSONS)) {
     need(typeof s.title === 'string' && s.title.trim() && typeof s.text === 'function', `Lesson ${id}: needs a title and text().`);
     need(typeof s.on === 'function' || typeof s.check === 'function', `Lesson ${id}: missing completion rule.`);
+    need(!('fight' in s) || typeof s.fight === 'boolean', `Lesson ${id}: fight must be true or false.`);
     need(Array.isArray(s.keys) && s.keys.length > 0 && s.keys.every(k => k === 'move' || k === 'camera' || typeof ACTIONS === 'undefined' || (typeof k === 'string' ? k in ACTIONS
       : !!k && k.action in ACTIONS && typeof k.key === 'string' && ACTIONS[k.action].includes(k.key))), `Lesson ${id}: keys must name actions (or { action, key } with a key bound to it).`);   // the server has no ACTIONS
   }
@@ -1372,6 +1373,7 @@ function validateLessons(L, where, need) {
     need(keys.length === 1 && LESSON_TRIGGERS.includes(keys[0]), `${tag}: when needs exactly one of ${LESSON_TRIGGERS.join(', ')}.`);
     if (keys.length === 1) {
       const v = w[keys[0]];
+      if (keys[0] === 'cracked') need(Number.isInteger(v) && v >= 1 && v <= CONFIG.finisher.cracks, `${tag}: cracked is a number of cracks, 1 to CONFIG.finisher.cracks (a guard cracks no further).`);
       if (keys[0] === 'x' || keys[0] === 'hurt' || keys[0] === 'group') need(Number.isFinite(v) && v >= 0, `${tag}: ${keys[0]} must be a number.`);
       if (keys[0] === 'hurt') need(v > 0 && v < 1, `${tag}: hurt is a fraction of the bar.`);
       if (keys[0] === 'held') need(v === true, `${tag}: held must be true.`);

@@ -256,8 +256,11 @@ void main() {
       { geo: rod([0, 1.2, -L / 2 + 1.6], [0, 4.6, -L / 2 - 5.5], 0.16), tint: S.spar },   // the bowsprit
       { geo: box(0, mastH - 5.5, mz, 1.6, 0.25, 1.6), tint: S.spar },                     // the top
     ];
-    if (!burnt) for (const [a, b] of [[[0, mastH, mz], [0, 4.4, -L / 2 - 5.2]], [[0, mastH, mz], [0, 2.1, L / 2 - 0.8]], [[-6.3, mastH - 2.6, mz], [-B / 2 + 0.3, 1.1, mz + 1.5]],
-      [[6.3, mastH - 2.6, mz], [B / 2 - 0.3, 1.1, mz + 1.5]], [[0, mastH - 5.4, mz], [-B / 2 + 0.3, 1.1, mz - 2]], [[0, mastH - 5.4, mz], [B / 2 - 0.3, 1.1, mz - 2]]])
+    // A ship the player boards (`room`) keeps no braces from the yardarms: they come down over her gangway, through the
+    // camera of a player walking aboard (pass 238).
+    const braces = S.room ? [] : [[[-6.3, mastH - 2.6, mz], [-B / 2 + 0.3, 1.1, mz + 1.5]], [[6.3, mastH - 2.6, mz], [B / 2 - 0.3, 1.1, mz + 1.5]]];
+    if (!burnt) for (const [a, b] of [[[0, mastH, mz], [0, 4.4, -L / 2 - 5.2]], [[0, mastH, mz], [0, 2.1, L / 2 - 0.8]], ...braces,
+      [[0, mastH - 5.4, mz], [-B / 2 + 0.3, 1.1, mz - 2]], [[0, mastH - 5.4, mz], [B / 2 - 0.3, 1.1, mz - 2]]])
       spars.push({ geo: rod(a, b, 0.045, 4), tint: S.rope });
     mesh(g, merge(spars), painted());
     // The sail, bellied toward the bow; a broad band across it. A burnt one: rags off the upper yard.

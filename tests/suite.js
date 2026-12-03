@@ -5643,7 +5643,8 @@
     expect.ok(A.lessons.learned('lock'), 'locking on while it shows learns it');
     const was = { ...CONFIG.lessons };
     try {
-      CONFIG.lessons.stale = 2; A.lessons.forget(); trainingAt(null, 'long-hall'); A.lessons.show('heavy'); sim.step(1);
+      CONFIG.lessons.stale = 2; A.lessons.forget(); trainingAt(null, 'long-hall'); A.lessons.show('rest');   // a calm card (a fight's would go, no foe near)
+      sim.step(1);
       expect.ok(A.lessons.queue.includes('move'), 'MOVE waits behind the card on screen');
       sim.seconds(2.5);
       expect.ok(!A.lessons.queue.includes('move') && !A.lessons.learned('move'), 'and is dropped once its moment has passed, unlearned');
@@ -5657,6 +5658,14 @@
     events.emit('itemUsed', { item: 'flask', player: Game.player });
     sim.seconds(CONFIG.lessons.done + CONFIG.lessons.gap + 0.1);
     expect.ok(card() === 'move', `MOVE again after it (${card()})`);
+  }));
+  test('Lessons: a fight card stays while a foe is near and goes once the fight round you is over (pass 238)', withLessons(() => {
+    trainingAt('dummy', 'long-hall'); A.lessons.show('heavy'); sim.seconds(CONFIG.lessons.calm + 1);
+    expect.ok(card() === 'heavy', `HEAVY ATTACK stays up beside a foe (${card()})`);
+    for (const e of Game.enemies) { e.hp = 0; e.die(); }
+    sim.seconds(CONFIG.lessons.calm + 0.3);
+    expect.ok(card() !== 'heavy' && !A.lessons.learned('heavy'), `and goes, unlearned, once no foe is awake near (${card()})`);
+    expect.ok(!A.lessons.queue.some(id => A.LESSONS[id].fight), `no fight's card waits on after it (${A.lessons.queue})`);
   }));
   test('Lessons: a card unanswered for a while steps aside without being learned', withLessons(() => {
     trainingAt(null, 'long-hall'); sim.step(2);

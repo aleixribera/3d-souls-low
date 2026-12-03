@@ -620,7 +620,7 @@ const CONFIG = {
   // wrong try's line; `stale`: a calm card still waiting its turn this long is dropped, its moment passed (v7.19.1).
   // A trigger sees foes within `seeRange`, a bonfire within `nearRange`, a kneeling foe within `kneelRange`.
   // `restArrow`: the arrow over the bonfire while its card is up (drawing only).
-  lessons: { show: 16, done: 1.2, gap: 0.7, hintTime: 2.5, stale: 30, seeRange: 9, nearRange: 7, kneelRange: 5, storageKey: 'combatArena.lessons',
+  lessons: { show: 10, done: 1.2, gap: 0.7, hintTime: 2.5, stale: 30, seeRange: 9, fightRange: 14, calm: 1.5, nearRange: 7, kneelRange: 5, storageKey: 'combatArena.lessons',
              restArrow: { color: 0xffc860, size: 0.28, height: 2.6, bob: 0.25, bobSpeed: 3 } },
   // Button hints in the world (js/world-hints.js, pass 86): the player's own key beside the foe at the moment it is
   // needed: strike a foe in `reach` m, deflect a red blow or dodge a blue one in its last `lead` s of wind-up from a foe

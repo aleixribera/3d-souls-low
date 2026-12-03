@@ -16,7 +16,8 @@ const lessons = (() => {
   let queue = [];       // lesson ids waiting their turn, with how long each has waited (waited[id], seconds)
   let card = null;      // the card on screen: { id, t: { flags, dist, hint }, age, done, hint, hintTimer }
   let seen = new Set(), waited = {};   // this run: lessons already shown (an `after` may follow them)
-  let gap = 0, drawn = '', arrow = null;
+  let gap = 0, drawn = '', arrow = null, calm = 0;   // calm: seconds with no foe awake near (a `fight` card goes)
+  let fought = new Set();   // fight cards that have had a foe near since they were queued or shown: only those go with the calm
   function load() {   // what this player has learned, from storage
     learned.clear();
     try { for (const id of JSON.parse(localStorage.getItem(CONFIG.lessons.storageKey) || '[]')) if (LESSONS[id]) learned.add(id); } catch (e) { /* none learned */ }
@@ -30,7 +31,7 @@ const lessons = (() => {
   const owns = g => enabled() && g.kind === 'level' && !!g.level && !!g.level.lessons;
   function reset(g) {
     plan = owns(g) ? g.level.lessons.map(e => ({ ...e, fired: false })) : [];
-    queue = []; card = null; seen = new Set(); waited = {}; gap = 0;
+    queue = []; card = null; seen = new Set(); waited = {}; gap = 0; calm = 0; fought = new Set();
   }
   function learn(id) { if (!learned.has(id)) { learned.add(id); keep(); } }
 
@@ -49,6 +50,7 @@ const lessons = (() => {
     if ('glint' in w) return g.enemies.some(e => awake(e) && e.state === ES.WINDUP && e.attack && near(p, e, C.seeRange)
       && (canParryHit(e.attack, e.hitIndex) ? 'red' : 'blue') === w.glint);
     if ('kneel' in w) return g.enemies.some(e => awake(e) && (e.execReady || e.state === ES.BROKEN && near(p, e, C.kneelRange)));
+    if ('cracked' in w) return g.enemies.some(e => awake(e) && (e.cracks || 0) >= w.cracked && near(p, e, C.seeRange));
     if ('group' in w) return !!g.lock && g.lockCandidates().length >= w.group;
     if ('held' in w) return p.state === PS.HELD;
     if ('hurt' in w) { const f = p.item('flask'); return p.hp < p.maxHp * w.hurt && !!f && f.count > 0 && p.state !== PS.USE_ITEM; }
@@ -60,7 +62,7 @@ const lessons = (() => {
   }
 
   // ---- the card --------------------------------------------------------------------------------------------------
-  function show(id) { card = { id, t: scratch(), age: 0, done: 0, hint: '', hintTimer: 0 }; queue = queue.filter(q => q !== id); delete waited[id]; }
+  function show(id) { fought.delete(id); card = { id, t: scratch(), age: 0, done: 0, hint: '', hintTimer: 0 }; queue = queue.filter(q => q !== id); delete waited[id]; }
   function complete() { learn(card.id); card.done = L().done; events.emit('lessonLearned', { lesson: card.id }); }
   const close = () => { seen.add(card.id); card = null; gap = L().gap; };
   // Only the card on screen listens: doing a move before its card shows does not skip the card (it is done at once).
@@ -71,13 +73,20 @@ const lessons = (() => {
   }
   // What shows next: an urgent lesson first, otherwise the earliest in the level's list.
   const order = id => plan.findIndex(e => e.lesson === id);
-  const next = () => [...queue].sort((a, b) => (LESSONS[b].urgent ? 1 : 0) - (LESSONS[a].urgent ? 1 : 0) || order(a) - order(b))[0];
+  const next = (from = queue) => [...from].sort((a, b) => (LESSONS[b].urgent ? 1 : 0) - (LESSONS[a].urgent ? 1 : 0) || order(a) - order(b))[0];
   // Cards wait (their clocks stopped) while the game is not in plain play: menus, loading, death, an execution, help.
   const playing = g => g.mode === 'play' && g.loading <= 0 && !!g.player && g.player.alive() && g.player.state !== PS.EXECUTE && !hud.helpOpen();
   function update(g, dt) {
     if (!plan.length || !owns(g) || !playing(g)) return;
     for (const e of plan) if (!e.fired && fires(e.when, e, g)) { e.fired = true; if (!learned.has(e.lesson) && !queue.includes(e.lesson)) { queue.push(e.lesson); waited[e.lesson] = 0; } }
     for (const id of queue) waited[id] += dt;
+    // A fight round the player: a foe awake within fightRange (pass 238).
+    const C = L(), p = g.player, fighting = g.enemies.some(e => awake(e) && Math.hypot(e.x - p.x, e.z - p.z) <= C.fightRange && Math.abs((e.y || 0) - (p.y || 0)) <= CONFIG.height.reach + 1);
+    calm = fighting ? 0 : calm + dt;
+    if (fighting) { for (const id of queue) fought.add(id); if (card) fought.add(card.id); }
+    // A fight's moves still waiting their turn once it is over: their moment has passed. (One queued before its foes come
+    // near waits for them: a fight card is only ever let go after a fight.)
+    if (calm >= C.calm) queue = queue.filter(id => !(LESSONS[id].fight && fought.has(id)));
     // Learned, or waited so long its moment has passed (urgent ones wait for as long as it takes): dropped, unseen.
     queue = queue.filter(id => !learned.has(id) && (LESSONS[id].urgent || waited[id] < L().stale));
     if (card) {
@@ -91,15 +100,18 @@ const lessons = (() => {
       else {
         const def = LESSONS[card.id];
         if (def.check && def.check(g, card.t)) complete();
-        else if (card.age >= L().show) close();   // stepped aside unlearned: it comes again another time
+        else if (card.age >= C.show || def.fight && fought.has(card.id) && calm >= C.calm) close();   // stepped aside unlearned (or its fight is over): it comes again another time
         else {   // an urgent card takes over; the calm one waits again, from the start
           const urgent = queue.find(id => LESSONS[id].urgent);
-          if (urgent && !LESSONS[card.id].urgent) { const calm = card.id; show(urgent); queue.push(calm); waited[calm] = 0; }
+          if (urgent && !LESSONS[card.id].urgent) { const back = card.id; show(urgent); queue.push(back); waited[back] = 0; }
         }
       }
     }
     if (gap > 0) gap -= dt;
-    if (!card && gap <= 0 && queue.length) show(next());
+    if (!card && gap <= 0 && queue.length) {   // a fight's move waits for a foe near (its clock still runs)
+      const id = next(queue.filter(id => !LESSONS[id].fight || calm === 0));
+      if (id) show(id);
+    }
   }
 
   // ---- drawing ---------------------------------------------------------------------------------------------------
@@ -187,7 +199,7 @@ const lessons = (() => {
   return {
     reset, update, owns, load, caps,   // caps: an action's keycaps from the live bindings (the sparring card's too)
     // Options: forget every learned lesson, so they all show again.
-    forget() { learned.clear(); keep(); for (const e of plan) e.fired = false; queue = []; card = null; seen = new Set(); waited = {}; },
+    forget() { learned.clear(); keep(); for (const e of plan) e.fired = false; queue = []; card = null; seen = new Set(); waited = {}; fought = new Set(); },
     learned: id => learned.has(id),
     show(id) { if (LESSONS[id]) { show(id); gap = 0; } },   // developer tools and tests: this card, now
     get card() { return card ? { id: card.id, done: card.done > 0, hint: card.hintTimer > 0 ? card.hint : '' } : null; },

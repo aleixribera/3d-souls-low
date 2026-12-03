@@ -11,8 +11,8 @@
 //                        switch target. Barrels to kick.
 //   The headland (y 4)   up the cliff path to the lookout, Corvel burning in full view; two Torchboys and a Roof Rat on the
 //                        lookout rock: the heavy, the jump attack.
-//   The slip (y 0)       down the steps: old Hob, the dockmaster, spars with you by your boat behind his shed door: break
-//                        a guard, a blue blow to dash through, the execution.
+//   The slip (y 0)       down the steps: old Hob, the dockmaster, spars with you by your boat behind his shed door: the
+//                        counter, a blue blow to dash through, the Finishing Blow.
 //   The jetty            your boat. Her helm opens the chart: one island in reach, Corvel; Set sail.
 // Skippable at any moment (`story.skip`: pause, or the button on screen) straight into Corvel. No result screen (`story.result:
 // false`): the jetty opens the moment Hob is down. A greybox draft painted in Bright and Bold (docs/style/board-1-boardc.jpg):
@@ -21,7 +21,7 @@
 // Old Hob: a Pillager Brute's figure and moves (js/data/corvel-crew.js), gentler, his own name; a training foe (never in
 // Practice's lists).
 const HOB = { ...ENEMY_BY_ID.pillagerBrute, id: 'hob', name: 'Old Hob', description: 'The dockmaster. Spars with his shed door for a shield.',
-  hp: 220, speed: 1.9, cooldown: [1.4, 2.4] };
+  hp: 420, speed: 1.9, cooldown: [1.4, 2.4] };   // (pass 238: 220 fell before his three cards, counter, blue, Finishing Blow, had shown)
 TRAINING_DEFS.push(HOB); ENEMY_BY_ID[HOB.id] = HOB;
 
 const GULL_ROCK = (() => {
@@ -56,9 +56,10 @@ const GULL_ROCK = (() => {
       { id: 'slip', rect: [128, 148, -10, 10], open: true, ...SAND, ...rail, edges: { n: 'rail', s: 'rail', e: 'rail', w: 'rail' } },
       { id: 'jetty', rect: [148, 168, -2, 2], open: true, unseen: true, ...PLANK, edges: { n: 'rail', s: 'rail', e: 'rail', w: 'rail' } },
       { id: 'gangway', rect: [155, 158, 2, 3], open: true, unseen: true, ...PLANK, edges: { e: 'rail', w: 'rail' } },
-      // Your boat's deck (js/sea-dress.js draws her): her gunwale the rail, her mast a pillar.
+      // Your boat's deck (js/sea-dress.js draws her): her gunwale the rail, her mast a pillar where it stands (her `at` + len
+      // x 0.06 toward the bow), a little wider than its 0.6 m, so the camera stops short of it (pass 238: it sat in the mast).
       { id: 'deck', rect: [150, 164, 3, 6.6], open: true, unseen: true, height: 6, ...PLANK, edges: { n: 'rail', e: 'rail', s: 'rail', w: 'rail' },
-        pillars: [[158.5, 4.8, 0.45]] },
+        pillars: [[158.08, 4.8, 0.8]] },
     ],
     ramps: [
       { id: 'cliff-path', rect: [84, 96, -3, 3], axis: 'x', from: 0, to: 4, height: 5, ...GRASS, edges: { n: 'rail', s: 'rail' } },
@@ -110,9 +111,9 @@ const GULL_ROCK = (() => {
       { lesson: 'switch', when: { group: 2 } },
       { lesson: 'heavy', when: { zone: 'gr-headland' } },
       { lesson: 'jumpAttack', when: { after: 'heavy' } },
-      { lesson: 'stance', when: { zone: 'gr-spar' } },
+      { lesson: 'counter', when: { zone: 'gr-spar' } },
       { lesson: 'blue', when: { glint: 'blue' } },
-      { lesson: 'execute', when: { kneel: true } },
+      { lesson: 'finisher', when: { cracked: 2 } },
     ],
     // The sea round the rock (js/sea-dress.js); Corvel burning on the eastern horizon, the Captain's ship off it.
     harbour: {

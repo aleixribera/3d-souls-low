@@ -40,7 +40,7 @@
     expect.ok(Game.zones.length === 4 && L().gated.every(g => g.checkpoint), 'four fights, each a checkpoint');
     expect.ok(L().rooms.filter(r => !r.unseen).every(r => r.open), 'every fight under the sky');
     const taught = L().lessons.map(l => l.lesson);
-    for (const m of ['move', 'light', 'roll', 'lock', 'block', 'flask', 'parry', 'dodge', 'heavy', 'stance', 'execute'])
+    for (const m of ['move', 'light', 'roll', 'lock', 'block', 'flask', 'parry', 'dodge', 'switch', 'heavy', 'jumpAttack', 'counter', 'blue', 'finisher'])
       expect.ok(taught.includes(m), `the island teaches ${m}`);
     sim.until(() => !storyCutscene.active, 10);
     expect.ok(Game.player.x < 8, 'control back at your hut');
