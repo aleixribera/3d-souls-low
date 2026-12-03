@@ -6,6 +6,7 @@
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.260.0', title: 'Gull Rock', text: 'A new first island: your home, Gull Rock. Learn every move against Brann\'s Torchboys and spar with Old Hob, then sail for burning Corvel. Already know the ropes? Skip straight to Corvel. Boss Rush no longer pushes new players into a tutorial.' },
   { version: 'v7.259.0', title: 'Corvel: Brann on the wharf', text: 'Captain Brann now fights you out in the open, on a wharf by the water with his ship burning behind him and yours moored beside you. His crew is caught in the act across the town: looting carts, stalls and crates. His old square is a loot yard, with a checkpoint at the top of the harbour stair. Try it from Practice > Play a level > Corvel, draft.' },
   { version: 'v7.258.0', title: 'Corvel, the harbour draft', text: 'The Captain\'s island as a harbour town you can play end to end: the quay, the burning streets, his fight, then your ship at the jetty. Take the helm, pick an island on the chart and sail. Try it from Practice > Play a level > Corvel, draft.' },
   { version: 'v7.257.0', title: 'Bright menus at sea', text: 'The title, Story menu and Boss Rush lobby are new: bright noon colours, your ship on the open sea for Boss Rush and in Corvel\'s harbour for Story, bold outlined text and a clear yellow button for what to do next. They fit a phone on its side.' },
