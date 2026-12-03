@@ -131,6 +131,7 @@ void main() {
   const P = (x, y, z) => ({ x, y, z });
   // (pass 231) the sea's own colours for a splash (Bright and Bold's sea, `boardc`): foam tinted by the shallows, a spout of sea blue
   const SEA_FOAM = 0xa8ecf4, SPOUT = { glow: 0x2a92d4, core: 0x9ae4f2 };
+  const MOSS_SOD = 0x3c8a24;   // (pass 257) torn moss thrown up by Mosshorn's blows (Bright and Bold's jungle green, a step darker)
   const base = (x, y, z, s, L, chunks = 1) => {   // what every heavy blow on the ground does
     fx.chunkBurst(x, y, z, Math.round((5 + 4 * s) * chunks), 0.6 + 0.25 * s);
     fx.dustRing(x, y, z, Math.round(8 + 3 * s), s, U.puffs.dust, 0.8 + 0.25 * s);
@@ -234,6 +235,14 @@ void main() {
       for (let i = 0; i < 3; i++) later(() => groundRing(x, y, z, 0.3, s * (1.4 + i * 0.6), 0.8 + i * 0.15, L.el.glow, 0.45, 1 - i * 0.2), i * 130);
       fx.moteBurst(P(x, y + 0.5, z), 60, L.el.mote, { r: s * 0.5, speed: 3, lift: 0.6, life: [0.6, 1.4], size: 0.9 });
       ultraPost.wave(P(x, y + 1, z), 1.4, 2); fx.flashAt(P(x, y + 1, z), L.el.glow, 10, 10);
+    },
+    spores(x, y, z, s, L) {   // (pass 257, Mosshorn) the floor bursts into torn moss and roots, a cloud of pale spores rising slow
+      base(x, y, z, s, L, 0.7);
+      for (let i = 0; i < 5 + 2 * s; i++) { const a = rand(0, Math.PI * 2), sp = rand(1, 2.6) * Math.sqrt(s); fx.puff(x, y + rand(0.1, 0.5), z, MOSS_SOD, 0.35, 1.0 + 0.3 * s, 0.7, [Math.cos(a) * sp, rand(0.4, 1.4), Math.sin(a) * sp], 0.6); }
+      fx.moteBurst(P(x, y + 0.5, z), Math.round(60 + 25 * s), L.el.mote, { r: s * 0.7, speed: 1.6, lift: 1.4, life: [1.2, 2.4], size: 1.1, swirl: 0.9, up: 0.9, drag: 1.6 });
+      fx.sparkBurst(P(x, y + 0.15, z), Math.round(18 * s), L.el.sparks, [0, 1, 0], 0.45, 0.9);
+      fx.mark(x, y, z, L.el.glow, s * 2.2, 1.6, 0.9); groundRing(x, y, z, 0.3, s * 1.6, 0.5, L.el.glow, 0.45, 0.8);
+      fx.flashAt(P(x, y + 0.8, z), L.el.glow, 6 + 3 * s, 5 + 2 * s);
     },
     splash(x, y, z, s, L, e) {   // (pass 231) the sea bursts up out of the stones: a crown of water, foam thrown out low, a wave ring
       base(x, y, z, s, L, 0.5);

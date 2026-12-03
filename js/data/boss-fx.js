@@ -13,7 +13,7 @@
 // `rope: { color, time }` (an attack's, pass 231): a hit that hauls its victim in (`pull`) draws a taut rope from the blade to
 // them for `time` s once it lands. `burst: <size>` (an attack's, pass 231): each of its blows throws the element's impact
 // where it lands, as it strikes (drawing only; a blow round the body rolls a wave out from it).
-const BOSS_FX_IMPACTS = ['quake', 'pillar', 'blaze', 'geyser', 'bloom', 'void', 'gale', 'roar', 'toll', 'shatter', 'prism', 'splash'];
+const BOSS_FX_IMPACTS = ['quake', 'pillar', 'blaze', 'geyser', 'bloom', 'void', 'gale', 'roar', 'toll', 'shatter', 'prism', 'splash', 'spores'];
 const FX_ELEMENTS = {
   // core: the hot centre of its light; glow: its colour; mote: the dust it sheds; trail: its swing ribbon; sparks: a spark
   // palette (VISUALS.ultra.sparks.colors); impact: default ground effect; smoke: a dark colour its blade trails, if any.
@@ -32,6 +32,8 @@ const FX_ELEMENTS = {
   // (pass 231) the sea in the noon sun (Bright and Bold's sea, tools/style-boards/directions.cjs `boardc`): white foam, the
   // shallows' teal, its spray thrown up as water out of the stones (`splash`)
   harbour: { core: 0xffffff, glow: 0x52c8dc, mote: 0xd8f2ff, trail: 0x9ae4f2, sparks: 'storm', impact: 'splash' },
+  // (pass 257) Mosshorn's jungle in Bright and Bold: moss green, pale spores, torn sods and roots out of the floor (`spores`)
+  moss: { core: 0xf4ffd8, glow: 0x6cd43a, mote: 0xe0f48a, trail: 0xc8f080, sparks: 'moss', impact: 'spores' },
 };
 const BOSS_FX = {
   giant: { element: 'bone', aura: 0xd8d0c0, trail: { edge: 0.3, life: 0.18, smear: 0.35 }, phases: { gathered: 'fire' }, attacks: { stomp: { impact: 'shatter', windup: 'gather' },
@@ -52,11 +54,13 @@ const BOSS_FX = {
     varnLeap: { impact: 'shatter' }, knellSweep: { element: 'fire' }, knellKey: { element: 'fire' }, knellLeap: { impact: 'blaze' },
     tollingChain: { element: 'toll' }, lastToll: { element: 'toll', impact: 'toll', windup: 'gather' },
     ashWave: { element: 'fire' }, burningAscent: { element: 'fire', impact: 'blaze', windup: 'gather' } } },
-  // The Antlered Hunger (Level 6): the floor it pounds and lands on, and the starving's embers (pass 135). Its claws have
-  // no blade, so the swing's ribbon is the thin edge alone: the default band from the elbow drew a pale disc over its body.
-  antlered: { element: 'earth', aura: 0xff7a28, trail: { edge: 0.22, life: 0.14 }, phases: { gorge: 'fire' }, attacks: {
-    slam: { impact: 'quake' }, slamLearned: { impact: 'quake' }, leap: { impact: 'quake' }, leapLearned: { impact: 'quake' },
-    roar: { impact: 'roar' }, frenzy: { impact: 'quake' } } },
+  // The Antlered Hunger (pass 257, Mosshorn): its claw-hooves tear up the moss where they rake, its antlers where they hook
+  // and charge; its stamps and drops burst the floor into roots and spores. Its claws have no blade, so the swing's ribbon is
+  // the thin edge alone (pass 135: the default band from the elbow drew a pale disc over its body).
+  antlered: { element: 'moss', aura: 0xc8ff4a, trail: { edge: 0.22, life: 0.14 }, attacks: {
+    rake: { burst: 0.9 }, rakeLearned: { burst: 0.9 }, hook: { burst: 1.1 }, hookLearned: { burst: 1.1 }, charge: { burst: 1.2 }, chargeLearned: { burst: 1.2 },
+    slam: { impact: 'spores', windup: 'gather' }, slamLearned: { impact: 'spores' }, leap: { impact: 'spores' }, leapLearned: { impact: 'spores' },
+    roar: { impact: 'roar' }, frenzy: { impact: 'spores' } } },
   // Old Ostrey (Level 7): iron on iron, and coals from his lantern; once he opens it (the second phase), fire. (pass 136) The
   // ribbon is a thin arc at the bar's far end: the default band washed his whole body orange through the Lantern Swing.
   ostrey: { element: 'steel', aura: 0xffb050, trail: { edge: 0.25, life: 0.16, smear: 0.35 }, phases: { kindled: 'fire' }, attacks: {

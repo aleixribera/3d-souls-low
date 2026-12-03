@@ -93,6 +93,9 @@ class Rig {
     // (pass 243) a model whose resting posture raises the left arm (Brann's hook by his shoulder) keeps it raised, swinging a little
     const held = this.armLRest;
     this.legL.rotation.x = s; this.legR.rotation.x = -s; this.armL.rotation.x = held == null ? -0.1 - s * 0.6 : held - s * 0.15;
+    // (pass 257) a beast on four legs (`gait: 'four'`) swings its forelegs about its stance, a trot's diagonal pairs: the
+    // right foreleg with the left hind leg
+    if (this.foreRest) { this.armL.rotation.x = this.foreRest[0] - s * 0.7; this.armR.rotation.x = this.foreRest[1] + s * 0.7; }
     // Knee lifts on the leg that is swinging through.
     const lift = Math.sin(phase - 1.2) * amount * 1.4;
     this.kneeL.rotation.x = Math.max(0, lift); this.kneeR.rotation.x = Math.max(0, -lift);

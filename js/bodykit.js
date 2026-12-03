@@ -1622,6 +1622,8 @@ const KIT = (() => {
       bad('softJoints maps bones (not the weapon, not spin: the root has no joint above it) to a radius above 0, up to 0.5 m.');   // pass 118
     if ('holdArmL' in M && !(M.holdArmL === true && M.posture && Array.isArray(M.posture.armL)))
       bad('holdArmL is true, with the raised arm in posture.armL.');   // pass 243
+    if ('gait' in M && !(M.gait === 'four' && M.posture && Array.isArray(M.posture.armL) && Array.isArray(M.posture.armR)))
+      bad("gait is 'four', with the forelegs' stance in posture.armL and posture.armR.");   // pass 257
     if ('weaponFloor' in M && !(M.grip && M.weaponFloor && typeof M.weaponFloor.at === 'number' && M.weaponFloor.at > 0 && typeof M.weaponFloor.r === 'number' && M.weaponFloor.r >= 0))
       bad('weaponFloor needs at (m along the weapon, above 0) and r (m, 0 or more), on a model with a grip.');   // pass 239
     if ('skirt' in M && !(M.skirt && [M.skirt.from, M.skirt.to, M.skirt.take, M.skirt.width].every(n => typeof n === 'number' && Number.isFinite(n)) && M.skirt.from > M.skirt.to && M.skirt.to >= 0 && M.skirt.to < HIP - LEG_SEG - 0.05 && M.skirt.take > 0 && M.skirt.take <= 1 && M.skirt.width > 0))
@@ -1759,6 +1761,7 @@ const KIT = (() => {
     if (M.weapon && M.weapon.rest != null) rig.weaponRest = M.weapon.rest;   // (v7.43.0, opt-in) the angle a resting weapon hangs at
     rig.rest = Object.entries(M.posture || {}).map(([b, r]) => [rig.bones[b], r]);
     rig.armLRest = M.holdArmL ? M.posture.armL[0] : null;   // (pass 243, opt-in) a raised left arm the walk keeps (Rig.walk)
+    rig.foreRest = M.gait === 'four' ? [M.posture.armL[0], M.posture.armR[0]] : null;   // (pass 257, opt-in) forelegs the walk swings about their stance
     if (M.grip) { rig.grip = { y: -0.045, gap: 0.2, fist: 0.06, ...M.grip }; rig.gripWrist = rig.weapon.position.clone(); rig.haftNow = [...M.grip.rest]; rig.gripW = 0; rig.gripZ = 0; rig.haftW = 1; }   // (pass 53, opt-in) a two-handed haft: Rig.holdHaft
     if (M.weaponFloor) rig.weaponFloor = M.weaponFloor;   // (pass 239, opt-in) Rig.keepOffFloor
     rig.warnGlow = makeWarnGlow(); rig.weapon.add(rig.warnGlow);

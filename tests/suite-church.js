@@ -116,12 +116,12 @@
     const d = A.ENEMY_BY_ID.antlered;
     for (const a of d.attacks) if (a.learns) expect.ok(attack(e, a.learns).learned && !Object.values(d.phases).some(ph => ph.attacks.includes(a.learns)), `${a.learns} only learned`);
   });
-  test('Church: each move it knows lights its own ember collar on the antlers', () => {
+  test('Church: each move it knows lights its own mushroom on the antlers', () => {
     start(); const e = inNave(20); sim.step(2, 1);
     const M = e.rig.markMeshes, lit = () => M.filter(list => list.length && list.every(m => m.visible)).length;
-    expect.ok(M && M.length === 6 && M.every(list => list.length > 0) && lit() === 0, `six collars, all dark (${M && M.length})`);
+    expect.ok(M && M.length === 6 && M.every(list => list.length > 0) && lit() === 0, `six mushrooms, all dark (${M && M.length})`);
     e.learned.push('hook', 'leap'); sim.step(2, 1);
-    expect.ok(lit() === 2 && M[1][0].visible && M[5][0].visible && !M[0][0].visible, `its own collar for each move it knows (${lit()})`);
+    expect.ok(lit() === 2 && M[1][0].visible && M[5][0].visible && !M[0][0].visible, `its own mushroom for each move it knows (${lit()})`);
     e.hitbox = null; e.setState(ES.EXECUTED); sim.step(2, 1);
     expect.ok(lit() === 0, 'dark again after a Finishing Blow');
   });

@@ -660,8 +660,8 @@ const CONFIG = {
     // pass 77: an attack's `learns` (the Antlered Hunger). Each learnable move has its own mark (ember collar): a move
     // learned lights its mark with `burst`; a learned form's wind-up flares its mark (`flare`) and streams `embers` a
     // second off it (within `spread` m); a break's forgetting bursts `forget` from `above` m (× scale) over the head bone.
-    learn: { above: 0.45, spread: 0.18, embers: 30, color: 0xff7a30, burst: { color: 0xff8a30, count: 22, speed: 3.5 }, flare: { color: 0xffa040, count: 16, speed: 2.5 },
-             forget: { color: 0xffc080, count: 40, speed: 6 } },
+    learn: { above: 0.45, spread: 0.18, embers: 30, color: 0xb8ff50, burst: { color: 0xc8ff5a, count: 22, speed: 3.5 }, flare: { color: 0xd8ff7a, count: 16, speed: 2.5 },
+             forget: { color: 0xe8ffb0, count: 40, speed: 6 } },   // (pass 257) Mosshorn's glowing spores, the mushrooms' green
     pillarFall: 1.6,                          // s a toppling pillar takes to land
     roomLight: 3.2,                           // the throne room's fire light once he burns
     death: { stagger: 1.2, kneel: 2.6, blaze: 4.4, fade: 9.5, overlay: 11.5 },   // s after the killing blow: his last moments, ash by `fade`, the first line at `overlay`
@@ -1360,7 +1360,8 @@ const CONFIG = {
       sparks: { max: 1200, life: [0.25, 0.7], speed: [4, 13], width: 0.034, stretch: 0.06, gravity: 14, bounce: 0.35, drag: 1.4,
                 colors: { clash: [0xfff2c0, 0xffb040], parry: [0xffffff, 0xfff0a0], gold: [0xffe08a, 0xffa020], ember: [0xffa040, 0xff4010], holy: [0xfff6d0, 0xffd060],
                           blood: [0xff6a40, 0xc00808], rot: [0xffa080, 0xff2a20], storm: [0xffffff, 0x9ec0ff],
-                          lunar: [0xf4fbff, 0x70c4ff], eclipse: [0xfff0ff, 0x9c54ff], bone: [0xf4f1e8, 0xcfc8b6], frost: [0xffffff, 0xe8ecea] },
+                          lunar: [0xf4fbff, 0x70c4ff], eclipse: [0xfff0ff, 0x9c54ff], bone: [0xf4f1e8, 0xcfc8b6], frost: [0xffffff, 0xe8ecea],
+                          moss: [0xe8ff9a, 0x4aa828] },
                 boost: 4.5 },
       blood: { max: 900, life: [0.5, 1.1], speed: [2.5, 7.5], width: 0.065, stretch: 0.04, gravity: 13, color: 0xb01010, dark: 0x5a0404,
                splats: 0.3, mist: 4, mistColor: 0x6a0808, sawdust: 0xa08a60 },

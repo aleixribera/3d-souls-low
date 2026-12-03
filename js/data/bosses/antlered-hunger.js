@@ -1,18 +1,22 @@
 'use strict';
 // ============================================================================
-// The Antlered Hunger (v7.20; its own fight since pass 77), the boss of Level 6, js/levels/the-church.js (STORY.md 10b)
+// The Antlered Hunger of Mosshorn, the jungle island (STORY.md 2; its own fight since pass 77, re-skinned for the island
+// in pass 257, PLAN S4b)
 // ============================================================================
-// The hunger the Ember left behind, gone back over the mountains to the Seven's first church to wear a starving stag. It
-// never tries the same thing twice over, because the hunger learned that from a king, and it learns still: every move of
-// its own that you escape (rolled, parried, stepped out of: any that ends without landing a blow) it learns (an attack's
-// `learns`, Enemy.learn), and from then on that move comes as its learned form, made to catch the way you got out: a
-// third rake held back for your roll, a hook back the other way, a second fall, a charge that turns, a kick that wheels
-// into a sweep, a leap that leaps again. An ember collar lights round its antlers for each one (the model's `marks`,
-// js/finale.js), from the skull out to the tips, and embers stream off them through a learned move's wind-up. Break its
-// guard (a Finishing Blow) and it forgets them all: the collars go dark together, and every move is
-// plain again. So the fight is a race: the longer you only dodge, the more of you it knows; press it, parry it, break it.
-// At half its health it throws back its skull and roars (a ring of force through the floor, jumped or rolled), and goes
-// on starving: it leaps on you from afar and tears at you four times running.
+// A starving stag the size of a house that ate the island's star and is still hungry: pirates are what it eats, and the
+// hats of the crews that came for the star hang on its antlers. Silent and curious: every move of its own that you
+// escape (rolled, parried, stepped out of: any that ends without landing a blow) it learns (an attack's `learns`,
+// Enemy.learn), and from then on that move comes as its learned form, made to catch the way you got out: a third rake
+// held back for your roll, a hook back the other way, a second stamp, a charge that turns, a kick that wheels into a
+// sweep, a drop that drops again. A glowing mushroom sprouts on its antlers for each one (the model's `marks`,
+// js/finale.js), from the skull out to the tips, and spores stream off them through a learned move's wind-up. Break its
+// guard (a Finishing Blow) and it forgets them all: the mushrooms go dark together, and every move is plain again. So
+// the fight is a race: the longer you only dodge, the more of you it knows; press it, parry it, break it. At half its
+// health it throws back its skull and bellows (a ring of force through the floor, jumped or rolled), and goes on
+// starving: it drops on you from the canopy and tears at you four times running.
+// Its attacks are Mosshorn's (js/data/boss-fx.js `moss`): its claw-hooves tear up the moss where they rake, its antlers
+// rack you like a hat, its stamps and drops burst the floor into roots and spores. Timings and hitboxes are the old
+// fight's (tests/hunger-reskin.cjs).
 //
 // Every wind-up is its own, and glows on what strikes (a claw, the antlers or a hind foot: the model's `tells`). Rearing
 // back with the right claw high beside its skull, its body turned right (the rake; the left mirrors it); its skull
@@ -28,32 +32,41 @@
 // rump thrown up (the leap), a straight-down pound, squatting upright with its skull and antlers held high (the rearing pound), head down with the antlers levelled and its arms swept back (the charge),
 // both hind legs straight out behind (the kick).
 
-// ---- its figure: built in Blender (tools/blender/antlered_beast.py), one piece per bone ---------------------------------
+// ---- its figure: the world card's moss stag (docs/story/world/02-antlered_hunger.png), built in Blender ----------------------
+// tools/blender/hunger.py, packed as js/baked/hunger.js (pass 257, PLAN S4b): sculpted in its stance (this posture), one
+// piece per bone. A brown hide, its ribs pale down each flank, a bright moss mantle over the back, a bare white skull with
+// big yellow eyes, two long white antlers spread wide with a red and a blue pirate hat hung on them. Its weapons: the
+// bone-white claw-hooves of its forefeet and the antlers.
 {
-  const hide = { tex: 'beastHide', tint: 0xffffff, decay: 0.6, size: 512 };
-  const mark = { glow: 0xff7a28 };   // pass 77: the ember collars round its antlers, one lit for each move it has learned
+  const flat = (tint, decay = 0) => ({ tex: 'abbeyLinen', tint, decay });
+  const mark = { glow: 0xc8ff4a };   // a glowing mushroom on each antler for each move it has learned (pass 77's marks)
   const bonesOf = {
-    spin: ['hide'], chest: ['hide', 'quill'], neck: ['hide', 'quill'], head: ['bone', 'quill', 'bone.2', 'mark1', 'mark2', 'mark3', 'mark4', 'mark5', 'mark6'],
-    armL: ['hide', 'quill'], elbowL: ['hide', 'bone'], legL: ['hide'], kneeL: ['hide', 'bone'],
-    armR: ['hide', 'quill'], elbowR: ['hide', 'bone'], legR: ['hide'], kneeR: ['hide', 'bone'],
+    spin: ['hide', 'moss'], chest: ['hide', 'rib', 'moss'], neck: ['hide'],
+    head: ['hide', 'bone', 'eye', 'dark', 'hatRed', 'hatBlue', 'mark1', 'mark2', 'mark3', 'mark4', 'mark5', 'mark6'],
+    armL: ['hide'], elbowL: ['hide', 'bone'], legL: ['hide'], kneeL: ['hide', 'hoof'],
+    armR: ['hide'], elbowR: ['hide', 'bone'], legR: ['hide'], kneeR: ['hide', 'hoof'],
   };
   MODEL_DEFS.antleredHunger = {
-    faction: 'hunger', budget: 'boss', fit: 1, limbSides: 8, rim: 0.4,
+    faction: 'hunger', budget: 'boss', fit: 1, limbSides: 8, rim: 0.3,
     proportions: { shoulderX: 0.4, torsoW: 0.3, torsoD: 0.22, armR: 0.07, legR: 0.09, headR: 0.13, handR: 0.08, footLen: 0.4 },
     limbs: { armL: { len: 1.35 }, armR: { len: 1.35 } },
-    posture: { chest: [0.72, 0, 0], neck: [0.1, 0, 0], head: [-0.62, 0, 0], armL: [-0.55, 0, -0.14], armR: [-0.55, 0, 0.14], elbowL: [-0.5, 0, 0], elbowR: [-0.5, 0, 0] },
-    materials: { hide, quill: { tex: 'beastQuill', tint: 0xffffff, decay: 0.5, rim: 0.15 }, bone: { tex: 'bone', tint: 0xd8cdb4, decay: 0.55, rim: 0.5 }, eye: { glow: 0xff5a20 },
+    // its stance on four legs: the barrel pitched forward, the forelegs reaching down before it, the skull carried forward
+    posture: { chest: [0.72, 0, 0], neck: [0.1, 0, 0], head: [-0.62, 0, 0], armL: [-0.6, 0, -0.26], armR: [-0.6, 0, 0.26], elbowL: [-0.42, 0, 0], elbowR: [-0.42, 0, 0] },
+    gait: 'four',   // (pass 257) its walk swings the forelegs about this stance, a trot's diagonal pairs (Rig.walk)
+    materials: { hide: { tex: 'crackedLeather', tint: 0x8c6248, decay: 0.1 }, rib: flat(0xe0c49a), moss: flat(0x5cc43a), bone: { tex: 'abbeyLinen', tint: 0xf4eedc, decay: 0, rim: 0.5 },
+      hoof: { tex: 'ashSoot', tint: 0x2a1a12, decay: 0 }, eye: { glow: 0xffe24a }, dark: { tex: 'ashSoot', tint: 0x1a100c, decay: 0 },
+      hatRed: flat(0xd8402a), hatBlue: flat(0x2a62d8),
       mark1: mark, mark2: mark, mark3: mark, mark4: mark, mark5: mark, mark6: mark },
     marks: ['mark1', 'mark2', 'mark3', 'mark4', 'mark5', 'mark6'],
-    body: { torso: null, pelvis: null, arms: null, legs: null, head: null, neck: 'hide', hands: null, feet: null },
+    body: { torso: null, pelvis: null, arms: null, legs: null, head: null, neck: null, hands: null, feet: null },
     bones: {},
-    parts: Object.entries(bonesOf).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `${bone}__${s}`, bone, slot: s.split('.')[0] }))),
-    // Where a blow that is not the right fist's shows its wind-up glow (a hit's `tell`): each claw, the antlers, a hind foot.
-    tells: { clawR: { bone: 'elbowR', at: [0, -0.72, 0.14], size: 0.5 }, clawL: { bone: 'elbowL', at: [0, -0.72, 0.14], size: 0.5 },
-      antlers: { bone: 'head', at: [0, 0.5, -0.02], size: 0.45 }, hind: { bone: 'kneeR', at: [0, -0.42, 0.22], size: 0.5 } },
+    parts: Object.entries(bonesOf).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `hunger:${bone}__${s}`, bone, slot: s.split('.')[0], tile: 0.42 }))),
+    // Where a blow shows its wind-up glow (a hit's `tell`): each claw-hoof, the antlers, a hind hoof (bone frames, from hunger.py's stance).
+    tells: { clawR: { bone: 'elbowR', at: [-0.145, -0.98, 0.02], size: 0.55 }, clawL: { bone: 'elbowL', at: [0.145, -0.98, 0.02], size: 0.55 },
+      antlers: { bone: 'head', at: [0, 0.5, 0.2], size: 0.8 }, hind: { bone: 'kneeR', at: [-0.02, -0.39, -0.05], size: 0.5 } },
     tellsGrow: true,   // (pass 133) a heavy's wind-up grows the halo on what strikes; its body is never washed orange (system.md section 4)
-    eyes: { color: 0xff5a20, size: 0.022, spread: 0.1, at: [0, 0.1, 0.28] },
-    anim: { idle: { breathRate: 1.1, breath: 0.03, headDrift: 0.08, sway: 0.03, twitch: 0.02 }, walk: { twist: 0.2, roll: 0.08, headNod: 0.07, elbow: 0.3, drag: 0.1 },
+    eyes: null,        // its eyes are the skull's own yellow glow (the `eye` slot)
+    anim: { idle: { breathRate: 1.1, breath: 0.03, headDrift: 0.08, sway: 0.03, twitch: 0.02 }, walk: { twist: 0.12, roll: 0.05, headNod: 0.07, elbow: 0.2, drag: 0.05 },
             flinch: { head: 0.35, chest: 0.35, arms: 0.35 }, death: { buckle: 1.2, slump: 1 } },
   };
 }
@@ -232,37 +245,37 @@
 
   // ---- what it knows from the start ----
   // Claw Rake: right, then left. Parry both. Learned: a third with both claws, held back for your roll (parry it).
-  const rake = { id: 'rake', name: 'Claw Rake', anim: 'sweep', pose: 'hungerRake', tracking: { rate: 3.0, commit: 0.65 }, markers: glint(0, 1), learns: 'rakeLearned',
+  const rake = { id: 'rake', name: 'Moss Rake', anim: 'sweep', pose: 'hungerRake', tracking: { rate: 3.0, commit: 0.65 }, markers: glint(0, 1), learns: 'rakeLearned',
     hits: [{ startup: 0.75, active: 0.14, follow: 0.4, tell: 'clawR' }, { startup: 0.5, active: 0.14, follow: 0.35, tell: 'clawL' }], recovery: 1.3,
     followUps: [{ attack: 'slam', if: 'far', chance: 0.19 }],
     damage: 26, poise: 45, knock: 6, lunge: 2.2, range: 4.2, box: RAKE };
-  const rakeLearned = { ...JSON.parse(JSON.stringify(rake)), id: 'rakeLearned', name: 'Claw Rake, Learned', pose: 'hungerRakeLearned', learned: true, learns: undefined, markers: glint(0, 1, 2),
+  const rakeLearned = { ...JSON.parse(JSON.stringify(rake)), id: 'rakeLearned', name: 'Moss Rake, Learned', pose: 'hungerRakeLearned', learned: true, learns: undefined, markers: glint(0, 1, 2),
     hits: [...rake.hits.map(h => ({ ...h })), { startup: 0.95, active: 0.15, follow: 0.45, tell: 'clawR', damage: 34, box: SCISSOR, hold: { at: 0.55, time: [0.25, 0.55], chance: 1 } }],
     recovery: 1.5 };
   delete rakeLearned.learns;
   // Antler Hook: the skull dipped low to its left; heaved up and across. Parry it or roll it (pass 93). Learned: hooked straight back the other way.
-  const hook = { id: 'hook', name: 'Antler Hook', anim: 'sweep', pose: 'hungerHook', tracking: { rate: 2.4, commit: 0.6 }, learns: 'hookLearned', chance: 0.7,
+  const hook = { id: 'hook', name: 'Hat Rack', anim: 'sweep', pose: 'hungerHook', tracking: { rate: 2.4, commit: 0.6 }, learns: 'hookLearned', chance: 0.7,
     hits: [{ startup: 1.0, active: 0.16, follow: 0.45, tell: 'antlers' }], recovery: 1.4,
     damage: 32, heavy: true, poise: 60, knock: 9, lunge: 1.4, range: 3.8, box: HOOK };
-  const hookLearned = { ...hook, id: 'hookLearned', name: 'Antler Hook, Learned', pose: 'hungerHookLearned', learned: true, learns: undefined,
+  const hookLearned = { ...hook, id: 'hookLearned', name: 'Hat Rack, Learned', pose: 'hungerHookLearned', learned: true, learns: undefined,
     hits: [{ ...hook.hits[0], follow: 0.2 }, { startup: 0.6, active: 0.16, follow: 0.5, tell: 'antlers', damage: 30 }], recovery: 1.5 };
   delete hookLearned.learns;
   // Rearing Pound: up on its hind legs, both claws high; held; down onto its fists. Parry it as the fists come (pass 133:
   // its claws are its weapons) or roll it. Learned: up again and down again a stride on, the floor jumping round it (jump
   // that, or roll it: no guard turns the floor).
-  const slam = { id: 'slam', name: 'Rearing Pound', anim: 'chop', pose: 'hungerHammer', tracking: { rate: 2.2, commit: 0.55 }, markers: glint(0), learns: 'slamLearned', chance: 0.6,
+  const slam = { id: 'slam', name: 'Root Stamp', anim: 'chop', pose: 'hungerHammer', tracking: { rate: 2.2, commit: 0.55 }, markers: glint(0), learns: 'slamLearned', chance: 0.6,
     hits: [{ startup: 1.25, active: 0.14, follow: 0.5, tell: 'clawR', hold: { at: 0.6, time: [0.2, 0.6], chance: 0.5 }, impact: SHATTER }], recovery: 2.0,
     damage: 44, heavy: true, poise: 80, knock: 9, lunge: 1.4, range: 3.8, box: HAMMER };
-  const slamLearned = { ...slam, id: 'slamLearned', name: 'Rearing Pound, Learned', pose: 'hungerHammerLearned', learned: true, learns: undefined,
+  const slamLearned = { ...slam, id: 'slamLearned', name: 'Root Stamp, Learned', pose: 'hungerHammerLearned', learned: true, learns: undefined,
     hits: [{ ...slam.hits[0], follow: 0.2 }, { startup: 0.85, active: 0.18, follow: 0.6, tell: 'clawR', noParry: true, damage: 30, box: RING(6.5, 0.2), impact: { ring: 4.2, crack: 1.4, dust: 18, shake: 0.16 } }],
     recovery: 2.0 };
   delete slamLearned.learns;
   // Antler Charge: its head down, a fist pawing back; it runs you down. Parry the antlers, step aside or roll. Learned:
   // past you it turns on its haunches and comes again (parry that too).
-  const charge = { id: 'charge', name: 'Antler Charge', anim: 'thrust', pose: 'hungerCharge', tracking: { rate: 2.4, commit: 0.6 }, markers: glint(0), learns: 'chargeLearned', minRange: 5, chance: 0.45,
+  const charge = { id: 'charge', name: 'Thicket Charge', anim: 'thrust', pose: 'hungerCharge', tracking: { rate: 2.4, commit: 0.6 }, markers: glint(0), learns: 'chargeLearned', minRange: 5, chance: 0.45,
     dash: { speed: 13, from: 0.5 }, hits: [{ startup: 1.05, active: 0.16, follow: 0.45, tell: 'antlers' }], recovery: 1.7,
     damage: 40, heavy: true, poise: 70, knock: 10, lunge: 2.6, range: 15, box: RAM };
-  const chargeLearned = { ...charge, id: 'chargeLearned', name: 'Antler Charge, Learned', pose: 'hungerChargeLearned', learned: true, learns: undefined, markers: glint(0, 1),
+  const chargeLearned = { ...charge, id: 'chargeLearned', name: 'Thicket Charge, Learned', pose: 'hungerChargeLearned', learned: true, learns: undefined, markers: glint(0, 1),
     hits: [{ ...charge.hits[0], follow: 0.25 }, { startup: 0.85, active: 0.16, follow: 0.5, tell: 'antlers', damage: 36, step: { from: 0.4, speed: 12, side: 0 } }], recovery: 1.8 };
   delete chargeLearned.learns;
   // Hind Kick: only at someone behind it. Its weight on its fists, its hind legs drawn up; both kicked out behind. Parry
@@ -278,16 +291,16 @@
   // ---- starving: the second half of its health ----
   // The Roar (the phase opener): its skull thrown back, its arms flung wide; a ring of force through the floor. Jump it or
   // roll it. The change itself hurts nobody.
-  const roar = { id: 'roar', name: 'The Roar', anim: 'overhead', pose: 'hungerRoar', noParry: true, rollOnly: true, tracking: { rate: 1.6, commit: 0.4 }, minRange: 0.1, chance: 0.2,
+  const roar = { id: 'roar', name: 'The Bellow', anim: 'overhead', pose: 'hungerRoar', noParry: true, rollOnly: true, tracking: { rate: 1.6, commit: 0.4 }, minRange: 0.1, chance: 0.2,
     hits: [{ startup: 1.3, active: 0.18, follow: 0.5, tell: 'antlers', box: RING(10), impact: { ring: 4.0, crack: 0, dust: 14, shake: 0.22 } }], recovery: 1.62,
     damage: 24, heavy: true, poise: 60, knock: 8, lunge: 0, range: 8, box: RING(10) };
   // The Fall: crouched on its haunches; over the pillars and down on you, the floor jumping round it. Roll it. Learned: it
   // leaps on after you once more before the floor jumps.
   const LAND_HIT = { startup: 1.4, active: 0.16, follow: 0.7, tell: 'clawR', leap: { from: 0.4, max: 15, short: 1.4 }, impact: { ring: 6.0, crack: 2.8, dust: 26, shake: 0.2 } };
   const SHOCK_HIT = { startup: 0.3, active: 0.18, follow: 0.5, tell: 'clawR', box: { ...RING(8), ring: { from: 1.5, to: 8, width: 1.6, time: 0.18 } }, impact: { ring: 4.5, crack: 0, dust: 14, shake: 0.12 } };
-  const leap = { id: 'leap', name: 'The Fall', anim: 'chop', pose: 'hungerLeap', noParry: true, rollOnly: true, tracking: { rate: 2.4, commit: 0.5 }, minRange: 5, chance: 0.5, learns: 'leapLearned',
+  const leap = { id: 'leap', name: 'Canopy Drop', anim: 'chop', pose: 'hungerLeap', noParry: true, rollOnly: true, tracking: { rate: 2.4, commit: 0.5 }, minRange: 5, chance: 0.5, learns: 'leapLearned',
     hits: [LAND_HIT, SHOCK_HIT], recovery: 2.7, damage: 50, heavy: true, poise: 90, knock: 10, lunge: 0, range: 16, box: LANDING };
-  const leapLearned = { ...leap, id: 'leapLearned', name: 'The Fall, Learned', pose: 'hungerLeapLearned', learned: true, learns: undefined,
+  const leapLearned = { ...leap, id: 'leapLearned', name: 'Canopy Drop, Learned', pose: 'hungerLeapLearned', learned: true, learns: undefined,
     hits: [{ ...LAND_HIT, follow: 0.3 }, { startup: 0.8, active: 0.16, follow: 0.6, tell: 'clawR', leap: { from: 0.3, max: 10, short: 1.2 }, damage: 40, impact: { ring: 5.0, crack: 2.2, dust: 22, shake: 0.18 } }, SHOCK_HIT],
     recovery: 2.7 };
   delete leapLearned.learns;
@@ -300,8 +313,8 @@
 
   const ANTLERED_HUNGER = {
     id: 'antlered', model: 'antleredHunger', name: 'The Antlered Hunger',
-    description: 'The hunger the Ember left behind, wearing a starving stag. Every move of its own you escape, it learns, and comes again changed: its antlers light for each one. Break its guard and it forgets them all. It strikes what stands before it; behind it, mind its kick.',
-    scale: 2.3, bulk: 1.2, radius: 0.95, color: 0x4a3626, weapon: 'none', idle: 'sway', noRepeat: 2,
+    description: 'A starving stag the size of a house, the hats of the crews it ate hung on its antlers. Every move of its own you escape, it learns, and comes again changed: a mushroom lights on its antlers for each one. Break its guard and it forgets them all. Behind it, mind its kick.',
+    scale: 2.3, bulk: 1, radius: 0.95, color: 0x4a3626, weapon: 'none', idle: 'sway', noRepeat: 2,
     visual: { skin: 0x5a4632, roughness: 0.85, rim: 0.5 },
     hp: 2600, poise: 240, speed: 3.1, turnRate: 3.4, trackRate: 1.9, approach: 0.8, kite: 0.02,
     cooldown: [0.9, 1.98], flinchTime: 0, staggerTime: 1.4, parriedTime: 1.8, deathFade: 7,

@@ -25,6 +25,7 @@ const FILES = {
   'gargoyle': { sources: ['gargoyle'] },
   'sentinel': { sources: ['sentinel'] },
   'captain': { sources: ['brann'] },   // Captain Brann (pass 242, PLAN S4: the world card's figure)
+  'hunger': { sources: ['hunger'] },   // the Antlered Hunger of Mosshorn (pass 257, PLAN S4b: the world card's moss stag)
   'young-pirate': { sources: ['young_pirate'] },   // the player, the young pirate (pass 246, PLAN S4: the world card's figure)
   'bellwarden': { sources: ['bellwarden'] },
   'giant': { sources: ['giant'] },

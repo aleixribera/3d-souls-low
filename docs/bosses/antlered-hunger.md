@@ -1,7 +1,13 @@
 # The Antlered Hunger
 
 The fifth boss through the system (`system.md`; PLAN item 6, the roster in the order players meet them). Data:
-`js/data/bosses/antlered-hunger.js` (boss id `antlered`, model `antleredHunger`); model: `tools/blender/antlered_beast.py`.
+`js/data/bosses/antlered-hunger.js` (boss id `antlered`, model `antleredHunger`); model: `tools/blender/hunger.py` (pass 257;
+`antlered_beast.py` was the old hunched beast, still packed in `js/baked/snow-church.js`).
+Pass 257 (PLAN S4b): the world card's moss stag of Mosshorn (STORY.md 2), sculpted in its stance on four legs, a bare
+skull with yellow eyes, ribs down each flank, a moss mantle, a red and a blue pirate hat on its long antlers; it walks as
+a trot (`gait: 'four'`). Its attacks re-skinned for the jungle (names and `moss` effects; timings and hitboxes kept,
+`tests/hunger-reskin.cjs`): the Moss Rake, the Hat Rack, the Root Stamp, the Thicket Charge, the Bellow, the Canopy Drop;
+its learned moves light glowing mushrooms on the antlers.
 Status: pass 132, the moveset audit (below), and every follow-through carries it on past the strike
 (`tools/body-check.cjs`: 11 hits flagged before, none after). Pass 133: the parries and a name of its own (below), and
 its cel look's first step: a heavy wind-up grows the halo on what strikes instead of washing its hide orange
@@ -49,19 +55,19 @@ quills along its back, long clawed forelimbs. From 20 m: the antlers, and the em
 
 | Attack | Tell (its own pose) | Answer | Punishes |
 | --- | --- | --- | --- |
-| Claw Rake | rearing back, the right claw high beside its skull, body turned right; then the left | parry, parry | standing in reach |
-| Claw Rake, Learned | the Rake, then both claws drawn back low and wide; held | parry three | rolling after the second |
-| Antler Hook | the skull dipped low to its left, antlers raking the floor | parry or roll | standing at its side |
-| Antler Hook, Learned | the Hook, then the skull dipped to its right | parry or roll, twice | rolling the way the hook went |
-| Rearing Pound | up on its hind legs, both claws high, the skull looking down; held | parry or roll | greed after a string |
-| Rearing Pound, Learned | the rear again, a stride on; the floor jumps round it | parry or roll, then jump or roll | rolling only once |
-| Antler Charge | its head down, the right fist pawing back along the floor | parry, step aside or roll | keeping your distance |
-| Antler Charge, Learned | past you it turns on its haunches | parry, step aside or roll, twice | stopping after the first |
+| Moss Rake | rearing back, the right claw high beside its skull, body turned right; then the left | parry, parry | standing in reach |
+| Moss Rake, Learned | the Rake, then both claws drawn back low and wide; held | parry three | rolling after the second |
+| Hat Rack | the skull dipped low to its left, antlers raking the floor | parry or roll | standing at its side |
+| Hat Rack, Learned | the Hook, then the skull dipped to its right | parry or roll, twice | rolling the way the hook went |
+| Root Stamp | up on its hind legs, both claws high, the skull looking down; held | parry or roll | greed after a string |
+| Root Stamp, Learned | the rear again, a stride on; the floor jumps round it | parry or roll, then jump or roll | rolling only once |
+| Thicket Charge | its head down, the right fist pawing back along the floor | parry, step aside or roll | keeping your distance |
+| Thicket Charge, Learned | past you it turns on its haunches | parry, step aside or roll, twice | stopping after the first |
 | Hind Kick | its weight on its fists, hind legs drawn up, the skull looking back between its forelegs | parry or roll | standing behind it |
 | Hind Kick, Learned | the kick, then the right claw thrown out wide | parry or roll, or be out of reach | staying behind it |
-| The Roar (starving opener) | its skull thrown back, its arms flung wide | jump or roll | standing anywhere near at the change |
-| The Fall (starving) | crouched on its haunches, both fists flung up as it springs | roll, then jump or roll the floor | keeping your distance |
-| The Fall, Learned (starving) | the pounce again | roll, roll, then the floor | rolling only once |
+| The Bellow (starving opener) | its skull thrown back, its arms flung wide | jump or roll | standing anywhere near at the change |
+| Canopy Drop (starving) | crouched on its haunches, both fists flung up as it springs | roll, then jump or roll the floor | keeping your distance |
+| Canopy Drop, Learned (starving) | the pounce again | roll, roll, then the floor | rolling only once |
 | Starving Frenzy (starving) | rakes right, left, right, then the right claw straight up over its skull | parry three, roll the chop | mashing |
 
 Strings, every one broken by a counter (PLAN item 3): the Claw Rake, the Starving Frenzy, and the six learned forms.
