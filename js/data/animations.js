@@ -179,8 +179,9 @@ const ANIM_SETTINGS = {
   // went by the end of its follow-through (`reach` of that already as it lands), both settling through the recovery.
   swing: { lean: 0.16, load: 0.35, twist: 0.32, reach: 0.4 },
   // The player seen through what covers them (pass 218, js/player-xray.js): where a boss or a wall hides the body, its
-  // silhouette shows through in `core`, shading to `rim` at its edges (`edge`: from, to, of 1 - |normal . view|).
-  xray: { on: true, core: 0x7a5a3a, rim: 0xffe0a8, edge: [0.35, 0.85] },
+  // silhouette shows through in `core`, shading to `rim` at its edges (`edge`: from, to, of 1 - |normal . view|). Cool blue,
+  // the dash afterimages' family, so it reads against the warm coats and stone of every boss (pass 251: brown vanished into Brann).
+  xray: { on: true, core: 0x5a7cb8, rim: 0xd8ecff, edge: [0.35, 0.85] },
   // Dash afterimages (pass 91, js/afterimage.js): a pale copy of the body every `gap` m of a dash, frozen and fading over
   // `life` s, at most `perDash` per dash by effect budget (`pool` figures in all); a perfect dodge's are `dodge`. A copy
   // is lit at its edges and `core` of that across its middle, and fades in as the body leaves it (`clear`: from, to m);
