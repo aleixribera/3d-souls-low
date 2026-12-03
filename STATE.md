@@ -3,7 +3,7 @@
 The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 
 ## Now
-Paused by Aleix, 2026-12-03.
+- Resumed by Aleix, 2026-12-03 (director 5391d50): item P, then the Story and Rush tracks; stops at S4 and R6.
 - Stop point reached: the four backlog `Cut` steps are done (passes 193, 194, 196, 197).
 - Pass 197 (backlog cut 4 of 4: pass 188's Feel 3+, tried again). Check: the fixed panel lineup, Feel median 3+. Not
   met: a body drive under every swing scored Feel 2 from all 5 (15 of 15 spotted), so it was dropped; the Cut line is

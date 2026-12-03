@@ -8,9 +8,7 @@ Parts: judge (panel: `docs/scorecard/panel/`), review (weekly, from 2026-11-20),
 
 - `VISION.md`, `PLAN.md` (two tracks since 2026-12-03); `STORY.md` is the story. The old Story is a failed draft
   (Aleix, 2026-12-03): the Story track rewrites `STORY.md` (PLAN S1), as Aleix delegated the story to the loop.
-- Stop point (Aleix, 2026-12-03, "All 4 cuts"): the four `Cut` steps in `BACKLOG.md`, one pass each in backlog order (the three
-  from pass 174: strong-kit Rush median, Bell Warden's opening sweeps, Story's ordinary foes; then pass 188's Feel 3+);
-  the pass that finishes the fourth writes the pause line.
+- Stop point (Aleix, 2026-12-03, through the director): Story stops at PLAN S4 (for Aleix to play), Boss Rush at R6.
 - No per-release or per-model docs: the commit message holds the details, and the in-game changelog
   (`js/data/changelog.js`) is the one changelog. A model's notes are its `tools/blender/<name>.py` header.
 - Third-party assets: logged in the header of the file that uses it.
