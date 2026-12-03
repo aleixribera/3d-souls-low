@@ -17,13 +17,13 @@
       return await fn();
     } finally { Game.manualClock = manual; input.suspended = suspended; multiplayer.join = join; Game.showMenu('main'); }
   }
-  const draw = () => { for (let i = 0; i < 3; i++) lobbyScene.frame(0.1); };
-  const pieces = id => { let n = 0; stage.group.traverse(o => { if (o.userData.prop === id) n++; }); return n; };
+  const draw = () => { lobbyScene.frame(0.1); lobbyScene.finish(); for (let i = 0; i < 3; i++) lobbyScene.frame(0.1); };   // built now, not a little a frame
+  const pieces = (id, name = 'deck') => { let n = 0; lobbyScene.group(name).traverse(o => { if (o.userData.prop === id) n++; }); return n; };
 
   // Aleix: "a new player model or a new barrel model instantly works in the menu without the agent needing to do anything".
   test('Menus: the scenes draw every piece by id, so a new barrel look and a new player model show with no menu work', () => onTitle(() => {
     draw();
-    expect.ok(lobbyScene.scene === 'deck' && stage.id.startsWith('menu:deck'), `the title stands on the ship's deck (${lobbyScene.scene}, ${stage.id}; mode ${Game.mode}, loading ${Game.loading}, player ${!!Game.player}, hidden ${document.hidden}, turn ${!$('turnPhone') || $('turnPhone').hidden}, menu ${$('menu').className}, screen ${Game.screen})`);
+    expect.ok(lobbyScene.scene === 'deck' && lobbyScene.ready && stage.id.startsWith('menu:') && lobbyScene.group('deck').visible, `the title stands on the ship's deck (${lobbyScene.scene}, ${stage.id}; mode ${Game.mode}, loading ${Game.loading}, player ${!!Game.player}, hidden ${document.hidden}, turn ${!$('turnPhone') || $('turnPhone').hidden}, menu ${$('menu').className}, screen ${Game.screen})`);
     expect.ok(lobbyScene.model === PLAYER_DEF.look.model && lobbyScene.bodies === 1, `you stand there in the player's model (${lobbyScene.model}, ${lobbyScene.bodies} bodies)`);
     const want = MENU_SCENES.deck.pieces.filter(P => P.prop === 'barrel').length;
     expect.ok(want > 0 && pieces('barrel') === want, `every barrel of the scene is the 'barrel' prop (${pieces('barrel')} of ${want})`);
@@ -35,11 +35,30 @@
       PROP_LOOKS.barrel = g => { built++; g.add(new THREE.Mesh(new THREE.TetrahedronGeometry(0.4), new THREE.MeshBasicMaterial({ color: 0x00ff00 }))); };
       PLAYER_DEF.look.model = other;
       lobbyScene.rebuild(); draw();
-      expect.ok(built === want, `the new barrel look drew every barrel (${built} of ${want})`);
+      const all = Object.values(MENU_SCENES).reduce((n, S) => n + S.pieces.filter(P => P.prop === 'barrel').length, 0);   // every scene is built at once
+      expect.ok(built === all, `the new barrel look drew every barrel (${built} of ${all})`);
       expect.ok(lobbyScene.model === other && lobbyScene.bodies === 1, `the new player model stands there (${lobbyScene.model}, wanted ${other})`);
       Game.showMenu('storyRun'); draw();
-      expect.ok(lobbyScene.scene === 'harbour' && built > want, `the Story menu's harbour, built from the same ids (${lobbyScene.scene}, ${built - want} barrels)`);
+      const harbour = MENU_SCENES.harbour.pieces.filter(P => P.prop === 'barrel').length;
+      expect.ok(lobbyScene.scene === 'harbour' && harbour > 0 && pieces('barrel', 'harbour') === harbour && built === all, `the Story menu's harbour, built from the same ids (${lobbyScene.scene}, ${pieces('barrel', 'harbour')} of ${harbour} barrels)`);
     } finally { PROP_LOOKS.barrel = barrel; PLAYER_DEF.look.model = model; lobbyScene.rebuild(); }
+  }));
+
+  // Aleix: "the render loading slows down the entire main menu for everything while loading, going back". The scenes are
+  // built once: title to Story and Back show the stage's other group, never a new stage, bodies or pieces.
+  test('Menus: the scenes are built once, so Story, Back and the lobby reuse the same stage and bodies', () => onTitle(() => {
+    draw();
+    const first = stage, deck = lobbyScene.group('deck'), harbour = lobbyScene.group('harbour'), body = lobbyScene.bodies;
+    let built = 0; const looks = { ...PROP_LOOKS };
+    try {
+      for (const k in looks) PROP_LOOKS[k] = (...a) => { built++; return looks[k](...a); };
+      Game.showMenu('storyRun'); for (let i = 0; i < 3; i++) lobbyScene.frame(0.1);
+      expect.ok(lobbyScene.scene === 'harbour' && lobbyScene.ready && harbour.visible && !deck.visible, `Story shows the harbour at once (${lobbyScene.scene}, ready ${lobbyScene.ready})`);
+      Game.showMenu('main'); for (let i = 0; i < 3; i++) lobbyScene.frame(0.1);
+      expect.ok(lobbyScene.scene === 'deck' && deck.visible && !harbour.visible, `Back shows the deck again (${lobbyScene.scene})`);
+      expect.ok(stage === first && lobbyScene.group('deck') === deck && built === 0 && lobbyScene.bodies === body,
+        `the same stage, groups and bodies: nothing built again (${stage.id} vs ${first.id}, ${built} pieces built)`);
+    } finally { Object.assign(PROP_LOOKS, looks); }
   }));
 
   // The menus' shape (PLAN S2b): one main action each, four visible choices at most, the rest behind More.

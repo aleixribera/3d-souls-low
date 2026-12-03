@@ -68,7 +68,11 @@ class AudioManager {
     this.buses = {};
     for (const name in A.buses) { const b = g(); b.gain.value = A.buses[name]; b.connect(this.mix); this.buses[name] = b; }
     // Reverb: a generated room (decaying, darkening noise), shared by every voice through its send.
-    this.verbIn = g(); const conv = c.createConvolver(); conv.buffer = this.makeRoom(); const ret = g(); ret.gain.value = A.reverb.level;
+    // (pass 267) The reverb and noise are generated a slice at a time after this (`fill`): all at once, they held the first
+    // key press or tap on the title 80-190 ms (tools/menu-perf.cjs --profile). Until then the noise is silence and the
+    // room dry.
+    this.fills = [];
+    this.verbIn = g(); const conv = c.createConvolver(); this.makeRoom(b => { conv.buffer = b; }); const ret = g(); ret.gain.value = A.reverb.level;
     this.verbIn.connect(conv); conv.connect(ret); ret.connect(this.mix);
     // Noise beds, shared; each play starts at a random point in them.
     this.noise = { white: this.makeNoise('white'), pink: this.makeNoise('pink'), brown: this.makeNoise('brown') };
@@ -85,31 +89,48 @@ class AudioManager {
   wake() { if (this.ctx && !this.offline && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); }
 
   makeNoise(color) {
-    const c = this.ctx, n = Math.floor(c.sampleRate * 2), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0), r = mulberry32(color.length * 7919 + 17);
-    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, last = 0;
-    for (let i = 0; i < n; i++) {
-      const w = r() * 2 - 1;
-      if (color === 'white') d[i] = w;
-      else if (color === 'pink') {   // Paul Kellet's filter
-        b0 = 0.99886 * b0 + w * 0.0555179; b1 = 0.99332 * b1 + w * 0.0750759; b2 = 0.96900 * b2 + w * 0.1538520;
-        b3 = 0.86650 * b3 + w * 0.3104856; b4 = 0.55000 * b4 + w * 0.5329522; b5 = -0.7616 * b5 - w * 0.0168980;
-        d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11; b6 = w * 0.115926;
-      } else { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; }   // brown: a leaky integral
-    }
+    const c = this.ctx, n = Math.floor(c.sampleRate * 2), buf = c.createBuffer(1, n, c.sampleRate), d = new Float32Array(n), r = mulberry32(color.length * 7919 + 17);
+    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, last = 0, i = 0;
+    this.fill(n, until => {
+      for (; i < until; i++) {
+        const w = r() * 2 - 1;
+        if (color === 'white') d[i] = w;
+        else if (color === 'pink') {   // Paul Kellet's filter
+          b0 = 0.99886 * b0 + w * 0.0555179; b1 = 0.99332 * b1 + w * 0.0750759; b2 = 0.96900 * b2 + w * 0.1538520;
+          b3 = 0.86650 * b3 + w * 0.3104856; b4 = 0.55000 * b4 + w * 0.5329522; b5 = -0.7616 * b5 - w * 0.0168980;
+          d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11; b6 = w * 0.115926;
+        } else { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; }   // brown: a leaky integral
+      }
+    }, () => buf.copyToChannel(d, 0));   // whole, into the buffer (a playing source may hold it: Firefox detaches its arrays)
     return buf;
   }
-  makeRoom() {
+  makeRoom(done) {   // the convolver takes its buffer once it is whole (it copies it when set)
     const c = this.ctx, R = AUDIO.reverb, n = Math.floor(c.sampleRate * R.time), buf = c.createBuffer(2, n, c.sampleRate), r = mulberry32(4242);
-    const a0 = 1 - Math.exp(-2 * Math.PI * R.damp / c.sampleRate);
-    for (let ch = 0; ch < 2; ch++) {
-      const d = buf.getChannelData(ch); let lp = 0;
-      for (let i = 0; i < n; i++) {
-        const t = i / n;
+    const a0 = 1 - Math.exp(-2 * Math.PI * R.damp / c.sampleRate), D = [new Float32Array(n), new Float32Array(n)];
+    let j = 0, lp = 0;
+    this.fill(2 * n, until => {
+      for (; j < until; j++) {
+        const ch = j < n ? 0 : 1, i = j - ch * n, t = i / n;
+        if (i === 0) lp = 0;
         lp += a0 * (1 - 0.65 * t) * ((r() * 2 - 1) - lp);   // darker as it dies away
-        d[i] = lp * Math.pow(1 - t, R.decay) * 2.2;
+        D[ch][i] = lp * Math.pow(1 - t, R.decay) * 2.2;
       }
+    }, () => { buf.copyToChannel(D[0], 0); buf.copyToChannel(D[1], 1); done(buf); });
+  }
+  // Run `run(upTo)` until it has done `n` samples: at once offline (the tests' renders), else 6 ms of it at a time
+  // between frames, in order, then `done`.
+  fill(n, run, done) {
+    if (this.offline) { run(n); if (done) done(); return; }
+    this.fills.push({ n, run, done, at: 0 });
+    if (this.fills.length === 1) setTimeout(() => this.fillSome(), 0);
+  }
+  fillSome() {
+    const F = this.fills, t0 = performance.now();
+    while (F.length && performance.now() - t0 < 6) {
+      const f = F[0]; f.at = Math.min(f.n, f.at + 4096); f.run(f.at);
+      if (f.at >= f.n) { F.shift(); if (f.done) f.done(); }
     }
-    return buf;
+    if (F.length) setTimeout(() => this.fillSome(), 0);
   }
   makeStrip() {
     const c = this.ctx, v = { input: c.createGain(), lp: c.createBiquadFilter(), pan: c.createStereoPanner(), send: c.createGain(),

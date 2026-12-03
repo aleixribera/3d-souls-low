@@ -22,13 +22,11 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 
 - Find (pass 197): a body drive under every player swing showed on close strips, not to the panel (Feel 2 from
   all 5). Pass 202 took the read at distance; still open: motion blur in the swings.
-- Other games' names left in code after pass 176 (PLAN Now 3 cleared Godfrey, Godrick, Radagon, Maliketh, Crucible,
-  Elden): Margit (26 lines), Malenia (10), Destined Death and `destined` (36, an opt-in nobody uses since pass 176, as
-  is `sphere`), Black Blade (`js/blackblade.js`), Tarnished, Mohg, Morgott, Erdtree, Leyndell; mostly comments and old
-  tests' "no old names" regexes. Clear one, then add it to `docs/old-names.txt` (`tests/original-names.cjs`).
-- Dead references to posture and executions since the Finishing Blow (pass 100): `camera-feel.js`, `animator.js`
-  (ES.BROKEN), `lessons.js`, `data/lessons.js`, `levels/long-hall.js` (the lessons `stance` and `execute` wait on
-  events that never come), `rig.js`, `world-hints.js`, `tests/onboarding.cjs` (PLAN 3).
+- Other games' names left in code (pass 176): Margit, Malenia, Destined Death/`destined` (unused opt-in, as `sphere`),
+  Black Blade (`js/blackblade.js`), Tarnished, Mohg, Morgott, Erdtree, Leyndell; mostly comments and old tests'
+  regexes. Clear one, then add it to `docs/old-names.txt` (`tests/original-names.cjs`).
+- Dead posture/execution references since pass 100: `camera-feel.js`, `animator.js` (ES.BROKEN), `lessons.js`,
+  `data/lessons.js`, `levels/long-hall.js` (lessons `stance`, `execute`), `rig.js`, `world-hints.js`, `tests/onboarding.cjs`.
 - Server claim gaps (harmless among friends): flask use (`useItem`) is not checked; a parry claim during a gilt echo
   is not rejected; a bolt inside a parryable attack is checked with `canParryAttack`, not `canParryHit`.
 - 92 of 197 boss attacks can't be deflected (area hits, leaps); PLAN 5's "`noParry` on a quarter at most" applies
@@ -36,7 +34,7 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 - `startFight('dummy')` under `Game.manualClock` turns positions to NaN (no `speed`, starts in chase).
 - A test that empties `Game.enemies` without `sim.clearEnemies()` leaves figures for later tests; a runner check
   would catch it.
-- Flaky: `abilities` Node check (`tests/abilities.cjs:572`, run 43632565109); `lobby-polish-browser` preset switch.
+- Flaky: `abilities` Node check (`tests/abilities.cjs:572`); `lobby-polish-browser` preset switch.
 
 ## Story
 - Open (pass 261, Bertil): key teeth read rounded; the rush clip has the old key. `judge-round tally` misreads a
@@ -59,9 +57,12 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
   the floor while the striker is overhead or behind him (sweeps, Upswing); slips read as stone rubble, nothing says
   silence. Try: a monk built for the camera (neck, shoulders, a hem that flares), the yoke smaller and lower, effects
   at the striker's head, a shush pose.
-- Find (pass 232): the world cards' weak spots, each named by one judge of three: blotchy cel bands on the big coats
-  (Ostrey, Oswin, Agathe, Hale), Hollis's melted sash, Aldric's slab sash end, the Ringer's chain as loose
-  rings, the King's Blade's blank face. Fix in the in-game model swap (S4b).
+- Find (pass 232, world cards): blotchy cel bands on big coats (Ostrey, Oswin, Agathe, Hale), Hollis's sash, Aldric's
+  sash end, the Ringer's chain, the King's Blade's blank face. Fix in the model swap (S4b).
+
+## Menus
+- Find (267, `tools/menu-perf.cjs --profile`): a fresh browser's first lobby open drops a 100 ms frame, no script
+  in it; first press: 46 ms in `audio.init`. `experience-browser` 844x390 title "regions overlap".
 
 ## Boss Rush
 

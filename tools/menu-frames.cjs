@@ -28,7 +28,8 @@ const out = path.resolve(arg('--out') || path.join(__dirname, '..', 'docs', 'sco
         localStorage.setItem('combatArena.onlineName', 'Wanderer');
       });
       await page.goto(url); await page.waitForFunction(() => window.__arenaReady, null, { timeout: 120000 });
-      const shot = async name => { await page.waitForTimeout(900); await page.screenshot({ path: path.join(out, `menu-${name}-${tag}.jpg`), type: 'jpeg', quality: 72 }); };
+      const shot = async name => { await page.waitForFunction(() => (!lobbyScene.wanted() || lobbyScene.ready) && getComputedStyle(document.getElementById('view')).opacity === '1', null, { timeout: 30000 }); await page.waitForTimeout(900);   // built and faded in (js/lobby-scene.js)
+        await page.screenshot({ path: path.join(out, `menu-${name}-${tag}.jpg`), type: 'jpeg', quality: 72 }); };
       await page.evaluate(() => Game.showMenu('main')); await shot('title');
       await page.evaluate(() => Game.showMenu('more')); await shot('more');
       await page.evaluate(() => { Game.showMenu('main'); Game.select(Game.menuItems.findIndex(it => it.name === 'Story')); Game.confirm(); });   // the title's Story, as a player opens it

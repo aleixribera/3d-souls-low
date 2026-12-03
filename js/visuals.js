@@ -1485,7 +1485,8 @@ const visuals = (() => {
     hooks, composer, passes: { bloom, grade },
     quality: () => quality,
     lowHealth: () => lowHp,
-    clearMarks() { decals.clear(); debris.clear(); for (const h of hooks.clear) h(); },   // a fight's marks and effects off a stage that stays (the lobby's scene)
+    clearMarks() { decals.clear(); debris.clear(); for (const h of hooks.clear) h(); },
+    mergeStatic,   // one mesh per material under a group (js/lobby-scene.js merges its scenes ahead, a frame each)   // a fight's marks and effects off a stage that stays (the lobby's scene)
     lights: () => st.lights,   // the point lights quality.lights limits (visible ones are lit this frame)
     lightSources: () => (stage && stage.lightSources) || st.lights,   // every fixed light source of the stage, drawn or not
     look: () => A,
@@ -1607,8 +1608,11 @@ const visuals = (() => {
       st.lights = built.lightPool || []; st.pooled = !!built.lightPool;   // the lights quality.lights limits: the pool, or every light of an unculled level
       if (!built.lightPool) G.traverse(o => { if (o.isPointLight) st.lights.push(o); });
       for (const g of built.gates) mergeGate(g.mesh);
-      mergeStatic(G, new Set([...built.gates.map(g => g.mesh), ...(built.traps || []).map(t => t.group), ...flames.filter(f => f.group === G).map(f => f.mesh),
-                              ...st.bonfires.map(b => b.core), ...(st.sky ? [st.sky] : []), ...(st.landmark ? [st.landmark] : [])]));
+      // `mergeRoots`: the stage merges within each of these groups only (the menus' scenes, js/lobby-scene.js, shown one
+      // at a time and merged by it beforehand: []); otherwise the whole stage.
+      const keep = new Set([...built.gates.map(g => g.mesh), ...(built.traps || []).map(t => t.group), ...flames.filter(f => f.group === G).map(f => f.mesh),
+                            ...st.bonfires.map(b => b.core), ...(st.sky ? [st.sky] : []), ...(st.landmark ? [st.landmark] : [])]);
+      for (const R of built.mergeRoots || [G]) mergeStatic(R, keep);
       applyLook();
       for (const h of hooks.clear) h();
       for (const h of hooks.stage) h(d, built);

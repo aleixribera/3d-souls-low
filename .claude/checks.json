@@ -14,6 +14,7 @@
   {"pattern": "tools/(kit-play)\\.cjs", "name": "play {1}", "fail": "(?m)^page errors:"},
   {"pattern": "tools/(corvel-play)\\.cjs", "name": "play {1}", "fail": "(?m)^\\s+FAIL: "},
   {"pattern": "tools/(menu-path)\\.cjs", "name": "play {1}", "fail": "(?m)did not happen|^\\w*Error"},
+  {"pattern": "tools/(menu-perf)\\.cjs", "name": "{1}", "fail": "(?m)menu perf: FAIL|^\\w*Error"},
   {"pattern": "tools/(weapon-probe|weapon-sheet)\\.cjs", "name": "{1}", "fail": "(?m)^page errors:|^\\w*Error"},
   {"pattern": "tools/(judge-round)\\.cjs\\s+tally", "name": "judge round", "fail": "NOT MET"},
   {"pattern": "tools/(edge-lead)\\.cjs", "name": "{1}", "fail": "(?m)^BAD |^page errors:|^\\w*Error"},

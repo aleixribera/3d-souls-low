@@ -160,7 +160,7 @@ const shot = (page, name, clip) => page.screenshot({ path: path.join(out, name +
       }
       await page.evaluate(() => { Game.clearActors(); Game.showMenu('main'); Object.defineProperty(multiplayer, 'partySize', { get: () => 3 }); });
       await joinLobby(page);
-      await page.waitForFunction(() => lobbyScene.active && lobbyScene.bodies === 3, null, { timeout: 10000 });
+      await page.waitForFunction(() => lobbyScene.ready && lobbyScene.bodies === 3, null, { timeout: 20000 });
       cuts.push((Date.now() - t0) / 1000); await page.waitForTimeout(6000); cuts.push((Date.now() - t0) / 1000);
       await page.setViewportSize({ width: 1920, height: 1080 }); await page.waitForTimeout(800); await shot(page, 'lobby-scene-wide');
       console.log('lobby scene');

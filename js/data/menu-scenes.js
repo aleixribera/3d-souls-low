@@ -11,13 +11,17 @@
 //   camera      `distance` m from the party towards the camera, `height` m above the floor, looking at `lookHeight`,
 //               stepping `shift` m left on a landscape screen (the figures stand clear of the menu on the left), and
 //               swinging round by up to `drift.angle` rad over `drift.period` s (still with reduced motion).
+// The scenes are one stage, each shown alone (js/lobby-scene.js): the stage's sky and look are the first scene's, and a
+// switch changes only the light (sun, fog, ambient), so keep every scene's atmosphere MENU_DAYLIGHT.
 // Pass 228: in the game's look, Bright and Bold (VISION; docs/style/board-1-boardc.jpg): its noon sun, sky and grade
 // (tools/style-boards/directions.cjs `boardc`), the sun behind the camera so the party is lit, and the board's sea,
 // ship, pier, islands and clouds (js/props-world.js).
 const MENU_DAYLIGHT = sun => ({
-  background: 0x8ec4f0, fog: 0xa6d2f2, fogDensity: 0.0012,   // the board's fog thinned: at 0.0035 a milky haze lay over the deck shots (pass 228's judges)
+  // (pass 267) the levels' noon since pass 263 (js/levels/corvel.js): the game's exposure (CONFIG.VISUALS.exposure, not
+  // 1.1), the fog the sky's blue (not a milky pale), less hemisphere fill so the shadows keep their bands.
+  background: 0x8ec4f0, fog: 0x8ec4f0, fogDensity: 0.0012,   // the board's fog thinned: at 0.0035 a milky haze lay over the deck shots (pass 228's judges)
   moon: { color: 0xfff0d8, intensity: 3.4, position: sun }, ambient: { color: 0xa8b4d0, intensity: 1.35 },
-  hemi: { sky: 0x9ccaf8, ground: 0x6a4c30, intensity: 1.0 }, exposure: 1.1, ash: 0, dust: 0, rim: 0xfff0c0,
+  hemi: { sky: 0x9ccaf8, ground: 0x6a4c30, intensity: 0.7 }, ash: 0, dust: 0, rim: 0xfff0c0,
   grade: { shadowTint: [0.84, 0.9, 1.16], highlightTint: [1.05, 1.0, 0.92], saturation: 1.2 }, surface: { moss: 0.1, grime: 0.45 },
   sky: { zenith: 0x2a74d8, sun: 0xfff2c8, sunDir: sun.map(v => v / Math.hypot(...sun)) },
 });
