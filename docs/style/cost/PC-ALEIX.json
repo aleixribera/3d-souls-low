@@ -1,0 +1,76 @@
+{
+  "when": "2026-12-03T12:21:03.233Z",
+  "platform": "win32",
+  "rows": [
+    {
+      "id": "classic",
+      "frameMs": 7.18,
+      "frameP95": 10.7,
+      "fps": 139.3,
+      "gpuMs": 2.93,
+      "frames": 1113,
+      "gpuName": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "size": "1920x1080"
+    },
+    {
+      "id": "cel",
+      "frameMs": 7,
+      "frameP95": 9.6,
+      "fps": 142.9,
+      "gpuMs": 2.64,
+      "frames": 1142,
+      "gpuName": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "size": "1920x1080"
+    },
+    {
+      "id": "boardc",
+      "frameMs": 8,
+      "frameP95": 14.5,
+      "fps": 125,
+      "gpuMs": 3.39,
+      "frames": 999,
+      "gpuName": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "size": "1920x1080"
+    },
+    {
+      "id": "tradewind",
+      "frameMs": 9.4,
+      "frameP95": 14.9,
+      "fps": 106.4,
+      "gpuMs": 5.68,
+      "frames": 850,
+      "gpuName": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "size": "1920x1080"
+    },
+    {
+      "id": "sakuga",
+      "frameMs": 9.07,
+      "frameP95": 15.3,
+      "fps": 110.3,
+      "gpuMs": 5.34,
+      "frames": 881,
+      "gpuName": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "size": "1920x1080"
+    },
+    {
+      "id": "inktone",
+      "frameMs": 7.52,
+      "frameP95": 9.7,
+      "fps": 133,
+      "gpuMs": 4.1,
+      "frames": 1062,
+      "gpuName": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "size": "1920x1080"
+    },
+    {
+      "id": "pop",
+      "frameMs": 7.32,
+      "frameP95": 9.6,
+      "fps": 136.6,
+      "gpuMs": 3.25,
+      "frames": 1091,
+      "gpuName": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "size": "1920x1080"
+    }
+  ]
+}
