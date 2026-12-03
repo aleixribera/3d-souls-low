@@ -15,5 +15,6 @@
   {"pattern": "tools/(corvel-play)\\.cjs", "name": "play {1}", "fail": "(?m)^\\s+FAIL: "},
   {"pattern": "tools/(menu-path)\\.cjs", "name": "play {1}", "fail": "(?m)did not happen|^\\w*Error"},
   {"pattern": "tools/(weapon-probe|weapon-sheet)\\.cjs", "name": "{1}", "fail": "(?m)^page errors:|^\\w*Error"},
+  {"pattern": "tools/(judge-round)\\.cjs\\s+tally", "name": "judge round", "fail": "NOT MET"},
   {"pattern": "tools/(model-lab-shot)\\.cjs", "name": "frames {1}", "fail": "(?m)^page errors:|^\\w*Error"}
 ]
