@@ -18,4 +18,5 @@ execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', clip, '-vf', `fps=1/${
 console.log(out);
 console.log(`Reader (one fresh subagent, this sheet only): "A contact sheet, one frame every ${step} s, left to right then`
   + ' top to bottom, of a fight in a browser action game. What in it looks broken, buggy or wrong to a player? Up to 5,'
-  + ' worst first, one line each naming the frames (row, column); \'nothing\' if nothing."');
+  + ' worst first, one line each naming the frames (row, column); \'nothing\' if nothing. Last line:'
+  + ' VERDICT: PASS if nothing looks broken, else VERDICT: FAIL."');

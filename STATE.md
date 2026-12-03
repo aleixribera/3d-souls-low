@@ -3,15 +3,9 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-- Pass 207 (Story): S2, pass 1. Check: greybox by keys and touch (`tools/story-frame-check.cjs`). Met.
-- Pass 211 (Story): S3, pass 2 (208's shifts was not met: Aleix "broken"; fixed here). Met with stand-ins, cuts in
-  `BACKLOG.md`; clips `docs/scorecard/now/kit-*.mp4`, sheets read fresh.
 - Story track: S1-S3 met; S4's crew (pass 212, v7.248.0, clip `crew-fight.mp4`); next its rooms;
   panic offline (S7).
-- Pass 206 (Rush): R1, pass 2. Check: before/after clip `docs/scorecard/now/rush-clip-before-after.mp4`: earth tones
-  (v7.244.0). Awaiting Aleix's word.
-- Pass 214 (Rush): R4, pass 1. Check: rule book, `tools/rush-hud-check.cjs`: met (v7.249.0).
-- Rush track: R1 awaits Aleix; R2-R4 met; R5 waits on S4. Next: the boss hides the player up close.
+- Rush track: R1 goes to three judges (Aleix no longer reviews live); R2-R4 met; R5 waits on S4. Next: the boss hides the player up close.
 - PLAN Now 2 (speed branch, PR #15) waits on the Fedora laptop (offline; its gauntlet needs its display).
 - PLAN Now 4 (the phone): awaiting Aleix on his iPhone: play from the home screen, then `node tools/devices.cjs`
   shows his numbers against the speed line (60 fps on Normal).

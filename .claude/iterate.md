@@ -1,14 +1,14 @@
 # Iterate: Combat Arena 3D
 
 Model: opus, effort medium
-Skill synced: 5e51705
+Skill synced: ad91c61
 Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the game is played online).
 
 ## Vision and plan
 
 - `VISION.md`, `PLAN.md` (two tracks since 2026-12-03). `STORY.md` is the Story track's to write (Aleix delegated
   the story to the loop, 2026-12-03): the old Story is a failed draft, and PLAN S1 rewrites it.
-- Stop point: none (Aleix, 2026-12-03: "I will stop it when I want"; PLAN c76bca4). A track that runs out of items
+- Stop point and usage limit: none (Aleix, 2026-12-03: "I will stop it when I want"; PLAN c76bca4). A track that runs out of items
   gets the mid-week review ("Reviews") and goes on with the plan it writes.
 - One gate (Aleix, "Yes, gate it", PLAN 3278100): S5 waits until Aleix has played the Captain's level or 48 h after
   S4's popup; the S4 pass writes that time in `STATE.md`. Meanwhile Story takes S7 on that level, then S3's polish.
@@ -41,11 +41,6 @@ Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the
 - **Releases from parallel passes:** `node tools/release.cjs` runs in the pass's worktree after its rebase. If the
   atomic push is refused (someone else pushed or took the version), delete the local tag (`git tag -d v<version>`),
   drop the release commit (`git reset --hard HEAD~1`), rebase, and run `release.cjs` again.
-
-## Usage
-
-No usage limit (Aleix, 2026-12-03: "remove the restrictions, I will stop it when I want"); only the pause line or a
-track's stop ends passes.
 
 ## Reviews
 
