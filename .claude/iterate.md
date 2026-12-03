@@ -10,6 +10,8 @@ Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the
   the story to the loop, 2026-12-03): the old Story is a failed draft, and PLAN S1 rewrites it.
 - Stop point: none (Aleix, 2026-12-03: "I will stop it when I want"; PLAN c76bca4). A track that runs out of items
   gets the mid-week review ("Reviews") and goes on with the plan it writes.
+- One gate (Aleix, "Yes, gate it", PLAN 3278100): S5 waits until Aleix has played the Captain's level or 48 h after
+  S4's popup; the S4 pass writes that time in `STATE.md`. Meanwhile Story takes S7 on that level, then S3's polish.
 - No per-release or per-model docs: the commit message holds the details, and the in-game changelog
   (`js/data/changelog.js`) is the one changelog. A model's notes are its `tools/blender/<name>.py` header.
 - Third-party assets: logged in the header of the file that uses it.
