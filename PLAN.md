@@ -1,14 +1,13 @@
 # Plan
 
-The order of work under `VISION.md`, from the director's two grillings with Aleix on 2026-12-03 (the second: the
-pirate world). The loop reads it every pass and doesn't edit it: cuts and finds go to `BACKLOG.md`.
+The order of work under `VISION.md`, from the director's grillings with Aleix on 2026-12-03. The loop reads it every pass and doesn't edit it: cuts and finds go to `BACKLOG.md`.
 
 ## How the work runs (Aleix, 2026-12-03)
 
 - **Two tracks side by side:** Boss Rush (R) and Story (S), each taking its own items in order. Story may run several
   passes at once on separate files; Rush one. A track waits on the other only where an
   item says so.
-- **No usage limit:** "remove the restrictions, I will stop it when I want".
+- **No usage limit:** "I will stop it when I want".
 - **Nothing waits on Aleix but one gate:** "if I find something I will tell you". Taste picks are the judges' (below), each with a `Call:` line in the commit; what he finds when he plays
   comes in as bugs, first in line.
 - **The one gate** ("Yes, gate it"): S5 waits for him to play the Captain's island (S4), as it is the template the
@@ -18,19 +17,20 @@ pirate world). The loop reads it every pass and doesn't edit it: cuts and finds 
   gameplay without the Souls look (`VISION.md` "The world").
 - **The look: Bright and Bold** (Aleix: "I am decided"): look C carried out to sea for the whole game and its
   presentation (`docs/style/board-1-boardc.jpg`; settings `tools/style-boards/directions.cjs` `boardc`).
-- **Not squary** ("all combat arenas currently are squares and perfect shapes"; "it can be squared sometimes, but
-  ... even a squared market, has different streets, different symmetry, different environment items"): rooms, land
-  and Rush's arena are axis boxes today (`rect`, `halfX/halfZ`). The level kit takes any outline (a coastline, a
-  bending quay) for floor, walls, rails, land and collision; a square place may stay square, with streets off it at
-  uneven places, unlike sides, props breaking it up. Corvel's draft, Gull Rock and later arenas use it, Rush's in R5.
-  Check: no arena's top-down map is a bare, symmetric box or circle.
+- **Not squary, not in a row** ("all combat arenas currently are squares and perfect shapes"; "it can be squared
+  sometimes, but ... even a squared market, has different streets, different symmetry, different environment items";
+  "the rooms are too 'straight' one after another, same orientation, and all in a kind of grid"): today rooms, land and
+  Rush's arena are axis boxes in a line (`rect`, `halfX/halfZ`). The level kit takes any outline at any angle for
+  floor, walls, rails, land and collision; the way across an island winds and turns; a square place may stay square,
+  with streets off it at uneven places, unlike sides, props breaking it up. Corvel's draft, Gull Rock and later arenas
+  use it, Rush's in R5. Check: no top-down map shows a bare symmetric box or circle, or a row of same-facing places.
 - **AAA where it counts** (Aleix: "top tier production, AAA quality (not graphics, gameplay and mechanics wise)"): a
   check passes on how a fight, foe, boss or level plays and moves; the graphics stay simple (cel, baked light, cheap).
 - **Weapons behave** ("Weapons play a big role for enemies, make them behave correctly"): every new or changed foe and boss gets a weapon check, a
   clip at the game's camera and a side strip of every attack (`tools/anim-strip.cjs`): the grip, the angle all
   through the swing, the hit where the weapon is.
 - **The loop's story is a starting point** ("if the loop thinks there are better ways, allow it to deviate"): the premise, the order, names and places change when the
-  building shows something better, with a `Call:` line. References are the loop's pick too ("let it choose the best").
+  building shows something better, with a `Call:` line.
 - **No stop point:** a track out of items runs `souls-weekly-review` at once; the next pass takes the plan it writes.
 - **Balance is the loop's** (Aleix, 2026-11-20): every number is a starting point, changed with evidence in the commit.
 - **Judges** ("refine the judges"; still-frame judges passed a Swarm Survivors minute Aleix quit after 10 s):
@@ -62,7 +62,7 @@ bosses' new looks, their islands and crews. Per boss: who they are now (big almo
 the island built around their look and its style (coherent inside, varied from the next), a palette, references the
 loop chooses (bright cel-shaded island games, never One Piece's own); 2-3 directions as Blender figures on frames, sculpted and simple, never primitive stacks (VISION "Exceptional models"),
 three fresh judges pick. Then one image per boss and one for the player: the picked look with a one-line description
-in the image. Send all 15 to Aleix (files from the loop chat, and a phone push); nothing waits on his reply, and what
+in the image. Send all 15 to Aleix (files and a phone push); nothing waits on his reply, and what
 he says is fixed first. Check: the 15 images; the judges' picks in the report.
 
 **S4. The Captain's island, built to the bar.** First, the island sketched whole ("a coherent island
@@ -96,7 +96,7 @@ each old attack re-skinned (look, name, effects; timings and hitboxes kept) wher
 
 **S5. The other 13 islands** (after Aleix plays S4, or 48 hours after its popup), one boss each, sketched whole first as S4, built around its
 look, its foes each with a combat of their own ("unique enemies with unique combat", as the Captain's crew: panic,
-trample, flee), in `STORY.md`'s order, each through S4's check (no popup). What Aleix says about S4 is fixed in S4 first. Boss
+trample, flee), in `STORY.md`'s order, each through S4's check (no popup). Boss
 tries for a new player rise from 2-4 early to 3-6 late, a skilled one's from 1-2 to 2-3.
 
 **S6. Story's abilities:** 2 or 3, hand-crafted and permanent, each won from a boss, placed where the order needs
