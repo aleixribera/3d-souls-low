@@ -4,12 +4,12 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 
 ## Now
 - Resumed by Aleix, 2026-12-03: stop point is the four backlog `Cut` steps (`.claude/iterate.md`).
+- Pass 193 (backlog cut 1 of 4: the strong kit's Rush median, 1 of 1) done, v7.240.0. Check: `SKILLED=1 KIT=strong
+  node tools/rush-curve.cjs runs 120` median 25-30, under 5% at the cap: 28, 1 of 120 (`mightLate` 0.15 past fight 25,
+  `mightBlows` 0.35 -> 0.25; `docs/balance/README.md`). Next: cut 2, the Bell Warden's opening sweeps.
 - PLAN Now 2 (speed branch, PR #15) waits on the Fedora laptop (offline; its gauntlet needs its display).
 - PLAN Now 4 (the phone): awaiting Aleix on his iPhone: play from the home screen, then `node tools/devices.cjs`
   shows his numbers against the speed line (60 fps on Normal).
-- Pass 192 (Aleix's note on pass 191, 1 of 1) done, v7.239.0: the bars grow at most 3% a fight, never past 1.35x
-  (`rushGrowth`, `mightStep`, `mightCap`); `mightBlows` 0.35. Strong kit: largest step 10.1% -> 3.0%; fights
-  54/55/50/41 s (21+ under 45 s: Aleix's words win), median 25, 3 of 60 at the cap. `docs/balance/README.md`.
 - Awaiting Aleix's playtest (PLAN "Last"): 3 solo Rush runs by Aleix, a newcomer's 2 runs and a Story boss, recorded.
 
 ## Works
@@ -23,7 +23,7 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
   the in-page `model` filter, `Shover`, `Bowman`, `Wisp`, `Ultra performance` and
   validation at load.
 - Skilled bot fitted to Aleix's replay (pass 189): `tools/skilled-bot.cjs`, `rush-curve.cjs replay <run.ndjson>`.
-- A kit grows the bosses' bars, a step a fight (pass 191, 192): `CONFIG.endless.mightHealth`/`mightStep`/`mightCap`, `rushGrowth`; `tests/rush-flow.cjs`.
+- A kit grows the bosses' bars, a step a fight (pass 191, 192), and its blows late in a run (193): `CONFIG.endless.mightHealth`/`mightStep`/`mightCap`/`mightLate`, `rushGrowth`, `rushBlows`; `tests/rush-flow.cjs`.
 - Pace: `CONFIG.pace`, `CONFIG.enemy.press`/`bossDamage`, `rushPace`; `tests/boss-pace.cjs`, `rush-flow.cjs`;
   `tools/rush-curve.cjs bosses|runs|pairs` (`SKILLED=1`, `KIT=`, `SPLIT=1`, overrides in its header);
   `CONFIG.endless.mightBlows`; `tools/story-curve.cjs` (`SKILLED=1`). Balance: `docs/balance/README.md`.
