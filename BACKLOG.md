@@ -10,8 +10,7 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 - Find (pass 231, its six judges): Brann's sea leans on one cyan ring and foam; they asked for harbour objects (an anchor on a
   chain, a rolling wave crest, wet patches that stay like his fires) and a second hook pull. The opaque drop streaks
   (`ultraFx.drops`) drew nothing in a side strip (live, 300 of them): worth a look before blood relies on them.
-- Find (pass 237, 3/3 judges passed the new burning floors on `corvel-view-fire-*.jpg`): their one shared find, the flames are
-  soft teardrop sprites with no ink or light bands, like stock particles beside the inked world; also no smoke over a patch.
+- Find (pass 237, judges on `corvel-view-fire-*.jpg`): the flames are soft teardrop sprites, no ink or light bands; no smoke.
 - Found (pass 217): in a level of rooms a kicked barrel stays inside its one room rect: it stops at the seam to the next open room and passes through solids inside it (the fountain). Collide it with the world's solids instead.
 - Stand-in (pass 217, S4): Corvel's set pieces are kit stand-ins: the house falling across the market and the bell tower are burning floors (`shifts` on a zone), the Brute walks out of the yard (no wall breaks), pitch jars are kicked barrels, no throw. The real ones when S3's polish comes.
 - Found (pass 226, S7): Story online is proven on the greybox; Corvel online still needs its zone `shifts` started by people
@@ -20,8 +19,6 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 - Find (pass 211, fresh readers of the kit clips): spikes strike a player with no flinch (`loseHp`, not a hit); barrels and rope
   posts can stand in front of the camera; barrels drawn without interpolation; kit blows give no damage credit online.
 
-- Find (pass 197): a body drive under every player swing showed on close strips, not to the panel (Feel 2 from
-  all 5). Pass 202 took the read at distance; still open: motion blur in the swings.
 - Other games' names left in code (pass 176): Margit, Malenia, Destined Death/`destined` (unused opt-in, as `sphere`),
   Black Blade (`js/blackblade.js`), Tarnished, Mohg, Morgott, Erdtree, Leyndell; mostly comments and old tests'
   regexes. Clear one, then add it to `docs/old-names.txt` (`tests/original-names.cjs`).
@@ -37,6 +34,13 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 - Flaky: `abilities` Node check (`tests/abilities.cjs:572`); `lobby-polish-browser` preset switch.
 
 ## Story
+- Open (pass 268, glitch sweep, `node tools/glitch-sweep.cjs [--level=corvel]`): Gull Rock's landing rock draws
+  see-through at the landing camera: the cliff path's rock faces cross the rim's (buildRockFaces; hidden, it's
+  gone: `docs/scorecard/now/glitch-gull-rock-landing.jpg`). Three z-fights inside a mesh (the bar's 3): a side
+  skirt under the slip (115,-0.1,9), the cliff path's side (69,0,24), two kerb ends (31,0.7,-6.7).
+- Open (pass 268, Corvel, for its pass 2; same tool): 14 z-fight pairs (land 581 m2 at -12,-4.6,0; coping 184 m2 at
+  69.5,10,35), the camera 0.2 m off coping at (72,25), Torchboys in the player at
+  the well and rope fights, rerun since their `lean`.
 - Open (269, King's Blade): judges read the red parry tell as fire, the roll-only blue on a warm floor as green
   (kept); rime whitens him in side strips. Bertil: hollowBase's long left arm.
 - Open (261, Bertil): key teeth read rounded; `judge-round tally` misreads a gap that says "still".
@@ -86,11 +90,6 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
   cut and through Ravenous's turns, his back turned; the game camera sees him. A shorter or split mantle on the model.
 - Oswin's mantle (pass 145): it still turns as one board through the Royal Progress's turn from the side camera; a
   split mantle, as Hollis's. Pass 146 (`bars-1`): the same through Empty Reign's wind-up and after the Sworn Fist.
-- Deferred from item 8 batch 1 (pass 109): Iron Blood veins, Quick Draught smear, the level-IV streak, card hover
-  loops (design/abilities/BUILD-ORDER.md).
-- Pass 148's `bars-1` round (Agathe's) saw two older bosses' wind-ups covered: the Regent's Feast washes his whole body
-  red and then a fire burst whites it out; the castellans' Hewing opens on a white flash over the body. Check against
-  Oswin's fix (pass 146, `js/effect-lighting.js`).
 - Cut (pass 223): the player still reads as sinking into Aldric up close (pass 223's reader, rush-clip-phone-sheet.jpg;
   two passes on it). The figure gap in `tools/rush-clip.cjs PROBE=` (`overlap`, `overBone`) puts 5-17% of frames under 0,
   run to run, mostly his arms in blows and his striding knee while the bot hugs him at bodyRadius; 1.2 m did not move it

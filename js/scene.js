@@ -263,16 +263,25 @@ function buildRooms(L) {
     m.rotation.y = -Math.atan2(o.s, o.c);
     return m;
   };
+  const drawnFloors = [];   // (pass 268) floors drawn so far: [rect, height, lift]
   for (const R of TR.regions) {
     const room = R.src, [x0, x1, z0, z1] = R.rect, w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, M = matsFor(room);
     if (R.kind === 'ramp') { if (!room.unseen) buildRamp(G, R, M.floor, L); continue; }
+    // drawn on a step of its own, the lowest no floor already drawn on its height that it overlaps stands on (collision keeps R.lo)
+    let lift = 0;
+    if (!room.unseen) {
+      const taken = new Set();
+      for (const [r, h, k] of drawnFloors) if (Math.abs(h - R.lo) < 0.005 && r[0] < x1 && r[1] > x0 && r[2] < z1 && r[3] > z0) taken.add(k);
+      let k = 0; while (taken.has(k) && k < 2) k++;
+      drawnFloors.push([R.rect, R.lo, k]); lift = k * C.floorLift;
+    }
     if (R.poly) {   // a shaped room (pass 241): its outline as a slab; pillars, lights and lamps as any room's below
-      if (!room.unseen) addPolySlab(G, R.poly, R.lo - H.slab, R.lo, M.floor);
+      if (!room.unseen) addPolySlab(G, R.poly, R.lo - H.slab, R.lo + lift, M.floor);
     }
     const y = R.lo, unseen = !!room.unseen, cutOut = [...R.pits, ...traps.filter(t => t.region === R).map(t => t.collapse)];
     // `unseen` (v7.20): a level's scenery (js/scenery.js) draws this room; it keeps its collision and its lights.
-    if (!unseen && !R.poly) for (const p of rectMinus(R.rect, cutOut)) boxOf({ x0: p[0], x1: p[1], z0: p[2], z1: p[3], y0: y - H.slab, y1: y }, M.floor);
-    if (!unseen && !R.poly) for (const sm of floorSeams(R)) for (const p of rectMinus(sm, cutOut)) boxOf({ x0: p[0], x1: p[1], z0: p[2], z1: p[3], y0: y, y1: y + 0.012 }, MAT.dark);
+    if (!unseen && !R.poly) for (const p of rectMinus(R.rect, cutOut)) boxOf({ x0: p[0], x1: p[1], z0: p[2], z1: p[3], y0: y - H.slab, y1: y + lift }, M.floor);
+    if (!unseen && !R.poly) for (const sm of floorSeams(R)) for (const p of rectMinus(sm, cutOut)) boxOf({ x0: p[0], x1: p[1], z0: p[2], z1: p[3], y0: y + lift, y1: y + lift + 0.012 }, MAT.dark);
     if (!unseen) for (const p of R.roof) addBox(G, p[1] - p[0], H.slab, p[3] - p[2], MAT.ceiling, (p[0] + p[1]) / 2, R.top + H.slab / 2, (p[2] + p[3]) / 2);
     if (room.light !== undefined) {
       const light = new THREE.PointLight(room.light, room.dim ? C.dimLight : C.roomLight, Math.max(w, d) * 1.3, 1.0);
@@ -318,7 +327,7 @@ function buildRooms(L) {
     const M = matsFor(whole.region ? whole.region.src : whole.block);
     for (const s of shown(whole)) {
       if (s.kind === 'face') boxOf(s, M.wall, 0.02);   // just under the floor above, so the two never flicker
-      else boxOf(s, M.wall);
+      else boxOf(s, M.wall, 0, s.kind === 'rail' ? 0.03 : 0);   // (pass 268) a rail a hair proud of the flight's steps whose side it lines (they flickered)
       if (s.kind === 'rail') boxOf(s, MAT.edge, 0, 0.08, s.y1, s.y1 + 0.08);
       // In a town (a level with houses), the walls of open rooms are town walls: a coping along the top.
       if (houses.length && s.kind === 'wall' && s.region && s.region.open)
@@ -564,7 +573,8 @@ function buildRamp(G, R, mat, L) {
   };
   if (R.src.stairs) {   // each step reaches the slope's height at its middle, plus half a step
     const n = Math.max(1, Math.round((R.hi - R.lo) / H.stairStep)), run = len / n, half = (R.hi - R.lo) / n / 2;
-    for (let i = 0; i < n; i++) block(a0 + i * run, a0 + (i + 1) * run, f(a0 + (i + 0.5) * run) + half);
+    // (pass 268) the top step a hair under the floor it climbs to, where the two overlap (they flickered)
+    for (let i = 0; i < n; i++) block(a0 + i * run, a0 + (i + 1) * run, Math.min(f(a0 + (i + 0.5) * run) + half, R.hi - CONFIG.rooms.floorLift));
     return;
   }
   const rise = f(a1) - f(a0), slope = Math.hypot(len, rise);

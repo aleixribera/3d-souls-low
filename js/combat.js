@@ -280,12 +280,20 @@ function resolveTeamCombat(game) {
 }
 
 // Bodies cannot overlap; enemies barely give way to the player, and dummies never do.
+// (pass 268) A body in a move that throws its figure forward past its feet (the player's dash and blows, `bodyAhead`)
+// stands that much further off what is in front of it, so the drawn figures never meet inside each other (the glitch
+// sweep, tools/glitch-sweep.cjs: the player's dash drawn 0.4-1 m into a Torchboy's chest).
+function aheadInto(body, tx, tz, d) {
+  const k = body.bodyAhead ? body.bodyAhead() : 0;
+  return k > 0 && d > 1e-4 ? k * Math.max(0, (Math.sin(body.yaw) * tx + Math.cos(body.yaw) * tz) / d) : 0;
+}
 function separatePair(a, b, shareA) {
   if (b.immovable || (b.def && b.def.rooted) || b.pinned > 0) shareA = 1; else if (a.immovable || (a.def && a.def.rooted) || a.pinned > 0) shareA = 0;   // a rooted phase (pass 50) and a pinned enemy (abilityPin) are not shoved
   if (!a.alive() || !b.alive() || Math.abs(a.y - b.y) >= Math.min(a.height, b.height)) return;
   if (a.phasing) return;   // a flash step passes through (Player.flashMove)
   if ((a.burrowed && a.burrowed()) || (b.burrowed && b.burrowed())) return;   // under the floor (a hit's `burrow`)
-  const dx = a.x - b.x, dz = a.z - b.z, d = Math.hypot(dx, dz), min = (a.bodyRadius ?? a.radius) + (b.bodyRadius ?? b.radius);
+  const dx = a.x - b.x, dz = a.z - b.z, d = Math.hypot(dx, dz);
+  const min = (a.bodyRadius ?? a.radius) + (b.bodyRadius ?? b.radius) + aheadInto(a, -dx, -dz, d) + aheadInto(b, dx, dz, d);
   if (d >= min) return;
   const nx = d > 1e-4 ? dx / d : Math.sin(b.yaw), nz = d > 1e-4 ? dz / d : Math.cos(b.yaw), push = min - d;
   a.x += nx * push * shareA; a.z += nz * push * shareA; b.x -= nx * push * (1 - shareA); b.z -= nz * push * (1 - shareA);

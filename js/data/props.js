@@ -9,7 +9,9 @@
 const PROP_KINDS = {
   fountain: { boxes: [{ w: 4.4, d: 4.4, h: 0.85 }, { w: 0.9, d: 0.9, h: 2.8 }] },   // a basin round a column
   gildedFountain: { boxes: [{ w: 4.4, d: 4.4, h: 0.85 }, { w: 0.9, d: 0.9, h: 2.8 }] },   // Aurel's: the same, its trim gilt (pass 167)
-  well: { boxes: [{ w: 1.9, d: 1.9, h: 0.95 }] },
+  // (pass 268) and its little roof on two posts (js/town.js), high over a body's head: the camera sat inside it at the
+  // Story's first frame (tools/glitch-sweep.cjs)
+  well: { boxes: [{ w: 1.9, d: 1.9, h: 0.95 }, { y: 1.95, w: 1.9, d: 1.5, h: 0.7 }] },
   cart: { boxes: [{ w: 2.8, d: 1.5, h: 1.3 }] },
   stall: { boxes: [{ z: 0.35, w: 3.0, d: 0.8, h: 1.05 }, { z: -0.62, w: 3.0, d: 0.26, h: 2.5 }] },   // counter in front, panel behind
   brokenStall: { boxes: [{ w: 3.0, d: 1.6, h: 0.75 }] },   // a stall smashed flat: a low heap

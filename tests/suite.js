@@ -5398,6 +5398,32 @@
       expect.ok(sim.until(() => e.hp < hp, 1.5) >= 0, 'a light from there lands');
     } finally { delete e.update; }
   });
+  test("Bodies kept apart (pass 268): a dash, a blow and a Torchboy's wind-up stop their lean off the other body, the Brute's body off his door; a light still lands", () => {
+    const A0 = CONFIG.player.ahead;
+    for (const id of ['torchboy', 'pillagerBrute']) {
+      Game.startFight(id); Game.loading = 0; sim.begin(); sturdy(Game.player);
+      const p = Game.player, e = Game.duel; e.update = function () {};
+      try {
+        const edge = (e.bodyRadius ?? e.radius) + p.radius;
+        // walking into him: stopped at the bodies' edge; facing him in a dash: `ahead.roll` further off; in a blow: `ahead.attack`
+        const at = (state, want, what) => { p.x = e.x; p.z = e.z + 0.3; p.yaw = Math.PI; p.state = state; p.stateTime = 1; p.savePrev();
+          separateBodies(p, Game.enemies); const d = Math.hypot(p.x - e.x, p.z - e.z);
+          expect.near(d, edge + want, 0.02, `${id}, ${what}: ${d.toFixed(2)} m off (bodies ${edge.toFixed(2)} m)`); };
+        at(PS.WALK, 0, 'walking'); at(PS.ROLL, A0.roll, 'in a dash at him'); at(PS.ATTACK, A0.attack, 'in a blow at him');
+        p.state = PS.ROLL; p.stateTime = 0; p.yaw = Math.PI; p.x = e.x; p.z = e.z + 0.3; separateBodies(p, Game.enemies);
+        expect.near(Math.hypot(p.x - e.x, p.z - e.z), edge, 0.02, `${id}: a dash's first frame from contact, no hop back`);
+        p.state = PS.ROLL; p.stateTime = 1; p.yaw = 0; p.x = e.x; p.z = e.z + 0.3; separateBodies(p, Game.enemies);
+        expect.near(Math.hypot(p.x - e.x, p.z - e.z), edge, 0.02, `${id}: a dash away from him leans away, no further off`);
+        if (e.def.lean) { p.state = PS.IDLE; p.x = e.x; p.z = e.z + 0.3; e.yaw = 0; e.setState(ES.WINDUP); e.stateTime = 1; separateBodies(p, Game.enemies);
+          expect.near(Math.hypot(p.x - e.x, p.z - e.z), edge + e.def.lean, 0.02, `${id}: his wind-up's lean keeps the player in front off`); e.setState(ES.CHASE); }
+        if (id === 'pillagerBrute') expect.ok(e.bodyRadius > e.radius, `the Brute's body (${e.bodyRadius} m) stands past his blows' ${e.radius} m`);
+        p.state = PS.IDLE; p.x = e.x; p.z = e.z + edge + 0.05; p.yaw = Math.PI; p.savePrev(); e.yaw = 0;
+        if (e.guard) e.guarding = false;
+        const hp = e.hp; sim.press('light');
+        expect.ok(sim.until(() => e.hp < hp, 1.5) >= 0, `${id}: a light from his edge lands`);
+      } finally { delete e.update; p.state = PS.IDLE; }
+    }
+  });
   test("Aldric's blows: none lays him over past 52 degrees, as if tipped on his side (pass 223)", () => {
     const v = new THREE.Vector3(), w = new THREE.Vector3(), q = new THREE.Vector3(), worst = [];
     for (const id of ENEMY_BY_ID.varn.attacks.map(a => a.id)) {

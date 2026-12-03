@@ -154,6 +154,8 @@ function validateData({ visual = true } = {}) {
   for (const k of ['notice', 'spacing', 'startX', 'rowWidth', 'victoryTime']) need(num(CONFIG.bossBattle[k]) && CONFIG.bossBattle[k] > 0, `Boss battle: ${k} must be positive.`);
   for (const [k, v] of Object.entries(CONFIG.bossBattle.camera)) need(num(v) && v > 0, `Boss battle camera: ${k} must be positive.`);
   need(num(CONFIG.camera.fitRate) && CONFIG.camera.fitRate > 0, 'CONFIG.camera.fitRate must be positive.');
+  need(num(CONFIG.rooms.floorLift) && CONFIG.rooms.floorLift > 0 && CONFIG.rooms.floorLift <= 0.014, 'CONFIG.rooms.floorLift (m) above 0, at most 0.014 (two steps stay under the blob shadows and scorch at 0.03).');
+  need(num(CONFIG.camera.propMargin) && CONFIG.camera.propMargin >= 0 && CONFIG.camera.propMargin <= CONFIG.camera.wallMargin, 'CONFIG.camera.propMargin (m) from 0 to wallMargin.');
   { const Cc = CONFIG.camera.clear; need(Cc && [Cc.minHeight, Cc.margin, Cc.probe, Cc.rate, Cc.hold].every(v => num(v) && v > 0) && Cc.wall > 0 && Cc.wall <= 1 && Cc.flip >= 0 && Cc.flip < 1, 'CONFIG.camera.clear: minHeight, margin (m), probe (rad), rate (rad/s) and hold (s) positive; wall above 0 to 1; flip 0 to under 1.'); }
   need(Number.isInteger(CONFIG.practice.maxGroup) && CONFIG.practice.maxGroup >= 2, 'Practice: maxGroup must be a whole number, 2 or more.');
   const PF = CONFIG.practice.fights;
@@ -808,6 +810,7 @@ function validateData({ visual = true } = {}) {
     if (d.idle) need(d.idle in IDLE_STYLES, `Enemy "${d.id}": unknown idle style "${d.idle}".`);
     need(num(d.hp) && num(d.scale) && num(d.radius), `Enemy "${d.id}": hp, scale and radius must be numbers.`);
     if (d.bodyRadius !== undefined) need(num(d.bodyRadius) && d.bodyRadius >= d.radius && d.bodyRadius <= d.radius * 1.6, `Enemy "${d.id}": bodyRadius (m) is from its radius to 1.6x it.`);
+    if (d.lean !== undefined) need(num(d.lean) && d.lean > 0 && d.lean <= 1, `Enemy "${d.id}": lean (m) above 0, at most 1.`);
     for (const a of d.attacks) {
       checkAttack(a, `Enemy "${d.id}"`);
       need(a && num(a.range) && a.range > 0, `Enemy "${d.id}" attack "${a && a.id}": range must be a number above 0.`);
@@ -1101,6 +1104,8 @@ function validateData({ visual = true } = {}) {
   const Pl = CONFIG.player, Mo = Pl.momentum;
   need(Mo && num(Mo.carryTime) && Mo.carryTime > 0 && num(Mo.flowSteer) && Mo.flowSteer > 0 && num(Mo.flowOut) && Mo.flowOut >= 0 && Mo.flowOut <= 1,
     'CONFIG.player.momentum: carryTime (s) and flowSteer (rad/s) above 0, flowOut from 0 to 1 (of the recovery).');
+  need(Pl.ahead && [Pl.ahead.roll, Pl.ahead.attack].every(v => nonNeg(v) && v <= 1) && num(Pl.ahead.ramp) && Pl.ahead.ramp > 0 && Pl.ahead.ramp <= 0.5,
+    'CONFIG.player.ahead: roll and attack (m) from 0 to 1, ramp (s) above 0 up to 0.5.');
   // The pass-85 moveset: dash charges, the counter after a perfect dodge, the dash attack, drinking on the move.
   need(Number.isInteger(Pl.dashCharges) && Pl.dashCharges >= 1 && [Pl.dashRefill, Pl.counterTime, Pl.drinkSpeedMul].every(v => num(v) && v > 0)
     && nonNeg(Pl.dashAttackFrom) && Pl.dashAttackFrom < Pl.rollTime && Pl.rollIFrames < Pl.rollTime && nonNeg(Pl.comboGrace),

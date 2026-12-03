@@ -165,12 +165,13 @@ Object.assign(Game, {
   },
 
   // Room levels: the fraction (0..1) of the segment from (x, y, z) by (dx, dy, dz) that stays clear of walls,
-  // pillars, ledges, floors, roofs and closed gates (rails are low enough to look over). Props count without the
-  // margin, so a low one (a cart, a well) right behind the player never snaps the camera onto the player's head.
+  // pillars, ledges, floors, roofs and closed gates (rails are low enough to look over). Props count with a smaller
+  // margin (`propMargin`), so a low one (a cart, a well) right behind the player never snaps the camera onto the
+  // player's head, yet the camera never stands so close to one that its near plane cuts it open (pass 268).
   boomFit(x, y, z, dx, dy, dz) {
-    const m = CONFIG.camera.wallMargin;
+    const m = CONFIG.camera.wallMargin, pm = CONFIG.camera.propMargin;
     let f = 1;
-    for (const s of world.solids) if (!s.low) f = Math.min(f, segBox3(x, y, z, dx, dy, dz, s, s.kind === 'prop' ? 0 : m));
+    for (const s of world.solids) if (!s.low) f = Math.min(f, segBox3(x, y, z, dx, dy, dz, s, s.kind === 'prop' ? pm : m));
     for (const s of world.slabs) f = Math.min(f, segBox3(x, y, z, dx, dy, dz, s, m));
     for (const g of world.gates) if (!g.open) f = Math.min(f, segBox3(x, y, z, dx, dy, dz, g.box, m));
     return f;

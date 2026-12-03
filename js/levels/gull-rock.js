@@ -233,8 +233,9 @@ const GULL_ROCK = (() => {
       sea: { y: -1.6, shallow: 0x52c8dc, mid: 0x2a92d4, deep: 0x1a5cae, foam: 0xffffff, mark: 0xd8f2ff, marks: 0.35, centre: [70, 10], size: 1400, fade: [120, 520] },
       far: 900,
       land: [
-        // the low rock: the hull of each two places the way joins (the way between them inside it)
-        landOf(hull([...COVE, ...BEACH]), 2.5, -0.03), landOf(hull([...BEACH, ...VILLAGE]), 2, -0.04), landOf(hull(SHALLOWS), 1.2, -0.07),
+        // the low rock: the hull of each two places the way joins (the way between them inside it); no two grown alike, or
+        // the sides two hulls share draw on one plane and flicker (pass 268, tools/glitch-sweep.cjs zfight)
+        landOf(hull([...COVE, ...BEACH]), 2.5, -0.03), landOf(hull([...BEACH, ...VILLAGE]), 2.08, -0.04), landOf(hull(SHALLOWS), 1.2, -0.07),
         landOf(hull([...VILLAGE, ...LANE, ...HEADLAND]), 2, -0.05), landOf(hull([...HEADLAND, ...SLIP]), 1.5, -0.06),
         // the headland, its cliff faces flush with its rails
         { outline: HEADLAND, top: 3.97, kind: 'rock' },

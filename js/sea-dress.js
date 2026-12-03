@@ -217,16 +217,18 @@ void main() {
   // ---- decks: piers, the jetty, the gangway --------------------------------------------------------------------------
   function decks(G, H, L, seaY) {
     const C = H.colors, planks = [], wood = [], rope = [], rails = terrainFor(L).solids.filter(q => q.kind === 'rail');
-    for (const D of H.decks || []) {
-      const R = L.rooms.find(r => r.id === D.room);
+    for (const [i, D0] of (H.decks || []).entries()) {
+      // (pass 268) the planks' top a hair over the floor they run onto (a jetty's root on the slip) and over the deck
+      // before, so two never flicker through each other (tools/glitch-sweep.cjs zfight)
+      const D = { ...D0, lift: D0.lift ?? 0.012 * (i + 1) }, R = L.rooms.find(r => r.id === D.room), lift = D.lift;
       if (R.turn) { turnedDeck(G, H, L, D, R, seaY); continue; }
       const [x0, x1, z0, z1] = R.rect, y = R.y || 0, alongX = x1 - x0 > z1 - z0;
       const [a0, a1, b0, b1] = alongX ? [z0, z1, x0, x1] : [x0, x1, z0, z1];   // planks run along b, laid across a
       for (let a = a0 + 0.03, i = 0; a < a1 - 0.1; a += 0.56, i++) {
         const tint = [C.plank, C.plank2, C.plank, C.plank3][i % 4], w = Math.min(0.5, a1 - a - 0.03), m = a + w / 2;
-        planks.push({ geo: alongX ? box((b0 + b1) / 2, y - 0.035, m, b1 - b0 - 0.04, 0.07, w) : box(m, y - 0.035, (b0 + b1) / 2, w, 0.07, b1 - b0 - 0.04), tint });
+        planks.push({ geo: alongX ? box((b0 + b1) / 2, y - 0.035 + lift, m, b1 - b0 - 0.04, 0.07, w) : box(m, y - 0.035 + lift, (b0 + b1) / 2, w, 0.07, b1 - b0 - 0.04), tint });
       }
-      planks.push({ geo: box((x0 + x1) / 2, y - 0.1, (z0 + z1) / 2, x1 - x0, 0.06, z1 - z0), tint: C.dark });
+      planks.push({ geo: box((x0 + x1) / 2, y - 0.075 + lift, (z0 + z1) / 2, x1 - x0, 0.06, z1 - z0), tint: C.dark });   // its top over the land's (pass 268)
       // Edge beams under the planks; piles to the sea bed every 3 m along the edges; bollards on the corners.
       wood.push({ geo: box((x0 + x1) / 2, y - 0.35, z0 + 0.15, x1 - x0, 0.42, 0.3), tint: C.beam }, { geo: box((x0 + x1) / 2, y - 0.35, z1 - 0.15, x1 - x0, 0.42, 0.3), tint: C.beam },
                 { geo: box(x0 + 0.15, y - 0.35, (z0 + z1) / 2, 0.3, 0.42, z1 - z0), tint: C.beam }, { geo: box(x1 - 0.15, y - 0.35, (z0 + z1) / 2, 0.3, 0.42, z1 - z0), tint: C.beam });

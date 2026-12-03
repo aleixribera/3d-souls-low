@@ -32,6 +32,7 @@ const CONFIG = {
     levelPitch: 0, levelRate: 1.4,   // auto-levelling: the camera height eases back to this pitch (1/s) while the player moves
     leanRange: 11, leanAmount: 0.38, leanPullback: 1.4, leanRaise: 0.5,
     wallMargin: 0.3, gateMargin: 0.6, closeRaise: 1.6, floor: 0.6, ceilingMargin: 0.7,
+    propMargin: 0.2,      // (pass 268) m the camera keeps off a prop (was 0: it stood 0.3 m from a beach rack, its near plane cutting it)
     refRate: 8,           // how fast the camera's ground height follows stairs and drops (1/s)
     // (pass 227, js/game-view.js clearView) the camera swings off a body (at least `minHeight` m tall, `margin` m past its
     // body) standing between it and the player, and off a wall that cuts its boom below `wall` of its length (testing
@@ -106,6 +107,10 @@ const CONFIG = {
     // The player rework (pass 85, PLAN.md "First, urgent"): no stamina for anything. Pass 96 (PLAN.md "No hidden
     // meters"): no guard bar and no poise either; a blow flinches for `hurtTime`, an attack marked `heavy` staggers for
     // `staggerTime`.
+    // (pass 268) m the figure leans ahead of its body in the dash and in a blow: bodies keep that much further off what is
+    // in front (js/combat.js separatePair; tools/glitch-sweep.cjs fights measures the drawn figures' gap), grown in over
+    // `ramp` s from the move's start, as the lean grows (all at once, a blow from contact hopped back).
+    ahead: { roll: 0.5, attack: 0.3, ramp: 0.12 },
     walkSpeed: 4.3, accel: 26, decel: 30, turnRate: 14,   // pass 90: decel 30 (a run stops in about 9 frames, was 12)
     airTurnMul: 0.4,       // turning while airborne, as a fraction of turnRate
     blockSpeedMul: 0.45,   // guarded shuffle: facing stays fixed (or on the lock target) while moving
@@ -593,6 +598,9 @@ const CONFIG = {
                    sigilBase: 0.25, sigilPeak: 0.9, pillar: 7, pillarTime: 0.5, light: 5, lightRange: 10 } },
   // Room-style levels: wall thickness, and the size of the stone pillars (solid) and braziers.
   rooms: { wallThickness: 1, pillarSize: 1.2, roomLight: 9, dimLight: 3.5, brazierSize: 0.7, lampLight: 5, lampRange: 14,
+           // (pass 268) two rooms' floors meeting on one height, overlapping (a shaped room's outline over its neighbour's):
+           // each drawn on its own step of `floorLift` m (three at most), so they never flicker through each other (drawing only)
+           floorLift: 0.012,
            // A barricade gate: `depth` m deep (its collision too); opening, it tips over by `topple` rad, and once `sinkFrom`
            // of the way open it sinks `sink` m out of sight.
            barricade: { depth: 1.0, topple: 1.4, sinkFrom: 0.7, sink: 1.5 },

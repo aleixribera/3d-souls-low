@@ -175,7 +175,9 @@
   const glint = [{ event: 'glint', parry: true }];
   const TORCHBOY = {
     id: 'torchboy', model: 'torchboy', name: 'Torchboy', description: 'A little arsonist of the Captain\'s crew. Parry him and his own torch sets his trousers alight.',
-    scale: 0.74, bulk: 0.8, radius: 0.32, color: 0x20a8b4, weapon: 'club', idle: 'twitch',
+    // (pass 268) his pot head stands past his 0.32 m (bodyRadius), and his run and wind-up throw it and the torch ~0.35 m
+    // further (lean): a player in front stood in him
+    scale: 0.74, bulk: 0.8, radius: 0.32, bodyRadius: 0.5, lean: 0.35, color: 0x20a8b4, weapon: 'club', idle: 'twitch',
     hp: 65, poise: 18, speed: 4.2, turnRate: 6, trackRate: 3, kite: 0.2,   // (pass 266, Aleix: "they are flies") tougher, quicker, at you sooner
     cooldown: [0.35, 0.9], flinchTime: 0.26, staggerTime: 1.0, parriedTime: 1.4,
     // Parried: he reels a moment, then runs 3.2 s, burning, into whoever of his crew is nearest; the fire spreads.
@@ -192,7 +194,9 @@
   };
   const BRUTE = {
     id: 'pillagerBrute', model: 'pillagerBrute', name: 'Pillager Brute', description: 'A wall of a man behind a house door. Flank him or knock the door aside; roll the slam.',
-    scale: 1.38, bulk: 1.5, radius: 0.62, color: 0x2a6ad8, weapon: 'none', idle: 'still',
+    // (pass 268) bodyRadius: his drawn chest and door stand ~0.3 m past his radius; a player beside him stood inside him;
+    // lean: his door goes ~0.4 m further out in his run and wind-up
+    scale: 1.38, bulk: 1.5, radius: 0.62, bodyRadius: 0.95, lean: 0.4, color: 0x2a6ad8, weapon: 'none', idle: 'still',
     hp: 300, poise: 140, speed: 2.1, turnRate: 2.6, trackRate: 1.3, approach: 0.4,
     cooldown: [1.1, 2.0], flinchTime: 0.2, staggerTime: 1.3, parriedTime: 1.8,
     // The door: blows from the front land on it; a heavy knocks it aside and he reels, open.

@@ -122,6 +122,11 @@ class Player {
   in(group) { return PLAYER_GROUPS[group].has(this.state); }
   isFree() { return this.in('free'); }
   isAttacking() { return this.in('attacking'); }
+  // (pass 268, js/combat.js separatePair) m the drawn figure reaches ahead of the feet in this move: the dash's long lean, a blow's step in.
+  bodyAhead() {
+    const A = CONFIG.player.ahead, k = this.state === PS.ROLL ? A.roll : this.state === PS.ATTACK || this.state === PS.JUMP_ATTACK ? A.attack : 0;
+    return k && k * Math.min(1, this.stateTime / A.ramp);
+  }
   savePrev() { this.px = this.x; this.py = this.y; this.pz = this.z; this.pyaw = this.yaw; }
   setState(s) {
     if (s !== PS.FALL) this.dropped = false;
@@ -240,14 +245,14 @@ class Player {
   flashBehind(e) {
     const F = CONFIG.abilities.flashBehind, H = CONFIG.height, r0 = Math.hypot(this.x - e.x, this.z - e.z);
     if (!e.alive() || r0 - (e.radius || 0) > F.range) return false;
-    const back = (e.yaw || 0) + Math.PI, r1 = (e.radius || 0.6) + F.gap + this.radius;
+    const back = (e.yaw || 0) + Math.PI, r1 = (e.bodyRadius ?? e.radius ?? 0.6) + F.gap + this.radius;   // (pass 268) his body's edge: past it, never inside (a pop out)
     const tx = e.x + Math.sin(back) * r1, tz = e.z + Math.cos(back) * r1, floor = world.groundAt(tx, tz, this.y);
     if (!(floor >= this.y - H.stepDown && floor <= this.y + H.stepUp)) return false;
     const probe = FLASH_PROBE; probe.x = probe.px = tx; probe.z = probe.pz = tz; probe.y = floor; probe.radius = this.radius; probe.height = this.height; probe.grounded = true;
     clampToWorld(probe);
     if (Math.hypot(probe.x - tx, probe.z - tz) > 0.05) return false;
     const a0 = Math.atan2(this.x - e.x, this.z - e.z), turn = angDiff(back, a0);
-    this.blink = { cx: e.x, cz: e.z, a0, turn, r0: Math.max(r0, (e.radius || 0.6) + this.radius), r1, y: floor, t: 0, time: F.time, foe: e };
+    this.blink = { cx: e.x, cz: e.z, a0, turn, r0: Math.max(r0, (e.bodyRadius ?? e.radius ?? 0.6) + this.radius), r1, y: floor, t: 0, time: F.time, foe: e };
     this.vx = this.vz = 0; this.hitbox = null;
     events.emit('abilityPerk', { body: this, perk: 'dodge/flashBehind', target: e, from: { x: this.x, y: this.y, z: this.z }, to: { x: tx, y: floor, z: tz } });
     return true;
