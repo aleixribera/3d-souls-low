@@ -1,17 +1,14 @@
 # Iterate: Combat Arena 3D
 
 Model: opus, effort medium
-Skill synced: a4fee5c
+Skill synced: d18ec01
 Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the game is played online).
 
 ## Vision and plan
 
 - `VISION.md`, `PLAN.md` (two tracks since 2026-12-03). `STORY.md` is the Story track's to write (Aleix delegated
   the story to the loop, 2026-12-03): the old Story is a failed draft, and PLAN S1 rewrites it.
-- Stop point and usage limit: none (Aleix, 2026-12-03: "I will stop it when I want"; PLAN c76bca4). A track that runs out of items
-  gets the mid-week review ("Reviews") and goes on with the plan it writes.
-- One gate (Aleix, "Yes, gate it", PLAN 3278100): S5 waits until Aleix has played the Captain's level or 48 h after
-  S4's popup; the S4 pass writes that time in `STATE.md`. Meanwhile Story takes S7 on that level, then S3's polish.
+- Stop point, usage limit and the S5 gate: PLAN "How the work runs" and S4 (no stop point, no limit).
 - No per-release or per-model docs: commit messages, `js/data/changelog.js`, a model's `.py` header.
 - Third-party assets: logged in the header of the file that uses it.
 
@@ -54,14 +51,14 @@ Why: in Swarm Survivors, still-frame judges passed a first minute 3 of 3 that Al
 - **Aleix doesn't review live** (2026-12-03: "I am not going to be involved in the creation of the thing live, I will
   occasionally play the game myself at a random time ... and if I find something I will tell you"). Nothing waits on
   his word: a taste pick (looks, menus) is the loop's call, made by three fresh judges on frames or a clip sheet, shipped
-  with a `Call:` line; feel and look in play are judged the same way on a 10-15 s clip, never on stills. What he finds
-  when he plays comes in as his bugs (step 2) and outranks the plan.
-- **Stills judge only what stills can:** text size and contrast, a boss or foe reading against its arena.
+  with a `Call:` line; feel and look in play are judged the same way on a 10-15 s clip; stills only for text and
+  contrast. What he finds when he plays comes in as his bugs (step 2) and outranks the plan.
 - **A check a judge decides:** three fresh judge subagents in one message, each ending `VERDICT: PASS` or
   `VERDICT: FAIL`; it passes on 2 of 3. Their verdicts go in the commit message.
 - **Once per release:** one fresh reader plays a whole level or run at phone size (or watches its full clip) and
   names the single worst thing in it: the whole, not the feature. That worst thing is the next pass's first look on
-  its track.
+  its track; on a stopped track it goes to `BACKLOG.md` and starts no pass (why: stopped Rush's passes 219, 223, 227
+  each fixed the last reader's find and drew a new one: $23.9, 83 min, no check met, coach 230).
 - **The full panel is the reviewer's,** once a week, with new references it picks (bright, bold cel-shaded action
   games, never One Piece's own games), asking "which would you rather play?", not likeness. Passes don't run it and
   don't keep a fixed lineup. The reviewer names its reference set here: (none yet).
