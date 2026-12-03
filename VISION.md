@@ -73,10 +73,14 @@ side by side, and each should feel like the main event.
     ground, ropes. New player moves and new foe mechanics are welcome experiments.
   - Foes are designed for this combat, with personality, many absurd and comic to break the seriousness (One
     Piece's feel, never copied). Each island has its own; pirate crews turn up across the world. Ambushes happen: stronger foes
-    cut through the weak ones, then come for you.
-  - Hard but fair: challenging and rewarding, harder level by level, the foes more varied; never a setback that makes
-    the player want to quit.
-  - No bonfires: every cleared fight is a checkpoint that saves. At most 2 flasks, refilled there.
+    cut through the weak ones, then come for you.  - Hard but fair: challenging and rewarding, harder level by level, the foes more varied; never a setback that makes
+    the player want to quit. Foes are a real threat on the way, not flies, and the boss is the peak (Aleix,
+    2026-12-03, after his first play of Corvel: "The enemies couldn't be any easier, they are flies, but I get to the
+    boss, and since it has a lot of health and I only have 2 heals, it is too much. I suggest turning the heals all the
+    way up, and reducing the mid checkpoints to 1 or 2 max, and make all enemies way harder overall, don't touch the
+    boss").
+  - No bonfires: one or two checkpoints in a level before its boss, at most, each saving and refilling the heals.
+    Heals are many, so the player reaches the boss with enough to learn it.
   - Each level ends with a result: time, damage taken, a rank from S to D.
   - Progression is the player's own skill and a very small set of hand-crafted permanent Story abilities, fewer than
     four, unlocked by playing the Story, apart from Boss Rush's run abilities. No levelling, no stat sheet.
