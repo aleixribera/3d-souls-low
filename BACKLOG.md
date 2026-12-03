@@ -43,10 +43,9 @@ run's blessings, Weekly and summons lines, the eyebrow labels, the run intro and
 - Flaky: `abilities` Node check (`tests/abilities.cjs:572`, run 43632565109); `lobby-polish-browser` preset switch.
 
 ## Story
-- Cut (pass 224): S4a's other 13 bosses (directions, judges, picks, cards); `STORY.md` describes them. The way is
-  built: `tools/blender/world_figures.py` (signed-distance figures, `--look`), `tools/world_cards.py`.
-- Cut (pass 224): Captain C, "Powder keg" (1 of 3 blind judges: bare arms read as rubbery tubes, no knuckles,
-  shirt without folds). Bare skin needs muscle grooves and hands with knuckles before a bare-armed figure ships.
+- Find (pass 232): the world cards' weak spots, each named by one judge of three: blotchy cel bands on the big coats
+  (Bertil, Ostrey, Oswin, Agathe, Hale), Hollis's melted sash, Aldric's slab sash end, the Ringer's chain as loose
+  rings, the King's Blade's blank face, the Hunger's moss blob. Fix in the in-game model swap (S4b).
 - Find (pass 224): `tools/figure-sheet.cjs` has no shipped-game reference on disk; pass 224 used Aldric's preview
   (`.scratch/c225/ref.png`) and all 18 judges failed the reference itself. Downloading one needs Aleix's yes.
 

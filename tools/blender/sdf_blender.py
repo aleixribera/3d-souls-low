@@ -8,7 +8,7 @@ from sdf_sculpt import mesh_field
 ROLE = {'skin': 0.82, 'cloth': 0.50, 'cloth2': 0.68, 'dark': 0.24, 'metal': 0.86, 'glow': 0.98, 'wood': 0.40,
         'ghost': 0.90, 'ground': 0.60, 'eye': 0.93, 'leather': 0.33, 'hair': 0.2}
 
-OPEN = [0]   # edges not walked exactly once each way, over the meshes since the last reset (world_figures.py checks it)
+OPEN = [0]   # edges not walked exactly once each way, over the meshes since the last reset (toon_figures.py checks it)
 
 def to_object(field, role=None, smooth_iter=2):
     m = mesh_field(field)
