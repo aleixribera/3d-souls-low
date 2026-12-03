@@ -793,6 +793,7 @@ const GAME_FILES = [
   'levels/test-training.js',
   'levels/test-abilities.js',
   'levels/sparring.js',
+  'levels/story-greybox.js',   // the Story frame's greybox levels (STORY_LEVELS, PLAN S2)
   'data/levels.js',
   'data/bonfire-guidance.js',
   'data/story.js',
@@ -878,6 +879,9 @@ const GAME_FILES = [
   'finale.js',
   'lore.js',
   'story.js',
+  'story-cutscene.js',   // the Story frame (PLAN S2): its cutscene player, result and run
+  'story-result.js',
+  'story-run.js',
   'lessons.js',
   'sparring.js',   // the sparring scene (after lessons.js)
   'world-hints.js',   // the player's own key over a foe, the first times (after lessons.js and hud.js)
@@ -987,6 +991,7 @@ if (location.hash === '#dev' && !window.__bootShown) {
   await loadScript('suite-still-mere.js', 'tests/');   // v7.51.0: Level 14
   await loadScript('suite-vesper.js', 'tests/');   // Vesper, the Pale Meridian (Boss Rush & Practice)
   await loadScript('suite-showcase.js', 'tests/');   // the showcase: every beat still happens
+  await loadScript('suite-story-run.js', 'tests/');   // the Story frame (PLAN S2)
   // Developer viewers: F8 texture lab, F9 model lab (MODELLAB.open('<model id>')).
   await loadScript('texture-lab.js'); await loadScript('model-lab.js');
   await loadScript('debug-combat.js');   // F6 slow motion, F7 enemy tracking colours

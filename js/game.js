@@ -240,6 +240,7 @@ const Game = {
   // One fixed step. Order: death sequence or hit-pause (and stop), lock-on, rest, player, enemies,
   // body separation, combat, deaths, level gates, camera, then the lesson cards (which only read).
   update(dt) {
+    if (typeof storyRun !== 'undefined' && storyRun.step(this, dt)) return;   // the Story frame's cutscene, result or door holds the world (js/story-run.js)
     if (typeof replayView !== 'undefined' && replayView.active) { replayView.update(dt); return; }   // a replay plays the recording (js/replay.js)
     if (typeof multiplayer !== 'undefined' && multiplayer.active()) { multiplayer.update(dt); if (typeof lessons !== 'undefined') lessons.update(this, dt); return; }
     if (this.kind === 'bossBattle') { bossBattle.update(this, dt); return; }

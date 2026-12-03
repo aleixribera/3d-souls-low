@@ -187,7 +187,8 @@ html.touch #fpsCounter{top:auto!important;right:auto!important;left:calc(var(--s
     this.padBusy = pad;
     const mp = typeof multiplayer !== 'undefined' ? multiplayer : null;
     const on = this.enabled && Game.mode === 'play' && !(mp && (mp.panelOpen || mp.abilityOpen || mp.spectatorMode || mp.runIntroActive))
-      && !(typeof crateScreen !== 'undefined' && crateScreen.open) && !(typeof bootReplay !== 'undefined' && bootReplay?.enabled);
+      && !(typeof crateScreen !== 'undefined' && crateScreen.open) && !(typeof bootReplay !== 'undefined' && bootReplay?.enabled)
+      && !(typeof storyRun !== 'undefined' && storyRun.holding());   // a Story cutscene or result (js/story-run.js)
     this.show(on);
     if (!on) return;
     // Online, the party list sits under the top-left corner's bars and tips (flask, group), never over them.

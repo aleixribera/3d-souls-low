@@ -978,6 +978,7 @@ function validateData({ visual = true } = {}) {
     if ('abilityLab' in L) need(L.abilityLab === true, `${where}: abilityLab must be true or left out.`);
     if ('damageNumbers' in L) need(L.damageNumbers === true, `${where}: damageNumbers must be true or left out (Boss Rush and Story have none).`);
     for (const k of ['wakeZones', 'clearGates', 'steer', 'fullTracking']) if (k in L) need(typeof L[k] === 'boolean', `${where}: ${k} must be true or false.`);
+    if ('story' in L || (L.gated || []).some(g => 'checkpoint' in g)) validateStoryLevel(L, where, need, num);   // the Story frame (PLAN S2)
     if (L.layout === 'rooms') { validateRooms(L, where, need, num, visual); continue; }
     if (L.layout === 'arena') {   // a level in the duel arena (the Ability Grounds): training dummies inside its walls
       const inA = s => !!s && num(s.x) && num(s.z) && Math.abs(s.x) < L.halfX && Math.abs(s.z) < L.halfZ;
@@ -1650,5 +1651,36 @@ function validateRooms(L, where, need, num, visual = true) {
     need(!end, `${tag}: blocks an end of ramp "${end && end.id}".`);
     const spot = spots.find(([, s]) => s && num(s.x) && num(s.z) && flat.some(f => s.x > f[0] - 0.8 && s.x < f[1] + 0.8 && s.z > f[2] - 0.8 && s.z < f[3] + 0.8));
     need(!spot, `${tag}: stands on a spawn (${spot && spot[0]}).`);
+  }
+}
+
+// A Story frame level (PLAN S2, js/story-run.js): a rooms level with `story` { boss, par, doors, cutscenes }; every zone
+// a checkpoint ({ x, z, yaw } on a floor, outside its own trigger's foes' reach is the level's call); each door leads to
+// another Story level; each cutscene plays at the start or in a trigger, its shots moving between [x, y, z] points.
+function validateStoryLevel(L, where, need, num) {
+  const St = L.story, tag = `${where} story`;
+  const rectOk = r => Array.isArray(r) && r.length === 4 && r.every(num) && r[0] < r[1] && r[2] < r[3];
+  const pt = v => Array.isArray(v) && v.length === 3 && v.every(num);
+  const ok = L.layout === 'rooms' && !!St && typeof St === 'object';
+  need(ok, `${tag}: only a rooms level carries a story block, and every zone checkpoint needs one.`);
+  if (!ok) return;
+  const T = terrainFor(L);
+  need(St.boss in ENEMY_BY_ID && L.gated.some(g => g.enemies.some(m => m.enemy === St.boss)), `${tag}: boss must name an enemy that stands in one of its zones.`);
+  need(St.par && num(St.par.time) && St.par.time > 0 && num(St.par.damage) && St.par.damage > 0, `${tag}: par needs time (s) and damage, both above 0.`);
+  for (const g of L.gated) need(g.checkpoint && num(g.checkpoint.x) && num(g.checkpoint.z) && num(g.checkpoint.yaw) && Number.isFinite(T.floorY(g.checkpoint.x, g.checkpoint.z)),
+    `${tag} zone "${g.id}": every zone is a checkpoint, with x, z and yaw on a floor.`);
+  need(Array.isArray(St.doors) && St.doors.length > 0, `${tag}: needs at least one door.`);
+  const ids = new Set();
+  for (const d of St.doors || []) {
+    need(typeof d.id === 'string' && !ids.has(d.id), `${tag}: a door needs its own id.`); ids.add(d.id);
+    need(ALL_LEVELS.some(o => o.id === d.to && o.story), `${tag} door "${d.id}": to must name a Story level.`);
+    need(num(d.x) && num(d.z) && num(d.yaw) && Number.isFinite(T.floorY(d.x, d.z)) && rectOk(d.trigger), `${tag} door "${d.id}": needs x, z, yaw on a floor and a trigger rect.`);
+  }
+  need(Array.isArray(St.cutscenes), `${tag}: cutscenes must be a list.`);
+  for (const c of St.cutscenes || []) {
+    need(typeof c.id === 'string' && !ids.has(c.id), `${tag}: a cutscene needs its own id.`); ids.add(c.id);
+    need((c.at === 'start') !== ('trigger' in c) && (!('trigger' in c) || rectOk(c.trigger)), `${tag} cutscene "${c.id}": plays at 'start' or in a trigger rect, one of them.`);
+    need(Array.isArray(c.shots) && c.shots.length > 0 && c.shots.every(s => num(s.time) && s.time > 0 && pt(s.from) && pt(s.to) && pt(s.look) && (!('lookTo' in s) || pt(s.lookTo)) && (!('line' in s) || typeof s.line === 'string')),
+      `${tag} cutscene "${c.id}": each shot needs time > 0 and from, to and look as [x, y, z] (lookTo and line optional).`);
   }
 }

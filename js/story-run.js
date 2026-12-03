@@ -1,0 +1,270 @@
+'use strict';
+// ============================================================================
+// The Story frame (PLAN S2): Story's menu, room checkpoints, the result, the doors to the next boss, cutscenes
+// ============================================================================
+// A Story run plays levels that carry a `story` block (js/levels/story-greybox.js until the first real level, S4). It
+// stands apart from the old Story (js/story.js, the Ashmere road, which keeps its bonfires until S4 takes it off the
+// menu): its own save (CONFIG.storyRun.saveKey), no bonfires, no levelling.
+// - Every gated zone a level clears is a checkpoint (its `checkpoint`): the kills so far stay dead, the flasks refill,
+//   and the run saves. A death returns the player there at full health with full flasks; the foes of rooms not yet
+//   cleared stand at their posts again. A player holds at most CONFIG.storyRun.flasks flasks.
+// - When the level's last zone falls the clock stops and, after a beat, the result shows (js/story-result.js). Closing
+//   it opens the level's doors, each named for the boss of the level it leads to; walking into one loads that level.
+// - Cutscenes (js/story-cutscene.js) play at the level's start (`at: 'start'`) or the first time the player walks into
+//   their `trigger`; the world holds while one plays.
+// Game.update asks `step` first each fixed step: true while a cutscene, the result or a door's fade holds the world.
+//
+// Save (version CONFIG.storyRun.saveVersion): { v, level, checkpoint: <zone id> | null, cleared: [placement keys],
+//   zones: [won zone ids], played: [cutscene ids played this visit], time, damage, done, resultSeen,
+//   best: { <level id>: { rank, time, damage } }, savedAt }. A save that is missing, unreadable or names something this
+//   build lacks is no save (New game).
+const storyRun = (() => {
+  const S = () => CONFIG.storyRun;
+  const levelOf = id => ALL_LEVELS.find(l => l.id === id && l.story) || null;
+  let on = false, def = null;   // a Story run is being played, on this level
+  let run = null;               // this visit: { time, damage, checkpoint, played, done, doneFor, resultSeen, result }
+  let body = null, lastHp = 0;  // the body whose health is watched for damage taken, and its health a step ago
+  let leaving = null;           // a door walked into: { door, t }
+  let data = null, status = 'none', storageOk = true, restoring = false;
+  let menuBack = 'main';
+
+  // ---- storage, every access wrapped -------------------------------------------------------------------------------
+  const strs = a => Array.isArray(a) && a.every(s => typeof s === 'string');
+  const finite = v => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+  function check(d) {
+    if (!d || typeof d !== 'object' || d.v !== S().saveVersion) return null;
+    const L = levelOf(d.level);
+    if (!L) return null;
+    if (d.checkpoint !== null && !(typeof d.checkpoint === 'string' && L.gated.some(z => z.id === d.checkpoint && z.checkpoint))) return null;
+    if (![d.cleared, d.zones, d.played].every(strs) || !finite(d.time) || !finite(d.damage)) return null;
+    if (typeof d.done !== 'boolean' || typeof d.resultSeen !== 'boolean' || !d.best || typeof d.best !== 'object') return null;
+    return d;
+  }
+  function load() {
+    let raw = null;
+    try { raw = localStorage.getItem(S().saveKey); } catch (err) { storageOk = false; }
+    if (raw === null) { data = null; status = 'none'; return; }
+    let parsed = null;
+    try { parsed = JSON.parse(raw); } catch (err) { parsed = null; }
+    data = check(parsed); status = data ? 'ok' : 'broken';
+  }
+  function write() {
+    try { localStorage.setItem(S().saveKey, JSON.stringify(data)); storageOk = true; return true; }
+    catch (err) { storageOk = false; return false; }
+  }
+  function erase() { try { localStorage.removeItem(S().saveKey); } catch (err) { storageOk = false; } data = null; status = 'none'; }
+  function save() {
+    if (!active() || restoring) return false;
+    data = {
+      v: S().saveVersion, level: def.id, checkpoint: run.checkpoint,
+      cleared: [...Game.cleared], zones: Game.zones.filter(z => z.gate.open).map(z => z.id), played: [...run.played],
+      time: run.time, damage: run.damage, done: run.done, resultSeen: run.resultSeen,
+      best: data ? data.best : {}, savedAt: Date.now(),
+    };
+    status = 'ok';
+    return write();
+  }
+
+  // ---- the run --------------------------------------------------------------------------------------------------------
+  function active() { return on && !!def && Game.kind === 'level' && Game.level === def; }
+  function holding() { return active() && (storyCutscene.active || storyResult.open || !!leaving); }
+  // At most the frame's flasks, all of them full.
+  function fillFlasks(p) {
+    const it = p && p.inventory.flask;
+    if (!it) return;
+    it.max = Math.min(it.max, S().flasks); it.count = it.max;
+  }
+  function end() {
+    if (!on) return;
+    on = false; leaving = null;
+    storyCutscene.stop(); storyResult.hide();
+  }
+  // Start a level of the run. `from`: a save to rebuild (Continue), else the level's start.
+  function begin(id, from = null) {
+    const L = levelOf(id);
+    if (!L) throw new Error(`Story: "${id}" is not a Story level.`);
+    end();
+    Game.story = false;
+    on = true; def = L; leaving = null; body = null;
+    run = { time: 0, damage: 0, checkpoint: null, played: new Set(), done: false, doneFor: 0, resultSeen: false, result: null };
+    Game.startLevel(id);
+    restoring = true;
+    try {
+      if (from) restore(from);
+      fillFlasks(Game.player);
+      doors.build(L);
+      doors.open(run.resultSeen);   // a visit saved after its result: the doors stand open
+    } finally { restoring = false; }
+    const opening = !from && (L.story.cutscenes || []).find(c => c.at === 'start');
+    if (opening) play(opening);
+    save();
+  }
+  // Rebuild a saved visit: the won zones' gates open and their fighters gone, the kills kept, the player at the last
+  // checkpoint, the clock and the damage where they stood.
+  function restore(d) {
+    Game.cleared = new Set(d.cleared);
+    for (const z of Game.zones) {
+      if (!d.zones.includes(z.id)) continue;
+      z.gate.open = true; z.gate.lift = 1; z.beaten = true;
+      for (const a of z.actors) a.rig.dispose();
+      Game.enemies = Game.enemies.filter(e => !z.actors.includes(e)); z.actors = [];
+    }
+    Game.respawnEnemies();
+    const cp = d.checkpoint && def.gated.find(z => z.id === d.checkpoint);
+    if (cp) { Game.spawn = { ...cp.checkpoint }; Game.spawnPlayer(); }
+    Object.assign(run, { time: d.time, damage: d.damage, checkpoint: d.checkpoint, played: new Set(d.played), done: d.done, resultSeen: d.resultSeen });
+    if (d.done) run.result = { name: def.name, time: d.time, damage: d.damage, ...storyRank(d.time, d.damage, def.story.par) };
+  }
+  function play(cut) {
+    run.played.add(cut.id);
+    storyCutscene.play(cut);
+  }
+  // A zone won: its checkpoint.
+  function checkpoint(z) {
+    if (!z.checkpoint) return;
+    Game.spawn = { ...z.checkpoint };
+    run.checkpoint = z.id;
+    for (const e of Game.enemies) if (!e.alive() && e.key) Game.cleared.add(e.key);
+    fillFlasks(Game.player);
+    events.emit('storyCheckpoint', { zone: z.id });
+    save();
+  }
+  function complete() {
+    if (run.done) return;
+    const p = Game.player;
+    if (p === body && p.hp < lastHp) { run.damage += lastHp - p.hp; lastHp = p.hp; }   // a blow taken on the killing step
+    run.done = true; run.doneFor = 0;
+    run.result = { name: def.name, time: run.time, damage: run.damage, ...storyRank(run.time, run.damage, def.story.par) };
+    const best = { ...(data ? data.best : {}) }, was = best[def.id];
+    if (!was || run.result.score > storyRank(was.time, was.damage, def.story.par).score)
+      best[def.id] = { rank: run.result.rank, time: run.time, damage: run.damage };
+    if (data) data.best = best; else data = { best };
+    save();
+  }
+  function showResult() {
+    storyResult.show(run.result, () => { run.resultSeen = true; doors.open(true); save(); });
+  }
+
+  // One fixed step, before the game's: true while the world holds.
+  function step(game, dt) {
+    if (!on) return false;
+    if (!active()) { end(); return false; }
+    if (holding()) {   // frozen as in a hit-pause: every body's last step is this one, so drawing holds still
+      for (const a of game.allies()) a.savePrev(); for (const e of game.enemies) e.savePrev();
+      if (!storyCutscene.active) { game.cam.prevPos.copy(game.cam.pos); game.cam.prevLook.copy(game.cam.look); }   // a cutscene moves its own camera
+    }
+    if (storyCutscene.active) return storyCutscene.step(dt) || true;
+    if (storyResult.open) { storyResult.poll(); return true; }
+    if (leaving) {
+      leaving.t += dt;
+      if (leaving.t >= CONFIG.nextLevel.fadeTime) {
+        const to = leaving.door.to, L = levelOf(to);
+        leaving = null;
+        Game.loadingFirst(L.name, L.description, () => begin(to));
+      }
+      return true;
+    }
+    const p = game.player;
+    if (p !== body) { body = p; lastHp = p.hp; }
+    else { if (p.hp < lastHp && !run.done) run.damage += lastHp - p.hp; lastHp = p.hp; }
+    if (!run.done && !game.worldWaiting) run.time += dt;
+    if (p.alive()) for (const c of def.story.cutscenes || [])
+      if (c.trigger && !run.played.has(c.id) && inRect(c.trigger, p.x, p.z)) { play(c); return true; }
+    if (run.done && !run.resultSeen) {
+      run.doneFor += dt;
+      if (run.doneFor >= S().resultDelay && p.alive()) { showResult(); return true; }
+    }
+    if (run.resultSeen && p.alive()) for (const d of def.story.doors)
+      if (inRect(d.trigger, p.x, p.z)) { leaving = { door: d, t: 0 }; $('fade').classList.add('show'); save(); events.emit('storyDoor', { door: d.id, to: d.to }); return true; }
+    return false;
+  }
+
+  // ---- the doors: a frame and a panel each, named for the next level's boss; lit once the result is closed ----------
+  const doors = (() => {
+    const DARK = 0x16171b, LIT = 0xffd9a0;
+    const textures = new Map();   // one label texture per name, kept for the page's life (stages free materials, not textures)
+    function label(text) {
+      if (!textures.has(text)) textures.set(text, paint(text));
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: textures.get(text), transparent: true, depthWrite: false }));
+      sp.scale.set(2.9, 0.72, 1);
+      return sp;
+    }
+    function paint(text) {
+      const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128;
+      const g = cv.getContext('2d');
+      g.font = '500 54px "Palatino Linotype", Palatino, Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.lineWidth = 8; g.strokeStyle = '#08090b'; g.strokeText(text, 256, 64);
+      g.fillStyle = '#f1e9d6'; g.fillText(text, 256, 64);
+      const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+    return {
+      build(L) {
+        if (typeof stage === 'undefined' || !stage || !stage.group) return;
+        if (!stage.storyDoors) {
+          const frameMat = new THREE.MeshLambertMaterial({ color: 0x3a3c42 });
+          stage.storyDoors = L.story.doors.map(d => {
+            const g = new THREE.Group(), y = world.floorY(d.x, d.z);
+            const post = new THREE.BoxGeometry(0.45, 4.2, 0.45), lintel = new THREE.BoxGeometry(3.1, 0.5, 0.45);
+            for (const sx of [-1.3, 1.3]) { const m = new THREE.Mesh(post, frameMat); m.position.set(sx, 2.1, 0); g.add(m); }
+            const top = new THREE.Mesh(lintel, frameMat); top.position.set(0, 4.45, 0); g.add(top);
+            const panel = new THREE.Mesh(new THREE.PlaneGeometry(2.15, 3.95), new THREE.MeshBasicMaterial({ color: DARK }));
+            panel.position.set(0, 1.98, 0.05); g.add(panel);
+            const to = levelOf(d.to), boss = to && ENEMY_BY_ID[to.story.boss];
+            const name = label(boss ? boss.name : to ? to.name : d.to); name.position.set(0, 4.45, 0.35); g.add(name);
+            g.position.set(d.x, Number.isFinite(y) ? y : 0, d.z); g.rotation.y = d.yaw;
+            stage.group.add(g);
+            return { id: d.id, group: g, panel, name: boss ? boss.name : '' };
+          });
+        }
+        this.open(false);
+      },
+      open(lit) { for (const d of (typeof stage !== 'undefined' && stage && stage.storyDoors) || []) d.panel.material.color.setHex(lit ? LIT : DARK); },
+      get list() { return (typeof stage !== 'undefined' && stage && stage.storyDoors) || []; },
+    };
+  })();
+
+  // ---- the menu -------------------------------------------------------------------------------------------------------
+  function screens(game) {
+    const L = status === 'ok' ? levelOf(data.level) : null;
+    const noSave = storageOk ? '' : ' Progress cannot be saved in this window.';
+    const back = { name: 'Back', desc: '', cue: 'menuBack', go: () => game.showMenu(menuBack) };
+    const items = status === 'ok' ? [
+      { name: 'Continue', desc: `${L.name} · ${data.checkpoint ? 'Last cleared room' : 'Level start'}${noSave}`,
+        go: () => game.loadingFirst(L.name, L.description, () => api.resume()) },
+      { name: 'New game', desc: '', go: () => game.showMenu('storyRunConfirm') },
+      back,
+    ] : [
+      { name: 'Begin', desc: (status === 'broken' ? 'The save could not be loaded. Begin a new game.' : '') + noSave, go: () => api.newGame() },
+      back,
+    ];
+    return {
+      storyRun: { title: 'Story', back: menuBack, items },
+      storyRunConfirm: { title: 'New game?', notice: 'Your saved game will be replaced.', back: 'storyRun', items: [
+        { name: 'Cancel', desc: '', cue: 'menuBack', go: () => game.showMenu('storyRun') },
+        { name: 'New game', desc: '', go: () => api.newGame() }] },
+    };
+  }
+
+  events.on('gateOpened', d => { if (active() && !d.shortcut) { const z = Game.zones.find(q => q.gate === d.gate); if (z) checkpoint(z); } });
+  events.on('levelComplete', () => { if (active()) complete(); });
+  // Pause and back under a cutscene or the result: the HUD stays hidden (Game.resume shows it).
+  events.on('resume', () => { if (active() && (storyCutscene.active || storyResult.open)) hud.root.classList.add('hidden'); });
+  events.on('respawn', () => { if (active()) { fillFlasks(Game.player); body = null; } });
+  const autosave = () => { if (active() && Game.player && Game.player.alive() && !leaving) save(); };
+  window.addEventListener('pagehide', autosave);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') autosave(); });
+
+  const api = {
+    step, screens, begin, end, active, holding, save, load, erase, storyRank,
+    get run() { return run; }, get data() { return data; }, get status() { return status; }, get doors() { return doors.list; },
+    // The Story menu, opened from the title (CONFIG.storyRun.onTitle) or the Test Grounds; Back returns there.
+    open(game, from = 'main') { menuBack = from; load(); game.showMenu('storyRun'); },
+    newGame() { erase(); const L = levelOf(S().first); Game.loadingFirst(L.name, L.description, () => begin(L.id)); },
+    resume() { load(); if (status !== 'ok') { Game.showMenu('storyRun'); return; } begin(data.level, data); },
+    // Pause's Quit to title: saved first, Continue brings the player back to the last cleared room.
+    quit() { save(); end(); Game.reset(); Game.showMenu('main'); },
+  };
+  load();
+  return api;
+})();

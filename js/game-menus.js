@@ -27,6 +27,11 @@ Object.assign(Game, {
         { name: 'Skip the tutorial', desc: '', cue: 'menuBack', go: () => sparring.skip() },
         { name: 'Options', desc: '', go: () => { this.optionsFrom = 'pause'; this.showMenu('options'); } },
         controlsRow,
+      ] : typeof storyRun !== 'undefined' && storyRun.active() ? [   // the Story frame (js/story-run.js)
+        { name: 'Resume', desc: '', go: () => this.resume() },
+        { name: 'Options', desc: '', go: () => { this.optionsFrom = 'pause'; this.showMenu('options'); } },
+        controlsRow,
+        { name: 'Quit to title', desc: 'Continue returns you to your last cleared room.', cue: 'menuBack', go: () => storyRun.quit() },
       ] : this.story ? [
         { name: 'Resume', desc: '', go: () => this.resume() },
         { name: 'Options', desc: '', go: () => { this.optionsFrom = 'pause'; this.showMenu('options'); } },
@@ -63,7 +68,7 @@ Object.assign(Game, {
         : `As in a Boss Rush at fight ${fight}: ${rushPace(fight - 1).toFixed(2)} times the pace. Health and damage stay the same.`,
       adjust: d => { const i = Math.max(0, fights.indexOf(settings.practiceFight)); settings.practiceFight = fights[(i + (d || 1) + fights.length) % fights.length]; } };
     return {
-      ...S.screens, ...bossBattle.screens(this),
+      ...S.screens, ...bossBattle.screens(this), ...(typeof storyRun !== 'undefined' ? storyRun.screens(this) : {}),
       // The title (the mockups' menu style on js/ui-theme.js): the game's name, the modes as rows, the line of the mode
       // pointed at, and a footer of quiet entries. Boss Rush's line says who is in the lobby right now (multiplayer.lobby,
       // asked while the title shows).
@@ -72,7 +77,8 @@ Object.assign(Game, {
       // asks Continue or New game only when there is a save. Tutorial plays the showcase, then the sparring scene.
       main: { title: 'Combat Arena 3D', sub: '', layout: 'title', focus: 0, items: [
         { ...this.titleLobby(), size: 'mode', lead: true, online: true, name: 'Boss Rush', go: () => sparring.before(() => multiplayer.join()) },
-        { name: 'Story', size: 'mode', line: S.main[0].line, go: S.main[0].newGame ? () => this.showMenu('storyPick') : S.main[0].go },
+        CONFIG.storyRun.onTitle ? { name: 'Story', size: 'mode', line: 'Boss after boss, each in the place it rules.', go: () => storyRun.open(this, 'main') }   // the Story frame (S4 turns it on)
+          : { name: 'Story', size: 'mode', line: S.main[0].line, go: S.main[0].newGame ? () => this.showMenu('storyPick') : S.main[0].go },
         { name: 'Tutorial (Recommended)', size: 'mode', line: 'Watch a fight, then learn the moves against a sparring partner.', go: () => this.playTutorial() },
         { name: 'Practice', size: 'mode', line: 'Any enemy, boss or level, straight away.', go: () => this.showMenu('practice') },
         // Abilities (js/crate-screen.js): your level, the crates to open, the abilities you own and which are on. Its line
@@ -90,7 +96,8 @@ Object.assign(Game, {
         { name: 'New game', desc: '', go: S.main[0].newGame || (() => {}) },
         { name: 'Back', desc: '', cue: 'menuBack', go: () => this.showMenu('main') }] },
       tests: { title: 'Test grounds', back: 'main',
-        items: [...S.devItems, ...finale.devItems(), ...lore.devItems(),   // the story's jumps live here, off the title
+        items: [{ name: 'Story (new frame)', desc: 'The Story frame on its greybox: checkpoints, the result, the doors, cutscenes.', go: () => storyRun.open(this, 'tests') },
+                ...S.devItems, ...finale.devItems(), ...lore.devItems(),   // the story's jumps live here, off the title
                 ...TEST_LEVELS.map(l => ({ name: l.name, desc: l.description, go: () => this.loadingFirst(l.name, l.description, () => this.startLevel(l.id)) })),
                 ...TEST_DEFS.map(d => ({ name: `Duel: ${d.name}`, desc: d.description, go: () => this.loadingFirst(`Duel: ${d.name}`, d.description, () => this.startFight(d.id)) })),
                 { name: 'Back', desc: '', cue: 'menuBack', go: () => this.showMenu('main') }] },
@@ -233,7 +240,7 @@ Object.assign(Game, {
   showMenu(screen, keepSelection) {
     if (screen === 'lobby') { multiplayer.show(); return; }
     if (screen === 'practice' || screen === 'practiceGroup') this.practiceAdding = false;   // Esc from a list being added from
-    if (screen === 'main') { this.story = false; story.load(); }   // the title ends any story session (saved on the way out)
+    if (screen === 'main') { this.story = false; story.load(); if (typeof storyRun !== 'undefined') storyRun.end(); }   // the title ends any story session (saved on the way out)
     const s = this.screens()[screen], list = $('menuList');
     const inGame = screen === 'pause' || (screen === 'graphicsLost' && this.graphicsInGame) || (screen === 'options' && this.optionsFrom !== 'main' && (this.optionsFrom !== 'lobby' || multiplayer.active()))
       || (screen === 'controls' && this.controlsFrom === 'pause');
@@ -637,7 +644,7 @@ Object.assign(Game, {
   // R: instant on the death, win or level-complete screens; otherwise press twice.
   requestRestart() {
     if (typeof multiplayer !== 'undefined' && multiplayer.active()) { if (!multiplayer.alone) multiplayer.show(); return; }   // alone: Start over is in pause
-    if (this.story) return;   // a campaign has no restart: death returns you to the bonfire
+    if (this.story || (typeof storyRun !== 'undefined' && storyRun.active())) return;   // a campaign has no restart: death returns you to the bonfire
     if (!this.player.alive() || this.duelWon() || this.complete || this.restartArm > 0) { this.reset(); return; }
     this.restartArm = CONFIG.restartConfirmTime;
   },

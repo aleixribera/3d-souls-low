@@ -203,6 +203,12 @@ const CONFIG = {
   story: { saveKey: 'combatArena.story', saveKeys: { ashmere: 'combatArena.story' }, saveVersion: 1, titleTime: 3.2,
            road: { foes: { pace: [1, 1.1], health: [1, 1.15], damage: [1, 1.35] }, bosses: { pace: [0.8, 1.1], health: [0.9, 1.1], damage: [1.25, 1.6] } },
            find: { range: 1.3, floorGap: 1.5, color: 0xffa850, fade: 0.6 } },
+  // The Story frame (PLAN S2, js/story-run.js): its own save and the cutscenes seen on this device; New starts `first`;
+  // `onTitle` sends the title's Story there (off until the first real level, S4). At most `flasks` flasks, refilled at
+  // each cleared room. The result shows `resultDelay` s after the last zone falls; its rank scores time and damage
+  // against the level's par (1 at or under par, 0 at `parSpan` times it), averaged, then the first of `ranks` reached.
+  storyRun: { saveKey: 'combatArena.storyRun', seenKey: 'combatArena.storyRun.seen', saveVersion: 1, first: 'story-greybox', onTitle: false,
+              flasks: 2, resultDelay: 1.6, parSpan: 2, ranks: [['S', 0.9], ['A', 0.72], ['B', 0.52], ['C', 0.3]], fallback: 'D' },
   // Bolts (js/projectiles.js): a pool of `max`, each `length` m, leaving the bow at `muzzle` of the archer's
   // height and aimed at `aimAt` of the target's; gone after `life` s. Speed, arc and size are per attack.
   projectile: { max: 24, length: 0.7, color: 0x8a7458, glow: 0xffd8a0, glowSize: 0.6, muzzle: 0.72, aimAt: 0.6, life: 4 },

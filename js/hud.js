@@ -437,7 +437,8 @@ const hud = {
       this.diedTip.textContent = game.duelWon() ? multiplayer.gauntlet?.next ? 'Next boss incoming. You return with full health.' : 'All bosses defeated. Returning to lobby…' : 'A team wipe ends the run.';
     this.wasAlive = p.alive();
     this.won.classList.toggle('show', game.duelWon() && (p.alive() || typeof multiplayer !== 'undefined' && multiplayer.active() && multiplayer.info.session.gauntlet));
-    this.complete.classList.toggle('show', game.kind === 'level' && game.complete && p.alive() && !game.level.ending);   // the last level ends its own way (js/finale.js)
+    this.complete.classList.toggle('show', game.kind === 'level' && game.complete && p.alive() && !game.level.ending
+      && !(typeof storyRun !== 'undefined' && storyRun.active()));   // the last level ends its own way (js/finale.js); a Story run shows its own result (js/story-result.js)
   },
   // Boss Rush's corner (pass 96, PLAN.md "No hidden meters"): the fight's number (and Crowned, on a Crowned fight), its
   // clock only while a Swift kill is still possible (under par), and under them the fight's modifiers by name; written

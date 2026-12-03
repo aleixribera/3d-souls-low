@@ -1,0 +1,148 @@
+'use strict';
+// ============================================================================
+// The Story frame (PLAN S2, js/story-run.js) on its greybox (js/levels/story-greybox.js)
+// ============================================================================
+// Loaded after tests/suite.js (only with #dev): `await __arena.tests.run('Story frame')`. Each test keeps the player's
+// own Story save and seen cutscenes and puts them back after.
+(function () {
+  const A = window.__arena, { Game, CONFIG } = A, { sim, expect, test } = A.tests;
+  const R = CONFIG.storyRun, keys = [R.saveKey, R.seenKey];
+  // Run `fn` with this device's Story save and seen cutscenes set aside (restored after, whatever happens).
+  function aside(fn) {
+    const kept = keys.map(k => { try { return localStorage.getItem(k); } catch (e) { return null; } });
+    try { for (const k of keys) localStorage.removeItem(k); storyCutscene.forget(); storyRun.load(); sim.begin(); fn(); }
+    finally {
+      storyRun.end(); storyCutscene.stop();
+      keys.forEach((k, i) => { try { if (kept[i] === null) localStorage.removeItem(k); else localStorage.setItem(k, kept[i]); } catch (e) { /* none */ } });
+      storyCutscene.forget(); storyRun.load(); $('fade').classList.remove('show');
+    }
+  }
+  const zone = id => Game.zones.find(z => z.id === id);
+  // Every fighter of a zone down, then the steps that open its gate.
+  function win(id) {
+    const z = zone(id), c = z.trigger;
+    sim.place((c[0] + c[1]) / 2, c[2] + 1.5);
+    for (const a of z.actors) { a.hp = 0; a.die(); }
+    expect.ok(sim.until(() => z.gate.open, 3) >= 0, `zone ${id}: its gate opens once its fighters are down`);
+  }
+  // A new game on the greybox, its opening cutscene watched to the end.
+  function start() {
+    storyRun.newGame();
+    expect.ok(storyRun.active() && Game.level.id === R.first, `a new game starts ${R.first} as a Story run`);
+    expect.ok(storyCutscene.active && storyCutscene.id === 'gb-opening' && !storyCutscene.skippable, 'the opening plays, and a first viewing cannot be skipped');
+    sim.until(() => !storyCutscene.active, 10);
+    Game.worldWaiting = false;
+  }
+  const die = () => { const p = Game.player; p.hp = 0; p.setState(PS.DEAD); Game.onPlayerDeath(); sim.seconds(CONFIG.death.respawnDelay + 0.2); };
+
+  test('Story frame: a cleared room is a checkpoint; a death returns there with the flasks full, the room still won', () => aside(() => {
+    start();
+    const it = () => Game.player.inventory.flask;
+    expect.ok(it().max === R.flasks && it().count === R.flasks, `at most ${R.flasks} flasks, full (${it().count}/${it().max})`);
+    win('gb-pair');
+    const cp = A.ALL_LEVELS.find(l => l.id === R.first).gated[0].checkpoint;
+    expect.ok(storyRun.run.checkpoint === 'gb-pair' && Game.spawn.x === cp.x && Game.spawn.z === cp.z, 'the room it won is the checkpoint');
+    expect.ok(storyRun.data && storyRun.data.checkpoint === 'gb-pair', 'and it is saved');
+    it().count = 0;
+    sim.place(60, -10);   // the next room: its foes awake
+    const hurt = storyRun.run.damage;
+    die();
+    const p = Game.player;
+    expect.near(Math.hypot(p.x - cp.x, p.z - cp.z), 0, 0.2, 'back at the cleared room');
+    expect.ok(it().count === R.flasks && it().max === R.flasks && p.hp === p.maxHp, `flasks full (${it().count}) and health full`);
+    expect.ok(zone('gb-pair').gate.open && zone('gb-pair').actors.every(a => !a.alive()) && !Game.enemies.some(e => e.zone === 'gb-pair' && e.alive()), 'the won room stays won');
+    expect.ok(zone('gb-group').actors.length === 3 && zone('gb-group').actors.every(a => a.alive()), 'the next room stands again');
+    expect.above(storyRun.run.damage, hurt + p.maxHp - 1, 'the death counts as damage taken');
+    // a flask drunk, a second room won: refilled there
+    it().count = 1;
+    win('gb-group');
+    expect.ok(storyRun.run.checkpoint === 'gb-group' && it().count === R.flasks, 'the second room refills the flasks');
+  }));
+
+  test('Story frame: the result ranks time and damage, then a door loads the next level', () => aside(() => {
+    const par = { time: 100, damage: 100 }, rank = (t, d) => storyRun.storyRank(t, d, par).rank;
+    expect.ok(rank(90, 0) === 'S' && rank(100, 100) === 'S' && rank(300, 300) === 'D', 'S at par, D far past it');
+    expect.ok(rank(130, 120) === 'A' && rank(140, 145) === 'B' && rank(165, 170) === 'C', `A, B and C between (${rank(130, 120)}${rank(140, 145)}${rank(165, 170)})`);
+    start();
+    for (const id of ['gb-pair', 'gb-group']) win(id);
+    Game.player.hp -= 30;   // damage taken, as a blow
+    sim.step(2);
+    // The Captain's hall: its entrance plays the first time the player walks in.
+    sim.place(84, 0);
+    sim.step(2);
+    expect.ok(storyCutscene.active && storyCutscene.id === 'gb-captain', 'the Captain\'s entrance plays on the way in');
+    sim.until(() => !storyCutscene.active, 6);
+    win('gb-boss');
+    const r = storyRun.run;
+    expect.ok(r.done && r.result && r.damage >= 30, `the clock stops at the last zone (damage ${r.damage})`);
+    const counted = r.damage; Game.player.hp -= 10; sim.step(2);
+    expect.ok(r.damage === counted, 'a blow after the last zone falls is not counted');
+    expect.ok(sim.until(() => storyResult.open, R.resultDelay + 1) >= 0, 'the result shows after a beat');
+    const shown = document.querySelector('#storyResult').innerText;
+    expect.ok(shown.includes(storyClock(r.result.time)) && shown.includes(String(Math.round(r.result.damage))) && /^[SABCD]$/.test(document.querySelector('#storyResult .rank').textContent),
+      `it shows the time, the damage and the rank ("${shown.replace(/\n/g, ' | ')}")`);
+    const t = r.time; sim.seconds(1);
+    expect.ok(storyResult.open && r.time === t, 'it holds the world and the clock');
+    expect.ok(storyRun.doors.length === 2 && storyRun.doors.every(d => d.panel.material.color.getHex() !== 0xffd9a0), 'the doors stand shut under it');
+    Game.pause(false);
+    const paused = Game.mode;
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', key: 'Enter', bubbles: true, cancelable: true }));
+    expect.ok(storyResult.open && !storyRun.run.resultSeen, `pause over it keeps its own keys: Enter goes to the menu, the result stays (${paused} -> ${Game.mode}, open ${storyResult.open}, seen ${storyRun.run.resultSeen})`);
+    if (Game.mode !== 'play') Game.resume();
+    expect.ok(hud.root.classList.contains('hidden'), 'and the HUD stays hidden under it');
+    document.querySelector('#storyResult .ui-primary').click();   // a click or a tap
+    expect.ok(!storyResult.open && r.resultSeen, 'Continue closes it');
+    expect.ok(storyRun.doors.every(d => d.panel.material.color.getHex() === 0xffd9a0) && storyRun.doors[0].name === 'Bell Warden', 'the doors open, named for the next boss');
+    storyRun.quit(); storyRun.resume();
+    expect.ok(storyRun.run.resultSeen && storyRun.doors.every(d => d.panel.material.color.getHex() === 0xffd9a0) && !storyResult.open, 'Continue after the result: the doors stand open, no result again');
+    const door = A.ALL_LEVELS.find(l => l.id === R.first).story.doors[0];
+    sim.place((door.trigger[0] + door.trigger[1]) / 2, (door.trigger[2] + door.trigger[3]) / 2);
+    expect.ok(sim.until(() => Game.level.id === door.to, 3) >= 0, `walking into the door loads ${door.to}`);
+    expect.ok(storyRun.active() && storyRun.data.level === door.to && storyRun.data.best[R.first], 'as a Story run, saved, the last level\'s best kept');
+    expect.ok(storyRun.run.time === 0 && !storyRun.run.done, 'its own clock from zero');
+  }));
+
+  test('Story frame: Continue rebuilds the last checkpoint', () => aside(() => {
+    start();
+    win('gb-pair');
+    sim.seconds(2);
+    const { time, damage } = storyRun.run;
+    storyRun.quit();
+    expect.ok(!storyRun.active() && Game.mode === 'menu', 'Quit to title saves and leaves');
+    storyRun.open(Game, 'tests');
+    expect.ok(Game.menuItems.map(i => i.name).join(',') === 'Continue,New game,Back' && /Last cleared room/.test(Game.menuItems[0].desc), `the menu: ${Game.menuItems.map(i => i.name)}`);
+    storyRun.resume();
+    const cp = A.ALL_LEVELS.find(l => l.id === R.first).gated[0].checkpoint, p = Game.player;
+    expect.ok(storyRun.active() && !storyCutscene.active, 'back in the level, no opening again');
+    expect.near(Math.hypot(p.x - cp.x, p.z - cp.z), 0, 0.2, 'at the cleared room');
+    expect.ok(zone('gb-pair').gate.open && !zone('gb-pair').actors.length && p.inventory.flask.count === R.flasks, 'its gate open, its foes gone, the flasks full');
+    expect.ok(Math.abs(storyRun.run.time - time) < 0.05 && storyRun.run.damage === damage, 'the clock and the damage carried');
+    storyRun.quit();
+    storyRun.open(Game, 'tests');
+    Game.menuItems.find(i => i.name === 'New game').go();
+    expect.ok(Game.screen === 'storyRunConfirm', 'New game asks before replacing the save');
+  }));
+
+  test('Story frame: a cutscene holds the world, skips only after its first viewing, and hands control back at once', () => aside(() => {
+    storyRun.newGame();
+    const p = Game.player, x0 = p.x, len = storyCutscene.length(A.ALL_LEVELS.find(l => l.id === R.first).story.cutscenes[0]);
+    sim.move(1, 0); sim.step(30);
+    expect.ok(storyCutscene.active && Math.abs(p.x - x0) < 1e-6, 'the player does not move while it plays');
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', key: 'Enter', bubbles: true, cancelable: true }));
+    expect.ok(storyCutscene.active, 'a first viewing does not skip');
+    expect.ok(document.querySelector('#storyCut').classList.contains('on') && getComputedStyle(document.querySelector('#storyCut .skip')).display === 'none', 'bars up, no skip cap');
+    const steps = sim.until(() => !storyCutscene.active, len + 2);
+    expect.near(steps * CONFIG.step, len - 30 * CONFIG.step, 0.1, 'it lasts its shots');
+    sim.step(10);
+    expect.above(p.x - x0, 0.1, 'control is back at once: it walks in the next steps');
+    sim.move(null);
+    expect.ok(storyCutscene.seen('gb-opening'), 'watched to the end: seen');
+    storyRun.newGame();
+    expect.ok(storyCutscene.active && storyCutscene.skippable && getComputedStyle(document.querySelector('#storyCut .skip')).display !== 'none', 'the next time it shows the skip cap');
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', key: 'Enter', bubbles: true, cancelable: true }));
+    expect.ok(!storyCutscene.active && Game.mode === 'play', 'Enter skips it, and opens no pause');
+    storyRun.newGame();
+    document.querySelector('#storyCut .skip').click();
+    expect.ok(!storyCutscene.active, 'a click or a tap on Skip ends it too');
+  }));
+})();
