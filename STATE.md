@@ -3,7 +3,8 @@
 The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 
 ## Now
-- Story track: next S1 (and S2, S3 beside it, on separate files). Stops at S4.
+- Pass 199 (Story): S1, pass 1. Check: `docs/story/` looks and storyboard, `STORY.md` rewritten, popup raised. Met.
+- Story track: S1 awaits Aleix's look; S4 waits on it. Stops at S4.
 - Pass 202 (Rush): R1, pass 1 of it. Check: a before/after clip of a real Rush fight
   (`docs/scorecard/now/rush-clip-before-after.mp4`, `tools/rush-clip.cjs`): cobalt cape, drawn 1.12x, per-attack hit
   marks (`js/hit-marks.js`, v7.243.0). Awaiting Aleix's word in `.claude/feedback.md`.
@@ -11,7 +12,6 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 - PLAN Now 2 (speed branch, PR #15) waits on the Fedora laptop (offline; its gauntlet needs its display).
 - PLAN Now 4 (the phone): awaiting Aleix on his iPhone: play from the home screen, then `node tools/devices.cjs`
   shows his numbers against the speed line (60 fps on Normal).
-- Awaiting Aleix's playtest (PLAN "Last"): 3 solo Rush runs by Aleix, a newcomer's 2 runs and a Story boss, recorded.
 
 ## Works
 
@@ -72,6 +72,7 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 
 ## Needs Aleix
 
+- Pick a look for the Story, A, B or C (`docs/story/README.md`; the popup on your PC): the Captain's level (S4) waits.
 - Turn on the Fedora laptop (`uni-laptop`), docked at home with its screen free: offline since about 2026-11-27, and
   PLAN Now 2's gauntlet runs headed on its display (`remote-test` says "unreachable"; ssh to both addresses times out).
 - Play the game on your iPhone from the home screen (Share, Add to Home Screen) for a few minutes of fights: the
