@@ -1,7 +1,7 @@
 # Iterate: Combat Arena 3D
 
 Model: opus, effort medium
-Skill synced: 006c746
+Skill synced: 5e51705
 Parts: judge (as "Judges" below), review (weekly from 2026-11-20, and mid-week, as "Reviews" below), incidents (the game is played online).
 
 ## Vision and plan
@@ -23,12 +23,11 @@ Parts: judge (as "Judges" below), review (weekly from 2026-11-20, and mid-week, 
   the files it owns. A pass works only on its track's items; step 2 "Broken" still comes first on either track.
 - Pass numbers are global, one counter for both tracks, so `STATE.md` and the pass log stay one sequence.
 - **Each pass works in its own git worktree off `main`** (why: parallel passes in one folder lift each other's work):
-  `git fetch origin && git worktree add .claude/worktrees/pass-<n> -b pass-<n> origin/main` (ignored by git),
-  works and tests there (Node finds the main checkout's `node_modules` by walking up), commits on its branch, then
-  `git pull --rebase origin main` and re-runs the tests its change covers if the rebase brought in changes to files
-  they cover, and pushes with `git push origin HEAD:main`. A refused push: rebase again and retry. When done:
-  `git worktree remove .claude/worktrees/pass-<n>` and `git branch -D pass-<n>`. Unfinished work: push the branch as
-  `wip/pass-<n>` and list it in `STATE.md`.
+  `node tools/pass-worktree.cjs add <n> [origin/wip/pass-<m>]` (ready to test, `server/node_modules` linked), works
+  and tests there, commits on its branch, then `git pull --rebase origin main` and re-runs the tests its change
+  covers if the rebase brought in changes to files they cover, and pushes with `git push origin HEAD:main`. A refused
+  push: rebase again and retry. When done: `node tools/pass-worktree.cjs remove <n>`. Unfinished work: push the
+  branch as `wip/pass-<n>` and list it in `STATE.md`.
 - The main checkout is the loop chat's: a pass never edits it.
 - **`STATE.md` with parallel passes:** "Now" holds one line per running pass (`Pass <n> (Story|Rush): <item>, pass
   1|2 of it, check: ...`) and one line per track's state. A pass edits only its own lines; on a rebase conflict it
