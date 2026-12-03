@@ -101,7 +101,7 @@ const CORVEL = (() => {
   // (y 12; the church moved with it): a stair that turns (north, a landing, then east) at the lane's west end, and a long
   // straight stair (north) from its middle; they meet in the square. Out of the square's east side a street at the
   // terrace's height winds south-east to the loot yard's north-west corner. And the lane runs on east under that street
-  // and climbs to the yard's back, where a barricade shows you the yard before you can reach it: it opens from the yard
+  // and climbs to the yard's back, where a portcullis shows you the yard before you can reach it: it opens from the yard
   // side, a way back down.
   const FOUNTAIN = [[0, 50], [3, 47], [8, 47], [16, 47], [20, 47], [26, 47], [30, 51], [30, 67.5], [25.5, 71], [9, 71], [3, 69], [0, 65]];
   const LANE = [[46, 57], [53, 55.5], [62, 57.5], [72, 58], [84, 60.5], [96, 58], [104, 56.5], [104, 63.5], [94, 66], [84, 70], [82, 72], [76, 72],

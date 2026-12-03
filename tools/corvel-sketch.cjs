@@ -68,7 +68,7 @@ const FLY = [
 
     if (want('map')) {
       await page.evaluate(() => { scene.fog.density = 0; });
-      await look([122, 236, 40], [122, 0, 39.4]);   // (pass 250) further north: the church terrace lies north of the fountain   // looking a hair south: east is to the right, the sea at the top
+      await look([122, 236, 40], [122, 0, 39.4]);   // looking a hair south: east to the right, the sea at the top; centred further north since pass 250 (the church terrace)
       await page.waitForTimeout(900);
       await page.evaluate(([WAY, OTHER]) => {
         const v = new THREE.Vector3(), W = innerWidth, H = innerHeight;
