@@ -477,7 +477,7 @@ const CORVEL = (() => {
         { id: 'cv-captain', trigger: landing, cast: 'cv-captain', then: { at: WF(219, 60), yaw: WFy(Math.atan2(BRANN[0] - 219, BRANN[2] - 60)) }, shots: [
           { time: 2.2, from: [240, 6.8, 46.5], to: [242, 6.4, 46], look: [259.5, 3.6, 44], lookTo: [259.5, 3.9, 44], line: 'Ha! A ship that floats!',
             move: { from: BRANN_SHIP, to: BRANN_SHIP, yaw: W } },
-          { time: 1.5, from: [238, 7, 33.5], to: [237, 6.6, 35], look: [253, 7, 45], lookTo: [238, 5.5, 49.5],
+          { time: 1.5, from: [238, 7, 33.5], to: [237, 6.6, 35], look: [252, 9.5, 45.5], lookTo: [238, 6, 49.5],
             move: { from: BRANN_SHIP, to: BRANN, arc: 6.5, yaw: Math.atan2(BRANN[0] - BRANN_SHIP[0], BRANN[2] - BRANN_SHIP[2]), pose: 'leap' } },
           { time: 0.7, from: [229.6, 3.9, 53.2], to: [229.8, 4, 53], look: [235, 4.4, 50], lookTo: [235, 4.8, 50],
             move: { from: BRANN, to: BRANN, yaw: BRANN_YAW, pose: 'crouch' } },
