@@ -6,6 +6,7 @@
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.257.0', title: 'Bright menus at sea', text: 'The title, Story menu and Boss Rush lobby are new: bright noon colours, your ship on the open sea for Boss Rush and in Corvel\'s harbour for Story, bold outlined text and a clear yellow button for what to do next. They fit a phone on its side.' },
   { version: 'v7.256.0', title: 'Captain Brann\'s harbour', text: 'The Pillager Captain is Captain Brann now, and he fights with Corvel\'s harbour: his anchor drop and keelhaul burst the sea up out of the stones, his blows throw spray, and his hook reels you in on a rope. At half his health he torches the harbour and every blow burns. His moves are the same as before.' },
   { version: 'v7.255.0', title: 'The fight in view', text: 'A heavy blow reddens only the edges of the screen, not the whole view, on phones most of all. The camera swings round when a boss stands between it and you, or when a wall pushes it onto your back.' },
   { version: 'v7.254.0', title: 'Aldric, upright', text: 'Aldric\'s lunge, shoulder charge, falling blow and leap no longer lay him over on his side.' },
