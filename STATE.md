@@ -4,7 +4,10 @@ The iterate loop's working note (`.claude/iterate.md`). Cap: 8,000 characters.
 
 ## Now
 - Story track: next S1 (and S2, S3 beside it, on separate files). Stops at S4.
-- Rush track: next R1. Stops at R6.
+- Pass 202 (Rush): R1, pass 1 of it. Check: a before/after clip of a real Rush fight
+  (`docs/scorecard/now/rush-clip-before-after.mp4`, `tools/rush-clip.cjs`): cobalt cape, drawn 1.12x, per-attack hit
+  marks (`js/hit-marks.js`, v7.243.0). Awaiting Aleix's word in `.claude/feedback.md`.
+- Rush track: R1 awaiting Aleix; next R2. Stops at R6.
 - PLAN Now 2 (speed branch, PR #15) waits on the Fedora laptop (offline; its gauntlet needs its display).
 - PLAN Now 4 (the phone): awaiting Aleix on his iPhone: play from the home screen, then `node tools/devices.cjs`
   shows his numbers against the speed line (60 fps on Normal).

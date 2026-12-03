@@ -11,7 +11,8 @@ run's blessings, Weekly and summons lines, the eyebrow labels, the run intro and
 - Find (pass 197, the Cut of pass 188 tried again): a body drive under every player swing (wind-up coil, strike lunge
   from the ankles) showed on close strips but not to the panel: Feel 2 from all 5, 15 of 15 spotted; dropped, not
   shipped. Giveaway (4 of 5): at the game's camera the player reads as a small brown cloaked blob with no readable
-  limbs or pose, and no motion blur. Next lever is the player's read at distance (silhouette, contrast, size), not poses.
+  limbs or pose, and no motion blur. Pass 202 took the read at distance (colour, size) and per-attack hit marks; still
+  open: a lean and follow-through in the swings, motion blur.
 - Other games' names left in code after pass 176 (PLAN Now 3 cleared Godfrey, Godrick, Radagon, Maliketh, Crucible,
   Elden): Margit (26 lines), Malenia (10), Destined Death and `destined` (36, an opt-in nobody uses since pass 176, as
   is `sphere`), Black Blade (`js/blackblade.js`), Tarnished, Mohg, Morgott, Erdtree, Leyndell; mostly comments and old
