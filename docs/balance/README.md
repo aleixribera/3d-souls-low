@@ -124,6 +124,26 @@ Agathe, pass 174's other miss (98 s), runs 63 s with today's bot: no change. Sto
 default bot 26 -> 24 wins, skilled 33 -> 33 (inside the noise). Whole runs, skilled, 60: strong kit median 29 (was 28), no kit 14
 (was 13).
 
+## Story's ordinary foes (pass 196, the backlog cut of pass 174)
+
+"Foes kill only the careless" (PLAN "Story"), now measured: `FOES=1 [SKILLED=1] JOBS=5 node tools/story-curve.cjs 24`
+fights every gated fight without a boss (55 of them, chapters 1-14), its whole group at once in the arena, all awake
+from the start (harsher than the level, where some sleep or come later), as strong as the chapter's foes, with the
+flasks found before the chapter, at full health. Loose (`dispersed`) foes are not fought. A fall is the bot going down.
+
+The check: the skilled bot falls in at most 1 in 5 tries of any one fight and under 0.1 times a chapter's walk; the
+default bot (a friend new to the genre, who rarely drinks: 0.0-0.5 flasks a fight) in at most 1 in 3 of any one fight.
+The sampling noise is about 10 points at 24 tries (the courtyard read 33% and 46% on two seeds).
+
+| 24 tries each fight | default bot: falls | worst fight | skilled: falls | worst fight |
+|---|---|---|---|---|
+| before | 5-7% (0.22-0.28 a walk) | Ember Root's grafting hollow 63-67%, the Tower's courtyard 33-46% | 2% (0.10 a walk) | 21% |
+| **after (kept)** | 7%, 0.28 a walk, worst walk 0.50 | 33% (Saltgrave's ward, Aurel's court) | 1%, 0.06 a walk | 13% |
+
+Two groups were walls: the grafting hollow (three Rootbound and an elite knight, 1776 hp) and the courtyard (five
+foes at chapter 4). Each lost one foe: a Rootbound (63% -> 17-29%) and a lancer (46% -> 8% of 48). No knob changed:
+`CONFIG.story.road.foes` holds.
+
 ## Where it stands (pass 174)
 
 | The plan's check | Target | Measured | |
@@ -228,7 +248,7 @@ Each chapter boss alone, 8 tries, at its chapter's place on the road with its fl
   run for a strong kit, not only with its might.
 - The Bell Warden's opening sweeps beat the skilled bot in half its fights at fight 6.
 - Agathe runs 98 s at fight 6 (target 45-90).
-- Story foes ("they kill only the careless") were not measured.
+- Story foes ("they kill only the careless") were not measured: measured in pass 196 (above).
 
 ## Playtest (next: awaiting Aleix)
 

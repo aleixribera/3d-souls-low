@@ -139,7 +139,7 @@
     const B = A.ENEMY_BY_ID.rootbound;
     expect.ok(!OLD.test(B.name + B.description + JSON.stringify(B.attacks.map(a => a.name))) && B.attacks.every(a => /^root/.test(a.id)), 'the Rootbound\'s own names');
     start();
-    expect.ok(Game.enemies.filter(e => e.baseDef.id === 'rootbound').length >= 6, 'Rootbound in the hollows');
+    expect.ok(Game.enemies.filter(e => e.baseDef.id === 'rootbound').length >= 5, 'Rootbound in the hollows');
   });
   test('Ember Root: killing the Kindling Tree opens the heartwood and finishes the level', () => {
     start();

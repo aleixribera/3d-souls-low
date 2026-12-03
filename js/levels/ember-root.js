@@ -88,7 +88,7 @@ const LEVEL_13 = {
                 { enemy: 'wisp', notice: 30, leash: 40, wide: true, spawn: { x: 116, y: 8, z: 10, yaw: -Math.PI / 2 } }] },
     { id: 'zone-grafting', trigger: [90, 120, 72, 96], gate: { x: 120, z: 84, y: 16, along: 'z', width: 4 },
       enemies: [{ enemy: 'rootbound', spawn: { x: 100, y: 16, z: 82, yaw: Math.PI } }, { enemy: 'rootbound', spawn: { x: 112, y: 16, z: 90, yaw: Math.PI } },
-                { enemy: 'knight', variant: 'elite', spawn: { x: 114, y: 16, z: 80, yaw: Math.PI } }, { enemy: 'rootbound', spawn: { x: 96, y: 16, z: 90, yaw: Math.PI } }] },
+                { enemy: 'knight', variant: 'elite', spawn: { x: 114, y: 16, z: 80, yaw: Math.PI } }] },   // a third rootbound downed a new player in 63% of tries (pass 196, tools/story-curve.cjs FOES=1)
     // The heartwood: the tree. It sees the player only inside it (`arena`), so the last bonfire is safe.
     { id: 'zone-tree', trigger: [169, 208, 64, 104], gate: { x: 208, z: 84, y: 16, along: 'z', width: 4 },
       enemies: [{ enemy: 'kindlingTree', arena: true, notice: 60, leash: 200, homeLeash: 200, boss: { phases: ['rooted', 'kindled'] }, spawn: { x: 198, y: 16, z: 84, yaw: -Math.PI / 2 } }] },

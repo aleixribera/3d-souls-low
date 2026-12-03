@@ -2823,7 +2823,7 @@
     const g = world.gates.find(q => q.id === 'bonfire-portcullis'), fire = world.bonfires.find(b => b.id === 'tower-bait');
     sim.place(fire.spawn.x, fire.spawn.z);
     const watchers = [...zone('zone-courtyard').actors, ...Game.enemies.filter(e => e.behavior === 'sentry' && e.def.id === 'bowman' && e.y === 6)];
-    expect.ok(watchers.length === 7 && watchers.every(e => gateBetween(e, p)), 'no courtyard enemy or rampart bowman has a line to it');
+    expect.ok(watchers.length === 6 && watchers.every(e => gateBetween(e, p)), 'no courtyard enemy or rampart bowman has a line to it');
     sim.seconds(5);
     expect.ok(watchers.every(e => e.in('unaware')) && !shots.length, 'nobody noticed or shot');
     sim.press('rest'); sim.step(2); expect.ok(p.state === PS.REST, 'resting is not blocked');

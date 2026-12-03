@@ -138,7 +138,7 @@ const LEVEL_4 = {
                 { enemy: 'executioner', behavior: 'slumber', spawn: { x: 25.5, y: -4, z: -9, yaw: 0 } }] },
     { id: 'zone-courtyard', trigger: [36, 86, -22, 22], gate: { x: 38, z: 22, along: 'x', width: 4 },
       enemies: [{ enemy: 'hollow', spawn: { x: 58, z: -8, yaw: -Math.PI / 2 } }, { enemy: 'hollow', spawn: { x: 58, z: 8, yaw: -Math.PI / 2 } },
-                { enemy: 'lancer', spawn: { x: 66, z: -12, yaw: -Math.PI / 2 } }, { enemy: 'lancer', spawn: { x: 66, z: 12, yaw: -Math.PI / 2 } },
+                { enemy: 'lancer', spawn: { x: 66, z: -12, yaw: -Math.PI / 2 } },   // a second lancer downed a new player in 33-46% of tries (pass 196, tools/story-curve.cjs FOES=1)
                 { enemy: 'duelist', spawn: { x: 74, z: 0, yaw: -Math.PI / 2 } }] },
     { id: 'zone-rampart', trigger: [56, 100, 22, 26], gate: { x: 98, z: 22, y: 6, along: 'x', width: 4 },
       enemies: [{ enemy: 'shover', spawn: { x: 94, y: 6, z: 24, yaw: -Math.PI / 2 } }] },

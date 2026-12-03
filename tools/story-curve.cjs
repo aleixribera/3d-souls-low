@@ -6,14 +6,19 @@
 // The stand-in is the default bot (BOT_MOODS' slips: a decent friend new to the genre), its body the person (no allied bot,
 // no abilities). A fight ends at a win, a fall or LIMIT s (a loss). BASE=1: every boss as written (1x, 4 flasks), the
 // road off, for a before-and-after. ROAD='{"bosses":{"pace":[0.75,1]}}' merges into CONFIG.story.road to try a climb.
-// ONLY=giant,varn limits the bosses (by the first boss's id). JOBS=n splits the work over n child processes (idle priority).
+// ONLY=giant,varn limits the bosses (by the first boss's id; with FOES, by level id: ONLY=ember-root). JOBS=n splits the work over n child processes (idle priority).
 // The boss fight is its level's last zone with a boss in it; a pair (Saltgrave's castellans) is fought together.
+// FOES=1 (pass 196): the ordinary foes instead ("they kill only the careless", PLAN "Story"): each chapter's gated fight
+// without a boss, its whole group at once in the arena (all awake from the start: harsher than the level, where some
+// sleep or come later), as strong as the chapter's foes (roadMight) with the flasks found before the chapter, each at
+// full health (a bonfire before it). Prints falls per fight and per chapter's walk (the sum: falls expected on the way
+// to the boss). Loose foes (`dispersed`) are not fought.
 const { createSimulation } = require('../server/headless.cjs');
 const { fork } = require('child_process');
 const os = require('os');
 try { os.setPriority(0, os.constants.priority.PRIORITY_LOW); } catch (e) { /* not allowed: run as is */ }
 
-const trials = Number(process.argv[2] || 8), LIMIT = Number(process.env.LIMIT || 400), base = !!process.env.BASE;
+const trials = Number(process.argv[2] || 8), LIMIT = Number(process.env.LIMIT || 400), base = !!process.env.BASE, foes = !!process.env.FOES;
 const road = process.env.ROAD ? JSON.parse(process.env.ROAD) : null;
 const global = (sim, name) => sim.inspect().Game.update.constructor('return ' + name)();
 // SKILLED=1 (pass 174): the skilled player, as tools/rush-curve.cjs's (tools/skilled-bot.cjs: fitted to Aleix's replay, pass 189).
@@ -22,19 +27,22 @@ function setup(sim) {
   if (road) for (const [who, set] of Object.entries(road)) Object.assign(global(sim, 'CONFIG').story.road[who], set);
 }
 const probe = createSimulation(); setup(probe);
-// Each chapter with a boss fight: [chapter number, level id, boss ids].
-const chapters = global(probe, 'STORY').chapters.map((c, i) => {
+// Each fight: [chapter number, level id, enemy ids, label]: the chapter's boss fight, or with FOES its ordinary gated fights.
+const chapters = global(probe, 'STORY').chapters.flatMap((c, i) => {
   const L = global(probe, 'ALL_LEVELS').find(l => l.id === c.level), byId = global(probe, 'ENEMY_BY_ID'), isBoss = global(probe, 'isBossDef');
-  const zones = (L.gated || []).map(z => (z.enemies || [{ enemy: z.enemy, boss: z.boss }]).filter(m => m.boss || isBoss(byId[m.enemy])).map(m => m.enemy)).filter(b => b.length);
-  return [i + 1, c.level, zones.length ? zones[zones.length - 1] : null];
-}).filter(c => c[2]).filter(c => !process.env.ONLY || process.env.ONLY.split(',').includes(c[2][0]));
+  const groups = (L.gated || []).map(z => ({ id: z.id, list: z.enemies || [{ enemy: z.enemy, boss: z.boss }] }));
+  if (foes) return groups.filter(g => g.list.length && !g.list.some(m => m.boss || isBoss(byId[m.enemy])))
+    .map((g, k) => [i + 1, c.level, g.list.map(m => m.enemy), g.id, k]);
+  const zones = groups.map(g => g.list.filter(m => m.boss || isBoss(byId[m.enemy])).map(m => m.enemy)).filter(b => b.length);
+  return zones.length ? [[i + 1, c.level, zones[zones.length - 1], zones[zones.length - 1].join('+'), 0]] : [];
+}).filter(c => !process.env.ONLY || process.env.ONLY.split(',').includes(foes ? c[1] : c[2][0]));
 
 function fight(level, bosses, seed) {
   const sim = createSimulation({ seed, maxBots: 1 }); setup(sim); sim.addBot();
   sim.start('arena', bosses[0], bosses.slice(1)); sim.setPlayers([]);
   const { Game, players } = sim.inspect(), body = players[0];
   delete body.botId;   // the person stand-in
-  const flasks = base ? null : global(sim, 'roadFlasks')(level, true), it = body.inventory.flask;
+  const flasks = base ? null : global(sim, 'roadFlasks')(level, !foes), it = body.inventory.flask;
   if (flasks) it.max = it.count = flasks;
   if (!base) for (const e of Game.enemies) e.setMight(global(sim, 'roadMight')(level, e.isBoss()));
   let time = 0, result = 'loss', drunk = 0, was = it.count;
@@ -43,17 +51,18 @@ function fight(level, bosses, seed) {
     if (it.count < was) drunk += was - it.count;
     was = it.count;
     if (Game.enemies.every(e => !e.alive())) { result = 'win'; break; }
-    if (sim.botsDown()) break;
+    if (sim.botsDown()) { result = 'fell'; break; }
   }
   return { result, time, drunk, flasks: it.max, pace: Game.enemies[0].pace, hp: Game.enemies.reduce((n, e) => n + e.def.hp, 0) };
 }
 function work(job) {
-  return job.map(([n, level, bosses, from, to]) => {
-    const r = { n, level, boss: bosses.join('+'), wins: 0, fights: 0, time: 0, winTime: 0, drunk: 0, flasks: 0, pace: 0, hp: 0 };
+  return job.map(([n, level, bosses, label, k, from, to]) => {
+    const r = { n, level, label, boss: label, wins: 0, fell: 0, fights: 0, time: 0, winTime: 0, drunk: 0, flasks: 0, pace: 0, hp: 0 };
     for (let t = from; t < to; t++) {
-      const f = fight(level, bosses, Number(process.env.SEED || 2000) + n * 97 + t);
+      const f = fight(level, bosses, Number(process.env.SEED || 2000) + n * 97 + (foes ? 50000 + n * 1000 + k * 100 : 0) + t);
       r.fights++; r.time += f.time; r.drunk += f.drunk; r.flasks = f.flasks; r.pace = f.pace; r.hp = f.hp;
       if (f.result === 'win') { r.wins++; r.winTime += f.time; }
+      if (f.result === 'fell') r.fell++;
     }
     return r;
   });
@@ -62,7 +71,7 @@ if (process.env.STORY_CHILD) {
   process.on('message', job => { process.send(work(job)); process.exit(0); });
 } else {
   const slices = [];
-  for (const [n, level, bosses] of chapters) for (let t = 0; t < trials; t += 4) slices.push([n, level, bosses, t, Math.min(trials, t + 4)]);
+  for (const [n, level, bosses, label, k] of chapters) for (let t = 0; t < trials; t += 4) slices.push([n, level, bosses, label, k, t, Math.min(trials, t + 4)]);
   const jobs = Math.max(1, Number(process.env.JOBS || 1));
   const parts = Array.from({ length: jobs }, (_, j) => slices.filter((_, i) => i % jobs === j)).filter(p => p.length);
   Promise.all(parts.map(p => new Promise((res, rej) => {
@@ -71,11 +80,26 @@ if (process.env.STORY_CHILD) {
   }))).then(out => {
     const merged = new Map();
     for (const r of out.flat()) {
-      const m = merged.get(r.n);
-      if (!m) { merged.set(r.n, r); continue; }
-      for (const k of ['wins', 'fights', 'time', 'winTime', 'drunk']) m[k] += r[k];
+      const m = merged.get(r.n + ' ' + r.label);
+      if (!m) { merged.set(r.n + ' ' + r.label, r); continue; }
+      for (const k of ['wins', 'fell', 'fights', 'time', 'winTime', 'drunk']) m[k] += r[k];
     }
-    const rows = [...merged.values()].sort((a, b) => a.n - b.n);
+    const rows = [...merged.values()].sort((a, b) => a.n - b.n || chapters.findIndex(c => c[3] === a.label) - chapters.findIndex(c => c[3] === b.label));
+    if (foes) {
+      console.log(`# Story's ordinary foes, each gated fight's group at once, ${trials} fights each, ${process.env.SKILLED ? 'SKILLED' : 'the default bot (a friend new to the genre)'}${road ? ' ROAD ' + process.env.ROAD : ''}`);
+      let f = 0, n = 0, walks = 0, worst = 0;
+      for (const r of rows) {
+        f += r.fell; n += r.fights;
+        console.log(`${String(r.n).padStart(2)} ${r.level.padEnd(14)} ${r.label.padEnd(20)} falls ${String(r.fell).padStart(2)}/${r.fights}  ${(r.fell / r.fights * 100).toFixed(0).padStart(3)}%  pace ${r.pace.toFixed(2)}  hp ${String(r.hp).padStart(4)}  drunk ${(r.drunk / r.fights).toFixed(1)}/${r.flasks}  time ${(r.time / r.fights).toFixed(0)}s`);
+      }
+      for (const c of new Set(rows.map(r => r.n))) {
+        const walk = rows.filter(r => r.n === c).reduce((s, r) => s + r.fell / r.fights, 0);
+        walks += walk; worst = Math.max(worst, walk);
+      }
+      const chs = Math.max(1, new Set(rows.map(r => r.n)).size);
+      console.log(`TOTAL falls ${f}/${n} (${(f / n * 100).toFixed(0)}%)  per chapter's walk ${(walks / chs).toFixed(2)} (worst ${worst.toFixed(2)})`);
+      return;
+    }
     console.log(`# Story's bosses alone, ${trials} fights each, ${process.env.SKILLED ? 'SKILLED' : 'the default bot (a friend new to the genre)'}, ${base ? 'as written (BASE: 1x, 4 flasks)' : 'as strong as their chapter'}${road ? ' ROAD ' + process.env.ROAD : ''}`);
     let w = 0, n = 0;
     for (const r of rows) {
