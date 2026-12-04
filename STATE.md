@@ -4,7 +4,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
 - Pass 306 (Story): Corvel's foes as Brann's officers on `wip/pass-306`; held for Aleix's new rules (2-3 types, fights of 1-2).
-- Pass 294 (Bosses): Aldric on `wip/pass-294` (CI red).
+- Pass 294 (Bosses): Aldric reworked; awaiting Aleix.
 - Story track: S1-S3, S7 met; S4 under way (Gull Rock, then Corvel).
 - S4 done: island, wharf, Brann, the pirate, crew, curve, ambush, full play, darker, foes harder (234-266; git log).
 - Corvel pass 2 (270, v7.289.0): shops, well square, stalls, quay+pier; judges met; rest: BACKLOG.

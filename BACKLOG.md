@@ -31,6 +31,7 @@ which R5a and R5 replace).
 - Open (pass 259, the young pirate): the blade a thin dark stroke against the floor in the backhand's wind-up.
 
 ## S4b (boss models)
+- Aldric (294): judge 2 picks the new over the old 6/10 (4 vs 3); left: his face reads blank at the game camera (a stronger mask or glow), the purple still too bright, the phone-width frame (rush-clip SIZE=390x844 timed out twice), heavy blows sink the blade into the floor (`weapon-probe`, a `weaponFloor`).
 - King's Blade (pass 291, mask, steel, night navy; judge: over 269 7/10, the burned champion still scarier 8/10, 3/10 vs Elden Ring): the mask reads as a pale blank at the camera (brighter eye glow, a darker mask or helm visor), small and slim (STORY keeps him man-sized: wider pauldron and cape instead).
 - Hale and Harrow (pass 299): the judge's 4/10 fix was size only (now 2.05x); still open: Harrow's mixed colours (judge: one dark scheme), the moves keep their Saltgrave names, no new combined duo move, `weapon-probe hale` at the new scale.
 - Ostrey (pass 292): no `docs/bosses/ostrey-final.mp4` (browsers jammed; laptop ffmpeg lacks libx264): `OPENING=ostrey node tools/rush-clip.cjs`. Judge's gap: reads as a uniformed NPC at a distance: bigger bar and outline.
