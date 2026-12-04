@@ -75,7 +75,7 @@ const hands = (pressed, held = []) => ({ consume: a => pressed.delete(a), isHeld
     for (let i = 0; i < Math.round((CONFIG.player.run.auto + 0.6) * 60); i++) { p.savePrev(); p.update(dt, { x: 0, z: 1, has: true }, foes, null); }
     return p.vz; };
   assert.ok(Math.abs(walk([]) - CONFIG.player.run.speed) < 0.05, `no foe near: running after ${CONFIG.player.run.auto} s of walking`);
-  const e = sim.inspect().Game.enemies[0]; e.x = 0; e.z = 14; e.update = () => {};
+  const e = sim.inspect().Game.enemies[0]; e.x = 0; e.z = 14; e.update = () => {}; e.in = () => false;   // awake
   assert.ok(Math.abs(walk([e]) - CONFIG.player.walkSpeed) < 0.05, 'a foe within reach: still walking');
 }
 console.log('combat-feel: ok');

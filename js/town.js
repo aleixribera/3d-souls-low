@@ -189,7 +189,7 @@ const PROP_LOOKS = {
       townCyl(w, 0.1, 0.1, 0.16, 6, MAT.iron, 0, 0, 0);
     }
     townCyl(g, 0.2, 0.27, 2.3, 12, MAT.iron, 0, 1.0, 0.35, Math.PI / 2 - 0.08);
-    townCyl(g, 0.25, 0.25, 0.16, 12, MAT.iron, 0, 1.0, 1.45, Math.PI / 2 - 0.08);
+    townCyl(g, 0.25, 0.25, 0.16, 12, MAT.iron, 0, 1.09, 1.45, Math.PI / 2 - 0.08);
     for (const [x, z] of [[0.85, -0.6], [1.05, -0.35], [0.95, -0.85]]) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), MAT.iron); b.position.set(x, 0.13, z); g.add(b); }
   },
   boulders(g) {

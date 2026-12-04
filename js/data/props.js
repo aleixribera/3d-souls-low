@@ -30,7 +30,7 @@ const PROP_KINDS = {
   barrels: { boxes: [{ w: 1.9, d: 1.5, h: 1.6 }] },                  // a stack of barrels
   crane: { boxes: [{ w: 1.8, d: 1.8, h: 1.0 }, { w: 0.7, d: 0.7, h: 6.4 }] },   // a dock crane: its footing and post (the jib overhead, out along +z)
   boulders: { boxes: [{ w: 2.4, d: 2.0, h: 1.2 }] },                 // broken rock on an outcrop's top
-  cannon: { boxes: [{ w: 1.3, d: 2.4, h: 1.25 }] },                  // (pass 310b) a fort's gun on its carriage, muzzle out along +z
+  cannon: { boxes: [{ w: 1.3, d: 3.1, h: 1.25, z: 0.2 }, { x: 0.95, z: -0.6, w: 0.5, d: 0.6, h: 0.3 }] },                  // (pass 310b) a fort's gun on its carriage, muzzle out along +z
 };
 // A prop's collision boxes in the level: { x0, x1, z0, z1, y0, y1 }, standing on floor height y.
 function propBoxes(P, y) {

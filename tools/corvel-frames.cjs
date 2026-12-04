@@ -59,7 +59,7 @@ const TOWN = [['street', 28, 0, 0, [50, 0]], ['market', 54, -8, 0, [74, 6]], ['f
     await page.evaluate(() => { storyCutscene.stop(); Game.worldWaiting = false; const p = Game.player; p.maxHp = p.hp = 1e7;
       for (const e of Game.enemies) e.notice = 0;   // the foes stay at their posts, at it
       const k = world.kit; if (k && k.shifts) { k.starts = k.shifts.map(() => k.time + 1e6); arenaKit.apply(world); } });
-    for (const [name, x, z, y, at] of town ? TOWN : isle ? ISLE : PLACES) {
+    for (const [name, x, z, y, at] of args.includes('intros') ? [] : town ? TOWN : isle ? ISLE : PLACES) {
       if (only.length && !only.includes(name)) continue;
       const yaw = face(x, z, at);
       const put = () => page.evaluate(([x, z, y, yaw]) => { const p = Game.player; p.x = p.px = x; p.z = p.pz = z; p.y = p.py = world.floorY(x, z, y);
@@ -74,11 +74,11 @@ const TOWN = [['street', 28, 0, 0, [50, 0]], ['market', 54, -8, 0, [74, 6]], ['f
     if (isle && args.includes('intros')) {
       const cuts = await page.evaluate(() => Game.level.story.cutscenes.filter(c => /^cvi-/.test(c.id) && c.trigger).map(c => c.id));
       for (const id of cuts) {
-        // Walked in as in play: first onto the place's floor short of the scene's ground (its foes wake), then into it.
-        const put = d => page.evaluate(([id, d]) => { const c = Game.level.story.cutscenes.find(q => q.id === id), [a, b] = c.trigger, p = Game.player;
-          const g = c.then.goal, x = (a[0] + b[0]) / 2, z = a[1] + d; storyCutscene.stop(); p.x = p.px = x; p.z = p.pz = z; p.y = p.py = world.floorY(x, z, g[1] + 2);
-          p.yaw = p.pyaw = Math.atan2(g[0] - x, g[2] - z); p.vx = p.vz = 0; }, [id, d]);
-        await put(-3); await page.waitForTimeout(800); await put(1);
+        // Stepped into the fight's place 10 m from its first foe, on the side the shot looks from (the way in).
+        await page.evaluate(id => { const c = Game.level.story.cutscenes.find(q => q.id === id), p = Game.player, g = c.then.goal, f = c.shots[0].from;
+          const l = Math.hypot(f[0] - g[0], f[2] - g[2]), x = g[0] + (f[0] - g[0]) / l * 10, z = g[2] + (f[2] - g[2]) / l * 10;
+          storyCutscene.stop(); p.x = p.px = x; p.z = p.pz = z; p.y = p.py = world.floorY(x, z, g[1] + 2);
+          p.yaw = p.pyaw = Math.atan2(g[0] - x, g[2] - z); p.vx = p.vz = 0; }, id);
         await page.waitForFunction(id => storyCutscene.active && storyCutscene.id === id, id, { timeout: 5000 });
         await page.waitForTimeout(1400);
         await page.screenshot({ path: path.join(out, `isle-intro-${id.slice(4)}.jpg`), type: 'jpeg', quality: 85 });

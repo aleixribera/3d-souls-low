@@ -238,15 +238,15 @@ const CORVEL_ISLE = (() => {
       why: why || `stand-in foes at the ${S.id} until pass 311's are placed`, ...extra, enemies };
   };
   // A fight's scene (Aleix: "a shot from the player to the thing that matters at the start of a scene"; pass 311's
-  // `intro`): as you come within the spot's reach, the camera stands 7 m from its first foe toward the way in, a little
+  // `intro`): as you step into the fight's place (its zone's own trigger, so the foes wake with it, at their posts), the camera stands 7 m from its first foe toward the way in, a little
   // to the side and above, frames him while he shouts, and hands back to you facing him.
   const intros = SPOTS.filter(S => fill[S.id] && fill[S.id].intro).map(S => {
     const e0 = zoneOf(S).enemies[0], f = e0.spawn, def = typeof ENEMY_BY_ID !== 'undefined' && ENEMY_BY_ID[e0.enemy], k = def && def.scale > 1 ? def.scale : 1, ux0 = S.from[0] - f.x, uz0 = S.from[1] - f.z, l = Math.hypot(ux0, uz0) || 1, ux = ux0 / l, uz = uz0 / l;
     const at = (d, side, h) => [r3(f.x + ux * d - uz * side), r3(f.y + h), r3(f.z + uz * d + ux * side)];
-    const R = Math.min(S.r, 12), cue = [[S.at[0] - R, S.at[1] - R], [S.at[0] + R, S.at[1] - R], [S.at[0] + R, S.at[1] + R], [S.at[0] - R, S.at[1] + R]];
-    return { id: `cvi-${S.id}`, trigger: cue, then: { goal: [f.x, r3(f.y + 1.2), f.z] }, shots: [
+    const line = fill[S.id].intro.line;
+    return { id: `cvi-${S.id}`, trigger: S.trigger, then: { goal: [f.x, r3(f.y + 1.2), f.z] }, shots: [
       // a bigger foe (its `scale`) is framed from further back and higher, so his head stays in the shot
-      { time: 2.4, from: at(7 * k, 1.6, 2.6 * k), to: at(6.2 * k, 1.2, 2.3 * k), look: [f.x, r3(f.y + 1.5 * k), f.z], lookTo: [f.x, r3(f.y + 1.6 * k), f.z], line: fill[S.id].intro.line },
+      { time: 2.4, from: at(7 * k, 1.6, 2.6 * k), to: at(6.2 * k, 1.2, 2.3 * k), look: [f.x, r3(f.y + 1.5 * k), f.z], lookTo: [f.x, r3(f.y + 1.6 * k), f.z], ...(line ? { line } : {}) },
     ] };
   });
   const BRANN = [87, 5, -55];

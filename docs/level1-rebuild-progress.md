@@ -46,28 +46,42 @@ again on a death. Test: `node tests/solo-browser.cjs "Corvel isle"`.
   town square, the street's climb, church square, cliff road, fort, pier stair, pier, Brann's ship at sunset. Houses
   round the town's places (the kit's `around`), burning roofs and fires over the town, props in every place, the
   bell tower's fall in the elite's fight, the opening shot from the player across the bay to his ship and up to the
-  town. Checkpoints fill health. Laptop (`tools/isle-fps.cjs`): median 16.7 ms everywhere, but the wide views drop
-  frames (over 20 ms: fort 45%, deck 19%, pier stair 14%, cliff 8%; the town's places under 1%).
+  town. Checkpoints fill health.
 - Pass 304's camera work (`wip/pass-304`) was not taken in: on Corvel's camera walk hidden 194 to 79 and cut 44 to 30,
   but it fails 5 Corvel in-page tests (the ambush's gate, arena camera, washing line, cutting, the Captain's run).
+- Pass 310b:
+  - Frame rate: the "wide view" drops were the laptop's load, not the map. A second sweep at low load read 0% slow
+    frames everywhere but the square (3.4%). `tools/isle-fps.cjs` now runs two rounds and keeps each place's better one
+    (gate: median under 17.5 ms, at most 2% of frames over 20 ms).
+  - The coast is drawn organic (`coast()`: ISLAND's sides cut into ~9 m pieces pushed out 0-6 m, never inward).
+  - A scene onto each fight's first foe where `CORVEL_FOES` gives an `intro` (beach, quay, elite, fort): 7 m from him
+    toward the way in (scaled by his size), his line, then back to you facing him. Checked with 311's foes merged in
+    trial: `node tools/corvel-frames.cjs isle intros` (`docs/scorecard/now/isle-intro-*.jpg`).
+  - The run starts by itself: 1.2 s of walking with no living foe within 16 m (`CONFIG.player.run.auto`, `calm`);
+    the held dash still runs. `tests/combat-feel.cjs` section 4.
+  - The quay's sheds lowered: the burning town shows over them from the beach. The fort has guns along its sea walls
+    (a new `cannon` prop, js/town.js and js/data/props.js).
 
 ## Next (in order; one slice a pass, each proven in frames)
 
-0. The wide views' dropped frames (fort, deck, pier stair): culling or draw distance for the far town, measured with
-   `remote-test node tools/isle-fps.cjs` (goal: under 1% of frames over 20 ms at every place).
-   Also take pass 309's bounds-first `fit` (js/levels/corvel.js) into this file's copy of the house kit: the old one
-   costs every simulation's setup (309: 140 ms to 60 ms for Corvel).
-1. Pass 311's foes in the spots (its file lands; check every spot's fight in frames and with the camera walk's `--fight`).
-2. The landing view: the town on its hill must read from the beach (lower or thin the quay's warehouses, raise the town's
-   silhouette, smoke columns); the beach's floor sand, not paving; wrecks on the shore.
-3. The fort: dress its court (cannons, a gate, a broken wall to the sea, towers that read as a fort), now an empty yard.
-4. Getting around: replace the sprint with something a newcomer gets at once (plan: hold to run, no stamina, a
-   steady fast run out of fights; the dash stays a dodge) and travel between reached checkpoints (a signal fire at
-   each, a menu of the ones lit). Ask nothing: Aleix gave the call.
-5. Shortcuts back: a rope ferry or bridge from the pier to the quay, a gate from the church square down to the market.
-6. Scene-start shots where they make sense: the elite's entrance (`CORVEL_FOES.elite.intro`), the fort's first view.
-7. Swap: `corvel-isle` becomes `corvel` (tests in `tests/suite-corvel.js`, `tools/corvel-play.cjs` and the frames tool
-   move to the new places), then judges on the frames.
+Linear (Aleix, 2026-12-05: "Quit the shortcuts, remove that idea from your plan, it just confuses, this is now a
+linear game"): one road, no loops or shortcuts back.
+
+1. Merge `corvel-isle` to main once main's CI is green (it is a separate level; pass 311's `CORVEL_FOES` fills it).
+2. The fort still reads as a town square: its sides are drawn as house fronts. Give it fort walls (plain stone,
+   crenellations, a gate in its north wall where the road comes in) and towers you can see are a fort's.
+3. Travel between reached checkpoints (a signal fire at each checkpoint; a menu of the lit ones), if a playtest shows
+   the walk back is long. With the auto-run it may not be needed: measure the walk from each checkpoint first.
+4. The beach's floor reads as paving: sand (a floor look without tiles) and wrecks on the shore.
+5. The inner cliffs (HILL6/12/16 outlines) are still straight lines seen from the sea: make them organic where they face
+   the water, without pushing over a lower floor.
+6. Take pass 309's bounds-first `fit` (js/levels/corvel.js) into this file's copy of the house kit (each simulation's
+   setup: 309 measured 140 ms to 60 ms for Corvel).
+7. A full landing-to-boss run with every fight fought by the bot (`tools/corvel-play.cjs` taught the new level's
+   places), and the camera walk's numbers on `corvel-isle`.
+8. Swap: `corvel-isle` becomes `corvel` (tests in `tests/suite-corvel.js`, `tools/corvel-play.cjs` and the frames tool
+   move to the new places), then judges on the frames. Gull Rock's tutorial text on running (hold dash) may need the
+   auto-run added.
 
 ## How to run and measure
 

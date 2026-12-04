@@ -141,7 +141,7 @@ class Player {
   setState(s) {
     if (s !== PS.FALL) this.dropped = false;
     if (this.perk && this.perk.vanish > 0 && VANISH_ENDS.has(s)) { this.perk.vanish = 0; events.emit('abilityPerk', { body: this, perk: 'vanish/end' }); }   // Vanishing Step: an attack or a drink ends it
-    if (s !== PS.IDLE && s !== PS.WALK) this.runLeft = 0;   // the run lives only on the feet: a flinch, a fall or a death ends it
+    if (s !== PS.IDLE && s !== PS.WALK) this.runLeft = this.walkFor = 0;   // the run lives only on the feet: a flinch, a fall or a death ends it
     this.state = s; this.stateTime = 0;
   }
   // Vanishing Step's untouchable, unseen time: the owner's perk clock, else a teammate's pose (`vanishLeft`).
@@ -523,11 +523,11 @@ class Player {
         if (mv.has && this.ctl.isHeld('roll')) this.runLeft = C.run.hold;
         // (pass 310b, Aleix: "the current sprint isn't intuitive for a new player") Out of a fight, walking on breaks
         // into the run by itself after `auto` s: no key to learn. A living foe within `calm` m keeps the walk.
-        if (mv.has && C.run.auto) {
+        if (mv.has && C.run.auto && mv.x * mv.x + mv.z * mv.z > 0.56) {   // a full push only: a light tilt keeps walking
           this.walkFor = (this.walkFor || 0) + dt;
           if (this.walkFor >= C.run.auto) {
             let near = false;
-            for (const e of enemies) if (e.alive() && !e.figure && Math.hypot(e.x - this.x, e.z - this.z) < C.run.calm) { near = true; break; }
+            for (const e of enemies) if (e.alive() && !e.figure && !e.offstage && !e.in('unaware') && Math.hypot(e.x - this.x, e.z - this.z) < C.run.calm) { near = true; break; }
             if (!near) this.runLeft = C.run.hold;
           }
         } else this.walkFor = 0;
