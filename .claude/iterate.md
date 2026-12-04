@@ -1,7 +1,7 @@
 # Iterate: Combat Arena 3D
 
 Model: opus, effort medium
-Skill synced: ff7c056
+Skill synced: 8e09732
 Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the game is played online).
 
 ## Vision and plan
@@ -41,31 +41,18 @@ Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the
 - **Mid-week** (Aleix, 2026-12-03): a track at its stop or out of items gets that review at once, after its running
   passes finish; its next pass takes the plan it writes.
 
-## Judges (PLAN "How the work runs", 2026-12-03)
+## Judges (the skill's `judge.md`; PLAN "Nothing waits on Aleix")
 
-- PLAN "Nothing waits on Aleix" and "Judges" hold the rules; this section says how they run here. A taste pick ships
-  with a `Call:` line; what Aleix finds when he plays is step 2's bug and outranks the plan.
-- **A check a judge decides** runs on `node tools/judge-round.cjs`: `start` freezes the bar before round 1, `prompt`
-  gives three fresh judges (one message) the same words, `tally` turns their reports (2 of 3, a BLOCKING gap fails)
-  into the commit's verdict line, each blocking gap with its fix. Not met: the same pass fixes them and `recheck` has
-  one fresh judge look at only those, twice at most, then it ships and open gaps go to `BACKLOG.md`; a new full round
-  or pass only for a rebuild (Aleix: judges' redos cost whole passes). Judge the cheapest form first (block-out, one
-  attack). A changed bar restarts with `--new-bar` and a `Call:` line (why: votes flipped on the same gaps, coach 245).
-- **In play only:** a judge fails only what a player notices at the game's camera, never a side strip, close-up or
-  the model lab (mantles failed side views). Weapons on the game-camera clip. `judge-round.cjs` prompts carry it.
-- **Once per finished item:** one fresh reader plays a whole level or run at phone size (or watches its full clip) and
-  names the single worst thing in it: the whole, not the feature. That worst thing is the next pass's first look on
-  its track; on a stopped track it goes to `BACKLOG.md` and starts no pass (why: stopped Rush's passes 219-227
-  each fixed one find and drew a new one, coach 230).
-- **Boss judge:** `docs/bosses/system.md` section 6 (its still checks only for what stills can show).
-- Clips: record a real run headless to `docs/scorecard/now/`. Before a pass calls a clip's check met,
-  `node tools/clip-sheet.cjs <clip.mp4>` and one fresh reader with only that sheet and the question it prints; the pass
-  fixes what it names or lists it in the report. The once-per-item reader of a whole level or run adds `--look
-  docs/style/board-1-boardc.jpg` (why: on v7.275.0's Corvel run, Aleix's build, it named 3 of his 10 notes where the
-  plain question named 1, and passes 250-252 met Corvel with no whole-run reader at all, coach 265).
-- Figures: before one is shown or met, `node tools/figure-sheet.cjs <render> <reference>` (a shipped game's
-  finished figure) and three judges on its question, failing only what reads at the game's camera (why: a judge of
-  pass 221's rejected block-out named Aleix's reasons, coach 225).
+- What Aleix finds when he plays is step 2's bug and outranks the plan. A taste pick ships with a `Call:` line.
+- A step's three judges run on `node tools/judge-round.cjs`: `start` freezes the bar, `prompt` gives the words (in
+  play only), `tally` writes the verdict line (2 of 3, a BLOCKING gap fails), `recheck` the gaps; a changed bar
+  `--new-bar` with a `Call:` line (why: votes flipped on the same gaps, coach 245).
+- The whole reader runs here once per finished item, not per release (one ships most passes): a real run recorded
+  headless to `docs/scorecard/now/`, `node tools/clip-sheet.cjs <clip.mp4> --look docs/style/board-1-boardc.jpg`, one
+  fresh reader. Its worst find is the next pass's first look on its track; on a stopped track it goes to `BACKLOG.md`
+  (why: stopped Rush's passes 219-227 each fixed one find and drew a new one, coach 230).
+- Boss judge: `docs/bosses/system.md` section 6. A figure's blind judge: `node tools/figure-sheet.cjs <render>
+  <reference>` (a shipped game's finished figure).
 
 ## Fast passes (PLAN "Fast passes", coach 249)
 
