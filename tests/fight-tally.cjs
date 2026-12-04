@@ -36,7 +36,8 @@ assert.equal(hit('ember', e), true);
 e.hp = 3;
 assert.equal(hit('ember', e), true);
 const rows = complete();
-assert.deepEqual(rows.map(r => [r.id, r.damage]), [['ember', 33], ['ash', 30], ['idle', 0]], 'trusted damage, overkill cap and zero damage participants');
+// A light's 42 since pass 308 (ember: one light and the last 3 hp).
+assert.deepEqual(rows.map(r => [r.id, r.damage]), [['ember', 45], ['ash', 42], ['idle', 0]], 'trusted damage, overkill cap and zero damage participants');
 sim.registerPlayer('ash', 'Changed after victory');
 assert.equal(sim.fightTally().find(r => r.id === 'ash').name, 'Ash', 'a won fight keeps its numbers');
 
@@ -59,13 +60,13 @@ assert.equal(complete().find(r => r.id === 'ash').damage, 0);
 
 e = begin(); e.def = { ...e.def, lifesteal: { flat: 40, pct: 0.02 } };   // the opt-in lifesteal of v5.9, no longer on any boss
 hit('ash', e); e.lifesteal(); hit('ash', e);
-assert.equal(complete()[0].damage, 60, 'healing never subtracts previously earned damage');
+assert.equal(complete()[0].damage, 84, 'healing never subtracts previously earned damage');
 
 e = begin();
 hit('ash', e); hit('ember', e);
 sim.setPlayers([]);
 const ties = complete();
-assert.deepEqual(ties.map(r => [r.name, r.damage]), [['Ash', 30], ['Ember', 30], ['Idle', 0]], 'disconnected contributors remain');
+assert.deepEqual(ties.map(r => [r.name, r.damage]), [['Ash', 42], ['Ember', 42], ['Idle', 0]], 'disconnected contributors remain');
 
 e = begin('arena', 'varn'); e.hp = 10;
 hit('ash', e);

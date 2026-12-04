@@ -7,6 +7,7 @@ const { createServer } = require('../server/index.cjs');
 const { WebSocket } = require('../server/node_modules/ws');
 const C = require('../js/net-protocol.js').config;
 const { FrameDecoder } = require('../js/net-protocol.js');
+const lightDamage = sim => sim.inspect().Game.update.constructor('return PLAYER_DEF')().moveset.attacks.light.damage;   // a light's own damage (42 since pass 308)
 const pose = (x = 0, z = 0) => ({ x, z, y: 0, yaw: 0, hp: 120, state: 'idle', stateTime: 0,
   grounded: true, attack: null, attackT: 0, charge: 0, chargeT: 0, walkPhase: 0 });
 function peer(url, origin) {
@@ -42,9 +43,9 @@ function peer(url, origin) {
   for (let i = 0; i < 60; i++) sim.tick(1 / 60);
   const e = sim.inspect().Game.duel;
   assert.equal(e.netTarget, 'a', 'server selects nearby player');
-  const hp = e.hp;
+  const hp = e.hp, PLAYER_LIGHT = sim.inspect().Game.update.constructor('return PLAYER_DEF')().moveset.attacks.light.damage;
   assert.equal(sim.hit('a', { enemy: e.netId, attack: 'light', charge: 0 }), true);
-  assert.equal(e.hp, hp - 30, 'server computes damage from game data');   // the light's 30 (pass 173; 16 since pass 85)
+  assert.equal(e.hp, hp - PLAYER_LIGHT, 'server computes damage from game data');   // the light's own damage (42 since pass 308)
   assert.equal(sim.hit('a', { enemy: e.netId, attack: 'missing', charge: 0 }), false);
   const parryable = e.baseDef.attacks.find(a => !a.noParry && !a.projectile && !a.rollOnly);
   e.beginAttack(parryable); sim.tick(1 / 60); const oldSerial = e.netAttack;
@@ -61,11 +62,12 @@ function peer(url, origin) {
   // a guard cracked to the last is the Finishing Blow, granted to whoever landed it, and only they end it.
   const X = sim.inspect().CONFIG.finisher, counter = swing => sim.hit('a', { enemy: e.netId, attack: 'counter', charge: 0, riposte: true, swing });
   sim.setPlayers([{ ...pose(6, -3), id: 'a' }, { ...pose(-12, 0), id: 'b' }]);
-  assert.equal(counter(7), true); assert.equal(e.cracks, 1, 'a counter cracks the guard');
+  const c0 = e.cracks;   // the deflect above cracked it already (pass 312)
+  assert.equal(counter(7), true); assert.equal(e.cracks, c0 + 1, 'a counter cracks the guard');
   const h1 = e.hp; counter(7);
-  assert.equal(h1 - e.hp, 30, 'a duplicate contact cannot crack the same guard twice');
+  assert.equal(h1 - e.hp, PLAYER_LIGHT, 'a duplicate contact cannot crack the same guard twice');   // a plain blow's worth, no counter
   for (let i = 0; i < 60; i++) sim.tick(1 / 60);
-  counter(); assert.equal(e.cracks, 1, 'one counter an opening');
+  counter(); assert.equal(e.cracks, c0 + 1, 'one counter an opening');
   e.cracks = X.cracks; e.crackBy = null;
   for (let i = 0; i < 60; i++) sim.tick(1 / 60);
   e.beginAttack(parryable); sim.tick(1 / 60);
@@ -116,12 +118,12 @@ function peer(url, origin) {
     a.send({ type: 'hit', epoch, seq: 1, enemy: 'duel/ostrey', attack: 'light', charge: 0, swing: 'one' });
     a.send({ type: 'hit', epoch, seq: 2, enemy: 'duel/ostrey', attack: 'light', charge: 0, swing: 'one' });
     await a.next('frame', m => m.frame.enemies[0].hp < full);
-    assert.equal(app.sim.inspect().Game.duel.hp, full - 30, 'duplicate contacts do not damage twice');
+    assert.equal(app.sim.inspect().Game.duel.hp, full - lightDamage(app.sim), 'duplicate contacts do not damage twice');
     b.send({ type: 'hit', epoch: epoch - 1, seq: 3, enemy: 'duel/ostrey', attack: 'heavy', charge: 0, swing: 'old' });
     const c = peer(url, origin); peers.push(c); await c.join();
     assert.equal((await c.next('start')).session.epoch, epoch, 'late join gets current session');
     c.send({ type: 'ready', epoch });
-    assert.equal((await c.next('frame')).frame.enemies[0].hp, full - 30, 'late join gets shared current health');
+    assert.equal((await c.next('frame')).frame.enemies[0].hp, full - lightDamage(app.sim), 'late join gets shared current health');
     a.send({ type: 'control', action: 'transfer', player: wb.id });
     await b.next('roster', m => m.leader === wb.id);
     b.send({ type: 'control', action: 'restart' });
