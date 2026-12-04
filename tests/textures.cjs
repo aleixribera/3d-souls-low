@@ -15,8 +15,12 @@ vm.runInContext(visual.slice(visual.indexOf('function seeded('), visual.indexOf(
   ';this.core = TEXCORE_FACTORY(TEXTURE_SETTINGS, seeded); this.defs = TEXTURE_DEFS; this.seed = strSeed;', context);
 const fixture = path.join(__dirname, 'texture-fingerprints.json');
 const expected = process.argv[2] ? {} : JSON.parse(fs.readFileSync(fixture));
+// ARENA_PART=k/n (tests/run-all.cjs): only every n-th definition from the k-th, so the node group runs the parts at once.
+const part = /^(\d+)\/(\d+)$/.exec(process.env.ARENA_PART || '');
+if (process.env.ARENA_PART && (!part || process.argv[2])) throw new Error(`ARENA_PART must be k/n, and not with a recording (got "${process.env.ARENA_PART}")`);
+const defs = part ? context.defs.filter((d, i) => i % +part[2] === part[1] - 1) : context.defs;
 const actual = {}, start = performance.now();
-for (const def of context.defs) {
+for (const def of defs) {
   for (const [size, tint, decay] of [[64, 0xffffff, 0.5], [64, 0x6a374f, 0.5], [64, 0x142a30, 0.8], [64, 0xffffff, 0.5],
     ...(['rottenCloth', 'rustedIron', 'tatteredFabric'].includes(def.id) ? [[256, 0x7a4b29, 0.6]] : [])]) {
     const result = context.core.pack(context.core.bake(def, size, tint, decay, context.seed(def.id)));
@@ -28,5 +32,5 @@ for (const def of context.defs) {
   }
 }
 if (process.argv[2]) fs.writeFileSync(fixture, JSON.stringify(actual, null, 2) + '\n');
-else assert.deepEqual(Object.keys(actual), Object.keys(expected));
+else assert.deepEqual(Object.keys(actual), Object.keys(expected).filter(k => defs.some(d => k.startsWith(d.id + '|'))));
 console.log(`${Object.keys(actual).length} texture fingerprints ${process.argv[2] ? 'recorded' : 'match exactly'} in ${Math.round(performance.now() - start)} ms`);

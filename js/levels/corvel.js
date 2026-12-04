@@ -185,19 +185,29 @@ const CORVEL = (() => {
     const q = P[(i + 1) % 4], ax = q[1] - p[1], az = p[0] - q[0], pr = Q => Q.map(([x, z]) => x * ax + z * az), a = pr(A), b = pr(B), L = Math.hypot(ax, az);
     return Math.max(...a) <= Math.min(...b) + 0.05 * L || Math.max(...b) <= Math.min(...a) + 0.05 * L;
   }));
-  const fit = (list, solid, keep = []) => list.flatMap(H0 => {
-    for (const H of H0.tries || [H0]) {
-      const Q = box4(H), [cx, cz] = [(H.rect[0] + H.rect[1]) / 2, (H.rect[2] + H.rect[3]) / 2];
-      const pts = [...Q.map(([x, z]) => [x + (cx - x) * 0.04, z + (cz - z) * 0.04]), ...Q.map(([x, z], i) => [(x + Q[(i + 1) % 4][0]) / 2 * 0.96 + cx * 0.04, (z + Q[(i + 1) % 4][1]) / 2 * 0.96 + cz * 0.04]), [cx, cz]];
-      const f = CONFIG.houses.face, near = R => rectAnd(R.outline ? polyBounds(R.outline) : R.turn ? polyBounds(turnedCorners(R.rect, R.turn)) : R.rect, [H.rect[0] - f, H.rect[1] + f, H.rect[2] - f, H.rect[3] + f]);
-      const faces = solid.filter(near);
-      if (faces.length && !pts.some(([x, z]) => insideRooms(solid, x, z, 0)) && !keep.some(K => !apart(box4(K), Q))) {
-        if (H.y === undefined) H.y = Math.min(...faces.map(R => R.y || 0)) - 0.1;
-        keep.push(H); return [H];
+  // Bounds first: a house's points are tested only against the floors, and its corners only against the houses, whose
+  // bounds meet its own. The same answer as testing them all, at a fraction of the cost: this runs in every simulation
+  // a test builds (pass 309).
+  const fit = (list, solid, keep = []) => {
+    const bounds = solid.map(R => R.outline ? polyBounds(R.outline) : R.turn ? polyBounds(turnedCorners(R.rect, R.turn)) : R.rect);
+    const kept = keep.map(K => { const Q = box4(K); return [Q, polyBounds(Q)]; });   // each kept house's corners and bounds
+    return list.flatMap(H0 => {
+      for (const H of H0.tries || [H0]) {
+        const Q = box4(H), [cx, cz] = [(H.rect[0] + H.rect[1]) / 2, (H.rect[2] + H.rect[3]) / 2];
+        const pts = [...Q.map(([x, z]) => [x + (cx - x) * 0.04, z + (cz - z) * 0.04]), ...Q.map(([x, z], i) => [(x + Q[(i + 1) % 4][0]) / 2 * 0.96 + cx * 0.04, (z + Q[(i + 1) % 4][1]) / 2 * 0.96 + cz * 0.04]), [cx, cz]];
+        const f = CONFIG.houses.face, grown = [H.rect[0] - f, H.rect[1] + f, H.rect[2] - f, H.rect[3] + f];
+        const faces = solid.filter((R, i) => rectAnd(bounds[i], grown));
+        if (!faces.length) continue;
+        const P = polyBounds(pts), QB = polyBounds(Q), e = 1e-6, meets = (b, B) => b[0] <= B[1] + e && b[1] >= B[0] - e && b[2] <= B[3] + e && b[3] >= B[2] - e;
+        const under = solid.filter((R, i) => meets(bounds[i], P));
+        if (!pts.some(([x, z]) => insideRooms(under, x, z, 0)) && !kept.some(([K, KB]) => meets(KB, QB) && !apart(K, Q))) {
+          if (H.y === undefined) H.y = Math.min(...faces.map(R => R.y || 0)) - 0.1;
+          keep.push(H); kept.push([Q, QB]); return [H];
+        }
       }
-    }
-    return [];
-  });
+      return [];
+    });
+  };
   // Houses fronting the line through pts, `depth` deep on `side`, each able to give way: less deep from its back, a
   // metre at a time down to 3 m, then narrower from either end, where a turning side's lots meet their neighbours'.
   const lineOf = (pts, side, depth, lots, eaves, extra = {}) => pts.slice(1).flatMap((b, i) => {

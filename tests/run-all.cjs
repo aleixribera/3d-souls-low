@@ -30,9 +30,17 @@ const testsDir = __dirname;
 const exists = name => fs.existsSync(path.join(testsDir, name + '.cjs'));
 
 // Pure Node tests (no Playwright). security-*/server-* files are picked up as other work adds them.
-const NODE = ['net-timing', 'multiplayer', 'lobby-host', 'lobby-leader', 'lobby-continuity', 'arena-wipe',
-  'boss-pace', 'fair-to-player', 'run-shows', 'counters', 'startup', 'fair-attacks', 'pose-via', 'body-check', 'boss-pages', 'rush-flow', 'boss-attention', 'calling', 'weekly', 'vesper', 'revive', 'abilities', 'blade-commons', 'guard-commons', 'mirror-shard', 'rare-perks', 'rare-triggers', 'strike-shapes', 'strike-flashy', 'guard-self', 'guard-boss', 'summons-one', 'summons-two', 'summons-three', 'legendaries-one', 'legendaries-two', 'ultimates-one', 'ultimates-two', 'ultimates-three', 'story-four', 'crates', 'bot-behavior', 'bot-temperament', 'bot', 'fight-tally', 'autoquality', 'experience',
-  'deployment', 'network-load', 'textures', 'story-checkpoints', 'story-placements', 'release', 'original-names', 'arena-kit', 'arena-kit-rooms', 'arena-kit-shapes', 'corvel-crew', 'story-foe-might', 'attack-turns', 'combat-feel', 'mash-answer', 'gull-rock-shape', 'way-finding', 'rock-edge', 'pre-push', 'judge-round', 'counter-target'];
+// The slowest files first (a machine with no times.json yet, as CI, still starts them first; see the sort below).
+const NODE = ['bot-behavior', 'textures', 'boss-pace', 'bot', 'gull-rock-shape', 'weekly', 'crates', 'calling',
+  'revive', 'bot-temperament', 'net-timing', 'multiplayer', 'lobby-host', 'lobby-leader', 'lobby-continuity',
+  'arena-wipe', 'fair-to-player', 'run-shows', 'counters', 'startup', 'fair-attacks', 'pose-via', 'body-check',
+  'boss-pages', 'rush-flow', 'boss-attention', 'vesper', 'abilities', 'blade-commons', 'guard-commons',
+  'mirror-shard', 'rare-perks', 'rare-triggers', 'strike-shapes', 'strike-flashy', 'guard-self', 'guard-boss',
+  'summons-one', 'summons-two', 'summons-three', 'legendaries-one', 'legendaries-two', 'ultimates-one',
+  'ultimates-two', 'ultimates-three', 'story-four', 'fight-tally', 'autoquality', 'experience', 'deployment',
+  'network-load', 'story-checkpoints', 'story-placements', 'release', 'original-names', 'arena-kit',
+  'arena-kit-rooms', 'arena-kit-shapes', 'corvel-crew', 'story-foe-might', 'attack-turns', 'combat-feel',
+  'mash-answer', 'way-finding', 'rock-edge', 'pre-push', 'judge-round', 'counter-target'];
 // The browser group: the in-page suite and the smoke files, the browser tests CI runs (.github/workflows). Every other
 // Playwright file (*-browser.cjs, onboarding) is the extra group: run by name or --group extra, on a machine with a GPU.
 // CI never ran them, and on origin/main at v7.222.0 boss-battle, onboarding, multiplayer, rush-alone and summons-party
@@ -48,6 +56,9 @@ const OPTIONAL = {
 };
 // Timing-sensitive measurements get one automatic retry (a busy machine can push a latency bound over).
 const RETRIES = { 'network-load': 1 };
+// Node files split into parts that run as parallel jobs (ARENA_PART=k/n; the file runs only its share): the group
+// takes as long as its slowest job, and bot-behavior alone was most of it (pass 309).
+const PARTS = { 'bot-behavior': 4, textures: 2 };
 // Timing measurements run alone, after everything else, so parallel neighbours cannot slow them.
 const ALONE = new Set(['network-load']);
 const NOT_TESTS = new Set(['run-all', 'browser-adventure', 'browser', 'low-priority']); // the runner and shared helper modules
@@ -154,8 +165,18 @@ function run(job, timeoutMs, verbose, logDir) {
       const n = opts.browserJobs;
       return Array.from({ length: n }, (_, k) => ({ name, kind, label: `solo-browser.${k + 1}of${n}`, args: [], env: { ARENA_SHARD: `${k + 1}/${n}` } }));
     }
+    if (PARTS[name] && !opts.passthrough.length && !process.env.ARENA_PART) {
+      const n = PARTS[name];
+      return Array.from({ length: n }, (_, k) => ({ name, kind, label: `${name}.${k + 1}of${n}`, args: [], env: { ARENA_PART: `${k + 1}/${n}` } }));
+    }
     return [{ name, kind, label: name, args: opts.passthrough, env: {} }];
   });
+  // Longest first, by each job's last time on this machine (a job never timed counts as long): the slow files no
+  // longer start last and set the group's time alone.
+  const timesFile = path.join(logDir, 'times.json');
+  let times = {};
+  try { times = JSON.parse(fs.readFileSync(timesFile, 'utf8')); } catch { times = {}; }
+  jobs.sort((a, b) => (times[b.label] ?? 1e9) - (times[a.label] ?? 1e9));
   // Browser jobs first (they are the long ones), node files beside them; timing measurements alone at the end.
   const queue = [...jobs.filter(j => j.kind === 'browser'), ...jobs.filter(j => j.kind === 'node' && !ALONE.has(j.name))];
   const last = jobs.filter(j => j.kind === 'node' && ALONE.has(j.name));
@@ -211,6 +232,8 @@ function run(job, timeoutMs, verbose, logDir) {
   const table = ['Test'.padEnd(width) + '  Result   Time', '-'.repeat(width) + '  -------  ------',
     ...[...results].sort((a, b) => b.ms - a.ms).map(r => `${r.name.padEnd(width)}  ${label(r).padEnd(7)}  ${fmt(r.ms)}`)];
   fs.writeFileSync(path.join(logDir, 'summary.txt'), table.join('\n') + '\n');
+  for (const r of results) if (r.ok) times[r.name] = r.ms;
+  try { fs.writeFileSync(timesFile, JSON.stringify(times, null, 1) + '\n'); } catch {}
   const failed = results.filter(r => !r.ok);
   const retried = results.filter(r => r.ok && r.attempts > 1).length;
   const skipped = jobs.length - results.length;

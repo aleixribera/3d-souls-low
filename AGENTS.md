@@ -59,6 +59,9 @@ agents: a draft, changed whenever the code changes.
 - Slow and opt-in: `--group extra` (Playwright files CI never ran, several failing; see `tests/run-all.cjs`) and the
   optional benchmarks (`--list`). Output is dots and failures; logs and the timing table are in `.scratch/test-logs/`.
 - A new long in-page walk is one test per item (per level, per duel), so the shards can split it.
+- A slow node file splits into parts that run as parallel jobs (`PARTS` in `tests/run-all.cjs`, `ARENA_PART=k/n`), and
+  the runner starts the longest jobs first (`.scratch/test-logs/times.json`). Level code runs in every simulation a
+  test builds: keep its load-time work cheap (pass 309: Corvel's house fitting was 80% of each one).
 
 ## Release
 
