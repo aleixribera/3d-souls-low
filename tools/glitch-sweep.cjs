@@ -169,7 +169,7 @@ function install() {
 
 (async () => {
   fs.mkdirSync(out, { recursive: true }); fs.mkdirSync(path.dirname(json), { recursive: true });
-  for (const f of fs.readdirSync(out)) if (f.startsWith(`glitch-${level}-`)) fs.rmSync(path.join(out, f));
+  if (shots) for (const f of fs.readdirSync(out)) if (f.startsWith(`glitch-${level}-`)) fs.rmSync(path.join(out, f));
   const app = createServer({ dev: true }); await new Promise(r => app.server.listen(0, '127.0.0.1', r));
   const url = `http://127.0.0.1:${app.server.address().port}/combat-arena-3d.html#dev`;
   const browser = await chromium.launch({ channel: 'msedge', headless: true });
