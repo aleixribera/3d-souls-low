@@ -1,6 +1,6 @@
 'use strict';
 // ============================================================================
-// Old Ostrey, the Porter (v7.38.0; his own since v7.58.0), the boss of Level 7, js/levels/windward-moor.js (STORY.md 10c)
+// Old Ostrey, the Harbourmaster (STORY.md villain 6, Gust Strait; the Porter of Level 7 until pass 292's rework), js/levels/windward-moor.js
 // ============================================================================
 // The porter who let the Seven through. They paid his toll with a coal of the Ember, and it has burned in his lantern
 // since; he keeps the gate the harder for having opened it once. He fights as a porter: the bar laid across the way, the
@@ -12,44 +12,50 @@
 // armR.x + elbowR.x + weapon.x - 0.25 (0 level ahead, -1.57 straight up, positive dips the tip).
 
 // ---- his figure: built in Blender (tools/blender/ostrey.py), one piece per bone ----------------------------------------
-// A round helm with a barred face like a portcullis and a comb; a hood and a short mantle torn at the hem; a cuirass with
-// the porter's great key on a chain, a key ring at the hip; the wardens' apron with the gate badge; riveted arms and
-// knees; the iron gate-bar, banded and studded, a hooked staple at its end; and a caged lantern that hangs plumb from his
-// left fist on its own bone (anim.hang), its fire (`burn`) shown only once he burns.
+// (pass 292, the boss rework: his world card's harbourmaster made a giant to fear) A gaunt old face, long-jawed and
+// hollow-cheeked, under a peaked cap whose black brim drops his eyes into shadow, two embers lit in it; a white walrus
+// moustache hanging past his jaw like tusks, brows swept up like horns; a bottle-green greatcoat, collar turned up behind
+// his head, brass buttons, a black oilskin shoulder cape and a long oilskin cape down his back; the toll chain across his
+// chest hung with padlocks; lock keys at one hip, the toll ledger at the other; a dented iron cleat-plate on the bar arm
+// only; tall sea boots. The iron mooring bar (a bollard knob and a cargo hook at its head) in his right fist; the star he
+// stole burns in a big caged lantern hanging plumb from his left (anim.hang); its fire (`burn`) shown once he burns.
 MODEL_DEFS.oldOstrey = {
   extends: 'ironKnight', faction: 'ironbound', budget: 'boss', fit: 1.0, limbSides: 8, rim: 0.45,
-  proportions: { shoulderX: 0.38, torsoW: 0.27, torsoD: 0.2, armR: 0.08, legR: 0.1, headR: 0.14, handR: 0.07, footLen: 0.34 },
-  posture: { chest: [0.14, 0, 0], neck: [0.06, 0, 0], head: [0.02, 0, 0], elbowL: [-0.45, 0, 0], elbowR: [-0.35, 0, 0] },
+  proportions: { shoulderX: 0.38, torsoW: 0.3, torsoD: 0.24, armR: 0.1, legR: 0.12, headR: 0.14, handR: 0.08, footLen: 0.34 },
+  // hunched: his chest and head pushed forward and down, so the cap's brim shades his eyes from the player
+  posture: { chest: [0.24, 0, 0], neck: [0.12, 0, 0], head: [-0.06, 0, 0], elbowL: [-0.45, 0, 0], elbowR: [-0.35, 0, 0] },
   materials: {
-    plate: { tex: 'gaolerPlate', tint: 0x9aa0a4, decay: 0.6, size: 512 },
-    iron: { tex: 'rustedIron', tint: 0x6a5a4e, decay: 0.8 },
-    dark: { tex: 'ashSoot', tint: 0x0a0a0c, decay: 0.4 },
-    mail: { tex: 'knightMail', tint: 0x6e7176, decay: 0.7 },
-    leather: { tex: 'crackedLeather', tint: 0x4a4038, decay: 0.75 },
-    mantle: { tex: 'rottenCloth', tint: 0x4a564e, decay: 0.7, size: 512, double: true, rim: 0.15 },
-    mantleHem: { tex: 'tatteredFabric', tint: 0x3e463f, decay: 0.75, size: 512, double: true, rim: 0.15 },
-    tabard: { tex: 'oathLinen', tint: 0x46566e, decay: 0.6, double: true, rim: 0.15 },
-    stripe: { tex: 'wornGilt', tint: 0xa88a50, decay: 0.6 },
-    bar: { tex: 'rustedIron', tint: 0x5a524c, decay: 0.75 },
-    barHead: { tex: 'rustedIron', tint: 0x6a5a4e, decay: 0.8 },   // (pass 136) the bar's last band and staple: the wind-up's tell (edgeTell)
-    glass: { glow: 0xffb050 },              // the horn panes, lit from inside
+    coat: { tex: 'rottenCloth', tint: 0x1f6a44, decay: 0.55 },          // the card's bottle green, dark and worn (abbeyLinen drew it neon)
+    oilskin: { tex: 'ashSoot', tint: 0x16181c, decay: 0.2, double: true, rim: 0.2 },
+    cloth: { tex: 'ashSoot', tint: 0x1c2440, decay: 0.2 },
+    leather: { tex: 'crackedLeather', tint: 0x3a2418, decay: 0.3 },
+    skin: { tex: 'abbeyLinen', tint: 0xd8c0aa, decay: 0.25 },          // old, weathered, grey under it
+    whisker: { tex: 'abbeyLinen', tint: 0xf2eee4, decay: 0.05 },
+    cap: { tex: 'abbeyLinen', tint: 0x1a2340, decay: 0.15 },
+    brass: { tex: 'wornGilt', tint: 0xffc850, decay: 0.1, rim: 0.5 },
+    dark: { tex: 'ashSoot', tint: 0x0a0a0c, decay: 0 },
+    plate: { tex: 'dentedSteel', tint: 0x6a707a, decay: 0.5, rim: 0.4 },
+    iron: { tex: 'rustedIron', tint: 0x6a5a4e, decay: 0.6 },
+    bar: { tex: 'ashSoot', tint: 0x3a3c44, decay: 0.2, rim: 0.2 },
+    barHead: { tex: 'rustedIron', tint: 0x6a5a4e, decay: 0.6 },   // (pass 136) the bar's head: the wind-up's tell (edgeTell)
+    glass: { glow: 0xffc860 },              // the horn panes, lit by the star inside
     burn: { glow: 0xff7a28, burn: true },   // the lantern opened: drawn only while he burns
-    eye: { glow: 0xffb050 },
+    eye: { glow: 0xffa040 },
   },
   bones: {
     loinF: { parent: 'spin', at: [0, -0.02, 0.2] }, loinB: { parent: 'spin', at: [0, -0.02, -0.2] },
     capeA: { parent: 'chest', at: [0, 0.58, -0.27] }, capeB: { parent: 'capeA', at: [0, -0.44, -0.02] }, capeC: { parent: 'capeB', at: [0, -0.44, -0.01] },
-    lantern: { parent: 'elbowL', at: [0, -0.33, 0] },   // the lantern's ring, under the fist: it hangs plumb from there
+    lantern: { parent: 'elbowL', at: [0, -0.34, 0] },   // the lantern's ring, under the fist: it hangs plumb from there
   },
   body: { torso: null, pelvis: null, arms: null, legs: null, head: null, neck: null, hands: null, feet: null },
   parts: Object.entries({
-    head: ['plate', 'dark', 'iron', 'iron.1', 'mantle'], neck: ['mail'],
-    chest: ['plate', 'iron', 'mantle', 'iron.1', 'iron.2'], spin: ['leather', 'iron', 'mail', 'plate', 'iron.1'],
-    loinF: ['tabard', 'stripe'], loinB: ['tabard'], capeA: ['mantle'], capeB: ['mantle'], capeC: ['mantleHem'],
-    armL: ['mail', 'plate', 'iron'], armR: ['mail', 'plate', 'iron'], elbowL: ['plate', 'iron', 'leather'], elbowR: ['plate', 'iron', 'leather'],
+    head: ['skin', 'dark', 'whisker', 'cap', 'dark.1', 'brass'], neck: ['skin'],
+    chest: ['coat', 'coat.1', 'oilskin', 'brass', 'oilskin.1', 'iron'], spin: ['coat', 'leather', 'brass', 'iron', 'leather.1', 'whisker'],
+    loinF: ['coat.1', 'coat.2'], loinB: ['coat'], capeA: ['oilskin'], capeB: ['oilskin'], capeC: ['oilskin'],
+    armL: ['coat'], armR: ['coat', 'plate', 'iron'], elbowL: ['coat', 'oilskin', 'brass', 'leather'], elbowR: ['coat', 'oilskin', 'brass', 'leather'],
     lantern: ['iron', 'glass', 'burn'], weapon: ['bar', 'iron', 'iron.1', 'leather'],
-    legL: ['mail', 'plate'], legR: ['mail', 'plate'], kneeL: ['plate', 'iron', 'iron.1'], kneeR: ['plate', 'iron', 'iron.1'],
-  }).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `ostrey:${bone}__${s}`, bone, slot: s === 'iron.1' && bone === 'weapon' ? 'barHead' : s.split('.')[0], tile: 0.42,
+    legL: ['cloth'], legR: ['cloth'], kneeL: ['leather', 'oilskin'], kneeR: ['leather', 'oilskin'],
+}).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `ostrey:${bone}__${s}`, bone, slot: s === 'iron.1' && bone === 'weapon' ? 'barHead' : s.split('.')[0], tile: 0.42,
     ...(bone === 'weapon' ? { weapon: true } : {}) }))),
   weapon: null,             // the bar is part of the figure (the `weapon: true` pieces above)
   // (pass 136, docs/bosses/system.md 4) the wind-up's tell on the staple at the bar's end, small and growing through a heavy's
@@ -59,7 +65,7 @@ MODEL_DEFS.oldOstrey = {
   tells: { lantern: { bone: 'lantern', at: [0, -0.3, 0], size: 0.55 } },
   breathFrom: 'lantern',    // his fire comes out of the lantern
   halos: [{ bone: 'lantern', at: [0, -0.3, 0], color: 0xffb050, size: 0.55, opacity: 0.45 }],   // (pass 136) smaller: swung before him, a wider halo washed his body orange
-  eyes: { color: 0xffb050, size: 0.012, spread: 0.05, at: [0, 0.12, 0.13] },   // behind the grille
+  eyes: { color: 0xffa040, size: 0.026, spread: 0.042, at: [0, 0.148, 0.122] },   // (pass 292) two embers in the shadow of his brim
   anim: {
     idle: { breathRate: 0.8, breath: 0.016, headDrift: 0.03, sway: 0.012, twitch: 0 }, walk: { twist: 0.07, roll: 0.04, headNod: 0.03, elbow: 0.2, drag: 0.1 },
     flinch: { head: 0.35, chest: 0.35, arms: 0.3 }, death: { buckle: 1, slump: 0.7 },
@@ -263,8 +269,8 @@ MODEL_DEFS.oldOstrey = {
   const glint = (...hits) => hits.map(i => ({ event: 'glint', parry: true, ...(i ? { hit: i } : {}) }));
   const COAL = { speed: 15, gravity: 9, size: 0.2, look: 'coal' };
   const OSTREY = {
-    id: 'ostrey', model: 'oldOstrey', name: 'Old Ostrey, the Porter',
-    description: 'A giant porter in the armour of Thrale\'s gate-wardens, still keeping the border for a king long dead. An iron gate-bar laid across the way, and a lantern that is never let go out.',
+    id: 'ostrey', model: 'oldOstrey', name: 'Old Ostrey, the Harbourmaster',
+    description: 'The giant harbourmaster of Gust Strait, who charges for everything, breathing included. An iron mooring bar in one fist, and in the other a lantern with a stolen star burning in it.',
     scale: 2.1, bulk: 1.2, radius: 0.82, color: 0x5a564c, weapon: 'spear', idle: 'sway',
     visual: { skin: 0x8a8274, roughness: 0.8, rim: 0.9 },
     hp: 3000, poise: 240, speed: 2.5, turnRate: 3.0, trackRate: 1.6, approach: 0.5, kite: 0.15,

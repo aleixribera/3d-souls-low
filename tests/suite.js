@@ -4538,7 +4538,7 @@
     S().jumpTo('windward-moor'); sim.begin(); Game.loading = 0;
     expect.ok(Game.story && Game.level.id === 'windward-moor', 'chapter 7 starts');
     const o = Game.enemies.find(e => e.baseDef.id === 'ostrey');
-    expect.ok(o && o.def.name === 'Old Ostrey, the Porter', 'the porter keeps the gate');
+    expect.ok(o && o.def.name === 'Old Ostrey, the Harbourmaster', 'the harbourmaster keeps the lock gate');
     for (const z of Game.zones) if (z.id !== 'zone-ostrey') { z.gate.open = true; z.beaten = true; }   // the fights before the bridge, won
     for (let i = 0; i < 4 && o.alive(); i++) { o.deplete(); sim.step(1); sim.until(() => o.state !== ES.PHASE, 20); }
     sim.until(() => Game.level.id === 'saltgrave' && !Game.pendingLoad, 20); Game.loading = 0;
