@@ -72,10 +72,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Effects off the boss (pass 185): `tools/bloom-check.cjs [bossId]`; in-page `never cover his body`.
 - Body check: `tools/body-check.cjs`, `tests/body-check.cjs`. Camera (227): `CONFIG.camera.clear`,
   in-page `camera keeps`; hurt edge `tools/hurt-frame.cjs`.
-- Touch controls (pass 177): `js/touch.js`; `tools/touch-check.cjs [practice|rush]` (not in CI). Every screen by
-  touch and a pad on the phone (pass 178): `tools/phone-screens.cjs [menus|crate|story|lobby|pad]` (not in CI).
-  Installable shell (pass 179): `js/app-shell.js`, `tools/phone-shell.cjs` (not in CI).
-  Device reports (pass 181): `js/device-report.js`, `server/devices.cjs`, `tools/devices.cjs`; `tests/server-devices.cjs`, `tools/device-report-check.cjs` (not in CI).
+- Phone (177-181, none in CI): `tools/touch-check.cjs`, `phone-screens.cjs`, `phone-shell.cjs`, `device-report-check.cjs`;
+  `tests/server-devices.cjs`.
 - Controls panel and FPS counter (pass 183): `CONFIG.hud.controlsTipsFights`, `settings.fpsCounter`; in-page
   `controls panel`; `tools/controls-panel-check.cjs` (not in CI).
 - Fighting stance (pass 182): `ANIM_SETTINGS.stance`, `stancePose` (`js/player-pose.js`), player `poseScale`; in-page
@@ -83,7 +81,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Broken
 
-- CI green (281 fixed 291-293's red: a stale alley ambush test; reconnect-browser's slow socket close). v7.291-293 never published; v7.295.0 carries them.
+- CI RED (302, 22:39): original-names (`bell-warden.js:25`), reconnect-browser, in-page Oswin, Saltgrave twins (passes 290, 299).
+- Release (302, 1 of 2): v7.297.0 went live 1.5 min after CI (image staged in parallel, homelab 1-min poll). Check: a version-only release live <5 min once main is green (`docs/container-updates.md`).
 - Not in CI: `lobby-polish-browser` (flaky), `experience-browser` (320x568). Flaky once: `revive` (164). Both Rush smoke flakes hardened (271).
 
 ## Needs Aleix
