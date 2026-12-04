@@ -6,6 +6,7 @@
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.297.0', title: 'Camera and the Hunger', text: 'A camera that rounds corners and takes stairs smoothly, fairer fights, a darker town, a scarier Antlered Hunger.' },
   { version: 'v7.296.0', title: 'Level 1 polish', text: 'Foes take turns, a fairer Captain, darker town, a tutorial that teaches, no barricades, smoother dashes.' },
   { version: 'v7.295.0', title: 'Fair fights, numbers back in line', text: 'Corvel\'s market and Gull Rock\'s two-raider fights hit a little harder, so the climb to the Captain rises again.' },
   { version: 'v7.294.0', title: 'A tutorial that teaches', text: 'Gull Rock now teaches only what Corvel asks of you, two moves a fight, and each lesson stays until you have done it once. Old Hob falls only to a Finishing Blow, so you leave the island knowing how to land one.' },
