@@ -580,14 +580,33 @@ async function main() {
     // Frames over 25 ms are P1's stutters; the 1% low is the slowest 1% of frames' average rate.
     if (only.has('tour')) {
       const TOUR = result.tour = { loads: {}, screens: {} };
+      // Its own server: the gauntlet's lobby still holds its bots, and the tour's page must lead a lobby of its own.
+      const own = await startServer(), url = own.url;
+      try {
       const STUTTER = 25;
       const keepT = (name, rec) => {
         const s = frameStats(rec) || { frames: 0 };
         s.over25 = rec.dt.filter(v => v > STUTTER).length;
         s.stutters = rec.dt.map((v, i) => [Math.round(rec.at[i] - rec.t0page), Math.round(v)]).filter(([, v]) => v > STUTTER).slice(0, 40);
+        if (rec.spikes) s.spikes = rec.spikes;
         TOUR.screens[name] = s; save();
         console.log(`tour ${name}: ${s.frames} frames, avg ${s.avgFps} fps, 1% low ${s.low1}, worst ${s.max} ms, ${s.over25} over ${STUTTER} ms`);
       };
+      // The machine's floor: a page that only clears a full-screen WebGL canvas each frame, for 30 s. What drops here is
+      // the laptop's, not the game's.
+      {
+        const B = await newPage(browser);
+        await B.page.goto(url.replace(/combat-arena-3d\.html.*/, 'healthz')).catch(() => {});
+        const rec = await B.page.evaluate(async () => {
+          document.body.innerHTML = ''; document.body.style.margin = '0';
+          const c = document.createElement('canvas'); c.width = innerWidth; c.height = innerHeight; c.style.display = 'block'; document.body.appendChild(c);
+          const gl = c.getContext('webgl2'); const dt = [], at = []; let last = 0; const t0 = performance.now();
+          await new Promise(r => { const f = now => { if (last) { dt.push(now - last); at.push(now); } last = now; gl.clearColor(0.1, 0.1, 0.12, 1); gl.clear(gl.COLOR_BUFFER_BIT); if (now - t0 > 30000) r(); else requestAnimationFrame(f); }; requestAnimationFrame(f); });
+          return { dt, at, t0page: t0, prog: [], tex: [], geo: [], calls: [], longtasks: [], ms: 30000 };
+        });
+        keepT('blank-webgl', rec);
+        await B.context.close();
+      }
       // A first visit: a fresh browser profile, nothing stored, to the title's first frame.
       { const F = await newPage(browser); const l = await measureLoad(F.page, F.cdp, url + '?firstvisit'); TOUR.loads.firstVisit = l; result.errors.push(...F.errors); await F.context.close(); }
       const P = await newPage(browser);
@@ -597,6 +616,8 @@ async function main() {
       await toTitle(P.page);
       await P.page.waitForFunction(() => typeof lobbyScene === 'undefined' || lobbyScene.ready === undefined || lobbyScene.ready, null, { timeout: 60000 }).catch(() => {});
       // The menus, by keys, as menu-perf walks them.
+      if (flag('spikes')) { await P.cdp.send('Profiler.enable'); await P.cdp.send('Profiler.setSamplingInterval', { interval: 500 }); await P.cdp.send('Profiler.start'); }
+      const menuStart = await P.page.evaluate(() => performance.now());
       await P.page.evaluate(() => { input.suspended = false; __bench.start(); });
       const pick = async name => {
         for (let i = 0; i < 12 && await P.page.evaluate(() => Game.menuItems[Game.selected].name) !== name; i++) { await P.page.keyboard.press('ArrowDown'); await P.page.waitForTimeout(120); }
@@ -609,7 +630,9 @@ async function main() {
         await pick('Boss Rush'); await land(() => multiplayer.panelOpen && !document.getElementById('lobbyLeader').hidden, 'Boss Rush'); await P.page.waitForTimeout(1200);
         await P.page.keyboard.press('Escape'); await land(() => !multiplayer.panelOpen && Game.screen === 'main', 'Leave'); await P.page.waitForTimeout(1200);
       }
-      keepT('menus', await P.page.evaluate(() => __bench.stop()));
+      const menuRec = await P.page.evaluate(() => __bench.stop());
+      if (flag('spikes')) menuRec.spikes = spikesOf((await P.cdp.send('Profiler.stop')).profile, menuStart, menuRec, STUTTER, 8);
+      keepT('menus', menuRec);
       // Chosen, through the loading screen, to control: ms.
       const enter = (start, ok) => P.page.evaluate(async ({ start, ok }) => {
         const t0 = performance.now();
@@ -639,17 +662,26 @@ async function main() {
         input.up('KeyW');
         return __bench.stop();
       }, { seconds, at });
+      // --spikes: what ran in each frame over 25 ms (spikesOf), from a CPU profile of the stretch.
+      const prof = async fn => {
+        if (!flag('spikes')) return fn();
+        await P.cdp.send('Profiler.enable'); await P.cdp.send('Profiler.setSamplingInterval', { interval: 500 }); await P.cdp.send('Profiler.start');
+        const pageStart = await P.page.evaluate(() => performance.now());
+        const rec = await fn();
+        rec.spikes = spikesOf((await P.cdp.send('Profiler.stop')).profile, pageStart, rec, STUTTER, 8);
+        return rec;
+      };
       const story = async id => {
         await toTitle(P.page);
         TOUR.loads[id] = await enter(`storyRun.draft('${id}')`, `Game.mode === 'play' && Game.loading <= 0 && Game.level && Game.level.id === '${id}'`);
         console.log(`tour load ${id}: ${TOUR.loads[id]} ms`);
-        keepT(id, await play(30));
+        keepT(id, await prof(() => play(30)));
       };
       await story('gull-rock');
       await story('corvel');
       // Corvel's Captain: at the harbour stair's foot (tools/corvel-play.cjs WF(213, 62)), his entrance and his fight.
       const FOOT0 = [206, 62], FOOT = [143.805, 17.743], WA = -1.65, dx = 213 - FOOT0[0], dz = 62 - FOOT0[1];
-      keepT('corvel-captain', await play(30, [FOOT[0] + dx * Math.cos(WA) - dz * Math.sin(WA), FOOT[1] + dx * Math.sin(WA) + dz * Math.cos(WA), 3]));
+      keepT('corvel-captain', await prof(() => play(30, [FOOT[0] + dx * Math.cos(WA) - dz * Math.sin(WA), FOOT[1] + dx * Math.sin(WA) + dz * Math.cos(WA), 3])));
       await P.page.evaluate(() => { try { storyRun.quit(); } catch (e) { Game.showMenu('main'); } });
       // Boss Rush alone: the lobby, Start, the run to control, then its first fight.
       await toTitle(P.page);
@@ -665,7 +697,7 @@ async function main() {
         await wait(() => multiplayer.info.ready && Game.mode === 'play' && Game.loading <= 0 && !multiplayer.runIntroActive && multiplayer.info.receivedFrames > 2, 90, 'run');
         return Math.round(performance.now() - t0);
       }).catch(e => ({ error: String(e).slice(0, 200) }));
-      if (typeof rushAt === 'number') { TOUR.loads.rush = rushAt; console.log(`tour load rush: ${rushAt} ms`); keepT('rush', await play(40)); }
+      if (typeof rushAt === 'number') { TOUR.loads.rush = rushAt; console.log(`tour load rush: ${rushAt} ms`); keepT('rush', await prof(() => play(40))); }
       else TOUR.rushError = rushAt.error;
       await P.page.evaluate(() => { try { multiplayer.leave && multiplayer.leave(); } catch (e) { /* none */ } });
       const sc = Object.values(TOUR.screens);
@@ -673,6 +705,8 @@ async function main() {
       console.log(`tour: ${TOUR.whole.over25} frames over ${STUTTER} ms, worst ${TOUR.whole.worst} ms, lowest 1% low ${TOUR.whole.low1}`);
       result.errors.push(...P.errors);
       await P.context.close();
+      } catch (e) { TOUR.error = String(e.message || e).slice(0, 300); console.error('tour stopped: ' + TOUR.error); }
+      finally { own.app.server.close(); }
       save();
     }
     // ---- shots ----
@@ -730,7 +764,29 @@ async function main() {
     for (const v of result.visual.shots.filter(v => !v.pass)) console.error('  ' + v.shot + ': ' + v.why);
     process.exitCode = 4;
   }
+  if (result.tour) {   // PLAN P1's verdict (docs/speed.md); --gate makes a miss fail the run (exit 5)
+    const miss = p1Misses(result.tour);
+    console.log(miss.length ? 'P1 not met:\n  ' + miss.join('\n  ') : 'P1 met: every load under 3 s, no stutter past the machine floor, 1% lows held');
+    if (miss.length && flag('gate')) process.exitCode = 5;
+  }
   if (/swiftshader|llvmpipe/i.test(result.gpu || '') && !software) { console.error('WARNING: software rendering: ' + result.gpu); process.exitCode = 3; }
+}
+
+// PLAN P1 against the tour: every load under 3 s; per screen, frames over 25 ms no more often than the blank WebGL page
+// drops them on the same machine in the same run (its floor, docs/speed.md; one frame of slack for chance), and a 1% low
+// of 57 or the floor's, if lower.
+function p1Misses(T) {
+  const miss = [], floor = T.screens['blank-webgl'];
+  const perMin = s => s.over25 / (s.seconds / 60);
+  for (const [k, v] of Object.entries(T.loads)) { const ms = typeof v === 'number' ? v : v && v.firstFrameMs; if (ms == null || ms > 3000) miss.push(`load ${k}: ${ms} ms (over 3000)`); }
+  for (const [k, s] of Object.entries(T.screens)) {
+    if (k === 'blank-webgl' || !s.frames) continue;
+    const room = floor ? perMin(floor) : 0, low = Math.min(57, floor ? floor.low1 : 57);
+    if (s.over25 > Math.ceil(room * s.seconds / 60) + 1) miss.push(`${k}: ${s.over25} frames over 25 ms (${perMin(s).toFixed(1)}/min, floor ${room.toFixed(1)}/min), worst ${s.max} ms`);
+    if (s.low1 < low) miss.push(`${k}: 1% low ${s.low1} (target ${low})`);
+  }
+  if (T.error) miss.push('tour stopped: ' + T.error);
+  return miss;
 }
 
 // ---- the visual check ------------------------------------------------------------------------------------------------

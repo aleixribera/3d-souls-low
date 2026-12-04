@@ -420,7 +420,9 @@ onmessage = e => { const { key, name, tint, d, size } = e.data, t0 = performance
   function material(name, opts = {}) {
     const key = `${name}|${(opts.tint ?? 0xffffff).toString(16)}|${decayKey(opts.decay ?? 0.5).toFixed(2)}|${opts.size ?? S.size}|${(opts.repeat || [1, 1]).join('x')}`;
     let m = matCache.get(key);
-    if (m) return m;
+    // A cached material outside a deferred build: its textures are finished now if a worker still has them (the boot's
+    // effect figures share the player's materials, and the title's figure must not be drawn before its pixels).
+    if (m) { if (!deferring) get(name, opts); return m; }
     const t = get(name, opts), rep = opts.repeat || [1, 1];
     const tile = tex => {
       if (rep[0] === 1 && rep[1] === 1) return tex;
