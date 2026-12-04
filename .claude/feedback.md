@@ -183,3 +183,4 @@ took it (once taken).
 - 2026-12-04, Aleix (clarifying): "Not combat sorry, most importantly movement., and also enemies in general and how the combat interacts with them."
 - 2026-12-04, Aleix: "The camera is also a key point to movement, right now it makes it feel bad."
 - 2026-12-04, Aleix (bug): "The deflect/parry counter should go to the enemy that you countered, not to the one the player is looking at."
+- 2026-12-04, Aleix: "Yes, there is a weird camera/movement combo right now that makes every single aspect of the game frustrating, from moving, combat, etc. Also, the camera transitions back to the player are super good, also add a transition from the player to the thing at the start of each scene aswell. (when it makes sense)"
