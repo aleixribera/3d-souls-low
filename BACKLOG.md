@@ -51,3 +51,4 @@ which R5a and R5 replace).
   has no label.
 - Agathe (297): a hook-pull grab as her signature (the gaff catches you and hauls you in), her storm phase's look
   (only thin seams change), and the judge's gap: grime bands on the oilskin, her hands bigger at the game camera.
+- Ringer (pass 298): her phone-width Rush clip timed out on the laptop (SIZE=390x844 rush-clip); recheck she reads at phone width.
