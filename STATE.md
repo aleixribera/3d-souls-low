@@ -19,8 +19,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
   3 stairs 7 m, lock glide; Corvel before 194 hidden / 44 cut; next steps in its commit message).
 - S4 left: notes 11-13, 15; Gull Rock dune, landing (BACKLOG); judges; popup.
 - S4b: Brann: 303 on `wip/pass-303`. Bell Warden monk (290).
-  Antlered Hunger redone (288). Big Bertil (261). King's Blade (291, BACKLOG). 9 to go.
-- Bosses judge won: Agathe 297, Ringer 298, Kindling Tree 295, Gemini 300, Ostrey 292, Hollis 293, Oswin 296, Hale+Harrow 299.
+  Antlered Hunger redone (288). Big Bertil (289: helm, key thrust). King's Blade (291, BACKLOG). 9 to go.
+- Bosses judge won: Agathe 297, Ringer 298, Kindling Tree 295, Gemini 300, Ostrey 292, Hollis 293, Oswin 296, Hale+Harrow 299, Bertil 289.
 - Speed (277): P1 pass 1/2, check `perf-bench --only tour --gate` (`docs/speed.md`). PR #15 held: main red, Gull
   Rock's first frame.
 - Rush stopped at R5 (219): waits on S4, R6 after; bug fixes only.
