@@ -1370,12 +1370,14 @@ const HOUSE_KINDS = ['house', 'tower'];
 /// Room-style level checks (see LEVEL_2 and js/terrain.js): shapes first, then the 3D layout built from them.
 // A level's lesson cards (v7.19.0, js/data/lessons.js): each a known lesson, once, with one trigger whose references exist
 // in this level (a zone, a bonfire, an enemy kind, an earlier lesson of the same list).
-// A gated zone's own `might` (Game.onRoad): { pace, health, damage }, each an optional share of the road's, 0.2-2.
+// A gated zone's own `might` (Game.onRoad): { pace, health, damage, rest, chain }, each an optional share of the road's, 0.2-2,
+// and `fires: false` (pass 272: its hits leave no fire on the floor).
 function validateZoneMight(g, tag, need) {
   if (!('might' in g)) return;
   const m = g.might;
-  need(!!m && typeof m === 'object' && Object.keys(m).length > 0 && Object.entries(m).every(([k, v]) => ['pace', 'health', 'damage'].includes(k)
-    && Number.isFinite(v) && v >= 0.2 && v <= 2), `${tag}: might holds pace, health and damage, each a share of the road's from 0.2 to 2.`);
+  need(!!m && typeof m === 'object' && Object.keys(m).length > 0 && Object.entries(m).every(([k, v]) => k === 'fires' ? v === false
+    : ['pace', 'health', 'damage', 'rest', 'chain'].includes(k) && Number.isFinite(v) && v >= 0.2 && v <= 2),
+    `${tag}: might holds pace, health, damage, rest and chain, each a share of the road's from 0.2 to 2, and fires: false or nothing.`);
 }
 function validateLessons(L, where, need) {
   need(Array.isArray(L.lessons) && L.lessons.length > 0, `${where}: lessons must be a non-empty list.`);
@@ -1882,6 +1884,9 @@ function validateStoryLevel(L, where, need, num) {
   }
   const F = CONFIG.storyRun.foes;
   need(F && ['damage', 'pace', 'rest', 'health'].every(k => num(F[k]) && F[k] > 0), 'CONFIG.storyRun.foes: damage, pace, rest and health, each above 0.');
+  need(!('minPoise' in F) || num(F.minPoise) && F.minPoise > 0, 'CONFIG.storyRun.foes.minPoise: the least poise of a foe in Story, above 0.');
+  need(!('minHp' in F) || num(F.minHp) && F.minHp > 0, 'CONFIG.storyRun.foes.minHp: the least health of a foe in Story, above 0.');
+  need(num(CONFIG.storyRun.blowCap) && CONFIG.storyRun.blowCap > 0 && CONFIG.storyRun.blowCap <= 1, 'CONFIG.storyRun.blowCap: the most of a full player bar one blow takes in Story, above 0, at most 1.');
   need(Array.isArray(St.doors) && St.doors.length > 0, `${tag}: needs at least one door.`);
   const ids = new Set(), uv = a => Array.isArray(a) && a.length === 2 && a.every(v => num(v) && v >= 0 && v <= 1);
   for (const d of St.doors || []) {

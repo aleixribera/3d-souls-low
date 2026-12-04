@@ -40,7 +40,7 @@ const GULL_ROCK = (() => {
   const T = 'torchboy';
   const SAND = { floor: 0xc8a466, wall: 0xa8804c }, WET = { floor: 0xa8895a, wall: 0xa8804c }, GRASS = { floor: 0x5c9a4c, wall: 0xa8804c }, PLANK = { floor: 0x9a6a40, wall: 0x6a4428 };
   const rail = { railHeight: 0.6 };
-  const gentle = { damage: 0.9, pace: 0.9 };   // the rock's Torchboys: the Captain's least (times CONFIG.storyRun.foes; pass 266: were 0.5 and 0.8, "flies")
+  const gentle = { damage: 0.5, pace: 0.9 };   // the rock's Torchboys: the Captain's least (times CONFIG.storyRun.foes; pass 272: 9-16% of a bar a fight, the climb's start)
   const C0 = Math.cos, S0 = Math.sin, r3 = v => Math.round(v * 1000) / 1000;
   const yawOf = a => E - a;                    // a facing along angle a (radians from +x toward +z)
   const face = (x, z, at) => Math.atan2(at[0] - x, at[1] - z);   // a facing from (x, z) toward a point
@@ -205,7 +205,7 @@ const GULL_ROCK = (() => {
         why: 'one gawks at Corvel burning, one counts their loot; a Rat keeps watch',
         enemies: [foe(T, 99.2, 4, 31.6, E), foe(T, 87.2, 4, 33.2, face(87.2, 33.2, [86, 35.6]))] },
       { id: 'gr-spar', trigger: SLIP, gate: { x: JF(148, 0)[0], z: JF(148, 0)[1], along: JA + E, width: 4 },
-        might: { damage: 0.5, pace: 0.85, health: 0.8 },
+        might: { damage: 1.5, pace: 1.3, health: 1.5 },   // (pass 272) the rock's peak, 21% of a bar (was 0.5, 0.85, 0.8: he took nothing)
         why: 'old Hob stands between you and your boat, as he always has',
         enemies: [foe('hob', 107, 0, 6.5, face(107, 6.5, steps.at(12.5)))] },
     ],

@@ -215,6 +215,7 @@ class Enemy {
     const press = this.isBoss() ? CONFIG.enemy.press : null;
     this.rest = press ? press.rest : 1; this.chain = press ? press.chain : 1;
     this.health = 1;   // its bars' share of its own health (setHealth: Boss Rush's pairs, Story's chapters)
+    this.blowCap = Infinity; this.fireless = false;   // Story's cap on a blow and no floor fires (setMight)
     this.damageMul = this.isBoss() ? E.bossDamage : 1;   // its blows' share of their own damage (CONFIG.enemy.bossDamage; setMight: Story's chapters)
     this.phaseIds = def.phases ? (this.boss && this.boss.phases) || def.defaultPhases || null : null;
     this.phase = -1;
@@ -243,10 +244,19 @@ class Enemy {
   }
   // Its strength on a chapter of Story's road (roadMight, js/game-level.js; null: as written): its pace times `pace`,
   // its bars at `health` of its own, its blows, bolts and fires at `damage` of theirs.
+  // (pass 272, Story's) `cap`: no blow of its deals more damage than this; `fires: false`: its hits leave no fire on the floor;
+  // `poise`: its poise at least this.
   setMight(m) {
     if (!m) return;
-    this.pace *= m.pace; this.rest *= m.rest ?? 1; this.damageMul = m.damage * (this.isBoss() ? CONFIG.enemy.bossDamage : 1); this.setHealth(m.health);
+    this.pace *= m.pace; this.rest *= m.rest ?? 1; this.chain *= m.chain ?? 1; this.damageMul = m.damage * (this.isBoss() ? CONFIG.enemy.bossDamage : 1); this.setHealth(m.health);
+    this.blowCap = m.cap ?? Infinity; this.fireless = m.fires === false;
+    if (m.poise > this.def.poise) {   // (pass 272) a Story foe's poise floor: lights in a row no longer stagger it each time
+      if (this.def === this.baseDef) this.def = { ...this.baseDef };
+      this.def.poise = this.poise = m.poise;
+    }
   }
+  // A blow's damage from this enemy: its own times its share, at most its cap (setMight).
+  blow(damage) { return Math.min(damage * this.damageMul, this.blowCap); }
   // A boss: a def with phases (isBossDef), or any `boss` placement. The one rule for the Finishing Blow (a boss's result
   // waits for the end of it), checkpoints and saves (a beaten boss stays beaten).
   // (pass 268, opt-in `lean`, js/combat.js separatePair) m his drawn figure reaches past his body in his run at a foe, a
@@ -897,7 +907,7 @@ class Enemy {
       const lines = this.erupting && this.erupting.length ? this.erupting : null;
       if (!lines) return null;
       const hb = new Hitbox(this, box, { ...makeStrike(this.attack), ...(hit.damage ? { damage: hit.damage } : {}), rollOnly: true }, null, lines);   // fire: no guard holds it
-      hb.payload.damage *= this.damageMul;
+      hb.payload.damage = this.blow(hb.payload.damage);
       hb.near.x = this.x; hb.near.y = this.y; hb.near.z = this.z;   // until it finds someone: at his feet (where its impact lands)
       return hb;
     }
@@ -905,13 +915,13 @@ class Enemy {
       const lines = this.prismBeams && this.prismBeams.length ? this.prismBeams : null;
       if (!lines) return null;
       const hb = new Hitbox(this, box, { ...makeStrike(this.attack), ...(hit.damage ? { damage: hit.damage } : {}), rollOnly: true }, null, lines, CONFIG.prisms);
-      hb.payload.damage *= this.damageMul;
+      hb.payload.damage = this.blow(hb.payload.damage);
       hb.near.x = this.x; hb.near.y = this.y + 1; hb.near.z = this.z;
       return hb;
     }
     const strike = makeStrike(this.attack);
     if (hit.damage) strike.damage = hit.damage;
-    strike.damage *= this.damageMul;
+    strike.damage = this.blow(strike.damage);
     if (hit.pull) { strike.pull = hit.pull; strike.rollOnly = true; }   // pass 63: the hook drags you in to this far from him (Player.takeHit); no guard holds it
     if (hit.seize) { strike.seize = hit.seize; strike.seizeBy = this; strike.seizeAttack = this.attack.id; strike.rollOnly = true; }   // pass 72: a hand that closes on you (Player.seize); no guard holds it
     if (!this.attack.projectile && !canParryHit(this.attack, this.hitIndex)) strike.rollOnly = true;   // pass 96: a blow no deflect turns (a blue wind-up), no guard holds either
@@ -1005,7 +1015,7 @@ class Enemy {
   // js/ground-fire.js.
   noteFires() {
     const hit = this.attack && this.attack.hits[this.hitIndex], key = this.attackNo * 64 + this.hitIndex;
-    if (!hit || !hit.fire || this.fireKey === key) return;
+    if (!hit || !hit.fire || this.fireless || this.fireKey === key) return;
     this.fireKey = key;
     const F = hit.fire, s = Math.sin(this.yaw), c = Math.cos(this.yaw);
     for (const [fwd, side] of F.at) {
