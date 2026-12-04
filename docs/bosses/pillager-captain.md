@@ -5,6 +5,19 @@ The first boss through the system (`system.md`). Data: `js/data/bosses/pillager-
 over a barrel belly, a black tricorn and beard with lit fuses, a hook for a left hand; the bill's reach in the world kept;
 the old black-plate figure, `tools/blender/captain.py`, is in git history). Status: design and animation pipeline done (pass 111); the cel model (pass 118: black plate, flared pauldrons, soft joints; pass 121: the bill in banded steel, a smear on every swing). Pass 132: every follow-through carries the body on past the strike (`tools/body-check.cjs`, none flagged). Awaiting Aleix.
 
+**Pass 287, the boss rework** (Aleix, 2026-12-04: "scary like the old elden ring bosses"): the card's raider made a
+warlord. A hunched giant under a torn tricorn pulled low (posture: chest .2, head down, eyes up), two ember eyes deep
+under a scarred brow, a grin of yellow teeth in a black beard braided to his chest with lit fuses; a battered black-iron
+cuirass under a long crimson greatcoat torn into strips at the shins; a spiked iron pauldron on his hook side with a
+strap of Corvel's stolen bells across his chest, a ragged black mantle on the other; an iron bracer and a barbed hook;
+a cleaver notched like a saw, Corvel's gold star lashed under it. New: **String Him Up!**, his signature grab, and the
+third cut of Cut the Rigging is delayed. Heavier idle and walk, a giant's fall.
+
+**Pass 303:** a hunched giant (scale 2.25, 2.2x the young pirate; the bill's world reach and every box kept), an oxblood
+coat under a torn black cape, shaped arms, ember eyes that flare in his wind-ups (`eyes.flare`); the Keelhaul (a third
+low line beside the Wheel and the Hook) gave way to the Boarding Leap. Fresh blind judge: 3/10 to 5/10 (twice); gap:
+no readable face or eyes under the hat at the game camera.
+
 ## Idea
 
 The Ashbound's commander, the king's own soldier who burned Corvel and holds its square (STORY.md, the Ashbound). He
@@ -18,7 +31,7 @@ A broad, tall soldier (1.45x) with a cloak, and a bill longer than he is: the lo
 read from any distance and tell you where his reach ends. Cel style: flat bold blacks of the armour, the bill's edge the
 only bright metal, the rags under the head the one warm colour until they burn.
 
-## Moveset (10 attacks; 4 strings)
+## Moveset (11 attacks; 4 strings)
 
 | Attack | Tell (his own pose) | Answer | Punishes |
 | --- | --- | --- | --- |
@@ -27,7 +40,8 @@ only bright metal, the rags under the head the one warm colour until they burn.
 | Drop Anchor! (Overhead Cleave) | bill heaved behind his head, back arched, held | roll | greed after a combo |
 | Reel In (the Hook, then the Chop) | bill laid out low on his right, hook toward you | roll the hook; parry the chop | standing at mid range |
 | Hard to Port! (the Reaping Wheel) | wound right round, back half to you | roll, then roll or jump the low return | circling him |
-| Keelhaul (the Furrow) | crouched, blade dragged behind him | roll or jump the line; parry the rising cut | backing off in a line |
+| Boarding Leap! (pass 303, replaces Keelhaul) | sunk in a deep crouch, bill heaved behind his head, from 4.5 m+ | roll late | backing off |
+| String Him Up! (the Gaff, signature) | bill planted upright, hook drawn back low on his left, body wound after it | roll (a grab: struggle to cut it short) | standing at arm's length |
 | Off My Deck! (Haft Back) | haft gripped short, a look over his shoulder | step away | standing behind him |
 | No Drinking on Deck! (thrust, punish) | the thrust, sooner | don't drink in his sight | healing |
 | Torch the Harbour! (Kindling, lit opener) | bill raised to the sky, rags catching | jump or roll the ring | standing close at the change |
@@ -40,6 +54,7 @@ Firebrand**, sweep then thrust through the flames. Unparryable: the Wheel and Ki
 
 ## Signature moments
 
+- **String Him Up!** (pass 287): the hook takes you, he hoists you up before his face laughing, and flings you.
 - **Cold: the Hook.** The one boss that pulls you in instead of knocking you away; every player remembers the first
   drag.
 - **Lit: Kindling.** At half his strength he raises the bill to the sky, the rags catch, and he drives it into the
@@ -48,7 +63,7 @@ Firebrand**, sweep then thrust through the flames. Unparryable: the Wheel and Ki
 ## Phase two
 
 The bill burns and the fight's rule changes: wherever the burning bill lands, fire stays on the floor and burns
-(`fire` on the hit). The cuts, the Cleave and the Furrow leave fire (Burn the Rigging, Red-Hot Anchor, Keelhaul Ablaze);
+(`fire` on the hit). The cuts, the Cleave and the Boarding Leap leave fire (Burn the Rigging, Red-Hot Anchor, Boarding Ablaze);
 the Firebrand is new. He comes closer and keeps
 coming (approach 0.75, kite 0.05): the court gets smaller every exchange.
 

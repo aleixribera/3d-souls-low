@@ -127,11 +127,15 @@ class Player {
     const A = CONFIG.player.ahead, k = this.state === PS.ROLL ? A.roll : this.state === PS.ATTACK || this.state === PS.JUMP_ATTACK ? A.attack : 0;
     return k && k * Math.min(1, this.stateTime / A.ramp);
   }
+  // (pass 305, js/combat.js blowLean) a blow's lean only stops the closing, it never hops the striker back.
+  leanShoves() { return this.state === PS.ATTACK || this.state === PS.JUMP_ATTACK; }
   // (pass 282) rad of gait phase per m travelled: a step as long as the legs' swing reaches (CONFIG.player.gait), so the
   // feet stay planted at any speed (it was a fixed 2.6 rad/m, the feet skating at a run).
-  static gaitRate(speed) {
-    const G = CONFIG.player.gait, a = Math.min(G.max, G.swing + G.perSpeed * speed);
-    return Math.PI / (2 * G.leg * Math.sin(a));
+  static gaitRate(speed) { return Math.PI / (2 * CONFIG.player.gait.leg * Math.sin(Player.gaitSwing(speed))); }
+  // (pass 305) rad the legs swing at this speed: more with speed, and a run's longer stride on top (CONFIG.player.gait).
+  static gaitSwing(speed) {
+    const C = CONFIG.player, G = C.gait, run = clamp((speed - C.walkSpeed) / (C.run.speed - C.walkSpeed), 0, 1);
+    return Math.min(G.max, G.swing + G.perSpeed * speed + G.runSwing * run);
   }
   savePrev() { this.px = this.x; this.py = this.y; this.pz = this.z; this.pyaw = this.yaw; }
   setState(s) {

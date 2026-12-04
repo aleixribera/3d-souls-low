@@ -182,17 +182,31 @@ Object.assign(Game, {
     let iy = (input.isHeld('up') ? 1 : 0) - (input.isHeld('down') ? 1 : 0), mag = 1;
     if (!ix && !iy) { ix = gamepad.move.x; iy = gamepad.move.y; mag = Math.min(1, Math.hypot(ix, iy)); }
     if (!ix && !iy && typeof touch !== 'undefined') { ix = touch.move.x; iy = touch.move.y; mag = Math.min(1, Math.hypot(ix, iy)); }   // the touch stick (js/touch.js)
-    if (!ix && !iy) return { x: 0, z: 0, has: false };
-    const p = this.player, yaw = this.lock ? Math.atan2(this.lock.x - p.x, this.lock.z - p.z) : this.cam.yaw;
-    const fx = Math.sin(yaw), fz = Math.cos(yaw);
-    const x = fx * iy - fz * ix, z = fz * iy + fx * ix, l = Math.hypot(x, z);
+    if (!ix && !iy) { this.moveHeld = 0; return { x: 0, z: 0, has: false }; }
+    // Up on the stick is up the screen, locked on too (pass 305, Aleix: "a weird camera/movement combo ... makes every
+    // single aspect of the game frustrating"): it went along the player-target line while the lock-on camera stands
+    // `CONFIG.lock.side` rad off it (pass 188), so every press went 30 degrees off where the screen said. The locked view
+    // looks between player and target, so pushing up still closes on him; left and right stay square to the line, so a
+    // held strafe still circles him (review).
+    const p = this.player, c = this.cam, vx = c.look ? c.look.x - c.pos.x : 0, vz = c.look ? c.look.z - c.pos.z : 0;
+    // Unlocked, a held direction keeps the view it was pressed in (pass 305, pass 304's lead: holding right curved the
+    // path 190 degrees in 3 s, as the camera swung behind the new facing and turned "right" with it, a spiral). A new
+    // direction, or turning the view by mouse or stick, takes the view afresh.
+    const held = (ix > 0) - (ix < 0) + 3 * ((iy > 0) - (iy < 0));
+    if (held !== this.moveHeld || this.lookMoved || this.moveYaw === undefined) { this.moveHeld = held; this.moveYaw = c.yaw; }
+    this.lookMoved = false;
+    const yaw = this.lock && Math.hypot(vx, vz) > 0.1 ? Math.atan2(vx, vz) : this.moveYaw;
+    const side = this.lock ? Math.atan2(this.lock.x - p.x, this.lock.z - p.z) : yaw;
+    const fx = Math.sin(yaw), fz = Math.cos(yaw), sx = Math.sin(side), sz = Math.cos(side);
+    const x = fx * iy - sz * ix, z = fz * iy + sx * ix, l = Math.hypot(x, z);
+    if (!(l > 1e-6)) return { x: 0, z: 0, has: false };
     return { x: x / l * mag, z: z / l * mag, has: true };
   },
 
   mouseLook(dx, dy) {
     if (this.mode !== 'play' || this.lock) return;   // no mouse camera while locked on
     const M = CONFIG.mouse, s = settings.sensitivity;
-    this.cam.yaw -= dx * M.yawPerPx * s;
+    this.cam.yaw -= dx * M.yawPerPx * s; if (dx) this.lookMoved = true;
     this.cam.pitch = clamp(this.cam.pitch + dy * M.pitchPerPx * s * (settings.invert ? -1 : 1), M.pitchMin, M.pitchMax);
     this.mouseHold = M.holdTime;
   },
@@ -201,7 +215,7 @@ Object.assign(Game, {
   stickLook(x, y, dt) {
     if (this.mode !== 'play' || this.lock) return;
     const G = CONFIG.gamepad, M = CONFIG.mouse, s = settings.sensitivity / 5;
-    this.cam.yaw -= x * G.lookYaw * s * dt;
+    this.cam.yaw -= x * G.lookYaw * s * dt; if (x) this.lookMoved = true;
     this.cam.pitch = clamp(this.cam.pitch + y * G.lookPitch * s * dt * (settings.invert ? -1 : 1), M.pitchMin, M.pitchMax);
     this.mouseHold = M.holdTime;
   },

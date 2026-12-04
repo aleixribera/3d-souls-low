@@ -56,7 +56,7 @@ class Rig {
     this.weapon = pivot(this.armR, 0, -0.6, 0);
     W.build((geo, mat, x, y, z) => part(this.weapon, geo, mat, x, y, z), this.weaponMat, dark);
     this.warnGlow = makeWarnGlow(); this.weapon.add(this.warnGlow);   // wind-up halo, readable through any fog
-    this.shieldGlow = null; this.tellGlows = null;   // a model with a `shieldTell` or `tells` (js/bodykit.js): the same halo on its shield, claw or foot
+    this.shieldGlow = null; this.tellGlows = null; this.eyeFlare = null;   // a model with a `shieldTell` or `tells` (js/bodykit.js): the same halo on its shield, claw or foot
     if (visual && visual.embers) this.embers = addWeaponEmbers(this.weapon, W);   // section 9b
     if (visual && visual.cloak) part(this.spin, new THREE.BoxGeometry(0.6, 1.15, 0.05), dark, 0, 0.05, -0.19);   // a cloak down the back
     if (offhand) {
@@ -127,7 +127,7 @@ class Rig {
     this.leanFwd = fwd; this.leanYaw = yaw;
     const k = 1 - Math.exp(-W.rate * dt);
     this.leanF += (clamp(acc * W.accel + fwd * W.speed, -W.max, W.max) - this.leanF) * k;
-    this.leanS += (clamp(turn * Math.abs(fwd) * W.turn, -W.max, W.max) - this.leanS) * k;
+    this.leanS += (clamp(-turn * Math.abs(fwd) * W.turn, -W.max, W.max) - this.leanS) * k;   // (pass 305) into the turn: it leaned out
     this.tip.rotation.x += this.leanF; this.tip.rotation.z += this.leanS;
   }
   // Blends between moves (visual only, pass 91): called each frame with the move being drawn (`state`, and `sub`, which
@@ -298,6 +298,8 @@ class Rig {
       const b = g.userData.back; if (b) { b.material.color.setHex(G.color).multiplyScalar(B.dim); b.material.opacity = g === S ? k * B.opacity : 0; }
     }
     this.setGlow(kw);
+    const F = this.eyeFlare;   // (pass 303, bodykit eyes.flare) the eyes flare as the blow gathers
+    if (F) { F.sprite.material.opacity = Math.min(1, F.base * (1 + F.k * k)) * (this.alphaK ?? 1); F.sprite.scale.setScalar(F.s * (1 + 0.6 * F.k * k)); }
   }
   setFlash(k) {
     this.weaponMat.color.copy(this.weaponBase).lerp(HIT_COLOR, clamp(k, 0, 1));

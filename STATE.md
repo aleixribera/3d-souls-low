@@ -3,26 +3,27 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
+- Pass 306 (Story): Corvel's foes as Brann's officers on `wip/pass-306`; held for Aleix's new rules (2-3 types, fights of 1-2).
+- Pass 294 (Bosses): Aldric on `wip/pass-294` (CI red).
 - Story track: S1-S3, S7 met; S4 under way (Gull Rock, then Corvel).
-- S4 done: island, wharf, `why`s (234); floors burn (237); Brann (243); the pirate (246-259); crew (248); Rat's sling;
-  curve (256); entrance, ambush, sail (252); full play (262); darker (263, 276, 284: HUD plates, torch tell; `brightness-check`);
-  foes harder, 4 heals (266, v7.283.0)
+- S4 done: island, wharf, Brann, the pirate, crew, curve, ambush, full play, darker, foes harder (234-266; git log).
 - Corvel pass 2 (270, v7.289.0): shops, well square, stalls, quay+pier; judges met; rest: BACKLOG.
 - Aleix's notes (`docs/story/aleix-play-2026-12-04.md`): 1-6 met (272, v7.291.0; story-curve `CLIMB=1`);
   9, 16, 19 met (274, v7.292.0); 7-8 met (273, v7.293.0: turns, Tab round the screen, edge marks; judges 3/3);
   17 met (279, v7.294.0: level 0 `practise`; bot learns all 9 fight cards, reader 8/8).
-- Note 1 climb back in check with turns (281, v7.295.0): market and Gull Rock pairs harder; `CLIMB=1` and `MASH=1` ok.
 - Notes 12-13 part (283): no gates, ways lit, scenes glide back to the goal's glow, ship scene after each boss
   (`tests/way-finding.cjs`); open: reader 7/13, the squares (`docs/story/way-finding.md`).
-- Notes 18, 10, movement, mashing met (282, judges 3/3, `docs/combat-feel-2026-12-04.md`).
-- Camera 14-15 (278, 1 of 2; camera-walk 0s): Gull Rock ok; rest BACKLOG.
+- Notes 18, 10, movement, mashing (282); movement 2 (305: run pose, brake, banked turns, no strafe spiral, locked up =
+  screen up; judges 3/3, `docs/combat-feel-2026-12-04.md`); counter to the deflected foe (305). Next: foes react.
+- Camera 14-15 (278 met Gull Rock; 304 held on `wip/pass-304` at the cap, unverified: drawn-house camera boxes,
+  3 stairs 7 m, lock glide; Corvel before 194 hidden / 44 cut; next steps in its commit message).
 - S4 left: notes 11-13, 15; Gull Rock dune, landing (BACKLOG); judges; popup.
-- S4b: Brann: 303 on `wip/pass-303`. Bell Warden monk (290).
-  Antlered Hunger redone (288). Big Bertil (261). King's Blade (291, BACKLOG). 9 to go.
-- Bosses judge won: Agathe 297, Ringer 298, Kindling Tree 295, Gemini 300, Ostrey 292, Hollis 293, Oswin 296, Hale+Harrow 299.
+- S4b: Brann 2 (303): giant, Boarding Leap, judge 5/10. Bell Warden monk (290).
+  Antlered Hunger redone (288). Big Bertil (289: helm, key thrust). King's Blade (291, BACKLOG). 9 to go.
+- Bosses judge won: Agathe 297, Ringer 298, Kindling Tree 295, Gemini 300, Ostrey 292, Hollis 293, Oswin 296, Hale+Harrow 299, Bertil 289.
 - Speed (277): P1 pass 1/2, check `perf-bench --only tour --gate` (`docs/speed.md`). PR #15 held: main red, Gull
   Rock's first frame.
-- Rush stopped at R5 (219): waits on S4, R6 after; bug fixes only. Menu stalls (267): `audio.init` (BACKLOG).
+- Rush stopped at R5 (219): waits on S4, R6 after; bug fixes only.
 - Phone (Now 4): awaits Aleix's iPhone.
 
 ## Works
@@ -49,7 +50,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Menus (216, 222, 267): `MENU_SCENES` by id; in-page `Menus:`; `tools/menu-path.cjs`, `menu-frames`, `menu-perf`.
 - Boss Rush (pass 65-73): `calling`, `offerAbilities`, `RUSH`, `CONFIG.endless`, `rushHealth`, `pickHold`
   (`js/lobby-sim.js`); `tests/calling.cjs`, `calling-browser.cjs`, `rush-alone-browser.cjs` (CI smoke since pass 184). Weekly: `tests/weekly.cjs`.
-- Old Story (30-82, off the title 262): Practice, Test Grounds; in-page `Story`, `Church`, `Story road:`.
+- Old Story (30-82, off the title 262): in-page `Story`, `Church`, `Story road:`.
 - Replays (104): `server/replays.cjs`, viewer `js/replay.js` (tailnet door, homelab :3083); `tools/replays.cjs`; `tests/server-replays.cjs`.
 - Abilities and crates (pass 107, v7.162.0): `js/data/crates.js`, `js/progress.js` (save `v` 2), `js/crate-screen.js`;
   `tests/crates.cjs`. Plain commons' touches (pass 109): `js/ability-touch.js`; in-page `plain commons`. Blade commons (pass 112): `js/common-fx.js`; `tests/blade-commons.cjs`, in-page `blade commons`. Guard commons (114, 117): `tests/guard-commons.cjs`, `mirror-shard.cjs`.
@@ -71,10 +72,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Effects off the boss (pass 185): `tools/bloom-check.cjs [bossId]`; in-page `never cover his body`.
 - Body check: `tools/body-check.cjs`, `tests/body-check.cjs`. Camera (227): `CONFIG.camera.clear`,
   in-page `camera keeps`; hurt edge `tools/hurt-frame.cjs`.
-- Touch controls (pass 177): `js/touch.js`; `tools/touch-check.cjs [practice|rush]` (not in CI). Every screen by
-  touch and a pad on the phone (pass 178): `tools/phone-screens.cjs [menus|crate|story|lobby|pad]` (not in CI).
-  Installable shell (pass 179): `js/app-shell.js`, `tools/phone-shell.cjs` (not in CI).
-  Device reports (pass 181): `js/device-report.js`, `server/devices.cjs`, `tools/devices.cjs`; `tests/server-devices.cjs`, `tools/device-report-check.cjs` (not in CI).
+- Phone (177-181, none in CI): `tools/touch-check.cjs`, `phone-screens.cjs`, `phone-shell.cjs`, `device-report-check.cjs`;
+  `tests/server-devices.cjs`.
 - Controls panel and FPS counter (pass 183): `CONFIG.hud.controlsTipsFights`, `settings.fpsCounter`; in-page
   `controls panel`; `tools/controls-panel-check.cjs` (not in CI).
 - Fighting stance (pass 182): `ANIM_SETTINGS.stance`, `stancePose` (`js/player-pose.js`), player `poseScale`; in-page
@@ -82,7 +81,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Broken
 
-- CI green (281 fixed 291-293's red: a stale alley ambush test; reconnect-browser's slow socket close). v7.291-293 never published; v7.295.0 carries them.
+- CI RED (302, 22:39): original-names (`bell-warden.js:25`), reconnect-browser, in-page Oswin, Saltgrave twins (passes 290, 299).
+- Release (302, 1 of 2): v7.297.0 went live 1.5 min after CI (image staged in parallel, homelab 1-min poll). Check: a version-only release live <5 min once main is green (`docs/container-updates.md`).
 - Not in CI: `lobby-polish-browser` (flaky), `experience-browser` (320x568). Flaky once: `revive` (164). Both Rush smoke flakes hardened (271).
 
 ## Needs Aleix

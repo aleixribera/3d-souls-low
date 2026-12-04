@@ -202,20 +202,49 @@ function rootPose(r, kind, t) {
   r.armR.rotation.set(-1.45 + 0.35 * (1 - jab) * calm, 0, 0.1); r.weapon.rotation.set(1.5, 0, 0); r.armL.rotation.set(0.3, 0, 0.25);
 }
 // The gait (pass 282, Aleix: "the player walk is exactly the same as when the game was just boxes"): the legs swing as
-// far as the speed asks (CONFIG.player.gait) on a phase that keeps the feet planted (Player.gaitRate); the hips dip as the
-// legs part and counter-turn against them; at a run (past walking pace, CONFIG.player.run) the knees drive higher, the
-// hips dip deeper and the body leans into it. Drawing only.
-function playerGait(r, p) {
+// far as the speed asks (Player.gaitSwing) on a phase that keeps the feet planted (Player.gaitRate); the hips dip as the
+// legs part and counter-turn against them. At a run (past walking pace, CONFIG.player.run; pass 305, its judges: "the run
+// reads only a little faster than the walk") the stride lengthens, the knees drive, the chest pitches forward, the free arm
+// pumps and the body lifts off each push. A turn banks into the curve and the head looks into it first (pass 305: "the
+// turn has no visible lean"). Drawing only: its smoothing lives on the rig.
+function playerGait(r, p, dt, yaw) {
   const C = CONFIG.player, G = C.gait, sp = Math.hypot(p.vx, p.vz), ph = p.walkPhase, s = Math.sin(ph);
-  const a = Math.min(G.max, G.swing + G.perSpeed * sp) * clamp(sp / 0.6, 0, 1);
+  const a = Player.gaitSwing(sp) * clamp(sp / 0.6, 0, 1);
   const run = clamp((sp - C.walkSpeed) / (C.run.speed - C.walkSpeed), 0, 1), on = clamp(sp / 2, 0, 1);
   r.walk(ph, a);
-  const lift = Math.sin(ph - 1.2) * a * 1.3 * run;
-  r.kneeL.rotation.x += Math.max(0, lift); r.kneeR.rotation.x += Math.max(0, -lift);
-  r.spin.position.y -= (0.02 + 0.035 * run) * Math.abs(s) * on;
-  r.spin.rotation.y += s * (0.07 + 0.06 * run) * on;
-  r.tip.rotation.x += 0.2 * run;
-  r.armR.rotation.x += 0.75 * run; r.armR.rotation.z -= 0.25 * run;   // the blade trails behind at a run
+  const lift = Math.sin(ph - 1.2) * a * 1.5 * run;
+  r.kneeL.rotation.x += Math.max(0, lift) + 0.25 * run; r.kneeR.rotation.x += Math.max(0, -lift) + 0.25 * run;
+  r.spin.position.y += (-0.02 * Math.abs(s) + run * (0.11 * Math.abs(Math.cos(ph)) - 0.08)) * on;   // a run lifts off each push
+  r.spin.rotation.y += s * (0.07 + 0.16 * run) * on;
+  r.tip.rotation.x += G.runLean * run;
+  r.head.rotation.x -= 0.6 * G.runLean * run;   // eyes kept ahead
+  r.armL.rotation.x -= s * 1.3 * run; r.armL.rotation.z += 0.08 * run;   // the free arm pumps
+  r.armR.rotation.x += (0.75 + 0.35 * s) * run; r.armR.rotation.z -= 0.12 * run;   // the blade trails behind at a run, swinging with the stride
+  // the turn: bank into the curve, the head leading
+  const turn = r.gaitYaw == null || !(dt > 0) ? 0 : angDiff(yaw, r.gaitYaw) / dt;
+  r.gaitYaw = yaw;
+  // (yaw grows turning left; +z on the tip tilts the figure to its right, so the bank into the curve is the negative)
+  const k = 1 - Math.exp(-12 * Math.min(dt || 0, 0.1)), want = clamp(-turn * sp * G.bank, -G.bankMax, G.bankMax);
+  r.gaitBank = (r.gaitBank || 0) + (want - (r.gaitBank || 0)) * k;
+  r.tip.rotation.z += r.gaitBank; r.head.rotation.y -= clamp(r.gaitBank * 1.6, -0.5, 0.5); r.spin.rotation.y -= r.gaitBank * 0.5;
+}
+// A stop and a start (pass 305, its judges: "the stop settles straight into idle, with no braking step"): letting go at
+// pace plants the lead foot ahead, the hips sink and the chest rocks back, deeper from a run; setting off from still
+// sinks a little and leans into a push off the back foot. `t` s into the stop or the start; drawing only.
+function gaitEnv(t, peak, len) { return t <= 0 || t >= len ? 0 : t < peak ? EASE.outCubic(t / peak) : (1 - (t - peak) / (len - peak)) ** 2; }
+function brakePose(r, t, from) {
+  const S = CONFIG.player.gait.brake, m = clamp(from / CONFIG.player.run.speed, 0, 1), k = gaitEnv(t, S.peak, S.time) * m;
+  if (!(k > 0.001)) return;
+  r.legL.rotation.x -= 0.6 * k; r.kneeL.rotation.x += 0.2 * k;
+  r.legR.rotation.x += 0.35 * k; r.kneeR.rotation.x += 0.55 * k;
+  r.crouch(0.12 * k); r.lean(-0.3 * k);
+  r.armL.rotation.x -= 0.5 * k; r.armL.rotation.z += 0.2 * k;
+}
+function pushPose(r, t) {
+  const S = CONFIG.player.gait.push, k = gaitEnv(t, S.peak, S.time);
+  if (!(k > 0.001)) return;
+  r.crouch(0.07 * k); r.lean(0.22 * k);
+  r.legR.rotation.x += 0.4 * k; r.kneeR.rotation.x += 0.2 * k;
 }
 Player.prototype.pose = function (tt, ctx) {
   const r = this.rig, C = CONFIG.player;
@@ -226,12 +255,22 @@ Player.prototype.pose = function (tt, ctx) {
   if ((gone && own) !== !!r.vanishHid) { r.vanishHid = gone && own; r.root.visible = !r.vanishHid; }
   if (r.vanishHid) r.shadow.visible = false;
   else if (gone) r.setOpacity(VIS.abilityFx.guard.faint);
+  if (this.state !== r.gaitWas) {   // a stop or a start (brakePose, pushPose): from the speed last drawn
+    if (this.state === PS.IDLE) r.gaitFrom = r.gaitWas === PS.WALK ? r.gaitSp : 0;
+    if (this.state === PS.WALK) r.gaitStart = r.gaitWas === PS.IDLE && r.gaitSp < 1.5;
+    if (this.state !== PS.WALK) { r.gaitYaw = null; r.gaitBank = 0; }   // a turn is measured within one walk (review)
+    r.gaitWas = this.state;
+  }
+  r.gaitSp = Math.hypot(this.vx, this.vz);
   switch (this.state) {
     case PS.IDLE:
       if (this.root > 0 && this.rootKind) { rootPose(r, this.rootKind, this.rootT); break; }   // Sparrow Flurry's thrusts, Quick Draw's stance
       r.spin.scale.y = 1 + Math.sin(ctx.t * 1.6) * 0.012; restPose(r, 1); r.weightLean(this.vx, this.vz, ctx.yaw, ctx.dt);
-      stancePose(this, r, ctx.dt, true); break;
-    case PS.WALK: playerGait(r, this); restPose(r, 1); r.weightLean(this.vx, this.vz, ctx.yaw, ctx.dt); stancePose(this, r, ctx.dt, false); break;
+      stancePose(this, r, ctx.dt, true); brakePose(r, this.stateTime, r.gaitFrom); break;
+    case PS.WALK:
+      playerGait(r, this, ctx.dt, ctx.yaw); restPose(r, 1); r.weightLean(this.vx, this.vz, ctx.yaw, ctx.dt); stancePose(this, r, ctx.dt, false);
+      if (r.gaitStart) pushPose(r, this.stateTime);
+      break;
     case PS.JUMP: case PS.FALL:
       r.legL.rotation.x = -0.5; r.legR.rotation.x = 0.3; r.kneeL.rotation.x = 0.9; r.kneeR.rotation.x = 0.5; r.armL.rotation.x = -0.9; r.armR.rotation.x = -0.9; break;
     case PS.ROLL: dashPose(r, tt, C.rollTime); break;   // the dash: a long, low, leaning lunge, blade trailing

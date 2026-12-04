@@ -6,6 +6,7 @@
 // may change; the look lives in BOSS_FX. Regenerate the snapshot only for a deliberate change to how he fights:
 // SNAPSHOT=1 node tests/bertil-reskin.cjs. Pass 261 changed by hand in the snapshot: his model (bigBertil), his body's room (bodyRadius 1.4: his belly, so you stand beside him, not in him), his drawn width (bulk 1.2 to 1, the
 // card's) and the grip's lift (the cage hand lifts you to his face, 5 m up: GRIP.at).
+// Pass 289 (the boss rework) added his own thrust, giantKeyhole (Through the Keyhole), to both phases.
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const root = path.join(__dirname, '..');

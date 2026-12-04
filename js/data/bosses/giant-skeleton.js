@@ -22,35 +22,40 @@
 // raised high and driven into the floor (the lamp lit); crouched on his haunches, the hand stretched back (the big
 // catch); the key held straight out to his right, coiled left (the turnkey); stamping forward, boot over boot (lockstep).
 
-// ---- his figure: the world card's gaoler (docs/story/world/03-bertil.png), built in Blender ---------------------------------
-// tools/blender/giant.py, packed as js/baked/giant.js (pass 261, PLAN S4b): one piece per bone. A big round head and a small
-// proud smile under a navy peaked cap with a gold badge, a barrel of a body in a sky-blue tunic, a brown belt with a gold
-// buckle, navy shorts, big black boots; a giant iron key in his right fist (his club) and on his open left palm a black
-// birdcage with two of his prisoners in stripes inside. His posture holds the cage out before him, palm up, as the card does.
+// ---- his figure: built in Blender (tools/blender/giant.py, packed as js/baked/giant.js; pass 289's rework) ---------------
+// A hunched prison giant: a ragged navy greatcoat, the shoulders a hump of coat and leather mantle risen above his head,
+// the head sunk forward in a dented, rusted bucket helm with two eye slits and a child's smile painted across it, a tiny
+// navy gaoler's cap perched on top. Pallid forearms locked in his own manacles, a brass padlock for a buckle, a ring of
+// keys and an iron lantern at his hips, iron-shod boots, a shackle and chain on one ankle. His right fist round a giant
+// rusted key (a spiked bow, a toothed bit like a jaw); on his left palm a rusted gibbet cage of thin prisoners in stripes.
+// Lit (his second phase's `reveal`): his eye slits, the cap's badge and the lantern burn lamp-yellow.
 {
   const flat = (tint, decay = 0) => ({ tex: 'abbeyLinen', tint, decay });
   const bonesOf = {
-    head: ['skin', 'eye', 'dark', 'navy', 'visor', 'gold', 'lamp'], neck: ['skin'],
-    chest: ['tunic', 'gold'], spin: ['tunic', 'belt', 'gold', 'navy'],
-    armL: ['tunic'], armR: ['tunic'], elbowL: ['tunic', 'skin', 'iron', 'stripeW', 'stripeB'], elbowR: ['tunic', 'skin'],
-    legL: ['navy'], legR: ['navy'], kneeL: ['skin', 'boots'], kneeR: ['skin', 'boots'],
-    weapon: ['key'],
+    head: ['helm', 'iron', 'dark', 'paint', 'navy', 'brass', 'lamp'], neck: ['skin'],
+    chest: ['coat', 'leather', 'brass', 'iron'], spin: ['coat', 'leather', 'brass', 'iron', 'dark', 'lamp', 'navy'],
+    armL: ['coat'], armR: ['coat', 'iron'], elbowL: ['skin', 'iron', 'brass', 'stripeW', 'stripeB'], elbowR: ['skin', 'iron'],
+    legL: ['navy'], legR: ['navy'], kneeL: ['leather', 'boots', 'iron'], kneeR: ['leather', 'boots', 'iron'],
+    weapon: ['key', 'iron', 'brass'],
   };
   MODEL_DEFS.bigBertil = {
     extends: 'hollowBase', faction: 'hookRock', budget: 'boss', fit: 1, limbSides: 8, rim: 0.3,
     proportions: { shoulderX: 0.48, torsoW: 0.4, torsoD: 0.36, armR: 0.12, legR: 0.12, headR: 0.26, handR: 0.1, footLen: 0.4 },
-    // upright, the cage held out before him on his open left palm (the card's), kept there as he walks (`holdArmL`); his
-    // right forearm raised, the key standing up before his shoulder (the key poses unbend it: see below)
-    posture: { chest: [0.04, 0, 0], neck: [0.04, 0, 0], head: [0.1, 0, 0], armL: [-0.1, 0, 0.38], elbowL: [-1.1, 0, 0], elbowR: [-1.1, 0, 0] },
+    // hunched (pass 289): his chest bowed, the helm low and pushed at you; the cage held out on his open left palm (`holdArmL`);
+    // the right forearm raised, the key standing up before his shoulder (the key poses unbend it: see below)
+    posture: { chest: [0.12, 0, 0], neck: [0.06, 0, 0], head: [-0.04, 0, 0], armL: [-0.1, 0, 0.38], elbowL: [-1.1, 0, 0], elbowR: [-1.1, 0, 0] },
     holdArmL: true,
     materials: {
-      skin: { tex: 'abbeyLinen', tint: 0xffd2b4, decay: 0 }, eye: flat(0xffffff), dark: { tex: 'ashSoot', tint: 0x140c0c, decay: 0 },
-      tunic: flat(0x6c9cf0), navy: { tex: 'abbeyLinen', tint: 0x23307a, decay: 0.05 }, visor: { tex: 'ashSoot', tint: 0x14141a, decay: 0 },
-      gold: { tex: 'wornGilt', tint: 0xffd050, decay: 0, rim: 0.5 }, belt: { tex: 'crackedLeather', tint: 0x4a2414, decay: 0.1 },
-      boots: { tex: 'ashSoot', tint: 0x1a1818, decay: 0 },
-      key: { tex: 'ashSoot', tint: 0x3c4049, decay: 0, rim: 0.2 },   // his club: matte dark iron (pass 261's judges: steel went cream in the warm light and read as a bone club)
-      iron: { tex: 'dentedSteel', tint: 0x7a808e, decay: 0, rim: 0.5 }, stripeW: flat(0xf4f2ea), stripeB: { tex: 'ashSoot', tint: 0x15151a, decay: 0 },
-      lamp: { glow: 0xffd860 },   // the cap's badge lit as Hook Rock's lighthouse (his second phase's `reveal`)
+      skin: { tex: 'paleSkin', tint: 0xe6d6c0, decay: 0.1 }, dark: { glow: 0xff6a28 },   // his eye slits and the lantern's banked fire: embers you see from across the yard
+      helm: { tex: 'rustedIron', tint: 0xb8743c, decay: 0.2, rim: 0.4 },   // the rusted bucket helm: a bold warm orange, not mud
+      paint: flat(0xf6f2e0),                                               // the whitewash smile
+      coat: { tex: 'ashSoot', tint: 0x3a50c0, decay: 0.1, rim: 0.4 }, navy: { tex: 'ashSoot', tint: 0x202a70, decay: 0.05 },   // a dark texture: in cel a tint sets hue only
+      leather: { tex: 'crackedLeather', tint: 0x4a2010, decay: 0.2 }, boots: { tex: 'ashSoot', tint: 0x1a1412, decay: 0 },
+      brass: { tex: 'wornGilt', tint: 0xffc840, decay: 0.1, rim: 0.5 },
+      key: { tex: 'rustedIron', tint: 0x7a5a48, decay: 0.2, rim: 0.3 },     // his club: dark rusted iron, its bit the tell
+      iron: { tex: 'ashSoot', tint: 0x2a2e36, decay: 0, rim: 0.4 },
+      stripeW: flat(0xf4f2ea), stripeB: { tex: 'ashSoot', tint: 0x15151a, decay: 0 },
+      lamp: { glow: 0xffd860 },   // his eye slits, the cap's badge and the lantern lit (his second phase's `reveal`)
     },
     body: { torso: null, pelvis: null, arms: null, legs: null, head: null, neck: null, hands: null, feet: null },
     bones: {},   // no loincloths (the base's loin bones)
@@ -58,7 +63,7 @@
       ...(bone === 'weapon' ? { weapon: true } : {}) }))),
     weapon: null,            // the key is part of the figure (the `weapon: true` piece above)
     weaponRest: 0.5,
-    hidden: ['lamp'],        // the lit badge: shown by his second phase's `reveal`
+    hidden: ['lamp'],        // the lit eyes, badge and lantern: shown by his second phase's `reveal`
     // Where a blow that is not the key's shows its wind-up glow (a hit's `tell`): the cage hand, and each boot.
     tells: { claw: { bone: 'elbowL', at: [0, -0.36, 0.3], size: 0.6 }, footL: { bone: 'kneeL', at: [0, -0.4, 0.08], size: 0.5 }, footR: { bone: 'kneeR', at: [0, -0.4, 0.08], size: 0.5 } },
     edgeTell: { slot: 'key', size: 0.5, along: 0.88 },   // the key's wind-ups glow on its bit, not over his hand and body
@@ -174,6 +179,20 @@
       { windup: { ...clawUp, spin: [0, 0.2, 0] }, strike: raked, follow: followOn({ ...clawUp, spin: [0, 0.2, 0] }, raked) },
       { windup: clubHigh, strike: slammed, follow: slamLanded, via: { windup: loadUp, active: clubDown, follow: sinkOn } }] };
 
+  // Through the Keyhole (pass 289): his own thrust. He turns his right side away, the key drawn back low at his hip and
+  // aimed at you down its shaft, his helm low over it; he holds it, creeping on, then drives it straight through you
+  // and turns it, as in a lock.
+  const keyDrawn = { crouch: 0.3, lean: 0.15, legL: [-0.55, 0, 0], kneeL: [0.35, 0, 0], legR: [0.45, 0, 0], spin: [0, -0.75, 0], chest: [0.1, -0.3, 0], neck: [0, 0.4, 0], head: [0.05, 0.45, 0],
+    armR: [0.55, 0, -0.35], elbowR: [-1.3, 0, 0], weapon: [1.0, 0, 0], armL: [-0.7, 0, 0.5], elbowL: [-0.3, 0, 0] };
+  const thrust = { crouch: 0.32, lean: 0.4, legL: [-0.8, 0, 0], kneeL: [0.45, 0, 0], legR: [0.55, 0, 0], spin: [0, 0.35, 0], chest: [0.25, 0.2, 0], neck: [0, -0.15, 0], head: [-0.1, -0.2, 0],
+    armR: [-1.45, 0, 0.1], elbowR: [0.3, 0, 0], weapon: [0.15, 0, 0], armL: [0.3, 0, 0.6], elbowL: [-0.3, 0, 0] };
+  const turned = { ...thrust, crouch: 0.36, spin: [0, 0.45, 0], armR: [-1.4, 0.6, 0.15], weapon: [0.15, 0, 0.5] };   // the key turned in the lock
+  ATTACK_POSES.giantKeyhole = { ease: { windup: 'inOutSine', active: 'outExpo', follow: 'outQuad', recovery: 'inOutCubic' }, lag: { weapon: 0.05 },
+    hits: [{ windup: keyDrawn, strike: thrust, follow: turned, via: {
+      windup: [{ t: 0.5, rel: true, crouch: 0.05, spin: [0, -0.15, 0], head: [0.1, 0, 0] }],
+      active: [{ t: 0.4, rel: true, lean: 0.06, spin: [0, 0.15, 0], chest: [0.08, 0.1, 0] }],
+    } }] };
+
   // ---- gathered (second phase) ----
   // The Gathering (the phase opener): both hands raised high over its skull; driven down into the floor before it, and the
   // pit's dead come up round it.
@@ -284,6 +303,12 @@
   const takingPunish = { ...JSON.parse(JSON.stringify(taking)), id: 'giantTakingPunish', when: 'healing', chance: 3,
     hits: [{ startup: 1.0, active: 0.16, follow: 2.4, tell: 'claw', seize: GRIP }], tracking: { rate: 2.4, commit: 0.7 }, range: 4.5 };
 
+  // Through the Keyhole (pass 289): the key drawn back low and aimed at you; held, creeping on; driven straight through.
+  // Parry it, or roll through it late: the delay punishes an early roll.
+  const keyhole = { id: 'giantKeyhole', name: 'Through the Keyhole', anim: 'thrust', pose: 'giantKeyhole', tracking: { rate: 1.6, commit: 0.75 }, markers: glint(0), chance: 0.5,
+    hits: [{ startup: 1.55, active: 0.14, follow: 0.5, hold: { at: 0.7, time: [0.35, 0.9], chance: 0.6, creep: 0.3 } }], recovery: 1.4,
+    damage: 34, heavy: true, poise: 70, knock: 9, lunge: 2.2, range: 5.0, box: { w: 1.8, h: 2.0, d: 5.4, fwd: 3.0, y: 1.4 } };
+
   // ---- lit: the lamp on his cap, the lighthouse's -------------------------------------------------------------------------------
   // The Gathering (the phase opener): both hands high, then driven into the floor; the dead come up all round it (roll it,
   // or be out of reach). It cannot be hurt through it (as every boss's change).
@@ -310,21 +335,21 @@
 
   const GIANT = {
     id: 'giant', model: 'bigBertil', name: 'Big Bertil, the Gaoler',
-    description: "The navy's gaoler on Hook Rock, a gentle giant, proud of every prisoner in the cage on his hand. His open hand collects the living: roll away from it, and if it closes on you, strike or roll again and again to wriggle free. His key swing and cage swipe can be parried, his lock-down and stomp only rolled. At half his strength he lights the lighthouse lamp and comes for the ones who got away.",
+    description: "The navy's gaoler on Hook Rock, a hunched giant in a rusted helm with a child's smile painted on it, proud of every prisoner in the cage on his hand. His open hand collects the living: roll away from it, and if it closes on you, strike or roll again and again to wriggle free. His key swing and cage swipe can be parried, his lock-down and stomp only rolled. At half his strength he lights the lighthouse lamp and comes for the ones who got away.",
     scale: 2.3, bulk: 1, radius: 0.95, bodyRadius: 1.4, color: 0xb9b3a0, weapon: 'club', idle: 'sway',
     visual: { skin: 0xcfc8b2, bareArms: true, roughness: 0.75, rim: 0.8 },   // bone
     hp: 1920, poise: 220, speed: 1.4, turnRate: 2.2, trackRate: 0.8, approach: 0.5, kite: 0.1,
     cooldown: [1.39, 2.62], flinchTime: 0, staggerTime: 1.5, parriedTime: 2.0,
     defaultPhases: ['gaol', 'gathered'],
     phases: {
-      gaol: { hp: 1920, attacks: ['sweep', 'stomp', 'giantClaw', 'giantSlam', 'giantTaking', 'giantClubClaw', 'giantClawTaking', 'giantTakingPunish'] },
+      gaol: { hp: 1920, attacks: ['sweep', 'stomp', 'giantClaw', 'giantSlam', 'giantTaking', 'giantClubClaw', 'giantClawTaking', 'giantKeyhole', 'giantTakingPunish'] },
       // At half his strength he drives both hands into the floor and the badge on his cap lights as the lighthouse's lamp.
       gathered: { at: 0.5, name: 'Big Bertil, Lamp Lit', opener: 'giantGathering', reveal: ['lamp'],
         revealBurst: { color: 0xffd860, count: 44, speed: 6 },
         cooldown: [1.15, 2.2], approach: 0.7, speed: 1.7, trackRate: 1.1,
-        attacks: ['giantGathering', 'sweep', 'stomp', 'giantClaw', 'giantSlam', 'giantTaking', 'giantClubClaw', 'giantClawTaking', 'giantReach', 'giantWheel', 'giantPitStomps', 'giantTakingPunish'] },
+        attacks: ['giantGathering', 'sweep', 'stomp', 'giantClaw', 'giantSlam', 'giantTaking', 'giantClubClaw', 'giantClawTaking', 'giantReach', 'giantWheel', 'giantPitStomps', 'giantKeyhole', 'giantTakingPunish'] },
     },
-    attacks: [sweep, stomp, claw, slam, taking, clubClaw, clawTaking, takingPunish, gathering, reach, wheel, pitStomps],
+    attacks: [sweep, stomp, claw, slam, taking, clubClaw, clawTaking, keyhole, takingPunish, gathering, reach, wheel, pitStomps],
   };
   ENEMY_DEFS.push(GIANT); ENEMY_BY_ID[GIANT.id] = GIANT;
 }

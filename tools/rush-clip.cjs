@@ -207,8 +207,15 @@ const out = path.resolve(process.argv[2] || 'docs/scorecard/now/rush-clip.mp4'),
       fs.writeFileSync(process.env.PROBE, JSON.stringify(P, null, 1)); console.log('probe', JSON.stringify(P));
     }
     const video = page.video(); await context.close();
-    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', from.toFixed(2), '-i', await video.path(), '-t', String(seconds), '-an', '-c:v', 'libx264',
-      '-pix_fmt', 'yuv420p', '-crf', '28', '-preset', 'slow', '-movflags', '+faststart', out]);
+    try {
+      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', from.toFixed(2), '-i', await video.path(), '-t', String(seconds), '-an', '-c:v', 'libx264',
+        '-pix_fmt', 'yuv420p', '-crf', '28', '-preset', 'slow', '-movflags', '+faststart', out]);
+    } catch (err) {   // (pass 303) an ffmpeg with no H.264 (the Fedora laptop's): keep the raw film and the cut, to encode elsewhere
+      if (!/libx264|Unknown encoder/.test(String(err.stderr || err.message))) throw err;
+      const raw = out.replace(/\.mp4$/, '.webm'); fs.copyFileSync(await video.path(), raw);
+      console.log('no libx264 here: encode with', `ffmpeg -ss ${from.toFixed(2)} -i ${raw} -t ${seconds} -an -c:v libx264 -pix_fmt yuv420p -crf 28 ${out}`);
+      process.exitCode = errors.length ? 1 : 0; return;
+    }
     if (process.env.PROBE) {   // (pass 227) the picture itself: frames whose middle third (of width and height) reads washed red
       const raw = execFileSync('ffmpeg', ['-loglevel', 'error', '-i', out, '-vf', 'fps=15,crop=iw/3:ih/3,scale=32:18', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: 1 << 28 });
       const n = 32 * 18 * 3, frames = Math.floor(raw.length / n); let red = 0, worst = 0;

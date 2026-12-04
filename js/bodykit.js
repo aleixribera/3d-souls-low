@@ -1643,6 +1643,7 @@ const KIT = (() => {
       if (!M.parts.some(o => o.weapon)) bad('grip needs a weapon built into the figure (weapon: true parts).');
       if (!(M.posture && M.posture.elbowR && M.posture.elbowL)) bad('grip needs posture.elbowR and posture.elbowL (Rig.holdHaft turns the forearms from them every frame).');
     }
+    if (M.eyes && 'flare' in M.eyes && !(typeof M.eyes.flare === 'number' && M.eyes.flare > 0 && M.eyes.flare <= 3 && (M.eyes.halo ?? 0.45) > 0)) bad('eyes.flare (how much their halo grows in a wind-up) must be a number above 0, up to 3, on eyes with a halo.');   // pass 303
     if (M.eyes && 'halo' in M.eyes && !(typeof M.eyes.halo === 'number' && M.eyes.halo >= 0 && M.eyes.halo <= 1)) bad('eyes.halo (the glow round the eyes) must be an opacity from 0 to 1.');
     if ('guardArm' in M && !(M.guardArm && typeof M.guardArm === 'object' && Object.keys(M.guardArm).length > 0 && Object.entries(M.guardArm).every(([b, v]) => ['armL', 'elbowL'].includes(b) && Array.isArray(v) && v.length === 3 && v.every(x => typeof x === 'number' && Math.abs(x) <= Math.PI)))) bad('guardArm sets armL and/or elbowL to [x, y, z] (rad) while the shield is up.');   // (pass 55)
     if ('tells' in M && !(M.tells && typeof M.tells === 'object' && Object.entries(M.tells).every(([n, T]) => n !== 'shield' && T && known(T.bone) && Array.isArray(T.at) && T.at.length === 3 && T.at.every(Number.isFinite) && (!('size' in T) || (typeof T.size === 'number' && T.size >= 0.2 && T.size <= 2))))) bad('tells is { <name>: { bone, at: [x, y, z], size? (0.2 to 2) } }: where on which bone a hit with `tell: <name>` shows its wind-up halo, and how big against the usual (a shield is shieldTell).');   // (pass 72; size pass 77)
@@ -1736,6 +1737,7 @@ const KIT = (() => {
       if (mark >= 0) { mesh.visible = false; const L = rig.markMeshes || (rig.markMeshes = M.marks.map(() => [])); L[mark].push(mesh); }
     }
     // Eyes: tiny emissive points plus a faint halo that reads through fog.
+    rig.eyeFlare = null;
     if (M.eyes) {
       const E = M.eyes, em = mats.eye, eg = built.eyeGeo || (built.eyeGeo = sphere(E.size, 5, 3));   // one per model, freed with it
       eg.userData.shared = true;
@@ -1744,6 +1746,7 @@ const KIT = (() => {
       if (ho > 0) {
         const halo = glowSprite(E.color, 1.2, 0.22, ho, 0.6); halo.position.set(0, E.at[1], E.at[2] + 0.02); rig.head.add(halo);
         rig.glows.push({ mat: halo.material, base: ho });
+        if (E.flare) rig.eyeFlare = { sprite: halo, base: ho, k: E.flare, s: halo.scale.x };   // (pass 303, opt-in) the halo flares in his wind-ups (Rig.setWarning)
       }
     }
     if (M.embers) rig.embers = addWeaponEmbers(rig.weapon, M.embers);   // glow at the weapon head / along its edge

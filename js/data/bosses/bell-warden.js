@@ -22,7 +22,7 @@
 // chest's heading (pitch 0 level ahead, -1.57 straight up, positive dips the bell; yaw + to his left).
 
 // ---- his figure: built in Blender (tools/blender/bellwarden.py), one piece per bone ------------------------------------------
-// Pass 290 (the boss rework, Aleix: "scary like the old elden ring bosses"): the Hushfall bronze monk. A temple statue of a
+// Pass 290 (the boss rework, Aleix: scary like the old dark-fantasy bosses): the Hushfall bronze monk. A temple statue of a
 // monk cast in verdigris bronze that walks: a small bald head sunk in a hump of shoulders, hollow sockets with cold lights,
 // lips stapled shut; a saffron kasaya over his left shoulder, the right arm bare and roped, a mala of dark beads; on his
 // back a timber frame with the great bell hung above his head, wrapped silent (`muffle`) and hung with prayer strips. His

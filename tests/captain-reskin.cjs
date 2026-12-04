@@ -5,6 +5,7 @@
 // hitboxes, damage, reach, tracking, pulls, fires, phases. Only the names may change here; the look lives in BOSS_FX.
 // Regenerate the snapshot only for a deliberate change to how he fights: SNAPSHOT=1 node tests/captain-reskin.cjs. Pass 242
 // changed only his size, by hand in the snapshot: the world card's model (scale 1.45 to 1.6, bulk 1.25 to 1, bodyRadius 0.9).
+// Pass 303: a hunched giant (scale 1.6 to 2.25, bodyRadius 1.05); the Keelhaul gave way to the Boarding Leap (regenerated).
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const root = path.join(__dirname, '..');
@@ -41,9 +42,9 @@ assert.equal(F.element, 'harbour', 'cold, he fights with the harbour\'s water');
 assert.equal(F.phases.lit, 'fire', 'lit, with fire');
 assert.ok(F.attacks.captainHook.rope, 'the hook hauls you in on a rope');
 assert.equal(F.attacks.captainOverhead.impact, 'splash', 'the anchor drops into a splash');
-assert.equal(F.attacks.captainFurrow.impact, 'splash', 'the keelhaul throws up the sea along its line');
+assert.equal(F.attacks.captainBoard.impact, 'splash', 'the boarding leap throws up the sea where he lands');
 for (const id of ['captainThrust', 'captainThrustPunish', 'captainCombo', 'captainWheel', 'captainHaftBack'])
   assert.ok(F.attacks[id] && F.attacks[id].burst > 0, `${id}: its blows throw the sea where they land`);
-for (const id of ['captainKindling', 'captainFirebrand', 'captainOverheadLit', 'captainComboLit', 'captainFurrowLit'])
+for (const id of ['captainKindling', 'captainFirebrand', 'captainOverheadLit', 'captainComboLit', 'captainBoardLit'])
   assert.ok((F.attacks[id] && F.attacks[id].element) === 'fire' || F.phases.lit === 'fire', `${id} burns`);
 console.log(`captain re-skin: ${C.attacks.length} attacks play as before, renamed and re-dressed`);

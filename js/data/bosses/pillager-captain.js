@@ -13,8 +13,8 @@
 //
 // Every wind-up is his own. The haft levelled low at the hip, drawn back (the thrust); the bill raised high over his right
 // shoulder (three cuts); the bill heaved up behind his head, his back arched (the cleave); the bill laid out low on his
-// right, the hook turned toward you (the hook); wound right round, his back half to you (the reaping wheel); crouched, the
-// blade dragged behind him along the floor (the furrow); the haft gripped short, a look back over his shoulder (haft
+// right, the hook turned toward you (the hook); wound right round, his back half to you (the reaping wheel); sunk in a deep
+// crouch, the bill heaved behind his head (the boarding leap); the haft gripped short, a look back over his shoulder (haft
 // back). Lit: the bill raised to the sky and the wrap catching (kindling); the bill swung back low on his right, burning
 // (the firebrand). He holds the haft in his fist and hook (the model's `grip`, Rig.holdHaft): each key pose says where it
 // points, `haft: [pitch, yaw, roll]` in his chest's heading (pitch 0 level ahead, -1.57 straight up, positive dips the
@@ -32,9 +32,13 @@
 // Corvel crew (Bright and Bold).
 {
   const MATS = {
-    coat: { tex: 'abbeyLinen', tint: 0xd8402a, decay: 0 },
-    skin: { tex: 'paleSkin', tint: 0xe09a70, decay: 0.15 },
-    eye: { tex: 'archerCanvas', tint: 0xffffff, decay: 0 },
+    coat: { tex: 'archerCanvas', tint: 0xff2a1c, decay: 0.3 },   // (pass 303) oxblood (a texture's tint is its hue only: the darker cloth gives the value), so the brass, iron and edge separate from it
+    skin: { tex: 'paleSkin', tint: 0xa87a62, decay: 0.3 },     // weathered, ash in it
+    eye: { glow: 0xff7a1a },                                    // two embers deep under the brow
+    teeth: { tex: 'archerCanvas', tint: 0xd8c27a, decay: 0.3 },
+    iron: { tex: 'wardenPlate', tint: 0x9aa0aa, decay: 0.3, steel: true },   // the cuirass, pauldron, bracer and buckle: black iron
+    mantle: { tex: 'ashSoot', tint: 0x201a1a, decay: 0.2 },
+    star: { tex: 'wornGilt', tint: 0xffd060, decay: 0, rim: 0.6 },          // Corvel's star, lashed under the bill's head
     dark: { tex: 'ashSoot', tint: 0x1a100c, decay: 0.2 },
     beard: { tex: 'ashSoot', tint: 0x16100c, decay: 0.2 },
     hat: { tex: 'ashSoot', tint: 0x1c2029, decay: 0 },
@@ -53,35 +57,38 @@
     burn: { glow: 0xff6a20 },
   };
   MODEL_DEFS.pillagerCaptain = {
-    extends: 'ashBase', faction: 'ashen', budget: 'boss', fit: 1.0, limbSides: 8, rim: 0.3,
+    extends: 'ashBase', faction: 'ashen', budget: 'boss', fit: 1.0, limbSides: 8, rim: 0.8,
     proportions: { shoulderX: 0.46, torsoW: 0.3, torsoD: 0.26, armR: 0.1, legR: 0.1, headR: 0.15, handR: 0.08, footLen: 0.36 },
     // (pass 243, the card's) the hook held up by his shoulder at rest and in his walk (`holdArmL`: Rig.walk keeps it raised)
-    posture: { chest: [0.06, 0, 0], neck: [0.04, 0, 0], head: [0.0, 0, 0.03], armL: [-1.1, 0, 0.2], elbowL: [-1.9, 0, 0], elbowR: [-0.4, 0, 0] },
+    posture: { chest: [0.34, 0, 0], neck: [0.16, 0, 0], head: [-0.36, 0, 0.04],   // (pass 287; deeper, pass 303's judge: "upright") hunched over you, the head low, eyes up
+               armL: [-1.1, 0, 0.2], elbowL: [-1.9, 0, 0], elbowR: [-0.4, 0, 0] },
     holdArmL: true,
     materials: MATS,
     body: { torso: null, pelvis: null, arms: null, legs: null, head: null, neck: null, hands: null, feet: null },
     bones: {},               // no loincloths or cloak (the old figure's): the coat's skirt moves with his legs (`skirt`)
     parts: Object.entries({
-      head: ['skin', 'eye', 'dark', 'beard', 'fuse', 'flame', 'hat'], neck: ['skin'],
-      chest: ['coat'], spin: ['coat', 'trousers', 'sash'],
-      armL: ['coat'], armR: ['coat'], elbowL: ['coat', 'leather', 'metal', 'hook'], elbowR: ['coat', 'skin'],
+      head: ['skin', 'eye', 'dark', 'beard', 'teeth', 'iron', 'fuse', 'flame', 'hat'], neck: ['skin'],
+      chest: ['coat', 'iron', 'leather', 'sash', 'mantle'], spin: ['coat', 'iron', 'trousers', 'leather', 'sash'],
+      armL: ['coat', 'iron'], armR: ['coat'], elbowL: ['coat', 'iron', 'leather', 'hook'], elbowR: ['coat', 'leather'],
       legL: ['trousers'], legR: ['trousers'], kneeL: ['boots'], kneeR: ['boots'],
-      weapon: ['wood', 'metal', 'blade', 'wrap', 'burn'],
+      weapon: ['wood', 'metal', 'blade', 'wrap', 'star', 'burn'],
     }).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `brann:${bone}__${s}`, bone, slot: s, tile: 0.42, ...(bone === 'weapon' ? { weapon: true } : {}) }))),
     // his joints bend as one body (the coat's waist is wide: its seam within reach)
     softJoints: { chest: 0.5, neck: 0.12, armL: 0.2, armR: 0.2, elbowL: 0.16, elbowR: 0.16, legL: 0.2, legR: 0.2, kneeL: 0.14, kneeR: 0.14 },
-    skirt: { from: 0.88, to: 0.44, take: 0.85, width: 0.12 },   // the coat's skirt moves as cloth over his thighs (bodykit, pass 239)
-    weaponFloor: { at: 1.09, r: 0.24 },   // the cleaver's root comes down on the stones (the anchor dropped, the kindling) and rests there; the spike may bite in
+    skirt: { from: 0.88, to: 0.22, take: 0.85, width: 0.12 },   // the coat's skirt moves as cloth over his thighs (bodykit, pass 239)
+    weaponFloor: { at: 0.775, r: 0.17 },   // the cleaver's root comes down on the stones (the anchor dropped, the kindling) and rests there; the spike may bite in
     weapon: null,          // the bill is part of the figure (the `weapon: true` pieces above)
-    edgeTell: { slot: 'blade', size: 0.55, along: 0.9 },   // (pass 113) his wind-ups glow on the bill's edge, not over his hands and body
+    edgeTell: { slot: 'blade', size: 0.42, along: 0.9 },   // (pass 113) his wind-ups glow on the bill's edge, not over his hands and body
     hidden: ['burn'],      // the lit edge and the fire: shown by the lit phase's `reveal`
-    grip: { span: [-0.63, 0.9], gap: 0.18, rest: [-0.95, 0.25, 3.14] },   // at rest the bill slants up across him, the blade toward you
+    grip: { span: [-0.45, 0.64], gap: 0.13,   // (pass 303) x .711 with the bill
+            rest: [-0.95, 0.25, 3.14] },   // at rest the bill slants up across him, the blade toward you
     weaponRest: -1.0,      // where views that don't hold the haft (the codex, the finale) stand it
-    embers: { head: [0, -0.045, 0.69] },   // the wrap burning under the head (shown only while he burns: js/finale.js)
-    eyes: null,
+    embers: { head: [0, -0.045, 0.49] },   // the wrap burning under the head (shown only while he burns: js/finale.js)
+    eyes: { color: 0xff8a2a, size: 0.012, spread: 0.055, at: [0, 0.097, 0.25], halo: 0.9, flare: 2 },   // (pass 303) two embers that read from the game camera, flaring in his wind-ups
     anim: {
-      idle: { breathRate: 1.1, breath: 0.018, headDrift: 0.03, sway: 0.012, twitch: 0 }, walk: { twist: 0.1, roll: 0.05, headNod: 0.04, elbow: 0.15, drag: 0 },
-      flinch: { head: 0.4, chest: 0.4, arms: 0.4 }, death: { buckle: 1, slump: 0.8 }, cloth: [],
+      // (pass 287) a slow, heavy breath and a still, fixed stare; a rolling stomp; a giant's flinch; he goes down to his knees and folds
+      idle: { breathRate: 0.8, breath: 0.03, headDrift: 0.012, sway: 0.02, twitch: 0 }, walk: { twist: 0.14, roll: 0.09, headNod: 0.03, elbow: 0.12, drag: 0.15 },
+      flinch: { head: 0.3, chest: 0.35, arms: 0.5 }, death: { buckle: 1.2, slump: 1.1 }, cloth: [],
     },
   };
 }
@@ -135,6 +142,11 @@
   // first while the arms and bill trail, elbows bent, and whip through at the end; on impact his weight keeps going, the
   // body sinking over the haft and the head dropping, before he wrenches the blade out.
   const load = { t: 0.9, rel: true, crouch: 0.04, lean: -0.08, chest: [-0.12, 0, 0], head: [-0.08, 0, 0] };
+  // (pass 303) the Boarding Leap: the anchor's heave from a deep crouch, the spring held; the landing buries him lower.
+  const sprung = { ...arched, crouch: 0.5, lean: 0.12, legL: [-1.0, 0, 0], kneeL: [1.0, 0, 0], legR: [0.2, 0, 0], kneeR: [0.9, 0, 0] };
+  const landed = { ...cleft, crouch: 0.42, lean: 0.7, kneeL: [0.8, 0, 0], kneeR: [0.5, 0, 0] };
+  ATTACK_POSES.pillagerBoard = { ease: { windup: 'inOutSine', active: 'inQuad', follow: 'outCubic', recovery: 'inOutCubic' }, lag: { weapon: 0.08, head: 0.05 },
+    hits: [{ windup: sprung, strike: landed, follow: followOn(sprung, landed) }] };
   ATTACK_POSES.pillagerCleave = { ease: { windup: 'inOutSine', active: 'inQuad', follow: 'outCubic', recovery: 'inOutCubic' }, lag: { weapon: 0.08, chest: 0.03, neck: 0.04, head: 0.05 },   // the follow-through carries the strike's speed on: a long chest lag stalled it a frame (tests/pose-via.cjs)
     hits: [{ windup: arched, strike: cleft, follow: wrenched, via: {
       windup: [...POSE_LIBRARY.haftOverheadRaise.keys, load],   // (pass 111) the raise as a person does it (js/data/pose-library.js)
@@ -180,18 +192,6 @@
   ATTACK_POSES.pillagerWheel = { ease: { ...swing, active: 'linear' }, lag: { weapon: 0.08, armR: 0.04 },
     hits: [{ windup: wound, strike: wheeled, follow: { ...wheeled, spin: [0, 5.4, 0] } }, { windup: { ...wheeled, spin: [0, 5.6, 0], crouch: 0.35, haft: [-0.7, 0.5, 4.7] }, strike: reapBack, follow: { ...reapBack, spin: [0, 2.3, 0] } }] };
 
-  // The Furrow: crouched, the blade dragged behind him on his right along the floor, sparks off the stones; dragged up
-  // through the floor ahead of him, then a rising cut.
-  const dragged = { crouch: 0.42, lean: 0.35, legL: [-0.6, 0, 0], legR: [0.55, 0, 0], spin: [0, -0.9, 0], chest: [0.3, -0.3, 0], neck: [0, 0.5, 0], head: [0, 0.6, 0],
-    armR: [0.3, 0, -0.5], elbowR: [-0.1, 0, 0], haft: [0.35, -2.0, 3.14], armL: [-0.5, 0, -0.4], elbowL: [-0.8, 0, 0] };
-  // (pass 66) It ends in a deep squat, twisted to his left, the blade flat along the floor ahead of his left foot.
-  const scraped = { crouch: 0.55, lean: 0.35, legL: [-0.95, 0, -0.15], kneeL: [0.6, 0, 0], legR: [0.75, 0, 0.1], kneeR: [0.45, 0, 0], spin: [0, 0.6, 0], chest: [0.35, 0.25, 0], neck: [-0.15, 0, 0], head: [-0.15, -0.2, 0],
-    armR: [-0.45, 0, 0.3], elbowR: [0, 0, 0], haft: [0.38, 0.2, 3.14], armL: [-0.25, 0, 0.3], elbowL: [-0.3, 0, 0] };
-  const risen = { crouch: 0.08, lean: -0.15, legL: [-0.5, 0, 0], legR: [0.4, 0, 0], spin: [0, 0.2, 0], chest: [-0.2, 0.1, 0], head: [-0.15, 0, 0],
-    armR: [-2.6, 0, 0.1], elbowR: [-0.2, 0, 0], haft: [-1.3, 0.05, 0], armL: [-2.2, 0, -0.1], elbowL: [-0.4, 0, 0] };
-  ATTACK_POSES.pillagerFurrow = { ease: { windup: 'inOutSine', active: 'inQuad', follow: 'outCubic', recovery: 'inOutCubic' }, lag: { weapon: 0.1 },
-    hits: [{ windup: dragged, strike: scraped, follow: followOn(dragged, scraped) }, { windup: { ...scraped, crouch: 0.5 }, strike: risen, follow: followOn({ ...scraped, crouch: 0.5 }, risen) }] };
-
   // Haft Back: you are behind him; the haft gripped short in front of him, a look back over his right shoulder; the iron
   // shoe driven back into you.
   const gathered = { crouch: 0.15, spin: [0, -0.3, 0], chest: [0, -0.2, 0], neck: [0, -0.5, 0], head: [0, -1.0, 0],
@@ -202,6 +202,18 @@
     armR: [0.5, 0, -0.25], elbowR: [-1.3, 0, 0], haft: [0.15, 1.2, 3.14], armL: [0.3, 0, -0.1], elbowL: [-1.4, 0, 0] };
   ATTACK_POSES.pillagerHaftBack = { ease: { windup: 'inOutSine', active: 'outExpo', follow: 'outQuad', recovery: 'inOutCubic' }, lag: { weapon: 0.05 },
     hits: [{ windup: gathered, strike: rammed, follow: followOn(gathered, rammed) }] };
+
+  // String Him Up! (pass 287, his signature): the bill planted upright in his right fist, the hook drawn back low on his
+  // left, his body wound after it and his eyes on you; a lunge and the hook driven in; caught, you are hoisted up on it
+  // before his face while he laughs, then flung.
+  const gaffDrawn = { crouch: 0.26, lean: 0.08, legL: [0.3, 0, 0], legR: [-0.45, 0, 0], spin: [0, 0.55, 0], chest: [0.05, 0.35, 0], neck: [0, -0.3, 0], head: [-0.1, -0.45, 0],
+    armL: [-0.3, 0, 0.55], elbowL: [-1.7, 0, 0], armR: [-0.45, 0, -0.25], elbowR: [-0.9, 0, 0], haft: [-1.3, -0.35, 1.6], grip: false };
+  const gaffDriven = { crouch: 0.2, lean: 0.3, legL: [-0.85, 0, 0], kneeL: [0.5, 0, 0], legR: [0.55, 0, 0], spin: [0, -0.35, 0], chest: [0.12, -0.25, 0], neck: [0, 0.15, 0], head: [-0.05, 0.2, 0],
+    armL: [-1.65, 0, -0.1], elbowL: [-0.15, 0, 0], armR: [-0.4, 0, -0.3], elbowR: [-0.85, 0, 0], haft: [-1.25, -0.3, 1.6], grip: false };
+  const gaffHoist = { crouch: 0.06, lean: -0.12, legL: [-0.4, 0, 0], legR: [0.3, 0, 0], spin: [0, -0.5, 0], chest: [-0.22, -0.4, 0], neck: [-0.2, 0, 0], head: [-0.35, 0.15, 0],
+    armL: [-2.55, 0, -0.1], elbowL: [-0.45, 0, 0], armR: [-0.5, 0, -0.25], elbowR: [-0.85, 0, 0], haft: [-1.4, -0.3, 1.6], grip: false };
+  ATTACK_POSES.pillagerGaff = { ease: { windup: 'inOutSine', active: 'outExpo', follow: 'outCubic', recovery: 'inOutCubic' }, lag: { armL: 0.04 },
+    hits: [{ windup: gaffDrawn, strike: gaffDriven, follow: gaffHoist }] };
 
   // ---- lit (second phase) ----
   // Kindling (the phase opener): the bill raised to the sky in fist and hook, the wrap catching; driven down head-first at
@@ -242,8 +254,6 @@
   const CLEAVE = { w: 1.8, h: 3.0, d: 3.8, fwd: 2.1, y: 1.2 };
   const HOOK = { w: 5.4, h: 1.0, d: 3.2, fwd: 1.9, y: 0.55 };         // at the shins: roll it (it cannot be parried or blocked)
   const WHEEL = { w: 6.6, h: 1.6, d: 6.6, fwd: 0, y: 1.1 }, WHEEL_LOW = { ...WHEEL, h: 0.9, y: 0.45 };
-  const FURROW = { w: 1.6, h: 0.7, d: 5.6, fwd: 3.0, y: 0.35, ground: true };
-  const RISE = { w: 1.6, h: 3.0, d: 3.0, fwd: 1.6, y: 1.4 };
   const BUTT = { w: 1.5, h: 1.6, d: 2.2, fwd: -1.3, y: 1.1 };
   const SWEEP = { w: 6.6, h: 1.4, d: 3.6, fwd: 2.0, y: 1.0 };
   // Fires (a hit's `fire`): where they stand [m ahead, m to his left], how wide, how long, how hot.
@@ -263,7 +273,7 @@
     hits: [{ startup: 1.05, active: 0.16, follow: 0.2 }], recovery: 1.02, damage: 34, poise: 50, knock: 7, lunge: 2.5, range: 10, box: THRUST };
   // Cut the Rigging: down across, back up across, then straight down. Parry all three.
   const threeCuts = { id: 'captainCombo', name: 'Cut the Rigging', anim: 'sweep', pose: 'pillagerThreeCuts', tracking: { rate: 3.2, commit: 0.75 }, markers: glint(0, 1, 2),
-    hits: [{ startup: 0.75, active: 0.14, follow: 0.18 }, { startup: 0.45, active: 0.14, follow: 0.18 }, { startup: 0.85, active: 0.16, follow: 0.3, box: CHOP, damage: 28 }],
+    hits: [{ startup: 0.75, active: 0.14, follow: 0.18 }, { startup: 0.45, active: 0.14, follow: 0.18 }, { startup: 0.85, active: 0.16, follow: 0.3, box: CHOP, damage: 28, hold: { at: 0.6, time: [0.25, 0.6], chance: 0.5, creep: 0.25 } }],
     followUps: [{ attack: 'captainHaftBack', if: 'behind', chance: 0.4 }],
     recovery: 0.95, damage: 22, poise: 30, knock: 5, lunge: 1.8, range: 2.8, box: CUT };
   // Drop Anchor!: heaved back behind his head, held; down into the floor like an anchor into the bay, the sea bursting up
@@ -282,18 +292,24 @@
   const wheel = { id: 'captainWheel', name: 'Hard to Port!', anim: 'sweep', pose: 'pillagerWheel', noParry: true, tracking: { rate: 2.0, commit: 0.55 }, chance: 0.45,
     hits: [{ startup: 1.15, active: 0.2, follow: 0.1, box: WHEEL }, { startup: 0.55, active: 0.2, follow: 0.35, damage: 22, box: WHEEL_LOW }], recovery: 1.92,
     damage: 26, poise: 45, knock: 7, lunge: 0.5, range: 3.6, box: WHEEL };
-  // Keelhaul: the blade dragged behind him along the floor like a keel, then up through the floor ahead in a burst of
-  // sea (roll or jump), then a rising cut (parry it).
-  const furrow = { id: 'captainFurrow', name: 'Keelhaul', anim: 'chop', pose: 'pillagerFurrow', tracking: { rate: 2.4, commit: 0.65 }, markers: glint(1), minRange: 2.5, chance: 0.5,
-    hits: [{ startup: 1.2, active: 0.18, follow: 0.12, line: true, noParry: true, box: FURROW, impact: { ring: 1.6, crack: 2.4, dust: 16, shake: 0.08 } },
-           { startup: 0.5, active: 0.14, follow: 0.3, damage: 26, box: RISE }], recovery: 1.2,
-    damage: 28, poise: 45, knock: 6, lunge: 0, range: 6.0, box: FURROW };
   // Off My Deck!: you are behind him; a look back over his shoulder and the iron shoe rammed into you.
   const haftBack = { id: 'captainHaftBack', name: 'Off My Deck!', anim: 'thrust', pose: 'pillagerHaftBack', when: 'behind', tracking: { rate: 1, commit: 0.3 }, chance: 4,
     hits: [{ startup: 0.6, active: 0.14, follow: 0.25 }], recovery: 1.1, damage: 20, poise: 40, knock: 9, lunge: 0, range: 2.6, box: BUTT };
   // No Drinking on Deck!: drinking where he can see it; the harpoon, sooner.
   const thrustPunish = { ...JSON.parse(JSON.stringify(thrust)), id: 'captainThrustPunish', name: 'No Drinking on Deck!', when: 'healing', minRange: 0, chance: 3,
     hits: [{ startup: 0.7, active: 0.16, follow: 0.2 }], tracking: { rate: 3.2, commit: 0.6 } };
+
+  // String Him Up! (pass 287, his signature): the hook drawn back low on his left, the bill planted; a lunge and the hook
+  // in; caught, hoisted up before his face and flung across the deck (Player.seize: struggle to cut it short). Roll it.
+  const gaff = { id: 'captainGaff', name: 'String Him Up!', anim: 'thrust', pose: 'pillagerGaff', noParry: true, rollOnly: true, tracking: { rate: 2.4, commit: 0.6 }, chance: 0.45,
+    hits: [{ startup: 1.2, active: 0.16, follow: 1.9, seize: { at: [0.6, 2.9, 1.6], lift: 0.4, time: 1.8, dps: 9, escape: 0.22, throw: 12 } }], recovery: 0.9,
+    damage: 8, poise: 40, knock: 0, lunge: 2.0, range: 3.0, box: { w: 1.6, h: 1.8, d: 2.6, fwd: 1.6, y: 1.3 } };
+  // Boarding Leap! (pass 303, Aleix: "drop weak attacks and add new, better ones"; it replaces the Keelhaul): from
+  // range he sinks into a deep crouch with the bill heaved behind his head, then all four metres of him leap at you
+  // and come down blade first, the sea bursting up round it. Roll it late; he is stuck wrenching it out after.
+  const board = { id: 'captainBoard', name: 'Boarding Leap!', anim: 'chop', pose: 'pillagerBoard', tracking: { rate: 1.8, commit: 0.45 }, rollOnly: true, minRange: 4.5, chance: 0.4,
+    hits: [{ startup: 1.75, active: 0.16, follow: 0.5, leap: { from: 0.45, max: 11, short: 1.4 }, impact: { ring: 3.0, crack: 2.0, dust: 18, shake: 0.16 } }], recovery: 2.6,
+    damage: 50, heavy: true, poise: 80, knock: 9, lunge: 0, range: 11, box: CLEAVE };
 
   // ---- lit: the fire -----------------------------------------------------------------------------------------------------
   // Torch the Harbour! (the phase opener): the bill raised to the sky, the wrap catches; driven down at his feet, a ring of fire runs
@@ -308,30 +324,31 @@
     hits: [{ startup: 1.15, active: 0.18, follow: 0.15, noParry: true, box: SWEEP, fire: FIRE(arc(3.3, [-1.0, -0.5, 0, 0.5, 1.0]), 0.95, 7, 12) },
            { startup: 0.6, active: 0.16, follow: 0.3, damage: 30, box: { ...THRUST, d: 3.4, fwd: 2.2 } }], recovery: 1.5,
     damage: 26, poise: 45, knock: 6, lunge: 0.6, range: 4.0, box: SWEEP };
-  // Burning variants: the finishing chop, the cleave and the furrow leave fire where they land.
+  // Burning variants: the finishing chop, the cleave and the boarding leap leave fire where they land.
   const cutsLit = lit(threeCuts, 'captainComboLit', 'Burn the Rigging', { 2: FIRE([[2.2, 0]], 1.1, 6) });
   const cleaveLit = lit(cleave, 'captainOverheadLit', 'Red-Hot Anchor', { 0: FIRE([[2.6, 0], [4.1, 0.2], [5.6, -0.2]], 1.0, 7) });
-  const furrowLit = lit(furrow, 'captainFurrowLit', 'Keelhaul Ablaze', { 0: FIRE([[1.6, 0], [3.1, 0], [4.6, 0]], 0.9, 7) });
+  const boardLit = lit(board, 'captainBoardLit', 'Boarding Ablaze', { 0: FIRE(arc(2.0, [0, 2.1, 4.19]), 1.1, 7) });
 
   const CAPTAIN = {
     id: 'pillagerCaptain', model: 'pillagerCaptain', name: 'Captain Brann',
     description: 'Captain Brann of Corvel, who burns what he can\'t carry. His bill harpoons you from afar, cuts the rigging three times (parry them), drops like an anchor (roll it), and its hook reels you in for the chop. At half his strength he torches the harbour: where the burning bill lands, fire stays on the floor. Step out of it.',
-    scale: 1.6, bulk: 1.0, radius: 0.66, bodyRadius: 0.9, color: 0x3a2c28, weapon: 'spear', idle: 'guard',
+    scale: 2.25, bulk: 1.0, radius: 0.66, bodyRadius: 1.05,   // (pass 303) a hunched giant, 2.2x the young pirate; his reach is the boxes', kept
+    color: 0x3a2c28, weapon: 'spear', idle: 'guard',
     visual: { skin: 0x4a4440, skinMetal: 0.4, metal: 0.35, roughness: 0.55, rim: 0.9, cloak: true },   // only the box rig's, drawn when the model is off: his look is MODEL_DEFS.pillagerCaptain's
     // hp: the old Captain's (v7.41.0), now over two phases on one bar.
     hp: 1800, poise: 200, speed: 2.4, turnRate: 3.4, trackRate: 1.6, approach: 0.55, kite: 0.15,
     cooldown: [1.18, 2.35], flinchTime: 0, staggerTime: 1.4, parriedTime: 1.9,
     defaultPhases: ['cold', 'lit'],
     phases: {
-      cold: { hp: 1800, attacks: ['captainThrust', 'captainCombo', 'captainOverhead', 'captainHook', 'captainWheel', 'captainFurrow', 'captainHaftBack', 'captainThrustPunish'] },
+      cold: { hp: 1800, attacks: ['captainThrust', 'captainCombo', 'captainOverhead', 'captainHook', 'captainWheel', 'captainBoard', 'captainHaftBack', 'captainThrustPunish', 'captainGaff'] },
       // At half his strength he lights the bill: only the bill burns (his armour stays cold), and it leaves fire behind.
       lit: { at: 0.5, name: 'Captain Brann, Corvel Ablaze', opener: 'captainKindling', ignite: 'weapon', reveal: ['burn'],
         revealBurst: { color: 0xff6a20, count: 40, speed: 6 },
         cooldown: [1.0, 2.1], approach: 0.75, kite: 0.05, speed: 2.7, trackRate: 1.9,
-        attacks: ['captainKindling', 'captainThrust', 'captainComboLit', 'captainOverheadLit', 'captainHook', 'captainWheel', 'captainFurrowLit', 'captainFirebrand',
-                  'captainHaftBack', 'captainThrustPunish'] },
+        attacks: ['captainKindling', 'captainThrust', 'captainComboLit', 'captainOverheadLit', 'captainHook', 'captainWheel', 'captainBoardLit', 'captainFirebrand',
+                  'captainHaftBack', 'captainThrustPunish', 'captainGaff'] },
     },
-    attacks: [thrust, threeCuts, cleave, hook, wheel, furrow, haftBack, thrustPunish, kindling, firebrand, cutsLit, cleaveLit, furrowLit],
+    attacks: [thrust, threeCuts, cleave, hook, wheel, board, haftBack, thrustPunish, gaff, kindling, firebrand, cutsLit, cleaveLit, boardLit],
   };
   ENEMY_DEFS.push(CAPTAIN); ENEMY_BY_ID[CAPTAIN.id] = CAPTAIN;
 }

@@ -3996,9 +3996,9 @@
     expect.ok(fog.gate.open, 'the fog door is open from the bonfire side');
     sim.walkTo(330, 0, 0.6, 10); sim.step(10);
     expect.ok(!fog.gate.open, 'it closed behind the player');
-    expect.ok(b.def.phaseId === 'throne' && b.def.name === 'Aldric, the Gaoler King', 'first bar: the Gaoler King');
+    expect.ok(b.def.phaseId === 'throne' && b.def.name === 'Aldric, the Wreck King', 'first bar: the Wreck King');
     b.deplete(); sim.step(1);
-    expect.ok(b.state === ES.PHASE && b.def.name === 'Aldric, the Ember-Crowned', 'the transition begins: renamed, the Ember-Crowned');
+    expect.ok(b.state === ES.PHASE && b.def.name === 'Aldric, the Star-Crowned', 'the transition begins: renamed, the Star-Crowned');
     sim.place(b.x - 2, b.z); const hp0 = p.hp; let maxHit = 0;
     sim.until(() => { maxHit = Math.max(maxHit, hp0 - p.hp); p.hp = hp0; return b.state !== ES.PHASE; }, 20);
     expect.ok(maxHit === 0, `nothing in the transition hurt the player standing at his feet (${maxHit})`);
@@ -4582,7 +4582,7 @@
     S().jumpTo('aurel-in-ash'); sim.begin(); Game.loading = 0;
     expect.ok(Game.story && Game.level.id === 'aurel-in-ash', 'chapter 11 starts');
     const r = Game.enemies.find(e => e.baseDef.id === 'oswin');
-    expect.ok(r && r.def.name === 'Oswin, the First Crown', 'the first king keeps the throne in ash');
+    expect.ok(r && r.def.name === 'Oswin, the Carnival King', 'the first king keeps the throne in ash');
     for (const z of Game.zones) if (z.id !== 'zone-oswin') { z.gate.open = true; z.beaten = true; }   // the city, won
     for (let i = 0; i < 6 && r.alive(); i++) { r.deplete(); sim.step(1); sim.until(() => r.state !== ES.PHASE, 20); }
     sim.until(() => Game.level.id === 'torn-abbey' && !Game.pendingLoad, 20); Game.loading = 0;
@@ -5542,6 +5542,18 @@
       expect.ok(sim.until(() => e.hp < hp, 1.5) >= 0, 'a light from there lands');
     } finally { delete e.update; }
   });
+  test('A held direction goes straight as the camera swings behind; turning the view takes it afresh (pass 305)', () => {
+    Game.startFight('torchboy'); Game.loading = 0; sim.begin(); Game.lock = null;
+    const isHeld = input.isHeld, move = () => { const m = real.moveInput.call(Game); return Math.atan2(m.x, m.z); };
+    input.isHeld = a => a === 'right';
+    try {
+      Game.cam.yaw = 0; const first = move();
+      Game.cam.yaw = 0.8; const later = move();   // the follow swings the camera behind the new facing
+      expect.near(angDiff(later, first), 0, 1e-6, `held right keeps its line as the camera follows (${first.toFixed(2)} then ${later.toFixed(2)} rad)`);
+      const mode = Game.mode; Game.mode = 'play'; Game.mouseLook(40, 0); Game.mode = mode;
+      expect.near(angDiff(move(), first), -40 * CONFIG.mouse.yawPerPx * settings.sensitivity + 0.8, 1e-6, 'turning the view by mouse takes it afresh');
+    } finally { input.isHeld = isHeld; }
+  });
   test("Bodies kept apart (pass 268): a dash, a blow and a Torchboy's wind-up stop their lean off the other body, the Brute's body off his door; a light still lands", () => {
     const A0 = CONFIG.player.ahead;
     for (const id of ['torchboy', 'pillagerBrute']) {
@@ -5553,7 +5565,13 @@
         const at = (state, want, what) => { p.x = e.x; p.z = e.z + 0.3; p.yaw = Math.PI; p.state = state; p.stateTime = 1; p.savePrev();
           separateBodies(p, Game.enemies); const d = Math.hypot(p.x - e.x, p.z - e.z);
           expect.near(d, edge + want, 0.02, `${id}, ${what}: ${d.toFixed(2)} m off (bodies ${edge.toFixed(2)} m)`); };
-        at(PS.WALK, 0, 'walking'); at(PS.ROLL, A0.roll, 'in a dash at him'); at(PS.ATTACK, A0.attack, 'in a blow at him');
+        at(PS.WALK, 0, 'walking'); at(PS.ROLL, A0.roll, 'in a dash at him');
+        // (pass 305) a blow's lean only stops the closing: stepped in from further off it stands off by the whole lean;
+        // begun in contact it holds at the bodies' edge, no hop back (tests/combat-feel.cjs)
+        p.x = e.x; p.z = e.z + edge + 1; p.yaw = Math.PI; p.state = PS.ATTACK; p.stateTime = 1; p.savePrev(); p.z = e.z + 0.3;
+        separateBodies(p, Game.enemies);
+        expect.near(Math.hypot(p.x - e.x, p.z - e.z), edge + A0.attack, 0.02, `${id}: a blow stepping in stands off by its lean`);
+        at(PS.ATTACK, 0, 'in a blow begun touching him');
         p.state = PS.ROLL; p.stateTime = 0; p.yaw = Math.PI; p.x = e.x; p.z = e.z + 0.3; separateBodies(p, Game.enemies);
         expect.near(Math.hypot(p.x - e.x, p.z - e.z), edge, 0.02, `${id}: a dash's first frame from contact, no hop back`);
         p.state = PS.ROLL; p.stateTime = 1; p.yaw = 0; p.x = e.x; p.z = e.z + 0.3; separateBodies(p, Game.enemies);
