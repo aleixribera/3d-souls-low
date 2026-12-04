@@ -8,7 +8,7 @@
 const { execFileSync } = require('node:child_process');
 const vm = require('node:vm');
 
-const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 64 << 20 });
+const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 64 << 20, stdio: ['ignore', 'pipe', 'pipe'] });
 const show = (rev, file) => { try { return git('show', `${rev}:${file}`); } catch { return null; } };
 const versionAt = rev => /const VERSION = 'v(\d+\.\d+\.\d+)'/.exec(show(rev, 'js/config.js') ?? '')?.[1];
 // Same as ci.yaml's paths-ignore.

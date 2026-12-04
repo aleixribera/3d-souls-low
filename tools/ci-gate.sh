@@ -44,15 +44,21 @@ run_of() {
     -q '.[0] | "\(.status) \(.conclusion) \(.url)"'
 }
 
+# The nearest ancestor whose own CI run was not cancelled, with only the bump and notes between it and the release
+# (a feedback or state note on top of the code has no run of its own; a superseded run in CI's shared group is
+# cancelled, ci.yaml).
 parent=""
-if git rev-parse -q --verify "$sha^" >/dev/null && node tools/version-only.cjs "$sha^" "$sha"; then
-  parent="$(git rev-parse "$sha^")"
-fi
+while read -r c; do
+  [[ -n "$c" ]] && node tools/version-only.cjs "$c" "$sha" >/dev/null || break
+  ran="$(gh run list --repo "$repo" --workflow ci.yaml --commit "$c" --limit 1 --json conclusion -q '.[0].conclusion // "none"')"
+  if [[ -n "$ran" && "$ran" != none && "$ran" != cancelled ]]; then parent="$c"; break; fi
+done < <(git rev-list --first-parent --max-count=20 "$sha^" 2>/dev/null || true)
+[[ -z "$parent" ]] || echo "Version-only on top of $parent: its CI run counts too."
 
 run_sha="" parent_run=""
 while :; do
   [[ -n "$run_sha" ]] || run_sha="$(target_sha "$sha")"
-  [[ -z "$parent" || -n "$parent_run" ]] || parent_run="$(target_sha "$parent")"
+  parent_run="$parent"
   read -r status conclusion url <<<"$(run_of "$run_sha")"
   if [[ "$status" == completed ]]; then
     via=""; [[ "$run_sha" != "$sha" ]] && via=" (run on $run_sha, which contains it)"
