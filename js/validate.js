@@ -844,6 +844,7 @@ function validateData({ visual = true } = {}) {
     need(!('posture' in d) && !('stagger' in d) && !(d.guard && ('max' in d.guard || 'breakTime' in d.guard)), `Enemy "${d.id}": posture, stagger and a guard's meter are gone (pass 100: the Finishing Blow).`);
     // Group scaling is gone (v7.65.0): no enemy grows with the team, so a leftover `groupScale` is a mistake.
     need(!('groupScale' in d), `Enemy "${d.id}": groupScale is gone; no enemy scales with the number of players (CONFIG.pace).`);
+    if ('fireworks' in d) need(Array.isArray(d.fireworks) && d.fireworks.length >= 2 && d.fireworks.every(c => Number.isInteger(c) && c >= 0 && c <= 0xffffff), `Enemy "${d.id}": fireworks is a list of at least two colours (0xRRGGBB), its walls of fire drawn as fireworks.`);
     if ('deathFade' in d) need(num(d.deathFade) && d.deathFade > 1, `Enemy "${d.id}": deathFade must be a number of seconds above 1.`);
     if ('holyLight' in d) need(d.holyLight && [d.holyLight.color, d.holyLight.core].every(v => Number.isInteger(v) && v >= 0 && v <= 0xffffff),
       `Enemy "${d.id}": holyLight needs a color and a core colour (js/holy.js).`);   // v7.50.0 (the Kindling Tree)

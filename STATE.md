@@ -19,7 +19,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - S4 left: notes 11-13, 15; Gull Rock dune, landing (BACKLOG); judges; popup.
 - S4b: Brann re-skin (231, 3/3). Bell Warden monk (290).
   Antlered Hunger redone (288). Big Bertil (261). King's Blade (269). 9 to go.
-- Bosses judge won: Agathe (297), Ringer (298), Kindling Tree (295), Gemini (300), Ostrey (292), Hollis (293, 5 vs 2).
+- Bosses judge won: Agathe 297, Ringer 298, Kindling Tree 295, Gemini 300, Ostrey 292, Hollis 293, Oswin 296.
 - Speed (277): P1 pass 1/2, check `perf-bench --only tour --gate` (`docs/speed.md`). PR #15 held: main red, Gull
   Rock's first frame.
 - Rush stopped at R5 (219): waits on S4, R6 after; bug fixes only. Menu stalls (267): `audio.init` (BACKLOG).
