@@ -42,6 +42,8 @@ const GULL_ROCK = (() => {
   const SAND = { floor: 0xc8a466, wall: 0xa8804c }, WET = { floor: 0xa8895a, wall: 0xa8804c }, GRASS = { floor: 0x5c9a4c, wall: 0xa8804c }, PLANK = { floor: 0x9a6a40, wall: 0x6a4428 };
   const rail = { railHeight: 0.6 };
   const gentle = { damage: 0.5, pace: 0.9 };   // the rock's Torchboys: the Captain's least (times CONFIG.storyRun.foes; pass 272: 9-16% of a bar a fight, the climb's start)
+  // (pass 281) the two-Torchboy fights: with turns (pass 273) a light-attack masher lost only 17% there, under note 3's fifth
+  const pair = { ...gentle, damage: 0.65 };
   const C0 = Math.cos, S0 = Math.sin, r3 = v => Math.round(v * 1000) / 1000;
   const yawOf = a => E - a;                    // a facing along angle a (radians from +x toward +z)
   const face = (x, z, at) => Math.atan2(at[0] - x, at[1] - z);   // a facing from (x, z) toward a point
@@ -197,7 +199,7 @@ const GULL_ROCK = (() => {
     // village's, mid-way, and the headland's, before Hob.
     gated: [
       { id: 'gr-beach', trigger: BEACH, gate: { x: along(DUNE_IN, DUNE_OUT, 0.5)[0], z: along(DUNE_IN, DUNE_OUT, 0.5)[1], along: dune1A + E, width: 6.6, style: 'barricade' },
-        might: gentle,
+        might: pair,
         why: 'one drags the village\'s sea chest to their rowboat; one strips the fish rack',
         enemies: [foe(T, 33.4, 0, -18.9, face(33.4, -18.9, [31, -20.8])), foe(T, 34.8, 0, -12.2, face(34.8, -12.2, [35.4, -9.6]))] },
       { id: 'gr-village', trigger: VILLAGE, gate: { x: along(LANE_IN, climb1.at(0.5), 0.62)[0], z: along(LANE_IN, climb1.at(0.5), 0.62)[1], along: laneA + E, width: 6.4, style: 'barricade' },
@@ -205,7 +207,7 @@ const GULL_ROCK = (() => {
         why: 'one tears down the drying rack, one hauls up the well bucket, one kicks in a hut door',
         enemies: [foe(T, 46.9, 0, 13.8, face(46.9, 13.8, [45.2, 11.6])), foe(T, 55.5, 0, 18.2, Math.PI), foe(T, 51.6, 0, 30.2, 0)] },
       { id: 'gr-headland', trigger: HEADLAND, gate: { x: steps.at(1.1)[0], z: steps.at(1.1)[1], along: steps.a + E, width: 5.6, style: 'barricade' },
-        checkpoint: { x: steps.at(3)[0], z: steps.at(3)[1], yaw: yawOf(steps.a) }, might: gentle,
+        checkpoint: { x: steps.at(3)[0], z: steps.at(3)[1], yaw: yawOf(steps.a) }, might: pair,
         why: 'one gawks at Corvel burning, one counts their loot; a Rat keeps watch',
         enemies: [foe(T, 99.2, 4, 31.6, E), foe(T, 87.2, 4, 33.2, face(87.2, 33.2, [86, 35.6]))] },
       { id: 'gr-spar', trigger: SLIP, gate: { x: JF(148, 0)[0], z: JF(148, 0)[1], along: JA + E, width: 4 },

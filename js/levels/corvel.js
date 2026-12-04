@@ -405,7 +405,7 @@ const CORVEL = (() => {
       { id: 'cv-quay', might: { damage: 0.45 }, trigger: QUAY, gate: { x: 52.2, z: -7, along: 'x', width: 14.4, style: 'barricade' },
         why: 'Torchboys loot the fish quay: the crane\'s cargo, a cart, a crate',
         enemies: [by(T, 0, [57.6, -26.4], [53, -27]), by(T, 0, [47.6, -31], [50, -28], 3.8), by(T, 0, [53.4, -14], [51, -16])] },
-      { id: 'cv-market', might: { damage: 0.2 }, view: { distance: 1.2 }, trigger: MARKET, gate: { x: 79, z: 27.4, along: 'x', width: 5.6, style: 'barricade' },
+      { id: 'cv-market', might: { damage: 0.75 }, view: { distance: 1.2 }, trigger: MARKET, gate: { x: 79, z: 27.4, along: 'x', width: 5.6, style: 'barricade' },
         why: 'one Torchboy at each stall; the east end they torch burns down',
         enemies: [by(T, 0, [63.4, 8.6], [66, 6], 3.6), by(T, 0, [74, 20.6], [74, 17]), by(T, 0, [85.6, 4.4], [84, 8]), by(T, 0, [89.8, 16], [86, 14])] },
       { id: 'cv-rope', might: { damage: 1.1 }, trigger: ROPE, gate: { x: 36.5, z: 49, along: 'x', width: 7.4, style: 'barricade' },
