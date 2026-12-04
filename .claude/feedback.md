@@ -181,3 +181,4 @@ took it (once taken).
 - 2026-12-04, Aleix: "Repeated attacks should be punished, enemies should not be dumb in the sense that they just let themselves get cooked."
 - 2026-12-04, Aleix: "Right now, the lock-on is instant, bad, let's make it a smooth movement, to not disorient the player. Also, the combat still feels not refined."
 - 2026-12-04, Aleix (clarifying): "Not combat sorry, most importantly movement., and also enemies in general and how the combat interacts with them."
+- 2026-12-04, Aleix: "The camera is also a key point to movement, right now it makes it feel bad."
