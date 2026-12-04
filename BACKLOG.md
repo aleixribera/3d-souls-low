@@ -65,3 +65,4 @@ which R5a and R5 replace).
 - Oswin (296): a firework volley at range (the Royal Salute, rockets in a fan) was cut: a projectile counts as unparried
   and crowned he'd pass a quarter. His model is 16.6k triangles (budget 14k). Weapon probe: the slam poses still sink
   the sceptre's head into the floor, as the axe's did. Judge's gap: thin cylinder body, reads part jester.
+- Cut (pass 311): the Harpooner's figure. A blind judge twice: 4/10, "a stick-figure mannequin" (the duelist frame recoloured). Needs a Blender crewman like the Brute (`tools/blender/`), spear in both hands; also Odo's axe held one-handed at the haft's end (6/10).

@@ -3,8 +3,8 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-- Pass 311 (Story): Corvel foes pass 1/2 on `wip/pass-311` (CI red at push): Harpooner, Brute, elite Odo, `CORVEL_FOES`
-  by 310's spots. Check: judge 6+/10 each (7/4/5); turns need 308's `allows` in `breakOff` (`fight-turns.cjs corvel-foes`).
+- Pass 311 (Story): Corvel foes met (main): Harpooner, Brute, elite Odo in `CORVEL_FOES` by 310's spots; judge Brute 7,
+  Odo 6, Harpooner 4 (cut: BACKLOG); `fight-turns.cjs corvel-foes`, frames `docs/story/foes/`.
 - Pass 294 (Bosses): Aldric reworked; awaiting Aleix.
 - Story track: S1-S3, S7 met; S4 under way (Gull Rock, then Corvel).
 - S4 done: island, wharf, Brann, the pirate, crew, curve, ambush, full play, darker, foes harder (234-266; git log).
