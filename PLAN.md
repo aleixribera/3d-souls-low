@@ -15,9 +15,9 @@ The order of work under `VISION.md`, from the director's grillings with Aleix on
   minutes per item met over the last 10 items (coach 275: 57 min, $14.6).
 - **Nothing waits on Aleix but one gate:** "if I find something I will tell you". Taste picks are the judges' (below), each with a `Call:` line in the commit; what he finds when he plays
   comes in as bugs, first in line.
-- **The one gate** ("after the first island is playable, I play it, and only then, after I give my opinion, it moves
-  to different islands"): S5 waits for his opinion on the Captain's island (S4), the template the other 13 copy. His
-  opinion (2026-12-04): fix his second play's notes first (S4); then S5 starts.
+- **The one gate: a perfect level 1** (Aleix, 2026-12-04: "unless we get a perfect level 1, we don't build anything
+  else for the story mode, all other levels will add friction for changes, and all of them will get built eventually
+  with the full finished system"): S4b and S5 wait until he calls the Captain's island done.
 - **The look: Bright and Bold** (Aleix: "I am decided"): look C carried out to sea for the whole game and its
   presentation (`docs/style/board-1-boardc.jpg`; settings `tools/style-boards/directions.cjs` `boardc`).
 - **A more organic world** ("a bit more organic world", yet "some squared things are fine, like a normal town"):
@@ -79,8 +79,8 @@ Then a fresh reader plays the island as a new player and names what is left, fix
   before the boss; 60 fps on Normal;
 - then a popup on Aleix's PC that stays until he closes it ("The Captain's island is ready to play"), raised outside
   the app's sandbox by a one-off scheduled task (as `..\rl-maps\tools\install_shortcut.ps1`), a push to his phone,
-  and five names for the game on title frames sent with it. S5 starts when every note is met and this check passes.
-  While S5 waits after that: S4b, then S3's polish (ship decks and rigging join the kit).
+  and five names for the game on title frames sent with it. While he plays it: S3's polish (ship decks and rigging join the
+  kit).
 
 **S4b. The other 13 bosses' new models** (9 to go; while the gate waits), from the sheet, in Blender, through every
 attack, the weapon check, big; its attacks show its island, each old
