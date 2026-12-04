@@ -21,8 +21,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - S4b: Brann 2 (303): giant, Boarding Leap, judge 5/10. Bell Warden monk (290).
   Antlered Hunger redone (288). Big Bertil (289: helm, key thrust). King's Blade (291, BACKLOG). 9 to go.
 - Bosses judge won: Agathe 297, Ringer 298, Kindling Tree 295, Gemini 300, Ostrey 292, Hollis 293, Oswin 296, Hale+Harrow 299, Bertil 289.
-- Speed (277): P1 pass 1/2, check `perf-bench --only tour --gate` (`docs/speed.md`). PR #15 held: main red, Gull
-  Rock's first frame.
+- Speed (301): P1 2/2. No showcase at launch; PR #15 merged. Open: Gull Rock's first frame, first card (`docs/speed.md`).
 - Rush stopped at R5 (219): waits on S4, R6 after; bug fixes only.
 - Phone (Now 4): awaits Aleix's iPhone.
 
