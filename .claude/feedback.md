@@ -143,3 +143,25 @@ took it (once taken).
 - 2026-12-03, Aleix, on the main menu: "OMG the main menu is broken, when you hover one option, the text below moves everything."
 
 - 2026-12-03, Aleix, on menu loading: "the render loading slows down the entire main menu for everything while loading, going back, etc, poorly built."
+
+- 2026-12-04, Aleix, after one full play of Corvel on v7.290.0 (the list with checks: `docs/story/aleix-play-2026-12-04.md`; screenshot 1: `docs/story/aleix-play-2026-12-04-fx.png`): "Fixes:
+  * Camera around corners gets cut and blocks visibility.
+  * Brutes appearing animation is blocked by walls, and activates through walls, bad.
+  * The player is just too op for the poor starter minions, and the walking between zones feels tedious, don't nerf the player, give the normal enemies a way higher minimum hp number. It is too easy to just spam attack and kill everyone.
+  * Dashes to move faster to the next zone feel frustrating and underwhelming, it is the natural response to wanting to go faster, but they cut you short, figure out how to give the player what it desires while still not being OP, this applies to the entire game, the player should not be locked by frustrating things.
+  * It can be confusing to know which way to go, streets don't really make 100% sense, and the player can get lost easily. DON'T JUST PLACE A GIANT ARROW. Investigate how games solve these issues, but the city itself feels nice to navigate, good job.
+  * Enable lock-on to the archers aswell, same Y level as the player, not lock-on to balcony archers, but if the player walks to the balcony, it should lock-on. (not super strict y level, close angle)
+  * Why tf do you tell the player to use the mouse to look around, when the intended way is to have both hands on the keyboard because of the "l" key which is "block/parrry"? Keep these keybinds, 2 hands on the keyboard.
+  * The tutorial doesn't show mechanics properly. It doesn't teach the player what it needs to know for the later game, and the player probably never figures it out on its own. Avoid information overload.
+  * Yeah the walks are too long, figure out a way to either make them faster, shorter, or distracting.
+  * Let's revise how multiple enemy combats work, they overwhelm the player quick, and the tab key switches to pretty random enemies, the player never truly has the control, because when it is locked into 1 enemy, tab moves onto the closest enemy to the middle, and back and forth. I think the game should have less enemies but more powerful, more health, and difficult. (or have an auto-target switch to closest or some sort of thing that facilitates the multi enemy combat, figure it out).
+  * Downward stairs glitch the camera, a lot of places also glitch the camera, look at souls gameplay and see how the camera facilitates movement.
+  * First level has to be a bit easier.
+  * HOLY SHIT THE FIRST LEVEL BOSS DOES TOO MUCH DAMAGE. Don't change the boss stats, they affect the boss rush, instead, use the 0,x damage multipliers. The first boss should be able to land 2-3 hits and leave the player at 1 strike health. I also think it has too much health.
+  * These things: (screenshot 1) get left on the arena, these are the boss breaking visual effects, which are meant to be on his body, but they get separated at one point and stay there forever.
+  * The boss attacks WAAAAY too frequently to be the first level, and the fire feels super unfair. I say remove the fire entirely or make it way slower damage and clear visual indicators, right now I only noticed because I looked at my health bar.
+  * One particular forward thrust from the boss when I heal is super unfair, and does more than half my health.
+  * The ship after the boss is good, but make it easier and simple to understand for the player where he is supposed to go. Also, why is everything locked behind a gate, with "the gate opens" or "the barricade falls"?? Most of them don't make sense really, the enemies are the roadblocks, and after defeating a boss, the ship animation should pop up, and smoothly transition the camera from the ship to the player's view, no cuts, smooth camera movement, same with all other animations. And the player's orientation should be orientated to the important thing, the objective, and a small glowing marker doesn't hurt.
+  * The combat feels more janky now than what it used to feel, back when we had stamina, investigate why the combat feels worse to play today.
+  * Yes, officially, the difference in difficulty for the first level is completely abismal. From one-shnotting 2 small minions, to a boss with infinite hp, burning ground, a one-shot hit when you heal, super frequent attacks, this cannot be.
+  All of this is from a single level play session, imagine how many more things can be fixed, no more levels get built until we fix all of this."

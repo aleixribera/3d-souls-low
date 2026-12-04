@@ -18,8 +18,8 @@ The order of work under `VISION.md`, from the director's grillings with Aleix on
 - **Nothing waits on Aleix but one gate:** "if I find something I will tell you". Taste picks are the judges' (below), each with a `Call:` line in the commit; what he finds when he plays
   comes in as bugs, first in line.
 - **The one gate** ("after the first island is playable, I play it, and only then, after I give my opinion, it moves
-  to different islands"): S5 waits for his opinion on the Captain's island (S4), the template the other 13 copy, with
-  no time limit; everything else goes on.
+  to different islands"): S5 waits for his opinion on the Captain's island (S4), the template the other 13 copy. His
+  opinion (2026-12-04): fix his second play's notes first (S4); then S5 starts.
 - **The look: Bright and Bold** (Aleix: "I am decided"): look C carried out to sea for the whole game and its
   presentation (`docs/style/board-1-boardc.jpg`; settings `tools/style-boards/directions.cjs` `boardc`).
 - **A more organic world** ("a bit more organic world", yet "not everything needs to be organic, some squared things
@@ -59,28 +59,24 @@ Done: P, S1, S2, S2b, S3, S4a, S4c, R1-R4; S4 under way.
 
 ### Story track
 
-**S4. The Captain's island, built to the bar.** Aleix plays it now ("I need the playable level now, no more waiting,
-and I review while it keeps getting finished"), from the title (Story) on the live game; each S4 release
-tells him what changed. He wants it public, "finished of course, soon" (2026-12-03): S4 goes before S4b, every Story
-slot on it where files allow. His first play, first in line (2026-12-03): the player "too big compared to everything else",
-"the pirate hat is too big and obnoxious", "the shield is wrong angled"; "way way way too bright, overexposed, visual
-glitches"; "just a reskin of the other level". Corvel is redrawn whole (pass 264), none of the Burning Town kept; its second pass fixes the frame judges' gaps
-(BACKLOG): a harbour town ("like pirate town
-from blox fruits"), his arena out in the open ("better suited for an open space, maybe a dock, a market"), foes placed
-with thought ("don't spam them randomly"), and fights combining S3's mechanics. In already: his model, the young
-pirate, his crew, his entrance, the ambush, the result, your ship at the dock. Check:
+**S4. The Captain's island, built to the bar.** Aleix plays it on the live game and reviews while it is finished;
+each S4 release tells him what changed. **His second play comes first** (2026-12-04, one full play of Corvel: "no more
+levels get built until we fix all of this"): the 19 notes in `docs/story/aleix-play-2026-12-04.md`, each with its
+check, take every Story slot, the difficulty curve and the first boss first; S4b and S5 wait. Shared combat, camera
+and lock-on fixes reach Rush, its balance held (`tools/rush-curve.cjs`). Then a fresh reader plays the island as a
+new player and names what is left ("imagine how many more things can be fixed"), fixed the same way. In already:
+Gull Rock and Corvel as their own places, the young pirate to scale, his crew, Brann's model and entrance, the
+ambush, the result, your ship at the dock. Check:
 - played start to finish with keyboard and touch, console clean, frames and a clip; the weapon check on him and every
-  foe; the player to scale beside doors, crates and the crew; no part of a frame blown to white outside effects; no
-  flicker or z-fighting in a clip;
-- `tools/story-curve.cjs` refit: the Captain untouched ("don't touch the boss"), still 2-4 tries for a new player, 1-2
-  for a skilled one; foes "way harder overall" (they were "flies"): every fight costs a new player real health and
-  can kill a careless one; 4 heals; two checkpoints, one mid-level, one always before the boss; 60 fps on Normal;
+  foe; no part of a frame blown to white outside effects; no flicker, z-fighting or camera cut in a clip;
+- `tools/story-curve.cjs` refit: the Captain's stats untouched (Rush shares them), Story's multipliers set his blows,
+  health and pace (2-3 blows leave a new player one from death), 1-3 tries for a new player; foes fewer and tougher,
+  the climb to him smooth; 4 heals; two checkpoints, one mid-level, one always before the boss; 60 fps on Normal;
 - three fresh judges and one reader on the clip;
 - then a popup on Aleix's PC that stays until he closes it ("The Captain's island is ready to play"), raised outside the
-  app's sandbox by a one-off scheduled task (as `..\rl-maps\tools\install_shortcut.ps1`),
-  a push to his phone, and five names for the game on title frames sent with it; "awaiting Aleix: play the Captain's
-  island and give his opinion (S5 waits on it)" in `STATE.md`. While S5 waits: S4b, S7, then S3's polish (ship
-  decks and rigging join the kit).
+  app's sandbox by a one-off scheduled task (as `..\rl-maps\tools\install_shortcut.ps1`), a push to his phone, and
+  five names for the game on title frames sent with it. S5 starts when every note is met and this check passes. While
+  S5 waits after that: S4b, S7, then S3's polish (ship decks and rigging join the kit).
 
 **S4b. The other 13 bosses' new models** (while the gate waits), each from the sheet, in Blender, seen standing and
 through every attack, the weapon check; its attacks show its island ("give each boss attacks that represent the island"):

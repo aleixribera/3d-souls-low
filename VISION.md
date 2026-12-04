@@ -37,7 +37,9 @@ side by side, and each should feel like the main event.
   can be, a new one where it can't. The absurdity and excitement of One Piece, never its look.
 - **Story** (Aleix, 2026-12-03). The Story built before is a past failed project: nothing in it carries over by
   default. Each boss gets the level it deserves, the island it rules, Gemini included: one level per boss, after a quick
-  level 0, a tutorial island that can be skipped in-game straight to the first real level. An "island" is any place at sea (Aleix, 2026-12-03):
+  level 0, a tutorial island that can be skipped in-game straight to the first real level. Level 0 teaches what
+  the later game needs, one thing at a time (Aleix, 2026-12-04: "It doesn't teach the player what it needs to know
+  for the later game ... Avoid information overload"). An "island" is any place at sea (Aleix, 2026-12-03):
   beaches and jungle, an artificial island built of stone, a floating island of ships, or no island at all, a fight out at sea against a sea monster or a pirate crew. Islands differ in size and shape, and each has things of
   its own, never a reskin of another (Aleix, 2026-12-03: "future islands can be bigger, smaller, different shapes,
   each one will have its own unique things, not just a reskin"). Combat and bosses come first; the story is secondary and never forced, told the way an action anime tells it.
@@ -68,17 +70,31 @@ side by side, and each should feel like the main event.
     thoughtful"). An arena is as big as its boss and its fight call for, from a cramped room to the inside of a huge
     volcano (Aleix, 2026-12-03: "don't be afraid to have larger arenas for the bosses, or smaller arenas, for example,
     a DS1 boss is famous for its small room, while another one is famous and it is inside a huge volcano").
+    Foes are the roadblocks, never a gate the place doesn't explain (Aleix, 2026-12-04: "why is everything locked
+    behind a gate, with 'the gate opens' or 'the barricade falls'?? Most of them don't make sense really, the
+    enemies are the roadblocks"). The way on reads from the place itself, never a giant arrow ("DON'T JUST PLACE A
+    GIANT ARROW. Investigate how games solve these issues"); a small glowing marker on an objective is fine. Walks
+    between fights are short, quick or have something on them ("the walks are too long, figure out a way to
+    either make them faster, shorter, or distracting").
     Mechanics keep coming back and combine, several per arena: arenas that change mid-fight (Devil May Cry), things
     to grab and use (God of War), rooftops and fighting in the air (Sekiro), traps that hurt foes too (Hades), moving
     ground, ropes. New player moves and new foe mechanics are welcome experiments.
   - Foes are designed for this combat, with personality, many absurd and comic to break the seriousness (One
     Piece's feel, never copied). Each island has its own; pirate crews turn up across the world. Ambushes happen: stronger foes
-    cut through the weak ones, then come for you.  - Hard but fair: challenging and rewarding, harder level by level, the foes more varied; never a setback that makes
+    cut through the weak ones, then come for you.
+  - Hard but fair: challenging and rewarding, harder level by level, the foes more varied; never a setback that makes
     the player want to quit. Foes are a real threat on the way, not flies, and the boss is the peak (Aleix,
     2026-12-03, after his first play of Corvel: "The enemies couldn't be any easier, they are flies, but I get to the
     boss, and since it has a lot of health and I only have 2 heals, it is too much. I suggest turning the heals all the
-    way up, and reducing the mid checkpoints to 1 or 2 max, and make all enemies way harder overall, don't touch the
-    boss").  - No bonfires: two checkpoints a level, one in its middle and one always right before the boss, each saving and
+    way up, and reducing the mid checkpoints to 1 or 2 max, and make all enemies way harder overall, don't touch the boss"). The climb from the first foe to the boss is smooth
+    (Aleix, 2026-12-04, after Corvel: "From one-shnotting 2 small minions, to a boss with infinite hp, burning
+    ground, a one-shot hit when you heal, super frequent attacks, this cannot be"): fewer foes, each tougher and
+    never spammed down ("don't nerf the player, give the normal enemies a way higher minimum hp number"), the first
+    level a bit easier, its boss landing 2-3 hits before the player is one hit from death. Story tunes a boss with
+    its own multipliers, never the boss's stats, which Boss Rush shares ("Don't change the boss stats, they affect
+    the boss rush, instead, use the 0,x damage multipliers"). Nothing hurts the player unseen (on the fire: "right
+    now I only noticed because I looked at my health bar").
+  - No bonfires: two checkpoints a level, one in its middle and one always right before the boss, each saving and
     refilling the heals; 4 heals (Aleix: "On checkpoint before the boss always, and only another one in the middle of
     the level. Also, 4 heals should be perfect").
   - Each level ends with a result: time, damage taken, a rank from S to D.
@@ -127,6 +143,20 @@ side by side, and each should feel like the main event.
 - **Fair but challenging.** Every attack, the fast ones included, shows clearly that it's coming and can be dodged on
   its tell. Nothing hits without warning. Each of a boss's attacks has its own wind-up, so players rarely mistake one
   attack for another.
+- **The player is in control.** Nothing holds the player back for no reason (Aleix, 2026-12-04, on dashes that cut
+  you short: "figure out how to give the player what it desires while still not being OP, this applies to the
+  entire game, the player should not be locked by frustrating things"). Against several foes the lock goes where
+  the player chooses ("the tab key switches to pretty random enemies, the player never truly has the control"),
+  and it reaches any foe on about the player's level, archers included, not one on a balcony above until the
+  player climbs to it.
+- **Two hands on the keyboard** (Aleix, 2026-12-04: "the intended way is to have both hands on the keyboard because
+  of the 'l' key which is 'block/parrry'? Keep these keybinds, 2 hands on the keyboard"): the game is played and
+  taught on the keys; the mouse is never asked for.
+- **A camera that never fights the player,** as in the Souls games: never cut off around corners, on stairs or in
+  tight places (Aleix, 2026-12-04: "look at souls gameplay and see how the camera facilitates movement"). Every
+  scene glides back to the play camera with no cut and leaves the player facing the objective ("smoothly
+  transition the camera from the ship to the player's view, no cuts, smooth camera movement, same with all other
+  animations").
 - **Spectacular bosses.** Each boss is its own idea, with its own meaning and backstory, its own moveset, big effects
   and high-quality animation. No two bosses share attacks. Big effects on impacts, signature moments and phase
   changes; during a wind-up nothing covers the boss's body or weapon (Aleix, 2026-11-20).
