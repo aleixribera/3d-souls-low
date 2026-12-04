@@ -226,7 +226,7 @@ Object.assign(Game, {
     const spar = () => { if (!started) { started = true; $('loading').classList.remove('show'); sparring.start({ back: 'main' }); } };
     if (typeof showcase === 'undefined') { spar(); return; }
     // The show's setup builds its three grounds (seconds on a laptop): the loading screen covers it, painted first,
-    // as at the first launch (showcase.firstLaunch), instead of a title frozen under the pointer. play() lifts it.
+    // instead of a title frozen under the pointer. play() lifts it.
     // On the stepped clock (tests) at once, as loadingFirst.
     const go = () => { this.pendingLoad = false; if (!showcase.play({ toMenu: false, onEnd: spar })) spar(); };
     if (this.manualClock) { go(); return; }
