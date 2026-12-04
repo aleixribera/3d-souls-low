@@ -51,7 +51,7 @@ its closing check passes and the island release is live (`node tools/live-check.
 3. Only when all 19 are met: S4's closing check as one pass (PLAN S4 "Check"): a full play start to finish with keys
    and touch, the weapon check, `tools/story-curve.cjs` (LEVEL=corvel and gull-rock), three fresh judges and one
    whole-run reader (`tools/clip-sheet.cjs --look docs/style/board-1-boardc.jpg`), then the popup on Aleix's PC
-   (a one-off scheduled task, as `..l-maps	ools\install_shortcut.ps1`), a phone push, and "awaiting Aleix: play
+   (a one-off scheduled task, as `..\rl-maps\tools\install_shortcut.ps1`), a phone push, and "awaiting Aleix: play
    the Captain's island and give his opinion (S5 waits on it)" in STATE.md. That pass also writes
    `docs/story/island-recipe.md` (how to build an island, never what: no default layout or size; each island has
    one thing no other has; judge question "could this be another island reskinned?").
