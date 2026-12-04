@@ -25,8 +25,8 @@ x east, z north, y the floor, r the clear radius for foes and camera. Foe counts
 | quay | 32, -30 | 0 | 10 | the fish quay, 20 m wide | 1 |
 | market | 60, 20 | 0 | 16 | the market at the bay's head | 2 |
 | stair-head | 65, 64 | 6 | 10 | the terrace at the top of the 14 m town stair | 1 |
-| square | 65, 90 | 6 | 18 | the burning town square; checkpoint at its way out (108, 87) | 2 |
-| elite | 172, 92 | 12 | 20 | the church square; the bell tower falls 15 s in; checkpoint at its way out (189, 66) | 1 (First Mate Odo) |
+| square | 65, 90 | 6 | 18 | the burning town square; checkpoint `cp-town` at its way out (108, 87) | 2 |
+| elite | 172, 92 | 12 | 20 | the church square; the bell tower falls 15 s in; checkpoint at its way out (189, 60) | 1 (First Mate Odo) |
 | cliff | 189, 38 | 14.4 | 12 | the cliff road, a causeway on the east arm | 2 |
 | fort | 195, -24 | 16 | 20 | the harbour fort's court on the headland: the one fight of 3 | 3 |
 | dock | 124, -42 | 3 | 12 | the stone pier; checkpoint at the gangway (104, -44), right before the boss | 2 |
@@ -46,17 +46,10 @@ again on a death. Test: `node tests/solo-browser.cjs "Corvel isle"`.
   town square, the street's climb, church square, cliff road, fort, pier stair, pier, Brann's ship at sunset. Houses
   round the town's places (the kit's `around`), burning roofs and fires over the town, props in every place, the
   bell tower's fall in the elite's fight, the opening shot from the player across the bay to his ship and up to the
-  town. Checkpoints fill health. Laptop (`tools/isle-fps.cjs`): median 16.7 ms everywhere, but the wide views drop
-  frames (over 20 ms: fort 45%, deck 19%, pier stair 14%, cliff 8%; the town's places under 1%).
-- Pass 304's camera work (`wip/pass-304`) was not taken in: on Corvel's camera walk hidden 194 to 79 and cut 44 to 30,
-  but it fails 5 Corvel in-page tests (the ambush's gate, arena camera, washing line, cutting, the Captain's run).
+  town. Checkpoints fill health. 304's camera work kept (see its numbers in the pass's commit).
 
 ## Next (in order; one slice a pass, each proven in frames)
 
-0. The wide views' dropped frames (fort, deck, pier stair): culling or draw distance for the far town, measured with
-   `remote-test node tools/isle-fps.cjs` (goal: under 1% of frames over 20 ms at every place).
-   Also take pass 309's bounds-first `fit` (js/levels/corvel.js) into this file's copy of the house kit: the old one
-   costs every simulation's setup (309: 140 ms to 60 ms for Corvel).
 1. Pass 311's foes in the spots (its file lands; check every spot's fight in frames and with the camera walk's `--fight`).
 2. The landing view: the town on its hill must read from the beach (lower or thin the quay's warehouses, raise the town's
    silhouette, smoke columns); the beach's floor sand, not paving; wrecks on the shore.

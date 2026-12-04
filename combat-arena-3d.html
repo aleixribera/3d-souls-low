@@ -788,6 +788,7 @@ const GAME_FILES = [
   'levels/story-greybox.js',   // the Story frame's greybox levels (STORY_LEVELS, PLAN S2)
   'levels/corvel-foes.js',   // (pass 311) who fights at each of Corvel's fight spots
   'levels/corvel.js',   // the Story's first level, the Pillager Captain's (PLAN S4)
+  'levels/corvel-isle.js',   // Corvel rebuilt big (pass 310, docs/level1-rebuild-progress.md): a draft level until it replaces Corvel
   'levels/gull-rock.js',   // level 0, the tutorial island (PLAN S4c)
   'data/levels.js',
   'levels/kit-shifts.js',   // the arena kit's greybox rooms add themselves to the test levels
@@ -1112,6 +1113,7 @@ if (location.hash === '#dev' && !window.__bootShown) {
   await loadScript('suite-showcase.js', 'tests/');   // the showcase: every beat still happens
   await loadScript('suite-story-run.js', 'tests/');   // the Story frame (PLAN S2)
   await loadScript('suite-corvel.js', 'tests/');   // Corvel, burning: the Captain's level (PLAN S4)
+  await loadScript('suite-corvel-isle.js', 'tests/');   // Corvel rebuilt big (pass 310)
   await loadScript('suite-gull-rock.js', 'tests/');   // Gull Rock: level 0, the tutorial island (PLAN S4c)
   await loadScript('suite-menus.js', 'tests/');   // the menus (PLAN S2b): their scenes by id, their shape
   // Developer viewers: F8 texture lab, F9 model lab (MODELLAB.open('<model id>')).

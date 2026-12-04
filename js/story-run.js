@@ -236,6 +236,8 @@ const storyRun = (() => {
     run.checkpoint = z.id; run.zones = openZones();
     for (const e of Game.enemies) if (!e.alive() && e.key) Game.cleared.add(e.key);
     fillFlasks(Game.player);
+    // (pass 310) Health too (Aleix, docs/level1-rebuild.md: "Reaching one fills your health and your heals").
+    const p = Game.player; if (p && p.alive && p.alive()) p.hp = p.maxHp;
     events.emit('storyCheckpoint', { zone: z.id });
     save();
   }
