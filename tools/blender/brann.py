@@ -6,7 +6,7 @@
 # side with a strap of Corvel's stolen bells across his chest, a ragged black mantle on the other; an iron bracer and a
 # barbed hook; a bill whose cleaver is notched like a saw, Corvel's gold star lashed under its head.
 # Made by tools/blender/toon_rig.py: one rigid piece per bone of js/rig.js's skeleton at scale 1 (MODEL_DEFS.pillagerCaptain),
-# named brann:<bone>__<slot>; the game scales him 1.6x (3.1 m, twice the young pirate).
+# named brann:<bone>__<slot>; the game scales him 2.25x (pass 303: 4 m, a hunched giant over the young pirate).
 # Rest pose: upright, arms hanging. Bones at rest: spin (0, .95, 0), chest (0, 1.0, 0), neck (0, 1.62, 0), head (0, 1.69, 0);
 # shoulders x +-SX, y 1.55, elbows y 1.25, wrists y .95; hips x +-.15, y .9, knees y .45. The hunch is the model's posture.
 # The bill (the weapon bone): the old bill's reach in the world (every length along it x .906), so every hitbox, grip and
@@ -27,7 +27,7 @@ import toon_props as TP
 import sdf_blender as SB
 
 SB.OPEN[0] = 0
-COL = {'skin': (0.42, 0.3, 0.24), 'eye': (1, 0.5, 0.1), 'dark': (0.01, 0.005, 0.004), 'beard': (0.013, 0.007, 0.005), 'coat': (0.45, 0.03, 0.02),
+COL = {'skin': (0.42, 0.3, 0.24), 'eye': (1, 0.5, 0.1), 'dark': (0.01, 0.005, 0.004), 'beard': (0.013, 0.007, 0.005), 'coat': (0.2, 0.025, 0.018),
        'sash': (0.7, 0.45, 0.1), 'trousers': (0.05, 0.02, 0.01), 'boots': (0.023, 0.01, 0.006), 'hat': (0.01, 0.006, 0.004), 'teeth': (0.8, 0.7, 0.45),
        'leather': (0.1, 0.035, 0.012), 'metal': (0.58, 0.6, 0.66), 'iron': (0.2, 0.2, 0.22), 'hook': (0.75, 0.77, 0.82), 'mantle': (0.03, 0.025, 0.025),
        'blade': (0.7, 0.72, 0.78), 'wood': (0.19, 0.07, 0.022), 'wrap': (0.9, 0.85, 0.7), 'star': (1.0, 0.8, 0.2),
@@ -120,8 +120,8 @@ coat.sub(Prim(opening, P(-0.4, HEM - 0.05, 0.9), P(0.4, 1.62, 0.0)), 0.015)
 coat.sub(Prim(lambda x, y, z: np.maximum(np.abs(x) - 0.03, np.maximum(y - 0.0, 0.62 - z)), P(-0.1, HEM - 0.05, 0.0), P(0.1, 0.62, -0.9)), 0.01)   # a vent at the back
 def hem(x, y, z):   # the torn hem: strips of uneven length, a few cut deep
     a = np.arctan2(y, x)
-    t = np.abs(np.sin(a * 6.5 + 0.6)) ** 0.6 * 0.6 + 0.4 * (0.5 + 0.5 * noise(np.cos(a), np.sin(a), 0.0, 2.6, 11))
-    return HEM + 0.24 * t - z
+    t = np.abs(np.sin(a * 9.5 + 0.6)) ** 0.35 * 0.7 + 0.3 * (0.5 + 0.5 * noise(np.cos(a), np.sin(a), 0.0, 2.6, 11))
+    return HEM + 0.42 * t - z
 coat.clip(Prim(hem, P(-2, -2, -1), P(2, 2, 3)), 0.006)
 coat.disp(lambda x, y, z: 0.006 * noise(x, y, z, 18, 5), (P(-1.2, 0, 1.2), P(1.2, 2.0, -1.2)))   # worn, not pressed
 ob = surface(coat, 2200, 12, 8)
@@ -161,9 +161,9 @@ st = F('strap'); sp = [P(0.34, 1.6, 0.05), P(0.24, 1.48, 0.3), P(0.0, 1.27, 0.38
 st.add(chain(sp, [0.035] * 5, 0.02))
 R.put('chest', 'leather', surface(st, 150))
 bells = F('bells')
-for t in (0.35, 0.55, 0.75):
+for t in (0.2, 0.35, 0.5, 0.65, 0.8):
     i = int(t * 4); f = t * 4 - i; c = lerp(sp[i], sp[min(i + 1, 4)], f) + v3((0, -0.02, -0.07))
-    bells.add(cone(c + v3((0, 0, 0.03)), c - v3((0, 0, 0.07)), 0.03, 0.06), 0.02); bells.add(sphere(c - v3((0, 0, 0.08)), 0.018), 0.0)
+    bells.add(cone(c + v3((0, 0, 0.04)), c - v3((0, 0, 0.1)), 0.04, 0.085), 0.02); bells.add(sphere(c - v3((0, 0, 0.11)), 0.024), 0.0)
 R.put('chest', 'sash', surface(bells, 180))
 # a ragged black mantle over his right shoulder and down his back
 mt = F('mantle')
@@ -174,6 +174,15 @@ def mantle_hem(x, y, z): return 1.2 + 0.12 * np.abs(np.sin(x * 38 + 0.5)) ** 0.7
 mt.clip(Prim(lambda x, y, z: mantle_hem(x, y, z), P(-2, -2, -1), P(2, 2, 3)), 0.005)
 mt.disp(lambda x, y, z: 0.01 * noise(x, y, z, 30, 8), (P(-0.8, 1.0, 0.6), P(0.6, 2.0, -0.6)))
 R.put('chest', 'mantle', surface(mt, 420))
+# (pass 303) a second tier: a torn black cape over both shoulders to mid-back, its rags breaking the coat's slab
+cp = F('cape')
+cp.add(ellipsoid(P(0, 1.42, -0.04), (0.6, 0.36, 0.42)), 0.0)
+cp.sub(ellipsoid(P(0, 1.42, 0.0), (0.56, 0.32, 0.38)), 0.0)
+cp.clip(Prim(lambda x, y, z: np.maximum(-y - 0.02 + 0.06 * np.abs(x), 1.7 - z - 0.9), P(-2, -2, -1), P(2, 2, 3)), 0.01)
+def cape_hem(x, y, z): return 1.12 + 0.2 * np.abs(np.sin(np.arctan2(y, x) * 7 + 0.3)) ** 0.5 + 0.04 * noise(x, y, z, 20, 6) - z
+cp.clip(Prim(lambda x, y, z: cape_hem(x, y, z), P(-2, -2, -1), P(2, 2, 3)), 0.005)
+cp.disp(lambda x, y, z: 0.012 * noise(x, y, z, 30, 12), (P(-0.9, 1.0, 0.7), P(0.9, 2.0, -0.7)))
+R.put('chest', 'mantle', surface(cp, 520))
 
 # ---- the arms: crimson sleeves with turned-back cuffs; a gloved fist round the haft; an iron bracer, a barbed hook -------
 for k, side, bone in (('r', -1, 'R'), ('l', 1, 'L')):
@@ -182,6 +191,8 @@ for k, side, bone in (('r', -1, 'R'), ('l', 1, 'L')):
     B.arm(sl, k, 0.016 * h, to=cf + 0.06)
     el, fs = B.arms[k]['el'], B.arms[k]['fist']
     sl.add(sphere(B.sh[k] - v3((0, 0, 0.02)), 0.15), 0.08)
+    sl.add(ellipsoid(lerp(B.sh[k], el, 0.45) + v3((side * -0.01, 0.03, 0)), (0.13, 0.12, 0.17)), 0.06)   # (pass 303) the bicep, a shaped arm
+    sl.add(ellipsoid(lerp(el, fs, 0.25) + v3((0, 0.02, 0)), (0.12, 0.11, 0.14)), 0.05)                    # the forearm's swell
     sl.add(cone(lerp(el, fs, cf - 0.3), lerp(el, fs, cf), 0.13, 0.16), 0.015)                     # the turned-back cuff
     sl.disp(lambda x, y, z: 0.005 * noise(x, y, z, 20, 9), (B.sh[k] - v3((0.3, 0.3, 0.8)), B.sh[k] + v3((0.3, 0.3, 0.2))))
     ob = surface(sl, 520)
@@ -230,12 +241,12 @@ for k, side, bone in (('r', -1, 'R'), ('l', 1, 'L')):
     R.put('knee' + bone, 'boots', surface(bt, 420))
 
 # ---- the bill (the weapon bone): the cleaver notched like a saw, Corvel's star lashed under the head ----------------------
-K = 1.45 / 1.6
+K = 1.45 / 2.25
 BX, BY = -SX, WR - 0.045
 HEAD = 1.3 * K
 def W(zz, dy=0.0, dx=0.0): return tuple(P(BX + dx, BY + dy, zz))
-R.put('weapon', 'wood', TP.tube('wood', [W(z) for z in np.linspace(-0.83, HEAD - 0.05, 6)], [0.032] * 6, seg=10, subd=1))
-R.put('weapon', 'metal', TP.revolve('metal', [(0, 0.0), (0.034, -0.01), (0.032, -0.08), (0.0, -0.14)], c=W(-0.82), axis=tuple(P(0, 0, 1)), seg=10, subd=1))
+R.put('weapon', 'wood', TP.tube('wood', [W(z) for z in np.linspace(-0.83 * K / 0.906, HEAD - 0.05, 6)], [0.03] * 6, seg=10, subd=1))
+R.put('weapon', 'metal', TP.revolve('metal', [(0, 0.0), (0.034, -0.01), (0.032, -0.08), (0.0, -0.14)], c=W(-0.82 * K / 0.906), axis=tuple(P(0, 0, 1)), seg=10, subd=1))
 def bw(t): return (0.06 + 0.27 * math.sin(math.pi * (0.1 + 0.85 * t)) ** 0.8) * K
 bl = []; wd = []
 for i, t in enumerate(np.linspace(0, 1, 23)):

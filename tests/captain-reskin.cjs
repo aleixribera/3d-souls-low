@@ -5,6 +5,7 @@
 // hitboxes, damage, reach, tracking, pulls, fires, phases. Only the names may change here; the look lives in BOSS_FX.
 // Regenerate the snapshot only for a deliberate change to how he fights: SNAPSHOT=1 node tests/captain-reskin.cjs. Pass 242
 // changed only his size, by hand in the snapshot: the world card's model (scale 1.45 to 1.6, bulk 1.25 to 1, bodyRadius 0.9).
+// Pass 303 too, the same way: a hunched giant (scale 1.6 to 2.25, bodyRadius 1.05); his boxes and reach unchanged.
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const root = path.join(__dirname, '..');

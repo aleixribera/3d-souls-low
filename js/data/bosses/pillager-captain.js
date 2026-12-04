@@ -32,7 +32,7 @@
 // Corvel crew (Bright and Bold).
 {
   const MATS = {
-    coat: { tex: 'abbeyLinen', tint: 0xb8281c, decay: 0.2 },   // (pass 287) crimson, worn
+    coat: { tex: 'abbeyLinen', tint: 0x6a1812, decay: 0.3 },   // (pass 303) oxblood, so the brass, iron and edge separate from it
     skin: { tex: 'paleSkin', tint: 0xa87a62, decay: 0.3 },     // weathered, ash in it
     eye: { glow: 0xff7a1a },                                    // two embers deep under the brow
     teeth: { tex: 'archerCanvas', tint: 0xd8c27a, decay: 0.3 },
@@ -57,7 +57,7 @@
     burn: { glow: 0xff6a20 },
   };
   MODEL_DEFS.pillagerCaptain = {
-    extends: 'ashBase', faction: 'ashen', budget: 'boss', fit: 1.0, limbSides: 8, rim: 0.3,
+    extends: 'ashBase', faction: 'ashen', budget: 'boss', fit: 1.0, limbSides: 8, rim: 0.8,
     proportions: { shoulderX: 0.46, torsoW: 0.3, torsoD: 0.26, armR: 0.1, legR: 0.1, headR: 0.15, handR: 0.08, footLen: 0.36 },
     // (pass 243, the card's) the hook held up by his shoulder at rest and in his walk (`holdArmL`: Rig.walk keeps it raised)
     posture: { chest: [0.2, 0, 0], neck: [0.12, 0, 0], head: [-0.22, 0, 0.04],   // (pass 287) hunched over you, the head low, eyes up
@@ -76,14 +76,14 @@
     // his joints bend as one body (the coat's waist is wide: its seam within reach)
     softJoints: { chest: 0.5, neck: 0.12, armL: 0.2, armR: 0.2, elbowL: 0.16, elbowR: 0.16, legL: 0.2, legR: 0.2, kneeL: 0.14, kneeR: 0.14 },
     skirt: { from: 0.88, to: 0.22, take: 0.85, width: 0.12 },   // the coat's skirt moves as cloth over his thighs (bodykit, pass 239)
-    weaponFloor: { at: 1.09, r: 0.24 },   // the cleaver's root comes down on the stones (the anchor dropped, the kindling) and rests there; the spike may bite in
+    weaponFloor: { at: 0.775, r: 0.17 },   // the cleaver's root comes down on the stones (the anchor dropped, the kindling) and rests there; the spike may bite in
     weapon: null,          // the bill is part of the figure (the `weapon: true` pieces above)
-    edgeTell: { slot: 'blade', size: 0.55, along: 0.9 },   // (pass 113) his wind-ups glow on the bill's edge, not over his hands and body
+    edgeTell: { slot: 'blade', size: 0.42, along: 0.9 },   // (pass 113) his wind-ups glow on the bill's edge, not over his hands and body
     hidden: ['burn'],      // the lit edge and the fire: shown by the lit phase's `reveal`
     grip: { span: [-0.63, 0.9], gap: 0.18, rest: [-0.95, 0.25, 3.14] },   // at rest the bill slants up across him, the blade toward you
     weaponRest: -1.0,      // where views that don't hold the haft (the codex, the finale) stand it
-    embers: { head: [0, -0.045, 0.69] },   // the wrap burning under the head (shown only while he burns: js/finale.js)
-    eyes: null,
+    embers: { head: [0, -0.045, 0.49] },   // the wrap burning under the head (shown only while he burns: js/finale.js)
+    eyes: { color: 0xff8a2a, size: 0.012, spread: 0.05, at: [0, 0.1, 0.12], halo: 0.55, flare: 1.2 },   // (pass 303) two embers that read from the game camera, flaring in his wind-ups
     anim: {
       // (pass 287) a slow, heavy breath and a still, fixed stare; a rolling stomp; a giant's flinch; he goes down to his knees and folds
       idle: { breathRate: 0.8, breath: 0.03, headDrift: 0.012, sway: 0.02, twitch: 0 }, walk: { twist: 0.14, roll: 0.09, headNod: 0.03, elbow: 0.12, drag: 0.15 },
@@ -340,7 +340,8 @@
   const CAPTAIN = {
     id: 'pillagerCaptain', model: 'pillagerCaptain', name: 'Captain Brann',
     description: 'Captain Brann of Corvel, who burns what he can\'t carry. His bill harpoons you from afar, cuts the rigging three times (parry them), drops like an anchor (roll it), and its hook reels you in for the chop. At half his strength he torches the harbour: where the burning bill lands, fire stays on the floor. Step out of it.',
-    scale: 1.6, bulk: 1.0, radius: 0.66, bodyRadius: 0.9, color: 0x3a2c28, weapon: 'spear', idle: 'guard',
+    scale: 2.25, bulk: 1.0, radius: 0.66, bodyRadius: 1.05,   // (pass 303) a hunched giant, 2.2x the young pirate; his reach is the boxes', kept
+    color: 0x3a2c28, weapon: 'spear', idle: 'guard',
     visual: { skin: 0x4a4440, skinMetal: 0.4, metal: 0.35, roughness: 0.55, rim: 0.9, cloak: true },   // only the box rig's, drawn when the model is off: his look is MODEL_DEFS.pillagerCaptain's
     // hp: the old Captain's (v7.41.0), now over two phases on one bar.
     hp: 1800, poise: 200, speed: 2.4, turnRate: 3.4, trackRate: 1.6, approach: 0.55, kite: 0.15,
