@@ -33,7 +33,7 @@
   const HELM = Object.fromEntries(['brass', 'verd', 'glass', 'glow', 'shell', 'lead'].map(k => [`helm${k[0].toUpperCase()}${k.slice(1)}`, KIT[k]]));
   const ANIM = {
     idle: { breathRate: 0.7, breath: 0.022, headDrift: 0.04, sway: 0.016, twitch: 0.2 }, walk: { twist: 0.1, roll: 0.06, headNod: 0.04, elbow: 0.2, drag: 0.12 },
-    flinch: { head: 0.35, chest: 0.35, arms: 0.3 }, death: { buckle: 1, slump: 0.7 },
+    flinch: { head: 0.35, chest: 0.35, arms: 0.3 }, death: { buckle: 1, slump: 0.7 }, cloth: [],   // no loincloths (the base's loin bones)
   };
   const parts = (sis, bones) => Object.entries(bones).flatMap(([bone, list]) => list.map(slot =>
     ({ use: 'baked', mesh: `castellans:${sis}_${bone}__${slot}`, bone, slot, tile: 0.42, ...(bone === 'weapon' ? { weapon: true } : {}) })));
