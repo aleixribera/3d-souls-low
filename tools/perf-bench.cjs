@@ -573,6 +573,108 @@ async function main() {
       await P.context.close();
       save();
     }
+    // ---- tour: PLAN P1's check (docs/speed.md). The game as a player meets it today, every frame timed and no part
+    // skipped for being slow: a first visit's load to the title, the menus walked by keys (Story, Back, Boss Rush, Leave,
+    // twice), Gull Rock and Corvel each chosen and played from their start (30 s walked and fought through), Corvel's
+    // Captain fought, and a Boss Rush fight alone. Loads are from the choice to control (the loading screen's wait).
+    // Frames over 25 ms are P1's stutters; the 1% low is the slowest 1% of frames' average rate.
+    if (only.has('tour')) {
+      const TOUR = result.tour = { loads: {}, screens: {} };
+      const STUTTER = 25;
+      const keepT = (name, rec) => {
+        const s = frameStats(rec) || { frames: 0 };
+        s.over25 = rec.dt.filter(v => v > STUTTER).length;
+        s.stutters = rec.dt.map((v, i) => [Math.round(rec.at[i] - rec.t0page), Math.round(v)]).filter(([, v]) => v > STUTTER).slice(0, 40);
+        TOUR.screens[name] = s; save();
+        console.log(`tour ${name}: ${s.frames} frames, avg ${s.avgFps} fps, 1% low ${s.low1}, worst ${s.max} ms, ${s.over25} over ${STUTTER} ms`);
+      };
+      // A first visit: a fresh browser profile, nothing stored, to the title's first frame.
+      { const F = await newPage(browser); const l = await measureLoad(F.page, F.cdp, url + '?firstvisit'); TOUR.loads.firstVisit = l; result.errors.push(...F.errors); await F.context.close(); }
+      const P = await newPage(browser);
+      TOUR.loads.title = await measureLoad(P.page, P.cdp, url);
+      if (!result.gpu) result.gpu = await gpuString(P.page);
+      console.log(`tour loads: first visit ${TOUR.loads.firstVisit.firstFrameMs} ms, again ${TOUR.loads.title.firstFrameMs} ms to the title`);
+      await toTitle(P.page);
+      await P.page.waitForFunction(() => typeof lobbyScene === 'undefined' || lobbyScene.ready === undefined || lobbyScene.ready, null, { timeout: 60000 }).catch(() => {});
+      // The menus, by keys, as menu-perf walks them.
+      await P.page.evaluate(() => { input.suspended = false; __bench.start(); });
+      const pick = async name => {
+        for (let i = 0; i < 12 && await P.page.evaluate(() => Game.menuItems[Game.selected].name) !== name; i++) { await P.page.keyboard.press('ArrowDown'); await P.page.waitForTimeout(120); }
+        await P.page.keyboard.press('Enter');
+      };
+      const land = (fn, what) => P.page.waitForFunction(fn, null, { timeout: 30000 }).catch(() => { throw new Error('tour: ' + what + ' did not land'); });
+      for (let round = 0; round < 2; round++) {
+        await pick('Story'); await land(() => Game.screen === 'storyRun', 'Story'); await P.page.waitForTimeout(1200);
+        await P.page.keyboard.press('Escape'); await land(() => Game.screen === 'main', 'Back'); await P.page.waitForTimeout(1200);
+        await pick('Boss Rush'); await land(() => multiplayer.panelOpen && !document.getElementById('lobbyLeader').hidden, 'Boss Rush'); await P.page.waitForTimeout(1200);
+        await P.page.keyboard.press('Escape'); await land(() => !multiplayer.panelOpen && Game.screen === 'main', 'Leave'); await P.page.waitForTimeout(1200);
+      }
+      keepT('menus', await P.page.evaluate(() => __bench.stop()));
+      // Chosen, through the loading screen, to control: ms.
+      const enter = (start, ok) => P.page.evaluate(async ({ start, ok }) => {
+        const t0 = performance.now();
+        (0, eval)(start);
+        const done = (0, eval)('() => ' + ok);
+        await new Promise((r, no) => { const f = () => done() ? r() : performance.now() - t0 > 120000 ? no(new Error('never playable')) : requestAnimationFrame(f); requestAnimationFrame(f); });
+        return Math.round(performance.now() - t0);
+      }, { start, ok });
+      // Walked forward and fighting for `seconds`, the camera swept, the player unhurt; locked on the nearest boss if any.
+      const play = (seconds, at = null) => P.page.evaluate(async ({ seconds, at }) => {
+        let seed = 777; Math.random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+        if (at) { const p = Game.player; p.x = p.px = at[0]; p.z = p.pz = at[1]; p.y = p.py = world.floorY(at[0], at[1], at[2]); p.vx = p.vz = p.vy = 0; p.grounded = true; p.peak = p.y; }
+        input.suspended = false; gamepad.neutralRequired = false; Game.worldWaiting = false;
+        __bench.start();
+        const t0 = performance.now();
+        let lastLight = 0, lastHeavy = 0;
+        await new Promise(r => { const f = () => {
+          const t = (performance.now() - t0) / 1000; if (t > seconds) { r(); return; }
+          if (Game.player.alive()) Game.player.hp = Game.player.maxHp = 1e9;
+          const boss = Game.enemies.find(e => e.isBoss && e.isBoss() && e.alive && e.alive());
+          if (boss && Game.lock !== boss && Game.setLock) Game.setLock(boss);
+          input.down('KeyW');
+          if (t - lastLight > 0.45) { lastLight = t; input.down('KeyJ'); setTimeout(() => input.up('KeyJ'), 60); }
+          if (t - lastHeavy > 2.1) { lastHeavy = t; input.down('KeyK'); setTimeout(() => input.up('KeyK'), 300); }
+          if (!boss) Game.mouseLook(Math.sin(t * 0.9) * 6, 0);
+          requestAnimationFrame(f); }; requestAnimationFrame(f); });
+        input.up('KeyW');
+        return __bench.stop();
+      }, { seconds, at });
+      const story = async id => {
+        await toTitle(P.page);
+        TOUR.loads[id] = await enter(`storyRun.draft('${id}')`, `Game.mode === 'play' && Game.loading <= 0 && Game.level && Game.level.id === '${id}'`);
+        console.log(`tour load ${id}: ${TOUR.loads[id]} ms`);
+        keepT(id, await play(30));
+      };
+      await story('gull-rock');
+      await story('corvel');
+      // Corvel's Captain: at the harbour stair's foot (tools/corvel-play.cjs WF(213, 62)), his entrance and his fight.
+      const FOOT0 = [206, 62], FOOT = [143.805, 17.743], WA = -1.65, dx = 213 - FOOT0[0], dz = 62 - FOOT0[1];
+      keepT('corvel-captain', await play(30, [FOOT[0] + dx * Math.cos(WA) - dz * Math.sin(WA), FOOT[1] + dx * Math.sin(WA) + dz * Math.cos(WA), 3]));
+      await P.page.evaluate(() => { try { storyRun.quit(); } catch (e) { Game.showMenu('main'); } });
+      // Boss Rush alone: the lobby, Start, the run to control, then its first fight.
+      await toTitle(P.page);
+      const rushAt = await P.page.evaluate(async () => {
+        const wait = (ok, s, what) => new Promise((r, no) => { const end = performance.now() + s * 1000; const f = () => ok() ? r() : performance.now() > end ? no(new Error('timed out: ' + what)) : setTimeout(f, 16); f(); });
+        const i = Game.menuItems.findIndex(m => m.name === 'Boss Rush');
+        input.suspended = false; gamepad.neutralRequired = false;
+        Game.select(i, true); Game.confirm();
+        await wait(() => multiplayer.connected && !document.getElementById('lobbyLeader').hidden, 60, 'lobby');
+        await new Promise(r => setTimeout(r, 1000));
+        const t0 = performance.now();
+        document.getElementById('lobbyStart').click();
+        await wait(() => multiplayer.info.ready && Game.mode === 'play' && Game.loading <= 0 && !multiplayer.runIntroActive && multiplayer.info.receivedFrames > 2, 90, 'run');
+        return Math.round(performance.now() - t0);
+      }).catch(e => ({ error: String(e).slice(0, 200) }));
+      if (typeof rushAt === 'number') { TOUR.loads.rush = rushAt; console.log(`tour load rush: ${rushAt} ms`); keepT('rush', await play(40)); }
+      else TOUR.rushError = rushAt.error;
+      await P.page.evaluate(() => { try { multiplayer.leave && multiplayer.leave(); } catch (e) { /* none */ } });
+      const sc = Object.values(TOUR.screens);
+      TOUR.whole = { over25: sc.reduce((a, s) => a + (s.over25 || 0), 0), worst: Math.max(...sc.map(s => s.max || 0)), low1: Math.min(...sc.map(s => s.low1 || 0)) };
+      console.log(`tour: ${TOUR.whole.over25} frames over ${STUTTER} ms, worst ${TOUR.whole.worst} ms, lowest 1% low ${TOUR.whole.low1}`);
+      result.errors.push(...P.errors);
+      await P.context.close();
+      save();
+    }
     // ---- shots ----
     if (only.has('shots')) {
       fs.mkdirSync(shotDir, { recursive: true });
