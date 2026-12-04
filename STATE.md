@@ -13,7 +13,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Note 1 climb back in check with turns (281, v7.295.0): market and Gull Rock pairs harder; `CLIMB=1` and `MASH=1` ok.
 - Notes 12-13 part (283): no gates, ways lit, scenes glide back to the goal's glow, ship scene after each boss
   (`tests/way-finding.cjs`); open: reader 7/13, the squares (`docs/story/way-finding.md`).
-- Notes 18, 10, movement, mashing met (282, judges 3/3, `docs/combat-feel-2026-12-04.md`).
+- Notes 18, 10, movement, mashing (282); movement 2 (305: run pose, brake, banked turns, no strafe spiral, locked up =
+  screen up; judges 3/3, `docs/combat-feel-2026-12-04.md`); counter to the deflected foe (305). Next: foes react.
 - Camera 14-15 (278 met Gull Rock; 304 held on `wip/pass-304` at the cap, unverified: drawn-house camera boxes,
   3 stairs 7 m, lock glide; Corvel before 194 hidden / 44 cut; next steps in its commit message).
 - S4 left: notes 11-13, 15; Gull Rock dune, landing (BACKLOG); judges; popup.
