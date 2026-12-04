@@ -397,7 +397,7 @@ function trade(greed) {
     heavy: 0, jump: 0, parry: 0, evade: 0, jumpDodge: 0 }, () => (greed ? 0.1 : 0.55)); p.ctl = b.brain.hands;   // careful at 0.55: above every mood's slip chance (0.5 at most since v7.65.0)
   p.z = e.z + e.radius + p.radius + 0.5; p.vx = p.vz = 0; e.yaw = 0; e.cooldown = 30;
   observe(b, p, [e], 2.9);
-  e.beginAttack(e.baseDef.attacks.find(a => a.id === 'sweep')); e.stateTime = e.attack.hits[0].startup - 0.4;
+  e.beginAttack(e.baseDef.attacks.find(a => a.id === 'sweep')); e.stateTime = e.attack.hits[0].startup - 0.55;   // pass 308: a light needs 0.34 s to come out (was 0.2), so the trade opens earlier
   const hp = p.hp, bossHp = e.hp; let attacked = false;
   for (let i = 0; i < 60; i++) {
     sim.setPlayers([]); sim.tick(dt); attacked ||= p.isAttacking();

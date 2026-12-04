@@ -34,10 +34,10 @@ const SPARRING_DRILLS = [
       { at: 0.45 + SPARRING_SWING, move: null }, { at: 0.5 + SPARRING_SWING, press: 'light' }] },
     on: (type, d, t, g) => type === 'strike' && d.attacker === g.player && !!d.strike.riposte && t.from === 'dodge' },
   { id: 'string', name: 'String', keys: ['light', 'light', 'light', 'light'], swings: false,
-    demo: { time: 2.6, steps: [{ at: 0.2, press: 'light' }, { at: 0.65, press: 'light' }, { at: 1.1, press: 'light' }, { at: 1.6, press: 'light' }] },
+    demo: { time: 3.0, steps: [{ at: 0.2, press: 'light' }, { at: 0.75, press: 'light' }, { at: 1.3, press: 'light' }, { at: 1.95, press: 'light' }] },   // pass 308's pace: a blow every ~0.6 s
     check: g => g.player.state === PS.ATTACK && !!g.player.attack && g.player.attack.id === 'light4' },
   { id: 'finisher', name: 'Finisher', keys: ['light', 'light', 'heavy'], swings: false,
-    demo: { time: 2.4, steps: [{ at: 0.2, press: 'light' }, { at: 0.65, press: 'light' }, { at: 1.1, press: 'heavy' }] },
+    demo: { time: 2.8, steps: [{ at: 0.2, press: 'light' }, { at: 0.75, press: 'light' }, { at: 1.3, press: 'heavy' }] },
     check: g => g.player.state === PS.ATTACK && !!g.player.attack && /^finisher/.test(g.player.attack.id) },
   { id: 'deflect', name: 'Deflect', keys: ['block'], swings: true,
     demo: { time: SPARRING_SWING + 1.2, steps: [{ at: 0.2, swing: true }, { at: 0.12 + SPARRING_SWING, press: 'block' }] },

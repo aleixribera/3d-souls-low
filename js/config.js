@@ -1526,7 +1526,8 @@ const CONFIG = {
     // past its reach. An open counter always uses light.
     dashIn: { gap: [1.8, 3.4], rate: 0.6, rest: 5, heavy: 0.8, counterReach: 1.2 },
     // Risk is chosen on a clock, never re-rolled every frame.
-    risk: { interval: [2.5, 4], duration: [1.3, 2.1], windowSlack: 0.5, minWindow: 0.28,
+    // minWindow 0.28 -> 0.4 (pass 308): a light's wind-up is 0.34 s now (was 0.2); a trade begun with less is cut off.
+    risk: { interval: [2.5, 4], duration: [1.3, 2.1], windowSlack: 0.5, minWindow: 0.4,
       combo: 0.9, earlyRollChance: 0.35, rollLead: [0.12, 0.22] },
     // Caution: under `below` of its health (`dry` with no flask left) a bot takes no greedy trade, goes in only for a
     // real opening with `safety` s more to spare, keeps `spacing` m more room and waits `patience` times as long before
