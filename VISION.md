@@ -165,7 +165,10 @@ side by side, and each should feel like the main event.
   and moody, without going too far (Aleix, 2026-12-03). The look is **Bright and Bold** (Aleix's pick from five
   style boards, 2026-12-03: "I am decided"): look C carried out to sea, noon sun, full colour, the game's own ink and
   light bands (`docs/style/board-1-boardc.jpg`). Bright means bold colour, never blown-out light (Aleix, 2026-12-03,
-  on Corvel: "way way way too bright, overexposed").
+  on Corvel: "way way way too bright, overexposed"), nor so much contrast that icons, the UI or a foe's glowing
+  weapon get lost (Aleix, 2026-12-04: "There was too much brightness all over the map, icons, UI, and enemy
+  glowing weapons were not easily visible, the darker style from before worked well for that, I think the world
+  has to get a bit less contrasty and overexposed, still maintaining its cool style").
 - **Exceptional models,** the bosses most of all: the best art direction. Characters are simple to see and
   understand (Aleix, 2026-12-03: "all enemies tend to have a lot more important details that look wrong when the
   models are built. Let's make the characters simpler to see and understand so that it doesn't look bad"): a clear
@@ -187,7 +190,8 @@ side by side, and each should feel like the main event.
 - **The UI** fits the game's tone, is easy to use and looks great. Plain English in menus, the HUD and end screens.
   The menus are fresh and bright and show what the game is about, drawn live from the game's own models, so a new
   model shows there with no work on the menu (Aleix, 2026-12-03).
-- **Smooth on integrated graphics:** at least 60 fps on the Normal preset. Two presets: Normal for everyone, Ultra for
+- **Smooth on integrated graphics:** at least 60 fps on the Normal preset, locked on the Fedora laptop, with no
+  stutter anywhere and fast loads (Aleix, 2026-12-04: "Make things load fast, 0 stutters in the entire game, menus, etc, and locked 60 fps on the laptop."). Two presets: Normal for everyone, Ultra for
   Aleix's PC. Models may be as detailed as they need to be within that. No preset ever renders below 100% render
   scale (CSS pixels; sharpness capped at 2x on phones, Aleix 2026-11-21) (it looks terrible): find the speed elsewhere. Normal has all of Ultra's cool effects, just toned down
   slightly so they run as well as possible on low-end PCs. Lighting is baked for everything: levels, boss arenas,

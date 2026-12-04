@@ -4,13 +4,13 @@ The order of work under `VISION.md`, from the director's grillings with Aleix on
 
 ## How the work runs (Aleix, 2026-12-03)
 
-- **Two tracks side by side:** Boss Rush (R) and Story (S), each taking its own items in order. Story runs up to four passes at once on
-  separate files ("We can make it finish faster"), sharing the two browser slots; Rush one. A track waits on the other
-  only where an item says so.
+- **Three tracks side by side:** Boss Rush (R), Story (S) and Speed (P), each taking its own items in order. Passes
+  run at once as many as make sense on separate files (Aleix, 2026-12-04: "Run more passes at the same time if you
+  want, as long as it makes sense and they won't trip over each other"), sharing the browser slots; the Fedora laptop
+  is open for testing ("the laptop is open for testing!"). A track waits on another only where an item says so.
 - **No usage limit:** "I will stop it when I want".
 - **Fast passes** ("Passes take about 50 minutes ... cut the time to 1/10th"; then "I know some steps can't really be
-  that faster, but there was a lot of bloat"): measured per item met, 136 min and $36 today (coach 249, passes
-  226-243), toward a tenth. A pass is as short as its work allows (coach 249's floor: the model's own 17.5 min, a
+  that faster, but there was a lot of bloat"): measured per item met (coach 265: 34.7 min, $9). A pass is as short as its work allows (coach 249's floor: the model's own 17.5 min, a
   Blender build 15-20, a judged play at 1x 12). It proves its change with the one test and frame that cover it;
   judges, readers, clips and 1x plays run once per item, at its end, all at once with the diff review; checks no
   judge watches play at `ARENA_FAST`; nothing re-run unchanged; few large turns, no rereading. Check: minutes per item
@@ -30,14 +30,11 @@ The order of work under `VISION.md`, from the director's grillings with Aleix on
   it, from a cramped room to a huge crater ("don't be afraid to have larger arenas for the bosses, or smaller
   arenas"), the camera fitted to each. Corvel's draft, Gull Rock and later arenas use it, Rush's in R5. Check: no
   top-down map shows a bare symmetric box or circle, or a row of same-facing places; arena sizes vary.
-- **AAA where it counts** (Aleix: "top tier production, AAA quality (not graphics, gameplay and mechanics wise)"): a
-  check passes on how a fight, foe, boss or level plays and moves; the graphics stay simple (cel, baked light, cheap).
 - **Weapons behave** ("Weapons play a big role for enemies, make them behave correctly"): every new or changed foe and boss gets a weapon check
   on a clip at the game's camera: the grip, the angle through the swing, the hit where the weapon is.
-- **The loop's story is a starting point** ("if the loop thinks there are better ways, allow it to deviate"): the premise, the order, names and places change when the
-  building shows something better, with a `Call:` line.
+- **The story is a starting point** ("if the loop thinks there are better ways, allow it to deviate"): changed with a
+  `Call:` line.
 - **No stop point:** a track out of items runs `souls-weekly-review` at once; the next pass takes the plan it writes.
-- **Balance is the loop's** (Aleix, 2026-11-20): every number is a starting point, changed with evidence in the commit.
 - **Judges** ("refine the judges"; still-frame judges passed a game Aleix quit after 10 s):
   - Feel and look in play are judged on 10-15 s clips, never on stills; a taste pick on frames of each option.  - Stills judge only what stills can: text size and contrast, a boss or foe reading against its arena.
   - A judge fails only what a player would notice in play, at the game's camera (Aleix: "maybe they are too strict for
@@ -107,7 +104,14 @@ browsers), frames, the weapon check. Waits on S4.
 
 **R6. The playtest, then the freeze** (after the last new boss reaches Rush). Fresh readers play 3 solo Rush runs as a
 skilled player and 2 as a newcomer (the bots' runs beside them, `tools/rush-curve.cjs`); a second round fixes what they
-show against the targets below. Also: land PR #15 (speed) when the Fedora laptop is back.
+show against the targets below.
+
+### Speed track
+
+**P1. Fast, smooth, locked** (Aleix, 2026-12-04: "Make things load fast, 0 stutters in the entire game, menus, etc, and locked 60 fps on the laptop."), measured on the Fedora
+laptop (integrated graphics, `remote-test`), the whole game: title, menus, lobby, Story, Rush. PR #15 lands first.
+Check, logged per screen in `docs/speed.md` and kept by a test: every load under 3 s, a first visit's title too; no frame over 25 ms in a scripted run through every menu, a Story level and a Rush fight; 60 fps
+held, 1% lows 57 or better, on Normal at 100% render scale, every effect on. Then it holds: each release runs it.
 
 ## Later, not now
 
@@ -130,7 +134,7 @@ What a 5 means (`SCORECARD.md`); judged as "Judges" says:
 - **Feel:** on a fight clip: anime action, sharp poses, weight on hits, counters landing clean.
 - **Look:** islands and pirates in Aleix's picked look, consistent across player, boss and island in one frame.
 - **Levels:** a fresh reader plays a level and wants another go for the rank.
-- **Speed:** 60 fps on Normal at 100% render scale on integrated graphics, every effect on.
+- **Speed:** P1's check met on the Fedora laptop: locked 60 fps, no stutter, fast loads, the whole game.
 - **Crates:** a crate opening a judge would watch twice.
 - **Menus:** the title, Story menu, loadout panel and lobby pass the design-audit rule book at desktop and phone
   width, and show the game as it is today.
