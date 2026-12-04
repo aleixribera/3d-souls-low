@@ -3496,7 +3496,10 @@
     sim.until(() => c.state === ES.RECOVER, 4); sim.release('block');
     expect.ok(over && makeStrike(over).rollOnly && q.hp < hp0 && log.includes('perilous'), 'the overhead glowed blue and went through the guard');
     const far = attacksAt('pillagerCaptain', 8), near = attacksAt('pillagerCaptain', 2.2);
-    expect.ok(far.includes('captainThrust') && !near.includes('captainThrust'), `thrust only from range (8 m: ${far.join(', ')}; 2.2 m: ${near.join(', ')})`);
+    // (pass 303, Fix red CI) from range he harpoons or boards (the Boarding Leap shares the range, so the seeded run may
+    // pick either): only those from range, and neither from close
+    const ranged = ['captainThrust', 'captainBoard'];
+    expect.ok(far.length && far.every(id => ranged.includes(id)) && !near.some(id => ranged.includes(id)), `thrust and leap only from range (8 m: ${far.join(', ')}; 2.2 m: ${near.join(', ')})`);
   });
   // Pass 113 (docs/bosses/system.md "Effects"): a model's `edgeTell` keeps the wind-up's tell on the blade: the heavy
   // overhead leaves his body its own colour, the halo sits out on the bill's head, small, and grows as the blow nears.
@@ -3531,7 +3534,9 @@
       const e = Game.duel, p = Game.player; Game.render(0, STEP);
       const cx = camera.position.x, cz = camera.position.z, d = Math.hypot(e.x - cx, e.z - cz), ux = (e.x - cx) / d, uz = (e.z - cz) / d;
       // a blaze: none on his body, small between the camera and him, full size off to the side and behind him
-      const V = VIS.ultra.boss.blazeVeil, front = [e.x - ux * 1.8, e.z - uz * 1.8], side = [e.x + uz * 3, e.z - ux * 3], back = [e.x + ux * 1.8, e.z + uz * 1.8];
+      // (pass 303, Fix red CI) just off his body, however big he is (a 4 m giant's body runs 1.9 m out)
+      const V = VIS.ultra.boss.blazeVeil, o = Math.max(1.8, (e.def.radius || 0.6) * e.def.scale * V.body + 0.4), s = o + 1.4;
+      const front = [e.x - ux * o, e.z - uz * o], side = [e.x + uz * s, e.z - ux * s], back = [e.x + ux * o, e.z + uz * o];
       expect.ok(ultraBoss.blazeVeil(e.x, e.z, e) === 0, 'no blaze fire on his body');
       expect.ok(ultraBoss.blazeVeil(...front, e) === V.size, 'a blaze fire before him burns small');
       expect.ok(ultraBoss.blazeVeil(...side, e) === 1 && ultraBoss.blazeVeil(...back, e) === 1, 'beside and behind him, full size');

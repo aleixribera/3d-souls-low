@@ -280,7 +280,7 @@
    },
    "rollOnly": true,
    "minRange": 4.5,
-   "chance": 0.4,
+   "chance": 0.25,
    "hits": [
     {
      "startup": 1.75,
@@ -774,7 +774,7 @@
    },
    "rollOnly": true,
    "minRange": 4.5,
-   "chance": 0.4,
+   "chance": 0.25,
    "hits": [
     {
      "startup": 1.75,

@@ -307,7 +307,8 @@
   // Boarding Leap! (pass 303, Aleix: "drop weak attacks and add new, better ones"; it replaces the Keelhaul): from
   // range he sinks into a deep crouch with the bill heaved behind his head, then all four metres of him leap at you
   // and come down blade first, the sea bursting up round it. Roll it late; he is stuck wrenching it out after.
-  const board = { id: 'captainBoard', name: 'Boarding Leap!', anim: 'chop', pose: 'pillagerBoard', tracking: { rate: 1.8, commit: 0.45 }, rollOnly: true, minRange: 4.5, chance: 0.4,
+  const board = { id: 'captainBoard', name: 'Boarding Leap!', anim: 'chop', pose: 'pillagerBoard', tracking: { rate: 1.8, commit: 0.45 }, rollOnly: true, minRange: 4.5, chance: 0.25,   // (pass 303) under the harpoon's 0.3: the leap is the rarer gap closer
+   
     hits: [{ startup: 1.75, active: 0.16, follow: 0.5, leap: { from: 0.45, max: 11, short: 1.4 }, impact: { ring: 3.0, crack: 2.0, dust: 18, shake: 0.16 } }], recovery: 2.6,
     damage: 50, heavy: true, poise: 80, knock: 9, lunge: 0, range: 11, box: CLEAVE };
 
