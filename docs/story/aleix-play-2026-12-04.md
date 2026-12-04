@@ -40,9 +40,48 @@ Rush's balance stays where `tools/rush-curve.cjs` has it.
    pretty random enemies, the player never truly has the control, because when it is locked into 1 enemy, tab moves
    onto the closest enemy to the middle, and back and forth. I think the game should have less enemies but more
    powerful, more health, and difficult. (or have an auto-target switch to closest or some sort of thing that
-   facilitates the multi enemy combat, figure it out)." Check: fewer foes per fight, each tougher; switching the lock
-   goes in a fixed, predictable order (never back and forth between two), and a dead target's lock moves to the next
-   threat on its own; three judges on a 3-foe fight clip at the game camera agree the player stays in control.
+   facilitates the multi enemy combat, figure it out)."
+
+   **The direction** (proposed by the director, Aleix: "Yes, add it but better, refine it"). Today Tab steps through
+   foes sorted by distance (`js/game-view.js` `updateLock`), which reshuffles as they move, hence the back and forth;
+   after a kill the lock goes to the foe nearest the screen's middle; and no limit keeps foes from all attacking at
+   once (each only rests between its own attacks, `CONFIG.enemy.press`). The Souls default is to fight a crowd by
+   pulling foes one at a time and to switch targets by flicking a stick; this game fights in the open, with both
+   hands on the keys, so it takes the crowd fight of Batman: Arkham, God of War (2018) and Sekiro instead: a few
+   tough foes who take turns, a lock that goes where the player expects, nothing from behind unseen.
+   - **Few, tough foes.** At most three foes fight the player at once on the first island; a bigger group comes in
+     waves, the next stepping in as one falls. Each foe takes real work to beat (note 3), and each group has a lead,
+     its strongest, who fights first.
+   - **They take turns.** A foe needs the attack turn to start an attack: one turn at a time per player on the first
+     island, two on later islands (a level's own number, its difficulty knob). The turn goes to a foe the player can
+     see, next to the one who just struck, with a short gap between (about half a second) so the player reads who is
+     next. The foes waiting are not idle: they circle at their own distance facing the player, feint, close in, and
+     move round to flank. Archers shoot on their own slower turn, one arrow in flight at a time, each aim shown. A
+     foe whose nature is to break the rule (a comic hothead, an ambusher, the "stronger foes cut through the weak
+     ones" of VISION) may, with its own tell. Bosses never wait for a turn; while a boss is on its attack, adds wait.
+     Each player has their own turns, so nothing changes when friends join.
+   - **Nothing from behind unseen.** A foe outside the view that takes the turn shows a mark at the screen's edge on
+     its side, with a sound, for at least its wind-up before the blow.
+   - **Tab goes round the screen.** Tab moves to the next foe to the right of the current target as the camera sees
+     it, wrapping to the far left: an order by angle round the player, which holds while foes move, so with three
+     foes two presses visit both others and never bounce between two. A pad's flick keeps picking by side. Q still
+     locks the foe the player faces.
+   - **After a kill, the lock follows the fight.** It moves, after a beat that lets the kill land on screen, to the
+     foe holding the turn, else the nearest one in view; never to one behind the player or to one that can't be
+     locked (note 8's balcony archer).
+   - Tuning lives in `CONFIG` (turns at once, the gap, an archer's pace, the edge mark) and in a level or foe that
+     overrides it, checked at load (`js/validate.js`).
+
+   Check:
+   - a scripted 3-foe fight on the first island: never two melee blows from different foes land within half a second
+     of each other; every blow from outside the view had its edge mark for at least its wind-up;
+   - Tab in a recorded 3-foe fight: each press goes to the next foe to the right on screen; never A, B, A while C
+     stands; after each kill the lock is on the turn holder or the nearest foe in view within a second;
+   - a bot that only mashes light attack still loses real health in every fight (with note 3);
+   - two players in a Story fight each face their own turn, no more;
+   - three fresh judges on a new player's clip of a 3-foe fight at the game camera, asked two questions: does the
+     player stay in control (never swarmed), and does the fight still feel dangerous (foes who wait still press).
+     Both on 2 of 3. If the fight feels passive, the turns at once or the gap move, not the rule.
 8. "Enable lock-on to the archers aswell, same Y level as the player, not lock-on to balcony archers, but if the
    player walks to the balcony, it should lock-on. (not super strict y level, close angle)." Check: an archer on
    the player's level locks; one on a balcony above does not; climb to the balcony and it does.

@@ -62,7 +62,8 @@ Done: P, S1, S2, S2b, S3, S4a, S4c, R1-R4; S4 under way.
 **S4. The Captain's island, built to the bar.** Aleix plays it on the live game and reviews while it is finished;
 each S4 release tells him what changed. **His second play comes first** (2026-12-04, one full play of Corvel: "no more
 levels get built until we fix all of this"): the 19 notes in `docs/story/aleix-play-2026-12-04.md`, each with its
-check, take every Story slot, the difficulty curve and the first boss first; S4b and S5 wait. Shared combat, camera
+check, take every Story slot, the difficulty curve and the first boss first (fights with several foes
+follow note 7's set direction: few tough foes taking turns, Tab round the screen); S4b and S5 wait. Shared combat, camera
 and lock-on fixes reach Rush, its balance held (`tools/rush-curve.cjs`). Then a fresh reader plays the island as a
 new player and names what is left ("imagine how many more things can be fixed"), fixed the same way. In already:
 Gull Rock and Corvel as their own places, the young pirate to scale, his crew, Brann's model and entrance, the
