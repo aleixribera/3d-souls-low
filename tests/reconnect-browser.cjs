@@ -81,7 +81,9 @@ const t0 = Date.now(), step = name => console.log(`[${((Date.now() - t0) / 1000)
     step('thaw the leader'); suspended.delete(a); await devtools.send('Page.setWebLifecycleState', { state: 'active' }); await ready(a);
     assert.equal(await a.evaluate(() => multiplayer.info.self), oldId, 'thaw/recovery retains identity');
     const saved = await save(a);
-    for (const until = Date.now() + 5000; app.clients.get(oldId).pose?.flasks !== 1 && Date.now() < until;) await a.waitForTimeout(50);   // the next pose carries it
+    // The next pose carries it; on a loaded CI runner a page's frames (and so its poses) can stall for seconds (v7.x, 2026-12-04:
+    // a 5 s wait missed the flask while a joiner's load took 128 s), so the waits on a pose allow 20 s.
+    for (const until = Date.now() + 20000; app.clients.get(oldId).pose?.flasks !== 1 && Date.now() < until;) await a.waitForTimeout(50);
     assert.equal(app.clients.get(oldId).pose.flasks, 1);
 
     step('transport failure');
@@ -115,7 +117,7 @@ const t0 = Date.now(), step = name => console.log(`[${((Date.now() - t0) / 1000)
     // Deliberate leave/removal cancels retries but keeps the run and saved resources.
     // The pose carrying the spent flask reaches the server before the leave (the rejoin restores what it last heard).
     await a.evaluate(() => { Game.player.item('flask').count = 0; });
-    for (const until = Date.now() + 5000; app.clients.get(oldId).pose?.flasks !== 0 && Date.now() < until;) await a.waitForTimeout(50);
+    for (const until = Date.now() + 20000; app.clients.get(oldId).pose?.flasks !== 0 && Date.now() < until;) await a.waitForTimeout(50);
     assert.equal(app.clients.get(oldId).pose.flasks, 0);
     await a.evaluate(() => multiplayer.leave());
     app.clients.get(friendId).ws.close(1008, 'Removed by the lobby leader.');
