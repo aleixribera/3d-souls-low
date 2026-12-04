@@ -14,7 +14,7 @@ const { chromium } = require('../tests/browser.cjs');
 const { createServer } = require('../server/index.cjs');
 
 const args = process.argv.slice(2), only = (args.find(a => a.startsWith('only=')) || '').slice(5).split(',').filter(Boolean);
-const town = args.includes('town'), isle = args.includes('isle'), label = args.find(a => !a.startsWith('only=') && a !== 'town' && a !== 'isle') || 'now';
+const town = args.includes('town'), isle = args.includes('isle'), label = args.find(a => !a.startsWith('only=') && !['town', 'isle', 'intros'].includes(a)) || 'now';
 const out = label === 'now' ? path.join(__dirname, '..', 'docs', 'scorecard', 'now') : path.join(__dirname, '..', '.scratch', `corvel-frames-${label}`);
 // The wharf's square layout turned onto the harbour stair's foot (js/levels/corvel.js `WF`, as tools/corvel-play.cjs).
 const FOOT0 = [206, 62], FOOT = [143.805, 17.743], WA = -1.65;
@@ -68,6 +68,24 @@ const TOWN = [['street', 28, 0, 0, [50, 0]], ['market', 54, -8, 0, [74, 6]], ['f
       await page.evaluate(() => storyCutscene.stop()); await put(); await page.waitForTimeout(200);
       await page.screenshot({ path: path.join(out, `${town ? 'town' : isle ? 'isle' : 'corvel'}-frame-${name}.jpg`), type: 'jpeg', quality: 85 });
       console.log(`  ${name}`);
+    }
+    // `isle intros`: each fight's scene onto its first foe (js/levels/corvel-isle.js `intros`), 1.4 s in, as
+    // isle-intro-<spot>.jpg, and the first frame after it hands back, as isle-intro-<spot>-after.jpg.
+    if (isle && args.includes('intros')) {
+      const cuts = await page.evaluate(() => Game.level.story.cutscenes.filter(c => /^cvi-/.test(c.id) && c.trigger).map(c => c.id));
+      for (const id of cuts) {
+        // Walked in as in play: first onto the place's floor short of the scene's ground (its foes wake), then into it.
+        const put = d => page.evaluate(([id, d]) => { const c = Game.level.story.cutscenes.find(q => q.id === id), [a, b] = c.trigger, p = Game.player;
+          const g = c.then.goal, x = (a[0] + b[0]) / 2, z = a[1] + d; storyCutscene.stop(); p.x = p.px = x; p.z = p.pz = z; p.y = p.py = world.floorY(x, z, g[1] + 2);
+          p.yaw = p.pyaw = Math.atan2(g[0] - x, g[2] - z); p.vx = p.vz = 0; }, [id, d]);
+        await put(-3); await page.waitForTimeout(800); await put(1);
+        await page.waitForFunction(id => storyCutscene.active && storyCutscene.id === id, id, { timeout: 5000 });
+        await page.waitForTimeout(1400);
+        await page.screenshot({ path: path.join(out, `isle-intro-${id.slice(4)}.jpg`), type: 'jpeg', quality: 85 });
+        await page.waitForFunction(() => !storyCutscene.active, null, { timeout: 15000 }); await page.waitForTimeout(500);
+        await page.screenshot({ path: path.join(out, `isle-intro-${id.slice(4)}-after.jpg`), type: 'jpeg', quality: 85 });
+        console.log(`  intro ${id}`);
+      }
     }
   } finally {
     await ctx.close(); await browser.close(); app.server.close();

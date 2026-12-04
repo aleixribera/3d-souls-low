@@ -134,7 +134,8 @@ const CONFIG = {
     // `speed` for as long as it is held, or `hold` s after the last press. No i-frames, no dash attack out of it: in a
     // fight it gives nothing a dodge doesn't. `stride`: the gait (js/player-pose.js playerGait): leg swing in rad by
     // speed (`swing` + `perSpeed` m/s, at most `max`); feet planted (the stride matches the speed: Player.gaitRate).
-    run: { speed: 6.8, hold: 0.5 },
+    // (pass 310b) `auto`: s of walking on, out of a fight (no living foe within `calm` m), before the run starts by itself.
+    run: { speed: 6.8, hold: 0.5, auto: 1.2, calm: 16 },
     // (pass 305) a run's stride on top (`runSwing`), its chest pitched forward (`runLean` rad); a turn banks `bank` rad per
     // (rad/s x m/s), at most `bankMax`; a stop's braking step and a start's push-off, `time` s long, strongest at `peak`.
     gait: { swing: 0.12, perSpeed: 0.09, max: 0.86, leg: 0.9, runSwing: 0.16, runLean: 0.55, bank: 0.006, bankMax: 0.28,

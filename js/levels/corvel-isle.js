@@ -119,7 +119,8 @@ const CORVEL_ISLE = (() => {
   const fixed = [church, bellTower, ...fortTowers];
   const houses = [...fixed, ...fit([
     ...around([[0, -62], [-22, -70]], [5, -85], 7, [6, 5], [5, 6]),                                          // fishers' huts over the beach
-    ...around([[22, 4], [20, -30], [24, -60]], [32, -30], 10, [6, 7, 5.5], [8.5, 10, 9]),                      // the quay's warehouses
+    // the quay's sheds, low (pass 310b): from the beach the town on its hill shows over them
+    ...around([[22, 4], [20, -30], [24, -60]], [32, -30], 7, [6, 7, 5.5], [4.6, 5.4, 5]),
     ...around([[18, 24], [30, 42], [58, 46]], [58, 22], 10, [6, 5, 7, 5.5], [9, 10.5, 8, 11], { burning: true }),
     ...around([[72, 46], [96, 42], [100, 22]], [62, 22], 10, [6, 7, 5], [10, 8.5, 9.5]),
     ...around([[84, 60], [84, 72]], [66, 64], 7, [6], [9]), ...around([[48, 72], [46, 60]], [66, 64], 7, [6], [9.5]),
@@ -140,15 +141,18 @@ const CORVEL_ISLE = (() => {
     { kind: 'nets', x: 25, z: -12, yaw: 1.4 }, { kind: 'barrels', x: 40, z: -52, yaw: 0.4 }, { kind: 'heap', x: 26, z: -2, yaw: 0.2 },
     // The market: stalls round a well, some burning.
     { kind: 'awningStall', x: 40, z: 30, yaw: 2.2, color: 0 }, { kind: 'awningStall', x: 82, z: 32, yaw: Math.PI + 0.25, color: 1 },
-    { kind: 'awningStall', x: 86, z: 12, yaw: -0.15, color: 2 }, { kind: 'brokenStall', x: 34, z: 14, yaw: 0.9 }, { kind: 'well', x: 62, z: 24 },
+    { kind: 'awningStall', x: 86, z: 12, yaw: -0.15, color: 2 }, { kind: 'brokenStall', x: 34, z: 14, yaw: 0.9 }, { kind: 'well', x: 48, z: 30 },
     { kind: 'cart', x: 74, z: 10, yaw: 0.7 }, { kind: 'loot', x: 52, z: 12, yaw: 0.6 }, { kind: 'barrels', x: 92, z: 26, yaw: 0.4 }, { kind: 'palm', x: 28, z: 34 },
     // The terrace and the square.
     { kind: 'crates', x: 80, z: 62, yaw: 0.3 }, { kind: 'heap', x: 50, z: 64, yaw: 0.6 },
-    { kind: 'well', x: 70, z: 96 }, { kind: 'gibbet', x: 46, z: 98, yaw: 0.5 }, { kind: 'cart', x: 92, z: 100, yaw: -0.2 }, { kind: 'brokenStall', x: 56, z: 84, yaw: 1.1 },
+    { kind: 'well', x: 54, z: 100 }, { kind: 'gibbet', x: 46, z: 98, yaw: 0.5 }, { kind: 'cart', x: 92, z: 100, yaw: -0.2 }, { kind: 'brokenStall', x: 56, z: 84, yaw: 1.1 },
     { kind: 'awningStall', x: 84, z: 104, yaw: -1.9, color: 3 }, { kind: 'barrels', x: 42, z: 86, yaw: 1.3 }, { kind: 'loot', x: 96, z: 84, yaw: 0.3 },
     // The church square: the church's plate on carts.
     { kind: 'cart', x: 160, z: 108, yaw: -0.4 }, { kind: 'loot', x: 186, z: 76, yaw: 0.3 }, { kind: 'crates', x: 150, z: 82, yaw: 0.2 }, { kind: 'palm', x: 196, z: 80 },
-    // The fort: powder, shot and a crane over the sea wall.
+    // The fort: its guns along the sea walls, muzzles out; powder, shot and a crane over the wall.
+    ...[-52, -40, -28, -16].map(z => ({ kind: 'cannon', x: 219.5, z, yaw: E })), ...[180, 192, 204].map(x => ({ kind: 'cannon', x, z: -59.5, yaw: r3(Math.PI) })),
+    { kind: 'barrels', x: 214, z: -46, yaw: 0.2 }, { kind: 'crates', x: 214, z: -22, yaw: 0.5 }, { kind: 'heap', x: 186, z: -54, yaw: 0.2 },
+    { kind: 'rack', x: 174, z: -36, yaw: 1.5 }, { kind: 'cart', x: 206, z: 10, yaw: 2.2 }, { kind: 'loot', x: 180, z: -8, yaw: 0.4 },
     { kind: 'barrels', x: 176, z: -54, yaw: 0.3 }, { kind: 'crates', x: 214, z: -56, yaw: 0.2 }, { kind: 'boulders', x: 218, z: -18, yaw: 0.6 },
     { kind: 'crane', x: 212, z: 6, yaw: Math.PI }, { kind: 'cart', x: 178, z: 4, yaw: 0.6 }, { kind: 'crates', x: 172, z: -20, yaw: 1.1 }, { kind: 'heap', x: 206, z: -40, yaw: 0.4 },
     // The pier: his crew's last loads.
@@ -211,7 +215,7 @@ const CORVEL_ISLE = (() => {
       checkpoint: { x: 108, z: 87, yaw: E } },
     { id: 'elite', at: [172, 92], y: 12, r: 20, trigger: CHURCH, from: [142, 87], way: { x: 189, z: 64, along: 'x', width: 14 },
       checkpoint: { x: 189, z: 66, yaw: r3(Math.PI) } },   // on the church square's side of the road's mouth, out of the cliff fight
-    { id: 'cliff', at: [189, 38], y: 14.36, r: 12, trigger: poly(ROAD), from: [189, 62], way: { x: 189, z: 21, along: 'x', width: 14 } },
+    { id: 'cliff', at: [189, 38], y: 14.36, yAt: z => r3(16 - 4 * (z - 20) / 44), r: 12, trigger: poly(ROAD), from: [189, 62], way: { x: 189, z: 21, along: 'x', width: 14 } },
     { id: 'fort', at: [195, -24], y: 16, r: 20, trigger: FORT, from: [189, 16], way: { x: 166, z: -42, along: 'z', width: 20 } },
     { id: 'dock', at: [124, -42], y: 3, r: 12, trigger: PIER, from: [136, -42], way: { x: 98, z: -44, along: 'z', width: 6 },
       checkpoint: { x: 104, z: -44, yaw: r3(-E) } },
@@ -226,7 +230,7 @@ const CORVEL_ISLE = (() => {
       const off = (i - (n - 1) / 2) * 3.2;   // side by side across the way in, centred on the spot
       const [dx, dz] = f.at || [r3(S0(toward + E) * off), r3(C0(toward + E) * off)];   // `at`: an [dx, dz] offset from the spot, metres
       const x = r3(S.at[0] + dx), z = r3(S.at[1] + dz), { enemy, at: _, yaw, ...o } = f;
-      return { enemy, spawn: { x, y: S.y, z, yaw: yaw !== undefined ? yaw : r3(face(x, z, S.from)) }, ...o };
+      return { enemy, spawn: { x, y: S.yAt ? S.yAt(z) : S.y, z, yaw: yaw !== undefined ? yaw : r3(face(x, z, S.from)) }, ...o };
     });
     const { foes: _f, might, why, intro: _i, ...extra } = F;   // anything else pass 311 sets (a view) rides on the zone; its `intro` becomes a scene (next slice)
     return { id: `cv-${S.id}`, might: might || { damage: 0.7 }, view: { distance: S.r >= 16 ? 1.2 : 1 }, trigger: S.trigger, way: S.way,
@@ -237,11 +241,12 @@ const CORVEL_ISLE = (() => {
   // `intro`): as you come within the spot's reach, the camera stands 7 m from its first foe toward the way in, a little
   // to the side and above, frames him while he shouts, and hands back to you facing him.
   const intros = SPOTS.filter(S => fill[S.id] && fill[S.id].intro).map(S => {
-    const f = zoneOf(S).enemies[0].spawn, ux0 = S.from[0] - f.x, uz0 = S.from[1] - f.z, l = Math.hypot(ux0, uz0) || 1, ux = ux0 / l, uz = uz0 / l;
+    const e0 = zoneOf(S).enemies[0], f = e0.spawn, def = typeof ENEMY_BY_ID !== 'undefined' && ENEMY_BY_ID[e0.enemy], k = def && def.scale > 1 ? def.scale : 1, ux0 = S.from[0] - f.x, uz0 = S.from[1] - f.z, l = Math.hypot(ux0, uz0) || 1, ux = ux0 / l, uz = uz0 / l;
     const at = (d, side, h) => [r3(f.x + ux * d - uz * side), r3(f.y + h), r3(f.z + uz * d + ux * side)];
     const R = Math.min(S.r, 12), cue = [[S.at[0] - R, S.at[1] - R], [S.at[0] + R, S.at[1] - R], [S.at[0] + R, S.at[1] + R], [S.at[0] - R, S.at[1] + R]];
     return { id: `cvi-${S.id}`, trigger: cue, then: { goal: [f.x, r3(f.y + 1.2), f.z] }, shots: [
-      { time: 2.4, from: at(7, 1.6, 2.6), to: at(6.2, 1.2, 2.3), look: [f.x, r3(f.y + 1.5), f.z], lookTo: [f.x, r3(f.y + 1.6), f.z], line: fill[S.id].intro.line },
+      // a bigger foe (its `scale`) is framed from further back and higher, so his head stays in the shot
+      { time: 2.4, from: at(7 * k, 1.6, 2.6 * k), to: at(6.2 * k, 1.2, 2.3 * k), look: [f.x, r3(f.y + 1.5 * k), f.z], lookTo: [f.x, r3(f.y + 1.6 * k), f.z], line: fill[S.id].intro.line },
     ] };
   });
   const BRANN = [87, 5, -55];

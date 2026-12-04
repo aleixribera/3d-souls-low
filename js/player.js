@@ -519,8 +519,18 @@ class Player {
         // A dash pressed with none left runs on instead; the press stays live, so a charge back within the input
         // buffer still dashes (review, pass 282).
         if (mv.has && !this.canRoll() && ((this.buffer && this.buffer.action === 'roll') || this.ctl.peek('roll'))) this.runLeft = C.run.hold;
-        if (this.tryGroundAction(mv, face, enemies)) { this.runLeft = 0; break; }
+        if (this.tryGroundAction(mv, face, enemies)) { this.runLeft = 0; this.walkFor = 0; break; }
         if (mv.has && this.ctl.isHeld('roll')) this.runLeft = C.run.hold;
+        // (pass 310b, Aleix: "the current sprint isn't intuitive for a new player") Out of a fight, walking on breaks
+        // into the run by itself after `auto` s: no key to learn. A living foe within `calm` m keeps the walk.
+        if (mv.has && C.run.auto) {
+          this.walkFor = (this.walkFor || 0) + dt;
+          if (this.walkFor >= C.run.auto) {
+            let near = false;
+            for (const e of enemies) if (e.alive() && !e.figure && Math.hypot(e.x - this.x, e.z - this.z) < C.run.calm) { near = true; break; }
+            if (!near) this.runLeft = C.run.hold;
+          }
+        } else this.walkFor = 0;
         this.runLeft = mv.has ? Math.max(0, (this.runLeft || 0) - dt) : 0;
         const ws = this.runLeft > 0 ? C.run.speed : C.walkSpeed;
         if (mv.has && face === null) this.yaw = turnToward(this.yaw, Math.atan2(mv.x, mv.z), C.turnRate * dt);

@@ -180,6 +180,18 @@ const PROP_LOOKS = {
     const load = townCloth(0x6a5a3a);
     townBox(g, 1.2, 1.0, 1.2, load, 0, 4.3, 5.6, 0.3); townBox(g, 0.8, 0.7, 0.8, M.wood, 0.1, 4.25, 5.6, -0.2);   // a net of cargo, hoisted
   },
+  // (pass 310b) A fort's gun on its timber carriage, muzzle out along +z, a few shot stacked beside it.
+  cannon(g) {
+    const M = TOWN_MAT;
+    townBox(g, 1.0, 0.45, 2.0, M.wood, 0, 0.55, -0.1); townBox(g, 1.1, 0.12, 0.3, M.timber, 0, 0.82, -0.9);
+    for (const sx of [-0.6, 0.6]) for (const sz of [-0.65, 0.5]) {
+      const w = townCyl(g, 0.36, 0.36, 0.14, 10, M.timber, sx, 0.36, sz, 0, Math.PI / 2);
+      townCyl(w, 0.1, 0.1, 0.16, 6, MAT.iron, 0, 0, 0);
+    }
+    townCyl(g, 0.2, 0.27, 2.3, 12, MAT.iron, 0, 1.0, 0.35, Math.PI / 2 - 0.08);
+    townCyl(g, 0.25, 0.25, 0.16, 12, MAT.iron, 0, 1.0, 1.45, Math.PI / 2 - 0.08);
+    for (const [x, z] of [[0.85, -0.6], [1.05, -0.35], [0.95, -0.85]]) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), MAT.iron); b.position.set(x, 0.13, z); g.add(b); }
+  },
   boulders(g) {
     const rock = [0xc29a6a, 0xb08458, 0xd4ae7a].map(townCloth);
     for (const [x, z, r, h, k] of [[-0.6, 0, 0.75, 1.0, 0], [0.55, -0.35, 0.6, 0.8, 1], [0.35, 0.55, 0.45, 0.55, 2], [-0.1, -0.7, 0.4, 0.45, 1]]) {
