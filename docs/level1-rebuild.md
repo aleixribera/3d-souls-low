@@ -12,6 +12,9 @@ plus a sheet of about 6 screenshots of what changed.
   taking its moves from the level's boss, but with varied kits, so no foe repeats one attack over and over.
 - Fight sizes: 1 or 2 foes at once, at about equal chance. At most one or two fights of 3 per level. Duels are not
   the majority.
+- Later levels grow: each island is longer than the last and has more foes than the last (or than the last tier,
+  if islands unlock three at a time for the player to choose). Linear order is the default; choice only if that
+  system is done really well (Aleix, 2026-12-05).
 
 ## Level 1 (Corvel, the Captain's island; boss Captain Brann)
 

@@ -3,18 +3,18 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-- Pass 306 (Story): Corvel's foes as Brann's officers on `wip/pass-306`; held for Aleix's new rules (2-3 types, fights of 1-2).
-- Pass 294 (Bosses): Aldric on `wip/pass-294` (CI red).
+- Pass 311 (Story): Corvel foes pass 1/2 on `wip/pass-311` (CI red at push): Harpooner, Brute, elite Odo, `CORVEL_FOES`
+  by 310's spots. Check: judge 6+/10 each (7/4/5); turns need 308's `allows` in `breakOff` (`fight-turns.cjs corvel-foes`).
+- Pass 294 (Bosses): Aldric reworked; awaiting Aleix.
 - Story track: S1-S3, S7 met; S4 under way (Gull Rock, then Corvel).
 - S4 done: island, wharf, Brann, the pirate, crew, curve, ambush, full play, darker, foes harder (234-266; git log).
-- Corvel pass 2 (270, v7.289.0): shops, well square, stalls, quay+pier; judges met; rest: BACKLOG.
 - Aleix's notes (`docs/story/aleix-play-2026-12-04.md`): 1-6 met (272, v7.291.0; story-curve `CLIMB=1`);
   9, 16, 19 met (274, v7.292.0); 7-8 met (273, v7.293.0: turns, Tab round the screen, edge marks; judges 3/3);
   17 met (279, v7.294.0: level 0 `practise`; bot learns all 9 fight cards, reader 8/8).
 - Notes 12-13 part (283): no gates, ways lit, scenes glide back to the goal's glow, ship scene after each boss
   (`tests/way-finding.cjs`); open: reader 7/13, the squares (`docs/story/way-finding.md`).
-- Notes 18, 10, movement, mashing (282); movement 2 (305: run pose, brake, banked turns, no strafe spiral, locked up =
-  screen up; judges 3/3, `docs/combat-feel-2026-12-04.md`); counter to the deflected foe (305). Next: foes react.
+- Notes 18, 10, mashing (282); movement 2 (305, `docs/combat-feel-2026-12-04.md`).
+- Pass 308 (Combat): rework slice 1 met (slower moveset, commitment, foes punish; judges 2/3); next: `docs/combat-rework.md`.
 - Camera 14-15 (278 met Gull Rock; 304 held on `wip/pass-304` at the cap, unverified: drawn-house camera boxes,
   3 stairs 7 m, lock glide; Corvel before 194 hidden / 44 cut; next steps in its commit message).
 - S4 left: notes 11-13, 15; Gull Rock dune, landing (BACKLOG); judges; popup.

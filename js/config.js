@@ -166,7 +166,16 @@ const CONFIG = {
     // attack started on the move keeps that speed forward and eases off over `carryTime` s (full walking speed); a
     // `flow` attack (the light string) steers at `flowSteer` rad/s through every phase, and with movement held its
     // recovery gives way to the run once `flowOut` of the recovery has passed.
-    momentum: { carryTime: 0.22, flowSteer: 4.5, flowOut: 0.3 },
+    // Pass 308 (Aleix, 2026-12-04, the combat rework: "slower, committed attacks ... make the player question their
+    // actions"): the string flows out into the run only near the end of its recovery (was 0.3) and steers less (was 4.5).
+    momentum: { carryTime: 0.22, flowSteer: 3, flowOut: 0.8 },
+    // Commitment without stamina (pass 308, docs/combat-rework.md): a blow can be taken back into a dash or a deflect only
+    // in the first `feint` of its wind-up; past that its strike and follow-through are thrown, and the body is free again
+    // from `cancelFrom` of its recovery (Aleix: responsive, no locked recovery; a dash or deflect pressed sooner is kept
+    // and fires there). Bailing out of a recovery loses the string and an open counter, and a dash costs `bailCost` of a
+    // charge more. A blow that touched nothing over-swings: its follow-through and recovery run `whiffMul` times as long.
+    // Foes punish the recovery (CONFIG.enemy.punish).
+    commit: { feint: 0.25, cancelFrom: 0, whiffMul: 1.3, bailCost: 0.5 },
     comboGrace: 0.35,            // after an attack ends, a press this soon still continues its string
     // Drinking on the move: a flask is drunk walking at `drinkSpeedMul` of walking speed; a blow that lands cuts it short.
     drinkSpeedMul: 0.55,
@@ -294,6 +303,10 @@ const CONFIG = {
            // themselves get cooked"): `foeHits` such blows land, the next from its front is turned like a guarded blow (the
            // clang the tell) and it answers at once with its quickest attack. A pause, a heavy or a counter still lands.
            mash: { hits: 6, foeHits: 3, gap: 1.0, reach: 0.5, areaBonus: 0.15, recoverCut: 0.35 },
+           // Punishing (pass 308, the combat rework): a free foe (chasing, facing the player within `arc` rad, the turns
+           // allowing it) whose quickest attack reaches within its range + `reach` m answers a player's blow in its
+           // follow-through or recovery at once, cooldown aside: `chance` per blow for a foe, `bossChance` for a boss.
+           punish: { chance: 0.6, bossChance: 0.4, reach: 0.6, arc: 1.0 },
            // The bosses answer the new moveset (pass 90, PLAN.md rework item 4), every boss everywhere: its idle gaps run
            // `rest` times as fast and its follow-ups come as at `chain` times its pace (Enemy.rest / chain, which Boss
            // Rush's modifiers multiply). Wind-ups, strikes and recoveries keep their own timing: every tell stays as told.
