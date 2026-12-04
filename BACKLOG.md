@@ -39,7 +39,8 @@ which R5a and R5 replace).
 - Gemini (pass 300, the Lightkeeper; judge picked her 8/10 but 5/10 against Elden Ring): she reads as a robed mage at the camera; try scale 2.4+ (weapon-probe floor sinks grow), wings or an extra arm of light for an asymmetric silhouette, a trailing hem.
 - Open: King's Blade (269) red parry tell read as fire, rime whitens him; Bertil (261) key teeth rounded, long left
   arm; Hunger (257) forelegs apelike head-on, steep back.
-- Brann (287, judge 3/10 vs Margit bar): eyes and hunch don't read at the game camera, coat a slab, arms blocky.
+- Brann (303, judge 5/10 vs Margit bar, was 3): no readable face/eyes under the hat brim at the game camera (lift the
+  brim's front in `brann.py`, bigger ember eyes); palette near the player's orange.
 
 ## Combat and online
 - Found (pass 262): `tools/touch-check.cjs practice` fails a different step each run (the boss moves between the frame

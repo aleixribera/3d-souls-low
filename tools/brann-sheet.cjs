@@ -32,7 +32,7 @@ require('fs').mkdirSync(out, { recursive: true });
       await place(5.5, 0); await page.waitForTimeout(1500);
       await page.screenshot({ path: `${out}/${tag}-game.jpg`, quality: 85, type: 'jpeg' });
       if (tag === 'phone') { await page.close(); continue; }
-      for (const id of ['captainGaff', 'captainOverhead', 'captainHook', 'captainCombo']) {
+      for (const id of ['captainGaff', 'captainBoard', 'captainHook', 'captainCombo']) {
         await place(5.0, 0.35);
         await page.evaluate(id => { const e = Game.enemies[0]; e.beginAttack(e.attackById(id)); }, id);
         await page.waitForFunction(() => { const e = Game.enemies[0], h = e.attack && e.attack.hits[e.hitIndex || 0]; return e.state === ES.WINDUP && h && e.stateTime > h.startup * 0.75; }, null, { timeout: 8000, polling: 'raf' }).catch(() => console.log('no windup', id));
