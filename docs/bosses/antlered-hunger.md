@@ -14,6 +14,16 @@ its cel look's first step: a heavy wind-up grows the halo on what strikes instea
 (`tellsGrow`). Pass 135: its cel look (a thin ribbon on its claws instead of a pale disc over its body), in-between
 keys on every plain move, and the `bars-1` judge round (below). Awaiting Aleix.
 
+Pass 288 (the boss rework, Aleix 2026-12-04: "used to be so cool and scary, now it looks chopped"): the model rebuilt from
+what made the old beast scary (`antlered_beast.py`: a mass of quills, a skull with deep sockets, long claws, a crown of
+tines) on the card's stag. A high hunched withers under a near-black matted mane of quill-locks (down the neck crest, a
+ragged ruff under the throat, along the spine to the tail), a starved barrel with grooves between its ribs and bare rib
+bone through the hide, bony hips and pin bones, gaunt knobbly legs, three long hooked talons on each forefoot, a spur on
+each hock; a long bare skull with heavy brows, amber eyes burning deep in the sockets and its jaw hung open on its fangs
+over a red maw; a crown of two gnarled antlers with seven tines each (brow tines forward over the face), moss hanging off
+them, the two hats speared on tines. Same rig, posture, slots for the old poses, so every attack, timing and hitbox is
+unchanged (`tests/hunger-reskin.cjs`); 14000 triangles. Old and new: `docs/bosses/antlered-hunger-final.jpg`.
+
 ## Moveset audit (pass 132): restyle, plus three parries and a name
 
 Against the system's bars (`system.md` section 0), with Aleix's word that some bosses need a rework, not a restyle:

@@ -41,8 +41,8 @@
   const flat = (tint, decay = 0) => ({ tex: 'abbeyLinen', tint, decay });
   const mark = { glow: 0xc8ff4a };   // a glowing mushroom on each antler for each move it has learned (pass 77's marks)
   const bonesOf = {
-    spin: ['hide', 'moss'], chest: ['hide', 'rib', 'moss'], neck: ['hide'],
-    head: ['hide', 'bone', 'eye', 'dark', 'hatRed', 'hatBlue', 'mark1', 'mark2', 'mark3', 'mark4', 'mark5', 'mark6'],
+    spin: ['hide', 'mane', 'moss'], chest: ['hide', 'rib', 'mane', 'moss'], neck: ['hide'],
+    head: ['hide', 'mane', 'bone', 'antler', 'maw', 'moss', 'eye', 'dark', 'hatRed', 'hatBlue', 'mark1', 'mark2', 'mark3', 'mark4', 'mark5', 'mark6'],
     armL: ['hide'], elbowL: ['hide', 'bone'], legL: ['hide'], kneeL: ['hide', 'hoof'],
     armR: ['hide'], elbowR: ['hide', 'bone'], legR: ['hide'], kneeR: ['hide', 'hoof'],
   };
@@ -53,8 +53,10 @@
     // its stance on four legs: the barrel pitched forward, the forelegs reaching down before it, the skull carried forward
     posture: { chest: [0.72, 0, 0], neck: [0.1, 0, 0], head: [-0.62, 0, 0], armL: [-0.6, 0, -0.26], armR: [-0.6, 0, 0.26], elbowL: [-0.42, 0, 0], elbowR: [-0.42, 0, 0] },
     gait: 'four',   // (pass 257) its walk swings the forelegs about this stance, a trot's diagonal pairs (Rig.walk)
-    materials: { hide: { tex: 'crackedLeather', tint: 0x8c6248, decay: 0.1 }, rib: flat(0xe0c49a), moss: flat(0x5cc43a), bone: { tex: 'abbeyLinen', tint: 0xf4eedc, decay: 0, rim: 0.5 },
-      hoof: { tex: 'ashSoot', tint: 0x2a1a12, decay: 0 }, eye: { glow: 0xffe24a }, dark: { tex: 'ashSoot', tint: 0x1a100c, decay: 0 },
+    // (pass 288) a cold ash-brown hide, a near-black matted mane, bone and antler ivory, a red maw, eyes burning amber
+    materials: { hide: { tex: 'crackedLeather', tint: 0x7a5a48, decay: 0.15 }, mane: { tex: 'ashSoot', tint: 0x3a2c24, decay: 0 }, rib: flat(0xe8d8b8), moss: flat(0x5cc43a),
+      bone: { tex: 'abbeyLinen', tint: 0xf4eedc, decay: 0, rim: 0.5 }, antler: { tex: 'abbeyLinen', tint: 0xe8dcc0, decay: 0.05, rim: 0.5 }, maw: flat(0xa8261c),
+      hoof: { tex: 'ashSoot', tint: 0x2a1a12, decay: 0 }, eye: { glow: 0xffb21e }, dark: { tex: 'ashSoot', tint: 0x1a100c, decay: 0 },
       hatRed: flat(0xd8402a), hatBlue: flat(0x2a62d8),
       mark1: mark, mark2: mark, mark3: mark, mark4: mark, mark5: mark, mark6: mark },
     marks: ['mark1', 'mark2', 'mark3', 'mark4', 'mark5', 'mark6'],
