@@ -161,6 +161,16 @@ const CORVEL_ISLE = (() => {
   const ISLAND = [[-34, -104], [-12, -114], [22, -114], [42, -106], [48, -90], [46, -70], [46, -40], [48, -10], [50, 0], [70, 2], [96, 6], [102, 20],
     [130, 40], [160, 40], [178, 10], [162, -30], [162, -56], [175, -68], [226, -70], [236, -30], [230, 12], [214, 40], [214, 90], [204, 132], [100, 132],
     [20, 122], [8, 60], [12, 20], [14, -30], [-24, -58], [-36, -88]];
+  // (pass 310b, PLAN "A more organic world") The coast drawn from ISLAND's corners, each side cut into ~9 m pieces pushed
+  // out to sea by 0 to 6 m of smooth noise: coves and points, never into the land (so no floor ever hangs over water).
+  const coast = pts => pts.flatMap((p, i) => {
+    const q = pts[(i + 1) % pts.length], dx = q[0] - p[0], dz = q[1] - p[1], len = Math.hypot(dx, dz), n = Math.max(1, Math.round(len / 9));
+    const ox = dz / len, oz = -dx / len;   // outward, for a counter-clockwise outline
+    return Array.from({ length: n }, (_, k) => {
+      const t = k / n, x = p[0] + dx * t, z = p[1] + dz * t, w = k ? 3 + 1.8 * S0(x * 0.11 + z * 0.07) + 1.2 * S0(x * 0.23 - z * 0.19 + 1.3) : 0;
+      return [r3(x + ox * w), r3(z + oz * w)];
+    });
+  });
   const HILL6 = [[12, 46], [58, 46], [58, 58], [72, 58], [72, 46], [100, 46], [140, 56], [140, 130], [30, 130], [10, 80]];
   const HILL12 = [[140, 56], [182, 56], [196, 56], [210, 80], [206, 130], [140, 130]];
   const HILL16 = [[166, -66], [226, -68], [234, -30], [228, 10], [208, 22], [168, 22], [166, 6]];
@@ -168,7 +178,7 @@ const CORVEL_ISLE = (() => {
   const harbour = {
     sea: { y: SEA, shallow: 0x52c8dc, mid: 0x2a92d4, deep: 0x1a5cae, foam: 0xffffff, mark: 0xd8f2ff, marks: 0.35, centre: [100, -40], size: 1000, fade: [160, 420] },
     land: [
-      { outline: ISLAND, top: -0.03, kind: 'rock' },
+      { outline: coast(ISLAND), top: -0.03, kind: 'rock' },
       { outline: HILL6, top: 5.9, kind: 'rock' }, { outline: HILL12, top: 11.9, kind: 'rock' }, { outline: HILL16, top: 15.9, kind: 'rock' },
       under([116, 128, 80, 94], 7.8, 1), under([128, 140, 80, 94], 9.8, 1),                       // under the street's climb
       under([182, 196, 36, 56], 11.9, 4), under([182, 196, 18, 36], 14.0, 4),                     // the cliff road's causeway
@@ -223,6 +233,17 @@ const CORVEL_ISLE = (() => {
       ...(S.checkpoint ? { checkpoint: S.checkpoint } : {}), ...(S.y >= 12 && S.id !== 'cliff' ? { floor: S.y } : {}),
       why: why || `stand-in foes at the ${S.id} until pass 311's are placed`, ...extra, enemies };
   };
+  // A fight's scene (Aleix: "a shot from the player to the thing that matters at the start of a scene"; pass 311's
+  // `intro`): as you come within the spot's reach, the camera stands 7 m from its first foe toward the way in, a little
+  // to the side and above, frames him while he shouts, and hands back to you facing him.
+  const intros = SPOTS.filter(S => fill[S.id] && fill[S.id].intro).map(S => {
+    const f = zoneOf(S).enemies[0].spawn, ux0 = S.from[0] - f.x, uz0 = S.from[1] - f.z, l = Math.hypot(ux0, uz0) || 1, ux = ux0 / l, uz = uz0 / l;
+    const at = (d, side, h) => [r3(f.x + ux * d - uz * side), r3(f.y + h), r3(f.z + uz * d + ux * side)];
+    const R = Math.min(S.r, 12), cue = [[S.at[0] - R, S.at[1] - R], [S.at[0] + R, S.at[1] - R], [S.at[0] + R, S.at[1] + R], [S.at[0] - R, S.at[1] + R]];
+    return { id: `cvi-${S.id}`, trigger: cue, then: { goal: [f.x, r3(f.y + 1.2), f.z] }, shots: [
+      { time: 2.4, from: at(7, 1.6, 2.6), to: at(6.2, 1.2, 2.3), look: [f.x, r3(f.y + 1.5), f.z], lookTo: [f.x, r3(f.y + 1.6), f.z], line: fill[S.id].intro.line },
+    ] };
+  });
   const BRANN = [87, 5, -55];
   const brannZone = { id: 'cv-brann', might: { damage: 0.7, pace: 1.6, health: 1.2, rest: 0.55, chain: 0.85, fires: false }, view: { distance: 1.25 },
     trigger: poly(DECK), floor: 5, way: { x: 87, z: -60, along: 'x', width: 10 }, why: 'Brann on his own deck at sunset: you came for his ship',
@@ -268,6 +289,7 @@ const CORVEL_ISLE = (() => {
           { time: 2.6, from: [-9, 3.2, -99], to: [-7, 3.6, -96], look: [87, 7, -44], lookTo: [87, 9, -44], line: 'His ship. Everything that shines goes aboard her.' },
           { time: 2.4, from: [-7, 3.6, -96], to: [-5, 5, -93], look: [72, 12, -30], lookTo: [68, 16, 90] },
         ] },
+        ...intros,
       ],
     },
   };
