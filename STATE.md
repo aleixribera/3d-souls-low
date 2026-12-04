@@ -83,7 +83,4 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Needs Aleix
 
-- Turn on the Fedora laptop (`uni-laptop`), docked at home with its screen free: offline since about 2026-11-27, and
-  PLAN Now 2's gauntlet runs headed on its display (`remote-test` says "unreachable"; ssh to both addresses times out).
-- Play the game on your iPhone from the home screen (Share, Add to Home Screen) for a few minutes of fights: the
-  phone's numbers then reach the server (`node tools/devices.cjs`) and PLAN Now 4 can close against the speed line.
+- Nothing (2026-12-04 review: the Fedora laptop answers over `uni-laptop`; the iPhone check is no longer a plan item).
