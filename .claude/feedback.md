@@ -169,3 +169,4 @@ took it (once taken).
 - 2026-12-04, Aleix, correcting the first boss's damage (note 4 of `docs/story/aleix-play-2026-12-04.md`): "Actually the first boss should do less damage, not 2-3 hits, more like 4-5"
 
 - 2026-12-04, Aleix, after the loop restarted: "There was too much brightness all over the map, icons, UI, and enemy glowing weapons were not easily visible, the darker style from before worked well for that, I think the world has to get a bit less contrasty and overexposed, still maintaining its cool style"
+- 2026-12-04, Aleix: "Run more passes at the same time if you want, as long as it makes sense and they won't trip over each other, also, the laptop is open for testing! Make things load fast, 0 stutters in the entire game, menus, etc, and locked 60 fps on the laptop."

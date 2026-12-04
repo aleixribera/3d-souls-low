@@ -15,6 +15,11 @@ Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the
   other only where an item says so (R5 waits on S4).
 - **Story** may run several passes at once, each on separate files (a different item, or a split of one item whose
   files don't overlap; the brief names its files). **Rush** runs one pass at a time.
+- **More at once, and a Speed track** (Aleix, 2026-12-04: "Run more passes at the same time if you want, as long as it
+  makes sense and they won't trip over each other, also, the laptop is open for testing! Make things load fast, 0
+  stutters in the entire game, menus, etc, and locked 60 fps on the laptop."): passes past PLAN's four run when their
+  files don't overlap; a third track, Speed (`Track: Speed`, one pass at a time), owns load time, stutters and fps,
+  measured on the Fedora laptop (`remote-test`), never the look. Browsers past this PC's two go to the laptop.
 - **Every brief names its track** (`Track: Story` or `Track: Rush`) and, for a Story pass running beside others,
   the files it owns. A pass works only on its track's items; step 2 "Broken" still comes first on either track.
 - **Each pass works in its own git worktree off `main`** (why: parallel passes in one folder lift each other's work):
