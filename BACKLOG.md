@@ -6,7 +6,7 @@ which R5a and R5 replace).
 
 ## Story (S4's polish)
 - Found (pass 273, several-foes clip): foes waiting their turn read as standing, the circling hard to see; the last
-  foe hangs back a beat. With turns, Corvel's market costs 5% (story-curve FOES), under a tenth of Brann's 66%.
+  foe hangs back a beat.
 - Open (pass 270, Corvel pass 2, clip reader): Torchboys small and doll-like; a red figure in mid-air over the ship;
   fire-floor cracks read as a broken texture; flat yellow slab and red panel by the wharf and street
   (`corvel-frame-wharf/street.jpg`); deck and helm bare; outcrops flat.
