@@ -31,6 +31,7 @@ which R5a and R5 replace).
 - Open (pass 259, the young pirate): the blade a thin dark stroke against the floor in the backhand's wind-up.
 
 ## S4b (boss models)
+- Ostrey (pass 292): no `docs/bosses/ostrey-final.mp4` (browsers jammed; laptop ffmpeg lacks libx264): `OPENING=ostrey node tools/rush-clip.cjs`. Judge's gap: reads as a uniformed NPC at a distance: bigger bar and outline.
 - Kindling Tree (pass 295, charred and burning, judge picked it 8/10 but 6/10 against Elden Ring): its face (eye coals, maw) sits above the game camera and does not read; bigger, brighter eye glow and a lower face, and more wind-up frames on the final sheet (it shows 2 of 4).
 - Bell Warden (pass 290, the Hushfall bronze monk shipped; judge picked it over the old warden 6/10 but 4/10 against Elden Ring): hunch him harder and bigger at the game camera, a face that reads from 8 m (bigger socket glow, a fanged or skull-like mask), wear and grime on robe and striker; the robe reads maroon/olive in the tower light.
 - Gemini (pass 300, the Lightkeeper; judge picked her 8/10 but 5/10 against Elden Ring): she reads as a robed mage at the camera; try scale 2.4+ (weapon-probe floor sinks grow), wings or an extra arm of light for an asymmetric silhouette, a trailing hem.
