@@ -31,6 +31,7 @@ which R5a and R5 replace).
   head, a shush pose.
 - Open: King's Blade (269) red parry tell read as fire, rime whitens him; Bertil (261) key teeth rounded, long left
   arm; Hunger (257) forelegs apelike head-on, steep back.
+- Brann (287, judge 3/10 vs Margit bar): eyes and hunch don't read at the game camera, coat a slab, arms blocky.
 
 ## Combat and online
 - Found (pass 262): `tools/touch-check.cjs practice` fails a different step each run (the boss moves between the frame

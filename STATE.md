@@ -16,7 +16,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
   (`tests/way-finding.cjs`); open: reader 7/13, the squares (`docs/story/way-finding.md`).
 - Note 18 met (282, `feel-compare`, 3/3, `docs/combat-feel-2026-12-04.md`). 282 on: movement, note 10.
 - S4 left: notes 10-15; Gull Rock dune, landing (BACKLOG); judges; popup. Glitch sweep met (268, v7.288.0).
-- S4b: Brann re-skinned (231, 3/3). Bell Warden monk cut (239, BACKLOG).
+- S4b: Brann reworked (287, judge 3/10). Bell Warden monk cut (239).
   Antlered Hunger (257, v7.278.0, 3/3). Big Bertil (261, v7.284.0; boss bar on a plate). King's Blade (269,
   v7.287.0; island 0/3 on kept tells: BACKLOG). 9 to go.
 - Speed (277): P1 pass 1/2, check `perf-bench --only tour --gate` (`docs/speed.md`). PR #15 held: main red, Gull
