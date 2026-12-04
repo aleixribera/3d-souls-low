@@ -62,6 +62,16 @@ Frames while the game's loading screen is up are not counted (the screen is the 
 is, including the first sight of every effect and boss. `--spikes` writes a CPU profile of each part
 (`<name>-<part>.cpuprofile`, opens in DevTools) and, per frame over 25 ms, what ran.
 
+## The tour: PLAN P1, the game as it is today
+
+    remote-test --pull .scratch/perf -- bash tools/perf-headed.sh --label <name> --only tour,shots --quality normal --spikes --gate
+
+The gauntlet's levels are the old Story's. The tour is what a player meets now, headed on the laptop like the gauntlet:
+a blank WebGL page for 30 s (the machine's own drops, its floor), a first visit's load to the title, the menus walked
+by keys (Story, Back, Boss Rush, Leave, twice), Gull Rock and Corvel each chosen and played 30 s from their start,
+Corvel's Captain fought 30 s, and a Boss Rush fight alone 40 s, on a server of its own. Loads are from the choice to
+control. It prints P1's verdict; `--gate` exits 5 on a miss. Results per screen: `docs/speed.md`.
+
 ## The visual check: numbers count only from a build that draws right
 
 A perf change that draws less is not a perf win. On 22 November 2026, two of my changes broke the picture while the

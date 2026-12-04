@@ -588,9 +588,11 @@ async function main() {
         const s = frameStats(rec) || { frames: 0 };
         s.over25 = rec.dt.filter(v => v > STUTTER).length;
         s.stutters = rec.dt.map((v, i) => [Math.round(rec.at[i] - rec.t0page), Math.round(v)]).filter(([, v]) => v > STUTTER).slice(0, 40);
+        try { s.load = +fs.readFileSync('/proc/loadavg', 'utf8').split(' ')[0]; } catch (e) { /* not Linux */ }
         if (rec.spikes) s.spikes = rec.spikes;
+        if (rec.trace) { s.trace = rec.trace; const c = rec.trace.map(q => q[2]).sort((x, y) => x - y); s.drawCalls = c[c.length >> 1]; s.drawCallsMax = c[c.length - 1]; }
         TOUR.screens[name] = s; save();
-        console.log(`tour ${name}: ${s.frames} frames, avg ${s.avgFps} fps, 1% low ${s.low1}, worst ${s.max} ms, ${s.over25} over ${STUTTER} ms`);
+        console.log(`tour ${name}: ${s.frames} frames, avg ${s.avgFps} fps, 1% low ${s.low1}, worst ${s.max} ms, ${s.over25} over ${STUTTER} ms, load ${s.load}`);
       };
       // The machine's floor: a page that only clears a full-screen WebGL canvas each frame, for 30 s. What drops here is
       // the laptop's, not the game's.
@@ -648,11 +650,17 @@ async function main() {
         input.suspended = false; gamepad.neutralRequired = false; Game.worldWaiting = false;
         __bench.start();
         const t0 = performance.now();
-        let lastLight = 0, lastHeavy = 0;
-        await new Promise(r => { const f = () => {
+        let lastLight = 0, lastHeavy = 0, last = t0;
+        // What each frame drew (every render of the frame, the composer's passes too), the boss's state, and the frame's
+        // time: where a GPU-bound stretch comes from (the main thread idle, the frame long).
+        const info = __arena.renderer.info, trace = [];
+        info.autoReset = false; info.reset();
+        await new Promise(r => { const f = now => {
           const t = (performance.now() - t0) / 1000; if (t > seconds) { r(); return; }
           if (Game.player.alive()) Game.player.hp = Game.player.maxHp = 1e9;
           const boss = Game.enemies.find(e => e.isBoss && e.isBoss() && e.alive && e.alive());
+          trace.push([Math.round(now - t0), Math.round(now - last), info.render.calls, Math.round(info.render.triangles / 1000), boss ? String(boss.state || '') : '', Game.enemies.filter(e => e.alive && e.alive()).length]);
+          last = now; info.reset();
           if (boss && Game.lock !== boss && Game.setLock) Game.setLock(boss);
           input.down('KeyW');
           if (t - lastLight > 0.45) { lastLight = t; input.down('KeyJ'); setTimeout(() => input.up('KeyJ'), 60); }
@@ -660,7 +668,8 @@ async function main() {
           if (!boss) Game.mouseLook(Math.sin(t * 0.9) * 6, 0);
           requestAnimationFrame(f); }; requestAnimationFrame(f); });
         input.up('KeyW');
-        return __bench.stop();
+        info.autoReset = true;
+        const rec = __bench.stop(); rec.trace = trace; return rec;
       }, { seconds, at });
       // --spikes: what ran in each frame over 25 ms (spikesOf), from a CPU profile of the stretch.
       const prof = async fn => {

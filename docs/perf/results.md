@@ -12,6 +12,8 @@ AO buffer at 32x32), so they were thrown out on 22 November 2026.
 | 2026-11-22 | main 92d6558 | pass | 59.2 | 25.2 | 4.8 | 733 ms | 21 | 5.39 |
 | 2026-11-22 | branch 25bc84c (main merged) | pass | 59.8 | 46.9 | 21.8 | 67 ms | 15 | 2.00 |
 | 2026-11-22 | branch 2470bc6 (review fixes) | pass | 59.8 | 45.5 | 21.8 | 67 ms | 18 | 0.58 |
+| 2026-12-04 | main 41e0c80 (v7.290.0) | baseline | 59.5 | 31.1 | 6.6 | 450 ms | 14 | 1.19 |
+| 2026-12-04 | PR #15 merged on main 004f3e7 (pass 277) | pass | 59.7 | 41.5 | 21.8 | 100 ms | 28 | 0.91 |
 
 ## By part (1% low / 0.1% low / worst frame)
 
@@ -35,3 +37,5 @@ AO buffer at 32x32), so they were thrown out on 22 November 2026.
 - **The showcase's first frames and its cuts:** 4 frames at 2.5-2.7 s, 67 ms at 10.0 s, 50 ms at 17.5 s. They have no
   new shader programs, so the next suspects are geometry uploads and the cut's scene swap.
 - **The castle's respawn:** one 50 ms frame when the whole cast is rebuilt (28.9 s), and one at 5.4 s.
+
+Since pass 277 the game as played today is measured by the tour, per screen: `docs/speed.md`.
