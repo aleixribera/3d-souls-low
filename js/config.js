@@ -56,8 +56,9 @@ const CONFIG = {
     // view in; sideways movement leans the horizon by `strafeRoll` at `moveRef` m/s. A power (its `then`, a lightning
     // bolt `strike`, a twin's blow `echo`, a hound's `bite`, a summon drawing the boss `draw`) kicks [fov, dip] in `powers`, in full for its holder, fading out to
     // `powerNear` m for the rest; a rare's perk acting kicks the holder's view by `perkFov`. Never past `maxRoll` / `maxFov`.
+    // Pass 312: the counter's kicks halved (the judges: its blow hidden under "a camera swoop").
     feel: { omega: 13, swing: 0.05, heavy: 0.1, heavyDip: 0.04, swingRoll: 0.006, rollFov: 3, rollDip: 0.06,
-            hurtRef: 40, hurtPush: 0.14, hurtRoll: 0.02, hurtFov: 1.2, blockMul: 0.45, punchFrom: 40, hitFov: -1.4, heavyHitFov: -2.2, counterFov: -1.6, counterHitFov: -3.4, counterRoll: 0.035, counterSwing: 0.16, flashPush: 0.3,
+            hurtRef: 40, hurtPush: 0.14, hurtRoll: 0.02, hurtFov: 1.2, blockMul: 0.45, punchFrom: 40, hitFov: -1.4, heavyHitFov: -2.2, counterFov: -1.2, counterHitFov: -2, counterRoll: 0.02, counterSwing: 0.07, flashPush: 0.15,
             parryFov: -3, parryPush: 0.06, breakFov: -1.8, executeFov: -2.2, phaseFov: 2.5, landDip: 0.1,
             strafeRoll: 0.012, moveFov: 1.2, moveRef: 5, maxRoll: 0.05, maxFov: 6, powerNear: 26, perkFov: -0.9,
             powers: { blast: [4, 0.24], dragon: [2.4, 0.08], quake: [4, 0.24], beam: [-2.8, 0.1], iceLotus: [-2.2, 0.06], lotusBreak: [1.4, 0.04], tempest: [2.2, 0.08], greatWave: [3.6, 0.2], skyBlade: [4.6, 0.26], phoenix: [3.2, 0.1], blackStar: [-3, 0.04], starPull: [-1, 0],
@@ -208,7 +209,10 @@ const CONFIG = {
   // the `finisher` attack (js/data/player.js), `steps` flash steps through the held foe through its wind-up, each ending `past` m beyond the far edge of its body,
   // then every cut opens at once. Every number of the system is here.
   finisher: {
-    cracks: 2, steps: 3, past: 1.4,   // the cracks' look: ANIM_SETTINGS.finisherFx (js/finisher-fx.js)
+    // Pass 312 (the combat rework; Aleix: "a timed deflect that breaks posture"): a string deflected to its last blow cracks
+    // the guard too, so two whole exchanges (deflect and counter, twice) break it, not three; three cracks (was two,
+    // counters alone).
+    cracks: 3, steps: 3, past: 1.4,   // the cracks' look: ANIM_SETTINGS.finisherFx (js/finisher-fx.js)
     // Damage: `mul` times `base` for normal enemies (90); `bossMul` times `base` for bosses (24 x 11 = 264, about 8% of a
     // boss's bar, about 9 light blows; was 480, a seventh of a bar: pass 173, PLAN "Last", attacking pays), never above
     // `bossCap` of a boss's bar. A blow that would empty a bar leaves 1 hp until the attack ends; the death, phase change
@@ -308,6 +312,9 @@ const CONFIG = {
            // allowing it) whose quickest attack reaches within its range + `reach` m answers a player's blow in its
            // follow-through or recovery at once, cooldown aside: `chance` per blow for a foe, `bossChance` for a boss.
            punish: { chance: 0.6, bossChance: 0.4, reach: 0.6, arc: 1.0 },
+           // Hit reactions (pass 312b): a heavy-tier blow that leaves a foe's poise whole reels it `heavyFlinch` x its
+           // flinchTime and adds `heavyPush` x the blow's knock (spacing); a light one is the plain flinch.
+           react: { heavyFlinch: 1.8, heavyPush: 0.6 },
            // The bosses answer the new moveset (pass 90, PLAN.md rework item 4), every boss everywhere: its idle gaps run
            // `rest` times as fast and its follow-ups come as at `chain` times its pace (Enemy.rest / chain, which Boss
            // Rush's modifiers multiply). Wind-ups, strikes and recoveries keep their own timing: every tell stays as told.
@@ -780,7 +787,7 @@ const CONFIG = {
          toasts: { portcullis: 'The gate opens', barricade: 'The barricade falls', shortcut: 'A shortcut opens', trapWarning: 'The floor trembles…',
                    saveFailed: 'Progress could not be saved. Closing this page may lose progress.', flaskFound: 'A flask: {n} now', abilityGiven: '{name}: key {key}' } },
   fx: { tintTime: 0.22, particleLife: 0.5, particleCount: 180, particleGravity: 12,
-        recoilTime: 0.25, recoilLean: 0.26, windupGlowTime: 0.08, crackTime: 0.5, idleBlendRate: 5, haftBlendRate: 9,
+        recoilTime: 0.25, recoilLean: 0.26, counterRecoil: 2.2, counterTint: 0.35, windupGlowTime: 0.08, crackTime: 0.5, idleBlendRate: 5, haftBlendRate: 9,
         trailDrain: 0.22, deadTargetTime: 1.5,
         tagRange: 22, tagGap: 0.22,   // overhead enemy health bars: max distance, height above the head
         bursts: {   // colour, particle count and speed of every combat burst

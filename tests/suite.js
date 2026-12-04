@@ -1337,7 +1337,7 @@
   });
   const opens = [], hits = [];   // pass 95: every counter window opened and every strike (recorded once: events has no unsubscribe)
   A.events.on('counterOpen', d => opens.push(d)); A.events.on('strike', d => hits.push({ ...d, move: d.attacker && d.attacker.attack && d.attacker.attack.id }));
-  test('pass 95 counter: a window opens with its cue on a dodge or a deflect; the light counter flash-steps through the foe and its cut opens', () => {
+  test('pass 95 counter: a window opens with its cue on a dodge or a deflect; the light counter flash-steps to the flank of the foe and its cut opens', () => {
     const H = CONFIG.hints, W = A.worldHints;
     let kept = null; try { kept = localStorage.getItem(H.storageKey); } catch (e) { /* none */ }
     const wasLessons = settings.lessons; opens.length = hits.length = 0;
@@ -1369,9 +1369,10 @@
       // and the flash step ends behind it: whether it fired hung on the random draws earlier tests left; CI, v7.204.0).
       e.cooldown = 30; e.react = () => null; const n0 = log.length;
       sim.until(() => p.attackPhase() === PHASE.RECOVERY || p.state !== PS.ATTACK, 1.5);
-      const along = ((p.x - e.x) * fx + (p.z - e.z) * fz) / Math.hypot(fx, fz);
-      const F = p.attack.flashStep, far = e.radius + p.radius + F.past;
-      expect.ok(along > e.radius && along < far + 1.5, `the flash step ends just past the foe's far side (${along.toFixed(2)} m beyond its centre, about ${far.toFixed(2)})`);
+      // Pass 312 (`side`): it runs to the foe's flank, not through its middle, and ends beside it, about level with it and
+      // clear of its body, where the camera behind the player sees the cut (312b: `past` 0.2, the judges' "hidden").
+      const along = ((p.x - e.x) * fx + (p.z - e.z) * fz) / Math.hypot(fx, fz), off = Math.hypot(p.x - e.x, p.z - e.z);
+      expect.ok(Math.abs(along) < e.radius + 1 && off > e.radius + p.radius * 0.5, `the flash step ends beside the foe (${along.toFixed(2)} m beyond its centre, ${off.toFixed(2)} m from it)`);
       const sx = p.x, sz = p.z; sim.seconds(1);
       expect.ok(Math.hypot(p.x - sx, p.z - sz) < 1.2, `and stops there, no slide on (${Math.hypot(p.x - sx, p.z - sz).toFixed(2)} m more)`);
       expect.ok(!hits.some(d => d.target === p), `never caught by the blow it slipped (${hits.filter(d => d.target === p).map(d => d.move).join(', ')})`);
@@ -3608,7 +3609,7 @@
   });
   // Pass 100 (PLAN.md "Next, small" 2): the Finishing Blow, played through. Each deflected string leaves the Captain open;
   // the counter cracks its guard; the third counter is the Finishing Blow.
-  test('Finishing Blow: each counter on the Pillager Captain cracks its guard, and the third is the Finishing Blow', () => {
+  test('Finishing Blow: each deflected string and each counter on the Pillager Captain crack its guard; the counter on a guard cracked to the last is the Finishing Blow', () => {
     Game.startFight('pillagerCaptain'); sim.begin(); log.length = 0; sturdy(Game.player);
     const p = Game.player, e = Game.duel, combo = e.def.attacks.find(a => a.hits.length === 3), X = CONFIG.finisher;
     let counters = 0, tries = 0, hpAt = 0;
@@ -3619,10 +3620,12 @@
       const before = e.cracks; sim.press('light');
       sim.until(() => p.state === PS.EXECUTE || e.cracks > before, 1);
       counters++; hpAt = e.hp;
-      if (counters <= X.cracks) expect.ok(e.cracks === counters && p.state !== PS.EXECUTE, `counter ${counters} cracks it (${e.cracks})`);
+      // Pass 312: the string deflected to its last blow cracks it, and the counter again.
+      if (p.state !== PS.EXECUTE) expect.ok(e.cracks === Math.min(X.cracks, 2 * counters), `deflect and counter ${counters} crack it (${e.cracks})`);
       sim.seconds(X.rest + 0.1);
     }
-    expect.ok(counters === X.cracks + 1 && p.state === PS.EXECUTE && e.state === ES.EXECUTED, `the counter after ${X.cracks} cracks is the Finishing Blow (${counters} counters, ${p.state}, ${e.state})`);
+    const due = Math.floor(X.cracks / 2) + 1;   // the counter that finds the guard cracked to the last (two cracks an exchange)
+    expect.ok(counters === due && p.state === PS.EXECUTE && e.state === ES.EXECUTED, `the counter after ${X.cracks} cracks is the Finishing Blow (${counters} counters, ${p.state}, ${e.state})`);
     sim.until(() => p.state !== PS.EXECUTE, 4);
     expect.ok(e.alive() && hpAt - e.hp > 100 && e.cracks === 0, `it lands big (${(hpAt - e.hp).toFixed(0)} off its bar) and the guard is whole again`);
   });
@@ -4881,10 +4884,11 @@
     expect.ok(e.cracks === 0, `plain blows crack nothing (${e.cracks})`);
     hit({ ...riposte, power: 'fire-burst' }, me);
     expect.ok(e.cracks === 0, 'nor does a power');
-    hit(riposte, me); hit(riposte, me);
-    expect.ok(e.cracks === 2, `two counters crack it twice, without a cooldown (${e.cracks})`);
+    const X = CONFIG.finisher.cracks;
+    for (let i = 0; i < X; i++) hit(riposte, me);
+    expect.ok(e.cracks === X, `each counter cracks it, without a cooldown (${e.cracks})`);
     const res = hit(riposte, { ...behind(e), id: 'friend' });
-    expect.ok(res.finisher && e.cracks === 2, `in a party anyone's counter counts: a friend's is the Finishing Blow, theirs to run (${JSON.stringify(res)}, ${e.cracks})`);
+    expect.ok(res.finisher && e.cracks === X, `in a party anyone's counter counts: a friend's is the Finishing Blow, theirs to run (${JSON.stringify(res)}, ${e.cracks})`);
   });
   test('Finishing Blow: the cracks never fade with time, however long until the next counter', () => {
     Game.startFight('knight'); Game.loading = 0; sim.begin();

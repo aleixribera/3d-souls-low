@@ -45,8 +45,9 @@ const ANIM_SETTINGS = {
   // ease-out, so the new move still shows on the very next frame. `into`: a quicker blend into these states.
   settle: { time: 0.12, into: { idle: 0.18, walk: 0.08, roll: 0.1, attack: 0.1, block: 0.08, hurt: 0.05, stagger: 0.05, execute: 0.08 } },
   // The player's attacks snap into their wind-up and hold it (an anime key pose), whatever easing the pose's own data
-  // gives an enemy that borrows it: a press shows at once. Names in EASE (js/attack-anim.js), by phase.
-  playerEase: { windup: 'outCubic' },
+  // gives an enemy that borrows it: a press shows at once. Names in EASE (js/attack-anim.js), by phase. Pass 312: `coil`
+  // reaches the wind-up pose by half the wind-up and holds it, the readable beat before the strike.
+  playerEase: { windup: 'coil' },
   // The deflect (pass 91): a press snaps the blade across the body in `rise` s, holds it `hold` s and lets it go over
   // `fall` s; a blow turned aside knocks the blade back (`clang`: rise, hold, fall). Bone targets per key pose.
   // Pass 92 (the blind judge: "only the sword arm moves"): the whole body takes it. The press braces, hips dropped

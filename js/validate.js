@@ -605,8 +605,9 @@ function validateData({ visual = true } = {}) {
     need(a.box && ['w', 'h', 'd', 'fwd', 'y'].every(k => num(a.box[k])), `${tag}: box needs w, h, d, fwd and y.`);
     // The counter's signature moves (pass 95): a flash step through or past the foe, and a cut that opens a beat later.
     if ('flashStep' in a) { const F = a.flashStep; need(F && [F.past, F.min, F.max, F.range, F.cone, F.brake, F.exit].every(v => num(v) && v >= 0) && F.min > 0 && F.max >= F.min && F.max <= 9 && a.hits.length === 1 && num(a.hits[0].active) && a.hits[0].active > 0
-      && F.max / a.hits[0].active * CONFIG.step < PLAYER_DEF.radius + CONFIG.height.railThickness,
-      `${tag}: flashStep needs past, min <= max (at most 9 m), range, cone, brake (m/s^2) and exit (m/s), on a one-hit attack whose active phase covers max in steps shorter than the body's radius and a rail (no tunnelling through walls).`); }
+      && F.max / a.hits[0].active * CONFIG.step < PLAYER_DEF.radius + CONFIG.height.railThickness
+      && (F.side === undefined || (num(F.side) && F.side >= 0 && PLAYER_DEF.radius + F.side < 0.5 * a.box.w)),   // pass 312: the box still meets the flank it passes
+      `${tag}: flashStep needs past, side (0 to half the box's width less the body's radius) if any, min <= max (at most 9 m), range, cone, brake (m/s^2) and exit (m/s), on a one-hit attack whose active phase covers max in steps shorter than the body's radius and a rail (no tunnelling through walls).`); }
     if ('mark' in a) need(a.mark && ['slash', 'smash', 'pierce', 'arc'].includes(a.mark.kind) && (a.mark.tilt === undefined || (Number.isFinite(a.mark.tilt) && Math.abs(a.mark.tilt) <= Math.PI)),
       `${tag}: mark needs kind ('slash', 'smash', 'pierce' or 'arc') and an optional tilt (rad, at most pi either way).`);
     if ('cut' in a) need(a.cut && ['line', 'arc'].includes(a.cut.kind) && num(a.cut.open) && a.cut.open >= 0 && a.cut.open < 1, `${tag}: cut needs kind ('line' or 'arc') and open (0 to 1 s).`);
@@ -1160,6 +1161,9 @@ function validateData({ visual = true } = {}) {
       'CONFIG.parry: arm, lead, grace, spamLock, reach, hitstop and riposteTime must be 0 or more, arm above 0 and spamLock at least arm.');
     need(Ms && Number.isInteger(Ms.hits) && Ms.hits >= 2 && [Ms.gap, Ms.reach, Ms.areaBonus].every(v => num(v) && v >= 0) && Ms.recoverCut >= 0 && Ms.recoverCut <= 1,
       'CONFIG.enemy.mash: hits a whole number 2 or more, gap, reach and areaBonus 0 or more, recoverCut from 0 to 1.');
+    const Re = CONFIG.enemy.react, Fx = CONFIG.fx;   // pass 312b: hit reactions by weight, and a counter's flinch
+    need(Re && num(Re.heavyFlinch) && Re.heavyFlinch >= 1 && num(Re.heavyPush) && Re.heavyPush >= 0 && num(Fx.counterRecoil) && Fx.counterRecoil >= 1 && num(Fx.counterTint) && Fx.counterTint >= 0 && Fx.counterTint <= 1,
+      'CONFIG.enemy.react: heavyFlinch 1 or more, heavyPush 0 or more; CONFIG.fx.counterRecoil 1 or more, counterTint 0 to 1.');
     const Bp = CONFIG.enemy.press;   // pass 90: every boss presses harder
     need(Bp && num(Bp.rest) && num(Bp.chain) && Bp.rest >= 1 && Bp.rest <= 2 && Bp.chain >= 1 && Bp.chain <= 2, 'CONFIG.enemy.press: rest and chain from 1 to 2.'); }
   { const D = CONFIG.hud.damageNumbers;   // the Ability Grounds' damage numbers
@@ -1381,11 +1385,12 @@ function validateShowcase(S, need) {
       need(b.counter === undefined || b.counter in PLAYER_DEF.moveset.counter, `${t}: counter is an action with a counter (${Object.keys(PLAYER_DEF.moveset.counter).join(', ')}).`);
       need(!b.kill || b.counter, `${t}: a kill needs its counter.`);
       // The Finishing Blow (js/finisher.js): the fight's cracks and its earlier counters crack the guard to the last
-      // exactly by a `finisher` beat's counter, and no sooner.
+      // exactly by a `finisher` beat's counter, and no sooner (its counter lands on a guard cracked to the last).
       if (b.counter && f) {
         const C = CONFIG.finisher;
-        const before = (S.beats || []).filter(x => x !== b && x.counter && x.at < b.at && fightAt(x.at) === f);
-        const cracks = (f.cracks || 0) + before.length;
+        // Pass 312: a deflect beat cracks it too (its string deflected to the last blow; this beat's own before its counter).
+        const before = (S.beats || []).filter(x => x !== b && x.at < b.at && fightAt(x.at) === f);
+        const cracks = (f.cracks || 0) + before.filter(x => x.counter).length + before.filter(x => x.kind === 'deflect').length + (b.kind === 'deflect' ? 1 : 0);
         need(b.finisher ? cracks === C.cracks : cracks < C.cracks, b.finisher
           ? `${t}: its counter is the Finishing Blow only on a guard cracked ${C.cracks} times; ${f.boss}'s cracks and earlier counters make ${cracks}.`
           : `${t}: ${f.boss}'s guard is cracked ${cracks} times by then, so this counter would be a Finishing Blow: mark it finisher.`);

@@ -8,7 +8,7 @@
 // Usage: node tools/feel-compare.cjs <tree> <out-prefix> [foe = hollow]
 //   one headless Edge, closed at the end; take the browser lock (node tools/browser-lock.cjs run <pass> -- ...).
 // Old builds: `git worktree add --detach <dir> v7.108.0` (the last with stamina) and pass <dir> as the tree.
-// NOLOCK=1 plays without the lock-on (Q is never pressed).
+// NOLOCK=1 plays without the lock-on (Q is never pressed). HUMAN=1: presses at a person's pace (see HUMAN).
 require('../tests/low-priority.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -47,7 +47,21 @@ const MOVE = [
   [6000, 'down', 'KeyW'], [6050, 'down', 'ShiftLeft'], [8400, 'up', 'ShiftLeft'], [8400, 'down', 'KeyD'], [9000, 'up', 'KeyD'], [9800, 'up', 'KeyW'],
   [10300, 'down', 'KeyS'], ...tap(10350, 'ShiftLeft'), ...tap(10750, 'ShiftLeft'), ...tap(11150, 'ShiftLeft'), ...tap(11550, 'ShiftLeft'), ...tap(11950, 'ShiftLeft'), ...tap(12350, 'ShiftLeft'), [13200, 'up', 'KeyS'],
 ];
+// HUMAN=1 (pass 312, Aleix: "a human pressing at a normal pace never feels lag, only a mashed queue waits"): the same
+// kinds of moves at the pace a person who watches each blow land presses them (the next light ~0.7 s after the last,
+// a dash a beat after a blow, a deflect, a string ended by a heavy). Every press here should show within a frame or two.
+const HUMAN = [
+  ...tap(0, 'KeyQ'), [0, 'down', 'KeyW'],
+  ...tap(900, 'KeyJ'), ...tap(1600, 'KeyJ'), [1700, 'up', 'KeyW'], ...tap(2300, 'KeyJ'),
+  [3300, 'down', 'KeyA'], ...tap(3350, 'ShiftLeft'), ...tap(3650, 'KeyJ'), [3900, 'up', 'KeyA'],
+  ...tap(4500, 'KeyJ'), ...tap(5200, 'KeyK'),
+  [6500, 'down', 'KeyS'], ...tap(6550, 'ShiftLeft'), [6900, 'up', 'KeyS'], [7200, 'down', 'KeyW'], [7800, 'up', 'KeyW'],
+  ...tap(8200, 'KeyL'),
+  ...tap(9000, 'KeyJ'), ...tap(9700, 'KeyJ'), ...tap(10500, 'ShiftLeft'),
+  ...tap(11300, 'KeyK'), ...tap(12600, 'KeyJ'), ...tap(13300, 'KeyJ'),
+];
 if (process.env.MOVE) SCRIPT.splice(0, SCRIPT.length, ...MOVE.sort((a, b) => a[0] - b[0]));
+else if (process.env.HUMAN) SCRIPT.splice(0, SCRIPT.length, ...HUMAN.sort((a, b) => a[0] - b[0]));
 const END = 14800;
 
 if (require.main === module && process.argv[2] === '--summarise') {   // re-read earlier runs: --summarise <a.json> ...

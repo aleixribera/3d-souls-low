@@ -94,7 +94,7 @@ const counterFx = (() => {
     if (r.bodyMats) { auraColor.setHex(A.color).multiplyScalar(A.body * k); for (const m of r.bodyMats) m.emissive.add(auraColor); }
   }
   // ---- the window opens ----
-  const v = new THREE.Vector3(), up = new THREE.Vector3(), spot = { x: 0, y: 0, z: 0 };
+  const v = new THREE.Vector3(), up = new THREE.Vector3(), spot = { x: 0, y: 0, z: 0 }, skin = { x: 0, y: 0, z: 0 };
   let dimEl = null, dim = 0, shownDim = '', full = 0;
   events.on('counterOpen', d => {
     if (d.player !== Game.player) return;
@@ -122,10 +122,14 @@ const counterFx = (() => {
     C.s.material.color.setHex(S().cut.color); C.s.material.rotation = C.rot; C.s.visible = true;
     C.big = Math.max(1, (t.radius || 0.5) / 0.6) ** 0.5;
     last = C;   // Cold Riposte's crust lies along it (js/ability-touch.js)
+    // The spark sits where the blade meets the foe (pass 312b, the judges: "nothing shows where the counter lands"): on its
+    // body's skin toward the striker, not at the middle of the two (inside a big foe, out of sight).
+    const ux = p.x - t.x, uz = p.z - t.z, ul = Math.hypot(ux, uz) || 1, rr = (t.radius || 0.5) * 0.95;
+    skin.x = t.x + ux / ul * rr; skin.y = at.y; skin.z = t.z + uz / ul * rr;
     if (typeof ultraFx !== 'undefined' && ultraFx.on()) {
-      ultraFx.sparkBurst(at, reducedMotion() ? 14 : 34, 'storm');
-      ultraFx.flashAt(at, S().cut.color, 5, 6);
-    } else spawnBurst(at, { color: S().cut.color, count: reducedMotion() ? 10 : 24, speed: 7 });
+      ultraFx.sparkBurst(skin, reducedMotion() ? 18 : 44, 'storm');
+      ultraFx.flashAt(skin, S().cut.color, 5, 6);
+    } else spawnBurst(skin, { color: S().cut.color, count: reducedMotion() ? 12 : 30, speed: 7 });
   });
   // Opening: sparks along the line, and a second light.
   function burst(C) {

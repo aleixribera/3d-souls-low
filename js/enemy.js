@@ -699,7 +699,7 @@ class Enemy {
         break;
       }
       case ES.HURT:
-        if (this.stateTime >= d.flinchTime) { this.cooldown = Math.max(this.cooldown, d.cooldown[0]); this.setState(ES.CHASE); this.regroup(dist); }
+        if (this.stateTime >= (this.flinchFor || d.flinchTime)) { this.cooldown = Math.max(this.cooldown, d.cooldown[0]); this.setState(ES.CHASE); this.regroup(dist); }
         break;
       case ES.STAGGER:
         if (this.stateTime >= d.staggerTime) { this.poise = d.poise; this.cooldown = d.cooldown[0]; this.setState(ES.CHASE); }
@@ -1240,7 +1240,7 @@ class Enemy {
   getDeflected() {
     const a = this.attack, last = !a || this.hitIndex >= a.hits.length - 1;
     if (last) this.getParried();
-    return { opened: true };
+    return { opened: true, last };
   }
   // Anti-mash (pass 85, CONFIG.enemy.mash): the run of blows a boss has taken without a pause of `gap` s. Long enough,
   // and it answers with a break-off of its own (breakOff): its quickest attack that reaches, the widest first. The run
@@ -1309,6 +1309,7 @@ class Enemy {
     const kx = dx / d * strike.knock, kz = dz / d * strike.knock;
     const s = Math.sin(this.yaw), c = Math.cos(this.yaw);
     this.recoil = 1; this.recoilF = (dx * s + dz * c) / d; this.recoilS = (dz * s - dx * c) / d;
+    this.recoilK = strike.riposte && !strike.power ? CONFIG.fx.counterRecoil : 1;   // a counter rocks it harder (pass 312b)
     this.tint = 1;
     if (this.training) {   // flash and recoil only
       // A dummy with a `refill` runs down to empty and takes nothing more until it is full again (updateTraining).
@@ -1387,6 +1388,7 @@ class Enemy {
     const counter = !!strike.riposte && !strike.power;
     const finisher = counter && crackGuard(this, from);
     if (counter) {
+      this.tint = CONFIG.fx.counterTint;   // (pass 312b) the counter's mark is its spark and flinch, not a whole-body flash
       this.shatterPrisms();
       this.getParried(false); this.parriedFor = CONFIG.parry.counterReel;
       return { died: false, finisher };
@@ -1409,7 +1411,14 @@ class Enemy {
     const unaware = this.in('unaware');
     const r = applyPoise(this, strike.poise, this.isCommitted(), def.poise);
     if (r === POISE.STAGGER) { this.hitbox = null; this.setState(ES.STAGGER); }
-    else if (r === POISE.FLINCH && def.flinchTime > 0 && this.in('canFlinch')) this.setState(ES.HURT);
+    else if (r === POISE.FLINCH && def.flinchTime > 0 && this.in('canFlinch')) {
+      // Hit reactions by the blow's weight (pass 312b, CONFIG.enemy.react): a heavy one (a heavy, a finisher, a charged or
+      // a jump heavy) reels it longer and drives it back out of reach, a light one only flinches it where it stands.
+      const R = CONFIG.enemy.react, a = PLAYER_DEF.moveset.attacks[strike.attackId], big = !!(a && (a.feel === 'heavy' || a.charge)) || strike.charge > 0;
+      this.flinchFor = def.flinchTime * (big ? R.heavyFlinch : 1);
+      if (big && !this.def.rooted) { this.kx += kx * R.heavyPush; this.kz += kz * R.heavyPush; }
+      this.setState(ES.HURT);
+    }
     else if (unaware) this.setState(ES.CHASE);
     return { died: false, finisher };
   }
@@ -1495,7 +1504,7 @@ class Enemy {
         if (this.state === ES.WINDUP && a.heavy) heavy = clamp(tt / Math.max(a.hits[this.hitIndex].startup, 0.01), 0, 1);   // pass 96: the body warms through a heavy's wind-up
         break;
       }
-      case ES.HURT: flinchPose(r, false, tt / d.flinchTime, tt, this.hitK || 1); break;
+      case ES.HURT: flinchPose(r, false, tt / (this.flinchFor || d.flinchTime), tt, this.hitK || 1); break;
       case ES.STAGGER: flinchPose(r, true, tt / d.staggerTime, tt); break;
       case ES.PARRIED: if (this.panicking && tt >= d.panic.after) {   // (S4) running, on fire: arms flung up and flailing, head back
         r.walk(this.walkPhase, 1); r.lean(0.25); r.head.rotation.x = -0.45 + Math.sin(tt * 17) * 0.12;
@@ -1535,8 +1544,11 @@ class Enemy {
     r.idleW += ((IDLE_BLEND[this.state] || 0) - r.idleW) * (1 - Math.exp(-CONFIG.fx.idleBlendRate * ctx.dt));
     if (this.alive() && this.state !== ES.DORMANT && !this.training) this.idleLayer(r, ctx, r.idleW);
     if (this.recoil > 0) {
-      const k = Math.sin(this.recoil * Math.PI) * CONFIG.fx.recoilLean;
+      const k = Math.sin(this.recoil * Math.PI) * CONFIG.fx.recoilLean * (this.recoilK || 1);
       r.tip.rotation.x += this.recoilF * k; r.tip.rotation.z += this.recoilS * k * 0.8;
+      // A counter's flinch (pass 312b, the judges: "no flinch where the counter lands"): the chest twists off the cut and
+      // the head snaps back, as big as the recoil.
+      if (this.recoilK > 1) { if (r.chest) r.chest.rotation.y += this.recoilS * k * 0.9; r.head.rotation.x -= k * 0.6; }
     }
     // Turning (tracking the player): the feet lead, the hips and then the chest follow a beat behind.
     if (r.lastYaw !== null && ctx.dt > 0 && this.alive()) {
@@ -1556,7 +1568,9 @@ class Enemy {
     if (told) told.scale.setScalar(told.userData.size * (1 + heavy * CONFIG.VISUALS.heavyTell.edge));
     // Held in a Finishing Blow (pass 103): dark in the stopped time, a red flash as the cuts open (js/finisher-fx.js).
     if (this.state === ES.EXECUTED && this.exec) r.setTint((finishColor || (finishColor = new THREE.Color())).setHex(ANIM_SETTINGS.finisherFx.burst.color), this.exec.impact ? this.crack * this.crack * ANIM_SETTINGS.finisherFx.burst.tint : 0);
-    else if (this.crack > 0) r.setTint(CRACK_COLOR, this.crack * (this.cracks > 0 ? 0.6 : 1.6));   // a guard crack's own light is its cracks (js/finisher-fx.js)
+    // A guard crack's own light is its cracks (js/finisher-fx.js). Pass 312: the body only warms, briefly (it was a gold
+    // flood of 1.6 that hid the blow that cracked it, the judges' "dash strike hidden under flashes").
+    else if (this.crack > 0) r.setTint(CRACK_COLOR, this.crack * this.crack * (this.cracks > 0 ? 0.3 : 0.7));
     else if (heavy > this.tint && !r.edgeTell && !told) r.setTint(heavyColor || (heavyColor = new THREE.Color(CONFIG.VISUALS.heavyTell.color)), heavy * heavy * CONFIG.VISUALS.heavyTell.tint);   // a heavy coming: it will stagger
     else r.setTint(HIT_COLOR, this.tint * 0.8 * styleLab.hitFlash, true);   // the style's share of it (js/data/styles.js)
     if (r.hum) { const R = this.def.resonance, f = R && this.alive() ? Math.min(1, this.resonance / R.max) : 0;   // pass 68: his bronze glows as the blows fill it

@@ -21,6 +21,10 @@ const EASE = {
   outExpo: p => p >= 1 ? 1 : 1 - Math.pow(2, -10 * p),
   inBack: p => 2.2 * p * p * p - 1.2 * p * p,   // pulls back a little before going
   outBack: p => 1 + 2.7 * Math.pow(p - 1, 3) + 1.7 * Math.pow(p - 1, 2),   // snaps past and settles back (the Puppet Knight's strings)
+  // Into the coil fast, then held (pass 312, the combat rework: the judges read the lights as "small flicks", no held
+  // pose before the strike): 92% of the way by half the phase, the rest a slow creep, so a press shows at once and the
+  // loaded pose stands still long enough to read at the game camera before the strike snaps out of it.
+  coil: p => p < 0.5 ? 0.92 * (1 - Math.pow(1 - p / 0.5, 3)) : 0.92 + 0.08 * ((p - 0.5) / 0.5) * ((p - 0.5) / 0.5),
 };
 const PHASE_EASE_KEY = { [PHASE.STARTUP]: 'windup', [PHASE.ACTIVE]: 'active', [PHASE.FOLLOW]: 'follow', [PHASE.RECOVERY]: 'recovery' };
 const MARKER_PHASES = ['windup', 'active', 'follow', 'recovery'];

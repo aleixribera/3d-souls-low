@@ -33,7 +33,7 @@ const exists = name => fs.existsSync(path.join(testsDir, name + '.cjs'));
 // The slowest files first (a machine with no times.json yet, as CI, still starts them first; see the sort below).
 const NODE = ['bot-behavior', 'textures', 'boss-pace', 'bot', 'gull-rock-shape', 'weekly', 'crates', 'calling',
   'revive', 'bot-temperament', 'net-timing', 'multiplayer', 'lobby-host', 'lobby-leader', 'lobby-continuity',
-  'arena-wipe', 'fair-to-player', 'run-shows', 'counters', 'startup', 'fair-attacks', 'pose-via', 'body-check',
+  'arena-wipe', 'fair-to-player', 'run-shows', 'counters', 'hit-reactions', 'startup', 'fair-attacks', 'pose-via', 'body-check',
   'boss-pages', 'rush-flow', 'boss-attention', 'vesper', 'abilities', 'blade-commons', 'guard-commons',
   'mirror-shard', 'rare-perks', 'rare-triggers', 'strike-shapes', 'strike-flashy', 'guard-self', 'guard-boss',
   'summons-one', 'summons-two', 'summons-three', 'legendaries-one', 'legendaries-two', 'ultimates-one',

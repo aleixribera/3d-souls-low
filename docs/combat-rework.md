@@ -1,5 +1,5 @@
 # CONTINUE: the combat rework (Track: Combat)
-Updated 2026-12-05 by pass 308. If this was updated in the last hour, someone may be on it: ask before taking over.
+Updated 2026-12-05 by pass 312b. If this was updated in the last hour, someone may be on it: ask before taking over.
 
 How to use this file (for any agent or person):
 1. Read it all, then carry on from "Next". You need nothing else: not the old chat, not a transcript.
@@ -115,10 +115,32 @@ shove) when a blow meets a guard or is turned; a stagger only at broken poise; k
   - Diff review: 3 finds, all fixed (a punish key kept across blows of the same move; the roll spent before the turn and
     crowd checks; the bail cost charged on a free dash).
 
+- Pass 312 + 312b (merged): the light's wind-up snaps into the coil and holds it (`EASE.coil`,
+  `ANIM_SETTINGS.playerEase`). The counter's flash step runs to the foe's flank and stops beside it (`flashStep.side` 0.3,
+  `past` 0.2, `min` 2), not through its middle. Where the counter lands: a spark on the foe's skin toward the striker
+  (`js/counter-fx.js`), a flinch that twists its chest and snaps its head (`CONFIG.fx.counterRecoil`), a dim body tint
+  (`counterTint`). The guard crack's tint and flare are small, and the counter's camera kicks are halved. A string
+  deflected to its last blow cracks the guard, solo and online (`Simulation.parry`, once a blow); `CONFIG.finisher.cracks`
+  is 3, so two whole exchanges break a guard (was three counters). Hit reactions: a heavy-tier blow (heavy, finisher,
+  charged, jump heavy) that leaves a foe's poise whole reels it 1.8x its flinch and pushes it back
+  (`CONFIG.enemy.react`, `tests/hit-reactions.cjs`). Tools: `feel-compare` `HUMAN=1`; `tools/blow-strip.cjs` cuts one blow's
+  stills lined up on its first wind-up frame.
+- Proof:
+  - At a person's pace (`HUMAN=1`), every press from free or from a recovery shows in 5-26 ms (median 19). Only presses
+    out of a stagger or early in a swing wait.
+  - `rush-curve bosses 24` (312): 305/360, falls 0.15, wins in 53 s, in band. 312b changes only foes and drawing.
+  - Judges `combat-weight-312b` (stills lined up on the wind-up): all three picked the new build in both images. On the
+    light, 2 of 3 said it meets the bar (a held wind-up, a spark on the boss). WEIGHT failed on the counter: the counter has
+    no held wind-up (it is quick by design, the reward), and its first frames are washed out by the dodge's glow. That part
+    is cut to BACKLOG.
+  - Diff review (312): 4 finds, all fixed.
+  - Stills: `docs/combat-rework/312b-counter-after-top-before-bottom.jpg`, `312b-light-before-top-after-bottom.jpg`.
+
 ## Next
 
-1. The judges' gaps: the dash strike's contact hidden by flashes and the camera swoop; a held key pose before each light's
-   strike so the wind-up reads at the game camera. Then hit reactions and guard clang (the list above), and judge again.
+1. The counter's first frames: the perfect dodge's glow and the foe's tint wash the picture out, and the counter reads
+   with no held pose (BACKLOG). Then the rest of hit reactions: a guard clang that reads apart from a hit, and a light
+   blow in a foe's own wind-up past its feint not cancelling it (foes not dumb).
 2. Deflect builds posture (see Target); retire "counters crack" for "deflects and counters crack".
 3. Bosses: revisit `CONFIG.enemy.press` (1.3 / 1.4) now the player is slower; measure with rush-curve.
 4. Cut the light string to three blows (needs `js/data/sparring.js` light4 lesson, `js/strike-fx-2.js` STAB, Ember Lick's

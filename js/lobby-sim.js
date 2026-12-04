@@ -970,6 +970,9 @@ globalThis.host = (() => {
     sleeping = false;
     const opened = hit === a.hits.length - 1;
     if (opened && e.netAttack === msg.serial) e.getParried();
+    // A string deflected to its last blow cracks the guard (pass 312), once, however many players deflect that blow.
+    const blow = msg.serial + ':' + hit;
+    if (opened && e.deflectCrack !== blow) { e.deflectCrack = blow; crackGuard(e, p); }
     lastParry.set(id, time);
     // Kindling's too; Iron Stance's untimed deflect (the browser says so) gives the Guard key nothing, as on its body.
     feat(id).parries++; gainCharge(id, CONFIG.abilities.press.gain.deflect + abilityKeysFor(kitOf(id), 'parry'), msg.stance === true ? 'guard' : null);

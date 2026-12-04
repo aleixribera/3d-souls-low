@@ -417,11 +417,19 @@ class Player {
     this.hitbox = null;
     // A flash step (the light counter, pass 95: `flashStep`): its blow carries the body through or past the foe ahead,
     // to `past` m beyond its far side (min..max m in all). Aimed at the locked foe, else the nearest in front.
+    // Pass 312 (`side`, the judges: "the dash strike hidden under flashes and a camera swoop"): the step runs past the
+    // foe's flank, `side` m clear of its body, not through its middle, so the cut lands beside it where the camera sees
+    // it and the view turns a little after the body instead of swinging round a foe it has just passed through.
     const F = a.flashStep;
     if (F) {
       let best = null;
       for (const c of findEnemies(this, enemies, { range: F.range, cone: F.cone, yaw: this.yaw, surface: true })) if (!best || c.d < best.d) best = c;
-      this.flashDist = best ? clamp(best.d + 2 * best.e.radius + this.radius + F.past, F.min, F.max) : F.min;
+      const R = best ? best.e.radius : 0, D = best ? best.d + R : 0, lat = R + this.radius + (F.side || 0);
+      if (best && F.side !== undefined && D > lat) {
+        const off = Math.asin(lat / D), side = angDiff(this.yaw, best.dir) < 0 ? -1 : 1;
+        this.yaw = best.dir + side * off;
+        this.flashDist = clamp(Math.sqrt(D * D - lat * lat) + F.past, F.min, F.max);
+      } else this.flashDist = best ? clamp(best.d + 2 * R + this.radius + F.past, F.min, F.max) : F.min;
     }
   }
   // The attack an input starts: with a riposte open (a perfect dodge, an opening deflect), the counter; else the

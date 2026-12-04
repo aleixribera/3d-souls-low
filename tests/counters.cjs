@@ -25,7 +25,7 @@ for (const index of [0, 1, 2]) {
   e.beginAttack(a); e.hitIndex = index; sim.tick(dt);
   assert.equal(sim.parry('a', { enemy: e.netId, serial: e.netAttack, hit: index }), true);
   assert.equal(claim(e, 'a'), true);
-  assert.equal(e.cracks, 1, `deflect hit ${index + 1} opens the counter`);
+  assert.equal(e.cracks, index === 2 ? 2 : 1, `deflect hit ${index + 1} opens the counter (the last blow deflected cracks the guard too, pass 312)`);
   assert.equal(e.state, 'parried', 'counter stops the string');
   assert.equal(e.hitbox, null);
   assert.equal(e.parriedFor, 0.5);
@@ -43,10 +43,11 @@ for (const index of [0, 1, 2]) {
   assert.equal(e.cracks, 2, 'both players can counter one string without a cooldown');
   claim(e, 'a'); assert.equal(e.cracks, 2, 'repeated contact cannot create a third crack');
   for (let i = 0; i < 30; i++) sim.tick(dt); // refill the contact budget after the duplicate probe
-  e.beginAttack(a); sim.tick(dt);
-  assert.ok(sim.parry('a', { enemy: e.netId, serial: e.netAttack, hit: 0 }));
+  e.beginAttack(a); e.hitIndex = 2; sim.tick(dt);
+  for (const id of ['a', 'b']) assert.ok(sim.parry(id, { enemy: e.netId, serial: e.netAttack, hit: 2 }));
+  assert.equal(e.cracks, 3, 'a string deflected to its last blow cracks the guard, once for two deflects (pass 312)');
   assert.ok(claim(e, 'a', 'counter', '2'));
-  assert.equal(e.state, 'executed', 'third accepted counter grants the Finishing Blow');
+  assert.equal(e.state, 'executed', 'the counter on a guard cracked to the last grants the Finishing Blow');
 }
 for (const kind of ['parry', 'dodged']) {
   const e = setup(), a = e.def.attacks.find(a => a.hits.length === 3 && !a.noParry);

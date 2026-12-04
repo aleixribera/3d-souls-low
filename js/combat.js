@@ -167,7 +167,12 @@ function resolveCombat(game) {
       const key = blowKey(target);
       // Iron Stance's own deflect (not blocking or tapping): the Guard key gets nothing from it, or the stance refills itself.
       const untimed = !(p.deflect > 0 && (p.state === PS.BLOCK || p.isFree()));
-      const res = typeof multiplayer !== 'undefined' && multiplayer.active() ? multiplayer.parry(target, untimed) : target.getDeflected();
+      const net = typeof multiplayer !== 'undefined' && multiplayer.active(), db = p.deflectedBlow;
+      const again = !!db && db.enemy === target && db.key === key;   // a stance deflecting the same blow step after step
+      const res = net ? multiplayer.parry(target, untimed) : target.getDeflected();
+      // A string deflected to its last blow cracks the guard (pass 312, Aleix: "a timed deflect that breaks posture"), once
+      // a blow; online the server does (Simulation.parry).
+      if (!net && !again && res.last) crackGuard(target, p);
       p.deflected(target, key, res.opened);
       p.gainCharge(CONFIG.abilities.press.gain.deflect + abilityKeysFor(p.kit, 'parry'), untimed ? 'guard' : null);   // Kindling's too
       if (untimed && p.perk.stance > 0) events.emit('abilityPerk', { body: p, perk: 'stance/deflect', target });   // Oath Guard's answers are its own

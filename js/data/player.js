@@ -102,13 +102,14 @@ const PLAYER_DEF = {
       // allows. Light: a flash step, a low draw cut that carries the body through or past the foe (`flashStep`) and
       // holds there while the cut opens behind it (`cut`). Heavy: a rising cut in a wide arc from the ground up, held
       // high. Plain numbers as a light's and a heavy's, so a counter claimed without its riposte is worth no more than those.
-      // flashStep: { past: m beyond the foe's far side, min/max: m in all, range/cone: the foe it aims for, brake: m/s^2
+      // flashStep: { past: m beyond the foe's far side (with `side`: beyond level with its middle), side: m clear of its flank
+      // the step passes (pass 312; none: straight through it), min/max: m in all, range/cone: the foe it aims for, brake: m/s^2
       // of the skid after, exit: the most m/s it leaves the step with }. cut: { kind: 'line' | 'arc', open: s after the blow its line opens } (js/counter-fx.js).
       counter: { id: 'counter', mark: { kind: 'slash', tilt: -0.35 },  anim: 'sweep', pose: 'counterFlash', hits: [{ startup: 0.1, active: 0.14, follow: 0.26 }], recovery: 0.3,
                  next: { light: 'light2', heavy: 'finisher2' },
                  markers: [{ at: 'active', t: 0, event: 'sound', sound: 'counterFlash', vel: 1 }, { at: 'active', t: 0.5, event: 'glint' }],
                  damage: 42, poise: 24, knock: 3, lunge: 0, hitstop: 0.12, riposte: { damage: 2.75 },
-                 flashStep: { past: 1.1, min: 3, max: 5.5, range: 6, cone: 0.7, brake: 60, exit: 4 }, cut: { kind: 'line', open: 0.32 },
+                 flashStep: { past: 0.2, side: 0.3, min: 2, max: 5.5, range: 6, cone: 0.7, brake: 60, exit: 4 }, cut: { kind: 'line', open: 0.32 },
                  box: { w: 1.8, h: 1.8, d: 2.8, fwd: 0.5, y: 1.1 } },
       // The Finishing Blow (pass 100, js/finisher.js): the counter that lands on a guard cracked twice. No hitbox: the
       // damage is its own (CONFIG.finisher.damage), dealt as the active phase opens. Wind-up: time stops for the foe and
