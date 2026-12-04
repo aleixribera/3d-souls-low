@@ -16,7 +16,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
   (`tests/way-finding.cjs`); open: reader 7/13, the squares (`docs/story/way-finding.md`).
 - Notes 18, 10, mashing (282); movement 2 (305, `docs/combat-feel-2026-12-04.md`).
 - Combat: 308 slice 1 met; 312 slice 2 on `wip/pass-312`, judges 0/3 (stills misaligned); next: `docs/combat-rework.md`.
-- Pass 310 (Story): level 1 map 1 on `wip/pass-310`: `corvel-isle` blocked out (3x, spots, 3 cps, deck);
+- Pass 310b (Story): `corvel-isle` on main (3x, 311's foes, intros, auto-run, 60 fps laptop);
   next: `docs/level1-rebuild-progress.md`. 304 (`wip/pass-304`): hidden 194>79, cut 44>30; fails 5 Corvel tests.
 - S4 left: notes 11-13, 15; judges; popup.
 - S4b: Brann 2 (303): giant, Boarding Leap, judge 5/10. Bell Warden monk (290).
