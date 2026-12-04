@@ -27,21 +27,20 @@ The order of work under `VISION.md`, from the director's grillings with Aleix on
   of same-facing places; arena sizes vary.
 - **Weapons behave** ("Weapons play a big role for enemies, make them behave correctly"): every new or changed foe and boss gets a weapon check
   at the game's camera: the grip, the angle through the swing, the hit where the weapon is.
-- **The story is a starting point** ("if the loop thinks there are better ways, allow it to deviate"): changed with a
-  `Call:` line.
+- **The story is a starting point** ("allow it to deviate"), changed with a `Call:` line.
 - **No stop point:** a track out of items runs `souls-weekly-review` at once; the next pass takes the plan it writes.
 - **Judges** ("refine the judges"; still-frame judges passed a game Aleix quit after 10 s):
   - Feel and look in play are Aleix's, on a few screenshots that show exactly what changed, one moment before and
     after, same framing (2026-12-04: "The clips are pretty useless honestly, I prefer a small number of screenshots
-    showing what changed 100%"): no clips for him; he vetoes as he plays. Stills judges judge only what stills can:
+    showing what changed 100%"), except the camera: "visual proof, videos". He vetoes as he plays. Stills judges judge only what stills can:
     text size and contrast, a boss or foe reading against its arena, a figure beside a reference.
   - A judge fails only what a player would notice at the game's camera (Aleix: "maybe they are too strict for the
     wrong things which don't end up mattering anyways"): side strips, close-ups and the model lab never fail a step.
   - A check or pick a judge decides gets three fresh judges in one message, 2 of 3; a fail names the gap and its fix,
     the same pass fixes them, one fresh judge re-checks only those, twice at most, then it ships and the rest goes to
     `BACKLOG.md` ("the whole redo of the pass is what the judges are adding"). A block-out or one attack first.
-  - Once per finished item, one fresh reader looks at the whole level or run, frame by frame, and names the worst
-    thing in it (five additions that each passed their own check made Swarm worse).
+  - Once per finished item, one fresh reader names the worst thing in the whole level or run (five additions that
+    each passed their own check made Swarm worse).
   - One full panel a week, by the reviewer: 19 fixed frames (`docs/scorecard/panel/2026-12-04.md`, retaken
     from `docs/scorecard/now/`) beside **The Wind Waker HD, Hi-Fi Rush, Zenless Zone Zero and Genshin Impact**
     (bright, bold cel-shaded action; never One Piece's own games), asked "which would you rather play?".
@@ -56,13 +55,15 @@ The week's panel (`reports/2026-12-04.md`): Boss 2, Look 3, Menus 3, 5th of 5; i
 
 **S4. The Captain's island, built to the bar.** Aleix plays it on the live game; each S4 release tells him what
 changed. **His second play first** (2026-12-04: "no more levels get built until we fix all of this"): the notes left
-in `docs/story/aleix-play-2026-12-04.md` (10-15, 17-18), each with its check, take every Story slot; for note 18 the
-proof is the named changes (`reports/research-2026-12-04.md`) and a before/after screenshot pair, not clips. Shared combat, camera and
-lock-on fixes reach Rush, its balance held (`tools/rush-curve.cjs`). Then the panel's three gaps, each a script
+in `docs/story/aleix-play-2026-12-04.md` (10-15, 17-18), each with its check, take every Story slot, combat first
+("fix the combat overall ... the camera, feel, multiple enemies ... Sekiro is a good example"): note 18 names its
+changes (`reports/research-2026-12-04.md`); 14-15 also take "most of the streets are too small": wider streets or
+a camera that "must keep showing the player and enemies clearly, even when tight", proved on a video. Shared combat,
+camera and lock-on fixes reach Rush, its balance held (`tools/rush-curve.cjs`). Then the panel's three gaps, each a script
 check run before any judge:
 - **Brann reads big** (4 of 5: "barely bigger than the player"; VISION: "bosses should be big almost always"): at
-  the game camera in his fight his drawn height is at least 1.8x the player's (measured from the scene, frame
-  `corvel-captain.jpg`), his hitboxes and reach scaled with him, `story-curve` back in band. A `Call:` on the size.
+  the game camera in his fight his drawn height is at least 1.8x the player's (measured in the scene), his
+  hitboxes and reach scaled with him, `story-curve` back in band. A `Call:` on the size.
 - **The player stands off the ground** (4 of 5: the brown coat sinks into the decks): his coat stays brown
   (Aleix); a rim, an ink weight or a value step parts him from wood and sand. Check: the mean luma gap between his
   silhouette and the ground ring round him is at least 25 (of 255) in `corvel-captain`, `several-foes`,
@@ -70,8 +71,7 @@ check run before any judge:
 - **One UI style** (5 of 5: the tutorial cards, controls box, results, chart and "Press e to heal" are a second,
   thin grey-serif style beside the menus' bold ink boxes): every in-play panel takes the menus' style. Check: the
   design-audit rule book on those screens at desktop and phone, no font family outside the menus' own.
-Then a fresh reader looks at the island as a new player and names what is left ("imagine how many more things can
-be fixed"), fixed the same way. Check:
+Then a fresh reader plays the island as a new player and names what is left, fixed the same way. Check:
 - played start to finish with keyboard and touch, console clean, frames; the weapon check on him and every foe; no
   part of a frame blown to white outside effects; no flicker, z-fighting or camera cut (`tools/camera-walk.cjs`);
 - `tools/story-curve.cjs` in band: the Captain's stats untouched (Rush shares them), 4-5 of his blows leave a new
@@ -82,8 +82,8 @@ be fixed"), fixed the same way. Check:
   and five names for the game on title frames sent with it. S5 starts when every note is met and this check passes.
   While S5 waits after that: S4b, then S3's polish (ship decks and rigging join the kit).
 
-**S4b. The other 13 bosses' new models** (9 to go; while the gate waits), each from the sheet, in Blender, seen
-standing and through every attack, the weapon check, big as VISION says; its attacks show its island, each old
+**S4b. The other 13 bosses' new models** (9 to go; while the gate waits), from the sheet, in Blender, through every
+attack, the weapon check, big; its attacks show its island, each old
 attack re-skinned (look, name, effects; timings and hitboxes kept) where it can be ("try to just re-skin old attacks
 if possible"); bot numbers refit; Rush takes each.
 
