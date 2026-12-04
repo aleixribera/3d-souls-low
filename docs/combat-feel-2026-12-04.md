@@ -132,3 +132,27 @@ Aleix: "the player walk is exactly the same as when the game was just boxes"; no
   each other are still parted.
 - `js/config.js` `CONFIG.player.rollExitKeep`, `js/combat.js` `separatePair`, `js/player.js` `leanStops`,
   `js/data/player.js` the light string's `hitstop`.
+
+## Movement, pass 2 (pass 305)
+
+- **The run reads as a run:** a longer stride (`gait.runSwing`), the chest pitched forward (`gait.runLean`), knees
+  driven, the free arm pumping, the body lifting off each push (`playerGait`).
+- **Stops and starts:** letting go at pace plants the lead foot, sinks the hips and rocks the chest back, deeper from a
+  run (`brakePose`, `gait.brake`); setting off from still sinks and leans into a push off the back foot (`pushPose`).
+- **Turns bank into the curve,** the head leading (`gait.bank`). `Rig.weightLean`'s turn lean leaned out of the turn
+  (a sign); it now leans in, for foes too.
+- **A blow begun in contact no longer steps back** (`blowLean`, `js/combat.js`): a blow's lean only stops the striker
+  closing, measured from where the step began; stepped in from further off it still stands off by its whole lean.
+  `tests/combat-feel.cjs` fails before (-2.13 m/s) and passes after. The masher is still hit: `attack-turns`' masher
+  fight now gives the Torchboys four times the health and pools three seeds (they died in two blows, so the old single
+  fight read 10%, 0%, 0% across seeds: the kill race, not the answer); after the fix 50%, 30%, 30%.
+- **Locked-on movement follows the screen** (Aleix: "a weird camera/movement combo ... makes every single aspect of the
+  game frustrating"): up went along the player-target line while the lock-on camera stands 0.55 rad off it, so every
+  press went 31-35 degrees off the screen (a lock-on probe on the laptop; 0 after). Up is now the camera's view;
+  left and right stay square to the line so a strafe still circles the target (35 degrees off the screen's right).
+  Putting the camera on the line is the camera's own work (pass 304).
+- **Judges:** three blind judges, old main against this pass on `feel-compare MOVE=1` (walk and stop, turn back, run and
+  turn, stop from a run): all three preferred this pass on all four pairs. Their shared gap, the run barely different
+  from the walk from behind, was then pushed further (lean 0.55, arm pump, bounce); one fresh judge: the new run reads
+  clearly as a run (YES), its gap the arms flailing out sideways (narrowed after).
+- Rush: `rush-curve bosses 24` 326/360 (282's 325/360).

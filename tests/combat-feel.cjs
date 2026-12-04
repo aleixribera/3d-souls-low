@@ -1,8 +1,8 @@
 'use strict';
 // Aleix's note 18 (pass 282, docs/combat-feel-2026-12-04.md): what made the combat feel janky beside v7.108.0's, held.
 // 1. A dash's end keeps its speed (it dropped from about 5 m/s to 1.8 in one frame, below walking pace).
-// (Its second fix, a blow in contact never stepping back, was taken out: a light masher then held foes in a
-// flinch and was never hit, tests/attack-turns.cjs.)
+// 2. A blow begun in contact never steps the striker back (pass 305: the lean slid him back at 2 m/s); the lean only
+//    stops him closing. The masher is still hit (tests/attack-turns.cjs, tests/mash-answer.cjs).
 require('./low-priority.cjs');
 const assert = require('node:assert/strict');
 const { createSimulation } = require('../server/headless.cjs');
@@ -28,6 +28,22 @@ const hands = (pressed, held = []) => ({ consume: a => pressed.delete(a), isHeld
     assert.ok(ended, 'the dash ended');
     assert.ok(worst < 1, `the dash's end keeps its speed, no more lost than the dash's own last step (0.78) (movement ${has ? 'held' : 'let go'}: dropped ${worst.toFixed(2)} m/s in a step)`);
   }
+}
+
+{ // 2. A light blow begun touching a foe: the striker never moves back, the figures still part.
+  const e = sim.inspect().Game.enemies[0], sep = g('separateBodies'), pressed = new Set();
+  const p = new Player(PLAYER_DEF, 0, 0, 0); p.yaw = 0; p.ctl = hands(pressed);
+  const touch = (p.bodyRadius ?? p.radius) + (e.bodyRadius ?? e.radius);
+  e.x = 0; e.z = touch + 0.01; e.y = p.y; e.update = () => {};
+  let back = 0, gap = Infinity, swung = false;
+  for (let i = 0; i < 70; i++) {
+    if (i === 2) pressed.add('light');
+    const z = p.z; p.savePrev(); p.update(dt, { x: 0, z: 0, has: false }, [e], null); sep(p, [e]);
+    back = Math.min(back, (p.z - z) / dt); gap = Math.min(gap, e.z - p.z); swung = swung || p.state === PS.ATTACK;
+  }
+  assert.ok(swung, 'the blow was swung');
+  assert.ok(back > -0.1, `a blow in contact does not step back (${back.toFixed(2)} m/s)`);
+  assert.ok(gap > touch - 0.02, `the bodies stay apart (${gap.toFixed(2)} m, touching at ${touch.toFixed(2)})`);
 }
 
 { // 3. The run (notes 10 and 18): dash held on the move keeps going fast; taps with no dash left keep it too.

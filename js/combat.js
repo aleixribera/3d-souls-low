@@ -287,13 +287,20 @@ function aheadInto(body, tx, tz, d) {
   const k = body.bodyAhead ? body.bodyAhead() : 0;
   return k > 0 && d > 1e-4 ? k * Math.max(0, (Math.sin(body.yaw) * tx + Math.cos(body.yaw) * tz) / d) : 0;
 }
+// (pass 305, docs/combat-feel-2026-12-04.md) A blow's lean only stops the striker closing: a swing begun in contact slid
+// him back at 2 m/s, a hop at the moment of striking. It holds him where the step began (`px`, `pz`: Player.savePrev),
+// so a blow begun further off still stands off by the whole lean, and nothing is shoved out of reach.
+function blowLean(a, b, la, r) {
+  if (!(la > 0) || !a.leanShoves || !a.leanShoves() || a.px === undefined) return la;
+  return Math.max(0, Math.min(la, Math.hypot(a.px - b.x, a.pz - b.z) - r));
+}
 function separatePair(a, b, shareA) {
   if (b.immovable || (b.def && b.def.rooted) || b.pinned > 0) shareA = 1; else if (a.immovable || (a.def && a.def.rooted) || a.pinned > 0) shareA = 0;   // a rooted phase (pass 50) and a pinned enemy (abilityPin) are not shoved
   if (!a.alive() || !b.alive() || Math.abs(a.y - b.y) >= Math.min(a.height, b.height)) return;
   if (a.phasing) return;   // a flash step passes through (Player.flashMove)
   if ((a.burrowed && a.burrowed()) || (b.burrowed && b.burrowed())) return;   // under the floor (a hit's `burrow`)
-  const dx = a.x - b.x, dz = a.z - b.z, d = Math.hypot(dx, dz);
-  const min = (a.bodyRadius ?? a.radius) + (b.bodyRadius ?? b.radius) + aheadInto(a, -dx, -dz, d) + aheadInto(b, dx, dz, d);
+  const dx = a.x - b.x, dz = a.z - b.z, d = Math.hypot(dx, dz), r = (a.bodyRadius ?? a.radius) + (b.bodyRadius ?? b.radius);
+  const min = r + blowLean(a, b, aheadInto(a, -dx, -dz, d), r) + blowLean(b, a, aheadInto(b, dx, dz, d), r);
   if (d >= min) return;
   const nx = d > 1e-4 ? dx / d : Math.sin(b.yaw), nz = d > 1e-4 ? dz / d : Math.cos(b.yaw), push = min - d;
   a.x += nx * push * shareA; a.z += nz * push * shareA; b.x -= nx * push * (1 - shareA); b.z -= nz * push * (1 - shareA);

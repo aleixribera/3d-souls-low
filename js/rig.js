@@ -127,7 +127,7 @@ class Rig {
     this.leanFwd = fwd; this.leanYaw = yaw;
     const k = 1 - Math.exp(-W.rate * dt);
     this.leanF += (clamp(acc * W.accel + fwd * W.speed, -W.max, W.max) - this.leanF) * k;
-    this.leanS += (clamp(turn * Math.abs(fwd) * W.turn, -W.max, W.max) - this.leanS) * k;
+    this.leanS += (clamp(-turn * Math.abs(fwd) * W.turn, -W.max, W.max) - this.leanS) * k;   // (pass 305) into the turn: it leaned out
     this.tip.rotation.x += this.leanF; this.tip.rotation.z += this.leanS;
   }
   // Blends between moves (visual only, pass 91): called each frame with the move being drawn (`state`, and `sub`, which
