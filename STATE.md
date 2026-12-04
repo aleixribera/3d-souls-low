@@ -18,7 +18,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Camera 14-15 (278, 1 of 2; camera-walk 0s): Gull Rock ok; rest BACKLOG.
 - S4 left: notes 10-13, 15; Gull Rock dune, landing (BACKLOG); judges; popup.
 - S4b: Brann re-skinned (231, 3/3). Bell Warden monk cut (239, BACKLOG).
-  Antlered Hunger (257, v7.278.0, 3/3). Big Bertil (261, v7.284.0; boss bar on a plate). King's Blade (269,
+  Antlered Hunger redone (288). Big Bertil (261, v7.284.0; boss bar on a plate). King's Blade (269,
   v7.287.0; island 0/3 on kept tells: BACKLOG). 9 to go.
 - Speed (277): P1 pass 1/2, check `perf-bench --only tour --gate` (`docs/speed.md`). PR #15 held: main red, Gull
   Rock's first frame.
