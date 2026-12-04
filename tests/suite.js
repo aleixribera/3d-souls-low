@@ -3996,9 +3996,9 @@
     expect.ok(fog.gate.open, 'the fog door is open from the bonfire side');
     sim.walkTo(330, 0, 0.6, 10); sim.step(10);
     expect.ok(!fog.gate.open, 'it closed behind the player');
-    expect.ok(b.def.phaseId === 'throne' && b.def.name === 'Aldric, the Gaoler King', 'first bar: the Gaoler King');
+    expect.ok(b.def.phaseId === 'throne' && b.def.name === 'Aldric, the Wreck King', 'first bar: the Wreck King');
     b.deplete(); sim.step(1);
-    expect.ok(b.state === ES.PHASE && b.def.name === 'Aldric, the Ember-Crowned', 'the transition begins: renamed, the Ember-Crowned');
+    expect.ok(b.state === ES.PHASE && b.def.name === 'Aldric, the Star-Crowned', 'the transition begins: renamed, the Star-Crowned');
     sim.place(b.x - 2, b.z); const hp0 = p.hp; let maxHit = 0;
     sim.until(() => { maxHit = Math.max(maxHit, hp0 - p.hp); p.hp = hp0; return b.state !== ES.PHASE; }, 20);
     expect.ok(maxHit === 0, `nothing in the transition hurt the player standing at his feet (${maxHit})`);

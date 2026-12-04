@@ -10,4 +10,4 @@
 // MODEL_DEFS.bellWarden: js/data/bosses/bell-warden.js (pass 68).
 
 // ---- Level 5 (v4.3) -------------------------------------------------------------------------------------------------
-// MODEL_DEFS.varn (Aldric, the Gaoler King): js/data/bosses/aldric.js (pass 75).
+// MODEL_DEFS.varn (Aldric, the Wreck King, pass 294): js/data/bosses/aldric.js (pass 75).

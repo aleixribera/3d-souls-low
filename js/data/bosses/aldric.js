@@ -1,6 +1,6 @@
 'use strict';
 // ============================================================================
-// Aldric, the Gaoler King (v4.3; his own fight since pass 75), the boss of Level 5, js/levels/final-castle.js (STORY.md 2)
+// Aldric, the Wreck King (pass 294; the Gaoler King of v4.3, his own fight since pass 75), the boss of Level 5, js/levels/final-castle.js (STORY.md 2)
 // ============================================================================
 // The last king to swear the Oath of the Open Hand, who feared death above all after the plague year and took the Undying
 // Ember to cheat it. It keeps its bargain: he will not stay hurt. Every blow you land on him opens a wound the Ember fills
@@ -13,7 +13,7 @@
 // he withdraws behind his walls, where the Ember is strongest (the field's `retreat`). In the throne room the Ember mends
 // him; past his second bar he gives himself to it wholly, burns (`ignite`), and it mends him faster.
 //
-// Every wind-up is his own, and he holds the blade in both hands (the model's `grip`, Rig.holdHaft): `haft: [pitch, yaw,
+// Every wind-up is his own; the heavy blows take the blade in both hands, the cuts his right alone (pass 294) (the model's `grip`, Rig.holdHaft): `haft: [pitch, yaw,
 // roll]` is where the blade points in his chest's heading (pitch 0 level ahead, -1.57 straight up, positive dips the
 // point; yaw + to his left; roll 3.14 its edges up and down, 4.71 its edges level). His guard: the point low before him,
 // to his left. The blade laid flat over his left shoulder, point behind him, his right fist up by his left ear (the sweep,
@@ -26,54 +26,56 @@
 // last toll). The four-cut chain runs through four of these in a row.
 
 // ---- his figure: built in Blender (tools/blender/aldric.py), one piece per bone -----------------------------------------
-// Ironbound plate gone dark bronze, a slate tabard with the castle's tarnished gold stripe, a crown of shackles, the Oath's
-// lock at his breast with a chain of office hung to it, a long ash-grey cloak. In his last bar (the Ember-Crowned) the
-// plate cracks and the Ember shows through (`burn`); in the throne room the same cracks light while a wound is open (the
-// Ember in him, js/finale.js). Pass 75: his own greatsword baked on the weapon bone (a broad soldier's blade, a cross
-// whose ends are manacle cuffs, a long two-hand grip, the Oath's lock for a pommel) in place of the kit's.
+// Pass 294 (the boss rework, Aleix 2026-12-04: the old, scarier boss style): the Wreck King of STORY.md 8. A
+// gaunt old face, sunken sockets the star burns in, a long white beard and hair, a heavy gold crown with uneven tines and
+// ship's nails driven through it; a deep purple admiral's greatcoat, its collar standing behind his head, a ragged black
+// sealskin mantle; the star sunk in his breast, cracks out from it lit while a wound is open or he burns (`burn`). One side
+// a great gold epaulette, the other a pauldron of a hull's planking, barnacled, an anchor chain from it round his back; a
+// torn sail for a cape; a gloved right fist on the great cutlass, the left an open claw with talons; a sea boot and a peg.
 MODEL_DEFS.varn = {
   extends: 'ironKnight', faction: 'ironbound', budget: 'boss', fit: 1.0, limbSides: 8, rim: 0.45,
   proportions: { shoulderX: 0.38, torsoW: 0.26, torsoD: 0.18, armR: 0.078, legR: 0.095, headR: 0.135, handR: 0.07, footLen: 0.33 },
-  posture: { chest: [0.06, 0, 0], neck: [0.04, 0, 0], head: [-0.02, 0, 0], elbowL: [-0.3, 0, 0], elbowR: [-0.35, 0, 0] },
+  // an old man's stoop: the chest over, the head pushed out and down at you
+  posture: { chest: [0.12, 0, 0], neck: [0.1, 0, 0], head: [-0.06, 0, 0], elbowL: [-0.35, 0, 0], elbowR: [-0.35, 0, 0] },
   materials: {
-    plate: { tex: 'gaolerPlate', decay: 0.45, size: 512 },
-    gilt: { tex: 'wornGilt', decay: 0.5 },
-    dark: { tex: 'dentedSteel', tint: 0x3a3836, decay: 0.8 },
-    iron: { tex: 'rustedIron', tint: 0x5a5048, decay: 0.8 },
-    mail: { tex: 'knightMail', tint: 0x777b82, decay: 0.65 },
-    // (pass 128, in cel) the cloth's colour is its texture's (a tint sets hue only): the light linen drew his slate tabard
-    // pale blue and his ash-grey cloak flat white
-    tabard: { tex: 'midnightCloth', tint: 0x485d7a, decay: 0.5, double: true, rim: 0.15 },
-    stripe: { tex: 'rottenCloth', tint: 0x9a7a3a, decay: 0.6, double: true, rim: 0.15 },
-    cloak: { tex: 'abbeyStorm', tint: 0xa4a1a0, decay: 0.6, size: 512, double: true, rim: 0.15 },   // broad sheets: edge-on they take the rim as white
-    cloakHem: { tex: 'abbessWool', tint: 0x4a4644, decay: 0.7, size: 512, double: true, rim: 0.15 },
-    leather: { tex: 'crackedLeather', tint: 0x4e4a44, decay: 0.75 },
-    blade: { tex: 'dentedSteel', tint: 0x8a8a8e, decay: 0.55, size: 512, rim: 0.3, steel: true },   // a thin bright blade takes less rim (v7.39.0); in cel banded steel with a glint (pass 128)
-    void: { tex: 'ashSoot', tint: 0x141210, decay: 0.4 },
-    burn: { glow: 0xff7a28, burn: true },   // the Ember in the cracks: drawn while he burns or a wound is open
+    skin: { tex: 'margitSkin', tint: 0x8c948e, decay: 0.55 },     // grey-green, drowned-looking old skin (pass 294's judge: a warm tint read orange and cartoonish)
+    void: { tex: 'ashSoot', tint: 0x0c0806, decay: 0.2 },
+    beard: { tex: 'abbeyLinen', tint: 0xf4f0e6, decay: 0, rim: 0.3 },
+    hair: { tex: 'abbeyLinen', tint: 0xe8e4dc, decay: 0, double: true, rim: 0.3 },
+    gold: { tex: 'wornGilt', tint: 0xffd060, decay: 0.35, rim: 0.4 },
+    iron: { tex: 'rustedIron', tint: 0x5a4a40, decay: 0.7 },
+    trim: { tex: 'duelistVelvet', tint: 0xc8302a, decay: 0.3 },   // the red of his sash, cuffs and the crown's stones
+    coat: { tex: 'abbeyLinen', tint: 0x4e1e86, decay: 0.55, double: true, rim: 0.15 },   // the card's deep purple, worn
+    dark: { tex: 'ashSoot', tint: 0x1e1622, decay: 0.3, double: true },
+    fur: { tex: 'margitFur', tint: 0x2a2224, decay: 0.4, double: true, rim: 0.2 },
+    sail: { tex: 'margitBurlap', tint: 0xa89a78, decay: 0.6, size: 512, double: true, rim: 0.15 },
+    rope: { tex: 'crackedLeather', tint: 0x7a5a3a, decay: 0.4 },
+    wood: { tex: 'paviseWood', tint: 0x6a4a32, decay: 0.6 },
+    shell: { tex: 'bone', tint: 0xe8e0cc, decay: 0.3 },
+    leather: { tex: 'crackedLeather', tint: 0x3a281c, decay: 0.5 },
+    trousers: { tex: 'midnightCloth', tint: 0x2a2030, decay: 0.5 },
+    boots: { tex: 'crackedLeather', tint: 0x221814, decay: 0.5 },
+    blade: { tex: 'dentedSteel', tint: 0xc4c8d0, decay: 0.45, size: 512, rim: 0.35, steel: true },
+    star: { glow: 0xffd27a },   // the star in his breast, always lit
+    burn: { glow: 0xff7a28, burn: true },   // the star's light in the cracks: drawn while he burns or a wound is open
     eye: { glow: 0xffc070 },
   },
   bones: {
     loinF: { parent: 'spin', at: [0.0, -0.02, 0.19] }, loinB: { parent: 'spin', at: [0.0, -0.02, -0.19] },
     capeA: { parent: 'chest', at: [0, 0.58, -0.25] }, capeB: { parent: 'capeA', at: [0, -0.42, 0] }, capeC: { parent: 'capeB', at: [0, -0.42, 0] }, capeD: { parent: 'capeC', at: [0, -0.36, 0] },
   },
-  // v7.47.0: a closed great helm with a dark eye slit and breaths on the right cheek, the crown of shackles (seven gilt
-  // tines, an iron shackle under each); a cast cuirass with gilt borders, the Oath's lock (the Open Hand in gilt, a keyhole)
-  // and a chain of office; layered pauldrons, the left heavier; manacles at both wrists, a broken chain off the left; the
-  // tabard, the gilt knee cops, the long cloak torn below the knee; and the `burn` cracks over the helm, the cuirass and the
-  // pauldrons. Pass 75: the greatsword on the weapon bone.
   body: { torso: null, pelvis: null, arms: null, legs: null, head: null, neck: null, hands: null, feet: null },
   parts: Object.entries({
-    head: ['plate', 'void', 'dark', 'gilt', 'iron', 'burn'], neck: ['mail', 'dark'],
-    chest: ['plate', 'gilt', 'dark', 'gilt.1', 'void', 'iron', 'burn'], spin: ['leather', 'gilt', 'plate', 'mail'],
-    loinF: ['tabard', 'stripe'], loinB: ['tabard'], capeA: ['cloak'], capeB: ['cloak'], capeC: ['cloak'], capeD: ['cloakHem'],
-    armL: ['mail', 'plate', 'gilt', 'burn'], armR: ['mail', 'plate', 'gilt', 'burn'],
-    elbowL: ['plate', 'plate.1', 'gilt', 'iron', 'plate.2'], elbowR: ['plate', 'plate.1', 'gilt', 'iron', 'plate.2'],
-    legL: ['mail', 'plate', 'gilt'], legR: ['mail', 'plate', 'gilt'], kneeL: ['plate', 'plate.1'], kneeR: ['plate', 'plate.1'],
-    weapon: ['blade', 'dark', 'iron', 'leather', 'gilt', 'void'],
+    head: ['skin', 'void', 'beard', 'hair', 'gold', 'iron', 'trim', 'burn'], neck: ['skin'],
+    chest: ['coat', 'coat.1', 'gold', 'dark', 'fur', 'star', 'burn', 'iron'], spin: ['coat', 'trim', 'gold'],
+    loinF: ['coat', 'gold'], loinB: ['coat'], capeA: ['sail', 'rope'], capeB: ['sail'], capeC: ['sail'], capeD: ['sail'],
+    armL: ['coat', 'wood', 'iron', 'shell'], armR: ['coat', 'gold'],
+    elbowL: ['coat', 'trim', 'gold', 'skin', 'void', 'gold.1'], elbowR: ['coat', 'trim', 'gold', 'leather'],
+    legL: ['trousers', 'boots'], legR: ['trousers', 'leather'], kneeL: ['boots'], kneeR: ['wood', 'iron'],
+    weapon: ['blade', 'dark', 'gold', 'leather', 'iron'],
   }).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `aldric:${bone}__${s}`, bone, slot: s.split('.')[0], tile: 0.42,
     ...(bone === 'weapon' ? { weapon: true } : {}) }))),
-  weapon: null,   // his greatsword is part of the figure (the `weapon: true` pieces above)
+  weapon: null,   // his great cutlass is part of the figure (the `weapon: true` pieces above)
   // (pass 128, docs/bosses/system.md 4) his wind-ups glow on the blade's edge near its point, not over his body and cloak
   edgeTell: { slot: 'blade', size: 0.55, along: 0.88 },
   // ... but the Turning Key's last blow is the pommel's: its tell glows at his fists (a bars judge, pass 128: the blade's
@@ -84,9 +86,9 @@ MODEL_DEFS.varn = {
                 loinF: 0.12, loinB: 0.12, capeB: 0.22, capeC: 0.22, capeD: 0.18 },
   // Both hands on the grip, the left below the right (span: along the blade from the right fist, toward the pommel); at
   // rest the point hangs low before him, to his left.
-  grip: { span: [-0.27, -0.11], gap: 0.11, rest: [0.55, 0.4, 3.14] },
+  grip: { span: [-0.2, -0.11], gap: 0.11, rest: [0.55, 0.4, 3.14] },   // (pass 294) a short cutlass hilt: the left hand on the pommel's end
   embers: { head: [0, 0, 1.3], edge: { size: [0.04, 0.1, 1.1], at: [0, 0, 0.75] } },   // along the blade (js/finale.js: shown while he burns)
-  eyes: { color: 0xffc070, size: 0.013, spread: 0.055, at: [0, 0.146, 0.15] },   // behind the eye slit
+  eyes: { color: 0xffd890, size: 0.028, spread: 0.04, at: [0, 0.142, 0.103] },   // (pass 294) deep in his sockets: the star's light
   anim: {
     idle: { breathRate: 0.95, breath: 0.014, headDrift: 0.03, sway: 0.01, twitch: 0 }, walk: { twist: 0.08, roll: 0.03, headNod: 0.03, elbow: 0.25, drag: 0 },
     flinch: { head: 0.35, chest: 0.35, arms: 0.35 }, death: { buckle: 1, slump: 0.6 },
@@ -229,6 +231,18 @@ MODEL_DEFS.varn = {
   ATTACK_POSES.aldricLastToll = { ease: heavy, lag: { weapon: 0.05 },
     hits: [{ windup: hung, strike: driven, follow: drivenOn }, { windup: hung, strike: driven, follow: drivenOn }, { windup: hung, strike: driven, follow: drivenOn },
       { windup: bowed, strike: flungWide, follow: { ...flungWide, lean: -0.3, chest: [-0.42, 0, 0] } }] };
+
+  // (pass 294, the Wreck King) The great cutlass is a one-hand sword: his cuts, the sweep, the lunge and the wave go in his
+  // right fist alone, and the left, an old open claw, reaches out at you through each wind-up (the tell you see first, over
+  // the blade's) and flings back behind him as the blow lands, the weight of the swing. The yoke, the leap, the ascent, the
+  // pommel and the tolls keep both hands on the hilt: the heavy blows read two-handed.
+  const clawOut = { armL: [-1.35, 0, 0.55], elbowL: [-0.35, 0, 0] }, clawBack = { armL: [-0.15, 0, 0.85], elbowL: [-0.55, 0, 0] };
+  const oneHand = (q, claw) => ({ ...q, ...claw, grip: false });
+  for (const id of ['aldricSweep', 'aldricTurningKey', 'aldricTwoCuts', 'aldricLunge', 'aldricChain', 'aldricAshWave']) {
+    const P = ATTACK_POSES[id];
+    P.hits = P.hits.map(h => h.windup === yoke || h.windup === pommelUp ? h
+      : { ...h, windup: oneHand(h.windup, clawOut), strike: oneHand(h.strike, clawBack), follow: oneHand(h.follow, clawBack) });
+  }
 }
 
 // ---- the boss -----------------------------------------------------------------------------------------------------------
@@ -245,12 +259,12 @@ MODEL_DEFS.varn = {
 
   // ---- the man: the Field of Answer and the throne room's first bar ------------------------------------------------------
   // Gaol Sweep: the blade flat over his left shoulder; flat across at your waist. Parry it.
-  const sweep = { id: 'varnSweep', name: 'Gaol Sweep', anim: 'sweep', pose: 'aldricSweep', tracking: { rate: 2.2, commit: 0.65 }, markers: glint(0), poseScale: 1.1,
+  const sweep = { id: 'varnSweep', name: 'Broadside', anim: 'sweep', pose: 'aldricSweep', tracking: { rate: 2.2, commit: 0.65 }, markers: glint(0), poseScale: 1.1,
     hits: [{ startup: 1.2, active: 0.14, follow: 0.38 }], recovery: 2,
     damage: 38, heavy: true, poise: 60, knock: 8, lunge: 1.2, range: 3.4, box: SWEEP };
   // The Turning Key (pass 128): the Gaol Sweep's wind-up and blow, then back across, then the pommel at your face. Parry
   // all three; roll after the first and the second catches you. The pommel is short: step back from it, or parry.
-  const turningKey = { id: 'varnKey', name: 'The Turning Key', anim: 'sweep', pose: 'aldricTurningKey', tracking: { rate: 2.2, commit: 0.65 }, markers: glint(0, 1),   // no glint on the pommel: it lit the blade's point over his head as a pillar
+  const turningKey = { id: 'varnKey', name: 'The Capstan', anim: 'sweep', pose: 'aldricTurningKey', tracking: { rate: 2.2, commit: 0.65 }, markers: glint(0, 1),   // no glint on the pommel: it lit the blade's point over his head as a pillar
     poseScale: 1.1, chance: 0.8,
     hits: [{ startup: 1.2, active: 0.14, follow: 0.3 }, { startup: 0.55, active: 0.14, follow: 0.34 },
       { startup: 0.6, active: 0.12, follow: 0.3, tell: 'pommel', damage: 20, box: { w: 1.6, h: 1.8, d: 2.2, fwd: 1.3, y: 1.4 } }], recovery: 2,
@@ -264,13 +278,13 @@ MODEL_DEFS.varn = {
     hits: [{ startup: 1.5, active: 0.14, follow: 0.4, hold: { at: 0.5, time: [0.5, 1.2], chance: 0.75 } }], recovery: 2.3,
     damage: 52, heavy: true, poise: 80, knock: 9, lunge: 1.6, range: 3.2, box: FALL, impact: { ring: 2.8, crack: 1.6, dust: 14, shake: 0.1 } };
   // Shackle Lunge: drawn back level at his hip, point at you; a run and a thrust from far off. Parry it.
-  const lungeAt = { id: 'varnLunge', name: 'Shackle Lunge', anim: 'thrust', pose: 'aldricLunge', tracking: { rate: 2.6, commit: 0.4 }, markers: glint(0), poseScale: 1.05, minRange: 5,
+  const lungeAt = { id: 'varnLunge', name: 'Boarding Lunge', anim: 'thrust', pose: 'aldricLunge', tracking: { rate: 2.6, commit: 0.4 }, markers: glint(0), poseScale: 1.05, minRange: 5,
     dash: { speed: 11, from: 0.45 }, chance: 0.7,
     hits: [{ startup: 1.1, active: 0.16, follow: 0.26 }], recovery: 1.9,
     damage: 36, poise: 55, knock: 8, lunge: 2.6, range: 12, box: THRUST };
   // Iron Shoulder: the blade let down along his thigh, his left shoulder squared to you; driven into you. It throws you
   // back. Parry it.
-  const shoulder = { id: 'varnShoulder', name: 'Iron Shoulder', anim: 'shove', pose: 'aldricShoulder', tracking: { rate: 2.2, commit: 0.7 }, markers: glint(0), poseScale: 1.1, shove: true, chance: 0.35,
+  const shoulder = { id: 'varnShoulder', name: 'Ramming Shoulder', anim: 'shove', pose: 'aldricShoulder', tracking: { rate: 2.2, commit: 0.7 }, markers: glint(0), poseScale: 1.1, shove: true, chance: 0.35,
     hits: [{ startup: 0.85, active: 0.14, follow: 0.2 }], recovery: 1.5,
     damage: 16, poise: 40, knock: 18, lunge: 2.4, range: 2.2, box: SHOULDER };
   // The King's Rebuke: the same shoulder, as his answer to a string of blows too long (`struck`): never chosen otherwise. Its
@@ -279,13 +293,13 @@ MODEL_DEFS.varn = {
     hits: [{ startup: 0.7, active: 0.14, follow: 0.2 }], tracking: { rate: 3, commit: 0.6 } };
   // Judgement Leap: crouched, the blade over his shoulder; a leap high along his locked aim, a crash that rings the ground.
   // Roll it. A long recovery.
-  const leap = { id: 'varnLeap', name: 'Judgement Leap', anim: 'chop', pose: 'aldricLeap', tracking: { rate: 1.8, commit: 0.45 }, poseScale: 1.1, rollOnly: true, minRange: 4, chance: 0.35,
+  const leap = { id: 'varnLeap', name: 'Off the Rail', anim: 'chop', pose: 'aldricLeap', tracking: { rate: 1.8, commit: 0.45 }, poseScale: 1.1, rollOnly: true, minRange: 4, chance: 0.35,
     hits: [{ startup: 1.9, active: 0.16, follow: 0.5, leap: { from: 0.45, max: 13, short: 1.4 } }], recovery: 4,
     damage: 60, heavy: true, poise: 90, knock: 12, lunge: 0, range: 13, box: LANDING(2.5), impact: { ring: 6.0, crack: 2.6, dust: 26, shake: 0.2 } };
 
   // ---- the Ember-Crowned: the same blade, burning, faster -----------------------------------------------------------------
   const hot = (a, over) => ({ ...JSON.parse(JSON.stringify(a)), ...over });
-  const knellSweep = hot(sweep, { id: 'knellSweep', name: 'Burning Sweep', tracking: { rate: 3.2, commit: 0.65 }, poseScale: 1.15,
+  const knellSweep = hot(sweep, { id: 'knellSweep', name: 'Burning Broadside', tracking: { rate: 3.2, commit: 0.65 }, poseScale: 1.15,
     hits: [{ startup: 0.95, active: 0.14, follow: 0.34 }], recovery: 2.2, damage: 34, lunge: 1.4, range: 3.6, box: { ...SWEEP, w: 5.4, d: 3.8 } });
   const knellCleave = hot(cleave, { id: 'knellCleave', tracking: { rate: 3.4, commit: 0.7 }, poseScale: 1.15,
     hits: [{ startup: 0.75, active: 0.13, follow: 0.62 }, { startup: 0.5, active: 0.13, follow: 0.26 }], recovery: 2.2, damage: 26, lunge: 2.4, range: 3.1, box: { ...CUT, w: 3.8, d: 3.4 } });
@@ -337,9 +351,10 @@ MODEL_DEFS.varn = {
     // town (Level 3). Ringing the tower bell (Level 4) called him out to answer a challenge, as of old. Three phases
     // (Enemy.enterPhase): `field` outside the castle (ends in a retreat), then `throne` and `knell` in the throne room.
     // Every strike's active time stays well under a roll's i-frames (the boss test).
-    id: 'varn', model: 'varn', name: 'Aldric, the Gaoler King',
+    id: 'varn', model: 'varn', name: 'Aldric, the Wreck King',
     description: 'Aldric, king of Ashmere, who took the Undying Ember to cheat death, and it will not let him stay hurt. In his throne room every wound you give him glows, and the Ember closes it once you stop: keep at him, or break his guard to make the wounds stay. Strike too long and he shoulders you off. His sweep, his two cuts, his withheld sentence and his lunge can be parried; his leap only rolled. In the end he burns.',
-    scale: 1.75, bulk: 1.25, radius: 0.78, color: 0x5a4a36, weapon: 'sword', idle: 'guard',
+    scale: 2.0, bulk: 1.25,   // (pass 294) a head and a half over the player: the judge read 1.75 as man-sized at the game camera
+    radius: 0.78, color: 0x5a4a36, weapon: 'sword', idle: 'guard',
     // (pass 219) the player stands off his broad pauldrons and planted feet: at 0.78 m a vertex of his figure stood inside
     // the player's body in 18% of a close fight's frames (tools/rush-clip.cjs PROBE); his blows still meet `radius`
     bodyRadius: 1.0,
@@ -359,7 +374,7 @@ MODEL_DEFS.varn = {
         attacks: ['varnSweep', 'varnKey', 'varnCleave', 'varnDelay', 'varnLunge', 'varnShoulder', 'varnRebuke', 'varnLeap'] },
       // After the transition (5 s, invulnerable; 15 s before v7.160.0, too long a wait, Aleix): burning, faster, fiercer
       // tracking in the wind-ups (commit points unchanged), four of his own, and the Ember mends him faster.
-      knell: { name: 'Aldric, the Ember-Crowned', hp: 1500, transition: 5, ignite: true, cooldown: [1.6, 3.0], approach: 0.85, kite: 0, speed: 2.7,
+      knell: { name: 'Aldric, the Star-Crowned', hp: 1500, transition: 5, ignite: true, cooldown: [1.6, 3.0], approach: 0.85, kite: 0, speed: 2.7,
         turnRate: 3.6, trackRate: 2.2, parriedTime: 1.7, mend: { ...MEND, share: 0.55, cap: 0.14, delay: 2.0, rate: 0.065 },
         attacks: ['knellSweep', 'knellKey', 'knellCleave', 'knellDelay', 'knellLunge', 'knellRebuke', 'knellLeap', 'tollingChain', 'ashWave', 'burningAscent', 'lastToll'] },
     },
