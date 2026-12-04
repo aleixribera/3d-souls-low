@@ -72,10 +72,11 @@ const course = (() => {
     if (!S.hurt && p.hp < p.maxHp * C().floor) p.hp = p.maxHp;
     if (p.isFree()) { const fl = p.inventory && p.inventory.flask; if (fl && fl.count < 1) fl.count = fl.max; }
     if (S.swings) {
-      // A dummy whose blow reaches the player: its hit box's far edge (js/data/enemies.js `box`), not its listed range.
+      // A dummy whose blow reaches the player: its hit box's far edge (js/data/enemies.js `box`), not its listed range. The
+      // one locked on first, so the blow deflected is on the dummy the counter goes to (its cracks are its own).
       let near = null, nd = Infinity;
       for (const e of dummies(g)) {
-        const a = e.def.attacks[0], reach = (a.box ? a.box.fwd + a.box.d / 2 : a.range) + p.radius, d = Math.hypot(e.x - p.x, e.z - p.z);
+        const a = e.def.attacks[0], reach = (a.box ? a.box.fwd + a.box.d / 2 : a.range) + p.radius, d = Math.hypot(e.x - p.x, e.z - p.z) - (e === g.lock ? 1e3 : 0);
         if (d <= reach && d < nd) { near = e; nd = d; }
       }
       run.far = near ? 0 : run.far + dt;

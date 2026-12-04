@@ -1,7 +1,0 @@
-gr-beach: won by the bot in 33 s, 71 fps median, 33 at the 95th percentile
-gr-village: won by the bot in 34 s, 48 fps median, 12 at the 95th percentile
-gr-headland: won by the bot in 23 s, 48 fps median, 24 at the 95th percentile
-gr-spar: won by the bot in 25 s, 72 fps median, 48 at the 95th percentile
-deaths 0
-cards shown lock block flask parry switch parry switch parry dodge heavy counter finisher
-cards learned lock block flask switch parry dodge heavy counter finisher

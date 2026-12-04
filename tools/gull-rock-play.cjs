@@ -61,7 +61,8 @@ const parts = process.argv.slice(2), want = p => !parts.length || parts.includes
       const c = await card(page);
       // Idle (no input) for 2.5 s: the step stays (a swinging dummy may hit, but nothing is done for the player).
       const idle = await page.evaluate(() => { const before = course.state.step; __arena.tests.sim.seconds(2.5); return before === course.state.step && !course.state.done; });
-      const r = await page.evaluate(id => { const t0 = performance.now(), ok = __arena.tests.course.do(id), ms = performance.now() - t0;
+      const r = await page.evaluate(id => { if (course.state.step !== id) return { ok: false, now: course.state.step };
+        const t0 = performance.now(), ok = __arena.tests.course.do(id), ms = performance.now() - t0;
         __arena.tests.sim.until(() => course.state.step !== id || course.state.over, 3); return { ok, ms, now: course.state.step, over: course.state.over }; }, id);
       step(c.show && idle && r.ok, `${id}: the card "${c.title}" (${c.caps.join(' ')}), idle stays, done by doing it (now ${r.over ? 'over' : r.now})`);
     }

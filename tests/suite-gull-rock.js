@@ -63,14 +63,14 @@
     },
     roll: () => { sim.move(0, 1); sim.press('roll'); sim.step(4); sim.move(null); steps('roll', 1); },
     jump: () => { sim.press('jump'); steps('jump', 1.5); },
-    block: () => { approach(nearest()); sim.hold('block'); steps('block', 10); sim.release('block'); },
-    parry: () => { const e = nearest(); approach(e); for (let i = 0; i < 4 && at() === 'parry' && !course.state.done; i++) deflect(e); },
+    block: () => { approach(Game.lock || nearest()); sim.hold('block'); steps('block', 10); sim.release('block'); },
+    parry: () => { const e = Game.lock || nearest(); approach(e); for (let i = 0; i < 4 && at() === 'parry' && !course.state.done; i++) deflect(e); },
     counter: () => {
-      const e = nearest(); approach(e);
+      const e = Game.lock || nearest(); approach(e);
       for (let i = 0; i < 4 && at() === 'counter' && !course.state.done; i++) { if (deflect(e)) { sim.press('light'); steps('counter', 1.5); } }
     },
     dodge: () => {
-      const e = nearest(); approach(e);
+      const e = Game.lock || nearest(); approach(e);
       for (let i = 0; i < 4 && at() === 'dodge' && !course.state.done; i++) {
         if (sim.until(() => left(e) <= 0.05, 8) < 0) break;
         sim.move(-Math.cos(P().yaw), Math.sin(P().yaw)); sim.press('roll'); sim.step(3); sim.move(null);
@@ -78,7 +78,7 @@
       }
     },
     finisher: () => {
-      const e = nearest(); approach(e);
+      const e = Game.lock || nearest(); approach(e);
       for (let i = 0; i < 2 * CONFIG.finisher.cracks + 4 && at() === 'finisher' && !course.state.done; i++) {
         if (deflect(e)) { sim.press('light'); steps('finisher', 1.4); }
         approach(e);
