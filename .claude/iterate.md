@@ -1,7 +1,7 @@
 # Iterate: Combat Arena 3D
 
 Model: opus, effort medium
-Skill synced: 8e09732
+Skill synced: 7212289
 Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the game is played online).
 
 ## Vision and plan
