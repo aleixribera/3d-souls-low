@@ -1,9 +1,13 @@
 'use strict';
 // ============================================================================
-// Gull Rock: level 0, the tutorial island (PLAN S4c, js/levels/gull-rock.js), and Boss Rush with no tutorial forced
+// Gull Rock: level 0, the tutorial yard (PLAN S4c, js/levels/gull-rock.js; its course js/course.js since pass 313), and
+// Boss Rush with no tutorial forced
 // ============================================================================
 // Loaded after tests/suite-corvel.js (only with #dev): `await __arena.tests.run('Gull Rock')`. Each test keeps the
-// player's own Story save and seen cutscenes and puts them back after. Fights are settled by script.
+// player's own Story save and seen cutscenes and puts them back after.
+// Every step of the course has its own test (the shards split them): left undone it stays, and it is done only by doing
+// its move, through the player's own keys. `__arena.tests.course` is the driver that does each move as a player would
+// (tools/gull-rock-play.cjs plays the whole course with it). It reads every timing from the game's data.
 (function () {
   const A = window.__arena, { Game, CONFIG } = A, { sim, expect, test } = A.tests;
   const R = CONFIG.storyRun, keys = [R.saveKey, R.seenKey];
@@ -11,42 +15,165 @@
     const kept = keys.map(k => { try { return localStorage.getItem(k); } catch (e) { return null; } });
     try { for (const k of keys) localStorage.removeItem(k); storyCutscene.forget(); storyRun.load(); sim.begin(); fn(); }
     finally {
+      sim.move(null); for (const a of ['block', 'heavy']) sim.release(a);
       storyRun.end(); storyCutscene.stop();
       keys.forEach((k, i) => { try { if (kept[i] === null) localStorage.removeItem(k); else localStorage.setItem(k, kept[i]); } catch (e) { /* none */ } });
       storyCutscene.forget(); storyRun.load(); $('fade').classList.remove('show');
     }
   }
   const L = () => A.ALL_LEVELS.find(l => l.id === 'gull-rock');
-  const zone = id => Game.zones.find(z => z.id === id);
   function start() {
     storyRun.newGame();
     expect.ok(storyRun.active() && Game.level.id === 'gull-rock', 'a new Story game starts on Gull Rock, level 0');
     sim.until(() => !storyCutscene.active, 10);
-    Game.worldWaiting = false;
+    Game.worldWaiting = false; Game.loading = 0;   // the loading veil lifts on the real clock
   }
-  // the middle of an area: a polygon's corners averaged (the island's places are uneven outlines, pass 247), or a rect's
-  const middle = a => isPoly(a) ? a.reduce((m, p) => [m[0] + p[0] / a.length, m[1] + p[1] / a.length], [0, 0]) : [(a[0] + a[1]) / 2, (a[2] + a[3]) / 2];
-  function win(id) {
-    const z = zone(id), [cx, cz] = middle(z.trigger), y = z.actors.length ? z.actors[0].home.y : undefined;
-    sim.place(cx, cz, y);
-    sim.until(() => !storyCutscene.active, 6);
-    for (const a of z.actors) { a.hp = 0; a.die(); }
-    expect.ok(sim.until(() => z.gate.open, 3) >= 0, `zone ${id}: its gate opens once its fighters are down`);
+  const at = () => course.state.step;
+
+  // ---- the driver: each step's move, done as a player would, its timings read from the data --------------------------
+  const P = () => Game.player;
+  const dummies = () => Game.enemies.filter(e => e.training && e.alive());
+  const nearest = () => dummies().sort((a, b) => Math.hypot(a.x - P().x, a.z - P().z) - Math.hypot(b.x - P().x, b.z - P().z))[0];
+  // Walk up to `d` m short of a dummy, facing it.
+  function approach(e, d = 1.7) {
+    sim.until(() => P().isFree() && !P().comboFrom, 3);   // a blow before it over (a heavy pressed in a light's recovery is the string's finisher)
+    const p = P(), dx = p.x - e.x, dz = p.z - e.z, l = Math.hypot(dx, dz) || 1;
+    sim.walkTo(e.x + dx / l * d, e.z + dz / l * d, 0.25, 8);
+    p.yaw = Math.atan2(e.x - p.x, e.z - p.z); sim.step(2);
+  }
+  // s left of a dummy's wind-up (Infinity when it is not winding up)
+  const left = e => e.state === ES.WINDUP && e.attack ? e.attack.hits[e.hitIndex].startup - e.stateTime : Infinity;
+  // Wait for the dummy's next blow and tap block as it lands (inside CONFIG.parry's window).
+  function deflect(e) {
+    const P0 = CONFIG.parry, w = Math.min(P0.lead, P0.arm) * 0.5;
+    if (sim.until(() => left(e) <= w, 8) < 0) return false;
+    sim.press('block'); sim.step(1);
+    return sim.until(() => e.state !== ES.WINDUP && e.state !== ES.ACTIVE, 2) >= 0;
+  }
+  const steps = (id, s) => sim.until(() => at() !== id || course.state.done, s) >= 0;
+  const DO = {
+    move: () => { sim.move(1, 0.1); steps('move', 4); sim.move(null); },
+    lock: () => { approach(nearest(), 3); sim.press('lock'); sim.step(3); },
+    light: () => { approach(Game.lock || nearest()); for (let i = 0; i < 8 && at() === 'light' && !course.state.done; i++) { sim.press('light'); sim.seconds(1.1); } },
+    heavy: () => {
+      approach(Game.lock || nearest());
+      const H = PLAYER_DEF.moveset.attacks.heavy;
+      sim.hold('heavy'); sim.until(() => P().chargeT >= H.charge.hold, 4); sim.release('heavy');   // full: it lets go by itself
+      steps('heavy', 3);
+    },
+    roll: () => { sim.move(0, 1); sim.press('roll'); sim.step(4); sim.move(null); steps('roll', 1); },
+    jump: () => { sim.press('jump'); steps('jump', 1.5); },
+    block: () => { approach(nearest()); sim.hold('block'); steps('block', 10); sim.release('block'); },
+    parry: () => { const e = nearest(); approach(e); for (let i = 0; i < 4 && at() === 'parry' && !course.state.done; i++) deflect(e); },
+    counter: () => {
+      const e = nearest(); approach(e);
+      for (let i = 0; i < 4 && at() === 'counter' && !course.state.done; i++) { if (deflect(e)) { sim.press('light'); steps('counter', 1.5); } }
+    },
+    dodge: () => {
+      const e = nearest(); approach(e);
+      for (let i = 0; i < 4 && at() === 'dodge' && !course.state.done; i++) {
+        if (sim.until(() => left(e) <= 0.05, 8) < 0) break;
+        sim.move(-Math.cos(P().yaw), Math.sin(P().yaw)); sim.press('roll'); sim.step(3); sim.move(null);
+        steps('dodge', 1.5); approach(e);
+      }
+    },
+    finisher: () => {
+      const e = nearest(); approach(e);
+      for (let i = 0; i < 2 * CONFIG.finisher.cracks + 4 && at() === 'finisher' && !course.state.done; i++) {
+        if (deflect(e)) { sim.press('light'); steps('finisher', 1.4); }
+        approach(e);
+      }
+    },
+    switch: () => {
+      approach(nearest(), 3);
+      if (!Game.lock) { sim.press('lock'); sim.step(3); }
+      sim.press('switchTarget'); sim.step(3);
+    },
+    flask: () => { const hp = P().hp; sim.press('flask'); steps('flask', 3); sim.until(() => P().hp > hp, 3); },
+  };
+  // The driver as tools/gull-rock-play.cjs uses it: does the step on screen, true once it is done.
+  A.tests.course = { do: id => { DO[id](); return course.state.done || at() !== id; }, approach, nearest };
+
+  test('Gull Rock: a new Story game opens on the yard, Corvel burning; one small static arena, three straw dummies, no foes', () => aside(() => {
+    storyRun.newGame();
+    expect.ok(storyCutscene.active && storyCutscene.id === 'gr-opening', 'the opening plays: Corvel burning, then the yard');
+    const ids = Game.enemies.map(e => e.def.id);
+    expect.ok(ids.length === 3 && ids.every(i => i === 'strawDummy') && Game.enemies.every(e => e.training), `only the yard's dummies (${ids})`);
+    expect.ok(Game.zones.length === 0 && L().rooms.filter(r => !r.unseen).length === 1 && !L().lessons, 'one place, no fights, no lesson cards but the course');
+    expect.ok(course.steps().join() === 'move,lock,light,heavy,roll,jump,block,parry,counter,dodge,finisher,switch,flask', `the course, in order (${course.steps()})`);
+    sim.until(() => !storyCutscene.active, 10); Game.loading = 0; sim.step(2); Game.render(1, CONFIG.step);
+    expect.ok(at() === 'move' && $('lesson').classList.contains('show') && $('lessonTitle').textContent === 'MOVE', `MOVE first, on the card (${at()})`);
+  }));
+
+  // One test per step: left undone it stays; a wrong move does not do it; its own move does, and the next step follows.
+  const WRONG = {   // a move near it that is not it
+    lock: () => { sim.press('light'); sim.seconds(1); },
+    light: () => { sim.press('roll'); sim.seconds(1); },
+    heavy: () => { approach(Game.lock || nearest()); sim.press('light'); sim.seconds(1.2); },   // a light on the dummy is not the heavy
+    parry: () => { approach(nearest()); sim.hold('block'); sim.seconds(4); sim.release('block'); },   // a held block catches it, deflects nothing
+    counter: () => { approach(nearest()); sim.press('light'); sim.seconds(1.2); },   // a plain blow is no counter
+    dodge: () => { approach(nearest()); sim.press('roll'); sim.seconds(1); },   // a dash in the open is not into a blow
+    finisher: () => { approach(nearest()); sim.press('light'); sim.seconds(1.2); },
+    flask: () => { sim.press('light'); sim.seconds(1); },
+  };
+  for (const [i, id] of ['move', 'lock', 'light', 'heavy', 'roll', 'jump', 'block', 'parry', 'counter', 'dodge', 'finisher', 'switch', 'flask'].entries()) {
+    test(`Gull Rock course: ${id} waits for its move and is done by doing it`, () => aside(() => {
+      start();
+      if (i) { course.jump(i); sim.step(2); }
+      if (id === 'switch' || id === 'counter' || id === 'finisher' || id === 'heavy' || id === 'light') { approach(nearest(), 3); sim.press('lock'); sim.step(3); }
+      expect.ok(at() === id, `on ${id} (${at()})`);
+      sim.seconds(4);
+      expect.ok(at() === id && !course.state.done, `left undone, ${id} stays (${at()}, done ${course.state.done})`);
+      if (WRONG[id]) { WRONG[id](); expect.ok(at() === id && !course.state.done, `a move that is not it leaves ${id} undone (${at()})`); }
+      const hp0 = P().hp;
+      DO[id]();
+      expect.ok(course.state.done || at() !== id, `done by doing it (${at()}, ${JSON.stringify(course.state)})`);
+      if (id === 'flask') expect.ok(P().hp > hp0, 'the flask healed');
+      if (i < course.steps().length - 1) {
+        expect.ok(sim.until(() => at() !== id, CONFIG.course.done + 1) >= 0 && at() === course.steps()[i + 1], `then ${course.steps()[i + 1]} (${at()})`);
+        Game.render(1, CONFIG.step);
+        expect.ok($('lesson').classList.contains('show') && !$('lesson').classList.contains('done'), 'its card up');
+      }
+    }));
   }
 
-  test('Gull Rock: a new Story game opens on home, Corvel burning; four fights out in the open teach what Corvel needs', () => aside(() => {
-    storyRun.newGame();
-    expect.ok(storyCutscene.active && storyCutscene.id === 'gr-opening', 'the opening plays: Corvel burning, the Torchboys landed');
-    const ids = Game.enemies.map(e => e.def.id), n = id => ids.filter(i => i === id).length;
-    expect.ok(n('torchboy') === 7 && n('hob') === 1 && n('roofRat') === 1, `the rock's foes: ${ids.join(', ')}`);
-    const cps = L().gated.filter(g => g.checkpoint).map(g => g.id).join(', ');
-    expect.ok(Game.zones.length === 4 && cps === 'gr-village, gr-headland', `four fights, two checkpoints: mid-way and before Hob (${cps})`);
-    expect.ok(L().rooms.filter(r => !r.unseen).every(r => r.open), 'every fight under the sky');
-    const taught = L().lessons.map(l => l.lesson);
-    // Pass 279 (Aleix's note 17): only what Corvel asks of a player; jump, the jump attack and blue went.
-    expect.ok(taught.join() === 'move,light,roll,lock,block,flask,switch,parry,dodge,heavy,counter,finisher', `the island teaches Corvel's moves (${taught})`);
-    sim.until(() => !storyCutscene.active, 10);
-    expect.ok(Game.player.x < 8, 'control back at your hut');
+  test('Gull Rock: the course done, the boat\'s scene; her helm charts Corvel and the boat sails there', () => aside(() => {
+    start();
+    course.jump(course.steps().length - 1); sim.step(2);
+    DO.flask();
+    expect.ok(sim.until(() => storyCutscene.active, CONFIG.course.done + R.resultDelay + 1) >= 0 && storyCutscene.id === 'gr-boat', 'the course done: the scene of your boat plays');
+    expect.ok(course.state.over, 'and the course is over');
+    sim.until(() => !storyCutscene.active, 6); sim.step(2); Game.render(1, CONFIG.step);
+    expect.ok(!storyResult.open && storyRun.run.resultSeen && storyGoal.shown, 'no result screen: her helm glows, the way on open');
+    expect.ok($('storySkip').hidden && !$('lesson').classList.contains('show'), 'the skip and the card step aside');
+    const H = L().story.helm;
+    sim.place(H.at[0], H.at[1]); sim.step(2);
+    expect.ok(storyChart.open && storyChart.text.includes('Corvel'), `at the helm the chart shows Corvel (${storyChart.text.replace(/\s+/g, ' ')})`);
+    storyChart.choose(0);
+    document.querySelector('#storyChart .sail').click();
+    expect.ok(storyCutscene.active && storyCutscene.id === 'gr-sail', 'Set sail plays the sail out');
+    expect.ok(sim.until(() => Game.level.id === 'corvel', 12) >= 0, 'then Corvel loads');
+    expect.ok(!course.active(), 'no course in Corvel');
+  }));
+
+  test('Gull Rock: Continue on a save after the course: it stays done, the helm open, no card', () => aside(() => {
+    start();
+    course.jump(course.steps().length - 1); sim.step(2); DO.flask();
+    sim.until(() => storyCutscene.active, CONFIG.course.done + R.resultDelay + 1); sim.until(() => !storyCutscene.active, 6); sim.step(2);
+    expect.ok(storyRun.run.resultSeen && storyRun.data && storyRun.data.done, 'the course done and saved');
+    storyRun.resume(); sim.until(() => !storyCutscene.active, 6); Game.loading = 0; sim.step(3); Game.render(1, CONFIG.step);
+    expect.ok(Game.level.id === 'gull-rock' && storyRun.run.resultSeen, 'back at the yard, the way on open');
+    expect.ok(course.state.over && !$('lesson').classList.contains('show'), `the course stays done (${JSON.stringify(course.state)})`);
+  }));
+
+  test('Gull Rock: a death keeps the course\'s step; a new game starts it over', () => aside(() => {
+    start();
+    course.jump(7); sim.step(2);
+    P().hp = 0; P().die(); Game.onPlayerDeath();
+    sim.until(() => P().alive() && Game.mode === 'play', 12); sim.step(2);
+    expect.ok(at() === 'parry', `back on the same step (${at()})`);
+    start();
+    expect.ok(at() === 'move', `a new game starts at MOVE (${at()})`);
   }));
 
   test('Gull Rock: the skip, on screen and in pause, goes straight to Corvel', () => aside(() => {
@@ -62,41 +189,11 @@
     expect.ok(storyRun.data && storyRun.data.level === 'corvel', 'the save is in Corvel');
   }));
 
-  test('Gull Rock: a save on a zone that is no longer a checkpoint loads from the last one that is (pass 266)', () => aside(() => {
-    const save = cp => ({ v: R.saveVersion, level: 'gull-rock', checkpoint: cp, cleared: [], zones: ['gr-beach', 'gr-village', 'gr-headland', 'gr-spar'].slice(0, cp === 'gr-beach' ? 1 : 4),
-      played: [], time: 10, damage: 5, done: false, resultSeen: false, best: { corvel: { rank: 'B', time: 300, damage: 90 } }, savedAt: 1 });
-    for (const [cp, want] of [['gr-beach', null], ['gr-spar', 'gr-headland']]) {
-      localStorage.setItem(R.saveKey, JSON.stringify(save(cp))); storyRun.load();
-      expect.ok(storyRun.status === 'ok' && storyRun.data.checkpoint === want && storyRun.data.best.corvel, `a save at ${cp} loads, from ${want || 'the start'} (${storyRun.status})`);
-    }
-  }));
-
-  test('Gull Rock: old Hob down, the jetty opens with no result; the helm charts Corvel and the boat sails there', () => aside(() => {
-    start();
-    for (const id of ['gr-beach', 'gr-village', 'gr-headland']) win(id);
-    sim.place(...middle(L().story.cutscenes.find(c => c.id === 'gr-hob').trigger), 2); sim.step(2);
-    expect.ok(storyCutscene.active && storyCutscene.id === 'gr-hob', 'old Hob steps up by the slip');
-    sim.until(() => !storyCutscene.active, 5);
-    win('gr-spar');
-    // (pass 283, Aleix's note 13) Hob down: your boat's scene, then the camera glides back behind you, facing her lit helm
-    expect.ok(sim.until(() => storyCutscene.active, R.resultDelay + 1) >= 0 && storyCutscene.id === 'gr-boat', 'Hob down: the scene of your boat plays');
-    const boat = L().story.cutscenes.find(c => c.id === 'gr-boat'), glideAt = sim.until(() => storyCutscene.gliding, 5);
-    const camFrom = Game.cam.pos.clone();
-    sim.step(1);
-    const firstStep = Game.cam.pos.distanceTo(camFrom);
-    expect.ok(glideAt >= 0 && firstStep < 0.5, `its camera glides back, no cut (first step ${firstStep.toFixed(2)} m)`);
-    sim.until(() => !storyCutscene.active, 5); sim.step(2);
-    const P = Game.player, g = boat.then.goal, off = Math.abs(((Math.atan2(g[0] - P.x, g[2] - P.z) - P.yaw + 3 * Math.PI) % (2 * Math.PI)) - Math.PI);
-    expect.ok(off < 0.05 && storyGoal.shown, `and you face her helm, its glow lit (${off.toFixed(3)} rad off)`);
-    expect.ok(!storyResult.open && storyRun.run.resultSeen, 'no result screen: the way on is open');
-    expect.ok($('storySkip').hidden, 'and the skip steps aside');
-    const H = L().story.helm;
-    sim.place(H.at[0], H.at[1]); sim.step(2);
-    expect.ok(storyChart.open && storyChart.text.includes('Corvel'), `at the helm the chart shows Corvel (${storyChart.text.replace(/\s+/g, ' ')})`);
-    storyChart.choose(0);
-    document.querySelector('#storyChart .sail').click();
-    expect.ok(storyCutscene.active && storyCutscene.id === 'gr-sail', 'Set sail plays the sail out');
-    expect.ok(sim.until(() => Game.level.id === 'corvel', 12) >= 0, 'then Corvel loads');
+  test('Gull Rock: a save from the old island (its fights gone since pass 313) loads at the yard', () => aside(() => {
+    const save = { v: R.saveVersion, level: 'gull-rock', checkpoint: 'gr-headland', cleared: [], zones: ['gr-beach', 'gr-village', 'gr-headland'],
+      played: [], time: 10, damage: 5, done: false, resultSeen: false, best: { corvel: { rank: 'B', time: 300, damage: 90 } }, savedAt: 1 };
+    localStorage.setItem(R.saveKey, JSON.stringify(save)); storyRun.load();
+    expect.ok(storyRun.status === 'ok' && storyRun.data.checkpoint === null && storyRun.data.best.corvel, `it loads, from the start (${storyRun.status}, ${storyRun.data && storyRun.data.checkpoint})`);
   }));
 
   test('Boss Rush: a new player taps it and lands in the lobby, never in a tutorial', () => {

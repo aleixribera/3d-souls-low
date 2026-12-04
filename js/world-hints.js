@@ -88,6 +88,7 @@ const worldHints = (() => {
     // Level 0 (`practise`, pass 279, Aleix's note 17): one teacher at a time, so no hint while a lesson card is up (a
     // newcomer read "J Counter" over the BLOCK card as a second lesson).
     if (game.level && game.level.practise && typeof lessons !== 'undefined' && lessons.card) return false;
+    if (typeof course !== 'undefined' && course.owns(game)) return false;   // level 0's course card is the one teacher (pass 313)
     let bestD = Infinity; pickE = pickKind = null;
     // The counter (pass 95): the first window of a fight shows its key by the blade, over every other hint.
     if (counterHint && p.riposte > 0 && !learned('counter')) { pickE = p; pickKind = 'counter'; pickWord = KINDS.counter.word; return true; }

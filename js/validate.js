@@ -857,6 +857,7 @@ function validateData({ visual = true } = {}) {
       ['crouch', 'lean', 'kneel'].includes(k) ? num(v) && Math.abs(v) <= 1.5 : Array.isArray(v) && v.length === 3 && v.every(x => num(x) && Math.abs(x) <= 4)),
       `Enemy "${d.id}": brokenPose is a key pose (bone: [x, y, z] rad; crouch, lean, kneel numbers).`);
     if ('rooted' in d) need(typeof d.rooted === 'boolean', `Enemy "${d.id}": rooted must be true or false.`);   // pass 50 (the Kindling Tree)
+    if ('crackable' in d) need(d.crackable === true && TRAINING_DEFS.includes(d), `Enemy "${d.id}": crackable (a dummy whose guard counters crack, pass 313) is for training dummies, true or left out.`);
     if ('onlyFinisher' in d) need(d.onlyFinisher === true, `Enemy "${d.id}": onlyFinisher (only the Finishing Blow empties its bar) is true or left out.`);   // pass 279
     // PLAN S4 (the Pillager Captain's crew, js/enemy.js catchFire, flees, trampleKin; js/data/corvel-crew.js).
     if ('panic' in d) { const P = d.panic, T = P && P.trail, G = CONFIG.groundFire;
@@ -1751,7 +1752,7 @@ function validateRooms(L, where, need, num, visual = true) {
   for (const s of L.dispersed) {
     const tag = `${where} enemy "${s.enemy}" (${s.behavior})`;
     need(s.enemy in ENEMY_BY_ID, `${tag}: unknown enemy "${s.enemy}".`);
-    need(['patrol', 'slumber', 'sentry', 'perch'].includes(s.behavior), `${tag}: use patrol, slumber, sentry or perch in a room level.`);
+    need(['patrol', 'slumber', 'sentry', 'perch'].includes(s.behavior) || (L.course && s.behavior === 'sparring'), `${tag}: use patrol, slumber, sentry or perch in a room level (a course's dummies: sparring).`);
     if (s.behavior === 'patrol') need(Array.isArray(s.path) && s.path.length === 2 && s.path.every(x => onFloor(x, s.z, s.y)), `${tag}: patrol path does not stand on a floor.`);
     if (s.behavior === 'slumber' || s.behavior === 'sentry' || s.behavior === 'perch') need(onFloor(s.x, s.z, s.y) && num(s.yaw), `${tag}: needs x, z and yaw on a floor.`);
     if ('zone' in s) need(zoneIds.has(s.zone) && L.gated.some(g => g.id === s.zone), `${tag}: zone "${s.zone}" is not a zone of the level.`);
@@ -1923,7 +1924,12 @@ function validateStoryLevel(L, where, need, num) {
   need(ok, `${tag}: only a rooms level carries a story block, and every zone checkpoint needs one.`);
   if (!ok) return;
   const T = terrainFor(L);
-  need(St.boss in ENEMY_BY_ID && L.gated.some(g => g.enemies.some(m => m.enemy === St.boss)), `${tag}: boss must name an enemy that stands in one of its zones.`);
+  // Level 0's course (pass 313, js/course.js): no boss and no fights, its dummies; the course is the level, won when done.
+  if (L.course) need(L.course === true && !('boss' in St) && L.gated.length === 0 && (L.dispersed || []).some(d => d.behavior === 'sparring' && ENEMY_BY_ID[d.enemy] && ENEMY_BY_ID[d.enemy].crackable)
+    && Array.isArray(COURSE_STEPS) && COURSE_STEPS.every(s => typeof s.id === 'string' && (!s.lesson || s.lesson in LESSONS) && (s.lesson || (s.title && s.keys && s.text)) && (s.on || s.check || (s.lesson && (LESSONS[s.lesson].on || LESSONS[s.lesson].check)))
+      && (!('hurt' in s) || (num(s.hurt) && s.hurt > 0 && s.hurt < 1))),
+    `${tag}: a course level is true, has no boss and no zones, and at least one crackable straw dummy (behavior sparring); each step an id, a lesson or its own title, keys and text, a way to be done, a hurt share in (0, 1).`);
+  else need(St.boss in ENEMY_BY_ID && L.gated.some(g => g.enemies.some(m => m.enemy === St.boss)), `${tag}: boss must name an enemy that stands in one of its zones.`);
   need(St.par && num(St.par.time) && St.par.time > 0 && num(St.par.damage) && St.par.damage > 0, `${tag}: par needs time (s) and damage, both above 0.`);
   // A zone's `why` (pass 234): one line on why its foes stand where they do, drawn on the island's sketch map.
   for (const g of L.gated) need(!('why' in g) || (typeof g.why === 'string' && g.why.trim().length > 0 && g.why.length <= 90), `${tag} zone "${g.id}": why is one line of at most 90 characters.`);

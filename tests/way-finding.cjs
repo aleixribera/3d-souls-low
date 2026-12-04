@@ -21,7 +21,8 @@ for (const id of ['gull-rock', 'corvel']) {
     assert.ok(z.way, `${id} ${z.id}: its way on is marked`);
   }
   for (const c of L.story.cutscenes) assert.ok(c.then && c.then.goal, `${id} scene ${c.id}: ends facing a goal`);
-  assert.ok(L.story.cutscenes.some(c => c.at === 'end'), `${id}: a scene plays when the boss falls`);
+  assert.ok(L.story.cutscenes.some(c => c.at === 'end'), `${id}: a scene plays when the boss falls (level 0: when its course is done)`);
+  if (L.course) { assert.ok(L.gated.length === 0, `${id}: a course level (pass 313) has no fights, won by its course`); continue; }
   // won by the boss's zone alone
   const won = run(`(() => { const L = STORY_LEVELS.find(l => l.id === '${id}');
     const zones = L.gated.map(g => ({ members: g.enemies, gate: { open: g.enemies.some(m => m.enemy === L.story.boss) } }));

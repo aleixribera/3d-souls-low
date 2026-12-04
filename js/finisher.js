@@ -85,7 +85,7 @@ const finisher = (() => {
   function impact(p, X) {
     const e = X.enemy, C = CONFIG.finisher, dmg = damageFor(e, p.kit.mods.finisher);
     X.impact = true;
-    X.lethal = e.hp - dmg <= 0;
+    X.lethal = !e.training && e.hp - dmg <= 0;   // a dummy never falls
     if (!net()) e.hp = Math.max(1, e.hp - dmg);   // the bar empties only when the attack lets it
     e.tint = 1; e.crack = 1;
     Game.hitstop = Math.max(Game.hitstop, C.hitstop);
@@ -174,7 +174,7 @@ const finisher = (() => {
 // Hitboxes and server spent openings prevent duplicate counter contacts.
 function crackGuard(e, from) {
   const C = CONFIG.finisher, who = from && from.id != null ? from.id : from;
-  if (e.training || e.state === ES.EXECUTED) return false;
+  if ((e.training && !e.def.crackable) || e.state === ES.EXECUTED) return false;   // a `crackable` dummy cracks (level 0)
   if (e.cracks >= C.cracks) return true;
   e.cracks++; e.crackTime = 0; e.crackBy = who; e.crack = 1;
   events.emit('guardCrack', { enemy: e, cracks: e.cracks, by: from });

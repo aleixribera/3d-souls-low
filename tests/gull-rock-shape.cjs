@@ -1,13 +1,11 @@
 'use strict';
-// Gull Rock's shape (PLAN S4 "A more organic world", pass 247; js/levels/gull-rock.js), in the engine as the game and
+// Gull Rock's shape (level 0, the tutorial yard since pass 313; js/levels/gull-rock.js), in the engine as the game and
 // the server run it:
-// - organic: no three places on one line (the way turns at each), each place its own outline, no two pieces of the way
-//   at one angle;
-// - foes placed with thought: each fight says why in a line, and each foe stands inside its fight's ground;
+// - one small static arena: one place, flat and open, no foes, its straw dummies in its open middle;
 // - land: every floor you walk on (all but the boat's and the jetty's planks) stands on the island's rock;
 // - solid: from inside every place and every piece of the way, a body walking or rolling at 48 angles never gets through
-//   a rail, a house or a prop, never off the land and never falls; with the gates open the bots' route search finds the
-//   way from your hut to every fight's checkpoint and to the helm.
+//   a rail, a house or a prop, never off the land and never falls; the bots' route search finds the way from your hut
+//   to every dummy and to the helm.
 // node tests/gull-rock-shape.cjs
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
@@ -24,36 +22,22 @@ run(`L = STORY_LEVELS.find(l => l.id === 'gull-rock'); T = terrainFor(L);
   world = makeWorld(L, { terrain: T, solids: T.solids, slabs: T.slabs, gates: [], traps: [] });`);
 const L = run('L');
 
-// --- organic: the places in the order you meet them, and the turn of the way at each
-const centre = P => { let a = 0, x = 0, z = 0; P.forEach((p, i) => { const q = P[(i + 1) % P.length], c = p[0] * q[1] - q[0] * p[1]; a += c; x += (p[0] + q[0]) * c; z += (p[1] + q[1]) * c; }); return [x / (3 * a), z / (3 * a)]; };
-const byId = id => L.rooms.find(r => r.id === id);
-const PLACES = ['cove', 'beach', 'village', 'headland', 'slip'];
-const at = PLACES.map(id => centre(byId(id).outline)).concat([[(byId('jetty').rect[0] + byId('jetty').rect[1]) / 2, (byId('jetty').rect[2] + byId('jetty').rect[3]) / 2]]);
-for (let i = 1; i < at.length - 1; i++) {
-  const a = Math.atan2(at[i][1] - at[i - 1][1], at[i][0] - at[i - 1][0]), b = Math.atan2(at[i + 1][1] - at[i][1], at[i + 1][0] - at[i][0]);
-  const turn = Math.abs(Math.atan2(Math.sin(b - a), Math.cos(b - a))) * 180 / Math.PI;
-  assert.ok(turn > 25, `the way turns at ${PLACES[i]} (${turn.toFixed(0)} degrees): no three places on one line`);
+// --- one small static arena (pass 313, Aleix: "one static small arena"): one place to stand in, no foes, its dummies
+// in its open middle, apart from every prop and the hut, two of them in lock range of each other
+const seen = L.rooms.filter(r => !r.unseen);
+assert.equal(seen.length, 1, `one place you stand in (${seen.map(r => r.id)})`);
+const yard = seen[0], xs = yard.outline.map(p => p[0]), zs = yard.outline.map(p => p[1]);
+const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs));
+assert.ok(span <= 26, `small: ${span.toFixed(1)} m across at most`);
+assert.ok(yard.open && L.ramps.length === 0, 'flat and under the sky');
+assert.ok(L.gated.length === 0 && L.dispersed.every(d => d.enemy === 'strawDummy' && d.behavior === 'sparring'), 'no foes: only straw dummies');
+assert.ok(L.dispersed.length >= 3, `dummies to switch between (${L.dispersed.length})`);
+for (const d of L.dispersed) {
+  assert.ok(run(`inPoly(L.rooms[0].outline, ${d.x}, ${d.z}) && polyDist(L.rooms[0].outline, ${d.x}, ${d.z}) > 3`), `the dummy at (${d.x}, ${d.z}) stands in the yard, 3 m or more from its edge`);
+  assert.ok(run(`T.solids.filter(s => s.kind !== 'rail' && !s.line).every(s => boxDist(s, ${d.x}, ${d.z}) > 2.2)`), `and 2.2 m or more clear of every prop and the hut`);
+  const others = L.dispersed.filter(o => o !== d).map(o => Math.hypot(o.x - d.x, o.z - d.z));
+  assert.ok(Math.min(...others) > 3.5 && Math.min(...others) < 7, `a dummy apart from the next, in lock range (${Math.min(...others).toFixed(1)} m)`);
 }
-for (const id of PLACES) {
-  const P = byId(id).outline;
-  assert.ok(P && P.length >= 7, `${id} is its own uneven outline, not a box (${P && P.length} sides)`);
-  const sides = P.map((p, i) => Math.hypot(P[(i + 1) % P.length][0] - p[0], P[(i + 1) % P.length][1] - p[1]));
-  assert.ok(Math.max(...sides) / Math.min(...sides) > 1.6, `${id}'s sides are uneven (${Math.min(...sides).toFixed(1)} to ${Math.max(...sides).toFixed(1)} m)`);
-}
-const longest = P => P.map((p, i) => [p, P[(i + 1) % P.length]]).sort(([a, b], [c, d]) => Math.hypot(d[0] - c[0], d[1] - c[1]) - Math.hypot(b[0] - a[0], b[1] - a[1]))[0];
-const wayAngles = ['shore-1', 'shore-2', 'dune-1', 'dune-2', 'lane'].map(id => { const [a, b] = longest(byId(id).outline); return ((Math.atan2(b[1] - a[1], b[0] - a[0]) % Math.PI) + Math.PI) % Math.PI; })
-  .concat(L.ramps.map(r => ((r.turn % Math.PI) + Math.PI) % Math.PI));
-for (let i = 1; i < wayAngles.length; i++) {
-  const d = Math.abs(wayAngles[i] - wayAngles[i - 1]) * 180 / Math.PI;
-  assert.ok(Math.min(d, 180 - d) > 10, `the way bends between its pieces ${i} and ${i + 1} (${Math.min(d, 180 - d).toFixed(0)} degrees)`);
-}
-
-// --- foes with a reason, each inside its fight
-for (const z of L.gated) {
-  assert.ok(typeof z.why === 'string' && z.why.length > 10, `fight ${z.id} says why its foes stand where they do`);
-  for (const m of z.enemies) assert.ok(run(`inArea(L.gated.find(g => g.id === '${z.id}').trigger, ${m.spawn.x}, ${m.spawn.z})`), `${z.id}: the ${m.enemy} at (${m.spawn.x}, ${m.spawn.z}) stands in its fight's ground`);
-}
-for (const d of L.dispersed) assert.ok(run(`inArea(L.gated.find(g => g.id === '${d.zone}').trigger, ${d.x}, ${d.z})`), `the ${d.enemy} keeps watch inside its fight's ground`);
 
 // --- the land under every floor you walk on
 const regions = run('T.regions.map(R => ({ id: R.id, kind: R.kind, lo: R.lo, poly: R.poly, rect: R.rect }))');

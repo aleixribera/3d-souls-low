@@ -301,6 +301,7 @@
     function startStory(id, from = null, drop = false) {
       const level = sim.storyLevel(id);
       if (!level) throw Object.assign(new Error('Unknown level'), { rejected: true });
+      if (level.course) throw Object.assign(new Error('Played alone'), { rejected: true });   // level 0's course is no server's (pass 313)
       const abandoned = tally ? abandonedRun() : null;
       takePools();
       try { session = sim.start('level', id, [], false, from); } catch (e) {

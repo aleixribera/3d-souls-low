@@ -1048,7 +1048,7 @@ globalThis.host = (() => {
     playerMaxFlasks: PLAYER_DEF.inventory.find(it => it.item === 'flask').max,
     arenaWipeDelay: CONFIG.death.respawnDelay,
     get state() { return { epoch, time, checkpoint, complete: Game.complete, completedFor, fought }; },
-    storyLevel: id => { const L = storyLevel(id); return L ? { id: L.id, name: L.name, doors: L.story.doors.map(d => ({ id: d.id, to: d.to, trigger: JSON.parse(JSON.stringify(d.trigger || L.story.helm.trigger)) })) } : null; },
+    storyLevel: id => { const L = storyLevel(id); return L ? { id: L.id, name: L.name, course: L.course === true, doors: L.story.doors.map(d => ({ id: d.id, to: d.to, trigger: JSON.parse(JSON.stringify(d.trigger || L.story.helm.trigger)) })) } : null; },
     levelProgress,
     // Whether (x, z) is in a door's trigger, a rect or (pass 241) a polygon, give or take `slack`.
     inDoor: (d, x, z, slack) => isPoly(d.trigger) ? inPoly(d.trigger, x, z) || polyDist(d.trigger, x, z) <= slack

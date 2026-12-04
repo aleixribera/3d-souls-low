@@ -121,6 +121,7 @@ const Game = {
       lore.reset(this);     // the NPC, inscriptions and scenes of a story level (js/lore.js)
       if (typeof lessons !== 'undefined') lessons.reset(this);   // the level's lesson cards (js/lessons.js; not on the server)
       if (typeof sparring !== 'undefined') sparring.reset(this);   // the sparring ring's teacher and drills (js/sparring.js)
+      if (typeof course !== 'undefined') course.reset(this);   // level 0's course on its dummies (js/course.js)
       this.enemies = this.makeEnemies();
       if (this.kind === 'bossBattle') this.updateCamera(0, true);
       if (this.kind === 'level') for (const z of this.zones) this.spawnZone(z);
@@ -322,6 +323,7 @@ const Game = {
     this.updateCamera(dt, false);
     if (typeof lessons !== 'undefined') lessons.update(this, dt);   // reads only: which card to show (js/lessons.js)
     if (typeof sparring !== 'undefined') sparring.update(this, dt);   // the sparring ring's drills and teacher (js/sparring.js)
+    if (typeof course !== 'undefined') course.update(this, dt);   // level 0's course (js/course.js)
     if (typeof abilityLab !== 'undefined') abilityLab.update(this);   // the ability grounds' kit and fired powers (js/ability-lab.js)
   },
 

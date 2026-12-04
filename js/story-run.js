@@ -51,9 +51,9 @@ const storyRun = (() => {
     if (!d || typeof d !== 'object' || d.v !== S().saveVersion) return null;
     const L = levelOf(d.level);
     if (!L) return null;
-    // A checkpoint that is one no longer (pass 266: Gull Rock kept two of its four): the last won zone that still is, else
-    // the level's start. The save stays.
-    if (typeof d.checkpoint === 'string' && L.gated.some(z => z.id === d.checkpoint && !z.checkpoint)) {
+    // A checkpoint that is one no longer (pass 266: Gull Rock kept two of its four; pass 313: its fights all went): the last
+    // won zone that still is, else the level's start. The save stays.
+    if (typeof d.checkpoint === 'string' && !L.gated.some(z => z.id === d.checkpoint && z.checkpoint)) {
       const won = strs(d.zones) ? L.gated.filter(z => z.checkpoint && d.zones.includes(z.id)) : [];
       d.checkpoint = won.length ? won[won.length - 1].id : null;
     }
@@ -388,7 +388,7 @@ const storyRun = (() => {
     const back = { name: 'Back', desc: '', cue: 'menuBack', go: () => game.showMenu(menuBack) };
     // Friends join as your crew (PLAN S7): the public lobby plays your level together, from its start.
     const together = typeof multiplayer === 'undefined' ? [] : [{ name: 'With friends', desc: '',
-      go: () => multiplayer.playStory(L ? L.id : S().first) }];
+      go: () => { const to = levelOf(L ? L.id : S().first); multiplayer.playStory(to.course ? to.story.skip : to.id); } }];   // a course (level 0) is played alone: its dummies are no server's (pass 313)
     const items = status === 'ok' ? [
       { name: 'Continue', primary: true, info: true, desc: `${L.name} · ${data.checkpoint ? 'Last cleared room' : 'Level start'}${noSave}`,
         go: () => game.loadingFirst(L.name, L.description, () => api.resume()) },

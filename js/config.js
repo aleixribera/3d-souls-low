@@ -704,6 +704,9 @@ const CONFIG = {
   // wrong try's line; `stale`: a calm card still waiting its turn this long is dropped, its moment passed (v7.19.1).
   // A trigger sees foes within `seeRange`, a bonfire within `nearRange`, a kneeling foe within `kneelRange`.
   // `restArrow`: the arrow over the bonfire while its card is up (drawing only).
+  // Level 0's course (js/course.js, pass 313): a done step's seal `done` s; a swinging dummy's blows every `gap` s once
+  // its last is over; `farHint` s out of reach before the card says to step up; health never below `floor` of the bar.
+  course: { done: 1.0, gap: 0.6, farHint: 3, floor: 0.35 },
   lessons: { show: 10, done: 1.2, gap: 0.7, hintTime: 2.5, stale: 30, seeRange: 9, fightRange: 14, calm: 1.5, nearRange: 7, kneelRange: 5, storageKey: 'combatArena.lessons',
              restArrow: { color: 0xffc860, size: 0.28, height: 2.6, bob: 0.25, bobSpeed: 3 } },
   // Button hints in the world (js/world-hints.js, pass 86): the player's own key beside the foe at the moment it is

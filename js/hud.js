@@ -111,7 +111,8 @@ const hud = {
   controlsTipsTime() { return this.controlsTipsCounted || this.controlsTipsSeen < CONFIG.hud.controlsTipsFights ? CONFIG.hud.controlsTipsTime : 0; },
   forgetControlsTips() { this.controlsTipsSeen = 0; try { localStorage.removeItem(CONTROLS_TIPS_KEY); } catch (e) { /* ignore */ } },
   updateControlsTips(game, dt) {
-    const playing = game.mode === 'play' && game.loading <= 0 && !(typeof lessons !== 'undefined' && lessons.owns(game));   // lesson cards teach instead
+    const playing = game.mode === 'play' && game.loading <= 0 && !(typeof lessons !== 'undefined' && lessons.owns(game))
+      && !(typeof course !== 'undefined' && course.owns(game));   // lesson cards (level 0's course) teach instead
     if (playing) this.controlsTipsTimer = Math.max(0, this.controlsTipsTimer - dt);
     const p = game.player, hidden = !playing || !p.alive() || this.helpOpen();
     this.controlsTips.hidden = hidden || this.controlsTipsTimer <= 0;

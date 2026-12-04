@@ -1137,6 +1137,7 @@ class Enemy {
       case ES.RECOVER: if (this.stateTime >= this.attack.recovery) this.setState(ES.IDLE); break;
       case ES.PARRIED: if (this.stateTime >= (this.parriedFor ?? this.def.parriedTime)) this.setState(ES.IDLE); break;
     }
+    if (this.state === ES.STAGGER && this.stateTime >= this.def.parriedTime) this.setState(ES.IDLE);   // a crackable dummy after its Finishing Blow
   }
 
   // A hit's `counter` (pass 55): what a blow from `from` with the player's attack `attackId` does to this wind-up:
@@ -1313,6 +1314,13 @@ class Enemy {
       // A dummy with a `refill` runs down to empty and takes nothing more until it is full again (updateTraining).
       if (!this.emptyTime) this.hp = Math.max(this.def.refill ? 0 : 1, this.hp - strike.damage);
       if (this.def.refill && this.hp <= 0 && !this.emptyTime) this.emptyTime = 1e-6;
+      // A `crackable` dummy (level 0's, pass 313): a counter cracks its guard and reels it as it would a foe, so the
+      // Finishing Blow is practised on it (js/finisher.js; it is never lethal to a dummy).
+      if (this.def.crackable && strike.riposte && !strike.power) {
+        const finisher = crackGuard(this, from);
+        this.getParried(false); this.parriedFor = CONFIG.parry.counterReel;
+        return { died: false, finisher };
+      }
       return { died: false };
     }
     if (this.invulnerable()) return { died: false };

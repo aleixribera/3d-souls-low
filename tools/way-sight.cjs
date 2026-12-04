@@ -11,7 +11,7 @@ const { engineContext } = require('../server/headless.cjs');
 
 const ctx = engineContext({ seed: 5 });
 const run = code => vm.runInContext(code, ctx);
-const ids = process.argv.slice(2).length ? process.argv.slice(2) : ['gull-rock', 'corvel'];
+const ids = process.argv.slice(2).length ? process.argv.slice(2) : ['corvel'];   // (Gull Rock has no fights since pass 313)
 // Hidden from the entrance by the street's own shape: the level pass after pass 278 opens them (docs/story/way-finding.md,
 // "For the level pass"). A zone leaves this list when its row reads in sight.
 const WAIT = new Set((process.env.WAIT || '').split(',').filter(Boolean));

@@ -243,6 +243,8 @@ const lessons = (() => {
   Game.renderHooks.push(draw);
   return {
     reset, update, owns, load, caps,   // caps: an action's keycaps from the live bindings (the sparring card's too)
+    // The card's drawing, for level 0's course (js/course.js): fill it from { title, keys, text }, ring touch buttons.
+    fill, teach, onTouch, touchIds: keys => keys.map(k => TOUCH_OF[typeof k === 'object' ? k.action : k]).filter(Boolean),
     // Options: forget every learned lesson, so they all show again.
     forget() { learned.clear(); keep(); for (const e of plan) e.fired = false; queue = []; card = null; seen = new Set(); waited = {}; fought = new Set(); tries = {}; },
     learned: id => learned.has(id),

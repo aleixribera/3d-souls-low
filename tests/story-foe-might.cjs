@@ -8,7 +8,7 @@ const assert = require('node:assert/strict');
 const { createSimulation } = require('../server/headless.cjs');
 
 const near = (a, b, what) => assert.ok(Math.abs(a - b) < 1e-9, `${what}: ${a} against ${b}`);
-for (const lv of ['corvel', 'gull-rock']) {
+for (const lv of ['corvel']) {   // (Gull Rock, level 0, has no foes since pass 313: its dummies only)
   const sim = createSimulation({ maxBots: 1 }); sim.addBot(); sim.start('level', lv);
   const G = n => sim.inspect().Game.update.constructor('return ' + n)(), Game = G('Game'), CONFIG = G('CONFIG'), F = CONFIG.storyRun.foes;
   assert.ok(F.damage > 1 && F.pace > 1, 'the foe share makes them harder');
@@ -48,4 +48,4 @@ for (const id of ['torchboy', 'pillagerCaptain']) {
   assert.ok(e.pace === want.pace && e.rest === want.rest && e.chain === want.chain && e.damageMul === want.damage && e.health === 1 && e.blowCap === Infinity
     && !e.fireless && e.def.poise === e.baseDef.poise, `Boss Rush's ${id} as written (${e.pace}, ${e.rest}, ${e.chain}, ${e.damageMul}, ${e.health}, ${e.blowCap}, ${e.fireless})`);
 }
-console.log('story-foe-might: ok (every Story foe at the share, its health and poise past three lights, every blow capped, Brann and Hob at their zones\' might, Boss Rush untouched)');
+console.log('story-foe-might: ok (every Story foe at the share, its health and poise past three lights, every blow capped, Brann at his own might, Boss Rush untouched)');

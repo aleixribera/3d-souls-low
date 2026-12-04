@@ -45,7 +45,7 @@ const roadFinds = levelId => STORY.chapters.slice(0, Math.max(0, STORY.chapters.
 // The Story frame's foe might (CONFIG.storyRun.foes, pass 266) for enemy `e` in level `L`: every foe of a level with a
 // `story` block but its boss (a boss, or the level's `story.boss`, e.g. Gull Rock's Hob); null otherwise.
 function storyFoeMight(L, e) {
-  return L && L.story && !e.isBoss() && e.baseDef.id !== L.story.boss ? CONFIG.storyRun.foes : null;
+  return L && L.story && !e.isBoss() && !e.training && e.baseDef.id !== L.story.boss ? CONFIG.storyRun.foes : null;   // (pass 313) level 0's dummies as written
 }
 // An enemy's whole might in level `L` (Enemy.setMight), with `own` its zone's `might`: the road's chapter, times the
 // zone's, times the Story frame's foe share. In a Story level (pass 272, Aleix's notes 3-6) a foe's bar is at least

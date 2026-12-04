@@ -35,16 +35,15 @@ const STEP = 0.6, NEAR = 0.35, OVERLAP = -0.35, CONTACT = 0.1;
 // zfight 3: Gull Rock's three pairs inside one merged mesh each (a side skirt under the slip, the cliff path's side, two
 // kerbs' ends at the beach), seen once the check looked inside a mesh (pass 268, BACKLOG); a new pair fails it.
 const BARS = { inside: 0, close: 0, zfight: 3, overlap: 0 };
-// The way across each level, as a player walks it: [x, z, floor y] (gull-rock: tools/gull-rock-play.cjs WAY, then the boat).
+// The way across each level, as a player walks it: [x, z, floor y] (gull-rock since pass 313: round the yard, then the jetty).
 const WAYS = {
-  'gull-rock': [[4, 1, 0], [19.8, -4.7, 0], [31, -14, 0], [42, -3.2, 0], [50, 16, 0], [63.5, 21.4, 0], [73.5, 23.4, 1], [78, 25.8, 2],
-    [78.1, 30.6, 3], [89, 33, 4], [97.3, 19.4, 2], [106, 8, 0], [118.2, 6.5, 0]],
+  'gull-rock': [[2.5, 0.5, 0], [6, -2, 0], [13, -2, 0], [6, 5, 0], [14, 0, 0], [22, -2.8, 0]],
   // corvel: each fight's way in, in order (tools/corvel-play.cjs FIGHTS, pass 264's town); a stretch that crosses a house
   // or a wall is skipped sample by sample (no player stands there)
   corvel: [[45.6, -39, 0], [57, 2, 0], [80, 37, 4], [36, 46.4, 4], [40.8, 75.6, 8], [74.5, 93, 12], [121.5, 91, 12], [131, 88, 12]],
 };
 // Each fight: its zone, where the player walks in [x, z, y, facing], the most seconds of play.
-const FIGHTS = { 'gull-rock': [['gr-beach', 26, -11.5, 0, 2.32, 40], ['gr-village', 46, 7, 0, 0.5, 40], ['gr-headland', 78.4, 35.6, 4, 1.8, 40], ['gr-spar', 100.8, 15.1, 0, 2.52, 40]],
+const FIGHTS = { 'gull-rock': [],   // (pass 313) the yard has no fights
   corvel: [['cv-quay', 45.6, -39, 0, 0.5, 30], ['cv-market', 57, 2, 0, 1.1, 30], ['cv-rope', 80, 37, 4, -Math.PI / 2, 30], ['cv-ambush', 36, 46.4, 4, 0, 30],
     ['cv-well', 40.8, 75.6, 8, 0, 30], ['cv-church', 74.5, 93, 12, 0.6, 30], ['cv-loot', 121.5, 91, 12, Math.PI / 2, 30]] };
 

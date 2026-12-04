@@ -5835,8 +5835,8 @@
     const hall = lessonsIn('long-hall');
     expect.ok(hall.join() === 'move,light,roll,lock,block,flask,heavy,jumpAttack,stance,execute,parry,rest,switch,dodge,grip', `Level 1's course: ${hall}`);
     expect.ok(lessonsIn('sunken-keep').join() === 'shield' && lessonsIn('burning-town').join() === 'blue', 'one lesson in Level 2 and one in Level 3');
-    // Gull Rock, the new Story's home island (PLAN S4c, pass 233), teaches the basics first too, out in the open
-    expect.ok(lessonsIn('gull-rock').slice(0, 3).join() === 'move,light,roll', `Gull Rock's course starts with the basics: ${lessonsIn('gull-rock')}`);
+    // Gull Rock, the new Story's level 0, teaches on its dummies with its own course since pass 313 (js/course.js), no cards
+    expect.ok(lessonsIn('gull-rock').length === 0 && A.ALL_LEVELS.find(l => l.id === 'gull-rock').course === true, 'Gull Rock teaches by its course');
     const others = A.ALL_LEVELS.filter(l => l.lessons && !['long-hall', 'sunken-keep', 'burning-town', 'gull-rock'].includes(l.id)).map(l => l.id);
     expect.ok(others.length === 0, `no other level teaches: ${others}`);
     expect.ok(!A.ALL_LEVELS.some(l => l.id === 'tutorial') && !A.STORY.chapters.some(c => c.level === 'tutorial'), 'the Training Hall is gone from the road');
@@ -5946,36 +5946,24 @@
     trainingAt(null, 'the-tower'); Game.render(1, STEP);
     expect.ok(!arrow.visible, 'nor other levels');
   }));
-  // Pass 279 (Aleix's note 17, 2026-12-04: the tutorial "doesn't teach the player what it needs to know for the later
-  // game ... Avoid information overload"): level 0 teaches only Corvel's moves, and a card stays until done once.
-  test('Lessons: level 0 teaches what Corvel needs, each card kept until done once; only the Finishing Blow fells Hob', withLessons(() => {
-    expect.ok(lessonsIn('gull-rock').join() === 'move,light,roll,lock,block,flask,switch,parry,dodge,heavy,counter,finisher',
-      `the course, nothing more: ${lessonsIn('gull-rock')}`);
-    trainingAt(null, 'gull-rock'); sim.clearEnemies(); sturdy(Game.player); sim.step(2);
-    expect.ok(card() === 'move', `MOVE first (${card()})`);
-    sim.seconds(CONFIG.lessons.show + CONFIG.lessons.gap + 0.3);
-    expect.ok(card() === 'move' && !A.lessons.learned('move'), `left undone, MOVE comes back (${card()})`);
-    const wasHints = localStorage.getItem(CONFIG.hints.storageKey);
+  // Pass 279 (Aleix's note 17, 2026-12-04: "the player probably never figures it out on its own"): a level with
+  // `practise` keeps a card until done once (Gull Rock's until pass 313; checked here on Level 1 made a practising level).
+  test('Lessons: a practising level keeps each card until done once', withLessons(() => {
+    trainingAt(null, 'long-hall'); const lv = Game.level; lv.practise = true;
     try {
-      A.worldHints.forget(); sim.spawn('torchboy', Game.player.x + 2.4, Game.player.z); Game.render(1, STEP);
-      expect.ok(card() === 'move' && !A.worldHints.shown, 'one teacher at a time: no world hint while a card is up');
-    } finally { if (wasHints === null) localStorage.removeItem(CONFIG.hints.storageKey); else localStorage.setItem(CONFIG.hints.storageKey, wasHints); A.worldHints.reload(); sim.clearEnemies(); }
-    localStorage.setItem(CONFIG.lessons.storageKey, JSON.stringify(['move', 'light', 'roll', 'lock', 'block', 'flask'])); A.lessons.load();
-    const p = Game.player, foe = () => sim.spawn('torchboy', p.x + 3, p.z);
-    let e = foe(); A.lessons.show('parry'); sim.step(2);
-    e.hp = 0; e.die(); sim.seconds(CONFIG.lessons.calm + 0.5);
-    expect.ok(card() !== 'parry' && A.lessons.queue.includes('parry'), `its fight over undone, DEFLECT waits for the next (${card()}; ${A.lessons.queue})`);
-    e = foe(); sim.until(() => card() === 'parry', CONFIG.lessons.show * 2);
-    expect.ok(card() === 'parry', `and shows in it (${card()})`);
-    e.hp = 0; e.die();
-    A.lessons.show('switch'); sim.step(2);
-    expect.ok(card() !== 'switch', `SWITCH TARGET waits for two foes to switch between (${card()})`);
-    sim.clearEnemies();
-    const hob = sim.spawn('hob', p.x + 2.4, p.z);
-    for (let i = 0; i < 3; i++) hob.takeHit({ damage: 99999, poise: 0, knock: 0, attackId: 'heavy' }, p);
-    expect.ok(hob.alive() && hob.hp === 1, `blows leave Hob standing at 1 (${hob.hp}, ${hob.state})`);
-    finisher.start(p, hob); sim.until(() => p.state !== PS.EXECUTE, 4);
-    expect.ok(!hob.alive(), 'the Finishing Blow fells him');
+      sim.clearEnemies(); sturdy(Game.player); sim.step(2);
+      expect.ok(card() === 'move', `MOVE first (${card()})`);
+      sim.seconds(CONFIG.lessons.show + CONFIG.lessons.gap + 0.3);
+      expect.ok(card() === 'move' && !A.lessons.learned('move'), `left undone, MOVE comes back (${card()})`);
+      localStorage.setItem(CONFIG.lessons.storageKey, JSON.stringify(['move', 'light', 'roll', 'lock', 'block', 'flask'])); A.lessons.load();
+      const p = Game.player, foe = () => sim.spawn('torchboy', p.x + 3, p.z);
+      let e = foe(); A.lessons.show('parry'); sim.step(2);
+      e.hp = 0; e.die(); sim.seconds(CONFIG.lessons.calm + 0.5);
+      expect.ok(card() !== 'parry' && A.lessons.queue.includes('parry'), `its fight over undone, DEFLECT waits for the next (${card()}; ${A.lessons.queue})`);
+      e = foe(); sim.until(() => card() === 'parry', CONFIG.lessons.show * 2);
+      expect.ok(card() === 'parry', `and shows in it (${card()})`);
+      e.hp = 0; e.die();
+    } finally { delete lv.practise; sim.clearEnemies(); }
   }));
 
   // ---- Button hints in the world (pass 86, PLAN.md rework item 3b) ---------------------------------------------------
