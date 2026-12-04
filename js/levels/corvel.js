@@ -434,7 +434,7 @@ const CORVEL = (() => {
         // his def is Boss Rush's too, so these are Story's alone): 0.7 of his blows' damage (about a fifth of a full bar each, 4
         // leave you one from death; CONFIG.storyRun.blowCap holds the cleave to a third), 1.2 of his health (was 1.3), idle
         // gaps 1.5x as long as before (pace 1.6 x rest 0.55, was 1.35 x 1), strings no readier (chain 0.85), no fire on the
-        // floor. A new player beats him in 1.0 tries (16/16, was 2.0), losing 53% of a bar (tools/story-curve.cjs CLIMB=1).
+        // floor; pace 1.6 also quickens his recoveries and steps (his wind-ups 4% shorter than at 1.35). A new player beats him in 1.0 tries (16/16, was 2.0), losing 53% of a bar (tools/story-curve.cjs CLIMB=1).
         enemies: [foe('pillagerCaptain', WF(BRANN[0], BRANN[2])[0], 3, WF(BRANN[0], BRANN[2])[1], WFy(BRANN_YAW))] },
     ],
     // Optional: a lookout never holds a barricade shut. They wake with their zone's fight.

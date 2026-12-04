@@ -197,7 +197,7 @@ function blows(r, fails) {
   sim.start('arena', id); const e = sim.inspect().Game.enemies[0];
   e.setMight(global(sim, 'levelMight')(L, e, z.might));
   const full = global(sim, 'PLAYER_DEF').stats.maxHp, def = e.baseDef, list = [];
-  for (const a of def.attacks) for (const h of a.hits) if (!h.fire || h.damage || a.damage) list.push([a.id, e.blow(h.damage || a.damage) / full]);
+  for (const a of def.attacks) for (const h of a.hits) if (h.damage || a.damage) list.push([a.id, e.blow(h.damage || a.damage) / full]);
   const shares = list.map(b => b[1]).sort((a, b) => a - b), median = shares[Math.floor(shares.length / 2)], top = list.reduce((a, b) => (b[1] > a[1] ? b : a));
   const toDeath = Math.ceil(1 / median - 1e-9);
   console.log(`${id}: his blows take ${pct2(shares[0])}-${pct2(top[1])} of a full bar (median ${pct2(median)}, the most: ${top[0]}); ${toDeath - 1} median blows leave a full player one from death; fires ${e.fireless ? 'none' : 'on'}`);
