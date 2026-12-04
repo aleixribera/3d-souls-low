@@ -10,11 +10,12 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Corvel pass 2 (270, v7.289.0): shops, uneven well square, stall fights, quay+pier; judges met; clip rest: BACKLOG.
 - Aleix's play notes (`docs/story/aleix-play-2026-12-04.md`): 1-6 met (272, v7.291.0; story-curve `CLIMB=1`);
   9, 16, 19 met (274, v7.292.0); 7-8 met (273, v7.293.0: turns, Tab round the screen, edge marks; judges 3/3);
-  17 met (279, v7.294.0: level 0 `practise`, Hob `onlyFinisher`; bot learns all 9 fight cards, fresh reader 8/8).
+  17 met (279, v7.294.0: level 0 `practise`; bot learns all 9 fight cards, reader 8/8).
 - Note 1 climb back in check with turns (281, v7.295.0): market and Gull Rock pairs harder; `CLIMB=1` and `MASH=1` ok.
 - Notes 12-13 part (283): no gates, ways lit, scenes glide back to the goal's glow, ship scene after each boss
   (`tests/way-finding.cjs`); open: reader 7/13, the squares (`docs/story/way-finding.md`).
-- S4 left: notes 10-15, 18; Gull Rock dune, landing (BACKLOG); judges; popup. Glitch sweep met (268, v7.288.0).
+- Note 18 met (282, `feel-compare`, 3/3, `docs/combat-feel-2026-12-04.md`). 282 on: movement, note 10.
+- S4 left: notes 10-15; Gull Rock dune, landing (BACKLOG); judges; popup. Glitch sweep met (268, v7.288.0).
 - S4b: Brann re-skinned (231, 3/3). Bell Warden monk cut (239, BACKLOG).
   Antlered Hunger (257, v7.278.0, 3/3). Big Bertil (261, v7.284.0; boss bar on a plate). King's Blade (269,
   v7.287.0; island 0/3 on kept tells: BACKLOG). 9 to go.
