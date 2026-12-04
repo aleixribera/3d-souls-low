@@ -5536,7 +5536,7 @@
         const at = (state, want, what) => { p.x = e.x; p.z = e.z + 0.3; p.yaw = Math.PI; p.state = state; p.stateTime = 1; p.savePrev();
           separateBodies(p, Game.enemies); const d = Math.hypot(p.x - e.x, p.z - e.z);
           expect.near(d, edge + want, 0.02, `${id}, ${what}: ${d.toFixed(2)} m off (bodies ${edge.toFixed(2)} m)`); };
-        at(PS.WALK, 0, 'walking'); at(PS.ROLL, A0.roll, 'in a dash at him'); at(PS.ATTACK, A0.attack, 'in a blow at him');
+        at(PS.WALK, 0, 'walking'); at(PS.ROLL, A0.roll, 'in a dash at him'); at(PS.ATTACK, 0, 'in a blow at him (pass 282: its lean only stops the closing, never pushes the striker back)');
         p.state = PS.ROLL; p.stateTime = 0; p.yaw = Math.PI; p.x = e.x; p.z = e.z + 0.3; separateBodies(p, Game.enemies);
         expect.near(Math.hypot(p.x - e.x, p.z - e.z), edge, 0.02, `${id}: a dash's first frame from contact, no hop back`);
         p.state = PS.ROLL; p.stateTime = 1; p.yaw = 0; p.x = e.x; p.z = e.z + 0.3; separateBodies(p, Game.enemies);

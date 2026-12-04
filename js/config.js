@@ -129,7 +129,10 @@ const CONFIG = {
     // `dashRefill` s, one at a time. A blow slipped inside the i-frames is a perfect dodge (the `dodge` event): the next
     // blow within `counterTime` s is a counter (a riposte strike), drawn with a beat of slow motion (js/dodge-moment.js).
     rollTime: 0.36, rollIFrames: 0.3, rollSpeed: 13.5, rollSlow: 0.62,   // i-frames kept (PLAN.md): every boss strike was timed to 0.3 s
-    rollExitKeep: 0.35,          // speed kept when a dash ends
+    // Speed kept when a dash ends (pass 282, Aleix's note 18, "janky"): all of it. The old 0.35 dropped the body from
+    // about 5 m/s to 1.8 in one frame at every dash's end, below walking pace even with movement held (v7.108.0's roll
+    // never jolted: tools/feel-compare.cjs `dashCuts` 6 to 0); now the run or the stop's `decel` takes it from there.
+    rollExitKeep: 1,
     dashCharges: 3, dashRefill: 1.3, counterTime: 0.8,
     // A dash attack: a light or heavy pressed from `dashAttackFrom` s into a dash (or buffered in it) comes out as the
     // moveset's `dash` attack instead of waiting for the dash to end.

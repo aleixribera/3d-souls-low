@@ -127,6 +127,8 @@ class Player {
     const A = CONFIG.player.ahead, k = this.state === PS.ROLL ? A.roll : this.state === PS.ATTACK || this.state === PS.JUMP_ATTACK ? A.attack : 0;
     return k && k * Math.min(1, this.stateTime / A.ramp);
   }
+  // (pass 282, js/combat.js separatePair) a blow's lean only stops the player closing on what is in front, never pushes him back.
+  leanStops() { return this.state === PS.ATTACK; }
   savePrev() { this.px = this.x; this.py = this.y; this.pz = this.z; this.pyaw = this.yaw; }
   setState(s) {
     if (s !== PS.FALL) this.dropped = false;

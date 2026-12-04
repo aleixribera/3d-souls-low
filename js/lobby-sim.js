@@ -627,6 +627,7 @@ globalThis.host = (() => {
         continue;
       }
       if (b.hitstop > 0) { b.hitstop = Math.max(0, b.hitstop - dt); continue; }
+      p.savePrev();   // (pass 282) where the step began: separatePair weighs a blow's lean by how far the bodies closed
       const allies = players.filter(o => o !== p && o.alive());
       const { mv, lock } = b.brain.think(dt, p, Game.enemies, allies, flying, null);
       const before = Game.enemies.map(e => e.hp);
