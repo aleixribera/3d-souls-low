@@ -38,6 +38,16 @@ const SCRIPT = [
   ...tap(11700, 'ShiftLeft'), ...tap(12100, 'ShiftLeft'), ...tap(12500, 'ShiftLeft'), ...tap(12900, 'ShiftLeft'), ...tap(13300, 'ShiftLeft'),
   [14300, 'up', 'KeyW'],
 ].sort((a, b) => a[0] - b[0]);
+// MOVE=1 (pass 282, Aleix: "the player walk is exactly the same as when the game was just boxes"): movement only, the
+// foe held still far off: a walk and a stop, a turn back, side steps, a run on dash held, dash taps to travel, a stop.
+const MOVE = [
+  [0, 'down', 'KeyW'], [1600, 'up', 'KeyW'],
+  [2300, 'down', 'KeyS'], [3500, 'up', 'KeyS'],
+  [3900, 'down', 'KeyD'], [4700, 'up', 'KeyD'], [4700, 'down', 'KeyA'], [5500, 'up', 'KeyA'],
+  [6000, 'down', 'KeyW'], [6050, 'down', 'ShiftLeft'], [8400, 'up', 'ShiftLeft'], [8400, 'down', 'KeyD'], [9000, 'up', 'KeyD'], [9800, 'up', 'KeyW'],
+  [10300, 'down', 'KeyS'], ...tap(10350, 'ShiftLeft'), ...tap(10750, 'ShiftLeft'), ...tap(11150, 'ShiftLeft'), ...tap(11550, 'ShiftLeft'), ...tap(11950, 'ShiftLeft'), ...tap(12350, 'ShiftLeft'), [13200, 'up', 'KeyS'],
+];
+if (process.env.MOVE) SCRIPT.splice(0, SCRIPT.length, ...MOVE.sort((a, b) => a[0] - b[0]));
 const END = 14800;
 
 if (require.main === module && process.argv[2] === '--summarise') {   // re-read earlier runs: --summarise <a.json> ...
@@ -60,6 +70,7 @@ if (require.main === module && process.argv[2] === '--summarise') {   // re-read
     const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, recordVideo: { dir, size: { width: 1280, height: 720 } } });
     const page = await context.newPage(), errors = [], t0 = Date.now();
     page.on('pageerror', e => errors.push(e.message.slice(0, 200)));
+    if (process.env.MOVE) await page.addInitScript(() => { window.__move = true; });
     await page.addInitScript(() => {
       localStorage.setItem('combat-arena-3d.settings', JSON.stringify({ graphics: 'normal', volume: 0, lessons: false }));
       localStorage.setItem('combat-arena-3d.controlsTips', '9');
@@ -80,6 +91,7 @@ if (require.main === module && process.argv[2] === '--summarise') {   // re-read
         p.vx = p.vz = 0; p.savePrev();
         foe.maxHp *= 20; foe.hp = foe.maxHp;
       }
+      if (foe && window.__move) { foe.update = function () {}; foe.x += Math.sin(p.yaw + Math.PI) * 40; foe.z += Math.cos(p.yaw + Math.PI) * 40; foe.savePrev && foe.savePrev(); }
       setInterval(() => { if (p.alive()) p.hp = p.maxHp; }, 50);
       const take = p.takeHit.bind(p); p.takeHit = (s, ...rest) => take({ ...s, damage: Math.min(s.damage, p.hp - 1) }, ...rest);
       const F = window.__feel = { frames: [], keys: [] }, start = performance.now();

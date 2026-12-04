@@ -96,27 +96,38 @@ Three fresh judges, blind, on the two fights as frame sheets at 12 fps (`node to
   - The radius overlap was counted twice in the new rule.
   - Rush bots never saved their step start (`js/lobby-sim.js` now calls `savePrev`).
 
-## Note 10 (dash for travel), seen on the way: for the next pass, not built here
+## Mashing answered (Aleix, the same night)
 
-- **Today's travel dashing:** 3 charges, each back over 1.3 s. A dash covers about 3.9 m in 0.36 s. Pressed every
-  0.4 s while holding forward, the 4th or 5th press does nothing (`feel-compare` press log: the last dash dropped),
-  and the player is back to walking at 4.3 m/s. There is no run or sprint at all: the dash is the only way to go
-  faster.
-- Each dash's end used to dip below walking speed. This pass removes that dip, so chained dashes now flow, but they
-  still run out of charges.
-- **What would give "what the player desires":**
-  - holding dash after a dash keeps a sprint, about 6.5 m/s, costing no charge (the Souls hold-to-run). It ends on
-    any attack, and while it lasts it gives no i-frames, so in a fight it is no better than today's dodge;
-  - or, out of a fight (no foe awake within some distance), dashes cost no charge.
-- **Other places the player is held back, for note 10's sweep:**
-  - a dash pressed while flinching is lost when an attack is pressed after it: the buffer keeps one slot, and the
-    latest press wins;
-  - a drink walks at 55% speed;
-  - a heavy pressed early in a light waits for that light's recovery, about 0.44 s.
+Aleix, on the red `attack-turns` test: "Repeated attacks should be punished, enemies should not be dumb in the sense
+that they just let themselves get cooked." Every foe now answers a mashed string the way bosses did (pass 85), sooner:
+`CONFIG.enemy.mash.foeHits` (3) blows within 1 s of each other land; the next from its front is turned like a guarded
+blow (the clang is the tell) and the foe answers at once with its quickest attack. A pause, a heavy, a counter or a
+blow from behind still lands. `tools/story-curve.cjs CLIMB=1 LEVEL=gull-rock,corvel`: the masher loses more (Hob 64% to
+100%, the ambush 77% to 99%), the patient bot is unchanged (8-59% a fight). Three Torchboys die in two blows each, so
+`attack-turns`' masher still reads 10% there. `tests/mash-answer.cjs`.
+
+## Movement and note 10 (built, pass 282)
+
+Aleix: "the player walk is exactly the same as when the game was just boxes"; note 10: dashing to travel cuts you short.
+- **A run:** dash held while moving runs at 6.8 m/s (walk 4.3); a dash pressed with no charge left runs on instead of
+  doing nothing, and the press stays live, so a charge back within the input buffer still dashes. The run gives no
+  i-frames and ends on any attack, a flinch or letting go (half a second after the key). Rush bots never hold dash:
+  `rush-curve bosses 24` 325/360, as before.
+- **Feet planted:** the walk cycle advances by distance, a step as long as the legs' swing reaches
+  (`Player.gaitRate`, `CONFIG.player.gait`); it was a fixed rate, so the feet skated at a run. The run's pose
+  (`playerGait`, `js/player-pose.js`) lifts the knees, bobs, twists, leans forward and trails the blade.
+- **Turns:** `turnRate` 14 to 11 rad/s, a turn back takes about 0.3 s instead of snapping.
+- **Check:** `feel-compare` with `MOVE=1` (walk and stop, turn and sidesteps, dash held to run, dash tapped), old v7.108.0
+  against today, three blind judges (`combat-move-282`): FEEL 3/3, met. The old camera shows the player tiny, so the
+  bar it sets is low. Their shared notes, for the next pass:
+  - the run still reads only a little faster than the walk at the game camera: more lean and arm swing;
+  - the stop settles straight into idle, with no braking step;
+  - the turn has no visible lean or planted foot;
+  - a held dash shows the dodge's blue burst before the run.
 
 ## Files
 
-- `tools/feel-compare.cjs`: the scripted fight and its measures. `--summarise <json>...` re-reads earlier runs.
+- `tools/feel-compare.cjs`: the scripted fight and its measures (`MOVE=1`: the movement script). `--summarise <json>...` re-reads earlier runs.
 - `tests/combat-feel.cjs`: the dash's end keeps its speed; a blow begun in contact is not pushed back; bodies inside
   each other are still parted.
 - `js/config.js` `CONFIG.player.rollExitKeep`, `js/combat.js` `separatePair`, `js/player.js` `leanStops`,

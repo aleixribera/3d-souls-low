@@ -127,10 +127,17 @@ class Player {
     const A = CONFIG.player.ahead, k = this.state === PS.ROLL ? A.roll : this.state === PS.ATTACK || this.state === PS.JUMP_ATTACK ? A.attack : 0;
     return k && k * Math.min(1, this.stateTime / A.ramp);
   }
+  // (pass 282) rad of gait phase per m travelled: a step as long as the legs' swing reaches (CONFIG.player.gait), so the
+  // feet stay planted at any speed (it was a fixed 2.6 rad/m, the feet skating at a run).
+  static gaitRate(speed) {
+    const G = CONFIG.player.gait, a = Math.min(G.max, G.swing + G.perSpeed * speed);
+    return Math.PI / (2 * G.leg * Math.sin(a));
+  }
   savePrev() { this.px = this.x; this.py = this.y; this.pz = this.z; this.pyaw = this.yaw; }
   setState(s) {
     if (s !== PS.FALL) this.dropped = false;
     if (this.perk && this.perk.vanish > 0 && VANISH_ENDS.has(s)) { this.perk.vanish = 0; events.emit('abilityPerk', { body: this, perk: 'vanish/end' }); }   // Vanishing Step: an attack or a drink ends it
+    if (s !== PS.IDLE && s !== PS.WALK) this.runLeft = 0;   // the run lives only on the feet: a flinch, a fall or a death ends it
     this.state = s; this.stateTime = 0;
   }
   // Vanishing Step's untouchable, unseen time: the owner's perk clock, else a teammate's pose (`vanishLeft`).
@@ -467,9 +474,16 @@ class Player {
           if (this.state !== PS.IDLE) this.setState(PS.IDLE);
           break;
         }
-        if (this.tryGroundAction(mv, face, enemies)) break;
+        // The run (CONFIG.player.run): dash held on the move, or a dash pressed with no charge left, keeps it going.
+        // A dash pressed with none left runs on instead; the press stays live, so a charge back within the input
+        // buffer still dashes (review, pass 282).
+        if (mv.has && !this.canRoll() && ((this.buffer && this.buffer.action === 'roll') || this.ctl.peek('roll'))) this.runLeft = C.run.hold;
+        if (this.tryGroundAction(mv, face, enemies)) { this.runLeft = 0; break; }
+        if (mv.has && this.ctl.isHeld('roll')) this.runLeft = C.run.hold;
+        this.runLeft = mv.has ? Math.max(0, (this.runLeft || 0) - dt) : 0;
+        const ws = this.runLeft > 0 ? C.run.speed : C.walkSpeed;
         if (mv.has && face === null) this.yaw = turnToward(this.yaw, Math.atan2(mv.x, mv.z), C.turnRate * dt);
-        approachVel(this, mv.x * C.walkSpeed, mv.z * C.walkSpeed, (mv.has ? C.accel : C.decel) * dt);
+        approachVel(this, mv.x * ws, mv.z * ws, (mv.has ? C.accel : C.decel) * dt);
         const next = mv.has ? PS.WALK : PS.IDLE;
         if (next !== this.state) this.setState(next);
         break;
@@ -628,7 +642,7 @@ class Player {
       abilityReport(this, 'land', { x: this.x, y: this.y, z: this.z, action: Object.keys(M.air).find(k => M.air[k] === a.id) });   // Meteor Fall
     }
     this.checkFall();
-    this.walkPhase += Math.hypot(this.vx, this.vz) * dt * 2.6;
+    { const sp = Math.hypot(this.vx, this.vz); this.walkPhase += sp * dt * Player.gaitRate(sp); }
   }
   // Still Water: standing in a pool heals (the best one; anyone's, a teammate's at its shared rate). The browser's own
   // player runs its realm's pool clocks; the server runs its own (js/lobby-sim.js).

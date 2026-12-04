@@ -30,4 +30,28 @@ const hands = (pressed, held = []) => ({ consume: a => pressed.delete(a), isHeld
   }
 }
 
+{ // 3. The run (notes 10 and 18): dash held on the move keeps going fast; taps with no dash left keep it too.
+  const p = new Player(PLAYER_DEF, 0, 0, 0), pressed = new Set(['roll']), held = ['roll']; p.ctl = hands(pressed, held);
+  const mv = { x: 0, z: 1, has: true };
+  for (let i = 0; i < 90; i++) { p.savePrev(); p.update(dt, mv, [], null); }
+  assert.ok(Math.abs(p.vz - CONFIG.player.run.speed) < 0.05, `dash held: running at ${p.vz.toFixed(2)} m/s`);
+  assert.equal(p.iFramesLeft(), 0, 'the run is no dodge');
+  held.length = 0; p.dashes = 0;
+  for (let i = 0; i < 60; i++) { if (i % 20 === 0) pressed.add('roll'); p.savePrev(); p.update(dt, mv, [], null); }
+  assert.ok(p.vz > CONFIG.player.run.speed - 0.3 && p.state !== PS.ROLL, `dash tapped with none left: still running (${p.vz.toFixed(2)} m/s)`);
+  for (let i = 0; i < 60; i++) { p.savePrev(); p.update(dt, mv, [], null); }
+  assert.ok(Math.abs(p.vz - CONFIG.player.walkSpeed) < 0.05, 'let go, back to walking pace');
+  // a dash pressed just before a charge comes back still dashes, it is not eaten by the run
+  p.dashes = 1 - 0.05 / CONFIG.player.dashRefill; held.push('roll'); pressed.add('roll');
+  let rolled = false;
+  for (let i = 0; i < 12 && !rolled; i++) { p.savePrev(); p.update(dt, mv, [], null); rolled = p.state === PS.ROLL; }
+  assert.ok(rolled, 'a dash pressed 0.05 s before its charge is back still dashes');
+  held.length = 0;
+  // a flinch ends the run
+  p.runLeft = 1; p.setState(PS.HURT); assert.equal(p.runLeft, 0, 'a flinch ends the run');
+  // feet planted: a step (half a gait cycle) is a plausible stride, longer at a run, and its cadence quicker
+  const stride = sp => Math.PI / Player.gaitRate(sp), cadence = sp => sp * Player.gaitRate(sp);
+  const W = CONFIG.player.walkSpeed, R = CONFIG.player.run.speed;
+  assert.ok(stride(W) > 0.7 && stride(R) < 1.4 && stride(R) > stride(W) && cadence(R) > cadence(W), `strides ${stride(W).toFixed(2)} / ${stride(R).toFixed(2)} m`);
+}
 console.log('combat-feel: ok');

@@ -128,7 +128,14 @@ const CONFIG = {
     // in front (js/combat.js separatePair; tools/glitch-sweep.cjs fights measures the drawn figures' gap), grown in over
     // `ramp` s from the move's start, as the lean grows (all at once, a blow from contact hopped back).
     ahead: { roll: 0.5, attack: 0.3, ramp: 0.12 },
-    walkSpeed: 4.3, accel: 26, decel: 30, turnRate: 14,   // pass 90: decel 30 (a run stops in about 9 frames, was 12)
+    walkSpeed: 4.3, accel: 26, decel: 30, turnRate: 11,   // pass 90: decel 30 (a run stops in about 9 frames, was 12); pass 282: turnRate 14 -> 11, a turn that leans round instead of snapping
+    // The run (pass 282, Aleix's notes 10 and 18: "dashes to move faster ... cut you short"; "the player walk is exactly
+    // the same as when the game was just boxes"): dash held, or a dash pressed with no charge left while moving, runs at
+    // `speed` for as long as it is held, or `hold` s after the last press. No i-frames, no dash attack out of it: in a
+    // fight it gives nothing a dodge doesn't. `stride`: the gait (js/player-pose.js playerGait): leg swing in rad by
+    // speed (`swing` + `perSpeed` m/s, at most `max`); feet planted (the stride matches the speed: Player.gaitRate).
+    run: { speed: 6.8, hold: 0.5 },
+    gait: { swing: 0.12, perSpeed: 0.09, max: 0.74, leg: 0.9 },
     airTurnMul: 0.4,       // turning while airborne, as a fraction of turnRate
     blockSpeedMul: 0.45,   // guarded shuffle: facing stays fixed (or on the lock target) while moving
     jumpVelocity: 8.2, airControl: 9,

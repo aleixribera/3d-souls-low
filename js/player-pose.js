@@ -201,6 +201,22 @@ function rootPose(r, kind, t) {
   r.lean(0.18); r.spin.rotation.y = -0.25 + 0.15 * jab * calm;
   r.armR.rotation.set(-1.45 + 0.35 * (1 - jab) * calm, 0, 0.1); r.weapon.rotation.set(1.5, 0, 0); r.armL.rotation.set(0.3, 0, 0.25);
 }
+// The gait (pass 282, Aleix: "the player walk is exactly the same as when the game was just boxes"): the legs swing as
+// far as the speed asks (CONFIG.player.gait) on a phase that keeps the feet planted (Player.gaitRate); the hips dip as the
+// legs part and counter-turn against them; at a run (past walking pace, CONFIG.player.run) the knees drive higher, the
+// hips dip deeper and the body leans into it. Drawing only.
+function playerGait(r, p) {
+  const C = CONFIG.player, G = C.gait, sp = Math.hypot(p.vx, p.vz), ph = p.walkPhase, s = Math.sin(ph);
+  const a = Math.min(G.max, G.swing + G.perSpeed * sp) * clamp(sp / 0.6, 0, 1);
+  const run = clamp((sp - C.walkSpeed) / (C.run.speed - C.walkSpeed), 0, 1), on = clamp(sp / 2, 0, 1);
+  r.walk(ph, a);
+  const lift = Math.sin(ph - 1.2) * a * 1.3 * run;
+  r.kneeL.rotation.x += Math.max(0, lift); r.kneeR.rotation.x += Math.max(0, -lift);
+  r.spin.position.y -= (0.02 + 0.035 * run) * Math.abs(s) * on;
+  r.spin.rotation.y += s * (0.07 + 0.06 * run) * on;
+  r.tip.rotation.x += 0.2 * run;
+  r.armR.rotation.x += 0.75 * run; r.armR.rotation.z -= 0.25 * run;   // the blade trails behind at a run
+}
 Player.prototype.pose = function (tt, ctx) {
   const r = this.rig, C = CONFIG.player;
   let glint = -1; this.chargeGlow = 0;   // set by a key-posed attack; -1 leaves the animator's own glint
@@ -215,7 +231,7 @@ Player.prototype.pose = function (tt, ctx) {
       if (this.root > 0 && this.rootKind) { rootPose(r, this.rootKind, this.rootT); break; }   // Sparrow Flurry's thrusts, Quick Draw's stance
       r.spin.scale.y = 1 + Math.sin(ctx.t * 1.6) * 0.012; restPose(r, 1); r.weightLean(this.vx, this.vz, ctx.yaw, ctx.dt);
       stancePose(this, r, ctx.dt, true); break;
-    case PS.WALK: r.walk(this.walkPhase, 0.6); restPose(r, 1); r.weightLean(this.vx, this.vz, ctx.yaw, ctx.dt); stancePose(this, r, ctx.dt, false); break;
+    case PS.WALK: playerGait(r, this); restPose(r, 1); r.weightLean(this.vx, this.vz, ctx.yaw, ctx.dt); stancePose(this, r, ctx.dt, false); break;
     case PS.JUMP: case PS.FALL:
       r.legL.rotation.x = -0.5; r.legR.rotation.x = 0.3; r.kneeL.rotation.x = 0.9; r.kneeR.rotation.x = 0.5; r.armL.rotation.x = -0.9; r.armR.rotation.x = -0.9; break;
     case PS.ROLL: dashPose(r, tt, C.rollTime); break;   // the dash: a long, low, leaning lunge, blade trailing
