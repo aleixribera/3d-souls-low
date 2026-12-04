@@ -34,7 +34,7 @@
     expect.ok(sim.until(() => z.gate.open, 3) >= 0, `zone ${id}: its gate opens once its fighters are down`);
   }
 
-  test('Gull Rock: a new Story game opens on home, Corvel burning; four fights out in the open teach every move', () => aside(() => {
+  test('Gull Rock: a new Story game opens on home, Corvel burning; four fights out in the open teach what Corvel needs', () => aside(() => {
     storyRun.newGame();
     expect.ok(storyCutscene.active && storyCutscene.id === 'gr-opening', 'the opening plays: Corvel burning, the Torchboys landed');
     const ids = Game.enemies.map(e => e.def.id), n = id => ids.filter(i => i === id).length;
@@ -43,8 +43,8 @@
     expect.ok(Game.zones.length === 4 && cps === 'gr-village, gr-headland', `four fights, two checkpoints: mid-way and before Hob (${cps})`);
     expect.ok(L().rooms.filter(r => !r.unseen).every(r => r.open), 'every fight under the sky');
     const taught = L().lessons.map(l => l.lesson);
-    for (const m of ['move', 'light', 'roll', 'lock', 'block', 'flask', 'parry', 'dodge', 'switch', 'heavy', 'jumpAttack', 'counter', 'blue', 'finisher'])
-      expect.ok(taught.includes(m), `the island teaches ${m}`);
+    // Pass 279 (Aleix's note 17): only what Corvel asks of a player; jump, the jump attack and blue went.
+    expect.ok(taught.join() === 'move,light,roll,lock,block,flask,switch,parry,dodge,heavy,counter,finisher', `the island teaches Corvel's moves (${taught})`);
     sim.until(() => !storyCutscene.active, 10);
     expect.ok(Game.player.x < 8, 'control back at your hut');
   }));
