@@ -126,6 +126,11 @@ function bindLabel(action, extraMouse) {
   if (mouse) parts.push(keyLabel(mouse)); else if (extraMouse) parts.push(extraMouse);
   return `[ ${parts.join(' / ')} ]`;
 }
+// (pass 274, Aleix: "2 hands on the keyboard") What the game teaches: the keyboard's key alone ("[ J ]"), the pad's on a pad.
+// The mouse buttons still work and the Controls screen still lists them; no lesson or tip asks for them.
+const keyBind = action => usingPad() ? bindLabel(action) : `[ ${keyLabel(ACTIONS[action].find(isKeyCode) || '')} ]`;
+// The keyboard's camera: it swings round behind you as you walk, and lock-on holds a foe in view (js/game-view.js).
+const KEYBOARD_CAMERA = 'turns behind you as you walk; lock on keeps a foe in view';
 const moveLabel = () => usingPad() ? '[ Left stick ]' : `[ ${['up', 'left', 'down', 'right'].map(a => keyLabel(ACTIONS[a][0])).join(' ')} ]`;
 const systemLabel = name => `[ ${keyLabel(usingPad() && SYSTEM_PAD[name] || SYSTEM_KEYS[name])} ]`;
 const menuLabel = name => usingPad() ? keyLabel(MENU_PAD[name]) : MENU_KEYS[name].map(keyLabel).join('/');
@@ -141,18 +146,19 @@ function slotLabel(s) {
 const abilityLabel = () => usingPad() ? '[ D-pad ]' : `[ ${[1, 2, 3, 4].map(n => keyLabel(ACTIONS[`ability${n}`].find(isKeyCode) || '')).join(' ')} ]`;
 // Every control, from the live bindings and the device used last: [what it does, its binding ("[ j / LMB ]", or ''),
 // a note after it ('' if none)]. The help panel (F1, js/hud.js) and the Controls screen (js/game-menus.js) read it.
+// The keyboard's keys alone (keyBind, pass 274): the Controls screen's own slots still list the mouse buttons.
 // online: the restart key opens the lobby instead.
 function controlRows(online) {
   const pad = usingPad();
   return [
-    ['Move', moveLabel(), ''], ['Camera', pad ? 'Right stick' : 'Mouse', pad ? '' : '(click the view to capture it)'],
-    ['Dodge', bindLabel('roll'), ''], ['Jump', bindLabel('jump'), ''],
-    ['Light attack', bindLabel('light'), ''], ['Heavy attack', bindLabel('heavy'), 'hold to charge'],
+    ['Move', moveLabel(), ''], ['Camera', pad ? 'Right stick' : '', pad ? '' : KEYBOARD_CAMERA],
+    ['Dodge', keyBind('roll'), ''], ['Jump', keyBind('jump'), ''],
+    ['Light attack', keyBind('light'), ''], ['Heavy attack', keyBind('heavy'), 'hold to charge'],
     ['Jump attack', '', 'Light or heavy while airborne'],
-    ['Block', bindLabel('block'), 'hold'], ['Deflect', bindLabel(pad ? 'parry' : 'block'), 'tap as the blow lands'],
+    ['Block', keyBind('block'), 'hold'], ['Deflect', keyBind(pad ? 'parry' : 'block'), 'tap as the blow lands'],
     ['Abilities', abilityLabel(), ''],
-    ['Lock on', bindLabel('lock'), 'boss fights lock on by themselves'], ['Switch target', bindLabel('switchTarget'), 'while locked on'],
-    ['Flask', bindLabel('flask'), ''], ['Interact', bindLabel('rest'), 'rest, talk, read'],
+    ['Lock on', keyBind('lock'), 'boss fights lock on by themselves'], ['Switch target', keyBind('switchTarget'), 'while locked on'],
+    ['Flask', keyBind('flask'), ''], ['Interact', keyBind('rest'), 'rest, talk, read'],
     online ? ['Lobby', systemLabel('restart'), ''] : ['Restart', systemLabel('restart'), 'twice'],
     [online ? 'Game menu' : 'Pause', systemLabel('pause'), ''],
     ...(pad ? [] : [['Help', `[ ${keyLabel(SYSTEM_KEYS.help)} ]`, '']]),   // F1 has no pad button

@@ -33,7 +33,7 @@ const VIEWS = [
   ['church-bay', [90, 16, 100], [110, 0, -20]], ['street', [100, 15.5, 97], [128, 13, 90]], ['loot', [122, 15.5, 92], [145, 12.5, 86]],
   ['road', [138, 15.5, 74], [141, 12, 48]], ['cliff', [143.8, 16, 42], [130, 3, 0]],
   ['wharf', WF3([192.4, 8, 26.5]), WF3([223, 3, 44.2])], ['landing', WF3([194, 13, 50]), WF3([205, 3, 58.5])],
-  ['sea', [60, 25, -120], [100, 10, 40]], ['cutting-top', [138, 60, 48], [138.5, 0, 49]], ['bay-top', [90, 150, -70], [90, 0, 30]],
+  ['sea', [60, 25, -120], [100, 10, 40]], ['alley-top', [31, 45, 53], [31, 0, 53.2]], ['cutting-top', [138, 60, 48], [138.5, 0, 49]], ['bay-top', [90, 150, -70], [90, 0, 30]],
 ];
 
 (async () => {
@@ -52,7 +52,7 @@ const VIEWS = [
       localStorage.setItem('combatArena.sparring', JSON.stringify({ done: true }));
       localStorage.setItem('combatArena.showcase', JSON.stringify({ seen: '9.9.9', at: Date.now() }));
       localStorage.removeItem('combatArena.storyRun');
-      localStorage.setItem('combatArena.storyRun.seen', JSON.stringify(['cv-opening', 'cv-sail', 'cv-gemini', 'cv-captain', 'cv-ambush']));
+      localStorage.setItem('combatArena.storyRun.seen', JSON.stringify(['cv-opening', 'cv-sail', 'cv-gemini', 'cv-captain']));
     });
     await page.goto(url); await page.waitForFunction(() => window.__arenaReady, null, { timeout: 120000 });
     await page.evaluate(() => { if (typeof showcase !== 'undefined' && showcase.running) showcase.stop(); storyRun.begin('corvel'); storyCutscene.stop(); });
@@ -94,9 +94,30 @@ const VIEWS = [
       const at = (i, t) => page.waitForFunction(([i, t]) => storyCutscene.shot > i || (storyCutscene.shot === i && storyCutscene.shotTime >= t) || !storyCutscene.active, [i, t], { timeout: 30000 });
       const roadA = (d, k = 0) => [139 + Math.cos(-1.62) * d - Math.sin(-1.62) * k, 78.5 + Math.sin(-1.62) * d + Math.cos(-1.62) * k];
       const yawA = Math.PI / 2 + 1.62;
-      for (const id of await page.evaluate(() => Game.zones.map(z => z.id).filter(id => id !== 'cv-cutting' && id !== 'cv-captain')))   // the way down open
+      for (const id of await page.evaluate(() => Game.zones.map(z => z.id).filter(id => id !== 'cv-cutting' && id !== 'cv-captain' && id !== 'cv-ambush')))   // the way down open
         await page.evaluate(id => { for (const a of Game.zones.find(q => q.id === id).actors) if (a.alive()) { a.hp = 0; a.die(); } }, id);
       await page.waitForTimeout(600);
+      // (pass 274, Aleix's note 9) The alley's Brute: the cue as you walk up the alley (ambush-cue), the game camera as it
+      // ends (ambush-after) and a beat later (ambush-burst). Logs where he stands and whether he sees the player.
+      if (!only.length || only.includes('ambush')) {
+        const brute = () => page.evaluate(() => { const e = Game.zones.find(z => z.id === 'cv-ambush').actors.find(a => a.def.id === 'pillagerBrute'), p = Game.player;
+          return `${e.state} at ${e.x.toFixed(1)}, ${e.z.toFixed(1)}; player at ${p.x.toFixed(1)}, ${p.z.toFixed(1)}; ${gateBetween(e, p) ? 'a wall between' : 'in sight'}`; });
+        await put(34.6, 44.6, 4, Math.atan2(36 - 34.6, 53 - 44.6)); await page.waitForTimeout(2500);
+        await page.evaluate(() => { for (const a of Game.zones.find(q => q.id === 'cv-ambush').actors) if (a.def.id === 'torchboy') { a.hp = 0; a.die(); } });
+        console.log(`  ambush in the alley's mouth: ${await brute()}`);
+        await shot(page, 'ambush-mouth');
+        await put(36.4, 51.4, 4, Math.atan2(37 - 36.4, 57 - 51.4)); await page.waitForTimeout(300);
+        await page.keyboard.down('KeyW');
+        await page.waitForFunction(() => storyCutscene.id === 'cv-ambush', null, { timeout: 15000 }).catch(() => {});
+        await page.keyboard.up('KeyW');
+        console.log(`  ambush cue: ${await brute()}`);
+        await at(0, 1.5); await shot(page, 'ambush-cue');
+        await page.waitForFunction(() => !storyCutscene.active, null, { timeout: 30000 });
+        await page.waitForTimeout(150); await shot(page, 'ambush-after'); console.log(`  ambush after: ${await brute()}`);
+        await page.waitForTimeout(1400); await shot(page, 'ambush-burst'); console.log(`  ambush burst: ${await brute()}`);
+        await page.evaluate(() => { for (const a of Game.zones.find(q => q.id === 'cv-ambush').actors) if (a.alive()) { a.hp = 0; a.die(); } });
+        await page.waitForTimeout(800);
+      }
       if (!only.length || only.includes('cutting')) {
         await put(...roadA(10), 12, yawA); await page.waitForTimeout(700); await shot(page, 'cutting-approach');
         await put(...roadA(17.5), 12, yawA); await walk(500);

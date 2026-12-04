@@ -418,6 +418,11 @@
 
   /* Overhead tags, in screen space. */
   #eTags { position: absolute; inset: 0; overflow: hidden; }
+  /* Edge marks (js/hud.js, pass 273): a foe outside the view winding up a blow, a chevron at the screen's edge on its side. */
+  #edgeMarks { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .edgeMark { position: absolute; left: 0; top: 0; display: none; width: 30px; height: 30px; will-change: transform; }
+  .edgeMark::before { content: ''; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border: solid #ff5a2a; border-width: 7px 7px 0 0;
+    transform: rotate(-45deg) translate(-3px, 3px); filter: drop-shadow(0 0 2px #000) drop-shadow(0 0 6px #ff3a0aa0); }
   /* Damage numbers (the Ability Grounds only): what each blow took, rising off the mannequin. */
   #dmgNums { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
   .dmgNum { position: absolute; left: 0; top: 0; display: none; font-size: 20px; letter-spacing: 1px; color: #f0d890; white-space: nowrap;
@@ -951,7 +956,7 @@ const GAME_FILES = [
   'device-report.js', // a phone's frame rate, preset, errors and insets to the home server (server/devices.cjs)
   'boot.js',
 ];
-const LOAD_STAMP = '7.290.0';   // bump for each release; stable within a release so browsers can cache scripts
+const LOAD_STAMP = '7.293.0';   // bump for each release; stable within a release so browsers can cache scripts
 const scriptUrl = (file, dir = 'js/') => dir + file + '?v=' + LOAD_STAMP;
 if (location.pathname.endsWith('/') || /\.[^/]+$/.test(location.pathname))   // else the loader first adds the trailing slash
   for (const file of GAME_FILES) if (file !== 'replay.js') {

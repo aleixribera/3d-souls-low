@@ -2,3 +2,7 @@ pass,said,what,passed
 202,"Why the player blue though? I think it looks weird.","the wanderer's cobalt-blue hood and cape (v7.243.0)",no
 208,"About the first special arena effect, I like the idea but it is broken","the shifting arena (S3, docs/scorecard/now/kit-shifts.mp4)",no
 221,"I see the player model looks bad right now, I know it isn't finished, but having this low-poly shape, flat surfaces, perfectly round polygons, feels weird.","the young pirate block-out (docs/story/world/blockouts/00-player.png)",no
+263,"There was too much brightness all over the map, icons, UI, and enemy glowing weapons were not easily visible","the darker world (v7.281.0, Aleix's brightness note met)",brightness-check; judge brightness before/after
+266,"HOLY SHIT THE FIRST LEVEL BOSS DOES TOO MUCH DAMAGE.","Story's balance: foes harder, 4 heals, the Captain untouched (v7.283.0)",sim story-curve (no fail line then)
+268,"Camera around corners gets cut and blocks visibility. / Downward stairs glitch the camera","the glitch sweep's camera walk (v7.288.0; it counted blocked samples but held no bar on them)",glitch-sweep
+268,"These things (screenshot 1) get left on the arena, these are the boss breaking visual effects","the boss's break effects left on the floor (v7.290.0)",glitch-sweep; whole-run clip reader

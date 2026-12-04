@@ -51,11 +51,11 @@ const hud = {
     this.healingTipText.textContent = `Press ${keycap(bindLabel('flask'))} to heal`;
     this.groupTipText.textContent = `Press ${keycap(bindLabel('switchTarget'))} to switch target`;
     this.controlsTipsRows.textContent = '';
-    const basics = [
-      ['Attack', bindLabel('light')], ['Heavy attack', bindLabel('heavy')],
-      ['Dodge', bindLabel('roll')],
-      ['Jump', bindLabel('jump')],
-      ['Heal', bindLabel('flask')], ['Lock on', bindLabel('lock')],
+    const basics = [   // the keyboard way: both hands on the keys (pass 274, Aleix)
+      ['Attack', keyBind('light')], ['Heavy attack', keyBind('heavy')],
+      ['Block / deflect', keyBind(usingPad() ? 'parry' : 'block')], ['Dodge', keyBind('roll')],
+      ['Jump', keyBind('jump')],
+      ['Heal', keyBind('flask')], ['Lock on', keyBind('lock')],
     ];
     for (const [label, binding] of basics) {
       const row = document.createElement('div'), name = document.createElement('span'), key = document.createElement('span');
@@ -319,6 +319,34 @@ const hud = {
     }
     for (let i = n; i < this.tags.length; i++) { this.tags[i].el.style.display = 'none'; this.tags[i].enemy = null; }
   },
+  // Edge marks (pass 273, Aleix's note 7: "nothing from behind unseen"): a foe outside the view that starts an attack
+  // near the player shows a mark at the screen's edge on its side (straight behind: the bottom), with a sound (the
+  // `edgeMark` event), from its wind-up to the end of its strike. A small fixed pool, reused (CONFIG.lock.edge).
+  edgeRoot: null, edges: [], edgeFoes: [], edgePos: new THREE.Vector3(),
+  noteEdge(game, e) {
+    if (!game.player || !game.cam || e.training || game.inView(e) || Math.hypot(e.x - game.player.x, e.z - game.player.z) > CONFIG.lock.range) return;
+    if (this.edgeFoes.some(f => f.e === e)) return;
+    this.edgeFoes.push({ e, no: e.attackNo });
+    events.emit('edgeMark', { enemy: e });
+  },
+  updateEdges(game) {
+    const Ed = CONFIG.lock.edge, w = window.innerWidth, h = window.innerHeight, s = this.scale;
+    if (!this.edgeRoot) { this.edgeRoot = document.createElement('div'); this.edgeRoot.id = 'edgeMarks'; this.root.append(this.edgeRoot); }
+    let n = 0;
+    for (let i = this.edgeFoes.length - 1; i >= 0; i--) {
+      const f = this.edgeFoes[i], e = f.e;
+      if (!e.alive() || e.attackNo !== f.no || !(e.state === ES.WINDUP || e.state === ES.ACTIVE) || game.mode !== 'play') { this.edgeFoes.splice(i, 1); continue; }
+      const v = this.edgePos.set(e.x, e.y + e.height * 0.5, e.z).project(camera);
+      if (v.z < 1 && Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1) continue;   // turned to face it: it shows itself
+      let m = this.edges[n++];
+      if (!m) { m = document.createElement('div'); m.className = 'edgeMark'; this.edgeRoot.append(m); this.edges.push(m); }
+      const a = game.screenAngle(e), dx = Math.sin(a), dy = -Math.cos(a), hw = w / 2 - Ed.inset * s, hh = h / 2 - Ed.inset * s;
+      const k = Math.min(hw / Math.max(1e-6, Math.abs(dx)), hh / Math.max(1e-6, Math.abs(dy)));
+      m.style.transform = `translate(${w / 2 + dx * k}px, ${h / 2 + dy * k}px) translate(-50%, -50%) rotate(${a}rad) scale(${s * Ed.size / 30})`;
+      m.style.display = 'block';
+    }
+    for (let i = n; i < this.edges.length; i++) this.edges[i].style.display = 'none';
+  },
   // Damage numbers (a level with `damageNumbers`: the Ability Grounds). Each enemy's health is read every frame and
   // a drop rises off it as a number, so blows and every ability's damage all show. A fixed pool, reused.
   numRoot: $('dmgNums'), nums: [], numNext: 0, numHp: new WeakMap(), numPos: new THREE.Vector3(),
@@ -456,6 +484,7 @@ const hud = {
     this.updateControlsTips(game, dt);
     for (const k of ['healTimer', 'hurtTimer']) this[k] = Math.max(0, this[k] - dt);
     this.updateTags(game, dt);
+    this.updateEdges(game);
     this.updateNumbers(game, dt);
     this.updateCalm(game, t, dt);
     this.updateVitals(game, dt);
@@ -503,6 +532,7 @@ const hud = {
 function registerHudListeners() {
   const H = CONFIG.hud;
   events.on('strike', d => { hud.idle = 0; if (d.target === Game.player && !d.blocked && !d.plated) hud.hurtTimer = H.hurtTime; });
+  events.on('attackStart', d => { if (Game.mode === 'play' && d.enemy && d.enemy.alive) hud.noteEdge(Game, d.enemy); });
   events.on('parry', d => { if (!d.player || d.player === Game.player) hud.idle = 0; });
   events.on('dodge', d => { if (!d.player || d.player === Game.player) hud.idle = 0; });
   events.on('itemUsed', d => { if (d.item === 'flask' && d.player === Game.player) {

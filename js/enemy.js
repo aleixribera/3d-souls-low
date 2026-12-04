@@ -155,6 +155,7 @@ class Enemy {
     this.path = opts.path || null; this.pathZ = opts.z; this.pathDir = 1;
     this.zone = opts.zone ?? null; this.key = opts.key ?? null;
     this.arena = opts.arena ?? null;   // a zone member with `arena: true` (v5.1): sees the player only inside its zone's trigger
+    this.hidden = !!opts.hidden;       // (pass 274) a zone member out of sight (`hidden: true`): no zone wake or alert stirs it through a wall
     this.lastSeen = null;                            // where it last saw the player: searching, it walks there
     this.x = opts.x; this.y = opts.y ?? 0; this.z = opts.z; this.yaw = opts.yaw;
     this.vx = this.vy = this.vz = 0; this.kx = this.kz = 0;
@@ -200,6 +201,11 @@ class Enemy {
     this.strikeFrom = 0;                             // stepping in, its close attacks wait until the player is this close
     this.backingOff = false;                         // too close: backing off to its hold distance
     this.slot = null;                                // its place around the player (js/crowd.js)
+    // Attack turns (js/crowd.js assignTurns, CONFIG.turns): s since its last blow ended and since its last shot's flight,
+    // whether the next turn is its own, whether it waits out of the fight (a group past `fighters`) or is engaged in it,
+    // passed over for not taking its turn, how long it has held the turn unused, and a feint's time left.
+    this.sinceStrike = Infinity; this.shotClock = Infinity; this.turnNext = false; this.reserve = false; this.engaged = false;
+    this.turnSkip = false; this.turnWait = 0; this.feintLeft = 0;
     this.leaping = false;                            // airborne in a leaping strike (a hit's `leap`)
     this.attackNo = 0; this.cuts = [];               // attacks begun; where it stood for each hit of this one (`noteCut`, a hit's `echo`)
     this.seams = []; this.erupting = null; this.seamKey = -1; this.seamNo = 0;   // the floor it has cracked open (a hit's `seam` / `erupt`)
@@ -215,6 +221,7 @@ class Enemy {
     const press = this.isBoss() ? CONFIG.enemy.press : null;
     this.rest = press ? press.rest : 1; this.chain = press ? press.chain : 1;
     this.health = 1;   // its bars' share of its own health (setHealth: Boss Rush's pairs, Story's chapters)
+    this.blowCap = Infinity; this.fireless = false;   // Story's cap on a blow and no floor fires (setMight)
     this.damageMul = this.isBoss() ? E.bossDamage : 1;   // its blows' share of their own damage (CONFIG.enemy.bossDamage; setMight: Story's chapters)
     this.phaseIds = def.phases ? (this.boss && this.boss.phases) || def.defaultPhases || null : null;
     this.phase = -1;
@@ -243,10 +250,19 @@ class Enemy {
   }
   // Its strength on a chapter of Story's road (roadMight, js/game-level.js; null: as written): its pace times `pace`,
   // its bars at `health` of its own, its blows, bolts and fires at `damage` of theirs.
+  // (pass 272, Story's) `cap`: no blow of its deals more damage than this; `fires: false`: its hits leave no fire on the floor;
+  // `poise`: its poise at least this.
   setMight(m) {
     if (!m) return;
-    this.pace *= m.pace; this.rest *= m.rest ?? 1; this.damageMul = m.damage * (this.isBoss() ? CONFIG.enemy.bossDamage : 1); this.setHealth(m.health);
+    this.pace *= m.pace; this.rest *= m.rest ?? 1; this.chain *= m.chain ?? 1; this.damageMul = m.damage * (this.isBoss() ? CONFIG.enemy.bossDamage : 1); this.setHealth(m.health);
+    this.blowCap = m.cap ?? Infinity; this.fireless = m.fires === false;
+    if (m.poise > this.def.poise) {   // (pass 272) a Story foe's poise floor: lights in a row no longer stagger it each time
+      if (this.def === this.baseDef) this.def = { ...this.baseDef };
+      this.def.poise = this.poise = m.poise;
+    }
   }
+  // A blow's damage from this enemy: its own times its share, at most its cap (setMight).
+  blow(damage) { return Math.min(damage * this.damageMul, this.blowCap); }
   // A boss: a def with phases (isBossDef), or any `boss` placement. The one rule for the Finishing Blow (a boss's result
   // waits for the end of it), checkpoints and saves (a beaten boss stays beaten).
   // (pass 268, opt-in `lean`, js/combat.js separatePair) m his drawn figure reaches past his body in his run at a foe, a
@@ -327,7 +343,7 @@ class Enemy {
   }
   invulnerable() { return this.in('invulnerable') || this.blinkLeft > 0 || this.burrowed() || (!!this.attack && !!this.attack.invulnerable && (this.state === ES.WINDUP || this.state === ES.ACTIVE)); }
   savePrev() { this.px = this.x; this.py = this.y; this.pz = this.z; this.pyaw = this.yaw; }
-  setState(s) { if (this.fleeLeft > 0) this.fleeRest = this.def.flee.rest; this.parriedFor = null; this.panicking = false; this.fleeLeft = 0; this.state = s; this.stateTime = 0; this.leaping = false; this.blinkLeft = 0; this.markerSeen = null; if (s !== ES.CHASE) this.cued = null; }
+  setState(s) { if ((this.state === ES.WINDUP || this.state === ES.ACTIVE) && s !== ES.WINDUP && s !== ES.ACTIVE) this.sinceStrike = 0; if (this.fleeLeft > 0) this.fleeRest = this.def.flee.rest; this.parriedFor = null; this.panicking = false; this.fleeLeft = 0; this.state = s; this.stateTime = 0; this.leaping = false; this.blinkLeft = 0; this.markerSeen = null; if (s !== ES.CHASE) this.cued = null; }
   in(group) { return ENEMY_GROUPS[group].has(this.state); }
   alive() { return this.state !== ES.DEAD && this.state !== ES.GONE; }
   isAttacking() { return this.in('attacking'); }
@@ -345,6 +361,8 @@ class Enemy {
   wake(player) {
     if (this.training || !this.alive()) return false;
     if (this.arena && player && !inArea(this.arena, player.x, player.z)) return false;   // an alert never draws it out of its arena
+    // (pass 274, Aleix: "activates through walls, bad") a hidden one starts only once it and the player see each other
+    if (this.hidden && player && player.height && this.in('unaware') && gateBetween(this, player)) return false;
     if (player) this.lastSeen = { x: player.x, z: player.z };
     const pounce = this.state === ES.LURK && this.behavior === 'perch' && this.def.attacks.find(a => a.hits[0].leap);
     if (pounce && player) { this.yaw = Math.atan2(player.x - this.x, player.z - this.z); this.beginAttack(pounce); return true; }   // a percher springs straight at them
@@ -423,7 +441,9 @@ class Enemy {
     // A ground area hit's wind-up keeps its own length at any pace (CONFIG.area: its tell is a promise).
     this.stateTime += this.state === ES.RECOVER ? dt * this.pace / this.recoverMul : this.state === ES.WINDUP ? dt * this.windupRate() : dt;
     this.updateFeedback(dt);
-    this.chainTime += dt; this.blockTime += dt; this.struckTime += dt;
+    this.chainTime += dt; this.blockTime += dt; this.struckTime += dt; this.shotClock += dt;
+    if (this.state !== ES.WINDUP && this.state !== ES.ACTIVE) this.sinceStrike += dt;
+    if (this.feintLeft > 0) this.feintLeft -= dt;
     const held = this.state === ES.EXECUTED;   // through a Finishing Blow (js/finisher.js)
     // Cracks never fade with time; crackTime is retained for presentation/snapshots.
     if (this.cracks > 0 && !held) this.crackTime += dt;
@@ -576,7 +596,15 @@ class Enemy {
         if (d.flee && this.flees(dist, dt)) { [tx, tz] = this.fleeVelocity(player, dist, dt); break; }   // (S4) it runs off along the roof
         const a = !this.cued && (this.react(player, dist, toPlayer, dt) || this.chooseAttack(dist, toPlayer, dt));   // a cued one waits for her cue
         if (a) { this.beginAttack(a); break; }
-        if (this.stepIn) {   // stepping in: back to holding at its longer range once the player gets well away
+        const T = crowd.rules(), waits = T && crowd.takesTurns(this) && !this.ranged && !this.turnNext;   // the turns (js/crowd.js): not its turn, it holds off
+        if (T && this.turnNext) {   // its turn: it steps in to strike, or lets the turn pass if it can't take it in `hold` s
+          if ((this.turnWait += dt) > T.hold) { this.turnSkip = true; this.turnWait = 0; }
+          else if (!this.stepIn && this.cooldown <= 0) { this.stepIn = true; this.stepInNearest = dist; this.strikeFrom = this.attackReach.short; }
+        } else this.turnWait = 0;
+        if (waits) {   // waiting its turn: circling at its distance, now and then a feint in (CONFIG.turns.feint)
+          this.stepIn = false;
+          if (this.feintLeft <= 0 && !this.reserve && this.cooldown <= 0 && Math.random() < T.feint.chance * dt) this.feintLeft = T.feint.time;
+        } else if (this.stepIn) {   // stepping in: back to holding at its longer range once the player gets well away
           this.stepInNearest = Math.min(this.stepInNearest, dist);
           if (dist > Math.max(this.stepInNearest, this.attackReach.short) + CONFIG.ai.stepOut) this.stepIn = false;
         } else if (this.cooldown <= 0 && dist <= this.attackReach.close + CONFIG.ai.commitReach) {
@@ -771,7 +799,14 @@ class Enemy {
   // The reach it holds at: its longest attack's, but never more than `holdMax` (an archer stays in the fight).
   holdReach() { return Math.min(this.attackReach.long, CONFIG.ai.holdMax); }
   // How far from the player it waits: `holdInset` inside its hold reach, or inside its shortest while stepping in.
-  holdDistance() { return (this.stepIn ? this.attackReach.short : this.holdReach()) - CONFIG.ai.holdInset; }
+  // Waiting its turn (js/crowd.js, CONFIG.turns): `wait` m out at least (`reserve` m out of the fight), a feint `depth` m
+  // closer; the turn's holder comes in to strike.
+  holdDistance() {
+    const d = (this.stepIn ? this.attackReach.short : this.holdReach()) - CONFIG.ai.holdInset, T = crowd.rules();
+    if (!T || !crowd.takesTurns(this) || this.ranged || this.turnNext) return d;
+    const out = Math.max(d, this.reserve ? T.reserve : T.wait);
+    return this.feintLeft > 0 && !this.reserve ? out - T.feint.depth : out;
+  }
   // Close in at full speed to its hold distance; once more than `holdBand` closer, back off (slower) all the way to
   // it; and circle toward its place around the player (`slot`), still facing the player. A boss with no place circles
   // anyway, one way then the other, and moves at its pace (CONFIG.bossMove). Returns the wanted velocity [x, z].
@@ -806,7 +841,7 @@ class Enemy {
   chooseAttack(dist, toPlayer, dt, shotsOnly = false) {
     if (this.cooldown > 0 || Math.abs(angDiff(toPlayer, this.yaw)) >= CONFIG.enemy.attackFacing || !crowd.mayStart(this)) return null;
     const inReach = this.def.attacks.filter(a => !a.when && !a.learned && !this.spent(a) && (!shotsOnly || a.projectile) && dist >= (a.minRange || 0) && dist <= a.range
-      && (!a.hpBelow || this.hp <= this.def.hp * a.hpBelow));   // `hpBelow` (v5.9): only once its health is that low
+      && (!a.hpBelow || this.hp <= this.def.hp * a.hpBelow) && crowd.allows(this, a));   // `hpBelow` (v5.9): only once its health is that low; the turns (js/crowd.js)   // `hpBelow` (v5.9): only once its health is that low
     const close = inReach.filter(isClose);
     const chance = this.grouped ? groupedChance : attackChance;
     if (close.some(strikesAtOnce) && !(this.stepIn && dist > this.strikeFrom)) return pickByChance(close, chance);
@@ -820,7 +855,7 @@ class Enemy {
     if (!crowd.mayStart(this)) return null;
     const rel = angDiff(toPlayer, this.yaw);
     for (const a of this.def.attacks) if (a.when && !a.learned && !this.spent(a) && dist >= (a.minRange || 0) && dist <= a.range && REACTIONS[a.when](this, player, rel)
-      && Math.random() < attackChance(a) * dt) return a;
+      && crowd.allows(this, a) && Math.random() < attackChance(a) * dt) return a;
     return null;
   }
   // `noRepeat` (v7.20): after that many of the same move in a row, it must pick another.
@@ -854,7 +889,10 @@ class Enemy {
     if (this.sealNo === this.attackNo) { this.sealedStrike(); return; }
     // A hit may bring its own `box` (with `ring`: an expanding ring round the owner) and its own `impact`.
     const hit = this.attack.hits[this.hitIndex], box = hit.box || this.attack.box, impact = hit.impact || this.attack.impact;
-    if (this.attack.projectile && target) { this.hitbox = null; projectiles.fire(this, this.attack, target); }
+    if (this.attack.projectile && target) {
+      this.hitbox = null; projectiles.fire(this, this.attack, target);
+      this.shotClock = -Math.hypot(target.x - this.x, target.z - this.z) / this.attack.projectile.speed;   // its shot in flight (CONFIG.turns.archerGap counts from its arrival)
+    }
     else this.hitbox = this.makeHitbox();
     if (this.leaping) { this.vx = this.vz = 0; }
     this.setState(ES.ACTIVE);
@@ -897,7 +935,7 @@ class Enemy {
       const lines = this.erupting && this.erupting.length ? this.erupting : null;
       if (!lines) return null;
       const hb = new Hitbox(this, box, { ...makeStrike(this.attack), ...(hit.damage ? { damage: hit.damage } : {}), rollOnly: true }, null, lines);   // fire: no guard holds it
-      hb.payload.damage *= this.damageMul;
+      hb.payload.damage = this.blow(hb.payload.damage);
       hb.near.x = this.x; hb.near.y = this.y; hb.near.z = this.z;   // until it finds someone: at his feet (where its impact lands)
       return hb;
     }
@@ -905,13 +943,13 @@ class Enemy {
       const lines = this.prismBeams && this.prismBeams.length ? this.prismBeams : null;
       if (!lines) return null;
       const hb = new Hitbox(this, box, { ...makeStrike(this.attack), ...(hit.damage ? { damage: hit.damage } : {}), rollOnly: true }, null, lines, CONFIG.prisms);
-      hb.payload.damage *= this.damageMul;
+      hb.payload.damage = this.blow(hb.payload.damage);
       hb.near.x = this.x; hb.near.y = this.y + 1; hb.near.z = this.z;
       return hb;
     }
     const strike = makeStrike(this.attack);
     if (hit.damage) strike.damage = hit.damage;
-    strike.damage *= this.damageMul;
+    strike.damage = this.blow(strike.damage);
     if (hit.pull) { strike.pull = hit.pull; strike.rollOnly = true; }   // pass 63: the hook drags you in to this far from him (Player.takeHit); no guard holds it
     if (hit.seize) { strike.seize = hit.seize; strike.seizeBy = this; strike.seizeAttack = this.attack.id; strike.rollOnly = true; }   // pass 72: a hand that closes on you (Player.seize); no guard holds it
     if (!this.attack.projectile && !canParryHit(this.attack, this.hitIndex)) strike.rollOnly = true;   // pass 96: a blow no deflect turns (a blue wind-up), no guard holds either
@@ -1005,7 +1043,7 @@ class Enemy {
   // js/ground-fire.js.
   noteFires() {
     const hit = this.attack && this.attack.hits[this.hitIndex], key = this.attackNo * 64 + this.hitIndex;
-    if (!hit || !hit.fire || this.fireKey === key) return;
+    if (!hit || !hit.fire || this.fireless || this.fireKey === key) return;
     this.fireKey = key;
     const F = hit.fire, s = Math.sin(this.yaw), c = Math.cos(this.yaw);
     for (const [fwd, side] of F.at) {

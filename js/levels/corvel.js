@@ -372,6 +372,8 @@ const CORVEL = (() => {
   // At a prop: d m from it toward `from` (the side it was worked from), facing it.
   const by = (enemy, y, thing, from, d = 3) => { const l = Math.hypot(from[0] - thing[0], from[1] - thing[1]), x = r3(thing[0] + (from[0] - thing[0]) / l * d), z = r3(thing[1] + (from[1] - thing[1]) / l * d); return at(enemy, x, y, z, thing); };
   const T = 'torchboy', B = 'pillagerBrute', RAT = 'roofRat';
+  // (pass 274) Across the alley where it opens on the cooper's yard: from all of it the player sees into the yard.
+  const AMBUSH_CUE = [[34.8, 54.2], [41.5, 53.6], [40, 56.4], [33, 56.4]];
   // Brann's entrance (pass 252), in the wharf's own layout (WF turns it into place): he waits on his burning ship's deck,
   // by her rail (BRANN_SHIP); as you reach the stair's foot he leaps the water onto the wharf (BRANN), facing you.
   const BRANN_SHIP = [259.5, 1.6, 44], BRANN = [235, 3, 50], BRANN_YAW = Math.atan2(219 - 235, 60 - 50);
@@ -380,6 +382,7 @@ const CORVEL = (() => {
   const across = (p, a, w, o = {}) => ({ x: p[0], z: p[1], along: r3(a + E), width: w, ...o });   // a gate square across a way at angle a
   return {
     id: 'corvel', layout: 'rooms', alert: true, cull: true, wakeZones: true,
+    turns: { at: 1, fighters: 3 },   // (pass 273, Aleix's note 7) the first islands: one attack turn at a time, three foes in the fight at most (CONFIG.turns)
     name: 'Corvel, burning',
     description: 'The Pillager Captain\'s crew is sacking the harbour town. Fight round the bay and up through the streets to him.',
     help: 'Two places save: past the alley, and at the top of the harbour stair. Kick the barrels; watch the fires.',
@@ -392,44 +395,51 @@ const CORVEL = (() => {
     // alley and the cutting. Only the alley
     // and the cutting carry a checkpoint (pass 264): a death elsewhere sends you back to the last one, the zones won since
     // standing open with their fighters back at their posts.
+    // Each zone's `might` (pass 272, Aleix: "one smooth climb" to the Captain) shapes the climb, its group's damage a share of
+    // CONFIG.storyRun.foes: `CLIMB=1 LEVEL=gull-rock,corvel node tools/story-curve.cjs 16` has a new player lose 16% of a bar
+    // at the quay rising to about 35% by the cutting, and 53% to him.
     gated: [
-      { id: 'cv-quay', trigger: QUAY, gate: { x: 52.2, z: -7, along: 'x', width: 14.4, style: 'barricade' },
+      { id: 'cv-quay', might: { damage: 0.45 }, trigger: QUAY, gate: { x: 52.2, z: -7, along: 'x', width: 14.4, style: 'barricade' },
         why: 'Torchboys loot the fish quay: the crane\'s cargo, a cart, a crate',
         enemies: [by(T, 0, [57.6, -26.4], [53, -27]), by(T, 0, [47.6, -31], [50, -28], 3.8), by(T, 0, [53.4, -14], [51, -16])] },
-      { id: 'cv-market', view: { distance: 1.2 }, trigger: MARKET, gate: { x: 79, z: 27.4, along: 'x', width: 5.6, style: 'barricade' },
+      { id: 'cv-market', might: { damage: 0.2 }, view: { distance: 1.2 }, trigger: MARKET, gate: { x: 79, z: 27.4, along: 'x', width: 5.6, style: 'barricade' },
         why: 'one Torchboy at each stall; the east end they torch burns down',
         enemies: [by(T, 0, [63.4, 8.6], [66, 6], 3.6), by(T, 0, [74, 20.6], [74, 17]), by(T, 0, [85.6, 4.4], [84, 8]), by(T, 0, [89.8, 16], [86, 14])] },
-      { id: 'cv-rope', trigger: ROPE, gate: { x: 36.5, z: 49, along: 'x', width: 7.4, style: 'barricade' },
+      { id: 'cv-rope', might: { damage: 1.1 }, trigger: ROPE, gate: { x: 36.5, z: 49, along: 'x', width: 7.4, style: 'barricade' },
         why: 'Torchboys strip the rope-chandler\'s cart and rack; a Rat dropped off the balcony',
         enemies: [by(T, 4, [47, 40.4], [47, 37]), by(T, 4, [72, 40.8], [72, 37]), at(RAT, 61.4, 4, 39.6, [60, 46])] },
-      { id: 'cv-ambush', view: { distance: 0.85 }, trigger: ALLEY, gate: { ...across(stairAlley.at(1.6), stairAlley.a, 5.6), style: 'barricade' },
-        checkpoint: { x: stairAlley.at(3)[0], z: stairAlley.at(3)[1], yaw: r3(yawOf(stairAlley.a)) }, might: { damage: 1.6, pace: 1.2 },   // the first fight that can down a careless player
+      { id: 'cv-ambush', might: { damage: 0.7 }, view: { distance: 0.85 }, trigger: ALLEY, gate: { ...across(stairAlley.at(1.6), stairAlley.a, 5.6), style: 'barricade' },
+        checkpoint: { x: stairAlley.at(3)[0], z: stairAlley.at(3)[1], yaw: r3(yawOf(stairAlley.a)) },
         why: 'two Torchboys bar the alley; the Brute bursts from the cooper\'s yard behind',
-        enemies: [foe(T, 36, 4, 53, S), foe(T, 37, 4, 57.2, S - 0.3), at(B, 24, 4, 55.4, [36, 53])] },
-      { id: 'cv-well', trigger: WELL, gate: { x: 55, z: 77.8, along: 'z', width: 9.6, style: 'barricade' },
+        // (pass 274, Aleix's note 9) the Brute is `hidden`: he waits in his yard until he and the player see each other
+        // through its gap, so the zone waking never sends him through a wall
+        enemies: [foe(T, 36, 4, 53, S), foe(T, 37, 4, 57.2, S - 0.3), { ...at(B, 24, 4, 55.4, [36, 53]), hidden: true }] },
+      { id: 'cv-well', might: { damage: 0.6 }, trigger: WELL, gate: { x: 55, z: 77.8, along: 'z', width: 9.6, style: 'barricade' },
         why: 'at the well\'s bucket, a smashed stall, the washing; a Rat on the steps',
         enemies: [by(T, 8, [35.6, 89.4], [38, 86.4]), by(T, 8, [33.4, 80.6], [36, 79]), by(T, 8, [48.6, 83.4], [45.6, 82.4]), at(RAT, 47.4, 8, 79, [40.5, 74])] },
       // (pass 250's idea, on its own ground) The square over the town: the church's plate going onto a cart, its well
       // robbed, a stall smashed; the Brute in the open between the two stair heads, facing down them.
-      { id: 'cv-church', view: { distance: 1.2 }, trigger: CHURCH, gate: { x: 103.4, z: 98.1, along: 'z', width: 11.4, style: 'barricade' },
-        might: { damage: 1.6, pace: 1.2 },
+      { id: 'cv-church', might: { damage: 0.45 }, view: { distance: 1.2 }, trigger: CHURCH, gate: { x: 103.4, z: 98.1, along: 'z', width: 11.4, style: 'barricade' },
         why: 'the church robbed: its plate on a cart, its well, a stall; the Brute holds the stair heads',
-        enemies: [by(T, 12, [86, 110.2], [84, 106]), by(T, 12, [73, 104], [76, 101]), by(T, 12, [92.6, 99], [89, 99.5]), foe(B, 77.4, 12, 95.6, S - 0.5)] },
-      { id: 'cv-loot', view: { distance: 1.1 }, trigger: LOOT, gate: { ...across(roadA.at(9.5), roadA.a, 8.4), style: 'barricade' },
+        enemies: [by(T, 12, [86, 110.2], [84, 106]), by(T, 12, [73, 104], [76, 101]), by(T, 12, [92.6, 99], [89, 99.5]), { ...foe(B, 77.4, 12, 95.6, S - 0.5), hidden: true }] },   // (pass 274) never woken through a wall
+      { id: 'cv-loot', might: { damage: 1.05 }, view: { distance: 1.1 }, trigger: LOOT, gate: { ...across(roadA.at(9.5), roadA.a, 8.4), style: 'barricade' },
         why: 'his crew loading the town\'s silver on carts for his ship',
         enemies: [by(T, 12, [131, 82], [133, 85]), by(T, 12, [141.4, 94], [138, 91], 3.8), by(T, 12, [145.6, 85.4], [142, 86])] },
       // (pass 252) The ambush on the way down: his rearguard crouched behind the cargo at the lips of both outcrops springs
       // down round you as you come into the bend, each onto its own spot of the road (`drop`), from both sides at once; the
       // Rat stays up top and slings. Its barricade holds the stair head. Its floor is the road's (the fighters start above).
-      { id: 'cv-cutting', view: { distance: 0.9 }, trigger: cutting, floor: 12, gate: { ...across(roadB.at(15.6), roadB.a, 8.4), style: 'barricade' },
+      { id: 'cv-cutting', might: { damage: 1.1 }, view: { distance: 0.9 }, trigger: cutting, floor: 12, gate: { ...across(roadB.at(15.6), roadB.a, 8.4), style: 'barricade' },
         checkpoint: { x: roadB.at(12)[0], z: roadB.at(12)[1], yaw: r3(yawOf(roadB.a)) },
         why: 'his rearguard crouched behind cargo on both rocks over the bend',
         enemies: [{ ...at(T, 147.6, CUT_E_Y, 57.2, roadB.at(1)), behavior: 'ambush', drop: roadB.at(1, 1.5) }, { ...at(T, 147.8, CUT_E_Y, 53.4, roadB.at(4)), behavior: 'ambush', drop: roadB.at(4.5, 2) },
           { ...at(T, 129.8, CUT_W_Y, 46.6, roadB.at(6)), behavior: 'ambush', drop: roadB.at(6, -1.8) }] },
-      { id: 'cv-captain', view: { distance: 1.25 }, trigger: hull([...WFpoly(QUAY_W), ...WFpoly(WHARF), ...WFpoly(PIER)]), gate: { x: WF(222, 65.5)[0], z: WF(222, 65.5)[1], along: WA, width: 4 },
+      { id: 'cv-captain', might: { damage: 0.7, pace: 1.6, health: 1.2, rest: 0.55, chain: 0.85, fires: false }, view: { distance: 1.25 }, trigger: hull([...WFpoly(QUAY_W), ...WFpoly(WHARF), ...WFpoly(PIER)]), gate: { x: WF(222, 65.5)[0], z: WF(222, 65.5)[1], along: WA, width: 4 },
         why: 'his ship burns, so he stands between you and yours',
-        // tools/story-curve.cjs LEVEL=corvel (pass 217): a new player beats him in 3.4 tries (14/48), a skilled one in 1.5 (16/24)
-        might: { damage: 1.8, pace: 1.35, health: 1.3 },
+        // His Story might (pass 272, Aleix: "4-5 hits", "too much health", "attacks WAAAAY too frequently", "remove the fire";
+        // his def is Boss Rush's too, so these are Story's alone): 0.7 of his blows' damage (about a fifth of a full bar each, 4
+        // leave you one from death; CONFIG.storyRun.blowCap holds the cleave to a third), 1.2 of his health (was 1.3), idle
+        // gaps 1.5x as long as before (pace 1.6 x rest 0.55, was 1.35 x 1), strings no readier (chain 0.85), no fire on the
+        // floor; pace 1.6 also quickens his recoveries and steps (his wind-ups 4% shorter than at 1.35). A new player beats him in 1.0 tries (16/16, was 2.0), losing 53% of a bar (tools/story-curve.cjs CLIMB=1).
         enemies: [foe('pillagerCaptain', WF(BRANN[0], BRANN[2])[0], 3, WF(BRANN[0], BRANN[2])[1], WFy(BRANN_YAW))] },
     ],
     // Optional: a lookout never holds a barricade shut. They wake with their zone's fight.
@@ -485,9 +495,11 @@ const CORVEL = (() => {
               move: { from: BRANN_SHIP, to: BRANN_SHIP, yaw: -E } }].map(turned),
           { time: 2.6, from: [27, 4.4, -54], to: [30, 3.6, -51], look: [48, 2, -30], lookTo: [52, 2, -24] },
         ] },
-        // 04: the ambush. The alley bends; the cooper's yard behind it is the Brute's.
-        { id: 'cv-ambush', trigger: [[33, 43.6], [38.8, 46], [39.4, 48], [33.2, 47.6]], shots: [
-          { time: 3, from: [38, 6.6, 46.6], to: [37.6, 6.4, 48.6], look: [24, 5.2, 55.4], lookTo: [25, 5.6, 55.4], line: 'Brute! Leave some for us!' },
+        // 04: the ambush. The alley bends; the cooper's yard behind it is the Brute's. (pass 274, Aleix: "blocked by walls, and
+        // activates through walls") It plays where the alley opens on the yard, from a camera in the alley looking through
+        // the gap at him, so he is seen in the open; he comes only from there (his `hidden`), and you are left facing the gap.
+        { id: 'cv-ambush', trigger: AMBUSH_CUE, then: { at: [36, 57.4], yaw: r3(Math.atan2(24 - 36, 55.4 - 57.4)) }, shots: [
+          { time: 3, from: [38.6, 7.4, 55.4], to: [37.8, 7, 55.7], look: [24, 5.4, 55.4], lookTo: [25, 5.6, 55.4], line: 'Brute! Leave some for us!' },
         ] },
         // 06b: the cutting (pass 252). Round the bend the road runs between two outcrops; something moves on top of them.
         { id: 'cv-cutting', trigger: cuttingCue, shots: [

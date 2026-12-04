@@ -2518,6 +2518,28 @@
     const row = [...document.querySelectorAll('#helpTable tr')].find(r => r.cells[0].textContent.startsWith('Block'));
     expect.ok(row && row.cells[1].textContent === '[ l ] hold', `help panel: "${row && row.cells[1].textContent}"`);
   });
+  // Aleix's note 16 (2026-12-04): "Why tf do you tell the player to use the mouse to look around ... 2 hands on the
+  // keyboard because of the "l" key". On a keyboard no card, tip or help line asks for the mouse; the binds are as they were.
+  test('the keyboard way: no lesson, tip or help asks for the mouse; L blocks and deflects as before', () => {
+    const mouse = /mouse|LMB|RMB|click/i, D = DEFAULT_ACTIONS;
+    expect.ok(D.block[0] === 'KeyL' && D.parry.includes('KeyL') && D.light.includes('KeyJ') && D.light.includes('Mouse0') && D.heavy.includes('Mouse2') && D.lock[0] === 'KeyQ',
+      'the key binds unchanged (the mouse buttons still work)');
+    input.use('keyboard');
+    withLessons(() => {
+      trainingAt(null, 'long-hall');
+      for (const id of Object.keys(A.LESSONS || LESSONS)) {
+        A.lessons.show(id); Game.render(1, STEP);
+        const keys = [...document.querySelectorAll('#lessonKeys kbd')].map(k => k.textContent).join(' '), words = $('lessonText').textContent + ' ' + $('lessonKeys').textContent;
+        expect.ok(keys.length > 0 && !mouse.test(words), `${id}: "${keys}" / "${words}"`);
+      }
+      A.lessons.show('move'); Game.render(1, STEP);
+      expect.ok([...document.querySelectorAll('#lessonKeys kbd')].map(k => k.textContent).join('') === 'WASD', 'the move card: WASD alone');
+    })();
+    hud.buildTexts(Game);
+    const tips = $('controlsTipsRows').textContent, help = $('helpTable').textContent;
+    expect.ok(!mouse.test(tips) && /Block \/ deflect\s*\[?\s*l/i.test(tips), `the corner tips: the keyboard alone, block on L (${tips})`);
+    expect.ok(!mouse.test(help), `the help panel asks for no mouse (${help.slice(0, 200)})`);
+  });
   // ---- the player rework's controls (PLAN.md): the laptop layout, keys moved in Controls, the block key's deflect ----
   const tap = (code, steps = 1) => { input.down(code); sim.step(steps); input.up(code); };
   test('Controls: L tapped as a blow lands deflects it; tapped with nothing coming it only guards, never a whiffed parry', () => {
@@ -2761,6 +2783,8 @@
       expect.ok(Math.hypot(far.x - p.x, far.z - p.z) > CONFIG.lock.breakRange, 'the survivor is beyond the old break range');
       expect.ok(Game.lockCandidates().includes(far), 'the whole arena is targetable, including behind the player');
       Game.setLock(first); first.deplete(); Game.updateLock(CONFIG.step);
+      expect.ok(!Game.lock, 'a kill: the lock lets go for a beat, so the kill lands on screen');
+      for (let t = 0; t < CONFIG.lock.killBeat + 0.05; t += CONFIG.step) Game.updateLock(CONFIG.step);
       expect.ok(Game.lock === far, 'a kill retargets the survivor across the arena');
       for (let i = 0; i < 120; i++) Game.updateLock(CONFIG.step);
       expect.ok(Game.lock === far, 'distance and being off screen do not drop arena tracking');
@@ -2778,15 +2802,63 @@
     return out;
   };
   const tab = () => { sim.press('switchTarget'); sim.step(1, 1); return Game.lock; };
-  test('switch target: Tab steps out from the nearest enemy in front to the farthest, and wraps', () => {
-    const e = lockRange([['near', 14, 0], ['far', 24, 0.3], ['side', 16, 3], ['mid', 18, -4], ['behind', 2, 0]]);
-    Game.setLock(e.near); sim.step(1, 1);
-    const order = [tab(), tab(), tab(), tab()];
-    const names = order.map(t => Object.keys(e).find(k => e[k] === t));
-    expect.ok(names.join() === 'side,mid,far,near', `Tab from the nearest: ${names.join(', ')} (want side, mid, far, near)`);
+  // (pass 273, Aleix's note 7) Facing +x, the screen's right is +z.
+  let edgeSounds = 0; A.events.on('edgeMark', () => edgeSounds++);
+  test('switch target: Tab goes round the screen to the right, wraps to the far left, and holds while foes move', () => {
+    const e = lockRange([['left', 15, -3], ['centre', 18, 0], ['right', 14, 3], ['behind', 2, 0]]);
+    Game.setLock(e.centre); sim.step(1, 1);
+    const names = [tab(), tab(), tab()].map(t => Object.keys(e).find(k => e[k] === t));
+    expect.ok(names.join() === 'right,left,centre', `Tab from the middle: ${names.join(', ')} (want right, left, centre)`);
+    // They move: the left one now nearest, the right one farthest; the order round the screen holds (no A, B, A).
+    e.left.x = 12; e.right.x = 22; e.centre.x = 16; for (const k of ['left', 'centre', 'right']) e[k].px = e[k].x;
+    Game.setLock(e.centre); sim.step(1, 1);
+    const seen = [Game.lock, tab(), tab()];
+    expect.ok(new Set(seen).size === 3, `three presses from the middle visit all three, never back and forth (${seen.map(t => Object.keys(e).find(k => e[k] === t)).join(', ')})`);
     Game.setLock(e.behind); sim.step(1, 1);
-    expect.ok(tab() === e.near, 'from a target that is not a candidate, Tab picks the nearest');
+    expect.ok(tab() === e.left, 'from a target that is not a candidate, Tab picks the nearest');
     for (let i = 0; i < 8; i++) expect.ok(tab() !== e.behind, 'never the enemy behind the player');
+  });
+  test('lock-on after a kill: a beat, then the foe holding the turn, else the nearest in view; never behind', () => {
+    const e = lockRange([['dead', 13, 0], ['near', 14, 2], ['far', 20, -2], ['behind', 7, 0]]);
+    for (const k in e) { e[k].setState(ES.CHASE); e[k].cooldown = 99; }   // in the fight, never striking
+    Game.retarget = true; Game.setLock(e.dead); sim.step(1, 1);
+    e.dead.deplete(); sim.step(1, 1);
+    expect.ok(!Game.lock, 'the kill: no new lock yet');
+    sim.seconds(CONFIG.lock.killBeat + 0.1);
+    expect.ok(Game.lock === e.near, `then the nearest in view (${Game.lock && Game.lock.def.id})`);
+    e.far.turnNext = true;   // the turn is the far one's (js/crowd.js): the lock follows the fight there
+    expect.ok(Game.afterKill() === e.far, 'the foe holding the turn comes first');
+    e.far.turnNext = false;
+    expect.ok(Game.afterKill() !== e.behind, 'never the foe behind the player');
+  });
+  test("lock-on: a foe on the player's level locks, a balcony archer above does not, until the player climbs to it", () => {
+    const e = lockRange([['ground', 15, 0], ['balcony', 16, 2]]);
+    const rat = e.balcony, y0 = rat.y;
+    rat.y = y0 + 4;   // on a balcony over the street
+    const ids = () => Game.lockable().map(c => c.e);
+    expect.ok(ids().includes(e.ground) && !ids().includes(rat), 'from the street: the one on the ground, not the one above');
+    Game.player.y += 4;   // climbed up to it
+    expect.ok(ids().includes(rat), 'up on the balcony: it locks');
+    Game.player.y -= 4; rat.y = y0 + 1;   // a step or a slope up: still the player's level
+    expect.ok(ids().includes(rat), 'a step up still locks');
+    rat.y = y0;
+    expect.ok(!A.ENEMY_BY_ID.roofRat || A.ENEMY_BY_ID.roofRat.autoLock !== false, "Corvel's Roof Rat locks like any foe");
+  });
+  test('edge marks: a foe outside the view starting a blow shows a mark on its side with a sound, until it strikes', () => {
+    const e = lockRange([['side', 4, 3]]), foe = e.side;   // behind the player on the right, out of the camera's view
+    Game.mode = 'play';
+    expect.ok(!Game.inView(foe), 'out of view');
+    const sounds0 = edgeSounds;
+    {
+      foe.yaw = Math.atan2(Game.player.x - foe.x, Game.player.z - foe.z); foe.beginAttack(foe.def.attacks[0]);
+      Game.render(1, CONFIG.step);
+      const sounds = edgeSounds - sounds0, marks = [...document.querySelectorAll('.edgeMark')].filter(m => m.style.display === 'block');
+      expect.ok(marks.length === 1 && sounds === 1, `one mark and one sound (${marks.length}, ${sounds})`);
+      const r = marks[0].getBoundingClientRect();
+      expect.ok(r.left > window.innerWidth / 2, `on the right edge (${r.left.toFixed(0)} px)`);
+      sim.until(() => foe.state === ES.RECOVER || !foe.alive(), 4); Game.render(1, CONFIG.step);
+      expect.ok(![...document.querySelectorAll('.edgeMark')].some(m => m.style.display === 'block'), 'gone once the blow is done');
+    }
   });
   test('switch target: lock-on still picks the middle of the screen, and a flick still picks by side', () => {
     const e = lockRange([['centre', 20, 0], ['right', 13, 2.5], ['left', 14, -3]]);
@@ -3084,7 +3156,7 @@
       Game.retarget = false; sim.step(1, 1);
       expect.ok(!Game.lock, `${id}: first encounter skipped`);
       const melee = sim.spawn(rooted('hollow'), 14, 1, undefined, -Math.PI / 2); quiet(melee);
-      Game.setLock(melee); melee.die(); sim.step(1, 1);
+      Game.setLock(melee); melee.die(); sim.step(1, 1); sim.seconds(CONFIG.lock.killBeat + 0.1);
       expect.ok(!Game.lock, `${id}: kill handoff skipped`);
       sim.press('lock'); sim.step(1, 1);
       expect.ok(Game.lock === e.ranged, `${id}: explicit input still locks`);
@@ -3103,7 +3175,7 @@
       Game.setLock(null); Game.retarget = false; e.discovered = false; sim.step(1, 1);
       expect.ok(Game.lock === e, `${d.id}: first encounter`);
       const fallen = sim.spawn(rooted('hollow'), 14, 1, undefined, -Math.PI / 2); quiet(fallen);
-      Game.setLock(fallen); fallen.die(); sim.step(1, 1);
+      Game.setLock(fallen); fallen.die(); sim.step(1, 1); sim.seconds(CONFIG.lock.killBeat + 0.1);
       expect.ok(Game.lock === e, `${d.id}: kill handoff`);
     }
   });
@@ -3122,7 +3194,7 @@
     expect.ok(!Game.lock, 'after Q lets go, losing the target picks nobody');
     const fresh = sim.spawn(rooted('hollow'), 9, -11, undefined, -Math.PI / 2); quiet(fresh); sim.step(1, 1);
     expect.ok(Game.lock === fresh, 'off: a first encounter still locks on');
-    fresh.die(); sim.step(1, 1);
+    fresh.die(); sim.step(1, 1); sim.seconds(CONFIG.lock.killBeat + 0.1);
     expect.ok(!!Game.lock && Game.lock !== fresh, 'off: a kill still moves on to the next target');
     letGo(); sim.press('lock'); sim.step(1, 1);
     expect.ok(!!Game.lock && picks(), 'a Q lock-on turns it back on');
@@ -3147,7 +3219,7 @@
   test('lock-on: when the target dies, the next is the best enemy fighting the player, not an idle one in the middle', () => {
     const e = retargetRange([['target', 'hollow', 14, 0, true], ['idle', 'hollow', 18, 0.2, false], ['side', 'hollow', 16, 4.5, true]]);
     Game.setLock(e.target); sim.step(1, 1);
-    e.target.die(); sim.step(1, 1);
+    e.target.die(); sim.step(1, 1); sim.seconds(CONFIG.lock.killBeat + 0.1);
     expect.ok(Game.lock === e.side, `moved on to the one fighting (${nameOf(e, Game.lock)})`);
   });
 
@@ -3524,6 +3596,61 @@
     sim.until(() => p.state !== PS.EXECUTE, 4, 1); sim.seconds(1, 1);
     if (G) expect.ok(ratio > 0.75, `the stopped world keeps its colour (${ratio.toFixed(2)})`);
     expect.ok(!G || Math.abs(G.uSat.value - sat0) < 1e-6, `the grade is put back (${G && G.uSat.value}, ${sat0})`);
+  });
+
+  // Aleix's note 19 (2026-12-04): the guard cracks drawn on a boss came off his body and stayed on the floor for good.
+  // A death respawns the fight with a fresh boss; the cracks of the old one (taken out of the world, still "alive") hung
+  // where he last stood. Now: every crack shown sits on a live foe in the world, and none outlives the fight.
+  test('guard cracks: only ever on his body, gone with a respawn and with his death', () => {
+    Game.startLevel('long-hall'); sim.begin();
+    const p = Game.player, h = () => Game.enemies.find(e => e.def.id === 'giant');
+    let worst = 0, stray = 0;
+    const look = () => {   // every crack shown: on a live foe still in the world, within its body
+      for (const s of finisherFx.state.crackSpots) {
+        const e = s.foe;
+        if (!Game.enemies.includes(e) || !e.rig.root.parent || !e.rig.root.visible) { stray++; continue; }
+        worst = Math.max(worst, Math.hypot(s.x - e.x, s.z - e.z) - (e.radius || 0.5) * 2, Math.abs(s.y - (e.y + (e.height || 1.8) * 0.6)) - (e.height || 1.8) * 0.6);
+      }
+    };
+    const run = s => { for (let i = 0; i < Math.round(s / STEP / 3); i++) { sim.step(3); Game.render(1, STEP); look(); } };
+    let e = h(); sim.place(e.x - 3, e.z); faceOff(e, p, 2.5); sturdy(p);
+    crackGuard(e, p); crackGuard(e, p); run(4);
+    expect.ok(finisherFx.state.crackSpots.length >= 2 && stray === 0 && worst < 0.01, `two cracks on him (${finisherFx.state.crackSpots.length} shown, ${worst.toFixed(2)} m off, ${stray} stray)`);
+    p.hp = 0; p.setState(PS.DEAD); run(CONFIG.death.respawnDelay + 2);   // he kills the player: the fight starts over with a fresh boss
+    expect.ok(h() !== e && stray === 0 && finisherFx.state.crackSpots.length === 0, `none left after the respawn (${finisherFx.state.crackSpots.length} shown, ${stray} stray frames`);
+    e = h(); sim.place(e.x - 3, e.z); faceOff(e, Game.player, 2.5); crackGuard(e, Game.player); run(1);
+    Game.reset(); sim.begin(); run(3);   // the fight started over (a retry, the next boss of a run): a fresh one
+    expect.ok(h() !== e && stray === 0 && finisherFx.state.crackSpots.length === 0, `none left after a restart (${finisherFx.state.crackSpots.length} shown, ${stray} stray frames)`);
+    e = h(); stray = 0; sim.place(e.x - 3, e.z); sturdy(Game.player); faceOff(e, Game.player, 2.5);
+    crackGuard(e, Game.player); run(8);   // he fights on with the crack in him
+    expect.ok(finisherFx.state.crackSpots.length >= 1 && stray === 0 && worst < 0.01, `on his body all through (${worst.toFixed(2)} m off at worst, ${stray} stray)`);
+    e.hp = 0; e.die(); run(4 + ANIM_SETTINGS.finisherFx.crack.out);
+    expect.ok(finisherFx.state.crackSpots.length === 0 && stray === 0, `none outlives him (${finisherFx.state.crackSpots.length} shown, ${stray} stray)`);
+  });
+
+  // Aleix's note 9 (2026-12-04): "Brutes appearing animation is blocked by walls, and activates through walls". Corvel's
+  // alley Brute waits in the cooper's yard until he and the player see each other; his cue plays only where the alley
+  // opens on the yard, its camera looking through the gap at him.
+  test('Corvel: the alley Brute comes only once he is in sight, and his cue shows him in the open', () => {
+    Game.startLevel('corvel'); sim.begin();
+    const L = Game.level, cue = L.story.cutscenes.find(c => c.id === 'cv-ambush'), zone = Game.zones.find(z => z.id === 'cv-ambush');
+    const brute = zone.actors.find(a => a.def.id === 'pillagerBrute'), body = (x, z) => ({ x, z, y: world.floorY(x, z, 4.5), height: 1.8 });
+    const alley = zone.trigger, spots = [];
+    for (let x = 30; x <= 42; x += 0.5) for (let z = 50; z <= 60; z += 0.5) if (inArea(cue.trigger, x, z) && inArea(alley, x, z)) spots.push([x, z]);
+    const blind = spots.filter(([x, z]) => gateBetween(brute, body(x, z)));
+    expect.ok(spots.length > 10 && !blind.length, `from all of his cue he is in sight (${spots.length} spots, blind at ${blind.slice(0, 4).join(' ')})`);
+    for (const sh of cue.shots) {
+      const cam = { x: sh.from[0], y: sh.from[1], z: sh.from[2], height: 0 };
+      expect.ok(!gateBetween(cam, brute), `the cue's camera sees him (from ${sh.from})`);
+    }
+    expect.ok(cue.then && !gateBetween(brute, body(...cue.then.at)), 'the cue leaves you where you see him come');
+    for (const z of Game.zones) for (const a of z.actors) if (a.def.id === 'pillagerBrute') expect.ok(a.hidden, `${z.id}: its Brute waits until he is in sight`);
+    const p = Game.player; sturdy(p);
+    sim.place(34.6, 44.4, 4.5); sim.seconds(4);   // into the alley's mouth: the zone wakes, he can't see you from his yard
+    expect.ok(brute.in('unaware') && Math.hypot(brute.x - brute.home.x, brute.z - brute.home.z) < 0.5 && zone.actors.some(a => a !== brute && !a.in('unaware')),
+      `the Torchboys come, he stays in his yard (${brute.state} at ${brute.x.toFixed(1)}, ${brute.z.toFixed(1)})`);
+    sim.place(37, 55, 4.5); sim.seconds(0.5);   // where the alley opens on the yard
+    expect.ok(!brute.in('unaware'), `in sight of him, he comes (${brute.state})`);
   });
 
   // ---- Story bosses' health, every move their own (the move sources left in pass 176) ---------------------------------

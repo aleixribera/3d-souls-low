@@ -221,6 +221,12 @@ const AUDIO = {
       { wave: 'triangle', freq: 300, to: 410, a: 0.025, d: 0.24, gain: 0.1 },
       { noise: 'pink', filter: { type: 'bandpass', freq: 600, to: 900, q: 0.8 }, a: 0.05, d: 0.28, gain: 0.1 },
     ] },
+    // (pass 273) a foe outside the view starts a blow: a short rising double knock from its side, under the swing
+    edgeMark: { bus: 'sfx', priority: 2, cooldown: 0.3, max: 2, verb: 0.15, heat: 0.05, layers: [
+      { wave: 'triangle', freq: 420, to: 560, a: 0.004, d: 0.09, gain: 0.16 },
+      { wave: 'triangle', freq: 560, to: 700, at: 0.1, a: 0.004, d: 0.1, gain: 0.14 },
+      { noise: 'pink', filter: { type: 'bandpass', freq: 1200, q: 1.2 }, a: 0.002, d: 0.05, gain: 0.08 },
+    ] },
     perilous: { bus: 'sfx', priority: 2, cooldown: 0.4, max: 1, verb: 0.3, heat: 0.2, layers: [
       { wave: 'sawtooth', freq: 108, to: 160, filter: { type: 'lowpass', freq: 520, to: 900, q: 1.2 }, a: 0.14, d: 0.46, gain: 0.2 },
       { wave: 'sine', freq: 54, to: 80, a: 0.1, d: 0.5, gain: 0.34 },

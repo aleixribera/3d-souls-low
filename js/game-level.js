@@ -47,16 +47,27 @@ const roadFinds = levelId => STORY.chapters.slice(0, Math.max(0, STORY.chapters.
 function storyFoeMight(L, e) {
   return L && L.story && !e.isBoss() && e.baseDef.id !== L.story.boss ? CONFIG.storyRun.foes : null;
 }
+// An enemy's whole might in level `L` (Enemy.setMight), with `own` its zone's `might`: the road's chapter, times the
+// zone's, times the Story frame's foe share. In a Story level (pass 272, Aleix's notes 3-6) a foe's bar is at least
+// CONFIG.storyRun.foes.minHp and its poise at least `minPoise`, and every blow there is capped at CONFIG.storyRun.blowCap of a full player bar (`cap`, in
+// damage). The zone's `rest` (its idle gaps' speed), `chain` (how readily it strings attacks on) and `fires: false` (no
+// fire left on the floor) are Story's alone.
+// Game.onRoad and tools/story-curve.cjs both use it, so the tool measures what the game spawns.
+function levelMight(L, e, own) {
+  const m = (L && roadMight(L.id, e.isBoss())) || { pace: 1, health: 1, damage: 1 }, o = own || {}, s = storyFoeMight(L, e) || {};
+  let health = m.health * (o.health ?? 1) * (s.health ?? 1);
+  if (s.minHp) health = Math.max(health, s.minHp / e.baseDef.hp);
+  const poise = s.minPoise ? Math.max(e.baseDef.poise || 0, s.minPoise) : undefined;
+  return { pace: m.pace * (o.pace ?? 1) * (s.pace ?? 1), health, damage: m.damage * (o.damage ?? 1) * (s.damage ?? 1),
+    rest: (o.rest ?? 1) * (s.rest ?? 1), chain: o.chain ?? 1, fires: o.fires !== false, poise, cap: L && L.story ? CONFIG.storyRun.blowCap * PLAYER_DEF.stats.maxHp : Infinity };
+}
 
 Object.assign(Game, {
-  // A level's enemy, made as strong as its chapter of the road (roadMight); unchanged off it. `own`: its zone's own
-  // `might` ({ pace, health, damage }, each a share of the road's), e.g. a gentler first fight; a Story level's foes
-  // also take the frame's foe might (storyFoeMight).
+  // A level's enemy, made as strong as its chapter of the road and its zone (levelMight); unchanged off a level. `own`:
+  // its zone's own `might` ({ pace, health, damage, rest, chain, fires }, each a share), e.g. a gentler first fight.
   onRoad(e, own) {
     if (this.kind !== 'level') return e;
-    const m = roadMight(this.level.id, e.isBoss()) || { pace: 1, health: 1, damage: 1 }, o = own || {}, s = storyFoeMight(this.level, e) || {};
-    e.setMight({ pace: m.pace * (o.pace ?? 1) * (s.pace ?? 1), health: m.health * (o.health ?? 1) * (s.health ?? 1),
-      damage: m.damage * (o.damage ?? 1) * (s.damage ?? 1), rest: s.rest ?? 1 });
+    e.setMight(levelMight(this.level, e, own));
     return e;
   },
   // ---- level -------------------------------------------------------------------------------------

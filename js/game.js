@@ -107,7 +107,7 @@ const Game = {
       input.pressed.clear();
       this.hitstop = 0; this.shake = 0; this.complete = false; this.deathTimer = 0; this.restartArm = 0; this.nextTimer = 0;
       $('fade').classList.remove('show');   // fades back in after a level transition
-      this.setLock(null); this.retarget = true; crowd.reset(); this.cleared = new Set(); this.hazardTimers = new Map();
+      this.setLock(null); this.killWait = 0; this.retarget = true; crowd.reset(); this.cleared = new Set(); this.hazardTimers = new Map();
       const def = this.level;
       world = makeWorld(def, loadStage(def));
       const start = def.playerStart || def.start;
@@ -222,7 +222,7 @@ const Game = {
     z.spawned = true;
     const fresh = z.members.map(m => [m, this.placementKey({ ...m, ...m.spawn }, z.id + '/')])
       .filter(([, key]) => !this.cleared.has(key) && !kept.some(a => a.key === key))
-      .map(([m, key]) => this.onRoad(new Enemy(ENEMY_BY_ID[m.enemy], { ...this.spawnSpec({ ...m, ...m.spawn }, m.behavior || 'gated'), zone: z.id, key, boss: m.boss, drop: m.drop,
+      .map(([m, key]) => this.onRoad(new Enemy(ENEMY_BY_ID[m.enemy], { ...this.spawnSpec({ ...m, ...m.spawn }, m.behavior || 'gated'), zone: z.id, key, boss: m.boss, drop: m.drop, hidden: m.hidden,
         arena: m.arena ? z.trigger : null }), z.might));
     z.actors = [...kept, ...fresh];
     for (const a of z.actors) a.kin = z.actors;   // its zone's fighters: an `alone` boss phase waits for the rest to fall
