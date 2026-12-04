@@ -95,7 +95,7 @@ Object.assign(Game, {
           else if (e.in('unaware') || e.state === ES.DORMANT) e.wake(actor);
         }
       if (((z.actors.length && z.actors.every(a => !a.alive())) || z.beaten) && !z.gate.open) {
-        z.gate.open = true;
+        z.gate.open = true; if (z.gate.none) z.gate.lift = 1;   // nothing to lift (pass 283)
         events.emit('gateOpened', { gate: z.gate });
       }
     }
@@ -137,7 +137,7 @@ Object.assign(Game, {
         events.emit('trapSprung', { trap: t });
       }
     }
-    if (!this.complete && this.zones.length && this.zones.every(z => z.gate.open)) {
+    if (!this.complete && levelWon(this.level, this.zones)) {
       this.complete = true;
       events.emit('levelComplete');
     }

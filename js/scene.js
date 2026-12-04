@@ -361,6 +361,17 @@ function buildRooms(L) {
     gates.push({ id: z.id, x: g.x, z: g.z, y: gy, box, mesh, liftHeight: gh - CONFIG.level.gateLiftGap, opensFrom: z.opensFrom || null,
                  style: barricade ? 'barricade' : 'portcullis', fall, clear: away });
   }
+  // A zone's way on (`way`, pass 283, docs/story/way-finding.md; Aleix's note 12: "DON'T JUST PLACE A GIANT ARROW"): a
+  // fire bowl on a post either side of the street out of it, the one mark every way on carries, so a lit pair reads as
+  // "on" from across the fight, as a lit doorway does in the games the doc names. Drawing only: nothing collides.
+  for (const z of L.gated) if (z.way) {
+    const w = z.way, wy = TR.floorY(w.x, w.z, w.y), W = C.way;
+    for (const [bx, bz] of gateEnds(w, Math.max(0.6, w.width / 2 - W.inset))) {
+      addBox(G, 0.22, W.post, 0.22, MAT.iron, bx, wy + W.post / 2, bz);
+      addBox(G, 0.75, 0.18, 0.75, MAT.iron, bx, wy + W.post + 0.09, bz);
+      addFlame(G, bx, wy + W.post + 0.55, bz, W.flame, null, W.color);   // its glow and floor pool come with every flame (js/visuals.js)
+    }
+  }
   const bonfireFires = [];   // bonfires lit later (`litBy`): their flames, hidden until then (Game.render)
   for (const b of L.bonfires) {
     const fire = b.litBy ? new THREE.Group() : G;

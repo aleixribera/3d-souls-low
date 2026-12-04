@@ -108,7 +108,7 @@ const Game = {
       this.spawn = { x: start.x, y: start.y, z: start.z, yaw: start.yaw };
       // A zone fights one enemy (`enemy` + `spawn`) or several (`enemies`); `members` lists them either way.
       this.zones = this.kind !== 'level' ? [] : (def.gated || []).map(g => ({ ...g, members: g.enemies || [{ enemy: g.enemy, spawn: g.spawn }],
-        spawned: false, actors: [], gate: world.gates.find(w => w.id === g.id) }));   // a duel on a level fights no zones
+        spawned: false, actors: [], gate: zoneGateOf(world.gates, g) }));   // a duel on a level fights no zones
       this.spawnPlayer();
       hud.reset(this);
       finale.reset(this);   // the last level's own script (js/finale.js): nothing on other levels

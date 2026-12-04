@@ -198,19 +198,19 @@ const GULL_ROCK = (() => {
     // checkpoints (pass 266, Aleix: "one checkpoint before the boss always, and only another one in the middle"): the
     // village's, mid-way, and the headland's, before Hob.
     gated: [
-      { id: 'gr-beach', trigger: BEACH, gate: { x: along(DUNE_IN, DUNE_OUT, 0.5)[0], z: along(DUNE_IN, DUNE_OUT, 0.5)[1], along: dune1A + E, width: 6.6, style: 'barricade' },
+      { id: 'gr-beach', trigger: BEACH, way: { x: along(DUNE_IN, DUNE_OUT, 0.5)[0], z: along(DUNE_IN, DUNE_OUT, 0.5)[1], along: dune1A + E, width: 6.6 },
         might: pair,
         why: 'one drags the village\'s sea chest to their rowboat; one strips the fish rack',
         enemies: [foe(T, 33.4, 0, -18.9, face(33.4, -18.9, [31, -20.8])), foe(T, 34.8, 0, -12.2, face(34.8, -12.2, [35.4, -9.6]))] },
-      { id: 'gr-village', trigger: VILLAGE, gate: { x: along(LANE_IN, climb1.at(0.5), 0.62)[0], z: along(LANE_IN, climb1.at(0.5), 0.62)[1], along: laneA + E, width: 6.4, style: 'barricade' },
+      { id: 'gr-village', trigger: VILLAGE, way: { x: along(LANE_IN, climb1.at(0.5), 0.62)[0], z: along(LANE_IN, climb1.at(0.5), 0.62)[1], along: laneA + E, width: 6.4 },
         checkpoint: { x: along(LANE_IN, climb1.at(0.5), 0.86)[0], z: along(LANE_IN, climb1.at(0.5), 0.86)[1], yaw: yawOf(laneA) }, might: gentle,
         why: 'one tears down the drying rack, one hauls up the well bucket, one kicks in a hut door',
         enemies: [foe(T, 46.9, 0, 13.8, face(46.9, 13.8, [45.2, 11.6])), foe(T, 55.5, 0, 18.2, Math.PI), foe(T, 51.6, 0, 30.2, 0)] },
-      { id: 'gr-headland', trigger: HEADLAND, gate: { x: steps.at(1.1)[0], z: steps.at(1.1)[1], along: steps.a + E, width: 5.6, style: 'barricade' },
+      { id: 'gr-headland', trigger: HEADLAND, way: { x: steps.at(-0.5)[0], z: steps.at(-0.5)[1], along: steps.a + E, width: 5.6 },
         checkpoint: { x: steps.at(3)[0], z: steps.at(3)[1], yaw: yawOf(steps.a) }, might: pair,
         why: 'one gawks at Corvel burning, one counts their loot; a Rat keeps watch',
         enemies: [foe(T, 99.2, 4, 31.6, E), foe(T, 87.2, 4, 33.2, face(87.2, 33.2, [86, 35.6]))] },
-      { id: 'gr-spar', trigger: SLIP, gate: { x: JF(148, 0)[0], z: JF(148, 0)[1], along: JA + E, width: 4 },
+      { id: 'gr-spar', trigger: SLIP, way: { x: JF(148, 0)[0], z: JF(148, 0)[1], along: JA + E, width: 4 },
         might: { damage: 1.5, pace: 1.3, health: 1.5 },   // (pass 272) the rock's peak, 21% of a bar (was 0.5, 0.85, 0.8: he took nothing)
         why: 'old Hob stands between you and your boat, as he always has',
         enemies: [foe('hob', 107, 0, 6.5, face(107, 6.5, steps.at(12.5)))] },
@@ -285,18 +285,24 @@ const GULL_ROCK = (() => {
       ].map(JFshot) },
       cutscenes: [
         // 01: home, and smoke on the horizon. Then who has landed on the beach.
-        { id: 'gr-opening', at: 'start', shots: [
+        // (pass 283, Aleix's note 13) Every scene leaves you facing what comes next, its `goal` glowing (js/story-goal.js).
+        { id: 'gr-opening', at: 'start', then: { goal: [33, 1.2, -18] }, shots: [
           { time: 3.0, from: [5, 3.2, -2], to: [7, 3.6, -1], look: [470, 30, 10], lookTo: [470, 34, 10], line: 'Corvel is burning.' },
           { time: 3.0, from: [21, 3.4, -6], to: [23.5, 3, -7.5], look: [33, 1.2, -18], lookTo: [34, 1.2, -17], line: 'Oi! The Captain said grab everything that shines!' },
         ] },
         // 02: the lookout, from the top of the cliff path. Corvel in full view, and the Captain's ship burning off it.
-        { id: 'gr-lookout', trigger: [climb.at(5, -2.6), climb.at(6.8, -2.6), climb.at(6.8, 2.6), climb.at(5, 2.6)], shots: [
+        { id: 'gr-lookout', trigger: [climb.at(5, -2.6), climb.at(6.8, -2.6), climb.at(6.8, 2.6), climb.at(5, 2.6)], then: { goal: [93, 5.2, 32.4] }, shots: [
           { time: 2.8, from: [85, 7.5, 34], to: [88, 7.2, 33.5], look: [400, 8, -30], lookTo: [430, 12, -10], line: 'That\'s Captain Brann\'s ship.' },
         ] },
         // 03: old Hob, between you and your boat, as you come down the last steps.
-        { id: 'gr-hob', trigger: [steps.at(10, -2.6), steps.at(12.3, -2.6), steps.at(12.3, 2.6), steps.at(10, 2.6)], shots: [
+        { id: 'gr-hob', trigger: [steps.at(10, -2.6), steps.at(12.3, -2.6), steps.at(12.3, 2.6), steps.at(10, 2.6)], then: { goal: [107, 1.6, 6.5] }, shots: [
           { time: 2.8, from: [100.5, 2.8, 12.5], to: [102, 2.5, 10.5], look: [107, 2, 6.5], lookTo: [107, 2.2, 6.5], line: 'Off to fight Brann, kid? Get past old Hob first!' },
         ] },
+        // 04 (pass 283, Aleix's note 13: "after defeating a boss, the ship animation should pop up"): Hob down, your boat at
+        // the jetty, the camera turning to her lit helm; it glides down behind you on the jetty, facing her helm, her gangway ahead.
+        { id: 'gr-boat', at: 'end', then: { at: JF(157, -1.2), goal: JF3([151.2, 2.8, 4.8]) }, shots: [
+          { time: 3, from: [163, 4.6, -9], to: [161, 4.2, -8], look: [157, 1.6, 4], lookTo: [151.2, 1.8, 4.8] },
+        ].map(JFshot) },
       ],
     },
   };

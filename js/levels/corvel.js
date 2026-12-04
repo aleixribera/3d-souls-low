@@ -269,12 +269,12 @@ const CORVEL = (() => {
 
   // ---- Props: each a thing someone was doing ----
   const props = [
-    { kind: 'crates', x: 35, z: -42, yaw: 0.3 },   // your landing's own: the fishers' crates
+    { kind: 'crates', x: 27.6, z: -46.6, yaw: 0.3 },   // your landing's own: the fishers' crates (pass 283: off the line to the quay)
     // the fish quay: the crane's net of cargo on the jut, a cart, crates, the catch's rack
     { kind: 'crates', x: 57.6, z: -26.4, yaw: 0.2 }, { kind: 'cart', x: 47.6, z: -31, yaw: 1.3 }, { kind: 'crates', x: 53.4, z: -14, yaw: -0.4 },
-    { kind: 'rack', x: 46.6, z: -20.8, yaw: 1.4 }, { kind: 'heap', x: 50.4, z: -3.6, yaw: 0.2 },
+    { kind: 'rack', x: 43.6, z: -27.4, yaw: 1.45 }, { kind: 'heap', x: 50.4, z: -3.6, yaw: 0.2 },
     // (pass 270) the crane on the jut that swung the cargo ashore, its jib out over the water; nets drying, barrels
-    { kind: 'crane', x: 58.6, z: -23.6, yaw: E }, { kind: 'nets', x: 56.4, z: -13.4, yaw: 1.4 }, { kind: 'barrels', x: 44.8, z: -26, yaw: 0.4 },
+    { kind: 'crane', x: 58.6, z: -23.6, yaw: E }, { kind: 'nets', x: 45.7, z: -14.6, yaw: 1.4 },   // (pass 283) the rack and nets against the houses: down the quay's middle its way on shows { kind: 'barrels', x: 44.8, z: -26, yaw: 0.4 },
     // the market: four stalls round it, never in a row, a well off-centre, crates by the water, a palm
     { kind: 'awningStall', x: 63.4, z: 8.6, yaw: 2.2, color: 0 }, { kind: 'awningStall', x: 74, z: 20.6, yaw: Math.PI + 0.25, color: 1 },
     { kind: 'awningStall', x: 85.6, z: 4.4, yaw: -0.15, color: 2 },
@@ -298,7 +298,7 @@ const CORVEL = (() => {
     // the lane: crates against a wall, a barricade the townsfolk failed to hold
     { kind: 'crates', x: 70, z: 76.6, yaw: 0.2 }, { kind: 'heap', x: 84.4, z: 76.4, yaw: 1.4 },
     // the church square: the cart taking the church's plate by its door, the well robbed, a stall, a gibbet, palms
-    { kind: 'cart', x: 86, z: 110.2, yaw: -0.2 }, { kind: 'well', x: 73, z: 104 }, { kind: 'stall', x: 92.6, z: 99, yaw: -1.9 },
+    { kind: 'cart', x: 86, z: 110.2, yaw: -0.2 }, { kind: 'well', x: 73, z: 104 }, { kind: 'awningStall', x: 92.6, z: 99, yaw: -1.9, color: 2 },   // (pass 283) a low stall: a tall one hid the street out
     { kind: 'gibbet', x: 69, z: 108.6, yaw: 0.5 }, { kind: 'palm', x: 95.8, z: 106.8 }, { kind: 'palm', x: 67.2, z: 99.2 },
     // (pass 264, judges) mid-square, the stall they smashed for the church's candlesticks and the plate they dropped
     { kind: 'brokenStall', x: 82.4, z: 102.4, yaw: 0.5 }, { kind: 'heap', x: 79.4, z: 105.4, yaw: 1.1 },
@@ -306,7 +306,7 @@ const CORVEL = (() => {
     { kind: 'crates', x: 114, z: 92.4, yaw: 0.3 },
     // the loot yard: carts loaded with silver, chests, nets
     { kind: 'cart', x: 131, z: 82, yaw: -0.4 }, { kind: 'cart', x: 141.4, z: 94, yaw: 0.6 }, { kind: 'crates', x: 145.6, z: 85.4, yaw: 0.2 },
-    { kind: 'crates', x: 127, z: 96.6, yaw: -0.3 }, { kind: 'rack', x: 122.6, z: 91, yaw: 1.2 },
+    { kind: 'crates', x: 127, z: 96.6, yaw: -0.3 }, { kind: 'rack', x: 147.4, z: 88.8, yaw: 1.5 },   // (pass 283) against the yard's east side: at its way in it hid the cliff road
     { kind: 'crates', x: 134.8, z: 90.4, yaw: 0.8 }, { kind: 'heap', x: 137.8, z: 87.2, yaw: -0.4 },   // the silver sorted mid-yard (pass 264)
     // (pass 270, judges: "bare floor") the town's plate and silver heaped for the carts, barrels of its wine
     { kind: 'loot', x: 136.4, z: 94, yaw: 0.3 }, { kind: 'loot', x: 128.4, z: 86.4, yaw: -0.5 }, { kind: 'barrels', x: 146.4, z: 92.2, yaw: 0.2 },
@@ -382,7 +382,7 @@ const CORVEL = (() => {
   const BRANN_SHIP = [259.5, 1.6, 44], BRANN = [235, 3, 50], BRANN_YAW = Math.atan2(219 - 235, 60 - 50);
   const turned = ({ from, to, look, lookTo, move, ...o }) => ({ ...o, from: WF3(from), to: WF3(to), look: WF3(look), ...(lookTo ? { lookTo: WF3(lookTo) } : {}),
     ...(move ? { move: { ...move, from: WF3(move.from), to: WF3(move.to), yaw: WFy(move.yaw) } } : {}) });
-  const across = (p, a, w, o = {}) => ({ x: p[0], z: p[1], along: r3(a + E), width: w, ...o });   // a gate square across a way at angle a
+  const across = (p, a, w, o = {}) => ({ x: p[0], z: p[1], along: r3(a + E), width: w, ...o });   // a way's mouth, square across it at angle a
   return {
     id: 'corvel', layout: 'rooms', alert: true, cull: true, wakeZones: true,
     turns: { at: 1, fighters: 3 },   // (pass 273, Aleix's note 7) the first islands: one attack turn at a time, three foes in the fight at most (CONFIG.turns)
@@ -391,52 +391,54 @@ const CORVEL = (() => {
     help: 'Two places save: past the alley, and at the top of the harbour stair. Kick the barrels; watch the fires.',
     wallHeight: 6, gateHeight: 3.2, gateThickness: 0.5,
     atmosphere, townLook, rooms, ramps, blocks, houses, props, harbour,
-    start: { x: 33, z: -48, yaw: r3(face(33, -48, [46, -36])) },
+    start: { x: 43.5, z: -47, yaw: r3(face(43.5, -47, [52.2, -7])) },   // (pass 283) where the quay's whole length, and its way on, is in view
     bonfires: [],
     // Each foe at what it is looting or burning, facing it (pass 234): the player walks in on them at it. Each arena's
     // camera fitted to it (`view`, pass 264): pulled back over the market, the church square and his wharf, in close in the
     // alley and the cutting. Only the alley
     // and the cutting carry a checkpoint (pass 264): a death elsewhere sends you back to the last one, the zones won since
     // standing open with their fighters back at their posts.
+    // (pass 283, Aleix's note 13: "why is everything locked behind a gate ... the enemies are the roadblocks") No zone has a
+    // gate: each one's `way` is the street out of it, lit by a pair of fire bowls (docs/story/way-finding.md).
     // Each zone's `might` (pass 272, Aleix: "one smooth climb" to the Captain) shapes the climb, its group's damage a share of
     // CONFIG.storyRun.foes: `CLIMB=1 LEVEL=gull-rock,corvel node tools/story-curve.cjs 16` has a new player lose 16% of a bar
     // at the quay rising to about 35% by the cutting, and 53% to him.
     gated: [
-      { id: 'cv-quay', might: { damage: 0.45 }, trigger: QUAY, gate: { x: 52.2, z: -7, along: 'x', width: 14.4, style: 'barricade' },
+      { id: 'cv-quay', might: { damage: 0.45 }, trigger: QUAY, way: { x: 53, z: -6, along: 'x', width: 11 },
         why: 'Torchboys loot the fish quay: the crane\'s cargo, a cart, a crate',
         enemies: [by(T, 0, [57.6, -26.4], [53, -27]), by(T, 0, [47.6, -31], [50, -28], 3.8), by(T, 0, [53.4, -14], [51, -16])] },
-      { id: 'cv-market', might: { damage: 0.75 }, view: { distance: 1.2 }, trigger: MARKET, gate: { x: 79, z: 27.4, along: 'x', width: 5.6, style: 'barricade' },
+      { id: 'cv-market', might: { damage: 0.75 }, view: { distance: 1.2 }, trigger: MARKET, way: { x: 79, z: 27.4, along: 'x', width: 5.6 },
         why: 'one Torchboy at each stall; the east end they torch burns down',
         enemies: [by(T, 0, [63.4, 8.6], [66, 6], 3.6), by(T, 0, [74, 20.6], [74, 17]), by(T, 0, [85.6, 4.4], [84, 8]), by(T, 0, [89.8, 16], [86, 14])] },
-      { id: 'cv-rope', might: { damage: 1.1 }, trigger: ROPE, gate: { x: 36.5, z: 49, along: 'x', width: 7.4, style: 'barricade' },
+      { id: 'cv-rope', might: { damage: 1.1 }, trigger: ROPE, way: { x: 35.5, z: 44.1, along: 0.45, width: 6.4 },   // (pass 283) at the alley's mouth, seen down the rope walk
         why: 'Torchboys strip the rope-chandler\'s cart and rack; a Rat dropped off the balcony',
         enemies: [by(T, 4, [47, 40.4], [47, 37]), by(T, 4, [72, 40.8], [72, 37]), at(RAT, 61.4, 4, 39.6, [60, 46])] },
-      { id: 'cv-ambush', might: { damage: 0.7 }, view: { distance: 0.85 }, trigger: ALLEY, gate: { ...across(stairAlley.at(1.6), stairAlley.a, 5.6), style: 'barricade' },
+      { id: 'cv-ambush', might: { damage: 0.7 }, view: { distance: 0.85 }, trigger: ALLEY, way: across(stairAlley.at(1.6), stairAlley.a, 5.6),
         checkpoint: { x: stairAlley.at(3)[0], z: stairAlley.at(3)[1], yaw: r3(yawOf(stairAlley.a)) },
         why: 'two Torchboys bar the alley; the Brute bursts from the cooper\'s yard behind',
         // (pass 274, Aleix's note 9) the Brute is `hidden`: he waits in his yard until he and the player see each other
         // through its gap, so the zone waking never sends him through a wall
         enemies: [foe(T, 36, 4, 53, S), foe(T, 37, 4, 57.2, S - 0.3), { ...at(B, 24, 4, 55.4, [36, 53]), hidden: true }] },
-      { id: 'cv-well', might: { damage: 0.6 }, trigger: WELL, gate: { x: 55, z: 77.8, along: 'z', width: 9.6, style: 'barricade' },
+      { id: 'cv-well', might: { damage: 0.6 }, trigger: WELL, way: { x: 51.5, z: 78, along: 1.21, width: 7.6 },   // (pass 283) at the lane's mouth, not round its corner
         why: 'at the well\'s bucket, a smashed stall, the washing; a Rat on the steps',
         enemies: [by(T, 8, [35.6, 89.4], [38, 86.4]), by(T, 8, [33.4, 80.6], [36, 79]), by(T, 8, [48.6, 83.4], [45.6, 82.4]), at(RAT, 47.4, 8, 79, [40.5, 74])] },
       // (pass 250's idea, on its own ground) The square over the town: the church's plate going onto a cart, its well
       // robbed, a stall smashed; the Brute in the open between the two stair heads, facing down them.
-      { id: 'cv-church', might: { damage: 0.45 }, view: { distance: 1.2 }, trigger: CHURCH, gate: { x: 103.4, z: 98.1, along: 'z', width: 11.4, style: 'barricade' },
+      { id: 'cv-church', might: { damage: 0.45 }, view: { distance: 1.2 }, trigger: CHURCH, way: { x: 99.5, z: 100.5, along: 1.25, width: 8.4 },   // (pass 283) at the street's mouth
         why: 'the church robbed: its plate on a cart, its well, a stall; the Brute holds the stair heads',
         enemies: [by(T, 12, [86, 110.2], [84, 106]), by(T, 12, [73, 104], [76, 101]), by(T, 12, [92.6, 99], [89, 99.5]), { ...foe(B, 77.4, 12, 95.6, S - 0.5), hidden: true }] },   // (pass 274) never woken through a wall
-      { id: 'cv-loot', might: { damage: 1.05 }, view: { distance: 1.1 }, trigger: LOOT, gate: { ...across(roadA.at(9.5), roadA.a, 8.4), style: 'barricade' },
+      { id: 'cv-loot', might: { damage: 1.05 }, view: { distance: 1.1 }, trigger: LOOT, way: across(roadA.at(1.5), roadA.a, 8.4),   // (pass 283) at the cliff road's head
         why: 'his crew loading the town\'s silver on carts for his ship',
         enemies: [by(T, 12, [131, 82], [133, 85]), by(T, 12, [141.4, 94], [138, 91], 3.8), by(T, 12, [145.6, 85.4], [142, 86])] },
       // (pass 252) The ambush on the way down: his rearguard crouched behind the cargo at the lips of both outcrops springs
       // down round you as you come into the bend, each onto its own spot of the road (`drop`), from both sides at once; the
-      // Rat stays up top and slings. Its barricade holds the stair head. Its floor is the road's (the fighters start above).
-      { id: 'cv-cutting', might: { damage: 1.1 }, view: { distance: 0.9 }, trigger: cutting, floor: 12, gate: { ...across(roadB.at(15.6), roadB.a, 8.4), style: 'barricade' },
+      // Rat stays up top and slings. Its way on is the stair head. Its floor is the road's (the fighters start above).
+      { id: 'cv-cutting', might: { damage: 1.1 }, view: { distance: 0.9 }, trigger: cutting, floor: 12, way: across(roadB.at(15.6), roadB.a, 8.4),
         checkpoint: { x: roadB.at(12)[0], z: roadB.at(12)[1], yaw: r3(yawOf(roadB.a)) },
         why: 'his rearguard crouched behind cargo on both rocks over the bend',
         enemies: [{ ...at(T, 147.6, CUT_E_Y, 57.2, roadB.at(1)), behavior: 'ambush', drop: roadB.at(1, 1.5) }, { ...at(T, 147.8, CUT_E_Y, 53.4, roadB.at(4)), behavior: 'ambush', drop: roadB.at(4.5, 2) },
           { ...at(T, 129.8, CUT_W_Y, 46.6, roadB.at(6)), behavior: 'ambush', drop: roadB.at(6, -1.8) }] },
-      { id: 'cv-captain', might: { damage: 0.7, pace: 1.6, health: 1.2, rest: 0.55, chain: 0.85, fires: false }, view: { distance: 1.25 }, trigger: hull([...WFpoly(QUAY_W), ...WFpoly(WHARF), ...WFpoly(PIER)]), gate: { x: WF(222, 65.5)[0], z: WF(222, 65.5)[1], along: WA, width: 4 },
+      { id: 'cv-captain', might: { damage: 0.7, pace: 1.6, health: 1.2, rest: 0.55, chain: 0.85, fires: false }, view: { distance: 1.25 }, trigger: hull([...WFpoly(QUAY_W), ...WFpoly(WHARF), ...WFpoly(PIER)]), way: { x: WF(222, 65.5)[0], z: WF(222, 65.5)[1], along: WA, width: 4 },
         why: 'his ship burns, so he stands between you and yours',
         // His Story might (pass 272, Aleix: "4-5 hits", "too much health", "attacks WAAAAY too frequently", "remove the fire";
         // his def is Boss Rush's too, so these are Story's alone): 0.7 of his blows' damage (about a fifth of a full bar each, 4
@@ -445,7 +447,7 @@ const CORVEL = (() => {
         // floor; pace 1.6 also quickens his recoveries and steps (his wind-ups 4% shorter than at 1.35). A new player beats him in 1.0 tries (16/16, was 2.0), losing 53% of a bar (tools/story-curve.cjs CLIMB=1).
         enemies: [foe('pillagerCaptain', WF(BRANN[0], BRANN[2])[0], 3, WF(BRANN[0], BRANN[2])[1], WFy(BRANN_YAW))] },
     ],
-    // Optional: a lookout never holds a barricade shut. They wake with their zone's fight.
+    // Optional: a lookout is no zone's member. They wake with their zone's fight.
     dispersed: [
       { behavior: 'sentry', enemy: RAT, x: 96.6, y: 5, z: 23.6, yaw: r3(face(96.6, 23.6, [80, 10])), zone: 'cv-market' },   // the harbourmaster's roof
       { behavior: 'sentry', enemy: RAT, x: 60, y: 8, z: 46.2, yaw: S, zone: 'cv-rope' },                                    // the balcony over the rope walk
@@ -492,7 +494,9 @@ const CORVEL = (() => {
       cutscenes: [
         // 01: he sees you. His ship burning in the bay's mouth; then across the bay to the slip where you land.
         // (pass 252) He is on his own burning ship, at her rail: he leaps for the wharf only when you get there.
-        { id: 'cv-opening', at: 'start', cast: 'cv-captain', shots: [
+        // (pass 283, Aleix's note 13) Every scene leaves you facing what comes next, its `goal` glowing (js/story-goal.js):
+        // here the Torchboys looting the quay.
+        { id: 'cv-opening', at: 'start', cast: 'cv-captain', then: { goal: [50, 1.2, -30] }, shots: [
           ...[{ time: 2.6, from: [292, 9, 12], to: [288, 8, 18], look: [262, 4, 42], lookTo: [258, 4, 44] },
             { time: 3.2, from: [251, 4.4, 47.5], to: [252.2, 4, 47], look: [259.5, 4.2, 44], lookTo: [259.5, 4.5, 44], line: 'Everything that shines is mine!',
               move: { from: BRANN_SHIP, to: BRANN_SHIP, yaw: -E } }].map(turned),
@@ -501,18 +505,18 @@ const CORVEL = (() => {
         // 04: the ambush. The alley bends; the cooper's yard behind it is the Brute's. (pass 274, Aleix: "blocked by walls, and
         // activates through walls") It plays where the alley opens on the yard, from a camera in the alley looking through
         // the gap at him, so he is seen in the open; he comes only from there (his `hidden`), and you are left facing the gap.
-        { id: 'cv-ambush', trigger: AMBUSH_CUE, then: { at: [36, 57.4], yaw: r3(Math.atan2(24 - 36, 55.4 - 57.4)) }, shots: [
+        { id: 'cv-ambush', trigger: AMBUSH_CUE, then: { at: [36, 57.4], yaw: r3(Math.atan2(24 - 36, 55.4 - 57.4)), goal: [24, 5.4, 55.4] }, shots: [
           { time: 3, from: [38.6, 7.4, 55.4], to: [37.8, 7, 55.7], look: [24, 5.4, 55.4], lookTo: [25, 5.6, 55.4], line: 'Brute! Leave some for us!' },
         ] },
         // 06b: the cutting (pass 252). Round the bend the road runs between two outcrops; something moves on top of them.
-        { id: 'cv-cutting', trigger: cuttingCue, shots: [
+        { id: 'cv-cutting', trigger: cuttingCue, then: { goal: [roadB.at(6)[0], 13.2, roadB.at(6)[1]] }, shots: [
           { time: 2.4, from: [...roadA.at(17.5, 1), 14.4], to: [...roadA.at(19, 0.6), 14.2], look: [...roadB.at(6, 0), 14.8], lookTo: [...roadB.at(7, 0), 15.2],
             line: 'Up, lads! Nobody bothers the Captain!' },
         ].map(({ from, to, look, lookTo, ...o }) => ({ ...o, from: [from[0], from[2], from[1]], to: [to[0], to[2], to[1]], look: [look[0], look[2], look[1]], lookTo: [lookTo[0], lookTo[2], lookTo[1]] })) },
         // 07: his entrance (pass 252). From the wharf: him at his burning ship's rail, looking your way; he leaps the water
         // in one bound and lands on the planks in a crouch; he stands up, the bill toward your ship. Each camera out over the
         // open planking or the water. It ends with you off the stair's foot, facing him.
-        { id: 'cv-captain', trigger: landing, cast: 'cv-captain', then: { at: WF(224, 57), yaw: WFy(Math.atan2(BRANN[0] - 224, BRANN[2] - 57)) }, shots: [
+        { id: 'cv-captain', trigger: landing, cast: 'cv-captain', then: { at: WF(224, 57), yaw: WFy(Math.atan2(BRANN[0] - 224, BRANN[2] - 57)), goal: WF3([BRANN[0], 4.6, BRANN[2]]) }, shots: [
           { time: 2.2, from: [240, 6.8, 46.5], to: [242, 6.4, 46], look: [259.5, 3.6, 44], lookTo: [259.5, 3.9, 44], line: 'Ha! A ship that floats!',
             move: { from: BRANN_SHIP, to: BRANN_SHIP, yaw: -E } },
           { time: 1.5, from: [238, 7, 33.5], to: [237, 6.6, 35], look: [252, 9.5, 45.5], lookTo: [238, 6, 49.5],
@@ -523,9 +527,13 @@ const CORVEL = (() => {
             move: { from: BRANN, to: BRANN, yaw: BRANN_YAW } },
         ].map(turned) },
         // 09: the one who was watching. At the foot of the harbour stair when he falls; Corvel's star is hers now.
-        { id: 'cv-gemini', at: 'end', figures: [{ enemy: 'vesper', at: WF3([212, 3, 62]), yaw: WFy(E) }], shots: [
+        // (pass 283, Aleix's note 13: "after defeating a boss, the ship animation should pop up") Then your ship, the
+        // camera turning from her up to her helm, lit; it glides down behind you by the gangway's foot, facing her helm.
+        { id: 'cv-gemini', at: 'end', figures: [{ enemy: 'vesper', at: WF3([212, 3, 62]), yaw: WFy(E) }],
+          then: { at: WF(222, 58), goal: WF3([214.2, 5.8, 69]) }, shots: [
           { time: 2.4, from: [222, 5, 57], to: [219.5, 4.8, 58.5], look: [212, 5, 62], lookTo: [212, 5.2, 62], line: 'One down. Twelve to go, and then me.' },
           { time: 2.4, from: [215.5, 4.6, 60.4], to: [214.8, 4.7, 60.9], look: [212, 5.4, 62], line: 'I\'ll keep this one warm.' },
+          { time: 3, from: [229, 7.4, 55.5], to: [226.5, 7, 56.5], look: [224, 5, 69], lookTo: [215, 4.6, 69] },
         ].map(({ from, to, look, lookTo, ...o }) => ({ ...o, from: WF3(from), to: WF3(to), look: WF3(look), ...(lookTo ? { lookTo: WF3(lookTo) } : {}) })) },
       ],
     },

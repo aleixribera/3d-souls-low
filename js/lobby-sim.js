@@ -50,7 +50,7 @@ globalThis.host = (() => {
     if (L.layout === 'arena') return { gates: [], traps: [] };
     if (L.layout !== 'rooms') return { gates: L.gated.map(g => ({ id: g.id, x: g.gateX })), traps: [] };
     const T = terrainFor(L), gh = L.gateHeight;
-    const gates = [...L.gated, ...(L.shortcuts || []), ...(L.sealed || [])].map(z => {
+    const gates = gatedEntries(L).map(z => {
       const g = z.gate, y = T.floorY(g.x, g.z, g.y), th = g.style === 'barricade' ? CONFIG.rooms.barricade.depth : L.gateThickness;
       const box = gateBox(g, y, gh, th);
       return { id: z.id, x: g.x, z: g.z, y, box, opensFrom: z.opensFrom };
@@ -277,7 +277,7 @@ globalThis.host = (() => {
     checkpoint = { ...s, y: world.floorY(s.x, s.z, s.y) };
     // A level's zones as Game.reset builds them; every zone's fighters stand at their posts from the start.
     Game.zones = kind !== 'level' ? [] : (level.gated || []).map(g => ({ ...g, members: g.enemies || [{ enemy: g.enemy, spawn: g.spawn }],
-      spawned: false, actors: [], gate: world.gates.find(w => w.id === g.id) }));
+      spawned: false, actors: [], gate: zoneGateOf(world.gates, g) }));
     Game.enemies = Game.makeEnemies();
     for (const z of Game.zones) Game.spawnZone(z);
     reached = kept ? kept.checkpoint : null;
@@ -708,7 +708,7 @@ globalThis.host = (() => {
   // The fight is won once every enemy is down: its numbers are kept from then on, and the embers go.
   function progress(dt) {
     if (Game.kind === 'level') levelStep();
-    Game.complete = Game.kind === 'level' ? Game.zones.length > 0 && Game.zones.every(z => z.gate.open) : Game.enemies.every(e => !e.alive());
+    Game.complete = Game.kind === 'level' ? levelWon(Game.level, Game.zones) : Game.enemies.every(e => !e.alive());
     completedFor = Game.complete ? completedFor + dt : 0;
     if (Game.complete && !closed) { closed = true; killer = lastHit; embers.clear(); }
   }
@@ -866,7 +866,7 @@ globalThis.host = (() => {
       ...(world && world.kit ? { kit: arenaKit.state(world) } : null),   // the arena kit's clock (js/arena-kit.js)
       embers: [...embers].map(([id, m]) => ({ id, x: m.x, y: m.y, z: m.z, t: Math.min(1, m.t / CONFIG.revive.time), by: m.by })),
       // A Story level (PLAN S7): which gates stand open, and where the fallen come back.
-      ...(Game.kind === 'level' ? { gates: world.gates.map(g => ({ id: g.id, open: g.open })), checkpoint: { ...checkpoint }, reached } : null) };
+      ...(Game.kind === 'level' ? { gates: [...world.gates, ...Game.zones.filter(z => z.gate.none).map(z => z.gate)].map(g => ({ id: g.id, open: g.open })), checkpoint: { ...checkpoint }, reached } : null) };
     return result;
   }
   // Clients report contacts against their displayed world. Resolve values from

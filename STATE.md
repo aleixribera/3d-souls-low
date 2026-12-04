@@ -4,16 +4,16 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
 - Story track: S1-S3, S7 met; S4 under way (Gull Rock, then Corvel).
-- S4 done: island sketched, draft playable; Brann on an open wharf, foes with a `why` (234); floors burn (237);
-  kit any angle (241); Brann's giant model (243, v7.267.0);
-  the young pirate (246), re-cut (253), to scale, lid to the foe (259, v7.282.0); crew re-sculpted (248, v7.273.0);
-  Rat's sling; story curve in band (256); entrance, ambush, sail (252, 3/3, v7.275.0); old Story off,
-  full play keys+touch (262, v7.280.0); darker (263, v7.281.0; 276: Corvel exp. 0.6, HUD 2-3:1, `brightness-check`); foes harder, 4 heals (266, v7.283.0)
+- S4 done: island, wharf, `why`s (234); floors burn (237); Brann (243); the pirate (246-259); crew (248); Rat's sling;
+  curve (256); entrance, ambush, sail (252); full play (262); darker (263; 276: Corvel exp. 0.6, `brightness-check`);
+  foes harder, 4 heals (266, v7.283.0)
 - Corvel pass 2 (270, v7.289.0): shops, uneven well square, stall fights, quay+pier; judges met; clip rest: BACKLOG.
 - Aleix's play notes (`docs/story/aleix-play-2026-12-04.md`): 1-6 met (272, v7.291.0; story-curve `CLIMB=1`);
   9, 16, 19 met (274, v7.292.0); 7-8 met (273, v7.293.0: turns, Tab round the screen, edge marks; judges 3/3);
   17 met (279, v7.294.0: level 0 `practise`, Hob `onlyFinisher`; bot learns all 9 fight cards, fresh reader 8/8).
 - Note 1 climb back in check with turns (281, v7.295.0): market and Gull Rock pairs harder; `CLIMB=1` and `MASH=1` ok.
+- Notes 12-13 part (283): no gates, ways lit, scenes glide back to the goal's glow, ship scene after each boss
+  (`tests/way-finding.cjs`); open: reader 7/13, the squares (`docs/story/way-finding.md`).
 - S4 left: notes 10-15, 18; Gull Rock dune, landing (BACKLOG); judges; popup. Glitch sweep met (268, v7.288.0).
 - S4b: Brann re-skinned (231, 3/3). Bell Warden monk cut (239, `wip/pass-239`, BACKLOG); bronze warden stays.
   Antlered Hunger (257, v7.278.0, 3/3). Big Bertil (261, v7.284.0; boss bar on a plate). King's Blade (269,

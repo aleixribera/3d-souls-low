@@ -1695,7 +1695,7 @@ function registerVisualListeners() {
   events.on('enemyDeath', d => { if (!d.enemy.training) visuals.blood({ x: d.enemy.x, y: d.enemy.y + 0.2, z: d.enemy.z }, VIS.blood.deathSize, false); });
   events.on('playerDeath', d => visuals.blood(chest(d.player), VIS.blood.deathSize));
   events.on('rest', d => visuals.flare(d.bonfire));
-  events.on('gateOpened', d => visuals.gateDust(d.gate));
+  events.on('gateOpened', d => d.gate.none || visuals.gateDust(d.gate));   // a zone with no gate (pass 283): no dust
   // A boss's grip (pass 72): the hand closing, each struggle, and the letting go; embers burn off you while it holds you.
   events.on('seized', d => spawnBurst(chest(d.body), VIS.grip.seize));
   events.on('struggle', d => spawnBurst(chest(d.body), VIS.grip.struggle));

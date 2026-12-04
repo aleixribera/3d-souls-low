@@ -62,7 +62,7 @@
     const cps = L().gated.filter(g => g.checkpoint).map(g => g.id);
     expect.ok(Game.zones.length === 9 && cps.join() === 'cv-ambush,cv-cutting', `nine fights, two checkpoints: mid-level and right before him (${cps.join(', ')})`);
     sim.until(() => !storyCutscene.active, 10);
-    expect.ok(Math.hypot(Game.player.x - 33, Game.player.z + 48) < 3 && Game.player.y < 0.5, 'control back at the slip where you land');
+    expect.ok(Math.hypot(Game.player.x - L().start.x, Game.player.z - L().start.z) < 3 && Game.player.y < 0.5, 'control back at the slip where you land');
     const shape = r => JSON.stringify(r.outline || r.rect);
     expect.ok(!L().rooms.some(r => LEVEL_3.rooms.some(o => shape(o) === shape(r))) && !L().houses.some(h => LEVEL_3.houses.some(o => o.rect.join() === h.rect.join())),
       'none of the Burning Town\'s rooms or houses (Aleix: "just a reskin of the other level")');
@@ -203,8 +203,10 @@
     win('cv-captain');
     expect.ok(sim.until(() => storyCutscene.active, R.resultDelay + 1) >= 0 && storyCutscene.id === 'cv-gemini', 'when he falls, Gemini\'s scene plays');
     expect.ok(Game.enemies.some(e => e.def.id === 'vesper' && e.figure), 'and she stands in the gate');
-    sim.until(() => !storyCutscene.active, 8);
+    sim.until(() => !storyCutscene.active, 12);
     expect.ok(!Game.enemies.some(e => e.figure), 'gone when it ends');
+    const end = L().story.cutscenes.find(c => c.id === 'cv-gemini').then, P = Game.player;
+    expect.ok(Math.hypot(P.x - end.at[0], P.z - end.at[1]) < 0.3 && storyGoal.shown, `(pass 283) it leaves you at the gangway's foot, its glow lit (${P.x.toFixed(1)}, ${P.z.toFixed(1)})`);
     expect.ok(sim.until(() => storyResult.open, 2) >= 0, 'then the result');
     document.querySelector('#storyResult .ui-primary').click();
     // Across the wharf, up the gangway: the ship's deck is walkable all the way to her helm.
