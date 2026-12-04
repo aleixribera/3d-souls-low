@@ -139,6 +139,7 @@ function validateData({ visual = true } = {}) {
     need(typeof s.title === 'string' && s.title.trim() && typeof s.text === 'function', `Lesson ${id}: needs a title and text().`);
     need(typeof s.on === 'function' || typeof s.check === 'function', `Lesson ${id}: missing completion rule.`);
     need(!('fight' in s) || typeof s.fight === 'boolean', `Lesson ${id}: fight must be true or false.`);
+    need(!('ready' in s) || typeof s.ready === 'function', `Lesson ${id}: ready must be a function of the game.`);   // pass 279
     need(Array.isArray(s.keys) && s.keys.length > 0 && s.keys.every(k => k === 'move' || k === 'camera' || typeof ACTIONS === 'undefined' || (typeof k === 'string' ? k in ACTIONS
       : !!k && k.action in ACTIONS && typeof k.key === 'string' && ACTIONS[k.action].includes(k.key))), `Lesson ${id}: keys must name actions (or { action, key } with a key bound to it).`);   // the server has no ACTIONS
   }
@@ -850,6 +851,7 @@ function validateData({ visual = true } = {}) {
       ['crouch', 'lean', 'kneel'].includes(k) ? num(v) && Math.abs(v) <= 1.5 : Array.isArray(v) && v.length === 3 && v.every(x => num(x) && Math.abs(x) <= 4)),
       `Enemy "${d.id}": brokenPose is a key pose (bone: [x, y, z] rad; crouch, lean, kneel numbers).`);
     if ('rooted' in d) need(typeof d.rooted === 'boolean', `Enemy "${d.id}": rooted must be true or false.`);   // pass 50 (the Kindling Tree)
+    if ('onlyFinisher' in d) need(d.onlyFinisher === true, `Enemy "${d.id}": onlyFinisher (only the Finishing Blow empties its bar) is true or left out.`);   // pass 279
     // PLAN S4 (the Pillager Captain's crew, js/enemy.js catchFire, flees, trampleKin; js/data/corvel-crew.js).
     if ('panic' in d) { const P = d.panic, T = P && P.trail, G = CONFIG.groundFire;
       need(P && num(P.after) && P.after >= 0 && P.after < 1 && num(P.time) && P.time > 0 && P.time <= 8 && num(P.speed) && P.speed > 0 && P.speed <= 12
@@ -1400,6 +1402,7 @@ function validateZoneMight(g, tag, need) {
 }
 function validateLessons(L, where, need) {
   need(Array.isArray(L.lessons) && L.lessons.length > 0, `${where}: lessons must be a non-empty list.`);
+  if ('practise' in L) need(L.practise === true, `${where}: practise (every card stays until done once) is true or left out.`);   // pass 279
   if (!Array.isArray(L.lessons)) return;
   const seen = new Set();
   for (const e of L.lessons) {

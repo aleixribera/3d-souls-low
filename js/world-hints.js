@@ -16,7 +16,8 @@ const worldHints = (() => {
   // kind: what it teaches, the action whose key it shows, the word under it.
   // A number key's kind is its key (ABILITY_KEYS); its word is the held ability's name.
   const KINDS = { attack: { action: 'light', word: 'Attack' }, deflect: { action: 'block', word: 'Deflect' }, dodge: { action: 'roll', word: 'Dash' },
-    finisher: { action: 'heavy', word: 'Finisher' }, dashAttack: { action: 'light', word: 'Dash attack' }, jumpAttack: { action: 'light', word: 'Jump attack' },
+    finisher: { action: 'heavy', word: 'Heavy' },   // (pass 279: 'Finisher' read as the Finishing Blow, another key)
+    dashAttack: { action: 'light', word: 'Dash attack' }, jumpAttack: { action: 'light', word: 'Jump attack' },
     counter: { action: 'light', word: 'Counter' } };
   ABILITY_KEYS.forEach((key, i) => { KINDS[key] = { action: ABILITY_ACTIONS[i], word: '' }; });
   const done = Object.fromEntries(Object.keys(KINDS).map(k => [k, 0]));
@@ -84,6 +85,9 @@ const worldHints = (() => {
     const p = game.player, C = H();
     if (!p || !p.alive() || game.mode !== 'play' || game.loading > 0 || game.kind === 'bossBattle' || p.state === PS.EXECUTE || p.state === PS.HELD
       || settings.lessons === false || (typeof hud !== 'undefined' && hud.helpOpen()) || (game.level && game.level.sparring)) return false;   // the sparring card teaches there
+    // Level 0 (`practise`, pass 279, Aleix's note 17): one teacher at a time, so no hint while a lesson card is up (a
+    // newcomer read "J Counter" over the BLOCK card as a second lesson).
+    if (game.level && game.level.practise && typeof lessons !== 'undefined' && lessons.card) return false;
     let bestD = Infinity; pickE = pickKind = null;
     // The counter (pass 95): the first window of a fight shows its key by the blade, over every other hint.
     if (counterHint && p.riposte > 0 && !learned('counter')) { pickE = p; pickKind = 'counter'; pickWord = KINDS.counter.word; return true; }

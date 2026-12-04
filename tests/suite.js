@@ -5881,6 +5881,37 @@
     trainingAt(null, 'the-tower'); Game.render(1, STEP);
     expect.ok(!arrow.visible, 'nor other levels');
   }));
+  // Pass 279 (Aleix's note 17, 2026-12-04: the tutorial "doesn't teach the player what it needs to know for the later
+  // game ... Avoid information overload"): level 0 teaches only Corvel's moves, and a card stays until done once.
+  test('Lessons: level 0 teaches what Corvel needs, each card kept until done once; only the Finishing Blow fells Hob', withLessons(() => {
+    expect.ok(lessonsIn('gull-rock').join() === 'move,light,roll,lock,block,flask,switch,parry,dodge,heavy,counter,finisher',
+      `the course, nothing more: ${lessonsIn('gull-rock')}`);
+    trainingAt(null, 'gull-rock'); sim.clearEnemies(); sturdy(Game.player); sim.step(2);
+    expect.ok(card() === 'move', `MOVE first (${card()})`);
+    sim.seconds(CONFIG.lessons.show + CONFIG.lessons.gap + 0.3);
+    expect.ok(card() === 'move' && !A.lessons.learned('move'), `left undone, MOVE comes back (${card()})`);
+    const wasHints = localStorage.getItem(CONFIG.hints.storageKey);
+    try {
+      A.worldHints.forget(); sim.spawn('torchboy', Game.player.x + 2.4, Game.player.z); Game.render(1, STEP);
+      expect.ok(card() === 'move' && !A.worldHints.shown, 'one teacher at a time: no world hint while a card is up');
+    } finally { if (wasHints === null) localStorage.removeItem(CONFIG.hints.storageKey); else localStorage.setItem(CONFIG.hints.storageKey, wasHints); A.worldHints.reload(); sim.clearEnemies(); }
+    localStorage.setItem(CONFIG.lessons.storageKey, JSON.stringify(['move', 'light', 'roll', 'lock', 'block', 'flask'])); A.lessons.load();
+    const p = Game.player, foe = () => sim.spawn('torchboy', p.x + 3, p.z);
+    let e = foe(); A.lessons.show('parry'); sim.step(2);
+    e.hp = 0; e.die(); sim.seconds(CONFIG.lessons.calm + 0.5);
+    expect.ok(card() !== 'parry' && A.lessons.queue.includes('parry'), `its fight over undone, DEFLECT waits for the next (${card()}; ${A.lessons.queue})`);
+    e = foe(); sim.until(() => card() === 'parry', CONFIG.lessons.show * 2);
+    expect.ok(card() === 'parry', `and shows in it (${card()})`);
+    e.hp = 0; e.die();
+    A.lessons.show('switch'); sim.step(2);
+    expect.ok(card() !== 'switch', `SWITCH TARGET waits for two foes to switch between (${card()})`);
+    sim.clearEnemies();
+    const hob = sim.spawn('hob', p.x + 2.4, p.z);
+    for (let i = 0; i < 3; i++) hob.takeHit({ damage: 99999, poise: 0, knock: 0, attackId: 'heavy' }, p);
+    expect.ok(hob.alive() && hob.hp === 1, `blows leave Hob standing at 1 (${hob.hp}, ${hob.state})`);
+    finisher.start(p, hob); sim.until(() => p.state !== PS.EXECUTE, 4);
+    expect.ok(!hob.alive(), 'the Finishing Blow fells him');
+  }));
 
   // ---- Button hints in the world (pass 86, PLAN.md rework item 3b) ---------------------------------------------------
   test('World hints: the player\'s own key over the foe to strike, deflect a red blow or dodge a blue one, until learned', () => {
@@ -5934,7 +5965,7 @@
       const as = (state, attack = null) => { p.attack = attack; p.setState(state); return show(); };
       const blow = id => events.emit('strike', { strike: makeStrike(M[id]), attacker: p, target: e, at: e, blocked: false });
       let s = as(PS.ATTACK, M.light);
-      expect.ok(s && s.kind === 'finisher' && s.key === 'K' && s.word === 'Finisher', `mid-string: Finisher, K (${s && s.kind} ${s && s.key} ${s && s.word})`);
+      expect.ok(s && s.kind === 'finisher' && s.key === 'K' && s.word === 'Heavy', `mid-string: Heavy, K (${s && s.kind} ${s && s.key} ${s && s.word})`);
       s = as(PS.ATTACK, M.light4); expect.ok(s && s.kind === 'finisher', 'the string\'s last light too');
       s = as(PS.ATTACK, M.finisher1); expect.ok(!s || s.kind !== 'finisher', 'not during a finisher');
       s = as(PS.ROLL); expect.ok(s && s.kind === 'dashAttack' && s.key === 'J' && s.word === 'Dash attack', `in a dash: Dash attack, J (${s && s.kind})`);

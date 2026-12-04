@@ -778,6 +778,9 @@ class Enemy {
     this.setState(ES.GONE);
     events.emit('bossGone', { enemy: this });
   }
+  // Health lost to a blow, a fall or a fire. A def's `onlyFinisher` (pass 279, level 0's sparring partner: Aleix's note 17,
+  // the Finishing Blow practised once) holds at 1 hp: only the Finishing Blow (js/finisher.js) empties the bar.
+  loseHp(n) { this.hp = Math.max(this.def.onlyFinisher ? Math.min(this.hp, 1) : 0, this.hp - n); }
   die() { this.hitbox = null; this.seams.length = 0; this.erupting = null; this.prisms.length = 0; this.prismBeams = null; this.fires.length = 0; this.setState(ES.DEAD); }
   // After moving: death in a pit, or damage from a hard landing (same rule as the player).
   checkFall() {
@@ -786,7 +789,7 @@ class Enemy {
     const leapt = (this.state === ES.LEAP && this.drop) || (this.attack && this.in('attacking') && this.attack.hits.some(h => h.leap));   // a leap (an ambusher's too) lands on purpose
     const dmg = this.fallHeight > 0 && !leapt ? fallDamage(this.fallHeight) : 0;
     if (dmg <= 0) return;
-    this.hp = Math.max(0, this.hp - dmg); this.tint = 1;
+    this.loseHp(dmg); this.tint = 1;
     events.emit('fallDamage', { body: this, height: this.fallHeight, damage: Math.min(dmg, this.def.hp) });
     if (this.hp <= 0) this.die();
   }
@@ -1192,11 +1195,11 @@ class Enemy {
     }
     for (const e of list) {
       if (e === this || !e.alive() || e.training || e.isBoss() || e.invulnerable() || Math.hypot(e.x - this.x, e.z - this.z) > P.burn.r + e.radius) continue;
-      e.hp = Math.max(0, e.hp - P.burn.dps * dt); e.tint = Math.max(e.tint, 0.6);
+      e.loseHp(P.burn.dps * dt); e.tint = Math.max(e.tint, 0.6);
       if (e.hp <= 0) { e.die(); events.emit('enemyBurned', { enemy: e, by: this }); }
       else if (e.def.panic && !e.panicking) e.catchFire();
     }
-    this.hp = Math.max(0, this.hp - P.dps * dt);
+    this.loseHp(P.dps * dt);
     if (this.hp <= 0) { this.die(); events.emit('enemyBurned', { enemy: this, by: this }); return [0, 0]; }
     return [Math.sin(want) * P.speed, Math.cos(want) * P.speed];
   }
@@ -1289,7 +1292,7 @@ class Enemy {
     // (the guard's breakers) breaks the stance: the blow lands and it reels open (openNow). Behind its arc, blows land.
     const W = this.state === ES.WINDUP ? this.attack.hits[this.hitIndex] : null, C = this.counterAgainst(from, strike.attackId);
     if (C === 'break') {
-      this.hp = Math.max(0, this.hp - strike.damage); this.struckTime = 0;
+      this.loseHp(strike.damage); this.struckTime = 0;
       if (this.hp <= 0 && this.outlast()) return { died: false };
       if (this.hp <= 0) { this.hitbox = null; this.setState(ES.DEAD); return { died: true }; }
       return { died: false, opened: this.openNow() };
@@ -1302,7 +1305,7 @@ class Enemy {
     }
     if (this.guarding() && Math.abs(angDiff(Math.atan2(from.x - this.x, from.z - this.z), this.yaw)) < def.guard.arc)
       return this.blockHit(strike, kx, kz);
-    this.hp = Math.max(0, this.hp - strike.damage);
+    this.loseHp(strike.damage);
     this.struckTime = 0;   // the `struck` reaction (v5.9)
     // A def's `resonance` (pass 68): each blow that lands fills it (a heavy one more), except while it lies open
     // (parried: the counter is yours). Full, its `when: 'resonant'` answer is due (REACTIONS).
@@ -1361,7 +1364,7 @@ class Enemy {
   // aside: it reels (staggerTime), open (pass 100: no guard meter). A boss's shield holds (its counter stance breaks).
   blockHit(strike, kx, kz) {
     const G = this.def.guard;
-    this.hp = Math.max(0, this.hp - strike.damage * G.damageMul);
+    this.loseHp(strike.damage * G.damageMul);
     this.kx += kx * G.knockMul; this.kz += kz * G.knockMul;
     this.tint = 0.3; this.blockTime = 0;
     if (this.hp <= 0) { this.hitbox = null; this.setState(ES.DEAD); return { died: true }; }

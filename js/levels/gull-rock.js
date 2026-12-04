@@ -31,7 +31,8 @@
 // Old Hob: a Pillager Brute's figure and moves (js/data/corvel-crew.js), gentler, his own name; a training foe (never in
 // Practice's lists).
 const HOB = { ...ENEMY_BY_ID.pillagerBrute, id: 'hob', name: 'Old Hob', description: 'The dockmaster. Spars with his shed door for a shield.',
-  hp: 420, speed: 1.9, cooldown: [1.4, 2.4] };   // (pass 238: 220 fell before his three cards, counter, blue, Finishing Blow, had shown)
+  hp: 420, speed: 1.9, cooldown: [1.4, 2.4],   // (pass 238: 220 fell before his three cards, counter, blue, Finishing Blow, had shown)
+  onlyFinisher: true };   // (pass 279, Aleix's note 17) the spar ends on the Finishing Blow: a player has done it once before Corvel
 TRAINING_DEFS.push(HOB); ENEMY_BY_ID[HOB.id] = HOB;
 
 const GULL_ROCK = (() => {
@@ -212,21 +213,23 @@ const GULL_ROCK = (() => {
     ],
     // Optional: a Roof Rat slinging from the lookout's far rim. He wakes with the headland's fight.
     dispersed: [{ behavior: 'sentry', enemy: 'roofRat', x: 93.6, y: 4, z: 38.4, yaw: face(93.6, 38.4, climb.at(7)), zone: 'gr-headland' }],
-    // The controls, taught where the island first asks for them (js/data/lessons.js): the list is the course.
+    // The controls, taught where the island first asks for them (js/data/lessons.js): the list is the course. Pass 279
+    // (Aleix's note 17: "doesn't teach the player what it needs to know for the later game ... Avoid information
+    // overload"): only what Corvel asks of a player, two new moves a fight, each card kept until done once (`practise`).
+    // Jump, the jump attack and the blue glint went (the corner's controls and the world's hints still show them).
+    practise: true,
     lessons: [
       { lesson: 'move', when: { x: 0 } },
       { lesson: 'light', when: { after: 'move' } },
       { lesson: 'roll', when: { after: 'light' } },
-      { lesson: 'lock', when: { zone: 'gr-beach' } },
+      { lesson: 'lock', when: { zone: 'gr-beach' } },          // the beach: lock on, then block
       { lesson: 'block', when: { glint: 'red' } },
-      { lesson: 'flask', when: { hurt: 0.6 } },
+      { lesson: 'flask', when: { hurt: 0.85 } },               // the first wound, a flask's worth
+      { lesson: 'switch', when: { zone: 'gr-village' } },      // the village's three: switch, then deflect
       { lesson: 'parry', when: { zone: 'gr-village' } },
-      { lesson: 'dodge', when: { after: 'parry' } },
-      { lesson: 'switch', when: { group: 2 } },
+      { lesson: 'dodge', when: { zone: 'gr-headland' } },      // the headland: dash into a blow, then the heavy
       { lesson: 'heavy', when: { zone: 'gr-headland' } },
-      { lesson: 'jumpAttack', when: { after: 'heavy' } },
-      { lesson: 'counter', when: { zone: 'gr-spar' } },
-      { lesson: 'blue', when: { glint: 'blue' } },
+      { lesson: 'counter', when: { zone: 'gr-spar' } },        // Hob: counter, then the Finishing Blow, which alone fells him
       { lesson: 'finisher', when: { cracked: 2 } },
     ],
     // The sea round the rock (js/sea-dress.js); Corvel burning on the eastern horizon, the Captain's ship off it.
