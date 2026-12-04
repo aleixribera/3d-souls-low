@@ -8,7 +8,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
   kit any angle (241); Brann's giant model (243, v7.267.0);
   the young pirate (246), re-cut (253), to scale, lid to the foe (259, v7.282.0); crew re-sculpted (248, v7.273.0);
   Rat's sling; story curve in band (256); entrance, ambush, sail (252, 3/3, v7.275.0); old Story off,
-  full play keys+touch (262, v7.280.0); darker (263, v7.281.0); foes harder, 4 heals (266, v7.283.0)
+  full play keys+touch (262, v7.280.0); darker (263, v7.281.0; 276: Corvel exp. 0.6, HUD 2-3:1, `brightness-check`); foes harder, 4 heals (266, v7.283.0)
 - Corvel pass 2 (270, v7.289.0): shops, uneven well square, stall fights, quay+pier; judges met; clip rest: BACKLOG.
 - Aleix's play notes (`docs/story/aleix-play-2026-12-04.md`): 1-6 met (272, v7.291.0; story-curve `CLIMB=1`);
   9, 16, 19 met (274, v7.292.0); 7-8 met (273, v7.293.0: turns, Tab round the screen, edge marks; judges 3/3);
