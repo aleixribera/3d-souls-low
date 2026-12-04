@@ -28,15 +28,13 @@ MODEL_DEFS.regentHollis = {
   extends: 'ironKnight', faction: 'ironbound', budget: 'boss', fit: 1.0, limbSides: 8, rim: 0.55,
   proportions: { shoulderX: 0.38, torsoW: 0.24, torsoD: 0.18, armR: 0.07, legR: 0.09, headR: 0.12, handR: 0.065, footLen: 0.34 },
   posture: { chest: [-0.05, 0, 0], neck: [0.02, 0, 0], head: [-0.08, 0, 0], elbowL: [-0.25, 0, 0], elbowR: [-0.3, 0, 0] },   // upright, chin up
-  materials: {
-    gilt: { tex: 'wornGilt', tint: 0xe4cc68, decay: 0.3, rim: 0.55 },
-    gold: { tex: 'sentinelFiligree', tint: 0xf4e078, decay: 0.25, rim: 0.6 },
-    robe: { tex: 'duelistVelvet', tint: 0x9a1820, decay: 0.2, double: true, rim: 0.3 },
-    trim: { tex: 'sentinelTrim', tint: 0xe0b450, decay: 0.4, double: true },
-    fur: { tex: 'margitFur', tint: 0xe8e0d0, decay: 0.5 },
-    hair: { tex: 'execPlumage', tint: 0xd0d0d4, decay: 0.45 },
-    dark: { tex: 'crackedLeather', tint: 0x3a2e28, decay: 0.6 },
-    blade: { tex: 'dentedSteel', tint: 0xf0ece0, decay: 0.2, rim: 0.6, steel: true },   // (pass 143) banded as steel in cel, one hard glint
+  materials: {   // (pass 293) bright and bold in cel: gold flesh and leaf over a dark teal kaftan, the card's white and teal; his hollows black
+    gold: { tex: 'wornGilt', tint: 0xffd060, decay: 0.25, rim: 0.6 },
+    robe: { tex: 'midnightCloth', tint: 0x1c5a60, decay: 0.35, double: true, rim: 0.5 },   // a dark teal kaftan, so his gold reads against it
+    cloth: { tex: 'abbeyLinen', tint: 0xf4f0e6, decay: 0.3 },
+    teal: { tex: 'duelistVelvet', tint: 0x22e0c4, decay: 0.25, double: true, rim: 0.4 },
+    dark: { tex: 'crackedLeather', tint: 0x140c0a, decay: 0.6 },
+    blade: { tex: 'dentedSteel', tint: 0xf6e2a8, decay: 0.2, rim: 0.6, steel: true },   // gilded steel, banded as steel in cel
     burn: { glow: 0xff6a20, burn: true },
     eye: { glow: 0xffc860 },
   },
@@ -46,11 +44,11 @@ MODEL_DEFS.regentHollis = {
   },
   body: { torso: null, pelvis: null, arms: null, legs: null, head: null, neck: null, hands: null, feet: null },
   parts: Object.entries({
-    head: ['gilt', 'gold', 'hair', 'burn'], chest: ['gilt', 'gold', 'robe', 'robe.1', 'trim', 'fur', 'burn'], spin: ['gilt', 'gold', 'robe'],
-    loinF: ['robe', 'trim'], loinB: ['robe', 'trim'], capeA: ['robe'], capeB: ['robe'], capeC: ['robe', 'trim'],
-    armL: ['gilt', 'robe'], armR: ['gilt', 'robe'], elbowL: ['gilt', 'gold'], elbowR: ['gilt', 'gold'],
-    legL: ['dark'], legR: ['dark'], kneeL: ['gilt', 'gold'], kneeR: ['gilt', 'gold'],
-    weapon: ['blade', 'gold', 'robe'],   // (its fuller's fire, weapon__burn, is left out: a weapon piece is never hidden)
+    head: ['gold', 'gold.1', 'gold.2', 'dark', 'cloth', 'teal', 'burn'], chest: ['robe', 'gold', 'gold.1', 'gold.2', 'teal', 'dark', 'burn'],
+    spin: ['robe', 'teal'], loinF: ['robe', 'gold', 'teal'], loinB: ['robe', 'gold'], capeA: ['robe', 'teal'], capeB: ['robe'], capeC: ['robe'],
+    armL: ['robe', 'gold'], armR: ['robe', 'gold', 'gold.1'], elbowL: ['robe', 'teal', 'gold'], elbowR: ['robe', 'teal', 'gold'],
+    legL: ['cloth'], legR: ['cloth'], kneeL: ['cloth', 'gold'], kneeR: ['cloth', 'gold'],
+    weapon: ['blade', 'gold', 'teal'],   // (its fuller's fire, weapon__burn, is left out: a weapon piece is never hidden)
   }).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `hollis:${bone}__${s}`, bone, slot: s.split('.')[0], tile: 0.42,
     ...(bone === 'weapon' ? { weapon: true } : {}) }))),
   weapon: null,          // the Sword of State is part of the figure (the `weapon: true` pieces above)
@@ -58,7 +56,7 @@ MODEL_DEFS.regentHollis = {
   // (pass 143, docs/bosses/system.md 4) the wind-up's tell sits on the Sword of State's edge near its point, never over
   // his gilt and crimson: a heavy's halo grows there.
   edgeTell: { slot: 'blade', size: 0.55, along: 0.86 },
-  eyes: { color: 0xffc860, size: 0.009, spread: 0.032, at: [0, 0.1, 0.1] },   // through the mask's eye slits
+  eyes: { color: 0xffd070, size: 0.016, spread: 0.034, at: [0, 0.115, 0.088] },   // (pass 293) embers deep in the mask's hollows
   anim: {
     idle: { breathRate: 0.7, breath: 0.012, headDrift: 0.03, sway: 0.008, twitch: 0 }, walk: { twist: 0.06, roll: 0.03, headNod: 0.02, elbow: 0.1, drag: 0.05 },
     flinch: { head: 0.3, chest: 0.3, arms: 0.25 }, death: { buckle: 0.8, slump: 0.9 },
@@ -267,8 +265,8 @@ MODEL_DEFS.regentHollis = {
   const GREET = { w: 1.8, h: 2.0, d: 3.6, fwd: 2.0, y: 1.4 };      // the Pavane's quick cut rising at your face
   const BOW = { w: 2.6, h: 2.8, d: 3.8, fwd: 2.1, y: 1.2 };        // ... and its cut down across you into the bow
   const HOLLIS = {
-    id: 'hollis', model: 'regentHollis', name: 'The Regent Hollis',
-    description: 'The steward the hunger left to keep Aurel fed: gilded, gracious, cruel. His cuts hang in the air in gold leaf and cut again a beat later where they hang; he bows while it falls. Parry the man, never the gilt: step out of its line. Past the worst of his hurt the gilt cracks, his cuts hang as embers, and he calls them home to him through you.',
+    id: 'hollis', model: 'regentHollis', name: 'Hollis, the Gilded Governor',
+    description: 'Governor of Aurel, the golden port, who wanted to be gold and got it: gracious, vain, cruel. His cuts hang in the air in gold leaf and cut again a beat later where they hang; he bows while it falls. Parry the man, never the gilt: step out of its line. Past the worst of his hurt the gilt cracks, his cuts hang as embers, and he calls them home to him through you.',
     scale: 1.9, bulk: 1.0, radius: 0.7, color: 0x8a7448, weapon: 'sword', idle: 'sway',
     visual: { skin: 0xd8c08a, roughness: 0.55, rim: 0.9 },
     // hp: pass 45 (v7.65.0), a skilled player alone beats him in about a minute (tools/bot-fights.cjs BOTS=1 CLEAN=1).
@@ -280,7 +278,7 @@ MODEL_DEFS.regentHollis = {
       gracious: { hp: 2600,
         attacks: ['courtesy', 'salute', 'measure', 'pavane', 'longTable', 'judgement', 'turnCloak', 'largesse', 'salutePunish'] },
       // Past the worst of his hurt the gilt cracks: his cuts hang as embers, and the hunger calls them home.
-      hungry: { at: 0.55, name: 'The Regent Hollis, the Gilt Cracked', opener: 'giltCracks', ignite: true, echoColor: 0xff7a30,
+      hungry: { at: 0.55, name: 'Hollis, the Gilt Cracked', opener: 'giltCracks', ignite: true, echoColor: 0xff7a30,
         cooldown: [1.12, 2.24], approach: 0.8, kite: 0.05, speed: 3.3, trackRate: 2.3,
         attacks: ['courtesy2', 'salute', 'measure', 'pavane', 'longTable', 'judgement', 'turnCloak', 'largesse', 'salutePunish',
                   'giltCracks', 'callHome', 'ravenous', 'feast'] },

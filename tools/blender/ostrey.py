@@ -1,33 +1,37 @@
-# Old Ostrey, the Porter (STORY.md 10c): the giant who keeps Thrale's gate bridge for a king long dead, an iron gate-bar
-# in his right hand and a lantern in his left. Level 7's boss. One rigid mesh per game bone (js/rig.js skeleton at scale 1,
-# MODEL_DEFS.oldOstrey), named ostrey:<bone>__<material slot>[.n], so every key pose, the walk, the cloth and the death
-# drive it. The game scales him 2.1x (bulk 1.2). Rest pose: upright, arms hanging (the model's posture stoops him).
+# Old Ostrey, the Harbourmaster of Gust Strait (STORY.md villain 6; pass 292, the boss rework): the toll-keeper who charges
+# for everything, breathing included, an iron mooring bar in his right fist and his star burning in a caged lantern in his
+# left. One rigid mesh per game bone (js/rig.js skeleton at scale 1, MODEL_DEFS.oldOstrey), named
+# ostrey:<bone>__<material slot>[.n], so every key pose, the walk, the cloth and the death drive it. The game scales him
+# 2.1x (about 4.3 m). Rest pose: upright, arms hanging (the model's posture hunches him).
 # Game axes (x = the figure's left, y up, z forward), written to Blender through G().
 # Bones at rest: spin (0, .95, 0), chest (0, 1.0, 0), neck (0, 1.62, 0), head (0, 1.69, 0); arms at x +-.38, y 1.55,
-# elbows y 1.25, wrists y .95; hips x +-.15, y .90, knees .45. The bar is baked on the `weapon` bone (origin the right
-# wrist, its length along +z through the fist); the lantern on elbowL, hung from the left fist.
-# Cloth bones (they swing): loinF (0, .93, .2), loinB (0, .93, -.2), and the mantle's chain capeA (0, 1.58, -.27),
+# elbows y 1.25, wrists y .95; hips x +-.15, y .90, knees .45. The bar on the `weapon` bone (origin the right wrist, its
+# length along +z through the fist); the lantern on its own bone, hung from the left fist.
+# Cloth bones (they swing): loinF (0, .93, .2), loinB (0, .93, -.2), and the oilskin cape's chain capeA (0, 1.58, -.27),
 # capeB (0, 1.14, -.29), capeC (0, .70, -.3).
-# The look: a porter dressed for a storm that never lifts. An oilcloth hood over a round great helm whose face is a
-# portcullis (iron bars over the dark, his eyes lit behind them), a heavy mail collar; a broad cuirass with the porter's
-# great key hung on a chain over the breast; layered round pauldrons; a ring of gate keys at the left hip; a slate apron
-# of the gate-wardens front and back with a worn gold bar; a long oilcloth mantle down the back, torn at the hem; cuisses,
-# knee cops, greaves bound in iron, broad sabatons. The gate-bar: a square iron beam bound in bands, the grip wrapped, a
-# hooked staple at the far end. The lantern: an iron cage of four horn panes under a pointed roof, its flame (`glass`)
-# always lit; when he is hurt past bearing the panes burst and fire leaps out of it (`burn`, drawn only while he burns).
-# Boss budget: 14,000.
-import sys, math, random
-sys.path.insert(0, r"C:/Users/Aleix/Documents/CLAUDE/3d-souls-low/tools/blender")
+# The look (his world card, docs/story/world/06-ostrey.png, made a giant you fear: Elden Ring's old bosses): a gaunt old
+# face, long-jawed and hollow-cheeked under a harbourmaster's peaked cap whose brim drops the eyes into shadow, two embers
+# in it; a walrus moustache hanging past his jaw like tusks, brows swept up like horns; a bottle-green greatcoat, its
+# collar turned up behind his head, double-breasted with brass buttons, a shoulder cape of black oilskin, skirts to the
+# shin split at the front and torn; the toll chain across his chest, hung with the padlocks of every boat he has held; a
+# ledger chained at his hip and a ring of lock keys at the other; a dented iron cleat-plate on the bar arm only. The
+# mooring bar: a square iron beam, banded, a bollard knob and a cargo hook at its head. The lantern: a big iron cage of
+# four horn panes, his stolen star lit inside; opened (his second phase), fire leaps out of it (`burn`).
+import sys, math, random, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import importlib, snow_lib, figure_lib; importlib.reload(snow_lib); importlib.reload(figure_lib)
 from snow_lib import G, blob
 from figure_lib import *
 import bpy, bmesh
 from mathutils import Vector
 
-begin({'plate': (0.36, 0.37, 0.38), 'iron': (0.3, 0.25, 0.21), 'dark': (0.04, 0.04, 0.045), 'mail': (0.28, 0.29, 0.3),
-       'leather': (0.24, 0.2, 0.16), 'mantle': (0.22, 0.25, 0.24), 'mantleHem': (0.16, 0.18, 0.17), 'tabard': (0.24, 0.28, 0.36),
-       'stripe': (0.56, 0.45, 0.22), 'bar': (0.26, 0.24, 0.23), 'glass': (1.0, 0.7, 0.3), 'burn': (1.0, 0.45, 0.12)},
+begin({'iron': (0.3, 0.25, 0.21), 'plate': (0.36, 0.37, 0.38), 'dark': (0.04, 0.04, 0.045), 'leather': (0.2, 0.15, 0.12),
+       'coat': (0.12, 0.36, 0.24), 'oilskin': (0.07, 0.08, 0.09), 'cloth': (0.1, 0.12, 0.2), 'skin': (0.78, 0.68, 0.6),
+       'whisker': (0.92, 0.9, 0.86), 'cap': (0.1, 0.13, 0.24), 'brass': (0.85, 0.65, 0.25), 'bar': (0.26, 0.24, 0.23),
+       'glass': (1.0, 0.85, 0.4), 'burn': (1.0, 0.45, 0.12)},
       prefix='ostrey:')
+
+SX, EL, WR = .38, 1.25, .95
 
 SX, EL, WR = .38, 1.25, .95
 
@@ -72,254 +76,259 @@ def link(bm, c, t, nrm, L=.05, W=.03, wire=.007, seg=6):
     c, t = Vector(c), Vector(t).normalized(); b = t.cross(Vector(nrm)).normalized()
     loop(bm, [c + t * math.cos(k / seg * math.tau) * L / 2 + b * math.sin(k / seg * math.tau) * W / 2 for k in range(seg)], wire)
 
-# ---- head: a round great helm, its face a portcullis; an oilcloth hood over it ------------------------------------------------
-HELM = [(2.02, -.012, .045, .05), (2.0, -.012, .11, .118), (1.965, -.01, .145, .155), (1.91, -.006, .158, .168),
-        (1.84, -.002, .162, .174), (1.76, 0, .163, .176), (1.7, -.004, .166, .176), (1.655, -.01, .17, .172)]
-FTOP, FBOT, FA = 1.885, 1.705, 0.62     # the face window: between these heights, FA radians either side of forward
-def helm_at(a, y, lift=0.0):
-    cz, rx, rz = lerp_rows(HELM, y); r = 1 + lift
-    return (math.sin(a) * rx * r, y, cz + math.cos(a) * rz * r)
-def helm(bm):
-    rows = lambda ys: [(y, 0, *lerp_rows(HELM, y)) for y in ys]
-    loft(bm, rows([y for y, *_ in HELM if y > FTOP] + [FTOP]), 20, cap=False)
-    loft(bm, rows([FTOP, 1.84, 1.76, FBOT]), 14, cap=False, a0=FA, a1=math.tau - FA)
-    loft(bm, rows([FBOT] + [y for y, *_ in HELM if y < FBOT]), 20, cap=False)
-hard('head__plate', helm, thick=.014, outward=(0, 1.83, -.02))
-def recess(bm):   # the dark behind the bars
-    loft(bm, [(y, 0, cz - .01, rx - .05, rz - .05) for y in (FTOP + .01, 1.8, FBOT - .01) for cz, rx, rz in [lerp_rows(HELM, y)]], 8,
-         cap=False, a0=-FA - .3, a1=FA + .3)
-hard('head__dark', recess, outward=(0, 1.8, -.5))
-def portcullis(bm):   # the grille: five uprights ending in points below, two cross bars, a heavy frame round the window
-    for k in range(5):
-        a = -FA * .8 + FA * 1.6 * k / 4
-        top, bot = Vector(helm_at(a, FTOP + .006, .02)), Vector(helm_at(a, FBOT - .03, .045))
-        tube(bm, [tuple(top), tuple(top.lerp(bot, .5)), tuple(bot)], [.009, .009, .003], 4)
-    for y in (1.835, 1.765):
-        tube(bm, [helm_at(-FA + .02 + 2 * (FA - .02) * i / 6, y, .03) for i in range(7)], [.008] * 7, 4)
-    for a0, a1, y0, y1 in ((-FA - .1, FA + .1, FTOP + .022, FTOP), (-FA - .1, FA + .1, FBOT, FBOT - .022)):   # the frame
-        rows = [(y, 0, cz, rx * 1.03, rz * 1.03) for y in (y0, y1) for cz, rx, rz in [lerp_rows(HELM, y)]]
-        loft(bm, rows, 8, cap=False, a0=a0, a1=a1)
-hard('head__iron', portcullis, outward=(0, 1.8, -.1))
-def crest(bm):   # a low iron comb over the crown, front to back
-    for i in range(7):
-        a = -1.2 + 2.4 * i / 6
-        y = 1.97 + .05 * math.cos(a * .9)
-        box(bm, (0, y, math.sin(a) * .13 - .01), (.01, .03 + .01 * math.cos(a), .022))
-hard('head__iron.1', crest)
-def hood(bm):   # the oilcloth hood, up over the helm and open round the face, falling into a cowl on the shoulders
-    def warp(p, a, e):
-        sag = .02 * math.sin(a * 3) * max(0, -e)
-        return (p.x * (1 + sag), p.y, p.z)
-    shell(bm, (0, 1.86, -.03), .205, .2, .215, -1.05, 1.2, FA + .55, math.tau - FA - .55, nu=12, nv=6, warp=warp)
-hard('head__mantle', hood, thick=.012, outward=(0, 1.86, -.03))
-
-# ---- neck: a heavy mail collar onto the shoulders ----------------------------------------------------------------------------
-hard('neck__mail', lambda bm: loft(bm, [(1.72, 0, -.01, .15, .15), (1.64, 0, -.01, .2, .19), (1.58, 0, -.01, .27, .22)], 10, cap=False), thick=.01)
-
-# ---- chest: a broad cuirass, the cowl over the shoulders behind, the great key on its chain ---------------------------------------
-CUIRASS = [(1.62, -.01, .23, .16), (1.57, .0, .33, .22), (1.46, .025, .35, .255), (1.33, .035, .335, .265),
-           (1.2, .025, .29, .235), (1.1, .008, .245, .195)]
-def keel(a, y): return .04 * max(0.0, math.cos(a)) ** 8 * max(0, min(1, (1.57 - y) / .1))
-hard('chest__plate', lambda bm: loft(bm, [(y, 0, cz, rx, rz) for y, cz, rx, rz in CUIRASS], 14, cap=True, push=keel))
-def cuirass_at(a, y, out=0.0):
-    cz, rx, rz = lerp_rows(CUIRASS, y); r = 1 + keel(a, y)
-    return Vector((math.sin(a) * (rx * r + out), y, cz + math.cos(a) * (rz * r + out)))
-def plates(bm):   # a darker lame over the belly and a rim at the neck
-    loft(bm, [(1.22, 0, .03, .3, .245), (1.11, 0, .012, .262, .21)], 10, cap=False, a0=-1.9, a1=1.9, push=lambda a, y: keel(a, 1.3) * .7)
-    loft(bm, [(1.64, 0, -.012, .225, .158), (1.61, 0, -.01, .27, .19)], 12, cap=False)
-hard('chest__iron', plates, thick=.012, outward=lambda c: Vector((0, c.y, -.05)))
-def cowl(bm):   # the hood's cowl over the shoulders and the upper back (open at the front)
-    loft(bm, [(1.7, 0, -.03, .22, .2), (1.6, 0, -.05, .34, .27), (1.48, 0, -.07, .43, .31)], 12, cap=False, a0=1.05, a1=math.tau - 1.05)
-hard('chest__mantle', cowl, thick=.012, outward=(0, 1.3, -.02))
-def key_chain(bm):   # a chain from the neck to the great key on the breast
+# ---- head: a gaunt long face, hollow cheeks, a hooked nose; under a peaked cap whose brim shades the eyes -------------------
+def face(bm):
+    blob(bm, (0, 1.835, -.005), .125, (.86, 1.12, .98), 2)          # the skull, long
+    blob(bm, (0, 1.735, .045), .085, (.92, .78, 1.0), 2)            # the long jaw
+    blob(bm, (0, 1.70, .085), .05, (1.1, .7, .9), 2)                # the chin, jutting
     for s in (1, -1):
-        for i in range(6):
-            t = (i + .5) / 6
-            p = Vector((s * (.12 - .1 * t), 1.6 - .2 * t, .2 + .07 * t)); d = Vector((-s * .1, -.2, .07))
-            link(bm, p, d, (0, 0, 1) if i % 2 else (s, 0, 0))
-hard('chest__iron.1', key_chain)
-def great_key(bm):   # the porter's key: a ring bow, a long shank, a toothed bit, hung bit-down on the breast
-    c = cuirass_at(0, 1.36, .03); top = Vector((0, 1.43, c.z - .01))
-    loop(bm, [top + Vector((math.sin(k / 10 * math.tau) * .042, math.cos(k / 10 * math.tau) * .042, 0)) for k in range(10)], .01, 5)
-    tube(bm, [tuple(top - Vector((0, .045, 0))), tuple(Vector((0, 1.22, c.z + .012)))], [.011, .011], 5)
-    box(bm, (.022, 1.235, c.z + .012), (.022, .018, .008))
-    box(bm, (.038, 1.255, c.z + .012), (.008, .01, .008))
-hard('chest__iron.2', great_key)
+        blob(bm, (s * .072, 1.805, .085), .038, (1.0, .8, .9), 2)    # cheekbones, sharp over hollow cheeks
+    blob(bm, (0, 1.868, .095), .06, (1.5, .45, .7), 2)              # a heavy brow ridge
+    tube(bm, [(0, 1.855, .12), (0, 1.81, .165), (0, 1.775, .175), (0, 1.765, .158)], [.024, .028, .026, .016], 6)   # the hooked nose
+    for s in (1, -1):
+        blob(bm, (s * .118, 1.82, -.01), .03, (.5, 1.0, .8), 1)     # ears, big and old
+soft('head__skin', face, 1400, voxel=.0055,
+     after=lambda g: -.018 * max(0, 1 - (((abs(g.x) - .06) / .03) ** 2 + ((g.y - 1.765) / .035) ** 2)) * (g.z > .03))   # the cheeks sunk in
+def sockets(bm):   # the eyes deep in shadow: the dark sockets (his lit eyes are the model's `eyes`)
+    for s in (1, -1):
+        blob(bm, (s * .042, 1.838, .108), .03, (1.25, .75, .55), 2)
+hard('head__dark', sockets)
+def whiskers(bm):   # the walrus moustache, hanging past his jaw like a pair of tusks; brows swept up and out like horns
+    for s in (1, -1):
+        tube(bm, [(s * .008, 1.768, .168), (s * .05, 1.76, .16), (s * .095, 1.73, .13), (s * .125, 1.67, .1), (s * .13, 1.6, .085), (s * .118, 1.545, .08)],
+             [.022, .032, .034, .028, .018, .004], 7)
+        tube(bm, [(s * .02, 1.868, .135), (s * .065, 1.878, .13), (s * .11, 1.9, .1), (s * .15, 1.945, .06)], [.014, .017, .012, .003], 6)
+        blob(bm, (s * .128, 1.77, .01), .035, (.6, 1.6, .9), 1)    # mutton-chop whiskers down the jaw
+        tube(bm, [(s * .12, 1.86, -.06), (s * .145, 1.82, -.08), (s * .14, 1.76, -.09)], [.03, .034, .01], 6)   # white hair under the cap
+hard('head__whisker', whiskers)
+CAP_Y = 1.905
+def cap(bm):   # the crown, broad and flat-topped, sloping forward; the band
+    loft(bm, [(CAP_Y + .125, 0, .01, .165, .175), (CAP_Y + .118, 0, .012, .2, .21), (CAP_Y + .095, 0, .01, .215, .225),
+              (CAP_Y + .045, 0, .0, .18, .19), (CAP_Y - .005, 0, -.01, .155, .165)], 16, cap=True)
+hard('head__cap', cap)
+def brim(bm):   # the peak, black and glossy, pulled down over the eyes
+    loft(bm, [(CAP_Y + .004, 0, .04, .16, .2), (CAP_Y - .03, 0, .1, .17, .2)], 12, cap=False, a0=-1.35, a1=1.35)
+    loft(bm, [(CAP_Y + .01, 0, -.01, .158, .168), (CAP_Y - .012, 0, -.01, .158, .168)], 16, cap=False)   # the band
+hard('head__dark.1', brim, thick=.012, outward=(0, CAP_Y + .2, -.05))
+def badge(bm):   # the harbour's badge: a brass star (his own, struck before he stole the real one), braid at the band
+    cz = .2; cy = CAP_Y + .07; pts = []
+    for k in range(10):
+        a = k / 10 * math.tau; r = .042 if k % 2 == 0 else .018
+        pts.append(bm.verts.new(G(math.sin(a) * r, cy + math.cos(a) * r, cz + .01)))
+    c = bm.verts.new(G(0, cy, cz + .022))
+    for k in range(10): bm.faces.new((c, pts[k], pts[(k + 1) % 10]))
+    back = bm.verts.new(G(0, cy, cz - .012))
+    for k in range(10): bm.faces.new((back, pts[(k + 1) % 10], pts[k]))
+    loft(bm, [(CAP_Y + .016, 0, .0, .182, .192), (CAP_Y + .004, 0, .0, .182, .192)], 16, cap=False, a0=-1.3, a1=1.3)   # gold braid
+hard('head__brass', badge)
 
-# ---- spin: a wide belt, a mail skirt, a fauld, the ring of gate keys at the left hip -------------------------------------------
-hard('spin__leather', lambda bm: loft(bm, [(1.14, 0, .01, .25, .205), (1.07, 0, .01, .256, .21)], 10, cap=False), thick=.014)
-hard('spin__iron', lambda bm: box(bm, (0, 1.105, .222), (.05, .04, .012)))
-hard('spin__mail', lambda bm: loft(bm, [(1.09, 0, .005, .25, .2), (.9, 0, .005, .275, .222), (.74, 0, 0, .285, .232)], 8, cap=False), thick=.008)
-def fauld(bm):
-    loft(bm, [(1.08, 0, .008, .262, .212), (.99, 0, .012, .282, .228)], 8, cap=False, a0=-2.3, a1=2.3)
-    loft(bm, [(1.0, 0, .012, .278, .224), (.91, 0, .014, .296, .24)], 8, cap=False, a0=-2.1, a1=2.1)
-hard('spin__plate', fauld, thick=.011)
-def keys(bm):   # a great iron ring of gate keys on the left hip
-    cx, cy, cz = .29, 1.0, .03
-    loop(bm, [(cx + .01 * math.cos(k / 12 * math.tau), cy + .06 * math.cos(k / 12 * math.tau), cz + .06 * math.sin(k / 12 * math.tau)) for k in range(12)], .008, 4)
-    r = random.Random(4)
-    for k, dz in enumerate((-.05, -.022, .006, .034, .058)):
-        ln = r.uniform(.14, .24); z0 = cz + dz
-        tube(bm, [(cx + .012, cy - .055, z0), (cx + .02, cy - .055 - ln, z0 + dz * .5)], [.008, .007], 4)
-        box(bm, (cx + .02, cy - .05 - ln, z0 + dz * .5 + .016), (.005, .016, .014))
-hard('spin__iron.1', keys)
+# ---- neck ------------------------------------------------------------------------------------------------------------------
+soft('neck__skin', lambda bm: tube(bm, [(0, 1.58, -.03), (0, 1.66, .0), (0, 1.73, .02)], [.075, .07, .065], 8), 160, voxel=.01)
 
-# ---- the slate apron of the gate-wardens, front and back, a worn gold bar across the front ------------------------------------
-for bone, s, w, ln, seed in (('loinF', 1, .36, .66, 3), ('loinB', -1, .4, .72, 6)):
-    hard(f'{bone}__tabard', lambda bm, s=s, w=w, ln=ln, seed=seed: sheet(bm, 4, 5, lambda u, v: (
-        (u - .5) * w * (1 + .14 * v), .99 - ln * v, s * (.255 + .035 * v - .3 * ((u - .5) * w) ** 2)), ragged=.06, seed=seed))
-def bar_badge(bm):   # the wardens' sign: an arched gate, shut by a bar laid across it, on the apron's front
-    z = lambda y, k=.003: .255 + .035 * ((.99 - y) / .66) + k
-    for x in (-.07, .07):   # the gateposts
-        sheet(bm, 1, 1, lambda u, v, x=x: (x + (u - .5) * .02, .9 - .2 * v, z(.9 - .2 * v)))
-    n = 7   # the arch over them
+# ---- chest: the greatcoat, broad and hunched, its collar up behind his head; brass buttons; the toll chain ------------------
+COAT = [(1.66, -.03, .2, .17), (1.6, -.02, .37, .25), (1.5, .0, .4, .28), (1.36, .015, .38, .29), (1.22, .01, .33, .26), (1.08, .0, .29, .23)]
+def hump(a, y): return .09 * max(0.0, -math.cos(a)) ** 2 * max(0, 1 - abs(y - 1.48) / .18)   # the old man's hunched back
+soft('chest__coat', lambda bm: loft(bm, [(y, 0, cz, rx, rz) for y, cz, rx, rz in COAT], 16, cap=True, push=hump), 1100, voxel=.012)
+def coat_at(a, y, out=0.0):
+    cz, rx, rz = lerp_rows(COAT, y); r = 1 + hump(a, y)
+    return Vector((math.sin(a) * (rx * r + out), y, cz + math.cos(a) * (rz * r + out)))
+def collar(bm):   # turned up: high behind his head, open at the throat
+    loft(bm, [(1.6, 0, -.06, .21, .2), (1.7, 0, -.1, .21, .19), (1.8, 0, -.14, .24, .19)], 14, cap=False, a0=1.35, a1=math.tau - 1.35)
+hard('chest__coat.1', collar, thick=.022, outward=(0, 1.75, .0))
+def lapels(bm):   # the double-breasted front, a darker panel, and two rows of brass buttons
+    for s in (1, -1):
+        sheet(bm, 2, 4, lambda u, v, s=s: (s * (.02 + .2 * u * (1 - v) ** 1.5), 1.62 - .36 * v, coat_at(s * (.05 + .55 * u * (1 - v)), 1.62 - .36 * v, .008).z))
+hard('chest__oilskin', lapels, thick=.008, outward=(0, 1.35, -.2))
+def buttons(bm):
+    for s in (1, -1):
+        for k in range(4):
+            y = 1.52 - k * .105; p = coat_at(s * .3, y, .02)
+            blob(bm, (s * .085, y, p.z), .019, (1, 1, .55), 1)
+hard('chest__brass', buttons)
+def capelet(bm):   # the black oilskin shoulder cape, open at the front, its hem cut in points
+    r = random.Random(5); n = 18; a0, a1 = .55, math.tau - .55
+    rows = [(1.665, -.03, .24, .21), (1.6, -.03, .45, .33), (1.46, -.04, .53, .4), (1.3, -.05, .56, .43)]
+    rings = []
+    for j, (y, cz, rx, rz) in enumerate(rows):
+        line = []
+        for k in range(n + 1):
+            a = a0 + (a1 - a0) * k / n; yy = y - (r.uniform(0, .07) if j == len(rows) - 1 and k % 2 else 0)
+            w = 1 + hump(a, yy) * 1.2
+            line.append(bm.verts.new(G(math.sin(a) * rx * w, yy, cz + math.cos(a) * rz * w)))
+        rings.append(line)
+    bridge(bm, rings, False)
+hard('chest__oilskin.1', capelet, thick=.014, outward=(0, 1.4, -.03))
+def toll_chain(bm):   # across his chest from the left shoulder to the right hip, padlocks of held boats hung on it
+    a, b = Vector((.3, 1.6, .1)), Vector((-.3, 1.1, .2)); n = 13
     for i in range(n):
-        a0, a1 = math.pi * i / n, math.pi * (i + 1) / n
-        def at(u, v, a0=a0, a1=a1):
-            a = a0 + (a1 - a0) * u; r = .07 + .02 * (1 - v)
-            return (math.cos(a) * r, .9 + math.sin(a) * r * .8, z(.9))
-        sheet(bm, 1, 1, at)
-    sheet(bm, 1, 1, lambda u, v: ((u - .5) * .22, .8 - .026 * v, z(.8, .005)))   # the bar, wider than the gate
-hard('loinF__stripe', bar_badge, outward=(0, .8, 0))
+        t = (i + .5) / n; p = a.lerp(b, t); z = coat_at(math.atan2(p.x, .25), p.y, .03).z
+        link(bm, (p.x, p.y, z), b - a, (0, 0, 1) if i % 2 else (1, .4, 0), L=.07, W=.042, wire=.011)
+    r = random.Random(9)
+    for t in (.28, .52, .78):
+        p = a.lerp(b, t); z = coat_at(math.atan2(p.x, .25), p.y - .07, .05).z
+        box(bm, (p.x, p.y - .075, z), (.03, .028, .014), tw=r.uniform(-.3, .3))
+        loop(bm, [(p.x + .02 * math.cos(k / 8 * math.pi), p.y - .045 + .028 * math.sin(k / 8 * math.pi), z) for k in range(9)], .006, 4)
+hard('chest__iron', toll_chain)
 
-# ---- the mantle: long oilcloth down the back, from under the cowl, torn at the hem ----------------------------------------
-TOP, HEM = 1.56, .3
-def mantle_at(u, v):   # u across (0 the figure's right), v = 0 the shoulders .. 1 the hem
-    y = TOP + (HEM - TOP) * v; w = .7 + .34 * v ** .8
+# ---- spin: the belt, the coat's waist, the ring of lock keys, the ledger on its chain -----------------------------------------
+soft('spin__coat', lambda bm: loft(bm, [(1.12, 0, .0, .29, .23), (1.0, 0, .0, .31, .245), (.9, 0, -.01, .33, .26)], 14, cap=True), 600, voxel=.012)
+hard('spin__leather', lambda bm: loft(bm, [(1.1, 0, .0, .305, .245), (1.03, 0, .0, .315, .252)], 14, cap=False), thick=.016)
+hard('spin__brass', lambda bm: box(bm, (0, 1.065, .262), (.055, .045, .012)))
+def keys(bm):   # a great iron ring of lock keys on the left hip
+    cx, cy, cz = .33, 1.0, .04
+    loop(bm, [(cx + .01 * math.cos(k / 12 * math.tau), cy + .07 * math.cos(k / 12 * math.tau), cz + .07 * math.sin(k / 12 * math.tau)) for k in range(12)], .01, 4)
+    r = random.Random(4)
+    for k, dz in enumerate((-.06, -.028, .006, .04, .07)):
+        ln = r.uniform(.16, .27); z0 = cz + dz
+        tube(bm, [(cx + .012, cy - .065, z0), (cx + .02, cy - .065 - ln, z0 + dz * .5)], [.01, .009], 4)
+        box(bm, (cx + .02, cy - .06 - ln, z0 + dz * .5 + .02), (.006, .02, .018))
+    for i in range(4):   # the ledger's chain, on the right hip
+        link(bm, (-.3, 1.0 - i * .045, .1), (0, -1, 0), (1, 0, 0) if i % 2 else (0, 0, 1), L=.05, W=.03, wire=.008)
+hard('spin__iron', keys)
+hard('spin__leather.1', lambda bm: box(bm, (-.33, .76, .1), (.035, .1, .075), tw=.25))   # the toll ledger, fat with debts
+hard('spin__whisker', lambda bm: box(bm, (-.33, .76, .1), (.03, .092, .07), tw=.25))      # its pages
+
+# ---- the coat's skirts: split at the front, long behind; the black oilskin cape down his back -------------------------------
+for s in (1, -1):
+    hard(f'loinF__coat.{1 if s > 0 else 2}', lambda bm, s=s: sheet(bm, 3, 5, lambda u, v: (
+        s * (.035 + (.29 + .06 * v) * u), .99 - .68 * v, .245 + .04 * v - .55 * ((.035 + .3 * u) ** 2) * (1 + .2 * v)), ragged=.06, seed=3 + s), thick=.012,
+        outward=(0, .7, -.2))
+hard('loinB__coat', lambda bm: sheet(bm, 6, 5, lambda u, v: (
+    (u - .5) * (.66 + .14 * v), .99 - .74 * v, -(.24 + .05 * v - .5 * ((u - .5) * .66) ** 2)), ragged=.07, seed=6), thick=.012, outward=(0, .7, .2))
+TOP, HEM = 1.5, .2
+def cape_at(u, v):   # u across (0 the figure's right), v = 0 the shoulders .. 1 the hem
+    y = TOP + (HEM - TOP) * v; w = .82 + .36 * v ** .8
     x = (u - .5) * w
-    bow = (.14 - .04 * v) * (1 - math.cos((u - .5) * math.pi))
-    z = -.28 - .08 * v ** 1.2 - .03 * math.sin(v * math.pi) + bow + .015 * math.sin(u * 17)   # a few long folds
+    bow = (.16 - .04 * v) * (1 - math.cos((u - .5) * math.pi))
+    z = -.33 - .08 * v ** 1.2 - .03 * math.sin(v * math.pi) + bow + .02 * math.sin(u * 19)
     return (x, y, z)
 SEGS = [('capeA', 1.58), ('capeB', 1.14), ('capeC', .70)]
-def v_of(y): return (TOP - y) / (TOP - HEM)
+def v_of(y): return max(0, (TOP - y) / (TOP - HEM))
 for i, (bone, y0) in enumerate(SEGS[:2]):
     v0, v1 = (0 if i == 0 else v_of(y0)), v_of(SEGS[i + 1][1])
-    hard(f'{bone}__mantle', lambda bm, v0=v0, v1=v1: sheet(bm, 12, 3, lambda u, v: mantle_at(u, v0 + (v1 - v0) * v)))
+    hard(f'{bone}__oilskin', lambda bm, v0=v0, v1=v1: sheet(bm, 12, 3, lambda u, v: cape_at(u, v0 + (v1 - v0) * v)), thick=.01, outward=(0, 1.0, .2))
 def hem(bm):
-    r = random.Random(11); n = 7; v0 = v_of(.70)
+    r = random.Random(11); n = 8; v0 = v_of(.70)
     for k in range(n):
-        u0, u1 = k / n + .004, (k + 1) / n - .004; ln = r.uniform(.72, 1.0)
-        sheet(bm, 2, 3, lambda u, v, u0=u0, u1=u1, ln=ln: mantle_at(u0 + (u1 - u0) * u, v0 + (1 - v0) * ln * v), ragged=.07, seed=k + 40)
-hard('capeC__mantleHem', hem)
+        u0, u1 = k / n + .004, (k + 1) / n - .004; ln = r.uniform(.7, 1.0)
+        sheet(bm, 2, 3, lambda u, v, u0=u0, u1=u1, ln=ln: cape_at(u0 + (u1 - u0) * u, v0 + (1 - v0) * ln * v), ragged=.08, seed=k + 40)
+hard('capeC__oilskin', hem, thick=.01, outward=(0, .5, .2))
 
-# ---- arms: mail sleeves, round layered pauldrons (the bar arm's the heavier), vambraces, great fists ----------------------------
-for s, n, f, lames in ((1, 'L', 1.15, 2), (-1, 'R', 1.35, 3)):
+# ---- arms: thick coat sleeves with braided cuffs; on the bar arm a dented iron cleat-plate; gloved fists -----------------------
+for s, n in ((1, 'L'), (-1, 'R')):
     x = s * SX
-    hard(f'arm{n}__mail', lambda bm, x=x: loft(bm, [(1.6, x, 0, .092, .092), (1.42, x, 0, .086, .086), (EL + .03, x, 0, .078, .078)], 8, cap=True))
-    def pauldron(bm, x=x, s=s, f=f, lames=lames):
-        side = s * math.pi / 2; cx = x - s * .03
-        def slope(p, a, e):
-            d = (p.x - cx) * s
-            return (p.x, p.y - .1 * max(0, d) * (1 - .5 * math.sin(e)) + .04 * max(0, -d), p.z)
-        shell(bm, (cx, 1.57, -.005), .145 * f, .125 * f, .16 * f, 0, math.pi / 2, 0, math.tau, nu=10, nv=3, warp=slope)
-        for k in range(lames):
-            y = 1.54 - .02 * f - k * .052 * f; r = (.1 - .003 * k) * f
-            loft(bm, [(y, x + s * (.02 + .008 * k), -.005, r, r * 1.08), (y - .066 * f, x + s * (.03 + .01 * k), -.005, r + .013, (r + .013) * 1.08)],
-                 7, cap=False, a0=side - 2.1, a1=side + 2.1)
-    hard(f'arm{n}__plate', pauldron, thick=.013)
-    def rivets(bm, x=x, s=s, f=f):   # iron rivets round the cop's rim
-        for k in range(5):
-            a = s * math.pi / 2 + (k - 2) * .6; r = .145 * f
-            p = Vector((x - s * .03 + math.sin(a) * r, 1.575, -.005 + math.cos(a) * r * 1.1))
-            nn = Vector((math.sin(a), .5, math.cos(a))).normalized()
-            tube(bm, [tuple(p - nn * .004), tuple(p + nn * .01)], [.011, .006], 4)
-    hard(f'arm{n}__iron', rivets)
-    def vambrace(bm, x=x):
-        loft(bm, [(EL + .05, x, -.008, .064, .064), (EL, x, -.024, .086, .09), (EL - .06, x, -.008, .072, .072),
-                  (WR + .12, x, 0, .064, .066), (WR + .06, x, 0, .07, .072), (WR + .03, x, 0, .078, .08)], 8, cap=True)
-    hard(f'elbow{n}__plate', vambrace)
-    def bands(bm, x=x):
-        for y in (EL - .1, WR + .09):
-            loft(bm, [(y + .016, x, -.004, .079, .081), (y - .016, x, -.004, .079, .081)], 8, cap=False)
-    hard(f'elbow{n}__iron', bands, thick=.008)
-    def fist(bm, x=x, s=s):   # a heavy gauntlet closed round a grip along z through the wrist
-        blob(bm, (x + s * .032, WR - .024, 0), .068, (.64, 1.0, 1.15), 1)
-        for zf in (-.045, -.015, .015, .045):
-            tube(bm, [(x + s * .045, WR - .032, zf), (x + s * .033, WR - .09, zf * 1.1), (x - s * .032, WR - .096, zf * 1.1), (x - s * .055, WR - .044, zf)],
-                 [.021, .02, .018, .017], 5)
-        tube(bm, [(x + s * .024, WR - .006, .066), (x - s * .017, WR, .08), (x - s * .053, WR - .012, .072)], [.02, .018, .016], 5)
-    soft(f'elbow{n}__leather', fist, 64, voxel=.0062)
+    soft(f'arm{n}__coat', lambda bm, x=x: tube(bm, [(x, 1.62, -.01), (x * 1.02, 1.45, 0), (x, EL + .02, 0)], [.12, .11, .098], 10), 420, voxel=.011)
+    soft(f'elbow{n}__coat', lambda bm, x=x: tube(bm, [(x, EL + .04, 0), (x, EL - .12, .0), (x, WR + .1, .0)], [.1, .094, .098], 10), 380, voxel=.011)
+    def cuff(bm, x=x):   # a turned-back cuff, two rings of gold braid
+        loft(bm, [(WR + .17, x, 0, .108, .108), (WR + .07, x, 0, .112, .112)], 12, cap=False)
+    hard(f'elbow{n}__oilskin', cuff, thick=.012, outward=(x, WR + .12, 0))
+    def braid(bm, x=x):
+        for y in (WR + .15, WR + .12):
+            loft(bm, [(y + .007, x, 0, .116, .116), (y - .007, x, 0, .116, .116)], 12, cap=False)
+    hard(f'elbow{n}__brass', braid, thick=.005, outward=(x, WR + .13, 0))
+    def fist(bm, x=x, s=s):   # a big gloved fist closed round a grip along z through the wrist
+        blob(bm, (x + s * .035, WR - .026, 0), .078, (.66, 1.0, 1.15), 2)
+        for zf in (-.05, -.017, .017, .05):
+            tube(bm, [(x + s * .05, WR - .035, zf), (x + s * .036, WR - .1, zf * 1.1), (x - s * .035, WR - .106, zf * 1.1), (x - s * .06, WR - .048, zf)],
+                 [.024, .023, .021, .019], 6)
+        tube(bm, [(x + s * .026, WR - .006, .074), (x - s * .019, WR, .09), (x - s * .058, WR - .013, .08)], [.022, .02, .018], 6)
+    soft(f'elbow{n}__leather', fist, 260, voxel=.0062)
+def cleat(bm):   # the bar arm's iron: a dented shoulder plate like a mooring cleat, riveted, a spike of a horn off it
+    x = -SX; cx = x + .03
+    def slope(p, a, e):
+        d = (p.x - cx) * -1
+        return (p.x, p.y - .12 * max(0, d) * (1 - .5 * math.sin(e)) + .05 * max(0, -d), p.z)
+    shell(bm, (cx, 1.6, -.01), .19, .15, .2, 0, math.pi / 2, 0, math.tau, nu=12, nv=4, warp=slope)
+    for k in range(3):
+        y = 1.55 - k * .07; r = .14 - .004 * k
+        loft(bm, [(y, x - (.03 + .01 * k), -.01, r, r * 1.08), (y - .085, x - (.04 + .012 * k), -.01, r + .016, (r + .016) * 1.08)],
+             8, cap=False, a0=-math.pi / 2 - 2.1, a1=-math.pi / 2 + 2.1)
+hard('armR__plate', cleat, thick=.016)
+def cleat_iron(bm):
+    x = -SX
+    for k in range(6):
+        a = -math.pi / 2 + (k - 2.5) * .5; r = .19
+        p = Vector((x + .03 + math.sin(a) * r, 1.6, -.01 + math.cos(a) * r * 1.05)); nn = Vector((math.sin(a), .5, math.cos(a))).normalized()
+        tube(bm, [tuple(p - nn * .004), tuple(p + nn * .014)], [.014, .007], 5)
+    tube(bm, [(x - .02, 1.7, -.02), (x - .1, 1.8, -.05), (x - .14, 1.9, -.09)], [.035, .02, .003], 6)   # the cleat's horn
+hard('armR__iron', cleat_iron)
 
-# ---- the lantern, held by its ring in the left fist ----------------------------------------------------------------------------
-LX, LT = SX + .005, WR - .15        # its axis (x) and the top of its roof (y); it hangs a hand's width below the fist
-LW, LH = .095, .22                  # half its width, the height of its cage
+# ---- the lantern, hung by its ring from the left fist: a big iron cage, horn panes, the stolen star inside ---------------------
+LX, LT = SX + .005, WR - .16
+LW, LH = .135, .33
 def lantern(bm):
-    cz = 0.0; y0 = LT - .07; y1 = y0 - LH
-    # the ring through the fist and the short hanger down to the roof
-    loop(bm, [(LX + .045 * math.sin(k / 10 * math.tau), WR - .06 + .055 * math.cos(k / 10 * math.tau), cz) for k in range(10)], .009, 4)
-    tube(bm, [(LX, WR - .115, cz), (LX, LT + .005, cz)], [.009, .009], 4)
-    # the pointed roof with a vent cap, the top and bottom frames, four corner posts, the foot
-    loft(bm, [(LT, LX, cz, .02, .02), (LT - .02, LX, cz, .03, .03), (LT - .025, LX, cz, .045, .045), (y0 + .004, LX, cz, LW * 1.35, LW * 1.35),
-              (y0 - .006, LX, cz, LW * 1.35, LW * 1.35)], 4, cap=True, a0=math.pi / 4, a1=math.pi / 4 + math.tau)
-    for y in (y0 - .01, y1 + .012):
-        loft(bm, [(y + .012, LX, cz, LW * 1.28, LW * 1.28), (y - .012, LX, cz, LW * 1.28, LW * 1.28)], 4, cap=True, a0=math.pi / 4, a1=math.pi / 4 + math.tau)
+    cz = 0.0; y0 = LT - .08; y1 = y0 - LH
+    loop(bm, [(LX + .05 * math.sin(k / 10 * math.tau), WR - .06 + .06 * math.cos(k / 10 * math.tau), cz) for k in range(10)], .011, 5)
+    tube(bm, [(LX, WR - .12, cz), (LX, LT + .005, cz)], [.011, .011], 5)
+    loft(bm, [(LT, LX, cz, .025, .025), (LT - .025, LX, cz, .04, .04), (LT - .03, LX, cz, .06, .06), (y0 + .004, LX, cz, LW * 1.4, LW * 1.4),
+              (y0 - .008, LX, cz, LW * 1.4, LW * 1.4)], 4, cap=True, a0=math.pi / 4, a1=math.pi / 4 + math.tau)
+    for y in (y0 - .012, y1 + .014):
+        loft(bm, [(y + .014, LX, cz, LW * 1.3, LW * 1.3), (y - .014, LX, cz, LW * 1.3, LW * 1.3)], 4, cap=True, a0=math.pi / 4, a1=math.pi / 4 + math.tau)
     for dx, dz in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
-        box(bm, (LX + dx * LW, (y0 + y1) / 2, cz + dz * LW), (.009, LH / 2, .009))
-    loft(bm, [(y1 - .002, LX, cz, LW * 1.1, LW * 1.1), (y1 - .03, LX, cz, LW * .8, LW * .8), (y1 - .04, LX, cz, LW * .8, LW * .8)], 4, cap=True,
+        box(bm, (LX + dx * LW, (y0 + y1) / 2, cz + dz * LW), (.012, LH / 2, .012))
+        tube(bm, [(LX + dx * LW, y0 + .02, cz + dz * LW), (LX + dx * LW * 1.3, y0 + .07, cz + dz * LW * 1.3)], [.012, .002], 4)   # spikes off the roof
+    loft(bm, [(y1 - .002, LX, cz, LW * 1.15, LW * 1.15), (y1 - .04, LX, cz, LW * .85, LW * .85), (y1 - .05, LX, cz, LW * .85, LW * .85)], 4, cap=True,
          a0=math.pi / 4, a1=math.pi / 4 + math.tau)
-    for k in range(4):   # a cross bar of the cage on each face
+    for k in range(4):   # two bars of the cage on each face
         a = k * math.pi / 2; nx, nz = math.sin(a), math.cos(a)
-        box(bm, (LX + nx * (LW + .004), (y0 + y1) / 2, cz + nz * (LW + .004)), (.006 + abs(nz) * LW, .006, .006 + abs(nx) * LW))
+        for yy in ((y0 + y1) / 2 + .06, (y0 + y1) / 2 - .06):
+            box(bm, (LX + nx * (LW + .006), yy, cz + nz * (LW + .006)), (.008 + abs(nz) * LW, .008, .008 + abs(nx) * LW))
 hard('lantern__iron', lantern)
-def panes(bm):   # four horn panes and the flame inside, lit
-    cz = 0.0; y0 = LT - .08; y1 = y0 - LH + .02
-    loft(bm, [(y0, LX, cz, LW * 1.25, LW * 1.25), (y1, LX, cz, LW * 1.25, LW * 1.25)], 4, cap=True, a0=math.pi / 4, a1=math.pi / 4 + math.tau)
+def panes(bm):   # four horn panes, lit by the star inside
+    cz = 0.0; y0 = LT - .09; y1 = y0 - LH + .02
+    loft(bm, [(y0, LX, cz, LW * 1.3, LW * 1.3), (y1, LX, cz, LW * 1.3, LW * 1.3)], 4, cap=True, a0=math.pi / 4, a1=math.pi / 4 + math.tau)
 hard('lantern__glass', panes)
-def fire(bm):   # out through the burst panes and the vents: tongues of flame, licking up and out
-    r = random.Random(7); cz = 0.0; yc = LT - .07 - LH / 2
+def fire(bm):   # the lantern opened: tongues of fire out through the burst panes and the roof
+    r = random.Random(7); cz = 0.0; yc = LT - .08 - LH / 2
     for k in range(4):
         a = k * math.pi / 2 + r.uniform(-.2, .2); nx, nz = math.sin(a), math.cos(a)
-        base = Vector((LX + nx * LW * .9, yc - .04, cz + nz * LW * .9))
-        mid = base + Vector((nx * .07, .1, nz * .07)); tip = mid + Vector((nx * .03, .14 + r.uniform(0, .06), nz * .03))
-        tube(bm, [tuple(base), tuple(mid), tuple(tip)], [.055, .04, .004], 6)
-    tube(bm, [(LX, LT - .02, cz), (LX + .01, LT + .12, cz), (LX - .01, LT + .28, cz)], [.05, .035, .004], 6)
+        base = Vector((LX + nx * LW * .9, yc - .05, cz + nz * LW * .9))
+        mid = base + Vector((nx * .09, .12, nz * .09)); tip = mid + Vector((nx * .04, .18 + r.uniform(0, .08), nz * .04))
+        tube(bm, [tuple(base), tuple(mid), tuple(tip)], [.07, .05, .004], 6)
+    tube(bm, [(LX, LT - .02, cz), (LX + .012, LT + .15, cz), (LX - .012, LT + .34, cz)], [.06, .042, .004], 6)
 hard('lantern__burn', fire)
 
-# ---- the gate-bar, on the weapon bone: a square iron beam, banded, the grip wrapped, a hooked staple at the end -------------------
-BX, BY = -SX, WR - .045             # the fist's centre: the beam runs along z through it
-BZ0, BZ1 = -.3, 1.45                # from its butt behind the fist to its far end
-def gate_bar(bm):
-    beam(bm, [(BX, BY, BZ0), (BX, BY, BZ0 + .1), (BX, BY, .9), (BX, BY, BZ1)], .036, .042)
-hard('weapon__bar', gate_bar)
+# ---- the mooring bar, on the weapon bone: a square iron beam, banded; a bollard knob and a cargo hook at its head -----------
+BX, BY = -SX, WR - .045
+BZ0, BZ1 = -.32, 1.45
+def bar(bm):
+    beam(bm, [(BX, BY, BZ0), (BX, BY, BZ0 + .1), (BX, BY, .9), (BX, BY, BZ1 - .08)], .042, .048)
+hard('weapon__bar', bar)
 def bar_iron(bm):   # bands and studs along it, a butt cap
-    for z in (.35, .62, .9, 1.18):
-        beam(bm, [(BX, BY, z - .025), (BX, BY, z + .025)], .044, .05)
-    for z in (.5, .76, 1.04, 1.31):
+    for z in (.35, .62, .9, 1.15):
+        beam(bm, [(BX, BY, z - .028), (BX, BY, z + .028)], .052, .058)
+    for z in (.5, .76, 1.03):
         for dy in (1, -1):
-            box(bm, (BX, BY + dy * .045, z), (.012, .006, .012))
-    beam(bm, [(BX, BY, BZ0 - .02), (BX, BY, BZ0 + .04)], .046, .052)
+            box(bm, (BX, BY + dy * .052, z), (.014, .007, .014))
+    beam(bm, [(BX, BY, BZ0 - .025), (BX, BY, BZ0 + .045)], .055, .062)
 hard('weapon__iron', bar_iron)
-def bar_head(bm):   # (pass 136) the last band and the staple, their own piece: the wind-up's tell sits there (edgeTell, barHead)
-    beam(bm, [(BX, BY, 1.44 - .025), (BX, BY, 1.44 + .025)], .044, .05)
-    # the staple: a bent iron hook off the far end, the catch that once dropped into the gate's cradle
-    tube(bm, [(BX, BY + .03, BZ1 - .1), (BX, BY + .12, BZ1 - .06), (BX, BY + .15, BZ1 + .02), (BX, BY + .1, BZ1 + .08), (BX, BY + .04, BZ1 + .06)],
-         [.022, .022, .02, .018, .014], 6)
+def bar_head(bm):   # the bollard knob and the cargo hook: the wind-up's tell sits here (edgeTell, barHead)
+    loft(bm, [(0, 0, 0, 0, 0)], 4) if False else None
+    rows = [(BZ1 - .1, .055), (BZ1 - .06, .075), (BZ1, .085), (BZ1 + .05, .07), (BZ1 + .075, .03)]
+    rings = []
+    for z, r in rows:
+        rings.append([bm.verts.new(G(BX + math.cos(k / 10 * math.tau) * r, BY + math.sin(k / 10 * math.tau) * r, z)) for k in range(10)])
+    bridge(bm, rings, True, True)
+    tube(bm, [(BX, BY - .05, BZ1 - .03), (BX, BY - .14, BZ1 + .02), (BX, BY - .2, BZ1 + .12), (BX, BY - .16, BZ1 + .22), (BX, BY - .07, BZ1 + .22), (BX, BY - .05, BZ1 + .16)],
+         [.032, .03, .027, .022, .016, .004], 7)
 hard('weapon__iron.1', bar_head)
-def bar_grip(bm):   # a leather wrap either side of the fist
-    for z0, z1 in ((-.27, -.09), (.09, .2)):
-        beam(bm, [(BX, BY, z0), (BX, BY, z1)], .042, .048)
+def bar_grip(bm):
+    for z0, z1 in ((-.29, -.09), (.09, .22)):
+        beam(bm, [(BX, BY, z0), (BX, BY, z1)], .048, .054)
 hard('weapon__leather', bar_grip)
 
-# ---- legs: mail under cuisses, knee cops, greaves bound in iron, broad sabatons --------------------------------------------------
+# ---- legs: dark trousers, tall sea boots folded over at the knee ---------------------------------------------------------------
 for s, n in ((1, 'L'), (-1, 'R')):
     hx = s * .15
-    soft(f'leg{n}__mail', lambda bm, hx=hx: tube(bm, [(hx, .97, -.01), (hx * 1.06, .72, .0), (hx, .5, .01)], [.135, .116, .094], 8), 48, voxel=.012)
-    def cuisse(bm, hx=hx, s=s):
-        c = s * .3
-        loft(bm, [(.85, hx + s * .012, .006, .132, .134), (.58, hx + s * .008, .016, .11, .112)], 6, cap=False, a0=c - 1.5, a1=c + 1.5)
-        def point(p, a, e): return (p.x, p.y, p.z + .025 * max(0, math.cos(a)) * max(0, 1 - abs(e)))
-        shell(bm, (hx, .455, .052), .086, .086, .064, -1.1, 1.2, -1.4, 1.4, nu=5, nv=2, warp=point)
-    hard(f'leg{n}__plate', cuisse, thick=.012)
-    hard(f'knee{n}__plate', lambda bm, hx=hx: loft(bm, [(.43, hx, .005, .088, .09), (.33, hx, -.006, .098, .104), (.2, hx, .0, .082, .084), (.12, hx, .004, .078, .08)], 8, cap=True))
-    def greave_bands(bm, hx=hx):
-        for y, r in ((.34, .101), (.2, .086)):
-            loft(bm, [(y + .015, hx, -.004, r, r * 1.05), (y - .015, hx, -.004, r, r * 1.05)], 8, cap=False)
-    hard(f'knee{n}__iron', greave_bands, thick=.008)
-    def sabaton(bm, hx=hx):
-        blob(bm, (hx, .092, -.005), .078, (1.0, .95, 1.1), 1)
-        blob(bm, (hx, .064, .09), .074, (1.05, .82, 1.6), 1)
-        blob(bm, (hx, .052, .2), .054, (1.05, .78, 1.1), 1)
-        blob(bm, (hx, .05, -.065), .054, (1.0, .9, .8), 1)
-    soft(f'knee{n}__iron.1', sabaton, 60, voxel=.008)
+    soft(f'leg{n}__cloth', lambda bm, hx=hx: tube(bm, [(hx, .97, -.01), (hx * 1.06, .72, .0), (hx, .46, .01)], [.15, .13, .11], 10), 300, voxel=.012)
+    def boot(bm, hx=hx):
+        tube(bm, [(hx, .5, .0), (hx, .3, -.005), (hx, .13, -.01)], [.115, .1, .095], 10)
+        blob(bm, (hx, .085, .02), .09, (1.05, .9, 1.4), 2)
+        blob(bm, (hx, .06, .15), .07, (1.1, .75, 1.2), 2)
+        blob(bm, (hx, .06, -.07), .065, (1.0, .9, .8), 2)
+        loft(bm, [(.03, hx, .04, .11, .2), (.0, hx, .04, .11, .2)], 12, cap=True)   # the sole
+    soft(f'knee{n}__leather', boot, 520, voxel=.009)
+    hard(f'knee{n}__oilskin', lambda bm, hx=hx: loft(bm, [(.56, hx, .0, .14, .14), (.47, hx, .0, .13, .13)], 12, cap=False), thick=.014,
+         outward=(hx, .5, 0))   # the boot top folded down
 
 result = tally()

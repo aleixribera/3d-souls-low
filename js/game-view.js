@@ -210,8 +210,8 @@ Object.assign(Game, {
   // pillars, ledges, floors, roofs and closed gates (rails are low enough to look over). Props count with a smaller
   // margin (`propMargin`), so a low one (a cart, a well) right behind the player never snaps the camera onto the
   // player's head, yet the camera never stands so close to one that its near plane cuts it open (pass 268).
-  boomFit(x, y, z, dx, dy, dz) {
-    const m = CONFIG.camera.wallMargin, pm = CONFIG.camera.propMargin;
+  boomFit(x, y, z, dx, dy, dz, hard) {
+    const m = hard ?? CONFIG.camera.wallMargin, pm = hard ?? CONFIG.camera.propMargin;
     let f = 1;
     for (const s of world.solids) if (!s.low) f = Math.min(f, segBox3(x, y, z, dx, dy, dz, s, s.kind === 'prop' ? pm : m));
     for (const s of world.slabs) f = Math.min(f, segBox3(x, y, z, dx, dy, dz, s, m));
@@ -252,6 +252,93 @@ Object.assign(Game, {
     const K = CONFIG.camera, floor = world.groundAt(x, z, y), ceil = world.ceilingAt(x, z, base + K.lookHeight);
     return Math.min(Math.max(y, (floor > -Infinity ? floor : base) + K.floor), ceil - K.ceilingMargin);
   },
+  // (pass 278, Aleix: "Camera around corners gets cut and blocks visibility", "Downward stairs glitch the camera"; the
+  // rules: docs/story/camera.md) Room levels: the camera on a boom from a pivot that trails the player's head (the
+  // follow's lag lives in the pivot, so the camera always stands on the boom's own line and never cuts a corner the boom
+  // clears). The boom's length eases in quickly and out slowly toward the share that fits (`fit`: the boom now, and
+  // the boom from where the player will be `ahead` s on, so a corner coming pulls it in before it cuts the view); only
+  // a wall closer than the hard margins (`hardMargin`, `hardFloor`) moves it at once. Its height eases toward the floor
+  // and roof margins the same way (a step under it, or the stair head behind the player going down, lifts it smoothly).
+  placeBoom(dt, snap, k, look, base, head, height, ox, oz, t) {
+    const K = CONFIG.camera, B = K.boom, p = this.player, c = this.cam;
+    const piv = c.pivot || (c.pivot = new THREE.Vector3());
+    // the boom's length eases too (a lock taken or let go, a group's pull, a zone's view change it at once)
+    const L0 = Math.hypot(ox, oz);
+    if (snap || c.boom === undefined || c.len === undefined) { piv.set(p.x, head, p.z); c.boom = t; c.len = L0; }
+    else { piv.x += (p.x - piv.x) * k; piv.z += (p.z - piv.z) * k; piv.y = head; c.len += (L0 - c.len) * k; }
+    if (L0 > 1e-6) { ox *= c.len / L0; oz *= c.len / L0; }
+    // the pivot stays where the player walked: drawn quickly (not at once: that was a jump past a rack's corner) to the
+    // player while a wall or a prop stands between them
+    if (!snap && this.boomFit(p.x, head, p.z, piv.x - p.x, 0, piv.z - p.z, B.hardMargin) < 1) {
+      const q = 1 - Math.exp(-B.pivotRate * dt); piv.x += (p.x - piv.x) * q; piv.z += (p.z - piv.z) * q; }
+    // over the clutter (Arkham, God of War): where the boom raised `lift` m fits clearly further (a cart, a rack, a
+    // stall's roof behind the player), the camera rises over it and looks down, eased, rather than closing on his back
+    const ax = p.vx * B.ahead, az = p.vz * B.ahead, reach = ax || az ? this.boomFit(p.x, head, p.z, ax, 0, az, B.hardMargin) : 0;
+    const low = Math.min(t, this.boomShare(piv.x, piv.z, height, ox, oz, head, base, ax, az, reach)),
+      high = low < 0.95 ? this.boomShare(piv.x, piv.z, height + B.lift, ox, oz, head, base, ax, az, reach) : low;
+    const lifted = high > low + B.liftGain, want = lifted ? high : low;
+    c.lift = snap || c.lift === undefined ? (lifted ? B.lift : 0) : c.lift + ((lifted ? B.lift : 0) - c.lift) * (1 - Math.exp(-B.heightRate * dt));
+    if (snap) c.boom = want;
+    else c.boom += (want - c.boom) * (1 - Math.exp(-(want < c.boom ? B.inRate : B.outRate) * dt));
+    // height: eased toward the floor and roof margins at the camera's own place, never inside them by the hard ones
+    const cy0 = base + (height + c.lift) * Math.max(c.boom, 0.5) + (1 - c.boom) * K.closeRaise;
+    let x = piv.x + ox * c.boom, z = piv.z + oz * c.boom;
+    const ceil = world.ceilingAt(x, z, base + K.lookHeight), floor = world.groundAt(x, z, Math.min(cy0, ceil - K.ceilingMargin) + K.floor);   // the floor under the roof over the player
+    const flo = (floor > -Infinity ? floor : base);
+    const yWant = Math.min(Math.max(cy0, flo + K.floor), ceil - K.ceilingMargin);
+    const y = snap || c.camY === undefined ? yWant : c.camY + (yWant - c.camY) * (1 - Math.exp(-B.heightRate * dt));
+    c.camY = Math.min(Math.max(y, flo + B.hardFloor), ceil - B.hardFloor);
+    // the hard limit: never past what fits with the small margins (a wall's face, not its cushion)
+    const hard = this.boomFit(piv.x, head, piv.z, x - piv.x, c.camY - head, z - piv.z, B.hardMargin);
+    if (hard < 1) { c.boom *= hard; x = piv.x + ox * c.boom; z = piv.z + oz * c.boom; c.camY = head + (c.camY - head) * hard; }   // the point on the tested line
+    c.pos.set(x, c.camY, z);
+    if (snap) c.look.copy(look);
+    else c.look.lerp(look, 1 - Math.exp(-K.lookRate * dt));
+  },
+  // The share of a boom (ox, oz, rising to `h`) that fits from the pivot (x, z), and from where the player will be
+  // (ax, az ahead, `reach` of it through open floor, never through the wall beside him), that one `aheadSlack` looser.
+  boomShare(x, z, h, ox, oz, head, base, ax, az, reach) {
+    const B = CONFIG.camera.boom, p = this.player;
+    let f = Math.max(0, this.boomFit(x, head, z, ox, this.camY(x + ox, z + oz, base + h, base) - head, oz));
+    if (ax || az) { const qx = p.x + ax * reach, qz = p.z + az * reach;
+      f = Math.min(f, Math.max(0, this.boomFit(qx, head, qz, ox, this.camY(qx + ox, qz + oz, base + h, base) - head, oz)) + B.aheadSlack); }
+    return clamp(f, 0, 1);
+  },
+  // (pass 278, Aleix: "The camera must keep showing the player and enemies clearly, even when tight"; docs/story/camera.md)
+  // A fight of several (God of War 2018, Arkham): the boom pulls back as the foes fighting the player spread (`pull` m
+  // per m past `near`, at most `maxPull`), and the foe whose turn it is (js/crowd.js turnHolder) is turned into view
+  // when it stands past `edge` of the half width: unlocked the camera turns toward it, locked the lock's rest moves
+  // toward it (at most `maxYaw` rad), easing back once it is in view. A duel (one foe) keeps the lock's own framing
+  // (Sekiro). Returns the extra boom length.
+  frameFight(dt, snap, dist) {
+    const G = CONFIG.camera.group, c = this.cam, p = this.player;
+    if (typeof camera === 'undefined' || !p) { c.groupPull = 0; c.frameYaw = 0; return 0; }
+    if (!p.alive()) { c.groupPull = (c.groupPull || 0) * Math.exp(-G.pullRate * dt); c.frameYaw = 0; return c.groupPull; }   // eased out, never dropped at once
+    if (this.lock !== c.frameLock) { c.frameLock = this.lock; c.frameYaw = 0; }   // a new lock starts from its own rest
+    const fx = Math.sin(c.yaw), fz = Math.cos(c.yaw), half = Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect);
+    const holder = typeof crowd !== 'undefined' && crowd.turnHolder ? crowd.turnHolder(this.enemies) : null;
+    let n = 0, far = 0, shift = 0;
+    for (const e of this.enemies) {
+      if (!e.fightingPlayer() || e.figure) continue;
+      const rx = e.x - p.x, rz = e.z - p.z, d = Math.hypot(rx, rz);
+      if (d > G.range) continue;
+      n++; far = Math.max(far, d);
+      if (e !== holder) continue;
+      // its bearing as the camera sees it (the camera `dist` behind the player)
+      const ahead = rx * fx + rz * fz + dist, lat = rx * fz - rz * fx, a = Math.atan2(lat, Math.max(0.1, ahead)), lim = half * G.edge;
+      if (Math.abs(a) > lim) shift = Math.sign(a) * (Math.abs(a) - lim);   // a > 0: it stands where the yaw grows
+    }
+    const want = n >= 2 ? clamp((far - G.near) * G.pull, 0, G.maxPull) : 0;
+    c.groupPull = snap || c.groupPull === undefined ? want : c.groupPull + (want - c.groupPull) * (1 - Math.exp(-G.pullRate * dt));
+    if (snap) c.frameYaw = 0;
+    else if (shift) {
+      const turn = clamp(shift, -G.turnRate * dt, G.turnRate * dt);
+      if (this.lock) c.frameYaw = clamp((c.frameYaw || 0) + turn, -G.maxYaw, G.maxYaw);
+      else if (!(this.mouseHold > 0)) c.yaw += turn;
+    }
+    if (!shift || !this.lock) c.frameYaw = (c.frameYaw || 0) * Math.exp(-G.backRate * dt);
+    return c.groupPull;
+  },
   updateCamera(dt, snap) {
     if (this.kind === 'bossBattle') { bossBattle.updateCamera(this, dt, snap); return; }
     const K = CONFIG.camera, Z = CONFIG.zoom, Lk = CONFIG.lock, W = world, p = this.player, c = this.cam;
@@ -288,7 +375,7 @@ Object.assign(Game, {
       if (snap || !c.lockSide) c.lockSide = across < 0 ? -1 : 1;
       else if (!(c.sideHeld > 0) && across * c.lockSide < -Lk.sideFlip) c.lockSide = -c.lockSide;
       c.sideHeld = Math.max(0, (c.sideHeld || 0) - dt);   // a side clearView chose (pass 227) holds a moment
-      const off = angDiff(line + c.lockSide * Lk.side, c.yaw);
+      const off = angDiff(line + c.lockSide * Lk.side + (c.frameYaw || 0), c.yaw);
       const excess = Math.sign(off) * Math.max(0, Math.abs(off) - Lk.slack);
       if (snap) c.yaw += off;
       else c.yaw += excess * (1 - Math.exp(-Lk.camYawRate * dt)) + (off - excess) * Lk.drift * dt;
@@ -315,6 +402,7 @@ Object.assign(Game, {
         dist += K.leanPullback * w; pitch += K.leanRaise * w / dist;
       }
     }
+    dist += this.frameFight(dt, snap, dist);
     // A Finishing Blow: the camera leans in on it, then eases back (CONFIG.finisher.camera).
     const xk = finisher.cameraWeight(this, dt, snap);
     if (xk > 0) { dist *= 1 - CONFIG.finisher.camera.push * xk; look.y -= CONFIG.finisher.camera.lower * xk; }
@@ -344,19 +432,18 @@ Object.assign(Game, {
     };
     if (!snap && !swing && !(fv && fv.punch)) this.clearView(dt, dist, boomAt);   // a Finishing Blow's swing keeps its own path
     const fx = Math.sin(c.yaw + swing), fz = Math.cos(c.yaw + swing);
-    const ox = -fx * dist, oz = -fz * dist, t = boomAt(c.yaw + swing);
-    const wx = p.x + ox * t, wz = p.z + oz * t;
-    const want = new THREE.Vector3(wx, this.camY(wx, wz, base + height * Math.max(t, 0.5) + (1 - t) * K.closeRaise, base), wz);
-    // A snap (a level start, a respawn) copies: a lerp keeps a NaN forever, so one bad frame followed the camera into
-    // every later level (pass 86).
-    if (snap) { c.pos.copy(want); c.look.copy(look); }
-    else { c.pos.lerp(want, k); c.look.lerp(look, 1 - Math.exp(-K.lookRate * dt)); }
-    if (W.solids) {
-      // The smoothed position can cut a corner: pull it back along the line from the player if it would.
-      const dx = c.pos.x - p.x, dz = c.pos.z - p.z, f = this.boomFit(p.x, head, p.z, dx, c.pos.y - head, dz);
-      if (f < 1) { c.pos.x = p.x + dx * f; c.pos.z = p.z + dz * f; }
-    } else { c.pos.x = clamp(c.pos.x, loX, hiX); c.pos.z = clamp(c.pos.z, -limZ, limZ); }
-    c.pos.y = this.camY(c.pos.x, c.pos.z, c.pos.y, base);   // never through floor or ceiling
+    const ox = -fx * dist, oz = -fz * dist;
+    if (W.solids) this.placeBoom(dt, snap, k, look, base, head, height, ox, oz, boomAt(c.yaw + swing));
+    else {
+      const t = boomAt(c.yaw + swing), wx = p.x + ox * t, wz = p.z + oz * t;
+      const want = new THREE.Vector3(wx, this.camY(wx, wz, base + height * Math.max(t, 0.5) + (1 - t) * K.closeRaise, base), wz);
+      // A snap (a level start, a respawn) copies: a lerp keeps a NaN forever, so one bad frame followed the camera into
+      // every later level (pass 86).
+      if (snap) { c.pos.copy(want); c.look.copy(look); }
+      else { c.pos.lerp(want, k); c.look.lerp(look, 1 - Math.exp(-K.lookRate * dt)); }
+      c.pos.x = clamp(c.pos.x, loX, hiX); c.pos.z = clamp(c.pos.z, -limZ, limZ);
+      c.pos.y = this.camY(c.pos.x, c.pos.z, c.pos.y, base);   // never through floor or ceiling
+    }
     if (snap) { c.prevPos.copy(c.pos); c.prevLook.copy(c.look); }
   },
 });

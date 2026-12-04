@@ -25,7 +25,6 @@
 //   skip:    the "Esc  Skip" cap from `from` s for `for` s, and again for `again` s after any other key (not on a first showing).
 const SHOWCASE = {
   bpm: 128, length: 62, seed: 20261114, preroll: 1.6,
-  again: 24,   // h: a launch on a version it has not played for yet plays it, at most once in this many hours (Aleix)
   pace: { won: 16, modifiers: ['quickened', 'unbroken'] },   // fight 17 of a run, with two of its modifiers
   kit: ['wind-blade', 'ash-legion'],                          // keys 1 and 4
   profile: 'maren',                                           // the bot's temperament between beats (BOT_PROFILES)

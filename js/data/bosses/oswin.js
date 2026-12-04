@@ -1,6 +1,6 @@
 'use strict';
 // ============================================================================
-// Oswin, the First Crown (v7.46.0; his own since pass 47), the boss of Level 11, js/levels/aurel-in-ash.js (STORY.md 10g)
+// Oswin, the Carnival King (pass 296; the First Crown before, v7.46.0, his own since pass 47), the boss of Level 11, js/levels/aurel-in-ash.js (STORY.md villain 10)
 // ============================================================================
 // The first king of Thrale the Ember ever wore, laid beneath the throne with the crown still on him, risen when the
 // hunger, refused, burned the city it could not keep. The throne court's floor is his grave, and it does not hold: every
@@ -25,27 +25,32 @@
 // (0 level ahead, -1.57 straight up, positive dips the head), worked out into the weapon bone's angle after the poses.
 
 // ---- his figure: built in Blender (tools/blender/oswin.py), one piece per bone -----------------------------------------
-// Grey ash for skin, a long white beard and mane, the First Crown fused to his brow (seven tines like flames, ember-stones
-// that never went out); a gold torc; an archaic cuirass of bronze scales; round bronze pauldrons; burial bands round
-// forearms and feet; gold arm-rings; a kilt of studded lappets; the king's mantle burned nearly black, its hem still
-// smouldering (`ember`); the Crown's Axe, a great bearded crescent on a gold-bound haft. Seams of fire up his forearms,
-// across his breast and his face (`burn`) show only while he burns.
+// (pass 296) The Carnival King as a parade giant gone wrong: a porcelain mask with a fixed grin lit from inside, cracked across,
+// where his face should be; a crooked crown too tall for him; a great pleated ruff; puffed and slashed magenta sleeves;
+// a paunch in a quilted doublet; white mime's gloves, the left torn at its long black nails; a torn fold of the mantle
+// over his left shoulder; striped hose and curled shoes; a magenta mantle to the floor with
+// an ermine collar and gold tassels. His sceptre is a firework: a crowned cage of rockets on a gold staff, fuses lit.
+// Lit fuses wind up his gloves and down his doublet (`burn`) only while he burns. The model id is kept (saves, tests).
 MODEL_DEFS.oswinFirstCrown = {
   extends: 'ironKnight', faction: 'ironbound', budget: 'boss', fit: 1.0, limbSides: 8, rim: 0.5,
   proportions: { shoulderX: 0.42, torsoW: 0.3, torsoD: 0.2, armR: 0.085, legR: 0.1, headR: 0.12, handR: 0.07, footLen: 0.34 },
-  posture: { chest: [0.08, 0, 0], neck: [0.1, 0, 0], head: [-0.06, 0, 0], elbowL: [-0.3, 0, 0], elbowR: [-0.35, 0, 0] },   // stooped with age, the head still high
+  // (pass 296) he looms: chest bowed, the masked head thrust forward and tipped down at you
+  posture: { chest: [0.14, 0, 0], neck: [0.22, 0, 0], head: [-0.04, 0, 0.06], elbowL: [-0.3, 0, 0], elbowR: [-0.35, 0, 0] },
   materials: {
-    skin: { tex: 'rotSkin', tint: 0x8c8780, decay: 0.75 },              // ash laid over dead skin
-    hair: { tex: 'margitFur', tint: 0xdcd6cc, decay: 0.35 },            // an old king's white mane
-    gold: { tex: 'sentinelFiligree', tint: 0xc89a48, decay: 0.55, rim: 0.5 },   // old gold, sooted
-    bronze: { tex: 'wornGilt', tint: 0x8a6a3a, decay: 0.7, rim: 0.45 },
-    cloth: { tex: 'rottenCloth', tint: 0x8a8070, decay: 0.75 },         // burial linen, grey with ash
-    mantle: { tex: 'duelistVelvet', tint: 0x5a1410, decay: 0.6, double: true, rim: 0.3 },   // Thrale's crimson, burned nearly black
-    leather: { tex: 'crackedLeather', tint: 0x3a2c22, decay: 0.6, double: true },
-    iron: { tex: 'execBlade', tint: 0x5a5450, decay: 0.7, rim: 0.5, steel: true },   // (pass 145) banded as steel in cel, one hard glint
-    ember: { glow: 0xff7a28 },                                          // the crown's stones and the mantle's hem, always alight
-    burn: { glow: 0xff6a20, burn: true },
-    eye: { glow: 0xff8a3a },
+    mask: { tex: 'paleSkin', tint: 0xf2ece2, decay: 0.2 },                   // old porcelain, the paint worn at its edges
+    paint: { tex: 'abbeyLinen', tint: 0xc0122c, decay: 0.15 },               // the lips, the diamonds, the rouge: crimson
+    dark: { tex: 'ashSoot', tint: 0x140a12, decay: 0.2 },                    // the grin cut deep, the eye holes, his shoes
+    ribbon: { tex: 'duelistVelvet', tint: 0x4a1866, decay: 0.4, double: true },
+    gold: { tex: 'sentinelFiligree', tint: 0xe8b440, decay: 0.35, rim: 0.5 },
+    robe: { tex: 'duelistVelvet', tint: 0xe0108c, decay: 0.35, double: true, rim: 0.3 },   // carnival magenta, sooted
+    doublet: { tex: 'quiltedGambeson', tint: 0x2c1036, decay: 0.45 },
+    ruff: { tex: 'abbeyLinen', tint: 0xeee6d6, decay: 0.3 },                 // the ruff, the ermine, the teeth, the hose
+    glove: { tex: 'abbeyLinen', tint: 0xe6e0d6, decay: 0.25 },
+    rocket: { tex: 'abbeyLinen', tint: 0xd82424, decay: 0.2, rim: 0.5 },     // the sceptre's rockets: the tell's slot
+    spark: { glow: 0xffc850 },                                               // the crown's paste jewels and the lit fuses
+    grin: { glow: 0xffa030 },                                                // the grin, lit from inside
+    burn: { glow: 0xff4ab0, burn: true },
+    eye: { glow: 0xffd060 },
   },
   bones: {
     loinF: { parent: 'spin', at: [0, -0.02, 0.2] }, loinB: { parent: 'spin', at: [0, -0.02, -0.2] },
@@ -53,24 +58,24 @@ MODEL_DEFS.oswinFirstCrown = {
   },
   body: { torso: null, pelvis: null, arms: null, legs: null, head: null, neck: null, hands: null, feet: null },
   parts: Object.entries({
-    head: ['skin', 'hair', 'gold', 'ember', 'burn'], chest: ['skin', 'bronze', 'gold', 'mantle', 'burn'], spin: ['cloth', 'leather', 'gold'],
-    loinF: ['leather', 'gold'], loinB: ['leather', 'gold'], capeA: ['mantle'], capeB: ['mantle'], capeC: ['mantle', 'ember'],
-    armL: ['skin', 'bronze', 'gold'], armR: ['skin', 'bronze', 'gold'], elbowL: ['skin', 'skin.1', 'cloth', 'burn'], elbowR: ['skin', 'skin.1', 'cloth', 'burn'],
-    legL: ['skin'], legR: ['skin'], kneeL: ['skin', 'bronze', 'cloth'], kneeR: ['skin', 'bronze', 'cloth'],
-    weapon: ['leather', 'iron', 'gold'],
+    head: ['mask', 'paint', 'dark', 'grin', 'ruff', 'ribbon', 'gold', 'spark'], chest: ['doublet', 'gold', 'ruff', 'ruff.1', 'dark', 'robe', 'burn'],
+    spin: ['doublet', 'gold'], loinF: ['robe', 'gold'], loinB: ['robe', 'gold'], capeA: ['robe', 'gold'], capeB: ['robe', 'gold'], capeC: ['robe', 'gold'],
+    armL: ['robe', 'robe.1', 'doublet', 'ribbon', 'gold'], armR: ['robe', 'doublet', 'ribbon', 'gold'],
+    elbowL: ['glove', 'glove.1', 'gold', 'burn', 'dark'], elbowR: ['glove', 'glove.1', 'gold', 'burn'],
+    legL: ['doublet'], legR: ['doublet'], kneeL: ['robe', 'doublet', 'gold', 'dark'], kneeR: ['robe', 'doublet', 'gold', 'dark'],
+    weapon: ['gold', 'rocket', 'robe', 'spark', 'ruff'],
   }).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `oswin:${bone}__${s}`, bone, slot: s.split('.')[0], tile: 0.42,
     ...(bone === 'weapon' ? { weapon: true } : {}) }))),
-  weapon: null,          // the Crown's Axe is part of the figure (the `weapon: true` pieces above)
+  weapon: null,          // the Firework Sceptre is part of the figure (the `weapon: true` pieces above)
   weaponRest: 1.0,       // at rest its head hangs low before his right foot
-  // (pass 145, docs/bosses/system.md 4) the wind-up's tell sits on what strikes, never over his body: the axe's bit
-  // (`edgeTell`), or a hit's `tell`: a burning fist or a foot thrown down. Uncrowned, with the axe cast down, every blow
-  // names its own. A heavy grows that halo instead of washing him orange (`tellsGrow`). Bone-local at rest: the right
-  // fist round the weapon bone's origin, the left 0.36 below the elbow, the feet 0.4 below the knees.
-  edgeTell: { slot: 'iron', size: 0.6, along: 0.82 },
+  // (pass 145) the wind-up's tell sits on what strikes: the sceptre's rockets (`edgeTell`), or a hit's `tell`: a fist or a
+  // foot thrown down. Bone-local at rest: the right fist round the weapon bone's origin, the left 0.36 below the elbow,
+  // the feet 0.4 below the knees.
+  edgeTell: { slot: 'rocket', size: 0.6, along: 0.8 },
   tells: { fistR: { bone: 'elbowR', at: [0, -0.36, 0.02], size: 0.34 }, fistL: { bone: 'elbowL', at: [0, -0.36, 0.02], size: 0.34 },
     footR: { bone: 'kneeR', at: [0, -0.4, 0.12], size: 0.5 }, footL: { bone: 'kneeL', at: [0, -0.4, 0.12], size: 0.5 } },
-  tellsGrow: true,   // (pass 146) the fists' halos a size down: grown for a heavy, the Sworn Fist's hid his head (bars-1)
-  eyes: { color: 0xff8a3a, size: 0.011, spread: 0.034, at: [0, 0.12, 0.085] },   // deep under the brow
+  tellsGrow: true,
+  eyes: { color: 0xffd060, size: 0.019, spread: 0.04, at: [0, 0.176, 0.1] },   // small and bright, deep in the mask's holes
   anim: {
     idle: { breathRate: 0.55, breath: 0.016, headDrift: 0.025, sway: 0.01, twitch: 0 }, walk: { twist: 0.08, roll: 0.05, headNod: 0.025, elbow: 0.08, drag: 0.1 },
     flinch: { head: 0.25, chest: 0.25, arms: 0.2 }, death: { buckle: 0.9, slump: 1.0 },
@@ -305,10 +310,10 @@ MODEL_DEFS.oswinFirstCrown = {
   const HAMMER = { w: 2.6, h: 2.4, d: 3.4, fwd: 2.0, y: 1.0 };                // both hands brought down onto you
   const KNEELING = { w: 2.4, h: 1.6, d: 2.8, fwd: 1.6, y: 0.6 };              // ... from one knee
   const OSWIN = {
-    id: 'oswin', model: 'oswinFirstCrown', name: 'Oswin, the First Crown',
-    description: 'The first king the Ember ever wore, risen from beneath his throne. Every stamp and every blow of his axe cracks the floor open, and the cracks stay open; when he calls on the throne, every one of them stands up as a wall of fire. Fight where the floor is whole. At 40% he casts the axe down and the Ember takes his hands: his burning fists can be parried, but when he spreads his arms to take hold of you, only a roll gets clear.',
-    scale: 2.2, bulk: 1.3, radius: 1.0, color: 0x6a5a48, weapon: 'greataxe', idle: 'sway',
-    visual: { skin: 0x8c8780, skinMetal: 0.1, metal: 0.4, roughness: 0.7, rim: 0.9 },
+    id: 'oswin', model: 'oswinFirstCrown', name: 'Oswin, the Carnival King',
+    description: 'A deposed king who crowned himself again on the carnival island, behind a painted grin. Every stamp and every blow of his firework sceptre cracks the parade floor open, and the cracks stay open; when he cries "Long live the king!", every one of them stands up as a wall of fireworks. Fight where the floor is whole. At 40% he casts the sceptre down and fights with his burning hands: his fists can be parried, but when he spreads his arms to take hold of you, only a roll gets clear.',
+    scale: 2.2, bulk: 1.3, radius: 1.0, color: 0xc8146a, weapon: 'greataxe', fireworks: [0xff3ca0, 0xffd040, 0x40d8ff, 0xa0ff60, 0xffffff], idle: 'sway',
+    visual: { skin: 0xf2ece2, skinMetal: 0.1, metal: 0.4, roughness: 0.7, rim: 0.9 },
     // hp: pass 45 (v7.65.0), a skilled player alone beats him in about a minute (tools/bot-fights.cjs BOTS=1 CLEAN=1);
     // kept until every boss is reworked (Aleix, 2026-11-13).
     hp: 3500, poise: 280, speed: 2.5, turnRate: 3.0, trackRate: 1.5, approach: 0.5, kite: 0.1,
@@ -330,7 +335,7 @@ MODEL_DEFS.oswinFirstCrown = {
         followUps: [{ attack: 'threefold', if: 'near', chance: 0.22 }, { attack: 'headsman', chance: 0.17 }],
         damage: 26, poise: 45, knock: 7, lunge: 0, range: 9, box: CRACK },
       // The Headsman's Fall: the axe straight up over his head, held; straight down, and the floor splits on from the bit.
-      { id: 'headsman', name: 'The Headsman\'s Fall', anim: 'chop', pose: 'oswinHeadsman', tracking: { rate: 2.0, commit: 0.65 }, markers: glint(0), chance: 0.7,
+      { id: 'headsman', name: 'The Royal Decree', anim: 'chop', pose: 'oswinHeadsman', tracking: { rate: 2.0, commit: 0.65 }, markers: glint(0), chance: 0.7,
         hits: [{ startup: 1.3, active: 0.16, follow: 0.4, hold: { at: 0.6, time: [0.2, 0.8], chance: 0.3 }, seam: { from: 3.0, len: 6 },
                  impact: { ring: 2.4, crack: 2.0, dust: 16, shake: 0.16 } }], recovery: 3.4,
         damage: 44, heavy: true, poise: 75, knock: 9, lunge: 1.0, range: 5.2, box: CHOP },
@@ -390,7 +395,7 @@ MODEL_DEFS.oswinFirstCrown = {
         hits: [{ tell: 'fistR', startup: 1.0, active: 0.18, follow: 0.6 }], recovery: 3.8,
         damage: 56, heavy: true, poise: 90, knock: 12, lunge: 4.5, range: 5, box: GRAB },
       // Fists of the Ember: a hook from the left, one from the right, both fists into the floor; it splits ahead.
-      { id: 'emberFists', name: 'Fists of the Ember', anim: 'sweep', pose: 'oswinFists', tracking: { rate: 3.0, commit: 0.7 }, markers: glint(0, 1, 2), chance: 0.7,
+      { id: 'emberFists', name: 'Fists of the Fuse', anim: 'sweep', pose: 'oswinFists', tracking: { rate: 3.0, commit: 0.7 }, markers: glint(0, 1, 2), chance: 0.7,
         hits: [{ tell: 'fistL', startup: 0.75, active: 0.14, follow: 0.71, step: { from: 0.3, speed: 3.5, side: 0 } },
                { tell: 'fistR', startup: 0.42, active: 0.14, follow: 0.75, step: { from: 0.1, speed: 3.5, side: 0 } },
                { tell: 'fistR', startup: 0.85, active: 0.16, follow: 0.45, box: { w: 2.6, h: 2.0, d: 3.6, fwd: 2.0, y: 0.9 }, seam: { from: 2.2, len: 6 },
@@ -421,7 +426,7 @@ MODEL_DEFS.oswinFirstCrown = {
         damage: 34, poise: 55, knock: 9, lunge: 2.4, range: 4.6, box: PALM },
       // The First Hunger: on one knee, both hands driven down onto you (pass 145: parry them) and into the floor; they stay
       // there while every open seam glows, and it burns; he drives them down again and it burns again.
-      { id: 'firstHunger', name: 'The First Hunger', anim: 'stomp', pose: 'oswinHunger', when: 'seamed', tracking: { rate: 1.4, commit: 0.4 }, markers: glint(0), chance: 0.15,
+      { id: 'firstHunger', name: 'The Grand Finale', anim: 'stomp', pose: 'oswinHunger', when: 'seamed', tracking: { rate: 1.4, commit: 0.4 }, markers: glint(0), chance: 0.15,
         hits: [{ tell: 'fistR', startup: 1.1, active: 0.16, follow: 0.2, box: KNEELING, damage: 30, impact: { ring: 2.0, crack: 0.8, dust: 10, shake: 0.12 } },
                { tell: 'fistR', startup: 1.1, active: 0.4, follow: 0.9, erupt: { keep: true }, box: FIRE },
                { tell: 'fistR', startup: 0.85, active: 0.4, follow: 0.5, erupt: true, box: FIRE }], recovery: 3.4,

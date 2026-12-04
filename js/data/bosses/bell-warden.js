@@ -22,40 +22,43 @@
 // chest's heading (pitch 0 level ahead, -1.57 straight up, positive dips the bell; yaw + to his left).
 
 // ---- his figure: built in Blender (tools/blender/bellwarden.py), one piece per bone ------------------------------------------
-// A verdigris bronze colossus cast like the bell he keeps: a bell for a helm with a barred gaol window, bells for pauldrons
-// and skirt, crossed chains locked at the breast, shackles. Pass 68: his own bell maul baked on the weapon bone (a cast
-// bell on an iron-banded haft, its canons bolted to a forged socket, the clapper inside), chained shut (`muffle`) until he
-// wakes, its crack lit (`toll`) after.
+// Pass 290 (the boss rework, Aleix: "scary like the old elden ring bosses"): the Hushfall bronze monk. A temple statue of a
+// monk cast in verdigris bronze that walks: a small bald head sunk in a hump of shoulders, hollow sockets with cold lights,
+// lips stapled shut; a saffron kasaya over his left shoulder, the right arm bare and roped, a mala of dark beads; on his
+// back a timber frame with the great bell hung above his head, wrapped silent (`muffle`) and hung with prayer strips. His
+// weapon: a temple striker, a log on a roped haft, its face capped in bright bronze (the `bell` slot, his reach and his
+// tell), wrapped silent too until he wakes; then the cracks in his face, his bell and his striker light (`toll`).
 MODEL_DEFS.bellWarden = {
   extends: 'ironKnight', faction: 'ironbound', budget: 'boss', fit: 1.0, limbSides: 8, rim: 0.45,
-  proportions: { shoulderX: 0.37, torsoW: 0.265, torsoD: 0.19, armR: 0.085, legR: 0.1, headR: 0.14, handR: 0.075, footLen: 0.34 },
-  posture: { chest: [0.1, 0, 0], neck: [0.06, 0, 0], head: [0.02, 0, 0], elbowL: [-0.3, 0, 0], elbowR: [-0.35, 0, 0] },
+  proportions: { shoulderX: 0.37, torsoW: 0.3, torsoD: 0.24, armR: 0.1, legR: 0.12, headR: 0.12, handR: 0.08, footLen: 0.3 },
+  posture: { chest: [0.22, 0, 0], neck: [0.12, 0, 0], head: [-0.12, 0, 0], elbowL: [-0.3, 0, 0], elbowR: [-0.35, 0, 0] },   // (pass 290) hunched, the head thrust forward and up at you
   materials: {
-    bronze: { tex: 'bellBronzeDark', tint: 0x9cb8aa, decay: 0.6, size: 512, double: true },   // (pass 123) dark in cel: the light bellBronze read pale yellow-green, a toy
-    bell: { tex: 'bellBronze', tint: 0xd8c890, decay: 0.4, size: 512, steel: true },   // (pass 123) the maul's bell: the one bright bronze on him, banded with a glint (his reach)
-    trim: { tex: 'wornGilt', decay: 0.4 },
-    mail: { tex: 'knightMail', tint: 0x707a79, decay: 0.7 },
-    rust: { tex: 'rustedIron', tint: 0x6a7a62, decay: 0.8 },
+    skin: { tex: 'bellBronzeDark', tint: 0x9cb8aa, decay: 0.6, size: 512 },   // a statue's verdigris bronze
+    robe: { tex: 'rottenCloth', tint: 0xffa83a, decay: 0.35, double: true, rim: 0.2 },   // saffron, worn: the brightest colour on him
+    dark: { tex: 'midnightCloth', tint: 0x3a3236, decay: 0.6 },
+    rope: { tex: 'abbeyLinen', tint: 0xc8b48a, decay: 0.5 },
+    wood: { tex: 'paviseWood', tint: 0x6a4a30, decay: 0.6 },
+    bronze: { tex: 'bellBronze', tint: 0xe0c070, decay: 0.4, size: 512, steel: true, double: true },   // the great bell on his back
+    bell: { tex: 'bellBronze', tint: 0xf0d080, decay: 0.3, size: 512, steel: true, double: true },     // the striker's face: his reach
+    muffle: { tex: 'abbeyLinen', tint: 0xe6dcc4, decay: 0.45, double: true, rim: 0.15 },
+    paper: { tex: 'archerCanvas', tint: 0xf2ead2, decay: 0.3, double: true, rim: 0.1 },
+    beads: { tex: 'paviseWood', tint: 0x7a2418, decay: 0.4 },
     iron: { tex: 'dentedSteel', tint: 0x4a5058, decay: 0.8 },
-    cloth: { tex: 'oathLinen', tint: 0xbcb4a0, decay: 0.65, double: true, rim: 0.15 },   // edge-on, a strip took the rim as a white line
-    leather: { tex: 'crackedLeather', tint: 0x5e6860, decay: 0.7 },
     void: { tex: 'ashSoot', tint: 0x0a0908, decay: 0.9 },
-    wood: { tex: 'paviseWood', tint: 0x4a4034, decay: 0.7 },
-    muffle: { tex: 'rustedIron', tint: 0x5a5650, decay: 0.85, rim: 0.3 },
     toll: { glow: 0xb8ffd0 },
     eye: { glow: 0xb8ffd0 },
   },
   body: { torso: null, pelvis: null, arms: null, legs: null, head: null, neck: null, hands: null, feet: null },
   bones: { loinF: { parent: 'spin', at: [0.0, -0.02, 0.2] }, loinB: { parent: 'spin', at: [0.0, -0.02, -0.2] } },
   parts: Object.entries({
-    head: ['bronze', 'void', 'trim'], neck: ['iron'],
-    chest: ['bronze', 'trim', 'iron'], spin: ['bronze', 'bronze.1', 'trim', 'leather', 'iron'],
-    loinF: ['cloth'], loinB: ['cloth'],
-    armL: ['mail', 'bronze', 'trim'], armR: ['mail', 'bronze', 'trim'],
-    elbowL: ['bronze', 'trim', 'iron', 'iron.1'], elbowR: ['bronze', 'trim', 'iron', 'iron.1'],
-    legL: ['mail'], legR: ['mail'],
-    kneeL: ['bronze', 'iron', 'iron.1'], kneeR: ['bronze', 'iron', 'iron.1'],
-    weapon: ['wood', 'bronze', 'trim', 'iron', 'muffle', 'toll'],
+    head: ['skin', 'void', 'iron', 'toll'], neck: ['skin'],
+    chest: ['skin', 'robe', 'beads', 'rope', 'wood', 'bronze', 'muffle', 'paper', 'toll'], spin: ['robe', 'rope'],
+    loinF: ['robe'], loinB: ['robe'],
+    armL: ['robe'], armR: ['skin'],
+    elbowL: ['robe', 'skin'], elbowR: ['skin', 'rope'],
+    legL: ['dark'], legR: ['dark'],
+    kneeL: ['dark', 'rope', 'skin'], kneeR: ['dark', 'rope', 'skin'],
+    weapon: ['wood', 'bronze', 'iron', 'rope', 'muffle', 'toll'],
   }).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `bell:${bone}__${s}`, bone, slot: bone === 'weapon' && s === 'bronze' ? 'bell' : s.split('.')[0], tile: 0.42,
     ...(bone === 'weapon' ? { weapon: true } : {}) }))),
   // (pass 123) his joints bend as one body: waist, neck, shoulders, elbows, hips, knees, the loincloths
@@ -68,7 +71,7 @@ MODEL_DEFS.bellWarden = {
   weaponFloor: { at: 1.2, r: 0.2 },   // (pass 239) the maul's bell comes down on the stones and rests there, never through them (the Upswing's scoop sank it ~1.9 m)
   // The hum (pass 68): a pale light at his breast that swells with his `resonance` (Enemy.pose).
   hum: { bone: 'chest', at: [0, 0.4, 0.22], color: 0xb8ffd0, size: 1.5 },
-  eyes: { color: 0xb8ffd0, size: 0.016, spread: 0.06, at: [0, 0.062, 0.165] },
+  eyes: { color: 0xb8ffd0, size: 0.016, spread: 0.045, at: [0, 0.13, 0.135] },   // (pass 290) deep in his sockets
   anim: {
     idle: { breathRate: 0.9, breath: 0.014, headDrift: 0.03, sway: 0.01, twitch: 0 }, walk: { twist: 0.07, roll: 0.03, headNod: 0.03, elbow: 0.25, drag: 0 },
     flinch: { head: 0.4, chest: 0.4, arms: 0.4 }, death: { buckle: 1, slump: 0.7 },
@@ -180,8 +183,10 @@ MODEL_DEFS.bellWarden = {
 
   // The Answering Toll: he hugs the maul upright against his chest, hunched over it, head bowed, and his bronze shakes;
   // then he flings his arms wide, his head back, and every bell on him rings at once.
-  const hugged = { crouch: 0.32, lean: 0.12, legL: [-0.3, 0, -0.18], legR: [0.25, 0, 0.18], chest: [0.3, 0, 0], neck: [0.25, 0, 0], head: [0.35, 0, 0],
-    armR: [-0.85, 0, 0.35], elbowR: [-1.75, 0, 0], haft: [-1.45, 0.05, 3.14], armL: [-0.8, 0, -0.35], elbowL: [-1.7, 0, 0] };
+  // (pass 290, the Hushfall monk) he reaches the striker up and back over his head against the great bell on his back,
+  // head bowed under it: he is about to ring his own bell. The silhouette (the striker standing up behind his head) is the tell.
+  const hugged = { crouch: 0.32, lean: 0.12, legL: [-0.3, 0, -0.18], legR: [0.25, 0, 0.18], chest: [0.3, 0, 0], neck: [0.25, 0, 0], head: [0.4, 0, 0],
+    armR: [-2.6, 0, 0.25], elbowR: [-1.1, 0, 0], haft: [-2.2, 0.05, 3.14], armL: [-2.4, 0, -0.25], elbowL: [-1.2, 0, 0] };
   // (pass 132) his whole back throws open with the arms, not only the arms
   const flung = { crouch: 0.12, lean: -0.38, legL: [-0.2, 0, -0.32], legR: [0.15, 0, 0.32], chest: [-0.55, 0, 0], neck: [-0.2, 0, 0], head: [-0.4, 0, 0],
     armR: [-1.4, 0, -1.25], elbowR: [-0.1, 0, 0], haft: [-0.35, -1.45, 3.14], grip: false, armL: [-1.4, 0, 1.25], elbowL: [-0.1, 0, 0] };

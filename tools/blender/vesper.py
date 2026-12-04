@@ -16,9 +16,12 @@ import bpy, bmesh
 from mathutils import Vector
 
 begin({
-    'silver':  (0.76, 0.80, 0.86),
-    'trim':    (0.90, 0.92, 0.96),
-    'indigo':  (0.08, 0.11, 0.24),
+    'silver':  (0.92, 0.93, 0.96),
+    'steel':   (0.22, 0.24, 0.32),
+    'trim':    (0.95, 0.76, 0.32),
+    'hair':    (0.94, 0.95, 1.00),
+    'light':   (1.00, 0.92, 0.62),
+    'indigo':  (0.10, 0.12, 0.36),
     'silk':    (0.24, 0.28, 0.44),
     'dark':    (0.07, 0.08, 0.13),
     'blade':   (0.88, 0.93, 0.98),
@@ -27,7 +30,7 @@ begin({
 }, prefix='vesper:')
 
 SX, EL, WR = .36, 1.25, .95
-HALO_C = (0.0, 1.74, -0.25)
+HALO_C = (0.0, 1.84, -0.27)
 
 def arcpts(c, r, a0, a1, n, plane='xz'):
     out = []
@@ -62,49 +65,60 @@ def diamond(bm, center, rx, ry, rz):
         bm.faces.new((top, mid[i], mid[j]))
         bm.faces.new((bot, mid[j], mid[i]))
 
-# ==== HEAD: noble porcelain-silver mask, crescent crown, sleek dark astronomer's hood ========================================
+# ==== HEAD (pass 300): a long, gaunt porcelain face with no mouth, hollow sockets, a lens in the brow, white hair and a
+# broken crown of gold rays: the Lightkeeper, otherworldly, read from across the gallery ====================================
 def mask_head(bm):
-    # Proportional regal oval mask (no pinched nose; balanced jaw and cheeks)
-    blob(bm, (0, 1.825, -.005), .092, (.90, 1.08, 1.04), 3)        # cranium
-    blob(bm, (0, 1.745, .026), .066, (.86, .92, .96), 3)           # sculpted jaw & cheeks
-    blob(bm, (0, 1.695, .058), .026, (1.05, .85, .90), 2)          # serene chin
+    blob(bm, (0, 1.835, -.020), .090, (.86, 1.16, 1.06), 3)        # tall cranium, swept back
+    blob(bm, (0, 1.760, .028), .060, (.74, 1.08, .92), 3)          # long narrow face
+    blob(bm, (0, 1.672, .050), .022, (.80, 1.10, .90), 2)          # pointed chin, low
     for s in (-1, 1):
-        blob(bm, (s * .048, 1.788, .060), .026, (1.10, .72, .72), 2)   # cheekbones
-        blob(bm, (s * .033, 1.826, .078), .020, (1.60, .42, .52), 2)   # arched brow ridge
-    blob(bm, (0, 1.778, .086), .013, (.85, 1.65, 1.05), 2)         # subtle classical nose
-    tube(bm, [(-.024, 1.726, .078), (0, 1.724, .084), (.024, 1.726, .078)], [.005, .006, .005], 6)  # calm mouth
-    tube(bm, [(0, 1.71, -.01), (0, 1.64, -.008), (0, 1.57, -.005)], [.056, .054, .062], 10)   # sturdy neck
-soft('head__silver', mask_head, 820, voxel=.006)
+        blob(bm, (s * .046, 1.800, .058), .024, (1.05, .70, .70), 2)   # high cheekbones
+        blob(bm, (s * .030, 1.838, .074), .020, (1.55, .45, .55), 2)   # heavy brow ridge
+    blob(bm, (0, 1.784, .084), .011, (.75, 2.0, 1.0), 2)           # long thin nose
+    tube(bm, [(0, 1.70, -.02), (0, 1.62, -.012), (0, 1.55, -.005)], [.046, .044, .056], 10)   # long neck
+soft('head__silver', mask_head, 700, voxel=.0055)
 
-def crown_filigree(bm):
-    # Sleek lunar-crescent diadem seated flush on the brow
-    band = arcpts((0, 1.875, -.005), (.092, .100), -2.2, 2.2, 20, 'xz')
-    tube(bm, band, [.007] * len(band), 6)
+def sockets(bm):
     for s in (-1, 1):
-        pts = [
-            (0, 1.895, .092), (s * .048, 1.922, .082), (s * .092, 1.978, .056),
-            (s * .114, 2.055, .028), (s * .098, 2.135, .008), (s * .058, 2.185, .000)
-        ]
-        tube(bm, pts, [.013, .014, .012, .009, .006, .002], 5)
-    tube(bm, [(0, 1.895, .092), (0, 2.01, .068), (0, 2.09, .048)], [.007, .005, .002], 5)
-hard('head__trim', crown_filigree)
+        blob(bm, (s * .030, 1.806, .076), .019, (1.25, .80, .55), 2)   # hollow sockets, ink-dark round the glowing eyes
+        tube(bm, [(s * .022, 1.786, .080), (s * .036, 1.752, .070), (s * .040, 1.712, .056)], [.004, .003, .0015], 4)   # tear-tracks of soot
+    blob(bm, (0, 1.718, .080), .016, (1.4, .35, .45), 2)           # a sealed seam where a mouth should be
+hard('head__dark', sockets)
 
-def crown_star(bm):
-    diamond(bm, (0, 2.025, .046), .019, .034, .019)
-hard('head__crystal', crown_star, smooth=False)
+def brow_lens(bm):
+    diamond(bm, (0, 1.868, .072), .016, .030, .014)                  # the third eye: a lens set in her brow
+hard('head__crystal', brow_lens, smooth=False)
 
-def veil_hood(bm):
-    # Clean closed-manifold cowl hood wrapping the crown, temples, and back of head (leaving the entire silver mask clear!)
-    shell(bm, (0, 1.825, -.012), .106, .118, .118, -.45, 1.48, 1.05, math.tau - 1.05, nu=16, nv=8,
-          warp=lambda p, a, e: (p[0] * (1 + .05 * max(0, -math.cos(a))),
-                                p[1] + .006 * math.sin(a * 12),
-                                p[2] - .026 * max(0, -math.cos(a))))
-hard('head__indigo', veil_hood, thick=.014, outward=(0, 1.80, .06))
+def hair(bm):
+    # long white hair from a high crown, falling past the shoulders in heavy locks
+    for k in range(11):
+        t = (k / 10 - .5) * 2.7
+        x0, z0 = math.sin(t) * .088, math.cos(t) * .080 - .03
+        fall = .62 + .10 * math.cos(k * 1.7)
+        pts = [(x0, 1.90, z0), (x0 * 1.45, 1.80, z0 - .04 - .03 * abs(math.cos(t))),
+               (x0 * 1.75, 1.60, -.11 - .03 * abs(math.sin(t))), (x0 * 1.95, 1.90 - fall, -.16)]
+        if math.cos(t) > .55: continue                                  # the face stays clear
+        tube(bm, pts, [.036, .040, .034, .006], 7)
+    blob(bm, (0, 1.885, -.040), .090, (1.0, .55, 1.0), 2)          # the parting, over the crown
+soft('head__hair', hair, 520, voxel=.010)
+
+def crown_rays(bm):
+    # a gold circlet and eleven rays, the right three snapped short: a crown that was once whole
+    band = arcpts((0, 1.905, -.018), (.094, .094), -2.4, 2.4, 22, 'xz')
+    tube(bm, band, [.008] * len(band), 6)
+    for k in range(11):
+        t = (k / 10 - .5) * 2.3
+        L = (.30 if k % 2 == 0 else .20) * (1 - .25 * abs(t))
+        if k >= 8: L *= .35                                             # broken on her right
+        base = (math.sin(t) * .094, 1.915, math.cos(t) * .094 - .018)
+        tip = (math.sin(t) * (.094 + L * .55), 1.915 + L, math.cos(t) * (.094 + L * .25) - .05)
+        tube(bm, [base, tip], [.014, .0015], 5)
+hard('head__trim', crown_rays)
 
 def mask_eclipse(bm):
-    tube(bm, [(0, 1.878, .086), (0, 1.820, .094), (0, 1.750, .090), (0, 1.695, .072)], [.0035, .0045, .0038, .0025], 4)
+    tube(bm, [(0, 1.880, .074), (.006, 1.830, .086), (-.004, 1.770, .090), (.008, 1.700, .074)], [.0035, .0045, .0038, .0025], 4)
     for s in (-1, 1):
-        tube(bm, [(s * .034, 1.795, .084), (s * .054, 1.765, .074), (s * .058, 1.720, .054)], [.0032, .0038, .0022], 4)
+        tube(bm, [(s * .034, 1.806, .080), (s * .056, 1.770, .070), (s * .060, 1.720, .050)], [.0032, .0038, .0022], 4)
 hard('head__eclipse', mask_eclipse)
 
 # ==== CHEST: fitted silver cuirass, sculpted gorget, sternum astrolabe dial, winged high collar, indigo coat ================
@@ -118,7 +132,7 @@ def chest_plate(bm):
     loft(bm, [(y, 0, cz, rx, rz) for y, cz, rx, rz in CUI], 24, cap=True, push=cui_ridge)
     # Sculpted silver gorget collar covering the neck transition cleanly
     loft(bm, [(1.66, 0, -.004, .074, .070), (1.60, 0, -.002, .118, .096), (1.54, 0, .006, .175, .126)], 18, cap=True)
-hard('chest__silver', chest_plate)
+hard('chest__steel', chest_plate)
 
 def cui_at(a, y, out=0.0):
     cz, rx, rz = lerp_rows(CUI, y)
@@ -128,7 +142,7 @@ def cui_at(a, y, out=0.0):
 def chest_dial(bm):
     c = cui_at(0, 1.36, .008)
     p = arcpts((0, 1.36, c.z + .004), (.064, .064), 0, math.tau, 18, 'xy')
-    tube(bm, p, [.0075] * len(p), 5)
+    tube(bm, p, [.0075] * len(p), 4)
     p2 = arcpts((0, 1.36, c.z + .005), (.038, .038), 0, math.tau, 14, 'xy')
     tube(bm, p2, [.0045] * len(p2), 4)
     for k in range(8):
@@ -172,8 +186,8 @@ def standing_collar(bm):
     def at(u, v):
         a = math.pi + (u - .5) * 2.65
         edge = abs(u - .5) * 2.0
-        flare = .125 + .115 * (v ** 1.1) + .035 * edge * v
-        h = .06 + .16 * (1.0 - edge ** 1.5) * v + .05 * math.sin(edge * math.pi) * v
+        flare = .125 + .150 * (v ** 1.1) + .045 * edge * v
+        h = .06 + .30 * (1.0 - edge ** 1.5) * v + .07 * math.sin(edge * math.pi) * v
         return (math.sin(a) * flare * 1.32, 1.54 + h, math.cos(a) * flare - .038 - .045 * v)
     sheet(bm, 18, 4, at)
 hard('chest__silk', standing_collar, thick=.011, outward=(0, 1.66, .16))
@@ -183,8 +197,8 @@ def collar_trim(bm):
     for k in range(25):
         u = k / 24; a = math.pi + (u - .5) * 2.65
         edge = abs(u - .5) * 2.0
-        flare = .240 + .035 * edge
-        h = .06 + .16 * (1.0 - edge ** 1.5) + .05 * math.sin(edge * math.pi)
+        flare = .275 + .045 * edge
+        h = .06 + .30 * (1.0 - edge ** 1.5) + .07 * math.sin(edge * math.pi)
         top.append((math.sin(a) * flare * 1.32, 1.54 + h, math.cos(a) * flare - .083))
     tube(bm, top, [.0085] * len(top), 5)
     for s in (-1, 1):
@@ -195,70 +209,64 @@ def collar_trim(bm):
         tube(bm, pts, [.009] * len(pts), 5)
 hard('chest__trim.1', collar_trim)
 
-# ==== THE SHATTERED ASTROLABE HALO (haloA = outer rotating meridian ring; haloB = inner counter-rotating ring) ================
-def outer_astrolabe(bm):
+# ==== THE CROWN OF LIGHT (pass 300; haloA turns slowly, haloB against it): a great sunburst behind her, rays of light
+# round a broken gold ring, and the lens where she keeps the stars, a ring of seven caught stars ===========================
+def sun_ring(bm):
     cx, cy, cz = HALO_C
-    p = arcpts((cx, cy, cz), (.56, .56), -2.75, 2.75, 36, 'xy')
-    tube(bm, p, [.018] * len(p), 6)
-    p2 = arcpts((cx, cy, cz - .024), (.60, .60), -2.55, 2.55, 32, 'xy')
-    tube(bm, p2, [.009] * len(p2), 5)
-    for k in range(8):
-        a = k / 8 * math.tau
-        if abs(a - math.pi) < 0.25: continue
-        r0 = .54; r1 = .76 if k % 2 == 0 else .67
-        tube(bm, [(cx + math.sin(a) * r0, cy + math.cos(a) * r0, cz),
-                  (cx + math.sin(a) * r1, cy + math.cos(a) * r1, cz - .01)], [.015, .003], 4)
-hard('haloA__silver', outer_astrolabe)
+    p = arcpts((cx, cy, cz), (.50, .50), -2.85, 2.85, 40, 'xy')        # broken at the bottom, behind her neck
+    tube(bm, p, [.022] * len(p), 5)
+    p2 = arcpts((cx, cy, cz - .02), (.56, .56), -2.6, 2.2, 26, 'xy')   # an outer ring, snapped on her right
+    tube(bm, p2, [.010] * len(p2), 4)
+hard('haloA__trim', sun_ring)
 
-def outer_astrolabe_trim(bm):
+def sun_rays(bm):
     cx, cy, cz = HALO_C
-    for k in range(14):
-        a = -2.55 + k / 13 * 5.1
-        tube(bm, [(cx + math.sin(a) * .53, cy + math.cos(a) * .53, cz + .005),
-                  (cx + math.sin(a) * .62, cy + math.cos(a) * .62, cz - .015)], [.006, .004], 4)
-    pts = arcpts((cx, cy + .64, cz), (.11, .11), 2.1, 4.18, 10, 'xy')
-    tube(bm, pts, [.011] * len(pts), 5)
-hard('haloA__trim', outer_astrolabe_trim)
+    for k in range(22):
+        a = k / 22 * math.tau
+        if abs(((a + math.pi) % math.tau) - math.pi) > 2.55: continue  # none below her shoulders
+        L = (1.18 if k % 2 == 0 else .82) + (.12 if k % 4 == 0 else 0)
+        if 4 <= k <= 6: L *= .62                                        # her right side guttered
+        r0, w = .50, (.030 if k % 2 == 0 else .020)
+        tube(bm, [(cx + math.sin(a) * r0, cy + math.cos(a) * r0, cz - .01),
+                  (cx + math.sin(a) * (r0 + (L - r0) * .45), cy + math.cos(a) * (r0 + (L - r0) * .45), cz - .03),
+                  (cx + math.sin(a) * L, cy + math.cos(a) * L, cz - .05)], [w, w * .55, .002], 4)
+hard('haloA__light', sun_rays, smooth=False)
 
-def outer_astrolabe_eclipse(bm):
+def sun_eclipse(bm):
     cx, cy, cz = HALO_C
-    p = arcpts((cx, cy, cz + .018), (.58, .58), -2.7, 2.7, 30, 'xy')
-    tube(bm, p, [.010] * len(p), 4)
-    for k in range(8):
-        a = (k + 0.5) / 8 * math.tau
-        if abs(a - math.pi) < 0.35: continue
-        tube(bm, [(cx + math.sin(a) * .58, cy + math.cos(a) * .58, cz + .01),
-                  (cx + math.sin(a) * .84, cy + math.cos(a) * .84, cz - .02)], [.014, .002], 4)
-hard('haloA__eclipse', outer_astrolabe_eclipse)
+    p = arcpts((cx, cy, cz + .02), (.47, .47), -2.8, 2.8, 30, 'xy')
+    tube(bm, p, [.016] * len(p), 4)
+    for k in range(11):
+        a = (k + .5) / 11 * math.tau
+        if abs(((a + math.pi) % math.tau) - math.pi) > 2.5: continue
+        tube(bm, [(cx + math.sin(a) * .52, cy + math.cos(a) * .52, cz + .01),
+                  (cx + math.sin(a) * .98, cy + math.cos(a) * .98, cz - .02)], [.018, .002], 3)
+hard('haloA__eclipse', sun_eclipse)
 
-def inner_astrolabe(bm):
+def lens_ring(bm):
     cx, cy, cz = HALO_C
-    p = arcpts((cx, cy, cz + .012), (.39, .39), 0, math.tau, 30, 'xy')
-    tube(bm, p, [.013] * len(p), 6)
-    ang = 0.62
-    for s in (-1, 1):
-        tube(bm, [(cx + math.sin(ang) * .12 * s, cy + math.cos(ang) * .12 * s, cz + .012),
-                  (cx + math.sin(ang) * .46 * s, cy + math.cos(ang) * .46 * s, cz + .012)], [.009, .003], 4)
-hard('haloB__trim', inner_astrolabe)
+    p = arcpts((cx, cy, cz + .03), (.34, .34), 0, math.tau, 32, 'xy')
+    tube(bm, p, [.014] * len(p), 4)
+    for s in (-1, 1):                                                   # the lens's cross-wires
+        tube(bm, [(cx - .32 * s, cy + .04, cz + .03), (cx + .32 * s, cy - .04, cz + .03)], [.005, .005], 4)
+hard('haloB__trim', lens_ring)
 
-def inner_astrolabe_gems(bm):
+def lens_stars(bm):
     cx, cy, cz = HALO_C
-    for k in range(4):
-        a = k / 4 * math.tau + 0.35
-        diamond(bm, (cx + math.sin(a) * .39, cy + math.cos(a) * .39, cz + .022), .024, .042, .024)
-hard('haloB__crystal', inner_astrolabe_gems, smooth=False)
+    for k in range(7):
+        a = k / 7 * math.tau + .2
+        r = .34 if k % 2 == 0 else .25
+        diamond(bm, (cx + math.sin(a) * r, cy + math.cos(a) * r, cz + .045), .026, .044, .022)
+hard('haloB__crystal', lens_stars, smooth=False)
 
-def inner_astrolabe_eclipse(bm):
+def lens_eclipse(bm):
     cx, cy, cz = HALO_C
-    p = arcpts((cx, cy, cz + .026), (.41, .41), 0, math.tau, 24, 'xy')
-    tube(bm, p, [.008] * len(p), 4)
-    for k in range(4):
-        a = k / 4 * math.tau + 1.13
-        diamond(bm, (cx + math.sin(a) * .43, cy + math.cos(a) * .43, cz + .028), .022, .055, .022)
-hard('haloB__eclipse', inner_astrolabe_eclipse, smooth=False)
+    p = arcpts((cx, cy, cz + .05), (.38, .38), 0, math.tau, 24, 'xy')
+    tube(bm, p, [.009] * len(p), 4)
+hard('haloB__eclipse', lens_eclipse)
 
 # ==== SPIN: pointed gothic V-chevron hip plate, diagonal meridian sash, flowing split observatory coat ========================
-hard('spin__indigo', lambda bm: loft(bm, [(1.06, 0, 0, .202, .150), (.88, 0, .005, .248, .185), (.66, 0, .002, .278, .208), (.46, 0, -.005, .302, .224)], 18, cap=False,
+hard('spin__indigo', lambda bm: loft(bm, [(1.06, 0, 0, .202, .150), (.88, 0, .005, .248, .185), (.66, 0, .002, .290, .218), (.40, 0, -.008, .330, .246), (.14, 0, -.012, .372, .276), (.03, 0, -.014, .388, .288)], 22, cap=False,
      a0=.52, a1=math.tau - .52), thick=.011, outward=(0, .82, .05))
 def faulds(bm):
     # Sculpted gothic V-chevron hip cuirass + smooth curved side tasset plates (no horizontal stacked hoops!)
@@ -269,7 +277,7 @@ def faulds(bm):
         r = .186 + .042 * v
         return (math.sin(a) * r, y, .008 + math.cos(a) * (r * .78))
     sheet(bm, 14, 4, chevron_at)
-hard('spin__silver', faulds, thick=.009, outward=(0, .94, -.12))
+hard('spin__steel', faulds, thick=.009, outward=(0, .94, -.12))
 def belt(bm):
     # Diagonal meridian sash + sculpted crescent waist clasp
     pts = []
@@ -302,10 +310,10 @@ hard('loinB__indigo', lambda bm: sheet(bm, 12, 7, lambda u, v: back_skirt_at(u, 
 hard('loinB__trim', lambda bm: sheet(bm, 12, 1, lambda u, v: Vector(back_skirt_at(u, .90 + .06 * v)) - Vector((0, 0, .006))), outward=(0, .5, .3))
 
 # ==== THE MANTLE: deeply draped midnight-indigo astronomer's cloak with sculpted pipe folds & swallow-tail hem ================
-TOP, HEM = 1.56, .06
+TOP, HEM = 1.56, .015
 def mantle_at(u, v):
     y = TOP + (HEM - TOP) * v
-    w = .42 + .46 * v ** .85
+    w = .50 + .72 * v ** .85
     x = (u - .5) * w
     a = (u - .5) * math.pi
     bow = (.15 - .02 * v) * (1 - math.cos(a))
@@ -332,7 +340,7 @@ for s, n in ((1, 'L'), (-1, 'R')):
     def sleeve(bm, x=x, s=s):
         blob(bm, (x - s * .01, 1.48, 0), .068, (1.0, 1.05, 1.05), 2)
         tube(bm, [(x - s * .01, 1.52, 0), (x, 1.39, .004), (x, EL + .01, 0)], [.060, .054, .046], 8)
-    soft(f'arm{n}__indigo', sleeve, 300, voxel=.0085)
+    soft(f'arm{n}__indigo', sleeve, 200, voxel=.0085)
 
     def pauldron(bm, x=x, s=s):
         # Smooth, sweeping gothic-celestial crescent shoulder mantle (distinct from ribbed knight pauldrons!)
@@ -354,30 +362,35 @@ for s, n in ((1, 'L'), (-1, 'R')):
                   warp=lambda p, a, e: (p[0] - .032 * max(0, math.sin(e)),
                                         p[1] + .022 * max(0, math.sin(e)),
                                         p[2] - .028 * max(0, math.sin(e))))
-    hard(f'arm{n}__silver', pauldron, thick=.008, outward=(x - s * .02, 1.42, 0))
+    hard(f'arm{n}__steel', pauldron, thick=.008, outward=(x - s * .02, 1.42, 0))
 
     def vambrace(bm, x=x, s=s):
         loft(bm, [(EL + .02, x, 0, .056, .056), (EL - .10, x, .004, .054, .054), (WR + .07, x, .002, .044, .044), (WR + .015, x, 0, .048, .048)], 10, cap=False)
-    hard(f'elbow{n}__silver', vambrace, thick=.006, outward=(x, 1.1, 0))
+    hard(f'elbow{n}__steel', vambrace, thick=.006, outward=(x, 1.1, 0))
     hard(f'elbow{n}__silver.1', lambda bm, x=x, s=s: bent_spike(bm, (x + s * .02, EL + .01, -.04), (x + s * .065, EL + .055, -.10), .022, (0, .02, -.02), 5))
 
-    def gauntlet(bm, x=x, s=s):
-        blob(bm, (x + s * .024, WR - .030, 0), .052, (.60, 1.0, 1.14), 2)
-        for zf in (-.036, -.012, .012, .036):
-            tube(bm, [(x + s * .036, WR - .032, zf), (x + s * .028, WR - .086, zf * 1.1),
-                      (x - s * .028, WR - .090, zf * 1.1), (x - s * .046, WR - .044, zf)], [.015, .014, .013, .012], 5)
-        tube(bm, [(x + s * .020, WR - .008, .052), (x - s * .014, WR - .004, .064), (x - s * .044, WR - .018, .056)], [.014, .013, .011], 5)
-        tube(bm, [(x, WR + .025, 0), (x, WR - .018, 0)], [.046, .045], 8)
-    soft(f'elbow{n}__trim', gauntlet, 440, voxel=.006)
+    def bell_sleeve(bm, x=x, s=s):
+        loft(bm, [(EL + .04, x, 0, .066, .066), (EL - .12, x, .004, .080, .082), (WR + .04, x + s * .010, .010, .118, .122), (WR - .11, x + s * .024, .020, .158, .162)], 14, cap=False)
+    hard(f'elbow{n}__indigo', bell_sleeve, thick=.010, outward=(x, 1.0, 0))
+    hard(f'elbow{n}__trim', lambda bm, x=x, s=s: loft(bm, [(WR - .085, x + s * .020, .018, .152, .156), (WR - .11, x + s * .024, .020, .160, .164)], 14, cap=False), thick=.010, outward=(x, 1.0, 0))
+
+    def claws(bm, x=x, s=s):
+        blob(bm, (x + s * .012, WR - .040, 0), .046, (.55, 1.05, 1.0), 2)
+        for zf, ln in ((-.030, .15), (-.010, .18), (.010, .19), (.030, .16)):   # four long jointed fingers, curling
+            tube(bm, [(x + s * .018, WR - .070, zf), (x + s * .016, WR - .070 - ln * .45, zf * 1.25),
+                      (x - s * .006, WR - .070 - ln * .85, zf * 1.35 + .010), (x - s * .030, WR - .060 - ln, zf * 1.3 + .022)],
+                 [.0115, .0095, .0070, .0015], 5)
+        tube(bm, [(x - s * .004, WR - .040, .036), (x - s * .030, WR - .080, .062), (x - s * .050, WR - .110, .060)], [.011, .008, .0015], 5)
+    soft(f'elbow{n}__silver.2', claws, 320, voxel=.0048)
 
 # ==== LEGS: sturdy armored thigh cuisses, sculpted fluted silver greaves, winged knee cops, grounded gothic sabaton boots =====
 for s, n in ((1, 'L'), (-1, 'R')):
     hx = s * .14
     soft(f'leg{n}__dark', lambda bm, hx=hx: tube(bm, [(hx, .98, -.01), (hx * 1.02, .72, .005), (hx, .47, .01)], [.102, .084, .064], 10), 160, voxel=.010)
     def greave(bm, hx=hx, s=s):
-        loft(bm, [(.52, hx, .008, .068, .066), (.42, hx, .012, .065, .064), (.28, hx, .002, .058, .056), (.14, hx, -.004, .052, .052), (.08, hx, -.005, .055, .055)], 12, cap=False)
+        loft(bm, [(.52, hx, .008, .068, .066), (.42, hx, .012, .065, .064), (.28, hx, .002, .058, .056), (.14, hx, -.004, .052, .052), (.08, hx, -.005, .055, .055)], 8, cap=False)
         shell(bm, (hx, .47, .034), .060, .068, .055, -.9, .95, -1.35, 1.35, nu=8, nv=4)
-    hard(f'knee{n}__silver', greave, thick=.007, outward=(hx, .3, 0))
+    hard(f'knee{n}__steel', greave, thick=.007, outward=(hx, .3, 0))
     hard(f'knee{n}__silver.1', lambda bm, hx=hx, s=s: bent_spike(bm, (hx + s * .040, .47, .01), (hx + s * .092, .52, -.03), .018, (0, .01, 0), 5))
     def sabaton(bm, hx=hx):
         # Grounded gothic armored boot with flat sole, structured ankle collar, sculpted instep & rounded armored toe-cap

@@ -9,18 +9,16 @@
 // time; the camera and the HUD are the game's own, as a player sees them (Aleix 2026-11-21, pass 166:
 // docs/showcase/storyboard.md). A fade to black is the only cut between two fights; a small "Showcase" tag and a thin
 // frame say nobody is at the controls; the game's name ends it.
-// A first showing cannot be skipped: keys and clicks do nothing while it plays, pause and restart are held off. A later
-// one shows a small "Esc  Skip" cap; Esc (a controller's Start or B, a tap on the cap) ends it at once.
+// It no longer plays at launch (Aleix, 2026-12-04: "straight menu, super fast load"): the title's Tutorial plays it.
+// `skippable: false` holds off keys, clicks, pause and restart while it plays. A skippable one shows a small "Esc  Skip"
+// cap; Esc (a controller's Start or B, a tap on the cap) ends it at once.
 //   showcase.play({ manual, onEnd, skippable })  starts it; `manual`: the caller steps it with frame(dt) (tests, the recorder)
 //   showcase.frame(dt, { render })    one frame of a manual run
 //   showcase.skip()                   ends a skippable run at once, as Esc does; false when it cannot
-//   showcase.firstLaunch(then)        plays it at launch on a new version, once a day at most (boot.js); true if it will.
-//                                     then(first): after it; `first` on the very first launch (no save of it at all)
-//   showcase.claim({ version, now })  whether this launch plays it ('first' or 'update'), noting it if so (tests)
 //   showcase.report()                 the last run's beats: what each needed and whether it happened
 //   showcase.stop()                   ends a run at once (a test that failed half-way)
 const showcase = (() => {
-  const SEEN_KEY = 'combat-arena-3d.showcase', STEP = () => CONFIG.step;
+  const STEP = () => CONFIG.step;
   const seeded = seed => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
   // The game's random during the show: reseeded every step from the step's number, so a different count of draws by
   // the effects (a quality preset, reduced motion) changes at most that one step, not the rest of the show.
@@ -265,9 +263,6 @@ const showcase = (() => {
     border-bottom-width:3px;border-radius:4px;font:600 13px/1 var(--ui-text);color:var(--ui-ink)}
   #showcase .sc-skip.touch{min-height:44px;padding:0 16px;pointer-events:auto;cursor:pointer}
   #showcase .sc-skip.touch kbd{display:none}
-  #showcase .sc-gate{position:absolute;inset:0;background:#05070a;pointer-events:auto;cursor:pointer}
-  #showcase .sc-gate h2{position:absolute;left:clamp(20px,5vw,64px);bottom:clamp(64px,16vh,180px);margin:0;font:400 clamp(44px,7.4vw,104px)/1.02 var(--ui-display);color:var(--ui-ink)}
-  #showcase .sc-gate p{position:absolute;left:clamp(20px,5vw,64px);bottom:clamp(28px,8vh,96px);margin:0;font:400 var(--ui-size-row)/1.3 var(--ui-text);color:var(--ui-muted)}
 `;
   const NAME = 'Combat Arena 3D', PULSE = 2.4;   // s: one slow breath of the tag's dot (well under 3 Hz)
 
@@ -278,14 +273,11 @@ const showcase = (() => {
     root.innerHTML = '<div class="sc-black"></div><div class="sc-mark"><div class="sc-frame"><i></i><i></i><i></i><i></i></div>' +
       '<p class="sc-tag"><b></b><span>Showcase</span></p></div>' +
       '<h2 class="sc-title" translate="no"></h2>' +
-      '<p class="sc-skip"><kbd>Esc</kbd><span>Skip</span></p>' +
-      '<div class="sc-gate hidden"><h2 translate="no"></h2><p></p></div>';
+      '<p class="sc-skip"><kbd>Esc</kbd><span>Skip</span></p>';
     document.body.append(root);
     const q = s => root.querySelector(s);
-    overlay = { root, black: q('.sc-black'), mark: q('.sc-mark'), dot: q('.sc-tag b'), title: q('.sc-title'), skip: q('.sc-skip'), gate: q('.sc-gate') };
+    overlay = { root, black: q('.sc-black'), mark: q('.sc-mark'), dot: q('.sc-tag b'), title: q('.sc-title'), skip: q('.sc-skip') };
     overlay.title.textContent = NAME;
-    overlay.gate.querySelector('h2').textContent = NAME;
-    overlay.gate.querySelector('p').textContent = 'Press any key';
     overlay.skip.addEventListener('pointerup', ev => { if (run && run.skippable && overlay.skip.classList.contains('touch') && overlay.skip._qa > 0) { ev.preventDefault(); skip(); } });
     return overlay;
   }
@@ -332,14 +324,13 @@ const showcase = (() => {
 
   // ---- holding the controls ---------------------------------------------------------------------
   const PASS = new Set(['F5', 'F11', 'F12']);
-  let waiting = false;   // a first launch waiting for the page to load: the hidden title takes no input either
   let escHeld = false;   // the Esc that skipped is still down: its repeats and its release are the show's, not the next screen's
   const swallow = ev => {
     if (escHeld && ev.code === 'Escape' && (ev.type === 'keydown' || ev.type === 'keyup')) {
       if (ev.type === 'keyup') escHeld = false;
       ev.stopImmediatePropagation(); if (ev.cancelable) ev.preventDefault(); return;
     }
-    if (!run && !waiting) return;
+    if (!run) return;
     if (ev.type === 'keydown' || ev.type === 'keyup') { if (ev.ctrlKey || ev.metaKey || ev.altKey || PASS.has(ev.code)) return; }
     ev.stopImmediatePropagation(); if (ev.cancelable) ev.preventDefault();
     if (run && run.skippable && ev.type === 'keydown' && ev.code === 'Escape') { escHeld = true; skip(); }
@@ -510,87 +501,17 @@ const showcase = (() => {
     if (r.onEnd) r.onEnd(last);
   }
 
-  // ---- at launch ---------------------------------------------------------------------------------
-  // Every player sees it after each update (PLAN.md "The showcase", Aleix 2026-11-15): a launch on a version it has not
-  // played for yet plays it, unless it played less than SHOWCASE.again hours ago. The save keeps the version and the
-  // time it last played; '1' is the save from before (seen once, version unknown). With storage blocked it plays once
-  // per page load at most. Never into a lobby or a run under way: that launch leaves the save alone, so the next plays it.
-  // Browsers start sound only after a key or a click, so unless the page may already play sound, the game's name waits
-  // for one first. Automated browsers (tests) never see it at launch. A save time ahead of the clock (a clock set
-  // back) counts as long ago. Only the first ('first') cannot be skipped (Aleix, 2026-11-21).
-  const thisLoad = { played: false };
-  function claim({ version = VERSION, now = Date.now(), load = thisLoad } = {}) {
-    if (Game.mode !== 'menu' || run || waiting || (typeof multiplayer !== 'undefined' && (multiplayer.connected || multiplayer.active()))) return false;
-    let last, raw;
-    try {
-      raw = localStorage.getItem(SEEN_KEY);
-      try { last = raw ? JSON.parse(raw) : null; } catch (e) { last = null; }
-      if (raw && (!last || typeof last !== 'object')) last = { version: null, at: 0 };   // '1', or anything unreadable
-    } catch (e) {   // storage blocked
-      if (load.played) return false;
-      load.played = true; return 'update';   // nothing known of this player: not taken for a new one
-    }
-    const age = last ? now - (Number(last.at) || 0) : Infinity;
-    if (last && (last.version === version || (age >= 0 && age < SHOWCASE.again * 3600 * 1000))) return false;
-    try { localStorage.setItem(SEEN_KEY, JSON.stringify({ version, at: now })); } catch (e) { load.played = true; }
-    return raw ? 'update' : 'first';
-  }
-  // `then`: what follows it (the sparring scene); the title when there is none. Returns whether it is under way.
-  let gateGo = null;
-  // The controller (js/gamepad.js), before its menus: a button at the gate starts the show; while either shows, the pad
-  // does nothing else (the title is hidden behind them), but Start or B skips a show that may be skipped.
+
+  // The controller (js/gamepad.js), before its menus: while the show runs the pad does nothing else, but Start or B skips it.
   function pad(pressed) {
-    if (gateGo) { if (pressed.length) gateGo(null); return true; }
     if (run && run.skippable && pressed.length) {
       if (pressed.includes('PadStart') || pressed.includes('PadB')) { skip(); return true; }   // the press that skipped is used up
       run.skipAgain = run.time + SHOWCASE.skip.again;
     }
-    return !!run || waiting;
-  }
-  function firstLaunch(then = () => Game.showMenu('main')) {
-    const why = navigator.webdriver || (typeof DEV !== 'undefined' && DEV) ? false : claim();
-    if (!why) return false;
-    audio.unlock();
-    // `then` once, after the show, or at once if it cannot start. Never before the page has finished loading (its
-    // models, textures and fonts): until then the title stays hidden, so the show is the first thing seen.
-    // The game's loading screen covers the wait and the show's own setup (seconds on a slow machine), painted before it.
-    const show = () => {
-      $('menu').classList.add('hidden');
-      $('loadName').textContent = ''; $('loadTip').textContent = ''; $('loadPadText').textContent = CONFIG.hud.text.controller;
-      $('loading').classList.add('show');
-      waiting = true;
-      const start = () => requestAnimationFrame(() => requestAnimationFrame(() => {
-        waiting = false;
-        let ended = false;
-        const after = () => { $('loading').classList.remove('show'); then(why === 'first'); };   // a start that failed half-way ends here too
-        if (!play({ toMenu: false, skippable: why !== 'first', onEnd: () => { ended = true; after(); } }) && !ended) after();
-      }));
-      if (document.readyState === 'complete') start(); else window.addEventListener('load', start, { once: true });
-      return true;
-    };
-    if (audio.ctx && audio.ctx.state === 'running') return show();
-    const o = buildOverlay(), gate = o.gate;
-    let touch = false; try { touch = matchMedia('(pointer: coarse)').matches; } catch (e) { /* no media queries: keys */ }
-    gate.querySelector('p').textContent = touch ? 'Tap anywhere' : 'Press any key';
-    o.root.classList.remove('hidden'); gate.classList.remove('hidden'); o.root.removeAttribute('aria-hidden');   // the gate is read out
-    $('menu').classList.add('hidden');
-    // A key, a click, a tap's end (a browser lets sound start only on those) or a controller button (pad below).
-    const GO = ['keydown', 'mousedown', 'pointerup', 'touchend'];
-    const go = ev => {
-      if (ev && ev.type === 'keydown' && (ev.ctrlKey || ev.metaKey || ev.altKey || PASS.has(ev.code))) return;
-      if (ev) { ev.stopImmediatePropagation(); if (ev.cancelable) ev.preventDefault(); }
-      for (const t of GO) window.removeEventListener(t, go, true);
-      gateGo = null;
-      audio.unlock();
-      const c = audio.ctx, ready = c && c.state !== 'running' && c.resume ? c.resume() : Promise.resolve();
-      Promise.resolve(ready).catch(() => {}).then(() => { gate.classList.add('hidden'); o.root.setAttribute('aria-hidden', 'true'); show(); });
-    };
-    for (const t of GO) window.addEventListener(t, go, { capture: true, passive: false });
-    gateGo = go;
-    return true;
+    return !!run;
   }
 
-  return { play, frame, skip, firstLaunch, pad, stop: () => finish(true), report: () => last, get running() { return !!run; }, get time() { return run ? run.time : null; },
+  return { play, frame, skip, pad, stop: () => finish(true), report: () => last, get running() { return !!run; }, get time() { return run ? run.time : null; },
     get skippable() { return !!(run && run.skippable); },
-    get beat() { return run && run.beat ? run.beat.def.id : null; }, claim, seenKey: SEEN_KEY };
+    get beat() { return run && run.beat ? run.beat.def.id : null; } };
 })();

@@ -17,7 +17,7 @@ const STEP = CONFIG.step;
 // ---- 1. Catalog inclusion (Boss Rush, Weekly Run, Practice) & strict Story exclusion ------------------------------------
 const vesper = ENEMY_BY_ID.vesper;
 assert.ok(vesper, 'vesper exists in ENEMY_BY_ID');
-assert.equal(vesper.name, 'Gemini, Neon High', 'boss display name is Gemini, Neon High');
+assert.equal(vesper.name, 'Gemini, the Lightkeeper', 'boss display name is Gemini, the Lightkeeper');
 assert.ok(isBossDef(vesper), 'vesper is a boss (has phases)');
 assert.ok(sim.catalog().bosses.some(b => b.id === 'vesper'), 'vesper appears in sim.catalog().bosses');
 

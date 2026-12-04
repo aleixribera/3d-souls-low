@@ -1,4 +1,8 @@
-# Old Ostrey, the Porter
+# Old Ostrey, the Harbourmaster
+
+**Pass 292 (the boss rework, Aleix 2026-12-04: "scary like the old elden ring bosses"):** the Porter's figure rebuilt as
+Gust Strait's harbourmaster (STORY.md villain 6), keeping the Porter's moves, which already met every bar below. The
+result for Aleix: `ostrey-final.jpg` and `ostrey-final.mp4` here.
 
 The sixth boss through the system (`system.md`; PLAN item 6, the roster in the order players meet them). Data:
 `js/data/bosses/ostrey.js` (boss id `ostrey`, model `oldOstrey`); model: `tools/blender/ostrey.py`. Status: pass 136,
@@ -40,9 +44,11 @@ punishes the player who stands off with coals and a charge. Hurt past bearing, h
 
 ## Silhouette
 
-A giant porter (2.1x) in the gate-wardens' plate: a round helm barred like a portcullis, a hood and a torn mantle, an
-iron gate-bar held in his right hand, and a caged lantern hanging plumb from his left fist. From 20 m: the long bar and
-the lit lantern.
+(Pass 292) A hunched giant (4.3 m) in a bottle-green greatcoat, its collar turned up behind his head and a black
+oilskin cape on his shoulders and down his back; a peaked cap whose brim drops his eyes into shadow, two embers lit in
+it, and a white walrus moustache hanging past his jaw like tusks. The iron mooring bar (a bollard knob and a cargo hook at
+its head) in his right fist, a dented iron plate on that shoulder only; a big caged lantern with his stolen star inside
+hanging from his left. From 20 m: the cap, the bar and the lit lantern.
 
 ## Moveset (14 attacks; 6 strings)
 

@@ -1,4 +1,16 @@
-# Gemini, Neon High
+# Gemini, the Lightkeeper
+
+**Pass 300, the boss rework (Aleix, 2026-12-04: "ALL BOSSES REWORKED ... like the elden ring bosses").** The Starspire
+villain (STORY.md 14) in the Rush model: a long gaunt porcelain face with no mouth, hollow ink sockets round her glowing
+eyes and a lens set in her brow; white hair to the shoulder blades; a gold crown of eleven rays, three snapped short on her
+right; a great sunburst of light behind her (`haloA`, turning slowly: a broken gold ring and 16 rays, her right side
+guttered) and the lens where she keeps the stars (`haloB`, seven caught stars, turning against it); a tall collar framing
+the head; dark steel armour under a floor-length navy robe and mantle; bell sleeves with gold cuffs and long porcelain
+claws. Scale 2.1 (about 3.6 m; drawing only: every hitbox is absolute). New in the eclipse: **The Lens Opens** (`lensOpen`,
+pose `vesperLens`): the glaive raised level overhead, a ring of light and four prisms round her (roll), then her hand points
+at you and every prism fires (roll the lines). Mesh invariants: `tests/vesper-mesh.cjs` (13,917 triangles). Rush, 24
+default-bot fights: 19/24 in 65 s before, 20/24 in 64 s after.
+
 
 The fourteenth and last boss of the roster through the system (`system.md`; PLAN item 6). Boss Rush's one contrast boss,
 not in Story. Data: `js/data/bosses/vesper.js` (boss id `vesper`, model `paleMeridian`); model: `tools/blender/vesper.py`;

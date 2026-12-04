@@ -127,10 +127,17 @@ class Player {
     const A = CONFIG.player.ahead, k = this.state === PS.ROLL ? A.roll : this.state === PS.ATTACK || this.state === PS.JUMP_ATTACK ? A.attack : 0;
     return k && k * Math.min(1, this.stateTime / A.ramp);
   }
+  // (pass 282) rad of gait phase per m travelled: a step as long as the legs' swing reaches (CONFIG.player.gait), so the
+  // feet stay planted at any speed (it was a fixed 2.6 rad/m, the feet skating at a run).
+  static gaitRate(speed) {
+    const G = CONFIG.player.gait, a = Math.min(G.max, G.swing + G.perSpeed * speed);
+    return Math.PI / (2 * G.leg * Math.sin(a));
+  }
   savePrev() { this.px = this.x; this.py = this.y; this.pz = this.z; this.pyaw = this.yaw; }
   setState(s) {
     if (s !== PS.FALL) this.dropped = false;
     if (this.perk && this.perk.vanish > 0 && VANISH_ENDS.has(s)) { this.perk.vanish = 0; events.emit('abilityPerk', { body: this, perk: 'vanish/end' }); }   // Vanishing Step: an attack or a drink ends it
+    if (s !== PS.IDLE && s !== PS.WALK) this.runLeft = 0;   // the run lives only on the feet: a flinch, a fall or a death ends it
     this.state = s; this.stateTime = 0;
   }
   // Vanishing Step's untouchable, unseen time: the owner's perk clock, else a teammate's pose (`vanishLeft`).
@@ -206,6 +213,7 @@ class Player {
   openCounter(time, from, foe) {
     const was = this.riposte;
     this.riposte = Math.max(this.riposte, time * (1 + (this.kit.mods.counterWindow || 0)));
+    if (foe) this.counterFoe = foe;   // the counter turns on the foe it answers, whatever the lock (Aleix's bug, pass 305)
     if (!(was > 0)) events.emit('counterOpen', { player: this, from, foe, time: this.riposte });
   }
   // A blow that lands closes an open counter at once (pass 98, Aleix's bug): its cues end with it (`counterClose`; the
@@ -353,6 +361,11 @@ class Player {
   }
   // Shared by ground and jump attacks: aim and the riposte bonus. Attacks cost nothing.
   beginAttack(a, mv, face, enemies) {
+    // A counter goes to the foe whose blow opened it (a deflect, a perfect dodge), not to the lock's target or the facing
+    // (Aleix: "The deflect/parry counter should go to the enemy that you countered"); the lock stays where it was.
+    const cf = this.counterFoe;
+    if (this.riposte > 0 && cf && cf.alive() && Object.values(this.def.moveset.counter || {}).includes(a.id))
+      face = Math.atan2(cf.x - this.x, cf.z - this.z);
     const auto = face === null ? this.autoAim(mv, enemies) : null;
     if (face !== null) this.yaw = face;                // locked on: always aim at the target
     else if (auto !== null) this.yaw = auto;           // near an enemy: aim at it
@@ -365,7 +378,7 @@ class Player {
       this.perk.bastion = 0; this.chargeT = a.charge.hold; this.charge = 2; this.payload = makeStrike(a, this.payload.riposte, 1);
       events.emit('chargeFull', { actor: this, attack: a }); events.emit('abilityPerk', { body: this, perk: 'block/charge' });
     }
-    this.riposte = 0;
+    this.riposte = 0; this.counterFoe = null;
     this.hitbox = null;
     // A flash step (the light counter, pass 95: `flashStep`): its blow carries the body through or past the foe ahead,
     // to `past` m beyond its far side (min..max m in all). Aimed at the locked foe, else the nearest in front.
@@ -437,7 +450,7 @@ class Player {
     this.tint = Math.max(0, this.tint - dt / CONFIG.fx.tintTime);
     this.flash = Math.max(0, this.flash - dt / CONFIG.parry.flashTime);
     this.brace = Math.max(0, this.brace - dt / C.braceTime);
-    this.riposte = Math.max(0, this.riposte - dt);
+    this.riposte = Math.max(0, this.riposte - dt); if (!(this.riposte > 0)) this.counterFoe = null;
     if (this.root > 0) { this.root -= dt; this.rootT += dt; }
     this.deflect = Math.max(0, this.deflect - dt); this.deflectLock = Math.max(0, this.deflectLock - dt);
     this.execGrace = Math.max(0, this.execGrace - dt);
@@ -467,9 +480,16 @@ class Player {
           if (this.state !== PS.IDLE) this.setState(PS.IDLE);
           break;
         }
-        if (this.tryGroundAction(mv, face, enemies)) break;
+        // The run (CONFIG.player.run): dash held on the move, or a dash pressed with no charge left, keeps it going.
+        // A dash pressed with none left runs on instead; the press stays live, so a charge back within the input
+        // buffer still dashes (review, pass 282).
+        if (mv.has && !this.canRoll() && ((this.buffer && this.buffer.action === 'roll') || this.ctl.peek('roll'))) this.runLeft = C.run.hold;
+        if (this.tryGroundAction(mv, face, enemies)) { this.runLeft = 0; break; }
+        if (mv.has && this.ctl.isHeld('roll')) this.runLeft = C.run.hold;
+        this.runLeft = mv.has ? Math.max(0, (this.runLeft || 0) - dt) : 0;
+        const ws = this.runLeft > 0 ? C.run.speed : C.walkSpeed;
         if (mv.has && face === null) this.yaw = turnToward(this.yaw, Math.atan2(mv.x, mv.z), C.turnRate * dt);
-        approachVel(this, mv.x * C.walkSpeed, mv.z * C.walkSpeed, (mv.has ? C.accel : C.decel) * dt);
+        approachVel(this, mv.x * ws, mv.z * ws, (mv.has ? C.accel : C.decel) * dt);
         const next = mv.has ? PS.WALK : PS.IDLE;
         if (next !== this.state) this.setState(next);
         break;
@@ -628,7 +648,7 @@ class Player {
       abilityReport(this, 'land', { x: this.x, y: this.y, z: this.z, action: Object.keys(M.air).find(k => M.air[k] === a.id) });   // Meteor Fall
     }
     this.checkFall();
-    this.walkPhase += Math.hypot(this.vx, this.vz) * dt * 2.6;
+    { const sp = Math.hypot(this.vx, this.vz); this.walkPhase += sp * dt * Player.gaitRate(sp); }
   }
   // Still Water: standing in a pool heals (the best one; anyone's, a teammate's at its shared rate). The browser's own
   // player runs its realm's pool clocks; the server runs its own (js/lobby-sim.js).

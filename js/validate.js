@@ -168,6 +168,8 @@ function validateData({ visual = true } = {}) {
   need(num(CONFIG.camera.fitRate) && CONFIG.camera.fitRate > 0, 'CONFIG.camera.fitRate must be positive.');
   need(num(CONFIG.rooms.floorLift) && CONFIG.rooms.floorLift > 0 && CONFIG.rooms.floorLift <= 0.014, 'CONFIG.rooms.floorLift (m) above 0, at most 0.014 (two steps stay under the blob shadows and scorch at 0.03).');
   need(num(CONFIG.camera.propMargin) && CONFIG.camera.propMargin >= 0 && CONFIG.camera.propMargin <= CONFIG.camera.wallMargin, 'CONFIG.camera.propMargin (m) from 0 to wallMargin.');
+  { const Cg = CONFIG.camera.group; need(Cg && [Cg.range, Cg.pull, Cg.pullRate, Cg.turnRate, Cg.maxYaw, Cg.backRate].every(v => num(v) && v > 0) && num(Cg.near) && Cg.near >= 0 && num(Cg.maxPull) && Cg.maxPull >= 0 && Cg.edge > 0 && Cg.edge <= 1, 'CONFIG.camera.group: range, pull, pullRate, turnRate, maxYaw, backRate positive; near and maxPull 0 or more; edge above 0 to 1.'); }
+  { const Cb = CONFIG.camera.boom; need(Cb && [Cb.inRate, Cb.outRate, Cb.heightRate, Cb.hardMargin, Cb.hardFloor, Cb.lift, Cb.liftGain, Cb.pivotRate].every(v => num(v) && v > 0) && num(Cb.ahead) && Cb.ahead >= 0 && num(Cb.aheadSlack) && Cb.aheadSlack >= 0 && Cb.hardMargin <= CONFIG.camera.wallMargin, 'CONFIG.camera.boom: inRate, outRate, heightRate (1/s), hardMargin, hardFloor and lift (m) and liftGain positive, hardMargin no more than wallMargin; ahead (s) and aheadSlack 0 or more.'); }
   { const Cc = CONFIG.camera.clear; need(Cc && [Cc.minHeight, Cc.margin, Cc.probe, Cc.rate, Cc.hold].every(v => num(v) && v > 0) && Cc.wall > 0 && Cc.wall <= 1 && Cc.flip >= 0 && Cc.flip < 1, 'CONFIG.camera.clear: minHeight, margin (m), probe (rad), rate (rad/s) and hold (s) positive; wall above 0 to 1; flip 0 to under 1.'); }
   need(Number.isInteger(CONFIG.practice.maxGroup) && CONFIG.practice.maxGroup >= 2, 'Practice: maxGroup must be a whole number, 2 or more.');
   const PF = CONFIG.practice.fights;
@@ -843,6 +845,7 @@ function validateData({ visual = true } = {}) {
     need(!('posture' in d) && !('stagger' in d) && !(d.guard && ('max' in d.guard || 'breakTime' in d.guard)), `Enemy "${d.id}": posture, stagger and a guard's meter are gone (pass 100: the Finishing Blow).`);
     // Group scaling is gone (v7.65.0): no enemy grows with the team, so a leftover `groupScale` is a mistake.
     need(!('groupScale' in d), `Enemy "${d.id}": groupScale is gone; no enemy scales with the number of players (CONFIG.pace).`);
+    if ('fireworks' in d) need(Array.isArray(d.fireworks) && d.fireworks.length >= 2 && d.fireworks.every(c => Number.isInteger(c) && c >= 0 && c <= 0xffffff), `Enemy "${d.id}": fireworks is a list of at least two colours (0xRRGGBB), its walls of fire drawn as fireworks.`);
     if ('deathFade' in d) need(num(d.deathFade) && d.deathFade > 1, `Enemy "${d.id}": deathFade must be a number of seconds above 1.`);
     if ('holyLight' in d) need(d.holyLight && [d.holyLight.color, d.holyLight.core].every(v => Number.isInteger(v) && v >= 0 && v <= 0xffffff),
       `Enemy "${d.id}": holyLight needs a color and a core colour (js/holy.js).`);   // v7.50.0 (the Kindling Tree)
@@ -1327,7 +1330,6 @@ function validateBonfireGuidance() {
 function validateShowcase(S, need) {
   const tag = 'SHOWCASE', num = v => Number.isFinite(v), len = S.length, fights = Array.isArray(S.fights) ? S.fights : [];
   need(num(S.bpm) && S.bpm >= 60 && S.bpm <= 200 && num(len) && len > 0 && num(S.preroll) && S.preroll >= 0 && Number.isInteger(S.seed), `${tag}: bpm 60-200, length > 0 beats, preroll >= 0 s and an integer seed.`);
-  need(num(S.again) && S.again > 0, `${tag}: again is the hours between two showings at launch, > 0.`);
   need(!!S.pace && Number.isInteger(S.pace.won) && S.pace.won >= 0 && Array.isArray(S.pace.modifiers) && S.pace.modifiers.every(id => id in RUSH_MODIFIER_BY_ID), `${tag}: pace needs won (fights) and known RUSH modifiers.`);
   need(Array.isArray(S.kit) && S.kit.every(id => id in ABILITY_BY_ID), `${tag}: kit must list known abilities.`);
   need(BOT_PROFILES.some(p => p.id === S.profile), `${tag}: unknown bot profile "${S.profile}".`);

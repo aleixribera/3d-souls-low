@@ -22,46 +22,44 @@
 // crescent's turn round the haft: 3.14 hangs it under a level haft and forward of an upright one, 4.7 to her left, 1.6 to
 // her right), and her left hand closes on it `grip` along it (false: let go).
 
-// ---- her figure: built in Blender (tools/blender/agathe.py), one piece per bone ----------------------------------------
-// A gaunt old face in a white coif under a black veil that falls to the shoulders and on as a long torn mantle; a white
-// guimpe, a black habit to the floor, a storm-grey scapular torn at the hem, a rope cincture; a rosary of rough stones and
-// the abbey's sign (a ring with a hook through it) on an iron chain; wide bell sleeves, long bony hands bound in linen.
-// The great hook: an ash haft taller than a man, iron-shod, a crescent blade as long as an arm, prayer cloths under it.
-// `storm` slots (a seam of lightning along the hook's inner edge, the sign on her breast) show only in the storm.
-const AGATHE_TILE = { skin: 0.12, linen: 0.2, scap: 0.25 };   // (pass 53) finer grain on the small, close-seen parts: a face's pores, linen's weave
+// ---- her figure: built in Blender (tools/blender/agathe.py, pass 297), one piece per bone ------------------------------
+// The whalers' matriarch of Stormhold drawn as a souls boss: a sou'wester pulled low over a gaunt grey face, a pale light
+// deep in sunken sockets, long wet white hair; storm-dark yellow oilskins to the shins, a tarred shawl and a torn
+// tarpaulin cape; a whale's shoulder blade on her left shoulder with three ribs rising off it; whale teeth at her throat, a
+// rope across her breast, flensing knives at her belt; bare grey hands, rope at the wrists; sea boots. The gaff: a tarred,
+// rope-lashed haft and a black iron hook as thick as a wrist, barbed. `storm` slots (a seam of lightning along the hook's
+// inner curve and the great tooth at her throat) show only in the storm.
+{
+const flat = (tint, decay = 0) => ({ tex: 'abbeyLinen', tint, decay });
+const AGATHE_PARTS = {
+  head: ['skin', 'dark', 'eye', 'bone', 'hair', 'oil', 'tar'], chest: ['oil', 'wood', 'tar', 'bone', 'storm', 'rope'],
+  spin: ['oil', 'leather', 'iron', 'bone', 'steel'], loinF: ['oil'], loinB: ['oil'], capeA: ['tar'], capeB: ['tar'], capeC: ['tar'],
+  armL: ['bone', 'leather', 'oil'], armR: ['oil'], elbowL: ['oil', 'skin', 'rope'], elbowR: ['oil', 'skin', 'rope'],
+  legL: ['tar'], legR: ['tar'], kneeL: ['tar'], kneeR: ['tar'], weapon: ['wood', 'rope', 'steel', 'storm', 'iron'],
+};
 MODEL_DEFS.motherAgathe = {
-  extends: 'ironKnight', faction: 'ironbound', budget: 'boss', fit: 1.0, limbSides: 8, rim: 0.45,
-  proportions: { shoulderX: 0.38, torsoW: 0.22, torsoD: 0.17, armR: 0.065, legR: 0.085, headR: 0.12, handR: 0.06, footLen: 0.3 },
-  posture: { chest: [0.06, 0, 0], neck: [0.08, 0, 0], head: [-0.06, 0, 0], elbowL: [-0.35, 0, 0], elbowR: [-0.5, 0, 0] },   // a little stooped, head up
+  faction: 'ironbound', budget: 'boss', fit: 1.0, limbSides: 8, rim: 0.45,
+  proportions: { shoulderX: 0.38, torsoW: 0.24, torsoD: 0.18, armR: 0.065, legR: 0.085, headR: 0.11, handR: 0.06, footLen: 0.3 },
+  // (pass 297) stooped under her hump, her head pushed forward and up at you
+  posture: { chest: [0.24, 0, 0], neck: [0.14, 0, 0], head: [-0.3, 0, 0], elbowL: [-0.35, 0, 0], elbowR: [-0.5, 0, 0] },
   materials: {
-    skin: { tex: 'paleSkin', tint: 0x9c9084, decay: 0.1, rim: 0.15 },   // weathered, a shade under the linen so the face reads in it
-    linen: { tex: 'abbeyLinen', tint: 0xffffff, decay: 0.15, rim: 0.3 },
-    habit: { tex: 'abbessWool', tint: 0xffffff, decay: 0.2, double: true, rim: 0.25 },   // black wool, no brown in it
-    scap: { tex: 'abbeyStorm', tint: 0xffffff, decay: 0.3, double: true, rim: 0.3 },   // storm-grey
-    iron: { tex: 'rustedIron', tint: 0x6a6460, decay: 0.75, rim: 0.4 },
-    rope: { tex: 'crackedLeather', tint: 0x9a9080, decay: 0.6 },
-    wood: { tex: 'paviseWood', tint: 0x8a7258, decay: 0.6 },
-    steel: { tex: 'glaiveSteel', tint: 0xc0c4ca, decay: 0.45, rim: 0.5, steel: true },   // (pass 148) the crescent banded as steel in cel
-    wrap: { tex: 'sentinelRags', tint: 0xc8bea8, decay: 0.4, double: true },
-    leather: { tex: 'rogueLeather', tint: 0x3a3028, decay: 0.7 },
+    oil: flat(0xcc9418, 0.12), tar: { tex: 'ashSoot', tint: 0x16161a, decay: 0 }, skin: flat(0x9aa094, 0.1), hair: flat(0xdcdcd6),
+    bone: { tex: 'abbeyLinen', tint: 0xeee2c0, decay: 0, rim: 0.4 }, dark: { tex: 'ashSoot', tint: 0x0a0606, decay: 0 }, eye: { glow: 0xc8f0ff },
+    iron: { tex: 'rustedIron', tint: 0x3a3a40, decay: 0.3, rim: 0.4 }, rope: flat(0x9a7a48, 0.2), leather: { tex: 'rogueLeather', tint: 0x4a3020, decay: 0.3 },
+    wood: { tex: 'paviseWood', tint: 0x5a4430, decay: 0.3 },
+    steel: { tex: 'glaiveSteel', tint: 0x8a9098, decay: 0.2, rim: 0.5, steel: true },   // (pass 148) the hook banded as steel in cel
     storm: { glow: 0xb8d4ff, storm: true },
-    eye: { glow: 0x5a6478 },
   },
   bones: {
     loinF: { parent: 'spin', at: [0, -0.02, 0.2] }, loinB: { parent: 'spin', at: [0, -0.02, -0.2] },
     capeA: { parent: 'chest', at: [0, 0.58, -0.24] }, capeB: { parent: 'capeA', at: [0, -0.44, -0.06] }, capeC: { parent: 'capeB', at: [0, -0.44, -0.04] },
   },
   body: { torso: null, pelvis: null, arms: null, legs: null, head: null, neck: null, hands: null, feet: null },
-  parts: Object.entries({
-    head: ['skin', 'linen', 'habit'], chest: ['habit', 'habit.1', 'linen', 'scap', 'scap.1', 'rope', 'iron', 'storm'], spin: ['habit', 'rope'],
-    loinF: ['habit', 'scap', 'rope'], loinB: ['habit', 'scap'], capeA: ['habit'], capeB: ['habit'], capeC: ['habit'],
-    armL: ['habit'], armR: ['habit'], elbowL: ['habit', 'skin', 'wrap'], elbowR: ['habit', 'skin', 'wrap'],
-    legL: ['habit'], legR: ['habit'], kneeL: ['habit', 'leather'], kneeR: ['habit', 'leather'],
-    weapon: ['wood', 'steel', 'iron', 'wrap', 'storm'],
-  }).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `agathe:${bone}__${s}`, bone, slot: s.split('.')[0], tile: AGATHE_TILE[s.split('.')[0]] ?? 0.42,
+  parts: Object.entries(AGATHE_PARTS).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `agathe:${bone}__${s}`, bone, slot: s, tile: 0.42,
     ...(bone === 'weapon' ? { weapon: true } : {}) }))),
   weapon: null,          // the great hook is part of the figure (the `weapon: true` pieces above)
   grip: { span: [-0.75, 1.15], rest: [-1.45, 0, 3.14] },
+  weaponFloor: { at: 1.65, r: 0.3 },   // (pass 297, the weapon probe) the gaff's hook comes down on the deck and bites, never sinks through it
   weaponRest: -1.0,   // where views that don't hold the haft (the codex, the finale) stand it   // at rest the haft stands upright at her side like a shepherd's crook, the hook over her head
   // (pass 148, docs/bosses/system.md 4) the wind-up's tell sits on what strikes, never over her body: the crescent (the hook
   // runs -0.9 to 2.1 m along the weapon bone, the crescent's middle at 1.8), or the iron shoe at the butt for the
@@ -69,7 +67,7 @@ MODEL_DEFS.motherAgathe = {
   edgeTell: { slot: 'steel', size: 0.6, along: 0.88 },
   tells: { shoe: { bone: 'weapon', at: [0, -0.045, -0.85], size: 0.5 } },
   tellsGrow: true,
-  eyes: { color: 0x5a6478, size: 0.005, spread: 0.031, at: [0, 0.126, 0.047], halo: 0 },   // a dull gleam deep in their sockets
+  eyes: { color: 0xc8f0ff, size: 0.014, spread: 0.034, at: [0, 0.135, 0.12] },   // (pass 297) a pale light deep in her sockets, read from across the deck
   anim: {
     idle: { breathRate: 0.6, breath: 0.012, headDrift: 0.025, sway: 0.01, twitch: 0 }, walk: { twist: 0.05, roll: 0.03, headNod: 0.02, elbow: 0.08, drag: 0.08 },
     flinch: { head: 0.3, chest: 0.3, arms: 0.25 }, death: { buckle: 0.9, slump: 0.9 },
@@ -78,6 +76,7 @@ MODEL_DEFS.motherAgathe = {
       { bone: 'capeC', gain: 0.24, k: 26, damp: 3.0, flutter: 0.1 }],
   },
 };
+}
 
 // ---- key poses (js/data/attack-poses.js format) -------------------------------------------------------------------------
 {
@@ -264,9 +263,9 @@ MODEL_DEFS.motherAgathe = {
   const BOLT = { w: 2.4, h: 6.0, d: 2.4, fwd: 0, y: 3.0 };          // where the mark lay
   const STONES = { speed: 19, gravity: 4, size: 0.22, look: 'rock', spread: [-0.3, -0.15, 0, 0.15, 0.3] };
   const AGATHE = {
-    id: 'agathe', model: 'motherAgathe', name: 'Mother Agathe, the Rending Hand',
-    description: 'The abbess who held the knife when Thrale\'s monks tried to cut the Ember out of the earth. She did not let go, and her great hook still hits hard. At half her strength the storm comes at her back, and it falls where you stand. Step off its mark.',
-    scale: 1.95, bulk: 1.0, radius: 0.7, color: 0x2c2c32, weapon: 'spear', idle: 'sway',
+    id: 'agathe', model: 'motherAgathe', name: 'Mother Agathe of Stormhold',
+    description: "The whalers' matriarch of Stormhold. Her gaff hook has held every rope through every storm, and it never lets go. At half her strength the storm comes at her back, and it falls where you stand. Step off its mark.",
+    scale: 2.2, bulk: 1.0, radius: 0.75, color: 0x2c2c32, weapon: 'spear', idle: 'sway',
     visual: { skin: 0xb4aca2, roughness: 0.75, rim: 0.9 },
     // hp: kept from pass 45 (v7.65.0): a skilled player alone beats her in about a minute (tools/bot-fights.cjs BOTS=1 CLEAN=1).
     hp: 3200, poise: 240, speed: 2.9, turnRate: 3.4, trackRate: 1.9, approach: 0.6, kite: 0.15,
@@ -285,19 +284,19 @@ MODEL_DEFS.motherAgathe = {
       // ---- the abbess -----------------------------------------------------------------------------------------------------
       // The Reaping Draw: laid out far to her right; a reap across, then drawn back low through your knees. Parry the reap,
       // jump or roll the draw.
-      { id: 'reapingDraw', name: 'The Reaping Draw', anim: 'sweep', pose: 'agatheReapingDraw', tracking: { rate: 2.4, commit: 0.65 }, markers: glint(0),
+      { id: 'reapingDraw', name: 'The Flensing Draw', anim: 'sweep', pose: 'agatheReapingDraw', tracking: { rate: 2.4, commit: 0.65 }, markers: glint(0),
         hits: [{ startup: 1.15, active: 0.18, follow: 0.12, hold: { at: 0.6, time: [0.25, 0.7], chance: 0.4 } },
                { startup: 0.55, active: 0.18, follow: 0.3, damage: 26, box: DRAW }], recovery: 1.98,
         followUps: [{ attack: 'turningHook', if: 'behind', chance: 0.33 }],
         damage: 32, poise: 50, knock: 6, lunge: 1.0, range: 4.4, box: REAP },
       // The Crook: levelled at you, held; the reach lays the hook past you, then it is hauled home through you. Parry it (pass 93), or roll toward
       // her or out to the side as she hauls.
-      { id: 'crook', name: 'The Crook', anim: 'thrust', pose: 'agatheCrook', tracking: { rate: 2.8, commit: 0.75 }, minRange: 2.5, chance: 0.7,
+      { id: 'crook', name: 'The Gaff', anim: 'thrust', pose: 'agatheCrook', tracking: { rate: 2.8, commit: 0.75 }, minRange: 2.5, chance: 0.7,
         hits: [{ startup: 1.05, active: 0.14, follow: 0.1, damage: 14, box: REACH, hold: { at: 0.55, time: [0.3, 0.9], chance: 0.5 } },
                { startup: 0.5, active: 0.26, follow: 0.3, box: HAUL }], recovery: 2.16,
         damage: 34, poise: 50, knock: 7, lunge: 1.6, range: 7.0, box: HAUL },
       // The Correction: butt-first like a staff; three raps of the iron shoe. Parry them.
-      { id: 'correction', name: 'The Correction', anim: 'thrust', pose: 'agatheCorrection', tracking: { rate: 3.2, commit: 0.7 }, markers: glint(0, 1, 2),
+      { id: 'correction', name: 'Three Knocks', anim: 'thrust', pose: 'agatheCorrection', tracking: { rate: 3.2, commit: 0.7 }, markers: glint(0, 1, 2),
         hits: [{ tell: 'shoe', startup: 0.8, active: 0.12, follow: 0.06 },
                { tell: 'shoe', startup: 0.34, active: 0.12, follow: 0.06, step: { from: 0.1, speed: 3, side: 0 } },
                { tell: 'shoe', startup: 0.42, active: 0.12, follow: 0.25, step: { from: 0.1, speed: 3, side: 0 } }], recovery: 1.8,
@@ -311,16 +310,16 @@ MODEL_DEFS.motherAgathe = {
         damage: 40, heavy: true, poise: 70, knock: 8, lunge: 1.0, range: 4.4, box: CHOP },
       // Rend the Earth: raised high on her left; the hook comes down before her (parry it, pass 148), then is torn on through
       // the floor ahead, a line of shockwaves (roll or jump it). Its aim stops early: the line's mark must not turn late.
-      { id: 'rendEarth', name: 'Rend the Earth', anim: 'chop', pose: 'agatheRendEarth', markers: glint(0), tracking: { rate: 2.4, commit: 0.3 }, minRange: 2.5, chance: 0.45,
+      { id: 'rendEarth', name: 'Splitting the Deck', anim: 'chop', pose: 'agatheRendEarth', markers: glint(0), tracking: { rate: 2.4, commit: 0.3 }, minRange: 2.5, chance: 0.45,
         hits: [{ startup: 1.15, active: 0.16, follow: 0.3, damage: 26, step: { from: 0.35, speed: 3, side: 0 }, impact: { ring: 1.2, crack: 1.0, dust: 8, shake: 0.06 } },
                { startup: 0.6, active: 0.22, follow: 0.35, noParry: true, still: true, line: true, box: FURROW, impact: { ring: 2.2, crack: 3.0, dust: 20, shake: 0.12 } }], recovery: 1.6,
         damage: 30, poise: 50, knock: 7, lunge: 0, range: 6, box: BLADE },   // (pass 148) from where the blow, stepped in, reaches you (the diff review)
       // Torn Stones: crouched, dragging through the rubble; a fan of stones. At range.
-      { id: 'tornStones', name: 'Torn Stones', anim: 'sweep', pose: 'agatheTornStones', noParry: true, tracking: { rate: 3.0, commit: 0.85 }, minRange: 4, chance: 0.35,
+      { id: 'tornStones', name: 'Thrown Ballast', anim: 'sweep', pose: 'agatheTornStones', noParry: true, tracking: { rate: 3.0, commit: 0.85 }, minRange: 4, chance: 0.35,
         projectile: STONES, hits: [{ startup: 0.85, active: 0.05, follow: 0.2 }], recovery: 1.08,
         damage: 12, poise: 15, knock: 3, lunge: 0, range: 15, box: { w: 0.4, h: 0.4, d: 0.4, fwd: 0.5, y: 1.0 } },
       // The Cornerstone: the hook driven into the floor, hauled back on; a slab of the abbey, hurled. Sidestep it.
-      { id: 'cornerstone', name: 'The Cornerstone', anim: 'overhead', pose: 'agatheCornerstone', noParry: true, tracking: { rate: 2.2, commit: 0.8 }, minRange: 6, chance: 0.22,
+      { id: 'cornerstone', name: 'The Ballast Stone', anim: 'overhead', pose: 'agatheCornerstone', noParry: true, tracking: { rate: 2.2, commit: 0.8 }, minRange: 6, chance: 0.22,
         projectile: { speed: 12, gravity: 12, size: 0.8, look: 'rock' }, hits: [{ startup: 1.6, active: 0.05, follow: 0.5, impact: { ring: 1.4, crack: 1.2, dust: 14, shake: 0.06 } }], recovery: 2.7,
         damage: 46, heavy: true, poise: 80, knock: 9, lunge: 0, range: 20, box: { w: 0.4, h: 0.4, d: 0.4, fwd: 0.5, y: 2.0 } },
       // The Turning Hook: behind her, a look over her right shoulder; the hook comes round.
@@ -328,7 +327,7 @@ MODEL_DEFS.motherAgathe = {
         hits: [{ startup: 0.7, active: 0.16, follow: 0.3 }], recovery: 1.62,
         damage: 26, poise: 40, knock: 8, lunge: 0, range: 3.8, box: TURN },
       // Drinking where she can see it: the crook, sooner.
-      { id: 'crookPunish', name: 'The Crook', anim: 'thrust', pose: 'agatheCrook', when: 'healing', tracking: { rate: 3.4, commit: 0.8 }, chance: 3,
+      { id: 'crookPunish', name: 'The Gaff', anim: 'thrust', pose: 'agatheCrook', when: 'healing', tracking: { rate: 3.4, commit: 0.8 }, chance: 3,
         hits: [{ startup: 0.65, active: 0.14, follow: 0.1, damage: 14, box: REACH }, { startup: 0.4, active: 0.24, follow: 0.3, box: HAUL }], recovery: 1.98,
         damage: 32, poise: 50, knock: 7, lunge: 2.0, range: 7.5, box: HAUL },
       // ---- the storm -----------------------------------------------------------------------------------------------------
@@ -346,7 +345,7 @@ MODEL_DEFS.motherAgathe = {
         damage: 30, poise: 40, knock: 6, lunge: 0, range: 20, box: BOLT },
       // Lightning Down the Furrow: rend the earth, and then the hook points at you: the storm falls where you stand.
       // (pass 148) the hook's blow is parried, the furrow's line jumped or rolled, the bolt stepped off.
-      { id: 'stormFurrow', name: 'Lightning Down the Furrow', anim: 'chop', pose: 'agatheStormFurrow', markers: glint(0), tracking: { rate: 2.4, commit: 0.3 }, minRange: 2.5, chance: 0.45,
+      { id: 'stormFurrow', name: 'Lightning Down the Deck', anim: 'chop', pose: 'agatheStormFurrow', markers: glint(0), tracking: { rate: 2.4, commit: 0.3 }, minRange: 2.5, chance: 0.45,
         hits: [{ startup: 1.1, active: 0.16, follow: 0.3, damage: 26, step: { from: 0.35, speed: 3, side: 0 }, impact: { ring: 1.2, crack: 1.0, dust: 8, shake: 0.06 } },
                { startup: 0.6, active: 0.22, follow: 0.2, noParry: true, still: true, line: true, box: FURROW, impact: { ring: 2.2, crack: 3.0, dust: 20, shake: 0.12 } },
                { startup: 1.0, active: 0.18, follow: 0.3, bolt: true, damage: 28, box: BOLT, impact: { ring: 2.0, crack: 0.6, dust: 10, shake: 0.08 } }], recovery: 1.98,

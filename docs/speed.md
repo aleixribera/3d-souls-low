@@ -18,6 +18,24 @@ The game cannot remove those, so the gate counts a screen's frames over 25 ms ag
 run, and its 1% low against 57 or the blank page's, if lower. Candidates on the machine (root, Aleix's): the panel's
 self refresh (`i915.enable_psr=0` on the kernel line), and Firefox left open during runs.
 
+## Straight to the title (pass 301)
+
+Aleix, 2026-12-04: "the starting showcase animation can be removed, straight menu, super fast load". A launch on a new
+version used to show "Press any key", wait for the whole page to load, then play the 30 s showcase before the title.
+Now the page opens on the title; the title's Tutorial still plays the showcase.
+
+Page open to a usable title (`node tools/menu-time.cjs --runs 3`: not #dev, not taken for an automated browser, so a
+real launch's showcase and gate count; the gate is pressed at once). Median of 3, ms, headless Chromium on the laptop
+(`remote-test`, load 6-11 from other passes), and headless Edge on this PC under the browser lock:
+
+| open | laptop, main 0d04ea37 | laptop, showcase off | PC, main | PC, showcase off |
+|---|---|---|---|---|
+| first visit (empty storage) | 36850 | 5687 | 50135 | 2965 |
+| second open | 3480 | 5239 | 3828 | 2724 |
+
+The second open is the same before and after (no showcase on a version already seen); its spread is the laptop's load.
+What is left before the title is script loading, one file after another on main; PR #15 downloads them all at once.
+
 ## Pass 277: PR #15 merged onto today's main
 
 Loads, ms from the choice to control (the title: from opening the page to its first frame; a first visit has an empty

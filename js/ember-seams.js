@@ -126,13 +126,16 @@ const emberSeams = (() => {
         ci = seg(ci, ax, az, shown, len, yaw, w, 3.2, dim.copy(col).multiplyScalar(0.28), S.y + 0.03);
       }
       if (flame > 0) {   // the wall of fire: flames along the seam, turned to the camera
+        // (pass 296) a boss's `fireworks` (colours) makes the wall a row of fireworks, each flame its own colour
+        const fw = S.enemy && S.enemy.def && S.enemy.def.fireworks;
         const cy = Math.atan2(camera.position.x - (S.x0 + S.x1) / 2, camera.position.z - (S.z0 + S.z1) / 2);
         for (let j = 0; j < F; j++) {
           const t = S.ft[j], x = S.x0 + (S.x1 - S.x0) * t, z = S.z0 + (S.z1 - S.z0) * t;
           const lick = calm ? 1 : 0.85 + 0.15 * Math.sin(S.t * 18 + S.fp[j]);
           dummy.position.set(x, S.y, z); dummy.rotation.set(0, cy, 0);
           dummy.scale.set(C.flameW * (0.8 + 0.3 * flame), C.flameH * S.fh[j] * flame * lick, 1);
-          dummy.updateMatrix(); flames.setMatrixAt(fi, dummy.matrix); flames.setColorAt(fi, col.copy(fire).lerp(hot, 0.3 * (1 - flame)).multiplyScalar(1.4 * flame)); fi++;
+          dummy.updateMatrix(); flames.setMatrixAt(fi, dummy.matrix); if (fw) col.setHex(fw[j % fw.length]).lerp(hot, 0.2 * (1 - flame)); else col.copy(fire).lerp(hot, 0.3 * (1 - flame));
+          flames.setColorAt(fi, col.multiplyScalar(1.4 * flame)); fi++;
         }
       }
     }

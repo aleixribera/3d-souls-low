@@ -7,17 +7,19 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - S4 done: island, wharf, `why`s (234); floors burn (237); Brann (243); the pirate (246-259); crew (248); Rat's sling;
   curve (256); entrance, ambush, sail (252); full play (262); darker (263, 276, 284: HUD plates, torch tell; `brightness-check`);
   foes harder, 4 heals (266, v7.283.0)
-- Corvel pass 2 (270, v7.289.0): shops, uneven well square, stall fights, quay+pier; judges met; clip rest: BACKLOG.
-- Aleix's play notes (`docs/story/aleix-play-2026-12-04.md`): 1-6 met (272, v7.291.0; story-curve `CLIMB=1`);
+- Corvel pass 2 (270, v7.289.0): shops, well square, stalls, quay+pier; judges met; rest: BACKLOG.
+- Aleix's notes (`docs/story/aleix-play-2026-12-04.md`): 1-6 met (272, v7.291.0; story-curve `CLIMB=1`);
   9, 16, 19 met (274, v7.292.0); 7-8 met (273, v7.293.0: turns, Tab round the screen, edge marks; judges 3/3);
-  17 met (279, v7.294.0: level 0 `practise`, Hob `onlyFinisher`; bot learns all 9 fight cards, fresh reader 8/8).
+  17 met (279, v7.294.0: level 0 `practise`; bot learns all 9 fight cards, reader 8/8).
 - Note 1 climb back in check with turns (281, v7.295.0): market and Gull Rock pairs harder; `CLIMB=1` and `MASH=1` ok.
 - Notes 12-13 part (283): no gates, ways lit, scenes glide back to the goal's glow, ship scene after each boss
   (`tests/way-finding.cjs`); open: reader 7/13, the squares (`docs/story/way-finding.md`).
-- S4 left: notes 10-15, 18; Gull Rock dune, landing (BACKLOG); judges; popup. Glitch sweep met (268, v7.288.0).
-- S4b: Brann re-skinned (231, 3/3). Bell Warden monk cut (239, BACKLOG).
-  Antlered Hunger (257, v7.278.0, 3/3). Big Bertil (261, v7.284.0; boss bar on a plate). King's Blade (269,
-  v7.287.0; island 0/3 on kept tells: BACKLOG). 9 to go.
+- Notes 18, 10, movement, mashing met (282, judges 3/3, `docs/combat-feel-2026-12-04.md`).
+- Camera 14-15 (278, 1 of 2; camera-walk 0s): Gull Rock ok; rest BACKLOG.
+- S4 left: notes 11-13, 15; Gull Rock dune, landing (BACKLOG); judges; popup.
+- S4b: Brann: 303 on `wip/pass-303`. Bell Warden monk (290).
+  Antlered Hunger redone (288). Big Bertil (261). King's Blade (291, BACKLOG). 9 to go.
+- Bosses judge won: Agathe 297, Ringer 298, Kindling Tree 295, Gemini 300, Ostrey 292, Hollis 293, Oswin 296, Hale+Harrow 299.
 - Speed (277): P1 pass 1/2, check `perf-bench --only tour --gate` (`docs/speed.md`). PR #15 held: main red, Gull
   Rock's first frame.
 - Rush stopped at R5 (219): waits on S4, R6 after; bug fixes only. Menu stalls (267): `audio.init` (BACKLOG).
@@ -25,7 +27,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Works
 
-- Glitch sweep (268): `tools/glitch-sweep.cjs`.
+- Glitch sweep (268): `tools/glitch-sweep.cjs`. Camera walk (278): `tools/camera-walk.cjs`.
 - Weapon check (239): `weaponFloor`; `node tools/weapon-probe.cjs <bossId>`.
 - Boss animation (pass 111): `via` in-between keys and `POSE_LIBRARY` (`js/data/pose-library.js`), checked by
   `tests/pose-via.cjs`; `tools/motion/` (clip to MediaPipe landmarks to rig fit to via keys); boss strips
@@ -48,8 +50,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Boss Rush (pass 65-73): `calling`, `offerAbilities`, `RUSH`, `CONFIG.endless`, `rushHealth`, `pickHold`
   (`js/lobby-sim.js`); `tests/calling.cjs`, `calling-browser.cjs`, `rush-alone-browser.cjs` (CI smoke since pass 184). Weekly: `tests/weekly.cjs`.
 - Old Story (30-82, off the title 262): Practice, Test Grounds; in-page `Story`, `Church`, `Story road:`.
-- Replays (104): `server/replays.cjs` (REPLAY_DIR, 60 days, starred kept), viewer `js/replay.js` behind the tailnet-only door
-  (REPLAY_PORT, homelab :3083), list `replays/`; notes `node tools/replays.cjs`; `tests/server-replays.cjs`.
+- Replays (104): `server/replays.cjs`, viewer `js/replay.js` (tailnet door, homelab :3083); `tools/replays.cjs`; `tests/server-replays.cjs`.
 - Abilities and crates (pass 107, v7.162.0): `js/data/crates.js`, `js/progress.js` (save `v` 2), `js/crate-screen.js`;
   `tests/crates.cjs`. Plain commons' touches (pass 109): `js/ability-touch.js`; in-page `plain commons`. Blade commons (pass 112): `js/common-fx.js`; `tests/blade-commons.cjs`, in-page `blade commons`. Guard commons (114, 117): `tests/guard-commons.cjs`, `mirror-shard.cjs`.
 - The Finishing Blow (pass 100-103, `js/finisher.js`, `js/finisher-fx.js`): the 3rd counter; its look ink (pass 171,

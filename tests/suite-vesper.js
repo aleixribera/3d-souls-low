@@ -66,7 +66,7 @@
   test('Vesper: selectable in Practice (Bosses & Boss vs Boss) and absent from Story', () => {
     sim.begin();
     Game.showMenu('practiceBosses');
-    expect.ok(Game.menuItems.some(it => it.name === 'Gemini, Neon High'), 'Gemini, Neon High listed in Practice -> Fight a boss');
+    expect.ok(Game.menuItems.some(it => it.name === 'Gemini, the Lightkeeper'), 'Gemini, the Lightkeeper listed in Practice -> Fight a boss');
     Game.showMenu('bossBattle');
     expect.ok(ENEMY_DEFS.filter(isBossDef).some(d => d.id === 'vesper'), 'Vesper available in Boss vs Boss');
     const inStory = STORIES.some(s => s.chapters.some(c => {

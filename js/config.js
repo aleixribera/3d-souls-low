@@ -3,7 +3,7 @@
 // 1. CONFIG
 // ============================================================================
 // Shared tuning. Per-character data (player, enemies, items) and level layouts live in section 2.
-const VERSION = 'v7.295.0';   // shown in the footer of the title and the pause menu; each release is tagged with the same name
+const VERSION = 'v7.297.0';   // shown in the footer of the title and the pause menu; each release is tagged with the same name
 const CONFIG = {
   step: 1 / 60,          // fixed simulation timestep (s)
   maxSteps: 5,           // max simulation steps per rendered frame
@@ -34,6 +34,16 @@ const CONFIG = {
     wallMargin: 0.3, gateMargin: 0.6, closeRaise: 1.6, floor: 0.6, ceilingMargin: 0.7,
     propMargin: 0.2,      // (pass 268) m the camera keeps off a prop (was 0: it stood 0.3 m from a beach rack, its near plane cutting it)
     refRate: 8,           // how fast the camera's ground height follows stairs and drops (1/s)
+    // (pass 278, js/game-view.js frameFight) A fight of two or more within `range` m: back `pull` m per m the farthest
+    // stands past `near` (at most `maxPull`, eased at `pullRate`); the foe whose turn it is, past `edge` of the half width,
+    // turned into view at up to `turnRate` rad/s (locked: the lock's rest moved, at most `maxYaw`, easing back at `backRate`).
+    group: { range: 10, near: 3, pull: 0.45, maxPull: 3, pullRate: 1.6, edge: 0.75, turnRate: 2.4, maxYaw: 0.9, backRate: 0.8 },
+    // (pass 278, js/game-view.js placeBoom, docs/story/camera.md) Room levels: the boom eases in at `inRate` and out at
+    // `outRate` (1/s) toward what fits now and from where the player will be `ahead` s on (that one `aheadSlack` looser);
+    // only `hardMargin` m from a wall, or `hardFloor` m from a floor or roof, moves it at once. Its height eases at `heightRate`.
+    // Where the boom raised `lift` m fits `liftGain` further (clutter behind the player), it rises over it.
+    boom: { inRate: 10, outRate: 2.5, ahead: 0.35, aheadSlack: 0.15, hardMargin: 0.2, hardFloor: 0.25, heightRate: 6, lift: 1.6, liftGain: 0.25,
+            pivotRate: 14 },   // how fast (1/s) the trailing pivot closes on the player while something stands between them
     // (pass 227, js/game-view.js clearView) the camera swings off a body (at least `minHeight` m tall, `margin` m past its
     // body) standing between it and the player, and off a wall that cuts its boom below `wall` of its length (testing
     // 1-3 `probe` rad to each side): unlocked at up to `rate` rad/s (not while the player turns it); locked, the lock rests
@@ -118,7 +128,14 @@ const CONFIG = {
     // in front (js/combat.js separatePair; tools/glitch-sweep.cjs fights measures the drawn figures' gap), grown in over
     // `ramp` s from the move's start, as the lean grows (all at once, a blow from contact hopped back).
     ahead: { roll: 0.5, attack: 0.3, ramp: 0.12 },
-    walkSpeed: 4.3, accel: 26, decel: 30, turnRate: 14,   // pass 90: decel 30 (a run stops in about 9 frames, was 12)
+    walkSpeed: 4.3, accel: 26, decel: 30, turnRate: 11,   // pass 90: decel 30 (a run stops in about 9 frames, was 12); pass 282: turnRate 14 -> 11, a turn that leans round instead of snapping
+    // The run (pass 282, Aleix's notes 10 and 18: "dashes to move faster ... cut you short"; "the player walk is exactly
+    // the same as when the game was just boxes"): dash held, or a dash pressed with no charge left while moving, runs at
+    // `speed` for as long as it is held, or `hold` s after the last press. No i-frames, no dash attack out of it: in a
+    // fight it gives nothing a dodge doesn't. `stride`: the gait (js/player-pose.js playerGait): leg swing in rad by
+    // speed (`swing` + `perSpeed` m/s, at most `max`); feet planted (the stride matches the speed: Player.gaitRate).
+    run: { speed: 6.8, hold: 0.5 },
+    gait: { swing: 0.12, perSpeed: 0.09, max: 0.74, leg: 0.9 },
     airTurnMul: 0.4,       // turning while airborne, as a fraction of turnRate
     blockSpeedMul: 0.45,   // guarded shuffle: facing stays fixed (or on the lock target) while moving
     jumpVelocity: 8.2, airControl: 9,
@@ -129,7 +146,10 @@ const CONFIG = {
     // `dashRefill` s, one at a time. A blow slipped inside the i-frames is a perfect dodge (the `dodge` event): the next
     // blow within `counterTime` s is a counter (a riposte strike), drawn with a beat of slow motion (js/dodge-moment.js).
     rollTime: 0.36, rollIFrames: 0.3, rollSpeed: 13.5, rollSlow: 0.62,   // i-frames kept (PLAN.md): every boss strike was timed to 0.3 s
-    rollExitKeep: 0.35,          // speed kept when a dash ends
+    // Speed kept when a dash ends (pass 282, Aleix's note 18, "janky"): all of it. The old 0.35 dropped the body from
+    // about 5 m/s to 1.8 in one frame at every dash's end, below walking pace even with movement held (v7.108.0's roll
+    // never jolted: tools/feel-compare.cjs `dashCuts` 6 to 0); now the run or the stop's `decel` takes it from there.
+    rollExitKeep: 1,
     dashCharges: 3, dashRefill: 1.3, counterTime: 0.8,
     // A dash attack: a light or heavy pressed from `dashAttackFrom` s into a dash (or buffered in it) comes out as the
     // moveset's `dash` attack instead of waiting for the dash to end.
@@ -267,7 +287,10 @@ const CONFIG = {
            // Anti-mash (pass 85): `hits` player blows each within `gap` s of the last and a boss breaks off with its
            // quickest attack that reaches within its range + `reach` m (an area attack counts `areaBonus` s quicker), even
            // from `recoverCut` of the way through a recovery.
-           mash: { hits: 6, gap: 1.0, reach: 0.5, areaBonus: 0.15, recoverCut: 0.35 },
+           // Every other foe too (Aleix, 2026-12-04: "Repeated attacks should be punished, enemies should not ... just let
+           // themselves get cooked"): `foeHits` such blows land, the next from its front is turned like a guarded blow (the
+           // clang the tell) and it answers at once with its quickest attack. A pause, a heavy or a counter still lands.
+           mash: { hits: 6, foeHits: 3, gap: 1.0, reach: 0.5, areaBonus: 0.15, recoverCut: 0.35 },
            // The bosses answer the new moveset (pass 90, PLAN.md rework item 4), every boss everywhere: its idle gaps run
            // `rest` times as fast and its follow-ups come as at `chain` times its pace (Enemy.rest / chain, which Boss
            // Rush's modifiers multiply). Wind-ups, strikes and recoveries keep their own timing: every tell stays as told.

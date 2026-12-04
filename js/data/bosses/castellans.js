@@ -16,93 +16,79 @@
 // at her chin (the jab), a sprinter's crouch (the falling weight), a run-up (the slide). Axe angles below: the haft's pitch
 // is about armR.x + elbowR.x + weapon.x - 0.25 (0 level ahead, -1.57 straight up, positive dips the head).
 
-// ---- their figures: built in Blender (tools/blender/castellans.py), one piece per bone -----------------------------------
-// One script builds both: the shared under-kit (mail, the sea-grey surcoat with its white bar, the belt) and each half of
-// the suit. Each model takes its own half and its own kit (Hale: leather bracers and boots, the cape; Harrow: her bare
-// head and braid, the quilted gambeson) and carries the other half hidden (`hidden`), for the `whole` phase to reveal.
+// ---- their figures: the salvage sisters of Brassdeep (STORY.md 13), built in Blender (tools/blender/castellans.py) -----
+// The boss rework (pass 299, Aleix: scary, like the old souls bosses): one script builds both, one piece per bone,
+// named castellans:<sister>_<bone>__<slot>. Hale wears the diving suit: a hulking corroded brass helmet, one barred port
+// with two eyes burning in its dark, a bolted corselet hung with lead weights, patched orange canvas, the air hose, the
+// salvage axe (a crescent blade, a gaff hook on its back). Harrow wears her own clothes and the suit's lead boots: a wild
+// red mane and braid, a manic grin, a torn teal shirt, a belt of diving weights, chain round her forearms and lead knuckle
+// blocks. Each carries the other's half hidden (`hidden`), for the `whole` phase to put on.
 {
-  const SALT = {
-    gilt: { tex: 'wornGilt', tint: 0xb89858, decay: 0.55, rim: 0.4 },
-    steel: { tex: 'knightPlate', tint: 0xa8b0b4, decay: 0.75 },   // the salt crust on the rims and spikes
-    dark: { tex: 'ashSoot', tint: 0x0a0a0c, decay: 0.4 },
-    mail: { tex: 'knightMail', tint: 0x7a8084, decay: 0.7 },
-    quilt: { tex: 'quiltedGambeson', tint: 0x6a767a, decay: 0.7 },
-    coat: { tex: 'rottenCloth', tint: 0x48585a, decay: 0.7, double: true, rim: 0.15 },
-    band: { tex: 'oathLinen', tint: 0xc8ccc4, decay: 0.6, double: true, rim: 0.15 },
-    leather: { tex: 'crackedLeather', tint: 0x4a3c30, decay: 0.75 },
-    haft: { tex: 'churchOak', tint: 0x4a3a2a, decay: 0.7, rim: 0.3 },
-    eye: { glow: 0xc8d4dc },
+  const flat = (tint, decay = 0, more = {}) => ({ tex: 'abbeyLinen', tint, decay, ...more });
+  const KIT = {
+    brass: flat(0xf0a020, 0.1, { rim: 0.5 }), verd: flat(0x2cc0a0, 0.15), glass: { tex: 'ashSoot', tint: 0x08201c, decay: 0, rim: 0.6 },
+    glow: { glow: 0xc8ff70 }, shell: flat(0xf0ead8, 0.1), lead: { tex: 'knightPlate', tint: 0x48505c, decay: 0.2, rim: 0.4 },
+    haft: { tex: 'churchOak', tint: 0x6a3a1a, decay: 0.2, rim: 0.3 }, steel: flat(0xe8eef4, 0, { rim: 1.2, steel: true }),
   };
-  const BONES = { loinF: { parent: 'spin', at: [0, -0.02, 0.2] }, loinB: { parent: 'spin', at: [0, -0.02, -0.2] } };
+  const HELM = Object.fromEntries(['brass', 'verd', 'glass', 'glow', 'shell', 'lead'].map(k => [`helm${k[0].toUpperCase()}${k.slice(1)}`, KIT[k]]));
   const ANIM = {
-    idle: { breathRate: 0.85, breath: 0.016, headDrift: 0.03, sway: 0.012, twitch: 0 }, walk: { twist: 0.08, roll: 0.04, headNod: 0.03, elbow: 0.2, drag: 0.08 },
-    flinch: { head: 0.35, chest: 0.35, arms: 0.3 }, death: { buckle: 1, slump: 0.7 },
+    idle: { breathRate: 0.7, breath: 0.022, headDrift: 0.04, sway: 0.016, twitch: 0.2 }, walk: { twist: 0.1, roll: 0.06, headNod: 0.04, elbow: 0.2, drag: 0.12 },
+    flinch: { head: 0.35, chest: 0.35, arms: 0.3 }, death: { buckle: 1, slump: 0.7 }, cloth: [],   // no loincloths (the base's loin bones)
   };
-  const LOIN = [{ bone: 'loinF', gain: 0.1, k: 66, damp: 5.6, flutter: 0.03 }, { bone: 'loinB', gain: 0.14, k: 56, damp: 5, flutter: 0.04 }];
-  // pieces: { bone: { piece: slot } }; a piece named in the Blender file as castellans:<bone>__<piece>
-  const parts = pieces => Object.entries(pieces).flatMap(([bone, list]) => Object.entries(list).map(([piece, slot]) =>
-    ({ use: 'baked', mesh: `castellans:${bone}__${piece}`, bone, slot, tile: 0.42, ...(bone === 'weapon' ? { weapon: true } : {}) })));
-  const both = { neck: { mail: 'mail' }, spin: { mail: 'mail', leather: 'leather', steel: 'steel' },
-    loinF: { coat: 'coat', band: 'band' }, loinB: { coat: 'coat', band: 'band' }, legL: { mail: 'mail' }, legR: { mail: 'mail' } };
-  const base = { extends: 'ironKnight', faction: 'ironbound', budget: 'boss', fit: 1.0, limbSides: 8, rim: 0.5,
-    proportions: { shoulderX: 0.38, torsoW: 0.25, torsoD: 0.19, armR: 0.075, legR: 0.095, headR: 0.13, handR: 0.07, footLen: 0.32 },
+  const parts = (sis, bones) => Object.entries(bones).flatMap(([bone, list]) => list.map(slot =>
+    ({ use: 'baked', mesh: `castellans:${sis}_${bone}__${slot}`, bone, slot, tile: 0.42, ...(bone === 'weapon' ? { weapon: true } : {}) })));
+  const base = { extends: 'ironKnight', faction: 'brassdeep', budget: 'boss', fit: 1.0, limbSides: 8, rim: 0.5, limbs: {},
+    proportions: { shoulderX: 0.38, torsoW: 0.27, torsoD: 0.21, armR: 0.08, legR: 0.1, headR: 0.15, handR: 0.08, footLen: 0.36 },
     body: { torso: null, pelvis: null, arms: null, legs: null, head: null, neck: null, hands: null, feet: null }, weapon: null,
+    softJoints: { chest: 0.3, neck: 0.08, armL: 0.12, armR: 0.12, elbowL: 0.1, elbowR: 0.1, legL: 0.16, legR: 0.16, kneeL: 0.12, kneeR: 0.12 },
     // (pass 139, docs/bosses/system.md 4) the wind-up's tell sits on what strikes, never over the body: the axe's head
-    // (each model's `edgeTell`), the butt of the haft, a gauntlet, the right elbow or knee, a greave's toe (a hit's `tell`).
+    // (each model's `edgeTell`), the butt of the haft, a fist, the right elbow or knee, a lead boot's toe (a hit's `tell`).
     // A heavy's halo grows there instead of washing the whole figure (`tellsGrow`). Both carry every tell: alone, either
-    // sister makes the other's blows. Positions are bone-local at rest (the fists 0.34 below the elbow, the toes 0.37 below
-    // the knee; the butt cap 0.33 behind the right fist).
+    // sister makes the other's blows. Positions are bone-local at rest.
     tells: { fistL: { bone: 'elbowL', at: [0, -0.34, 0.02], size: 0.7 }, fistR: { bone: 'elbowR', at: [0, -0.34, 0.02], size: 0.7 },
       elbow: { bone: 'elbowR', at: [0, 0.02, -0.07], size: 0.65 }, knee: { bone: 'kneeR', at: [0, 0.02, 0.09], size: 0.65 },
-      footL: { bone: 'kneeL', at: [0, -0.37, 0.1], size: 0.65 }, footR: { bone: 'kneeR', at: [0, -0.37, 0.1], size: 0.65 },
-      butt: { bone: 'weapon', at: [0, -0.045, -0.33], size: 0.55 } },
+      footL: { bone: 'kneeL', at: [0, -0.37, 0.14], size: 0.65 }, footR: { bone: 'kneeR', at: [0, -0.37, 0.14], size: 0.65 },
+      butt: { bone: 'weapon', at: [0, -0.045, -0.38], size: 0.55 } },
     tellsGrow: true };
 
-  // Hale: the helm with its wave crest, the breastplate and spaulders, the axe; leather bracers and boots, a ragged cape.
-  // Hidden: Harrow's gauntlets and greaves (`pairGilt`, `pairSteel`), put on in the `whole` phase over the bracers and boots.
+  // Hale: the suit, the helmet, the axe; hidden, Harrow's lead boots (`pairLead`, `pairBrass`), over her suit boots.
   MODEL_DEFS.castellanHale = { ...base,
-    posture: { chest: [0.06, 0, 0], neck: [0.02, 0, 0], elbowL: [-0.3, 0, 0], elbowR: [-0.55, 0, 0] },
-    materials: { ...SALT, pairGilt: SALT.gilt, pairSteel: SALT.steel,
-      bracer: { tex: 'crackedLeather', tint: 0x3a2e24, decay: 0.8 },
-      cape: { tex: 'tatteredFabric', tint: 0x3e4c4e, decay: 0.75, size: 512, double: true, rim: 0.15 } },
-    bones: { ...BONES, capeA: { parent: 'chest', at: [0, 0.58, -0.25] }, capeB: { parent: 'capeA', at: [0, -0.42, -0.04] }, capeC: { parent: 'capeB', at: [0, -0.4, -0.02] } },
-    parts: parts({ ...both,
-      head: { gilt: 'gilt', dark: 'dark', steel: 'steel' },
-      chest: { mail: 'mail', quilt: 'quilt', gilt: 'gilt', 'gilt.1': 'gilt', steel: 'steel' },
-      capeA: { cape: 'cape' }, capeB: { cape: 'cape' }, capeC: { cape: 'cape' },
-      armL: { mail: 'mail', quilt: 'quilt', gilt: 'gilt', steel: 'steel' }, armR: { mail: 'mail', quilt: 'quilt', gilt: 'gilt', steel: 'steel' },
-      elbowL: { mail: 'mail', bracer: 'bracer', gilt: 'pairGilt', 'gilt.1': 'pairGilt', steel: 'pairSteel' },
-      elbowR: { mail: 'mail', bracer: 'bracer', gilt: 'pairGilt', 'gilt.1': 'pairGilt', steel: 'pairSteel' },
-      kneeL: { bracer: 'bracer', gilt: 'pairGilt', 'gilt.1': 'pairGilt' }, kneeR: { bracer: 'bracer', gilt: 'pairGilt', 'gilt.1': 'pairGilt' },
-      weapon: { haft: 'haft', gilt: 'gilt', steel: 'steel', leather: 'leather' } }),
-    hidden: ['pairGilt', 'pairSteel'],
-    edgeTell: { slot: 'gilt', size: 0.5, along: 0.8 },   // (pass 139) the bearded head, not the haft in her hands
-    eyes: { color: 0xc8d4dc, size: 0.011, spread: 0.045, at: [0, 0.14, 0.13] },   // behind the slit
-    anim: { ...ANIM, cloth: [...LOIN, { bone: 'capeA', gain: 0.08, k: 40, damp: 4.4, flutter: 0.04 }, { bone: 'capeB', gain: 0.09, k: 34, damp: 3.6, flutter: 0.06 },
-      { bone: 'capeC', gain: 0.1, k: 28, damp: 3.0, flutter: 0.09, sideways: 1.3 }] },
+    posture: { chest: [0.1, 0, 0], neck: [0.08, 0, 0], head: [-0.06, 0, 0], armL: [0, 0, -0.08], armR: [0, 0, 0.06], elbowL: [-0.35, 0, 0], elbowR: [-0.55, 0, 0] },   // hunched, the helmet low between her shoulders
+    materials: { ...KIT, pairLead: KIT.lead, pairBrass: KIT.brass,
+      canvas: flat(0xf07a18, 0.15), patch: flat(0xa04010, 0.15), hose: { tex: 'ashSoot', tint: 0x201a18, decay: 0.1, rim: 0.3 },
+      glove: { tex: 'crackedLeather', tint: 0x5a3018, decay: 0.2 }, boots: { tex: 'crackedLeather', tint: 0x3a2214, decay: 0.2 } },
+    bones: {},
+    parts: parts('hale', {
+      head: ['brass', 'glass', 'glow', 'verd', 'shell'], chest: ['canvas', 'patch', 'brass', 'lead', 'shell', 'hose'], spin: ['canvas', 'glove', 'lead'],
+      armL: ['canvas'], armR: ['canvas'], elbowL: ['canvas', 'glove', 'brass'], elbowR: ['canvas', 'glove', 'brass'],
+      legL: ['canvas'], legR: ['canvas'], kneeL: ['boots', 'pairLead', 'pairBrass'], kneeR: ['boots', 'pairLead', 'pairBrass'],
+      weapon: ['haft', 'brass', 'lead', 'steel'] }),
+    hidden: ['pairLead', 'pairBrass'],
+    edgeTell: { slot: 'steel', size: 0.55, along: 0.85 },   // the crescent blade, not the haft in her hands
+    eyes: { color: 0xc8ff70, size: 0.03, spread: 0.065, at: [0, 0.03, 0.27] },   // two eyes burning in the port's dark, read from the game camera (pass 287's lesson)
+    anim: ANIM,
   };
 
-  // Harrow: bare-headed, her hair in one long braid; a quilted gambeson; the great gauntlets and the greaves. Hidden: Hale's
-  // helm, breastplate, spaulders and axe (`helm*`, `haft`, `grip`), put on in the `whole` phase (her face and hair go under the helm).
+  // Harrow: her own clothes, the lead boots, chained fists; hidden, Hale's helmet, corselet and axe (`helm*`, `haft`),
+  // put on in the `whole` phase (her face and hair go under the helmet).
   MODEL_DEFS.castellanHarrow = { ...base,
-    posture: { chest: [0.1, 0, 0], neck: [0.04, 0, 0], head: [-0.04, 0, 0], elbowL: [-0.75, 0, 0], elbowR: [-0.75, 0, 0] },   // fists up
-    materials: { ...SALT, helmGilt: SALT.gilt, helmSteel: SALT.steel, helmDark: SALT.dark, grip: SALT.leather,
-      skin: { tex: 'paleSkin', tint: 0xb89c8c, decay: 0.5 },
-      hair: { tex: 'margitFur', tint: 0x2a221c, decay: 0.6 },
-      braid: { tex: 'margitFur', tint: 0x2a221c, decay: 0.6 } },
-    bones: { ...BONES, braid: { parent: 'head', at: [0, 0.05, -0.12] } },
-    parts: parts({ ...both,
-      head: { skin: 'skin', hair: 'hair', gilt: 'helmGilt', dark: 'helmDark', steel: 'helmSteel' },
-      braid: { hair: 'braid', gilt: 'gilt' },
-      chest: { mail: 'mail', quilt: 'quilt', gilt: 'helmGilt', 'gilt.1': 'helmGilt', steel: 'helmSteel' },
-      armL: { mail: 'mail', quilt: 'quilt', gilt: 'helmGilt', steel: 'helmSteel' }, armR: { mail: 'mail', quilt: 'quilt', gilt: 'helmGilt', steel: 'helmSteel' },
-      elbowL: { mail: 'mail', gilt: 'gilt', 'gilt.1': 'gilt', steel: 'steel' }, elbowR: { mail: 'mail', gilt: 'gilt', 'gilt.1': 'gilt', steel: 'steel' },
-      kneeL: { gilt: 'gilt', 'gilt.1': 'gilt' }, kneeR: { gilt: 'gilt', 'gilt.1': 'gilt' },
-      weapon: { haft: 'haft', gilt: 'helmGilt', steel: 'helmSteel', leather: 'grip' } }),
-    hidden: ['helmGilt', 'helmSteel', 'helmDark', 'haft', 'grip'],
-    edgeTell: { slot: 'helmGilt', size: 0.5, along: 0.8 },   // (pass 139) the axe's head, once the whole phase puts it in her hands
-    eyes: { color: 0xc8d4dc, size: 0.009, spread: 0.045, at: [0, 0.11, 0.12] },
-    anim: { ...ANIM, cloth: LOIN, hang: [{ bone: 'braid', k: 16, damp: 2.4, gain: 0.04 }] },
+    posture: { chest: [0.14, 0, 0], neck: [0.06, 0, 0], head: [-0.08, 0, 0], armL: [0, 0, -0.12], armR: [0, 0, 0.12], elbowL: [-0.8, 0, 0], elbowR: [-0.8, 0, 0] },   // fists up, leaning in
+    materials: { ...KIT, ...HELM, helmAxe: KIT.steel,
+      face: { tex: 'paleSkin', tint: 0xffc8a0, decay: 0 }, skin: { tex: 'paleSkin', tint: 0xffc8a0, decay: 0 },
+      eye: flat(0xffffff), dark: { tex: 'ashSoot', tint: 0x1a0c08, decay: 0.2 }, hair: flat(0xf05a14, 0.1),
+      shirt: flat(0x1aa8a0, 0.15), trousers: flat(0x283070, 0.15), chain: { tex: 'knightPlate', tint: 0x8a929c, decay: 0.2, rim: 0.6 },
+      hose: { tex: 'crackedLeather', tint: 0x3a2214, decay: 0.2 } },
+    bones: { braid: { parent: 'head', at: [0, 0.03, -0.2] } },
+    parts: parts('harrow', {
+      head: ['face', 'eye', 'dark', 'hair', 'helmBrass', 'helmGlass', 'helmGlow', 'helmVerd', 'helmShell'], braid: ['hair', 'lead'], neck: ['skin'],
+      chest: ['shirt', 'helmBrass', 'helmLead', 'helmShell'], spin: ['shirt', 'trousers', 'hose', 'lead'],
+      armL: ['shirt', 'skin'], armR: ['shirt', 'skin'], elbowL: ['skin', 'chain', 'lead', 'brass'], elbowR: ['skin', 'chain', 'lead', 'brass'],
+      legL: ['trousers'], legR: ['trousers'], kneeL: ['lead', 'brass'], kneeR: ['lead', 'brass'],
+      weapon: ['haft', 'helmBrass', 'helmLead', 'helmAxe'] }),
+    hidden: ['helmBrass', 'helmGlass', 'helmGlow', 'helmVerd', 'helmShell', 'helmLead', 'helmAxe', 'haft'],
+    edgeTell: { slot: 'helmAxe', size: 0.55, along: 0.85 },   // the axe's blade, once the whole phase puts it in her hands
+    eyes: null,
+    anim: { ...ANIM, hang: [{ bone: 'braid', k: 16, damp: 2.4, gain: 0.05 }] },
   };
 }
 
@@ -526,7 +512,8 @@
   const WHOLE = ['sistersHalf', 'bothHalves', 'vaultHaft', 'gauntletHold', 'stampStonesAlone', 'wallTurnsAlone',
     'crownCleave', 'hewing', 'beardsHook', 'heavenHeel', 'fallingWeight', 'haftsHeel', 'backHeel'];
   const base = {
-    scale: 1.75, bulk: 1.15, radius: 0.78, weapon: 'greataxe', idle: 'sway',
+    scale: 2.05, bulk: 1.3, radius: 0.9,   // (pass 299's judge: they read no taller than the player) about 4 m, over twice the player
+    weapon: 'greataxe', idle: 'sway',
     hp: 1700, poise: 220, speed: 2.3, turnRate: 3.0, trackRate: 1.5, approach: 0.45, kite: 0.15,
     flinchTime: 0, staggerTime: 1.5, parriedTime: 1.9, deathFade: 7,
     attacks,
@@ -534,19 +521,19 @@
   // While her sister stands: her own half, and a longer breath between blows. Alone: the whole suit, sooner and closer;
   // the other half shown as she rises from the kneel (a gilt burst, not the fire of a grafting).
   const pair = own => ({ hp: 1700, cooldown: [2.04, 3.6], attacks: own });
-  const whole = (name, reveal, conceal) => ({ alone: true, name, opener: 'sistersHalf', reveal, conceal, revealBurst: { color: 0xe8c878, count: 60, speed: 5 },
+  const whole = (name, reveal, conceal) => ({ alone: true, name, opener: 'sistersHalf', reveal, conceal, revealBurst: { color: 0xf0a020, count: 60, speed: 5 },
     cooldown: [1.08, 2.04], approach: 0.7, kite: 0, speed: 2.6, trackRate: 1.8, attacks: WHOLE });
   const defs = [
-    { ...base, id: 'hale', model: 'castellanHale', name: 'Hale, the Castellan',
-      description: 'The elder castellan of Saltgrave, in the helm and breastplate of the one suit she shares with her sister, and the bearded axe.',
+    { ...base, id: 'hale', model: 'castellanHale', name: 'Hale, the Brass Diver',
+      description: 'The elder salvage sister of Brassdeep, in the diving suit and its brass helmet she shares with her sister, and the salvage axe.',
       color: 0x8e908a, visual: { skin: 0x9a9890, skinMetal: 0.4, metal: 0.5, roughness: 0.55, rim: 0.9 },
       defaultPhases: ['helm', 'whole'],
-      phases: { helm: pair(HALE), whole: whole('Hale, the Whole Castellan', ['pairGilt', 'pairSteel'], ['bracer']) } },
-    { ...base, id: 'harrow', model: 'castellanHarrow', name: 'Harrow, the Castellan',
-      description: 'The younger castellan, bare-headed, in the gauntlets and greaves of the suit her sister shares. Her stamps ring out along the stones: jump them or roll.',
+      phases: { helm: pair(HALE), whole: whole('Hale, in the Whole Suit', ['pairLead', 'pairBrass'], ['boots']) } },
+    { ...base, id: 'harrow', model: 'castellanHarrow', name: 'Harrow, of the Lead Boots',
+      description: 'The younger salvage sister, bare-headed, in the lead boots of the suit her sister wears, chain round her fists. Her stamps ring out along the deck: jump them or roll.',
       color: 0x6a726c, visual: { skin: 0xc09a84, skinMetal: 0.2, metal: 0.4, roughness: 0.6, rim: 0.9 },
       defaultPhases: ['greaves', 'whole'],
-      phases: { greaves: pair(HARROW), whole: whole('Harrow, the Whole Castellan', ['helmGilt', 'helmSteel', 'helmDark', 'haft', 'grip'], ['skin', 'hair']) } },
+      phases: { greaves: pair(HARROW), whole: whole('Harrow, in the Whole Suit', ['helmBrass', 'helmGlass', 'helmGlow', 'helmVerd', 'helmShell', 'helmLead', 'helmAxe', 'haft'], ['face', 'eye', 'dark', 'hair']) } },
   ];
   for (const d of defs) { ENEMY_DEFS.push(d); ENEMY_BY_ID[d.id] = d; }
 }

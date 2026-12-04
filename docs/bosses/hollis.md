@@ -1,4 +1,16 @@
-# The Regent Hollis
+# Hollis, the Gilded Governor
+
+**Pass 293, the boss rework** (Aleix, 2026-12-04: "make them scary like the old elden ring bosses"): the Regent's figure
+redrawn as STORY.md 7's governor who wanted to be gold and got it, from the world card (`docs/story/world/07-hollis.png`):
+the card's white turban, teal plume and jewel, curled moustache, gold kaftan, teal sash and scimitar kept, executed as a
+boss: his face a gold mask grown over the skin with a smile too wide and two black hollows with embers in them, his
+kaftan open to gilded ribs, the left hand drawn out into long gold claws, a gilt pauldron bearing the sun on the right,
+and behind his head a fan of eleven gold-leaf blades, the shape that reads from 20 m (his cuts are gold leaf; so is his
+crown). Boss id `hollis` and model id `regentHollis` stay (saves, network); the bones and the weapon bone's frame are the
+old ones, so every attack, pose and hitbox holds. Final sheet: `hollis-final.jpg` (`node tools/boss-final.cjs`), clip
+`hollis-final.mp4` (a Rush fight, `OPENING=hollis node tools/rush-clip.cjs`). Blind judge (sheet beside the old
+Regent, Elden Ring demigods as the bar): new 5/10, old 2/10; its gap: flat saturated blue-and-gold blocks, and the face
+reads as a white blob under the turban (BACKLOG). Rush (ONLY=hollis rush-curve, 12 fights): 12/12 in 60 s, in band.
 
 The ninth boss through the system (`system.md`; PLAN item 6, the roster in the order players meet them). Data:
 `js/data/bosses/hollis.js` (boss id `hollis`, model `regentHollis`); model: `tools/blender/hollis.py`. Status: pass 143,
@@ -46,9 +58,10 @@ again; past half his strength the gilt cracks and the lines come home to him thr
 
 ## Silhouette
 
-A tall, upright courtier (1.9x) in a gold-leaf mask with a thin smile, a regent's fillet, a standing crimson collar over a
-fur roll, layered gilt pauldrons and a crimson mantle to the floor; the Sword of State, long and bright, its point low
-before his right foot. From 20 m: the mantle's long fall, the high collar and the long straight blade.
+(pass 293) A tall, gaunt governor (1.9x, about 4 m to the plume) in a swelling white turban with a teal jewel and plume,
+a fan of gold-leaf blades standing behind his head, a gold kaftan open to gilded ribs, bell sleeves, a teal sash with
+long tails, a narrow gilt train torn at the hem, white trousers and curled gold slippers; a broad gilt kilij, curved
+and swelling near its point. From 20 m: the fan round his head, the turban and plume, the curved blade.
 
 ## Moveset (12 attacks, 14 entries; 5 strings)
 

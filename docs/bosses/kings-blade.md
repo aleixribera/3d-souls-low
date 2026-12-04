@@ -1,5 +1,18 @@
 # The King's Blade, the navy's finest (Frostgate)
 
+**Pass 291 (the boss rework, Aleix 2026-12-04: "make them scary like the old elden ring bosses"):** the navy ace kept,
+drawn as a duellist you fear. A pale steel duelling mask is his face: a long calm face with a cut across it, deep
+sockets and ice-blue light in the slits. A tall bicorne with a white plume, a steel cuirass over the royal-blue coat, a
+great layered steel pauldron and neck guard on the shield shoulder (a gold epaulette on the sword shoulder: lopsided on
+purpose), a torn red cape off that shoulder, the coat long and torn at the hem, a steel vambrace and black gloves, steel
+knee cops, a long sword with a swept gold hilt and knuckle bow, a big shield with a gold seven-pointed star round a
+spiked boss. Scale 1.05 (2 m to the mask): still a man, a head over the player. Moves: Parade Drill's first cut and
+Count of Three's third are delayed (`hold`, the blade creeping back); the Long Lunge runs on into the drill when it lands
+close. A night-navy coat on a dark texture (in cel a tint sets hue only), old blood red, dull brass. Blind judges at the
+game camera: new over pass 269's officer (scarier 7/10), but the burned champion before him still read scarier (8/10:
+the mask reads as a pale blank at that distance, the figure small and slim; BACKLOG). Old and new:
+`docs/bosses/kings-blade-final.jpg` (the old champion small, top left), a fight: `docs/bosses/kings-blade-final.mp4`.
+
 **Pass 269 (PLAN S4b):** the world card's navy ace (`docs/story/world/05-kings_blade.png`, STORY.md 5), a new model
 (`tools/blender/kings_blade.py`: a royal-blue coat with gold epaulettes and two rows of gold buttons, red collar, cuffs and
 sash, dark trousers, black knee boots, a modest black bicorne over brown curls; a straight officer's sword and a big round

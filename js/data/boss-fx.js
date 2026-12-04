@@ -115,7 +115,7 @@ const BOSS_FX = {
   // js/ember-seams.js on every preset); from 40 % the axe is cast down and the Ember takes his hands.
   // (pass 145) the axe's ribbon a thin arc at its bit, its head smeared on the last frames; his new moves' fire. Bare-handed,
   // no gathering glow (it swells where the cast-off axe's bit would be, over his body): the halo grows on the fist instead.
-  oswin: { element: 'earth', aura: 0xff8a40, trail: { edge: 0.3, life: 0.16, smear: 0.3 }, phases: { uncrowned: 'fire' }, attacks: {
+  oswin: { element: 'earth', aura: 0xff4ab0, trail: { edge: 0.3, life: 0.16, smear: 0.3 }, phases: { uncrowned: 'fire' }, attacks: {
     tread: { impact: 'quake' }, royalProgress: { impact: 'quake' }, headsman: { impact: 'shatter', windup: 'gather' },
     emptyReign: { element: 'fire', windup: 'none' }, swornFist: { element: 'fire', impact: 'shatter', windup: 'none' }, fistPunish: { element: 'fire', impact: 'shatter', windup: 'none' },
     openHand: { element: 'fire', impact: 'blaze', windup: 'none' }, kingsHold: { element: 'fire', windup: 'none' }, backhand: { element: 'fire', windup: 'none' },

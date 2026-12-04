@@ -16,38 +16,40 @@
 // shaft's `pitch` (0 level ahead, -1.57 straight up, positive dips the ball) is about armR.x + elbowR.x + weapon.x +
 // chest.x + lean - 0.08; the poses give the pitch, and the loop after them works out the weapon angle.
 
-// ---- her figure: built in Blender (tools/blender/ringer.py), one piece per bone ----------------------------------------
-// A gaunt shaved head shut in a scold's bridle (iron hoops, a mouth plate) with a small bell on its crown; a sackcloth
-// shift under a foundry apron; a bell rope for a belt, its red-banded sally at her hip; bare arms and big hands; fetters at
-// wrists and ankles, a broken chain hanging from the left (its own bone, anim.hang); rag-wrapped shins, bare feet; the
-// clapper of Thrale's bell, a long iron shaft with a heavy ball worn bright where it struck, a chain from its eye to her
-// right fetter.
+// ---- her figure: built in Blender (tools/blender/ringer.py, pass 298), one piece per bone ------------------------------
+// The champion of Bellbrawl: her head shut inside the ring's cracked bronze bell, its hanger loops risen into horns (the
+// right snapped short), one eye slit, her bared teeth under its lip, black hair spilling out beneath; a fighter's body,
+// bound and scarred, the ring's red-and-white rope over her shoulder, a bell shard chained on as her left pauldron; a
+// champion's belt with a bronze bell plate, a red waist cloth, wide indigo trousers bound at the shins; fetters at wrists
+// and ankles, the broken chain trailing from the left; the clapper of the ring's bell on its chain at her right.
 MODEL_DEFS.ringerOfThrale = {
   extends: 'ironKnight', faction: 'ironbound', budget: 'boss', fit: 1.0, limbSides: 8, rim: 0.5,
   proportions: { shoulderX: 0.38, torsoW: 0.25, torsoD: 0.19, armR: 0.075, legR: 0.095, headR: 0.13, handR: 0.07, footLen: 0.32 },
-  posture: { chest: [0.12, 0, 0], neck: [0.1, 0, 0], head: [-0.04, 0, 0], elbowL: [-0.3, 0, 0], elbowR: [-0.3, 0, 0] },   // stooped, head up
+  posture: { chest: [0.16, 0, 0], neck: [0.06, 0, 0], head: [-0.1, 0, 0], elbowL: [-0.45, 0, 0], elbowR: [-0.3, 0, 0], armL: [-0.15, 0, 0.12] },   // hunched forward, the bell's slit on you, the free fist half raised
   materials: {
-    skin: { tex: 'paleSkin', tint: 0xb0a8a0, decay: 0.5 },
-    iron: { tex: 'rustedIron', tint: 0x6a6058, decay: 0.75, rim: 0.4 },
-    bronze: { tex: 'bellBronze', tint: 0xc09858, decay: 0.55, rim: 0.4 },
-    struck: { tex: 'dentedSteel', tint: 0xd8d0c0, decay: 0.45, rim: 0.4, steel: true },   // the ball, worn bright where it struck
-    shift: { tex: 'sentinelCloth', tint: 0xb8b0a0, decay: 0.6, double: true, rim: 0.2 },
-    apron: { tex: 'crackedLeather', tint: 0x6a4a30, decay: 0.7, double: true },
-    wrap: { tex: 'sentinelRags', tint: 0x9a9080, decay: 0.7 },
-    rope: { tex: 'oathLinen', tint: 0xd0c4a8, decay: 0.6 },
-    sally: { tex: 'duelistVelvet', tint: 0x9a2018, decay: 0.6 },
-    eye: { glow: 0xb8c8ff },
+    skin: { tex: 'paleSkin', tint: 0xa8653e, decay: 0 }, scar: { tex: 'paleSkin', tint: 0xf0b8a8, decay: 0 },
+    dark: { tex: 'ashSoot', tint: 0x050303, decay: 0 }, hair: { tex: 'ashSoot', tint: 0x141016, decay: 0 }, teeth: { tex: 'abbeyLinen', tint: 0xf0e8d0, decay: 0 },
+    iron: { tex: 'ashSoot', tint: 0x2a2a30, decay: 0, rim: 0.4 },
+    bronze: { tex: 'ashSoot', tint: 0x7a5420, decay: 0, rim: 0.7 },   // the ring's bell: old dark bronze, so the ember eyes in its slit are the brightest thing on her (pass 298's judge: a bright bell read as a traffic cone)
+    struck: { tex: 'abbeyLinen', tint: 0xf4f0e4, decay: 0, rim: 1.0, steel: true },   // the ball, worn bright where it struck
+    wrap: { tex: 'abbeyLinen', tint: 0xe8e0cc, decay: 0 },
+    rope: { tex: 'abbeyLinen', tint: 0xd82a1e, decay: 0 }, ropew: { tex: 'abbeyLinen', tint: 0xf4f0e6, decay: 0 },
+    sash: { tex: 'abbeyLinen', tint: 0xc0201a, decay: 0, double: true },
+    cloth: { tex: 'oathLinen', tint: 0x2a3480, decay: 0, double: true },
+    belt: { tex: 'crackedLeather', tint: 0x3a2214, decay: 0 },
+    eye: { glow: 0xffd070 },
   },
   bones: {
     loinF: { parent: 'spin', at: [0, -0.02, 0.2] }, loinB: { parent: 'spin', at: [0, -0.02, -0.2] },
     chainL: { parent: 'elbowL', at: [0.07, -0.22, 0] },   // the broken chain, from her left fetter: it hangs plumb from there
   },
+  softJoints: { chest: 0.2, armL: 0.1, armR: 0.1, elbowL: 0.08, elbowR: 0.08 },
   body: { torso: null, pelvis: null, arms: null, legs: null, head: null, neck: null, hands: null, feet: null },
   parts: Object.entries({
-    head: ['skin', 'iron', 'bronze'], chest: ['shift', 'apron', 'iron', 'apron.1'], spin: ['shift', 'rope'],
-    loinF: ['shift', 'apron', 'sally', 'rope'], loinB: ['shift', 'apron'],
-    armL: ['skin', 'shift'], armR: ['skin', 'shift'], elbowL: ['skin', 'wrap', 'iron'], elbowR: ['skin', 'wrap', 'iron'], chainL: ['iron'],
-    legL: ['skin'], legR: ['skin'], kneeL: ['skin', 'wrap', 'iron'], kneeR: ['skin', 'wrap', 'iron'],
+    head: ['bronze', 'iron', 'dark', 'skin', 'teeth', 'hair'], chest: ['skin', 'wrap', 'scar', 'rope', 'ropew', 'iron'], spin: ['cloth', 'belt', 'bronze'],
+    loinF: ['sash'], loinB: ['sash', 'belt'],
+    armL: ['skin', 'bronze'], armR: ['skin', 'scar'], elbowL: ['skin', 'wrap', 'iron'], elbowR: ['skin', 'wrap', 'iron'], chainL: ['iron'],
+    legL: ['cloth'], legR: ['cloth'], kneeL: ['cloth', 'skin', 'wrap', 'iron'], kneeR: ['cloth', 'skin', 'wrap', 'iron'],
     weapon: ['iron', 'struck', 'iron.1', 'wrap'],
   }).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `ringer:${bone}__${s}`, bone, slot: s.split('.')[0], tile: 0.42,
     ...(bone === 'weapon' ? { weapon: true } : {}) }))),
@@ -59,11 +61,11 @@ MODEL_DEFS.ringerOfThrale = {
   edgeTell: { slot: 'struck', size: 0.55, along: 0.77 },
   tells: { footL: { bone: 'kneeL', at: [0, -0.37, 0.06], size: 0.65 }, footR: { bone: 'kneeR', at: [0, -0.37, 0.06], size: 0.65 } },
   tellsGrow: true,
-  eyes: { color: 0xb8c8ff, size: 0.01, spread: 0.034, at: [0, 0.11, 0.085] },   // through the bridle's hoops
+  eyes: { color: 0xffd070, size: 0.026, spread: 0.055, at: [0, 0.145, 0.13] },   // two embers in the bell's slit
   anim: {
-    idle: { breathRate: 0.9, breath: 0.018, headDrift: 0.04, sway: 0.014, twitch: 0 }, walk: { twist: 0.08, roll: 0.05, headNod: 0.04, elbow: 0.15, drag: 0.12 },
-    flinch: { head: 0.4, chest: 0.35, arms: 0.3 }, death: { buckle: 1, slump: 0.8 },
-    cloth: [{ bone: 'loinF', gain: 0.12, k: 60, damp: 5.2, flutter: 0.04 }, { bone: 'loinB', gain: 0.16, k: 50, damp: 4.6, flutter: 0.05 }],
+    idle: { breathRate: 0.7, breath: 0.03, headDrift: 0.05, sway: 0.03, twitch: 0 }, walk: { twist: 0.14, roll: 0.09, headNod: 0.05, elbow: 0.25, drag: 0.08 },
+    flinch: { head: 0.5, chest: 0.4, arms: 0.35 }, death: { buckle: 1, slump: 1 },
+    cloth: [{ bone: 'loinF', gain: 0.16, k: 50, damp: 4.6, flutter: 0.06 }, { bone: 'loinB', gain: 0.2, k: 44, damp: 4.2, flutter: 0.07 }],
     hang: [{ bone: 'chainL', k: 22, damp: 2.2, gain: 0.04 }],
   },
 };
@@ -238,9 +240,9 @@ MODEL_DEFS.ringerOfThrale = {
   const knell = (from, to, width, time, extra = {}) => ({ active: time, box: RING(from, to, width, time), ...extra });
   const STAMP = { w: 1.6, h: 1.0, d: 2.0, fwd: 1.0, y: 0.5 };   // (pass 142) the fettered foot coming down before her
   const RINGER = {
-    id: 'ringer', model: 'ringerOfThrale', name: 'The Ringer of Thrale',
-    description: 'The bellwright\'s daughter who rang Thrale\'s bell without leave, shut in the great ring of the Night Gaol for it with the clapper chained to her wrist. Her chain is long broken; she still keeps to the circle it let her reach, and calls across it. Jump the knell along the floor.',
-    scale: 1.85, bulk: 1.0, radius: 0.7, color: 0x8a8478, weapon: 'club', idle: 'sway',
+    id: 'ringer', model: 'ringerOfThrale', name: 'The Ringer',
+    description: "Bellbrawl's champion, chained inside the ring for ringing its bell without leave; now she wears the bell. Her chain broke long ago and she hasn't noticed: she keeps to its circle and calls across it. Jump the knell along the floor.",
+    scale: 2.0, bulk: 1.15, radius: 0.7, color: 0x8a8478, weapon: 'club', idle: 'sway',
     visual: { skin: 0xb0a8a0, roughness: 0.75, rim: 0.9 },
     hp: 3000, poise: 220, speed: 2.6, turnRate: 3.2, trackRate: 1.8, approach: 0.55, kite: 0.1,
     cooldown: [1.7, 3.4], flinchTime: 0, staggerTime: 1.5, parriedTime: 1.9, deathFade: 6,
@@ -250,7 +252,7 @@ MODEL_DEFS.ringerOfThrale = {
       chained: { hp: 3000, tether: 8.5,
         attacks: ['strikeHour', 'changeRinging', 'risingToll', 'clapperDrive', 'fetterStamp', 'backstroke', 'callAcross', 'callPunish'] },
       // Past half her strength she steps over the line, and rings the hours.
-      tolling: { at: 0.5, name: 'The Ringer of Thrale, Over the Line', opener: 'overTheLine', cooldown: [1.19, 2.55], approach: 0.75, kite: 0.05, speed: 3.0, trackRate: 2.1,
+      tolling: { at: 0.5, name: 'The Ringer, Over the Ropes', opener: 'overTheLine', cooldown: [1.19, 2.55], approach: 0.75, kite: 0.05, speed: 3.0, trackRate: 2.1,
         attacks: ['strikeHour2', 'changeRinging', 'risingToll', 'clapperDrive', 'fetterStamp2', 'backstroke', 'callAcross', 'callPunish',
                   'overTheLine', 'nineTailors', 'peal', 'outOfTheRing'] },
     },
@@ -313,7 +315,7 @@ MODEL_DEFS.ringerOfThrale = {
         damage: 24, poise: 40, knock: 7, lunge: 0.4, range: 2.8, box: STAMP },
       // Over the Line (the phase opener): the clapper raised high, her arm flung wide, her face lifted; brought down on
       // the floor where her circle ends (parry the ball, pass 142), and the great knell runs out to the walls (jump it).
-      { id: 'overTheLine', name: 'Over the Line', anim: 'chop', pose: 'ringerOverTheLine', markers: glint(0), tracking: { rate: 1.6, commit: 0.6 }, chance: 0.1,
+      { id: 'overTheLine', name: 'Over the Ropes', anim: 'chop', pose: 'ringerOverTheLine', markers: glint(0), tracking: { rate: 1.6, commit: 0.6 }, chance: 0.1,
         hits: [{ startup: 1.6, active: 0.16, follow: 0.7, box: { w: 3.2, h: 2.4, d: 3.6, fwd: 1.4, y: 1.0 }, impact: { ring: 3.6, crack: 1.8, dust: 20, shake: 0.18 } },
                { startup: 0.35, follow: 0.5, noParry: true, ...knell(1, 22, 1.6, 1.6), impact: { ring: 5.0, crack: 0, dust: 14, shake: 0.12 } }],
         recovery: 2.72, damage: 40, heavy: true, poise: 70, knock: 9, lunge: 0.6, range: 3.6, box: { w: 3.2, h: 2.4, d: 3.6, fwd: 1.4, y: 1.0 } },

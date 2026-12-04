@@ -1,4 +1,21 @@
-# Oswin, the First Crown
+# Oswin, the Carnival King
+
+## Pass 296: the Carnival King, redrawn to scare
+
+Aleix (2026-12-04): the bosses rebuilt "scary like the old elden ring bosses", keeping the new ideas. STORY.md villain 10:
+a deposed king who crowned himself again on the carnival island; the walls of fire become walls of fireworks. The old
+figure (the First Crown, below) was the dead king of the old story; the new one is a parade giant gone wrong, at the same
+size (about 4.7 m) and on the same moveset:
+- **Face:** a porcelain carnival mask, a fixed painted grin cut deep and black with square teeth, crimson diamonds through
+  hollow eyes with small gold lights in them, rouge, a tear down one cheek, a crack across it. The head thrust forward
+  and tipped down at you (posture).
+- **Silhouette:** a crooked tin-gold crown too tall for him (nine uneven tines), a great pleated ruff, puffed and slashed
+  sleeves, a paunch, a magenta mantle to the floor with an ermine collar, gold edges and tassels, torn at the hem.
+- **Hands and weapon:** white mime's gloves, the left hand's fingers too long; the Firework Sceptre, a crowned cage of
+  five rockets on a gold staff, fuses lit (the tell glows on the rockets). Lit fuses wind up his gloves in phase two.
+- **Fight:** every timing and hitbox kept. Renamed: the Royal Decree (was the Headsman's Fall), Fists of the Fuse, the
+  Grand Finale. His walls of fire stand up as fireworks (`fireworks` colours, js/ember-seams.js).
+
 
 The tenth boss through the system (`system.md`; PLAN item 6, the roster in the order players meet them). Data:
 `js/data/bosses/oswin.js` (boss id `oswin`, model `oswinFirstCrown`); model: `tools/blender/oswin.py`. Status: pass 145,
@@ -11,17 +28,17 @@ Against the system's bars (`system.md` section 0), with Aleix's word that some b
   poses, no move sources, no other boss's names), but crowned he had 7 (with the leap again when you drink). Pass 145
   adds **the Royal Progress**: 9 crowned, 10 uncrowned.
 - **3 or 4 combos: meets.** Threefold Reign, the Sceptre's Reach, the Tread's branch into Threefold or the Headsman, Long
-  Live the King; Fists of the Ember, the First Hunger. Pass 145's two new strings branch: the Royal Progress (back off and
+  Live the King; Fists of the Fuse, the Grand Finale. Pass 145's two new strings branch: the Royal Progress (back off and
   the sceptre reaches; get behind and he turns), Empty Reign (stay close and he takes hold of you; back off and the Sworn
   Fist comes).
 - **One or two signature moments a phase: meets.** Crowned: the cracks that stay open, and Long Live the King standing
-  every one of them up as a wall of fire. Uncrowned: the Crown Cast Down and the First Hunger.
+  every one of them up as a wall of fire. Uncrowned: the Crown Cast Down and the Grand Finale.
 - **A real phase two: meets.** The axe is cast down (a cross of seams), the Ember takes his hands, and a new rule: he
   grabs.
 - **`noParry` on a quarter at most: missed badly, fixed.** Crowned 5 of 8 could not be parried (the Tread, Threefold
   Reign, both Leaps, Long Live the King); uncrowned 7 of 9 (the change, both Holds, Ground Breaker, the Lunging Grasp,
-  Twin Tread, the First Hunger). The fight was mostly rolling the floor. Pass 145: Threefold Reign's three blows, the
-  Leap's axe on landing, Ground Breaker's and the First Hunger's hands onto you are parried (their ring and their fire
+  Twin Tread, the Grand Finale). The fight was mostly rolling the floor. Pass 145: Threefold Reign's three blows, the
+  Leap's axe on landing, Ground Breaker's and the Grand Finale's hands onto you are parried (their ring and their fire
   stay roll or step, a hit's `noParry` or `erupt`); the Lunging Grasp, the second Hold and Twin Tread go. Now 2 of 9
   (the Tread, Long Live the King) and 2 of 10 (the change, the Hold).
 - **Every wind-up his own: meets on paper** (the in-page `Aurel in Ash` test holds no two alike); the `bars-1` round
@@ -54,7 +71,7 @@ Crowned, the axe (9):
 | Attack | Tell (his own pose) | Answer | Punishes |
 | --- | --- | --- | --- |
 | The King's Tread | the right knee lifted high, the axe upright at his side | jump or roll the crack | standing in line ahead of him |
-| The Headsman's Fall | up on his toes, the axe straight up over his head; held | parry on its fall, step off its crack | rolling early |
+| The Royal Decree | up on his toes, the axe straight up over his head; held | parry on its fall, step off its crack | rolling early |
 | Threefold Reign | wound back level at his right hip, turned away | parry three | rolling after the first |
 | The Sceptre's Reach | the axe reversed at his shoulder, its crowned butt at you | parry the butt, parry the head rising | backing straight off |
 | The King's Leap | a deep crouch, the axe trailing low behind him; the leap | parry the axe as it lands, then off its cracks | standing off, drinking |
@@ -68,21 +85,21 @@ Uncrowned, the hands (10):
 | --- | --- | --- | --- |
 | The Crown Cast Down (opener) | the axe high over his head, held a full breath | roll the ring | standing near at the change |
 | The King's Hold | both arms spread wide, hands open, rearing | roll it; caught, struggle | standing in front |
-| Fists of the Ember | fists drawn to his chin, hunched | parry three | rolling once |
+| Fists of the Fuse | fists drawn to his chin, hunched | parry three | rolling once |
 | Empty Reign | both hands clasped at his left shoulder where the haft lay, head bowed to them | parry, parry; then roll the hold or parry the fist | staying close after it |
 | Ground Breaker | both hands clasped high, leaning back | parry the hands, jump the ring | standing near |
 | The Sworn Fist | a runner's crouch, the right fist drawn back by his ear | parry | standing off, drinking |
 | The Open Hand | his burning hand low behind him, open, the other on his heart; it may wait | parry the palm | rolling early |
-| The First Hunger | on one knee, both hands raised | parry the hands, then step off every open crack, twice | standing on his cracks |
+| The Grand Finale | on one knee, both hands raised | parry the hands, then step off every open crack, twice | standing on his cracks |
 | The Backhand | a look over his left shoulder, the right fist cocked across his chest | parry or roll | standing behind |
 
 Strings, every one broken by a counter (PLAN item 3): Threefold Reign, the Sceptre's Reach, the Royal Progress, the
-Tread's branch, Long Live the King; Fists of the Ember, Empty Reign, Ground Breaker, the First Hunger.
+Tread's branch, Long Live the King; Fists of the Fuse, Empty Reign, Ground Breaker, the Grand Finale.
 
 ## Signature moments
 
 - **Crowned:** the cracks that stay open; Long Live the King, every one of them a wall of fire.
-- **Uncrowned:** the Crown Cast Down, the axe hurled into the floor and a cross of cracks from it; the First Hunger, the
+- **Uncrowned:** the Crown Cast Down, the axe hurled into the floor and a cross of cracks from it; the Grand Finale, the
   floor burned twice from his knees.
 
 ## Phase two

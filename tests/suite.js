@@ -2669,6 +2669,23 @@
     expect.ok(!Game.cam.lockSide, 'letting go forgets the side');
   });
   // Pass 227 (pass 223's reader: the camera behind Aldric's cloak, and pressed on the player at a wall).
+  test('camera frames the fight (pass 278): it turns toward the foe whose turn it is when it stands past the edge, locked or not', () => {
+    Game.startFight('varn'); sim.begin();
+    const p = Game.player, e = Game.enemies.find(x => x.isBoss()), c = Game.cam, real = crowd.turnHolder;
+    e.step = function (dt) { this.stateTime += dt; };
+    try {
+      crowd.turnHolder = () => e; e.fightingPlayer = () => true;   // engaged, as in a fight
+      Game.setLock(null); Game.retarget = false; Game.mouseHold = 0;
+      p.x = 0; p.z = 0; e.x = 8; e.z = 1; c.yaw = 0; Game.updateCamera(0, true);
+      const y0 = c.yaw; for (let i = 0; i < 30; i++) Game.frameFight(STEP, false, 4.6);
+      expect.above(c.yaw, y0 + 0.2, `unlocked: the camera turns toward him (${y0.toFixed(2)} to ${c.yaw.toFixed(2)} rad)`);
+      c.yaw = 0; Game.setLock(e); Game.retarget = false; c.frameYaw = 0; c.frameLock = e;
+      e.x = 8; e.z = 1; for (let i = 0; i < 30; i++) Game.frameFight(STEP, false, 4.6);
+      expect.above(c.frameYaw, 0.1, `locked: the lock's rest moves toward him (${c.frameYaw.toFixed(2)} rad)`);
+      e.x = 0; e.z = 6; c.yaw = 0; for (let i = 0; i < 600; i++) Game.frameFight(STEP, false, 4.6);
+      expect.below(Math.abs(c.frameYaw), 0.05, 'in view, it eases back');
+    } finally { crowd.turnHolder = real; Game.setLock(null); }
+  });
   test('camera keeps the player in view: it swings off a boss standing on its boom, and off a wall at its back', () => {
     Game.startFight('varn'); sim.begin();
     const p = Game.player, e = Game.enemies.find(x => x.isBoss()), c = Game.cam;
@@ -4521,7 +4538,7 @@
     S().jumpTo('windward-moor'); sim.begin(); Game.loading = 0;
     expect.ok(Game.story && Game.level.id === 'windward-moor', 'chapter 7 starts');
     const o = Game.enemies.find(e => e.baseDef.id === 'ostrey');
-    expect.ok(o && o.def.name === 'Old Ostrey, the Porter', 'the porter keeps the gate');
+    expect.ok(o && o.def.name === 'Old Ostrey, the Harbourmaster', 'the harbourmaster keeps the lock gate');
     for (const z of Game.zones) if (z.id !== 'zone-ostrey') { z.gate.open = true; z.beaten = true; }   // the fights before the bridge, won
     for (let i = 0; i < 4 && o.alive(); i++) { o.deplete(); sim.step(1); sim.until(() => o.state !== ES.PHASE, 20); }
     sim.until(() => Game.level.id === 'saltgrave' && !Game.pendingLoad, 20); Game.loading = 0;
@@ -4543,7 +4560,7 @@
     S().jumpTo('night-gaol'); sim.begin(); Game.loading = 0;
     expect.ok(Game.story && Game.level.id === 'night-gaol', 'chapter 9 starts');
     const r = Game.enemies.find(e => e.baseDef.id === 'ringer');
-    expect.ok(r && r.def.name === 'The Ringer of Thrale', 'the Ringer keeps the great ring');
+    expect.ok(r && r.def.name === 'The Ringer', 'the Ringer keeps the great ring');
     for (const z of Game.zones) if (z.id !== 'zone-ringer') { z.gate.open = true; z.beaten = true; }   // the cells, won
     for (let i = 0; i < 4 && r.alive(); i++) { r.deplete(); sim.step(1); sim.until(() => r.state !== ES.PHASE, 20); }
     sim.until(() => Game.level.id === 'aurel' && !Game.pendingLoad, 20); Game.loading = 0;
@@ -4554,7 +4571,7 @@
     S().jumpTo('aurel'); sim.begin(); Game.loading = 0;
     expect.ok(Game.story && Game.level.id === 'aurel', 'chapter 10 starts');
     const r = Game.enemies.find(e => e.baseDef.id === 'hollis');
-    expect.ok(r && r.def.name === 'The Regent Hollis', 'the Regent keeps the throne court');
+    expect.ok(r && r.def.name === 'Hollis, the Gilded Governor', 'the Governor keeps the throne court');
     for (const z of Game.zones) if (z.id !== 'zone-hollis') { z.gate.open = true; z.beaten = true; }   // the city, won
     for (let i = 0; i < 4 && r.alive(); i++) { r.deplete(); sim.step(1); sim.until(() => r.state !== ES.PHASE, 20); }
     sim.until(() => Game.level.id === 'aurel-in-ash' && !Game.pendingLoad, 20); Game.loading = 0;
@@ -4576,7 +4593,7 @@
     S().jumpTo('torn-abbey'); sim.begin(); Game.loading = 0;
     expect.ok(Game.story && Game.level.id === 'torn-abbey', 'chapter 12 starts');
     const r = Game.enemies.find(e => e.baseDef.id === 'agathe');
-    expect.ok(r && r.def.name === 'Mother Agathe, the Rending Hand', 'the abbess keeps the rent');
+    expect.ok(r && r.def.name === 'Mother Agathe of Stormhold', 'the matriarch keeps the rent');
     for (const z of Game.zones) if (z.id !== 'zone-agathe') { z.gate.open = true; z.beaten = true; }   // the abbey, won
     for (let i = 0; i < 6 && r.alive(); i++) { r.deplete(); sim.step(1); sim.until(() => r.state !== ES.PHASE, 20); }
     sim.until(() => Game.level.id === 'ember-root' && !Game.pendingLoad, 20); Game.loading = 0;

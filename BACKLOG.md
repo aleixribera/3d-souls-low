@@ -5,6 +5,11 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 which R5a and R5 replace).
 
 ## Story (S4's polish)
+- Open (pass 278, camera): Corvel's house fronts, balconies and trim are drawn past their collision boxes, so the camera
+  ends up behind or inside them (market steps 79,22-31; church square 77,12,92; harbour stair 144,7,27). Fix: the
+  camera collides with those, or the boxes grow. Small snaps (0.1-0.6 m/step) remain where the hard wall clamp trims
+  the eased boom at a prop's corner. Not yet done: `--fight` and `--lock` runs, and the 4 before/after clips
+  (`--clip`) Aleix asked for. Street widths: `docs/story/camera.md`.
 - Found (pass 284, brightness judges): Gull Rock's gold sand is still the brightest thing on screen; small foes at
   mid range low in contrast on the floors; deeper sand read hazy (276), so it needs another route than colour.
 - Found (pass 273, several-foes clip): foes waiting their turn read as standing, the circling hard to see; the last
@@ -26,9 +31,12 @@ which R5a and R5 replace).
 - Open (pass 259, the young pirate): the blade a thin dark stroke against the floor in the backhand's wind-up.
 
 ## S4b (boss models)
-- Cut (pass 239): the Bell Warden as the Hushfall monk (look 0/3, weapon 1/3, island 0/3) on `wip/pass-239`. Try: a
-  monk built for the camera (neck, shoulders, a flaring hem), the yoke smaller and lower, effects at the striker's
-  head, a shush pose.
+- King's Blade (pass 291, mask, steel, night navy; judge: over 269 7/10, the burned champion still scarier 8/10, 3/10 vs Elden Ring): the mask reads as a pale blank at the camera (brighter eye glow, a darker mask or helm visor), small and slim (STORY keeps him man-sized: wider pauldron and cape instead).
+- Hale and Harrow (pass 299): the judge's 4/10 fix was size only (now 2.05x); still open: Harrow's mixed colours (judge: one dark scheme), the moves keep their Saltgrave names, no new combined duo move, `weapon-probe hale` at the new scale.
+- Ostrey (pass 292): no `docs/bosses/ostrey-final.mp4` (browsers jammed; laptop ffmpeg lacks libx264): `OPENING=ostrey node tools/rush-clip.cjs`. Judge's gap: reads as a uniformed NPC at a distance: bigger bar and outline.
+- Kindling Tree (pass 295, charred and burning, judge picked it 8/10 but 6/10 against Elden Ring): its face (eye coals, maw) sits above the game camera and does not read; bigger, brighter eye glow and a lower face, and more wind-up frames on the final sheet (it shows 2 of 4).
+- Bell Warden (pass 290, the Hushfall bronze monk shipped; judge picked it over the old warden 6/10 but 4/10 against Elden Ring): hunch him harder and bigger at the game camera, a face that reads from 8 m (bigger socket glow, a fanged or skull-like mask), wear and grime on robe and striker; the robe reads maroon/olive in the tower light.
+- Gemini (pass 300, the Lightkeeper; judge picked her 8/10 but 5/10 against Elden Ring): she reads as a robed mage at the camera; try scale 2.4+ (weapon-probe floor sinks grow), wings or an extra arm of light for an asymmetric silhouette, a trailing hem.
 - Open: King's Blade (269) red parry tell read as fire, rime whitens him; Bertil (261) key teeth rounded, long left
   arm; Hunger (257) forelegs apelike head-on, steep back.
 
@@ -46,3 +54,11 @@ which R5a and R5 replace).
 - Deferred (pass 228's design-audit, `docs/design-audit/2026-12-03b.md`): F07 (Tutorial buried in More), F08 (which
   mode plays with friends), F11 (Story's Begin says nothing), F16, F17, type scale F20, F22; the lobby's mode stepper
   has no label.
+- Agathe (297): a hook-pull grab as her signature (the gaff catches you and hauls you in), her storm phase's look
+  (only thin seams change), and the judge's gap: grime bands on the oilskin, her hands bigger at the game camera.
+- Ringer (pass 298): her phone-width Rush clip timed out on the laptop (SIZE=390x844 rush-clip); recheck she reads at phone width.
+- Hollis (pass 293): the judge's gap (5/10): his mask reads as a white blob under the turban at the game camera (a darker,
+  smaller turban or a glow in the hollows), and the kaftan is flat saturated blue (a darker, worn brocade); phone-width check not run.
+- Oswin (296): a firework volley at range (the Royal Salute, rockets in a fan) was cut: a projectile counts as unparried
+  and crowned he'd pass a quarter. His model is 16.6k triangles (budget 14k). Weapon probe: the slam poses still sink
+  the sceptre's head into the floor, as the axe's did. Judge's gap: thin cylinder body, reads part jester.

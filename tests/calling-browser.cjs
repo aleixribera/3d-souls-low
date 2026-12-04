@@ -243,7 +243,7 @@ const out = process.env.CALLING_SHOTS || '.scratch/calling';
     const times = await a.locator('#runSummaryTimes li').allTextContents();
     assert.equal(times.length, 2, 'each fight\'s time');
     assert.match(times[0], /^Captain Brann0:0\dSwift kill$/);
-    assert.match(times[1], /^Crowned: Old Ostrey, the Porter0:\d\d(Swift kill|par \d:\d\d)$/);
+    assert.match(times[1], /^Crowned: Old Ostrey, the Harbourmaster0:\d\d(Swift kill|par \d:\d\d)$/);
     const rows = await a.locator('#runSummaryRows tr').evaluateAll(trs => trs.map(tr => [tr.cells[0].firstChild.textContent, ...[...tr.cells].slice(1).map(td => td.textContent), tr.querySelector('.summary-title')?.textContent]));
     assert.equal(rows.length, 2, 'both players');
     assert.ok(rows.every(r => r[3]) && rows[0][3] !== rows[1][3], 'a different title under each name');
