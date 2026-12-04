@@ -4571,7 +4571,7 @@
     S().jumpTo('aurel'); sim.begin(); Game.loading = 0;
     expect.ok(Game.story && Game.level.id === 'aurel', 'chapter 10 starts');
     const r = Game.enemies.find(e => e.baseDef.id === 'hollis');
-    expect.ok(r && r.def.name === 'The Regent Hollis', 'the Regent keeps the throne court');
+    expect.ok(r && r.def.name === 'Hollis, the Gilded Governor', 'the Governor keeps the throne court');
     for (const z of Game.zones) if (z.id !== 'zone-hollis') { z.gate.open = true; z.beaten = true; }   // the city, won
     for (let i = 0; i < 4 && r.alive(); i++) { r.deplete(); sim.step(1); sim.until(() => r.state !== ES.PHASE, 20); }
     sim.until(() => Game.level.id === 'aurel-in-ash' && !Game.pendingLoad, 20); Game.loading = 0;

@@ -55,3 +55,5 @@ which R5a and R5 replace).
 - Agathe (297): a hook-pull grab as her signature (the gaff catches you and hauls you in), her storm phase's look
   (only thin seams change), and the judge's gap: grime bands on the oilskin, her hands bigger at the game camera.
 - Ringer (pass 298): her phone-width Rush clip timed out on the laptop (SIZE=390x844 rush-clip); recheck she reads at phone width.
+- Hollis (pass 293): the judge's gap (5/10): his mask reads as a white blob under the turban at the game camera (a darker,
+  smaller turban or a glow in the hollows), and the kaftan is flat saturated blue (a darker, worn brocade); phone-width check not run.
