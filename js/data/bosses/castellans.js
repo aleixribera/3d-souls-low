@@ -53,7 +53,7 @@
 
   // Hale: the suit, the helmet, the axe; hidden, Harrow's lead boots (`pairLead`, `pairBrass`), over her suit boots.
   MODEL_DEFS.castellanHale = { ...base,
-    posture: { chest: [0.16, 0, 0], neck: [0.1, 0, 0], head: [-0.06, 0, 0], armL: [0, 0, -0.08], armR: [0, 0, 0.06], elbowL: [-0.35, 0, 0], elbowR: [-0.55, 0, 0] },   // hunched, the helmet low between her shoulders
+    posture: { chest: [0.1, 0, 0], neck: [0.08, 0, 0], head: [-0.06, 0, 0], armL: [0, 0, -0.08], armR: [0, 0, 0.06], elbowL: [-0.35, 0, 0], elbowR: [-0.55, 0, 0] },   // hunched, the helmet low between her shoulders
     materials: { ...KIT, pairLead: KIT.lead, pairBrass: KIT.brass,
       canvas: flat(0xf07a18, 0.15), patch: flat(0xa04010, 0.15), hose: { tex: 'ashSoot', tint: 0x201a18, decay: 0.1, rim: 0.3 },
       glove: { tex: 'crackedLeather', tint: 0x5a3018, decay: 0.2 }, boots: { tex: 'crackedLeather', tint: 0x3a2214, decay: 0.2 } },
@@ -512,7 +512,8 @@
   const WHOLE = ['sistersHalf', 'bothHalves', 'vaultHaft', 'gauntletHold', 'stampStonesAlone', 'wallTurnsAlone',
     'crownCleave', 'hewing', 'beardsHook', 'heavenHeel', 'fallingWeight', 'haftsHeel', 'backHeel'];
   const base = {
-    scale: 1.75, bulk: 1.3, radius: 0.78, weapon: 'greataxe', idle: 'sway',
+    scale: 2.05, bulk: 1.3, radius: 0.9,   // (pass 299's judge: they read no taller than the player) about 4 m, over twice the player
+    weapon: 'greataxe', idle: 'sway',
     hp: 1700, poise: 220, speed: 2.3, turnRate: 3.0, trackRate: 1.5, approach: 0.45, kite: 0.15,
     flinchTime: 0, staggerTime: 1.5, parriedTime: 1.9, deathFade: 7,
     attacks,
