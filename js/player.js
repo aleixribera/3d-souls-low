@@ -213,6 +213,7 @@ class Player {
   openCounter(time, from, foe) {
     const was = this.riposte;
     this.riposte = Math.max(this.riposte, time * (1 + (this.kit.mods.counterWindow || 0)));
+    if (foe) this.counterFoe = foe;   // the counter turns on the foe it answers, whatever the lock (Aleix's bug, pass 305)
     if (!(was > 0)) events.emit('counterOpen', { player: this, from, foe, time: this.riposte });
   }
   // A blow that lands closes an open counter at once (pass 98, Aleix's bug): its cues end with it (`counterClose`; the
@@ -360,6 +361,11 @@ class Player {
   }
   // Shared by ground and jump attacks: aim and the riposte bonus. Attacks cost nothing.
   beginAttack(a, mv, face, enemies) {
+    // A counter goes to the foe whose blow opened it (a deflect, a perfect dodge), not to the lock's target or the facing
+    // (Aleix: "The deflect/parry counter should go to the enemy that you countered"); the lock stays where it was.
+    const cf = this.counterFoe;
+    if (this.riposte > 0 && cf && cf.alive() && Object.values(this.def.moveset.counter || {}).includes(a.id))
+      face = Math.atan2(cf.x - this.x, cf.z - this.z);
     const auto = face === null ? this.autoAim(mv, enemies) : null;
     if (face !== null) this.yaw = face;                // locked on: always aim at the target
     else if (auto !== null) this.yaw = auto;           // near an enemy: aim at it
@@ -372,7 +378,7 @@ class Player {
       this.perk.bastion = 0; this.chargeT = a.charge.hold; this.charge = 2; this.payload = makeStrike(a, this.payload.riposte, 1);
       events.emit('chargeFull', { actor: this, attack: a }); events.emit('abilityPerk', { body: this, perk: 'block/charge' });
     }
-    this.riposte = 0;
+    this.riposte = 0; this.counterFoe = null;
     this.hitbox = null;
     // A flash step (the light counter, pass 95: `flashStep`): its blow carries the body through or past the foe ahead,
     // to `past` m beyond its far side (min..max m in all). Aimed at the locked foe, else the nearest in front.
@@ -444,7 +450,7 @@ class Player {
     this.tint = Math.max(0, this.tint - dt / CONFIG.fx.tintTime);
     this.flash = Math.max(0, this.flash - dt / CONFIG.parry.flashTime);
     this.brace = Math.max(0, this.brace - dt / C.braceTime);
-    this.riposte = Math.max(0, this.riposte - dt);
+    this.riposte = Math.max(0, this.riposte - dt); if (!(this.riposte > 0)) this.counterFoe = null;
     if (this.root > 0) { this.root -= dt; this.rootT += dt; }
     this.deflect = Math.max(0, this.deflect - dt); this.deflectLock = Math.max(0, this.deflectLock - dt);
     this.execGrace = Math.max(0, this.execGrace - dt);
