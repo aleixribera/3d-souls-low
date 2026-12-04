@@ -17,11 +17,10 @@ which R5a and R5 replace).
 - Open (pass 270, Corvel pass 2, clip reader): Torchboys small and doll-like; a red figure in mid-air over the ship;
   fire-floor cracks read as a broken texture; flat yellow slab and red panel by the wharf and street
   (`corvel-frame-wharf/street.jpg`); deck and helm bare; outcrops flat.
-- Open (pass 268, `node tools/glitch-sweep.cjs [--level=corvel]`): Gull Rock's landing rock draws see-through at the
-  landing camera (buildRockFaces); z-fights: a skirt under the slip (115,-0.1,9), the cliff path's side (69,0,24), two
-  kerb ends (31,0.7,-6.7); Corvel 33 pairs (land at 145,2.9,0; coping at 35.6,10,35; house walls on shared planes).
-- Open (pass 254, Gull Rock): the dune track reads straight at the camera (wants a curved way piece in the kit); the
-  landing's camera crowded by the upper flight's rock.
+- Open (pass 268, `node tools/glitch-sweep.cjs --level=corvel`): Corvel 33 z-fight pairs (land at 145,2.9,0; coping at
+  35.6,10,35; house walls on shared planes).
+- Found (pass 313): Gull Rock's straw dummies are the old primitive training figure (boxes in straw colours). Wants a
+  Blender straw dummy (post, sack body, crossbar arms, wooden blade) on the swing rig; `strawDummy` in `js/levels/gull-rock.js`.
 - Find (pass 237): the flames are soft teardrop sprites, no ink or light bands, no smoke. Pass 231's judges: Brann's sea
   leans on one cyan ring; an anchor on a chain, a wave crest, a second hook pull.
 - Stand-in (pass 217): Corvel's set pieces are kit stand-ins (burning floors for the falling house and bell tower, the
