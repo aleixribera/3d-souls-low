@@ -22,6 +22,10 @@ Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the
   elden ring bosses, with today's improvements"; one agent per boss, overriding "Level 1 perfect first" for bosses):
   `Track: Bosses`, each pass owns one boss's files. Blender: `BROWSER_LOCK=<main checkout>/.scratch/blender.lock
   BROWSER_SLOTS=2 node tools/browser-lock.cjs run <n> -- blender -b ...` (two at once on this PC).
+- **Browsers past the PC's two go to the laptop** (why: 132 min of browser-lock waits in one hour, 20 passes on 2
+  slots, 2026-12-04; Aleix: "all passes that take a bit too long should be optimized ... without me telling you"):
+  when `node tools/browser-lock.cjs status` shows both slots held, run the command on the laptop instead:
+  `remote-test --pull <out dir> <cmd>` (3 slots there, `remote-test --status`).
 - **More at once, and a Speed track** (Aleix, 2026-12-04: "Run more passes at the same time if you want, as long as it
   makes sense and they won't trip over each other, also, the laptop is open for testing! Make things load fast, 0
   stutters in the entire game, menus, etc, and locked 60 fps on the laptop."): passes past PLAN's four run when their
