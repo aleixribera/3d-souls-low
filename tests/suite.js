@@ -5542,6 +5542,18 @@
       expect.ok(sim.until(() => e.hp < hp, 1.5) >= 0, 'a light from there lands');
     } finally { delete e.update; }
   });
+  test('A held direction goes straight as the camera swings behind; turning the view takes it afresh (pass 305)', () => {
+    Game.startFight('torchboy'); Game.loading = 0; sim.begin(); Game.lock = null;
+    const isHeld = input.isHeld, move = () => { const m = real.moveInput.call(Game); return Math.atan2(m.x, m.z); };
+    input.isHeld = a => a === 'right';
+    try {
+      Game.cam.yaw = 0; const first = move();
+      Game.cam.yaw = 0.8; const later = move();   // the follow swings the camera behind the new facing
+      expect.near(angDiff(later, first), 0, 1e-6, `held right keeps its line as the camera follows (${first.toFixed(2)} then ${later.toFixed(2)} rad)`);
+      const mode = Game.mode; Game.mode = 'play'; Game.mouseLook(40, 0); Game.mode = mode;
+      expect.near(angDiff(move(), first), -40 * CONFIG.mouse.yawPerPx * settings.sensitivity + 0.8, 1e-6, 'turning the view by mouse takes it afresh');
+    } finally { input.isHeld = isHeld; }
+  });
   test("Bodies kept apart (pass 268): a dash, a blow and a Torchboy's wind-up stop their lean off the other body, the Brute's body off his door; a light still lands", () => {
     const A0 = CONFIG.player.ahead;
     for (const id of ['torchboy', 'pillagerBrute']) {
