@@ -35,10 +35,10 @@
     armL: [-0.05, 0, 0], elbowL: [-1.45, 0, 0], weapon: [0, 0, 0] };   // upright; the shield carried before him at the hip
   const flat = (tint, decay = 0) => ({ tex: 'abbeyLinen', tint, decay });
   const bonesOf = {
-    head: ['skin', 'eye', 'dark', 'hair', 'hat', 'gold'], neck: ['skin'],
-    chest: ['coat', 'trim', 'gold', 'frost'], spin: ['coat', 'trim', 'trousers'],
-    armL: ['coat'], armR: ['coat'], elbowL: ['coat', 'trim', 'skin', 'shield', 'gold', 'back', 'frost'], elbowR: ['coat', 'trim', 'skin'],
-    legL: ['trousers'], legR: ['trousers'], kneeL: ['boots'], kneeR: ['boots'],
+    head: ['mask', 'eye', 'hair', 'trim', 'hat', 'gold', 'plume', 'frost'], neck: ['dark'],
+    chest: ['coat', 'trim', 'steel', 'gold', 'frost'], spin: ['coat', 'trim', 'trousers'],
+    armL: ['coat'], armR: ['coat'], elbowL: ['coat', 'steel', 'boots', 'shield', 'gold', 'back', 'frost'], elbowR: ['coat', 'trim', 'boots'],
+    legL: ['trousers'], legR: ['trousers'], kneeL: ['boots', 'steel'], kneeR: ['boots', 'steel'],
     weapon: ['blade', 'gold', 'grip'],
   };
   MODEL_DEFS.kingsBlade = {
@@ -47,13 +47,17 @@
     proportions: { shoulderX: 0.34, torsoW: 0.22, torsoD: 0.16, armR: 0.065, legR: 0.085, headR: 0.15, handR: 0.06, footLen: 0.32 },
     posture: PST,
     materials: {
-      skin: { tex: 'paleSkin', tint: 0xffb486, decay: 0 }, eye: flat(0xffffff), dark: { tex: 'ashSoot', tint: 0x1a100c, decay: 0.2 },
-      hair: { tex: 'ashSoot', tint: 0x6e3a1a, decay: 0 }, hat: { tex: 'ashSoot', tint: 0x16161c, decay: 0, rim: 0.3 },
-      coat: { tex: 'abbeyLinen', tint: 0x2f5ad8, decay: 0 },   // the card's royal blue: bold, never the player's ochre
-      trim: { tex: 'abbeyLinen', tint: 0xd8382a, decay: 0 },   // collar, cuffs and sash: the card's red
-      gold: { tex: 'abbeyLinen', tint: 0xffd84a, decay: 0, rim: 0.5 },   // a clear yellow gold (pass 269's first judge: worn gilt went orange-red in the warm light)
-      trousers: { tex: 'oathLinen', tint: 0x2a3466, decay: 0 }, boots: { tex: 'ashSoot', tint: 0x1a1818, decay: 0 },
-      shield: { tex: 'abbeyLinen', tint: 0x3a72f0, decay: 0, rim: 0.4 },   // the card's bright shield blue, a step lighter than his coat
+      mask: { tex: 'abbeyLinen', tint: 0xdfe4ee, decay: 0, rim: 0.6 },   // (pass 291) the pale steel duelling mask: his face
+      eye: { glow: 0x9fe8ff },   // ice-blue light in the mask's slits
+      dark: { tex: 'ashSoot', tint: 0x14141c, decay: 0.2 },
+      hair: { tex: 'ashSoot', tint: 0x15131a, decay: 0 }, hat: { tex: 'ashSoot', tint: 0x16161c, decay: 0, rim: 0.3 },
+      plume: { tex: 'abbeyLinen', tint: 0xf2f6ff, decay: 0, rim: 0.5 },
+      steel: { tex: 'abbeyLinen', tint: 0xa8b4c8, decay: 0, rim: 0.8 },   // cuirass, pauldron, vambrace, knee cops: cold bright steel, a step darker than the blade
+      coat: { tex: 'ashSoot', tint: 0x1a2a78, decay: 0.15 },   // (pass 291) a night navy (a dark texture: in cel a tint sets hue only), so the pale mask, the steel and the brass read off it (the first judge: bright blue read as a toy soldier)
+      trim: { tex: 'rottenCloth', tint: 0x8a1818, decay: 0.1 },   // collar, cuff, sash and the torn cape: an old blood red
+      gold: { tex: 'abbeyLinen', tint: 0xd8b04a, decay: 0.1, rim: 0.5 },   // (pass 291) brass gone dull with salt, still clear yellow (pass 269: worn gilt went orange-red in the warm light)
+      trousers: { tex: 'ashSoot', tint: 0x161a2e, decay: 0.1 }, boots: { tex: 'ashSoot', tint: 0x1a1818, decay: 0 },
+      shield: { tex: 'ashSoot', tint: 0x2a3f9a, decay: 0.2, rim: 0.4 },   // (pass 291) the night navy of his coat, a step lighter, scarred
       back: { tex: 'paviseWood', tint: 0x5a4a3e, decay: 0.2 },
       blade: { tex: 'abbeyLinen', tint: 0xf0f4ff, decay: 0, rim: 1.2, steel: true },   // bright steel, the brightest thing on him (pass 269's first judge: dented steel read as a dark line)
       grip: { tex: 'crackedLeather', tint: 0x2a1810, decay: 0.2 },
@@ -72,7 +76,7 @@
     // instead of washing the whole body orange.
     edgeTell: { slot: 'blade', size: 0.42, along: 0.85 },
     softJoints: { chest: 0.3, neck: 0.08, armL: 0.12, armR: 0.12, elbowL: 0.1, elbowR: 0.1, legL: 0.16, legR: 0.16, kneeL: 0.12, kneeR: 0.12 },
-    skirt: { from: 0.9, to: 0.44, take: 0.6, width: 0.1 },   // the coat's skirts move as cloth over his thighs
+    skirt: { from: 0.9, to: 0.3, take: 0.6, width: 0.12 },   // the coat's skirts move as cloth over his thighs
     eyes: null,
     anim: {
       idle: { breathRate: 0.8, breath: 0.012, headDrift: 0.02, sway: 0.006, twitch: 0 }, walk: { twist: 0.05, roll: 0.03, headNod: 0.02, elbow: 0.08, drag: 0 },
@@ -281,7 +285,7 @@
   const BLADE = {
     id: 'kingsBlade', model: 'kingsBlade', name: 'The King\'s Blade',
     description: "The navy's finest swordsman, the King's Blade of Frostgate: your size, and your match. Sword and round shield, and he fights as you fight: he waits behind the shield and answers. A blow into his guard is turned and answered; a heavy blow breaks it open. At half his strength the frost takes his shield and he drops his guard to come at you. Strike him while he holds his salute, and he goes down on one knee.",
-    scale: 0.97, bulk: 1.0, radius: 0.55, color: 0x2f5ad8, weapon: 'sword', idle: 'sway',   // (pass 269) the player's size: the one boss your size, on purpose (STORY.md 5)
+    scale: 1.05, bulk: 1.0, radius: 0.58, color: 0x2f5ad8, weapon: 'sword', idle: 'sway',   // (pass 269) a man's size: the one boss your size, on purpose (STORY.md 5); pass 291 a tall man, 2 m to the mask
     visual: { skin: 0xffb486, roughness: 0.75, rim: 0.8 },
     hp: 3000,   // v7.65.0: a skilled player alone beats it in about a minute (tools/bot-fights.cjs, BOTS=1 CLEAN=1)
     poise: 200, speed: 3.1, turnRate: 4.0, trackRate: 2.0, approach: 0.7, kite: 0.1,
@@ -312,7 +316,7 @@
         damage: 30, poise: 55, knock: 8, lunge: 1.4, range: 4, box: CUT },
       // Keeping the River: across at the waist; a step and up from low; the shield driven after it.
       { id: 'keepingRiver', name: 'Parade Drill', anim: 'sweep', pose: 'kbRiver', tracking: { rate: 2.8, commit: 0.65 }, markers: glint(0, 1), chance: 0.9,
-        hits: [{ startup: 0.95, active: 0.16, follow: 0.42 },
+        hits: [{ startup: 0.95, active: 0.16, follow: 0.42, hold: { at: 0.7, time: [0.35, 0.9], chance: 0.5, creep: 0.3 } },   // (pass 291) the drill's first cut held, the blade creeping back: a delayed swing
                { startup: 0.45, active: 0.14, follow: 0.45, step: { from: 0.2, speed: 3, side: 0 }, box: CUT },
                { startup: 0.45, active: 0.12, follow: 0.2, damage: 14, box: SHIELD, tell: 'shield' }], recovery: 1.8,
         followUps: [{ attack: 'theTurn', if: 'behind', chance: 0.36 }],
@@ -320,6 +324,7 @@
       // The King's Reach: drawn back at the shoulder, held; a long lunge.
       { id: 'kingsReach', name: 'The Long Lunge', anim: 'thrust', pose: 'kbReach', tracking: { rate: 3.0, commit: 0.75 }, markers: glint(0), chance: 0.7,
         hits: [{ startup: 1.15, active: 0.14, follow: 0.3, hold: { at: 0.6, time: [0.3, 1.1], chance: 0.55 } }], recovery: 1.8,
+        followUps: [{ attack: 'keepingRiver', if: 'near', chance: 0.3 }],   // (pass 291) a lunge that lands close runs on into the drill
         damage: 36, poise: 55, knock: 8, lunge: 5.0, range: 6.5, box: THRUST },
       // The Shield Wall: from off, a run behind the shield, the shield first (roll it: it cannot be parried); a cut over it
       // (parry it; pass 152, the whole attack was unparriable).
@@ -364,7 +369,7 @@
       { id: 'hungerCuts', name: 'Count of Three', anim: 'sweep', pose: 'kbHunger', tracking: { rate: 3.2, commit: 0.7 }, markers: glint(0, 1, 2), chance: 0.9,
         hits: [{ startup: 0.72, active: 0.12, follow: 0.38, damage: 16, box: SHIELD, tell: 'shield', step: { from: 0.3, speed: 4, side: 0 } },
                { startup: 0.3, active: 0.12, follow: 0.42, box: THRUST },
-               { startup: 0.6, active: 0.14, follow: 0.25, damage: 32, box: CHOP, step: { from: 0.2, speed: 3, side: 0 } }], recovery: 2.1,
+               { startup: 0.6, active: 0.14, follow: 0.25, damage: 32, box: CHOP, step: { from: 0.2, speed: 3, side: 0 }, hold: { at: 0.7, time: [0.25, 0.7], chance: 0.5, creep: 0.2 } }], recovery: 2.1,   // (pass 291) the third count held: wait for it
         damage: 22, poise: 35, knock: 5, lunge: 1.0, range: 3.6, box: { w: 4.0, h: 1.6, d: 3.0, fwd: 1.6, y: 1.0 } },
       // The Ember Leaps: sunk low to spring, a leap from far off, and down where you were, in fire. Parried as it lands
       // (pass 152): the King's sword, not the fire (the fire is its impact).

@@ -123,7 +123,16 @@
     {
      "startup": 0.95,
      "active": 0.16,
-     "follow": 0.42
+     "follow": 0.42,
+     "hold": {
+      "at": 0.7,
+      "time": [
+       0.35,
+       0.9
+      ],
+      "chance": 0.5,
+      "creep": 0.3
+     }
     },
     {
      "startup": 0.45,
@@ -209,6 +218,13 @@
     }
    ],
    "recovery": 1.8,
+   "followUps": [
+    {
+     "attack": "keepingRiver",
+     "if": "near",
+     "chance": 0.3
+    }
+   ],
    "damage": 36,
    "poise": 55,
    "knock": 8,
@@ -725,6 +741,15 @@
       "from": 0.2,
       "speed": 3,
       "side": 0
+     },
+     "hold": {
+      "at": 0.7,
+      "time": [
+       0.25,
+       0.7
+      ],
+      "chance": 0.5,
+      "creep": 0.2
      }
     }
    ],
@@ -876,9 +901,9 @@
  "boss": {
   "id": "kingsBlade",
   "model": "kingsBlade",
-  "scale": 0.97,
+  "scale": 1.05,
   "bulk": 1,
-  "radius": 0.55,
+  "radius": 0.58,
   "weapon": "sword",
   "idle": "sway",
   "hp": 3000,
