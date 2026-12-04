@@ -172,3 +172,4 @@ took it (once taken).
 - 2026-12-04, Aleix: "Run more passes at the same time if you want, as long as it makes sense and they won't trip over each other, also, the laptop is open for testing! Make things load fast, 0 stutters in the entire game, menus, etc, and locked 60 fps on the laptop."
 - 2026-12-04, Aleix: "We need to fix the combat overall, not the attacks themselves, probably yes aswell, but more importantly, the camera, feel, multiple enemies, kind of following what we started now with the multiple enemy groups. Sekiro is a good example to follow right?"
 - 2026-12-04, Aleix: "Also, most of the streets are too small, and the camera gets awkward in tight spaces, so the levels have to be a bit more camera forgiving, or build a really good camera."
+- 2026-12-04, Aleix: "The camera must keep showing the player and enemies clearly, even when tight, visual proof, videos"
