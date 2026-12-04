@@ -14,7 +14,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Notes 12-13 part (283): no gates, ways lit, scenes glide back to the goal's glow, ship scene after each boss
   (`tests/way-finding.cjs`); open: reader 7/13, the squares (`docs/story/way-finding.md`).
 - Notes 18, 10, mashing (282); movement 2 (305, `docs/combat-feel-2026-12-04.md`).
-- Pass 308 (Combat): rework slice 1 met (slower moveset, commitment, foes punish; judges 2/3); next: `docs/combat-rework.md`.
+- Combat: 308 slice 1 met; 312 slice 2 on `wip/pass-312`, judges 0/3 (stills misaligned); next: `docs/combat-rework.md`.
 - Pass 310 (Story): level 1 map 1 on `wip/pass-310`: `corvel-isle` blocked out (3x, spots, 3 cps, deck);
   next: `docs/level1-rebuild-progress.md`. 304 (`wip/pass-304`): hidden 194>79, cut 44>30; fails 5 Corvel tests.
 - S4 left: notes 11-13, 15; Gull Rock dune, landing (BACKLOG); judges; popup.
