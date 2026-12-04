@@ -196,3 +196,4 @@ took it (once taken).
 - 2026-12-05, Aleix: "Later on, for later levels, each one gets progressively longer, and I think a good rule to keep is a least each island should have more enemies than the last (or last tier, if we go with the 3 unlocked islands and the player chooses, but linearity feels better unless we do that system really well."
 - 2026-12-05, Aleix: "Quit the shortcuts, remove that idea from your plan, it just confuses, this is now a linear game."
 - 2026-12-05, Aleix: one main session, quiet orchestrators; misrouted messages auto-move once (from ryanvogel's main-session workflow post). "This should be applied to the global iterate skill and loop"
+- 2026-12-05, Aleix (via Main): "All camera transitions should move from the player, smoothly, and return to the player, smoothly."
