@@ -817,7 +817,7 @@ function validateData({ visual = true } = {}) {
     ids.add(d.id);
     need(d.weapon in WEAPONS, `Enemy "${d.id}": unknown weapon "${d.weapon}".`);
     if ('bossBar' in d) need(d.bossBar === true && TRAINING_DEFS.includes(d), `Enemy "${d.id}": bossBar is for training dummies (a boss has it already), true or left out.`);
-    // (pass 306) A duel: a named foe fought alone as a mini-boss (Corvel's officers), drawn with the top bar a boss has.
+    // (pass 306, 311) A duel: a named foe fought as a mini-boss (Corvel's elite, First Mate Odo), drawn with the top bar a boss has.
     if ('duel' in d) need(d.duel === true && !isBossDef(d) && !TRAINING_DEFS.includes(d), `Enemy "${d.id}": duel is true or left out, and only on a foe that is no boss and no dummy.`);
     if ('refill' in d) need(TRAINING_DEFS.includes(d) && d.refill && num(d.refill.delay) && d.refill.delay >= 0 && num(d.refill.time) && d.refill.time > 0,
       `Enemy "${d.id}": refill is for training dummies, { delay (s, 0 or more), time (s, above 0) }.`);
@@ -1038,6 +1038,23 @@ function validateData({ visual = true } = {}) {
   need(PLAYER_DEF.look.weapon in WEAPONS, `Player: unknown weapon "${PLAYER_DEF.look.weapon}".`);
   need(typeof ARENA.fullTracking === 'boolean' && typeof BOSS_BATTLE_ARENA.fullTracking === 'boolean', 'Arena: fullTracking must be true or false.');
   // Levels
+  // (pass 311) Corvel's fights by spot (js/levels/corvel-foes.js): known foes, none a boss, 1 to 3 each, offsets in metres,
+  // fights of 3 at most two (Aleix: "maximum a single or two 3 enemy encounters").
+  if (typeof CORVEL_FOES !== 'undefined') {
+    let threes = 0;
+    for (const [spot, f] of Object.entries(CORVEL_FOES)) {
+      const where = `CORVEL_FOES "${spot}"`;
+      const foes = f && Array.isArray(f.foes) ? f.foes : [];
+      need(f && typeof f.why === 'string' && foes.length >= 1 && foes.length <= 3, `${where}: why (text) and 1 to 3 foes.`);
+      for (const m of foes) need(m && ENEMY_BY_ID[m.enemy] && !isBossDef(ENEMY_BY_ID[m.enemy]) && (!('at' in m) || Array.isArray(m.at) && m.at.length === 2 && m.at.every(num)) && (!('yaw' in m) || num(m.yaw))
+        && (!('hidden' in m) || typeof m.hidden === 'boolean') && (!('behavior' in m) || typeof m.behavior === 'string'),
+        `${where}: each foe a known enemy that is no boss, at [dx, dz] m, yaw (rad), hidden (true/false) and behavior (text) if given.`);
+      need(!f || !('might' in f) || f.might && Object.entries(f.might).every(([k, v]) => ['pace', 'health', 'damage', 'rest'].includes(k) && num(v) && v > 0), `${where}: might is { pace, health, damage, rest }, each a positive number.`);
+      need(!f || !('intro' in f) || f.intro && typeof f.intro.line === 'string', `${where}: intro is { line }.`);
+      if (foes.length === 3) threes++;
+    }
+    need(threes <= 2, `CORVEL_FOES: at most two fights of 3 (${threes}).`);
+  }
   const levelIds = new Set();
   // (pass 162) `ruins: true`: the arena's walls and columns drawn from the Blender stones (js/baked/arena-ruins.js)
   for (const L of [ARENA, ...ALL_LEVELS]) if ('ruins' in L) need(L.layout === 'arena' && L.ruins === true && L.wallHeight === 1.3 && L.wallThickness === 0.9 && Number.isInteger(L.halfX) && Number.isInteger(L.halfZ) && (!visual || ['column', 'broken', 'stump', 'drum', 'wall', 'pier'].every(k => `arena:${k}__stone` in BAKED)),

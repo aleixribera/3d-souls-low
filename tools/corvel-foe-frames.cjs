@@ -1,0 +1,107 @@
+'use strict';
+// Corvel's special foes (pass 311, js/data/corvel-officers.js) in the real page, headless Edge on Normal, in Corvel's
+// market at the game camera: each type and the elite fought by the test bot (foe-<id>.jpg), each of its moves begun in
+// front of the player and caught as it strikes (foe-<id>-<attack>.jpg), a fight of two and the fight of three
+// (foe-two.jpg, foe-three.jpg: who is swinging, who circles), and a phone-width frame (foe-phone.jpg). The player is kept
+// alive, the foes near full health. Placement is the market's for every subject: pass 310's map has the real spots.
+// Usage: node tools/browser-lock.cjs run <pass> -- node tools/corvel-foe-frames.cjs [dir=docs/story/foes]
+require('../tests/low-priority.cjs');
+const fs = require('node:fs');
+const path = require('node:path');
+const { chromium } = require('../tests/browser.cjs');
+const { createServer } = require('../server/index.cjs');
+
+const dir = path.resolve(process.argv[2] || 'docs/story/foes');
+const SUBJECTS = [
+  ['harpooner', ['harpJab', 'harpCharge', 'harpReel', 'harpHaftBack']],
+  ['doorBrute', ['bruteBash', 'bruteCharge', 'bruteSlam', 'bruteWheel', 'bruteTurn']],
+  ['firstMate', ['mateChop', 'mateCuts', 'mateWheel', 'mateBoard', 'mateGrab', 'mateHaftBack']],
+];
+const AT = [80, 13], FROM = [80, 5];   // the market: the foes' centre and where the player stands, facing them
+(async () => {
+  fs.mkdirSync(dir, { recursive: true });
+  const app = createServer({ dev: true }); await new Promise(r => app.server.listen(0, '127.0.0.1', r));
+  const url = `http://127.0.0.1:${app.server.address().port}/combat-arena-3d.html#dev`;
+  const browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const errors = [], log = [];
+  try {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+    page.on('pageerror', e => errors.push((e.stack || e.message).slice(0, 400)));
+    page.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)); });
+    await page.addInitScript(() => {
+      localStorage.setItem('combat-arena-3d.settings', JSON.stringify({ graphics: 'normal', volume: 0, lessons: false, controlsList: false }));
+      localStorage.setItem('combatArena.sparring', JSON.stringify({ done: true }));
+    });
+    await page.goto(url);
+    await page.addStyleTag({ content: '#controlsTips{display:none!important}' });
+    await page.waitForFunction(() => window.__arenaReady || !document.getElementById('bootError').classList.contains('hidden'), null, { timeout: 120000 });
+    const bootError = await page.evaluate(() => window.__arenaReady ? '' : document.querySelector('#bootError .msg').textContent);
+    if (bootError) throw new Error('the page did not boot: ' + bootError + ' | ' + errors.join(' | '));
+    await page.evaluate(() => { storyCutscene.forget(); storyRun.begin('corvel'); });
+    await page.waitForFunction(() => !Game.loading && Game.level && Game.level.id === 'corvel', null, { timeout: 60000 });
+    await page.waitForFunction(() => !storyCutscene.active, null, { timeout: 30000 });
+    await page.evaluate(() => {
+      for (const c of Game.level.story.cutscenes) storyRun.run.played.add(c.id);   // no scene interrupts the frames
+      const p = Game.player, brain = bot.create(BOT_PROFILES[0]); p.ctl = brain.hands; window.__bot = false;
+      const own = Game.moveInput; Game.moveInput = (...a) => window.__bot ? brain.think(CONFIG.step, p, Game.enemies.filter(e => e.alive() && !e.offstage), [], projectiles.live(), null).mv : own.apply(Game, a);
+      setInterval(() => { if (p.alive()) { p.maxHp = Math.max(p.maxHp, 1e6); p.hp = p.maxHp; } }, 100);
+    });
+    const shot = async name => { await page.screenshot({ path: path.join(dir, name), type: 'jpeg', quality: 82 }); return name; };
+    // The market's fighters replaced by `ids`, spread round AT, the player at FROM facing them.
+    const stage = ids => page.evaluate(([ids, AT, FROM]) => {
+      window.__bot = false; clearInterval(window.__keep);
+      const z = Game.zones.find(q => q.id === 'cv-market');
+      for (const e of Game.enemies) if (e.zone !== 'cv-captain' && e.alive()) { e.hp = 0; e.rig.dispose(); }
+      Game.enemies = Game.enemies.filter(e => e.zone === 'cv-captain');
+      const offs = [[0, 0], [-4, 2], [4, 2]];
+      z.members = ids.map((id, i) => ({ enemy: id, spawn: { x: AT[0] + offs[i][0], z: AT[1] + offs[i][1], yaw: Math.PI } }));
+      z.actors = []; Game.spawnZone(z);
+      const p = Game.player; p.x = p.px = FROM[0]; p.z = p.pz = FROM[1]; p.y = p.py = world.floorY(FROM[0], FROM[1], 0); p.vx = p.vz = 0; p.yaw = 0;
+      Game.worldWaiting = false;
+      for (const e of z.actors) e.wake(p);
+      Game.setLock(z.actors[0]);
+      window.__keep = setInterval(() => { for (const e of z.actors) if (e.alive()) e.hp = Math.max(e.hp, e.maxHp * 0.9); }, 100);
+      return z.actors.map(e => e.def.id);
+    }, [ids, AT, FROM]);
+    for (const [id, moves] of SUBJECTS) {
+      log.push(`${id}: staged ${await stage([id])}`);
+      await page.evaluate(() => { window.__bot = true; });
+      await page.waitForTimeout(4000);
+      await shot(`foe-${id}.jpg`);
+      for (const m of moves) {
+        if (!await page.evaluate(() => Game.enemies.some(q => q.alive() && q.zone === 'cv-market'))) await stage([id]);
+        const ok = await page.evaluate(m => {
+          window.__bot = false;
+          const e = Game.enemies.find(q => q.alive() && q.zone === 'cv-market'), p = Game.player, a = e.def.attacks.find(x => x.id === m);
+          const d = a.minRange ? a.minRange + 1.5 : 2.4, behind = a.when === 'behind';
+          p.vx = p.vz = 0;
+          e.x = e.px = p.x + Math.sin(p.yaw) * d; e.z = e.pz = p.z + Math.cos(p.yaw) * d; e.vx = e.vz = 0;
+          e.yaw = Math.atan2(p.x - e.x, p.z - e.z) + (behind ? Math.PI : 0);
+          if (e.state !== 'idle' && e.state !== 'chase') e.setState('chase');
+          Game.setLock(e); e.cooldown = 0; e.beginAttack(a); return !!e.attack && e.attack.id === m;
+        }, m);
+        // Caught as its first strike lands (the weapon where the blow is), or late in a long wind-up.
+        await page.waitForFunction(() => { const e = Game.enemies.find(q => q.alive() && q.zone === 'cv-market'); return !e || !e.attack || e.state === 'active' || e.state === 'windup' && e.stateTime > 1.6; }, null, { timeout: 5000, polling: 'raf' }).catch(() => {});
+        await shot(`foe-${id}-${m}.jpg`);
+        log.push(`${id} ${m}: ${ok ? 'begun' : 'NOT BEGUN'}`);
+        await page.waitForTimeout(2600);
+      }
+      if (id === 'firstMate') {
+        await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(800); await shot('foe-phone.jpg');
+        await page.setViewportSize({ width: 1280, height: 720 }); await page.waitForTimeout(400);
+      }
+    }
+    for (const [name, ids] of [['two', ['harpooner', 'doorBrute']], ['three', ['doorBrute', 'harpooner', 'harpooner']]]) {
+      log.push(`${name}: staged ${await stage(ids)}`);
+      await page.evaluate(() => { window.__bot = true; window.__most = 0; window.__watch = setInterval(() => {
+        const n = Game.enemies.filter(e => e.alive() && (e.state === 'windup' || e.state === 'active')).length; window.__most = Math.max(window.__most, n); }, 16); });
+      await page.waitForTimeout(5000); await shot(`foe-${name}.jpg`);
+      await page.waitForTimeout(6000);
+      log.push(`${name}: most swinging at once over 11 s: ${await page.evaluate(() => { clearInterval(window.__watch); return window.__most; })}`);
+    }
+    log.push('errors: ' + (errors.length ? errors.join(' | ') : 'none'));
+    console.log(log.join('\n'));
+  } finally {
+    await browser.close(); app.server.close(); app.close?.();
+  }
+})().catch(e => { console.error(e); process.exit(1); });

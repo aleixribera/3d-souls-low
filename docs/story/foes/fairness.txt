@@ -1,0 +1,15 @@
+# pass 311, with pass 308's breakOff turn check applied (js/enemy.js); default bot
+# corvel-foes: turns at 1, fighters 3, gap 0.5 s, 12 fights per zone, the default bot
+beach        1 foes  closest blows -  most attacking 1  most engaged 1  blows 9  lost 5%  falls 0/12  time 23 s
+quay         1 foes  closest blows -  most attacking 1  most engaged 1  blows 6  lost 9%  falls 0/12  time 28 s
+market       2 foes  closest blows 1.32 s  most attacking 1  most engaged 2  blows 34  lost 37%  falls 0/12  time 79 s
+stair-head   1 foes  closest blows -  most attacking 1  most engaged 1  blows 9  lost 5%  falls 0/12  time 23 s
+square       2 foes  closest blows 1.27 s  most attacking 1  most engaged 2  blows 39  lost 40%  falls 1/12  time 76 s
+elite        1 foes  closest blows -  most attacking 1  most engaged 1  blows 26  lost 30%  falls 0/12  time 71 s
+cliff        2 foes  closest blows 1.47 s  most attacking 1  most engaged 2  blows 27  lost 45%  falls 0/12  time 82 s
+fort         3 foes  closest blows 0.90 s  most attacking 1  most engaged 3  blows 59  lost 50%  falls 0/12  time 148 s
+dock         2 foes  closest blows 1.32 s  most attacking 1  most engaged 2  blows 34  lost 43%  falls 0/12  time 80 s
+fights of 1: 4  lost 12% of a bar on average  falls 0/48
+fights of 2: 4  lost 41% of a bar on average  falls 1/48
+fights of 3: 1  lost 50% of a bar on average  falls 0/12
+longest run of one move by one foe: 2 (harpReel)
