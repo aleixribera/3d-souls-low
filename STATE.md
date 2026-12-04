@@ -17,7 +17,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Notes 18, 10, movement, mashing met (282, judges 3/3, `docs/combat-feel-2026-12-04.md`).
 - Camera 14-15 (278, 1 of 2; camera-walk 0s): Gull Rock ok; rest BACKLOG.
 - S4 left: notes 11-13, 15; Gull Rock dune, landing (BACKLOG); judges; popup.
-- S4b: Brann re-skin (231, 3/3). Bell Warden monk (290).
+- S4b: Brann: 303 on `wip/pass-303`. Bell Warden monk (290).
   Antlered Hunger redone (288). Big Bertil (261). King's Blade (291, BACKLOG). 9 to go.
 - Bosses judge won: Agathe 297, Ringer 298, Kindling Tree 295, Gemini 300, Ostrey 292, Hollis 293, Oswin 296, Hale+Harrow 299.
 - Speed (277): P1 pass 1/2, check `perf-bench --only tour --gate` (`docs/speed.md`). PR #15 held: main red, Gull
