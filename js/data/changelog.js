@@ -6,6 +6,7 @@
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.292.0', title: 'Cracks, the Brute and the keys', text: 'A boss\'s glowing guard cracks no longer stay behind on the floor when a fight starts over; they live only on his body. In Corvel\'s alley the Brute no longer wakes through the wall: he bursts out of the cooper\'s yard once you can see him, and his cue shows him there. On a keyboard the lessons and tips no longer ask for the mouse: they show the keys, with block and deflect on L.' },
   { version: 'v7.291.0', title: 'A fairer first island', text: 'The Captain\'s crew no longer drop to a few swings, and they don\'t stagger at every hit: mashing attack gets you hurt. The climb from the first fight to the Captain is smooth now. In Story the Captain hits for about a fifth of your health (no blow takes more than a third), has less health, pauses longer between attacks and leaves no fire on the floor. Boss Rush is unchanged.' },
   { version: 'v7.290.0', title: 'Corvel rebuilt, online fix', text: 'Corvel\'s rebuilt harbour town reaches the game, and rejoining a Story run online keeps the flasks you spent.' },
   { version: 'v7.289.0', title: 'Corvel rebuilt', text: 'Corvel is its own town now: shops and awnings on every street, an uneven well square, market stalls and loot in the fights, and a stone quay and pier where Captain Brann waits. A reload after a fight past a checkpoint now matches a death.' },
