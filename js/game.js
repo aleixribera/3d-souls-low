@@ -41,7 +41,10 @@ const Game = {
     const at = entry.alcove ?? (entry.path ? `${entry.path.join('-')}/${entry.z}` : `${entry.x},${entry.y ?? 0},${entry.z}`);
     return `${prefix}${entry.behavior || ''}:${entry.enemy}@${at}`;
   },
+  retiredRigs: [],
+  flushRetired() { for (const r of this.retiredRigs) r.dispose(); this.retiredRigs.length = 0; },
   clearActors(retainPrograms = false) {
+    this.flushRetired();
     const retired = [...this.allies(), ...this.enemies];
     for (const b of retired) {
       if (retainPrograms) scene.remove(b.rig.root, b.rig.shadow);
@@ -97,6 +100,9 @@ const Game = {
     // Keep the old materials alive only until the replacement rigs are prepared: disposing them first evicts
     // their shared WebGL programs and makes retries compile the same shaders again. Nothing survives this load.
     const retired = this.clearActors(true);
+    // A build outside a loading screen's deferred one (js/game-menus.js loadingFirst) cannot wait for the texture
+    // workers: anything still baking for an earlier one (the boot's effect pools) is finished here first.
+    if (typeof TEXLIB !== 'undefined' && !TEXLIB.deferring()) TEXLIB.settle();
     try {
       input.pressed.clear();
       this.hitstop = 0; this.shake = 0; this.complete = false; this.deathTimer = 0; this.restartArm = 0; this.nextTimer = 0;
@@ -118,6 +124,9 @@ const Game = {
       this.enemies = this.makeEnemies();
       if (this.kind === 'bossBattle') this.updateCamera(0, true);
       if (this.kind === 'level') for (const z of this.zones) this.spawnZone(z);
+      // The player's see-through twins (js/player-xray.js) are made now, not at the first drawn frame, so warm-up compiles
+      // their shader: it compiled the first time a wall covered the player (pass 301, a 117-150 ms frame on the laptop).
+      if (typeof playerXray !== 'undefined') playerXray.sync(this);
       visuals.warmUp(this.cam);   // include enemies: prepare their shadows and materials behind the loading screen
     } finally { for (const b of retired) b.rig.dispose(); }
   },
@@ -203,7 +212,9 @@ const Game = {
   respawnEnemies() {
     const beatenBoss = a => !a.alive() && a.isBoss();
     const keep = new Set(this.zones.filter(z => z.gate.open).flatMap(z => z.actors.filter(beatenBoss)));
-    for (const e of this.enemies) if (!keep.has(e)) e.rig.dispose();
+    // The old bodies leave the scene now but are disposed after the next draw (flushRetired), once the new ones hold
+    // their shared shader programs: disposed first, those programs would be deleted and compiled again (a hitch).
+    for (const e of this.enemies) if (!keep.has(e)) { scene.remove(e.rig.root, e.rig.shadow); this.retiredRigs.push(e.rig); }
     this.enemies = [...keep, ...this.makeEnemies()];
     for (const z of this.zones) { const kept = z.actors.filter(a => keep.has(a)); z.actors = []; this.spawnZone(z, kept); }
     arenaKit.reset(world);   // the arena kit's shifts start over with the fight (js/arena-kit.js)
@@ -378,5 +389,6 @@ const Game = {
     hud.update(this, frameDt);
     companions.draw(this);
     visuals.render(this, t, frameDt);
+    if (this.retiredRigs.length) this.flushRetired();
   },
 };

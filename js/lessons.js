@@ -35,6 +35,10 @@ const lessons = (() => {
   function reset(g) {
     plan = owns(g) ? g.level.lessons.map(e => ({ ...e, fired: false })) : [];
     queue = []; card = null; seen = new Set(); waited = {}; gap = 0; calm = 0; fought = new Set(); tries = {};
+    // A level whose cards point at a bonfire has its arrow in the scene from the start, hidden: the loading screen's
+    // warm-up (visuals.warmUp draws a `warmUp` group's meshes) compiles its shader, not the frame its card shows (pass 301:
+    // a 117 ms frame at Gull Rock's first card on the laptop).
+    if (plan.some(e => LESSONS[e.lesson] && LESSONS[e.lesson].arrow)) { makeArrow(); arrow.visible = false; if (!arrow.parent) scene.add(arrow); }
   }
   function learn(id) { if (!learned.has(id)) { learned.add(id); keep(); } }
 
@@ -215,12 +219,7 @@ const lessons = (() => {
     const b = entry && entry.when.near && !(card && card.done > 0) ? world.bonfires.find(b => b.id === entry.when.near) : null;
     if (!arrow) {
       if (!b) return;
-      const A = L().restArrow, mat = new THREE.MeshBasicMaterial({ color: A.color, transparent: true, opacity: 0.9, depthTest: false });
-      const grp = new THREE.Group(), head = new THREE.Mesh(new THREE.ConeGeometry(A.size, A.size * 1.6, 4), mat);
-      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(A.size * 0.35, A.size * 0.35, A.size * 1.4, 6), mat);
-      head.rotation.x = Math.PI; shaft.position.y = A.size * 1.5;
-      grp.add(head, shaft); grp.renderOrder = head.renderOrder = shaft.renderOrder = 10; grp.userData.shared = true;
-      arrow = grp;
+      makeArrow();
     }
     arrow.visible = !!b;
     if (!b) return;
@@ -229,6 +228,15 @@ const lessons = (() => {
     const bob = reducedMotion() ? 0 : Math.sin(t * A.bobSpeed) * A.bob;
     arrow.position.set(b.x, world.floorY(b.x, b.z, b.y) + A.height + bob, b.z);
     arrow.rotation.y = reducedMotion() ? 0 : t * 1.5;
+  }
+  function makeArrow() {
+    if (arrow) return;
+    const A = L().restArrow, mat = new THREE.MeshBasicMaterial({ color: A.color, transparent: true, opacity: 0.9, depthTest: false });
+    const grp = new THREE.Group(), head = new THREE.Mesh(new THREE.ConeGeometry(A.size, A.size * 1.6, 4), mat);
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(A.size * 0.35, A.size * 0.35, A.size * 1.4, 6), mat);
+    head.rotation.x = Math.PI; shaft.position.y = A.size * 1.5;
+    grp.add(head, shaft); grp.renderOrder = head.renderOrder = shaft.renderOrder = 10; grp.userData.shared = true; grp.userData.warmUp = true;
+    arrow = grp;
   }
 
   events.onAny(onEvent);

@@ -331,7 +331,7 @@ class Rig {
   dispose() {
     scene.remove(this.root, this.shadow);
     this.root.traverse(o => { if (o.isMesh && !o.geometry.userData.shared) o.geometry.dispose(); });
-    for (const m of this.mats) m.dispose();
+    for (const m of this.mats) retireMaterial(m);   // js/scene.js: its shader program stays for the next body
     this.shadow.material.dispose(); for (const g of [this.warnGlow, ...Object.values(this.tellGlows || {})]) { g.material.dispose(); if (g.userData.back) g.userData.back.material.dispose(); }
     if (this.glows) for (const g of this.glows) g.mat.dispose();
     if (this.skeleton) this.skeleton.dispose();
