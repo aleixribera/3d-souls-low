@@ -1,6 +1,6 @@
 'use strict';
 // ============================================================================
-// Gemini, Neon High (Boss Rush & Practice): watcher of the glass observatory
+// Gemini, the Lightkeeper (Boss Rush & Practice; pass 300: the Starspire villain, reworked): watcher of the lens
 // ============================================================================
 // The watcher who measured the sky long after the stars went out. Tall, poised and severe behind a porcelain-silver mask
 // and two counter-rotating astrolabe rings. Her twin-crescent Meridian Glaive weaves sharp, deflectable anime combos
@@ -23,7 +23,7 @@
 // 4.71 to her left, 1.57 to her right); `grip: false` frees her left hand for prism commands.
 
 // ---- her figure: built in Blender (tools/blender/vesper.py), one piece per bone ----------------------------------------
-const VESPER_TILE = { silver: 0.35, trim: 0.35, indigo: 0.32, silk: 0.28 };
+const VESPER_TILE = { silver: 0.35, trim: 0.35, indigo: 0.32, silk: 0.28, hair: 0.3 };
 MODEL_DEFS.paleMeridian = {
   extends: 'ironKnight', faction: 'ironbound', budget: 'boss', fit: 1.0, limbSides: 8, rim: 0.6,
   proportions: { shoulderX: 0.36, torsoW: 0.23, torsoD: 0.17, armR: 0.062, legR: 0.084, headR: 0.12, handR: 0.058, footLen: 0.33 },
@@ -31,7 +31,10 @@ MODEL_DEFS.paleMeridian = {
   hidden: ['eclipse'],   // revealed in Phase 2 (Vesper, the Eclipsed)
   materials: {
     silver:  { tex: 'astralSilver', tint: 0xe6eef8, decay: 0.18, rim: 0.7 },
-    trim:    { tex: 'astralSilver', tint: 0xf6f8ff, decay: 0.12, rim: 0.75 },
+    steel:   { tex: 'dentedSteel', tint: 0x4a5270, decay: 0.3, rim: 0.6 },   // (pass 300) dark steel armour: her white face and the gold crown read against it
+    trim:    { tex: 'astralSilver', tint: 0xffd47a, decay: 0.12, rim: 0.75 },   // (pass 300) gold: the crown, the lens, the cuffs
+    hair:    { tex: 'midnightCloth', tint: 0xf4f6ff, decay: 0.1, double: true, rim: 0.6 },
+    light:   { glow: 0xffe6a0 },   // (pass 300) the crown of light's rays
     indigo:  { tex: 'midnightCloth', tint: 0xffffff, decay: 0.2, double: true, rim: 0.45 },
     silk:    { tex: 'midnightCloth', tint: 0xd8e0ff, decay: 0.18, double: true, rim: 0.5 },
     dark:    { tex: 'crackedLeather', tint: 0x262a3a, decay: 0.45 },
@@ -47,17 +50,17 @@ MODEL_DEFS.paleMeridian = {
   },
   body: { torso: null, pelvis: null, arms: null, legs: null, head: null, neck: null, hands: null, feet: null },
   parts: Object.entries({
-    head: ['silver', 'trim', 'crystal', 'indigo', 'eclipse'],
-    chest: ['silver', 'trim', 'trim.1', 'crystal', 'eclipse', 'indigo', 'silk'],
-    haloA: ['silver', 'trim', 'eclipse'],
+    head: ['silver', 'dark', 'hair', 'trim', 'crystal', 'eclipse'],
+    chest: ['steel', 'trim', 'trim.1', 'crystal', 'eclipse', 'indigo', 'silk'],
+    haloA: ['trim', 'light', 'eclipse'],
     haloB: ['trim', 'crystal', 'eclipse'],
-    spin: ['indigo', 'silver', 'trim'],
+    spin: ['indigo', 'steel', 'trim'],
     loinF: ['indigo', 'trim'], loinB: ['indigo', 'trim'],
     capeA: ['indigo'], capeB: ['indigo'], capeC: ['indigo', 'trim'],
-    armL: ['indigo', 'silver'], armR: ['indigo', 'silver'],
-    elbowL: ['silver', 'silver.1', 'trim'], elbowR: ['silver', 'silver.1', 'trim'],
+    armL: ['indigo', 'steel'], armR: ['indigo', 'steel'],
+    elbowL: ['steel', 'silver.1', 'silver.2', 'indigo', 'trim'], elbowR: ['steel', 'silver.1', 'silver.2', 'indigo', 'trim'],
     legL: ['dark'], legR: ['dark'],
-    kneeL: ['silver', 'silver.1', 'trim'], kneeR: ['silver', 'silver.1', 'trim'],
+    kneeL: ['steel', 'silver.1', 'trim'], kneeR: ['steel', 'silver.1', 'trim'],
     weapon: ['dark', 'blade', 'trim', 'crystal', 'eclipse'],
   }).flatMap(([bone, list]) => list.map(s => {
     const slot = s.split('.')[0];
@@ -67,7 +70,7 @@ MODEL_DEFS.paleMeridian = {
   weapon: null,          // the Meridian Glaive is baked on the weapon bone
   grip: { span: [-0.52, 0.62], rest: [-1.18, 0.14, 0.0] },
   weaponRest: -0.95,
-  eyes: { color: 0x90dcff, size: 0.0085, spread: 0.032, at: [0, 0.105, 0.085], halo: 0.32 },
+  eyes: { color: 0xbfeaff, size: 0.015, spread: 0.03, at: [0, 0.116, 0.08], halo: 0.6 },   // (pass 300, judge: the face too small to read) burning eyes in the hollow sockets
   edgeTell: { slot: 'blade', size: 0.5, along: 0.9 },   // (pass 153) her wind-ups glow on the crescent, not as a wash behind her body
   tells: { hand: { bone: 'elbowL', at: [0, -0.34, 0.06], size: 0.7 } },
   halos: [
@@ -184,6 +187,21 @@ MODEL_DEFS.paleMeridian = {
     { windup: eclCoil, strike: eclBurst, follow: eclBurst },
   ] };
 
+  // 12. The Lens Opens (pass 300, her second-phase signature): the glaive raised level overhead in both hands like the
+  // lighthouse lens, head thrown back, risen tall; brought down in a ring of light that sets four prisms round her; then
+  // the glaive laid back across her shoulders and her left hand pointed straight at you, and every prism fires.
+  const lensRaise = { crouch: -0.02, lean: -0.22, legL: [-0.12, 0, 0.1], legR: [0.12, 0, -0.1], chest: [-0.32, 0, 0], neck: [-0.2, 0, 0], head: [-0.4, 0, 0],
+    armR: [-2.85, 0, -0.35], elbowR: [-0.35, 0, 0], haft: [-0.05, 1.57, 0.0], armL: [-2.85, 0, 0.35], elbowL: [-0.35, 0, 0] };
+  const lensSlam = { crouch: 0.42, lean: 0.38, legL: [-0.55, 0, 0.1], legR: [0.45, 0, -0.1], chest: [0.4, 0, 0], neck: [0.15, 0, 0], head: [0.1, 0, 0],
+    armR: [-0.95, 0, -0.45], elbowR: [-0.25, 0, 0], haft: [0.3, 1.57, 0.0], armL: [-0.95, 0, 0.45], elbowL: [-0.25, 0, 0] };
+  const lensPoint = { grip: false, crouch: 0.1, lean: 0.04, legL: [-0.4, 0, 0], legR: [0.32, 0, 0], spin: [0, 0.55, 0], chest: [-0.06, 0.25, 0], head: [-0.04, -0.6, 0],
+    armR: [-2.4, 0, -0.9], elbowR: [-1.6, 0, 0], haft: [0.05, -1.4, 1.57], armL: [-1.5, 0, 0.1], elbowL: [-0.05, 0, 0] };
+  const lensFire = { ...lensPoint, crouch: 0.2, lean: 0.16, chest: [0.1, 0.05, 0], armL: [-1.45, 0, -0.1], elbowL: [-0.05, 0, 0] };
+  ATTACK_POSES.vesperLens = { ease: heavy, lag: { weapon: 0.08 }, hits: [
+    { windup: lensRaise, strike: lensSlam, follow: lensSlam },
+    { windup: lensPoint, strike: lensFire, follow: lensFire },
+  ] };
+
   // 9. Step Through Glass: vertical mirror guard before her mask, blinks through silver dust into a razor two-hit cross-slash.
   const mirrorGuard = { crouch: 0.16, lean: -0.04, legL: [-0.35, 0, 0], legR: [0.38, 0, 0], spin: [0, -0.65, 0], chest: [-0.05, -0.2, 0], head: [0, 0.45, 0],
     armR: [-1.45, 0, -0.15], elbowR: [-0.95, 0, 0], haft: [-1.22, -0.35, 4.71], armL: [-1.35, 0, -0.35], elbowL: [-0.7, 0, 0] };
@@ -255,9 +273,9 @@ MODEL_DEFS.paleMeridian = {
   const PLAIN = { w: 1.6, h: 2.4, d: 1.6, fwd: 0, y: 1.2 };
 
   const VESPER = {
-    id: 'vesper', model: 'paleMeridian', name: 'Gemini, Neon High',
-    description: 'Watcher of the glass observatory who measured the sky long after the stars went out. Her twin-crescent glaive plants floating silver prisms across the arena; when she raises her hand, every prism locks its sightline and fires a piercing lance of light at once. Deflect her blade and counter her to shatter the prisms. Past half her strength the eclipse opens: she steps through silver glass, and the sky cuts in crossfire.',
-    scale: 1.92, bulk: 0.96, radius: 0.72, color: 0x304068, weapon: 'spear', idle: 'sway',
+    id: 'vesper', model: 'paleMeridian', name: 'Gemini, the Lightkeeper',
+    description: 'The Lightkeeper of Starspire, who stole the sky and keeps the stars in her lens. Her twin-crescent glaive plants floating silver prisms across the arena; when she raises her hand, every prism locks its sightline and fires a piercing lance of light at once. Deflect her blade and counter her to shatter the prisms. Past half her strength the eclipse opens: she steps through silver glass, and the sky cuts in crossfire.',
+    scale: 2.1, bulk: 0.96, radius: 0.72, color: 0x304068, weapon: 'spear', idle: 'sway',
     visual: { skin: 0xd0dce8, roughness: 0.45, rim: 0.9 },
     // Tuned to the 1x Boss Rush base pace (measured with tools/rush-curve.cjs against Hollis & the roster).
     hp: 2950, poise: 210, speed: 3.35, turnRate: 3.8, trackRate: 2.2, approach: 0.68, kite: 0.14,
@@ -270,7 +288,7 @@ MODEL_DEFS.paleMeridian = {
         reveal: ['eclipse'], revealBurst: { color: 0xb874ff, count: 36, speed: 6.5 },
         cooldown: [1.05, 2.1], approach: 0.85, kite: 0.06, speed: 3.65, trackRate: 2.5,
         attacks: ['crescentDraw', 'meridianThrust', 'astrolabeWaltz', 'zenithFall', 'prismSeed', 'turnArc', 'needlePunish',
-                  'eclipseOpen', 'mirrorStep', 'eclipseCross', 'lunarTempest'] },
+                  'eclipseOpen', 'mirrorStep', 'eclipseCross', 'lunarTempest', 'lensOpen'] },
     },
     attacks: [
       // ---- meridian (Phase 1) -------------------------------------------------------------------------------------------
@@ -344,6 +362,14 @@ MODEL_DEFS.paleMeridian = {
                { startup: 0.40, active: 0.14, follow: 0.36, step: { from: 0.15, speed: 2.8, side: 0 } },
                { startup: 0.66, active: 0.15, follow: 0.46, damage: 34, box: CHOP, prism: { at: [[2.5, -3.2], [2.5, 3.2]] } }], recovery: 1.95,   // a rising cut: no ground impact
         damage: 22, poise: 40, knock: 6, lunge: 1.2, range: 4.4, box: ARC },
+      // The Lens Opens (pass 300): the glaive raised level overhead (roll the ring of light), four prisms set round her,
+      // then her left hand points at you and every prism fires at once (roll across the lines).
+      { id: 'lensOpen', name: 'The Lens Opens', anim: 'stomp', pose: 'vesperLens', noParry: true, rollOnly: true, tracking: { rate: 2.0, commit: 0.5 }, chance: 0.3,
+        markers: [{ event: 'sound', sound: 'prismLock', at: 'windup', t: 0.45, vel: 0.9, hit: 1 }, { event: 'sound', sound: 'prismLance', at: 'active', t: 0, vel: 0.95, hit: 1 }],
+        hits: [{ startup: 1.4, active: 0.4, follow: 0.4, box: RING(0.6, 6.5, 1.2, 0.4),
+                 prism: { at: [[3.6, 3.6], [3.6, -3.6], [-3.6, 3.6], [-3.6, -3.6]] }, impact: { ring: 3.6, crack: 1.4, dust: 14, shake: 0.14 } },
+               { startup: 1.25, active: 0.15, follow: 0.5, tell: 'hand', prismFire: { lock: 0.45, len: 24, keep: false }, box: PLAIN }], recovery: 2.1,
+        damage: 28, poise: 50, knock: 8, lunge: 0, range: 7.0, box: RING(0.6, 6.5, 1.2, 0.4) },
     ],
   };
   ENEMY_DEFS.push(VESPER); ENEMY_BY_ID[VESPER.id] = VESPER;
