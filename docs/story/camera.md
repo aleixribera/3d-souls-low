@@ -40,7 +40,14 @@ Its height was clamped to the floor under it after smoothing, so stair edges and
 | worst camera snap in one step (m/step change of speed) | 4.9 (into the hat) | 0.93 |
 | steps over the jump bar (0.06 m/step) off stairs / on stairs | 30 / 23 | 34 / 15 |
 
-Corvel (118 s walk, after) still has steps with the player hidden or the view cut. These come from **drawn house
+| Corvel (118 s walk) | before | after (pass 278) |
+|---|---|---|
+| steps with the player hidden behind a wall | 677 | 106 |
+| steps with the near plane cutting a wall | 85 | 59 |
+| camera snaps: p99 / worst (m/step) | 0.79 / 5.9 | 0.06 / 1.0 |
+| steps over the jump bar off stairs / on stairs | 141 / 36 | 63 / 14 |
+
+Corvel still has steps with the player hidden or the view cut. These come from **drawn house
 geometry that sticks out past the houses' collision boxes**: merged house-front meshes, balconies and trim at the
 market steps (79, 22-31), the church square (77, 12, 92) and the harbour stair (144, 7, 27). The camera can't
 avoid what it doesn't know is there. That is the first thing for the next pass (BACKLOG). The remaining small
