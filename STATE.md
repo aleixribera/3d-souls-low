@@ -5,9 +5,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 ## Now
 - Pass 294 (Bosses): Aldric on `wip/pass-294` (CI red).
 - Story track: S1-S3, S7 met; S4 under way (Gull Rock, then Corvel).
-- S4 done: island, wharf, `why`s (234); floors burn (237); Brann (243); the pirate (246-259); crew (248); Rat's sling;
-  curve (256); entrance, ambush, sail (252); full play (262); darker (263, 276, 284: HUD plates, torch tell; `brightness-check`);
-  foes harder, 4 heals (266, v7.283.0)
+- S4 done: island, wharf, Brann, the pirate, crew, curve, ambush, full play, darker, foes harder (234-266; git log).
 - Corvel pass 2 (270, v7.289.0): shops, well square, stalls, quay+pier; judges met; rest: BACKLOG.
 - Aleix's notes (`docs/story/aleix-play-2026-12-04.md`): 1-6 met (272, v7.291.0; story-curve `CLIMB=1`);
   9, 16, 19 met (274, v7.292.0); 7-8 met (273, v7.293.0: turns, Tab round the screen, edge marks; judges 3/3);
@@ -16,7 +14,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Notes 12-13 part (283): no gates, ways lit, scenes glide back to the goal's glow, ship scene after each boss
   (`tests/way-finding.cjs`); open: reader 7/13, the squares (`docs/story/way-finding.md`).
 - Notes 18, 10, movement, mashing met (282, judges 3/3, `docs/combat-feel-2026-12-04.md`).
-- Camera 14-15 (278, 1 of 2; camera-walk 0s): Gull Rock ok; rest BACKLOG.
+- Camera 14-15 (278 met Gull Rock; 304 held on `wip/pass-304` at the cap, unverified: drawn-house camera boxes,
+  3 stairs 7 m, lock glide; Corvel before 194 hidden / 44 cut; next steps in its commit message).
 - S4 left: notes 11-13, 15; Gull Rock dune, landing (BACKLOG); judges; popup.
 - S4b: Brann: 303 on `wip/pass-303`. Bell Warden monk (290).
   Antlered Hunger redone (288). Big Bertil (261). King's Blade (291, BACKLOG). 9 to go.
