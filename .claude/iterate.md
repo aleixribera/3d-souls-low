@@ -58,7 +58,6 @@ Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the
 
 ## Judges (the skill's `judge.md`; PLAN "Nothing waits on Aleix")
 
-- What Aleix finds when he plays is step 2's bug and outranks the plan. A taste pick ships with a `Call:` line.
 - A step's three judges run on `node tools/judge-round.cjs`: `start` freezes the bar, `prompt` gives the words (in
   play only), `tally` writes the verdict line (2 of 3, a BLOCKING gap fails), `recheck` the gaps; a changed bar
   `--new-bar` with a `Call:` line (why: votes flipped on the same gaps, coach 245).
@@ -75,9 +74,7 @@ Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the
   tools/browser-lock.cjs run <n> -- node tools/corvel-play.cjs desktop --fight=<zone>`): the game and the script's clock go 8x with
   no dropped step (Corvel whole: 12.3 min at 1x, 1.3 at 8x, all ok). The once-per-item run a judge sees and any
   frame-rate reading stay at 1x.
-- At an item's end, one message starts everything slow together, each once: the diff review (its prompt carries
-  `git diff -W origin/main...HEAD`, so it reads little else), the judges or reader, and the 1x play in the background
-  (why: 17 diff reviews took 4 min each with 15-51 reads, alone after the judges, coach 249).
+- At an item's end the diff review gets `git diff -W origin/main...HEAD`, and the 1x play runs in the background beside it and the judges or reader.
 - Browser: two slots across all passes (`node tools/browser-lock.cjs`), `run` per command. `take` only around a script that needs several browsers in a row, never
   across thinking (why: 13 takes held a slot 135 min, median 3.9, while passes waited 75 min for one, coach 249).
 
