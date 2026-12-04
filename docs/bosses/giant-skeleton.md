@@ -1,5 +1,15 @@
 # Big Bertil, the Gaoler of Hook Rock (was the Giant Skeleton)
 
+**Pass 289 (the boss rework, Aleix 2026-12-04: "make them scary like the old elden ring bosses"):** the same gaoler, key
+and cage, rebuilt as a hunched prison giant (`tools/blender/giant.py`): a ragged navy greatcoat, the shoulders a hump of
+coat and leather mantle above his head, the head sunk forward in a dented, rusted bucket helm with eye slits and a child's
+smile painted across it in whitewash, a tiny gaoler's cap perched on top. His own manacles on his pallid forearms, a
+padlock buckle, a ring of keys and an iron lantern at his hips, a shackle and chain on one ankle; the key rusted, its bow
+spiked, its bit toothed like a jaw; the cage a rusted gibbet, one prisoner's arm out through a torn bar. Lit (phase two),
+his eye slits, badge and lantern burn lamp-yellow. A new move of his own, **Through the Keyhole**: the key drawn back low
+and aimed down its shaft, held while he creeps on, then driven straight through (parry it, or roll late). The final
+sheet and a fight clip: `docs/bosses/giant-final.jpg`, `docs/bosses/giant-final.mp4`.
+
 **Pass 261 (PLAN S4b):** the world card's gentle giant gaoler (`docs/story/world/03-bertil.png`, STORY.md 3), a new model
 (`tools/blender/giant.py`: navy cap, sky-blue tunic, a giant key in his right fist, his prisoners in a birdcage on his
 open left palm, 5 m) and his attacks re-skinned for Hook Rock, the whitewashed prison island (`js/data/boss-fx.js`
@@ -19,6 +29,7 @@ open left palm, 5 m) and his attacks re-skinned for Hook Rock, the whitewashed p
 | The Reaching Hand | The Big Catch |
 | The Bonewheel | Turnkey |
 | Pit Stomps | Lockstep |
+| (new, pass 289) | Through the Keyhole |
 
 
 The third boss through the system (`system.md`; PLAN item 6, the roster in the order players meet them). Data:
@@ -76,6 +87,7 @@ bones are.
 | The Reaching Hand (gathered) | crouched on his haunches, the claw stretched back | roll | keeping your distance |
 | The Bonewheel (gathered) | the club straight out to his right, coiled left | parry the first turn, or roll both | standing close |
 | Pit Stomps (gathered) | hunched, a foot lifted, marching | roll, or jump | backing off in a line |
+| Through the Keyhole (pass 289) | his right side turned away, the key drawn back low at his hip and aimed down its shaft; held, creeping | parry, or roll late | rolling early |
 
 Strings, every one broken by a counter (PLAN item 3): **the Bonewheel** (a parry on its first turn stops the second); **Club and Claw** (backhand, claw, then the club high and down);
 **Claw and Taking** (the rake, then the open hand back along the floor: the one string whose second blow must not be

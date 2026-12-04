@@ -48,7 +48,7 @@ const BOSS_FX = {
   // Big Bertil (pass 261, Hook Rock): the yard's whitewashed flagstones break into lime dust and chips under his key and
   // boots, and his key swings and cage swipes knock lime off where they land; lit, the lighthouse lamp's yellow.
   giant: { element: 'gaol', aura: 0xdce8ff, trail: { edge: 0.3, life: 0.18, smear: 0.35 }, phases: { gathered: 'lamp' }, attacks: {
-    sweep: { burst: 0.9 }, giantClaw: { burst: 0.8 }, giantWheel: { burst: 0.9 }, stomp: { impact: 'lime', windup: 'gather' },
+    sweep: { burst: 0.9 }, giantClaw: { burst: 0.8 }, giantWheel: { burst: 0.9 }, giantKeyhole: { burst: 1.0 }, stomp: { impact: 'lime', windup: 'gather' },
     giantSlam: { impact: 'lime', windup: 'gather' }, giantClubClaw: { impact: 'lime' }, giantGathering: { impact: 'lime', windup: 'gather' },
     giantPitStomps: { impact: 'lime' }, giantReach: { impact: 'lime', windup: 'gather' } } },
   // Captain Brann (pass 231, PLAN S4b): Corvel's harbour while his bill is cold (the anchor and the keel throw the sea up

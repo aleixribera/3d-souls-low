@@ -372,6 +372,52 @@
     "y": 1.1
    }
   },
+  "giantKeyhole": {
+   "id": "giantKeyhole",
+   "anim": "thrust",
+   "pose": "giantKeyhole",
+   "tracking": {
+    "rate": 1.6,
+    "commit": 0.75
+   },
+   "markers": [
+    {
+     "event": "glint",
+     "parry": true
+    }
+   ],
+   "chance": 0.5,
+   "hits": [
+    {
+     "startup": 1.55,
+     "active": 0.14,
+     "follow": 0.5,
+     "hold": {
+      "at": 0.7,
+      "time": [
+       0.35,
+       0.9
+      ],
+      "chance": 0.6,
+      "creep": 0.3
+     }
+    }
+   ],
+   "recovery": 1.4,
+   "damage": 34,
+   "heavy": true,
+   "poise": 70,
+   "knock": 9,
+   "lunge": 2.2,
+   "range": 5,
+   "box": {
+    "w": 1.8,
+    "h": 2,
+    "d": 5.4,
+    "fwd": 3,
+    "y": 1.4
+   }
+  },
   "giantTakingPunish": {
    "id": "giantTakingPunish",
    "anim": "thrust",
@@ -645,6 +691,7 @@
   "scale": 2.3,
   "bulk": 1,
   "radius": 0.95,
+  "bodyRadius": 1.4,
   "color": 12170144,
   "weapon": "club",
   "idle": "sway",
@@ -683,6 +730,7 @@
      "giantTaking",
      "giantClubClaw",
      "giantClawTaking",
+     "giantKeyhole",
      "giantTakingPunish"
     ]
    },
@@ -708,10 +756,10 @@
      "giantReach",
      "giantWheel",
      "giantPitStomps",
+     "giantKeyhole",
      "giantTakingPunish"
     ]
    }
-  },
-  "bodyRadius": 1.4
+  }
  }
 }
