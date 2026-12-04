@@ -6,6 +6,19 @@ metal, the tell on the bell's lip, soft joints, a smear on his swings), all by d
 a second cold string, and in-between keys on seven attacks. Pass 125: the `edges-1` judge (rounds 7 and 8), one fix
 (his weight sinks after the blow lands). Pass 132: every follow-through carries the body on past the strike (`tools/body-check.cjs`, none flagged). Pass 239: his bell comes down on the stones and rests there (`weaponFloor`; `node tools/weapon-probe.cjs bellWarden` measures it: the Upswing's scoop had sunk it about 1.9 m). Awaiting Aleix.
 
+## Pass 290: the Hushfall bronze monk (the boss rework)
+
+Aleix, 2026-12-04: "make them scary like the old elden ring bosses", "I like the new ideas and styles". The world card's
+monk (STORY.md 4: a bronze monk, 3.8 m, the bell in a frame on his back) built with the old bronze warden's craft
+(`tools/blender/bellwarden.py`, one rigid piece per bone, so every key pose, grip and hitbox holds). A temple statue cast
+in verdigris bronze that walks: a small bald head sunk in a hump of shoulders, hollow sockets with cold lights, lips
+stapled shut (his vow), a crack down his face; a saffron kasaya over his left shoulder, the right arm bare and roped, a
+mala of dark beads; the great bell in a timber frame on his back above his head, wrapped silent and hung with prayer
+strips; a temple striker (a log on a roped haft, its face capped in bright bronze: his reach and his tell). Hunched, the
+head thrust forward. Woken, the wraps fall (`muffle`) and the cracks in his face, bell and striker light (`toll`).
+The Answering Toll's tell is now the striker reached up behind his head against his own bell. The moves, timings and Rush
+numbers are unchanged. Final sheet: `docs/bosses/bell-warden-final.jpg`; a fight: `docs/bosses/bell-warden-final.mp4`.
+
 ## Idea
 
 The tower's bellkeeper, chained into bronze cast like the Bell of Waking he keeps, set by the king on the Seven's

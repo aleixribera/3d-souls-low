@@ -31,9 +31,7 @@ which R5a and R5 replace).
 - Open (pass 259, the young pirate): the blade a thin dark stroke against the floor in the backhand's wind-up.
 
 ## S4b (boss models)
-- Cut (pass 239): the Bell Warden as the Hushfall monk (look 0/3, weapon 1/3, island 0/3) on `wip/pass-239`. Try: a
-  monk built for the camera (neck, shoulders, a flaring hem), the yoke smaller and lower, effects at the striker's
-  head, a shush pose.
+- Bell Warden (pass 290, the Hushfall bronze monk shipped; judge picked it over the old warden 6/10 but 4/10 against Elden Ring): hunch him harder and bigger at the game camera, a face that reads from 8 m (bigger socket glow, a fanged or skull-like mask), wear and grime on robe and striker; the robe reads maroon/olive in the tower light.
 - Open: King's Blade (269) red parry tell read as fire, rime whitens him; Bertil (261) key teeth rounded, long left
   arm; Hunger (257) forelegs apelike head-on, steep back.
 

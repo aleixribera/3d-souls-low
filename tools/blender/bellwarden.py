@@ -1,70 +1,35 @@
-# The Bell Warden, the king's guard over the Bell of Waking (STORY.md: a bellkeeper chained in bronze, set at the top of
-# the Seven's watchtower). One rigid mesh per game bone (js/rig.js skeleton at scale 1, MODEL_DEFS.bellWarden), named
-# bell:<bone>__<material slot>[.n], so every key pose, the walk, the cloth swing and the death drive it. The game scales
-# him 1.9x (bulk 1.25). Rest pose: upright, arms hanging (the model's posture leans him and bends the elbows in the game).
-# Game axes (x = the figure's left, y up, z forward), written to Blender through G().
+# The Bell Warden of Hushfall (STORY.md 4): the bronze monk. A temple statue of a monk, cast hollow in bronze, that walks:
+# he keeps the monastery's one great bell, wrapped silent in a timber frame on his back, and cannot stand noise. Pass 290
+# (the boss rework, Aleix 2026-12-04: "scary like the old elden ring bosses", "I like the new ideas"): the world card's
+# monk (saffron robe, the bell in a frame on his back, a striker in his fist) built with the old bronze warden's craft.
+# One rigid mesh per game bone (js/rig.js skeleton at scale 1, MODEL_DEFS.bellWarden), named bell:<bone>__<slot>[.n]; the
+# game scales him 1.9x (3.8 m to his crown, the frame's beam near 4.7 m). Rest pose: upright, arms hanging (the model's
+# posture hunches him and bends the elbows in the game). Game axes (x = the figure's left, y up, z forward), via G().
 # Bones at rest: spin (0, .95, 0), chest (0, 1.0, 0), neck (0, 1.62, 0), head (0, 1.69, 0); arms at x +-.37, y 1.55,
-# elbows y 1.25, wrists y .95 (the bell maul's haft runs along z through the right fist; the kit builds it); hips x +-.15,
-# y .90, knees .45. Cloth bones: loinF (0, .93, .2), loinB (0, .93, -.2).
-# The look (the MODEL_DEFS brief): a verdigris bronze colossus cast like the bell he keeps. A bell for a helm, its crown
-# loop and casting ribs on top, an inscription band, a heavy sound-bow lip over the shoulders and a barred gaol window
-# where a face would be, dark inside, two cold lights behind the bars. A fluted cuirass cast in the same bronze, two iron
-# chains crossed over it and locked at the breast. Small bells for pauldrons, mouths down over the arms. A bell for a
-# skirt, ribbed and flaring to a lip at the knee, linen strips hanging over it front and back, a handbell at the belt.
-# Bronze vambraces and greaves; iron gauntlets closed in fists, shackles at the wrists and ankles with broken chain
-# hanging from them. Boss budget: 14,000 triangles with the bell maul.
-# Pass 68: his own weapon, baked on the `weapon` bone (below) in place of the kit's: a cast bell on an iron-banded haft,
-# held in both hands (MODEL_DEFS `grip`), chained shut while he keeps it silent (`muffle`), its crack lit once it wakes
-# (`toll`, hidden until the second phase reveals it).
-import sys, math, random
-sys.path.insert(0, r"C:/Users/Aleix/Documents/CLAUDE/3d-souls-low/tools/blender")
+# elbows y 1.25, wrists y .95; hips x +-.15, y .90, knees .45. Cloth bones: loinF (0, .93, .2), loinB (0, .93, -.2).
+# The look: verdigris bronze skin (a statue's), a small bald head sunk between a hump of shoulders, a long brow, hollow
+# sockets with two cold lights, the lips stapled shut with iron (his vow); a crack down his face that lights when he
+# wakes. A saffron kasaya over his left shoulder, his right arm bare and roped; a mala of big dark beads; a rope belt; the
+# robe's long panels to his shins, torn. On his back two posts and a beam, the great bell hung under it above his head,
+# wrapped in cloth and rope (`muffle`, gone when he wakes) and hung with paper prayer strips; its crack lights (`toll`).
+# His weapon (the weapon bone): a temple striker, a log on a roped haft, iron-shod, its face capped in bright bronze (the
+# `bell` slot: his reach and the wind-up tell), wrapped silent until he wakes. Same reach as the old bell maul (haft along
+# +z through the right fist, head from z .95 to 1.5), so every grip, hitbox and key pose holds.
+#   blender -b --factory-startup -P tools/blender/run_asset.py -- bellwarden --export
+import math, random
 import importlib, snow_lib, figure_lib; importlib.reload(snow_lib); importlib.reload(figure_lib)
 from snow_lib import G, blob
 from figure_lib import *
 import bpy, bmesh
 from mathutils import Vector
 
-begin({'wood': (0.25, 0.2, 0.16), 'muffle': (0.2, 0.2, 0.21), 'toll': (0.7, 1.0, 0.82), 'bronze': (0.3, 0.42, 0.36), 'trim': (0.62, 0.52, 0.28), 'iron': (0.22, 0.23, 0.25), 'mail': (0.3, 0.32, 0.31),
-       'leather': (0.22, 0.24, 0.22), 'cloth': (0.62, 0.6, 0.52), 'void': (0.02, 0.02, 0.02)}, prefix='bell:')
+begin({'skin': (0.3, 0.42, 0.36), 'robe': (0.86, 0.36, 0.05), 'dark': (0.12, 0.09, 0.1), 'rope': (0.76, 0.66, 0.44),
+       'wood': (0.3, 0.18, 0.1), 'bronze': (0.78, 0.58, 0.22), 'bell': (0.8, 0.62, 0.25), 'muffle': (0.86, 0.8, 0.68),
+       'paper': (0.92, 0.9, 0.8), 'beads': (0.36, 0.08, 0.06), 'iron': (0.22, 0.23, 0.25), 'void': (0.02, 0.02, 0.02),
+       'toll': (0.7, 1.0, 0.82)}, prefix='bell:')
 
 SX, EL, WR = .37, 1.25, .95
-
-def lerp_rows(rows, y):
-    """rows: (y, *values) top to bottom; the values linearly interpolated at height y."""
-    if y >= rows[0][0]: return rows[0][1:]
-    for r0, r1 in zip(rows, rows[1:]):
-        if r1[0] <= y <= r0[0]:
-            f = (y - r0[0]) / (r1[0] - r0[0]); return tuple(a + (b - a) * f for a, b in zip(r0[1:], r1[1:]))
-    return rows[-1][1:]
-
-def loop(bm, pts, wire, sides=4):
-    """A closed tube through game points (a chain link, a ring)."""
-    pts = [Vector(p) for p in pts]; n = len(pts); rings = []
-    for i, p in enumerate(pts):
-        t = (pts[(i + 1) % n] - pts[i - 1]).normalized()
-        a = t.cross(Vector((0, 1, 0)) if abs(t.y) < .9 else Vector((1, 0, 0))).normalized(); b = t.cross(a)
-        rings.append([bm.verts.new(G(*(p + (a * math.cos(k / sides * math.tau) + b * math.sin(k / sides * math.tau)) * wire))) for k in range(sides)])
-    for i in range(n):
-        r0, r1 = rings[i], rings[(i + 1) % n]
-        for k in range(sides): bm.faces.new((r0[k], r0[(k + 1) % sides], r1[(k + 1) % sides], r1[k]))
-
-def link(bm, c, t, nrm, L=.046, W=.028, wire=.008, seg=8):
-    """One oval chain link centred at c, long along t, lying in the plane normal to nrm."""
-    c, t = Vector(c), Vector(t).normalized(); b = t.cross(Vector(nrm)).normalized()
-    loop(bm, [c + t * math.cos(k / seg * math.tau) * L / 2 + b * math.sin(k / seg * math.tau) * W / 2 for k in range(seg)], wire)
-
-def chain(bm, at, n, normal, **kw):
-    """n links along at(t), t 0..1; each link turned a quarter from the last, as a real chain hangs."""
-    for i in range(n):
-        t = (i + .5) / n; p = Vector(at(t)); d = Vector(at(min(1, t + .01))) - Vector(at(max(0, t - .01)))
-        nr = Vector(normal(p)).normalized()
-        if i % 2: nr = d.normalized().cross(nr)
-        link(bm, p, d, nr, **kw)
-
-def hanging(bm, top, n, sway=(0, 0, 0), **kw):
-    """A broken length of n links hanging straight down from `top`, drifting by `sway` at its end."""
-    top, sway = Vector(top), Vector(sway); step = kw.get('L', .046) * .78
-    chain(bm, lambda t: top + Vector((0, -step * n * t, 0)) + sway * t * t, n, lambda p: (0, 0, 1), **kw)
+rnd = random.Random(290)
 
 def lathe(bm, top, axis, prof, sides=16, cap_top=True):
     """A turned shape (a bell) from `top` along `axis`: prof is (distance, radius) from the crown to the mouth."""
@@ -76,224 +41,236 @@ def lathe(bm, top, axis, prof, sides=16, cap_top=True):
     if cap_top: bm.faces.new(list(reversed(rings[0])))
     return rings
 
-# ---- head: a cast bell, its crown loop and ribs, a band, the sound-bow lip, a barred window with lights inside ---------------
-HELM = [(2.13, .02), (2.12, .07), (2.1, .112), (2.065, .142), (2.02, .158), (1.96, .164), (1.89, .168), (1.82, .178),
-        (1.76, .196), (1.71, .222), (1.67, .258), (1.645, .288), (1.63, .298)]
-HZ = -.01
-def hr(y): return lerp_rows(HELM, y)[0]
-WTOP, WBOT, WA = 1.81, 1.7, 2 * math.tau / 20     # the window: between these heights, two of twenty sides each way
-def helm(bm):
-    rows = lambda ys: [(y, 0, HZ, hr(y), hr(y) * 1.02) for y in ys]
-    loft(bm, rows([y for y, _ in HELM if y > WTOP] + [WTOP]), 20, cap=False)
-    loft(bm, rows([WTOP, 1.755, WBOT]), 16, cap=False, a0=WA, a1=math.tau - WA)
-    loft(bm, rows([WBOT] + [y for y, _ in HELM if y < WBOT]), 20, cap=False)
-hard('head__bronze', helm, thick=.018, outward=(0, 1.86, HZ))
-def recess(bm):   # the dark inside, set back behind the window
-    loft(bm, [(y, 0, HZ, hr(y) - .05, (hr(y) - .05) * 1.02) for y in (WTOP + .025, 1.755, WBOT - .02)], 8, cap=False, a0=-WA - .25, a1=WA + .25)
-hard('head__void', recess, outward=(0, 1.755, HZ - .3))
-def helm_at(a, y, lift=.0):
-    r = hr(y) + lift; return (math.sin(a) * r, y, HZ + math.cos(a) * r * 1.02)
-def fittings(bm):
-    for a in (-.42, -.21, 0, .21, .42):   # the window's bars, and one across them
-        tube(bm, [helm_at(a, WTOP + .006, .004), helm_at(a, 1.755, .006), helm_at(a, WBOT - .006, .004)], [.011, .011, .011], 5)
-    tube(bm, [helm_at(a, 1.76, .012) for a in (-.66, -.33, 0, .33, .66)], [.009] * 5, 4)
-    for y0, y1, lift in ((1.662, 1.627, .012), (1.965, 1.935, .008)):   # the sound-bow's lip, the inscription band
-        loft(bm, [(y0, 0, HZ, hr(y0) + lift, (hr(y0) + lift) * 1.02), (y1, 0, HZ, hr(y1) + lift + .004, (hr(y1) + lift + .004) * 1.02)], 20, cap=False)
-    for k in range(4):   # casting ribs over the crown
-        a = math.pi / 4 + k * math.pi / 2
-        tube(bm, [helm_at(a, y, .003) for y in (2.09, 2.05, 2.0, 1.965)], [.008, .01, .011, .011], 4)
-    loop(bm, [(0, 2.168 + .042 * math.cos(k / 10 * math.tau), HZ + .042 * math.sin(k / 10 * math.tau)) for k in range(10)], .014, 5)
-    blob(bm, (0, 2.122, HZ), .032, (1.1, .55, 1.1), 1)
-hard('head__trim', fittings, outward=(0, 1.86, HZ))
+def strip_sheet(bm, top, w, L, dirn=(0, -1, 0), side=(1, 0, 0), sway=(0, 0, 0), rows=4):
+    """A hanging strip (paper, a cloth tail): top centre, width w, length L, drifting by sway at its end."""
+    top, d, s, sw = Vector(top), Vector(dirn), Vector(side), Vector(sway)
+    sheet(bm, 1, rows, lambda u, v: top + s * (u - .5) * w + d * L * v + sw * v * v, ragged=.02, seed=rnd.randint(0, 99))
 
-# ---- neck: an iron collar under the bell's lip --------------------------------------------------------------------------------
-hard('neck__iron', lambda bm: loft(bm, [(1.7, 0, -.01, .125, .12), (1.62, 0, -.005, .14, .13), (1.57, 0, 0, .16, .14)], 10, cap=False),
-     outward=(0, 1.64, 0))
+# ==== HEAD: a small bald bronze skull sunk forward, a long brow, hollow sockets, lips stapled shut ===========================
+HC = Vector((0, 1.83, .03))
+def skull(bm):
+    blob(bm, HC, .118, (.92, 1.08, 1.0), 2)                           # the cranium, tall
+    blob(bm, HC + Vector((0, -.07, .045)), .085, (.95, .9, .9), 2)     # cheeks and jaw, heavy
+    blob(bm, HC + Vector((0, -.135, .07)), .05, (1.1, .7, .8), 2)      # the chin, jutting
+    blob(bm, HC + Vector((0, .02, .1)), .05, (1.9, .42, .55), 2)       # the brow ridge, a shelf over the eyes
+    blob(bm, HC + Vector((0, -.04, .125)), .026, (.7, 1.3, .9), 2)     # the nose, broad and flat
+    for s in (-1, 1):
+        blob(bm, HC + Vector((s * .112, -.02, -.005)), .03, (.45, 1.9, .9), 1)   # the long earlobes of a temple statue
+        blob(bm, HC + Vector((s * .055, -.07, .09)), .03, (1, .8, .8), 1)        # the cheekbones
+def sockets(v):   # carve the sockets: pull the surface in under the brow
+    d = 0.0
+    for s in (-1, 1):
+        q = Vector((v.x - s * .045, v.y - (HC.y - .005), v.z - (HC.z + .12)))
+        d = min(d, -.03 * max(0, 1 - q.length / .045))
+    return d
+soft('head__skin', skull, 1500, voxel=.006, after=sockets)
+def eye_void(bm):
+    for s in (-1, 1): blob(bm, HC + Vector((s * .045, -.008, .098)), .026, (1.25, .8, .5), 1)
+hard('head__void', eye_void)
+def staples(bm):   # the vow: iron staples across the sealed mouth, and a ring through the brow
+    for i in range(5):
+        x = (i - 2) * .019; y = HC.y - .085; z = HC.z + .118 - abs(x) * .6
+        tube(bm, [(x, y + .022, z - .008), (x, y + .025, z + .006), (x, y - .025, z + .006), (x, y - .022, z - .008)], [.0045] * 4, 4)
+    tube(bm, [(-.045, HC.y - .085, HC.z + .1), (0, HC.y - .087, HC.z + .122), (.045, HC.y - .085, HC.z + .1)], [.006] * 3, 4)   # the bar
+hard('head__iron', staples)
+def face_crack(bm):   # from the crown down through the left eye to the jaw, lit when he wakes
+    pts = [HC + Vector(p) for p in ((.01, .13, .04), (.025, .09, .1), (.04, .04, .123), (.05, -.01, .124), (.04, -.06, .118), (.05, -.11, .1))]
+    tube(bm, pts, [.004, .006, .007, .006, .005, .003], 4)
+hard('head__toll', face_crack)
 
-# ---- chest: a fluted cuirass in bell bronze, a neck ring, raised borders and rivets; two chains crossed and locked ---------------
-CUIRASS = [(1.67, -.02, .15, .12), (1.63, -.01, .27, .19), (1.56, 0, .315, .215), (1.46, .01, .325, .225),
-           (1.34, .015, .295, .215), (1.22, .01, .25, .19), (1.1, 0, .225, .172)]
-def flute(a, y): return .022 * math.cos(a * 12) * max(0, min(1, (1.64 - y) / .06))
-hard('chest__bronze', lambda bm: loft(bm, [(y, 0, cz, rx, rz) for y, cz, rx, rz in CUIRASS], 48, cap=True, push=flute))
-def chest_at(x, y, lift=.0):   # a point on the cuirass at (x, y), lifted off its surface
-    cz, rx, rz = lerp_rows(CUIRASS, y); f = max(0.0, 1 - (x / rx) ** 2)
-    return Vector((x, y, cz + rz * math.sqrt(f) * 1.0 + .022 + lift))
-def chest_normal(p):
-    cz, rx, rz = lerp_rows(CUIRASS, p.y); return Vector((p.x / rx ** 2, 0, (p.z - cz) / rz ** 2))
-def borders(bm):
-    for y0, y1, r in ((1.66, 1.635, .006), (1.12, 1.095, .008)):   # rims at the neck and the waist
-        loft(bm, [(y, 0, cz, rx * (1.05 + r), rz * (1.06 + r)) for y in (y0, y1) for cz, rx, rz in [lerp_rows(CUIRASS, y)]], 24, cap=False)
-    for s in (-1, 1):   # raised V borders down the breast, rivets inside them
-        tube(bm, [chest_at(s * x, y, .004) for x, y in ((.25, 1.58), (.2, 1.47), (.11, 1.37), (0, 1.33))], [.009] * 4, 4)
-        for y in (1.49, 1.41): stud(bm, chest_at(s * .13, y, .006), .011)
-hard('chest__trim', borders, outward=(0, 1.38, .0))
-def chains(bm):
-    for s in (1, -1):   # from each shoulder down across the breast to the far side of the waist
-        p0, p1 = (s * .26, 1.58), (-s * .22, 1.13)
-        def at(t, p0=p0, p1=p1):
-            x = p0[0] + (p1[0] - p0[0]) * t; y = p0[1] + (p1[1] - p0[1]) * t - .035 * math.sin(math.pi * t)
-            return chest_at(x, y, .016)
-        chain(bm, at, 13, chest_normal)
-    c = chest_at(0, 1.32, .045)   # the lock where they cross: a heavy iron padlock, its shackle through both
-    blob(bm, c - Vector((0, .045, 0)), .05, (1.0, .9, .45), 1)
-    tube(bm, [c + Vector((x, y, 0)) for x, y in ((-.03, -.02), (-.032, .03), (0, .05), (.032, .03), (.03, -.02))], [.011] * 5, 5)
-hard('chest__iron', chains)
+# ==== NECK: a bull neck =====================================================================================================
+soft('neck__skin', lambda bm: (blob(bm, (0, 1.66, .0), .12, (1.15, 1.0, 1.0), 2), blob(bm, (0, 1.72, .02), .095, (1, 1, 1), 2)), 300, voxel=.01)
 
-# ---- spin: a belt, and a bell for a skirt, ribbed and flaring to a heavy lip at the knee; a handbell at the belt ------------------
-SKIRT = [(1.08, .228, .178), (1.0, .236, .184), (.9, .25, .195), (.8, .275, .214), (.7, .315, .245), (.62, .36, .28),
-         (.56, .405, .315), (.52, .43, .335), (.5, .438, .34)]
-def rib(a, y): return .016 * math.cos(a * 12)
-hard('spin__bronze', lambda bm: loft(bm, [(y, 0, 0, rx, rz) for y, rx, rz in SKIRT], 48, cap=False, push=rib), thick=.02, outward=(0, .8, 0))
-def skirt_trim(bm):
-    for y0, y1, lift in ((1.09, 1.06, .02), (.64, .61, .022), (.545, .495, .03)):
-        loft(bm, [(y, 0, 0, rx + lift, rz + lift) for y in (y0, y1) for rx, rz in [lerp_rows(SKIRT, y)]], 32, cap=False)
-hard('spin__trim', skirt_trim, outward=(0, .8, 0))
-hard('spin__leather', lambda bm: loft(bm, [(1.14, 0, .0, .235, .184), (1.085, 0, .0, .24, .19)], 16, cap=False), outward=(0, 1.1, 0))
-def belt_iron(bm):
-    blob(bm, (0, 1.112, .2), .036, (1.15, .95, .35), 1)    # the buckle
-    blob(bm, (.085, 1.112, .19), .015, (1, 1, .6), 1)
-    # the handbell at the right hip, hung from the belt on a short strap ring
-    loop(bm, [(-.235 + .02 * math.cos(k / 8 * math.tau), 1.075 + .02 * math.sin(k / 8 * math.tau), .1) for k in range(8)], .006, 4)
-hard('spin__iron', belt_iron)
-def handbell(bm):
-    rings = lathe(bm, (-.24, 1.05, .1), (0, -1, -.1), [(0, .012), (.02, .036), (.05, .044), (.085, .052), (.1, .066), (.108, .068)], 12)
-    blob(bm, (-.24, 1.055, .1), .016, (1, 1.2, 1), 1)
-hard('spin__bronze.1', handbell, thick=.008)
+# ==== CHEST: a statue's torso, a hump of trapezius, the kasaya over the left shoulder, beads, the frame and the bell ==========
+def torso(bm):
+    blob(bm, (0, 1.37, -.01), .27, (1.12, 1.0, .78), 2)        # the ribcage
+    blob(bm, (0, 1.57, -.07), .2, (1.75, .62, 1.0), 2)         # the hump of the shoulders, the head sunk in it
+    for s in (-1, 1):
+        blob(bm, (s * .13, 1.44, .12), .13, (1.0, .72, .55), 2)   # the pectorals
+        blob(bm, (s * .35, 1.56, 0), .13, (1.0, 1.0, .95), 2)     # the deltoids
+        blob(bm, (s * .2, 1.25, .05), .12, (1.0, 1.3, .8), 2)     # the flanks
+    blob(bm, (0, 1.15, .06), .2, (1.15, .9, .85), 2)          # the belly, a statue's
+soft('chest__skin', torso, 1500, voxel=.012)
+TOR = [(1.62, .3, .2), (1.55, .43, .27), (1.45, .38, .28), (1.3, .34, .26), (1.15, .3, .25), (1.05, .28, .24)]
+def kasaya(bm):   # a shell over the torso, cut on the diagonal from under his right arm to over his left shoulder
+    rows = [(y, 0, .0, rx + .025, rz + .03) for y, rx, rz in TOR]
+    loft(bm, rows, 28, cap=False)
+    dead = [v for v in bm.verts if (lambda g: g.y > 1.3 + .42 * (.25 - g.x) and not (g.x > .18 and g.y < 1.66))(Vector((v.co.x, v.co.z, -v.co.y)))]
+    bmesh.ops.delete(bm, geom=dead, context='VERTS')
+    tube(bm, [(.08, 1.62, .16), (.24, 1.64, .1), (.3, 1.65, -.05), (.24, 1.6, -.2), (.06, 1.48, -.27)], [.035, .04, .04, .04, .035], 8)   # its fold over the shoulder
+hard('chest__robe', kasaya, thick=.012, outward=lambda c: (0, c.y, 0))
+def mala(bm):   # big dark beads round his neck, down to the breastbone, a heavy guru bead and tassel
+    n = 26
+    for k in range(n):
+        a = k / n * math.tau
+        x, z = math.sin(a) * .27, math.cos(a) * .22
+        y = 1.6 - .2 * max(0, math.cos(a)) ** 2
+        z += .07 * max(0, math.cos(a)) ** 2
+        blob(bm, (x, y, z + .02), .036 if k else .055, (1, 1, 1), 1)
+soft('chest__beads', mala, 700, voxel=.007)
+def straps(bm):   # the frame's ropes: over each shoulder and under the arm, crossed at the breast like the old chains
+    for s in (-1, 1):
+        tube(bm, [(s * .2, 1.66, -.3), (s * .22, 1.68, -.05), (s * .16, 1.55, .25), (-s * .05, 1.3, .3), (-s * .3, 1.12, .18), (-s * .33, 1.1, -.15), (-s * .25, 1.15, -.33)],
+             [.022] * 7, 6)
+    tube(bm, [(-.48, 1.32, -.38), (0, 1.3, -.34), (.48, 1.32, -.38)], [.024] * 3, 6)   # lashed to the lower bar
+soft('chest__rope', straps, 600, voxel=.008)
+# the frame: two posts rising from his back past his head, a beam with upturned ends, a lower bar across his back
+FZ = -.44
+def frame(bm):
+    for s in (-1, 1):
+        tube(bm, [(s * .44, 1.0, FZ), (s * .45, 1.8, FZ - .01), (s * .46, 2.5, FZ - .02)], [.045, .042, .04], 6)
+    tube(bm, [(-.72, 2.6, FZ), (-.6, 2.53, FZ), (0, 2.5, FZ), (.6, 2.53, FZ), (.72, 2.6, FZ)], [.035, .05, .055, .05, .035], 6)   # the beam
+    tube(bm, [(-.5, 1.33, FZ + .02), (.5, 1.33, FZ + .02)], [.035, .035], 6)
+    tube(bm, [(-.44, 2.36, FZ), (0, 2.42, FZ), (.44, 2.36, FZ)], [.025] * 3, 6)                                      # the lintel
+hard('chest__wood', frame)
+BELL = [(0, .07), (.03, .14), (.07, .175), (.14, .19), (.22, .2), (.3, .215), (.38, .25), (.44, .29), (.48, .315), (.5, .318)]
+BT = Vector((0, 2.42, FZ))
+def br(h):
+    for (h0, r0), (h1, r1) in zip(BELL, BELL[1:]):
+        if h0 <= h <= h1: return r0 + (r1 - r0) * (h - h0) / (h1 - h0)
+    return BELL[-1][1]
+def bell_at(a, h, lift=0.0):
+    r = br(h) + lift; return BT + Vector((math.sin(a) * r, -h, math.cos(a) * r))
+def great_bell(bm):
+    lathe(bm, BT, (0, -1, 0), BELL, 24)
+    for h0, h1, lift in ((.12, .16, .008), (.45, .5, .016)):
+        bridge(bm, [[bm.verts.new(G(*bell_at(k / 24 * math.tau, h, lift))) for k in range(24)] for h in (h0, h1)], True, False)
+    for k in range(6):   # casting bosses (the nipples of a temple bell) in rows on its shoulder
+        for h in (.2, .27):
+            a = k / 6 * math.tau + (.5 if h > .25 else 0); blob(bm, bell_at(a, h, .012), .016, (1, 1, 1), 1)
+    tube(bm, [BT + Vector((0, .0, 0)), BT + Vector((0, .08, 0))], [.04, .04], 8)   # the crown's hanger
+hard('chest__bronze', great_bell, thick=.014, outward=lambda c: (0, min(max(c.y, BT.y - .5), BT.y), FZ))
+def bell_wraps(bm):   # the bell silenced: bands of cloth wound round it, rope crossing its mouth
+    for h, w in ((.25, .06), (.42, .05)):
+        bridge(bm, [[bm.verts.new(G(*bell_at(k / 24 * math.tau + rnd.uniform(-.02, .02), hh, .02 + rnd.uniform(0, .008)))) for k in range(24)] for hh in (h - w / 2, h + w / 2)], True, False)
+    for a in (.6, .6 + math.pi / 2):
+        tube(bm, [bell_at(a, .5, .02), BT + Vector((0, -.53, 0)), bell_at(a + math.pi, .5, .02)], [.016] * 3, 5)
+    for a in (.4, 2.0, 3.6, 5.0):   # torn tails hanging from the wraps
+        p = bell_at(a, .43, .03); strip_sheet(bm, p, .05, .28, side=(math.cos(a), 0, -math.sin(a)), sway=(0, 0, -.04))
+hard('chest__muffle', bell_wraps, thick=.008)
+def prayer_strips(bm):   # paper prayers hung from the beam and the posts
+    for x, L in ((-.66, .36), (-.56, .26), (-.3, .2), (.3, .22), (.55, .32), (.66, .24)):
+        strip_sheet(bm, (x, 2.52 - abs(x) * .05, FZ + .06), .07, L, sway=(0, 0, .03))
+    for s in (-1, 1):
+        for y in (2.0, 1.7): strip_sheet(bm, (s * .5, y, FZ + .03), .06, .2, side=(0, 0, 1))
+hard('chest__paper', prayer_strips, thick=.004)
+def bell_crack(bm):
+    pts = [bell_at(1.0 + .04 * math.sin(i * 2.1), .5 - i * .055, .004) for i in range(7)]
+    tube(bm, pts, [.012, .011, .01, .009, .007, .005, .003], 4)
+    bridge(bm, [[bm.verts.new(G(*bell_at(k / 24 * math.tau, h, -l))) for k in range(24)] for h, l in ((.498, .012), (.48, .022))], True, False)
+hard('chest__toll', bell_crack, outward=lambda c: (0, c.y, FZ))
 
-# ---- linen strips over the skirt, front and back -----------------------------------------------------------------------------
-def strip(name, sz, w, top, hem, seed):
+# ==== SPIN: the robe's skirt to mid-thigh, a rope belt with its knot and tails ================================================
+SK = [(1.13, .29, .24), (1.0, .31, .26), (.86, .36, .29), (.72, .41, .32), (.62, .44, .34)]
+def skirt(bm):
+    loft(bm, [(y, 0, .0, rx, rz) for y, rx, rz in SK], 32, cap=False, push=lambda a, y: .025 * math.cos(a * 9) * (1.1 - y))
+    for v in bm.verts:   # a torn hem
+        g = Vector((v.co.x, v.co.z, -v.co.y))
+        if g.y < .63: v.co.z += rnd.uniform(0, .06)
+hard('spin__robe', skirt, thick=.016, outward=(0, .9, 0))
+def belt(bm):
+    loft(bm, [(1.16, 0, .0, .305, .255), (1.08, 0, .0, .315, .265)], 24, cap=True)
+    blob(bm, (.12, 1.12, .27), .045, (1.2, 1, .7), 1)   # the knot
+    for dx, L in ((.1, .4), (.15, .32)):
+        tube(bm, [(dx, 1.1, .28), (dx + .02, 1.1 - L * .5, .3), (dx + .01, 1.1 - L, .29)], [.02, .018, .016], 6)
+soft('spin__rope', belt, 500, voxel=.008)
+
+# ==== the robe's long panels, front and back, to the shins ===================================================================
+def panel(name, sz, w, top, hem, seed):
     def at(u, v):
         x = (u - .5) * w; y = top + (hem - top) * v
-        rx, rz = lerp_rows(SKIRT, max(.5, y)); f = max(0.0, 1 - (x / (rx + .03)) ** 2)
-        z = (rz + .045) * math.sqrt(f) + (.02 * (v - .85) / .15 if v > .85 else 0)   # below the lip it hangs in, not out
-        return (x, y, sz * z)
-    hard(name, lambda bm: sheet(bm, 4, 7, at, ragged=.08, seed=seed))
-strip('loinF__cloth', 1, .19, 1.06, .38, 3)
-strip('loinB__cloth', -1, .23, 1.06, .36, 8)
+        rz = (.36 if y < .62 else (.26 + (1.13 - y) * .2)) + .02
+        return (x, y, sz * (rz * math.sqrt(max(0.0, 1 - (x / .45) ** 2)) + .02 * v))
+    hard(name, lambda bm: sheet(bm, 5, 8, at, ragged=.1, seed=seed), thick=.012, outward=(0, .7, -sz * .2))
+panel('loinF__robe', 1, .3, 1.1, .2, 3)
+panel('loinB__robe', -1, .42, 1.1, .17, 8)
 
-# ---- arms: mail sleeves under bell pauldrons, mouths down over the upper arm ----------------------------------------------------
-PAUL = [(0, .035), (.025, .085), (.06, .125), (.11, .145), (.17, .158), (.22, .18), (.255, .214), (.27, .226)]
-for s, n in ((1, 'L'), (-1, 'R')):
-    x = s * SX
-    hard(f'arm{n}__mail', lambda bm, x=x: loft(bm, [(1.62, x, 0, .092, .092), (1.42, x, 0, .086, .086), (EL + .03, x, 0, .078, .078)], 8, cap=True))
-    top, ax = (s * .33, 1.79, -.01), (s * .5, -1, 0)
-    def axis_point(c, top=top, ax=ax):   # the nearest point on the bell's axis: its faces turn away from it
-        t, a = Vector(top), Vector(ax).normalized(); return tuple(t + a * max(0.0, (c - t).dot(a)))
-    hard(f'arm{n}__bronze', lambda bm, top=top, ax=ax: lathe(bm, top, ax, PAUL, 18), thick=.016, outward=axis_point)
-    def paul_trim(bm, top=top, ax=ax, s=s):
-        t, a = Vector(top), Vector(ax).normalized()
-        b1 = a.cross(Vector((0, 0, 1))).normalized(); b2 = a.cross(b1)
-        for h, r in ((.262, .232), (.165, .162)):   # the lip, and a cast band above it
-            c = t + a * h
-            loop(bm, [c + (b1 * math.cos(k / 18 * math.tau) + b2 * math.sin(k / 18 * math.tau)) * r for k in range(18)], .011, 4)
-        blob(bm, t - a * .01, .03, (1, 1, 1), 1)   # the crown's knob
-    hard(f'arm{n}__trim', paul_trim)
+# ==== ARMS: the right bare and roped, the left in the kasaya's great sleeve ====================================================
+HS = 1.3
+def fist(bm, x, s):   # a big fist closed round the grip (along z through the wrist)
+    blob(bm, (x + s * .028 * HS, WR - .02 * HS, 0), .06 * HS, (.62, 1.0, 1.15), 1)
+    for zf in (-.04, -.013, .013, .04):
+        tube(bm, [(x + s * .04 * HS, WR - .026 * HS, zf * HS), (x + s * .029 * HS, WR - .081 * HS, zf * 1.1 * HS),
+                  (x - s * .026 * HS, WR - .087 * HS, zf * 1.1 * HS), (x - s * .047 * HS, WR - .04 * HS, zf * HS)],
+             [.02 * HS, .019 * HS, .017 * HS, .015 * HS], 5)
+    tube(bm, [(x + s * .02 * HS, WR - .007 * HS, .06 * HS), (x - s * .015 * HS, WR, .073 * HS), (x - s * .047 * HS, WR - .011 * HS, .065 * HS)],
+         [.019 * HS, .017 * HS, .014 * HS], 5)
+    if s > 0: blob(bm, (x - s * .006 * HS, WR - .055 * HS, 0), .036 * HS, (1.0, .9, 1.45), 1)
+x = -SX
+soft('armR__skin', lambda bm: (tube(bm, [(x, 1.62, 0), (x - .01, 1.45, .01), (x, EL + .02, 0)], [.1, .11, .085], 10),
+                               blob(bm, (x - .01, 1.42, .05), .08, (1, 1.4, .8), 2)), 600, voxel=.01)
+soft('elbowR__skin', lambda bm: (tube(bm, [(x, EL + .03, 0), (x, EL - .12, .01), (x, WR + .05, 0)], [.085, .09, .068], 10), fist(bm, x, -1)), 900, voxel=.007)
+def bindings(bm):   # rope wound round the bare forearm and the upper arm
+    for y0, n in ((WR + .2, 5), (1.45, 3)):
+        for i in range(n):
+            y = y0 - i * .03; r = .095 if y0 > 1.3 else .082
+            loft(bm, [(y + .012, x, 0, r, r), (y - .012, x, 0, r + .004, r + .004)], 10, cap=False)
+hard('elbowR__rope', bindings, outward=lambda c: (x, c.y, 0))
+x = SX
+hard('armL__robe', lambda bm: loft(bm, [(1.66, x - .03, -.01, .12, .13), (1.45, x + .01, -.01, .13, .14), (EL, x + .02, -.02, .145, .155)], 14, cap=False), thick=.014, outward=lambda c: (SX, c.y, 0))
+def sleeve(bm):   # the great sleeve, its mouth hanging past the wrist, deep at the back
+    loft(bm, [(EL + .02, x + .02, -.02, .145, .155), (1.08, x + .03, -.04, .17, .19), (.92, x + .03, -.07, .19, .22)], 14, cap=False)
+    for v in bm.verts:
+        g = Vector((v.co.x, v.co.z, -v.co.y))
+        if g.y < .92: v.co.z -= max(0, -(g.z + .07)) * .9 + rnd.uniform(0, .03)
+hard('elbowL__robe', sleeve, thick=.014, outward=lambda c: (SX, c.y, -.05))
+soft('elbowL__skin', lambda bm: (tube(bm, [(x, EL, 0), (x, WR + .05, 0)], [.07, .06], 8), fist(bm, x, 1)), 700, voxel=.007)
 
-# ---- forearms: a bronze couter cup, banded vambraces, shackles with broken chain, iron fists ----------------------------------------
-HS = 1.15   # the Warden's hands against the Captain's, which this fist was drawn from
+# ==== LEGS: dark wrapped trousers, bound shins, bare bronze feet with long toes ================================================
 for s, n in ((1, 'L'), (-1, 'R')):
-    x = s * SX
-    def forearm(bm, x=x):
-        shell(bm, (x, EL, -.02), .09, .09, .085, -1.0, 1.1, math.pi - 1.4, math.pi + 1.4, nu=6, nv=3)
-        loft(bm, [(EL - .05, x, 0, .078, .08), (EL - .14, x, 0, .08, .082), (WR + .16, x, 0, .07, .072), (WR + .11, x, 0, .072, .074)], 12, cap=True)
-    hard(f'elbow{n}__bronze', forearm, outward=lambda c, x=x: (x, c.y, -.01))
-    def bands(bm, x=x):
-        for y in (EL - .1, WR + .2):
-            loft(bm, [(y + .018, x, 0, .086, .088), (y - .018, x, 0, .09, .092)], 12, cap=False)
-    hard(f'elbow{n}__trim', bands, outward=lambda c, x=x: (x, c.y, 0))
-    def shackle(bm, x=x, s=s):
-        loft(bm, [(WR + .11, x, 0, .088, .09), (WR + .06, x, 0, .094, .096), (WR + .02, x, 0, .088, .09)], 12, cap=True)
-        blob(bm, (x + s * .09, WR + .065, 0), .022, (.7, 1.2, 1), 1)   # the hinge's block
-        hanging(bm, (x + s * .1, WR + .03, .0), 4 if s > 0 else 2, sway=(s * .03, 0, -.05))
-    hard(f'elbow{n}__iron', shackle)
-    def gauntlet(bm, x=x, s=s):   # the fist closed round the grip (along z through the wrist): back of the hand outside
-        blob(bm, (x + s * .028 * HS, WR - .02 * HS, 0), .06 * HS, (.62, 1.0, 1.15), 1)
-        for zf in (-.04, -.013, .013, .04):
-            tube(bm, [(x + s * .04 * HS, WR - .026 * HS, zf * HS), (x + s * .029 * HS, WR - .081 * HS, zf * 1.1 * HS),
-                      (x - s * .026 * HS, WR - .087 * HS, zf * 1.1 * HS), (x - s * .047 * HS, WR - .04 * HS, zf * HS)],
-                 [.02 * HS, .019 * HS, .017 * HS, .015 * HS], 5)
-        tube(bm, [(x + s * .02 * HS, WR - .007 * HS, .06 * HS), (x - s * .015 * HS, WR, .073 * HS), (x - s * .047 * HS, WR - .011 * HS, .065 * HS)],
-             [.019 * HS, .017 * HS, .014 * HS], 5)   # the thumb
-        if s > 0: blob(bm, (x - s * .006 * HS, WR - .055 * HS, 0), .036 * HS, (1.0, .9, 1.45), 1)   # the empty left fist
-    soft(f'elbow{n}__iron.1', gauntlet, 120, voxel=.006)
-
-# ---- legs: mail thighs; bronze knee cops and greaves, iron sabatons, shackled ankles trailing chain ---------------------------------
-for s, n in ((1, 'L'), (-1, 'R')):
-    hx = s * .15
-    hard(f'leg{n}__mail', lambda bm, hx=hx: loft(bm, [(.97, hx, -.01, .14, .14), (.72, hx * 1.04, .0, .122, .122), (.47, hx, .01, .1, .1)], 8, cap=True))
-    def shin(a, y): return .12 * max(0.0, math.cos(a)) ** 6 * max(0, min(1, (y - .14) / .2))
-    def greave(bm, hx=hx, shin=shin):
-        loft(bm, [(.43, hx, .004, .094, .096), (.33, hx, -.008, .104, .112), (.22, hx, .0, .088, .09), (.15, hx, .004, .084, .086)], 12, cap=True, push=shin)
-        def point(p, a, e): return (p.x, p.y, p.z + .028 * max(0, math.cos(a)) * max(0, 1 - abs(e)))
-        shell(bm, (hx, .46, .05), .095, .09, .072, -1.1, 1.25, -1.5, 1.5, nu=6, nv=3, warp=point)   # the knee cop
-    hard(f'knee{n}__bronze', greave)
+    hx = s * .16
+    hard(f'leg{n}__dark', lambda bm, hx=hx: loft(bm, [(.98, hx, -.01, .16, .16), (.72, hx * 1.05, .0, .15, .15), (.46, hx, .01, .12, .12)], 10, cap=True))
+    def shin(bm, hx=hx):
+        loft(bm, [(.47, hx, .01, .115, .115), (.34, hx, .0, .1, .105), (.2, hx, .0, .078, .08), (.13, hx, .0, .072, .074)], 10, cap=True)
+    hard(f'knee{n}__dark', shin)
+    def wraps(bm, hx=hx):
+        for i in range(3):
+            y = .4 - i * .1; t = .5 - .3 * (i / 5)
+            loft(bm, [(y + .015, hx, .005, .118 - i * .008, .12 - i * .008), (y - .015, hx, -.005, .122 - i * .008, .124 - i * .008)], 10, cap=False)
+    hard(f'knee{n}__rope', wraps, outward=lambda c, hx=hx: (hx, c.y, 0))
     def foot(bm, hx=hx, s=s):
-        loft(bm, [(.165, hx, 0, .1, .1), (.12, hx, 0, .106, .106), (.08, hx, 0, .1, .1)], 12, cap=True)   # the ankle's shackle
-        blob(bm, (hx + s * .1, .125, -.02), .022, (.7, 1.2, 1), 1)
-        hanging(bm, (hx + s * .108, .1, -.03), 2, sway=(s * .02, 0, -.06))
-    hard(f'knee{n}__iron', foot)
-    def sabaton(bm, hx=hx):
-        blob(bm, (hx, .088, -.005), .08, (1.0, .95, 1.1), 1)
-        for k in range(3): blob(bm, (hx, .07 - k * .008, .07 + k * .055), .072 - k * .007, (1.0, .8, .9), 1)
-        blob(bm, (hx, .045, .225), .046, (1.0, .75, 1.25), 1)
-        blob(bm, (hx, .048, -.06), .055, (1.0, .9, .8), 1)
-    soft(f'knee{n}__iron.1', sabaton, 100, voxel=.008)
+        blob(bm, (hx, .07, .0), .075, (1.0, .9, 1.25), 2)
+        blob(bm, (hx, .045, .1), .07, (1.15, .6, 1.1), 2)
+        for k in range(4):
+            tx = hx + s * (-.045 + k * .03); blob(bm, (tx, .03, .19 - k * .006), .022 - k * .002, (1, .85, 1.5), 1)
+    soft(f'knee{n}__skin', foot, 500, voxel=.008)
 
-# ==== THE BELL MAUL (on the weapon bone): a cast bell on an iron-banded haft =================================================
-# The haft runs along +z through the right fist (x -SX, y WR - .05), its origin the right wrist; the game's 1.9x makes it
-# 2.6 m. Its head is a bell cast like his helm, crown on the haft and mouth leading the blow: canons bolted into a forged
-# socket, iron straps down its shoulder, an inscription band, a heavy sound-bow, the clapper hanging inside. While he keeps
-# it silent, chains are wound round its waist and across its mouth (`muffle`, concealed when it wakes); once it wakes, the
-# old crack from its first ringing glows up its flank and round its lip (`toll`, hidden until then).
+# ==== THE STRIKER (the weapon bone): a temple striker, a log on a roped haft ===================================================
 BX, BY = -SX, WR - .05
-B0 = .97            # the bell's crown, along the haft
-BELL = [(0, .085), (.02, .118), (.05, .138), (.1, .15), (.17, .155), (.24, .163), (.3, .18), (.36, .207), (.41, .238), (.45, .262), (.475, .272), (.49, .274)]
-def br(h): return lerp_rows([(-hh, r) for hh, r in BELL], -h)[0]
-def bell_at(a, h, lift=0.0):   # a point on the bell's outside, `a` round its axis (0: the head's "up", +y), `h` down from the crown
-    r = br(h) + lift; return (BX + math.sin(a) * r, BY + math.cos(a) * r, B0 + h)
-hard('weapon__wood', lambda bm: tube(bm, [(BX, BY, -.5), (BX, BY, -.1), (BX, BY, .4), (BX, BY, B0 - .06)], [.026, .029, .028, .026], 8))
-hard('weapon__bronze', lambda bm: lathe(bm, (BX, BY, B0), (0, 0, 1), BELL, 20), thick=.016, outward=lambda c: (BX, BY, min(max(c.z, B0), B0 + .5)))
-def maul_trim(bm):
-    for h0, h1, lift in ((.13, .175, .008), (.415, .49, .014)):   # the inscription band; the sound-bow's thick lip
-        rows = [h0, (h0 + h1) / 2, h1]
-        rings = [[bm.verts.new(G(*bell_at(k / 20 * math.tau, h, lift + (.006 if h == rows[1] else 0)))) for k in range(20)] for h in rows]
+H0, H1 = .92, 1.5
+def haft(bm):
+    tube(bm, [(BX, BY, -.5), (BX, BY, 0), (BX, BY, .5), (BX, BY, H0 + .05)], [.03, .033, .033, .035], 8)
+    loft_log = [(z, .13 + .015 * math.sin(z * 17)) for z in (H0, H0 + .04, 1.1, 1.25, 1.4, H1 - .06)]
+    lathe(bm, (BX, BY, H0), (0, 0, 1), [(z - H0, r) for z, r in loft_log], 14)
+hard('weapon__wood', haft)
+def cap(bm):   # the striking face, capped in bronze: a cup over the log's end
+    lathe(bm, (BX, BY, H1 - .09), (0, 0, 1), [(0, .145), (.05, .152), (.08, .15), (.1, .12), (.105, .02)], 18, cap_top=False)
+hard('weapon__bronze', cap, thick=.01, outward=lambda c: (BX, BY, H1 - .2))
+def bands(bm):
+    for z in (H0 + .02, 1.18, 1.36):
+        tube(bm, [(BX, BY, z), (BX, BY, z + .035)], [.142, .142], 14)
+        for k in range(6): stud(bm, (BX + math.sin(k) * .15, BY + math.cos(k) * .15, z + .018), .012)
+    tube(bm, [(BX, BY, -.47), (BX, BY, -.56), (BX, BY, -.62)], [.04, .034, .014], 8)   # the iron butt
+    tube(bm, [(BX, BY, H0 - .1), (BX, BY, H0 + .01)], [.04, .05], 8)                    # the socket
+hard('weapon__iron', bands)
+def grip_rope(bm):
+    for i in range(8):
+        z = -.35 + i * .1
+        tube(bm, [(BX, BY, z), (BX, BY, z + .05)], [.04, .04], 8)
+    for a in (0, math.pi):   # rope lashing the head to the haft
+        tube(bm, [(BX + math.sin(a) * .04, BY + math.cos(a) * .04, H0 - .25), (BX + math.sin(a) * .13, BY + math.cos(a) * .13, H0 + .02)], [.016, .016], 5)
+soft('weapon__rope', grip_rope, 500, voxel=.008)
+def head_wrap(bm):   # the striker silenced: cloth wound over its face and middle
+    for z0, z1 in ((1.22, 1.33), (1.44, 1.52)):
+        rings = [[bm.verts.new(G(BX + math.sin(k / 16 * math.tau) * (.168 + rnd.uniform(0, .01)), BY + math.cos(k / 16 * math.tau) * (.168 + rnd.uniform(0, .01)), z)) for k in range(16)] for z in (z0, z1)]
         bridge(bm, rings, True, False)
-    for k in range(4):   # cast ribs over the crown, between the straps
-        a = math.pi / 4 + k * math.pi / 2
-        tube(bm, [bell_at(a, h, .004) for h in (.01, .04, .08, .12)], [.008, .009, .01, .01], 4)
-hard('weapon__trim', maul_trim, outward=lambda c: (BX, BY, c.z))
-def maul_iron(bm):
-    tube(bm, [(BX, BY, B0 - .14), (BX, BY, B0 - .04), (BX, BY, B0 + .02)], [.036, .042, .05], 10)    # the socket
-    for k in range(4):   # straps from the socket down over the bell's shoulder, riveted
-        a = k * math.pi / 2
-        tube(bm, [(BX + math.sin(a) * .045, BY + math.cos(a) * .045, B0 - .02), bell_at(a, .03, .012), bell_at(a, .1, .012), bell_at(a, .15, .01)], [.012, .013, .013, .011], 4)
-        stud(bm, bell_at(a, .085, .022), .011)
-    for z in (-.32, .1, .55):   # iron bands along the haft
-        tube(bm, [(BX, BY, z), (BX, BY, z + .045)], [.033, .033], 10)
-    tube(bm, [(BX, BY, -.47), (BX, BY, -.56), (BX, BY, -.62)], [.036, .03, .012], 8)   # the iron shoe at the butt
-    tube(bm, [(BX, BY, B0 + .02), (BX, BY, B0 + .3), (BX, BY, B0 + .38)], [.014, .014, .012], 5)   # the clapper's shank ...
-    blob(bm, (BX, BY, B0 + .4), .055, (1, 1, 1.15), 1)                                            # ... and its ball
-hard('weapon__iron', maul_iron)
-def muffle(bm):   # chains wound round the waist, and a bar of chain across the mouth, padlocked
-    for h in (.22, .29):
-        chain(bm, lambda t, h=h: Vector(bell_at(t * math.tau, h + .025 * math.sin(t * math.tau * 2), .02)), 22,
-              lambda p: (p.x - BX, p.y - BY, 0), L=.05, W=.03, wire=.009)
-    for a in (0.3, math.pi + 0.3):
-        p0, p1 = Vector(bell_at(a, .47, .02)), Vector(bell_at(a + math.pi, .47, .02))
-        chain(bm, lambda t, p0=p0, p1=p1: p0.lerp(p1, t) + Vector((0, 0, .03 * math.sin(math.pi * t))), 11, lambda p: (0, 0, 1), L=.05, W=.03, wire=.009)
-    c = Vector(bell_at(.4, .26, .06))
-    blob(bm, c, .04, (1.0, .45, .9), 1)
-soft('weapon__muffle', muffle, 900, voxel=.006)
-def toll(bm):   # the crack from the bell's first ringing, up its flank from the lip, and the inside of the lip, lit
-    r = random.Random(5)
-    for a0 in (1.2, 1.2 + math.pi):
-        pts, a = [], a0
-        for i in range(8):
-            h = .49 - i * .05; a += r.uniform(-.09, .09)
-            pts.append(bell_at(a, h, .003))
-        tube(bm, pts, [.011, .01, .009, .008, .007, .006, .005, .003], 4)
-    rings = [[bm.verts.new(G(*bell_at(k / 20 * math.tau, h, -lift))) for k in range(20)] for h, lift in ((.488, .012), (.47, .022))]
+    rings = [[bm.verts.new(G(BX + math.sin(k / 16 * math.tau) * r, BY + math.cos(k / 16 * math.tau) * r, H1 + .025)) for k in range(16)] for r in (.168, .0)]
     bridge(bm, rings, True, False)
-hard('weapon__toll', toll, outward=lambda c: (BX, BY, B0 + .2))
+    strip_sheet(bm, (BX, BY - .17, 1.3), .06, .3, side=(0, 0, 1), sway=(0, 0, -.05))
+hard('weapon__muffle', head_wrap, thick=.006)
+def face_cracks(bm):   # the face lit when he wakes: cracks across the bronze cap
+    for a in (0, 2.1, 4.2):
+        tube(bm, [(BX, BY, H1 + .02), (BX + math.sin(a) * .07, BY + math.cos(a) * .07, H1 + .018), (BX + math.sin(a + .3) * .14, BY + math.cos(a + .3) * .14, H1 - .02)], [.008, .007, .005], 4)
+hard('weapon__toll', face_cracks)
 
 result = tally()
