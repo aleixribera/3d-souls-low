@@ -4593,7 +4593,7 @@
     S().jumpTo('torn-abbey'); sim.begin(); Game.loading = 0;
     expect.ok(Game.story && Game.level.id === 'torn-abbey', 'chapter 12 starts');
     const r = Game.enemies.find(e => e.baseDef.id === 'agathe');
-    expect.ok(r && r.def.name === 'Mother Agathe, the Rending Hand', 'the abbess keeps the rent');
+    expect.ok(r && r.def.name === 'Mother Agathe of Stormhold', 'the matriarch keeps the rent');
     for (const z of Game.zones) if (z.id !== 'zone-agathe') { z.gate.open = true; z.beaten = true; }   // the abbey, won
     for (let i = 0; i < 6 && r.alive(); i++) { r.deplete(); sim.step(1); sim.until(() => r.state !== ES.PHASE, 20); }
     sim.until(() => Game.level.id === 'ember-root' && !Game.pendingLoad, 20); Game.loading = 0;

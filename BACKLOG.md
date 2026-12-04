@@ -49,3 +49,5 @@ which R5a and R5 replace).
 - Deferred (pass 228's design-audit, `docs/design-audit/2026-12-03b.md`): F07 (Tutorial buried in More), F08 (which
   mode plays with friends), F11 (Story's Begin says nothing), F16, F17, type scale F20, F22; the lobby's mode stepper
   has no label.
+- Agathe (297): a hook-pull grab as her signature (the gaff catches you and hauls you in), her storm phase's look
+  (only thin seams change), and the judge's gap: grime bands on the oilskin, her hands bigger at the game camera.
