@@ -35,7 +35,7 @@ every hit has weight; the player is never stuck in a long recovery.
 | Cancels | none: a roll waited for the recovery | dash or deflect cuts a blow once it is out | deflect and dodge cancel recovery | unchanged |
 | Dash | 0.62 s roll at 9.2 m/s, ends at 2 m/s then keeps 30% | 0.36 s dash at 13.5 m/s, ends at 5.1 m/s, then cut to 35% (1.8 m/s) in one frame, below walking pace with movement held | a step that flows straight into the run | **the end keeps its speed; the run or the stop takes it from there** |
 | Dash ends dropping over 2 m/s in a frame | 0 | 4-6 a fight | none | 0-1 |
-| A blow begun in contact | stood its ground | the striker is pushed back 2-2.5 m/s for the first 0.12 s of each swing as the blow's lean grows in (pass 268's fix for figures drawn inside foes) | the swing stops at the foe | **the blow's own lean only stops the closing; it never pushes the striker back** |
+| A blow begun in contact | stood its ground | the striker is pushed back 2-2.5 m/s for the first 0.12 s of each swing as the blow's lean grows in (pass 268's fix for figures drawn inside foes) | the swing stops at the foe | tried, then taken out: with no push back a light masher kept foes flinching and was never hit (`tests/attack-turns.cjs`, 0% health lost). Still open |
 | Hit-pause on a light | 0.07, 0.07, 0.08 | 0.06, 0.06, 0.07, thrust 0.08 | short, with sparks and a clang | **back to 0.07, 0.07, 0.08, thrust 0.09** |
 | Blending between moves | none: poses snapped | `Rig.settle` blends each move into the next over 0.05-0.18 s | blended | unchanged |
 | Movement inside blows | a fixed lunge | lunge plus the run's momentum carried in; the light string steers and flows out into the run | committed, with small steering | unchanged |
@@ -52,6 +52,9 @@ every hit has weight; the player is never stuck in a long recovery.
    is in front of it. A swing begun touching a foe grew that gap over its first 0.12 s, and the player took 85% of the
    push. Each swing in contact slid the striker back at 2-2.5 m/s, which reads as a shove at the moment of striking.
    The old build had no such rule.
+   **Not fixed:** the first fix (the lean only stopping the closing) let a masher stand in contact and keep every
+   foe flinching, so foes never got a turn at him (CI red, reverted the same night). A fix must keep a masher hit,
+   e.g. ease the lean in over the follow-through instead of the wind-up.
 3. **Hits landed lighter.** The light string's hit-pause had come down from 0.07-0.08 s to 0.06-0.07 s. One of the
    three judges named it ("A's impact on the boss is lighter ... a short pause on contact").
 4. **Not the player's combat, but seen beside it:**

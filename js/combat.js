@@ -292,20 +292,10 @@ function separatePair(a, b, shareA) {
   if (!a.alive() || !b.alive() || Math.abs(a.y - b.y) >= Math.min(a.height, b.height)) return;
   if (a.phasing) return;   // a flash step passes through (Player.flashMove)
   if ((a.burrowed && a.burrowed()) || (b.burrowed && b.burrowed())) return;   // under the floor (a hit's `burrow`)
-  const dx = a.x - b.x, dz = a.z - b.z, d = Math.hypot(dx, dz), leanA = aheadInto(a, -dx, -dz, d);
-  const min = (a.bodyRadius ?? a.radius) + (b.bodyRadius ?? b.radius) + leanA + aheadInto(b, dx, dz, d);
+  const dx = a.x - b.x, dz = a.z - b.z, d = Math.hypot(dx, dz);
+  const min = (a.bodyRadius ?? a.radius) + (b.bodyRadius ?? b.radius) + aheadInto(a, -dx, -dz, d) + aheadInto(b, dx, dz, d);
   if (d >= min) return;
-  let push = min - d;
-  // (pass 282, Aleix's note 18, "janky"; after Sekiro, a blow from contact stops at the foe, never steps back) the
-  // part of the gap a blow's own lean asks for only stops the two closing this step: a blow begun in contact no longer
-  // shoves its own striker back as the lean grows in (2-2.5 m/s backwards through the first 0.12 s of each swing).
-  // The gap aimed at is where the two stood at the step's start, kept between contact and the whole gap.
-  if (leanA > 0 && a.leanStops && a.leanStops()) {
-    const was = Math.hypot(a.px - b.px, a.pz - b.pz);
-    push = (Number.isFinite(was) ? clamp(was, min - leanA, min) : min) - d;
-    if (push <= 1e-6) return;
-  }
-  const nx = d > 1e-4 ? dx / d : Math.sin(b.yaw), nz = d > 1e-4 ? dz / d : Math.cos(b.yaw);
+  const nx = d > 1e-4 ? dx / d : Math.sin(b.yaw), nz = d > 1e-4 ? dz / d : Math.cos(b.yaw), push = min - d;
   a.x += nx * push * shareA; a.z += nz * push * shareA; b.x -= nx * push * (1 - shareA); b.z -= nz * push * (1 - shareA);
   clampToWorld(a); clampToWorld(b);
 }
