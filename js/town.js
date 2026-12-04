@@ -123,7 +123,7 @@ const PROP_LOOKS = {
   // (pass 270) Corvel's working harbour (js/data/props.js): stalls, nets, loot, barrels, a crane, rock. Bright and Bold
   // colours (VISION), each prop's own by its `color`.
   awningStall(g, P = {}) {
-    const M = TOWN_MAT, C = [0xd0402a, 0x2a5aa8, 0xe8b030, 0x2a9090, 0x3a8a3a], cloth = townCloth(C[(P.color || 0) % C.length]), white = townCloth(0xf4ecd8);
+    const M = TOWN_MAT, C = [0xd0402a, 0x2a5aa8, 0xe8b030, 0x2a9090, 0x3a8a3a], cloth = townCloth(C[(P.color || 0) % C.length]), white = townCloth(AWNING_WHITE);
     townBox(g, 3.0, 0.9, 1.0, M.wood, 0, 0.45, 0.25);
     townBox(g, 3.1, 0.1, 1.1, townLookMat('timber', 0x4a2a18), 0, 0.95, 0.25);
     for (const sx of [-1.45, 1.45]) for (const sz of [-0.3, 0.75]) townBox(g, 0.12, sz > 0 ? 2.3 : 2.7, 0.12, M.timber, sx, sz > 0 ? 1.15 : 1.35, sz);
@@ -298,6 +298,8 @@ function houseLook(look, rnd) {
   return out;
 }
 // A plain, unweathered cloth (an awning's colour and its white stripes), one material per colour.
+// (pass 284) An awning's light stripe a cream, not a white: lit at the cel bands it was the brightest thing in a street.
+const AWNING_WHITE = 0xdcd0b4;
 function townCloth(color) {
   const key = `cloth:${color}`;
   if (!TOWN_LOOK_MATS.has(key)) { const m = new THREE.MeshStandardMaterial({ color, roughness: 0.9 }); m.userData.weathered = 'none'; TOWN_LOOK_MATS.set(key, m); }
@@ -525,7 +527,7 @@ function shopFront(G, S, sf, top, shop, M, windowMat, rnd, g0 = 0.03) {
       for (const t of [-1, 1]) sideBox(G, S, ww / 2, 1.1, 0.06, shop.paint, a + t * (ww * 0.75 + 0.06), wy, gr + 0.07);
       if (shop.awning && wy + 1.05 < top) {   // a striped awning over it, sloping down to the street
         const aw = ww + 0.8, ay = Math.min(top - 0.15, wy + 1.0);
-        for (let k = 0; k < 4; k++) sideBox(G, S, aw / 4, 0.05, 1.0, k % 2 ? townCloth(0xf4ecd8) : shop.awning, a - aw / 2 + (k + 0.5) * aw / 4, ay - 0.2, gr + 0.5).rotateX(0.38);
+        for (let k = 0; k < 4; k++) sideBox(G, S, aw / 4, 0.05, 1.0, k % 2 ? townCloth(AWNING_WHITE) : shop.awning, a - aw / 2 + (k + 0.5) * aw / 4, ay - 0.2, gr + 0.5).rotateX(0.38);
       }
     }
   }

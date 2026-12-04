@@ -546,7 +546,7 @@ function registerHudListeners() {
   events.on('abilityPower', d => { if (d.then === 'refillKeys' && d.strike && d.body === Game.player && Array.isArray(d.keys)) for (const k of d.keys) hud.keyPressed(k, true); });   // Fourfold: the caps flare full
   // Kindling's and Tithe's points: every held key's cap flares.
   events.on('abilityPerk', d => { if (d.body === Game.player && (d.perk === 'parry/keys' || d.perk === 'finisher/keys')) for (const k in d.body.kit.pressed) hud.keyPressed(k, true); });
-  events.on('gateOpened', d => hud.toast(H.toasts[d.shortcut ? 'shortcut' : d.gate.style || 'portcullis']));   // by the gate's own look
+  events.on('gateOpened', d => d.gate.none || hud.toast(H.toasts[d.shortcut ? 'shortcut' : d.gate.style || 'portcullis']));   // by the gate's own look
   events.on('trapWarning', () => hud.toast(H.toasts.trapWarning));
   events.on('saveFailed', () => hud.toast(H.toasts.saveFailed));
   events.on('flaskFound', d => hud.toast(H.toasts.flaskFound.replace('{n}', d.flasks)));   // pass 79: the flask row grows by one too

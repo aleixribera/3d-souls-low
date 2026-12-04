@@ -4,21 +4,24 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
 - Story track: S1-S3, S7 met; S4 under way (Gull Rock, then Corvel).
-- S4 done: island sketched, draft playable; Brann on an open wharf, foes with a `why` (234); floors burn (237);
-  kit any angle (241); Brann's giant model (243, v7.267.0);
-  the young pirate (246), re-cut (253), to scale, lid to the foe (259, v7.282.0); crew re-sculpted (248, v7.273.0);
-  Rat's sling; story curve in band (256); entrance, ambush, sail (252, 3/3, v7.275.0); old Story off,
-  full play keys+touch (262, v7.280.0); darker (263, v7.281.0); foes harder, 4 heals (266, v7.283.0)
+- S4 done: island, wharf, `why`s (234); floors burn (237); Brann (243); the pirate (246-259); crew (248); Rat's sling;
+  curve (256); entrance, ambush, sail (252); full play (262); darker (263, 276, 284: HUD plates, torch tell; `brightness-check`);
+  foes harder, 4 heals (266, v7.283.0)
 - Corvel pass 2 (270, v7.289.0): shops, uneven well square, stall fights, quay+pier; judges met; clip rest: BACKLOG.
 - Aleix's play notes (`docs/story/aleix-play-2026-12-04.md`): 1-6 met (272, v7.291.0; story-curve `CLIMB=1`);
-  9, 16, 19 met (274, v7.292.0); 7-8 met (273, v7.293.0: turns, Tab round the screen, edge marks; judges 3/3).
-- S4 left: notes 10-15, 17-18; Gull Rock dune, landing (BACKLOG); judges; popup. Glitch sweep met (268, v7.288.0).
-- S4b: Brann re-skinned (231, 3/3). Bell Warden monk cut (239, `wip/pass-239`, BACKLOG); bronze warden stays.
+  9, 16, 19 met (274, v7.292.0); 7-8 met (273, v7.293.0: turns, Tab round the screen, edge marks; judges 3/3);
+  17 met (279, v7.294.0: level 0 `practise`, Hob `onlyFinisher`; bot learns all 9 fight cards, fresh reader 8/8).
+- Note 1 climb back in check with turns (281, v7.295.0): market and Gull Rock pairs harder; `CLIMB=1` and `MASH=1` ok.
+- Notes 12-13 part (283): no gates, ways lit, scenes glide back to the goal's glow, ship scene after each boss
+  (`tests/way-finding.cjs`); open: reader 7/13, the squares (`docs/story/way-finding.md`).
+- S4 left: notes 10-15, 18; Gull Rock dune, landing (BACKLOG); judges; popup. Glitch sweep met (268, v7.288.0).
+- S4b: Brann re-skinned (231, 3/3). Bell Warden monk cut (239, BACKLOG).
   Antlered Hunger (257, v7.278.0, 3/3). Big Bertil (261, v7.284.0; boss bar on a plate). King's Blade (269,
   v7.287.0; island 0/3 on kept tells: BACKLOG). 9 to go.
-- Menu stalls (267, pass 1 of 2, v7.286.0): switches 10-40 ms; open: first lobby frame, `audio.init` (BACKLOG).
-- Rush track stopped at R5 (pass 219): R5 waits on S4, R6 after it; bug fixes only.
-- PLAN Now 4 (the phone): awaiting Aleix on his iPhone; then `node tools/devices.cjs` (60 fps on Normal).
+- Speed (277): P1 pass 1/2, check `perf-bench --only tour --gate` (`docs/speed.md`). PR #15 held: main red, Gull
+  Rock's first frame.
+- Rush stopped at R5 (219): waits on S4, R6 after; bug fixes only. Menu stalls (267): `audio.init` (BACKLOG).
+- Phone (Now 4): awaits Aleix's iPhone.
 
 ## Works
 
@@ -78,12 +81,9 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Broken
 
-- CI green (268 fixed 269's red).
+- CI green (281 fixed 291-293's red: a stale alley ambush test; reconnect-browser's slow socket close). v7.291-293 never published; v7.295.0 carries them.
 - Not in CI: `lobby-polish-browser` (flaky), `experience-browser` (320x568). Flaky once: `revive` (164). Both Rush smoke flakes hardened (271).
 
 ## Needs Aleix
 
-- Turn on the Fedora laptop (`uni-laptop`), docked at home with its screen free: offline since about 2026-11-27, and
-  PLAN Now 2's gauntlet runs headed on its display (`remote-test` says "unreachable"; ssh to both addresses times out).
-- Play the game on your iPhone from the home screen (Share, Add to Home Screen) for a few minutes of fights: the
-  phone's numbers then reach the server (`node tools/devices.cjs`) and PLAN Now 4 can close against the speed line.
+- Nothing (2026-12-04 review: the Fedora laptop answers over `uni-laptop`; the iPhone check is no longer a plan item).

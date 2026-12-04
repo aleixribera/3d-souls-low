@@ -140,6 +140,7 @@ function validateData({ visual = true } = {}) {
     need(typeof s.title === 'string' && s.title.trim() && typeof s.text === 'function', `Lesson ${id}: needs a title and text().`);
     need(typeof s.on === 'function' || typeof s.check === 'function', `Lesson ${id}: missing completion rule.`);
     need(!('fight' in s) || typeof s.fight === 'boolean', `Lesson ${id}: fight must be true or false.`);
+    need(!('ready' in s) || typeof s.ready === 'function', `Lesson ${id}: ready must be a function of the game.`);   // pass 279
     need(Array.isArray(s.keys) && s.keys.length > 0 && s.keys.every(k => k === 'move' || k === 'camera' || typeof ACTIONS === 'undefined' || (typeof k === 'string' ? k in ACTIONS
       : !!k && k.action in ACTIONS && typeof k.key === 'string' && ACTIONS[k.action].includes(k.key))), `Lesson ${id}: keys must name actions (or { action, key } with a key bound to it).`);   // the server has no ACTIONS
   }
@@ -851,6 +852,7 @@ function validateData({ visual = true } = {}) {
       ['crouch', 'lean', 'kneel'].includes(k) ? num(v) && Math.abs(v) <= 1.5 : Array.isArray(v) && v.length === 3 && v.every(x => num(x) && Math.abs(x) <= 4)),
       `Enemy "${d.id}": brokenPose is a key pose (bone: [x, y, z] rad; crouch, lean, kneel numbers).`);
     if ('rooted' in d) need(typeof d.rooted === 'boolean', `Enemy "${d.id}": rooted must be true or false.`);   // pass 50 (the Kindling Tree)
+    if ('onlyFinisher' in d) need(d.onlyFinisher === true, `Enemy "${d.id}": onlyFinisher (only the Finishing Blow empties its bar) is true or left out.`);   // pass 279
     // PLAN S4 (the Pillager Captain's crew, js/enemy.js catchFire, flees, trampleKin; js/data/corvel-crew.js).
     if ('panic' in d) { const P = d.panic, T = P && P.trail, G = CONFIG.groundFire;
       need(P && num(P.after) && P.after >= 0 && P.after < 1 && num(P.time) && P.time > 0 && P.time <= 8 && num(P.speed) && P.speed > 0 && P.speed <= 12
@@ -1401,6 +1403,7 @@ function validateZoneMight(g, tag, need) {
 }
 function validateLessons(L, where, need) {
   need(Array.isArray(L.lessons) && L.lessons.length > 0, `${where}: lessons must be a non-empty list.`);
+  if ('practise' in L) need(L.practise === true, `${where}: practise (every card stays until done once) is true or left out.`);   // pass 279
   if (!Array.isArray(L.lessons)) return;
   const seen = new Set();
   for (const e of L.lessons) {
@@ -1660,7 +1663,14 @@ function validateRooms(L, where, need, num, visual = true) {
     validateZoneMight(g, tag, need);
     need(!zoneIds.has(g.id), `${tag}: duplicate id.`); zoneIds.add(g.id);
     need(areaOk(g.trigger), `${tag}: trigger must be a rect [x0, x1, z0, z1], a list of them, or a polygon [[x, z], ...].`);
-    checkGate(g.gate, tag);
+    // (pass 283) A zone may stand with no gate, its foes the roadblock (Corvel's and Gull Rock's, Aleix's note 13: "why is
+    // everything locked behind a gate?"). Its `way` (the street out of it) is lit by a pair of fire bowls (js/scene.js).
+    if ('gate' in g) checkGate(g.gate, tag);
+    if ('way' in g) {
+      const w = g.way;
+      need(w && num(w.x) && num(w.z) && num(w.width) && w.width >= 2 && (w.along === 'x' || w.along === 'z' || num(w.along)), `${tag}: way needs x, z, width (2 m or more) and along, like a gate.`);
+      if (w && num(w.x) && num(w.z)) need(Number.isFinite(T.floorY(w.x, w.z, w.y)), `${tag}: its way does not stand on a floor.`);
+    }
     if ('floor' in g) need(num(g.floor), `${tag}: floor is the y a player fights it on.`);
     need(Array.isArray(g.enemies) && g.enemies.length > 0, `${tag}: needs at least one enemy.`);
     for (const m of g.enemies || []) {
@@ -1943,8 +1953,11 @@ function validateStoryLevel(L, where, need, num) {
       `${tag} cutscene "${c.id}": plays at 'start', at 'end' or in a trigger (a rect or a polygon), one of them.`);
     need(!('figures' in c) || (Array.isArray(c.figures) && c.figures.every(f => f && f.enemy in ENEMY_BY_ID && pt(f.at) && num(f.yaw))),
       `${tag} cutscene "${c.id}": figures must be a list of { enemy, at: [x, y, z], yaw }.`);
-    need(!('then' in c) || (c.then && Array.isArray(c.then.at) && c.then.at.length === 2 && c.then.at.every(num) && num(c.then.yaw)),
-      `${tag} cutscene "${c.id}": then must be { at: [x, z], yaw }, where the player stands when it ends.`);
+    // (pass 283) `then` may leave the player where they are (no `at`) and face its `goal`, the objective js/story-goal.js lights.
+    const ptN = (v, n) => Array.isArray(v) && v.length === n && v.every(num), T0 = c.then;
+    need(!('then' in c) || (T0 && (!('at' in T0) || ptN(T0.at, 2)) && (!('yaw' in T0) || num(T0.yaw)) && (!('goal' in T0) || ptN(T0.goal, 3))
+      && ('yaw' in T0 || 'goal' in T0)),
+      `${tag} cutscene "${c.id}": then is { at: [x, z] (optional), yaw or goal: [x, y, z] }: where the player stands when it ends, and what they face.`);
     need(Array.isArray(c.shots) && c.shots.length > 0 && c.shots.every(s => num(s.time) && s.time > 0 && pt(s.from) && pt(s.to) && pt(s.look) && (!('lookTo' in s) || pt(s.lookTo)) && (!('line' in s) || typeof s.line === 'string')),
       `${tag} cutscene "${c.id}": each shot needs time > 0 and from, to and look as [x, y, z] (lookTo and line optional).`);
     // (pass 252) `cast`: a zone whose first fighter the shots' `move`s carry (js/story-run.js)

@@ -1,0 +1,32 @@
+'use strict';
+// Way-finding in the Story's islands (pass 283, docs/story/way-finding.md; Aleix's notes 12-13), in the engine as the game
+// and the server run it:
+// - no gate or barricade in Corvel or Gull Rock: every zone's foes are its roadblock, and every zone has a lit `way` on;
+// - a Story level is won once its boss is down, even with a fight run past (no ship held shut by a skipped street);
+// - every scene of theirs ends facing a goal (its glow, js/story-goal.js), and each ends on a boss's fall shows the ship;
+// - from each zone's entrance its way on is in sight (tools/way-sight.cjs, exit 0).
+// node tests/way-finding.cjs
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+const { engineContext } = require('../server/headless.cjs');
+
+const ctx = engineContext({ seed: 5 });
+const run = code => vm.runInContext(code, ctx);
+for (const id of ['gull-rock', 'corvel']) {
+  const L = run(`STORY_LEVELS.find(l => l.id === '${id}')`);
+  for (const z of L.gated) {
+    assert.ok(!z.gate, `${id} ${z.id}: no gate, its foes are the roadblock`);
+    assert.ok(z.way, `${id} ${z.id}: its way on is marked`);
+  }
+  for (const c of L.story.cutscenes) assert.ok(c.then && c.then.goal, `${id} scene ${c.id}: ends facing a goal`);
+  assert.ok(L.story.cutscenes.some(c => c.at === 'end'), `${id}: a scene plays when the boss falls`);
+  // won by the boss's zone alone
+  const won = run(`(() => { const L = STORY_LEVELS.find(l => l.id === '${id}');
+    const zones = L.gated.map(g => ({ members: g.enemies, gate: { open: g.enemies.some(m => m.enemy === L.story.boss) } }));
+    return [levelWon(L, zones), levelWon(L, zones.map(z => ({ ...z, gate: { open: !z.gate.open } })))]; })()`);
+  assert.equal(JSON.stringify(won), "[true,false]", `${id}: won when the boss is down, not before`);
+}
+execFileSync(process.execPath, [path.join(__dirname, '..', 'tools', 'way-sight.cjs')], { stdio: 'inherit' });
+console.log('way-finding: ok');

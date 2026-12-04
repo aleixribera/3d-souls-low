@@ -34,7 +34,13 @@ const EDGES = {   // fixed coordinate (rect index), outward sign, the axis the e
 // Level layouts (each has a stage builder in js/scene.js's BUILDERS; validated).
 const LEVEL_LAYOUTS = ['arena', 'hall', 'rooms'];
 // Every entry of a room level with a gate: its zones, shortcuts and sealed gates.
-const gatedEntries = L => [...L.gated, ...(L.shortcuts || []), ...(L.sealed || [])];
+const gatedEntries = L => [...L.gated, ...(L.shortcuts || []), ...(L.sealed || [])].filter(e => e.gate);
+// A zone with no `gate` (pass 283, Aleix's note 13: "the enemies are the roadblocks"): nothing stands across its way on;
+// whether it is won rides on a gate of its own that no body, sight, bolt or camera meets (it is in no world's `gates`).
+const zoneGateOf = (gates, z) => gates.find(w => w.id === z.id) || { id: z.id, open: false, lift: 0, none: true };
+// A level is won when every zone is, or (a Story level, whose ways stand open) when its boss's zone is: foes run past stay.
+const levelWon = (L, zones) => zones.length > 0 && (zones.every(z => z.gate.open)
+  || !!(L.story && zones.some(z => z.gate.open && z.members.some(m => m.enemy === L.story.boss))));
 // A gate's line: `along` 'x' or 'z', or (pass 241) any angle in radians from +x toward +z.
 const gateAngle = g => g.along === 'x' ? 0 : g.along === 'z' ? Math.PI / 2 : g.along;
 // A closed gate's box: `th` thick across its line, standing on gy, gh tall.

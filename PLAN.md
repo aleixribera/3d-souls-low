@@ -9,109 +9,114 @@ The order of work under `VISION.md`, from the director's grillings with Aleix on
   want, as long as it makes sense and they won't trip over each other"), sharing the browser slots; the Fedora laptop
   is open for testing ("the laptop is open for testing!"). A track waits on another only where an item says so.
 - **No usage limit:** "I will stop it when I want".
-- **Fast passes** ("Passes take about 50 minutes ... cut the time to 1/10th"; then "I know some steps can't really be
-  that faster, but there was a lot of bloat"): measured per item met (coach 265: 34.7 min, $9). A pass is as short as its work allows (coach 249's floor: the model's own 17.5 min, a
-  Blender build 15-20, a judged play at 1x 12). It proves its change with the one test and frame that cover it;
-  judges, readers, clips and 1x plays run once per item, at its end, all at once with the diff review; checks no
-  judge watches play at `ARENA_FAST`; nothing re-run unchanged; few large turns, no rereading. Check: minutes per item
-  met over the last 10 items.
+- **Fast passes** ("cut the time to 1/10th"; "there was a lot of bloat"): a pass is as short as its work allows (coach
+  249's floor: the model's own 17.5 min, a Blender build 15-20). One test and one frame while working; judges,
+  readers and 1x plays once per item, at its end, with the diff review; scripted plays at `ARENA_FAST`. Check:
+  minutes per item met over the last 10 items (coach 275: 57 min, $14.6).
 - **Nothing waits on Aleix but one gate:** "if I find something I will tell you". Taste picks are the judges' (below), each with a `Call:` line in the commit; what he finds when he plays
   comes in as bugs, first in line.
-- **The one gate** ("after the first island is playable, I play it, and only then, after I give my opinion, it moves
-  to different islands"): S5 waits for his opinion on the Captain's island (S4), the template the other 13 copy. His
-  opinion (2026-12-04): fix his second play's notes first (S4); then S5 starts.
+- **The one gate: a perfect level 1** (Aleix, 2026-12-04: "unless we get a perfect level 1, we don't build anything
+  else for the story mode, all other levels will add friction for changes, and all of them will get built eventually
+  with the full finished system"): S4b and S5 wait until he calls the Captain's island done.
 - **The look: Bright and Bold** (Aleix: "I am decided"): look C carried out to sea for the whole game and its
   presentation (`docs/style/board-1-boardc.jpg`; settings `tools/style-boards/directions.cjs` `boardc`).
-- **A more organic world** ("a bit more organic world", yet "not everything needs to be organic, some squared things
-  are fine, like a normal town"; his notes on squares, rows and size in VISION's Levels): today
-  rooms, land and Rush's arena are axis boxes in a line (`rect`, `halfX/halfZ`). The level kit takes any outline at
-  any angle for floor, walls, rails, land and collision; the way across an island winds and turns; a square place may
-  stay square, with streets off it at uneven places, unlike sides, props breaking it up. Each boss's arena is sized to
-  it, from a cramped room to a huge crater ("don't be afraid to have larger arenas for the bosses, or smaller
-  arenas"), the camera fitted to each. Corvel's draft, Gull Rock and later arenas use it, Rush's in R5. Check: no
-  top-down map shows a bare symmetric box or circle, or a row of same-facing places; arena sizes vary.
+- **A more organic world** ("a bit more organic world", yet "some squared things are fine, like a normal town"):
+  the kit (S3) takes any outline at any angle; the way across an island winds; a square place keeps streets off it
+  at uneven places, props breaking it up; each boss's arena sized to it ("don't be afraid to have larger arenas for
+  the bosses, or smaller"), the camera fitted. Check: no top-down map shows a bare symmetric box or circle, or a row
+  of same-facing places; arena sizes vary.
 - **Weapons behave** ("Weapons play a big role for enemies, make them behave correctly"): every new or changed foe and boss gets a weapon check
-  on a clip at the game's camera: the grip, the angle through the swing, the hit where the weapon is.
-- **The story is a starting point** ("if the loop thinks there are better ways, allow it to deviate"): changed with a
-  `Call:` line.
+  at the game's camera: the grip, the angle through the swing, the hit where the weapon is.
+- **The story is a starting point** ("allow it to deviate"), changed with a `Call:` line.
 - **No stop point:** a track out of items runs `souls-weekly-review` at once; the next pass takes the plan it writes.
 - **Judges** ("refine the judges"; still-frame judges passed a game Aleix quit after 10 s):
-  - Feel and look in play are judged on 10-15 s clips, never on stills; a taste pick on frames of each option.  - Stills judge only what stills can: text size and contrast, a boss or foe reading against its arena.
-  - A judge fails only what a player would notice in play, at the game's camera (Aleix: "maybe they are too strict for
-    the wrong things which don't end up mattering anyways"): side strips, close-ups and the model lab are for the
-    builder, never a reason to fail (two mantles failed on side views alone).
-  - A fail doesn't end the pass ("the whole redo of the pass is what the judges are adding"): each FAIL names the
-    gap and its fix; the same pass fixes the named gaps and one fresh judge re-checks only those, twice at most, then
-    it ships and what's left goes to `BACKLOG.md`. A new pass only for a rebuild. A block-out, turnaround or one
-    attack is judged before the rest is built on it.
-  - A check or pick a judge decides gets three fresh judges in one message, each ending `VERDICT: PASS` or
-    `VERDICT: FAIL` (or naming its pick); it passes on 2 of 3. The clip or frames go in the report.  - Once per finished item, one fresh reader plays a whole level or run at phone size and names the worst thing in it: the
-    whole, not the feature (five additions that each passed their own check made Swarm worse).
-  - One full panel a week, by the reviewer, with new references: bright, bold cel-shaded action games (never One
-    Piece's own games: its look is off limits), asking "which would you rather play?", not likeness.
+  - Feel and look in play are Aleix's, on a few screenshots that show exactly what changed, one moment before and
+    after, same framing (2026-12-04: "The clips are pretty useless honestly, I prefer a small number of screenshots
+    showing what changed 100%"), except the camera: "visual proof, videos". He vetoes as he plays. Stills judges judge only what stills can:
+    text size and contrast, a boss or foe reading against its arena, a figure beside a reference.
+  - A judge fails only what a player would notice at the game's camera (Aleix: "maybe they are too strict for the
+    wrong things which don't end up mattering anyways"): side strips, close-ups and the model lab never fail a step.
+  - A check or pick a judge decides gets three fresh judges in one message, 2 of 3; a fail names the gap and its fix,
+    the same pass fixes them, one fresh judge re-checks only those, twice at most, then it ships and the rest goes to
+    `BACKLOG.md` ("the whole redo of the pass is what the judges are adding"). A block-out or one attack first.
+  - Once per finished item, one fresh reader names the worst thing in the whole level or run (five additions that
+    each passed their own check made Swarm worse).
+  - One full panel a week, by the reviewer: 19 fixed frames (`docs/scorecard/panel/2026-12-04.md`, retaken
+    from `docs/scorecard/now/`) beside **The Wind Waker HD, Hi-Fi Rush, Zenless Zone Zero and Genshin Impact**
+    (bright, bold cel-shaded action; never One Piece's own games), asked "which would you rather play?".
 
 ## Now
 
-Done: P, S1, S2, S2b, S3, S4a, S4c, R1-R4; S4 under way.
+Done: P, S1-S3, S4a, S4c, S7, R1-R4; S4 under way (Aleix's notes 1-9, 16, 19 met by pass 274).
+**First, for the loop:** Rush restarts at R5a; the loop chat replaces STATE's "Rush track stopped at R5" with it.
+The week's panel (`reports/2026-12-04.md`): Boss 2, Look 3, Menus 3, 5th of 5; its gaps are in S4 and R5a.
 
 ### Story track
 
-**S4. The Captain's island, built to the bar.** Aleix plays it on the live game and reviews while it is finished;
-each S4 release tells him what changed. **His second play comes first** (2026-12-04, one full play of Corvel: "no more
-levels get built until we fix all of this"): the 19 notes in `docs/story/aleix-play-2026-12-04.md`, each with its
-check, take every Story slot, the difficulty curve and the first boss first (fights with several foes
-follow note 7's set direction: few tough foes taking turns, Tab round the screen); S4b and S5 wait. Shared combat, camera
-and lock-on fixes reach Rush, its balance held (`tools/rush-curve.cjs`). Then a fresh reader plays the island as a
-new player and names what is left ("imagine how many more things can be fixed"), fixed the same way. In already:
-Gull Rock and Corvel as their own places, the young pirate to scale, his crew, Brann's model and entrance, the
-ambush, the result, your ship at the dock. Check:
-- played start to finish with keyboard and touch, console clean, frames and a clip; the weapon check on him and every
-  foe; no part of a frame blown to white outside effects; no flicker, z-fighting or camera cut in a clip;
-- `tools/story-curve.cjs` refit: the Captain's stats untouched (Rush shares them), Story's multipliers set his blows,
-  health and pace (4-5 blows leave a new player one from death), 1-3 tries for a new player; foes fewer and tougher,
-  the climb to him smooth; 4 heals; two checkpoints, one mid-level, one always before the boss; 60 fps on Normal;
-- three fresh judges and one reader on the clip;
-- then a popup on Aleix's PC that stays until he closes it ("The Captain's island is ready to play"), raised outside the
-  app's sandbox by a one-off scheduled task (as `..\rl-maps\tools\install_shortcut.ps1`), a push to his phone, and
-  five names for the game on title frames sent with it. S5 starts when every note is met and this check passes. While
-  S5 waits after that: S4b, S7, then S3's polish (ship decks and rigging join the kit).
+**S4. The Captain's island, built to the bar.** Aleix plays it on the live game; each S4 release tells him what
+changed. **His second play first** (2026-12-04: "no more levels get built until we fix all of this"): the notes left
+in `docs/story/aleix-play-2026-12-04.md` (10-15, 17-18), each with its check, take every Story slot, combat first
+("fix the combat overall ... the camera, feel, multiple enemies ... Sekiro is a good example"): note 18 names its
+changes (`reports/research-2026-12-04.md`); 14-15 also take "most of the streets are too small": wider streets or
+a camera that "must keep showing the player and enemies clearly, even when tight", proved on a video. Shared combat,
+camera and lock-on fixes reach Rush, its balance held (`tools/rush-curve.cjs`). Then the panel's three gaps, each a script
+check run before any judge:
+- **Brann reads big** (4 of 5: "barely bigger than the player"; VISION: "bosses should be big almost always"): at
+  the game camera in his fight his drawn height is at least 1.8x the player's (measured in the scene), his
+  hitboxes and reach scaled with him, `story-curve` back in band. A `Call:` on the size.
+- **The player stands off the ground** (4 of 5: the brown coat sinks into the decks): his coat stays brown
+  (Aleix); a rim, an ink weight or a value step parts him from wood and sand. Check: the mean luma gap between his
+  silhouette and the ground ring round him is at least 25 (of 255) in `corvel-captain`, `several-foes`,
+  `gull-rock-spar`.
+- **One UI style** (5 of 5: the tutorial cards, controls box, results, chart and "Press e to heal" are a second,
+  thin grey-serif style beside the menus' bold ink boxes): every in-play panel takes the menus' style. Check: the
+  design-audit rule book on those screens at desktop and phone, no font family outside the menus' own.
+Then a fresh reader plays the island as a new player and names what is left, fixed the same way. Check:
+- played start to finish with keyboard and touch, console clean, frames; the weapon check on him and every foe; no
+  part of a frame blown to white outside effects; no flicker, z-fighting or camera cut (`tools/camera-walk.cjs`);
+- `tools/story-curve.cjs` in band: the Captain's stats untouched (Rush shares them), 4-5 of his blows leave a new
+  player one from death, 1-3 tries for a new player; the climb to him smooth; 4 heals; two checkpoints, one always
+  before the boss; 60 fps on Normal;
+- then a popup on Aleix's PC that stays until he closes it ("The Captain's island is ready to play"), raised outside
+  the app's sandbox by a one-off scheduled task (as `..\rl-maps\tools\install_shortcut.ps1`), a push to his phone,
+  and five names for the game on title frames sent with it. While he plays it: S3's polish (ship decks and rigging join the
+  kit).
 
-**S4b. The other 13 bosses' new models** (while the gate waits), each from the sheet, in Blender, seen standing and
-through every attack, the weapon check; its attacks show its island ("give each boss attacks that represent the island"):
-each old attack re-skinned (look, name, effects; timings and hitboxes kept) where it can be, a new one where it can't
-("try to just re-skin old attacks if possible"); its bot numbers refit. Rush takes each as it lands.
+**S4b. The other 13 bosses' new models** (9 to go; while the gate waits), from the sheet, in Blender, through every
+attack, the weapon check, big; its attacks show its island, each old
+attack re-skinned (look, name, effects; timings and hitboxes kept) where it can be ("try to just re-skin old attacks
+if possible"); bot numbers refit; Rush takes each.
 
-**S5. The other 13 islands** (after Aleix's opinion on S4; "I hope the next levels that get built are faster"). S4's
-last pass writes `docs/story/island-recipe.md`: the steps, tools, judge prompts and fails that built Corvel, so no island relearns them: how to build, never what ("bigger, smaller, different shapes ... not just a reskin"). Then two islands at once from it, in `STORY.md`'s order, each with one boss, sketched whole
-first, built around its look, its foes each with a combat of their own ("unique enemies with unique combat", as the
-Captain's crew: panic, trample, flee), each through S4's check (no popup); hours per island set against S4's. Boss
-tries for a new player rise from 2-4 early to 3-6 late, a skilled one's from 1-2 to 2-3.
+**S5. The other 13 islands** (after Aleix's opinion on S4). S4's last pass writes `docs/story/island-recipe.md`: the
+steps, tools, judge prompts and fails that built Corvel, so no island relearns them: how to build, never what
+("bigger, smaller, different shapes ... not just a reskin"). Then two islands at once, in `STORY.md`'s order, each
+built around its boss's look, its foes each with a combat of their own, through S4's check (no popup). Boss tries for a new player rise from 2-4 early to 3-6 late.
 
-**S6. Story's abilities:** 2 or 3, hand-crafted and permanent, each won from a boss, placed where the order needs
-them. Check: a clip each; `story-curve` with and without.
-
-**S7. Friends in Story** from its menu, as the player's crew on one ship, through the lobby's simulation; nothing
-changes when they join. Check: two browsers clear a level together; the server checks their claims.
+**S6. Story's abilities:** 2 or 3, permanent, each won from a boss. Check: `story-curve` with and without.
 
 ### Boss Rush track
 
-Rush is polished, then frozen: after R6, only bug fixes and the world reaching it (R5).
+**R5a. An arena at sea for every boss, now** (the panel, 5 of 5: Rush's dusk ruins are the game's worst
+frames). Until a boss's island lands, every Rush and Practice
+fight is on one interim arena in the picked look, darkened as Aleix asked (2026-12-04, VISION "Bright"): a deck or a
+wharf from S3's kit, not a box, sized for the biggest boss. Check: `node tools/scorecard-frames.cjs` fights for three
+bosses there; three judges, 2 of 3, on "does the boss read against this arena, and is it the look in look.jpg";
+`rush-curve` unchanged; a fight alone and online (two browsers).
 
-**R5. The world reaches Rush** (Aleix: "each boss with its own cool arena"; the pirate world). As S4, S4b and S5 ship,
-Rush gets the young pirate, each boss's new model, and its island arena, mechanics included, alone and online;
-Gemini's arena; the lobby on your ship's deck (S2b). Check per boss: a Rush fight in its arena alone and online (two
-browsers), frames, the weapon check. Waits on S4.
+**R5. The world reaches Rush.** As S4, S4b and S5 ship, Rush gets each boss's new model and its island arena,
+mechanics included, alone and online; Gemini's arena; the lobby on your ship's deck (S2b). Check per boss: a Rush
+fight in its arena alone and online, frames, the weapon check.
 
-**R6. The playtest, then the freeze** (after the last new boss reaches Rush). Fresh readers play 3 solo Rush runs as a
-skilled player and 2 as a newcomer (the bots' runs beside them, `tools/rush-curve.cjs`); a second round fixes what they
-show against the targets below.
+**R6. The playtest, then the freeze** (after the last new boss reaches Rush). Fresh readers play 3 Rush runs as a skilled
+player and 2 as a newcomer; a second round fixes what they show.
 
 ### Speed track
 
-**P1. Fast, smooth, locked** (Aleix, 2026-12-04: "Make things load fast, 0 stutters in the entire game, menus, etc, and locked 60 fps on the laptop."), measured on the Fedora
-laptop (integrated graphics, `remote-test`), the whole game: title, menus, lobby, Story, Rush. PR #15 lands first.
-Check, logged per screen in `docs/speed.md` and kept by a test: every load under 3 s, a first visit's title too; no frame over 25 ms in a scripted run through every menu, a Story level and a Rush fight; 60 fps
-held, 1% lows 57 or better, on Normal at 100% render scale, every effect on. Then it holds: each release runs it.
+**P1. Fast, smooth, locked** (Aleix, 2026-12-04: "Make things load fast, 0 stutters in the entire game, menus, etc,
+and locked 60 fps on the laptop."), measured on the Fedora laptop (`remote-test`), the whole game. PR #15 lands first.
+Check, logged per screen in `docs/speed.md` and kept by a test: every load under 3 s, a first visit's title too; no
+frame over 25 ms in a scripted run through every menu, a Story level and a Rush fight; 60 fps held, 1% lows 57 or
+better, on Normal at 100% render scale, every effect on. Then it holds: each release runs it.
 
 ## Later, not now
 
@@ -130,8 +135,8 @@ held, 1% lows 57 or better, on Normal at 100% render scale, every effect on. The
 ## Scorecard rows
 
 What a 5 means (`SCORECARD.md`); judged as "Judges" says:
-- **Boss:** a blind judge can't tell our boss clip from a reference game's on readability and spectacle.
-- **Feel:** on a fight clip: anime action, sharp poses, weight on hits, counters landing clean.
+- **Boss:** a judge can't tell our boss frames from a reference game's on readability and spectacle.
+- **Feel:** Aleix's, as he plays (anime action, sharp poses, weight on hits, counters landing clean); no judge scores it.
 - **Look:** islands and pirates in Aleix's picked look, consistent across player, boss and island in one frame.
 - **Levels:** a fresh reader plays a level and wants another go for the rank.
 - **Speed:** P1's check met on the Fedora laptop: locked 60 fps, no stutter, fast loads, the whole game.

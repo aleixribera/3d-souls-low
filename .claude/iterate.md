@@ -15,6 +15,13 @@ Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the
   other only where an item says so (R5 waits on S4).
 - **Story** may run several passes at once, each on separate files (a different item, or a split of one item whose
   files don't overlap; the brief names its files). **Rush** runs one pass at a time.
+- **Level 1 perfect first** (Aleix, 2026-12-04: "unless we get a perfect level 1, we don't build anything else for the
+  story mode"): Story passes work only on the Captain's island (Gull Rock, Corvel) and the systems in it; no S4b boss
+  models, no new islands, until he calls level 1 done.
+- **The boss rework** (Aleix, 2026-12-04: "ALL BOSSES REWORKED. Following the older scarier \"boss\" style, like the
+  elden ring bosses, with today's improvements"; one agent per boss, overriding "Level 1 perfect first" for bosses):
+  `Track: Bosses`, each pass owns one boss's files. Blender: `BROWSER_LOCK=<main checkout>/.scratch/blender.lock
+  BROWSER_SLOTS=2 node tools/browser-lock.cjs run <n> -- blender -b ...` (two at once on this PC).
 - **More at once, and a Speed track** (Aleix, 2026-12-04: "Run more passes at the same time if you want, as long as it
   makes sense and they won't trip over each other, also, the laptop is open for testing! Make things load fast, 0
   stutters in the entire game, menus, etc, and locked 60 fps on the laptop."): passes past PLAN's four run when their

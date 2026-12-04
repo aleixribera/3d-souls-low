@@ -539,7 +539,7 @@ function registerAudioListeners() {
   on('rest', () => audio.play('rest'));
   on('flaskFound', () => audio.play('rest', { vel: 0.7 }));   // pass 79: a flask found on the road, a smaller kindling
   on('revive', d => audio.play('rest', { pos: d.self ? null : spot(d), vel: d.self ? 1 : 0.8 }));   // a teammate rises (js/multiplayer.js)
-  on('gateOpened', d => audio.play('gateOpened', { pos: spot(d.gate) }));
+  on('gateOpened', d => d.gate.none || audio.play('gateOpened', { pos: spot(d.gate) }));   // a zone with no gate: nothing to hear
   on('trapWarning', d => audio.play('trapWarning', { pos: trapAt(d.trap) }));
   on('trapSprung', d => audio.play('trapSprung', { pos: trapAt(d.trap) }));
   on('levelComplete', () => audio.play('levelComplete'));

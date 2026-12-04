@@ -314,7 +314,7 @@
   /* The HUD's panels (the controls, a healing reminder, a group's count) have no title over them (PLAN R4, Aleix's
      no-eyebrow rule): what they list says what they are. */
   .hud-tip { position: relative; margin-top: 18px; padding: 12px 18px 14px; min-width: 182px;
-    background: #0b0c1047; border-radius: 0;
+    background: #0a0807d6; border-radius: 0; box-shadow: 0 2px 9px #00000080;   /* (pass 284) the boss bar's dark plate: see-through, it read grey over Corvel's pale floors */
     color: #e1ddd2; font: 14px/1.5 Georgia, 'Times New Roman', serif; text-shadow: 0 1px 3px #000c; }
   .hud-tip::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: #c7ad7566; }
   .hud-tip[hidden] { display: none; }
@@ -468,6 +468,8 @@
   @keyframes toastLife { 0% { opacity: 0; transform: translateY(8px); } 8% { opacity: 1; transform: none; } 82% { opacity: 1; } 100% { opacity: 0; } }
   #prompt, #confirm, #talk { display: flex; align-items: center; gap: 12px; min-height: 28px; font-size: 15px; color: #d9cda8; letter-spacing: 2px;
     text-shadow: 0 0 6px #000; opacity: 0; transform: translateY(6px); transition: opacity 0.3s, transform 0.3s; white-space: nowrap; }
+  /* (pass 284) The prompt on the HUD's dark plate, feathered at its ends: a shadow alone lost it over Gull Rock's sand. */
+  #prompt { box-sizing: border-box; padding: 4px 30px; background: linear-gradient(90deg, #0a080700, #0a0807c8 20%, #0a0807c8 80%, #0a080700); }
   #prompt.show, #confirm.show, #talk.show { opacity: 1; transform: none; }
   /* Subtitles (js/lore.js): the speaker's name over the line, at the very bottom, never in the way of the fight. */
   #subtitle { max-width: 760px; margin-top: 8px; text-align: center; opacity: 0; transition: opacity 0.45s; pointer-events: none;
@@ -502,7 +504,7 @@
   #touchPad .touch-btn.teach { border: 3px solid #f2c45a; box-shadow: 0 0 0 1px #000000a0, 0 0 16px #f2c45a99; }
   html.touch #storySkip { min-height: calc(46px / var(--u)); padding: 8px 14px; }   /* a thumb's target on screen, the HUD's scale undone (MENU-03, pass 262: it was 22 px) */
   #storySkip:hover, #storySkip:focus-visible { background: #12304ee6; outline: 2px solid #f2c45a; outline-offset: 1px; }
-  #helpHint { font-size: 13px; color: #c4b99e; text-shadow: 0 1px 2px #000, 0 0 4px #000; transition: opacity 0.4s; opacity: calc(0.75 + var(--calm) * 0.25); }
+  #helpHint { font-size: 13px; color: #c4b99e; text-shadow: 0 1px 2px #000, 0 0 4px #000; padding: 2px 8px; background: #0a0807b0;   /* (pass 284) a plate: it was lost over a white awning */ transition: opacity 0.4s; opacity: calc(0.75 + var(--calm) * 0.25); }
 
   /* Edge vignette: red at low health, a flare when hurt. Opacity comes from hud.js. */
   #vignette { position: absolute; inset: 0; opacity: 0; pointer-events: none;
@@ -892,6 +894,7 @@ const GAME_FILES = [
   'scenery.js',
   'baked-light.js',   // before ultra-post.js: its stage and quality hooks bake first
   'sea-dress.js',   // a harbour level's sea, land, decks and ships (PLAN S4, Corvel); after the bake: drawn lit by the sun
+  'story-goal.js',   // the objective's small glow after a Story cutscene (pass 283)
   'ultra-post.js',
   'style-lab.js',   // ?style=<id>: the art style exploration (PLAN.md item 4); nothing without it
   'ultra-fx.js',
@@ -956,7 +959,7 @@ const GAME_FILES = [
   'device-report.js', // a phone's frame rate, preset, errors and insets to the home server (server/devices.cjs)
   'boot.js',
 ];
-const LOAD_STAMP = '7.293.0';   // bump for each release; stable within a release so browsers can cache scripts
+const LOAD_STAMP = '7.295.0';   // bump for each release; stable within a release so browsers can cache scripts
 const scriptUrl = (file, dir = 'js/') => dir + file + '?v=' + LOAD_STAMP;
 if (location.pathname.endsWith('/') || /\.[^/]+$/.test(location.pathname))   // else the loader first adds the trailing slash
   for (const file of GAME_FILES) if (file !== 'replay.js') {

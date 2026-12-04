@@ -31,16 +31,19 @@
 // Old Hob: a Pillager Brute's figure and moves (js/data/corvel-crew.js), gentler, his own name; a training foe (never in
 // Practice's lists).
 const HOB = { ...ENEMY_BY_ID.pillagerBrute, id: 'hob', name: 'Old Hob', description: 'The dockmaster. Spars with his shed door for a shield.',
-  hp: 420, speed: 1.9, cooldown: [1.4, 2.4] };   // (pass 238: 220 fell before his three cards, counter, blue, Finishing Blow, had shown)
+  hp: 420, speed: 1.9, cooldown: [1.4, 2.4],   // (pass 238: 220 fell before his three cards, counter, blue, Finishing Blow, had shown)
+  onlyFinisher: true };   // (pass 279, Aleix's note 17) the spar ends on the Finishing Blow: a player has done it once before Corvel
 TRAINING_DEFS.push(HOB); ENEMY_BY_ID[HOB.id] = HOB;
 
 const GULL_ROCK = (() => {
   const E = Math.PI / 2;
   const foe = (enemy, x, y, z, yaw) => ({ enemy, spawn: { x, ...(y ? { y } : {}), z, yaw } });
   const T = 'torchboy';
-  const SAND = { floor: 0xc8a466, wall: 0xa8804c }, WET = { floor: 0xa8895a, wall: 0xa8804c }, GRASS = { floor: 0x5c9a4c, wall: 0xa8804c }, PLANK = { floor: 0x9a6a40, wall: 0x6a4428 };
+  const SAND = { floor: 0xbc9450, wall: 0xa8804c }, WET = { floor: 0x9c7c4a, wall: 0xa8804c }, GRASS = { floor: 0x5c9a4c, wall: 0xa8804c }, PLANK = { floor: 0x9a6a40, wall: 0x6a4428 };   // (pass 284) sand deeper and warmer, not paler: the pale beach was the brightest thing on screen
   const rail = { railHeight: 0.6 };
   const gentle = { damage: 0.5, pace: 0.9 };   // the rock's Torchboys: the Captain's least (times CONFIG.storyRun.foes; pass 272: 9-16% of a bar a fight, the climb's start)
+  // (pass 281) the two-Torchboy fights: with turns (pass 273) a light-attack masher lost only 17% there, under note 3's fifth
+  const pair = { ...gentle, damage: 0.65 };
   const C0 = Math.cos, S0 = Math.sin, r3 = v => Math.round(v * 1000) / 1000;
   const yawOf = a => E - a;                    // a facing along angle a (radians from +x toward +z)
   const face = (x, z, at) => Math.atan2(at[0] - x, at[1] - z);   // a facing from (x, z) toward a point
@@ -138,11 +141,13 @@ const GULL_ROCK = (() => {
     // Bright and Bold (look C, as Corvel): noon, full colour.
     atmosphere: { background: 0x8ec4f0, fog: 0x8ec4f0, fogDensity: 0.0018,   // (pass 263) fog and mist the sky's blue, not a milky white
       moon: { color: 0xfff0d8, intensity: 3.4, position: [40, 62, -26] }, ambient: { color: 0xa8b4d0, intensity: 1.35 },
-      hemi: { sky: 0x9ccaf8, ground: 0x6a4c30, intensity: 0.7 }, rim: 0xfff0c0,   // (pass 263) the default exposure; less fill, so shadows keep their bands
+      hemi: { sky: 0x9ccaf8, ground: 0x6a4c30, intensity: 0.7 }, exposure: 0.72, rim: 0xfff0c0,   // (pass 263) less fill, so shadows keep their bands
+      // (pass 276) exposure 0.9 to 0.72 (Corvel 0.6: the judges found the open beach hazy that dark): Aleix, 2026-12-04, "too much
+      // brightness all over the map, icons, UI, and enemy glowing weapons were not easily visible". tools/brightness-check.cjs.
       grade: { shadowTint: [0.84, 0.9, 1.16], highlightTint: [1.05, 1.0, 0.92], saturation: 1.2 },
       sky: { zenith: 0x2a74d8, sun: 0xfff2c8, sunDir: [0.6, 0.55, -0.2] }, embers: 0, dust: 0.05,
       surface: { moss: 0.1, grime: 0.3 }, banners: [0xc83a2a, 0x2a5ab0] },
-    townLook: { plaster: [0xf4ecd8, 0xf2c45a, 0xec9478, 0x7ab8e0], roof: [0xd0402a, 0x2a5aa8, 0x2a9090],
+    townLook: { plaster: [0xa69a80, 0xf2c45a, 0xec9478, 0x7ab8e0], roof: [0xd0402a, 0x2a5aa8, 0x2a9090],
                 timber: [0x4a2a18, 0x5a3420], patterns: ['ends', 'rail'], oriels: 0, dormers: 0.2 },
     start: { x: 3, z: 1, yaw: face(3, 1, [13, -3]) },
     rooms: [
@@ -193,40 +198,42 @@ const GULL_ROCK = (() => {
     // checkpoints (pass 266, Aleix: "one checkpoint before the boss always, and only another one in the middle"): the
     // village's, mid-way, and the headland's, before Hob.
     gated: [
-      { id: 'gr-beach', trigger: BEACH, gate: { x: along(DUNE_IN, DUNE_OUT, 0.5)[0], z: along(DUNE_IN, DUNE_OUT, 0.5)[1], along: dune1A + E, width: 6.6, style: 'barricade' },
-        might: gentle,
+      { id: 'gr-beach', trigger: BEACH, way: { x: along(DUNE_IN, DUNE_OUT, 0.5)[0], z: along(DUNE_IN, DUNE_OUT, 0.5)[1], along: dune1A + E, width: 6.6 },
+        might: pair,
         why: 'one drags the village\'s sea chest to their rowboat; one strips the fish rack',
         enemies: [foe(T, 33.4, 0, -18.9, face(33.4, -18.9, [31, -20.8])), foe(T, 34.8, 0, -12.2, face(34.8, -12.2, [35.4, -9.6]))] },
-      { id: 'gr-village', trigger: VILLAGE, gate: { x: along(LANE_IN, climb1.at(0.5), 0.62)[0], z: along(LANE_IN, climb1.at(0.5), 0.62)[1], along: laneA + E, width: 6.4, style: 'barricade' },
+      { id: 'gr-village', trigger: VILLAGE, way: { x: along(LANE_IN, climb1.at(0.5), 0.62)[0], z: along(LANE_IN, climb1.at(0.5), 0.62)[1], along: laneA + E, width: 6.4 },
         checkpoint: { x: along(LANE_IN, climb1.at(0.5), 0.86)[0], z: along(LANE_IN, climb1.at(0.5), 0.86)[1], yaw: yawOf(laneA) }, might: gentle,
         why: 'one tears down the drying rack, one hauls up the well bucket, one kicks in a hut door',
         enemies: [foe(T, 46.9, 0, 13.8, face(46.9, 13.8, [45.2, 11.6])), foe(T, 55.5, 0, 18.2, Math.PI), foe(T, 51.6, 0, 30.2, 0)] },
-      { id: 'gr-headland', trigger: HEADLAND, gate: { x: steps.at(1.1)[0], z: steps.at(1.1)[1], along: steps.a + E, width: 5.6, style: 'barricade' },
-        checkpoint: { x: steps.at(3)[0], z: steps.at(3)[1], yaw: yawOf(steps.a) }, might: gentle,
+      { id: 'gr-headland', trigger: HEADLAND, way: { x: steps.at(-0.5)[0], z: steps.at(-0.5)[1], along: steps.a + E, width: 5.6 },
+        checkpoint: { x: steps.at(3)[0], z: steps.at(3)[1], yaw: yawOf(steps.a) }, might: pair,
         why: 'one gawks at Corvel burning, one counts their loot; a Rat keeps watch',
         enemies: [foe(T, 99.2, 4, 31.6, E), foe(T, 87.2, 4, 33.2, face(87.2, 33.2, [86, 35.6]))] },
-      { id: 'gr-spar', trigger: SLIP, gate: { x: JF(148, 0)[0], z: JF(148, 0)[1], along: JA + E, width: 4 },
+      { id: 'gr-spar', trigger: SLIP, way: { x: JF(148, 0)[0], z: JF(148, 0)[1], along: JA + E, width: 4 },
         might: { damage: 1.5, pace: 1.3, health: 1.5 },   // (pass 272) the rock's peak, 21% of a bar (was 0.5, 0.85, 0.8: he took nothing)
         why: 'old Hob stands between you and your boat, as he always has',
         enemies: [foe('hob', 107, 0, 6.5, face(107, 6.5, steps.at(12.5)))] },
     ],
     // Optional: a Roof Rat slinging from the lookout's far rim. He wakes with the headland's fight.
     dispersed: [{ behavior: 'sentry', enemy: 'roofRat', x: 93.6, y: 4, z: 38.4, yaw: face(93.6, 38.4, climb.at(7)), zone: 'gr-headland' }],
-    // The controls, taught where the island first asks for them (js/data/lessons.js): the list is the course.
+    // The controls, taught where the island first asks for them (js/data/lessons.js): the list is the course. Pass 279
+    // (Aleix's note 17: "doesn't teach the player what it needs to know for the later game ... Avoid information
+    // overload"): only what Corvel asks of a player, two new moves a fight, each card kept until done once (`practise`).
+    // Jump, the jump attack and the blue glint went (the corner's controls and the world's hints still show them).
+    practise: true,
     lessons: [
       { lesson: 'move', when: { x: 0 } },
       { lesson: 'light', when: { after: 'move' } },
       { lesson: 'roll', when: { after: 'light' } },
-      { lesson: 'lock', when: { zone: 'gr-beach' } },
+      { lesson: 'lock', when: { zone: 'gr-beach' } },          // the beach: lock on, then block
       { lesson: 'block', when: { glint: 'red' } },
-      { lesson: 'flask', when: { hurt: 0.6 } },
+      { lesson: 'flask', when: { hurt: 0.85 } },               // the first wound, a flask's worth
+      { lesson: 'switch', when: { zone: 'gr-village' } },      // the village's three: switch, then deflect
       { lesson: 'parry', when: { zone: 'gr-village' } },
-      { lesson: 'dodge', when: { after: 'parry' } },
-      { lesson: 'switch', when: { group: 2 } },
+      { lesson: 'dodge', when: { zone: 'gr-headland' } },      // the headland: dash into a blow, then the heavy
       { lesson: 'heavy', when: { zone: 'gr-headland' } },
-      { lesson: 'jumpAttack', when: { after: 'heavy' } },
-      { lesson: 'counter', when: { zone: 'gr-spar' } },
-      { lesson: 'blue', when: { glint: 'blue' } },
+      { lesson: 'counter', when: { zone: 'gr-spar' } },        // Hob: counter, then the Finishing Blow, which alone fells him
       { lesson: 'finisher', when: { cracked: 2 } },
     ],
     // The sea round the rock (js/sea-dress.js); Corvel burning on the eastern horizon, the Captain's ship off it.
@@ -257,7 +264,7 @@ const GULL_ROCK = (() => {
       // Corvel burning: glows and plumes along its shore.
       fires: [[420, -6, 14, 46], [452, 22, 22, 60], [488, -10, 18, 40], [438, 36, 12, 34]],
       clouds: [[-60, 80, -270, 150, 0], [130, 92, -290, 170, 1], [250, 86, 220, 150, 3], [-120, 80, 160, 130, 2]],
-      colors: { wall: 0xb8ac98, weed: 0x3e6a4a, coping: 0xd6cab4, rock: 0xc29a6a, rock2: 0xb08458, rock3: 0xd4ae7a, grass: 0x6aa86a,
+      colors: { wall: 0x9c907a, weed: 0x3e6a4a, coping: 0xb0a48c, rock: 0xc29a6a, rock2: 0xb08458, rock3: 0xd4ae7a, grass: 0x6aa86a,
         plank: 0x9a6a40, plank2: 0x8a5c36, plank3: 0xa8764a, dark: 0x3a2416, pile: 0x5a3a24, beam: 0x6a4428, bollard: 0x3a3430, post: 0x6a4428, rope: 0xc8a870,
         port: 0x2a1c14, boat: 0x7a5434, boatSeat: 0xa8764a, wheel: 0x8a5430, island: 0x3e7a52, islandTop: 0x6aa86a,
         charred: 0x2a1e18, charredWale: 0x5a2418, charredDeck: 0x3a2a20, charredSail: 0x3a3028, fireGlow: 0xffa040 },
@@ -278,18 +285,24 @@ const GULL_ROCK = (() => {
       ].map(JFshot) },
       cutscenes: [
         // 01: home, and smoke on the horizon. Then who has landed on the beach.
-        { id: 'gr-opening', at: 'start', shots: [
+        // (pass 283, Aleix's note 13) Every scene leaves you facing what comes next, its `goal` glowing (js/story-goal.js).
+        { id: 'gr-opening', at: 'start', then: { goal: [33, 1.2, -18] }, shots: [
           { time: 3.0, from: [5, 3.2, -2], to: [7, 3.6, -1], look: [470, 30, 10], lookTo: [470, 34, 10], line: 'Corvel is burning.' },
           { time: 3.0, from: [21, 3.4, -6], to: [23.5, 3, -7.5], look: [33, 1.2, -18], lookTo: [34, 1.2, -17], line: 'Oi! The Captain said grab everything that shines!' },
         ] },
         // 02: the lookout, from the top of the cliff path. Corvel in full view, and the Captain's ship burning off it.
-        { id: 'gr-lookout', trigger: [climb.at(5, -2.6), climb.at(6.8, -2.6), climb.at(6.8, 2.6), climb.at(5, 2.6)], shots: [
+        { id: 'gr-lookout', trigger: [climb.at(5, -2.6), climb.at(6.8, -2.6), climb.at(6.8, 2.6), climb.at(5, 2.6)], then: { goal: [93, 5.2, 32.4] }, shots: [
           { time: 2.8, from: [85, 7.5, 34], to: [88, 7.2, 33.5], look: [400, 8, -30], lookTo: [430, 12, -10], line: 'That\'s Captain Brann\'s ship.' },
         ] },
         // 03: old Hob, between you and your boat, as you come down the last steps.
-        { id: 'gr-hob', trigger: [steps.at(10, -2.6), steps.at(12.3, -2.6), steps.at(12.3, 2.6), steps.at(10, 2.6)], shots: [
+        { id: 'gr-hob', trigger: [steps.at(10, -2.6), steps.at(12.3, -2.6), steps.at(12.3, 2.6), steps.at(10, 2.6)], then: { goal: [107, 1.6, 6.5] }, shots: [
           { time: 2.8, from: [100.5, 2.8, 12.5], to: [102, 2.5, 10.5], look: [107, 2, 6.5], lookTo: [107, 2.2, 6.5], line: 'Off to fight Brann, kid? Get past old Hob first!' },
         ] },
+        // 04 (pass 283, Aleix's note 13: "after defeating a boss, the ship animation should pop up"): Hob down, your boat at
+        // the jetty, the camera turning to her lit helm; it glides down behind you on the jetty, facing her helm, her gangway ahead.
+        { id: 'gr-boat', at: 'end', then: { at: JF(157, -1.2), goal: JF3([151.2, 2.8, 4.8]) }, shots: [
+          { time: 3, from: [163, 4.6, -9], to: [161, 4.2, -8], look: [157, 1.6, 4], lookTo: [151.2, 1.8, 4.8] },
+        ].map(JFshot) },
       ],
     },
   };

@@ -59,7 +59,7 @@
       weapon: ['wood', 'pitch', 'burn'],
     }),
     softJoints: joints, weapon: null, eyes: null, anim: crewAnim,
-    edgeTell: { slot: 'pitch', size: 0.35, along: 0.8 },   // the wind-up glows on the torch's head, not over his body
+    edgeTell: { slot: 'pitch', size: 0.75, along: 0.8 },   // the wind-up glows on the torch's head, not over his body; (pass 284) 0.35 to 0.75: a dot beside the flame, lost on Corvel's floors
   };
 
   // The Pillager Brute (tools/blender/pillager_brute.py): a bare barrel of a man in Brann's red waistcoat and gold sash,

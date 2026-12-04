@@ -1278,9 +1278,9 @@ const multiplayer = (() => {
   function applyProgress(frame, full = false) {
     if (Array.isArray(frame.gates)) {
       for (const s of frame.gates) {
-        const g = world.gates.find(g => g.id === s.id);
+        const g = world.gates.find(g => g.id === s.id) || (Game.zones.find(z => z.id === s.id && z.gate.none) || {}).gate;   // a zone with no gate (pass 283)
         if (!g || g.open || !s.open) continue;
-        g.open = true; if (full) g.lift = 1;
+        g.open = true; if (full || g.none) g.lift = 1;
         const z = Game.zones.find(z => z.gate === g);
         if (z) z.beaten = true;
         events.emit('gateOpened', { gate: g, shortcut: !z });

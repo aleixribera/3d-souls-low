@@ -34,7 +34,7 @@
     expect.ok(sim.until(() => z.gate.open, 3) >= 0, `zone ${id}: its gate opens once its fighters are down`);
   }
 
-  test('Gull Rock: a new Story game opens on home, Corvel burning; four fights out in the open teach every move', () => aside(() => {
+  test('Gull Rock: a new Story game opens on home, Corvel burning; four fights out in the open teach what Corvel needs', () => aside(() => {
     storyRun.newGame();
     expect.ok(storyCutscene.active && storyCutscene.id === 'gr-opening', 'the opening plays: Corvel burning, the Torchboys landed');
     const ids = Game.enemies.map(e => e.def.id), n = id => ids.filter(i => i === id).length;
@@ -43,8 +43,8 @@
     expect.ok(Game.zones.length === 4 && cps === 'gr-village, gr-headland', `four fights, two checkpoints: mid-way and before Hob (${cps})`);
     expect.ok(L().rooms.filter(r => !r.unseen).every(r => r.open), 'every fight under the sky');
     const taught = L().lessons.map(l => l.lesson);
-    for (const m of ['move', 'light', 'roll', 'lock', 'block', 'flask', 'parry', 'dodge', 'switch', 'heavy', 'jumpAttack', 'counter', 'blue', 'finisher'])
-      expect.ok(taught.includes(m), `the island teaches ${m}`);
+    // Pass 279 (Aleix's note 17): only what Corvel asks of a player; jump, the jump attack and blue went.
+    expect.ok(taught.join() === 'move,light,roll,lock,block,flask,switch,parry,dodge,heavy,counter,finisher', `the island teaches Corvel's moves (${taught})`);
     sim.until(() => !storyCutscene.active, 10);
     expect.ok(Game.player.x < 8, 'control back at your hut');
   }));
@@ -78,7 +78,16 @@
     expect.ok(storyCutscene.active && storyCutscene.id === 'gr-hob', 'old Hob steps up by the slip');
     sim.until(() => !storyCutscene.active, 5);
     win('gr-spar');
-    sim.seconds(R.resultDelay + 0.5);
+    // (pass 283, Aleix's note 13) Hob down: your boat's scene, then the camera glides back behind you, facing her lit helm
+    expect.ok(sim.until(() => storyCutscene.active, R.resultDelay + 1) >= 0 && storyCutscene.id === 'gr-boat', 'Hob down: the scene of your boat plays');
+    const boat = L().story.cutscenes.find(c => c.id === 'gr-boat'), glideAt = sim.until(() => storyCutscene.gliding, 5);
+    const camFrom = Game.cam.pos.clone();
+    sim.step(1);
+    const firstStep = Game.cam.pos.distanceTo(camFrom);
+    expect.ok(glideAt >= 0 && firstStep < 0.5, `its camera glides back, no cut (first step ${firstStep.toFixed(2)} m)`);
+    sim.until(() => !storyCutscene.active, 5); sim.step(2);
+    const P = Game.player, g = boat.then.goal, off = Math.abs(((Math.atan2(g[0] - P.x, g[2] - P.z) - P.yaw + 3 * Math.PI) % (2 * Math.PI)) - Math.PI);
+    expect.ok(off < 0.05 && storyGoal.shown, `and you face her helm, its glow lit (${off.toFixed(3)} rad off)`);
     expect.ok(!storyResult.open && storyRun.run.resultSeen, 'no result screen: the way on is open');
     expect.ok($('storySkip').hidden, 'and the skip steps aside');
     const H = L().story.helm;

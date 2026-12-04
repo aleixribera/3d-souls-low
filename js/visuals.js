@@ -455,6 +455,11 @@ function addWeaponEmbers(weapon, W) {
 function makeWarnGlow() {
   const G = VIS.windupGlow, s = glowSprite(G.color, G.boost, G.size, 0, null);
   s.position.set(0, 0, G.along); s.visible = false;
+  // (pass 284) A painted backing under the light: added light vanishes over a pale floor or a torch's own flame (a
+  // Torchboy's tell read in the noise), so a deep-red disc, drawn normally, tints whatever is behind; the light goes over it.
+  const B = G.backing, back = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW_TEX, color: new THREE.Color(G.color).multiplyScalar(B.dim),
+    transparent: true, depthWrite: false, opacity: 0, fog: false }));
+  back.scale.setScalar(B.size); back.renderOrder = 1; s.renderOrder = 2;   // drawn after the scene's other see-through effects: a tell stays on top of smoke and flame s.add(back); s.userData.back = back;
   return s;
 }
 
@@ -1740,7 +1745,7 @@ function registerVisualListeners() {
   events.on('enemyDeath', d => { if (!d.enemy.training) visuals.blood({ x: d.enemy.x, y: d.enemy.y + 0.2, z: d.enemy.z }, VIS.blood.deathSize, false); });
   events.on('playerDeath', d => visuals.blood(chest(d.player), VIS.blood.deathSize));
   events.on('rest', d => visuals.flare(d.bonfire));
-  events.on('gateOpened', d => visuals.gateDust(d.gate));
+  events.on('gateOpened', d => d.gate.none || visuals.gateDust(d.gate));   // a zone with no gate (pass 283): no dust
   // A boss's grip (pass 72): the hand closing, each struggle, and the letting go; embers burn off you while it holds you.
   events.on('seized', d => spawnBurst(chest(d.body), VIS.grip.seize));
   events.on('struggle', d => spawnBurst(chest(d.body), VIS.grip.struggle));

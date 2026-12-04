@@ -268,7 +268,7 @@ const storyRun = (() => {
     }
     if (storyCutscene.active) {
       const cut = storyCutscene.def, going = storyCutscene.step(dt);
-      if (going && cut && cut.cast) stageCast(cut, dt);
+      if (going && cut && cut.cast && !storyCutscene.gliding) stageCast(cut, dt);   // the glide back (pass 283) holds the cast where its last shot left it
       return true;
     }
     if (storyResult.open) { storyResult.poll(); return true; }
@@ -321,11 +321,11 @@ const storyRun = (() => {
   function setSail(d) {
     if (online) { helmOff = true; multiplayer.door(d); events.emit('storyDoor', { door: d.id, to: d.to }); return; }   // the server takes the party on
     const S = def.story.sail, ship = def.harbour.ships.find(s => s.id === S.ship), p = Game.player;
-    sailing = { door: d, t: 0, len: storyCutscene.length(S), ship: S.ship, distance: S.distance, offset: 0, x: p.x, z: p.z,
+    sailing = { door: d, t: 0, len: storyCutscene.length(S, false), ship: S.ship, distance: S.distance, offset: 0, x: p.x, z: p.z,
       fwd: [Math.sin(ship.yaw), Math.cos(ship.yaw)], yaw: ship.yaw };
     p.yaw = ship.yaw;
     events.emit('storySail', { door: d.id, to: d.to });
-    storyCutscene.play(S, { onEnd: () => { if (!on || !sailing) return; leaving = { door: d, t: 0 }; $('fade').classList.add('show'); save(); events.emit('storyDoor', { door: d.id, to: d.to }); } });
+    storyCutscene.play(S, { glide: false, onEnd: () => { if (!on || !sailing) return; leaving = { door: d, t: 0 }; $('fade').classList.add('show'); save(); events.emit('storyDoor', { door: d.id, to: d.to }); } });
   }
   // The ship pulls away from the dock, slowly, then faster; the player stands on her deck.
   function sail(dt) {

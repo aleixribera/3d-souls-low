@@ -402,7 +402,7 @@ void main() {
     mesh(g, merge(parts), painted());
     g.position.set(at[0], y, at[1]); g.rotation.y = yaw;
     G.add(g);
-    // Lit once the level's result is closed: a warm halo over the wheel, the way on.
+    // Lit once the boss is down (pass 283: in the closing scene's shot of her too): a warm halo over the wheel, the way on.
     const halo = glowSprite(0xffd27a, 1.4, 3.2, 0.0, null); halo.position.set(at[0], y + 1.4, at[1]); G.add(halo);
     return { group: g, halo };
   }
@@ -502,7 +502,7 @@ void main() {
       if (s.bob) s.group.rotation.z = Math.sin(t * 0.7 + s.seed) * 0.012;
       s.hull.x = s.hx + s.fwd.x * d; s.hull.y = s.hz + s.fwd.z * d;
     }
-    if (st.helm) st.helm.halo.material.opacity = typeof storyRun !== 'undefined' && storyRun.active() && storyRun.run.resultSeen ? 0.55 + Math.sin(t * 3) * 0.15 : 0;
+    if (st.helm) st.helm.halo.material.opacity = typeof storyRun !== 'undefined' && storyRun.active() && storyRun.run.done ? 0.55 + Math.sin(t * 3) * 0.15 : 0;
   });
   return { get state() { return st; } };
 })();

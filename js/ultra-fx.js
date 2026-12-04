@@ -599,6 +599,7 @@ void main() {
   // World actions: a barricade bursts into splinters; a portcullis grinds up its posts (sparks while it lifts, see below)
   when('gateOpened', d => {
     const g = d.gate, y = g.y || 0, z = g.z ?? 0;
+    if (g.none) return;   // a zone with no gate (pass 283)
     if (g.style === 'barricade') {
       chunkBurst(g.x, y + 0.6, z, 16, 0.9, 'wood'); chunkBurst(g.x, y + 0.4, z, 6, 0.6);
       dustRing(g.x, y, z, 16, 2, U.puffs.dust, 1.5); ultraPost.wave({ x: g.x, y: y + 1, z }, 0.7, 1.2);
