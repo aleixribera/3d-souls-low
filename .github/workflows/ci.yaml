@@ -11,10 +11,15 @@ on:
 permissions:
   contents: read
 
-# Every commit on main gets its own complete run: the container publishes only from a green one (tools/ci-gate.sh),
-# and a shared group would cancel a release run left waiting. A PR's newer push cancels its old run.
+# A push holding a release commit (tools/release.cjs: "v<version>: <title>") gets its own complete run: the container
+# publishes only from a green one (tools/ci-gate.sh), so nothing may cancel it. Other main pushes share one group: the run going
+# finishes, and a newer push replaces the one waiting. Why: with every push in its own group, 6 runs of 13 jobs queued
+# for 20 runners and a release waited 10+ min to start (pass 302). A PR's newer push cancels its old run.
 concurrency:
-  group: ci-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  group: >-
+    ${{ github.ref != 'refs/heads/main' && format('ci-{0}', github.ref)
+    || contains(toJSON(github.event.commits.*.message), '"v')
+    && format('ci-release-{0}', github.sha) || 'ci-main' }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:

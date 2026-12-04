@@ -23,11 +23,14 @@ Measured from `gh run view --json jobs` (pass 302, 2026-12-04).
 
 | Step | Before | After |
 |---|---|---|
-| CI on the release commit (13 jobs; queued behind other main runs, 20 runners) | 8-13 min | skipped when the release only bumps the version on a commit CI passed (`tools/version-only.cjs`) |
+| CI on the release commit (13 jobs; queued behind up to 6 other main runs, 20 runners) | 8-13 min, 20+ queued | skipped when the release only bumps the version on a commit CI passed (`tools/version-only.cjs`) |
 | Gate notices green (polled every 60 s / 15 s) | 0-1 min | 0-15 s |
 | Build, smoke-test, push the multi-arch image (after the gate / during it) | 1.5 min | 0 (staged already); retag ~20 s |
 | Homelab pulls `latest` (`hl-games.timer`, 3 min / 1 min, lobby empty) | 0-3 min | 0-1 min |
 | **Tag to players** | 25+ min (v7.296.0), 15 min (v7.290.0) | see the release below |
+
+Other main pushes now share one CI group (one run going, the newest waiting), and a push holding a release keeps
+its own run, so a release no longer queues behind every pass's push.
 
 **The fast route:** push the code first and let its CI run; cut the release (`node tools/release.cjs`) as its own push
 on top. The gate then publishes as soon as the code's run is green, without the release's own run. A release pushed
