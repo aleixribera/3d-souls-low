@@ -18,6 +18,9 @@ Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the
 - **Level 1 perfect first** (Aleix, 2026-12-04: "unless we get a perfect level 1, we don't build anything else for the
   story mode"): Story passes work only on the Captain's island (Gull Rock, Corvel) and the systems in it; no S4b boss
   models, no new islands, until he calls level 1 done.
+- **Level 1 rebuild and combat rework** (Aleix, 2026-12-04 night: "spend all night (and tomorrow too, until I tell you
+  to stop basically) working on this"): first in line for Story and Combat, over PLAN's other items; the brief is
+  `docs/level1-rebuild.md`. Tracks: `Story` (Corvel layout; foes; tutorial), `Combat`, `Bosses`.
 - **The boss rework** (Aleix, 2026-12-04: "ALL BOSSES REWORKED. Following the older scarier \"boss\" style, like the
   elden ring bosses, with today's improvements"; one agent per boss, overriding "Level 1 perfect first" for bosses):
   `Track: Bosses`, each pass owns one boss's files. Blender: `BROWSER_LOCK=<main checkout>/.scratch/blender.lock
