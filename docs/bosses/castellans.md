@@ -37,16 +37,20 @@ So it was a rework: three moves, three parries, a phase two of its own, and the 
 
 ## Idea
 
-Twin sisters who split the one suit of armour that came back gilded from Aurel (STORY.md, part one, chapter 8): Hale
-took the helm, the breastplate and the axe; Harrow the gauntlets, the greaves and the weight. **Fighting them is about
-the call and the answer:** one sister's blow sends you where the other's lands. When one falls, the other kneels by her,
-rises in the whole suit, and does alone what took two.
+The salvage sisters of Brassdeep (STORY.md 13): twins who split one diving suit and bicker mid-fight. **Fighting them
+is about the call and the answer:** one sister's blow sends you where the other's lands. When one falls, the other
+kneels by her, puts on the whole suit, and does alone what took two.
 
-## Silhouette
+## Silhouette (the boss rework, pass 299)
 
-Two tall (1.75x) figures in sea-grey surcoats with a white bar. Hale: the helm with its wave crest, broad gilt
-spaulders, a ragged cape and the long bearded axe. Harrow: bare-headed with one long braid, the great gilt gauntlets
-held up before her face and the greaves. From 20 m: the axe against the fists.
+Two silhouettes that read apart from 20 m, as Elden Ring's duos do. Hale: a hulking, hunched diving suit, the corroded
+brass helmet sunk between domed pauldrons, one barred port with two eyes burning in its dark, verdigris and barnacles,
+lead weights on chest and back, the air hose looped to her back, and the salvage axe (a crescent blade, a gaff hook on
+its back, a lead butt weight). Harrow: bare-headed, a wild red mane and a braid with a lead sinker, a manic open grin,
+a torn teal shirt, a belt of diving weights, chain wound round both forearms and lead knuckle blocks, and the suit's
+huge lead boots. Model: `tools/blender/castellans.py` (pieces `castellans:<sister>_<bone>__<slot>`), each sister
+inside the boss budget, the other half hidden for the whole phase (Hale puts on the lead boots; Harrow the helmet,
+corselet and axe). Before: the gilded castellans of Saltgrave (`fight-hale.jpg`). Final sheet: `castellans-final.jpg`.
 
 ## Moveset
 
