@@ -2,7 +2,8 @@
 
 The twelfth boss through the system (`system.md`; PLAN item 6, the roster in the order players meet them). Data:
 `js/data/bosses/kindling-tree.js` (boss id `kindlingTree`, model `kindlingTree`); model: `tools/blender/kindling_tree.py`.
-Status: pass 149, the audit and the rework (below); pass 152, the `bars-1` round and its fixes (below); awaiting Aleix's fight.
+Status: pass 149, the audit and the rework (below); pass 152, the `bars-1` round and its fixes (below); pass 295, the
+model made scary (below, Aleix: "The tree is terrible"); awaiting Aleix's fight.
 
 ## Moveset audit (pass 149): rework
 
@@ -118,3 +119,18 @@ now coiled low, the bough drawn back level and the claw levelled at you, one lin
 Rechecked on the strips (`docs/scorecard/now/kindling-tree-*.jpg`). Left: every strip opens on the guard with the right
 splay's halo low by its roots (the first frame of every boss's strip is its guard); the Bramble Sweep's floor line reads
 as a hazard to the judge while it is red (a parry), which is the pending call on whether it should be jump-only.
+
+## Made scary (pass 295)
+
+Aleix, 2026-12-04: "The tree is terrible ... make them scary like the old elden ring bosses". Its fight was already its
+own (10 rooted, 11 ablaze, every wind-up its own, `bars-1` met), so the moves stay; the figure and how it stands change.
+- **Charred, burning from inside**: black bark (`visual.skin` drives the cel tint), the fire only in its cracks: sixteen
+  wide ember seams in the fissures between its ridges, always lit; its crown burns always (STORY.md 9), harder ablaze.
+- **A face of burning hollows** where the card had a cartoon face: two slanted eye pits under a split brow, a coal in
+  each, and a long ragged maw down its breast with splintered heartwood fangs and its furnace behind them.
+- **Hunched over you** (posture: trunk and crown bowed forward), boughs held out low and forward with **long hooked
+  talons** (claws 0.6-0.9 m at scale 1, were 0.4-0.54).
+- **A banyan's crown**: wider, with aerial roots hanging from it (`head__root`), so its top reads at 20 m.
+- Heavier idle (a slow heaving breath, its crown swaying, a sudden jerk), a dragging lurch, a deeper death buckle.
+- 13,862 triangles (inside a boss's 14,000; `tests/kindling-tree-mesh.cjs`).
+Final sheet: `docs/bosses/kindling-tree-final.jpg`; a Boss Rush fight: `docs/bosses/kindling-tree-final.mp4`.

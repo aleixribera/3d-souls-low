@@ -34,14 +34,14 @@ MODEL_DEFS.kindlingTree = {
   proportions: { shoulderX: 0.42 },
   limbs: { armL: { len: 1.5 }, armR: { len: 1.5 } },
   // Boughs held out and a little forward, the crown leaning back: it looms.
-  posture: { chest: [-0.04, 0, 0], head: [-0.1, 0, 0], armL: [-0.3, 0, 0.32], armR: [-0.3, 0, -0.32], elbowL: [-0.35, 0, 0], elbowR: [-0.35, 0, 0] },
+  posture: { chest: [0.16, 0, 0], head: [0.12, 0, 0], armL: [-0.45, 0, 0.42], armR: [-0.45, 0, -0.42], elbowL: [-0.5, 0, 0], elbowR: [-0.5, 0, 0] },   // (pass 295) hunched over you, talons forward
   materials: {
-    bark: { tex: 'emberBark', tint: 0xffffff, decay: 0.55, size: 512, rim: 0.3 },
+    bark: { tex: 'churchShingle', tint: 0xfff0e8, decay: 0.55, size: 512, rim: 0.45 },   // (pass 295) charred black, the fire in its cracks (a tint sets hue only)
     heartwood: { tex: 'churchPlank', tint: 0xf0c890, decay: 0.45, rim: 0.4 },   // the hollow's lips: older, paler wood
-    root: { tex: 'churchLog', tint: 0x9a6a48, decay: 0.7 },
+    root: { tex: 'churchOak', tint: 0xffffff, decay: 0.7, rim: 0.4 },
     thorn: { tex: 'bone', tint: 0xd8c0a0, decay: 0.55, rim: 0.4 },
     leaf: { tex: 'execPlumage', tint: 0xff8a50, decay: 0.5, double: true, rim: 0.3 },
-    ember: { glow: 0xff8a30 },             // the coal in the hollow, the thin seams: always
+    ember: { glow: 0xffa036 },             // its eyes, the furnace in its maw, the seams, the crown's flames: always
     burn: { glow: 0xff6a20, burn: true },  // the wide seams and the flaming tips: only once it catches
   },
   bones: { vineL: { parent: 'elbowL', at: [0.05, -0.02, -0.04] }, vineR: { parent: 'elbowR', at: [-0.05, -0.02, -0.04] } },
@@ -49,7 +49,7 @@ MODEL_DEFS.kindlingTree = {
   parts: Object.entries({
     chest: ['bark', 'heartwood', 'ember', 'burn', 'thorn'], spin: ['bark'], legL: ['root'], legR: ['root'], kneeL: ['root'], kneeR: ['root'],
     armL: ['bark', 'thorn', 'burn'], armR: ['bark', 'thorn', 'burn'], elbowL: ['bark', 'root', 'thorn', 'burn'], elbowR: ['bark', 'root', 'thorn', 'burn'],
-    vineL: ['root'], vineR: ['root'], head: ['bark', 'leaf', 'thorn', 'burn', 'ember'],
+    vineL: ['root'], vineR: ['root'], head: ['bark', 'root', 'leaf', 'thorn', 'burn', 'ember'],
   }).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `tree:${bone}__${s}`, bone, slot: s, tile: 0.42 }))),
   weapon: null,
   eyes: null,   // no face: the coal in its breast is what looks at you
@@ -59,8 +59,9 @@ MODEL_DEFS.kindlingTree = {
     crown: { bone: 'head', at: [0, 0.45, 0], size: 0.7 } },
   tellsGrow: true,
   anim: {
-    idle: { breathRate: 0.35, breath: 0.01, headDrift: 0.03, sway: 0.02, twitch: 0 }, walk: { twist: 0.08, roll: 0.05, headNod: 0.03, elbow: 0.1, drag: 0.12 },
-    flinch: { head: 0.2, chest: 0.2, arms: 0.3 }, death: { buckle: 0.6, slump: 1.0 },
+    // (pass 295) a slow, heaving breath, the crown swaying over you; it lurches on its roots, dragging its talons
+    idle: { breathRate: 0.3, breath: 0.022, headDrift: 0.06, sway: 0.04, twitch: 0.15 }, walk: { twist: 0.12, roll: 0.09, headNod: 0.06, elbow: 0.18, drag: 0.22 },
+    flinch: { head: 0.25, chest: 0.25, arms: 0.4 }, death: { buckle: 0.9, slump: 1.0 },
     cloth: [{ bone: 'vineL', gain: 0.2, k: 30, damp: 3.4, flutter: 0.06 }, { bone: 'vineR', gain: 0.2, k: 30, damp: 3.4, flutter: 0.06 }],
   },
 };
@@ -257,8 +258,8 @@ MODEL_DEFS.kindlingTree = {
   const TREE = {
     id: 'kindlingTree', model: 'kindlingTree', name: 'The Kindling Tree',
     description: 'The Ember\'s own root, given limbs, where it began. Rooted in the heartwood, it does not walk to you: its boughs lash, its claw marks the floor to burn a moment later, and far off it goes down into its roots and the floor heaves after you. When the heave stops, get off the swelling. At 60% it catches and tears itself free.',
-    scale: 2.5, bulk: 1.3, radius: 1.0, color: 0x6a2a14, weapon: 'none', idle: 'sway',
-    visual: { skin: 0x7a3a1c, roughness: 0.85, rim: 0.6 },
+    scale: 2.5, bulk: 1.3, radius: 1.0, color: 0x2e221e, weapon: 'none', idle: 'sway',
+    visual: { skin: 0x3a2c28, roughness: 0.85, rim: 0.6 },   // (pass 295) charred black bark: its fire reads against it
     holyLight: { color: 0xff8a2a, core: 0xffd890 },   // its marks: the Ember's red-gold (js/holy.js)
     // hp: kept from v7.65.0 (a skilled player alone beats it in about a minute, tools/bot-fights.cjs BOTS=1 CLEAN=1).
     hp: 2500, poise: 270, speed: 0, turnRate: 2.6, trackRate: 1.8, approach: 0, kite: 0,
