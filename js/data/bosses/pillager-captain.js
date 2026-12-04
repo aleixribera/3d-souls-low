@@ -146,7 +146,7 @@
   const sprung = { ...arched, crouch: 0.5, lean: 0.12, legL: [-1.0, 0, 0], kneeL: [1.0, 0, 0], legR: [0.2, 0, 0], kneeR: [0.9, 0, 0] };
   const landed = { ...cleft, crouch: 0.42, lean: 0.7, kneeL: [0.8, 0, 0], kneeR: [0.5, 0, 0] };
   ATTACK_POSES.pillagerBoard = { ease: { windup: 'inOutSine', active: 'inQuad', follow: 'outCubic', recovery: 'inOutCubic' }, lag: { weapon: 0.08, head: 0.05 },
-    hits: [{ windup: sprung, strike: landed, follow: wrenched }] };
+    hits: [{ windup: sprung, strike: landed, follow: followOn(sprung, landed) }] };
   ATTACK_POSES.pillagerCleave = { ease: { windup: 'inOutSine', active: 'inQuad', follow: 'outCubic', recovery: 'inOutCubic' }, lag: { weapon: 0.08, chest: 0.03, neck: 0.04, head: 0.05 },   // the follow-through carries the strike's speed on: a long chest lag stalled it a frame (tests/pose-via.cjs)
     hits: [{ windup: arched, strike: cleft, follow: wrenched, via: {
       windup: [...POSE_LIBRARY.haftOverheadRaise.keys, load],   // (pass 111) the raise as a person does it (js/data/pose-library.js)
