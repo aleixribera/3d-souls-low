@@ -896,7 +896,7 @@ const CONFIG = {
     },
     // Characters: cloth desaturated toward grey, a separate (pale) skin or helmet material.
     enemy: { desaturate: 0.3, darkMul: 0.6, skin: 0xa8a294, skinRoughness: 0.75 },
-    windupGlow: { color: 0xff2a10, boost: 2.2, opacity: 0.85, size: 1.5, along: 0.6 },   // additive halo on the blade; ignores fog
+    windupGlow: { color: 0xff2a10, boost: 2.6, opacity: 0.85, size: 1.5, along: 0.6 },   // additive halo on the blade; ignores fog; (pass 276) boost 2.2 to 2.6: it washed out on the daylight levels
     weaponEmbers: { color: 0xff7a30, boost: 1.6, size: 1.1, opacity: 0.55, pierce: 0.6, edge: 2.2 },   // a weapon glowing with embers
     // Every unparryable attack has a cold blue blade. Roll-only attacks also show a faint ground ring
     // as the wind-up starts (`ring`: size, `opacity`: its peak).

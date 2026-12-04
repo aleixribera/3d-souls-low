@@ -38,13 +38,16 @@ const CORVEL = (() => {
   const atmosphere = { ...townAir,
     background: 0x8ec4f0, fog: 0x8ec4f0, fogDensity: 0.0022,   // (pass 229) thinner: the harbour is seen across the water; (pass 263) the sky's blue, not a milky white
     moon: { color: 0xfff0d8, intensity: 3.4, position: [40, 62, 26] }, ambient: { color: 0xa8b4d0, intensity: 1.35 },
-    hemi: { sky: 0x9ccaf8, ground: 0x6a4c30, intensity: 0.7 }, rim: 0xfff0c0,   // (pass 263) the default exposure; less fill, so shadows keep their bands
+    hemi: { sky: 0x9ccaf8, ground: 0x6a4c30, intensity: 0.7 }, exposure: 0.6, rim: 0xfff0c0,   // (pass 263) less fill, so shadows keep their bands
+    // (pass 276) exposure 0.9 to 0.6: Aleix, 2026-12-04, "too much
+    // brightness all over the map, icons, UI, and enemy glowing weapons were not easily visible". tools/brightness-check.cjs.
     grade: { shadowTint: [0.84, 0.9, 1.16], highlightTint: [1.05, 1.0, 0.92], saturation: 1.2 },
     sky: { ...town.atmosphere.sky, zenith: 0x2a74d8, sun: 0xfff2c8, sunDir: [0.6, 0.55, 0.2] }, embers: 0.6,
     surface: { moss: 0.1, grime: 0.45 }, banners: [0xc83a2a, 0x2a5ab0],
     // (pass 234) Smoke a light warm grey: the night town's near-black read as smudges from above under the noon sky.
     smoke: { color: 0x9c98a4, light: 0xffb27a, opacity: 0.5 } };
-  const townLook = { ...town.townLook, plaster: [0xf0e6d0, 0xece0c4, 0xe4cc98, 0xe0b8a4, 0xd0d8c8, 0xccd6e0],   // low-chroma plasters: look C's grading
+  const townLook = { ...town.townLook, plaster: [0xb9b1a1, 0xb6ad97, 0xb09d75, 0xad8d7e, 0xa1a79a, 0x9da5ad],   // low-chroma plasters: look C's grading;
+    // (pass 276) two shades deeper: lit at the cel bands they read near-white, so the HUD and a foe's glow washed out on them
     // saturates them (pass 270 clip reader: whole walls of pure blue and yellow read as a toy set); colour rides roofs and shops
     roof: [0xd0402a, 0x2a5aa8, 0xe07a2a, 0x2a9090], timber: [0x4a2a18, 0x2a2420, 0x5a3420],
     // (pass 270, judges: "bare plaster walls") a shop on every ground storey: painted storeys in the board's warm
@@ -124,7 +127,7 @@ const CORVEL = (() => {
 
   // ---- Edges, side by side round each outline: 'wall' where houses front it, 'rail' over the water or a drop ----
   const W_ = 'wall', R_ = 'rail', O_ = 'open';
-  const stone = { floor: 0x7c7468, wall: 0xd6cab4 }, cobble = { floor: 0x8a7c6a, wall: 0xd6cab4 }, quayStone = { floor: 0x9a8e7c, wall: 0xd6cab4 };
+  const stone = { floor: 0x645c52, wall: 0xa29783 }, cobble = { floor: 0x6e6354, wall: 0xa29783 }, quayStone = { floor: 0x7a705f, wall: 0xa29783 };   // (pass 276) a shade deeper: lit at the cel bands they read near-white
   const plank = { floor: 0x9a6a40 }, rockTop = { floor: 0xc29a6a, wall: 0xb08458 }, OPEN = { n: O_, s: O_, e: O_, w: O_ }, railHeight = 0.9;
   const room = (id, outline, y, look, edges, o = {}) => ({ id, outline, ...(y ? { y } : {}), open: true, ...look, edges, railHeight, ...o });
   const rooms = [
