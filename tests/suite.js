@@ -4960,9 +4960,10 @@
       const p = Game.player, e = Game.duel;
       if (phase === 'field') { e.phaseIds = ['field']; e.enterPhase(0); e.boss = { retreat: { to: [e.x + 20, 0, e.z], kneel: 1, hop: 1, wait: 1, fly: 1 } }; }
       else { e.phaseIds = ['field', 'throne', 'knell']; e.enterPhase(phase === 'throne' ? 1 : 2); }
-      e.hp = 100; cracked(e); finLog.length = 0; counterOn(e, p);
+      // 150: the counter (a light's 42 x 2.4 since pass 308) must leave the bar standing for the blow to end it
+      e.hp = 150; cracked(e); finLog.length = 0; counterOn(e, p);
       sim.until(() => p.state === PS.EXECUTE, 1);
-      expect.ok(p.state === PS.EXECUTE, `${phase}: the Finishing Blow`);
+      expect.ok(p.state === PS.EXECUTE, `${phase}: the Finishing Blow (player ${p.state}, boss ${e.state}, hp ${e.hp}, ${finLog.join(", ")})`);
       sim.until(() => p.state !== PS.EXECUTE, 5); sim.step(1);
       const i = finLog.indexOf(after), j = finLog.indexOf('finisherEnd');
       expect.ok(j >= 0 && i >= 0 && !finLog.slice(0, j).includes(after), `${phase}: ${after} only after the blow (${finLog.join(', ')})`);
