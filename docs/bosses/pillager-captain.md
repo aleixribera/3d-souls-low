@@ -13,6 +13,11 @@ strap of Corvel's stolen bells across his chest, a ragged black mantle on the ot
 a cleaver notched like a saw, Corvel's gold star lashed under it. New: **String Him Up!**, his signature grab, and the
 third cut of Cut the Rigging is delayed. Heavier idle and walk, a giant's fall.
 
+**Pass 303:** a hunched giant (scale 2.25, 2.2x the young pirate; the bill's world reach and every box kept), an oxblood
+coat under a torn black cape, shaped arms, ember eyes that flare in his wind-ups (`eyes.flare`); the Keelhaul (a third
+low line beside the Wheel and the Hook) gave way to the Boarding Leap. Fresh blind judge: 3/10 to 5/10 (twice); gap:
+no readable face or eyes under the hat at the game camera.
+
 ## Idea
 
 The Ashbound's commander, the king's own soldier who burned Corvel and holds its square (STORY.md, the Ashbound). He
@@ -35,7 +40,7 @@ only bright metal, the rags under the head the one warm colour until they burn.
 | Drop Anchor! (Overhead Cleave) | bill heaved behind his head, back arched, held | roll | greed after a combo |
 | Reel In (the Hook, then the Chop) | bill laid out low on his right, hook toward you | roll the hook; parry the chop | standing at mid range |
 | Hard to Port! (the Reaping Wheel) | wound right round, back half to you | roll, then roll or jump the low return | circling him |
-| Keelhaul (the Furrow) | crouched, blade dragged behind him | roll or jump the line; parry the rising cut | backing off in a line |
+| Boarding Leap! (pass 303, replaces Keelhaul) | sunk in a deep crouch, bill heaved behind his head, from 4.5 m+ | roll late | backing off |
 | String Him Up! (the Gaff, signature) | bill planted upright, hook drawn back low on his left, body wound after it | roll (a grab: struggle to cut it short) | standing at arm's length |
 | Off My Deck! (Haft Back) | haft gripped short, a look over his shoulder | step away | standing behind him |
 | No Drinking on Deck! (thrust, punish) | the thrust, sooner | don't drink in his sight | healing |

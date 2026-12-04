@@ -270,72 +270,48 @@
     "y": 1.1
    }
   },
-  "captainFurrow": {
-   "id": "captainFurrow",
+  "captainBoard": {
+   "id": "captainBoard",
    "anim": "chop",
-   "pose": "pillagerFurrow",
+   "pose": "pillagerBoard",
    "tracking": {
-    "rate": 2.4,
-    "commit": 0.65
+    "rate": 1.8,
+    "commit": 0.45
    },
-   "markers": [
-    {
-     "event": "glint",
-     "parry": true,
-     "hit": 1
-    }
-   ],
-   "minRange": 2.5,
-   "chance": 0.5,
+   "rollOnly": true,
+   "minRange": 4.5,
+   "chance": 0.4,
    "hits": [
     {
-     "startup": 1.2,
-     "active": 0.18,
-     "follow": 0.12,
-     "line": true,
-     "noParry": true,
-     "box": {
-      "w": 1.6,
-      "h": 0.7,
-      "d": 5.6,
-      "fwd": 3,
-      "y": 0.35,
-      "ground": true
+     "startup": 1.75,
+     "active": 0.16,
+     "follow": 0.5,
+     "leap": {
+      "from": 0.45,
+      "max": 11,
+      "short": 1.4
      },
      "impact": {
-      "ring": 1.6,
-      "crack": 2.4,
-      "dust": 16,
-      "shake": 0.08
-     }
-    },
-    {
-     "startup": 0.5,
-     "active": 0.14,
-     "follow": 0.3,
-     "damage": 26,
-     "box": {
-      "w": 1.6,
-      "h": 3,
-      "d": 3,
-      "fwd": 1.6,
-      "y": 1.4
+      "ring": 3,
+      "crack": 2,
+      "dust": 18,
+      "shake": 0.16
      }
     }
    ],
-   "recovery": 1.2,
-   "damage": 28,
-   "poise": 45,
-   "knock": 6,
+   "recovery": 2.6,
+   "damage": 50,
+   "heavy": true,
+   "poise": 80,
+   "knock": 9,
    "lunge": 0,
-   "range": 6,
+   "range": 11,
    "box": {
-    "w": 1.6,
-    "h": 0.7,
-    "d": 5.6,
-    "fwd": 3,
-    "y": 0.35,
-    "ground": true
+    "w": 1.8,
+    "h": 3,
+    "d": 3.8,
+    "fwd": 2.1,
+    "y": 1.2
    }
   },
   "captainHaftBack": {
@@ -788,91 +764,67 @@
     "y": 1.2
    }
   },
-  "captainFurrowLit": {
-   "id": "captainFurrowLit",
+  "captainBoardLit": {
+   "id": "captainBoardLit",
    "anim": "chop",
-   "pose": "pillagerFurrow",
+   "pose": "pillagerBoard",
    "tracking": {
-    "rate": 2.4,
-    "commit": 0.65
+    "rate": 1.8,
+    "commit": 0.45
    },
-   "markers": [
-    {
-     "event": "glint",
-     "parry": true,
-     "hit": 1
-    }
-   ],
-   "minRange": 2.5,
-   "chance": 0.5,
+   "rollOnly": true,
+   "minRange": 4.5,
+   "chance": 0.4,
    "hits": [
     {
-     "startup": 1.2,
-     "active": 0.18,
-     "follow": 0.12,
-     "line": true,
-     "noParry": true,
-     "box": {
-      "w": 1.6,
-      "h": 0.7,
-      "d": 5.6,
-      "fwd": 3,
-      "y": 0.35,
-      "ground": true
+     "startup": 1.75,
+     "active": 0.16,
+     "follow": 0.5,
+     "leap": {
+      "from": 0.45,
+      "max": 11,
+      "short": 1.4
      },
      "impact": {
-      "ring": 1.6,
-      "crack": 2.4,
-      "dust": 16,
-      "shake": 0.08
+      "ring": 3,
+      "crack": 2,
+      "dust": 18,
+      "shake": 0.16
      },
      "fire": {
       "at": [
        [
-        1.6,
+        2,
         0
        ],
        [
-        3.1,
-        0
+        -1.01,
+        1.73
        ],
        [
-        4.6,
-        0
+        -1,
+        -1.73
        ]
       ],
-      "r": 0.9,
+      "r": 1.1,
       "time": 7,
       "dps": 12
      }
-    },
-    {
-     "startup": 0.5,
-     "active": 0.14,
-     "follow": 0.3,
-     "damage": 26,
-     "box": {
-      "w": 1.6,
-      "h": 3,
-      "d": 3,
-      "fwd": 1.6,
-      "y": 1.4
-     }
     }
    ],
-   "recovery": 1.2,
-   "damage": 28,
-   "poise": 45,
-   "knock": 6,
+   "recovery": 2.6,
+   "damage": 50,
+   "heavy": true,
+   "poise": 80,
+   "knock": 9,
    "lunge": 0,
-   "range": 6,
+   "range": 11,
    "box": {
-    "w": 1.6,
-    "h": 0.7,
-    "d": 5.6,
-    "fwd": 3,
-    "y": 0.35,
-    "ground": true
+    "w": 1.8,
+    "h": 3,
+    "d": 3.8,
+    "fwd": 2.1,
+    "y": 1.2
    }
   }
  },
@@ -921,7 +873,7 @@
      "captainOverhead",
      "captainHook",
      "captainWheel",
-     "captainFurrow",
+     "captainBoard",
      "captainHaftBack",
      "captainThrustPunish",
      "captainGaff"
@@ -954,7 +906,7 @@
      "captainOverheadLit",
      "captainHook",
      "captainWheel",
-     "captainFurrowLit",
+     "captainBoardLit",
      "captainFirebrand",
      "captainHaftBack",
      "captainThrustPunish",

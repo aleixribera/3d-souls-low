@@ -54,11 +54,11 @@ const BOSS_FX = {
   // Captain Brann (pass 231, PLAN S4b): Corvel's harbour while his bill is cold (the anchor and the keel throw the sea up
   // out of the stones, the hook reels you in on a rope), its fire once he torches the town.
   pillagerCaptain: { element: 'harbour', aura: 0xbfeaf4, trail: { edge: 0.35, life: 0.16, smear: 0.45 }, phases: { lit: 'fire' }, attacks: {
-    captainOverhead: { impact: 'splash', windup: 'gather', trail: { edge: 0.12, life: 0.36, smear: 0.45 } }, captainFurrow: { impact: 'splash' },
+    captainOverhead: { impact: 'splash', windup: 'gather', trail: { edge: 0.12, life: 0.36, smear: 0.45 } }, captainBoard: { impact: 'splash' },
     captainHook: { rope: { color: 0xc8a870, time: 0.75 } }, captainThrust: { burst: 1.2 }, captainThrustPunish: { burst: 1.2 }, captainCombo: { burst: 0.9 },
     captainWheel: { burst: 1.5 }, captainHaftBack: { burst: 1.0 },
     captainKindling: { element: 'fire', impact: 'blaze', windup: 'gather' }, captainOverheadLit: { impact: 'blaze', windup: 'gather', trail: { edge: 0.12, life: 0.36, smear: 0.45 } },
-    captainFurrowLit: { impact: 'blaze' }, captainFirebrand: { element: 'fire' } } },
+    captainBoardLit: { impact: 'blaze' }, captainFirebrand: { element: 'fire' } } },
   bellWarden: { element: 'toll', aura: 0xb8d4f0, trail: { edge: 0.2, life: 0.18, smear: 0.3 }, attacks: { wardenHammerfall: { impact: 'toll', windup: 'gather' }, wardenBackhand: { impact: 'toll' },
     wardenAnswer: { impact: 'toll', windup: 'gather' }, wardenAnswerTwice: { impact: 'toll', windup: 'gather' }, wardenWaking: { impact: 'toll', windup: 'gather' },
     wardenFall: { impact: 'toll' }, wardenThreeTolls: { impact: 'toll' } } },
