@@ -36,7 +36,10 @@ function check(base, head) {
       if (bl.length !== al.length + 1 || bl.slice(at + 1).join('\n') !== al.slice(at).join('\n')) {
         return 'js/data/changelog.js: more than one line added';
       }
-      if (!new RegExp(`^\\s*\\{ version: 'v${to.replace(/\./g, '\\.')}', title: `).test(bl[at])) {
+      // The whole line is the entry and nothing else: no code can ride in behind it.
+      const str = "'(?:[^'\\\\]|\\\\.)*'";
+      const entry = `^\\s*\\{ version: 'v${to.replace(/\./g, '\\.')}', title: ${str}, text: ${str} \\},\\s*$`;
+      if (!new RegExp(entry).test(bl[at])) {
         return 'js/data/changelog.js: the new line is not the release entry';
       }
       let list;

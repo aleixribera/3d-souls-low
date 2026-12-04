@@ -43,7 +43,8 @@ Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the
 - **A track's stop:** the pass that reaches its track's stop point, or finds its track out of items, writes
   `<Track> track stopped at <item> (pass <n>)` in "Now" (not the pause line: the other track goes on). The loop chat
   starts no more passes on that track and runs a mid-week review ("Reviews").
-- **Releases:** `node tools/release.cjs` in the worktree after its rebase. A refused atomic push: `git tag -d
+- **Releases:** push the code first, then `node tools/release.cjs` in the worktree after its rebase: a version-only
+  release publishes on the code's green CI, ~3 min to players (`docs/container-updates.md`). A refused atomic push: `git tag -d
   v<version>`, `git reset --hard HEAD~1`, rebase, run it again.
 
 ## Reviews

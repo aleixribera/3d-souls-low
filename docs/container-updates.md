@@ -3,9 +3,10 @@
 The game runs on the home server as the published image `ghcr.io/aleixribera/3d-souls-low:latest`, in the stack
 `/opt/homelab/stacks/combat-arena` (host port 3080, public at https://aleix.tailfef0f7.ts.net:8443/).
 
-- **Publishing:** pushing a `v*` tag runs `.github/workflows/container.yaml`, which tests the image and publishes
-  `latest` plus the version tag.
-- **Updating:** the homelab's own tool, `hl` (`hl-games.timer`), pulls `latest` every 3 minutes while the lobby is
+- **Publishing:** pushing a `v*` tag runs `.github/workflows/container.yaml`. While its gate (`tools/ci-gate.sh`)
+  waits for green CI, a second job builds the image, smoke-tests it and stages it as `:sha-<commit>`; once green,
+  `publish` points `latest` and the version tag at it.
+- **Updating:** the homelab's own tool, `hl` (`hl-games.timer`), pulls `latest` every minute while the lobby is
   empty and holds it while anyone is in. Its settings live in the homelab project (`homelab.toml`,
   `[stacks.combat-arena]`, `update = "when-empty"`, which reads `/api/lobby`). The game ships no updater of its own.
 - **The weekly board:** the server keeps it in `BOARD_FILE` (`/data/weekly-board.json`); the stack mounts
@@ -15,3 +16,19 @@ The game runs on the home server as the published image `ghcr.io/aleixribera/3d-
 - **Pin or roll back:** set `GAME_IMAGE=ghcr.io/aleixribera/3d-souls-low:v<version>` in the stack's `.env`, then pull
   and up; remove the line to follow `latest` again.
 - **Build from source** (a full checkout): `docker compose -f compose.yaml -f compose.source.yaml up -d --build`.
+
+## Tag to players: the timeline
+
+Measured from `gh run view --json jobs` (pass 302, 2026-12-04).
+
+| Step | Before | After |
+|---|---|---|
+| CI on the release commit (13 jobs; queued behind other main runs, 20 runners) | 8-13 min | skipped when the release only bumps the version on a commit CI passed (`tools/version-only.cjs`) |
+| Gate notices green (polled every 60 s / 15 s) | 0-1 min | 0-15 s |
+| Build, smoke-test, push the multi-arch image (after the gate / during it) | 1.5 min | 0 (staged already); retag ~20 s |
+| Homelab pulls `latest` (`hl-games.timer`, 3 min / 1 min, lobby empty) | 0-3 min | 0-1 min |
+| **Tag to players** | 25+ min (v7.296.0), 15 min (v7.290.0) | see the release below |
+
+**The fast route:** push the code first and let its CI run; cut the release (`node tools/release.cjs`) as its own push
+on top. The gate then publishes as soon as the code's run is green, without the release's own run. A release pushed
+in the same push as its code still waits for that full CI run (~8-13 min): that run is the floor for untested code.

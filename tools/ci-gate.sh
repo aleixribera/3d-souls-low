@@ -68,5 +68,6 @@ while :; do
   if (( $(date +%s) >= deadline )); then
     echo "No finished CI run on $sha (status: ${status}); nothing is published from an untested commit." >&2; exit 1
   fi
-  sleep 15
+  # Every 15 s once a run is known; slower while none exists, to stay inside the token's API limit.
+  if [[ -n "$run_sha" ]]; then sleep 15; else sleep 45; fi
 done
