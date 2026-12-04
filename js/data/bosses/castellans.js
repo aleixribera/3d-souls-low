@@ -65,7 +65,7 @@
       weapon: ['haft', 'brass', 'lead', 'steel'] }),
     hidden: ['pairLead', 'pairBrass'],
     edgeTell: { slot: 'steel', size: 0.55, along: 0.85 },   // the crescent blade, not the haft in her hands
-    eyes: null,
+    eyes: { color: 0xc8ff70, size: 0.03, spread: 0.065, at: [0, 0.03, 0.27] },   // two eyes burning in the port's dark, read from the game camera (pass 287's lesson)
     anim: ANIM,
   };
 
@@ -512,7 +512,7 @@
   const WHOLE = ['sistersHalf', 'bothHalves', 'vaultHaft', 'gauntletHold', 'stampStonesAlone', 'wallTurnsAlone',
     'crownCleave', 'hewing', 'beardsHook', 'heavenHeel', 'fallingWeight', 'haftsHeel', 'backHeel'];
   const base = {
-    scale: 1.75, bulk: 1.15, radius: 0.78, weapon: 'greataxe', idle: 'sway',
+    scale: 1.75, bulk: 1.3, radius: 0.78, weapon: 'greataxe', idle: 'sway',
     hp: 1700, poise: 220, speed: 2.3, turnRate: 3.0, trackRate: 1.5, approach: 0.45, kite: 0.15,
     flinchTime: 0, staggerTime: 1.5, parriedTime: 1.9, deathFade: 7,
     attacks,
