@@ -165,3 +165,5 @@ took it (once taken).
   * The combat feels more janky now than what it used to feel, back when we had stamina, investigate why the combat feels worse to play today.
   * Yes, officially, the difference in difficulty for the first level is completely abismal. From one-shnotting 2 small minions, to a boss with infinite hp, burning ground, a one-shot hit when you heal, super frequent attacks, this cannot be.
   All of this is from a single level play session, imagine how many more things can be fixed, no more levels get built until we fix all of this."
+
+- 2026-12-04, Aleix, correcting the first boss's damage (note 4 of `docs/story/aleix-play-2026-12-04.md`): "Actually the first boss should do less damage, not 2-3 hits, more like 4-5"

@@ -90,7 +90,7 @@ side by side, and each should feel like the main event.
     (Aleix, 2026-12-04, after Corvel: "From one-shnotting 2 small minions, to a boss with infinite hp, burning
     ground, a one-shot hit when you heal, super frequent attacks, this cannot be"): fewer foes, each tougher and
     never spammed down ("don't nerf the player, give the normal enemies a way higher minimum hp number"), the first
-    level a bit easier, its boss landing 2-3 hits before the player is one hit from death. Story tunes a boss with
+    level a bit easier, its boss landing 4-5 hits before the player is one hit from death ("Actually the first boss should do less damage, not 2-3 hits, more like 4-5"). Story tunes a boss with
     its own multipliers, never the boss's stats, which Boss Rush shares ("Don't change the boss stats, they affect
     the boss rush, instead, use the 0,x damage multipliers"). Nothing hurts the player unseen (on the fire: "right
     now I only noticed because I looked at my health bar").

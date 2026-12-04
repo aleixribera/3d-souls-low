@@ -70,7 +70,7 @@ ambush, the result, your ship at the dock. Check:
 - played start to finish with keyboard and touch, console clean, frames and a clip; the weapon check on him and every
   foe; no part of a frame blown to white outside effects; no flicker, z-fighting or camera cut in a clip;
 - `tools/story-curve.cjs` refit: the Captain's stats untouched (Rush shares them), Story's multipliers set his blows,
-  health and pace (2-3 blows leave a new player one from death), 1-3 tries for a new player; foes fewer and tougher,
+  health and pace (4-5 blows leave a new player one from death), 1-3 tries for a new player; foes fewer and tougher,
   the climb to him smooth; 4 heals; two checkpoints, one mid-level, one always before the boss; 60 fps on Normal;
 - three fresh judges and one reader on the clip;
 - then a popup on Aleix's PC that stays until he closes it ("The Captain's island is ready to play"), raised outside the

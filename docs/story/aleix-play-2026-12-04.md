@@ -22,7 +22,8 @@ Rush's balance stays where `tools/rush-curve.cjs` has it.
 4. "HOLY SHIT THE FIRST LEVEL BOSS DOES TOO MUCH DAMAGE. Don't change the boss stats, they affect the boss rush,
    instead, use the 0,x damage multipliers. The first boss should be able to land 2-3 hits and leave the player at 1
    strike health. I also think it has too much health." Check: his boss definition unchanged (Rush shares it);
-   Story's own multipliers for him: 2-3 of his blows leave a full-health player one blow from death, his health lower,
+   Story's own multipliers for him: 4-5 of his blows leave a full-health player one blow from death (later the
+   same day: "Actually the first boss should do less damage, not 2-3 hits, more like 4-5"), his health lower,
    shown by `story-curve`.
 5. "The boss attacks WAAAAY too frequently to be the first level, and the fire feels super unfair. I say remove the
    fire entirely or make it way slower damage and clear visual indicators, right now I only noticed because I looked
