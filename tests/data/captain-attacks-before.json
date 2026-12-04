@@ -86,7 +86,16 @@
       "fwd": 1.9,
       "y": 1.1
      },
-     "damage": 28
+     "damage": 28,
+     "hold": {
+      "at": 0.6,
+      "time": [
+       0.25,
+       0.6
+      ],
+      "chance": 0.5,
+      "creep": 0.25
+     }
     }
    ],
    "followUps": [
@@ -402,6 +411,50 @@
    "when": "healing",
    "chance": 3
   },
+  "captainGaff": {
+   "id": "captainGaff",
+   "anim": "thrust",
+   "pose": "pillagerGaff",
+   "noParry": true,
+   "rollOnly": true,
+   "tracking": {
+    "rate": 2.4,
+    "commit": 0.6
+   },
+   "chance": 0.45,
+   "hits": [
+    {
+     "startup": 1.2,
+     "active": 0.16,
+     "follow": 1.9,
+     "seize": {
+      "at": [
+       0.6,
+       2.9,
+       1.6
+      ],
+      "lift": 0.4,
+      "time": 1.8,
+      "dps": 9,
+      "escape": 0.22,
+      "throw": 12
+     }
+    }
+   ],
+   "recovery": 0.9,
+   "damage": 8,
+   "poise": 40,
+   "knock": 0,
+   "lunge": 2,
+   "range": 3,
+   "box": {
+    "w": 1.6,
+    "h": 1.8,
+    "d": 2.6,
+    "fwd": 1.6,
+    "y": 1.3
+   }
+  },
   "captainKindling": {
    "id": "captainKindling",
    "anim": "stomp",
@@ -625,6 +678,15 @@
       "y": 1.1
      },
      "damage": 28,
+     "hold": {
+      "at": 0.6,
+      "time": [
+       0.25,
+       0.6
+      ],
+      "chance": 0.5,
+      "creep": 0.25
+     },
      "fire": {
       "at": [
        [
@@ -861,7 +923,8 @@
      "captainWheel",
      "captainFurrow",
      "captainHaftBack",
-     "captainThrustPunish"
+     "captainThrustPunish",
+     "captainGaff"
     ]
    },
    "lit": {
@@ -894,7 +957,8 @@
      "captainFurrowLit",
      "captainFirebrand",
      "captainHaftBack",
-     "captainThrustPunish"
+     "captainThrustPunish",
+     "captainGaff"
     ]
    }
   }
