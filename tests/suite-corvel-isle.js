@@ -20,7 +20,7 @@
   function win(id) {
     const z = zone(id), a0 = z.actors[0];
     sim.place(a0.home.x + 1.5, a0.home.z + 1.5, a0.home.y);
-    sim.until(() => !storyCutscene.active, 8);
+    sim.step(2); sim.until(() => !storyCutscene.active, 10);   // a fight's own scene plays as you step in (js/levels/corvel-isle.js intros)
     for (const a of z.actors) { a.hp = 0; a.die(); }
     expect.ok(sim.until(() => z.gate.open, 3) >= 0, `zone ${id}: won once its fighters are down`);
   }

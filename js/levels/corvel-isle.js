@@ -244,9 +244,11 @@ const CORVEL_ISLE = (() => {
     const e0 = zoneOf(S).enemies[0], f = e0.spawn, def = typeof ENEMY_BY_ID !== 'undefined' && ENEMY_BY_ID[e0.enemy], k = def && def.scale > 1 ? def.scale : 1, ux0 = S.from[0] - f.x, uz0 = S.from[1] - f.z, l = Math.hypot(ux0, uz0) || 1, ux = ux0 / l, uz = uz0 / l;
     const at = (d, side, h) => [r3(f.x + ux * d - uz * side), r3(f.y + h), r3(f.z + uz * d + ux * side)];
     const line = fill[S.id].intro.line;
-    return { id: `cvi-${S.id}`, trigger: S.trigger, then: { goal: [f.x, r3(f.y + 1.2), f.z] }, shots: [
+    // `cast` (js/story-run.js): he holds his post, seen, until the scene, and stands at it through the shot
+    const hold = { from: [f.x, f.y, f.z], to: [f.x, f.y, f.z], yaw: f.yaw };
+    return { id: `cvi-${S.id}`, trigger: S.trigger, cast: `cv-${S.id}`, then: { goal: [f.x, r3(f.y + 1.2), f.z] }, shots: [
       // a bigger foe (its `scale`) is framed from further back and higher, so his head stays in the shot
-      { time: 2.4, from: at(7 * k, 1.6, 2.6 * k), to: at(6.2 * k, 1.2, 2.3 * k), look: [f.x, r3(f.y + 1.5 * k), f.z], lookTo: [f.x, r3(f.y + 1.6 * k), f.z], ...(line ? { line } : {}) },
+      { time: 2.4, from: at(7 * k, 1.6, 2.6 * k), to: at(6.2 * k, 1.2, 2.3 * k), look: [f.x, r3(f.y + 1.5 * k), f.z], lookTo: [f.x, r3(f.y + 1.6 * k), f.z], ...(line ? { line } : {}), move: hold },
     ] };
   });
   const BRANN = [87, 5, -55];

@@ -54,9 +54,11 @@ again on a death. Test: `node tests/solo-browser.cjs "Corvel isle"`.
     frames everywhere but the square (3.4%). `tools/isle-fps.cjs` now runs two rounds and keeps each place's better one
     (gate: median under 17.5 ms, at most 2% of frames over 20 ms).
   - The coast is drawn organic (`coast()`: ISLAND's sides cut into ~9 m pieces pushed out 0-6 m, never inward).
-  - A scene onto each fight's first foe where `CORVEL_FOES` gives an `intro` (beach, quay, elite, fort): 7 m from him
-    toward the way in (scaled by his size), his line, then back to you facing him. Checked with 311's foes merged in
-    trial: `node tools/corvel-frames.cjs isle intros` (`docs/scorecard/now/isle-intro-*.jpg`).
+  - A scene onto each fight's first foe where `CORVEL_FOES` gives an `intro` (beach, quay, elite, fort): it plays as you
+    step into the fight's place, 7 m from him toward the way in (scaled by his size), his line, then back to you facing
+    him. He is the scene's `cast` (holds his post until it, stands at it through the shot): without that, a zone's foes
+    woken on the same step were missing from the shot. `node tools/corvel-frames.cjs isle intros`
+    (`docs/scorecard/now/isle-intro-*.jpg`). With 311's foes in, the laptop reads a steady 60 at every place.
   - The run starts by itself: 1.2 s of walking with no living foe within 16 m (`CONFIG.player.run.auto`, `calm`);
     the held dash still runs. `tests/combat-feel.cjs` section 4.
   - The quay's sheds lowered: the burning town shows over them from the beach. The fort has guns along its sea walls
@@ -67,7 +69,7 @@ again on a death. Test: `node tests/solo-browser.cjs "Corvel isle"`.
 Linear (Aleix, 2026-12-05: "Quit the shortcuts, remove that idea from your plan, it just confuses, this is now a
 linear game"): one road, no loops or shortcuts back.
 
-1. Merge `corvel-isle` to main once main's CI is green (it is a separate level; pass 311's `CORVEL_FOES` fills it).
+1. Merge `corvel-isle` to main once main's CI is green, if pass 310b could not (it is a separate level).
 2. The fort still reads as a town square: its sides are drawn as house fronts. Give it fort walls (plain stone,
    crenellations, a gate in its north wall where the road comes in) and towers you can see are a fort's.
 3. Travel between reached checkpoints (a signal fire at each checkpoint; a menu of the lit ones), if a playtest shows
