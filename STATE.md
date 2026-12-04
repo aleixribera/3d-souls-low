@@ -11,14 +11,13 @@ Working note (`.claude/iterate.md`). Cap 8,000.
   full play keys+touch (262, v7.280.0); darker (263, v7.281.0); foes harder, 4 heals (266, v7.283.0)
 - Corvel pass 2 (270, v7.289.0): shops, uneven well square, stall fights, quay+pier; judges met; clip rest: BACKLOG.
 - Aleix's play notes (`docs/story/aleix-play-2026-12-04.md`): 1-6 met (272, v7.291.0; story-curve `CLIMB=1`);
-  9, 16, 19 met (274, v7.292.0).
-- S4 left: notes 7-8, 10-15, 17-18; Gull Rock dune, landing (BACKLOG); judges; popup. Glitch sweep met (268, v7.288.0).
+  9, 16, 19 met (274, v7.292.0); 7-8 met (273, v7.293.0: turns, Tab round the screen, edge marks; judges 3/3).
+- S4 left: notes 10-15, 17-18; Gull Rock dune, landing (BACKLOG); judges; popup. Glitch sweep met (268, v7.288.0).
 - S4b: Brann re-skinned (231, 3/3). Bell Warden monk cut (239, `wip/pass-239`, BACKLOG); bronze warden stays.
   Antlered Hunger (257, v7.278.0, 3/3). Big Bertil (261, v7.284.0; boss bar on a plate). King's Blade (269,
   v7.287.0; island 0/3 on kept tells: BACKLOG). 9 to go.
 - Menu stalls (267, pass 1 of 2, v7.286.0): switches 10-40 ms; open: first lobby frame, `audio.init` (BACKLOG).
 - Rush track stopped at R5 (pass 219): R5 waits on S4, R6 after it; bug fixes only.
-- PLAN Now 2 (speed branch, PR #15) waits on the Fedora laptop (needs its display).
 - PLAN Now 4 (the phone): awaiting Aleix on his iPhone; then `node tools/devices.cjs` (60 fps on Normal).
 
 ## Works

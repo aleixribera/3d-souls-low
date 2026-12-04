@@ -34,6 +34,8 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 - Flaky: `abilities` Node check (`tests/abilities.cjs:572`); `lobby-polish-browser` preset switch.
 
 ## Story
+- Found (pass 273, judges' polish, several-foes-clip): foes waiting their turn read as standing, the circling hard
+  to see; the last foe hangs back a beat. With turns, Corvel's market costs 5% (story-curve FOES), under a tenth of Brann's 66%.
 - Open (pass 268, glitch sweep, `node tools/glitch-sweep.cjs [--level=corvel]`): Gull Rock's landing rock draws
   see-through at the landing camera: the cliff path's rock faces cross the rim's (buildRockFaces; hidden, it's
   gone: `docs/scorecard/now/glitch-gull-rock-landing.jpg`). Three z-fights inside a mesh (the bar's 3): a side
