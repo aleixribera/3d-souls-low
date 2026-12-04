@@ -2518,6 +2518,28 @@
     const row = [...document.querySelectorAll('#helpTable tr')].find(r => r.cells[0].textContent.startsWith('Block'));
     expect.ok(row && row.cells[1].textContent === '[ l ] hold', `help panel: "${row && row.cells[1].textContent}"`);
   });
+  // Aleix's note 16 (2026-12-04): "Why tf do you tell the player to use the mouse to look around ... 2 hands on the
+  // keyboard because of the "l" key". On a keyboard no card, tip or help line asks for the mouse; the binds are as they were.
+  test('the keyboard way: no lesson, tip or help asks for the mouse; L blocks and deflects as before', () => {
+    const mouse = /mouse|LMB|RMB|click/i, D = DEFAULT_ACTIONS;
+    expect.ok(D.block[0] === 'KeyL' && D.parry.includes('KeyL') && D.light.includes('KeyJ') && D.light.includes('Mouse0') && D.heavy.includes('Mouse2') && D.lock[0] === 'KeyQ',
+      'the key binds unchanged (the mouse buttons still work)');
+    input.use('keyboard');
+    withLessons(() => {
+      trainingAt(null, 'long-hall');
+      for (const id of Object.keys(A.LESSONS || LESSONS)) {
+        A.lessons.show(id); Game.render(1, STEP);
+        const keys = [...document.querySelectorAll('#lessonKeys kbd')].map(k => k.textContent).join(' '), words = $('lessonText').textContent + ' ' + $('lessonKeys').textContent;
+        expect.ok(keys.length > 0 && !mouse.test(words), `${id}: "${keys}" / "${words}"`);
+      }
+      A.lessons.show('move'); Game.render(1, STEP);
+      expect.ok([...document.querySelectorAll('#lessonKeys kbd')].map(k => k.textContent).join('') === 'WASD', 'the move card: WASD alone');
+    })();
+    hud.buildTexts(Game);
+    const tips = $('controlsTipsRows').textContent, help = $('helpTable').textContent;
+    expect.ok(!mouse.test(tips) && /Block \/ deflect\s*\[?\s*l/i.test(tips), `the corner tips: the keyboard alone, block on L (${tips})`);
+    expect.ok(!mouse.test(help), `the help panel asks for no mouse (${help.slice(0, 200)})`);
+  });
   // ---- the player rework's controls (PLAN.md): the laptop layout, keys moved in Controls, the block key's deflect ----
   const tap = (code, steps = 1) => { input.down(code); sim.step(steps); input.up(code); };
   test('Controls: L tapped as a blow lands deflects it; tapped with nothing coming it only guards, never a whiffed parry', () => {
@@ -3524,6 +3546,61 @@
     sim.until(() => p.state !== PS.EXECUTE, 4, 1); sim.seconds(1, 1);
     if (G) expect.ok(ratio > 0.75, `the stopped world keeps its colour (${ratio.toFixed(2)})`);
     expect.ok(!G || Math.abs(G.uSat.value - sat0) < 1e-6, `the grade is put back (${G && G.uSat.value}, ${sat0})`);
+  });
+
+  // Aleix's note 19 (2026-12-04): the guard cracks drawn on a boss came off his body and stayed on the floor for good.
+  // A death respawns the fight with a fresh boss; the cracks of the old one (taken out of the world, still "alive") hung
+  // where he last stood. Now: every crack shown sits on a live foe in the world, and none outlives the fight.
+  test('guard cracks: only ever on his body, gone with a respawn and with his death', () => {
+    Game.startLevel('long-hall'); sim.begin();
+    const p = Game.player, h = () => Game.enemies.find(e => e.def.id === 'giant');
+    let worst = 0, stray = 0;
+    const look = () => {   // every crack shown: on a live foe still in the world, within its body
+      for (const s of finisherFx.state.crackSpots) {
+        const e = s.foe;
+        if (!Game.enemies.includes(e) || !e.rig.root.parent || !e.rig.root.visible) { stray++; continue; }
+        worst = Math.max(worst, Math.hypot(s.x - e.x, s.z - e.z) - (e.radius || 0.5) * 2, Math.abs(s.y - (e.y + (e.height || 1.8) * 0.6)) - (e.height || 1.8) * 0.6);
+      }
+    };
+    const run = s => { for (let i = 0; i < Math.round(s / STEP / 3); i++) { sim.step(3); Game.render(1, STEP); look(); } };
+    let e = h(); sim.place(e.x - 3, e.z); faceOff(e, p, 2.5); sturdy(p);
+    crackGuard(e, p); crackGuard(e, p); run(4);
+    expect.ok(finisherFx.state.crackSpots.length >= 2 && stray === 0 && worst < 0.01, `two cracks on him (${finisherFx.state.crackSpots.length} shown, ${worst.toFixed(2)} m off, ${stray} stray)`);
+    p.hp = 0; p.setState(PS.DEAD); run(CONFIG.death.respawnDelay + 2);   // he kills the player: the fight starts over with a fresh boss
+    expect.ok(h() !== e && stray === 0 && finisherFx.state.crackSpots.length === 0, `none left after the respawn (${finisherFx.state.crackSpots.length} shown, ${stray} stray frames`);
+    e = h(); sim.place(e.x - 3, e.z); faceOff(e, Game.player, 2.5); crackGuard(e, Game.player); run(1);
+    Game.reset(); sim.begin(); run(3);   // the fight started over (a retry, the next boss of a run): a fresh one
+    expect.ok(h() !== e && stray === 0 && finisherFx.state.crackSpots.length === 0, `none left after a restart (${finisherFx.state.crackSpots.length} shown, ${stray} stray frames)`);
+    e = h(); stray = 0; sim.place(e.x - 3, e.z); sturdy(Game.player); faceOff(e, Game.player, 2.5);
+    crackGuard(e, Game.player); run(8);   // he fights on with the crack in him
+    expect.ok(finisherFx.state.crackSpots.length >= 1 && stray === 0 && worst < 0.01, `on his body all through (${worst.toFixed(2)} m off at worst, ${stray} stray)`);
+    e.hp = 0; e.die(); run(4 + ANIM_SETTINGS.finisherFx.crack.out);
+    expect.ok(finisherFx.state.crackSpots.length === 0 && stray === 0, `none outlives him (${finisherFx.state.crackSpots.length} shown, ${stray} stray)`);
+  });
+
+  // Aleix's note 9 (2026-12-04): "Brutes appearing animation is blocked by walls, and activates through walls". Corvel's
+  // alley Brute waits in the cooper's yard until he and the player see each other; his cue plays only where the alley
+  // opens on the yard, its camera looking through the gap at him.
+  test('Corvel: the alley Brute comes only once he is in sight, and his cue shows him in the open', () => {
+    Game.startLevel('corvel'); sim.begin();
+    const L = Game.level, cue = L.story.cutscenes.find(c => c.id === 'cv-ambush'), zone = Game.zones.find(z => z.id === 'cv-ambush');
+    const brute = zone.actors.find(a => a.def.id === 'pillagerBrute'), body = (x, z) => ({ x, z, y: world.floorY(x, z, 4.5), height: 1.8 });
+    const alley = zone.trigger, spots = [];
+    for (let x = 30; x <= 42; x += 0.5) for (let z = 50; z <= 60; z += 0.5) if (inArea(cue.trigger, x, z) && inArea(alley, x, z)) spots.push([x, z]);
+    const blind = spots.filter(([x, z]) => gateBetween(brute, body(x, z)));
+    expect.ok(spots.length > 10 && !blind.length, `from all of his cue he is in sight (${spots.length} spots, blind at ${blind.slice(0, 4).join(' ')})`);
+    for (const sh of cue.shots) {
+      const cam = { x: sh.from[0], y: sh.from[1], z: sh.from[2], height: 0 };
+      expect.ok(!gateBetween(cam, brute), `the cue's camera sees him (from ${sh.from})`);
+    }
+    expect.ok(cue.then && !gateBetween(brute, body(...cue.then.at)), 'the cue leaves you where you see him come');
+    for (const z of Game.zones) for (const a of z.actors) if (a.def.id === 'pillagerBrute') expect.ok(a.hidden, `${z.id}: its Brute waits until he is in sight`);
+    const p = Game.player; sturdy(p);
+    sim.place(34.6, 44.4, 4.5); sim.seconds(4);   // into the alley's mouth: the zone wakes, he can't see you from his yard
+    expect.ok(brute.in('unaware') && Math.hypot(brute.x - brute.home.x, brute.z - brute.home.z) < 0.5 && zone.actors.some(a => a !== brute && !a.in('unaware')),
+      `the Torchboys come, he stays in his yard (${brute.state} at ${brute.x.toFixed(1)}, ${brute.z.toFixed(1)})`);
+    sim.place(37, 55, 4.5); sim.seconds(0.5);   // where the alley opens on the yard
+    expect.ok(!brute.in('unaware'), `in sight of him, he comes (${brute.state})`);
   });
 
   // ---- Story bosses' health, every move their own (the move sources left in pass 176) ---------------------------------

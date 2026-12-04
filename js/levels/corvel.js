@@ -372,6 +372,8 @@ const CORVEL = (() => {
   // At a prop: d m from it toward `from` (the side it was worked from), facing it.
   const by = (enemy, y, thing, from, d = 3) => { const l = Math.hypot(from[0] - thing[0], from[1] - thing[1]), x = r3(thing[0] + (from[0] - thing[0]) / l * d), z = r3(thing[1] + (from[1] - thing[1]) / l * d); return at(enemy, x, y, z, thing); };
   const T = 'torchboy', B = 'pillagerBrute', RAT = 'roofRat';
+  // (pass 274) Across the alley where it opens on the cooper's yard: from all of it the player sees into the yard.
+  const AMBUSH_CUE = [[34.8, 54.2], [41.5, 53.6], [40, 56.4], [33, 56.4]];
   // Brann's entrance (pass 252), in the wharf's own layout (WF turns it into place): he waits on his burning ship's deck,
   // by her rail (BRANN_SHIP); as you reach the stair's foot he leaps the water onto the wharf (BRANN), facing you.
   const BRANN_SHIP = [259.5, 1.6, 44], BRANN = [235, 3, 50], BRANN_YAW = Math.atan2(219 - 235, 60 - 50);
@@ -408,7 +410,9 @@ const CORVEL = (() => {
       { id: 'cv-ambush', might: { damage: 0.7 }, view: { distance: 0.85 }, trigger: ALLEY, gate: { ...across(stairAlley.at(1.6), stairAlley.a, 5.6), style: 'barricade' },
         checkpoint: { x: stairAlley.at(3)[0], z: stairAlley.at(3)[1], yaw: r3(yawOf(stairAlley.a)) },
         why: 'two Torchboys bar the alley; the Brute bursts from the cooper\'s yard behind',
-        enemies: [foe(T, 36, 4, 53, S), foe(T, 37, 4, 57.2, S - 0.3), at(B, 24, 4, 55.4, [36, 53])] },
+        // (pass 274, Aleix's note 9) the Brute is `hidden`: he waits in his yard until he and the player see each other
+        // through its gap, so the zone waking never sends him through a wall
+        enemies: [foe(T, 36, 4, 53, S), foe(T, 37, 4, 57.2, S - 0.3), { ...at(B, 24, 4, 55.4, [36, 53]), hidden: true }] },
       { id: 'cv-well', might: { damage: 0.6 }, trigger: WELL, gate: { x: 55, z: 77.8, along: 'z', width: 9.6, style: 'barricade' },
         why: 'at the well\'s bucket, a smashed stall, the washing; a Rat on the steps',
         enemies: [by(T, 8, [35.6, 89.4], [38, 86.4]), by(T, 8, [33.4, 80.6], [36, 79]), by(T, 8, [48.6, 83.4], [45.6, 82.4]), at(RAT, 47.4, 8, 79, [40.5, 74])] },
@@ -416,7 +420,7 @@ const CORVEL = (() => {
       // robbed, a stall smashed; the Brute in the open between the two stair heads, facing down them.
       { id: 'cv-church', might: { damage: 0.45 }, view: { distance: 1.2 }, trigger: CHURCH, gate: { x: 103.4, z: 98.1, along: 'z', width: 11.4, style: 'barricade' },
         why: 'the church robbed: its plate on a cart, its well, a stall; the Brute holds the stair heads',
-        enemies: [by(T, 12, [86, 110.2], [84, 106]), by(T, 12, [73, 104], [76, 101]), by(T, 12, [92.6, 99], [89, 99.5]), foe(B, 77.4, 12, 95.6, S - 0.5)] },
+        enemies: [by(T, 12, [86, 110.2], [84, 106]), by(T, 12, [73, 104], [76, 101]), by(T, 12, [92.6, 99], [89, 99.5]), { ...foe(B, 77.4, 12, 95.6, S - 0.5), hidden: true }] },   // (pass 274) never woken through a wall
       { id: 'cv-loot', might: { damage: 1.05 }, view: { distance: 1.1 }, trigger: LOOT, gate: { ...across(roadA.at(9.5), roadA.a, 8.4), style: 'barricade' },
         why: 'his crew loading the town\'s silver on carts for his ship',
         enemies: [by(T, 12, [131, 82], [133, 85]), by(T, 12, [141.4, 94], [138, 91], 3.8), by(T, 12, [145.6, 85.4], [142, 86])] },
@@ -490,9 +494,11 @@ const CORVEL = (() => {
               move: { from: BRANN_SHIP, to: BRANN_SHIP, yaw: -E } }].map(turned),
           { time: 2.6, from: [27, 4.4, -54], to: [30, 3.6, -51], look: [48, 2, -30], lookTo: [52, 2, -24] },
         ] },
-        // 04: the ambush. The alley bends; the cooper's yard behind it is the Brute's.
-        { id: 'cv-ambush', trigger: [[33, 43.6], [38.8, 46], [39.4, 48], [33.2, 47.6]], shots: [
-          { time: 3, from: [38, 6.6, 46.6], to: [37.6, 6.4, 48.6], look: [24, 5.2, 55.4], lookTo: [25, 5.6, 55.4], line: 'Brute! Leave some for us!' },
+        // 04: the ambush. The alley bends; the cooper's yard behind it is the Brute's. (pass 274, Aleix: "blocked by walls, and
+        // activates through walls") It plays where the alley opens on the yard, from a camera in the alley looking through
+        // the gap at him, so he is seen in the open; he comes only from there (his `hidden`), and you are left facing the gap.
+        { id: 'cv-ambush', trigger: AMBUSH_CUE, then: { at: [36, 57.4], yaw: r3(Math.atan2(24 - 36, 55.4 - 57.4)) }, shots: [
+          { time: 3, from: [38.6, 7.4, 55.4], to: [37.8, 7, 55.7], look: [24, 5.4, 55.4], lookTo: [25, 5.6, 55.4], line: 'Brute! Leave some for us!' },
         ] },
         // 06b: the cutting (pass 252). Round the bend the road runs between two outcrops; something moves on top of them.
         { id: 'cv-cutting', trigger: cuttingCue, shots: [

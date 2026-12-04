@@ -51,11 +51,11 @@ const hud = {
     this.healingTipText.textContent = `Press ${keycap(bindLabel('flask'))} to heal`;
     this.groupTipText.textContent = `Press ${keycap(bindLabel('switchTarget'))} to switch target`;
     this.controlsTipsRows.textContent = '';
-    const basics = [
-      ['Attack', bindLabel('light')], ['Heavy attack', bindLabel('heavy')],
-      ['Dodge', bindLabel('roll')],
-      ['Jump', bindLabel('jump')],
-      ['Heal', bindLabel('flask')], ['Lock on', bindLabel('lock')],
+    const basics = [   // the keyboard way: both hands on the keys (pass 274, Aleix)
+      ['Attack', keyBind('light')], ['Heavy attack', keyBind('heavy')],
+      ['Block / deflect', keyBind(usingPad() ? 'parry' : 'block')], ['Dodge', keyBind('roll')],
+      ['Jump', keyBind('jump')],
+      ['Heal', keyBind('flask')], ['Lock on', keyBind('lock')],
     ];
     for (const [label, binding] of basics) {
       const row = document.createElement('div'), name = document.createElement('span'), key = document.createElement('span');

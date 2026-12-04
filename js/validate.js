@@ -1648,6 +1648,7 @@ function validateRooms(L, where, need, num, visual = true) {
       need(!m.behavior || ['gated', 'slumber', 'ambush'].includes(m.behavior), `${tag}: enemy behaviour must be gated, slumber or ambush.`);
       need(m.spawn && onFloor(m.spawn.x, m.spawn.z, m.spawn.y) && num(m.spawn.yaw), `${tag}: enemy "${m.enemy}" spawn does not stand on a floor (or has no yaw).`);
       if ('arena' in m) need(typeof m.arena === 'boolean', `${tag}: arena must be true or false.`);
+      if ('hidden' in m) need(typeof m.hidden === 'boolean', `${tag}: hidden must be true or false.`);
       if ('drop' in m) need(m.behavior === 'ambush' && Array.isArray(m.drop) && m.drop.length === 2 && m.drop.every(num) && Number.isFinite(T.floorY(m.drop[0], m.drop[1], m.spawn.y ?? 0)),
         `${tag}: drop is an ambusher's [x, z], over a floor.`);
       if ('boss' in m) {   // a boss placement: which phases it fights, and an optional retreat when the last one ends

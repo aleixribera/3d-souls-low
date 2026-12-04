@@ -721,11 +721,11 @@ const multiplayer = (() => {
   }
   function buildControls() {
     const rows = [
-      ['Move', moveLabel()], ['Look around', usingPad() ? 'Right stick' : 'Mouse · click game first'],
-      ['Light attack', bindLabel('light')], ['Heavy attack (hold to charge)', bindLabel('heavy')],
-      ['Dodge', bindLabel('roll')], ['Jump', bindLabel('jump')],
-      ['Block (hold)', bindLabel('block')], ['Deflect (tap as it lands)', bindLabel(usingPad() ? 'parry' : 'block')],
-      ['Abilities', abilityLabel()], ['Lock on / off', bindLabel('lock')], ['Heal with flask', bindLabel('flask')],
+      ['Move', moveLabel()], ['Look around', usingPad() ? 'Right stick' : `It ${KEYBOARD_CAMERA}`],   // (pass 274) the keyboard way
+      ['Light attack', keyBind('light')], ['Heavy attack (hold to charge)', keyBind('heavy')],
+      ['Dodge', keyBind('roll')], ['Jump', keyBind('jump')],
+      ['Block (hold)', keyBind('block')], ['Deflect (tap as it lands)', keyBind(usingPad() ? 'parry' : 'block')],
+      ['Abilities', abilityLabel()], ['Lock on / off', keyBind('lock')], ['Heal with flask', keyBind('flask')],
       ['Game menu', systemLabel('pause')],
     ];
     const list = el('lobbyControlsList'); list.textContent = '';

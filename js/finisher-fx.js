@@ -250,6 +250,9 @@ const finisherFx = (() => {
     for (const set of sets) {
       const e = set.foe;
       if (!e) continue;
+      // A foe taken out of the world (a retry, a respawn, the next fight of a run) still reads alive with its cracks:
+      // its cracks go with it at once, or they hang where its body last stood for good (Aleix, 2026-12-04 note 19).
+      if (!e.rig || !e.rig.root.parent || !Game.enemies.includes(e)) { set.foe = null; set.level = 0; for (const s of set.s) s.visible = false; continue; }
       const alive = e.alive && e.alive() && e.rig && e.rig.root.visible;
       if (set.level > 0 && (!alive || !(e.cracks > 0)) && set.burst === Infinity && set.gone === Infinity) set.gone = 0;   // gone with no event (a death, a reset)
       if (set.burst !== Infinity) set.burst += real;
@@ -409,7 +412,8 @@ const finisherFx = (() => {
     get grading() { return graded; },   // the freeze owns the grade now (js/visuals.js atmosphere.areas waits)
     // tests: what shows now
     get state() {
-      return { cracks: sets.filter(q => q.foe).map(q => ({ level: q.level, shown: q.s.filter(s => s.visible).length })),
+      return { cracks: sets.filter(q => q.foe).map(q => ({ foe: q.foe, level: q.level, shown: q.s.filter(s => s.visible).length })),
+               crackSpots: sets.flatMap(q => q.s.filter(s => s.visible).map(s => ({ foe: q.foe, x: s.position.x, y: s.position.y, z: s.position.z }))),
                cuts: cuts.filter(c => c.core.visible).length, streaks: streaks.filter(s => s.m.visible).length, star: !!(star && star.s.visible),
                freeze: blow.freeze, swing: view.swing, punch: view.punch };
     },

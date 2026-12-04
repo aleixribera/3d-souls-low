@@ -145,24 +145,25 @@ const lessons = (() => {
       key = key.action;
     }
     if (key === 'move') return usingPad() ? [{ text: 'Left stick', kind: 'stick' }] : ['up', 'left', 'down', 'right'].map(a => ({ text: cap(keyLabel(ACTIONS[a][0])), kind: 'key' }));
-    if (key === 'camera') return [{ text: usingPad() ? 'Right stick' : 'Mouse', kind: usingPad() ? 'stick' : 'mouse' }];
+    if (key === 'camera') return usingPad() ? [{ text: 'Right stick', kind: 'stick' }] : [];   // the keyboard's view follows the walk (pass 274)
     const codes = ACTIONS[key];
     if (usingPad()) {
       const pad = codes.filter(isPadCode);
       if (key === 'switchTarget') return [{ text: 'Flick right stick', kind: 'stick' }];
       return pad.map(c => FACE[c] ? { text: keyLabel(c), kind: `face face-${FACE[c]}${gamepad.family === 'ps' ? ' ps' : ''}`, title: keyLabel(c) } : { text: keyLabel(c), kind: 'pad' });
     }
-    const k = codes.find(isKeyCode), m = codes.find(c => c.startsWith('Mouse'));
-    return [...(k ? [{ text: cap(keyLabel(k)), kind: 'key' }] : []), ...(m ? [{ text: keyLabel(m), kind: 'mouse' }] : [])];
+    const k = codes.find(isKeyCode);   // the keyboard way alone (pass 274, Aleix: both hands on the keyboard)
+    return k ? [{ text: cap(keyLabel(k)), kind: 'key' }] : [];
   }
   function fill(def) {
     $('lessonTitle').textContent = def.title;
     const keys = $('lessonKeys'); keys.textContent = '';
-    def.keys.forEach((k, i) => {
+    const shown = def.keys.map(k => [k, caps(k)]).filter(([, c]) => c.length);   // a key with nothing to press here (the keyboard's view) is left out
+    shown.forEach(([k, list], i) => {
       if (i) { const sep = document.createElement('span'); sep.className = 'lesson-sep'; sep.setAttribute('aria-hidden', 'true'); keys.appendChild(sep); }
       const group = document.createElement('span'); group.className = 'lesson-group';
-      if (def.keys.length > 1) { const name = document.createElement('span'); name.className = 'lesson-name'; name.textContent = NAMES[k.action || k] || k.action || k; group.appendChild(name); }
-      for (const c of caps(k)) {
+      if (shown.length > 1) { const name = document.createElement('span'); name.className = 'lesson-name'; name.textContent = NAMES[k.action || k] || k.action || k; group.appendChild(name); }
+      for (const c of list) {
         const el = document.createElement('kbd'); el.className = `lesson-cap ${c.kind}`;
         if (c.icon) el.innerHTML = `<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">${TOUCH_ICONS[c.icon]}</svg>`;   // our own constant
         else el.textContent = c.text;
