@@ -7,7 +7,8 @@ plus a sheet of about 6 screenshots of what changed.
 ## The rule for every level
 
 - Bigger, more spectacular, less tight. Way bigger playable zones that are never empty or boring: "not empty and
-  boring though, I'm warning you". Open places joined by wide paths, with views, set pieces and shortcuts back.
+  boring though, I'm warning you". Open places joined by wide paths, with views and set pieces. The game is linear: no shortcuts or loops back (Aleix,
+  2026-12-05: "it just confuses, this is now a linear game").
 - No small fry. Every foe is a special enemy or a smaller boss. A level has few types, each well made, reused, and
   taking its moves from the level's boss, but with varied kits, so no foe repeats one attack over and over.
 - Fight sizes: 1 or 2 foes at once, at about equal chance. At most one or two fights of 3 per level. Duels are not
@@ -26,7 +27,7 @@ plus a sheet of about 6 screenshots of what changed.
   Foes after it come back when you die and return to it, until you reach a later checkpoint. There is always a
   checkpoint right before the boss.
 - **Getting around:** the current sprint isn't intuitive for a new player. Replace it with something a newcomer
-  gets at once, plus faster travel between reached checkpoints if the map's size needs it.
+  gets at once, plus faster travel between reached checkpoints only if the map's size needs it.
 - **Camera:** a shot from the player to the thing that matters at the start of a scene, where it makes sense,
   short and skippable. The shots back to the player stay as they are; Aleix loves them.
 
