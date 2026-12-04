@@ -3,6 +3,7 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
+- Pass 294 (Bosses): Aldric on `wip/pass-294` (CI red).
 - Story track: S1-S3, S7 met; S4 under way (Gull Rock, then Corvel).
 - S4 done: island, wharf, `why`s (234); floors burn (237); Brann (243); the pirate (246-259); crew (248); Rat's sling;
   curve (256); entrance, ambush, sail (252); full play (262); darker (263, 276, 284: HUD plates, torch tell; `brightness-check`);
@@ -22,7 +23,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Bosses judge won: Agathe 297, Ringer 298, Kindling Tree 295, Gemini 300, Ostrey 292, Hollis 293, Oswin 296, Hale+Harrow 299.
 - Speed (277): P1 pass 1/2, check `perf-bench --only tour --gate` (`docs/speed.md`). PR #15 held: main red, Gull
   Rock's first frame.
-- Rush stopped at R5 (219): waits on S4, R6 after; bug fixes only. Menu stalls (267): `audio.init` (BACKLOG).
+- Rush stopped at R5 (219): waits on S4, R6 after; bug fixes only.
 - Phone (Now 4): awaits Aleix's iPhone.
 
 ## Works
@@ -49,7 +50,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Menus (216, 222, 267): `MENU_SCENES` by id; in-page `Menus:`; `tools/menu-path.cjs`, `menu-frames`, `menu-perf`.
 - Boss Rush (pass 65-73): `calling`, `offerAbilities`, `RUSH`, `CONFIG.endless`, `rushHealth`, `pickHold`
   (`js/lobby-sim.js`); `tests/calling.cjs`, `calling-browser.cjs`, `rush-alone-browser.cjs` (CI smoke since pass 184). Weekly: `tests/weekly.cjs`.
-- Old Story (30-82, off the title 262): Practice, Test Grounds; in-page `Story`, `Church`, `Story road:`.
+- Old Story (30-82, off the title 262): in-page `Story`, `Church`, `Story road:`.
 - Replays (104): `server/replays.cjs`, viewer `js/replay.js` (tailnet door, homelab :3083); `tools/replays.cjs`; `tests/server-replays.cjs`.
 - Abilities and crates (pass 107, v7.162.0): `js/data/crates.js`, `js/progress.js` (save `v` 2), `js/crate-screen.js`;
   `tests/crates.cjs`. Plain commons' touches (pass 109): `js/ability-touch.js`; in-page `plain commons`. Blade commons (pass 112): `js/common-fx.js`; `tests/blade-commons.cjs`, in-page `blade commons`. Guard commons (114, 117): `tests/guard-commons.cjs`, `mirror-shard.cjs`.
