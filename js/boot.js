@@ -215,8 +215,9 @@ rootStyle.setProperty('--died-fade', CONFIG.death.textFade + 's');
 rootStyle.setProperty('--died-hint-delay', CONFIG.death.hintDelay + 's');
 rootStyle.setProperty('--dying-fade', CONFIG.death.slowTime + 's');
 rootStyle.setProperty('--fade-time', CONFIG.nextLevel.fadeTime + 's');
-registerListeners();
 const lastView = { w: 0, h: 0 };
+// The effect pools' figures are built now; their textures bake in the background while the title is up (js/textures.js).
+TEXLIB.deferred(registerListeners);
 window.addEventListener('resize', resize);
 // The canvas's box itself: whatever changed it (a rotation whose sizes came after its event, Safari's toolbars, the
 // visual viewport), the drawing follows once the box has its new size.
