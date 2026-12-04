@@ -178,3 +178,4 @@ took it (once taken).
 - 2026-12-04, Aleix: "Player movement is also super important, I think it should go with the combat feel, because right now the player walk is exactly the same as when the game was just boxes."
 - 2026-12-04, Aleix: "Also, the starting showcase animation can be removed, straight menu, super fast load."
 - 2026-12-04, Aleix: "In general, all passes that take a bit too long should be optimized and made way faster and more resource eficient, without me telling you."
+- 2026-12-04, Aleix: "Repeated attacks should be punished, enemies should not be dumb in the sense that they just let themselves get cooked."
