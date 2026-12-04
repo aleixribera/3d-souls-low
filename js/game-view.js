@@ -215,6 +215,11 @@ Object.assign(Game, {
     let f = 1;
     for (const s of world.solids) if (!s.low) f = Math.min(f, segBox3(x, y, z, dx, dy, dz, s, s.kind === 'prop' ? pm : m));
     for (const s of world.slabs) f = Math.min(f, segBox3(x, y, z, dx, dy, dz, s, m));
+    const cs = world.camSolids;   // (pass 304) houses, signs and lanterns as drawn (js/town.js): only those near the segment
+    if (cs && cs.length) {
+      const x0 = Math.min(x, x + dx) - m, x1 = Math.max(x, x + dx) + m, z0 = Math.min(z, z + dz) - m, z1 = Math.max(z, z + dz) + m;
+      for (const s of cs) if (s.x1 >= x0 && s.x0 <= x1 && s.z1 >= z0 && s.z0 <= z1) f = Math.min(f, segBox3(x, y, z, dx, dy, dz, s, m));
+    }
     for (const g of world.gates) if (!g.open) f = Math.min(f, segBox3(x, y, z, dx, dy, dz, g.box, m));
     return f;
   },
@@ -363,9 +368,29 @@ Object.assign(Game, {
     dist *= c.fit;
     const look = new THREE.Vector3(p.x, base + K.lookHeight, p.z);
     const lock = this.lock;
+    // (pass 304, Aleix: "the lock-on is instant, bad, let's make it a smooth movement") A lock taken, switched (Tab, a
+    // flick, the next foe after a kill) or let go glides: the yaw eases in and out over `glide` s (longer the further
+    // it turns, so a big turn is quicker but never a cut), and the lock's framing (aim, pull-back, pitch) fades in or out
+    // with it (`lockW`), as Sekiro and Elden Ring turn onto a target.
+    if (snap || c.lockFrom === undefined) { c.glide = 0; c.glideDur = 0; c.lockW = lock ? 1 : 0; c.lockW0 = c.lockW; c.lockFrom = lock; c.lockLast = lock; }
+    else if (lock !== c.lockFrom) {
+      const turn = lock ? Math.abs(angDiff(Math.atan2(lock.x - p.x, lock.z - p.z), c.yaw)) : 0;
+      c.glideDur = c.glide = Lk.glide[0] + (Lk.glide[1] - Lk.glide[0]) * Math.min(1, turn / Math.PI);
+      c.glideYaw = c.yaw; c.lockW0 = c.lockW; c.lockFrom = lock; if (lock) c.lockLast = lock;
+    }
+    c.glide = Math.max(0, c.glide - (snap ? 0 : dt));
+    const gu = c.glideDur > 0 ? 1 - c.glide / c.glideDur : 1, gs = gu * gu * (3 - 2 * gu);
+    c.lockW = c.lockW0 + ((lock ? 1 : 0) - c.lockW0) * gs;
+    const frameOn = (F, w) => {   // the lock's framing of F, at weight w
+      const dx = F.x - p.x, dz = F.z - p.z;
+      look.x += dx * Lk.frame * w; look.z += dz * Lk.frame * w;
+      look.y = lerp(look.y, F.y + F.height * 0.55, Lk.frame * w);
+      dist += Math.min(Lk.maxExtra, Math.max(0, F.height - 1.6) * Lk.sizeDist + Math.hypot(dx, dz) * Lk.sepDist) * w;
+      pitch = lerp(pitch, Math.max(0, pitch) * 0.5 + Math.max(0, F.height - 2) * 0.05, w);
+    };
     if (lock) {
       // Behind the player, aimed between player and target; pull back for big or distant targets.
-      const dx = lock.x - p.x, dz = lock.z - p.z, sep = Math.hypot(dx, dz);
+      const dx = lock.x - p.x, dz = lock.z - p.z;
       // Loose yaw: inside the slack the camera barely drifts, so circling the target leaves it
       // off to one side (seeing both); only the part beyond the slack is followed firmly.
       // It rests `side` rad off the player-target line (pass 188, PLAN Now 5), on whichever side it is already on, so the
@@ -378,11 +403,9 @@ Object.assign(Game, {
       const off = angDiff(line + c.lockSide * Lk.side + (c.frameYaw || 0), c.yaw);
       const excess = Math.sign(off) * Math.max(0, Math.abs(off) - Lk.slack);
       if (snap) c.yaw += off;
+      else if (c.glide > 0) c.yaw = c.glideYaw + angDiff(c.yaw + off, c.glideYaw) * gs;   // gliding onto it
       else c.yaw += excess * (1 - Math.exp(-Lk.camYawRate * dt)) + (off - excess) * Lk.drift * dt;
-      look.x += dx * Lk.frame; look.z += dz * Lk.frame;
-      look.y = lerp(look.y, lock.y + lock.height * 0.55, Lk.frame);
-      dist += Math.min(Lk.maxExtra, Math.max(0, lock.height - 1.6) * Lk.sizeDist + sep * Lk.sepDist);
-      pitch = Math.max(0, pitch) * 0.5 + Math.max(0, lock.height - 2) * 0.05;
+      frameOn(lock, c.lockW);
     } else {
       // While the player moves (never when standing still), swing behind their facing and ease the height back to level;
       // no pull when the player runs straight at the camera. Mouse or stick input holds both off for a moment.
@@ -390,7 +413,11 @@ Object.assign(Game, {
       const moving = clamp(Math.hypot(p.vx, p.vz) / K.moveSpeed, 0, 1);
       look.x += p.vx / K.moveSpeed * K.lead * moving; look.z += p.vz / K.moveSpeed * K.lead * moving;   // lead into the run
       if (this.mouseHold <= 0 && moving > 0) {
-        c.yaw += Math.sin(angDiff(p.yaw, c.yaw)) * K.yawFollow * moving * dt;
+        // (pass 304, Aleix: "a weird camera/movement combo ... makes every single aspect of the game frustrating") The swing
+        // follows only a run away from the camera, fading to none at 90 deg: input is camera-relative, so a swing toward a
+        // sideways run turned the stick's own direction with it, and holding right ran the player round a 6 m circle.
+        const off = angDiff(p.yaw, c.yaw);
+        c.yaw += Math.sin(off) * Math.max(0, Math.cos(off)) * K.yawFollow * moving * dt;
         c.pitch += (K.levelPitch - c.pitch) * (1 - Math.exp(-K.levelRate * moving * dt));
         pitch = c.pitch;
       }
@@ -401,6 +428,7 @@ Object.assign(Game, {
         look.x += dx * K.leanAmount * w; look.z += dz * K.leanAmount * w;
         dist += K.leanPullback * w; pitch += K.leanRaise * w / dist;
       }
+      if (c.lockW > 0 && c.lockLast) frameOn(c.lockLast, c.lockW);   // let go: the lock's framing eases back
     }
     dist += this.frameFight(dt, snap, dist);
     // A Finishing Blow: the camera leans in on it, then eases back (CONFIG.finisher.camera).

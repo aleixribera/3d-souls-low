@@ -10,7 +10,7 @@ function layoutWorld(def, st) {
     return { ...flat, minX: -def.halfX, maxX: def.halfX, halfZ: def.halfZ, ceilingAt: () => Infinity, alcoves: [], gates: [], gateThickness: 0, bonfires: def.bonfires };
   if (def.layout === 'rooms') {   // `solids`: walls, rails, ledges and pillars; closed gates are added to them where needed
     const T = st.terrain, holes = [];   // floors opened since the level started (sprung traps)
-    return { rooms: def.rooms, regions: T.regions, solids: st.solids, slabs: st.slabs, bonfires: def.bonfires,
+    return { rooms: def.rooms, regions: T.regions, solids: st.solids, slabs: st.slabs, camSolids: T.camSolids || [], bonfires: def.bonfires,
              hasProps: (def.props || []).length > 0 || !!def.steer,
              // What chasing and homing enemies walk round (js/character.js): props; with the level's `steer` (v7.0) also
              // houses, pillars and blocks, so nothing presses into a ruin between it and the player.

@@ -90,7 +90,7 @@ const CORVEL = (() => {
   const MARKET = [[48, 1], [59.3, -3.3], [66, -1], [78, -3], [90, -1], [97, 6], [96, 18], [90, 25], [82.5, 26], [75.5, 26], [68, 24], [62, 17], [54, 9]];
   // Up the hill: the rope walk, straight along the hillside; the alley bending north off its west end; the cooper's yard.
   const ROPE = [[36, 36], [54, 37], [70, 35], [75.5, 34.5], [82.5, 34.5], [86, 34], [87, 41], [70, 43], [52, 44], [38.6, 45.6], [32.4, 42.6]];
-  const ALLEY = [[32.4, 42.6], [38.6, 45.6], [41, 53], [38, 58], [41, 63.5], [35, 65.5], [31, 60], [34, 54]];
+  const ALLEY = [[32.4, 42.6], [38.6, 45.6], [41, 53], [38, 58], [41.3, 63.4], [34.7, 65.6], [31, 60], [34, 54]];
   const COOPER = [[20, 49], [27, 50], [34, 54], [31, 60], [22, 61], [18, 55]];
   // The well square (y 8) and the lane east from it under the church terrace.
   // (pass 270, judges: "symmetric, one straight facade") no two sides alike: the dyer's house juts into its north-east
@@ -98,17 +98,18 @@ const CORVEL = (() => {
   const WELL = [[30, 77.7], [44.5, 72.9], [50, 74], [53, 82], [51, 86], [47, 86.8], [46, 93.4], [40, 95.4], [36, 92], [31, 91.4], [28, 85.4]];
   const LANE = [[50, 74], [60, 73], [72, 74], [86, 72], [88, 80], [74, 82], [62, 81.5], [53, 82]];
   // The church square (y 12), its south-west corner cut back round the turning stair's landing.
-  const CHURCH = [[71.5, 88.6], [78.5, 90.6], [84.5, 90.6], [88, 92], [98, 96], [101, 105], [94, 114], [80, 117], [68, 112], [63, 103], [66, 96.5], [71.5, 95.8]];
+  const CHURCH = [[71.5, 88.6], [77.5, 90.6], [85.5, 90.6], [88, 92], [98, 96], [101, 105], [94, 114], [80, 117], [68, 112], [63, 103], [66, 96.5], [71.5, 95.8]];
   // The street east to the loot yard; the yard itself.
   const STREET = [[98, 96], [108, 90], [120, 87], [123, 96], [110, 99], [101, 105]];
   const LOOT = [[120, 87], [130, 77], [143, 76], [150, 83], [149, 96], [139, 102], [125, 101], [123, 96]];
   // The stairs between them, each ending half a metre inside the floor it climbs to.
-  const STAIR_M = [76.5, 81.5, 26, 34.5];                            // the stepped street, market to rope walk (0 to 4)
-  const stairAlley = between([38, 64.5], [41.16, 73.99], 5);         // the alley's head up to the well square (4 to 8), square to both
+  // (pass 304, docs/story/camera.md) the three town stairs 7 m wide (were 5): room for the camera's boom beside the player
+  const STAIR_M = [75.5, 82.5, 26, 34.5];                            // the stepped street, market to rope walk (0 to 4)
+  const stairAlley = between([38, 64.5], [41.16, 73.99], 7);         // the alley's head up to the well square (4 to 8), square to both
   const STAIR_A = [58, 63, 81, 88], LANDING_A = [56, 65, 88, 94], STAIR_A2 = [65, 71.5, 89, 94];   // the stair that turns: north, a landing, east
-  const STAIR_B = [79, 84, 80.4, 90.6];                            // and the long straight one, north from the lane's east end
+  const STAIR_B = [78, 85, 80.4, 90.6];                            // and the long straight one, north from the lane's east end
   // The east arm: the cliff road south out of the yard, a bend between two outcrops (the cutting), the harbour stair.
-  const roadA = piece([139, 78.5], -1.62, 23.5, 8), roadB = piece(roadA.end, -1.2, 15, 8), stair = piece(roadB.at(16.4, 0), -1.57, 22, 6);
+  const roadA = piece([139, 78.5], -1.62, 23.5, 8), roadB = piece(roadA.end, -1.2, 15, 8), stair = piece(roadB.at(16.4, 0), -1.57, 22, 7);   // (pass 304) 7 m (was 6)
   const bend = hull([...roadA.head(1.2), ...roadB.tail(1.2)]), stairTop = hull([...roadB.head(1.2), ...stair.tail(0.3)]);
   const CUT_E = [[143.6, 50.2], [146.4, 49.4], [149.6, 50.4], [151.2, 53.6], [151, 57.4], [149, 60], [145.8, 60.6], [143.4, 58.6], [142.9, 54.4]];
   const CUT_W = [[127, 41.6], [130.6, 40.6], [133.8, 41.8], [134.9, 44.8], [134.2, 48.6], [131.4, 50.2], [127.8, 49.8], [125.4, 47.2], [125.6, 44]];
@@ -234,7 +235,7 @@ const CORVEL = (() => {
     // the quay's warehouses and houses, straight, tall
     ...around([[41, -40], [40, -33], [43, -22], [45, -10], [48, 1]], [52, -22], 10, [6, 7, 5.5], [8.5, 10, 9]),
     // (pass 270) the stepped street up to the rope walk between house sides, not bare stair walls
-    ...around([[76.5, 26], [76.5, 34.5]], [79, 30], 5, [4.5, 4], [10.5, 11.5]), ...around([[81.5, 26], [81.5, 34.5]], [79, 30], 5, [4, 4.5], [11, 10.5]),
+    ...around([[75.5, 26], [75.5, 34.5]], [79, 30], 5, [4.5, 4], [10.5, 11.5]), ...around([[82.5, 26], [82.5, 34.5]], [79, 30], 5, [4, 4.5], [11, 10.5]),
     // round the market, its waterfront left open
     ...around([[55, 8], [62, 17], [68, 24], [76, 27], [90, 25], [96, 18]], [78, 10], 9, [6, 5, 7, 5.5], [9, 10.5, 8, 11], { burning: true }),
     // the rope walk's north side, the alley's east, the cooper's yard round its back
@@ -244,7 +245,7 @@ const CORVEL = (() => {
     ...around([[34, 54], [27, 50], [20, 49], [18, 55], [22, 61], [32, 62]], [27, 55], 7, [5.5, 6.5], [7.5, 8.5], { burning: true }),
     ...around([[31, 62], [35, 69]], [36, 62], 6, [5], [8]),
     // (pass 270, judges: "bare walls") the alley's stair climbs between house sides, not walls
-    ...[2.5, -2.5].flatMap((k, i) => around([stairAlley.at(0, k), stairAlley.at(stairAlley.len, k)], stairAlley.at(stairAlley.len / 2), 6, i ? [5.5, 4.5] : [5, 5.5], i ? [10.5, 9] : [9.5, 11])),
+    ...[3.5, -3.5].flatMap((k, i) => around([stairAlley.at(0, k), stairAlley.at(stairAlley.len, k)], stairAlley.at(stairAlley.len / 2), 6, i ? [5.5, 4.5] : [5, 5.5], i ? [10.5, 9] : [9.5, 11])),
     // the well square's sides; the lane's south (rising from the rope walk's houses) and north between the stairs
     // (pass 270) each side its own height and depth: a low west side, the tall dyer's house in the corner, the north
     // side's two angled steps of different heights
@@ -254,9 +255,9 @@ const CORVEL = (() => {
     ...around([[36, 92], [40, 95.4], [46, 93.4]], [40, 84], 9, [6.5], [12.5]),
     ...around([[46, 93.4], [47, 86.8], [51, 86], [53, 82]], [42, 84], 8, [7, 4.5, 5], [14, 14, 11]),
     ...around([[49, 76], [60, 73], [72, 74], [86, 72]], [70, 78], 16, [6, 7, 5.5], [13, 14.5, 12.5]),
-    ...around([[63.5, 81.5], [74, 82], [78.5, 81.8]], [70, 78], 7, [5, 5.5], [8.5, 9]),
+    ...around([[63.5, 81.5], [74, 82], [77.5, 81.8]], [70, 78], 7, [5, 5.5], [8.5, 9]),
     // (pass 270) the two church stairs' outer sides
-    ...around([[58, 81.5], [58, 88]], [60.5, 84], 6, [6.5], [10.5]), ...around([[84, 81], [84, 90.6]], [81.5, 85], 6, [5, 5.5], [11, 10]),
+    ...around([[58, 81.5], [58, 88]], [60.5, 84], 6, [6.5], [10.5]), ...around([[85, 81], [85, 90.6]], [81.5, 85], 6, [5, 5.5], [11, 10]),
     // the church square's west and east sides; the street's two sides; the loot yard round
     ...around([[71.5, 95.8], [66, 96.5], [63, 103], [68, 112], [80, 117]], [82, 103], 9, [6, 7, 5], [9, 10.5, 8.5]),
     ...around([[88, 92], [98, 96], [101, 105]], [88, 103], 7, [5.5, 6], [8.5, 9.5], { burning: true }),
@@ -408,13 +409,13 @@ const CORVEL = (() => {
       { id: 'cv-quay', might: { damage: 0.45 }, trigger: QUAY, way: { x: 53, z: -6, along: 'x', width: 11 },
         why: 'Torchboys loot the fish quay: the crane\'s cargo, a cart, a crate',
         enemies: [by(T, 0, [57.6, -26.4], [53, -27]), by(T, 0, [47.6, -31], [50, -28], 3.8), by(T, 0, [53.4, -14], [51, -16])] },
-      { id: 'cv-market', might: { damage: 0.75 }, view: { distance: 1.2 }, trigger: MARKET, way: { x: 79, z: 27.4, along: 'x', width: 5.6 },
+      { id: 'cv-market', might: { damage: 0.75 }, view: { distance: 1.2 }, trigger: MARKET, way: { x: 79, z: 27.4, along: 'x', width: 7.6 },
         why: 'one Torchboy at each stall; the east end they torch burns down',
         enemies: [by(T, 0, [63.4, 8.6], [66, 6], 3.6), by(T, 0, [74, 20.6], [74, 17]), by(T, 0, [85.6, 4.4], [84, 8]), by(T, 0, [89.8, 16], [86, 14])] },
       { id: 'cv-rope', might: { damage: 1.1 }, trigger: ROPE, way: { x: 35.5, z: 44.1, along: 0.45, width: 6.4 },   // (pass 283) at the alley's mouth, seen down the rope walk
         why: 'Torchboys strip the rope-chandler\'s cart and rack; a Rat dropped off the balcony',
         enemies: [by(T, 4, [47, 40.4], [47, 37]), by(T, 4, [72, 40.8], [72, 37]), at(RAT, 61.4, 4, 39.6, [60, 46])] },
-      { id: 'cv-ambush', might: { damage: 0.7 }, view: { distance: 0.85 }, trigger: ALLEY, way: across(stairAlley.at(1.6), stairAlley.a, 5.6),
+      { id: 'cv-ambush', might: { damage: 0.7 }, view: { distance: 0.85 }, trigger: ALLEY, way: across(stairAlley.at(1.6), stairAlley.a, 7.6),
         checkpoint: { x: stairAlley.at(3)[0], z: stairAlley.at(3)[1], yaw: r3(yawOf(stairAlley.a)) },
         why: 'two Torchboys bar the alley; the Brute bursts from the cooper\'s yard behind',
         // (pass 274, Aleix's note 9) the Brute is `hidden`: he waits in his yard until he and the player see each other

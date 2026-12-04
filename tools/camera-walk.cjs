@@ -145,7 +145,9 @@ function install() {
           const q = w.path[j], q0 = w.path[Math.max(0, j - 1)], ax = q[0] - q0[0], az = q[1] - q0[1], al = Math.hypot(ax, az) || 1;
           const tx = q[0] - az / al, tz = q[1] + ax / al, k = 0.12;
           e.savePrev(); e.x += (tx - e.x) * k; e.z += (tz - e.z) * k; e.y = world.floorY(e.x, e.z, q[2] + 1); e.yaw = Math.atan2(p.x - e.x, p.z - e.z);
-          if (Game.lock !== e) Game.setLock(e);
+          // --cycle: locked 170 steps, let go 70, locked again (Aleix: "the lock-on is instant, bad"): a lock taken and let go glides
+          const want = w.cycle && w.step % 240 >= 170 ? null : e;
+          if (Game.lock !== want) Game.setLock(want);
         }
       } else if (Game.player.hp < Game.player.maxHp * 0.5) Game.player.hp = Game.player.maxHp;
       if (storyResult.open) storyResult.close();   // the level's result (every fight won): closed, the walk goes on
@@ -167,6 +169,7 @@ function install() {
         w.v = [vx, vy, vz];
         const ang = Math.acos(Math.min(1, fwd.dot(w.f))) * 180 / Math.PI;
         if (w.ang !== undefined) r.turn = +Math.abs(ang - w.ang).toFixed(2);
+        r.dyaw = w.yaw0 === undefined ? 0 : +(Math.abs(angDiff(c.yaw, w.yaw0)) * 180 / Math.PI).toFixed(2); w.yaw0 = c.yaw;
         w.ang = ang;
       }
       w.o = [ox, oy, oz]; w.f = (w.f || new THREE.Vector3()).copy(fwd);
@@ -241,6 +244,7 @@ function install() {
   await page.addStyleTag({ content: '#storyCut,#lesson,.world-hint,#hud{display:none!important}' });
   const src = install.toString().replace(/NEAR_/g, NEAR).replace(/JUMP_DEG_/g, JUMP_DEG).replace(/JUMP_/g, JUMP).replace(/SMALL_/g, SMALL);
   await page.evaluate(`(${src})()`);
+  await page.evaluate(c => { window.__cycle = c; }, flags.includes('--cycle'));
   await page.evaluate(([fight, lockOn]) => {
     if (storyCutscene.active) storyCutscene.stop(); Game.manualClock = true;
     // every fight won but the one fought; with --lock one foe kept back to walk ahead
@@ -282,7 +286,7 @@ function install() {
     await page.evaluate(([pts, rec]) => { const p = Game.player, q = pts[0];
       p.x = p.px = q[0]; p.z = p.pz = q[1]; p.y = p.py = q[2]; p.yaw = p.pyaw = Math.atan2(pts[3][0] - q[0], pts[3][1] - q[1]);
       Game.cam.yaw = p.yaw; Game.updateCamera(0, true);
-      __cw.state = { path: pts, k: 0, step: 0, lx: p.x, lz: p.z, still: 0, stuck: 0, cuts: 0, rec, follower: window.__keep || null };
+      __cw.state = { path: pts, k: 0, step: 0, lx: p.x, lz: p.z, still: 0, stuck: 0, cuts: 0, rec, follower: window.__keep || null, cycle: !!window.__cycle };
       if (window.__keep) { const e = window.__keep; e.x = e.px = q[0] + 3; e.z = e.pz = q[1]; e.y = e.py = q[2]; } }, [path_, clip ? [from0, to0] : null]);
   }
   const frames = clip ? fs.mkdtempSync(path.join(root, '.scratch', 'camclip-')) : null; let nf = 0;
@@ -320,6 +324,7 @@ function install() {
   const count = k => finds.filter(f => f.kind === k).length, tot = Object.fromEntries(Object.keys(BARS).map(k => [k, count(k)]));
   const q = (k, p) => { const l = all.map(f => f[k] || 0).sort((a, b) => a - b); return l[Math.floor((l.length - 1) * p)]; };
   console.log(`walked ${all.length} steps (${(all.length / 60).toFixed(0)} s), ${all.filter(f => f.onStair).length} on stairs, stuck ${stuck}, cutscenes cut ${cuts}`);
+  console.log(`camera yaw deg/step: p99 ${q('dyaw', 0.99)} max ${q('dyaw', 1)}`);
   console.log(`camera offset jerk m/step: p50 ${q('jerk', 0.5)} p99 ${q('jerk', 0.99)} max ${q('jerk', 1)}; view turn change deg/step: p50 ${q('turn', 0.5)} p99 ${q('turn', 0.99)} max ${q('turn', 1)}`);
   // runs of finds: where, how long, the worst
   const runs = []; for (const f of finds) { const r = runs[runs.length - 1]; if (r && r.kind === f.kind && f.s - r.last <= 3) { r.last = f.s; r.n++; } else runs.push({ kind: f.kind, s: f.s, last: f.s, n: 1, at: f.at, what: (f.hidden || f.cut || f.turn_ || f.off || f.veiled || f.small || `jerk ${f.jerk} turn ${f.turn}`) + ` boom ${f.boom} ${f.by || ''}` }); }
@@ -329,7 +334,7 @@ function install() {
     if (t && f.s - t.last <= 30) { t.last = f.s; t.n++; t.width = Math.min(t.width, f.width); t.boom = Math.min(t.boom, f.boom); } else tight.push({ s: f.s, last: f.s, n: 1, at: f.at, width: f.width, boom: f.boom, by: f.by }); }
   console.log(`tight spots (boom under 60% of its length; width = free space across the walk, 20 = open):`);
   for (const t of tight.filter(t => t.n >= 20)) console.log(`  steps ${t.s}-${t.last} at ${t.at}: ${(t.n / 60).toFixed(1)} s, width ${t.width} m, boom ${t.boom} (${t.by || ''})`);
-  fs.writeFileSync(path.join(root, '.scratch', `camera-walk-${fight || level}${phone ? '-phone' : ''}.json`), JSON.stringify({ tot, runs, steps: all.length }, null, 1));
+  fs.writeFileSync(path.join(root, '.scratch', `camera-walk-${fight || level}${phone ? '-phone' : ''}.json`), JSON.stringify({ tot, runs, steps: all.length, ats: all.map(f => [f.at[0], f.at[2]]) }));
   await browser.close(); app.server.close();
   const over = Object.keys(BARS).filter(k => tot[k] > BARS[k]);
   console.log(`totals ${JSON.stringify(tot)}; ${errors.length ? 'page errors: ' + errors.join(' | ') : 'console clean'}`);

@@ -202,7 +202,7 @@ function buildTerrain(L) {
     const floorsOver = regions.filter(O => O !== R && O.kind === 'room' && Math.abs(O.lo - H.slab - R.top) < eps).map(O => O.rect);
     R.roof = R.open ? [] : rectMinus(R.rect, floorsOver);
   }
-  const solids = [], slabs = [];
+  const solids = [], slabs = [], camSolids = [];   // camSolids: what the camera stops at besides, drawn by js/town.js (pass 304)
   const box = (x0, x1, z0, z1, y0, y1, extra) => (y1 - y0 > eps && x1 - x0 > eps && z1 - z0 > eps)
     ? { x0, x1, z0, z1, y0, y1, ...extra } : null;
   const push = (list, b) => { if (b) list.push(b); };
@@ -406,7 +406,7 @@ function buildTerrain(L) {
   }
   const lowest = Math.min(...regions.map(R => R.lo));
   return {
-    regions, solids, slabs, lowest, killY: lowest - H.killDepth,
+    regions, solids, slabs, camSolids, lowest, killY: lowest - H.killDepth,
     groundAt: (x, z, y) => groundIn(regions, x, z, y),
     ceilingAt: (x, z, y) => ceilingIn(regions, x, z, y),
     // The floor a placement stands on: the highest floor at (x, z) at or below y (default: the top-most one).

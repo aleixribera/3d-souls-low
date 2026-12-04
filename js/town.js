@@ -312,10 +312,44 @@ function townBit(g, piece, mats, x, y, z, ry) {
   for (const slot of ['plaster', 'timber', 'roof', 'glass']) p.add(new THREE.Mesh(bakedGeometry(`town-bits:${piece}__${slot}`), mats[slot]));
   g.add(p);
 }
+// (pass 304, Aleix: "Camera around corners gets cut and blocks visibility") What the camera stops at is the house as
+// drawn: its fronts' jetties, trim, sills, bay windows, shop fronts, awnings and its roof's overhang stand past the mass
+// bodies collide with. Each house's meshes, in its own frame, in 1 m bands of height: one box round each band's (runs of
+// like bands merged), into the level's `camSolids` (js/game-view.js boomFit). `tag` keeps a rebuild from doubling them.
+const CAM_BAND = 1;
+function camShellOf(g, frame, tag, list) {
+  g.updateMatrixWorld(true);
+  const inv = frame.matrixWorld.clone().invert(), m = new THREE.Matrix4(), b = new THREE.Box3(), bands = new Map();
+  g.traverse(o => {
+    if (!o.isMesh || !o.geometry) return;
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    b.copy(o.geometry.boundingBox).applyMatrix4(m.multiplyMatrices(inv, o.matrixWorld));
+    for (let i = Math.floor(b.min.y / CAM_BAND); i * CAM_BAND < b.max.y; i++) {
+      const q = bands.get(i);
+      if (!q) bands.set(i, [b.min.x, b.max.x, b.min.z, b.max.z]);
+      else { q[0] = Math.min(q[0], b.min.x); q[1] = Math.max(q[1], b.max.x); q[2] = Math.min(q[2], b.min.z); q[3] = Math.max(q[3], b.max.z); }
+    }
+  });
+  const keys = [...bands.keys()].sort((a, c) => a - c), turn = -frame.rotation.y, fx = frame.position.x, fz = frame.position.z, cs = Math.cos(turn), sn = Math.sin(turn);
+  for (let k = 0; k < keys.length;) {
+    const q = bands.get(keys[k]); let e = k + 1;
+    while (e < keys.length && keys[e] === keys[e - 1] + 1 && bands.get(keys[e]).every((v, j) => Math.abs(v - q[j]) < 0.1)) e++;
+    const lx = (q[0] + q[1]) / 2, lz = (q[2] + q[3]) / 2;
+    list.push(turnedBox(fx + lx * cs - lz * sn, fz + lx * sn + lz * cs, turn, (q[1] - q[0]) / 2, (q[3] - q[2]) / 2, keys[k] * CAM_BAND, (keys[e - 1] + 1) * CAM_BAND, { kind: 'house', tag, low: false }));
+    k = e;
+  }
+}
 function buildHouses(G, L, TR, out) {
+  const cam = TR.camSolids;
+  if (cam) for (let i = cam.length - 1; i >= 0; i--) if (cam[i].tag === 'house') cam.splice(i, 1);
   for (const H of L.houses) {
     const rnd = seeded(strSeed(`${L.id}:${H.rect.join(',')}`));
-    if (!H.turn) { buildHouse(G, H, TR, rnd, out, L.bonfires, L.townLook); continue; }
+    if (!H.turn) {
+      const hg = new THREE.Group(); G.add(hg);
+      buildHouse(hg, H, TR, rnd, out, L.bonfires, L.townLook);
+      if (cam) camShellOf(hg, hg, 'house', cam);
+      continue;
+    }
     // (pass 241) A turned house: built square about its centre in a group of its own, the group turned; its fronts are
     // the sides with walkable ground a step past them; its culled lights and smoke moved to where it stands.
     const r = H.rect, cx = (r[0] + r[1]) / 2, cz = (r[2] + r[3]) / 2, g = new THREE.Group(), c = Math.cos(H.turn), s = Math.sin(H.turn);
@@ -332,6 +366,7 @@ function buildHouses(G, L, TR, out) {
     }
     const sunk = lightSink ? lightSink.length : 0, smoke = out.smoke.length;
     buildHouse(g, { ...H, turn: 0, y, rect: [-hw, hw, -hd, hd] }, TR, rnd, out, L.bonfires, L.townLook, fronts);
+    if (cam) camShellOf(g, g, 'house', cam);
     if (lightSink) for (let i = sunk; i < lightSink.length; i++) { const p = lightSink[i].position, [x, z] = at(p.x - 0, p.z - 0); p.set(x, p.y, z); }
     for (let i = smoke; i < out.smoke.length; i++) { const q = out.smoke[i], [x, z] = at(q.x, q.z); q.x = x; q.z = z; }
   }
@@ -573,6 +608,8 @@ function dressTownStreets(G, L, TR, rnd, clearOf) {
     }
     return out;
   };
+  const cam = TR.camSolids;
+  if (cam) for (let i = cam.length - 1; i >= 0; i--) if (cam[i].tag === 'clutter') cam.splice(i, 1);
   const V = VIS.town, M = TOWN_MAT, glowMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(V.lanternColor).multiplyScalar(2) });
   const near = (x, z, m) => TR.solids.some(s => s.kind === 'prop' && x > s.x0 - m && x < s.x1 + m && z > s.z0 - m && z < s.z1 + m)
     || (L.ramps || []).some(r => x > r.rect[0] - m && x < r.rect[1] + m && z > r.rect[2] - m && z < r.rect[3] + m);
@@ -588,6 +625,10 @@ function dressTownStreets(G, L, TR, rnd, clearOf) {
       const [x, , z] = F.pt(a, y, off);
       if (!clearOf(x, z, V.clutterClear.flames) || near(x, z, V.clutterClear.props)) return;
       const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = F.ry; build(g); G.add(g);
+      if (cam) {   // (pass 304) a sign or a lantern out over the street stops the camera as drawn
+        const b = new THREE.Box3().setFromObject(g);
+        if (b.max.y > y + 2) cam.push({ x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z, y0: b.min.y, y1: b.max.y, kind: 'clutter', tag: 'clutter', low: false });
+      }
     };
     for (let a = a0 + 1 + rnd() * 2; a < a1 - 1; a += between(rnd, V.clutter)) {
       const kind = rnd();
