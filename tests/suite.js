@@ -4582,7 +4582,7 @@
     S().jumpTo('aurel-in-ash'); sim.begin(); Game.loading = 0;
     expect.ok(Game.story && Game.level.id === 'aurel-in-ash', 'chapter 11 starts');
     const r = Game.enemies.find(e => e.baseDef.id === 'oswin');
-    expect.ok(r && r.def.name === 'Oswin, the First Crown', 'the first king keeps the throne in ash');
+    expect.ok(r && r.def.name === 'Oswin, the Carnival King', 'the first king keeps the throne in ash');
     for (const z of Game.zones) if (z.id !== 'zone-oswin') { z.gate.open = true; z.beaten = true; }   // the city, won
     for (let i = 0; i < 6 && r.alive(); i++) { r.deplete(); sim.step(1); sim.until(() => r.state !== ES.PHASE, 20); }
     sim.until(() => Game.level.id === 'torn-abbey' && !Game.pendingLoad, 20); Game.loading = 0;

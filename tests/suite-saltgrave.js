@@ -71,9 +71,9 @@
     sim.until(() => r.attack && r.attack.id === 'sistersHalf', 6);
     expect.ok(r.attack && r.attack.id === 'sistersHalf' && r.invulnerable(), 'she kneels by her sister, untouchable');
     sim.step(0.5); Game.render(1, CONFIG.step);
-    expect.ok(!shown('helmGilt') && !shown('haft') && shown('skin'), 'still in her own half while she kneels');
+    expect.ok(!shown('helmBrass') && !shown('haft') && shown('face'), 'still in her own half while she kneels');
     sim.until(() => r.state !== ES.WINDUP, 4); Game.render(1, CONFIG.step);
-    expect.ok(shown('helmGilt') && shown('helmSteel') && shown('haft') && !shown('skin') && !shown('hair'), 'risen in the whole suit, the axe in her hands');
+    expect.ok(shown('helmBrass') && shown('helmShell') && shown('haft') && !shown('face') && !shown('hair'), 'risen in the whole suit, the axe in her hands');
   });
   test('Saltgrave: a death resets the pair, and killing both opens the roof and finishes the level', () => {
     start(); let zone = arrive();
