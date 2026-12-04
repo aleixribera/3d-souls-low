@@ -4560,7 +4560,7 @@
     S().jumpTo('night-gaol'); sim.begin(); Game.loading = 0;
     expect.ok(Game.story && Game.level.id === 'night-gaol', 'chapter 9 starts');
     const r = Game.enemies.find(e => e.baseDef.id === 'ringer');
-    expect.ok(r && r.def.name === 'The Ringer of Thrale', 'the Ringer keeps the great ring');
+    expect.ok(r && r.def.name === 'The Ringer', 'the Ringer keeps the great ring');
     for (const z of Game.zones) if (z.id !== 'zone-ringer') { z.gate.open = true; z.beaten = true; }   // the cells, won
     for (let i = 0; i < 4 && r.alive(); i++) { r.deplete(); sim.step(1); sim.until(() => r.state !== ES.PHASE, 20); }
     sim.until(() => Game.level.id === 'aurel' && !Game.pendingLoad, 20); Game.loading = 0;

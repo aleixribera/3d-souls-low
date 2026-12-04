@@ -1,4 +1,17 @@
-# The Ringer of Thrale
+# The Ringer
+
+**Pass 298, the boss rework (Aleix, 2026-12-04: "ALL BOSSES REWORKED", the old scarier boss style):** the Thrale prisoner
+redrawn as Bellbrawl's champion (STORY.md villain 12): a new Blender model (`tools/blender/ringer.py`, 43 pieces, under
+14,000 triangles), about 4.3 m. Her head is shut inside the ring's cracked bronze bell, worn as a helm: its hanger loops
+risen into horns (the right snapped short), one eye slit with two ember eyes, bared teeth under its lip, a black mane
+spilling out beneath. A fighter's body, bound and scarred, the ring's red-and-white rope over her shoulder, a bell shard
+chained on her left shoulder, a champion's belt with a bronze bell plate, a red waist cloth, wide indigo trousers bound at
+the shins, fetters at wrists and ankles, the broken chain trailing from the left. She keeps the bell's clapper and every
+attack's timing and hitbox (so Boss Rush plays as before); she is hunched lower, heavier (`bulk` 1.15), breathes and sways
+deeper. "Over the Line" is now "Over the Ropes"; her name is "The Ringer". Final sheet: `ringer-final.jpg`, fight clip:
+`ringer-final.mp4`.
+
+## Before pass 298: the Ringer of Thrale
 
 The eighth boss through the system (`system.md`; PLAN item 6, the roster in the order players meet them). Data:
 `js/data/bosses/ringer.js` (boss id `ringer`, model `ringerOfThrale`); model: `tools/blender/ringer.py`. Status: pass 142,
@@ -59,7 +72,7 @@ its heavy ball worn bright. From 20 m: the bridle's bell and the long shaft with
 | The Fetter Stamp | the clapper upright, her left knee drawn up high | parry the foot, then jump the ring | standing close |
 | The Backstroke | a look over her right shoulder, the clapper raised before her left | parry or roll | standing behind |
 | Calling Across the Ring | the clapper upright before her bowed face, as if listening; held | jump or roll the knell | standing off; drinking at range (sooner) |
-| Over the Line (opener) | the clapper high in her right hand, her left arm flung wide, her face lifted | parry the ball, jump the great knell | standing near at the change |
+| Over the Ropes (opener) | the clapper high in her right hand, her left arm flung wide, her face lifted | parry the ball, jump the great knell | standing near at the change |
 | The Nine Tailors | she kneels; the clapper lifted upright, three times, then over her head | jump each knell on the beat | standing off |
 | The Peal | the clapper held across her like a staff, both fists wide | parry three, jump the last knell | rolling after the first |
 | Out of the Ring | a deep crouch, the clapper slung over her right shoulder; the leap | parry the landing, jump the knell | keeping your distance |
