@@ -1494,6 +1494,7 @@ function validateRooms(L, where, need, num, visual = true) {
   for (const R of L.rooms) {
     const tag = `${where} room "${R.id}"`;
     check(typeof R.id === 'string' && !ids.has(R.id), `${tag}: missing or duplicate id.`); ids.add(R.id);
+    check(!('battlements' in R) || typeof R.battlements === 'boolean', `${tag}: battlements is true or false (pass 310c: a fort's bare stone walls, merlons on top).`);
     // (pass 241) A shaped room: an outline in place of its rect, or its rect turned; open to the sky, its sides' kinds
     // one for all ('wall', 'rail', 'open') or a list of them, one per side (a turned rect keeps its n, s, e, w).
     const shaped = 'outline' in R || !!R.turn;

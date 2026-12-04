@@ -595,7 +595,17 @@ function dressTownStreets(G, L, TR, rnd, clearOf) {
     const F = w.line ? lineFrame(w.line) : edgeFrame(w.region.rect, w.edge, -1), y = w.region.lo;
     const a0 = w.line ? 0 : F.alongX ? w.x0 : w.z0, a1 = w.line ? F.len : F.alongX ? w.x1 : w.z1;
     if (a1 - a0 < 3) continue;
-    if (L.townLook && L.townLook.shops) for (const [b0, b1] of bare(w, F, a0, a1)) wallFront(G, F, b0, b1, y, w.y1, houseLook(L.townLook, rnd), rnd);
+    // (pass 310c) A fort's wall (its room's `battlements`): bare stone, a coping along its top and merlons on it, no
+    // house fronts, signs or lanterns; its foot still gets the barrels and crates of a working place.
+    const fort = !!w.region.src.battlements;
+    if (fort) {
+      const stone = townCloth(w.region.src.wall ?? 0x7a766c), top = w.y1, g = new THREE.Group();
+      const [cx, , cz] = F.pt((a0 + a1) / 2, top, -0.2); g.position.set(cx, top, cz); g.rotation.y = F.ry;
+      townBox(g, a1 - a0, 0.25, 1.1, stone, 0, 0.12, 0);
+      for (let a = a0 + 0.9; a < a1 - 0.6; a += 2.2) townBox(g, 1.1, 1.0, 0.8, stone, a - (a0 + a1) / 2, 0.75, 0);
+      G.add(g);
+    }
+    if (!fort && L.townLook && L.townLook.shops) for (const [b0, b1] of bare(w, F, a0, a1)) wallFront(G, F, b0, b1, y, w.y1, houseLook(L.townLook, rnd), rnd);
     const put = (a, off, build) => {
       const [x, , z] = F.pt(a, y, off);
       if (!clearOf(x, z, V.clutterClear.flames) || near(x, z, V.clutterClear.props)) return;
@@ -610,6 +620,7 @@ function dressTownStreets(G, L, TR, rnd, clearOf) {
         else { townBox(g, 1.6, 0.1, 0.5, M.wood, 0, 0.45, 0); for (const s of [-0.65, 0.65]) townBox(g, 0.08, 0.45, 0.4, M.wood, s, 0.22, 0); }   // a bench
       });
     }
+    if (fort) continue;
     for (let a = a0 + V.sign * (0.3 + rnd() * 0.5); a < a1 - 1; a += V.sign * (0.8 + rnd() * 0.4)) put(a, 0, g => {   // a sign over a door
       townBox(g, 0.06, 0.06, 1.1, MAT.iron, 0, 3.6, 0.6);
       townBox(g, 0.06, 0.06, 0.5, MAT.iron, 0, 3.4, 0.35, 0, 0.7);

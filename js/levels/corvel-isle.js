@@ -94,7 +94,7 @@ const CORVEL_ISLE = (() => {
     room('terrace', TERRACE, 6, stone, [O_, R_, W_, O_, W_, R_], { height: 6 }),
     room('town-square', SQUARE, 6, cobble, [O_, W_, W_, O_, W_, W_, W_, W_, W_, W_], { height: 6 }),
     room('church-square', CHURCH, 12, cobble, [W_, W_, O_, W_, W_, W_, W_, W_, O_], { height: 6 }),
-    room('fort', FORT, 16, fortStone, [W_, W_, W_, W_, W_, O_, W_, W_, O_, W_], { height: 7 }),
+    room('fort', FORT, 16, fortStone, [W_, W_, W_, W_, W_, O_, W_, W_, O_, W_], { height: 7, battlements: true }),
     room('pier', PIER, 3, quayStone, [R_, O_, R_, R_, R_, O_, R_], { height: 4 }),
     // His ship's deck (js/sea-dress.js draws her): her gunwale the rail, her mainmast a pillar.
     { id: 'deck', rect: DECK, y: 5, open: true, unseen: true, height: 8, edges: { n: R_, s: R_, w: R_, e: R_ }, railHeight,   // the gangway still joins: a rail opens where a floor meets it
@@ -113,7 +113,9 @@ const CORVEL_ISLE = (() => {
   const towerAt = ([x, z], s, eaves, o = {}) => ({ kind: 'tower', rect: [x - s, x + s, z - s, z + s], eaves, ...o });
   const church = { rect: [164, 180, 120.4, 132], eaves: 11, ridge: 'x', y: 11.9 };
   const bellTower = towerAt([204, 110], 3.2, 21, { y: 11.9, burning: true });
-  const fortTowers = [[166, -66], [224, -68], [230, 0], [162, 6]].map(p => towerAt(p, 4, 9, { y: 15.9 }));
+  // its corner towers and the gate's two, either side of where the cliff road comes in
+  const fortTowers = [...[[166, -66], [224, -68], [230, 0], [162, 6]].map(p => towerAt(p, 4, 9, { y: 15.9 })),
+    ...[[177, 24.6], [201, 24.6]].map(p => towerAt(p, 4, 25, { y: -0.1 }))];   // the gate's rise from the shore below the causeway
   const solid = [...rooms.map(R => ({ outline: R.outline, rect: R.rect, turn: R.turn, y: R.y || 0 })),
     ...ramps.map(R => ({ rect: R.rect, y: Math.min(R.from, R.to), ramp: true }))];
   const fixed = [church, bellTower, ...fortTowers];
