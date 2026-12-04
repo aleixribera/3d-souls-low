@@ -177,3 +177,4 @@ took it (once taken).
 - 2026-12-04, Aleix: "Sorry but some models got a massive downgrade, the antlered hunger used to be so cool and scary, now it looks chopped. The tree is terrible, and the modles look very basic and slop, make them scary like the old elden ring bosses used to look, I like the new ideas and styles a lot, but the execution is not there yet, let's do the bosses now aswell, one subagent per boss, full design and animations, attacks, and show me the final boss result."
 - 2026-12-04, Aleix: "Player movement is also super important, I think it should go with the combat feel, because right now the player walk is exactly the same as when the game was just boxes."
 - 2026-12-04, Aleix: "Also, the starting showcase animation can be removed, straight menu, super fast load."
+- 2026-12-04, Aleix: "In general, all passes that take a bit too long should be optimized and made way faster and more resource eficient, without me telling you."
