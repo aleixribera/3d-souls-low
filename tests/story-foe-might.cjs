@@ -38,7 +38,7 @@ for (const lv of ['corvel', 'gull-rock']) {
     assert.equal(e.fireless, m.fires === false, tag + ' fires');
     if (boss) bosses++; else foes++;
   }
-  assert.ok(foes > 5 && bosses === 1, `${lv}: ${foes} foes, ${bosses} boss`);
+  assert.ok(foes >= (lv === 'corvel' ? 4 : 6) && bosses === 1, `${lv}: ${foes} foes, ${bosses} boss`);   // (pass 306) Corvel: four duels
 }
 // Boss Rush (an arena fight) never meets it: its Torchboy and its Captain as written, uncapped, his fires burning.
 for (const id of ['torchboy', 'pillagerCaptain']) {
