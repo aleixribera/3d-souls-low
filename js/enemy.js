@@ -1256,17 +1256,17 @@ class Enemy {
   breakOff(dist) {
     if (!this.mashed()) return null;
     const pick = this.quickestReaching(dist, CONFIG.enemy.mash.reach);
-    if (!pick) return null;
+    if (!pick || !crowd.allows(this, pick)) return null;   // not its turn (js/crowd.js): it answers once the turn comes (pass 311's group fights)
     this.mash = 0;
     events.emit('breakOff', { enemy: this, attack: pick });
     return pick;
   }
 
-  // Its quickest plain blow (no reaction, shot, leap, bolt or prism fire) that reaches `dist` within its range + `reach` m;
+  // Its quickest plain blow (no reaction, shot, leap, bolt or prism fire, nor one its `noRepeat` has spent) that reaches `dist` within its range + `reach` m;
   // an area attack counts CONFIG.enemy.mash.areaBonus s quicker. Null if none.
   quickestReaching(dist, reach) {
     const bonus = CONFIG.enemy.mash.areaBonus;
-    const fits = this.def.attacks.filter(a => !a.when && !a.learned && !a.projectile && attackChance(a) > 0 && dist >= (a.minRange || 0) && dist <= a.range + reach
+    const fits = this.def.attacks.filter(a => !a.when && !a.learned && !a.projectile && !this.spent(a) && attackChance(a) > 0 && dist >= (a.minRange || 0) && dist <= a.range + reach
       && !a.hits[0].leap && !a.hits[0].bolt && !a.hits[0].prismFire && (!a.hpBelow || this.hp <= this.def.hp * a.hpBelow));
     if (!fits.length) return null;
     return fits.reduce((b, a) => {
