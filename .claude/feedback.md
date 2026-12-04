@@ -184,3 +184,4 @@ took it (once taken).
 - 2026-12-04, Aleix: "The camera is also a key point to movement, right now it makes it feel bad."
 - 2026-12-04, Aleix (bug): "The deflect/parry counter should go to the enemy that you countered, not to the one the player is looking at."
 - 2026-12-04, Aleix: "Yes, there is a weird camera/movement combo right now that makes every single aspect of the game frustrating, from moving, combat, etc. Also, the camera transitions back to the player are super good, also add a transition from the player to the thing at the start of each scene aswell. (when it makes sense)"
+- 2026-12-04, Aleix (direction): "The part I like the most about the game are the bosses. The entire story level, enemies, and everything feels like filler. I want to keep it, improve it, but these are just my thoughts when playing the game."
