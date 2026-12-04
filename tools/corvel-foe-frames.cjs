@@ -81,7 +81,7 @@ const AT = [80, 13], FROM = [80, 5];   // the market: the foes' centre and where
           Game.setLock(e); e.cooldown = 0; e.beginAttack(a); return !!e.attack && e.attack.id === m;
         }, m);
         // Caught as its first strike lands (the weapon where the blow is), or late in a long wind-up.
-        await page.waitForFunction(() => { const e = Game.enemies.find(q => q.alive() && q.zone === 'cv-market'); return !e || !e.attack || e.state === 'active' || e.state === 'windup' && e.stateTime > 1.6; }, null, { timeout: 5000, polling: 'raf' }).catch(() => {});
+        await page.waitForFunction(() => { const e = Game.enemies.find(q => q.alive() && q.zone === 'cv-market'); return !e || !e.attack || e.state === 'active' && e.stateTime > 0.06 || e.state === 'windup' && e.stateTime > 1.6; }, null, { timeout: 5000, polling: 'raf' }).catch(() => {});
         await shot(`foe-${id}-${m}.jpg`);
         log.push(`${id} ${m}: ${ok ? 'begun' : 'NOT BEGUN'}`);
         await page.waitForTimeout(2600);

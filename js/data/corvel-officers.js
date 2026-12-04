@@ -67,10 +67,10 @@
       { id: 'harpJab2', name: 'Jab, Again', anim: 'stab', pose: 'enemyStab', tracking: { rate: 3, commit: 0.75 }, markers: glint(0), chance: 0,
         hits: [{ startup: 0.62, active: 0.12, follow: 0.16 }], recovery: 0.8, damage: 17, poise: 20, knock: 4, lunge: 2.2, range: 3.0, box: { w: 0.8, h: 1.1, d: 2.6, fwd: 1.5, y: 1.1 } },
       // Harpoon Charge, smaller: the dash and the spike at full reach. Parry it.
-      { id: 'harpCharge', name: 'Harpoon Charge', anim: 'thrust', pose: 'pillagerThrust', tracking: { rate: 2.6, commit: 0.4 }, markers: glint(0), minRange: 4, dash: { speed: 10, from: 0.45 }, chance: 1.4,
+      { id: 'harpCharge', name: 'Harpoon Charge', anim: 'thrust', pose: 'enemyThrust', tracking: { rate: 2.6, commit: 0.4 }, markers: glint(0), minRange: 4, dash: { speed: 10, from: 0.45 }, chance: 1.4,
         hits: [{ startup: 1.0, active: 0.16, follow: 0.2 }], recovery: 1.1, damage: 26, poise: 40, knock: 6, lunge: 2.5, range: 9, box: { w: 1.0, h: 1.4, d: 2.8, fwd: 1.7, y: 1.1 } },
       // Reel In, smaller: laid out low, the hook swept at your shins and hauled in (roll it), then a chop where it lands you (parry it).
-      { id: 'harpReel', name: 'Reel In', anim: 'sweep', pose: 'pillagerHook', tracking: { rate: 2.6, commit: 0.65 }, markers: glint(1), chance: 0.8,
+      { id: 'harpReel', name: 'Reel In', anim: 'sweep', pose: 'agatheHookHaul', tracking: { rate: 2.6, commit: 0.65 }, markers: glint(1), chance: 0.8,
         hits: [{ startup: 1.05, active: 0.16, follow: 0.3, pull: 1.2, damage: 9, box: { w: 4.2, h: 1.0, d: 3.0, fwd: 1.8, y: 0.55 } },
                { startup: 0.45, active: 0.14, follow: 0.3, still: true }], recovery: 1.2,
         damage: 24, poise: 36, knock: 5, lunge: 0.8, range: 3.6, box: { w: 1.4, h: 2.6, d: 3.0, fwd: 1.7, y: 1.1 } },
@@ -78,7 +78,7 @@
       { id: 'harpHaftBack', name: 'Off My Deck!', anim: 'thrust', pose: 'pillagerHaftBack', when: 'behind', tracking: { rate: 1, commit: 0.3 }, chance: 4,
         hits: [{ startup: 0.55, active: 0.14, follow: 0.25 }], recovery: 1.0, damage: 14, poise: 34, knock: 8, lunge: 0, range: 2.4, box: { w: 1.4, h: 1.6, d: 2.0, fwd: -1.2, y: 1.1 } },
       // No Drinking on Deck!, smaller: drinking where he can see it, the charge, sooner.
-      { id: 'harpPunish', name: 'No Drinking on Deck!', anim: 'thrust', pose: 'pillagerThrust', when: 'healing', chance: 3, tracking: { rate: 3, commit: 0.6 }, markers: glint(0), dash: { speed: 10, from: 0.45 },
+      { id: 'harpPunish', name: 'No Drinking on Deck!', anim: 'thrust', pose: 'enemyThrust', when: 'healing', chance: 3, tracking: { rate: 3, commit: 0.6 }, markers: glint(0), dash: { speed: 10, from: 0.45 },
         hits: [{ startup: 0.8, active: 0.16, follow: 0.2 }], recovery: 1.1, damage: 20, poise: 40, knock: 6, lunge: 2.5, range: 9, box: { w: 1.0, h: 1.4, d: 2.8, fwd: 1.7, y: 1.1 } },
     ],
   };
