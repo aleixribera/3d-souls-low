@@ -15,7 +15,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Notes 12-13 part (283): no gates, ways lit, scenes glide back to the goal's glow, ship scene after each boss
   (`tests/way-finding.cjs`); open: reader 7/13, the squares (`docs/story/way-finding.md`).
 - Note 18 met (282, `feel-compare`, 3/3, `docs/combat-feel-2026-12-04.md`). 282 on: movement, note 10.
-- S4 left: notes 10-15; Gull Rock dune, landing (BACKLOG); judges; popup. Glitch sweep met (268, v7.288.0).
+- Camera 14-15 (278, 1 of 2; camera-walk 0s): Gull Rock ok; rest BACKLOG.
+- S4 left: notes 10-13, 15; Gull Rock dune, landing (BACKLOG); judges; popup.
 - S4b: Brann re-skinned (231, 3/3). Bell Warden monk cut (239, BACKLOG).
   Antlered Hunger (257, v7.278.0, 3/3). Big Bertil (261, v7.284.0; boss bar on a plate). King's Blade (269,
   v7.287.0; island 0/3 on kept tells: BACKLOG). 9 to go.
@@ -26,7 +27,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Works
 
-- Glitch sweep (268): `tools/glitch-sweep.cjs`.
+- Glitch sweep (268): `tools/glitch-sweep.cjs`. Camera walk (278): `tools/camera-walk.cjs`.
 - Weapon check (239): `weaponFloor`; `node tools/weapon-probe.cjs <bossId>`.
 - Boss animation (pass 111): `via` in-between keys and `POSE_LIBRARY` (`js/data/pose-library.js`), checked by
   `tests/pose-via.cjs`; `tools/motion/` (clip to MediaPipe landmarks to rig fit to via keys); boss strips
@@ -49,8 +50,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Boss Rush (pass 65-73): `calling`, `offerAbilities`, `RUSH`, `CONFIG.endless`, `rushHealth`, `pickHold`
   (`js/lobby-sim.js`); `tests/calling.cjs`, `calling-browser.cjs`, `rush-alone-browser.cjs` (CI smoke since pass 184). Weekly: `tests/weekly.cjs`.
 - Old Story (30-82, off the title 262): Practice, Test Grounds; in-page `Story`, `Church`, `Story road:`.
-- Replays (104): `server/replays.cjs` (REPLAY_DIR, 60 days, starred kept), viewer `js/replay.js` behind the tailnet-only door
-  (REPLAY_PORT, homelab :3083), list `replays/`; notes `node tools/replays.cjs`; `tests/server-replays.cjs`.
+- Replays (104): `server/replays.cjs`, viewer `js/replay.js` (tailnet door, homelab :3083); `tools/replays.cjs`; `tests/server-replays.cjs`.
 - Abilities and crates (pass 107, v7.162.0): `js/data/crates.js`, `js/progress.js` (save `v` 2), `js/crate-screen.js`;
   `tests/crates.cjs`. Plain commons' touches (pass 109): `js/ability-touch.js`; in-page `plain commons`. Blade commons (pass 112): `js/common-fx.js`; `tests/blade-commons.cjs`, in-page `blade commons`. Guard commons (114, 117): `tests/guard-commons.cjs`, `mirror-shard.cjs`.
 - The Finishing Blow (pass 100-103, `js/finisher.js`, `js/finisher-fx.js`): the 3rd counter; its look ink (pass 171,
