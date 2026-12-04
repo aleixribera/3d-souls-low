@@ -34,6 +34,16 @@ const CONFIG = {
     wallMargin: 0.3, gateMargin: 0.6, closeRaise: 1.6, floor: 0.6, ceilingMargin: 0.7,
     propMargin: 0.2,      // (pass 268) m the camera keeps off a prop (was 0: it stood 0.3 m from a beach rack, its near plane cutting it)
     refRate: 8,           // how fast the camera's ground height follows stairs and drops (1/s)
+    // (pass 278, js/game-view.js frameFight) A fight of two or more within `range` m: back `pull` m per m the farthest
+    // stands past `near` (at most `maxPull`, eased at `pullRate`); the foe whose turn it is, past `edge` of the half width,
+    // turned into view at up to `turnRate` rad/s (locked: the lock's rest moved, at most `maxYaw`, easing back at `backRate`).
+    group: { range: 10, near: 3, pull: 0.45, maxPull: 3, pullRate: 1.6, edge: 0.75, turnRate: 2.4, maxYaw: 0.9, backRate: 0.8 },
+    // (pass 278, js/game-view.js placeBoom, docs/story/camera.md) Room levels: the boom eases in at `inRate` and out at
+    // `outRate` (1/s) toward what fits now and from where the player will be `ahead` s on (that one `aheadSlack` looser);
+    // only `hardMargin` m from a wall, or `hardFloor` m from a floor or roof, moves it at once. Its height eases at `heightRate`.
+    // Where the boom raised `lift` m fits `liftGain` further (clutter behind the player), it rises over it.
+    boom: { inRate: 10, outRate: 2.5, ahead: 0.35, aheadSlack: 0.15, hardMargin: 0.2, hardFloor: 0.25, heightRate: 6, lift: 1.6, liftGain: 0.25,
+            pivotRate: 14 },   // how fast (1/s) the trailing pivot closes on the player while something stands between them
     // (pass 227, js/game-view.js clearView) the camera swings off a body (at least `minHeight` m tall, `margin` m past its
     // body) standing between it and the player, and off a wall that cuts its boom below `wall` of its length (testing
     // 1-3 `probe` rad to each side): unlocked at up to `rate` rad/s (not while the player turns it); locked, the lock rests
