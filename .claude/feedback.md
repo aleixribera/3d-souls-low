@@ -173,3 +173,4 @@ took it (once taken).
 - 2026-12-04, Aleix: "We need to fix the combat overall, not the attacks themselves, probably yes aswell, but more importantly, the camera, feel, multiple enemies, kind of following what we started now with the multiple enemy groups. Sekiro is a good example to follow right?"
 - 2026-12-04, Aleix: "Also, most of the streets are too small, and the camera gets awkward in tight spaces, so the levels have to be a bit more camera forgiving, or build a really good camera."
 - 2026-12-04, Aleix: "The camera must keep showing the player and enemies clearly, even when tight, visual proof, videos"
+- 2026-12-04, Aleix: "I would like your messages to me to be a bit shorter and more concise/simple, very easy to understand at a glance." And: "unless we get a perfect level 1, we don't build anything else for the story mode, all other levels will add friction for changes, and all of them will get built eventually with the full finished system."
