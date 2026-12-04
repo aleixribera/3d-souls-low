@@ -167,3 +167,5 @@ took it (once taken).
   All of this is from a single level play session, imagine how many more things can be fixed, no more levels get built until we fix all of this."
 
 - 2026-12-04, Aleix, correcting the first boss's damage (note 4 of `docs/story/aleix-play-2026-12-04.md`): "Actually the first boss should do less damage, not 2-3 hits, more like 4-5"
+
+- 2026-12-04, Aleix, after the loop restarted: "There was too much brightness all over the map, icons, UI, and enemy glowing weapons were not easily visible, the darker style from before worked well for that, I think the world has to get a bit less contrasty and overexposed, still maintaining its cool style"
