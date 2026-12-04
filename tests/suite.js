@@ -1170,20 +1170,39 @@
     sim.press('roll'); sim.step(2);
     expect.ok(p.state === PS.ROLL, 'a charge came back');
   });
-  test('pass 85 cancels: a dash or a deflect cuts an attack short once its blow is out, never in the wind-up', () => {
+  // Pass 308 (the combat rework, Aleix: "slower, committed attacks"): this test said pass 85's rule, a dash or a deflect
+  // out of the follow-through on. Now a blow is taken back only in its wind-up's first `feint`, and once thrown the body
+  // is free only from `cancelFrom` of its recovery; a blow that meets no one over-swings (`whiffMul`).
+  test('pass 308 commitment: a blow is taken back only early in its wind-up; a dash or deflect pressed in it is kept for its recovery, at a cost; a whiff runs long', () => {
     Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies(); sim.place(20, 0);
-    const p = Game.player, H = A.PLAYER_DEF.moveset.attacks.heavy;
+    const p = Game.player, H = A.PLAYER_DEF.moveset.attacks.heavy, K = CONFIG.player.commit;
+    const at = () => attackTimeline(p.attack, p.attackT), free = () => p.state === PS.IDLE || p.state === PS.WALK;
     sim.press('heavy'); sim.step(3); sim.press('roll'); sim.step(1);
-    expect.ok(p.state === PS.ATTACK, 'a dash pressed early in the wind-up is dropped');
-    sim.until(() => p.state === PS.ATTACK && attackTimeline(p.attack, p.attackT).phase === PHASE.FOLLOW, 2); sim.press('roll'); sim.step(1);
-    expect.ok(p.state === PS.ROLL, `a dash cancels the follow-through (${p.state})`);
-    sim.until(() => p.state === PS.IDLE || p.state === PS.WALK, 2); sim.step(2);
-    sim.press('light'); sim.until(() => p.state === PS.ATTACK && attackTimeline(p.attack, p.attackT).phase === PHASE.FOLLOW, 2);
+    expect.ok(p.state === PS.ROLL, `a dash early in the wind-up takes the blow back (${p.state})`);
+    sim.until(free, 2); sim.step(20);
+    sim.press('heavy'); sim.until(() => p.state === PS.ATTACK && at().phase === PHASE.STARTUP && at().p > K.feint + 0.05, 2);
+    sim.press('roll'); sim.step(1);
+    expect.ok(p.state === PS.ATTACK, `past the feint the wind-up is thrown (${p.state})`);
+    sim.until(() => p.state === PS.ATTACK && at().phase === PHASE.FOLLOW, 2); sim.press('roll'); sim.step(1);
+    expect.ok(p.state === PS.ATTACK, `no dash out of the follow-through (${p.state})`);
+    const charges = p.dashes; sim.until(() => p.state !== PS.ATTACK, 2);
+    expect.ok(p.state === PS.ROLL && p.attackT >= phaseSpan(H, 'recovery')[0] + H.recovery * K.cancelFrom - 0.02, `the kept dash comes out at the cancel point (${p.state}, ${p.attackT.toFixed(2)} s)`);
+    expect.ok(p.dashes < charges - 1 - K.bailCost * 0.8, `bailing out of a blow costs more of a charge (${charges.toFixed(2)} -> ${p.dashes.toFixed(2)})`);
+    sim.until(free, 2); sim.step(20);
+    sim.press('light'); sim.until(() => p.state === PS.ATTACK && at().phase === PHASE.ACTIVE, 2);
     sim.press('block'); sim.step(1);
-    expect.ok(p.state === PS.BLOCK && p.deflect > 0, `a deflect press cancels into the guard, armed (${p.state})`);
+    expect.ok(p.state === PS.ATTACK && p.buffer && p.buffer.action === 'block', `a deflect pressed in the strike is kept (${p.state})`);
+    sim.until(() => p.state !== PS.ATTACK, 2);
+    expect.ok(p.state === PS.BLOCK && p.deflect > 0 && at().phase === PHASE.RECOVERY, `and fires as the recovery opens, into the guard, armed (${p.state})`);
+    sim.until(free, 2); sim.step(20);
+    // A light at the air: its follow-through and recovery run whiffMul as long.
+    const L = A.PLAYER_DEF.moveset.attacks.light, h = L.hits[0];
+    sim.press('light'); sim.step(1); const n = 1 + sim.until(() => p.state !== PS.ATTACK || at().done, 3);
+    const want = h.startup + h.active + (h.follow + L.recovery) * K.whiffMul;
+    expect.ok(p.whiffed && Math.abs(n * STEP - want) < 0.05, `a whiffed light takes ${(n * STEP).toFixed(2)} s (want ${want.toFixed(2)})`);
     // A dash pressed late in a light's wind-up waits for the blow: its hitbox is live for at least one step first.
-    sim.until(() => p.state === PS.IDLE || p.state === PS.WALK, 2); sim.step(20);
-    sim.press('light'); sim.step(4); sim.press('roll');
+    sim.until(free, 2); sim.step(20);
+    sim.press('light'); sim.step(14); sim.press('roll');   // past the feint, within the buffer of the recovery
     let out = false;
     for (let i = 0; i < 60 && p.state === PS.ATTACK; i++) { sim.step(1); out = out || !!p.hitbox; }
     expect.ok(out && p.state === PS.ROLL, `the blow came out before the buffered dash (${p.state})`);
@@ -1848,15 +1867,18 @@
   test('input buffer: early mashing is dropped; a late press is kept and fires at the cancel point', () => {
     Game.startLevel('test-training'); sim.begin();
     const p = Game.player, H = A.PLAYER_DEF.moveset.attacks.heavy, cancel = phaseSpan(H, 'recovery')[0];
-    sim.press('heavy'); sim.step(2); sim.press('roll'); sim.step(2);
-    expect.ok(!p.buffer && p.state === PS.ATTACK, 'a dash pressed at the start of a heavy is dropped');
+    // Pass 308: the start of a wind-up is the feint (a dash there takes the blow back), so the early press comes just past it.
+    sim.press('heavy'); sim.until(() => p.attackT > H.hits[0].startup * (CONFIG.player.commit.feint + 0.05), 60); sim.press('roll'); sim.step(2);
+    expect.ok(!p.buffer && p.state === PS.ATTACK, 'a dash pressed early in a heavy, past its feint, is dropped');
     sim.until(() => p.state === PS.ATTACK && cancel - p.attackT < CONFIG.player.bufferWindow * 0.8, 120);
     sim.press('light'); sim.step();
     expect.ok(p.buffer && p.buffer.action === 'light', 'an attack pressed near the end is remembered');
     for (let i = 0; i < 90 && p.attack.id === 'heavy' && p.state === PS.ATTACK; i++) sim.step();
     expect.ok(p.state === PS.ATTACK && p.attack.id === 'light' && p.attackT < 0.05, 'the attack came out at the start of recovery');
     sim.until(() => attackTimeline(p.attack, p.attackT).phase === PHASE.FOLLOW, 60); sim.press('roll'); sim.step();
-    expect.ok(p.state === PS.ROLL, 'a dash from the follow-through cancels it at once (pass 85)');
+    expect.ok(p.state === PS.ATTACK && p.buffer && p.buffer.action === 'roll', 'a dash from the follow-through is kept for the cancel point (pass 308; was at once, pass 85)');
+    sim.until(() => p.state !== PS.ATTACK, 60);
+    expect.ok(p.state === PS.ROLL, 'and comes out there');
     // A dash is shorter than the buffer window (pass 85): a press anywhere in it is kept, and chains into the next.
     sim.until(() => CONFIG.player.rollTime - p.stateTime < 0.2, 60); sim.press('roll');
     sim.until(() => p.state !== PS.ROLL, 60); sim.step();
@@ -1906,7 +1928,8 @@
   test('player: 1.2x health, ordinary hits 1.9x those of pass 85 (pass 173); no guard bar, stamina or poise (pass 96)', () => {
     const S = A.PLAYER_DEF.stats, M = A.PLAYER_DEF.moveset.attacks;
     expect.ok(S.maxHp === 120 && Object.keys(S).join() === 'maxHp', `stats: ${JSON.stringify(S)}`);
-    expect.ok(M.heavy.damage === 68 && M.light.damage === 30, `heavy ${M.heavy.damage}, light ${M.light.damage} (36 and 16 before pass 173)`);
+    // Pass 308 (the combat rework: fewer, heavier blows): 80 and 42, as each blow takes about 1.5x as long.
+    expect.ok(M.heavy.damage === 80 && M.light.damage === 42, `heavy ${M.heavy.damage}, light ${M.light.damage} (68 and 30 before pass 308, 36 and 16 before pass 173)`);
     Game.startLevel('test-training'); sim.begin();
     const p = Game.player;
     expect.ok(p.hp === 120 && !('stamina' in p) && !('poise' in p) && !document.getElementById('pSt'), 'a fresh player starts full, with health and dashes the only meters');
@@ -5616,7 +5639,8 @@
     expect.ok(Math.abs(angDiff(p.yaw, yaw)) > 0.1, `the light string steers while its blow is out (${angDiff(p.yaw, yaw).toFixed(2)} rad)`);
     const a = p.attack, whole = Math.round((a.hits.reduce((s, h) => s + h.startup + h.active + (h.follow || 0), 0) + a.recovery) / STEP);
     const left = sim.until(() => p.state !== PS.ATTACK, 1);
-    expect.ok(left >= 0 && p.attackT < whole * STEP - a.recovery * 0.5, `with movement held it lets go into the run before its recovery ends (${p.attackT.toFixed(2)} of ${(whole * STEP).toFixed(2)} s)`);
+    // Pass 308: it lets go only at momentum.flowOut (0.8) of the recovery, not 0.3: the string is committed.
+    expect.ok(left >= 0 && p.attackT < whole * STEP - a.recovery * 0.1, `with movement held it lets go into the run before its recovery ends (${p.attackT.toFixed(2)} of ${(whole * STEP).toFixed(2)} s)`);
     sim.step(8);
     expect.ok(p.state === PS.WALK && speed() > run * 0.6, `and runs on (${p.state}, ${speed().toFixed(2)} m/s)`);
     sim.move(null);

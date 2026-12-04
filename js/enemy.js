@@ -343,7 +343,7 @@ class Enemy {
   }
   invulnerable() { return this.in('invulnerable') || this.blinkLeft > 0 || this.burrowed() || (!!this.attack && !!this.attack.invulnerable && (this.state === ES.WINDUP || this.state === ES.ACTIVE)); }
   savePrev() { this.px = this.x; this.py = this.y; this.pz = this.z; this.pyaw = this.yaw; }
-  setState(s) { if ((this.state === ES.WINDUP || this.state === ES.ACTIVE) && s !== ES.WINDUP && s !== ES.ACTIVE) this.sinceStrike = 0; if (this.fleeLeft > 0) this.fleeRest = this.def.flee.rest; this.parriedFor = null; this.panicking = false; this.fleeLeft = 0; this.state = s; this.stateTime = 0; this.leaping = false; this.blinkLeft = 0; this.markerSeen = null; if (s !== ES.CHASE) this.cued = null; }
+  setState(s) { if ((this.state === ES.WINDUP || this.state === ES.ACTIVE) && s !== ES.WINDUP && s !== ES.ACTIVE) this.sinceStrike = 0; if (this.fleeLeft > 0) this.fleeRest = this.def.flee.rest; this.parriedFor = null; this.panicking = false; this.fleeLeft = 0; this.punishFor = null; this.state = s; this.stateTime = 0; this.leaping = false; this.blinkLeft = 0; this.markerSeen = null; if (s !== ES.CHASE) this.cued = null; }
   in(group) { return ENEMY_GROUPS[group].has(this.state); }
   alive() { return this.state !== ES.DEAD && this.state !== ES.GONE; }
   isAttacking() { return this.in('attacking'); }
@@ -589,6 +589,7 @@ class Enemy {
         }
         if (this.opener) { const o = this.opener; this.opener = null; this.yaw = toPlayer; this.beginAttack(o); break; }   // a mid-bar phase's first move
         { const b = this.breakOff(dist); if (b) { this.yaw = toPlayer; this.beginAttack(b); break; } }   // mashed: it breaks off (CONFIG.enemy.mash)
+        if (!this.cued) { const p = this.punish(player, dist, toPlayer); if (p) { this.yaw = toPlayer; this.beginAttack(p); break; } }   // the player's recovery (CONFIG.enemy.punish)
         if (this.cued && (this.cued.left -= dt) <= 0) {   // a kin's `cue`: her answering move, if the player is still in its range
           const a = this.def.attacks.find(x => x.id === this.cued.attack); this.cued = null;
           if (a && dist >= (a.minRange || 0) && dist <= a.range) { this.beginAttack(a); break; }
@@ -1253,17 +1254,43 @@ class Enemy {
   // Mashed: a run of a player's blows long enough that it answers instead of flinching (a boss `hits`, a foe `foeHits`).
   mashed() { const M = CONFIG.enemy.mash; return (this.mash || 0) >= (this.isBoss() ? M.hits : M.foeHits) && this.chainTime <= M.gap; }
   breakOff(dist) {
-    const M = CONFIG.enemy.mash;
     if (!this.mashed()) return null;
-    const fits = this.def.attacks.filter(a => !a.when && !a.learned && !a.projectile && attackChance(a) > 0 && dist >= (a.minRange || 0) && dist <= a.range + M.reach
-      && !a.hits[0].leap && !a.hits[0].bolt && !a.hits[0].prismFire && (!a.hpBelow || this.hp <= this.def.hp * a.hpBelow));
-    if (!fits.length) return null;
-    const pick = fits.reduce((b, a) => {
-      const sa = a.hits[0].startup - (isAreaAttack(a) ? M.areaBonus : 0), sb = b.hits[0].startup - (isAreaAttack(b) ? M.areaBonus : 0);
-      return sa < sb ? a : b;
-    });
+    const pick = this.quickestReaching(dist, CONFIG.enemy.mash.reach);
+    if (!pick) return null;
     this.mash = 0;
     events.emit('breakOff', { enemy: this, attack: pick });
+    return pick;
+  }
+
+  // Its quickest plain blow (no reaction, shot, leap, bolt or prism fire) that reaches `dist` within its range + `reach` m;
+  // an area attack counts CONFIG.enemy.mash.areaBonus s quicker. Null if none.
+  quickestReaching(dist, reach) {
+    const bonus = CONFIG.enemy.mash.areaBonus;
+    const fits = this.def.attacks.filter(a => !a.when && !a.learned && !a.projectile && attackChance(a) > 0 && dist >= (a.minRange || 0) && dist <= a.range + reach
+      && !a.hits[0].leap && !a.hits[0].bolt && !a.hits[0].prismFire && (!a.hpBelow || this.hp <= this.def.hp * a.hpBelow));
+    if (!fits.length) return null;
+    return fits.reduce((b, a) => {
+      const sa = a.hits[0].startup - (isAreaAttack(a) ? bonus : 0), sb = b.hits[0].startup - (isAreaAttack(b) ? bonus : 0);
+      return sa < sb ? a : b;
+    });
+  }
+  // Punishing (pass 308, CONFIG.enemy.punish): a player's blow in its follow-through or recovery is an opening. Once per
+  // blow, a free foe facing it (`arc`) rolls its `chance` (`bossChance` for a boss) and answers at once with its quickest
+  // blow that reaches, cooldown aside; the turns (js/crowd.js) still hold. A proxy's `attack` is the attack's id (online).
+  punish(player, dist, toPlayer) {
+    const P = CONFIG.enemy.punish;
+    const a = player.state === PS.ATTACK && player.attack ? (typeof player.attack === 'string' ? PLAYER_DEF.moveset.attacks[player.attack] : player.attack) : null;
+    const tl = a ? attackTimeline(a, player.attackT || 0) : null;
+    const open = tl && tl.hitIndex === a.hits.length - 1 && (tl.phase === PHASE.FOLLOW || tl.phase === PHASE.RECOVERY);
+    if (!open) { this.punishFor = null; return null; }
+    const key = a.id + ':' + (player.id ?? 'p');
+    if (this.punishFor === key) return null;
+    if (Math.abs(angDiff(toPlayer, this.yaw)) >= P.arc || !crowd.mayStart(this)) return null;   // still turning, or not its turn: it may yet
+    this.punishFor = key;   // one roll per blow (cleared as the blow ends, or as the foe leaves the chase: setState)
+    if (Math.random() >= (this.isBoss() ? P.bossChance : P.chance)) return null;
+    const pick = this.quickestReaching(dist, P.reach);
+    if (pick && !crowd.allows(this, pick)) return null;
+    if (pick) events.emit('punish', { enemy: this, attack: pick });
     return pick;
   }
 

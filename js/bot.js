@@ -31,9 +31,9 @@ const bot = (() => {
   const rot = (v, a) => ({ x: v.x * Math.cos(a) + v.z * Math.sin(a), z: -v.x * Math.sin(a) + v.z * Math.cos(a) });
   const edge = (me, e) => Math.hypot(e.x - me.x, e.z - me.z) - me.radius - e.radius;
   const A = () => PLAYER_DEF.moveset.attacks;
-  // Seconds from pressing an attack until its recovery (where a roll can cancel it), with the hit-pause it lands
-  // with: online, only the striker pauses while the enemies carry on.
-  const commit = a => a.hits.reduce((n, h) => n + h.startup + h.active + (h.follow || 0), 0) + (a.hitstop || 0);
+  // Seconds from pressing an attack until a roll can cancel it (CONFIG.player.commit.cancelFrom of its recovery, pass
+  // 308), with the hit-pause it lands with: online, only the striker pauses while the enemies carry on.
+  const commit = a => a.hits.reduce((n, h) => n + h.startup + h.active + (h.follow || 0), 0) + a.recovery * CONFIG.player.commit.cancelFrom + (a.hitstop || 0);
   const firstStartup = new WeakMap();
   const attacksOf = e => (e.def.attacks || e.baseDef.attacks).map(a => typeof a === 'string' ? e.baseDef.attacks.find(x => x.id === a) : a).filter(Boolean);
   function quickest(e) {   // the fastest blow this enemy (its current phase) can open with
