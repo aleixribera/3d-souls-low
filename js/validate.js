@@ -6,6 +6,16 @@
 // with a readable list on screen, instead of a frozen screen or a soft-locked level later.
 // The server (server/headless.cjs) runs it with `{ visual: false }`: everything but the checks that need the drawing
 // half of the game (models, spectral weapons, stage builders, looks and realms), which the browser still runs.
+// Attack turns (CONFIG.turns, or a level's own `turns` over it; js/crowd.js): `all` asks for every number.
+function validTurns(T, num, all) {
+  if (!T || typeof T !== 'object') return false;
+  const keys = ['at', 'fighters', 'gap', 'hold', 'archerGap', 'wait', 'reserve', 'breakerTell', 'feint'];
+  if (Object.keys(T).some(k => !keys.includes(k))) return false;
+  const whole = k => !(k in T) ? !all : Number.isInteger(T[k]) && T[k] >= 1, nonNeg = (o, k) => !(k in o) ? !all : num(o[k]) && o[k] >= 0;
+  const F = T.feint;
+  return whole('at') && whole('fighters') && ['gap', 'hold', 'archerGap', 'wait', 'reserve', 'breakerTell'].every(k => nonNeg(T, k))
+    && (F === undefined ? !all : !!F && typeof F === 'object' && Object.keys(F).every(k => ['chance', 'depth', 'time'].includes(k)) && ['chance', 'depth', 'time'].every(k => nonNeg(F, k)));
+}
 function validateData({ visual = true } = {}) {
   const errors = [];
   const need = (ok, msg) => { if (!ok) errors.push(msg); };
@@ -549,6 +559,9 @@ function validateData({ visual = true } = {}) {
   need(BF && ['margin', 'push', 'ending'].every(k => num(BF[k]) && BF[k] >= 0), 'Bot fire needs non-negative margin (m), push and ending (s).');
   const ST = CONFIG.storm;
   const LK = CONFIG.lock;
+  need(num(LK.killBeat) && LK.killBeat >= 0 && LK.killBeat <= 1 && num(LK.levelGap) && LK.levelGap >= 0 && num(LK.levelAngle) && LK.levelAngle >= 0 && LK.levelAngle < Math.PI / 2
+    && LK.edge && num(LK.edge.inset) && LK.edge.inset >= 0 && num(LK.edge.size) && LK.edge.size > 0,
+    'CONFIG.lock: killBeat (s, 0 to 1), levelGap (m, 0 or more), levelAngle (rad, 0 to under pi/2) and edge { inset, size } (px).');
   need(num(LK.side) && LK.side >= 0 && LK.side < Math.PI / 2 && num(LK.sideFlip) && LK.sideFlip >= 0,
     'CONFIG.lock needs side (rad, 0 to under pi/2: the lock-on camera off the player-target line) and sideFlip (rad, 0 or more).');
   need(ST && num(ST.lock) && ST.lock > 0 && ST.lock < 1 && num(ST.minTell) && ST.minTell > 0, 'CONFIG.storm needs lock (0 to 1) and minTell (s).');
@@ -817,6 +830,9 @@ function validateData({ visual = true } = {}) {
     }
     if ('approach' in d) need(num(d.approach) && d.approach >= 0, `Enemy "${d.id}": approach must be a number of 0 or more (per second).`);
     if ('autoLock' in d) need(typeof d.autoLock === 'boolean', `Enemy "${d.id}": autoLock must be true or false.`);
+    // (pass 273) A foe that breaks the attack turns (js/crowd.js) shows it: each of its attacks winds up for CONFIG.turns.breakerTell s.
+    if ('turns' in d) need(d.turns === false && d.attacks.every(a => a.hits && a.hits[0].startup >= CONFIG.turns.breakerTell),
+      `Enemy "${d.id}": turns is false or left out; a foe that breaks the turns winds every attack up for at least ${CONFIG.turns.breakerTell} s (its tell).`);
     if ('kite' in d) need(num(d.kite) && d.kite >= 0 && d.kite <= 1, `Enemy "${d.id}": kite must be a number from 0 to 1 (a chance).`);
     if ('lifesteal' in d) need(d.lifesteal && num(d.lifesteal.flat) && d.lifesteal.flat >= 0 && num(d.lifesteal.pct) && d.lifesteal.pct >= 0 && d.lifesteal.pct < 0.2,
       `Enemy "${d.id}": lifesteal needs flat (HP, 0 or more) and pct (a fraction of the bar under 0.2).`);   // v5.9 (Malenia)
@@ -1029,6 +1045,7 @@ function validateData({ visual = true } = {}) {
     if ('lessons' in L) validateLessons(L, where, need);
     if ('abilityLab' in L) need(L.abilityLab === true, `${where}: abilityLab must be true or left out.`);
     if ('damageNumbers' in L) need(L.damageNumbers === true, `${where}: damageNumbers must be true or left out (Boss Rush and Story have none).`);
+    if ('turns' in L) need(validTurns(L.turns, num, false), `${where}: turns may set at and fighters (whole, 1 or more), gap, hold, archerGap, wait, reserve, breakerTell and feint { chance, depth, time } (0 or more), and nothing else.`);
     for (const k of ['wakeZones', 'clearGates', 'steer', 'fullTracking']) if (k in L) need(typeof L[k] === 'boolean', `${where}: ${k} must be true or false.`);
     if ('story' in L || (L.gated || []).some(g => 'checkpoint' in g)) validateStoryLevel(L, where, need, num);   // the Story frame (PLAN S2)
     // (pass 264) a zone's camera fit, read by js/game-view.js on any level
@@ -1097,6 +1114,8 @@ function validateData({ visual = true } = {}) {
   need(['basic', 'dash', 'rollOnly', 'shove', 'projectile'].every(k => nonNeg(AI.chance[k])) && nonNeg(AI.approach) && AI.busyMul >= 0 && AI.busyMul <= 1 && nonNeg(AI.gap)
     && nonNeg(AI.holdInset) && AI.holdMax > 0 && nonNeg(AI.holdBand) && AI.holdSpeedMul > 0 && nonNeg(AI.stepOut) && nonNeg(AI.commitReach) && nonNeg(AI.busyCooldown),
     'CONFIG.ai: chance (basic, dash, rollOnly, shove, projectile), approach, gap, holdInset, holdBand, stepOut, commitReach and busyCooldown must be 0 or more, busyMul between 0 and 1, holdMax and holdSpeedMul above 0.');
+  const Tn = CONFIG.turns;   // (pass 273) attack turns, js/crowd.js
+  need(validTurns(Tn, num, true), 'CONFIG.turns: at and fighters whole numbers of 1 or more; gap, hold, archerGap, wait, reserve and breakerTell 0 or more; feint { chance, depth, time } 0 or more.');
   const Se = AI.search, Vi = CONFIG.vision;
   need(AI.kite >= 0 && AI.kite <= 1 && AI.leashResume > 0 && AI.leashResume <= 1 && Se.speedMul > 0 && nonNeg(Se.arrive) && nonNeg(Se.look) && Se.max > 0,
     'CONFIG.ai: kite must be 0..1, leashResume above 0 and at most 1, search.speedMul and search.max above 0, search.arrive and search.look 0 or more.');

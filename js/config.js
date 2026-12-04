@@ -102,6 +102,13 @@ const CONFIG = {
           slack: 0.12, drift: 0.6,    // camera yaw slack (rad) and the slow drift inside it (1/s)
           side: 0.55, sideFlip: 0.2,  // rad the camera rests off the player-target line (its side kept until carried `sideFlip` past it)
           autoRange: 9,               // first-encounter auto lock-on distance
+          // (pass 273, Aleix's notes 7 and 8) After a kill the lock waits `killBeat` s (the kill lands on screen), then goes
+          // to the foe holding the attack turn, else the nearest in view. A foe (not a boss) locks only on the player's
+          // level: within `levelGap` m up or down, or `levelAngle` rad of the line to it (a balcony archer above does not).
+          killBeat: 0.35, levelGap: 1.6, levelAngle: 0.2,
+          // A blow from outside the view (js/hud.js edge marks): a mark at the screen's edge on its side, `inset` design px
+          // in, `size` px, with a sound, from its wind-up's start to its strike.
+          edge: { inset: 34, size: 38 },
           sizeDist: 0.6, sepDist: 0.28, maxExtra: 6, markerGap: 0.45 },
   player: {
     // The player rework (pass 85, PLAN.md "First, urgent"): no stamina for anything. Pass 96 (PLAN.md "No hidden
@@ -575,6 +582,14 @@ const CONFIG = {
         // Reactions (an attack's `when`, v5.3): `behind` past this angle (rad) from its facing; `flank` between these
         // angles at its left (rad, + is left).
         reactions: { behind: 2.2, flank: [0.6, 1.9], shielded: 0.8, struck: 0.6 } },
+  // Fights with several (pass 273, Aleix's note 7, docs/story/aleix-play-2026-12-04.md: "they overwhelm the player"):
+  // attack turns (js/crowd.js) in every Story level and any level with `turns`, whose own `turns` overrides these (the
+  // first island one turn and three fighters). `at` turns at once per player; `gap` s from a blow's end to the next
+  // turn; a foe waiting its turn circles `wait` m out; at most `fighters` foes engaged per player (the rest wait `reserve` m out); a turn not taken in `hold` s
+  // passes on; archers shoot `archerGap` s after the last shot's arrival; a foe waiting its turn feints in `depth` m
+  // for `time` s at `chance` a second. A foe with `turns: false` breaks the rule: every attack of its wind-up at least
+  // `breakerTell` s (its tell). Boss Rush has none (tools/rush-curve.cjs keeps its balance).
+  turns: { at: 2, gap: 0.5, fighters: 4, wait: 3.2, reserve: 6.5, hold: 2.5, archerGap: 1.2, breakerTell: 0.7, feint: { chance: 0.35, depth: 1.4, time: 0.45 } },
   // Boss powers: the tuning of the opt-in powers some bosses' attacks carry (`destined`, `spectral`, `breath`, `blink`,
   // `sigil`). Spectral (golden) weapons: `fadeIn` / `fadeOut` s as they appear and vanish, their `color`, `glow` and light
   // `intensity`. Flame breath (v5.4, js/flame.js, drawing only): jet colours (outer, middle, core), `opacity`, `flicker`

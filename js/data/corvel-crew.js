@@ -219,7 +219,7 @@
   };
   const ROOF_RAT = {
     id: 'roofRat', model: 'roofRat', name: 'Roof Rat', description: 'A sling-thrower of the Captain\'s crew. Slings live coals from the roofs; runs when you close in. Corner him.',
-    scale: 0.86, bulk: 0.8, radius: 0.34, color: 0x7a52c8, weapon: 'none', idle: 'twitch', autoLock: false,
+    scale: 0.86, bulk: 0.8, radius: 0.34, color: 0x7a52c8, weapon: 'none', idle: 'twitch',   // (pass 273, Aleix's note 8) locked like any foe on the player's level (CONFIG.lock.levelGap)
     hp: 70, poise: 22, speed: 3.4, turnRate: 6, trackRate: 2.6, approach: 0, kite: 0.7,
     cooldown: [0.6, 1.3], flinchTime: 0.26, staggerTime: 1.0, parriedTime: 1.5,   // (pass 266) slings sooner
     flee: { reach: 3.2, time: 1.4, rest: 3.5, speed: 1.25 },

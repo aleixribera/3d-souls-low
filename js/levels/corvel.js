@@ -382,6 +382,7 @@ const CORVEL = (() => {
   const across = (p, a, w, o = {}) => ({ x: p[0], z: p[1], along: r3(a + E), width: w, ...o });   // a gate square across a way at angle a
   return {
     id: 'corvel', layout: 'rooms', alert: true, cull: true, wakeZones: true,
+    turns: { at: 1, fighters: 3 },   // (pass 273, Aleix's note 7) the first islands: one attack turn at a time, three foes in the fight at most (CONFIG.turns)
     name: 'Corvel, burning',
     description: 'The Pillager Captain\'s crew is sacking the harbour town. Fight round the bay and up through the streets to him.',
     help: 'Two places save: past the alley, and at the top of the harbour stair. Kick the barrels; watch the fires.',

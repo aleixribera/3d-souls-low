@@ -2783,6 +2783,8 @@
       expect.ok(Math.hypot(far.x - p.x, far.z - p.z) > CONFIG.lock.breakRange, 'the survivor is beyond the old break range');
       expect.ok(Game.lockCandidates().includes(far), 'the whole arena is targetable, including behind the player');
       Game.setLock(first); first.deplete(); Game.updateLock(CONFIG.step);
+      expect.ok(!Game.lock, 'a kill: the lock lets go for a beat, so the kill lands on screen');
+      for (let t = 0; t < CONFIG.lock.killBeat + 0.05; t += CONFIG.step) Game.updateLock(CONFIG.step);
       expect.ok(Game.lock === far, 'a kill retargets the survivor across the arena');
       for (let i = 0; i < 120; i++) Game.updateLock(CONFIG.step);
       expect.ok(Game.lock === far, 'distance and being off screen do not drop arena tracking');
@@ -2800,15 +2802,63 @@
     return out;
   };
   const tab = () => { sim.press('switchTarget'); sim.step(1, 1); return Game.lock; };
-  test('switch target: Tab steps out from the nearest enemy in front to the farthest, and wraps', () => {
-    const e = lockRange([['near', 14, 0], ['far', 24, 0.3], ['side', 16, 3], ['mid', 18, -4], ['behind', 2, 0]]);
-    Game.setLock(e.near); sim.step(1, 1);
-    const order = [tab(), tab(), tab(), tab()];
-    const names = order.map(t => Object.keys(e).find(k => e[k] === t));
-    expect.ok(names.join() === 'side,mid,far,near', `Tab from the nearest: ${names.join(', ')} (want side, mid, far, near)`);
+  // (pass 273, Aleix's note 7) Facing +x, the screen's right is +z.
+  let edgeSounds = 0; A.events.on('edgeMark', () => edgeSounds++);
+  test('switch target: Tab goes round the screen to the right, wraps to the far left, and holds while foes move', () => {
+    const e = lockRange([['left', 15, -3], ['centre', 18, 0], ['right', 14, 3], ['behind', 2, 0]]);
+    Game.setLock(e.centre); sim.step(1, 1);
+    const names = [tab(), tab(), tab()].map(t => Object.keys(e).find(k => e[k] === t));
+    expect.ok(names.join() === 'right,left,centre', `Tab from the middle: ${names.join(', ')} (want right, left, centre)`);
+    // They move: the left one now nearest, the right one farthest; the order round the screen holds (no A, B, A).
+    e.left.x = 12; e.right.x = 22; e.centre.x = 16; for (const k of ['left', 'centre', 'right']) e[k].px = e[k].x;
+    Game.setLock(e.centre); sim.step(1, 1);
+    const seen = [Game.lock, tab(), tab()];
+    expect.ok(new Set(seen).size === 3, `three presses from the middle visit all three, never back and forth (${seen.map(t => Object.keys(e).find(k => e[k] === t)).join(', ')})`);
     Game.setLock(e.behind); sim.step(1, 1);
-    expect.ok(tab() === e.near, 'from a target that is not a candidate, Tab picks the nearest');
+    expect.ok(tab() === e.left, 'from a target that is not a candidate, Tab picks the nearest');
     for (let i = 0; i < 8; i++) expect.ok(tab() !== e.behind, 'never the enemy behind the player');
+  });
+  test('lock-on after a kill: a beat, then the foe holding the turn, else the nearest in view; never behind', () => {
+    const e = lockRange([['dead', 13, 0], ['near', 14, 2], ['far', 20, -2], ['behind', 7, 0]]);
+    for (const k in e) { e[k].setState(ES.CHASE); e[k].cooldown = 99; }   // in the fight, never striking
+    Game.retarget = true; Game.setLock(e.dead); sim.step(1, 1);
+    e.dead.deplete(); sim.step(1, 1);
+    expect.ok(!Game.lock, 'the kill: no new lock yet');
+    sim.seconds(CONFIG.lock.killBeat + 0.1);
+    expect.ok(Game.lock === e.near, `then the nearest in view (${Game.lock && Game.lock.def.id})`);
+    e.far.turnNext = true;   // the turn is the far one's (js/crowd.js): the lock follows the fight there
+    expect.ok(Game.afterKill() === e.far, 'the foe holding the turn comes first');
+    e.far.turnNext = false;
+    expect.ok(Game.afterKill() !== e.behind, 'never the foe behind the player');
+  });
+  test("lock-on: a foe on the player's level locks, a balcony archer above does not, until the player climbs to it", () => {
+    const e = lockRange([['ground', 15, 0], ['balcony', 16, 2]]);
+    const rat = e.balcony, y0 = rat.y;
+    rat.y = y0 + 4;   // on a balcony over the street
+    const ids = () => Game.lockable().map(c => c.e);
+    expect.ok(ids().includes(e.ground) && !ids().includes(rat), 'from the street: the one on the ground, not the one above');
+    Game.player.y += 4;   // climbed up to it
+    expect.ok(ids().includes(rat), 'up on the balcony: it locks');
+    Game.player.y -= 4; rat.y = y0 + 1;   // a step or a slope up: still the player's level
+    expect.ok(ids().includes(rat), 'a step up still locks');
+    rat.y = y0;
+    expect.ok(!A.ENEMY_BY_ID.roofRat || A.ENEMY_BY_ID.roofRat.autoLock !== false, "Corvel's Roof Rat locks like any foe");
+  });
+  test('edge marks: a foe outside the view starting a blow shows a mark on its side with a sound, until it strikes', () => {
+    const e = lockRange([['side', 4, 3]]), foe = e.side;   // behind the player on the right, out of the camera's view
+    Game.mode = 'play';
+    expect.ok(!Game.inView(foe), 'out of view');
+    const sounds0 = edgeSounds;
+    {
+      foe.yaw = Math.atan2(Game.player.x - foe.x, Game.player.z - foe.z); foe.beginAttack(foe.def.attacks[0]);
+      Game.render(1, CONFIG.step);
+      const sounds = edgeSounds - sounds0, marks = [...document.querySelectorAll('.edgeMark')].filter(m => m.style.display === 'block');
+      expect.ok(marks.length === 1 && sounds === 1, `one mark and one sound (${marks.length}, ${sounds})`);
+      const r = marks[0].getBoundingClientRect();
+      expect.ok(r.left > window.innerWidth / 2, `on the right edge (${r.left.toFixed(0)} px)`);
+      sim.until(() => foe.state === ES.RECOVER || !foe.alive(), 4); Game.render(1, CONFIG.step);
+      expect.ok(![...document.querySelectorAll('.edgeMark')].some(m => m.style.display === 'block'), 'gone once the blow is done');
+    }
   });
   test('switch target: lock-on still picks the middle of the screen, and a flick still picks by side', () => {
     const e = lockRange([['centre', 20, 0], ['right', 13, 2.5], ['left', 14, -3]]);
@@ -3106,7 +3156,7 @@
       Game.retarget = false; sim.step(1, 1);
       expect.ok(!Game.lock, `${id}: first encounter skipped`);
       const melee = sim.spawn(rooted('hollow'), 14, 1, undefined, -Math.PI / 2); quiet(melee);
-      Game.setLock(melee); melee.die(); sim.step(1, 1);
+      Game.setLock(melee); melee.die(); sim.step(1, 1); sim.seconds(CONFIG.lock.killBeat + 0.1);
       expect.ok(!Game.lock, `${id}: kill handoff skipped`);
       sim.press('lock'); sim.step(1, 1);
       expect.ok(Game.lock === e.ranged, `${id}: explicit input still locks`);
@@ -3125,7 +3175,7 @@
       Game.setLock(null); Game.retarget = false; e.discovered = false; sim.step(1, 1);
       expect.ok(Game.lock === e, `${d.id}: first encounter`);
       const fallen = sim.spawn(rooted('hollow'), 14, 1, undefined, -Math.PI / 2); quiet(fallen);
-      Game.setLock(fallen); fallen.die(); sim.step(1, 1);
+      Game.setLock(fallen); fallen.die(); sim.step(1, 1); sim.seconds(CONFIG.lock.killBeat + 0.1);
       expect.ok(Game.lock === e, `${d.id}: kill handoff`);
     }
   });
@@ -3144,7 +3194,7 @@
     expect.ok(!Game.lock, 'after Q lets go, losing the target picks nobody');
     const fresh = sim.spawn(rooted('hollow'), 9, -11, undefined, -Math.PI / 2); quiet(fresh); sim.step(1, 1);
     expect.ok(Game.lock === fresh, 'off: a first encounter still locks on');
-    fresh.die(); sim.step(1, 1);
+    fresh.die(); sim.step(1, 1); sim.seconds(CONFIG.lock.killBeat + 0.1);
     expect.ok(!!Game.lock && Game.lock !== fresh, 'off: a kill still moves on to the next target');
     letGo(); sim.press('lock'); sim.step(1, 1);
     expect.ok(!!Game.lock && picks(), 'a Q lock-on turns it back on');
@@ -3169,7 +3219,7 @@
   test('lock-on: when the target dies, the next is the best enemy fighting the player, not an idle one in the middle', () => {
     const e = retargetRange([['target', 'hollow', 14, 0, true], ['idle', 'hollow', 18, 0.2, false], ['side', 'hollow', 16, 4.5, true]]);
     Game.setLock(e.target); sim.step(1, 1);
-    e.target.die(); sim.step(1, 1);
+    e.target.die(); sim.step(1, 1); sim.seconds(CONFIG.lock.killBeat + 0.1);
     expect.ok(Game.lock === e.side, `moved on to the one fighting (${nameOf(e, Game.lock)})`);
   });
 

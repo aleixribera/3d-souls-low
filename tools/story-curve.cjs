@@ -16,6 +16,7 @@
 // LEVEL=corvel (pass 217, PLAN S4): a Story run's level (js/story-run.js, a `story` block) instead of the old road: its
 // boss zone (or with FOES its other zones) with that zone's own `might`, the run's flasks (CONFIG.storyRun.flasks), and
 // the tries a fall costs (MIGHT='{"damage":1.5}' tries a might in place of the zone's): a new player should beat the boss in 2-4 tries (wins 25-50%), a skilled one in 1-2 (50%+).
+// NO_TURNS=1 (pass 273): LEVEL's fights without its attack turns (js/crowd.js), which they otherwise fight with.
 // CONF='{"storyRun":{"flasks":2,"foes":{"damage":1}}}' (pass 266) merges into CONFIG first, for a before-and-after.
 // Each row's `lost`: the health the player lost in a fight (flasks drunk included), as a share of a full bar.
 // CLIMB=1 (pass 272, Aleix's notes 1-6): LEVEL=gull-rock,corvel fights every gated zone of each level in its order, its
@@ -89,6 +90,7 @@ function fight(level, bosses, seed, label) {
   if (LEVEL) {   // the game's own might for the zone (levelMight: its `might`, the frame's foe share, the floor and the cap)
     const L = global(sim, 'ALL_LEVELS').find(l => l.id === level), m = (process.env.MIGHT ? JSON.parse(process.env.MIGHT) : zoneOf(sim, level, label).might) || {};
     for (const e of Game.enemies) e.setMight(global(sim, 'levelMight')(L, e, m));
+    if (!process.env.NO_TURNS) { const crowd = global(sim, 'crowd'); crowd.forLevel = L; crowd.ruleLevel = undefined; }   // (pass 273) the level's attack turns, as played (NO_TURNS=1: without)
   }
   else if (!base) for (const e of Game.enemies) e.setMight(global(sim, 'roadMight')(level, e.isBoss()));
   let time = 0, result = 'loss', drunk = 0, was = it.count, lost = 0, hp = body.hp;

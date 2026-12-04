@@ -130,6 +130,7 @@ const GULL_ROCK = (() => {
   const landOf = (P, g, top) => ({ outline: grow(P, g), top, kind: 'rock' });
   return {
     id: 'gull-rock', layout: 'rooms', alert: true, cull: true, wakeZones: true, clearGates: true,   // gates lift out of sight: no lintel over open ground
+    turns: { at: 1, fighters: 3 },   // (pass 273, Aleix's note 7) the first islands: one attack turn at a time, three foes in the fight at most (CONFIG.turns)
     name: 'Gull Rock',
     description: 'Home. Brann\'s Torchboys have rowed over from burning Corvel. Throw them off, then take your boat.',
     help: 'Every cleared fight saves. Skip to Corvel from the pause menu at any time.',

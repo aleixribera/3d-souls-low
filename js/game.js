@@ -101,7 +101,7 @@ const Game = {
       input.pressed.clear();
       this.hitstop = 0; this.shake = 0; this.complete = false; this.deathTimer = 0; this.restartArm = 0; this.nextTimer = 0;
       $('fade').classList.remove('show');   // fades back in after a level transition
-      this.setLock(null); this.retarget = true; crowd.reset(); this.cleared = new Set(); this.hazardTimers = new Map();
+      this.setLock(null); this.killWait = 0; this.retarget = true; crowd.reset(); this.cleared = new Set(); this.hazardTimers = new Map();
       const def = this.level;
       world = makeWorld(def, loadStage(def));
       const start = def.playerStart || def.start;
