@@ -1,0 +1,73 @@
+# Speed: PLAN P1 on the Fedora laptop
+
+PLAN P1 (Aleix, 2026-12-04): every load under 3 s, a first visit's title too; no frame over 25 ms in a scripted run
+through the menus, a Story level and a Rush fight; 60 fps held with 1% lows of 57 or better; Normal, 100% render
+scale, every effect on. Measured by the tour (`tools/perf-bench.cjs --only tour`, `docs/perf/README.md` "The tour"):
+
+    remote-test --pull .scratch/perf -- bash tools/perf-headed.sh --label <name> --only tour,shots --quality normal --spikes --gate
+
+Headed on the laptop's own screen (Intel RPL-P iGPU, 1920x1080, vsync, Chrome's ANGLE on OpenGL ES), so a frame is a
+presented frame: 16.7 ms when on time, 33 ms for one missed refresh. `--gate` exits 5 when P1 is missed, so a release
+can run it. One row per screen per build; the newest build first.
+
+## The machine's floor
+
+The tour first draws a blank full-screen WebGL page for 30 s. It drops 2-6 frames to 33-50 ms on its own (1% low
+43-53), most on a 10 s beat that every game screen shows too (corvel 8.7 / 18.7 / 28.7 s; rush 19.8 / 29.8 / 39.8 s).
+The game cannot remove those, so the gate counts a screen's frames over 25 ms against the blank page's rate in the same
+run, and its 1% low against 57 or the blank page's, if lower. Candidates on the machine (root, Aleix's): the panel's
+self refresh (`i915.enable_psr=0` on the kernel line), and Firefox left open during runs.
+
+## Pass 277: PR #15 merged onto today's main
+
+Loads, ms from the choice to control (the title: from opening the page to its first frame; a first visit has an empty
+cache and no saved settings):
+
+| load | main 004f3e7 | main 41e0c80 | PR #15 on main |
+|---|---|---|---|
+| first visit, title | 5144 | 1978 | 969-1923 |
+| title again | 2943 | 1699 | 839-1649 |
+| Gull Rock | 2819 | 2957 | 1245-1484 |
+| Corvel | 1241 | 1251 | 1154-1174 |
+| Boss Rush, Start to the fight | 1233 | 1243 | 1227-1271 |
+
+PR #15's loads are the range over its four runs. Screens: frames over 25 ms / 1% low fps / worst frame (main 004f3e7;
+PR #15 on it with the laptop to itself, run `br-x`; main's run predates the laptop lock):
+
+| screen | main | PR #15 | P1 |
+|---|---|---|---|
+| blank WebGL page (floor) | 3 / 46.7 / 50 | 2 / 50 / 50 | |
+| menus (Story, Back, Boss Rush, Leave, twice) | 1 / 51.1 / 33 | 1 / 51.1 / 33 | yes |
+| Gull Rock, 30 s from its start | 11 / 29.1 / 117 | 13 / 21.2 / 217 | no |
+| Corvel, 30 s from its start | 37 / 29.2 / 50 | 16 / 30.9 / 50 | no |
+| Corvel's Captain, 30 s | 0 / 59.5 / 17 | 3 / 51.1 / 33 | yes |
+| Boss Rush fight alone, 40 s | 3 / 53 / 33 | 4 / 51.1 / 33 | yes |
+
+The old gauntlet (old Story levels, a four-player Rush fight, the showcase), whole run: main 41e0c80 1% low 31.1,
+0.1% low 6.6, worst 450 ms; PR #15 on main 41.5 / 21.8 / 100 ms. Its visual check passes against main's own shots
+(mean 1.4-2.7, worst block under 8; limits 4 and 15).
+
+## Where the frames go, largest first
+
+0. **Another pass's tests on the laptop.** Runs that shared it (a bot test, a camera walk) read Gull Rock and Rush at
+   30 fps for whole stretches (265-412 frames over 25 ms) with the main thread idle; alone, the same build reads 4.
+   `tools/perf-headed.sh` now holds every other test slot for the run, and each screen logs the load average.
+1. **Gull Rock's first second in play** (183-267 ms, then 33 ms frames): no script runs in it (the CPU profile is
+   empty), so it is the GPU's first sight of the island (uploads, or a program compiled on first draw past warm-up).
+2. **Gull Rock at 6 s**: 117-150 ms, `getProgramInfoLog` 28 ms: a shader compiled in play, as a lesson card shows
+   (`lessons.js restartAnim` in the same frame). Warm-up misses that program.
+3. **Corvel's last seconds** (27-29 s): a run of 33 ms frames as the walk reaches the market, main thread idle.
+4. **The first key in the menus**: `audio.init` 26-30 ms (BACKLOG Menus).
+5. The machine's 10 s beat (above).
+
+## Calls
+
+- Call: the gate counts frames over 25 ms beyond the blank page's own rate, and a 1% low of 57 or the blank page's;
+  the blank page alone drops 2-6 frames in 30 s (1% low 43-53), so P1's raw "no frame over 25 ms, 1% low 57" can't pass
+  on this laptop whatever the game does. Override: fix the machine (PSR, nothing else open) and the raw targets apply.
+
+## Not landed yet (pass 277)
+
+PR #15 is merged with today's main on its branch (`claude/affectionate-sanderson-86ac0c`), its own CI green on
+41e0c80; it waits on main's red CI (a Corvel ambush test, not this branch) and on Gull Rock's first second, which is
+worse with it (worst 183-267 ms against main's 117). Next: find that frame (GPU-side: no script runs), then land.
