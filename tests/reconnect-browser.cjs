@@ -105,6 +105,8 @@ const t0 = Date.now(), step = name => console.log(`[${((Date.now() - t0) / 1000)
     await a.waitForFunction(() => Game.mode === 'play'); await assertSaved(a, saved);
     await b.route('**/api/lobby', route => route.abort());
     const friendId = await b.evaluate(() => multiplayer.info.self);
+    if (!app.clients.get(friendId)) throw new Error(`the friend ${friendId} is not on the server: ${JSON.stringify([...app.clients.keys()])}, ` +
+      JSON.stringify(await b.evaluate(() => ({ connected: multiplayer.connected, self: multiplayer.info.self, players: multiplayer.info.players.map(p => p.id), mode: Game.mode }))));
     app.clients.get(friendId).ws.terminate(); await b.waitForFunction(() => !multiplayer.connected);
     await wait(3500); await b.unroute('**/api/lobby'); await ready(b);
     assert.equal(await b.evaluate(() => multiplayer.info.self), friendId);
@@ -118,7 +120,9 @@ const t0 = Date.now(), step = name => console.log(`[${((Date.now() - t0) / 1000)
     await a.evaluate(() => multiplayer.leave());
     app.clients.get(friendId).ws.close(1008, 'Removed by the lobby leader.');
     await b.waitForFunction(() => !multiplayer.connected); await wait(1200);
-    assert.equal(app.clients.size, 0); assert.equal(app.session.epoch, epoch);
+    // Each socket's close handshake waits on its page; on a loaded CI runner that can take seconds (pass 281: 1 left after 1.2 s).
+    for (const until = Date.now() + 15000; app.clients.size && Date.now() < until;) await wait(100);
+    assert.equal(app.clients.size, 0, `still on the server: ${JSON.stringify([...app.clients.keys()])} (leader ${oldId}, friend ${friendId})`); assert.equal(app.session.epoch, epoch);
     const emptyAt = app.sim.state.time; await wait(250);
     assert.ok(app.sim.state.time > emptyAt + 0.1, 'the empty lobby keeps simulating');
     step('rejoin'); await a.bringToFront(); await a.evaluate(() => multiplayer.join()); await ready(a);

@@ -148,7 +148,8 @@
   test('Corvel: the ambush plays on the way into the alley, a Brute in the cooper\'s yard behind', () => aside(() => {
     start();
     for (const id of ['cv-quay', 'cv-market', 'cv-rope']) win(id);
-    sim.place(36, 46.4, 4);
+    // (pass 274) the cue plays where the alley opens on the cooper's yard (js/levels/corvel.js AMBUSH_CUE)
+    sim.place(37.5, 55, 4);
     sim.step(2);
     expect.ok(storyCutscene.active && storyCutscene.id === 'cv-ambush', 'the ambush scene plays');
     sim.until(() => !storyCutscene.active, 5);
