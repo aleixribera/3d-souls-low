@@ -36,6 +36,26 @@ real launch's showcase and gate count; the gate is pressed at once). Median of 3
 The second open is the same before and after (no showcase on a version already seen); its spread is the laptop's load.
 What is left before the title is script loading, one file after another on main; PR #15 downloads them all at once.
 
+## Pass 301: PR #15 on main b1eb09f8, three runs each
+
+Gull Rock, 30 s from its start (frames over 25 ms / 1% low / worst; the bench's own dt):
+
+| run | main b1eb09f8 | PR #15 | PR #15 + xray warmed |
+|---|---|---|---|
+| gull-rock | 8 / 34.8 / 117 | 10-11 / 23 / 217 | 14 / 18.9 / 267 |
+| new shader programs in play | 1 (6.6 s) | 1 (6.8 s) | 0 |
+| whole tour, frames over 25 ms | 97 | 54-57 | 128 (Corvel 107: load 3.5 from another pass) |
+
+- **The 7 s program was the player's see-through twins** (`js/player-xray.js`, `--programs`: `MeshBasicMaterial |
+  SkinnedMesh{noDepth,xray}`), made at the first drawn frame, after warm-up; compiled the first time the opening scene
+  ended. Now made in `Game.reset` before `visuals.warmUp`: 0 programs compiled in play. The bonfire arrow of a REST
+  card (`js/lessons.js`) is made at level start too, for the same reason.
+- **The 7.4 s frame stays** (150-267 ms): the first lesson card shows (`restartAnim`), the main thread idle 60-150 ms
+  of it, no program, no upload. Next look: the card's entry animation (it animates `box-shadow`, a repaint a frame) and
+  what the compositor does with a new HUD layer.
+- **PR #15's first frame in play** (166-217 ms against main's 17): `--programs` now also logs each frame's texture and
+  buffer uploads for the first 3 s (`gl` in the json). Next look there.
+
 ## Pass 277: PR #15 merged onto today's main
 
 Loads, ms from the choice to control (the title: from opening the page to its first frame; a first visit has an empty

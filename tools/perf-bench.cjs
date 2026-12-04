@@ -78,6 +78,18 @@ function instruments({ quality, who }) {
   // hold: ticks still skipped after the loading screen goes. Every callback of a frame gets that frame's start time, so
   // the tick that runs after work finished under the screen (in the same frame) would date the next frame from before it.
   let last = 0, hold = 0;
+  // --programs also counts what each frame sends the GPU (texture and buffer uploads, mipmaps), for its first 3 s:
+  // a hitch whose main thread is idle shows what the GPU was given (pass 301).
+  const up = { n: 0, px: 0, mip: 0, buf: 0 };
+  if (who && typeof WebGL2RenderingContext !== 'undefined') {
+    const P = WebGL2RenderingContext.prototype, wrap = (name, f) => { const o = P[name]; P[name] = function (...a) { f(a); return o.apply(this, a); }; };
+    const px = a => a.length >= 9 ? a[3] * a[4] : a[5] && a[5].width ? a[5].width * a[5].height : 0;
+    wrap('texImage2D', a => { up.n++; up.px += px(a); }); wrap('texSubImage2D', a => { up.n++; up.px += a.length >= 9 ? a[4] * a[5] : a[6] && a[6].width ? a[6].width * a[6].height : 0; });
+    wrap('texStorage2D', a => { up.n++; up.px += a[3] * a[4]; }); wrap('texImage3D', a => { up.n++; up.px += a[3] * a[4] * a[5]; });
+    wrap('generateMipmap', () => { up.mip++; });
+    wrap('bufferData', a => { up.buf += typeof a[1] === 'number' ? a[1] : a[1] && a[1].byteLength || 0; });
+    wrap('bufferSubData', a => { up.buf += a[2] && a[2].byteLength || 0; });
+  }
   const tick = now => {
     requestAnimationFrame(tick);
     const R = B.rec;
@@ -97,8 +109,8 @@ function instruments({ quality, who }) {
     const shown = document.getElementById('loading');   // the game's loading screen, counted or not
     const G = typeof Game !== 'undefined' ? Game : null;   // a top-level const of the game's scripts: not on window
     const loadingNow = !!G && (G.loading > 0 || !!(shown && shown.classList.contains('show')));
-    if (R && loadingNow) { R.skipped = (R.skipped || 0) + 1; last = 0; hold = 2; return; }
-    if (R && hold > 0) { hold--; R.skipped = (R.skipped || 0) + 1; last = hold ? 0 : now; return; }
+    if (R && loadingNow) { R.skipped = (R.skipped || 0) + 1; last = 0; hold = 2; up.n = up.px = up.mip = up.buf = 0; return; }
+    if (R && hold > 0) { hold--; R.skipped = (R.skipped || 0) + 1; last = hold ? 0 : now; up.n = up.px = up.mip = up.buf = 0; return; }
     if (R) {
       const info = window.__arena && window.__arena.renderer && window.__arena.renderer.info;
       const programs = info ? info.programs.length : 0, tex = info ? info.memory.textures : 0, geo = info ? info.memory.geometries : 0;
@@ -110,6 +122,8 @@ function instruments({ quality, who }) {
       } R.tex.push(tex - R.t0); R.geo.push(geo - R.g0);
       R.p0 = programs; R.t0 = tex; R.g0 = geo;
       R.calls.push(info ? info.render.calls : 0);
+      if (who && now - R.t < 3000 && (up.px > 50000 || up.mip || up.buf > 100000)) (R.gl = R.gl || []).push([+(now - R.t).toFixed(0), up.n, Math.round(up.px / 1000) + 'kpx', up.mip + ' mip', Math.round(up.buf / 1000) + 'kB']);
+      up.n = up.px = up.mip = up.buf = 0;
       R.at.push(+now.toFixed(1));
     }
     last = now;
@@ -590,6 +604,8 @@ async function main() {
         s.stutters = rec.dt.map((v, i) => [Math.round(rec.at[i] - rec.t0page), Math.round(v)]).filter(([, v]) => v > STUTTER).slice(0, 40);
         try { s.load = +fs.readFileSync('/proc/loadavg', 'utf8').split(' ')[0]; } catch (e) { /* not Linux */ }
         if (rec.spikes) s.spikes = rec.spikes;
+        if (rec.who) s.who = rec.who;
+        if (rec.gl) s.gl = rec.gl;   // --programs: what each program compiled in play was built for
         if (rec.trace) { s.trace = rec.trace; const c = rec.trace.map(q => q[2]).sort((x, y) => x - y); s.drawCalls = c[c.length >> 1]; s.drawCallsMax = c[c.length - 1]; }
         TOUR.screens[name] = s; save();
         console.log(`tour ${name}: ${s.frames} frames, avg ${s.avgFps} fps, 1% low ${s.low1}, worst ${s.max} ms, ${s.over25} over ${STUTTER} ms, load ${s.load}`);

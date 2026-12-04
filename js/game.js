@@ -124,6 +124,9 @@ const Game = {
       this.enemies = this.makeEnemies();
       if (this.kind === 'bossBattle') this.updateCamera(0, true);
       if (this.kind === 'level') for (const z of this.zones) this.spawnZone(z);
+      // The player's see-through twins (js/player-xray.js) are made now, not at the first drawn frame, so warm-up compiles
+      // their shader: it compiled the first time a wall covered the player (pass 301, a 117-150 ms frame on the laptop).
+      if (typeof playerXray !== 'undefined') playerXray.sync(this);
       visuals.warmUp(this.cam);   // include enemies: prepare their shadows and materials behind the loading screen
     } finally { for (const b of retired) b.rig.dispose(); }
   },
