@@ -1246,12 +1246,15 @@ class Enemy {
   noteMash(strike, from) {
     const M = CONFIG.enemy.mash;
     if (strike.riposte || !Object.hasOwn(PLAYER_DEF.moveset.attacks, strike.attackId)) return;   // a counter, or an ability's blow
-    const same = from === this.mashBy && this.chainTime <= M.gap;
-    this.mashBy = from; this.mash = (same ? this.mash || 0 : 0) + 1;
+    const by = from && from.id != null ? from.id : from;   // the server rebuilds a player's proxy each pose: by id
+    const same = by === this.mashBy && this.chainTime <= M.gap;
+    this.mashBy = by; this.mash = (same ? this.mash || 0 : 0) + 1;
   }
+  // Mashed: a run of a player's blows long enough that it answers instead of flinching (a boss `hits`, a foe `foeHits`).
+  mashed() { const M = CONFIG.enemy.mash; return (this.mash || 0) >= (this.isBoss() ? M.hits : M.foeHits) && this.chainTime <= M.gap; }
   breakOff(dist) {
     const M = CONFIG.enemy.mash;
-    if (!this.isBoss() || (this.mash || 0) < M.hits || this.chainTime > M.gap) return null;
+    if (!this.mashed()) return null;
     const fits = this.def.attacks.filter(a => !a.when && !a.learned && !a.projectile && attackChance(a) > 0 && dist >= (a.minRange || 0) && dist <= a.range + M.reach
       && !a.hits[0].leap && !a.hits[0].bolt && !a.hits[0].prismFire && (!a.hpBelow || this.hp <= this.def.hp * a.hpBelow));
     if (!fits.length) return null;
@@ -1305,6 +1308,22 @@ class Enemy {
     }
     if (this.guarding() && Math.abs(angDiff(Math.atan2(from.x - this.x, from.z - this.z), this.yaw)) < def.guard.arc)
       return this.blockHit(strike, kx, kz);
+    // Mashed (CONFIG.enemy.mash.foeHits; Aleix, 2026-12-04: "Repeated attacks should be punished"): a foe that has taken
+    // `foeHits` of one player's blows in a run turns the next, as a blocked blow (its clang the tell), and answers at once
+    // with its quickest attack that reaches. A pause of `gap` s, a heavy, a counter or a blow from behind still lands.
+    if (!this.isBoss() && from) {
+      this.noteMash(strike, from); this.chainTime = 0;
+      if (this.mash > CONFIG.enemy.mash.foeHits && !strike.heavy && !strike.power && !this.in('unaware') && this.state !== ES.PARRIED
+        && Math.abs(angDiff(Math.atan2(from.x - this.x, from.z - this.z), this.yaw)) < CONFIG.enemy.counterArc) {
+        this.kx += kx * 0.2; this.kz += kz * 0.2; this.tint = 0.3; this.blockTime = 0;
+        this.yaw = Math.atan2(from.x - this.x, from.z - this.z);
+        if (this.state !== ES.WINDUP && this.state !== ES.ACTIVE) {
+          const b = this.breakOff(Math.hypot(from.x - this.x, from.z - this.z));
+          if (b) { this.poise = def.poise; this.beginAttack(b); }
+        }
+        return { died: false, blocked: true };
+      }
+    }
     this.loseHp(strike.damage);
     this.struckTime = 0;   // the `struck` reaction (v5.9)
     // A def's `resonance` (pass 68): each blow that lands fills it (a heavy one more), except while it lies open

@@ -280,7 +280,10 @@ const CONFIG = {
            // Anti-mash (pass 85): `hits` player blows each within `gap` s of the last and a boss breaks off with its
            // quickest attack that reaches within its range + `reach` m (an area attack counts `areaBonus` s quicker), even
            // from `recoverCut` of the way through a recovery.
-           mash: { hits: 6, gap: 1.0, reach: 0.5, areaBonus: 0.15, recoverCut: 0.35 },
+           // Every other foe too (Aleix, 2026-12-04: "Repeated attacks should be punished, enemies should not ... just let
+           // themselves get cooked"): `foeHits` such blows land, the next from its front is turned like a guarded blow (the
+           // clang the tell) and it answers at once with its quickest attack. A pause, a heavy or a counter still lands.
+           mash: { hits: 6, foeHits: 3, gap: 1.0, reach: 0.5, areaBonus: 0.15, recoverCut: 0.35 },
            // The bosses answer the new moveset (pass 90, PLAN.md rework item 4), every boss everywhere: its idle gaps run
            // `rest` times as fast and its follow-ups come as at `chain` times its pace (Enemy.rest / chain, which Boss
            // Rush's modifiers multiply). Wind-ups, strikes and recoveries keep their own timing: every tell stays as told.
