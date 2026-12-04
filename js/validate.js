@@ -817,6 +817,8 @@ function validateData({ visual = true } = {}) {
     ids.add(d.id);
     need(d.weapon in WEAPONS, `Enemy "${d.id}": unknown weapon "${d.weapon}".`);
     if ('bossBar' in d) need(d.bossBar === true && TRAINING_DEFS.includes(d), `Enemy "${d.id}": bossBar is for training dummies (a boss has it already), true or left out.`);
+    // (pass 306) A duel: a named foe fought alone as a mini-boss (Corvel's officers), drawn with the top bar a boss has.
+    if ('duel' in d) need(d.duel === true && !isBossDef(d) && !TRAINING_DEFS.includes(d), `Enemy "${d.id}": duel is true or left out, and only on a foe that is no boss and no dummy.`);
     if ('refill' in d) need(TRAINING_DEFS.includes(d) && d.refill && num(d.refill.delay) && d.refill.delay >= 0 && num(d.refill.time) && d.refill.time > 0,
       `Enemy "${d.id}": refill is for training dummies, { delay (s, 0 or more), time (s, above 0) }.`);
     if ('noRepeat' in d) need(Number.isInteger(d.noRepeat) && d.noRepeat > 0, `Enemy "${d.id}": noRepeat must be a positive whole number.`);

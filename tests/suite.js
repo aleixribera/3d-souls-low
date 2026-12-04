@@ -3673,30 +3673,8 @@
     expect.ok(finisherFx.state.crackSpots.length === 0 && stray === 0, `none outlives him (${finisherFx.state.crackSpots.length} shown, ${stray} stray)`);
   });
 
-  // Aleix's note 9 (2026-12-04): "Brutes appearing animation is blocked by walls, and activates through walls". Corvel's
-  // alley Brute waits in the cooper's yard until he and the player see each other; his cue plays only where the alley
-  // opens on the yard, its camera looking through the gap at him.
-  test('Corvel: the alley Brute comes only once he is in sight, and his cue shows him in the open', () => {
-    Game.startLevel('corvel'); sim.begin();
-    const L = Game.level, cue = L.story.cutscenes.find(c => c.id === 'cv-ambush'), zone = Game.zones.find(z => z.id === 'cv-ambush');
-    const brute = zone.actors.find(a => a.def.id === 'pillagerBrute'), body = (x, z) => ({ x, z, y: world.floorY(x, z, 4.5), height: 1.8 });
-    const alley = zone.trigger, spots = [];
-    for (let x = 30; x <= 42; x += 0.5) for (let z = 50; z <= 60; z += 0.5) if (inArea(cue.trigger, x, z) && inArea(alley, x, z)) spots.push([x, z]);
-    const blind = spots.filter(([x, z]) => gateBetween(brute, body(x, z)));
-    expect.ok(spots.length > 10 && !blind.length, `from all of his cue he is in sight (${spots.length} spots, blind at ${blind.slice(0, 4).join(' ')})`);
-    for (const sh of cue.shots) {
-      const cam = { x: sh.from[0], y: sh.from[1], z: sh.from[2], height: 0 };
-      expect.ok(!gateBetween(cam, brute), `the cue's camera sees him (from ${sh.from})`);
-    }
-    expect.ok(cue.then && !gateBetween(brute, body(...cue.then.at)), 'the cue leaves you where you see him come');
-    for (const z of Game.zones) for (const a of z.actors) if (a.def.id === 'pillagerBrute') expect.ok(a.hidden, `${z.id}: its Brute waits until he is in sight`);
-    const p = Game.player; sturdy(p);
-    sim.place(34.6, 44.4, 4.5); sim.seconds(4);   // into the alley's mouth: the zone wakes, he can't see you from his yard
-    expect.ok(brute.in('unaware') && Math.hypot(brute.x - brute.home.x, brute.z - brute.home.z) < 0.5 && zone.actors.some(a => a !== brute && !a.in('unaware')),
-      `the Torchboys come, he stays in his yard (${brute.state} at ${brute.x.toFixed(1)}, ${brute.z.toFixed(1)})`);
-    sim.place(37, 55, 4.5); sim.seconds(0.5);   // where the alley opens on the yard
-    expect.ok(!brute.in('unaware'), `in sight of him, he comes (${brute.state})`);
-  });
+  // (pass 306) Aleix's note 9's alley Brute left with the crew: Corvel is four duels (tests/suite-corvel.js checks each
+  // duel's shot sees its officer).
 
   // ---- Story bosses' health, every move their own (the move sources left in pass 176) ---------------------------------
   test('Story boss moves: none borrowed, and doubled health in levels and duels', () => {

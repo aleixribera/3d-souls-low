@@ -21,11 +21,13 @@
   const L = () => A.ALL_LEVELS.find(l => l.id === 'corvel');
   const zone = id => Game.zones.find(z => z.id === id);
   // A new game, its opening watched to the end.
-  function start() {
+  // (pass 306) The duels' shots are taken as watched unless the test is about them: the world holds while one plays.
+  function start(duelShots = false) {
     storyRun.begin('corvel');   // the Story's first island, after level 0 (js/levels/gull-rock.js)
     expect.ok(storyRun.active() && Game.level.id === 'corvel', 'Corvel starts as a Story run');
     sim.until(() => !storyCutscene.active, 10);
     Game.worldWaiting = false;
+    if (!duelShots) for (const c of L().story.cutscenes) if (c.id.startsWith('cv-duel-')) storyRun.run.played.add(c.id);
   }
   // Every fighter of a zone down, from inside it, and its gate open.
   function win(id) {
@@ -42,13 +44,17 @@
   // Seconds of play with the player kept alive (the foes fight on; only the mechanic is checked).
   const live = (s, each = () => {}) => { for (let i = 0; i < Math.round(s / STEP); i++) { each(); Game.player.hp = Game.player.maxHp; Game.update(STEP); } };
 
-  test('Corvel: it opens on the Captain in look C, the crew in its streets', () => aside(() => {
+  test('Corvel: it opens on the Captain in look C, four of his officers on the road to him', () => aside(() => {
     storyRun.begin('corvel');
     expect.ok(storyCutscene.active && storyCutscene.id === 'cv-opening', 'the opening plays: he sees you');
     expect.ok(Game.level.atmosphere.background === 0x8ec4f0 && Game.level.bonfires.length === 0, 'a noon sky (look C), no bonfires');
-    const ids = Game.enemies.map(e => e.def.id), n = id => ids.filter(i => i === id).length;
-    expect.ok(n('torchboy') >= 12 && n('pillagerBrute') === 2 && n('roofRat') >= 3 && n('pillagerCaptain') === 1,
-      `his crew holds the town (${n('torchboy')} Torchboys, ${n('pillagerBrute')} Brutes, ${n('roofRat')} Roof Rats) and he waits on the wharf`);
+    // (pass 306, Aleix: "fewer more powerful and unique enemies") four duels, one officer alone in each, then him
+    const ids = Game.enemies.map(e => e.def.id), DUELS = ['harpooner', 'cooper', 'hookman', 'firstMate'];
+    expect.ok(ids.length === 5 && DUELS.every(d => ids.filter(i => i === d).length === 1) && ids.includes('pillagerCaptain'),
+      `four officers, one each, and he waits on the wharf (${ids.join(', ')})`);
+    expect.ok(Game.zones.slice(0, 4).every((z, i) => z.actors.length === 1 && z.actors[0].def.id === DUELS[i] && z.actors[0].def.duel), 'each duel is one officer alone, in road order');
+    const hp = DUELS.map(d => ENEMY_BY_ID[d].hp);
+    expect.ok(hp.every((h, i) => !i || h > hp[i - 1]) && hp[3] < ENEMY_BY_ID.pillagerCaptain.hp / 2, `each harder than the last, the last still well short of him (${hp.join(', ')})`);
     const cap = Game.enemies.find(e => e.def.id === 'pillagerCaptain'), wharf = L().rooms.find(r => r.id === 'wharf'), on = (b, r) => inPoly(turnedCorners(r.rect, r.turn), b.x, b.z);
     expect.ok(on(cap.home, wharf) && cap.home.y === 3 && wharf.open, `the Captain fights out in the open, on the wharf by the water (${cap.home.x.toFixed(1)}, ${cap.home.z.toFixed(1)})`);
     // Aleix: "don't spam them randomly": no three foes of a zone standing in a line, each on its own reason.
@@ -60,7 +66,7 @@
     expect.ok(!ids.some(i => ['hollow', 'lancer', 'duelist', 'warden', 'knight', 'bowman'].includes(i)), 'none of the old Story\'s foes');
     // Aleix: "On checkpoint before the boss always, and only another one in the middle of the level" (pass 264).
     const cps = L().gated.filter(g => g.checkpoint).map(g => g.id);
-    expect.ok(Game.zones.length === 9 && cps.join() === 'cv-ambush,cv-cutting', `nine fights, two checkpoints: mid-level and right before him (${cps.join(', ')})`);
+    expect.ok(Game.zones.length === 5 && cps.join() === 'cv-market,cv-loot', `five fights, two checkpoints: mid-level and right before him (${cps.join(', ')})`);
     sim.until(() => !storyCutscene.active, 10);
     expect.ok(Math.hypot(Game.player.x - L().start.x, Game.player.z - L().start.z) < 3 && Game.player.y < 0.5, 'control back at the slip where you land');
     const shape = r => JSON.stringify(r.outline || r.rect);
@@ -81,7 +87,7 @@
     let saved = null; try { saved = localStorage.getItem(R.saveKey); } catch (e) { /* none */ }
     expect.ok(saved === null, 'no Story save written by the draft');
   }));
-  test('Corvel: a barrel kicked up the quay strikes a Torchboy; one on the well square\'s floor stays on it', () => aside(() => {
+  test('Corvel: a barrel kicked up the quay strikes the Harpooner; one on the well square\'s floor stays on it', () => aside(() => {
     start();
     const k = world.kit, b = k.props.find(q => q.def.id === 'quay-1'), e = zone('cv-quay').actors[0], p = Game.player, hp = e.hp;
     for (let i = 0; i < 120 && !(b.gone > 0); i++) {
@@ -91,11 +97,11 @@
       Game.update(STEP);
     }
     expect.ok(b.gone > 0 && hp - e.hp > 0, `the kicked barrel strikes him (${(hp - e.hp).toFixed(0)})`);
-    win('cv-quay'); win('cv-market'); win('cv-rope'); win('cv-ambush');
+    win('cv-quay'); win('cv-market');
     const f = k.props.find(q => q.def.id === 'well-1');
-    sim.place(34, 82, 8); park('cv-well');
+    sim.place(34, 82, 8);
     let flew = false;
-    for (let i = 0; i < 120; i++) { if (!Math.hypot(f.vx, f.vz) && !flew) { p.x = p.px = f.x + 0.8; p.z = p.pz = f.z; } p.hp = p.maxHp; flew = flew || Math.hypot(f.vx, f.vz) > 1; park('cv-well'); Game.update(STEP); }
+    for (let i = 0; i < 120; i++) { if (!Math.hypot(f.vx, f.vz) && !flew) { p.x = p.px = f.x + 0.8; p.z = p.pz = f.z; } p.hp = p.maxHp; flew = flew || Math.hypot(f.vx, f.vz) > 1; Game.update(STEP); }
     expect.ok(flew && f.y === 8, `a body on the well square's floor kicks its barrel (y ${f.y})`);
     expect.ok(inPoly(L().rooms.find(r => r.id === 'well-square').outline, f.x, f.z), `and it stays inside the square (${f.x.toFixed(1)}, ${f.z.toFixed(1)})`);
     const low = k.props.find(q => q.def.id === 'quay-2'); low.vx = low.vz = 0; low.gone = 0; low.x = 51; low.z = -38.4;
@@ -114,69 +120,56 @@
     live(3, hold); expect.ok(hazard('market-east'), 'then the east end burns for good');
     const p = Game.player; sim.place(92, 10); const hp = p.hp; sim.seconds(0.5);
     expect.ok(p.hp < hp, `it burns the player (${(hp - p.hp).toFixed(0)})`);
-    win('cv-market'); win('cv-rope');
+    win('cv-market');
     die();
     Game.worldWaiting = false;   // the world waits for the player's first move after a respawn
     sim.step(2);
     expect.ok(hazard('market-east') && world.kit.starts.length === 1, `a death later: the won market stays burnt, no warning again (${world.kit.starts.length})`);
   }));
 
-  test('Corvel: each arena\'s camera fits its fight: back over the market, close in the alley, normal once it is won', () => aside(() => {
+  test('Corvel: each arena\'s camera fits its fight: back over the market, normal once it is won', () => aside(() => {
     start();
     win('cv-quay');
     const c = Game.cam;
     sim.place(70, 8); park('cv-market'); live(3, () => park('cv-market'));
     expect.ok(Math.abs(c.fit - 1.2) < 0.05, `the market pulls the camera back (${c.fit.toFixed(2)})`);
-    win('cv-market'); win('cv-rope');
-    sim.place(37, 50, 4); park('cv-ambush'); sim.until(() => !storyCutscene.active, 6); live(3, () => park('cv-ambush'));
-    expect.ok(Math.abs(c.fit - 0.85) < 0.05, `the alley brings it in (${c.fit.toFixed(2)})`);
-    win('cv-ambush'); live(4);
+    win('cv-market'); live(4);
     expect.ok(Math.abs(c.fit - 1) < 0.05, `won, it eases back to the player's own (${c.fit.toFixed(2)})`);
   }));
 
   test('Corvel: the washing line carries across the well square, on its floor', () => aside(() => {
     start();
-    for (const id of ['cv-quay', 'cv-market', 'cv-rope', 'cv-ambush']) win(id);
+    for (const id of ['cv-quay', 'cv-market']) win(id);
     const p = Game.player, r = L().ropes[0];
-    sim.place(r.from[0], r.from[1], 8); park('cv-well');
+    sim.place(r.from[0], r.from[1], 8);
     sim.step(3);
     expect.ok(arenaKit.riding(world, p) && p.y > 8 + 3, `the player rides the line above the square (y ${p.y.toFixed(2)})`);
     sim.until(() => !arenaKit.riding(world, p), 6);
     expect.ok(Math.hypot(p.x - r.to[0], p.z - r.to[1]) < 2.5, `and lets go at its far end (${p.x.toFixed(1)}, ${p.z.toFixed(1)})`);
   }));
 
-  test('Corvel: the ambush plays on the way into the alley, a Brute in the cooper\'s yard behind', () => aside(() => {
-    start();
-    for (const id of ['cv-quay', 'cv-market', 'cv-rope']) win(id);
-    // (pass 274) the cue plays where the alley opens on the cooper's yard (js/levels/corvel.js AMBUSH_CUE)
-    sim.place(37.5, 55, 4);
-    sim.step(2);
-    expect.ok(storyCutscene.active && storyCutscene.id === 'cv-ambush', 'the ambush scene plays');
-    sim.until(() => !storyCutscene.active, 5);
-    const brute = zone('cv-ambush').actors.find(a => a.def.id === 'pillagerBrute');
-    sim.seconds(1.5);
-    expect.ok(brute && brute.alive() && !brute.in('unaware'), 'the Brute is up and coming');
-  }));
-
-  test('Corvel: in the cutting on the way down, his rearguard springs off both outcrops onto the road', () => aside(() => {
-    start();
-    for (const id of ['cv-quay', 'cv-market', 'cv-rope', 'cv-ambush', 'cv-well', 'cv-church', 'cv-loot']) win(id);
-    const z = zone('cv-cutting'), a = -1.62, A = d => [139 + Math.cos(a) * d, 78.5 + Math.sin(a) * d];
-    expect.ok(z.actors.length === 3 && z.actors.every(e => e.state === ES.LURK && e.y > 15) && new Set(z.actors.map(e => e.x > 138)).size === 2,
-      'crouched up on both outcrops');
-    sim.place(...A(17), 12);
-    sim.move(Math.cos(a), Math.sin(a)); const cue = sim.until(() => storyCutscene.id === 'cv-cutting', 4) >= 0;
-    expect.ok(cue, 'the cue plays as you come down to the bend');
-    sim.until(() => !storyCutscene.active, 6);
-    const down = sim.until(() => { Game.player.hp = Game.player.maxHp; return z.actors.every(e => e.state !== ES.LURK && e.state !== ES.LEAP && Math.abs(e.y - 12) < 0.3); }, 5) >= 0;
-    sim.move(null);
-    expect.ok(down && z.actors.every(e => e.alive()), `into the bend they spring down onto the road, unhurt (${z.actors.map(e => `${e.state} ${e.y.toFixed(1)} ${e.hp}`).join(', ')})`);
+  // (pass 306) Each duel opens on its officer: walking into his place plays his shot, its camera sees him, and he comes.
+  test('Corvel: each duel opens on its officer, who comes at you alone', () => aside(() => {
+    start(true);
+    const shots = { 'cv-quay': 'cv-duel-gill', 'cv-market': 'cv-duel-barrow', 'cv-church': 'cv-duel-sal', 'cv-loot': 'cv-duel-odo' };
+    for (const [id, cue] of Object.entries(shots)) {
+      const z = zone(id), e = z.actors[0], c = L().story.cutscenes.find(q => q.id === cue);
+      const g = c.shots[0].from;
+      sim.place(g[0], g[2], e.home.y);
+      const ok = sim.until(() => storyCutscene.id === cue, 3) >= 0;
+      expect.ok(ok, `${id}: his shot plays as you walk in (${storyCutscene.id})`);
+      for (const sh of c.shots) expect.ok(!gateBetween({ x: sh.from[0], y: sh.from[1], z: sh.from[2], height: 0 }, e), `${id}: its camera sees him (from ${sh.from})`);
+      sim.until(() => !storyCutscene.active, 6); Game.worldWaiting = false;
+      sim.seconds(1.5); Game.player.hp = Game.player.maxHp;
+      expect.ok(e.alive() && !e.in('unaware') && e.def.duel, `${id}: ${e.def.name} is up and coming (${e.state})`);
+      win(id);
+    }
   }));
 
   test('Corvel: at half the Captain the wharf burns; Gemini watches him fall; the result; the helm, the chart, the sail out', () => aside(() => {
     start();
-    for (const id of ['cv-quay', 'cv-market', 'cv-rope', 'cv-ambush', 'cv-well', 'cv-church', 'cv-loot', 'cv-cutting']) win(id);
-    expect.ok(storyRun.run.checkpoint === 'cv-cutting' && storyRun.data.checkpoint === 'cv-cutting', 'the checkpoint at the harbour stair\'s head saves');
+    for (const id of ['cv-quay', 'cv-market', 'cv-church', 'cv-loot']) win(id);
+    expect.ok(storyRun.run.checkpoint === 'cv-loot' && storyRun.data.checkpoint === 'cv-loot', 'the checkpoint at the harbour stair\'s head saves');
     // The wharf is laid out square and turned onto the harbour stair's foot (js/levels/corvel.js WF): a square-layout
     // point (stair foot x 206) to where it is now, off the east arm's tip since pass 264.
     const WF = (x, z) => { const a = -1.65, dx = x - 206, dz = z - 62; return [143.805 + dx * Math.cos(a) - dz * Math.sin(a), 17.743 + dx * Math.sin(a) + dz * Math.cos(a)]; };

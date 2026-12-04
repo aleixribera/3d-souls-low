@@ -113,8 +113,6 @@ const CORVEL = (() => {
   const CUT_E = [[143.6, 50.2], [146.4, 49.4], [149.6, 50.4], [151.2, 53.6], [151, 57.4], [149, 60], [145.8, 60.6], [143.4, 58.6], [142.9, 54.4]];
   const CUT_W = [[127, 41.6], [130.6, 40.6], [133.8, 41.8], [134.9, 44.8], [134.2, 48.6], [131.4, 50.2], [127.8, 49.8], [125.4, 47.2], [125.6, 44]];
   const CUT_E_TOP = [144.4, 150, 51.2, 58.6], CUT_W_TOP = [126.6, 133.6, 42.4, 48.8], CUT_E_Y = 15.5, CUT_W_Y = 16;
-  const cutting = hull([...roadA.head(2.5), ...roadB.tail(14.5)]);   // the zone: the road from just before the bend to the stair head
-  const cuttingCue = hull([roadA.at(19, -4), roadA.at(19, 4), roadA.at(20.6, -4), roadA.at(20.6, 4)]);   // the cue, just short of it
   // The wharf and everything on it (his fight, your ship, his) are laid out square, as since pass 234 (stair foot at
   // (206, 62), the wharf east of it), and turned onto the harbour stair's foot: `WF` takes a square-layout point there,
   // `WFy` a facing. The wharf lies off the east arm's tip, the bay to its west, the open sea to its east.
@@ -375,9 +373,7 @@ const CORVEL = (() => {
   const at = (enemy, x, y, z, thing) => foe(enemy, x, y, z, r3(face(x, z, thing)));   // facing the thing it is at
   // At a prop: d m from it toward `from` (the side it was worked from), facing it.
   const by = (enemy, y, thing, from, d = 3) => { const l = Math.hypot(from[0] - thing[0], from[1] - thing[1]), x = r3(thing[0] + (from[0] - thing[0]) / l * d), z = r3(thing[1] + (from[1] - thing[1]) / l * d); return at(enemy, x, y, z, thing); };
-  const T = 'torchboy', B = 'pillagerBrute', RAT = 'roofRat';
-  // (pass 274) Across the alley where it opens on the cooper's yard: from all of it the player sees into the yard.
-  const AMBUSH_CUE = [[34.8, 54.2], [41.5, 53.6], [40, 56.4], [33, 56.4]];
+  const DUEL = ['harpooner', 'cooper', 'hookman', 'firstMate'];   // (pass 306) the four duels, in road order
   // Brann's entrance (pass 252), in the wharf's own layout (WF turns it into place): he waits on his burning ship's deck,
   // by her rail (BRANN_SHIP); as you reach the stair's foot he leaps the water onto the wharf (BRANN), facing you.
   const BRANN_SHIP = [259.5, 1.6, 44], BRANN = [235, 3, 50], BRANN_YAW = Math.atan2(219 - 235, 60 - 50);
@@ -404,41 +400,26 @@ const CORVEL = (() => {
     // Each zone's `might` (pass 272, Aleix: "one smooth climb" to the Captain) shapes the climb, its group's damage a share of
     // CONFIG.storyRun.foes: `CLIMB=1 LEVEL=gull-rock,corvel node tools/story-curve.cjs 16` has a new player lose 16% of a bar
     // at the quay rising to about 35% by the cutting, and 53% to him.
+    // (pass 306, Aleix: "the entire story level, enemies, and everything feels like filler"; approved: "fewer more powerful
+    // and unique enemies that have some smaller versions of the boss attacks") The road to him is four duels, one of his
+    // officers alone in each open place (js/data/corvel-duels.js), each with a share of his moves and harder than the last;
+    // each met with a short shot of him (the `cv-duel-*` scenes below). The mid-level save is the market's, the last the
+    // loot yard's, right before him.
     gated: [
-      { id: 'cv-quay', might: { damage: 0.45 }, trigger: QUAY, way: { x: 53, z: -6, along: 'x', width: 11 },
-        why: 'Torchboys loot the fish quay: the crane\'s cargo, a cart, a crate',
-        enemies: [by(T, 0, [57.6, -26.4], [53, -27]), by(T, 0, [47.6, -31], [50, -28], 3.8), by(T, 0, [53.4, -14], [51, -16])] },
-      { id: 'cv-market', might: { damage: 0.75 }, view: { distance: 1.2 }, trigger: MARKET, way: { x: 79, z: 27.4, along: 'x', width: 5.6 },
-        why: 'one Torchboy at each stall; the east end they torch burns down',
-        enemies: [by(T, 0, [63.4, 8.6], [66, 6], 3.6), by(T, 0, [74, 20.6], [74, 17]), by(T, 0, [85.6, 4.4], [84, 8]), by(T, 0, [89.8, 16], [86, 14])] },
-      { id: 'cv-rope', might: { damage: 1.1 }, trigger: ROPE, way: { x: 35.5, z: 44.1, along: 0.45, width: 6.4 },   // (pass 283) at the alley's mouth, seen down the rope walk
-        why: 'Torchboys strip the rope-chandler\'s cart and rack; a Rat dropped off the balcony',
-        enemies: [by(T, 4, [47, 40.4], [47, 37]), by(T, 4, [72, 40.8], [72, 37]), at(RAT, 61.4, 4, 39.6, [60, 46])] },
-      { id: 'cv-ambush', might: { damage: 0.7 }, view: { distance: 0.85 }, trigger: ALLEY, way: across(stairAlley.at(1.6), stairAlley.a, 5.6),
+      { id: 'cv-quay', might: { damage: 1.1 }, trigger: QUAY, way: { x: 53, z: -6, along: 'x', width: 11 },
+        why: 'Gill the Harpooner guards the quay\'s loot',
+        enemies: [{ enemy: DUEL[0], spawn: { x: 52, z: -22.5, yaw: r3(face(52, -22.5, [43.5, -47])) } }] },
+      { id: 'cv-market', might: { damage: 1.9, pace: 1.15 }, view: { distance: 1.2 }, trigger: MARKET, way: { x: 79, z: 27.4, along: 'x', width: 5.6 },
         checkpoint: { x: stairAlley.at(3)[0], z: stairAlley.at(3)[1], yaw: r3(yawOf(stairAlley.a)) },
-        why: 'two Torchboys bar the alley; the Brute bursts from the cooper\'s yard behind',
-        // (pass 274, Aleix's note 9) the Brute is `hidden`: he waits in his yard until he and the player see each other
-        // through its gap, so the zone waking never sends him through a wall
-        enemies: [foe(T, 36, 4, 53, S), foe(T, 37, 4, 57.2, S - 0.3), { ...at(B, 24, 4, 55.4, [36, 53]), hidden: true }] },
-      { id: 'cv-well', might: { damage: 0.6 }, trigger: WELL, way: { x: 51.5, z: 78, along: 1.21, width: 7.6 },   // (pass 283) at the lane's mouth, not round its corner
-        why: 'at the well\'s bucket, a smashed stall, the washing; a Rat on the steps',
-        enemies: [by(T, 8, [35.6, 89.4], [38, 86.4]), by(T, 8, [33.4, 80.6], [36, 79]), by(T, 8, [48.6, 83.4], [45.6, 82.4]), at(RAT, 47.4, 8, 79, [40.5, 74])] },
-      // (pass 250's idea, on its own ground) The square over the town: the church's plate going onto a cart, its well
-      // robbed, a stall smashed; the Brute in the open between the two stair heads, facing down them.
-      { id: 'cv-church', might: { damage: 0.45 }, view: { distance: 1.2 }, trigger: CHURCH, way: { x: 99.5, z: 100.5, along: 1.25, width: 8.4 },   // (pass 283) at the street's mouth
-        why: 'the church robbed: its plate on a cart, its well, a stall; the Brute holds the stair heads',
-        enemies: [by(T, 12, [86, 110.2], [84, 106]), by(T, 12, [73, 104], [76, 101]), by(T, 12, [92.6, 99], [89, 99.5]), { ...foe(B, 77.4, 12, 95.6, S - 0.5), hidden: true }] },   // (pass 274) never woken through a wall
-      { id: 'cv-loot', might: { damage: 1.05 }, view: { distance: 1.1 }, trigger: LOOT, way: across(roadA.at(1.5), roadA.a, 8.4),   // (pass 283) at the cliff road's head
-        why: 'his crew loading the town\'s silver on carts for his ship',
-        enemies: [by(T, 12, [131, 82], [133, 85]), by(T, 12, [141.4, 94], [138, 91], 3.8), by(T, 12, [145.6, 85.4], [142, 86])] },
-      // (pass 252) The ambush on the way down: his rearguard crouched behind the cargo at the lips of both outcrops springs
-      // down round you as you come into the bend, each onto its own spot of the road (`drop`), from both sides at once; the
-      // Rat stays up top and slings. Its way on is the stair head. Its floor is the road's (the fighters start above).
-      { id: 'cv-cutting', might: { damage: 1.1 }, view: { distance: 0.9 }, trigger: cutting, floor: 12, way: across(roadB.at(15.6), roadB.a, 8.4),
+        why: 'Barrow the Cooper breaks open the market\'s casks',
+        enemies: [{ enemy: DUEL[1], spawn: { x: 71, z: 6.5, yaw: r3(face(71, 6.5, [53, -6])) } }] },
+      { id: 'cv-church', might: { damage: 2, pace: 1.25 }, view: { distance: 1.2 }, trigger: CHURCH, way: { x: 99.5, z: 100.5, along: 1.25, width: 8.4 },
+        why: 'Hookhand Sal strips the church of its plate',
+        enemies: [{ enemy: DUEL[2], spawn: { x: 86, y: 12, z: 104, yaw: r3(face(86, 104, [70, 96])) } }] },
+      { id: 'cv-loot', might: { damage: 2, pace: 1.3 }, view: { distance: 1.1 }, trigger: LOOT, way: across(roadA.at(1.5), roadA.a, 8.4),
         checkpoint: { x: roadB.at(12)[0], z: roadB.at(12)[1], yaw: r3(yawOf(roadB.a)) },
-        why: 'his rearguard crouched behind cargo on both rocks over the bend',
-        enemies: [{ ...at(T, 147.6, CUT_E_Y, 57.2, roadB.at(1)), behavior: 'ambush', drop: roadB.at(1, 1.5) }, { ...at(T, 147.8, CUT_E_Y, 53.4, roadB.at(4)), behavior: 'ambush', drop: roadB.at(4.5, 2) },
-          { ...at(T, 129.8, CUT_W_Y, 46.6, roadB.at(6)), behavior: 'ambush', drop: roadB.at(6, -1.8) }] },
+        why: 'First Mate Odo loads the town\'s silver for his ship',
+        enemies: [{ enemy: DUEL[3], spawn: { x: 141.5, y: 12, z: 89, yaw: r3(face(141.5, 89, [99.5, 100.5])) } }] },
       { id: 'cv-captain', might: { damage: 0.7, pace: 1.6, health: 1.2, rest: 0.55, chain: 0.85, fires: false }, view: { distance: 1.25 }, trigger: hull([...WFpoly(QUAY_W), ...WFpoly(WHARF), ...WFpoly(PIER)]), way: { x: WF(222, 65.5)[0], z: WF(222, 65.5)[1], along: WA, width: 4 },
         why: 'his ship burns, so he stands between you and yours',
         // His Story might (pass 272, Aleix: "4-5 hits", "too much health", "attacks WAAAAY too frequently", "remove the fire";
@@ -448,13 +429,7 @@ const CORVEL = (() => {
         // floor; pace 1.6 also quickens his recoveries and steps (his wind-ups 4% shorter than at 1.35). A new player beats him in 1.0 tries (16/16, was 2.0), losing 53% of a bar (tools/story-curve.cjs CLIMB=1).
         enemies: [foe('pillagerCaptain', WF(BRANN[0], BRANN[2])[0], 3, WF(BRANN[0], BRANN[2])[1], WFy(BRANN_YAW))] },
     ],
-    // Optional: a lookout is no zone's member. They wake with their zone's fight.
-    dispersed: [
-      { behavior: 'sentry', enemy: RAT, x: 96.6, y: 5, z: 23.6, yaw: r3(face(96.6, 23.6, [80, 10])), zone: 'cv-market' },   // the harbourmaster's roof
-      { behavior: 'sentry', enemy: RAT, x: 60, y: 8, z: 46.2, yaw: S, zone: 'cv-rope' },                                    // the balcony over the rope walk
-      { behavior: 'sentry', enemy: RAT, x: 128.6, y: CUT_W_Y, z: 43.6, yaw: r3(face(128.6, 43.6, roadB.at(8))), zone: 'cv-cutting', notice: 10 },   // the cutting's west outcrop:
-      // it sees only into the cutting (notice 10), so it never wakes the rearguard from the road above
-    ],
+    dispersed: [],
     // The arena kit (js/arena-kit.js), each at its floor's height.
     kickables: [
       { id: 'quay-1', at: [46, -37] }, { id: 'quay-2', at: [51, -38.4] }, { id: 'quay-3', at: [49.2, -33.2] },
@@ -503,17 +478,17 @@ const CORVEL = (() => {
               move: { from: BRANN_SHIP, to: BRANN_SHIP, yaw: -E } }].map(turned),
           { time: 2.6, from: [27, 4.4, -54], to: [30, 3.6, -51], look: [48, 2, -30], lookTo: [52, 2, -24] },
         ] },
-        // 04: the ambush. The alley bends; the cooper's yard behind it is the Brute's. (pass 274, Aleix: "blocked by walls, and
-        // activates through walls") It plays where the alley opens on the yard, from a camera in the alley looking through
-        // the gap at him, so he is seen in the open; he comes only from there (his `hidden`), and you are left facing the gap.
-        { id: 'cv-ambush', trigger: AMBUSH_CUE, then: { at: [36, 57.4], yaw: r3(Math.atan2(24 - 36, 55.4 - 57.4)), goal: [24, 5.4, 55.4] }, shots: [
-          { time: 3, from: [38.6, 7.4, 55.4], to: [37.8, 7, 55.7], look: [24, 5.4, 55.4], lookTo: [25, 5.6, 55.4], line: 'Brute! Leave some for us!' },
-        ] },
-        // 06b: the cutting (pass 252). Round the bend the road runs between two outcrops; something moves on top of them.
-        { id: 'cv-cutting', trigger: cuttingCue, then: { goal: [roadB.at(6)[0], 13.2, roadB.at(6)[1]] }, shots: [
-          { time: 2.4, from: [...roadA.at(17.5, 1), 14.4], to: [...roadA.at(19, 0.6), 14.2], look: [...roadB.at(6, 0), 14.8], lookTo: [...roadB.at(7, 0), 15.2],
-            line: 'Up, lads! Nobody bothers the Captain!' },
-        ].map(({ from, to, look, lookTo, ...o }) => ({ ...o, from: [from[0], from[2], from[1]], to: [to[0], to[2], to[1]], look: [look[0], look[2], look[1]], lookTo: [lookTo[0], lookTo[2], lookTo[1]] })) },
+        // (pass 306) Each duel opens on its officer: walking into his place, a short shot from behind your shoulder's side
+        // pushing in on him as he shouts; it glides back to you, facing him (`goal`).
+        ...[['cv-duel-gill', QUAY, [52, 0, -22.5], [43.5, -47], 'Brann\'s harpoon says you stop right there!'],
+          ['cv-duel-barrow', MARKET, [71, 0, 6.5], [53, -6], 'Another barrel to break!'],
+          ['cv-duel-sal', CHURCH, [86, 12, 104], [70, 96], 'Come here, little fish.'],
+          ['cv-duel-odo', LOOT, [141.5, 12, 89], [99.5, 100.5], 'You\'ll not reach the Captain past me.']].map(([id, trigger, [x, y, z], [fx, fz], line]) => {
+          const l = Math.hypot(fx - x, fz - z), dx = (fx - x) / l, dz = (fz - z) / l;
+          return { id, trigger, then: { goal: [x, y + 1.4, z] }, shots: [
+            { time: 2.6, from: [r3(x + dx * 7.5), y + 3.2, r3(z + dz * 7.5)], to: [r3(x + dx * 5.5), y + 2.6, r3(z + dz * 5.5)], look: [x, y + 1.7, z], lookTo: [x, y + 1.5, z], line },
+          ] };
+        }),
         // 07: his entrance (pass 252). From the wharf: him at his burning ship's rail, looking your way; he leaps the water
         // in one bound and lands on the planks in a crouch; he stands up, the bill toward your ship. Each camera out over the
         // open planking or the water. It ends with you off the stair's foot, facing him.

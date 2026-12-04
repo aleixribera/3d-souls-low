@@ -478,7 +478,7 @@ const hud = {
   },
   update(game, dt) {
     if (game.kind === 'bossBattle') { this.updateTags(game, dt); bossBattle.drawHud(game); return; }
-    const H = CONFIG.hud, t = game.target(), e = t && (t.isBoss() || t.def.bossBar) ? t : null;   // the top bar: bosses and the great mannequins
+    const H = CONFIG.hud, t = game.target(), e = t && (t.isBoss() || t.def.bossBar || t.def.duel) ? t : null;   // the top bar: bosses, duels (pass 306) and the great mannequins
     const p = game.player;
     this.clock += dt;
     this.updateControlsTips(game, dt);
