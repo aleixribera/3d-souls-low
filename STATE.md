@@ -10,8 +10,9 @@ Working note (`.claude/iterate.md`). Cap 8,000.
   Rat's sling; story curve in band (256); entrance, ambush, sail (252, 3/3, v7.275.0); old Story off,
   full play keys+touch (262, v7.280.0); darker (263, v7.281.0); foes harder, 4 heals (266, v7.283.0)
 - Corvel pass 2 (270, v7.289.0): shops, uneven well square, stall fights, quay+pier; judges met; clip rest: BACKLOG.
-- Aleix's play notes (`docs/story/aleix-play-2026-12-04.md`): 1-6 met (272, v7.291.0; story-curve `CLIMB=1`); 7-19 open.
-- S4 left: notes 7-19; Gull Rock dune, landing (BACKLOG); judges; popup. Glitch sweep met (268, v7.288.0).
+- Aleix's play notes (`docs/story/aleix-play-2026-12-04.md`): 1-6 met (272, v7.291.0; story-curve `CLIMB=1`);
+  9, 16, 19 met (274, v7.292.0).
+- S4 left: notes 7-8, 10-15, 17-18; Gull Rock dune, landing (BACKLOG); judges; popup. Glitch sweep met (268, v7.288.0).
 - S4b: Brann re-skinned (231, 3/3). Bell Warden monk cut (239, `wip/pass-239`, BACKLOG); bronze warden stays.
   Antlered Hunger (257, v7.278.0, 3/3). Big Bertil (261, v7.284.0; boss bar on a plate). King's Blade (269,
   v7.287.0; island 0/3 on kept tells: BACKLOG). 9 to go.
