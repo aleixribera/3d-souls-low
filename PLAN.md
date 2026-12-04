@@ -1,6 +1,6 @@
 # Plan
 
-The order of work under `VISION.md`, from the director's grillings with Aleix on 2026-12-03. The loop reads it every pass and doesn't edit it: cuts and finds go to `BACKLOG.md`.
+The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12-03. The loop reads it every pass and doesn't edit it: cuts and finds go to `BACKLOG.md`.
 
 ## How the work runs (Aleix, 2026-12-03)
 

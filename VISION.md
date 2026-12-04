@@ -1,6 +1,6 @@
 # Vision
 
-What Combat Arena 3D is, in Aleix's words. This file wins over everything else in the folder. The director edits it
+What Combat Arena 3D is, in Aleix's words. This file wins over everything else in the folder. Main edits it
 only with Aleix's OK.
 
 ## What binds
