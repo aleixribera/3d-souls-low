@@ -9,7 +9,9 @@
 // pixels at 250+ in all three channels; `wash` at 225+ in all three (the blow-out Aleix saw read as cream); `luma` the
 // mean brightness 0..255; `sat` the mean saturation 0..1 (so a fix that only goes muddy shows); `spread` the
 // 95th minus the 5th percentile of luma (the picture's contrast); `hud` the WCAG contrast of the HUD's light ink
-// (#f0e6d2) against the brightest tenth of the world behind the HUD's boxes (health, flasks, tips, hint, boss bar).
+// (#f0e6d2) against the brightest tenth of the world behind the HUD's boxes (health, flasks, tips, hint, boss bar);
+// `plate` the same through each box's own backing, its lowest box named, for the boxes with text (the dash bars and
+// flasks are light shapes in a black ring, not ink on the world) (pass 284).
 // The clock is stopped at each spot. Then the level's nearest foe is stood 5 m ahead of the player, its weapon held in
 // the wind-up glow (the red telegraph), and the frame read twice, with and without the weapon: `glow` the WCAG
 // contrast of the glowing weapon's pixels against what is behind them, `glowDist` their mean RGB distance (frame
@@ -121,19 +123,34 @@ const PLACES = [
         const pct = q => { let k = 0; for (let i = 0; i < 256; i++) { k += hist[i]; if (k >= q * n) return i; } return 255; };
         // The world behind the HUD: every visible box of the player's bars, flasks, tips, hint and the boss bar, in
         // canvas pixels; its brightest tenth against the HUD's light ink.
-        const cr = renderer.domElement.getBoundingClientRect(), sx = w / cr.width, sy = h / cr.height, under = [];
+        // `plate` (pass 284): the same, seen through each box's own backing (its background colour, or its gradient's
+        // most opaque stop, or its ::before plate), as the player sees it; the lowest box counts.
+        const cr = renderer.domElement.getBoundingClientRect(), sx = w / cr.width, sy = h / cr.height, under = [], plates = [];
+        const rgba = css => [...(css || '').matchAll(/rgba?\(([^)]+)\)/g)].map(m => m[1].split(/[ ,\/]+/).filter(Boolean).map(Number))
+          .map(([r, g, b, a = 1]) => [r, g, b, a]).sort((p, q) => q[3] - p[3])[0] || null;   // a gradient's most opaque stop: what the text sits on
+        const fade = el => { let k = 1; for (let n = el; n && n.nodeType === 1; n = n.parentElement) k *= Number(getComputedStyle(n).opacity); return k; };
+        const backing = el => { for (const st of [getComputedStyle(el), ...(el.id === 'eBars' ? [getComputedStyle(el, '::before')] : [])]) {   // only the boss bar's plate is a ::before
+          for (const c of [rgba(st.backgroundColor), rgba(st.backgroundImage)]) if (c && c[3] > 0.02) return c; } return null; };
+        const ink = __bcLum(0xf0, 0xe6, 0xd2);
         for (const sel of ['#pHp', '#pMove', '#pFlasks', '#controlsTips', '#healingTip', '#helpHint', '#eBars', '#prompt', '#eTags > *']) {
           for (const el of document.querySelectorAll(sel)) {
             const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || getComputedStyle(el).visibility === 'hidden' || !el.offsetParent) continue;
             const x0 = Math.max(0, ((r.left - cr.left) * sx) | 0), x1 = Math.min(w, ((r.right - cr.left) * sx) | 0);
             const y0 = Math.max(0, ((r.top - cr.top) * sy) | 0), y1 = Math.min(h, ((r.bottom - cr.top) * sy) | 0);
-            for (let y = y0; y < y1; y += 2) for (let x = x0; x < x1; x += 2) { const i = (y * w + x) * 4; under.push(__bcLum(d[i], d[i + 1], d[i + 2])); }
+            const op = fade(el); if (op < 0.05) continue;   // faded out (a prompt not showing)
+            const P = backing(el), mine = [];
+            for (let y = y0; y < y1; y += 2) for (let x = x0; x < x1; x += 2) {
+              const i = (y * w + x) * 4; under.push(__bcLum(d[i], d[i + 1], d[i + 2]));
+              const k = P ? P[3] * op : 0, at = c => d[i + c] * (1 - k) + (P ? P[c] * k : 0); mine.push(__bcLum(at(0), at(1), at(2)));
+            }
+            if (mine.length && !/pMove|pFlasks/.test(sel)) { mine.sort((a, b) => a - b); plates.push({ sel, c: (ink + 0.05) / (mine[Math.floor(mine.length * 0.9)] + 0.05) }); }
           }
         }
-        under.sort((a, b) => a - b);
-        const bg = under.length ? under[Math.floor(under.length * 0.9)] : 0, ink = __bcLum(0xf0, 0xe6, 0xd2);
+        under.sort((a, b) => a - b); plates.sort((a, b) => a.c - b.c);
+        const bg = under.length ? under[Math.floor(under.length * 0.9)] : 0;
         return { clip: clip / n * 100, wash: wash / n * 100, luma: luma / n, sat: sat / n, spread: pct(0.95) - pct(0.05),
-                 hud: (ink + 0.05) / (bg + 0.05), hidden: hiddenN, exposure: renderer.toneMappingExposure };
+                 hud: (ink + 0.05) / (bg + 0.05), plate: plates.length ? plates[0].c : 0, plateLow: plates.length ? plates[0].sel : '',
+                 plates: Object.fromEntries(plates.map(p => [p.sel, +p.c.toFixed(2)])), hidden: hiddenN, exposure: renderer.toneMappingExposure };
       });
       // A foe's glowing weapon against what is behind it.
       const foe = await page.evaluate(([x, z, want]) => {
@@ -184,7 +201,7 @@ const PLACES = [
         Object.assign(m, { foe, ...g });
       }
       rows.push({ name, ...m });
-      console.log(`  ${name.padEnd(12)} clip ${m.clip.toFixed(2).padStart(5)}%  wash ${m.wash.toFixed(2).padStart(5)}%  luma ${m.luma.toFixed(0).padStart(3)}  spread ${String(m.spread).padStart(3)}  sat ${m.sat.toFixed(2)}  hud ${m.hud.toFixed(2)}:1` +
+      console.log(`  ${name.padEnd(12)} clip ${m.clip.toFixed(2).padStart(5)}%  wash ${m.wash.toFixed(2).padStart(5)}%  luma ${m.luma.toFixed(0).padStart(3)}  spread ${String(m.spread).padStart(3)}  sat ${m.sat.toFixed(2)}  hud ${m.hud.toFixed(2)}:1  plate ${m.plate.toFixed(2)}:1 (${m.plateLow})` +
         (m.foe ? `  glow dist ${m.glowDist.toFixed(0).padStart(3)} ${m.glow.toFixed(2)}:1 (${m.foe}, ${m.px} px)` : '  (no foe)') + `  exposure ${m.exposure.toFixed(2)}`);
     }
   } finally {

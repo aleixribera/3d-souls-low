@@ -46,8 +46,9 @@ const CORVEL = (() => {
     surface: { moss: 0.1, grime: 0.45 }, banners: [0xc83a2a, 0x2a5ab0],
     // (pass 234) Smoke a light warm grey: the night town's near-black read as smudges from above under the noon sky.
     smoke: { color: 0x9c98a4, light: 0xffb27a, opacity: 0.5 } };
-  const townLook = { ...town.townLook, plaster: [0xb9b1a1, 0xb6ad97, 0xb09d75, 0xad8d7e, 0xa1a79a, 0x9da5ad],   // low-chroma plasters: look C's grading;
-    // (pass 276) two shades deeper: lit at the cel bands they read near-white, so the HUD and a foe's glow washed out on them
+  const townLook = { ...town.townLook, plaster: [0x9c8e74, 0x9a8a6a, 0x9a8250, 0x987260, 0x86927a, 0x7e8ea4],   // low-chroma plasters: look C's grading;
+    // (pass 276) two shades deeper: lit at the cel bands they read near-white, so the HUD and a foe's glow washed out on them;
+    // (pass 284) a shade deeper again, each a touch more its own hue (never grey): the judges still found the pale walls the brightest thing on screen
     // saturates them (pass 270 clip reader: whole walls of pure blue and yellow read as a toy set); colour rides roofs and shops
     roof: [0xd0402a, 0x2a5aa8, 0xe07a2a, 0x2a9090], timber: [0x4a2a18, 0x2a2420, 0x5a3420],
     // (pass 270, judges: "bare plaster walls") a shop on every ground storey: painted storeys in the board's warm
@@ -127,7 +128,7 @@ const CORVEL = (() => {
 
   // ---- Edges, side by side round each outline: 'wall' where houses front it, 'rail' over the water or a drop ----
   const W_ = 'wall', R_ = 'rail', O_ = 'open';
-  const stone = { floor: 0x645c52, wall: 0xa29783 }, cobble = { floor: 0x6e6354, wall: 0xa29783 }, quayStone = { floor: 0x7a705f, wall: 0xa29783 };   // (pass 276) a shade deeper: lit at the cel bands they read near-white
+  const stone = { floor: 0x5a5146, wall: 0x8f826c }, cobble = { floor: 0x635846, wall: 0x8f826c }, quayStone = { floor: 0x6d6250, wall: 0x8f826c };   // (pass 276, 284) a shade deeper each: lit at the cel bands they read near-white
   const plank = { floor: 0x9a6a40 }, rockTop = { floor: 0xc29a6a, wall: 0xb08458 }, OPEN = { n: O_, s: O_, e: O_, w: O_ }, railHeight = 0.9;
   const room = (id, outline, y, look, edges, o = {}) => ({ id, outline, ...(y ? { y } : {}), open: true, ...look, edges, railHeight, ...o });
   const rooms = [
@@ -151,8 +152,8 @@ const CORVEL = (() => {
     { id: 'cutting-east', rect: CUT_E_TOP, y: CUT_E_Y, open: true, height: 4, edges: OPEN, ...rockTop },   // the outcrops' tops
     { id: 'cutting-west', rect: CUT_W_TOP, y: CUT_W_Y, open: true, height: 4, edges: OPEN, ...rockTop },
     // The lookouts: the harbourmaster's roof over the market's corner, a balcony over the rope walk.
-    { id: 'harbour-roof', rect: [94, 100, 21, 27], y: 5, open: true, height: 4, edges: { n: R_, s: R_, e: R_, w: R_ }, railHeight: 0.7, floor: 0x9a5a3a, wall: 0xd6cab4 },
-    { id: 'rope-balcony', rect: [56, 64, 44.5, 48], y: 8, open: true, height: 4, edges: { n: R_, s: R_, e: R_, w: R_ }, railHeight: 0.7, floor: 0x7a5434, wall: 0xd6cab4 },
+    { id: 'harbour-roof', rect: [94, 100, 21, 27], y: 5, open: true, height: 4, edges: { n: R_, s: R_, e: R_, w: R_ }, railHeight: 0.7, floor: 0x9a5a3a, wall: 0xb0a48c },
+    { id: 'rope-balcony', rect: [56, 64, 44.5, 48], y: 8, open: true, height: 4, edges: { n: R_, s: R_, e: R_, w: R_ }, railHeight: 0.7, floor: 0x7a5434, wall: 0xb0a48c },
     // The wharf (pass 234): his fight, your ship moored along its east side. (pass 270, judges: "still the old railed deck
     // with a ship alongside") A stone quay at the stair's foot, a crane at its corner, then the timber wharf he fights on
     // (24 by 25 m, piles and bollards), and its pier running on out: an L round a notch of water where a boat is tied.
@@ -173,7 +174,7 @@ const CORVEL = (() => {
     { id: 'harbour-stair', rect: stair.rect, turn: stair.turn, axis: 'x', from: 12, to: 3, stairs: true, height: 6, edges: { n: R_, s: R_ }, ...stone },
   ];
   // Solid stone under the lookouts and the outcrops.
-  const blocks = [{ rect: [94, 100, 21, 27], y0: -0.1, y1: 5, wall: 0xd6cab4 }, { rect: [56, 64, 44.5, 48], y0: 3.9, y1: 8, wall: 0xd6cab4 },
+  const blocks = [{ rect: [94, 100, 21, 27], y0: -0.1, y1: 5, wall: 0xb0a48c }, { rect: [56, 64, 44.5, 48], y0: 3.9, y1: 8, wall: 0xb0a48c },
     { rect: CUT_E_TOP, y0: 11.9, y1: CUT_E_Y, wall: 0xc29a6a }, { rect: CUT_W_TOP, y0: 11.9, y1: CUT_W_Y, wall: 0xc29a6a }];
 
   // ---- Houses: each place's sides fronted, each house at its side's angle, the gaps closed up ----
@@ -363,7 +364,7 @@ const CORVEL = (() => {
     boats: [[36, -59, 0.5], [70, -12, -0.3], [104, 10, 1.1], [20, -60, 2.2], [...WF(228, 31), WFy(0.2)]],   // (pass 270) one in the quay's notch   // your rowboat at the slip; the town's, tied up and adrift
     islands: [[-80, -280, 90, 26, 40, 0.35], [130, -300, 60, 18, 30, 0.5], [360, -140, 80, 24, 36, 0.42], [390, 100, 70, 20, 30, 0.5], [190, -230, 40, 12, 20, 0.55]],
     clouds: [[-60, 80, -270, 150, 0], [130, 92, -290, 170, 1], [350, 72, -60, 130, 2], [360, 86, 170, 150, 3], [40, 98, -220, 120, 4], [300, 90, 40, 120, 5]],
-    colors: { wall: 0xb8ac98, weed: 0x3e6a4a, coping: 0xd6cab4, rock: 0xc29a6a, rock2: 0xb08458, rock3: 0xd4ae7a, grass: 0x6aa86a,
+    colors: { wall: 0x9c907a, weed: 0x3e6a4a, coping: 0xb0a48c, rock: 0xc29a6a, rock2: 0xb08458, rock3: 0xd4ae7a, grass: 0x6aa86a,
       plank: 0x9a6a40, plank2: 0x8a5c36, plank3: 0xa8764a, dark: 0x3a2416, pile: 0x5a3a24, beam: 0x6a4428, bollard: 0x3a3430, post: 0x6a4428, rope: 0xc8a870,
       port: 0x2a1c14, boat: 0x7a5434, boatSeat: 0xa8764a, wheel: 0x8a5430, island: 0x3e7a52, islandTop: 0x6aa86a,
       charred: 0x2a1e18, charredWale: 0x5a2418, charredDeck: 0x3a2a20, charredSail: 0x3a3028, fireGlow: 0xffa040 },

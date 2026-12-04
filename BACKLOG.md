@@ -5,6 +5,8 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 which R5a and R5 replace).
 
 ## Story (S4's polish)
+- Found (pass 284, brightness judges): Gull Rock's gold sand is still the brightest thing on screen; small foes at
+  mid range low in contrast on the floors; deeper sand read hazy (276), so it needs another route than colour.
 - Found (pass 273, several-foes clip): foes waiting their turn read as standing, the circling hard to see; the last
   foe hangs back a beat.
 - Open (pass 270, Corvel pass 2, clip reader): Torchboys small and doll-like; a red figure in mid-air over the ship;

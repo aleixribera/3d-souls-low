@@ -455,6 +455,11 @@ function addWeaponEmbers(weapon, W) {
 function makeWarnGlow() {
   const G = VIS.windupGlow, s = glowSprite(G.color, G.boost, G.size, 0, null);
   s.position.set(0, 0, G.along); s.visible = false;
+  // (pass 284) A painted backing under the light: added light vanishes over a pale floor or a torch's own flame (a
+  // Torchboy's tell read in the noise), so a deep-red disc, drawn normally, tints whatever is behind; the light goes over it.
+  const B = G.backing, back = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW_TEX, color: new THREE.Color(G.color).multiplyScalar(B.dim),
+    transparent: true, depthWrite: false, opacity: 0, fog: false }));
+  back.scale.setScalar(B.size); back.renderOrder = 1; s.renderOrder = 2;   // drawn after the scene's other see-through effects: a tell stays on top of smoke and flame s.add(back); s.userData.back = back;
   return s;
 }
 

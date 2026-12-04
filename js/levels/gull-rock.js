@@ -39,7 +39,7 @@ const GULL_ROCK = (() => {
   const E = Math.PI / 2;
   const foe = (enemy, x, y, z, yaw) => ({ enemy, spawn: { x, ...(y ? { y } : {}), z, yaw } });
   const T = 'torchboy';
-  const SAND = { floor: 0xc8a466, wall: 0xa8804c }, WET = { floor: 0xa8895a, wall: 0xa8804c }, GRASS = { floor: 0x5c9a4c, wall: 0xa8804c }, PLANK = { floor: 0x9a6a40, wall: 0x6a4428 };
+  const SAND = { floor: 0xbc9450, wall: 0xa8804c }, WET = { floor: 0x9c7c4a, wall: 0xa8804c }, GRASS = { floor: 0x5c9a4c, wall: 0xa8804c }, PLANK = { floor: 0x9a6a40, wall: 0x6a4428 };   // (pass 284) sand deeper and warmer, not paler: the pale beach was the brightest thing on screen
   const rail = { railHeight: 0.6 };
   const gentle = { damage: 0.5, pace: 0.9 };   // the rock's Torchboys: the Captain's least (times CONFIG.storyRun.foes; pass 272: 9-16% of a bar a fight, the climb's start)
   // (pass 281) the two-Torchboy fights: with turns (pass 273) a light-attack masher lost only 17% there, under note 3's fifth
@@ -147,7 +147,7 @@ const GULL_ROCK = (() => {
       grade: { shadowTint: [0.84, 0.9, 1.16], highlightTint: [1.05, 1.0, 0.92], saturation: 1.2 },
       sky: { zenith: 0x2a74d8, sun: 0xfff2c8, sunDir: [0.6, 0.55, -0.2] }, embers: 0, dust: 0.05,
       surface: { moss: 0.1, grime: 0.3 }, banners: [0xc83a2a, 0x2a5ab0] },
-    townLook: { plaster: [0xc0b8a6, 0xf2c45a, 0xec9478, 0x7ab8e0], roof: [0xd0402a, 0x2a5aa8, 0x2a9090],
+    townLook: { plaster: [0xa69a80, 0xf2c45a, 0xec9478, 0x7ab8e0], roof: [0xd0402a, 0x2a5aa8, 0x2a9090],
                 timber: [0x4a2a18, 0x5a3420], patterns: ['ends', 'rail'], oriels: 0, dormers: 0.2 },
     start: { x: 3, z: 1, yaw: face(3, 1, [13, -3]) },
     rooms: [
@@ -264,7 +264,7 @@ const GULL_ROCK = (() => {
       // Corvel burning: glows and plumes along its shore.
       fires: [[420, -6, 14, 46], [452, 22, 22, 60], [488, -10, 18, 40], [438, 36, 12, 34]],
       clouds: [[-60, 80, -270, 150, 0], [130, 92, -290, 170, 1], [250, 86, 220, 150, 3], [-120, 80, 160, 130, 2]],
-      colors: { wall: 0xb8ac98, weed: 0x3e6a4a, coping: 0xd6cab4, rock: 0xc29a6a, rock2: 0xb08458, rock3: 0xd4ae7a, grass: 0x6aa86a,
+      colors: { wall: 0x9c907a, weed: 0x3e6a4a, coping: 0xb0a48c, rock: 0xc29a6a, rock2: 0xb08458, rock3: 0xd4ae7a, grass: 0x6aa86a,
         plank: 0x9a6a40, plank2: 0x8a5c36, plank3: 0xa8764a, dark: 0x3a2416, pile: 0x5a3a24, beam: 0x6a4428, bollard: 0x3a3430, post: 0x6a4428, rope: 0xc8a870,
         port: 0x2a1c14, boat: 0x7a5434, boatSeat: 0xa8764a, wheel: 0x8a5430, island: 0x3e7a52, islandTop: 0x6aa86a,
         charred: 0x2a1e18, charredWale: 0x5a2418, charredDeck: 0x3a2a20, charredSail: 0x3a3028, fireGlow: 0xffa040 },

@@ -290,9 +290,12 @@ class Rig {
     if (this.weaponGlow) this.weaponMat.emissive.add(this.weaponGlow);   // a glowing blade look (js/crate-screen.js)
     const G = color === WARN_COLOR ? CONFIG.VISUALS.windupGlow : CONFIG.VISUALS.rollOnlyGlow;
     this.warnGlow.material.color.setHex(G.color).multiplyScalar(G.boost);
+    const back = this.warnGlow.userData.back, B = CONFIG.VISUALS.windupGlow.backing;
+    if (back) back.material.color.setHex(G.color).multiplyScalar(B.dim);
     if (this.tellGlows) for (const n in this.tellGlows) {
       const g = this.tellGlows[n]; g.material.color.copy(this.warnGlow.material.color);
       g.visible = g === S && k > 0.002; g.material.opacity = g === S ? k * CONFIG.VISUALS.windupGlow.opacity : 0;
+      const b = g.userData.back; if (b) { b.material.color.setHex(G.color).multiplyScalar(B.dim); b.material.opacity = g === S ? k * B.opacity : 0; }
     }
     this.setGlow(kw);
   }
@@ -303,7 +306,11 @@ class Rig {
     this.setGlow(0);
     if (this.tellGlows) for (const n in this.tellGlows) this.tellGlows[n].visible = false;
   }
-  setGlow(k) { this.warnGlow.visible = k > 0.002; this.warnGlow.material.opacity = k * CONFIG.VISUALS.windupGlow.opacity; }
+  setGlow(k) {
+    const G = CONFIG.VISUALS.windupGlow, back = this.warnGlow.userData.back;
+    this.warnGlow.visible = k > 0.002; this.warnGlow.material.opacity = k * G.opacity;
+    if (back) back.material.opacity = k * G.backing.opacity;
+  }
   setOpacity(a) {
     this.alphaK = a;
     if (this.dissolve) { this.dissolve.value = 1 - a; for (const m of this.fadeMats) m.opacity = a; }   // a modelled body breaks up into ash instead of fading
@@ -323,7 +330,7 @@ class Rig {
     scene.remove(this.root, this.shadow);
     this.root.traverse(o => { if (o.isMesh && !o.geometry.userData.shared) o.geometry.dispose(); });
     for (const m of this.mats) m.dispose();
-    this.shadow.material.dispose(); this.warnGlow.material.dispose(); if (this.tellGlows) for (const n in this.tellGlows) this.tellGlows[n].material.dispose();
+    this.shadow.material.dispose(); for (const g of [this.warnGlow, ...Object.values(this.tellGlows || {})]) { g.material.dispose(); if (g.userData.back) g.userData.back.material.dispose(); }
     if (this.glows) for (const g of this.glows) g.mat.dispose();
     if (this.skeleton) this.skeleton.dispose();
     if (this.glint) this.glint.sprite.material.dispose();
