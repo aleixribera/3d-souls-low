@@ -14,9 +14,9 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Note 1 climb back in check with turns (281, v7.295.0): market and Gull Rock pairs harder; `CLIMB=1` and `MASH=1` ok.
 - Notes 12-13 part (283): no gates, ways lit, scenes glide back to the goal's glow, ship scene after each boss
   (`tests/way-finding.cjs`); open: reader 7/13, the squares (`docs/story/way-finding.md`).
-- Note 18 met (282, `feel-compare`, 3/3, `docs/combat-feel-2026-12-04.md`). 282 on: movement, note 10.
+- Notes 18, 10, movement, mashing met (282, judges 3/3, `docs/combat-feel-2026-12-04.md`).
 - Camera 14-15 (278, 1 of 2; camera-walk 0s): Gull Rock ok; rest BACKLOG.
-- S4 left: notes 10-13, 15; Gull Rock dune, landing (BACKLOG); judges; popup.
+- S4 left: notes 11-13, 15; Gull Rock dune, landing (BACKLOG); judges; popup.
 - S4b: Brann re-skinned (231, 3/3). Bell Warden monk (290).
   Antlered Hunger redone (288). Big Bertil (261, v7.284.0; boss bar on a plate). King's Blade (269,
   v7.287.0). 9 to go.
