@@ -25,8 +25,8 @@ x east, z north, y the floor, r the clear radius for foes and camera. Foe counts
 | quay | 32, -30 | 0 | 10 | the fish quay, 20 m wide | 1 |
 | market | 60, 20 | 0 | 16 | the market at the bay's head | 2 |
 | stair-head | 65, 64 | 6 | 10 | the terrace at the top of the 14 m town stair | 1 |
-| square | 65, 90 | 6 | 18 | the burning town square; checkpoint `cp-town` at its way out (108, 87) | 2 |
-| elite | 172, 92 | 12 | 20 | the church square; the bell tower falls 15 s in; checkpoint at its way out (189, 60) | 1 (First Mate Odo) |
+| square | 65, 90 | 6 | 18 | the burning town square; checkpoint at its way out (108, 87) | 2 |
+| elite | 172, 92 | 12 | 20 | the church square; the bell tower falls 15 s in; checkpoint at its way out (189, 66) | 1 (First Mate Odo) |
 | cliff | 189, 38 | 14.4 | 12 | the cliff road, a causeway on the east arm | 2 |
 | fort | 195, -24 | 16 | 20 | the harbour fort's court on the headland: the one fight of 3 | 3 |
 | dock | 124, -42 | 3 | 12 | the stone pier; checkpoint at the gangway (104, -44), right before the boss | 2 |

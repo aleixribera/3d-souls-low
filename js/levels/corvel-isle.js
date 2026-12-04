@@ -97,7 +97,7 @@ const CORVEL_ISLE = (() => {
     room('fort', FORT, 16, fortStone, [W_, W_, W_, W_, W_, O_, W_, W_, O_, W_], { height: 7 }),
     room('pier', PIER, 3, quayStone, [R_, O_, R_, R_, R_, O_, R_], { height: 4 }),
     // His ship's deck (js/sea-dress.js draws her): her gunwale the rail, her mainmast a pillar.
-    { id: 'deck', rect: DECK, y: 5, open: true, unseen: true, height: 8, edges: { n: R_, s: R_, w: R_, e: O_ }, railHeight,
+    { id: 'deck', rect: DECK, y: 5, open: true, unseen: true, height: 8, edges: { n: R_, s: R_, w: R_, e: R_ }, railHeight,   // the gangway still joins: a rail opens where a floor meets it
       pillars: [[87, -40, 0.8]], floor: 0xa07850 },
   ];
   const ramps = [
@@ -170,9 +170,9 @@ const CORVEL_ISLE = (() => {
     land: [
       { outline: ISLAND, top: -0.03, kind: 'rock' },
       { outline: HILL6, top: 5.9, kind: 'rock' }, { outline: HILL12, top: 11.9, kind: 'rock' }, { outline: HILL16, top: 15.9, kind: 'rock' },
-      under([116, 128, 80, 94], 7.9, 1), under([128, 140, 80, 94], 9.9, 1),                       // under the street's climb
-      under([182, 196, 36, 56], 11.9, 4), under([182, 196, 18, 36], 14.4, 4),                     // the cliff road's causeway
-      under([137, 152, -52, -32], 2.9, 1), under([152, 166, -52, -32], 9.6, 1),                    // under the pier stair
+      under([116, 128, 80, 94], 7.8, 1), under([128, 140, 80, 94], 9.8, 1),                       // under the street's climb
+      under([182, 196, 36, 56], 11.9, 4), under([182, 196, 18, 36], 14.0, 4),                     // the cliff road's causeway
+      under([137, 152, -52, -32], 2.9, 1), under([152, 166, -52, -32], 9.2, 1),                    // under the pier stair
       { rect: [99, 137, -53, -30], top: 2.9, kind: 'wall' },                                       // the stone pier
     ],
     ships: [
@@ -200,7 +200,7 @@ const CORVEL_ISLE = (() => {
     { id: 'square', at: [65, 90], y: 6, r: 18, trigger: SQUARE, from: [66, 74], way: { x: 104, z: 87, along: 'z', width: 14 },
       checkpoint: { x: 108, z: 87, yaw: E } },
     { id: 'elite', at: [172, 92], y: 12, r: 20, trigger: CHURCH, from: [142, 87], way: { x: 189, z: 64, along: 'x', width: 14 },
-      checkpoint: { x: 189, z: 60, yaw: r3(Math.PI) } },
+      checkpoint: { x: 189, z: 66, yaw: r3(Math.PI) } },   // on the church square's side of the road's mouth, out of the cliff fight
     { id: 'cliff', at: [189, 38], y: 14.36, r: 12, trigger: poly(ROAD), from: [189, 62], way: { x: 189, z: 21, along: 'x', width: 14 } },
     { id: 'fort', at: [195, -24], y: 16, r: 20, trigger: FORT, from: [189, 16], way: { x: 166, z: -42, along: 'z', width: 20 } },
     { id: 'dock', at: [124, -42], y: 3, r: 12, trigger: PIER, from: [136, -42], way: { x: 98, z: -44, along: 'z', width: 6 },
@@ -213,14 +213,15 @@ const CORVEL_ISLE = (() => {
     const F = fill[S.id] || { foes: Array.from({ length: STAND_IN[S.id] }, () => ({ enemy: S.id === 'elite' ? 'pillagerBrute' : 'torchboy' })) };
     const n = F.foes.length, toward = r3(face(S.at[0], S.at[1], S.from));
     const enemies = F.foes.map((f, i) => {
-      const a = toward + (i - (n - 1) / 2) * 1.1, d = n > 1 ? 3.2 : 0;
-      const [dx, dz] = f.at || [r3(S0(a + E) * d), r3(C0(a + E) * d)];
+      const off = (i - (n - 1) / 2) * 3.2;   // side by side across the way in, centred on the spot
+      const [dx, dz] = f.at || [r3(S0(toward + E) * off), r3(C0(toward + E) * off)];   // `at`: an [dx, dz] offset from the spot, metres
       const x = r3(S.at[0] + dx), z = r3(S.at[1] + dz), { enemy, at: _, yaw, ...o } = f;
       return { enemy, spawn: { x, y: S.y, z, yaw: yaw !== undefined ? yaw : r3(face(x, z, S.from)) }, ...o };
     });
-    return { id: `cv-${S.id}`, might: F.might || { damage: 0.7 }, view: { distance: S.r >= 16 ? 1.2 : 1 }, trigger: S.trigger, way: S.way,
+    const { foes: _f, might, why, intro: _i, ...extra } = F;   // anything else pass 311 sets (a view) rides on the zone; its `intro` becomes a scene (next slice)
+    return { id: `cv-${S.id}`, might: might || { damage: 0.7 }, view: { distance: S.r >= 16 ? 1.2 : 1 }, trigger: S.trigger, way: S.way,
       ...(S.checkpoint ? { checkpoint: S.checkpoint } : {}), ...(S.y >= 12 && S.id !== 'cliff' ? { floor: S.y } : {}),
-      why: F.why || `stand-in foes at the ${S.id} until pass 311's are placed`, enemies };
+      why: why || `stand-in foes at the ${S.id} until pass 311's are placed`, ...extra, enemies };
   };
   const BRANN = [87, 5, -55];
   const brannZone = { id: 'cv-brann', might: { damage: 0.7, pace: 1.6, health: 1.2, rest: 0.55, chain: 0.85, fires: false }, view: { distance: 1.25 },
