@@ -3,10 +3,10 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
+- 412 (Freeflow camera): met. Crowd wide, duel/boss close, sidestep holds (A tap 87 -> 2 deg), note 13 kept; `tools/crowd-camera.cjs`.
 - 417 (Tools, no fixed limits): met. Checks hold relations; Captain ties later bosses at 4 blows (`docs/story/climb-417.txt`).
 - 410 (Freeflow inputs, 1 of 1): met. Keys, mouse, pad on named actions (`js/data/actions.js`); `tests/input-schemes-browser.cjs`.
 - 409 (Freeflow heal): met. No flasks, rally, lanterns (`tests/rally.cjs`). Rush wins 83 to 93%.
-- 406 (Camera, note 13, 1 of 2): settle behind facing met; tutorial reader 2 hard (block, switch). 392's sights kept.
 - 399 (Music): S5 island, boss tracks met.
 - 404 (S5 Mosshorn, 2 of 2): met; door on main (c94b86b9), lit (reader: not dark), camwalk 0, zfight 1.
 - Hushfall: 405 finish met: feet, Carillon robe, dog mane, Warden mouth/frame/striker; judges 2/3 and 2/3; sweep 0; fresh-play stall cut (BACKLOG).
