@@ -5,7 +5,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 ## Now
 - 341 (Story): 338's finds met.
 - 347 (Story): foe spacing, beach wreck met (`docs/story/beach-spacing-347.jpg`).
-- 345 (Combat camera) 2 of 2: a foe between camera and player thins (judges 2/3); gangway, Gemini start, market wall cut (`docs/camera.md`).
+- 348 (Combat camera, 345's cuts): foe in front a pale halftone, judges CLEAN 2/3 READABLE 3/3; gangway hidden 6 to 0 (dock's way post moved); met (`docs/camera-348/`).
 - 337/340 (Story): level 1 foes met 6/7/7; bars and tells over each foe's top (`docs/story/foes/`).
 - 294 (Bosses): Aldric reworked; awaits Aleix.
 - 349 (Bosses) 2 of 2: Brann's wind-ups 3 shapes; scary 6/6/7 cut; Corvel duels over his tenth.
