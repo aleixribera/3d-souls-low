@@ -281,7 +281,7 @@ const SECS = `(s => { const { sim } = __arena.tests; for (let i = 0, n = Math.ro
     }
     await page.evaluate(() => __arena.tests.sim.step(30));   // the course: the driver's own stick (sim.move) while it runs
     await shot(`${tag}-yard`);
-    const ids = await page.evaluate(() => course.steps());
+    const ids = await page.evaluate(() => course.live());
     for (const [i, id] of ids.entries()) {
       await page.evaluate(() => window.__secs(0.8));
       const c = await page.evaluate(() => ({ title: $('lessonTitle').textContent, show: $('lesson').classList.contains('show') }));

@@ -6,8 +6,8 @@
 // the player performs the key action for each step." A level with `course: true` (Gull Rock) runs COURSE_STEPS
 // (js/data/course.js) in order: the step's card (the lesson card, #lesson, its keys from the live bindings for keyboard,
 // pad or touch), and nothing moves on until the player has done the move. A done step holds its seal for
-// CONFIG.course.done s, then the next shows. In a step that `swings`, the straw dummy nearest the player within its blow's
-// reach swings at them every CONFIG.course.gap s (the dummies are rooted training foes that swing only when told,
+// CONFIG.course.done s, then the next shows. In a step that `swings` ('blue', 'red' or 'mixed'), the straw dummy nearest
+// the player within its blow's reach swings that colour at them every CONFIG.course.gap s (the dummies are rooted training foes that swing only when told,
 // js/levels/gull-rock.js). The last step done, the level is won (`levelComplete`: js/story-run.js plays the boat's scene
 // and opens the helm, and the boat sails to Corvel). Then one last card (COURSE_SAIL) says where to go, until her helm is taken.
 //
@@ -32,27 +32,54 @@ const course = (() => {
     if (!owns(g)) { run = null; return; }
     const visit = visitOf(g);
     if (!run || run.visit !== visit) run = { visit, i: 0, over: false };
-    begin(g, run.i);
+    if (!run.over) begin(g, run.i);   // a course done stays done: a death or restart after it brings back no step and no foe
   }
+  // A step the player can do: its keys bound (pass 410: a retired move's step is passed over, unseen) and not a `stub`, a
+  // lesson whose move another pass has still to land (pass 422: the combo's takedown, pass 420).
+  const live = S => !S.stub && doable(cardOf(S).keys);
   function begin(g, i) {
-    while (i + 1 < COURSE_STEPS.length && !doable(cardOf(COURSE_STEPS[i]).keys)) i++;   // (pass 410) a retired move's step: passed over, unseen
-    run.i = i; run.t = scratch(); run.done = 0; run.swingT = 0; run.far = 0; run.hint = ''; run.hintT = 0;
+    while (i + 1 < COURSE_STEPS.length && !live(COURSE_STEPS[i])) i++;
+    run.i = i; run.t = scratch(); run.done = 0; run.swingT = 0; run.far = 0; run.hint = ''; run.hintT = 0; run.blows = 0;
     const S = COURSE_STEPS[i], p = g.player;
-    if (!doable(cardOf(S).keys)) return;   // the last step retired: update ends the course, the player left as he was
+    if (!live(S)) { run.over = true; events.emit('courseDone', {}); events.emit('levelComplete'); return; }   // the last steps retired or stubs: the course ends here, the player left as he was (no card for them, not one frame)
     for (const e of dummies(g)) { e.hp = e.def.hp; e.cracks = 0; e.posture = 0; }   // whole again for each step
     if (p && p.alive()) {
       p.hp = S.hurt ? Math.round(p.maxHp * S.hurt) : p.maxHp; p.lastHp = p.hp;
     }
+  }
+  // (pass 422) A step with a `foe`: the level's `courseFoe`, a real foe of the crowd, comes into the yard for it, and
+  // again whenever he is missing while it shows (a death or a restart rebuilds the level's foes after `reset`). He fights
+  // as he would anywhere; the course only keeps him on his feet until the step's own move downs him.
+  function foeIn(g) {
+    if (run.foe && run.foe.alive() && g.enemies.includes(run.foe)) return;
+    const F = g.level.courseFoe;
+    // `onlyFinisher`: no plain blow or counter empties his bar before the combo is full (a thug falls to a few)
+    run.foe = g.onRoad(new Enemy({ ...ENEMY_BY_ID[F.enemy], onlyFinisher: true }, { ...g.spawnSpec(F, 'sentry'), key: 'course-foe' }));
+    run.foeHp = run.foe.hp;
+    g.enemies.push(run.foe);
   }
   function seal() {
     if (!run || run.over || run.done > 0) return;
     run.done = C().done;
     events.emit('courseStep', { step: COURSE_STEPS[run.i].id, i: run.i });
   }
-  function swingAt(e, p) {
+  // The blow a step's dummy swings (`swings`): its blue one, its red one, or (`mixed`) one or the other, never the same
+  // colour more than twice running so both keep coming.
+  const blowOf = (e, S) => {
+    const A = e.def.attacks, blue = A.find(a => canParryAttack(a)) || A[0], red = A.find(a => !canParryAttack(a)) || A[0];
+    if (S.swings === 'red') return red;
+    if (S.swings !== 'mixed') return blue;
+    const last = run.lastRed, pick = run.same >= 2 ? !last : Math.random() < 0.5;
+    run.same = pick === last ? (run.same || 0) + 1 : 1; run.lastRed = pick;
+    return pick ? red : blue;
+  };
+  // How far the step's blows reach: the shorter of its colours', so a player it swings at stands in reach of either.
+  const reachOf = (e, S) => Math.min(...e.def.attacks.filter(a => S.swings === 'mixed' || canParryAttack(a) === (S.swings !== 'red')).map(a => a.box ? a.box.fwd + a.box.d / 2 : a.range));
+  function swingAt(e, p, S) {
     if (e.state !== ES.IDLE) return false;
     e.yaw = Math.atan2(p.x - e.x, p.z - e.z);
-    e.beginAttack(e.def.attacks[0]);
+    e.beginAttack(blowOf(e, S));
+    run.blows++;
     return true;
   }
   // One fixed step (Game.update, after the player and the enemies).
@@ -67,23 +94,31 @@ const course = (() => {
       else { run.over = true; events.emit('courseDone', {}); events.emit('levelComplete'); }
       return;
     }
-    if (!doable(cardOf(S).keys)) { run.over = true; events.emit('courseDone', {}); events.emit('levelComplete'); return; }   // the last step retired (begin)
+    if (!live(S)) { run.over = true; events.emit('courseDone', {}); events.emit('levelComplete'); return; }   // the last step retired (begin)
     const t = run.t;
     if (p.state !== PS.ROLL) t.dist += Math.hypot(p.x - p.px, p.z - p.pz);
-    // A dummy's blows never end the course; a step's own wound (`hurt`) stays.
-    if (!S.hurt && p.hp < p.maxHp * C().floor) p.hp = p.maxHp;
+    // A dummy's blows never end the course; a step's own wound (`hurt`) stays, never lower than the floor.
+    if (p.hp < p.maxHp * C().floor) p.hp = S.hurt ? Math.round(p.maxHp * C().floor) : p.maxHp;
+    if (S.foe) foeIn(g);
+    if (S.foe && run.foe && run.foe.alive() && run.foe.state !== ES.EXECUTED) run.foe.hp = run.foeHp;   // whole again each step: no blow alone downs him
+    // (pass 422) a counter still reels a dummy (`crackable`), but its guard never cracks through: no Finishing Blow takes
+    // the player out of a drill that is about the colours
+    for (const e of dummies(g)) e.cracks = 0;
     if (S.swings) {
-      // A dummy whose blow reaches the player: its hit box's far edge (js/data/enemies.js `box`), not its listed range. The
-      // one locked on first, so the blow deflected is on the dummy the counter goes to (its cracks are its own).
-      let near = null, nd = Infinity;
+      // A dummy whose blow reaches the player: its hit box's far edge (js/data/enemies.js `box`), not its listed range.
+      // (pass 422) Only one the camera shows (within `view` rad of straight ahead): a blow swung from behind the player
+      // hides its sign, the thing the step teaches (the blind reader: "I'd have to guess which dummy is attacking").
+      let near = null, nd = Infinity, behind = false;
       for (const e of dummies(g)) {
-        const a = e.def.attacks[0], reach = (a.box ? a.box.fwd + a.box.d / 2 : a.range) + p.radius, d = Math.hypot(e.x - p.x, e.z - p.z);
-        if (d <= reach && d < nd) { near = e; nd = d; }
+        const reach = reachOf(e, S) + p.radius, d = Math.hypot(e.x - p.x, e.z - p.z);
+        if (d > reach || d >= nd) continue;
+        if (Math.abs(g.screenAngle(e)) > C().view) { behind = true; continue; }
+        near = e; nd = d;
       }
       run.far = near ? 0 : run.far + dt;
-      if (run.far >= C().farHint) { t.hint = 'Step up to a dummy'; run.far = -C().farHint; }
+      if (run.far >= C().farHint) { t.hint = behind ? 'Face the dummy' : 'Step up to a dummy'; run.far = -C().farHint; }
       run.swingT = near && near.state === ES.IDLE ? run.swingT + dt : 0;   // `gap` s of the dummy at rest between blows
-      if (near && run.swingT >= C().gap && swingAt(near, p)) run.swingT = 0;
+      if (near && run.swingT >= C().gap && swingAt(near, p, S)) run.swingT = 0;
     }
     const L = S.lesson ? LESSONS[S.lesson] : null, check = S.check || (L && L.check);
     if (check && check(g, t)) seal();
@@ -135,6 +170,7 @@ const course = (() => {
     // tests and tools: where the course stands
     get state() { return run && { step: step() ? step().id : null, i: run.i, done: run.done > 0, over: run.over, hint: run.hintT > 0 ? run.hint : '', sail: owns(Game) && toSail(Game) }; },
     steps: () => COURSE_STEPS.map(s => s.id),
+    live: () => COURSE_STEPS.filter(live).map(s => s.id),   // the steps a player meets (no retired move, no stub)
     jump(i) { if (run) { run.over = false; begin(Game, i); } },   // tests and tools: start that step now
   };
 })();

@@ -48,6 +48,9 @@
       for (let i = 0; i < max; i++) { if (fn()) return i; this.step(); }
       return fn() ? max : -1;
     },
+    // The movement keys as a player holds them (Game's own moveInput, its sidestep included) while `fn` runs, then the
+    // scripted walk again (pass 422: the course's sidestep).
+    keyMoves(fn) { const fake = Game.moveInput; Game.moveInput = real.moveInput; try { fn(); } finally { Game.moveInput = fake; } },
     // Walk in a world direction (x, z), normalised; null stops.
     move(x, z) { if (x === null) { mv = null; return; } const l = Math.hypot(x, z) || 1; mv = { x: x / l, z: z / l }; },
     // Walk toward a point until within `near` m (or time runs out). Returns true if reached.
@@ -2445,7 +2448,7 @@
     withLessons(() => {
       trainingAt(null, 'test-crowd'); A.lessons.show('parry'); Game.render(1, STEP);
       const caps = [...document.querySelectorAll('#lessonKeys kbd')].map(k => k.textContent).join(' ');
-      expect.ok(caps === 'L', `the DEFLECT card shows only L: "${caps}"`);
+      expect.ok(caps === 'L', `the COUNTER card shows only L: "${caps}"`);
     })();
     hud.buildTexts(Game);
     const row = [...document.querySelectorAll('#helpTable tr')].find(r => r.cells[0].textContent === 'Counter');

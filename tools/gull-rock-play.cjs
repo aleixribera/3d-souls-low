@@ -7,7 +7,8 @@
 //            Then the boat's scene, the helm, the chart, Set sail, and Corvel. Frames: the yard, and a card per step.
 //   phone    (844x390, touch): the yard and two cards, their keys the touch buttons' own icons, those buttons ringed.
 // Frames go to docs/scorecard/now/gull-rock-*.jpg. Exit 1 on a failed step or a page error.
-//   swing    (1280x720): the block step, a dummy's practice arm wound up and coming down (gull-rock-swing-*.jpg).
+//   swing    (1280x720): a dummy's blue swing and its red sweep, each wound up with its sign over its head and coming
+//            down (gull-rock-swing-{blue,red}-*.jpg).
 // Usage: node tools/browser-lock.cjs run <pass> -- node tools/gull-rock-play.cjs [desktop] [phone] [swing]
 require('../tests/low-priority.cjs');
 const fs = require('node:fs');
@@ -55,8 +56,8 @@ const parts = process.argv.slice(2), want = p => !parts.length || parts.includes
     console.log('Gull Rock, desktop (keyboard): the whole course');
     const { page, ctx, errors, shot } = await open({ width: 1280, height: 720 }, false);
     await shot('yard');
-    const ids = await page.evaluate(() => course.steps());
-    step(ids.length >= 12, `the course: ${ids.join(', ')}`);
+    const ids = await page.evaluate(() => course.live());
+    step(ids.length >= 7, `the course: ${ids.join(', ')}`);
     for (const id of ids) {
       await shot(`card-${String(ids.indexOf(id) + 1).padStart(2, '0')}-${id}`);
       const c = await card(page);
@@ -67,7 +68,7 @@ const parts = process.argv.slice(2), want = p => !parts.length || parts.includes
         __arena.tests.sim.until(() => course.state.step !== id || course.state.over, 3); return { ok, ms, now: course.state.step, over: course.state.over }; }, id);
       step(c.show && idle && r.ok, `${id}: the card "${c.title}" (${c.caps.join(' ')}), idle stays, done by doing it (now ${r.over ? 'over' : r.now})`);
     }
-    step(await page.evaluate(() => course.state.over), 'every step done: the course is over');
+    step(await page.evaluate(() => __arena.tests.sim.until(() => course.state.over, 2) >= 0), 'every step done: the course is over');
     const end = await page.evaluate(() => {
       const { sim } = __arena.tests, got = sim.until(() => storyCutscene.active && storyCutscene.id === 'gr-boat', 6) >= 0;
       sim.until(() => !storyCutscene.active, 8); sim.step(10);
@@ -98,19 +99,20 @@ const parts = process.argv.slice(2), want = p => !parts.length || parts.includes
     await shot('phone-yard');
     let c = await card(page);
     step(c.show && c.title === 'MOVE' && c.caps.join() === 'Left thumb,Drag right', `MOVE names the thumbs, no keys (${JSON.stringify(c)})`);
-    await page.evaluate(() => { const { sim } = __arena.tests; course.jump(course.steps().indexOf('parry')); sim.step(2); const C = __arena.tests.course; C.approach(C.nearest(), 2.4); sim.seconds(0.6); });
-    await shot('phone-card-deflect'); c = await card(page);
-    step(c.show && c.title === 'DEFLECT' && c.caps.join() === 'icon' && c.ringed.join() === 'deflect', `DEFLECT shows the deflect button's icon and rings it (${JSON.stringify(c)})`);
-    await page.evaluate(() => { const { sim } = __arena.tests; course.jump(course.steps().indexOf('finisher')); sim.step(2); sim.seconds(0.4); });
-    await shot('phone-card-finisher'); c = await card(page);
-    step(c.show && c.title === 'FINISHING BLOW' && c.ringed.length === 2, `FINISHING BLOW rings deflect and attack (${JSON.stringify(c)})`);
+    await page.evaluate(() => { const { sim } = __arena.tests; course.jump(course.steps().indexOf('counter')); sim.step(2); const C = __arena.tests.course; C.approach(C.nearest(), 2.4); sim.seconds(0.6); });
+    await shot('phone-card-counter'); c = await card(page);
+    step(c.show && c.title === 'COUNTER' && c.caps.join() === 'icon' && c.ringed.join() === 'deflect', `COUNTER shows the counter button's icon and rings it (${JSON.stringify(c)})`);
+    await page.evaluate(() => { const { sim } = __arena.tests; course.jump(course.steps().indexOf('mixed')); sim.step(2); sim.seconds(0.4); });
+    await shot('phone-card-mixed'); c = await card(page);
+    step(c.show && c.title === 'BLUE OR RED' && c.ringed.length === 3, `BLUE OR RED rings counter, dodge and jump (${JSON.stringify(c)})`);
     step(!errors.length, `no page errors (${errors.join(' | ')})`);
     await ctx.close();
   }
 
-  // (pass 315) the block step: a straw dummy's practice arm at the top of its wind-up, then as it comes down.
+  // (pass 315; pass 422) a straw dummy's blue swing, then its red sweep: wound up with its sign over its head, then coming
+  // down. A step to the side of the dummy, so the view from behind the player shows it beside him.
   async function swing() {
-    console.log('Gull Rock, desktop: a dummy swinging in the block step');
+    console.log('Gull Rock, desktop: a dummy swinging blue, then red');
     const { page, ctx, errors, shot } = await open({ width: 1280, height: 720 }, false);
     const at = async (name, k) => {
       const ok = await page.evaluate(k => { const { sim } = __arena.tests, C = __arena.tests.course, e = C.nearest();
@@ -118,12 +120,16 @@ const parts = process.argv.slice(2), want = p => !parts.length || parts.includes
         return sim.until(() => k > 1 ? e.state === ES.ACTIVE && e.stateTime >= e.attack.hits[e.hitIndex].active * 0.6 : e.state === ES.WINDUP && t() >= k, 8) >= 0; }, k);
       await shot(name); return ok;
     };
-    // a step to the side of the dummy, so the view from behind the player shows it beside him; the block held
-    await page.evaluate(() => { const { sim } = __arena.tests; course.jump(course.steps().indexOf('block')); sim.step(2); const C = __arena.tests.course, e = C.nearest(); C.approach(e, 2.2);
-      const p = Game.player, a = Math.atan2(e.x - p.x, e.z - p.z) + 0.5; p.x = e.x - Math.sin(a) * 2.2; p.z = e.z - Math.cos(a) * 2.2; p.yaw = Math.atan2(e.x - p.x, e.z - p.z) - 0.35;
-      sim.hold('block'); sim.step(30); });
-    step(await at('swing-windup', 0.9), 'the nearest dummy winds up its arm');
-    step(await at('swing-strike', 2), 'and brings it down');
+    for (const [colour, id] of [['blue', 'counter'], ['red', 'jump']]) {
+      await page.evaluate(id => { const { sim } = __arena.tests, C = __arena.tests.course; sim.until(() => C.nearest().state === ES.IDLE && Game.player.isFree(), 4);
+        course.jump(course.steps().indexOf(id)); sim.step(2); const e = C.nearest(); C.approach(e, 2.2);
+        const o = Game.enemies.filter(q => q.training && q !== e), cx = o.reduce((v, q) => v + q.x, 0) / o.length, cz = o.reduce((v, q) => v + q.z, 0) / o.length;
+        const p = Game.player, a = Math.atan2(e.x - cx, e.z - cz) + Math.PI + 0.5; p.x = p.px = e.x - Math.sin(a) * 2.2; p.z = p.pz = e.z - Math.cos(a) * 2.2; p.yaw = Math.atan2(e.x - p.x, e.z - p.z) - 0.35;
+        Game.cam.yaw = Math.atan2(e.x - p.x, e.z - p.z) - 0.2; Game.updateCamera(0, true); }, id);   // the view on him (a dummy swings only from in view)
+      step(await at(`swing-${colour}-windup`, 0.7), `the nearest dummy winds up its ${colour} blow`);
+      step(await page.evaluate(c => signalSigns.live().some(x => x.sign === c), colour), `its ${colour} sign over its head`);
+      step(await at(`swing-${colour}-strike`, 2), 'and brings it down');
+    }
     step(!errors.length, `no page errors (${errors.join(' | ')})`);
     await ctx.close();
   }

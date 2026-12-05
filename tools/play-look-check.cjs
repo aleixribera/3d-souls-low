@@ -70,8 +70,8 @@ const check = (ok, what) => { console.log(`  ${ok ? 'ok' : 'FAIL'}: ${what}`); i
         check(f.allowed === 2 && f.seen > 0 && !f.bad.length, `${what}: ${f.seen} face(s), all the menus' own${f.bad.length ? ` (outside: ${f.bad.join(' | ')})` : ''}`);
         check(!f.small.length, `${what}: no word under 12 px on screen (the rule book's TYP-01)${f.small.length ? ` (${f.small.join(' | ')})` : ''}`); };
 
-      // 1. A lesson card (Gull Rock's block step), with the skip tab under the bars.
-      await page.evaluate(ph => { const { sim } = __arena.tests; course.jump(course.steps().indexOf(ph ? 'parry' : 'block')); sim.step(2); sim.seconds(0.6); }, phone);
+      // 1. A lesson card (Gull Rock's counter step), with the skip tab under the bars.
+      await page.evaluate(ph => { const { sim } = __arena.tests; course.jump(course.steps().indexOf('counter')); sim.step(2); sim.seconds(0.6); }, phone);
       await shot('card');
       check(await page.evaluate(() => $('lesson').classList.contains('show')), 'the card shows');
       await fontCheck('card and the HUD round it', ['#hud']);

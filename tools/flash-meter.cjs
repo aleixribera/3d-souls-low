@@ -19,7 +19,7 @@ const out = process.env.OUT ? path.resolve(process.env.OUT) : path.join(__dirnam
 const qualities = process.argv.slice(2).filter(a => !a.startsWith('--'));
 // --off=pulse,lights,sprites,rig: a source left out, to find which one washes the screen (tuning only)
 const off = ((process.argv.find(a => a.startsWith('--off=')) || '').slice(6)).split(',').filter(Boolean);
-const STEPS = ['counter', 'dodge', 'finisher'];
+const STEPS = ['counter', 'dodge', 'mixed'];   // (pass 422) the course's swinging steps
 
 (async () => {
   fs.mkdirSync(out, { recursive: true });
@@ -71,7 +71,7 @@ const STEPS = ['counter', 'dodge', 'finisher'];
         $('loading').classList.remove('show'); $('fade').classList.remove('show');
         sim.step(30);   // the course starts (tools/fresh-play.cjs)
         const result = {};
-        for (const id of course.steps()) {
+        for (const id of course.live()) {
           if (!STEPS.includes(id)) { __arena.tests.course.do(id); sim.until(() => course.state.step !== id || course.state.over, 4); continue; }
           sim.seconds(0.8); frames = []; best = null; n = 0;
           const ok = __arena.tests.course.do(id);

@@ -27,17 +27,17 @@ const LESSONS = {
     check: g => g.player.state === PS.ROLL },
   jump: { title: 'JUMP', keys: ['jump'], text: () => 'Jump over low rubble, or onto a foe.',
     check: g => g.player.state === PS.JUMP },
-  // Done on a swing, hit or miss: the first thing to know is how to strike at all.
-  light: { title: 'ATTACK', keys: ['light'], text: () => 'Swing your sword. Keep striking for a string of four.',
+  // Done on a swing, hit or miss: the first thing to know is how to strike at all (pass 422: freeflow's leap to the foe).
+  light: { title: 'ATTACK', keys: ['attack'], text: () => 'Push toward a foe and attack to leap to it.',
     check: g => g.player.state === PS.ATTACK && !!g.player.attack && /^light/.test(g.player.attack.id) },
   jumpAttack: { fight: true, title: 'JUMP ATTACK', keys: ['jump', 'light'], text: () => 'Jump at a foe, then strike in the air to come down on it.',
     on: (type, d, t, g) => type === 'strike' && lessonBy(d, g) && !!d.strike.air },
-  stance: { fight: true, title: 'BREAK ITS STANCE', keys: ['light'], text: () => 'Armoured foes shrug off light blows. Heavies and finishers bring them to their knees.',
+  stance: { fight: true, title: 'BREAK ITS STANCE', keys: ['stun'], text: () => 'Armoured foes shrug off blows. Stun them to open them up.',
     on: type => type === 'postureBreak' || type === 'executionEnd' },
   execute: { fight: true, title: 'EXECUTE', keys: ['light'], urgent: true, text: () => 'It kneels. Step close to its front and strike to finish it.',
     on: (type, d, t, g) => type === 'executionEnd' && d.player === g.player },
-  // The block key tapped as a red-glinting blow lands (one key: held it blocks, tapped it deflects).
-  parry: { fight: true, title: 'DEFLECT', keys: ['counter'], text: () => 'Tap, don\'t hold, just as a blow lands to turn it aside.',
+  // (pass 422, freeflow) the counter key tapped while a foe's blue sign shows: it turns the blow and strikes back.
+  parry: { fight: true, title: 'COUNTER', keys: ['counter'], text: () => 'When the blue sign shows, tap to counter.',
     on: (type, d, t, g) => type === 'parry' && lessonBy(d, g) },
   rest: { title: 'BONFIRE', keys: ['rest'], arrow: true,
     text: () => 'Rest to heal. You return here if you fall, and foes you beat stay down.',
@@ -49,7 +49,7 @@ const LESSONS = {
   // Done on one dash through a blow (a perfect dodge: the counter's slow beat follows). A swing that ends without one
   // says why: dashed too early (its invulnerability over before the blow), too late (hit without having dashed), or not
   // into it at all. Polled, so it works online too.
-  dodge: { fight: true, title: 'DASH INTO IT', keys: ['roll'], urgent: true, text: () => 'Dash into a blow just as it lands to pass through it.',
+  dodge: { fight: true, title: 'DODGE', keys: ['dodge'], urgent: true, text: () => 'Dodge through a red blow as it lands.',
     on: (type, d, t, g) => {
       if (type === 'strike' && d.target === g.player && !d.blocked && t.flags.swing) t.flags.swing.hit = t.flags.swing.rolled ? 'Too early: dash as it lands' : 'Too late: dash sooner';
       return type === 'dodge' && d.player === g.player && !d.projectile;
@@ -68,18 +68,18 @@ const LESSONS = {
   // The Finishing Blow (pass 100, js/finisher.js), taught on Gull Rock (pass 238; the stance and execution cards it had
   // taught were of the posture bar it replaced, never done). A counter is the blow struck in the opening a deflect or a
   // dash into a blow leaves; each that lands cracks the guard; the counter on a guard cracked through is the Finishing Blow.
-  counter: { fight: true, title: 'COUNTER', keys: ['light'], text: () => 'Strike straight after a deflect or a dash into a blow. Counters crack the guard.',
+  counter: { fight: true, title: 'CRACK ITS GUARD', keys: ['counter'], text: () => 'Each counter cracks its guard.',
     on: (type, d, t, g) => type === 'guardCrack' && d.by === g.player && d.cracks > 0 },
-  finisher: { fight: true, title: 'FINISHING BLOW', keys: ['light'], urgent: true, text: () => 'Its guard is cracked through. Counter once more to finish it.',
+  finisher: { fight: true, title: 'FINISHING BLOW', keys: ['counter'], urgent: true, text: () => 'Its guard is cracked through. Counter once more to finish it.',
     on: (type, d, t, g) => type === 'finisherStart' && d.player === g.player },
   // Level 1's giant: its hand closes on you (a hit's `seize`). Done on getting out of the grip, however it ends.
   grip: { title: 'BREAK FREE', keys: ['light', 'roll'], urgent: true, text: () => 'Strike or dash, again and again, to tear loose sooner.',
     on: (type, d, t, g) => type === 'seizeEnd' && d.body === g.player },
   // Level 2: the first raised shield.
-  shield: { fight: true, title: 'SHIELDS', keys: ['light'], text: () => 'A raised shield turns light blows. Heavy attacks batter its guard down, or go round it.',
+  shield: { fight: true, title: 'SHIELDS', keys: ['stun'], text: () => 'A raised shield turns blows. Stun it, or dash round to its back.',
     on: type => type === 'postureBreak' },
   // The first red glint (pass 408, freeflow's colours: red is what no counter turns; it was blue).
-  red: { fight: true, title: 'RED GLINT', keys: ['roll', 'jump'], urgent: true, text: () => 'Red cannot be countered. Dash through it, or jump a sweep.',
+  red: { fight: true, title: 'RED SIGN', keys: ['dodge', 'jump'], urgent: true, text: () => 'Red can\'t be countered. Dodge through it, or jump a sweep.',
     on: (type, d, t, g) => type === 'dodge' && d.player === g.player },
 };
 // When a level's lesson shows (`when`, exactly one of these):

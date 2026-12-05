@@ -977,6 +977,7 @@ function validateData({ visual = true } = {}) {
       ['crouch', 'lean', 'kneel'].includes(k) ? num(v) && Math.abs(v) <= 1.5 : Array.isArray(v) && v.length === 3 && v.every(x => num(x) && Math.abs(x) <= 4)),
       `Enemy "${d.id}": brokenPose is a key pose (bone: [x, y, z] rad; crouch, lean, kneel numbers).`);
     if ('rooted' in d) need(typeof d.rooted === 'boolean', `Enemy "${d.id}": rooted must be true or false.`);   // pass 50 (the Kindling Tree)
+    if ('signs' in d) need(d.signs === true && TRAINING_DEFS.includes(d), `Enemy "${d.id}": signs (a dummy showing the blue or red sign over its head, pass 422) is for training dummies, true or left out.`);
     if ('crackable' in d) need(d.crackable === true && TRAINING_DEFS.includes(d), `Enemy "${d.id}": crackable (a dummy whose guard counters crack, pass 313) is for training dummies, true or left out.`);
     if ('onlyFinisher' in d) need(d.onlyFinisher === true, `Enemy "${d.id}": onlyFinisher (only the Finishing Blow empties its bar) is true or left out.`);   // pass 279
     // PLAN S4 (the Pillager Captain's crew, js/enemy.js catchFire, flees, trampleKin; js/data/corvel-crew.js).
@@ -2068,10 +2069,21 @@ function validateStoryLevel(L, where, need, num) {
   // Level 0's course (pass 313, js/course.js): no boss and no fights, its dummies; the course is the level, won when done.
   if (L.course) need(L.course === true && !('boss' in St) && L.gated.length === 0 && (L.dispersed || []).some(d => d.behavior === 'sparring' && ENEMY_BY_ID[d.enemy] && ENEMY_BY_ID[d.enemy].crackable)
     && Array.isArray(COURSE_STEPS) && COURSE_STEPS.every(s => typeof s.id === 'string' && (!s.lesson || s.lesson in LESSONS) && (s.lesson || (s.title && s.keys && s.text)) && (s.on || s.check || (s.lesson && (LESSONS[s.lesson].on || LESSONS[s.lesson].check)))
-      && (!('hurt' in s) || (num(s.hurt) && s.hurt > 0 && s.hurt < 1)))
+      && (!('hurt' in s) || (num(s.hurt) && s.hurt > 0 && s.hurt < 1)) && (!('swings' in s) || ['blue', 'red', 'mixed'].includes(s.swings)) && (!('stub' in s) || s.stub === true) && (!('foe' in s) || s.foe === true))
     && (!St.helm || (typeof COURSE_SAIL === 'object' && COURSE_SAIL.title && COURSE_SAIL.keys && typeof COURSE_SAIL.text === 'function')),
-    `${tag}: a course level is true, has no boss and no zones, and at least one crackable straw dummy (behavior sparring); each step an id, a lesson or its own title, keys and text, a way to be done, a hurt share in (0, 1).`);
+    `${tag}: a course level is true, has no boss and no zones, and at least one crackable straw dummy (behavior sparring); each step an id, a lesson or its own title, keys and text, a way to be done, a hurt share in (0, 1), swings 'blue', 'red' or 'mixed', stub and foe true or left out.`);
   else need(St.boss in ENEMY_BY_ID && L.gated.some(g => g.enemies.some(m => m.enemy === St.boss)), `${tag}: boss must name an enemy that stands in one of its zones.`);
+  if (L.course && Array.isArray(COURSE_STEPS) && COURSE_STEPS.some(s => s.foe)) {   // (pass 422) a step's foe: the level's own, a real foe
+    const F = L.courseFoe;
+    need(!!F && F.enemy in ENEMY_BY_ID && !TRAINING_DEFS.includes(ENEMY_BY_ID[F.enemy]) && num(F.x) && num(F.z) && num(F.yaw) && Number.isFinite(T.floorY(F.x, F.z, 40)),
+      `${tag}: a course step with a foe needs the level's courseFoe { enemy (a foe, not a dummy), x, z (on its floor), yaw }.`);
+  }
+  if (L.course && Array.isArray(COURSE_STEPS)) {   // (pass 422) each colour a step swings, every dummy of the course has a blow of it
+    const wants = c => COURSE_STEPS.some(s => s.swings === c || s.swings === 'mixed');
+    for (const d of new Set((L.dispersed || []).filter(d => d.behavior === 'sparring').map(d => ENEMY_BY_ID[d.enemy]).filter(Boolean)))
+      need((!wants('blue') || d.attacks.some(a => canParryAttack(a))) && (!wants('red') || d.attacks.some(a => !canParryAttack(a))),
+        `${tag}: the course's steps swing blue and red blows; dummy "${d.id}" needs an attack of each colour they swing.`);
+  }
   need(St.par && num(St.par.time) && St.par.time > 0 && num(St.par.damage) && St.par.damage > 0, `${tag}: par needs time (s) and damage, both above 0.`);
   // A zone's `why` (pass 234): one line on why its foes stand where they do, drawn on the island's sketch map.
   for (const g of L.gated) need(!('why' in g) || (typeof g.why === 'string' && g.why.trim().length > 0 && g.why.length <= 90), `${tag} zone "${g.id}": why is one line of at most 90 characters.`);

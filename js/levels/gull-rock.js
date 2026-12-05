@@ -13,8 +13,16 @@
 // step says (`restTime` keeps it still otherwise), its guard cracked by counters (`crackable`) for the Finishing Blow.
 // Its figure (pass 315): MODEL_DEFS.strawDummy (js/data/models-enemies.js), a post, a bound straw body, a sack head and a
 // wooden practice arm, the arm what swings; the hit box is the sparring dummy's.
-const STRAW_DUMMY = { ...SPARRING_DUMMY, id: 'strawDummy', name: 'Straw Dummy', model: 'strawDummy', hp: 400, restTime: 9999, crackable: true,
-  color: 0x8a6438, visual: { skin: 0xc8a466, roughness: 0.95 } };
+// (pass 422, freeflow's tutorial, docs/combat-freeflow.md) two blows, one of each colour, and the sign over its head
+// (`signs`, js/signal-signs.js) as a crowd foe shows it: the blue swing a counter turns, the red sweep along the ground
+// that only a dash through it or a jump clears (`ground`: anyone in the air is clear). js/course.js picks which it swings.
+const STRAW_DUMMY = { ...SPARRING_DUMMY, id: 'strawDummy', name: 'Straw Dummy', model: 'strawDummy', hp: 400, restTime: 9999, crackable: true, signs: true,
+  color: 0x8a6438, visual: { skin: 0xc8a466, roughness: 0.95 },
+  attacks: [
+    { ...SPARRING_DUMMY.attacks[0], signal: 'blue' },
+    { id: 'strawSweep', signal: 'red', name: 'Low Sweep', anim: 'sweep', noParry: true, hits: [{ startup: 1.3, active: 0.18 }], recovery: 0.9,
+      damage: 8, poise: 10, knock: 2, lunge: 0, range: 3, box: { w: 2.6, h: 0.8, d: 2.4, fwd: 1.2, y: 0.4, ground: true } },
+  ] };
 TRAINING_DEFS.push(STRAW_DUMMY); ENEMY_BY_ID[STRAW_DUMMY.id] = STRAW_DUMMY;
 
 const GULL_ROCK = (() => {
@@ -86,6 +94,9 @@ const GULL_ROCK = (() => {
     bonfires: [],
     gated: [],
     dispersed: DUMMIES.map(([x, z]) => ({ behavior: 'sparring', enemy: STRAW_DUMMY.id, x, z, yaw: face(x, z, START) })),
+    // (pass 422) the course's last step: a dock thug off Corvel's looters, ashore at the jetty's foot, the first real foe
+    // (js/data/corvel-kinds.js, the crowd foe Corvel meets the player with), for the combo's takedown
+    courseFoe: { enemy: 'cvThug', x: 14.6, z: -2.2, yaw: face(14.6, -2.2, DUMMIES[0]) },
     // The sea round the rock (js/sea-dress.js); Corvel burning on the eastern horizon, the Captain's ship off it.
     harbour: {
       sea: { y: -1.6, shallow: 0x52c8dc, mid: 0x2a92d4, deep: 0x1a5cae, foam: 0xffffff, mark: 0xd8f2ff, marks: 0.35, centre: [20, 0], size: 1400, fade: [120, 520] },

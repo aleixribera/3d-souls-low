@@ -36,56 +36,81 @@
   const nearest = () => dummies().sort((a, b) => Math.hypot(a.x - P().x, a.z - P().z) - Math.hypot(b.x - P().x, b.z - P().z))[0];
   // Walk up to `d` m short of a dummy, facing it.
   function approach(e, d = 1.7) {
-    sim.until(() => P().isFree() && !P().comboFrom, 3);   // a blow before it over (a heavy pressed in a light's recovery is the string's finisher)
+    sim.until(() => P().isFree() && !P().comboFrom, 3);   // a blow before it over
     const p = P(), dx = p.x - e.x, dz = p.z - e.z, l = Math.hypot(dx, dz) || 1;
     sim.walkTo(e.x + dx / l * d, e.z + dz / l * d, 0.25, 8);
     p.yaw = Math.atan2(e.x - p.x, e.z - p.z); sim.step(2);
+    // the camera behind him, as a player turns it to see the dummy (it swings only from in view, CONFIG.course.view)
+    if (Math.abs(Game.screenAngle(e)) > CONFIG.course.view * 0.8) { sim.keyMoves(() => { sim.press('recenter'); }); sim.until(() => Math.abs(Game.screenAngle(e)) < CONFIG.course.view * 0.8, 2); }
   }
   // s left of a dummy's wind-up (Infinity when it is not winding up)
   const left = e => e.state === ES.WINDUP && e.attack ? e.attack.hits[e.hitIndex].startup - e.stateTime : Infinity;
-  // Wait for the dummy's next blow and tap block as it lands (inside CONFIG.parry's window).
-  function deflect(e) {
-    const P0 = CONFIG.parry, w = Math.min(P0.lead, P0.arm) * 0.5;
-    if (sim.until(() => left(e) <= w, 8) < 0) return false;
-    sim.press('block'); sim.step(1);
-    return sim.until(() => e.state !== ES.WINDUP && e.state !== ES.ACTIVE, 2) >= 0;
+  const red = e => !canParryHit(e.attack, e.hitIndex);
+  // The next blow a dummy winds up at the player: true once one is coming, `s` s or less before it lands.
+  const coming = (e, s) => sim.until(() => left(e) <= s, 8) >= 0;
+  // Answer one blow as a player would: blue, the counter tapped while its sign shows; red, a dash across it as it lands,
+  // or a jump over it. Then wait for it to end.
+  function answer(e, how) {
+    if (!coming(e, 0.6)) return false;
+    const r = red(e), act = how || (r ? 'dodge' : 'counter');
+    if (act === 'counter') { sim.press('counter'); }
+    else {
+      if (!coming(e, act === 'jump' ? 0.12 : 0.05)) return false;
+      if (act === 'dodge') sim.move(-Math.cos(P().yaw), Math.sin(P().yaw));
+      sim.press(act);
+    }
+    sim.step(3); sim.move(null);
+    return sim.until(() => e.state !== ES.WINDUP && e.state !== ES.ACTIVE, 3) >= 0;
   }
   const steps = (id, s) => sim.until(() => at() !== id || course.state.done, s) >= 0;
+  const here = id => at() === id && !course.state.done;
   const DO = {
-    move: () => { sim.move(1, 0.1); steps('move', 4); sim.move(null); },
-    light: () => { approach(nearest()); for (let i = 0; i < 8 && at() === 'light' && !course.state.done; i++) { sim.press('light'); sim.seconds(1.1); } },
-    roll: () => { sim.move(0, 1); sim.press('roll'); sim.step(4); sim.move(null); steps('roll', 1); },
-    jump: () => { sim.press('jump'); steps('jump', 1.5); },
-    dashAttack: () => {   // from a few metres off, dash at the dummy and strike as the dash carries you in
-      const e = nearest();
-      for (let i = 0; i < 8 && at() === 'dashAttack' && !course.state.done; i++) {
-        approach(e, 3.2); sim.until(() => P().isFree(), 2);
-        sim.move(e.x - P().x, e.z - P().z); sim.press('roll'); sim.step(2); sim.press('light');
-        sim.until(() => P().isFree(), 2); sim.move(null); sim.seconds(0.3);
+    // a walk, then a tap of the right key alone: a sidestep
+    move: () => {
+      sim.move(1, 0.1); sim.seconds(2.5); sim.move(null);
+      sim.keyMoves(() => { for (let i = 0; i < 3 && here('move'); i++) { input.down(ACTIONS.right[0]); sim.step(8); input.up(ACTIONS.right[0]); sim.step(20); } });
+      steps('move', 1);
+    },
+    // pushed toward each dummy in turn, one attack each: the leap carries the player to it
+    attack: () => {
+      const struck = new Set(), note = d => { if (d.attacker === P() && d.target && d.target.training) struck.add(d.target); }, H = events.handlers;
+      events.on('strike', note);
+      try {
+        for (let i = 0; i < 6 && here('attack'); i++) {
+          const e = dummies().filter(e => !struck.has(e)).sort((a, b) => Math.hypot(a.x - P().x, a.z - P().z) - Math.hypot(b.x - P().x, b.z - P().z))[0] || nearest();
+          sim.until(() => P().isFree(), 3);
+          // out of the leap's reach, or a dummy already struck still at the elbow (a push picks the nearer of two that
+          // lie the same way): a few steps toward the next first, as a player would
+          if (Math.hypot(e.x - P().x, e.z - P().z) > CONFIG.player.zip.range - 1 || dummies().some(o => o !== e && Math.hypot(o.x - P().x, o.z - P().z) < 2.5)) approach(e, 4);
+          sim.move(e.x - P().x, e.z - P().z); sim.press('attack'); sim.step(4); sim.move(null);
+          sim.until(() => P().isFree(), 3);
+        }
+      } finally { H.strike = H.strike.filter(f => f !== note); }
+      steps('attack', 1.5);
+    },
+    counter: () => { const e = nearest(); approach(e); for (let i = 0; i < 4 && here('counter'); i++) answer(e, 'counter'); steps('counter', 1.5); },
+    dodge: () => { const e = nearest(); approach(e); for (let i = 0; i < 4 && here('dodge'); i++) { answer(e, 'dodge'); approach(e); } steps('dodge', 1.5); },
+    jump: () => { const e = nearest(); approach(e); for (let i = 0; i < 4 && here('jump'); i++) { answer(e, 'jump'); sim.until(() => P().isFree(), 2); } steps('jump', 1.5); },
+    mixed: () => { const e = nearest(); approach(e); for (let i = 0; i < 4 * COURSE_DRILL && here('mixed'); i++) { answer(e); approach(e); } steps('mixed', 1.5); },
+    // the dock thug: blows on him (a counter on his blue, a dodge from his red) until the combo is full, then the stun key
+    takedown: () => {
+      const foe = () => Game.enemies.find(e => !e.training && e.alive());
+      for (let i = 0; i < 120 && here('takedown'); i++) {
+        const e = foe(); if (!e) break;
+        const to = () => sim.move(e.x - P().x, e.z - P().z);
+        if (e.state === ES.WINDUP && e.attack && left(e) < 0.35) {
+          if (red(e)) { if (!coming(e, 0.05)) continue; sim.move(-Math.cos(P().yaw), Math.sin(P().yaw)); sim.press('dodge'); }
+          else sim.press('counter');
+          sim.step(3); sim.move(null); sim.until(() => P().isFree(), 1.5); continue;
+        }
+        to(); sim.press(P().takedownReady() ? 'stun' : 'attack'); sim.step(3); sim.move(null);
+        sim.until(() => P().isFree() || e.state === ES.WINDUP, 1.5);
       }
-      steps('dashAttack', 1.5);
+      steps('takedown', 3);
     },
-    parry: () => { const e = nearest(); approach(e); for (let i = 0; i < 4 && at() === 'parry' && !course.state.done; i++) deflect(e); },
-    counter: () => {
-      const e = nearest(); approach(e);
-      for (let i = 0; i < 4 && at() === 'counter' && !course.state.done; i++) { if (deflect(e)) { sim.press('light'); steps('counter', 1.5); } }
-    },
-    dodge: () => {
-      const e = nearest(); approach(e);
-      for (let i = 0; i < 4 && at() === 'dodge' && !course.state.done; i++) {
-        if (sim.until(() => left(e) <= 0.05, 8) < 0) break;
-        sim.move(-Math.cos(P().yaw), Math.sin(P().yaw)); sim.press('roll'); sim.step(3); sim.move(null);
-        steps('dodge', 1.5); approach(e);
-      }
-    },
-    finisher: () => {
-      const e = nearest(); approach(e);
-      for (let i = 0; i < 2 * CONFIG.finisher.cracks + 4 && at() === 'finisher' && !course.state.done; i++) {
-        if (deflect(e)) { sim.press('light'); steps('finisher', 1.4); }
-        approach(e);
-      }
-    },
+    rally: () => { const e = nearest(); approach(e); for (let i = 0; i < 4 && here('rally'); i++) { sim.press('attack'); sim.seconds(0.6); } steps('rally', 1.5); },
   };
+  const lastLive = () => course.steps().indexOf(course.live().at(-1));
   // The driver as tools/gull-rock-play.cjs uses it: does the step on screen, true once it is done.
   A.tests.course = { do: id => { DO[id](); return course.state.done || at() !== id; }, approach, nearest };
 
@@ -95,25 +120,24 @@
     const ids = Game.enemies.map(e => e.def.id);
     expect.ok(ids.length === 3 && ids.every(i => i === 'strawDummy') && Game.enemies.every(e => e.training), `only the yard's dummies (${ids})`);
     expect.ok(Game.zones.length === 0 && L().rooms.filter(r => !r.unseen).length === 1 && !L().lessons, 'one place, no fights, no lesson cards but the course');
-    expect.ok(course.steps().join() === 'move,light,roll,dashAttack,jump,parry,counter,dodge,finisher', `the course, in order (${course.steps()})`);
+    expect.ok(course.steps().join() === 'move,attack,counter,dodge,jump,mixed,rally,takedown', `the course, in order (${course.steps()})`);
     sim.until(() => !storyCutscene.active, 10); Game.loading = 0; sim.step(2); Game.render(1, CONFIG.step);
     expect.ok(at() === 'move' && $('lesson').classList.contains('show') && $('lessonTitle').textContent === 'MOVE', `MOVE first, on the card (${at()})`);
   }));
 
   // One test per step: left undone it stays; a wrong move does not do it; its own move does, and the next step follows.
   const WRONG = {   // a move near it that is not it
-    light: () => { sim.press('roll'); sim.seconds(1); },
-    parry: () => { const e = nearest(); approach(e); sim.until(() => left(e) === Infinity, 4); sim.press('block'); sim.seconds(0.4); },   // (pass 408) a counter tapped with no blow coming turns nothing
-    counter: () => { approach(nearest()); sim.press('light'); sim.seconds(1.2); },   // a plain blow is no counter
-    dodge: () => { approach(nearest()); sim.press('roll'); sim.seconds(1); },   // a dash in the open is not into a blow
-    finisher: () => { approach(nearest()); sim.press('light'); sim.seconds(1.2); },
-    dashAttack: () => { approach(nearest()); sim.press('light'); sim.seconds(1.2); },   // a plain blow is no dash attack
+    attack: () => { sim.press('dodge'); sim.seconds(1); },   // a dash strikes nothing
+    counter: () => { const e = nearest(); approach(e); sim.until(() => left(e) === Infinity, 4); sim.press('counter'); sim.seconds(0.4); },   // a counter tapped with no blow coming turns nothing
+    dodge: () => { const e = nearest(); approach(e); sim.press('counter'); answer(e, 'counter'); },   // red: a counter turns nothing
+    jump: () => { const e = nearest(); approach(e); answer(e, 'dodge'); approach(e); },   // dashed through, not jumped
+    rally: () => { sim.press('dodge'); sim.seconds(1); },
   };
-  for (const [i, id] of ['move', 'light', 'roll', 'dashAttack', 'jump', 'parry', 'counter', 'dodge', 'finisher'].entries()) {
-    const doableAt = k => { const S = COURSE_STEPS[k]; return doable(S.keys || LESSONS[S.lesson].keys); };
+  for (const [i, id] of COURSE_STEPS.map(S => S.id).entries()) {
+    const doableAt = k => { const S = COURSE_STEPS[k]; return !S.stub && doable(S.keys || LESSONS[S.lesson].keys); };
     test(`Gull Rock course: ${id} waits for its move and is done by doing it`, () => aside(() => {
       start();
-      if (!doableAt(i)) { course.jump(i); sim.step(2); expect.ok(at() !== id, `a retired move: passed over (${at()})`); return; }
+      if (!doableAt(i)) { course.jump(i); sim.step(2); expect.ok(at() !== id, `a retired or stub step: passed over (${at()})`); return; }
       if (i) { course.jump(i); sim.step(2); }
       expect.ok(at() === id, `on ${id} (${at()})`);
       sim.seconds(4);
@@ -132,8 +156,8 @@
 
   test('Gull Rock: the course done, the boat\'s scene; her helm charts Corvel and the boat sails there', () => aside(() => {
     start();
-    course.jump(course.steps().length - 1); sim.step(2);
-    DO[course.steps().at(-1)]();
+    course.jump(lastLive()); sim.step(2);
+    DO[course.steps()[lastLive()]]();
     expect.ok(sim.until(() => storyCutscene.active, CONFIG.course.done + R.resultDelay + 1) >= 0 && storyCutscene.id === 'gr-boat', 'the course done: the scene of your boat plays');
     expect.ok(course.state.over, 'and the course is over');
     // (pass 392, fresh-play) the course ends locked on a dummy: the scene lets it go, and play resumes facing her helm
@@ -161,22 +185,43 @@
 
   test('Gull Rock: Continue on a save after the course: it stays done, the helm open, its card', () => aside(() => {
     start();
-    course.jump(course.steps().length - 1); sim.step(2); DO[course.steps().at(-1)]();
+    course.jump(lastLive()); sim.step(2); DO[course.steps()[lastLive()]]();
     sim.until(() => storyCutscene.active, CONFIG.course.done + R.resultDelay + 1); sim.until(() => !storyCutscene.active, 12); sim.step(2);
     expect.ok(storyRun.run.resultSeen && storyRun.data && storyRun.data.done, 'the course done and saved');
-    storyRun.resume(); sim.until(() => !storyCutscene.active, 6); Game.loading = 0; sim.step(3); Game.render(1, CONFIG.step);
+    storyRun.resume(); sim.until(() => !storyCutscene.active, 6); Game.worldWaiting = false; Game.loading = 0; sim.step(3); Game.render(1, CONFIG.step);   // the veil lifts on the real clock (start)
     expect.ok(Game.level.id === 'gull-rock' && storyRun.run.resultSeen, 'back at the yard, the way on open');
-    expect.ok(course.state.over && $('lessonTitle').textContent === COURSE_SAIL.title, `the course stays done, only the way to her helm shown (${JSON.stringify(course.state)})`);
+    expect.ok(course.state.over && $('lessonTitle').textContent === COURSE_SAIL.title, `the course stays done, only the way to her helm shown (${JSON.stringify(course.state)} ${$('lessonTitle').textContent})`);
   }));
 
   test('Gull Rock: a death keeps the course\'s step; a new game starts it over', () => aside(() => {
     start();
-    course.jump(course.steps().indexOf('parry')); sim.step(2);
+    course.jump(course.steps().indexOf('counter')); sim.step(2);
     P().hp = 0; P().die(); Game.onPlayerDeath();
     sim.until(() => P().alive() && Game.mode === 'play', 12); sim.step(2);
-    expect.ok(at() === 'parry', `back on the same step (${at()})`);
+    expect.ok(at() === 'counter', `back on the same step (${at()})`);
     start();
     expect.ok(at() === 'move', `a new game starts at MOVE (${at()})`);
+  }));
+
+  // (pass 422 review) the takedown's dock thug: no plain blow downs him before the combo is full, and once the course is
+  // done a death in the yard brings him back no more
+  test('Gull Rock: the takedown\'s thug falls only to the takedown, and stays gone after the course', () => aside(() => {
+    start();
+    course.jump(course.steps().indexOf('takedown')); sim.step(2);
+    const thug = () => Game.enemies.find(e => !e.training && e.alive());
+    const e = thug();
+    expect.ok(!!e, 'a real foe in the yard for the takedown');
+    e.loseHp(e.def.hp * 3); if (e.hp <= 0) e.die(); sim.step(2);   // as a blow that empties a bar (Enemy.takeHit)
+    expect.ok(e.alive() && e.hp > 0, `a blow bigger than his bar leaves him standing (${e.hp})`);
+    P().hp = 0; P().die(); Game.onPlayerDeath();
+    sim.until(() => P().alive() && Game.mode === 'play', 12); Game.worldWaiting = false; Game.loading = 0; sim.step(2);
+    expect.ok(at() === 'takedown' && !!thug() && thug() !== e, `a death on the step: back on it, a new thug to take down (${at()})`);
+    DO.takedown();
+    expect.ok(sim.until(() => course.state.over, CONFIG.course.done + 2) >= 0, 'the takedown ends the course');
+    sim.until(() => storyCutscene.active, R.resultDelay + 2); sim.until(() => !storyCutscene.active, 12); sim.step(2);
+    P().hp = 0; P().die(); Game.onPlayerDeath();
+    sim.until(() => P().alive() && Game.mode === 'play', 12); sim.step(2);
+    expect.ok(course.state.over && !thug(), `back in the yard: the course stays done, no thug (${thug() && thug().def.id})`);
   }));
 
   test('Gull Rock: the skip, on screen and in pause, goes straight to Corvel', () => aside(() => {

@@ -7,6 +7,7 @@
 // the wind-up's first frame until its strike is out; the same colour glows on its weapon (js/rig.js setWarning). A
 // boss shows none over its head: its weapon's glow is its only sign (Aleix: "keep the bosses weapon glows as the only
 // signals"). The colour is the attack's `signal` and the hit's (canParryHit), never worked out here.
+// A training dummy shows none unless its def opts in (`signs`: Gull Rock's straw dummies, which teach the colours).
 // A fixed pool of sprites (rule 9: nothing allocated per frame); the sign swells as the blow nears, steady under
 // reduced motion, and never flashes.
 const signalSigns = (() => {
@@ -36,7 +37,7 @@ const signalSigns = (() => {
   }
   // The colour a foe shows now, or null: 'blue' or 'red' while it winds up a blow or the blow is out.
   function signOf(e) {
-    if (!e.alive() || e.npc || e.training || e.isBoss() || !e.attack || e.asleep) return null;
+    if (!e.alive() || e.npc || e.training && !e.def.signs || e.isBoss() || !e.attack || e.asleep) return null;
     if (e.state !== ES.WINDUP && !(e.state === ES.ACTIVE && e.stateTime < S.hold)) return null;
     return canParryHit(e.attack, e.hitIndex) ? 'blue' : 'red';
   }
@@ -46,7 +47,7 @@ const signalSigns = (() => {
     for (const e of game.enemies || []) {
       const sign = used < pool.length ? signOf(e) : null;
       if (!sign) continue;
-      const s = pool[used++], q = e.rig ? e.rig.root.position : e;
+      const s = pool[used++], q = e.rig && e.rig.root.parent === scene ? e.rig.root.position : e;   // (pass 422) a figure nested in a group (a straw dummy's): its body's own place
       const h = e.attack.hits[e.hitIndex], k = e.state === ES.WINDUP ? clamp(e.stateTime / Math.max(0.05, h.startup), 0, 1) : 1;
       const size = S.size * (reducedMotion() ? 1 : 1 + S.grow * k);
       s.material.color.copy(sign === 'blue' ? BLUE : RED);
