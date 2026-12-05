@@ -13,7 +13,7 @@ const engine = new Set(['config.js', 'net-protocol.js', 'helpers.js', 'terrain.j
 Object.assign(V, { console, performance, THREE: { Vector3: class { constructor() { this.x = this.y = this.z = 0; } } }, THREE_ADDONS: {}, Rig: class { dispose() {} },
   location: { hash: '' }, window: { addEventListener() {} }, projectiles: { fire() {} }, bindLabel: () => '' });
 const before = new Set();
-const pages = fs.readdirSync(path.join(root, 'docs', 'bosses')).filter(f => f.endsWith('.md') && f !== 'system.md');
+const pages = fs.readdirSync(path.join(root, 'docs', 'bosses')).filter(f => f.endsWith('.md') && !['system.md', 'figure-method.md'].includes(f));   // (pass 442) the system and the figure method are no boss's page
 assert.ok(pages.length >= 2, 'the Pillager Captain and a second boss have pages');
 const byFile = {};
 for (const f of files.filter(f => engine.has(f) || f.startsWith('data/') || f.startsWith('levels/'))) {

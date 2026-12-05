@@ -90,7 +90,7 @@ function bossAttacks(def) {
 // The bosses through the system: those with a one-page design in docs/bosses/ (its `Data:` file's key poses).
 function systemBosses(G) {
   const dir = path.join(root, 'docs', 'bosses'), ids = [];
-  for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.md') && f !== 'system.md')) {
+  for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.md') && !['system.md', 'figure-method.md'].includes(f))) {
     const m = fs.readFileSync(path.join(dir, f), 'utf8').match(/Data:\s+`(js\/data\/[\w\/.-]+\.js)`/);
     if (!m || !(G.byFile[m[1]] || []).length) throw new Error(`docs/bosses/${f} names no data file of key poses`);
     const own = new Set(G.byFile[m[1]]);   // the bosses whose attacks use the poses that file adds
