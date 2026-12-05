@@ -26,6 +26,12 @@ keyboard alone, mouse and pad all working.
 
 ## Every level
 
+0. **"Enemies from the Hook level are animated wrong, their bodies spin."** The same spin as Mosshorn's mushroom and
+   crab, so likely one shared cause (the new islands' foes and the animation path they share). Fixed at the cause:
+   every foe on every built island walks, winds up and strikes with keyed moves. Check: a frame strip of each foe
+   kind on each island idling, walking and through each attack; no body turns except where a move says so.
+
+
 5. **"Improve the detection areas for all enemies everywhere on all levels, and the group behaviours and spawns."**
    Foes notice the player as people would (sight and sound, a group alerting itself), groups fight as groups (as in
    Shadow of War: they surround, take turns, call others), and spawns sit where the place explains them, never
