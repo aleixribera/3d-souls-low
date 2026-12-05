@@ -24,7 +24,7 @@ const groundHeat = (() => {
   const inSpring = (L, x, z) => springs(L).some(P => inPoly(P, x, z));
   const unaware = e => e.in('unaware') || e.state === ES.DORMANT;
   const emit = (stage, v) => { if (typeof events !== 'undefined') events.emit('heat', { stage, x: v.x, y: v.y, z: v.z, r: v.r, no: v.no }); };
-  const floorAt = (x, y, z) => { const f = typeof world !== 'undefined' && world.floorY ? world.floorY(x, z, y + 1) : y; return Number.isFinite(f) ? f : y; };
+  const floorAt = (x, y, z) => { const f = typeof world !== 'undefined' && world && world.floorY ? world.floorY(x, z, y + 1) : y; return Number.isFinite(f) ? f : y; };
   function reset() { on = null; vents.length = 0; patches.length = 0; bodies.clear(); lit.clear(); }
   function vent(x, y, z, r, shake) {
     const C = CONFIG.heat, v = { x, y, z, r, shake: shake ?? C.shake, no: ++no };

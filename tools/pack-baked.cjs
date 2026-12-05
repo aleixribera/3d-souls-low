@@ -25,6 +25,7 @@ const FILES = {
   'wreckthrone-foes': { sources: ['wt_deckhand', 'wt_topman', 'wt_elder', 'wt_surgeon'] },   // (pass 436) the Wreck Throne's own foes (tools/blender/hookrock_kit.py)
   'frostgate-foes': { sources: ['fg_marine', 'fg_drummer', 'fg_skater', 'fg_drummajor'] },   // (pass 431) Frostgate's own foes (tools/blender/frostgate_kit.py)
   'confettikey-foes': { sources: ['ck_reveller', 'ck_tumbler', 'ck_stilt', 'ck_giant'] },   // (pass 440) Confetti Key's own foes (tools/blender/confettikey_kit.py)
+  'emberisle-foes': { sources: ['ei_walker', 'ei_sprite', 'ei_bearer', 'ei_keeper'] },   // (pass 437) Ember Isle's own foes (tools/blender/hookrock_kit.py)
   'mosshorn-foes': { sources: ['mh_crew', 'mh_barrelback', 'mh_capman', 'mh_yearling'] },   // (pass 396) Mosshorn's own foes (on tools/blender/hookrock_kit.py)
   'corvel-kinds': { sources: ['cv_thug', 'cv_hauler'] },   // (pass 413) Corvel's foes for freeflow: the Dock Thug (crowd) and the Anchor Hauler (the door Brute's replacement)
   'young-pirate': { sources: ['young_pirate'] },   // the player, the young pirate (pass 246, PLAN S4: the world card's figure)

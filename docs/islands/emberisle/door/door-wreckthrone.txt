@@ -1,0 +1,7 @@
+ok: wreckthrone has the door wt-to-corvel to "emberisle"
+at the load: scene false, test clock true; scenes played ei-opening
+ok: walking into the door loads emberisle in the Story (level emberisle, story true)
+ok: a real run, not a draft: the Story's save is at emberisle
+save: "emberisle"; opening scene: false
+ok: the next island's opening scene plays (ei-opening: at the load false, now false)
+ok: console clean (0)

@@ -31,8 +31,11 @@ The other islands' ideas don't touch it:
 - **Not Gust Strait's wind** (pass 432: gusts move every body, foes thrown into the canals): the wind moves bodies
   across the place; here the place stays put and burns where a body stays put. Nothing is thrown by the island; the
   fight is about where you stop, not where you are pushed.
-- **Frostgate (431), Aurel (433), the Wreck Throne (436)** are being built beside this one; their plans were not on
-  main when this was written. The reader at the end checks them side by side with this one if they have landed.
+- **Not Frostgate's drill** (pass 431: ranks march and strike on a drummer's count): the drill times the foes; here
+  nothing about the foes is timed by the island, the ground times you.
+- **Not the Wreck Throne's rising crew** (pass 436: nothing stays down unless finished): that island keeps foes
+  coming back; this one keeps you moving. Its threat is the bodies; this one's is the floor.
+- **Aurel (433)** was being built beside this one; its plan was not on main when this was written.
 
 **Built around its boss.** The Kindling Tree never walks: it reaches you through the floor (its `burrow`, the roots
 running under you). The whole island is that reach grown out from the crater: its people learned to walk on it, and
@@ -88,7 +91,7 @@ specials, growing toward the boss; numbers picked by testing and written below.
 1. The black-sand beach (south): the landing, a first small crowd, steaming surf.
 2. The hot springs (south-east): pools in the rock, the first place to see the springs as safe ground.
 3. The coal walk (east): the village lane, a long strip of embers the walkers stride and you go round.
-4. The village square (north-east): huts on stilts round a fire pit; the first Coal Bearer.
+4. The village square (north-east): stone huts up the slope above it, barrels by the spring; the first Coal Bearers.
 5. The fern terraces (north): switchbacks up through giant ferns, sprites darting between the fronds.
 6. The Firekeeper's pool (north-west): her shrine round the great spring; the miniboss, then a lantern.
 7. The lava field (west): a basalt causeway over black cooling lava, sprites and walkers on it.
@@ -97,8 +100,40 @@ specials, growing toward the boss; numbers picked by testing and written below.
 
 ## Fight spots
 
-(filled by the block-out)
+Who fights where is `js/levels/emberisle-foes.js` (counts there, picked by playing the walk; none here). Each place's
+idea, in the order you walk:
+
+| Spot | Who | What it asks |
+|---|---|---|
+| beach | a small walker crowd | learn the ring: the first time the ground lights under you |
+| springs | walkers and the first sprites | the two springs: ground worth holding, the sprites pull you off it |
+| coalwalk | a walker crowd and a Bearer | a long lane; his spills eat it, you go round |
+| village | the biggest crowd yet, two Bearers, a sprite | a small spring by the huts, the square burning round it |
+| ferns-1 | sprites first, then walkers | the terrace grown over; sprites darting, their dives lighting the ground |
+| ferns-2 | walkers, a Bearer, sprites | the second terrace, everything at once on a smaller floor |
+| pool | the Firekeeper and a few walkers | the great spring at the middle: lead her into it |
+| lava | the most sprites, walkers, a Bearer | the causeway, narrow, fire on both sides |
+| ash | the biggest fight, two Bearers | the last climb; a small spring by the rim, a lantern after |
+| caldera | the Kindling Tree | the widest arena; its roots come through the floor you stand on |
+
+**Call:** the springs sit where a fight needs an answer (the springs place, the village, the pool, the ash stair) and
+nowhere else; the beach, the coal walk, the terraces and the lava field have none, so standing ground there is earned
+by moving. Override: a fresh-play that dies again and again in one of those places with nowhere to breathe.
+
+**Call:** the door. The Wreck Throne (tier 4, pass 436) said its end sails home until a later island takes it; Ember
+Isle takes it (`wt-to-corvel` now sails here), and its own rim door sails on to Confetti Key
+(pass 440 took it). Override: the Story's order changes, or a tier 4 island lands that belongs between them.
 
 ## Log
 
 - **Pass 437, the plan** (this file).
+- **Pass 437, the block-out:** the cone as nine wedges of rock stepping up a spiral, nine places and the caldera,
+  trails with a ramp between each, springs as turquoise pools (`heat.springs`). The rule built as an engine module
+  (`js/ground-heat.js`, drawn by `js/ground-heat-view.js`), run alone in `Game.update` and with friends in the
+  lobby's simulation (the server lights the vents, each browser burns its own player). Stone huts on the slope above
+  the coal walk and the village, palms on the black sand, the terraces grassed over, basalt boulders on the lava and
+  ash. Walked shore to the tree's fall (`tools/island-walk.cjs`), frames in `docs/islands/emberisle/blockout/`.
+- **Pass 437, the foes:** four Blender figures (`tools/blender/ei_*.py`, `js/baked/emberisle-foes.js`), worn by
+  `js/data/emberisle-models.js` with the island's own blows (the Sprite runs on the Temple Dog's frame and keeps its
+  snap and pounce). Tests: `tests/emberisle-blockout.cjs`, `tests/emberisle-foe-figures.cjs`, `tests/emberisle-heat.cjs`.
+- **Pass 437, the door:** the Wreck Throne's end sails here (Call above).

@@ -208,7 +208,7 @@ const WRECKTHRONE = (() => {
       par: { time: 1300, damage: 450 },
       twoCheckpoints: true,
       tries: [3, 6],
-      doors: [{ id: 'wt-to-corvel', x: THRONE.c[0], z: THRONE.c[1] + 15.5, yaw: 0, to: 'corvel', trigger: [THRONE.c[0] - 1.6, THRONE.c[0] + 1.6, THRONE.c[1] + 14.5, THRONE.c[1] + 16.5] }],
+      doors: [{ id: 'wt-to-corvel', x: THRONE.c[0], z: THRONE.c[1] + 15.5, yaw: 0, to: 'emberisle', trigger: [THRONE.c[0] - 1.6, THRONE.c[0] + 1.6, THRONE.c[1] + 14.5, THRONE.c[1] + 16.5] }],
       cutscenes: [
         // The opening: from your shoulder over the graveyard's surf, then up the stack to the throne and the star's glow.
         { id: 'wt-opening', at: 'start', then: { goal: [PLANKS.sandbar.from[0], 2.2, PLANKS.sandbar.from[1]] }, shots: [

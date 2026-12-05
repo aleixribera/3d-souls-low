@@ -12,4 +12,4 @@
   ok: the boss stands in his arena (kindlingTree, 42.8 m from the player)
   ok: the result shows once he falls
   ok: console clean
-walked 570 m, shore to boss, in 164 s of game time (fights settled by script)
+walked 565 m, shore to boss, in 125 s of game time (fights settled by script)
