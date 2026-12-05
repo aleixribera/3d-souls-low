@@ -1,0 +1,16 @@
+  ok: wreckthrone is a Story level in the page
+  ok: surf: walked in, 2 foe(s) there, settled, walked out
+  ok: aground: walked in, 3 foe(s) there, settled, walked out
+  ok: galley: walked in, 3 foe(s) there, settled, walked out
+  ok: hold: walked in, 3 foe(s) there, settled, walked out
+  ok: sickbay: walked in, 4 foe(s) there, settled, walked out
+  ok: gundeck: walked in, 4 foe(s) there, settled, walked out
+  ok: chapel: walked in, 4 foe(s) there, settled, walked out
+  ok: sterncastle: walked in, 5 foe(s) there, settled, walked out
+  ok: mastyard: walked in, 5 foe(s) there, settled, walked out
+  ok: crown: walked in, 6 foe(s) there, settled, walked out
+  ok: walked up the last stair to the boss (wt-throne); scenes played: wt-opening, wt-aldric
+  ok: the boss stands in his arena (varn, 15.5 m from the player)
+  ok: the result shows once he falls
+  ok: console clean
+walked 606 m, shore to boss, in 156 s of game time (fights settled by script)

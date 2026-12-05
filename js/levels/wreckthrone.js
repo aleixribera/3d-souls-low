@@ -77,7 +77,7 @@ const WRECKTHRONE = (() => {
     const mz = -W.len * W.ship.mastAt, mx = W.at[0] + W.dir[0] * -mz, mzz = W.at[1] + W.dir[1] * -mz;
     room(W.id, W.outline, W.y, deckWood, { unseen: true, pillars: [[r3(mx), r3(mzz), 0.7]] });
     // the wreckage the deck stands on: a heap of timber and hulls down to the sea (drawing only, the deck's own floor holds you)
-    if (W.y - W.ship.keel - 2.4 > 0.5) land.push({ outline: grow(W.outline, -1.2), top: r3(W.y - W.ship.keel - 2.4), kind: 'rock' });
+    if (W.y - W.ship.keel > 0.5) land.push({ outline: grow(W.outline, -1.2), top: r3(W.y - W.ship.keel + 0.6), kind: 'rock' });   // her keel sunk into it
   }
   room('throne', THRONE.outline, THRONE.y, throneWood, { height: 10, pillars: [[THRONE.c[0] - 2, THRONE.c[1] + 13, 1.1, 9]] });   // the throne's mainmast, behind his seat
   land.push({ outline: grow(THRONE.outline, 1.5), top: THRONE.y - 0.1, kind: 'rock' });
@@ -120,7 +120,7 @@ const WRECKTHRONE = (() => {
   const way = (P, w, back = 0) => ({ x: r3(P.from[0] - P.dir[0] * back), z: r3(P.from[1] - P.dir[1] * back), along: r3(Math.atan2(P.dir[0], -P.dir[1])), width: w });
   const SPOTS = WRECKS.map((W, i) => {
     const inP = i === 0 ? PLANKS.sandbar : PLANKS[WRECKS[i - 1].id], outP = PLANKS[W.id];
-    return { id: W.id, at: W.at, y: W.y, r: Math.min(12, W.beam * 0.8), from: inP.to, trigger: W.outline, way: way(outP, 10, 3),
+    return { id: W.id, at: W.at, y: W.y, r: Math.min(12, W.beam * 0.8), from: inP.to, via: [inP.from], trigger: W.outline, way: way(outP, 10, 3),
       ...(W.id === 'sickbay' || W.id === 'crown' ? { lantern: { x: r3(outP.from[0] - outP.dir[0] * 4), z: r3(outP.from[1] - outP.dir[1] * 4), yaw: r3(Math.atan2(outP.dir[0], outP.dir[1])) } } : {}) };
   });
 
@@ -143,7 +143,7 @@ const WRECKTHRONE = (() => {
       ...(S.lantern ? { lantern: S.lantern } : {}), why: (F.why || `a stand-in on the ${S.id}`).slice(0, 90), enemies };
   };
   const ALDRIC = [THRONE.c[0] + 1, THRONE.y, THRONE.c[1] + 6];
-  const bossZone = { id: 'wt-throne', might: { damage: 0.8, health: 1.6 }, view: { distance: 1.3 }, trigger: THRONE.outline, floor: THRONE.y,
+  const bossZone = { id: 'wt-throne', might: { damage: 1.1, health: 1.1 }, view: { distance: 1.3 }, trigger: THRONE.outline, floor: THRONE.y,
     way: { x: THRONE.c[0], z: THRONE.c[1] + 15, along: 'x', width: 6 }, why: 'Aldric on his throne deck, at the top of the stack',
     enemies: [{ enemy: 'varn', spawn: { x: ALDRIC[0], y: ALDRIC[1], z: ALDRIC[2], yaw: r3(face(ALDRIC[0], ALDRIC[2], PLANKS.crown.to)) } }] };
 
@@ -171,8 +171,8 @@ const WRECKTHRONE = (() => {
   const start = { x: -6, z: -42 };
   const spotList = SPOTS.map(S => {
     const k = Math.hypot(S.from[0] - S.at[0], S.from[1] - S.at[1]) || 1, ux = (S.from[0] - S.at[0]) / k, uz = (S.from[1] - S.at[1]) / k;
-    return { id: S.id, at: S.at, y: S.y, r: S.r, from: S.from.map(r3), shot: [r3(S.at[0] + ux * 9), S.y + 4, r3(S.at[1] + uz * 9)] };
-  }).concat([{ id: 'throne', at: [ALDRIC[0], ALDRIC[2]], y: THRONE.y, r: 14, from: PLANKS.crown.to, shot: [PLANKS.crown.to[0], THRONE.y + 4, PLANKS.crown.to[1]] }]);
+    return { id: S.id, at: S.at, y: S.y, r: S.r, via: S.via, from: S.from.map(r3), shot: [r3(S.at[0] + ux * 9), S.y + 4, r3(S.at[1] + uz * 9)] };
+  }).concat([{ id: 'throne', at: [ALDRIC[0], ALDRIC[2]], y: THRONE.y, r: 14, via: [PLANKS.crown.from], from: PLANKS.crown.to, shot: [PLANKS.crown.to[0], THRONE.y + 4, PLANKS.crown.to[1]] }]);
   // (island recipe step 2) the way across as a player walks it: the sandbar, then each deck's way in, across it and out
   const walk = [[start.x, start.z, 1], ...WRECKS.flatMap((W, i) => {
     const inP = i === 0 ? PLANKS.sandbar : PLANKS[WRECKS[i - 1].id], outP = PLANKS[W.id];
@@ -212,13 +212,18 @@ const WRECKTHRONE = (() => {
       cutscenes: [
         // The opening: from your shoulder over the graveyard's surf, then up the stack to the throne and the star's glow.
         { id: 'wt-opening', at: 'start', then: { goal: [PLANKS.sandbar.from[0], 2.2, PLANKS.sandbar.from[1]] }, shots: [
-          { time: 2.8, from: [-10, 4, -32], to: [-9, 4.6, -29], look: [0, 6, 20], lookTo: [10, 10, 60], line: 'The Wreck Throne. Nothing here stays down.' },
-          { time: 2.6, from: [-9, 4.6, -29], to: [-8, 6, -27], look: [0, 22, 80], lookTo: [THRONE.c[0], THRONE.y + 4, THRONE.c[1]] },
+          { time: 2.8, from: [-10, 4, -52], to: [-9, 4.6, -49], look: [0, 6, 0], lookTo: [10, 10, 40], line: 'The Wreck Throne. Nothing here stays down.' },
+          { time: 2.6, from: [-9, 4.6, -49], to: [-8, 6, -47], look: [0, 22, 80], lookTo: [THRONE.c[0], THRONE.y + 4, THRONE.c[1]] },
         ] },
         // His entrance: as you step off the last gangplank, him at his throne, then closer.
         { id: 'wt-aldric', trigger: PLANKS.crown.outline, then: { goal: [ALDRIC[0], THRONE.y + 3, ALDRIC[2]] }, shots: [
           { time: 2.4, from: [PLANKS.crown.mid[0], THRONE.y + 3, PLANKS.crown.mid[1]], to: [PLANKS.crown.to[0], THRONE.y + 3.4, PLANKS.crown.to[1]],
             look: [ALDRIC[0], THRONE.y + 3.5, ALDRIC[2]], lookTo: [ALDRIC[0], THRONE.y + 4, ALDRIC[2]], line: 'Every wound closes. Mine too.' },
+        ] },
+        // His fall: round him as he goes down, then the way off the throne deck (the door at its back).
+        { id: 'wt-end', at: 'end', delay: 0.3, then: { goal: [THRONE.c[0], THRONE.y + 1.2, THRONE.c[1] + 15.5] }, shots: [
+          { time: 2.6, around: 'wt-throne', fall: 0.3, from: [THRONE.c[0] + 12, THRONE.y + 7, THRONE.c[1] - 6], to: [THRONE.c[0] + 10, THRONE.y + 6, THRONE.c[1] - 5],
+            look: [THRONE.c[0], THRONE.y + 2.4, THRONE.c[1]], lookTo: [THRONE.c[0], THRONE.y + 1, THRONE.c[1]] },
         ] },
       ],
     },

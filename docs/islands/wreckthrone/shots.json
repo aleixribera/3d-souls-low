@@ -1,0 +1,88 @@
+{
+ "size": "full",
+ "shots": [
+  {
+   "name": "wt-fight-surf",
+   "level": "wreckthrone",
+   "at": [
+    -8.827,
+    -1.797,
+    2,
+    0.752
+   ],
+   "wait": 3200
+  },
+  {
+   "name": "wt-fight-galley",
+   "at": [
+    77.37,
+    56.982,
+    7,
+    0.582
+   ],
+   "wait": 3200
+  },
+  {
+   "name": "wt-fight-hold",
+   "at": [
+    81.558,
+    115.942,
+    10,
+    -0.484
+   ],
+   "wait": 3200
+  },
+  {
+   "name": "wt-fight-sickbay",
+   "at": [
+    51.993,
+    159.893,
+    13,
+    -0.771
+   ],
+   "wait": 3200
+  },
+  {
+   "name": "wt-fight-crown",
+   "at": [
+    -5.903,
+    47.905,
+    28,
+    1.258
+   ],
+   "wait": 3200
+  },
+  {
+   "name": "wt-mending",
+   "at": [
+    77.37,
+    56.982,
+    7,
+    0.582
+   ],
+   "eval": "setTimeout(()=>{const e=Game.enemies.filter(e=>e.alive()&&e.rise&&e.def.id==='wtDeckhand').sort((a,b)=>Math.hypot(a.x-Game.player.x,a.z-Game.player.z)-Math.hypot(b.x-Game.player.x,b.z-Game.player.z))[0]; if(e) e.deplete();},1200)",
+   "wait": 2600
+  },
+  {
+   "name": "wt-raise",
+   "at": [
+    51.993,
+    159.893,
+    13,
+    -0.771
+   ],
+   "eval": "setTimeout(()=>{const e=Game.enemies.filter(e=>e.alive()&&e.rise&&e.zone==='wt-sickbay')[0]; if(e) e.deplete();},800)",
+   "wait": 3400
+  },
+  {
+   "name": "wt-boss",
+   "at": [
+    4.937,
+    89.035,
+    31,
+    -0.092
+   ],
+   "wait": 4000
+  }
+ ]
+}

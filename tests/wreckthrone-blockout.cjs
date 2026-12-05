@@ -16,6 +16,9 @@ const { engineContext, createSimulation } = require('../server/headless.cjs');
 const ctx = engineContext();
 const L = vm.runInContext("ALL_LEVELS.find(l => l.id === 'wreckthrone')", ctx);
 assert.ok(L && L.story, 'the Wreck Throne is a Story level');
+// The door: Hushfall's end, the last built island before it on the road, sails here (as pass 415 did Hook Rock's).
+const toWreck = vm.runInContext("(ALL_LEVELS.find(l => l.id === 'hushfall').story.doors || []).find(d => d.id === 'hf-to-corvel')", ctx);
+assert.equal(toWreck && toWreck.to, 'wreckthrone', `Hushfall's end sails to the Wreck Throne (it sails to "${toWreck && toWreck.to}")`);
 const zones = L.gated, boss = zones[zones.length - 1], fights = zones.slice(0, -1);
 assert.equal(boss.enemies[0].enemy, L.story.boss, 'Aldric is the last zone');
 assert.ok(!boss.enemies[0].rise, 'Aldric never mends');
