@@ -20,7 +20,7 @@
 //           warn?, glance?       (pass 394) a notice the first time a leg that charges shows, and the first time a blow
 //                                glances off it (in a leg it cannot be hurt: blows spark off it with a guard's clang)
 //     legs: [{ id, after: '<zone id>' | 'start', trigger?: area, path: [[x, y, z], ...], charges, hide: [{ at: [x, y, z], r }],
-//              leave?: [x, y, z] }]
+//              leave?: [x, y, z], hunt?: m/s }]   (pass 396) `hunt`: this leg hunts you at its own pace (its ground)
 //   }
 //
 // A leg starts once its `after` zone is won ('start': as play begins) and, with a `trigger`, the player is inside it.
@@ -54,7 +54,7 @@ const storyChase = (() => {
     leg = null; fed = new WeakSet(); revealT = 0; said = new Set();
     released = !def || online || def.legs.every(l => done.has(l.id));
   }
-  function end() { def = null; leg = null; released = true; }
+  function end() { def = null; leg = null; released = true; if (typeof Game !== 'undefined' && Game.player) Game.player.sheathed = false; }
   const saved = () => def ? { done: [...done], habits: [...habits] } : undefined;
   const zoneOf = (game, id) => game.zones.find(z => z.id === id);
   const won = (game, id) => { const z = zoneOf(game, id); return !!z && z.gate.open; };
@@ -101,6 +101,7 @@ const storyChase = (() => {
     events.emit('chaseShow', { leg: L.id, x: leg.x, y: leg.y, z: leg.z, charges: L.charges });
   }
   function finish() {
+    if (leg.nook) events.emit('chaseHidden', { leg: leg.def.id, nook: null });
     done.add(leg.def.id);
     events.emit('chaseEnd', { leg: leg.def.id, habits: [...habits] });
     leg = null;
@@ -152,6 +153,8 @@ const storyChase = (() => {
       if (!fed.has(e) && e.alive() && e.in('unaware') && revealed()) { fed.add(e); feed(e, habits.length); }
     }
     if (!p || game.worldWaiting) return;
+    // (pass 396) the sword sheathed while it hunts you (drawing reads it: js/player-pose.js); a blow draws it
+    p.sheathed = !!leg && leg.def.charges > 0 && leg.state !== 'leave';
     if (leg) leg.px = leg.x, leg.py = leg.y, leg.pz = leg.z, leg.pyaw = leg.yaw;
     if (!leg) {
       const i = def.legs.findIndex(l => !done.has(l.id));
@@ -170,7 +173,10 @@ const storyChase = (() => {
       events.emit('chaseGlance', { leg: L.id, x: c.x, y: c.y, z: c.z, px: p.x, pz: p.z });
     }
     const hunting = c.state === 'path' || c.state === 'hunt' || c.state === 'aim' || c.state === 'rush' || c.state === 'turn';
-    if (hunting && c.state !== 'rush' && L.charges > 0 && hiddenAt(L, p)) { setState(c, 'sniff'); see('hide'); return; }
+    // (pass 396) In a nook while it hunts: told at once ("Hidden"), the nook's caps lit, until you step out or it goes.
+    const nook = L.charges > 0 && c.state !== 'leave' ? hiddenAt(L, p) : null;
+    if (nook !== (c.nook || null)) { c.nook = nook; events.emit('chaseHidden', { leg: L.id, nook }); }
+    if (hunting && c.state !== 'rush' && nook) { setState(c, 'sniff'); see('hide'); return; }
     switch (c.state) {
       case 'show':
         c.yaw = Math.atan2(p.x - c.x, p.z - c.z);
@@ -188,7 +194,7 @@ const storyChase = (() => {
         c.hunted += dt; c.closest = Math.min(c.closest ?? toP, toP);
         if (toP > c.closest + C.lose || c.hunted > C.hunt) { leave(c, 'run'); break; }   // you opened `lose` m on it, or kept away
         if (toP <= S.at) { setState(c, 'aim'); break; }
-        moveTo(c, p.x, p.y, p.z, S.speed, dt);
+        moveTo(c, p.x, p.y, p.z, L.hunt || S.speed, dt);   // (pass 396) a leg's own `hunt` pace
         break;
       case 'aim':   // head down, the tell: it turns to you until it goes
         c.yaw = Math.atan2(p.x - c.x, p.z - c.z);
@@ -269,15 +275,15 @@ const storyChase = (() => {
   function notice(key) {
     const T = def && def.told;
     if (!T || !T[key] || said.has(key) || typeof hud === 'undefined' || !hud.toast) return;
-    said.add(key); hud.toast(T[key]);
+    said.add(key); hud.toast(T[key], K().told);
   }
   // The hiding places: a ring of glowing caps round each (the island's light), so the player sees where to go.
-  let capGeo = null, capMat = null, stemMat = null, stemGeo = null;
+  let capGeo = null, capMat = null, capLit = null, stemMat = null, stemGeo = null;
   function markHides(L) {
     dropMarks();
     if (typeof THREE === 'undefined' || typeof scene === 'undefined' || !def) return;
     capGeo = capGeo || new THREE.SphereGeometry(0.32, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2);
-    capMat = capMat || new THREE.MeshBasicMaterial({ color: 0x6ae8e0 }); stemMat = stemMat || new THREE.MeshBasicMaterial({ color: 0xcfe8d8 });
+    capMat = capMat || new THREE.MeshBasicMaterial({ color: 0x6ae8e0 }); capLit = capLit || new THREE.MeshBasicMaterial({ color: 0xe8fffc }); stemMat = stemMat || new THREE.MeshBasicMaterial({ color: 0xcfe8d8 });
     stemGeo = stemGeo || new THREE.CylinderGeometry(0.06, 0.08, 0.4, 6);   // all four kept for the page's life, shared by every nook
     for (const l of def.legs) for (const h of l.hide) {
       const g = new THREE.Group();
@@ -287,7 +293,7 @@ const storyChase = (() => {
         const cap = new THREE.Mesh(capGeo, capMat); cap.position.set(Math.sin(a) * r, 0.4 * s, Math.cos(a) * r); cap.scale.setScalar(s);
         g.add(stem, cap);
       }
-      g.position.set(h.at[0], h.at[1], h.at[2]);
+      g.position.set(h.at[0], h.at[1], h.at[2]); g.userData.nook = h;
       scene.add(g); hideMarks.push(g);
     }
   }
@@ -323,6 +329,11 @@ const storyChase = (() => {
     });
     // (pass 394) A leg that charges: the first one says what to do; a blow at it sparks off with a guard's clang.
     events.on('chaseShow', d => { if (d.charges > 0) notice('warn'); });
+    // (pass 396) In a nook: said every time ("Hidden. Stay still.", held), and that nook's caps lit white-cyan until you leave it.
+    events.on('chaseHidden', d => {
+      for (const g of hideMarks) { const on = !!d.nook && g.userData.nook === d.nook; for (const m of g.children) if (m.geometry === capGeo) m.material = on ? capLit : capMat; }
+      if (d.nook && def && def.told && def.told.hidden && typeof hud !== 'undefined' && hud.toast) hud.toast(def.told.hidden, K().told);
+    });
     events.on('chaseGlance', d => {
       try {
         const k = 0.75, x = d.x + (d.px - d.x) * 0.35, z = d.z + (d.pz - d.z) * 0.35;

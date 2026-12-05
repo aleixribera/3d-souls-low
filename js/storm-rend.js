@@ -7,6 +7,8 @@
 //   and then holds still (brighter, tighter: step off it), and strikes as a jagged column of light from the clouds.
 // - The storm: a phase's `storm` shows the model's `storm` slots (the seam of lightning along the hook, the sign on her
 //   breast) and throws sparks off the hook.
+// - (pass 396) A bolt's `look: 'root'` (Mosshorn's Capman): the mark a glowing cyan crack, the strike a short thick
+//   root out of the floor (VIS.stormRend.root), not a column from the clouds.
 // With reducedMotion() no flicker. One InstancedMesh each for marks and bolt segments; nothing allocated per frame.
 const stormRend = (() => {
   const C = VIS.stormRend, POOL = 6, SEG = C.segs;
@@ -31,6 +33,7 @@ const stormRend = (() => {
     m.frustumCulled = false; m.visible = false; m.renderOrder = 2; scene.add(m); pooledFx.push(m);
   }
   const dummy = new THREE.Object3D(), col = new THREE.Color(), markCol = new THREE.Color(C.markColor), boltCol = new THREE.Color(C.boltColor);
+  const RT = C.root, rootMark = new THREE.Color(RT.markColor), rootCol = new THREE.Color(RT.color), ROOT_STRIKE = { color: RT.markColor, count: 14, speed: 5 };
   const v = new THREE.Vector3(), w = new THREE.Vector3(), d = new THREE.Vector3(), n = new THREE.Vector3(), c = new THREE.Vector3();
   const UP = new THREE.Vector3(0, 1, 0), FWD = new THREE.Vector3(0, 0, 1), MARKS = POOL * 2, BOLTS = POOL * SEG * 2;
   const SPARK = { color: C.stormColor, count: 2, speed: 2.4 }, STRIKE = { color: C.boltColor, count: 18, speed: 7 };
@@ -59,26 +62,27 @@ const stormRend = (() => {
       // The bolt: its mark through the wind-up, its column as it strikes.
       const B = e.bolt, a = e.alive() ? e.attack : null, h = a && a.hits[e.hitIndex];
       if (!B || !h || !h.bolt || B.key !== e.attackNo * 64 + e.hitIndex || mi >= MARKS - 1) continue;
+      const root = h.bolt.look === 'root', mC = root ? rootMark : markCol, bC = root ? rootCol : boltCol;
       if (e.state === ES.WINDUP) {
         const t = clamp(e.stateTime / h.startup, 0, 1), flick = calm ? 1 : 0.85 + 0.15 * Math.sin(e.stateTime * 15);   // under 3 Hz
-        const r = C.mark / 2 * (B.locked ? 1 - 0.25 * t : 1.15);
+        const r = (root ? RT.mark : C.mark) / 2 * (B.locked ? 1 - 0.25 * t : 1.15);
         for (let L = 0; L < 2; L++) {
           const s = r * MARK_R[L], k = MARK_K[L];
           dummy.position.set(B.x, B.y + 0.05, B.z); dummy.rotation.set(0, 0, 0); dummy.scale.set(s, 1, s); dummy.updateMatrix();
-          marks.setMatrixAt(mi, dummy.matrix); marks.setColorAt(mi, col.copy(markCol).multiplyScalar((0.25 + (B.locked ? 1.2 : 0.5) * t) * k * flick)); mi++;
+          marks.setMatrixAt(mi, dummy.matrix); marks.setColorAt(mi, col.copy(mC).multiplyScalar((0.25 + (B.locked ? 1.2 : 0.5) * t) * k * flick)); mi++;
         }
       } else if (e.state === ES.ACTIVE && e.stateTime < C.flash + h.active) {
         const key = e.attackNo * 64 + e.hitIndex;
         if (struck.get(e) !== key) {
           struck.set(e, key);
-          spawnBurst(v.set(B.x, B.y + 0.3, B.z), STRIKE);
-          if (Math.hypot(Game.player.x - B.x, Game.player.z - B.z) < 14) Game.addShake(0.18, 0.07);
+          spawnBurst(v.set(B.x, B.y + 0.3, B.z), root ? ROOT_STRIKE : STRIKE);
+          if (Math.hypot(Game.player.x - B.x, Game.player.z - B.z) < 14) Game.addShake(root ? 0.08 : 0.18, 0.07);
         }
         const life = 1 - clamp(e.stateTime / (C.flash + h.active), 0, 1);
         let x0 = B.x, y0 = B.y, z0 = B.z, seed = key * 13.7 + (calm ? 0 : Math.floor(e.stateTime * 30));
         for (let i = 0; i < SEG && bi < BOLTS - 1; i++) {   // up the column, each joint knocked aside a little
-          const top = (i + 1) / SEG, j = i + 1 < SEG ? C.jag * Math.min(1, top * 2) : 0;
-          const x1 = B.x + Math.sin(seed + i * 2.3) * j, z1 = B.z + Math.cos(seed * 1.3 + i * 1.7) * j, y1 = B.y + C.height * top;
+          const top = (i + 1) / SEG, j = i + 1 < SEG ? (root ? RT.jag : C.jag) * Math.min(1, top * 2) : 0;
+          const x1 = B.x + Math.sin(seed + i * 2.3) * j, z1 = B.z + Math.cos(seed * 1.3 + i * 1.7) * j, y1 = B.y + (root ? RT.height * Math.min(1, e.stateTime / 0.08) : C.height) * top;
           d.set(x1 - x0, y1 - y0, z1 - z0); const len = d.length(); d.multiplyScalar(1 / len);
           // The strip along this piece of the column, turned about it to face the camera.
           dummy.position.set(x0, y0, z0); dummy.quaternion.setFromUnitVectors(UP, d);
@@ -86,13 +90,13 @@ const stormRend = (() => {
           dummy.rotateY(Math.atan2(w.copy(n).cross(c).dot(d), n.dot(c)));
           for (let L = 0; L < 2; L++) {
             const k = BOLT_K[L];
-            dummy.scale.set(C.width * BOLT_W[L], len, 1); dummy.updateMatrix();
-            bolts.setMatrixAt(bi, dummy.matrix); bolts.setColorAt(bi, col.copy(boltCol).multiplyScalar(k * life)); bi++;
+            dummy.scale.set((root ? RT.width * (1 - 0.7 * top) : C.width) * BOLT_W[L], len, 1); dummy.updateMatrix();
+            bolts.setMatrixAt(bi, dummy.matrix); bolts.setColorAt(bi, col.copy(bC).multiplyScalar(k * (root ? 1 : life))); bi++;
           }
           x0 = x1; y0 = y1; z0 = z1;
         }
-        dummy.position.set(B.x, B.y + 0.05, B.z); dummy.quaternion.identity(); dummy.scale.set(C.mark * 0.6, 1, C.mark * 0.6); dummy.updateMatrix();
-        marks.setMatrixAt(mi, dummy.matrix); marks.setColorAt(mi, col.copy(boltCol).multiplyScalar(0.9 * life)); mi++;
+        dummy.position.set(B.x, B.y + 0.05, B.z); dummy.quaternion.identity(); dummy.scale.set((root ? RT.mark : C.mark) * 0.6, 1, (root ? RT.mark : C.mark) * 0.6); dummy.updateMatrix();
+        marks.setMatrixAt(mi, dummy.matrix); marks.setColorAt(mi, col.copy(mC).multiplyScalar(0.9 * life)); mi++;
       }
     }
     commit(marks, mi); commit(bolts, bi);

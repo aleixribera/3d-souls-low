@@ -341,8 +341,9 @@ const CONFIG = {
   // s at a hiding place, and fades over `fade` s as it leaves. A jump escapes a charge once `clear` m off the floor.
   // (pass 394) A player's blow within `glance` m of it glances (`glanceBurst` sparks, a guard's clang): it is not fought
   // in a leg. Each escape leaves a lime print on the floor, the newest `prints` kept.
+  // (pass 396) Its notices (warn, glance, hidden) hold `told` s on screen: read while running.
   chase: { show: 1.4, windup: 0.75, overshoot: 7, rushTime: 2.4, reach: 2.2, high: 2.6, damage: 0.3, knock: 9, turn: 0.9,
-           lose: 12, hunt: 16, sniff: 1.8, fade: 1.2, clear: 0.35, glance: 4.2, prints: 12,
+           lose: 12, hunt: 16, sniff: 1.8, fade: 1.2, clear: 0.35, glance: 4.2, prints: 12, told: 5,
            glanceBurst: { color: 0xf4f8ff, count: 26, speed: 6.5 } },
   // Bolts (js/projectiles.js): a pool of `max`, each `length` m, leaving the bow at `muzzle` of the archer's
   // height and aimed at `aimAt` of the target's; gone after `life` s. Speed, arc and size are per attack.
@@ -1402,7 +1403,9 @@ const CONFIG = {
       veil: { body: 1.3, seeThrough: 0.3, soft: 0.8 } },
     // Mother Agathe's storm (js/storm-rend.js): the bolt's mark on the floor (`mark` m across), the bolt (`height` m of
     // jagged light in `segs` pieces, `width` m wide, lit `flash` s), the sparks off the hook.
+    // (pass 396) `root`: a bolt's look 'root' (the Capman's Root Burst): its mark, colours, a short thick root, little jag
     stormRend: { mark: 2.6, markColor: 0x9fc4ff, boltColor: 0xd8e8ff, height: 26, segs: 12, width: 0.32, jag: 1.5, flash: 0.28,
+      root: { mark: 1.8, markColor: 0x6ae8e0, color: 0xb0f0c8, height: 2.2, width: 0.9, jag: 0.25 },
       stormColor: 0xa8ccff },
     // Floating astral prisms & light-lances (js/astral-prisms.js): pooled crystal diamonds, spinning rings, sightlines,
     // and firing lances. `eclipseColor` takes over once the caster enters a revealed/eclipse phase.

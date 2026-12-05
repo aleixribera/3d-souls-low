@@ -262,7 +262,11 @@ function playerGait(r, p, dt, yaw) {
   const back = Math.max(0, -s), G2 = G.arm;
   r.armL.rotation.x -= s * G2.swing * run; r.armL.rotation.z += (G2.out + G2.outBack * back) * run;
   if (r.elbowL) r.elbowL.rotation.x -= (G2.bend + G2.bendFwd * Math.max(0, s)) * run;
-  r.armR.rotation.x += (0.75 + 0.35 * s) * run; r.armR.rotation.z -= 0.12 * run;   // the blade trails behind at a run, swinging with the stride
+  const sh = r.sheathK || 0;
+  r.armR.rotation.x += (0.75 + 0.35 * s) * run * (1 - sh); r.armR.rotation.z -= 0.12 * run * (1 - sh);   // the blade trails behind at a run, swinging with the stride
+  // (pass 396) sword sheathed (a chase leg): the sword arm pumps as the free one does, mirrored
+  if (sh > 0) { r.armR.rotation.x += s * G2.swing * run * sh; r.armR.rotation.z -= (G2.out + G2.outBack * Math.max(0, s)) * run * sh;
+    if (r.elbowR) r.elbowR.rotation.x -= (G2.bend + G2.bendFwd * Math.max(0, -s)) * run * sh; }
   // the turn: bank into the curve, the head leading
   const turn = r.gaitYaw == null || !(dt > 0) ? 0 : angDiff(yaw, r.gaitYaw) / dt;
   r.gaitYaw = yaw;
@@ -389,6 +393,15 @@ Player.prototype.pose = function (tt, ctx) {
     r.weapon.rotation.x -= B.blade * k;
     r.crouch(B.crouch * k); r.legR.rotation.x += B.step * k; r.legL.rotation.x -= B.trail * k;   // a step back to take the push (pass 319)
     if (r.kneeR) r.kneeR.rotation.x += B.knee * k;
+  }
+  // (pass 396) Sheathed (`sheathed`, set by a chase leg: js/story-chase.js): out of a fight the blade is put away, eased
+  // in over 0.18 s; any blow, guard or execution draws it at once.
+  const free = this.state === PS.IDLE || this.state === PS.WALK || this.state === PS.ROLL || this.state === PS.JUMP || this.state === PS.FALL;
+  const shWant = this.sheathed && free ? 1 : 0;
+  r.sheathK = shWant ? Math.min(1, (r.sheathK || 0) + Math.min(ctx.dt || 0, 0.1) / 0.18) : 0;
+  if (r.sheathK !== r.sheathWas) {
+    r.sheathWas = r.sheathK; r.weapon.scale.setScalar(Math.max(1e-3, 1 - r.sheathK));
+    for (const m of r.weaponMeshes || []) m.visible = r.sheathK < 1;
   }
   const cw = counterGlow(this, r);
   if (r.anim) r.anim.updatePlayer(this, tt, ctx, glint, true);   // a modelled body's secondary motion (js/animator.js), visual only

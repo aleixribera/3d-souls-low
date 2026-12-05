@@ -3,22 +3,46 @@ caps-charge run: got away 10/10 (100%); caught in 0; habits run; mean 24.8 s
 caps-charge hide: got away 10/10 (100%); caught in 0; habits hide; mean 5.6 s
 caps-charge flee: got away 10/10 (100%); caught in 0; habits run; mean 24.8 s
 caps-charge late: got away 10/10 (100%); caught in 0; habits run; mean 24.8 s
-caps-charge fight: got away 0/2; caught in 2; habits roll,run; mean 10.0 s; blows glanced 1,1
-    {"done":true,"caught":1,"glanced":1,"habits":["roll"],"t":9.8,"left":null,"hp":70,"y":34.9,"react":0.3,"rollAt":5.2,"boxes":6,"minC":0.6}
-    {"done":true,"caught":1,"glanced":1,"habits":["run"],"t":10.2,"left":null,"hp":70,"y":35.3,"react":0.48,"rollAt":5.4,"boxes":6,"minC":0.7}
-slide-run run: got away 10/10 (100%); caught in 0; habits run; mean 20.1 s
+caps-charge careless: got away 6/10 (60%); caught in 4; habits run; mean 25.2 s
+    {"done":true,"caught":1,"glanced":0,"habits":[],"t":25.9,"left":null,"hp":70,"y":48,"react":1.36,"rollAt":5.4,"boxes":0,"minC":2.3}
+    {"done":true,"caught":1,"glanced":0,"habits":[],"t":24.3,"left":null,"hp":70,"y":48,"react":1.49,"rollAt":5.7,"boxes":0,"minC":2.2}
+    {"done":true,"caught":1,"glanced":0,"habits":[],"t":26.4,"left":null,"hp":70,"y":48,"react":1,"rollAt":3.9,"boxes":0,"minC":2.2}
+    {"done":true,"caught":1,"glanced":0,"habits":[],"t":26.4,"left":null,"hp":70,"y":48,"react":1.13,"rollAt":6.8,"boxes":0,"minC":2.3}
+caps-charge fight: got away 0/2; caught in 2; habits roll; mean 9.8 s; blows glanced 1,1
+    {"done":true,"caught":1,"glanced":1,"habits":["roll"],"t":10.1,"left":null,"hp":70,"y":35.2,"react":0.3,"rollAt":5.2,"boxes":6,"minC":0.6}
+    {"done":true,"caught":1,"glanced":1,"habits":["roll"],"t":9.5,"left":null,"hp":70,"y":34.2,"react":0.48,"rollAt":5.4,"boxes":6,"minC":0.6}
+slide-run run: got away 10/10 (100%); caught in 0; habits run; mean 19.5 s
 slide-run hide: got away 10/10 (100%); caught in 0; habits hide; mean 4.7 s
-slide-run flee: got away 10/10 (100%); caught in 0; habits run; mean 20.1 s
-slide-run late: got away 10/10 (100%); caught in 0; habits run; mean 20.1 s
+slide-run flee: got away 10/10 (100%); caught in 0; habits run; mean 19.5 s
+slide-run late: got away 10/10 (100%); caught in 0; habits run; mean 15.1 s
+slide-run careless: got away 6/10 (60%); caught in 4; habits run; mean 19.1 s
+    {"done":true,"caught":1,"glanced":0,"habits":[],"t":17,"left":null,"hp":70,"y":12,"react":1.19,"rollAt":6.8,"boxes":0,"minC":2.4}
+    {"done":true,"caught":1,"glanced":0,"habits":[],"t":19.3,"left":null,"hp":70,"y":10.4,"react":1.55,"rollAt":6.9,"boxes":0,"minC":2.3}
+    {"done":true,"caught":1,"glanced":0,"habits":[],"t":18,"left":null,"hp":70,"y":12,"react":1.43,"rollAt":3.4,"boxes":0,"minC":2.3}
+    {"done":true,"caught":1,"glanced":0,"habits":[],"t":15.9,"left":null,"hp":70,"y":12,"react":1.57,"rollAt":4.8,"boxes":0,"minC":2.4}
 slide-run fight: got away 0/2; caught in 2; habits roll; mean 7.0 s; blows glanced 1,1
     {"done":true,"caught":1,"glanced":1,"habits":["roll"],"t":7,"left":null,"hp":70,"y":30,"react":0.33,"rollAt":5.5,"boxes":6,"minC":0.6}
-    {"done":true,"caught":1,"glanced":1,"habits":["roll"],"t":7.1,"left":null,"hp":70,"y":30,"react":0.52,"rollAt":6.6,"boxes":6,"minC":0.6}
-fen-stalk run: got away 10/10 (100%); caught in 0; habits run,roll; mean 16.2 s
+    {"done":true,"caught":1,"glanced":1,"habits":["roll"],"t":6.9,"left":null,"hp":70,"y":30,"react":0.52,"rollAt":6.6,"boxes":6,"minC":0.6}
+fen-stalk run: got away 10/10 (100%); caught in 0; habits run,roll; mean 15.9 s
 fen-stalk hide: got away 10/10 (100%); caught in 0; habits hide; mean 15.5 s
-fen-stalk flee: got away 10/10 (100%); caught in 0; habits run; mean 16.2 s
-fen-stalk late: got away 10/10 (100%); caught in 0; habits run,roll; mean 17.2 s
-fen-stalk fight: got away 0/2; caught in 2; habits none; mean 16.0 s; blows glanced 0,0
-    {"done":true,"caught":1,"glanced":0,"habits":[],"t":16,"left":null,"hp":70,"y":0,"react":0.33,"rollAt":5.5,"boxes":6,"minC":2.1}
-    {"done":true,"caught":1,"glanced":0,"habits":[],"t":16,"left":null,"hp":70,"y":0,"react":0.52,"rollAt":6.6,"boxes":6,"minC":2.2}
+fen-stalk flee: got away 7/10 (70%); caught in 3; habits run; mean 16.1 s
+    {"done":true,"caught":1,"glanced":0,"habits":[],"t":15.8,"left":null,"hp":70,"y":0,"react":0.52,"rollAt":6.6,"boxes":0,"minC":0.7}
+    {"done":true,"caught":1,"glanced":0,"habits":[],"t":15.8,"left":null,"hp":70,"y":0,"react":0.34,"rollAt":3.7,"boxes":0,"minC":0.5}
+    {"done":true,"caught":1,"glanced":0,"habits":[],"t":15.7,"left":null,"hp":70,"y":0,"react":0.45,"rollAt":5.2,"boxes":0,"minC":1.2}
+fen-stalk late: got away 9/10 (90%); caught in 1; habits run; mean 16.9 s
+    {"done":true,"caught":1,"glanced":0,"habits":[],"t":16.7,"left":null,"hp":70,"y":0,"react":1.19,"rollAt":6.8,"boxes":0,"minC":2}
+fen-stalk careless: got away 2/10 (20%); caught in 8; habits run; mean 19.0 s
+    {"done":true,"caught":1,"glanced":0,"habits":[],"t":19.2,"left":null,"hp":70,"y":0,"react":1.06,"rollAt":5.5,"boxes":0,"minC":2.1}
+    {"done":true,"caught":1,"glanced":0,"habits":[],"t":18.2,"left":null,"hp":70,"y":0,"react":1.43,"rollAt":6.6,"boxes":0,"minC":2.3}
+    {"done":true,"caught":1,"glanced":0,"habits":[],"t":19.2,"left":null,"hp":70,"y":0,"react":1.19,"rollAt":6.8,"boxes":0,"minC":2.1}
+    {"done":true,"caught":1,"glanced":0,"habits":[],"t":19.5,"left":null,"hp":70,"y":0,"react":1.55,"rollAt":6.9,"boxes":0,"minC":2.2}
+    {"done":true,"caught":1,"glanced":0,"habits":[],"t":19.3,"left":null,"hp":70,"y":0,"react":1.3,"rollAt":4.7,"boxes":0,"minC":2.1}
+    {"done":true,"caught":1,"glanced":0,"habits":[],"t":19.5,"left":null,"hp":70,"y":0,"react":1.43,"rollAt":3.4,"boxes":0,"minC":2.3}
+    {"done":true,"caught":1,"glanced":0,"habits":[],"t":18.6,"left":null,"hp":70,"y":0,"react":1.21,"rollAt":3.6,"boxes":0,"minC":1.6}
+    {"done":true,"caught":1,"glanced":0,"habits":[],"t":19.3,"left":null,"hp":70,"y":0,"react":1.57,"rollAt":4.8,"boxes":0,"minC":2}
+fen-stalk fight: got away 0/2; caught in 2; habits none; mean 15.9 s; blows glanced 0,0
+    {"done":true,"caught":1,"glanced":0,"habits":[],"t":16,"left":null,"hp":70,"y":0,"react":0.33,"rollAt":5.5,"boxes":6,"minC":2.2}
+    {"done":true,"caught":1,"glanced":0,"habits":[],"t":15.9,"left":null,"hp":70,"y":0,"react":0.52,"rollAt":6.6,"boxes":6,"minC":2.1}
 blows that glanced off it, all fights: 4
+careless runners caught, all legs: 16/30 (53%; the call: about 1 in 3)
 all ok

@@ -9,6 +9,9 @@
 //          out of a charge on the way, and wait there;
 //   flee:  run as in run, never dashing (not held to the bar: it shows what the dash is worth);
 //   late:  as run, but slow to react (1 to 1.6 s: looking about first; not held to the bar either);
+//   careless: (pass 396) slow to react (1 to 1.6 s), never dashing, and slow: it stops to look back every second or so
+//          (0.3 to 0.7 s a time, the run built again from a walk each time). The loop's call: caught about 1 in 3 over
+//          a leg (CARELESS, below: exit 1 outside it), while run and hide get away every time;
 //   fight: walk up to it and swing, dashing out of its first charge (of two or more) to swing as it turns (each blow should glance off;
 //          in the end it should catch you).
 // A try got away when the leg ended with the player never caught. Prints, per leg and way, how often, and writes
@@ -23,8 +26,8 @@ const { chromium } = require('../tests/browser.cjs');
 const { createServer } = require('../server/index.cjs');
 
 const out = process.env.OUT ? path.resolve(process.env.OUT) : path.join(__dirname, '..', 'docs', 'islands', 'mosshorn', 'chase');
-const TRIES = Number(process.argv[2]) || 10, BAR = 0.7;
-const ONLY = process.env.LEGS ? process.env.LEGS.split(',') : null;
+const TRIES = Number(process.argv[2]) || 10, BAR = 0.7, CARELESS = [0.15, 0.55];   // careless caught, a share of tries
+const ONLY = process.env.LEGS ? process.env.LEGS.split(',') : null, WAYS = process.env.WAYS ? process.env.WAYS.split(',') : null;
 
 (async () => {
   fs.mkdirSync(out, { recursive: true });
@@ -32,7 +35,7 @@ const ONLY = process.env.LEGS ? process.env.LEGS.split(',') : null;
   const url = `http://127.0.0.1:${app.server.address().port}/combat-arena-3d.html#dev`;
   const browser = await chromium.launch({ channel: 'msedge', headless: true });
   const failed = [], log = [];
-  let glances = 0;
+  let glances = 0; const careless = [];
   const say = s => { log.push(s); console.log('  ' + s); };
   const ctx = await browser.newContext({ viewport: { width: 640, height: 360 }, deviceScaleFactor: 1 });
   const page = await ctx.newPage(), errors = [];
@@ -62,7 +65,8 @@ const ONLY = process.env.LEGS ? process.env.LEGS.split(',') : null;
         ids: C.legs.filter(l => l.charges > 0).map(l => l.id),
         // One try: the leg `id`, the way `how`, the die's `seed`. Returns what happened.
         trial(id, how, seed) {
-          const rnd = die(seed), react = (how === 'late' ? 1.0 : 0.3) + rnd() * (how === 'late' ? 0.6 : 0.3), rollAt = 3 + rnd() * 4, side = rnd() < 0.5 ? 1 : -1;
+          const slow = how === 'late' || how === 'careless', rnd = die(seed), react = (slow ? 1.0 : 0.3) + rnd() * (slow ? 0.6 : 0.3), rollAt = 3 + rnd() * 4, side = rnd() < 0.5 ? 1 : -1;
+          const lookEvery = 0.8 + rnd() * 0.6, lookFor = 0.3 + rnd() * 0.4;   // careless: stops to look back
           for (const z of Game.zones) if (z.id !== C.boss) for (const e of z.actors) if (e.alive()) { e.hp = 0; e.die(); }
           const i = C.legs.findIndex(l => l.id === id), Lg = C.legs[i];
           storyChase.begin(L, { done: C.legs.slice(0, i).map(l => l.id), habits: [] }, false);
@@ -87,7 +91,7 @@ const ONLY = process.env.LEGS ? process.env.LEGS.split(',') : null;
                   mx = -Math.cos(a) * side; mz = Math.sin(a) * side; sim.move(mx, mz); sim.press('roll'); }
               } else {
                 const j = nearestWay(p.x, p.z, p.y);
-                if (how === 'run' || how === 'flee' || how === 'late') {
+                if (how === 'run' || how === 'flee' || how === 'late' || how === 'careless') {
                   if (!dir) { const a = W[Math.min(W.length - 1, j + 4)], b = W[Math.max(0, j - 4)];
                     dir = Math.hypot(a[0] - c.x, a[1] - c.z) >= Math.hypot(b[0] - c.x, b[1] - c.z) ? 1 : -1; }
                   const w = W[Math.max(0, Math.min(W.length - 1, j + dir * 2))]; mx = w[0] - p.x; mz = w[1] - p.z;
@@ -101,8 +105,9 @@ const ONLY = process.env.LEGS ? process.env.LEGS.split(',') : null;
                     else { const w = W[j + Math.sign(jn - j) * 2] || W[jn]; mx = w[0] - p.x; mz = w[1] - p.z; }
                   }
                 }
+                if (how === 'careless' && (t - seenAt - react) % (lookEvery + lookFor) > lookEvery) { mx = null; p.yaw = Math.atan2(c.x - p.x, c.z - p.z); }   // looking back at it
                 // A charge coming: out of its line, sideways, at the distance this try's nerve says.
-                if (how !== 'flee' && c.state === 'rush' && toC <= rollAt && rolled !== c.charges) {
+                if (how !== 'flee' && how !== 'careless' && c.state === 'rush' && toC <= rollAt && rolled !== c.charges) {
                   rolled = c.charges;
                   const ax = Math.sin(Math.atan2(p.x - c.x, p.z - c.z)), az = Math.cos(Math.atan2(p.x - c.x, p.z - c.z));
                   mx = -az * side; mz = ax * side; sim.move(mx, mz); sim.press('roll');
@@ -122,7 +127,7 @@ const ONLY = process.env.LEGS ? process.env.LEGS.split(',') : null;
     const ids = (await page.evaluate(() => window.__legs.ids)).filter(id => !ONLY || ONLY.includes(id));
     say(`${TRIES} tries per way; got away = the leg over, never caught (bar ${BAR * 100}% for run and hide)`);
     for (const id of ids) {
-      for (const how of ['run', 'hide', 'flee', 'late', 'fight']) {
+      for (const how of ['run', 'hide', 'flee', 'late', 'careless', 'fight'].filter(w => !WAYS || WAYS.includes(w))) {
         const n = how === 'fight' ? 2 : TRIES, rs = [];
         for (let s = 1; s <= n; s++) rs.push(await page.evaluate(([a, b, c]) => window.__legs.trial(a, b, c), [id, how, s * 7919 + id.length * 131]));
         const away = rs.filter(r => r.done && r.caught === 0).length, rate = away / n;
@@ -130,19 +135,23 @@ const ONLY = process.env.LEGS ? process.env.LEGS.split(',') : null;
         say(`${id} ${how}: got away ${away}/${n}${how !== 'fight' ? ` (${Math.round(rate * 100)}%)` : ''}; caught in ${caughtTries.length}; habits ${[...new Set(rs.flatMap(r => r.habits))].join(',') || 'none'}; mean ${(rs.reduce((a, r) => a + r.t, 0) / n).toFixed(1)} s`
           + (how === 'fight' ? `; blows glanced ${rs.map(r => r.glanced).join(',')}` : ''));
         for (const r of rs) if (!(r.done && r.caught === 0) || process.env.VERBOSE) say(`    ${JSON.stringify(r)}`);
+        if (how === 'careless') careless.push(n - away, n);
         if ((how === 'run' || how === 'hide') && rate < BAR) failed.push(`${id} ${how} ${away}/${n}`);
         if (how === 'fight') { if (rs.some(r => r.caught === 0)) failed.push(`${id} fight: not caught`); glances += rs.reduce((a, r) => a + r.glanced, 0); }
       }
     }
     say(`blows that glanced off it, all fights: ${glances}`);
-    if (!glances) failed.push('no blow glanced');
+    if (!glances && (!WAYS || WAYS.includes('fight'))) failed.push('no blow glanced');
+    if (careless.length) { let c = 0, n = 0; for (let i = 0; i < careless.length; i += 2) { c += careless[i]; n += careless[i + 1]; }
+      say(`careless runners caught, all legs: ${c}/${n} (${Math.round(c / n * 100)}%; the call: about 1 in 3)`);
+      if (c / n < CARELESS[0] || c / n > CARELESS[1]) failed.push(`careless caught ${c}/${n}`); }
   } catch (e) {
     failed.push(String(e && e.stack || e).slice(0, 400)); console.error(e);
   } finally {
     await ctx.close(); await browser.close(); app.server.close();
   }
   if (errors.length) { say('page errors:\n    ' + errors.join('\n    ')); failed.push('page errors'); }
-  if (!ONLY) fs.writeFileSync(path.join(out, 'chase-legs.txt'), log.join('\n') + '\n' + (failed.length ? `FAILED: ${failed.join('; ')}\n` : 'all ok\n'));
+  if (!ONLY && !WAYS) fs.writeFileSync(path.join(out, 'chase-legs.txt'), log.join('\n') + '\n' + (failed.length ? `FAILED: ${failed.join('; ')}\n` : 'all ok\n'));
   console.log(failed.length ? `FAILED: ${failed.join('; ')}` : 'all ok');
   process.exit(failed.length ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

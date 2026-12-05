@@ -772,9 +772,9 @@ function validateData({ visual = true } = {}) {
       // the wind-up. Never with another way of placing the blow, and never with less than CONFIG.storm.minTell s of mark.
       if ('bolt' in h) {
         const B = h.bolt, b = h.box || a.box || {};
-        need((B === true || (B && typeof B === 'object' && (!('lock' in B) || (num(B.lock) && B.lock > 0 && B.lock < 1))))
+        need((B === true || (B && typeof B === 'object' && (!('lock' in B) || (num(B.lock) && B.lock > 0 && B.lock < 1)) && (!('look' in B) || ['storm', 'root'].includes(B.look))))
           && !h.echo && !h.seam && !h.erupt && !h.leap && !h.blink && !h.step && !b.ring && b.fwd === 0 && !a.projectile,
-          `${tag}: hit ${i + 1}'s bolt must be true or { lock } (0 to 1), its box centred on the mark (fwd 0); not with an echo, seam, erupt, leap, blink, step, ring or projectile.`);
+          `${tag}: hit ${i + 1}'s bolt must be true or { lock (0 to 1), look ('storm' or 'root') }, its box centred on the mark (fwd 0); not with an echo, seam, erupt, leap, blink, step, ring or projectile.`);
         need(h.startup >= CONFIG.storm.minTell - 1e-6, `${tag}: hit ${i + 1}'s bolt needs a wind-up of at least ${CONFIG.storm.minTell} s (its mark).`);
       }
       // Floating astral prisms (`prism` / `prismFire`, js/enemy.js notePrisms & notePrismAim).
@@ -858,7 +858,8 @@ function validateData({ visual = true } = {}) {
       if ('learned' in a) need(a.learned === true && d.attacks.some(x => x && x.learns === a.id), `Enemy "${d.id}" attack "${a.id}": learned must be true, on an attack another one learns.`);
       if (visual && 'learns' in a && a === d.attacks.find(x => x && 'learns' in x)) {   // one mark on its figure for each attack it can learn
         const n = d.attacks.filter(x => x && 'learns' in x).length, M = d.model && KIT.resolve(d.model);
-        need(!!(M && M.marks && M.marks.length >= n), `Enemy "${d.id}": it can learn ${n} attacks, so its model needs as many marks.`);
+        // (pass 396) a foe that learns (Mosshorn's Crew) may go unmarked; a boss, or a model with marks, needs one each
+        need(!!(M && (M.marks ? M.marks.length >= n : !d.phases)), `Enemy "${d.id}": it can learn ${n} attacks, so its model needs as many marks.`);
       }
       if (visual) for (const h of (a.hits || []).filter(h => h.tell)) { const M = d.model && KIT.resolve(d.model); need(!!(M && (h.tell === 'shield' ? M.shieldTell : M.tells && M.tells[h.tell])), `Enemy "${d.id}" attack "${a.id}": tell "${h.tell}" needs the model's ${h.tell === 'shield' ? 'shieldTell' : 'tells.' + h.tell}.`); }
     }
@@ -2086,9 +2087,9 @@ function validateStoryLevel(L, where, need, num) {
     const C = St.chase || {}, E = ENEMY_BY_ID[C.enemy], HABITS = ['run', 'hide', 'roll', 'jump'], K = CONFIG.chase;
     const areaOk = a => rectOk(a) || (isPoly(a) && a.every(p => p.every(num)));
     const onFloor3 = v => pt(v) && Math.abs(T.floorY(v[0], v[2], v[1] + 1) - v[1]) < 0.6;
-    need(K && ['show', 'windup', 'overshoot', 'rushTime', 'reach', 'high', 'knock', 'turn', 'lose', 'hunt', 'sniff', 'fade', 'clear', 'glance'].every(k => num(K[k]) && K[k] > 0) && num(K.damage) && K.damage > 0 && K.damage <= 1
+    need(K && ['show', 'windup', 'overshoot', 'rushTime', 'reach', 'high', 'knock', 'turn', 'lose', 'hunt', 'sniff', 'fade', 'clear', 'glance', 'told'].every(k => num(K[k]) && K[k] > 0) && num(K.damage) && K.damage > 0 && K.damage <= 1
       && Number.isInteger(K.prints) && K.prints > 0 && K.glanceBurst && num(K.glanceBurst.color) && Number.isInteger(K.glanceBurst.count) && num(K.glanceBurst.speed),
-      'CONFIG.chase: show, windup, overshoot, rushTime, reach, high, knock, turn, lose, hunt, sniff, fade, clear and glance above 0; damage (a share of the bar) in (0, 1]; prints a whole number above 0; glanceBurst { color, count, speed }.');
+      'CONFIG.chase: show, windup, overshoot, rushTime, reach, high, knock, turn, lose, hunt, sniff, fade, clear, glance and told above 0; damage (a share of the bar) in (0, 1]; prints a whole number above 0; glanceBurst { color, count, speed }.');
     need(!!E && (E.attacks || []).some(a => a.id === C.charge && Array.isArray(a.hits) && a.hits.length > 0), `${tag} chase: enemy names an enemy and charge one of its attacks with hits (the charge is drawn with it).`);
     const B = L.gated.find(g => g.id === C.boss), BD = B && B.enemies[0] && ENEMY_BY_ID[B.enemies[0].enemy];
     need(!!BD, `${tag} chase: boss names one of the level's zones (its fighters wait unseen until the chase is over).`);
@@ -2103,8 +2104,8 @@ function validateStoryLevel(L, where, need, num) {
     const told = C.told;
     need(told && typeof told.line === 'string' && told.line.includes('{habits}') && typeof told.none === 'string' && told.none.length > 0
       && HABITS.every(h => !(h in (C.learns || {})) || (typeof told[h] === 'string' && told[h].length > 0))
-      && ['warn', 'glance'].every(k => !(k in told) || (typeof told[k] === 'string' && told[k].length > 0 && told[k].length <= 40)),
-      `${tag} chase: told is { line with {habits}, none, the words for each habit it learns, and warn and glance notices (up to 40 characters) if any }.`);
+      && ['warn', 'glance', 'hidden'].every(k => !(k in told) || (typeof told[k] === 'string' && told[k].length > 0 && told[k].length <= 40)),
+      `${tag} chase: told is { line with {habits}, none, the words for each habit it learns, and warn, glance and hidden notices (up to 40 characters) if any }.`);
     need(Array.isArray(C.legs) && C.legs.length > 0, `${tag} chase: legs is a list of at least one.`);
     const legIds = new Set();
     for (const g of C.legs || []) {
@@ -2118,6 +2119,7 @@ function validateStoryLevel(L, where, need, num) {
       need(Array.isArray(g.hide) && g.hide.every(h => h && onFloor3(h.at) && num(h.r) && h.r > 0 && h.r <= 6), `${at}: hide is a list of { at: [x, y, z] on a floor, r (m, up to 6) }.`);
       need(!('leave' in g) || pt(g.leave), `${at}: leave is an [x, y, z] point.`);
       need(!('reachScale' in g) || (num(g.reachScale) && g.reachScale > 0 && g.reachScale <= 3), `${at}: reachScale in (0, 3].`);
+      need(!('hunt' in g) || (num(g.hunt) && g.hunt > 0 && g.hunt < CONFIG.player.run.speed), `${at}: hunt (its pace hunting you, m/s) above 0 and under the player's run.`);
     }
   }
 }

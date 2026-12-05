@@ -121,3 +121,31 @@ Measured on PC-ALEIX, `node tests/mosshorn-blockout.cjs` (it asserts the first a
 - The clip (`tools/mosshorn-chase-clip.cjs`) is now the game's own camera, with a fight take first (swing, glance,
   dash, knocked down).
 - Cut (pass 394): Mosshorn's own foe kinds as data (step 5's stand-ins stay; the sheet and pass 374's move blocks wait).
+
+## Pass 396: Mosshorn's own foes, and the chase's small fixes
+
+- The chase (the loop's calls): a leg may hunt at its own pace (`hunt`, m/s; the caps' stair 6.3, the slide 5.1), so a
+  careless runner (reacts late, stops to look back, never dashes) is caught about 1 in 3 and an attentive one or a hider
+  never (measured, 10 runs a way: careless caught caps 4/10, slide 4/10, fen 8/10, 16/30 in all; run and hide got
+  away 10/10 on every leg): `tools/mosshorn-chase-legs.cjs` gains `careless` (exit 1 outside 15-55% over the three legs). The sword is
+  sheathed while a leg hunts you (`player.sheathed`, drawn in `js/player-pose.js`; a blow draws it). In a nook "Hidden.
+  Stay still." shows and that nook's caps light white-cyan (`chaseHidden`). Its notices hold `CONFIG.chase.told` s (5).
+- The foes (`js/data/mosshorn-kinds.js`, placed by `js/levels/mosshorn-foes.js`; stand-ins gone), each its own Blender
+  figure (`tools/blender/mh_*.py` on `hookrock_kit.py`, `js/baked/mosshorn-foes.js`, `tests/mosshorn-foe-figures.cjs`):
+  - **Crew** (8): stag-skull mask under an antler crown lit lime, red coat in rags, two boathooks. Stalks in, pairs take
+    opposite sides (`pack`). Tine Sweep and Fling are `learns` attacks: escaped once, the next comes with a follow-up
+    (the sweep swept back high; a feint hook, then the fling). Snap is the deflect.
+  - **Barrelback** (6, the mover): a crab in a rum cask, pink glowing barnacles, a great coral claw. `sidestep` only, 6
+    m/s. Great Snap (deflect), Claw Clamp (roll only, a seize), Burrow (a `burrow` hit: the ring of the heave chases you).
+  - **Capman** (5): a glow-cap 3 m across that never steps (`still`) and stands as a cap until you come within 5 m.
+    Root Burst (a bolt with `look: 'root'`: a cyan crack under you, then a root, `js/storm-rend.js`), Cap Slam (roll out
+    of the ring), Spore Puff (a cone). The grotto has two (alone, one never touched the test bot): 20 foes in 12 fights.
+  - **the Yearling** (miniboss): the Hunger's calf on four legs, moss mane, young antlers with pink glow-caps. Snuffle
+    and Snap, Tine Sweep, Ravening (deflect the third). Story-curve CLIMB: 0.73 of the boss's toll, between the foes'
+    (0.14-0.35) and the boss's.
+- Checked: three blind judges told the four apart 3/3 and called them finished 2/3 (one failed the Capman's cap as a
+  flat disc); the glitch sweep's fights have no foe pressed into the player (the Barrelback's and the Capman's bodies
+  widened); `tools/mosshorn-walk.cjs` walks rim to nave, every fight wakes, the Hunger falls.
+- Left: the fen stalk catches careless runners 8 in 10 (its pace, not the others'), the Capman's cap shading, the
+  grotto/wreck/fen-centre fight frames drawn black, the Crew's crown tips lighting as it learns (`js/finale.js` marks are bosses' only), the Barrelback's flip after
+  two deflects and its cask roll, the Spore Puff's blur, the Yearling eating the deck's lights, the wreck's drop.

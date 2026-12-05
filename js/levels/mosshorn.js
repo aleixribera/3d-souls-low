@@ -148,16 +148,19 @@ const MOSSHORN_PLAN = (() => {
   // and what the player sees. A nook is `r` m round its `at`; its boulder stands against the wall just behind it.
   const at3 = (th, r, y) => { const [x, z] = P(th, r); return [x, y, z]; };
   const nook = (th, y, r = 70.5, rock = 3.4) => ({ at: at3(th, r, y), r: 3.2, rock: P(th, r + rock) });   // its boulder `rock` m further out (in, if below 0)
+  // (pass 396) `hunt`: the leg's pace hunting you, so a careless runner (slow to react, stopping to look back, never
+  // dashing) is caught about 1 in 3 on each leg and an attentive one never (tools/mosshorn-chase-legs.cjs careless):
+  // up the caps' stair it runs harder, down the slide softer.
   const CHASE = [
     { id: 'glimpse', after: 'start', trigger: sector(-62, -26, 50, 66), path: [at3(172, 60, 12), at3(182, 60, 12), at3(190, 60, 12)], charges: 0, hide: [],
       what: 'From the rim: the Hunger crosses the crash site far below. Nothing to do but see it.' },
-    { id: 'caps-charge', after: 'mh-caps-a', path: [at3(96, 64, 34), at3(78, 64, 34), at3(66, 64, 36)], charges: 2,
+    { id: 'caps-charge', after: 'mh-caps-a', path: [at3(96, 64, 34), at3(78, 64, 34), at3(66, 64, 36)], charges: 2, hunt: 6.3,
       hide: [nook(32, 38), nook(56, 38), nook(80, 34)],
       what: 'It drops onto the far cap shelf and charges back up at you: run back up the stair, or get into a nook under the roots.' },
     // (pass 394) it waits until you are off the deck and at the slide's head (past the first nook), and comes behind you:
     // it showed between the deck and the way on, a dead end only a dash got out of (scripted tries: no dash, caught 6 of
     // 6). The trigger runs on to the crash site, where a death after the wreck brings you back (checkpoint 1).
-    { id: 'slide-run', after: 'mh-wreck', trigger: sector(133, 200, 40, 76), path: [at3(110, 64, 30), at3(117, 64, 30)], charges: 2,
+    { id: 'slide-run', after: 'mh-wreck', trigger: sector(133, 200, 40, 76), path: [at3(110, 64, 30), at3(117, 64, 30)], charges: 2, hunt: 5.1,
       hide: [nook(130, 30), nook(178, 12), nook(186, 12)],
       what: 'The wreck won, it comes down the dead tree behind you: run the slide to the crash site, or hide on the way.' },
     { id: 'fen-stalk', after: 'mh-fen', path: [at3(-40, 40, 0), at3(-20, 38, 0)], charges: 1, leave: [24, 1.2, 0],   // in at the temple door, where it fades (inside, the boss stands)
@@ -297,7 +300,7 @@ const MOSSHORN = (() => {
         learns: { run: 'charge', hide: 'leap', roll: 'rake', jump: 'hook' },
         reveal: { scene: 'mh-antlers', at: 2.6, gap: 0.9 },   // its caps light one by one up its antlers as you come in
         told: { line: 'It remembers how you got away: {habits}.', none: 'It never saw you get away.', run: 'you ran', hide: 'you hid', roll: 'you rolled', jump: 'you jumped',
-          warn: 'Run, or hide in the glowing caps.', glance: 'It can\'t be hurt here.' },
+          warn: 'Run, or hide in the glowing caps.', glance: 'It can\'t be hurt here.', hidden: 'Hidden. Stay still.' },
         legs: CHASE.map(({ what, ...leg }) => ({ ...leg, hide: leg.hide.map(({ at, r }) => ({ at, r })) })) },
       par: { time: 1080, damage: 360 },
       // Out of the nave's far end, back to sea (a stand-in: the chart of tier 3 comes with its islands).
