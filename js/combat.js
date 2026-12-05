@@ -204,7 +204,10 @@ function resolveCombat(game) {
     p.hitbox.markHit(e);
     const cracks = e.cracks, stunned = e.isBoss() && e.state === ES.STAGGER;   // a boss reeling from a stun: the opening heals (pass 409)
     const res = net ? multiplayer.hit(e, base) : e.takeHit(strike, p);
-    if (!res.blocked) { p.rallyLanded(strike, e, stunned); p.comboLanded(e); }   // rally: landing blows wins back lost health (CONFIG.rally); (pass 420) the combo climbs
+    // rally: landing blows wins back lost health (CONFIG.rally); (pass 420) the combo climbs. (pass 458) The stun only keeps
+    // the combo going: it wins no health back and counts nothing toward the takedown, so it opens a fight and never carries it.
+    if (!res.blocked && strike.stun) p.comboIdle = 0;
+    else if (!res.blocked) { p.rallyLanded(strike, e, stunned); p.comboLanded(e); }
     if (!net) abilityOwlLanded(e, strike, res);
     // Enemy contacts were captured before this hit. A landed counter cancels that blow even in this same step;
     // ordinary simultaneous swings still trade. The server also cancels the string for every teammate.
@@ -217,7 +220,7 @@ function resolveCombat(game) {
     if (strike.calm) events.emit('abilityPerk', { body: p, perk: 'unhurt/empower', target: e });   // Patience
     if (strike.cracked && !res.blocked) events.emit('abilityPerk', { body: p, perk: 'cracked/damage', target: e });   // Opportunist
     if (strike.glint) events.emit('abilityPerk', { body: p, perk: 'glint/spent', target: e });   // Glint (a common's: no camera kick)
-    if (!res.blocked && p.kit !== NO_KIT) {
+    if (!res.blocked && !strike.stun && p.kit !== NO_KIT) {   // (pass 458) the stun feeds no kit: no charge, no perk's heal
       p.gainCharge(pressGain(strike));
       abilityLanded(p, strike);
       if (strike.charge >= 1 && !strike.air) abilityReport(p, 'fullHeavy', { enemy: e });   // Storm King

@@ -158,6 +158,13 @@ should be very well supported, copy Batman and Shadow of War inputs").
   leap, slide and leaping spin end on tall shapes of their own. The HUD names the takedown only with a foe in reach
   (`Player.takedownInReach`); E with none is the plain stun. Frames: `node tools/combo-sheet.cjs <dir> stun`.
 
+- **The stun is a tool, not the answer** (pass 458; Aleix: "Stun is way too OP right? Rework it."). As Arkham's cape
+  stun and Shadow of War's: it opens one foe for the blows that follow and never wins a fight alone. A stunned foe stays
+  braced through its reel and a while after, so a second stun glances off him as off a guard (the player rebounds,
+  open); the stun keeps the combo going but counts nothing toward the takedown and wins no health back; on a boss it is
+  a small blow. Proof: `STUN=1 tools/story-curve.cjs` (a bot that only spams E) against the default bot, crowds and
+  bosses; `tests/foe-mechanics.cjs`. The barge and the reel's look (pass 438) are unchanged.
+
 ## Healing, no magic
 
 - Aleix: "health magically restores to full and heals aswell. Let's make it no magic." And: "a heal-by-fighting
@@ -166,6 +173,25 @@ should be very well supported, copy Batman and Shadow of War inputs").
 - **Takedowns and executions** heal a chunk; so does landing the opening after a boss's stun.
 - **Lanterns** are the only full refill. Nothing else refills health: no refill between fights or on passing a spot.
 - Boss Rush follows the same rules.
+- **Boss fights: health won by fighting well** (pass 458; Aleix after v7.309.0: "Bosses are too hard compared to
+  everything else, I cannot keep up with only the passive heal, solve that"). How the references do it: Arkham has no
+  heal inside a fight and keeps its bosses short and readable; Shadow of War gives health back for skill inside the fight
+  (draining a beaten foe, executions) and, when a killing blow lands, a Last Chance to get back up. We take Shadow of
+  War's answer, still with no manual heal (no flask, no key that only heals: the fight is the heal):
+  - **The grey holds while you fight:** each blow landed while the grey part shows holds it again, so a player trading
+    blows with a boss keeps winning back what his last mistake cost; only standing off lets it drain.
+  - **A counter drains the boss:** a counter (the parry's answer) landed on a boss heals a little past the grey. The
+    best read of the fight is the best heal.
+  - **Last chance:** a boss's killing blow, once per boss (a lantern gives it back), leaves a sliver and the rest of the
+    blow grey; the player drops to a knee, untouchable a moment, and must win it back by landing blows. Never just
+    waiting to die: a run that goes wrong late gets one turn to fight back.
+  Why not a flask: it breaks the flow Aleix asked for ("not just waiting, breaking the flow, and coming back in") and
+  rewards nothing. Measured (`tools/story-curve.cjs` on every built boss, the new-player bot): wins rose from about a
+  quarter of fights to most of them, each piece adding its share, while the skilled bot still wins all and foes'
+  fights still cost far less than a boss's. Each piece's size is a `Call:` in the commit; play may move them.
+  Boss Rush takes the same heals; its warm-up's boss health (`CONFIG.endless.warmHealth`) was raised to keep the run's
+  curve near where it was (`tools/rush-curve.cjs runs`, `bosses`): the first fights still easier than before, as VISION
+  asks ("fairly easy at first").
 
 ## Checkpoints: lanterns
 

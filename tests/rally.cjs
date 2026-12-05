@@ -29,14 +29,39 @@ assert.ok(!/flask:/.test(require('node:fs').readFileSync(require('node:path').j
   near(p.hp, M - 40 + M * R.light, 'a light blow wins back its share');
   near(p.rally, 40 - M * R.light, 'out of the grey');
   p.rallyLanded({ ...light, riposte: true }, e, false);
-  near(p.hp, M - 40 + M * (R.light + R.counter), 'a counter wins back more');
-  const grey = p.rally;
+  near(p.hp, M - 40 + M * (R.light + R.counter + R.bossCounter), 'a counter wins back more, and on a boss drains past the grey (pass 458)');
+  step(p, 1 / 60); const grey = p.rally;   // (pass 458) the drain past the grey fills the bar: the grey is what room is left
   step(p, R.hold - 0.5); near(p.rally, grey, 'held a while', 1e-3);
   step(p, 1); assert.ok(p.rally < grey, 'then it drains');
   step(p, 20); assert.equal(p.rally, 0, 'and is gone');
   const hp = p.hp; p.rallyLanded(light, e, false); assert.equal(p.hp, hp, 'nothing grey: nothing won back');
   // a heal from elsewhere fills the grey first: never above the cap
   p.hp = M - 30; step(p, 1 / 60); p.hp = M - 5; step(p, 1 / 60); assert.ok(p.rally <= 5 + 1e-9, 'never past the bar');
+}
+// (pass 458) A blow landed while grey shows holds it again; a counter on a crowd foe drains nothing past the grey.
+{
+  const p = body(), M = p.maxHp, light = { attackId: 'light1', riposte: false, heavy: false, charge: 0 };
+  p.hp -= 60; step(p, 1 / 60);
+  step(p, R.hold - 0.5); p.rallyLanded(light, e, false); const grey = p.rally;
+  step(p, 1); near(p.rally, grey, 'a blow landed holds the grey again', 1e-3);
+  const f = new (g('Enemy'))(g('ENEMY_BY_ID').cvThug, { x: 0, y: 0, z: 0, yaw: 0, behavior: 'gated' }), q = body();
+  q.hp = M / 2; step(q, 1 / 60); q.rally = 0; q.rallyLanded({ ...light, riposte: true }, f, false);
+  assert.equal(q.hp, M / 2, 'a counter on a crowd foe heals nothing with no grey');
+  q.rallyLanded({ ...light, riposte: true }, e, false); near(q.hp, M / 2 + M * R.bossCounter, 'on a boss it drains');
+}
+// (pass 458) Last chance: a boss's killing blow, once a boss, leaves a sliver, the rest grey, kneeling and untouchable.
+{
+  const p = body(), M = p.maxHp, PS = g('PS'), by = { enemy: e, shot: false };
+  p.hp = M * 0.2; step(p, 1 / 60);
+  const blow = { damage: M, knock: 0, poise: 0, heavy: true };
+  let r = p.takeHit(blow, e, by);
+  assert.ok(r.lastChance && p.alive() && p.state === PS.STAGGER && p.invulnerable(), 'the killing blow held: down on a knee, untouchable');
+  near(p.hp, Math.max(1, M * R.lastChance.left), 'a sliver left');
+  step(p, 1 / 60); assert.ok(p.rally > 0, 'the blow shows grey: landing blows wins it back');
+  step(p, R.lastChance.grace + 0.1);
+  r = p.takeHit(blow, e, by); assert.ok(!p.alive(), 'once a boss: the next killing blow kills');
+  const q = body(); q.hp = 10; q.takeHit(blow, e, { enemy: null }); assert.ok(!q.alive(), 'no last chance from anything but a boss');
+  const k = body(); k.lastChanceFrom = e; k.refill(); k.hp = 10; k.takeHit(blow, e, by); assert.ok(k.alive(), 'a lantern gives it back');
 }
 // Second Wind (was Quick Draught): rally wins back more.
 {

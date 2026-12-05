@@ -337,7 +337,12 @@ const CONFIG = {
   // bar (`heavy` for a heavy, `counter` for a counter), never more than the grey part. `opening`: the first blow landed on
   // a boss reeling from a stun (ES.STAGGER) heals that share of the bar, once a stun. The Finishing Blow's heal:
   // CONFIG.finisher.heal. The one full refill is a lantern (`lantern`).
-  rally: { hold: 4, drain: 0.12, light: 0.05, heavy: 0.09, counter: 0.12, opening: 0.15 },
+  // (pass 458, Aleix: "Bosses are too hard ... I cannot keep up with only the passive heal"; docs/combat-freeflow.md
+  // "Healing, no magic") each blow landed while grey shows holds it `hold` s again; `bossCounter`: a counter (a parry's
+  // answer) landed on a boss heals that share of the bar past the grey; `lastChance`: a boss's killing blow, once a boss
+  // (a lantern gives it back), leaves `left` of the bar, the rest grey, the body kneeling and untouchable `grace` s.
+  rally: { hold: 4, drain: 0.12, light: 0.05, heavy: 0.09, counter: 0.12, opening: 0.15, bossCounter: 0.05,
+           lastChance: { left: 0.1, grace: 1.2 } },
   // The combo (pass 420, docs/combat-freeflow.md "Combo"; Player.comboLanded, js/data/player.js `combo`): each blow the
   // player lands counts, on any foe; a blow taken breaks it, and so does `keep` s with nothing landed. The strikes
   // widen and grow flashier as it climbs (each move's `flow.from`), a finisher comes in by itself after `finisherEvery`
@@ -345,7 +350,9 @@ const CONFIG = {
   // last takedown ready the stun key's takedown (E: the Finishing Blow on the foe it picks, a crowd foe downed at once).
   // `stun`: s a foe the stun lands on reels open (a shield or an armoured swing no bar to it). `serverSlack`: blows the
   // server may have refused (a lost claim) that it still lets a takedown count. Picked by play (pass 420's Call lines).
-  combo: { keep: 2.4, finisherEvery: 4, far: 3.2, takedown: 8, stun: { time: 1.5 }, serverSlack: 2 },
+  // (pass 458) `stun.brace`: s after its reel a stunned foe stays braced, a new stun glancing off it (Enemy.stunned); the
+  // stun counts nothing toward the takedown and wins no health back (resolveCombat).
+  combo: { keep: 2.4, finisherEvery: 4, far: 3.2, takedown: 8, stun: { time: 1.5, brace: 2.5 }, serverSlack: 2 },
   // Lanterns (pass 409, js/lanterns.js): a level's checkpoints. A zone's `lantern` ({ x, z, yaw }: where a death brings the
   // player back) has its post `ahead` m on along its yaw, on the way; lit or rested at with the interact key from within
   // `range` m (no foe awake within CONFIG.rest.blockRange), it refills health and becomes the checkpoint. Its look is the
@@ -541,7 +548,7 @@ const CONFIG = {
   swift: { par: 45, late: 80, pair: 0.5, max: 120, extra: 1, might: { common: 0.03, rare: 0.06, legendary: 0.18 } },
   // Endless (pass 65, PLAN.md track B item 5): a Boss Rush run goes on until everyone falls. Every fight draws from every
   // boss (since 2026-11-21, Aleix). `warmHealth`: any boss's share of its health in the warm-up's fights (CONFIG.pace.warm),
-  // one entry a fight, climbing to whole (Aleix: "making the very first few bosses have lesser stats"; it was 0.45 to 0.7
+  // one entry a fight, climbing to whole (Aleix: "making the very first few bosses have lesser stats"; pass 458: raised from 0.55-0.85 as the boss heals eased the warm-up; it was 0.45 to 0.7
   // for five easier bosses only). No boss comes back until every boss has come,
   // and never twice in a row. Every `crowned`th fight is Crowned (its win offers `crownedOffer` abilities, one of them a
   // legendary); from fight `pairFrom`, every `pairEvery`th fight brings two bosses at once (never a Crowned one). From fight
@@ -572,7 +579,7 @@ const CONFIG = {
   // of the blows grows by `mightLate` more each fight (rushBlows), so a strong kit's long runs end before the 40-fight
   // cap while its middle stays as it was; `mightBlows` back to 0.25. Strong kit, 60 runs: median 25 -> 28, at the cap
   // 3 -> 1 (docs/balance/README.md).
-  endless: { warmHealth: [0.55, 0.65, 0.75, 0.85], crowned: 5, crownedOffer: 4, pairFrom: 9, pairEvery: 5, pairRest: 0.5, pairTurns: true, pairHealth: 0.5, settle: [], mods: [8, 16, 26], longest: 999,
+  endless: { warmHealth: [0.8, 0.9, 1, 1], crowned: 5, crownedOffer: 4, pairFrom: 9, pairEvery: 5, pairRest: 0.5, pairTurns: true, pairHealth: 0.5, settle: [], mods: [8, 16, 26], longest: 999,
              mightBlows: 0.25, mightHealth: 0.6, mightStep: 0.03, mightCap: 1.35, mightLate: 0.15, mightLateFrom: 25 },
   // The kill moment (v7.69.0), drawn only: when a Boss Rush fight's last boss falls, its death and the effects play at
   // `slow` of their speed for `time` s (the simulation and the other players run on), `embers` embers burst from it

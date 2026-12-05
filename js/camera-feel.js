@@ -124,6 +124,7 @@ const cameraFeel = (() => {
     const k = isPlayer(d.body) ? 1 : clamp(1 - Math.hypot(p.x - d.x, p.z - d.z) / F.powerNear, 0, 1);
     if (k > 0) { kick('fov', P[0] * k); kick('y', -P[1] * k); }
   });
+  events.on('lastChance', d => { if (isPlayer(d.body)) { const P = F.powers.undying; kick('fov', P[0]); kick('y', -P[1]); } });   // (pass 458) a boss's killing blow held: the kneel's kick
   events.on('abilityPerk', d => {
     if (!isPlayer(d.body)) return;
     if (d.saved) { const P = F.powers.undying; kick('fov', P[0]); kick('y', -P[1]); return; }   // Unbroken holding a killing blow: wide, with the kneel

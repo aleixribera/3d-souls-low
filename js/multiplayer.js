@@ -1381,7 +1381,8 @@ const multiplayer = (() => {
     // The shield's own answer (pass 316: the striker's blade bounces on it, Player.rebound, so it must be the server's).
     // (pass 447) a reflection out of every light (js/lamp-light.js): the blow rings off it, as the server will judge it
     const dark = e.def.glass && typeof lampLight !== 'undefined' && !lampLight.lit(e, Game, Game.player);
-    const blocked = dark || !e.mending && !(strike.stun && !e.isBoss()) && ((counter !== 'break' && e.shieldTurns(strike.attackId, Game.player)) || counter === 'turn');   // (pass 420) the stun opens a shield
+    const stun = strike.stun && !e.isBoss(), braced = stun && !e.mending && e.stunBrace > 0;   // (pass 458) a braced foe: the stun glances off (Enemy.stunned)
+    const blocked = dark || braced || !e.mending && !stun && ((counter !== 'break' && e.shieldTurns(strike.attackId, Game.player)) || counter === 'turn');   // (pass 420) the stun opens a shield
     e.recoil = 1;
     if (blocked) e.clang(); else e.tint = 1;
     if (!blocked && !e.mending && strike.riposte && strike.attackId === PLAYER_DEF.moveset.counter.light) {   // (pass 436) a fallen, mending foe: the server finishes it

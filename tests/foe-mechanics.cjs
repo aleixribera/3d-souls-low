@@ -82,8 +82,14 @@ crowd.forLevel = null;
   const o = foe('firstMate'); o.beginAttack(o.def.attacks.find(a => a.id === 'mateChop')); o.stateTime = 0.2;
   o.takeHit(stun, at);
   assert.ok(o.state === ES.CHASE && !o.hitbox, 'Odo with most of his bar: the stun only stops his cut');
-  o.hp = o.def.hp * 0.6; o.takeHit(stun, at);
+  o.hp = o.def.hp * 0.6; let r = o.takeHit(stun, at);
+  assert.ok(r.blocked && o.state === ES.CHASE, '(pass 458) braced from the last stun: this one glances off');
+  o.stunBrace = 0; o.takeHit(stun, at);
   assert.equal(o.state, ES.STAGGER, 'a third down, the stun staggers him');
+  // (pass 458, Aleix: "Stun is way too OP") a stunned foe is braced through its reel and a while after: no stun-lock
+  r = o.takeHit(stun, at); assert.ok(r.blocked && o.state === ES.STAGGER, 'a second stun in the reel glances off');
+  const C = g('CONFIG').combo.stun; for (let t = 0; t < o.stunFor + C.brace + 0.1; t += 1 / 60) o.stunBrace -= 1 / 60;
+  o.setState(ES.CHASE); r = o.takeHit(stun, at); assert.ok(!r.blocked && o.state === ES.STAGGER, 'braced no more: the stun lands again');
   const m = foe('powderMonkey'), t1 = foe('cvThug', 2, 0), t2 = foe('cvThug', 9, 0);
   m.kin = t1.kin = t2.kin = [m, t1, t2];
   m.takeHit(stun, at);

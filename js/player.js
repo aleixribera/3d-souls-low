@@ -56,6 +56,7 @@ class Player {
     // Rally (pass 409, CONFIG.rally): health a blow took that landing blows can still win back, the s it holds before it
     // drains, and the health seen last step (so any loss is noticed, whatever took it).
     this.rally = 0; this.rallyHold = 0; this.rallyHp = this.hp;
+    this.lastChanceFrom = null;   // (pass 458) the boss this body's last chance was spent on (takeHit; a lantern gives it back)
     // The combo (pass 420, CONFIG.combo): blows landed in a run (`combo`), s since the last (`comboIdle`), the count the
     // last takedown spent (`comboSpent`), plain strikes since the last finisher (`flowSince`), the moves picked lately
     // (`flowLast`, so the next one differs) and the picks' own seed (the same presses pick the same moves).
@@ -221,6 +222,9 @@ class Player {
     const share = (strike.riposte ? R.counter : strike.heavy || strike.charge > 0 ? R.heavy : R.light) * (1 + (this.kit ? this.kit.mods.rally || 0 : 0));   // Second Wind
     const back = Math.min(this.rally, this.maxHp * share);
     if (back > 0) { this.hp = Math.min(this.hpCap(), this.hp + back); this.rally -= back; }
+    if (this.rally > 0) this.rallyHold = R.hold;   // (pass 458) the grey holds while blows keep landing
+    // (pass 458) a counter on a boss drains him (Shadow of War's drain): health back past the grey, the reward for reading him
+    if (strike.riposte && e && e.isBoss && e.isBoss() && R.bossCounter > 0) this.hp = Math.min(this.hpCap(), this.hp + this.maxHp * R.bossCounter);
     if (stunned && e && e.stunHealed !== e.stuns) {
       e.stunHealed = e.stuns;
       this.hp = Math.min(this.hpCap(), this.hp + this.maxHp * R.opening);
@@ -231,7 +235,7 @@ class Player {
     return this.hp - was;
   }
   // A full refill (a lantern): health to the top, nothing left grey.
-  refill() { this.hp = this.lastHp = this.rallyHp = this.hpCap(); this.rally = 0; this.rallyHold = 0; }
+  refill() { this.hp = this.lastHp = this.rallyHp = this.hpCap(); this.rally = 0; this.rallyHold = 0; this.lastChanceFrom = null; }
   refillItems() { for (const [id, it] of Object.entries(this.inventory)) if (ITEMS[id].refillOnRest) it.count = it.max; }
   // ---- The combo (pass 420, docs/combat-freeflow.md "Combo"; CONFIG.combo) ----------------------------------------------
   // A blow of this body's landed on a foe (resolveCombat; not turned by a guard): the count climbs, on any foe.
@@ -1167,7 +1171,14 @@ class Player {
     if (rooted) { damage *= 1 - st.rootV.cut; knock = 0; }
     const floor = this.floorHp(), saved = floor > 0 && damage > 0 && !blocked && this.hp - damage < floor;   // Unbroken: no blow takes you below its floor
     if (floor > 0 && !saved) damage = Math.min(damage, Math.max(0, this.hp - floor));   // a guarded chip holds at it too, unsaid
+    // (pass 458) Last chance (CONFIG.rally.lastChance; Shadow of War's): a boss's killing blow, once a boss, leaves a sliver
+    // and the blow's health grey, the body down on a knee and untouchable a moment: landing blows wins it back (rally).
+    const LC = CONFIG.rally.lastChance, last = !saved && !blocked && damage > 0 && this.hp - damage <= 0 && this.hp > 0 && !!LC
+      && foe && foe.isBoss && foe.isBoss() && this.lastChanceFrom !== foe && this.state !== PS.HELD;   // a grip's death stays its own
+    if (last) { this.lastChanceFrom = foe; damage = Math.max(0, this.hp - Math.max(1, this.maxHp * LC.left)); }
     this.hp = saved ? Math.min(this.hp, floor) : Math.max(0, this.hp - damage);
+    if (last) { this.hitbox = null; this.execGrace = Math.max(this.execGrace, LC.grace); this.stunTime = C.staggerTime; this.setState(PS.STAGGER);
+      events.emit('lastChance', { body: this, enemy: foe }); this.breakCombo('hit'); return { blocked: false, saved: true, lastChance: true }; }
     if (!blocked && damage > 0) this.breakCombo('hit');   // (pass 420) a blow taken breaks the combo
     if (saved) events.emit('abilityPerk', { body: this, perk: 'press/undying', saved: true });
     if (damage > 0) this.root = 0;   // a blow taken ends a held strike (js/abilities.js ends its thrusts too)

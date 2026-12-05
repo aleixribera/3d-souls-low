@@ -561,6 +561,7 @@ class Enemy {
     // A ground area hit's wind-up keeps its own length at any pace (CONFIG.area: its tell is a promise).
     this.stateTime += this.state === ES.RECOVER ? dt * this.pace / this.recoverMul : this.state === ES.WINDUP ? dt * this.windupRate() : dt;
     this.updateFeedback(dt);
+    if (this.stunBrace > 0) this.stunBrace -= dt;   // (pass 458) braced against a new stun (Enemy.stunned)
     if (d.lean) { const st = this.state, out = st === ES.CHASE || st === ES.WINDUP || st === ES.ACTIVE || ((st === ES.RECOVER || st === ES.HURT || st === ES.PARRIED || st === ES.STAGGER) && this.leanK > 0);
       this.leanK = clamp(this.leanK + (out ? dt : -dt) / CONFIG.player.ahead.ramp, 0, 1); }
     if (d.reel) this.reelK = clamp((this.reelK || 0) + (this.state === ES.PARRIED ? dt : -dt) / CONFIG.player.ahead.ramp, 0, 1);
@@ -1543,7 +1544,11 @@ class Enemy {
 
   // The stun (pass 420, the player's E; CONFIG.combo.stun): whatever it was doing (a raised shield, a counter stance, an
   // armoured swing), it reels open for `time` s, its run of blows taken forgotten. A boss takes it as any light blow.
+  // (pass 458, Aleix: "Stun is way too OP"; Arkham's and Shadow of War's stun opens a foe once, never a lock) a foe stunned
+  // stays braced through its reel and `brace` s after it: a stun then glances off it as off a guard (the striker rebounds,
+  // open), so the stun opens a foe for the blows that follow and spamming it does not hold one down.
   stunned(strike, kx, kz) {
+    if (this.stunBrace > 0) { this.kx += kx * 0.2; this.kz += kz * 0.2; this.clang(); this.blockTime = 0; events.emit('foeStunned', { enemy: this, time: 0, braced: true }); return { died: false, blocked: true }; }
     this.loseHp(strike.damage); this.struckTime = 0; this.mash = 0; this.guardHits = 0; this.bashDue = false;
     if (this.hp <= 0 && this.outlast()) return { died: false };
     if (this.hp <= 0) { this.hitbox = null; this.setState(ES.DEAD); return { died: true }; }
@@ -1553,16 +1558,17 @@ class Enemy {
     const S = this.def.stun || {};
     if (S.after && this.hp > this.def.hp * S.after) {
       if (this.state === ES.WINDUP || this.state === ES.ACTIVE) { this.hitbox = null; this.cooldown = Math.max(this.cooldown, this.def.cooldown[0]); this.setState(ES.CHASE); }
+      this.stunBrace = CONFIG.combo.stun.brace;
       events.emit('foeStunned', { enemy: this, time: 0 });
       return { died: false };
     }
     if (!this.def.rooted) { this.kx += kx; this.kz += kz; }
-    this.hitbox = null; this.setState(ES.STAGGER); this.stunFor = S.time || CONFIG.combo.stun.time;
+    this.hitbox = null; this.setState(ES.STAGGER); this.stunFor = S.time || CONFIG.combo.stun.time; this.stunBrace = this.stunFor + CONFIG.combo.stun.brace;
     events.emit('foeStunned', { enemy: this, time: this.stunFor });
     // the burst spares a foe held in a Finishing Blow (EXECUTED, netExec online), one that can't be hurt, and an elite above its `after`
     if (S.burst) for (const k of this.kin || []) if (k !== this && k.alive() && !k.mending && !k.isBoss() && !k.invulnerable() && !k.netExec && k.state !== ES.EXECUTED
       && !(k.def.stun && k.def.stun.after && k.hp > k.def.hp * k.def.stun.after) && Math.hypot(k.x - this.x, k.z - this.z) <= S.burst.range) {
-      k.hitbox = null; k.setState(ES.STAGGER); k.stunFor = S.burst.time; events.emit('foeStunned', { enemy: k, time: k.stunFor });
+      k.hitbox = null; k.setState(ES.STAGGER); k.stunFor = S.burst.time; k.stunBrace = k.stunFor + CONFIG.combo.stun.brace; events.emit('foeStunned', { enemy: k, time: k.stunFor });
     }
     return { died: false, stunned: true };
   }

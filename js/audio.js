@@ -665,6 +665,7 @@ function registerAudioListeners() {
   const held = (p, mod) => p && p === Game.player && p.kit && p.kit.mods[mod] > 0;
   on('abilityPicked', d => { if (d.id === 'iron-blood') audio.play('abilityClank', { vel: 0.7, delay: 0.1 }); });
   on('dashReady', d => { if (held(d.body, 'dashRefill')) audio.play('abilityChime', { vel: 0.35 }); });
+  on('lastChance', d => { if (d.body === Game.player) audio.play('abilityUnbrokenHeld', { vel: 1 }); });   // (pass 458) last chance: a boss's killing blow held
   on('rallied', d => { if (held(d.player, 'rally')) audio.play('abilityGulp', { vel: 0.4, delay: 0.02 }); });   // Second Wind
   on('strike', d => { if (!d.blocked && d.strike && d.strike.riposte && held(d.attacker, 'riposte')) audio.play('abilityFrost', { vel: 0.45 }); });
   on('finisher', d => { if (held(d.player, 'finisher')) audio.play('abilityInk', { vel: 0.5 }); });

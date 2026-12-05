@@ -883,6 +883,7 @@ globalThis.host = (() => {
       ...(e.downFor > 0 ? { down: e.downFor } : null),   // (pass 391) downed by a bell's toll, for its pose
       ...(e.mending ? { mending: 1 } : null),   // (pass 436) fallen mending: its clock (js/mend-view.js), a blow finishes it
       ...(e.stunFor > 0 ? { stun: e.stunFor } : null),   // (pass 425) reeling from the stun, for its sway and its ring of stars
+      ...(e.stunBrace > 0 ? { brace: Math.round(e.stunBrace * 10) / 10 } : null),   // (pass 458) braced: a stun glances off (the striker's rebound, multiplayer.hit)
       ...(e.gilt > 0.02 || e.gildedFor > 0 ? { gilt: Math.round(e.gilt * 50) / 50, gilded: e.gildedFor || 0 } : null),   // (pass 433) Aurel's gilt, for its gold (js/gilt-view.js)
       ...(e.cut.length ? { cut: e.cut.slice() } : null),   // (pass 402) the Carillon's bells cut off (attack ids): drawn gone
     })), events: drain ? eventList.splice(0) : [], shots: drain ? bolts.splice(0) : [],
@@ -940,7 +941,7 @@ globalThis.host = (() => {
     abilityOwlLanded(e, strike, result);
     if (!Number.isFinite(e.hp)) e.hp = hp;   // a bar can never become NaN (alive yet unkillable)
     creditDamage(id, hp - e.hp); noteDamage(e, id, hp - e.hp);
-    if (!result.blocked) { gainCharge(id, pressGain(strike)); comboOf(id).n++; combos.get(id).at = time; } else abilityBlocked(perkOf(id), e, strike);
+    if (!result.blocked) { const c = comboOf(id); if (!strike.stun) { gainCharge(id, pressGain(strike)); c.n++; } c.at = time; } else abilityBlocked(perkOf(id), e, strike);   // (pass 458) the stun keeps the count going, adds nothing
     if (riposte && !result.blocked) {
       const enemies = spent && spent.opening === opening && spent.swing === swing ? spent.enemies : new Set();
       enemies.add(e.netId); spentOpening.set(id, { opening, swing, enemies });
@@ -951,7 +952,7 @@ globalThis.host = (() => {
     eventList.push({ type: 'strike', player: id, enemy: e.netId, strike: strike.owl ? { ...strike, owl: undefined } : strike, blocked: !!result.blocked,
       at: { x: e.x, y: e.y + e.height * EYE, z: e.z } });
     if (a.charge && msg.charge >= 1 && !result.blocked) abilityPowers.trigger(id, holderOf(id), kit, 'fullHeavy', { enemy: e });   // Storm King
-    if (!result.blocked && kit.whens.has('hits')) abilityPowers.trigger(id, holderOf(id), kit, 'hits', { enemy: e, strike });   // Static Edge, Gale Crescent, a twin
+    if (!result.blocked && !strike.stun && kit.whens.has('hits')) abilityPowers.trigger(id, holderOf(id), kit, 'hits', { enemy: e, strike });   // Static Edge, Gale Crescent, a twin
     if (!result.blocked && a.stringEnd && kit.whens.has('stringEnd')) abilityPowers.trigger(id, holderOf(id), kit, 'stringEnd', { enemy: e, strike });   // Ember Lick
     if (!result.blocked && DASH_ATTACKS.has(a.id) && kit.whens.has('dashStrike')) abilityPowers.trigger(id, holderOf(id), kit, 'dashStrike', { enemy: e, strike });   // Petal Cut
     if (riposte && !result.blocked && kit.whens.has('counter')) abilityPowers.trigger(id, holderOf(id), kit, 'counter', { enemy: e });   // Pyre

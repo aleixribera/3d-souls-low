@@ -1203,8 +1203,8 @@ function validateData({ visual = true } = {}) {
   }
   { const K = CONFIG.combo, A = Object.values(M.attacks).filter(a => a.combo);
     need(K && ['keep', 'far'].every(k => num(K[k]) && K[k] > 0) && [K.finisherEvery, K.takedown].every(v => Number.isInteger(v) && v >= 1)
-      && Number.isInteger(K.serverSlack) && K.serverSlack >= 0 && K.serverSlack < K.takedown && K.stun && num(K.stun.time) && K.stun.time > 0,
-      'CONFIG.combo: keep and far above 0, finisherEvery and takedown whole numbers 1 or more, serverSlack a whole number under takedown, stun.time above 0.');
+      && Number.isInteger(K.serverSlack) && K.serverSlack >= 0 && K.serverSlack < K.takedown && K.stun && num(K.stun.time) && K.stun.time > 0 && num(K.stun.brace) && K.stun.brace >= 0,
+      'CONFIG.combo: keep and far above 0, finisherEvery and takedown whole numbers 1 or more, serverSlack a whole number under takedown, stun.time above 0, stun.brace 0 or more.');
     need(M.attacks[M.ground.light].combo && A.some(a => !a.combo.finisher && a.combo.from === 0 && a.combo.reach !== 'far') && A.some(a => a.combo.finisher && a.combo.from === 0)
       && A.some(a => !a.combo.finisher && a.combo.reach !== 'near' && a.combo.from === 0),
       'Player moveset: the combo needs the opener among its picks, a near and a far-reaching strike and a finisher open from a count of 0.');
@@ -1259,8 +1259,9 @@ function validateData({ visual = true } = {}) {
     need(num(F.deflect) && F.deflect > 0 && F.deflect < 1, 'CONFIG.finisher.deflect: the share a deflect fills of a crack, above 0 and under 1.');
     // (pass 409) rally and the lanterns (no flasks: docs/combat-freeflow.md "Healing, no magic")
     const RA = CONFIG.rally, LA = CONFIG.lantern, hex = v => Number.isInteger(v) && v >= 0 && v <= 0xffffff;
-    need(RA && ['hold', 'drain'].every(k => num(RA[k]) && RA[k] > 0) && ['light', 'heavy', 'counter', 'opening'].every(k => num(RA[k]) && RA[k] >= 0 && RA[k] < 1),
-      'CONFIG.rally: hold (s) and drain (a share of the bar a second) above 0; light, heavy, counter and opening shares of the bar, 0 or more and under 1.');
+    need(RA && ['hold', 'drain'].every(k => num(RA[k]) && RA[k] > 0) && ['light', 'heavy', 'counter', 'opening', 'bossCounter'].every(k => num(RA[k]) && RA[k] >= 0 && RA[k] < 1)
+      && (!RA.lastChance || (num(RA.lastChance.left) && RA.lastChance.left > 0 && RA.lastChance.left < 1 && num(RA.lastChance.grace) && RA.lastChance.grace >= 0)),
+      'CONFIG.rally: hold (s) and drain (a share of the bar a second) above 0; light, heavy, counter, opening and bossCounter shares of the bar, 0 or more and under 1; lastChance (or null) { left: a share of the bar above 0 and under 1, grace: s }.');
     need(LA && ['ahead', 'range', 'dim', 'glow'].every(k => num(LA[k]) && LA[k] > 0) && num(LA.flicker) && LA.flicker >= 0 && LA.flicker < 1 && LA.ahead < LA.range
       && LA.looks && Object.values(LA.looks).length && Object.values(LA.looks).every(l => l && hex(l.glass) && Object.values(l).every(hex)),
       'CONFIG.lantern: ahead (under range), range, dim and glow above 0, flicker 0 to under 1; each look a set of hex colours with its glass.');
