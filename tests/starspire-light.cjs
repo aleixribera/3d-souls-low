@@ -34,7 +34,7 @@ const toLight = () => { for (let i = 0; i < 6000 && !L.lit(foe, Game, p); i++) L
 const glances = []; events.on('glassGlance', d => glances.push(d));
 toDark(); foe.setState(ES.CHASE); let hp = foe.hp;
 let r = foe.takeHit(strike, p);
-assert.ok(r.blocked && foe.hp === hp && glances.length === 1, 'in the dark: the blow rings off the glass, nothing lands');
+assert.ok(r.blocked && r.glance && foe.hp === hp && glances.length === 1, 'in the dark: the blow rings off the glass, nothing lands');
 r = foe.takeHit({ ...strike, stun: true }, p);
 assert.ok(r.blocked && foe.state !== ES.STUN && foe.hp === hp, 'in the dark: a stun takes nothing');
 r = foe.takeHit({ ...strike, riposte: true }, p);
@@ -72,5 +72,6 @@ const was = L.time; L.present({ time: was + 3 }); assert.ok(Math.abs(L.time - wa
 const src = f => fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8');
 assert.ok(/lampLight\.update\(this, dt\)/.test(src('game.js')) && /lampLight\.update\(Game, CONFIG\.step, true\)/.test(src('lobby-sim.js'))
   && /lampLight\.present\(d\)/.test(src('multiplayer.js')), 'the lamps turn alone, on the server, and each browser takes its clock');
+assert.ok(/res\.blocked && !res\.opened && !res\.glance\) bounced/.test(src('combat.js')), 'a glance does not bounce the blade back');
 assert.ok(/const dark = e\.def\.glass && typeof lampLight/.test(src('multiplayer.js')) && /'glassGlance' && Game\.kind/.test(src('lobby-sim.js')), 'a browser predicts the ring off the glass; the server sends it');
 console.log(`starspire-light: lit ${(lit / seen.length * 100).toFixed(0)}% of a turn, a glance in the dark, a landed blow in the light, the Lamplighter real only before him: ok`);

@@ -1612,7 +1612,7 @@ class Enemy {
       this.kx += kx * 0.1; this.kz += kz * 0.1; this.clang(); this.blockTime = 0;
       if (this.in('unaware')) this.setState(ES.CHASE);
       events.emit('glassGlance', { enemy: this, x: this.x, y: this.y, z: this.z });
-      return { died: false, blocked: true };
+      return { died: false, blocked: true, glance: true };   // a glance: the blade passes through, no bounce (combat.js)
     }
     if (strike.stun && !this.isBoss()) return this.stunned(strike, kx, kz);   // (pass 420) the stun: through any guard or armour
     const def = this.def;

@@ -230,7 +230,7 @@ function resolveCombat(game) {
     if (!net && e.cracks > cracks) abilityReport(p, 'crack', { enemy: e });   // Shatter Guard (online: the server sees the crack)
     if (res.opened) p.openCounter(CONFIG.parry.riposteTime, 'break', e);   // a stance broken, a wind-up faltered: open
     if (res.finisher) finisher.start(p, e);   // the counter on a guard cracked to the last (online: the server grants it)
-    if (res.blocked && !res.opened) bounced = e;
+    if (res.blocked && !res.opened && !res.glance) bounced = e;   // (pass 447) through glass in the dark: no bounce
   }
   // The clang (pass 316): a blow a guard turned bounces off it, once every body it met this step has been struck.
   if (bounced && p.hitbox) p.rebound(bounced);

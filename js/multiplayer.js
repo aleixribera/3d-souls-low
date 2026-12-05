@@ -1392,7 +1392,7 @@ const multiplayer = (() => {
       e.netCounterUntil = performance.now() / 1000 + CONFIG.parry.counterReel + C.interpolation;
       e.learned.length = known;
     }
-    return { blocked, opened: counter === 'break', died: false };
+    return { blocked, opened: counter === 'break', died: false, glance: dark && !!blocked };
   }
   // A deflect (pass 85): the blow's index goes too, so the server knows a string's last blow (which opens the foe) from
   // an earlier one (turned aside, the string goes on until a counter lands). Every deflect opens a counter; returns
