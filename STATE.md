@@ -8,6 +8,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 348 (Combat camera, 345's cuts): foe in front a pale halftone, judges 2/3, 3/3; gangway hidden 6 to 0; met (`docs/camera-348/`).
 - 337/340 (Story): level 1 foes met 6/7/7; bars and tells over each foe's top (`docs/story/foes/`).
 - 294 (Bosses): Aldric reworked; awaits Aleix.
+- 358 (Bosses): Bertil look cut, 5/5/5 (was 4); "a chunky toy" (BACKLOG).
 - 355-357 (Bosses): Gemini 6/5/6; glaive off floor; split tabard, shin .60 -> 0; met.
 - 353 (Bosses): Brann 2.5x, cold rim, leap in frame; scary 4/4/4 cut, after preferred.
 - 332 (Bosses): `stature` 2 of 2 cut: shaped legs, necks, fitted coat; Warden 5/5/5, Ostrey 4/4/5 (`docs/bosses/stature-332.jpg`).
@@ -20,11 +21,10 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Combat: 319, 325, 326, 327, 331 unreleased; 331 foe marks: bash 3/3, rope 3/3, rally break cut.
 - Pass 329 (Story): groups tuned; next `docs/level1-rebuild-progress.md`. Broken: `corvel-foe-figures` (334 Brute tris).
 - S4 left: notes 11-13, 15; judges; popup. UI style met (323).
-- S4b: Antlered Hunger (288), Bertil (289), King's Blade (291, BACKLOG). 9 to go.
+- S4b: Antlered Hunger (288), Bertil (289, 358), King's Blade (291, BACKLOG). 9 to go.
 - Judge won: Agathe, Ringer, Tree, Gemini, Ostrey, Hollis, Oswin, Castellans, Bertil.
 - Speed (301): P1 2/2. Open: Gull Rock first frame, card (`docs/speed.md`). Node tests (309): 138 -> ~66 s, budget 60.
 - Rush stopped at R5 (219): waits on S4, R6 after; bug fixes only.
-- Phone (Now 4): awaits Aleix's iPhone.
 
 ## Works
 
@@ -81,7 +81,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Broken
 
-- Release (318): red releases (11 of 14, v7.286-v7.300) were their commits' red CI: others' breaks pushed on red, the counter test's punish roll (shard 4), the reconnect blink. Both tests fixed; a green main CI run now publishes a version players lack (container.yaml catch-up). v7.301-v7.303 live by 00:48 (tag to players 14-16 min, their own CI). Flaky once: reconnect-browser "menu recovery" (friend dropped, local 1 of 3).
+- Release (318): red releases (11 of 14) were their commits' red CI (others' breaks, shard 4's punish roll, the reconnect blink). Fixed; a green main CI run now publishes a version players lack (container.yaml catch-up). v7.301-v7.303 live by 00:48 (tag to players 14-16 min, their own CI). Flaky once: reconnect-browser "menu recovery" (friend dropped, local 1 of 3).
 - Not in CI: `lobby-polish-browser` (flaky), `experience-browser` (320x568). Flaky once: `revive` (164). Both Rush smoke flakes hardened (271).
 
 ## Needs Aleix
