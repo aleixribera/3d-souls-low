@@ -3,7 +3,7 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-- 396 (S5 Mosshorn foes): met; judges 3/3, 2/3; careless 16/30.
+- 400 (S5 Mosshorn): careless 10/30, fresh stuck 0, tries 4.0; door `wip/pass-400` after 399's track; stair 4.
 - 395 Hushfall foes met; 398 CI green (393/395/396 tests), Warden lean Story only.
 - 392 (Camera, notes 1-3, 2 of 2): met; sights, boat after helm scene; walk hidden 7->4, cut 10->2 (open: beach corner).
 - 385 (Story, S5 clean slate, 2 of 2): met: old foes, ending, companions out; Story's four cut (`docs/clean-slate.md`).
