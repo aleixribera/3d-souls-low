@@ -8,10 +8,12 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
   run at once as many as make sense on separate files (Aleix, 2026-12-04: "Run more passes at the same time if you
   want, as long as it makes sense and they won't trip over each other"), sharing the browser slots; the Fedora laptop
   is open for testing ("the laptop is open for testing!"). A track waits on another only where an item says so.
-- **No usage limit:** "I will stop it when I want".
+- **No usage limit.**
 - **Fast passes** ("cut the time to 1/10th"; "there was a lot of bloat"): a pass is as short as its work allows. One test and one frame while working; judges,
-  readers and 1x plays once per item, at its end, with the diff review; scripted plays at `ARENA_FAST`. Check:
-  minutes per item met over the last 10 items.
+  readers and 1x plays once per item, at its end, with the diff review; scripted plays at `ARENA_FAST`. Now: island
+  1's notes in 1-3 hours (Aleix: "we don't have all day"): every note whose
+  files don't overlap runs as its own pass at once, browsers over the PC's two slots and the laptop; a
+  pass ships on its own checks and never waits on CI (a red CI goes first). Check: minutes per item met.
 - **Tests stay short** (Aleix, 2026-12-05: "if not, the game just gets stuck on long tests"): CI under 8 min,
   the node group under 60 s, any one check a pass runs under 2 min, waits on CI or a lock count. A
   check over its budget is cut down in the pass that sees it; every coach run names the slowest checks and the next
@@ -19,8 +21,6 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
 - **Nothing waits on Aleix:** "if I find something I will tell you". Taste picks are the judges', each with a
   `Call:` line; what he finds when he plays comes in first in line. The level-1 gate is open (2026-12-05: "WE ARE
   READY TO START WORKING ON THE OTHER LEVELS"); his notes' shared fixes land in the kit every island uses.
-- **The look: Bright and Bold** (Aleix: "I am decided"): look C carried out to sea for the whole game and its
-  presentation (`docs/style/board-1-boardc.jpg`; settings `tools/style-boards/directions.cjs` `boardc`).
 - **A more organic world** ("a bit more organic world", yet "some squared things are fine, like a normal town"):
   the kit (S3) takes any outline at any angle; the way across an island winds; a square place keeps streets off it
   at uneven places, props breaking it up; each boss's arena sized to it ("don't be afraid to have larger arenas for
