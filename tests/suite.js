@@ -2896,6 +2896,8 @@
     }
   });
 
+  // A foe that never walks or attacks (no walking, no attacks), for the walls' tests.
+  const rooted = id => ({ ...(typeof id === 'string' ? A.ENEMY_BY_ID[id] : id), speed: 0, firstDelay: [999, 999] });
   test('barricades: one holds the player and stops bolts and sight while shut, falls when its street is won, and counts toward completion', () => {
     Game.startLevel('test-town'); sim.begin(); log.length = 0;
     const p = Game.player, Z = Game.zones.find(z => z.id === 'zone-street'); sturdy(p);

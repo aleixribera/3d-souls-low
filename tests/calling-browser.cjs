@@ -170,13 +170,11 @@ const out = process.env.CALLING_SHOTS || '.scratch/calling';
     if (mods.length) assert.equal(await a.locator('#rushMods').textContent(), mods.map(id => app.sim.inspect().Game.update.constructor('return RUSH_MODIFIER_BY_ID')()[id].name).join(' · '));
     else assert.equal(await a.locator('#rushMods').isVisible(), false, 'none before the modifiers start');
     await a.screenshot({ path: `${out}/crowned-fight.png` });
-    // (pass 363) the shieldless guard online: both hold block, each browser drawing its own guard and the other's
-    for (const pg of [a, b]) await pg.evaluate(() => input.down(ACTIONS.block[0]));
-    // On a slow runner the boss may have him in hitstun when the key goes down: the held guard comes up once he can act.
-    const guarded = await a.waitForFunction(() => Game.player.state === PS.BLOCK, null, { timeout: 8000 }).then(() => true, () => false);
-    assert.ok(guarded, `a guards online (state ${await a.evaluate(() => Game.player.state + ', hp ' + Game.player.hp)})`);
-    await a.screenshot({ path: `${out}/guard-online-a.png` }); await b.screenshot({ path: `${out}/guard-online-b.png` });
-    for (const pg of [a, b]) await pg.evaluate(() => input.up(ACTIONS.block[0]));
+    // (pass 408) no guard online: the counter key held raises no block, in either browser.
+    for (const pg of [a, b]) await pg.evaluate(() => input.down(ACTIONS.counter[0]));
+    await a.waitForTimeout(300);
+    for (const pg of [a, b]) assert.notEqual(await pg.evaluate(() => Game.player.state), await pg.evaluate(() => PS.BLOCK), 'a held counter raises no guard online');
+    for (const pg of [a, b]) await pg.evaluate(() => input.up(ACTIONS.counter[0]));
     // Pause: each ability held, with its level, rarity and what it does.
     await a.evaluate(() => Game.showMenu('pause'));
     assert.deepEqual(await a.locator('#menuSide .held-list li').evaluateAll(ls => ls.map(l => l.dataset.ability)), ['time-rift']);
