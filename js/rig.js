@@ -101,10 +101,10 @@ class Rig {
     this.leanF = 0; this.leanS = 0; this.leanFwd = null; this.leanYaw = null;   // weightLean's smoothed lean
     scene.add(this.root, this.shadow);
   }
-  drawnTop() {   // the highest piece shown now, as measured at rest (figureTops)
+  drawnTop() {   // the highest piece shown now, as measured at rest (figureTops), with room for its idle to lift it (fx.topSway)
     let t = 0;
     for (let i = 0; i < this.tops.length; i++) { const p = this.tops[i]; if (p.top > t && p.mesh.visible) t = p.top; }
-    return t;
+    return t * (1 + CONFIG.fx.topSway);
   }
   reset() {
     this.tip.rotation.set(0, 0, 0);

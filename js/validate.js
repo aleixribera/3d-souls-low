@@ -1027,6 +1027,7 @@ function validateData({ visual = true } = {}) {
   need(num(EN.mightLate) && EN.mightLate >= 0 && EN.mightLate <= 1 && whole(EN.mightLateFrom, 1), "CONFIG.endless.mightLate: 0 to 1, how much more the kit's share of the blows grows each fight past mightLateFrom (a whole number, 1 or more) fights won (pass 193).");
   need(num(EN.mightCap) && EN.mightCap >= 1 && EN.mightCap <= 3, "CONFIG.endless.mightCap: 1 to 3, the most a kit grows a boss's bars (pass 192).");
   need(num(CONFIG.bot.counterReach) && CONFIG.bot.counterReach > 0 && CONFIG.bot.counterReach <= 1, "CONFIG.bot.counterReach: a share in (0, 1] of the counter's flash-step range (pass 174).");
+  need(num(CONFIG.fx.topSway) && CONFIG.fx.topSway >= 0 && CONFIG.fx.topSway < 0.2, "CONFIG.fx.topSway: 0 to 0.2, the share of a figure's resting top its idle may lift it by (pass 351, Rig.drawnTop).");
   if (CONFIG.fx && CONFIG.fx.strikeShake) need(num(CONFIG.fx.strikeShake.player) && CONFIG.fx.strikeShake.player > 0, "CONFIG.fx.strikeShake.player: above 0, what a player's blow is divided by before it shakes the camera (pass 174).");
   need(RUSH.health && Object.entries(RUSH.health).every(([id, k]) => Object.hasOwn(ENEMY_BY_ID, id) && isBossDef(ENEMY_BY_ID[id]) && num(k) && k > 0 && k <= 1),
     'RUSH.health: a share in (0, 1] for bosses.');

@@ -844,6 +844,9 @@ const CONFIG = {
         recoilTime: 0.25, recoilLean: 0.26, counterRecoil: 2.2, clangRecoil: 0.45, counterTint: 0.35, windupGlowTime: 0.08, crackTime: 0.5, idleBlendRate: 5, haftBlendRate: 9,
         trailDrain: 0.22, deadTargetTime: 1.5,
         tagRange: 22, tagGap: 0.22,   // overhead enemy health bars: max distance, height above the head
+        // (pass 351) the share of a figure's resting top its idle (breath, nod, an animator's random phase) may lift it by:
+        // the Antlered Hunger's antlers rose 2.2% (0.16 m) over rest and its bar's middle met them on CI (Rig.drawnTop)
+        topSway: 0.03,
         bursts: {   // colour, particle count and speed of every combat burst
           hit: { color: 0xe8d8a0, count: 12, speed: 4.5 },
           riposte: { color: 0xffffff, count: 22, speed: 6.5 },

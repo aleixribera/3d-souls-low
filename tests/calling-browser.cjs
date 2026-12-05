@@ -50,6 +50,11 @@ const out = process.env.CALLING_SHOTS || '.scratch/calling';
     const opening = ['pillagerCaptain', 'bellWarden', 'giant', 'antlered', 'ostrey'];
     const newRun = app.sim.newRun, calling = app.sim.calling; let skip = 0;
     app.sim.newRun = () => newRun(opening);
+    // (pass 351) The pick's time limit (CONFIG.abilities.pickTime, 30 s of the lobby's clock; its expiry is
+    // tests/abilities.cjs's) is set past this test's reach: on CI's slow runner the screenshots and phone sizes over the
+    // first pick ran it out, so the next fight went on before b chose (run 47477661907) or cut the hold after b's pick
+    // short (1.283 s of 2, run 47468642214). What is checked here is that the fight waits for every pick, then holds.
+    app.sim.abilityPickTime = 600;
     app.sim.calling = (run, fight = 0) => calling(run, fight ? Math.max(fight, skip) : 0);
     const a = await player('Ash'), b = await player('Ember');
     await a.locator('#lobbyAdventure').selectOption('calling/' + C.calling.id);
@@ -129,7 +134,7 @@ const out = process.env.CALLING_SHOTS || '.scratch/calling';
     await b.keyboard.press('ArrowDown');
     await b.keyboard.press('Enter');
     const lastPick = Date.now();
-    await a.waitForFunction(() => !document.getElementById('abilityStatus').textContent, null, { timeout: 5000 });   // everyone chose: no more waiting
+    await a.waitForFunction(() => !document.getElementById('abilityStatus').textContent, null, { timeout: 30000 });   // everyone chose: no more waiting
     await a.waitForFunction(epoch => multiplayer.info.session?.epoch > epoch, epoch, { timeout: 60000 });
     app.sim.pickAbility = pickAbility; app.sim.tick = simTick;
     const held = Date.now() - lastPick, hold = await a.evaluate(() => CONFIG.abilities.pickHold);
