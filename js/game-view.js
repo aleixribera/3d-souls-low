@@ -235,6 +235,56 @@ Object.assign(Game, {
       if (Math.abs(err) < 0.01 && Math.abs(c.recV) < 0.05) c.recenter = false;
     }
   },
+  // (pass 361, Aleix's third play: "I keep walking in the opposite direction of the camera and it doesn't move", "I am
+  // running laterally, and the camera doesn't straighten up", "The mouse is meant to never be used, so the player will
+  // never rotate the camera by themselves"; docs/camera.md) Unlocked, each step: the camera turns itself to sit behind
+  // where the player runs, at any heading, as the free cameras of the great third-person action games do. It aims at the run's heading
+  // smoothed over `follow.heading` s, so a quick tap barely moves it and a held run turns it all the way; its turn speed
+  // springs toward a rate that grows with how far off it is (capped, and its change capped), so it never whips round.
+  // The run is unchanged by it: a held direction keeps the view it was pressed in (moveInput), so a held S or D runs
+  // straight on while the camera comes round behind. After a won fight (faceWay) it turns to the way on instead, and the
+  // held keys take the view as it turns (as U and O do), so the player walks on with nothing but forward.
+  followRun(dt, snap, moving) {
+    const F = CONFIG.camera.follow, c = this.cam, p = this.player, speed = Math.hypot(p.vx, p.vz);
+    if (snap) return;
+    // the run's heading, smoothed; standing still it settles back on the view, so the next run starts from there
+    const h = speed > F.minSpeed ? Math.atan2(p.vx, p.vz) : c.yaw;
+    c.runYaw = c.runYaw === undefined ? c.yaw : c.runYaw + angDiff(h, c.runYaw) * (1 - Math.exp(-dt / F.heading));
+    c.runT = speed > F.minSpeed ? (c.runT || 0) + dt : 0;   // how long he has run: the follow eases in over `start` s, so a tap from still barely turns it
+    let want = 0, accel = F.accel, respond = F.respond;
+    const way = c.wayOn;
+    if (way && (way.t -= dt) > 0 && this.mouseHold <= 0 && !c.keyV && !c.recenter && p.alive()) {
+      // (Aleix: "after fights/events, the camera should stay kind of locked to the point of interest or direction forward
+      // ... once the player moves that way, unlock its subtle lock") a soft hold: it turns to the way on and stays there
+      // while he stands or turns; it lets go into the follow once he has run toward it for `release` s, or away from it
+      // for `away` s (his own choice), or at once on a lock, U, O, I or the mouse.
+      const Wy = F.way, dir = Math.atan2(way.x - p.x, way.z - p.z), off = angDiff(dir, c.yaw);
+      want = Math.sign(off) * Wy.rate * Math.min(1, Math.abs(off) / Wy.full); accel = Wy.accel; respond = Wy.respond;
+      if (Math.abs(off) > Wy.steer) this.lookMoved = true;   // while it turns, a held key takes the view: forward walks the way on
+      if (speed > F.minSpeed) {
+        if (Math.abs(angDiff(Math.atan2(p.vx, p.vz), dir)) < Wy.along) { way.toward += dt; way.off = 0; } else { way.off += dt; way.toward = 0; }
+      } else way.toward = way.off = 0;
+      if (way.toward > Wy.release || way.off > Wy.away) c.wayOn = null;   // he goes on (or his own way): the follow takes over
+      c.runYaw = undefined; c.runT = 0;   // the follow starts afresh, eased in, from the run that comes after
+    } else {
+      if (way) c.wayOn = null;
+      if (this.mouseHold <= 0 && moving > 0 && c.runYaw !== undefined) {
+        const off = angDiff(c.runYaw, c.yaw), a = Math.abs(off);
+        // straight back at the camera, the turn keeps the side it began on (never a flip at 180 degrees)
+        const dir = a > F.back && c.followDir ? c.followDir : Math.sign(off);
+        c.followDir = dir;
+        want = dir * F.rate * Math.min(1, Math.max(0, a - F.dead) / (F.full - F.dead)) * moving * ease(c.runT / F.start);
+      }
+    }
+    const v = c.followV || 0;
+    c.followV = v + clamp((want - v) * respond, -accel, accel) * dt;
+    if (Math.abs(c.followV) < 1e-4 && !want) c.followV = 0;
+    c.yaw += c.followV * dt;
+  },
+  // After a won fight (js/game-level.js, a zone's gate opening) or a scene with a goal (js/story-cutscene.js): the camera
+  // turns to the way on and holds there softly (followRun) (pass 361, Aleix: "After clearing a zone, it always gets stuck
+  // looking backwards, and doesn't let me advance").
+  faceWay(w) { if (w && this.cam) this.cam.wayOn = { x: w.x, z: w.z, t: CONFIG.camera.follow.way.hold, toward: 0, off: 0 }; },
   // Right stick (x, y in -1..1, y down), once per rendered frame: turns the camera like the mouse.
   stickLook(x, y, dt) {
     if (this.mode !== 'play' || this.lock) return;
@@ -444,8 +494,11 @@ Object.assign(Game, {
     // the foe instead of sliding the view), turned by a critically damped spring that also carries the line's own turn
     // (no lag in a circle, no dead zone to stick and slip), its turn rate and acceleration capped. Taking, switching and
     // letting go of a lock glide the same way: the framing (aim, pull-back, pitch, shoulder) springs between targets.
-    if (snap) { c.yawV = 0; c.keyV = 0; c.recenter = false; c.runAhead = 0; }   // nothing turning carries over a snap (a level start, a respawn)
-    if (lock) { c.keyV = 0; c.recenter = false; }   // the camera keys rest while a lock frames the fight
+    if (snap) { c.yawV = 0; c.keyV = 0; c.recenter = false; c.followV = 0; c.runYaw = undefined; c.runT = 0; c.wayOn = null; }   // nothing turning carries over a snap (a level start, a respawn)
+    if (lock) {   // the camera keys and the follow rest while a lock frames the fight; the run after it starts the follow afresh
+      c.keyV = 0; c.recenter = false; c.followV = 0; c.runYaw = undefined; c.runT = 0; c.followDir = 0;
+      if (lock.alive()) c.wayOn = null;   // a new fight (a lock on a living foe) drops a way turn still waiting (review, pass 361)
+    }
     const lockPitch = lock ? Lk.raise + Math.max(0, pitch) * 0.5 - Math.min(Lk.lookUpMax, Math.max(0, lock.height - 2) * Lk.lookUp) : pitch;
     {
       const fr = c.fr || (c.fr = { x: 0, z: 0, y: 0, d: 0, w: 0, sh: 0, h: 0, vx: 0, vz: 0, vy: 0, vd: 0, vw: 0, vsh: 0, vh: 0 });
@@ -489,20 +542,16 @@ Object.assign(Game, {
       this.mouseHold = Math.max(0, this.mouseHold - dt);
       if (!snap) this.keyLook(dt);
       if (c.yawV) { c.yaw += c.yawV * dt; c.yawV *= Math.exp(-Lk.releaseDamp * dt); if (Math.abs(c.yawV) < 1e-3) c.yawV = 0; }   // a lock let go: its turn eases out
-      const moving = clamp(Math.hypot(p.vx, p.vz) / K.moveSpeed, 0, 1);
-      look.x += p.vx / K.moveSpeed * K.lead * moving; look.z += p.vz / K.moveSpeed * K.lead * moving;   // lead into the run
+      const moving = clamp(Math.hypot(p.vx, p.vz) / K.moveSpeed, 0, 1), ld = c.ld || (c.ld = { x: 0, z: 0 });
+      // lead into the run, eased (pass 361: at once, a left-right tap swung the aim with it, "this whole shaking")
+      const lq = snap ? 1 : 1 - Math.exp(-K.leadRate * dt);
+      ld.x += (p.vx / K.moveSpeed * K.lead * moving - ld.x) * lq; ld.z += (p.vz / K.moveSpeed * K.lead * moving - ld.z) * lq;
+      look.x += ld.x; look.z += ld.z;
+      this.followRun(dt, snap, moving);
       if (this.mouseHold <= 0 && moving > 0) {
-        // (pass 325, Aleix: "WASD movement feels too wrong, because the camera also moves to where the player is running")
-        // Only a run away from the camera swings it (none sideways or back, so A, D and S never spin it). Keys and mouse:
-        // slowly, and only once the run has held within `follow.cone` rad of the view for `follow.delay` s; a pad or touch
-        // stick: the gentle follow at once.
-        const F = K.follow, off = angDiff(p.yaw, c.yaw), stick = input.device === 'pad' || (typeof touch !== 'undefined' && (touch.move.x || touch.move.y));
-        c.runAhead = Math.abs(off) < F.cone ? (c.runAhead || 0) + dt : 0;   // (and none while standing or turning the view: below)
-        const gate = stick ? 1 : clamp((c.runAhead - F.delay) / F.ramp, 0, 1);
-        c.yaw += Math.sin(off) * Math.max(0, Math.cos(off)) * (stick ? K.yawFollow : F.keys) * gate * moving * dt;
         c.pitch += (K.levelPitch - c.pitch) * (1 - Math.exp(-K.levelRate * moving * dt));
         pitch = c.pitch;
-      } else c.runAhead = 0;
+      }
       // the lean toward the nearest foe, eased (pass 325: a new nearest foe, or one dying, jumped the aim at once)
       const e = this.target(), ln = c.lean || (c.lean = { x: 0, z: 0, w: 0 });
       let lx = 0, lz = 0, lw = 0;

@@ -5686,19 +5686,35 @@
       expect.ok(sim.until(() => e.hp < hp, 1.5) >= 0, 'a light from there lands');
     } finally { delete e.update; }
   });
-  test('Keys and mouse: A, D or S held never turn the camera; a run straight on swings it slowly, late (pass 325)', () => {
+  test('Keys: a held S or D runs straight on while the camera comes round behind; a tap barely turns it; a won fight turns it to the way on (pass 361)', () => {
     Game.startFight('torchboy'); Game.loading = 0; sim.begin(); Game.setLock(null); Game.retarget = false;
-    const isHeld = input.isHeld, realConsume = input.consume, dev = input.device, p = Game.player, e = Game.duel; e.update = function () {}; e.x = p.x + 40; e.z = p.z + 40; e.discovered = true;
+    const isHeld = input.isHeld, realConsume = input.consume, dev = input.device, simMove = Game.moveInput, p = Game.player, e = Game.duel; e.update = function () {}; e.x = p.x + 40; e.z = p.z + 40; e.discovered = true;
     try {
-      input.device = 'keyboard';
-      for (const key of ['right', 'left', 'down']) {
-        Game.cam.yaw = 0; p.yaw = 0; p.vx = p.vz = 0; Game.mouseHold = 0; Game.updateCamera(0, true); input.isHeld = a => a === key;
-        for (let i = 0; i < 180; i++) Game.update(STEP);
-        expect.below(Math.abs(angDiff(Game.cam.yaw, 0)), 0.09, `held ${key} 3 s: the camera turned ${(angDiff(Game.cam.yaw, 0) * 180 / Math.PI).toFixed(1)} deg`);
+      input.device = 'keyboard'; Game.moveInput = real.moveInput;   // the keys as the game reads them (sim's own walk bypasses them)
+      for (const key of ['right', 'down']) {
+        sim.place(0, 0); Game.cam.yaw = 0; p.yaw = 0; Game.mouseHold = 0; Game.updateCamera(0, true); input.isHeld = a => a === key;
+        let line = null;
+        for (let i = 0; i < 180; i++) { Game.update(STEP); if (i === 40) line = Math.atan2(p.vx, p.vz); }
+        const run = Math.atan2(p.vx, p.vz);
+        expect.below(Math.abs(angDiff(run, line)), 0.05, `held ${key}: the run keeps its line (${(angDiff(run, line) * 180 / Math.PI).toFixed(1)} deg)`);
+        expect.ok(Math.hypot(p.vx, p.vz) > 2, `held ${key}: he runs (${Math.hypot(p.vx, p.vz).toFixed(1)} m/s at ${p.x.toFixed(1)}, ${p.z.toFixed(1)})`);
+        expect.below(Math.abs(angDiff(Game.cam.yaw, run)), 0.52, `held ${key} 3 s: the camera ${(angDiff(Game.cam.yaw, run) * 180 / Math.PI).toFixed(1)} deg off behind the run`);
       }
-      Game.cam.yaw = 0; p.yaw = 0.4; Game.updateCamera(0, true); input.isHeld = a => a === 'up';
-      for (let i = 0; i < 30; i++) Game.update(STEP);
-      expect.below(Math.abs(Game.cam.yaw), 0.01, `a run straight on: none in its first half second (${Game.cam.yaw.toFixed(3)} rad)`);
+      sim.place(0, 0); Game.cam.yaw = 0; p.yaw = 0; Game.updateCamera(0, true); input.isHeld = a => a === 'down';
+      let most = 0;
+      for (let i = 0; i < 72; i++) { if (i === 12) input.isHeld = () => false; Game.update(STEP); most = Math.max(most, Math.abs(Game.cam.yaw)); }
+      expect.below(most, 0.1, `S tapped 0.2 s: the camera turned at most ${(most * 180 / Math.PI).toFixed(1)} deg`);
+      // a won fight: the camera turns to the way on, standing still, within 2 s, with no overshoot past it
+      input.isHeld = () => false; sim.place(-8, 0); p.vx = p.vz = 0; Game.cam.yaw = 0; Game.updateCamera(0, true);
+      const way = { x: p.x + 20, z: p.z }, goal = Math.atan2(way.x - p.x, way.z - p.z); Game.faceWay(way);
+      let over = 0;
+      for (let i = 0; i < 120; i++) { Game.update(STEP); if (Math.sign(angDiff(Game.cam.yaw, goal)) === Math.sign(angDiff(goal, 0))) over = Math.max(over, Math.abs(angDiff(Game.cam.yaw, goal))); }
+      expect.below(Math.abs(angDiff(Game.cam.yaw, goal)), 0.05, `won: facing the way on in 2 s (${(angDiff(Game.cam.yaw, goal) * 180 / Math.PI).toFixed(1)} deg off)`);
+      expect.below(over, 0.05, `and never past it (${(over * 180 / Math.PI).toFixed(1)} deg)`);
+      expect.ok(!!Game.cam.wayOn, 'standing, the camera holds on the way on');
+      input.isHeld = a => a === 'up';
+      for (let i = 0; i < 60 && Game.cam.wayOn; i++) Game.update(STEP);
+      expect.ok(!Game.cam.wayOn, `once he walks that way, the hold lets go (${JSON.stringify(Game.cam.wayOn)}, at ${p.x.toFixed(1)} ${p.z.toFixed(1)}, v ${p.vx.toFixed(2)} ${p.vz.toFixed(2)}, cam ${Game.cam.yaw.toFixed(2)})`);
       // W with O held: the camera turns, easing in, and the run turns with it (steering)
       Game.cam.yaw = 0; p.yaw = 0; Game.updateCamera(0, true); input.isHeld = a => a === 'up' || a === 'camRight';
       let last = 0, lastV = 0, jolt = 0;
@@ -5709,7 +5725,7 @@
       input.isHeld = () => false; p.yaw = 2; Game.cam.yaw = 0; Game.updateCamera(0, true); input.consume = (orig => k => k === 'recenter' ? (input.consume = orig, true) : orig.call(input, k))(input.consume);
       for (let i = 0; i < 90; i++) Game.update(STEP);
       expect.below(Math.abs(angDiff(Game.cam.yaw, p.yaw)), 0.05, `I: behind him in 1.5 s (${angDiff(Game.cam.yaw, p.yaw).toFixed(3)} rad off)`);
-    } finally { input.isHeld = isHeld; input.device = dev; input.consume = realConsume; Game.keySteer = null; Game.lookMoved = false; Game.moveHeld = 0; Game.cam.keyV = 0; Game.cam.recenter = false; Game.cam.yawV = 0; }
+    } finally { Game.moveInput = simMove; input.isHeld = isHeld; input.device = dev; input.consume = realConsume; Game.keySteer = null; Game.lookMoved = false; Game.moveHeld = 0; Game.cam.keyV = 0; Game.cam.recenter = false; Game.cam.yawV = 0; Game.cam.followV = 0; Game.cam.wayOn = null; }
   });
   test('A held direction goes straight as the camera swings behind; turning the view takes it afresh (pass 305)', () => {
     Game.startFight('torchboy'); Game.loading = 0; sim.begin(); Game.lock = null;

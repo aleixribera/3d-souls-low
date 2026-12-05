@@ -149,6 +149,7 @@ const storyCutscene = (() => {
       P.yaw = P.pyaw = yaw; P.vx = P.vz = 0;
     }
     if (P) { Game.cam.yaw = P.yaw; Game.updateCamera(0, true); }
+    if (P && then && then.goal) Game.faceWay({ x: then.goal[0], z: then.goal[2] });   // (pass 361) the camera holds softly on the goal until he goes
   }
   function finish(skipped) {
     const c = cur;

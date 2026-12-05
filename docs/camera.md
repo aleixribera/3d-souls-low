@@ -42,7 +42,7 @@ What they share:
 | Lock taken, switched or let go | aim, distance and pitch jumped to the new target | each springs at 7/s | A switch glides. |
 | Tall target | camera raised 0.05 per m over 2 m | view tilts up 0.04 per m, at most 0.12 | The low "look up at it" framing. |
 | Shake | a random jump every frame | a smooth 7 Hz tremor at 0.6 of the strength, easing out; none with reduced motion | |
-| Keys: auto swing | swings toward any run, sideways included | only a run within 0.95 rad of the view (forward or diagonal), after 0.8 s, at 0.45 rad/s | |
+| Keys: auto swing | swings toward any run, sideways included | only a run within 0.95 rad of the view (forward or diagonal), after 0.8 s, at 0.45 rad/s | Replaced in pass 361: the camera now follows every run (see "The rule now"). |
 | Keys: camera keys | none | U and O turn the camera (up to 1.9 rad/s, eased in and out), I brings it behind the player | |
 
 ## Keyboard design
@@ -55,9 +55,74 @@ This follows Dark Souls 1 on PC, which had the camera on the right hand's IJKL. 
 
 Movement stays camera-relative, but a held direction keeps the view it was pressed in (pass 305). Turning the camera with U or O makes the run take the new view as it turns, so W with O steers.
 
-The automatic swing is slow and late. A swerve never spins the world, and a long straight run still ends with the camera behind the player. Strafing with A or D and backing up with S never swing it. The pad keeps the old gentle swing toward a run away from the camera.
+Pass 361 replaced the automatic swing of passes 325, 335 and 343 (A, D and S held never turned the camera). See "The rule now" below.
 
 Locked on, the lock frames the fight and the camera keys do nothing.
+
+## The rule now (pass 361)
+
+Aleix, third play of Corvel (2026-12-05): "I keep walking in the opposite direction of the camera and it doesn't move",
+"I am running laterally, and the camera doesn't straighten up", "The mouse is meant to never be used, so the player will
+never rotate the camera by themselves", "After clearing a zone, it always gets stuck looking backwards", and small
+left-right taps on a straight run cause "this whole shaking". `VISION.md`: the camera turns itself, smoothly, to sit
+behind where he runs, straightens up when he runs sideways, faces the way on after a fight, and never shakes.
+
+- **Unlocked, the camera follows every run** (`Game.followRun`, `CONFIG.camera.follow`), as Elden Ring's and Zelda's
+  free cameras do. It aims at the run's heading smoothed over 0.45 s, turns at up to 1.5 rad/s (full from 0.8 rad off,
+  nothing inside 0.06), its turn speed springing at 6/s and capped at 3.5 rad/s2, and eased in over a run's first
+  0.5 s. Running straight back at it, it keeps the side it began turning on. All devices alike: keys, pad, touch.
+- **The run is not bent by it.** A held direction keeps the view it was pressed in (pass 305), so S or D held runs
+  straight on while the camera comes round behind; the next key takes the new view.
+- **No whip:** a tap of S from standing turns it about 3 deg. Standing still, the smoothed heading settles back on the view.
+- **No shaking:** the aim's lead into the run is eased (`leadRate` 2.5/s); it used to follow the velocity at once, so
+  every tap swung the aim sideways.
+- **After a won fight, or a scene with a goal: a soft hold** (`Game.faceWay`, from the zone's gate opening in
+  `js/game-level.js` and from a scene's `then.goal` in `js/story-cutscene.js`; Aleix: "after fights/events, the camera
+  should stay kind of locked to the point of interest or direction forward ... once the player moves that way, unlock
+  its subtle lock"). The camera turns to the way on (up to 2.6 rad/s) and holds there while he stands or turns; held
+  keys take the view while it turns, so forward alone walks on. It lets go into the follow once he has run toward it
+  for 0.5 s, or elsewhere for 1.5 s, or at once on a lock on a living foe, U, O, I or the mouse. Both turns are near
+  critical damping (rate / full about respond / 4); the first try overshot 21 deg.
+- **Locked on is unchanged** (passes 325 and 335): the follow rests while a lock frames the fight.
+- U, O and I still work; the mouse and the right stick hold the follow off for a moment, as before.
+
+`node tools/camera-follow.cjs [--clip=<tag>]` (open ground in Corvel's market, unlocked, the game's own input):
+
+| Check | Bar | Before (main e28271cd) | After |
+|---|---|---|---|
+| S held 3 s: view off behind the run | 30 deg | 180 | 4.0 |
+| D held 3 s: view off behind the run | 30 deg | 71.9 | 2.8 |
+| S tapped 0.2 s: most the view turns | 10 deg | 1.6 | 2.9 |
+| W 6 s with D/A taps: view yaw reversals (player's facing) | no more, gap >= 0.8 of his | 8 (8) | 8 (8) |
+| the same: mean size of a view swing | | 10.9 deg | 3.7 deg |
+| the same: camera sideways reversals (player's) | no more | 7 (7) | 8 (8) |
+| each Corvel zone won, camera looking straight back: view on the way on | 30 deg within 2 s | stays looking back | 1.25 s, 1.6 deg at 2 s, all 10 |
+| then W alone held 3 s walks toward the way on | | | all 10 |
+
+Clips: `docs/scorecard/now/camera-follow-before.mp4` and `-after.mp4` (S held, D held, S tapped),
+`camera-taps-before.mp4` and `-after.mp4` (the straight run with taps; the held keys are written bottom left), and
+`camera-won-after.mp4` (the market won with the camera looking back: it turns to the stair, holds, then W walks up it).
+
+`tools/lock-camera.cjs` no longer fails on the held-key turn (it reports it; those phases are a free run into the
+market's wall now). Locked, nothing changed: drift mean 13.81 and max 19.56 deg (pass 343: 13.8, 19.6), cover 0.003,
+0.067 and 0 (pass 335: the same).
+
+Every built level and Boss Rush (the VISION rule for shared systems):
+
+| Where | Check | Before | After |
+|---|---|---|---|
+| Gull Rock yard | `camera-follow --level=gull-rock`: S, D held; S tap | | 4.1 and 0.7 deg off behind; tap 2.9 deg |
+| Gull Rock | the taps run (it leaves the yard down the jetty into the ship's sail) | | yaw reversals 7 (player 8), gap 27 steps against a 28 bar: fails by one step at the sail |
+| Gull Rock | `camera-walk --level=gull-rock`: jerk p99, max; jump finds | 0.032, 0.092 m/step; 2 | 0.015, 0.067; 1 |
+| Corvel | `camera-walk --level=corvel`: view-turn change p99, max | 0.17, 19.9 deg/step | 0.08, 16.0 |
+| Corvel | the same: camera jerk p99, max | 0.006, 1.15 m/step | 0.013, 2.24 |
+| Corvel | the same: hidden, cut, jump, stair finds | 3, 5, 7, 0 | 8, 10, 5, 4 |
+| Boss Rush, Pillager Captain, 14 s, bot (`rush-clip` PROBE, laptop) | locked share, occluded, camera too close | 1, 0, 0 | 1, 0, 0 (`camera-rush-before.jpg`, `-after.jpg`) |
+
+**Open (pass 361):** on Corvel's walk the follow now swings the camera behind a sideways run on the pier's stone stair
+(x 137 to 166, z -42) and at the beach wall (24, -60): 5 more hidden and 5 more cut steps there, 4 stair jolts, and a
+2.24 m/step snap. The proximity soft hold ("when the player gets close" to a point of interest) is not built.
+
 
 ## How it's measured
 

@@ -99,6 +99,7 @@ Object.assign(Game, {
       if (((z.actors.length && z.actors.every(a => !a.alive())) || z.beaten) && !z.gate.open) {
         z.gate.open = true; if (z.gate.none) z.gate.lift = 1;   // nothing to lift (pass 283)
         events.emit('gateOpened', { gate: z.gate });
+        if (z.way) this.faceWay(z.way);   // (pass 361) the camera turns to the way on (once a lock lets go)
       }
     }
     for (const g of world.gates) {

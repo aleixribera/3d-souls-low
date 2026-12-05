@@ -6,7 +6,8 @@
 // drawn (Game.render, so the camera's feel springs and shakes count) and measured:
 //   drift   deg between the drawn camera's heading and the player-to-target line, during the strafes (after 1 s)
 //   turn    deg/step the drawn view's turn rate changes in one step (its angular jerk: a snap reads as a spike)
-//   keys    deg the camera turned while A, D or S was held 3 s unlocked, before the lock (Aleix: "WASD movement feels too wrong")
+//   keys    deg the camera turned while A, D or S was held 3 s unlocked, before the lock: reported only (pass 361: the free
+//           camera now turns behind any run, tools/camera-follow.cjs checks it)
 //   accel   m/step the drawn camera's speed changes in one step (its positional jerk)
 // Bars (BARS): over one fails, exit 1. --clip=<tag>: the run recorded at 30 fps to docs/scorecard/now/lock-camera-<tag>.mp4.
 // --base: without pass 335's clearance (CONFIG.lock.clear), the before of the same build.
@@ -18,7 +19,7 @@ const { chromium } = require('../tests/browser.cjs');
 const { createServer } = require('../server/index.cjs');
 const flag = k => { const a = process.argv.find(s => s.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : null; };
 const clip = flag('clip'), framesTag = flag('frames'), root = path.join(__dirname, '..'), out = path.join(root, 'docs', 'scorecard', 'now');
-const BARS = { keysTurn: 5, driftMean: 15, driftMax: 22, turnMax: 0.6, accelMax: 0.3 };
+const BARS = { driftMean: 15, driftMax: 22, turnMax: 0.6, accelMax: 0.3 };
 (async () => {
   const app = createServer({ dev: true }); await new Promise(r => app.server.listen(0, '127.0.0.1', r));
   const browser = await chromium.launch({ ...(process.platform === 'win32' ? { channel: 'msedge' } : {}), headless: true });
@@ -139,8 +140,8 @@ const BARS = { keysTurn: 5, driftMean: 15, driftMax: 22, turnMax: 0.6, accelMax:
   console.log(JSON.stringify(res, null, 1));
   // (pass 335) the bars hold pass 325's walk; the close and big orbits only report their jerk (orbit-big's 0.33 m/step at the
   // market's wall was there before pass 335: BACKLOG)
-  const old = l => Math.max(...l.filter(r => !/close|big/.test(r.ph)).map(r => r.v));
-  const over = [['keysTurn', Math.max(...Object.values(res.keysTurn))], ['driftMean', res.drift.mean], ['driftMax', res.drift.max], ['turnMax', old(turn)], ['accelMax', old(accel)]].filter(([k, v]) => v > BARS[k]).map(([k]) => k);
+  const old = l => Math.max(...l.filter(r => !/close|big|keys/.test(r.ph)).map(r => r.v));   // (pass 361) the held keys are a free run now, into the market's wall: tools/camera-follow.cjs and camera-walk.cjs judge it
+  const over = [['driftMean', res.drift.mean], ['driftMax', res.drift.max], ['turnMax', old(turn)], ['accelMax', old(accel)]].filter(([k, v]) => v > BARS[k]).map(([k]) => k);
   if (errors.length) console.log('page errors: ' + errors.join(' | '));
   console.log(over.length || errors.length ? `FAIL: over the bar: ${over.join(', ')}` : 'ok: drift and jerk under their bars');
   process.exit(over.length || errors.length ? 1 : 0);

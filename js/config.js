@@ -28,15 +28,26 @@ const CONFIG = {
   camera: {
     fov: 50, lookHeight: 1.5,   // (pass 325, docs/camera.md) vertical deg; was 55 (the references: 43-48)
     lead: 0.45,           // m the aim leads ahead of the player at full speed (unlocked), so the view opens where they go
+    leadRate: 2.5,        // (pass 361) 1/s the lead eases at: a quick left-right tap no longer swings the aim (Aleix: "this whole shaking")
     lookRate: 11,         // aim smoothing (1/s): quicker than the position, so the player never drifts out of frame
     followRate: 7,        // position smoothing (1/s)
     fitRate: 1.6,         // (pass 264) how fast (1/s) the camera eases to a fight's own distance (a zone's `view`) and back
-    yawFollow: 1.15,      // how fast the camera swings behind the facing while the player moves (rad/s at 90 deg off)
-    follow: { keys: 0.45, cone: 0.95, delay: 0.8, ramp: 0.6 },
+    // (pass 361, Aleix: "The mouse is meant to never be used, so the player will never rotate the camera by themselves";
+    // js/game-view.js followRun, docs/camera.md) Unlocked, the camera turns itself behind the run, at any heading (back
+    // toward it and sideways too): toward the run's heading smoothed over `heading` s (a quick tap barely moves it), at up
+    // to `rate` rad/s (full from `full` rad off, none inside `dead`; eased in over a run's first `start` s), its turn speed springing at `respond` (1/s) and capped
+    // at `accel` rad/s2, so it never whips. Running straight at it, it keeps the side it started turning past `back` rad.
+    // After a won fight or a scene with a goal it turns to the way on and holds there softly (`way`: at up to `rate` rad/s,
+    // full from `full` rad off; held keys take the view while it is over `steer` rad off; let go once he runs within
+    // `along` rad of it for `release` s, or elsewhere for `away` s, or after `hold` s). Each
+    // pair's gain (rate / full) stays near `respond` / 4, critical damping, so a turn lands without overshoot (pass 361:
+    // the way turn at 5.2 against 5 overshot by 21 degrees).
+    follow: { heading: 0.45, rate: 1.5, full: 0.8, dead: 0.06, respond: 6, accel: 3.5, back: 2.6, minSpeed: 0.6, start: 0.5,
+              way: { hold: 30, rate: 2.6, full: 1, respond: 10, accel: 6, steer: 0.15, along: 0.6, release: 0.5, away: 1.5 } },
     // (pass 325) the camera keys (js/game-view.js keyLook): U/O turn at up to `turn` rad/s, eased at `ease` (1/s); I swings
     // it behind the player on a spring of `recenter` (1/s); either holds the auto swing off `hold` s.
-    keys: { turn: 1.9, ease: 9, recenter: 7, hold: 1.2 },   // (pass 325) keys and mouse: the swing's rate, only a run within `cone` rad of the view, after `delay` s, eased in over `ramp` s
-    moveSpeed: 3,         // planar speed (m/s) at which the swing and the auto-levelling reach full strength; none standing still
+    keys: { turn: 1.9, ease: 9, recenter: 7, hold: 1.2 },
+    moveSpeed: 3,         // planar speed (m/s) at which the follow and the auto-levelling reach full strength; none standing still
     levelPitch: 0, levelRate: 1.4,   // auto-levelling: the camera height eases back to this pitch (1/s) while the player moves
     leanRange: 11, leanAmount: 0.38, leanPullback: 1.4, leanRaise: 0.5, leanRate: 4,   // leanRate (pass 325): 1/s the lean eases at
     wallMargin: 0.3, gateMargin: 0.6, closeRaise: 1.6, floor: 0.6, ceilingMargin: 0.7,
