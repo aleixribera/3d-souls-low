@@ -3739,9 +3739,9 @@
     const V = CONFIG.VISUALS, { bare, normal } = V.quality, C = V.cinematic;
     for (const key of ['post', 'bloom', 'glows', 'shafts', 'combatFx', 'reflections', 'ao', 'volumetrics', 'refraction', 'proceduralFire', 'baked'])
       expect.ok(normal[key], `${key}: on in Normal`);
-    expect.ok(!bare.post && !bare.combatFx && !bare.shadows && !bare.baked && bare.hidden && !normal.hidden, 'Bare: the plain test preset, never offered');
+    expect.ok(!bare.post && !bare.combatFx && !bare.baked && bare.hidden && !normal.hidden, 'Bare: the plain test preset, never offered');
     expect.ok(normal.msaa > 0 || normal.fxaa, 'Normal smooths its edges (MSAA or FXAA)');
-    for (const key of ['aoSamples', 'scatterLights', 'moonSteps', 'cloudLayers']) expect.ok(C.normal[key] > 0, `cinematic ${key}: on`);
+    for (const key of ['aoSamples', 'scatterLights', 'cloudLayers']) expect.ok(C.normal[key] > 0, `cinematic ${key}: on`);
     for (const q of [bare, normal]) for (const dpr of [0.8, 1, 1.25, 1.5, 2, 3]) {
       const d = qualityDraw(q, dpr);
       expect.ok(d.ratio === dpr, `${q.label} at pixel ratio ${dpr}: the scene at the screen's own resolution`);

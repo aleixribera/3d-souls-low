@@ -56,7 +56,7 @@
                   gpu: (() => { try { const gl = renderer.getContext(), d = gl.getExtension('WEBGL_debug_renderer_info'); return d ? gl.getParameter(d.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); } catch (e) { return '?'; } })(),
                   levels: {}, fights: {}, errors: [] };
     window.__benchResult = null; window.__benchProgress = 'start';
-    // opts.set: { 'VISUALS.quality.normal.shadows': false, ... } CONFIG paths changed before measuring (an A/B of one
+    // opts.set: { 'VISUALS.quality.normal.ao': false, ... } CONFIG paths changed before measuring (an A/B of one
     // setting), then the preset re-applied so its hooks rebuild.
     if (o.set) {
       for (const [path, v] of Object.entries(o.set)) { const keys = path.split('.'), last = keys.pop(); keys.reduce((t, k) => t[k], CONFIG)[last] = v; }
@@ -90,7 +90,7 @@
       } catch (e) { out.errors.push(id + ': ' + (e.message || e)); }
       dropAllies();
     }
-    try { const i = ultraPost.info(); out.post = { bufferSize: i.bufferSize, shadowSize: i.shadowSize, fxaa: visuals.passes.grade.uniforms.uFxaa.value, msaa: visuals.composer.renderTarget1.samples }; } catch (e) { /* older build */ }
+    try { const i = ultraPost.info(); out.post = { bufferSize: i.bufferSize, fromScene: i.fromScene, fxaa: visuals.passes.grade.uniforms.uFxaa.value, msaa: visuals.composer.renderTarget1.samples }; } catch (e) { /* older build */ }
     window.__benchProgress = 'done'; window.__benchResult = out;
     return out;
   };

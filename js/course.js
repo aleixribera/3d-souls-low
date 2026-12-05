@@ -120,7 +120,7 @@ const course = (() => {
       if (box.dataset.lesson !== key || box.dataset.device !== device || box.dataset.keys !== String(input.bindings)) {
         const fresh = box.dataset.lesson !== key;
         lessons.fill(cardOf(S)); box.dataset.lesson = key; box.dataset.device = device; box.dataset.keys = String(input.bindings);
-        if (fresh) { box.classList.remove('enter'); void box.offsetWidth; box.classList.add('enter'); }
+        if (fresh) lessons.restartAnim(box);
       }
       box.classList.toggle('done', !sail && run.done > 0);
       $('lessonHint').textContent = !sail && run.hintT > 0 ? run.hint : '';

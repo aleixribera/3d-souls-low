@@ -8,13 +8,12 @@
 cd "$(dirname "$0")/../.."
 declare -A V=(
   [base]='{}'
-  [shadows]='{"quality":{"shadows":true},"cinematic":{"shadowMap":2048}}'
   [msaa]='{"quality":{"msaa":4,"fxaa":false}}'
   [lights]='{"quality":{"lights":8}}'
   [models]='{"quality":{"modelDetail":{"geo":{"enemy":1.25,"player":1.6,"boss":1.6},"tex":1,"anatomy":true}}}'
   [fx]='{"fxBudget":{"density":1,"capacity":1,"ribbons":8,"ribbonSub":4,"light":1}}'
   [ao]='{"cinematic":{"aoScale":0.5,"aoSamples":16}}'
-  [air]='{"cinematic":{"cloudLayers":5,"mist":0.011,"scatterLights":4,"moonSteps":12}}'
+  [air]='{"cinematic":{"cloudLayers":5,"mist":0.011,"scatterLights":4}}'
   [stone]='{"cinematic":{"weatheredEnv":true}}'
   [trees]='{"density":1}'
 )
@@ -27,7 +26,7 @@ for s in "$HOME"/remote-tests/.slot*; do
   echo "perf-bench (the laptop to itself) since $(date +%R)" > "$s"
 done
 gdbus call --session --dest org.gnome.ScreenSaver --object-path /org/gnome/ScreenSaver --method org.gnome.ScreenSaver.SetActive false >/dev/null
-for n in ${*:-base shadows msaa models fx ao air lights stone trees base}; do
+for n in ${*:-base msaa models fx ao air lights stone trees base}; do
   shots=corvel,rush; [ "$n" = base ] && shots=blank-webgl,corvel,rush
   echo "== $n $(cut -d' ' -f1 /proc/loadavg)"
   gnome-session-inhibit --inhibit idle node tools/perf-bench.cjs --headed --label "cost-$n" --only tour --quality normal --unlocked \

@@ -1,33 +1,27 @@
 'use strict';
 // ============================================================================
-// 9c. The Ultra preset: moon shadows, ambient occlusion, volumetric light, metal reflections and shockwaves.
+// 9c. The light pass: ambient occlusion, volumetric light, metal reflections and shockwaves.
 // ============================================================================
 // Drawing only, like section 9b: it reads the scene, the camera and the player's position and never changes the game.
 // Plugged into visuals through its hooks (quality, stage, beforeDraw, afterDraw, resize); off, it costs nothing.
 //
-// Each Ultra frame:   one moon shadow map -> scene (HDR, MSAA)
-//   -> a depth + normal pre-pass at `ao.scale` of the screen (no glows, sprites or particles)  ->  light buffer:
-//      ambient occlusion (alpha) + in-scattered light (rgb: every near point light, analytically; the moon, ray-marched
-//      through its shadow map on open-sky levels)  ->  depth-aware blur  ->  composite (shockwaves bend the image)
+// Each frame:   scene (HDR)
+//   -> a depth + normal pre-pass at `aoScale` of the screen (no glows, sprites or particles)  ->  light buffer:
+//      ambient occlusion (alpha) + in-scattered light (rgb: every near point light, analytically; the moon's own glow
+//      is baked, js/baked-light.js)  ->  depth-aware blur  ->  composite (shockwaves bend the image)
+// (pass 418) The moon's real-time shadow map and its rays through it are gone: no preset drew them since pass 411
+// (2.7 ms a frame on the laptop, docs/speed.md); baked light gives the moon's shade.
 //   -> bloom -> tone mapping -> grade (also flash and hurt feedback; no extra lens pass).
 const ultraPost = (() => {
-  const U = VIS.ultra, S = U.shadows, SC = U.scatter, MAXL = SC.lights, MAXW = U.waves.max;
+  const U = VIS.ultra, SC = U.scatter, MAXL = SC.lights, MAXW = U.waves.max;
   const quality = () => visuals.quality();
   let budgetOf = null, budgetIs = null;   // the preset's cinematic budget, looked up once per preset (no string per frame)
   const budget = () => { const q = quality(); if (q !== budgetOf) { budgetOf = q; budgetIs = VIS.cinematic[q.label.toLowerCase()]; } return budgetIs; };
-  let on = false, W = 1, H = 1, soft = 1, moonBase = null, open = false, envTex = null, lastDef = null, sweeps = 0;
-  const v3 = new THREE.Vector3(), v3b = new THREE.Vector3();
-  const sunUp = new THREE.Vector3(), sunRight = new THREE.Vector3(), sunUp2 = new THREE.Vector3(), sunCenter = new THREE.Vector3();
+  let on = false, W = 1, H = 1, soft = 1, open = false, envTex = null, lastDef = null, sweeps = 0;
+  const v3 = new THREE.Vector3();
 
   // ---- lights ------------------------------------------------------------------------------------------------------
-  // The moon's shadowed share: a second directional light that follows the player (its map covers `moonBox` m round them).
-  const sun = new THREE.DirectionalLight(0xffffff, 0);
-  sun.castShadow = true; sun.userData.ultra = true;
-  sun.shadow.mapSize.set(S.moonMap, S.moonMap);
-  Object.assign(sun.shadow.camera, { left: -S.moonBox, right: S.moonBox, top: S.moonBox, bottom: -S.moonBox, near: 1, far: S.moonDist * 2 });
-  sun.shadow.camera.updateProjectionMatrix();
-  sun.shadow.bias = S.bias; sun.shadow.normalBias = S.normalBias; sun.shadow.radius = S.radius;
-  const owned = [sun, sun.target];   // js/ultra-fx.js adds its fixed impact light
+  const owned = [];   // js/ultra-fx.js adds its fixed impact light
 
   // ---- render targets ----------------------------------------------------------------------------------------------
   const rt = (w, h, opts = {}) => new THREE.WebGLRenderTarget(w, h, { depthBuffer: false, ...opts });
@@ -85,19 +79,15 @@ void main() {
 }` });
   // Ambient occlusion (alpha) and in-scattered light (rgb), at reduced size.
   const lightMat = new THREE.ShaderMaterial({
-    defines: { MAXL, AO_SAMPLES: U.ao.samples, MOON_STEPS: SC.moonSteps },
-    uniforms: { tDepth: { value: null }, tNormal: { value: null }, tVis: { value: visRT.texture }, tShadow: { value: null },
-                uProj: { value: camera.projectionMatrix }, uInvProj: { value: camera.projectionMatrixInverse }, uInvView: { value: camera.matrixWorld },
-                uShadowMat: { value: sun.shadow.matrix }, uRes: { value: new THREE.Vector2(1, 1) },
+    defines: { MAXL, AO_SAMPLES: U.ao.samples },
+    uniforms: { tDepth: { value: null }, tNormal: { value: null }, tVis: { value: visRT.texture },
+                uProj: { value: camera.projectionMatrix }, uInvProj: { value: camera.projectionMatrixInverse }, uRes: { value: new THREE.Vector2(1, 1) },
                 uAoRadius: { value: U.ao.radius }, uAoBias: { value: U.ao.bias }, uMinH: { value: SC.minH }, uMaxDist: { value: SC.maxDist },
-                uFog: { value: 0.02 }, uMoonOn: { value: 0 }, uMoonDir: { value: new THREE.Vector3(0, 1, 0) }, uMoonCol: { value: new THREE.Vector3() },
-                uMoonDist: { value: SC.moonDist }, uMoonG: { value: SC.moonG }, ...lightArrays() },
+                ...lightArrays() },
     vertexShader: QUAD_VERT,
-    fragmentShader: `#include <packing>
-uniform sampler2D tDepth, tNormal, tVis, tShadow;
-uniform mat4 uProj, uInvProj, uInvView, uShadowMat; uniform vec2 uRes;
-uniform float uAoRadius, uAoBias, uMinH, uMaxDist, uFog, uMoonOn, uMoonDist, uMoonG;
-uniform vec3 uMoonDir, uMoonCol;
+    fragmentShader: `uniform sampler2D tDepth, tNormal, tVis;
+uniform mat4 uProj, uInvProj; uniform vec2 uRes;
+uniform float uAoRadius, uAoBias, uMinH, uMaxDist;
 uniform vec3 uLPos[MAXL]; uniform vec3 uLCol[MAXL]; uniform float uLRange[MAXL]; uniform int uLCount;
 varying vec2 vUv;
 ${VIEW_POS}
@@ -141,21 +131,6 @@ void main() {
     float vis = texture2D(tVis, vec2((float(i) + 0.5) / float(MAXL), 0.5)).r;
     sc += uLCol[i] * I * w * w * vis;
   }
-  // the moon through its shadow map (open sky only): light shafts between pillars, walls and towers
-  if (uMoonOn > 0.0) {
-    float tMax = min(L, uMoonDist), j = ign(gl_FragCoord.xy + 31.7), lit = 0.0;
-    for (int i = 0; i < MOON_STEPS; i++) {
-      float t = (float(i) + j) / float(MOON_STEPS) * tMax;
-      vec4 s4 = uShadowMat * (uInvView * vec4(dir * t, 1.0)); vec3 s = s4.xyz / s4.w;
-      float inside = step(0.0, s.x) * step(s.x, 1.0) * step(0.0, s.y) * step(s.y, 1.0) * step(s.z, 1.0);
-      float l = mix(1.0, step(s.z - 0.002, unpackRGBAToDepth(texture2D(tShadow, s.xy))), inside);
-      float fk = uFog * t;
-      lit += l * exp(-fk * fk);
-    }
-    lit *= tMax / float(MOON_STEPS);
-    float g = uMoonG, ct = dot(dir, uMoonDir);
-    sc += uMoonCol * lit * (1.0 - g * g) / pow(1.0 + g * g - 2.0 * g * ct, 1.5) * 0.0796;
-  }
   gl_FragColor = vec4(sc, ao);
 }` });
   // Depth-aware blur, run once across and once down.
@@ -175,6 +150,29 @@ void main() {
   gl_FragColor = sum / max(ws, 1e-4);
 }` });
   // Composite: the shockwaves bend the image, then occlusion darkens it (not what glows) and the scattered light adds.
+  // (pass 418) The pre-pass from the scene's own depth: where the scene's target keeps a depth texture (Normal: no
+  // MSAA, js/style-lab.js `sceneDepth`), the light buffer's depth is read from it and its normals are worked out from
+  // the depth's slope (the nearer neighbour on each axis, so an edge takes no slope across it), instead of drawing
+  // every solid mesh a second time. On the laptop that second draw was most of the light pass's 2.6 ms in Corvel.
+  // What writes the scene's depth occludes here too (grass, banners, a halftone or dissolving foe's own depth), where
+  // the old pre-pass left them out: no change a blind reader saw in Corvel's frames.
+  const sceneDepthMat = new THREE.ShaderMaterial({
+    uniforms: { tScene: { value: null }, uInvProj: { value: camera.projectionMatrixInverse }, uTexel: { value: new THREE.Vector2(1, 1) } },
+    vertexShader: QUAD_VERT,
+    fragmentShader: `uniform sampler2D tScene; uniform mat4 uInvProj; uniform vec2 uTexel; varying vec2 vUv;
+vec3 at(vec2 uv) { float d = texture2D(tScene, uv).x; vec4 q = uInvProj * vec4(uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0); return q.xyz / q.w; }
+void main() {
+  float d = texture2D(tScene, vUv).x;
+  vec3 P = at(vUv), l = at(vUv - vec2(uTexel.x, 0.0)), r = at(vUv + vec2(uTexel.x, 0.0));
+  vec3 b = at(vUv - vec2(0.0, uTexel.y)), t = at(vUv + vec2(0.0, uTexel.y));
+  vec3 dx = abs(r.z - P.z) < abs(P.z - l.z) ? r - P : P - l;
+  vec3 dy = abs(t.z - P.z) < abs(P.z - b.z) ? t - P : P - b;
+  vec3 N = normalize(cross(dx, dy));
+  gl_FragColor = vec4(N * 0.5 + 0.5, 1.0);
+  gl_FragDepth = d;
+}`,
+    depthTest: true, depthWrite: true, depthFunc: THREE.AlwaysDepth,
+  });
   const compMat = new THREE.ShaderMaterial({
     defines: { MAXW },
     uniforms: { tDiffuse: { value: null }, tLight: { value: null }, tDepth: { value: null },
@@ -240,9 +238,6 @@ void main() {
         noDepth.push(o); return;
       }
       if (!lit(m)) return;
-      o.userData.ultraShadow = true;
-      o.receiveShadow = quality().shadows;
-      o.castShadow = quality().shadows && m !== MAT.ceiling && !(o.isInstancedMesh && m.side === THREE.DoubleSide && !m.alphaTest);
       reflect(m);
     });
   }
@@ -304,7 +299,7 @@ void main() {
   function depthPass(r, target = gbuf) {
     hidden.length = 0;
     for (const o of noDepth) if (o.visible) { o.visible = false; hidden.push(o); }
-    for (const e of Game.enemies) if (e.rig.root.visible && (e.rig.alphaK < 0.99 || e.rig.seeThin)) {   // seeThin: a halftone foe (js/foe-fade.js)
+    for (const e of Game.enemies) if (e.rig.root.visible && (e.rig.alphaK < 0.99 || e.rig.seeThin || e.rig.far)) {   // seeThin: a halftone foe (js/foe-fade.js); far: farFoes
       e.rig.root.visible = false; hidden.push(e.rig.root); }
     const bg = scene.background, override = scene.overrideMaterial, clearA = r.getClearAlpha();
     r.getClearColor(clearColor);
@@ -328,10 +323,17 @@ void main() {
     const target = renderer.getRenderTarget();
     try { depthPass(renderer, warmBuf); } finally { renderer.setRenderTarget(target); }
   });
+  // The target the scene was drawn into this frame (the composer's first pass renders into its read buffer).
+  let sceneTarget = null, fromScene = 0;   // fromScene: frames whose light buffer came from the scene's depth
+  { const P = visuals.composer.passes[0], draw = P.render.bind(P); P.render = (r, w, read, ...rest) => { sceneTarget = read; return draw(r, w, read, ...rest); }; }
   class UltraLightPass extends Pass {
     constructor() { super(); this.needsSwap = true; }
     render(r, writeBuffer, readBuffer) {
-      depthPass(r);
+      const sd = !ultraPost.prepassAlways && sceneTarget && !sceneTarget.samples && sceneTarget.depthTexture;   // prepassAlways: cost runs
+      if (sd) {
+        sceneDepthMat.uniforms.tScene.value = sd; sceneDepthMat.uniforms.uTexel.value.set(1 / sceneTarget.width, 1 / sceneTarget.height);
+        pass(sceneDepthMat, gbuf); fromScene++;
+      } else depthPass(r);
       // 2. light visibility, 3. occlusion + scattered light, 4. blur, 5. composite
       if (quality().volumetrics) pass(visMat, visRT);
       pass(lightMat, lightA);
@@ -377,20 +379,26 @@ void main() {
       lightMat.uniforms.uLRange.value[i] = L.R;
     }
   }
-  // The moon's shadowed share follows the player, snapped to whole shadow texels so its edges never crawl.
-  function placeSun() {
-    if (moonBase === null) moonBase = moonLight.intensity;
-    const share = open ? S.share.open : S.share.roofed;
-    const moon = moonBase * visuals.moonScale();
-    sun.color.copy(moonLight.color); sun.intensity = moon * share; moonLight.intensity = moon * (1 - share);
-    const p = Game.player || camera.position, dir = v3b.copy(moonLight.position).normalize();
-    const texel = 2 * S.moonBox / sun.shadow.mapSize.x, up = Math.abs(dir.y) > 0.99 ? sunUp.set(1, 0, 0) : sunUp.set(0, 1, 0);
-    const right = sunRight.crossVectors(up, dir).normalize(), up2 = sunUp2.crossVectors(dir, right);
-    const c = sunCenter.set(p.x, p.y + 1, p.z);
-    const a = Math.round(c.dot(right) / texel) * texel, b = Math.round(c.dot(up2) / texel) * texel, f = c.dot(dir);
-    c.copy(right).multiplyScalar(a).addScaledVector(up2, b).addScaledVector(dir, f);
-    sun.target.position.copy(c); sun.position.copy(c).addScaledVector(dir, S.moonDist);
-    sun.target.updateMatrixWorld();
+  // (pass 418) Foes far from the camera (CONFIG.VISUALS.farFoes): past `plain` m a foe is a few dozen pixels tall, so it
+  // keeps no ink shell (thinner than a pixel there; nor a place in the old pre-pass, where it is drawn); past `hide` m
+  // (0: never) it is not drawn. A boss and the foe locked on stay whole. Layers, not `visible`: the game's own showing
+  // and hiding stays its own. (A rig part added while it is hidden keeps its own layers: `hide` is off.)
+  function farFoes() {
+    const F = VIS.farFoes, plain2 = F.plain * F.plain, hide2 = F.hide > 0 ? F.hide * F.hide : Infinity, c = camera.position;
+    for (const e of Game.enemies) {
+      const R = e.rig;
+      if (!R) continue;
+      const d2 = (R.root.position.x - c.x) ** 2 + (R.root.position.z - c.z) ** 2;
+      const whole = Game.lock === e || (e.isBoss && e.isBoss());
+      const far = whole || d2 < plain2 ? 0 : d2 < hide2 ? 1 : 2;
+      if ((R.far || 0) === far) continue;
+      if (R.inkMeshes) for (const o of R.inkMeshes) o.layers.mask = far ? 0 : 1;
+      if (far === 2 || R.far === 2) {
+        R.root.traverse(o => { if (!o.userData.ink) o.layers.mask = far === 2 ? 0 : 1; });
+        R.shadow.layers.mask = far === 2 ? 0 : 1;
+      }
+      R.far = far;
+    }
   }
   function decay(dt) {
     const D = U.lens.decay;
@@ -414,13 +422,7 @@ void main() {
 
   function setQuality(q) {
     const b = budget();
-    if (q.shadows && sun.shadow.mapSize.x !== b.shadowMap) {
-      if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
-      sun.shadow.mapSize.set(b.shadowMap, b.shadowMap);
-    }
-    if (lightMat.defines.AO_SAMPLES !== b.aoSamples || lightMat.defines.MOON_STEPS !== b.moonSteps) {
-      lightMat.defines.AO_SAMPLES = b.aoSamples; lightMat.defines.MOON_STEPS = b.moonSteps; lightMat.needsUpdate = true;
-    }
+    if (lightMat.defines.AO_SAMPLES !== b.aoSamples) { lightMat.defines.AO_SAMPLES = b.aoSamples; lightMat.needsUpdate = true; }
     on = q.ao || q.volumetrics || q.refraction;
     lightPass.enabled = on;
     lightMat.uniforms.uAoRadius.value = q.ao ? U.ao.radius : 0;
@@ -430,18 +432,17 @@ void main() {
     waves.length = 0;
     pulse.flash = pulse.hurt = 0;
     visuals.passes.grade.uniforms.uFlash.value = visuals.passes.grade.uniforms.uHurt.value = 0;
-    renderer.shadowMap.enabled = q.shadows; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = !q.shadows;
-    RIM.strength.value = VIS.rim.strength * (q.shadows ? U.rim : 1);
-    for (const l of owned) { if (l.isPointLight ? q.combatFx : q.shadows) scene.add(l); else scene.remove(l); }
-    if (!q.shadows) { if (moonBase !== null) moonLight.intensity = moonBase * visuals.moonScale(); for (const e of [...(Game.enemies || []), ...Game.allies()]) if (e && e.rig) e.rig.shadow.material.opacity = 0.45 * e.rig.alphaK; }
+    RIM.strength.value = VIS.rim.strength;
+    for (const l of owned) { if (q.combatFx) scene.add(l); else scene.remove(l); }
+    for (const e of [...(Game.enemies || []), ...Game.allies()]) if (e && e.rig) e.rig.shadow.material.opacity = 0.45 * e.rig.alphaK;
     unreflect();   // the sweep below reflects again what this preset reflects
-    const aniso = q.shadows ? renderer.capabilities.getMaxAnisotropy() : Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     for (const t of Object.values(SURF_TEX)) { t.anisotropy = aniso; t.needsUpdate = true; }
     scene.traverse(o => {
       if (o.userData.legacyEffectLight) o.visible = false;
       const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
       for (const m of ms) m.needsUpdate = true;
-    });   // shadows in or out of every shader
+    });   // every shader built again for the preset (reflections, light)
     if (q.reflections && lastDef && !envTex) buildEnv(lastDef);
     sweep();
   }
@@ -459,7 +460,7 @@ void main() {
   // A restored WebGL context brings render targets back empty: the reflections are built again on the next draw.
   events.on('graphicsRestored', () => { if (envTarget) envTarget.dispose(); envTarget = envTex = null; });
   visuals.hooks.stage.push(def => {
-    moonBase = moonLight.intensity; open = !!(def.atmosphere && def.atmosphere.sky);
+    open = !!(def.atmosphere && def.atmosphere.sky);
     if (lastDef !== def) { if (envTarget) envTarget.dispose(); envTarget = envTex = null; }
     lastDef = def;
     reflected.clear();   // release materials belonging to disposed stages and rigs
@@ -469,7 +470,8 @@ void main() {
   });
   visuals.hooks.beforeDraw.push(() => {
     const dt = effectSlots.real(), q = quality();
-    if (!on && !q.reflections && !q.shadows && !q.combatFx) return;
+    farFoes();
+    if (!on && !q.reflections && !q.combatFx) return;
     if (q.reflections && !envTex && lastDef) buildEnv(lastDef);
     let changed = sceneRoots.length !== scene.children.length;
     for (let i = 0; !changed && i < sceneRoots.length; i++) { const o = scene.children[i]; changed = o !== sceneRoots[i] || o.children.length !== rootCounts[i]; }
@@ -483,32 +485,20 @@ void main() {
     }
     if (changed) sweep();
     if (q.combatFx) decay(dt);
-    if (!q.shadows && !on) return;
-    if (q.shadows) placeSun();
+    if (!on) return;
     if (q.volumetrics) gatherLights();
-    // dissolving bodies cast no shadow (the shadow pass cannot see the dissolve); the blob shadow keeps a little contact
+    // a dissolving body's blob shadow fades with it
     for (let i = 0, n = allies.length + Game.enemies.length; i < n; i++) {
       const b = i < allies.length ? allies[i] : Game.enemies[i - allies.length];
-      if (!b || !b.rig) continue;
-      const R = b.rig, castNow = R.alphaK > 0.99;
-      if (R.ultraCast !== castNow) { R.root.traverse(o => { if (o.isMesh && o.userData.ultraShadow) o.castShadow = q.shadows && castNow; }); R.ultraCast = castNow; }
-      R.shadow.material.opacity = 0.45 * R.alphaK * (q.shadows ? S.blob : 1);
+      if (b && b.rig) b.rig.shadow.material.opacity = 0.45 * b.rig.alphaK;
     }
-    // the moon's rays: on open-sky levels, through its shadow map
-    const L = lightMat.uniforms, map = sun.shadow.map;
     compMat.uniforms.uMist.value = open ? budget().mist : 0;
     compMat.uniforms.uMistColor.value.copy(scene.fog.color).multiplyScalar(1.35);
     compMat.uniforms.uMistBase.value = lastDef?.spawn?.y || 0;
-    L.uMoonOn.value = q.volumetrics && q.shadows && open && map ? 1 : 0;
-    if (map) L.tShadow.value = map.texture;
-    L.uMoonDir.value.copy(moonLight.position).normalize().transformDirection(camera.matrixWorldInverse);
-    const mk = SC.moon * (scene.fog ? scene.fog.density : SC.fogRef) / SC.fogRef * moonBase * visuals.moonScale();
-    L.uMoonCol.value.set(sun.color.r * mk, sun.color.g * mk, sun.color.b * mk);
-    L.uFog.value = scene.fog ? scene.fog.density : 0;
-    renderer.shadowMap.needsUpdate = q.shadows;
   });
 
   return {
+    prepassAlways: false,   // tools: draw the light buffer's depth and normals as before pass 418 (a second scene draw)
     on: () => on,
     // A light of js/ultra-fx.js: in the scene only while Ultra is on (`flash` lights also glow in the fog).
     own(light) { light.userData.ultra = true; owned.push(light); if (quality().combatFx) scene.add(light); },
@@ -524,9 +514,9 @@ void main() {
     // Tests: whether an object is kept out of the depth / normal pre-pass (glows, particles, lightning).
     excluded: o => noDepth.includes(o),
     info: () => ({ on, lights: lightList.length, noDepth: noDepth.length, reflected: reflected.size, waves: waves.length,
-                   shadowSize: sun.shadow.mapSize.x, aoSamples: lightMat.defines.AO_SAMPLES,
+                   aoSamples: lightMat.defines.AO_SAMPLES, fromScene,
                    scatteringLights: lightMat.uniforms.uLCount.value, bufferSize: gbuf ? [gbuf.width, gbuf.height] : null,
-                   sweeps, sun: quality().shadows ? sun.intensity : 0, shadows: renderer.shadowMap.enabled,
+                   sweeps,
                    ao: quality().ao, volumetrics: quality().volumetrics, reflections: quality().reflections }),
   };
 })();

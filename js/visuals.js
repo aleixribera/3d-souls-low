@@ -59,7 +59,7 @@ function checkVisualData(need, num) {
       `CONFIG.VISUALS.quality.${n}: softRatio (>= 1), bloomScale (0..1], lights (whole, >= 1), msaa and denseMsaa (whole, >= 0, denseMsaa <= msaa), particles and embers (>= 0), antialias, simpleSurfaces, glows and fxaa (true / false).`);
   for (const [name, q] of Object.entries(Q)) {
     const prefix = `CONFIG.VISUALS.quality.${name}`;
-    for (const key of ['combatFx', 'proceduralFire', 'reflections', 'shadows', 'ao', 'volumetrics', 'refraction'])
+    for (const key of ['combatFx', 'proceduralFire', 'reflections', 'ao', 'volumetrics', 'refraction'])
       need(typeof q[key] === 'boolean', `${prefix}.${key} must be true / false.`);
     const d = q.modelDetail, gs = d && (typeof d.geo === 'object' ? ['enemy', 'player', 'boss'].map(k => d.geo[k]) : [d.geo]);
     need(d && gs.every(g => num(g) && g >= 1 && g <= 3) && num(d.tex) && d.tex > 0 && typeof d.anatomy === 'boolean', `${prefix}.modelDetail needs geometry, texture scale and anatomy.`);
@@ -78,13 +78,15 @@ function checkVisualData(need, num) {
   for (const name of Object.keys(Q)) {
     const c = VIS.cinematic[name];
     need(c && Number.isInteger(c.cloudLayers) && c.cloudLayers >= 1 && c.cloudLayers <= 5
-      && [0, 1024, 2048, 4096].includes(c.shadowMap) && c.aoScale > 0 && c.aoScale <= 1
+      && c.aoScale > 0 && c.aoScale <= 1
       && Number.isInteger(c.aoSamples) && c.aoSamples >= 4 && c.aoSamples <= 32
       && num(c.mist) && c.mist >= 0 && c.mist <= 0.1
       && Number.isInteger(c.scatterLights) && c.scatterLights >= 1 && c.scatterLights <= VIS.ultra.scatter.lights
-      && Number.isInteger(c.moonSteps) && c.moonSteps >= 2 && c.moonSteps <= 32 && typeof c.weatheredEnv === 'boolean',
-      `CONFIG.VISUALS.cinematic.${name}: invalid sky, shadow, occlusion, mist or scattering budget (scatterLights 1-${VIS.ultra.scatter.lights}, moonSteps 2-32, weatheredEnv true or false).`);
+      && typeof c.weatheredEnv === 'boolean',
+      `CONFIG.VISUALS.cinematic.${name}: invalid sky, occlusion, mist or scattering budget (scatterLights 1-${VIS.ultra.scatter.lights}, weatheredEnv true or false).`);
   }
+  need(VIS.farFoes && VIS.farFoes.plain > 0 && VIS.farFoes.hide >= 0 && (!VIS.farFoes.hide || VIS.farFoes.hide > VIS.farFoes.plain),
+    'CONFIG.VISUALS.farFoes: plain must be a positive distance and hide 0 or past it.');
   const C = VIS.cinematic;
   need(Number.isInteger(C.clouds.size) && C.clouds.size >= 32 && C.clouds.size <= 512
     && (C.clouds.size & (C.clouds.size - 1)) === 0,

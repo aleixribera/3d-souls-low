@@ -213,7 +213,9 @@ const lessons = (() => {
     }
     drawArrow(g, on && LESSONS[card.id].arrow ? plan.find(e => e.lesson === card.id) : null);
   }
-  const restartAnim = el => { el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter'); };
+  // The entry animation again: on if off, else its running animations back to their start. (pass 418) Not by reading
+  // offsetWidth, which laid out the whole page in the middle of the frame (24-30 ms on the laptop as Gull Rock's opening ended).
+  const restartAnim = el => { if (!el.classList.contains('enter')) el.classList.add('enter'); else for (const a of el.getAnimations()) { a.cancel(); a.play(); } };
   // A glowing arrow bobs over the bonfire of a card that names one (`arrow`, its `near` trigger): drawing only.
   function drawArrow(g, entry) {
     const b = entry && entry.when.near && !(card && card.done > 0) ? world.bonfires.find(b => b.id === entry.when.near) : null;
@@ -244,7 +246,7 @@ const lessons = (() => {
   return {
     reset, update, owns, load, caps,   // caps: an action's keycaps from the live bindings (the sparring card's too)
     // The card's drawing, for level 0's course (js/course.js): fill it from { title, keys, text }, ring touch buttons.
-    fill, teach, onTouch, touchIds: keys => keys.map(k => TOUCH_OF[typeof k === 'object' ? k.action : k]).filter(Boolean),
+    fill, teach, onTouch, restartAnim, touchIds: keys => keys.map(k => TOUCH_OF[typeof k === 'object' ? k.action : k]).filter(Boolean),
     // Options: forget every learned lesson, so they all show again.
     forget() { learned.clear(); keep(); for (const e of plan) e.fired = false; queue = []; card = null; seen = new Set(); waited = {}; fought = new Set(); tries = {}; },
     learned: id => learned.has(id),

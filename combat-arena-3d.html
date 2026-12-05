@@ -282,7 +282,9 @@
   #hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden;
     --u: 1; --mx: 30px; --my: 24px; --calm: 0; --calm-dim: 0.5; --toast-time: 3.2s;
     --gilt: #c9a85e; --gilt-dim: #6e5d36; --ink: #e2d6b0; }
-  #hud.hidden { display: none; }
+  /* (pass 418) Hidden, still laid out: shown again after a scene, a display: none HUD was styled and laid out whole in
+     one frame (Gull Rock's opening end, 100-117 ms on the laptop, docs/speed.md). */
+  #hud.hidden { visibility: hidden; }
   /* Layout: everything but the overhead tags and the vignette lives on #stage, a box of "design pixels" scaled by
      --u (set from the window size by hud.layout) and pinned to the top-left corner, so the anchors below keep
      their corners and their proportions on any window size or aspect ratio. Each anchor is a flex column: its

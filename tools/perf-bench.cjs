@@ -36,7 +36,8 @@ const software = flag('software');
 const headed = flag('headed');   // a real window on the display (WAYLAND_DISPLAY), vsync on: frames as the screen shows them
 // An effect's cost (pass 411): --tweak '{"quality":{...},"cinematic":{...},"fxBudget":{...}}' merges into the Normal preset
 // after the page loads, before any level; --screens corvel,rush plays only those tour screens; --unlocked times frames
-// with no vsync even headed, so a cost shows as ms rather than as a missed refresh.
+// with no vsync even headed, so a cost shows as ms rather than as a missed refresh. The tweak's `js` (page code run as a
+// play stretch starts) and `each` (run every frame of it, `t` its seconds) hide or change what a cost run needs.
 const tweak = opt('tweak', null) ? JSON.parse(opt('tweak')) : null;
 const screens = opt('screens', null) ? new Set(opt('screens').split(',')) : null;
 const want = name => !screens || screens.has(name);
@@ -645,6 +646,8 @@ async function main() {
           Object.assign(V.quality.normal, t.quality || {}); Object.assign(V.cinematic.normal, t.cinematic || {});
           Object.assign(V.fxBudgets.normal, t.fxBudget || {});
           if (t.density != null) V.scenery.density.normal = t.density;
+          // js / each (pass 418): page code run when a play stretch starts / every frame of it (hide the sea, far foes)
+          window.__benchTweak = { js: t.js || '', each: t.each ? (0, eval)('(t) => { ' + t.each + ' }') : null };
           visuals.setQuality('bare'); visuals.setQuality('normal');
         }, tweak);
       }
@@ -683,6 +686,7 @@ async function main() {
         let seed = 777; Math.random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
         if (at) { const p = Game.player; p.x = p.px = at[0]; p.z = p.pz = at[1]; p.y = p.py = world.floorY(at[0], at[1], at[2]); p.vx = p.vz = p.vy = 0; p.grounded = true; p.peak = p.y; }
         input.suspended = false; gamepad.neutralRequired = false; Game.worldWaiting = false;
+        const T = window.__benchTweak; if (T && T.js) (0, eval)(T.js);
         __bench.start();
         const t0 = performance.now();
         let lastLight = 0, lastHeavy = 0, last = t0;
@@ -693,6 +697,7 @@ async function main() {
         await new Promise(r => { const f = now => {
           const t = (performance.now() - t0) / 1000; if (t > seconds) { r(); return; }
           if (Game.player.alive()) Game.player.hp = Game.player.maxHp = 1e9;
+          if (T && T.each) T.each(t);
           const boss = Game.enemies.find(e => e.isBoss && e.isBoss() && e.alive && e.alive());
           trace.push([Math.round(now - t0), Math.round(now - last), info.render.calls, Math.round(info.render.triangles / 1000), boss ? String(boss.state || '') : '', Game.enemies.filter(e => e.alive && e.alive()).length]);
           last = now; info.reset();

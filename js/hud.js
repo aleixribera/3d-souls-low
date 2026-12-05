@@ -23,8 +23,9 @@ class LagMeter {
     return this.trail;
   }
 }
-// Retriggers a CSS animation class (hit shake, empty pulse): drop it, force a reflow, add it back.
-const restart = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+// A class's animation again: on if off, else its running animations back to their start (pass 418: not by reading
+// offsetWidth, which laid out the whole page in the middle of the frame).
+const restart = (el, cls) => { if (!el.classList.contains(cls)) el.classList.add(cls); else for (const a of el.getAnimations()) { a.cancel(); a.play(); } };
 // An ability's id by its perk's 'when/then' (a held one lights when its perk acts), made once.
 let heldByPerk = null;
 const HELD_BY_PERK = () => heldByPerk || (heldByPerk = Object.fromEntries(ABILITIES.filter(b => b.perk && !b.key).map(b => [b.perk.when + '/' + b.perk.then, b.id])));

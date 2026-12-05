@@ -986,16 +986,16 @@ const CONFIG = {
       // One preset for players, Normal (Aleix, 2026-12-05: "Make normal the only quality preset available, and it should run at
       // a locked 60 fps on the laptop"): the best of the old Ultra's effects that hold PLAN P1 on his laptop
       // (`tools/bench/effect-cost.sh`, docs/speed.md), lit from baked light (`baked`, js/baked-light.js), the moon's
-      // shadows too. `bare` is not a player's preset: the browser tests draw with it under software GL (`hidden`).
+      // shade too. `bare` is not a player's preset: the browser tests draw with it under software GL (`hidden`).
       // A preset's key is its label in lower case (the per-preset budgets below are keyed by it).
       normal: { label: 'Normal', hidden: false, post: true, bloom: true, vignette: true, grain: true, softRatio: 1, msaa: 0, denseMsaa: 0, fxaa: true, antialias: false, bloomScale: 0.5,
               lights: 8, simpleSurfaces: false, glows: true, particles: 1, shafts: true, debris: true, grass: 1, embers: 1,
               modelDetail: { geo: { enemy: 1.25, player: 1.6, boss: 1.6 }, tex: 1, anatomy: true }, combatFx: true, fxBudget: 'normal', proceduralFire: true,
-              reflections: true, shadows: false, ao: true, volumetrics: true, refraction: true, baked: true, warmupSize: 32 },
+              reflections: true, ao: true, volumetrics: true, refraction: true, baked: true, warmupSize: 32 },
       bare: { label: 'Bare', hidden: true, post: false, bloom: false, vignette: false, grain: false, softRatio: 1, msaa: 0, denseMsaa: 0, fxaa: false, antialias: false, bloomScale: 1,
               lights: 3, simpleSurfaces: true, glows: false, particles: 0.25, shafts: false, debris: false, grass: 0.25, embers: 0.5,
               modelDetail: { geo: 1, tex: 1, anatomy: false }, combatFx: false, fxBudget: 'bare', proceduralFire: false,
-              reflections: false, shadows: false, ao: false, volumetrics: false, refraction: false, baked: false, warmupSize: 32 },
+              reflections: false, ao: false, volumetrics: false, refraction: false, baked: false, warmupSize: 32 },
     },
     // Baked light (js/baked-light.js), on presets with `baked`: a level's fixed point lights and the moon's visibility
     // baked into a grid of `cell` m cells (coarser on a level that would need more than `maxVolume` cells), each light
@@ -1015,19 +1015,20 @@ const CONFIG = {
                    projectile: 0.65, breath: 1.4, sigil: 1.5, pulseSlots: 6,
                    elements: ['holy', 'fire', 'blood', 'rot', 'black', 'storm', 'toll', 'lunar', 'eclipse'],
                    storm: { intensity: 1.8, ambient: 0.24, direction: [0.7, 1, -0.45] } },
+    // Foes far from the camera (js/ultra-post.js farFoes, pass 418): past `plain` m no ink shell; past `hide` m not
+    // drawn (0: always drawn).
+    farFoes: { plain: 30, hide: 0 },
     // Tone-mapping exposure unless a level sets its own. (pass 263) 1.1 to 0.9, the bloom's threshold 1.0 to 1.5 and the
     // mist halved: Aleix found Corvel "way way way too bright, overexposed" (v7.275.0); under the cel style's own x1.4
     // its sunlit plaster bloomed into a cream glare and the white mist washed the colour out. tools/brightness-check.cjs.
     exposure: 0.9,
     hemi: { sky: 0x000000, ground: 0x000000, intensity: 0 },  // sky/ground fill; off unless a level sets `hemi`
     // Shared art direction; expensive screen lighting remains strictly tiered. scatterLights: how many lights glow in
-    // the fog (volumetrics, at most ultra.scatter.lights); moonSteps: the steps of the moon's rays through its shadow map;
+    // the fog (volumetrics, at most ultra.scatter.lights);
     // weatheredEnv: weathered stone and wood reflect the level too, not only metal (about 5% of the laptop's frame).
-    // (Measured on the laptop, pass 57, and left out: the moon's shadows drawn every other frame, plain PCF instead of
-    // PCF-soft, and occlusion reading the scene's own depth instead of a second draw: none gained over 3% there.)
     cinematic: {
-      bare: { cloudLayers: 1, shadowMap: 0, aoScale: 0.25, aoSamples: 8, mist: 0, scatterLights: 1, moonSteps: 4, weatheredEnv: false },
-      normal: { cloudLayers: 5, shadowMap: 1024, aoScale: 0.35, aoSamples: 8, mist: 0.011, scatterLights: 4, moonSteps: 12, weatheredEnv: false },
+      bare: { cloudLayers: 1, aoScale: 0.25, aoSamples: 8, mist: 0, scatterLights: 1, weatheredEnv: false },
+      normal: { cloudLayers: 5, aoScale: 0.35, aoSamples: 8, mist: 0.011, scatterLights: 4, weatheredEnv: false },
       clouds: { size: 256, scale: 0.65, speed: 0.003, cover: 0.48, opacity: 0.8, silver: 1.3 },
       mist: { height: 3.2, distance: 65, max: 0.32 },
       stone: { variation: 0.22, cavity: 0.24, mineral: [0.78, 0.86, 0.94] },
@@ -1574,20 +1575,12 @@ const CONFIG = {
       normal: { density: 1, capacity: 1, ribbons: 8, ribbonSub: 4, light: 1 },   // the old Ultra's: free on the laptop (pass 411)
     },
     ultra: {
-      // Real-time shadows. The moon is split in two: `share` of it (open sky / roofed levels) becomes a shadow-casting
-      // light whose `moonMap` px map covers `moonBox` m either side of the player; ceilings never block it. The
-      // Torch cube shadows are deliberately omitted: each would render the scene six more times.
-      // The old blob shadow under each body stays at `blob` of its strength (contact darkening).
-      shadows: { moonMap: 2048, moonBox: 24, moonDist: 70, share: { open: 0.7, roofed: 0.5 }, bias: -0.0005, normalBias: 0.035,
-                 radius: 2.5, blob: 0.35 },
       // Screen-space ambient occlusion, worked out at `scale` of the screen: `samples` taps within `radius` m.
       ao: { scale: 0.5, samples: 12, radius: 0.85, bias: 0.035, strength: 0.85, power: 1.5, keepBright: [1.2, 3.5] },
-      rim: 1.35,   // character rim light x this, so bodies in shadow still read against the fog
       // Volumetric light in the fog, analytic: the nearest `lights` point lights glow in the air out to `reach` of their
-      // range (`light` scales it, by the level's fog density over `fogRef`); on open-sky levels the moon's light is
-      // ray-marched through its shadow map (`moonSteps` steps out to `moonDist` m, forward-scattering `moonG`).
+      // range (`light` scales it, by the level's fog density over `fogRef`).
       // `offscreen`: the glow of a light out of view; `minH`: closest approach (m) used, so no light burns white.
-      scatter: { lights: 4, light: 0.0035, reach: 0.75, minH: 0.6, fogRef: 0.022, offscreen: 0.55, moon: 0.004, moonSteps: 12, moonDist: 48, moonG: 0.6, maxDist: 80 },
+      scatter: { lights: 4, light: 0.0035, reach: 0.75, minH: 0.6, fogRef: 0.022, offscreen: 0.55, maxDist: 80 },
       // Reflections on metal (metalness >= `metalFrom`): a small environment built per level from its fog, moon and fire light.
       env: { intensity: 1.0, metalFrom: 0.25, fire: 0xff8a3c },
       // Flash and hurt feedback share the existing colour grade. No full-screen chromatic aberration / zoom blur.

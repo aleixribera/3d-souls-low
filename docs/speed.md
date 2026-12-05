@@ -18,6 +18,53 @@ The game cannot remove those, so the gate counts a screen's frames over 25 ms ag
 run, and its 1% low against 57 or the blank page's, if lower. Candidates on the machine (root, Aleix's): the panel's
 self refresh (`i915.enable_psr=0` on the kernel line), and Firefox left open during runs.
 
+## Pass 418: what Corvel's frame costs, and two cuts
+
+Each part of Corvel's frame cut on its own (`remote-test --pull .scratch/perf -- bash tools/bench/part-cost.sh`: the
+tour's 30 s Corvel walk, headed, no vsync, the laptop held; avg fps, which is the GPU's throughput when it is the limit,
+and draw calls). Four plain runs of the same batch read 60.4-60.7 fps, 877 calls.
+
+| cut | Corvel avg fps | calls | verdict |
+|---|---|---|---|
+| none | 60.4-60.7 | 877 | |
+| all post (light pass, ink, bloom, grade) | 82.8 | 563 | the post is 4.4 ms of the frame |
+| the light pass (AO, scattering, its pre-pass) | 71.9 | 578 | 2.6 ms; AO alone 60.7, scattering alone 60.9: the pre-pass is the cost |
+| bloom / ink / reflections / glows / 4 lights / 1 cloud layer / half the trees / the sea | 56-63 | | inside noise: kept |
+| every foe / foes past 35 m / past 60 m | 67.8 / 66.0 / 60.5 | 641 / 686 / 685 | foes 35-60 m away are most of it, and are seen (30 px tall) |
+| Ultra's AO (half size, 16 samples) | 56.9 | | out: 1 ms |
+| weathered stone reflects the level | 57.5 | | out: 0.9 ms |
+
+Shipped (main 3ed32388 + this pass; `sd` runs, old = the pre-pass and every foe whole):
+- **The light pass reads the scene's own depth** (`js/ultra-post.js` `sceneDepthMat`): its depth and normals come from
+  the scene render's depth texture (normals from the depth's slope), not a second draw of the scene. 63.2-63.7 fps
+  against 59.4-60.3, 584 calls against 877. A blind reader saw the same look in six views (`.scratch` frames, floor
+  colour equal to one level in 255).
+- **Far foes drop their ink shell** past 30 m (`CONFIG.VISUALS.farFoes`): +1.4 fps (59.3-59.9 to 60.7-61.3). Hiding
+  them past 80 or 120 m gave +2.3 more but they would pop at 15-25 px tall: off (`hide: 0`).
+- The moon's real-time shadow map is gone from the code (no preset drew it since pass 411).
+
+P1's tour, vsync (`p1-418`, same command as `p1-411`): frames over 25 ms / 1% low / worst ms.
+
+| screen | p1-411 | p1-418 |
+|---|---|---|
+| blank WebGL page (floor) | 6 / 42.2 / 50 | 4 / 48.8 / 33 |
+| menus | 1 / 51.1 / 33 | 1 / 47.9 / 33 |
+| Gull Rock, 30 s | 4 / 34.7 / 167 | 3 / 38.4 / 100 |
+| Corvel, 30 s | 68 / 20.0 / 233 | 31 / 22.0 / 233 |
+| Corvel's Captain, 30 s | 3 / 48.8 / 50 | 5 / 44.8 / 50 |
+| Boss Rush fight alone, 40 s | 4 / 51.1 / 33 | 4 / 51.1 / 33 |
+
+Loads: first visit 1227 ms, title again 868, Gull Rock 1217, Corvel 2442, Rush 1309.
+
+- **Corvel still misses.** Unlocked, its frames come in a steady beat: about 5 frames a second of 60-150 ms, every
+  250 ms, from 4 s into the walk, in every variant (fewer with no post at all), never on this PC's GPU (138 fps, 3
+  over 25 ms). No program, texture or script in them: the GPU or its driver. Next: a GPU trace of that beat.
+- **Gull Rock's 6.8 s frame** is the opening scene's end, not the card: with the card hidden it stayed (100-117 ms).
+  Its script half is gone: reading `offsetWidth` to restart the card's animation laid out the whole page mid-frame
+  (24-30 ms in `course.js`), now `getAnimations()` restarts it (`js/lessons.js`, `js/hud.js`), and the HUD hides with
+  `visibility` so it is laid out before it shows. What is left (55 ms idle, 21-27 ms drawing) is the GPU's first
+  sight of the game camera's view after the scene: next, draw that view once during the opening.
+
 ## Pass 411: one preset, Normal, and what each Ultra effect costs
 
 Aleix, 2026-12-05: "Make normal the only quality preset available, and it should run at a locked 60 fps on the laptop."

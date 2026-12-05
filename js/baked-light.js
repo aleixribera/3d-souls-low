@@ -391,7 +391,7 @@ uniform float bkMoonOn, bkGain;
     }
   });
   visuals.hooks.beforeDraw.push(q => {
-    U.bkMoonOn.value = vol && !q.shadows ? 1 : 0;
+    U.bkMoonOn.value = vol ? 1 : 0;
     if (!vol || !stage) return;
     let changed = false;   // a bonfire lit later (`litBy`): its light joins the volume when it lights, leaves if it goes out
     if (stage.bonfireFires) for (let i = 0; i < stage.bonfireFires.length; i++) {
