@@ -763,6 +763,8 @@ const GAME_FILES = [
   'data/bosses/pillager-captain.js',
   'data/corvel-officers.js',   // (pass 311) Corvel's two foe types and its elite, each with a share of Brann's moves
   'data/hookrock-kinds.js',   // (pass 380) Hook Rock's own foes: Bolter, Turnkey, Chain Gang, Hound and the Trusty
+  'data/confettikey-models.js',   // (pass 440) Confetti Key's foe figures: the Reveller, the Tumbler, the Stilt-walker and the Paper Giant
+  'data/confettikey-kinds.js',   // (pass 440) Confetti Key's own foes, the parade's
   'data/frostgate-kinds.js',   // (pass 431) Frostgate's own foes: the Marine, the Drummer, the Skater and the Drum Major
   'data/hushfall-kinds.js',   // (pass 395) Hushfall's own foes: the Echo, the Timekeeper, the Temple Dog and the Carillon
   'data/mosshorn-kinds.js',   // (pass 396) Mosshorn's own foes: the Crew, the Barrelback, the Capman and the Yearling
@@ -802,6 +804,8 @@ const GAME_FILES = [
   'levels/hushfall.js',   // Hushfall, the Bell Warden's island: the block-out (PLAN S5), behind #dev
   'levels/wreckthrone-foes.js',   // (pass 436) who fights on each of the Wreck Throne's wrecks
   'levels/wreckthrone.js',   // the Wreck Throne, Aldric's island (PLAN S5)
+  'levels/confettikey-foes.js',   // (pass 440) who marches in each of Confetti Key's processions
+  'levels/confettikey.js',   // Confetti Key, Oswin's island (PLAN S5)
   'levels/frostgate-foes.js',   // (pass 431) who fights at each of Frostgate's spots
   'levels/frostgate.js',   // Frostgate, the King's Blade's island (PLAN S5)
   'levels/emberisle-foes.js',   // (pass 437) who fights at each of Ember Isle's spots
@@ -829,7 +833,7 @@ const GAME_FILES = [
   'baked/wanderer.js',
   'baked/hollow.js',
   'baked/knight.js',
-  'baked/rogue.js', 'baked/executioner.js', 'baked/corvel-crew.js', 'baked/corvel-foes.js', 'baked/captain.js', 'baked/hunger.js', 'baked/hookrock-foes.js', 'baked/hushfall-foes.js', 'baked/hushfall-places.js', 'baked/wreckthrone-foes.js', 'baked/frostgate-foes.js', 'baked/mosshorn-foes.js', 'baked/corvel-kinds.js', 'baked/young-pirate.js', 'baked/bellwarden.js', 'baked/giant.js', 'baked/aldric.js', 'baked/ostrey.js', 'baked/castellans.js', 'baked/ringer.js', 'baked/hollis.js', 'baked/oswin.js', 'baked/agathe.js', 'baked/kindling-tree.js', 'baked/kings-blade.js', 'baked/vesper.js',
+  'baked/rogue.js', 'baked/executioner.js', 'baked/corvel-crew.js', 'baked/corvel-foes.js', 'baked/captain.js', 'baked/hunger.js', 'baked/hookrock-foes.js', 'baked/hushfall-foes.js', 'baked/hushfall-places.js', 'baked/wreckthrone-foes.js', 'baked/frostgate-foes.js', 'baked/confettikey-foes.js', 'baked/mosshorn-foes.js', 'baked/corvel-kinds.js', 'baked/young-pirate.js', 'baked/bellwarden.js', 'baked/giant.js', 'baked/aldric.js', 'baked/ostrey.js', 'baked/castellans.js', 'baked/ringer.js', 'baked/hollis.js', 'baked/oswin.js', 'baked/agathe.js', 'baked/kindling-tree.js', 'baked/kings-blade.js', 'baked/vesper.js',
   'baked/straw-dummy.js',   // the Gull Rock yard's straw dummies (js/levels/gull-rock.js)
   'baked/hound.js',   // the Grave Hound summon's own model (js/summon-beasts.js)
   'baked/guardian.js',   // the Stone Guardian summon's own model (js/summon-figures.js)
@@ -871,6 +875,7 @@ const GAME_FILES = [
   'enemy.js',
   'crowd.js',
   'riot.js',   // (pass 387) a zone's riot: its foes' sides fight each other first
+  'parade.js',   // (pass 440) a zone's procession marches on to its arch; who passes stands in a later fight's band (Confetti Key)
   'drill.js',   // (pass 431) a zone's ranks march and strike on their caller's count (Frostgate)
   'combat.js',
   'finisher.js',

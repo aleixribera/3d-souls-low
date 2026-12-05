@@ -221,7 +221,8 @@ const Game = {
   // kept: beaten bosses of the zone that stay as they are (respawnEnemies).
   spawnZone(z, kept = []) {
     z.spawned = true; z.fight = null;   // its fight starts over (zoneFighter)
-    const fresh = z.members.map(m => [m, this.placementKey({ ...m, ...m.spawn }, z.id + '/')])
+    const members = typeof parade !== 'undefined' ? parade.fill(this, z.members) : z.members.filter(m => !m.band);   // (pass 440) a band's places, filled by the parades' passers (js/parade.js)
+    const fresh = members.map(m => [m, this.placementKey({ ...m, ...m.spawn }, z.id + '/')])
       .filter(([, key]) => !this.cleared.has(key) && !kept.some(a => a.key === key))
       .map(([m, key]) => this.onRoad(new Enemy(ENEMY_BY_ID[m.enemy], { ...this.spawnSpec({ ...m, ...m.spawn }, m.behavior || 'gated'), zone: z.id, key, boss: m.boss, drop: m.drop, hidden: m.hidden, side: m.side, rank: m.rank,
         hear: m.hear ?? z.hear, still: z.still, toll: m.toll, rise: m.rise,

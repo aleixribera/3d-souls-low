@@ -632,7 +632,14 @@ class Enemy {
     // (pass 374) a hiding foe (`moves.hide`) stays still and hidden until the player comes near (js/foe-moves.js)
     // (review) only a player it could fight brings it out: on its level, in its arena, no wall between
     const hid = this.hiding && FoeMoves.keepHidden(this, dist <= this.def.moves.hide.near && playerAlive && reach && inArena && !gateBetween(this, player));
-    switch (hid ? null : this.state) {
+    // (pass 440) a parader on its march (js/parade.js): along its route unless the player is on it; no leash, no search
+    const march = !hid && this.zone !== null && typeof parade !== 'undefined' && (this.state === ES.CHASE || this.state === ES.SEARCH || this.state === ES.RETURN || this.state === ES.IDLE)
+      ? parade.order(this, typeof Game !== 'undefined' ? Game : null, player, dist, dt) : null;
+    if (march) {
+      if (this.state !== ES.CHASE && this.alive()) { this.stepIn = false; this.setState(ES.CHASE); }
+      [tx, tz] = march.vel; this.yaw = turnToward(this.yaw, march.yaw, d.turnRate * dt);
+    }
+    switch (hid || march ? null : this.state) {
       case ES.IDLE:
         if (engage) this.setState(ES.CHASE);
         break;

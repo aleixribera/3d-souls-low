@@ -1040,6 +1040,8 @@ function validateData({ visual = true } = {}) {
     // side -1..1, attack: a plain attack }], one plain attack never on a bell; `pincer` (rad) on a when: 'pincer' attack
     // with a cue to its own kind's same attack.
     const PA = PLAYER_DEF.moveset.attacks, plain = (d.attacks || []).filter(a => a && !a.when);
+    if ('parade' in d) need(!!d.parade && typeof d.parade === 'object' && !isBossDef(d) && Object.keys(d.parade).every(k => k === 'near') && num(d.parade.near) && d.parade.near > 0 && d.parade.near <= 30,
+      `Enemy "${d.id}": parade is { near: m (0-30) }, how near the player must be for it to break step from its procession (js/parade.js), never on a boss.`);   // (pass 440)
     if ('drill' in d) {   // (pass 431) its part in a rank's drill (js/drill.js): a marine with its volleys, or the rank's caller
       const Dr = d.drill, vs = Dr && Dr.volleys;
       need(!!Dr && !isBossDef(d) && (Dr.role === 'rank' ? Object.keys(Dr).every(k => k === 'role' || k === 'volleys') && Array.isArray(vs) && vs.length > 0
@@ -1891,6 +1893,15 @@ function validateRooms(L, where, need, num, visual = true) {
     for (const m of g.enemies || []) if ('toll' in m) need(num(m.toll) && m.toll >= 0.2 && m.toll <= 6 && !!L.bells, `${tag}: a foe's toll is how long a bell's toll downs it, 0.2-6 s, in a level with bells.`);   // (pass 391)
     if ('floor' in g) need(num(g.floor), `${tag}: floor is the y a player fights it on.`);
     need(Array.isArray(g.enemies) && g.enemies.length > 0, `${tag}: needs at least one enemy.`);
+    if ('parade' in g) {   // (pass 440) a procession: its route, its pace, how near the player breaks a parader's step (js/parade.js)
+      const P = g.parade, path = P && P.path;
+      need(!!P && Array.isArray(path) && path.length >= 2 && path.every(q => Array.isArray(q) && q.length === 2 && q.every(num)) && path.slice(1).every((q, i) => Math.hypot(q[0] - path[i][0], q[1] - path[i][1]) > 0.5)
+          && num(P.pace) && P.pace > 0 && P.pace <= 6 && num(P.near) && P.near > 0 && P.near <= 30 && Object.keys(P).every(k => ['path', 'pace', 'near'].includes(k)),
+        `${tag}: parade is { path: [[x, z], ...] (2 or more points, each leg over 0.5 m), pace (m/s, 0-6), near (m, 0-30) }.`);
+      need(!(g.enemies || []).some(m => ENEMY_BY_ID[m.enemy] && isBossDef(ENEMY_BY_ID[m.enemy])), `${tag}: a parade marches no boss.`);
+    }
+    for (const m of g.enemies || []) if ('band' in m) need(m.band === true && !('parade' in g) && !!ENEMY_BY_ID[m.enemy] && !isBossDef(ENEMY_BY_ID[m.enemy]),
+      `${tag}: a member's band is true: a place filled by a parade's passers (js/parade.js), in a fight with no parade of its own, standing in as a foe that is no boss.`);
     if ('drill' in g) {   // (pass 431) its ranks keep time (js/drill.js): every ranked foe's rank has a caller
       const Dr = g.drill, ranked = (g.enemies || []).filter(m => 'rank' in m), roleOf = m => ENEMY_BY_ID[m.enemy] && ENEMY_BY_ID[m.enemy].drill && ENEMY_BY_ID[m.enemy].drill.role;
       need(!!Dr && ['beat', 'step', 'gap', 'hold', 'wheel', 'back'].every(k => num(Dr[k]) && Dr[k] >= 0) && Dr.beat >= 0.3 && Dr.gap > 0 && Number.isInteger(Dr.count) && Dr.count >= 2,
