@@ -17,7 +17,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
   (`tests/way-finding.cjs`); open: reader 7/13, the squares (`docs/story/way-finding.md`).
 - Notes 18, 10, mashing (282); movement 2 (305, `docs/combat-feel-2026-12-04.md`).
 - Combat: 319, 325, 326, 327, 331 unreleased; 331 foe marks: bash 3/3, rope 3/3, rally break cut.
-- 393 (Broken): foe bodies fit figures; sweep Corvel 0, Hook Rock 5.
+- 393+397 (Hook Rock sweeps): parried `reel`; pressed 2->0, foes inside 1 left; camera walk all bars; riot "!".
 - 386 (Story, note 9): met, Powder Monkey at stair-head and fort; rails unjumpable (`railGuard`).
 - Pass 329 (Story): groups tuned; next `docs/level1-rebuild-progress.md`. Broken: `corvel-foe-figures` (334 Brute tris).
 - S4 left: notes 11-13, 15; judges; popup. UI style met (323).
