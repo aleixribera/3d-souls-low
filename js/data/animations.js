@@ -29,6 +29,9 @@ const ANIM_SECONDARY = {
               strike: { chest: [0.5, 0, 0], neck: [0.25, 0, 0], elbowR: [0.4, 0, 0], elbowL: [0.4, 0, 0] } },
   default:  { windup: { chest: [-0.15, 0, 0], neck: [-0.05, 0, 0] }, strike: { chest: [0.2, 0, 0], neck: [0.1, 0, 0] } },
 };
+// (pass 428) the combo's own figures (js/data/attack-poses.js): each keys its own free arm and blade line, so the offHand
+// guard and the blade's push out (ANIM_SETTINGS.offHand) leave them alone.
+const COMBO_POSES = ['playerStun', 'comboDiagonal', 'comboBackhand', 'comboOverhead', 'comboThrust', 'comboSpin', 'comboSpin2', 'comboLeapSmash'];
 const ANIM_SETTINGS = {
   maxClothDt: 0.04,        // longest physics step of the cloth springs (s)
   clothClamp: 1.1,         // furthest a cloth strip may swing (rad), a chain of strips all told (pass 92)
@@ -88,6 +91,10 @@ const ANIM_SETTINGS = {
   // The fighting stance (pass 182, js/player-pose.js stancePose): with a foe within `near` m or locked on, at rest or
   // walking the hips drop `drop` m and the torso leans `lean` rad, the upper body takes `pose`; at rest the feet also
   // split into `legs`. Blended in and out over `ease` s.
+  // The combo's moves drawn by its count (pass 428, js/player-pose.js; Aleix: "the combo gets longer" and flashier): each
+  // move's key poses at `low` x their size on a fresh combo (clean and compact), up to `high` x once comboFlow is full;
+  // a finisher `finisher` more on top. Drawing only.
+  comboGrowth: { low: 0.8, high: 1.15, finisher: 0.1 },
   stance: { near: 12, ease: 0.18, drop: 0.13, lean: 0.14,
             pose: { spin: [0, 0.2, 0], chest: [0.12, 0.12, 0], neck: [0, -0.15, 0], head: [0.05, -0.2, 0],
                     // (pass 253) the cutlass forward at his right, its point up and out past his shoulder. (pass 363) The free
@@ -109,7 +116,7 @@ const ANIM_SETTINGS = {
   // (js/player-pose.js offHandReach): `fist` is the fist's middle in the forearm's frame, `pole` where the elbow points
   // (the body's frame: left, up, forward).
   offHand: { k: 0.9, pose: { armL: [-0.25, 0, 0.3], elbowL: [-1.35, 0, 0] },
-             blade: { armR: [0, 0, -0.5] }, skip: ['playerSpin', 'playerDiagonal', 'playerLunge'], bladeSkip: ['playerBackhand', 'playerDiagonal', 'playerLunge', 'lightOverhead', 'heavyOverhead', 'finisherStrike'],
+             blade: { armR: [0, 0, -0.5] }, skip: ['playerSpin', 'playerDiagonal', 'playerLunge', ...COMBO_POSES], bladeSkip: ['playerBackhand', 'playerDiagonal', 'playerLunge', ...COMBO_POSES, 'lightOverhead', 'heavyOverhead', 'finisherStrike'],
              // a thrust and the backhand turn his left side away: the free arm swings back and out behind him, a fencer's counterweight
              by: { playerBackhand: { armL: [0.7, 0, 0.75], elbowL: [-0.45, 0, 0] }, enemyStab: { armL: [0.8, 0, 0.55], elbowL: [-0.35, 0, 0] },
                    enemyThrust: { armL: [0.8, 0, 0.55], elbowL: [-0.35, 0, 0] } },
@@ -168,6 +175,7 @@ const ANIM_SETTINGS = {
   hitMarks: {
     light: { color: 0xe6f2ff, length: 1.6, width: 0.045, show: 0.2, boost: 1.6, sparks: 16 },
     heavy: { color: 0xffbe5a, length: 2.5, width: 0.08, show: 0.32, boost: 1.9, sparks: 34 },
+    stunFlare: { color: 0xfff0d0, size: 1.4 },   // (pass 428) the stun's blunt star at the pommel's contact (js/hit-marks.js stunBurst)
     draw: 0.04, dust: { puffs: 10, radius: 1.1, scorch: 2.2 },
     flatBelow: 0.04, flatTilt: 0.12,   // a thrust whose path spans less than that much of the screen's width is drawn at flatTilt rad
     // (pass 425, the combo's judges: "a stun the eye can see") a stunned foe wears a ring of `stars` small stars over its
@@ -221,7 +229,7 @@ const ANIM_SETTINGS = {
   // after a counter-lean of `load` of that through the wind-up, and a cut carries `twist` rad further round the way it
   // went by the end of its follow-through (`reach` of that already as it lands), both settling through the recovery.
   // `sway` (pass 259): rad the body tips at the feet onto the leg on the side the cut went, with the twist.
-  swing: { lean: 0.16, load: 0.35, twist: 0.32, reach: 0.4, sway: 0.08 },
+  swing: { lean: 0.1, load: 0.35, twist: 0.32, reach: 0.4, sway: 0.08 },
   // The player seen through what covers them (pass 218, js/player-xray.js): where a boss or a wall hides the body, its
   // silhouette shows through in `core`, shading to `rim` at its edges (`edge`: from, to, of 1 - |normal . view|). Cool blue,
   // the dash afterimages' family, so it reads against the warm coats and stone of every boss (pass 251: brown vanished into Brann).

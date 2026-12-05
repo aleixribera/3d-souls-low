@@ -334,7 +334,7 @@ void main() {
       const own = hooks.playerTrail && hooks.playerTrail(b);
       if (own) return own;
       // (pass 425) a combo deep in its count draws a brighter ribbon: the flow shows as it climbs (js/hit-marks.js's climb)
-      const flow = Math.min(1, (b.combo || 0) / (2.5 * CONFIG.combo.takedown));
+      const flow = comboFlow(b);
       // and it warms from white toward gold (`playerFlowColor`) and hangs longer (`playerFlowLife`), so the count's climb shows on the cut itself
       playerTrailOut[0] = b.attack && (b.attack.feel === 'heavy' || b.attack.charge) ? T.playerHeavy : mixHex(T.player, T.playerFlowColor, flow); playerTrailOut[1] = T.playerBoost * (1 + T.playerFlow * flow); playerTrailOut[2] = flow;
       return playerTrailOut;

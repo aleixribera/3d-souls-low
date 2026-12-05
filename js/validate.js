@@ -99,6 +99,10 @@ function validateData({ visual = true } = {}) {
     const Hm = A.hitMarks, hmOk = P => P && hex(P.color) && pos(P.length) && pos(P.width) && P.show > 0 && P.show < 1 && pos(P.boost) && Number.isInteger(P.sparks) && P.sparks >= 0;
     need(Hm && hmOk(Hm.light) && hmOk(Hm.heavy) && Hm.draw > 0 && Hm.draw < Hm.light.show && Hm.dust && Number.isInteger(Hm.dust.puffs) && pos(Hm.dust.radius) && pos(Hm.dust.scorch) && Hm.flatBelow >= 0 && Hm.flatBelow < 1 && Math.abs(Hm.flatTilt) < 1.6,
       'ANIM_SETTINGS.hitMarks: light and heavy (colour, length and width m, show under 1 s, boost, a whole count of sparks), draw (s, shorter than a light\'s show) dust (puffs, radius m, scorch m), flatBelow (0 to 1) and flatTilt (rad).');
+    need(Hm && Hm.stunFlare && hex(Hm.stunFlare.color) && pos(Hm.stunFlare.size), 'ANIM_SETTINGS.hitMarks.stunFlare: a colour and a size (m), the star at the stun hit (pass 428).');
+    const Cgr = A.comboGrowth;   // pass 428: the combo's moves drawn by its count
+    need(Cgr && Cgr.low > 0 && Cgr.high >= Cgr.low && Cgr.high < 3 && Cgr.finisher >= 0 && Cgr.finisher < 1,
+      'ANIM_SETTINGS.comboGrowth: low (above 0) and high (at least low, under 3), the size of the moves on a fresh and a full combo, and finisher (0 to 1) on top.');
     const Hs = Hm && Hm.stun;   // pass 425: the stunned foe's ring of stars
     need(Hs && hex(Hs.color) && Number.isInteger(Hs.stars) && Hs.stars >= 1 && Hs.stars <= 8 && pos(Hs.size) && pos(Hs.radius) && Hs.lift >= 0 && Hs.lift < 2 && Hs.spin >= 0 && Hs.spin < 20 && pos(Hs.fade) && pos(Hs.boost),
       'ANIM_SETTINGS.hitMarks.stun: a colour, stars (1 to 8), size, radius and lift (m), spin (rad/s), fade (s) and boost.');

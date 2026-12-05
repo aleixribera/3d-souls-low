@@ -119,7 +119,7 @@ const viaNames = keys => { let n = VIA_NAMES.get(keys); if (!n) { n = [...new Se
 // charge: 0..1 of a held heavy; the pose's `charge` key pose is added that much through the wind-up and unwinds
 // through the strike. fromPose: where a chained attack's first wind-up starts (the previous swing's last key pose).
 // style: easings by phase that win over the pose's own (the player's, ANIM_SETTINGS.playerEase).
-function poseAttackKeys(rig, a, tt, charge = 0, fromPose = null, style = null) {
+function poseAttackKeys(rig, a, tt, charge = 0, fromPose = null, style = null, amp = 1) {
   const P = ATTACK_POSES[a.pose], S = POSE_SETTINGS, tl = attackTimeline(a, tt), i = tl.hitIndex, H = P.hits;
   const after = h => h.follow || h.strike;   // where a hit leaves the body
   let from, to;
@@ -136,7 +136,9 @@ function poseAttackKeys(rig, a, tt, charge = 0, fromPose = null, style = null) {
   const B = tl.phase === PHASE.ACTIVE && a.hits[i] ? a.hits[i].box || a.box : null;
   const p = B && B.ring ? Math.min(1, tl.p * a.hits[i].active / CONFIG.enemy.ringStrike) : tl.p;
   const at = name => { const lag = lagOf(name); return ease(clamp((clamp(p, 0, 1) - lag) / (1 - lag), 0, 1)); };
-  const sc = a.poseScale ?? 1;   // bigger bodies (bosses) exaggerate the same key poses
+  const sc0 = a.poseScale ?? 1;   // bigger bodies (bosses) exaggerate the same key poses
+  // `amp` (pass 428, drawing only): the player's combo draws its moves smaller or wider with its count; a whole turn at the
+  // feet (`tip`) keeps its size, so a spin still ends facing the foe
   const val = (pose, name) => pose && pose[name];
   const cw = !P.charge || charge <= 0 ? 0 : tl.phase === PHASE.STARTUP ? charge : tl.phase === PHASE.ACTIVE ? charge * (1 - at('chest')) : 0;
   const names = new Set([...Object.keys(from || {}), ...Object.keys(to || {}), ...(cw ? Object.keys(P.charge) : []), ...(via ? viaNames(via) : [])]);
@@ -145,15 +147,16 @@ function poseAttackKeys(rig, a, tt, charge = 0, fromPose = null, style = null) {
     const f = val(from, name), g = val(to, name), k = at(name), c = cw ? val(P.charge, name) : null;
     if (name === 'haft' || name === 'grip') continue;   // a two-handed haft's (below)
     if (name === 'crouch' || name === 'lean') {
-      const v = (blend(f || 0, g || 0, k, name, -1) + (c || 0) * cw) * sc;
+      const v = (blend(f || 0, g || 0, k, name, -1) + (c || 0) * cw) * sc0 * amp;
       if (name === 'crouch') crouch = v; else lean = v;
       continue;
     }
     const bone = rig.bones ? rig.bones[name] : rig[name];
     if (!bone) continue;
-    const fz = f || [0, 0, 0], gz = g || [0, 0, 0], cz = c || [0, 0, 0];
-    // Returning to guard from past a full turn (a spin) takes the short way round.
-    const fy = to === null ? angDiff(fz[1], 0) : fz[1];
+    const fz = f || [0, 0, 0], gz = g || [0, 0, 0], cz = c || [0, 0, 0], sc = name === 'tip' ? sc0 : sc0 * amp;
+    // Returning to guard from past a full turn (a spin) takes the short way round; so does the first wind-up of a move
+    // chained out of one (pass 428, review: a strike after the double spin unwound two turns backwards).
+    const fy = to === null || (from === fromPose && from) ? angDiff(fz[1], 0) : fz[1];
     bone.rotation.x += (blend(fz[0], gz[0], k, name, 0) + cz[0] * cw) * sc; bone.rotation.y += (blend(fy, gz[1], k, name, 1) + cz[1] * cw) * sc; bone.rotation.z += (blend(fz[2], gz[2], k, name, 2) + cz[2] * cw) * sc;
   }
   if (crouch > 0) rig.crouch(crouch);

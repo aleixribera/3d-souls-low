@@ -105,6 +105,10 @@ should be very well supported, copy Batman and Shadow of War inputs").
   Finishing Blow, lethal on a crowd foe, a boss's finisher damage on a boss, healing as executions do. Online the
   server counts accepted hits itself (`Simulation.takedown`, range and level checked). Frames:
   `node tools/combo-sheet.cjs <dir> moves|flow` (`docs/scorecard/now/combo-*.jpg`); test `tests/combo.cjs`.
+- Its figure (pass 428): every move keyed upright, the sword arm and blade thrown out in one line away from the body
+  (`combo*` poses, `js/data/attack-poses.js`); the count draws them small and clean on a fresh combo and wide on a long
+  one (`ANIM_SETTINGS.comboGrowth`, drawing only); finishers turn (one spin, then two), leap and lunge in the air. The
+  young pirate's sleeves cut close, his fists a person's size, his cutlass longer (`tools/blender/young_pirate.py`).
 
 ## Healing, no magic
 

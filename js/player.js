@@ -12,6 +12,10 @@ const makeInventory = list => Object.fromEntries(list.map(it => [it.item, { coun
 const VANISH_ENDS = new Set([PS.ATTACK, PS.JUMP_ATTACK, PS.USE_ITEM]);
 const RUN_KEEPS = new Set([PS.IDLE, PS.WALK, PS.ROLL, PS.JUMP, PS.FALL]);   // states the run survives (setState, pass 326)
 
+// How far a body's combo has climbed toward its flashiest, 0 to 1 (pass 420's marks and blade, pass 428's moves): full at a
+// couple of takedowns' worth of blows. Drawing reads it; the fight never does.
+function comboFlow(p) { return Math.min(1, ((p && p.combo) || 0) / (2.5 * CONFIG.combo.takedown)); }
+
 class Player {
   constructor(def, x, z, yaw, y = 0) {
     this.def = def;

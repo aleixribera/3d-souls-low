@@ -5,7 +5,7 @@
 //           five moments of it (into the wind-up, the loaded pose, the strike, the follow-through, the recovery), each
 //           cropped round the player from the game camera's frame, into <dir>/combo-moves.jpg
 //   flow    a real combo through a crowd of six: attack pressed foe to foe (near and far), the HUD's count climbing;
-//           page frames at a few counts (combo-flow-<n>.jpg), the takedown with the combo ready (combo-takedown-*.jpg),
+//           page frames at a few counts (combo-flow-<n>.jpg), a finisher early and one deep in it (combo-flow-finisher-low|high.jpg), the takedown with the combo ready (combo-takedown-*.jpg),
 //           and the stun on the Door Brute behind his door (combo-stun-*.jpg)
 // Usage: node tools/browser-lock.cjs run <pass> -- node tools/combo-sheet.cjs [dir=docs/scorecard/now] [moves|flow|all]
 //   MOVES=<id,id> a few moves only; PATCH=<file.js> run in the page first (a pose tried before it is written)
@@ -118,6 +118,7 @@ const MOVES = (process.env.MOVES || 'light,light2,light3,kick,light4,risingCut,l
         C.crowd = crowd; C.k = 0; C.step(30);
       });
       const want = new Set([3, 7, 12, 17, 22]); let wantNow = null;
+      const finShot = {}, PLAYER_FINISHERS = await page.evaluate(() => Object.values(PLAYER_DEF.moveset.attacks).filter(a => a.combo && a.combo.finisher).map(a => a.id));
       for (let press = 0; press < 30; press++) {
         const r = await page.evaluate(() => {
           const C = window.__cs, p = Game.player;
@@ -138,6 +139,10 @@ const MOVES = (process.env.MOVES || 'light,light2,light3,kick,light4,risingCut,l
         // (pass 425) each count's frame on a plain cut, so the frames set like beside like as the count climbs (a finisher
         // that falls on one waits for the next press)
         if (want.has(press)) wantNow = press;
+        // (pass 428, the judges: "no finisher shows in the flow frames") the first finisher the combo throws in low, and the
+        // first deep in it, each caught just past its strike (the struck foe's flash gone, the body in its follow-through)
+        const fin = !PLAYER_FINISHERS.includes(r.id) ? null : r.combo < 8 ? 'low' : r.combo >= 24 ? 'high' : null;
+        if (fin && !finShot[fin]) { finShot[fin] = true; await page.evaluate(() => window.__cs.step(6)); await page.screenshot({ path: path.join(dir, `combo-flow-finisher-${fin}.jpg`), type: 'jpeg', quality: 82 }); console.log(`finisher ${fin}: ${r.id} at combo ${r.combo}`); }
         if (wantNow !== null && /^light\d?$/.test(r.id || '')) { await page.screenshot({ path: path.join(dir, `combo-flow-${wantNow}.jpg`), type: 'jpeg', quality: 82 }); console.log(`frame ${wantNow}: ${r.id} at combo ${r.combo}`); wantNow = null; }
         await page.evaluate(() => { const C = window.__cs, p = Game.player; C.mv = null; for (let n = 0; n < 60 && p.state === PS.ATTACK; n++) { C.step(1); if (p.attackPhase() === PHASE.RECOVERY) break; } });
         console.log(`press ${press}: ${r.id}, combo ${r.combo}`);
@@ -155,11 +160,12 @@ const MOVES = (process.env.MOVES || 'light,light2,light3,kick,light4,risingCut,l
         // each frame on the step its blow meets him ('strike' on the Brute), one step on for the mark to show
         C.met = null; if (!C.watch) { C.watch = true; events.on('strike', d => { if (d.target === B) C.met = d.blocked ? 'clang' : 'struck'; }); }
         C.until = (n, want) => { for (let i = 0; i < n && C.met !== want; i++) C.step(1); C.step(1); };
-        B.setState(ES.CHASE); B.stepIn = false; B.thinkOff = B.update; B.update = () => {};   // held, door up (close in, he lowers it to step in)
-        C.mv = { x: Math.sin(0.2), z: Math.cos(0.2), has: true }; C.press('light'); C.until(60, 'clang'); C.step(3); C.mv = null; B.update = B.thinkOff;   // (pass 425) on to the recoil's peak (ANIM_SETTINGS.rebound.snap)
+        B.setState(ES.CHASE); B.stepIn = false; B.thinkOff = B.update; B.update = () => {};
+        B.yaw -= 0.5;   // held, door up (close in, he lowers it to step in); (pass 428) turned a little so the door, not his chest, meets the cut
+        C.mv = { x: Math.sin(0.2), z: Math.cos(0.2), has: true }; C.press('light'); C.until(60, 'clang'); C.mv = null; B.update = B.thinkOff;   // (pass 428, the judges: "the cut doesn't visibly meet the door") the frame on the step after the clang, the blade at the door
       });
       await page.screenshot({ path: path.join(dir, 'combo-stun-1-clang.jpg'), type: 'jpeg', quality: 82 });
-      await page.evaluate(() => { const C = window.__cs, p = Game.player; for (let n = 0; n < 60 && p.state === PS.ATTACK; n++) C.step(1); C.step(10); C.met = null; C.mv = { x: Math.sin(0.2), z: Math.cos(0.2), has: true }; C.press('stun'); C.until(40, 'struck'); C.mv = null; });
+      await page.evaluate(() => { const C = window.__cs, p = Game.player; for (let n = 0; n < 60 && p.state === PS.ATTACK; n++) C.step(1); C.step(10); C.met = null; C.mv = { x: Math.sin(0.2), z: Math.cos(0.2), has: true }; C.press('stun'); C.until(40, 'struck'); C.step(4); C.mv = null; /* (pass 428) on to the punch out at arm's length: the brute's bulk meets it as it starts */ });
       await page.screenshot({ path: path.join(dir, 'combo-stun-2-pommel.jpg'), type: 'jpeg', quality: 82 });
       await page.evaluate(() => window.__cs.step(24));
       await page.screenshot({ path: path.join(dir, 'combo-stun-3-reeling.jpg'), type: 'jpeg', quality: 82 });

@@ -37,12 +37,13 @@ const hitMarks = (() => {
   events.on('strike', d => { try { land(d); } catch (e) { warnOnce(`Hit mark failed: ${e.message}`); } });
   function land(d) {
     const p = d.attacker, a = p instanceof Player && d.strike && PLAYER_DEF.moveset.attacks[d.strike.attackId];
+    if (a && a.stun && !d.blocked && d.target && d.at) { stunBurst(p, d); return; }
     if (d.blocked || !a || !a.mark || !d.target || !d.at || (d.strike.riposte && a.cut) || !pool.length) return;
     const K = S(), heavy = a.feel === 'heavy' || !!a.charge, P = heavy ? K.heavy : K.light, t = d.target, at = d.at;
     const M = pool.find(m => m.age === Infinity) || pool.reduce((x, y) => (y.age > x.age ? y : x));
     const dir = typeof ultraFx !== 'undefined' ? ultraFx.dirOf(p, t) : [Math.sin(p.yaw), 0, Math.cos(p.yaw)];
     // (pass 420) the combo's count grows every mark and its sparks, so the flow reads flashier as it climbs
-    const flow = Math.min(1, (p.combo || 0) / (2.5 * CONFIG.combo.takedown));
+    const flow = comboFlow(p);
     M.kind = a.mark.kind; M.heavy = heavy; M.age = 0; M.big = Math.max(1, (t.radius || 0.5) / 0.6) ** 0.5 * (d.strike.riposte ? 1.3 : 1) * (1 + 0.45 * flow);
     M.x = at.x; M.y = at.y; M.z = at.z;
     let rot = a.mark.tilt || 0;
@@ -71,6 +72,19 @@ const hitMarks = (() => {
       ultraFx.sparkBurst(at, n, kind, [dir[2], 0.2, -dir[0]], 0.3, M.kind === 'arc' ? 1.2 : 1);
     }
   }
+  // (pass 428, the stun's judges: "the pommel blow doesn't read, no impact flash") the stun's own blunt burst: no line
+  // over the body (pass 425), a wide spray of bright sparks thrown back off the foe's face toward the player
+  function stunBurst(p, d) {
+    if (typeof ultraFx === 'undefined' || !ultraFx.on()) return;
+    const dir = ultraFx.dirOf(p, d.target), K = S();
+    back[0] = -dir[0]; back[1] = 0.5; back[2] = -dir[2];
+    ultraFx.sparkBurst(d.at, Math.round(K.heavy.sparks * 3 * (reducedMotion() ? 0.4 : 1)), 'clash', back, 0.4, 1.6);
+    // and a blunt white star on the near side of the foe (the hit-pause holds it, so it is the frame the eye keeps)
+    const r = (d.target.radius || 0.5) * 0.6;
+    spot.x = d.at.x - dir[0] * r; spot.y = d.at.y; spot.z = d.at.z - dir[2] * r;
+    ultraFx.flare(spot, K.stunFlare.color, K.stunFlare.size * (reducedMotion() ? 0.6 : 1));
+  }
+  const back = [0, 0, 0];
   function render() {
     if (!pool.length) return;
     const real = effectSlots.real(), K = S();

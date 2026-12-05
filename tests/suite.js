@@ -4082,15 +4082,30 @@
     e.update = function () {}; e.x = e.px = p.x + 4; e.z = e.pz = p.z;
     sim.step(40, 1);
     const fight = { hip: r.spin.position.y, lean: r.spin.rotation.x };
-    sim.press('light'); for (let i = 0; i < 120 && p.state === PS.ATTACK; i++) sim.step(1, 1);
+    sim.press('light'); sim.step(1, 1); expect.ok(p.state === PS.ATTACK, `the press swings (${p.state})`);
+    for (let i = 0; i < 120 && p.state === PS.ATTACK; i++) sim.step(1, 1);
     const after = r.spin.position.y;
-    // (pass 425) a second blow can start out of the press as the first ends (BACKLOG): calm is read once the body is done swinging
-    e.x = e.px = p.x + S.near + 20; Game.setLock(null); sim.step(1, 1); for (let i = 0; i < 120 && p.state === PS.ATTACK; i++) sim.step(1, 1); sim.step(60, 1);
+    e.x = e.px = p.x + S.near + 20; Game.setLock(null); sim.step(60, 1);
+    expect.ok(p.state !== PS.ATTACK, `one press, one blow: no second blow after it (${p.state})`);
     const calm = { hip: r.spin.position.y, lean: r.spin.rotation.x };
     expect.ok(fight.hip < calm.hip - 0.08 && fight.lean > calm.lean + 0.08,
       `with a foe 4 m off the hips sit lower and the chest leans in (hip ${fight.hip.toFixed(2)} vs ${calm.hip.toFixed(2)} m, lean ${fight.lean.toFixed(2)} vs ${calm.lean.toFixed(2)})`);
     expect.ok(Math.abs(after - fight.hip) < 0.05, `a light's recovery ends in the stance, not upright (${after.toFixed(2)} vs ${fight.hip.toFixed(2)} m)`);
     delete e.update;
+  });
+  // (pass 428; BACKLOG "Found (pass 425)": one light press seemed to start a second blow from the first one's recovery)
+  test('One press, one blow: a single attack press swings once, on every key that presses it, near or far (pass 428)', () => {
+    for (const code of ACTIONS.light) for (const d of [1.4, 4, 9]) {
+      Game.startFight('hollow'); Game.loading = 0; sim.begin(); sturdy(Game.player);
+      const p = Game.player, e = Game.enemies[0], starts = [];
+      e.update = function () {}; e.maxHp = e.hp = 1e6; e.x = e.px = p.x; e.z = e.pz = p.z + d;
+      sim.step(20, 1);
+      let last = null;
+      input.down(code); input.up(code);
+      for (let i = 0; i < 240; i++) { sim.step(1, 1); const a = p.state === PS.ATTACK ? p.attack : null; if (a && a !== last) starts.push(`${a.id}@${i}`); last = a; }
+      expect.ok(starts.length === 1, `${code} at ${d} m: one press swung ${starts.length} blows (${starts.join(' ')})`);
+      delete e.update;
+    }
   });
   test('Player look: each blow lands its own way, a mirrored slash for the backhand, an overhead smashes down; the body is drawn bigger than it is (pass 202)', () => {
     Game.startFight('hollow'); Game.loading = 0; sim.begin();

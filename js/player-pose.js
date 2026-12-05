@@ -239,7 +239,7 @@ function bladeLit(p, r) {
   let end = 0; for (let i = 0; i < a.hits.length; i++) end += a.hits[i].startup + a.hits[i].active + (a.hits[i].follow || 0);
   const k = t < w ? clamp((t / w - (1 - B.lead)) / B.lead, 0, 1) : t < end ? 1 : 1 - clamp((t - end) / (a.recovery * B.fade), 0, 1);
   if (!(k > 0.001)) return;
-  const flow = Math.min(1, (p.combo || 0) / (2.5 * CONFIG.combo.takedown)), e = B.emissive * k * (1 + B.flow * flow), m = r.weaponMat.emissive;
+  const flow = comboFlow(p), e = B.emissive * k * (1 + B.flow * flow), m = r.weaponMat.emissive;
   const c = r.blColor || (r.blColor = new THREE.Color(B.color));
   m.r += c.r * e; m.g += c.g * e; m.b += c.b * e;
 }
@@ -350,7 +350,9 @@ Player.prototype.pose = function (tt, ctx) {
       const at = this.charge === 1 ? this.attackT : this.attackT + (tt - this.stateTime), ch = this.attack.charge;
       if (this.attack.pose) {   // four-phase key poses (js/attack-anim.js)
         const k = ch ? this.chargeT / ch.hold : 0;
-        glint = poseAttackKeys(r, this.attack, at, k, this.chainPose, ANIM_SETTINGS.playerEase);
+        // (pass 428) the combo's count draws its moves: a fresh combo small and clean, a long one wide (comboGrowth)
+        const G = ANIM_SETTINGS.comboGrowth, amp = this.attack.combo ? G.low + (G.high - G.low) * comboFlow(this) + (this.attack.combo.finisher ? G.finisher : 0) : 1;
+        glint = poseAttackKeys(r, this.attack, at, k, this.chainPose, ANIM_SETTINGS.playerEase, amp);
         swingCarry(r, this.attack, at);   // (pass 218) the body's weight into the blow and the swing carried on past it
         if (this.attack.hop) hopLift(r, this.attack, at);   // (pass 420) a leaping move leaves the deck
         // (pass 253) the sword arm carried out to his right, so the game's camera behind him sees the blade (an overhead

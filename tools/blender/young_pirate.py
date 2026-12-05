@@ -33,7 +33,8 @@ SX, EL, WR, FY = 0.30, 1.25, 0.95, 0.93
 h = 2.0
 B = Body(dict(h=h, head=0.09,   # (pass 253) a bigger head: the card's young, cartoon proportions
               neck=0.02, hy=0.0, legs=0.45, shz=0.795, sw=0.15, chest=0.118, waist=0.09, hips=0.09, depth=0.74,
-              hand=1.3, limb=0.62, fore=0.82, leg_r=0.62,
+              hand=1.05, limb=0.62,   # (pass 428, the combo's judges: "mitten hands") a fist of a person's size, was 1.3
+              fore=0.82, leg_r=0.62,
               arms={'r': dict(el=P(-SX, EL, 0.0), fist=P(-SX, FY, 0.0), a=(0, -1, 0)), 'l': dict(el=P(SX, EL, 0.0), fist=P(SX, FY, 0.0), a=(0, -1, 0))},
               stance=0.075, feet={'r': P(-0.15, 0.06, 0.0), 'l': P(0.15, 0.06, 0.0)}), extra=(0.1, 0.1, 0, 0.1, 0.1, 0.1))
 def F(name): return B.field(name)
@@ -63,7 +64,7 @@ HEM = 0.1   # (pass 253) to the ankles, the card's
 rows = [(HEM, r0[1] * 1.85, r0[2] * 1.6, -0.01), (0.55, r0[1] * 1.5, r0[2] * 1.36, -0.006), (0.8, r0[1] * 1.14, r0[2] * 1.14, 0.0)] + [r for r in tr if r[0] > 0.9]
 coat.add(ellipse_loft(smooth_rows(rows), (P(-1.2, HEM - 0.02, 1.2), P(1.2, 2.0, -1.2))))
 coat.add(ellipsoid((0, 0.004 * h, tr[-1][0] - 0.025 * h), (tr[-2][1] * 0.98, tr[-2][2] * 0.9, 0.05 * h)), 0.05 * h)
-for s in (-1, 1): coat.add(sphere(P(s * SX * 1.2, 1.49, 0.0), 0.14), 0.1)   # (pass 253) wider still: his dad's                                       # his dad's shoulders, wider than his                                      # round shoulders under the cloth
+for s in (-1, 1): coat.add(sphere(P(s * SX * 1.1, 1.5, 0.0), 0.11), 0.08)   # (pass 428) his dad's shoulders, narrower: the arms read apart from the coat   # (pass 253) wider still: his dad's                                       # his dad's shoulders, wider than his                                      # round shoulders under the cloth
 coat.add(ellipsoid(P(0, 1.58, -0.015), (0.13, 0.09, 0.11)), 0.04)                                                # the collar round the neck
 TOPV, BELT = 1.56, 1.0
 def opening(x, y, z):   # Blender space (z up, front at -y): a V from the collar to the belt, a slit widening to the hem
@@ -107,15 +108,17 @@ R.put('spin', 'gold', surface(bk, 120, 2, 1))
 
 # ---- the arms: the coat's sleeves cut at the elbow, dark cuffs turned back, big mitten fists -----------------------------
 for k, side, bone in (('r', -1, 'R'), ('l', 1, 'L')):
-    sl = F('sleeve' + k); B.arm(sl, k, 0.055 * h, to=0.7)   # (pass 253) baggy: his dad's sleeves
+    # (pass 428, the combo's judges: "one hunched mass" at the game camera) the sleeves cut close, so an arm thrown out reads as
+    # an arm; still his dad's coat (pass 253 had them baggy at 0.055 h)
+    sl = F('sleeve' + k); B.arm(sl, k, 0.022 * h, to=0.7)
     el, fs = B.arms[k]['el'], B.arms[k]['fist']
-    sl.add(sphere(B.sh[k] - v3((0, 0, 0.04)) + v3((side * 0.04, 0, 0)), 0.14), 0.08)   # (pass 253, a judge) puffed shoulders past his own
+    sl.add(sphere(B.sh[k] - v3((0, 0, 0.03)) + v3((side * 0.02, 0, 0)), 0.1), 0.06)   # (pass 253, a judge) puffed shoulders past his own
     ob = surface(sl, 520)
     ob2 = ob.copy(); ob2.data = ob.data.copy(); bpy.context.scene.collection.objects.link(ob2)
     upo, _ = cut(ob, P(side * SX, EL, 0), (0, 0, 1)); _, downo = cut(ob2, P(side * SX, EL + 0.07, 0), (0, 0, 1))
     R.put('arm' + bone, 'coat', upo); R.put('elbow' + bone, 'coat', downo)
-    cf = F('cuff' + k); cf.add(cone(lerp(el, fs, 0.42), lerp(el, fs, 0.8), 0.11, 0.15), 0.01)   # bell cuffs                        # big cuffs
-    cf.sub(cone(lerp(el, fs, 0.6), lerp(el, fs, 0.8), 0.04, 0.05), 0.0)
+    cf = F('cuff' + k); cf.add(cone(lerp(el, fs, 0.42), lerp(el, fs, 0.78), 0.075, 0.1), 0.01)   # (pass 428) turned back, not bells   # bell cuffs                        # big cuffs
+    cf.sub(cone(lerp(el, fs, 0.6), lerp(el, fs, 0.8), 0.035, 0.045), 0.0)
     R.put('elbow' + bone, 'trim', surface(cf, 180))
     hand = F('hand' + k); B.arm(hand, k, 0.0, upper=False); B.fist(hand, k)
     hand.clip(Prim(lambda x, y, z: z - (EL - 0.15), P(-1, 0, 1), P(1, 3, -1)))
@@ -142,12 +145,19 @@ for t in np.linspace(0.12, 0.88, 7):
     ang = math.pi * t; bow.append(c + a * math.cos(ang) * 0.08 * s + fd * (0.04 + 0.05 * math.sin(ang)) * s)
 bow.append(c - a * 0.085 * s + fd * 0.015 * s)
 R.put('weapon', 'brass', TP.tube('brass', [Wv(p) for p in bow], [0.01 * s] * len(bow), seg=8, subd=1))   # the knuckle bow round his fingers
-L, wB, CURVE = 0.86, 0.08, 0.1   # (pass 259) broader and lighter: at a person's size the blade read as a dark line
+L, wB, CURVE = 0.98, 0.08, 0.1   # (pass 259) broader and lighter: a thin blade read as a dark line; (pass 428, the judges: "the cutlass a short streak") longer, was 0.86
 pts, wid = [], []
 for i in range(14):
     t = i / 13; pts.append(Wv(b0 + a * L * t + fd * 0.004 - fd * CURVE * t * t))
     wid.append(wB * (0.85 + 0.35 * t) * (1 - t ** 6) + 0.003)   # (broad: a thin blade read as a wire at the game camera)
-R.put('weapon', 'blade', TP.blade('blade', pts, wid, Wv(fd), thick=0.007, subd=1))
+bl = TP.blade('blade', pts, wid, Wv(fd), thick=0.007, subd=1)
+# (pass 428) turned outward by its own signed volume: the bake's normal recalc read the longer blade, a thin lens open at
+# the tip, inside-out (tests/pirate-mesh.cjs)
+import bmesh
+bm = bmesh.new(); bm.from_mesh(bl.data)
+if bm.calc_volume(signed=True) < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
+bm.to_mesh(bl.data); bm.free(); bl.data.update()
+R.put('weapon', 'blade', bl, outward=False)
 
 CAP = {'weapon': {'grip': 120, 'brass': 380, 'blade': 300}, 'head': {'hat': 560}}
 for (bone, slot), obs in R.parts.items():
