@@ -1,0 +1,52 @@
+'use strict';
+// Hook Rock's block-out (pass 370, PLAN S5, docs/story/island-recipe.md step 2), in the engine as the game and the
+// server load it:
+// - it is behind #dev: a blockout level no door or campaign leads to (the chart's Hook Rock is still the stand-in room);
+// - 13 fights and Bertil's yard, 22 foes (more than Mosshorn's 19), fights of 1 and 2 about equal, one of 3;
+// - every fight of two or three is a riot: both sides in it (js/levels/hookrock-foes.js `side`);
+// - two checkpoints, the second in the zone right before Bertil's; no gates, every zone a lit way;
+// - its load stays cheap (recipe step 2): its file's work at load no more than Corvel's, its terrain within twice his.
+// node tests/hookrock-blockout.cjs
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
+const { engineContext } = require('../server/headless.cjs');
+
+const ctx = engineContext({ seed: 5 });
+const run = code => vm.runInContext(code, ctx);
+const L = run("STORY_LEVELS.find(l => l.id === 'hookrock')");
+assert.ok(L && L.blockout === true, 'hookrock is a blockout level');
+const leadsHere = run("ALL_LEVELS.flatMap(l => (l.story && l.story.doors || []).map(d => d.to)).concat(ALL_LEVELS.map(l => l.story && l.story.skip))");
+assert.ok(!leadsHere.includes('hookrock'), 'no door, chart or skip leads players to the block-out');
+
+const FOES = run('HOOKROCK_FOES'), KINDS = run('HOOKROCK_KINDS');
+const fights = L.gated.filter(g => g.id !== 'hr-bertil');
+assert.equal(fights.length, 13, '13 fights before the boss');
+assert.equal(L.gated[L.gated.length - 1].id, 'hr-bertil', 'Bertil last');
+const sizes = Object.values(FOES).map(F => F.foes.length), total = sizes.reduce((a, b) => a + b, 0);
+assert.equal(total, 22, '22 foes (Corvel 15, Mosshorn 19)');
+assert.ok(sizes.filter(n => n === 3).length === 1 && Math.abs(sizes.filter(n => n === 1).length - sizes.filter(n => n === 2).length) <= 2, `fight sizes ${sizes}`);
+for (const [id, F] of Object.entries(FOES)) {
+  for (const f of F.foes) assert.ok(KINDS[f.kind], `${id}: kind ${f.kind} is one of the island's`);
+  const z = fights.find(g => g.id === `hr-${id}`);
+  assert.ok(z && z.enemies.length === F.foes.length, `${id}: its zone stands its foes`);
+  if (F.foes.length < 2 || id === 'light-foot') continue;   // the Turnkey and his Hound hunt together
+  const sides = new Set(F.foes.map(f => KINDS[f.kind].side));
+  assert.equal(sides.size, 2, `${id}: a riot has both sides in it`);
+}
+const cps = L.gated.map((g, i) => g.checkpoint ? i : -1).filter(i => i >= 0);
+assert.equal(cps.map(i => L.gated[i].id).join(), 'hr-laundry,hr-landing', 'checkpoints after the Trusty and before Bertil');
+for (const g of L.gated) { assert.ok(!g.gate, `${g.id}: no gate`); assert.ok(g.way, `${g.id}: a lit way on`); }
+
+// Load: the level file's own work, which runs in every simulation a test builds (pass 309), against Corvel's; and its
+// terrain, built when the level is played, within twice Corvel's (its shaped floors cost more than Corvel's rects).
+const fs = require('node:fs'), path = require('node:path');
+const evalCost = file => { const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'levels', file), 'utf8').replace(/^STORY_LEVELS\.push\(.*$/m, '');
+  const fn = vm.runInContext(`(() => { ${src} })`, ctx), t = performance.now(); for (let i = 0; i < 20; i++) fn(); return (performance.now() - t) / 20; };
+const fileHr = evalCost('hookrock.js'), fileCv = evalCost('corvel.js');
+const time = id => run(`(() => { const L = ALL_LEVELS.find(l => l.id === '${id}'); terrainFor(L); const t = performance.now();
+  for (let i = 0; i < 20; i++) buildTerrain(L); return (performance.now() - t) / 20; })()`);
+const hr = time('hookrock'), cv = time('corvel');
+console.log(`level file: hookrock ${fileHr.toFixed(2)} ms, corvel ${fileCv.toFixed(2)} ms; terrain build: hookrock ${hr.toFixed(2)} ms, corvel ${cv.toFixed(2)} ms`);
+assert.ok(fileHr <= fileCv, `Hook Rock's file (${fileHr.toFixed(2)} ms) costs no more than Corvel's (${fileCv.toFixed(2)} ms) at load`);
+assert.ok(hr <= cv * 2 + 2, `Hook Rock's terrain (${hr.toFixed(1)} ms) within twice Corvel's (${cv.toFixed(1)} ms)`);
+console.log('hookrock-blockout: ok');

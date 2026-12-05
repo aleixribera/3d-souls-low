@@ -1,8 +1,17 @@
 # Island 3: Hook Rock, where you are part of the collection
 
+**The one big idea: a riot you turn on both sides.** Every fight of two or three is Bertil's prisoners against his
+warders, already fighting when you arrive. A blow hurts whatever body it meets, so you choose: walk in and both sides
+come for you, or strike one side and let the other keep hitting it, or roll out of a Bolter's drop so it lands on the
+Turnkey. No island before lets the foes do your work. **Call:** the riot is the island's main rule, in all eight fights
+of two and three, not one fight's trick (critique 367). Override: a reader who wins riots without ever using it.
+
 **The hook:** Big Bertil collects people, and his hand drops you into a cell at the bottom of his prison: you climb out
 as one of his prisoners, not a raider arriving. Its fights of two and three start as riots, two sides killing each
 other until you get close or hit one, so you choose who to fight first.
+
+The player carries no shield (VISION, 2026-12-05); the board below still draws one and an old foe line-up: its redraw from
+the game (pass 363's player, the Hound) waits for the boards' next pass.
 
 ![Style board: a riot on a wet terrace at the game camera, Bertil leaning over the yard wall above; palette; silhouettes](style-board.jpg)
 
@@ -23,7 +32,7 @@ No island before it does these (Corvel is the only one built):
 - **The boss reaches into the level**: his hand comes down out of the rain twice, and the miniboss can call it.
 - **The ground pushes you**: gusts on the Gale Walls shove you 1 m sideways, the flags showing each one coming.
 
-**What it teaches:** breaking a grab (STORY tier 2). Bertil grabs, and so does the Chain Gang's Bear Hug; each is
+**What it teaches:** breaking a grab (STORY tier 2). Bertil grabs, and so do the Hound's Pounce and the Chain Gang's Bear Hug; each is
 escaped the same way (roll sideways on the arms-wide tell; caught, deflect the squeeze).
 
 **Not Corvel:** Corvel goes across a burning town at sunset, on flat streets, and its fights start with a looter's
@@ -50,34 +59,53 @@ Corvel's fights with an extra foe.
 
 ![Route and side view](map.jpg)
 
-About 30,000 m² across the galleries (Corvel: 21,060), **13 fights, 21 foes** (Corvel: 9 and 15). One road, climbing
+About 30,000 m² across the galleries (Corvel: 21,060), **13 fights, 22 foes**. The islands grow in the order they are
+reached: Corvel 9 fights and 15 foes, Mosshorn (island 2) 12 and 19, Hook Rock (island 3) 13 and 22; Hushfall (island 4)
+must have 23 or more. One road, climbing
 from sea level to the yard 60 m up, round the outside of the stack, never doubling back. Galleries 16-18 m wide (cells
 on one side, the drop and the sea on the other), the rooms they open into each a different shape.
 
 | # | Place | Foes | How it starts |
 |---|---|---|---|
-| 1 | Deep Cells, your cell door | Bolter | he's in the cell across, rattling the bars; out when yours opens |
-| 2 | Flood Hall | Chain Gang v Turnkey | riot on the dry half of a hall the sea has half filled |
-| 3 | Seaward Stair | Turnkey | first daylight; **Bertil's hand sweeps the stair**: hide in a doorway when its shadow falls |
-| 4 | Gallery One | Bolter v Chain Gang | riot: the Bolter drops on the Gang from the bars |
-| 5 | Gallery One, far end | Bolter | he runs the rail ahead of you |
-| 6 | Laundry Gallery | **the Trusty** (miniboss) | wet sheets thrashing in the gale hide sight lines |
-| | **Checkpoint 1** | | the Trusty's gallery, roof torn off |
-| 7 | Mess Hall | Chain Gang v Turnkey | riot over food; tables break line of sight |
-| 8 | Mess Hall, kitchens | Chain Gang | |
+| 1 | Deep Cells, your cell door | Bolter | he's in the cell across, rattling the bars |
+| 2 | Flood Hall | Chain Gang v Turnkey | riot on the dry half of a sea cave the tide fills |
+| 3 | Seaward Stair, its head | Hound | first daylight; nose down on your trail; **Bertil's hand sweeps the stair** |
+| 4 | Gallery One | Hound v Bolter | riot: the Hound has the Bolter pinned against the bars |
+| 5 | Gallery One, far end | Turnkey | on his rounds |
+| 6 | Laundry Gallery | **the Trusty** (miniboss) | wet sheets thrashing on their poles hide sight lines |
+| | **Checkpoint 1** | | the top of the Laundry Stair, his gallery behind you |
+| 7 | Mess Hall | Chain Gang v Turnkey | riot over food; the tables snag the chain |
+| 8 | Kitchens | Bolter v Hound | riot over scraps round the hearth |
 | 9 | Gale Walls | Turnkey v 2 Bolters | the one fight of 3, a riot; gusts push you along the wall |
-| 10 | Gale Walls, the bend | Bolter v Turnkey | riot; **the second hand sweep** takes one of them |
-| 11 | Wall walk | Bolter | he drops from the lighthouse stair |
-| 12 | Lighthouse stair, foot | 2 Turnkeys | the last warders, holding the stair together |
-| 13 | Lighthouse stair, landing | Chain Gang v Bolter | riot |
+| 10 | Gale Walls, the bend | Chain Gang v Hound | riot; **the second hand sweep** takes one of them |
+| 11 | Wall Walk | Bolter | he drops from the lighthouse stair |
+| 12 | Lighthouse Foot | Turnkey and his Hound | the one fight of 2 on one side: they hunt together |
+| 13 | Lighthouse landing | Bolter v Turnkey | riot |
 | | **Checkpoint 2**, the lamp room | | right before the boss |
 | | The yard | **Big Bertil** | |
 
-Fight sizes: six of 1, six of 2, one of 3. **Call:** two checkpoints, not pass 322's three (recipe step 6: one
+Fight sizes: five of 1, seven of 2, one of 3. Each kind's bodies: Bolter 7, Turnkey 6, Hound 5, Chain Gang 3, the Trusty. **Call:** two checkpoints, not pass 322's three (recipe step 6: one
 mid-level, one before the boss). Override: is the climb from the Trusty to the lamp room over 2 minutes of walking? Then
 the block-out shortens it first.
 
 ## Foes (all taken from Bertil)
+
+**The kinds fall out of the place** (VISION: never a number fixed up front): the galleries are all bars and rails, so
+the Bolter runs them; the cells are locked, so the Turnkey holds the keys; the tables and posts snag a chain, so the
+Chain Gang; the stairs and the shaft you start in leave a trail, so the Hound follows it. **Two sides, four bodies
+nothing alike** (critique 367: "four stocky striped men"): the Chain Gang wide and low (two men, one chain), the Bolter
+crouched and long-armed, the Turnkey tall and gaunt in Bertil's slate, the Hound on four legs. Only the prisoners wear
+stripes. **Call:** the Hound joins and the warders' side gets a body that is not a man. Override: Bertil's gulls as a
+swarm instead, if a reader can't tell a Hound from Mosshorn's beasts.
+
+**The Hound** (the warders' tracker; a mover, low and fast): Bertil's gaol mastiff, 1.4 m at the shoulder and 2.6 m
+long, matted grey-brown fur like his hump, a rusted cage muzzle like his bucket helm, a broken chain lead dragging.
+- *The Trail:* it follows where you walked, not where you are: it comes round the corner you came round. Doorways don't
+  hide you from it (they hide you from his hand).
+- Pounce and Drag: a crouch (0.6 s, haunches down), a leap, and caught you are dragged 4 m toward the nearest Turnkey.
+  Roll sideways on the crouch; caught, deflect twice to bite free (the island's grab lesson, its first teacher).
+- Muzzle Butt: a head-down charge in a straight line (0.5 s). Side-step.
+- In a riot it goes for the prisoner nearest it, and pins him: a pinned Bolter can't climb.
 
 **The Chain Gang** (holds its ground): two big convicts, 2.3 m each, chained ankle to ankle with an iron ball on the
 chain. One foe, two bodies, white and black stripes, a wide low shape with the ball as the tell.
@@ -87,7 +115,7 @@ chain. One foe, two bodies, white and black stripes, a wide low shape with the b
 - Bear Hug and Punch: one grabs, the other punches (from the Embrace). 0.8 s, arms wide. Roll sideways.
 - Ball Lob: one spins the ball and lobs it, its shadow marking where it lands (from Roll Call). 1.1 s.
 
-**The Turnkey** (holds his ground): a warder on his rounds. 2.4 m, Bertil's slate coat and a rust leather apron,
+**The Turnkey** (holds his ground): a warder on his rounds. 2.6 m and gaunt, the tall thin shape of the four, Bertil's slate coat and a rust leather apron,
 stovepipe cap, a giant key, a ring of manacles and a lamp.
 - *Manacles:* a thrown manacle chains your ankle to a floor ring for 2 s; you can block and deflect but not move. A
   deflected manacle snaps onto him instead, rooting him. In a riot he unlocks a cell (2 s at the door) to set a Chain
@@ -141,6 +169,12 @@ carries over as the Embrace. Override: should Boss Rush keep today's Bertil?
 - The Embrace: runs at you arms wide (1.0 s), grabs, lifts you to his grin and squeezes. Roll sideways, not back.
 - The Fit: on his knees, six fist pounds stepping across the yard, still crying, ending face down: the biggest opening
   in the fight.
+
+## Block-out (pass 370)
+
+`js/levels/hookrock.js` and `js/levels/hookrock-foes.js`; the fight table and log in `docs/story/hookrock-progress.md`.
+One lap counter-clockwise round the stack, sea level to the yard at 52 m (**Call:** 52, not 60: seven stairs at the
+kit's slope, 570 m of road, about 95 s of walking; override: if the climb doesn't feel high, raise the yard).
 
 ## Build first
 

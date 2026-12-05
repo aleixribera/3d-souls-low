@@ -98,6 +98,8 @@ Object.assign(Game, {
       tests: { title: 'Test grounds', back: 'main',
         items: [{ name: 'Story (new frame)', desc: 'The Story frame on its greybox: checkpoints, the result, the doors, cutscenes.', go: () => storyRun.open(this, 'tests') },
                 ...S.devItems, ...finale.devItems(), ...lore.devItems(),   // the story's jumps live here, off the title
+                // (pass 370) the islands being blocked out (PLAN S5), each played in Story's frame before the campaign reaches it
+                ...STORY_LEVELS.filter(l => l.blockout).map(l => ({ name: l.name, desc: l.description, go: () => storyRun.draft(l.id) })),
                 ...TEST_LEVELS.map(l => ({ name: l.name, desc: l.description, go: () => this.loadingFirst(l.name, l.description, () => this.startLevel(l.id)) })),
                 ...TEST_DEFS.map(d => ({ name: `Duel: ${d.name}`, desc: d.description, go: () => this.loadingFirst(`Duel: ${d.name}`, d.description, () => this.startFight(d.id)) })),
                 { name: 'Back', desc: '', cue: 'menuBack', go: () => this.showMenu('main') }] },

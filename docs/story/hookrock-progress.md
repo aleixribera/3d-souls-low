@@ -1,0 +1,57 @@
+# Hook Rock: build log
+
+The island's sheet: `docs/islands/hookrock/sheet.md`. The recipe: `docs/story/island-recipe.md`.
+
+## Step 2, the block-out (pass 370)
+
+`js/levels/hookrock.js` (places, ramps, land, spots, views, walk, scenes) and `js/levels/hookrock-foes.js` (who stands
+in each spot, their kind and riot side). Behind #dev: Test grounds lists every `blockout` level; the chart's Hook Rock
+is still the stand-in room until the island is built.
+
+Foes are stand-ins until foe behaviour is data (PLAN S5): Chain Gang as the Door Brute, Bolter as the Roof Rat, Turnkey
+as the Empty Sentinel, Hound as the Gargoyle, the Trusty as First Mate Odo (`HOOKROCK_KINDS`). They don't riot yet.
+
+### Fight spots
+
+| # | Spot | At (x, z) | y | Place | Foes (kinds) | Checkpoint |
+|---|---|---|---|---|---|---|
+| 1 | cells | 0, -80 | 0 | Deep Cells | Bolter | |
+| 2 | flood | 66, -82 | 0 | Flood Hall | Chain Gang v Turnkey | |
+| 3 | stair | 78, -34 | 10 | Seaward Stair head | Hound | |
+| 4 | gallery | 78, -4 | 10 | Gallery One | Hound v Bolter | |
+| 5 | gallery-end | 76, 32 | 10 | Gallery One, far end | Turnkey | |
+| 6 | laundry | 70, 70 | 10 | Laundry (miniboss) | the Trusty | top of the Laundry Stair (47, 74) |
+| 7 | mess | 2, 80 | 18 | Mess Hall | Chain Gang v Turnkey | |
+| 8 | kitchens | -48, 74 | 18 | Kitchens | Bolter v Hound | |
+| 9 | gale | -64, 12 | 26 | Gale Walls | Turnkey v 2 Bolters | |
+| 10 | bend | -60, -34 | 26 | Gale Walls, the bend | Chain Gang v Hound | |
+| 11 | wall-walk | -14, -50 | 34 | Wall Walk | Bolter | |
+| 12 | light-foot | 10, -50 | 34 | Lighthouse Foot | Turnkey and Hound | |
+| 13 | landing | 4, -8 | 42 | Landing | Bolter v Turnkey | lamp room (0, 15), y 48 |
+| | hr-bertil | 2, 46 | 52 | the Yard, 40 x 28 m | Big Bertil | |
+
+Arenas beside the others: Corvel's deck 14 x 44 m; Hook Rock's yard 40 x 28 m; the sheets' Hushfall court 24 x 20 m and
+Mosshorn nave 52 x 26 m.
+
+### Plan judge (recipe step 2)
+
+One fresh judge on `hookrock-plan.jpg` with the recipe's plan prompt: PASS, no bare box, no row of the same rooms, the
+way winds. Its worst find: the east run (fights 3-6) is a long, near-straight strip of like segments, and the central
+plateau is unused but for the summit stair. Next look pass: bend Gallery One, and use the plateau (Bertil's hand).
+
+### Load (recipe step 2)
+
+`node tests/hookrock-blockout.cjs` (this PC, 2026-12-05): the level file's work at load 0.12 ms against Corvel's 7.2 ms;
+its terrain build 4.8 ms against Corvel's 3.6 ms (shaped floors), held within twice Corvel's.
+
+### How to see it
+
+- Plan: `node tools/corvel-plan.cjs hookrock` -> `docs/scorecard/now/hookrock-plan.jpg`.
+- Frames at each place, top and side: `node tools/level-frames.cjs hookrock` (or `remote-test --pull docs/scorecard/now ...`).
+- The walk: `node tools/camera-walk.cjs --level=hookrock [--clip=hookrock-walk]` walks the level's `walk` (tools/level-way.cjs).
+- Play: open `combat-arena-3d.html#dev`, Test grounds, "Hook Rock, block-out".
+
+### Next (the sheet's "Build first")
+
+The riot rule as data on a spot; the four kinds as behaviour data; the hand sweeps and the torn roof; the Trusty;
+Bertil's new moveset; storm light and rain; the island added to the tools that still read only Corvel (pass 366).

@@ -2029,6 +2029,13 @@ function validateStoryLevel(L, where, need, num) {
   for (const g of L.gated) need(!('checkpoint' in g) || (g.checkpoint && num(g.checkpoint.x) && num(g.checkpoint.z) && num(g.checkpoint.yaw) && Number.isFinite(T.floorY(g.checkpoint.x, g.checkpoint.z))),
     `${tag} zone "${g.id}": a checkpoint needs x, z and yaw on a floor.`);
   need(!('twoCheckpoints' in St) || St.twoCheckpoints === true, `${tag}: twoCheckpoints is true or left out.`);
+  // (pass 370) An island's block-out (PLAN S5, docs/story/island-recipe.md step 2): `blockout` true (reached from #dev's
+  // Test grounds only, until the campaign sends players there); `views`, the scene-shot stand points (a name, at [x, z] on
+  // a floor, look [x, z]).
+  const xz = v => Array.isArray(v) && v.length === 2 && v.every(num), onFloor2 = v => xz(v) && Number.isFinite(T.floorY(v[0], v[1]));
+  need(!('blockout' in L) || L.blockout === true, `${tag}: blockout is true or left out.`);
+  need(!('views' in L) || (Array.isArray(L.views) && L.views.every(v => v && typeof v.name === 'string' && v.name.length > 0 && onFloor2(v.at) && xz(v.look))
+    && new Set(L.views.map(v => v.name)).size === L.views.length), `${tag}: views is a list of { name (its own), at: [x, z] on a floor, look: [x, z] }.`);
   if (St.twoCheckpoints) {
     const at = L.gated.map((g, i) => g.checkpoint ? i : -1).filter(i => i >= 0), boss = L.gated.findIndex(g => g.enemies.some(m => m.enemy === St.boss));
     need(at.length === 2 && boss > 0 && at[1] === boss - 1, `${tag}: exactly two zones are checkpoints, the last the zone right before the boss's (zones ${at.map(i => L.gated[i].id).join(', ') || 'none'}).`);

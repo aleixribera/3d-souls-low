@@ -64,7 +64,7 @@ function install() {
     let goal = null;
     for (let rr = 0; rr <= 6 && !goal; rr++) for (let di = -rr; di <= rr && !goal; di++) for (let dj = -rr; dj <= rr && !goal; dj++) {
       if (Math.max(Math.abs(di), Math.abs(dj)) !== rr) continue;
-      const i = Math.round(to[0] / G) + di, j = Math.round(to[1] / G) + dj, y = world.floorY(i * G, j * G, 40);
+      const i = Math.round(to[0] / G) + di, j = Math.round(to[1] / G) + dj, y = world.floorY(i * G, j * G, Math.max(40, from[2] + 14));   // (pass 370) a tall level: up to a stair above the last point
       if (y > -1e6 && y > world.killY + 0.3 && fits(i * G, j * G, y)) goal = [i, j];
     }
     if (!goal) return null;
