@@ -3,9 +3,8 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
+- 354 (Speed): calling-browser a browser per player; CI 1m31s (half 2m40s from 4.5 min), limits 7 -> 3 min, job 10 -> 5; met.
 - 352 (Speed): reconnect-browser a browser per player; joiner 50 -> 3 s, CI 1m21s, limit 2 min; met.
-- 350 (Story): level 1 fresh play all ok, nothing regressed; sheet `docs/story/level1/morning-sheet.jpg`.
-- 347 (Story): foe spacing, beach wreck met (`docs/story/beach-spacing-347.jpg`).
 - 348 (Combat camera, 345's cuts): foe in front a pale halftone, judges 2/3, 3/3; gangway hidden 6 to 0; met (`docs/camera-348/`).
 - 337/340 (Story): level 1 foes met 6/7/7; bars and tells over each foe's top (`docs/story/foes/`).
 - 294 (Bosses): Aldric reworked; awaits Aleix.
