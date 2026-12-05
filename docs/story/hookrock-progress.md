@@ -120,3 +120,8 @@ sides a riot (7 of 13: flood, gallery, mess, kitchens, gale, bend, landing; the 
   the Turnkey struck first, the Chain Gang finished him. Blind judge (sheet only): "two warring factions ... the player
   a third party in their riot", medium; its fix: show whom each foe targets once the player joins (BACKLOG).
 - Not yet: riots online (the lobby's Story fights fight the players as before); the Turnkey's cell door, the Hound's pin.
+- Sweep (`glitch-sweep fights --level=hookrock`, laptop): overlap 24 and foe figures inside each other 20, against 2 and
+  0 on main before it (overlap is over its bar on main too). The player's: mostly striking a parried Chain Gang in the
+  flood (16); the foes': riot swings whose figures pass into the other side's body. Rush curve unchanged (36/45, same
+  per boss); fair-attacks, foe-moves, blockout, foe-figures, way-finding, rush-flow, in-page Riot/hr/Corvel 20/20 green.
+- Next: hold riot foes' figures apart (a swing ends at the prey's figure, not inside it) and the parried-foe press.

@@ -6,7 +6,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 361 (Camera, notes 1-3): met (`docs/camera.md`). Open: walk hidden 3->8, cut 5->10; proximity hold.
 - 385 (Story, S5 clean slate, 2 of 2): met: old foes, ending, companions out; Story's four cut (`docs/clean-slate.md`).
 - 378 (Combat, note 11, 2 of 2): guard out front, overhead lifted, run arm swings; judges 6/6/6, stance and thrust cut (BACKLOG).
-- S5 block-outs, #dev (`docs/story/<island>-progress.md`): 370 Hook Rock met (383 foes: apart 3/3, sweep clean; finished 0/3 cut); Hushfall 371-391 bells met;
+- S5 block-outs, #dev (`docs/story/<island>-progress.md`): 370 Hook Rock met (383 foes; 387 riot met, sweep overlap 24 vs 2); Hushfall 371-391 bells met;
   369 Mosshorn met; 389 its chase (1 of 2) met: the Hunger hunts between fights; a cap lit per escape (`js/story-chase.js`).
 - 362 (Story): notes 4-6 met. Open: camera faced away from the boat after its scene (fresh-play).
 - 337/340 (Story): level 1 foes met 6/7/7.
