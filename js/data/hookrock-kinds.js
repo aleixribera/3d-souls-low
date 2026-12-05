@@ -175,11 +175,13 @@
   // (pass 383) Each body fits its figure at its scale (tools/glitch-sweep.cjs --level=hookrock, `fights`: no figure pressed
   // into the player's): `bodyRadius` round it, `front` what it carries ahead of it always (the Hound's head, the
   // Bolter's crouch, the Turnkey's key), `lean` how much further its run and blows reach (js/enemy.js bodyAhead).
+  // (pass 393) the Bolter's lean 0.5 -> 0.65, the Turnkey's 0.4 -> 0.9: their blows at a rioting foe reached 0.6-1.1 m past
+  // (tools/glitch-sweep.cjs `figure past body`, at a foe).
   const glint = (...hits) => hits.map(i => ({ event: 'glint', parry: true, ...(i ? { hit: i } : {}) }));
   const foe = { flinchTime: 0.2, staggerTime: 1.2, parriedTime: 1.8, noRepeat: 1 };
   const BOLTER = { ...foe, id: 'hrBolter', model: 'hrBolter', name: 'Bolter',
     description: 'An escaped convict who runs the bars. Deflect the last cut of his flurry; roll his drop and hit him as he rises.',
-    scale: 1.6, bulk: 1, radius: 0.6, bodyRadius: 0.9, front: 0.45, lean: 0.5, color: 0xf4f2ea, weapon: 'sword', idle: 'guard',
+    scale: 1.6, bulk: 1, radius: 0.6, bodyRadius: 0.9, front: 0.45, lean: 0.65, color: 0xf4f2ea, weapon: 'sword', idle: 'guard',
     hp: 170, poise: 60, speed: 3.6, turnRate: 6, trackRate: 2.6, approach: 0.2, kite: 0.3, cooldown: [1.0, 1.6],
     // (pass 387) hard cuts left and right, working round your side; in a riot he goes for whoever is losing
     moves: { approach: { style: 'dart', speed: 7, time: 0.3, rest: [0.25, 0.7], side: 0.8 }, flank: { at: Math.PI / 2, weight: 0.3 }, riot: { prey: 'weakest' } },
@@ -195,7 +197,7 @@
     ] };
   const TURNKEY = { ...foe, id: 'hrTurnkey', model: 'hrTurnkey', name: 'Turnkey',
     description: 'Bertil\'s warder on his rounds. Deflect his key after the palm; side-step the stones his key flips.',
-    scale: 1.55, bulk: 1, radius: 0.6, bodyRadius: 0.9, front: 0.35, lean: 0.4, color: 0x3a4664, weapon: 'club', idle: 'still',
+    scale: 1.55, bulk: 1, radius: 0.6, bodyRadius: 0.9, front: 0.35, lean: 0.9, color: 0x3a4664, weapon: 'club', idle: 'still',
     hp: 240, poise: 110, speed: 2.4, turnRate: 4, trackRate: 1.8, approach: 0.5, kite: 0.1, cooldown: [1.3, 2.0],
     // (pass 387) a slow measured walk, then a long stride in with the key; in a riot he takes the biggest convict
     moves: { approach: { style: 'stalk', speed: 0.7, burst: 1.5 }, riot: { prey: 'strongest' } },

@@ -211,7 +211,7 @@ class Enemy {
     this.training = !!B.training;                    // training dummy: rooted, never dies
     this.immovable = this.training;
     this.discovered = this.training;                 // has had its one-time auto lock-on (dummies never do)
-    this.state = B.start; this.stateTime = 0;
+    this.state = B.start; this.stateTime = 0; this.leanK = 0;
     const fd = def.firstDelay || E.firstDelay;
     this.cooldown = rand(fd[0], fd[1]); this.attack = null; this.hitIndex = 0; this.hitbox = null;
     // Its longest and shortest attack range, and the longest of its basic close attacks (-Infinity if it has none).
@@ -290,9 +290,13 @@ class Enemy {
   // wind-up and its blow, grown in as the player's (`CONFIG.player.ahead.ramp`): a body in front keeps that much further off.
   // (pass 330, opt-in `front`, m) what he carries before him in every state (the Brute's door): a body in front keeps that
   // much further off always, or by his lean if that is more (the judges on pass 321: "the door goes through the player").
+  // (pass 393, the glitch sweep: Corvel's Harpooner and Hook Rock's foes pressed into the player in recovery, parried,
+  // hurt) the lean holds through the whole exchange, not only the run and the blow: from a run or wind-up until it stands
+  // down (idle, back to its post) or falls, grown in and let go over the ramp (`leanK`, Enemy.step), so a body standing its
+  // ground (holdsGround) is never shoved inside by the player while its figure is still out before it.
   bodyAhead() {
     const L = this.def.lean, F = this.def.front || 0;
-    return Math.max(F, L && (this.state === ES.CHASE || this.state === ES.WINDUP || this.state === ES.ACTIVE) ? L * Math.min(1, this.stateTime / CONFIG.player.ahead.ramp) : 0);
+    return Math.max(F, L ? L * this.leanK : 0);
   }
   isBoss() { return isBossDef(this.baseDef) || !!this.boss; }
   // How fast its wind-ups run at its pace (CONFIG.pace): 1 up to a boss's base pace, then gently quicker, to a floor.
@@ -490,6 +494,8 @@ class Enemy {
     // A ground area hit's wind-up keeps its own length at any pace (CONFIG.area: its tell is a promise).
     this.stateTime += this.state === ES.RECOVER ? dt * this.pace / this.recoverMul : this.state === ES.WINDUP ? dt * this.windupRate() : dt;
     this.updateFeedback(dt);
+    if (d.lean) { const st = this.state, out = st === ES.CHASE || st === ES.WINDUP || st === ES.ACTIVE || ((st === ES.RECOVER || st === ES.HURT || st === ES.PARRIED || st === ES.STAGGER) && this.leanK > 0);
+      this.leanK = clamp(this.leanK + (out ? dt : -dt) / CONFIG.player.ahead.ramp, 0, 1); }
     this.chainTime += dt; this.blockTime += dt; this.struckTime += dt; this.shotClock += dt;
     if (this.rallyLeft > 0) this.rallyLeft = Math.max(0, this.rallyLeft - dt);
     if (this.rallyRest > 0) this.rallyRest -= dt;

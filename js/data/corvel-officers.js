@@ -205,7 +205,9 @@
   const HARPOONER = { ...officer,
     id: 'harpooner', model: 'crewHarpooner', name: 'Harpooner',
     description: 'Brann\'s harpooner. His line reels you in: dash to cut it. Parry his charge; roll his low hook, then parry the chop.',
-    scale: 1.45, bulk: 1.15, radius: 0.52, bodyRadius: 0.68, color: 0xd8402a, weapon: 'spear', idle: 'guard',   // (pass 321, the judge: "the same size as the player") 1.32 to 1.45; (pass 330: "barely taller than the player") 1.48 with a tall hat and a long coat: 3.1 to his hat's crown, the player's figure 1.95 (measured in the game), so 2.8 m to a 1.8 m player; the frames' distance shrank him; (pass 334) 1.45 on his stature's long legs: 3.05 m of body, the tallest of the crew (the Brute is the widest)
+    scale: 1.45, bulk: 1.15, radius: 0.52, bodyRadius: 0.68, lean: 0.85, front: 0.3, color: 0xd8402a, weapon: 'spear', idle: 'guard',   // (pass 321, the judge: "the same size as the player") 1.32 to 1.45; (pass 330: "barely taller than the player") 1.48 with a tall hat and a long coat: 3.1 to his hat's crown, the player's figure 1.95 (measured in the game), so 2.8 m to a 1.8 m player; the frames' distance shrank him; (pass 334) 1.45 on his stature's long legs: 3.05 m of body, the tallest of the crew (the Brute is the widest)
+    // (pass 393) lean, front: his arms and the harpoon's haft held out before him stood 0.65-0.95 m past his body in the
+    // exchange, 0.2-0.4 m at rest (tools/glitch-sweep.cjs --level=corvel, `figure past body`): the player pressed into him
     hp: 260, poise: 100, speed: 3.0, turnRate: 4.5, trackRate: 2.0, approach: 0.3, kite: 0.35,
     cooldown: [1.2, 2.0],
     attacks: [
@@ -248,7 +250,7 @@
   const DOOR_BRUTE = { ...BRUTE, ...officer, guard: { ...BRUTE.guard, bash: { after: 3, gap: 2.0, hold: 2.0 } },
     id: 'doorBrute', model: 'crewDoorBrute', name: 'Pillager Brute',
     description: 'A wall behind a house door: blows clang off it, and three earn a bash. Go round it or heavy it; roll the slam.',
-    scale: 1.8, radius: 0.8, bodyRadius: 1.24, lean: 0.52, front: 0.5,   // (pass 330) front: the door before him stops at the player in every state (tools/door-probe.cjs)
+    scale: 1.8, radius: 0.8, bodyRadius: 1.24, lean: 0.8, front: 0.5,   // (pass 393) lean 0.52 -> 0.8: the door's swing pressed into a rolling player. (pass 330) front: the door before him stops at the player in every state (tools/door-probe.cjs)
       // (pass 321) a head over the Harpooner (his figure stands 1.87 m at scale 1, the Harpooner's 2.11 at 1.45): the plain Brute's 1.38, 0.62, 0.95, 0.4 grown with him
     hp: 250, poise: 140, speed: 2.2, cooldown: [1.3, 2.0], flinchTime: 0.2, staggerTime: 1.3,
     attacks: [
@@ -286,7 +288,7 @@
   const MATE = { ...officer, duel: true, rally: { range: 14, time: 7, rest: 1.6, every: 12 },
     id: 'firstMate', model: 'crewMate', name: 'First Mate Odo',
     description: 'Brann\'s first mate. His shout rallies his crewmate: hit him as he draws breath. Parry his cuts, roll the rest.',
-    scale: 1.6, bulk: 1.4, radius: 0.72, bodyRadius: 0.92, color: 0x23407a, weapon: 'greataxe', idle: 'still',
+    scale: 1.6, bulk: 1.4, radius: 0.72, bodyRadius: 0.92, lean: 0.7, color: 0x23407a,   /* (pass 393) lean: his arms and the axe's haft 0.45-0.65 m past his body in the exchange (glitch-sweep `figure past body`) */ weapon: 'greataxe', idle: 'still',
     hp: 820, poise: 170, speed: 2.6, turnRate: 3.6, trackRate: 1.8, approach: 0.6, kite: 0.1,
     cooldown: [1.2, 1.8], staggerTime: 1.3,
     attacks: [

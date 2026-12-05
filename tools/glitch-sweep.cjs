@@ -209,6 +209,9 @@ function install({ FOOT, STUCK }) {
       for (const m of mine) { if (!m.o.visible) continue; for (const i of m.list) { place(m, i, w); const rx = w.x - p.x, rz = w.z - p.z;
         if (Math.abs(rx * uz - rz * ux) < 0.3 && w.y > p.y + 0.2 && w.y < p.y + 1.5) myFront = Math.max(myFront, rx * ux + rz * uz); } }
       if (hisFront < -8 || myFront < -8) continue;
+      // (pass 393) how far its drawn figure stands past the body the simulation keeps (bodyRadius and bodyAhead), by kind and state
+      const past = hisFront - (e.bodyRadius ?? e.radius) - (e.bodyAhead ? e.bodyAhead() : 0) * Math.max(0, -(Math.sin(e.yaw) * ux + Math.cos(e.yaw) * uz)), rk = e.def.id + ' ' + e.state, R = S.reach || (S.reach = {});
+      if (!(R[rk] >= past)) R[rk] = +past.toFixed(2);
       const g = dd - hisFront - myFront;
       if (!worst || g < worst.gap) worst = { gap: +g.toFixed(3), foe: e.def.id, sim: +(dd - (p.bodyRadius ?? p.radius) - (e.bodyRadius ?? e.radius)).toFixed(3), dd: +dd.toFixed(2), state: e.state + '/' + (p.state || '') };
     }
@@ -235,6 +238,9 @@ function install({ FOOT, STUCK }) {
         return f; };
       const fa = front(a, ux, uz), fb = front(b, -ux, -uz);
       if (fa > -8 && fb > -8) best.fig = +(best.d - fa - fb).toFixed(3);
+      // (pass 393) each one's figure past the body kept toward the other (bodyRadius, and bodyAhead as far as it faces it)
+      const R = S.reach || (S.reach = {}), kept = (e, sx, sz) => (e.bodyRadius ?? e.radius) + (e.bodyAhead ? e.bodyAhead() : 0) * Math.max(0, Math.sin(e.yaw) * sx + Math.cos(e.yaw) * sz);
+      for (const [e, f, sx, sz] of [[a, fa, ux, uz], [b, fb, -ux, -uz]]) if (f > -8) { const k = e.def.id + ' ' + e.state + ' (at a foe)', v = f - kept(e, sx, sz); if (!(R[k] >= v)) R[k] = +v.toFixed(2); }
     }
     return best;
   };
@@ -442,6 +448,9 @@ function install({ FOOT, STUCK }) {
       if (over) console.log(`  by foe and state (foe/player): ${Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} x${v}`).join(', ')}`);
       if (foeLine) console.log(`  foes: ${foeLine.frames} frames with two awake, closest pair mean ${foeLine.mean} m; ${foeLine.close} with bodies under ${FOE_CLOSE} m apart, ${foeLine.inside} with figures inside each other; nearest ${JSON.stringify(foeLine.min)}; deepest figures ${JSON.stringify(foeLine.minFig)}`);
     }
+    // (pass 393) each kind's figure past its kept body, worst by state (m; above 0.35 with the player's own lean it shows as pressed in)
+    result.reach = await page.evaluate(() => __sweep.reach || {});
+    console.log('figure past body (m), by foe and state: ' + Object.entries(result.reach).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', '));
     await ctx.close();
   }
   await browser.close(); app.server.close();

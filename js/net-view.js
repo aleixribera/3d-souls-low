@@ -46,6 +46,10 @@ const netView = {
     e.hitIndex = s.hitIndex; e.netSerial = s.serial; e.attackNo = s.serial; e.netTarget = s.target; e.netLure = s.lure || null; e.grounded = s.grounded;
     e.walkPhase = s.walkPhase; e.leaping = s.leaping; e.asleep = false;
     if (e.hiding) e.hiding = e.state === ES.DORMANT || e.state === ES.IDLE;   // (pass 374) a client runs no step: out of hiding with the server's state
+    // (pass 393) a client runs no step: its figure's lean (Enemy.bodyAhead) as Enemy.step grows it, from the server's state:
+    // out from a run or blow (grown in over its state's time), kept through the recovery, reel or flinch that follows one
+    const S = e.state, out = S === ES.CHASE || S === ES.WINDUP || S === ES.ACTIVE || ((S === ES.RECOVER || S === ES.HURT || S === ES.PARRIED || S === ES.STAGGER) && e.leanK > 0);
+    e.leanK = out ? Math.min(1, Math.max(e.leanK || 0, e.stateTime / CONFIG.player.ahead.ramp)) : 0;
     // A bolt's mark (pass 48): noted from the target the snapshot names, as the server notes it from the same body.
     const wh = e.state === ES.WINDUP && e.attack && e.attack.hits[e.hitIndex];
     if (wh && wh.bolt) e.noteBolt(s.lure || ctx.bodyOf(s.target));   // `lure`: a summon draws it
