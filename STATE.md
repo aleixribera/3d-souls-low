@@ -4,6 +4,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
 - 444 (S5 Bellbrawl): building.
+- 442 (S4b figure kit): kit shipped (`docs/bosses/figure-method.md`); King's Blade judge 0/3, mask face (BACKLOG).
 - 440 (S5 Confetti Key): playable (the parade); fresh-play to Oswin's fall; not a reskin. Open: houses, sweep overlap, music.
 - 436 (S5 Wreck Throne): playable; fresh-play clean; not a reskin. Open: places, music.
 - 433 (S5 Aurel): building.
@@ -11,8 +12,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 432 (S5 Gust Strait): playable (wind); walks clean; reader: not a reskin, wind unread in fights.
 - 422+430 (Freeflow tutorial, Corvel proof): part. Judge played (`tools/judge-play.cjs`): TUTORIAL, VERBS, FUN pass; CLEAR fail (crowd camera).
 - 428 (Freeflow combo): part. Upright cuts grow with the count; ANIM, GROWTH, HUD 3/3, STUN 1/3 (BACKLOG Cut 428).
-- 412+421 (Freeflow camera, 2 of 2): met. Crowd wide, duel/boss close, sidestep, note 13; circlers in frame, 0 blind blows; pier stair clean.
-- 417 (Tools, no fixed limits): met. Checks hold relations; Captain ties later bosses at 4 blows (`docs/story/climb-417.txt`).
+- 412+421 (Freeflow camera, 2 of 2): met. Crowd wide, duel/boss close, sidestep, note 13.
+- 417 (Tools, no fixed limits): met (`docs/story/climb-417.txt`).
 - 410 (Freeflow inputs, 1 of 1): met. Keys, mouse, pad on named actions (`js/data/actions.js`); `tests/input-schemes-browser.cjs`.
 - 399 (Music): S5 island, boss tracks met.
 - 415+423+427 (S5 Hushfall): to the Warden; places cut (427): basalt tops, column cliffs, red huts; reader FAIL, no sea drop (BACKLOG).
@@ -24,7 +25,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Notes 18, 10, mashing (282); movement 2 (305).
 - 426 (Corvel's foes, 1 of 2): Thug crowds, door Brute out; Hauler WALL fixed, FUN pass (430).
 - S4 left: notes 11-13, 15; judges; popup. UI style met (323).
-- S4b: Antlered Hunger (288; 375 met to the sheet; 379 four legs, moves cut), Bertil (289, 358), King's Blade (434 wip), Ostrey (435 `wip/pass-435`), Hollis (439 FAIL). 9 to go.
+- S4b: Antlered Hunger (288; 375 met to the sheet; 379 four legs, moves cut), Bertil (289, 358), King's Blade (442), Ostrey (435 `wip/pass-435`), Hollis (439 FAIL). 9 to go.
 - Judge won: Agathe, Ringer, Tree, Gemini, Ostrey, Oswin, Castellans, Bertil
 - 418 (Speed P1, 2 of 2): Corvel and Gull Rock frames faster, both miss (`docs/speed.md`).
 - Rush: waits on S4, then R5a.
