@@ -33,19 +33,21 @@
     proportions: { shoulderX: 0.3, torsoW: 0.18, torsoD: 0.13, armR: 0.05, legR: 0.08, headR: 0.1, handR: 0.05, footLen: 0.28 },
     // (pass 334, the judges on pass 330: "a stiff mannequin near the player's size", "placeholder") rebuilt as a whaler in
     // yellow oilskins (tools/blender/harpooner.py) on long legs and arms: tall and lean, not a big man scaled up
-    stature: { legs: 1.38, arms: 1.22, shoulders: 1.06, waist: 0.84, head: 0.84, hem: 0.75, thighs: 0.95, neck: 0.07 },
+    stature: { legs: 1.38, arms: 1.22, shoulders: 1.06, waist: 0.84, head: 1.0,   /* (pass 337) head 0.84 to 1: his face read as a blob */ hem: 0.75, thighs: 0.95, neck: 0.07 },
     posture: { chest: [0.05, 0, 0], neck: [0.06, 0, 0], head: [-0.18, 0, 0], elbowL: [-0.5, 0, 0], elbowR: [-0.6, 0, 0] },   // upright, a lean forward of the neck only (the stoop read as a crouch)   // a whaler's stoop, chin up so his face meets the camera (pass 321: -0.06 hid it under the cap)
     materials: {
-      skin: { tex: 'paleSkin', tint: 0xb87048, decay: 0.15 }, eye: { tex: 'archerCanvas', tint: 0xffffff, decay: 0 }, dark: { tex: 'ashSoot', tint: 0x1a100c, decay: 0.2 },
-      cap: flat('abbeyLinen', 0xf0b818), hair: flat('ashSoot', 0x1a1210),   /* (pass 321) a texture keeps its own brightness and takes only the tint's hue (js/textures.js bake): black on linen drew pale orange */ jacket: flat('abbeyLinen', 0xf0b818), shirt: flat('ashSoot', 0x202a3c), stripe: flat('abbeyLinen', RED),   /* (pass 334) yellow oilskins over a dark jersey */
+      skin: { tex: 'rotSkin', tint: 0x9a5a3a, decay: 0.15 },   // (pass 337) a darker weathered face apart from the yellow coat in the town's warm light
+      eye: { tex: 'archerCanvas', tint: 0xffffff, decay: 0 }, dark: { tex: 'ashSoot', tint: 0x1a100c, decay: 0.2 },
+      cap: flat('ashSoot', 0x2a2622),   /* (pass 337, the judges on pass 334: one flat yellow, the face a blob) a black tarred hat over the yellow coat: his face framed between it and the coat */ hair: flat('ashSoot', 0x1a1210),   /* (pass 321) a texture keeps its own brightness and takes only the tint's hue (js/textures.js bake): black on linen drew pale orange */ jacket: flat('abbeyLinen', 0xf0b818), shirt: flat('ashSoot', 0x202a3c), stripe: flat('abbeyLinen', RED),   /* (pass 334) yellow oilskins over a dark jersey */
       sash: flat('abbeyLinen', RED), brass: { tex: 'wornGilt', tint: 0xf2b040, decay: 0, rim: 0.4 }, trousers: flat('ashSoot', 0x24303a)   /* (pass 330, both judges: the bright green hip patch pulled the eye off the harpoon) */, boots: flat('ashSoot', 0x1a120e),
       rope: { tex: 'crackedLeather', tint: 0x6a4020, decay: 0.1 }, wood: { tex: 'paviseWood', tint: 0xd8a860, decay: 0.1 },
       iron: { tex: 'dentedSteel', tint: 0xd0d4dc, decay: 0.1, steel: true }, rag: flat('abbeyLinen', RED),
+      belt: { tex: 'crackedLeather', tint: 0x3a2214, decay: 0.2 }, collar: flat('abbeyLinen', WHITE),   // (pass 337) the belt, cuffs and quiver; the shirt's collar
     },
     body: { torso: null, pelvis: null, arms: null, legs: null, head: null, neck: null, hands: null, feet: null },
     parts: Object.entries({
-      head: ['skin', 'eye', 'dark', 'hair', 'cap', 'brass'], neck: ['skin'], chest: ['shirt', 'jacket', 'brass', 'rope', 'rag'],
-      spin: ['shirt', 'jacket', 'sash', 'trousers', 'wood', 'iron', 'rope'], armL: ['jacket'], armR: ['jacket'], elbowL: ['jacket', 'skin'], elbowR: ['jacket', 'skin'],
+      head: ['skin', 'eye', 'dark', 'hair', 'cap', 'brass'], neck: ['skin'], chest: ['shirt', 'jacket', 'brass', 'rope', 'rag', 'stripe', 'collar', 'belt', 'wood', 'iron'],
+      spin: ['shirt', 'jacket', 'sash', 'trousers', 'wood', 'iron', 'rope', 'belt', 'brass'], armL: ['jacket'], armR: ['jacket'], elbowL: ['jacket', 'skin', 'belt'], elbowR: ['jacket', 'skin', 'belt'],
       legL: ['trousers'], legR: ['trousers'], kneeL: ['trousers', 'boots'], kneeR: ['trousers', 'boots'], weapon: ['wood', 'iron', 'rope', 'rag'],
     }).flatMap(([bone, list]) => harp(bone, list)),
     softJoints: { chest: 0.3, neck: 0.1, armL: 0.15, armR: 0.15, elbowL: 0.12, elbowR: 0.12, legL: 0.15, legR: 0.15, kneeL: 0.12, kneeR: 0.12 },
@@ -64,10 +66,15 @@
   // grip at the haft's end reads weightless") The axe is Blender's now (tools/blender/mate_axe.py), long-hafted and
   // bearded, held in both hands as Brann holds his bill (`grip`), in his guard too.
   const X = MODEL_DEFS.ashExecutioner;
+  const ODO_DROP = new Set(['chest__plumage.1', 'chest__plumage.2', 'cloakB__plumage', 'spin__plumage', 'armL__plumage', 'armR__plumage',
+    'legL__darkLeather', 'legR__darkLeather', 'kneeL__darkLeather', 'kneeR__darkLeather', 'kneeL__darkLeather.1', 'kneeR__darkLeather.1',
+    'kneeL__iron', 'kneeR__iron'].map(n => 'exec:' + n));
+  const ODO_BODY = [['chest', 'coat'], ['chest', 'trim'], ['chest', 'trim.1'], ['armL', 'coat'], ['armL', 'trim'], ['armR', 'coat'], ['armR', 'trim'],
+    ['spin', 'coat'], ['spin', 'trim'], ['legL', 'sleeve'], ['legR', 'sleeve'], ['kneeL', 'darkLeather'], ['kneeR', 'darkLeather']];
   MODEL_DEFS.crewMate = {
     extends: 'ashExecutioner',
     materials: { ...X.materials,
-      skin: { tex: 'rotSkin', tint: 0x8a5034, decay: 0.15 }, scarf: flat('abbeyLinen', RED), hair: flat('ashSoot', BLACK), plumage: flat('abbeyLinen', 0x2c58c0),   // (pass 334, the judges on pass 330: "a dark lump", the kerchief and beard unread) a bright red kerchief over a cobalt mantle: three bold blocks, apart from the yellow Harpooner and the striped Brute
+      skin: { tex: 'rotSkin', tint: 0x8a5034, decay: 0.15 }, scarf: flat('abbeyLinen', RED), hair: flat('ashSoot', BLACK), plumage: flat('abbeyLinen', 0x2c58c0), coat: { tex: 'abbeyLinen', tint: 0x2c58c0, decay: 0.2 },   // (pass 334, the judges on pass 330: "a dark lump", the kerchief and beard unread) a bright red kerchief over a cobalt mantle: three bold blocks, apart from the yellow Harpooner and the striped Brute
      
       // (pass 321, the judge: "a flat royal-blue blob") a texture keeps its own brightness and takes the tint's hue only
       // (js/textures.js bake): navy on pale linen drew cobalt; on the darker leather it is navy
@@ -79,7 +86,11 @@
     // (pass 330, the judges on pass 321: "an orange ball") a carved head under a red kerchief, the skin a darker value
     // (a texture keeps its own brightness: the pale execSkin drew orange; rotSkin is darker), the beard black below.
     eye: { tex: 'archerCanvas', tint: 0xffffff, decay: 0 }, dark: { tex: 'ashSoot', tint: 0x1a100c, decay: 0.2 }, brass: { tex: 'wornGilt', tint: 0xf2b040, decay: 0, rim: 0.4 } },
-    parts: [...X.parts.filter(p => p.bone !== 'head'),
+    // (pass 337, the judges on pass 334: "the fringe looks noisy", "legs too thin") the executioner's feathered leaf-scales
+    // (hauberk rows, lapels, mantle, peplum, pauldrons) and his thin cuisses and boots give way to Odo's own clean cobalt
+    // coat, gold-edged shoulder caps, a short coat skirt, thick breeches and heavy cuffed boots (tools/blender/odo_body.py)
+    parts: [...X.parts.filter(p => p.bone !== 'head' && !ODO_DROP.has(p.mesh)),
+      ...ODO_BODY.map(([bone, s]) => ({ use: 'baked', mesh: `odob:${bone}__${s}`, bone, slot: s.split('.')[0], tile: 0.42 })),
       ...['skin', 'eye', 'dark', 'hair', 'trim', 'scarf'].map(s => ({ use: 'baked', mesh: `odo:head__${s}`, bone: 'head', slot: s === 'trim' ? 'brass' : s, tile: 0.42 })),
       ...['blade', 'haft', 'iron', 'leather', 'sash'].map(s => ({ use: 'baked', mesh: `mateaxe:weapon__${s}`, bone: 'weapon', slot: s, tile: 0.42, weapon: true }))],
     weapon: null, eyes: null,
@@ -104,9 +115,13 @@
     // (pass 334, the judges on pass 330: "a red mass behind a flat door") white bands on his red waistcoat; the door painted
     // a brighter blue (a texture keeps its own brightness: the dark wood drew navy), five planks over a dark backing, an arched top, a barred window
     materials: { ...PB.materials, skin: { tex: 'rotSkin', tint: 0x9a6040, decay: 0.15 }, beard: { tex: 'ashSoot', tint: 0x2a1a12, decay: 0 },
-      stripe: flat('abbeyLinen', WHITE), door: { tex: 'abbeyLinen', tint: 0x3a7ee0, decay: 0.12 } },
+      stripe: flat('abbeyLinen', WHITE),
+      // (pass 337, the judges on pass 334: "a flat, overly bright blue door, no grain") weathered grained wood: faded blue-grey
+      // paint on some planks, bare grey-brown on the others; the bands dark iron with a steel glint
+      door: { tex: 'paviseWood', tint: 0x8ea2b4, decay: 0.45 }, door2: { tex: 'churchPlank', tint: 0xb4a490, decay: 0.45 },
+      iron: { tex: 'ashSoot', tint: 0x3a3e46, decay: 0.1, steel: true, rim: 0.35 } },
     parts: PB.parts.map(p => ({ ...p, mesh: p.mesh.replace(/^brute:/, 'dbrute:') })).concat([{ use: 'baked', mesh: 'dbrute:armR__iron', bone: 'armR', slot: 'iron', tile: 0.42 },
-      { use: 'baked', mesh: 'dbrute:chest__stripe', bone: 'chest', slot: 'stripe', tile: 0.42 }]),
+      { use: 'baked', mesh: 'dbrute:chest__stripe', bone: 'chest', slot: 'stripe', tile: 0.42 }, { use: 'baked', mesh: 'dbrute:elbowL__door2', bone: 'elbowL', slot: 'door2', tile: 0.42 }]),
   };
 
   // The Harpooner's jab: the shaft drawn back low at his hip, then both arms driven out straight, the head at your chest.

@@ -22,7 +22,7 @@ const FILES = {
   'executioner': { sources: ['executioner'] },
   'shover': { sources: ['shover'] },
   'corvel-crew': { sources: ['torchboy', 'pillager_brute', 'roof_rat'] },   // the Pillager Captain's crew (PLAN S4)
-  'corvel-foes': { sources: ['harpooner', 'mate_axe', 'odo', 'door_brute'] },   // (pass 314) Corvel's Harpooner and First Mate Odo's boarding axe; (pass 321) Odo's head and the Brute's own figure
+  'corvel-foes': { sources: ['harpooner', 'mate_axe', 'odo', 'odo_body', 'door_brute'] },   // (pass 314) Corvel's Harpooner and First Mate Odo's boarding axe; (pass 321) Odo's head and the Brute's own figure; (pass 337) Odo's coat and legs
   'gargoyle': { sources: ['gargoyle'] },
   'sentinel': { sources: ['sentinel'] },
   'captain': { sources: ['brann'] },   // Captain Brann (pass 242, PLAN S4: the world card's figure)

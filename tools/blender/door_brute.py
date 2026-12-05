@@ -25,7 +25,7 @@ import sdf_blender as SB
 SB.OPEN[0] = 0
 COL = {'skin': (0.2, 0.06, 0.03), 'eye': (1, 1, 1), 'dark': (0.01, 0.005, 0.004), 'beard': (0.02, 0.01, 0.006), 'cap': (0.012, 0.014, 0.02),
        'vest': (0.69, 0.05, 0.023), 'sash': (0.89, 0.55, 0.1), 'trousers': (0.07, 0.025, 0.01), 'boots': (0.02, 0.01, 0.006),
-       'door': (0.03, 0.2, 0.75), 'iron': (0.02, 0.02, 0.025), 'brass': (0.85, 0.55, 0.12), 'rope': (0.32, 0.17, 0.06), 'char': (0.01, 0.008, 0.006),
+       'door': (0.2, 0.24, 0.27), 'door2': (0.16, 0.19, 0.2), 'iron': (0.02, 0.02, 0.025), 'brass': (0.85, 0.55, 0.12), 'rope': (0.32, 0.17, 0.06), 'char': (0.01, 0.008, 0.006),
        'burn': (1.0, 0.6, 0.15), 'stripe': (0.92, 0.88, 0.8)}
 R = Rig('dbrute:', COL)
 SX = 0.44
@@ -124,8 +124,8 @@ for k, side, bone in (('r', -1, 'R'), ('l', 1, 'L')):
 # ---- the door (elbowL): before his left forearm, upright, its face to the front -------------------------------------
 # (pass 248, judges: "the door covers almost all of him") shorter and lower than the old door, a little out to his left, so his
 # head and shoulders show over it and his body beside it; still before his left forearm, where the door poses swing it
-DX, DY, DZ = SX + 0.06, 0.82, 0.38
-W, H, T = 0.84, 1.3, 0.09
+DX, DY, DZ = SX + 0.06, 0.82, 0.3   # (pass 337) back 0.08 for the thicker door: tools/door-probe.cjs stays at 0 m into the player
+W, H, T = 0.84, 1.3, 0.14   # (pass 337, the judges on pass 334: no thickness) a thick old door, its edge seen from the camera's angle
 def D(x, y, z): return P(DX + x, DY + y, DZ + z)
 # the door's own grid: it reaches past the body's
 from sdf_sculpt import Grid
@@ -147,11 +147,16 @@ def top_of(x): return H / 2 - 0.16 * (2 * x / W) ** 2          # the arch: the m
 ir.add(rbox(D(0, -0.04, -0.012), (W / 2 - 0.02, 0.028, H / 2 - 0.1), rad=0.01), 0.0)   # the dark backing the gaps show
 for i in range(NP):
     x0 = -W / 2 + PW / 2 + i * (PW + GAP); top = top_of(x0) - (0.09 if i == 0 else 0.0)   # the plank on his right burnt short
-    R.put('elbowL', 'door', slab('door', D(x0, (top - H / 2) / 2, 0), (PW / 2, (top + H / 2) / 2, T / 2), 0.007))
+    # (pass 337, the judges on pass 334: "a flat, overly bright blue") weathered planks in two worn greys (MODEL_DEFS
+    # crewDoorBrute's door and door2, on the grained wood), each a little proud or sunk of the next, split and knotted
+    dz = (0.012, -0.008, 0.006, -0.012, 0.01)[i]; top -= (0.0, 0.03, 0.0, 0.05, 0.02)[i]
+    R.put('elbowL', 'door' if i % 2 == 0 else 'door2', slab('door', D(x0, (top - H / 2) / 2, dz), (PW / 2, (top + H / 2) / 2, T / 2), 0.012))
+    kx, ky = ((0.2, 0.62), (-0.25, 0.3), (0.15, 0.8), (-0.1, 0.45), (0.25, 0.15))[i]
+    R.put('elbowL', 'char', TP.revolve('char', [(0.0, 0.0), (0.028, 0.0), (0.02, 0.006), (0.0, 0.006)], c=tuple(D(x0 + kx * PW, -H / 2 + ky * H, dz + T / 2)), axis=tuple(P(0, 0, 1)), seg=5, subd=0))   # a knot
     if i == 0: R.put('elbowL', 'char', slab('char', D(x0, top + 0.03, 0), (PW / 2 - 0.004, 0.03, T / 2 - 0.003), 0.01))
-for yy in (0.18, -0.2, -0.52):   # three broad iron bands across the front, wrapped round the edges
-    ir.add(rbox(D(0, yy, 0.0), (W / 2 + 0.02, T / 2 + 0.018, 0.045), rad=0.012), 0.0)
-    for xx in np.linspace(-W / 2 + 0.07, W / 2 - 0.07, 4): ir.add(sphere(D(xx, yy, T / 2 + 0.03), 0.035), 0.01)   # big rivets
+for yy in (0.18, -0.2, -0.52):   # three broad iron bands across the front, wrapped round the edges (pass 337: wider, standing proud)
+    ir.add(rbox(D(0, yy, 0.0), (W / 2 + 0.025, T / 2 + 0.03, 0.06), rad=0.014), 0.0)
+    for xx in np.linspace(-W / 2 + 0.07, W / 2 - 0.07, 4): ir.add(sphere(D(xx, yy, T / 2 + 0.04), 0.034), 0.01)   # big rivets
 wy = 0.43   # the barred window: a dark square in the planks, framed in iron, two bars across
 R.put('elbowL', 'char', slab('char', D(0, wy, T / 2 + 0.004), (0.13, 0.11, 0.012), 0.008))
 for sx in (-1, 1): ir.add(rbox(D(sx * 0.14, wy, T / 2 + 0.012), (0.02, 0.018, 0.13), rad=0.008), 0.0)
@@ -168,18 +173,23 @@ rp.add(chain(brace, [0.05, 0.035, 0.035], 0.02), 0.02)
 for zz, yy in ((0.0, EL - 0.12),):   # the rope round his forearm, tied to the brace
     rp.add(cone(P(SX, yy + 0.025, zz), P(SX, yy - 0.025, zz), 0.165, 0.16), 0.005)
     rp.add(chain([P(SX, yy, 0.12), D(-0.02, 0.18, -T / 2 - 0.03)], [0.03, 0.03], 0.01), 0.01)
-R.put('elbowL', 'iron', surface(ir, 260, 2, 1)); R.put('elbowL', 'brass', surface(br, 50, 2, 1)); R.put('elbowL', 'rope', surface(rp, 64, 4, 2))
+R.put('elbowL', 'iron', surface(ir, 200, 2, 1)); R.put('elbowL', 'brass', surface(br, 50, 2, 1)); R.put('elbowL', 'rope', surface(rp, 64, 4, 2))
 bf = {}
 for i, (x, y, s) in enumerate(((-W / 2 + 0.09, H / 2 - 0.25, 0.6), (-W / 2 + 0.26, H / 2 - 0.12, 0.4))):   # the burnt planks still burning
     TP.fire(bf, D(x, y, 0), s, seed=20 + i, n=2)
 for f in bf.values(): R.put('elbowL', 'burn', surface(f, 70, 2, 1))
 
-CAP = {'elbowL': {'burn': 120}}
+CAP = {'elbowL': {'burn': 90, 'rope': 48}}   # (pass 337) inside his 3,500 with the thicker door
 for (bone, slot), obs in R.parts.items():
     cap = CAP.get(bone, {}).get(slot)
     if cap:
         each = max(40, cap // len(obs))
         for o in obs: decimate(o, each)
+from toon_rig import tris as _tris
+for obs in R.parts.values():   # (pass 337) a sixth off every big piece: the thicker door's planks inside his 3,500 (tests/corvel-foe-figures.cjs)
+    for o in obs:
+        n = _tris(o)
+        if n > 100: decimate(o, int(n * 0.84))
 names = R.bake()
 result = toon_rig.report(names)
 assert result['open'] == 0, f'{result["open"]} open or mis-wound edges in the sculpted fields'

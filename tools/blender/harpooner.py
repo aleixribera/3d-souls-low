@@ -15,7 +15,7 @@ import bpy
 import numpy as np
 import toon, toon_rig, toon_props, sdf_blender, crew_lib
 for m in (sdf_blender, toon_props, toon, toon_rig, crew_lib): importlib.reload(m)
-from sdf_sculpt import Field, v3, sphere, ellipsoid, cone, chain, ellipse_loft, Prim
+from sdf_sculpt import Field, v3, sphere, ellipsoid, cone, chain, ellipse_loft, Prim, rbox
 from toon import smooth_rows, lerp
 from toon_rig import P, Rig, surface, cut, band, decimate
 from crew_lib import body, split, below_y, above_y, glare, EL, WR, FY, KNEE, WAIST
@@ -27,10 +27,10 @@ SB.OPEN[0] = 0
 # (pass 334, the judges on pass 330: "placeholder", "a stiff mannequin the player's size") rebuilt as a whaler in oilskins:
 # a long yellow oilskin coat and sou'wester (his colour block, apart from the red Brute and navy Odo), a dark jersey, Brann's
 # red as a kerchief and a sash, a lean frame on long legs (MODEL_DEFS.crewHarpooner's `stature`), a longer harpoon.
-COL = {'skin': (0.55, 0.3, 0.18), 'eye': (1, 1, 1), 'dark': (0.01, 0.005, 0.004), 'cap': (0.85, 0.58, 0.04), 'hair': (0.012, 0.01, 0.01),
+COL = {'skin': (0.55, 0.3, 0.18), 'eye': (1, 1, 1), 'dark': (0.01, 0.005, 0.004), 'cap': (0.05, 0.04, 0.035), 'hair': (0.012, 0.01, 0.01),
        'jacket': (0.85, 0.58, 0.04), 'shirt': (0.03, 0.04, 0.07), 'stripe': (0.69, 0.05, 0.023), 'sash': (0.69, 0.05, 0.023), 'brass': (0.85, 0.55, 0.12),
        'trousers': (0.04, 0.05, 0.07), 'boots': (0.02, 0.01, 0.006), 'rope': (0.36, 0.2, 0.08),
-       'wood': (0.42, 0.24, 0.1), 'iron': (0.5, 0.52, 0.56), 'rag': (0.69, 0.05, 0.023)}
+       'wood': (0.42, 0.24, 0.1), 'iron': (0.5, 0.52, 0.56), 'rag': (0.69, 0.05, 0.023), 'belt': (0.12, 0.06, 0.03), 'collar': (0.85, 0.82, 0.74)}
 R = Rig('harp:', COL)
 SX = 0.3
 h = 2.0
@@ -89,7 +89,39 @@ def slit(x, y, z):
     w = 0.045 + 0.13 * np.clip((1.62 - z) / 0.9, 0, 1) ** 0.8
     return np.maximum(np.abs(x) - w, y + 0.03)
 jk.sub(Prim(slit, P(-0.5, 0.35, 0.7), P(0.5, 1.75, 0.0)), 0.01)
-up, down = cut(surface(jk, 200), P(0, WAIST + 0.06, 0), (0, 0, 1)); R.put('chest', 'jacket', up); R.put('spin', 'jacket', down)
+up, down = cut(surface(jk, 170), P(0, WAIST + 0.06, 0), (0, 0, 1)); R.put('chest', 'jacket', up); R.put('spin', 'jacket', down)
+# (pass 337, the judges on pass 334: "one flat yellow, no coat layers") the coat in layers that read at the game camera: its
+# fronts turned back and faced in Brann's red down to the belt, a wide dark belt over it closing it at the waist with a big
+# brass buckle, a pale shirt collar standing up inside the coat's, dark leather cuffs, and a quiver of spare irons on his back
+def facing(x, y, z):
+    w = 0.045 + 0.13 * np.clip((1.62 - z) / 0.9, 0, 1) ** 0.8
+    return np.maximum(np.maximum(np.abs(np.abs(x) - (w + 0.04)) - 0.045, y + 0.02), np.maximum(1.08 - z, z - 1.6))
+lp = jk.copy('stripe'); lp.a = lp.a - np.float32(0.01); lp.clip(Prim(facing, P(-0.6, 0.9, 0.6), P(0.6, 1.8, -0.6)), 0.004)
+R.put('chest', 'stripe', surface(lp, 120))
+bl = F('belt'); brows = B.torso_rows(0.05 * h); zb = WAIST + 0.02
+bl.add(Prim(lambda x, y, z, base=ellipse_loft([(r[0], r[1] * 1.12, r[2] * 1.12, r[3]) for r in brows], (P(-1, 0.7, 1), P(1, 1.3, -1))):
+            np.maximum(base(x, y, z), np.abs(z - zb) - 0.045), P(-0.6, zb - 0.1, 0.6), P(0.6, zb + 0.1, -0.6)), 0.0)
+bl.sub(Prim(lambda x, y, z, base=ellipse_loft([(r[0], r[1] * 1.12 - 0.03, r[2] * 1.12 - 0.03, r[3]) for r in brows], (P(-1, 0.7, 1), P(1, 1.3, -1))):
+            base(x, y, z), P(-0.6, zb - 0.12, 0.6), P(0.6, zb + 0.12, -0.6)), 0.0)
+R.put('spin', 'belt', surface(bl, 90, 4, 2))
+bzf = float(np.interp(zb, [r[0] for r in brows], [r[2] for r in brows])) * 1.12
+bk = F('buckle'); bk.add(rbox(v3(P(0, zb, bzf + 0.01)), (0.065, 0.02, 0.06), rad=0.012), 0.0); bk.sub(rbox(v3(P(0, zb, bzf + 0.01)), (0.035, 0.05, 0.03), rad=0.006), 0.0)
+R.put('spin', 'brass', surface(bk, 50, 2, 1))
+cl = F('collar'); cl.add(cone(P(0, 1.5, 0.0), P(0, 1.63, -0.01), 0.105, 0.098), 0.02); cl.sub(cone(P(0, 1.46, 0.0), P(0, 1.68, -0.01), 0.08, 0.074), 0.0)
+cl.clip(Prim(lambda x, y, z: y - 0.02, P(-1, 1.3, 1), P(1, 1.8, -1)), 0.0)   # the front half: the coat's own collar stands behind it
+R.put('chest', 'collar', surface(cl, 60, 2, 1))
+qv = F('quiver')   # a leather quiver slung across his back, mouth over his right shoulder, two spare irons standing out of it
+q0, q1 = P(0.16, 0.95, -0.2), P(-0.2, 1.72, -0.2)
+qv.add(cone(q0, q1, 0.055, 0.065), 0.0); qv.add(cone(lerp(q0, q1, 0.96), lerp(q0, q1, 1.02), 0.075, 0.075), 0.01)
+qv.add(Prim(lambda x, y, z, base=ellipse_loft(B.torso_rows(0.05 * h), (P(-1, 0.8, 1), P(1, 1.7, -1))):
+            np.maximum(base(x, y, z), np.abs(z - (1.32 - 0.62 * x)) - 0.028), P(-0.6, 0.85, 0.5), P(0.6, 1.75, -0.5)), 0.0)   # its strap round him
+qv.sub(Prim(lambda x, y, z, base=ellipse_loft(B.torso_rows(0.03 * h), (P(-1, 0.8, 1), P(1, 1.7, -1))): base(x, y, z), P(-0.6, 0.8, 0.5), P(0.6, 1.8, -0.5)), 0.0)
+R.put('chest', 'belt', surface(qv, 110, 4, 2))
+for dx, dz in ((0.0, 0.0), (0.05, 0.03)):
+    a = lerp(q0, q1, 0.8) + np.array((dx, 0, 0)); b = q1 + (q1 - q0) * 0.12 + np.array((dx + 0.02, 0, dz))   # the tips stay under his hat's crown (tests/corvel-foe-figures.cjs: the Brute a head over him)
+    R.put('chest', 'wood', TP.tube('wood', [tuple(a), tuple(b)], [0.022, 0.02], seg=6, subd=0))
+    d = (b - a) / np.linalg.norm(b - a); side = np.cross(d, (0, 0, 1)); side = side / (np.linalg.norm(side) or 1)
+    R.put('chest', 'iron', TP.blade('iron', [tuple(b + d * 0.035 * i) for i in range(6)], [0.015, 0.06, 0.07, 0.05, 0.025, 0.002], tuple(side), thick=0.02))
 bt = F('brass')
 for s in (-1, 1):
     for z in (1.18, 1.32, 1.46):
@@ -132,8 +164,9 @@ R.put('spin', 'iron', TP.tube('iron', [P(0.43, 0.86, 0.0), P(0.46, 0.86, 0.0), P
 for k, side, bone in (('r', -1, 'R'), ('l', 1, 'L')):
     sl = F('sleeve' + k); B.arm(sl, k, 0.014 * h, to=0.58)
     sl.add(sphere(B.sh[k] - v3((0, 0, 0.02)), 0.085), 0.05)
-    sl.add(cone(lerp(B.arms[k]['el'], B.arms[k]['fist'], 0.3), lerp(B.arms[k]['el'], B.arms[k]['fist'], 0.4), 0.06, 0.07), 0.008)   # a rolled cuff
     split(R, surface(sl, 140), EL, 'arm' + bone, 'elbow' + bone, 'jacket', overlap=0.07)
+    cf = F('cuff' + k); cf.add(cone(lerp(B.arms[k]['el'], B.arms[k]['fist'], 0.28), lerp(B.arms[k]['el'], B.arms[k]['fist'], 0.46), 0.072, 0.082), 0.01)   # (pass 337) a dark leather cuff
+    R.put('elbow' + bone, 'belt', surface(cf, 60, 2, 1))
     hand = F('hand' + k); B.arm(hand, k, 0.0, upper=False); B.fist(hand, k)
     below_y(hand, 1.14)
     R.put('elbow' + bone, 'skin', surface(hand, 100))
@@ -170,12 +203,17 @@ R.put('weapon', 'rope', TP.tube('rope', [W(SOCK - 0.05), W(SOCK - 0.3, dy=-0.06)
 for z in (0.0, 0.55):   # wraps where his hands go
     R.put('weapon', 'rope', TP.revolve('rope', [(0.04, 0.06), (0.044, 0.03), (0.045, 0.0), (0.044, -0.03), (0.04, -0.06)], c=W(z), axis=tuple(P(0, 0, 1)), seg=10, subd=1))
 
-CAP = {'head': {'brass': 60}, 'spin': {'wood': 40, 'iron': 70}, 'weapon': {'iron': 150, 'wood': 100, 'rope': 110}}
+CAP = {'head': {'brass': 60}, 'spin': {'wood': 40, 'iron': 70, 'belt': 50, 'brass': 24}, 'weapon': {'iron': 120, 'wood': 90, 'rope': 80},
+       'chest': {'stripe': 60, 'collar': 30, 'belt': 60, 'iron': 40, 'wood': 20, 'rope': 140}, 'elbowL': {'belt': 24}, 'elbowR': {'belt': 24}}   # (pass 337) the new layers inside his 3,800
 for (bone, slot), obs in R.parts.items():
     cap = CAP.get(bone, {}).get(slot)
     if cap:
         each = max(30, cap // len(obs))
         for o in obs: decimate(o, each)
+for obs in R.parts.values():   # (pass 337) a little off every big piece: the new layers inside his 3,800 (tests/corvel-foe-figures.cjs)
+    for o in obs:
+        n = toon_rig.tris(o)
+        if n > 120: decimate(o, int(n * 0.9))
 names = R.bake()
 result = toon_rig.report(names)
 assert result['open'] == 0, f'{result["open"]} open or mis-wound edges in the sculpted fields'
