@@ -4295,6 +4295,20 @@
       expect.ok(Game.enemies[0].pace === CONFIG.pace.boss, 'Fight 1: its own pace');
     } finally { settings.practiceFight = was; saveSettings(); Game.practiceGroup.length = 0; Game.showMenu('main'); }
   });
+  test('One UI style: the in-play panels set every word in the menus\' two faces (pass 323, js/play-look.js)', () => {
+    const norm = f => f.split(',').map(x => x.trim().replace(/^["']|["']$/g, '').toLowerCase()).join(',');
+    const cs = getComputedStyle(document.documentElement), faces = [norm(cs.getPropertyValue('--bb-display')), norm(cs.getPropertyValue('--bb-text'))];
+    expect.ok(faces.every(Boolean), 'the menus\' two faces are the page\'s (js/menu-look.js)');
+    storyResult.show({ name: 'Test', time: 60, damage: 10, rank: 'B' }, null); storyResult.close();
+    storyChart.show([{ id: 'a', island: 'A', boss: 'B', at: [0.5, 0.3] }], { here: { name: 'H', at: [0.2, 0.5] } }, null, null); storyChart.close();
+    const off = [];
+    for (const sel of ['#lesson', '#controlsTips', '#healingTip', '#groupTip', '#prompt', '#talk', '#subtitle', '#storySkip', '#eBars', '#helpHint', '#storyResult', '#storyChart'])
+      for (const el of [document.querySelector(sel), ...document.querySelectorAll(`${sel} *`)]) {
+        if (!el || el.tagName === 'svg' || el.closest('svg') || el.tagName === 'CANVAS') continue;
+        const f = norm(getComputedStyle(el).fontFamily); if (!faces.includes(f)) off.push(`${el.id || el.className || el.tagName}: ${f}`);
+      }
+    expect.ok(!off.length, `no other face (${off.slice(0, 6).join(' | ')})`);
+  });
   test('Menus: the controls panel shows in the first two fights, then steps aside; the FPS counter is an option (pass 183)', () => {
     const was = { seen: hud.controlsTipsSeen, fps: settings.fpsCounter, lessons: settings.lessons };
     settings.lessons = false; hud.forgetControlsTips();

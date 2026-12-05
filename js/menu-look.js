@@ -12,18 +12,21 @@
 //     and Back on a solid ink rail along the bottom (bled to the edges by a spread shadow). No gradients, no rounded pills, no veil.
 // Where no scene draws (a phone held upright is asked to turn; a fight's pause), the menus keep the plain theme
 // (js/ui-theme.js). Only CSS: the menus' structure and behaviour are js/game-menus.js's and js/multiplayer.js's.
+// The ink outline: eight hard offsets round the glyphs and a drop below right (js/play-look.js uses it too).
+const inkOutline = (w, drop) => [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]]
+  .map(([x, y]) => `${(x * w).toFixed(1)}px ${(y * w).toFixed(1)}px 0 var(--bb-ink)`).join(',') + `,${drop}px ${drop}px 0 var(--bb-ink)`;
 (() => {
   const T = ':root #menu.scene', L = ':root #publicLobby[data-scene=true]', B = `${T}, ${L}`;
   const each = (sel, scopes = [T, L]) => scopes.map(s => sel.split(',').map(x => `${s} ${x.trim()}`).join(', ')).join(', ');
-  // The ink outline: eight hard offsets round the glyphs and a drop below right.
-  const outline = (w, drop) => [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]]
-    .map(([x, y]) => `${(x * w).toFixed(1)}px ${(y * w).toFixed(1)}px 0 var(--bb-ink)`).join(',') + `,${drop}px ${drop}px 0 var(--bb-ink)`;
+  const outline = inkOutline;
   const style = document.createElement('style');
   style.id = 'menuLook';
   style.textContent = `
-  ${B} { --bb-ink: #1a1210; --bb-paper: #ffffff; --bb-sun: #f2c45a; --bb-sun-hi: #ffd774; --bb-sea: #2a5aa8; --bb-red: #d0402a;
+  /* The look's colours and its two faces, for the whole page: the in-play panels take them too (js/play-look.js). */
+  :root { --bb-ink: #1a1210; --bb-paper: #ffffff; --bb-sun: #f2c45a; --bb-sun-hi: #ffd774; --bb-sea: #2a5aa8; --bb-red: #d0402a;
     --bb-display: 'Segoe UI Black', 'Arial Black', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
-    --bb-text: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', sans-serif; background: transparent; color: var(--bb-paper); }
+    --bb-text: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', sans-serif; }
+  ${B} { background: transparent; color: var(--bb-paper); }
   ${L} .lobby-primary { background: none; }
   /* Titles: the game's name and each menu's name. */
   ${each('#menuBox h1', [T])}, ${each('.ui-title', [L])} { font-family: var(--bb-display); font-weight: 900; letter-spacing: -0.01em; color: var(--bb-paper);

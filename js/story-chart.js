@@ -12,6 +12,7 @@ const storyChart = (() => {
   let ui = null, list = [], here = null, dark = [], pick = 0, onPick = null, onBack = null, shownAt = 0, padY = 0;
   const C = { sea: '#2a92d4', sea2: '#52c8dc', deep: '#1a5cae', mark: '#d8f2ff', sand: '#f2c45a', grass: '#6aa86a', grass2: '#3e7a52', ink: '#2a1a10',
     frame: '#4a2a18', frame2: '#6a3a22', route: '#ffffff', dark: '#1d4a86', star: '#ffe28a', roof: '#d0402a', ring: '#ffffff' };
+  const FACE = "'Segoe UI Black', 'Arial Black', sans-serif";   // the menus' display face (--bb-display, js/menu-look.js)
   function build() {
     if (ui) return ui;
     const style = document.createElement('style');
@@ -108,11 +109,11 @@ const storyChart = (() => {
       const x = px(d.at[0]), y = py(d.at[1]), on = i === pick;
       blob(g, x, y, on ? 52 : 46, i * 2.7 + 0.4, C.sand, C.ink); blob(g, x - 4, y - 6, on ? 34 : 30, i * 1.9 + 1.1, i % 2 ? C.grass2 : C.grass, null);
       if (on) { g.lineWidth = 6; g.strokeStyle = C.ring; g.beginPath(); g.ellipse(x, y, 96, 72, 0, 0, Math.PI * 2); g.stroke(); }
-      g.font = `${on ? 700 : 400} 40px Palatino Linotype, Palatino, Georgia, serif`;
-      g.lineWidth = 9; g.strokeStyle = C.ink; g.strokeText(d.island, x, y + 64); g.fillStyle = '#fff6e0'; g.fillText(d.island, x, y + 64);
+      g.font = `900 ${on ? 44 : 40}px ${FACE}`;
+      g.lineWidth = 9; g.strokeStyle = C.ink; g.strokeText(d.island, x, y + 64); g.fillStyle = '#ffffff'; g.fillText(d.island, x, y + 64);
     });
-    g.font = '400 40px Palatino Linotype, Palatino, Georgia, serif';
-    g.lineWidth = 9; g.strokeStyle = C.ink; g.strokeText(here.name, hx, hy + 70); g.fillStyle = '#fff6e0'; g.fillText(here.name, hx, hy + 70);
+    g.font = `900 40px ${FACE}`;
+    g.lineWidth = 9; g.strokeStyle = C.ink; g.strokeText(here.name, hx, hy + 70); g.fillStyle = '#ffffff'; g.fillText(here.name, hx, hy + 70);
     // A compass rose in the corner.
     const cx = W - m - 70, cy = H - m - 70;
     g.fillStyle = '#ffffffd0'; for (const a of [0, Math.PI / 2, Math.PI, Math.PI * 1.5]) { g.beginPath(); g.moveTo(cx + Math.cos(a) * 48, cy + Math.sin(a) * 48);
