@@ -138,6 +138,10 @@ Object.assign(Game, {
         ...(typeof storyRun !== 'undefined' && ALL_LEVELS.some(l => l.id === 'corvel') ? [{ name: 'Corvel, draft',
           desc: "The Captain's island as it is being built: the quay, the town, the Captain, your ship.",
           go: () => storyRun.draft('corvel') }] : []),
+        // (pass 371) the tier 2 islands' block-outs, while they are built (PLAN S5): developers only
+        ...(typeof storyRun !== 'undefined' && DEV && ALL_LEVELS.some(l => l.id === 'hushfall') ? [{ name: 'Hushfall, block-out',
+          desc: "The Bell Warden's island as it is being built: pillar to pillar out to sea, then up the bell stair.",
+          go: () => storyRun.draft('hushfall') }] : []),
         { name: 'Back', desc: '', cue: 'menuBack', go: () => this.showMenu('practice') }] },
       // Pause (the mockups' "Pause"): its rows on the left, what the run or the fight stands at on the right
       // (pauseFacts). Online the world goes on, so the screen is named for the run instead of "Paused".

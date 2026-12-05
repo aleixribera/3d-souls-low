@@ -1,0 +1,21 @@
+  ok: hushfall is a Story level in the page
+  ok: shore: walked in, 1 foe(s) there, settled, walked out
+  ok: gate: walked in, 2 foe(s) there, settled, walked out
+  ok: lantern: walked in, 2 foe(s) there, settled, walked out
+  ok: cells: walked in, 2 foe(s) there, settled, walked out
+  ok: long-bridge: walked in, 2 foe(s) there, settled, walked out
+  ok: belfry: walked in, 1 foe(s) there, settled, walked out
+  ok: belfry: its checkpoint is set
+  ok: kitchen: walked in, 3 foe(s) there, settled, walked out
+  ok: hall: walked in, 2 foe(s) there, settled, walked out
+  ok: twin-bridges: walked in, 2 foe(s) there, settled, walked out
+  ok: scriptorium: walked in, 2 foe(s) there, settled, walked out
+  ok: stair-1: walked in, 1 foe(s) there, settled, walked out
+  ok: stair-2: walked in, 3 foe(s) there, settled, walked out
+  ok: last-gate: walked in, 2 foe(s) there, settled, walked out
+  ok: last-gate: its checkpoint is set
+  ok: walked up the last stair to the boss (hf-warden); scenes played: hf-opening, hf-warden
+  ok: the boss stands in his arena (bellWarden, 2.7 m from the player)
+  ok: the result shows once he falls
+  ok: console clean
+walked 688 m, shore to boss, in 355 s of game time (fights settled by script)

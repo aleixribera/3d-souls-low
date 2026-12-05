@@ -1,0 +1,237 @@
+'use strict';
+// ============================================================================
+// Hushfall: the Bell Warden's island, the block-out (pass 371; docs/islands/hushfall/sheet.md, island recipe step 2)
+// ============================================================================
+// Whole and walkable, shore to boss, before any model or dressing: plain floors in the island's palette (dawn fog, wet
+// basalt, bridge timber), its fights placed, its two checkpoints, the bell court sized to him. x east, z north. The walk:
+//   The shore (y 2)          a basalt headland; out to sea to the north the pillars climb into the fog, the bell pillar
+//                            last and tallest.
+//   Eight pillars (y 4-11)   one road out, pillar to pillar over timber spans, each place at its own angle: the gate, the
+//                            lantern pillar, the novices' cells, the long bridge, the Belfry Rock (the miniboss; checkpoint
+//                            1), the kitchen, the sleeping hall, the twin bridges, the scriptorium.
+//   The bell stair (21-42)   a long rising span onto the tall pillar, then three ledges up its face in switchbacks, a
+//                            fight on each, the last gate (checkpoint 2) right under the court.
+//   The bell court (y 42)    a cramped, uneven top, four bell posts at its edges, open on the sea: the Bell Warden.
+// Fight places are named spots (`SPOTS`); who stands in them is HUSHFALL_FOES (js/levels/hushfall-foes.js), keyed by
+// spot id. Bells are posts (a room's `pillars`) until the bells become level data (sheet, "Build first" 2).
+// Behind #dev: Practice's "Hushfall, block-out" plays it in Story's frame; Corvel's chart still sails to the stand-in.
+// Loaded after js/levels/hushfall-foes.js and js/levels/story-greybox.js (it adds itself to STORY_LEVELS), before
+// js/data/levels.js.
+const HUSHFALL = (() => {
+  const r3 = v => Math.round(v * 1000) / 1000, S0 = Math.sin, C0 = Math.cos, PI = Math.PI;
+  const face = (x, z, at) => Math.atan2(at[0] - x, at[1] - z);   // a facing from (x, z) toward a point
+  // A pillar's top: an uneven outline round (cx, cz), radii rx and rz turned by rot, each corner pushed in or out by
+  // smooth noise of its own seed (counter-clockwise, 14 corners): no two the same shape.
+  const blob = ([cx, cz], [rx, rz], rot, seed, n = 14) => Array.from({ length: n }, (_, i) => {
+    const a = 2 * PI * i / n + 0.12 * S0(seed * 1.7 + i * 2.3), k = 1 + 0.1 * S0(seed + 3 * a) + 0.07 * S0(seed * 2.1 + 5 * a);
+    const lx = C0(a) * rx * k, lz = S0(a) * rz * k;
+    return [r3(cx + lx * C0(rot) - lz * S0(rot)), r3(cz + lx * S0(rot) + lz * C0(rot))];
+  });
+  const inPoly = (P, x, z) => { let k = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+    const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) k = !k; } return k; };
+  // How far along (ux, uz) from (x, z) the outline P is left (the first step out of it, to 0.25 m).
+  const exitAt = (P, x, z, ux, uz) => { let t = 0; while (inPoly(P, x + ux * (t + 0.25), z + uz * (t + 0.25)) && t < 200) t += 0.25; return t; };
+  const grow = (P, g) => { const c = P.reduce((s, p) => [s[0] + p[0] / P.length, s[1] + p[1] / P.length], [0, 0]);
+    return P.map(([x, z]) => { const d = Math.hypot(x - c[0], z - c[1]) || 1; return [r3(x + (x - c[0]) / d * g), r3(z + (z - c[1]) / d * g)]; }); };
+
+  // ---- The palette (sheet "Look"): dawn fog, wet basalt that pales with distance, bridge timber, the court's sunlit stone ----
+  const basalt = { floor: 0x5c5a60, wall: 0x3a3a42 }, timber = { floor: 0x6e5a46, wall: 0x4e3c2a }, court = { floor: 0x9a9284, wall: 0x6a6258 };
+  const ledge = { floor: 0x66626a, wall: 0x42404a };
+  const R_ = 'rail', railHeight = 0.9;
+
+  // ---- The pillars, in the order you walk them: centre, radii, turn, noise seed, floor height, bell posts ----
+  const PILLARS = [
+    { id: 'shore', c: [0, 0], r: [21, 15], rot: 0.2, seed: 1, y: 2, bells: [[-10, 8]] },
+    { id: 'gate', c: [-18, 50], r: [15, 13], rot: 0.6, seed: 2, y: 4, bells: [[-26, 52]] },
+    { id: 'lantern', c: [18, 90], r: [18, 14], rot: -0.3, seed: 3, y: 5, bells: [[28, 96], [30, 84]] },
+    { id: 'cells', c: [-10, 130], r: [16, 12], rot: 0.9, seed: 4, y: 6, bells: [[-18, 136]] },
+    { id: 'belfry', c: [56, 180], r: [23, 18], rot: 0.3, seed: 5, y: 7, bells: [] },   // the Carillon's: his bells are on his back
+    { id: 'kitchen', c: [106, 154], r: [17, 14], rot: -0.5, seed: 6, y: 8, bells: [[112, 146]] },
+    { id: 'hall', c: [142, 192], r: [15, 13], rot: 0.2, seed: 7, y: 9, bells: [[150, 196]] },
+    { id: 'scriptorium', c: [122, 236], r: [17, 14], rot: -0.7, seed: 8, y: 11, bells: [[130, 242], [114, 228]] },
+  ].map(P => ({ ...P, outline: blob(P.c, P.r, P.rot, P.seed) }));
+  const PIL = Object.fromEntries(PILLARS.map(P => [P.id, P]));
+
+  // ---- The bell stair: three ledges up the tall pillar's south face in switchbacks, the court on top ----
+  // Drawn by hand: each stair's ends meet a straight edge of the floor it joins. Each ledge stands on a column of rock
+  // of its own, the stair across the gap (12 shores at most for the sea's shader: the shore pillar's rock is the headland's).
+  const LEDGE1 = [[56, 296], [80, 294], [100, 298], [108, 306], [102, 314], [66, 316], [46, 316], [42, 306]];                     // y 21, walked west
+  const LEDGE2 = [[44, 334], [50, 332], [70, 332], [96, 334], [106, 342], [100, 350], [78, 350], [52, 350], [40, 344]];           // y 28, walked east
+  const LEDGE3 = [[64, 368], [86, 366], [100, 366], [106, 374], [98, 384], [74, 384], [52, 384], [46, 376]];                      // y 35, the last gate, walked west
+  const COURT = [[52, 398], [68, 398], [76, 400], [80, 408], [76, 418], [64, 422], [52, 418], [48, 408]];                         // y 42, the bell court, 32 x 24: cramped
+  const STAIRS = [
+    { id: 'stair-a', rect: [50, 58, 316, 332], from: 21, to: 28 },
+    { id: 'stair-b', rect: [88, 96, 350, 366], from: 28, to: 35 },
+    { id: 'stair-c', rect: [56, 64, 384, 398], from: 35, to: 42 },
+  ];
+  const FACES = [   // the upper ledges and the court; the notched outlines (pass 371, first form) are no longer drawn
+    [LEDGE2, 28, [[40, 316], [50, 316], [50, 332], [58, 332], [58, 316], [108, 316], [108, 342], [100, 351], [52, 351], [38, 344]]],
+    [LEDGE3, 35, [[40, 350], [88, 350], [88, 366], [96, 366], [96, 350], [108, 350], [108, 374], [99, 385], [46, 385], [42, 376]]],
+    [COURT, 42, [[44, 384], [56, 384], [56, 398], [64, 398], [64, 384], [96, 384], [96, 400], [84, 404], [81, 420], [64, 424], [50, 420], [44, 408]]],
+  ];
+
+  const rooms = [], ramps = [], land = [];
+  const room = (id, outline, y, look, o = {}) => rooms.push({ id, outline, y, open: true, ...look, edges: outline.map(() => R_), railHeight, height: 7, ...o });
+  for (const P of PILLARS) {
+    room(P.id, P.outline, P.y, basalt, P.bells.length ? { pillars: P.bells.map(([x, z]) => [x, z, 0.9]) } : {});
+    if (P.id !== 'shore') land.push({ outline: grow(P.outline, 1.2), top: P.y - 0.1, kind: 'rock' });
+  }
+  room('ledge-1', LEDGE1, 21, ledge, { pillars: [[48, 306, 0.9]] });
+  room('ledge-2', LEDGE2, 28, ledge);
+  room('ledge-3', LEDGE3, 35, ledge, { pillars: [[102, 376, 0.9]] });
+  room('court', COURT, 42, court, { pillars: [[53, 404, 1], [75, 404, 1], [73, 416, 1], [54, 415, 1]] });
+  land.push({ outline: grow(LEDGE1, 1.5), top: 20.9, kind: 'rock' });
+  // (camera-walk: a cleft's walls hid the player on its stair 68 steps) each ledge on a column of its own, the stair across the gap
+  for (const [P, y] of FACES) land.push({ outline: grow(P, 1.5), top: y - 0.1, kind: 'rock' });
+  for (const S of STAIRS) ramps.push({ id: S.id, rect: S.rect, axis: 'z', from: S.from, to: S.to, stairs: true, height: 6, edges: { e: R_, w: R_ }, railHeight, ...ledge });
+
+  // ---- The spans: timber bridges hung between the pillars ----
+  // From pillar A to pillar B (their outlines, `side` m off the line between their centres): a flat piece at each end
+  // running 2.5 m into its pillar, a ramp between where the heights differ; all turned along the line, so their ends meet
+  // exactly. Returns the span's ends (where it leaves A, where it lands on B) and its outline, for spots and triggers.
+  const span = (id, A, B, w, side = 0, Bout = B.outline, By = B.y, Bc = B.c) => {
+    const dx = Bc[0] - A.c[0], dz = Bc[1] - A.c[1], L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L, nx = -uz, nz = ux;
+    const ax = A.c[0] + nx * side, az = A.c[1] + nz * side, bx = Bc[0] + nx * side, bz = Bc[1] + nz * side;
+    const tA = exitAt(A.outline, ax, az, ux, uz), tB = L - exitAt(Bout, bx, bz, -ux, -uz), turn = Math.atan2(uz, ux);
+    const at = t => [ax + ux * t, az + uz * t];
+    const piece = (pid, t0, t1, kind) => {   // a rect along the line from t0 to t1, turned: its centre, half length, half width
+      const [cx, cz] = at((t0 + t1) / 2), h = (t1 - t0) / 2, rect = [cx - h, cx + h, cz - w / 2, cz + w / 2].map(r3);
+      return { id: pid, rect, turn: r3(turn), ...kind };
+    };
+    const flat = (pid, t0, t1, y) => rooms.push({ ...piece(pid, t0, t1, timber), y, open: true, height: 7, edges: { n: R_, s: R_, e: 'open', w: 'open' }, railHeight });
+    if (A.y === By) flat(id, tA - 2.5, tB + 2.5, A.y);   // 2.5 m into each pillar: its rails stand little on the pillar, its corners still reach it
+    else {
+      const run = Math.abs(By - A.y) / 0.4, mid = (tA + tB) / 2, r0 = Math.max(tA + w / 2 + 1, mid - run / 2), r1 = Math.min(tB - w / 2 - 1, mid + run / 2);   // clear of each pillar's uneven edge
+      flat(`${id}-a`, tA - 2.5, r0, A.y); flat(`${id}-b`, r1, tB + 2.5, By);
+      ramps.push({ ...piece(id, r0, r1, timber), axis: 'x', from: A.y, to: By, height: 6, edges: { n: R_, s: R_ }, railHeight });
+    }
+    const corners = t => { const [x, z] = at(t); return [[r3(x - nx * w / 2), r3(z - nz * w / 2)], [r3(x + nx * w / 2), r3(z + nz * w / 2)]]; };
+    const [p0, p1] = corners(tA), [q0, q1] = corners(tB);
+    return { from: at(tA).map(r3), to: at(tB).map(r3), dir: [ux, uz], outline: [p0, q0, q1, p1], mid: at((tA + tB) / 2).map(r3) };
+  };
+  const LEDGE1_P = { id: 'ledge-1', c: [92, 306], outline: LEDGE1, y: 21 };
+  const SPANS = {
+    'shore-gate': span('span-shore-gate', PIL.shore, PIL.gate, 10),
+    'gate-lantern': span('span-gate-lantern', PIL.gate, PIL.lantern, 10),
+    'lantern-cells': span('span-lantern-cells', PIL.lantern, PIL.cells, 10),
+    long: span('span-long', PIL.cells, PIL.belfry, 13),   // the long bridge, a fight on it
+    'belfry-kitchen': span('span-belfry-kitchen', PIL.belfry, PIL.kitchen, 10),
+    'kitchen-hall': span('span-kitchen-hall', PIL.kitchen, PIL.hall, 10),
+    twinW: span('span-twin-w', PIL.hall, PIL.scriptorium, 7, -6),   // the twin bridges, a fight across both
+    twinE: span('span-twin-e', PIL.hall, PIL.scriptorium, 7, 6),
+    'scriptorium-ledge': span('span-scriptorium-ledge', PIL.scriptorium, LEDGE1_P, 10),   // the long climb onto the bell stair
+  };
+
+  // ---- The shore: the headland you land on, the land under it ----
+  land.push({ outline: [[-60, -60], [40, -70], [70, -40], [44, 6], [26, 22], [-28, 22], [-50, -6]], top: 1.9, kind: 'rock' });   // under the shore pillar too
+
+  // ---- Fight spots (HUSHFALL_FOES fills them) ----
+  // at: the spot's centre; y its floor; r its clear radius; trigger the ground that wakes it; from where the player comes
+  // in (foes face it, or turn their backs to it at prayer); way: the way on, lit once it is won; shot: a scene's stand
+  // point, 9 m back toward the way in and 4 m up.
+  const way = (S, w) => ({ x: r3(S.from[0]), z: r3(S.from[1]), along: r3(Math.atan2(S.dir[0], -S.dir[1])), width: w });   // the line across the span's mouth
+  const out = (P, S) => ({ trigger: P.outline, way: way(S, 10) });
+  const pillarSpot = (id, P, inS, outS, o = {}) => ({ id, at: P.c, y: P.y, r: 12, from: inS ? inS.to : [P.c[0], P.c[1] - 10], ...out(P, outS), ...o });
+  const SPOTS = [
+    pillarSpot('shore', PIL.shore, null, SPANS['shore-gate'], { at: [2, 4] }),
+    pillarSpot('gate', PIL.gate, SPANS['shore-gate'], SPANS['gate-lantern']),
+    pillarSpot('lantern', PIL.lantern, SPANS['gate-lantern'], SPANS['lantern-cells']),
+    pillarSpot('cells', PIL.cells, SPANS['lantern-cells'], SPANS.long),
+    { id: 'long-bridge', at: SPANS.long.mid, y: null, ys: 6.5, r: 6, from: SPANS.long.from, trigger: SPANS.long.outline, way: way({ from: SPANS.long.to, dir: SPANS.long.dir }, 13) },
+    pillarSpot('belfry', PIL.belfry, SPANS.long, SPANS['belfry-kitchen'], { r: 18,
+      checkpoint: { x: r3(SPANS['belfry-kitchen'].from[0] - SPANS['belfry-kitchen'].dir[0] * 3), z: r3(SPANS['belfry-kitchen'].from[1] - SPANS['belfry-kitchen'].dir[1] * 3),
+        yaw: r3(Math.atan2(SPANS['belfry-kitchen'].dir[0], SPANS['belfry-kitchen'].dir[1])) } }),
+    pillarSpot('kitchen', PIL.kitchen, SPANS['belfry-kitchen'], SPANS['kitchen-hall']),
+    pillarSpot('hall', PIL.hall, SPANS['kitchen-hall'], SPANS.twinW),
+    // the twin bridges' place is the middle of one of them (the gap between them is the sea); a foe stands on each
+    { id: 'twin-bridges', at: SPANS.twinW.mid, y: null, ys: 10, r: 8, from: SPANS.twinW.from, trigger: [SPANS.twinW.outline[0], SPANS.twinW.outline[1], SPANS.twinE.outline[2], SPANS.twinE.outline[3]],
+      way: way({ from: SPANS.twinW.to, dir: SPANS.twinW.dir }, 7), sides: [SPANS.twinW, SPANS.twinE] },
+    pillarSpot('scriptorium', PIL.scriptorium, SPANS.twinW, SPANS['scriptorium-ledge']),
+    { id: 'stair-1', at: [74, 305], y: 21, r: 9, from: SPANS['scriptorium-ledge'].to, trigger: LEDGE1, way: { x: 54, z: 315, along: 'x', width: 8 } },
+    { id: 'stair-2', at: [76, 341], y: 28, r: 9, from: [54, 334], trigger: LEDGE2, way: { x: 92, z: 349, along: 'x', width: 8 } },
+    { id: 'last-gate', at: [76, 375], y: 35, r: 9, from: [92, 368], trigger: LEDGE3, way: { x: 60, z: 383, along: 'x', width: 8 },
+      checkpoint: { x: 60, z: 380, yaw: 0 } },
+  ];
+
+  // Stand-ins by kind until the real foes are data (PLAN S5): Corvel's crew, so the block-out plays end to end.
+  const STAND_IN = { echo: 'harpooner', timekeeper: 'doorBrute', dog: 'harpooner', carillon: 'firstMate' };
+  const fill = typeof HUSHFALL_FOES !== 'undefined' ? HUSHFALL_FOES : {};
+  const zoneOf = S => {
+    const F = fill[S.id] || { foes: [{ kind: 'echo', at: [0, 3] }] }, toward = face(S.at[0], S.at[1], S.from);
+    // `at`: [side, ahead] m in the spot's own frame, ahead away from the way in
+    const fx = -S0(toward), fz = -C0(toward), sx = -fz, sz = fx;
+    const enemies = F.foes.map(f => {
+      const [s, a] = f.at || [0, 0];
+      let x = r3(S.at[0] + sx * s + fx * a), z = r3(S.at[1] + sz * s + fz * a);
+      if (S.sides) { const B = S.sides[s < 0 ? 0 : 1]; x = r3(B.mid[0] + B.dir[0] * a); z = r3(B.mid[1] + B.dir[1] * a); }   // the twin bridges: one on each
+      const yaw = r3(F.start === 'prayer' || F.start === 'asleep' ? face(x, z, S.from) + PI : face(x, z, S.from));   // at prayer: backs to the way in
+      return { enemy: STAND_IN[f.kind], kind: f.kind, spawn: { x, z, ...(S.y !== null ? { y: S.y } : {}), yaw } };
+    }).map(({ kind, ...m }) => m);
+    return { id: `hf-${S.id}`, might: F.might || { damage: 0.9, health: 1.2 }, view: { distance: S.r >= 16 ? 1.2 : 1 }, trigger: S.trigger, way: S.way,
+      ...(S.checkpoint ? { checkpoint: S.checkpoint } : {}), ...(S.y !== null ? { floor: S.y } : {}),
+      why: (F.why || `a stand-in at the ${S.id}`).slice(0, 90), enemies };
+  };
+  const WARDEN = [64, 42, 412];
+  const wardenZone = { id: 'hf-warden', might: { damage: 0.75, health: 1.1 }, view: { distance: 1.25 }, trigger: COURT, floor: 42,
+    way: { x: 66, z: 419.5, along: 'x', width: 6 }, why: 'the Bell Warden in his bell court, at the top of the stair',
+    enemies: [{ enemy: 'bellWarden', spawn: { x: WARDEN[0], y: WARDEN[1], z: WARDEN[2], yaw: r3(face(WARDEN[0], WARDEN[2], [60, 398])) } }] };
+
+  // Dawn in a white sea fog (sheet "Look"): a low gold sun from the east over pale fog; the sun breaks it at the top.
+  const atmosphere = { background: 0xe6dccb, fog: 0xdcdcd4, fogDensity: 0.0042,
+    moon: { color: 0xffe2b4, intensity: 3.2, position: [70, 34, 10] }, ambient: { color: 0xb4bccc, intensity: 1.4 },
+    hemi: { sky: 0xe8e4d8, ground: 0x4a4a52, intensity: 0.75 }, exposure: 0.62, rim: 0xffe0b0,
+    front: { color: 0xc8d4e8, intensity: 0.8 },
+    grade: { shadowTint: [0.9, 0.94, 1.08], highlightTint: [1.06, 1.0, 0.9], saturation: 1.1 },
+    sky: { zenith: 0x7a9cc8, sun: 0xffd890, sunDir: [0.85, 0.22, 0.25] }, embers: 0, dust: 0.04,
+    surface: { moss: 0.2, grime: 0.3 }, banners: [0xa83a24, 0xd8a040] };
+
+  const start = { x: -4, z: -8 };
+  const spotList = SPOTS.map(S => {   // the scene stand points, for tools
+    const k = Math.hypot(S.from[0] - S.at[0], S.from[1] - S.at[1]) || 1, ux = (S.from[0] - S.at[0]) / k, uz = (S.from[1] - S.at[1]) / k;
+    const y = S.y !== null ? S.y : null;
+    return { id: S.id, at: S.at, y, r: S.r, from: S.from.map(r3), ...(S.via ? { via: S.via } : {}), shot: [r3(S.at[0] + ux * 9), (y === null ? S.ys : y) + 4, r3(S.at[1] + uz * 9)] };   // ys: a span's middle height
+  }).concat([{ id: 'warden', at: [WARDEN[0], WARDEN[2]], y: 42, r: 12, from: [60, 401], shot: [60, 46, 401] }]);
+  return {
+    id: 'hushfall', layout: 'rooms', alert: true, cull: true, wakeZones: true,
+    turns: { at: 1, fighters: 3 },
+    name: 'Hushfall',
+    description: 'The Bell Warden\'s monastery, pillar to pillar out to sea. Every sound you make is answered.',
+    help: 'Checkpoints save on their own: the Belfry Rock and the last gate.',
+    wallHeight: 7, gateHeight: 3.2, gateThickness: 0.5,
+    atmosphere, rooms, ramps, blocks: [], houses: [], props: [],
+    harbour: {
+      sea: { y: -1.6, shallow: 0x6aa8b4, mid: 0x3a7a9c, deep: 0x24507a, foam: 0xf4f4ee, mark: 0xe0eef0, marks: 0.3, centre: [60, 200], size: 1400, fade: [220, 640] },
+      far: 900,
+      land,
+      islands: [[-220, 260, 50, 60, 30, 0.6], [260, 120, 40, 46, 24, 0.6], [220, 420, 60, 70, 30, 0.65], [-160, 480, 44, 52, 26, 0.7], [-260, -40, 70, 30, 40, 0.5]],
+      clouds: [[-80, 90, 300, 170, 0], [180, 96, 380, 180, 1], [-220, 80, 120, 150, 2], [300, 90, -60, 150, 3]],
+      colors: { wall: 0x4a4850, weed: 0x2e4a40, coping: 0x6a6870, rock: 0x3a3a42, rock2: 0x32323a, rock3: 0x46464e, grass: 0x4e5a4c,
+        plank: 0x8a6440, plank2: 0x7a5636, plank3: 0x9a7048, dark: 0x2e2218, pile: 0x4a3424, beam: 0x5a3e26, bollard: 0x3a3430, post: 0x5a3e26, rope: 0xc8a870,
+        port: 0x2a1c14, boat: 0x6a4a30, boatSeat: 0x9a7048, wheel: 0x7a5030, island: 0x3a3a44, islandTop: 0x4e5a4c,
+        charred: 0x2a1e18, charredWale: 0x5a2418, charredDeck: 0x3a2a20, charredSail: 0x3a3028, fireGlow: 0xffa040 },
+    },
+    start: { ...start, yaw: r3(face(start.x, start.z, SPANS['shore-gate'].from)) },
+    bonfires: [],
+    gated: [...SPOTS.map(zoneOf), wardenZone],
+    dispersed: [],
+    story: {
+      boss: 'bellWarden',
+      par: { time: 1200, damage: 400 },
+      twoCheckpoints: true,
+      doors: [{ id: 'hf-to-corvel', x: 66, z: 420.6, yaw: r3(PI), to: 'corvel', trigger: [64.4, 67.6, 419, 421] }],
+      cutscenes: [
+        // The opening: from your shoulder out along the pillars into the fog, then up to the bell court on the tall one.
+        { id: 'hf-opening', at: 'start', then: { goal: [SPANS['shore-gate'].from[0], 3.2, SPANS['shore-gate'].from[1]] }, shots: [
+          { time: 2.8, from: [-6, 5, -14], to: [-5, 5.4, -11], look: [10, 6, 90], lookTo: [40, 8, 180], line: 'Hushfall. Every sound is answered.' },
+          { time: 2.6, from: [-5, 5.4, -11], to: [-4, 6.4, -9], look: [72, 30, 330], lookTo: [64, 44, 410] },
+        ] },
+        // His entrance: as you top the last stair, him in the court among the bell posts, then closer.
+        { id: 'hf-warden', trigger: [56, 64, 392, 398], then: { goal: [WARDEN[0], 45, WARDEN[2]] }, shots: [
+          { time: 2.4, from: [60, 45, 399], to: [60.6, 45.4, 400.5], look: [WARDEN[0], 45.5, WARDEN[2]], lookTo: [WARDEN[0], 46, WARDEN[2]] },
+        ] },
+      ],
+    },
+    spots: spotList,
+  };
+})();
+STORY_LEVELS.push(HUSHFALL);
