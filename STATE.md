@@ -3,8 +3,7 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-- Pass 311 (Story): Corvel foes met (main): Harpooner, Brute, elite Odo in `CORVEL_FOES` by 310's spots; judge Brute 7,
-  Odo 6, Harpooner 4 (cut: BACKLOG); `fight-turns.cjs corvel-foes`, frames `docs/story/foes/`.
+- Pass 314 (Story): Corvel's foes all Blender, Odo's axe two-handed; judge 6/6 (`docs/story/foes/`). Next: faces.
 - Pass 294 (Bosses): Aldric reworked; awaiting Aleix.
 - Pass 317 (Bosses): Ostrey rework 2 met (6/10), v7.302.0.
 - Pass 313 (Story): tutorial met: Gull Rock a yard, 13 steps on dummies (`js/course.js`). 315: straw dummies (Blender, v7.300.0).
