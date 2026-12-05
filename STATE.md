@@ -4,15 +4,13 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
 - 396 (S5 Mosshorn foes): met; judges 3/3, 2/3; careless 16/30.
-- 395 (S5 Hushfall foes): met, judges 3/3; Warden boss 25 pressed (393's).
+- 395 Hushfall foes met; 398 CI green (393/395/396 tests), Warden lean Story only.
 - 392 (Camera, notes 1-3, 2 of 2): met; sights, boat after helm scene; walk hidden 7->4, cut 10->2 (open: beach corner).
 - 385 (Story, S5 clean slate, 2 of 2): met: old foes, ending, companions out; Story's four cut (`docs/clean-slate.md`).
 - 378 (Combat, note 11, 2 of 2): guard out front, overhead lifted, run arm swings; judges 6/6/6, stance and thrust cut (BACKLOG).
 - S5 block-outs, #dev (`docs/story/<island>-progress.md`): 370 Hook Rock met (383 foes; 387 riot met, sweep overlap 24 vs 2); Hushfall 371-391 bells met;
   369 Mosshorn met; chase 389+394+396 met (`chase-legs.txt`).
-- 362 (Story): notes 4-6 met; the boat-scene camera fixed (392).
 - 294 (Bosses): Aldric reworked, awaits Aleix.
-- 358, 360 (Bosses): Bertil, Agathe cut (BACKLOG).
 - Story: S1-S3, S7 met; S4 under way; S5 recipe met (365); S5 tools (366); foe moves met (374).
 - Notes 12-13 part (283): no gates, ways lit, scenes glide back to the goal's glow, ship scene after each boss
   (`tests/way-finding.cjs`); open: reader 7/13, the squares (`docs/story/way-finding.md`).
