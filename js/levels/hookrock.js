@@ -209,7 +209,8 @@ const HOOKROCK = (() => {
     story: {
       boss: 'giant', lantern: 'buoy', twoCheckpoints: true,
       par: { time: 1000, damage: 340 },
-      doors: [{ id: 'hr-door', x: 2, z: 54.6, yaw: r3(Math.PI), to: 'corvel', trigger: [0.6, 3.4, 53.4, 55] }],
+      // Out of the yard, on to the next island in the road (pass 415: Hushfall, for every player).
+      doors: [{ id: 'hr-door', x: 2, z: 54.6, yaw: r3(Math.PI), to: 'hushfall', trigger: [0.6, 3.4, 53.4, 55] }],
       cutscenes: [
         // His hand drops you into the cell: down the shaft onto you, then up the stack to the lighthouse on the summit.
         { id: 'hr-opening', at: 'start', then: { goal: [44, 1.2, -85] }, shots: [

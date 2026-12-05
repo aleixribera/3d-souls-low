@@ -7,6 +7,7 @@
 // `foes` ({ kind, at: [side, ahead] m from the spot's centre, ahead away from the way in, side to its left }), `might`
 // (the zone's, js/game-level.js; pass 402 set them so the fights climb toward the Warden: CLIMB=1 node tools/story-curve.cjs
 // --level=hushfall, docs/story/hushfall-progress.md).
+// `dogHear` (optional): the Dogs' hearing in this fight, in place of the island's 2.5 (pass 415).
 // `kind` is the sheet's foe: Echo, Timekeeper, Dog (the Temple Dogs, always two), Carillon (the miniboss), each its own
 // built foe since pass 395 (js/data/hushfall-kinds.js; js/levels/hushfall.js KIND); Corvel's crew stood in before.
 // Counts (VISION: each island more foes than the one before): 25 foes in 13 fights, against Hook Rock's 22.
@@ -25,7 +26,9 @@ const HUSHFALL_FOES = (() => {
     // ---- the second stretch: more of them at once ----
     kitchen: { why: 'a Timekeeper and two Echoes at the kitchen fires', start: 'open', foes: [at(T, 0, 7), at(E, -5, 4), at(E, 5, 4)] },
     hall: { why: 'an Echo and a Timekeeper asleep in the sleeping hall', start: 'asleep', might: { damage: 1.2, health: 1.6 }, foes: [at(E, -3, 3), at(T, 4, 6)] },
-    'twin-bridges': { why: 'two Temple Dogs, one on each bridge', start: 'chase', might: { damage: 1.1, health: 1.5 }, foes: [at(D, -6, 4), at(D, 6, 4)] },
+    // (pass 415) `dogHear` 1, not the Dogs' 2.5: at 2.5 they heard the kitchen's fight two pillars back (a cry 75 m off)
+    // and ran in through the sleeping hall, a fight of 7 every time (fresh-play); now they hear the hall next door, no further.
+    'twin-bridges': { why: 'two Temple Dogs, one on each bridge', start: 'chase', dogHear: 1, might: { damage: 1.1, health: 1.5 }, foes: [at(D, -6, 4), at(D, 6, 4)] },
     scriptorium: { why: 'a Timekeeper and an Echo copying the rule of silence', start: 'prayer', might: { damage: 1.4, health: 2.0 }, foes: [at(T, 2, 6), at(E, -4, 3)] },
     // ---- the bell stair, straight up ----
     'stair-1': { why: 'a Timekeeper beats the climb\'s time on the first ledge', start: 'open', might: { damage: 2.0, health: 2.0 }, foes: [at(T, 0, 2)] },

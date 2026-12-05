@@ -95,7 +95,10 @@ function install() {
   const brain = bot.create(BOT_PROFILES[0]);
   // (pass 407) within 40 m: a fight woken far off (Hushfall's hall, 240 m away, by a bell at the start) is not one the
   // player is in until its foes come; the bot stood 150 s waiting for them, then at a post for hours
-  const awake = () => Game.enemies.filter(e => e.alive() && !e.figure && !e.in('unaware') && e.zone && Math.hypot(e.x - Game.player.x, e.z - Game.player.z) < 40);
+  // (pass 415) and not up: unaware, or asleep on the floor (ES.DORMANT, a `slumber` foe: Hushfall's sleeping hall), as the
+  // game's own wake reads it (js/game-level.js `noise.unaware`); counted awake, the hall's sleepers made a fight at landing.
+  const down = e => e.in('unaware') || e.state === ES.DORMANT;
+  const awake = () => Game.enemies.filter(e => e.alive() && !e.figure && !down(e) && e.zone && Math.hypot(e.x - Game.player.x, e.z - Game.player.z) < 40);
   F.awake = () => awake().length;
   // the stick: toward the path's next point while walking, the bot's while a foe is awake
   F.stick = () => {
@@ -121,7 +124,8 @@ function install() {
     // (pass 407) At the post and nothing woke: a foe that wakes only to a blow (Hushfall's at prayer, asleep) is walked up
     // to and struck, as a player creeps up and strikes first (the bot stood at hf-shore's post 10,000 s).
     const k = F.poke;
-    if (k && k.alive() && k.in('unaware') && !k.figure) {
+    // (pass 415) asleep (ES.DORMANT) as well as at prayer: the hall's sleepers were never struck
+    if (k && k.alive() && down(k) && !k.figure) {
       if (p.ctl !== brain.hands) p.ctl = brain.hands;
       brain.hands.tick(STEP);
       const dx = k.x - p.x, dz = k.z - p.z, l = Math.hypot(dx, dz) || 1;
@@ -190,7 +194,7 @@ function install() {
       if (F.still > 4) { beats.push({ kind: 'stuck', at: [p.x, p.y, p.z].map(v => +v.toFixed(1)), goal: F.goal.id }); F.still = 0; break; }
       if (F.k >= F.path.length) {   // at the post and no fight woke: plan again (the next goal), or strike a foe that only a blow wakes
         F.path = null;
-        const z = Game.zones.find(q => q.id === F.goal.id), near = z && z.actors.filter(e => e.alive() && e.in('unaware') && !e.figure)
+        const z = Game.zones.find(q => q.id === F.goal.id), near = z && z.actors.filter(e => e.alive() && down(e) && !e.figure)
           .sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0];
         if (near && Math.hypot(near.x - p.x, near.z - p.z) < 8) F.poke = near;
       }
@@ -393,7 +397,7 @@ const SECS = `(s => { const { sim } = __arena.tests; for (let i = 0, n = Math.ro
         quietFrom = t; fight = null;
       } else if (b.kind === 'limit') {
         note(`t ${t.toFixed(0)} s: fight ${fight ? fight.zones : '?'} SETTLED by script past ${LIMIT} s`);
-        await page.evaluate(() => { for (const e of Game.enemies) if (e.alive() && !e.figure && !e.in('unaware') && e.zone) { e.hp = 0; e.die(); } });
+        await page.evaluate(() => { for (const e of Game.enemies) if (e.alive() && !e.figure && !e.in('unaware') && e.state !== ES.DORMANT && e.zone) { e.hp = 0; e.die(); } });
       } else if (b.kind === 'checkpoint') {
         const s = await page.evaluate(() => ({ hp: Game.player.hp === Game.player.maxHp }));
         note(`t ${t.toFixed(0)} s: lantern ${b.id} lit: health full ${s.hp}`);

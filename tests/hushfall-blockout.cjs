@@ -13,6 +13,13 @@ const { engineContext } = require('../server/headless.cjs');
 const ctx = engineContext();
 const L = vm.runInContext("ALL_LEVELS.find(l => l.id === 'hushfall')", ctx);
 assert.ok(L && L.story, 'Hushfall is a Story level');
+// (pass 415) Next on the road after Hook Rock: its yard door sails here (the same data with #dev or without), and it is no block-out.
+const toHush = vm.runInContext("(ALL_LEVELS.find(l => l.id === 'hookrock').story.doors || []).find(d => d.id === 'hr-door')", ctx);
+assert.equal(toHush && toHush.to, 'hushfall', `Hook Rock's end sails to Hushfall (it sails to "${toHush && toHush.to}")`);
+// (pass 415) No knock or throw clears a rail into the sea: every railed floor carries an unseen guard over it (Corvel's railGuard).
+const railed = [...L.rooms, ...L.ramps].filter(r => [].concat(Array.isArray(r.edges) ? r.edges : Object.values(r.edges || {})).includes('rail'));
+assert.ok(railed.length > 20 && railed.every(r => r.railGuard >= 2), `every railed floor has a railGuard (${railed.filter(r => !(r.railGuard >= 2)).map(r => r.id).join(', ')})`);
+assert.ok(!L.blockout && !/block-out/i.test(L.name), 'Hushfall is the built island, not a block-out');
 const zones = L.gated, boss = zones[zones.length - 1], fights = zones.slice(0, -1);
 const foes = fights.reduce((n, g) => n + g.enemies.length, 0);
 

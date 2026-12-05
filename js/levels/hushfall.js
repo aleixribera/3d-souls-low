@@ -14,7 +14,8 @@
 //   The bell court (y 42)    a cramped, uneven top, four bell posts at its edges, open on the sea: the Bell Warden.
 // Fight places are named spots (`SPOTS`); who stands in them is HUSHFALL_FOES (js/levels/hushfall-foes.js), keyed by
 // spot id. Bells are posts (a room's `pillars`) until the bells become level data (sheet, "Build first" 2).
-// Behind #dev: Practice's "Hushfall, block-out" plays it in Story's frame; Corvel's chart still sails to the stand-in.
+// Reached by every player out of Hook Rock's yard (pass 415, its `hr-door`; Hook Rock out of Mosshorn since pass 407); Practice
+// plays it in #dev; Corvel's chart still offers the stand-in room.
 // Loaded after js/levels/hushfall-foes.js and js/levels/story-greybox.js (it adds itself to STORY_LEVELS), before
 // js/data/levels.js.
 const HUSHFALL = (() => {
@@ -37,7 +38,9 @@ const HUSHFALL = (() => {
   // ---- The palette (sheet "Look"): dawn fog, wet basalt that pales with distance, bridge timber, the court's sunlit stone ----
   const basalt = { floor: 0x5c5a60, wall: 0x3a3a42 }, timber = { floor: 0x6e5a46, wall: 0x4e3c2a }, court = { floor: 0x9a9284, wall: 0x6a6258 };
   const ledge = { floor: 0x66626a, wall: 0x42404a };
-  const R_ = 'rail', railHeight = 0.9, APRON = 3;
+  // (pass 415) railGuard (js/terrain.js, as Corvel's): bodies meet every rail 3 m higher than drawn, an unseen wall no
+  // knock or throw clears (fresh-play: the Dogs' Pinning Bite threw the player over the sleeping hall's rail into the sea, twice)
+  const R_ = 'rail', railHeight = 0.9, railGuard = 3, APRON = 3;
 
   // ---- The pillars, in the order you walk them: centre, radii, turn, noise seed, floor height, bell posts ----
   const PILLARS = [
@@ -76,7 +79,7 @@ const HUSHFALL = (() => {
   const BELLS = [], bellOf = {};
   const hang = (owner, [x, z]) => { const id = `${owner}-${(bellOf[owner] = (bellOf[owner] || 0) + 1)}`; BELLS.push({ id, x, z }); return [[x, z, 0.9, 1.2], [x - 1.6, z, 0.35, 3.4], [x + 1.6, z, 0.35, 3.4]]; };
   const BELL_SPOT = { 'ledge-1': 'stair-1', 'ledge-3': 'last-gate' };
-  const room = (id, outline, y, look, o = {}) => rooms.push({ id, outline, y, open: true, ...look, edges: outline.map(() => R_), railHeight, height: 7, ...o });
+  const room = (id, outline, y, look, o = {}) => rooms.push({ id, outline, y, open: true, ...look, edges: outline.map(() => R_), railHeight, railGuard, height: 7, ...o });
   for (const P of PILLARS) {
     room(P.id, P.outline, P.y, basalt, P.bells.length ? { pillars: P.bells.flatMap(b => hang(P.id, b)) } : {});
     if (P.id !== 'shore') land.push({ outline: grow(P.outline, 1.2), top: P.y - 0.1, kind: 'rock' });
@@ -88,7 +91,9 @@ const HUSHFALL = (() => {
   land.push({ outline: grow(LEDGE1, 1.5), top: 20.9, kind: 'rock' });
   // (camera-walk: a cleft's walls hid the player on its stair 68 steps) each ledge on a column of its own, the stair across the gap
   for (const [P, y] of FACES) land.push({ outline: grow(P, 1.5), top: y - 0.1, kind: 'rock' });
-  for (const S of STAIRS) ramps.push({ id: S.id, rect: S.rect, axis: 'z', from: S.from, to: S.to, stairs: true, height: 6, edges: { e: R_, w: R_ }, railHeight, ...ledge });
+  // (pass 415) the stairs' rails at 0.6 m, as Gull Rock's yard (still over a step): at 0.9 the rail at each stair's foot
+  // stood between the camera and the player as he turned onto it from the ledge (camera-walk hidden 6, since pass 371)
+  for (const S of STAIRS) ramps.push({ id: S.id, rect: S.rect, axis: 'z', from: S.from, to: S.to, stairs: true, height: 6, edges: { e: R_, w: R_ }, railHeight: 0.6, railGuard, ...ledge });
 
   // ---- The spans: timber bridges hung between the pillars ----
   // From pillar A to pillar B (their outlines, `side` m off the line between their centres): a flat piece at each end
@@ -103,18 +108,18 @@ const HUSHFALL = (() => {
       const [cx, cz] = at((t0 + t1) / 2), h = (t1 - t0) / 2, rect = [cx - h, cx + h, cz - w / 2, cz + w / 2].map(r3);
       return { id: pid, rect, turn: r3(turn), ...kind };
     };
-    const flat = (pid, t0, t1, y) => rooms.push({ ...piece(pid, t0, t1, timber), y, open: true, height: 7, edges: { n: R_, s: R_, e: 'open', w: 'open' }, railHeight });
+    const flat = (pid, t0, t1, y) => rooms.push({ ...piece(pid, t0, t1, timber), y, open: true, height: 7, edges: { n: R_, s: R_, e: 'open', w: 'open' }, railHeight, railGuard });
     // (pass 391) a landing at each end, APRON m wider each side, railed all round: a rail stands only where nothing at its
     // height lies past it, so the span's rails end at the landing and a walk leaving at a slant crosses onto the pillar
     // (they ran on to the pillar's rim, a V that caught a slanted walk)
     const apron = (pid, t0, t1, y) => { const p = piece(pid, t0, t1, timber), [cx, cz] = at((t0 + t1) / 2), h = (t1 - t0) / 2, W = w / 2 + APRON;
-      rooms.push({ ...p, rect: [cx - h, cx + h, cz - W, cz + W].map(r3), y, open: true, height: 7, edges: { n: R_, s: R_, e: R_, w: R_ }, railHeight }); };
+      rooms.push({ ...p, rect: [cx - h, cx + h, cz - W, cz + W].map(r3), y, open: true, height: 7, edges: { n: R_, s: R_, e: R_, w: R_ }, railHeight, railGuard }); };
     apron(`${id}-landA`, tA - 2.5, tA + 1, A.y); apron(`${id}-landB`, tB - 1, tB + 2.5, By);
     if (A.y === By) flat(id, tA - 2.5, tB + 2.5, A.y);   // 2.5 m into each pillar: its rails stand little on the pillar, its corners still reach it
     else {
       const run = Math.abs(By - A.y) / 0.4, mid = (tA + tB) / 2, r0 = Math.max(tA + w / 2 + 1, mid - run / 2), r1 = Math.min(tB - w / 2 - 1, mid + run / 2);   // clear of each pillar's uneven edge
       flat(`${id}-a`, tA - 2.5, r0, A.y); flat(`${id}-b`, r1, tB + 2.5, By);
-      ramps.push({ ...piece(id, r0, r1, timber), axis: 'x', from: A.y, to: By, height: 6, edges: { n: R_, s: R_ }, railHeight });
+      ramps.push({ ...piece(id, r0, r1, timber), axis: 'x', from: A.y, to: By, height: 6, edges: { n: R_, s: R_ }, railHeight, railGuard });
     }
     const corners = t => { const [x, z] = at(t); return [[r3(x - nx * w / 2), r3(z - nz * w / 2)], [r3(x + nx * w / 2), r3(z + nz * w / 2)]]; };
     const [p0, p1] = corners(tA), [q0, q1] = corners(tB);
@@ -191,7 +196,7 @@ const HUSHFALL = (() => {
       if (S.sides) { const B = S.sides[s < 0 ? 0 : 1]; x = r3(B.mid[0] + B.dir[0] * a); z = r3(B.mid[1] + B.dir[1] * a); }   // the twin bridges: one on each
       const yaw = r3(F.start === 'prayer' || F.start === 'asleep' ? face(x, z, S.from) + PI : face(x, z, S.from));   // at prayer: backs to the way in
       return { enemy: KIND[f.kind], kind: f.kind, spawn: { x, z, ...(S.y !== null ? { y: S.y } : {}), yaw },
-        ...(F.start === 'asleep' ? { behavior: 'slumber', notice: ASLEEP_NOTICE } : {}), ...(f.kind === 'dog' ? { hear: DOG_HEAR } : {}), toll: FOE_DOWN };
+        ...(F.start === 'asleep' ? { behavior: 'slumber', notice: ASLEEP_NOTICE } : {}), ...(f.kind === 'dog' ? { hear: F.dogHear ?? DOG_HEAR } : {}), toll: FOE_DOWN };
     }).map(({ kind, ...m }) => m);
     return { id: `hf-${S.id}`, might: F.might || { damage: 0.9, health: 1.2 }, view: { distance: S.r >= 16 ? 1.2 : 1 }, trigger: S.trigger, way: S.way,
       ...HEARING[F.start || 'open'],

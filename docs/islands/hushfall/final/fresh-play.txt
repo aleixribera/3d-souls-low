@@ -1,0 +1,56 @@
+t 5 s: fight hf-shore wakes, 1 awake; walked 5 s since the last fight's end
+t 54 s: every foe of hf-shore+hf-gate went back to its post, the fight not won (it wakes again on the next approach)
+t 64 s: fight hf-gate wakes, 1 awake; walked 64 s since the last fight's end
+t 73 s: fight hf-gate over in 9 s (peak 1 at once)
+t 80 s: fight hf-lantern wakes, 2 awake; walked 7 s since the last fight's end
+t 170 s: fight hf-lantern SETTLED by script past 90 s
+t 173 s: every foe of hf-lantern+hf-long-bridge+hf-cells went back to its post, the fight not won (it wakes again on the next approach)
+t 175 s: fight hf-long-bridge wakes, 1 awake; walked 102 s since the last fight's end
+t 185 s: every foe of hf-long-bridge went back to its post, the fight not won (it wakes again on the next approach)
+t 187 s: fight hf-long-bridge wakes, 1 awake; walked 114 s since the last fight's end
+t 271 s: fight hf-long-bridge+hf-cells over in 83 s (peak 3 at once)
+t 278 s: fight hf-belfry wakes, 1 awake; walked 7 s since the last fight's end
+t 368 s: fight hf-belfry SETTLED by script past 90 s
+t 371 s: fight hf-belfry over in 93 s (peak 1 at once)
+t 372 s: lantern hf-belfry lit: health full true
+t 377 s: fight hf-kitchen wakes, 3 awake; walked 6 s since the last fight's end
+t 377 s: forced a death in hf-kitchen (past checkpoint hf-belfry): the fights before stay won (6), its foes all stand again (true), full health (true), back at the checkpoint 71,172 (true)
+t 381 s: fight hf-kitchen wakes, 3 awake; walked 4 s since the last fight's end
+t 471 s: fight hf-kitchen SETTLED by script past 90 s
+t 474 s: fight hf-kitchen over in 93 s (peak 3 at once)
+t 485 s: fight hf-hall+hf-twin-bridges wakes, 4 awake; walked 11 s since the last fight's end
+t 575 s: fight hf-hall+hf-twin-bridges SETTLED by script past 90 s
+t 578 s: fight hf-hall+hf-twin-bridges+hf-scriptorium over in 93 s (peak 6 at once)
+t 594 s: fight hf-stair-1 wakes, 1 awake; walked 16 s since the last fight's end
+t 633 s: every foe of hf-stair-1+hf-stair-2 went back to its post, the fight not won (it wakes again on the next approach)
+t 639 s: fight hf-stair-2 wakes, 3 awake; walked 61 s since the last fight's end
+t 721 s: death at 44,28,345.2
+t 726 s: fight hf-kitchen wakes, 3 awake; walked 148 s since the last fight's end
+t 807 s: fight hf-kitchen over in 82 s (peak 3 at once)
+t 817 s: fight hf-twin-bridges+hf-scriptorium wakes, 4 awake; walked 10 s since the last fight's end
+t 907 s: fight hf-twin-bridges+hf-scriptorium SETTLED by script past 90 s
+t 910 s: fight hf-twin-bridges+hf-scriptorium over in 93 s (peak 4 at once)
+t 926 s: fight hf-stair-1+hf-stair-2 wakes, 2 awake; walked 16 s since the last fight's end
+t 998 s: every foe of hf-stair-1+hf-stair-2 went back to its post, the fight not won (it wakes again on the next approach)
+t 1002 s: fight hf-stair-1 wakes, 1 awake; walked 92 s since the last fight's end
+t 1092 s: fight hf-stair-1 SETTLED by script past 90 s
+t 1095 s: fight hf-stair-1+hf-stair-2 over in 93 s (peak 4 at once)
+t 1108 s: fight hf-last-gate wakes, 2 awake; walked 12 s since the last fight's end
+t 1198 s: fight hf-last-gate SETTLED by script past 90 s
+t 1201 s: fight hf-last-gate over in 93 s (peak 2 at once)
+t 1207 s: lantern hf-last-gate lit: health full true
+t 1210 s: scene hf-warden starts, camera at 61.64,40.16,386.95 looking at 61.00,40.03,392.46, yaw -0.15, player 61.00,39.01,392.01
+t 1213 s: fight hf-warden wakes, 1 awake; walked 12 s since the last fight's end
+t 1303 s: fight hf-warden SETTLED by script past 90 s
+
+fights:
+hf-gate: peak 1 awake, 9 s
+hf-long-bridge+hf-cells: peak 3 awake, 83 s
+hf-belfry: peak 1 awake, 93 s
+hf-kitchen: peak 3 awake, 93 s
+hf-hall+hf-twin-bridges+hf-scriptorium: peak 6 awake, 93 s
+hf-kitchen: peak 3 awake, 82 s
+hf-twin-bridges+hf-scriptorium: peak 4 awake, 93 s
+hf-stair-1+hf-stair-2: peak 4 awake, 93 s
+hf-last-gate: peak 2 awake, 93 s
+

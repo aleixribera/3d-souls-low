@@ -160,6 +160,21 @@ Zone ids are `hf-<spot>`. 25 foes in 13 fights (Hook Rock's block-out: 22).
   - glitch-sweep fights 0. camera-walk hidden 6 (as since pass 371, the place's walls). fresh-play stalls after hf-hall:
     cut to BACKLOG. Frames: `docs/islands/hushfall/final/`.
 
+- **Pass 415, for players.** Hook Rock's yard door (`hr-door`) sails to Hushfall (`tools/island-door.cjs --from=hookrock
+  --door=hr-door`: the next island loads in the Story, saved there, its opening plays, console clean).
+  - The fresh-play stall: the bot counted the sleeping hall's foes (`slumber`, `ES.DORMANT`) awake, so a fight "woke" at the
+    landing 150 m off. fresh-play now reads asleep as the game does, and 407's poke strikes a sleeper too. The level's own
+    wake data: the twin bridges' Dogs hear at 1 (`dogHear`), not 2.5: they heard the kitchen's cries two pillars back and
+    ran in through the hall, a fight of 7 every run. Rails carry Corvel's `railGuard: 3`: the Dogs' Pinning Bite threw the
+    player over the hall's rail into the sea twice in one run.
+  - Camera: the stairs' rails at 0.6 m (were 0.9): the rail at each stair's foot hid the player's chest as he turned onto
+    it (`camera-walk --level=hushfall` hidden 6 -> 0, desktop and phone).
+  - Proof: fresh-play shore to the Warden's fall, no stuck, no fall, console clean (`docs/islands/hushfall/final/`,
+    `sheet.jpg`); glitch-sweep zfight 1 (bar 3), walk 0, fights overlap 0-5 by run (all the Carillon parried: the parried
+    press, after freeflow); player contrast 33+ at five places (`player-contrast-check.cjs hf only=hf-...`).
+  - Reader (Gull Rock, Corvel, Mosshorn beside it): not a reskin, not too dark; worst: flat terraces where the board has
+    sea pillars and rope bridges, the bell frames all alike (BACKLOG). The bot wins few fights (most settled at 90 s): after freeflow.
+
 ## Next
 
 2. The level tools (`camera-walk`, `glitch-sweep`, `fresh-play`, `story-curve`) reading this level, once pass 366's

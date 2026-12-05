@@ -90,6 +90,6 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 - Cut (pass 379): Hunger 4-leg moves: 0/3 "ape".
 - After freeflow: Hunger parried press (404: `reel` 1: 0); swing smear.
 - Found (pass 395): a `posture` with no `chest` lets the chest drift (the Echo folded double); hrTurnkey too.
-- Cut (pass 405): Hushfall whole-island checks. fresh-play stalls after hf-hall (wakes at landing, then walks to hf-shore forever); camera-walk hidden 6 (as since 371); fresh reader vs Gull Rock/Corvel/Mosshorn not run. Polish: Echo's blank face, dog's simple face, Warden's mitt hands.
+- Hushfall (415), after freeflow: the bot wins few fights (most settled at 90 s, 3-10 deaths); Carillon parried figure into the blow (sweep overlap 0-5). Reader: flat terraces, not the board's pillars and rope bridges; bell frames alike. Echo/dog faces, Warden's mitts.
 - After freeflow (407): boss tries at 64 fights: Brann 1.1, Hunger 1.5 (400's 4.0: 8 fights' noise), Bertil 3.0. Retune then.
 - Hook Rock (407): z-fight 10 pairs in built walls (gate wall z -94, wall x 14 by the yard, a y 18 floor); one flat grey-blue, "another blue level" after Mosshorn (fresh reader).

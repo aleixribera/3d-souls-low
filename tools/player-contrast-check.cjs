@@ -41,6 +41,14 @@ const PLACES = [
   ['mh-grotto', 'mosshorn', -56.5, -30, 3, -0.158, [[null, 3.5, -1.6], [null, 4.5, 1.6]]],
   ['mh-fen-centre', 'mosshorn', -23.6, 24.5, 0, 1.118, [[null, 3.5, -1.6], [null, 4.5, 1.6]]],
   ['mh-nave', 'mosshorn', -15, 0, 1.2, 1.571, [['antlered', 5, 0]]],
+  // (pass 415) Hushfall at dawn (a fresh reader: "the player's dark coat almost vanishes into the dark slate floor" on the
+  // lantern pillar, the hall, the bell stair): 6 m in from each fight's way in, facing its spot (js/levels/hushfall.js
+  // SPOTS). Alone: only=hf-lantern,hf-belfry,hf-hall,hf-stair-2,hf-scriptorium.
+  ['hf-lantern', 'hushfall', 14, 85.5, 5, 0.733, [[null, 3.5, -1.6], [null, 4.5, 1.6]]],
+  ['hf-belfry', 'hushfall', 51.2, 176.4, 7, 0.922, [[null, 4.5, 0]]],
+  ['hf-hall', 'hushfall', 137.9, 187.6, 9, 0.758, [[null, 3.5, -1.6], [null, 4.5, 1.6]]],
+  ['hf-stair-2', 'hushfall', 70.3, 339.2, 28, 1.263, [[null, 3.5, -1.6], [null, 4.5, 1.6]]],
+  ['hf-scriptorium', 'hushfall', 126.3, 231.8, 11, -0.791, [[null, 3.5, -1.6], [null, 4.5, 1.6]]],
 ];
 
 (async () => {
