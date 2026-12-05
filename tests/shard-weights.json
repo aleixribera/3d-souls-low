@@ -46,7 +46,7 @@
  "Auto quality: older integrated GPUs play Normal while modern integrated GPUs may prove Ultra": 0,
  "Auto quality: recommendation reasons identify measured limits and failures": 0,
  "Baked light: Normal lights a level from its baked volume, walls stop the light and cast the moon's shadow": 5.3,
- "Baked light: a bonfire lit later joins a cached volume in place, never a whole bake in play, and flicker never bakes in": 19.8,
+ "Baked light: a level volume comes back from the cache, never a whole bake in play, and flicker never bakes in": 19.8,
  "Bell Warden: a boss with a roll-only bow, an uncapped palm, a sweep you jump and a gap-closing glide": 2.6,
  "Bell Warden: at half his strength he rings himself awake; the chains fall, the crack lights, his bronze fills sooner": 0.7,
  "Bell Warden: blows fill his resonance, he answers it with a toll all round him, and a Finishing Blow empties it": 0.8,

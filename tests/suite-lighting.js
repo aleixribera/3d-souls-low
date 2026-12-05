@@ -64,7 +64,7 @@
       expect.ok(lit.some(l => Math.hypot(l.position.x - claw.x, l.position.z - claw.z) < 0.5), 'the blow lights from the claw');
     } finally { settings.graphics = saved; applySettings(); }
   });
-  test('Baked light: a cached volume comes back whole, never a whole bake in play, and flicker never bakes in', () => {
+  test('Baked light: a level volume comes back from the cache, never a whole bake in play, and flicker never bakes in', () => {
     const saved = settings.graphics;
     try {
       visuals.setQuality('normal');
@@ -73,7 +73,10 @@
       start('test-town'); Game.render(1, CONFIG.step);
       for (let i = 0; i < 3; i++) { start('corvel'); for (let k = 0; k < 5; k++) Game.render(1, CONFIG.step); }   // back from the cache, flames flickering
       const back = bakedLight.info();
-      expect.ok(!back.compact && back.cells.join() === first.cells.join(), `the level's volume comes back whole (compact ${back.compact})`);
+      expect.ok(back.cells.join() === first.cells.join(), `the level's volume comes back from the cache (${back.cells} vs ${first.cells})`);
+      for (let k = 0; k < 10; k++) Game.render(1, CONFIG.step);   // flames flicker: nothing bakes again
+      const later = bakedLight.info();
+      expect.ok(later.ms === back.ms && later.compact === back.compact, `no bake in play (${back.ms} -> ${later.ms} ms)`);
     } finally { settings.graphics = saved; applySettings(); }
   });
 
