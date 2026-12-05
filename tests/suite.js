@@ -4538,6 +4538,8 @@
       e.setState(ES.IDLE); e.yaw = Math.atan2(p.x - e.x, p.z - e.z);
       // (pass 398) the Timekeeper guards only on a tock while he fights (pass 395, Enemy.beatNear): squared up, on one
       if (d.beat) { e.setState(ES.CHASE); e.stepIn = false; e.beatOn = true; e.beatT = 0; }
+      // (pass 437) the Firekeeper's guard is the fire's (js/ground-heat.js `fireFed`): it holds only while she is fed, on burning ground
+      if (d.fireFed) e.fed = true;
       expect.ok(e.guarding(), `${d.id}: guards from idle`);
       e.takeHit(strikeOf('jumpHeavy'), p);
       if (e.isBoss()) expect.ok(e.state !== ES.STAGGER, `${d.id}: a boss's shield holds (${e.state})`);
