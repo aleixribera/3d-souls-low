@@ -626,6 +626,9 @@ function validateData({ visual = true } = {}) {
   const BF = botConfig.fire;
   need(BF && ['margin', 'push', 'ending'].every(k => num(BF[k]) && BF[k] >= 0), 'Bot fire needs non-negative margin (m), push and ending (s).');
   const ST = CONFIG.storm;
+  need(CONFIG.lamps && num(CONFIG.lamps.sync) && CONFIG.lamps.sync > 0 && CONFIG.lamps.sync <= 10, 'CONFIG.lamps.sync: s between the server lamp clocks, above 0 to 10.');   // (pass 447)
+  if (visual) { const LB = VIS.lampBeam; need(!!LB && ['range', 'pool', 'lensSize', 'flare', 'rate'].every(k => num(LB[k]) && LB[k] > 0) && [LB.floor, LB.air].every(a => Array.isArray(a) && a.length === 2 && a.every(v => num(v) && v >= 0 && v <= 1)),
+    'VIS.lampBeam: range, pool, lensSize, flare, rate above 0; floor and air [opacity at the lens, at the reach], 0 to 1.'); }   // (pass 447)
   const LK = CONFIG.lock;
   need(num(LK.range) && num(LK.breakRange) && LK.breakRange >= LK.range && LK.edge && num(LK.edge.inset) && LK.edge.inset >= 0 && num(LK.edge.size) && LK.edge.size > 0,
     'CONFIG.lock: range and breakRange (m, breakRange the further) and edge { inset, size } (px).');
@@ -1071,6 +1074,12 @@ function validateData({ visual = true } = {}) {
     const PA = PLAYER_DEF.moveset.attacks, plain = (d.attacks || []).filter(a => a && !a.when);
     if ('parade' in d) need(!!d.parade && typeof d.parade === 'object' && !isBossDef(d) && Object.keys(d.parade).every(k => k === 'near') && num(d.parade.near) && d.parade.near > 0 && d.parade.near <= 30,
       `Enemy "${d.id}": parade is { near: m (0-30) }, how near the player must be for it to break step from its procession (js/parade.js), never on a boss.`);   // (pass 440)
+    if ('glass' in d) {   // (pass 447) a reflection, solid only in a lamp's light (js/lamp-light.js); with `carry`, its own lamp before it
+      const Gl = d.glass, Cy = Gl && Gl.carry;
+      need(!isBossDef(d) && (Gl === true || (!!Gl && typeof Gl === 'object' && Object.keys(Gl).every(k => k === 'carry') && !!Cy && Object.keys(Cy).every(k => ['width', 'reach', 'y'].includes(k))
+          && num(Cy.width) && Cy.width > 0 && Cy.width < Math.PI && num(Cy.reach) && Cy.reach > 0 && Cy.reach <= 40 && (!('y' in Cy) || num(Cy.y)))),
+        `Enemy "${d.id}": glass is true (a reflection: hurt only in a lamp's light) or { carry: { width (rad, 0 to under pi), reach (m, up to 40), y (m, its lamp's height) } }, never on a boss.`);
+    }
     if ('drill' in d) {   // (pass 431) its part in a rank's drill (js/drill.js): a marine with its volleys, or the rank's caller
       const Dr = d.drill, vs = Dr && Dr.volleys;
       need(!!Dr && !isBossDef(d) && (Dr.role === 'rank' ? Object.keys(Dr).every(k => k === 'role' || k === 'volleys') && Array.isArray(vs) && vs.length > 0
@@ -1974,6 +1983,14 @@ function validateRooms(L, where, need, num, visual = true) {
     }
     for (const m of g.enemies || []) if ('rank' in m) need('drill' in g && typeof m.rank === 'string' && /^[a-z][a-zA-Z0-9]*$/.test(m.rank) && !!(ENEMY_BY_ID[m.enemy] && ENEMY_BY_ID[m.enemy].drill),
       `${tag}: a foe's rank is a word naming its rank in its zone's drill (a zone with drill), on a foe whose def has a drill role.`);
+    if ('lamps' in g) {   // (pass 447) the lamps that light its fight (js/lamp-light.js)
+      const Ls = g.lamps;
+      need(Array.isArray(Ls) && Ls.length > 0 && Ls.every(Q => Q && Array.isArray(Q.at) && Q.at.length === 2 && Q.at.every(num) && num(Q.y) && num(Q.turn) && Q.turn !== 0 && Math.abs(Q.turn) <= 6
+          && num(Q.width) && Q.width > 0 && Q.width < Math.PI && num(Q.reach) && Q.reach > 0 && Q.reach <= 80 && (!('face' in Q) || num(Q.face))
+          && (!('arc' in Q) || (num(Q.arc) && Q.arc > 0 && Q.arc <= 2 * Math.PI)) && (!('arms' in Q) || (Number.isInteger(Q.arms) && Q.arms >= 1 && Q.arms <= 4))
+          && Object.keys(Q).every(k => ['at', 'y', 'turn', 'width', 'reach', 'face', 'arc', 'arms', 'floorY'].includes(k))),
+        `${tag}: lamps is a list of { at: [x, z], y, turn (rad/s, not 0, up to 6), width (rad, 0 to under pi), reach (m, up to 80), face (rad), arc (rad, a swing), arms (1-4) }.`);
+    }
     if ('storm' in g) need(g.storm === true && !!L.storm, `${tag}: storm is true (its fight is under the storm), in a level with a storm.`);   // (pass 441)
     if ('riot' in g) {   // (pass 387) its sides fight each other first (js/riot.js; CONFIG.riot has each field's default)
       const R = g.riot, share = v => num(v) && v >= 0 && v <= 1, sides = new Set((g.enemies || []).map(m => m.side).filter(Boolean));

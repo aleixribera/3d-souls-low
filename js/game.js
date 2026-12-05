@@ -94,6 +94,7 @@ const Game = {
     bells.reset();   // (review, pass 391) a level started again: its bells hang quiet, bound to its new zones
     if (typeof groundHeat !== 'undefined') groundHeat.reset();   // (pass 437) the ground cool again
     wind.reset(this.kind === 'level' ? this.level : null);   // (review, pass 432) and its wind from its first calm
+    if (typeof lampLight !== 'undefined') lampLight.reset();   // (pass 447) its lamps from their first bearing (js/lamp-light.js)
     // Keep the old materials alive only until the replacement rigs are prepared: disposing them first evicts
     // their shared WebGL programs and makes retries compile the same shaders again. Nothing survives this load.
     const retired = this.clearActors(true);
@@ -319,6 +320,7 @@ const Game = {
     const alerting = this.kind === 'level' && this.level.alert;
     const unaware = alerting ? new Set(live.filter(e => e.in('unaware') || e.state === ES.DORMANT)) : null;
     p.update(dt, mv, live, this.lock);
+    if (typeof lampLight !== 'undefined' && lampLight.on(this)) lampLight.update(this, dt);   // (pass 447) its lamps turn: a reflection is solid only in their light (js/lamp-light.js)
     if (typeof drill !== 'undefined' && drill.on(this)) drill.update(this, dt, p);   // (pass 431) a zone's ranks keep their caller's time (js/drill.js)
     if (typeof stormMark !== 'undefined' && stormMark.on(this)) stormMark.update(this, dt, p);   // (pass 441) a fight under the storm: its mark and its bolt (js/storm-mark.js)
     if (typeof riot !== 'undefined' && riot.on(this)) riot.update(this, dt, p);   // (pass 387) a zone's riot: its sides fight each other first (js/riot.js)

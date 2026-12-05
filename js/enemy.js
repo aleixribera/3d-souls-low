@@ -1605,6 +1605,14 @@ class Enemy {
       return { died: true };
     }
     if (this.gildedFor > 0 && typeof gilt !== 'undefined') return gilt.shatter(this, strike, from);   // (pass 433) a gilded statue: any blow shatters it (js/gilt.js)
+    // (pass 447) a reflection out of every light (js/lamp-light.js): the blow rings off the glass, nothing lands (a
+    // counter cracks no guard, a stun takes nothing); it still turns to fight
+    if (this.def.glass && typeof lampLight !== 'undefined' && !lampLight.lit(this, typeof Game !== 'undefined' ? Game : null, from)) {
+      this.kx += kx * 0.1; this.kz += kz * 0.1; this.clang(); this.blockTime = 0;
+      if (this.in('unaware')) this.setState(ES.CHASE);
+      events.emit('glassGlance', { enemy: this, x: this.x, y: this.y, z: this.z });
+      return { died: false, blocked: true };
+    }
     if (strike.stun && !this.isBoss()) return this.stunned(strike, kx, kz);   // (pass 420) the stun: through any guard or armour
     const def = this.def;
     // A hit's `counter` (pass 55, the King's Blade): through its wind-up (from `from` of it) it stands behind its shield;

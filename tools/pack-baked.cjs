@@ -23,6 +23,7 @@ const FILES = {
   'hushfall-places': { sources: ['hf_hut'] },   // (pass 427) Hushfall's red-roofed huts (the style board), placed by harbour.pieces
   'hushfall-foes': { sources: ['hf_echo', 'hf_timekeeper', 'hf_dog', 'hf_carillon'] },   // (pass 395) Hushfall's own foes (tools/blender/hookrock_kit.py)
   'wreckthrone-foes': { sources: ['wt_deckhand', 'wt_topman', 'wt_elder', 'wt_surgeon'] },   // (pass 436) the Wreck Throne's own foes (tools/blender/hookrock_kit.py)
+  'starspire-foes': { sources: ['ss_glassling', 'ss_flicker', 'ss_sentinel', 'ss_lamplighter'] },   // (pass 447) Starspire's reflections (tools/blender/starspire_kit.py)
   'frostgate-foes': { sources: ['fg_marine', 'fg_drummer', 'fg_skater', 'fg_drummajor'] },   // (pass 431) Frostgate's own foes (tools/blender/frostgate_kit.py)
   'confettikey-foes': { sources: ['ck_reveller', 'ck_tumbler', 'ck_stilt', 'ck_giant'] },   // (pass 440) Confetti Key's own foes (tools/blender/confettikey_kit.py)
   'emberisle-foes': { sources: ['ei_walker', 'ei_sprite', 'ei_bearer', 'ei_keeper'] },   // (pass 437) Ember Isle's own foes (tools/blender/hookrock_kit.py)

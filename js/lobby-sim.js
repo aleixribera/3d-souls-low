@@ -92,6 +92,7 @@ globalThis.host = (() => {
     if (type === 'noise' && Game.kind === 'level') eventList.push({ type, x: d.x, y: d.y, z: d.z, r: d.r, kind: d.kind });
     if (type === 'bell' && Game.kind === 'level') eventList.push({ type, id: d.id, hum: d.hum, stage: d.stage, x: d.x, y: d.y, z: d.z });
     if (type === 'heat' && Game.kind === 'level') eventList.push({ type, stage: d.stage, x: d.x, y: d.y, z: d.z, r: d.r, no: d.no });   // (pass 437)
+    if (type === 'lamps' && Game.kind === 'level') eventList.push({ type, time: d.time });   // (pass 447) the lamps' clock (js/lamp-light.js)
     if (type === 'wind' && Game.kind === 'level') eventList.push({ type, phase: d.phase, dir: d.dir, time: d.time, length: d.length, at: d.at });   // (pass 432) each gust's phase (js/wind.js)
     if ((type === 'rally' || type === 'shoutBroken') && e?.netId)   // pass 327: Odo's shout landing on his crew, or broken
       eventList.push({ type, enemy: e.netId, crew: type === 'rally' ? d.crew.map(k => k.netId) : undefined });
@@ -289,6 +290,7 @@ globalThis.host = (() => {
     Game.zones = kind !== 'level' ? [] : (level.gated || []).map(g => ({ ...g, members: g.enemies || [{ enemy: g.enemy, spawn: g.spawn }],
       spawned: false, actors: [], gate: zoneGateOf(world.gates, g) }));
     Game.enemies = Game.makeEnemies(); bells.reset(); groundHeat.reset(); wind.reset(kind === 'level' ? level : null);
+    if (typeof lampLight !== 'undefined') lampLight.reset();   // (pass 447) the lamps from their first bearing (js/lamp-light.js)
     for (const z of Game.zones) Game.spawnZone(z);
     reached = kept ? kept.checkpoint : null;
     if (kept) {   // as storyRun.restore: the won zones open and empty, the party at the last checkpoint
@@ -727,6 +729,7 @@ globalThis.host = (() => {
   function levelStep() {
     const living = players.filter(p => p.alive());
     if (Game.level.bells) bells.step(Game.level, Game.enemies, [], CONFIG.step, Game.zones);   // (pass 391) the bells: foes downed here; each browser downs its own player (multiplayer.js)
+    if (typeof lampLight !== 'undefined' && lampLight.on(Game)) lampLight.update(Game, CONFIG.step, true);   // (pass 447) the lamps turn here, their clock told to every browser (js/lamp-light.js)
     if (typeof drill !== 'undefined' && drill.on(Game) && living.length) drill.update(Game, CONFIG.step, living);   // (pass 431) a zone's ranks keep their caller's time (js/drill.js)
     if (Game.level.gilt) gilt.step(Game.level, Game.enemies, [], CONFIG.step);   // (pass 433) the gilt: foes gild here; each browser gilds its own player (multiplayer.js)
     if (Game.level.noise) noise.step(Game.level, Game.enemies, players, CONFIG.step);   // (pass 388) a level's `noise`: what is heard wakes foes (js/game-level.js)

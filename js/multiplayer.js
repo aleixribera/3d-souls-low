@@ -1142,6 +1142,7 @@ const multiplayer = (() => {
       else if (d.type === 'noise') events.emit('noise', d);   // (pass 391) a Story level's noise ring, as alone
       else if (d.type === 'bell') bells.present(Game.level, d);   // (pass 391) its bells: a toll's wave downs this player here
       else if (d.type === 'heat') groundHeat.present(Game.level, d);   // (pass 437) the ground's vents and bursts: a burst burns this player here
+      else if (d.type === 'lamps' && typeof lampLight !== 'undefined') lampLight.present(d);   // (pass 447) the server's lamp clock
       else if (d.type === 'wind') wind.present(Game.level, d);   // (pass 432) a gust's phase: this browser pushes its own player (wind.mine)
       else if (d.type === 'finisher' && d.player === self) startFinisher(d.enemy, d.takedown === true);   // pass 100: the server granted this player's Finishing Blow
       else if (d.type === 'pressRefused' && d.player === self) Game.player.pressRefused(d.key);   // nothing came of the press: its charge back
@@ -1337,6 +1338,7 @@ const multiplayer = (() => {
     }
     if (session.story && Game.level && Game.level.bells) bells.waves(dt, [Game.player]);   // (pass 391) a toll's wave on this browser's own player
     if (session.story && Game.level && Game.level.heat) groundHeat.burn(dt, Game.player);   // (pass 437) the burning ground under this browser's own player
+    if (session.story && typeof lampLight !== 'undefined' && lampLight.on(Game)) lampLight.update(Game, dt);   // (pass 447) the lamps turn here between the server's clocks
     if (session.story && Game.level && Game.level.wind) wind.mine(dt, Game.player);   // (pass 432) the gusts on this browser's own player
     if (session.story && Game.level && Game.level.gilt) { gilt.struck(Game.level, Game.enemies, [Game.player]); gilt.players(Game.level, [Game.player], Game.enemies, dt); }   // (pass 433) the gilt on this browser's own player
     projectiles.update(Game, dt);
