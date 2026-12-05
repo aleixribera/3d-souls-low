@@ -1,0 +1,7 @@
+ok: guststrait has the door gs-door to "wreckthrone"
+at the load: scene false, test clock true; scenes played wt-opening
+ok: walking into the door loads wreckthrone in the Story (level wreckthrone, story true)
+ok: a real run, not a draft: the Story's save is at wreckthrone
+save: "wreckthrone"; opening scene: false
+ok: the next island's opening scene plays (wt-opening: at the load false, now false)
+ok: console clean (0)
