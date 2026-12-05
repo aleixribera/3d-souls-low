@@ -1,354 +1,345 @@
-# Oswin, the Carnival King (STORY.md villain 10, the Confetti Key; pass 296): a deposed king who crowned himself again on
-# the island that throws the biggest carnival on the sea. Built as a parade giant gone wrong, at an Elden Ring boss's
-# weight (Aleix, 2026-12-04: "make them scary like the old elden ring bosses"): a porcelain carnival mask with a fixed
-# painted grin where his face should be, a crooked tin-gold crown too tall for him, a great pleated ruff, puffed and
-# slashed magenta sleeves, a paunch in a quilted doublet, white mime's gloves, striped hose, curled shoes, and a royal
-# mantle of magenta velvet with an ermine collar and gold tassels. His sceptre is a firework: a gold staff wound in red,
-# topped by a crowned cage holding a bundle of rockets, their fuses lit.
-# One rigid mesh per game bone (js/rig.js skeleton at scale 1, MODEL_DEFS.oswinFirstCrown), named oswin:<bone>__<slot>[.n].
-# The game scales him 2.2x (bulk 1.3), about 4.7 m. Rest pose: upright, arms hanging. Game axes (x = his left, y up,
-# z forward), through G(). Bones at rest: spin (0, .95, 0), chest (0, 1.0, 0), neck (0, 1.62, 0), head (0, 1.69, 0); arms
-# at x +-.42, y 1.55, elbows y 1.25, wrists .95; hips x +-.15, y .90, knees .45. The sceptre is baked on the `weapon` bone
-# (origin the right wrist, its staff along +z through the fist). Model bones: loinF (0, .93, .2), loinB (0, .93, -.2), and
-# the mantle's chain capeA (0, 1.58, -.28), capeB (0, 1.14, -.32), capeC (0, .70, -.35).
-# Boss budget: about 15,000.
-import sys, math, random
-sys.path.insert(0, r"C:/Users/Aleix/Documents/CLAUDE/3d-souls-low/tools/blender")
-import importlib, snow_lib, figure_lib; importlib.reload(snow_lib); importlib.reload(figure_lib)
-from snow_lib import G, blob
-from figure_lib import *
-import bpy, bmesh
+# Oswin, the Carnival King (STORY.md 10, Confetti Key; docs/bosses/oswin.md). Pass 448 (S4b): rebuilt on the shared
+# figure kit (docs/bosses/figure-method.md, tools/blender/figure_kit.py) as the parade king of his island: the drum major
+# at the head of the parade that never ends. A bandmaster's crimson tunic with gold frogging and a white crossbelt over a
+# king's paunch, gold fringed epaulettes, puffed and slashed magenta sleeves, white gloves closed round the Firework
+# Sceptre (a drum major's mace whose head is a crowned cage of rockets, fuses lit), a great pleated ruff, a magenta
+# mantle to the floor with an ermine collar, white breeches and tall black boots. His face: a porcelain half mask with
+# crimson diamonds through the eyes and a long nose, and under it his own face, a jaw, a laughing open mouth and a curled
+# moustache ("Long live the king!"); a crooked crown too tall for him on a dark mane.
+# One rigid piece per bone of js/rig.js's skeleton at scale 1 (MODEL_DEFS.oswinFirstCrown), named oswin:<bone>__<slot>;
+# the mantle on the cape chain capeA (0, 1.58, -.28), capeB (0, 1.14, -.32), capeC (0, .70, -.35).
+# Rest pose: upright, arms hanging. Bones at rest: spin (0, .95, 0), chest (0, 1.0, 0), neck (0, 1.62, 0), head (0, 1.69, 0);
+# shoulders x +-SX, y 1.55, elbows y 1.25, wrists .95; hips x +-.15, y .9, knees y .45.
+# The sceptre (the weapon bone): its staff through the right fist along +z (forward), the rocket head ahead.
+#   blender -b --factory-startup -P tools/blender/run_asset.py -- oswin --export; node tools/pack-baked.cjs oswin
+import math, importlib
+import bpy
+import numpy as np
+import toon, toon_rig, toon_props, sdf_blender, figure_kit as FK
+for m in (sdf_blender, toon_props, toon, toon_rig, FK): importlib.reload(m)
+from sdf_sculpt import Grid, Field, v3, nrm, sphere, ellipsoid, ell_along, cone, chain, rbox, ellipse_loft, Prim, frame, fold_profile
+from toon import Body, lerp, smooth_rows
+from toon_rig import P, cut, decimate
+import toon_props as TP
+import sdf_blender as SB
 from mathutils import Vector
+surface = FK.surface
 
-begin({'mask': (0.92, 0.9, 0.86), 'paint': (0.75, 0.05, 0.12), 'dark': (0.07, 0.04, 0.07), 'ribbon': (0.22, 0.07, 0.3),
-       'gold': (0.85, 0.65, 0.2), 'robe': (0.8, 0.08, 0.42), 'doublet': (0.17, 0.07, 0.22), 'ruff': (0.9, 0.87, 0.8),
-       'glove': (0.88, 0.86, 0.82), 'rocket': (0.85, 0.1, 0.1), 'spark': (1.0, 0.8, 0.3), 'grin': (1.0, 0.6, 0.15), 'burn': (1.0, 0.3, 0.7)}, prefix='oswin:')
+SB.OPEN[0] = 0
+COL = {'skin': (0.85, 0.6, 0.5), 'mask': (0.95, 0.93, 0.88), 'paint': (0.75, 0.05, 0.12), 'eye': (1.0, 0.8, 0.3), 'dark': (0.03, 0.02, 0.03),
+       'hair': (0.16, 0.08, 0.14), 'gold': (1.0, 0.72, 0.15), 'spark': (1.0, 0.85, 0.4), 'coat': (0.62, 0.05, 0.1), 'puff': (0.8, 0.06, 0.45),
+       'belt': (0.95, 0.93, 0.88), 'ruff': (0.95, 0.93, 0.88), 'robe': (0.75, 0.05, 0.42), 'ermine': (0.97, 0.96, 0.93), 'glove': (0.95, 0.94, 0.9),
+       'breeches': (0.9, 0.86, 0.76), 'boots': (0.03, 0.025, 0.03), 'rocket': (0.85, 0.1, 0.1), 'ribbon': (0.25, 0.1, 0.5), 'burn': (1.0, 0.3, 0.7)}
+R = FK.FigureRig('oswin:', COL)
+SX, EL, FY = 0.4, 1.25, 0.93
+h = 2.0
+B = Body(dict(h=h, head=0.07, neck=0.036, hy=0.0, legs=0.46, shz=0.795, sw=0.195, chest=0.15, waist=0.085, hips=0.09, depth=0.78,
+              hand=1.5, limb=0.95, fore=1.0, leg_r=0.86, belly=0.0,
+              arms={'r': dict(el=P(-SX, EL, 0.0), fist=P(-SX, FY, 0.0), a=(0, -1, 0)), 'l': dict(el=P(SX, EL, 0.0), fist=P(SX, FY, 0.0), a=(0, -1, 0))},
+              stance=0.08, feet={'r': P(-0.15, 0.06, 0.0), 'l': P(0.15, 0.06, 0.0)}), roles=('skin', 'eye', 'dark'), extra=(0.3, 0.3, 0, 0.3, 0.45, 0.35))
+def F(name): return B.field(name)
+def hit(obs, origin, direction):
+    """Where a ray from `origin` (Blender space) first meets any of the objects, or None."""
+    best = None
+    for o in obs:
+        if o is None: continue
+        ok, loc, nor, _ = o.ray_cast(Vector(origin), Vector(direction))
+        if ok and (best is None or (loc - Vector(origin)).length < (best[0] - Vector(origin)).length): best = (loc, nor)
+    return best
+def small(name, lo, hi, vox=0.004):
+    """A field on its own small grid (game-space box lo..hi), so a prop never costs a whole-body grid."""
+    a, b = P(*lo), P(*hi)
+    return Field(Grid(np.minimum(a, b), np.maximum(a, b), vox), name)
+def Wv(p): return tuple(float(x) for x in p)
 
-SX, EL, WR = .42, 1.25, .95
+# ---- the head: his own face under a porcelain half mask -----------------------------------------------------------------
+# The judges' faces (figure-method.md): a few strong planes that survive the cel bands (brow, nose, jaw) and one dark
+# mouth. The mask takes the brow, the eyes and a long nose; below it his own cheeks, a heavy jaw, a jutting chin with a
+# tuft of beard, an open laughing mouth with a row of teeth, and a curled white moustache.
+u = B.rh; hz = B.hz; hy = B.hy
+def H(x, y, z): return v3((x * u, y * u + hy, hz + z * u))
+hd = small('head', (-0.36, hz - 0.36, -0.36), (0.36, hz + 0.6, 0.36), 0.0032)
+sk = Field(hd.g, 'skin'); mk = Field(hd.g, 'mask'); ey = Field(hd.g, 'eye'); dk = Field(hd.g, 'dark'); pt = Field(hd.g, 'paint'); hr = Field(hd.g, 'hair')
+sk.add(ellipsoid(H(0, 0.02, 0.12), (0.86 * u, 0.92 * u, 0.98 * u)), 0.0)                       # the skull
+sk.add(ellipsoid(H(0, -0.28, -0.45), (0.74 * u, 0.7 * u, 0.66 * u)), 0.3 * u)                   # cheeks and jaw, broad
+sk.add(rbox(H(0, -0.5, -0.86), (0.42 * u, 0.3 * u, 0.24 * u), frame((0, -1, 0.3)), rad=0.18 * u), 0.22 * u)   # a heavy square chin, jutting
+for sx in (-1, 1):
+    sk.add(chain([H(sx * 0.7, -0.05, -0.3), H(sx * 0.55, -0.35, -0.8), H(sx * 0.2, -0.6, -1.0)], [0.16 * u, 0.15 * u, 0.13 * u]), 0.18 * u)   # the jaw's line, cheek to chin
+    sk.add(ellipsoid(H(sx * 0.88, 0.05, -0.05), (0.1 * u, 0.15 * u, 0.24 * u)), 0.06 * u)       # an ear
+    sk.add(ellipsoid(H(sx * 0.44, -0.72, -0.42), (0.2 * u, 0.13 * u, 0.15 * u)), 0.12 * u)     # a round cheek, pushed up by the grin
+# the mouth: open in a laugh, a D flat on top and round below, a row of teeth along its top
+mo = Field(hd.g, 'mouth'); mc = H(0, -0.9, -0.6)
+mo.add(ellipsoid(mc, (0.36 * u, 0.4 * u, 0.2 * u))); mo.clip(Prim(lambda x, y, z: z - mc[2], v3((-9, -9, -9)), v3((9, 9, 9))), 0.02 * u)
+sk.merge(mo, 0.03 * u, op='sub')
+dk.add(ellipsoid(mc + v3((0, 0.06 * u, -0.02 * u)), (0.33 * u, 0.2 * u, 0.17 * u)), 0.0)
+dk.clip(Prim(lambda x, y, z: z - (mc[2] - 0.005 * u), v3((-9, -9, -9)), v3((9, 9, 9))), 0.01 * u)
+# a curled moustache over the grin and a tuft on the chin (its own field: the mane's clip keeps the face clear)
+ms = Field(hd.g, 'moustache')
+for sx in (-1, 1):
+    ms.add(chain([H(sx * 0.03, -1.08, -0.38), H(sx * 0.32, -1.04, -0.44), H(sx * 0.6, -0.92, -0.38), H(sx * 0.76, -0.76, -0.18), H(sx * 0.7, -0.74, -0.02)],
+                 [0.1 * u, 0.12 * u, 0.1 * u, 0.06 * u, 0.035 * u], 0.02 * u), 0.02 * u)
+ms.add(chain([H(0, -0.8, -1.0), H(0, -0.88, -1.28), H(0, -0.8, -1.52)], [0.13 * u, 0.1 * u, 0.03 * u], 0.03 * u), 0.03 * u)   # the chin tuft, pointed
+# a dark mane behind and over the ears, under the crown
+hr.add(ellipsoid(H(0, 0.24, 0.3), (0.95 * u, 0.85 * u, 0.85 * u)), 0.1 * u)
+for k in range(7):
+    a = -1.3 + 2.6 * k / 6; sx = math.sin(a); cy = math.cos(a)
+    hr.add(chain([H(sx * 0.85, 0.35 * cy + 0.1, 0.4), H(sx * 1.12, 0.55 * cy + 0.25, -0.15), H(sx * 1.05, 0.6 * cy + 0.35, -0.65)],
+                 [0.24 * u, 0.18 * u, 0.06 * u], 0.05 * u), 0.08 * u)   # locks falling to the collar
+hr.clip(Prim(lambda x, y, z: (-0.55 * u + hy) - y, v3((-9, -9, -9)), v3((9, 9, 9))), 0.03 * u)
+hr.merge(ms, 0.0)
+# the half mask: brow to the nose's tip, cheekbones, over the upper face; deep eye holes with lit pupils
+mk.add(ellipsoid(H(0, -0.16, 0.32), (0.92 * u, 0.86 * u, 0.62 * u)), 0.0)
+mk.add(rbox(H(0, -0.8, 0.42), (0.7 * u, 0.12 * u, 0.12 * u), frame((0, -1, 0.15)), rad=0.08 * u), 0.1 * u)    # a high arched brow ridge
+for sx in (-1, 1):
+    mk.add(ellipsoid(H(sx * 0.5, -0.68, -0.02), (0.3 * u, 0.16 * u, 0.15 * u)), 0.1 * u)       # cheekbones
+    mk.add(rbox(H(sx * 0.42, -0.82, 0.55), (0.22 * u, 0.05 * u, 0.05 * u), frame((0, -1, 0), (math.cos(0.35 * sx), 0, math.sin(0.35 * sx))), rad=0.04 * u), 0.05 * u)   # brows arched in fixed surprise
+mk.add(chain([H(0, -0.92, 0.3), H(0, -1.12, -0.05), H(0, -1.34, -0.3)], [0.12 * u, 0.12 * u, 0.06 * u]), 0.05 * u)   # a long nose, pointed down at you
+mk.clip(Prim(lambda x, y, z: np.maximum(H(0, 0, -0.22)[2] + 0.12 * (x / u) ** 2 * u - z, y - (0.25 * u + hy)), v3((-9, -9, -9)), v3((9, 9, 9))), 0.03 * u)   # the mask's lower edge, curved up at the sides; open behind
+mk.add(chain([H(0, -0.92, 0.3), H(0, -1.12, -0.05), H(0, -1.34, -0.3)], [0.12 * u, 0.12 * u, 0.06 * u]), 0.05 * u)   # (the nose runs below the edge)
+for sx in (-1, 1):
+    c = H(sx * 0.36, -0.82, 0.18)
+    mk.sub(ellipsoid(c, (0.2 * u, 0.25 * u, 0.13 * u), frame((0, -1, 0), (math.cos(0.25 * sx), 0, math.sin(0.25 * sx)))), 0.03 * u)   # the eye holes, slanted
+    dk.add(ellipsoid(c + v3((0, 0.06 * u, 0)), (0.2 * u, 0.1 * u, 0.13 * u), frame((0, -1, 0), (math.cos(0.25 * sx), 0, math.sin(0.25 * sx)))), 0.0)
+    ey.add(sphere(c + v3((0, -0.02 * u, -0.01 * u)), 0.065 * u), 0.0)                             # a small gold light in each
+    # crimson diamonds through the eyes, on the mask's face
+    def dia(x, y, z, cx=c[0], cz=c[2], sx=sx):
+        return np.maximum((np.abs(x - cx) / (0.3 * u) + np.abs(z - cz) / (0.62 * u)) - 1.0, np.abs(y - (c[1] + 0.02 * u)) - 0.16 * u)
+    pd = Field(hd.g, 'dia'); pd.add(Prim(dia, c - 0.9 * u, c + 0.9 * u)); pd.a = np.maximum(pd.a, -(mk.a + np.float32(0.012 * u))).astype(np.float32)
+    pd.a = np.maximum(pd.a, mk.a - np.float32(0.01 * u)).astype(np.float32)
+    pt.merge(pd, 0.0)
+sk.merge(mk, 0.0, op='sub')   # no skin through the mask
+mk.add(rbox(mc + v3((0, 0.0, -0.045 * u)), (0.27 * u, 0.05 * u, 0.05 * u), rad=0.03 * u), 0.0)   # the teeth, a white row along the mouth's top
+R.put('head', 'skin', surface(sk, 900, 4, 2))
+R.put('head', 'mask', surface(mk, 700, 4, 2))
+R.put('head', 'paint', surface(pt, 220, 2, 1))
+R.put('head', 'eye', surface(ey, 60, 1, 1))
+R.put('head', 'dark', surface(dk, 200, 2, 1))
+R.put('head', 'hair', surface(hr, 700, 3, 1))
+# the crown, crooked and too tall: a tin-gold band, nine uneven tines, paste jewels; tipped to his left
+cr = small('crown', (-0.3, hz + 0.3 * u, -0.3), (0.3, hz + 1.0, 0.3), 0.0035)
+CC = H(0, 0.1, 0.78); tilt = frame(nrm((0.18, 0.05, 1.0)))
+def band_f(x, y, z):
+    lx, ly, lz = [((x - CC[0]) * tilt[0, i] + (y - CC[1]) * tilt[1, i] + (z - CC[2]) * tilt[2, i]) for i in range(3)]
+    r = np.sqrt(lx * lx + ly * ly)
+    return np.maximum(np.abs(r - 0.8 * u) - 0.05 * u, np.abs(lz - 0.12 * u) - 0.2 * u)
+cr.add(Prim(band_f, CC - 1.2 * u, CC + 1.2 * u))
+up_ = tilt[:, 2]
+for k in range(9):
+    a = math.tau * k / 9 + 0.2; ln = (0.9 + 0.7 * ((k * 5) % 9) / 8) * u
+    base = CC + tilt @ v3((0.8 * u * math.sin(a), -0.8 * u * math.cos(a), 0.3 * u)); out = tilt @ v3((math.sin(a), -math.cos(a), 0))
+    cr.add(cone(base, base + up_ * ln + out * 0.18 * ln, 0.17 * u, 0.02 * u), 0.04 * u)
+R.put('head', 'gold', surface(cr, 900, 3, 1))
+jw = Field(cr.g, 'jewels')
+for k in range(9):   # a paste jewel at each tine's foot
+    a = math.tau * k / 9 + 0.2; p = CC + tilt @ v3((0.86 * u * math.sin(a), -0.86 * u * math.cos(a), 0.12 * u))
+    jw.add(ellipsoid(p, (0.028, 0.028, 0.028)), 0.0)
+R.put('head', 'spark', surface(jw, 120, 1, 1))
+neck = F('neck'); neck.add(cone(P(0, 1.5, -0.005), P(0, 1.74, 0.01), 0.1, 0.085), 0.0)
+R.put('neck', 'skin', surface(neck, 100))
 
-def arcpts(c, r, a0, a1, n):
-    return [(c[0] + math.sin(a0 + (a1 - a0) * k / n) * r[0], c[1], c[2] + math.cos(a0 + (a1 - a0) * k / n) * r[1]) for k in range(n + 1)]
+# ---- the ruff: a great pleated millstone round his neck -----------------------------------------------------------------
+rf = small('ruff', (-0.42, 1.48, -0.42), (0.42, 1.78, 0.42), 0.004)
+RZ0 = B.sh_z + 0.055; RN = 34
+def ruff_f(x, y, z):
+    r = np.sqrt(x * x + (y - 0.01) ** 2); an = np.arctan2(x, -y)
+    pl = np.abs(np.cos(an * RN / 2))
+    rout = 0.235 + 0.022 * pl; th = 0.028 + 0.024 * pl * np.clip((r - 0.08) / 0.13, 0, 1)
+    return np.maximum(np.maximum(np.abs(z - RZ0 - 0.01 * (r - 0.08) / 0.13) - th, r - rout), 0.075 - r)
+rf.add(Prim(ruff_f, v3((-0.4, -0.4, RZ0 - 0.1)), v3((0.4, 0.4, RZ0 + 0.1))))
+R.put('chest', 'ruff', surface(rf, 1000, 2, 1))
 
-def line(bm, pts, r=.004, sides=4):
-    tube(bm, pts, [r] * len(pts), sides)
-
-# ==== HEAD: the mask, the mane of ribbons, the crooked crown =============================================================
-# The mask's face: a long ellipsoid (centre HC, radii HR) with a jutting chin; features sit on its surface (face_z).
-HC, HR = (0, 1.875, .0), (.106, .138, .114)
-def face_z(x, y, out=.0):
-    u = 1 - (x / HR[0]) ** 2 - ((y - HC[1]) / HR[1]) ** 2
-    return HC[2] + HR[2] * math.sqrt(max(u, .02)) + out
-def mask(bm):
-    blob(bm, HC, 1.0, (HR[0], HR[1], HR[2]), 3)
-    blob(bm, (0, 1.765, .035), .062, (1.0, .95, 1.05), 3)            # the long chin, jutting
-    blob(bm, (0, 1.83, .1), .018, (.75, 2.4, 1.6), 2)                # the nose, long and pointed down
-    blob(bm, (0, 1.80, .122), .012, (.8, 1.2, 1.3), 1)               # its hooked tip
-    for s in (-1, 1):
-        blob(bm, (s * .06, 1.815, .07), .03, (1.0, .7, .7), 2)       # the cheeks, high and round
-        blob(bm, (s * .045, 1.905, .085), .028, (1.2, .45, .6), 2)   # the brow, arched in a fixed surprise
-    tube(bm, [(0, 1.76, -.03), (0, 1.66, -.02), (0, 1.58, -.01)], [.06, .062, .07], 10)   # the neck
-soft('head__mask', mask, 1150, voxel=.005)
-def grin_y(x): return 1.778 + .5 * x * x + .02 * (abs(x) / .075) ** 4
-def paint(bm):   # the painted face: crimson lips round the grin, diamonds through the eyes, rouge, one tear down the left
-    n = 16; pts_up, pts_dn = [], []
-    for k in range(n + 1):
-        x = -.078 + .156 * k / n; y = grin_y(x)
-        pts_up.append((x, y + .011 - .006 * (abs(x) / .078) ** 2, face_z(x, y, .006)))
-        pts_dn.append((x, y - .013 + .008 * (abs(x) / .078) ** 2, face_z(x, y - .012, .006)))
-    tube(bm, pts_up, [.0045] * len(pts_up), 5); tube(bm, pts_dn, [.006] * len(pts_dn), 5)
-    for s in (-1, 1):
-        ex = s * .04
-        blob(bm, (ex, 1.868, face_z(ex, 1.868, -.004)), 1.0, (.016, .05, .01), 1)          # the diamond through the eye
-        blob(bm, (s * .066, 1.805, face_z(s * .066, 1.805, -.002)), 1.0, (.019, .016, .012), 1)   # rouge
-    line(bm, [(.044, 1.84, face_z(.044, 1.84, .003)), (.048, 1.8, face_z(.048, 1.8, .004)), (.05, 1.77, face_z(.05, 1.77, .004))], .0035)
-hard('head__paint', paint)
-def dark(bm):    # the black: the grin cut deep, the eyes' hollows, the crack across the mask, his shaved brow lines
-    n = 18; pts = []
-    for k in range(n + 1):
-        x = -.072 + .144 * k / n; y = grin_y(x) - .001
-        pts.append((x, y, face_z(x, y, .0)))
-    for s in (-1, 1):
-        ex = s * .04
-        blob(bm, (ex, 1.866, face_z(ex, 1.866, -.006)), 1.0, (.024, .011, .012), 2)        # almond eye holes
-        line(bm, [(s * .02, 1.905, face_z(.02, 1.905, .008)), (s * .05, 1.918, face_z(.05, 1.918, .006)), (s * .075, 1.905, face_z(.075, 1.905, .002))], .0035)
-    line(bm, [(-.09, 1.96, face_z(.09, 1.96, .0)), (-.06, 1.93, face_z(.06, 1.93, .002)), (-.064, 1.9, face_z(.064, 1.9, .002)),
-              (-.03, 1.86, face_z(.03, 1.86, .002)), (-.034, 1.83, face_z(.034, 1.83, .002))], .0028)   # the crack
-hard('head__dark', dark)
-def grin(bm):    # the grin cut deep through the mask, lit from inside like a lantern: it reads from across the arena
-    n = 18; pts = []
-    for k in range(n + 1):
-        x = -.072 + .144 * k / n; y = grin_y(x) - .001
-        pts.append((x, y, face_z(x, y, .0)))
-    tube(bm, pts, [.004] + [.0095 - .0045 * (abs(-.072 + .144 * k / n) / .072) ** 2 for k in range(1, n)] + [.004], 6)
-hard('head__grin', grin)
-def teeth(bm):   # the grin's teeth, small square pegs, painted white on the black
-    for k in range(11):
-        x = -.05 + .1 * k / 10; y = grin_y(x) - .001
-        blob(bm, (x, y, face_z(x, y, .006)), 1.0, (.0045, .006, .004), 1)
-hard('head__ruff', teeth)
-def mane(bm):    # a mane of ribbons from under the crown down his back, dark violet
-    for k in range(13):
-        a = (k - 6) / 6 * 1.9; x = math.sin(a) * .1; z = -.02 + math.cos(a) * .08
-        ln = .3 + .12 * ((k * 5) % 3) / 2
-        p0 = (x, 1.95, z - .02); p1 = (x * 1.35, 1.82, z - .08); p2 = (x * 1.6, 1.95 - ln, z - .14)
-        tube(bm, [p0, p1, p2], [.022, .02, .012], 5)
-    shell(bm, (0, 1.89, -.02), .108, .12, .112, -.1, 1.3, 1.9, math.tau - 1.9, nu=12, nv=6)
-soft('head__ribbon', mane, 560, voxel=.0055)
-TILT = .17   # the crown sits crooked, down on his right
-def tilt(p):
-    x, y, z = p; c, s = math.cos(TILT), math.sin(TILT); y0 = 1.99
-    return (x * c + (y - y0) * s, y0 - x * s + (y - y0) * c, z)
-def crown(bm):   # tin and old gold, too tall for him: a band, nine uneven tines, each tipped with a bead
-    rows = [(1.97, -.01, .116, .124), (2.045, -.01, .124, .132)]
-    rings = [[bm.verts.new(G(*tilt((math.sin(k / 28 * math.tau) * rx, y, cz + math.cos(k / 28 * math.tau) * rz)))) for k in range(28)] for (y, cz, rx, rz) in rows]
-    for k in range(28):
-        j = (k + 1) % 28; bm.faces.new((rings[0][k], rings[0][j], rings[1][j], rings[1][k]))
-    loft_pts = [[tilt((math.sin(k / 24 * math.tau) * (.12 + .004 * t), 1.975 + .07 * t, -.01 + math.cos(k / 24 * math.tau) * (.127 + .004 * t))) for k in range(25)] for t in (0, 1)]
-    for t in range(2): tube(bm, loft_pts[t], [.009] * 25, 5)
-    H = (.2, .13, .27, .16, .34, .15, .24, .12, .19)
-    for k in range(9):
-        a = (k - 4) / 4 * 2.6; h = H[k]; bend = .03 * ((k % 3) - 1)
-        cx, cz = math.sin(a) * .125, -.01 + math.cos(a) * .132
-        ox, oz = math.sin(a) * .05, math.cos(a) * .05
-        pts = [tilt((cx, 2.03, cz)), tilt((cx + ox * .5 + bend, 2.04 + h * .55, cz + oz * .5)), tilt((cx + ox + bend * 2, 2.04 + h, cz + oz))]
-        tube(bm, pts, [.02, .012, .003], 5)
-        blob(bm, tilt((cx + ox + bend * 2, 2.04 + h + .01, cz + oz)), .014, (1, 1, 1), 1)
-hard('head__gold', crown)
-def jewels(bm):  # paste jewels in the band that glow like lit fuses
-    for k in range(5):
-        a = (k - 2) / 2 * 1.5
-        blob(bm, tilt((math.sin(a) * .132, 2.005, -.01 + math.cos(a) * .14)), .016 if k != 2 else .024, (1, 1.2, .55), 1)
-hard('head__spark', jewels)
-
-# ==== CHEST: a paunch in a quilted doublet, gold buttons and a sash; the ruff; the ermine collar ==========================
-TORSO = [(1.62, -.01, .09, .08), (1.58, -.01, .21, .14), (1.5, 0, .3, .19), (1.38, .02, .3, .22), (1.24, .04, .29, .24),
-         (1.1, .03, .26, .22), (1.0, .01, .24, .19)]
-def lerp_rows(rows, y):
-    if y >= rows[0][0]: return rows[0][1:]
-    for r0, r1 in zip(rows, rows[1:]):
-        if r1[0] <= y <= r0[0]:
-            f = (y - r0[0]) / (r1[0] - r0[0]); return tuple(a + (b - a) * f for a, b in zip(r0[1:], r1[1:]))
-    return rows[-1][1:]
-def body_at(a, y, out=0.0):
-    cz, rx, rz = lerp_rows(TORSO, y); return (math.sin(a) * (rx + out), y, cz + math.cos(a) * (rz + out))
-hard('chest__doublet', lambda bm: loft(bm, [(y, 0, cz, rx, rz) for y, cz, rx, rz in TORSO], 28, cap=False,
-     push=lambda a, yy: .035 * max(0, math.cos(a * 7)) * max(0, math.sin((yy - 1.0) * 30)) ** 2 * .5))
-def chest_gold(bm):   # buttons down the paunch, a sash from his left shoulder to his right hip, a sun-medallion grinning
-    for k in range(5):
-        y = 1.48 - k * .09; p = body_at(0, y, .012); blob(bm, p, .016, (1, 1, .6), 1)
+# ---- the tunic: a bandmaster's crimson coat over a king's paunch ---------------------------------------------------------
+coat = F('coat'); pad = 0.011 * h
+BELT = 0.98; HEM = 0.8
+FK.torso(B, coat, pad, chest=1.0, waist=1.0, lats=1.2, bottom=BELT - 0.1)
+coat.add(ellipsoid(P(0, 1.06, 0.07), (0.15, 0.13, 0.12)), 0.1)   # a king's belly, low and round                                     # the paunch, round and proud
+rh_, dp_ = B.P['hips'] * h, B.P['depth']
+sk2 = F('tails')
+srows = [(HEM - 0.04, rh_ * 2.05, rh_ * dp_ * 2.2, 0.0), ((HEM + BELT) / 2, rh_ * 1.55, rh_ * dp_ * 1.7, -0.01), (BELT + 0.06, rh_ * 1.35 + pad, rh_ * dp_ * 1.5 + pad, -0.02)]
+sk2.add(ellipse_loft(smooth_rows(srows), (P(-1.0, HEM - 0.1, 1.0), P(1.0, BELT + 0.08, -1.0))))
+FK.drape(sk2, BELT - 0.02, HEM, n=7, depth=0.07, seed=0.4, lip=0.01)
+FK.hem(sk2, HEM, n=7, amp=0.06, seed=0.4)
+coat.merge(sk2, 0.05)
+def tails_open(x, y, z):   # the tunic's skirts part in front below the belt, wider to the hem
+    w = 0.03 + 0.12 * np.clip((BELT - z) / (BELT - HEM), 0, 1) ** 0.8
+    return np.maximum(np.abs(x) - w, np.maximum(y + 0.02, z - BELT + 0.02))
+coat.sub(Prim(tails_open, P(-0.4, HEM - 0.12, 0.7), P(0.4, BELT + 0.02, -0.05)), 0.014)
+ob = surface(coat, 2400, 3, 1)
+up, down = cut(ob, P(0, BELT, 0), (0, 0, 1))
+R.put('chest', 'coat', up); R.put('spin', 'coat', down)
+# the breeches' seat between the tails
+pan = F('panel'); FK.torso(B, pan, 0.008 * h, top=BELT + 0.02, bottom=B.hip - 0.1)
+R.put('spin', 'breeches', surface(pan, 260, 3, 1))
+# a gold sash at the belt, a white crossbelt from his left shoulder to his right hip, gold frogging across the chest
+sa = F('sash'); FK.torso(B, sa, pad + 0.022 * h, waist=1.0, top=BELT + 0.05, bottom=BELT - 0.03)
+sa.add(ellipsoid(P(0, 1.06, 0.07), (0.15 + 0.03, 0.13 + 0.02, 0.12 + 0.03)), 0.1); sa.clip(Prim(lambda x, y, z: np.abs(z - (BELT + 0.01)) - 0.045, v3((-9, -9, -9)), v3((9, 9, 9))), 0.01)
+R.put('spin', 'gold', surface(sa, 320, 3, 1))
+cb = F('crossbelt'); FK.torso(B, cb, pad + 0.018 * h, waist=1.0, lats=1.2); cb.add(ellipsoid(P(0, 1.06, 0.07), (0.18, 0.16, 0.15)), 0.1)
+nb = nrm(v3((1.0, 0, -1.15)))   # the belt's plane: from his left shoulder (x>0, high) to his right hip (x<0, low), a drum major's baldric
+cb.clip(Prim(lambda x, y, z: np.abs((x - 0.0) * nb[0] + (z - 1.26) * nb[2]) - 0.045, v3((-9, -9, -9)), v3((9, 9, 9))), 0.006)
+cb.clip(Prim(lambda x, y, z: z - 1.62, v3((-9, -9, -9)), v3((9, 9, 9))), 0.01)
+R.put('chest', 'belt', surface(cb, 420, 2, 1))
+obs_ = R.parts[('chest', 'coat')]
+for k_, zz in enumerate((1.18, 1.26, 1.34, 1.42)):   # frogging: a gold cord across the chest, a button at each end
     pts = []
-    for k in range(9):
-        f = k / 8; y = 1.55 - .5 * f; a = .9 - 1.8 * f + .25 * math.sin(f * math.pi)
-        pts.append(body_at(a, y, .02))
-    tube(bm, pts, [.03] * len(pts), 6)
-    for y in (1.02,):
-        p = [body_at(k / 18 * math.tau, y, .012) for k in range(19)]; tube(bm, p, [.016] * len(p), 5)
-    c = body_at(-.55, 1.38, .03)
-    tube(bm, [(c[0], c[1], c[2] - .02), (c[0], c[1], c[2] + .014)], [.05, .046], 16)
-    for k in range(10):
-        a = k / 10 * math.tau
-        tube(bm, [(c[0] + math.sin(a) * .045, c[1] + math.cos(a) * .045, c[2] + .008), (c[0] + math.sin(a) * .075, c[1] + math.cos(a) * .075, c[2])], [.01, .002], 4)
-hard('chest__gold', chest_gold)
-def ruff(bm):    # a great pleated millstone ruff
-    rows = [(1.71, 0, 0, .085, .085), (1.735, 0, .0, .2, .19), (1.72, 0, 0, .29, .27), (1.69, 0, 0, .32, .3), (1.645, 0, 0, .3, .28), (1.615, 0, 0, .2, .19), (1.61, 0, 0, .085, .085)]
-    loft(bm, rows, 56, cap=False, push=lambda a, yy: (.14 if yy < 1.725 and yy > 1.62 else .05) * math.cos(a * 28))
-hard('chest__ruff', ruff, smooth=False)
-def ermine(bm):  # the mantle's collar of ermine over his shoulders, white, behind the ruff
-    loft(bm, [(1.62, 0, -.04, .3, .23), (1.55, 0, -.05, .4, .27), (1.46, 0, -.06, .41, .28)], 26, cap=False, a0=1.15, a1=math.tau - 1.15)
-hard('chest__ruff.1', ermine, thick=.03, outward=(0, 1.3, .05))
-def ermine_spots(bm):
-    r = random.Random(4)
-    for k in range(9):
-        a = 1.3 + (math.tau - 2.6) * k / 8; y = 1.5 + .06 * (k % 2)
-        cz, rx, rz = 0 - .05, .4, .275
-        p = (math.sin(a) * (rx + .012), y, cz + math.cos(a) * (rz + .012))
-        blob(bm, p, .013, (1, 2.2, 1), 1)
-hard('chest__dark', ermine_spots)
-MANTLE_TOP = [(1.6, -.08, .34, .22), (1.5, -.09, .4, .26), (1.36, -.1, .37, .26)]
-hard('chest__robe', lambda bm: loft(bm, [(y, 0, cz, rx, rz) for y, cz, rx, rz in MANTLE_TOP], 22, cap=False, a0=1.2, a1=math.tau - 1.2),
-     thick=.014, outward=(0, 1.4, .1))
-def chest_burn(bm):   # the uncrowned phase: firework fuses burning down his doublet
-    for p in ([(1.5, .5), (1.42, .3), (1.34, .45), (1.25, .25), (1.15, .4)], [(1.48, -.35), (1.38, -.55), (1.3, -.3), (1.2, -.5)]):
-        line(bm, [body_at(a, y, .018) for y, a in p], .005)
-hard('chest__burn', chest_burn)
+    for x in np.linspace(-0.15 + 0.008 * k_, 0.15 - 0.008 * k_, 9):
+        hp = hit(obs_, v3((x, -0.8, zz)), (0, 1, 0))
+        if hp: pts.append(np.array(hp[0]) + np.array((0, -0.006, 0)))
+    if len(pts) > 3:
+        R.put('chest', 'gold', TP.tube('gold', [Wv(q) for q in pts], [0.009] * len(pts), seg=4, subd=0))
+        for q in (pts[0], pts[-1]): R.put('chest', 'gold', TP.revolve('gold', [(0, 0.018), (0.014, 0.013), (0.019, 0.0), (0, -0.004)], c=Wv(q), axis=(0, -1, 0), seg=6, subd=0))
+# gold epaulettes with a heavy fringe, both shoulders
+for s in (-1, 1):
+    tp = hit(R.parts[('chest', 'coat')], P(s * (SX - 0.02), 2.2, -0.01), (0, 0, -1))
+    c1 = np.array(tp[0]) + np.array((0, 0, 0.012)) if tp else P(s * SX, 1.6, 0)
+    ep = small('ep', (s * SX - 0.18, 1.45, -0.18), (s * SX + 0.18, 1.85, 0.18), 0.003)
+    ep.add(ellipsoid(c1, (0.12, 0.1, 0.03)), 0.0); ep.add(ellipsoid(c1 + v3((s * 0.08, 0, 0.0)), (0.05, 0.045, 0.025)), 0.02)
+    R.put('chest', 'gold', surface(ep, 160, 4, 2))
+    fr = []
+    for i in range(11):
+        t = -1.6 + 3.2 * i / 10; d = v3((s * math.cos(t), math.sin(t), 0))
+        p0 = c1 + v3((d[0] * 0.11, d[1] * 0.09, -0.01)); fr.append(p0)
+        R.put('chest', 'gold', TP.tube('gold', [Wv(p0), Wv(p0 + v3((d[0] * 0.025, d[1] * 0.015, -0.1)))], [0.014, 0.012], seg=4, subd=0))
+    R.put('chest', 'gold', TP.tube('gold', [Wv(p) for p in fr], [0.015] * len(fr), seg=5, subd=0))
 
-# ==== SPIN: the doublet's skirt, the belt; pennant tabs front and back, magenta and gold ===============================
-hard('spin__doublet', lambda bm: loft(bm, [(1.05, 0, .01, .24, .19), (.9, 0, .01, .27, .21), (.76, 0, 0, .29, .22)], 22, cap=False))
-hard('spin__gold', lambda bm: loft(bm, [(1.08, 0, .01, .25, .2), (1.0, 0, .01, .255, .205)], 24, cap=False), thick=.01, outward=(0, 1.04, 0))
-def tab_at(s, u, v, w):
-    x = (u - .5) * w * (1 + .35 * v)
-    return (x, .98 - .5 * v, s * (.215 + .06 * v - .35 * x * x))
-for bone, s in (('loinF', 1), ('loinB', -1)):
-    def strips(bm, s=s):   # heavy magenta tabs, torn at their ends
-        n = 6
-        for k in range(n):
-            u0, u1 = (k + .03) / n, (k + .97) / n
-            ln = 1.0 + .12 * ((k * 7) % 3) / 2
-            sheet(bm, 2, 4, lambda u, v, u0=u0, u1=u1, ln=ln: tab_at(s, u0 + (u1 - u0) * u, v * ln, .52), ragged=.07, seed=k + 3)
-    hard(f'{bone}__robe', strips, thick=.01, outward=(0, .7, -s * .2))
-    def studs(bm, s=s):    # a gold stud at the head of each tab
-        for k in range(6):
-            p = tab_at(s, (k + .5) / 6, .08, .52); blob(bm, (p[0], p[1], p[2] + s * .012), .016, (1, 1, .6), 1)
-    hard(f'{bone}__gold', studs)
+# ---- the mantle: magenta velvet off his shoulders to the floor, a train behind, an ermine collar -------------------------
+MT, MH = 1.62, 0.04
+ma = small('mantle', (-0.95, 0.0, -1.05), (0.95, 1.8, 0.35), 0.0065)
+crow = [(z, rx * 1.32 + 0.06, ry * 1.5 + 0.08, cy + 0.02) for z, rx, ry, cy in B.torso_rows(0.03 * h)]
+ma.add(ellipse_loft(smooth_rows([(-0.3, 0.7, 0.64, 0.22), (0.5, 0.55, 0.45, 0.1)] + crow), (P(-1, 0.0, 1), P(1, 1.8, -1))))
+for s_ in (-1, 1): ma.add(sphere(P(s_ * SX * 0.95, 1.5, -0.02), 0.16), 0.1)
+FK.drape(ma, 1.5, MH, n=11, depth=0.07, seed=1.7)
+toon.shell(ma, 0.014)
+def mantle_keep(x, y, z):   # Blender space: the back half and round the shoulders; the front edges fall from the shoulders' fronts
+    edge = -0.06 + 0.1 * np.clip((1.45 - z) / 1.4, 0, 1)
+    return np.maximum(edge - y, np.maximum(MH - z, z - MT))
+ma.clip(Prim(mantle_keep, v3((-9, -9, -9)), v3((9, 9, 9))), 0.01)
+FK.hem(ma, MH, n=11, amp=0.04, seed=1.7)
+mob = surface(ma, 2300, 3, 1)
+ca, rest = cut(mob, P(0, 1.14, 0), (0, 0, 1))
+cb_, cc_ = cut(rest, P(0, 0.70, 0), (0, 0, 1))
+R.put('capeA', 'robe', ca); R.put('capeB', 'robe', cb_)
+# its gold hem band: the mantle's own bottom, cut off and gilded (no tube to miss the cloth)
+cc_, gb_ = cut(cc_, P(0, MH + 0.075, 0), (0, 0, 1))
+R.put('capeC', 'robe', cc_); gb_['thin'] = True; R.put('capeC', 'gold', gb_)
+# the ermine collar: a white fur roll over the shoulders and round the back, black tails in it
+er = small('ermine', (-SX - 0.32, 1.35, -0.45), (SX + 0.32, 1.85, 0.25), 0.0055)
+ring = []
+for k in range(15):
+    a_ = 0.86 * math.pi + 1.28 * math.pi * k / 14; sa, ca2 = math.sin(a_), math.cos(a_)
+    ring.append(P(ca2 * (SX - 0.04), 1.6 - 0.03 * abs(ca2) + 0.02 * max(0.0, sa), sa * 0.24 - 0.09))
+FK.fur(er, ring, [0.1 + 0.012 * math.sin(i * 1.7) for i in range(len(ring))], clumps=14, depth=0.022, seed=0.8, k=0.06, grain=0.0)
+er.sub(cone(P(0, 1.4, -0.015), P(0, 1.9, -0.02), 0.11, 0.13), 0.02)
+eob = surface(er, 1000, 4, 1)
+R.put('capeA', 'ermine', eob)
+for k in range(1, 14, 2):   # ermine tails, black tips on the white
+    q = ring[k]; d = nrm(v3((q[0], q[1] + 0.05, 0)))
+    hp = hit([eob], v3(q) + d * 0.6 + v3((0, 0, 0.02)), -d)
+    if hp: R.put('capeA', 'dark', TP.tube('dark', [Wv(np.array(hp[0])), Wv(np.array(hp[0]) + d * 0.01 + v3((0, 0, -0.05)))], [0.018, 0.008], seg=6, subd=0))
 
-# ==== the mantle: magenta velvet to the floor, a gold hem band, tassels =================================================
-TOP, HEM = 1.56, .06
-def mantle_at(u, v):
-    y = TOP + (HEM - TOP) * v; w = .78 + .5 * v ** .8; x = (u - .5) * w
-    bow = (.22 - .03 * v) * (1 - math.cos((u - .5) * math.pi))
-    return (x, y, -.3 - .2 * v ** 1.1 + bow + .11 * math.sin(u * 17 + v * 2.5) * (.2 + v ** .7))
-SEGS = [('capeA', 1.58), ('capeB', 1.14), ('capeC', .70)]
-def v_of(y): return (TOP - y) / (TOP - HEM)
-for i, (bone, y0) in enumerate(SEGS):
-    v0 = 0 if i == 0 else v_of(y0); v1 = v_of(SEGS[i + 1][1]) if i < 2 else 1.0
-    hard(f'{bone}__robe', lambda bm, v0=v0, v1=v1, i=i: sheet(bm, 18, 3 if i < 2 else 4, lambda u, v: mantle_at(u, v0 + (v1 - v0) * v),
-         ragged=.14 if i == 2 else 0, seed=7), thick=.012, outward=(0, .9, .2))
-def hem(bm):
-    pts = [mantle_at(k / 20, .955) for k in range(21)]
-    tube(bm, [(x, y, z - .012) for x, y, z in pts], [.014] * len(pts), 5)
-    for k in range(9):   # tassels
-        x, y, z = mantle_at((k + .5) / 9, .97)
-        tube(bm, [(x, y, z - .01), (x, y - .07, z - .015)], [.012, .02], 6)
-    for u in (.012, .988):
-        pts = [mantle_at(u, v_of(.70) + (.95 - v_of(.70)) * k / 4) for k in range(5)]
-        tube(bm, [(x, y, z - .008) for x, y, z in pts], [.022] * 5, 5)
-hard('capeC__gold', hem)
-def edges(bm, v0, v1):   # gold borders down both edges of the mantle
-    for u in (.012, .988):
-        pts = [mantle_at(u, v0 + (v1 - v0) * k / 4) for k in range(5)]
-        tube(bm, [(x, y, z - .008) for x, y, z in pts], [.022] * 5, 5)
-for i, (bone, y0) in enumerate(SEGS):
-    v0 = 0 if i == 0 else v_of(y0); v1 = v_of(SEGS[i + 1][1]) if i < 2 else .95
-    if i < 2: hard(f'{bone}__gold', lambda bm, v0=v0, v1=v1: edges(bm, v0, v1))
+# ---- the arms: puffed, slashed magenta sleeves at the shoulder; tight crimson forearms; white gloves ---------------------
+for k, side, bone in (('r', -1, 'R'), ('l', 1, 'L')):
+    shp, el, fs = B.sh[k], B.arms[k]['el'], B.arms[k]['fist']
+    pf = F('puff' + k); FK.arm(B, pf, k, 0.02 * h, fore=False, bulk=1.0)
+    # (pass 448, judge round 2: "boxy shoulder puffs") the puff is gored: six lobes of cloth swelling between the slashes,
+    # pinched at the shoulder seam and at the band above the elbow, each lobe its own size
+    ax0, ax1 = shp - v3((0, 0, 0.02)), lerp(shp, el, 0.86); mid = lerp(ax0, ax1, 0.45)
+    for j in range(6):
+        an = j / 6 * math.tau + 0.3; d = v3((math.cos(an), math.sin(an), 0)); sz = 1.0 + 0.12 * math.sin(j * 2.3 + side)
+        pf.add(ell_along(ax0 + d * 0.03, ax1 + d * 0.03, 0.5, (0.055 * sz, 0.06 * sz), 0.15 * sz, off=tuple(d * 0.06 * sz + v3((side * 0.015, 0, 0)))), 0.03)
+    pf.add(cone(ax1 - v3((0, 0, 0.01)), ax1 + v3((0, 0, 0.03)), 0.075, 0.08), 0.02)   # the band it gathers into
+    pf.clip(Prim(lambda x, y, z: (EL + 0.06) - z, v3((-9, -9, -9)), v3((9, 9, 9))), 0.02)
+    R.put('arm' + bone, 'puff', surface(pf, 620, 3, 1))
+    for j in range(5):   # gold slashes down the puff, showing the lining
+        a = -0.8 + 1.6 * j / 4 + (0 if side > 0 else math.pi)
+        d = v3((side * math.cos(a), -math.sin(a), 0))
+        pts = []
+        for t in np.linspace(0.12, 0.78, 6):
+            c0 = lerp(shp, el, t); hp = hit(R.parts[('arm' + bone, 'puff')], c0 + d * 0.5, -d)
+            if hp: pts.append(np.array(hp[0]) + d * 0.004)
+        if len(pts) > 3: R.put('arm' + bone, 'gold', TP.tube('gold', [Wv(q) for q in pts], [0.011] * len(pts), seg=5, subd=0))
+    sl = F('sleeve' + k); FK.arm(B, sl, k, 0.012 * h, upper=False, to=0.82)
+    sl.add(cone(el + v3((0, 0, 0.05)), el - v3((0, 0, 0.02)), 0.07, 0.065), 0.03)
+    FK.limb_folds(sl, el + v3((0, 0, 0.05)), lerp(el, fs, 0.8), n=4, depth=0.008, seed=1.1 + side, joint=0.12, rings=2, ring_depth=0.008)
+    R.put('elbow' + bone, 'coat', surface(sl, 380, 3, 1))
+    cf = F('cuff' + k); cf.add(cone(lerp(el, fs, 0.62), lerp(el, fs, 0.8), 0.072, 0.09), 0.01); cf.sub(cone(lerp(el, fs, 0.6), lerp(el, fs, 0.84), 0.05, 0.06), 0.0)
+    R.put('elbow' + bone, 'gold', surface(cf, 200, 2, 1))
+    hand = F('hand' + k); FK.arm(B, hand, k, 0.004 * h, upper=False); FK.grip_hand(B, hand, k, cuff=0.0)
+    hand.clip(Prim(lambda x, y, z: z - (EL - 0.18), P(-1, 0, 1), P(1, 3, -1)))
+    R.put('elbow' + bone, 'glove', surface(hand, 480, 2, 1))
+    for j in range(3):   # lit fuses wound up his gloves (shown while he burns)
+        pts = [lerp(el, fs, 0.95 - 0.12 * t) + v3((side * 0.05 * math.cos(t * 3 + j * 2.1), -0.05 * math.sin(t * 3 + j * 2.1), 0)) for t in np.linspace(0, 2, 7)]
+        R.put('elbow' + bone, 'burn', TP.tube('burn', [Wv(q) for q in pts], [0.007] * len(pts), seg=4, subd=0))
 
-# ==== ARMS: puffed, slashed magenta sleeves at the shoulder; the doublet's sleeve; long white gloves ======================
-for s, n in ((1, 'L'), (-1, 'R')):
-    x = s * SX
-    def puff(bm, x=x, s=s):
-        for k in range(5):   # five lobes, the slashes between them dark
-            a = k / 5 * math.tau + .3
-            blob(bm, (x + s * .02 + math.sin(a) * .07, 1.47, math.cos(a) * .07), .1, (1, 1.25, 1), 2)
-        blob(bm, (x + s * .03, 1.5, 0), .13, (1.05, 1.0, 1.0), 2)
-    soft(f'arm{n}__robe', puff, 440, voxel=.008)
-    def slashes(bm, x=x, s=s):
-        for k in range(5):
-            a = k / 5 * math.tau + .3 + math.pi / 5
-            p = lambda y, r: (x + s * .02 + math.sin(a) * r, y, math.cos(a) * r)
-            tube(bm, [p(1.6, .13), p(1.5, .165), p(1.38, .12)], [.012, .016, .01], 5)
-    hard(f'arm{n}__doublet', lambda bm, x=x: loft(bm, [(1.42, x, 0, .08, .08), (1.32, x, .004, .074, .074), (EL - .01, x, 0, .068, .068)], 12, cap=True))
-    hard(f'arm{n}__ribbon', slashes)
-    def bands(bm, x=x, s=s):
-        for y in (1.36,):
-            p = arcpts((x, y, .002), (.096, .094), 0, math.tau, 16); tube(bm, p, [.015] * len(p), 5)
-    hard(f'arm{n}__gold', bands)
-    hard(f'elbow{n}__glove', lambda bm, x=x: loft(bm, [(EL + .03, x, 0, .09, .09), (EL - .06, x, .006, .082, .082), (EL - .12, x, .006, .066, .066),
-         (WR + .1, x, .004, .056, .056), (WR + .02, x, 0, .053, .05)], 14, cap=False))
-    def cuff(bm, x=x):
-        loft(bm, [(EL + .06, x, 0, .115, .115), (EL - .03, x, .004, .085, .085)], 16, cap=False)
-    hard(f'elbow{n}__gold', cuff, thick=.008, outward=(x, EL, 0))
-    def hand(bm, x=x, s=s):
-        if s < 0:   # the right: a great gloved fist round the staff
-            blob(bm, (x + s * .03, WR - .035, 0), .068, (.62, 1.0, 1.15), 2)
-            for zf in (-.045, -.015, .015, .045):
-                tube(bm, [(x + s * .045, WR - .04, zf), (x + s * .035, WR - .1, zf * 1.1), (x - s * .035, WR - .105, zf * 1.1), (x - s * .056, WR - .05, zf)],
-                     [.022, .021, .02, .018], 6)
-            tube(bm, [(x + s * .024, WR - .01, .066), (x - s * .02, WR, .08), (x - s * .054, WR - .02, .07)], [.021, .019, .017], 6)
-        else:       # the left: long fingers spread, too long, held out as if to bless or to take hold
-            blob(bm, (x, WR - .05, .006), .06, (.55, 1.1, 1.05), 2)
-            for k, zf in enumerate((-.04, -.014, .012, .038)):
-                ln = (.13, .15, .14, .11)[k]
-                tube(bm, [(x, WR - .09, zf), (x + .012, WR - .09 - ln * .55, zf * 1.25 + .015), (x + .035, WR - .09 - ln, zf * 1.4 + .04)], [.016, .013, .008], 6)
-            tube(bm, [(x - .01, WR - .045, .05), (x + .0, WR - .1, .085), (x + .02, WR - .14, .1)], [.017, .013, .008], 6)
-        tube(bm, [(x, WR + .04, 0), (x, WR - .02, 0)], [.054, .056], 10)
-    soft(f'elbow{n}__glove.1', hand, 480, voxel=.006)
-    def seams(bm, x=x, s=s):   # the uncrowned phase: lit fuses spiralling up the gloves
-        for k, ph in enumerate((0, 2.1, 4.2)):
-            pts = []
-            for j in range(7):
-                f = j / 6; y = EL - .02 - f * (EL - WR + .08)
-                a = ph + f * 2.2; r = (.088 if y > EL - .1 else .062) + .006
-                pts.append((x + math.sin(a) * r, y, math.cos(a) * r))
-            line(bm, pts, .0045)
-    hard(f'elbow{n}__burn', seams)
-    if s > 0:
-        def claws(bm, x=x):   # the left glove torn at its fingertips: long black nails
-            for k, zf in enumerate((-.04, -.014, .012, .038)):
-                ln = (.13, .15, .14, .11)[k]; tip = (x + .035, WR - .09 - ln, zf * 1.4 + .04)
-                tube(bm, [tip, (tip[0] + .012, tip[1] - .045, tip[2] + .02)], [.009, .002], 5)
-            tube(bm, [(x + .02, WR - .14, .1), (x + .03, WR - .18, .115)], [.009, .002], 5)
-        hard(f'elbow{n}__dark', claws)
-        def drape(bm, x=x):   # (asymmetry) a torn fold of the mantle thrown over his left shoulder, down over the arm
-            def at(u, v):
-                a = -1.2 + 2.6 * u; r = .17 + .04 * v
-                return (x + .02 + math.sin(a) * r * .9, 1.66 - .62 * v, math.cos(a) * r + .03 * math.sin(u * 9))
-            sheet(bm, 10, 4, at, ragged=.12, seed=11)
-        hard(f'arm{n}__robe.1', drape, thick=.012, outward=(x, 1.4, 0))
+# ---- legs: white breeches over muscled legs, tall black boots with a gold cuff ---------------------------------------------
+for k, side, bone in (('r', -1, 'R'), ('l', 1, 'L')):
+    th = F('thigh' + k); FK.leg(B, th, k, 0.012 * h, to=0.62)
+    FK.limb_folds(th, B.hipj[k], lerp(B.hipj[k], B.ank[k], 0.62), n=3, depth=0.007, seed=0.4 + side, joint=0.82, rings=2, ring_depth=0.007)
+    R.put('leg' + bone, 'breeches', surface(th, 320, 3, 1))
+    bo = F('boot' + k); FK.boot(B, bo, k, top=0.92, pad=0.004 * h, size=1.0, cuff=0.012 * h, point=1.2)
+    bo.clip(Prim(lambda x, y, z: z - 0.52, P(-1, 0, 1), P(1, 3, -1)))
+    R.put('knee' + bone, 'boots', surface(bo, 560, 2, 1))
+    gc = F('bcuff' + k); kn = B.knee[k]; dn = nrm(B.ank[k] - kn); top_p = lerp(B.ank[k], kn, 1.0)
+    gc.add(cone(top_p + dn * 0.05, top_p - dn * 0.02, 0.085, 0.095), 0.006); gc.sub(cone(top_p + dn * 0.08, top_p - dn * 0.05, 0.06, 0.07), 0.0)
+    gc.clip(Prim(lambda x, y, z: z - 0.52, P(-1, 0, 1), P(1, 3, -1)))
+    R.put('knee' + bone, 'gold', surface(gc, 180, 2, 1))
 
-# ==== LEGS: striped hose, a gold garter, long curled shoes ==============================================================
-for s, n in ((1, 'L'), (-1, 'R')):
-    hx = s * .15
-    hard(f'leg{n}__doublet', lambda bm, hx=hx: loft(bm, [(.98, hx, -.01, .15, .14), (.74, hx * 1.05, 0, .125, .12), (.47, hx, .01, .085, .085)], 12, cap=True))
-    def stripes(bm, hx=hx, s=s):   # red stripes wound round the shin
-        for k in range(3):
-            y = .41 - k * .1
-            loft(bm, [(y + .025, hx, .006, .086 - .006 * k, .086 - .006 * k), (y - .025, hx, .006, .083 - .006 * k, .083 - .006 * k)], 10, cap=False)
-    hard(f'knee{n}__robe', stripes, thick=.004, outward=lambda c, hx=hx: (hx, c.y, .004))
-    hard(f'knee{n}__doublet', lambda bm, hx=hx: loft(bm, [(.5, hx, .01, .085, .085), (.3, hx, 0, .078, .078), (.12, hx, -.006, .062, .064)], 12, cap=False))
-    hard(f'knee{n}__gold', lambda bm, hx=hx: [tube(bm, arcpts((hx, .47, .01), (.09, .09), 0, math.tau, 14), [.013] * 15, 5),
-                                              blob(bm, (hx, .135, .285), .018, (1, 1, 1), 1)])
-    def shoe(bm, hx=hx):   # long and pointed, the toe curled up and back
-        blob(bm, (hx, .06, .05), .07, (.8, .65, 1.5), 2)
-        tube(bm, [(hx, .05, .1), (hx, .05, .18), (hx, .07, .26), (hx, .11, .3), (hx, .13, .28)], [.05, .038, .024, .013, .006], 8)
-        tube(bm, [(hx, .14, -.01), (hx, .07, .0)], [.055, .06], 10)
-    soft(f'knee{n}__dark', shoe, 360, voxel=.008)
+# ---- the Firework Sceptre (weapon bone): a drum major's mace, a gold staff wound in purple, its head a crowned cage of
+# rockets, fuses lit ---------------------------------------------------------------------------------------------------------
+c, a, fd, palm = B.grip['r']; s = B.hs['r']
+Z0, ZH = -0.55, 0.62
+def A(t): return c + a * t
+R.put('weapon', 'gold', TP.tube('gold', [Wv(A(Z0 + 0.03)), Wv(A(0.2)), Wv(A(ZH + 0.02))], [0.026, 0.024, 0.028], seg=10, subd=0))
+for t in (Z0 + 0.08, -0.12, 0.28, ZH - 0.02):
+    R.put('weapon', 'gold', TP.tube('gold', [Wv(A(t - 0.02)), Wv(A(t + 0.02))], [0.036, 0.036], seg=10, subd=0))
+R.put('weapon', 'gold', TP.revolve('gold', [(0, 0.06), (0.04, 0.045), (0.055, 0.0), (0.04, -0.045), (0, -0.06)], c=Wv(A(Z0 - 0.02)), axis=Wv(a), seg=14, subd=1))   # the orb at the butt
+wind = [A(Z0 + 0.12 + j * 0.05) + (math.cos(j * 1.1) * fd + math.sin(j * 1.1) * palm) * 0.028 for j in range(int((ZH - Z0 - 0.16) / 0.05))]
+R.put('weapon', 'ribbon', TP.tube('ribbon', [Wv(q) for q in wind], [0.01] * len(wind), seg=4, subd=0))
+# the crowned cage: rings at its foot and top, six bars swelling round the rockets, seven tines on top
+e1, e2 = nrm(fd), nrm(palm)
+def ringp(t, r, n=16): return [Wv(A(t) + (math.cos(j / n * math.tau) * e1 + math.sin(j / n * math.tau) * e2) * r) for j in range(n + 1)]
+for t, r in ((ZH + 0.02, 0.075), (ZH + 0.5, 0.11)): R.put('weapon', 'gold', TP.tube('gold', ringp(t, r), [0.013] * 17, seg=5, subd=0))
+for j in range(6):
+    an = j / 6 * math.tau; d = math.cos(an) * e1 + math.sin(an) * e2
+    R.put('weapon', 'gold', TP.tube('gold', [Wv(A(t) + d * r) for r, t in ((0.075, ZH + 0.02), (0.18, ZH + 0.18), (0.19, ZH + 0.34), (0.11, ZH + 0.5))], [0.012] * 4, seg=5, subd=0))
+for j in range(7):
+    an = j / 7 * math.tau; d = math.cos(an) * e1 + math.sin(an) * e2
+    R.put('weapon', 'gold', TP.tube('gold', [Wv(A(ZH + 0.5) + d * 0.11), Wv(A(ZH + 0.62) + d * 0.14)], [0.016, 0.003], seg=5, subd=0))
+def rocket(base, d, ln, r):
+    d = nrm(d); top = base + d * ln
+    R.put('weapon', 'rocket', TP.tube('rocket', [Wv(base), Wv(base + d * ln * 0.5), Wv(top)], [r, r, r], seg=10, subd=0))
+    R.put('weapon', 'rocket', TP.tube('rocket', [Wv(top), Wv(top + d * r * 3.2)], [r * 1.05, 0.002], seg=10, subd=0))
+    return top + d * r * 3.4
+tips = [rocket(A(ZH + 0.05), a, 0.58, 0.064)]
+for j in range(4):
+    an = j / 4 * math.tau + math.pi / 4; d = math.cos(an) * e1 + math.sin(an) * e2
+    tips.append(rocket(A(ZH + 0.1) + d * 0.07, a + d * 0.35, 0.4, 0.04))
+spiral = [A(ZH + 0.1 + j * 0.02) + (math.cos(j * 0.7) * e1 + math.sin(j * 0.7) * e2) * 0.068 for j in range(24)]
+R.put('weapon', 'ruff', TP.tube('ruff', [Wv(q) for q in spiral], [0.01] * 24, seg=4, subd=0))   # a white spiral on the great rocket: a firework, not a club
+for q in tips[1:]: R.put('weapon', 'spark', TP.revolve('spark', [(0, 0.025), (0.02, 0.0), (0, -0.025)], c=Wv(q), axis=Wv(a), seg=8, subd=0))
+R.put('weapon', 'spark', TP.revolve('spark', [(0, 0.05), (0.03, 0.0), (0, -0.05)], c=Wv(A(ZH + 0.86)), axis=Wv(a), seg=8, subd=0))   # the star over the crown
 
-# ==== THE FIREWORK SCEPTRE (on the weapon bone): a gold staff wound in red, a crowned cage of rockets ====================
-BX, BY = -SX, WR - .045
-Z0, ZH = -.62, .62           # the butt; where the head's cage begins
-def staff(bm):
-    tube(bm, [(BX, BY, Z0 + .04), (BX, BY, .2), (BX, BY, ZH + .02)], [.028, .026, .03], 8)
-    for z in (Z0 + .08, -.15, .28, ZH - .02):
-        tube(bm, [(BX, BY, z - .02), (BX, BY, z + .02)], [.036, .036], 10)
-    blob(bm, (BX, BY, Z0 - .01), .05, (1, 1, 1.1), 2)                 # the orb at the butt
-    # the crowned cage: a ring at its foot and its top, eight curved bars swelling round the rockets, a crown on top
-    for z, r in ((ZH + .02, .07), (ZH + .5, .1)):
-        p = [(BX + math.sin(k / 16 * math.tau) * r, BY + math.cos(k / 16 * math.tau) * r, z) for k in range(17)]
-        tube(bm, p, [.012] * len(p), 5)
-    for k in range(6):
-        a = k / 6 * math.tau
-        tube(bm, [(BX + math.sin(a) * r, BY + math.cos(a) * r, z) for r, z in ((.07, ZH + .02), (.17, ZH + .18), (.18, ZH + .34), (.1, ZH + .5))], [.011] * 4, 5)
-    for k in range(7):   # the crown's tines round the top ring
-        a = k / 7 * math.tau
-        tube(bm, [(BX + math.sin(a) * .1, BY + math.cos(a) * .1, ZH + .5), (BX + math.sin(a) * .13, BY + math.cos(a) * .13, ZH + .6)], [.014, .003], 5)
-hard('weapon__gold', staff)
-def rockets(bm):   # five rockets in the cage: one great one up the middle, four leaning out; red bodies, gold-banded
-    def rocket(base, d, ln, r):
-        d = Vector(d).normalized(); b = Vector(base); top = b + d * ln
-        tube(bm, [tuple(b), tuple(b + d * ln * .5), tuple(top)], [r, r, r], 10)
-        tube(bm, [tuple(top), tuple(top + d * r * 3.2)], [r * 1.05, .002], 10)    # the cone
-        for k in range(3):   # fins at the foot
-            a = k / 3 * math.tau; side = Vector((math.sin(a), math.cos(a), 0)) * r * 1.9
-            tube(bm, [tuple(b + d * .06), tuple(b + side - d * .02)], [.012, .004], 4)
-    rocket((BX, BY, ZH + .05), (0, 0, 1), .58, .062)
-    for k in range(4):
-        a = k / 4 * math.tau + math.pi / 4
-        rocket((BX + math.sin(a) * .07, BY + math.cos(a) * .07, ZH + .1), (math.sin(a) * .35, math.cos(a) * .35, 1), .4, .038)
-hard('weapon__rocket', rockets)
-def bands(bm):   # the staff's red winding and the rockets' paper bands
-    pts = [(BX + math.sin(k * .99) * .03, BY + math.cos(k * .99) * .03, Z0 + .12 + k * .05) for k in range(int((ZH - Z0 - .16) / .05))]
-    tube(bm, pts, [.009] * len(pts), 4)
-hard('weapon__robe', bands)
-def fuses(bm):   # the lit fuses: a spark at every rocket's tail and a star over the crown
-    blob(bm, (BX, BY, ZH + .86), .03, (1, 1, 1.6), 1)
-    for k in range(4):
-        a = k / 4 * math.tau + math.pi / 4
-        d = Vector((math.sin(a) * .35, math.cos(a) * .35, 1)).normalized()
-        tip = Vector((BX + math.sin(a) * .07, BY + math.cos(a) * .07, ZH + .1)) + d * (.4 + .038 * 3.4)
-        blob(bm, tuple(tip), .018, (1, 1, 1), 1)
-hard('weapon__spark', fuses)
-def stripe(bm):  # a white spiral on the great rocket, so it reads as a firework and not a club
-    pts = [(BX + math.sin(k * .7) * .066, BY + math.cos(k * .7) * .066, ZH + .1 + k * .02) for k in range(24)]
-    tube(bm, pts, [.01] * len(pts), 4)
-hard('weapon__ruff', stripe)
-
-result = tally()
+# ---- the budget: a boss's 14000 triangles ----------------------------------------------------------------------------------
+CAP = {'weapon': {'gold': 900, 'rocket': 420, 'ruff': 100, 'ribbon': 100, 'spark': 80}, 'head': {'spark': 80},
+       'chest': {'gold': 700}, 'elbowL': {'burn': 60}, 'elbowR': {'burn': 60}, 'armL': {'gold': 120}, 'armR': {'gold': 120}, 'capeA': {'dark': 90}}
+for (bone, slot), obs in R.parts.items():
+    cap = CAP.get(bone, {}).get(slot)
+    if cap:
+        tot = sum(toon_rig.tris(o) for o in obs)
+        if tot > cap:
+            for o in obs: decimate(o, max(16, int(cap * toon_rig.tris(o) / tot)))
+for _ in range(4):
+    total = sum(toon_rig.tris(o) for obs in R.parts.values() for o in obs)
+    if total <= 13800: break
+    big = sum(toon_rig.tris(o) for obs in R.parts.values() for o in obs if toon_rig.tris(o) > 200)
+    kk = max(0.5, 1 - (total - 13700) / max(big, 1))
+    for obs in R.parts.values():
+        for o in obs:
+            t = toon_rig.tris(o)
+            if t > 200 and not o.get('thin'): decimate(o, int(t * kk))   # a thin band decimated spikes across the hem
+names = R.bake()
+result = toon_rig.report(names)
+result['slots'] = {n.split(':')[1]: toon_rig.tris(bpy.data.objects[n]) for n in names}
+result['head_top'] = round(float(hz + 0.95 * u), 3)
+assert result['tris'] <= 14000, f'{result["tris"]} triangles: over a boss budget (tests/oswin-mesh.cjs)'
+assert result['open'] == 0, f'{result["open"]} open or mis-wound edges in the sculpted fields'

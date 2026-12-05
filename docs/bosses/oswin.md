@@ -1,5 +1,26 @@
 # Oswin, the Carnival King
 
+## Pass 448 (S4b): the parade king of Confetti Key, on the figure kit
+
+Rebuilt from scratch on the shared figure kit (`docs/bosses/figure-method.md`, `tools/blender/figure_kit.py`) from his
+island (`docs/story/confettikey-progress.md`: every fight a parade, the marchers who get through join his band): he is
+the drum major at the head of the parade that never ends.
+- **Look:** a bandmaster's crimson tunic with gold frogging and a white crossbelt over a king's belly; gold fringed
+  epaulettes; puffed magenta sleeves gored into lobes with gold slashes; white gloves closed round the Firework Sceptre
+  (a drum major's mace, its head a crowned cage of rockets); a pleated millstone ruff; a magenta mantle to the floor on
+  the cape chain, an ermine collar with black tails and a gold hem; white breeches and tall black boots with gold cuffs.
+- **Face** (the King's Blade's lesson: no featureless face): a porcelain half mask (a high brow, slanted eye holes with
+  gold lights, crimson diamonds, a long nose) over his own face: a heavy jaw and chin, an open laughing mouth with a row
+  of teeth, a curled dark moustache and a chin tuft, a dark plum mane so the white mask reads against it; the crooked
+  crown on top.
+- **Against the judges' old finds:** cloth a step lighter than meant on a plain texture (crimson, magenta) so no coat
+  reads as one dark mass at dusk; bulk 1.0 (was 1.3: the width a doll's) with the width built into the figure; the tunic
+  short so the legs read long; a showman's lean in his posture.
+- **Moves:** the two moves a drinking player fired (flasks are gone) are now the island's: **the Grand March** (crowned,
+  from off: a knee high and the sceptre beaten down ahead on each step, three beats parried, each cracking the floor
+  where he trod, so his route feeds Long Live the King) and **the Encore** (uncrowned, when struck: a showman's bow, the
+  swept hand round low across you, then both burning hands flung up through you; both parried). Both blue.
+
 ## Pass 296: the Carnival King, redrawn to scare
 
 Aleix (2026-12-04): the bosses rebuilt "scary like the old elden ring bosses", keeping the new ideas. STORY.md villain 10:
@@ -78,6 +99,7 @@ Crowned, the axe (9):
 | The Royal Progress | his left hand raised palm out, the axe dragged at his right, its bit on the floor | parry, parry, jump the crack | rolling after the first |
 | The Turn | a look over his left shoulder, the axe on it | parry or roll | standing behind |
 | Long Live the King | the haft stood on its head before him | step off every open crack | standing on his cracks |
+| The Grand March (pass 448) | a knee lifted high, the sceptre upright at his shoulder like a drum major's mace | parry each beat, then the sceptre brought down across | standing off |
 
 Uncrowned, the hands (10):
 
@@ -92,6 +114,7 @@ Uncrowned, the hands (10):
 | The Open Hand | his burning hand low behind him, open, the other on his heart; it may wait | parry the palm | rolling early |
 | The Grand Finale | on one knee, both hands raised | parry the hands, then step off every open crack, twice | standing on his cracks |
 | The Backhand | a look over his left shoulder, the right fist cocked across his chest | parry or roll | standing behind |
+| The Encore (pass 448) | struck: a showman's bow, a hand on his heart, the other swept out behind him | parry the low sweep, parry the hands flung up | striking him carelessly |
 
 Strings, every one broken by a counter (PLAN item 3): Threefold Reign, the Sceptre's Reach, the Royal Progress, the
 Tread's branch, Long Live the King; Fists of the Fuse, Empty Reign, Ground Breaker, the Grand Finale.

@@ -118,9 +118,9 @@ const BOSS_FX = {
   // no gathering glow (it swells where the cast-off axe's bit would be, over his body): the halo grows on the fist instead.
   oswin: { element: 'earth', aura: 0xff4ab0, trail: { edge: 0.3, life: 0.16, smear: 0.3 }, phases: { uncrowned: 'fire' }, attacks: {
     tread: { impact: 'quake' }, royalProgress: { impact: 'quake' }, headsman: { impact: 'shatter', windup: 'gather' },
-    emptyReign: { element: 'fire', windup: 'none' }, swornFist: { element: 'fire', impact: 'shatter', windup: 'none' }, fistPunish: { element: 'fire', impact: 'shatter', windup: 'none' },
+    emptyReign: { element: 'fire', windup: 'none' }, swornFist: { element: 'fire', impact: 'shatter', windup: 'none' }, encore: { element: 'fire', impact: 'blaze', windup: 'none' },
     openHand: { element: 'fire', impact: 'blaze', windup: 'none' }, kingsHold: { element: 'fire', windup: 'none' }, backhand: { element: 'fire', windup: 'none' },
-    threefold: { impact: 'quake' }, kingsLeap: { impact: 'shatter' }, leapPunish: { impact: 'shatter' }, sceptre: { element: 'steel' }, turn: { element: 'steel' },
+    threefold: { impact: 'quake' }, kingsLeap: { impact: 'shatter' }, grandMarch: { impact: 'quake' }, sceptre: { element: 'steel' }, turn: { element: 'steel' },
     longLive: { element: 'fire', impact: 'blaze', windup: 'gather' }, crownCastDown: { element: 'fire', impact: 'roar', windup: 'gather' },
     emberFists: { element: 'fire', impact: 'quake', windup: 'none' }, groundBreaker: { element: 'fire', impact: 'quake', windup: 'none' },
     firstHunger: { element: 'fire', impact: 'blaze', windup: 'none' } } },

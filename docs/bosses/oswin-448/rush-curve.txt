@@ -1,0 +1,5 @@
+ONLY=oswin node tools/rush-curve.cjs bosses 24 [fight]   (alone, default bot, no abilities)
+fight 0  main (943b4632): wins 18/24  falls 0.25  win time 48s
+fight 0  pass 448:        wins 19/24  falls 0.21  win time 48s
+fight 6  main:            wins 12/24  falls 0.50  win time 86s
+fight 6  pass 448:        wins 11/24  falls 0.54  win time 88s

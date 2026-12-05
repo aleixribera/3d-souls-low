@@ -1,0 +1,19 @@
+tread                floor     0  hidden 0.01  held hand's worst gap 0  windup@0.02 hidden
+headsman             floor -1.51  hidden    0  held hand's worst gap 0  active@0.15 sinks 0.85, active@0.25 sinks 1.51, active@0.35 sinks 1.45, active@0.45 sinks 1.43, active@0.55 sinks 1.43, recover@0.08 sinks 1.43
+threefold            floor -1.42  hidden 0.01  held hand's worst gap 0  windup@0.20 hidden, active@0.07 sinks 0.37, active@0.17 sinks 0.90, active@0.27 sinks 1.42, active@0.37 sinks 1.35, active@0.47 sinks 1.31
+sceptre              floor -0.58  hidden 0.19  held hand's worst gap 0  windup@0.15 sinks 0.08, windup@0.27 hidden, windup@0.37 hidden, active@0.05 hidden, active@0.15 hidden, active@0.25 hidden
+kingsLeap            floor -1.84  hidden    0  held hand's worst gap 0  windup@0.28 sinks 0.18, windup@0.38 sinks 0.88, windup@0.48 sinks 1.19, active@0.00 sinks 0.54, active@0.02 sinks 0.61, active@0.12 sinks 1.65
+royalProgress        floor -0.82  hidden  0.3  held hand's worst gap 0  windup@0.30 sinks 0.12, windup@0.40 sinks 0.43, windup@0.50 sinks 0.40, windup@0.60 sinks 0.29, windup@0.69 sinks 0.23, windup@0.69 sinks 0.21
+turn                 floor     0  hidden 0.03  held hand's worst gap 0  recover@0.98 hidden
+longLive             floor -0.76  hidden    0  held hand's worst gap 0  active@0.03 sinks 0.33, active@0.13 sinks 0.43, active@0.23 sinks 0.43, active@0.33 sinks 0.63, active@0.43 sinks 0.76, active@0.53 sinks 0.72
+grandMarch           floor -0.33  hidden    0  held hand's worst gap 0  active@0.15 sinks 0.19, active@0.25 sinks 0.27, active@0.35 sinks 0.13, active@0.45 sinks 0.07, active@0.55 sinks 0.06, recover@0.03 sinks 0.06
+crownCastDown        floor -2.14  hidden    0  held hand's worst gap 0  active@0.08 sinks 1.58, active@0.18 sinks 1.58, active@0.28 sinks 1.58, active@0.38 sinks 1.58, active@0.48 sinks 2.05, active@0.58 sinks 2.14
+kingsHold            floor     0  hidden 0.07  held hand's worst gap 0  windup@0.62 hidden, windup@0.72 hidden, windup@0.82 hidden, windup@0.92 hidden
+emberFists           floor -1.52  hidden 0.02  held hand's worst gap 0  windup@0.38 hidden, active@0.02 hidden, active@0.17 sinks 0.52, active@0.27 sinks 1.46, active@0.37 sinks 1.51, active@0.47 sinks 1.50
+emptyReign           floor     0  hidden 0.09  held hand's worst gap 0  windup@0.53 hidden, windup@0.63 hidden, windup@0.73 hidden, windup@0.83 hidden, windup@0.93 hidden
+groundBreaker        floor     0  hidden 0.01  held hand's worst gap 0  active@0.10 hidden
+swornFist            floor     0  hidden    0  held hand's worst gap 0  
+openHand             floor -0.25  hidden 0.22  held hand's worst gap 0  windup@0.28 hidden, windup@0.38 hidden, windup@0.48 hidden, windup@0.58 hidden, windup@0.68 hidden, windup@0.78 hidden
+firstHunger          floor -0.17  hidden 0.11  held hand's worst gap 0  windup@0.23 hidden, active@0.08 hidden, windup@0.28 hidden, windup@0.38 hidden, windup@0.48 hidden, windup@0.58 hidden
+backhand             floor     0  hidden 0.04  held hand's worst gap 0  active@0.00 hidden, recover@0.95 hidden
+encore               floor -1.07  hidden    0  held hand's worst gap 0  windup@0.22 sinks 0.07, windup@0.58 sinks 0.05, windup@0.68 sinks 0.08, windup@0.78 sinks 0.08

@@ -17,72 +17,81 @@
 // away (threefold reign); the axe reversed and levelled at his shoulder, its crowned butt at you (the sceptre); a deep
 // crouch with the axe trailing behind him (the leap); his left hand raised palm out, the axe dragged at his right (the
 // royal progress); a look over his left shoulder, the axe on it (the turn); the haft stood upright before him on its
-// head (long live the king). Uncrowned: the axe high over his head held a full breath (the crown cast down); both arms
+// head (long live the king); a knee lifted high, the sceptre upright at his shoulder like a drum major's mace (the grand
+// march, pass 448). Uncrowned: the axe high over his head held a full breath (the crown cast down); both arms
 // spread wide, hands open (the hold); fists drawn to his chin (the fists); both hands clasped at his left shoulder where
 // the haft lay, head bowed (empty reign); both hands clasped high, leaning back (ground breaker); a runner's crouch, the
 // fist by his ear (the sworn fist); the open hand low behind him, the other on his heart (the open hand); on one knee,
-// both hands raised to strike the floor (the first hunger). Haft angles below are a `pitch`
+// both hands raised to strike the floor (the first hunger); a showman's bow, a hand on his heart and the other swept
+// out behind him (the encore, pass 448). Haft angles below are a `pitch`
 // (0 level ahead, -1.57 straight up, positive dips the head), worked out into the weapon bone's angle after the poses.
 
-// ---- his figure: built in Blender (tools/blender/oswin.py), one piece per bone -----------------------------------------
-// (pass 296) The Carnival King as a parade giant gone wrong: a porcelain mask with a fixed grin lit from inside, cracked across,
-// where his face should be; a crooked crown too tall for him; a great pleated ruff; puffed and slashed magenta sleeves;
-// a paunch in a quilted doublet; white mime's gloves, the left torn at its long black nails; a torn fold of the mantle
-// over his left shoulder; striped hose and curled shoes; a magenta mantle to the floor with
-// an ermine collar and gold tassels. His sceptre is a firework: a crowned cage of rockets on a gold staff, fuses lit.
-// Lit fuses wind up his gloves and down his doublet (`burn`) only while he burns. The model id is kept (saves, tests).
+// ---- his figure: built in Blender (tools/blender/oswin.py, the shared figure kit), one piece per bone ----------------------
+// (pass 448, S4b) The parade king of Confetti Key: the drum major at the head of the parade that never ends. A
+// bandmaster's crimson tunic with gold frogging and a white crossbelt over a king's paunch, gold fringed epaulettes,
+// puffed and slashed magenta sleeves, white gloves on the Firework Sceptre (a drum major's mace, its head a crowned cage of
+// rockets, fuses lit), a great pleated ruff, a magenta mantle to the floor with an ermine collar and a gold hem, white
+// breeches and tall black boots. His face: a porcelain half mask with crimson diamonds through the eyes and a long nose,
+// under it his own jaw, a laughing open mouth and a curled moustache; a crooked crown too tall for him on a dark mane.
+// Lit fuses wind up his gloves (`burn`) only while he burns. The model id is kept (saves, tests).
 MODEL_DEFS.oswinFirstCrown = {
-  extends: 'ironKnight', faction: 'ironbound', budget: 'boss', fit: 1.0, limbSides: 8, rim: 0.5,
-  proportions: { shoulderX: 0.42, torsoW: 0.3, torsoD: 0.2, armR: 0.085, legR: 0.1, headR: 0.12, handR: 0.07, footLen: 0.34 },
-  // (pass 296) he looms: chest bowed, the masked head thrust forward and tipped down at you
-  posture: { chest: [0.14, 0, 0], neck: [0.22, 0, 0], head: [-0.04, 0, 0.06], elbowL: [-0.3, 0, 0], elbowR: [-0.35, 0, 0] },
+  extends: 'hollowBase', faction: 'ironbound', budget: 'boss', fit: 1.0, limbSides: 8, rim: 0.5,
+  limbs: {},   // both arms the rig's own length (the figure is built with both elbows at 1.25)
+  proportions: { shoulderX: 0.4, torsoW: 0.28, torsoD: 0.2, armR: 0.08, legR: 0.09, headR: 0.14, handR: 0.07, footLen: 0.32 },
+  // he looms a little: chest bowed, the masked head forward and tipped down at you
+  posture: { chest: [0.06, 0.08, 0], neck: [0.1, -0.06, 0], head: [-0.04, -0.1, 0.08], armL: [0, 0, 0.14], elbowL: [-0.6, 0, 0], elbowR: [-0.35, 0, 0] },   // (pass 448) a showman's lean, the free hand out from his side: not a doll's stance
   materials: {
-    mask: { tex: 'paleSkin', tint: 0xf2ece2, decay: 0.2 },                   // old porcelain, the paint worn at its edges
-    paint: { tex: 'abbeyLinen', tint: 0xc0122c, decay: 0.15 },               // the lips, the diamonds, the rouge: crimson
-    dark: { tex: 'ashSoot', tint: 0x140a12, decay: 0.2 },                    // the grin cut deep, the eye holes, his shoes
-    ribbon: { tex: 'duelistVelvet', tint: 0x4a1866, decay: 0.4, double: true },
-    gold: { tex: 'sentinelFiligree', tint: 0xe8b440, decay: 0.35, rim: 0.5 },
-    robe: { tex: 'duelistVelvet', tint: 0xe0108c, decay: 0.35, double: true, rim: 0.3 },   // carnival magenta, sooted
-    doublet: { tex: 'quiltedGambeson', tint: 0x2c1036, decay: 0.45 },
-    ruff: { tex: 'abbeyLinen', tint: 0xeee6d6, decay: 0.3 },                 // the ruff, the ermine, the teeth, the hose
-    glove: { tex: 'abbeyLinen', tint: 0xe6e0d6, decay: 0.25 },
-    rocket: { tex: 'abbeyLinen', tint: 0xd82424, decay: 0.2, rim: 0.5 },     // the sceptre's rockets: the tell's slot
+    skin: { tex: 'paleSkin', tint: 0xe0a088, decay: 0.2 },                   // his own face under the mask, flushed
+    mask: { tex: 'abbeyLinen', tint: 0xf4eee4, decay: 0, rim: 0.3 },         // porcelain, plain (pass 442: a mottled mask read as a blotchy face)
+    paint: { tex: 'abbeyLinen', tint: 0xc0122c, decay: 0 },                  // the crimson diamonds through the eyes
+    eye: { glow: 0xffd060 },                                                 // small gold lights deep in the mask's holes
+    dark: { tex: 'ashSoot', tint: 0x140a12, decay: 0.1 },                    // the open mouth, the sockets, the ermine's tails
+    hair: { tex: 'ashSoot', tint: 0x3a1a34, decay: 0 },                      // a dark plum mane and moustache, so the white mask reads against it
+    gold: { tex: 'abbeyLinen', tint: 0xe8b440, decay: 0.1, rim: 0.5 },       // the crown, frogging, epaulettes, cuffs, the mantle's hem
     spark: { glow: 0xffc850 },                                               // the crown's paste jewels and the lit fuses
-    grin: { glow: 0xffa030 },                                                // the grin, lit from inside
+    coat: { tex: 'abbeyLinen', tint: 0xf04050, decay: 0.05 },                // the bandmaster's crimson tunic, a step lighter than meant (pass 442: a dark coat at dusk reads as one shell)
+    puff: { tex: 'abbeyLinen', tint: 0xff40b0, decay: 0.05 },              // the puffed sleeves: carnival magenta
+    belt: { tex: 'abbeyLinen', tint: 0xf2ece2, decay: 0.1 },                 // the white crossbelt
+    ruff: { tex: 'abbeyLinen', tint: 0xf2ece2, decay: 0.15 },                // the ruff, the rocket's white spiral
+    robe: { tex: 'abbeyLinen', tint: 0xf030a0, decay: 0.1, double: true, rim: 0.3 },   // the mantle, magenta velvet
+    ermine: { tex: 'abbeyLinen', tint: 0xf4f0e8, decay: 0 },   // (margitFur drew it dark at dusk)
+    glove: { tex: 'abbeyLinen', tint: 0xf0ece4, decay: 0.15 },
+    breeches: { tex: 'abbeyLinen', tint: 0xe8e0cc, decay: 0.2 },
+    boots: { tex: 'ashSoot', tint: 0x1a1418, decay: 0, rim: 0.4 },
+    rocket: { tex: 'abbeyLinen', tint: 0xf0e4c8, decay: 0.1, rim: 0.5 },     // the sceptre's rockets, paper white: the tell's slot (pass 448, bars judge: red rockets read as a red tell before every blue blow)
+    ribbon: { tex: 'duelistVelvet', tint: 0x4a1866, decay: 0.2 },
     burn: { glow: 0xff4ab0, burn: true },
-    eye: { glow: 0xffd060 },
   },
   bones: {
-    loinF: { parent: 'spin', at: [0, -0.02, 0.2] }, loinB: { parent: 'spin', at: [0, -0.02, -0.2] },
     capeA: { parent: 'chest', at: [0, 0.58, -0.28] }, capeB: { parent: 'capeA', at: [0, -0.44, -0.04] }, capeC: { parent: 'capeB', at: [0, -0.44, -0.03] },
   },
   body: { torso: null, pelvis: null, arms: null, legs: null, head: null, neck: null, hands: null, feet: null },
   parts: Object.entries({
-    head: ['mask', 'paint', 'dark', 'grin', 'ruff', 'ribbon', 'gold', 'spark'], chest: ['doublet', 'gold', 'ruff', 'ruff.1', 'dark', 'robe', 'burn'],
-    spin: ['doublet', 'gold'], loinF: ['robe', 'gold'], loinB: ['robe', 'gold'], capeA: ['robe', 'gold'], capeB: ['robe', 'gold'], capeC: ['robe', 'gold'],
-    armL: ['robe', 'robe.1', 'doublet', 'ribbon', 'gold'], armR: ['robe', 'doublet', 'ribbon', 'gold'],
-    elbowL: ['glove', 'glove.1', 'gold', 'burn', 'dark'], elbowR: ['glove', 'glove.1', 'gold', 'burn'],
-    legL: ['doublet'], legR: ['doublet'], kneeL: ['robe', 'doublet', 'gold', 'dark'], kneeR: ['robe', 'doublet', 'gold', 'dark'],
-    weapon: ['gold', 'rocket', 'robe', 'spark', 'ruff'],
-  }).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `oswin:${bone}__${s}`, bone, slot: s.split('.')[0], tile: 0.42,
+    head: ['skin', 'mask', 'paint', 'eye', 'dark', 'hair', 'gold', 'spark'], neck: ['skin'],
+    chest: ['coat', 'ruff', 'belt', 'gold'], spin: ['coat', 'breeches', 'gold'],
+    capeA: ['robe', 'ermine', 'dark'], capeB: ['robe'], capeC: ['robe', 'gold'],
+    armL: ['puff', 'gold'], armR: ['puff', 'gold'],
+    elbowL: ['coat', 'gold', 'glove', 'burn'], elbowR: ['coat', 'gold', 'glove', 'burn'],
+    legL: ['breeches'], legR: ['breeches'], kneeL: ['boots', 'gold'], kneeR: ['boots', 'gold'],
+    weapon: ['gold', 'rocket', 'ribbon', 'spark', 'ruff'],
+  }).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `oswin:${bone}__${s}`, bone, slot: s, tile: 0.42,
     ...(bone === 'weapon' ? { weapon: true } : {}) }))),
   weapon: null,          // the Firework Sceptre is part of the figure (the `weapon: true` pieces above)
   weaponRest: 1.0,       // at rest its head hangs low before his right foot
   // (pass 145) the wind-up's tell sits on what strikes: the sceptre's rockets (`edgeTell`), or a hit's `tell`: a fist or a
-  // foot thrown down. Bone-local at rest: the right fist round the weapon bone's origin, the left 0.36 below the elbow,
+  // foot thrown down. Bone-local at rest: the right fist round the weapon bone's origin, the left the same, 0.34 below the elbow,
   // the feet 0.4 below the knees.
   edgeTell: { slot: 'rocket', size: 0.6, along: 0.8 },
-  tells: { fistR: { bone: 'elbowR', at: [0, -0.36, 0.02], size: 0.34 }, fistL: { bone: 'elbowL', at: [0, -0.36, 0.02], size: 0.34 },
+  tells: { fistR: { bone: 'elbowR', at: [0, -0.34, 0.02], size: 0.34 }, fistL: { bone: 'elbowL', at: [0, -0.34, 0.02], size: 0.34 },
     footR: { bone: 'kneeR', at: [0, -0.4, 0.12], size: 0.5 }, footL: { bone: 'kneeL', at: [0, -0.4, 0.12], size: 0.5 } },
   tellsGrow: true,
-  eyes: { color: 0xffd060, size: 0.019, spread: 0.04, at: [0, 0.176, 0.1] },   // small and bright, deep in the mask's holes
+  softJoints: { chest: 0.3, neck: 0.08, armL: 0.12, armR: 0.12, elbowL: 0.1, elbowR: 0.1, legL: 0.16, legR: 0.16, kneeL: 0.12, kneeR: 0.12 },
+  eyes: null,            // the lights are in the mask (`eye`)
   anim: {
     idle: { breathRate: 0.55, breath: 0.016, headDrift: 0.025, sway: 0.01, twitch: 0 }, walk: { twist: 0.08, roll: 0.05, headNod: 0.025, elbow: 0.08, drag: 0.1 },
     flinch: { head: 0.25, chest: 0.25, arms: 0.2 }, death: { buckle: 0.9, slump: 1.0 },
-    cloth: [{ bone: 'loinF', gain: 0.1, k: 55, damp: 5.2, flutter: 0.03 }, { bone: 'loinB', gain: 0.14, k: 50, damp: 5, flutter: 0.04 },
-      // (pass 145) the mantle hangs down his bowed back and does not stand out over him as a board when he turns (plumb,
-      // as the Regent's, pass 143)
-      { bone: 'capeA', gain: 0.1, k: 38, damp: 4.4, flutter: 0.03, plumb: 0.7, max: 0.4, sideways: 0.5 }, { bone: 'capeB', gain: 0.14, k: 32, damp: 3.8, flutter: 0.04, max: 0.3, sideways: 0.5 },
+    // the mantle hangs down his back and does not stand out over him as a board when he turns (plumb, pass 145)
+    cloth: [{ bone: 'capeA', gain: 0.1, k: 38, damp: 4.4, flutter: 0.03, plumb: 0.7, max: 0.4, sideways: 0.5 }, { bone: 'capeB', gain: 0.14, k: 32, damp: 3.8, flutter: 0.04, max: 0.3, sideways: 0.5 },
       { bone: 'capeC', gain: 0.18, k: 26, damp: 3.2, flutter: 0.06, max: 0.3, sideways: 0.5 }],
   },
 };
@@ -254,6 +263,39 @@ MODEL_DEFS.oswinFirstCrown = {
     armR: [-1.5, 0, -1.3], elbowR: [-0.1, 0, 0], armL: [-0.5, 0, 0.4], elbowL: [-1.0, 0, 0] };
   ATTACK_POSES.oswinBackhand = { ease: heavy, hits: [{ windup: cocked, strike: backhand, follow: { ...backhand, spin: [0, -1.75, 0] } }] };
 
+  // The Grand March (pass 448, Confetti Key's parade; in place of the leap fired by a drinking player, gone with the
+  // flasks): the drum major at the head of his parade. A knee lifted high, the sceptre raised upright like a mace; the foot
+  // stamped forward and the sceptre beaten down ahead on the beat (the floor cracks under it); the other knee, the other
+  // beat; then the sceptre twirled level over his head and brought down across into the floor.
+  const marchUpL = { crouch: 0.02, lean: -0.15, legL: [-1.45, 0, 0], kneeL: [1.45, 0, 0], legR: [0.1, 0, 0], chest: [-0.15, 0, 0], head: [-0.05, 0, 0],
+    armR: [-2.3, 0, -0.35], elbowR: [-0.7, 0, 0], pitch: -1.75, armL: [0.5, 0, 0.35], elbowL: [-0.4, 0, 0] };
+  const beatL = { crouch: 0.25, lean: 0.3, legL: [-0.65, 0, 0], kneeL: [0.35, 0, 0], legR: [0.45, 0, 0], kneeR: [0.3, 0, 0], chest: [0.3, 0, 0], head: [0.1, 0, 0],
+    armR: [-1.25, 0, 0.1], elbowR: [-0.1, 0, 0], pitch: 0.6, armL: [-0.6, 0, 0.35], elbowL: [-0.5, 0, 0] };
+  const marchUpR = { crouch: 0.02, lean: -0.15, legR: [-1.45, 0, 0], kneeR: [1.45, 0, 0], legL: [0.1, 0, 0], chest: [-0.15, 0, 0], head: [-0.05, 0, 0],
+    armR: [-2.3, 0, -0.35], elbowR: [-0.7, 0, 0], pitch: -1.75, armL: [-0.7, 0, 0.35], elbowL: [-0.4, 0, 0] };
+  const beatR = { ...beatL, legR: [-0.65, 0, 0], kneeR: [0.35, 0, 0], legL: [0.45, 0, 0], kneeL: [0.3, 0, 0], armL: [0.5, 0, 0.35] };
+  const twirl = { crouch: 0.12, lean: -0.1, legL: [-0.45, 0, 0], legR: [0.35, 0, 0], spin: [0, -0.7, 0], chest: [-0.2, -0.3, 0], head: [-0.1, 0.4, 0],
+    armR: [-2.9, 0, 0.25], elbowR: [-0.3, 0, 0], pitch: -1.1, armL: [-2.6, 0, -0.5], elbowL: [-0.5, 0, 0] };
+  const sceptreDown = { crouch: 0.4, lean: 0.5, legL: [-0.85, 0, 0], kneeL: [0.6, 0, 0], legR: [0.55, 0, 0], spin: [0, 0.4, 0], chest: [0.45, 0.25, 0], head: [0.15, 0, 0],
+    armR: [-1.0, 0, 0.35], elbowR: [-0.05, 0, 0], pitch: 0.75, armL: [-0.4, 0, 0.6], elbowL: [-0.3, 0, 0] };
+  ATTACK_POSES.oswinMarch = { ease: slam, lag: { weapon: 0.1 }, hits: [{ windup: marchUpL, strike: beatL, follow: beatL }, { windup: marchUpR, strike: beatR, follow: beatR },
+    { windup: twirl, strike: sceptreDown, follow: { ...sceptreDown, crouch: 0.44 } }] };
+
+  // The Encore (pass 448, uncrowned; in place of the Sworn Fist fired by a drinking player): struck, he takes a showman's
+  // bow, one hand on his heart and the other swept out behind him; the swept hand comes round low across you, then from
+  // the bow both burning hands are flung up and wide through you, as his band strikes up.
+  // (pass 448, bars judge: the right hand swept behind him hid its tell) the left hand sweeps, out wide on the side the
+  // fight's camera sees, the right on his heart.
+  const bow = { crouch: 0.2, lean: 0.4, legR: [-0.35, 0, 0], legL: [0.5, 0, 0], kneeL: [0.3, 0, 0], spin: [0, 0.4, 0], chest: [0.75, 0.2, 0], neck: [0.2, 0, 0], head: [0.3, -0.2, 0],
+    armL: [0.6, 0, 1.2], elbowL: [-0.15, 0, 0], armR: [-0.7, 0, 0.45], elbowR: [-2.0, 0, 0] };
+  const lowSweep = { crouch: 0.3, lean: 0.35, legR: [-0.55, 0, 0], kneeR: [0.3, 0, 0], legL: [0.45, 0, 0], spin: [0, -0.7, 0], chest: [0.55, -0.4, 0], head: [0.1, 0.3, 0],
+    armL: [-1.15, 0, -1.0], elbowL: [-0.1, 0, 0], armR: [-0.7, 0, 0.45], elbowR: [-1.8, 0, 0] };
+  const gather = { crouch: 0.38, lean: 0.3, legL: [-0.5, 0, 0], kneeL: [0.5, 0, 0], legR: [0.4, 0, 0], kneeR: [0.4, 0, 0], chest: [0.55, 0, 0], head: [0.2, 0, 0],
+    armR: [-0.35, 0, 0.45], elbowR: [-0.4, 0, 0], armL: [-0.35, 0, -0.45], elbowL: [-0.4, 0, 0] };
+  const flung = { crouch: -0.04, lean: -0.2, legL: [-0.4, 0, 0], legR: [0.3, 0, 0], chest: [-0.35, 0, 0], neck: [-0.15, 0, 0], head: [-0.35, 0, 0],
+    armR: [-2.75, 0, -0.55], elbowR: [-0.1, 0, 0], armL: [-2.75, 0, 0.55], elbowL: [-0.1, 0, 0] };
+  ATTACK_POSES.oswinEncore = { ease: heavy, hits: [{ windup: bow, strike: lowSweep, follow: lowSweep }, { windup: gather, strike: flung, follow: flung }] };
+
   // (pass 145, tools/body-check.cjs) every follow-through carries his weight on past the blow: a fifth again of the
   // wind-up-to-strike change in his lean, his bend and his turn, where the pose written does not already go further.
   const get = (q, ch, i) => (i == null ? q[ch] || 0 : (q[ch] || [0, 0, 0])[i]);
@@ -313,7 +355,7 @@ MODEL_DEFS.oswinFirstCrown = {
     id: 'oswin', model: 'oswinFirstCrown', name: 'Oswin, the Carnival King',
     frameTop: 1.28,   // (pass 381) its drawn figure's top over its height: the lock camera keeps it under the boss bar (CONFIG.lock.top)
     description: 'A deposed king who crowned himself again on the carnival island, behind a painted grin. Every stamp and every blow of his firework sceptre cracks the parade floor open, and the cracks stay open; when he cries "Long live the king!", every one of them stands up as a wall of fireworks. Fight where the floor is whole. At 40% he casts the sceptre down and fights with his burning hands: his fists can be parried, but when he spreads his arms to take hold of you, only a roll gets clear.',
-    scale: 2.2, bulk: 1.3, radius: 1.0, color: 0xc8146a, weapon: 'greataxe', fireworks: [0xff3ca0, 0xffd040, 0x40d8ff, 0xa0ff60, 0xffffff], idle: 'sway',
+    scale: 2.2, bulk: 1.0, radius: 1.0, color: 0xc8146a, weapon: 'greataxe', fireworks: [0xff3ca0, 0xffd040, 0x40d8ff, 0xa0ff60, 0xffffff], idle: 'sway',
     visual: { skin: 0xf2ece2, skinMetal: 0.1, metal: 0.4, roughness: 0.7, rim: 0.9 },
     // hp: pass 45 (v7.65.0), a skilled player alone beats him in about a minute (tools/bot-fights.cjs BOTS=1 CLEAN=1);
     // kept until every boss is reworked (Aleix, 2026-11-13).
@@ -322,11 +364,11 @@ MODEL_DEFS.oswinFirstCrown = {
     defaultPhases: ['crowned', 'uncrowned'],
     phases: {
       crowned: { hp: 3500,
-        attacks: ['tread', 'headsman', 'threefold', 'sceptre', 'kingsLeap', 'royalProgress', 'turn', 'longLive', 'leapPunish'] },
+        attacks: ['tread', 'headsman', 'threefold', 'sceptre', 'kingsLeap', 'royalProgress', 'turn', 'longLive', 'grandMarch'] },
       // Past the worst of his hurt: the axe cast down, the Ember in his hands.
       uncrowned: { at: 0.4, name: 'Oswin, Uncrowned', opener: 'crownCastDown', conceal: ['weapon'], ignite: true,
         cooldown: [2.4, 4.0], approach: 0.75, kite: 0, speed: 3.2, trackRate: 1.9,
-        attacks: ['crownCastDown', 'kingsHold', 'emberFists', 'emptyReign', 'groundBreaker', 'swornFist', 'openHand', 'firstHunger', 'fistPunish', 'backhand'] },
+        attacks: ['crownCastDown', 'kingsHold', 'emberFists', 'emptyReign', 'groundBreaker', 'swornFist', 'openHand', 'firstHunger', 'encore', 'backhand'] },
     },
     attacks: [
       // ---- crowned ------------------------------------------------------------------------------------------------------
@@ -377,10 +419,14 @@ MODEL_DEFS.oswinFirstCrown = {
         hits: [{ startup: 0.9, active: 0.25, follow: 0.8, box: RING(0.6, 3.6, 1.2, 0.25), impact: { ring: 3.0, crack: 1.4, dust: 14, shake: 0.12 } },
                { startup: 1.25, active: 0.45, follow: 0.4, erupt: true, box: FIRE, damage: 40 }], recovery: 3.24,
         damage: 22, heavy: true, poise: 60, knock: 9, lunge: 0, range: 40, box: RING(0.6, 3.6, 1.2, 0.25) },
-      // Drinking where he can see it: the leap, sooner (parried as it lands, as the leap).
-      { id: 'leapPunish', signal: 'blue', name: 'The King\'s Leap', anim: 'chop', pose: 'oswinLeap', when: 'healing', tracking: { rate: 2.6, commit: 0.5 }, markers: glint(0), minRange: 4, chance: 3,
-        hits: [{ startup: 1.0, active: 0.16, follow: 0.5, leap: { from: 0.3, max: 15, short: 2.4 }, seam: { from: 2.0, len: 7 }, impact: { ring: 4.0, crack: 2.4, dust: 22, shake: 0.2 } }],
-        recovery: 2.88, damage: 44, heavy: true, poise: 80, knock: 10, lunge: 0, range: 15, box: { w: 3.0, h: 3.0, d: 4.6, fwd: 2.4, y: 1.2 } },
+      // The Grand March (pass 448, the parade's beat): from off, he marches on you, a knee high and the sceptre beaten
+      // down ahead on each step (parry each beat; each cracks the floor where he trod), then twirled over his head and
+      // brought down across into it. The cracks he leaves are the route his parade took: Long Live the King burns them.
+      { id: 'grandMarch', signal: 'blue', name: 'The Grand March', anim: 'chop', pose: 'oswinMarch', tracking: { rate: 2.4, commit: 0.6 }, markers: glint(0, 1, 2), minRange: 4.5, chance: 0.5,
+        hits: [{ tell: 'footL', startup: 0.95, active: 0.16, follow: 0.35, step: { from: 0.0, speed: 4, side: 0 }, seam: { from: 2.2, len: 4 }, impact: { ring: 1.8, crack: 1.2, dust: 10, shake: 0.1 } },
+               { tell: 'footR', startup: 0.6, active: 0.16, follow: 0.35, step: { from: 0.0, speed: 4, side: 0 }, seam: { from: 2.2, len: 4 }, impact: { ring: 1.8, crack: 1.2, dust: 10, shake: 0.1 } },
+               { startup: 0.9, active: 0.16, follow: 0.45, step: { from: 0.0, speed: 2.5, side: 0 }, seam: { from: 3.0, len: 6 }, impact: { ring: 2.4, crack: 1.8, dust: 14, shake: 0.14 } }], recovery: 2.8,
+        damage: 28, poise: 45, knock: 7, lunge: 1.2, range: 8, box: CHOP },
 
       // ---- the change -----------------------------------------------------------------------------------------------------
       // The Crown Cast Down (the phase opener): the axe held high, then hurled down into the floor: a ring, and the floor
@@ -436,10 +482,12 @@ MODEL_DEFS.oswinFirstCrown = {
       { id: 'backhand', signal: 'blue', name: 'The Backhand', anim: 'sweep', pose: 'oswinBackhand', when: 'behind', tracking: { rate: 1, commit: 0.3 }, chance: 3,
         hits: [{ tell: 'fistR', startup: 0.6, active: 0.16, follow: 0.3 }], recovery: 1.62,
         damage: 24, poise: 40, knock: 8, lunge: 0, range: 4.0, box: { w: 5.6, h: 2.0, d: 5.6, fwd: -0.3, y: 1.4 } },
-      // Drinking where he can see it: the Sworn Fist, sooner and from nearer (pass 145: no longer a grab).
-      { id: 'fistPunish', signal: 'blue', name: 'The Sworn Fist', anim: 'thrust', pose: 'oswinSwornFist', when: 'healing', tracking: { rate: 3.0, commit: 0.5 }, markers: glint(0), minRange: 3, chance: 3,
-        hits: [{ tell: 'fistR', startup: 0.75, active: 0.16, follow: 0.5, leap: { from: 0.4, max: 11, short: 1.6 } }], recovery: 2.4,
-        damage: 40, heavy: true, poise: 75, knock: 10, lunge: 0, range: 11, box: PUNCH },
+      // The Encore (pass 448): struck, he bows; the swept left hand round low across you (parry), then both burning hands flung
+      // up through you from the bow (parry).
+      { id: 'encore', signal: 'blue', name: 'The Encore', anim: 'sweep', pose: 'oswinEncore', when: 'struck', tracking: { rate: 2.4, commit: 0.55 }, markers: glint(0, 1), chance: 0.5,
+        hits: [{ tell: 'fistL', startup: 0.85, active: 0.16, follow: 0.45, box: { w: 5.0, h: 1.4, d: 3.4, fwd: 1.9, y: 0.8 } },
+               { tell: 'fistR', startup: 0.65, active: 0.18, follow: 0.5, step: { from: 0.1, speed: 3, side: 0 }, box: RISE, impact: { ring: 1.8, crack: 0, dust: 10, shake: 0.12 } }], recovery: 2.4,
+        damage: 30, poise: 50, knock: 8, lunge: 1.2, range: 4.2, box: BARE },
     ],
   };
   ENEMY_DEFS.push(OSWIN); ENEMY_BY_ID[OSWIN.id] = OSWIN;
