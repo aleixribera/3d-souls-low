@@ -1365,9 +1365,10 @@
       const fx = e.x - p.x, fz = e.z - p.z;
       sim.press('light'); sim.until(() => p.state === PS.ATTACK, 0.5);
       expect.ok(p.attack && p.attack.id === 'counter' && p.attack.flashStep, `the counter, a flash step (${p.attack && p.attack.id})`);
-      // Quiet foe from here: no new move, nor a reaction, which ignores cooldowns (Haft Back rolls 4/s at someone behind it,
-      // and the flash step ends behind it: whether it fired hung on the random draws earlier tests left; CI, v7.204.0).
-      e.cooldown = 30; e.react = () => null; const n0 = log.length;
+      // Quiet foe from here: no new move, nor a reaction or a punish, which ignore cooldowns (Haft Back rolls 4/s at someone
+      // behind it, CI v7.204.0; the punish of the counter's recovery rolls 40%, CI shard 4 v7.298.0-v7.300.0, pass 318:
+      // whether either fired hung on the random draws earlier tests left).
+      e.cooldown = 30; e.react = () => null; e.punish = () => null; const n0 = log.length;
       sim.until(() => p.attackPhase() === PHASE.RECOVERY || p.state !== PS.ATTACK, 1.5);
       // Pass 312 (`side`): it runs to the foe's flank, not through its middle, and ends beside it, about level with it and
       // clear of its body, where the camera behind the player sees the cut (312b: `past` 0.2, the judges' "hidden").
@@ -1384,7 +1385,7 @@
       c = counterFx.state.cuts[0];
       expect.ok(c && c.open && c.w > thin * 2, `a beat later it opens wide (${thin.toFixed(2)} to ${c && c.w.toFixed(2)})`);
       // The second window of the fight, from a deflect: its slow beat too, and no hint this time.
-      sim.until(() => p.isFree(), 2); e.cooldown = 0; delete e.react; sim.until(() => e.state === ES.CHASE, 4);
+      sim.until(() => p.isFree(), 2); e.cooldown = 0; delete e.react; delete e.punish; sim.until(() => e.state === ES.CHASE, 4);
       faceOff(e, p, 2); e.beginAttack(combo); opens.length = 0;
       deflectString(e, combo);
       const d = opens[opens.length - 1];
