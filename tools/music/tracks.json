@@ -148,7 +148,8 @@
       "bpm": 108,
       "key": "D minor",
       "seconds": 90,
-      "seed": 8501
+      "seed": 8501,
+      "end": 84.83
     },
     "boss-kindling": {
       "file": "boss-kindling-tree.mp3",
@@ -180,7 +181,8 @@
       "bpm": 92,
       "key": "C# minor",
       "seconds": 90,
-      "seed": 8901
+      "seed": 8901,
+      "end": 83.4
     },
     "boss-agathe": {
       "file": "boss-mother-agathe.mp3",
@@ -188,7 +190,8 @@
       "bpm": 150,
       "key": "C# minor",
       "seconds": 100,
-      "seed": 9001
+      "seed": 9001,
+      "end": 97.43
     },
     "aurel": {
       "file": "island-aurel.mp3",
