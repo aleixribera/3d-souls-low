@@ -577,4 +577,5 @@ function applySettings() {
   const q = autoQuality.effective();   // Auto: the detected preset (js/autoquality.js)
   if (applySettings.graphics !== q) { applySettings.graphics = q; visuals.setQuality(q); }   // only when it changed: a quality change rebuilds shaders
   audio.setVolume(clamp(Number(settings.volume), 0, 10) / 10);
+  if (typeof music !== 'undefined') music.setVolume(clamp(Number(settings.music), 0, 10) / 10);
 }

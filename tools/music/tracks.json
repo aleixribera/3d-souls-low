@@ -1,0 +1,40 @@
+{
+  "tracks": {
+    "title": {
+      "file": "title-shanty.mp3",
+      "caption": "rousing instrumental sea shanty adventure theme, accordion lead melody, fiddle, tin whistle, stomping folk drums, pizzicato strings, bold brass swells, anime pirate adventure, bright, cheeky, heroic",
+      "bpm": 112,
+      "key": "D major",
+      "seconds": 90,
+      "seed": 1101,
+      "end": 87.1
+    },
+    "island": {
+      "file": "island-gull-rock.mp3",
+      "caption": "calm instrumental seaside island exploration music, acoustic guitar, accordion, wooden flute melody, light hand percussion, soft strings, curious and warm, folk adventure game soundtrack",
+      "bpm": 96,
+      "key": "G major",
+      "seconds": 90,
+      "seed": 2101,
+      "end": 87.19
+    },
+    "raid": {
+      "file": "raid-corvel.mp3",
+      "caption": "tense instrumental pirate raid in a burning harbor town, driving taiko and snare drums, low string ostinato, accordion stabs, brass hits, urgent and adventurous action game soundtrack",
+      "bpm": 128,
+      "key": "D minor",
+      "seconds": 90,
+      "seed": 3101,
+      "end": 85.7
+    },
+    "boss": {
+      "file": "boss-pirate-battle.mp3",
+      "caption": "epic instrumental orchestral pirate boss battle, fast, heavy taiko drums, aggressive brass, wordless choir, fiddle runs, anime action climax, high energy, swashbuckling",
+      "bpm": 150,
+      "key": "E minor",
+      "seconds": 100,
+      "seed": 4101,
+      "end": 97.35
+    }
+  }
+}

@@ -208,6 +208,16 @@ function connect(url, origin, headers = {}) {
       const chunks = []; res.on('data', c => chunks.push(c)); res.on('end', () => resolve({ res, body: Buffer.concat(chunks) }));
     }));
     assert.equal(zlib.gunzipSync(raw.body).toString(), text);
+    // Byte ranges on binary files (Safari plays the music's <audio> only from a server that answers them).
+    const icon = '/assets/app/icon-192.png', whole = Buffer.from(await (await fetch(origin + icon)).arrayBuffer());
+    r = await fetch(origin + icon, { headers: { Range: 'bytes=10-19' } });
+    assert.equal(r.status, 206); assert.equal(r.headers.get('content-range'), `bytes 10-19/${whole.length}`);
+    assert.deepEqual(Buffer.from(await r.arrayBuffer()), whole.subarray(10, 20));
+    r = await fetch(origin + icon, { headers: { Range: 'bytes=-5' } });
+    assert.deepEqual(Buffer.from(await r.arrayBuffer()), whole.subarray(whole.length - 5));
+    assert.equal((await fetch(origin + icon, { headers: { Range: `bytes=${whole.length}-` } })).status, 416);
+    assert.equal((await fetch(origin + icon, { headers: { Range: 'bytes=9-2' } })).status, 200, 'a reversed range: the whole file');
+    assert.equal((await fetch(origin + icon, { headers: { Range: 'bytes=0-1', 'If-Range': 'W/"old"' } })).status, 200, 'a stale If-Range: the whole file');
     assert.equal((await fetch(origin + '/js/%2e%2e/server/index.cjs')).status, 404, 'traversal guard intact');
     assert.equal((await fetch(origin + '/server/index.cjs')).status, 404);
     console.log('Transport: pending/per-address/hello caps, capacity at hello, roster coalescing, wire prototype ids, baselines, kicks, tick failure and static caching passed.');

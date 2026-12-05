@@ -6059,6 +6059,28 @@
     expect.ok(Math.hypot(e.x - x0, e.z - z0) > 0.2 || e.state !== ES.IDLE, 'boss now moves or attacks');
   });
 
+  test('Music: the title in menus, the island\'s own track in a level, the boss track near an awake boss, held a moment after', () => {
+    const M = MUSIC, alive = () => true, boss = (x, awake = true) => ({ x, z: 0, alive, isBoss: () => true, awake: () => awake });
+    const g = (mode, level, enemies = []) => ({ mode, kind: 'level', level, player: { x: 0, z: 0 }, enemies });
+    music.reset();
+    try {
+      expect.ok(music.pick({ mode: 'menu' }, 0) === M.cues.title, 'menus: the title');
+      expect.ok(music.pick(g('play', { id: 'gull-rock' }), 0) === M.levels['gull-rock'], 'Gull Rock: its own track');
+      expect.ok(music.pick(g('play', { id: 'nowhere' }), 0) === M.cues.level, 'a level with none: the default');
+      expect.ok(music.pick(g('play', { id: 'x', music: 'raid' }), 0) === 'raid', 'a level\'s own `music` wins');
+      expect.ok(music.pick(g('play', { id: 'gull-rock' }, [boss(M.bossRange * 2)]), 0) === M.levels['gull-rock'], 'a boss far off: still the island');
+      expect.ok(music.pick(g('play', { id: 'gull-rock' }, [boss(5, false)]), 0) === M.levels['gull-rock'], 'a hidden boss: still the island');
+      expect.ok(music.pick(g('play', { id: 'gull-rock' }, [boss(5)]), 10) === M.cues.boss, 'an awake boss close by: the boss track');
+      expect.ok(music.pick(g('play', { id: 'gull-rock' }), 10 + M.bossHold * 0.5) === M.cues.boss, 'held a moment after it leaves');
+      expect.ok(music.pick(g('play', { id: 'gull-rock' }), 10 + M.bossHold + 0.1) === M.levels['gull-rock'], 'then back to the island');
+      const hob = { x: 5, z: 0, alive, isBoss: () => false, awake: () => true, baseDef: { id: 'hob' } };
+      expect.ok(music.pick(g('play', { id: 'gull-rock', story: { boss: 'hob' } }, [hob]), 30) === M.cues.boss, 'the story boss of the level counts too');
+      expect.ok(music.pick(g('play', { id: 'gull-rock' }, [hob]), 30 + M.bossHold + 0.1) === M.levels['gull-rock'], 'but a plain foe of that kind elsewhere does not');
+      expect.ok(music.pick({ mode: 'loading' }, 20) === music.state().cue, 'loading keeps whatever plays');
+      expect.ok(validateMusic().length === 0, validateMusic().join(' '));
+    } finally { music.reset(); }
+  });
+
   // shard [k, n]: only the k-th (0-based) of n runs of consecutive matching tests, so CI can split the suite across
   // jobs. Consecutive, because neighbours share their levels, models and textures, which each job builds once. With
   // `weights` (test name -> seconds, tests/shard-weights.json) the runs are equal in time, else equal in count; a test

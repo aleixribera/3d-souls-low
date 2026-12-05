@@ -53,7 +53,7 @@ function createServer(options = {}) {
   // Static files. The page's scripts load as `js/<file>?v=<LOAD_STAMP>`; the served page adds this release's build
   // hash to that query, so a matching versioned file is immutable while a redeploy always changes its URL.
   // Everything else revalidates (ETag of size + mtime + build). Text bodies are gzipped once and kept in memory.
-  const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.css': 'text/css', '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
+  const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.css': 'text/css', '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg' };
   const textTypes = new Set(['.html', '.js', '.svg', '.css', '.json', '.webmanifest']);
   const stamp = fs.readFileSync(path.join(root, 'combat-arena-3d.html'), 'utf8').match(/const LOAD_STAMP = '([^']+)'/)?.[1];
   const version = stamp ? `${stamp}-${build}` : null;
@@ -103,8 +103,20 @@ function createServer(options = {}) {
       res.setHeader('ETag', etag);
       if (String(req.headers['if-none-match'] || '').split(',').some(tag => tag.trim() === etag)) { res.writeHead(304).end(); return; }
       if (!textTypes.has(ext)) {
-        res.setHeader('Content-Length', stat.size);
-        if (req.method === 'HEAD') res.end(); else fs.createReadStream(file).on('error', () => res.destroy()).pipe(res);
+        // Byte ranges: Safari plays an <audio> (the music, assets/music/) only from a server that answers them.
+        res.setHeader('Accept-Ranges', 'bytes');
+        // A range only for the file as it is now (If-Range: its ETag), and a malformed or reversed one is ignored: the whole file.
+        const range = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range || ''));
+        const current = !req.headers['if-range'] || req.headers['if-range'] === etag;
+        let start = 0, end = stat.size - 1;
+        if (range && current && (range[1] || range[2]) && !(range[1] && range[2] && Number(range[2]) < Number(range[1]))) {
+          if (range[1]) { start = Number(range[1]); if (range[2]) end = Math.min(end, Number(range[2])); }
+          else start = Math.max(0, stat.size - Number(range[2]));
+          if (start >= stat.size) { res.setHeader('Content-Range', `bytes */${stat.size}`); res.writeHead(416).end(); return; }
+          res.statusCode = 206; res.setHeader('Content-Range', `bytes ${start}-${end}/${stat.size}`);
+        }
+        res.setHeader('Content-Length', end - start + 1);
+        if (req.method === 'HEAD') res.end(); else fs.createReadStream(file, { start, end }).on('error', () => res.destroy()).pipe(res);
         return;
       }
       let entry;

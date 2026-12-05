@@ -195,6 +195,7 @@ Object.assign(Game, {
         go: () => { settings.graphics = 'auto'; autoQuality.recheck(); saveSettings(); applySettings(); this.showMenu('options', true); } },
       toggle('graphics', 'FPS counter', 'fpsCounter', '', v => v === true),
       slider('sound', 'Volume', 'volume', 0, 10, ''),
+      slider('sound', 'Music', 'music', 0, 10, ''),
       { name: 'Reset to defaults', size: 'foot', desc: '', go: () => {
         const graphics = settings.graphics;   // the quality stays: changing it rebuilds the shaders, and Auto already chose it
         Object.assign(settings, readSettings(null), { graphics, keys: settings.keys });   // the keys have their own reset (Controls)

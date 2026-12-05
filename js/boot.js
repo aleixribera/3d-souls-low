@@ -203,7 +203,7 @@ function resize() {
 }
 
 // Data check first: a broken reference stops here with a readable message.
-const dataErrors = validateData().concat(validateAudio());
+const dataErrors = validateData().concat(validateAudio(), validateMusic());
 if (dataErrors.length) {
   window.__bootError('The game data has problems:\n\n• ' + dataErrors.join('\n• '));
   throw new Error('Game data check failed: ' + dataErrors.join(' | '));

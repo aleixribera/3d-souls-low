@@ -214,7 +214,7 @@ const SETTINGS_KEY = 'combat-arena-3d.settings';
 // `v`: the settings format (2 since v7.18: the one-time volume migration below has run). `keys`: the player's own keys,
 // { slot id: code } for each BIND_SLOTS slot moved off its default (bindKey).
 const DEFAULT_SETTINGS = Object.freeze({ v: 2, sensitivity: 5, invert: false, hudScale: 1,
-  graphics: CONFIG.VISUALS.defaultQuality, volume: 5, cameraMotion: true, lessons: true, fpsCounter: false, practiceFight: 1, keys: Object.freeze({}) });
+  graphics: CONFIG.VISUALS.defaultQuality, volume: 5, music: 6, cameraMotion: true, lessons: true, fpsCounter: false, practiceFight: 1, keys: Object.freeze({}) });
 // The operating system asks for reduced motion: camera motion starts off until the player chooses otherwise.
 const prefersReducedMotion = () => { try { return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 // Saved graphics choices from before the two presets (pass 57): Low and High both became Normal.
@@ -227,7 +227,7 @@ function readSettings(value) {
     if (typeof value[key] === 'boolean') clean[key] = value[key];
   // Preserve a steadier view when either of the former camera options was disabled.
   if (value.screenShake === false) clean.cameraMotion = false;
-  for (const [key, min, max, step] of [['sensitivity', 1, 10, 1], ['hudScale', 0.7, 1.5, 0.1], ['volume', 0, 10, 1]])
+  for (const [key, min, max, step] of [['sensitivity', 1, 10, 1], ['hudScale', 0.7, 1.5, 0.1], ['volume', 0, 10, 1], ['music', 0, 10, 1]])
     if (Number.isFinite(value[key])) clean[key] = Math.round(clamp(value[key], min, max) / step) / (1 / step);
   if (clean.volume === 8 && value.v !== 2) clean.volume = 5;   // v7.14: the old default 8 became 5, once (not a later choice of 8)
   if (['auto', ...Object.keys(CONFIG.VISUALS.quality)].includes(value.graphics)) clean.graphics = value.graphics;

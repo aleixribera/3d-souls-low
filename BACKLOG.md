@@ -50,6 +50,22 @@ which R5a and R5 replace).
 - Other games' names left in code (pass 176): Margit, Malenia, `destined`, Black Blade, Tarnished, Mohg, Morgott and
   others, mostly comments and old tests; clear, then add to `docs/old-names.txt`.
 
+- Found (2026-12-05, game-feel guides from the gamedev-skills and threejs-game-skills packs, checked against the code;
+  the combat rework may have chosen some on purpose, so measure with `tools/feel-compare.cjs` first):
+  1. Enemy wind-ups make no sound: `attackStart` reaches only the HUD (`js/hud.js`); swings sound at ACTIVE
+     (`js/audio.js` attackPhase). A short rising cue on the wind-up, pitched by size, so new players learn timing by ear.
+  2. Struck bodies barely react, bosses not at all (`js/impact.js` jitter only): a drawing-only squash pop on the rig
+     (about 1.06/0.94 over 0.15 s along the blow), bigger for heavy blows.
+  3. Screen shake is a fresh random offset each frame, the strongest wins (`js/game.js` shake, `js/game-view.js`):
+     trauma (events add, decays) with shake = trauma squared, from summed sines, biased along the blow.
+  4. Light blows pause the whole world 0.07-0.11 s (`js/data/player.js`, `js/game.js`); guides say 0.04-0.06 s and
+     only attacker and target frozen (Boss Rush already freezes per body, `js/lobby-sim.js`).
+  5. Sound ignores slow motion (`js/dodge-moment.js`, `js/kill-moment.js`): drop pitch and close the mix low-pass a
+     little while they run.
+  6. Camera motion is on or off (`js/input.js` cameraMotion): a 0-100 % slider, so new players turn it down, not off.
+  7. Music: the island and boss tracks are in (`js/music.js`); next, a sting on `bossPhase` and a layer that rises
+     with the fight (low health, posture break).
+
 ## Menus
 - Find (267, `tools/menu-perf.cjs --profile`): a fresh browser's first lobby open drops a 100 ms frame; first press 46
   ms in `audio.init` (P1's).
