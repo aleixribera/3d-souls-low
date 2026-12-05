@@ -47,6 +47,9 @@ const pace = B.pace, dmg = B.damageMul, poise = B.def.poise;
 A.hp = 0; A.setState(ES.DEAD); step(dt * 2);
 assert.ok(air.suited(B) && B.pace > pace && B.damageMul > dmg && B.def.poise > poise, `the last of a line suits up (pace ${pace} -> ${B.pace.toFixed(2)}, poise ${poise} -> ${B.def.poise})`);
 assert.equal(heard.airSuit, 1); step(1); assert.equal(heard.airSuit, 1, 'once');
+// and the last of a line's wounds stick: no partner left to strike
+const hpB = B.hp; hit(B, 25); step(L.hold + 25 / (L.pump * B.def.hp) + 1);
+assert.equal(B.hp, hpB - 25, 'the last of a line keeps its wounds');
 
 // Old Ironlung's crank: every loose wound on his line back at once
 const crew = zoneFoes('bd-cranes'), boss = crew.find(e => e.def.id === 'bdIronlung'), mates = crew.filter(e => e !== boss);
@@ -57,9 +60,11 @@ assert.ok(air.loose(mates[0]) > 0);
 const crank = boss.def.attacks.find(a => a.hits.some(h => h.pump));
 assert.ok(crank && crank.signal === 'blue', 'his crank a blue blow (a counter stops it)');
 boss.attack = crank; boss.hitIndex = 0; boss.state = ES.ACTIVE; step(dt);
-assert.equal(mates[0].hp, mates[0].def.hp, 'his crank pumps the wound back at once');
+assert.ok(mates[0].hp < mates[0].def.hp && heard.airPump === 0, 'a crank that never lands (countered, dodged, missed) pumps nothing');
+events.emit('strike', { strike: {}, attacker: boss, target: null, blocked: true }); step(dt);
+assert.equal(mates[0].hp, mates[0].def.hp, 'his crank, landed or blocked, pumps the wound back at once');
 assert.equal(heard.airPump, 1);
-boss.state = ES.IDLE; step(dt);
+boss.state = ES.IDLE; step(dt); assert.equal(heard.airPump, 1, 'once a blow');
 
 // The great bell: the sisters on one line
 const sisters = zoneFoes('bd-greatbell');
@@ -67,4 +72,5 @@ assert.ok(sisters.length === 2 && sisters[0].line && sisters[0].line === sisters
 // a boss keeps its own phases as its suit
 const H = sisters[0], hp0 = H.damageMul; sisters[1].hp = 0; sisters[1].setState(ES.DEAD); step(dt * 2);
 assert.ok(air.suited(H) && H.damageMul === hp0, 'a boss alone keeps its own phase, nothing added');
+const hH = H.hp; hit(H, 60); step(L.hold + 3); assert.equal(H.hp, hH - 60, 'and the sister left alone can be brought down: her wounds stick');
 console.log(`brassdeep-airline: hold ${L.hold} s, pump ${L.pump} a s, suit ${JSON.stringify(L.suit)}; ${heard.airSeal} seals, ${heard.airPumping} pumped back: ok`);

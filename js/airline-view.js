@@ -70,12 +70,12 @@ void main() {
         const list = z.airLines[word];
         let A = null; for (const e of list) if (e.alive()) { A = e; break; }
         if (!A) continue;
+        // one hose a pair, its air running to whichever end is pumping (the hub's own pumping: drawn from the far end)
+        const hub = airline.pumping(A);
         for (const B of list) {
-          if (B === A || !B.alive()) continue;
-          if (h < hoses.length) hose(h++, A, B, airline.pumping(B) ? 1 : 0);
+          if (B === A || !B.alive() || h >= hoses.length) continue;
+          if (hub) hose(h++, B, A, 1); else hose(h++, A, B, airline.pumping(B) ? 1 : 0);
         }
-        // the hub's own pumping shows on each hose to him from the far end: drawn reversed
-        if (airline.pumping(A)) for (const B of list) if (B !== A && B.alive() && h < hoses.length) hose(h++, B, A, 1);
         for (const e of list) {
           if (r >= rings.length || !e.alive() || !(airline.loose(e) > 0)) continue;
           const R = rings[r++], rad = (e.bodyRadius || 0.6) * (e.def.scale || 1) * 0.7 + C.pad, U = R.material.uniforms, pump = airline.pumping(e);

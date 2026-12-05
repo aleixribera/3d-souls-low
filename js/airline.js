@@ -11,19 +11,22 @@
 //              its blows' damage times `damage`, its poise at least `poise` times its own (a boss keeps its own phases);
 //   - a gated zone member's  line: '<word>'   the bodies of one zone with the same word share a line (two, or more: a
 //       pump master and his crew);
-//   - an attack hit's  pump: true   (a foe's) as it lands, every loose wound on its owner's line pumps back at once.
+//   - an attack hit's  pump: true   (a foe's) as it lands (struck or blocked; a counter, a dodge or a miss stops it),
+//       every loose wound on its owner's line pumps back at once.
 // The rule, as the player meets it:
 //   - any loss of a line body's health (a blow, a zip's, a counter's, a burn) is loose for `hold` s from the first loss;
 //   - any loss on another body of the same line seals it (and a blow landing on two partners at once seals both);
 //   - once `hold` runs out the loose wound pumps back at `pump` a second, until a partner is struck or it is all back;
 //   - a body that falls while its wound is loose stays down (the line pumps wounds back, never a death);
-//   - the last of a line left standing suits up, once.
+//   - the last of a line left standing suits up, once, and from then on its wounds stick (no partner left to strike).
 // Events: airLoose { body, loose }, airSeal { body, by, sealed }, airPumping { body }, airBack { body, amount },
 // airSuit { body }, airPump { body, partners }.
 // Alone in the page (Game.update) and wherever Game.update runs. Online play is Boss Rush and the Weekly Run (AGENTS.md
 // rule 7): the lobby's simulation does not step it.
 const airline = (() => {
-  const stateOf = e => e.air || (e.air = { last: e.hp, loose: 0, clock: 0, pumping: false, suited: false, pumped: false });
+  const stateOf = e => e.air || (e.air = { last: e.hp, loose: 0, clock: 0, pumping: false, suited: false, crank: false });
+  // A pump hit that lands (Game's 'strike': struck or blocked, never a parried, dodged or missed one) cranks the pump.
+  events.on('strike', d => { const e = d.attacker, a = e && e.line && e.attack, h = a && a.hits && a.hits[e.hitIndex]; if (h && h.pump) stateOf(e).crank = true; });
   // A zone's lines: { word: [bodies] }, kept on the zone and rebuilt when its actors change.
   function linesOf(z) {
     if (z.airLines && z.airLinesOf === z.actors && z.airLinesN === z.actors.length) return z.airLines;
@@ -60,6 +63,8 @@ const airline = (() => {
         const lines = linesOf(z);
         for (const word in lines) {
           const list = lines[word];
+          let alive = 0;
+          for (const e of list) if (e.alive()) alive++;
           // 1. who lost health since the last step: their loss is loose; then each such loss seals its partners
           let struck = 0;
           for (const e of list) {
@@ -78,7 +83,7 @@ const airline = (() => {
             for (const e of list) {
               const A = e.air;
               if (!A || !A.hit || !e.alive()) continue;
-              if (struck > 1) { A.loose = 0; A.clock = 0; A.pumping = false; }   // partners struck together seal each other
+              if (struck > 1 || alive < 2) { A.loose = 0; A.clock = 0; A.pumping = false; }   // partners struck together seal each other; the last's wounds stick
               else {
                 if (A.loose <= 0 && !A.pumping) A.clock = L.hold;
                 A.loose += A.hit;
@@ -90,22 +95,18 @@ const airline = (() => {
           // 2. a pump master's crank: every loose wound on his line back at once
           for (const e of list) {
             const A = e.air; if (!A) continue;
-            const h = e.alive() && e.state === ES.ACTIVE && e.attack && e.attack.hits && e.attack.hits[e.hitIndex];
-            if (h && h.pump) {
-              if (!A.pumped) {
-                A.pumped = true;
-                const partners = list.filter(P => P !== e && P.alive() && P.air && P.air.loose > 0);
-                for (const P of partners) { const B = P.air, back = Math.min(B.loose, P.def.hp - P.hp); P.hp += back; events.emit('airBack', { body: P, amount: back }); B.loose = 0; B.clock = 0; B.pumping = false; B.last = P.hp; }
-                events.emit('airPump', { body: e, partners });
-              }
-            } else A.pumped = false;
+            if (!A.crank) continue;
+            A.crank = false;
+            if (!e.alive()) continue;
+            const partners = list.filter(P => P !== e && P.alive() && P.air && P.air.loose > 0);
+            for (const P of partners) { const B = P.air, back = Math.min(B.loose, P.def.hp - P.hp); P.hp += back; events.emit('airBack', { body: P, amount: back }); B.loose = 0; B.clock = 0; B.pumping = false; B.last = P.hp; }
+            events.emit('airPump', { body: e, partners });
           }
           // 3. the clocks: a loose wound waits `hold`, then pumps back
-          let alive = 0;
           for (const e of list) {
             const A = e.air; if (!A) continue;
             if (!e.alive()) { A.last = e.hp; continue; }
-            alive++;
+            if (alive < 2 && A.loose > 0) { A.loose = 0; A.clock = 0; A.pumping = false; }   // its partners fell while it waited
             if (A.loose > 0 && !A.pumping) {
               A.clock -= dt;
               if (A.clock <= 0) { A.pumping = true; events.emit('airPumping', { body: e }); }
@@ -118,7 +119,7 @@ const airline = (() => {
             A.last = e.hp;
           }
           // 4. the last of a line suits up
-          if (alive === 1 && list.length > 1) for (const e of list) if (e.alive()) suit(e, L.suit);
+          if (alive === 1) for (const e of list) if (e.alive()) suit(e, L.suit);
         }
       }
     },
