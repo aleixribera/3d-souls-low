@@ -68,7 +68,8 @@
     moves: { approach: { style: 'dart', speed: 10, time: 0.3, rest: [0.3, 0.7], side: 0.9 }, flank: { at: Math.PI / 2, weight: 0.6 } },
     attacks: [
       { id: 'flFlick', signal: 'blue', name: 'Flick', anim: 'stab', pose: 'enemyStab', tracking: { rate: 3.4, commit: 0.7 }, markers: glint(0),
-        hits: [{ startup: 0.5, active: 0.1, follow: 0.14 }], recovery: 0.65, damage: 7, poise: 14, knock: 2, lunge: 2.2, range: 2.8, box: { w: 1.0, h: 1.0, d: 1.8, fwd: 1.0, y: 1.0 } },
+        hits: [{ startup: 0.5, active: 0.1, follow: 0.14 }], recovery: 0.65, damage: 7, poise: 14, knock: 2, lunge: 1.4, range: 2.8,   // (pass 447) a shorter lunge: parried, it stood inside the player (glitch sweep)
+        box: { w: 1.0, h: 1.0, d: 1.8, fwd: 1.0, y: 1.0 } },
       { id: 'flDash', signal: 'red', name: 'Glass Dash', anim: 'sweep', pose: 'doorCharge', noParry: true, rollOnly: true, tracking: { rate: 2.6, commit: 0.5 }, minRange: 3, chance: 0.7,
         dash: { speed: 11, from: 0.45 }, hits: [{ startup: 0.7, active: 0.18, follow: 0.22 }], recovery: 1.0,
         damage: 9, poise: 26, knock: 6, lunge: 3, range: 8, box: { w: 1.4, h: 1.2, d: 1.6, fwd: 0.9, y: 0.9 } },
