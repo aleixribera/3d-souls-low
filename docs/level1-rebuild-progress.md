@@ -79,21 +79,40 @@ again on a death. Test: `node tests/solo-browser.cjs "Corvel"`.
     cut 44, jump 48, stair 17). Stairs are the worst: the 13 m pier stair (a 11 deg turn at x 161) and the town stair.
   - Pass 304's camera work is dropped: its boxes and its 5 failing tests were the old town's.
 
+- Pass 329:
+  - The 2-3 foe fights, on pass 327's mechanics and 330's bodies: zone might retuned (`js/levels/corvel-foes.js`). A new
+    player (story-curve's default bot, `LEVEL=corvel CLIMB=1 node tools/story-curve.cjs 16`) falls in 0-19% of the fights
+    of 2 and 3 (1.0-1.2 tries; the elite 2/16, the fort 2/16) and loses 37-54% of a bar there, each fight under ~100 s
+    (health 0.75-0.85 for the groups); the skilled bot never falls. Duels stay gentle (8-12%: the bot blocks a lone foe
+    well; `rest` 0.3-0.6 brought them up from 1-7%). Brann: 14/16 wins, 1.1 tries. In the page: the market won in 37 s,
+    the fort once settled after a death and once won in 121 s with no death; `tools/corvel-play.cjs` now gives a fight
+    60 s plus 50 s a foe (it gave every fight 120 s).
+  - Brann's mast stands at the bow behind him (`mastAt`, a ship field): his fight frame shows him whole
+    (`docs/scorecard/now/corvel-brann.jpg`). The collision pillar was 7 m off the drawn mast; now they match.
+  - Stairs: camera walk on today's main (pass 325's camera, 333's walk): hidden 10, cut 5, jump 5, stair 6, down from
+    the 310c walk's 3 / 5 / 13 / 97 (their work, not this pass's). This pass tried the floor reference (the camera's base
+    following the eased floor only on the ground): 97 -> 64 on the older main, but 6 -> 6 on today's and the camera lower
+    on a climb, so it was dropped. Frames `docs/scorecard/now/camwalk-corvel-<step>-before|after.jpg`.
+  - The beach is sand: a `ground` on a room's look names a surface kind (`sand`: fine grain, no joints) for its floor.
+  - The hills' faces (HILL6/12/16) are cut into ~6 m pieces pushed out 0-4 m, held back within 2 m of a lower floor.
+  - The market: paler stones and a warm room light; the player's contrast there 25 -> 44 (`player-contrast-check`).
+  - The old town's tools now read the new island's fight spots from the level: brightness-check, corvel-views,
+    corvel-foe-frames, glitch-sweep, several-foes, perf-bench's Corvel stop (that last one not run).
+
 ## Next (in order; one slice a pass, each proven in frames)
 
 Linear (Aleix, 2026-12-05: "Quit the shortcuts, remove that idea from your plan, it just confuses, this is now a
 linear game"): one road, no loops or shortcuts back.
 
-1. The beach's floor reads as paving: sand (a floor look without tiles) and wrecks on the shore.
-2. The inner cliffs (HILL6/12/16 outlines) are still straight lines seen from the sea: make them organic where they face
-   the water, without pushing over a lower floor.
-3. The camera on stairs (97 steps over the bar, mostly the pier stair) and Brann's mainmast, which stands between the
-   camera and him on his deck (`docs/scorecard/now/corvel-brann.jpg`).
-4. The bot loses the 2-3 foe fights on time (market, square, fort): with pass 311, check whether a person wins them.
-5. Retarget the old town's tools still on its points: brightness-check, corvel-views, corvel-foe-frames, glitch-sweep,
-   several-foes, camera-clips, perf-bench's Corvel stop.
-6. Brann's entrance plays on the whole gangway even with the pier pair still up (there are no gates): fine for a
-   linear road, but a run past them reaches him with two foes behind.
+1. The camera on the pier stair sits on the player's back going up (`camwalk-corvel-5740-before.jpg`: his back fills the
+   frame, the stair ahead hidden): pass 325's camera; then the 6 stair jolts at the town stair's foot (65, 46) and the
+   pier stair's (137, -42), 0.19 m each, and hidden 10 (6 of them at the gangway, 97.7, -44).
+2. glitch-sweep's fights: foes pressed into each other (cliff 25, fort 16, square 8), mostly a Brute while parried.
+3. The beach's wrecks on the shore.
+4. The duels read soft for the bot (quay 8%): if Aleix finds them too easy, faster turns there, not more damage.
+5. Brann's entrance plays on the whole gangway even with the pier pair still up (no gates).
+6. `corvel-play` and `several-foes` make their clips with libx264, which the laptop's ffmpeg lacks (several-foes has an
+   OpenH264 fallback now; corvel-play does not).
 
 ## How to run and measure
 

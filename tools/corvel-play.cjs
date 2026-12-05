@@ -38,7 +38,7 @@ const fightsOf = page => page.evaluate(() => {
   return G.map((g, i) => {
     const a = Game.zones.find(z => z.id === g.id).actors[0].home, e = i ? G[i - 1].way : L.start;
     const dx = e.x - a.x, dz = e.z - a.z, d = Math.hypot(dx, dz) || 1, k = Math.min(d, 12) / d, x = a.x + dx * k, z = a.z + dz * k;
-    return [g.id, x, z, a.y, Math.atan2(a.x - x, a.z - z), g.id === 'cv-brann' ? 300 : 120];
+    return [g.id, x, z, a.y, Math.atan2(a.x - x, a.z - z), g.id === 'cv-brann' ? 300 : 60 + 50 * (g.enemies || [g]).length];   // (pass 329) a minute and 50 s a foe: a new player's fight of 3 takes ~95 s (story-curve)
   });
 });
 

@@ -704,9 +704,9 @@ async function main() {
       };
       await story('gull-rock');
       await story('corvel');
-      // Corvel's Captain: at the harbour stair's foot (tools/corvel-play.cjs WF(213, 62)), his entrance and his fight.
-      const FOOT0 = [206, 62], FOOT = [143.805, 17.743], WA = -1.65, dx = 213 - FOOT0[0], dz = 62 - FOOT0[1];
-      keepT('corvel-captain', await prof(() => play(30, [FOOT[0] + dx * Math.cos(WA) - dz * Math.sin(WA), FOOT[1] + dx * Math.sin(WA) + dz * Math.cos(WA), 3])));
+      // Corvel's Captain: Brann on his ship's deck, from the pier's end before the gangway (x 94-100; tools/corvel-play.cjs
+      // GANGWAY), walked onto it: his entrance and his fight.
+      keepT('corvel-captain', await prof(() => play(30, [103, -44, 3])));
       await P.page.evaluate(() => { try { storyRun.quit(); } catch (e) { Game.showMenu('main'); } });
       // Boss Rush alone: the lobby, Start, the run to control, then its first fight.
       await toTitle(P.page);

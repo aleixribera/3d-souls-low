@@ -8,30 +8,32 @@
 // The shape (Aleix, 2026-12-04): the two types across five fights of 1 or 2, the elite, the two types again in three
 // bigger fights (the one fight of 3 among them), then Brann. Fights of 1 and of 2 at about equal count (3 and 4), one of 3.
 // Foes take turns (the level's `turns: { at: 1 }`, js/crowd.js): one swing at a time, the others circling.
+// Might (pass 329, `LEVEL=corvel CLIMB=1 node tools/story-curve.cjs 16`): a new player falls in 6-25% of the fights of 2
+// and 3 (1.1-1.3 tries), each under ~100 s (health 0.75-0.85 there); the duels (rest 0.4-0.6) still take a tenth of Brann's toll.
 const CORVEL_FOES = (() => {
   const H = 'harpooner', B = 'doorBrute';
   return {
     // ---- the first stretch: the two types, one or two at a time ----
     beach: { why: 'a Harpooner at the boats drawn up on the sand', intro: { line: 'Brann\'s harpoon says you stop right there!' },
-      might: { damage: 1.3 }, foes: [{ enemy: H, at: [0, 3] }] },
+      might: { damage: 1.6, rest: 0.6 }, foes: [{ enemy: H, at: [0, 3] }] },
     quay: { why: 'a Brute breaking open the fish quay\'s stores with a door off its shed', intro: { line: 'Another door to knock down!' },
-      might: { damage: 0.9 }, foes: [{ enemy: B, at: [0, 3] }] },
+      might: { damage: 2, rest: 0.3, pace: 1.3 }, foes: [{ enemy: B, at: [0, 3] }] },
     market: { why: 'a Harpooner and a Brute loading the market\'s stalls onto a cart',
-      might: { damage: 0.65 }, foes: [{ enemy: H, at: [-3, 4] }, { enemy: B, at: [3, 5] }] },
+      might: { damage: 0.9, health: 0.8 }, foes: [{ enemy: H, at: [-3, 4] }, { enemy: B, at: [3, 5] }] },
     'stair-head': { why: 'a Harpooner holding the top of the town stair',
-      might: { damage: 1.4 }, foes: [{ enemy: H, at: [0, 2.5] }] },
+      might: { damage: 1.8, rest: 0.6 }, foes: [{ enemy: H, at: [0, 2.5] }] },
     square: { why: 'a Harpooner driving the townsfolk out of the burning square',
-      might: { damage: 1.3 }, foes: [{ enemy: H, at: [0, 4] }] },
+      might: { damage: 1.5, rest: 0.6 }, foes: [{ enemy: H, at: [0, 4] }] },
     // ---- the elite ----
     // (pass 327) Odo fights beside a Harpooner, whom he rallies (his `rally`): the fight of 2 the square gave up.
     elite: { why: 'First Mate Odo and his harpooner strip the church of its plate', intro: { line: 'You\'ll not reach the Captain past me.' },
-      might: { damage: 1.0 }, foes: [{ enemy: 'firstMate', at: [0, 5] }, { enemy: H, at: [-4, 3] }] },
+      might: { damage: 1.0, health: 0.85 }, foes: [{ enemy: 'firstMate', at: [0, 5] }, { enemy: H, at: [-4, 3] }] },
     // ---- the last stretch: the two types again, more of them in each ----
     cliff: { why: 'two Brutes barring the cliff road with their doors',
-      might: { damage: 0.7 }, foes: [{ enemy: B, at: [-2.5, 4] }, { enemy: B, at: [2.5, 5.5] }] },
+      might: { damage: 1.1, health: 0.8 }, foes: [{ enemy: B, at: [-2.5, 4] }, { enemy: B, at: [2.5, 5.5] }] },
     fort: { why: 'the fort\'s gunners turned out to stop you: two Harpooners and a Brute', intro: { line: 'Up, lads! Nobody bothers the Captain!' },
-      might: { damage: 0.6 }, foes: [{ enemy: B, at: [0, 6] }, { enemy: H, at: [-4.5, 3.5] }, { enemy: H, at: [4.5, 3.5] }] },
+      might: { damage: 0.8, health: 0.75 }, foes: [{ enemy: B, at: [0, 6] }, { enemy: H, at: [-4.5, 3.5] }, { enemy: H, at: [4.5, 3.5] }] },
     dock: { why: 'a Harpooner and a Brute on the pier to his ship',
-      might: { damage: 0.75 }, foes: [{ enemy: H, at: [-2.5, 4] }, { enemy: B, at: [2.5, 5] }] },
+      might: { damage: 1.1, health: 0.8 }, foes: [{ enemy: H, at: [-2.5, 4] }, { enemy: B, at: [2.5, 5] }] },
   };
 })();

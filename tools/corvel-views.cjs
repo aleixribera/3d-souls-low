@@ -1,14 +1,13 @@
 'use strict';
-// Corvel's harbour (PLAN S4, js/levels/corvel.js, js/sea-dress.js) seen from fixed cameras, headless Edge on Normal:
-// the frames a pass looks at while it works on the town's look, faster than a whole run (tools/corvel-play.cjs).
-//   views (1280x720): the quay, the pier and his burning ship, the harbour from the water, the cliff road down to
-//     the jetty, your ship at the jetty, the town from out at sea; then the chart at the helm (and at 844x390, the
-//     phone) and the sail scene. Frames docs/scorecard/now/corvel-view-<name>.jpg; the frame rate in each view.
-//   scenes (1280x720, pass 252): Brann's entrance played from the stair's foot, a frame in each shot
-//     (corvel-view-entrance-<1..4>.jpg) and the game camera when it ends (entrance-after); the cutting: the bend as you come
-//     down to it (cutting-approach), its cue (cutting-cue) and the rearguard springing off the rocks (cutting-leap).
-//   fires (1280x720): each burning floor (the level's `shifts`) burning, and the wharf's caught halfway through its
-//     warning, from where a player fighting there sees it: corvel-view-fire-<hazard>.jpg (pass 237).
+// Corvel, the big island (PLAN S4, js/levels/corvel.js since pass 310, js/sea-dress.js) seen from fixed cameras, headless
+// Edge on Normal: the frames a pass looks at while it works on the island's look, faster than a whole run (tools/corvel-play.cjs).
+//   views (1280x720): each place from head height at its way in (tools/corvel-frames.cjs ISLE), the island from out at
+//     sea and from above; then his deck and the chart at the helm (and at 844x390, the phone) and the sail scene.
+//     Frames docs/scorecard/now/corvel-view-<name>.jpg; the frame rate in each view.
+//   scenes (1280x720): Brann's entrance, walked up the gangway from the pier, a frame in each shot
+//     (corvel-view-entrance-<1..2>.jpg) and the game camera when it ends (entrance-after).
+//   fires (1280x720): each burning floor (the level's `shifts`: the bell tower's fall on the church square) burning,
+//     and caught halfway through its warning, from the square: corvel-view-fire-<hazard>.jpg (pass 237).
 // Usage: node tools/browser-lock.cjs run <pass> -- node tools/corvel-views.cjs [views] [scenes] [chart] [sail] [fires] [only=<name,...>]
 require('../tests/low-priority.cjs');
 const fs = require('node:fs');
@@ -19,22 +18,20 @@ const { createServer } = require('../server/index.cjs');
 const out = path.join(__dirname, '..', 'docs', 'scorecard', 'now');
 const args = process.argv.slice(2), only = (args.find(a => a.startsWith('only=')) || '').slice(5).split(',').filter(Boolean);
 const parts = args.filter(a => !a.startsWith('only=')), want = p => !parts.length || parts.includes(p);
-// The wharf's layout turned onto the harbour stair's foot (js/levels/corvel.js `WF`; pass 264: the east arm's tip): a
-// square-layout point to where it is now. Pass 264 redrew the town whole; every view below is on its new ground.
-const FOOT0 = [206, 62], FOOT = [143.805, 17.743], WA = -1.65;
-const WF = (x, z) => { const dx = x - FOOT0[0], dz = z - FOOT0[1]; return [FOOT[0] + dx * Math.cos(WA) - dz * Math.sin(WA), FOOT[1] + dx * Math.sin(WA) + dz * Math.cos(WA)]; };
-const WFy = yaw => yaw - WA, WF3 = ([x, y, z]) => { const [a, b] = WF(x, z); return [a, y, b]; };
-// [name, camera from, look at], in the order you walk the town
-const VIEWS = [
-  ['slip', [30, 3.5, -52], [46, 1, -36]], ['quay', [44, 3.5, -40], [57, 1, -20]], ['market', [58, 4, -1], [84, 1.5, 16]],
-  ['market-bay', [70, 4, 2], [110, 4, -30]], ['steps', [79, 3.5, 22], [79, 5, 36]], ['rope', [84, 7.5, 37.5], [50, 5, 41]],
-  ['alley', [36, 7, 46], [38, 5, 60]], ['cooper', [37, 7, 52], [22, 5, 55]], ['well', [41, 11, 75.5], [40, 9, 90]],
-  ['lane', [52, 11, 78], [84, 10, 77]], ['stairs', [70, 11, 76], [66, 12, 92]], ['square', [75, 15.5, 93], [88, 13, 108]],
-  ['church-bay', [90, 16, 100], [110, 0, -20]], ['street', [100, 15.5, 97], [128, 13, 90]], ['loot', [122, 15.5, 92], [145, 12.5, 86]],
-  ['road', [138, 15.5, 74], [141, 12, 48]], ['cliff', [143.8, 16, 42], [130, 3, 0]],
-  ['wharf', WF3([192.4, 8, 26.5]), WF3([223, 3, 44.2])], ['landing', WF3([194, 13, 50]), WF3([205, 3, 58.5])],
-  ['sea', [60, 25, -120], [100, 10, 40]], ['alley-top', [31, 45, 53], [31, 0, 53.2]], ['cutting-top', [138, 60, 48], [138.5, 0, 49]], ['bay-top', [90, 150, -70], [90, 0, 30]],
+// The places as tools/corvel-frames.cjs ISLE has them ([place, x, z, floor y, looking at (x, z)]): each seen from 3.5 m
+// over its floor, looking 1.5 m over it at its point.
+const ISLE = [
+  ['landing', -6, -96, 0, [60, -30]], ['quay', 32, -58, 0, [32, -20]], ['market', 35, 6, 0, [70, 25]], ['terrace', 65, 59, 6, [65, 72]],
+  ['square', 66, 74, 6, [66, 100]], ['street', 108, 87, 7.5, [140, 87]], ['church', 142, 87, 12, [180, 95]], ['cliff', 189, 62, 12, [189, 30]],
+  ['fort', 189, 18, 16, [195, -30]], ['pier-stair', 168, -42, 16, [110, -42]], ['pier', 134, -42, 3, [90, -44]], ['deck', 92, -40, 5, [87, -58]],
 ];
+// [name, camera from, look at], in the order you walk the island, then the whole of it
+const VIEWS = [
+  ...ISLE.map(([name, x, z, y, at]) => [name, [x, y + 3.5, z], [at[0], y + 1.5, at[1]]]),
+  ['sea', [60, 25, -150], [95, 10, 10]], ['bay-top', [95, 200, -90], [95, 0, 10]],
+];
+// The pier's end, before the gangway (x 94-100) onto his deck: where his entrance is walked from.
+const PIER_END = [103, -44, 3, -Math.PI / 2];
 
 (async () => {
   fs.mkdirSync(out, { recursive: true });
@@ -52,11 +49,13 @@ const VIEWS = [
       localStorage.setItem('combatArena.sparring', JSON.stringify({ done: true }));
       localStorage.setItem('combatArena.showcase', JSON.stringify({ seen: '9.9.9', at: Date.now() }));
       localStorage.removeItem('combatArena.storyRun');
-      localStorage.setItem('combatArena.storyRun.seen', JSON.stringify(['cv-opening', 'cv-sail', 'cv-gemini', 'cv-captain']));
+      localStorage.setItem('combatArena.storyRun.seen', JSON.stringify(['cv-opening', 'cv-sail', 'cv-gemini']));
     });
     await page.goto(url); await page.waitForFunction(() => window.__arenaReady, null, { timeout: 120000 });
     await page.evaluate(() => { if (typeof showcase !== 'undefined' && showcase.running) showcase.stop(); storyRun.begin('corvel'); storyCutscene.stop(); });
     await page.waitForFunction(() => Game.level && Game.level.id === 'corvel' && Game.loading <= 0, null, { timeout: 90000 });
+    // the fights' intros counted as played: none takes the camera from a view (his entrance and the sail still play)
+    await page.evaluate(() => { for (const c of Game.level.story.cutscenes) if (/^cv-intro-/.test(c.id)) storyRun.run.played.add(c.id); storyCutscene.stop(); });
     return { page, ctx };
   }
   const fps = page => page.evaluate(() => new Promise(res => { const f = []; let last = performance.now();
@@ -90,61 +89,21 @@ const VIEWS = [
       await page.addStyleTag({ content: '#storyCut .skip{display:none!important}' });
       const put = (x, z, y, yaw) => page.evaluate(([x, z, y, yaw]) => { const p = Game.player; p.x = p.px = x; p.z = p.pz = z; p.y = p.py = world.floorY(x, z, y);
         p.yaw = p.pyaw = yaw; p.vx = p.vz = 0; Game.cam.yaw = yaw; Game.updateCamera(0, true); }, [x, z, y, yaw]);
-      const walk = async ms => { await page.keyboard.down('KeyW'); await page.waitForTimeout(ms); await page.keyboard.up('KeyW'); };
       const at = (i, t) => page.waitForFunction(([i, t]) => storyCutscene.shot > i || (storyCutscene.shot === i && storyCutscene.shotTime >= t) || !storyCutscene.active, [i, t], { timeout: 30000 });
-      const roadA = (d, k = 0) => [139 + Math.cos(-1.62) * d - Math.sin(-1.62) * k, 78.5 + Math.sin(-1.62) * d + Math.cos(-1.62) * k];
-      const yawA = Math.PI / 2 + 1.62;
-      for (const id of await page.evaluate(() => Game.zones.map(z => z.id).filter(id => id !== 'cv-cutting' && id !== 'cv-captain' && id !== 'cv-ambush')))   // the way down open
+      for (const id of await page.evaluate(() => Game.zones.map(z => z.id).filter(id => id !== 'cv-brann')))   // the way to his ship open
         await page.evaluate(id => { for (const a of Game.zones.find(q => q.id === id).actors) if (a.alive()) { a.hp = 0; a.die(); } }, id);
       await page.waitForTimeout(600);
-      // (pass 274, Aleix's note 9) The alley's Brute: the cue as you walk up the alley (ambush-cue), the game camera as it
-      // ends (ambush-after) and a beat later (ambush-burst). Logs where he stands and whether he sees the player.
-      if (!only.length || only.includes('ambush')) {
-        const brute = () => page.evaluate(() => { const e = Game.zones.find(z => z.id === 'cv-ambush').actors.find(a => a.def.id === 'pillagerBrute'), p = Game.player;
-          return `${e.state} at ${e.x.toFixed(1)}, ${e.z.toFixed(1)}; player at ${p.x.toFixed(1)}, ${p.z.toFixed(1)}; ${gateBetween(e, p) ? 'a wall between' : 'in sight'}`; });
-        await put(34.6, 44.6, 4, Math.atan2(36 - 34.6, 53 - 44.6)); await page.waitForTimeout(2500);
-        await page.evaluate(() => { for (const a of Game.zones.find(q => q.id === 'cv-ambush').actors) if (a.def.id === 'torchboy') { a.hp = 0; a.die(); } });
-        console.log(`  ambush in the alley's mouth: ${await brute()}`);
-        await shot(page, 'ambush-mouth');
-        await put(36.4, 51.4, 4, Math.atan2(37 - 36.4, 57 - 51.4)); await page.waitForTimeout(300);
-        await page.keyboard.down('KeyW');
-        await page.waitForFunction(() => storyCutscene.id === 'cv-ambush', null, { timeout: 15000 }).catch(() => {});
-        await page.keyboard.up('KeyW');
-        console.log(`  ambush cue: ${await brute()}`);
-        await at(0, 1.5); await shot(page, 'ambush-cue');
-        await page.waitForFunction(() => !storyCutscene.active, null, { timeout: 30000 });
-        await page.waitForTimeout(150); await shot(page, 'ambush-after'); console.log(`  ambush after: ${await brute()}`);
-        await page.waitForTimeout(1400); await shot(page, 'ambush-burst'); console.log(`  ambush burst: ${await brute()}`);
-        await page.evaluate(() => { for (const a of Game.zones.find(q => q.id === 'cv-ambush').actors) if (a.alive()) { a.hp = 0; a.die(); } });
-        await page.waitForTimeout(800);
-      }
-      if (!only.length || only.includes('cutting')) {
-        await put(...roadA(10), 12, yawA); await page.waitForTimeout(700); await shot(page, 'cutting-approach');
-        await put(...roadA(17.5), 12, yawA); await walk(500);
-        await page.waitForFunction(() => storyCutscene.id === 'cv-cutting', null, { timeout: 10000 });
-        await at(0, 1.6); await shot(page, 'cutting-cue');
-        await page.waitForFunction(() => !storyCutscene.active, null, { timeout: 30000 });
-        await page.keyboard.down('KeyW');
-        await page.waitForFunction(() => Game.zones.find(z => z.id === 'cv-cutting').actors.some(a => a.state === ES.LEAP), null, { timeout: 10000 }).catch(() => {});
-        await page.keyboard.up('KeyW'); await page.waitForTimeout(250); await shot(page, 'cutting-leap');
-        await page.waitForTimeout(1200); await shot(page, 'cutting-fight');
-        console.log(`  cutting: ${await page.evaluate(() => Game.zones.find(z => z.id === 'cv-cutting').actors.map(a => a.def.id + ' ' + a.state + ' y ' + a.y.toFixed(1)).join(', '))}`);
-        await page.evaluate(() => { for (const a of Game.zones.find(q => q.id === 'cv-cutting').actors) if (a.alive()) { a.hp = 0; a.die(); } });
-        await page.waitForTimeout(800);
-      }
       if (!only.length || only.includes('entrance')) {
         await page.waitForFunction(() => Game.player.alive() && !storyCutscene.active, null, { timeout: 30000 });
         await page.evaluate(() => { Game.player.hp = Game.player.maxHp ?? Game.player.hp; });
-        await page.evaluate(() => { const z = Game.zones.find(q => q.id === 'cv-captain'); return z.actors[0].offstage; }).then(o => console.log(`  Brann off stage before his entrance: ${o}`));
-        await put(143.79, 19.7, 3.8, Math.PI / 2 + 1.57); await walk(600);
-        await page.waitForFunction(() => storyCutscene.id === 'cv-captain', null, { timeout: 10000 });
+        await page.evaluate(() => { const z = Game.zones.find(q => q.id === 'cv-brann'); return z.actors[0].offstage; }).then(o => console.log(`  Brann off stage before his entrance: ${o}`));
+        await put(...PIER_END); await page.keyboard.down('KeyW');
+        await page.waitForFunction(() => storyCutscene.id === 'cv-brann', null, { timeout: 15000 }).finally(() => page.keyboard.up('KeyW'));
         await at(0, 1.3); await shot(page, 'entrance-1');
-        await at(1, 0.75); await shot(page, 'entrance-2');
-        await at(2, 0.3); await shot(page, 'entrance-3');
-        await at(3, 1.4); await shot(page, 'entrance-4');
+        await at(1, 1.2); await shot(page, 'entrance-2');
         await page.waitForFunction(() => !storyCutscene.active, null, { timeout: 30000 });
         await page.waitForTimeout(500); await shot(page, 'entrance-after');
-        console.log(`  entrance: ${await page.evaluate(() => { const e = Game.zones.find(q => q.id === 'cv-captain').actors[0]; return e.state + ' at ' + [e.x, e.y, e.z].map(v => v.toFixed(1)).join(', ') + ' drawn ' + !e.asleep; })}`);
+        console.log(`  entrance: ${await page.evaluate(() => { const e = Game.zones.find(q => q.id === 'cv-brann').actors[0]; return e.state + ' at ' + [e.x, e.y, e.z].map(v => v.toFixed(1)).join(', ') + ' drawn ' + !e.asleep; })}`);
       }
       await ctx.close();
     }
@@ -152,8 +111,7 @@ const VIEWS = [
       const { page, ctx } = await open({ width: 1280, height: 720 });
       await page.addStyleTag({ content: '#storyCut{display:none!important}' });
       // [hazard, camera from, look at, warning share (null: burning)]
-      for (const [name, from, look, warn] of [['market-east', [76, 3.6, 6], [92, 0.4, 10]], ['tower-front', [80, 16, 96], [94, 12, 106]],
-        ['wharf-middle', WF3([216, 6.5, 33]), WF3([228, 3, 45])], ['wharf-middle-warning', WF3([216, 6.5, 33]), WF3([228, 3, 45]), 0.5]]) {
+      for (const [name, from, look, warn] of [['tower-front', [172, 16, 90], [195, 12, 106]], ['tower-front-warning', [172, 16, 90], [195, 12, 106], 0.5]]) {
         if (only.length && !only.includes(name)) continue;
         await page.evaluate(warn => { const k = world.kit; k.starts = k.shifts.map(s => k.time - (warn === undefined ? s.warn + 5 : s.warn * warn)); arenaKit.apply(world); }, warn);   // the world holds under the view's cut: applied by hand
         await page.evaluate(([from, look]) => storyCutscene.play({ id: 'view', shots: [{ time: 999, from, to: from, look }] }), [from, look]);
@@ -172,12 +130,11 @@ const VIEWS = [
       await page.evaluate(() => storyCutscene.stop());
       await page.waitForFunction(() => storyResult.open, null, { timeout: 20000 });
       await page.evaluate(() => storyResult.close());
-      // Walk onto the helm from the jetty.
-      // (pass 252) in the wharf's turned layout since pass 241 (WF, as tools/corvel-play.cjs): the stale point put the camera in her hull
-      await page.evaluate(([x, z, yaw]) => { const p = Game.player; p.x = p.px = x; p.z = p.pz = z; p.y = p.py = 3; p.yaw = p.pyaw = yaw; Game.cam.yaw = yaw; Game.updateCamera(0, true); }, [...WF(219, 68.4), WFy(-Math.PI / 2)]);
+      // On his deck amidships facing aft (tools/corvel-play.cjs HELM_WALK), then onto the helm (the level's `helm.at`).
+      await page.evaluate(([x, z, yaw]) => { const p = Game.player; p.x = p.px = x; p.z = p.pz = z; p.y = p.py = world.floorY(x, z, 6); p.yaw = p.pyaw = yaw; Game.cam.yaw = yaw; Game.updateCamera(0, true); }, [87, -51, Math.PI]);
       await page.waitForTimeout(500);
-      if (!phone) await shot(page, 'deck');
-      await page.evaluate(([x, z]) => { const p = Game.player; p.x = p.px = x; p.z = p.pz = z; }, WF(214.2, 69));
+      if (!phone) await shot(page, 'deck-aft');
+      await page.evaluate(() => { const p = Game.player, [x, z] = Game.level.story.helm.at; p.x = p.px = x; p.z = p.pz = z; p.y = p.py = world.floorY(x, z, 6); });
       await page.waitForFunction(() => storyChart.open, null, { timeout: 5000 });
       await page.waitForTimeout(400);
       await shot(page, 'chart' + label);

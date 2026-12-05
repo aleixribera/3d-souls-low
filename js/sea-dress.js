@@ -332,7 +332,7 @@ void main() {
     for (const z of [L / 2 - 3.4, L / 2 - 1.6]) for (const sx of [-1, 1]) parts.push({ geo: box(sx * B * 0.43, 1.15, z, 0.1, 0.55, 0.8), tint: burnt ? C.fireGlow : S.window });
     parts.push({ geo: box(0, 1.15, L / 2 + 0.02, B * 0.5, 0.55, 0.1), tint: burnt ? C.fireGlow : S.window });   // the stern windows
     mesh(g, merge(parts), painted());
-    const mastH = S.mast || 19, mz = -L * 0.06;
+    const mastH = S.mast || 19, mz = -L * (S.mastAt ?? 0.06);   // `mastAt`: the mast's share of her length from the middle toward the bow
     const spars = [
       { geo: cyl(0, mastH / 2, mz, 0.3, mastH, 10, 0.18), tint: S.spar },
       { geo: rod([-6.4, mastH - 2.6, mz], [6.4, mastH - 2.6, mz], 0.14), tint: S.spar },
@@ -342,9 +342,10 @@ void main() {
     ];
     // A ship the player boards (`room`) keeps no braces from the yardarms: they come down over her gangway, through the
     // camera of a player walking aboard (pass 238).
+    const shroud = halfBeam((L / 2 - (mz - 2)) / L, B) - 0.3;   // (pass 329) the shrouds end on her gunwale where the mast stands, forward too
     const braces = S.room ? [] : [[[-6.3, mastH - 2.6, mz], [-B / 2 + 0.3, 1.1, mz + 1.5]], [[6.3, mastH - 2.6, mz], [B / 2 - 0.3, 1.1, mz + 1.5]]];
     if (!burnt) for (const [a, b] of [[[0, mastH, mz], [0, 4.4, -L / 2 - 5.2]], [[0, mastH, mz], [0, 2.1, L / 2 - 0.8]], ...braces,
-      [[0, mastH - 5.4, mz], [-B / 2 + 0.3, 1.1, mz - 2]], [[0, mastH - 5.4, mz], [B / 2 - 0.3, 1.1, mz - 2]]])
+      [[0, mastH - 5.4, mz], [-shroud, 1.1, mz - 2]], [[0, mastH - 5.4, mz], [shroud, 1.1, mz - 2]]])
       spars.push({ geo: rod(a, b, 0.045, 4), tint: S.rope });
     mesh(g, merge(spars), painted());
     // The sail, bellied toward the bow; a broad band across it. A burnt one: rags off the upper yard.

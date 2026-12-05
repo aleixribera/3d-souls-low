@@ -1,13 +1,13 @@
-cv-beach: won by the bot in 17 s, 143 fps median, 71 at the 95th percentile
-cv-quay: won by the bot in 34 s, 143 fps median, 70 at the 95th percentile
-cv-market: SETTLED by script in 121 s, 111 fps median, 43 at the 95th percentile
-cv-stair-head: won by the bot in 34 s, 143 fps median, 64 at the 95th percentile
-cv-square: SETTLED by script in 120 s, 119 fps median, 42 at the 95th percentile
-cv-elite: won by the bot in 54 s, 143 fps median, 71 at the 95th percentile
-cv-cliff: won by the bot in 42 s, 143 fps median, 72 at the 95th percentile
-cv-fort: SETTLED by script in 120 s, 143 fps median, 70 at the 95th percentile
-cv-dock: won by the bot in 79 s, 143 fps median, 72 at the 95th percentile
-cv-brann: won by the bot in 100 s, 143 fps median, 69 at the 95th percentile
-walk from the last checkpoint to each fight after it: 50, 37, 28, 89, 12 m
+cv-beach: SETTLED by script in 4 s, 60 fps median, 59 at the 95th percentile
+cv-quay: SETTLED by script in 4 s, 60 fps median, 58 at the 95th percentile
+cv-market: SETTLED by script in 0 s
+cv-stair-head: SETTLED by script in 0 s
+cv-square: SETTLED by script in 0 s
+cv-elite: SETTLED by script in 4 s, 60 fps median, 58 at the 95th percentile
+cv-cliff: SETTLED by script in 0 s
+cv-fort: won by the bot in 121 s, 60 fps median, 58 at the 95th percentile
+cv-dock: SETTLED by script in 0 s
+cv-brann: SETTLED by script in 0 s, 60 fps median, 58 at the 95th percentile
+walk from the last checkpoint to each fight after it: 43, 41, 12, 69, 30 m
 deaths 0
-result B 693 s 534 damage
+result S 120 s 32 damage

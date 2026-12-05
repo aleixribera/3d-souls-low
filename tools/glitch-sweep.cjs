@@ -38,14 +38,21 @@ const BARS = { inside: 0, close: 0, zfight: 3, overlap: 0 };
 // The way across each level, as a player walks it: [x, z, floor y] (gull-rock since pass 313: round the yard, then the jetty).
 const WAYS = {
   'gull-rock': [[2.5, 0.5, 0], [6, -2, 0], [13, -2, 0], [6, 5, 0], [14, 0, 0], [22, -2.8, 0]],
-  // corvel: each fight's way in, in order (tools/corvel-play.cjs FIGHTS, pass 264's town); a stretch that crosses a house
-  // or a wall is skipped sample by sample (no player stands there)
-  corvel: [[45.6, -39, 0], [57, 2, 0], [80, 37, 4], [36, 46.4, 4], [40.8, 75.6, 8], [74.5, 93, 12], [121.5, 91, 12], [131, 88, 12]],
+  // a level with fights (corvel): each fight's way in, in order (`FIGHTS`); a stretch that crosses a house, a wall or a
+  // cliff is skipped sample by sample (no player stands there)
 };
-// Each fight: its zone, where the player walks in [x, z, y, facing], the most seconds of play.
-const FIGHTS = { 'gull-rock': [],   // (pass 313) the yard has no fights
-  corvel: [['cv-quay', 45.6, -39, 0, 0.5, 30], ['cv-market', 57, 2, 0, 1.1, 30], ['cv-rope', 80, 37, 4, -Math.PI / 2, 30], ['cv-ambush', 36, 46.4, 4, 0, 30],
-    ['cv-well', 40.8, 75.6, 8, 0, 30], ['cv-church', 74.5, 93, 12, 0.6, 30], ['cv-loot', 121.5, 91, 12, Math.PI / 2, 30]] };
+// Each fight: its zone, where the player walks in [x, z, y, facing], the most seconds of play. A level not listed reads
+// them from itself in the page (as tools/corvel-play.cjs fightsOf: 12 m from the first foe toward the way out of the
+// fight before, facing him), so they follow the level; Brann's (cv-brann) is left out: he waits off stage for his entrance.
+const FIGHTS = { 'gull-rock': [] };   // (pass 313) the yard has no fights
+const fightsOf = (page, secs = 30) => FIGHTS[level] || page.evaluate(secs => {
+  const L = Game.level, G = L.gated;
+  return G.map((g, i) => {
+    const a = Game.zones.find(z => z.id === g.id).actors[0].home, e = i ? G[i - 1].way : L.start;
+    const dx = e.x - a.x, dz = e.z - a.z, d = Math.hypot(dx, dz) || 1, k = Math.min(d, 12) / d, x = a.x + dx * k, z = a.z + dz * k;
+    return [g.id, x, z, a.y, Math.atan2(a.x - x, a.z - z), secs];
+  }).filter(f => f[0] !== 'cv-brann');
+}, secs);
 
 // In the page: the probes.
 function install() {
@@ -209,8 +216,9 @@ function install() {
         for (const q of z.pairs.slice(0, 12)) console.log(`  ${q.pair}: ${q.n} tris, ${q.area} m2 at ${q.at}`);
       }
       if (!want('walk')) { await ctx.close(); continue; }
-      const way = WAYS[level], helm = await page.evaluate(() => Game.level.story && Game.level.story.helm ? Game.level.story.helm.at : null);
-      const pts = helm ? [...way, [helm[0], helm[1], 0]] : way, samples = [];
+      const way = WAYS[level] || (await fightsOf(page)).map(([, x, z, y]) => [x, z, y]), helm = await page.evaluate(() => Game.level.story && Game.level.story.helm ? Game.level.story.helm.at : null);
+      // the helm on its deck: the floor's top there (a ship's deck over the sea)
+      const pts = helm ? [...way, [helm[0], helm[1], await page.evaluate(([x, z]) => world.floorY(x, z, 30), helm)]] : way, samples = [];
       // first the level's own start, as its first frame shows it (the camera sat in the cove's well roof, pass 268)
       const st = await page.evaluate(() => Game.level.start || null);
       if (st) samples.push([st.x, st.z, st.y || 0, st.yaw || 0]);
@@ -260,7 +268,7 @@ function install() {
         return brain.think(CONFIG.step, p, foes, [], projectiles.live(), null).mv; };
     });
     result.fights = [];
-    for (const [id, x, z, y, yaw, secs] of FIGHTS[level]) {
+    for (const [id, x, z, y, yaw, secs] of await fightsOf(page)) {
       await page.evaluate(([id, x, z, y, yaw]) => { window.__swZone = id; const p = Game.player;
         p.hp = p.maxHp; p.x = p.px = x; p.z = p.pz = z; p.y = p.py = world.floorY(x, z, y + 1); p.yaw = p.pyaw = yaw; p.vx = p.vz = 0;
         Game.cam.yaw = yaw; Game.updateCamera(0, true); }, [id, x, z, y, yaw]);

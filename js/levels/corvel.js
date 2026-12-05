@@ -121,13 +121,13 @@ const CORVEL = (() => {
   const poly = r => [[r[0], r[2]], [r[1], r[2]], [r[1], r[3]], [r[0], r[3]]];
 
   const W_ = 'wall', R_ = 'rail', O_ = 'open', railHeight = 0.9;
-  const sand = { floor: 0xb89a6c, wall: 0x9a7a54 }, quayStone = { floor: 0x6d6250, wall: 0x8f826c }, cobble = { floor: 0x635846, wall: 0x8f826c };
+  const sand = { floor: 0xb89a6c, wall: 0x9a7a54, ground: 'sand' }, quayStone = { floor: 0x6d6250, wall: 0x8f826c }, cobble = { floor: 0x635846, wall: 0x8f826c };
   const stone = { floor: 0x5a5146, wall: 0x8f826c }, fortStone = { floor: 0x5e5a52, wall: 0x7a766c }, plank = { floor: 0x9a6a40 };
   const room = (id, outline, y, look, edges, o = {}) => ({ id, outline, ...(y ? { y } : {}), open: true, ...look, edges, railHeight, ...o });
   const rooms = [
     room('beach', BEACH, 0, sand, [R_, R_, R_, R_, R_, R_, O_, W_, W_, W_, R_], { height: 7 }),
     room('quay', QUAY, 0, quayStone, [O_, R_, R_, R_, O_, W_, W_], { height: 6 }),
-    room('market', MARKET, 0, cobble, [O_, R_, R_, R_, W_, W_, O_, W_, W_, W_], { height: 6 }),
+    room('market', MARKET, 0, { ...cobble, floor: 0x7a6a52 }, [O_, R_, R_, R_, W_, W_, O_, W_, W_, W_], { height: 6, light: 0xffb070 }),   // (pass 329) paler stones and a warm fill: the player reads against them
     room('terrace', TERRACE, 6, stone, [O_, R_, W_, O_, W_, R_], { height: 6 }),
     room('town-square', SQUARE, 6, cobble, [O_, W_, W_, O_, W_, W_, W_, W_, W_, W_], { height: 6 }),
     room('church-square', CHURCH, 12, cobble, [W_, W_, O_, W_, W_, W_, W_, W_, O_], { height: 6 }),
@@ -135,7 +135,7 @@ const CORVEL = (() => {
     room('pier', PIER, 3, quayStone, [R_, O_, R_, R_, R_, O_, R_], { height: 4 }),
     // His ship's deck (js/sea-dress.js draws her): her gunwale the rail, her mainmast a pillar.
     { id: 'deck', rect: DECK, y: 5, open: true, unseen: true, height: 8, edges: { n: R_, s: R_, w: R_, e: R_ }, railHeight,   // the gangway still joins: a rail opens where a floor meets it
-      pillars: [[87, -40, 0.8]], floor: 0xa07850 },
+      pillars: [[87, -62, 0.8]], floor: 0xa07850 },
   ];
   const ramps = [
     { id: 'town-stair', rect: STAIR_T, axis: 'z', from: 0, to: 6, stairs: true, height: 6, ...stone },
@@ -214,6 +214,23 @@ const CORVEL = (() => {
       return [r3(x + ox * w), r3(z + oz * w)];
     });
   });
+  // (pass 329) The hills' faces drawn the same way: each side cut into ~6 m pieces pushed out 0 to 4 m (never in, so no
+  // floor on top ever loses its ground), a piece held back where it would come within 2 m of a lower floor or stair
+  // (rooms and ramps, `solid`), so a face over the market or the pier stair stays where it was.
+  const inPoly = (P, x, z) => { let k = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+    const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) k = !k; } return k; };
+  const lowerNear = (x, z, top) => solid.some(s => s.y < top - 1 && [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2]].some(([a, b]) => s.rect
+    ? x + a >= s.rect[0] && x + a <= s.rect[1] && z + b >= s.rect[2] && z + b <= s.rect[3] : s.outline && inPoly(s.outline, x + a, z + b)));
+  const cliff = (pts, top) => pts.flatMap((p, i) => {
+    const q = pts[(i + 1) % pts.length], dx = q[0] - p[0], dz = q[1] - p[1], len = Math.hypot(dx, dz), n = Math.max(1, Math.round(len / 6));
+    const ox = dz / len, oz = -dx / len;
+    return Array.from({ length: n }, (_, k) => {
+      const t = k / n, x = p[0] + dx * t, z = p[1] + dz * t;
+      let w = k ? 1.6 + 1.4 * S0(x * 0.17 + z * 0.11 + 2.1) + 1 * S0(x * 0.31 - z * 0.23) : 0;
+      while (w > 0.3 && lowerNear(x + ox * w, z + oz * w, top)) w *= 0.5;
+      return [r3(x + ox * (w > 0.3 ? w : 0)), r3(z + oz * (w > 0.3 ? w : 0))];
+    });
+  });
   const HILL6 = [[12, 46], [58, 46], [58, 58], [72, 58], [72, 46], [100, 46], [140, 56], [140, 130], [30, 130], [10, 80]];
   const HILL12 = [[140, 56], [182, 56], [196, 56], [210, 80], [206, 130], [140, 130]];
   const HILL16 = [[166, -66], [226, -68], [234, -30], [228, 10], [208, 22], [168, 22], [166, 6]];
@@ -222,7 +239,7 @@ const CORVEL = (() => {
     sea: { y: SEA, shallow: 0x52c8dc, mid: 0x2a92d4, deep: 0x1a5cae, foam: 0xffffff, mark: 0xd8f2ff, marks: 0.35, centre: [100, -40], size: 1000, fade: [160, 420] },
     land: [
       { outline: coast(ISLAND), top: -0.03, kind: 'rock' },
-      { outline: HILL6, top: 5.9, kind: 'rock' }, { outline: HILL12, top: 11.9, kind: 'rock' }, { outline: HILL16, top: 15.9, kind: 'rock' },
+      { outline: cliff(HILL6, 5.9), top: 5.9, kind: 'rock' }, { outline: cliff(HILL12, 11.9), top: 11.9, kind: 'rock' }, { outline: cliff(HILL16, 15.9), top: 15.9, kind: 'rock' },
       under([116, 128, 80, 94], 7.8, 1), under([128, 140, 80, 94], 9.8, 1),                       // under the street's climb
       under([182, 196, 36, 56], 11.9, 4), under([182, 196, 18, 36], 14.0, 4),                     // the cliff road's causeway
       under([137, 152, -52, -32], 2.9, 1), under([152, 166, -52, -32], 9.2, 1),                    // under the pier stair
@@ -230,7 +247,8 @@ const CORVEL = (() => {
     ],
     ships: [
       { id: 'brann-ship', room: 'deck', at: [87, -44], yaw: r3(Math.PI),   // her bow south, to the open sea
-        len: 50, beam: 15, deck: 5, mast: 26, hull: 0x3a2418, wale: 0x7a2a1a, trim: 0xc89a3a, castle: 0x4a2a1c,
+        len: 50, beam: 15, deck: 5, mast: 26, mastAt: 0.36,   // (pass 329) her mast far forward, behind Brann (z -62): mid-deck it stood between the camera and him
+        hull: 0x3a2418, wale: 0x7a2a1a, trim: 0xc89a3a, castle: 0x4a2a1c,
         sail: 0x2a2420, stripe: 0x7a1a14, flag: 0x1a1414, window: 0xff8a3c, spar: 0x2a1e16, rope: 0x2a1e16 },
     ],
     boats: [[24, -116, 0.5], [-6, -118, 2.2], [44, -112, -0.8], [60, -20, -0.3], [104, 10, 1.1], [120, -60, 0.4]],   // your rowboat at the beach; the town's, adrift

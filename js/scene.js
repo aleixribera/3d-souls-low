@@ -255,6 +255,8 @@ function buildRooms(L) {
       floor: new THREE.MeshStandardMaterial({ color: src.floor ?? 0x3a3733, roughness: 0.95 }),
       wall: new THREE.MeshStandardMaterial({ color: src.wall ?? 0x4a453e, roughness: 0.9 }),
     });
+    // (pass 329) a room's own `ground` (a surface kind: sand, not flagstones) on its floor; the rest weather as stone
+    if (src.ground && typeof weather === 'function') weather(mats.get(src).floor, src.ground);
     return mats.get(src);
   };
   // A box as it collides; a turned one (`ob`, pass 241) turned with it. `grow` widens it, `y0`/`y1` override its band.

@@ -1553,6 +1553,7 @@ function validateRooms(L, where, need, num, visual = true) {
     if ('pits' in R) check(Array.isArray(R.pits) && rectOk(R.rect) && R.pits.every(p => rectOk(p) && within(p, R.rect)), `${tag}: pits must be rects inside the room.`);
     if ('grass' in R) check(typeof R.grass === 'boolean' && (!R.grass || R.open === true), `${tag}: grass must be true or false, and grows only in an open room.`);
     const harbourDraws = !!L.harbour && [...(L.harbour.decks || []).map(d => d.room), ...(L.harbour.ships || []).map(s => s.room)].includes(R.id);   // js/sea-dress.js
+    if ('ground' in R && visual) check(R.ground in CONFIG.VISUALS.surfaces.kinds, `${tag}: ground names a surface kind (CONFIG.VISUALS.surfaces.kinds): ${Object.keys(CONFIG.VISUALS.surfaces.kinds).join(', ')}.`);   // (pass 329) a floor's own look, e.g. sand
     if ('unseen' in R) check(typeof R.unseen === 'boolean' && (!!L.scenery || harbourDraws), `${tag}: unseen must be true or false, and needs a level scenery (or its harbour's decks or ships) to draw the room.`);
     if ('pillarSize' in R) check(num(R.pillarSize) && R.pillarSize > 0, `${tag}: pillarSize must be a positive number.`);
     if ('pillarHeight' in R) check(num(R.pillarHeight) && R.pillarHeight > H.stepUp && R.pillarHeight <= (R.height ?? L.wallHeight ?? Infinity) && 'pillars' in R,
@@ -1951,8 +1952,8 @@ function validateHarbour(L, where, need, num, visual) {
   need((H.decks || []).every(d => (!('piles' in d) || typeof d.piles === 'boolean') && (!('bollards' in d) || (Array.isArray(d.bollards) && d.bollards.every(b => Array.isArray(b) && b.length === 2 && b.every(num))))),
     `${tag}: a deck's piles is true or false, its bollards a list of [x, z].`);
   for (const Sh of H.ships || []) need(['hull', 'wale', 'trim', 'castle', 'sail', 'flag', 'window', 'spar', 'rope'].every(k => hex(Sh[k])) && (!('stripe' in Sh) || hex(Sh.stripe))
-    && (!('mast' in Sh) || (num(Sh.mast) && Sh.mast > 4)) && (!('list' in Sh) || (num(Sh.list) && Math.abs(Sh.list) < 0.6)) && (!('burning' in Sh) || typeof Sh.burning === 'boolean'),
-    `${tag} ship "${Sh.id}": hull, wale, trim, castle, sail, flag, window, spar and rope colours (stripe optional), mast above 4 m, list under 0.6, burning true or false.`);
+    && (!('mast' in Sh) || (num(Sh.mast) && Sh.mast > 4)) && (!('mastAt' in Sh) || (num(Sh.mastAt) && Math.abs(Sh.mastAt) <= 0.4)) && (!('list' in Sh) || (num(Sh.list) && Math.abs(Sh.list) < 0.6)) && (!('burning' in Sh) || typeof Sh.burning === 'boolean'),
+    `${tag} ship "${Sh.id}": hull, wale, trim, castle, sail, flag, window, spar and rope colours (stripe optional), mast above 4 m, mastAt within 0.4 of the middle, list under 0.6, burning true or false.`);
   for (const k of ['boats', 'islands', 'clouds']) need(!(k in H) || (Array.isArray(H[k]) && H[k].every(a => Array.isArray(a) && a.every(num))), `${tag}: ${k} must be a list of number lists.`);
   need(!('fires' in H) || (Array.isArray(H.fires) && H.fires.every(f => Array.isArray(f) && f.length === 4 && f.every(num) && f[3] > 0)), `${tag}: fires must be a list of [x, z, y, size above 0].`);
 }

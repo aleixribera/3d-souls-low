@@ -1,15 +1,15 @@
 'use strict';
 // A fight with several foes in the real page (pass 273, Aleix's note 7, docs/story/aleix-play-2026-12-04.md): a Corvel
-// fight (--zone; by default the fish quay's three Torchboys) fought by the test bot (a friend new to the genre) driving the
+// fight (--zone; by default the market's Harpooner and Brute; cv-fort has three) fought by the test bot (a friend new to the genre) driving the
 // player's hands, headless Edge at 1280x720, recorded. While it fights, the script checks in the page:
 //   - never two melee blows of different foes within CONFIG.turns.gap s (the first island: one turn at a time);
 //   - every blow started outside the view had its edge mark (and sound) from its wind-up on;
-//   - Tab, pressed three times with three foes standing, goes each time to the next foe to the right on screen
-//     (wrapping to the far left), visiting all three, never back and forth;
+//   - Tab, pressed once per foe standing (up to three), goes each time to the next foe to the right on screen
+//     (wrapping to the far left), visiting them all, never back and forth;
 //   - after each kill the lock is on the turn holder or the nearest foe in view within a second.
 // Out: docs/scorecard/now/several-foes-clip.mp4 (the fight at 1x), several-foes.jpg (a frame of it),
 // several-foes-edge.jpg and several-foes-phone.jpg (844x390): a foe staged out of view on the right, its blow's edge mark. Exit 1 on a failed check.
-// Usage: node tools/browser-lock.cjs run <pass> -- node tools/several-foes.cjs [--zone=cv-quay] [--seconds=40]
+// Usage: node tools/browser-lock.cjs run <pass> -- node tools/several-foes.cjs [--zone=cv-market] [--seconds=40]
 require('../tests/low-priority.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -19,8 +19,17 @@ const { createServer } = require('../server/index.cjs');
 
 const out = path.join(__dirname, '..', 'docs', 'scorecard', 'now');
 const arg = (k, d) => (process.argv.find(a => a.startsWith(`--${k}=`)) || '').slice(k.length + 3) || d;
-const ZONE = arg('zone', 'cv-quay'), SECONDS = Number(arg('seconds', 40));
-const STARTS = { 'cv-market': [57, 2, 0, 1.1], 'cv-quay': [45.6, -39, 0, 0.5], 'cv-church': [74.5, 93, 12, 0.6], 'cv-well': [40.8, 75.6, 8, 0] };
+const ZONE = arg('zone', 'cv-market'), SECONDS = Number(arg('seconds', 40));
+// The fight's way in, from the level itself (as tools/corvel-play.cjs fightsOf): [x, z, floor y, facing], 12 m from its
+// first foe toward the way out of the fight before, facing him; Brann's at the gangway's head (his scene's `then.at`).
+const wayIn = (page, id) => page.evaluate(id => {
+  const L = Game.level, G = L.gated, i = G.findIndex(g => g.id === id), a = Game.zones.find(z => z.id === id).actors[0].home;
+  const c = L.story.cutscenes.find(q => q.id === id && q.then && q.then.at);
+  let x, z;
+  if (c) [x, z] = c.then.at;
+  else { const e = i ? G[i - 1].way : L.start, dx = e.x - a.x, dz = e.z - a.z, d = Math.hypot(dx, dz) || 1, k = Math.min(d, 12) / d; x = a.x + dx * k; z = a.z + dz * k; }
+  return [x, z, a.y, Math.atan2(a.x - x, a.z - z)];
+}, id);
 
 (async () => {
   fs.mkdirSync(out, { recursive: true });
@@ -43,7 +52,8 @@ const STARTS = { 'cv-market': [57, 2, 0, 1.1], 'cv-quay': [45.6, -39, 0, 0.5], '
     // Straight into Corvel (the Story's first island), its opening skipped, the player at the zone's way in.
     await page.evaluate(() => { storyRun.begin('corvel'); });
     await page.waitForFunction(() => storyRun.active() && Game.level.id === 'corvel' && Game.loading <= 0, null, { timeout: 90000 });
-    await page.evaluate(() => { storyCutscene.stop(); Game.worldWaiting = false; });
+    // every scene counted as seen: no fight's intro (the beach's, by the start) takes the camera
+    await page.evaluate(() => { for (const c of Game.level.story.cutscenes) storyRun.run.played.add(c.id); storyCutscene.stop(); Game.worldWaiting = false; });
     await page.waitForFunction(() => !storyCutscene.active && Game.mode === 'play', null, { timeout: 20000 });
     return { page, ctx, errors };
   }
@@ -72,13 +82,15 @@ const STARTS = { 'cv-market': [57, 2, 0, 1.1], 'cv-quay': [45.6, -39, 0, 0.5], '
     Game.update = dt => { update(dt); log.t += dt; if (Game.lock !== log.lastLock) { log.lastLock = Game.lock; log.locks.push({ t: log.t, id: Game.lock ? (Game.lock.key || Game.lock.netId) : null, holder: !!(Game.lock && (Game.lock.turnNext || crowd.holding(Game.lock))), seen: !!(Game.lock && Game.inView(Game.lock)) }); } };
   }, ZONE);
   const t0 = (Date.now() - tc) / 1000;
-  await put(page, STARTS[ZONE]);
-  // Tab, three presses once three foes stand (the bot holds still for them, so the presses are the player's alone).
+  const START = await wayIn(page, ZONE);
+  await put(page, START);
+  // Tab, a press per foe standing (up to three; the bot holds still for them, so the presses are the player's alone).
   // At the way in all of them stand ahead: the bot holds still while the player presses Tab.
   await page.evaluate(() => { window.__foes.paused = true; });
-  await page.waitForFunction(() => Game.lock && Game.lockable().length >= 3, null, { timeout: 15000 });
+  const N = await page.evaluate(zone => Math.min(3, Game.enemies.filter(e => e.alive() && e.zone === zone).length), ZONE);
+  await page.waitForFunction(n => Game.lock && Game.lockable().length >= n, N, { timeout: 15000 });
   const tabs = [];
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < N; i++) {
     const before = await page.evaluate(() => {
       const c = Game.lockable().map(q => ({ id: q.e.key || q.e.netId, a: Game.screenAngle(q.e) }));
       return { lock: Game.lock && (Game.lock.key || Game.lock.netId), c };
@@ -94,7 +106,7 @@ const STARTS = { 'cv-market': [57, 2, 0, 1.1], 'cv-quay': [45.6, -39, 0, 0.5], '
   });
   const visits = [tabs[0].before.lock, ...tabs.map(t => t.after)];
   const bounced = visits.some((v, i) => i >= 2 && v === visits[i - 2] && v !== visits[i - 1] && tabs[i - 1].before.c.length >= 3);
-  step(tabOk && !bounced && new Set(visits).size >= 3, `Tab: each press the next foe to the right on screen, wrapping, all three visited (${visits.map(v => v && v.split('@')[1]).join(' > ')})`);
+  step(tabOk && !bounced && new Set(visits).size >= N, `Tab: each press the next foe to the right on screen, wrapping, all ${N} visited (${visits.map(v => v && v.split('@')[1]).join(' > ')})`);
   await page.evaluate(() => { window.__foes.paused = false; });
   await page.screenshot({ path: path.join(out, 'several-foes.jpg'), type: 'jpeg', quality: 80 });
   // The fight, until it is won or SECONDS pass; a frame of the first edge mark on screen.
@@ -124,18 +136,20 @@ const STARTS = { 'cv-market': [57, 2, 0, 1.1], 'cv-quay': [45.6, -39, 0, 0.5], '
   step(!errors.length, `no page errors${errors.length ? ': ' + errors[0] : ''}`);
   const video = await page.video().path(); await ctx.close();
   const clip = path.join(out, 'several-foes-clip.mp4');
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(Math.max(0, t0).toFixed(1)), '-i', video, '-t', String(Math.min(40, fightEnd - t0 + 1).toFixed(1)), '-an', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '28', '-preset', 'slow', '-movflags', '+faststart', clip]);
+  // libx264, or OpenH264 where the ffmpeg has no x264 (Fedora's, on the test laptop)
+  const cut = codec => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(Math.max(0, t0).toFixed(1)), '-i', video, '-t', String(Math.min(40, fightEnd - t0 + 1).toFixed(1)), '-an', ...codec, '-pix_fmt', 'yuv420p', '-movflags', '+faststart', clip]);
+  try { cut(['-c:v', 'libx264', '-crf', '28', '-preset', 'slow']); } catch (e) { cut(['-c:v', 'libopenh264', '-b:v', '2M']); }
   fs.rmSync(vdir, { recursive: true, force: true });
   console.log(`  clip: ${clip}`);
 
   // ---- the edge mark, desktop and phone: a foe out of view starting a blow ----
   for (const [view, name] of [[{ width: 1280, height: 720 }, 'several-foes-edge'], [{ width: 844, height: 390 }, 'several-foes-phone']]) {
     const ph = await open(view);
-    await put(ph.page, STARTS[ZONE]);
-    // Staged: one of the zone's foes behind the camera on the player's right, starting its blow there.
+    await put(ph.page, START);
+    // Staged: one of the zone's foes behind the camera on the player's right (7 m back: a wide fight's camera sits further out), starting its blow there.
     await ph.page.evaluate(zone => {
       const p = Game.player, f = Game.enemies.find(e => e.alive() && e.zone === zone), s = Math.sin(p.yaw), c = Math.cos(p.yaw);
-      f.x = f.px = p.x - s * 3 - c * 4; f.z = f.pz = p.z - c * 3 + s * 4; f.y = f.py = p.y;
+      f.x = f.px = p.x - s * 7 - c * 4; f.z = f.pz = p.z - c * 7 + s * 4; f.y = f.py = p.y;
       f.yaw = Math.atan2(p.x - f.x, p.z - f.z); f.wake(p); f.beginAttack(f.def.attacks[0]);
     }, ZONE);
     let seen = false;

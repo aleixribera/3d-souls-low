@@ -970,6 +970,7 @@ const CONFIG = {
         metal: { rows: null, cracks: 0, streaks: 50, freq: 18 },
         plaster: { rows: null, cracks: 14, freq: 9 },
         tiles: { rows: [1 / 16, 1 / 16], slab: [0.06, 0.1], shade: [0.82, 1.12], joint: 1.6, cracks: 2, freq: 12 },
+        sand: { rows: null, cracks: 0, freq: 28 },   // (pass 329) fine grain, no joints: a beach (a room's `ground: 'sand'`)
       },
       kinds: {
         stone: { side: 'wall', top: 'floor', tileSide: 3, tileTop: 4, detail: 0.5, crack: 0.3, grimeColor: 0x9a9286,
@@ -980,6 +981,8 @@ const CONFIG = {
                  grimeHeight: 0.3, mossColor: 0x000000, moss: 0, roughVar: 0.2, rustColor: 0x000000, rust: 0, relief: 0.2 },
         plaster: { side: 'plaster', top: 'plaster', tileSide: 2.5, tileTop: 2.5, detail: 0.4, crack: 0.25, grimeColor: 0x8a7e6c,
                    grimeHeight: 1.4, mossColor: 0x5a6448, moss: 0.12, roughVar: 0.25, rustColor: 0x000000, rust: 0, relief: 0.2 },
+        sand:  { side: 'sand', top: 'sand', tileSide: 3, tileTop: 6, detail: 0.45, crack: 0, grimeColor: 0xc8b48a,
+                 grimeHeight: 0.4, mossColor: 0x000000, moss: 0, roughVar: 0.15, rustColor: 0x000000, rust: 0, relief: 0 },
         roof:  { side: 'tiles', top: 'tiles', tileSide: 2.2, tileTop: 2.2, detail: 0.6, crack: 0.2, grimeColor: 0x6a6058,
                  grimeHeight: 0.01, mossColor: 0x4a5438, moss: 0.3, roughVar: 0.3, rustColor: 0x000000, rust: 0, relief: 0.25 },
       },

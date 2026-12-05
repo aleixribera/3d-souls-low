@@ -2,8 +2,8 @@
 // How much of the game's picture is blown out (Aleix after playing Corvel on v7.275.0: "way way way too bright,
 // overexposed"; pass 263), and whether the HUD and a foe's glowing weapon still read against it (Aleix, 2026-12-04: "too
 // much brightness all over the map, icons, UI, and enemy glowing weapons were not easily visible"; pass 276).
-// Headless Edge on Normal, 1280x720 at 1x, the game camera behind the player, standing in Corvel (its fights, two
-// burning floors, Brann's wharf), Gull Rock and a Practice arena (the Boss Rush look). Each place: a frame as the player
+// Headless Edge on Normal, 1280x720 at 1x, the game camera behind the player, standing in Corvel (its fights' ways in,
+// the market burning, Brann's deck at sunset), Gull Rock and a Practice arena (the Boss Rush look). Each place: a frame as the player
 // sees it (docs/scorecard/now/bright-<place>.jpg), then the drawn canvas read back with the effects hidden (points,
 // sprites, lines, additive or depth-less see-through meshes: fire, sparks, glows) and counted: `clip` the share of
 // pixels at 250+ in all three channels; `wash` at 225+ in all three (the blow-out Aleix saw read as cream); `luma` the
@@ -29,17 +29,21 @@ const out = path.join(__dirname, '..', 'docs', 'scorecard', 'now');
 const args = process.argv.slice(2), only = (args.find(a => a.startsWith('only=')) || '').slice(5).split(',').filter(Boolean);
 const label = args.find(a => !a.startsWith('only=')) || 'now';
 const frames = label === 'now' ? out : path.join(__dirname, '..', '.scratch', `brightness-${label}`);
-// Corvel since pass 264: its fights' entry spots (tools/corvel-play.cjs FIGHTS); the wharf lies turned off the
-// harbour stair's foot (`WF`, as there).
-const FOOT0 = [206, 62], FOOT = [143.805, 17.743], WA = -1.65;
-const WF = (x, z) => { const dx = x - FOOT0[0], dz = z - FOOT0[1]; return [FOOT[0] + dx * Math.cos(WA) - dz * Math.sin(WA), FOOT[1] + dx * Math.sin(WA) + dz * Math.cos(WA)]; };
-const WFy = yaw => yaw - WA;
-// [level, place, x, z, floor y, facing, fire ('burn': every burning floor alight), the foe to stand ahead (else the nearest)]
+// Corvel (the big island since pass 310): a fight's zone id for x, its way in read from the level in the page (`wayIn`,
+// as tools/corvel-play.cjs fightsOf), so the spots follow the level.
+const wayIn = (page, id) => page.evaluate(id => {
+  const L = Game.level, G = L.gated, i = G.findIndex(g => g.id === id), a = Game.zones.find(z => z.id === id).actors[0].home;
+  const c = L.story.cutscenes.find(q => q.id === id && q.then && q.then.at);   // Brann's: the gangway's head, facing him
+  let x, z;
+  if (c) [x, z] = c.then.at;
+  else { const e = i ? G[i - 1].way : L.start, dx = e.x - a.x, dz = e.z - a.z, d = Math.hypot(dx, dz) || 1, k = Math.min(d, 12) / d; x = a.x + dx * k; z = a.z + dz * k; }
+  return [x, z, a.y, Math.atan2(a.x - x, a.z - z)];
+}, id);
+// [level, place, x (or a Corvel zone id), z, floor y, facing, fire ('burn': every burning floor alight), the foe to stand ahead (else the nearest)]
 const PLACES = [
-  ['corvel', 'quay', 45.6, -39, 0, 0.5], ['corvel', 'market', 57, 2, 0, 1.1], ['corvel', 'market-fire', 57, 2, 0, 1.1, 'burn'],
-  ['corvel', 'rope', 80, 37, 4, -Math.PI / 2], ['corvel', 'well', 40.8, 75.6, 8, 0], ['corvel', 'church', 74.5, 93, 12, 0.6],
-  ['corvel', 'loot', 121.5, 91, 12, Math.PI / 2],
-  ['corvel', 'wharf', ...WF(213, 62), 3, WFy(Math.PI / 2), null, 'pillagerCaptain'], ['corvel', 'wharf-fire', ...WF(213, 62), 3, WFy(Math.PI / 2), 'burn', 'pillagerCaptain'],   // Brann's fight
+  ['corvel', 'beach', 'cv-beach'], ['corvel', 'quay', 'cv-quay'], ['corvel', 'market', 'cv-market'], ['corvel', 'market-fire', 'cv-market', 0, 0, 0, 'burn'],
+  ['corvel', 'square', 'cv-square'], ['corvel', 'church', 'cv-elite'], ['corvel', 'fort', 'cv-fort'],
+  ['corvel', 'deck', 'cv-brann', 0, 0, 0, null, 'pillagerCaptain'], ['corvel', 'deck-fire', 'cv-brann', 0, 0, 0, 'burn', 'pillagerCaptain'],   // Brann's fight
   ['gull-rock', 'cove', 1, -0.5, 0, 1.75], ['gull-rock', 'village', 45.6, 6.2, 0, 0.55], ['gull-rock', 'lookout', 78, 35.6, 4, 1.75],
   ['arena', 'rush-arena', null],
 ];
@@ -62,7 +66,7 @@ const PLACES = [
       localStorage.setItem('combatArena.sparring', JSON.stringify({ done: true }));
       localStorage.setItem('combatArena.showcase', JSON.stringify({ seen: '9.9.9', at: Date.now() }));
       localStorage.removeItem('combatArena.storyRun');
-      localStorage.setItem('combatArena.storyRun.seen', JSON.stringify(['cv-opening', 'cv-sail', 'cv-gemini', 'cv-captain', 'cv-ambush', 'cv-cutting']));
+      localStorage.setItem('combatArena.storyRun.seen', JSON.stringify(['cv-opening', 'cv-sail', 'cv-gemini', 'cv-brann']));
     });
     await page.goto(url); await page.waitForFunction(() => window.__arenaReady, null, { timeout: 120000 });
     await page.evaluate(level => {
@@ -73,7 +77,8 @@ const PLACES = [
     }, level);
     await page.waitForFunction(level => Game.level && (level === 'arena' || Game.level.id === level) && Game.player && Game.loading <= 0 && !Game.pendingLoad, level, { timeout: 90000 });
     await page.addStyleTag({ content: '#storyCut,#lesson{display:none!important}' });
-    await page.evaluate(() => { storyCutscene.stop(); Game.worldWaiting = false; const p = Game.player; p.maxHp = p.hp = 1e7;
+    await page.evaluate(() => { try { for (const c of Game.level.story.cutscenes) storyRun.run.played.add(c.id); } catch (e) { /* not a Story level */ }   // no fight's intro takes the camera
+      storyCutscene.stop(); Game.worldWaiting = false; const p = Game.player; p.maxHp = p.hp = 1e7;
       const u = visuals.passes.grade.uniforms; visuals.hooks.beforeDraw.push(() => { u.uHurt.value = 0; u.uFlash.value = 0; u.uLow.value = 0; });
       // The next drawn frame read back: `fx` hides the effects (see the top), `hide` more objects (the weapon), `each`
       // runs before the draw (the wind-up held). Resolves with the RGBA bytes and the canvas size.
@@ -100,9 +105,12 @@ const PLACES = [
     at = level;
   }
   try {
-    for (const [level, name, x, z, y, yaw, fire, want] of PLACES) {
+    for (const place of PLACES) {
+      const [level, name] = place;
       if (only.length && !only.includes(name)) continue;
       await load(level);
+      if (typeof place[2] === 'string') place.splice(2, 4, ...await wayIn(page, place[2]));
+      const [, , x, z, y, yaw, fire, want] = place;
       const put = () => x === null ? null : page.evaluate(([x, z, y, yaw]) => { const p = Game.player; p.x = p.px = x; p.z = p.pz = z; p.y = p.py = world.floorY(x, z, y);
         p.yaw = p.pyaw = yaw; p.vx = p.vz = 0; Game.cam.yaw = yaw; Game.updateCamera(0, true); storyCutscene.stop(); }, [x, z, y, yaw]);
       await page.evaluate(() => { Game.timeScale = 1; }); await put();   // the clock runs while the floors catch
