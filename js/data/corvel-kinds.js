@@ -119,7 +119,8 @@
         hits: [{ startup: 0.9, active: 0.16, follow: 0.25 }], recovery: 1.0, damage: 18, poise: 50, knock: 10, lunge: 3, range: 9, box: { w: 1.7, h: 2.0, d: 1.6, fwd: 1.2, y: 1.1 } },
       // red, low: jump it (it clears a jump: low box)
       { id: 'haulSweep', name: 'Anchor Sweep', anim: 'sweep', pose: 'anchorSweep', noParry: true, tracking: { rate: 1.8, commit: 0.55 }, chance: 0.9,
-        hits: [{ startup: 1.0, active: 0.24, follow: 0.2 }], recovery: 1.2, damage: 20, poise: 45, knock: 6, lunge: 0.5, range: 3.4, box: { w: 5.0, h: 0.8, d: 3.4, fwd: 1.5, y: 0.35 } },
+        // shin high (top 0.5 m; y is the box's middle): a jump's feet clear it for about 0.4 s, the blow live 0.18 s of that
+        hits: [{ startup: 1.0, active: 0.18, follow: 0.2 }], recovery: 1.2, damage: 20, poise: 45, knock: 6, lunge: 0.5, range: 3.4, box: { w: 5.0, h: 0.5, d: 3.4, fwd: 1.5, y: 0.25 } },
       // red: dodge or vault; the flukes bite the planks and he hauls them free (the long recovery: the big opening)
       { id: 'haulDrop', name: 'Drop Anchor', anim: 'overhead', pose: 'anchorDrop', noParry: true, rollOnly: true, tracking: { rate: 1.8, commit: 0.5 }, chance: 0.8,
         hits: [{ startup: 1.2, active: 0.14, follow: 0.4 }], recovery: 2.2, damage: 30, heavy: true, poise: 60, knock: 7, lunge: 1.0, range: 3.2,

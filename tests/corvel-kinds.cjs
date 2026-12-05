@@ -65,7 +65,9 @@ assert.ok(T.moves && T.moves.pack, 'Thugs spread round you as a pack');
 // the door Brute's replacement: never a wall
 assert.ok(!H.guard, 'the Hauler has no guard: his front takes every blow');
 assert.ok(H.attacks.some(a => a.markers) && H.attacks.some(a => a.noParry), 'the Hauler has blue blows to counter and red ones to dodge');
-assert.ok(!H.attacks.some(a => a.when === 'behind'), 'his back is open: no blow punishes a vault round him');
+assert.ok(!H.attacks.some(a => a.when === 'behind' || (a.followUps || []).some(f => f.if === 'behind')), 'his back is open: no blow or follow-up punishes a vault round him');
+const sweep = H.attacks.find(a => a.id === 'haulSweep');
+assert.ok(sweep.box.y + sweep.box.h / 2 <= 0.55 && sweep.hits[0].active <= 0.2, 'the Anchor Sweep is shin high and brief: a jump clears it');
 assert.ok(H.turnRate <= 2, `slow to turn (${H.turnRate} rad/s): a vault to his back gives a moment of free strikes`);
 const drop = H.attacks.find(a => a.id === 'haulDrop');
 assert.ok(drop.recovery >= 2, `Drop Anchor pins him (${drop.recovery} s hauling it free)`);

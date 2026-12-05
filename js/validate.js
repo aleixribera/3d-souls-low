@@ -1377,9 +1377,9 @@ function validateData({ visual = true } = {}) {
   if (visual) {
     checkVisualData(need, num);   // optional look fields (section 9b)
     checkRealmData(need, num);    // levels' set pieces (js/realms.js, v7.0)
-    for (const [id, M] of Object.entries(MODEL_DEFS)) for (const [name, L] of Object.entries(M.looks || {}))   // (pass 413) a model's own colour looks
+    for (const id of Object.keys(MODEL_DEFS)) { const M = KIT.resolve(id); for (const [name, L] of Object.entries(M.looks || {}))   // (pass 413) a model's own colour looks, inherited ones too
       need(!(name in MODEL_VARIANTS) && !!L && typeof L === 'object' && Object.entries(L).every(([sl, m]) => sl in (M.materials || {}) && m && typeof m.tex === 'string' && Number.isFinite(m.tint)),
-        `Model "${id}": look "${name}" may only recolour its own material slots ({ tex, tint }) and not share a name with MODEL_VARIANTS.`);
+        `Model "${id}": look "${name}" may only recolour its own material slots ({ tex, tint }) and not share a name with MODEL_VARIANTS.`); }
     for (const [id, M] of Object.entries(MODEL_DEFS)) for (const o of M.parts || [])   // models built in Blender (js/baked.js)
       if (o.use === 'baked') need(o.mesh in BAKED, `Model "${id}": baked mesh "${o.mesh}" is not packed (run node tools/pack-baked.cjs).`);
     // A baked model sets every body piece to null; a model extending it without its own `body` would lose its limbs.

@@ -1708,7 +1708,7 @@ const KIT = (() => {
       geo.boundingSphere = new THREE.Sphere(new V3(0, 1, 0), 3.4);   // generous: a swung weapon must not be culled with its body
       parts.push({ slot, weapon, geo }); tris += geo.index.count / 3;
     }
-    const budget = MS.triBudget[M.budget] * (variant ? 1.25 : 1) * geoK * geoK;   // a stronger variant may carry a quarter more; Ultra's detail its square
+    const budget = MS.triBudget[M.budget] * (variant && !(M.looks && M.looks[variant]) ? 1.25 : 1) * geoK * geoK;   // a stronger variant may carry a quarter more (a look only recolours); Ultra's detail its square
     if (tris > budget && geoK === 1) console.warn(`Model "${id}" has ${Math.round(tris)} triangles; the ${M.budget} budget is ${budget}.`);
     m = { parts, tris: Math.round(tris), meshes: parts.length, spec, stature: ST && { head: ST.head, arms: ST.arms, hipY: ST.hipY, legSeg: ST.legSeg }, weaponBox: weaponBox.isEmpty() ? null : weaponBox, wholeBox: wholeBox.isEmpty() ? null : wholeBox, id, variant, ckey, users: 0, eyeGeo: null, soft: !!soft };
     modelCache.set(ckey, m);
