@@ -27,6 +27,14 @@ at most .06 at 2.15. The Tempest's heel trail now holds the haft near level (pit
 left hand (.22). Her Tempest's violet effect light is a third (`BOSS_FX` attack `light`). Strips: `vesper-356-strips.jpg`.
 The shin is still open: a `skirt` on loinF (bodykit weights to the legs) barely moved a shin-ahead-of-panel probe (.88 to .75).
 
+**Pass 357, the shin.** The tabard is two flaps, split down the middle, each baked on its own thigh (`legL`/`legR__vellum`),
+overlapping a little at the centre so she reads as one panel at rest, their tops tucked behind the faulds. `flaps` (a model
+field, `js/bodykit.js`) drapes them: the tuck goes with the hips, under the knee with the shin, so a raised thigh's flap falls
+from the knee in front of the shin instead of jutting out like a plank; the gold hem band is baked on the shin (`knee*__trim.2`).
+The `loinF` bone and its spring are gone. 13,289 triangles. `node tools/tabard-probe.cjs vesper` (each shin a capsule against
+the posed cloth, `DEEP=0.03` counts a shin 3 cm or more inside it): before, 60% of her attacks' steps (every attack); after, 0
+(any touch: 2%, 2 cm at most). Front strips (`anim-strip.cjs VIEW=front`): `vesper-357-strips.jpg`.
+
 
 The fourteenth and last boss of the roster through the system (`system.md`; PLAN item 6). Boss Rush's one contrast boss,
 not in Story. Data: `js/data/bosses/vesper.js` (boss id `vesper`, model `paleMeridian`); model: `tools/blender/vesper.py`;

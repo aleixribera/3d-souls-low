@@ -3,7 +3,7 @@
 # game scales her 2.4x (pass 355). Rest pose: upright, arms hanging. Game axes (x = figure's left, y up, z forward), through G().
 # Bones at rest: spin (0, .95, 0), chest (0, 1.0, 0), neck (0, 1.62, 0), head (0, 1.69, 0); arms at x +-.36, y 1.55,
 # elbows y 1.25, wrists .95; hips x +-.15, y .90, knees .45. Weapon (the Meridian Glaive) on `weapon` (origin right wrist,
-# haft along +z at y = WR - .045 for Rig.holdHaft). Extra bones: loinF (0, .93, .2), loinB (0, .93, -.2), capeA/B/C
+# haft along +z at y = WR - .045 for Rig.holdHaft). Extra bones: loinB (0, .93, -.2), capeA/B/C
 # (0, 1.58, -.24 -> 1.14 -> .70), and haloA / haloB (0, 1.72, -.25): two counter-rotating silver astrolabe rings behind
 # her shoulders and head. `eclipse` slots are hidden in Phase 1 and revealed in Phase 2 (Vesper, the Eclipsed).
 # Boss budget: <= 14,000 tris.
@@ -312,8 +312,24 @@ def front_tabard_at(u, v):
     fold = .018 * math.sin(u * 15) * (v ** .75)
     z = .192 + .062 * v - .40 * x * x + fold
     return (x, y, z)
-hard('loinF__vellum', lambda bm: sheet(bm, 12, 7, lambda u, v: front_tabard_at(u, v * .95)), outward=(0, .5, -.3))
-hard('loinF__trim', lambda bm: sheet(bm, 12, 1, lambda u, v: Vector(front_tabard_at(u, .89 + .06 * v)) + Vector((0, 0, .007))), outward=(0, .5, -.3))
+# (pass 357) Split down the middle into two flaps, each on its own thigh (legL is her left, x > 0), so a striding shin
+# carries its flap ahead of it instead of breaking through one panel hung from the hips. The flaps overlap a little at the
+# centre (the left one in front) so she reads as one tabard at rest, and their tops tuck up behind the faulds, so a thigh
+# swung back doesn't open a gap under the belt. The game drapes them (`flaps` in js/data/bosses/vesper.js): their tops
+# go with the hips and below the knee with the shin, so the gold hem band is baked on the shin (kneeL/R trim.2).
+TAB_TUCK = .12
+def flap_at(side, u, v):
+    ug = .5 + side * (-.02 + .52 * u)
+    vt = -TAB_TUCK + (TAB_TUCK + .95) * v
+    x, y, z = front_tabard_at(ug, max(vt, 0.0))
+    if vt < 0:
+        t = -vt / TAB_TUCK
+        y += .69 * -vt
+        z -= .045 * t
+    return (x, y, z + (.005 if side > 0 else 0.0))
+for side, n in ((1, 'L'), (-1, 'R')):
+    hard(f'leg{n}__vellum', lambda bm, side=side: sheet(bm, 7, 8, lambda u, v: flap_at(side, u, v)), outward=(0, .5, -.3))
+    hard(f'knee{n}__trim.2', lambda bm, side=side: sheet(bm, 7, 1, lambda u, v: Vector(flap_at(side, u, (TAB_TUCK + .89 + .06 * v) / (TAB_TUCK + .95))) + Vector((0, 0, .009))), thick=.005, outward=(0, .5, -.3))   # a solid band: a half-width strip alone reads inside-out to the mesh test
 
 def back_skirt_at(u, v):
     x = (u - .5) * .38 * (1 + .50 * v)

@@ -45,7 +45,7 @@ MODEL_DEFS.paleMeridian = {
     eye:     { glow: 0x90dcff },
   },
   bones: {
-    loinF: { parent: 'spin', at: [0, -0.02, 0.2] }, loinB: { parent: 'spin', at: [0, -0.02, -0.2] },
+    loinB: { parent: 'spin', at: [0, -0.02, -0.2] },
     capeA: { parent: 'chest', at: [0, 0.58, -0.24] }, capeB: { parent: 'capeA', at: [0, -0.44, -0.05] }, capeC: { parent: 'capeB', at: [0, -0.44, -0.04] },
     haloA: { parent: 'chest', at: [0, 0.74, -0.25] }, haloB: { parent: 'chest', at: [0, 0.74, -0.25] },
   },
@@ -56,12 +56,12 @@ MODEL_DEFS.paleMeridian = {
     haloA: ['trim', 'light', 'eclipse'],
     haloB: ['trim', 'crystal', 'eclipse'],
     spin: ['indigo', 'steel', 'trim'],
-    loinF: ['vellum', 'trim'], loinB: ['indigo', 'trim'],
+    loinB: ['indigo', 'trim'],
     capeA: ['indigo'], capeB: ['indigo'], capeC: ['indigo', 'trim'],
     armL: ['indigo', 'steel'], armR: ['indigo', 'steel'],
     elbowL: ['steel', 'silver.1', 'silver.2', 'indigo', 'trim'], elbowR: ['steel', 'silver.1', 'silver.2', 'indigo', 'trim'],
-    legL: ['dark'], legR: ['dark'],
-    kneeL: ['steel', 'silver.1', 'trim'], kneeR: ['steel', 'silver.1', 'trim'],
+    legL: ['dark', 'vellum'], legR: ['dark', 'vellum'],   // (pass 357) the tabard in two flaps, one on each thigh (`flaps`), the hem band on the shin: a striding shin no longer breaks through it
+    kneeL: ['steel', 'silver.1', 'trim', 'trim.2'], kneeR: ['steel', 'silver.1', 'trim', 'trim.2'],
     weapon: ['dark', 'blade', 'trim', 'crystal', 'eclipse'],
   }).flatMap(([bone, list]) => list.map(s => {
     const slot = s.split('.')[0];
@@ -71,6 +71,7 @@ MODEL_DEFS.paleMeridian = {
   weapon: null,          // the Meridian Glaive is baked on the weapon bone
   grip: { span: [-0.52, 0.62], rest: [-1.18, 0.14, 0.0] },
   weaponRest: -0.95,
+  flaps: { slots: ['vellum'], hip: 0.01, knee: 0.1 },   // (pass 357) the tabard's flaps drape: their tops go with the hips, under the knee with the shin
   weaponFloor: { at: 2.1, r: 0.17 },   // (pass 356, the weapon probe) the crescent's tip comes down on the floor and rests there; the Lunar Tempest sank it 3.6 m (its root 1.7)
   eyes: { color: 0xbfeaff, size: 0.02, spread: 0.04, at: [0, 0.153, 0.1], halo: 0.7 },   // (pass 355) moved with the head, grown 1.32x about its bone (tools/blender/vesper.py HEAD_K)
   edgeTell: { slot: 'blade', size: 0.5, along: 0.9 },   // (pass 153) her wind-ups glow on the crescent, not as a wash behind her body
@@ -85,7 +86,6 @@ MODEL_DEFS.paleMeridian = {
     flinch: { head: 0.28, chest: 0.25, arms: 0.22 },
     death: { buckle: 0.85, slump: 0.9 },
     cloth: [
-      { bone: 'loinF', gain: 0.10, k: 58, damp: 5.5, flutter: 0.035, max: 0.5 },
       { bone: 'loinB', gain: 0.13, k: 50, damp: 5.0, flutter: 0.045, max: 0.55 },
       { bone: 'capeA', gain: 0.11, k: 44, damp: 5.2, flutter: 0.04, max: 0.38 },
       { bone: 'capeB', gain: 0.14, k: 38, damp: 4.8, flutter: 0.055, max: 0.44 },

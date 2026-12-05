@@ -5861,13 +5861,14 @@
       for (const id of Object.keys(MODEL_DEFS)) {
         let valid = true, shared = 0;
         const built = KIT.modelParts(id);
+        const flapSlots = (KIT.resolve(id).flaps || {}).slots || [];   // (pass 357) `flaps` slots blend too, with full skinning
         for (const p of built.parts) {
           const weights = p.geo.attributes.skinWeight.array;
           for (let i = 0; i < weights.length; i += 4) {
-            if (built.soft) {   // `softJoints`: full skinning, two to four bones near a joint, the weights summing to 1
+            if (built.soft || (!p.weapon && flapSlots.includes(p.slot))) {   // `softJoints`: full skinning, two to four bones near a joint, the weights summing to 1
               const sum = weights[i] + weights[i + 1] + weights[i + 2] + weights[i + 3];
               if (Math.abs(sum - 1) > 1e-4 || weights[i] <= 0) { valid = false; break; }
-              if (weights[i] < 1) shared++;
+              if (weights[i] < 1 && built.soft) shared++;
             } else if (weights[i] !== 1 || weights[i + 1] || weights[i + 2] || weights[i + 3]) { valid = false; break; }
           }
         }

@@ -1661,6 +1661,21 @@ const KIT = (() => {
         for (let j = 0; j < 4; j++) { si[i * 4 + j] = j < got.length ? index[got[j][0]] : 0; sw[i * 4 + j] = j < got.length ? got[j][1] / sum : 0; }
       }
     }
+    // (pass 357, opt-in) `flaps: { slots, hip, knee }`: a split tabard's flaps, baked on the thighs (legL, legR), drape
+    // instead of riding the thigh as a plank. A flap vertex in one of `slots` near the waist goes with the hips (all of
+    // it at the hip pivot, none `hip` m under it), and under the knee with its shin (none `knee` m over the knee, all of
+    // it `knee` m under), so a raised thigh's flap falls from the knee in front of the shin instead of jutting out.
+    const flaps = M.flaps || null;
+    function flapWeights(bone, pos, si, sw) {
+      const side = bone.slice(-1), hy = new V3().setFromMatrixPosition(bind['leg' + side]).y, ky = new V3().setFromMatrixPosition(bind['knee' + side]).y;
+      const ease = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }, v = new V3();
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i);
+        const shin = ease((ky + flaps.knee - v.y) / (2 * flaps.knee)), hips = ease((v.y - hy + flaps.hip) / flaps.hip) * (1 - shin);
+        const got = [[bone, 1 - shin - hips], ['knee' + side, shin], ['spin', hips]].filter(g => g[1] > 1e-4);
+        for (let j = 0; j < 4; j++) { si[i * 4 + j] = j < got.length ? index[got[j][0]] : 0; sw[i * 4 + j] = j < got.length ? got[j][1] : 0; }
+      }
+    }
     // The weapon's pieces merge apart from the body's, even where they share a material slot, so the weapon gets its
     // own material: its wind-up glow and hit flash light the weapon only, never the armour.
     const push = (bone, slot, geo, weapon = false) => {
@@ -1672,6 +1687,7 @@ const KIT = (() => {
       for (let i = 0; i < n; i++) { si[i * 4] = index[bone]; sw[i * 4] = 1; }
       if (soft && !weapon) softWeights(bone, geo.attributes.position, si, sw);
       if (skirt && bone === 'spin') skirtWeights(geo.attributes.position, si, sw);
+      if (flaps && /^leg[LR]$/.test(bone) && flaps.slots.includes(slot)) flapWeights(bone, geo.attributes.position, si, sw);
       geo.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
       const key = weapon ? 'weapon:' + slot : slot;
       (groups.get(key) || groups.set(key, { slot, weapon, list: [] }).get(key)).list.push(geo);
@@ -1732,6 +1748,9 @@ const KIT = (() => {
       bad('weaponFloor needs at (m along the weapon, above 0) and r (m, 0 or more), on a model with a grip.');   // pass 239
     if ('skirt' in M && !(M.skirt && [M.skirt.from, M.skirt.to, M.skirt.take, M.skirt.width].every(n => typeof n === 'number' && Number.isFinite(n)) && M.skirt.from > M.skirt.to && M.skirt.to >= 0 && M.skirt.to < HIP - LEG_SEG - 0.05 && M.skirt.take > 0 && M.skirt.take <= 1 && M.skirt.width > 0))
       bad(`skirt needs from above to (heights in m at rest, to 0 or more and below the knees' ${(HIP - LEG_SEG - 0.05).toFixed(2)}), take in (0, 1] and width above 0.`);   // pass 239
+    if ('flaps' in M && !(M.flaps && Array.isArray(M.flaps.slots) && M.flaps.slots.length && M.flaps.slots.every(sl => M.materials[sl] && !('glow' in M.materials[sl]))
+      && [M.flaps.hip, M.flaps.knee].every(n => typeof n === 'number' && n > 0 && n <= 0.3)))
+      bad('flaps needs slots (textured material slots of the flaps on the thighs) and hip and knee, blend spans in m above 0, up to 0.3.');   // pass 357
     if ('stature' in M && !(M.stature && typeof M.stature === 'object' && Object.keys(M.stature).length && Object.entries(M.stature).every(([k, v]) => ['legs', 'arms', 'shoulders', 'waist', 'head', 'hem', 'neck', 'thighs'].includes(k) && typeof v === 'number' && (k === 'hem' ? v >= 0 && v <= 1 : k === 'neck' ? v >= 0 && v <= 0.3 : v >= 0.7 && v <= 1.6))) || M.gait === 'four' && M.stature)
       bad('stature maps legs, arms, shoulders, waist, thighs and head to a factor from 0.7 to 1.6, hem to 0-1 and neck to 0-0.3 m (not on a four-legged gait).');   // pass 328
     if ('hum' in M && !(M.hum && known(M.hum.bone) && Array.isArray(M.hum.at) && M.hum.at.length === 3 && Number.isInteger(M.hum.color) && M.hum.size > 0))
@@ -1790,7 +1809,7 @@ const KIT = (() => {
     // Materials: cloned per rig (own flash and fade), sharing the cached textures.
     const mats = {}, weaponMats = {};
     rig.bodyMats = []; rig.mats = []; rig.glows = []; rig.fadeMats = [];
-    const makeMat = spec => {
+    const makeMat = (spec, blend = false) => {
       let m;
       if ('glow' in spec) m = new THREE.MeshBasicMaterial({ color: new THREE.Color(spec.glow).multiplyScalar(1.6), transparent: true });
       else {
@@ -1802,7 +1821,7 @@ const KIT = (() => {
       // (pass 324) `value`: the slot's colour times this, a value step that keeps the texture's hue (a tint gives the
       // hue only, the texture the value), so a figure parts from the ground it stands on
       if (spec.value && m.color) m.color.multiplyScalar(spec.value);
-      if (!built.soft) rigidSkinning(m);   // (pass 118) a model with `softJoints` blends two bones at its joints: full skinning
+      if (!built.soft && !blend) rigidSkinning(m);   // (pass 118) a model with `softJoints` blends two bones at its joints: full skinning; (pass 357) so do `flaps` slots
       rig.mats.push(m);
       if ('glow' in spec) rig.fadeMats.push(m);   // eyes are plain materials: they fade instead of dissolving
       return m;
@@ -1811,7 +1830,7 @@ const KIT = (() => {
     if (M.eyes) usedSlots.add('eye');
     for (const [slot, spec] of Object.entries(M.materials)) {
       if (!usedSlots.has(slot)) continue;   // unused inherited slots need no textures or material clones
-      mats[slot] = makeMat(spec);
+      mats[slot] = makeMat(spec, !!(M.flaps && M.flaps.slots.includes(slot)));
       // (pass 253) `lift` 0-1: a piece of kit lit by its own colours that much, so it reads in any light (the young
       // pirate's white pot-lid went grey-brown in the warm arenas); it keeps its own light, so it takes no hit tint
       if (spec.lift) { mats[slot].emissive.setScalar(spec.lift); mats[slot].emissiveMap = mats[slot].map; }
@@ -1866,7 +1885,7 @@ const KIT = (() => {
         sh.fragmentShader = 'uniform float uDissolve;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n if (uDissolve > 0.001) discard;');
       };
       ink.customProgramCacheKey = () => 'figureInk';
-      if (!built.soft) rigidSkinning(ink);
+      if (!built.soft && !M.flaps) rigidSkinning(ink);   // (pass 357) a flap's blended weights need full skinning
       rig.mats.push(ink); rig.inkMeshes = [];
       for (const p of built.parts) {
         if (p.weapon || !M.ink.slots.includes(p.slot) || !rig.slotMeshes[p.slot]?.visible) continue;
