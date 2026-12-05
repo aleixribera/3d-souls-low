@@ -44,7 +44,9 @@ const CONFIG = {
     // (pass 345, js/foe-fade.js, docs/camera.md) a foe that stands between the camera and the player thins to
     // `amount` (drawn see-through, drawing only), eased at `rate` (1/s); its body counts `margin` m wider
     // (a shield, a swung arm)
-    see: { amount: 0.3, margin: 0.25, rate: 9 },
+    // (pass 348) drawn as a halftone: `amount` of the screen kept in dots on a `cell` px grid, its edge (past `edge` of
+    // turned away) in flat `ink` (linear RGB), the dots `tone` of the way to ink, so it keeps a crisp outline and the player shows clean between the dots
+    see: { amount: 0.12, margin: 0.25, rate: 9, cell: 4, edge: 0.8, ink: [0.2, 0.22, 0.26], tone: 1 },
     propMargin: 0.2,      // (pass 268) m the camera keeps off a prop (was 0: it stood 0.3 m from a beach rack, its near plane cutting it)
     refRate: 8,           // how fast the camera's ground height follows stairs and drops (1/s)
     // (pass 278, js/game-view.js frameFight) A fight of two or more within `range` m: back `pull` m per m the farthest

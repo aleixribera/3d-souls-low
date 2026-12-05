@@ -183,3 +183,33 @@ Fresh-play runs are not the same twice (the bot fights differently), so before a
 - Gemini's start: a stern-house box (the ship's drawn house, `js/sea-dress.js` ship()) was tried as a prop solid, but
   `tools/scene-glide.cjs` from the deck by the stern did not reproduce pass 338's frame, so it was left out unproven.
 - The market's low wall.
+
+## Pass 348: the foe between camera and player, drawn as a pale halftone
+
+- **The look** (`js/bodykit.js` `seeThrough`, `js/foe-fade.js`, `CONFIG.camera.see`): a foe on the line from the camera to
+  the player's chest or head is drawn as a pale grey-blue screen of dots (`amount` 0.12 of the screen kept, on a 4 px
+  grid) with its edge in the same flat ink (set after the style's shading, so no band, glow or hit tint changes it), writing no depth and drawn after every solid body. The player keeps his own colours and the
+  screen's black ink line, so he is the strongest shape there. One program for whole and thinned (a uniform), so a
+  thinned foe compiles nothing; the depth pre-passes (`js/ultra-post.js`, `js/style-lab.js`) skip it, so no ink lines
+  are drawn inside it on Ultra either.
+- Tried, by frames (`node tools/foe-fade-frames.cjs --see='{...}'`): dots in the foe's own colours (5 px, 0.45) read as a
+  coarse double exposure; dark ink dots with a dark rim drew the foe's inner edges as a black scribble over the player
+  (round 1: CLEAN 1/3, READABLE 0/3); the player's see-through twin in his own colours, the foe kept solid, left him a
+  dark lump on the foe's back.
+- Judges on `docs/camera-348/fade-fort-behind-after.jpg` (`tools/judge-round.cjs`, check `foe-fade-348`), round 2:
+  CLEAN 2/3, READABLE 3/3. Their polish notes: faint inner lines remain (the rim is drawn where each part turns away),
+  the foe has no single outer outline, a lit glove or shield stays bright.
+- Before: `docs/camera-348/fade-fort-behind-before.jpg` (pass 345's see-through). Ultra: `fade-fort-behind-ultra.jpg`.
+- In-page test: `Foe halftone`.
+- Known, not fixed: the foe writes no depth, so its own far parts (the back arm) draw over its near ones; their edges
+  are the faint inner lines the judges saw. A depth-only draw of the foe first would fix it (a second draw per thinned foe).
+- **Brann's gangway, found.** The "merged dark stone" was `MAT.iron`: the dock's way marker (a fire bowl on a post either
+  side of the way on, drawing only, pass 283) stood on the gangway itself, its south bowl between the camera over the
+  water and the player. Moved to the pier's end, wide of the gangway (`js/levels/corvel.js` dock `way`, x 101, width 13).
+  A camera box for every way post was tried first: the player walks through the posts, so the boom snapped in as he
+  stepped clear of one (market jump, beach cuts 5 to 11); dropped.
+- `tools/camera-walk.cjs --level=corvel` (it now prints where a hidden ray hit), before and after: hidden 9 to 4 (the
+  gangway's post 6 to 0), cut 5 and 5, jump 7 and 7, stair 0 and 0. The camera code is unchanged, so pass 343's
+  `lock-camera` numbers (A, D, S held 0 deg; jerk 0.309 and 0.245) stand.
+- Left: 2 hidden steps at the gangway's head (Brann's deck edge, `#c89a3a`), 2 on the beach (24, -60, a wall);
+  Gemini's start behind the brazier and the market's low wall were not reached.

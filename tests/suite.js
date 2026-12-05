@@ -5575,6 +5575,39 @@
       expect.ok(p.hp === hp && playerXray.showing === playerXray.twins, 'and back; drawing changed nothing');
     } finally { delete e.update; }
   });
+  // Pass 348 (docs/camera.md): a foe between the camera and the player is drawn as a pale halftone with no depth, so he
+  // shows between its dots; whole again once it steps off the line, and never while it is the one locked on.
+  test('Foe halftone: a foe between the camera and the player draws as dots, then whole again (pass 348)', () => {
+    Game.startFight('hollow'); Game.loading = 0; sim.begin(); sturdy(Game.player);
+    const p = Game.player, e = Game.duel, hp = p.hp, r = e.rig; e.update = function () {};
+    // the halftone eases on the drawn clock: draw until it rests (seeK lands exactly on its target)
+    const settle = want => { const end = performance.now() + 4000; while (performance.now() < end) { Game.render(1, STEP); if ((r.seeK ?? 1) === want) break; } };   // the drawn clock is real time
+    try {
+      Game.setLock(null); Game.render(1, STEP);
+      expect.ok(r.see && r.see.value === 1 && !r.seeThin, 'a foe off the line is whole');
+      const chest = p.rig.chest.getWorldPosition(new THREE.Vector3()), cam = camera.position, dx = cam.x - chest.x, dz = cam.z - chest.z, d = Math.hypot(dx, dz);
+      e.x = e.px = chest.x + dx / d * 1.6; e.z = e.pz = chest.z + dz / d * 1.6; e.yaw = Math.atan2(-dx, -dz);
+      settle(CONFIG.camera.see.amount);
+      expect.ok(r.seeThin && Math.abs(r.see.value - CONFIG.camera.see.amount) < 0.02, `on the line it thins to the halftone (${r.see.value.toFixed(2)})`);
+      expect.ok(r.seeMats.length > 0 && r.seeMats.every(m => !m.depthWrite && !m.transparent) && r.seeMeshes.every(o => o.renderOrder === 3),
+        'its body writes no depth, stays opaque (one program) and draws after the solid bodies');
+      // the player's chest window: with the halftone, most of its pixels are what they are with the foe gone
+      const W = 640, H = 360, rt = new THREE.WebGLRenderTarget(W, H), n = 12, px = new Uint8Array(n * n * 4), v = p.rig.chest.getWorldPosition(new THREE.Vector3()).project(camera);
+      const sx = Math.round((v.x + 1) / 2 * (W - 1)) - n / 2, sy = Math.round((v.y + 1) / 2 * (H - 1)) - n / 2;
+      const shot = () => { renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, camera); renderer.readRenderTargetPixels(rt, sx, sy, n, n, px); renderer.setRenderTarget(null); return px.slice(); };
+      const dots = shot(); r.root.visible = false; const bare = shot(); r.root.visible = true;
+      let same = 0; for (let i = 0; i < n * n; i++) if (Math.abs(dots[i * 4] - bare[i * 4]) + Math.abs(dots[i * 4 + 1] - bare[i * 4 + 1]) + Math.abs(dots[i * 4 + 2] - bare[i * 4 + 2]) < 12) same++;
+      rt.dispose();
+      expect.ok(same > n * n * 0.6, `the player shows between the dots (${same} of ${n * n} pixels as with the foe gone)`);
+      Game.setLock(e); settle(1);
+      expect.ok(Game.lock === e, 'locked on');
+      expect.ok(!r.seeThin && r.see.value === 1, 'the foe he is locked on stays whole');
+      Game.setLock(null); settle(CONFIG.camera.see.amount);
+      e.x = e.px = chest.x - dx / d * 3; e.z = e.pz = chest.z - dz / d * 3; settle(1);
+      expect.ok(!r.seeThin && r.see.value === 1 && r.seeMats.every(m => m.depthWrite) && r.seeMeshes.every((o, i) => o.renderOrder === r.seeOrder[i]), `off the line, whole and as built again (thin ${r.seeThin}, see ${r.see.value}, k ${r.seeK}, depth ${r.seeMats.map(m => m.depthWrite)}, order ${r.seeMeshes.map(o => o.renderOrder)} vs ${r.seeOrder}, cam ${camera.position.toArray().map(v => v.toFixed(1))} foe ${e.x.toFixed(1)},${e.z.toFixed(1)} p ${p.x.toFixed(1)},${p.z.toFixed(1)})`);
+      expect.ok(p.hp === hp, 'drawing changed nothing');
+    } finally { delete e.update; }
+  });
   // Pass 324 (PLAN S4 "The player stands off the ground"): the young pirate's own ink line draws round him, darkens his
   // edge, takes no see-through twin, and goes with the body as it breaks up.
   test('Player ink: his own ink line draws round him and goes with his body (pass 324)', () => {

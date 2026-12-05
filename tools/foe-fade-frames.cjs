@@ -4,7 +4,7 @@
 // own steps), drawn at the game camera. Frames: docs/camera-345/fade-<setup>[-<tag>].jpg. --base turns the thinning
 // off (CONFIG.camera.see.amount 0.999) for a before on the same build. Prints each setup's thinned foes and exits 1 when
 // a setup that should thin a foe thins none (or the base thins any).
-// Usage: node tools/browser-lock.cjs run <pass> -- node tools/foe-fade-frames.cjs [--base] [--tag=before] [--phone]
+// Usage: node tools/browser-lock.cjs run <pass> -- node tools/foe-fade-frames.cjs [--base] [--tag=before] [--phone] [--out=camera-348] [--graphics=ultra] [--see='{"amount":0.3}']
 require('../tests/low-priority.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -13,7 +13,7 @@ const { createServer } = require('../server/index.cjs');
 
 const flags = process.argv.slice(2), flag = n => (flags.find(f => f.startsWith(`--${n}=`)) || '').slice(n.length + 3);
 const base = flags.includes('--base'), phone = flags.includes('--phone'), tag = flag('tag');
-const out = path.join(__dirname, '..', 'docs', 'camera-345');
+const out = path.join(__dirname, '..', 'docs', flag('out') || 'camera-345');   // --out=camera-348: another pass's folder
 // Each setup: the fight (its zone), where the player stands (x, z) facing `yaw`, and each foe of that zone at
 // [ahead, right] m from him (in his facing's frame), facing him; `lock`: the index locked on; `thin`: how many should thin.
 const SETUPS = [
@@ -37,14 +37,16 @@ const SETUPS = [
   const ctx = await browser.newContext({ viewport: phone ? { width: 844, height: 390 } : { width: 1280, height: 720 }, deviceScaleFactor: 1, hasTouch: phone, isMobile: phone });
   const page = await ctx.newPage();
   page.on('pageerror', e => errors.push(e.message.slice(0, 200)));
-  await page.addInitScript(() => {
+  await page.addInitScript(g => {
     localStorage.clear();
-    localStorage.setItem('combat-arena-3d.settings', JSON.stringify({ graphics: 'normal', volume: 0, lessons: false }));
+    localStorage.setItem('combat-arena-3d.settings', JSON.stringify({ graphics: g, volume: 0, lessons: false }));
     localStorage.setItem('combatArena.showcase', JSON.stringify({ seen: '9.9.9', at: Date.now() }));
     localStorage.setItem('combatArena.sparring', JSON.stringify({ seen: true, done: true }));
-  });
+  }, flag('graphics') || 'normal');   // --graphics=ultra: the depth pre-pass's ink
   await page.goto(url); await page.waitForFunction(() => window.__arenaReady, null, { timeout: 120000 });
   await page.evaluate(() => { if (typeof showcase !== 'undefined' && showcase.running) showcase.stop(); });
+  const see = flag('see');   // --see='{"amount":0.3}': CONFIG.camera.see tried before the level builds (its numbers are in the program's key)
+  if (see) await page.evaluate(j => Object.assign(CONFIG.camera.see, JSON.parse(j)), see);
   await page.evaluate(() => storyRun.draft('corvel'));
   await page.waitForFunction(() => Game.level && Game.level.id === 'corvel' && Game.loading <= 0, null, { timeout: 90000 });
   await page.waitForTimeout(800);

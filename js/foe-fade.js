@@ -10,28 +10,40 @@
 // shows through him as js/player-xray.js's silhouette).
 // Not a foe in front of the one he is locked on: three blind judges each picked the whole pair over the thinned one
 // ("a muddy see-through smear", pass 345).
-// How: a thinned body is drawn see-through (its materials transparent, writing no depth, so the screen's ink, read from
-// the depth, draws no lines inside it; its own ink shell hidden), back to opaque as built once it is whole again. A
-// screen-door dither was tried first: the ink inked every hole and drew the body black; a ghost still writing depth
-// kept its inner ink lines, "like an x-ray" (the judges). Both programs are compiled behind the
-// loading screen (visuals.hooks.warm). Drawing only: nothing is allocated per frame and no game state changes.
+// How (pass 348): a thinned body is drawn as a halftone, dots of its own colours on a fixed screen grid with its edge in
+// flat ink (js/bodykit.js seeThrough), writing no depth so the screen's ink draws no lines inside it, and drawn after
+// every solid body. Pass 345 drew it see-through (transparent, `amount` opacity): three judges called that "a muddy
+// double exposure". A dither that still wrote depth inked every hole (the body went black); a ghost writing depth kept
+// its inner ink lines. The halftone is one program with the whole body (a uniform), so nothing compiles when a foe
+// thins. Drawing only: nothing is allocated per frame and no game state changes.
 const foeFade = (() => {
   const aims = [{ x: 0, y: 0, z: 0, of: null }, { x: 0, y: 0, z: 0, of: null }, { x: 0, y: 0, z: 0, of: null }, { x: 0, y: 0, z: 0, of: null }];
   let last = -1, shown = 0;
   const setAim = (i, x, y, z, of) => { const a = aims[i]; a.x = x; a.y = y; a.z = z; a.of = of; };
-  // a body drawn by the model kit (js/bodykit.js): its own cloned materials, its eyes and glows apart (`fadeMats`)
-  const fits = rig => !!(rig && rig.dissolve && rig.mats && rig.fadeMats);
-  // see-through at `a` (0..1), or opaque as built at 1
+  // a body drawn by the model kit (js/bodykit.js): its own cloned materials, its eyes and glows apart (`fadeMats`), and
+  // its halftone uniform (`see`, js/bodykit.js seeThrough)
+  const fits = rig => !!(rig && rig.dissolve && rig.see && rig.mats && rig.fadeMats);
+  // a halftone keeping `a` (0..1) of the screen, or whole as built at 1
   function show(rig, a) {
     const thin = a < 0.995;
-    // its opaque materials as built, found once (a spectral weapon's own see-through one is left to js/spectral.js)
-    const mats = rig.seeMats || (rig.seeMats = rig.mats.filter(m => !m.transparent && !rig.fadeMats.includes(m)));
     if (thin !== !!rig.seeThin) {
+      // its opaque materials as built and the meshes drawn with them, found once (a spectral weapon's own see-through
+      // material is left to js/spectral.js)
+      const mats = rig.seeMats || (rig.seeMats = rig.mats.filter(m => !m.transparent && !rig.fadeMats.includes(m)));
+      if (!rig.seeMeshes) {
+        rig.seeMeshes = [];
+        rig.root.traverse(o => { if (o.isMesh && !o.userData.ink && !o.userData.xray && mats.includes(o.material)) rig.seeMeshes.push(o); });
+        rig.seeOrder = rig.seeMeshes.map(o => o.renderOrder);
+      }
       rig.seeThin = thin;
-      for (const m of mats) { m.transparent = thin; m.depthWrite = !thin; m.opacity = 1; m.needsUpdate = true; }
-      if (rig.inkMeshes) for (const o of rig.inkMeshes) o.visible = !thin;   // its own ink shell: no dark rim round a ghost
+      // Thinned, it writes no depth (the screen's ink, read from depth, draws no lines inside it, and js/player-xray.js's
+      // silhouette is not needed: he is seen between the dots) and draws after every solid body, so the dots lie over him.
+      // The program stays the same (no transparency): only depth writes and the order change.
+      for (const m of mats) m.depthWrite = !thin;
+      for (let i = 0; i < rig.seeMeshes.length; i++) rig.seeMeshes[i].renderOrder = thin ? 3 : rig.seeOrder[i];
+      if (rig.inkMeshes) for (const o of rig.inkMeshes) o.visible = !thin;   // its own ink shell would show between the dots; the halftone draws its rim
     }
-    if (thin) for (const m of mats) m.opacity = a;
+    rig.see.value = thin ? a : 1;
   }
   // whether body e (an upright cylinder of radius r) crosses the line from (cx, cy, cz) to aim a, short of the aim
   function covers(e, cx, cy, cz, a, r) {
@@ -73,17 +85,8 @@ const foeFade = (() => {
       if (rig.seeK < 0.995) shown++;
     }
   }
-  // behind the loading screen: every foe's see-through program compiled too, so the first one thinned in play costs no
-  // frame (visuals.warmUp runs the warm hooks after its own draw)
-  function warm() {
-    if (typeof Game === 'undefined' || !Game.enemies) return;
-    const rigs = Game.enemies.map(e => e.rig).filter(r => fits(r) && !r.seeThin);
-    if (!rigs.length) return;
-    for (const r of rigs) show(r, 0.5);
-    try { visuals.draw(); } finally { for (const r of rigs) { show(r, 1); r.seeK = 1; } }
-  }
   return {
-    attach() { Game.renderHooks.push(render); visuals.hooks.warm.push(warm); },
+    attach() { Game.renderHooks.push(render); },
     get thinned() { return shown; },   // for tests and tools: how many foes are thinned this frame
   };
 })();

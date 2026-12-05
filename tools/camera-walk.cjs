@@ -175,7 +175,7 @@ function install() {
       chest.set(p.x, p.y + 1.2, p.z); d.copy(chest).sub(camera.position); const L = d.length(); d.normalize();
       rc.set(camera.position, d); rc.near = 0; rc.far = Math.max(0, L - 0.45);
       const hh = rc.intersectObjects(W.meshes, false)[0];
-      if (hh) r.hidden = W.name(hh.object) + '@' + hh.distance.toFixed(2);
+      if (hh) r.hidden = W.name(hh.object) + '@' + hh.distance.toFixed(2) + ' hit ' + hh.point.toArray().map(v => v.toFixed(1)).join(',');   // where it hit, to find a merged mesh's part
       rc.far = NEAR_;
       for (const sx of [-1, 0, 1]) for (const sy of [-1, 0, 1]) {
         v.set(sx, sy, 0.5).unproject(camera).sub(camera.position).normalize(); rc.set(camera.position, v);

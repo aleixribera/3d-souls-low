@@ -282,7 +282,7 @@ const CORVEL = (() => {
     // (five foes, 2-2.5 minutes; tools/fresh-play.cjs died there three times)
     { id: 'fort', at: [195, -24], y: 16, r: 20, trigger: FORT, from: [189, 16], way: { x: 166, z: -42, along: 'z', width: 20 },
       checkpoint: { x: 171, z: -42, yaw: r3(-E) } },
-    { id: 'dock', at: [124, -42], y: 3, r: 12, trigger: PIER, from: [136, -42], way: { x: 98, z: -44, along: 'z', width: 6 },
+    { id: 'dock', at: [124, -42], y: 3, r: 12, trigger: PIER, from: [136, -42], way: { x: 101, z: -44, along: 'z', width: 13 },   // (pass 348) the pier's end, wide of the gangway: on it, its bowls hid the player from a camera beside him (tools/camera-walk.cjs)
       checkpoint: { x: 104, z: -44, yaw: r3(-E) } },
   ];
   // Stand-ins until pass 311's file lands: its sizes (beach 1, quay 1, market 2, stair-head 1, square 2 | elite 1 | cliff 2, fort 3, dock 2).

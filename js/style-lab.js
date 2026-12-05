@@ -200,7 +200,7 @@ void main() {
   const consider = o => {
     const m = Array.isArray(o.material) ? o.material[0] : o.material;
     if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite)) return;
-    if (o.isSprite || o.isPoints || o.isLine || !m || m.depthWrite === false
+    if (o.isSprite || o.isPoints || o.isLine || !m || (m.depthWrite === false && !m.userData.seeBody)
         || (m.transparent && m.opacity < 0.99) || m.blending === THREE.AdditiveBlending) skip.push(o);
   };
   class StylePass extends Pass {
@@ -227,6 +227,7 @@ void main() {
       if (++since > 20) { since = 0; skip.length = 0; scene.traverse(consider); }
       hidden.length = 0;
       for (const o of skip) if (o.visible) { o.visible = false; hidden.push(o); }
+      if (typeof Game !== 'undefined' && Game.enemies) for (const e of Game.enemies) if (e.rig.seeThin && e.rig.root.visible) { e.rig.root.visible = false; hidden.push(e.rig.root); }   // a halftone foe (js/foe-fade.js): no ink inside it
       const bg = scene.background, override = scene.overrideMaterial, clearA = r.getClearAlpha();
       r.getClearColor(clearColor);
       scene.background = null; scene.overrideMaterial = normalMat;

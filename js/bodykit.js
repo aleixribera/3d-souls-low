@@ -47,6 +47,35 @@ function skinTint(mat) {
   const baseKey = key(); mat.customProgramCacheKey = () => baseKey + '|skinTint';
   return mat;
 }
+// (pass 348, js/foe-fade.js) A foe between the camera and the player is drawn as a halftone screen with an ink rim:
+// while `u` (the share of the screen it keeps, 0..1) is under 1, only dots of a fixed screen grid (`cell` px, each dot
+// sized so `u` of the screen stays) are drawn, the rest discarded so the player shows clean between them, and the
+// body's edge (where it turns away from the camera) is drawn whole in flat ink, so the foe keeps a crisp outline; the
+// dots take `tone` of the ink over the body's own colours.
+// At 1 the branch is skipped: one program for both, a thinned foe costs no compile.
+function seeThrough(mat, u) {
+  const patch = mat.onBeforeCompile, key = mat.customProgramCacheKey.bind(mat), S = CONFIG.camera.see;
+  mat.userData.seeBody = true;   // js/style-lab.js keeps it in its pre-pass list (js/foe-fade.js hides a thinned one itself)
+  mat.onBeforeCompile = function (sh, r) {
+    patch.call(this, sh, r); sh.uniforms.uSee = u;
+    // which pixels stay is decided before the style's own shading (js/style-lab.js, inside opaque_fragment); their colour
+    // after it, so the ink stays flat whatever the body's bands, emissive or hit tint (pass 348's review)
+    sh.fragmentShader = 'uniform float uSee;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `float seeInk = 0.0;
+if (uSee < 0.999) {
+  float seeEdge = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition)));
+  if (seeEdge > ${S.edge.toFixed(3)}) seeInk = 1.0;
+  else {
+    vec2 seeC = fract(gl_FragCoord.xy / ${S.cell.toFixed(1)}) - 0.5;
+    if (dot(seeC, seeC) > uSee * 0.3183) discard;
+    seeInk = ${S.tone.toFixed(3)};
+  }
+}
+#include <opaque_fragment>
+gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(${S.ink.map(v => v.toFixed(3)).join(', ')}), seeInk);`);
+  };
+  const baseKey = key() + `|see${S.cell},${S.edge},${S.tone},${S.ink}`; mat.customProgramCacheKey = () => baseKey;
+  return mat;
+}
 // KIT binds every vertex rigidly to one bone (weight 1,0,0,0). Skip the three unused bone-texture fetches,
 // preserving the same geometry, pose and lighting. Other rigs and Three's shadow materials keep their own shaders.
 function rigidSkinning(mat) {
@@ -1756,7 +1785,7 @@ const KIT = (() => {
     const built = modelParts(id, variant), rim = M.rim ?? 1, front = M.front ?? 0, P = M.proportions;
     // This body holds its cache entry until Rig.dispose hands it back (KIT.release).
     built.users++; rig.modelEntry = built;
-    rig.dissolve = { value: 0 };   // death: the body breaks up into ash (see addDissolve)
+    rig.dissolve = { value: 0 }; rig.see = { value: 1 };   // (pass 348) the halftone a foe between camera and player is drawn as (seeThrough)   // death: the body breaks up into ash (see addDissolve)
     // Materials: cloned per rig (own flash and fade), sharing the cached textures.
     const mats = {}, weaponMats = {};
     rig.bodyMats = []; rig.mats = []; rig.glows = []; rig.fadeMats = [];
@@ -1765,7 +1794,7 @@ const KIT = (() => {
       if ('glow' in spec) m = new THREE.MeshBasicMaterial({ color: new THREE.Color(spec.glow).multiplyScalar(1.6), transparent: true });
       else {
         m = TEXLIB.material(spec.tex, { tint: spec.tint, decay: spec.decay, size: texSize(spec) }).clone();
-        m.side = spec.double ? THREE.DoubleSide : THREE.FrontSide; addDissolve(m, rim * (spec.rim ?? 1), rig.dissolve, front);   // `rim`: a broad sheet seen edge-on would take the whole rim light
+        m.side = spec.double ? THREE.DoubleSide : THREE.FrontSide; addDissolve(m, rim * (spec.rim ?? 1), rig.dissolve, front); seeThrough(m, rig.see);   // `rim`: a broad sheet seen edge-on would take the whole rim light
         if (typeof styleLab !== 'undefined' && styleLab.def && styleLab.def.body) m.defines = { ...m.defines, ART_BODY: '' };   // (pass 118) the style's body bands (js/style-lab.js)
         if (spec.steel && typeof styleLab !== 'undefined' && styleLab.def && styleLab.def.steel) m.defines = { ...m.defines, ART_STEEL: '' };   // (pass 121) a blade's steel bands and glint
       }

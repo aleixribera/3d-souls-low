@@ -304,7 +304,8 @@ void main() {
   function depthPass(r, target = gbuf) {
     hidden.length = 0;
     for (const o of noDepth) if (o.visible) { o.visible = false; hidden.push(o); }
-    for (const e of Game.enemies) if (e.rig.root.visible && e.rig.alphaK < 0.99) { e.rig.root.visible = false; hidden.push(e.rig.root); }
+    for (const e of Game.enemies) if (e.rig.root.visible && (e.rig.alphaK < 0.99 || e.rig.seeThin)) {   // seeThin: a halftone foe (js/foe-fade.js)
+      e.rig.root.visible = false; hidden.push(e.rig.root); }
     const bg = scene.background, override = scene.overrideMaterial, clearA = r.getClearAlpha();
     r.getClearColor(clearColor);
     scene.background = null; scene.overrideMaterial = normalMat;
