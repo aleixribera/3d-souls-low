@@ -4945,12 +4945,15 @@
   test('Riot: strike one first and the other keeps hitting him; walk in and both come', () => {
     let { z, gang, key } = riotFight();
     sim.seconds(3);
+    expect.ok(!riot.onPlayer(gang) && !riot.onPlayer(key), 'before the player joins: none marked');
     // struck first: the Turnkey turns on the player, the Chain Gang stays on the Turnkey
     const p = Game.player, ux = key.x - gang.x, uz = key.z - gang.z, ul = Math.hypot(ux, uz) || 1;
     sim.place(key.x + ux / ul * 2.2, key.z + uz / ul * 2.2, z.floor);   // at the Turnkey's back, the gang beyond him
     riotLog.length = 0;
     events.emit('strike', { strike: { damage: 1 }, attacker: p, target: key, at: { x: key.x, y: key.y, z: key.z } });
     expect.ok(z.riotState.broken && z.riotState.how === 'strike' && key.riotPrey === null && gang.riotPrey === key, `struck: the Turnkey on the player, the gang on him (${gang.riotPrey && gang.riotPrey.def.id})`);
+    // (pass 397) the mark over whom is after the player: the struck Turnkey, not the gang still on him
+    expect.ok(riot.onPlayer(key) && !riot.onPlayer(gang), `marked: the Turnkey after you, the gang not (${riot.onPlayer(key)}, ${riot.onPlayer(gang)})`);
     const keyHp = key.hp;
     sim.seconds(8);
     expect.ok(riotLog.some(ev => ev.riot && ev.attacker === gang && ev.target === key) && key.hp < keyHp, `the gang kept hitting him (${keyHp.toFixed(0)} -> ${key.hp.toFixed(0)})`);
@@ -4960,10 +4963,25 @@
     sim.place((gang.x + key.x) / 2 + 1, (gang.z + key.z) / 2, z.floor);
     sim.seconds(CONFIG.riot.notice + 0.3);
     expect.ok(z.riotState.broken && z.riotState.how === 'near' && gang.riotPrey === null && key.riotPrey === null, `walked in: both on the player (${z.riotState.how})`);
+    expect.ok(riot.onPlayer(gang) && riot.onPlayer(key), 'walked in: both marked as after you');
     // a blow of one side that meets the other turns the one it met on the striker (lead a swing onto him)
     const hp = gang.hp;
     riot.land(Game, { damage: 10, knock: 1, poise: 1, hitstop: 0, attackId: 'turnPress' }, key, gang, { x: gang.x, y: gang.y + 1, z: gang.z });
     expect.ok(gang.riotPrey === key && gang.hp < hp, `the gang turns on the Turnkey that hit it (${gang.riotPrey && gang.riotPrey.def.id})`);
+  });
+
+  // (pass 397) a parried foe's `reel` holds the player further off (Enemy.bodyAhead), and its figure is struck there
+  test('Reel: a parried Chain Gang held off by its reel still takes a light blow from the front, after the counter window', () => {
+    Game.startFight('hrChainGang'); sim.begin(); Game.worldWaiting = false;
+    const e = Game.enemies[0], p = Game.player;
+    sim.step(2);
+    e.getParried(false); sim.step(30);
+    expect.ok(e.state === ES.PARRIED && e.reelOut() > 0.7, `reeling, its reel out (${e.state}, ${e.reelOut().toFixed(2)})`);
+    // the player as close as the bodies let him, square in front of it, facing it
+    const off = (e.bodyRadius ?? e.radius) + (p.bodyRadius ?? p.radius) + e.bodyAhead() + 0.3, fx = Math.sin(e.yaw), fz = Math.cos(e.yaw);
+    sim.place(e.x + fx * off, e.z + fz * off, e.y); p.yaw = Math.atan2(e.x - p.x, e.z - p.z); p.riposte = 0;
+    const hp = e.hp; sim.press('light'); sim.step(30);
+    expect.ok(e.hp < hp, `the blow lands (${hp.toFixed(0)} -> ${e.hp.toFixed(0)}, ${Math.hypot(e.x - p.x, e.z - p.z).toFixed(2)} m apart)`);
   });
 
   test('World start: enemies wait stopped until the player moves or acts', () => {

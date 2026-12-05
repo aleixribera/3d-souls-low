@@ -57,8 +57,9 @@ class Hitbox {
     } else if (b.round) {   // a round burst (pass 93): a disc `w` m across round the box's centre
       if (Math.hypot(lx, lz) > b.w / 2 + target.radius) return false;
     } else {
-      const ex = lx - clamp(lx, -b.w / 2, b.w / 2), ez = lz - clamp(lz, -b.d / 2, b.d / 2);
-      if (ex * ex + ez * ez > target.radius * target.radius) return false;
+      // (pass 397) a parried foe's reel (`reel`, Enemy.reelOut) keeps bodies that much further off: its figure is hit there
+      const ex = lx - clamp(lx, -b.w / 2, b.w / 2), ez = lz - clamp(lz, -b.d / 2, b.d / 2), tr = target.radius + (target.reelOut ? target.reelOut() : 0);
+      if (ex * ex + ez * ez > tr * tr) return false;
     }
     const y0 = o.y + b.y - b.h / 2, y1 = o.y + b.y + b.h / 2;
     return y1 > target.y && y0 < target.y + target.height;

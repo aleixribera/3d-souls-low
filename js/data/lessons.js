@@ -123,4 +123,5 @@ const MARK_LINES = {
   door: 'Your blows on his door. At three he bashes back.',
   shout: 'A rallying shout. Strike him to break it.',
   rallied: 'Rallied: it attacks sooner and shrugs off light blows.',
+  hunt: 'After you now. The unmarked still fight each other.',
 };

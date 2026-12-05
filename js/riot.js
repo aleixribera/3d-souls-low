@@ -59,6 +59,9 @@ const riot = (() => {
     prey(e) { return e.riotPrey && e.riotPrey.alive() ? e.riotPrey : null; },
     // A foe that fights another side now (no alert of the player spreads from it: Game.spreadAlert).
     busy(e) { return !!this.prey(e); },
+    // (pass 397, the riot judge of 387: "show whom each foe targets once the player joins") whether `e` fights the player
+    // now in a riot the player has joined (struck one, or walked in): js/foe-kit-fx.js marks it over its head.
+    onPlayer(e) { const z = e.side ? zoneOf(e) : null; return !!(z && z.riotState && z.riotState.broken && e.alive() && !this.prey(e)); },
     // How much further off prey `t`'s body keeps a foe than a player's would (its body, what it carries ahead, and a
     // margin for its lean): a foe measures its reach to it from there (Enemy.step), or two big bodies held apart by
     // their size (js/combat.js separatePair) never come within their close blows.

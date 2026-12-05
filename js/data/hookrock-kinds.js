@@ -177,11 +177,12 @@
   // Bolter's crouch, the Turnkey's key), `lean` how much further its run and blows reach (js/enemy.js bodyAhead).
   // (pass 393) the Bolter's lean 0.5 -> 0.65, the Turnkey's 0.4 -> 0.9: their blows at a rioting foe reached 0.6-1.1 m past
   // (tools/glitch-sweep.cjs `figure past body`, at a foe).
+  // (pass 397) `reel`: their parried reels reached past that (Bolter 0.56, Chain Gang 0.7, Hound 0.5 m, the same measure).
   const glint = (...hits) => hits.map(i => ({ event: 'glint', parry: true, ...(i ? { hit: i } : {}) }));
   const foe = { flinchTime: 0.2, staggerTime: 1.2, parriedTime: 1.8, noRepeat: 1 };
   const BOLTER = { ...foe, id: 'hrBolter', model: 'hrBolter', name: 'Bolter',
     description: 'An escaped convict who runs the bars. Deflect the last cut of his flurry; roll his drop and hit him as he rises.',
-    scale: 1.6, bulk: 1, radius: 0.6, bodyRadius: 0.9, front: 0.45, lean: 0.65, color: 0xf4f2ea, weapon: 'sword', idle: 'guard',
+    scale: 1.6, bulk: 1, radius: 0.6, bodyRadius: 0.9, front: 0.45, lean: 0.65, reel: 0.6, color: 0xf4f2ea, weapon: 'sword', idle: 'guard',
     hp: 170, poise: 60, speed: 3.6, turnRate: 6, trackRate: 2.6, approach: 0.2, kite: 0.3, cooldown: [1.0, 1.6],
     // (pass 387) hard cuts left and right, working round your side; in a riot he goes for whoever is losing
     moves: { approach: { style: 'dart', speed: 7, time: 0.3, rest: [0.25, 0.7], side: 0.8 }, flank: { at: Math.PI / 2, weight: 0.3 }, riot: { prey: 'weakest' } },
@@ -211,7 +212,7 @@
     ] };
   const CHAIN_GANG = { ...foe, id: 'hrChainGang', model: 'hrChainGang', name: 'Chain Gang',
     description: 'Two convicts on one chain. Jump the chain at your shins; roll sideways from the hug; their thrown ball lands where its shadow is.',
-    scale: 1.75, bulk: 1, radius: 1.1, bodyRadius: 1.65, front: 0.4, color: 0xf4f2ea, weapon: 'club', idle: 'still', flinchTime: 0, staggerTime: 1.3,
+    scale: 1.75, bulk: 1, radius: 1.1, bodyRadius: 1.65, front: 0.4, reel: 0.75, color: 0xf4f2ea, weapon: 'club', idle: 'still', flinchTime: 0, staggerTime: 1.3,
     hp: 380, poise: 160, speed: 2.0, turnRate: 2.6, trackRate: 1.6, approach: 0.5, kite: 0, cooldown: [1.4, 2.1],
     // (pass 387) two men hauling one chain: a heavy shuffle, a lurch in; in a riot they fall on whoever is nearest
     moves: { approach: { style: 'stalk', speed: 0.8, burst: 1.3 }, riot: { prey: 'nearest' } },
@@ -227,7 +228,7 @@
     ] };
   const HOUND = { ...foe, id: 'hrHound', model: 'hrHound', name: 'Hound',
     description: 'Bertil\'s gaol mastiff. Roll sideways when it crouches to pounce; side-step its charge.',
-    scale: 1.6, bulk: 1, radius: 0.75, bodyRadius: 1.1, front: 0.55, lean: 0.6, color: 0x8a7458, weapon: 'none', idle: 'still',
+    scale: 1.6, bulk: 1, radius: 0.75, bodyRadius: 1.1, front: 0.55, lean: 0.6, reel: 0.5, color: 0x8a7458, weapon: 'none', idle: 'still',
     hp: 190, poise: 70, speed: 4.2, turnRate: 6, trackRate: 2.6, approach: 0.2, kite: 0.1, cooldown: [1.0, 1.7],
     // (pass 387) it circles and works round to your back; in a riot it pins the prisoner nearest it
     moves: { approach: { style: 'circle', speed: 0.9, flip: [1.2, 2.6] }, flank: { at: Math.PI, weight: 0.4 }, riot: { prey: 'nearest' } },

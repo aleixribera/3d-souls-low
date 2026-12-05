@@ -241,6 +241,9 @@ function install() {
       Game.update(CONFIG.step); w.step++;
       // a story shot (a cutscene) takes the camera: cut it short; the camera snaps back behind the player as in play
       if (storyCutscene.active) { storyCutscene.stop(); w.o = w.v = w.ang = undefined; w.cuts++; continue; }
+      // (pass 397) the level's result opening this step held the world (js/story-run.js: a frozen step, the walk's own
+      // fights skipped): closed, and not read as the camera stopping dead (Hook Rock's "jump" x2 at the cell door)
+      if (storyResult.open) { storyResult.close(); w.o = w.v = w.ang = undefined; continue; }
       if (w.fight) { /* the bot moves him */ } else if (Math.hypot(p.x - w.lx, p.z - w.lz) > 0.5) { w.lx = p.x; w.lz = p.z; w.still = 0; }
       else if (++w.still > 120) { const q = w.path[Math.min(w.k + 2, w.path.length - 1)]; p.x = p.px = q[0]; p.z = p.pz = q[1]; p.y = p.py = q[2]; w.still = 0; w.stuck++; w.o = w.v = w.ang = undefined; console.log('stuck at', w.step, p.x.toFixed(1), p.z.toFixed(1)); }
       // the camera as drawn (alpha 1)

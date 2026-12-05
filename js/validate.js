@@ -520,12 +520,12 @@ function validateData({ visual = true } = {}) {
   const FK = CONFIG.VISUALS.foeKit;   // pass 331: js/foe-kit-fx.js's sizes and lives
   if (visual) need(FK && FK.rope && FK.shout && FK.rallied && FK.icon && ['width', 'barbSize', 'cutLife', 'snap'].every(k => num(FK.rope[k]) && FK.rope[k] > 0) && ['beamWidth', 'beamLife', 'brokenLife', 'shatter'].every(k => num(FK.shout[k]) && FK.shout[k] > 0)
       && num(FK.rallied.tint) && FK.rallied.tint >= 0 && FK.rallied.tint <= 1 && num(FK.rallied.breathe) && FK.rallied.breathe > 0 && FK.rallied.breathe < 3
-      && ['rally', 'pip', 'lift'].every(k => num(FK.icon[k]) && FK.icon[k] > 0) && Number.isInteger(FK.icon.pool) && FK.icon.pool >= 4,
-    'VIS.foeKit: rope width, barbSize, cutLife and snap, shout beamWidth, beamLife, brokenLife and shatter above 0; rallied tint 0..1 and breathe under 3 Hz; icon rally, pip and lift above 0, a pool of 4 or more.');
+      && ['rally', 'pip', 'hunt', 'lift'].every(k => num(FK.icon[k]) && FK.icon[k] > 0) && Number.isInteger(FK.icon.pool) && FK.icon.pool >= 4,
+    'VIS.foeKit: rope width, barbSize, cutLife and snap, shout beamWidth, beamLife, brokenLife and shatter above 0; rallied tint 0..1 and breathe under 3 Hz; icon rally, pip, hunt and lift above 0, a pool of 4 or more.');
   // pass 362: what each mark over a foe means (js/mark-lines.js), one short line each; its timings; the helm's light
-  need(typeof MARK_LINES === 'object' && ['lock', 'door', 'shout', 'rallied'].every(k => k in MARK_LINES)
+  need(typeof MARK_LINES === 'object' && ['lock', 'door', 'shout', 'rallied', 'hunt'].every(k => k in MARK_LINES)
       && Object.values(MARK_LINES).every(t => typeof t === 'string' && t.trim() && t.length <= 60),
-    'MARK_LINES: a line for lock, door, shout and rallied, each a plain sentence of at most 60 characters.');
+    'MARK_LINES: a line for lock, door, shout, rallied and hunt, each a plain sentence of at most 60 characters.');
   const ML = CONFIG.VISUALS.markLines, HB = CONFIG.VISUALS.helmBeam, HR = CONFIG.VISUALS.helmRing;
   if (visual) need(ML && num(ML.least) && ML.least > 0 && num(ML.hold) && ML.hold >= ML.least && num(ML.side) && num(ML.top) && ML.top >= 0 && ML.top < 0.5 && typeof ML.storageKey === 'string'
       && HB && num(HB.radius) && HB.radius > 0 && num(HB.opacity) && HB.opacity > 0 && HB.opacity <= 1 && num(HB.wheel) && HB.wheel >= 0
@@ -924,6 +924,7 @@ function validateData({ visual = true } = {}) {
     if (d.solidRadius !== undefined) need(num(d.solidRadius) && d.solidRadius >= d.radius && d.solidRadius <= d.radius * 1.6, `Enemy "${d.id}": solidRadius (m, how near a wall it stands) is from its radius to 1.6x it.`);
     if (d.bodyRadius !== undefined) need(num(d.bodyRadius) && d.bodyRadius >= d.radius && d.bodyRadius <= d.radius * 1.6, `Enemy "${d.id}": bodyRadius (m) is from its radius to 1.6x it.`);
     if (d.lean !== undefined) need(num(d.lean) && d.lean > 0 && d.lean <= 1, `Enemy "${d.id}": lean (m) above 0, at most 1.`);
+    if (d.reel !== undefined) need(num(d.reel) && d.reel > 0 && d.reel <= 1, `Enemy "${d.id}": reel (m, its parried reel's reach past its body) above 0, at most 1.`);
     if (d.front !== undefined) need(num(d.front) && d.front > 0 && d.front <= 1.5, `Enemy "${d.id}": front (m) above 0, at most 1.5.`);
     for (const a of d.attacks) {
       checkAttack(a, `Enemy "${d.id}"`);

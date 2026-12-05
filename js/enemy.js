@@ -211,7 +211,7 @@ class Enemy {
     this.training = !!B.training;                    // training dummy: rooted, never dies
     this.immovable = this.training;
     this.discovered = this.training;                 // has had its one-time auto lock-on (dummies never do)
-    this.state = B.start; this.stateTime = 0; this.leanK = 0;
+    this.state = B.start; this.stateTime = 0; this.leanK = 0; this.reelK = 0;
     const fd = def.firstDelay || E.firstDelay;
     this.cooldown = rand(fd[0], fd[1]); this.attack = null; this.hitIndex = 0; this.hitbox = null;
     // Its longest and shortest attack range, and the longest of its basic close attacks (-Infinity if it has none).
@@ -294,9 +294,14 @@ class Enemy {
   // hurt) the lean holds through the whole exchange, not only the run and the blow: from a run or wind-up until it stands
   // down (idle, back to its post) or falls, grown in and let go over the ramp (`leanK`, Enemy.step), so a body standing its
   // ground (holdsGround) is never shoved inside by the player while its figure is still out before it.
+  // (pass 397, opt-in `reel`, m; the glitch sweep: Hook Rock's Bolter, Chain Gang and Hound pressed into the player
+  // while parried) how much further its figure reaches in a parried reel (the strike's reach blending into the stumble,
+  // a wide figure's twist): on top of the rest while parried, grown in and let go over the same ramp (`reelK`).
+  // Its figure is struck there too (reelOut, js/combat.js Hitbox.overlaps): a blow at the opening it gave still lands.
+  reelOut() { return this.def.reel ? this.def.reel * (this.reelK || 0) : 0; }
   bodyAhead() {
     const L = this.def.lean, F = this.def.front || 0;
-    return Math.max(F, L ? L * this.leanK : 0);
+    return Math.max(F, L ? L * this.leanK : 0) + this.reelOut();
   }
   isBoss() { return isBossDef(this.baseDef) || !!this.boss; }
   // How fast its wind-ups run at its pace (CONFIG.pace): 1 up to a boss's base pace, then gently quicker, to a floor.
@@ -514,6 +519,7 @@ class Enemy {
     this.updateFeedback(dt);
     if (d.lean) { const st = this.state, out = st === ES.CHASE || st === ES.WINDUP || st === ES.ACTIVE || ((st === ES.RECOVER || st === ES.HURT || st === ES.PARRIED || st === ES.STAGGER) && this.leanK > 0);
       this.leanK = clamp(this.leanK + (out ? dt : -dt) / CONFIG.player.ahead.ramp, 0, 1); }
+    if (d.reel) this.reelK = clamp((this.reelK || 0) + (this.state === ES.PARRIED ? dt : -dt) / CONFIG.player.ahead.ramp, 0, 1);
     this.chainTime += dt; this.blockTime += dt; this.struckTime += dt; this.shotClock += dt;
     if (this.rallyLeft > 0) this.rallyLeft = Math.max(0, this.rallyLeft - dt);
     if (this.rallyRest > 0) this.rallyRest -= dt;

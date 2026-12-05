@@ -125,3 +125,21 @@ sides a riot (7 of 13: flood, gallery, mess, kitchens, gale, bend, landing; the 
   flood (16); the foes': riot swings whose figures pass into the other side's body. Rush curve unchanged (36/45, same
   per boss); fair-attacks, foe-moves, blockout, foe-figures, way-finding, rush-flow, in-page Riot/hr/Corvel 20/20 green.
 - Next: hold riot foes' figures apart (a swing ends at the prey's figure, not inside it) and the parried-foe press.
+
+## Clean sweeps (pass 397)
+
+- **Parried reels** (`reel`, m, an opt-in foe field, js/enemy.js `reelOut`): while parried, a foe's body keeps that much
+  further ahead (on top of `front` and `lean`), grown in over `CONFIG.player.ahead.ramp`; a blow on its figure there
+  still lands (js/combat.js `Hitbox.overlaps`), so the opening the parry gave is not pushed out of reach (in-page
+  `Reel:`: it failed 380 -> 380 at 3.46 m without that, passes with it). Bolter 0.6, Chain Gang 0.75, Hound 0.5: their
+  reels reached 0.56, 0.7 and 0.5 m past their bodies.
+- `glitch-sweep fights --level=hookrock` (laptop; the bot's fights vary run to run): main before it overlap 2 (Chain
+  Gang parried) and foes inside 1 (Bolter and Turnkey at the landing, bodies 0.15 m inside each other); after,
+  no parried foe pressed in (see STATE for the last run's counts).
+- **The camera on the lamp and yard stairs:** the walk now finds no tight spot there (boom full, hidden 0, cut 0;
+  pass 343's stair boom). Its two `jump` steps at the cell door were the walk's own: the level's result opening
+  (the walk skips the fights) held the world one step, read as the camera stopping dead. `tools/camera-walk.cjs`
+  closes it as it does a scene. `camera-walk --level=hookrock`: jump 2 -> 0, every count at its bar.
+- **Whom each rioter is after:** once you join a riot (strike one, or walk in), a red "!" stands over each foe after
+  you; one still on a rival has none (`riot.onPlayer`, js/foe-kit-fx.js; explained once by its mark line).
+  `docs/scorecard/now/riot-fight-3.jpg`.

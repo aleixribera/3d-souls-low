@@ -107,8 +107,9 @@ const dir = path.resolve(process.argv[2] || 'docs/scorecard/now'), zone = proces
     const log = await page.evaluate(() => window.__riot.log);
     await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(800);
     await page.screenshot({ path: out.replace(/\.mp4$/, '-phone.jpg'), type: 'jpeg', quality: 75 });
-    const video = page.video(); await context.close();
-    const cut = ['-y', '-loglevel', 'error', '-ss', from.toFixed(2), '-i', await video.path(), '-t', String(seconds), '-an'];
+    // (pass 397) saveAs: the warm browser (tools/warm-browser.cjs) is a remote connection, where video.path() throws
+    const video = page.video(), raw = path.join(vdir, 'riot-raw.webm'); await context.close(); await video.saveAs(raw);
+    const cut = ['-y', '-loglevel', 'error', '-ss', from.toFixed(2), '-i', raw, '-t', String(seconds), '-an'];
     try { execFileSync('ffmpeg', [...cut, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '28', '-preset', 'slow', '-movflags', '+faststart', out]); }
     catch (e) { execFileSync('ffmpeg', [...cut, '-c:v', 'mpeg4', '-q:v', '4', '-pix_fmt', 'yuv420p', out]); }   // an ffmpeg without x264 (the laptop's)
     console.log('blows:\n  ' + log.join('\n  '));

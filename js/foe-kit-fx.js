@@ -52,6 +52,11 @@ const foeKitFx = (() => {
     pipOff: tex(g => diamond(g, null, '#6b6158')),
     pipOn: tex(g => diamond(g, '#ffb347', '#fff1cf')),
     pipHot: tex(g => diamond(g, '#ff3a1a', '#ffd0b0')),
+    hunt: tex(g => {   // (pass 397) a riot foe after you: a red "!", dark-outlined as the others
+      g.beginPath(); g.moveTo(52, 12); g.lineTo(76, 12); g.lineTo(70, 80); g.lineTo(58, 80); g.closePath();
+      g.moveTo(78, 104); g.arc(64, 104, 14, 0, Math.PI * 2);
+      g.strokeStyle = '#140804'; g.lineWidth = 16; g.stroke(); g.fillStyle = '#ff3a2a'; g.fill();
+    }),
   });
   const icons = [];
   let used = 0;
@@ -162,6 +167,12 @@ const foeKitFx = (() => {
         const size = V.icon.rally * (0.45 + 0.75 * k) * big;
         icon(X.rally, e.x, at(e, size), e.z, size, 0.5 + 0.5 * k);   // swells upward from its foot
         mark(e, 'shout', at(e, size));
+      }
+      // (pass 397) a riot the player has joined: a "!" over each foe that is after him, none over those still on a rival
+      if (e.side && typeof riot !== 'undefined' && riot.onPlayer(e) && !e.in('unaware') && e.state !== ES.DORMANT) {
+        const size = V.icon.hunt * big;
+        icon(X.hunt, e.x, at(e, size), e.z, size);
+        mark(e, 'hunt', at(e, size));
       }
       const B = e.def.guard && e.def.guard.bash;
       if (B) {   // the door's count: a pip per blow in the run, three red with the bash's wind-up
