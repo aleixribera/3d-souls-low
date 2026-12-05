@@ -21,7 +21,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
   (`tests/way-finding.cjs`); open: reader 7/13, squares.
 - Notes 18, 10, mashing (282); movement 2 (305, `docs/combat-feel-2026-12-04.md`).
 - Combat: 319, 325, 326, 327, 331 unreleased; 331 foe marks: bash 3/3, rope 3/3, rally break cut.
-- 407 (S5 Hook Rock ready) met: `mh-out` sails to Hook Rock; stall fix (riot fling, walk-home, bot pokes); fresh-play, camwalk 0; reader ok; zfight 10 (BACKLOG).
+- 419 (S5 Hook Rock look): met (407 ready before it). Storm grey, whitewash, warm cell lamps; reader apart, not dark; zfight 2, camwalk 0.
 - 329 (Story): groups tuned.
 - S4 left: notes 11-13, 15; judges; popup. UI style met (323).
 - S4b: Antlered Hunger (288; 375 met to the sheet; 379 four legs, moves cut), Bertil (289, 358), King's Blade (291, BACKLOG). 9 to go.
