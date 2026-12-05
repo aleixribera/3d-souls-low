@@ -6,6 +6,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Pass 311 (Story): Corvel foes met (main): Harpooner, Brute, elite Odo in `CORVEL_FOES` by 310's spots; judge Brute 7,
   Odo 6, Harpooner 4 (cut: BACKLOG); `fight-turns.cjs corvel-foes`, frames `docs/story/foes/`.
 - Pass 294 (Bosses): Aldric reworked; awaiting Aleix.
+- Pass 317 (Bosses): Ostrey rework 2 met (6/10), v7.302.0.
 - Pass 313 (Story): tutorial met: Gull Rock a yard, 13 steps on dummies (`js/course.js`). 315: straw dummies (Blender, v7.300.0).
 - Story track: S1-S3, S7 met; S4 under way (Gull Rock, then Corvel).
 - S4 done: island, wharf, Brann, the pirate, crew, curve, ambush, full play, darker, foes harder (234-266; git log).
@@ -21,7 +22,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - S4 left: notes 11-13, 15; judges; popup.
 - S4b: Brann 2 (303): giant, Boarding Leap, judge 5/10. Bell Warden monk (290).
   Antlered Hunger redone (288). Big Bertil (289: helm, key thrust). King's Blade (291, BACKLOG). 9 to go.
-- Bosses judge won: Agathe 297, Ringer 298, Kindling Tree 295, Gemini 300, Ostrey 292, Hollis 293, Oswin 296, Hale+Harrow 299, Bertil 289.
+- Bosses judge won: Agathe, Ringer, Tree, Gemini, Ostrey, Hollis, Oswin, Castellans, Bertil.
 - Speed (301): P1 2/2. Open: Gull Rock first frame, card (`docs/speed.md`). Node tests (309): 138 -> ~66 s, budget 60.
 - Rush stopped at R5 (219): waits on S4, R6 after; bug fixes only.
 - Phone (Now 4): awaits Aleix's iPhone.
