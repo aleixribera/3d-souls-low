@@ -3,14 +3,13 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
+- 363 (Combat, note 11, 1 of 2): no shield anywhere; two-hand guard; deflects read on 3 levels (`docs/player-363/`). Judge 4/10: guard "arms over head". Next: blade outside his outline.
 - Pass 367 (Story, S5): tier 2 sheets from boss renders (`docs/islands/`); met, for the loop's critique.
 - 362 (Story): notes 4-6 met (readers): dash step used, lit wheel and SET SAIL card (boat 7/10), foe marks named 8-9/10. Open: camera faced away from the boat after its scene (fresh-play).
 - 348 (Combat camera, 345's cuts): foe in front a pale halftone, judges 2/3, 3/3; gangway hidden 6 to 0; met (`docs/camera-348/`).
 - 337/340 (Story): level 1 foes met 6/7/7; bars and tells over each foe's top (`docs/story/foes/`).
 - 294 (Bosses): Aldric reworked; awaits Aleix.
 - 358, 360 (Bosses): looks cut 5/5/5: Bertil "a toy", Agathe "a stiff tube" (BACKLOG).
-- 353 (Bosses): Brann 2.5x, cold rim, leap in frame; scary 4/4/4 cut, after preferred.
-- 332 (Bosses): `stature` 2 of 2 cut: shaped legs, necks, fitted coat; Warden 5/5/5, Ostrey 4/4/5 (`docs/bosses/stature-332.jpg`).
 - 313/315 (Story): tutorial met, Gull Rock a yard (`js/course.js`).
 - Story: S1-S3, S7 met; S4 under way; S5 recipe met (365).
 - Aleix's notes (`docs/story/aleix-play-2026-12-04.md`): 1-9, 16, 17, 19 met (272-279).
