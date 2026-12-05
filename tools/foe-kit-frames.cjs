@@ -1,9 +1,9 @@
 'use strict';
 // Stills of level 1's foe mechanics, each tell and its answer, at the game's camera (pass 327; docs/level1-rebuild.md:
 // foes do more than hit). The page's own test clock (`__arena.tests.sim`) runs each exchange step by step:
-//   bash   three lights into the Brute's door: the clang, the Shield Bash's wind-up (tell), the bash rolled and punished
-//   line   the Harpooner's throw cocked (tell), you on the line hauled in (the rope), a dash cutting it
-//   rally  Odo drawing breath (tell), his crewmate rallied; again, a light in the shout breaking it
+//   bash   three lights into the Brute's door: the clang, the Shield Bash's wind-up (tell), the bash deflected, punished
+//   line   the Harpooner's throw cocked (tell), you on the line hauled in (the rope), a dash cutting it (pass 331)
+//   rally  Odo drawing breath (tell), a light in the shout breaking it (no one rallied); left alone, his crewmate rallied
 // Saves <outDir>/<scene>-<k>.png and <outDir>/<scene>.png, the row of them.
 //   node tools/foe-kit-frames.cjs [scene=bash|line|rally|all] [outDir=.scratch/foe-kit]   env: SIZE=1280x720
 // One headless Edge, closed at the end; run it through `node tools/browser-lock.cjs run <pass> -- ...`.
@@ -39,22 +39,26 @@ function stage(scene) {
 // The beats of each scene, run in the page one at a time; each leaves the frame to shoot.
 const BEATS = {
   bash: [
-    k => { k.near(k.e, 1.7); k.sim.press('light'); k.until(() => k.e.blockTime < 0.05, 120); k.step(4); },   // the clang
+    k => { k.near(k.e, 1.7); k.sim.press('light'); k.until(() => k.e.blockTime < 0.05, 120); k.step(4); },   // the clang: one pip lit
     k => { for (let i = 0; i < 4 && !(k.e.attack && k.e.attack.id === 'bruteShieldBash'); i++) { k.step(30); k.near(k.e, 1.7); k.sim.press('light'); k.until(() => k.e.blockTime < 0.05 || (k.e.attack && k.e.attack.id === 'bruteShieldBash' && k.e.state === ES.WINDUP), 120); }
-      k.until(() => k.e.state === ES.WINDUP && k.e.stateTime >= 0.4, 120); },   // the bash's wind-up: the tell
-    k => { k.sim.press('roll'); k.until(() => k.e.state === ES.RECOVER, 120); k.step(20); k.e.setState(ES.RECOVER); k.near(k.e, 1.6); k.p.setState(PS.IDLE); k.step(2); k.sim.press('light');
-      k.until(() => k.e.struckTime < 0.03 || k.e.blockTime < 0.03, 90); k.step(2); window.__kitP = k.p.state + ' ' + k.e.state; },   // rolled, punished in its recovery
+      k.until(() => k.e.state === ES.WINDUP && k.e.stateTime >= 0.3, 120); },   // the third: the bash's wind-up, three pips red (the tell)
+    k => { k.near(k.e, 2.0); k.p.setState(PS.IDLE); k.p.yaw = Math.atan2(k.e.x - k.p.x, k.e.z - k.p.z);   // the clangs pushed you back: in reach again
+      k.until(() => k.e.state !== ES.WINDUP || k.e.stateTime >= k.e.attack.hits[0].startup - 0.08, 60); k.sim.press('block');
+      k.until(() => k.e.state === ES.PARRIED || k.e.state === ES.RECOVER, 60); k.step(3); window.__kitP = 'answer: ' + k.e.state; },   // deflected: the door knocked wide
+    k => { k.step(14); k.near(k.e, 1.6); k.p.setState(PS.IDLE); k.sim.press('light'); k.until(() => k.e.struckTime < 0.03 || k.e.blockTime < 0.03, 90); k.step(2); window.__kitP = 'punish: ' + (k.e.struckTime < 0.2 ? 'landed' : 'blocked'); },   // punished while it reels
   ],
   line: [
     k => { k.e.beginAttack(k.e.def.attacks.find(a => a.id === 'harpLine')); k.until(() => k.e.stateTime >= 0.6, 120); },   // the throw cocked
-    k => { k.until(() => k.p.hooked, 120); k.step(18); },   // on the line, hauled in
-    k => { k.sim.press('roll'); k.step(5); },   // a dash cuts it
+    k => { k.until(() => k.p.hooked, 120); k.step(14); },   // on the line, hauled in
+    k => { k.p.yaw += Math.PI / 2; for (let i = 0; i < 40 && k.p.hooked; i++) { k.sim.press('roll'); k.step(1); } k.step(6); window.__kitP = 'cut: ' + k.p.state; },   // a dash aside cuts it: the ends whip apart
   ],
   rally: [
-    k => { k.e.beginAttack(k.e.def.attacks.find(a => a.when === 'rally')); k.until(() => k.e.stateTime >= 0.6, 120); },   // drawing breath
-    k => { k.until(() => k.m.rallyLeft > 0, 120); k.step(20); },   // the crewmate rallied
-    k => { k.m.rallyLeft = 0; k.e.rallyRest = 0; k.e.setState(ES.CHASE); k.step(30); k.e.beginAttack(k.e.def.attacks.find(a => a.when === 'rally')); k.step(8); k.near(k.e, 1.8); k.sim.press('light');
-      k.until(() => k.e.state === ES.STAGGER, 120); k.step(10); },   // a light in the shout: broken
+    k => { k.e.beginAttack(k.e.def.attacks.find(a => a.when === 'rally')); k.until(() => k.e.stateTime >= 0.5, 120); },   // drawing breath: the chevrons swell
+    k => { k.near(k.e, 1.8);
+      k.m.x = k.e.x + Math.cos(k.p.yaw) * 2.4 + Math.sin(k.p.yaw) * 1.6; k.m.z = k.e.z - Math.sin(k.p.yaw) * 2.4 + Math.cos(k.p.yaw) * 1.6; k.m.px = k.m.x; k.m.pz = k.m.z;   // the crewmate in shot
+      k.sim.press('light'); k.until(() => k.e.state === ES.STAGGER, 120); k.step(10); window.__kitP = 'broken; rallied ' + k.m.rallyLeft; },   // a light in the shout: the chevrons burst apart, no one rallied
+    k => { k.e.rallyRest = 0; k.e.setState(ES.CHASE); k.step(40); k.near(k.e, 2.6); k.m.x = k.e.x + Math.cos(k.p.yaw) * 2.4 + Math.sin(k.p.yaw) * 1.6; k.m.z = k.e.z - Math.sin(k.p.yaw) * 2.4 + Math.cos(k.p.yaw) * 1.6; k.m.px = k.m.x; k.m.pz = k.m.z; k.m.setState(ES.CHASE); k.m.cooldown = 99; k.e.beginAttack(k.e.def.attacks.find(a => a.when === 'rally'));
+      k.until(() => k.m.rallyLeft > 0, 120); k.step(10); window.__kitP = 'left alone: rallied ' + k.m.rallyLeft.toFixed(1); },   // left alone, the shout lands: a beam to the crewmate, rallied
   ],
 };
 

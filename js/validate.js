@@ -503,6 +503,11 @@ function validateData({ visual = true } = {}) {
     'VIS.abilityFx.strike: petal, petalGap, burst, sweep, crescent, waist, cutStar, spike, fist, fang and clapStar, each above 0.');
   if (visual) need(RS && ['tide', 'crest', 'moon', 'moonLift', 'cutWidth', 'waist', 'dustLife', 'burst', 'petal', 'whirl', 'shell', 'mark'].every(k => num(RS[k]) && RS[k] > 0),
     'VIS.abilityFx.rareStrike: tide, crest, moon, moonLift, cutWidth, waist, dustLife, burst, petal, whirl, shell and mark, each above 0.');
+  const FK = CONFIG.VISUALS.foeKit;   // pass 331: js/foe-kit-fx.js's sizes and lives
+  if (visual) need(FK && FK.rope && FK.shout && FK.rallied && FK.icon && ['width', 'barbSize', 'cutLife', 'snap'].every(k => num(FK.rope[k]) && FK.rope[k] > 0) && ['beamWidth', 'beamLife', 'brokenLife', 'shatter'].every(k => num(FK.shout[k]) && FK.shout[k] > 0)
+      && num(FK.rallied.tint) && FK.rallied.tint >= 0 && FK.rallied.tint <= 1 && num(FK.rallied.breathe) && FK.rallied.breathe > 0 && FK.rallied.breathe < 3
+      && ['rally', 'pip', 'lift'].every(k => num(FK.icon[k]) && FK.icon[k] > 0) && Number.isInteger(FK.icon.pool) && FK.icon.pool >= 4,
+    'VIS.foeKit: rope width, barbSize, cutLife and snap, shout beamWidth, beamLife, brokenLife and shatter above 0; rallied tint 0..1 and breathe under 3 Hz; icon rally, pip and lift above 0, a pool of 4 or more.');
   for (const k of Object.keys(ABILITY_UNITS)) need(['s', 'm', 'n'].includes(ABILITY_UNITS[k]), `ABILITY_UNITS ${k}: s, m or n.`);
   const BP = BL.press, PG = BP && BP.gain;
   need(PG && ['hit', 'skill', 'deflect', 'dodge', 'finisher'].every(k => num(PG[k]) && PG[k] >= 0) && PG.hit > 0 && num(BP.range) && BP.range > 0

@@ -525,6 +525,17 @@ function registerAudioListeners() {
   on('alert', d => audio.play('alert', { pos: chest(d.enemy), pitch: big(d.enemy) }));
   on('perilous', d => audio.play('perilous', { pos: chest(d.enemy), pitch: big(d.enemy) }));
   on('edgeMark', d => audio.play('edgeMark', { pos: chest(d.enemy), pitch: big(d.enemy) }));   // a blow from outside the view (js/hud.js)
+  // Level 1's foe mechanics (pass 331): the harpoon line's snap taut and its cut; Odo's call, his shout landing and each
+  // rallied crewmate's lift, the shout broken; the Brute's door drawn back for the Shield Bash.
+  on('hooked', d => audio.play('abilityCoil', { pos: d.body === Game.player ? null : chest(d.body), vel: 0.8, pitch: 1.1 }));
+  on('hookCut', d => audio.play('abilityBlade', { pos: d.body === Game.player ? null : chest(d.body), vel: 0.9, pitch: 1.3 }));
+  on('rally', d => { audio.play('abilityRoar', { pos: chest(d.enemy), vel: 0.9, pitch: 1.15 * big(d.enemy) }); for (const k of d.crew) audio.play('abilityEmpower', { pos: chest(k), vel: 0.55, delay: 0.12 }); });
+  on('shoutBroken', d => audio.play('glassShatter', { pos: chest(d.enemy), vel: 0.7, pitch: 0.8 }));
+  on('attackStart', d => {
+    const w = d.attack && d.attack.when;
+    if (w === 'braced') audio.play('abilityClank', { pos: chest(d.enemy), vel: 0.9, pitch: 0.7 * big(d.enemy) });
+    else if (w === 'rally') audio.play('abilityChallenge', { pos: chest(d.enemy), vel: 0.8, pitch: big(d.enemy) });
+  });
   on('prismPlant', d => audio.play('prismPlant', { pos: d.at || chest(d.enemy), vel: 0.7 }));
   on('prismShatter', d => audio.play('prismShatter', { pos: chest(d.enemy), vel: 0.85 }));
   on('attackMarker', d => { if (d.marker.event === 'sound') audio.play(d.marker.sound, { pos: d.actor === Game.player ? null : chest(d.actor), vel: d.marker.vel ?? 0.7, pitch: big(d.actor) }); });

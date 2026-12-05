@@ -1,5 +1,5 @@
 # CONTINUE: the combat rework (Track: Combat)
-Updated 2026-12-05 by pass 327. If this was updated in the last hour, someone may be on it: ask before taking over.
+Updated 2026-12-05 by pass 331. If this was updated in the last hour, someone may be on it: ask before taking over.
 
 How to use this file (for any agent or person):
 1. Read it all, then carry on from "Next". You need nothing else: not the old chat, not a transcript.
@@ -196,6 +196,16 @@ shove) when a blow meets a guard or is turned; a stagger only at broken poise; k
     more than a hit; all three: "no frame shows the answer working", every tell the same red glow, the line reads as a
     poke and the rallied crewmate shows nothing.
 
+- Pass 331 (327's pass 2): each mechanic gets a mark that reads at the camera (`js/foe-kit-fx.js`, `VIS.foeKit`; sounds in
+  `js/audio.js`). Door: a pip over the Brute per clanged blow, three red with the bash's wind-up and a steel ring. Line: a
+  thick rope and an iron barb; a dash splits it, the ends whip apart and drop, a white star where it parts. Rally: orange
+  chevrons swell over Odo in the tell, a beam to the crewmate, which wears the chevrons, an orange glow and a ring; a
+  blow in the tell bursts his chevrons in two. Frames `docs/combat-rework/331-sheet.jpg` (bash parried and punished).
+  - Judges: BASH 3/3, ROPE 3/3, RALLY 0/3 (the break did not read); fixed (shattered halves, crewmate in shot) and
+    rechecked twice: the shatter passes, but one row showing the break then a later landed rally reads as the shout going
+    through. Cut (pass 331) in `BACKLOG.md`. Diff review: 3 finds, fixed (a per-frame closure, the rope redrawn after a
+    cut, the validate check's guards).
+
 ## Faults in the whole loop (pass 316's fresh look)
 
 1. Fixed (316): a foe's wind-up never flinched from a light, but the third light broke its poise mid-swing. No rule a
@@ -214,9 +224,8 @@ shove) when a blow meets a guard or is turned; a stagger only at broken poise; k
 
 ## Next
 
-1. Pass 327's judged gap (its pass 2): show each answer working. The rallied crewmate needs a mark a judge sees (a
-   tint or a banner, not embers); the bash's answer frame a clear roll or parry and the brute open; the line a rope
-   that reads as a rope at the camera, and the dash cutting it. Retake `node tools/foe-kit-frames.cjs all` and judge.
+1. Done by pass 331 except the rally's break in one strip (`BACKLOG.md` Cut). Judges' polish left: the line reads as a
+   stiff bar (a sag or braid), the parry's gold fill washes the Brute's reel out (fault 8).
 2. The counter's first frames: the foe's gold fill at contact (fault 8).
 3. The clang's ground given (fault 9).
 4. Cut the light string to three blows (needs `js/data/sparring.js` light4 lesson, `js/strike-fx-2.js` STAB, Ember Lick's

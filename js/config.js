@@ -1349,11 +1349,18 @@ const CONFIG = {
     // ring (`ring` colour) that brightens and tightens once it holds still.
     rootHeave: { depth: 1.05, rise: 0.32, step: 0.55, life: 1.8, clod: 0.42, clodColor: 0x3a1a0e, glowColor: 0xff7a24, ring: 0xffa040 },
     tether: { color: 0xb8c8ff, opacity: 0.7, width: 0.28, fadeIn: 1.5, fadeOut: 1.4, flash: 2.5, dust: 4, links: 72 },
-    // Level 1's foe mechanics (pass 327, js/foe-kit-fx.js): the harpoon's rope (width m) and its bursts; Odo's shout rings
-    // (the tell's and the rally's, m) and bursts; embers off a rallied crewmate every `every` s.
-    foeKit: { rope: { color: 0xc89850, width: 0.03, catch: { color: 0xffd8a0, count: 10, speed: 3 }, cut: { color: 0xc89850, count: 16, speed: 4.5 } },
-      shout: { color: 0xff5a2a, tellRing: 1.6, ring: 4.5, burst: { color: 0xff7a3a, count: 18, speed: 4 }, broken: { color: 0xfff0d8, count: 12, speed: 3.5 } },
-      rallied: { every: 0.1, burst: { color: 0xff4a1a, count: 4, speed: 2.2 }, ring: 1.3, ringEvery: 0.9 } },
+    // Level 1's foe mechanics (passes 327, 331; js/foe-kit-fx.js): the harpoon's rope (width m, its barb's length m, its cut
+    // ends' life s) and its bursts; Odo's shout rings (the tell's and the rally's, m), its beams to the crew, bursts and the
+    // broken chevrons' life (s) and how far their halves burst apart (m); a rallied crewmate's glow (tint, breathing Hz), embers every `every` s and ring; the
+    // Brute's bash tell (a steel ring, m, and dust); icons over heads (size m, lift m above the head, sprites in the pool).
+    foeKit: { rope: { color: 0xe8c27a, width: 0.075, barb: 0xc8d0d8, barbSize: 0.34, cutLife: 0.6, snap: 0.9,
+        catch: { color: 0xffd8a0, count: 14, speed: 3 }, cut: { color: 0xfff0c8, count: 24, speed: 5 } },
+      shout: { color: 0xff5a2a, tellRing: 1.6, ring: 4.5, beam: 0xff7a2a, beamWidth: 0.06, beamLife: 0.5, brokenLife: 1.0,
+        burst: { color: 0xff7a3a, count: 18, speed: 4 }, broken: { color: 0xfff0d8, count: 20, speed: 4.5 },
+        shards: { color: 0xff8a2a, count: 24, speed: 5 }, shatter: 0.55 },
+      rallied: { every: 0.15, burst: { color: 0xff4a1a, count: 3, speed: 2 }, ring: 1.3, ringEvery: 0.9, tintColor: 0xff5a10, tint: 0.45, breathe: 0.8 },
+      bash: { color: 0xdfe8ff, ring: 2.8, dust: 10 },
+      icon: { rally: 0.75, pip: 0.4, lift: 0.95, pool: 12 } },
     flameGlow: { size: 4.2, opacity: 0.55, hdr: 2.4, pierce: 0.6 },   // halo around every flame; flames get brighter for bloom (over its threshold)
     pools: { torch: { radius: 3.2, k: 0.18 }, brazier: { radius: 2.4, k: 0.14 }, bonfire: { radius: 3.8, k: 0.26 },
              shaft: { k: 0.22 } },   // warm (or pale) light pools on the floor

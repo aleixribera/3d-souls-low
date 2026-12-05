@@ -46,6 +46,7 @@ which R5a and R5 replace).
   brim's front in `brann.py`, bigger ember eyes); palette near the player's orange.
 
 ## Combat and online
+- Cut (pass 331): Odo's broken rally read in one strip. The shatter and the crewmate in shot pass; a row showing the break then a later landed rally read as "the shout went through" (`tools/foe-kit-frames.cjs rally`): judge the break and the landed rally as separate rows.
 - Found (pass 262): `tools/touch-check.cjs practice` fails a different step each run (the boss moves between the frame
   read and the tap): pause the boss, or retry the step.
 - Found (pass 211, 217): spikes strike with no flinch (`loseHp`); a kicked barrel stops at a room seam and passes
