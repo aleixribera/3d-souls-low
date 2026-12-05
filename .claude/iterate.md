@@ -1,7 +1,7 @@
 # Iterate: Combat Arena 3D
 
 Model: opus, effort medium
-Skill synced: 7212289
+Skill synced: 6c0746b
 Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the game is played online).
 
 ## Vision and plan
@@ -59,7 +59,8 @@ Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the
 
 ## Reviews
 
-- The weekly review is the scheduled task `souls-weekly-review` (`~/.claude/scheduled-tasks/souls-weekly-review`).
+- Main runs the reviews: when the plan or a track is done, `SendMessage` Main (`local_ecab58a5-b56c-4dc4-a4da-4ad3f0d43b6a`).
+  An incident: `SendMessage` Main "Incident: read STATE.md". After a line in `LESSONS.md`, run `python keeper_gate.py`.
 - **Mid-week** (Aleix, 2026-12-03): a track at its stop or out of items gets that review at once, after its running
   passes finish; its next pass takes the plan it writes.
 
