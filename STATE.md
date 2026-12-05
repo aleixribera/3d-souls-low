@@ -3,7 +3,6 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-- 382 (Broken): CI green (run 47514318938).
 - 361 (Camera, notes 1-3): met (`docs/camera.md`). Open: walk hidden 3->8, cut 5->10; proximity hold.
 - 385 (Story, S5 clean slate, 2 of 2): met: old foes, ending, companions out; Story's four cut (`docs/clean-slate.md`).
 - 378 (Combat, note 11, 2 of 2): guard out front, overhead lifted, run arm swings; judges 6/6/6, stance and thrust cut (BACKLOG).
@@ -25,7 +24,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 381 (Bosses, Warden 2 of 2): on main with 376; lock camera frames tall bosses whole (`frameTop`); look 5/5/5: cut.
 - S4b: Antlered Hunger (288; 375 met to the sheet; 379 four legs, moves cut), Bertil (289, 358), King's Blade (291, BACKLOG). 9 to go.
 - Judge won: Agathe, Ringer, Tree, Gemini, Ostrey, Hollis, Oswin, Castellans, Bertil
-- Speed: P1 2/2 (301); open Gull Rock first frame, card; 377 warm browser
+- Speed: P1 2/2 (301), open: Gull Rock 1st frame, card; 377 warm browser; 390 met: CI 6-7 min, walk tools faster
 - Rush waits on S4, then restarts at R5a; bug fixes only until then.
 
 ## Works
