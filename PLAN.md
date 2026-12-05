@@ -11,7 +11,7 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
 - **No usage limit:** "I will stop it when I want".
 - **Fast passes** ("cut the time to 1/10th"; "there was a lot of bloat"): a pass is as short as its work allows. One test and one frame while working; judges,
   readers and 1x plays once per item, at its end, with the diff review; scripted plays at `ARENA_FAST`. Check:
-  minutes per item met over the last 10 items (coach 275: 57 min, $14.6).
+  minutes per item met over the last 10 items.
 - **Tests stay short** (Aleix, 2026-12-05: "if not, the game just gets stuck on long tests"): CI under 8 min,
   the node group under 60 s, any one check a pass runs under 2 min, waits on CI or a lock count. A
   check over its budget is cut down in the pass that sees it; every coach run names the slowest checks and the next
@@ -41,9 +41,8 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
     `BACKLOG.md` ("the whole redo of the pass is what the judges are adding"). A block-out or one attack first.
   - Once per finished item, one fresh reader names the worst thing in the whole level or run (five additions that
     each passed their own check made Swarm worse).
-  - One full panel a week, by the reviewer: 19 fixed frames (`docs/scorecard/panel/2026-12-04.md`, retaken
-    from `docs/scorecard/now/`) beside **The Wind Waker HD, Hi-Fi Rush, Zenless Zone Zero and Genshin Impact**
-    (bright, bold cel-shaded action; never One Piece's own games), asked "which would you rather play?".
+  - A full panel each review (Main): 19 fixed frames (`docs/scorecard/panel/2026-12-04.md`) beside **The Wind Waker HD, Hi-Fi Rush, Zenless Zone Zero and Genshin Impact**
+    (never One Piece's own games), asked "which would you rather play?".
 
 ## Now
 
@@ -82,15 +81,15 @@ if possible"); bot numbers refit; Rush takes each.
 
 **S5. The other 13 islands** (now). Its first pass writes `docs/story/island-recipe.md`: the
 steps, tools, judge prompts and fails that built Corvel, so no island relearns them: how to build, never what
-("bigger, smaller, different shapes ... not just a reskin"). Its first passes also make the tools island-wide (no
-island waits on a tool built for Corvel): camera-walk, glitch-sweep, story-curve and fresh-play read any level from
+("bigger, smaller, different shapes ... not just a reskin"). Its first passes also retire the old gothic Ashmere road (its
+levels, campaign and tests; no island starts from an old level file, `aurel.js` included) and make the tools
+island-wide: camera-walk, glitch-sweep, story-curve and fresh-play read any level from
 its data; foe behaviour becomes data (how a foe moves, closes in, flanks, leaps, hides, swarms), so a new foe is a
-new idea, not hp and attacks on one walk (Aleix, 2026-12-05: "change the formula for the level and enemies wildly,
-experiment, and make a really good level each time"). Then two islands at once, tier 2 first (Mosshorn, Hook Rock,
+new idea, not hp and attacks on one walk (Aleix: "change the formula ... wildly, experiment"). Then two islands at once, tier 2 first (Mosshorn, Hook Rock,
 Hushfall), each built around its boss's reworked model, not the old sheet. Each island's plan, before building,
 names what it does that no island before it did: a way to move, a foe idea, a place shape, a miniboss trick; a
 fresh reader given every earlier island's frames fails it if it reads as a reskin. Its foes each fight their own
-way; through S4's check; then a push to Aleix's phone to play it (he never gates). Boss tries for a new player
+way; its own music lands with it (`.claude/iterate.md` "Music"); through S4's check; then a push to Aleix's phone to play it (he never gates). Boss tries for a new player
 rise from 2-4 early to 3-6 late.
 
 **S6. Story's abilities:** 2 or 3, permanent, each won from a boss. Check: `story-curve` with and without.
