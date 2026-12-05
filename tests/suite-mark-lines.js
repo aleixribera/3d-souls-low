@@ -28,7 +28,8 @@
 
   test('Mark lines: the door\'s pips get their line the first time they show, once, beside them', () => aside(() => {
     localStorage.setItem(K.storageKey, '["lock"]'); markLines.reload();   // the lock mark already known (the tutorial's)
-    const p = arena(), e = sim.spawn('doorBrute', p.x, p.z + 3); still(e);
+    // (pass 364) 6 m out, in view: a foe now holds its ground in reach (Enemy.holdsGround), and at 3 m the Brute's pips stood over the frame's top
+    const p = arena(), e = sim.spawn('doorBrute', p.x, p.z + 6); still(e); p.yaw = 0; Game.updateCamera(0, true);
     frames(0.3);
     expect.ok(!markLines.shown, `no pips yet, no line (${JSON.stringify(markLines.shown && markLines.shown.kind)}, lock ${!!Game.lock})`);
     e.guardHits = 1; e.blockTime = 0; Game.render(1, CONFIG.step); Game.render(1, CONFIG.step);
