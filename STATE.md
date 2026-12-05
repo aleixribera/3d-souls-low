@@ -4,7 +4,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
 - 400 (S5 Mosshorn): careless 10/30, fresh stuck 0, tries 4.0; door `wip/pass-400` after 399's track; stair 4.
-- 395 Hushfall foes met; 398 CI green (393/395/396 tests), Warden lean Story only.
+- Hushfall: 395 foes met; 402 Echo replay, bells cut, Pincer; halves 33/42%; Warden tries 3.4-5.3; finished 0/3 (BACKLOG).
 - 392 (Camera, notes 1-3, 2 of 2): met; sights, boat after helm scene; walk hidden 7->4, cut 10->2 (open: beach corner).
 - 385 (Story, S5 clean slate, 2 of 2): met: old foes, ending, companions out; Story's four cut (`docs/clean-slate.md`).
 - 378 (Combat, note 11, 2 of 2): guard out front, overhead lifted, run arm swings; judges 6/6/6, stance and thrust cut (BACKLOG).
