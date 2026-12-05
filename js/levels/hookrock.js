@@ -74,7 +74,7 @@ const HOOKROCK = (() => {
     room('gallery-one', GALLERY, 10, whitewash, [O_, R_, R_, R_, O_, W_, W_, W_, W_], { height: 8 }),
     // the Trusty's gallery: poles for the sheets on their lines
     room('laundry', LAUNDRY, 10, whitewash, [O_, R_, R_, R_, R_, O_, W_, W_], { height: 8,
-      pillars: [[62, 66, 0.5], [74, 62, 0.5], [82, 72, 0.5], [70, 82, 0.5], [58, 78, 0.5]], pillarHeight: 4 }),
+      pillars: [[62, 66, 0.5], [82, 57, 0.5], [82, 72, 0.5], [70, 82, 0.5], [58, 78, 0.5]], pillarHeight: 4 }),
     room('mess-hall', MESS, 18, whitewash, [W_, O_, W_, R_, R_, O_, W_, W_], { height: 8 }),
     room('kitchens', KITCHENS, 18, wetStone, [O_, R_, R_, R_, O_, K_, K_], { height: 8 }),
     room('gale-walls', GALE, 26, wetStone, [O_, R_, R_, R_, R_, R_, O_, K_, K_], { height: 8 }),

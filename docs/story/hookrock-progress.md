@@ -49,7 +49,9 @@ its terrain build 4.8 ms against Corvel's 3.6 ms (shaped floors), held within tw
 `camera-walk --level=hookrock --clip=hookrock-walk` on the laptop (2026-12-05): the game's own movement walked the
 `route` from the cell to the yard, 652 m, no point unreached, no stuck; `docs/scorecard/now/camera-hookrock-walk.mp4`
 (94 s). Seen in it: on the lamp and yard stairs, walled both sides and 12 m wide, the camera sits low and close on the
-player's back. The camera pass widens them or opens their walls to rails. (The laptop's ffmpeg has no libx264: the clip
+player's back. Without the clip (`--no-shots`, merged with pass 366's tools): 652 m in 94 s, stuck 0, hidden 0, cut 0,
+jump 6 -> 2 once a laundry pole left the walk line; the 2 left are at your cell door as the opening scene hands back
+(Corvel's walk: hidden 8, cut 10). The camera pass widens them or opens their walls to rails. (The laptop's ffmpeg has no libx264: the clip
 was encoded on this PC from its frames.)
 
 ### How to see it
