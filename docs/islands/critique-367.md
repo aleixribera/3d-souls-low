@@ -24,3 +24,6 @@ Each sheet names its one big idea up top: a change to how it plays, not to how i
 - **Hook Rock:** a riot you turn on both sides. The sheet already has it.
 - **Hushfall:** silence, where noise draws foes. The sheet's creeping up on praying monks and its bells fit. Make noise the island's main rule, not one fight's trick.
 - **Mosshorn:** a chase, the stag hunting you and learning. The sheet has the learning but not the chase. Make the Hunger stalk you down the hole between fights (it appears, charges, and you run or hide), so the boss fight ends a chase rather than starting cold.
+
+## Foe count and kinds (VISION ae6a9690)
+Each island has more foes in all than the one before, and as the count grows it adds foe kinds, so a bigger island never goes stale. Each sheet lists its foe count and its number of kinds beside the previous island's, and both go up.
