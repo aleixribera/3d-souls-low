@@ -5,7 +5,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 ## Now
 - Pass 338 (Story): fresh play of level 1 met; +2 checkpoints (`tools/fresh-play.cjs`, `docs/story/level1/morning-sheet.jpg`).
 - 335 (Combat camera): foe kept clear close in, judges 3/3; gangway, pier stair, foreground wall open (`docs/camera.md`).
-- Pass 337 (Story): level 1 foes finished, 2 of 2: met, judges 6/7/7 x3 (`docs/story/foes/foe-stand.jpg`); red CI fixed.
+- Pass 337 (Story): level 1 foes met, 6/7/7. Pass 340: bars, lock mark, tells over each foe's drawn top;
+  his face lit; met (`docs/story/foes/bars-340.jpg`, `tells-340.jpg`).
 - Pass 294 (Bosses): Aldric reworked; awaiting Aleix.
 - Pass 342 (Bosses): Brann's front reads at sunset, 1 of 1: met, judges 6/6/6 (`atmosphere.front`, `docs/bosses/brann-342.jpg`).
 - Pass 332 (Bosses): `stature` 2 of 2 cut: shaped legs, necks, fitted coat; Warden 5/5/5, Ostrey 4/4/5 (`docs/bosses/stature-332.jpg`).
