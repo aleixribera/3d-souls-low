@@ -17,8 +17,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
   (`tests/way-finding.cjs`); open: reader 7/13, the squares (`docs/story/way-finding.md`).
 - Notes 18, 10, mashing (282); movement 2 (305, `docs/combat-feel-2026-12-04.md`).
 - Combat: 319, 325, 326, 327, 331 unreleased; 331 foe marks: bash 3/3, rope 3/3, rally break cut.
-- Pass 310c (Story): the big island is Corvel (old town retired); scenes glide in and out; bot run all ok;
-  304 dropped. Next: `docs/level1-rebuild-progress.md`.
+- Pass 329 (Story): Corvel groups 1.0-1.2 tries, mast at bow, sand, hills, market lit. Next:
+  `docs/level1-rebuild-progress.md`. Broken: `corvel-foe-figures` (334 Brute tris).
 - S4 left: notes 11-13, 15; judges; popup. UI style met (323).
 - S4b: Brann 2 (303): giant, Boarding Leap, judge 5/10.
   Antlered Hunger redone (288). Big Bertil (289: helm, key thrust). King's Blade (291, BACKLOG). 9 to go.
