@@ -50,6 +50,7 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
 Done: P, S1-S3, S4a, S4c, S7, R1-R4; S4 under way (Aleix's notes 1-9, 16, 19 met by pass 274).
 **First, for the loop:** Rush restarts at R5a; the loop chat replaces STATE's "Rush track stopped at R5" with it.
 The week's panel (`reports/2026-12-04.md`): Boss 2, Look 3, Menus 3, 5th of 5; its gaps are in S4 and R5a.
+**Camera glides** (VISION, 2026-12-05): no cuts; a test.
 
 ### Story track
 

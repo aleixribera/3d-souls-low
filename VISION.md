@@ -156,7 +156,9 @@ side by side, and each should feel like the main event.
   tight places (Aleix, 2026-12-04: "look at souls gameplay and see how the camera facilitates movement"). Every
   scene glides back to the play camera with no cut and leaves the player facing the objective ("smoothly
   transition the camera from the ship to the player's view, no cuts, smooth camera movement, same with all other
-  animations").
+  animations"). Every camera move away from the player glides out from him and glides back to him, never a cut
+  (Aleix, 2026-12-05: "All camera transitions should move from the player, smoothly, and return to the player,
+  smoothly").
 - **Spectacular bosses.** Each boss is its own idea, with its own meaning and backstory, its own moveset, big effects
   and high-quality animation. No two bosses share attacks. Big effects on impacts, signature moments and phase
   changes; during a wind-up nothing covers the boss's body or weapon (Aleix, 2026-11-20).
