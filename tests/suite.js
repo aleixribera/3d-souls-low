@@ -4921,6 +4921,51 @@
     }
   });
 
+  // ---- (pass 387) riots (js/riot.js): a zone's sides fight each other first; the player turns it -------------------
+  // Hook Rock's Flood Hall (a Chain Gang against a Turnkey). `from`: the player on the road, `away` m from the two.
+  const riotLog = [];
+  A.events.on('strike', ev => riotLog.push(ev));
+  const riotFight = (away = 14) => {
+    Game.startLevel('hookrock'); sim.begin(); Game.worldWaiting = false;
+    const z = Game.zones.find(q => q.id === 'hr-flood'), [a, b] = z.actors, mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2;
+    const at = Game.level.walk.map(w => [w, Math.hypot(w[0] - mx, w[1] - mz)]).filter(([, d]) => d >= away).sort((u, v) => u[1] - v[1])[0][0];
+    sim.place(at[0], at[1], z.floor); riotLog.length = 0;
+    return { z, gang: z.actors.find(e => e.side === 'prisoners'), key: z.actors.find(e => e.side === 'warders') };
+  };
+  test('Riot: its two sides fight each other while the player keeps off, and never finish each other', () => {
+    const { z, gang, key } = riotFight(), p = Game.player, hp0 = p.hp;
+    sim.seconds(12);
+    const between = riotLog.filter(ev => ev.riot && ev.attacker !== p && ev.target !== p);
+    expect.ok(gang.riotPrey === key && key.riotPrey === gang, `each on the other (${gang.riotPrey && gang.riotPrey.def.id}, ${key.riotPrey && key.riotPrey.def.id})`);
+    expect.ok(between.some(ev => ev.attacker === gang) && between.some(ev => ev.attacker === key), `both land blows on each other (${between.length} blows)`);
+    expect.ok(gang.hp < gang.def.hp && key.hp < key.def.hp, `both hurt (${gang.hp.toFixed(0)}/${gang.def.hp}, ${key.hp.toFixed(0)}/${key.def.hp})`);
+    expect.ok(gang.hp >= gang.def.hp * CONFIG.riot.floor - 1e-6 && key.hp >= key.def.hp * CONFIG.riot.floor - 1e-6, 'neither below the floor while the riot holds');
+    expect.ok(!z.riotState.broken && p.hp === hp0, `the player untouched, the riot whole (${z.riotState.broken}, hp ${p.hp})`);
+  });
+  test('Riot: strike one first and the other keeps hitting him; walk in and both come', () => {
+    let { z, gang, key } = riotFight();
+    sim.seconds(3);
+    // struck first: the Turnkey turns on the player, the Chain Gang stays on the Turnkey
+    const p = Game.player, ux = key.x - gang.x, uz = key.z - gang.z, ul = Math.hypot(ux, uz) || 1;
+    sim.place(key.x + ux / ul * 2.2, key.z + uz / ul * 2.2, z.floor);   // at the Turnkey's back, the gang beyond him
+    riotLog.length = 0;
+    events.emit('strike', { strike: { damage: 1 }, attacker: p, target: key, at: { x: key.x, y: key.y, z: key.z } });
+    expect.ok(z.riotState.broken && z.riotState.how === 'strike' && key.riotPrey === null && gang.riotPrey === key, `struck: the Turnkey on the player, the gang on him (${gang.riotPrey && gang.riotPrey.def.id})`);
+    const keyHp = key.hp;
+    sim.seconds(8);
+    expect.ok(riotLog.some(ev => ev.riot && ev.attacker === gang && ev.target === key) && key.hp < keyHp, `the gang kept hitting him (${keyHp.toFixed(0)} -> ${key.hp.toFixed(0)})`);
+    // walked in: both on the player
+    ({ z, gang, key } = riotFight());
+    sim.seconds(2);
+    sim.place((gang.x + key.x) / 2 + 1, (gang.z + key.z) / 2, z.floor);
+    sim.seconds(CONFIG.riot.notice + 0.3);
+    expect.ok(z.riotState.broken && z.riotState.how === 'near' && gang.riotPrey === null && key.riotPrey === null, `walked in: both on the player (${z.riotState.how})`);
+    // a blow of one side that meets the other turns the one it met on the striker (lead a swing onto him)
+    const hp = gang.hp;
+    riot.land(Game, { damage: 10, knock: 1, poise: 1, hitstop: 0, attackId: 'turnPress' }, key, gang, { x: gang.x, y: gang.y + 1, z: gang.z });
+    expect.ok(gang.riotPrey === key && gang.hp < hp, `the gang turns on the Turnkey that hit it (${gang.riotPrey && gang.riotPrey.def.id})`);
+  });
+
   test('World start: enemies wait stopped until the player moves or acts', () => {
     Game.startFight('pillagerCaptain'); sim.begin();
     Game.worldWaiting = true;

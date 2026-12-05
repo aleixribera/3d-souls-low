@@ -26,6 +26,8 @@
 //                                  floor, unseen and untouchable, bursting up with a hop over `rise` s; `still` stood
 //                                  as part of the place (a statue, a mushroom), no zone alert stirs it. It hides again
 //                                  once it has gone home.
+//     riot   { prey }              (pass 387) whom it goes for in a riot (a zone's `riot`, js/riot.js): `nearest`, `weakest`
+//                                  (whoever is losing: the lowest share of its bar) or `strongest` (the biggest bar)
 //   }
 //
 // Note 12 (VISION, Aleix 2026-12-05: "push you back through attacks, danger, them parrying, blocking, not by moving

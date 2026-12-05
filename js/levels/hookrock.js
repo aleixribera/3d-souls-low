@@ -151,12 +151,15 @@ const HOOKROCK = (() => {
   const standIn = kind => { const k = K(kind); return (k.enemy && typeof ENEMY_BY_ID !== 'undefined' && ENEMY_BY_ID[k.enemy] ? k.enemy : k.standIn) || 'hollow'; };   // (pass 380) its own foe
   const zoneOf = S => {
     const F = fill[S.id] || { foes: [{ kind: 'bolter', at: [0, 0] }] }, toward = face(S.at[0], S.at[1], S.from);
+    // (pass 387) the island's big idea: a fight of two sides is a riot (js/riot.js), its foes each on their kind's side
+    const riot = new Set(F.foes.map(f => K(f.kind).side).filter(Boolean)).size >= 2;
     // `at` is [across the way in, toward it] from the spot, so a fight reads the same whichever way its place turns
     const enemies = F.foes.map(f => {
       const [a, b] = f.at || [0, 0], x = r3(S.at[0] + Math.cos(toward) * a + Math.sin(toward) * b), z = r3(S.at[1] - Math.sin(toward) * a + Math.cos(toward) * b);
-      return { enemy: standIn(f.kind), spawn: { x, y: S.y, z, yaw: f.yaw !== undefined ? f.yaw : r3(face(x, z, S.from)) } };
+      return { enemy: standIn(f.kind), spawn: { x, y: S.y, z, yaw: f.yaw !== undefined ? f.yaw : r3(face(x, z, S.from)) }, ...(riot ? { side: K(f.kind).side } : {}) };
     });
     return { id: `hr-${S.id}`, might: F.might || { damage: 0.7 }, view: { distance: 1.1 }, trigger: S.trigger, way: S.way,
+      ...(riot ? { riot: F.riot || true } : {}),
       ...(S.checkpoint ? { checkpoint: S.checkpoint } : {}), ...(S.y ? { floor: S.y } : {}),
       why: F.why || `a stand-in at the ${S.id}`, enemies };
   };

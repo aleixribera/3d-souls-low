@@ -1,8 +1,6 @@
 'use strict';
-// ============================================================================
-// 1. CONFIG
-// ============================================================================
-// Shared tuning. Per-character data (player, enemies, items) and level layouts live in section 2.
+// =====================================================================// 1. CONFIG
+// =====================================================================// Shared tuning. Per-character data (player, enemies, items) and level layouts live in section 2.
 const VERSION = 'v7.306.0';   // shown in the footer of the title and the pause menu; each release is tagged with the same name
 const CONFIG = {
   step: 1 / 60,          // fixed simulation timestep (s)
@@ -664,6 +662,14 @@ const CONFIG = {
   // late gets past the ring before the wave does). It rests `rest` s, empty, then hums again. The toll is a noise as far as the level's `noise.toll`.
   bells: { fill: 6, blows: 2, gap: 0.3, steps: 3, fade: 8, shake: 1.1, ring: 6, wave: 0.5, width: 1.2, down: 0.8, rest: 4, reach: 1.5,
     view: { glow: 0x9ef0c8, ring: 0xc8f0dc, wave: 0xf0fff4, bronze: 0x8a6a3a, wrap: 0xe8dcc4, timber: 0x4e3c2a } },
+  // (pass 387) A zone's `riot` (js/riot.js), each field a default its zone may set: it starts when the player comes
+  // within `start` m on its floor (inside the foes' notice, so it is under way when they could see him), and its sides
+  // fight each other until the player stays within `near` m of one for `notice` s (walks in) or strikes one. Till then a
+  // blow between them does `brawl` of its damage and never takes a foe below `floor` of its bar (they don't finish each
+  // other while the player watches); once broken, `harm` of it.
+  // `padSlack` (m): added to a prey's body when a foe measures its reach to it (riot.pad). `pace`: how many times as fast
+  // a foe's cooldown runs on a riot's prey (a brawl reads by its blows: one every few seconds didn't).
+  riot: { start: 22, near: 6, notice: 1.6, brawl: 0.4, floor: 0.35, harm: 1, padSlack: 0.25, pace: 2.5 },
   // Unaware enemies (idle, patrolling or walking home) see the player only within `cone` rad either side of their
   // facing (or within `near` m, bumping into them). Once fighting, or searching, they see all round.
   vision: { cone: 1.1, near: 1.2 },

@@ -168,6 +168,7 @@ class Enemy {
     this.home = { x: opts.x, y: opts.y ?? 0, z: opts.z, yaw: opts.yaw, state: B.home };
     this.path = opts.path || null; this.pathZ = opts.z; this.pathDir = 1;
     this.zone = opts.zone ?? null; this.key = opts.key ?? null;
+    this.side = opts.side ?? null; this.riotPrey = null;   // (pass 387) its side in its zone's riot, and the foe it fights there (js/riot.js)
     this.arena = opts.arena ?? null;   // a zone member with `arena: true` (v5.1): sees the player only inside its zone's trigger
     this.hear = opts.hear || 0; this.still = !!opts.still;
     this.toll = opts.toll || 0;   // (pass 391) its zone member's `toll`: s a bell's toll downs it (js/game-level.js bells); 0 stands through it   // (pass 388) its zone's `hear` and `still`: a level's noise wakes it (js/game-level.js noise)
@@ -524,7 +525,8 @@ class Enemy {
     if (this.state === ES.GONE) return;
     if (this.state === ES.RETREAT) { this.updateRetreat(player); return; }   // scripted flight: no physics
     tickPoise(this, dt, E.poiseResetTime, d.poise);
-    const dx = player.x - this.x, dz = player.z - this.z, dist = Math.hypot(dx, dz) || 1e-6;
+    // (pass 387) a riot's prey is a foe's body, wider than a player's: measured to where a player's would stand (js/riot.js)
+    const dx = player.x - this.x, dz = player.z - this.z, dist = Math.max(1e-6, Math.hypot(dx, dz) - (this.riotPrey === player ? riot.pad(player) : 0));
     this.playerDist = dist;
     this.huntTime = Math.max(0, (this.huntTime || 0) - dt);   // v7.0: woken into its own zone's fight (wakeZones): leashes wait
     const hunting = this.huntTime > 0;
@@ -635,7 +637,7 @@ class Enemy {
         if (sightLost(this, player)) { this.stepIn = false; this.searchLook = 0; this.setState(ES.SEARCH); break; }
         this.lastSeen = { x: player.x, z: player.z };
         this.yaw = turnToward(this.yaw, toPlayer, d.turnRate * this.moveRate() * (this.respace > 0 ? CONFIG.bossMove.respace.turn : 1) * dt);
-        this.cooldown -= dt * crowd.cooldownRate(this) * this.pace * this.rest * (this.rallyLeft > 0 ? this.rallyRate : 1);   // slower while other enemies are mid-attack; quicker rallied
+        this.cooldown -= dt * crowd.cooldownRate(this) * this.pace * this.rest * (this.rallyLeft > 0 ? this.rallyRate : 1) * (this.riotPrey === player ? CONFIG.riot.pace : 1);   // slower while other enemies are mid-attack; quicker rallied; (pass 387) quicker on a riot's prey
         if (!reach) {   // too far above or below: an archer shoots from where it stands, the rest go to the brink and wait
           this.cued = null;   // a kin's cue goes stale
           const shot = this.ranged && this.chooseAttack(dist, toPlayer, dt, true);
@@ -956,7 +958,8 @@ class Enemy {
     return null;
   }
   // `noRepeat` (v7.20): after that many of the same move in a row, it must pick another.
-  spent(a) { return !!this.def.noRepeat && a.id === this.lastMove && this.moveRun >= this.def.noRepeat; }
+  // (pass 387) not against a riot's prey (js/riot.js): a foe's body doesn't step off to let it vary, so it would stand stuck
+  spent(a) { return !!this.def.noRepeat && a.id === this.lastMove && this.moveRun >= this.def.noRepeat && !this.riotPrey; }
   beginAttack(attack) {
     const base = attack;   // an attack it has learned comes as its learned form (`learns`), counted as the attack it learned
     if (attack.learns && this.learned.includes(attack.id)) attack = this.attackById(attack.learns);

@@ -154,6 +154,9 @@ const projectiles = (() => {
         if (team) { stepActors.length = 0; for (const e of game.enemies) if (e.team !== b.owner.team && !e.invulnerable()) stepActors.push(e); actors = stepActors; }
         else if (game.allies) actors = game.allies();
         else { stepActors.length = 0; stepActors.push(p); actors = stepActors; }
+        // (pass 387) a rioter's shot meets the other side too (js/riot.js); alone only (online the server owns the foes)
+        const rioting = !team && !!b.owner.side && typeof riot !== 'undefined' && riot.on(game) && !(typeof multiplayer !== 'undefined' && multiplayer.active());
+        if (rioting) actors = riot.shotActors(game, b.owner, actors);
         hits.length = 0;
         for (const actor of actors) if (actor.alive() && !b.passed.has(actor)) {
           if (!team && abilityDomes.list.length && abilityDomes.shelter(actor, b.x, b.y, b.z)) continue;   // inside a dome it flies at: its skin stops it first
@@ -171,6 +174,7 @@ const projectiles = (() => {
             continue;
           }
           const at = { x: b.x + dx * t, y: b.y + dy * t, z: b.z + dz * t };
+          if (rioting && riot.isFoe(actor)) { riot.land(game, b.strike, b.owner, actor, at, { x: b.x, z: b.z }, true); this.kill(b); break; }
           if (!team && reflects(actor, b)) { this.reflect(game, b, actor, at); break; }
           if (team) applyEnemyStrike(game, b.strike, b.owner, actor, at, true, { x: b.x, z: b.z });
           else {

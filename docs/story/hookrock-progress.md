@@ -104,3 +104,19 @@ Judges (3 blind, lineup + fights beside Bertil): told apart 1/3, finished 0/3. T
   gaps fixed (the Turnkey no longer navy on navy). Still open, BACKLOG `Cut (pass 383)`: the Hound reads as a brown
   upright block head-on (no dog head, collar or muzzle at 10 m); the Turnkey and Bolter thin next to Bertil, the key a
   pole; the Bolter's shivs don't read; the Chain Gang's ball lost by the bodies.
+
+## The riot (pass 387, 1 of 1)
+
+The island's big idea as data: `js/riot.js` (the engine names no level). A gated zone opts in with `riot` (true, or
+`{ start, near, notice, brawl, floor, harm }` over `CONFIG.riot`), each of its foes with `side`; a foe's def says whom it
+goes for with `moves.riot.prey` (`nearest`, `weakest`, `strongest`). `js/levels/hookrock.js` makes every fight of two
+sides a riot (7 of 13: flood, gallery, mess, kitchens, gale, bend, landing; the Lighthouse Foot's pair hunt together).
+- The player within 22 m on its floor starts it; the sides fight each other (blows at 0.4, never below 0.35 of a bar).
+- Strike one first: he turns on you, the other keeps hitting him. Stand within 6 m for 1.6 s: both come.
+- A foe's swing, drop or ball meets any body of the other side, and the one it meets turns on the striker.
+- Moves (`js/data/hookrock-kinds.js`): Bolter darts and flanks, goes for whoever is losing; Turnkey stalks, takes the
+  biggest; Chain Gang a heavy stalk, the nearest; Hound circles to your back, the nearest; the Trusty stalks by his doll.
+- Checks: in-page `Riot:` (2 tests), `node tools/riot-clip.cjs` (`docs/scorecard/now/riot-fight.mp4`, sheet and frames):
+  the Turnkey struck first, the Chain Gang finished him. Blind judge (sheet only): "two warring factions ... the player
+  a third party in their riot", medium; its fix: show whom each foe targets once the player joins (BACKLOG).
+- Not yet: riots online (the lobby's Story fights fight the players as before); the Turnkey's cell door, the Hound's pin.

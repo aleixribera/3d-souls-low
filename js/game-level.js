@@ -219,6 +219,7 @@ Object.assign(Game, {
       if (holder)
         for (const e of this.enemies) {
           if (e.zone !== z.id || !e.alive()) continue;
+          if (typeof riot !== 'undefined' && riot.busy(e)) continue;   // (pass 387) on the other side in its riot (js/riot.js), not hunting the player
           e.huntTime = CONFIG.ai.huntTime;   // its own fight: no leash pulls it home while the player stays in it
           if (e.state === ES.SEARCH) { e.lastSeen = { x: holder.x, z: holder.z }; e.searchLook = 0; e.stateTime = 0; }
           else if (e.hiding) { if (z.actors.every(a => a === e || !a.alive() || a.hiding)) FoeMoves.reveal(e); }   // (pass 374) a hider holds out till it is the last
@@ -271,7 +272,8 @@ Object.assign(Game, {
   // line between them (props aside), and every enemy of its zone; the woken pass it on. `was`: enemies unaware before this step.
   spreadAlert(was) {
     const R = CONFIG.alert.radius, p = this.player;
-    const queue = this.enemies.filter(e => was.has(e) && e.alive() && !e.in('unaware') && e.state !== ES.DORMANT);
+    // (pass 387) a rioting foe woke on the other side, not on the player (js/riot.js): it alerts no one
+    const queue = this.enemies.filter(e => was.has(e) && e.alive() && !e.in('unaware') && e.state !== ES.DORMANT && !(typeof riot !== 'undefined' && riot.busy(e)));
     for (const e of queue) events.emit('alert', { enemy: e });
     while (queue.length) {
       const a = queue.shift(), target = p;

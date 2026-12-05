@@ -104,7 +104,7 @@ const Game = {
       input.pressed.clear();
       this.hitstop = 0; this.shake = 0; this.complete = false; this.deathTimer = 0; this.restartArm = 0; this.nextTimer = 0;
       $('fade').classList.remove('show');   // fades back in after a level transition
-      this.setLock(null); this.killWait = 0; this.retarget = true; crowd.reset(); this.cleared = new Set(); this.hazardTimers = new Map();
+      this.setLock(null); this.killWait = 0; this.retarget = true; crowd.reset(); if (typeof riot !== 'undefined') riot.reset(); this.cleared = new Set(); this.hazardTimers = new Map();
       const def = this.level;
       world = makeWorld(def, loadStage(def));
       const start = def.playerStart || def.start;
@@ -207,7 +207,7 @@ const Game = {
     z.spawned = true; z.fight = null;   // its fight starts over (zoneFighter)
     const fresh = z.members.map(m => [m, this.placementKey({ ...m, ...m.spawn }, z.id + '/')])
       .filter(([, key]) => !this.cleared.has(key) && !kept.some(a => a.key === key))
-      .map(([m, key]) => this.onRoad(new Enemy(ENEMY_BY_ID[m.enemy], { ...this.spawnSpec({ ...m, ...m.spawn }, m.behavior || 'gated'), zone: z.id, key, boss: m.boss, drop: m.drop, hidden: m.hidden,
+      .map(([m, key]) => this.onRoad(new Enemy(ENEMY_BY_ID[m.enemy], { ...this.spawnSpec({ ...m, ...m.spawn }, m.behavior || 'gated'), zone: z.id, key, boss: m.boss, drop: m.drop, hidden: m.hidden, side: m.side,
         hear: m.hear ?? z.hear, still: z.still, toll: m.toll,
         arena: m.arena ? z.trigger : null }), z.might));
     z.actors = [...kept, ...fresh];
@@ -255,7 +255,7 @@ const Game = {
         return;
       }
       const slow = clamp(1 - this.deathTimer / CONFIG.death.slowTime, 0, 1);
-      if (slow > 0) for (const e of this.enemies) if (!this.sleeps(e)) e.update(dt * slow, abilityPowers.decoy(e) || p);
+      if (slow > 0) for (const e of this.enemies) if (!this.sleeps(e)) e.update(dt * slow, abilityPowers.decoy(e) || (typeof riot !== 'undefined' && riot.prey(e)) || p);
       if (slow > 0) projectiles.update(this, dt * slow);
       p.update(dt, { x: 0, z: 0, has: false }, [], null);
       this.updateCamera(dt, false);
@@ -284,10 +284,14 @@ const Game = {
     const alerting = this.kind === 'level' && this.level.alert;
     const unaware = alerting ? new Set(live.filter(e => e.in('unaware') || e.state === ES.DORMANT)) : null;
     p.update(dt, mv, live, this.lock);
-    crowd.update(this, dt);
-    for (const e of this.enemies) if (!this.sleeps(e)) e.update(dt, abilityPowers.decoy(e) || p);   // a summon may draw it (js/abilities.js)
+    if (typeof riot !== 'undefined' && riot.on(this)) riot.update(this, dt, p);   // (pass 387) a zone's riot: its sides fight each other first (js/riot.js)
+    else {
+      crowd.update(this, dt);
+      for (const e of this.enemies) if (!this.sleeps(e)) e.update(dt, abilityPowers.decoy(e) || p);   // a summon may draw it (js/abilities.js)
+    }
     separateBodies(p, this.enemies);
     resolveCombat(this);
+    if (typeof riot !== 'undefined' && riot.on(this)) riot.resolve(this);   // (pass 387) a rioting foe's blow meets the other side's bodies
     abilityPowers.tick(dt);   // an ability's legendary still striking (js/abilities.js)
     projectiles.update(this, dt);
     burnInFires(this, dt, p);   // the fires left on the floor (a hit's `fire`, js/enemy.js)

@@ -7,7 +7,8 @@
 // yaw? }), `might` (the zone's might, js/game-level.js).
 // `kind` is the sheet's foe, each its own built foe since pass 380 (HOOKROCK_KINDS[kind].enemy).
 // The riot (the island's one big idea): every fight of two or three is the prisoners (Chain Gang, Bolter) against
-// Bertil's warders (Turnkey, Hound). Their sides' rule comes with the foes; here each foe's `side` says which.
+// Bertil's warders (Turnkey, Hound): js/levels/hookrock.js makes each fight of two sides a zone `riot` (js/riot.js),
+// each foe on its kind's `side` (HOOKROCK_KINDS below).
 // 13 fights, 22 foes (Corvel 9 and 15; Mosshorn's sheet 12 and 19): five of 1, seven of 2, one of 3.
 const HOOKROCK_FOES = (() => {
   const C = 'chainGang', T = 'turnkey', B = 'bolter', H = 'hound';

@@ -881,8 +881,10 @@ function validateData({ visual = true } = {}) {
     if (d.moves !== undefined) {   // (pass 374) foe movement as data (js/foe-moves.js); its header says what each block does
       const M = d.moves, A = M && M.approach, pair = v => Array.isArray(v) && v.length === 2 && v.every(num) && v[0] >= 0 && v[0] <= v[1];
       const share = v => num(v) && v >= 0 && v <= 1, tag = `Enemy "${d.id}": moves`;
-      need(M && typeof M === 'object' && Object.keys(M).every(k => ['approach', 'pounce', 'flank', 'pack', 'hide'].includes(k)) && !d.phases,
-        `${tag} holds only approach, pounce, flank, pack and hide, and never on a boss with phases.`);
+      need(M && typeof M === 'object' && Object.keys(M).every(k => ['approach', 'pounce', 'flank', 'pack', 'hide', 'riot'].includes(k)) && !d.phases,
+        `${tag} holds only approach, pounce, flank, pack, hide and riot, and never on a boss with phases.`);
+      if (M && M.riot !== undefined) need(M.riot && Object.keys(M.riot).every(k => k === 'prey') && ['nearest', 'weakest', 'strongest'].includes(M.riot.prey),
+        `${tag}.riot is { prey: nearest, weakest or strongest } (whom it goes for in a riot, js/riot.js).`);
       if (A !== undefined) {
         const keys = { walk: [], stalk: ['speed', 'burst'], dart: ['speed', 'time', 'rest', 'side'], sidestep: ['speed'], circle: ['speed', 'flip'], still: [] }[A && A.style];
         need(!!keys && Object.keys(A).every(k => k === 'style' || keys.includes(k)), `${tag}.approach.style is walk, stalk, dart, sidestep, circle or still, with only its own fields.`);
@@ -1256,6 +1258,9 @@ function validateData({ visual = true } = {}) {
   // Arena and timings
   if (visual) need(LEVEL_LAYOUTS.every(k => k in BUILDERS), 'Every layout in LEVEL_LAYOUTS (js/terrain.js) needs a stage builder in BUILDERS (js/scene.js).');
   need(LEVEL_LAYOUTS.includes(ARENA.layout) && ARENA.enemyStart && ARENA.playerStart, 'Arena: needs a layout, playerStart and enemyStart.');
+  { const Ri = CONFIG.riot, sh = v => typeof v === 'number' && v >= 0 && v <= 1;   // (pass 387) js/riot.js
+    need(Ri.near >= 2 && Ri.start >= Ri.near && Ri.start <= 60 && Ri.notice >= 0 && Ri.notice <= 5 && sh(Ri.brawl) && sh(Ri.floor) && sh(Ri.harm) && Ri.padSlack >= 0 && Ri.padSlack <= 1 && Ri.pace >= 1 && Ri.pace <= 4,
+      'CONFIG.riot: near 2 m+, start from near to 60 m, notice up to 5 s, brawl, floor and harm 0 to 1, padSlack 0 to 1 m, pace 1 to 4.'); }
   const Cu = CONFIG.cull;
   need(Number.isInteger(Cu.maxLights) && Cu.maxLights >= 1 && Cu.lightRange > 0 && Cu.fadeBand > 0 && Cu.enemyRange > Math.max(...Object.values(CONFIG.notice)),
     'CONFIG.cull: maxLights must be a whole number of at least 1, ranges above 0, and enemyRange beyond every notice range.');
@@ -1737,12 +1742,21 @@ function validateRooms(L, where, need, num, visual = true) {
     for (const m of g.enemies || []) if ('toll' in m) need(num(m.toll) && m.toll >= 0.2 && m.toll <= 6 && !!L.bells, `${tag}: a foe's toll is how long a bell's toll downs it, 0.2-6 s, in a level with bells.`);   // (pass 391)
     if ('floor' in g) need(num(g.floor), `${tag}: floor is the y a player fights it on.`);
     need(Array.isArray(g.enemies) && g.enemies.length > 0, `${tag}: needs at least one enemy.`);
+    if ('riot' in g) {   // (pass 387) its sides fight each other first (js/riot.js; CONFIG.riot has each field's default)
+      const R = g.riot, share = v => num(v) && v >= 0 && v <= 1, sides = new Set((g.enemies || []).map(m => m.side).filter(Boolean));
+      need(R === true || (R && typeof R === 'object' && Object.keys(R).every(k => k in CONFIG.riot && k !== 'padSlack' && k !== 'pace') && (!('near' in R) || (num(R.near) && R.near >= 2 && R.near <= 20))
+        && (!('start' in R) || (num(R.start) && R.start >= (R.near ?? CONFIG.riot.near) && R.start <= 60))
+        && (!('notice' in R) || (num(R.notice) && R.notice >= 0 && R.notice <= 5)) && ['brawl', 'floor', 'harm'].every(k => !(k in R) || share(R[k]))),
+        `${tag}: riot is true or { start (m, near to 60), near (m, 2 to 20), notice (s, up to 5), brawl, floor, harm (each 0 to 1) }.`);
+      need(sides.size >= 2 && (g.enemies || []).every(m => m.side), `${tag}: a riot needs every enemy on a side, and two sides or more.`);
+    }
     for (const m of g.enemies || []) {
       need(m.enemy in ENEMY_BY_ID, `${tag}: unknown enemy "${m.enemy}".`);
       need(!m.behavior || ['gated', 'slumber', 'ambush'].includes(m.behavior), `${tag}: enemy behaviour must be gated, slumber or ambush.`);
       need(m.spawn && onFloor(m.spawn.x, m.spawn.z, m.spawn.y) && num(m.spawn.yaw), `${tag}: enemy "${m.enemy}" spawn does not stand on a floor (or has no yaw).`);
       if ('arena' in m) need(typeof m.arena === 'boolean', `${tag}: arena must be true or false.`);
       if ('hidden' in m) need(typeof m.hidden === 'boolean', `${tag}: hidden must be true or false.`);
+      if ('side' in m) need('riot' in g && typeof m.side === 'string' && /^[a-z][a-zA-Z]*$/.test(m.side) && !m.boss, `${tag}: side is a word naming its side in its zone's riot (a zone with riot), never on a boss.`);
       if ('drop' in m) need(m.behavior === 'ambush' && Array.isArray(m.drop) && m.drop.length === 2 && m.drop.every(num) && Number.isFinite(T.floorY(m.drop[0], m.drop[1], m.spawn.y ?? 0)),
         `${tag}: drop is an ambusher's [x, z], over a floor.`);
       if ('boss' in m) {   // a boss placement: which phases it fights, and an optional retreat when the last one ends
