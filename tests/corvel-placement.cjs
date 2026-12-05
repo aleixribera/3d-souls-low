@@ -4,8 +4,8 @@
 // because one might stand in front of the other").
 //  - Room: every foe of every fight stands on its zone's floor with at least its body's width plus CLEAR m between it
 //    and any wall, house, rail or prop: never jammed into a wall or a stall.
-//  - The way in: seen from where the player walks in (the spot's `from`), no foe of a fight stands in front of another
-//    (one figure within the other's width on the line from the player to it).
+//  - The way in: seen from where the player walks in (the spot's `from`), no foe of a fight stands in front of a special
+//    (one figure within the other's width on the line from the player to it); thugs may stand behind thugs (pass 426).
 //  - The scene shots: in every shot of every scene that frames a foe (the intros, Brann's entrance), on the line from the
 //    camera to its subject no other foe's figure stands (sampled at the shot's start, middle and end).
 const assert = require('node:assert/strict');
@@ -16,10 +16,10 @@ const L = ALL_LEVELS.find(l => l.id === 'corvel'), T = terrainFor(L);
 const CLEAR = 0.6, problems = [];
 const figure = m => {
   const d = ENEMY_BY_ID[m.enemy];
-  return { id: `${m.enemy} of ${m.zone}`, zone: m.zone, x: m.spawn.x, z: m.spawn.z, y: T.floorY(m.spawn.x, m.spawn.z, (m.spawn.y ?? 0) + 0.5),
+  return { id: `${m.enemy} ${m.i + 1} of ${m.zone}`, kind: m.enemy, zone: m.zone, x: m.spawn.x, z: m.spawn.z, y: T.floorY(m.spawn.x, m.spawn.z, (m.spawn.y ?? 0) + 0.5),
     r: (d.bodyRadius ?? d.radius) + (d.lean || 0) * 0.5, h: statureHeight(d.model) * d.scale };
 };
-const foes = L.gated.flatMap(z => z.enemies.map(m => figure({ ...m, zone: z.id })));
+const foes = L.gated.flatMap(z => z.enemies.map((m, i) => figure({ ...m, zone: z.id, i })));   // i: its place in the fight's list (CORVEL_FOES)
 
 // Room: off every wall and prop
 for (const f of foes) {
@@ -72,7 +72,8 @@ for (const [i, z] of L.gated.entries()) {
   if (mine.length < 2) continue;
   const prev = i ? L.gated[i - 1].way : L.start, a = mine[0], dx = prev.x - a.x, dz = prev.z - a.z, d = Math.hypot(dx, dz) || 1, k = Math.min(d, 12) / d;
   const eye = [a.x + dx * k, a.y + 1.7, a.z + dz * k];
-  for (const s of mine) for (const o of mine) if (o !== s && hides(eye, [s.x, s.y + s.h * 0.55, s.z], o, s.r))
+  // (pass 426, freeflow crowds) a thug behind a thug is a crowd; a special (no `crowdFoe`) is never hidden
+  for (const s of mine) if (!ENEMY_BY_ID[s.kind].crowdFoe) for (const o of mine) if (o !== s && hides(eye, [s.x, s.y + s.h * 0.55, s.z], o, s.r))
     problems.push(`${z.id}: from the way in, ${o.id} stands in front of ${s.id}`);
 }
 assert.deepEqual(problems, [], `Corvel placement:\n  ${problems.join('\n  ')}`);

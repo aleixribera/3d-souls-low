@@ -204,40 +204,37 @@
 
   const HARPOONER = { ...officer,
     id: 'harpooner', model: 'crewHarpooner', name: 'Harpooner',
-    description: 'Brann\'s harpooner. His line reels you in: dash to cut it. Parry his charge; roll his low hook, then parry the chop.',
+    description: 'Brann\'s harpooner. Counter his jabs and charge; jump his low hook, dodge his thrown line. Weak up close.',
     scale: 1.45, bulk: 1.15, radius: 0.52, bodyRadius: 0.68, lean: 0.85, front: 0.3, color: 0xd8402a, weapon: 'spear', idle: 'guard',   // (pass 321, the judge: "the same size as the player") 1.32 to 1.45; (pass 330: "barely taller than the player") 1.48 with a tall hat and a long coat: 3.1 to his hat's crown, the player's figure 1.95 (measured in the game), so 2.8 m to a 1.8 m player; the frames' distance shrank him; (pass 334) 1.45 on his stature's long legs: 3.05 m of body, the tallest of the crew (the Brute is the widest)
     // (pass 393) lean, front: his arms and the harpoon's haft held out before him stood 0.65-0.95 m past his body in the
     // exchange, 0.2-0.4 m at rest (tools/glitch-sweep.cjs --level=corvel, `figure past body`): the player pressed into him
-    hp: 260, poise: 100, speed: 3.0, turnRate: 4.5, trackRate: 2.0, approach: 0.3, kite: 0.35,
+    hp: 200, poise: 100, speed: 3.0, turnRate: 4.5,   // (pass 426) 260 to 200: one special among a crowd now, not a duel
+    trackRate: 2.0, approach: 0.3, kite: 0.35,
     cooldown: [1.2, 2.0],
     attacks: [
       // Jab: quick, at reach. It branches: a late second jab, the charge if you backed off, the butt if you went round.
       { id: 'harpJab', signal: 'blue', name: 'Jab', anim: 'stab', pose: 'harpoonJab', tracking: { rate: 3, commit: 0.7 }, markers: glint(0),
         hits: [{ startup: 0.5, active: 0.12, follow: 0.14 }], recovery: 0.7, damage: 15, poise: 18, knock: 3, lunge: 2.0, range: 2.9, box: { w: 0.8, h: 1.1, d: 2.6, fwd: 1.5, y: 1.1 },
-        followUps: [{ attack: 'harpHaftBack', if: 'behind', chance: 0.7 }, { attack: 'harpCharge', if: 'far', chance: 0.45 }, { attack: 'harpJab2', if: 'near', chance: 0.4 }] },
+        followUps: [{ attack: 'harpCharge', if: 'far', chance: 0.45 }, { attack: 'harpJab2', if: 'near', chance: 0.4 }] },
       // The second jab, held a beat longer: it comes only after a jab.
       { id: 'harpJab2', signal: 'blue', name: 'Jab, Again', anim: 'stab', pose: 'harpoonJab', tracking: { rate: 3, commit: 0.75 }, markers: glint(0), chance: 0,
         hits: [{ startup: 0.62, active: 0.12, follow: 0.16 }], recovery: 0.8, damage: 17, poise: 20, knock: 4, lunge: 2.2, range: 3.0, box: { w: 0.8, h: 1.1, d: 2.6, fwd: 1.5, y: 1.1 } },
       // Harpoon Charge, smaller: the dash and the spike at full reach. Parry it.
       { id: 'harpCharge', signal: 'blue', name: 'Harpoon Charge', anim: 'thrust', pose: 'harpoonCharge', tracking: { rate: 2.6, commit: 0.4 }, markers: glint(0), minRange: 4, dash: { speed: 10, from: 0.45 }, chance: 1.4,
-        hits: [{ startup: 1.0, active: 0.16, follow: 0.2 }], recovery: 1.1, damage: 26, poise: 40, knock: 6, lunge: 2.5, range: 9, box: { w: 1.0, h: 1.4, d: 2.8, fwd: 1.7, y: 1.1 } },
-      // Reel In, smaller: laid out low, the hook swept at your shins and hauled in (roll it), then a chop where it lands you (parry it).
-      { id: 'harpReel', signal: 'blue', name: 'Reel In', anim: 'sweep', pose: 'harpoonReel', tracking: { rate: 2.6, commit: 0.65 }, markers: glint(1), chance: 0.8,
-        hits: [{ startup: 1.05, active: 0.16, follow: 0.3, pull: 1.2, damage: 9, box: { w: 4.2, h: 1.0, d: 3.0, fwd: 1.8, y: 0.55 } },
-               { startup: 0.45, active: 0.14, follow: 0.3, still: true }], recovery: 1.2,
-        damage: 24, poise: 36, knock: 5, lunge: 0.8, range: 3.6, box: { w: 1.4, h: 2.6, d: 3.0, fwd: 1.7, y: 1.1 } },
-      // (pass 327, Aleix: "foes do more than hit") Harpoon Line: from afar, the harpoon cocked back (0.85 s, a glint), thrown
-      // on its line. Caught, you are hauled in to him (`hook`, Player.hookStep) for his jab: dash to cut the line (dash in at him:
-      // he is still hauling), or deflect or guard the throw.
-      { id: 'harpLine', signal: 'blue', name: 'Harpoon Line', anim: 'thrust', pose: 'harpoonCharge', tracking: { rate: 2.4, commit: 0.6 }, markers: glint(0), minRange: 3.5, chance: 1.1,
+        hits: [{ startup: 1.0, active: 0.16, follow: 0.2 }], recovery: 1.1, damage: 20, poise: 40, knock: 6, lunge: 2.5, range: 9, box: { w: 1.0, h: 1.4, d: 2.8, fwd: 1.7, y: 1.1 } },   // (pass 426) 26 to 20: it took a third of a bar in a crowd
+      // (pass 426, freeflow: docs/story/corvel-foes-freeflow.md) Reel In, red and low: the hook laid out behind him, then swept
+      // flat through your shins and hauled in. Jump it (shin high, brief); caught, you are dragged to him. Its old parried chop
+      // folds into the long recovery: dodged or jumped, he stands there coiling the line, open.
+      { id: 'harpReel', signal: 'red', name: 'Reel In', anim: 'sweep', pose: 'harpoonReel', noParry: true, tracking: { rate: 2.4, commit: 0.6 }, chance: 0.8,
+        hits: [{ startup: 0.95, active: 0.16, follow: 0.3, pull: 1.2 }], recovery: 1.6,
+        damage: 16, poise: 36, knock: 4, lunge: 0.8, range: 3.6, box: { w: 4.2, h: 0.5, d: 3.0, fwd: 1.8, y: 0.25 } },
+      // (pass 327, Aleix: "foes do more than hit") Harpoon Line: from afar, the harpoon cocked back (0.85 s), thrown on its
+      // line. (pass 426) Red: dodge it. Caught, you are hauled in to him (`hook`, Player.hookStep) for his jab: a dash or the
+      // zip to him cuts the line while he hauls.
+      { id: 'harpLine', signal: 'red', name: 'Harpoon Line', anim: 'thrust', pose: 'harpoonCharge', noParry: true, rollOnly: true, tracking: { rate: 2.4, commit: 0.6 }, minRange: 3.5, chance: 1.1,
         hits: [{ startup: 0.85, active: 0.14, follow: 1.0, hook: { time: 1.2, speed: 6.5, stop: 2.0 } }], recovery: 0.9, damage: 8, poise: 20, knock: 0, lunge: 0, range: 8.5,
         box: { w: 1.0, h: 1.6, d: 7.4, fwd: 4.6, y: 1.1 }, followUps: [{ attack: 'harpJab2', if: 'near', chance: 0.8 }] },
-      // Off My Deck!, smaller: behind him, the butt driven back into you.
-      { id: 'harpHaftBack', signal: 'blue', name: 'Off My Deck!', anim: 'thrust', pose: 'pillagerHaftBack', when: 'behind', tracking: { rate: 1, commit: 0.3 }, chance: 4,
-        hits: [{ startup: 0.55, active: 0.14, follow: 0.25 }], recovery: 1.0, damage: 14, poise: 34, knock: 8, lunge: 0, range: 2.4, box: { w: 1.4, h: 1.6, d: 2.0, fwd: -1.2, y: 1.1 } },
-      // No Drinking on Deck!, smaller: drinking where he can see it, the charge, sooner.
-      { id: 'harpPunish', signal: 'blue', name: 'No Drinking on Deck!', anim: 'thrust', pose: 'harpoonCharge', when: 'healing', chance: 3, tracking: { rate: 3, commit: 0.6 }, markers: glint(0), dash: { speed: 10, from: 0.45 },
-        hits: [{ startup: 0.8, active: 0.16, follow: 0.2 }], recovery: 1.1, damage: 20, poise: 40, knock: 6, lunge: 2.5, range: 9, box: { w: 1.0, h: 1.4, d: 2.8, fwd: 1.7, y: 1.1 } },
+      // (pass 426) his Off My Deck! (the butt at your back: the vault is a verb now) and No Drinking on Deck! (flasks are gone) went.
     ],
   };
 
@@ -285,17 +282,20 @@
   // (pass 327) Odo rallies the crewmate he fights beside (`rally`): "All Hands!", the axe hauled overhead (0.9 s), then a
   // bellow that rallies them for `time` s (they rest less and their swings hold through light blows). The shout is `open`:
   // land any blow in its wind-up and it breaks, he reels and no one is rallied. At most once every `every` s.
-  const MATE = { ...officer, duel: true, rally: { range: 14, time: 7, rest: 1.6, every: 12 },
+  // (pass 426, freeflow) An elite, adjusted: the stun staggers him only once his bar is a third down (`stun.after`); before,
+  // it only stops the cut he is in. His shout rallies every crew foe of his fight in range (his zone's `kin`): the thugs too.
+  const MATE = { ...officer, duel: true, rally: { range: 14, time: 7, rest: 1.6, every: 12 }, stun: { after: 0.67, time: 1.6 },
     id: 'firstMate', model: 'crewMate', name: 'First Mate Odo',
-    description: 'Brann\'s first mate. His shout rallies his crewmate: hit him as he draws breath. Parry his cuts, roll the rest.',
+    description: 'Brann\'s first mate. His shout rallies his crew: hit him as he draws breath. Counter his cuts, dodge the rest.',
     scale: 1.6, bulk: 1.4, radius: 0.72, bodyRadius: 0.92, lean: 0.7, color: 0x23407a,   /* (pass 393) lean: his arms and the axe's haft 0.45-0.65 m past his body in the exchange (glitch-sweep `figure past body`) */ weapon: 'greataxe', idle: 'still',
-    hp: 820, poise: 170, speed: 2.6, turnRate: 3.6, trackRate: 1.8, approach: 0.6, kite: 0.1,
+    hp: 700, poise: 170, speed: 2.6,   // (pass 426) 820 to 700: his fight is a crowd now
+    turnRate: 3.6, trackRate: 1.8, approach: 0.6, kite: 0.1,
     cooldown: [1.2, 1.8], staggerTime: 1.3,
     attacks: [
       // Chop: quick, the axe swung in both hands. A late second, the wheel if you went round him, the leap if you ran.
       { id: 'mateChop', signal: 'blue', name: 'Chop', anim: 'chop', pose: 'mateChopPose', tracking: { rate: 3, commit: 0.7 }, markers: glint(0),
         hits: [{ startup: 0.5, active: 0.12, follow: 0.16 }], recovery: 0.7, damage: 16, poise: 24, knock: 4, lunge: 1.8, range: 2.5, box: { w: 1.8, h: 1.6, d: 2.2, fwd: 1.3, y: 1.0 },
-        followUps: [{ attack: 'mateHaftBack', if: 'behind', chance: 0.7 }, { attack: 'mateWheel', if: 'flank', chance: 0.5 }, { attack: 'mateChop2', if: 'near', chance: 0.45 }] },
+        followUps: [{ attack: 'mateWheel', if: 'flank', chance: 0.5 }, { attack: 'mateChop2', if: 'near', chance: 0.45 }] },
       { id: 'mateChop2', signal: 'blue', name: 'Chop, Again', anim: 'chop', pose: 'mateOverheadPose', tracking: { rate: 3, commit: 0.75 }, markers: glint(0), chance: 0,
         hits: [{ startup: 0.65, active: 0.12, follow: 0.2 }], recovery: 0.85, damage: 20, poise: 30, knock: 5, lunge: 1.8, range: 2.6, box: AXE_CHOP },
       // Cut the Rigging: down across, back up across, then a held beat and straight down. Parry all three.
@@ -315,12 +315,10 @@
       { id: 'mateGrab', signal: 'red', name: 'String Him Up!', anim: 'thrust', pose: 'pillagerGaff', noParry: true, rollOnly: true, tracking: { rate: 2.4, commit: 0.6 }, chance: 0.45,
         hits: [{ startup: 1.15, active: 0.16, follow: 1.9, seize: { at: [0.5, 2.2, 1.4], lift: 0.4, time: 1.6, dps: 7, escape: 0.22, throw: 10 } }], recovery: 0.9,
         damage: 6, poise: 40, knock: 0, lunge: 2.0, range: 2.8, box: { w: 1.4, h: 1.8, d: 2.4, fwd: 1.5, y: 1.2 } },
-      // Off My Deck!: at his back, the haft rammed back into you.
       { id: 'mateRally', signal: 'blue', name: 'All Hands!', anim: 'overhead', pose: 'mateShoutPose', when: 'rally', open: true, chance: 0.5, tracking: { rate: 1.5, commit: 0.3 },
         hits: [{ startup: 0.9, active: 0.2, follow: 0.35, rally: true }], recovery: 1.3, damage: 1, poise: 1, knock: 0, lunge: 0, range: 14,
         box: { w: 0.1, h: 0.1, d: 0.1, fwd: 0, y: 1 } },
-      { id: 'mateHaftBack', signal: 'blue', name: 'Off My Deck!', anim: 'thrust', pose: 'pillagerHaftBack', when: 'behind', tracking: { rate: 1, commit: 0.3 }, chance: 4,
-        hits: [{ startup: 0.55, active: 0.14, follow: 0.25 }], recovery: 1.0, damage: 16, poise: 36, knock: 8, lunge: 0, range: 2.4, box: { w: 1.4, h: 1.6, d: 2.0, fwd: -1.2, y: 1.1 } },
+      // (pass 426) his Off My Deck! went: a vault to his back is a verb now, and he turns quicker than the Hauler instead.
     ],
   };
   // (pass 386, Aleix's note 9: "some should have crazy movement, fast, side to side") The Powder Monkey: the gun crews'
@@ -332,22 +330,30 @@
   // (tools/blender/torchboy.py), powder-black where the Torchboy is teal: a smaller, quicker body than the other two.
   const POWDER_MONKEY = { ...officer,
     id: 'powderMonkey', model: 'crewPowderMonkey', name: 'Powder Monkey',
-    description: 'Brann\'s powder boy: fast, side to side, round to your flank. His match guards his front; catch his side.',
+    description: 'Brann\'s powder boy: fast, side to side. Zip to him mid-dart; stun him and his powder horn bursts.',
     scale: 0.8, bulk: 0.8, radius: 0.38, bodyRadius: 0.6, lean: 0.4, color: 0x2b2f38, weapon: 'club', idle: 'twitch',   // body and lean past the Torchboy's (the glitch sweep pressed the player into him at 0.52)
     hp: 120, poise: 40, speed: 4.4, turnRate: 7, trackRate: 3.2, approach: 0.2,
     cooldown: [1.2, 1.7],
     moves: { approach: { style: 'dart', speed: 9, time: 0.25, rest: [0.35, 0.8], side: 0.85 }, flank: { at: Math.PI / 2, weight: 0.6 } },
-    guard: { arc: 0.8, damageMul: 0.35, knockMul: 0.3, lowerReach: 0.6, breakers: ['heavy', 'jumpHeavy'] },
+    // (pass 426, freeflow) no guard (his match held up was a small wall): the zip catches him mid-dart. The stun knocks his
+    // powder horn: it bursts round him and the crew beside him reel too.
+    stun: { burst: { range: 3.5, time: 1.2 } },
     attacks: [
       // Match Jab: quick, close. Parry it.
       { id: 'monkeyJab', signal: 'blue', name: 'Match Jab', anim: 'stab', pose: 'enemyStab', tracking: { rate: 3.4, commit: 0.7 }, markers: glint(0),
         hits: [{ startup: 0.45, active: 0.12, follow: 0.12 }], recovery: 0.65, damage: 11, poise: 14, knock: 3, lunge: 2.0, range: 1.8,
         box: { w: 0.9, h: 1.0, d: 1.6, fwd: 1.0, y: 0.7 }, followUps: [{ attack: 'monkeyFlash', if: 'near', chance: 0.35 }] },
-      // Powder Flash: a pinch of powder flung on the match; it bursts where it lands and burns there. Roll aside or parry.
-      { id: 'monkeyFlash', signal: 'blue', name: 'Powder Flash', anim: 'sweep', pose: 'hollowSwing', tracking: { rate: 3, commit: 0.65 }, markers: glint(0), chance: 0.7,
+      // Powder Flash: a pinch of powder flung on the match; it bursts where it lands and burns there. (pass 426) Red: dodge out.
+      { id: 'monkeyFlash', signal: 'red', name: 'Powder Flash', anim: 'sweep', pose: 'hollowSwing', noParry: true, rollOnly: true, tracking: { rate: 3, commit: 0.65 }, chance: 0.7,
         hits: [{ startup: 0.6, active: 0.14, follow: 0.18, fire: { at: [[1.4, 0]], r: 0.9, time: 2.5, dps: 7 } }], recovery: 0.8,
         damage: 13, poise: 18, knock: 4, lunge: 1.4, range: 1.9, box: { w: 1.7, h: 1.1, d: 1.7, fwd: 1.0, y: 0.7 } },
-      // Dart In: from afar, a burst straight at you and the match driven in at the end of it. Parry it; he is open after.
+      // (pass 426) Powder Trail (the doc's Powder Keg, done with the island's ground fire, no new prop): from a few metres a
+      // line of powder flung along the planks at your feet and the match touched to it; it bursts along the line. Red: dodge
+      // out of the line, sideways.
+      { id: 'monkeyTrail', signal: 'red', name: 'Powder Trail', anim: 'sweep', pose: 'hollowSwing', noParry: true, rollOnly: true, tracking: { rate: 2.4, commit: 0.5 }, minRange: 2.5, chance: 0.6,
+        hits: [{ startup: 0.8, active: 0.16, follow: 0.25, fire: { at: [[1.6, 0], [3.0, 0], [4.4, 0]], r: 0.8, time: 2.2, dps: 6 } }], recovery: 1.3,
+        damage: 12, poise: 20, knock: 4, lunge: 0.6, range: 5, box: { w: 1.4, h: 1.0, d: 4.4, fwd: 2.6, y: 0.4 } },
+      // Dart In: from afar, a burst straight at you and the match driven in at the end of it. Counter it; he is open after.
       { id: 'monkeyDart', signal: 'blue', name: 'Dart In', anim: 'stab', pose: 'enemyStab', tracking: { rate: 2.8, commit: 0.5 }, markers: glint(0), minRange: 3.5, chance: 1.1,
         dash: { speed: 11, from: 0.4 }, hits: [{ startup: 0.6, active: 0.14, follow: 0.18 }], recovery: 0.95,
         damage: 15, poise: 24, knock: 5, lunge: 2.4, range: 7, box: { w: 0.9, h: 1.0, d: 1.8, fwd: 1.1, y: 0.7 } },

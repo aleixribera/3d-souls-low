@@ -11,15 +11,18 @@ function storyFoeMight(L, e) {
   return L && L.story && !e.isBoss() && !e.training && e.baseDef.id !== L.story.boss ? CONFIG.storyRun.foes : null;   // (pass 313) level 0's dummies as written
 }
 // An enemy's whole might in level `L` (Enemy.setMight), with `own` its zone's `might`: the zone's, times the Story frame's foe share. In a Story level (pass 272, Aleix's notes 3-6) a foe's bar is at least
-// CONFIG.storyRun.foes.minHp and its poise at least `minPoise`, and every blow there is capped at CONFIG.storyRun.blowCap of a full player bar (`cap`, in
+// CONFIG.storyRun.foes.minHp and its poise at least `minPoise` (not a `crowdFoe`), and every blow there is capped at CONFIG.storyRun.blowCap of a full player bar (`cap`, in
 // damage). The zone's `rest` (its idle gaps' speed), `chain` (how readily it strings attacks on) and `fires: false` (no
 // fire left on the floor) are Story's alone.
 // Game.onRoad and tools/story-curve.cjs both use it, so the tool measures what the game spawns.
 function levelMight(L, e, own) {
   const m = { pace: 1, health: 1, damage: 1 }, o = own || {}, s = storyFoeMight(L, e) || {};
   let health = m.health * (o.health ?? 1) * (s.health ?? 1);
-  if (s.minHp) health = Math.max(health, s.minHp / e.baseDef.hp);
-  const poise = s.minPoise ? Math.max(e.baseDef.poise || 0, s.minPoise) : undefined;
+  // (pass 426, freeflow) a crowd foe (its def's `crowdFoe`: Corvel's Dock Thug) keeps its own small bar and poise: quick
+  // to beat is what it is for (docs/combat-freeflow.md "One system for every foe")
+  const floor = !e.baseDef.crowdFoe;
+  if (s.minHp && floor) health = Math.max(health, s.minHp / e.baseDef.hp);
+  const poise = s.minPoise && floor ? Math.max(e.baseDef.poise || 0, s.minPoise) : undefined;
   return { pace: m.pace * (o.pace ?? 1) * (s.pace ?? 1), health, damage: m.damage * (o.damage ?? 1) * (s.damage ?? 1),
     rest: (o.rest ?? 1) * (s.rest ?? 1), chain: o.chain ?? 1, fires: o.fires !== false, poise, cap: L && L.story ? CONFIG.storyRun.blowCap * PLAYER_DEF.stats.maxHp : Infinity };
 }

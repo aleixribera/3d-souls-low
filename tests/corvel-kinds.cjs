@@ -60,7 +60,7 @@ const T = D.cvThug, H = D.cvHauler;
 // the crowd foe: small, quick to beat, a small hit
 // (pass 413, judges 3/3: "half the Harpooner, a cabin boy") a grown bruiser well over the player's 1.95 m, under the Harpooner's 3.05
 assert.ok(size.cvThug.h > 2.6 && size.cvThug.h < 3.0 && size.cvThug.h < size.cvHauler.h * 0.93, `the Thug a man, a head under the specials (${size.cvThug.h.toFixed(2)} m to the Hauler's ${size.cvHauler.h.toFixed(2)})`);
-assert.ok(T.hp <= 60 && Math.max(...T.attacks.map(a => a.damage)) <= 10, `the Thug quick to beat (hp ${T.hp}) and his hit small`);
+assert.ok(T.hp <= H.hp / 2 && Math.max(...T.attacks.map(a => a.damage)) < Math.min(...H.attacks.map(a => a.damage)), `the Thug quick to beat (hp ${T.hp}, half the Hauler's or less) and his hit smaller than any of the Hauler's`);
 assert.ok(T.moves && T.moves.pack, 'Thugs spread round you as a pack');
 // the door Brute's replacement: never a wall
 assert.ok(!H.guard, 'the Hauler has no guard: his front takes every blow');
@@ -72,5 +72,7 @@ assert.ok(H.turnRate <= 2, `slow to turn (${H.turnRate} rad/s): a vault to his b
 const drop = H.attacks.find(a => a.id === 'haulDrop');
 assert.ok(drop.recovery >= 2, `Drop Anchor pins him (${drop.recovery} s hauling it free)`);
 assert.ok(H.parriedTime >= 2, 'a counter puts him down long enough to strike');
+assert.ok(H.stun && H.stun.time > 0 && !H.stun.after, 'the stun staggers him at once (pass 426)');
+assert.ok(T.crowdFoe, 'the Thug keeps his own small bar in Story (crowdFoe, pass 426)');
 assert.ok(size.cvHauler.w > 1.4 && size.cvHauler.h > 2.7, `the Hauler big (${size.cvHauler.h.toFixed(2)} m tall, ${size.cvHauler.w.toFixed(2)} wide)`);
 console.log('corvel-kinds: ok', Object.entries(size).map(([id, s]) => `${id} ${s.tris} tris ${s.h.toFixed(1)} m x ${s.w.toFixed(1)} m`).join(', '));

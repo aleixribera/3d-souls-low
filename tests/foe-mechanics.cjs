@@ -3,7 +3,9 @@
 // reads and answers. Runs the shared simulation, so the server (which owns the foes online) gets the same.
 //   - The Brute's door (`guard.bash`): blows clang off its front; three in a run earn the Shield Bash (a stagger, a long
 //     recovery); a heavy breaks the guard instead; a pause resets the count.
-//   - The Harpooner's line (a hit's `hook`): caught, you are hauled toward him; a dash cuts it; a guard holds it.
+//   - The Harpooner's line (a hit's `hook`): caught, you are hauled toward him; a dash cuts it. (pass 426) Red: no guard holds it.
+//   - (pass 426) Each kind's own stun (`stun`): the Hauler reels at once, Odo only once his bar is a third down (before, it
+//     stops his cut), the Powder Monkey's horn bursts and the thugs beside him reel too.
 //   - Odo's rally (`rally`): with a crewmate near he shouts; the shout rallies it (armoured swings, quicker rests); a blow
 //     in the shout's wind-up breaks it and no one is rallied.
 require('./low-priority.cjs');
@@ -63,10 +65,30 @@ crowd.forLevel = null;
   assert.ok(d1 < d0 - 1.2, `hauled in (${d0.toFixed(2)} -> ${d1.toFixed(2)} m)`);
   p.dashes = 3; p.startRoll({ x: 0, z: 1, has: true });
   assert.ok(!p.hooked, 'a dash cuts the line');
-  // a raised guard holds it
+  // (pass 426, freeflow) red: a raised guard no longer holds it, only a dodge
+  assert.ok(line.signal === 'red' && line.rollOnly, 'the line is red: dodge it');
   p.setState(PS.BLOCK); p.yaw = Math.PI; p.hooked = null;
   p.takeHit(e.makeHitbox().payload, { x: e.x, y: e.y, z: e.z, enemy: e });
-  assert.ok(!p.hooked, 'a guard turns the throw');
+  assert.ok(p.hooked, 'a guard does not turn the throw');
+}
+
+// ---- (pass 426) each kind's own stun ----
+{
+  const stun = strike('stun'), at = { x: 0, y: 0, z: 2, id: 'a' };
+  assert.ok(stun.stun, 'the player\'s stun strike');
+  const h = foe('cvHauler'); h.beginAttack(h.def.attacks.find(a => a.id === 'haulSwing')); h.stateTime = 0.3;
+  h.takeHit(stun, at);
+  assert.ok(h.state === ES.STAGGER && h.stunFor === h.def.stun.time, `the Hauler reels at once (${h.stunFor} s)`);
+  const o = foe('firstMate'); o.beginAttack(o.def.attacks.find(a => a.id === 'mateChop')); o.stateTime = 0.2;
+  o.takeHit(stun, at);
+  assert.ok(o.state === ES.CHASE && !o.hitbox, 'Odo with most of his bar: the stun only stops his cut');
+  o.hp = o.def.hp * 0.6; o.takeHit(stun, at);
+  assert.equal(o.state, ES.STAGGER, 'a third down, the stun staggers him');
+  const m = foe('powderMonkey'), t1 = foe('cvThug', 2, 0), t2 = foe('cvThug', 9, 0);
+  m.kin = t1.kin = t2.kin = [m, t1, t2];
+  m.takeHit(stun, at);
+  assert.ok(m.state === ES.STAGGER && t1.state === ES.STAGGER && t1.stunFor === m.def.stun.burst.time, 'his horn bursts: the thug beside him reels');
+  assert.equal(t2.state, ES.CHASE, 'a thug far off does not');
 }
 
 // ---- Odo's rally ----
@@ -93,4 +115,16 @@ crowd.forLevel = null;
   const o3 = foe('firstMate'); o3.kin = [o3];
   assert.ok(!REACTIONS.rally(o3), 'alone he has no one to rally');
 }
-console.log('Foe mechanics: the door clangs and bashes a careless string, the line hauls you in and a dash cuts it, Odo\'s shout rallies and breaks.');
+// ---- (pass 426) Corvel's foes under freeflow: no walls, the back open, every blow blue or red, the crowd hitting small ----
+{
+  const CF = g('CORVEL_FOES'), kinds = [...new Set(Object.values(CF).flatMap(f => f.foes.map(m => m.enemy)))];
+  assert.ok(!kinds.includes('doorBrute') && kinds.includes('cvThug') && kinds.includes('cvHauler'), `the door Brute out, the Thug and the Hauler in (${kinds.join(', ')})`);
+  for (const id of kinds) {
+    const d = ENEMY_BY_ID[id];
+    assert.ok(!d.guard, `${id}: no guard to chip at`);
+    assert.ok(!d.attacks.some(a => a.when === 'behind' || a.when === 'healing' || (a.followUps || []).some(f => f.if === 'behind')), `${id}: nothing punishes a vault to his back`);
+    for (const a of d.attacks) assert.ok((a.signal === 'blue' || a.signal === 'red') && a.hits[0].startup >= 0.45, `${id} ${a.id}: blue or red, wound up 0.45 s or more`);
+    if (d.crowdFoe) assert.ok(Math.max(...d.attacks.map(a => a.damage)) < Math.min(...kinds.filter(k => !ENEMY_BY_ID[k].crowdFoe).map(k => Math.max(...ENEMY_BY_ID[k].attacks.map(a => a.damage)))), `${id}: a crowd foe hits smaller than any special`);
+  }
+}
+console.log('Foe mechanics: the door clangs and bashes a careless string, the line hauls you in and a dash cuts it, each kind\'s stun, Odo\'s shout rallies and breaks.');

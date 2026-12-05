@@ -149,6 +149,8 @@ should be very well supported, copy Batman and Shadow of War inputs").
   door goes as he is: whatever comes in his place must be fun to beat in a crowd, opened by the stun, a counter or a
   vault to his back in a moment, never a wall the player hits for ages. Check: a fresh reader plays each Corvel foe
   in a crowd and names none as a chore; the door Brute's replacement gets three fresh judges asked "fun or annoying?".
+- Built (pass 426): `docs/story/corvel-foes-freeflow.md` "As built"; Corvel's nine fights are crowds of Dock Thugs round
+  the Harpooner, the Anchor Hauler, the Powder Monkey and Odo; no Corvel foe has a guard or punishes the back.
 
 ## Order
 

@@ -1012,6 +1012,13 @@ function validateData({ visual = true } = {}) {
     if ('rally' in d) need(d.rally && ['range', 'time', 'every'].every(k => num(d.rally[k]) && d.rally[k] > 0) && num(d.rally.rest) && d.rally.rest >= 1 && d.rally.rest <= 3
       && (d.attacks || []).some(a => a && a.when === 'rally' && a.hits.some(h => h.rally)), `Enemy "${d.id}": rally needs range, time, every (above 0), rest (1 to 3) and a when: 'rally' attack with a rally hit.`);
     need(!whenOf('rally') || d.rally, `Enemy "${d.id}": a when: 'rally' attack needs the def's rally.`);
+    // (pass 426) a def's own `stun` (Enemy.stunned): time (s it reels), after (0-1: above that share of its bar the stun only
+    // stops its blow), burst ({ range m, time s }: its crew near it reel too). Each optional; a boss takes none.
+    if ('stun' in d) { const S = d.stun; need(S && typeof S === 'object' && !isBossDef(d) && Object.keys(S).every(k => ['time', 'after', 'burst'].includes(k))
+      && (!('time' in S) || num(S.time) && S.time > 0) && (!('after' in S) || num(S.after) && S.after > 0 && S.after < 1)
+      && (!('burst' in S) || S.burst && num(S.burst.range) && S.burst.range > 0 && num(S.burst.time) && S.burst.time > 0),
+      `Enemy "${d.id}": stun takes time (s, above 0), after (between 0 and 1) and burst ({ range, time } above 0), and no boss has one.`); }
+    if ('crowdFoe' in d) need(d.crowdFoe === true && !isBossDef(d), `Enemy "${d.id}": crowdFoe is true (a crowd foe keeps its own bar in Story), never on a boss.`);
     // Pass 402 (Hushfall): `mimic` gives back the last string landed on it (Enemy.feed): gap, wait, keep (s) and strings
     // [{ from: the player's attack ids, answer: a when: 'mimic' attack id, or a list of them by count }]; `backBells` cut
     // off by breakers from behind (Enemy.cutBell): arc (rad), faster, breakers (the player's attack ids), bells [{ slot,
@@ -1224,22 +1231,20 @@ function validateData({ visual = true } = {}) {
   need(PLAYER_DEF.look.weapon in WEAPONS, `Player: unknown weapon "${PLAYER_DEF.look.weapon}".`);
   need(typeof ARENA.fullTracking === 'boolean' && typeof BOSS_BATTLE_ARENA.fullTracking === 'boolean', 'Arena: fullTracking must be true or false.');
   // Levels
-  // (pass 311) Corvel's fights by spot (js/levels/corvel-foes.js): known foes, none a boss, 1 to 3 each, offsets in metres,
-  // fights of 3 at most two (Aleix: "maximum a single or two 3 enemy encounters").
+  // (pass 311) Corvel's fights by spot (js/levels/corvel-foes.js): known foes, none a boss, offsets in metres. (pass 426,
+  // freeflow) crowds: the old cap of 3 a fight went with the door Brute (VISION: crowds to flow through, no fixed limits).
   if (typeof CORVEL_FOES !== 'undefined') {
-    let threes = 0;
     for (const [spot, f] of Object.entries(CORVEL_FOES)) {
       const where = `CORVEL_FOES "${spot}"`;
       const foes = f && Array.isArray(f.foes) ? f.foes : [];
-      need(f && typeof f.why === 'string' && foes.length >= 1 && foes.length <= 3, `${where}: why (text) and 1 to 3 foes.`);
+      need(f && typeof f.why === 'string' && foes.length >= 1, `${where}: why (text) and a foe or more.`);
       for (const m of foes) need(m && ENEMY_BY_ID[m.enemy] && !isBossDef(ENEMY_BY_ID[m.enemy]) && (!('at' in m) || Array.isArray(m.at) && m.at.length === 2 && m.at.every(num)) && (!('yaw' in m) || num(m.yaw))
-        && (!('hidden' in m) || typeof m.hidden === 'boolean') && (!('behavior' in m) || typeof m.behavior === 'string'),
-        `${where}: each foe a known enemy that is no boss, at [dx, dz] m, yaw (rad), hidden (true/false) and behavior (text) if given.`);
+        && (!('hidden' in m) || typeof m.hidden === 'boolean') && (!('behavior' in m) || typeof m.behavior === 'string')
+        && (!('variant' in m) || typeof m.variant === 'string' && (!visual || !!(MODEL_DEFS[ENEMY_BY_ID[m.enemy].model] || {}).looks && m.variant in MODEL_DEFS[ENEMY_BY_ID[m.enemy].model].looks)),
+        `${where}: each foe a known enemy that is no boss, at [dx, dz] m, yaw (rad), hidden (true/false), behavior (text) and variant (one of its model's looks) if given.`);
       need(!f || !('might' in f) || f.might && Object.entries(f.might).every(([k, v]) => ['pace', 'health', 'damage', 'rest'].includes(k) && num(v) && v > 0), `${where}: might is { pace, health, damage, rest }, each a positive number.`);
       need(!f || !('intro' in f) || f.intro && typeof f.intro.line === 'string', `${where}: intro is { line }.`);
-      if (foes.length === 3) threes++;
     }
-    need(threes <= 2, `CORVEL_FOES: at most two fights of 3 (${threes}).`);
   }
   const levelIds = new Set();
   // (pass 162) `ruins: true`: the arena's walls and columns drawn from the Blender stones (js/baked/arena-ruins.js)

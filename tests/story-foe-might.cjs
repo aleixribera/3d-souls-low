@@ -26,13 +26,13 @@ for (const lv of ['corvel']) {   // (Gull Rock, level 0, has no foes since pass 
     near(e.pace, base.pace * (m.pace ?? 1) * (s.pace ?? 1), tag + ' pace');
     near(e.rest, base.rest * (m.rest ?? 1) * (s.rest ?? 1), tag + ' rest');
     near(e.damageMul, base.damage * (m.damage ?? 1) * (s.damage ?? 1), tag + ' damage');
-    near(e.health, Math.max((m.health ?? 1) * (s.health ?? 1), boss ? 0 : F.minHp / e.baseDef.hp), tag + ' health');
+    near(e.health, Math.max((m.health ?? 1) * (s.health ?? 1), boss || e.baseDef.crowdFoe ? 0 : F.minHp / e.baseDef.hp), tag + ' health');   // (pass 426) a crowd foe keeps its own small bar
     // (pass 272, Aleix's note 3) no foe dies to fewer than 4 light hits: three lights in a row (the string's heaviest
     // three) leave it standing, and three lights don't stagger it either
     if (!boss) {
       const L3 = [...lights].sort((a, b) => b - a).slice(0, 3).reduce((a, b) => a + b, 0), P3 = [...poises].sort((a, b) => b - a).slice(0, 3).reduce((a, b) => a + b, 0);
       assert.ok(e.def.hp > L3, `${tag}: ${e.def.hp} health dies to three lights (${L3})`);
-      assert.ok(e.def.poise > P3, `${tag}: ${e.def.poise} poise staggers at three lights (${P3})`);
+      if (!e.baseDef.crowdFoe) assert.ok(e.def.poise > P3, `${tag}: ${e.def.poise} poise staggers at three lights (${P3})`);   // (pass 426, freeflow) the crowd flinches: the combo is built on it
     }
     near(e.blowCap, CONFIG.storyRun.blowCap * G('PLAYER_DEF').stats.maxHp, tag + ' blow cap');
     assert.equal(e.fireless, m.fires === false, tag + ' fires');

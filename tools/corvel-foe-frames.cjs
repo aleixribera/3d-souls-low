@@ -14,9 +14,9 @@ const { createServer } = require('../server/index.cjs');
 
 const dir = path.resolve(process.argv[2] || 'docs/story/foes');
 const SUBJECTS = [
-  ['harpooner', ['harpJab', 'harpCharge', 'harpReel', 'harpHaftBack']],
-  ['doorBrute', ['bruteBash', 'bruteCharge', 'bruteSlam', 'bruteWheel', 'bruteTurn']],
-  ['firstMate', ['mateChop', 'mateCuts', 'mateWheel', 'mateBoard', 'mateGrab', 'mateHaftBack']],
+  ['harpooner', ['harpJab', 'harpCharge', 'harpReel', 'harpLine']],   // (pass 426) the door Brute out of Corvel, the Hauler in
+  ['cvHauler', ['haulSwing', 'haulBarge', 'haulSweep', 'haulDrop']],
+  ['firstMate', ['mateChop', 'mateCuts', 'mateWheel', 'mateBoard', 'mateGrab']],
 ];
 // The market: the foes' centre, where the player stands facing them, and his heading. (pass 330) Read from the level's own
 // market spot once it loads (the new Corvel, v7.304, moved it: the old fixed [80, 13] stood the camera in a wall).
@@ -73,7 +73,7 @@ let AT = [80, 13], FROM = [80, 5], YAW = 0;
       return z.actors.map(e => e.def.id);
     }, [ids, AT, FROM, YAW]);
     // (pass 314) the three side by side at the game camera as they come on: the Harpooner, the Brute, Odo (foe-lineup.jpg)
-    log.push(`lineup: staged ${await stage(['harpooner', 'doorBrute', 'firstMate'])}`);
+    log.push(`lineup: staged ${await stage(['harpooner', 'cvHauler', 'firstMate'])}`);
     await page.evaluate(([FROM, YAW]) => {   // held in a row 5 m ahead of the player, clear of the market's cart, facing him, on guard; the camera on the Brute
       const p = Game.player, row = Game.enemies.filter(e => e.alive() && e.zone === 'cv-market');
       Game.setLock(row[1]);
@@ -87,7 +87,7 @@ let AT = [80, 13], FROM = [80, 5], YAW = 0;
     await page.evaluate(() => clearInterval(window.__row));
     // (pass 334) each foe alone at the game camera, on guard 4.5 m ahead of the player, facing him (foe-<id>-stand.jpg):
     // the frame a judge reads the figure from, nothing between it and the camera
-    for (const id of ['harpooner', 'doorBrute', 'firstMate']) {
+    for (const id of ['harpooner', 'cvHauler', 'firstMate']) {
       await stage([id]);
       await page.evaluate(([FROM, YAW]) => {
         const p = Game.player, e = Game.enemies.find(q => q.alive() && q.zone === 'cv-market'); Game.setLock(e);
@@ -141,7 +141,7 @@ let AT = [80, 13], FROM = [80, 5], YAW = 0;
         await page.setViewportSize({ width: 1280, height: 720 }); await page.waitForTimeout(400);
       }
     }
-    for (const [name, ids] of only ? [] : [['two', ['harpooner', 'doorBrute']], ['three', ['doorBrute', 'harpooner', 'harpooner']]]) {
+    for (const [name, ids] of only ? [] : [['two', ['harpooner', 'cvHauler']], ['three', ['cvHauler', 'harpooner', 'harpooner']]]) {
       log.push(`${name}: staged ${await stage(ids)}`);
       await page.evaluate(() => { window.__bot = true; window.__most = 0; window.__watch = setInterval(() => {
         const n = Game.enemies.filter(e => e.alive() && (e.state === 'windup' || e.state === 'active')).length; window.__most = Math.max(window.__most, n); }, 16); });

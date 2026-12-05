@@ -3,10 +3,9 @@
 // Corvel's foes for freeflow (pass 413; docs/story/corvel-foes-freeflow.md; docs/combat-freeflow.md "Corvel's foes,
 // reworked", Aleix 2026-12-05: "Make sure the enemies in Corvel get reworked too, especially the door shield, I hate that
 // enemy"). Two new kinds, each its own Blender figure (tools/blender/cv_*.py on tools/blender/hookrock_kit.py, packed in
-// js/baked/corvel-kinds.js). Not yet placed in Corvel's fights (js/levels/corvel-foes.js): the retune pass places them
-// once freeflow's core lands.
+// js/baked/corvel-kinds.js). Placed in Corvel's fights (js/levels/corvel-foes.js) by pass 426.
 //   Dock Thug       the island's crowd foe: one of Brann's dock hands turned looter, met five and ten at a time. Stocky,
-//                   a head under the Harpooner, a striped jersey and a belaying pin. Down in four or five strikes; a small hit; waits his turn.
+//                   a head under the Harpooner, a striped jersey and a belaying pin. Down in four strikes; a small hit; waits his turn.
 //                   Pin Swing and Pin Jab (blue: counter), Tackle (red: dodge it, or vault him as he comes).
 //   Anchor Hauler   the door Brute's replacement: a giant swinging a ship's anchor, no shield, his front open. Crowd blows
 //                   don't stagger him; the stun does at once, a counter puts him down, a vault to his back leaves him
@@ -85,22 +84,24 @@
 
   // ---- the foes ---------------------------------------------------------------------------------------------------
   const glint = (...hits) => hits.map(i => ({ event: 'glint', parry: true, ...(i ? { hit: i } : {}) }));
-  const THUG = { id: 'cvThug', model: 'cvThug', name: 'Dock Thug', noRepeat: 1,
+  // (pass 426) `crowdFoe`: the Story's floor on a foe's bar and poise (CONFIG.storyRun.foes minHp, minPoise) skips him
+  const THUG = { id: 'cvThug', model: 'cvThug', name: 'Dock Thug', noRepeat: 1, crowdFoe: true,
     description: 'One of Brann\'s dock hands turned looter. Quick to beat; counter his swing, dodge his tackle.',
     scale: 1.4, bulk: 1.05, radius: 0.52, bodyRadius: 0.74, front: 0.3, lean: 0.35, color: 0xd8402a, weapon: 'club', idle: 'twitch',
-    hp: 45, poise: 18, speed: 3.6, turnRate: 5, trackRate: 3, approach: 0.4, kite: 0, cooldown: [1.4, 2.6],
+    hp: 120, poise: 18, speed: 3.6,   // (pass 426) 45 to 120: the player's strikes do 42-56, so four of them (Aleix's note 3), not one
+    turnRate: 5, trackRate: 3, approach: 0.4, kite: 0, cooldown: [1.4, 2.6],
     flinchTime: 0.3, staggerTime: 1.2, parriedTime: 1.5,
     // a pack: thugs fighting together spread round you instead of queueing on one side
     moves: { approach: { style: 'walk' }, pack: { weight: 0.4 } },
     attacks: [
       { id: 'thugSwing', signal: 'blue', name: 'Pin Swing', anim: 'sweep', pose: 'hollowSwing', tracking: { rate: 3, commit: 0.7 }, markers: glint(0),
-        hits: [{ startup: 0.6, active: 0.12, follow: 0.16 }], recovery: 0.7, damage: 7, poise: 15, knock: 3, lunge: 1.4, range: 1.8, box: { w: 1.6, h: 1.0, d: 1.5, fwd: 1.0, y: 1.0 } },
+        hits: [{ startup: 0.6, active: 0.12, follow: 0.16 }], recovery: 0.7, damage: 6, poise: 15, knock: 3, lunge: 1.4, range: 1.8, box: { w: 1.6, h: 1.0, d: 1.5, fwd: 1.0, y: 1.0 } },
       { id: 'thugJab', signal: 'blue', name: 'Pin Jab', anim: 'stab', pose: 'enemyStab', tracking: { rate: 3.2, commit: 0.7 }, markers: glint(0), chance: 0.8,
-        hits: [{ startup: 0.5, active: 0.1, follow: 0.12 }], recovery: 0.6, damage: 6, poise: 12, knock: 2, lunge: 1.6, range: 1.8, box: { w: 0.9, h: 1.0, d: 1.6, fwd: 1.0, y: 1.0 } },
+        hits: [{ startup: 0.5, active: 0.1, follow: 0.12 }], recovery: 0.6, damage: 5, poise: 12, knock: 2, lunge: 1.6, range: 1.8, box: { w: 0.9, h: 1.0, d: 1.6, fwd: 1.0, y: 1.0 } },
       // red: he runs at you shoulder first from a few metres; dodge it, or vault him as he comes
       { id: 'thugTackle', signal: 'red', name: 'Tackle', anim: 'bash', pose: 'doorCharge', noParry: true, rollOnly: true, tracking: { rate: 2.4, commit: 0.5 }, minRange: 3, chance: 0.45,
         dash: { speed: 8, from: 0.4 }, hits: [{ startup: 0.75, active: 0.16, follow: 0.2 }], recovery: 0.9,
-        damage: 9, poise: 30, knock: 8, lunge: 2.5, range: 7, box: { w: 1.2, h: 1.6, d: 1.4, fwd: 0.9, y: 0.9 } },
+        damage: 7, poise: 30, knock: 8, lunge: 2.5, range: 7, box: { w: 1.2, h: 1.6, d: 1.4, fwd: 0.9, y: 0.9 } },
     ] };
   const HAULER = { id: 'cvHauler', model: 'cvHauler', name: 'Anchor Hauler', noRepeat: 1,
     description: 'A giant of Brann\'s crew with a ship\'s anchor. Jump the sweep, dodge the drop and strike while he hauls it free.',
@@ -108,7 +109,7 @@
     // stagger him (poise, flinchTime 0), a counter does (parriedTime)
     scale: 1.6, bulk: 1.5, radius: 0.64, bodyRadius: 0.95, front: 0.35, lean: 0.4, reel: 0.8, color: 0xe8782a, weapon: 'club', idle: 'still',
     hp: 240, poise: 200, speed: 2.3, turnRate: 1.8, trackRate: 1.2, approach: 0.4, kite: 0, cooldown: [1.3, 2.0],
-    flinchTime: 0, staggerTime: 1.6, parriedTime: 2.6,
+    flinchTime: 0, staggerTime: 1.6, parriedTime: 2.6, stun: { time: 1.6 },   // (pass 426) the stun staggers him at once
     moves: { approach: { style: 'stalk', speed: 0.8, burst: 1.4 } },
     attacks: [
       { id: 'haulSwing', signal: 'blue', name: 'Anchor Swing', anim: 'sweep', pose: 'anchorSwing', tracking: { rate: 2.2, commit: 0.65 }, markers: glint(0),

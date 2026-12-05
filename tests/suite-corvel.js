@@ -40,8 +40,10 @@
     expect.ok(storyCutscene.active && storyCutscene.id === 'cv-opening', 'the opening plays');
     expect.ok(Game.level.atmosphere.background === 0xe0a07a && Game.level.bonfires.length === 0, 'a sunset sky, no bonfires');
     const ids = Game.enemies.map(e => e.def.id), kinds = [...new Set(ids)].sort();
-    expect.ok(kinds.join() === ['doorBrute', 'firstMate', 'harpooner', 'pillagerCaptain', 'powderMonkey'].sort().join() && ids.filter(i => i === 'pillagerCaptain').length === 1,
-      `three foe types (pass 386: the Powder Monkey), the elite and Brann (${kinds.join(', ')})`);
+    // (pass 426, freeflow) the door Brute went; the Dock Thugs (the crowd) and the Anchor Hauler came
+    expect.ok(kinds.join() === ['cvHauler', 'cvThug', 'firstMate', 'harpooner', 'pillagerCaptain', 'powderMonkey'].sort().join() && ids.filter(i => i === 'pillagerCaptain').length === 1,
+      `the crowd, three specials, the elite and Brann (${kinds.join(', ')})`);
+    expect.ok(L().gated.filter(g => g.id !== 'cv-brann').every(g => g.enemies.length > g.enemies.filter(m => m.enemy !== 'cvThug').length), 'every fight a crowd: thugs round the specials');
     expect.ok(L().gated.every(g => typeof g.why === 'string'), 'every fight placed for a reason');
     sim.until(() => !storyCutscene.active, 10);
     expect.ok(Math.hypot(Game.player.x - L().start.x, Game.player.z - L().start.z) < 3, 'control back on the beach where you land');
@@ -85,6 +87,7 @@
     // Past it, through the elite and into the cliff road's fight, then a death.
     win('cv-elite');
     const cliff = zone('cv-cliff'); sim.place(cliff.actors[0].home.x, cliff.actors[0].home.z + 6, cliff.actors[0].home.y); sim.step(30);
+    sim.until(() => !storyCutscene.active, 10);   // (pass 426) the cliff's fight has its own scene now
     cliff.actors[0].hp = 0; cliff.actors[0].die(); sim.step(10);
     die();
     const p = Game.player, cp = lantern('cv-square').spawn;
@@ -136,7 +139,7 @@
     const fort = zone('cv-fort'), P = Game.player, at = (x, z) => sim.place(x, z, world.floorY(x, z, 20));
     const keep = s => sim.until(() => { P.hp = P.maxHp; return false; }, s);   // he stands there, unhurt
     at(189, 14); sim.step(2); sim.until(() => !storyCutscene.active, 10); keep(1);
-    expect.ok(fort.actors.length === 3 && fort.actors.every(a => a.fightingPlayer()), `the fort wakes as you step in (${fort.actors.map(a => a.state)})`);
+    expect.ok(fort.actors.length === L().gated.find(g => g.id === 'cv-fort').enemies.length && fort.actors.every(a => a.fightingPlayer()), `the fort wakes as you step in (${fort.actors.map(a => a.state)})`);   // (pass 426) its whole crowd
     at(189, 27); keep(4);   // 7 m back out of its gate, onto the cliff road
     expect.ok(fort.actors.every(a => a.fightingPlayer()), `backed out of its gate, its foes stay on you (${fort.actors.map(a => a.state)})`);
     at(189, 50); keep(4);   // 30 m out: gone
@@ -210,7 +213,7 @@
     });
     return box.isEmpty() ? 0 : box.max.y - e.rig.root.position.y;
   };
-  const L1 = ['harpooner', 'doorBrute', 'firstMate'], others = A.ENEMY_DEFS.map(d => d.id).filter(id => !L1.includes(id));
+  const L1 = ['harpooner', 'cvHauler', 'cvThug', 'powderMonkey', 'firstMate'], others = A.ENEMY_DEFS.map(d => d.id).filter(id => !L1.includes(id));
   const groups = [L1];
   for (let i = 0; i < others.length; i += 12) groups.push(others.slice(i, i + 12));
   groups.forEach((ids, g) => test(`Corvel: foes' bars and tells stand over their drawn heads (${g ? `others ${g}` : 'level 1'})`, () => {

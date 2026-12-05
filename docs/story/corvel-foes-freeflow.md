@@ -106,10 +106,26 @@ Crowd fights of 5-10 (VISION): a few specials, more thugs round them. 9 fights, 
 | fort | a Hauler, a Harpooner, the Powder Monkey, 6 thugs | 9 |
 | dock | a Harpooner, a Hauler, the Powder Monkey, 7 thugs | 10 |
 
+## As built (pass 426)
+
+Placed in `js/levels/corvel-foes.js`, the door Brute out of Corvel. What play moved from the plan above:
+- **The Thug's bar:** 120, not 45. The player's strikes do 42-56, so 45 died to one; 120 (x1.25 in Story) is four
+  strikes, as the plan meant and as Aleix's note 3 holds (`tests/story-foe-might.cjs`). His hits 5-7 (x1.3 in Story).
+  `crowdFoe: true` skips the Story's floor on a foe's bar and poise (`js/game-level.js` levelMight), so he flinches.
+- **Each kind's stun** is its def's `stun` (`Enemy.stunned`): the Hauler `{ time }`, Odo `{ after: 0.67 }` (above two
+  thirds of his bar the stun only stops his cut), the Powder Monkey `{ burst }` (his crew within range reel too).
+- **Powder Keg -> Powder Trail:** a line of ground fire toward you (the island's own fire, no new prop). Red: dodge out.
+- **The Harpooner** 260 to 200 health, his charge 26 to 20: in a crowd a third of a bar was too much. **Odo** 820 to 700.
+- **Counts** as the table, but the market 6 and the dock 9: one foe more hid a special from the way in
+  (`tests/corvel-placement.cjs`: a thug never stands before a special; thugs may stand behind thugs).
+- **The climb** (`LEVEL=corvel ONLY=corvel FOES=1 node tools/story-curve.cjs 24`, the default bot, which neither stuns
+  nor zips): falls 0% on the beach and quay, rising to the fort and dock (about a sixth to a third), the Captain about a
+  half; each fight's toll under his.
+
 ## Where things are
 
-- Data: `js/data/corvel-kinds.js` (the Dock Thug and the Anchor Hauler; blue is the parry glint and red `noParry` until
-  freeflow's signal fields land). Not placed in `js/levels/corvel-foes.js` yet.
+- Data: `js/data/corvel-kinds.js` (the Dock Thug and the Anchor Hauler), `js/data/corvel-officers.js` (the Harpooner,
+  Odo, the Powder Monkey, reworked), placed in `js/levels/corvel-foes.js`; checks `tests/foe-mechanics.cjs`.
 - Models: `tools/blender/cv_thug.py`, `tools/blender/cv_hauler.py` (on `hookrock_kit.py`), packed into
   `js/baked/corvel-kinds.js` (`node tools/pack-baked.cjs corvel-kinds`); checks `node tests/corvel-kinds.cjs`.
 - Frames: `node tools/corvel-kinds-frames.cjs` (the line-up and a crowd in Corvel's market,
