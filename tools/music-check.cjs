@@ -1,5 +1,5 @@
-// The music in the running game (js/music.js), headless: the title's track in the menus, Gull Rock's on the island,
-// the boss track once a boss wakes close by, and real sound coming out of the mix (an analyser on it, so a silent
+// The music in the running game (js/music.js), headless: the title's track in the menus, Gull Rock's, Corvel's, and
+// the boss track once Corvel's boss wakes close by, and real sound coming out of the mix (an analyser on it, so a silent
 // <audio>, a CORS-blocked one, fails). Screenshots of Options' Sound page at desktop and phone width.
 //   node tools/browser-lock.cjs run music -- node tools/music-check.cjs [--out .scratch/music-check]
 const path = require('path'), fs = require('fs');
@@ -54,15 +54,21 @@ const out = path.resolve(arg('--out', '.scratch/music-check')); fs.mkdirSync(out
         const looped = await page.waitForFunction(() => music.slots().filter(x => x.track === 'island' && x.playing).some(x => x.target === 1 && x.el.currentTime < 4), null, { timeout: 8000 }).then(() => true, () => false);
         check(looped, 'the island track loops: its end crossfades into its start');
 
-        const boss = await page.evaluate(() => {   // walk the player up to the island's boss and wake it
-          const p = Game.player, named = Game.level.story && Game.level.story.boss, e = Game.enemies.find(x => x.alive() && (x.isBoss() || x.baseDef.id === named));
+        // Corvel: its own track, then its boss (the Pillager Captain) woken beside the player.
+        await page.evaluate(() => Game.startLevel('corvel-isle'));
+        await page.waitForFunction(() => Game.mode === 'play' && Game.level.id === 'corvel-isle', null, { timeout: 60000 });
+        check(await waitCue('raid'), 'Corvel: "raid" plays');
+        report.raid = { state: await state(), rms: await listen() };
+        const boss = await page.evaluate(() => {   // put the player beside the island's boss and wake it
+          const p = Game.player, named = Game.level.story && Game.level.story.boss;
+          let e = Game.enemies.find(x => x.alive() && (x.isBoss() || x.baseDef.id === named));
           if (!e) return 'none of ' + Game.enemies.map(x => `${x.def.id}${x.isBoss() ? '*' : ''}`).join(',');
           p.x = e.x + 6; p.z = e.z; e.wake(p); return e.def.name || e.def.id;
         });
-        check(!!boss, `Gull Rock has a boss (${boss})`);
+        check(!/^none/.test(boss), `Corvel has its boss (${boss})`);
         check(await waitCue('boss', 20000), 'next to the awake boss: "boss" plays');
         report.boss = { state: await state(), rms: await listen() };
-        await page.screenshot({ path: path.join(out, 'gull-rock-boss-desktop.jpg'), quality: 80 });
+        await page.screenshot({ path: path.join(out, 'corvel-boss-desktop.jpg'), quality: 80 });
 
         await page.evaluate(() => Game.showMenu('main'));
         check(await waitCue(MUSIC_CUES.title), 'back in the menus: the title again');
