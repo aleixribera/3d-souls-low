@@ -14,7 +14,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 410 (Freeflow inputs, 1 of 1): met. Keys, mouse, pad on named actions (`js/data/actions.js`); `tests/input-schemes-browser.cjs`.
 - 409 (Freeflow heal): met. No flasks, rally, lanterns (`tests/rally.cjs`).
 - 399 (Music): S5 island, boss tracks met.
-- 415+423 (S5 Hushfall): door from Hook Rock, fresh-play to the Warden; 423 places 1 of 2: far sea, rope bridges, bell frames; camwalk 0; reader FAIL, flat tops (BACKLOG).
+- 415+423+427 (S5 Hushfall): to the Warden; places cut (427): basalt tops, column cliffs, red huts; reader FAIL, no sea drop (BACKLOG).
 - 378 (Combat, note 11, 2 of 2): guard out front, overhead lifted, run arm swings; judges 6/6/6, stance and thrust cut (BACKLOG).
 - S5 block-outs, #dev (`docs/story/<island>-progress.md`): 370 Hook Rock met (383 foes; 387 riot met); Hushfall 371-391 bells met;
   369 Mosshorn met; chase 389+394+396 met (`chase-legs.txt`).
