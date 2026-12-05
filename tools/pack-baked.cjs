@@ -68,6 +68,7 @@ const FILES = {
   'fountain': { sources: ['fountain'] },
   'town-bits': { sources: ['town_bits'] },
   'castle-bits': { sources: ['castle_bits'] },
+  'straw-dummy': { sources: ['straw_dummy'] },   // the Gull Rock yard's straw dummies (pass 315, js/levels/gull-rock.js)
 };
 
 function readGlb(file) {

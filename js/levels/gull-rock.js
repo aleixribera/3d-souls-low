@@ -11,7 +11,9 @@
 // Loaded after js/levels/corvel.js (it adds itself to STORY_LEVELS) and before js/data/levels.js.
 // The yard's straw dummies (x east, z north): a sparring dummy's slow, told blow (js/data/enemies.js), swung only when a
 // step says (`restTime` keeps it still otherwise), its guard cracked by counters (`crackable`) for the Finishing Blow.
-const STRAW_DUMMY = { ...SPARRING_DUMMY, id: 'strawDummy', name: 'Straw Dummy', hp: 400, restTime: 9999, crackable: true,
+// Its figure (pass 315): MODEL_DEFS.strawDummy (js/data/models-enemies.js), a post, a bound straw body, a sack head and a
+// wooden practice arm, the arm what swings; the hit box is the sparring dummy's.
+const STRAW_DUMMY = { ...SPARRING_DUMMY, id: 'strawDummy', name: 'Straw Dummy', model: 'strawDummy', hp: 400, restTime: 9999, crackable: true,
   color: 0x8a6438, visual: { skin: 0xc8a466, roughness: 0.95 } };
 TRAINING_DEFS.push(STRAW_DUMMY); ENEMY_BY_ID[STRAW_DUMMY.id] = STRAW_DUMMY;
 

@@ -952,3 +952,39 @@ MODEL_DEFS.puppetKnight = {
     { bone: 'loinF', gain: 0.1, k: 70, damp: 6, flutter: 0.02 }, { bone: 'loinB', gain: 0.1, k: 70, damp: 6, flutter: 0.02 },
   ] },
 };
+
+// ---- The Gull Rock yard's straw dummy (pass 315; js/levels/gull-rock.js, the tutorial) ----------------------------------
+// Built in Blender (tools/blender/straw_dummy.py, packed into js/baked/straw-dummy.js): a rough post in the sand, wedged
+// with stakes and stones, a fat sheaf of straw bound with rope on it, a burlap sack for a head with a charcoal face, and
+// on the right shoulder a wooden practice arm, its end padded in red cloth: the arm is what the `overhead` swing turns
+// over the top and down, so the blow to read is the red end. The stakes and stones hang from `stand`, a bone on the
+// root, and stay put while the post rocks on its foot with the blow. Flat fills in the crew's look C.
+MODEL_DEFS.strawDummy = {
+  faction: 'training', budget: 'enemy', fit: 1.0,
+  proportions: { shoulderX: 0.36, torsoW: 0.25, torsoD: 0.2, armR: 0.05, legR: 0.06, headR: 0.16, handR: 0.05, footLen: 0.2 },
+  posture: {},
+  materials: {
+    straw: { tex: 'abbeyLinen', tint: 0xf6dc90, decay: 0 },   // paler than the yard's deep yellow sand, still straw
+    chaff: { tex: 'abbeyLinen', tint: 0xc8923a, decay: 0, double: true },
+    rope: { tex: 'crackedLeather', tint: 0x6a3e1c, decay: 0.1 },
+    wood: { tex: 'paviseWood', tint: 0xa8784a, decay: 0.15 },   // weathered, lighter than the ink: one post, not a figure's dark legs
+    sack: { tex: 'abbeyLinen', tint: 0xd8c8a8, decay: 0.1 },
+    dark: { tex: 'ashSoot', tint: 0x1a120e, decay: 0 },
+    pad: { tex: 'abbeyLinen', tint: 0xc8321e, decay: 0 },
+    stone: { tex: 'gargoyleStone', tint: 0xb0aca2, decay: 0.2 },
+  },
+  body: { torso: null, pelvis: null, arms: null, legs: null, head: null, neck: null, hands: null, feet: null },
+  bones: { stand: { parent: null, at: [0, 0, 0] } },
+  parts: Object.entries({
+    stand: ['wood', 'stone'], spin: ['wood'],
+    chest: ['straw', 'straw.1', 'chaff', 'chaff.1', 'chaff.2', 'rope', 'rope.1', 'wood'], neck: ['rope'], head: ['sack', 'dark'],
+    armR: ['wood', 'pad', 'rope'],
+  }).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `straw:${bone}__${s}`, bone, slot: s.split('.')[0], tile: 0.42 }))),
+  weapon: null, eyes: null,   // no edgeTell: the wind-up's halo on the rig's wrist (its `weapon` bone) sits in the red pad
+  // A post does not breathe or walk; the body barely bends on the post (a quarter of a swordsman's lean), the hit shakes it.
+  anim: {
+    attackMul: 0.25,
+    idle: { breathRate: 1, breath: 0, headDrift: 0, sway: 0, twitch: 0 }, walk: { twist: 0, roll: 0, headNod: 0, elbow: 0, drag: 0 },
+    flinch: { head: 0.6, chest: 0.4, arms: 0.3 }, death: { buckle: 0.3, slump: 0.3 },
+  },
+};

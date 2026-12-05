@@ -1608,6 +1608,12 @@ const KIT = (() => {
       if ('weapon' in o && !(o.weapon === true && o.bone === 'weapon')) bad(`part "${o.mesh || o.use}": weapon must be true, on the weapon bone.`);
     }
     const known = b => ['spin', 'chest', 'neck', 'head', 'armL', 'armR', 'elbowL', 'elbowR', 'legL', 'legR', 'kneeL', 'kneeR', 'weapon'].includes(b) || !!(M.bones && b in M.bones);
+    // (pass 315) a model's own bone hangs from a bone named before it, or from the root (`parent: null`: it never moves)
+    { const seen = ['tip', 'spin', 'chest', 'neck', 'head', 'armL', 'armR', 'elbowL', 'elbowR', 'legL', 'legR', 'kneeL', 'kneeR', 'weapon'];
+      for (const [n, b] of Object.entries(M.bones || {})) {
+        if (!(b && (b.parent === null || seen.includes(b.parent)) && Array.isArray(b.at) && b.at.length === 3 && b.at.every(Number.isFinite))) bad(`bone "${n}" needs a parent (a bone before it, or null for the root) and at: [x, y, z].`);
+        seen.push(n);
+      } }
     if ('breathFrom' in M && !known(M.breathFrom)) bad(`breathFrom names unknown bone "${M.breathFrom}".`);
     for (const H of M.halos || []) if (!(known(H.bone) && Array.isArray(H.at) && H.at.length === 3 && Number.isInteger(H.color) && H.size > 0 && H.opacity > 0 && H.opacity <= 1))
       bad('a halo needs a bone, at [x, y, z], a color, a size above 0 and an opacity in (0, 1].');

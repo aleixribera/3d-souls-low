@@ -7,7 +7,8 @@
 //            Then the boat's scene, the helm, the chart, Set sail, and Corvel. Frames: the yard, and a card per step.
 //   phone    (844x390, touch): the yard and two cards, their keys the touch buttons' own icons, those buttons ringed.
 // Frames go to docs/scorecard/now/gull-rock-*.jpg. Exit 1 on a failed step or a page error.
-// Usage: node tools/browser-lock.cjs run <pass> -- node tools/gull-rock-play.cjs [desktop] [phone]
+//   swing    (1280x720): the block step, a dummy's practice arm wound up and coming down (gull-rock-swing-*.jpg).
+// Usage: node tools/browser-lock.cjs run <pass> -- node tools/gull-rock-play.cjs [desktop] [phone] [swing]
 require('../tests/low-priority.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -107,9 +108,30 @@ const parts = process.argv.slice(2), want = p => !parts.length || parts.includes
     await ctx.close();
   }
 
+  // (pass 315) the block step: a straw dummy's practice arm at the top of its wind-up, then as it comes down.
+  async function swing() {
+    console.log('Gull Rock, desktop: a dummy swinging in the block step');
+    const { page, ctx, errors, shot } = await open({ width: 1280, height: 720 }, false);
+    const at = async (name, k) => {
+      const ok = await page.evaluate(k => { const { sim } = __arena.tests, C = __arena.tests.course, e = C.nearest();
+        const t = () => e.attack ? e.stateTime / e.attack.hits[e.hitIndex].startup : 0;
+        return sim.until(() => k > 1 ? e.state === ES.ACTIVE && e.stateTime >= e.attack.hits[e.hitIndex].active * 0.6 : e.state === ES.WINDUP && t() >= k, 8) >= 0; }, k);
+      await shot(name); return ok;
+    };
+    // a step to the side of the dummy, so the view from behind the player shows it beside him; the block held
+    await page.evaluate(() => { const { sim } = __arena.tests; course.jump(course.steps().indexOf('block')); sim.step(2); const C = __arena.tests.course, e = C.nearest(); C.approach(e, 2.2);
+      const p = Game.player, a = Math.atan2(e.x - p.x, e.z - p.z) + 0.5; p.x = e.x - Math.sin(a) * 2.2; p.z = e.z - Math.cos(a) * 2.2; p.yaw = Math.atan2(e.x - p.x, e.z - p.z) - 0.35;
+      sim.hold('block'); sim.step(30); });
+    step(await at('swing-windup', 0.9), 'the nearest dummy winds up its arm');
+    step(await at('swing-strike', 2), 'and brings it down');
+    step(!errors.length, `no page errors (${errors.join(' | ')})`);
+    await ctx.close();
+  }
+
   try {
     if (want('desktop')) await desktop();
     if (want('phone')) await phone();
+    if (want('swing')) await swing();
   } finally { await browser.close(); await app.close(); }
   console.log(failed.length ? `gull-rock-play: ${failed.length} failed` : 'gull-rock-play: ok');
   if (failed.length) process.exitCode = 1;
