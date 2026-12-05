@@ -113,7 +113,9 @@ const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
       const r = await page.evaluate(() => window.__rec.yaws);
       const t0 = r[0][0], hold = r.find(y => y[2] <= 0), start = r[0][1];
       const held = r[0][2] > 1 && r.filter(y => y[2] > 0.05).every(y => Math.abs(y[1] - start) < 0.02);
-      const moved = Math.abs(r[r.length - 1][1] - start);
+      // how far the camera left the held yaw once the rest ran out (its furthest, not its last: with the foe in view the
+      // freeflow camera's framing can swing it part way back toward him, as on CI run 47540002653)
+      const moved = Math.max(0, ...r.map(y => Math.abs(y[1] - start)));
       // a glide, never a snap: its fastest turn over any 0.1 s of game time stays within
       // the camera's own glides together (the run's follow and the fight's framing can turn at once); a cut is a jump of
       // the whole angle in one step
@@ -124,8 +126,8 @@ const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
         if (k > 0 && r[i][0] - r[k - 1][0] >= 100) speed = Math.max(speed, Math.abs(r[i][1] - r[k - 1][1]) / ((r[i][0] - r[k - 1][0]) / 1000));
       }
       const cap = await page.evaluate(() => 1.25 * (CONFIG.camera.follow.rate + CONFIG.camera.group.turnRate));
-      check(held && hold && (hold[0] - t0) / 1000 > 1 && moved > 0.05 && speed < cap && jump < 0.2,
-        `${scheme} rests: held ${held} for ${hold ? ((hold[0] - t0) / 1000).toFixed(2) : '?'} s, then turned ${moved.toFixed(2)} rad back behind the run, at most ${speed.toFixed(2)} rad/s (a snap past ${cap.toFixed(1)}; biggest step ${jump.toFixed(3)} rad)`);
+      check(held && hold && (hold[0] - t0) / 1000 > 1 && moved > 0.2 && speed < cap && jump < 0.2,
+        `${scheme} rests: held ${held} for ${hold ? ((hold[0] - t0) / 1000).toFixed(2) : '?'} s, then turned up to ${moved.toFixed(2)} rad toward the automatic camera, at most ${speed.toFixed(2)} rad/s (a snap past ${cap.toFixed(1)}; biggest step ${jump.toFixed(3)} rad)`);
       await idle();
     }
 
