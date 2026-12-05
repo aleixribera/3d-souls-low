@@ -56,18 +56,7 @@ then his second (2026-12-04: "no more levels get built until we fix all of this"
 in `docs/story/aleix-play-2026-12-04.md` (11-13, 15), each with its check, take every Story slot, combat first
 ("fix the combat overall ... the camera, feel, multiple enemies ... Sekiro is a good example"); 15 also takes "most of the streets are too small": wider streets or
 a camera that "must keep showing the player and enemies clearly, even when tight", proved on a video. Shared combat,
-camera and lock-on fixes reach Rush, its balance held (`tools/rush-curve.cjs`). Then the panel's three gaps, each a script
-check run before any judge:
-- **Brann reads big** (4 of 5: "barely bigger than the player"; VISION: "bosses should be big almost always"): at
-  the game camera in his fight his drawn height is at least 1.8x the player's (measured in the scene), his
-  hitboxes and reach scaled with him, `story-curve` back in band. A `Call:` on the size.
-- **The player stands off the ground** (4 of 5: the brown coat sinks into the decks): his coat stays brown
-  (Aleix); a rim, an ink weight or a value step parts him from wood and sand. Check: the mean luma gap between his
-  silhouette and the ground ring round him is at least 25 (of 255) in `corvel-captain`, `several-foes`,
-  `gull-rock-spar`.
-- **One UI style** (5 of 5: the tutorial cards, controls box, results, chart and "Press e to heal" are a second,
-  thin grey-serif style beside the menus' bold ink boxes): every in-play panel takes the menus' style. Check: the
-  design-audit rule book on those screens at desktop and phone, no font family outside the menus' own.
+camera and lock-on fixes reach Rush, its balance held (`tools/rush-curve.cjs`). The panel's three gaps are met (323, 324, 353).
 Then a fresh reader plays the island as a new player and names what is left, fixed the same way. Check:
 - played start to finish with keyboard and touch, console clean, frames; the weapon check on him and every foe; no
   part of a frame blown to white outside effects; no flicker, z-fighting or camera cut (`tools/camera-walk.cjs`);
@@ -90,8 +79,16 @@ if possible"); bot numbers refit; Rush takes each.
 
 **S5. The other 13 islands** (now). Its first pass writes `docs/story/island-recipe.md`: the
 steps, tools, judge prompts and fails that built Corvel, so no island relearns them: how to build, never what
-("bigger, smaller, different shapes ... not just a reskin"). Then two islands at once, tier 2 first (Mosshorn, Hook Rock, Hushfall), each
-built around its boss's reworked model, not the old sheet, its foes each with a combat of their own, through S4's check (no popup). Boss tries for a new player rise from 2-4 early to 3-6 late.
+("bigger, smaller, different shapes ... not just a reskin"). Its first passes also make the tools island-wide (no
+island waits on a tool built for Corvel): camera-walk, glitch-sweep, story-curve and fresh-play read any level from
+its data; foe behaviour becomes data (how a foe moves, closes in, flanks, leaps, hides, swarms), so a new foe is a
+new idea, not hp and attacks on one walk (Aleix, 2026-12-05: "change the formula for the level and enemies wildly,
+experiment, and make a really good level each time"). Then two islands at once, tier 2 first (Mosshorn, Hook Rock,
+Hushfall), each built around its boss's reworked model, not the old sheet. Each island's plan, before building,
+names what it does that no island before it did: a way to move, a foe idea, a place shape, a miniboss trick; a
+fresh reader given every earlier island's frames fails it if it reads as a reskin. Its foes each fight their own
+way; through S4's check; then a push to Aleix's phone to play it (he never gates). Boss tries for a new player
+rise from 2-4 early to 3-6 late.
 
 **S6. Story's abilities:** 2 or 3, permanent, each won from a boss. Check: `story-curve` with and without.
 
