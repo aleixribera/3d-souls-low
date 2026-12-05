@@ -205,3 +205,4 @@ took it (once taken).
 - 2026-12-05, Aleix: "Also, the camera fix can be more than just that, also the distance, zoom, height, angle, cop famous games"
 - 2026-12-05, Aleix: "Also the run mechanic is kind of broken, doesn't feel nice."
 - 2026-12-05, Aleix: "Also, WASD movement feels too wrong, because the camera also moves to where the player is running, make it better."
+- 2026-12-05, Aleix: "NOO, the game is meant to be played with 2 hands on the keyboard" (no mouse: camera and controls must work keyboard-only)
