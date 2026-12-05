@@ -43,19 +43,21 @@
   const bonesOf = {
     spin: ['hide', 'mane', 'moss'], chest: ['hide', 'rib', 'mane', 'moss'], neck: ['hide'],
     head: ['hide', 'mane', 'bone', 'antler', 'maw', 'moss', 'eye', 'dark', 'hatRed', 'hatBlue', 'mark1', 'mark2', 'mark3', 'mark4', 'mark5', 'mark6'],
-    armL: ['hide'], elbowL: ['hide', 'bone'], legL: ['hide'], kneeL: ['hide', 'hoof'],
-    armR: ['hide'], elbowR: ['hide', 'bone'], legR: ['hide'], kneeR: ['hide', 'hoof'],
+    armL: ['shank'], elbowL: ['shank', 'bone'], legL: ['shank', 'mane'], kneeL: ['shank', 'hoof'],
+    armR: ['shank'], elbowR: ['shank', 'bone'], legR: ['shank', 'mane'], kneeR: ['shank', 'hoof'],
   };
   MODEL_DEFS.antleredHunger = {
     faction: 'hunger', budget: 'boss', fit: 1, limbSides: 8, rim: 0.3,
     proportions: { shoulderX: 0.4, torsoW: 0.3, torsoD: 0.22, armR: 0.07, legR: 0.09, headR: 0.13, handR: 0.08, footLen: 0.4 },
     limbs: { armL: { len: 1.35 }, armR: { len: 1.35 } },
-    // its stance on four legs: the barrel pitched forward, the forelegs reaching down before it, the skull carried forward
-    posture: { chest: [0.72, 0, 0], neck: [0.1, 0, 0], head: [-0.62, 0, 0], armL: [-0.6, 0, -0.26], armR: [-0.6, 0, 0.26], elbowL: [-0.42, 0, 0], elbowR: [-0.42, 0, 0] },
+    // (pass 379) its stance on four legs, a stag's: the barrel level from the rump to the withers, the forelegs straight
+    // columns under the shoulders set wide, the neck and skull turned back up so the face looks ahead (hunger.py FOUR)
+    posture: { chest: [1.17, 0, 0], neck: [-0.25, 0, 0], head: [-0.82, 0, 0], armL: [-1.05, 0, -0.1], armR: [-1.05, 0, 0.1], elbowL: [-0.22, 0, 0], elbowR: [-0.22, 0, 0] },
     gait: 'four',   // (pass 257) its walk swings the forelegs about this stance, a trot's diagonal pairs (Rig.walk)
     // (pass 375, Mosshorn's sheet) a rust hide, near-black quills, bone and antler cream, a red maw, yellow eyes, lime moss
-    materials: { hide: { tex: 'crackedLeather', tint: 0x8c5a40, decay: 0.15 }, mane: { tex: 'ashSoot', tint: 0x2a1c18, decay: 0 }, rib: flat(0xe8d8b8), moss: flat(0x6ad03a),
-      bone: { tex: 'abbeyLinen', tint: 0xf4eedc, decay: 0, rim: 0.5 }, antler: { tex: 'abbeyLinen', tint: 0xe8dcc0, decay: 0.05, rim: 0.5 }, maw: flat(0xa8261c),
+    // (pass 379) the legs the hide's leather without its grime streaks (they read as striped tights); the maw a dark throat, not a red ball
+    materials: { hide: { tex: 'crackedLeather', tint: 0x8c5a40, decay: 0.15 }, shank: { tex: 'crackedLeather', tint: 0x8c5a40, decay: 0 }, mane: { tex: 'ashSoot', tint: 0x2a1c18, decay: 0 }, rib: flat(0xe8d8b8), moss: flat(0x6ad03a),
+      bone: { tex: 'abbeyLinen', tint: 0xf4eedc, decay: 0, rim: 0.5 }, antler: { tex: 'abbeyLinen', tint: 0xe8dcc0, decay: 0.05, rim: 0.5 }, maw: flat(0x4a0e0a),
       hoof: { tex: 'ashSoot', tint: 0x2a1a12, decay: 0 }, eye: { glow: 0xffd400 }, dark: { tex: 'ashSoot', tint: 0x1a100c, decay: 0 },
       hatRed: flat(0xd8402a), hatBlue: flat(0x2a62d8),
       mark1: mark, mark2: mark, mark3: mark, mark4: mark, mark5: mark, mark6: mark },
@@ -64,7 +66,7 @@
     bones: {},
     parts: Object.entries(bonesOf).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `hunger:${bone}__${s}`, bone, slot: s.split('.')[0], tile: 0.42 }))),
     // Where a blow shows its wind-up glow (a hit's `tell`): each claw-hoof, the antlers, a hind hoof (bone frames, from hunger.py's stance).
-    tells: { clawR: { bone: 'elbowR', at: [-0.145, -0.98, 0.02], size: 0.55 }, clawL: { bone: 'elbowL', at: [0.145, -0.98, 0.02], size: 0.55 },
+    tells: { clawR: { bone: 'elbowR', at: [-0.03, -0.75, 0.15], size: 0.55 }, clawL: { bone: 'elbowL', at: [0.03, -0.75, 0.15], size: 0.55 },   // (pass 379) the claws of the forelegs sculpted standing
       antlers: { bone: 'head', at: [0, 0.5, 0.2], size: 0.8 }, hind: { bone: 'kneeR', at: [-0.02, -0.39, -0.05], size: 0.5 } },
     tellsGrow: true,   // (pass 133) a heavy's wind-up grows the halo on what strikes; its body is never washed orange (system.md section 4)
     eyes: null,        // its eyes are the skull's own yellow glow (the `eye` slot)
@@ -229,6 +231,29 @@
     follow: sinkOn,
   } };
   ATTACK_POSES.hungerFrenzy = { ease: claw, lag: { elbowR: 0.06, elbowL: 0.06 }, hits: [RAKE_R, RAKE_L, RAKE_R, CHOP] };
+
+  // (pass 379) On four legs. Its stance (the model's posture) pitches the barrel level, so the shoulders stand 0.45 lower
+  // and further forward than the hunch these keys were made on. A key that bends it forward (a blow down to the floor,
+  // the head-down charge, the tucked kick) is lifted back by that much at the chest, the forelegs, neck and skull turned back
+  // to the hunch's rest (neck .35, skull .2), so the claws, skull and antlers land where they did and nothing sinks into the floor. A key that rears it up
+  // (the rake's raised claw, the rear, the roar, the pounce, the chop) is kept, so it now rears up off four legs: the
+  // tell grows out of the stance. Each key object is lifted once, however many moves share it.
+  const LIFT = 0.45, lifted = new Map();
+  const turn = (v, d, dz = 0) => [((v && v[0]) || 0) + d, (v && v[1]) || 0, ((v && v[2]) || 0) + dz];
+  // and the forelegs' own stance turned back to the hunch's (elbows bent .2 more, the legs .16 further in), so a lifted
+  // key is the old key exactly: its claws land where they did (tools/weapon-probe.cjs antlered 0.4)
+  const lift = P => {
+    if (!P || ((P.chest && P.chest[0]) || 0) + (P.lean || 0) <= 0.1) return P;
+    if (!lifted.has(P)) lifted.set(P, { ...P, chest: turn(P.chest, -LIFT), neck: turn(P.neck, 0.35), head: turn(P.head, 0.2), armL: turn(P.armL, LIFT, -0.16), armR: turn(P.armR, LIFT, 0.16),
+      elbowL: turn(P.elbowL, -0.2), elbowR: turn(P.elbowR, -0.2) });
+    return lifted.get(P);
+  };
+  const liftHits = new Map();
+  for (const id of Object.keys(ATTACK_POSES).filter(k => k.startsWith('hunger')))
+    ATTACK_POSES[id].hits = ATTACK_POSES[id].hits.map(h => {
+      if (!liftHits.has(h)) liftHits.set(h, { ...h, windup: lift(h.windup), strike: lift(h.strike), ...(h.follow ? { follow: lift(h.follow) } : {}) });
+      return liftHits.get(h);
+    });
 }
 
 // ---- the boss -----------------------------------------------------------------------------------------------------------
@@ -316,7 +341,7 @@
   const ANTLERED_HUNGER = {
     id: 'antlered', model: 'antleredHunger', name: 'The Antlered Hunger',
     description: 'A starving stag the size of a house, the hats of the crews it ate hung on its antlers. Every move of its own you escape, it learns, and comes again changed: a mushroom lights on its antlers for each one. Break its guard and it forgets them all. Behind it, mind its kick.',
-    scale: 2.3, bulk: 1, radius: 0.95, color: 0x4a3626, weapon: 'none', idle: 'sway', noRepeat: 2,
+    scale: 2.3, bulk: 1, radius: 0.95, color: 0x4a3626, weapon: 'none', idle: 'none', noRepeat: 2,   // (pass 379) 'sway' set the right foreleg to a hanging arm's angle
     visual: { skin: 0x5a4632, roughness: 0.85, rim: 0.5 },
     hp: 2600, poise: 240, speed: 3.1, turnRate: 3.4, trackRate: 1.9, approach: 0.8, kite: 0.02,
     cooldown: [0.9, 1.98], flinchTime: 0, staggerTime: 1.4, parriedTime: 1.8, deathFade: 7,

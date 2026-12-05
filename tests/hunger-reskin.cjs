@@ -19,15 +19,16 @@ vm.runInContext(fs.readFileSync(path.join(root, 'js', 'validate.js'), 'utf8'), V
 const G = vm.runInContext('({ ENEMY_BY_ID, ATTACK_POSES, BOSS_FX, FX_ELEMENTS, validateData })', V);
 assert.deepEqual([...G.validateData({ visual: false })], [], 'the data passes the server\'s validation');
 
-// What plays: the attack without its name (its hits' `impact` stays: it also shakes the camera and sounds a blow).
-const LOOK = new Set(['name']);
+// What plays: the attack without its name (its hits' `impact` stays: it also shakes the camera and sounds a blow), and
+// the boss without its idle style (pass 379: drawn only; 'sway' lifted a foreleg of the four-legged stance).
+const LOOK = new Set(['name', 'idle']);
 const plays = v => JSON.parse(JSON.stringify(v, (k, x) => (LOOK.has(k) ? undefined : x)));
 const C = G.ENEMY_BY_ID.antlered;
 const now = { attacks: Object.fromEntries(C.attacks.map(a => [a.id, plays(a)])),
   boss: plays({ ...C, attacks: undefined, description: undefined, phases: Object.fromEntries(Object.entries(C.phases).map(([k, P]) => [k, { ...P, name: undefined }])) }) };
 const snap = path.join(__dirname, 'data', 'hunger-attacks-before.json');
 if (process.env.SNAPSHOT) { fs.writeFileSync(snap, JSON.stringify(now, null, 1) + '\n'); console.log('wrote', snap); process.exit(0); }
-const before = JSON.parse(fs.readFileSync(snap, 'utf8'));
+const before = plays(JSON.parse(fs.readFileSync(snap, 'utf8')));
 assert.deepEqual(Object.keys(now.attacks).sort(), Object.keys(before.attacks).sort(), 'the same attacks, by the same ids');
 for (const id of Object.keys(before.attacks)) assert.deepEqual(now.attacks[id], before.attacks[id], `${id}: its timings, hitboxes and every number that plays are unchanged`);
 assert.deepEqual(now.boss, before.boss, 'the boss plays as before (health, pace, phases, which attacks each phase uses)');

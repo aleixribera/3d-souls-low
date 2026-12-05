@@ -21,7 +21,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Pass 329 (Story): groups tuned; next `docs/level1-rebuild-progress.md`. Broken: `corvel-foe-figures` (334 Brute tris).
 - S4 left: notes 11-13, 15; judges; popup. UI style met (323).
 - 376 (Bosses): Bell Warden rebuilt, judges 4-5: cut. On `wip/pass-376` (CI red).
-- S4b: Antlered Hunger (288; 375 met to Mosshorn's sheet), Bertil (289, 358), King's Blade (291, BACKLOG). 9 to go.
+- S4b: Antlered Hunger (288; 375 met to the sheet; 379 four legs, moves cut), Bertil (289, 358), King's Blade (291, BACKLOG). 9 to go.
 - Judge won: Agathe, Ringer, Tree, Gemini, Ostrey, Hollis, Oswin, Castellans, Bertil.
 - Speed: P1 2/2 (301); open Gull Rock first frame, card. 377: warm browser met, `wip/pass-377`, merge when CI green.
 - Rush waits on S4, then restarts at R5a; bug fixes only until then.

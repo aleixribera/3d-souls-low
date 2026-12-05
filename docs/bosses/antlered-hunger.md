@@ -32,6 +32,17 @@ yellow eyes, lime moss (the sheet's palette). Same rig, slots and poses: timings
 13972 triangles (`hunger-mesh`). Three judges at the game camera, 2 of 3: READ 2/3, SHEET 2/3, FINISHED 3/3, met. Evidence:
 `docs/bosses/hunger-375/` (Rush and Practice frames, model lab, strips, weapon probe, rush curve, bot fights).
 
+Pass 379 (S4b, pass 2 of the sheet): on four legs. Its posture pitches the barrel level (chest 1.17), the forelegs stand
+as straight columns set wide, re-sculpted standing (`hunger.py` FOUR; the barrel and skull keep pass 288's sculpt, carried
+in from the hunch), the neck and skull turned back up; idle `none` (`sway` lifted a foreleg). Every key pose that bends it
+forward is lifted back to the hunch's exact pose (the block after the key poses), so blows and claws land where they did
+(`tools/weapon-probe.cjs antlered 0.4`: floors within 0.2 m of before); the rears (rake, pound, roar, pounce, chop) now
+rise off four legs. The judge's gaps: the legs the hide's leather without grime streaks (`shank`), the jaw shut to a snarl
+with a dark slit maw, narrow yellow eyes under slanted brows, smaller stiff hats, a quill fringe down each ham. Judges at the
+game camera 0/3 (it still reads as an ape in its attacks: hand-like claws, upright rears); a blind A/B against pass 375
+picked this build on menace, face and hats. The four-legged moveset is `Cut (pass 379)` in BACKLOG. Before and after:
+`docs/bosses/hunger-379/` (`tools/pose-sheet.cjs antleredHunger <out.jpg>`: the whole moveset from one browser).
+
 ## Moveset audit (pass 132): restyle, plus three parries and a name
 
 Against the system's bars (`system.md` section 0), with Aleix's word that some bosses need a rework, not a restyle:

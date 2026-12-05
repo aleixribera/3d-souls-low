@@ -92,4 +92,4 @@ which R5a and R5 replace).
 - Camera, left by 348: Gemini's start (stern house), market low wall, gangway head 2 hidden steps, halftone inner lines (`docs/camera.md`).
 - Found (pass 347): a Brute's door swing still passes through a Harpooner beside him (glitch-sweep `foeInside`, dock, noisy 6-64 a run).
 - Cut (pass 353): Brann scary 4/4/4 (after preferred 3/3). Left: Cleave, Cuts wind-ups one pose; Cleave lands sideways; cuts unseen; ~2x player; Leap lands on camera.
-- Hunger (257; 375, 1 of 3): apelike, lanky head-on; tights; goofy grin; hats bags.
+- Cut (pass 379): Hunger 4-leg moves: 0/3 "ape" (`docs/bosses/hunger-379/`).

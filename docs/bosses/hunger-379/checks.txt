@@ -1,0 +1,12 @@
+Pass 379 checks (the Antlered Hunger on four legs)
+Triangles: 13972 of 14000 (tests/hunger-mesh.cjs); re-skin: 14 attacks play as before (tests/hunger-reskin.cjs, idle ignored: drawn only);
+in-page model tests 8/8 (node tests/solo-browser.cjs "model").
+Rush curve alone (node tools/rush-curve.cjs bosses 20): antlered wins 16/20, win time 54 s (45-90 s band; the data that plays is unchanged).
+Claw floor (node tools/weapon-probe.cjs antlered 0.4), worst depth m, before -> after:
+rake 0 -> -0.07, rakeLearned 0 -> -0.1, hook -0.42 -> -0.6, hookLearned -0.43 -> -0.63, slam -0.91 -> -0.99, slamLearned -1.07 -> -1.04,
+charge -0.71 -> -0.76, chargeLearned -1.07 -> -0.99, hindKick -1.55 -> -1.51, hindKickLearned -1.52 -> -1.52, roar 0 -> 0,
+leap -1.64 -> -1.65, leapLearned -1.65 -> -1.68, frenzy -1.4 -> -1.46 (the probe point runs along the forearm, past the claw).
+Judges at the game camera (MENACE / SHEET / FINISHED / TELLS): 0/3 PASS. Gap all three named: an ape in its attacks
+(hand-like claws, upright rears with arms raised), Frenzy's tell is the Rake's, the Kick's first tell looks like the Charge's.
+Blind A/B against pass 375 (same camera): this build won on menace, face and hats; legs the same.
+Before: before-*.jpg/png (pass 375). After: after-*.jpg.
