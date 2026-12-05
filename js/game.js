@@ -93,6 +93,7 @@ const Game = {
   // Full restart of the current fight or level.
   reset() {
     if (this.kind === 'bossBattle') bossBattle.reset();
+    bells.reset();   // (review, pass 391) a level started again: its bells hang quiet, bound to its new zones
     // Keep the old materials alive only until the replacement rigs are prepared: disposing them first evicts
     // their shared WebGL programs and makes retries compile the same shaders again. Nothing survives this load.
     const retired = this.clearActors(true);
@@ -196,6 +197,7 @@ const Game = {
     // their shared shader programs: disposed first, those programs would be deleted and compiled again (a hitch).
     for (const e of this.enemies) if (!keep.has(e)) { scene.remove(e.rig.root, e.rig.shadow); this.retiredRigs.push(e.rig); }
     this.enemies = [...keep, ...this.makeEnemies()];
+    bells.reset();   // (pass 391) the bells hang quiet again
     for (const z of this.zones) { const kept = z.actors.filter(a => keep.has(a)); z.actors = []; this.spawnZone(z, kept); }
     arenaKit.reset(world);   // the arena kit's shifts start over with the fight (js/arena-kit.js)
   },
@@ -206,7 +208,7 @@ const Game = {
     const fresh = z.members.map(m => [m, this.placementKey({ ...m, ...m.spawn }, z.id + '/')])
       .filter(([, key]) => !this.cleared.has(key) && !kept.some(a => a.key === key))
       .map(([m, key]) => this.onRoad(new Enemy(ENEMY_BY_ID[m.enemy], { ...this.spawnSpec({ ...m, ...m.spawn }, m.behavior || 'gated'), zone: z.id, key, boss: m.boss, drop: m.drop, hidden: m.hidden,
-        hear: m.hear ?? z.hear, still: z.still,
+        hear: m.hear ?? z.hear, still: z.still, toll: m.toll,
         arena: m.arena ? z.trigger : null }), z.might));
     z.actors = [...kept, ...fresh];
     for (const a of z.actors) a.kin = z.actors;   // its zone's fighters: an `alone` boss phase waits for the rest to fall
@@ -290,6 +292,7 @@ const Game = {
     projectiles.update(this, dt);
     burnInFires(this, dt, p);   // the fires left on the floor (a hit's `fire`, js/enemy.js)
     arenaKit.step(this, dt, this.kind === 'level' ? null : p, [p]);   // the arena kit (js/arena-kit.js); a level's own rules burn its player
+    if (this.kind === 'level' && this.level.bells) bells.step(this.level, this.enemies, this.allies(), dt, this.zones);   // (pass 391) a level's `bells`; its toll is a noise, heard below
     if (this.kind === 'level' && this.level.noise) noise.step(this.level, this.enemies, this.allies(), dt);   // (pass 388) a level's `noise` (js/game-level.js)
     if (alerting) this.spreadAlert(unaware);
     for (const e of this.enemies) if (!e.alive() && !e.rewarded) { e.rewarded = true; events.emit('enemyDeath', { enemy: e }); }

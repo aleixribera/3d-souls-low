@@ -37,7 +37,7 @@ const HUSHFALL = (() => {
   // ---- The palette (sheet "Look"): dawn fog, wet basalt that pales with distance, bridge timber, the court's sunlit stone ----
   const basalt = { floor: 0x5c5a60, wall: 0x3a3a42 }, timber = { floor: 0x6e5a46, wall: 0x4e3c2a }, court = { floor: 0x9a9284, wall: 0x6a6258 };
   const ledge = { floor: 0x66626a, wall: 0x42404a };
-  const R_ = 'rail', railHeight = 0.9;
+  const R_ = 'rail', railHeight = 0.9, APRON = 3;
 
   // ---- The pillars, in the order you walk them: centre, radii, turn, noise seed, floor height, bell posts ----
   const PILLARS = [
@@ -71,14 +71,19 @@ const HUSHFALL = (() => {
   ];
 
   const rooms = [], ramps = [], land = [];
+  // ---- The bells (pass 391; sheet "The bells fight on your side, fairly", CONFIG.bells): each hangs in a timber frame (two
+  // posts across it, the beam drawn with the bell, js/bell-view.js) over a block it stands on. A fight names its own pillar's.
+  const BELLS = [], bellOf = {};
+  const hang = (owner, [x, z]) => { const id = `${owner}-${(bellOf[owner] = (bellOf[owner] || 0) + 1)}`; BELLS.push({ id, x, z }); return [[x, z, 0.9, 1.2], [x - 1.6, z, 0.35, 3.4], [x + 1.6, z, 0.35, 3.4]]; };
+  const BELL_SPOT = { 'ledge-1': 'stair-1', 'ledge-3': 'last-gate' };
   const room = (id, outline, y, look, o = {}) => rooms.push({ id, outline, y, open: true, ...look, edges: outline.map(() => R_), railHeight, height: 7, ...o });
   for (const P of PILLARS) {
-    room(P.id, P.outline, P.y, basalt, P.bells.length ? { pillars: P.bells.map(([x, z]) => [x, z, 0.9]) } : {});
+    room(P.id, P.outline, P.y, basalt, P.bells.length ? { pillars: P.bells.flatMap(b => hang(P.id, b)) } : {});
     if (P.id !== 'shore') land.push({ outline: grow(P.outline, 1.2), top: P.y - 0.1, kind: 'rock' });
   }
-  room('ledge-1', LEDGE1, 21, ledge, { pillars: [[48, 306, 0.9]] });
+  room('ledge-1', LEDGE1, 21, ledge, { pillars: hang('stair-1', [48, 306]) });
   room('ledge-2', LEDGE2, 28, ledge);
-  room('ledge-3', LEDGE3, 35, ledge, { pillars: [[102, 376, 0.9]] });
+  room('ledge-3', LEDGE3, 35, ledge, { pillars: hang('last-gate', [102, 376]) });
   room('court', COURT, 42, court, { pillars: [[53, 404, 1], [75, 404, 1], [73, 416, 1], [54, 415, 1]] });
   land.push({ outline: grow(LEDGE1, 1.5), top: 20.9, kind: 'rock' });
   // (camera-walk: a cleft's walls hid the player on its stair 68 steps) each ledge on a column of its own, the stair across the gap
@@ -99,6 +104,12 @@ const HUSHFALL = (() => {
       return { id: pid, rect, turn: r3(turn), ...kind };
     };
     const flat = (pid, t0, t1, y) => rooms.push({ ...piece(pid, t0, t1, timber), y, open: true, height: 7, edges: { n: R_, s: R_, e: 'open', w: 'open' }, railHeight });
+    // (pass 391) a landing at each end, APRON m wider each side, railed all round: a rail stands only where nothing at its
+    // height lies past it, so the span's rails end at the landing and a walk leaving at a slant crosses onto the pillar
+    // (they ran on to the pillar's rim, a V that caught a slanted walk)
+    const apron = (pid, t0, t1, y) => { const p = piece(pid, t0, t1, timber), [cx, cz] = at((t0 + t1) / 2), h = (t1 - t0) / 2, W = w / 2 + APRON;
+      rooms.push({ ...p, rect: [cx - h, cx + h, cz - W, cz + W].map(r3), y, open: true, height: 7, edges: { n: R_, s: R_, e: R_, w: R_ }, railHeight }); };
+    apron(`${id}-landA`, tA - 2.5, tA + 1, A.y); apron(`${id}-landB`, tB - 1, tB + 2.5, By);
     if (A.y === By) flat(id, tA - 2.5, tB + 2.5, A.y);   // 2.5 m into each pillar: its rails stand little on the pillar, its corners still reach it
     else {
       const run = Math.abs(By - A.y) / 0.4, mid = (tA + tB) / 2, r0 = Math.max(tA + w / 2 + 1, mid - run / 2), r1 = Math.min(tB - w / 2 - 1, mid + run / 2);   // clear of each pillar's uneven edge
@@ -161,12 +172,12 @@ const HUSHFALL = (() => {
   // ---- Noise, the island's rule (sheet "Noise is the island's rule"; js/game-level.js noise) ----
   // What the player is heard doing, in m: a run (a walk is silent), a dodge, a blow landed, a foe's cry as it notices you;
   // a foe drawn by noise hunts 15 s past its leash, over the span. Near a still fight's foe a push creeps (14 m).
-  const NOISE = { run: 10, roll: 8, blow: 22, shout: 30, hunt: 15, creep: 14 };
+  const NOISE = { run: 10, roll: 8, blow: 22, shout: 30, hunt: 15, creep: 14, toll: 60 };   // toll (pass 391): a bell's, heard on the next pillar (fights stand 40-60 m apart)
   // How each fight starts (HUSHFALL_FOES `start`): at prayer or asleep, stepping in wakes nobody (`still`): creep up and
   // strike first; asleep they hear less and see only what is at arm's length (slumber, ASLEEP_NOTICE m). A chase or a
   // fight already up wakes as you step in, and hears from afar too. The Temple Dogs hear everything (DOG_HEAR x).
   const HEARING = { prayer: { hear: 1, still: true }, asleep: { hear: 0.6, still: true }, chase: { hear: 1 }, open: { hear: 1 } };
-  const ASLEEP_NOTICE = 2, DOG_HEAR = 2.5;
+  const ASLEEP_NOTICE = 2, DOG_HEAR = 2.5, FOE_DOWN = 2;   // FOE_DOWN (pass 391): s a toll downs a foe (sheet: 2 s)
   // Stand-ins by kind until the real foes are data (PLAN S5): Corvel's crew, so the block-out plays end to end.
   const STAND_IN = { echo: 'harpooner', timekeeper: 'doorBrute', dog: 'harpooner', carillon: 'firstMate' };
   const fill = typeof HUSHFALL_FOES !== 'undefined' ? HUSHFALL_FOES : {};
@@ -180,10 +191,11 @@ const HUSHFALL = (() => {
       if (S.sides) { const B = S.sides[s < 0 ? 0 : 1]; x = r3(B.mid[0] + B.dir[0] * a); z = r3(B.mid[1] + B.dir[1] * a); }   // the twin bridges: one on each
       const yaw = r3(F.start === 'prayer' || F.start === 'asleep' ? face(x, z, S.from) + PI : face(x, z, S.from));   // at prayer: backs to the way in
       return { enemy: STAND_IN[f.kind], kind: f.kind, spawn: { x, z, ...(S.y !== null ? { y: S.y } : {}), yaw },
-        ...(F.start === 'asleep' ? { behavior: 'slumber', notice: ASLEEP_NOTICE } : {}), ...(f.kind === 'dog' ? { hear: DOG_HEAR } : {}) };
+        ...(F.start === 'asleep' ? { behavior: 'slumber', notice: ASLEEP_NOTICE } : {}), ...(f.kind === 'dog' ? { hear: DOG_HEAR } : {}), toll: FOE_DOWN };
     }).map(({ kind, ...m }) => m);
     return { id: `hf-${S.id}`, might: F.might || { damage: 0.9, health: 1.2 }, view: { distance: S.r >= 16 ? 1.2 : 1 }, trigger: S.trigger, way: S.way,
       ...HEARING[F.start || 'open'],
+      ...(BELLS.some(b => b.id.startsWith(S.id + '-')) ? { bells: BELLS.filter(b => b.id.startsWith(S.id + '-')).map(b => b.id) } : {}),
       ...(S.checkpoint ? { checkpoint: S.checkpoint } : {}), ...(S.y !== null ? { floor: S.y } : {}),
       why: (F.why || `a stand-in at the ${S.id}`).slice(0, 90), enemies };
   };
@@ -208,7 +220,7 @@ const HUSHFALL = (() => {
     return { id: S.id, at: S.at, y, r: S.r, from: S.from.map(r3), ...(S.via ? { via: S.via } : {}), shot: [r3(S.at[0] + ux * 9), (y === null ? S.ys : y) + 4, r3(S.at[1] + uz * 9)] };   // ys: a span's middle height
   }).concat([{ id: 'warden', at: [WARDEN[0], WARDEN[2]], y: 42, r: 12, from: [60, 401], shot: [60, 46, 401] }]);
   return {
-    id: 'hushfall', layout: 'rooms', alert: true, cull: true, wakeZones: true, noise: NOISE,
+    id: 'hushfall', layout: 'rooms', alert: true, cull: true, wakeZones: true, noise: NOISE, bells: BELLS,
     turns: { at: 1, fighters: 3 },
     name: 'Hushfall',
     description: 'The Bell Warden\'s monastery, pillar to pillar out to sea. Every sound you make is answered.',

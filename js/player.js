@@ -146,7 +146,15 @@ class Player {
     if (s !== PS.FALL) this.dropped = false;
     if (this.perk && this.perk.vanish > 0 && VANISH_ENDS.has(s)) { this.perk.vanish = 0; events.emit('abilityPerk', { body: this, perk: 'vanish/end' }); }   // Vanishing Step: an attack or a drink ends it
     if (!RUN_KEEPS.has(s)) this.runLeft = this.runK = this.stillFor = 0;   // a flinch, a blow, a drink or a death ends the run; a dash or a jump carries it (pass 326)
-    this.state = s; this.stateTime = 0;
+    this.state = s; this.stateTime = 0; this.downFor = 0;
+  }
+  // (pass 391) A bell's toll (js/game-level.js bells): down on the ground `t` s, no damage. Not while untouchable (a
+  // dash's i-frames), in the air, dead, held or in a Finishing Blow. True when it took.
+  knockDown(t) {
+    if (!this.alive() || this.invulnerable() || !this.grounded || this.state === PS.HELD || this.state === PS.EXECUTE) return false;
+    this.hitbox = null; this.usingItem = null; this.stunTime = t; this.setState(PS.STAGGER); this.downFor = t;
+    events.emit('knockedDown', { body: this, time: t });
+    return true;
   }
   // Vanishing Step's untouchable, unseen time: the owner's perk clock, else a teammate's pose (`vanishLeft`).
   vanished() { return (this.perk ? this.perk.vanish : 0) > 0 || this.vanishLeft > 0; }

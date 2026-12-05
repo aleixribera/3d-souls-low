@@ -28,6 +28,12 @@ function flinchPose(r, stagger, p, tt, k = 1) {
   r.spin.rotation.z = Math.sin(tt * 8.5) * 0.13 * (0.4 + back);
   r.armL.rotation.set(-0.5 * back, 0, 0.9 * back); r.armR.rotation.set(-0.7 * back, 0, -0.8 * back); r.head.rotation.x = -0.35 * back;
 }
+// (pass 391) Downed by a bell's toll for `t` s: thrown forward onto hands and knees in 0.2 s, head down, up again in the last 0.4 s.
+function downPose(r, tt, t) {
+  const k = ease(clamp(tt / 0.2, 0, 1)) * ease(clamp((t - tt) / 0.4, 0, 1));
+  r.kneel(k); r.lean(0.95 * k); r.head.rotation.x = 0.5 * k;
+  r.armL.rotation.set(-1.25 * k, 0, 0.25 * k); r.armR.rotation.set(-1.25 * k, 0, -0.25 * k);
+}
 function deathPose(rig, tt, fade) {
   rig.tip.rotation.x = -Math.PI / 2 * ease(tt / 0.9);
   rig.armL.rotation.x = rig.armR.rotation.x = -0.2;

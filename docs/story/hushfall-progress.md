@@ -82,12 +82,32 @@ Zone ids are `hf-<spot>`. 25 foes in 13 fights (Hook Rock's block-out: 22).
     clip routes 7 m in first). With friends (the lobby's simulation) noise wakes foes the same, but the rings and the
     alerts it causes are not sent to the browsers yet (they would ride the frame's events).
 
+- **Pass 391, the bells, and two finds of 388.**
+  - Bells (`js/game-level.js` `bells`, `CONFIG.bells`, view `js/bell-view.js`): a level's `bells` ([{ id, x, z }]), a fight's
+    `bells` (the ones it fights beside: they hum only while it is not won), a foe's `toll` (s a toll downs it; Hushfall: all
+    2 s, the Warden none), checked in `js/validate.js` with the fair rule. A bell hums a step per 2 blows landed within 6 m
+    (3 steps; a step fades after 8 s quiet); full, its wrap glows and it shakes 1.1 s with its 6 m ring drawn (the tell, a
+    heavy's 0.9 s or more), then tolls: a wave out to the ring in 0.5 s downs every grounded body inside it, the player
+    0.8 s, foes their `toll`, no damage; a dash on the wave (it stays on a spot 0.17 s of the dash's 0.3 s i-frames), a
+    jump or standing past the ring lets it by, and a walk from the bell's foot a reaction late gets out. The toll is a
+    noise (`noise.toll` 60 m: the next pillar's fight hears it). 11 bells, each in a timber frame on two posts (the old 0.9 m
+    posts). Proof: `tests/hushfall-bells.cjs`, `tests/fair-attacks.cjs`; `tools/bell-clip.cjs` (the cells, hum preset one
+    step short, strikes to full, the shake, the toll floors both monks, the dash gets through):
+    `docs/scorecard/now/bells-hushfall-cells.mp4`, `bells-cells-shake.jpg`, `bells-cells-down.jpg`.
+  - Spans: each end has a landing 3 m wider each side, railed all round (a rail stands only where nothing at its height lies
+    past it), so a walk leaving at a slant crosses onto the pillar. Measured (`tests/hushfall-blockout.cjs`, 30 and 50 degrees
+    off the line from every mouth): 10 walks held before (the span's rail met the pillar's rim in a V), none after.
+  - Online: Story with friends is real (PLAN S7, `startStory` in `js/lobby-host.js`; AGENTS rule 7 predates it). The
+    server now sends noise rings and bell events in its frames; each browser draws them and runs the toll's wave on its
+    own player; a downed foe's `down` rides the snapshot.
+  - Walk: `tools/island-walk.cjs hushfall` all ok, 686 m. `camera-walk --level=hushfall` hidden 6 (was 7), jump 2 at the
+    start (as since pass 371).
+  - Open: a toll's knock-down shows as a flinch on a friend's body (player frames carry no `downFor`). The Timekeeper's beat
+    filling the bells and a heavy blow tolling one (sheet) wait for the foes as behaviour data.
+
 ## Next
 
-1. The bells as level data (sheet "Build first" 2): a bell's hum from blows landed within 6 m, its three steps, the
-   full hum's 1.1 s shake as the tell, the ring at 6 m (a dash through it or standing outside is safe; on you a 0.8 s
-   knock-down, no damage), its toll a noise (`noise.make(x, y, z, r, 'toll')`).
-2. The foes as behaviour data (PLAN S5), replacing the stand-ins by kind.
-3. The level tools (`camera-walk`, `glitch-sweep`, `fresh-play`, `story-curve`) reading this level, once pass 366's
+1. The foes as behaviour data (PLAN S5), replacing the stand-ins by kind.
+2. The level tools (`camera-walk`, `glitch-sweep`, `fresh-play`, `story-curve`) reading this level, once pass 366's
    level-wide tools land; then `tests/way-finding.cjs` gets the island.
-4. The Bell Warden's model to its 14,000-triangle budget (S4b), before the island ships.
+3. The Bell Warden's model to its 14,000-triangle budget (S4b), before the island ships.

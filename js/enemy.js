@@ -169,7 +169,8 @@ class Enemy {
     this.path = opts.path || null; this.pathZ = opts.z; this.pathDir = 1;
     this.zone = opts.zone ?? null; this.key = opts.key ?? null;
     this.arena = opts.arena ?? null;   // a zone member with `arena: true` (v5.1): sees the player only inside its zone's trigger
-    this.hear = opts.hear || 0; this.still = !!opts.still;   // (pass 388) its zone's `hear` and `still`: a level's noise wakes it (js/game-level.js noise)
+    this.hear = opts.hear || 0; this.still = !!opts.still;
+    this.toll = opts.toll || 0;   // (pass 391) its zone member's `toll`: s a bell's toll downs it (js/game-level.js bells); 0 stands through it   // (pass 388) its zone's `hear` and `still`: a level's noise wakes it (js/game-level.js noise)
     this.hidden = !!opts.hidden;       // (pass 274) a zone member out of sight (`hidden: true`): no zone wake or alert stirs it through a wall
     this.lastSeen = null;                            // where it last saw the player: searching, it walks there
     this.x = opts.x; this.y = opts.y ?? 0; this.z = opts.z; this.yaw = opts.yaw;
@@ -364,7 +365,7 @@ class Enemy {
   }
   invulnerable() { return this.in('invulnerable') || FoeMoves.buried(this) || this.blinkLeft > 0 || this.burrowed() || (!!this.attack && !!this.attack.invulnerable && (this.state === ES.WINDUP || this.state === ES.ACTIVE)); }
   savePrev() { this.px = this.x; this.py = this.y; this.pz = this.z; this.pyaw = this.yaw; }
-  setState(s) { if ((this.state === ES.WINDUP || this.state === ES.ACTIVE) && s !== ES.WINDUP && s !== ES.ACTIVE) this.sinceStrike = 0; if (this.fleeLeft > 0) this.fleeRest = this.def.flee.rest; this.parriedFor = null; this.panicking = false; this.fleeLeft = 0; this.punishFor = null; this.state = s; this.stateTime = 0; this.leaping = false; this.blinkLeft = 0; this.markerSeen = null; if (s !== ES.CHASE) this.cued = null; if (s !== ES.LEAP) this.pouncing = false; }
+  setState(s) { if ((this.state === ES.WINDUP || this.state === ES.ACTIVE) && s !== ES.WINDUP && s !== ES.ACTIVE) this.sinceStrike = 0; if (this.fleeLeft > 0) this.fleeRest = this.def.flee.rest; this.parriedFor = null; this.panicking = false; this.fleeLeft = 0; this.punishFor = null; this.state = s; this.stateTime = 0; this.downFor = 0; this.leaping = false; this.blinkLeft = 0; this.markerSeen = null; if (s !== ES.CHASE) this.cued = null; if (s !== ES.LEAP) this.pouncing = false; }
   in(group) { return ENEMY_GROUPS[group].has(this.state); }
   alive() { return this.state !== ES.DEAD && this.state !== ES.GONE; }
   isAttacking() { return this.in('attacking'); }
@@ -394,6 +395,14 @@ class Enemy {
   guarding() {
     if (!this.def.guard || !ENEMY_GROUPS.guarding.has(this.state)) return false;
     return !(this.state === ES.CHASE && this.stepIn && this.playerDist <= this.attackReach.short + this.def.guard.lowerReach);
+  }
+  // (pass 391) A bell's toll (js/game-level.js bells): down `t` s, no damage, its swing lost; awake after. True when it took.
+  knockDown(t) {
+    if (!this.alive() || !this.grounded || [ES.EXECUTED, ES.PHASE, ES.RETREAT, ES.GONE, ES.LEAP].includes(this.state)) return false;
+    if (this.hiding || (this.def.moves && typeof FoeMoves !== 'undefined' && FoeMoves.buried(this))) return false;   // (review, pass 391) out of reach under cover
+    this.hitbox = null; this.setState(ES.STAGGER); this.downFor = t;
+    events.emit('knockedDown', { body: this, time: t });
+    return true;
   }
   // Woken by another enemy's alert (told where the player is). Returns true if this changed anything.
   wake(player) {
@@ -750,7 +759,7 @@ class Enemy {
         if (this.stateTime >= (this.flinchFor || d.flinchTime)) { this.cooldown = Math.max(this.cooldown, d.cooldown[0]); this.setState(ES.CHASE); this.regroup(dist); }
         break;
       case ES.STAGGER:
-        if (this.stateTime >= d.staggerTime) { this.poise = d.poise; this.cooldown = d.cooldown[0]; this.setState(ES.CHASE); }
+        if (this.stateTime >= (this.downFor || d.staggerTime)) { this.poise = d.poise; this.cooldown = d.cooldown[0]; this.setState(ES.CHASE); }
         break;
       case ES.PARRIED:
         if (this.panicking && this.stateTime >= d.panic.after) { [tx, tz] = this.panicRun(player, dt); if (!this.alive()) break; }
@@ -1635,7 +1644,7 @@ class Enemy {
         break;
       }
       case ES.HURT: flinchPose(r, false, tt / (this.flinchFor || d.flinchTime), tt, this.hitK || 1); break;
-      case ES.STAGGER: flinchPose(r, true, tt / d.staggerTime, tt); break;
+      case ES.STAGGER: if (this.downFor > 0) downPose(r, tt, this.downFor); else flinchPose(r, true, tt / d.staggerTime, tt); break;   // (pass 391) downed by a bell's toll
       case ES.PARRIED: if (this.panicking && tt >= d.panic.after) {   // (S4) running, on fire: arms flung up and flailing, head back
         r.walk(this.walkPhase, 1); r.lean(0.25); r.head.rotation.x = -0.45 + Math.sin(tt * 17) * 0.12;
         r.armR.rotation.set(-2.7 + Math.sin(tt * 15) * 0.45, 0, -0.35); r.armL.rotation.set(-2.6 + Math.sin(tt * 15 + 2) * 0.45, 0, 0.35);

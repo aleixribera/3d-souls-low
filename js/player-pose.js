@@ -367,7 +367,9 @@ Player.prototype.pose = function (tt, ctx) {
       r.kneel(k); r.lean(0.2 * k); r.head.rotation.x = 0.4 * k; break;
     }
     case PS.EXECUTE: glint = executePose(r, this, this.attackT + (tt - this.stateTime)); break;   // js/execution.js
-    case PS.HURT: case PS.STAGGER: flinchPose(r, this.state === PS.STAGGER, tt / this.stunTime, tt, this.hitK || 1); break;
+    case PS.HURT: case PS.STAGGER:
+      if (this.downFor > 0) { downPose(r, tt, this.downFor); break; }   // (pass 391) a bell's toll: thrown to hands and knees
+      flinchPose(r, this.state === PS.STAGGER, tt / this.stunTime, tt, this.hitK || 1); break;
     case PS.DEAD: deathPose(r, tt, C.deathFade); break;
     case PS.HELD: {   // in a giant's fist: legs kicking, both hands pushing at the grip, head thrown back
       const k = Math.min(1, tt / 0.25), w = Math.sin(tt * 9), v = Math.sin(tt * 7 + 1.3);

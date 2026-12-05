@@ -1164,9 +1164,29 @@ function validateData({ visual = true } = {}) {
     if ('turns' in L) need(validTurns(L.turns, num, false), `${where}: turns may set at and fighters (whole, 1 or more), gap, hold, archerGap, wait, reserve, breakerTell and feint { chance, depth, time } (0 or more), and nothing else.`);
     for (const k of ['wakeZones', 'clearGates', 'steer', 'fullTracking']) if (k in L) need(typeof L[k] === 'boolean', `${where}: ${k} must be true or false.`);
     if ('noise' in L) {   // (pass 388) what a level's players are heard doing (js/game-level.js noise)
-      const N = L.noise, keys = ['run', 'roll', 'blow', 'shout', 'hunt', 'creep'];
+      const N = L.noise, keys = ['run', 'roll', 'blow', 'shout', 'hunt', 'creep', 'toll'];
       need(N && typeof N === 'object' && Object.keys(N).every(k => keys.includes(k)) && Object.values(N).every(v => typeof v === 'number' && v >= 0 && v <= 120),
         `${where}: noise takes only ${keys.join(', ')}, each a number from 0 to 120 (m; hunt in s).`);
+    }
+    if ('bells' in L) {   // (pass 391) a level's bells (js/game-level.js bells, CONFIG.bells): each hangs on a floor, beside a fight that names it
+      const T = L.layout === 'rooms' ? terrainFor(L) : null, ids = new Set();
+      need(Array.isArray(L.bells) && L.bells.length > 0, `${where}: bells is a list of { id, x, z } (y: its floor, else the floor there).`);
+      for (const b of Array.isArray(L.bells) ? L.bells : []) {
+        const ok = b && typeof b.id === 'string' && num(b.x) && num(b.z) && (b.y === undefined || num(b.y)) && Object.keys(b).every(k => ['id', 'x', 'z', 'y'].includes(k));
+        need(ok, `${where}: a bell is { id, x, z } and an optional y, nothing else.`);
+        if (!ok) continue;
+        need(!ids.has(b.id), `${where}: bell "${b.id}" twice.`); ids.add(b.id);
+        if (T) need(Number.isFinite(T.floorY(b.x, b.z, (b.y ?? 60) + 1)), `${where}: bell "${b.id}" hangs over no floor.`);
+        need((L.gated || []).some(g => (g.bells || []).includes(b.id)), `${where}: bell "${b.id}" is named by no fight (a zone's bells): it would never hum.`);
+      }
+      for (const g of L.gated || []) if ('bells' in g) need(Array.isArray(g.bells) && g.bells.every(id => ids.has(id)), `${where}: zone "${g.id}" names bells this level does not hang.`);
+      // fair (Hushfall's sheet; CONFIG.area): its tell as long as a ground area hit's; a dash anywhere on the wave gets through;
+      // a run from the bell's foot clears the ring in the shake and the wave, a reaction (CONFIG.area.locked) late
+      const B = CONFIG.bells, A = CONFIG.area, P = CONFIG.player, R = typeof PLAYER_DEF !== 'undefined' ? PLAYER_DEF.radius : 0.4;
+      need(B.shake >= A.tell, `CONFIG.bells.shake (${B.shake} s) must be at least CONFIG.area.tell (${A.tell} s): the full hum is a heavy blow's tell.`);
+      if (typeof areaDwell === 'function') need(areaDwell({ ring: { from: 0, to: B.ring, width: B.width, time: B.wave } }, B.wave, R) <= P.rollIFrames * A.dash + 1e-6,
+        `CONFIG.bells: the wave stays on a spot longer than ${A.dash} of a dash's i-frames; a dash through it must get through.`);
+      need((B.ring - 1) / P.walkSpeed + A.locked <= B.shake + B.wave + 1e-6, `CONFIG.bells: a walk from the bell's foot (1 m), started CONFIG.area.locked s late, must leave the ring before the wave reaches its edge.`);
     }
     if ('story' in L || (L.gated || []).some(g => 'checkpoint' in g)) validateStoryLevel(L, where, need, num);   // the Story frame (PLAN S2)
     // (pass 366, PLAN S5) the tools that walk a level (tools/camera-walk.cjs, tools/glitch-sweep.cjs): `walk` the way a player
@@ -1713,6 +1733,8 @@ function validateRooms(L, where, need, num, visual = true) {
     if ('hear' in g) need(num(g.hear) && g.hear >= 0 && g.hear <= 4 && !!L.noise, `${tag}: hear is how far its foes hear (0-4 x a noise's reach), in a level with noise.`);
     if ('still' in g) need(g.still === true && g.hear > 0, `${tag}: still (true) is a fight only a noise wakes: it needs hear.`);
     for (const m of g.enemies || []) if ('hear' in m) need(num(m.hear) && m.hear >= 0 && m.hear <= 4 && !!L.noise, `${tag}: a foe's hear is 0-4, in a level with noise.`);
+    if ('bells' in g) need(!!L.bells, `${tag}: bells names the bells it fights beside, in a level that hangs them.`);   // (pass 391)
+    for (const m of g.enemies || []) if ('toll' in m) need(num(m.toll) && m.toll >= 0.2 && m.toll <= 6 && !!L.bells, `${tag}: a foe's toll is how long a bell's toll downs it, 0.2-6 s, in a level with bells.`);   // (pass 391)
     if ('floor' in g) need(num(g.floor), `${tag}: floor is the y a player fights it on.`);
     need(Array.isArray(g.enemies) && g.enemies.length > 0, `${tag}: needs at least one enemy.`);
     for (const m of g.enemies || []) {

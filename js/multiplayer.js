@@ -1140,6 +1140,8 @@ const multiplayer = (() => {
       else if (d.type === 'guardPool' && d.holder !== self) netView.guardPool(d, viewCtx);   // another's Still Water (its own: laid here)
       else if (d.type === 'guardDome' && d.holder !== self) netView.guardDome(d, viewCtx);   // another's Moon Dome (its own: raised here)
       else if (d.type === 'revive') presentRevive(d);
+      else if (d.type === 'noise') events.emit('noise', d);   // (pass 391) a Story level's noise ring, as alone
+      else if (d.type === 'bell') bells.present(Game.level, d);   // (pass 391) its bells: a toll's wave downs this player here
       else if (d.type === 'finisher' && d.player === self) startFinisher(d.enemy);   // pass 100: the server granted this player's Finishing Blow
       else if (d.type === 'pressRefused' && d.player === self) Game.player.pressRefused(d.key);   // nothing came of the press: its charge back
       else if (d.type === 'opened' && d.player === self) {   // this player's blow broke a stance or a wind-up: a counter (as solo)
@@ -1331,6 +1333,7 @@ const multiplayer = (() => {
       for (const e of Game.enemies) if (e.state !== ES.EXECUTED) separatePair(p, e, 1);
       resolveCombat(Game);
     }
+    if (session.story && Game.level && Game.level.bells) bells.waves(dt, [Game.player]);   // (pass 391) a toll's wave on this browser's own player
     projectiles.update(Game, dt);
     burnInFires(Game, dt, Game.player);   // the fires the server's enemies left (laid here from their strikes, Enemy.noteFires)
     arenaKit.follow(world, dt); arenaKit.hurt(Game.player, dt);   // the arena kit's shifts, as the server's frames say (js/arena-kit.js)

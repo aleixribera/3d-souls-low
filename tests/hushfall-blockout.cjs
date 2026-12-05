@@ -60,4 +60,26 @@ const time = (file, name) => {
 };
 const mine = time('hushfall.js', 'HUSHFALL'), corvel = time('corvel.js', 'CORVEL');
 assert.ok(mine < corvel, `Hushfall builds in ${mine.toFixed(1)} ms, Corvel in ${corvel.toFixed(1)} ms`);
+// (pass 391) Leaving a span at a slant crosses onto the pillar: from each span's mouth (1 m back on it, centre and either
+// half), a walk 30 or 50 degrees off its line reaches 5 m on (the rails once ran to the pillar's rim, a V that held it).
+{
+  const { createSimulation } = require('../server/headless.cjs');
+  const sim = createSimulation({ seed: 7 }), g = n => sim.inspect().Game.update.constructor('return ' + n)();
+  sim.start('level', 'hushfall');
+  const world = g('world'), Player = g('Player'), PLAYER_DEF = g('PLAYER_DEF'), H = g('HUSHFALL'), held = [];
+  for (const r of H.rooms.filter(r => /^span-.*-land[AB]$/.test(r.id))) {
+    const [x0, x1, z0, z1] = r.rect, k = /landA$/.test(r.id) ? 1 : -1, ux = Math.cos(r.turn) * k, uz = Math.sin(r.turn) * k;   // u: from the pillar out along the span
+    const mx = (x0 + x1) / 2 + ux * 1.75, mz = (z0 + z1) / 2 + uz * 1.75, half = (z1 - z0) / 2 - 3 - 1;   // the mouth; the span's half width, less a body
+    for (const off of [-0.5, 0, 0.5]) for (const ang of [-50, -30, 30, 50]) {
+      const sx = mx + ux * 1 - uz * off * half, sz = mz + uz * 1 + ux * off * half, a = Math.atan2(-uz, -ux) + ang * Math.PI / 180, dx = Math.cos(a), dz = Math.sin(a);
+      const p = new Player(PLAYER_DEF, sx, sz, 0, world.floorY(sx, sz, r.y + 1)); p.ctl = new Proxy({}, { get: () => () => false });
+      for (let i = 0; i < 90; i++) p.update(1 / 60, { x: dx, z: dz, has: true }, [], null);
+      const went = (p.x - sx) * dx + (p.z - sz) * dz;
+      if (went < 5) held.push(`${r.id} ${off} ${ang}: ${went.toFixed(1)} m`);
+    }
+  }
+  assert.ok(H.rooms.filter(r => /^span-.*-land[AB]$/.test(r.id)).length === 18, 'a landing at each end of the nine spans');
+  assert.deepEqual(held, [], 'a walk leaving a span at a slant is never held at its mouth');
+}
+
 console.log(`hushfall-blockout: ${foes} foes in ${fights.length} fights (Hook Rock ${before}), court ${w} x ${d} m, build ${mine.toFixed(1)} ms (Corvel ${corvel.toFixed(1)}): ok`);

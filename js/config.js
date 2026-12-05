@@ -654,6 +654,16 @@ const CONFIG = {
   // (pass 388) A level's `noise` (js/game-level.js): a run is heard once it is past `runAbove` x walking pace, every
   // `runEvery` s (a move faster than `runBelow` m/s is a respawn or a checkpoint, not a run); the view draws each noise as a faint ring as wide as it carries (`ring`: its colour and opacity).
   noise: { runAbove: 1.12, runBelow: 30, runEvery: 0.5, ring: { color: 0xf4ecd8, peak: 0.16 } },
+  // (pass 391) A level's `bells` (js/game-level.js bells; Hushfall's sheet "The bells fight on your side, fairly"): a bell
+  // hums from blows landed within `fill` m of it (`blows` a step, `steps` to full, one a foe each `gap` s; `fade` s with no
+  // blow drops a step).
+  // Full, it shakes `shake` s (the tell, CONFIG.area.tell or more), then tolls: a wave along the ground from the bell out to
+  // `ring` m in `wave` s, `width` m deep. It downs every body the front meets on the ground: the player for `down` s, a
+  // foe that opts in for its own `toll` s; no damage. A dash's i-frames, a jump or standing past `ring` let it by (the
+  // front stays on any spot at most CONFIG.area.dash of a dash's i-frames; a walk from the bell's foot started a reaction
+  // late gets past the ring before the wave does). It rests `rest` s, empty, then hums again. The toll is a noise as far as the level's `noise.toll`.
+  bells: { fill: 6, blows: 2, gap: 0.3, steps: 3, fade: 8, shake: 1.1, ring: 6, wave: 0.5, width: 1.2, down: 0.8, rest: 4, reach: 1.5,
+    view: { glow: 0x9ef0c8, ring: 0xc8f0dc, wave: 0xf0fff4, bronze: 0x8a6a3a, wrap: 0xe8dcc4, timber: 0x4e3c2a } },
   // Unaware enemies (idle, patrolling or walking home) see the player only within `cone` rad either side of their
   // facing (or within `near` m, bumping into them). Once fighting, or searching, they see all round.
   vision: { cone: 1.1, near: 1.2 },

@@ -96,6 +96,99 @@ const noise = (() => {
   return { step, make, stirs, unaware };
 })();
 
+// ---- Bells (pass 391; docs/islands/hushfall/sheet.md "The bells fight on your side, fairly", CONFIG.bells) -------------
+// A level's `bells` ([{ id, x, z, y? }]) hang where its fights are; a fight (its zone) names the bells it fights beside
+// (`bells: [ids]`): a bell hums only while one of its fights is not yet won, from blows landed on foes within `fill` m.
+// Full, it shakes (the tell), then tolls: a wave along the ground out to `ring` m that downs every grounded body its front
+// meets, with no damage: the players (Player.knockDown) and each foe whose zone member opts in (`toll`: s it lies down;
+// Enemy.knockDown). A dash's i-frames, a jump or standing outside let it by. The toll is a noise (the level's
+// `noise.toll` m). Run where a fight is simulated: Game.update alone; levelStep in js/lobby-sim.js with friends, where the
+// players are their browsers' own: the server's step downs foes and sends `bell` events, and each browser runs the wave
+// on its own player (`present`, `waves`). Emits `bell` ({ id, hum, stage: 'hum'|'shake'|'toll'|'rest' }) for the view.
+const bells = (() => {
+  let on = null, list = [];
+  const byId = new Map();
+  // The level's bells as live state, (re)built when the level changes or `reset` is called (a respawn, a new run).
+  function build(level, zones) {
+    on = level; list = []; byId.clear();
+    for (const b of level.bells || []) {
+      const B = { id: b.id, x: b.x, z: b.z, y: b.y ?? (typeof world !== 'undefined' && world.floorY ? world.floorY(b.x, b.z, 60) : 0),
+        hum: 0, blows: 0, quiet: 0, shake: 0, front: -1, rest: 0, hit: new Set(), zones: (zones || []).filter(z => (z.bells || []).includes(b.id)) };
+      if (!Number.isFinite(B.y)) B.y = 0;
+      list.push(B); byId.set(b.id, B);
+    }
+  }
+  const tell = (B, stage) => { if (typeof events !== 'undefined') events.emit('bell', { id: B.id, hum: B.hum, stage, x: B.x, y: B.y, z: B.z }); };
+  const live = B => B.zones.some(z => !z.gate || !z.gate.open);
+  // The wave: its front moves out `ring / wave` m/s; a body is down when the front is on it (within width / 2 and its
+  // radius) while it stands on the bell's ground and nothing makes it untouchable.
+  function waves(dt, bodies, foes) {
+    const C = CONFIG.bells;
+    for (const B of list) {
+      if (B.front < 0) continue;
+      B.front += C.ring / C.wave * dt;
+      if (bodies) for (const p of bodies) {
+        if (!p.alive() || B.hit.has(p)) continue;
+        const d = Math.hypot(p.x - B.x, p.z - B.z);   // outside the drawn ring (its centre past `ring`) is safe (review, pass 391)
+        if (d > C.ring || Math.abs(d - B.front) > C.width / 2 + (p.radius || 0.4) || Math.abs(p.y - B.y) > C.reach || !p.grounded) continue;
+        if (p.knockDown(C.down)) B.hit.add(p);
+      }
+      if (foes) for (const e of foes) {
+        if (!(e.toll > 0) || !e.alive() || B.hit.has(e)) continue;
+        const d = Math.hypot(e.x - B.x, e.z - B.z);
+        if (d > C.ring || Math.abs(d - B.front) > C.width / 2 + (e.radius || 0.5) || Math.abs(e.y - B.y) > C.reach) continue;
+        if (e.knockDown(e.toll)) B.hit.add(e);
+      }
+      if (B.front > C.ring) { B.front = -1; B.hit.clear(); }
+    }
+  }
+  // A step: hums from blows, the shake, the toll; `players` the bodies this machine owns ([] on the server with friends).
+  function step(level, enemies, players, dt, zones) {
+    if (!level || !level.bells) { on = null; list = []; return; }
+    if (on !== level) build(level, zones);
+    const C = CONFIG.bells;
+    for (const e of enemies) {
+      const was = e.bellHp; e.bellHp = e.hp; e.bellGap = Math.max(0, (e.bellGap || 0) - dt);
+      if (was === undefined || !(e.hp < was - 1e-6) || e.bellGap > 0) continue;
+      e.bellGap = C.gap;   // (review, pass 391) a burn's loss every step is not a string of blows
+      for (const B of list) {
+        if (B.shake > 0 || B.front >= 0 || B.rest > 0 || B.hum >= C.steps || !live(B)) continue;
+        if (Math.hypot(e.x - B.x, e.z - B.z) > C.fill || Math.abs(e.y - B.y) > C.reach * 2) continue;
+        B.quiet = 0;
+        if (++B.blows >= C.blows) { B.blows = 0; B.hum++; if (B.hum >= C.steps) { B.shake = C.shake; tell(B, 'shake'); } else tell(B, 'hum'); }
+      }
+    }
+    for (const B of list) {
+      if (B.rest > 0) { B.rest = Math.max(0, B.rest - dt); continue; }
+      if (B.shake > 0) {
+        B.shake -= dt;
+        if (B.shake <= 1e-9) {   // the toll
+          B.shake = 0; B.hum = 0; B.blows = 0; B.front = 0; B.hit.clear(); B.rest = C.rest + C.wave;
+          tell(B, 'toll');
+          if (level.noise && level.noise.toll) noise.make(B.x, B.y, B.z, level.noise.toll, 'toll');
+        }
+        continue;
+      }
+      if (B.hum > 0 && (B.quiet += dt) >= C.fade) { B.quiet = 0; B.hum--; B.blows = 0; tell(B, 'hum'); }
+    }
+    waves(dt, players, enemies);
+  }
+  // In a browser with friends: the server's `bell` event, shown here; a toll starts the wave on this browser's own player.
+  function present(level, d) {
+    if (on !== level) build(level, null);
+    const B = byId.get(d.id);
+    if (!B) return;
+    B.hum = d.hum;
+    if (d.stage === 'shake') B.shake = CONFIG.bells.shake;
+    if (d.stage === 'toll') { B.shake = 0; B.hum = 0; B.front = 0; B.hit.clear(); }
+    if (typeof events !== 'undefined') events.emit('bell', d);
+  }
+  // The view's read (js/bell-view.js): each bell's hum, shake left and wave front.
+  const view = () => list;
+  const reset = () => { on = null; list = []; byId.clear(); };
+  return { step, waves: (dt, bodies) => { for (const B of list) if (B.shake > 0) B.shake = Math.max(0, B.shake - dt); waves(dt, bodies, null); }, present, view, reset };
+})();
+
 Object.assign(Game, {
   // A level's enemy, made as strong as its chapter of the road and its zone (levelMight); unchanged off a level. `own`:
   // its zone's own `might` ({ pace, health, damage, rest, chain, fires }, each a share), e.g. a gentler first fight.

@@ -37,6 +37,13 @@ for (const d of bosses) for (const a of d.attacks) a.hits.forEach((h, i) => {
   assert.ok(G.areaDwell(b, h.active, G.PLAYER_DEF.radius) <= G.CONFIG.player.rollIFrames * A.dash + 1e-6, `${tag}: a dash anywhere on it gets through`);
 });
 assert.ok(areas >= 25, `the rule covers the bosses' area hits (${areas})`);
+// (pass 391) A level's bells are a ground area hit too (CONFIG.bells): their full hum is a heavy's tell, and a dash anywhere
+// on the toll's wave gets through (js/validate.js refuses bells that break it; tests/hushfall-bells.cjs plays it).
+{
+  const B = G.CONFIG.bells;
+  assert.ok(B.shake >= A.tell, `a full bell shakes ${B.shake} s, a tell of ${A.tell} s or more`);
+  assert.ok(G.areaDwell({ ring: { from: 0, to: B.ring, width: B.width, time: B.wave } }, B.wave, G.PLAYER_DEF.radius) <= G.CONFIG.player.rollIFrames * A.dash + 1e-6, 'a dash anywhere on the wave of a toll gets through');
+}
 const varn = bosses.find(d => d.id === 'varn');
 assert.ok(!varn.attacks.some(a => /stomp|stamp/i.test(a.id + a.name)), 'Aldric lost his borrowed stamp');
 assert.ok(!bosses.some(d => d.attacks.some(a => /earth stomp/i.test(a.name))), 'no boss stomps the earth');

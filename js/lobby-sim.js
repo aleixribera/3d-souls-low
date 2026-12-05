@@ -85,6 +85,9 @@ globalThis.host = (() => {
     if (['attackStart', 'attackPhase', 'bossPhase', 'bossRetreat', 'bossGone', 'enemyBlink', 'impact'].includes(type))
       eventList.push({ type, enemy: e && e.netId, attack: e && e.netAttack, out: d.out, seamless: d.seamless,
         x: d.x, y: d.y, z: d.z, fx: d.fx, hitIndex: e && e.hitIndex });
+    // (pass 391) a Story level's noise rings and bells, for every browser to draw; a toll downs each browser's own player there
+    if (type === 'noise' && Game.kind === 'level') eventList.push({ type, x: d.x, y: d.y, z: d.z, r: d.r, kind: d.kind });
+    if (type === 'bell' && Game.kind === 'level') eventList.push({ type, id: d.id, hum: d.hum, stage: d.stage, x: d.x, y: d.y, z: d.z });
     if ((type === 'rally' || type === 'shoutBroken') && e?.netId)   // pass 327: Odo's shout landing on his crew, or broken
       eventList.push({ type, enemy: e.netId, crew: type === 'rally' ? d.crew.map(k => k.netId) : undefined });
     // Enemy key-pose markers (tolls, chimes): the marker's index in its attack's own list.
@@ -280,7 +283,7 @@ globalThis.host = (() => {
     // A level's zones as Game.reset builds them; every zone's fighters stand at their posts from the start.
     Game.zones = kind !== 'level' ? [] : (level.gated || []).map(g => ({ ...g, members: g.enemies || [{ enemy: g.enemy, spawn: g.spawn }],
       spawned: false, actors: [], gate: zoneGateOf(world.gates, g) }));
-    Game.enemies = Game.makeEnemies();
+    Game.enemies = Game.makeEnemies(); bells.reset();
     for (const z of Game.zones) Game.spawnZone(z);
     reached = kept ? kept.checkpoint : null;
     if (kept) {   // as storyRun.restore: the won zones open and empty, the party at the last checkpoint
@@ -720,6 +723,7 @@ globalThis.host = (() => {
   // anyone reaches its far side. `wakeZones` wakes a zone's fighters while anyone stands in it.
   function levelStep() {
     const living = players.filter(p => p.alive());
+    if (Game.level.bells) bells.step(Game.level, Game.enemies, [], CONFIG.step, Game.zones);   // (pass 391) the bells: foes downed here; each browser downs its own player (multiplayer.js)
     if (Game.level.noise) noise.step(Game.level, Game.enemies, players, CONFIG.step);   // (pass 388) a level's `noise`: what is heard wakes foes (js/game-level.js)
     for (const z of Game.zones) {
       const p = Game.level.wakeZones && !z.gate.open ? zoneFighter(z, living) : null;   // its fight, held once started (pass 341)
@@ -865,6 +869,7 @@ globalThis.host = (() => {
       ...(e.learned.length ? { learned: e.learned.slice() } : null),   // pass 77: the attacks the Antlered Hunger has learned (its antlers)
       ...(e.sealed > 0 || e.sealNo === e.attackNo ? { sealed: Math.round(e.sealed * 10) / 10, seal: e.sealNo === e.attackNo } : null),   // Binding Seal
       exec: e.netExec ? { player: e.netExec.player, time: e.stateTime } : null,
+      ...(e.downFor > 0 ? { down: e.downFor } : null),   // (pass 391) downed by a bell's toll, for its pose
     })), events: drain ? eventList.splice(0) : [], shots: drain ? bolts.splice(0) : [],
       ...(world && world.kit ? { kit: arenaKit.state(world) } : null),   // the arena kit's clock (js/arena-kit.js)
       embers: [...embers].map(([id, m]) => ({ id, x: m.x, y: m.y, z: m.z, t: Math.min(1, m.t / CONFIG.revive.time), by: m.by })),

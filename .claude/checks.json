@@ -2,7 +2,7 @@
   {"pattern": "(?:^|[;&|(]\\s*|\\s)(?:npm\\s+(?:run\\s+)?test(?::(?:node|browser))?|node\\s+(?:\\S*/)?tests/run-all\\.cjs)\\b", "name": "test run-all", "fail": "(?m)^(?:FAIL|TIMEOUT) |^\\s+failed: "},
   {"pattern": "node\\s+(?:\\S*/)?tests/solo-browser\\.cjs", "name": "test in-page", "fail": "(?m)^\\s*\\d+ FAIL "},
   {"pattern": "node\\s+(?:\\S*/)?tests/((?!run-all\\b|solo-browser\\b)[\\w-]+|\\$\\{?\\w+\\}?)\\.cjs", "name": "test {1}", "fail": "(?m)AssertionError|^\\w*Error: "},
-  {"pattern": "tools/(noise-clip)\.cjs", "name": "play {1}", "fail": "(?m)^FAIL: "},
+  {"pattern": "tools/(noise-clip|bell-clip)\\.cjs", "name": "play {1}", "fail": "(?m)^FAIL: "},
   {"pattern": "tools/(rush-curve|story-curve)\\.cjs", "name": "sim {1}", "fail": "(?m)^CHECKS FAIL"},
   {"pattern": "tools/boss-fight-log.cjs", "name": "sim boss-fight-log", "fail": "(?m)^FAIL "},
   {"pattern": "tools/(live-check)\\.cjs", "name": "{1}", "fail": "BROKEN:"},
