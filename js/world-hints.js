@@ -3,9 +3,9 @@
 // Button hints in the world (pass 86, PLAN.md rework item 3b): the player's own key, over the foe, at the moment it is
 // needed, so a friend who has never played learns to strike, deflect and dodge in the first minute without a screen.
 // ============================================================================
-// One keycap and a word beside one foe: Attack (a foe in reach, standing off), Deflect (a red blow in its last moment
-// of wind-up), Dash (a blue one: through it). Then the moves made out of another (pass 89): Finisher (heavy,
-// mid-string), Dash attack (light, in a dash), Jump attack (light, in the air), each with a foe near; and a number key
+// One keycap and a word beside one foe: Attack (a foe in reach, standing off), Counter (a blue blow in its last moment
+// of wind-up), Dash (a red one: through it; pass 408 swapped the colours). Then the moves made out of another (pass 89):
+// Finisher (heavy, mid-string, only while the heavy has a key: since K went it has none), Dash attack (light, in a dash), Jump attack (light, in the air), each with a foe near; and a number key
 // whose ability is charged, with its name, a foe in its reach (CONFIG.abilities.press.range). A blow coming wins, then
 // a move, a key, Attack. The key is read from the live bindings each time it shows (a rebind in Controls, or a
 // controller picked up, shows at once). Each hint goes for good once the player has done its move CONFIG.hints.learn
@@ -15,7 +15,7 @@ const worldHints = (() => {
   const H = () => CONFIG.hints, $ = id => document.getElementById(id);
   // kind: what it teaches, the action whose key it shows, the word under it.
   // A number key's kind is its key (ABILITY_KEYS); its word is the held ability's name.
-  const KINDS = { attack: { action: 'light', word: 'Attack' }, deflect: { action: 'counter', word: 'Deflect' }, dodge: { action: 'roll', word: 'Dash' },
+  const KINDS = { attack: { action: 'light', word: 'Attack' }, deflect: { action: 'counter', word: 'Counter' }, dodge: { action: 'roll', word: 'Dash' },
     finisher: { action: 'heavy', word: 'Heavy' },   // (pass 279: 'Finisher' read as the Finishing Blow, another key)
     dashAttack: { action: 'light', word: 'Dash attack' }, jumpAttack: { action: 'light', word: 'Jump attack' },
     counter: { action: 'light', word: 'Counter' } };
@@ -65,7 +65,7 @@ const worldHints = (() => {
   // follow-up), an attack out of the dash, one from the air.
   function moveKind(p) {
     let k = null;
-    if (p.state === PS.ATTACK && p.attack && p.attack.next && /^finisher/.test(p.attack.next.heavy || '')) k = 'finisher';
+    if (p.state === PS.ATTACK && p.attack && p.attack.next && /^finisher/.test(p.attack.next.heavy || '')) k = bound('heavy') ? 'finisher' : null;
     else if (p.state === PS.ROLL) k = 'dashAttack';
     else if ((p.state === PS.JUMP || p.state === PS.FALL) && !p.dropped) k = 'jumpAttack';
     return k && !learned(k) ? k : null;

@@ -207,10 +207,6 @@ function makeSwordTrail(color = 0xfff0d0, opacity = 0.3) {
 }
 const swordTrail = makeSwordTrail();   // the player's
 
-// Lock-on marker: a small bright diamond above the target.
-const lockMarker = new THREE.Mesh(new THREE.OctahedronGeometry(0.13, 0),
-  new THREE.MeshBasicMaterial({ color: 0xfff0c8, fog: false, depthTest: false, transparent: true, opacity: 0.9 }));
-lockMarker.renderOrder = 11; lockMarker.visible = false; scene.add(lockMarker); pooledFx.push(lockMarker);
 
 const boxEdges = new THREE.EdgesGeometry(UNIT_BOX);
 const makeWire = color => {

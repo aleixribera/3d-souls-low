@@ -55,10 +55,9 @@ const lessons = (() => {
     if ('near' in w) { const b = world.bonfires.find(b => b.id === w.near); return !!b && near(p, b, C.nearRange); }
     if ('enemy' in w) return g.enemies.some(e => awake(e) && (e.baseDef || e.def).id === w.enemy && near(p, e, C.seeRange));
     if ('glint' in w) return g.enemies.some(e => awake(e) && e.state === ES.WINDUP && e.attack && near(p, e, C.seeRange)
-      && (canParryHit(e.attack, e.hitIndex) ? 'red' : 'blue') === w.glint);
+      && (canParryHit(e.attack, e.hitIndex) ? 'blue' : 'red') === w.glint);   // (pass 408) freeflow's colours: blue is countered
     if ('kneel' in w) return g.enemies.some(e => awake(e) && (e.execReady || e.state === ES.BROKEN && near(p, e, C.kneelRange)));
     if ('cracked' in w) return g.enemies.some(e => awake(e) && (e.cracks || 0) >= w.cracked && near(p, e, C.seeRange));
-    if ('group' in w) return !!g.lock && g.lockCandidates().length >= w.group;
     if ('held' in w) return p.state === PS.HELD;
     if ('hurt' in w) return p.hp < p.maxHp * w.hurt;
     if ('after' in w) {   // that lesson has had its turn: shown (done or not) this run, or learned before
@@ -140,7 +139,7 @@ const lessons = (() => {
   // On a phone (pass 262: the cards named no button there, so a player had to guess which icon each move was): the
   // button's own icon (js/touch.js), the button itself ringed while its card shows. A lesson's action -> its button.
   const onTouch = () => typeof touch !== 'undefined' && touch.enabled && !usingPad();
-  const TOUCH_OF = { light: 'light', heavy: 'heavy', roll: 'dodge', block: 'deflect', parry: 'deflect', jump: 'jump', lock: 'lock', rest: 'interact',
+  const TOUCH_OF = { light: 'light', heavy: 'heavy', roll: 'dodge', block: 'deflect', parry: 'deflect', jump: 'jump', rest: 'interact',
     attack: 'light', counter: 'deflect', dodge: 'dodge', stun: 'heavy', interact: 'interact' };   // (pass 410) the named actions, js/data/actions.js
   function touchCaps(key) {
     if (key === 'move') return [{ text: 'Left thumb', kind: 'stick' }];

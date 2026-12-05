@@ -144,7 +144,6 @@ const CONFIG = {
            anchor: [92, 80], refHeight: 390, minScale: 0.75,
            buttons: [
              { id: 'light', code: 'TouchLight', r: 0, a: 0, size: 76 },
-             { id: 'heavy', code: 'TouchHeavy', r: 94, a: 182, size: 58 },
              { id: 'dodge', code: 'TouchDodge', r: 94, a: 132, size: 58 },
              { id: 'deflect', code: 'TouchBlock', r: 94, a: 84, size: 58 },
              { id: 'ability1', code: 'TouchAbility1', r: 166, a: 192, size: 48 },
@@ -152,15 +151,12 @@ const CONFIG = {
              { id: 'ability3', code: 'TouchAbility3', r: 166, a: 132, size: 48 },
              { id: 'ability4', code: 'TouchAbility4', r: 166, a: 102, size: 48 },
              { id: 'jump', code: 'TouchJump', r: 166, a: 74, size: 44 },
-             { id: 'interact', code: 'TouchInteract', top: 2, size: 44 },   // light a lantern, talk, read
-             { id: 'lock', code: 'TouchLock', top: 1, size: 44 },
+             { id: 'interact', code: 'TouchInteract', top: 1, size: 44 },   // light a lantern, talk, read
              { id: 'pause', code: null, top: 0, size: 44 },
            ] },
-  lock: { range: 16, breakRange: 21, lostTime: 1.0, turnRate: 12, frame: 0.45,
-          coverTime: 1.5,             // a target hidden behind cover (not a closed gate) stays locked this long
-          // Always-retarget's pick (Game.retargetPick): score = distance from the middle of the screen (0 middle,
-          // 1 edge; `offScreenScore` if off it but in front) + distance from the player / `retargetDistance` m.
-          retargetDistance: 10, offScreenScore: 1.5,
+  // (pass 408, freeflow) No lock-on: `lock` is the boss the camera frames by itself (Game.updateLock), taken within `range`
+  // m and let go past `breakRange`; a bot's body turns to its target at `turnRate`.
+  lock: { range: 16, breakRange: 21, turnRate: 12, frame: 0.45,
           // (pass 325, docs/camera.md) The locked camera sits `side` rad off the player-target line, `raise` higher (a share of its distance), and slides `shoulder` m
           // sideways (its side kept until carried `sideFlip` past it), turned by a critically damped spring of `yawOmega`
           // (1/s) that carries the line's own turn (smoothed at `rateSmooth`), at most `maxTurn` rad/s and `maxAccel` rad/s2;
@@ -172,11 +168,6 @@ const CONFIG = {
           // (`head` m up) and body (`body` m half width; the foe's `foeBody` of its radius) by `margin` rad: the camera
           // slides out up to `side` m more, then rises up to `up` m
           clear: { head: 1.95, body: 0.45, chest: 0.72, foeBody: 0.7, margin: 0.03, side: 1.1, up: 1.2 },
-          autoRange: 9,               // first-encounter auto lock-on distance
-          // (pass 273, Aleix's notes 7 and 8) After a kill the lock waits `killBeat` s (the kill lands on screen), then goes
-          // to the foe holding the attack turn, else the nearest in view. A foe (not a boss) locks only on the player's
-          // level: within `levelGap` m up or down, or `levelAngle` rad of the line to it (a balcony archer above does not).
-          killBeat: 0.35, levelGap: 1.6, levelAngle: 0.2,
           // A blow from outside the view (js/hud.js edge marks): a mark at the screen's edge on its side, `inset` design px
           // in, `size` px, with a sound, from its wind-up's start to its strike.
           edge: { inset: 34, size: 38 },
@@ -271,6 +262,17 @@ const CONFIG = {
     knockCap: 12,                // most knockback a hit gives (a `shove` ignores it)
     // Soft auto-aim when not locked on: swings snap to a nearby enemy roughly in the intended direction.
     autoTarget: { range: 3.6, cone: 1.75, angleWeight: 1.5 },
+    // The zip (pass 408, freeflow: docs/combat-freeflow.md "J, attack"): a ground blow with a foe in reach carries the body
+    // into him with the swing and lands on him, whatever the angle ("no empty hits at a crowd"). Pushing a direction, the
+    // foe within `range` m (to his body) and `cone` rad of it, scored by distance plus `angleWeight` m a rad; with nothing
+    // pushed, the nearest within `range` all round. Only foes within `levelGap` m up or down. The body runs to him at up
+    // to `speed` m/s, turned straight at him, and stops `gap` m from his body (or where the blade's box centres, if
+    // further); the wind-up's clock waits at its last step until the body arrives, for at most `wait` s. Arrived, it
+    // stays put: no slide past him.
+    zip: { range: 7.5, cone: 1.1, angleWeight: 2.5, levelGap: 1.6, speed: 20, gap: 0.1, arrive: 0.12, wait: 0.42 },
+    // The vault (pass 408, docs/combat-freeflow.md "Inputs"): a dash pushed toward a foe whose body is within `range` m and
+    // `cone` rad of the push goes over him: the dash passes through his body and the figure arcs `lift` m over it (drawn only).
+    vault: { range: 2.6, cone: 0.6, lift: 1.25 },
   },
   // Ground pound visuals (no gameplay effect). Pools are fixed; the oldest effect is reused first.
   groundPound: { maxRings: 6, maxCracks: 6, maxDust: 60, ringTime: 0.45, crackTime: 4, crackFade: 1.5,
@@ -284,7 +286,10 @@ const CONFIG = {
   // about a third of a second. Spamming: a press that deflects nothing locks the next `spamLock` s of presses out (a
   // deflect clears it, so a string can be deflected blow by blow). Every deflect opens a light counter;
   // a landed counter ends the string and reels the foe for `counterReel` s.
-  parry: { arm: 0.17, lead: 0.13, grace: 0.05, spamLock: 0.5, reach: 0.6, hitstop: 0.12,
+  // (pass 408, freeflow) The counter: on a foe that is no boss, a tap of the counter key turns a blue blow any time its
+  // sign shows (its whole wind-up, `grace` s into the strike), from any side, within `counterRange` m of its body; the
+  // foe reels open and the counter strike goes to it at once. A boss keeps the timed deflect (`lead`, `grace`, front only).
+  parry: { arm: 0.17, lead: 0.13, grace: 0.05, spamLock: 0.5, reach: 0.6, hitstop: 0.12, counterRange: 5,
            counterReel: 0.5, riposteTime: 1.1, riposteHitstop: 1.6, flashTime: 0.4, shakeTime: 0.22, shakeAmp: 0.08 },
   // The Finishing Blow (pass 100, js/finisher.js; it replaced the posture bar and executions). Each counter that lands
   // cracks the foe's guard, and the cracks stay until the Finishing Blow spends them (or the foe gives up the fight and
@@ -1068,11 +1073,12 @@ const CONFIG = {
     },
     // Characters: cloth desaturated toward grey, a separate (pale) skin or helmet material.
     enemy: { desaturate: 0.3, darkMul: 0.6, skin: 0xa8a294, skinRoughness: 0.75 },
-    windupGlow: { color: 0xff2a10, boost: 2.6, opacity: 0.85, size: 1.5, along: 0.6, backing: { dim: 0.75, opacity: 0.6, size: 0.75 } },   // additive halo on the blade; ignores fog; (pass 276) boost 2.2 to 2.6: it washed out on the daylight levels; `backing` (pass 284): a deep-red disc drawn under it, size a share of the halo's, so it reads on a pale floor too
+    windupGlow: { color: 0x2f8fff, boost: 2.6, opacity: 0.85, size: 1.5, along: 0.6, backing: { dim: 0.75, opacity: 0.6, size: 0.75 } },   // additive halo on the blade, blue: a counter turns it (freeflow's signal, pass 408; it was red); ignores fog; (pass 276) boost 2.2 to 2.6: it washed out on the daylight levels; `backing` (pass 284): a deep disc of its colour drawn under it, size a share of the halo's, so it reads on a pale floor too
     weaponEmbers: { color: 0xff7a30, boost: 1.6, size: 1.1, opacity: 0.55, pierce: 0.6, edge: 2.2 },   // a weapon glowing with embers
-    // Every unparryable attack has a cold blue blade. Roll-only attacks also show a faint ground ring
-    // as the wind-up starts (`ring`: size, `opacity`: its peak).
-    rollOnlyGlow: { color: 0x5ab4ff, boost: 2.6, ring: 2.4, opacity: 0.45 },
+    // Every attack no counter turns (a red `signal`, pass 408: freeflow's colours, Aleix 2026-12-05; it was a cold blue
+    // until then) has a red blade: dodge it or jump it. Roll-only attacks also show a faint ground ring as the wind-up
+    // starts (`ring`: size, `opacity`: its peak).
+    rollOnlyGlow: { color: 0xff2a10, boost: 2.6, ring: 2.4, opacity: 0.45 },
     // A `heavy` attack's wind-up (pass 96, the only blows that stagger the player): the whole body warms to amber as it
     // winds up, up to `tint` (emissive) at the strike; a steady rise, no flash.
     // A model with an `edgeTell` (pass 113) keeps its body clear: its edge halo grows by `edge` of its size instead.
@@ -1087,7 +1093,7 @@ const CONFIG = {
     ringWave: { color: 0xf0e2c0, opacity: 0.8, fade: 0.3, pool: 6 },
     // A ground area attack's whole reach on the floor from the start of its wind-up (js/area-marks.js, CONFIG.area, pass 93):
     // its line and fill at `opacity`, gone `fade` s after its strike; `pool` marks at once. Its colour is its own (PLAN R4):
-    // an acid yellow-green, away from the wind-up glow's red (windupGlow), the heavy's amber, the unparryable's blue and
+    // an acid yellow-green, away from the wind-up glow's blue (windupGlow), the heavy's amber, the unparryable's red and
     // the ring waves' cream, so the floor's "get out" never reads as the blade's "deflect now".
     areaMark: { color: 0xc8f03c, opacity: 0.85, fade: 0.25, pool: 8 },
     // Boss Rush's legendaries drawn (js/ability-fx.js). `near`: within this many m of the player a power shakes
@@ -1432,6 +1438,9 @@ const CONFIG = {
     stormRend: { mark: 2.6, markColor: 0x9fc4ff, boltColor: 0xd8e8ff, height: 26, segs: 12, width: 0.32, jag: 1.5, flash: 0.28,
       root: { mark: 1.8, markColor: 0x6ae8e0, color: 0xb0f0c8, height: 2.2, width: 0.9, jag: 0.25 },
       stormColor: 0xa8ccff },
+    // Freeflow's sign over a foe's head (pass 408, js/signal-signs.js): `size` m across, `lift` m over its drawn top,
+    // swelling `grow` of its size by the strike; it stays `hold` s into the strike. Blue: countered; red: dodge or jump.
+    signalSign: { size: 0.55, lift: 0.3, grow: 0.35, hold: 0.12, pool: 12, blue: 0x3aa0ff, red: 0xff2a14 },
     // Floating astral prisms & light-lances (js/astral-prisms.js): pooled crystal diamonds, spinning rings, sightlines,
     // and firing lances. `eclipseColor` takes over once the caster enters a revealed/eclipse phase.
     astralPrisms: { pool: 16, color: 0x2cb4ff, core: 0xe6f8ff, eclipseColor: 0x9c46ff, eclipseCore: 0xf8e4ff,
@@ -1607,8 +1616,8 @@ const CONFIG = {
       deflect: { pulse: 0.035, light: 8, range: 8, flare: 1.8 }, crack: { light: 7, range: 8, flare: 2.6 },
       flares: { max: 10, time: 0.28 },
       // Weapon trails: a smooth ribbon (Catmull-Rom, `sub` points between samples) that fades over `life` s; HDR so bloom
-      // catches it. Enemy trails take their boss colour from `trailColors` (by enemy id), else `enemy` / roll-only blue.
-      trails: { samples: 26, sub: 4, life: 0.16, player: 0xfff0d0, playerBoost: 0.8, enemy: 0xff9a6a, enemyBoost: 1.5, rollOnly: 0x6ac0ff, opacity: 0.85,
+      // catches it. Enemy trails take their boss colour from `trailColors` (by enemy id), else `enemy` / roll-only red.
+      trails: { samples: 26, sub: 4, life: 0.16, player: 0xfff0d0, playerBoost: 0.8, enemy: 0xff9a6a, enemyBoost: 1.5, rollOnly: 0xff4a2a, opacity: 0.85,
                 max: 8,
                 // (pass 121) a boss's swing smear (BOSS_FX `trail.smear`): flat steel over the blade's last `life` s, `opacity` at most
                 smear: { color: 0x9aa0a8, opacity: 0.85, life: 0.07, max: 5 },

@@ -259,82 +259,82 @@ MODEL_DEFS.varn = {
 
   // ---- the man: the Field of Answer and the throne room's first bar ------------------------------------------------------
   // Gaol Sweep: the blade flat over his left shoulder; flat across at your waist. Parry it.
-  const sweep = { id: 'varnSweep', name: 'Broadside', anim: 'sweep', pose: 'aldricSweep', tracking: { rate: 2.2, commit: 0.65 }, markers: glint(0), poseScale: 1.1,
+  const sweep = { id: 'varnSweep', signal: 'blue', name: 'Broadside', anim: 'sweep', pose: 'aldricSweep', tracking: { rate: 2.2, commit: 0.65 }, markers: glint(0), poseScale: 1.1,
     hits: [{ startup: 1.2, active: 0.14, follow: 0.38 }], recovery: 2,
     damage: 38, heavy: true, poise: 60, knock: 8, lunge: 1.2, range: 3.4, box: SWEEP };
   // The Turning Key (pass 128): the Gaol Sweep's wind-up and blow, then back across, then the pommel at your face. Parry
   // all three; roll after the first and the second catches you. The pommel is short: step back from it, or parry.
-  const turningKey = { id: 'varnKey', name: 'The Capstan', anim: 'sweep', pose: 'aldricTurningKey', tracking: { rate: 2.2, commit: 0.65 }, markers: glint(0, 1),   // no glint on the pommel: it lit the blade's point over his head as a pillar
+  const turningKey = { id: 'varnKey', signal: 'blue', name: 'The Capstan', anim: 'sweep', pose: 'aldricTurningKey', tracking: { rate: 2.2, commit: 0.65 }, markers: glint(0, 1),   // no glint on the pommel: it lit the blade's point over his head as a pillar
     poseScale: 1.1, chance: 0.8,
     hits: [{ startup: 1.2, active: 0.14, follow: 0.3 }, { startup: 0.55, active: 0.14, follow: 0.34 },
       { startup: 0.6, active: 0.12, follow: 0.3, tell: 'pommel', damage: 20, box: { w: 1.6, h: 1.8, d: 2.2, fwd: 1.3, y: 1.4 } }], recovery: 2,
     damage: 30, heavy: true, poise: 50, knock: 7, lunge: 1.4, range: 3.4, box: SWEEP };   // heavy as the Sweep: its opening gives nothing away
   // Two Cuts: over his right shoulder; down across (parry it), then up across (parry it).
-  const cleave = { id: 'varnCleave', name: 'Two Cuts', anim: 'sweep', pose: 'aldricTwoCuts', tracking: { rate: 2.6, commit: 0.7 }, markers: glint(0, 1), poseScale: 1.1,
+  const cleave = { id: 'varnCleave', signal: 'blue', name: 'Two Cuts', anim: 'sweep', pose: 'aldricTwoCuts', tracking: { rate: 2.6, commit: 0.7 }, markers: glint(0, 1), poseScale: 1.1,
     hits: [{ startup: 0.9, active: 0.13, follow: 0.64 }, { startup: 0.62, active: 0.13, follow: 0.3 }], recovery: 1.9,
     damage: 30, poise: 45, knock: 6, lunge: 2.2, range: 3.0, box: CUT };
   // The Withheld Sentence: the yoke across his neck, held as long as he likes; down ahead. Parry it, if you wait for it.
-  const sentence = { id: 'varnDelay', name: 'The Withheld Sentence', anim: 'chop', pose: 'aldricSentence', tracking: { rate: 2.2, commit: 0.55 }, markers: glint(0), poseScale: 1.1,
+  const sentence = { id: 'varnDelay', signal: 'blue', name: 'The Withheld Sentence', anim: 'chop', pose: 'aldricSentence', tracking: { rate: 2.2, commit: 0.55 }, markers: glint(0), poseScale: 1.1,
     hits: [{ startup: 1.5, active: 0.14, follow: 0.4, hold: { at: 0.5, time: [0.5, 1.2], chance: 0.75 } }], recovery: 2.3,
     damage: 52, heavy: true, poise: 80, knock: 9, lunge: 1.6, range: 3.2, box: FALL, impact: { ring: 2.8, crack: 1.6, dust: 14, shake: 0.1 } };
   // Shackle Lunge: drawn back level at his hip, point at you; a run and a thrust from far off. Parry it.
-  const lungeAt = { id: 'varnLunge', name: 'Boarding Lunge', anim: 'thrust', pose: 'aldricLunge', tracking: { rate: 2.6, commit: 0.4 }, markers: glint(0), poseScale: 1.05, minRange: 5,
+  const lungeAt = { id: 'varnLunge', signal: 'blue', name: 'Boarding Lunge', anim: 'thrust', pose: 'aldricLunge', tracking: { rate: 2.6, commit: 0.4 }, markers: glint(0), poseScale: 1.05, minRange: 5,
     dash: { speed: 11, from: 0.45 }, chance: 0.7,
     hits: [{ startup: 1.1, active: 0.16, follow: 0.26 }], recovery: 1.9,
     damage: 36, poise: 55, knock: 8, lunge: 2.6, range: 12, box: THRUST };
   // Iron Shoulder: the blade let down along his thigh, his left shoulder squared to you; driven into you. It throws you
   // back. Parry it.
-  const shoulder = { id: 'varnShoulder', name: 'Ramming Shoulder', anim: 'shove', pose: 'aldricShoulder', tracking: { rate: 2.2, commit: 0.7 }, markers: glint(0), poseScale: 1.1, shove: true, chance: 0.35,
+  const shoulder = { id: 'varnShoulder', signal: 'blue', name: 'Ramming Shoulder', anim: 'shove', pose: 'aldricShoulder', tracking: { rate: 2.2, commit: 0.7 }, markers: glint(0), poseScale: 1.1, shove: true, chance: 0.35,
     hits: [{ startup: 0.85, active: 0.14, follow: 0.2 }], recovery: 1.5,
     damage: 16, poise: 40, knock: 18, lunge: 2.4, range: 2.2, box: SHOULDER };
   // The King's Rebuke: the same shoulder, as his answer to a string of blows too long (`struck`): never chosen otherwise. Its
   // wind-up is shorter, but it is the same wind-up. Parry it, or stop striking and roll.
-  const rebuke = { ...JSON.parse(JSON.stringify(shoulder)), id: 'varnRebuke', name: "The King's Rebuke", when: 'struck', chance: 1.6,
+  const rebuke = { ...JSON.parse(JSON.stringify(shoulder)), id: 'varnRebuke', signal: 'blue', name: "The King's Rebuke", when: 'struck', chance: 1.6,
     hits: [{ startup: 0.7, active: 0.14, follow: 0.2 }], tracking: { rate: 3, commit: 0.6 } };
   // Judgement Leap: crouched, the blade over his shoulder; a leap high along his locked aim, a crash that rings the ground.
   // Roll it. A long recovery.
-  const leap = { id: 'varnLeap', name: 'Off the Rail', anim: 'chop', pose: 'aldricLeap', tracking: { rate: 1.8, commit: 0.45 }, poseScale: 1.1, rollOnly: true, minRange: 4, chance: 0.35,
+  const leap = { id: 'varnLeap', signal: 'red', name: 'Off the Rail', anim: 'chop', pose: 'aldricLeap', tracking: { rate: 1.8, commit: 0.45 }, poseScale: 1.1, rollOnly: true, minRange: 4, chance: 0.35,
     hits: [{ startup: 1.9, active: 0.16, follow: 0.5, leap: { from: 0.45, max: 13, short: 1.4 } }], recovery: 4,
     damage: 60, heavy: true, poise: 90, knock: 12, lunge: 0, range: 13, box: LANDING(2.5), impact: { ring: 6.0, crack: 2.6, dust: 26, shake: 0.2 } };
 
   // ---- the Ember-Crowned: the same blade, burning, faster -----------------------------------------------------------------
   const hot = (a, over) => ({ ...JSON.parse(JSON.stringify(a)), ...over });
-  const knellSweep = hot(sweep, { id: 'knellSweep', name: 'Burning Broadside', tracking: { rate: 3.2, commit: 0.65 }, poseScale: 1.15,
+  const knellSweep = hot(sweep, { id: 'knellSweep', signal: 'blue', name: 'Burning Broadside', tracking: { rate: 3.2, commit: 0.65 }, poseScale: 1.15,
     hits: [{ startup: 0.95, active: 0.14, follow: 0.34 }], recovery: 2.2, damage: 34, lunge: 1.4, range: 3.6, box: { ...SWEEP, w: 5.4, d: 3.8 } });
-  const knellCleave = hot(cleave, { id: 'knellCleave', tracking: { rate: 3.4, commit: 0.7 }, poseScale: 1.15,
+  const knellCleave = hot(cleave, { id: 'knellCleave', signal: 'blue', tracking: { rate: 3.4, commit: 0.7 }, poseScale: 1.15,
     hits: [{ startup: 0.75, active: 0.13, follow: 0.62 }, { startup: 0.5, active: 0.13, follow: 0.26 }], recovery: 2.2, damage: 26, lunge: 2.4, range: 3.1, box: { ...CUT, w: 3.8, d: 3.4 } });
-  const knellSentence = hot(sentence, { id: 'knellDelay', tracking: { rate: 3.0, commit: 0.55 }, poseScale: 1.15,
+  const knellSentence = hot(sentence, { id: 'knellDelay', signal: 'blue', tracking: { rate: 3.0, commit: 0.55 }, poseScale: 1.15,
     hits: [{ startup: 1.3, active: 0.14, follow: 0.36, hold: { at: 0.5, time: [0.6, 1.4], chance: 0.5 } }], recovery: 2.9, damage: 44, lunge: 1.8, range: 3.3,
     box: { ...FALL, w: 1.9, d: 4.0 }, impact: { ring: 3.4, crack: 1.8, dust: 18, shake: 0.12 } });
-  const knellLunge = hot(lungeAt, { id: 'knellLunge', tracking: { rate: 3.4, commit: 0.4 }, poseScale: 1.1, dash: { speed: 12.5, from: 0.45 }, chance: 0.8,
+  const knellLunge = hot(lungeAt, { id: 'knellLunge', signal: 'blue', tracking: { rate: 3.4, commit: 0.4 }, poseScale: 1.1, dash: { speed: 12.5, from: 0.45 }, chance: 0.8,
     hits: [{ startup: 0.95, active: 0.16, follow: 0.24 }], recovery: 2.4, damage: 30, lunge: 2.8, range: 13, box: { ...THRUST, w: 1.5, d: 3.4 } });
-  const knellLeap = hot(leap, { id: 'knellLeap', tracking: { rate: 2.6, commit: 0.45 }, poseScale: 1.15, chance: 0.25,
+  const knellLeap = hot(leap, { id: 'knellLeap', signal: 'red', tracking: { rate: 2.6, commit: 0.45 }, poseScale: 1.15, chance: 0.25,
     hits: [{ startup: 1.7, active: 0.16, follow: 0.45, leap: { from: 0.45, max: 14, short: 1.4 } }], recovery: 4.8, damage: 50, range: 14, box: LANDING(2.8),
     impact: { ring: 7.0, crack: 3.0, dust: 30, shake: 0.22 } });
-  const knellKey = hot(turningKey, { id: 'knellKey', tracking: { rate: 3.2, commit: 0.65 }, poseScale: 1.15, chance: 0.9,
+  const knellKey = hot(turningKey, { id: 'knellKey', signal: 'blue', tracking: { rate: 3.2, commit: 0.65 }, poseScale: 1.15, chance: 0.9,
     hits: [{ startup: 0.95, active: 0.14, follow: 0.28 }, { startup: 0.46, active: 0.14, follow: 0.3 }, { ...turningKey.hits[2], startup: 0.5 }], recovery: 2.3, damage: 26, lunge: 1.6 });
-  const knellRebuke = hot(rebuke, { id: 'knellRebuke', chance: 2.2, hits: [{ startup: 0.62, active: 0.14, follow: 0.2 }] });
+  const knellRebuke = hot(rebuke, { id: 'knellRebuke', signal: 'blue', chance: 2.2, hits: [{ startup: 0.62, active: 0.14, follow: 0.2 }] });
 
   // ---- the Ember-Crowned: his own -----------------------------------------------------------------------------------------
   // Tolling Chain: four cuts through four guards, the last held a beat before it falls. Every cut can be parried.
-  const chain = { id: 'tollingChain', name: 'Tolling Chain', anim: 'sweep', pose: 'aldricChain', tracking: { rate: 3.4, commit: 0.72 }, poseScale: 1.15, chance: 0.9,
+  const chain = { id: 'tollingChain', signal: 'blue', name: 'Tolling Chain', anim: 'sweep', pose: 'aldricChain', tracking: { rate: 3.4, commit: 0.72 }, poseScale: 1.15, chance: 0.9,
     markers: glint(0, 1, 2, 3),
     hits: [{ startup: 0.72, active: 0.13, follow: 0.6 }, { startup: 0.45, active: 0.13, follow: 0.6 }, { startup: 0.45, active: 0.13, follow: 0.6, box: SWEEP },
            { startup: 0.95, active: 0.15, follow: 0.36, hold: { at: 0.5, time: [0.3, 0.8], chance: 0.6 }, box: FALL }], recovery: 3.2,
     damage: 22, poise: 40, knock: 6, lunge: 1.8, range: 3.0, box: CUT };
   // Ash Wave: the point dragged behind him; flung up and across, and a burning cut runs on along the floor. Sidestep or roll it.
-  const ashWave = { id: 'ashWave', name: 'Ash Wave', anim: 'sweep', pose: 'aldricAshWave', tracking: { rate: 2.6, commit: 0.8 }, poseScale: 1.15, minRange: 4, chance: 0.5,
+  const ashWave = { id: 'ashWave', signal: 'red', name: 'Ash Wave', anim: 'sweep', pose: 'aldricAshWave', tracking: { rate: 2.6, commit: 0.8 }, poseScale: 1.15, minRange: 4, chance: 0.5,
     projectile: { speed: 15, gravity: 0, size: 0.6, look: 'slash' },
     hits: [{ startup: 1.15, active: 0.05, follow: 0.3 }], recovery: 2.9,
     damage: 28, poise: 45, knock: 7, lunge: 0, range: 20, box: { w: 1, h: 1, d: 1, fwd: 1, y: 0.8 } };
   // Burning Ascent: from low at his left, a rising cut that lifts him off his feet; then down with him in a burning crash.
-  const ascent = { id: 'burningAscent', name: 'Burning Ascent', anim: 'chop', pose: 'aldricAscent', tracking: { rate: 2.6, commit: 0.6 }, poseScale: 1.15, rollOnly: true, chance: 0.4,
+  const ascent = { id: 'burningAscent', signal: 'red', name: 'Burning Ascent', anim: 'chop', pose: 'aldricAscent', tracking: { rate: 2.6, commit: 0.6 }, poseScale: 1.15, rollOnly: true, chance: 0.4,
     hits: [{ startup: 0.85, active: 0.14, follow: 0.62 }, { startup: 1.1, active: 0.16, follow: 0.45, leap: { from: 0.3, max: 9, short: 1.4 },
       box: LANDING(2.5), impact: { ring: 5.0, crack: 2.2, dust: 22, shake: 0.16 } }], recovery: 4.8,
     damage: 32, heavy: true, poise: 70, knock: 9, lunge: 1.6, range: 3.2, box: { w: 2.6, h: 2.8, d: 3.0, fwd: 1.8, y: 1.3 } };
   // The Last Toll: the hilt raised, the blade hanging point-down; driven into the floor three times, three tolls, three
   // rings of fire out across the room (roll or jump each as it reaches you); then the fire breaks out close round him.
-  const lastToll = { id: 'lastToll', name: 'The Last Toll', anim: 'stomp', pose: 'aldricLastToll', tracking: { rate: 1.6, commit: 0.4 }, poseScale: 1.1, rollOnly: true, chance: 0.12,
+  const lastToll = { id: 'lastToll', signal: 'red', name: 'The Last Toll', anim: 'stomp', pose: 'aldricLastToll', tracking: { rate: 1.6, commit: 0.4 }, poseScale: 1.1, rollOnly: true, chance: 0.12,
     markers: [{ at: 'windup', t: 0, event: 'sound', sound: 'bellToll', vel: 1 }, { at: 'windup', t: 0, hit: 1, event: 'sound', sound: 'bellToll', vel: 0.9 },
               { at: 'windup', t: 0, hit: 2, event: 'sound', sound: 'bellToll', vel: 0.9 }],
     hits: [{ startup: 1.6, active: 0.2, follow: 1.1, box: TOLL_RING }, { startup: 0.8, active: 0.2, follow: 1.1, box: TOLL_RING },

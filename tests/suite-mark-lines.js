@@ -22,16 +22,16 @@
   function arena() { Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies(); sim.place(20, 0); Game.loading = 0; return Game.player; }
   const still = e => { e.notice = 0; e.setState(ES.CHASE); e.cooldown = 99; e.punish = () => null; e.hp = 1e6; };
 
-  test('Mark lines: every mark drawn over a Corvel foe has a short plain line', () => {
-    for (const k of ['lock', 'door', 'shout', 'rallied']) expect.ok(typeof MARK_LINES[k] === 'string' && MARK_LINES[k].length <= 60, `${k}: "${MARK_LINES[k]}"`);
+  test('Mark lines: every mark drawn over a Corvel foe has a short plain line; the lock mark went with lock-on (pass 408)', () => {
+    for (const k of ['door', 'shout', 'rallied']) expect.ok(typeof MARK_LINES[k] === 'string' && MARK_LINES[k].length <= 60, `${k}: "${MARK_LINES[k]}"`);
+    expect.ok(!('lock' in MARK_LINES), 'no lock mark to explain');
   });
 
   test('Mark lines: the door\'s pips get their line the first time they show, once, beside them', () => aside(() => {
-    localStorage.setItem(K.storageKey, '["lock"]'); markLines.reload();   // the lock mark already known (the tutorial's)
     // (pass 364) 6 m out, in view: a foe now holds its ground in reach (Enemy.holdsGround), and at 3 m the Brute's pips stood over the frame's top
-    const p = arena(), e = sim.spawn('doorBrute', p.x, p.z + 6); still(e); p.yaw = 0; Game.updateCamera(0, true);
+    const p = arena(), e = sim.spawn('doorBrute', p.x, p.z + 6); still(e); p.yaw = Game.cam.yaw = 0; Game.updateCamera(0, true);   // (pass 408) no lock turns the camera to him
     frames(0.3);
-    expect.ok(!markLines.shown, `no pips yet, no line (${JSON.stringify(markLines.shown && markLines.shown.kind)}, lock ${!!Game.lock})`);
+    expect.ok(!markLines.shown, `no pips yet, no line (${JSON.stringify(markLines.shown && markLines.shown.kind)})`);
     e.guardHits = 1; e.blockTime = 0; Game.render(1, CONFIG.step); Game.render(1, CONFIG.step);
     const s = markLines.shown;
     expect.ok(s && s.kind === 'door' && s.text === MARK_LINES.door && s.enemy === e, `the door's line by its pips (${JSON.stringify(s && s.kind)})`);
@@ -43,12 +43,12 @@
     expect.ok(!markLines.shown && markLines.known.includes('door'), 'shown once: the pips again, no line');
   }));
 
-  test('Mark lines: the lock mark\'s line, and a foe\'s own mark takes its place; off with the Lessons option', () => aside(() => {
+  test('Mark lines: a foe\'s own mark has its line; off with the Lessons option', () => aside(() => {
     const p = arena(), e = sim.spawn('doorBrute', p.x, p.z + 3); still(e);
-    e.x = p.x; e.z = p.z + 6; e.px = e.x; e.pz = e.z; p.yaw = 0; Game.setLock(e); Game.updateCamera(0, true); frames(0.5);
-    expect.ok(markLines.shown && markLines.shown.kind === 'lock', `locked on: its line (${JSON.stringify(markLines.shown && markLines.shown.kind)})`);
+    e.x = p.x; e.z = p.z + 6; e.px = e.x; e.pz = e.z; p.yaw = Game.cam.yaw = 0; Game.updateCamera(0, true); frames(0.5);
+    expect.ok(!markLines.shown, `nothing over him yet (${JSON.stringify(markLines.shown && markLines.shown.kind)})`);
     e.guardHits = 1; e.blockTime = 0; Game.render(1, CONFIG.step); Game.render(1, CONFIG.step);
-    expect.ok(markLines.shown && markLines.shown.kind === 'door', 'the pips show: the door\'s line takes over');
+    expect.ok(markLines.shown && markLines.shown.kind === 'door', 'the pips show: the door\'s line');
     markLines.forget(); settings.lessons = false; Game.render(1, CONFIG.step);
     expect.ok(!markLines.shown, 'Lessons off: no line');
   }));

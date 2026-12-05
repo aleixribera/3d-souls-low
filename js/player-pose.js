@@ -320,7 +320,9 @@ Player.prototype.pose = function (tt, ctx) {
       break;
     case PS.JUMP: case PS.FALL:
       r.legL.rotation.x = -0.5; r.legR.rotation.x = 0.3; r.kneeL.rotation.x = 0.9; r.kneeR.rotation.x = 0.5; r.armL.rotation.x = -0.9; r.armR.rotation.x = -0.9; break;
-    case PS.ROLL: dashPose(r, tt, C.rollTime); break;   // the dash: a long, low, leaning lunge, blade trailing
+    case PS.ROLL: dashPose(r, tt, C.rollTime);   // the dash: a long, low, leaning lunge, blade trailing
+      if (this.vault) { const u = clamp(tt / C.rollTime, 0, 1); r.spin.position.y += Math.sin(u * Math.PI) * C.vault.lift; r.tip.rotation.x += Math.sin(u * Math.PI) * 0.9; r.kneeL.rotation.x = r.kneeR.rotation.x = 1.6 * Math.sin(u * Math.PI); }   // (pass 408) the vault's arc over a foe
+      break;
     case PS.ATTACK: {
       const at = this.charge === 1 ? this.attackT : this.attackT + (tt - this.stateTime), ch = this.attack.charge;
       if (this.attack.pose) {   // four-phase key poses (js/attack-anim.js)

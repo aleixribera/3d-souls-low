@@ -93,12 +93,12 @@
     // a pack: thugs fighting together spread round you instead of queueing on one side
     moves: { approach: { style: 'walk' }, pack: { weight: 0.4 } },
     attacks: [
-      { id: 'thugSwing', name: 'Pin Swing', anim: 'sweep', pose: 'hollowSwing', tracking: { rate: 3, commit: 0.7 }, markers: glint(0),
+      { id: 'thugSwing', signal: 'blue', name: 'Pin Swing', anim: 'sweep', pose: 'hollowSwing', tracking: { rate: 3, commit: 0.7 }, markers: glint(0),
         hits: [{ startup: 0.6, active: 0.12, follow: 0.16 }], recovery: 0.7, damage: 7, poise: 15, knock: 3, lunge: 1.4, range: 1.8, box: { w: 1.6, h: 1.0, d: 1.5, fwd: 1.0, y: 1.0 } },
-      { id: 'thugJab', name: 'Pin Jab', anim: 'stab', pose: 'enemyStab', tracking: { rate: 3.2, commit: 0.7 }, markers: glint(0), chance: 0.8,
+      { id: 'thugJab', signal: 'blue', name: 'Pin Jab', anim: 'stab', pose: 'enemyStab', tracking: { rate: 3.2, commit: 0.7 }, markers: glint(0), chance: 0.8,
         hits: [{ startup: 0.5, active: 0.1, follow: 0.12 }], recovery: 0.6, damage: 6, poise: 12, knock: 2, lunge: 1.6, range: 1.8, box: { w: 0.9, h: 1.0, d: 1.6, fwd: 1.0, y: 1.0 } },
       // red: he runs at you shoulder first from a few metres; dodge it, or vault him as he comes
-      { id: 'thugTackle', name: 'Tackle', anim: 'bash', pose: 'doorCharge', noParry: true, rollOnly: true, tracking: { rate: 2.4, commit: 0.5 }, minRange: 3, chance: 0.45,
+      { id: 'thugTackle', signal: 'red', name: 'Tackle', anim: 'bash', pose: 'doorCharge', noParry: true, rollOnly: true, tracking: { rate: 2.4, commit: 0.5 }, minRange: 3, chance: 0.45,
         dash: { speed: 8, from: 0.4 }, hits: [{ startup: 0.75, active: 0.16, follow: 0.2 }], recovery: 0.9,
         damage: 9, poise: 30, knock: 8, lunge: 2.5, range: 7, box: { w: 1.2, h: 1.6, d: 1.4, fwd: 0.9, y: 0.9 } },
     ] };
@@ -111,18 +111,18 @@
     flinchTime: 0, staggerTime: 1.6, parriedTime: 2.6,
     moves: { approach: { style: 'stalk', speed: 0.8, burst: 1.4 } },
     attacks: [
-      { id: 'haulSwing', name: 'Anchor Swing', anim: 'sweep', pose: 'anchorSwing', tracking: { rate: 2.2, commit: 0.65 }, markers: glint(0),
+      { id: 'haulSwing', signal: 'blue', name: 'Anchor Swing', anim: 'sweep', pose: 'anchorSwing', tracking: { rate: 2.2, commit: 0.65 }, markers: glint(0),
         hits: [{ startup: 0.75, active: 0.16, follow: 0.2 }], recovery: 0.9, damage: 16, poise: 40, knock: 6, lunge: 1.0, range: 3.0, box: { w: 3.0, h: 1.4, d: 2.6, fwd: 1.4, y: 1.0 } },
       // blue, from afar: shoulder first; anything of his own crew in the way is bowled over
-      { id: 'haulBarge', name: 'Shoulder Barge', anim: 'bash', pose: 'doorCharge', tracking: { rate: 2.0, commit: 0.5 }, markers: glint(0), minRange: 4, chance: 0.8,
+      { id: 'haulBarge', signal: 'blue', name: 'Shoulder Barge', anim: 'bash', pose: 'doorCharge', tracking: { rate: 2.0, commit: 0.5 }, markers: glint(0), minRange: 4, chance: 0.8,
         dash: { speed: 8, from: 0.45 }, trample: { damage: 20, knock: 12, poise: 200, reach: 0.8 },
         hits: [{ startup: 0.9, active: 0.16, follow: 0.25 }], recovery: 1.0, damage: 18, poise: 50, knock: 10, lunge: 3, range: 9, box: { w: 1.7, h: 2.0, d: 1.6, fwd: 1.2, y: 1.1 } },
       // red, low: jump it (it clears a jump: low box)
-      { id: 'haulSweep', name: 'Anchor Sweep', anim: 'sweep', pose: 'anchorSweep', noParry: true, tracking: { rate: 1.8, commit: 0.55 }, chance: 0.9,
+      { id: 'haulSweep', signal: 'red', name: 'Anchor Sweep', anim: 'sweep', pose: 'anchorSweep', noParry: true, tracking: { rate: 1.8, commit: 0.55 }, chance: 0.9,
         // shin high (top 0.5 m; y is the box's middle): a jump's feet clear it for about 0.4 s, the blow live 0.18 s of that
         hits: [{ startup: 1.0, active: 0.18, follow: 0.2 }], recovery: 1.2, damage: 20, poise: 45, knock: 6, lunge: 0.5, range: 3.4, box: { w: 5.0, h: 0.5, d: 3.4, fwd: 1.5, y: 0.25 } },
       // red: dodge or vault; the flukes bite the planks and he hauls them free (the long recovery: the big opening)
-      { id: 'haulDrop', name: 'Drop Anchor', anim: 'overhead', pose: 'anchorDrop', noParry: true, rollOnly: true, tracking: { rate: 1.8, commit: 0.5 }, chance: 0.8,
+      { id: 'haulDrop', signal: 'red', name: 'Drop Anchor', anim: 'overhead', pose: 'anchorDrop', noParry: true, rollOnly: true, tracking: { rate: 1.8, commit: 0.5 }, chance: 0.8,
         hits: [{ startup: 1.2, active: 0.14, follow: 0.4 }], recovery: 2.2, damage: 30, heavy: true, poise: 60, knock: 7, lunge: 1.0, range: 3.2,
         box: { w: 1.8, h: 2.2, d: 2.8, fwd: 1.8, y: 0.9 }, impact: { ring: 2.2, crack: 1.2, dust: 14, shake: 0.08 } },
     ] };

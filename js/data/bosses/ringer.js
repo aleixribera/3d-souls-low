@@ -260,55 +260,55 @@ MODEL_DEFS.ringerOfThrale = {
     attacks: [
       // ---- chained ------------------------------------------------------------------------------------------------------
       // The Hour Struck: the ball hung down her back, held, brought over onto you. Step aside, not back.
-      { id: 'strikeHour', name: 'The Hour Struck', anim: 'chop', pose: 'ringerHourStruck', tracking: { rate: 2.0, commit: 0.6 }, markers: glint(0),
+      { id: 'strikeHour', signal: 'blue', name: 'The Hour Struck', anim: 'chop', pose: 'ringerHourStruck', tracking: { rate: 2.0, commit: 0.6 }, markers: glint(0),
         hits: [{ startup: 1.45, active: 0.14, follow: 0.5, hold: { at: 0.6, time: [0.35, 1.0], chance: 0.6 } }], recovery: 2.38,
         damage: 44, heavy: true, poise: 75, knock: 8, lunge: 1.2, range: 4.0, box: { w: 1.8, h: 3.2, d: 4.4, fwd: 2.5, y: 1.2 },
         impact: { ring: 2.6, crack: 1.4, dust: 14, shake: 0.12 } },
       // Change Ringing: low at the knees from her left (jump it or roll it), then high across from her right.
-      { id: 'changeRinging', name: 'Change Ringing', anim: 'sweep', pose: 'ringerChangeRinging', tracking: { rate: 2.6, commit: 0.6 }, markers: glint(0, 1),
+      { id: 'changeRinging', signal: 'blue', name: 'Change Ringing', anim: 'sweep', pose: 'ringerChangeRinging', tracking: { rate: 2.6, commit: 0.6 }, markers: glint(0, 1),
         hits: [{ startup: 0.95, active: 0.16, follow: 0.47, box: { w: 6.5, h: 0.9, d: 3.6, fwd: 1.6, y: 0.45 } },
                { startup: 0.6, active: 0.16, follow: 0.35, box: { w: 6.5, h: 1.2, d: 3.6, fwd: 1.6, y: 1.9 } }], recovery: 1.7,
         followUps: [{ attack: 'backstroke', if: 'behind', chance: 0.35 }],
         damage: 28, poise: 45, knock: 6, lunge: 1.4, range: 3.8, box: { w: 6.5, h: 0.9, d: 3.6, fwd: 1.6, y: 0.45 } },
       // The Rising Toll: from between her feet, up and over. Late: roll at the last moment.
-      { id: 'risingToll', name: 'The Rising Toll', anim: 'overhead', pose: 'ringerRisingToll', tracking: { rate: 2.8, commit: 0.7 }, markers: glint(0),
+      { id: 'risingToll', signal: 'blue', name: 'The Rising Toll', anim: 'overhead', pose: 'ringerRisingToll', tracking: { rate: 2.8, commit: 0.7 }, markers: glint(0),
         hits: [{ startup: 1.15, active: 0.14, follow: 0.4 }], recovery: 1.87,
         damage: 36, heavy: true, poise: 60, knock: 9, lunge: 1.6, range: 3.6, box: { w: 1.8, h: 3.4, d: 3.4, fwd: 1.9, y: 1.5 } },
       // The Clapper Drive: a short jab to draw you in, then the long drive.
-      { id: 'clapperDrive', name: 'The Clapper Drive', anim: 'thrust', pose: 'ringerClapperDrive', tracking: { rate: 3.0, commit: 0.7 }, markers: glint(0, 1),
+      { id: 'clapperDrive', signal: 'blue', name: 'The Clapper Drive', anim: 'thrust', pose: 'ringerClapperDrive', tracking: { rate: 3.0, commit: 0.7 }, markers: glint(0, 1),
         hits: [{ startup: 0.8, active: 0.1, follow: 0.47, box: { w: 1.0, h: 1.4, d: 2.8, fwd: 1.9, y: 1.2 } },
                { startup: 0.55, active: 0.14, follow: 0.35, hold: { at: 0.6, time: [0.2, 0.6], chance: 0.45 } }], recovery: 1.7,
         damage: 28, poise: 45, knock: 7, lunge: 3.0, range: 4.4, box: { w: 1.2, h: 1.4, d: 4.4, fwd: 2.7, y: 1.2 } },
       // The Fetter Stamp: the knee up, the fettered foot stamped down on you (parry the fetter, pass 142); a ring runs out of
       // the stones after it (jump or roll it). It flows on into the rising toll or the hour struck.
-      { id: 'fetterStamp', name: 'The Fetter Stamp', anim: 'stomp', pose: 'ringerFetterStamp', tracking: { rate: 1.8, commit: 0.5 }, chance: 0.45, markers: glint(0),
+      { id: 'fetterStamp', signal: 'blue', name: 'The Fetter Stamp', anim: 'stomp', pose: 'ringerFetterStamp', tracking: { rate: 1.8, commit: 0.5 }, chance: 0.45, markers: glint(0),
         hits: [{ tell: 'footL', startup: 0.95, active: 0.12, follow: 0.3, box: STAMP, impact: { ring: 1.6, crack: 1.2, dust: 8, shake: 0.08 } },
                { tell: 'footL', startup: 0.48, follow: 0.2, noParry: true, ...knell(0.8, 5.5, 1.4, 0.45), impact: { ring: 2.6, crack: 0, dust: 12, shake: 0.1 } }], recovery: 1.2,
         followUps: [{ attack: 'risingToll', if: 'near', chance: 0.29 }, { attack: 'strikeHour', if: 'any', chance: 0.18 }],
         damage: 22, poise: 35, knock: 6, lunge: 0.4, range: 2.8, box: STAMP },
       // Behind her: a look over her shoulder and the clapper swung back round. Parry it (pass 142).
-      { id: 'backstroke', name: 'The Backstroke', anim: 'sweep', pose: 'ringerBackstroke', markers: glint(0), when: 'behind', tracking: { rate: 1, commit: 0.3 }, chance: 4,
+      { id: 'backstroke', signal: 'blue', name: 'The Backstroke', anim: 'sweep', pose: 'ringerBackstroke', markers: glint(0), when: 'behind', tracking: { rate: 1, commit: 0.3 }, chance: 4,
         hits: [{ startup: 0.7, active: 0.14, follow: 0.3 }], recovery: 1.53,
         damage: 24, poise: 40, knock: 8, lunge: 0, range: 3.4, box: { w: 3.6, h: 2.0, d: 3.0, fwd: -1.5, y: 1.0 } },
       // Calling Across the Ring: from inside her circle, to you standing off: the clapper listened to, then struck on the
       // floor. The knell runs out to 20 m. Jump it (or roll through it); a shield does not stop it.
-      { id: 'callAcross', name: 'Calling Across the Ring', anim: 'chop', pose: 'ringerCallAcross', noParry: true, rollOnly: true, tracking: { rate: 2.0, commit: 0.8 },
+      { id: 'callAcross', signal: 'red', name: 'Calling Across the Ring', anim: 'chop', pose: 'ringerCallAcross', noParry: true, rollOnly: true, tracking: { rate: 2.0, commit: 0.8 },
         minRange: 6, chance: 0.5,
         hits: [{ startup: 1.5, follow: 0.4, hold: { at: 0.7, time: [0.2, 0.7], chance: 0.5 }, ...knell(1, 20, 1.4, 1.5), impact: { ring: 3.0, crack: 1.0, dust: 12, shake: 0.1 } }],
         recovery: 2.04, damage: 24, poise: 30, knock: 5, lunge: 0, range: 20, box: RING(1, 20, 1.4, 1.5) },
       // Drinking where she can see it: the same call, sooner.
-      { id: 'callPunish', name: 'Calling Across the Ring', anim: 'chop', pose: 'ringerCallAcross', noParry: true, rollOnly: true, when: 'healing', tracking: { rate: 2.6, commit: 0.8 },
+      { id: 'callPunish', signal: 'red', name: 'Calling Across the Ring', anim: 'chop', pose: 'ringerCallAcross', noParry: true, rollOnly: true, when: 'healing', tracking: { rate: 2.6, commit: 0.8 },
         minRange: 4, chance: 3,
         hits: [{ startup: 0.95, follow: 0.4, ...knell(1, 20, 1.4, 1.5), impact: { ring: 3.0, crack: 1.0, dust: 12, shake: 0.1 } }],
         recovery: 1.7, damage: 26, poise: 30, knock: 5, lunge: 0, range: 20, box: RING(1, 20, 1.4, 1.5) },
       // ---- over the line ------------------------------------------------------------------------------------------------
       // The Hour Struck twice: the ball struck again where it lies, and a knell runs out from it.
-      { id: 'strikeHour2', name: 'The Hour Struck', anim: 'chop', pose: 'ringerHourStruck2', tracking: { rate: 2.2, commit: 0.6 }, markers: glint(0),
+      { id: 'strikeHour2', signal: 'blue', name: 'The Hour Struck', anim: 'chop', pose: 'ringerHourStruck2', tracking: { rate: 2.2, commit: 0.6 }, markers: glint(0),
         hits: [{ startup: 1.35, active: 0.14, follow: 0.6, hold: { at: 0.6, time: [0.3, 0.9], chance: 0.55 }, impact: { ring: 2.6, crack: 1.4, dust: 14, shake: 0.12 } },
                { startup: 0.45, follow: 0.45, noParry: true, ...knell(1, 10, 1.5, 0.7), impact: { ring: 3.4, crack: 0, dust: 12, shake: 0.1 } }], recovery: 2.21,
         damage: 44, heavy: true, poise: 75, knock: 8, lunge: 1.2, range: 4.0, box: { w: 1.8, h: 3.2, d: 4.4, fwd: 2.5, y: 1.2 } },
       // Two Fetters: the left foot stamped on you (parry it) and its ring, then the right, wider (jump it).
-      { id: 'fetterStamp2', name: 'The Fetter Stamp', anim: 'stomp', pose: 'ringerFetterStamp2', tracking: { rate: 1.8, commit: 0.5 }, chance: 0.45, markers: glint(0),
+      { id: 'fetterStamp2', signal: 'blue', name: 'The Fetter Stamp', anim: 'stomp', pose: 'ringerFetterStamp2', tracking: { rate: 1.8, commit: 0.5 }, chance: 0.45, markers: glint(0),
         hits: [{ tell: 'footL', startup: 0.9, active: 0.12, follow: 0.3, box: STAMP, impact: { ring: 1.6, crack: 1.2, dust: 8, shake: 0.08 } },
                { tell: 'footL', startup: 0.48, follow: 0.3, noParry: true, ...knell(0.8, 5.5, 1.4, 0.45), impact: { ring: 2.6, crack: 0, dust: 12, shake: 0.1 } },
                { tell: 'footR', startup: 0.65, follow: 0.3, noParry: true, ...knell(1, 9, 1.6, 0.6), impact: { ring: 4.0, crack: 1.8, dust: 18, shake: 0.14 } }], recovery: 1.5,
@@ -316,26 +316,26 @@ MODEL_DEFS.ringerOfThrale = {
         damage: 24, poise: 40, knock: 7, lunge: 0.4, range: 2.8, box: STAMP },
       // Over the Line (the phase opener): the clapper raised high, her arm flung wide, her face lifted; brought down on
       // the floor where her circle ends (parry the ball, pass 142), and the great knell runs out to the walls (jump it).
-      { id: 'overTheLine', name: 'Over the Ropes', anim: 'chop', pose: 'ringerOverTheLine', markers: glint(0), tracking: { rate: 1.6, commit: 0.6 }, chance: 0.1,
+      { id: 'overTheLine', signal: 'blue', name: 'Over the Ropes', anim: 'chop', pose: 'ringerOverTheLine', markers: glint(0), tracking: { rate: 1.6, commit: 0.6 }, chance: 0.1,
         hits: [{ startup: 1.6, active: 0.16, follow: 0.7, box: { w: 3.2, h: 2.4, d: 3.6, fwd: 1.4, y: 1.0 }, impact: { ring: 3.6, crack: 1.8, dust: 20, shake: 0.18 } },
                { startup: 0.35, follow: 0.5, noParry: true, ...knell(1, 22, 1.6, 1.6), impact: { ring: 5.0, crack: 0, dust: 14, shake: 0.12 } }],
         recovery: 2.72, damage: 40, heavy: true, poise: 70, knock: 9, lunge: 0.6, range: 3.6, box: { w: 3.2, h: 2.4, d: 3.6, fwd: 1.4, y: 1.0 } },
       // The Nine Tailors: knelt, she counts them out: three knells at a steady pace, then a fourth, heavier and wider.
       // Jump each on the beat; her body is open between them.
-      { id: 'nineTailors', name: 'The Nine Tailors', anim: 'chop', pose: 'ringerNineTailors', noParry: true, rollOnly: true, tracking: { rate: 1.2, commit: 0.4 }, chance: 0.3,
+      { id: 'nineTailors', signal: 'red', name: 'The Nine Tailors', anim: 'chop', pose: 'ringerNineTailors', noParry: true, rollOnly: true, tracking: { rate: 1.2, commit: 0.4 }, chance: 0.3,
         hits: [{ startup: 1.4, follow: 0.4, ...knell(1, 12, 1.2, 0.9), impact: { ring: 2.4, crack: 0.8, dust: 8, shake: 0.06 } },
                { startup: 0.5, follow: 0.4, ...knell(1, 12, 1.2, 0.9), impact: { ring: 2.4, crack: 0, dust: 8, shake: 0.06 } },
                { startup: 0.5, follow: 0.4, ...knell(1, 12, 1.2, 0.9), impact: { ring: 2.4, crack: 0, dust: 8, shake: 0.06 } },
                { startup: 0.95, follow: 0.5, ...knell(1, 20, 1.6, 1.4), impact: { ring: 4.4, crack: 1.6, dust: 18, shake: 0.14 } }],
         recovery: 2.72, damage: 20, poise: 30, knock: 5, lunge: 0, range: 12, box: RING(1, 12, 1.2, 0.9) },
       // The Peal: four quick blows from the shoulders, left, right, left, the last into the floor with a short knell.
-      { id: 'peal', name: 'The Peal', anim: 'chop', pose: 'ringerPeal', tracking: { rate: 3.0, commit: 0.65 }, markers: glint(0, 1, 2),
+      { id: 'peal', signal: 'blue', name: 'The Peal', anim: 'chop', pose: 'ringerPeal', tracking: { rate: 3.0, commit: 0.65 }, markers: glint(0, 1, 2),
         hits: [{ startup: 0.75, active: 0.12, follow: 0.43 }, { startup: 0.38, active: 0.12, follow: 0.43 }, { startup: 0.38, active: 0.12, follow: 0.43 },
                { startup: 0.65, follow: 0.4, noParry: true, ...knell(0.8, 6, 1.4, 0.45), impact: { ring: 2.8, crack: 1.2, dust: 12, shake: 0.1 } }],
         recovery: 2.04, damage: 24, poise: 35, knock: 5, lunge: 1.6, range: 3.6, box: { w: 2.4, h: 2.6, d: 3.6, fwd: 1.9, y: 1.2 } },
       // Out of the Ring: a crouch, the clapper over her shoulder; a leap, and it comes down where she lands (parry it, pass
       // 142), a knell after (jump it).
-      { id: 'outOfTheRing', name: 'Out of the Ring', anim: 'chop', pose: 'ringerOutOfTheRing', markers: glint(0), tracking: { rate: 2.4, commit: 0.5 }, minRange: 5, chance: 0.35,
+      { id: 'outOfTheRing', signal: 'blue', name: 'Out of the Ring', anim: 'chop', pose: 'ringerOutOfTheRing', markers: glint(0), tracking: { rate: 2.4, commit: 0.5 }, minRange: 5, chance: 0.35,
         hits: [{ startup: 1.4, active: 0.14, follow: 0.65, leap: { from: 0.45, max: 13, short: 1.4 }, impact: { ring: 4.6, crack: 2.2, dust: 22, shake: 0.18 } },
                { startup: 0.35, follow: 0.5, noParry: true, ...knell(1, 9, 1.5, 0.55), impact: { ring: 3.6, crack: 0, dust: 10, shake: 0.1 } }],
         recovery: 2.89, damage: 46, heavy: true, poise: 85, knock: 10, lunge: 0, range: 13, box: { w: 2.4, h: 2.8, d: 4.4, fwd: 2.4, y: 1.0 } },

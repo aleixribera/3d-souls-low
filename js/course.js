@@ -77,17 +77,13 @@ const course = (() => {
       // one locked on first, so the blow deflected is on the dummy the counter goes to (its cracks are its own).
       let near = null, nd = Infinity;
       for (const e of dummies(g)) {
-        const a = e.def.attacks[0], reach = (a.box ? a.box.fwd + a.box.d / 2 : a.range) + p.radius, d = Math.hypot(e.x - p.x, e.z - p.z) - (e === g.lock ? 1e3 : 0);
+        const a = e.def.attacks[0], reach = (a.box ? a.box.fwd + a.box.d / 2 : a.range) + p.radius, d = Math.hypot(e.x - p.x, e.z - p.z);
         if (d <= reach && d < nd) { near = e; nd = d; }
       }
       run.far = near ? 0 : run.far + dt;
       if (run.far >= C().farHint) { t.hint = 'Step up to a dummy'; run.far = -C().farHint; }
       run.swingT = near && near.state === ES.IDLE ? run.swingT + dt : 0;   // `gap` s of the dummy at rest between blows
       if (near && run.swingT >= C().gap && swingAt(near, p)) run.swingT = 0;
-    }
-    if (S.dummies) {   // switching needs a lock to move: a player not locked on is told so
-      run.far = g.lock ? 0 : run.far + dt;
-      if (run.far >= C().farHint) { t.hint = 'Lock on first'; run.far = -C().farHint; }
     }
     const L = S.lesson ? LESSONS[S.lesson] : null, check = S.check || (L && L.check);
     if (check && check(g, t)) seal();

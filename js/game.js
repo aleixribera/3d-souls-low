@@ -18,8 +18,6 @@ const Game = {
   teacher: null,
   player: null, enemies: [], zones: [], renderHooks: [], timeScale: 1, hitstop: 0, shake: 0, shakeDur: 1, shakeAmp: 0, complete: false,
   lock: null, lockLost: 0, lockHidden: 0, restartArm: 0,
-  retarget: true,        // always-retarget lock-on (see updateLock): off once Q lets go of a lock
-  tapLock: null,         // a foe tapped on the touch screen (js/touch.js), locked at the next updateLock
   spawn: null, deathTimer: 0,
   hazardTimers: new Map(),   // the human's hazard-floor tick clocks (Player.standInHazards)
   cleared: new Set(),    // checkpoints: keys of the enemies killed before the last rest (they stay dead until a restart)
@@ -104,7 +102,7 @@ const Game = {
       input.pressed.clear();
       this.hitstop = 0; this.shake = 0; this.complete = false; this.deathTimer = 0; this.restartArm = 0; this.nextTimer = 0;
       $('fade').classList.remove('show');   // fades back in after a level transition
-      this.setLock(null); this.killWait = 0; this.retarget = true; crowd.reset(); if (typeof riot !== 'undefined') riot.reset(); this.cleared = new Set(); this.hazardTimers = new Map();
+      this.setLock(null); crowd.reset(); if (typeof riot !== 'undefined') riot.reset(); this.cleared = new Set(); this.hazardTimers = new Map();
       const def = this.level;
       world = makeWorld(def, loadStage(def));
       const start = def.playerStart || def.start;
@@ -184,7 +182,7 @@ const Game = {
       : { x: b.x + (b.x > p.x ? -off : off), z: b.z, yaw: this.level.start ? this.level.start.yaw : p.yaw };
     for (const e of this.enemies) if (!e.alive() && e.key) this.cleared.add(e.key);   // a checkpoint: everything beaten so far stays beaten
     this.respawnEnemies();
-    this.setLock(null); this.retarget = true;
+    this.setLock(null);
     hud.showRested();
     events.emit('rest', { bonfire: b });
   },
@@ -265,7 +263,7 @@ const Game = {
       // Death: the world slows to a stop, then the player returns to the last rested bonfire.
       this.deathTimer += dt; this.hitstop = Math.max(0, this.hitstop - dt);   // the killing blow's hit-pause still ends
       if (this.deathTimer >= CONFIG.death.respawnDelay) {   // back at the bonfire; the world resets as when resting
-        this.setLock(null); this.spawnPlayer(); this.retarget = true;   // the lock let go first: the camera's snap frames no old foe (pass 325)
+        this.setLock(null); this.spawnPlayer();   // the lock let go first: the camera's snap frames no old foe (pass 325)
         this.respawnEnemies();
         events.emit('respawn', { player: this.player });
         return;
@@ -362,13 +360,6 @@ const Game = {
     if (typeof multiplayer !== 'undefined' && multiplayer.active()) multiplayer.applySpectatorView();
     else if (typeof replayView !== 'undefined' && replayView.active) replayView.render(this, alpha, placed);   // the recorded players' bodies and the replay's camera
     projectiles.render(frozen ? 1 : alpha);
-    const lockAt = this.lock && placed.find(([b]) => b === this.lock);
-    lockMarker.visible = !!lockAt;
-    if (lockAt) {
-      const q = lockAt[1];
-      lockMarker.position.set(q.x, q.y + overheadY(this.lock) + CONFIG.lock.markerGap, q.z);
-      lockMarker.rotation.y = t * 2.5;
-    }
     for (const g of world.gates) placeGate(g);
     for (const f of stage.bonfireFires || []) { const lit = this.bonfireLit(f.bonfire); f.group.visible = lit; f.flame.base = lit ? f.base : 0; }   // cold until lit
     for (const t of world.traps) placeTrap(t);

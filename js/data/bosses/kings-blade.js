@@ -308,78 +308,78 @@
       // ---- the blade --------------------------------------------------------------------------------------------------
       // The Oath Guard: the shield high, the sword over its rim; it waits. Strike its front and it turns the blow and
       // answers; a heavy blow breaks the stance open; wait, or circle, and the sword comes over the rim (parry it).
-      { id: 'oathGuard', name: 'On Guard', anim: 'thrust', pose: 'kbOath', tracking: { rate: 3.2, commit: 0.85 }, markers: glint(0), chance: 1.3,
+      { id: 'oathGuard', signal: 'blue', name: 'On Guard', anim: 'thrust', pose: 'kbOath', tracking: { rate: 3.2, commit: 0.85 }, markers: glint(0), chance: 1.3,
         hits: [{ startup: 1.9, active: 0.14, follow: 0.3, hold: { at: 0.75, time: [0.4, 1.4], chance: 0.6 }, counter: { answer: 'theAnswer', from: 0.12 } }], recovery: 1.6,
         damage: 32, poise: 50, knock: 7, lunge: 2.0, range: 4.6, box: THRUST },
       // The Answer: only ever a blow turned on the Oath Guard; the shield into you, then the sword down across.
-      { id: 'theAnswer', name: 'The Riposte', anim: 'sweep', pose: 'kbAnswer', tracking: { rate: 3.4, commit: 0.75 }, markers: glint(1), chance: 0,
+      { id: 'theAnswer', signal: 'blue', name: 'The Riposte', anim: 'sweep', pose: 'kbAnswer', tracking: { rate: 3.4, commit: 0.75 }, markers: glint(1), chance: 0,
         hits: [{ startup: 0.42, active: 0.12, follow: 0.42, damage: 16, box: SHIELD, tell: 'shield' }, { startup: 0.5, active: 0.14, follow: 0.25 }], recovery: 1.6,
         damage: 30, poise: 55, knock: 8, lunge: 1.4, range: 4, box: CUT },
       // Keeping the River: across at the waist; a step and up from low; the shield driven after it.
-      { id: 'keepingRiver', name: 'Parade Drill', anim: 'sweep', pose: 'kbRiver', tracking: { rate: 2.8, commit: 0.65 }, markers: glint(0, 1), chance: 0.9,
+      { id: 'keepingRiver', signal: 'blue', name: 'Parade Drill', anim: 'sweep', pose: 'kbRiver', tracking: { rate: 2.8, commit: 0.65 }, markers: glint(0, 1), chance: 0.9,
         hits: [{ startup: 0.95, active: 0.16, follow: 0.42, hold: { at: 0.7, time: [0.35, 0.9], chance: 0.5, creep: 0.3 } },   // (pass 291) the drill's first cut held, the blade creeping back: a delayed swing
                { startup: 0.45, active: 0.14, follow: 0.45, step: { from: 0.2, speed: 3, side: 0 }, box: CUT },
                { startup: 0.45, active: 0.12, follow: 0.2, damage: 14, box: SHIELD, tell: 'shield' }], recovery: 1.8,
         followUps: [{ attack: 'theTurn', if: 'behind', chance: 0.36 }],
         damage: 26, poise: 45, knock: 6, lunge: 1.2, range: 3.8, box: WAIST },
       // The King's Reach: drawn back at the shoulder, held; a long lunge.
-      { id: 'kingsReach', name: 'The Long Lunge', anim: 'thrust', pose: 'kbReach', tracking: { rate: 3.0, commit: 0.75 }, markers: glint(0), chance: 0.7,
+      { id: 'kingsReach', signal: 'blue', name: 'The Long Lunge', anim: 'thrust', pose: 'kbReach', tracking: { rate: 3.0, commit: 0.75 }, markers: glint(0), chance: 0.7,
         hits: [{ startup: 1.15, active: 0.14, follow: 0.3, hold: { at: 0.6, time: [0.3, 1.1], chance: 0.55 } }], recovery: 1.8,
         followUps: [{ attack: 'keepingRiver', if: 'near', chance: 0.3 }],   // (pass 291) a lunge that lands close runs on into the drill
         damage: 36, poise: 55, knock: 8, lunge: 5.0, range: 6.5, box: THRUST },
       // The Shield Wall: from off, a run behind the shield, the shield first (roll it: it cannot be parried); a cut over it
       // (parry it; pass 152, the whole attack was unparriable).
-      { id: 'shieldWall', name: 'Boarding Rush', anim: 'bash', pose: 'kbWall', tracking: { rate: 3.0, commit: 0.45 }, chance: 0.5, minRange: 4.5, dash: { speed: 10, from: 0.45 }, markers: glint(1),
+      { id: 'shieldWall', signal: 'blue', name: 'Boarding Rush', anim: 'bash', pose: 'kbWall', tracking: { rate: 3.0, commit: 0.45 }, chance: 0.5, minRange: 4.5, dash: { speed: 10, from: 0.45 }, markers: glint(1),
         hits: [{ startup: 0.95, active: 0.14, follow: 0.45, noParry: true, box: SHIELD, tell: 'shield' }, { startup: 0.55, active: 0.14, follow: 0.25, damage: 28, box: CUT }], recovery: 1.9,
         damage: 24, heavy: true, poise: 70, knock: 10, lunge: 0, range: 11, box: SHIELD },
       // The Crown's Weight: the shield a roof over its head, the sword laid back under it, held; straight down.
-      { id: 'crownsWeight', name: 'Icebreaker', anim: 'chop', pose: 'kbCrown', tracking: { rate: 2.2, commit: 0.6 }, markers: glint(0), chance: 0.6,
+      { id: 'crownsWeight', signal: 'blue', name: 'Icebreaker', anim: 'chop', pose: 'kbCrown', tracking: { rate: 2.2, commit: 0.6 }, markers: glint(0), chance: 0.6,
         hits: [{ startup: 1.3, active: 0.14, follow: 0.35, hold: { at: 0.6, time: [0.3, 1.0], chance: 0.5 }, impact: { ring: 1.8, crack: 1.0, dust: 10, shake: 0.08 } }], recovery: 2.1,
         followUps: [{ attack: 'keepingRiver', if: 'near', chance: 0.18 }],
         damage: 42, heavy: true, poise: 70, knock: 8, lunge: 1.0, range: 4.0, box: CHOP },
       // Gives Ground: struck, it springs back with a parting cut, then comes again with the reach.
-      { id: 'givesGround', name: 'Give Ground', anim: 'sweep', pose: 'kbGround', when: 'struck', tracking: { rate: 3.0, commit: 0.7 }, markers: glint(1), chance: 0.8,
+      { id: 'givesGround', signal: 'blue', name: 'Give Ground', anim: 'sweep', pose: 'kbGround', when: 'struck', tracking: { rate: 3.0, commit: 0.7 }, markers: glint(1), chance: 0.8,
         hits: [{ startup: 0.45, active: 0.14, follow: 0.45, leap: { from: 0.15, max: 6, back: 4.5 }, box: CUT },
                { startup: 0.75, active: 0.14, follow: 0.3, damage: 34, box: THRUST }], recovery: 1.8,
         damage: 22, poise: 45, knock: 6, lunge: 5.0, range: 3.4, box: CUT },
       // The Turn: behind it, a look over its shoulder; the sword comes round.
-      { id: 'theTurn', name: 'About Turn', anim: 'sweep', pose: 'kbTurn', when: 'behind', tracking: { rate: 1, commit: 0.3 }, chance: 4,
+      { id: 'theTurn', signal: 'blue', name: 'About Turn', anim: 'sweep', pose: 'kbTurn', when: 'behind', tracking: { rate: 1, commit: 0.3 }, chance: 4,
         hits: [{ startup: 0.6, active: 0.16, follow: 0.3 }], recovery: 1.4,
         damage: 26, poise: 40, knock: 8, lunge: 0, range: 3.4, box: { w: 4.6, h: 1.8, d: 4.6, fwd: -0.6, y: 1.1 } },
       // The Shield's Rim: at its shield side, the shield swung out at you, rim first.
-      { id: 'rimStrike', name: 'Rim Strike', anim: 'bash', pose: 'kbRim', when: 'flank', tracking: { rate: 4, commit: 0.5 }, chance: 2,
+      { id: 'rimStrike', signal: 'blue', name: 'Rim Strike', anim: 'bash', pose: 'kbRim', when: 'flank', tracking: { rate: 4, commit: 0.5 }, chance: 2,
         hits: [{ startup: 0.5, active: 0.14, follow: 0.2, tell: 'shield' }], recovery: 1.4,
         damage: 18, heavy: true, poise: 60, knock: 9, lunge: 0.6, range: 2.8, box: { w: 2.6, h: 1.8, d: 2.4, fwd: 0.8, y: 1.1 } },
       // Drinking where it can see you: the reach, sooner and longer.
-      { id: 'reachPunish', name: 'The Long Lunge', anim: 'thrust', pose: 'kbReach', when: 'healing', tracking: { rate: 3.4, commit: 0.8 }, markers: glint(0), chance: 3,
+      { id: 'reachPunish', signal: 'blue', name: 'The Long Lunge', anim: 'thrust', pose: 'kbReach', when: 'healing', tracking: { rate: 3.4, commit: 0.8 }, markers: glint(0), chance: 3,
         hits: [{ startup: 0.7, active: 0.16, follow: 0.35 }], recovery: 1.6,
         damage: 32, poise: 55, knock: 8, lunge: 6.0, range: 7.5, box: THRUST },
       // ---- Ember-Worn ---------------------------------------------------------------------------------------------------
       // The Torch Taken Up (the phase opener): raised like a torch, driven into the ice; the fire runs out from it.
       // It cannot be hurt through it (as every boss's change).
-      { id: 'torchTaken', name: 'The Salute', anim: 'chop', pose: 'kbTorch', noParry: true, rollOnly: true, invulnerable: true, tracking: { rate: 1.6, commit: 0.5 }, chance: 0.1,
+      { id: 'torchTaken', signal: 'red', name: 'The Salute', anim: 'chop', pose: 'kbTorch', noParry: true, rollOnly: true, invulnerable: true, tracking: { rate: 1.6, commit: 0.5 }, chance: 0.1,
         hits: [{ startup: 1.6, active: 0.5, follow: 0.4, box: RING(0.6, 8, 1.4, 0.5), impact: { ring: 4.0, crack: 1.8, dust: 18, shake: 0.16 } }], recovery: 2.2,
         damage: 30, poise: 50, knock: 9, lunge: 0, range: 7, box: RING(0.6, 8, 1.4, 0.5) },
       // Corvel Burns: the torch raised, held; three blows landed through it and the memory refuses (it kneels, open).
       // Otherwise it is driven down, and the fire runs out across the ice twice: roll each.
-      { id: 'corvel', name: 'Frostgate Holds', anim: 'chop', pose: 'kbCorvel', noParry: true, rollOnly: true, tracking: { rate: 1.6, commit: 0.4 }, chance: 0.35,
+      { id: 'corvel', signal: 'red', name: 'Frostgate Holds', anim: 'chop', pose: 'kbCorvel', noParry: true, rollOnly: true, tracking: { rate: 1.6, commit: 0.4 }, chance: 0.35,
         hits: [{ startup: 2.4, active: 0.5, follow: 0.6, falter: { hits: 3 }, box: RING(0.6, 7, 1.4, 0.5), impact: { ring: 4.0, crack: 1.8, dust: 18, shake: 0.16 } },
                { startup: 0.7, active: 0.5, follow: 0.4, damage: 26, box: RING(0.6, 11, 1.6, 0.7) }], recovery: 2.4,
         damage: 34, heavy: true, poise: 60, knock: 9, lunge: 0, range: 9, box: RING(0.6, 7, 1.4, 0.5) },
       // The Hunger's Cuts: the burning shield driven in, the blade over its rim, then raised over the shield and down across.
-      { id: 'hungerCuts', name: 'Count of Three', anim: 'sweep', pose: 'kbHunger', tracking: { rate: 3.2, commit: 0.7 }, markers: glint(0, 1, 2), chance: 0.9,
+      { id: 'hungerCuts', signal: 'blue', name: 'Count of Three', anim: 'sweep', pose: 'kbHunger', tracking: { rate: 3.2, commit: 0.7 }, markers: glint(0, 1, 2), chance: 0.9,
         hits: [{ startup: 0.72, active: 0.12, follow: 0.38, damage: 16, box: SHIELD, tell: 'shield', step: { from: 0.3, speed: 4, side: 0 } },
                { startup: 0.3, active: 0.12, follow: 0.42, box: THRUST },
                { startup: 0.6, active: 0.14, follow: 0.25, damage: 32, box: CHOP, step: { from: 0.2, speed: 3, side: 0 }, hold: { at: 0.7, time: [0.25, 0.7], chance: 0.5, creep: 0.2 } }], recovery: 2.1,   // (pass 291) the third count held: wait for it
         damage: 22, poise: 35, knock: 5, lunge: 1.0, range: 3.6, box: { w: 4.0, h: 1.6, d: 3.0, fwd: 1.6, y: 1.0 } },
       // The Ember Leaps: sunk low to spring, a leap from far off, and down where you were, in fire. Parried as it lands
       // (pass 152): the King's sword, not the fire (the fire is its impact).
-      { id: 'emberLeap', name: 'Ice Leap', anim: 'chop', pose: 'kbLeap', tracking: { rate: 2.6, commit: 0.6 }, chance: 0.5, minRange: 5, markers: glint(0),
+      { id: 'emberLeap', signal: 'blue', name: 'Ice Leap', anim: 'chop', pose: 'kbLeap', tracking: { rate: 2.6, commit: 0.6 }, chance: 0.5, minRange: 5, markers: glint(0),
         hits: [{ startup: 1.2, active: 0.16, follow: 0.4, leap: { from: 0.35, max: 11, short: 1.2 }, impact: { ring: 3.0, crack: 1.6, dust: 16, shake: 0.14 } }], recovery: 2.4,
         damage: 44, heavy: true, poise: 80, knock: 10, lunge: 0, range: 12, box: { w: 2.6, h: 2.6, d: 3.0, fwd: 1.0, y: 1.0 } },
       // The Shield Burns: at its shield side, the burning shield flung out wide and swung across into you (parry it); then
       // raised and slammed into the ice, the fire running out round it (roll it). Two blows since pass 152; it was the slam alone.
-      { id: 'shieldBurns', name: 'Rime Shield', anim: 'stomp', pose: 'kbShieldBurns', when: 'flank', tracking: { rate: 1, commit: 0.4 }, chance: 1.5, markers: glint(0),
+      { id: 'shieldBurns', signal: 'blue', name: 'Rime Shield', anim: 'stomp', pose: 'kbShieldBurns', when: 'flank', tracking: { rate: 1, commit: 0.4 }, chance: 1.5, markers: glint(0),
         hits: [{ startup: 0.8, active: 0.14, follow: 0.25, damage: 18, tell: 'shield', box: { w: 3.0, h: 1.8, d: 2.6, fwd: 0.9, y: 1.1 } },
                { startup: 0.55, active: 0.35, follow: 0.3, noParry: true, tell: 'shield', box: RING(0.4, 4, 1.2, 0.35), impact: { ring: 2.4, crack: 1.2, dust: 12, shake: 0.1 } }], recovery: 1.9,
         damage: 26, heavy: true, poise: 60, knock: 9, lunge: 0, range: 3.5, box: RING(0.4, 4, 1.2, 0.35) },

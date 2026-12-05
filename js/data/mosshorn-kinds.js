@@ -153,18 +153,18 @@
     // it stalks in like the beast, then lunges; two take opposite sides of you
     moves: { approach: { style: 'stalk', speed: 0.7, burst: 1.5 }, pack: { weight: 0.5 } },
     attacks: [
-      { id: 'crewSweep', name: 'Tine Sweep', anim: 'sweep', pose: 'crewSweep', noParry: true, learns: 'crewSweepKnown', tracking: { rate: 2.0, commit: 0.55 },
+      { id: 'crewSweep', signal: 'red', name: 'Tine Sweep', anim: 'sweep', pose: 'crewSweep', noParry: true, learns: 'crewSweepKnown', tracking: { rate: 2.0, commit: 0.55 },
         hits: [{ startup: 0.9, active: 0.2, follow: 0.18 }], recovery: 1.1, damage: 18, poise: 35, knock: 5, lunge: 0.6, range: 3.0, box: SWEEP_BOX },
       // learned: the sweep, then its hooks swept back high through where your jump or roll took you
-      { id: 'crewSweepKnown', name: 'Tine Sweep, learned', anim: 'sweep', pose: 'crewSweepKnown', noParry: true, learned: true, tracking: { rate: 2.4, commit: 0.6 },
+      { id: 'crewSweepKnown', signal: 'red', name: 'Tine Sweep, learned', anim: 'sweep', pose: 'crewSweepKnown', noParry: true, learned: true, tracking: { rate: 2.4, commit: 0.6 },
         hits: [{ startup: 0.9, active: 0.2, follow: 0.1 }, { startup: 0.45, active: 0.16, follow: 0.2, box: { w: 4.0, h: 1.4, d: 3.4, fwd: 1.6, y: 1.5 } }],
         recovery: 1.2, damage: 18, poise: 35, knock: 5, lunge: 1.2, range: 3.0, box: SWEEP_BOX },
-      { id: 'crewFling', name: 'Fling', anim: 'shove', pose: 'crewFling', noParry: true, rollOnly: true, learns: 'crewFlingKnown', tracking: { rate: 2.2, commit: 0.6 }, chance: 0.7,
+      { id: 'crewFling', signal: 'red', name: 'Fling', anim: 'shove', pose: 'crewFling', noParry: true, rollOnly: true, learns: 'crewFlingKnown', tracking: { rate: 2.2, commit: 0.6 }, chance: 0.7,
         hits: [FLING], recovery: 0.9, damage: 8, poise: 40, knock: 0, lunge: 1.4, range: 2.6, box: { w: 1.8, h: 1.8, d: 1.8, fwd: 1.3, y: 1.1 } },
       // learned: a feint hook to the side you rolled to, then the fling, closer
-      { id: 'crewFlingKnown', name: 'Fling, learned', anim: 'shove', pose: 'crewFlingKnown', noParry: true, rollOnly: true, learned: true, tracking: { rate: 3.0, commit: 0.7 },
+      { id: 'crewFlingKnown', signal: 'red', name: 'Fling, learned', anim: 'shove', pose: 'crewFlingKnown', noParry: true, rollOnly: true, learned: true, tracking: { rate: 3.0, commit: 0.7 },
         hits: [{ startup: 0.5, active: 0.12, follow: 0.1, damage: 10 }, FLING], recovery: 1.0, damage: 8, poise: 40, knock: 0, lunge: 2.2, range: 2.8, box: { w: 2.2, h: 1.8, d: 2.0, fwd: 1.3, y: 1.1 } },
-      { id: 'crewSnap', name: 'Snap', anim: 'thrust', pose: 'crewSnap', tracking: { rate: 3, commit: 0.7 }, markers: glint(0), chance: 1.1,
+      { id: 'crewSnap', signal: 'blue', name: 'Snap', anim: 'thrust', pose: 'crewSnap', tracking: { rate: 3, commit: 0.7 }, markers: glint(0), chance: 1.1,
         hits: [{ startup: 0.5, active: 0.12, follow: 0.14 }], recovery: 0.8, damage: 14, poise: 25, knock: 3, lunge: 1.2, range: 2.4, box: { w: 1.4, h: 1.4, d: 1.8, fwd: 1.4, y: 1.1 } },
     ] };
   const RISE = { w: 1, h: 1.0, d: 1, fwd: 0, y: 0.5, ring: { from: 0, to: 1.6, width: 2.4, time: 0.15 } };
@@ -176,12 +176,12 @@
     // sideways only, fast, circling with its great claw toward you; it stops dead and squares up to strike
     moves: { approach: { style: 'sidestep', speed: 6 } },
     attacks: [
-      { id: 'barrelSnap', name: 'Great Snap', anim: 'sweep', pose: 'barrelSnap', tracking: { rate: 2.6, commit: 0.7 }, markers: glint(0),
+      { id: 'barrelSnap', signal: 'blue', name: 'Great Snap', anim: 'sweep', pose: 'barrelSnap', tracking: { rate: 2.6, commit: 0.7 }, markers: glint(0),
         hits: [{ startup: 0.55, active: 0.14, follow: 0.18 }], recovery: 0.9, damage: 18, poise: 40, knock: 5, lunge: 0.8, range: 2.8, box: { w: 2.6, h: 1.4, d: 2.2, fwd: 1.4, y: 1.0 } },
-      { id: 'barrelClamp', name: 'Claw Clamp', anim: 'overhead', pose: 'barrelClamp', noParry: true, rollOnly: true, tracking: { rate: 2.0, commit: 0.55 }, chance: 0.7,
+      { id: 'barrelClamp', signal: 'red', name: 'Claw Clamp', anim: 'overhead', pose: 'barrelClamp', noParry: true, rollOnly: true, tracking: { rate: 2.0, commit: 0.55 }, chance: 0.7,
         hits: [{ startup: 1.2, active: 0.16, follow: 1.4, seize: { at: [-0.8, 1.2, 1.4], lift: 0.3, time: 1.2, dps: 10, escape: 0.22, throw: 6 } }], recovery: 1.0,
         damage: 8, poise: 40, knock: 0, lunge: 1.0, range: 2.8, box: { w: 1.8, h: 1.8, d: 1.8, fwd: 1.4, y: 1.0 } },
-      { id: 'barrelBurrow', name: 'Burrow', anim: 'stomp', pose: 'barrelBurrow', noParry: true, tracking: { rate: 2.0, commit: 0.3 }, minRange: 4, chance: 0.6,
+      { id: 'barrelBurrow', signal: 'red', name: 'Burrow', anim: 'stomp', pose: 'barrelBurrow', noParry: true, tracking: { rate: 2.0, commit: 0.3 }, minRange: 4, chance: 0.6,
         hits: [{ startup: 1.6, active: 0.2, follow: 0.3, burrow: { from: 0.15, lock: 0.6, speed: 8, turn: 2.4 }, impact: { ring: 2.4, crack: 1.4, dust: 18, shake: 0.08 } }],
         recovery: 1.4, damage: 20, heavy: true, poise: 50, knock: 7, lunge: 0, range: 14, box: RISE },
     ] };
@@ -193,13 +193,13 @@
     // rooted: never a step; one cap among many until you come within 5 m or strike it
     moves: { approach: { style: 'still' }, hide: { as: 'still', near: 5 } },
     attacks: [
-      { id: 'capRoots', name: 'Root Burst', anim: 'stomp', pose: 'capRoots', noParry: true, tracking: { rate: 2.0, commit: 0.55 }, chance: 1.2,
+      { id: 'capRoots', signal: 'red', name: 'Root Burst', anim: 'stomp', pose: 'capRoots', noParry: true, tracking: { rate: 2.0, commit: 0.55 }, chance: 1.2,
         hits: [{ startup: 0.95, active: 0.18, follow: 0.25, bolt: { lock: 0.5, look: 'root' } }], recovery: 1.0, damage: 16, poise: 35, knock: 6, lunge: 0, range: 8,
         box: { w: 1.6, h: 1.8, d: 1.6, fwd: 0, y: 0.9 } },
-      { id: 'capSlam', name: 'Cap Slam', anim: 'overhead', pose: 'capSlam', noParry: true, rollOnly: true, tracking: { rate: 1.6, commit: 0.4 }, chance: 1.1,
+      { id: 'capSlam', signal: 'red', name: 'Cap Slam', anim: 'overhead', pose: 'capSlam', noParry: true, rollOnly: true, tracking: { rate: 1.6, commit: 0.4 }, chance: 1.1,
         hits: [{ startup: 1.1, active: 0.16, follow: 0.3, impact: { ring: 3.2, crack: 1.4, dust: 18, shake: 0.08 } }], recovery: 1.3,
         damage: 22, heavy: true, poise: 50, knock: 7, lunge: 0, range: 3.0, box: { w: 5.2, h: 1.2, d: 5.2, fwd: 0, y: 0.6 } },
-      { id: 'capPuff', name: 'Spore Puff', anim: 'shove', pose: 'capPuff', noParry: true, tracking: { rate: 2.0, commit: 0.55 }, chance: 0.8,
+      { id: 'capPuff', signal: 'red', name: 'Spore Puff', anim: 'shove', pose: 'capPuff', noParry: true, tracking: { rate: 2.0, commit: 0.55 }, chance: 0.8,
         hits: [{ startup: 1.0, active: 0.3, follow: 0.2 }], recovery: 1.1, damage: 12, poise: 20, knock: 3, lunge: 0, range: 4.5, box: { w: 2.4, h: 2.0, d: 3.6, fwd: 2.4, y: 1.2 } },
     ] };
   const YEARLING = { ...foe, id: 'mhYearling', model: 'mhYearling', name: 'the Yearling', duel: true,
@@ -209,11 +209,11 @@
     // it circles its parent's way, sniffing, then rushes in
     moves: { approach: { style: 'stalk', speed: 0.6, burst: 1.7 } },
     attacks: [
-      { id: 'yearSnap', name: 'Snuffle and Snap', anim: 'thrust', pose: 'yearSnap', tracking: { rate: 2.6, commit: 0.7 }, markers: glint(0),
+      { id: 'yearSnap', signal: 'blue', name: 'Snuffle and Snap', anim: 'thrust', pose: 'yearSnap', tracking: { rate: 2.6, commit: 0.7 }, markers: glint(0),
         hits: [{ startup: 0.9, active: 0.14, follow: 0.2 }], recovery: 0.9, damage: 20, poise: 40, knock: 4, lunge: 1.6, range: 3.0, box: { w: 1.6, h: 1.4, d: 2.0, fwd: 1.9, y: 1.1 } },
-      { id: 'yearSweep', name: 'Tine Sweep', anim: 'sweep', pose: 'yearSweep', noParry: true, tracking: { rate: 1.8, commit: 0.55 }, chance: 0.9,
+      { id: 'yearSweep', signal: 'red', name: 'Tine Sweep', anim: 'sweep', pose: 'yearSweep', noParry: true, tracking: { rate: 1.8, commit: 0.55 }, chance: 0.9,
         hits: [{ startup: 1.0, active: 0.22, follow: 0.2 }], recovery: 1.2, damage: 22, poise: 45, knock: 6, lunge: 0.4, range: 3.4, box: { w: 5.0, h: 0.8, d: 3.6, fwd: 1.4, y: 0.4 } },
-      { id: 'yearRavening', name: 'Ravening', anim: 'thrust', pose: 'yearRavening', tracking: { rate: 2.4, commit: 0.7 }, markers: glint(2), minRange: 2.5, chance: 0.8,
+      { id: 'yearRavening', signal: 'blue', name: 'Ravening', anim: 'thrust', pose: 'yearRavening', tracking: { rate: 2.4, commit: 0.7 }, markers: glint(2), minRange: 2.5, chance: 0.8,
         hits: [{ startup: 0.6, active: 0.12, follow: 0.05, damage: 12 }, { startup: 0.43, active: 0.12, follow: 0.05, damage: 12 }, { startup: 0.43, active: 0.14, follow: 0.24 }],
         recovery: 1.1, damage: 18, poise: 40, knock: 5, lunge: 1.4, range: 5, box: { w: 1.6, h: 1.4, d: 2.0, fwd: 1.9, y: 1.1 } },
     ] };

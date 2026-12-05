@@ -292,19 +292,19 @@ MODEL_DEFS.motherAgathe = {
       // ---- the abbess -----------------------------------------------------------------------------------------------------
       // The Reaping Draw: laid out far to her right; a reap across, then drawn back low through your knees. Parry the reap,
       // jump or roll the draw.
-      { id: 'reapingDraw', name: 'The Flensing Draw', anim: 'sweep', pose: 'agatheReapingDraw', tracking: { rate: 2.4, commit: 0.65 }, markers: glint(0),
+      { id: 'reapingDraw', signal: 'blue', name: 'The Flensing Draw', anim: 'sweep', pose: 'agatheReapingDraw', tracking: { rate: 2.4, commit: 0.65 }, markers: glint(0),
         hits: [{ startup: 1.15, active: 0.18, follow: 0.12, hold: { at: 0.6, time: [0.25, 0.7], chance: 0.4 } },
                { startup: 0.55, active: 0.18, follow: 0.3, damage: 26, box: DRAW }], recovery: 1.98,
         followUps: [{ attack: 'turningHook', if: 'behind', chance: 0.33 }],
         damage: 32, poise: 50, knock: 6, lunge: 1.0, range: 4.4, box: REAP },
       // The Crook: levelled at you, held; the reach lays the hook past you, then it is hauled home through you. Parry it (pass 93), or roll toward
       // her or out to the side as she hauls.
-      { id: 'crook', name: 'The Gaff', anim: 'thrust', pose: 'agatheCrook', tracking: { rate: 2.8, commit: 0.75 }, minRange: 2.5, chance: 0.7,
+      { id: 'crook', signal: 'blue', name: 'The Gaff', anim: 'thrust', pose: 'agatheCrook', tracking: { rate: 2.8, commit: 0.75 }, minRange: 2.5, chance: 0.7,
         hits: [{ startup: 1.05, active: 0.14, follow: 0.1, damage: 14, box: REACH, hold: { at: 0.55, time: [0.3, 0.9], chance: 0.5 } },
                { startup: 0.5, active: 0.26, follow: 0.3, box: HAUL }], recovery: 2.16,
         damage: 34, poise: 50, knock: 7, lunge: 1.6, range: 7.0, box: HAUL },
       // The Correction: butt-first like a staff; three raps of the iron shoe. Parry them.
-      { id: 'correction', name: 'Three Knocks', anim: 'thrust', pose: 'agatheCorrection', tracking: { rate: 3.2, commit: 0.7 }, markers: glint(0, 1, 2),
+      { id: 'correction', signal: 'blue', name: 'Three Knocks', anim: 'thrust', pose: 'agatheCorrection', tracking: { rate: 3.2, commit: 0.7 }, markers: glint(0, 1, 2),
         hits: [{ tell: 'shoe', startup: 0.8, active: 0.12, follow: 0.06 },
                { tell: 'shoe', startup: 0.34, active: 0.12, follow: 0.06, step: { from: 0.1, speed: 3, side: 0 } },
                { tell: 'shoe', startup: 0.42, active: 0.12, follow: 0.25, step: { from: 0.1, speed: 3, side: 0 } }], recovery: 1.8,
@@ -312,61 +312,61 @@ MODEL_DEFS.motherAgathe = {
         damage: 16, poise: 30, knock: 4, lunge: 0.8, range: 3.2, box: RAP },
       // Hook and Haul: trailing behind her heel, head bowed; a reap at the ankles (jump it), then heaved overhead and down
       // (parry it, or roll).
-      { id: 'hookHaul', name: 'Hook and Haul', anim: 'chop', pose: 'agatheHookHaul', tracking: { rate: 2.4, commit: 0.6 }, markers: glint(1),
+      { id: 'hookHaul', signal: 'blue', name: 'Hook and Haul', anim: 'chop', pose: 'agatheHookHaul', tracking: { rate: 2.4, commit: 0.6 }, markers: glint(1),
         hits: [{ startup: 1.0, active: 0.16, follow: 0.1, damage: 22, box: ANKLE },
                { startup: 0.75, active: 0.14, follow: 0.35, impact: { ring: 2.4, crack: 1.4, dust: 14, shake: 0.1 } }], recovery: 2.34,
         damage: 40, heavy: true, poise: 70, knock: 8, lunge: 1.0, range: 4.4, box: CHOP },
       // Rend the Earth: raised high on her left; the hook comes down before her (parry it, pass 148), then is torn on through
       // the floor ahead, a line of shockwaves (roll or jump it). Its aim stops early: the line's mark must not turn late.
-      { id: 'rendEarth', name: 'Splitting the Deck', anim: 'chop', pose: 'agatheRendEarth', markers: glint(0), tracking: { rate: 2.4, commit: 0.3 }, minRange: 2.5, chance: 0.45,
+      { id: 'rendEarth', signal: 'blue', name: 'Splitting the Deck', anim: 'chop', pose: 'agatheRendEarth', markers: glint(0), tracking: { rate: 2.4, commit: 0.3 }, minRange: 2.5, chance: 0.45,
         hits: [{ startup: 1.15, active: 0.16, follow: 0.3, damage: 26, step: { from: 0.35, speed: 3, side: 0 }, impact: { ring: 1.2, crack: 1.0, dust: 8, shake: 0.06 } },
                { startup: 0.6, active: 0.22, follow: 0.35, noParry: true, still: true, line: true, box: FURROW, impact: { ring: 2.2, crack: 3.0, dust: 20, shake: 0.12 } }], recovery: 1.6,
         damage: 30, poise: 50, knock: 7, lunge: 0, range: 6, box: BLADE },   // (pass 148) from where the blow, stepped in, reaches you (the diff review)
       // Torn Stones: crouched, dragging through the rubble; a fan of stones. At range.
-      { id: 'tornStones', name: 'Thrown Ballast', anim: 'sweep', pose: 'agatheTornStones', noParry: true, tracking: { rate: 3.0, commit: 0.85 }, minRange: 4, chance: 0.35,
+      { id: 'tornStones', signal: 'red', name: 'Thrown Ballast', anim: 'sweep', pose: 'agatheTornStones', noParry: true, tracking: { rate: 3.0, commit: 0.85 }, minRange: 4, chance: 0.35,
         projectile: STONES, hits: [{ startup: 0.85, active: 0.05, follow: 0.2 }], recovery: 1.08,
         damage: 12, poise: 15, knock: 3, lunge: 0, range: 15, box: { w: 0.4, h: 0.4, d: 0.4, fwd: 0.5, y: 1.0 } },
       // The Cornerstone: the hook driven into the floor, hauled back on; a slab of the abbey, hurled. Sidestep it.
-      { id: 'cornerstone', name: 'The Ballast Stone', anim: 'overhead', pose: 'agatheCornerstone', noParry: true, tracking: { rate: 2.2, commit: 0.8 }, minRange: 6, chance: 0.22,
+      { id: 'cornerstone', signal: 'red', name: 'The Ballast Stone', anim: 'overhead', pose: 'agatheCornerstone', noParry: true, tracking: { rate: 2.2, commit: 0.8 }, minRange: 6, chance: 0.22,
         projectile: { speed: 12, gravity: 12, size: 0.8, look: 'rock' }, hits: [{ startup: 1.6, active: 0.05, follow: 0.5, impact: { ring: 1.4, crack: 1.2, dust: 14, shake: 0.06 } }], recovery: 2.7,
         damage: 46, heavy: true, poise: 80, knock: 9, lunge: 0, range: 20, box: { w: 0.4, h: 0.4, d: 0.4, fwd: 0.5, y: 2.0 } },
       // The Turning Hook: behind her, a look over her right shoulder; the hook comes round.
-      { id: 'turningHook', name: 'The Turning Hook', anim: 'sweep', pose: 'agatheTurningHook', when: 'behind', tracking: { rate: 1, commit: 0.3 }, chance: 4,
+      { id: 'turningHook', signal: 'blue', name: 'The Turning Hook', anim: 'sweep', pose: 'agatheTurningHook', when: 'behind', tracking: { rate: 1, commit: 0.3 }, chance: 4,
         hits: [{ startup: 0.7, active: 0.16, follow: 0.3 }], recovery: 1.62,
         damage: 26, poise: 40, knock: 8, lunge: 0, range: 3.8, box: TURN },
       // Drinking where she can see it: the crook, sooner.
-      { id: 'crookPunish', name: 'The Gaff', anim: 'thrust', pose: 'agatheCrook', when: 'healing', tracking: { rate: 3.4, commit: 0.8 }, chance: 3,
+      { id: 'crookPunish', signal: 'blue', name: 'The Gaff', anim: 'thrust', pose: 'agatheCrook', when: 'healing', tracking: { rate: 3.4, commit: 0.8 }, chance: 3,
         hits: [{ startup: 0.65, active: 0.14, follow: 0.1, damage: 14, box: REACH }, { startup: 0.4, active: 0.24, follow: 0.3, box: HAUL }], recovery: 1.98,
         damage: 32, poise: 50, knock: 7, lunge: 2.0, range: 7.5, box: HAUL },
       // ---- the storm -----------------------------------------------------------------------------------------------------
       // The Storm Comes (the phase opener): the hook lifted to the sky, the lightning takes it, the iron shoe driven down: a
       // ring of the storm along the floor. She cannot be hurt through it (as every boss's change).
-      { id: 'stormComes', name: 'The Storm Comes', anim: 'stomp', pose: 'agatheStormComes', noParry: true, rollOnly: true, invulnerable: true, tracking: { rate: 1.6, commit: 0.5 }, chance: 0.1,
+      { id: 'stormComes', signal: 'red', name: 'The Storm Comes', anim: 'stomp', pose: 'agatheStormComes', noParry: true, rollOnly: true, invulnerable: true, tracking: { rate: 1.6, commit: 0.5 }, chance: 0.1,
         hits: [{ startup: 1.6, active: 0.5, follow: 0.4, box: RING(0.6, 8.0, 1.4, 0.55), impact: { ring: 4.4, crack: 1.4, dust: 18, shake: 0.18 } }], recovery: 2.34,
         damage: 30, poise: 50, knock: 9, lunge: 0, range: 7, box: RING(0.6, 8.0, 1.4, 0.55) },
       // The Storm Knows Its Own: the hook held up, her palm to the clouds; three marks fall where you stand, and are struck.
       // Each one follows you, holds still, and burns white just before: step off it.
-      { id: 'stormKnows', name: 'The Storm Knows Its Own', anim: 'overhead', pose: 'agatheStormKnows', noParry: true, tracking: { rate: 2.0, commit: 0.55 }, chance: 0.45,
+      { id: 'stormKnows', signal: 'red', name: 'The Storm Knows Its Own', anim: 'overhead', pose: 'agatheStormKnows', noParry: true, tracking: { rate: 2.0, commit: 0.55 }, chance: 0.45,
         hits: [{ startup: 1.35, active: 0.18, follow: 0.1, bolt: true, impact: { ring: 2.0, crack: 0.6, dust: 10, shake: 0.08 } },
                { startup: 1.0, active: 0.18, follow: 0.1, bolt: true, impact: { ring: 2.0, crack: 0.6, dust: 10, shake: 0.08 } },
                { startup: 1.0, active: 0.18, follow: 0.3, bolt: true, impact: { ring: 2.0, crack: 0.6, dust: 10, shake: 0.08 } }], recovery: 2.16,
         damage: 30, poise: 40, knock: 6, lunge: 0, range: 20, box: BOLT },
       // Lightning Down the Furrow: rend the earth, and then the hook points at you: the storm falls where you stand.
       // (pass 148) the hook's blow is parried, the furrow's line jumped or rolled, the bolt stepped off.
-      { id: 'stormFurrow', name: 'Lightning Down the Deck', anim: 'chop', pose: 'agatheStormFurrow', markers: glint(0), tracking: { rate: 2.4, commit: 0.3 }, minRange: 2.5, chance: 0.45,
+      { id: 'stormFurrow', signal: 'blue', name: 'Lightning Down the Deck', anim: 'chop', pose: 'agatheStormFurrow', markers: glint(0), tracking: { rate: 2.4, commit: 0.3 }, minRange: 2.5, chance: 0.45,
         hits: [{ startup: 1.1, active: 0.16, follow: 0.3, damage: 26, step: { from: 0.35, speed: 3, side: 0 }, impact: { ring: 1.2, crack: 1.0, dust: 8, shake: 0.06 } },
                { startup: 0.6, active: 0.22, follow: 0.2, noParry: true, still: true, line: true, box: FURROW, impact: { ring: 2.2, crack: 3.0, dust: 20, shake: 0.12 } },
                { startup: 1.0, active: 0.18, follow: 0.3, bolt: true, damage: 28, box: BOLT, impact: { ring: 2.0, crack: 0.6, dust: 10, shake: 0.08 } }], recovery: 1.98,
         damage: 30, poise: 50, knock: 7, lunge: 0, range: 6, box: BLADE },
       // The Gale Reap: wound round behind her back, her back to you; full round at full reach, then back the other way low.
       // Parry both (pass 148: the hook's blows), or roll the first and jump the second.
-      { id: 'galeReap', name: 'The Gale Reap', anim: 'sweep', pose: 'agatheGaleReap', markers: glint(0, 1), tracking: { rate: 2.0, commit: 0.55 }, chance: 0.55,
+      { id: 'galeReap', signal: 'blue', name: 'The Gale Reap', anim: 'sweep', pose: 'agatheGaleReap', markers: glint(0, 1), tracking: { rate: 2.0, commit: 0.55 }, chance: 0.55,
         hits: [{ startup: 1.15, active: 0.2, follow: 0.1, box: GALE },
                { startup: 0.55, active: 0.2, follow: 0.35, damage: 26, box: GALE_LOW }], recovery: 2.52,
         damage: 32, poise: 50, knock: 8, lunge: 0.6, range: 4.6, box: GALE },
       // The Hook from the Storm: a spring from a deep crouch; the hook driven down where you stood (parry it, pass 148, or
       // roll it late), and then the storm strikes it: a ring of lightning along the floor (jump or roll it). A long opening after.
-      { id: 'stormLeap', name: 'The Hook from the Storm', anim: 'chop', pose: 'agatheStormLeap', markers: glint(0), tracking: { rate: 2.4, commit: 0.5 }, minRange: 5, chance: 0.4,
+      { id: 'stormLeap', signal: 'blue', name: 'The Hook from the Storm', anim: 'chop', pose: 'agatheStormLeap', markers: glint(0), tracking: { rate: 2.4, commit: 0.5 }, minRange: 5, chance: 0.4,
         hits: [{ startup: 1.3, active: 0.16, follow: 0.45, leap: { from: 0.4, max: 12, short: 1.4 }, impact: { ring: 2.6, crack: 2.0, dust: 16, shake: 0.14 } },
                { startup: 0.35, follow: 0.4, noParry: true, damage: 24, active: 0.5, box: RING(0.6, 6.5, 1.4, 0.5), impact: { ring: 4.2, crack: 0, dust: 14, shake: 0.12 } }], recovery: 2.5,
         damage: 46, heavy: true, poise: 85, knock: 10, lunge: 0, range: 12, box: LEAPED },
@@ -406,11 +406,11 @@ MODEL_DEFS.motherAgathe = {
     staggerTime: 1,
     parriedTime: 1.7,
     attacks: [
-      { id: 'brotherCuts', name: 'Four Cuts', anim: 'sweep', pose: 'brotherCuts4', noParry: true, tracking: { rate: 3.4, commit: 0.7 }, poseScale: 1.2, chance: 0.9, hits: [{ startup: 0.6, active: 0.12, follow: 0.06 }, { startup: 0.3, active: 0.12, follow: 0.06 }, { startup: 0.32, active: 0.12, follow: 0.06 }, { startup: 0.42, active: 0.12, follow: 0.25 }], recovery: 0.95, damage: 12, poise: 30, knock: 4, lunge: 1.04, range: 1.86, box: { w: 1.86, h: 1.04, d: 1.74, fwd: 0.93, y: 0.64 } },
-      { id: 'brotherRend', name: 'The Floor Torn Open', anim: 'sweep', pose: 'enemyStomp', noParry: true, rollOnly: true, tracking: { rate: 2.6, commit: 0.6 }, poseScale: 1.2, minRange: 1.45, chance: 0.35, hits: [{ startup: 1, active: 0.2, follow: 0.35, line: true, impact: { ring: 1.16, crack: 1.74, dust: 20, shake: 0.1 } }], recovery: 0.85, damage: 22, poise: 50, knock: 7, lunge: 0, range: 5.8, box: { w: 1.74, h: 0.35, d: 5.51, fwd: 3.25, y: 0.17, ground: true } },
-      { id: 'brotherStones', name: 'Flung Stones', anim: 'sweep', pose: 'lightBackhand', noParry: true, tracking: { rate: 3.2, commit: 0.85 }, minRange: 3, chance: 0.3, projectile: { speed: 19, gravity: 4, size: 0.2, look: 'rock', spread: [-0.32, -0.16, 0, 0.16, 0.32] }, hits: [{ startup: 0.62, active: 0.05, follow: 0.12 }], recovery: 0.3, damage: 8, poise: 15, knock: 3, lunge: 0, range: 12, box: { w: 0.23, h: 0.23, d: 0.23, fwd: 0.29, y: 0.58 } },
-      { id: 'brotherLunge', name: 'Lunging Hook', anim: 'sweep', pose: 'hollowSwing', noParry: true, tracking: { rate: 2.8, commit: 0.5 }, poseScale: 1.2, minRange: 2.61, dash: { speed: 9.5, from: 0.3 }, chance: 0.4, hits: [{ startup: 0.85, active: 0.14, follow: 0.25 }], recovery: 0.8, damage: 18, poise: 40, knock: 6, lunge: 1.28, range: 6.38, box: { w: 2.09, h: 1.04, d: 1.86, fwd: 0.99, y: 0.58 } },
-      { id: 'brotherLeap', name: 'Leaping Hook', anim: 'overhead', pose: 'clawPounce', tracking: { rate: 3, commit: 0.45 }, rollOnly: true, minRange: 3.5, chance: 0.35, hits: [{ startup: 0.95, active: 0.14, follow: 0.3, leap: { from: 0.45, max: 13, short: 1 } }], recovery: 0.95, damage: 22, poise: 40, knock: 6, lunge: 0, range: 13, box: { w: 2.2, h: 1.8, d: 2.4, fwd: 0.7, y: 0.9 }, impact: { ring: 2, crack: 0.9, dust: 10, shake: 0.06 } },
+      { id: 'brotherCuts', signal: 'red', name: 'Four Cuts', anim: 'sweep', pose: 'brotherCuts4', noParry: true, tracking: { rate: 3.4, commit: 0.7 }, poseScale: 1.2, chance: 0.9, hits: [{ startup: 0.6, active: 0.12, follow: 0.06 }, { startup: 0.3, active: 0.12, follow: 0.06 }, { startup: 0.32, active: 0.12, follow: 0.06 }, { startup: 0.42, active: 0.12, follow: 0.25 }], recovery: 0.95, damage: 12, poise: 30, knock: 4, lunge: 1.04, range: 1.86, box: { w: 1.86, h: 1.04, d: 1.74, fwd: 0.93, y: 0.64 } },
+      { id: 'brotherRend', signal: 'red', name: 'The Floor Torn Open', anim: 'sweep', pose: 'enemyStomp', noParry: true, rollOnly: true, tracking: { rate: 2.6, commit: 0.6 }, poseScale: 1.2, minRange: 1.45, chance: 0.35, hits: [{ startup: 1, active: 0.2, follow: 0.35, line: true, impact: { ring: 1.16, crack: 1.74, dust: 20, shake: 0.1 } }], recovery: 0.85, damage: 22, poise: 50, knock: 7, lunge: 0, range: 5.8, box: { w: 1.74, h: 0.35, d: 5.51, fwd: 3.25, y: 0.17, ground: true } },
+      { id: 'brotherStones', signal: 'red', name: 'Flung Stones', anim: 'sweep', pose: 'lightBackhand', noParry: true, tracking: { rate: 3.2, commit: 0.85 }, minRange: 3, chance: 0.3, projectile: { speed: 19, gravity: 4, size: 0.2, look: 'rock', spread: [-0.32, -0.16, 0, 0.16, 0.32] }, hits: [{ startup: 0.62, active: 0.05, follow: 0.12 }], recovery: 0.3, damage: 8, poise: 15, knock: 3, lunge: 0, range: 12, box: { w: 0.23, h: 0.23, d: 0.23, fwd: 0.29, y: 0.58 } },
+      { id: 'brotherLunge', signal: 'red', name: 'Lunging Hook', anim: 'sweep', pose: 'hollowSwing', noParry: true, tracking: { rate: 2.8, commit: 0.5 }, poseScale: 1.2, minRange: 2.61, dash: { speed: 9.5, from: 0.3 }, chance: 0.4, hits: [{ startup: 0.85, active: 0.14, follow: 0.25 }], recovery: 0.8, damage: 18, poise: 40, knock: 6, lunge: 1.28, range: 6.38, box: { w: 2.09, h: 1.04, d: 1.86, fwd: 0.99, y: 0.58 } },
+      { id: 'brotherLeap', signal: 'red', name: 'Leaping Hook', anim: 'overhead', pose: 'clawPounce', tracking: { rate: 3, commit: 0.45 }, rollOnly: true, minRange: 3.5, chance: 0.35, hits: [{ startup: 0.95, active: 0.14, follow: 0.3, leap: { from: 0.45, max: 13, short: 1 } }], recovery: 0.95, damage: 22, poise: 40, knock: 6, lunge: 0, range: 13, box: { w: 2.2, h: 1.8, d: 2.4, fwd: 0.7, y: 0.9 }, impact: { ring: 2, crack: 0.9, dust: 10, shake: 0.06 } },
     ],
   };
   ENEMY_DEFS.push(BROTHER); ENEMY_BY_ID[BROTHER.id] = BROTHER;
