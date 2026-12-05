@@ -408,14 +408,15 @@ class Enemy {
   // With `guard` (s) its def's guard is up only that near a tock: blows on the beat are turned, blows between land.
   beatPeriod() { const B = this.def.beat; return B.every * (B.quicken + (1 - B.quicken) * clamp(this.hp / this.def.hp, 0, 1)); }
   keepBeat(dt) {
-    if (!this.fightingPlayer() || [ES.STAGGER, ES.PARRIED, ES.EXECUTED].includes(this.state)) { this.beatT = 0; return; }
+    const st = this.state;
+    if (!this.fightingPlayer() || st === ES.STAGGER || st === ES.PARRIED || st === ES.EXECUTED) { this.beatT = 0; this.beatOn = false; return; }
     this.beatT = (this.beatT || 0) + dt;
     const T = this.beatPeriod();
-    if (this.beatT >= T) { this.beatT -= T; this.tocks = (this.tocks || 0) + 1; events.emit('beat', { enemy: this, x: this.x, y: this.y, z: this.z }); }
+    if (this.beatT >= T) { this.beatT -= T; this.beatOn = true; this.tocks = (this.tocks || 0) + 1; events.emit('beat', { enemy: this, x: this.x, y: this.y, z: this.z }); }
   }
   // Seconds from the nearest tock (the last one or the next), Infinity while it keeps no time.
   beatNear() {
-    if (!this.def.beat || !this.tocks) return Infinity;
+    if (!this.def.beat || !this.beatOn) return Infinity;   // no guard until the first tock after each stop
     const t = this.beatT || 0; return Math.min(t, this.beatPeriod() - t);
   }
   // (pass 391) A bell's toll (js/game-level.js bells): down `t` s, no damage, its swing lost; awake after. True when it took.

@@ -173,7 +173,7 @@ const bells = (() => {
     if (!hit || !hit.bell) { e.bellStruck = false; return; }
     if (e.bellStruck) return;
     e.bellStruck = true;
-    const fx = e.x + Math.sin(e.yaw) * ((hit.box || e.attack.box || {}).fwd || 0), fz = e.z + Math.cos(e.yaw) * ((hit.box || e.attack.box || {}).fwd || 0);
+    const bx = hit.box || e.attack.box, fwd = bx ? bx.fwd || 0 : 0, fx = e.x + Math.sin(e.yaw) * fwd, fz = e.z + Math.cos(e.yaw) * fwd;
     const B = nearestLive(fx, e.y, fz, C.fill);
     if (!B || (B.struck || 0) > 0) return;
     B.struck = C.strike; B.hum = C.steps; B.blows = 0; B.quiet = 0; B.shake = C.shake; tell(B, 'shake');

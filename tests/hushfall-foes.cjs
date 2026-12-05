@@ -17,7 +17,7 @@ const foes = id => Game.enemies.filter(e => e.zone === `hf-${id}`);
 const heard = []; events.on('bell', d => heard.push(d.id + ':' + d.stage)); const noises = []; events.on('noise', d => noises.push(d.kind));
 const fresh = () => {
   bells.reset();
-  for (const e of Game.enemies) { e.setState(e.home.state); e.x = e.home.x; e.y = e.home.y; e.z = e.home.z; e.hp = e.def.hp; e.bellHp = undefined; e.grounded = true; e.tocks = e.tocksHeard = 0; e.beatT = 0; }
+  for (const e of Game.enemies) { e.setState(e.home.state); e.x = e.home.x; e.y = e.home.y; e.z = e.home.z; e.hp = e.def.hp; e.bellHp = undefined; e.grounded = true; e.tocks = e.tocksHeard = 0; e.beatT = 0; e.beatOn = false; }
   for (const z of Game.zones) z.gate.open = false;
   heard.length = 0; noises.length = 0;
 };
@@ -50,7 +50,8 @@ assert.ok(Game.enemies.filter(e => !e.isBoss()).length >= 25, '25 foes or more')
   // guard on the beat only
   T.beatT = 0.02; assert.ok(T.guarding(), 'on the tock his guard is up');
   T.beatT = full / 2; assert.ok(!T.guarding(), 'between tocks it is down: blows land');
-  T.setState(ES.IDLE); T.tocks = 0; assert.ok(!T.guarding() || T.fightingPlayer(), 'unaware, no beat, no guard');
+  T.setState(ES.STAGGER); T.keepBeat(dt); T.setState(ES.CHASE); T.beatT = 0.02;
+  assert.ok(!T.guarding(), 'after a reel his beat starts over: no guard until the next tock');
 }
 // ---- At prayer: no beat, no guard
 {
