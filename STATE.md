@@ -6,25 +6,25 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 382 (Broken): CI green (run 47514318938).
 - 361 (Camera, notes 1-3): met (`docs/camera.md`). Open: walk hidden 3->8, cut 5->10; proximity hold.
 - 373 (Story, S5 clean slate): 1 of 2 met, road, lore, drafts, re-skins out; next foes, dead engine (`docs/clean-slate.md`).
-- 378 (Combat, note 11, 2 of 2): guard out front, overhead lifted, run arm swings; judges 6/6/6, stance and thrust cut (BACKLOG); on `wip/pass-378`.
-- S5 block-outs, #dev (`docs/story/<island>-progress.md`): 370 Hook Rock met (383 foes: apart 3/3, sweep clean; finished 0/3 cut); 371 Hushfall met,
-  `wip/pass-371`; 369 Mosshorn met (12 fights, 19 stand-ins, walked rim to boss), `wip/pass-369`, red CI fix pushed.
+- 378 (Combat, note 11, 2 of 2): guard out front, overhead lifted, run arm swings; judges 6/6/6, stance and thrust cut (BACKLOG).
+- S5 block-outs, #dev (`docs/story/<island>-progress.md`): 370 Hook Rock met (383 foes: apart 3/3, sweep clean; finished 0/3 cut); 371 Hushfall met;
+  369 Mosshorn met (12 fights, 19 stand-ins, walked rim to boss). On main (384).
 - 362 (Story): notes 4-6 met (readers). Open: camera faced away from the boat after its scene (fresh-play).
 - 337/340 (Story): level 1 foes met 6/7/7 (`docs/story/foes/`).
 - 294 (Bosses): Aldric reworked, awaits Aleix.
 - 358, 360 (Bosses): Bertil, Agathe cut (BACKLOG).
 - Story: S1-S3, S7 met; S4 under way; S5 recipe met (365); S5 tools (366); foe moves met (374).
-- Aleix's notes (`docs/story/aleix-play-2026-12-04.md`): 1-9, 16, 17, 19 met (272-279).
 - Notes 12-13 part (283): no gates, ways lit, scenes glide back to the goal's glow, ship scene after each boss
   (`tests/way-finding.cjs`); open: reader 7/13, the squares (`docs/story/way-finding.md`).
 - Notes 18, 10, mashing (282); movement 2 (305, `docs/combat-feel-2026-12-04.md`).
 - Combat: 319, 325, 326, 327, 331 unreleased; 331 foe marks: bash 3/3, rope 3/3, rally break cut.
+- 364 (Story, notes 7, 8, 12): met (`docs/story/deck-364/`); note 9 met by 374.
 - Pass 329 (Story): groups tuned; next `docs/level1-rebuild-progress.md`. Broken: `corvel-foe-figures` (334 Brute tris).
 - S4 left: notes 11-13, 15; judges; popup. UI style met (323).
 - 381 (Bosses, Warden 2 of 2): on main with 376; lock camera frames tall bosses whole (`frameTop`); look 5/5/5: cut.
 - S4b: Antlered Hunger (288; 375 met to the sheet; 379 four legs, moves cut), Bertil (289, 358), King's Blade (291, BACKLOG). 9 to go.
 - Judge won: Agathe, Ringer, Tree, Gemini, Ostrey, Hollis, Oswin, Castellans, Bertil.
-- Speed: P1 2/2 (301); open Gull Rock first frame, card. 377: warm browser met, `wip/pass-377`.
+- Speed: P1 2/2 (301); open Gull Rock first frame, card. 377: warm browser met.
 - Rush waits on S4, then restarts at R5a; bug fixes only until then.
 
 ## Works
@@ -83,6 +83,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 ## Broken
 
 - Release (318): red releases were their commits' red CI; fixed, a green main CI run publishes a version players lack (container.yaml catch-up). Flaky once: reconnect-browser "menu recovery".
+- Corvel: fresh-play fell over the cliff road's 0.9 m west rail, a jump clears it (364).
 - Not in CI: `lobby-polish-browser` (flaky), `experience-browser` (320x568). Flaky once: `revive` (164). Both Rush smoke flakes hardened (271).
 
 ## Needs Aleix
