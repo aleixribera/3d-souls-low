@@ -18,3 +18,9 @@ All three hooks are strong and unlike Corvel: Hook Rock's riots and captured sta
 ## Hushfall
 - The Bell Warden is 18,832 triangles against a 14,000 budget. Fix that in the build, as the sheet says.
 - Check that the bell knock-down, which hits the player too, is fair. The tell is the full hum, so the player always gets time to step out.
+
+## One big idea that changes play (PLAN S5, 77e40c9c)
+Each sheet names its one big idea up top: a change to how it plays, not to how it looks, and no two islands share one. A reader fails the island if its idea doesn't change play.
+- **Hook Rock:** a riot you turn on both sides. The sheet already has it.
+- **Hushfall:** silence, where noise draws foes. The sheet's creeping up on praying monks and its bells fit. Make noise the island's main rule, not one fight's trick.
+- **Mosshorn:** a chase, the stag hunting you and learning. The sheet has the learning but not the chase. Make the Hunger stalk you down the hole between fights (it appears, charges, and you run or hide), so the boss fight ends a chase rather than starting cold.
