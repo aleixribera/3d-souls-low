@@ -169,7 +169,9 @@ side by side, and each should feel like the main event.
 - **Freeflow combat, one system for everyone** (Aleix, 2026-12-05: "I think the combat and camera should be more like
   the batman and shadow of war games"; design in `docs/combat-freeflow.md`). Crowds of weaker foes around a few special
   ones ("more overall enemies on each level, weaker than the special ones"), fast chained strikes that zip between
-  them, counters, a combo with a takedown. "Don't change the combat between different enemy types, one single combat
+  them, counters, a combo with a takedown. Every strike carries the player into a foe and lands, never a swing at air
+  that might catch someone ("both batman and shadow of war move the charcter with the attack animation to impact the
+  enemy, even if it isn't right in front of the player"). "Don't change the combat between different enemy types, one single combat
   system, and the bosses also follow it, but they get adjusted." One colour language, taught: blue is countered (L),
   red is dodged or jumped; crowd foes show it over the head, bosses only on their weapon glow ("keep the bosses weapon
   glows as the only signals"). The tutorial teaches all of it on the tutorial island already built ("re-do the whole

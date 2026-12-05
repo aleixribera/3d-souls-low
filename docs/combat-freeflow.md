@@ -22,6 +22,13 @@ better way, never the goals (one system, no magic healing, fair signals, keyboar
 - **J, attack:** fast strikes that chain. Push toward a foe and attack: the player zips to him across several metres.
   No lock-on ("YES. Biggest change probably"): the direction picks the target; against a boss the camera frames him
   by itself. Q, Tab and the lock code go.
+- **Every strike lands on a foe, never on air** (Aleix, 2026-12-05: "Combat should feel more dynamic aswell, no empty
+  hits at a crowd that maybe collide with an enemy, both batman and shadow of war move the charcter with the attack
+  animation to impact the enemy, even if it isn't right in front of the player"). An attack with a foe in reach
+  (pushed toward, or the nearest when no direction is held) carries the player into him with the swing itself: the
+  animation travels, turns and lands the blow on his body, whatever the angle. Only with no foe in reach does a swing
+  hit air. Check: in a crowd of 8, 50 scripted presses of J with random directions: every press with a foe in reach
+  lands, the player's body travels with the strike (no slide after it), frames of three long zips.
 - **K, heavy:** keeps its weight; stuns and knocks down in a crowd.
 - **L:** tapped on a **blue** signal, counters (on a boss the same tap is the parry); held, blocks.
 - **Shift:** dash/roll, the dodge for **red** attacks. **Space:** jump, also clears a red sweep.
