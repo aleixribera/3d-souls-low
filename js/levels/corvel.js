@@ -298,7 +298,10 @@ const CORVEL = (() => {
     const n = F.foes.length, toward = r3(face(S.at[0], S.at[1], S.from));
     const enemies = F.foes.map((f, i) => {
       const off = (i - (n - 1) / 2) * 3.2;   // side by side across the way in, centred on the spot
-      const [dx, dz] = f.at || [r3(S0(toward + E) * off), r3(C0(toward + E) * off)];   // `at`: an [dx, dz] offset from the spot, metres
+      // `at`: [across, deep] m from the spot in its own frame (pass 364, Aleix's note 7: "one might stand in front of the
+      // other"): across the way in, and deeper away from it. In the world's x and z a pair set side by side for one way in
+      // stood one behind the other for another (the market's, the dock's, Odo's).
+      const [a, d] = f.at || [off, 0], dx = r3(S0(toward + E) * a - S0(toward) * d), dz = r3(C0(toward + E) * a - C0(toward) * d);
       const x = r3(S.at[0] + dx), z = r3(S.at[1] + dz), { enemy, at: _, yaw, ...o } = f;
       return { enemy, spawn: { x, y: S.yAt ? S.yAt(z) : S.y, z, yaw: yaw !== undefined ? yaw : r3(face(x, z, S.from)) }, ...o };
     });
