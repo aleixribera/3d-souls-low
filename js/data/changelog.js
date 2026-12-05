@@ -6,6 +6,7 @@
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.303.0', title: 'Corvel\'s new foes', text: 'The Harpooner is a lanky whaler with a barbed harpoon in both hands, and First Mate Odo swings a long boarding axe two-handed.' },
   { version: 'v7.302.0', title: 'A drowned harbourmaster', text: 'Old Ostrey wears a black cowl now, eyes burning under it, and swings a ship\'s anchor. New moves: he lures you with his lantern, rakes the anchor back after a slam, pins you under it, and whirls his lit lantern round him.' },
   { version: 'v7.301.0', title: 'Steel rings', text: 'A blow on a shield now bounces off with a clang: your swing ends and you are pushed back, so stop hammering a raised guard. Foes keep their swing through your light blows once it is thrown, so trading hits is a choice; hit them first or use a heavy to stagger them. Your own heavy no longer breaks on a light hit.' },
   { version: 'v7.300.0', title: 'Straw dummies on Gull Rock', text: 'The yard\'s training dummies are real straw dummies now: a post in a cairn, a bound straw body, a sack head, and a wooden practice arm whose red padded end swings at you.' },
