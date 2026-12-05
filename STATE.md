@@ -8,7 +8,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 348 (Combat camera, 345's cuts): foe in front a pale halftone, judges 2/3, 3/3; gangway hidden 6 to 0; met (`docs/camera-348/`).
 - 337/340 (Story): level 1 foes met 6/7/7; bars and tells over each foe's top (`docs/story/foes/`).
 - 294 (Bosses): Aldric reworked; awaits Aleix.
-- 358 (Bosses): Bertil look cut, 5/5/5 (was 4); "a chunky toy" (BACKLOG).
+- 358, 360 (Bosses): looks cut 5/5/5: Bertil "a toy", Agathe "a stiff tube" (BACKLOG).
 - 359 (Broken): see-through test's pixel on Brann's darker coat (353) fixed; CI green.
 - 355-357 (Bosses): Gemini 6/5/6; glaive off floor; tabard shin .60 -> 0; met.
 - 353 (Bosses): Brann 2.5x, cold rim, leap in frame; scary 4/4/4 cut, after preferred.
