@@ -2058,15 +2058,16 @@
     hp0 = e.hp; e.takeHit(strikeOf('light'), behind(e));
     expect.near(hp0 - e.hp, strikeOf('light').damage, 0.01, 'full damage from behind');
   });
-  test('Bell Warden: a boss with a roll-only hammerfall, an uncapped push and a gap-closing charge', () => {
+  test('Bell Warden: a boss with a roll-only bow, an uncapped palm, a sweep you jump and a gap-closing glide', () => {
     Game.startFight('bellWarden'); sim.begin(); Game.render(1, STEP);
     const e = Game.duel, A2 = id => e.def.attacks.find(a => a.id === id);
     expect.ok(!A.hud.eBars.classList.contains('hidden'), 'his health bar at the top of the screen');
-    expect.ok(makeStrike(A2('wardenHammerfall')).rollOnly && !!A2('wardenHammerfall').hits[0].impact, 'hammerfall: roll-only, with a ground flash');
-    expect.ok(makeStrike(A2('wardenPush')).shove && A2('wardenPush').knock > CONFIG.player.knockCap, 'push: beyond the knockback cap');
-    expect.ok(A2('wardenSweep').tracking.rate > 0, 'sweep: tracks');
+    expect.ok(makeStrike(A2('wardenBow')).rollOnly && !!A2('wardenBow').hits[0].impact, 'bow: roll-only, with a ground flash');
+    expect.ok(A2('wardenKneel').box.ground && A2('wardenKneel').noParry, 'kneeling sweep: along the floor, jumped');
+    expect.ok(makeStrike(A2('wardenPalm')).shove && A2('wardenPalm').knock > CONFIG.player.knockCap, 'palm: beyond the knockback cap');
+    expect.ok(A2('wardenLog').tracking.rate > 0, 'log: tracks');
     const far = attacksAt('bellWarden', 8), near = attacksAt('bellWarden', 2.5);
-    expect.ok(far.includes('wardenCharge') && !near.includes('wardenCharge'), `charge: only from range (8 m: ${far.join(', ')}; 2.5 m: ${near.join(', ')})`);
+    expect.ok(far.includes('wardenGlide') && !near.includes('wardenGlide'), `glide: only from range (8 m: ${far.join(', ')}; 2.5 m: ${near.join(', ')})`);
   });
   // Pass 68: his own moves, and his bronze rings under your blows (`resonance`) until he answers it.
   test('Bell Warden: blows fill his resonance, he answers it with a toll all round him, and a Finishing Blow empties it', () => {
@@ -2406,10 +2407,10 @@
   });
   test('attack chance: stepping in, a boss uses all its close attacks, not only its longest', () => {
     Game.startFight('bellWarden'); sim.begin(); sturdy(Game.player); starts.length = 0;
-    // v7.44.0: 120 -> 400 s (the rarest close attack needed the time). Pass 68: his own moves; the rarest is still the push.
+    // v7.44.0: 120 -> 400 s (the rarest close attack needed the time). Pass 320: his new close moves.
     sim.seconds(400);
     const used = new Set(starts.map(s => s.attack.id));
-    expect.ok(['wardenSweep', 'wardenHammerfall', 'wardenPush'].every(id => used.has(id)), `close attacks used: ${[...used].join(', ')}`);
+    expect.ok(['wardenLog', 'wardenBow', 'wardenPalm', 'wardenKneel'].every(id => used.has(id)), `close attacks used: ${[...used].join(', ')}`);
   });
   test('attack chance: an attack with a higher chance starts more often', () => {
     const swing = A.ENEMY_BY_ID.hollow.attacks.find(a => a.id === 'swing');

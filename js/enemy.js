@@ -67,7 +67,8 @@ function areaShape(a, h, out = AREA_SHAPE) {
   out.inner = 0; out.hw = b.w / 2; out.hd = b.d / 2;
   if (b.ring) {
     const R = b.ring;
-    out.shape = 'ring'; out.inner = Math.max(0, R.from - R.width / 2); out.outer = lerp(R.from, R.to, Math.min(1, h.active / R.time)) + R.width / 2;
+    const end = lerp(R.from, R.to, Math.min(1, h.active / R.time));   // (pass 320) a ring may close in (an echo): the band it sweeps either way
+    out.shape = 'ring'; out.inner = Math.max(0, Math.min(R.from, end) - R.width / 2); out.outer = Math.max(R.from, end) + R.width / 2;
   } else if (b.round) { out.shape = 'round'; out.outer = b.w / 2; }
   else { out.shape = 'box'; out.outer = Math.hypot(b.w, b.d) / 2; }
   return out;
@@ -86,7 +87,7 @@ function areaDwell(b, active, r) {
   if (!b.ring) return active;
   const R = b.ring, dt = 1 / 120;
   let worst = 0;
-  for (let d = 0; d <= R.to + R.width + r; d += 0.05) {
+  for (let d = 0; d <= Math.max(R.from, R.to) + R.width + r; d += 0.05) {
     let under = 0;
     for (let t = 0; t < active; t += dt) if (Math.abs(d - lerp(R.from, R.to, Math.min(1, t / R.time))) <= R.width / 2 + r) under += dt;
     worst = Math.max(worst, under);

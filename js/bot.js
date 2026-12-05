@@ -76,8 +76,9 @@ const bot = (() => {
     }
     const b = hit.box || a.box;
     if (b.ring) {   // an expanding ring reaches this body a little after it opens: when its outer edge touches it (pass 32: not its middle)
-      const d = Math.hypot(e.x - me.x, e.z - me.z) - me.radius - b.ring.width / 2;
-      eta += b.ring.time * clamp((d - b.ring.from) / Math.max(0.01, b.ring.to - b.ring.from), 0, 1);
+      const span = b.ring.to - b.ring.from;   // (pass 320) a ring may close in (an echo): then its band meets the body's far edge first
+      const d = Math.hypot(e.x - me.x, e.z - me.z) + (span < 0 ? 1 : -1) * (me.radius + b.ring.width / 2);
+      eta += b.ring.time * clamp((d - b.ring.from) / (Math.abs(span) < 0.01 ? 0.01 : span), 0, 1);
     }
     // Blows that follow too closely to roll twice: one roll's i-frames must span them all (`end`).
     let end = eta + hit.active, at = eta;

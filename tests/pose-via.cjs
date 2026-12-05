@@ -119,7 +119,7 @@ assert.ok(badErrs.some(m => m.includes('creep')), 'a creep of 1 or more is refus
 // bends the blend in every phase that has keys, and has no single-frame jump in any channel through the whole attack.
 const warden = G.ENEMY_DEFS.find(d => d.id === 'bellWarden');
 const viaAttacks = warden.attacks.filter(a => (G.ATTACK_POSES[a.pose].hits || []).some(h => h.via));
-assert.ok(['wardenSweep', 'wardenHammerfall', 'wardenBackhand', 'wardenUpswing', 'wardenFall', 'wardenThreeTolls', 'wardenSweepReturn'].every(id => viaAttacks.some(a => a.id === id)),
+assert.ok(['wardenLog', 'wardenBow', 'wardenKneel', 'wardenFall', 'wardenEcho', 'wardenStrokes'].every(id => viaAttacks.some(a => a.id === id)),
   `the Warden's heavy swings have in-between keys (${viaAttacks.map(a => a.id).join(', ')})`);
 // (pass 139) and the castellans': every one of their attacks, both sisters' moves and the whole suit's
 const castellans = G.ENEMY_DEFS.find(d => d.id === 'hale').attacks;

@@ -874,7 +874,7 @@ globalThis.host = (() => {
   // trusted game data; do not accept a damage/HP amount from the wire.
   // Plausibility: the sender's last pose must be within reach of some place the enemy stood in the last
   // `contactWindow` s (its display may lag), with generous slack for pose age and honest movement.
-  const reachOf = b => b.ring ? b.ring.to + b.ring.width / 2 : b.fwd + Math.hypot(b.w / 2, b.d / 2);
+  const reachOf = b => b.ring ? Math.max(b.ring.from, b.ring.to) + b.ring.width / 2 : b.fwd + Math.hypot(b.w / 2, b.d / 2);
   function within(p, e, reach, height, match = null) {
     const slack = C.contactTolerance + C.contactSlack + C.contactSpeed * Math.min(p.poseAge || 0, C.contactAgeMax);
     const seen = [e];

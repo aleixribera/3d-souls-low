@@ -6,6 +6,38 @@ metal, the tell on the bell's lip, soft joints, a smear on his swings), all by d
 a second cold string, and in-between keys on seven attacks. Pass 125: the `edges-1` judge (rounds 7 and 8), one fix
 (his weight sinks after the blow lands). Pass 132: every follow-through carries the body on past the strike (`tools/body-check.cjs`, none flagged). Pass 239: his bell comes down on the stones and rests there (`weaponFloor`; `node tools/weapon-probe.cjs bellWarden` measures it: the Upswing's scoop had sunk it about 1.9 m). Awaiting Aleix.
 
+## Pass 320: the second rework (look and moveset)
+
+Pass 290's monk judged 4/10 against Elden Ring ("small, reads as a little man"). **The look:** a big bronze death-mask
+of a skull (1.42x), seven iron nails driven into his crown, the stapled lips torn open on long fangs, two cold lights
+for eyes; the great bell turned MOUTH FORWARD behind his head, so its black throat rings his face like a halo; the
+saffron gone to rust and soot, blackened verdigris skin, soot-black wraps; a long narrow column robe to the ankles;
+drawn 2.5x. Blind judge, old against new at the game camera: new 5/10, old 3/10 (twice); the gap left is the shared
+skeleton's short legs (BACKLOG). Sheet: `bell-warden-final.jpg` (desktop left, phone width right, the old look in the
+corner).
+
+**The moves** (cut: Bronze Sweep, the Hammerfall, the Ward Push, Rampart Charge, Backhand and Hammer, Sweep and Return,
+the Upswing, Three Tolls, the Bronze Fall: sweeps, chops, a bull charge and a scoop every boss has). A monk's moves:
+
+| Attack | Tell | Answer | Punishes |
+| --- | --- | --- | --- |
+| The Striking Log | striker drawn back level at his right, swung out and back (held 0.2-1.1 s) | parry the ram (4.6 m long, narrow) | standing off in line |
+| The Hushing Palm | left palm raised flat before his face, the striker hung low behind | parry; it throws you far | hugging his front |
+| The Bow | hands in prayer, the striker upright; he bows lower and lower (held, creeping), rears, falls | roll | greed in front |
+| The Kneeling Sweep | down on one knee, the striker laid low at his right | jump it, or roll (a floor hit) | rolling at his side |
+| The Silent Glide | upright in prayer, he glides at you without a step | parry the fall | backing off |
+| The Answering Toll | the striker reached up against his own bell | roll, or be out of reach | too many blows |
+| The Waking (woken opener) | the striker swung out wide, his head turned to it | roll | standing close |
+| The Echo (woken) | the striker raised over his head, his face turned up; driven into the stones | jump the ring out, then the echo coming back IN | running out of the first ring |
+| The Hundred and Eight (woken) | the log's draw, twice, uneven; then the bow | parry, parry, roll | mashing |
+| The Bow from Above (woken) | crouched deep in prayer; a leap | roll | distance |
+| The Answering Peal (woken) | the answer, twice | roll twice | too many blows |
+
+Strings: the Log into the Palm (near), the Palm into the Bow (near), the Hundred and Eight. Timing varies on purpose:
+the Log's swing (0.2-1.1 s), the Palm's (0.15-0.6 s), the Bow's creeping hold, the Hundred and Eight's second draw.
+The Echo is the only ring in the game that closes in. The resonance rule (strike two or three times, then step away)
+stays. Boss Rush, `ONLY=bellWarden rush-curve bosses 24`: 22/24, win 39 s (before: 22/24, 41 s).
+
 ## Pass 290: the Hushfall bronze monk (the boss rework)
 
 Aleix, 2026-12-04: "make them scary like the old elden ring bosses", "I like the new ideas and styles". The world card's

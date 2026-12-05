@@ -59,9 +59,9 @@ const BOSS_FX = {
     captainWheel: { burst: 1.5 }, captainHaftBack: { burst: 1.0 },
     captainKindling: { element: 'fire', impact: 'blaze', windup: 'gather' }, captainOverheadLit: { impact: 'blaze', windup: 'gather', trail: { edge: 0.12, life: 0.36, smear: 0.45 } },
     captainBoardLit: { impact: 'blaze' }, captainFirebrand: { element: 'fire' } } },
-  bellWarden: { element: 'toll', aura: 0xb8d4f0, trail: { edge: 0.2, life: 0.18, smear: 0.3 }, attacks: { wardenHammerfall: { impact: 'toll', windup: 'gather' }, wardenBackhand: { impact: 'toll' },
+  bellWarden: { element: 'toll', aura: 0xb8d4f0, trail: { edge: 0.2, life: 0.18, smear: 0.3 }, attacks: { wardenBow: { impact: 'toll', windup: 'gather' }, wardenEcho: { impact: 'toll', windup: 'gather' },
     wardenAnswer: { impact: 'toll', windup: 'gather' }, wardenAnswerTwice: { impact: 'toll', windup: 'gather' }, wardenWaking: { impact: 'toll', windup: 'gather' },
-    wardenFall: { impact: 'toll' }, wardenThreeTolls: { impact: 'toll' } } },
+    wardenFall: { impact: 'toll' }, wardenStrokes: { impact: 'toll' } } },
   varn: { element: 'steel', aura: 0xff8040, trail: { edge: 1, life: 0.16, smear: 0.45 }, phases: { throne: 'fire', knell: 'fire' }, attacks: {
     varnLeap: { impact: 'shatter' }, knellSweep: { element: 'fire' }, knellKey: { element: 'fire' }, knellLeap: { impact: 'blaze' },
     tollingChain: { element: 'toll' }, lastToll: { element: 'toll', impact: 'toll', windup: 'gather' },
