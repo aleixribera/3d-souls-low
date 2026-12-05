@@ -92,4 +92,4 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 - Found (pass 395): a `posture` with no `chest` lets the chest drift (the Echo folded double); hrTurnkey too.
 - Cut (pass 405): Hushfall whole-island checks. fresh-play stalls after hf-hall (wakes at landing, then walks to hf-shore forever); camera-walk hidden 6 (as since 371); fresh reader vs Gull Rock/Corvel/Mosshorn not run. Polish: Echo's blank face, dog's simple face, Warden's mitt hands.
 - After freeflow (407): boss tries at 64 fights: Brann 1.1, Hunger 1.5 (400's 4.0: 8 fights' noise), Bertil 3.0. Retune then.
-- Cut (pass 407): Hook Rock's door (`wip/pass-407`). fresh-play stalls after riot foes leash (gallery, gale: flung 20 m/s, Bolters stuck in `return`); Hushfall's 405 stall alike: maybe fresh-play's.
+- Hook Rock (407): z-fight 10 pairs in built walls (gate wall z -94, wall x 14 by the yard, a y 18 floor); one flat grey-blue, "another blue level" after Mosshorn (fresh reader).

@@ -21,7 +21,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
   (`tests/way-finding.cjs`); open: reader 7/13, squares.
 - Notes 18, 10, mashing (282); movement 2 (305, `docs/combat-feel-2026-12-04.md`).
 - Combat: 319, 325, 326, 327, 331 unreleased; 331 foe marks: bash 3/3, rope 3/3, rally break cut.
-- 407 (S5 Hook Rock ready, 1 of 2): door ok, `wip/pass-407`; camwalk 0; tries Brann 1.1, Hunger 1.5, Bertil 3.0 (BACKLOG); fresh-play stall cut.
+- 407 (S5 Hook Rock ready) met: `mh-out` sails to Hook Rock; stall fix (riot fling, walk-home, bot pokes); fresh-play, camwalk 0; reader ok; zfight 10 (BACKLOG).
 - Pass 329 (Story): groups tuned; Broken: `corvel-foe-figures` (334 Brute tris).
 - S4 left: notes 11-13, 15; judges; popup. UI style met (323).
 - 381 (Bosses, Warden 2 of 2): on main with 376; lock camera frames tall bosses whole (`frameTop`); look 5/5/5: cut.
