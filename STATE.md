@@ -7,8 +7,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Pass 335 (Combat camera): pass 2 of 2; check: locked foe not covered (`lock-camera` cover), gangway hidden <= 4, keys 0 deg, jerk at 325.
 - Pass 337 (Story): level 1 foes finished, 2 of 2: met, judges 6/7/7 x3 (`docs/story/foes/foe-stand.jpg`); red CI fixed.
 - Pass 294 (Bosses): Aldric reworked; awaiting Aleix.
-- Pass 336 (Bosses): Brann finished look, 1 of 2 (judges 6/10 on his deck): stature, frock coat; 5/4/4, old 4/5/4.5
-  (`docs/bosses/brann-336.jpg`). Gaps: BACKLOG.
+- Pass 339 (Bosses): Brann finished look, 2 of 2, cut: waistcoat, gold trim, hat in his close shot; 5/6/5
+  (`docs/bosses/brann-339.jpg`); BACKLOG `Cut (pass 339)`.
 - Pass 332 (Bosses): `stature` 2 of 2 cut: shaped legs, necks, fitted coat; Warden 5/5/5, Ostrey 4/4/5 (`docs/bosses/stature-332.jpg`).
 - 313/315 (Story): tutorial met, Gull Rock a yard (`js/course.js`).
 - Story: S1-S3, S7 met; S4 under way.
