@@ -2,7 +2,7 @@
 // A strip of the player's motion for the animation judge (PLAN.md item 3c): the game stepped by hand in an empty arena,
 // one frame every `every` steps from a fixed camera, tiled into one JPEG.
 //   node tools/anim-strip.cjs <move> <out.jpg> [frames=14] [every=2] [zoom=1] [width=640] [height=480]   (zoom 2: the camera half as far)
-// Moves: states (pass 253: one frame of each state at the game's own camera: idle, stance, the string, heavy, roll, roll attack, parry, clang, finisher), turn (pass 246: the player turned round at the game camera's distance), fight (pass 182: the stance, a strafe, the light string and a heavy, locked on to a boss), dash (a dash to the right across the view), deflect (a blow turned aside, filmed from the sword side),
+// Moves: states (pass 253: one frame of each state at the game's own camera: idle, run (pass 363), stance, the string, heavy, roll, roll attack, parry, clang, finisher), or VIEW=closeBack|closeFront|closeSide for a close camera turned with the body (pass 363), turn (pass 246: the player turned round at the game camera's distance), fight (pass 182: the stance, a strafe, the light string and a heavy, locked on to a boss), dash (a dash to the right across the view), deflect (a blow turned aside, filmed from the sword side),
 // finisher (pass 103: three counters on a boss, the third the Finishing Blow, through the game's own camera; `frames`
 // spread over the blow, two from each counter before it), boss:<attackId> (pass 111, docs/bosses/system.md: that boss
 // attack from wind-up to recovery, filmed from the side at a fixed camera, the player standing in front out of reach,
@@ -52,12 +52,17 @@ const REPEAT = Math.max(1, +process.env.REPEAT || 1), VIEW = process.env.VIEW ||
       Game.startFight(move === 'finisher' || move === 'fight' || move === 'states' ?'pillagerCaptain' : bossDef ? bossDef.id : 'hollow'); Game.loading = 0;
       if (move !== 'finisher' && move !== 'fight' && move !== 'states' && !bossDef) { for (const e of Game.enemies) e.rig.dispose(); Game.enemies = []; for (const z of Game.zones) z.actors = []; }
       const p = Game.player;
+      // (pass 363) VIEW=closeBack|closeFront|closeSide with states: a close camera in the body's frame ([right, up, forward] m, then the
+      // point looked at), to see the hands; any other VIEW keeps the game's own camera.
+      const STATE_VIEWS = { closeBack: [[-0.9, 1.55, -2.7], [0, 1.0, 0.4]], closeFront: [[-0.8, 1.35, 2.9], [0, 0.95, 0]], closeSide: [[-3.0, 1.3, 0.4], [0, 0.95, 0.4]] };
       const cam = { pos: new THREE.Vector3(), look: new THREE.Vector3() }, at = new THREE.Vector3();
       let aim = () => {};
       // Every step is drawn, as the game draws each frame at 60 Hz: the pose's visual clocks (the deflect's, the
       // landing's, afterimages) run on the drawn frames' time, so drawing only the filmed steps slowed them (pass 102).
       const draw = () => {
-        if (move === 'finisher' || move === 'states' || view === 'game') { Game.render(1, STEP); return; }   // the game's own camera
+        if (move === 'finisher' || (move === 'states' && !STATE_VIEWS[view]) || view === 'game') { Game.render(1, STEP); return; }   // the game's own camera
+        if (move === 'states') { const [o, l] = STATE_VIEWS[view], c = Math.cos(p.yaw), s = Math.sin(p.yaw);   // (pass 363) a close view, turned with the body
+          cam.pos.set(p.x - o[0] * c + o[2] * s, o[1], p.z + o[0] * s + o[2] * c); cam.look.set(p.x - l[0] * c + l[2] * s, l[1], p.z + l[0] * s + l[2] * c); }
         aim(); at.subVectors(cam.pos, cam.look).divideScalar(zoom).add(cam.look);
         const c = Game.cam; c.prevPos.copy(at); c.pos.copy(at); c.prevLook.copy(cam.look); c.look.copy(cam.look);
         Game.render(1, STEP);
@@ -131,26 +136,26 @@ const REPEAT = Math.max(1, +process.env.REPEAT || 1), VIEW = process.env.VIEW ||
         p.maxHp = p.hp = 1e6; e.update = function () {}; e.yaw = -Math.PI / 2;
         const far = () => { e.x = e.px = 40; e.z = e.pz = 0; }, near = () => { e.x = e.px = 5; e.z = e.pz = 0; };
         const settle = n => { for (let i = 0; i < n; i++) { p.x = p.px = 0; p.z = p.pz = 0; p.vx = p.vz = 0; p.yaw = p.pyaw = Math.PI / 2; step(1); } };
-        // What a player sees of each: the share of the pot-lid's and the blade's pixels the body leaves in view at this
-        // camera (each drawn flat into a small target, alone and then with the whole body in front), printed per frame.
+        // What a player sees of each: the share of the blade's pixels the body leaves in view at this camera (drawn flat
+        // into a small target, alone and then with the whole body in front), printed per frame. (pass 363: the pot-lid's
+        // share went with the lid.)
         const RW = renderer.domElement.width, RH = renderer.domElement.height, rt = new THREE.WebGLRenderTarget(RW, RH), px = new Uint8Array(RW * RH * 4), flat = c => new THREE.MeshBasicMaterial({ color: c });
-        const ids = { lid: flat(0xff0000), blade: flat(0x00ff00), body: flat(0x0000ff) };
+        const ids = { blade: flat(0x00ff00), body: flat(0x0000ff) };
         const seen = [];
         const measure = label => {
           const r = p.rig, meshes = []; r.root.traverse(o => { if (o.isMesh || o.isSprite || o.isPoints || o.isLine) meshes.push([o, o.material, o.visible]); });
-          const lid = r.slotMeshes && r.slotMeshes.lid, blade = r.weaponSlotMeshes && r.weaponSlotMeshes.blade;
-          const back = r.slotMeshes && r.slotMeshes.strap;   // (pass 259) the lid's leather back and strap: from behind, the lid is mostly its back
+          const blade = r.weaponSlotMeshes && r.weaponSlotMeshes.blade;
           const count = only => {
-            for (const [o, , v] of meshes) { o.visible = v && o.isSkinnedMesh && (!only || o === only || (only === lid && o === back)); o.material = o === lid || o === back ? ids.lid : o === blade ? ids.blade : ids.body; }
+            for (const [o, , v] of meshes) { o.visible = v && o.isSkinnedMesh && (!only || o === only); o.material = o === blade ? ids.blade : ids.body; }
             const clr = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha();
             renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(r.root, camera);
             renderer.readRenderTargetPixels(rt, 0, 0, RW, RH, px); renderer.setRenderTarget(null); renderer.setClearColor(clr, ca);
-            let l = 0, b = 0; for (let i = 0; i < px.length; i += 4) { if (px[i] > 200 && px[i + 1] < 60) l++; else if (px[i + 1] > 200 && px[i] < 60) b++; }
-            return [l, b];
+            let b = 0; for (let i = 0; i < px.length; i += 4) if (px[i + 1] > 200 && px[i] < 60) b++;
+            return b;
           };
-          const [l0] = lid ? count(lid) : [0], [, b0] = blade ? count(blade) : [0, 0], [l1, b1] = count(null);
+          const b0 = blade ? count(blade) : 0, b1 = count(null);
           for (const [o, m, v] of meshes) { o.material = m; o.visible = v; }
-          return { label, lid: l0 ? l1 / l0 : 0, blade: b0 ? b1 / b0 : 0, lidPx: l1, bladePx: b1, lidAll: l0, bladeAll: b0 };
+          return { label, blade: b0 ? b1 / b0 : 0, bladePx: b1, bladeAll: b0 };
         };
         const snap = label => { shoot(); seen.push(measure(label)); };
         // An attack: on to its first active span, measured every step of it (the mean), shot at its middle.
@@ -164,10 +169,11 @@ const REPEAT = Math.max(1, +process.env.REPEAT || 1), VIEW = process.env.VIEW ||
           const n = tl ? Math.max(1, Math.round(p.attack.hits[tl.hitIndex].active / STEP)) : 1, rows = [];
           for (let j = 0; j < n; j++) { step(1); rows.push(measure(label ? label + ':' + id : id)); if (j === n >> 1) shoot(); }
           const mean = k => rows.reduce((t, r) => t + r[k], 0) / rows.length;
-          seen.push({ label: label ? label + ':' + id : id, lid: mean('lid'), blade: mean('blade'), lidPx: Math.round(mean('lidPx')), bladePx: Math.round(mean('bladePx')), lidAll: Math.round(mean('lidAll')), bladeAll: Math.round(mean('bladeAll')) });
+          seen.push({ label: label ? label + ':' + id : id, blade: mean('blade'), bladePx: Math.round(mean('bladePx')), bladeAll: Math.round(mean('bladeAll')) });
           return id;
         };
         far(); put(Math.PI / 2); settle(90); snap('idle');
+        mv = { x: 1, z: 0 }; for (let i = 0; i < 40; i++) { p.z = p.pz = 0; step(1); } snap('run'); mv = null; settle(40);   // (pass 363) the run, away from the foe
         near(); Game.setLock(e); settle(60); snap('stance');
         let was = null;
         for (let k = 0; k < 4; k++) { press('light'); was = atBlow(was); }
@@ -178,7 +184,7 @@ const REPEAT = Math.max(1, +process.env.REPEAT || 1), VIEW = process.env.VIEW ||
         p.deflectedBlow = { enemy: null, key: 'states' }; step(4); snap('clang'); input.up(ACTIONS.block[0]); settle(60);
         for (let k = 0; k < 4; k++) { press('light'); was = atBlow(was); }
         press('heavy'); atBlow(was, 'finisher');
-        for (const r of seen) trace.push(`${r.label.padEnd(20)} lid ${(r.lid * 100).toFixed(0).padStart(3)}% (${r.lidPx}/${r.lidAll} px)  blade ${(r.blade * 100).toFixed(0).padStart(3)}% (${r.bladePx}/${r.bladeAll} px)`);
+        for (const r of seen) trace.push(`${r.label.padEnd(20)} blade ${(r.blade * 100).toFixed(0).padStart(3)}% (${r.bladePx}/${r.bladeAll} px)`);
       } else if (move === 'fight') {
         // (pass 182, PLAN Now 5a) the player's fighting body: locked on to a boss held still 6 m ahead, the stance at
         // rest, a strafe, the light string and a heavy, filmed from its side, the boss off to the right.

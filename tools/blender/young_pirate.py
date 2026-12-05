@@ -9,8 +9,8 @@
 # black-brown tricorn too big for him over a mop of brown hair; a young face with big eyes; knee boots.
 # The cutlass (the weapon bone, MODEL_DEFS `weapon: pirateCutlass`, js/baked.js): the grip through the right fist along
 # +z (forward), the knuckle bow round the fingers, the edge on the knuckle side (-y at rest), the blade curving back to
-# the spine; reach about the old longsword's. The pot-lid (elbowL): held by its loop handle through the left fist, its dome
-# out on the back of the hand, so it shows as a small round shield beside him at rest and in front of him in guard.
+# the spine; reach about the old longsword's. The left hand is empty (pass 363, Aleix: "Remove the shield from the player"):
+# the pot-lid he carried until then is gone; his animations give the free hand its places (js/data/animations.js `offHand`).
 #   blender -b --factory-startup -P tools/blender/run_asset.py -- young_pirate --export; node tools/pack-baked.cjs young-pirate
 import math, importlib
 import bpy
@@ -27,7 +27,7 @@ SB.OPEN[0] = 0
 COL = {'skin': (0.8, 0.52, 0.36), 'eye': (1, 1, 1), 'dark': (0.02, 0.012, 0.01), 'hair': (0.16, 0.07, 0.03), 'hat': (0.05, 0.03, 0.02),
        'coat': (0.62, 0.36, 0.12), 'trim': (0.2, 0.09, 0.04), 'shirt': (0.86, 0.8, 0.66), 'trousers': (0.26, 0.15, 0.08),
        'belt': (0.08, 0.04, 0.02), 'gold': (0.95, 0.68, 0.18), 'boots': (0.12, 0.06, 0.03),
-       'blade': (0.9, 0.92, 0.95), 'brass': (0.85, 0.6, 0.2), 'grip': (0.2, 0.1, 0.05), 'lid': (0.6, 0.62, 0.66), 'strap': (0.25, 0.13, 0.06)}
+       'blade': (0.9, 0.92, 0.95), 'brass': (0.85, 0.6, 0.2), 'grip': (0.2, 0.1, 0.05)}
 R = Rig('pirate:', COL)
 SX, EL, WR, FY = 0.30, 1.25, 0.95, 0.93
 h = 2.0
@@ -149,19 +149,7 @@ for i in range(14):
     wid.append(wB * (0.85 + 0.35 * t) * (1 - t ** 6) + 0.003)   # (broad: a thin blade read as a wire at the game camera)
 R.put('weapon', 'blade', TP.blade('blade', pts, wid, Wv(fd), thick=0.007, subd=1))
 
-# ---- the pot-lid (elbowL): dome out on the back of the left hand, its loop handle through the fist -----------------------
-c, a, fd, palm = B.grip['l']; s = B.hs['l']
-n = -palm; RL = 0.31; disc = c + n * 0.058
-R.put('elbowL', 'lid', TP.revolve('lid', [(0, 0.045), (RL * 0.4, 0.038), (RL * 0.85, 0.014), (RL, 0.0), (RL * 1.06, -0.004), (RL * 1.03, -0.014), (0, -0.01)], c=Wv(disc), axis=Wv(n),
-                                deform=lambda ang, r, z: (0, -0.016 * math.exp(-((ang - 2.2) ** 2) * 4) * (r / RL)), seg=40, subd=1))   # the dent
-R.put('elbowL', 'lid', TP.revolve('lid', [(0, 0.075), (0.026, 0.072), (0.034, 0.058), (0.026, 0.044), (0, 0.044)], c=Wv(disc), axis=Wv(n), seg=16, subd=1))   # the knob, out front
-# (pass 259) a dark leather backing on the inside, so from behind (the game's camera) the lid reads as its back, turned
-# to the foe, not as its white face turned to the camera (three judges read it so)
-R.put('elbowL', 'strap', TP.revolve('strap', [(0, -0.011), (RL * 0.93, -0.013), (RL * 0.9, -0.02), (0, -0.02)], c=Wv(disc), axis=Wv(n), seg=24, subd=1))
-e = 0.07 * s; back = disc - n * 0.03
-R.put('elbowL', 'strap', TP.tube('strap', [Wv(back - a * e), Wv(c - a * e * 0.8), Wv(c), Wv(c + a * e * 0.8), Wv(back + a * e)], [0.014] * 5, seg=10, subd=1))
-
-CAP = {'weapon': {'grip': 120, 'brass': 380, 'blade': 300}, 'elbowL': {'lid': 640, 'strap': 300}, 'head': {'hat': 560}}
+CAP = {'weapon': {'grip': 120, 'brass': 380, 'blade': 300}, 'head': {'hat': 560}}
 for (bone, slot), obs in R.parts.items():
     cap = CAP.get(bone, {}).get(slot)
     if cap:

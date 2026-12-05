@@ -192,12 +192,12 @@ MODEL_DEFS.wanderer = {
 // one piece per bone named pirate:<bone>__<slot>. His dad's coat too big for him, to the shins, in a muted tan with dark cuffs (earth
 // tones: Aleix turned the blue down, docs/rejected.csv 202), a cream shirt in its open front, a broad belt with a big gold
 // buckle, a black-brown tricorn too big for him, knee boots; the cutlass in his right fist (a kit weapon from its baked
-// pieces, js/baked.js `pirateCutlass`), the dented pot-lid on his left. Flat bold fills, the player's edge light (`rim`).
+// pieces, js/baked.js `pirateCutlass`), his left hand empty (pass 363, Aleix: no shield). Flat bold fills, the player's edge light (`rim`).
 // The wanderer stays above for the figures built on it (the Ember Twin, the shade clone, Ysolde).
 {
   const piecesOf = {
     head: ['skin', 'eye', 'dark', 'hair', 'hat'], neck: ['skin'], chest: ['coat', 'trim', 'shirt'], spin: ['coat', 'trim', 'trousers', 'belt', 'gold'],
-    armL: ['coat'], armR: ['coat'], elbowL: ['coat', 'trim', 'skin', 'lid', 'strap'], elbowR: ['coat', 'trim', 'skin'],
+    armL: ['coat'], armR: ['coat'], elbowL: ['coat', 'trim', 'skin'], elbowR: ['coat', 'trim', 'skin'],
     legL: ['trousers'], legR: ['trousers'], kneeL: ['boots'], kneeR: ['boots'],
   };
   MODEL_DEFS.youngPirate = {
@@ -223,8 +223,6 @@ MODEL_DEFS.wanderer = {
       dark: { tex: 'ashSoot', tint: 0x1a100c, decay: 0.2 },
       hair: { tex: 'ashSoot', tint: 0x6e3a1a, decay: 0 },
       hat: { tex: 'ashSoot', tint: 0x221610, decay: 0, rim: 0.3 },   // (pass 253) dark as the card's: the edge light greyed it
-      lid: { tex: 'abbeyLinen', tint: 0xf4f6fa, decay: 0, rim: 0.5, steel: true, lift: 0.35 },   // (pass 253) the card's big white lid
-      strap: { tex: 'crackedLeather', tint: 0x5a321c, decay: 0.2 },
       blade: { tex: 'dentedSteel', tint: 0xdce0e8, decay: 0.1, rim: 1.2, steel: true },   // the brightest thing on him; (pass 253) a full edge light and steel's glint, so it reads silver from behind him, not a black stick
       brass: { tex: 'wornGilt', tint: 0xe0a848, decay: 0 },
       grip: { tex: 'crackedLeather', tint: 0x4a2a18, decay: 0.2 },

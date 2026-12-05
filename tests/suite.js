@@ -5445,9 +5445,9 @@
     sim.hold('block'); sim.step(3, 1);
     expect.ok(r.spin.position.y < standHip - 0.05, `a deflect press braces the hips (${r.spin.position.y.toFixed(2)} of ${standHip.toFixed(2)} m)`);
     p.deflectedBlow = { enemy: null, key: 'look' }; sim.step(4, 1);
-    // (pass 253, the young pirate) the pot-lid knocked up: the off arm's elbow above its shoulder
-    const lift = r.elbowL.getWorldPosition(new THREE.Vector3()).y - r.armL.getWorldPosition(v).y;
-    expect.ok(r.tip.rotation.x < -0.05 && lift > 0.1, `a blow turned aside rocks the body back, the pot-lid knocked up high (${r.tip.rotation.x.toFixed(2)}, elbow ${lift.toFixed(2)} m over the shoulder)`);
+    // (pass 363, no shield: was the pot-lid knocked up, pass 253) the free hand knocked off the blade's spine
+    const O = ANIM_SETTINGS.offHand, gap = r.elbowL.localToWorld(new THREE.Vector3(...O.fist)).distanceTo(r.weapon.localToWorld(new THREE.Vector3(...O.guard)));
+    expect.ok(r.tip.rotation.x < -0.05 && gap > 0.25, `a blow turned aside rocks the body back, the free hand knocked off the blade (${r.tip.rotation.x.toFixed(2)}, hand ${gap.toFixed(2)} m from it)`);
     const off = Math.hypot(r.root.position.x - p.x, r.root.position.z - p.z);
     expect.ok(off > 0.12, `and the body is drawn stepped off its line, where the player stands still (${off.toFixed(2)} m)`);
     sim.release('block'); sim.step(40, 1);
@@ -5456,7 +5456,7 @@
     sim.step(3, 1);
     expect.ok(r.spin.position.y < standHip - 0.04, `a landing bends the knees (${r.spin.position.y.toFixed(2)} m)`);
   });
-  test('Player look: the dash steps through its poses, the guard raises the pot-lid, an open counter lights the blade (pass 94)', () => {
+  test('Player look: the dash steps through its poses, the guard takes the blade in both hands, an open counter lights the blade (pass 94)', () => {
     Game.startLevel('long-hall'); Game.loading = 0; sim.begin(); sim.clearEnemies();
     const p = Game.player, r = p.rig, v = new THREE.Vector3(), w = new THREE.Vector3(), inv = new THREE.Matrix4();
     sim.step(30, 1);
@@ -5469,13 +5469,13 @@
     if (r.glint) {   // a modelled body: the blade from its hilt to its glint, in the body's own frame (x: the off side)
       r.root.updateMatrixWorld(true); inv.copy(r.root.matrixWorld).invert();
       const hilt = r.weapon.getWorldPosition(v).applyMatrix4(inv), d = r.glint.sprite.getWorldPosition(w).applyMatrix4(inv).sub(hilt).normalize();
-      // (pass 253, the young pirate) the pot-lid raised out at the off side, the cutlass drawn back at the sword side
-      const lid = r.elbowL.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv);
-      // (pass 259) heights at his drawn size: he was cut down from 1.12 to a person's size next to the crew and doors
-      const ds = PLAYER_DEF.look.drawScale;
-      // and the lid arm re-solved to face the foe (measured 0.20 out, 1.31 up at drawScale 0.92)
-      expect.ok(lid.x > 0.15 && lid.y > 1.2 * ds && hilt.x < -0.25 * ds && d.x < 0,
-        `the held guard raises the pot-lid out at the off side, the cutlass back at the sword side (lid ${lid.x.toFixed(2)}, ${lid.y.toFixed(2)}; hilt ${hilt.x.toFixed(2)}; dir ${d.x.toFixed(2)})`);
+      // (pass 363, no shield: was the pot-lid raised at the off side, pass 253) a two-handed high guard: the hilt before
+      // his face at the sword side, the blade rising across to the off side, the free hand on its spine. Heights at his
+      // drawn size (pass 259: cut down to a person's size).
+      const ds = PLAYER_DEF.look.drawScale, O = ANIM_SETTINGS.offHand;
+      const gap = r.elbowL.localToWorld(new THREE.Vector3(...O.fist)).distanceTo(r.weapon.localToWorld(new THREE.Vector3(...O.guard)));
+      expect.ok(hilt.y > 1.5 * ds && hilt.x < 0 && d.x > 0.6 && d.y > 0.2 && gap < 0.05,
+        `the held guard raises the cutlass across his face in both hands (hilt ${hilt.x.toFixed(2)}, ${hilt.y.toFixed(2)}; dir ${d.x.toFixed(2)}, ${d.y.toFixed(2)}; free hand ${gap.toFixed(3)} m off the blade)`);
     }
     sim.release('block'); sim.step(30, 1);
     const glow = () => r.weaponMat.emissive.b, plain = glow();

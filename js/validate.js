@@ -66,9 +66,10 @@ function validateData({ visual = true } = {}) {
     const Rb = D && D.clang && D.clang.rebound;
     need(Rb && num(Rb.delay) && num(Rb.rise) && num(Rb.hold) && num(Rb.fall) && num(Rb.drop) && rot(Rb.pose),
       'ANIM_SETTINGS.deflect.clang.rebound: delay, rise, hold and fall (s), drop (m) and a pose of [x, y, z] per bone.');
-    need(rot(A.rest) && A.lidCarry && num(A.lidCarry.k) && rot(A.lidCarry.pose) && rot(A.lidCarry.blade) && [A.lidCarry.skip, A.lidCarry.bladeSkip].every(L => Array.isArray(L) && L.every(n => ATTACK_POSES[n]))
-      && A.lidCarry.by && Object.entries(A.lidCarry.by).every(([n, P]) => ATTACK_POSES[n] && rot(P)),
-      'ANIM_SETTINGS.rest ([x, y, z] per bone) and lidCarry: k (0 to 1), pose and blade ([x, y, z] per bone), skip and bladeSkip (ATTACK_POSES names), by (an ATTACK_POSES name to its own pose).');
+    const OH = A.offHand, v3 = v => Array.isArray(v) && v.length === 3 && v.every(x => Number.isFinite(x) && Math.abs(x) <= 2);
+    need(rot(A.rest) && OH && num(OH.k) && rot(OH.pose) && rot(OH.blade) && [OH.skip, OH.bladeSkip, OH.twoHand].every(L => Array.isArray(L) && L.every(n => ATTACK_POSES[n]))
+      && OH.by && Object.entries(OH.by).every(([n, P]) => ATTACK_POSES[n] && rot(P)) && [OH.fist, OH.pole, OH.guard, OH.grip].every(v3),
+      'ANIM_SETTINGS.rest ([x, y, z] per bone) and offHand: k (0 to 1), pose and blade ([x, y, z] per bone), skip, bladeSkip and twoHand (ATTACK_POSES names), by (an ATTACK_POSES name to its own pose), fist, pole, guard and grip ([x, y, z], at most 2 each).');   // (pass 363)
     need(A.clothClamp > 0 && A.clothSpeed > 0, 'ANIM_SETTINGS.clothClamp (rad) and clothSpeed (m/s): both above 0.');
     for (const [id, M] of Object.entries(MODEL_DEFS)) {
       for (const c of (M.anim && M.anim.cloth) || [])

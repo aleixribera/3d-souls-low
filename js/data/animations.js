@@ -59,25 +59,25 @@ const ANIM_SETTINGS = {
   // angles were solved on the wanderer's model for a hilt point and blade direction, then checked in frames.
   deflect: {
     rise: 0.045, hold: 0.07, fall: 0.16, drop: 0.15,
-    // (pass 253, the young pirate) the pot-lid thrust up and out to his left, its face to the blow, the body upright, the
-    // cutlass drawn back low at his right for the answer: both clear of his outline from the game's camera behind him
-    // (pass 246's lid before his chest read as a hunch with nothing in his hands, three judges). Pass 259 (the judges: "the
-    // blade a thin dark line"): the cutlass rolled flat to the camera (weapon z), a quarter more of it in view, here, in
-    // the rebound and in the held guard.
-    pose: { armR: [-0.2, 0, -0.6], elbowR: [-0.6, 0, 0], weapon: [0, -1.0, -0.8], armL: [-0.23, 1.33, -0.5], elbowL: [-2.02, 2.31, 0],
-            chest: [0, 0.2, 0], head: [0, -0.1, 0], spin: [0, 0.1, 0], legL: [-0.45, 0, 0.06], kneeL: [0.7, 0, 0], legR: [0.4, 0, -0.06], kneeR: [0.6, 0, 0] },   // knees braced (pass 94)
+    // (pass 363, Aleix: "Remove the shield from the player, refine its animations") a two-handed high guard: the cutlass
+    // across before his face, the hilt at his right, the tip rising past his left shoulder, its edge to the blow, and
+    // the free hand's palm under its spine half way up (`offHand.guard`, reached by js/player-pose.js offHandReach), its flat to the camera, so
+    // from the camera behind him the blade crosses his outline above both shoulders. Arm and blade angles solved for
+    // the hilt point and blade direction (as pass 94's), then checked in frames.
+    pose: { armR: [-1.25, -0.27, 0.66], elbowR: [-1.55, 0, 0], weapon: [2.83, 0.94, -3.18], armL: [-1.2, 0, 0.4], elbowL: [-1.2, 0, 0],
+            chest: [0.05, -0.15, 0], head: [0, 0.1, 0], spin: [0.05, -0.1, 0], legL: [-0.45, 0, 0.06], kneeL: [0.7, 0, 0], legR: [0.4, 0, -0.06], kneeR: [0.6, 0, 0] },   // knees braced (pass 94)
     // Pass 99 (two fresh judges, the Sekiro deflect as the reference): the blow knocks the sword arm and blade out and
     // aside (3 frames in) while the torso gives only a little, and `rebound` starts `delay` s after it, during the hold,
     // so the blade peaks for about a frame: the body comes back over the blade, chest forward and the hips staying `drop`
     // m down, then eases off at once into the guard
     // (no held crouch: a round-1 judge saw "one identical crouched pose").
     clang: { rise: 0.05, hold: 0.03, fall: 0.2, drop: 0.16, step: [0.26, 0.14],
-             pose: { armR: [-0.1, 0, -0.9], elbowR: [-0.4, 0, 0], weapon: [0.3, -1.0, 0], chest: [-0.12, 0.25, 0], head: [0.05, -0.05, 0],   // (pass 246) the head kept level: thrown back, his big hat's brim filled the camera
-                     tip: [-0.12, 0, 0.12], spin: [-0.2, -0.38, -0.12], armL: [-1.9, 0, 0.9], elbowL: [-0.3, -1.57, 0],   // (pass 253) the lid knocked up high, the cutlass flung out wide at his right
+             pose: { armR: [-2.2, 0, -0.7], elbowR: [-0.3, 0, 0], weapon: [0.3, -1.0, 0], chest: [-0.12, 0.25, 0], head: [0.05, -0.05, 0],   // (pass 246) the head kept level: thrown back, his big hat's brim filled the camera
+                     tip: [-0.12, 0, 0.12], spin: [-0.2, -0.38, -0.12], armL: [0.55, 0, 0.95], elbowL: [-0.35, 0, 0],   // (pass 363) the free hand knocked off the blade, flung out behind at his left for balance; the cutlass knocked up and out wide over his right shoulder from the high guard
                      legL: [-0.12, 0, 0.06], kneeL: [0.2, 0, 0], legR: [0.62, 0, -0.1], kneeR: [0.5, 0, 0] },
              rebound: { delay: 0.06, rise: 0.07, hold: 0.01, fall: 0.3, drop: 0.07,
-                        pose: { armR: [-0.2, 0, -0.6], elbowR: [-0.6, 0, 0], weapon: [0, -1.0, -0.8], armL: [-0.23, 1.33, -0.5], elbowL: [-2.02, 2.31, 0],
-                                chest: [0.05, 0.2, 0], head: [0, -0.1, 0], tip: [0.03, 0, 0], spin: [0, 0.1, 0],   // back behind the lid
+                        pose: { armR: [-1.25, -0.27, 0.66], elbowR: [-1.55, 0, 0], weapon: [2.83, 0.94, -3.18], armL: [-1.2, 0, 0.4], elbowL: [-1.2, 0, 0],
+                                chest: [0.1, -0.15, 0], head: [0, 0.1, 0], tip: [0.03, 0, 0], spin: [0.05, -0.1, 0],   // back behind the guard (the hand finds the spine again)
                                 legL: [-0.6, 0, 0.1], kneeL: [0.85, 0, 0], legR: [0.5, 0, -0.1], kneeR: [0.7, 0, 0] } } },   // wide and low
   },
   // The held guard (pass 94; a vertical high guard until then): the blade diagonal across the body, both hands on the
@@ -87,26 +87,31 @@ const ANIM_SETTINGS = {
   // split into `legs`. Blended in and out over `ease` s.
   stance: { near: 12, ease: 0.18, drop: 0.13, lean: 0.14,
             pose: { spin: [0, 0.2, 0], chest: [0.12, 0.12, 0], neck: [0, -0.15, 0], head: [0.05, -0.2, 0],
-                    // (pass 253) the cutlass forward at his right, its point up and out past his shoulder; the pot-lid out
-                    // before him at his left, face to the foe: both outside his outline from the camera behind him
-                    armR: [-0.6, 0, -0.7], elbowR: [-0.4, 0, 0], weapon: [-0.6, -0.5, 0.5], armL: [-0.31, 1.2, -0.5], elbowL: [-1.88, 2.51, 0] },
+                    // (pass 253) the cutlass forward at his right, its point up and out past his shoulder. (pass 363) The free
+                    // hand up before his left side at the chest, elbow out, ready to brace the blade: a fencer's guard hand
+                    armR: [-0.6, 0, -0.7], elbowR: [-0.4, 0, 0], weapon: [-0.6, -0.5, 0.5], armL: [-0.75, 0.2, 0.3], elbowL: [-1.25, 0, 0] },
             legs: { legL: [-0.4, 0, 0.12], kneeL: [0.2, 0, 0], legR: [0.38, 0, -0.1], kneeR: [0.35, 0, 0] } },
   guard: { drop: 0.05,
-           pose: { armR: [-0.2, 0, -0.6], elbowR: [-0.6, 0, 0], weapon: [0, -1.0, -0.8], armL: [-0.23, 1.33, -0.5], elbowL: [-2.02, 2.31, 0] } },   // (pass 253) the parry's: lid up, cutlass back
+           pose: { armR: [-1.25, -0.27, 0.66], elbowR: [-1.55, 0, 0], weapon: [2.83, 0.94, -3.18], armL: [-1.2, 0, 0.4], elbowL: [-1.2, 0, 0] } },   // (pass 363) the deflect's: the two-handed high guard
   // (pass 253, the young pirate) at rest and walking, added onto the pose (js/player-pose.js restPose): the cutlass low
-  // and out from his right hip, the pot-lid out from his left, each clear of the coat from the camera behind him.
-  rest: { armR: [0, 0, -0.35], weapon: [0.5, -1.2, 0], armL: [0.24, 0.09, 0.24], elbowL: [-0.06, -1.34, 0] },
-  // (pass 253) through every blow but the spins: the lid's arm drawn `k` of the way to `pose` (out before him at his
-  // left), and `blade` added to the sword arm (out to his right), so an overhead no longer falls hidden in front of him.
-  lidCarry: { k: 0.95, pose: { armL: [-0.04, 0.09, -0.5], elbowL: [-1.99, -3.16, 0] },   // out at his left side, its face to the foe (pass 259)
-              blade: { armR: [0, 0, -0.5] }, skip: ['playerSpin'],
-              // (pass 259) a blow's own: where the body turns the lid's side away, the lid arm swings back and out instead
-              // (found by a sweep of the arm at the end of the wind-up and the blow's middle, scored by the lid's pixels in view
-              // and kept left of his body on screen): the backhand and the thrust both turn his left side away from the camera,
-              // so the lid arm pulls back and low at his left, a buckler fighter's counterweight, its face to the camera.
-              by: { playerBackhand: { armL: [1.49, 0.68, -0.5], elbowL: [-0.85, -0.93, 0] }, enemyStab: { armL: [1.5, 0.62, -0.5], elbowL: [-1.02, -1.09, 0] },
-                    lightOverhead: { armL: [0.09, 1.74, 0.32], elbowL: [-1.52, -1.56, 0] }, heavyOverhead: { armL: [0.09, 1.74, 0.32], elbowL: [-1.52, -1.56, 0] } },
-              bladeSkip: ['playerBackhand'] },   // a backhand already sweeps out to his right; pushed further, its edge barely led (tools/edge-lead.cjs)
+  // and out from his right hip, clear of the coat from the camera behind him. (pass 363) The free arm hangs easy, a
+  // little out from the coat, the forearm loose and forward.
+  rest: { armR: [0, 0, -0.35], weapon: [0.5, -1.2, 0], armL: [-0.08, 0, 0.14], elbowL: [-0.32, 0, 0] },
+  // The free hand (pass 363, Aleix: "Remove the shield from the player, refine its animations"; it held the pot-lid from
+  // pass 246). Through every blow but the spins: the off arm drawn `k` of the way to `pose` (pulled in at his left
+  // side, a counterweight to the cut) or the blow's own in `by`, and `blade` added to the sword arm (out to his right),
+  // so an overhead no longer falls hidden in front of him (pass 253). `twoHand` blows instead reach the left hand to the
+  // grip under the right (`grip`, the weapon's frame) from the wind-up to the end of the follow-through, letting go over
+  // the recovery; the held guard and the deflect reach it to the blade's spine (`guard`). The reach is a two-bone solve
+  // (js/player-pose.js offHandReach): `fist` is the fist's middle in the forearm's frame, `pole` where the elbow points
+  // (the body's frame: left, up, forward).
+  offHand: { k: 0.9, pose: { armL: [-0.25, 0, 0.3], elbowL: [-1.35, 0, 0] },
+             blade: { armR: [0, 0, -0.5] }, skip: ['playerSpin'], bladeSkip: ['playerBackhand', 'lightOverhead', 'heavyOverhead', 'finisherStrike'],
+             // a thrust and the backhand turn his left side away: the free arm swings back and out behind him, a fencer's counterweight
+             by: { playerBackhand: { armL: [0.7, 0, 0.75], elbowL: [-0.45, 0, 0] }, enemyStab: { armL: [0.8, 0, 0.55], elbowL: [-0.35, 0, 0] },
+                   enemyThrust: { armL: [0.8, 0, 0.55], elbowL: [-0.35, 0, 0] } },
+             twoHand: ['lightOverhead', 'heavyOverhead', 'finisherStrike'],
+             fist: [-0.01, -0.28, 0.01], pole: [0.7, -1, -0.4], guard: [0, 0.13, 0.55], grip: [0, -0.02, -0.17] },
   // The dash's key pose (pass 92, the blind judge: "a long, low, leaning lunge"): in `rise` s the front leg reaches far
   // ahead, the back leg stretches out behind and the hips sink between them (as far as the front foot stays planted),
   // the torso pitches `lean` rad forward and the body `tip` rad at the feet, both arms and the blade trail; held to

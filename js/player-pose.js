@@ -105,6 +105,7 @@ function deflectPose(p, r, dt, yaw) {
     r.rbFrom = r.clAge === undefined ? 0 : deflectEnvelope(r.clAge - R.delay, R); r.clBlow = p.deflectedBlow; r.clAge = 0;
   }
   else if (r.clAge !== undefined) r.clAge += dt;
+  r.ohGuard = 0;
   if (p.state !== PS.IDLE && p.state !== PS.WALK && p.state !== PS.BLOCK) return;   // any other move takes the body (Rig.settle blends it)
   const c = deflectEnvelope(r.clAge, D.clang), k = Math.max(deflectEnvelope(r.dfAge, D), c);
   // Pass 99 (a fresh judge: "the body below the arms never reacts"): after the blow kicks blade and shoulders back, the
@@ -113,6 +114,8 @@ function deflectPose(p, r, dt, yaw) {
   poseToward(r, D.pose, k);
   poseToward(r, D.clang.pose, c);
   poseToward(r, R.pose, b);
+  // (pass 363) the free hand on the blade's spine while the guard is up; a blow turned aside knocks it off
+  r.ohGuard = (p.state === PS.BLOCK ? 1 : Math.max(deflectEnvelope(r.dfAge, D), b)) * (1 - c);
   if (k > 0.001 || b > 0.001) r.crouch(lerp(D.drop, D.clang.drop, c) * k + R.drop * b);   // the hips drop with it; the feet stay planted
   if (c > 0.001) {   // a blow turned aside: the whole body steps off its line (to its left and back), then back in
     const side = D.clang.step[0] * c, back = D.clang.step[1] * c, sy = Math.sin(yaw), cy = Math.cos(yaw);
@@ -122,9 +125,45 @@ function deflectPose(p, r, dt, yaw) {
   }
 }
 
-// At rest and walking (pass 253, the young pirate): the cutlass held low and out from his right hip, the pot-lid out
-// from his left, each clear of the coat's outline so the game's camera behind him sees both (they hung against the coat,
-// hidden: three judges). Added onto the pose already set (the walk's arm swing stays); the stance blends over it.
+// The free hand's reach (pass 363, ANIM_SETTINGS.offHand): the left fist put on a point in the weapon's frame (the
+// blade's spine in the guard, the grip in a two-handed blow) by a two-bone solve, `w` of the way from the pose already
+// set. The elbow bends to the distance, the upper arm turns the fist onto the point, then twists about that line so
+// the elbow points to `pole`. Drawing only; no allocation (rule 9).
+let OH = null;   // made on first use: the server's simulation loads no THREE
+const ohScratch = () => ({ s: new THREE.Vector3(), e: new THREE.Vector3(), f: new THREE.Vector3(), t: new THREE.Vector3(), a: new THREE.Vector3(),
+  b: new THREE.Vector3(), pe: new THREE.Vector3(), pp: new THREE.Vector3(), q: new THREE.Quaternion(), q2: new THREE.Quaternion(),
+  wq: new THREE.Quaternion(), arm0: new THREE.Quaternion(), elb0: new THREE.Quaternion() });
+function offHandReach(r, at, w) {
+  if (!(w > 0.001) || !r.armL || !r.elbowL || !r.weapon || !r.armL.parent) return;
+  const O = ANIM_SETTINGS.offHand, K = OH || (OH = ohScratch()); w = Math.min(1, w);
+  K.arm0.copy(r.armL.quaternion); K.elb0.copy(r.elbowL.quaternion);
+  r.root.updateMatrixWorld(true);
+  r.armL.getWorldPosition(K.s); r.elbowL.getWorldPosition(K.e);
+  r.elbowL.localToWorld(K.f.fromArray(O.fist)); r.weapon.localToWorld(K.t.fromArray(at));
+  const a = K.s.distanceTo(K.e), b = K.e.distanceTo(K.f);
+  if (!(a > 1e-4 && b > 1e-4)) return;
+  const d = clamp(K.s.distanceTo(K.t), Math.abs(a - b) + 1e-3, a + b - 1e-3);
+  r.elbowL.rotation.set(-Math.acos(clamp((d * d - a * a - b * b) / (2 * a * b), -1, 1)), 0, 0);   // the bend: straight at a + b
+  r.elbowL.updateMatrixWorld(true);
+  r.elbowL.localToWorld(K.f.fromArray(O.fist));
+  K.a.subVectors(K.f, K.s).normalize(); K.b.subVectors(K.t, K.s).normalize();
+  K.q.setFromUnitVectors(K.a, K.b);
+  K.pe.subVectors(K.e, K.s).applyQuaternion(K.q); K.pp.fromArray(O.pole).transformDirection(r.root.matrixWorld);
+  K.pe.addScaledVector(K.b, -K.pe.dot(K.b)); K.pp.addScaledVector(K.b, -K.pp.dot(K.b));
+  if (K.pe.lengthSq() > 1e-8 && K.pp.lengthSq() > 1e-8) {
+    const ang = Math.atan2(K.b.dot(K.a.crossVectors(K.pe, K.pp)), K.pe.dot(K.pp));
+    K.q.premultiply(K.q2.setFromAxisAngle(K.b, ang));
+  }
+  r.armL.getWorldQuaternion(K.wq).premultiply(K.q);
+  r.armL.parent.getWorldQuaternion(K.q2).invert();
+  K.q2.multiply(K.wq);
+  r.armL.quaternion.copy(K.arm0).slerp(K.q2, w);
+  K.q2.copy(r.elbowL.quaternion); r.elbowL.quaternion.copy(K.elb0).slerp(K.q2, w);
+}
+
+// At rest and walking (pass 253, the young pirate): the cutlass held low and out from his right hip, clear of the coat's
+// outline so the game's camera behind him sees it (it hung against the coat, hidden: three judges); (pass 363) the free
+// arm easy at his left. Added onto the pose already set (the walk's arm swing stays); the stance blends over it.
 function addPose(r, pose, k) {
   for (const name in pose) { const b = r[name], v = pose[name]; if (b) { b.rotation.x += v[0] * k; b.rotation.y += v[1] * k; b.rotation.z += v[2] * k; } }
 }
@@ -249,7 +288,7 @@ function pushPose(r, t) {
 Player.prototype.pose = function (tt, ctx) {
   const r = this.rig, C = CONFIG.player;
   let glint = -1; this.chargeGlow = 0;   // set by a key-posed attack; -1 leaves the animator's own glint
-  r.reset(); r.setOpacity(1);
+  r.reset(); r.setOpacity(1); r.ohGrip = 0;
   // Vanishing Step: this browser's own body is gone (its petals show where: js/guard-fx.js); another's a faint shape.
   const gone = this.vanished(), own = typeof Game !== 'undefined' && this === Game.player;
   if ((gone && own) !== !!r.vanishHid) { r.vanishHid = gone && own; r.root.visible = !r.vanishHid; }
@@ -280,12 +319,13 @@ Player.prototype.pose = function (tt, ctx) {
         const k = ch ? this.chargeT / ch.hold : 0;
         glint = poseAttackKeys(r, this.attack, at, k, this.chainPose, ANIM_SETTINGS.playerEase);
         swingCarry(r, this.attack, at);   // (pass 218) the body's weight into the blow and the swing carried on past it
-        // (pass 253) the pot-lid kept out at his left through the blow, and the sword arm carried out to his right, so the
-        // game's camera behind him sees both (an overhead fell hidden in front of his chest)
-        const LC = ANIM_SETTINGS.lidCarry;
-        if (!LC.skip.includes(this.attack.pose)) { poseToward(r, LC.by[this.attack.pose] || LC.pose, LC.k); if (!LC.bladeSkip.includes(this.attack.pose)) addPose(r, LC.blade, 1); }
+        // (pass 253) the sword arm carried out to his right, so the game's camera behind him sees the blade (an overhead
+        // fell hidden in front of his chest); (pass 363) the free hand a counterweight to the cut, or on the grip
+        const OHS = ANIM_SETTINGS.offHand;
+        if (!OHS.skip.includes(this.attack.pose)) { poseToward(r, OHS.by[this.attack.pose] || OHS.pose, OHS.k); if (!OHS.bladeSkip.includes(this.attack.pose)) addPose(r, OHS.blade, 1); }
         const a = this.attack; let into = at;   // the share of the recovery gone, without attackTimeline's object
         for (let i = 0; i < a.hits.length; i++) into -= a.hits[i].startup + a.hits[i].active + (a.hits[i].follow || 0);
+        if (OHS.twoHand.includes(a.pose)) r.ohGrip = 1 - EASE.inOutSine(clamp(into / a.recovery, 0, 1));
         if (into > 0) stancePose(this, r, ctx.dt, true, EASE.inOutSine(clamp(into / a.recovery, 0, 1)));
         if (this.charge === 1 && k >= 1) {   // full charge: the coiled body trembles and the blade glows
           const s = Math.sin(ctx.t * 55) * C.chargeTremble; r.spin.rotation.z += s; r.head.rotation.x += s * 0.6;
@@ -350,6 +390,8 @@ Player.prototype.pose = function (tt, ctx) {
   const vdt = Game.hitstop > 0 ? 0 : Math.min(ctx.dt || 0, 0.1);   // the visual clocks hold through a hit-pause
   landPose(this, r, vdt);
   deflectPose(this, r, vdt, ctx.yaw);
+  if (r.ohGuard > 0.001) offHandReach(r, ANIM_SETTINGS.offHand.guard, r.ohGuard);   // (pass 363) the free hand on the blade or the grip
+  else if (r.ohGrip > 0.001) offHandReach(r, ANIM_SETTINGS.offHand.grip, r.ohGrip);
   // One move into the next without a snap (a chained swing is its own move); a body back from the dead starts clean.
   r.settle(this.state, this.state === PS.ATTACK || this.state === PS.EXECUTE ? this.attack : null, tt, r.settleKey !== PS.DEAD);
   // An open counter holds a star of light on the blade, over whatever the move's own layers set (they still run).

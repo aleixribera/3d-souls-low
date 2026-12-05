@@ -38,4 +38,7 @@ for (const [, bone, list] of want.matchAll(/(\w+): \[([^\]]*)\]/g))
   for (const slot of list.match(/'(\w+)'/g).map(q => q.slice(1, -1))) assert.ok(names.includes(`pirate:${bone}__${slot}`), `pirate:${bone}__${slot} is baked`);
 // the cutlass's three pieces (js/baked.js pirateCutlass)
 for (const n of ['blade', 'grip', 'brass']) assert.ok(names.includes(`pirate:weapon__${n}`), `pirate:weapon__${n} is baked`);
-console.log(`pirate mesh: ${names.length} pieces, ${total} triangles, every piece faces outward, every part the model names baked`);
+// (pass 363, Aleix: "Remove the shield from the player") no pot-lid or its strap, baked or named; his left hand is empty
+assert.deepEqual(names.filter(n => /__(lid|strap)$/.test(n)), [], 'no shield pieces baked');
+assert.ok(!/'lid'|'strap'/.test(want), 'the model definition names no shield pieces');
+console.log(`pirate mesh: ${names.length} pieces, ${total} triangles, every piece faces outward, every part the model names baked, no shield`);
