@@ -3,6 +3,7 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
+- 428+438 (Freeflow combo): met; judges 3/3 (ANIM on recheck); E with no target stuns.
 - 443 (Music): Wreck Throne met; 6 to go.
 - 444 (S5 Bellbrawl): building.
 - 442 (S4b figure kit): kit shipped (`docs/bosses/figure-method.md`); King's Blade judge 0/3, mask face (BACKLOG).
@@ -12,7 +13,6 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 431 (S5 Frostgate): playable (the drill); fresh-play clean; reader: not a reskin, idea changes play. Open: line wraps on the call, places, music.
 - 432 (S5 Gust Strait): playable (wind); walks clean; reader: not a reskin, wind unread in fights.
 - 422+430 (Freeflow tutorial, Corvel proof): part. Judge played (`tools/judge-play.cjs`): TUTORIAL, VERBS, FUN pass; CLEAR fail (crowd camera).
-- 428 (Freeflow combo): part. Upright cuts grow with the count; ANIM, GROWTH, HUD 3/3, STUN 1/3 (BACKLOG Cut 428).
 - 412+421 (Freeflow camera, 2 of 2): met. Crowd wide, duel/boss close, sidestep, note 13.
 - 417 (Tools, no fixed limits): met (`docs/story/climb-417.txt`).
 - 410 (Freeflow inputs, 1 of 1): met. Keys, mouse, pad on named actions (`js/data/actions.js`); `tests/input-schemes-browser.cjs`.
