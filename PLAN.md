@@ -46,8 +46,7 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
 
 ## Now
 
-Done: P, S1-S3, S4a, S4c, S7, R1-R4; S4 under way (Aleix's notes 1-9, 16, 19 met by pass 274).
-The week's panel (`reports/2026-12-04.md`): Boss 2, Look 3, Menus 3, 5th of 5; its gaps are in S4 and R5a.
+Done: P, S1-S3, S4a, S4c, S7, R1-R4; S4's last notes, then S5. Last panel: `reports/2026-12-04.md`.
 **Camera glides** (VISION, 2026-12-05): no cuts; a test.
 
 ### Story track
@@ -85,10 +84,11 @@ steps, tools, judge prompts and fails that built Corvel, so no island relearns t
 old level, campaign, foe, model, test, reference and draft that is not the new world goes, so none can steer an
 island (Rush keeps a boss till its new one); and make the tools island-wide: camera-walk, glitch-sweep, story-curve and fresh-play read any level from
 its data; foe behaviour becomes data (how a foe moves, closes in, flanks, leaps, hides, swarms), so a new foe is a
-new idea, not hp and attacks on one walk (Aleix: "change the formula ... wildly, experiment"). Then two islands at once, tier 2 first, each built around its boss's reworked model, not the old sheet. Each island's plan, before building,
-names what it does that no island before it did: a way to move, a foe idea, a place shape, a miniboss trick; a
-fresh reader given every earlier island's frames fails it if it reads as a reskin. Its foes each fight their own
-way; its own music lands with it (`.claude/iterate.md` "Music"); through S4's check; then a push to Aleix's phone to play it (he never gates). Boss tries rise 2-4 to 3-6.
+new idea, not hp and attacks on one walk (Aleix: "change the formula ... wildly, experiment"). Then two islands at once, tier 2 first, each built around its boss's reworked model. Each island's plan, before building,
+names its one big idea, changing how it plays, not looks (Aleix, 2026-12-05):
+Mosshorn a chase, the stag hunting you and learning; Hook Rock a riot to turn on both sides;
+Hushfall a silence where noise draws foes. No two islands share it. A fresh reader given every earlier island's frames fails it if it reads as a reskin or the idea doesn't change play. Its foes each fight their own
+way; its own music lands with it (`.claude/iterate.md` "Music"); through S4's check; then a push to Aleix's phone (he never gates). Boss tries rise 2-4 to 3-6.
 
 **S6. Story's abilities:** 2 or 3, permanent, each won from a boss. Check: `story-curve` with and without.
 
