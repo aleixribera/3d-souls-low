@@ -26,8 +26,8 @@ import bpy, bmesh
 from mathutils import Vector
 
 begin({'iron': (0.3, 0.25, 0.21), 'plate': (0.36, 0.37, 0.38), 'dark': (0.04, 0.04, 0.045), 'leather': (0.2, 0.15, 0.12),
-       'coat': (0.12, 0.36, 0.24), 'oilskin': (0.07, 0.08, 0.09), 'cloth': (0.1, 0.12, 0.2), 'skin': (0.78, 0.68, 0.6),
-       'whisker': (0.92, 0.9, 0.86), 'cap': (0.1, 0.13, 0.24), 'brass': (0.85, 0.65, 0.25), 'bar': (0.26, 0.24, 0.23),
+       'coat': (0.13, 0.16, 0.16), 'oilskin': (0.07, 0.08, 0.09), 'cloth': (0.07, 0.07, 0.08), 'skin': (0.62, 0.6, 0.54),
+       'whisker': (0.5, 0.5, 0.47), 'cap': (0.05, 0.05, 0.06), 'brass': (0.85, 0.65, 0.25), 'bar': (0.26, 0.24, 0.23),
        'glass': (1.0, 0.85, 0.4), 'burn': (1.0, 0.45, 0.12)},
       prefix='ostrey:')
 
@@ -93,33 +93,27 @@ def sockets(bm):   # the eyes deep in shadow: the dark sockets (his lit eyes are
     for s in (1, -1):
         blob(bm, (s * .042, 1.838, .108), .03, (1.25, .75, .55), 2)
 hard('head__dark', sockets)
-def whiskers(bm):   # the walrus moustache, hanging past his jaw like a pair of tusks; brows swept up and out like horns
+def whiskers(bm):   # (pass 317) a long lank beard of grey strands, wet and hanging to his chest; brows low and heavy
+    r = random.Random(17)
+    for k in range(11):
+        u = (k / 10 - .5) * 2; x0 = u * .085; z0 = .135 - abs(u) * .05
+        ln = .26 + r.uniform(0, .14) - abs(u) * .06
+        tube(bm, [(x0, 1.765, z0), (x0 * 1.15, 1.7, z0 + .02), (x0 * 1.1 + r.uniform(-.02, .02), 1.765 - ln * .6, z0 + .01),
+                  (x0 * 1.05 + r.uniform(-.03, .03), 1.765 - ln, z0 - .01)], [.026, .028, .02, .004], 6)
     for s in (1, -1):
-        tube(bm, [(s * .008, 1.768, .168), (s * .05, 1.76, .16), (s * .095, 1.73, .13), (s * .125, 1.67, .1), (s * .13, 1.6, .085), (s * .118, 1.545, .08)],
-             [.022, .032, .034, .028, .018, .004], 7)
-        tube(bm, [(s * .02, 1.868, .135), (s * .065, 1.878, .13), (s * .11, 1.9, .1), (s * .15, 1.945, .06)], [.014, .017, .012, .003], 6)
-        blob(bm, (s * .128, 1.77, .01), .035, (.6, 1.6, .9), 1)    # mutton-chop whiskers down the jaw
-        tube(bm, [(s * .12, 1.86, -.06), (s * .145, 1.82, -.08), (s * .14, 1.76, -.09)], [.03, .034, .01], 6)   # white hair under the cap
+        tube(bm, [(s * .015, 1.87, .135), (s * .06, 1.862, .132), (s * .1, 1.85, .11)], [.018, .02, .008], 6)   # the brows, drawn down
+        tube(bm, [(s * .12, 1.86, -.04), (s * .15, 1.76, -.06), (s * .16, 1.62, -.05)], [.03, .03, .006], 6)    # lank hair out of the hood
 hard('head__whisker', whiskers)
-CAP_Y = 1.905
-def cap(bm):   # the crown, broad and flat-topped, sloping forward; the band
-    loft(bm, [(CAP_Y + .125, 0, .01, .165, .175), (CAP_Y + .118, 0, .012, .2, .21), (CAP_Y + .095, 0, .01, .215, .225),
-              (CAP_Y + .045, 0, .0, .18, .19), (CAP_Y - .005, 0, -.01, .155, .165)], 16, cap=True)
-hard('head__cap', cap)
-def brim(bm):   # the peak, black and glossy, pulled down over the eyes
-    loft(bm, [(CAP_Y + .004, 0, .04, .16, .2), (CAP_Y - .03, 0, .1, .17, .2)], 12, cap=False, a0=-1.35, a1=1.35)
-    loft(bm, [(CAP_Y + .01, 0, -.01, .158, .168), (CAP_Y - .012, 0, -.01, .158, .168)], 16, cap=False)   # the band
-hard('head__dark.1', brim, thick=.012, outward=(0, CAP_Y + .2, -.05))
-def badge(bm):   # the harbour's badge: a brass star (his own, struck before he stole the real one), braid at the band
-    cz = .2; cy = CAP_Y + .07; pts = []
-    for k in range(10):
-        a = k / 10 * math.tau; r = .042 if k % 2 == 0 else .018
-        pts.append(bm.verts.new(G(math.sin(a) * r, cy + math.cos(a) * r, cz + .01)))
-    c = bm.verts.new(G(0, cy, cz + .022))
-    for k in range(10): bm.faces.new((c, pts[k], pts[(k + 1) % 10]))
-    back = bm.verts.new(G(0, cy, cz - .012))
-    for k in range(10): bm.faces.new((back, pts[(k + 1) % 10], pts[k]))
-    loft(bm, [(CAP_Y + .016, 0, .0, .182, .192), (CAP_Y + .004, 0, .0, .182, .192)], 16, cap=False, a0=-1.3, a1=1.3)   # gold braid
+def cap(bm):   # (pass 317) a deep black oilskin cowl, peaked and slumped back, open at the face, flared onto his shoulders
+    loft(bm, [(2.09, 0, -.17, .03, .03), (2.04, 0, -.09, .11, .11), (1.99, 0, -.02, .175, .18), (1.9, 0, .0, .205, .215),
+              (1.8, 0, -.01, .21, .215), (1.7, 0, -.03, .23, .225), (1.6, 0, -.05, .3, .27)], 16, cap=False, a0=.62, a1=math.tau - .62)
+hard('head__cap', cap, thick=.02, outward=(0, 1.85, -.02))
+def brim(bm):   # the cowl's peak, jutting over his eyes so they burn out of its shadow
+    loft(bm, [(1.96, 0, .0, .2, .215), (1.925, 0, .045, .18, .2), (1.905, 0, .06, .15, .17)], 12, cap=False, a0=-1.1, a1=1.1)
+hard('head__dark.1', brim, thick=.016, outward=(0, 2.1, -.1))
+def badge(bm):   # a tarnished ring through each ear, glinting out of the cowl's dark
+    for s in (1, -1):
+        loop(bm, [(s * .125, 1.79 + .022 * math.cos(k / 8 * math.tau), .0 + .022 * math.sin(k / 8 * math.tau)) for k in range(8)], .005, 4)
 hard('head__brass', badge)
 
 # ---- neck ------------------------------------------------------------------------------------------------------------------
@@ -147,12 +141,12 @@ def buttons(bm):
 hard('chest__brass', buttons)
 def capelet(bm):   # the black oilskin shoulder cape, open at the front, its hem cut in points
     r = random.Random(5); n = 18; a0, a1 = .55, math.tau - .55
-    rows = [(1.665, -.03, .24, .21), (1.6, -.03, .45, .33), (1.46, -.04, .53, .4), (1.3, -.05, .56, .43)]
+    rows = [(1.665, -.03, .26, .22), (1.6, -.03, .5, .36), (1.44, -.04, .6, .44), (1.22, -.05, .66, .48)]
     rings = []
     for j, (y, cz, rx, rz) in enumerate(rows):
         line = []
         for k in range(n + 1):
-            a = a0 + (a1 - a0) * k / n; yy = y - (r.uniform(0, .07) if j == len(rows) - 1 and k % 2 else 0)
+            a = a0 + (a1 - a0) * k / n; yy = y - (r.uniform(.04, .16) if j == len(rows) - 1 and k % 2 else 0)
             w = 1 + hump(a, yy) * 1.2
             line.append(bm.verts.new(G(math.sin(a) * rx * w, yy, cz + math.cos(a) * rz * w)))
         rings.append(line)
@@ -166,7 +160,7 @@ def toll_chain(bm):   # across his chest from the left shoulder to the right hip
     r = random.Random(9)
     for t in (.28, .52, .78):
         p = a.lerp(b, t); z = coat_at(math.atan2(p.x, .25), p.y - .07, .05).z
-        box(bm, (p.x, p.y - .075, z), (.03, .028, .014), tw=r.uniform(-.3, .3))
+        box(bm, (p.x, p.y - .085, z), (.045, .04, .018), tw=r.uniform(-.3, .3))
         loop(bm, [(p.x + .02 * math.cos(k / 8 * math.pi), p.y - .045 + .028 * math.sin(k / 8 * math.pi), z) for k in range(9)], .006, 4)
 hard('chest__iron', toll_chain)
 
@@ -184,6 +178,10 @@ def keys(bm):   # a great iron ring of lock keys on the left hip
         box(bm, (cx + .02, cy - .06 - ln, z0 + dz * .5 + .02), (.006, .02, .018))
     for i in range(4):   # the ledger's chain, on the right hip
         link(bm, (-.3, 1.0 - i * .045, .1), (0, -1, 0), (1, 0, 0) if i % 2 else (0, 0, 1), L=.05, W=.03, wire=.008)
+    for cx, cz, n in ((.2, .2, 7), (-.12, .25, 9), (-.32, -.12, 8)):   # (pass 317) the chains of boats he has held, hung off his belt
+        for i in range(n):
+            link(bm, (cx, 1.0 - i * .05, cz), (0, -1, 0), (1, 0, 0) if i % 2 else (0, 0, 1), L=.06, W=.035, wire=.009)
+        box(bm, (cx, 1.0 - n * .05 - .05, cz), (.05, .045, .02))
 hard('spin__iron', keys)
 hard('spin__leather.1', lambda bm: box(bm, (-.33, .76, .1), (.035, .1, .075), tw=.25))   # the toll ledger, fat with debts
 hard('spin__whisker', lambda bm: box(bm, (-.33, .76, .1), (.03, .092, .07), tw=.25))      # its pages
@@ -302,15 +300,22 @@ def bar_iron(bm):   # bands and studs along it, a butt cap
             box(bm, (BX, BY + dy * .052, z), (.014, .007, .014))
     beam(bm, [(BX, BY, BZ0 - .025), (BX, BY, BZ0 + .045)], .055, .062)
 hard('weapon__iron', bar_iron)
-def bar_head(bm):   # the bollard knob and the cargo hook: the wind-up's tell sits here (edgeTell, barHead)
-    loft(bm, [(0, 0, 0, 0, 0)], 4) if False else None
-    rows = [(BZ1 - .1, .055), (BZ1 - .06, .075), (BZ1, .085), (BZ1 + .05, .07), (BZ1 + .075, .03)]
+def bar_head(bm):   # (pass 317) the anchor's crown: a ring, and two great arms curving back to barbed flukes (the edgeTell's barHead)
+    rows = [(BZ1 - .1, .06), (BZ1 - .04, .085), (BZ1 + .02, .09), (BZ1 + .06, .06)]
     rings = []
     for z, r in rows:
         rings.append([bm.verts.new(G(BX + math.cos(k / 10 * math.tau) * r, BY + math.sin(k / 10 * math.tau) * r, z)) for k in range(10)])
     bridge(bm, rings, True, True)
-    tube(bm, [(BX, BY - .05, BZ1 - .03), (BX, BY - .14, BZ1 + .02), (BX, BY - .2, BZ1 + .12), (BX, BY - .16, BZ1 + .22), (BX, BY - .07, BZ1 + .22), (BX, BY - .05, BZ1 + .16)],
-         [.032, .03, .027, .022, .016, .004], 7)
+    loop(bm, [(BX, BY + .09 * math.cos(k / 10 * math.tau), BZ1 + .15 + .08 * math.sin(k / 10 * math.tau)) for k in range(10)], .018, 5)   # the ring
+    for s in (1, -1):   # the arms in the bar's vertical plane, curving back down the shank
+        arm = [(BX, BY, BZ1), (BX, BY + s * .17, BZ1 - .02), (BX, BY + s * .32, BZ1 - .13), (BX, BY + s * .4, BZ1 - .29), (BX, BY + s * .41, BZ1 - .41)]
+        tube(bm, arm, [.06, .055, .05, .044, .036], 7)
+        tip = Vector(arm[-1]); base = Vector(arm[-3])   # the fluke: a flat barbed blade at the arm's end
+        for d in (1, -1):
+            v = [bm.verts.new(G(*(base + Vector((d * .018, 0, 0))))), bm.verts.new(G(*(tip + Vector((d * .02, s * .14, .03))))),
+                 bm.verts.new(G(*(tip + Vector((d * .012, s * .03, -.18))))), bm.verts.new(G(*(tip + Vector((d * .02, -s * .08, .05)))))]
+            bm.faces.new(v if d > 0 else list(reversed(v)))
+        tube(bm, [tuple(tip + Vector((0, s * .02, -.1))), tuple(tip + Vector((0, s * .015, -.2)))], [.025, .002], 5)   # the bill
 hard('weapon__iron.1', bar_head)
 def bar_grip(bm):
     for z0, z1 in ((-.29, -.09), (.09, .22)):

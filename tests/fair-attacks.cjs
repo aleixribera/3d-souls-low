@@ -94,7 +94,7 @@ console.log(`${areas} ground area hits: shown ${A.tell} s ahead, locked, still, 
   for (const d of bosses) for (const a of d.attacks) { all++; if (a.noParry || a.rollOnly) undeflectable++; }
   const ostrey = bosses.find(d => d.id === 'ostrey'), turn = ostrey.attacks.find(a => a.id === 'buttBack');
   assert.ok(G.canParryHit(turn, 0), 'a turn on someone behind it can be deflected now');
-  turn.noParry = true; const swing = ostrey.attacks.find(a => a.id === 'lanternSwing'); swing.noParry = true;
+  turn.noParry = true; const swing = ostrey.attacks.find(a => a.id === 'lure'); swing.noParry = true;
   assert.ok(errors().some(e => /ostrey.*moves no guard can deflect/.test(e)), 'a third undeflectable move in a phase is refused');
   delete turn.noParry; delete swing.noParry;
   assert.deepEqual(errors(), [], 'restored');

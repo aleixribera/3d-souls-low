@@ -63,6 +63,7 @@ const [W, H] = (process.env.SIZE || '960x720').split('x').map(Number);
   fc += attacks.map((_, i) => `[w${i}]`).join('') + `hstack=inputs=${n},scale=${3 * W}:-2[bot];[top][bot]vstack=inputs=2[g]`;
   const extra = [];
   if (process.env.OLD) { extra.push('-i', process.env.OLD); fc += `;[${3 + n}]scale=-1:${(H / 2.4) | 0}[o];[g][o]overlay=W-w-12:12`; }
+  else fc += ';[g]null';   // (pass 317) the grid itself is the output (its label left dangling refused every run without OLD)
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...inputs, ...extra, '-filter_complex', fc, '-q:v', '3', out]);
   console.log('wrote', out);
 })().catch(e => { console.error(e); process.exit(1); });
