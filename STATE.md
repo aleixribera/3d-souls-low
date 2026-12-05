@@ -4,7 +4,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
 - Pass 367 (Story, S5): tier 2 sheets from boss renders (`docs/islands/`); met, for the loop's critique.
-- Pass 362 (Story): notes 4-6 of 12-05 (ship, dash attack, foe marks), pass 1; check: fresh readers of `tools/fresh-play.cjs` frames go to the wheel, dash-attack in fight 1, name every foe mark.
+- 362 (Story): notes 4-6 met (readers): dash step used, lit wheel and SET SAIL card (boat 7/10), foe marks named 8-9/10. Open: camera faced away from the boat after its scene (fresh-play).
 - 348 (Combat camera, 345's cuts): foe in front a pale halftone, judges 2/3, 3/3; gangway hidden 6 to 0; met (`docs/camera-348/`).
 - 337/340 (Story): level 1 foes met 6/7/7; bars and tells over each foe's top (`docs/story/foes/`).
 - 294 (Bosses): Aldric reworked; awaits Aleix.
