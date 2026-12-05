@@ -12,45 +12,50 @@
 // `haft: [pitch, yaw, roll]` in his chest's heading (pitch 0 level ahead, -1.57 straight up, positive dips it; yaw + to his left).
 
 // ---- his figure: built in Blender (tools/blender/bellwarden.py), one piece per bone ------------------------------------------
-// Pass 290 (the boss rework, Aleix: scary like the old dark-fantasy bosses): the Hushfall bronze monk. A temple statue of a
-// monk cast in verdigris bronze that walks: a small bald head sunk in a hump of shoulders, hollow sockets with cold lights,
-// lips stapled shut; a saffron kasaya over his left shoulder, the right arm bare and roped, a mala of dark beads; on his
-// back a timber frame with the great bell hung above his head, wrapped silent (`muffle`) and hung with prayer strips. His
-// weapon: a temple striker, a log on a roped haft, its face capped in bright bronze (the `bell` slot, his reach and his
-// tell), wrapped silent too until he wakes; then the cracks in his face, his bell and his striker light (`toll`).
+// Pass 376 (PLAN S4b, the third build: passes 290-332 tweaked one figure to 5/10 and 18,832 triangles): rebuilt from
+// Hushfall's sheet in big blocks, each its own value: a pale bronze death-mask of a skull in the black mouth of the great
+// bell, ringed in gold, crowned with nine iron nails; massive bare verdigris shoulders and arms bound in gold; a long
+// rust-red robe crossed by gold rope under a red bead mala, a heavy gold belt; the skirt's panels over black hakama to
+// gold ankle bands; the bell in a timber frame hung with prayer strips; the striker banded gold and black, its log cream
+// bronze (the `bell` slot, his reach and his tell). Wrapped silent (`muffle`) until he wakes; then the cracks in his face,
+// his bell and his striker light (`toll`). 11,842 triangles (tests/bellwarden-mesh.cjs).
 MODEL_DEFS.bellWarden = {
   extends: 'ironKnight', faction: 'ironbound', budget: 'boss', fit: 1.0, limbSides: 8, rim: 0.45,
-  stature: { legs: 1.4, arms: 1.15, shoulders: 1.25, waist: 0.82, head: 0.9, hem: 0.3, thighs: 1.15, neck: 0.11 },   // (pass 328) towering: long legs on the shared skeleton (judges 317, 320: "short squat legs")
+  stature: { legs: 1.4, arms: 1.15, shoulders: 1.25, waist: 0.82, head: 1.05, hem: 0.3, thighs: 1.15, neck: 0.11 },   // (pass 328) towering: long legs on the shared skeleton (judges 317, 320: "short squat legs")
   proportions: { shoulderX: 0.37, torsoW: 0.3, torsoD: 0.24, armR: 0.1, legR: 0.12, headR: 0.12, handR: 0.08, footLen: 0.3 },
   posture: { chest: [0.3, 0, 0], neck: [0.12, 0, 0], head: [-0.26, 0, 0], elbowL: [-0.35, 0, 0], elbowR: [-0.4, 0, 0] },   // (pass 290, 320 harder) hunched under his bell, the head thrust forward and up at you
   materials: {
-    skin: { tex: 'bellBronzeDark', tint: 0x5a6c62, decay: 0.85, size: 512 },   // a statue's verdigris bronze, blackened (pass 320: a dark base)
-    robe: { tex: 'rottenCloth', tint: 0x9a3a1c, decay: 0.7, double: true, rim: 0.2 },   // (pass 320) old saffron gone to rust and soot: the bright bits are his eyes, teeth and bell rim
-    dark: { tex: 'ashSoot', tint: 0x2a2224, decay: 0.8 },   // (pass 320) soot-black wraps (midnightCloth read bright blue)
-    rope: { tex: 'abbeyLinen', tint: 0x8a7656, decay: 0.7 },   // (pass 320) old, grimed
-    wood: { tex: 'paviseWood', tint: 0x6a4a30, decay: 0.6 },
-    bronze: { tex: 'bellBronze', tint: 0xe0c070, decay: 0.4, size: 512, steel: true, double: true },   // the great bell on his back
-    bell: { tex: 'bellBronze', tint: 0xf0d080, decay: 0.3, size: 512, steel: true, double: true },     // the striker's face: his reach
+    // (pass 376) the sheet's blocks, each its own value: a pale mask in the bell's black mouth, olive verdigris skin, a
+    // rust-red robe, gold rope and bands, black hakama, a cream striker head
+    skin: { tex: 'paleSkin', tint: 0x62a088, decay: 0.5, size: 512 },   // verdigris, a mid blue-green (judges 376: the dark bronze sank him into one dark lump)
+    mask: { tex: 'bone', tint: 0xe4f2ff, decay: 0.4, size: 512 },     // the death-mask, bone-pale (bronze read gold in the dusk): the brightest thing on him
+    robe: { tex: 'rottenCloth', tint: 0xd0462a, decay: 0.45, double: true, rim: 0.2 },   // rust-red (the sheet's #8a2018, lit)
+    dark: { tex: 'ashSoot', tint: 0x221c20, decay: 0.8 },   // the hakama and the striker's black bands
+    gold: { tex: 'bellBronze', tint: 0xf2c060, decay: 0.3, steel: true },   // gold rope, belt, bands, the bell's rim
+    wood: { tex: 'paviseWood', tint: 0x7a5232, decay: 0.6 },
+    bronze: { tex: 'bellBronze', tint: 0xc8a050, decay: 0.45, size: 512, steel: true, double: true },   // the great bell on his back
+    bell: { tex: 'bellBronze', tint: 0xf4e6c4, decay: 0.3, size: 512, steel: true },     // the striker's log, cream bronze: his reach
     muffle: { tex: 'abbeyLinen', tint: 0xa89c84, decay: 0.7, double: true, rim: 0.1 },
     paper: { tex: 'archerCanvas', tint: 0xf2ead2, decay: 0.3, double: true, rim: 0.1 },   // the prayer strips, and his fangs
-    beads: { tex: 'paviseWood', tint: 0x7a2418, decay: 0.4 },
-    iron: { tex: 'dentedSteel', tint: 0x4a5058, decay: 0.8 },
+    beads: { tex: 'paviseWood', tint: 0xff7a58, decay: 0.35 },   // a coral red over the rust robe
+    iron: { tex: 'dentedSteel', tint: 0x5a5650, decay: 0.8 },
     void: { tex: 'ashSoot', tint: 0x0a0908, decay: 0.9, double: true },   // his sockets and mouth, and the bell's throat behind his head
     toll: { glow: 0xb8ffd0 },
-    eye: { glow: 0xb8ffd0 },
+    eye: { glow: 0xd8ffe8 },
   },
   body: { torso: null, pelvis: null, arms: null, legs: null, head: null, neck: null, hands: null, feet: null },
   bones: { loinF: { parent: 'spin', at: [0.0, -0.02, 0.2] }, loinB: { parent: 'spin', at: [0.0, -0.02, -0.2] } },
+  // (pass 376) one piece per bone and slot, built in tools/blender/bellwarden.py (tests/bellwarden-mesh.cjs)
   parts: Object.entries({
-    head: ['skin', 'void', 'paper', 'iron', 'toll'], neck: ['skin'],
-    chest: ['skin', 'robe', 'beads', 'rope', 'wood', 'bronze', 'void', 'muffle', 'paper', 'toll'], spin: ['robe', 'rope'],
-    loinF: ['robe'], loinB: ['robe'],
-    armL: ['robe'], armR: ['skin'],
-    elbowL: ['robe', 'skin'], elbowR: ['skin', 'rope'],
-    legL: ['dark'], legR: ['dark'],
-    kneeL: ['rope', 'skin'], kneeR: ['rope', 'skin'],   // (pass 332) the shin bare bronze
-    weapon: ['wood', 'bronze', 'iron', 'rope', 'muffle', 'toll'],
-  }).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `bell:${bone}__${s}`, bone, slot: bone === 'weapon' && s === 'bronze' ? 'bell' : s.split('.')[0], tile: 0.42,
+    head: ['mask', 'void', 'paper', 'iron', 'toll'], neck: ['skin'],
+    chest: ['skin', 'robe', 'robe.1', 'gold', 'gold.1', 'gold.2', 'beads', 'wood', 'bronze', 'void', 'muffle', 'paper', 'toll'], spin: ['robe', 'gold'],
+    loinF: ['robe', 'gold'], loinB: ['robe'],
+    armL: ['skin', 'gold'], armR: ['skin', 'gold'],
+    elbowL: ['skin', 'gold'], elbowR: ['skin', 'gold'],
+    legL: ['robe'], legR: ['robe'],
+    kneeL: ['robe', 'gold', 'skin'], kneeR: ['robe', 'gold', 'skin'],
+    weapon: ['dark', 'gold', 'bell', 'iron', 'muffle', 'toll'],
+  }).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `bell:${bone}__${s}`, bone, slot: s.split('.')[0], tile: 0.42,
     ...(bone === 'weapon' ? { weapon: true } : {}) }))),
   // (pass 123) his joints bend as one body: waist, neck, shoulders, elbows, hips, knees, the loincloths
   softJoints: { chest: 0.18, neck: 0.08, armL: 0.14, armR: 0.14, elbowL: 0.11, elbowR: 0.11, legL: 0.15, legR: 0.15, kneeL: 0.11, kneeR: 0.11, loinF: 0.12, loinB: 0.12 },
@@ -62,7 +67,7 @@ MODEL_DEFS.bellWarden = {
   weaponFloor: { at: 1.2, r: 0.2 },   // (pass 239) the maul's bell comes down on the stones and rests there, never through them (the Upswing's scoop sank it ~1.9 m)
   // The hum (pass 68): a pale light at his breast that swells with his `resonance` (Enemy.pose).
   hum: { bone: 'chest', at: [0, 0.4, 0.22], color: 0xb8ffd0, size: 1.5 },
-  eyes: { color: 0xd8fff0, size: 0.034, spread: 0.062, at: [0, 0.15, 0.175], halo: 0.4 },   // (pass 320) two cold lights that read from 8 m (a flare washed his whole face white in the wind-ups)
+  eyes: { color: 0xd8fff0, size: 0.05, spread: 0.062, at: [0, 0.15, 0.215], halo: 0.6 },   // (pass 320) two cold lights that read from 8 m (a flare washed his whole face white in the wind-ups)
   tells: { palm: { bone: 'elbowL', at: [0, -0.34, 0], size: 0.5 } },   // (pass 320) the Hushing Palm's tell sits on his raised hand
   anim: {
     idle: { breathRate: 0.9, breath: 0.014, headDrift: 0.03, sway: 0.01, twitch: 0 }, walk: { twist: 0.07, roll: 0.03, headNod: 0.03, elbow: 0.25, drag: 0 },

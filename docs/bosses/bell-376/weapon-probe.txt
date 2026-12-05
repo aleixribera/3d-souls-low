@@ -1,0 +1,12 @@
+wardenLog            floor     0  hidden 0.01  held hand's worst gap 0.08  windup@0.02 hidden
+wardenPalm           floor -0.02  hidden    0  held hand's worst gap 0  
+wardenBow            floor -0.05  hidden    0  held hand's worst gap 0.07  recover@0.37 sinks 0.05
+wardenKneel          floor     0  hidden    0  held hand's worst gap 0.05  
+wardenGlide          floor     0  hidden    0  held hand's worst gap 0.06  
+wardenAnswer         floor     0  hidden 0.41  held hand's worst gap 0.06  active@0.13 hidden, active@0.23 hidden, active@0.33 hidden, active@0.43 hidden, active@0.53 hidden, active@0.63 hidden
+wardenGlidePunish    floor     0  hidden    0  held hand's worst gap 0.06  
+wardenWaking         floor     0  hidden 0.02  held hand's worst gap 0.05  windup@0.37 hidden
+wardenEcho           floor -0.08  hidden    0  held hand's worst gap 0.21  windup@0.10 sinks 0.05, windup@0.20 sinks 0.08, windup@0.30 sinks 0.06, windup@0.40 sinks 0.06, windup@0.50 sinks 0.08, active@0.00 sinks 0.06
+wardenStrokes        floor -0.05  hidden    0  held hand's worst gap 0.08  
+wardenFall           floor -0.05  hidden    0  held hand's worst gap 0.07  
+wardenAnswerTwice    floor     0  hidden 0.41  held hand's worst gap 0.06  active@0.13 hidden, active@0.23 hidden, active@0.33 hidden, active@0.43 hidden, active@0.53 hidden, windup@0.00 hidden

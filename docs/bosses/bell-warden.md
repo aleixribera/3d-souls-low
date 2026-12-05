@@ -6,6 +6,29 @@ metal, the tell on the bell's lip, soft joints, a smear on his swings), all by d
 a second cold string, and in-between keys on seven attacks. Pass 125: the `edges-1` judge (rounds 7 and 8), one fix
 (his weight sinks after the blow lands). Pass 132: every follow-through carries the body on past the strike (`tools/body-check.cjs`, none flagged). Pass 239: his bell comes down on the stones and rests there (`weaponFloor`; `node tools/weapon-probe.cjs bellWarden` measures it: the Upswing's scoop had sunk it about 1.9 m). Awaiting Aleix.
 
+## Pass 376: the third build (PLAN S4b)
+
+Passes 290-332 tweaked one figure to 5/10 and 18,832 triangles. Rebuilt in `tools/blender/bellwarden.py` from Hushfall's
+sheet (`docs/islands/hushfall/`) in big blocks, each its own value: a bone-white skull mask (brow shelf, black nose
+hole, hollow cheeks, square teeth) with cold eyes lit in front of black sockets, set in the black mouth of the great
+bell ringed in gold, crowned with nine iron nails; a stiff red mantle with a collar behind his head and faceted
+gold-edged capes over the shoulders; bare blue-green verdigris arms with gold bands and big fists; a rust-red robe to
+the floor (the legs are robe now, no dark trousers), gold rope at the V neck, a coral bead mala, a heavy gold belt with
+its knot and tails, gold hems; the bell and its timber frame lowered so the bell's mouth rings his head at the fight
+camera; the striker banded gold and black, its log cream bronze. 12,540 triangles (`tests/bellwarden-mesh.cjs`).
+The moves were already Hushfall's own since pass 320 (a monk's moves and the bell's tolls: re-skinned there), so they
+keep their names, timings, hitboxes and effects. Weapon probe: every held hand within 0.08 m but the Echo's raised
+bar (0.2, its `grip: false` pose); floor sinks 0.08 m at most; the Answering Toll's striker hidden 41% (it is reached up
+behind his head against his own bell, by design). Rush, `ONLY=bellWarden rush-curve bosses 24`: 21/24, win 40 s
+(pass 320: 22/24, 39 s; the fight is unchanged). Judges (`bell-look-376`, three fresh, game camera): round 1 on the
+first build 4/4/4, SCORE 0/3, READ 0/3, SHAPES 0/3 (a doll-like tan mask, the bell cut off at the top of the fight
+camera, a red apron over dark trousers, balloon shoulders, muddy values). Fixed in the pass (the robe to the floor over the
+legs, a stiff gold-edged mantle, a bigger bone-white skull with lit eyes, the bell lowered, brighter values): re-check 1
+4/15 gaps fixed (robe, values), 5/10; re-check 2 3/10, its verdict on the Rush frames, where at fight range the camera
+crops his head and bell behind the boss bar. Cut at the best shipped; the open gaps are in BACKLOG.md.
+Frames: `bell-376/final.jpg` (Practice, wind-ups), `bell-376/rush-*.jpg` (Boss Rush), `bell-376/turnaround.jpg` (beside
+the sheet's drawing).
+
 ## Pass 320: the second rework (look and moveset)
 
 Pass 290's monk judged 4/10 against Elden Ring ("small, reads as a little man"). **The look:** a big bronze death-mask
