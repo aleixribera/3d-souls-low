@@ -176,6 +176,11 @@ should be very well supported, copy Batman and Shadow of War inputs").
   holds. Only a held direction or a real turn swings it, slowly. In a fight it frames the crowd and
   never chases the player's facing. When he stops or turns on the spot, it straightens behind where he faces (note 13).
   Main and the Loop work out the exact rule ("figure it out"); the check is in `docs/story/aleix-play-2026-12-05.md`.
+- **Calm in combat** (Aleix, 2026-12-05 night, on v7.309.0: "Camera when on combat still moves crazily sometimes"). As
+  in Arkham, the fight camera is steady: it settles on a framing and stays, easing only when the fight really moves.
+  Zips, counters, vaults, takedowns, foes crossing or dying, a foe joining or leaving never jerk, spin or swing it.
+  Check: recorded crowd fights (counters mid-combo, long zips, vaults, takedowns) at 1x, the camera's turn and move
+  per frame logged; the worst moments go to a fresh judge who calls none of them jumpy or disorienting.
 
 ## The tutorial, redone on the built island
 
