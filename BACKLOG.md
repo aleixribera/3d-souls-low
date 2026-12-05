@@ -43,7 +43,7 @@ which R5a and R5 replace).
 - Hale and Harrow (pass 299): the judge's 4/10 fix was size only (now 2.05x); still open: Harrow's mixed colours (judge: one dark scheme), the moves keep their Saltgrave names, no new combined duo move, `weapon-probe hale` at the new scale.
 - Ostrey (pass 317): judge 6/10; giveaways: a boxy, short-legged body (reads squat, not towering), and the Gate Drop's and Slam's wind-ups hold the anchor out of the game camera's frame. Longer legs in `tools/blender/ostrey.py`, poses re-framed.
 - Kindling Tree (pass 295, charred and burning, judge picked it 8/10 but 6/10 against Elden Ring): its face (eye coals, maw) sits above the game camera and does not read; bigger, brighter eye glow and a lower face, and more wind-up frames on the final sheet (it shows 2 of 4).
-- Cut (pass 320): the Bell Warden to 6/10 vs Elden Ring. Pass 320 reached 5/10 (3 judges; old 3/10): skull mask, nail crown, bell halo, new monk moveset. Giveaway each time: short squat legs on the shared skeleton; lengthen his leg bones (rig `bones` at + Blender legs) and layer tattered robe mass below the waist.
+- Cut (pass 320): the Bell Warden to 6/10 vs Elden Ring. Pass 320 reached 5/10. Giveaway: short squat legs (pass 332 shaped them, Warden 5/5/5); next, tattered robe mass below the waist.
 - Gemini (pass 300, the Lightkeeper; judge picked her 8/10 but 5/10 against Elden Ring): she reads as a robed mage at the camera; try scale 2.4+ (weapon-probe floor sinks grow), wings or an extra arm of light for an asymmetric silhouette, a trailing hem.
 - Big Bertil (pass 289, grinning rusted helm, hunched; judge picked it over 261 but 4/10 vs Elden Ring): taller, broader upper body (a bigger hump and pauldron), the phone width unchecked (rush-clip SIZE=390x844 times out on the card picker), front frame after the pauldron.
 - Open: King's Blade (269) red parry tell read as fire, rime whitens him; Hunger (257) forelegs apelike head-on, steep back.
@@ -88,3 +88,4 @@ which R5a and R5 replace).
 - Later, not now: a crew mode, a bigger-scale game with a crew, after the main story (Aleix, from PLAN: "let's not think about that now").
 - Cut (pass 332): skeleton bosses tall, 6/10 (Warden 5, Ostrey 4-5); gap: Warden's thin chest, Ostrey's square shoulders.
 - `stature` (js/bodykit.js, pass 328) not yet on: Agathe, Aldric, Castellans, Bertil, Hollis, Kindling Tree, Oswin, Ringer, Gemini (King's Blade man-sized on purpose; Antlered Hunger four-legged).
+- Cut (pass 335): camera on Brann's gangway (6 hidden steps), pier stair (boom 0.21), walls on his legs (`docs/camera.md`).
