@@ -275,7 +275,9 @@ MODEL_DEFS.bellWarden = {
   const WARDEN = {
     id: 'bellWarden', model: 'bellWarden', name: 'Bell Warden',
     description: 'A bronze monk who keeps the tower bell, and it rings when you strike him. Land too many blows and he gives the ringing back as a toll all round him: strike two or three times, then step away. Parry his striker and his palm; roll his bow, and jump his kneeling sweep. Woken, the toll he strikes into the floor comes back.',
-    scale: 2.5, bulk: 1.15, radius: 1.05,   // (pass 328: bulk 1.3 -> 1.15 with the long legs)
+    scale: 2.5, bulk: 1.15, radius: 1.05, lean: 1.3,   // (pass 328: bulk 1.3 -> 1.15 with the long legs)
+      // (pass 398) lean: his arms and striker stand 0.9-1.7 m past his body in the exchange (tools/glitch-sweep.cjs --zone=hf-warden,
+      // `figure past body`): the rolling player pressed into him. A Story fight's only (js/enemy.js bodyAhead): Rush stays as tuned
     frameTop: 1.55,   // (pass 381) his bell's frame stands 1.54x his height: the lock camera keeps it under the boss bar (CONFIG.lock.top)
       // (pass 320) drawn 2.5x: he towers (judge: squat at 2.2)
     color: 0x3a4a40, weapon: 'bell', idle: 'sway',

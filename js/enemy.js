@@ -299,9 +299,12 @@ class Enemy {
   // a wide figure's twist): on top of the rest while parried, grown in and let go over the same ramp (`reelK`).
   // Its figure is struck there too (reelOut, js/combat.js Hitbox.overlaps): a blow at the opening it gave still lands.
   reelOut() { return this.def.reel ? this.def.reel * (this.reelK || 0) : 0; }
+  // (pass 398) a boss's lean holds in a Story level's fight only (a zone's: the Bell Warden pressed into the rolling player,
+  // Hushfall's sweep): in Boss Rush it would keep the player's dashes and blows off him, and its fights are tuned as they
+  // stand (tools/rush-curve.cjs: the Warden's damage taken 77 -> 48 with it).
   bodyAhead() {
     const L = this.def.lean, F = this.def.front || 0;
-    return Math.max(F, L ? L * this.leanK : 0) + this.reelOut();
+    return Math.max(F, L && (this.zone || !this.isBoss()) ? L * this.leanK : 0) + this.reelOut();
   }
   isBoss() { return isBossDef(this.baseDef) || !!this.boss; }
   // How fast its wind-ups run at its pace (CONFIG.pace): 1 up to a boss's base pace, then gently quicker, to a floor.
@@ -1326,8 +1329,13 @@ class Enemy {
       this.fires.push({ x: this.x, y: this.y, z: this.z, r: T.r, time: T.time, dps: T.dps * this.damageMul, age: 0, no: ++this.fireNo });
       if (this.fires.length > CONFIG.groundFire.max) this.fires.shift();
     }
+    // (pass 398) his flames reach `burn.r` past the foe's blows' radius, plus what either figure leans out toward the other
+    // (bodyAhead, js/combat.js aheadInto): pass 393's lean, held through his reel, kept the bodies 0.35 m further apart than
+    // the bare reach, so running into his friend no longer touched him (tests/corvel-crew.cjs).
     for (const e of list) {
-      if (e === this || !e.alive() || e.training || e.isBoss() || e.invulnerable() || Math.hypot(e.x - this.x, e.z - this.z) > P.burn.r + e.radius) continue;
+      if (e === this || !e.alive() || e.training || e.isBoss() || e.invulnerable()) continue;
+      const dx = e.x - this.x, dz = e.z - this.z, d = Math.hypot(dx, dz);
+      if (d > P.burn.r + e.radius + aheadInto(this, dx, dz, d) + aheadInto(e, -dx, -dz, d)) continue;
       e.loseHp(P.burn.dps * dt); e.tint = Math.max(e.tint, 0.6);
       if (e.hp <= 0) { e.die(); events.emit('enemyBurned', { enemy: e, by: this }); }
       else if (e.def.panic && !e.panicking) e.catchFire();

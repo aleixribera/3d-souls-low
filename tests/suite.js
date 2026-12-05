@@ -4616,8 +4616,9 @@
         expect.near(Math.hypot(p.x - e.x, p.z - e.z), edge, 0.02, `${id}: a dash's first frame from contact, no hop back`);
         p.state = PS.ROLL; p.stateTime = 1; p.yaw = 0; p.x = e.x; p.z = e.z + 0.3; separateBodies(p, Game.enemies);
         expect.near(Math.hypot(p.x - e.x, p.z - e.z), edge, 0.02, `${id}: a dash away from him leans away, no further off`);
-        if (e.def.lean) { p.state = PS.IDLE; p.x = e.x; p.z = e.z + 0.3; e.yaw = 0; e.setState(ES.WINDUP); e.stateTime = 1; separateBodies(p, Game.enemies);
-          expect.near(Math.hypot(p.x - e.x, p.z - e.z), edge + e.def.lean, 0.02, `${id}: his wind-up's lean keeps the player in front off`); e.setState(ES.CHASE); }
+        // (pass 398) `leanK`: his lean grown in, as Enemy.step grows it (pass 393; `e.update` is stilled here, so set by hand)
+        if (e.def.lean) { p.state = PS.IDLE; p.x = e.x; p.z = e.z + 0.3; e.yaw = 0; e.setState(ES.WINDUP); e.stateTime = 1; e.leanK = 1; separateBodies(p, Game.enemies);
+          expect.near(Math.hypot(p.x - e.x, p.z - e.z), edge + e.def.lean, 0.02, `${id}: his wind-up's lean keeps the player in front off`); e.setState(ES.CHASE); e.leanK = 0; }
         if (id === 'pillagerBrute') expect.ok(e.bodyRadius > e.radius, `the Brute's body (${e.bodyRadius} m) stands past his blows' ${e.radius} m`);
         p.state = PS.IDLE; p.x = e.x; p.z = e.z + edge + 0.05; p.yaw = Math.PI; p.savePrev(); e.yaw = 0;
         if (e.guard) e.guarding = false;

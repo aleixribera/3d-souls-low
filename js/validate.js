@@ -923,7 +923,7 @@ function validateData({ visual = true } = {}) {
     }
     if (d.solidRadius !== undefined) need(num(d.solidRadius) && d.solidRadius >= d.radius && d.solidRadius <= d.radius * 1.6, `Enemy "${d.id}": solidRadius (m, how near a wall it stands) is from its radius to 1.6x it.`);
     if (d.bodyRadius !== undefined) need(num(d.bodyRadius) && d.bodyRadius >= d.radius && d.bodyRadius <= d.radius * 1.6, `Enemy "${d.id}": bodyRadius (m) is from its radius to 1.6x it.`);
-    if (d.lean !== undefined) need(num(d.lean) && d.lean > 0 && d.lean <= 1, `Enemy "${d.id}": lean (m) above 0, at most 1.`);
+    if (d.lean !== undefined) need(num(d.lean) && d.lean > 0 && d.lean <= Math.max(1, d.radius * 1.5), `Enemy "${d.id}": lean (m) above 0, at most 1 (or 1.5x its radius: a towering boss's arms, pass 398).`);
     if (d.reel !== undefined) need(num(d.reel) && d.reel > 0 && d.reel <= 1, `Enemy "${d.id}": reel (m, its parried reel's reach past its body) above 0, at most 1.`);
     if (d.front !== undefined) need(num(d.front) && d.front > 0 && d.front <= 1.5, `Enemy "${d.id}": front (m) above 0, at most 1.5.`);
     for (const a of d.attacks) {
