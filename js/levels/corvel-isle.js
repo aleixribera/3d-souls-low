@@ -1,0 +1,306 @@
+'use strict';
+// ============================================================================
+// Corvel, the Captain's island, rebuilt big (pass 310; Aleix's direction of 2026-12-04, docs/level1-rebuild.md)
+// ============================================================================
+// Built as its own level ('corvel-isle') beside today's Corvel until it is whole, then it takes Corvel's place
+// (plan and progress: docs/level1-rebuild-progress.md). About three times Corvel's walkable ground, in open places joined
+// by wide ways (Aleix: "Bigger, more spectacular, less tight ... never empty or boring"). x east, z north. The walk:
+//   The beach (y 0)        you land on a wide beach at the island's south-west; across the bay the town burns on its
+//                          hill and Brann's ship lies at the end of the stone pier.
+//   The fish quay (y 0)    north along the bay's west side, 20 m wide.
+//   The market (y 0)       at the bay's head, open to the water.
+//   The terrace (y 6)      up a 14 m stair from the market's north side.
+//   The town square (y 6)  the burning town round it; a checkpoint where the street climbs out of it.
+//   The street (y 6 to 12) east, a long climb.
+//   The church square (y 12) the elite's arena; its bell tower comes down in the fight. A checkpoint on its way out.
+//   The cliff road (y 12 to 16) south along the east arm, a causeway over the shore.
+//   The fort (y 16)        the harbour fort on the headland: the level's one fight of three.
+//   The pier stair (y 16 to 3) and the stone pier into the bay: a checkpoint at the gangway.
+//   His ship (y 5)         Brann on his deck at sunset.
+// Fight places are named spots (`SPOTS`); who stands in them is pass 311's `CORVEL_FOES` (js/levels/corvel-foes.js),
+// keyed by spot id, with plain stand-ins here until it lands. Every spot keeps room for 1-3 big foes and the camera.
+// Loaded after js/levels/corvel.js (it borrows Corvel's look) and before js/data/levels.js.
+const CORVEL_ISLE = (() => {
+  const C0 = Math.cos, S0 = Math.sin, r3 = v => Math.round(v * 1000) / 1000, E = Math.PI / 2;
+  const face = (x, z, at) => Math.atan2(at[0] - x, at[1] - z);   // a facing from (x, z) toward a point
+  // ---- The house kit, as js/levels/corvel.js draws its town (pass 264) ----
+  const box4 = H => turnedCorners(H.rect, H.turn || 0);
+  const apart = (A, B) => [A, B].some(P => P.some((p, i) => {   // separating axis between two convex quads, touching allowed
+    const q = P[(i + 1) % 4], ax = q[1] - p[1], az = p[0] - q[0], pr = Q => Q.map(([x, z]) => x * ax + z * az), a = pr(A), b = pr(B), L = Math.hypot(ax, az);
+    return Math.max(...a) <= Math.min(...b) + 0.05 * L || Math.max(...b) <= Math.min(...a) + 0.05 * L;
+  }));
+  const fit = (list, solid, keep = []) => list.flatMap(H0 => {
+    for (const H of H0.tries || [H0]) {
+      const Q = box4(H), [cx, cz] = [(H.rect[0] + H.rect[1]) / 2, (H.rect[2] + H.rect[3]) / 2];
+      const pts = [...Q.map(([x, z]) => [x + (cx - x) * 0.04, z + (cz - z) * 0.04]), ...Q.map(([x, z], i) => [(x + Q[(i + 1) % 4][0]) / 2 * 0.96 + cx * 0.04, (z + Q[(i + 1) % 4][1]) / 2 * 0.96 + cz * 0.04]), [cx, cz]];
+      const f = CONFIG.houses.face, near = R => rectAnd(R.outline ? polyBounds(R.outline) : R.turn ? polyBounds(turnedCorners(R.rect, R.turn)) : R.rect, [H.rect[0] - f, H.rect[1] + f, H.rect[2] - f, H.rect[3] + f]);
+      const faces = solid.filter(near);
+      if (faces.length && !pts.some(([x, z]) => insideRooms(solid, x, z, 0)) && !keep.some(K => !apart(box4(K), Q))) {
+        if (H.y === undefined) H.y = Math.min(...faces.map(R => R.y || 0)) - 0.1;
+        keep.push(H); return [H];
+      }
+    }
+    return [];
+  });
+  // Houses fronting the line through pts, `depth` deep on `side`, each able to give way: less deep from its back, a
+  // metre at a time down to 3 m, then narrower from either end, where a turning side's lots meet their neighbours'.
+  const lineOf = (pts, side, depth, lots, eaves, extra = {}) => pts.slice(1).flatMap((b, i) => {
+    const a = pts[i], len = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / len, uz = (b[1] - a[1]) / len, nx = uz * side, nz = -ux * side;
+    const turn = Math.atan2(uz, ux), out = [];
+    for (let s0 = 0, k = 0; s0 < len - 1.5; k++) {
+      const w = Math.min(lots[k % lots.length], len - s0), tries = [];
+      for (const [t0, t1] of [[0, 0], [1, 0], [0, 1], [1, 1], [2, 0], [0, 2], [2, 2], [3, 0], [0, 3]]) {
+        if (w - t0 - t1 < 3) continue;
+        for (let d = depth; d >= 3; d--) {
+          const m = s0 + t0 + (w - t0 - t1) / 2, cx = a[0] + ux * m + nx * d / 2, cz = a[1] + uz * m + nz * d / 2, hw = (w - t0 - t1) / 2;
+          tries.push({ rect: [cx - hw, cx + hw, cz - d / 2, cz + d / 2], turn, eaves: eaves[k % eaves.length], ridge: 'x', ...extra });
+        }
+      }
+      out.push({ tries }); s0 += w;
+    }
+    return out;
+  });
+  // Houses fronting each side of a chain of points, on the side away from `c` (a point inside the place).
+  const around = (pts, c, depth, lots, eaves, extra = {}) => pts.slice(1).flatMap((b, i) => {
+    const a = pts[i], ux = b[0] - a[0], uz = b[1] - a[1], mx = (a[0] + b[0]) / 2 - c[0], mz = (a[1] + b[1]) / 2 - c[1];
+    return lineOf([a, b], uz * mx - ux * mz >= 0 ? 1 : -1, depth, lots, eaves, extra);
+  });
+
+  // ---- The places, in the order you walk them (each outline counter-clockwise; an edge per side) ----
+  const BEACH = [[-30, -104], [-10, -112], [20, -112], [40, -104], [46, -90], [44, -70], [40, -62], [24, -60], [0, -62], [-22, -70], [-32, -86]];
+  const QUAY = [[24, -60], [40, -62], [44, -40], [46, -10], [48, 2], [22, 4], [20, -30]];
+  const MARKET = [[22, 4], [48, 2], [70, 4], [95, 8], [100, 22], [96, 42], [72, 46], [58, 46], [30, 42], [18, 24]];
+  const STAIR_T = [58, 72, 46, 58];                                       // the town stair, 14 m wide (0 to 6)
+  const TERRACE = [[58, 58], [72, 58], [84, 60], [84, 72], [48, 72], [46, 60]];
+  const SQUARE = [[48, 72], [84, 72], [104, 76], [104, 80], [104, 94], [96, 108], [72, 112], [48, 108], [36, 94], [38, 80]];
+  const STREET = [104, 140, 80, 94];                                      // the street's climb, 14 m wide (6 to 12)
+  const CHURCH = [[140, 80], [150, 68], [182, 64], [196, 64], [204, 92], [196, 114], [172, 120], [150, 112], [140, 94]];
+  const ROAD = [182, 196, 20, 64];                                        // the cliff road, 14 m wide (16 at its south end, 12 at its north)
+  const FORT = [[170, -62], [220, -64], [226, -30], [220, 0], [204, 20], [196, 20], [182, 20], [168, 4], [166, -32], [166, -52]];
+  const PIER_STAIR = [137, 166, -52, -32];                                // down from the fort to the pier, 20 m wide (3 to 16)
+  const PIER = [[100, -52], [137, -52], [137, -32], [118, -30], [100, -36], [100, -41], [100, -47]];
+  const GANGWAY = [94, 100, -47, -41];                                    // onto his deck (3 to 5)
+  const DECK = [80, 94, -66, -22];                                        // his ship's deck, 14 by 44 m, alongside the pier's end
+  const poly = r => [[r[0], r[2]], [r[1], r[2]], [r[1], r[3]], [r[0], r[3]]];
+
+  const W_ = 'wall', R_ = 'rail', O_ = 'open', railHeight = 0.9;
+  const sand = { floor: 0xb89a6c, wall: 0x9a7a54 }, quayStone = { floor: 0x6d6250, wall: 0x8f826c }, cobble = { floor: 0x635846, wall: 0x8f826c };
+  const stone = { floor: 0x5a5146, wall: 0x8f826c }, fortStone = { floor: 0x5e5a52, wall: 0x7a766c }, plank = { floor: 0x9a6a40 };
+  const room = (id, outline, y, look, edges, o = {}) => ({ id, outline, ...(y ? { y } : {}), open: true, ...look, edges, railHeight, ...o });
+  const rooms = [
+    room('beach', BEACH, 0, sand, [R_, R_, R_, R_, R_, R_, O_, W_, W_, W_, R_], { height: 7 }),
+    room('quay', QUAY, 0, quayStone, [O_, R_, R_, R_, O_, W_, W_], { height: 6 }),
+    room('market', MARKET, 0, cobble, [O_, R_, R_, R_, W_, W_, O_, W_, W_, W_], { height: 6 }),
+    room('terrace', TERRACE, 6, stone, [O_, R_, W_, O_, W_, R_], { height: 6 }),
+    room('town-square', SQUARE, 6, cobble, [O_, W_, W_, O_, W_, W_, W_, W_, W_, W_], { height: 6 }),
+    room('church-square', CHURCH, 12, cobble, [W_, W_, O_, W_, W_, W_, W_, W_, O_], { height: 6 }),
+    room('fort', FORT, 16, fortStone, [W_, W_, W_, W_, W_, O_, W_, W_, O_, W_], { height: 7, battlements: true }),
+    room('pier', PIER, 3, quayStone, [R_, O_, R_, R_, R_, O_, R_], { height: 4 }),
+    // His ship's deck (js/sea-dress.js draws her): her gunwale the rail, her mainmast a pillar.
+    { id: 'deck', rect: DECK, y: 5, open: true, unseen: true, height: 8, edges: { n: R_, s: R_, w: R_, e: R_ }, railHeight,   // the gangway still joins: a rail opens where a floor meets it
+      pillars: [[87, -40, 0.8]], floor: 0xa07850 },
+  ];
+  const ramps = [
+    { id: 'town-stair', rect: STAIR_T, axis: 'z', from: 0, to: 6, stairs: true, height: 6, ...stone },
+    { id: 'street', rect: STREET, axis: 'x', from: 6, to: 12, height: 6, edges: { n: W_, s: W_ }, ...stone },
+    { id: 'cliff-road', rect: ROAD, axis: 'z', from: 16, to: 12, height: 4, edges: { e: R_, w: R_ }, railHeight, ...stone },
+    { id: 'pier-stair', rect: PIER_STAIR, axis: 'x', from: 3, to: 16, stairs: true, height: 6, edges: { n: R_, s: R_ }, railHeight, ...fortStone },
+    { id: 'gangway', rect: GANGWAY, axis: 'x', from: 5, to: 3, height: 3, edges: { n: R_, s: R_ }, railHeight, ...plank },
+  ];
+  const blocks = [];
+
+  // ---- Houses: each place's sides fronted (the kit Corvel drew its town with, pass 264) ----
+  const towerAt = ([x, z], s, eaves, o = {}) => ({ kind: 'tower', rect: [x - s, x + s, z - s, z + s], eaves, ...o });
+  const church = { rect: [164, 180, 120.4, 132], eaves: 11, ridge: 'x', y: 11.9 };
+  const bellTower = towerAt([204, 110], 3.2, 21, { y: 11.9, burning: true });
+  // its corner towers and the gate's two, either side of where the cliff road comes in
+  const fortTowers = [...[[166, -66], [224, -68], [230, 0], [162, 6]].map(p => towerAt(p, 4, 9, { y: 15.9 })),
+    ...[[177, 24.6], [201, 24.6]].map(p => towerAt(p, 4, 25, { y: -0.1 }))];   // the gate's rise from the shore below the causeway
+  const solid = [...rooms.map(R => ({ outline: R.outline, rect: R.rect, turn: R.turn, y: R.y || 0 })),
+    ...ramps.map(R => ({ rect: R.rect, y: Math.min(R.from, R.to), ramp: true }))];
+  const fixed = [church, bellTower, ...fortTowers];
+  const houses = [...fixed, ...fit([
+    ...around([[0, -62], [-22, -70]], [5, -85], 7, [6, 5], [5, 6]),                                          // fishers' huts over the beach
+    // the quay's sheds, low (pass 310b): from the beach the town on its hill shows over them
+    ...around([[22, 4], [20, -30], [24, -60]], [32, -30], 7, [6, 7, 5.5], [4.6, 5.4, 5]),
+    ...around([[18, 24], [30, 42], [58, 46]], [58, 22], 10, [6, 5, 7, 5.5], [9, 10.5, 8, 11], { burning: true }),
+    ...around([[72, 46], [96, 42], [100, 22]], [62, 22], 10, [6, 7, 5], [10, 8.5, 9.5]),
+    ...around([[84, 60], [84, 72]], [66, 64], 7, [6], [9]), ...around([[48, 72], [46, 60]], [66, 64], 7, [6], [9.5]),
+    ...around([[84, 72], [104, 76]], [72, 92], 9, [6, 5.5], [10, 9]),
+    ...around([[104, 94], [96, 108], [72, 112], [48, 108], [36, 94], [38, 80], [48, 72]], [72, 92], 10, [6, 7, 5.5, 6.5], [10.5, 9, 12, 9.5], { burning: true }),
+    ...around([[104, 94], [140, 94]], [122, 87], 9, [6, 7, 5.5], [9, 10, 8.5]), ...around([[104, 80], [140, 80]], [122, 87], 9, [6.5, 5.5], [10, 9]),
+    ...around([[140, 80], [150, 68], [182, 64]], [172, 92], 9, [6, 7, 5.5], [9.5, 10.5, 9]),
+    ...around([[204, 92], [196, 114], [172, 120], [150, 112], [140, 94]], [172, 92], 9, [6, 6.5, 5.5], [10, 9, 11], { burning: true }),
+  ], solid, fixed)];
+
+  const props = [
+    // The beach: what washed up and what the raiders left as they came ashore.
+    { kind: 'boulders', x: -20, z: -96, yaw: 0.4 }, { kind: 'boulders', x: 34, z: -96, yaw: 1.2 }, { kind: 'nets', x: -6, z: -66, yaw: 0.1 },
+    { kind: 'crates', x: 12, z: -66, yaw: 0.3 }, { kind: 'barrels', x: -14, z: -72, yaw: 0.7 }, { kind: 'heap', x: 28, z: -70, yaw: -0.3 },
+    { kind: 'rack', x: -24, z: -82, yaw: 1.2 }, { kind: 'crates', x: 36, z: -82, yaw: 0.9 }, { kind: 'palm', x: -20, z: -78 }, { kind: 'palm', x: 2, z: -64 },
+    // The quay: the catch and the cargo.
+    { kind: 'crane', x: 41, z: -36, yaw: E }, { kind: 'crates', x: 38, z: -18, yaw: 0.2 }, { kind: 'cart', x: 26, z: -40, yaw: 1.3 },
+    { kind: 'nets', x: 25, z: -12, yaw: 1.4 }, { kind: 'barrels', x: 40, z: -52, yaw: 0.4 }, { kind: 'heap', x: 26, z: -2, yaw: 0.2 },
+    // The market: stalls round a well, some burning.
+    { kind: 'awningStall', x: 40, z: 30, yaw: 2.2, color: 0 }, { kind: 'awningStall', x: 82, z: 32, yaw: Math.PI + 0.25, color: 1 },
+    { kind: 'awningStall', x: 86, z: 12, yaw: -0.15, color: 2 }, { kind: 'brokenStall', x: 34, z: 14, yaw: 0.9 }, { kind: 'well', x: 48, z: 30 },
+    { kind: 'cart', x: 74, z: 10, yaw: 0.7 }, { kind: 'loot', x: 52, z: 12, yaw: 0.6 }, { kind: 'barrels', x: 92, z: 26, yaw: 0.4 }, { kind: 'palm', x: 28, z: 34 },
+    // The terrace and the square.
+    { kind: 'crates', x: 80, z: 62, yaw: 0.3 }, { kind: 'heap', x: 50, z: 64, yaw: 0.6 },
+    { kind: 'well', x: 54, z: 100 }, { kind: 'gibbet', x: 46, z: 98, yaw: 0.5 }, { kind: 'cart', x: 92, z: 100, yaw: -0.2 }, { kind: 'brokenStall', x: 56, z: 84, yaw: 1.1 },
+    { kind: 'awningStall', x: 84, z: 104, yaw: -1.9, color: 3 }, { kind: 'barrels', x: 42, z: 86, yaw: 1.3 }, { kind: 'loot', x: 96, z: 84, yaw: 0.3 },
+    // The church square: the church's plate on carts.
+    { kind: 'cart', x: 160, z: 108, yaw: -0.4 }, { kind: 'loot', x: 186, z: 76, yaw: 0.3 }, { kind: 'crates', x: 150, z: 82, yaw: 0.2 }, { kind: 'palm', x: 196, z: 80 },
+    // The fort: its guns along the sea walls, muzzles out; powder, shot and a crane over the wall.
+    ...[-52, -40, -28, -16].map(z => ({ kind: 'cannon', x: 219.5, z, yaw: E })), ...[180, 192, 204].map(x => ({ kind: 'cannon', x, z: -59.5, yaw: r3(Math.PI) })),
+    { kind: 'barrels', x: 214, z: -46, yaw: 0.2 }, { kind: 'crates', x: 214, z: -22, yaw: 0.5 }, { kind: 'heap', x: 186, z: -54, yaw: 0.2 },
+    { kind: 'rack', x: 174, z: -36, yaw: 1.5 }, { kind: 'cart', x: 206, z: 10, yaw: 2.2 }, { kind: 'loot', x: 180, z: -8, yaw: 0.4 },
+    { kind: 'barrels', x: 176, z: -54, yaw: 0.3 }, { kind: 'crates', x: 214, z: -56, yaw: 0.2 }, { kind: 'boulders', x: 218, z: -18, yaw: 0.6 },
+    { kind: 'crane', x: 212, z: 6, yaw: Math.PI }, { kind: 'cart', x: 178, z: 4, yaw: 0.6 }, { kind: 'crates', x: 172, z: -20, yaw: 1.1 }, { kind: 'heap', x: 206, z: -40, yaw: 0.4 },
+    // The pier: his crew's last loads.
+    { kind: 'crates', x: 128, z: -49, yaw: 0.3 }, { kind: 'barrels', x: 110, z: -49, yaw: 0.2 }, { kind: 'loot', x: 122, z: -34, yaw: 0.5 },
+  ].map(p => ({ ...p, ...(p.y === undefined && p.x > 140 && p.z > 60 ? { y: 12 } : {}), ...(p.y === undefined && p.x > 160 && p.z < 20 ? { y: 16 } : {}),
+    ...(p.y === undefined && p.z > 56 && p.x < 104 ? { y: 6 } : {}), ...(p.y === undefined && p.x > 100 && p.x < 137 && p.z < -28 ? { y: 3 } : {}) }));
+
+  // ---- The sea, the land and the ships ----
+  const SEA = -1.6;
+  const ISLAND = [[-34, -104], [-12, -114], [22, -114], [42, -106], [48, -90], [46, -70], [46, -40], [48, -10], [50, 0], [70, 2], [96, 6], [102, 20],
+    [130, 40], [160, 40], [178, 10], [162, -30], [162, -56], [175, -68], [226, -70], [236, -30], [230, 12], [214, 40], [214, 90], [204, 132], [100, 132],
+    [20, 122], [8, 60], [12, 20], [14, -30], [-24, -58], [-36, -88]];
+  // (pass 310b, PLAN "A more organic world") The coast drawn from ISLAND's corners, each side cut into ~9 m pieces pushed
+  // out to sea by 0 to 6 m of smooth noise: coves and points, never into the land (so no floor ever hangs over water).
+  const coast = pts => pts.flatMap((p, i) => {
+    const q = pts[(i + 1) % pts.length], dx = q[0] - p[0], dz = q[1] - p[1], len = Math.hypot(dx, dz), n = Math.max(1, Math.round(len / 9));
+    const ox = dz / len, oz = -dx / len;   // outward, for a counter-clockwise outline
+    return Array.from({ length: n }, (_, k) => {
+      const t = k / n, x = p[0] + dx * t, z = p[1] + dz * t, w = k ? 3 + 1.8 * S0(x * 0.11 + z * 0.07) + 1.2 * S0(x * 0.23 - z * 0.19 + 1.3) : 0;
+      return [r3(x + ox * w), r3(z + oz * w)];
+    });
+  });
+  const HILL6 = [[12, 46], [58, 46], [58, 58], [72, 58], [72, 46], [100, 46], [140, 56], [140, 130], [30, 130], [10, 80]];
+  const HILL12 = [[140, 56], [182, 56], [196, 56], [210, 80], [206, 130], [140, 130]];
+  const HILL16 = [[166, -66], [226, -68], [234, -30], [228, 10], [208, 22], [168, 22], [166, 6]];
+  const under = (rect, top, grow = 0) => ({ rect: [rect[0] - grow, rect[1] + grow, rect[2] - grow, rect[3] + grow], top, kind: 'rock' });
+  const harbour = {
+    sea: { y: SEA, shallow: 0x52c8dc, mid: 0x2a92d4, deep: 0x1a5cae, foam: 0xffffff, mark: 0xd8f2ff, marks: 0.35, centre: [100, -40], size: 1000, fade: [160, 420] },
+    land: [
+      { outline: coast(ISLAND), top: -0.03, kind: 'rock' },
+      { outline: HILL6, top: 5.9, kind: 'rock' }, { outline: HILL12, top: 11.9, kind: 'rock' }, { outline: HILL16, top: 15.9, kind: 'rock' },
+      under([116, 128, 80, 94], 7.8, 1), under([128, 140, 80, 94], 9.8, 1),                       // under the street's climb
+      under([182, 196, 36, 56], 11.9, 4), under([182, 196, 18, 36], 14.0, 4),                     // the cliff road's causeway
+      under([137, 152, -52, -32], 2.9, 1), under([152, 166, -52, -32], 9.2, 1),                    // under the pier stair
+      { rect: [99, 137, -53, -30], top: 2.9, kind: 'wall' },                                       // the stone pier
+    ],
+    ships: [
+      { id: 'brann-ship', room: 'deck', at: [87, -44], yaw: r3(Math.PI),   // her bow south, to the open sea
+        len: 50, beam: 15, deck: 5, mast: 26, hull: 0x3a2418, wale: 0x7a2a1a, trim: 0xc89a3a, castle: 0x4a2a1c,
+        sail: 0x2a2420, stripe: 0x7a1a14, flag: 0x1a1414, window: 0xff8a3c, spar: 0x2a1e16, rope: 0x2a1e16 },
+    ],
+    boats: [[24, -116, 0.5], [-6, -118, 2.2], [44, -112, -0.8], [60, -20, -0.3], [104, 10, 1.1], [120, -60, 0.4]],   // your rowboat at the beach; the town's, adrift
+    fires: [[70, 112, 14, 9], [40, 100, 14, 7], [100, 104, 14, 8], [40, 36, 8, 6], [172, 128, 24, 9], [204, 110, 30, 7], [124, 100, 18, 6]],
+    islands: [[-120, -320, 90, 26, 40, 0.35], [130, -340, 60, 18, 30, 0.5], [380, -160, 80, 24, 36, 0.42], [400, 120, 70, 20, 30, 0.5], [-200, 60, 60, 18, 30, 0.5]],
+    clouds: [[-80, 70, -290, 170, 0], [150, 82, -310, 180, 1], [-260, 66, -60, 150, 2], [360, 86, 170, 150, 3], [40, 92, -240, 130, 4], [-240, 80, 140, 140, 5]],
+    colors: { wall: 0x8a7e68, weed: 0x3e6a4a, coping: 0xa0947c, rock: 0xa88458, rock2: 0x967048, rock3: 0xb89464, grass: 0x5a8a54,
+      plank: 0x9a6a40, plank2: 0x8a5c36, plank3: 0xa8764a, dark: 0x3a2416, pile: 0x5a3a24, beam: 0x6a4428, bollard: 0x3a3430, post: 0x6a4428, rope: 0xc8a870,
+      port: 0x2a1c14, boat: 0x7a5434, boatSeat: 0xa8764a, wheel: 0x8a5430, island: 0x3e6a4a, islandTop: 0x5a8a54,
+      charred: 0x2a1e18, charredWale: 0x5a2418, charredDeck: 0x3a2a20, charredSail: 0x3a3028, fireGlow: 0xffa040 },
+  };
+
+  // ---- Fight spots (pass 311 fills them: CORVEL_FOES[id]) ----
+  // y the floor's height there; from: where the player comes in (foes face it); way: the way on, lit once the spot is won.
+  const SPOTS = [
+    { id: 'beach', at: [5, -80], y: 0, r: 14, trigger: BEACH, from: [-4, -94], way: { x: 32, z: -61, along: 'x', width: 16 } },
+    { id: 'quay', at: [32, -30], y: 0, r: 10, trigger: QUAY, from: [32, -58], way: { x: 35, z: 3, along: 'x', width: 24 } },
+    { id: 'market', at: [60, 20], y: 0, r: 16, trigger: MARKET, from: [35, 6], way: { x: 65, z: 47, along: 'x', width: 14 } },
+    { id: 'stair-head', at: [65, 64], y: 6, r: 10, trigger: TERRACE, from: [65, 56], way: { x: 66, z: 72, along: 'x', width: 30 } },
+    { id: 'square', at: [65, 90], y: 6, r: 18, trigger: SQUARE, from: [66, 74], way: { x: 104, z: 87, along: 'z', width: 14 },
+      checkpoint: { x: 108, z: 87, yaw: E } },
+    { id: 'elite', at: [172, 92], y: 12, r: 20, trigger: CHURCH, from: [142, 87], way: { x: 189, z: 64, along: 'x', width: 14 },
+      checkpoint: { x: 189, z: 66, yaw: r3(Math.PI) } },   // on the church square's side of the road's mouth, out of the cliff fight
+    { id: 'cliff', at: [189, 38], y: 14.36, yAt: z => r3(16 - 4 * (z - 20) / 44), r: 12, trigger: poly(ROAD), from: [189, 62], way: { x: 189, z: 21, along: 'x', width: 14 } },
+    { id: 'fort', at: [195, -24], y: 16, r: 20, trigger: FORT, from: [189, 16], way: { x: 166, z: -42, along: 'z', width: 20 } },
+    { id: 'dock', at: [124, -42], y: 3, r: 12, trigger: PIER, from: [136, -42], way: { x: 98, z: -44, along: 'z', width: 6 },
+      checkpoint: { x: 104, z: -44, yaw: r3(-E) } },
+  ];
+  // Stand-ins until pass 311's file lands: its sizes (beach 1, quay 1, market 2, stair-head 1, square 2 | elite 1 | cliff 2, fort 3, dock 2).
+  const STAND_IN = { beach: 1, quay: 1, market: 2, 'stair-head': 1, square: 2, elite: 1, cliff: 2, fort: 3, dock: 2 };
+  const fill = typeof CORVEL_FOES !== 'undefined' ? CORVEL_FOES : {};
+  const zoneOf = S => {
+    const F = fill[S.id] || { foes: Array.from({ length: STAND_IN[S.id] }, () => ({ enemy: S.id === 'elite' ? 'pillagerBrute' : 'torchboy' })) };
+    const n = F.foes.length, toward = r3(face(S.at[0], S.at[1], S.from));
+    const enemies = F.foes.map((f, i) => {
+      const off = (i - (n - 1) / 2) * 3.2;   // side by side across the way in, centred on the spot
+      const [dx, dz] = f.at || [r3(S0(toward + E) * off), r3(C0(toward + E) * off)];   // `at`: an [dx, dz] offset from the spot, metres
+      const x = r3(S.at[0] + dx), z = r3(S.at[1] + dz), { enemy, at: _, yaw, ...o } = f;
+      return { enemy, spawn: { x, y: S.yAt ? S.yAt(z) : S.y, z, yaw: yaw !== undefined ? yaw : r3(face(x, z, S.from)) }, ...o };
+    });
+    const { foes: _f, might, why, intro: _i, ...extra } = F;   // anything else pass 311 sets (a view) rides on the zone; its `intro` becomes a scene (next slice)
+    return { id: `cv-${S.id}`, might: might || { damage: 0.7 }, view: { distance: S.r >= 16 ? 1.2 : 1 }, trigger: S.trigger, way: S.way,
+      ...(S.checkpoint ? { checkpoint: S.checkpoint } : {}), ...(S.y >= 12 && S.id !== 'cliff' ? { floor: S.y } : {}),
+      why: why || `stand-in foes at the ${S.id} until pass 311's are placed`, ...extra, enemies };
+  };
+  // A fight's scene (Aleix: "a shot from the player to the thing that matters at the start of a scene"; pass 311's
+  // `intro`): as you step into the fight's place (its zone's own trigger, so the foes wake with it, at their posts), the camera stands 7 m from its first foe toward the way in, a little
+  // to the side and above, frames him while he shouts, and hands back to you facing him.
+  const intros = SPOTS.filter(S => fill[S.id] && fill[S.id].intro).map(S => {
+    const e0 = zoneOf(S).enemies[0], f = e0.spawn, def = typeof ENEMY_BY_ID !== 'undefined' && ENEMY_BY_ID[e0.enemy], k = def && def.scale > 1 ? def.scale : 1, ux0 = S.from[0] - f.x, uz0 = S.from[1] - f.z, l = Math.hypot(ux0, uz0) || 1, ux = ux0 / l, uz = uz0 / l;
+    const at = (d, side, h) => [r3(f.x + ux * d - uz * side), r3(f.y + h), r3(f.z + uz * d + ux * side)];
+    const line = fill[S.id].intro.line;
+    // `cast` (js/story-run.js): he holds his post, seen, until the scene, and stands at it through the shot
+    const hold = { from: [f.x, f.y, f.z], to: [f.x, f.y, f.z], yaw: f.yaw };
+    return { id: `cvi-${S.id}`, trigger: S.trigger, cast: `cv-${S.id}`, then: { goal: [f.x, r3(f.y + 1.2), f.z] }, shots: [
+      // a bigger foe (its `scale`) is framed from further back and higher, so his head stays in the shot
+      { time: 2.4, from: at(7 * k, 1.6, 2.6 * k), to: at(6.2 * k, 1.2, 2.3 * k), look: [f.x, r3(f.y + 1.5 * k), f.z], lookTo: [f.x, r3(f.y + 1.6 * k), f.z], ...(line ? { line } : {}), move: hold },
+    ] };
+  });
+  const BRANN = [87, 5, -55];
+  const brannZone = { id: 'cv-brann', might: { damage: 0.7, pace: 1.6, health: 1.2, rest: 0.55, chain: 0.85, fires: false }, view: { distance: 1.25 },
+    trigger: poly(DECK), floor: 5, way: { x: 87, z: -60, along: 'x', width: 10 }, why: 'Brann on his own deck at sunset: you came for his ship',
+    enemies: [{ enemy: 'pillagerCaptain', spawn: { x: BRANN[0], y: BRANN[1], z: BRANN[2], yaw: r3(face(BRANN[0], BRANN[2], [97, -44])) } }] };
+
+  // Sunset over the burning town (Aleix: "Brann is fought on his ship's deck at sunset"): the sun low in the west, behind
+  // his ship as you walk the pier onto her; Corvel's look otherwise.
+  const atmosphere = { ...CORVEL.atmosphere, background: 0xe0a07a, fog: 0xd8987a, fogDensity: 0.0018,
+    moon: { color: 0xffc890, intensity: 3.0, position: [-80, 30, -30] }, ambient: { color: 0xa898b8, intensity: 1.2 },
+    hemi: { sky: 0xf0b088, ground: 0x5a3c28, intensity: 0.6 }, exposure: 0.6, rim: 0xffb070,
+    grade: { shadowTint: [0.86, 0.84, 1.14], highlightTint: [1.08, 0.98, 0.86], saturation: 1.15 },
+    sky: { ...CORVEL.atmosphere.sky, zenith: 0x3a4a8c, sun: 0xffb060, sunDir: [-0.9, 0.22, -0.3] } };
+
+  const start = { x: -6, z: -96 };
+  return {
+    id: 'corvel-isle', layout: 'rooms', alert: true, cull: true, wakeZones: true,
+    turns: { at: 1, fighters: 3 },   // one attack turn at a time, three foes in a fight at most (CONFIG.turns; pass 311 relies on it)
+    name: 'Corvel, burning (big island draft)',
+    description: 'The Pillager Captain\'s crew is sacking the harbour town. Cross the island to his ship.',
+    help: 'Checkpoints save on their own as you go: the town square, the church square, the pier.',
+    wallHeight: 6, gateHeight: 3.2, gateThickness: 0.5,
+    atmosphere, townLook: CORVEL.townLook, rooms, ramps, blocks, houses, props, harbour,
+    start: { ...start, yaw: r3(face(start.x, start.z, [60, -30])) },   // the bay, his ship and the burning town in one view
+    bonfires: [],
+    gated: [...SPOTS.map(zoneOf), brannZone],
+    dispersed: [],
+    shifts: [
+      { id: 'tower-falls', at: { zone: 'cv-elite', time: 15 }, warn: 3, hazards: [{ id: 'tower-front', rect: [188, 202, 98, 114], y: 12, dps: 14 }] },
+    ],
+    story: {
+      boss: 'pillagerCaptain',
+      par: { time: 900, damage: 300 },
+      doors: CORVEL.story.doors, chart: CORVEL.story.chart,
+      helm: { ship: 'brann-ship', at: [87, -26], trigger: poly([84.5, 89.5, -28.5, -23]) },
+      sail: { id: 'cvi-sail', ship: 'brann-ship', distance: 120, shots: [
+        { time: 2.8, from: [104, 10, -70], to: [106, 10.5, -68], look: [87, 7, -50], lookTo: [87, 7, -40] },
+        { time: 3.2, from: [60, 18, -90], to: [56, 18, -88], look: [87, 6, -30], lookTo: [87, 6, 10] },
+      ] },
+      cutscenes: [
+        // The scene's start (Aleix: "a shot from the player to the thing that matters"): from your shoulder across the bay to
+        // his ship, up to the burning town, then the shot glides back to you (js/story-cutscene.js).
+        { id: 'cvi-opening', at: 'start', then: { goal: [32, 1.2, -60] }, shots: [
+          { time: 2.6, from: [-9, 3.2, -99], to: [-7, 3.6, -96], look: [87, 7, -44], lookTo: [87, 9, -44], line: 'His ship. Everything that shines goes aboard her.' },
+          { time: 2.4, from: [-7, 3.6, -96], to: [-5, 5, -93], look: [72, 12, -30], lookTo: [68, 16, 90] },
+        ] },
+        ...intros,
+      ],
+    },
+  };
+})();
+STORY_LEVELS.push(CORVEL_ISLE);
