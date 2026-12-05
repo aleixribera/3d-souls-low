@@ -42,7 +42,8 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 - Ostrey (pass 317): judge 6/10; a boxy, short-legged body (squat, not towering), and the Gate Drop's and Slam's wind-ups hold the anchor out of the game camera's frame. Longer legs in `tools/blender/ostrey.py`, poses re-framed.
 - Kindling Tree (pass 295, charred and burning, judge picked it 8/10 but 6/10 against Elden Ring): its face (eye coals, maw) sits above the game camera and does not read; bigger, brighter eye glow and a lower face, and more wind-up frames on the final sheet (it shows 2 of 4).
 - Cut (pass 381): Bell Warden look, 5/5/5 twice. Open: bell mouth brown not black; frame tilts with his lean in Rush; striker head warm yellow.
-- Cut (pass 378): note 11's animations, judges 6/6/6 overall, stance 1/3: the stance's cutlass hides in front of him at the game camera; the thrust lost in its flash; the guard's blade short (5/10). Next: a player-only thrust, the stance blade up at his right.
+- Cut (pass 378): note 11's animations, 6/6/6, stance 1/3: cutlass hidden in front, thrust lost in its flash, guard blade short.
+- Cut (pass 403): Hook Rock sweep 0 pressed: parried foes' figures 1.1-1.5 m into the player's blow (past the 1 m reel cap), 0-34 a run.
 - Cut (pass 358): Big Bertil's look, 5/5/5 vs Elden Ring: "a chunky toy" (barrel torso, short legs, mitten hands, round pauldrons). Next: a lean hunched torso, knuckled fists, angular pauldrons, a flared coat skirt; a darker key tell.
 - Open: King's Blade (269) red parry tell read as fire, rime whitens him.
 - Brann (judges 344): at fight distance the hook side still reads as a pale blob (pauldron and hook, the brightest
