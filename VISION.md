@@ -187,16 +187,18 @@ side by side, and each should feel like the main event.
   entire game, the player should not be locked by frustrating things"). There is no lock-on: the player pushes toward
   the foe he wants and the attack zips him there ("the tab key switches to pretty random enemies, the player never
   truly has the control"; on removing lock-on, 2026-12-05: "YES. Biggest change probably").
-- **Two hands on the keyboard** (Aleix, 2026-12-04: "the intended way is to have both hands on the keyboard because
-  of the 'l' key which is 'block/parrry'? Keep these keybinds, 2 hands on the keyboard"): the game is played and
-  taught on the keys; the mouse is never asked for.
+- **Keyboard alone, or keyboard and mouse, both always on** (Aleix, 2026-12-05: ""J" is LMB and "L" is RMB ... This
+  also allows the player to move the camera, keep both systems working always"). The game is taught and fully playable
+  with two hands on the keyboard (2026-12-04: "Keep these keybinds, 2 hands on the keyboard"), the camera turning
+  itself; with a mouse, its buttons attack and counter and it turns the camera, the automatic camera easing back when
+  it rests. Neither is ever required.
 - **A camera that never fights the player,** as in the Souls games: never cut off around corners, on stairs or in
   tight places (Aleix, 2026-12-04: "look at souls gameplay and see how the camera facilitates movement"). Every
   scene glides back to the play camera with no cut and leaves the player facing the objective ("smoothly
   transition the camera from the ship to the player's view, no cuts, smooth camera movement, same with all other
   animations"). Every camera move away from the player glides out from him and glides back to him, never a cut
   (Aleix, 2026-12-05: "All camera transitions should move from the player, smoothly, and return to the player,
-  smoothly"). The player never turns the camera ("The mouse is meant to never be used, so the player will never
+  smoothly"). On the keyboard alone the player never turns the camera ("the player will never
   rotate the camera by themselves"): it turns itself, smoothly, to sit behind where he runs, straightens up when he
   runs sideways, frames the whole crowd in a fight and comes close for one foe, holds still on a quick sidestep ("I
   also don't like how the current camera always tends to turn as soon as you move left, even if you wanted to keep

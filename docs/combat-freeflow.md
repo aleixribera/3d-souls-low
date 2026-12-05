@@ -19,7 +19,7 @@ better way, never the goals (one system, no magic healing, fair signals, keyboar
 
 ## The keys (two hands on the keyboard, little changes)
 
-- **J, attack:** fast strikes that chain. Push toward a foe and attack: the player zips to him across several metres.
+- **J (or left mouse button), attack:** fast strikes that chain. Push toward a foe and attack: the player zips to him across several metres.
   No lock-on ("YES. Biggest change probably"): the direction picks the target; against a boss the camera frames him
   by itself. Q, Tab and the lock code go.
 - **Every strike lands on a foe, never on air** (Aleix, 2026-12-05: "Combat should feel more dynamic aswell, no empty
@@ -35,11 +35,25 @@ better way, never the goals (one system, no magic healing, fair signals, keyboar
   one foe into the next), chosen by the distance and angle to the next foe so the chain flows from one foe to another.
   The longer the combo, the wider the set of moves and the flashier the finishers. Built and judged at the game camera
   beside the reference games' feel; each move a hand-keyed or Blender animation, never a stretched pose.
-- **K, heavy:** keeps its weight; stuns and knocks down in a crowd.
-- **L:** tapped on a **blue** signal, counters (on a boss the same tap is the parry); held, blocks.
+- **No heavy attack: K goes** (Aleix, 2026-12-05: "I am thinking about removing the "K" heavy attack aswell" ... "Yes").
+  One attack key; weight comes from finishers the combo throws in by itself every few strikes; stuns and knockdowns
+  move to the E special; tough or shielded foes break to a counter, a dodge to their back, or the special.
+- **L (or right mouse button):** tapped on a **blue** signal, counters (on a boss the same tap is the parry); held, blocks.
 - **Shift:** dash/roll, the dodge for **red** attacks. **Space:** jump, also clears a red sweep.
 - **E:** the combo special (a takedown or a throw that downs several), freed by removing manual heals.
 - **F:** light and rest at a lantern, talk, read.
+
+## Mouse and keyboard, both always (Aleix, 2026-12-05)
+
+- "Also thinking about using the mouse as an input instead of 2 hands on the keyboard? ... "J" is LMB and "L" is RMB
+  ... This also allows the player to move the camera, keep both systems working always."
+- Two ways to play, both always on, no setting to switch: **keyboard alone** (J attack, L counter/block, the camera
+  turns itself) and **keyboard and mouse** (left button attack, right button counter/block, the mouse turns the camera).
+  Both: WASD move, Shift dodge, Space jump, E special, F interact.
+- Mouse look takes the camera while the mouse moves; when it rests (about 1.5 s) the automatic camera eases back in,
+  never with a snap; a fight's framing still keeps every foe in view. Pointer lock on a click in play (the scripted
+  page keeps its fake lock, `js/boot.js`). Phone and pad keep their own controls.
+- The tutorial shows the keys of whichever the player last used (a mouse click shows mouse prompts).
 
 ## Signals: one colour language, taught
 
