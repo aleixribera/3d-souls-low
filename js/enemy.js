@@ -855,7 +855,8 @@ class Enemy {
   // anyway, one way then the other, and moves at its pace (CONFIG.bossMove). Returns the wanted velocity [x, z].
   holdVelocity(player, dist, dt = CONFIG.step) {
     const A = CONFIG.ai, want = this.holdDistance();
-    if (dist < want - A.holdBand) this.backingOff = true; else if (dist >= want) this.backingOff = false;
+    const ground = this.holdsGround(dist);   // (pass 364) pressed: it stands, and answers with its blows and guard
+    if (dist < want - A.holdBand && !ground) this.backingOff = true; else if (dist >= want || ground) this.backingOff = false;
     const a = Math.atan2(this.x - player.x, this.z - player.z);   // bearing from the player
     const rx = Math.sin(a), rz = Math.cos(a), ux = Math.cos(a), uz = -Math.sin(a);   // outward and around (+angle)
     const out = dist > want ? -Math.min(1, (dist - want) * 1.2) : this.backingOff ? clamp((want - dist) * 1.2, 0, 1) * A.holdSpeedMul : 0;
@@ -873,6 +874,16 @@ class Enemy {
     const mul = !boss ? 1 : this.moveRate() * (dist > want + M.close.beyond ? M.close.mul : 1) * (this.respace > 0 ? M.respace.mul : 1);
     const sp = this.def.speed * mul / Math.max(1, l);
     return [vx * sp, vz * sp];
+  }
+  // Holding its ground (pass 364, Aleix's note 12: "they should push you back through attacks, danger, them parrying,
+  // blocking, not by moving centimeters out"): a melee foe (not a boss, not a ranged foe keeping its distance) never backs
+  // off while the player stands within its close reach + `CONFIG.ai.holdGround.margin` m. It stands there (circling to its
+  // place at most), and the pressure is answered by its blows: the turn goes to it first (js/crowd.js), its guard, its
+  // break-off when mashed, its punish. Its attacks' own dashes and leaps still move it, on their tells. A def's
+  // `holdGround: false` opts out.
+  holdsGround(dist) {
+    const G = CONFIG.ai.holdGround;
+    return !!G && !this.ranged && !this.isBoss() && this.def.holdGround !== false && dist <= this.attackReach.close + G.margin;
   }
   // Spacing in a group (pass 347, BACKLOG: foes pressed into each other in Corvel's fights of 2-3): every foe but a boss
   // keeps `CONFIG.ai.spacing.gap` m of space between its body and each other foe's while it holds, waits its turn or

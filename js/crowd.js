@@ -88,7 +88,8 @@ const crowd = {
       let best = null, bestScore = Infinity;
       for (const e of engaged) {
         if (e.state !== ES.CHASE || e.cooldown > 0 || e.turnSkip) continue;
-        const score = (this.sees(p, e) ? 0 : 100) + (last ? (e === last ? 4 : Math.abs(angDiff(bearing(e), bearing(last)))) : e === lead ? 0 : 10) + dist(e) * 0.02;
+        // (pass 364, note 12) a foe the player presses (within its close reach, Enemy.holdsGround) answers first: it stands its ground
+        const score = (this.sees(p, e) ? 0 : 100) - (e.holdsGround && e.holdsGround(dist(e)) ? 50 : 0) + (last ? (e === last ? 4 : Math.abs(angDiff(bearing(e), bearing(last)))) : e === lead ? 0 : 10) + dist(e) * 0.02;
         if (score < bestScore) { bestScore = score; best = e; }
       }
       return best;

@@ -878,6 +878,7 @@ function validateData({ visual = true } = {}) {
     need(num(d.hp) && num(d.scale) && num(d.radius), `Enemy "${d.id}": hp, scale and radius must be numbers.`);
     if (d.spacing !== undefined) need(d.spacing === false || (d.spacing && typeof d.spacing === 'object' && Object.keys(d.spacing).every(k => k === 'gap') && num(d.spacing.gap) && d.spacing.gap >= 0 && d.spacing.gap <= 4),
       `Enemy "${d.id}": spacing is false (no spacing in a group) or { gap } (m between its body and another foe's, 0 to 4).`);   // pass 347, Enemy.spacingSteer
+    if (d.holdGround !== undefined) need(d.holdGround === false, `Enemy "${d.id}": holdGround is false (it backs off from a player in its reach, pass 364) or left out.`);
     if (d.solidRadius !== undefined) need(num(d.solidRadius) && d.solidRadius >= d.radius && d.solidRadius <= d.radius * 1.6, `Enemy "${d.id}": solidRadius (m, how near a wall it stands) is from its radius to 1.6x it.`);
     if (d.bodyRadius !== undefined) need(num(d.bodyRadius) && d.bodyRadius >= d.radius && d.bodyRadius <= d.radius * 1.6, `Enemy "${d.id}": bodyRadius (m) is from its radius to 1.6x it.`);
     if (d.lean !== undefined) need(num(d.lean) && d.lean > 0 && d.lean <= 1, `Enemy "${d.id}": lean (m) above 0, at most 1.`);
@@ -1204,6 +1205,7 @@ function validateData({ visual = true } = {}) {
   need(['basic', 'dash', 'rollOnly', 'shove', 'projectile'].every(k => nonNeg(AI.chance[k])) && nonNeg(AI.approach) && AI.busyMul >= 0 && AI.busyMul <= 1 && nonNeg(AI.gap)
     && nonNeg(AI.holdInset) && AI.holdMax > 0 && nonNeg(AI.holdBand) && AI.holdSpeedMul > 0 && nonNeg(AI.stepOut) && nonNeg(AI.commitReach) && nonNeg(AI.busyCooldown),
     'CONFIG.ai: chance (basic, dash, rollOnly, shove, projectile), approach, gap, holdInset, holdBand, stepOut, commitReach and busyCooldown must be 0 or more, busyMul between 0 and 1, holdMax and holdSpeedMul above 0.');
+  need(!AI.holdGround || (nonNeg(AI.holdGround.margin) && AI.holdGround.margin <= 4), 'CONFIG.ai.holdGround: { margin } m past a foe close reach, 0 to 4 (pass 364), or left out.');
   const Tn = CONFIG.turns;   // (pass 273) attack turns, js/crowd.js
   need(validTurns(Tn, num, true), 'CONFIG.turns: at and fighters whole numbers of 1 or more; gap, hold, archerGap, wait, reserve and breakerTell 0 or more; feint { chance, depth, time } 0 or more.');
   const Se = AI.search, Vi = CONFIG.vision;

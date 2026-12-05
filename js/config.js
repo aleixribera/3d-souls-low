@@ -694,6 +694,9 @@ const CONFIG = {
         // (plus what either carries before it, Enemy.bodyAhead), steering off at up to `push` of its speed and round the
         // player at `slide`.
         spacing: { gap: 1.1, push: 1.6, slide: 0.7 },
+        // Holding ground (pass 364, Aleix's note 12, Enemy.holdsGround): a melee foe never backs off from a player within its
+        // close reach + `margin` m; it answers with blows (the turn goes to it first, js/crowd.js) and its guard.
+        holdGround: { margin: 1.5 },
         // Reactions (an attack's `when`, v5.3): `behind` past this angle (rad) from its facing; `flank` between these
         // angles at its left (rad, + is left).
         reactions: { behind: 2.2, flank: [0.6, 1.9], shielded: 0.8, struck: 0.6 } },

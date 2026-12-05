@@ -2476,18 +2476,18 @@
       for (const e of walkers) { lowest = Math.min(lowest, e.y); moved += Math.hypot(e.x - e.px, e.z - e.pz); }
     }
     expect.near(lowest, 4, 1e-6, 'never left the walkway'); expect.ok(walkers.every(e => e.alive()), 'all alive');
-    expect.above(moved, 40, 'metres walked by the crowd');
+    expect.above(moved, 20, 'metres walked by the crowd');   // (pass 364) fewer: a foe in its reach holds its ground (Enemy.holdsGround)
     expect.above(starts.filter(s => walkers.includes(s.enemy)).length, 5, 'attacks they started');
   });
-  test('holding: enemies wait near their longest reach, and now and then step in to their shortest', () => {
+  test('holding: enemies wait near their longest reach, step in to their shortest, and hold their ground there', () => {
     Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies(); sturdy(Game.player);
     const ranges = A.ENEMY_BY_ID.lancer.attacks.map(a => a.range), longest = Math.max(...ranges), shortest = Math.min(...ranges);
     // The shared holding behaviour, on lancers with the default pacing (the real Ashen Lancer is tuned to lunge from range).
     const L = A.ENEMY_BY_ID.lancer, plain = { ...L, approach: undefined, cooldown: [0.7, 1.54], crowd: undefined,
       attacks: L.attacks.map(({ chance, ...a }) => a) };
     const lancers = [-6, 0, 6].map(z => sim.spawn(plain, 32, z, undefined, -Math.PI / 2));
-    const settled = [], last = new Map(), held = new Set();   // distances where they stand; lancers seen waiting far out
-    let stepIns = 0;
+    const settled = [], last = new Map(), held = new Set(), waited = new Set();   // distances where they stand; lancers seen waiting far out
+    let stepIns = 0, backed = 0;
     for (let i = 0; i < 60 / STEP; i++) {
       sim.place(20, 0); sim.step();   // the player pinned in the middle of the yard
       for (const e of lancers) {
@@ -2495,12 +2495,16 @@
         last.set(e, d);
         if (e.state !== ES.CHASE) { held.delete(e); continue; }   // attacking or reeling: not walking by itself
         if (radial < 0.5) settled.push(d);   // standing its ground (or circling), not closing in or backing off
+        if (radial < 0.5 && d >= longest - 1.5 && d <= longest + 0.5) waited.add(e);
+        if (e.backingOff && d <= e.attackReach.close + A.CONFIG.ai.holdGround.margin) backed++;
         if (d >= longest - 1.5) held.add(e);
         else if (d <= shortest && held.has(e)) { stepIns++; held.delete(e); }   // walked all the way in without attacking
       }
     }
-    const near = settled.filter(d => d >= longest - 1.5 && d <= longest + 0.5).length / settled.length;
-    expect.above(near, 0.5, `share of the time standing near the longest reach (${longest} m)`);
+    // (pass 364, Aleix's note 12) once in and swinging it holds its ground: the wait at its longest reach is before the
+    // first step in, and no backing off from a player within its close reach after (Enemy.holdsGround)
+    expect.above(waited.size, 1, `lancers that waited near their longest reach (${longest} m) first`);
+    expect.below(backed, 1, 'steps backing off from a player within their close reach + holdGround.margin');
     expect.above(stepIns, 0, 'stepped in to the shortest reach');
   });
   test('holding: an enemy stepping in goes back to its longer range when the player gets well away', () => {
