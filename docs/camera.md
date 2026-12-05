@@ -122,3 +122,25 @@ Three blind judges looked at sheets of the clip and the four framings, asking wh
 Clips are in `docs/scorecard/now/`: `lock-camera-before.mp4` and `lock-camera-after.mp4`. Framings are `framing-<moment>-<before|after>.jpg` in the same folder.
 
 No reference game frames were downloaded. Downloading them needs Aleix's OK, so the judges compared against the numbers above and the games' known feel.
+
+## Pass 335: the foe kept clear close in
+
+- **Close in, the foe clear of the player** (`lockClear` in `js/game-view.js`, `CONFIG.lock.clear`): while locked on, the camera works out whether the foe's chest would sit under the player's head on screen. If it would, the camera slides further out to the side, up to 1.1 m, and then rises, up to 1.2 m. God of War and Elden Ring do the same: the player low and to one side, the foe beside his shoulder. The framing springs carry the change, and from about 4 m out nothing changes.
+- `tools/lock-camera.cjs` measures `cover`: the share of the locked foe's body, hips to head, that the player's own drawn figure hides. It casts rays at 15 points, against his meshes. It adds a close orbit (a foe 2.4 m off), a big orbit (Brann 4.5 m off) and a `close` frame. `--base` turns the clearance off, for a before on the same build.
+
+| `lock-camera` (PC, same build) | `--base` | pass 335 |
+|---|---|---|
+| cover, close orbit (mean share hidden) | 0.217 | 0.067 |
+| cover, `close` frame | 0.13 | 0 |
+| cover, 4 m strafes, Brann 4.5 m | 0.003, 0 | 0.003, 0 |
+| A, D and S held 3 s | 0, 0, 0 deg | 0, 0, 0 deg |
+| angular jerk max (pass 325's phases) | 0.309 | 0.309 |
+| positional jerk max (pass 325's phases) | 0.245 | 0.245 |
+
+Three fresh blind judges each picked the pass 335 `close` frame (3 of 3): "the foe's head, chest and sword arm are clear". The duel, pair and boss frames are the same picture in both versions, because the clearance does not reach 4 m.
+
+All three named the same gap: the framing spot at (70, 6) has the market's low stone wall behind the player. It fills the bottom third of the frame and cuts him off at the knees. That is the next camera item.
+
+**Not done:** Corvel's pier stair (pass 329, frame `camwalk-corvel-5740-before.jpg`). Walking up it, the run is sideways to the camera, and a sideways run never swings the camera (pass 325). Its boom is held at 0.21 of its length, so the camera sits on his back. Every boom test from his head fits whole (a probe of `boomFit` and `boomShare` there reads 1). The shortening comes from somewhere else in `placeBoom` and has not been found.
+
+**Not done:** Brann's gangway. The walk still finds the same 6 hidden steps there. Walking up it, the camera stands beside the run, south of the gangway, because a sideways run never swings it (pass 325). The thing between the camera and his chest is the gangway's drawn rope rail. A probe found it at y 5.07 to 5.25, above its collision box, which tops out at 4.9. A lift over low solids on the camera-to-chest line, tried in this pass, left those 6 as they were (the drawn rail stands above the box it tests), so it was taken out. The likely fixes: let a long sideways run swing the camera slowly, or give the rail's box its drawn height.

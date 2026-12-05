@@ -2706,6 +2706,24 @@
       hud.heldFired('iron-blood'); expect.ok(tiles()[1].classList.contains('fired'), 'acting lights it');
     } finally { p.grantAbilities([]); Game.render(1, STEP); }
   });
+  test('lock-on camera: a foe close in stands clear of the player on screen, the camera slid out; 5 m off nothing changes (pass 335)', () => {
+    Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
+    sim.place(10, 0); Game.player.yaw = Math.PI / 2;
+    const h = sim.spawn('hollow', 12.4, 0, undefined, -Math.PI / 2); h.discovered = true; h.step = function (dt) { this.stateTime += dt; };
+    const C = CONFIG.lock.clear, keep = [C.side, C.up];
+    const apart = () => { Game.cam.yaw = Math.PI / 2 + 0.05; Game.setLock(h); Game.retarget = false; Game.updateCamera(0, true);
+      for (let i = 0; i < 300; i++) Game.updateCamera(STEP, false);
+      const cam = Game.viewCam(), foe = new THREE.Vector3(h.x, h.y + h.height * 0.72, h.z).project(cam), me = new THREE.Vector3(Game.player.x, Game.player.y + 1.2, Game.player.z).project(cam);
+      return Math.abs(foe.x - me.x); };
+    let before; try { C.side = C.up = 0; Game.setLock(null); before = apart(); } finally { [C.side, C.up] = keep; }
+    Game.setLock(null); const now = apart(), sh = Math.abs(Game.cam.shoulder);
+    expect.ok(sh > CONFIG.lock.shoulder + 0.3, `2.4 m off, the camera slides further out (${sh.toFixed(2)} m)`);
+    expect.ok(now > before * 1.25, `the foe's chest stands further from the player's on screen (${before.toFixed(3)} -> ${now.toFixed(3)})`);
+    h.x = h.px = 15;
+    for (let i = 0; i < 300; i++) Game.updateCamera(STEP, false);
+    expect.near(Math.abs(Game.cam.shoulder), CONFIG.lock.shoulder, 0.02, `5 m off, the shoulder is pass 325's (${Math.abs(Game.cam.shoulder).toFixed(2)})`);
+    expect.near(Game.cam.fr.h, 0, 0.02, 'and no rise');
+  });
   test('lock-on camera: it rests near the player-target line on a shoulder, keeps its side, and changes side only when carried past (pass 325)', () => {
     Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
     sim.place(10, 0); Game.player.yaw = Math.PI / 2;

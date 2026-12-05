@@ -582,6 +582,8 @@ function validateData({ visual = true } = {}) {
     'CONFIG.lock needs side (rad, 0 to under pi/2: the lock-on camera off the player-target line) and sideFlip (rad, 0 or more).');
   need(['shoulder', 'raise', 'lookUp', 'lookUpMax'].every(k => num(LK[k]) && LK[k] >= 0) && ['yawOmega', 'rateSmooth', 'maxTurn', 'maxAccel', 'releaseDamp', 'frameOmega'].every(k => num(LK[k]) && LK[k] > 0),
     'CONFIG.lock: shoulder (m), raise, lookUp, lookUpMax 0 or more; yawOmega, rateSmooth, maxTurn, maxAccel, releaseDamp, frameOmega positive (pass 325).');
+  need(LK.clear && ['head', 'body', 'chest', 'foeBody', 'margin', 'side', 'up'].every(k => num(LK.clear[k]) && LK.clear[k] >= 0) && LK.clear.margin > 0 && LK.clear.chest <= 1,
+    'CONFIG.lock.clear needs head, body (m), chest (0..1 of the foe), foeBody, margin (rad, above 0), side and up (m), none negative (pass 335).');
   need(ST && num(ST.lock) && ST.lock > 0 && ST.lock < 1 && num(ST.minTell) && ST.minTell > 0, 'CONFIG.storm needs lock (0 to 1) and minTell (s).');
   const PR = CONFIG.prisms;
   need(PR && Number.isInteger(PR.max) && PR.max >= 1 && Number.isInteger(PR.callAt) && PR.callAt >= 1 && PR.callAt <= PR.max

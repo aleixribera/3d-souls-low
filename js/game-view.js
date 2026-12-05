@@ -380,6 +380,31 @@ Object.assign(Game, {
     if (!shift || !this.lock) c.frameYaw = (c.frameYaw || 0) * Math.exp(-G.backRate * dt);
     return c.groupPull;
   },
+  // (pass 335, three judges of pass 325: "close in, and against a big boss, the player's body covers the target";
+  // docs/camera.md) How far the locked camera slides further out (`side`, m) and rises (`up`, m) so the foe's chest and head
+  // clear the player's own body, as Souls and God of War frame a close fight: the player low and to one side, the foe
+  // beside his shoulder or over it. Worked out from the framing the lock wants (its distance `d` behind the player, the
+  // foe `sep` m beyond): the side first, up to `clear.side`; height takes the rest, up to `clear.up`, and only while the
+  // foe's chest would sit under the player's head. Smooth in `sep` (no step where one gives way to the other); the
+  // framing springs carry it.
+  lockClear(t, sep, d, base, pitch) {
+    const C = CONFIG.lock.clear, Z = CONFIG.zoom, p = this.player, out = this.cam.clearOut || (this.cam.clearOut = { side: 0, up: 0 });
+    out.side = out.up = 0;
+    if (!p) return out;
+    sep = Math.max(sep, 0.5);   // bodies stepping through each other (a Finishing Blow): held at the close end, never a drop to none
+    const dP = Math.max(1, d), dT = dP + sep, k = sep / (dP * dT);   // the screen angle (rad) a metre across buys, between the two
+    const camY = base + dP * (Z.heightRatio + pitch), headY = p.y + C.head, chestY = t.y + t.height * C.chest;
+    const below = (headY - camY) / dP - (chestY - camY) / dT + C.margin;   // rad the foe's chest sits under the player's head
+    if (below <= 0) return out;
+    const lat = CONFIG.lock.shoulder + dP * Math.sin(CONFIG.lock.side), apart = lat * k;
+    const wide = C.body / dP + (t.bodyRadius ?? t.radius) * C.foeBody / dT + C.margin;   // rad apart the two need, side by side
+    const w = Math.min(1, below / C.margin);   // eased in as the chest sinks under his head
+    const needSide = Math.max(0, wide - apart) / k * w;
+    out.side = Math.min(C.side, needSide);
+    const rest = needSide > 1e-6 ? (needSide - out.side) / needSide : 0;   // the share the side could not give
+    out.up = Math.min(C.up, below / k * rest);
+    return out;
+  },
   updateCamera(dt, snap) {
     if (this.kind === 'bossBattle') { bossBattle.updateCamera(this, dt, snap); return; }
     const K = CONFIG.camera, Z = CONFIG.zoom, Lk = CONFIG.lock, W = world, p = this.player, c = this.cam;
@@ -414,8 +439,8 @@ Object.assign(Game, {
     if (lock) { c.keyV = 0; c.recenter = false; }   // the camera keys rest while a lock frames the fight
     const lockPitch = lock ? Lk.raise + Math.max(0, pitch) * 0.5 - Math.min(Lk.lookUpMax, Math.max(0, lock.height - 2) * Lk.lookUp) : pitch;
     {
-      const fr = c.fr || (c.fr = { x: 0, z: 0, y: 0, d: 0, w: 0, sh: 0, vx: 0, vz: 0, vy: 0, vd: 0, vw: 0, vsh: 0 });
-      let gx = 0, gz = 0, gy = 0, gd = 0, gw = 0, gsh = 0;
+      const fr = c.fr || (c.fr = { x: 0, z: 0, y: 0, d: 0, w: 0, sh: 0, h: 0, vx: 0, vz: 0, vy: 0, vd: 0, vw: 0, vsh: 0, vh: 0 });
+      let gx = 0, gz = 0, gy = 0, gd = 0, gw = 0, gsh = 0, gh = 0;
       if (lock) {
         const dx = lock.x - p.x, dz = lock.z - p.z, sep = Math.hypot(dx, dz), line = Math.atan2(dx, dz), across = angDiff(c.yaw, line);
         if (snap || !c.lockSide) c.lockSide = across < 0 ? -1 : 1;
@@ -423,6 +448,7 @@ Object.assign(Game, {
         c.sideHeld = Math.max(0, (c.sideHeld || 0) - dt);   // a side clearView chose (pass 227) holds a moment
         gx = dx * Lk.frame; gz = dz * Lk.frame; gy = (lock.y + lock.height * 0.55 - look.y) * Lk.frame; gw = 1; gsh = c.lockSide * Lk.shoulder;
         gd = Math.min(Lk.maxExtra, Math.max(0, lock.height - 1.6) * Lk.sizeDist + sep * Lk.sepDist);
+        const clr = this.lockClear(lock, sep, dist + gd, base, lockPitch); gsh += c.lockSide * clr.side; gh = clr.up;
         // the line's own turn rate (the orbit), carried so the spring needs no error to follow it; none across a switch
         const rate = !snap && c.lineOf === lock && dt > 0 ? angDiff(line, c.line) / dt : 0;
         c.line = line; c.lineOf = lock;
@@ -435,10 +461,10 @@ Object.assign(Game, {
           c.yawV = clamp(v + a * dt, -Lk.maxTurn, Lk.maxTurn); c.yaw += c.yawV * dt;
         }
       } else { c.lineOf = null; c.lineRate = 0; }
-      if (snap || c.frSnap === undefined) { Object.assign(fr, { x: gx, z: gz, y: gy, d: gd, w: gw, sh: gsh, vx: 0, vz: 0, vy: 0, vd: 0, vw: 0, vsh: 0 }); c.frSnap = 1; }
+      if (snap || c.frSnap === undefined) { Object.assign(fr, { x: gx, z: gz, y: gy, d: gd, w: gw, sh: gsh, h: gh, vx: 0, vz: 0, vy: 0, vd: 0, vw: 0, vsh: 0, vh: 0 }); c.frSnap = 1; }
       else {
         const w = Lk.frameOmega, q = (k, g) => { const vk = 'v' + k; fr[vk] += (w * w * (g - fr[k]) - 2 * w * fr[vk]) * dt; fr[k] += fr[vk] * dt; };
-        q('x', gx); q('z', gz); q('y', gy); q('d', gd); q('w', gw); q('sh', gsh);
+        q('x', gx); q('z', gz); q('y', gy); q('d', gd); q('w', gw); q('sh', gsh); q('h', gh);
       }
       look.x += fr.x; look.z += fr.z; look.y += fr.y; dist += fr.d;
       c.shoulder = fr.sh;
@@ -482,7 +508,7 @@ Object.assign(Game, {
     // Its look (js/finisher-fx.js, drawing only): a slow swing round through the steps, a punch in as the cuts open.
     const fv = typeof finisherFx !== 'undefined' ? finisherFx.view : null, swing = fv ? fv.swing : 0;
     if (fv && fv.punch) dist *= 1 - fv.punch;
-    const height = dist * (Z.heightRatio + pitch);
+    const height = dist * (Z.heightRatio + pitch) + (c.fr.h || 0);   // (pass 335) the lock's lift over the player's head
     // Keep the camera inside the walls and on the player's side of closed gates:
     // shorten the boom from the player until it fits.
     // (the arena's own walls: the arena kit's walls closing in are low, and the camera looks over them, js/arena-kit.js)

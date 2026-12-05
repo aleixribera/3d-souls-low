@@ -127,6 +127,10 @@ const CONFIG = {
           // `frameOmega` between targets. A target taller than 2 m tilts the view up `lookUp` per m, at most `lookUpMax`.
           side: 0.15, sideFlip: 0.2, shoulder: 0.9, raise: 0.08, yawOmega: 6, rateSmooth: 12, maxTurn: 4, maxAccel: 14, releaseDamp: 5,
           frameOmega: 7, lookUp: 0.04, lookUpMax: 0.12,
+          // (pass 335, js/game-view.js lockClear) the foe's chest (`chest` of its height) kept clear of the player's head
+          // (`head` m up) and body (`body` m half width; the foe's `foeBody` of its radius) by `margin` rad: the camera
+          // slides out up to `side` m more, then rises up to `up` m
+          clear: { head: 1.95, body: 0.45, chest: 0.72, foeBody: 0.7, margin: 0.03, side: 1.1, up: 1.2 },
           autoRange: 9,               // first-encounter auto lock-on distance
           // (pass 273, Aleix's notes 7 and 8) After a kill the lock waits `killBeat` s (the kill lands on screen), then goes
           // to the foe holding the attack turn, else the nearest in view. A foe (not a boss) locks only on the player's
