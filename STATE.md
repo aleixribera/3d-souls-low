@@ -18,7 +18,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
   (`tests/way-finding.cjs`); open: reader 7/13, the squares (`docs/story/way-finding.md`).
 - Notes 18, 10, mashing (282); movement 2 (305, `docs/combat-feel-2026-12-04.md`).
 - Combat: 319, 325, 326, 327, 331 unreleased; 331 foe marks: bash 3/3, rope 3/3, rally break cut.
-- 364 (Story, notes 7, 8, 12): met (`docs/story/deck-364/`); note 9 met by 374.
+- 364 (Story, notes 7, 8, 12): met (`docs/story/deck-364/`).
+- 386 (Story, note 9): met, Powder Monkey at stair-head and fort; rails unjumpable (`railGuard`).
 - Pass 329 (Story): groups tuned; next `docs/level1-rebuild-progress.md`. Broken: `corvel-foe-figures` (334 Brute tris).
 - S4 left: notes 11-13, 15; judges; popup. UI style met (323).
 - 381 (Bosses, Warden 2 of 2): on main with 376; lock camera frames tall bosses whole (`frameTop`); look 5/5/5: cut.
@@ -30,7 +31,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 ## Works
 
 - Glitch sweep, camera walk, fresh-play, story-curve: `--level=<id>` (366).
-- Weapon check (239): `weaponFloor`; `node tools/weapon-probe.cjs <bossId>`.
+- Weapon check (239): `tools/weapon-probe.cjs <bossId>`.
 - Boss animation (pass 111): `via` in-between keys and `POSE_LIBRARY` (`js/data/pose-library.js`), checked by
   `tests/pose-via.cjs`; `tools/motion/` (clip to MediaPipe landmarks to rig fit to via keys); boss strips
   `node tools/anim-strip.cjs boss:<attackId>`; judge prompt `docs/bosses/judge-prompt.txt`.
@@ -82,9 +83,9 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Broken
 
-- Release (318): red releases were their commits' red CI; fixed, a green main CI run publishes a version players lack (container.yaml catch-up). Flaky once: reconnect-browser "menu recovery".
-- Corvel: fresh-play fell over the cliff road's 0.9 m west rail, a jump clears it (364).
-- Not in CI: `lobby-polish-browser` (flaky), `experience-browser` (320x568). Flaky once: `revive` (164). Both Rush smoke flakes hardened (271).
+- Release (318): fixed; a green main CI run publishes a version players lack (container.yaml catch-up). Flaky once: reconnect-browser "menu recovery".
+- Corvel glitch sweep: the Harpooner pressed into the player, `overlap` 41-92 a run, bar 0 (386).
+- Not in CI: `lobby-polish-browser` (flaky), `experience-browser` (320x568). Flaky once: `revive` (164).
 
 ## Needs Aleix
 
