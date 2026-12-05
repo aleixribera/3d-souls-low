@@ -102,6 +102,11 @@ const SECS = `(s => { const { sim } = __arena.tests; for (let i = 0, n = Math.ro
     step(walk.rise === 0, `every point lower or level with the last (${walk.rise} rises)`);
     step(walk.woke.length === 12, `every fight woke on the way (${walk.woke.length}): ${walk.woke.join(' ')}`);
     step(walk.bossAwake, 'the Antlered Hunger wakes in the nave');
+    // (pass 389) the chase on the way down (js/story-chase.js): which legs ran, what it saw, its antlers scene in the nave
+    const chase = await page.evaluate(() => ({ done: storyChase.done, habits: storyChase.habits, antlers: storyRun.run.played.has('mh-antlers'),
+      learned: (Game.enemies.find(e => e.isBoss()) || { learned: [] }).learned.slice() }));
+    say(`the chase: legs run ${chase.done.join(' ') || 'none'}; it saw ${chase.habits.join(', ') || 'nothing'}; the Hunger knows ${chase.learned.join(', ') || 'nothing'}`);
+    step(chase.antlers && chase.done.length === 4, 'the chase ran its legs (or ended at the nave) and the antlers scene played');
     // ---- 3. The scene stands (MOSSHORN_PLAN.SHOTS), the whole hole walked by now ----
     if (frames) {
       const shots = await page.evaluate(() => MOSSHORN_PLAN.SHOTS.map(s => s.id));

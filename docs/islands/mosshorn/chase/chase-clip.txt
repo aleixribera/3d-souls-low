@@ -1,0 +1,16 @@
+ok: run: the cap bridges won, the caps leg starts (caps-charge)
+run: states show > path > hunt > leave; habits run
+ok: run: the leg ends
+ok: run: it saw you run (run)
+ok: run: no blow taken
+ok: hide: the cap bridges won, the caps leg starts (caps-charge)
+hide: states show > path > sniff > leave; habits hide
+ok: hide: the leg ends
+ok: hide: it saw you hide (hide)
+ok: hide: no blow taken
+ok: the Hunger waits, its caps dark until its scene ()
+ok: walking in at the temple door plays the antlers scene
+ok: its line: "It remembers how you got away: you ran and you hid."
+ok: its caps lit in the scene: it starts knowing charge,leap (ran: Thicket Charge, hid: Canopy Drop)
+clips: chase-run.mp4, chase-hide.mp4, chase.mp4
+all ok

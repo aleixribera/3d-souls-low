@@ -77,3 +77,29 @@ Measured on PC-ALEIX, `node tests/mosshorn-blockout.cjs` (it asserts the first a
   `story-curve` and `fresh-play --level=mosshorn` belong to the steps that bring real foes and the camera work.
 - The real foes (step 3, once foe behaviour is data), the Yearling and the drop (step 4), the Hunger's new moveset
   and the chase's behaviour (step 5), glow-cap light and dressing, music (its own pass).
+
+## Pass 389: the chase (the island's big idea, step 1 of 2)
+
+- Engine: `js/story-chase.js`, any Story level's `story.chase` (checked in `js/validate.js`, tuning `CONFIG.chase`).
+  Between fights the boss hunts you in legs: it shows and holds (the tell), walks its way, hunts you (pass 374's
+  stalk-then-rush, in m/s: 5.4 walking, 13 charging, from 9 m), lowers its head 0.75 s and charges in a line past
+  where you stood. You get away by running (open 12 m on it, or a charge that misses), hiding (a glow-capped nook
+  against the wall: it sniffs there and goes), rolling or jumping through a charge. Caught: knocked down for 30% of
+  your bar, nothing learned. Each way you got away flashes a lime print where you stood.
+- The boss's zone waits unseen and still until the legs are run, or you walk into the nave (which ends a leg still
+  running). In the nave the antlers scene (`mh-antlers`) goes up its antlers and lights one glow-cap per way it saw
+  you get away, one every 0.9 s, the line saying which ("It remembers how you got away: you ran and you hid."); it
+  starts the fight knowing those moves (ran: Thicket Charge; hid: Canopy Drop; rolled: Moss Rake; jumped: Hat Rack).
+  A save carries the legs run and the habits seen (`chase`, an optional field: old saves read as before).
+- Mosshorn's four legs (`MOSSHORN_PLAN.CHASE`): the glimpse from the rim (seen, not fought), the caps charge after the
+  cap bridges (2 charges, 3 nooks), the slide run after the wreck (2 charges, 3 nooks), the fen stalk after the fen's
+  first fight (1 charge; then it wades in at the temple door).
+- Proof: `node tests/mosshorn-chase.cjs` (each escape on Mosshorn's floors, caught, the boss held and fed, the reveal,
+  the save, a broken chase refused); `tools/mosshorn-chase-clip.cjs` (laptop: `remote-test --pull
+  docs/islands/mosshorn/chase node tools/mosshorn-chase-clip.cjs`): the caps leg run away from and hidden from, then
+  the antlers scene, in `docs/islands/mosshorn/chase/` (`chase.mp4`, `chase-sheet.jpg`). A blind reader of the sheet
+  named the rule ("between fights a big antlered stag hunts you ... you outrun it or you hide") and the caps ("a tally
+  of how you escaped"), medium confidence; its confusion: nothing on screen says the stag can't be fought there.
+- Left (step 2): the Hunger's leg charges are drawn with its upright Thicket Charge (four-legged attacks are cut to
+  BACKLOG); the takes are filmed from a camera over the hole (the game camera stays behind the player and would show
+  one body); the lime prints don't stay on the ground; the slide run and fen stalk are untested in the page.
