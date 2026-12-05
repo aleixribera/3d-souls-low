@@ -14,17 +14,18 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
   1's notes in 1-3 hours (Aleix: "we don't have all day"): every note whose
   files don't overlap runs as its own pass at once, browsers over the PC's two slots and the laptop; a
   pass ships on its own checks and never waits on CI (a red CI goes first). Check: minutes per item met.
-- **Tests stay short** (Aleix, 2026-12-05: "if not, the game just gets stuck on long tests"): CI under 8 min,
+- **Tests stay short** (Aleix: "the game just gets stuck on long tests"): CI under 8 min,
   the node group under 60 s, any one check a pass runs under 2 min, waits on CI or a lock count. A
-  check over its budget is cut down in the pass that sees it; every coach run names the slowest checks and the next
-  free slot shortens one. First, a Speed pass cuts today's. Check: test and wait minutes per pass (`docs/passes.csv`) fall week on week.
+  check over its budget is cut down in the pass that sees it; each coach run names the slowest, the next free slot
+  shortens one. Now: browser checks faster (Aleix, 2026-12-05): one warm browser per pass, frames batched,
+  low resolution where size doesn't matter, the laptop holding all it can. Check: test and wait minutes per pass fall.
 - **Nothing waits on Aleix:** "if I find something I will tell you". Taste picks are the judges', each with a
   `Call:` line; what he finds when he plays comes in first in line. The level-1 gate is open (2026-12-05: "WE ARE
   READY TO START WORKING ON THE OTHER LEVELS"); his notes' shared fixes land in the kit every island uses.
 - **A more organic world** ("a bit more organic world", yet "some squared things are fine, like a normal town"):
   any outline at any angle; the way across an island winds; props break up square places; each boss's arena sized to it ("don't be afraid to have larger arenas for
   the bosses, or smaller"), the camera fitted. Check: no top-down map shows a bare symmetric box or circle; arena sizes vary.
-- **Weapons behave** ("Weapons play a big role for enemies, make them behave correctly"): every new or changed foe and boss gets a weapon check
+- **Weapons behave** (Aleix): every new or changed foe and boss gets a weapon check
   at the game's camera: the grip, the angle through the swing, the hit where the weapon is.
 - **The story is a starting point** ("allow it to deviate"), its island list a draft (VISION).
 - **No stop point:** a track out of items tells Main, which runs the review at once; the next pass takes the plan it writes.
