@@ -1,5 +1,5 @@
 # CONTINUE: the combat rework (Track: Combat)
-Updated 2026-12-05 by pass 319. If this was updated in the last hour, someone may be on it: ask before taking over.
+Updated 2026-12-05 by pass 327. If this was updated in the last hour, someone may be on it: ask before taking over.
 
 How to use this file (for any agent or person):
 1. Read it all, then carry on from "Next". You need nothing else: not the old chat, not a transcript.
@@ -183,6 +183,19 @@ shove) when a blow meets a guard or is turned; a stagger only at broken poise; k
     - Diff review: 4 finds, all fixed (late claims of earlier blows, a strain hiding a cracked foe's cracks, a flare on
       joining mid-fight, a showcase foe keeping its posture).
 
+- Pass 327: level 1's foes do more than hit (`tests/foe-mechanics.cjs`, frames `tools/foe-kit-frames.cjs`).
+  - Brute (`guard.bash`): blows clang off the door; 3 in a run (each within 2 s) earn Shield Bash (0.6 s tell, a
+    stagger, 1.5 s recovery). Through the string he holds behind the door (no step-in, no recovery punish).
+  - Harpooner (a hit's `hook`): Harpoon Line from 3.5-8.5 m (0.85 s tell) hauls you in for 1.2 s into his jab; a dash
+    cuts it (`Player.hookStep`); deflect or guard the throw. The client's own body, online too.
+  - Odo (`rally`, an `open` attack): All Hands! (0.9 s tell, a ring) rallies his crewmate 7 s (rests 1.6x, swings
+    armoured); a blow in its wind-up breaks it. The elite is Odo + a Harpooner; the square is one Harpooner.
+  - Proof: `fight-turns corvel-foes 8` fights of 1/2/3 lose 14/39/45% (pass 311 18/42/52; main before 19/57/83); the
+    masher falls 15/16 in pairs (7/16). `rush-curve bosses 24` 312/360, falls 0.13, 49 s. Diff review: 4 finds, fixed.
+  - Judges (plain prompt, sheet `docs/combat-rework/327-sheet.jpg`): 1 of 3 PASS. All saw the door and the shout as
+    more than a hit; all three: "no frame shows the answer working", every tell the same red glow, the line reads as a
+    poke and the rallied crewmate shows nothing.
+
 ## Faults in the whole loop (pass 316's fresh look)
 
 1. Fixed (316): a foe's wind-up never flinched from a light, but the third light broke its poise mid-swing. No rule a
@@ -201,10 +214,9 @@ shove) when a blow meets a guard or is turned; a stagger only at broken poise; k
 
 ## Next
 
-1. Aleix, 2026-12-05 (`docs/level1-rebuild.md`: foes do more than hit): level 1's foe types each get a mechanic, as
-   data fields with validation and a test each, readable and answerable: the Brute's door shield really blocks (blows
-   bounce: the clang exists, `Enemy.shieldTurns`) and shield-bashes a careless string; the Harpooner pins or reels the
-   player in; Odo guards or rallies an ally in 2-foe fights. Files: `js/data/` Corvel foes (`CORVEL_FOES`), `js/enemy.js`.
+1. Pass 327's judged gap (its pass 2): show each answer working. The rallied crewmate needs a mark a judge sees (a
+   tint or a banner, not embers); the bash's answer frame a clear roll or parry and the brute open; the line a rope
+   that reads as a rope at the camera, and the dash cutting it. Retake `node tools/foe-kit-frames.cjs all` and judge.
 2. The counter's first frames: the foe's gold fill at contact (fault 8).
 3. The clang's ground given (fault 9).
 4. Cut the light string to three blows (needs `js/data/sparring.js` light4 lesson, `js/strike-fx-2.js` STAB, Ember Lick's
