@@ -1182,7 +1182,7 @@
   test('pass 316 clang: a blow on a shield bounces off into its recovery, the string lost and pushed back; a dash still comes out at once', () => {
     Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies(); sim.place(20, 0);
     const p = Game.player, at = () => attackTimeline(p.attack, p.attackT), free = () => p.state === PS.IDLE || p.state === PS.WALK;
-    const e = sim.spawn('pillagerBrute', p.x, p.z + 2.1); quiet(e);   // (pass 385) the Brute's door for the road's Shield Warden: his body 0.95 m round e.yaw = Math.atan2(p.x - e.x, p.z - e.z); p.yaw = 0;
+    const e = sim.spawn('pillagerBrute', p.x, p.z + 2.1); quiet(e); e.yaw = Math.atan2(p.x - e.x, p.z - e.z); p.yaw = 0;   // (pass 385) the Brute's door for the road's Shield Warden: his body 0.95 m round
     expect.ok(e.guarding(), 'the shield is up');
     const strikes = []; let rec = true; A.events.on('strike', d => { if (rec && d.attacker === p) strikes.push(d); });
     const x0 = p.x, z0 = p.z;
@@ -2226,7 +2226,7 @@
     sim.until(() => { sim.place(at[0], at[1]); return starts.length > n; }, 1.5);   // the player stops just out of its jab's reach
     const first = starts[n];
     expect.ok(!!first, `it attacked within 1.5 s (still ${Math.hypot(e.x - p.x, e.z - p.z).toFixed(1)} m away)`);
-    expect.ok(!first.attack.dash, `with a close attack (${first.attack.id})`);
+    expect.ok(!first.attack.dash && !first.attack.minRange, `with a close attack (${first.attack.id})`);
   });
   // An enemy held r m from the player, with `busy` other enemies kept mid-attack far off: the seconds between its
   // attacks, and the shots it looses.
@@ -3150,7 +3150,7 @@
     expect.ok(!A.hud.eBars.classList.contains('hidden') && !document.getElementById('ePost'), 'its health on the big bar at the top of the screen, and no posture bar (pass 100)');
     expect.ok(A.hud.eBars.textContent.includes('Captain Brann'), 'named on the boss bar (Captain Brann since pass 231)');
     expect.near(e.def.hp, 1800, 0, '1800 HP (doubled from 900)');
-    expect.above(e.def.hp, Math.max(B.knight.hp, B.warden.hp), 'tougher than either of Level 2\'s throne pair');
+    expect.above(e.def.hp, Math.max(B.doorBrute.hp, B.pillagerBrute.hp), 'tougher than Corvel\'s Brutes');   // (pass 385) the road's throne pair went
     expect.below(e.def.hp, B.bellWarden.hp, 'less than the Bell Warden');
     expect.ok(!!e.rig.grip && !!e.rig.embers && e.rig.weaponSlotMeshes.burn && !e.rig.weaponSlotMeshes.burn.visible, 'a bill in both hands, its rags not yet burning');
   });

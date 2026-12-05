@@ -11,7 +11,6 @@ const ctx = { BAKED: undefined, MODEL_DEFS: {}, ENEMY_DEFS: [], ENEMY_BY_ID: {},
 for (const f of ['../js/baked/corvel-foes.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, f), 'utf8'), ctx);
 // The figure data only: the Brute's def and the executioner's figure are what corvel-officers.js builds on.
 ctx.MODEL_DEFS.ashExecutioner = { materials: { blade: {}, iron: {}, leather: {}, sash: {} }, parts: [] };
-ctx.MODEL_DEFS.paleDuelist = { materials: {}, parts: [] };
 ctx.ENEMY_BY_ID.pillagerBrute = { attacks: [], guard: {} };
 // (pass 321) the plain Brute's figure as js/data/corvel-crew.js names it: Corvel's Brute wears the same pieces as dbrute:.
 const crewSrc = fs.readFileSync(path.join(__dirname, '../js/data/corvel-crew.js'), 'utf8');

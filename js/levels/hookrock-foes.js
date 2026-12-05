@@ -28,11 +28,12 @@ const HOOKROCK_FOES = (() => {
   };
 })();
 // Each kind's own foe (pass 380, js/data/hookrock-kinds.js), and its side in a riot. `standIn` is the built foe it stood
-// in as before (pass 370), kept for a kind whose foe is missing.
+// in as before (pass 370; the road's Sentinel and Gargoyle, gone, swapped for kept foes in pass 385), kept for a kind whose
+// foe is missing.
 const HOOKROCK_KINDS = {
   chainGang: { name: 'Chain Gang', enemy: 'hrChainGang', standIn: 'doorBrute', side: 'prisoners' },   // wide and low, two men on one chain
   bolter: { name: 'Bolter', enemy: 'hrBolter', standIn: 'roofRat', side: 'prisoners' },              // crouched, long-armed, runs the bars
-  turnkey: { name: 'Turnkey', enemy: 'hrTurnkey', standIn: 'sentinel', side: 'warders' },             // tall and gaunt, stovepipe and key
-  hound: { name: 'Hound', enemy: 'hrHound', standIn: 'gargoyle', side: 'warders' },                   // four legs, low and long, a muzzle cage
+  turnkey: { name: 'Turnkey', enemy: 'hrTurnkey', standIn: 'harpooner', side: 'warders' },             // tall and gaunt, stovepipe and key
+  hound: { name: 'Hound', enemy: 'hrHound', standIn: 'torchboy', side: 'warders' },                   // four legs, low and long, a muzzle cage
   trusty: { name: 'the Trusty', enemy: 'hrTrusty', standIn: 'firstMate', side: 'prisoners' },        // the miniboss
 };
