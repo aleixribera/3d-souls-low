@@ -18,9 +18,10 @@ An island is one pass per step below unless a step is small. Each step lands pro
   comes first.
 - **One hook the island is built around**, from the boss's own idea (Mosshorn: the boss learns you all the way down).
   Why: a level designed apart from its boss reads as a reskin. Check: `sheet.md` opens with the hook in two sentences.
-- **Different from every built island on at least three of:** direction (across, up, down, out to sea), light and
-  hour, size and outline, how its fights start (a riot, an ambush, a chase), its ground (water, bouncing, tilting).
-  Check: a "Not <island>" line naming each.
+- **Names what it does that no island before it did:** a way to move, a foe idea, a place shape, a miniboss trick
+  (PLAN S5), and differs from every built island in direction (across, up, down, out to sea), light, size and outline,
+  how its fights start, its ground. Check: a "New here" list and a "Not <island>" line each; a fresh reader given every
+  earlier island's frames fails it if it reads as a reskin.
 - **It grows:** more fights and foes than the island before it (or the tier before it). The game is linear: one road,
   no loops or shortcuts back ("it just confuses, this is now a linear game"). Check: the sheet's numbers beside the
   last island's; the map shows one road.
@@ -57,7 +58,8 @@ none and starts at the top. Before their block-out, each sheet takes this delta:
   of each, the node group 2.3 -> 1.1 min). Check: time a headless `engineContext()` build with the level, before and
   after, logged in the progress doc; no more than Corvel's on the same machine. No test held this for Corvel: the
   block-out pass adds one.
-- **Make the tools see the island.** `fresh-play`, `camera-walk`, `glitch-sweep`, `player-contrast-check`,
+- **Make the tools see the island.** PLAN S5's first passes make `camera-walk`, `glitch-sweep`, `story-curve` and
+  `fresh-play` read any level from its data; until that lands, and for the rest: `fresh-play`, `camera-walk`, `glitch-sweep`, `player-contrast-check`,
   `foe-fade-frames`, `scene-glide`, `corvel-frames`, `isle-fps` and `flash-meter` carry Corvel's or Gull Rock's
   ways and places in tables. Check: each runs with `--level=<id>` (or reads the spots from the level, as
   `brightness-check` does) in this pass, not when a later step needs it.
@@ -67,7 +69,8 @@ none and starts at the top. Before their block-out, each sheet takes this delta:
 - **Wildly different, each type with a combat of its own** that the player reads and answers, never the boss recipe
   of more health and attacks. Few types, each tough, each taking its moves from the boss, with kits varied enough that
   none repeats one attack. Why: VISION (2026-12-05, "really go wild"). Check: each mechanic in the island's
-  `tests/foe-mechanics.cjs` part, and its stills from `tools/foe-kit-frames.cjs` at the game camera, the tell, the
+  `tests/foe-mechanics.cjs` part, its movement in the foe behaviour data (how it moves, closes in, flanks, leaps,
+  hides, swarms; PLAN S5) rather than in engine code, and its stills from `tools/foe-kit-frames.cjs` at the game camera, the tell, the
   answer and the outcome as separate rows (Cut 331: one strip read both ways).
 - **At least one mover:** a foe whose threat is its movement, not its health ("crazy movement, fast, side to side").
   Check: named in the sheet; its frames show it.
@@ -127,7 +130,7 @@ starts `Track: Music`. Check: `node tests/music-islands.cjs` fails until it does
 every foe and the boss; nothing blown to white (`brightness-check`); no flicker, z-fighting or camera cut
 (`glitch-sweep zfight`, `camera-walk`); player contrast 25+ (`player-contrast-check`); flashes under 3 Hz
 (`flash-meter`); `story-curve` in band; 60 fps on Normal on the laptop (`remote-test node tools/isle-fps.cjs`). No popup.
-Then one fresh reader on the whole island.
+Then one fresh reader on the whole island, then a push to Aleix's phone to play it (he never gates).
 
 **Judges:** scripts first, judges only on what a script can't measure. Run them through `tools/judge-round.cjs`
 (`start` freezes the bar, three fresh judges, 2 of 3, a BLOCKING gap fails; `recheck` with one judge on the named gaps
