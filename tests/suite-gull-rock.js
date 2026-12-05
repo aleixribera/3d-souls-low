@@ -160,7 +160,13 @@
     DO.flask();
     expect.ok(sim.until(() => storyCutscene.active, CONFIG.course.done + R.resultDelay + 1) >= 0 && storyCutscene.id === 'gr-boat', 'the course done: the scene of your boat plays');
     expect.ok(course.state.over, 'and the course is over');
+    // (pass 392, fresh-play) the course ends locked on a dummy: the scene lets it go, and play resumes facing her helm
+    const dummy = Game.enemies.find(e => e.alive() && !e.figure); Game.setLock(dummy); Game.retarget = true;
     sim.until(() => !storyCutscene.active, 12); sim.step(2); Game.render(1, CONFIG.step);
+    { const P = Game.player, goal = L().story.cutscenes.find(c => c.id === 'gr-boat').then.goal, dir = Math.atan2(goal[0] - P.x, goal[2] - P.z);
+      sim.step(60);
+      expect.ok(!Game.lock, `the lock on the dummy let go (${Game.lock && Game.lock.def.id})`);
+      expect.below(Math.abs(angDiff(Game.cam.yaw, dir)), 0.2, `the camera faces her helm a second on (${(angDiff(Game.cam.yaw, dir) * 180 / Math.PI).toFixed(1)} deg off)`); }
     expect.ok(!storyResult.open && storyRun.run.resultSeen && storyGoal.shown, 'no result screen: her helm glows, the way on open');
     expect.ok($('storySkip').hidden && $('lesson').classList.contains('show') && $('lessonTitle').textContent === COURSE_SAIL.title,
       `the skip steps aside; one card says where to go (${$('lessonTitle').textContent})`);
@@ -215,6 +221,25 @@
       played: [], time: 10, damage: 5, done: false, resultSeen: false, best: { corvel: { rank: 'B', time: 300, damage: 90 } }, savedAt: 1 };
     localStorage.setItem(R.saveKey, JSON.stringify(save)); storyRun.load();
     expect.ok(storyRun.status === 'ok' && storyRun.data.checkpoint === null && storyRun.data.best.corvel, `it loads, from the start (${storyRun.status}, ${storyRun.data && storyRun.data.checkpoint})`);
+  }));
+
+  test('Gull Rock: stopped near her gangway, the camera turns to it and holds; walking on lets go (pass 392, sights)', () => aside(() => {
+    start(); sim.step(2);
+    const s = L().sights.find(q => q.id === 'gangway'), p = Game.player, c = Game.cam, y0 = world.floorY(s.x, s.z, 40);
+    let spot = null;   // on the jetty, 0.6 of its reach short of it, a clear walk to it
+    for (let k = 0; k < 24 && !spot; k++) { const a = k * Math.PI / 12, x = s.x - Math.sin(a) * s.r * 0.6, z = s.z - Math.cos(a) * s.r * 0.6, y = world.floorY(x, z, 40);
+      if (Number.isFinite(y) && Math.abs(y - y0) < 0.5 && Game.boomFit(x, y + 0.5, z, s.x - x, 0, s.z - z, 0.05) >= 1) spot = [x, z]; }
+    expect.ok(!!spot, 'a spot on the jetty in reach of it');
+    sim.place(spot[0], spot[1]); const away = Math.atan2(p.x - s.x, p.z - s.z); p.yaw = away; Game.setLock(null); Game.retarget = false; c.yaw = away; c.wayOn = null; c.sightsUsed = null; Game.updateCamera(0, true);
+    sim.step(30);
+    expect.ok(!!(c.wayOn && c.wayOn.sight), 'standing there, the camera takes the sight');
+    sim.step(240);
+    const off = angDiff(c.yaw, Math.atan2(s.x - p.x, s.z - p.z));
+    expect.below(Math.abs(off), 0.2, `in 4 s it faces the gangway (${(off * 180 / Math.PI).toFixed(1)} deg off) and holds (${!!c.wayOn})`);
+    expect.ok(!!c.wayOn, 'still holding while he stands');
+    const d0 = Math.hypot(s.x - p.x, s.z - p.z);
+    sim.walkTo(s.x + (s.x - p.x) * 0.5, s.z + (s.z - p.z) * 0.5, 0.3, 2.5);   // toward it and on past
+    expect.ok(!c.wayOn && Math.hypot(s.x - p.x, s.z - p.z) < d0 - 1, `walking to it lets the hold go (${JSON.stringify(c.wayOn)})`);
   }));
 
   test('Boss Rush: a new player taps it and lands in the lobby, never in a tutorial', () => {

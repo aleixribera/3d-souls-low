@@ -290,3 +290,51 @@ first, then pulls back (at most `pull` m; never past a wall that holds the boom 
 Before and after on every boss in Practice, Corvel's Brann in his level, and the Warden in Boss Rush alone and online:
 `docs/bosses/bell-381/framing-before.json`, `framing-after.json`, `framing-rush-after.json` (Rush: hidden 0-16 of 60,
 was 56-60). Test: in-page `lock-on camera: a tall boss stays whole`.
+
+## Pass 392: sights, the boat after the helm scene, the taps run
+
+- **Sights** (`Game.nearSight`, a level's `sights: [{ id, x, z, r }]`, `CONFIG.camera.follow.sight`; Aleix: "Kind of lock
+  the camera into that when the player gets close, just like games do it, and then, once the player moves that way, unlock
+  its subtle lock"). Stopped 0.4 s within a sight's `r`, out of a fight and unlocked, the camera turns to it (up to
+  1.1 rad/s) and holds while he stands; the next key takes that view, so W walks to it; 0.8 s walking toward it (or away)
+  lets go. Nearest wins; each holds once until he is 1.3 r away. Gull Rock: her gangway (r 7) and her wheel (r 6); Corvel:
+  Brann's gangway foot (r 14) and her wheel (r 8). Never while he runs: the first try turned it mid-run toward Gull Rock's
+  gangway, a tap took that view, and he ran up it with the boom crushed on his back.
+  `node tools/sight-hold.cjs --level=<id> [--clip=<tag>]` checks each sight from 0.6 r off, the camera looking straight
+  away: Gull Rock gangway faces it in 3.2 s, helm 3.8 s, no overshoot, held, W lets go in 0.9 and 1.6 s.
+  Clips: `docs/scorecard/now/camera-sight-gull-rock-gangway-after.mp4`, `-helm-after.mp4`.
+- **After "Take the helm" the camera faces the boat.** Fresh-play showed it facing the yard: the course ends locked on a
+  straw dummy, so the lock framed the dummy and dropped the hold. A scene whose goal lies more than
+  `CONFIG.storyRun.goalLock` (3 m) from the locked foe now lets the lock go (`js/story-cutscene.js` placeThen). Test:
+  Gull Rock's "the course done" (locks a dummy first; camera within 0.2 rad of the helm a second on).
+- **Gull Rock's taps run** (W 6 s with D/A taps): camera yaw reversals 7 at a 27-step gap against a 28 bar (the player's
+  35 x 0.8). Not the sail: the follow chased each tap's small heading change. Its dead zone is now 0.1 rad (was 0.06)
+  and a run under 1.5 m/s (a slide along a rail) counts as standing: gap 30, passes. Corvel's taps and the back/side/tap
+  bars still pass (back 5.6, side 1.6 deg off behind at Gull Rock).
+- **A free turn gives way to walls** (`Game.wallYield`, `follow.wall`): the follow slows where the boom 0.4 rad on fits
+  under 0.8 of its length and less than here, and stops by 0.4 (walls, ledges, roofs and gates; props never stop it).
+- **Up a stair from him, the camera climbs** (`CONFIG.camera.boom.uphill` 0.7, placeBoom): the pier stair's finds were
+  the follow turning the camera round behind him on the stair, where at its plain height the steps between hid him
+  (boom 1, the drawn stair mesh on the line). It now keeps 0.7 of the rise from his floor to its own over him.
+
+`tools/camera-walk.cjs` (this PC, same walk, main d8b73520 before):
+
+| Level | Measure | Before | After |
+|---|---|---|---|
+| Corvel | hidden, cut, jump, stair finds | 7, 10, 5, 4 | 4, 2, 7, 3 |
+| Corvel | camera jerk p99, max (m/step) | 0.013, 2.244 | 0.012, 1.151 |
+| Corvel | view-turn change p99, max (deg/step) | 0.08, 15.74 | 0.08, 15.98 |
+| Gull Rock | hidden, cut, jump, stair; jerk max | 0, 0, 1, 0; 0.067 | the same |
+
+The pier stair's 5 hidden and 8 cut steps are gone. Left: the beach corner at (24.4, -60) (the walk threads round the
+wall's end, the boom crushed to 0.02 there: 2 hidden, 2 cut, 2 jumps, all on main before 361 too), the gangway's head (1
+hidden, Brann's deck edge), and small jumps (jerk 0.07 to 0.19 m/step; none over 1 m). The 1.15 m/step max is the walk's
+step through a scene cut.
+
+`tools/camera-follow.cjs`: Gull Rock all pass (was: taps failed); Corvel all pass. Lock-on is untouched (the follow
+and sights rest while locked); Boss Rush (`tools/boss-framing.cjs alone online`, Bell Warden): hidden 14, 1, 3, 7 of 60
+against pass 381's 8, 0, 0, 16 (the bot fights differently each run).
+
+Frames: `docs/camera-392/helm-way-before.jpg` and `-after.jpg` (fresh-play, play again after "Take the helm": the yard
+before, the boat after); `docs/camera-392/sight-gangway-sheet.jpg` (stopped on the jetty facing away, held on the
+gangway, then W walks up it).

@@ -244,9 +244,10 @@ Object.assign(Game, {
   // The run is unchanged by it: a held direction keeps the view it was pressed in (moveInput), so a held S or D runs
   // straight on while the camera comes round behind. After a won fight (faceWay) it turns to the way on instead, and the
   // held keys take the view as it turns (as U and O do), so the player walks on with nothing but forward.
-  followRun(dt, snap, moving) {
+  followRun(dt, snap, moving, dist, head) {
     const F = CONFIG.camera.follow, c = this.cam, p = this.player, speed = Math.hypot(p.vx, p.vz);
     if (snap) return;
+    this.nearSight(speed, dt);
     // the run's heading, smoothed; standing still it settles back on the view, so the next run starts from there
     const h = speed > F.minSpeed ? Math.atan2(p.vx, p.vz) : c.yaw;
     c.runYaw = c.runYaw === undefined ? c.yaw : c.runYaw + angDiff(h, c.runYaw) * (1 - Math.exp(-dt / F.heading));
@@ -258,7 +259,8 @@ Object.assign(Game, {
       // ... once the player moves that way, unlock its subtle lock") a soft hold: it turns to the way on and stays there
       // while he stands or turns; it lets go into the follow once he has run toward it for `release` s, or away from it
       // for `away` s (his own choice), or at once on a lock, U, O, I or the mouse.
-      const Wy = F.way, dir = Math.atan2(way.x - p.x, way.z - p.z), off = angDiff(dir, c.yaw);
+      // (pass 392) a sight's hold (nearSight) is the same, gentler and slower
+      const Wy = way.sight ? F.sight : F.way, dir = Math.atan2(way.x - p.x, way.z - p.z), off = angDiff(dir, c.yaw);
       want = Math.sign(off) * Wy.rate * Math.min(1, Math.abs(off) / Wy.full); accel = Wy.accel; respond = Wy.respond;
       if (Math.abs(off) > Wy.steer) this.lookMoved = true;   // while it turns, a held key takes the view: forward walks the way on
       if (speed > F.minSpeed) {
@@ -274,6 +276,7 @@ Object.assign(Game, {
         const dir = a > F.back && c.followDir ? c.followDir : Math.sign(off);
         c.followDir = dir;
         want = dir * F.rate * Math.min(1, Math.max(0, a - F.dead) / (F.full - F.dead)) * moving * ease(c.runT / F.start);
+        want *= this.wallYield(want, dist, head);
       }
     }
     const v = c.followV || 0;
@@ -285,6 +288,50 @@ Object.assign(Game, {
   // turns to the way on and holds there softly (followRun) (pass 361, Aleix: "After clearing a zone, it always gets stuck
   // looking backwards, and doesn't let me advance").
   faceWay(w) { if (w && this.cam) this.cam.wayOn = { x: w.x, z: w.z, t: CONFIG.camera.follow.way.hold, toward: 0, off: 0 }; },
+  // (pass 392, Aleix: "Kind of lock the camera into that when the player gets close, just like games do it, and then, once
+  // the player moves that way, unlock its subtle lock") A level's `sights` (the boat, her gangway, a helm): come within one's
+  // `r` m and stop there `still` s, out of a fight and unlocked, and the camera turns to it gently and holds there while he
+  // stands or looks about (followRun, `follow.sight`); the next key takes that view, so forward walks to it; walking on
+  // toward it, or away, lets it go. Never while he runs (pass 392's first try turned it mid-run toward Gull Rock's gangway,
+  // and a tap took that view: he ran up the gangway with the boom crushed on his back). Each holds once until he has left
+  // its `r` (times `rearm`), so it never pins the camera to a spot he lingers at.
+  nearSight(speed, dt) {
+    const S = this.level && this.level.sights, c = this.cam, p = this.player, F = CONFIG.camera.follow;
+    if (!S || !S.length) return;
+    const used = c.sightsUsed || (c.sightsUsed = new Set());
+    for (const s of S) if (used.has(s) && Math.hypot(s.x - p.x, s.z - p.z) > s.r * F.sight.rearm) used.delete(s);
+    c.stillT = speed <= F.minSpeed && p.grounded ? (c.stillT || 0) + dt : 0;
+    if (c.wayOn || this.lock || this.mouseHold > 0 || c.keyV || c.recenter || !p.alive() || c.stillT < F.sight.still) return;
+    for (const { e } of findEnemies(p, this.enemies, { range: CONFIG.camera.group.range })) if (e.fightingPlayer()) return;   // a fight is the lock's, not a sight's
+    let best = null, bd = Infinity;   // the nearest (aboard, her wheel before the gangway he came up)
+    for (const s of S) {
+      const d = Math.hypot(s.x - p.x, s.z - p.z);
+      if (!used.has(s) && d <= s.r && d >= F.sight.near && d < bd) { best = s; bd = d; }
+    }
+    if (!best || Math.abs(angDiff(Math.atan2(best.x - p.x, best.z - p.z), c.yaw)) < F.sight.min) return;
+    used.add(best); c.wayOn = { x: best.x, z: best.z, t: F.sight.hold, toward: 0, off: 0, sight: true };
+  },
+  // (pass 392) The share (0..1) of a free turn the camera takes toward a wall: turning would carry the boom into one (its
+  // fit `wall.probe` rad on lower than here, and under `wall.high`), it slows, and stops by `wall.low`. Pass 361's follow
+  // swung the camera behind a sideways run on Corvel's pier stair and its beach wall straight into them, against
+  // clearView's swing off them: the wall hid him 3 -> 8 steps and cut the view 5 -> 10 (tools/camera-walk.cjs).
+  wallYield(want, dist, head) {
+    if (!want || !world.solids || !dist) return 1;
+    const Y = CONFIG.camera.follow.wall, c = this.cam, p = this.player;
+    const fit = yaw => {   // walls, ledges, roofs and closed gates only: the boom rises over a prop (placeBoom's lift), so a cart or a well never stops it
+      const dx = -Math.sin(yaw) * dist, dz = -Math.cos(yaw) * dist, m = CONFIG.camera.wallMargin;
+      let f = 1;
+      for (const s of world.solids) if (!s.low && s.kind !== 'prop') f = Math.min(f, segBox3(p.x, head, p.z, dx, 0, dz, s, m));
+      for (const s of world.slabs) f = Math.min(f, segBox3(p.x, head, p.z, dx, 0, dz, s, m));
+      for (const g of world.gates) if (!g.open) f = Math.min(f, segBox3(p.x, head, p.z, dx, 0, dz, g.box, m));
+      return Math.max(0, f);
+    };
+    const ahead = fit(c.yaw + Math.sign(want) * Y.probe);
+    if (ahead >= Y.high) return 1;
+    const here = fit(c.yaw);
+    if (ahead >= here) return 1;
+    return clamp((ahead - Y.low) / (Y.high - Y.low), 0, 1);
+  },
   // Right stick (x, y in -1..1, y down), once per rendered frame: turns the camera like the mouse.
   stickLook(x, y, dt) {
     if (this.mode !== 'play' || this.lock) return;
@@ -383,7 +430,9 @@ Object.assign(Game, {
     let x = piv.x + ox * c.boom, z = piv.z + oz * c.boom;
     const ceil = world.ceilingAt(x, z, base + K.lookHeight), floor = world.groundAt(x, z, Math.min(cy0, ceil - K.ceilingMargin) + K.floor);   // the floor under the roof over the player
     const flo = (floor > -Infinity ? floor : base);
-    const yWant = Math.min(Math.max(cy0, flo + K.floor), ceil - K.ceilingMargin);
+    // (pass 392) standing up a stair from him (he walks up toward it, or down away), the camera keeps `uphill` of that rise
+    // over him too: at its plain height the steps between them hid him (Corvel's pier stair, tools/camera-walk.cjs)
+    const yWant = Math.min(Math.max(cy0 + Math.max(0, flo - base) * B.uphill, flo + K.floor), ceil - K.ceilingMargin);
     const y = snap || c.camY === undefined ? yWant : c.camY + (yWant - c.camY) * (1 - Math.exp(-B.heightRate * dt));
     c.camY = Math.min(Math.max(y, flo + B.hardFloor), ceil - B.hardFloor);
     // the hard limit: never past what fits with the small margins (a wall's face, not its cushion)
@@ -579,7 +628,7 @@ Object.assign(Game, {
       const lq = snap ? 1 : 1 - Math.exp(-K.leadRate * dt);
       ld.x += (p.vx / K.moveSpeed * K.lead * moving - ld.x) * lq; ld.z += (p.vz / K.moveSpeed * K.lead * moving - ld.z) * lq;
       look.x += ld.x; look.z += ld.z;
-      this.followRun(dt, snap, moving);
+      this.followRun(dt, snap, moving, dist, base + K.lookHeight);
       if (this.mouseHold <= 0 && moving > 0) {
         c.pitch += (K.levelPitch - c.pitch) * (1 - Math.exp(-K.levelRate * moving * dt));
         pitch = c.pitch;

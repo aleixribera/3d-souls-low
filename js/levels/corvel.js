@@ -366,6 +366,8 @@ const CORVEL = (() => {
     walk: [[-6, -92], [5, -80], [32, -30], [60, 20], [65, 44], [65, 60], [65, 44], [65, 60], [65, 90], [102, 87], [142, 87],
       [172, 92], [189, 66], [189, 18], [189, 66], [189, 18], [195, -24], [168, -42], [135, -42], [168, -42], [135, -42],
       [124, -42], [102, -44], [90, -44], [87, -50]],
+    // (pass 392, Game.nearSight) walking up to them, the camera turns to his gangway's foot, then (after him) her wheel
+    sights: [{ id: 'gangway', x: 100, z: -44, r: 14 }, { id: 'helm', x: 87, z: -26, r: 8 }],
     bonfires: [],
     gated: [...SPOTS.map(zoneOf), brannZone],
     dispersed: [],

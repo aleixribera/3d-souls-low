@@ -175,12 +175,17 @@ function validateData({ visual = true } = {}) {
   need(num(CONFIG.camera.railTop) && CONFIG.camera.railTop >= 0, 'CONFIG.camera.railTop (m) 0 or more.');
   need(num(CONFIG.camera.propMargin) && CONFIG.camera.propMargin >= 0 && CONFIG.camera.propMargin <= CONFIG.camera.wallMargin, 'CONFIG.camera.propMargin (m) from 0 to wallMargin.');
   { const Cg = CONFIG.camera.group; need(Cg && [Cg.range, Cg.pull, Cg.pullRate, Cg.turnRate, Cg.maxYaw, Cg.backRate].every(v => num(v) && v > 0) && num(Cg.near) && Cg.near >= 0 && num(Cg.maxPull) && Cg.maxPull >= 0 && Cg.edge > 0 && Cg.edge <= 1, 'CONFIG.camera.group: range, pull, pullRate, turnRate, maxYaw, backRate positive; near and maxPull 0 or more; edge above 0 to 1.'); }
-  { const Cb = CONFIG.camera.boom; need(Cb && [Cb.inRate, Cb.outRate, Cb.heightRate, Cb.hardMargin, Cb.hardFloor, Cb.lift, Cb.liftGain, Cb.pivotRate].every(v => num(v) && v > 0) && num(Cb.ahead) && Cb.ahead >= 0 && num(Cb.aheadSlack) && Cb.aheadSlack >= 0 && Cb.hardMargin <= CONFIG.camera.wallMargin, 'CONFIG.camera.boom: inRate, outRate, heightRate (1/s), hardMargin, hardFloor and lift (m) and liftGain positive, hardMargin no more than wallMargin; ahead (s) and aheadSlack 0 or more.'); }
+  { const Cb = CONFIG.camera.boom; need(Cb && [Cb.inRate, Cb.outRate, Cb.heightRate, Cb.hardMargin, Cb.hardFloor, Cb.lift, Cb.liftGain, Cb.pivotRate].every(v => num(v) && v > 0) && num(Cb.ahead) && Cb.ahead >= 0 && num(Cb.aheadSlack) && Cb.aheadSlack >= 0 && Cb.hardMargin <= CONFIG.camera.wallMargin && num(Cb.uphill) && Cb.uphill >= 0 && Cb.uphill <= 1.5, 'CONFIG.camera.boom: uphill 0 to 1.5; inRate, outRate, heightRate (1/s), hardMargin, hardFloor and lift (m) and liftGain positive, hardMargin no more than wallMargin; ahead (s) and aheadSlack 0 or more.'); }
   need(CONFIG.camera.shake && num(CONFIG.camera.shake.scale) && CONFIG.camera.shake.scale >= 0 && CONFIG.camera.shake.scale <= 1 && num(CONFIG.camera.shake.hz) && CONFIG.camera.shake.hz > 0 && CONFIG.camera.shake.hz <= 12, 'CONFIG.camera.shake: scale 0 to 1, hz above 0 to 12.');
   { const Fo = CONFIG.camera.follow, Wy = Fo && Fo.way;   // (pass 361) the free camera's follow and its turn to the way on
     need(Fo && ['heading', 'rate', 'full', 'respond', 'accel', 'back', 'minSpeed', 'start'].every(k => num(Fo[k]) && Fo[k] > 0) && num(Fo.dead) && Fo.dead >= 0 && Fo.dead < Fo.full && Fo.back < Math.PI
       && Wy && ['hold', 'rate', 'full', 'respond', 'accel', 'steer', 'along', 'release', 'away'].every(k => num(Wy[k]) && Wy[k] > 0) && num(CONFIG.camera.leadRate) && CONFIG.camera.leadRate > 0,
       'CONFIG.camera.follow: heading, rate, full, respond, accel, back (under pi), minSpeed and start above 0, dead from 0 to under full; way: hold, rate, full, respond, accel, steer, along, release, away above 0; CONFIG.camera.leadRate above 0.'); }
+  { const Sg = CONFIG.camera.follow.sight, Wl = CONFIG.camera.follow.wall;   // (pass 392) a sight's hold; a free turn giving way to a wall
+    need(Sg && ['rate', 'full', 'respond', 'accel', 'along', 'release', 'away', 'still', 'min', 'steer', 'hold'].every(k => num(Sg[k]) && Sg[k] > 0) && num(Sg.near) && Sg.near >= 0 && num(Sg.rearm) && Sg.rearm >= 1
+      && Wl && num(Wl.probe) && Wl.probe > 0 && num(Wl.low) && num(Wl.high) && Wl.low >= 0 && Wl.low < Wl.high && Wl.high <= 1,
+      'CONFIG.camera.follow.sight: rate, full, respond, accel, along, release, away, still, min, steer, hold above 0, near 0 or more, rearm 1 or more; wall: probe above 0, 0 <= low < high <= 1.'); }
+  need(num(CONFIG.storyRun.goalLock) && CONFIG.storyRun.goalLock > 0, 'CONFIG.storyRun.goalLock (m) must be positive.');
   need(num(CONFIG.camera.leanRate) && CONFIG.camera.leanRate > 0, 'CONFIG.camera.leanRate must be positive.');
   { const Ck = CONFIG.camera.keys; need(Ck && ['turn', 'ease', 'recenter', 'hold'].every(k => num(Ck[k]) && Ck[k] > 0), 'CONFIG.camera.keys: turn, ease, recenter, hold positive.'); }
   { const Cc = CONFIG.camera.clear; need(Cc && [Cc.minHeight, Cc.margin, Cc.probe, Cc.rate, Cc.hold, Cc.ease].every(v => num(v) && v > 0) && Cc.wall > 0 && Cc.wall <= 1 && Cc.flip >= 0 && Cc.flip < 1, 'CONFIG.camera.clear: minHeight, margin (m), probe (rad), rate (rad/s) and hold (s) positive; wall above 0 to 1; flip 0 to under 1.'); }
@@ -1206,6 +1211,9 @@ function validateData({ visual = true } = {}) {
     // stands to walk into its fight (tools; left out: 12 m from its first foe toward the way out of the fight before).
     if ('walk' in L) { const T = L.layout === 'rooms' ? terrainFor(L) : { floorY: () => NaN }; need(Array.isArray(L.walk) && L.walk.length >= 2 && L.walk.every(q => Array.isArray(q) && (q.length === 2 || q.length === 3) && q.every(num) && Number.isFinite(T.floorY(q[0], q[1], (q[2] ?? 40) + 1))),
       `${where}: walk (a rooms level's) is two or more points [x, z] or [x, z, y], each on a floor.`); }
+    // (pass 392, Game.nearSight) `sights`: what the camera turns to as the player walks up to it (the boat, a gangway, a helm)
+    if ('sights' in L) need(Array.isArray(L.sights) && L.sights.every(q => q && num(q.x) && num(q.z) && num(q.r) && q.r > 0 && Object.keys(q).every(k => ['x', 'z', 'r', 'id'].includes(k))),
+      `${where}: sights is a list of { x, z, r } (r m above 0; an id may name it).`);
     for (const g of L.gated || []) if ('approach' in g) { const T = terrainFor(L); need(Array.isArray(g.approach) && g.approach.length === 3 && g.approach.every(num) && Number.isFinite(T.floorY(g.approach[0], g.approach[1])),
       `${where} zone "${g.id}": approach is [x, z, facing] on a floor.`); }
     // a zone's `ground` (pass 364, tools/glitch-sweep.cjs --zone): the room its fight is on, where the player walks in from,

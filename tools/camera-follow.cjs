@@ -61,7 +61,7 @@ const SPOT = { corvel: { x: 58, z: 22, yaw: Math.PI / 2 }, 'gull-rock': { x: 4, 
       input.isHeld = a => k.includes(a) || (!['right', 'left', 'up', 'down'].includes(a) && F.held(a));
       if (storyResult.open) storyResult.close(); if (storyCutscene.active) storyCutscene.stop();   // every fight won: the result closed, the run goes on
       Game.update(CONFIG.step); Game.render(1, CONFIG.step); camera.updateMatrixWorld(); camera.getWorldDirection(fwd);
-      rows.push({ ph: name, i, view: Math.atan2(fwd.x, fwd.z), face: p.yaw, run: Math.hypot(p.vx, p.vz) > 0.5 ? Math.atan2(p.vx, p.vz) : null, pos: camera.position.toArray(), p: [p.x, p.z], k: k.join('+'), w: c.wayOn ? 'way' : '', mh: +Game.mouseHold.toFixed(2), kv: c.keyV || 0, rc: !!c.recenter });
+      rows.push({ ph: name, i, view: Math.atan2(fwd.x, fwd.z), face: p.yaw, run: Math.hypot(p.vx, p.vz) > 0.5 ? Math.atan2(p.vx, p.vz) : null, pos: camera.position.toArray(), p: [p.x, p.z], k: k.join('+'), w: c.wayOn ? 'way' : '', mh: +Game.mouseHold.toFixed(2), kv: c.keyV || 0, rc: !!c.recenter, cl: +(c.clearV || 0).toFixed(4), fv: +(c.followV || 0).toFixed(4), bm: +(c.boom ?? 1).toFixed(3) });
     }
     input.isHeld = F.held;
     return rows;
@@ -85,6 +85,7 @@ const SPOT = { corvel: { x: 58, z: 22, yaw: Math.PI / 2 }, 'gull-rock': { x: 4, 
     } else rows = await run(P.name, P.keys, P.n, 0);
     all[P.name] = rows;
   }
+  if (process.env.CF_DUMP) fs.writeFileSync(process.env.CF_DUMP, JSON.stringify(all));   // (pass 392) every step of every phase, for a trace
   if (clip && LEVEL === 'corvel') {   // the after-fight moment on film: the market won with the camera looking back, 2.5 s still, then W alone
     const d = fs.mkdtempSync(path.join(root, '.scratch', 'followclip-')); let n = 0;
     await page.evaluate(() => { const z = Game.zones.find(q => q.id === 'cv-market'), m = z.members[0], s = m.spawn || m, w = z.way, p = Game.player, c = Game.cam;

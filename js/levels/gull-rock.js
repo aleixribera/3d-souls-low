@@ -65,6 +65,8 @@ const GULL_ROCK = (() => {
                 timber: [0x4a2a18, 0x5a3420], patterns: ['ends', 'rail'], oriels: 0, dormers: 0.2 },
     start: { x: START[0], z: START[1], yaw: face(START[0], START[1], DUMMIES[0]) },
     walk: [[2.5, 0.5, 0], [6, -2, 0], [13, -2, 0], [6, 5, 0], [14, 0, 0], [22, -2.8, 0]],   // the tools' way (pass 366): round the yard, then the jetty
+    // (pass 392, Game.nearSight) walking up to them, the camera turns to her gangway, then her wheel, and holds softly
+    sights: [{ id: 'gangway', ...(([x, z]) => ({ x, z }))(JF(156.5, 1.4)), r: 7 }, { id: 'helm', x: helmAt[0], z: helmAt[1], r: 6 }],
     rooms: [
       { id: 'yard', outline: YARD, open: true, ...SAND, railHeight: 0.6, ...sides([0.9], [2.6], [2.4], R, [1.1], R, [0.9], [1.0]) },
       { id: 'jetty', rect: JFr([144, 168, -2, 2]), turn: JA, open: true, unseen: true, ...PLANK, railHeight: 0.6, edges: { n: 'rail', s: 'rail', e: 'rail', w: 'rail' } },

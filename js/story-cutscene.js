@@ -148,6 +148,10 @@ const storyCutscene = (() => {
       const yaw = then.yaw ?? (then.goal ? Math.atan2(then.goal[0] - P.x, then.goal[2] - P.z) : P.yaw);
       P.yaw = P.pyaw = yaw; P.vx = P.vz = 0;
     }
+    // (pass 392) a goal away from the foe locked on lets the lock go: Gull Rock's boat scene ended still locked on a
+    // straw dummy, so the lock framed the dummy and dropped the hold on the boat (fresh-play: the camera faced the yard)
+    const L = Game.lock;
+    if (P && L && then && then.goal && Math.hypot(L.x - then.goal[0], L.z - then.goal[2]) > S().goalLock) Game.setLock(null);
     if (P) { Game.cam.yaw = P.yaw; Game.updateCamera(0, true); }
     if (P && then && then.goal) Game.faceWay({ x: then.goal[0], z: then.goal[2] });   // (pass 361) the camera holds softly on the goal until he goes
   }

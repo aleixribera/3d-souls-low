@@ -38,8 +38,14 @@ const CONFIG = {
     // `along` rad of it for `release` s, or elsewhere for `away` s, or after `hold` s). Each
     // pair's gain (rate / full) stays near `respond` / 4, critical damping, so a turn lands without overshoot (pass 361:
     // the way turn at 5.2 against 5 overshot by 21 degrees).
-    follow: { heading: 0.45, rate: 1.5, full: 0.8, dead: 0.06, respond: 6, accel: 3.5, back: 2.6, minSpeed: 0.6, start: 0.5,
-              way: { hold: 30, rate: 2.6, full: 1, respond: 10, accel: 6, steer: 0.15, along: 0.6, release: 0.5, away: 1.5 } },
+    follow: { heading: 0.45, rate: 1.5, full: 0.8, dead: 0.1, respond: 6, accel: 3.5, back: 2.6, minSpeed: 1.5, start: 0.5,
+              way: { hold: 30, rate: 2.6, full: 1, respond: 10, accel: 6, steer: 0.15, along: 0.6, release: 0.5, away: 1.5 },
+              // (pass 392, Game.nearSight) a level's sight: stopped `still` s within its `r` (and `near` m or more off it), the view
+              // `min` rad or more off it, the camera turns to it at up to `rate` rad/s and holds `hold` s at most; `release` s
+              // walking toward it (within `along`) or `away` s elsewhere lets go; again once he is `rearm` x r off
+              sight: { rate: 1.1, full: 1, respond: 6, accel: 3, along: 0.5, release: 0.8, away: 0.8, still: 0.4, near: 2, min: 0.25, steer: 0.15, hold: 8, rearm: 1.3 },
+              // (pass 392, Game.wallYield) a free turn slows where the boom `probe` rad on fits under `high`, stops by `low`
+              wall: { probe: 0.4, low: 0.4, high: 0.8 } },
     // (pass 325) the camera keys (js/game-view.js keyLook): U/O turn at up to `turn` rad/s, eased at `ease` (1/s); I swings
     // it behind the player on a spring of `recenter` (1/s); either holds the auto swing off `hold` s.
     keys: { turn: 1.9, ease: 9, recenter: 7, hold: 1.2 },
@@ -66,7 +72,8 @@ const CONFIG = {
     // Where the boom raised `lift` m fits `liftGain` further (clutter behind the player), it rises over it.
     boom: { inRate: 14, outRate: 3.5,   // (pass 325) now spring rates (1/s), critically damped
             ahead: 0.35, aheadSlack: 0.15, hardMargin: 0.2, hardFloor: 0.25, heightRate: 6, lift: 1.6, liftGain: 0.25,
-            pivotRate: 14 },   // how fast (1/s) the trailing pivot closes on the player while something stands between them
+            pivotRate: 14,   // how fast (1/s) the trailing pivot closes on the player while something stands between them
+            uphill: 0.7 },   // (pass 392) the share of a stair's rise from him to the camera that it climbs over him
     // (pass 227, js/game-view.js clearView) the camera swings off a body (at least `minHeight` m tall, `margin` m past its
     // body) standing between it and the player, and off a wall that cuts its boom below `wall` of its length (testing
     // 1-3 `probe` rad to each side): unlocked at up to `rate` rad/s (not while the player turns it); locked, the lock rests
@@ -325,7 +332,7 @@ const CONFIG = {
   // takes more than `blowCap` of a full player bar ("a forward thrust ... does more than half my health"). The result shows `resultDelay` s after the last zone falls; its rank scores time and damage
   // against the level's par (1 at or under par, 0 at `parSpan` times it), averaged, then the first of `ranks` reached.
   storyRun: { saveKey: 'combatArena.storyRun', seenKey: 'combatArena.storyRun.seen', saveVersion: 2, first: 'gull-rock',
-              flasks: 4, foes: { damage: 1.3, pace: 1.25, rest: 1.4, health: 1.25, minHp: 150, minPoise: 80 }, blowCap: 1 / 3, resultDelay: 1.6, glide: 1.1, parSpan: 2,   // glide: a cutscene's camera back to play (pass 283)
+              flasks: 4, foes: { damage: 1.3, pace: 1.25, rest: 1.4, health: 1.25, minHp: 150, minPoise: 80 }, blowCap: 1 / 3, resultDelay: 1.6, glide: 1.1, parSpan: 2, goalLock: 3,   // glide: a cutscene's camera back to play (pass 283); goalLock (pass 392): m a scene's goal may lie from the foe locked on and keep the lock
               ranks: [['S', 0.9], ['A', 0.72], ['B', 0.52], ['C', 0.3]], fallback: 'D' },
   // (pass 389) A level's chase (js/story-chase.js, its `story.chase`): its hunter shows and holds `show` s (the tell), lowers
   // its head `windup` s before each charge, charges at the chase's `burst` m/s `overshoot` m past where you stood (at most
