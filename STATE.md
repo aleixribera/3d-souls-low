@@ -26,7 +26,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - S4 left: notes 11-13, 15; judges; popup. UI style met (323).
 - S4b: Antlered Hunger (288; 375 met to the sheet; 379 four legs, moves cut), Bertil (289, 358), King's Blade (291, BACKLOG). 9 to go.
 - Judge won: Agathe, Ringer, Tree, Gemini, Ostrey, Hollis, Oswin, Castellans, Bertil
-- 411 (Speed P1, 1 of 2): Normal only; Ultra costs `docs/speed.md`; `npm run test:speed` met save Corvel, Gull Rock card.
+- 418 (Speed P1, 2 of 2): Corvel 31 frames over 25 ms (was 68), Gull Rock 100 ms frame (was 167); both miss (`docs/speed.md`).
 - Rush waits on S4, then R5a; bug fixes only.
 
 ## Works
