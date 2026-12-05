@@ -100,8 +100,8 @@ Node only (no browser):
 ## 3. Foes
 
 - **Wildly different, each type with a combat of its own** that the player reads and answers, never the boss recipe
-  of more health and attacks. Few types, each tough, each taking its moves from the boss, with kits varied enough that
-  none repeats one attack. Why: VISION (2026-12-05, "really go wild"). Check: each mechanic in the island's
+  of more health and attacks. Under freeflow (`docs/combat-freeflow.md`): a few special types, tough, and a weaker
+  crowd type of the island's own; how many kinds is the island's call (VISION). Why: VISION (2026-12-05, "really go wild"). Check: each mechanic in the island's
   `tests/foe-mechanics.cjs` part, its movement in the foe behaviour data (how it moves, closes in, flanks, leaps,
   hides, swarms; PLAN S5) rather than in engine code, and its stills from `tools/foe-kit-frames.cjs` at the game camera, the tell, the
   answer and the outcome as separate rows (Cut 331: one strip read both ways).
@@ -127,10 +127,11 @@ Node only (no browser):
 - **Foes hold their ground** with attacks, blocks and parries, never by stepping just out of reach (note 12). Check:
   a scripted fight per type: no back-off out of reach more than once per 10 s (a ranged foe keeping its distance and
   a dash on its tell excepted).
-- **Timings** (`docs/combat-rework.md`): quick wind-up 0.45-0.6 s, heavy 0.9-1.3 s, cooldown 1.2-2.0 s. Nothing hurts
+- **Timings** (`docs/combat-rework.md`, starting points to tune by play): quick wind-up 0.45-0.6 s, heavy 0.9-1.3 s,
+  cooldown 1.2-2.0 s. Nothing hurts
   unseen. Each mark over a foe is explained where it first shows, or cut (note 6).
-- **Fight sizes:** 1 or 2 at about equal chance, at most one or two fights of 3. Each foe stands where the place
-  explains it and hides no other in a scene shot (note 7). Check: `fresh-play`'s fight sizes; a frame per shot.
+- **Fight sizes:** the island's call under freeflow: crowds around a few specials, sized by the place and the fight
+  (the old "1 or 2 at once" rule is gone, 2026-12-05). Each foe stands where the place explains it and hides no other in a scene shot (note 7). Check: `fresh-play`'s fight sizes; a frame per shot.
 - **The weapon check** on every new foe: grip, angle through the swing, the hit where the weapon is. Check:
   `node tools/weapon-probe.cjs <id>` and `tools/weapon-sheet.cjs`; `tools/door-probe.cjs <id>` for reach into the player.
 - **The model:** Blender from the closest finished figure; built with
@@ -150,19 +151,21 @@ Node only (no browser):
   Check: the plan shows its size beside the other islands'.
 - **The boss reads big:** drawn at least 1.8x the player at the game camera, hitboxes and reach scaled with him.
 - **Story tunes with multipliers, never the boss's stats** (Rush shares them). Check: `tools/rush-curve.cjs bosses`
-  unchanged after any boss change (pass 353's size moved Rush 47/48 -> 44/48); `story-curve` tries 2-4 early, 3-6 late.
+  unchanged after any boss change (pass 353's size moved Rush 47/48 -> 44/48); `story-curve` tries about 2-4 early, 3-6 late (a guide, tuned by play).
 - **The camera fits the arena:** `camera-walk --fight=<zone>` keeps boss and player on screen; `glitch-sweep fights`
   clean; rails and props carry camera boxes at their drawn height (pass 343's rope rail).
 
 ## 6. Checkpoints
 
-- **Two, automatic:** one mid-level, one right before the boss, each filling health and the 4 heals; foes before it
-  stay dead, foes after it return. Why: VISION. Check: `tests/story-checkpoints.cjs`; `fresh-play`'s `respawn`. If a
+- **Lanterns** (VISION, `docs/combat-freeflow.md`): always one right before the boss, the rest where a death would
+  cost too much walking (usually one mid-level, more on a big island); lit with F, the only full refill (no heals);
+  foes before it stay dead, foes after it return. Why: VISION. Check: `tests/story-checkpoints.cjs`; `fresh-play`'s `respawn`. If a
   death costs over 2 minutes of walking (pass 338 found 151 s), shorten the stretch first.
 
 ## 7. Camera shots and glides
 
-- **The camera turns itself** (no camera keys, never the mouse): behind where the player runs, straight when he runs
+- **The camera turns itself** on the keyboard alone (the mouse or a right stick may turn it, then it eases back;
+  `docs/combat-freeflow.md` Inputs): behind where the player runs, straight when he runs
   sideways, facing the way on within 2 s of a cleared fight, no shake. The kit does this; an island adds nothing that
   needs a key. Check: `camera-walk --level=<id>`: hidden, cut, jump and stair counts at or under Corvel's.
 - **Every shot glides out from the player and back to him, no cut,** short and skippable, ending facing the goal.
@@ -176,7 +179,7 @@ starts `Track: Music`. Check: `node tests/music-islands.cjs` fails until it does
 
 ## 9. Fresh-play and the judges
 
-**PLAN S4's check, per island:** `fresh-play` start to finish, keyboard and touch, console clean; the weapon check on
+**PLAN S4's check, per island:** `fresh-play` start to finish, keyboard, mouse, pad and touch, console clean; the weapon check on
 every foe and the boss; nothing blown to white (`brightness-check`); no flicker, z-fighting or camera cut
 (`glitch-sweep zfight`, `camera-walk`); player contrast 25+ (`player-contrast-check`); flashes under 3 Hz
 (`flash-meter`); `story-curve` in band; 60 fps on Normal on the laptop (`remote-test node tools/isle-fps.cjs`). No popup.

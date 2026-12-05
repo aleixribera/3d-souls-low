@@ -7,7 +7,13 @@ only with Aleix's OK.
 
 - Aleix's words are the truth: this file, his feedback in `.claude/feedback.md`, and his answers recorded in
   `PLAN.md`. Everything else agents wrote (`AGENTS.md`, the story file, docs, notes, earlier passes' code) is a draft,
-  not a rule.
+  not a rule. When his words disagree, the newest wins; this file is kept current, so an older feedback entry it has
+  replaced no longer binds (on 2026-12-05 he asked for every assumption to be vetted, keeping only the essential).
+- **Hard rule: no fixed limits.** Counts, sizes and recipes (foes per fight or per island, checkpoints, foe kinds,
+  tries, timings, reused attacks) are guides, never caps or quotas: the loop sizes each to what the island, fight or
+  boss needs and says why in a `Call:` line. Only the goals bind. Why: in the 2026-12-05 vetting Aleix turned every
+  fixed limit into freedom (foe growth a trend, lanterns as many as needed, no re-skin rule), then: "Do you notice a
+  trend in those answers? Make it a hard rule." A pass that meets a number in a doc treats it as a starting point.
 - Agents may change key parts of the game from the ground up (enemies, bosses, levels, systems) as long as the result
   follows this vision.
 - An agent has full authority over whatever it works on: enemy and boss balance, numbers, timing windows, attack
@@ -40,8 +46,8 @@ side by side, and each should feel like the main event.
   2026-12-05: "Remove the shield from the player, refine its animations"). Every boss gets a new look made for this world (a
   new model, big almost always, only a few human-size: "bosses should be big almost always ... big bosses are cool"), and its island is built around that look. Each boss's attacks show its island, and each island's foes fight in a
   way of their own (Aleix, 2026-12-03: "give each boss attacks that represent the island and unique enemies with
-  unique combat ... new attacks, but try to just re-skin old attacks if possible"): an old attack re-skinned where it
-  can be, a new one where it can't. The absurdity and excitement of One Piece, never its look.
+  unique combat"): each boss gets the moveset its idea needs; reusing an old attack is allowed, never the goal
+  (Aleix, 2026-12-05, dropping the re-skin rule). The absurdity and excitement of One Piece, never its look.
 - **Story** (Aleix, 2026-12-03). The Story built before is a past failed project: nothing in it carries over by
   default. Each boss gets the level it deserves, the island it rules, Gemini included: one level per boss, after a quick
   level 0, a tutorial island that can be skipped in-game straight to the first real level. Level 0 teaches what
@@ -54,8 +60,9 @@ side by side, and each should feel like the main event.
   it build the pancake island"), with a `Call:` line. Nothing old steers a new island: old levels, old foes, old
   references and drafts that are not the new world are removed, not left to copy ("clean everything that can
   influence future islands, all references, old levels, old enemies, etc").
-  Islands grow: each has more foes in all than the one before (Aleix, 2026-12-05: "each island gets bigger than the
-  last in terms of total enemies"). The number of foe kinds has no link to that count: it falls out of each island's
+  Islands tend to grow: later islands usually have more foes in all (Aleix, 2026-12-05: "each island gets bigger than
+  the last in terms of total enemies"), a trend, not a rule: an island whose idea wants fewer may have fewer, with a
+  `Call:` line (Aleix, 2026-12-05 vetting). The number of foe kinds has no link to that count: it falls out of each island's
   design, is the loop's pick and changes while the island is built ("Clear distinction: More enemies, correct. NOT
   MORE ENEMY TYPES ... the 12th island might have 7873425 enemies, and only 2 enemy types, and the first island
   might have 3 enemies with 3 enemy types, that's fine"). Combat and bosses come first; the story is secondary and never forced, told the way an action anime tells it.
@@ -113,16 +120,17 @@ side by side, and each should feel like the main event.
     boss, and since it has a lot of health and I only have 2 heals, it is too much. I suggest turning the heals all the
     way up, and reducing the mid checkpoints to 1 or 2 max, and make all enemies way harder overall, don't touch the boss"). The climb from the first foe to the boss is smooth
     (Aleix, 2026-12-04, after Corvel: "From one-shnotting 2 small minions, to a boss with infinite hp, burning
-    ground, a one-shot hit when you heal, super frequent attacks, this cannot be"): each foe tough and
-    never spammed down (since 2026-12-05 the tough ones are the specials, among a weaker crowd: freeflow) ("don't nerf the player, give the normal enemies a way higher minimum hp number"), the first
+    ground, a one-shot hit when you heal, super frequent attacks, this cannot be"): the special foes are tough and
+    never spammed down, among a weaker crowd (freeflow, 2026-12-05); "don't nerf the player". The first
     level a bit easier, its boss landing 4-5 hits before the player is one hit from death ("Actually the first boss should do less damage, not 2-3 hits, more like 4-5"). Story tunes a boss with
     its own multipliers, never the boss's stats, which Boss Rush shares ("Don't change the boss stats, they affect
     the boss rush, instead, use the 0,x damage multipliers"). Nothing hurts the player unseen (on the fire: "right
     now I only noticed because I looked at my health bar").
   - Checkpoints are lanterns the player sees and lights, and nothing heals by magic (Aleix, 2026-12-05: "health
-    magically restores to full and heals aswell. Let's make it no magic"). One always right before the boss, one in
-    the middle ("On checkpoint before the boss always, and only another one in the middle of the level"), each on the
-    path, seen from afar, hard to skip; the first one gets a short scene and an in-game lesson. A lantern is the only
+    magically restores to full and heals aswell. Let's make it no magic"). One always right before the boss ("On
+    checkpoint before the boss always"); the rest where a death would cost too much walking, usually one mid-level,
+    more on a big island (Aleix, 2026-12-05 vetting: as many as needed). Each on the path, seen from afar, hard to
+    skip; the first one gets a short scene and an in-game lesson. A lantern is the only
     full refill. No manual heals: health comes back by fighting ("a heal-by-fighting system would be good, not just
     waiting, breaking the flow"): rally (lost health won back by hitting back), takedowns, a boss's stun opening.
     Design: `docs/combat-freeflow.md`.
@@ -230,10 +238,12 @@ side by side, and each should feel like the main event.
   correctly"): held with the right grip, swung by the arm, at the right angle through every attack, striking where
   they are seen.
 - **The story is secondary, never forced** (Aleix, 2026-12-03). Short, epic, dynamic cutscenes are allowed: a
-  villain's entrance, an ambush, a taunt; each skippable after its first viewing. The showcase stays: a 30-second
-  cinematic of the game at its best that a new player watches first (Aleix, 2026-11-14).
-- **Learn from the best.** Take what works and what is acclaimed in popular, praised games (Dark Souls 1-3,
-  Bloodborne, Sekiro, Lies of P, Elden Ring and others): attack patterns, combos, boss and level design, UI. Build our
+  villain's entrance, an ambush, a taunt; each skippable after its first viewing. No opening showcase: the game
+  starts straight at the menu (Aleix, 2026-12-04: "the starting showcase animation can be removed, straight menu,
+  super fast load").
+- **Learn from the best.** Take what works and what is acclaimed in popular, praised games (the Batman Arkham
+  games and Shadow of War for combat and camera; Dark Souls 1-3, Bloodborne, Sekiro, Lies of P, Elden Ring for
+  bosses; and others): attack patterns, combos, boss and level design, UI. Build our
   own version of the core idea. Ideas and mechanics only (the Souls gameplay), never their names, characters, looks
   or story.
 - **The UI** fits the game's tone, is easy to use and looks great. Plain English in menus, the HUD and end screens.
@@ -250,8 +260,7 @@ side by side, and each should feel like the main event.
 
 ## Rules
 
-- Every character is a real Blender model, with no stock-AI UI (Aleix's `~/.claude/CLAUDE.md`). Textures, concept art and animation may use free tools; the agent is responsible for the final result. No ChatGPT
-  (Aleix, 2026-11-20).
+- Every character is a real Blender model, with no stock-AI UI (Aleix's `~/.claude/CLAUDE.md`). Textures, concept art and animation may use free tools; the agent is responsible for the final result.
 - A new model or boss is seen working in a preview, standing and through every attack, and judged on whether it will
   work in the game.
 - Everything is original. The Elden Ring bosses and the Lands Between leave the game (Aleix, 2026-11-13).

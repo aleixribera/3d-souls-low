@@ -74,9 +74,7 @@ encounters, and the island itself ... Don't let it stop working."): after S4's p
 its encounters, transitions, then menus (speed on P1), worst first by a fresh reader, each fix with its check.
 
 **S4b. The other 13 bosses' new models** (9 to go; each before its island), past the old simple sheet (Aleix, 2026-12-05: "the bosses underwent a rework"), in Blender, through every
-attack, the weapon check, big; its attacks show its island, each old
-attack re-skinned (look, name, effects; timings and hitboxes kept) where it can be ("try to just re-skin old attacks
-if possible"); bot numbers refit; Rush takes each.
+attack, the weapon check, big; its attacks show its island, a moveset of its own (no re-skin rule, 2026-12-05); bot numbers refit; Rush takes each.
 
 **S5. The other 13 islands** (now). Its first pass writes `docs/story/island-recipe.md`: the
 steps, tools, judge prompts and fails that built Corvel, so no island relearns them: how to build, never what
