@@ -96,7 +96,7 @@ function install(NEAR) {
   page.on('pageerror', e => errors.push(e.message.slice(0, 200)));
   await page.addInitScript(() => {
     localStorage.clear();
-    localStorage.setItem('combat-arena-3d.settings', JSON.stringify({ graphics: 'normal', volume: 0, lessons: false, fpsCounter: false }));
+    localStorage.setItem('combat-arena-3d.settings', JSON.stringify({ v: 3, graphics: 'normal', volume: 0, lessons: false, fpsCounter: false }));
     localStorage.setItem('combatArena.showcase', JSON.stringify({ seen: '9.9.9', at: Date.now() }));
     localStorage.setItem('combatArena.sparring', JSON.stringify({ seen: true, done: true }));
   });

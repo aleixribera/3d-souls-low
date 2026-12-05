@@ -138,9 +138,10 @@
   // Arena and the HUD.
   test('Showcase: its own light, and the Arena and the HUD given back', () => {
     sim.begin();
-    const bloom = visuals.passes.bloom, was = bloom.strength;
+    const bloom = visuals.passes.bloom, was = bloom.strength, fps = document.getElementById('fpsCounter');
     expect.ok(showcase.play({ manual: true, toMenu: false }), 'it starts');
     try {
+      expect.ok(fps && getComputedStyle(fps).visibility === 'hidden', 'no FPS counter in the show, though it shows by default (pass 414)');
       expect.ok(bloom.strength < was && impactFrame.hit(Game.player.x, Game.player.z) === false, 'a softer bloom and no white impact frame while it plays');
       for (let n = 0; n < 60 * 9; n++) showcase.frame(STEP, { render: false });
       expect.ok(Game.level !== ARENA, 'on a ground of its own');

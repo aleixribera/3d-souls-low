@@ -3676,8 +3676,14 @@
       expect.ok(fight(), '"Show lessons again" brings it back');
       const row = Game.optionsItems().find(it => it.name === 'FPS counter');
       expect.ok(row && row.cat === 'graphics' && row.kind === 'toggle', 'Options, Graphics: FPS counter');
-      expect.ok(readSettings({}).fpsCounter === false, 'off by default');
-      expect.ok(readSettings({ fps: false, fpsCounter: true }).fpsCounter === true, 'a saved On stays on');
+      expect.ok(readSettings(null).fpsCounter === true && readSettings({}).fpsCounter === true, 'on by default, a fresh save too (pass 414)');
+      expect.ok(readSettings({ v: 2, fpsCounter: false }).fpsCounter === true, 'an old save holding the old default Off turns on once');
+      expect.ok(readSettings({ v: 3, fpsCounter: false }).fpsCounter === false, 'an Off chosen after the switch-on stays off');
+      expect.ok(readSettings({ v: 3, fpsCounter: true }).fpsCounter === true, 'a saved On stays on');
+      expect.ok(readSettings({ v: 3, volume: 8 }).volume === 8 && readSettings({ v: 1, volume: 8 }).volume === 5, 'the volume migration still runs once');
+      { const keep = settings.fpsCounter; settings.fpsCounter = false; saveSettings();   // hide it in Options: the save keeps it hidden
+        try { expect.ok(readSettings(JSON.parse(localStorage.getItem(SETTINGS_KEY))).fpsCounter === false, 'hidden after the migration sticks across a reload'); }
+        finally { settings.fpsCounter = keep; saveSettings(); } }
       settings.fpsCounter = true; applySettings();
       expect.ok(!document.getElementById('fpsCounter').hidden, 'On shows it');
       settings.fpsCounter = false; expect.ok(fpsCounterShown() === DEV, 'Off: shown only in #dev');

@@ -29,7 +29,7 @@ const FIGHTS = [['rim', 'mhCrew'], ['hat-hill', 'mhCapman'], ['caps-a', 'mhBarre
   let code = 0;
   try {
     await page.addInitScript(() => {
-      localStorage.setItem('combat-arena-3d.settings', JSON.stringify({ graphics: 'normal', volume: 0, lessons: false, fpsCounter: false }));
+      localStorage.setItem('combat-arena-3d.settings', JSON.stringify({ v: 3, graphics: 'normal', volume: 0, lessons: false, fpsCounter: false }));
       localStorage.setItem('combatArena.sparring', JSON.stringify({ done: true }));
       localStorage.setItem('combatArena.showcase', JSON.stringify({ seen: '9.9.9', at: Date.now() }));
       localStorage.removeItem('combatArena.storyRun');
