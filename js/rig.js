@@ -21,7 +21,7 @@ const quarterTurn = t => t > Math.PI / 2 ? t - Math.PI : t < -Math.PI / 2 ? t + 
 const Y_AXIS = new THREE.Vector3(0, 1, 0);
 class Rig {
   constructor({ scale, bulk, drawScale = 1, color, weapon, weaponColor, offhand, visual, model, variant }) {
-    this.fit = 1; this.alphaK = 1;
+    this.fit = 1; this.alphaK = 1; this.hipY = HIP; this.legSeg = LEG_SEG;   // (pass 328) a model's `stature` moves its hips and lengthens its legs
     if (model) buildModelRig(this, model, variant);   // a character with a model definition (js/data/models.js)
     else {
     const W = lookup(WEAPONS, weapon, 'weapon', 'sword');
@@ -78,7 +78,7 @@ class Rig {
   }
   reset() {
     this.tip.rotation.set(0, 0, 0);
-    this.spin.rotation.set(0, 0, 0); this.spin.scale.setScalar(1); this.spin.position.set(0, HIP, 0);
+    this.spin.rotation.set(0, 0, 0); this.spin.scale.setScalar(1); this.spin.position.set(0, this.hipY, 0);
     this.head.rotation.set(0, 0, 0);
     if (this.neck) this.neck.rotation.set(0, 0, 0);   // the animator adds to it each frame (breath, nod): without this it winds up
     this.legL.rotation.set(0, 0, 0); this.legR.rotation.set(0, 0, 0);
@@ -104,7 +104,8 @@ class Rig {
   // Repeated calls stack as one deeper crouch, not as two bends on top of each other.
   crouch(drop) {
     if (drop <= 0) return;
-    const bend = d => Math.acos(clamp(1 - d / (2 * LEG_SEG), -1, 1));
+    drop *= this.legSeg / LEG_SEG;   // (pass 328) a pose's crouch is in the shared skeleton's metres: a longer leg drops as far in proportion
+    const L = this.legSeg, bend = d => Math.acos(clamp(1 - d / (2 * L), -1, 1));
     const a = bend(this.crouchDrop + drop) - bend(this.crouchDrop);
     this.crouchDrop += drop;
     this.spin.position.y -= drop;
@@ -115,7 +116,7 @@ class Rig {
   lean(a) { this.spin.rotation.x += a; this.legL.rotation.x -= a; this.legR.rotation.x -= a; }
   // One knee down: left foot planted ahead, right knee on the floor. k: 0..1.
   kneel(k) {
-    this.spin.position.y = HIP - 0.45 * k;
+    this.spin.position.y = this.hipY - this.legSeg * k;
     this.legL.rotation.x = -1.45 * k; this.kneeL.rotation.x = 1.45 * k;
     this.legR.rotation.x = 0.05 * k; this.kneeR.rotation.x = 1.5 * k;
   }

@@ -21,6 +21,7 @@
 // stole burns in a big caged lantern hanging plumb from his left (anim.hang); its fire (`burn`) shown once he burns.
 MODEL_DEFS.oldOstrey = {
   extends: 'ironKnight', faction: 'ironbound', budget: 'boss', fit: 1.0, limbSides: 8, rim: 0.45,
+  stature: { legs: 1.4, arms: 1.15, shoulders: 1.3, waist: 0.8, head: 0.88, hem: 0.3, thighs: 1.35, neck: 0.05 },   // (pass 328) towering: long legs on the shared skeleton (judges 317, 320: "short squat legs")
   proportions: { shoulderX: 0.38, torsoW: 0.3, torsoD: 0.24, armR: 0.1, legR: 0.12, headR: 0.14, handR: 0.08, footLen: 0.34 },
   // hunched: his chest and head pushed forward and down, so the cap's brim shades his eyes from the player
   posture: { chest: [0.24, 0, 0], neck: [0.12, 0, 0], head: [-0.06, 0, 0], elbowL: [-0.45, 0, 0],
@@ -252,7 +253,7 @@ MODEL_DEFS.oldOstrey = {
   const OSTREY = {
     id: 'ostrey', model: 'oldOstrey', name: 'Old Ostrey, the Harbourmaster',
     description: 'The giant harbourmaster of Gust Strait, who charges for everything, breathing included. An iron mooring bar in one fist, and in the other a lantern with a stolen star burning in it.',
-    scale: 2.4, bulk: 1.2, radius: 0.92,   // (pass 317) 4.4 m -> 5 m: the judge's gap was "reads small at a distance"
+    scale: 2.4, bulk: 1.1, radius: 0.92,   // (pass 328: bulk 1.2 -> 1.1 with the long legs, towering not squat) (pass 317) 4.4 m -> 5 m: the judge's gap was "reads small at a distance"
     color: 0x5a564c, weapon: 'spear', idle: 'sway',
     visual: { skin: 0x8a8274, roughness: 0.8, rim: 0.9 },
     hp: 3500, poise: 240, speed: 2.5, turnRate: 3.0, trackRate: 1.6, approach: 0.5, kite: 0.15,

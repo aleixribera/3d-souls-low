@@ -34,6 +34,12 @@ const angDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 const turnToward = (cur, target, maxStep) => cur + clamp(angDiff(target, cur), -maxStep, maxStep);
 const isInFront = (b, x, z) => (x - b.x) * Math.sin(b.yaw) + (z - b.z) * Math.cos(b.yaw) > 0;
 const BODY_HEIGHT = 1.8;   // a humanoid at scale 1; collision height = BODY_HEIGHT * scale, so it always matches the model
+// (pass 328) a model's `stature` (js/bodykit.js) makes it taller by what its legs gain over the hips' 0.9 m
+const statureHeight = model => {
+  let M = model && typeof MODEL_DEFS !== 'undefined' ? MODEL_DEFS[model] : null;
+  while (M && !M.stature && M.extends) M = MODEL_DEFS[M.extends];
+  return BODY_HEIGHT + 0.9 * ((M && M.stature && M.stature.legs || 1) - 1);
+};
 const warned = new Set();
 const warnOnce = msg => { if (!warned.has(msg)) { warned.add(msg); console.warn(msg); } };
 

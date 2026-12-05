@@ -20,6 +20,7 @@
 // tell), wrapped silent too until he wakes; then the cracks in his face, his bell and his striker light (`toll`).
 MODEL_DEFS.bellWarden = {
   extends: 'ironKnight', faction: 'ironbound', budget: 'boss', fit: 1.0, limbSides: 8, rim: 0.45,
+  stature: { legs: 1.4, arms: 1.15, shoulders: 1.25, waist: 0.82, head: 0.9, hem: 0.3, thighs: 1.35, neck: 0.08 },   // (pass 328) towering: long legs on the shared skeleton (judges 317, 320: "short squat legs")
   proportions: { shoulderX: 0.37, torsoW: 0.3, torsoD: 0.24, armR: 0.1, legR: 0.12, headR: 0.12, handR: 0.08, footLen: 0.3 },
   posture: { chest: [0.3, 0, 0], neck: [0.12, 0, 0], head: [-0.26, 0, 0], elbowL: [-0.35, 0, 0], elbowR: [-0.4, 0, 0] },   // (pass 290, 320 harder) hunched under his bell, the head thrust forward and up at you
   materials: {
@@ -269,7 +270,8 @@ MODEL_DEFS.bellWarden = {
   const WARDEN = {
     id: 'bellWarden', model: 'bellWarden', name: 'Bell Warden',
     description: 'A bronze monk who keeps the tower bell, and it rings when you strike him. Land too many blows and he gives the ringing back as a toll all round him: strike two or three times, then step away. Parry his striker and his palm; roll his bow, and jump his kneeling sweep. Woken, the toll he strikes into the floor comes back.',
-    scale: 2.5, bulk: 1.3, radius: 1.05,   // (pass 320) drawn 2.5x: he towers (judge: squat at 2.2)
+    scale: 2.5, bulk: 1.15, radius: 1.05,   // (pass 328: bulk 1.3 -> 1.15 with the long legs)
+      // (pass 320) drawn 2.5x: he towers (judge: squat at 2.2)
     color: 0x3a4a40, weapon: 'bell', idle: 'sway',
     visual: { skin: 0x4a5a50, skinMetal: 0.35, metal: 0.35, roughness: 0.55, rim: 0.8 },   // blackened verdigris bronze
     hp: 2600, poise: 220, speed: 1.9, turnRate: 2.6, trackRate: 1.2, approach: 0.6, kite: 0.15,

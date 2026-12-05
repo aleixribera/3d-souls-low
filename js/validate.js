@@ -838,6 +838,8 @@ function validateData({ visual = true } = {}) {
     if (d.crowd) need(['busyMul', 'busyCooldown', 'groupCooldown'].every(k => !(k in d.crowd) || (num(d.crowd[k]) && d.crowd[k] >= 0)),
       `Enemy "${d.id}": crowd may set busyMul, busyCooldown and groupCooldown (numbers, 0 or more).`);
     if (d.model) need(d.model in MODEL_DEFS, `Enemy "${d.id}": unknown model "${d.model}".`);
+    { let M = MODEL_DEFS[d.model]; while (M && !M.stature && M.extends) M = MODEL_DEFS[M.extends];   // (pass 328) the sim's height reads stature.legs (statureHeight)
+      if (M && M.stature) need(M.stature.legs === undefined || (num(M.stature.legs) && M.stature.legs >= 0.7 && M.stature.legs <= 1.6), `Enemy "${d.id}": its model's stature.legs is a factor from 0.7 to 1.6.`); }
     if (d.offhand) need(d.offhand in OFFHANDS, `Enemy "${d.id}": unknown off-hand "${d.offhand}".`);
     if (d.idle) need(d.idle in IDLE_STYLES, `Enemy "${d.id}": unknown idle style "${d.idle}".`);
     need(num(d.hp) && num(d.scale) && num(d.radius), `Enemy "${d.id}": hp, scale and radius must be numbers.`);

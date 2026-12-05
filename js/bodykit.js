@@ -1507,12 +1507,80 @@ const KIT = (() => {
   }
   function evictStale() { for (const m of [...modelCache.values()]) if (!m.users && stale(m)) evict(m); }
   function release(m) { m.users = Math.max(0, m.users - 1); if (!m.users && stale(m)) evict(m); }
+  // (pass 328, opt-in) `stature: { legs, arms, shoulders, head }`: a towering figure on the shared skeleton. Every model is
+  // made at the one skeleton (hips at 0.9 m, knees 0.45, the parts and Blender meshes at those heights); a stature remaps
+  // its rest pose: the legs `legs` times as long (the feet keep their shape below FOOT_Y; a robe or loincloth on the hips
+  // stretches with them, as the same heights do), everything above the hips lifted by what they gained; the arms `arms`
+  // times as long from the shoulder (the hand and the weapon kept, carried to the new wrist); the chest broadened to
+  // `shoulders` at the shoulders, tapering to `waist` at the waist (the hips and their cloth as narrow); the head `head` times as big (its bone's scale, so eyes and halos
+  // follow); `hem` 0-1: how much a coat's skirts on the hips stretch with the legs (1) or ride up with the body (0); `neck` m more neck, the head raised out of the shoulders;
+  // `thighs` the thighs' girth at the hip (none from the knee down). The bones sit at the remapped joints, so every key pose, the walk and the grips drive it as before.
+  const FOOT_Y = 0.12, STATURE_HEIGHT = new Set(['spin', 'legL', 'legR', 'kneeL', 'kneeR']);
+  function statureOf(M, spec) {
+    const S = M.stature;
+    if (!S) return null;
+    const legs = S.legs ?? 1, arms = S.arms ?? 1, shoulders = S.shoulders ?? 1, head = S.head ?? 1, hem = S.hem ?? 1, waist = S.waist ?? 1, neck = S.neck ?? 0, thighs = S.thighs ?? 1;
+    const parentOf = Object.fromEntries(spec.map(b => [b.name, b.parent])), old = {};
+    for (const b of spec) old[b.name] = new V3(...b.at).add(b.parent ? old[b.parent] : new V3());
+    const hip0 = old.legL.y, hipN = hip0 * legs, lift = hipN - hip0, stretch = (hipN - FOOT_Y) / (hip0 - FOOT_Y);
+    const fy = y => y < FOOT_Y ? y : y <= hip0 ? FOOT_Y + (y - FOOT_Y) * stretch : y + lift;
+    // a bone's group: under the hips and legs (heights remapped), an arm's chain (stretched), or carried rigidly
+    const chainOf = n => { for (let b = n; b; b = parentOf[b]) { if (b === 'chest') return 'upper'; if (b === 'spin') return 'height'; } return 'height'; };
+    const shY = old.armL.y, chY = old.chest.y;
+    const legChain = n => { for (let b = n; b; b = parentOf[b]) if (/^(leg|knee)[LR]$/.test(b)) return true; return false; };
+    const wrist = s => old['elbow' + s].clone().add(old['elbow' + s].clone().sub(old['arm' + s]));   // the forearm as long as the upper arm
+    const now = {};
+    for (const b of spec) {
+      const o = old[b.name], n = b.name;
+      if (n === 'tip') now[n] = o.clone();
+      else if (n === 'armL' || n === 'armR') now[n] = new V3(o.x * shoulders, o.y + lift, o.z);
+      else if (n === 'elbowL' || n === 'elbowR') now[n] = old[n].clone().sub(old[parentOf[n]]).multiplyScalar(arms).add(now[parentOf[n]]);
+      else if (n === 'weapon') now[n] = old[n].clone().sub(old.elbowR).multiplyScalar(arms).add(now.elbowR);
+      else if (/^elbow[LR]$/.test(parentOf[n])) { const p = parentOf[n]; now[n] = o.clone().sub(old[p]).add(now[p]).add(wrist(p.slice(-1)).sub(old[p]).multiplyScalar(arms - 1)); }   // held in a fist (a lantern): carried to the new wrist
+      else if (STATURE_HEIGHT.has(n) || chainOf(n) === 'height') now[n] = new V3(o.x, fy(o.y), o.z);
+      else now[n] = o.clone().sub(old[parentOf[n]]).add(now[parentOf[n]]);   // carried with its parent
+      if (n === 'head') now[n].y += neck;   // a longer neck: the head (and all it carries) raised out of the shoulders
+    }
+    const v = new V3();
+    // a part's vertices (in the old rest pose's model space) moved to the new one; normals bent with a stretch
+    function map(bone, pos, nor) {
+      const kind = STATURE_HEIGHT.has(bone) || chainOf(bone) === 'height' ? 'height' : bone === 'chest' ? 'chest' : bone === 'neck' ? 'neck' : /^arm[LR]$/.test(bone) ? 'upperArm' : /^elbow[LR]$/.test(bone) ? 'fore' : 'rigid';
+      const d = now[bone].clone().sub(old[bone]);
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i); let ky = 1;
+        if (kind === 'height' && !legChain(bone)) v.x *= waist;   // the hips and what hangs from them, as narrow as the waist
+        if (kind === 'height' && !legChain(bone) && hem < 1) { const y = fy(v.y); if (v.y >= FOOT_Y && v.y <= hip0) ky = 1 + (stretch - 1) * hem; v.y = Math.max(y, v.y + lift) * (1 - hem) + y * hem; }
+        else if (kind === 'height') {
+          if (v.y >= FOOT_Y && v.y <= hip0) ky = stretch;
+          if (thighs !== 1 && /^(leg|knee)[LR]$/.test(bone)) {   // the thigh's mass, full at the hip, none from the knee down
+            const t = Math.min(1, Math.max(0, (v.y - old.kneeL.y) / (hip0 - old.kneeL.y))), k = 1 + (thighs - 1) * t * (2 - t), cx = old[bone.startsWith('leg') ? bone : 'leg' + bone.slice(-1)].x;
+            v.x = cx + (v.x - cx) * k; v.z *= k;
+          }
+          v.y = fy(v.y);
+        }
+        else if (kind === 'chest') { const t = Math.min(1, Math.max(0, (v.y - chY) / (shY - chY))); v.x *= waist + (shoulders - waist) * t * t * (3 - 2 * t); v.y += lift; }
+        else if (kind === 'upperArm') { const o = old[bone], dy = v.y - o.y; v.sub(o); if (dy < 0) { v.y *= arms; ky = arms; } v.add(now[bone]); }
+        else if (kind === 'fore') {
+          const o = old[bone], s = bone.slice(-1), w = wrist(s);
+          if (v.y >= w.y) { v.sub(o); v.y *= arms; v.add(now[bone]); ky = arms; }
+          else v.add(w.clone().sub(o).multiplyScalar(arms).add(now[bone]).sub(w));   // the hand: carried to the new wrist
+        } else if (kind === 'neck') { const t = Math.min(1, Math.max(0, (v.y - old.neck.y) / (old.head.y - old.neck.y + 0.04))); v.add(d); v.y += neck * t; }
+        else v.add(d);
+        pos.setXYZ(i, v.x, v.y, v.z);
+        if (nor && ky !== 1) { v.fromBufferAttribute(nor, i); v.y /= ky; v.normalize(); nor.setXYZ(i, v.x, v.y, v.z); }
+      }
+    }
+    const newSpec = spec.map(b => ({ ...b, at: (b.parent ? now[b.name].clone().sub(now[b.parent]) : now[b.name].clone()).toArray() }));
+    return { map, spec: newSpec, fy, head, arms, hipY: now.spin.y, legSeg: now.legL.y / 2 };
+  }
   function buildParts(id, variant, ckey) {
     let m;
     const M = resolveVariant(id, variant), groups = new Map();
     limbSides = M.limbSides ?? MS.limbSides;
-    const spec = boneSpec(M), index = {}, bind = {};
+    // `bind0`: the shared skeleton's rest pose, where every part is made; `bind` (and `spec`): the model's own, a stature's
+    const spec0 = boneSpec(M), ST = statureOf(M, spec0), spec = ST ? ST.spec : spec0, index = {}, bind = {}, bind0 = {};
     spec.forEach((b, i) => { index[b.name] = i; const t = new THREE.Matrix4().makeTranslation(...b.at); bind[b.name] = b.parent ? bind[b.parent].clone().multiply(t) : t; });
+    spec0.forEach(b => { const t = new THREE.Matrix4().makeTranslation(...b.at); bind0[b.name] = b.parent ? bind0[b.parent].clone().multiply(t) : t; });
     const weaponBox = new THREE.Box3(), wholeBox = new THREE.Box3();   // (pass 139) wholeBox: hidden pieces too, for an edgeTell on a weapon revealed later
     // (pass 118, opt-in) `softJoints: { <bone>: r }`: round that bone's joint (its pivot at rest), a vertex within r m of
     // it is shared with the bone across the joint, half and half at the pivot and nothing at r, on both sides: the body
@@ -1540,7 +1608,7 @@ const KIT = (() => {
     // as one cone that tips with the hips while the knees break through its front. A spin vertex below `from` (m, at rest)
     // follows the legs more the lower it hangs, `take` of it at the hem's height `to`, the shins below the knees; its side's
     // leg alone, both alike across the middle (`width` m either side of x = 0), so a stride spreads the hem between them.
-    const skirt = M.skirt || null;
+    const skirt = M.skirt ? (ST ? { ...M.skirt, from: ST.fy(M.skirt.from), to: ST.fy(M.skirt.to) } : M.skirt) : null;
     function skirtWeights(pos, si, sw) {
       const v = new V3(), kneeY = pivot ? pivot.kneeL.y : new V3().setFromMatrixPosition(bind.kneeL).y, got = [];
       const ease = t => t * t * (3 - 2 * t);
@@ -1569,7 +1637,8 @@ const KIT = (() => {
     const push = (bone, slot, geo, weapon = false) => {
       // (the glint sits on the weapon that shows: a hidden one, v7.62.0, waits for a phase's `reveal`)
       if (bone === 'weapon') { geo.computeBoundingBox(); wholeBox.union(geo.boundingBox); if (!(M.hidden && M.hidden.includes(slot))) weaponBox.union(geo.boundingBox); }
-      geo.applyMatrix4(bind[bone]);
+      geo.applyMatrix4(bind0[bone]);
+      if (ST) ST.map(bone, geo.attributes.position, geo.attributes.normal);
       const n = geo.attributes.position.count, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
       for (let i = 0; i < n; i++) { si[i * 4] = index[bone]; sw[i * 4] = 1; }
       if (soft && !weapon) softWeights(bone, geo.attributes.position, si, sw);
@@ -1580,7 +1649,7 @@ const KIT = (() => {
     };
     for (const p of bodyParts(M)) push(p.bone, p.slot, p.geo);
     // A part with `weapon: true` (v7.58.0, a weapon built in Blender, on the weapon bone) merges with the weapon, as a kit weapon does.
-    for (const o of M.parts) for (const g of KIT_PARTS[o.use](o, M, bind)) { if (g.geo) push(o.bone, g.slot, g.geo, !!o.weapon); else push(o.bone, o.slot, g, !!o.weapon); }
+    for (const o of M.parts) for (const g of KIT_PARTS[o.use](o, M, bind0)) { if (g.geo) push(o.bone, g.slot, g.geo, !!o.weapon); else push(o.bone, o.slot, g, !!o.weapon); }
     if (M.weapon) {
       const W = KIT_WEAPONS[M.weapon.use](), k = M.weapon.size;   // `size` (v7.42.0, opt-in): a kit weapon made smaller or larger, from the hand
       for (const key of Object.keys(W)) for (const g of W[key]) push('weapon', M.weapon.slots[key], k ? g.scale(k, k, k) : g, true);
@@ -1593,7 +1662,7 @@ const KIT = (() => {
     }
     const budget = MS.triBudget[M.budget] * (variant ? 1.25 : 1) * geoK * geoK;   // a stronger variant may carry a quarter more; Ultra's detail its square
     if (tris > budget && geoK === 1) console.warn(`Model "${id}" has ${Math.round(tris)} triangles; the ${M.budget} budget is ${budget}.`);
-    m = { parts, tris: Math.round(tris), meshes: parts.length, spec, weaponBox: weaponBox.isEmpty() ? null : weaponBox, wholeBox: wholeBox.isEmpty() ? null : wholeBox, id, variant, ckey, users: 0, eyeGeo: null, soft: !!soft };
+    m = { parts, tris: Math.round(tris), meshes: parts.length, spec, stature: ST && { head: ST.head, arms: ST.arms, hipY: ST.hipY, legSeg: ST.legSeg }, weaponBox: weaponBox.isEmpty() ? null : weaponBox, wholeBox: wholeBox.isEmpty() ? null : wholeBox, id, variant, ckey, users: 0, eyeGeo: null, soft: !!soft };
     modelCache.set(ckey, m);
     return m;
   }
@@ -1634,6 +1703,8 @@ const KIT = (() => {
       bad('weaponFloor needs at (m along the weapon, above 0) and r (m, 0 or more), on a model with a grip.');   // pass 239
     if ('skirt' in M && !(M.skirt && [M.skirt.from, M.skirt.to, M.skirt.take, M.skirt.width].every(n => typeof n === 'number' && Number.isFinite(n)) && M.skirt.from > M.skirt.to && M.skirt.to >= 0 && M.skirt.to < HIP - LEG_SEG - 0.05 && M.skirt.take > 0 && M.skirt.take <= 1 && M.skirt.width > 0))
       bad(`skirt needs from above to (heights in m at rest, to 0 or more and below the knees' ${(HIP - LEG_SEG - 0.05).toFixed(2)}), take in (0, 1] and width above 0.`);   // pass 239
+    if ('stature' in M && !(M.stature && typeof M.stature === 'object' && Object.keys(M.stature).length && Object.entries(M.stature).every(([k, v]) => ['legs', 'arms', 'shoulders', 'waist', 'head', 'hem', 'neck', 'thighs'].includes(k) && typeof v === 'number' && (k === 'hem' ? v >= 0 && v <= 1 : k === 'neck' ? v >= 0 && v <= 0.3 : v >= 0.7 && v <= 1.6))) || M.gait === 'four' && M.stature)
+      bad('stature maps legs, arms, shoulders, waist, thighs and head to a factor from 0.7 to 1.6, hem to 0-1 and neck to 0-0.3 m (not on a four-legged gait).');   // pass 328
     if ('hum' in M && !(M.hum && known(M.hum.bone) && Array.isArray(M.hum.at) && M.hum.at.length === 3 && Number.isInteger(M.hum.color) && M.hum.size > 0))
       bad('hum needs a bone, at [x, y, z], a color and a size above 0.');   // pass 68
     for (const c of M.anim?.cloth || []) if (!known(c.bone)) bad(`anim.cloth names unknown bone "${c.bone}" (a model's own \`bones\` replace the ones it extends).`);
@@ -1735,6 +1806,9 @@ const KIT = (() => {
     for (const n of ['tip', 'spin', 'chest', 'neck', 'head', 'legL', 'legR', 'kneeL', 'kneeR', 'armL', 'armR', 'elbowL', 'elbowR', 'weapon']) rig[n] = rig.bones[n];
     rig.root.updateMatrixWorld(true);
     rig.skeleton = new THREE.Skeleton(list);
+    // (pass 328) a stature's hips and legs (Rig.reset, crouch, kneel), and its head's size: the bone's scale, set once
+    // the skeleton's rest is taken, so the head's mesh, eyes and halos grow about the neck
+    if (built.stature) { rig.hipY = built.stature.hipY; rig.legSeg = built.stature.legSeg; if (built.stature.head !== 1) rig.head.scale.setScalar(built.stature.head); }
     for (const p of built.parts) {
       const mesh = new THREE.SkinnedMesh(p.geo, (p.weapon ? weaponMats : mats)[p.slot]);
       rig.root.add(mesh); mesh.bind(rig.skeleton, new THREE.Matrix4());
@@ -1774,6 +1848,8 @@ const KIT = (() => {
     }
     // Eyes: tiny emissive points plus a faint halo that reads through fog.
     rig.eyeFlare = null;
+    // (pass 328) a light on a forearm (a palm's tell) stays on the hand of a stature's longer forearm
+    const onFore = (bone, o) => { if (built.stature && /^elbow[LR]$/.test(bone)) o.position.y *= built.stature.arms; };
     if (M.eyes) {
       const E = M.eyes, em = mats.eye, eg = built.eyeGeo || (built.eyeGeo = sphere(E.size, 5, 3));   // one per model, freed with it
       eg.userData.shared = true;
@@ -1787,11 +1863,11 @@ const KIT = (() => {
     }
     if (M.embers) rig.embers = addWeaponEmbers(rig.weapon, M.embers);   // glow at the weapon head / along its edge
     for (const H of M.halos || []) {   // (v7.58.0, opt-in) a soft light round a lit thing the body carries (a lantern)
-      const s = glowSprite(H.color, 1.2, H.size, H.opacity, 0.6); s.position.set(...H.at); rig.bones[H.bone].add(s);
+      const s = glowSprite(H.color, 1.2, H.size, H.opacity, 0.6); s.position.set(...H.at); onFore(H.bone, s); rig.bones[H.bone].add(s);
       rig.glows.push({ mat: s.material, base: H.opacity });
     }
     if (M.hum) {   // (pass 68, opt-in) a glow that swells with the boss's resonance (Enemy.pose sets its opacity); dark at rest
-      const s = glowSprite(M.hum.color, 1.4, M.hum.size, 0, 0.6); s.position.set(...M.hum.at); rig.bones[M.hum.bone].add(s); rig.hum = s.material;
+      const s = glowSprite(M.hum.color, 1.4, M.hum.size, 0, 0.6); s.position.set(...M.hum.at); onFore(M.hum.bone, s); rig.bones[M.hum.bone].add(s); rig.hum = s.material;
     }
     if (M.breathFrom) rig.breathFrom = rig.bones[M.breathFrom];   // (v7.58.0, opt-in) where a `breath` attack's fire comes from
     rig.fit = M.fit ?? 1;
@@ -1808,7 +1884,7 @@ const KIT = (() => {
     // any named part of the figure (`tells`: a claw, a foot), for hits whose blow is that part's (`tell: '<name>'`)
     rig.shieldGlow = null; rig.tellGlows = null;
     for (const [n, T] of Object.entries({ ...(M.tells || {}), ...(M.shieldTell ? { shield: M.shieldTell } : {}) })) {
-      const g = makeWarnGlow(); rig.bones[T.bone].add(g); g.position.set(...T.at);
+      const g = makeWarnGlow(); rig.bones[T.bone].add(g); g.position.set(...T.at); onFore(T.bone, g);
       if (T.size) g.scale.multiplyScalar(T.size);   // (pass 77) a big figure's halo kept to the claw, not the whole body
       g.userData.size = T.size || 1;
       (rig.tellGlows || (rig.tellGlows = {}))[n] = g;
