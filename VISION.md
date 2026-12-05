@@ -29,8 +29,9 @@ side by side, and each should feel like the main event.
   islands and pirates, but not everyone is a pirate and not every town is a pirate town: each island has its own
   style, coherent inside, varied from the next. The Souls gameplay stays; the Souls look goes (no gothic castles,
   undead or gloom). The player is a young pirate, in both modes. His coat stays brown (Aleix, 2026-12-03, on the card's blue: "Keep the current brownish color"); he stands to
-  scale with the world, his hat modest and his shield held true (Aleix, on his first play: "the character is too big
-  compared to everything else, the pirate hat is too big and obnoxious, the shield is wrong angled"). Every boss gets a new look made for this world (a
+  scale with the world, his hat modest (Aleix, on his first play: "the character is too big
+  compared to everything else, the pirate hat is too big and obnoxious"), and he carries no shield (Aleix,
+  2026-12-05: "Remove the shield from the player, refine its animations"). Every boss gets a new look made for this world (a
   new model, big almost always, only a few human-size: "bosses should be big almost always ... big bosses are cool"), and its island is built around that look. Each boss's attacks show its island, and each island's foes fight in a
   way of their own (Aleix, 2026-12-03: "give each boss attacks that represent the island and unique enemies with
   unique combat ... new attacks, but try to just re-skin old attacks if possible"): an old attack re-skinned where it
@@ -82,6 +83,13 @@ side by side, and each should feel like the main event.
   - Foes are designed for this combat, with personality, many absurd and comic to break the seriousness (One
     Piece's feel, never copied). Each island has its own; pirate crews turn up across the world. Ambushes happen: stronger foes
     cut through the weak ones, then come for you.
+  - Foes and bosses are wildly different from each other, never the boss recipe of more health and attacks (Aleix,
+    2026-12-05: "Some should have crazy movement, fast, side to side, etc, various wildly different enemies as a
+    whole, not just our recipe that works for bosses (same goes for bosses, not just big tanky bosses with just
+    their attacks, innovate, think outside the box, try cool shit out, take inspiration from hundreds of games").
+    Every level has a miniboss, some two ("I really like the idea of the miniboss in each level. Future levels can
+    even have 2! Really go wild with the enemies"). Each foe stands where it makes sense and never hides another in
+    a scene shot.
   - Hard but fair: challenging and rewarding, harder level by level, the foes more varied; never a setback that makes
     the player want to quit. Foes are a real threat on the way, not flies, and the boss is the peak (Aleix,
     2026-12-03, after his first play of Corvel: "The enemies couldn't be any easier, they are flies, but I get to the
@@ -158,7 +166,9 @@ side by side, and each should feel like the main event.
   transition the camera from the ship to the player's view, no cuts, smooth camera movement, same with all other
   animations"). Every camera move away from the player glides out from him and glides back to him, never a cut
   (Aleix, 2026-12-05: "All camera transitions should move from the player, smoothly, and return to the player,
-  smoothly").
+  smoothly"). The player never turns the camera ("The mouse is meant to never be used, so the player will never
+  rotate the camera by themselves"): it turns itself, smoothly, to sit behind where he runs, straightens up when he
+  runs sideways, faces the way on after a fight, and never shakes ("the camera should be smooth remember").
 - **Spectacular bosses.** Each boss is its own idea, with its own meaning and backstory, its own moveset, big effects
   and high-quality animation. No two bosses share attacks. Big effects on impacts, signature moments and phase
   changes; during a wind-up nothing covers the boss's body or weapon (Aleix, 2026-11-20).

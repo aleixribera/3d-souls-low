@@ -22,8 +22,7 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
 - **A more organic world** ("a bit more organic world", yet "some squared things are fine, like a normal town"):
   the kit (S3) takes any outline at any angle; the way across an island winds; a square place keeps streets off it
   at uneven places, props breaking it up; each boss's arena sized to it ("don't be afraid to have larger arenas for
-  the bosses, or smaller"), the camera fitted. Check: no top-down map shows a bare symmetric box or circle, or a row
-  of same-facing places; arena sizes vary.
+  the bosses, or smaller"), the camera fitted. Check: no top-down map shows a bare symmetric box or circle; arena sizes vary.
 - **Weapons behave** ("Weapons play a big role for enemies, make them behave correctly"): every new or changed foe and boss gets a weapon check
   at the game's camera: the grip, the angle through the swing, the hit where the weapon is.
 - **The story is a starting point** ("allow it to deviate"), changed with a `Call:` line.
@@ -53,10 +52,10 @@ The week's panel (`reports/2026-12-04.md`): Boss 2, Look 3, Menus 3, 5th of 5; i
 ### Story track
 
 **S4. The Captain's island, built to the bar.** Aleix plays it on the live game; each S4 release tells him what
-changed. **His second play first** (2026-12-04: "no more levels get built until we fix all of this"): the notes left
-in `docs/story/aleix-play-2026-12-04.md` (10-15, 17-18), each with its check, take every Story slot, combat first
-("fix the combat overall ... the camera, feel, multiple enemies ... Sekiro is a good example"): note 18 names its
-changes (`reports/research-2026-12-04.md`); 14-15 also take "most of the streets are too small": wider streets or
+changed. **His third play first** (2026-12-05, `docs/story/aleix-play-2026-12-05.md`, the camera before all),
+then his second (2026-12-04: "no more levels get built until we fix all of this"): the notes left
+in `docs/story/aleix-play-2026-12-04.md` (11-13, 15), each with its check, take every Story slot, combat first
+("fix the combat overall ... the camera, feel, multiple enemies ... Sekiro is a good example"); 15 also takes "most of the streets are too small": wider streets or
 a camera that "must keep showing the player and enemies clearly, even when tight", proved on a video. Shared combat,
 camera and lock-on fixes reach Rush, its balance held (`tools/rush-curve.cjs`). Then the panel's three gaps, each a script
 check run before any judge:
