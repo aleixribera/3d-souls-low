@@ -51,7 +51,10 @@ for (const e of Game.enemies) if (!e.alive() && e.key) Game.cleared.add(e.key); 
 assert.ok(foes.every(e => Game.cleared.has(e.key)), 'resting keeps the passed as beaten: their fight does not come back');
 const band = parade.band(Game);
 assert.equal(band.length, foes.length, `the band: everyone who got through (${band.join(', ')})`);
-Game.spawnZone(stage, []);
+assert.equal(stage.actors.length, 1, 'nobody on the stage before the player gets there');
+assert.ok(stage.bandDue, 'its band is due');
+Game.spawnBand(stage);   // the player steps onto the stage (Game.updateLevel, his entering its ground)
+assert.ok(!stage.bandDue, 'once');
 const players = stage.actors.filter(a => a.def.id !== 'oswin');
 assert.equal(players.length, Math.min(foes.length, stage.members.filter(m => m.band).length), 'they stand on the stage beside him');
 const ids = foes.map(e => e.def.id), hp = id => g('ENEMY_BY_ID')[id].hp;
@@ -67,4 +70,7 @@ assert.equal(parade.band(Game).length, foes.length + f2.length, 'gone, they coun
 Game.enemies = []; for (const z of Game.zones) { z.actors = []; Game.spawnZone(z, []); }   // a death (Game.respawnEnemies' own step; its rigs are the page's)
 assert.ok(gone2.every(v => Game.enemies.some(e => e.zone === z2.id && e.key === v.key && e.alive())), 'a death brings their fight back, the passers with it');
 assert.equal(parade.band(Game).length, foes.length, 'and takes them out of the band; the rested-past stay in it');
+for (const e of Game.enemies.filter(q => q.zone === z2.id)) { e.hp = 0; e.setState(ES.DEAD); }
+for (const e of Game.enemies) if (!e.alive() && e.key) Game.cleared.add(e.key);   // killed this time, then a lantern
+assert.equal(parade.band(Game).length, foes.length, 'killed after coming back, they never join the band');
 console.log(`confettikey-parade: ${foes.length} through the avenue's arch (route ${L.toFixed(0)} m at ${zone.parade.pace} m/s), band ${band.length}, one broke step and fell back in: ok`);

@@ -86,7 +86,7 @@ const chapters = roadOf().flatMap((c, i) => {
 }).filter(c => !process.env.ONLY || process.env.ONLY.split(',').includes(foes ? c[1] : c[2][0]));
 
 // A Story run's zone: its own might.
-const zoneOf = (sim, level, label) => (global(sim, 'ALL_LEVELS').find(l => l.id === level).gated || []).find(z => z.id === label || (z.enemies || []).map(m => m.enemy).join('+') === label);
+const zoneOf = (sim, level, label) => (global(sim, 'ALL_LEVELS').find(l => l.id === level).gated || []).find(z => z.id === label || (z.enemies || []).map(m => m.enemy).join('+') === label || (z.enemies || []).filter(m => !m.band).map(m => m.enemy).join('+') === label);   // (pass 440) a stage's band places left out
 function fight(level, bosses, seed, label) {
   const sim = createSimulation({ seed, maxBots: 1 }); setup(sim); sim.addBot();
   sim.start('arena', bosses[0], bosses.slice(1)); sim.setPlayers([]);

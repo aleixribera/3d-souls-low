@@ -221,15 +221,30 @@ const Game = {
   // kept: beaten bosses of the zone that stay as they are (respawnEnemies).
   spawnZone(z, kept = []) {
     z.spawned = true; z.fight = null;   // its fight starts over (zoneFighter)
-    const members = typeof parade !== 'undefined' ? parade.fill(this, z.members) : z.members.filter(m => !m.band);   // (pass 440) a band's places, filled by the parades' passers (js/parade.js)
-    const fresh = members.map(m => [m, this.placementKey({ ...m, ...m.spawn }, z.id + '/')])
+    // (pass 440) a band's places (js/parade.js) stand empty until the player reaches the fight (spawnBand): whoever got
+    // through by then. A foe brought back here is no longer through: its band mark goes.
+    z.bandDue = z.members.some(m => m.band);
+    const fresh = this.zoneEnemies(z, z.members.filter(m => !m.band), kept);
+    for (const e of fresh) this.cleared.delete(`band:${e.key}|${e.def.id}`);
+    z.actors = [...kept, ...fresh];
+    for (const a of z.actors) a.kin = z.actors;   // its zone's fighters: an `alone` boss phase waits for the rest to fall
+    z.beaten = z.members.length > 0 && fresh.length === 0;   // every member beaten (before a rest, or a boss): its gate opens
+    this.enemies.push(...fresh);
+  },
+  zoneEnemies(z, members, kept = []) {
+    return members.map(m => [m, this.placementKey({ ...m, ...m.spawn }, z.id + '/')])
       .filter(([, key]) => !this.cleared.has(key) && !kept.some(a => a.key === key))
       .map(([m, key]) => this.onRoad(new Enemy(ENEMY_BY_ID[m.enemy], { ...this.spawnSpec({ ...m, ...m.spawn }, m.behavior || 'gated'), zone: z.id, key, boss: m.boss, drop: m.drop, hidden: m.hidden, side: m.side, rank: m.rank,
         hear: m.hear ?? z.hear, still: z.still, toll: m.toll, rise: m.rise,
         arena: m.arena ? z.trigger : null }), z.might));
-    z.actors = [...kept, ...fresh];
-    for (const a of z.actors) a.kin = z.actors;   // its zone's fighters: an `alone` boss phase waits for the rest to fall
-    z.beaten = z.members.length > 0 && fresh.length === 0;   // every member beaten (before a rest, or a boss): its gate opens
+  },
+  // (pass 440) The band steps onto its fight as the player arrives: a place for each who got through, the biggest first.
+  spawnBand(z) {
+    z.bandDue = false;
+    if (typeof parade === 'undefined' || z.gate.open) return;
+    const fresh = this.zoneEnemies(z, parade.fill(this, z.members).filter(m => m.band), z.actors);
+    z.actors.push(...fresh);
+    for (const a of z.actors) a.kin = z.actors;
     this.enemies.push(...fresh);
   },
   onPlayerDeath() {

@@ -70,7 +70,7 @@ const parade = (() => {
         if (z.paradeStarted !== z.actors) { z.paradeStarted = z.actors; events.emit('paradeStep', { zone: z.id, enemies: (z.actors || []).filter(a => a.alive()) }); }
       }
       const near = (e.def.parade && e.def.parade.near) ?? z.parade.near;
-      if (player && player.alive() && Math.abs(player.y - e.y) <= CONFIG.height.reach && dist <= (e.paradeOn ? near + SLACK : near)) { e.paradeOn = true; return null; }
+      if (player && player.alive() && Math.abs(player.y - e.y) <= CONFIG.height.reach && dist <= (e.paradeOn ? near + SLACK : near)) { e.paradeOn = true; if (e.state !== ES.CHASE) e.setState(ES.CHASE); return null; }   // it turns on him, wherever it was
       e.paradeOn = false;
       const R = routeOf(z), side = s => e.paradeLat * Math.max(0, Math.min(1, (R.L - s) / FUNNEL));   // its side kept, closing in at the arch
       const here = at(R, e.paradeS, side(e.paradeS)), dx = here.x - e.x, dz = here.z - e.z, d = Math.hypot(dx, dz);
@@ -96,7 +96,7 @@ const parade = (() => {
       }
       return out.sort((a, b) => ENEMY_BY_ID[b].hp - ENEMY_BY_ID[a].hp);   // the biggest first: a giant let through always stands there
     },
-    // A zone's members with its band places filled (Game.spawnZone): a place taken by the next who passed, or left out.
+    // A zone's members with its band places filled (Game.spawnBand): a place taken by the next who passed, or left out.
     fill(game, members) {
       if (!members.some(m => m.band)) return members;
       const B = this.band(game);

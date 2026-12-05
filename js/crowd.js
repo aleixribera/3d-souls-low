@@ -138,7 +138,7 @@ const crowd = {
     const ring = [];
     for (const e of this.enemies) {
       e.slot = null;
-      if (e.alive() && !e.training && !e.asleep && e.reachable && e.in('fighting')) ring.push([e, Math.atan2(e.x - p.x, e.z - p.z)]);
+      if (e.alive() && !e.training && !e.asleep && e.reachable && e.in('fighting') && !(e.paradeS !== undefined && !e.paradeOn)) ring.push([e, Math.atan2(e.x - p.x, e.z - p.z)]);
     }
     ring.sort((a, b) => a[1] - b[1]);
     const step = Math.PI * 2 / ring.length;

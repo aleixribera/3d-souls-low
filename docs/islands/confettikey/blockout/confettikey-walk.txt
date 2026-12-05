@@ -1,0 +1,11 @@
+  ok: confettikey is a Story level in the page
+  ok: quay: walked in, 4 foe(s) there, settled, walked out
+  ok: ribbon: walked in, 5 foe(s) there, settled, walked out
+  ok: market: walked in, 7 foe(s) there, settled, walked out
+  ok: row: walked in, 8 foe(s) there, settled, walked out
+  ok: giant: walked in, 9 foe(s) there, settled, walked out
+  ok: steps: walked in, 4 foe(s) there, settled, walked out
+  FAIL: across fountain: stuck at 190.5, 1, 124, 3.5 m short of 194, 124
+  FAIL: fountain: walked in, 9 foe(s) there, settled, walked out
+  ok: console clean
+walked 301 m, shore to boss, in 243 s of game time (fights settled by script)

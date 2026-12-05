@@ -26,9 +26,9 @@ const CONFETTIKEY = (() => {
     return P.map(([x, z]) => { const d = Math.hypot(x - c[0], z - c[1]) || 1; return [r3(x + (x - c[0]) / d * g), r3(z + (z - c[1]) / d * g)]; }); };
 
   // ---- The palette: a carnival dusk; painted house fronts in Oswin's firework colours, cobbles strewn with confetti ----
-  const cobble = { floor: 0x8a7a8e, wall: 0xd86a9a }, quayStone = { floor: 0x7e7a84, wall: 0x6a6470 }, boards = { floor: 0x8a5a3a, wall: 0x6a3e26 };
-  const pink = { floor: 0x8e7a90, wall: 0xe07aa8 }, yellow = { floor: 0x8e8278, wall: 0xe8c050 }, cyan = { floor: 0x7a8494, wall: 0x58b8d8 };
-  const lime = { floor: 0x868a80, wall: 0x9ccc58 }, violet = { floor: 0x847a92, wall: 0x8a5ab8 }, stageBoards = { floor: 0xa0603a, wall: 0x7a1a4a };
+  const cobble = { floor: 0xa89a88, wall: 0xd86a9a }, quayStone = { floor: 0x8e8a86, wall: 0x6a6470 }, boards = { floor: 0x8a5a3a, wall: 0x6a3e26 };
+  const pink = { floor: 0xa89888, wall: 0xe07aa8 }, yellow = { floor: 0xaa9c84, wall: 0xe8c050 }, cyan = { floor: 0x9c9a90, wall: 0x58b8d8 };
+  const lime = { floor: 0xa09c88, wall: 0x9ccc58 }, violet = { floor: 0x9e9488, wall: 0x8a5ab8 }, stageBoards = { floor: 0xa0603a, wall: 0x7a1a4a };
   // railGuard (as Frostgate's): bodies meet every rail 3 m higher than drawn, so no knock clears a rail into the sea.
   const R_ = 'rail', W_ = 'wall', O_ = 'open', railHeight = 0.9, railGuard = 3;
 
@@ -101,7 +101,7 @@ const CONFETTIKEY = (() => {
     { id: 'giant', at: [100, 126], y: 2.5, r: 18, from: [76, 118], trigger: GIANT, path: [[78, 110], [100, 126], [108, 160]], way: { x: 130, z: 126, along: 'z', width: 10 },
       lantern: { x: 126, z: 126, yaw: r3(PI / 2) } },
     { id: 'steps', at: [161, 124], y: 1, r: 10, from: [150, 126], trigger: LANDING, path: [[162, 140], [162, 122], [163, 102]], way: { x: 172, z: 123, along: 'z', width: 12 } },
-    { id: 'fountain', at: [194, 124], y: 1, r: 16, from: [174, 124], trigger: FOUNTAIN, path: [[176, 140], [196, 145], [210, 128], [202, 112], [188, 96]],
+    { id: 'fountain', at: [184, 134], y: 1, r: 16, from: [174, 124], trigger: FOUNTAIN, path: [[176, 140], [196, 145], [210, 128], [202, 112], [188, 96]],
       way: { x: 216, z: 128, along: 'z', width: 12 } },
     { id: 'avenue', at: [246, 126], y: 1, r: 12, from: [218, 130], trigger: AVENUE, path: [[220, 132], [250, 128], [288, 123]], way: { x: 250, z: 112, along: 'x', width: 12 },
       lantern: { x: 250, z: 115, yaw: r3(PI) } },
@@ -130,17 +130,19 @@ const CONFETTIKEY = (() => {
   };
   // The stage: Oswin at its heart, his band's places round the back of it (filled by whoever got through, js/parade.js).
   const OSWIN = [252, 2.5, 74], BAND = [[236, 66], [244, 62], [260, 62], [268, 66], [232, 78], [272, 78], [240, 88], [264, 88]];
-  const oswinZone = { id: 'ck-oswin', might: { damage: 0.9, health: 1.6 }, view: { distance: 1.3 }, trigger: STAGE, floor: 2.5,
+  // His ground: the stage and its steps, so his band is on the stage as his entrance plays (Game.spawnBand on entering).
+  const STAGE_GROUND = [[226, 58], [276, 56], [286, 78], [274, 98], [256, 98], [256, 108], [244, 108], [244, 98], [232, 98], [220, 78]];
+  const oswinZone = { id: 'ck-oswin', might: { damage: 0.95, health: 1.45 }, view: { distance: 1.3 }, trigger: STAGE_GROUND, floor: 2.5,
     way: { x: 252, z: 59, along: 'x', width: 6 }, why: 'Oswin on his parade stage, his band round him: every parader who got through',
     enemies: [{ enemy: 'oswin', spawn: { x: OSWIN[0], y: OSWIN[1], z: OSWIN[2], yaw: r3(face(OSWIN[0], OSWIN[2], [250, 98])) } },
       ...BAND.map(([x, z]) => ({ enemy: 'ckReveller', band: true, spawn: { x, z, y: 2.5, yaw: r3(face(x, z, [250, 98])) } }))] };
 
   // A carnival dusk: the sun down behind the sea in the west, the sky magenta to violet, the lanterns warm.
-  const atmosphere = { background: 0x6a3a6a, fog: 0x8a4a72, fogDensity: 0.0034,
-    moon: { color: 0xffb07a, intensity: 2.6, position: [-60, 22, -30] }, ambient: { color: 0xc89ac8, intensity: 1.3 },
-    hemi: { sky: 0xe08ab8, ground: 0x4a2a4a, intensity: 0.8 }, exposure: 0.62, rim: 0xffc0d8,
+  const atmosphere = { background: 0x7a4a6a, fog: 0x9a6a7a, fogDensity: 0.0034,
+    moon: { color: 0xffb07a, intensity: 2.6, position: [-60, 22, -30] }, ambient: { color: 0xd8c4c8, intensity: 1.3 },
+    hemi: { sky: 0xe8c0c8, ground: 0x4a3a3a, intensity: 0.8 }, exposure: 0.62, rim: 0xffc0d8,
     front: { color: 0xf0c8e0, intensity: 0.8 },
-    grade: { shadowTint: [1.02, 0.92, 1.1], highlightTint: [1.06, 1.0, 0.94], saturation: 1.15 },
+    grade: { shadowTint: [1.0, 0.95, 1.06], highlightTint: [1.05, 1.0, 0.95], saturation: 1.05 },
     sky: { zenith: 0x3a2a7a, sun: 0xff9a50, sunDir: [-0.7, 0.12, -0.4] }, embers: 0, dust: 0.04,
     surface: { moss: 0, grime: 0.15 }, banners: [0xc8146a, 0xffd040, 0x40d8ff] };
 
@@ -193,6 +195,10 @@ const CONFETTIKEY = (() => {
         // His entrance: down the stage steps, him at its heart and his band round him.
         { id: 'ck-oswin', trigger: [244, 256, 96, 108], then: { goal: [OSWIN[0], 6, OSWIN[2]] }, shots: [
           { time: 2.6, from: [250, 8, 100], to: [251, 8.5, 97], look: [OSWIN[0], 5, OSWIN[2]], lookTo: [OSWIN[0], 6, OSWIN[2]], line: 'Long live the king!' },
+        ] },
+        // His fall: round the fallen king, then on to the way out over the sea wall.
+        { id: 'ck-end', at: 'end', delay: 0.3, then: { goal: [252, 3.6, 57.8] }, shots: [
+          { time: 2.6, around: 'ck-oswin', fall: 0.3, from: [12, 8, 10], to: [10, 7, 9], look: [0, 2.6, 0], lookTo: [0, 1.2, 0] },
         ] },
       ],
     },

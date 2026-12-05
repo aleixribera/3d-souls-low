@@ -251,6 +251,7 @@ Object.assign(Game, {
       const actor = party.find(a => (typeof z.trigger === 'number' ? a.x > z.trigger : inArea(z.trigger, a.x, a.z)) && onFloor(a));
       const entered = !!actor;
       if (!z.spawned && entered) this.spawnZone(z);   // normally already standing there since the start
+      if (entered && z.bandDue) this.spawnBand(z);   // (pass 440) the parades' passers step onto its fight (js/parade.js)
       // `wakeZones` levels (v4.3.1): while the player is in a zone (on its floor), every member and every dispersed enemy
       // tied to it (`zone`: its archers, its gargoyles) is awake and on them, so none sleeps in a corner holding the gate shut.
       // v7.0: one that lost sight of the player (round a house, a pillar) keeps hunting toward where they are now, instead of

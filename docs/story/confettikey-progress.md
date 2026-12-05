@@ -74,9 +74,34 @@ Frostgate's, the counts picked by play (`Call:` lines).
 4. The door: an earlier island's end sails here (the last built island whose door still sails home).
 5. Playable: fresh-play shore to the boss's fall, camera walk and glitch sweep clean, a fresh reader.
 
+## How it is built
+
+- The level `js/levels/confettikey.js` (id `confettikey`), its columns `js/levels/confettikey-foes.js`
+  (`CONFETTIKEY_FOES`, keyed by spot id, each foe placed `along` its route and to its side), the foes
+  `js/data/confettikey-kinds.js`, their figures `js/data/confettikey-models.js` (Blender: `tools/blender/ck_*.py` on
+  `confettikey_kit.py`, packed by `node tools/pack-baked.cjs confettikey-foes`).
+- The rule: `js/parade.js` (a zone's `parade: { path, pace, near }`, a def's `parade: { near }`, a stage member's
+  `band: true`); the show: `js/parade-view.js` (confetti and a word when one gets through).
+- Behind `#dev`: Practice, Play a level, "Confetti Key". Ember Isle's far rim sails here.
+- Plan: `node tools/corvel-plan.cjs confettikey`; walk: `remote-test --pull docs/islands/confettikey/blockout env
+  ARENA_FAST=8 node tools/island-walk.cjs confettikey --out=docs/islands/confettikey/blockout`.
+- Tests: `tests/confettikey-blockout.cjs`, `tests/confettikey-parade.cjs`, `tests/confettikey-foe-figures.cjs`.
+
 ## Fight spots
 
-(Filled by the block-out.)
+x east, z north, y the floor. Route: from where its column starts to the end of its arch (m). Counts are the block-out's.
+
+| # | spot | at | y | place | route | column |
+|---|---|---|---|---|---|---|
+| 1 | quay | 2, 2 | 1 | the quay | 50 m, east arch | 4 revellers (slow) |
+| 2 | ribbon | 3, 48 | 2.5 | Ribbon Street | 47 m, west arch | 4 revellers, a tumbler |
+| 3 | market | 10, 90 | 2.5 | the Mask Market | 52 m, east arch | 6 revellers, a stilt-walker |
+| 4 | row | 44, 121 | 2.5 | Lantern Row | 45 m, north arch | 6 revellers, 2 tumblers |
+| 5 | giant | 100, 126 | 2.5 | the Giant's Square (lantern after) | 61 m, north arch | 8 revellers, the Paper Giant |
+| 6 | steps | 161, 124 | 1 | foot of the Lantern Steps | 38 m, south arch | 2 revellers, 2 tumblers |
+| 7 | fountain | 184, 134 | 1 | the Fountain Plaza | 75 m round the basin, south arch | 6 revellers, 2 stilt-walkers, a tumbler |
+| 8 | avenue | 246, 126 | 1 | the Grand Avenue (lantern after) | 69 m, east arch | 12 revellers, 2 stilt-walkers, 2 tumblers |
+| 9 | oswin | 252, 74 | 2.5 | the parade stage, 2300 m2 | | Oswin, 8 band places (the passers, biggest first) |
 
 ## Log
 

@@ -600,7 +600,7 @@ class Enemy {
     const dx = player.x - this.x, dz = player.z - this.z, dist = Math.max(1e-6, Math.hypot(dx, dz) - (this.riotPrey === player ? riot.pad(player) : 0));
     this.playerDist = dist;
     this.huntTime = Math.max(0, (this.huntTime || 0) - dt);   // v7.0: woken into its own zone's fight (wakeZones): leashes wait
-    const hunting = this.huntTime > 0;
+    const hunting = this.huntTime > 0 || this.paradeS !== undefined;   // (pass 440) a parader on its march: no leash to its spawn
     const toPlayer = Math.atan2(dx, dz);
     this.playerRel = angDiff(toPlayer, this.yaw);   // where the player stands round it (rad, + at its left)
     const playerAlive = player.alive();

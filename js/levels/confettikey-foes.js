@@ -30,7 +30,7 @@ const CONFETTIKEY_FOES = (() => {
     fountain: { why: 'two stilt-walkers round the fountain, a crowd between them', might: { damage: 1.1, health: 1.4 },
       foes: [at(S, 4), ...pairs(6, 8), at(S, 20), at(T, 12, 5)] },
     // ---- the avenue, before him ----
-    avenue: { why: 'the grand column down the avenue to his stage: the biggest of all', might: { damage: 1.15, health: 1.5 },
+    avenue: { why: 'the grand column down the avenue to his stage: the biggest of all', might: { damage: 1.05, health: 1.4 },
       foes: [...pairs(6, 3), at(S, 14), at(T, 10, 6), at(T, 18, -6), ...pairs(6, 22), at(S, 32)] },
   };
 })();
