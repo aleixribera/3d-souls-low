@@ -27,7 +27,7 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
   the bosses, or smaller"), the camera fitted. Check: no top-down map shows a bare symmetric box or circle; arena sizes vary.
 - **Weapons behave** ("Weapons play a big role for enemies, make them behave correctly"): every new or changed foe and boss gets a weapon check
   at the game's camera: the grip, the angle through the swing, the hit where the weapon is.
-- **The story is a starting point** ("allow it to deviate"), its island and boss list "just a draft" (2026-12-05).
+- **The story is a starting point** ("allow it to deviate"), its island list a draft (VISION).
 - **No stop point:** a track out of items tells Main, which runs the review at once; the next pass takes the plan it writes.
 - **Judges** ("refine the judges"; still-frame judges passed a game Aleix quit after 10 s):
   - Feel and look in play are Aleix's, on a few screenshots that show exactly what changed, one moment before and
@@ -81,16 +81,14 @@ if possible"); bot numbers refit; Rush takes each.
 
 **S5. The other 13 islands** (now). Its first pass writes `docs/story/island-recipe.md`: the
 steps, tools, judge prompts and fails that built Corvel, so no island relearns them: how to build, never what
-("bigger, smaller, different shapes ... not just a reskin"). Its first passes also retire the old gothic Ashmere road (its
-levels, campaign and tests; no island starts from an old level file, `aurel.js` included) and make the tools
-island-wide: camera-walk, glitch-sweep, story-curve and fresh-play read any level from
+("bigger, smaller, different shapes ... not just a reskin"). Its first passes also clean the slate (VISION, 2026-12-05): every
+old level, campaign, foe, model, test, reference and draft that is not the new world goes, so none can steer an
+island (Rush keeps a boss till its new one); and make the tools island-wide: camera-walk, glitch-sweep, story-curve and fresh-play read any level from
 its data; foe behaviour becomes data (how a foe moves, closes in, flanks, leaps, hides, swarms), so a new foe is a
-new idea, not hp and attacks on one walk (Aleix: "change the formula ... wildly, experiment"). Then two islands at once, tier 2 first (Mosshorn, Hook Rock,
-Hushfall), each built around its boss's reworked model, not the old sheet. Each island's plan, before building,
+new idea, not hp and attacks on one walk (Aleix: "change the formula ... wildly, experiment"). Then two islands at once, tier 2 first, each built around its boss's reworked model, not the old sheet. Each island's plan, before building,
 names what it does that no island before it did: a way to move, a foe idea, a place shape, a miniboss trick; a
 fresh reader given every earlier island's frames fails it if it reads as a reskin. Its foes each fight their own
-way; its own music lands with it (`.claude/iterate.md` "Music"); through S4's check; then a push to Aleix's phone to play it (he never gates). Boss tries for a new player
-rise from 2-4 early to 3-6 late.
+way; its own music lands with it (`.claude/iterate.md` "Music"); through S4's check; then a push to Aleix's phone to play it (he never gates). Boss tries rise 2-4 to 3-6.
 
 **S6. Story's abilities:** 2 or 3, permanent, each won from a boss. Check: `story-curve` with and without.
 

@@ -43,7 +43,11 @@ side by side, and each should feel like the main event.
   for the later game ... Avoid information overload"). An "island" is any place at sea (Aleix, 2026-12-03):
   beaches and jungle, an artificial island built of stone, a floating island of ships, or no island at all, a fight out at sea against a sea monster or a pirate crew. Islands differ in size and shape, and each has things of
   its own, never a reskin of another (Aleix, 2026-12-03: "future islands can be bigger, smaller, different shapes,
-  each one will have its own unique things, not just a reskin"). Combat and bosses come first; the story is secondary and never forced, told the way an action anime tells it.
+  each one will have its own unique things, not just a reskin"). The island list is a draft: a better idea wins
+  (Aleix, 2026-12-05: "if the loop thinks a pancake island is way cooler than the one it was supposed to build, let
+  it build the pancake island"), with a `Call:` line. Nothing old steers a new island: old levels, old foes, old
+  references and drafts that are not the new world are removed, not left to copy ("clean everything that can
+  influence future islands, all references, old levels, old enemies, etc"). Combat and bosses come first; the story is secondary and never forced, told the way an action anime tells it.
   - The same player combat as Boss Rush.
   - Bosses are villains with big personalities. The key ones are met early, in a scene that makes the player want to
     go and beat them; others are found and beaten within their own level, as most villains in a long anime are.
