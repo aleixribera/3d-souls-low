@@ -15,6 +15,9 @@ Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the
   Speed (P). A track waits on another only where an item says so.
 - Any track may run several passes at once when their files don't overlap (the brief names its files); no fixed
   number per track (VISION "no fixed limits", 2026-12-05).
+- **Usage stop** (Aleix, 2026-12-06: "This loop pauses at 95% usage, and then it only runs the passes I say"): before
+  starting a pass, read plan usage (`get_usage`); at 95% or more start none of the loop's own, park running ones on
+  `wip/pass-<n>` with a CONTINUE.md, tell Main in one line, and run only passes Aleix asks for.
 - **Bosses** (`Track: Bosses`): each pass owns one boss's files. Blender: `BROWSER_LOCK=<main checkout>/.scratch/blender.lock
   BROWSER_SLOTS=2 node tools/browser-lock.cjs run <n> -- blender -b ...` (two at once on this PC).
 - **Browsers past the PC's two go to the laptop** (why: 132 min of browser-lock waits in one hour, 2026-12-04):
