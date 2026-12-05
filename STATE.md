@@ -3,8 +3,8 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-- 408 (Freeflow attack): met. No lock-on, zip 50/50, `signal` on all attacks; Brann falls. Tutorial: course
-  lost lock/heavy/block/switch; parry texts still say timing, stance names heavies.
+- 420 (Freeflow combo): none met. Combo, stun, takedown built (`tests/combo.cjs`); judges fail ANIM (BACKLOG).
+- 408 (Freeflow attack): met. No lock-on, zip, `signal` on all attacks; tutorial texts still old.
 - 412 (Freeflow camera): met. Crowd wide, duel/boss close, sidestep holds (A tap 87 -> 2 deg), note 13 kept; `tools/crowd-camera.cjs`.
 - 417 (Tools, no fixed limits): met. Checks hold relations; Captain ties later bosses at 4 blows (`docs/story/climb-417.txt`).
 - 410 (Freeflow inputs, 1 of 1): met. Keys, mouse, pad on named actions (`js/data/actions.js`); `tests/input-schemes-browser.cjs`.
