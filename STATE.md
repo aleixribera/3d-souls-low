@@ -3,7 +3,7 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-- 351 (Broken): CI green (47479803496): bars clear a foe's idle, calling pick limit, reconnect 10 min.
+- 352 (Speed): reconnect-browser a browser per player; joiner 50 -> 3 s, CI 1m21s, limit 2 min; met.
 - 350 (Story): level 1 fresh play all ok, nothing regressed; sheet `docs/story/level1/morning-sheet.jpg`.
 - 347 (Story): foe spacing, beach wreck met (`docs/story/beach-spacing-347.jpg`).
 - 348 (Combat camera, 345's cuts): foe in front a pale halftone, judges 2/3, 3/3; gangway hidden 6 to 0; met (`docs/camera-348/`).

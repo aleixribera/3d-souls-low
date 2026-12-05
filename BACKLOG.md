@@ -50,7 +50,6 @@ which R5a and R5 replace).
   thing on him) and the bill hand as a red block; try a darker pauldron and a bigger glove.
 ## Combat and online
 - Camera (343): Brann's deck brazier needs a box (`docs/camera.md`).
-- Found (pass 351, Speed): CI reconnect-browser 5 -> 7+ min since 347, joiner load ~140 s (limit 10).
 - Cut (pass 331): Odo's broken rally read in one strip. The shatter and the crewmate in shot pass; a row showing the break then a later landed rally read as "the shout went through" (`tools/foe-kit-frames.cjs rally`): judge the break and the landed rally as separate rows.
 - Found (pass 211, 217): spikes strike with no flinch (`loseHp`); a kicked barrel stops at a room seam and passes
   through solids; kit blows give no damage credit online.

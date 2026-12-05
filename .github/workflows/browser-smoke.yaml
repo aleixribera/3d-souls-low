@@ -8,10 +8,10 @@ permissions:
 
 jobs:
   smoke:
-    # Two halves of about 4.5 minutes each, side by side (one job took 8.5); AGENTS.md, Test time budget.
+    # Two halves side by side: startup-alone-calling about 4.5 minutes, reconnect-story about 3 (pass 352); AGENTS.md, Test time budget.
     name: smoke ${{ matrix.part }}
     runs-on: ubuntu-latest
-    timeout-minutes: 16   # reconnect-story: reconnect-browser's 10 minutes, rush-alone-browser, the Story save check, setup
+    timeout-minutes: 10   # ~1.5x the startup half's 4.5 minutes plus setup; reconnect-story's limits fit inside
     strategy:
       fail-fast: false
       matrix:
@@ -38,14 +38,15 @@ jobs:
         env:
           ARENA_SOFTWARE_GL: '1'
         # reconnect-browser loads the game three times under SwiftShader: 3m07s on v7.192.0, past a 4-minute limit
-        # from v7.193.0 as the game grew (not a hang: 30 s locally). Each test gets 7 minutes; reconnect-browser 10 (pass 351:
-        # 4m47-5m35 before pass 347, then 6m57 and two runs past 7, its joiner's load beside the frozen leader ~140 s; BACKLOG).
+        # from v7.193.0 as the game grew (not a hang: 30 s locally). Each test gets 7 minutes; reconnect-browser 2, ~1.5x its
+        # 1m21s since pass 352 gave each player a browser of its own (4m47-7m before: a page loading beside another in one
+        # browser waited 0.25-0.8 s on each shader program, its joiner's load ~140 s; tools/joiner-load.cjs).
         # rush-alone-browser (a whole Boss Rush run alone, by pad) joined in pass 184: outside CI it broke unseen for 11 days.
         run: |
           if [ "${{ matrix.part }}" = startup-alone-calling ]; then
             node tests/run-all.cjs --bail --timeout 7 startup-browser alone-browser calling-browser
           else
-            node tests/run-all.cjs --bail --timeout 10 reconnect-browser rush-alone-browser
+            node tests/run-all.cjs --bail --timeout 2 reconnect-browser rush-alone-browser
             node tests/solo-browser.cjs 'Story: a new game saves at the level start'
           fi
       - name: Upload browser smoke logs
