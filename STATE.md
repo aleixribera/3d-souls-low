@@ -3,26 +3,27 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
+- 408 (Freeflow attack): met. No lock-on, zip 50/50, `signal` on all attacks; Brann falls. Tutorial: course
+  lost lock/heavy/block/switch; parry texts still say timing, stance names heavies.
 - 412 (Freeflow camera): met. Crowd wide, duel/boss close, sidestep holds (A tap 87 -> 2 deg), note 13 kept; `tools/crowd-camera.cjs`.
 - 417 (Tools, no fixed limits): met. Checks hold relations; Captain ties later bosses at 4 blows (`docs/story/climb-417.txt`).
 - 410 (Freeflow inputs, 1 of 1): met. Keys, mouse, pad on named actions (`js/data/actions.js`); `tests/input-schemes-browser.cjs`.
 - 409 (Freeflow heal): met. No flasks, rally, lanterns (`tests/rally.cjs`). Rush wins 83 to 93%.
 - 399 (Music): S5 island, boss tracks met.
-- 404 (S5 Mosshorn, 2 of 2): met; door on main (c94b86b9), lit (reader: not dark), camwalk 0, zfight 1.
+- 404 (S5 Mosshorn): met; door on main, lit, camwalk 0, zfight 1.
 - 415 (S5 Hushfall) met: `hr-door` sails Hook Rock to Hushfall; fresh-play to the Warden, no stuck; camwalk 0; reader: no reskin, not dark.
 - 378 (Combat, note 11, 2 of 2): guard out front, overhead lifted, run arm swings; judges 6/6/6, stance and thrust cut (BACKLOG).
 - S5 block-outs, #dev (`docs/story/<island>-progress.md`): 370 Hook Rock met (383 foes; 387 riot met); Hushfall 371-391 bells met;
   369 Mosshorn met; chase 389+394+396 met (`chase-legs.txt`).
-- 294 (Bosses): Aldric reworked, awaits Aleix.
+- 294: Aldric reworked, awaits Aleix.
 - Story: S1-S3, S7 met; S4 under way; S5 recipe met (365); S5 tools (366); foe moves met (374).
 - Notes 12-13 part (283): no gates, ways lit, scenes glide back to the goal's glow, ship scene after each boss
   (`tests/way-finding.cjs`); open: reader 7/13, squares.
 - Notes 18, 10, mashing (282); movement 2 (305, `docs/combat-feel-2026-12-04.md`).
 - Combat: 319, 325, 326, 327, 331 unreleased; 331 foe marks: bash 3/3, rope 3/3, rally break cut.
 - 407 (S5 Hook Rock ready) met: `mh-out` sails to Hook Rock; stall fix (riot fling, walk-home, bot pokes); fresh-play, camwalk 0; reader ok; zfight 10 (BACKLOG).
-- Pass 329 (Story): groups tuned; Broken: `corvel-foe-figures` (334 Brute tris).
+- 329 (Story): groups tuned.
 - S4 left: notes 11-13, 15; judges; popup. UI style met (323).
-- 381 (Bosses, Warden 2 of 2): on main with 376; lock camera frames tall bosses whole (`frameTop`); look 5/5/5: cut.
 - S4b: Antlered Hunger (288; 375 met to the sheet; 379 four legs, moves cut), Bertil (289, 358), King's Blade (291, BACKLOG). 9 to go.
 - Judge won: Agathe, Ringer, Tree, Gemini, Ostrey, Hollis, Oswin, Castellans, Bertil
 - 411 (Speed P1, 1 of 2): Normal only; Ultra costs `docs/speed.md`; `npm run test:speed` met save Corvel, Gull Rock card.
