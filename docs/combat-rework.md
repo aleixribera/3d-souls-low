@@ -1,5 +1,5 @@
 # CONTINUE: the combat rework (Track: Combat)
-Updated 2026-12-05 by pass 316. If this was updated in the last hour, someone may be on it: ask before taking over.
+Updated 2026-12-05 by pass 319. If this was updated in the last hour, someone may be on it: ask before taking over.
 
 How to use this file (for any agent or person):
 1. Read it all, then carry on from "Next". You need nothing else: not the old chat, not a transcript.
@@ -161,6 +161,28 @@ shove) when a blow meets a guard or is turned; a stagger only at broken poise; k
     - Diff review: 6 finds, all fixed. They were the client's shield guess, the mash turn online, armour on a string's
       later blows, armour banking a stagger, a shield cutting a sweep short, and counter and bounce order.
 
+- Pass 319: posture from deflects, the clang's step, the bosses' pace.
+  - Posture: every deflected blow fills `CONFIG.finisher.deflect` (0.35) of a crack and the string's last blow a whole
+    one (`deflectPosture`, `js/finisher.js`). It runs solo (`resolveCombat`) and on the server (`Simulation.parry`, once
+    a blow however many players claim it, earlier blows of the attack kept). The share rides the frames (`posture`) and
+    shows as the next crack opening part way and growing (`guardStrain`, `js/finisher-fx.js`, `crack.strain`), with a
+    soft crack sound. Counters still crack, so "deflects and counters crack" now holds.
+  - The clang: push 11 (was 8), and the rear leg, knee and hips step back under it (`ANIM_SETTINGS.rebound.step`...).
+  - Bosses: `CONFIG.enemy.press` 1.15 / 1.25 (was 1.3 / 1.4).
+  - The counter: the dodge's copies are dimmer (0.55) and clear 4x as fast once the counter swings (`counterFade`).
+  - Proof:
+    - Tests: `tests/deflect-posture.cjs` (shares, last blow, plain deflects alone crack, frames, late claims, dummies);
+      in-page "pass 316|Finishing Blow|perfect dodge|counter|deflect" 39/39; `counters`, `multiplayer` pass.
+    - `rush-curve bosses 24`: 312/360, falls 0.13, wins in 49 s (316: 313/360). In band. The bot deflects 0.2 a minute,
+      so posture barely moves its numbers.
+    - Stills (`tools/clang-frames.cjs clang|counter|posture`, before top, after bottom):
+      `docs/combat-rework/319-posture-before-top-after-bottom.jpg`, `319-clang-...`, `319-counter-...`.
+    - Judges: posture 3 of 3 picked the new build, 1 of 3 PASS ("a thin crack that reads as an ember"); the crack was
+      made bigger (`strain` 0.55 + 0.45 a share) and a fresh judge on the recheck passed it. Clang: 2 of 3 picked the
+      new build, 0 of 3 PASS ("the player barely moves back"). Counter: not judged, the stills look alike.
+    - Diff review: 4 finds, all fixed (late claims of earlier blows, a strain hiding a cracked foe's cracks, a flare on
+      joining mid-fight, a showcase foe keeping its posture).
+
 ## Faults in the whole loop (pass 316's fresh look)
 
 1. Fixed (316): a foe's wind-up never flinched from a light, but the third light broke its poise mid-swing. No rule a
@@ -170,27 +192,31 @@ shove) when a blow meets a guard or is turned; a stagger only at broken poise; k
    committed swings held; the player's never did.
 4. Fixed (316): a blow on a shield played its whole follow-through and chained the string as if it had landed.
 5. Open: dashes are nearly free (3 charges, refill 1.3 s). Dodging everything stays the safe answer (Next 5).
-6. Open: a deflect doesn't build posture. Only a string deflected to its last blow cracks the guard (Next 2).
-7. Open: bosses still press at 1.3 / 1.4 (`CONFIG.enemy.press`), set for the old, faster player (Next 3).
-8. Open: the counter's first frames are washed out (BACKLOG).
-9. Open: the clang's push-back is small at the camera; the arm sells it. Next try: a short root step back.
+6. Fixed (319): every deflect builds posture.
+7. Fixed (319): bosses press at 1.15 / 1.25.
+8. Open: the counter's first frames are washed out. Pass 319 found the wash is not the dodge's copies (dimmed, no
+   change in the stills) but the foe's whole body filling gold at contact, plus the hit's star flare: chase those.
+9. Open: the clang's push-back is still small at the camera (319's step back and push 11: judges 0 of 3). Check whether
+   the attack's own motion overwrites the knock (`kx`) through the recovery before pushing harder.
 
 ## Next
 
-1. The counter's first frames: the perfect dodge's glow and the foe's tint wash the picture out, and the counter reads
-   with no held pose (BACKLOG; 316 didn't reach it). The clang's push-back: a short step back of the root (fault 9).
-2. Deflect builds posture (see Target); retire "counters crack" for "deflects and counters crack".
-3. Bosses: revisit `CONFIG.enemy.press` (1.3 / 1.4) now the player is slower; measure with rush-curve.
+1. Aleix, 2026-12-05 (`docs/level1-rebuild.md`: foes do more than hit): level 1's foe types each get a mechanic, as
+   data fields with validation and a test each, readable and answerable: the Brute's door shield really blocks (blows
+   bounce: the clang exists, `Enemy.shieldTurns`) and shield-bashes a careless string; the Harpooner pins or reels the
+   player in; Odo guards or rallies an ally in 2-foe fights. Files: `js/data/` Corvel foes (`CORVEL_FOES`), `js/enemy.js`.
+2. The counter's first frames: the foe's gold fill at contact (fault 8).
+3. The clang's ground given (fault 9).
 4. Cut the light string to three blows (needs `js/data/sparring.js` light4 lesson, `js/strike-fx-2.js` STAB, Ember Lick's
    trigger and tests `blade-commons`, `rare-triggers`, `story-foe-might` moved first).
-5. Dash cost: consider 2 charges / 1.6 s refill.
+5. Dash cost (fault 5): consider 2 charges / 1.6 s refill.
 
 ## How to run and measure
 
 - Fast checks: `remote-test -- node tests/run-all.cjs combat-feel mash-answer counters fair-to-player bot rush-flow
   attack-turns story-foe-might rare-triggers counter-target fair-attacks`.
-- In-page: `node tools/browser-lock.cjs run <pass> -- node tests/solo-browser.cjs "commitment|input buffer|Momentum|pass 316"`; Node `tests/foe-armour.cjs`.
-- Stills of one exchange lined up on contact: `node tools/clang-frames.cjs clang|cut|armour <outDir>` (copy it into an old checkout for the before).
+- In-page: `node tools/browser-lock.cjs run <pass> -- node tests/solo-browser.cjs "commitment|input buffer|Momentum|pass 316"`; Node `tests/foe-armour.cjs`, `tests/deflect-posture.cjs`.
+- Stills of one exchange lined up on contact: `node tools/clang-frames.cjs clang|cut|armour|counter|posture <outDir>` (posture: `AT=0,2,6,12,24`) (copy it into an old checkout for the before).
 - Feel: `remote-test --pull .scratch/feel-x -- node tools/feel-compare.cjs . .scratch/feel-x/x pillagerCaptain`, then
   `node tools/feel-compare.cjs --summarise <a.json> <b.json>`.
 - Balance: `remote-test -- node tools/rush-curve.cjs bosses 24` (pass 305: 326/360 won).

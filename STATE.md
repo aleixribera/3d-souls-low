@@ -15,7 +15,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Notes 12-13 part (283): no gates, ways lit, scenes glide back to the goal's glow, ship scene after each boss
   (`tests/way-finding.cjs`); open: reader 7/13, the squares (`docs/story/way-finding.md`).
 - Notes 18, 10, mashing (282); movement 2 (305, `docs/combat-feel-2026-12-04.md`).
-- Combat: 308, 312b, 316 shipped (v7.301.0: clang, foe armour); faults and next: `docs/combat-rework.md`.
+- Combat: 308-316 shipped; 319 on main, unreleased (deflect posture met); next and faults: `docs/combat-rework.md`.
 - Pass 310c (Story): the big island is Corvel (old town retired); scenes glide in and out; bot run all ok;
   camera hidden 3, cut 5, stair 97. 304 dropped. Next: `docs/level1-rebuild-progress.md`.
 - S4 left: notes 11-13, 15; judges; popup.
