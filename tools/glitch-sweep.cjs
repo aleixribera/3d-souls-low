@@ -19,15 +19,15 @@
 //            closest two awake foes each step, their bodies' space (under `FOE_CLOSE` m: pressed together) and their drawn
 //            figures' gap (under `OVERLAP` m: inside each other); counted under `foes`, `foeInside` in the totals.
 //   roam     (pass 364, with --zone) the player walks the zone's ground for real (stepped by hand, the world's own
-//            collision), leg by leg over its `GROUNDS` way (round the mast, the helm, along each rail, into the corners).
+//            collision), leg by leg over its `ground` way (a zone's, in its level's data) (round the mast, the helm, along each rail, into the corners).
 // --zone=<id>[,<id>] (pass 364, Aleix's note 8: "be careful with the ship arena, there are bugs"): only those zones' fights,
 //   a zone with an entrance (Brann's cv-brann) walked into so it plays first; the walk and roam go over the zone's own
-//   ground (`GROUNDS`), not the level's way. Logged each step there, for the player and each foe: `fell` (under the
+//   ground (its zone's `ground`), not the level's way. Logged each step there, for the player and each foe: `fell` (under the
 //   ground's floor), `off` (off its rect), `air` / `sunk` (the drawn surface under the feet more than `FOOT` m below
 //   them, or over them), `post` (a body inside a mast or pillar), `rail` (a body's drawn width, its bodyRadius, over the
 //   ground's edge: through the rail or gunwale), `stuck` (unmoved over `STUCK` s while pushing a move:
 //   the bot's or the roam's for the player, a chase for a foe), and the camera's look (inside / close, as the walk's).
-// Levels: gull-rock (default), corvel. Output: docs/scorecard/now/glitch-*.jpg (glitch-<level>-zone-<zone>-* with --zone) and .scratch/glitch-sweep.json; exit 1 when a
+// Levels: any Story level (--level=<id>, default gull-rock; with --zone, the level that holds it). Output: docs/scorecard/now/glitch-*.jpg (glitch-<level>-zone-<zone>-* with --zone) and .scratch/glitch-sweep.json; exit 1 when a
 // count is over its bar (`BARS`), so it is a rerunnable check.
 // Usage: node tools/browser-lock.cjs run <pass> -- node tools/glitch-sweep.cjs [walk] [zfight] [fights] [roam] [--level=gull-rock] [--zone=cv-brann] [--no-shots]
 //   [--leg-frames] (a frame at the end of every roam leg, found or not: before/after pictures of the same spots)
@@ -37,19 +37,17 @@ const path = require('node:path');
 const { chromium } = require('../tests/browser.cjs');
 const { createServer } = require('../server/index.cjs');
 
-const args = process.argv.slice(2), flags = args.filter(a => a.startsWith('--')), parts = args.filter(a => !a.startsWith('--'));
+const args = require('./level-way.cjs').args(process.argv.slice(2), ['level', 'zone']), flags = args.filter(a => a.startsWith('--')), parts = args.filter(a => !a.startsWith('--'));
 const zones = (flags.find(f => f.startsWith('--zone=')) || '').slice(7).split(',').filter(Boolean);
 const want = p => (!parts.length && (p !== 'roam' || zones.length)) || parts.includes(p);
-const level = (flags.find(f => f.startsWith('--level=')) || (zones.some(z => z.startsWith('cv-')) ? '--level=corvel' : '--level=gull-rock')).slice(8), shots = !flags.includes('--no-shots');
-// (pass 364) A zone's own ground: the room it is fought in, where the player comes from to walk in (its entrance plays on
-// the way), and the way over it, [x, z, edge]: `edge` a point at or past a rail, where being stopped short is the rail's
-// doing (not counted as stuck); `gap` [x0, x1, z0, z1] where its edge is open (the gangway).
-const GROUNDS = {
-  'cv-brann': { room: 'deck', from: [99, -44], gap: [93, 101, -47.5, -40.5], way: [
-    [92.5, -44], [89.6, -58.5], [89.6, -64.6], [84.4, -64.6], [84.4, -59.4], [89.6, -59.4],   // up the gangway, round the mast
-    [87, -66, 1], [80, -66, 1], [80, -44, 1], [80, -22, 1], [87, -22, 1], [89.2, -24.4], [89.2, -27.2], [87, -27.2], [94, -22, 1], [94, -44, 1], [94, -66, 1],   // the bow, each rail and corner, the helm
-    [87, -50], [82, -30], [92, -30], [87, -62.9, 1], [92.5, -44], [99, -44]] },   // across, into the mast's face, off down the gangway
-};
+// (pass 366) the level and its zones' grounds from the data (js/levels/): --level, else the level that holds --zone
+const ALL = (() => { const { createSimulation } = require('../server/headless.cjs'); return createSimulation().inspect().Game.update.constructor('return ALL_LEVELS')(); })();
+const level = (flags.find(f => f.startsWith('--level=')) || '').slice(8) || (zones.length && (ALL.find(L => (L.gated || []).some(g => g.id === zones[0])) || {}).id) || 'gull-rock', shots = !flags.includes('--no-shots');
+// (pass 364) A zone's own ground (its `ground` in the level's data, js/validate.js): the room it is fought in, where the
+// player comes from to walk in (its entrance plays on the way), and the way over it, [x, z, edge]: `edge` a point at or
+// past a rail, where being stopped short is the rail's doing (not counted as stuck); `gap` [x0, x1, z0, z1] where its
+// edge is open (the gangway).
+const GROUNDS = Object.fromEntries(((ALL.find(L => L.id === level) || {}).gated || []).filter(g => g.ground).map(g => [g.id, g.ground]));
 const FOOT = 0.15, STUCK = 1.5;
 const root = path.join(__dirname, '..'), out = path.join(root, 'docs', 'scorecard', 'now'), json = path.join(root, '.scratch', 'glitch-sweep.json');
 const STEP = 0.6, NEAR = 0.35, OVERLAP = -0.35, CONTACT = 0.1, FOE_CLOSE = 0.25;   // (pass 347) two foes' bodies nearer than FOE_CLOSE m: pressed together
@@ -59,24 +57,14 @@ const STEP = 0.6, NEAR = 0.35, OVERLAP = -0.35, CONTACT = 0.1, FOE_CLOSE = 0.25;
 // kerbs' ends at the beach), seen once the check looked inside a mesh (pass 268, BACKLOG); a new pair fails it.
 // (pass 364) on a zone's ground (--zone): steps of a body fallen, off it, on air or sunk in it, in a post, stuck.
 const BARS = { inside: 0, close: 0, zfight: 3, overlap: 0, fell: 0, off: 0, air: 0, sunk: 0, post: 0, rail: 0, stuck: 0 };
-// The way across each level, as a player walks it: [x, z, floor y] (gull-rock since pass 313: round the yard, then the jetty).
-const WAYS = {
-  'gull-rock': [[2.5, 0.5, 0], [6, -2, 0], [13, -2, 0], [6, 5, 0], [14, 0, 0], [22, -2.8, 0]],
-  // a level with fights (corvel): each fight's way in, in order (`FIGHTS`); a stretch that crosses a house, a wall or a
-  // cliff is skipped sample by sample (no player stands there)
-};
-// Each fight: its zone, where the player walks in [x, z, y, facing], the most seconds of play. A level not listed reads
-// them from itself in the page (as tools/corvel-play.cjs fightsOf: 12 m from the first foe toward the way out of the
-// fight before, facing him), so they follow the level; Brann's (cv-brann) is left out: he waits off stage for his entrance.
-const FIGHTS = { 'gull-rock': [] };   // (pass 313) the yard has no fights
-const fightsOf = (page, secs = 30) => FIGHTS[level] || page.evaluate(secs => {
-  const L = Game.level, G = L.gated;
-  return G.map((g, i) => {
-    const a = Game.zones.find(z => z.id === g.id).actors[0].home, e = i ? G[i - 1].way : L.start;
-    const dx = e.x - a.x, dz = e.z - a.z, d = Math.hypot(dx, dz) || 1, k = Math.min(d, 12) / d, x = a.x + dx * k, z = a.z + dz * k;
-    return [g.id, x, z, a.y, Math.atan2(a.x - x, a.z - z), secs];
-  });
-}, secs).then(l => l.filter(f => zones.length ? zones.includes(f[0]) : f[0] !== 'cv-brann').map(f => GROUNDS[f[0]] ? [...f.slice(0, 5), 150] : f));   // (pass 364) a ground's fight (a boss's) runs long
+// The way and the fights come from the level's own data (tools/level-way.cjs, pass 366): a level with fights is walked
+// along each fight's way in, in order (a stretch that crosses a house, a wall or a cliff is skipped sample by sample: no
+// player stands there), then its helm; one without, along its `walk`. Each fight is fought from its way in (its zone's
+// `approach`, else 12 m from its first foe toward the way out of the fight before, facing him) for up to 30 s; a fight
+// that is the boss's entrance (a scene casts him: he holds until it plays, Brann's) is left out unless --zone names it.
+const levelWay = require('./level-way.cjs');
+const fightsOf = async (page, secs = 30) => (await page.evaluate(() => __levelFights()))
+  .filter(f => zones.length ? zones.includes(f.id) : !f.entrance).map(f => [f.id, ...f.at, GROUNDS[f.id] ? 150 : secs]);   // (pass 364) a ground's fight (a boss's) runs long
 
 // In the page: the probes.
 function install({ FOOT, STUCK }) {
@@ -259,7 +247,7 @@ function install({ FOOT, STUCK }) {
   for (const f of fs.readdirSync(out)) if (f.startsWith(`glitch-${tag}-`) && (zones.length || !f.startsWith(`glitch-${level}-zone-`))) fs.rmSync(path.join(out, f));
   const app = createServer({ dev: true }); await new Promise(r => app.server.listen(0, '127.0.0.1', r));
   const url = `http://127.0.0.1:${app.server.address().port}/combat-arena-3d.html#dev`;
-  const browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const browser = await chromium.launch({ ...(process.platform === 'win32' ? { channel: 'msedge' } : {}), headless: true });
   const result = { level }, errors = [];
   async function open(view, phone) {
     const ctx = await browser.newContext({ viewport: view, deviceScaleFactor: 1, hasTouch: phone, isMobile: phone });
@@ -278,6 +266,7 @@ function install({ FOOT, STUCK }) {
     await page.waitForTimeout(800);
     await page.addStyleTag({ content: '#storyCut,#lesson,.world-hint{display:none!important}' });
     await page.evaluate(install, { FOOT, STUCK });
+    await levelWay.install(page);
     await page.evaluate(() => { if (storyCutscene.active) storyCutscene.stop(); Game.manualClock = true; });
     return { ctx, page };
   }
@@ -308,7 +297,8 @@ function install({ FOOT, STUCK }) {
       }
       if (!want('walk')) { await ctx.close(); continue; }
       const ground = zones.map(z => GROUNDS[z]).find(Boolean), groundY = ground ? await page.evaluate(r => Game.level.rooms.find(q => q.id === r).y || 0, ground.room) : 0;
-      const way = ground ? ground.way.map(([x, z]) => [x, z, groundY]) : WAYS[level] || (await fightsOf(page)).map(([, x, z, y]) => [x, z, y]), helm = await page.evaluate(() => Game.level.story && Game.level.story.helm ? Game.level.story.helm.at : null);
+      const fs_ = ground ? [] : await fightsOf(page);
+      const way = ground ? ground.way.map(([x, z]) => [x, z, groundY]) : fs_.length ? fs_.map(([, x, z, y]) => [x, z, y]) : await page.evaluate(() => __levelWay().map(([x, z, y]) => [x, z, y ?? world.floorY(x, z, 40)])), helm = await page.evaluate(() => Game.level.story && Game.level.story.helm ? Game.level.story.helm.at : null);
       // the helm on its deck: the floor's top there (a ship's deck over the sea)
       const pts = helm ? [...way, [helm[0], helm[1], await page.evaluate(([x, z]) => world.floorY(x, z, 30), helm)]] : way, samples = [];
       // first the level's own start, as its first frame shows it (the camera sat in the cove's well roof, pass 268)
@@ -439,7 +429,7 @@ function install({ FOOT, STUCK }) {
           if (!worst || g.gap < worst.gap) worst = g;
           if (g.sim < CONTACT && (!press || g.gap < press.gap)) { press = g; newWorst = true; } }
         // the deepest the two pressed together so far (within the last 10 steps): the frame to look at
-        if (newWorst) await frame(page, `fight-${id.slice(3)}`);
+        if (newWorst) await frame(page, `fight-${id.replace(/^[^-]+-/, '')}`);
         if (r.won) break;
       }
       const foeLine = foes.frames ? { frames: foes.frames, mean: +(foes.sum / foes.frames).toFixed(2), close: foes.close, inside: foes.inside, min: foes.min, minFig: foes.minFig } : null;

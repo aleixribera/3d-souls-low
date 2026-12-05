@@ -58,11 +58,40 @@ none and starts at the top. Before their block-out, each sheet takes this delta:
   of each, the node group 2.3 -> 1.1 min). Check: time a headless `engineContext()` build with the level, before and
   after, logged in the progress doc; no more than Corvel's on the same machine. No test held this for Corvel: the
   block-out pass adds one.
-- **Make the tools see the island.** PLAN S5's first passes make `camera-walk`, `glitch-sweep`, `story-curve` and
-  `fresh-play` read any level from its data; until that lands, and for the rest: `fresh-play`, `camera-walk`, `glitch-sweep`, `player-contrast-check`,
-  `foe-fade-frames`, `scene-glide`, `corvel-frames`, `isle-fps` and `flash-meter` carry Corvel's or Gull Rock's
-  ways and places in tables. Check: each runs with `--level=<id>` (or reads the spots from the level, as
-  `brightness-check` does) in this pass, not when a later step needs it.
+- **Make the tools see the island.** `camera-walk`, `glitch-sweep`, `story-curve` and `fresh-play` read any level
+  from its data (pass 366, below). The rest (`player-contrast-check`, `foe-fade-frames`, `scene-glide`,
+  `corvel-frames`, `isle-fps`, `flash-meter`) still carry Corvel's or Gull Rock's ways and places in tables. Check:
+  each runs with `--level=<id>` (or reads the spots from the level, as `brightness-check` does) in this pass, not
+  when a later step needs it.
+
+### The level tools: how to run them (pass 366)
+
+They take `--level=<id>` (or `--level <id>`) and read everything from `js/levels/<file>.js` through
+`tools/level-way.cjs`: the fights (`gated`, in order), checkpoints, scenes, helm and boss (`story.boss`). Nothing
+in a tool names an island. Two optional fields, both validated at load:
+- `walk: [[x, z], ...]` or `[x, z, floor y]` on the level: the way across, as a player walks it. Without it, the
+  way is the start, then each fight's way in and its first foe's post, then the helm. Add one when that misses a
+  stair, a corner or a loop worth walking (Corvel walks each stair down and back up).
+- `approach: [x, z, facing]` on a zone: where `camera-walk --fight` and `glitch-sweep fights` put the player. Without
+  it, 12 m from its first foe toward the way out of the fight before, facing him. Give one where that point lands
+  somewhere wrong (Brann's: on the gangway, not the pier).
+
+Browsers through `node tools/browser-lock.cjs run <pass> -- <cmd>` (or `remote-test --pull docs/scorecard/now <cmd>`):
+- `node tools/camera-walk.cjs --level=<id> [--phone] [--fight=<zone> --secs=25] [--at=<step>,... --tag=before]`:
+  walks the way with the game's own camera; exit 1 on a hidden player, a near-plane cut, a snap. Frames
+  `docs/scorecard/now/camwalk-<id>-*.jpg`; `--fight` checks the camera keeps player and foes readable in one fight.
+- `node tools/glitch-sweep.cjs [walk] [zfight] [fights] --level=<id>`: camera inside geometry along the way
+  (each fight's way in, or `walk` on a level without fights), z-fighting, figures pressed into each other in each
+  fight (the boss's entrance, a boss a scene casts, left out). Exit 1 over `BARS`; `.scratch/glitch-sweep.json`.
+- `node tools/fresh-play.cjs --level=<id>`: a draft of the island from its start, walked (A* on its floor) and
+  fought by the test bot to its boss's fall and the result: stuck, falls, fight sizes, quiet stretches, a forced death
+  at the first checkpoint, text overlaps, console. Frames `fresh-*.jpg` and `fresh-play.txt` in `OUT` (default
+  `docs/scorecard/now`). With no `--level`: the new save, Gull Rock's tutorial, Set sail, Corvel.
+
+Node only (no browser):
+- `CLIMB=1 node tools/story-curve.cjs 8 --level=<id>`: every fight in order, then the boss, with the new player's
+  bot: health each fight takes, the climb's checks, the boss's blows. Without `CLIMB`, the boss alone; `FOES=1` the
+  foes alone. Several levels: `--level=gull-rock,corvel`.
 
 ## 3. Foes
 

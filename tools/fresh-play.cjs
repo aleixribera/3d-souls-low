@@ -16,16 +16,21 @@
 //   respawn   at the first checkpoint after the first fight past it: a death there brings back its foes, not the ones before
 //   errors    page errors and console errors
 // Exit 1 on a failed step or a page error.
-// Usage: node tools/browser-lock.cjs run <pass> -- node tools/fresh-play.cjs [--no-death] [--limit=<s per fight>]
+// Any Story level (pass 366, PLAN S5): --level=<id> plays that level from its start as a draft (Practice's frame, no save),
+// walked and fought the same way to its boss's fall and the result; the goals are each fight's first foe's post. Without --level (or with the level the tutorial's helm sails to), the new save
+// above: the title, the tutorial level (the one with a `course`), its helm, Set sail, and the level it sails to.
+// Usage: node tools/browser-lock.cjs run <pass> -- node tools/fresh-play.cjs [--level=<id>] [--no-death] [--limit=<s per fight>]
 require('../tests/low-priority.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('../tests/browser.cjs');
 const { createServer } = require('../server/index.cjs');
 
-const flags = process.argv.slice(2), flag = n => (flags.find(f => f.startsWith(`--${n}=`)) || '').slice(n.length + 3);
+const flags = require('./level-way.cjs').args(process.argv.slice(2), ['level', 'limit']), flag = n => (flags.find(f => f.startsWith(`--${n}=`)) || '').slice(n.length + 3);
 const out = process.env.OUT ? path.resolve(process.env.OUT) : path.join(__dirname, '..', 'docs', 'scorecard', 'now');
-const LIMIT = +flag('limit') || 150, forceDeath = !flags.includes('--no-death');
+const LIMIT = +flag('limit') || 150, forceDeath = !flags.includes('--no-death'), target = flag('level') || null;
+const levelWay = require('./level-way.cjs');
+const short = id => id.replace(/^[^-]+-/, '');   // a zone's or a scene's id without its level's prefix (cv-dock: dock)
 
 // In the page: the planner, the walker and the fighter, all on the test clock.
 function install() {
@@ -86,12 +91,12 @@ function install() {
     if (F.k === P.length - 1 && l < 0.6) { F.k = P.length; return { x: 0, z: 0, has: false }; }
     return { x: dx / l, z: dz / l, has: true };
   };
-  // The next goal: the first fight not won, its first foe's post (Brann's: up the gangway onto his deck).
+  // The next goal: the first fight not won, its first foe's post (Brann's on his deck: the gangway's scene wakes him on the way).
   F.next = () => {
     const L = Game.level;
     for (const g of L.gated) { const z = Game.zones.find(q => q.id === g.id); if (!z.gate.open) {
-      if (g.id === 'cv-brann') return { id: g.id, to: [87, -50, 5] };
-      const a = z.actors.find(e => e.alive()) || z.actors[0]; return { id: g.id, to: [a.home.x, a.home.z, a.home.y] }; } }
+      const a = z.actors.find(e => e.alive()) || z.actors[0];
+      return { id: g.id, to: [a.home.x, a.home.z, a.home.y || 0] }; } }
     return null;
   };
   // Run up to `secs` of game; stops early on a beat: a scene starts, a fight wakes or ends, a checkpoint, a death, stuck.
@@ -157,7 +162,7 @@ const SECS = `(s => { const { sim } = __arena.tests; for (let i = 0, n = Math.ro
   for (const f of fs.readdirSync(out)) if (/^fresh-\d\d/.test(f)) fs.rmSync(path.join(out, f));
   const app = createServer({ dev: true }); await new Promise(r => app.server.listen(0, '127.0.0.1', r));
   const url = `http://127.0.0.1:${app.server.address().port}/combat-arena-3d.html#dev`;
-  const browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const browser = await chromium.launch({ ...(process.platform === 'win32' ? { channel: 'msedge' } : {}), headless: true });
   const failed = [], notes = [];
   const step = (cond, what) => { if (!cond) failed.push(what); console.log(`  ${cond ? 'ok' : 'FAIL'}: ${what}`); };
   const note = s => { notes.push(s); console.log('  ' + s); };
@@ -182,8 +187,13 @@ const SECS = `(s => { const { sim } = __arena.tests; for (let i = 0, n = Math.ro
     console.log(`    frame ${name}`);
   };
   try {
-    console.log('Fresh player, level 1 (desktop, keyboard)');
     await page.goto(url); await page.waitForFunction(() => window.__arenaReady && window.__arena.tests && window.__arena.tests.course, null, { timeout: 120000 });
+    // the tutorial's way: the level with a course, and where its helm sails (its first door)
+    const sailsTo = await page.evaluate(() => { const T = ALL_LEVELS.find(l => l.course && l.story); return T && T.story.doors[0] ? T.story.doors[0].to : null; });
+    const opening = !target || target === sailsTo;
+    console.log(`Fresh player, ${opening ? 'level 1' : target} (desktop, keyboard)`);
+    let here;
+    if (opening) {
     await page.evaluate(() => { if (typeof showcase !== 'undefined' && showcase.running) showcase.stop(); Game.showMenu('main'); });
     await page.waitForTimeout(800); await shot('title');
     for (let i = 0; i < 8 && await page.evaluate(() => Game.menuItems[Game.selected].name) !== 'Story'; i++) await page.keyboard.press('ArrowDown');
@@ -191,18 +201,19 @@ const SECS = `(s => { const { sim } = __arena.tests; for (let i = 0, n = Math.ro
     await page.waitForFunction(() => Game.screen === 'storyRun', null, { timeout: 15000 });
     await page.waitForTimeout(500); await shot('story-menu');
     await page.keyboard.press('Enter');
-    await page.waitForFunction(() => storyRun.active() && Game.level.id === 'gull-rock' && Game.loading <= 0, null, { timeout: 90000 });
-    step(true, 'a new save: Story, Begin by Enter, Gull Rock loads');
+    await page.waitForFunction(() => storyRun.active() && Game.level && Game.loading <= 0, null, { timeout: 90000 });
+    const first = await page.evaluate(() => ({ id: Game.level.id, name: Game.level.name })), tag = first.id.split('-')[0];
+    step(true, `a new save: Story, Begin by Enter, ${first.name} loads`);
     // The test clock from here on.
     await page.evaluate(install);
     await page.evaluate(`window.__secs = ${SECS}`);
     await page.evaluate(() => { __arena.tests.sim.begin(); Game.loading = 0; $('loading').classList.remove('show'); });
     if (await page.evaluate(() => storyCutscene.active)) {
-      await page.evaluate(() => window.__secs(2.5)); await shot('gull-opening');
+      await page.evaluate(() => window.__secs(2.5)); await shot(`${tag}-opening`);
       await page.evaluate(() => __arena.tests.sim.until(() => !storyCutscene.active, 20));
     }
     await page.evaluate(() => __arena.tests.sim.step(30));   // the course: the driver's own stick (sim.move) while it runs
-    await shot('gull-yard');
+    await shot(`${tag}-yard`);
     const ids = await page.evaluate(() => course.steps());
     for (const [i, id] of ids.entries()) {
       await page.evaluate(() => window.__secs(0.8));
@@ -214,34 +225,51 @@ const SECS = `(s => { const { sim } = __arena.tests; for (let i = 0, n = Math.ro
         const ok = __arena.tests.course.do(id); __arena.tests.sim.until(() => course.state.step !== id || course.state.over, 4); return { ok, now: course.state.over ? 'over' : course.state.step }; }, id);
       step(c.show && idle && r.ok, `tutorial ${id}: card "${c.title}", idle 4 s stays, done by the move (now ${r.now})`);
     }
-    const boat = await page.evaluate(() => { const { sim } = __arena.tests; const got = sim.until(() => storyCutscene.active && storyCutscene.id === 'gr-boat', 8) >= 0; sim.seconds(1.5); return got; });
-    if (boat) await shot('gull-boat');
-    if (boat) { await page.evaluate(() => window.__secs(2.6)); await shot('gull-boat-helm'); }   // (pass 362) close on her lit wheel
+    // the scene the course's end plays (Gull Rock's boat), if any
+    const boat = await page.evaluate(() => { const { sim } = __arena.tests; const got = sim.until(() => storyCutscene.active, 8) >= 0; const id = storyCutscene.id; sim.seconds(1.5); return got ? id : null; });
+    if (boat) await shot(`${tag}-${short(boat)}`);
+    if (boat) { await page.evaluate(() => window.__secs(2.6)); await shot(`${tag}-${short(boat)}-helm`); }   // (pass 362) close on her lit wheel
     await page.evaluate(() => { const { sim } = __arena.tests; sim.until(() => !storyCutscene.active, 10); sim.step(10); });
-    await page.evaluate(() => window.__secs(1)); await page.waitForTimeout(700); await shot('gull-way');   // play again: where to go
+    await page.evaluate(() => window.__secs(1)); await page.waitForTimeout(700); await shot(`${tag}-way`);   // play again: where to go
+    // to her helm: the path planned on the walkable floor (as the walk below), walked by the test's stick
     const sail = await page.evaluate(() => {
-      const { sim } = __arena.tests, H = Game.level.story.helm, J = Game.level.rooms.find(r => r.id === 'jetty'), G = Game.level.rooms.find(r => r.id === 'gangway');
-      const mid = r => [(r.rect[0] + r.rect[1]) / 2, (r.rect[2] + r.rect[3]) / 2], gw = mid(G), a = J.turn;
-      for (const [x, z] of [[J.rect[0] + 3, mid(J)[1] + 0.3], [gw[0] + Math.sin(a) * 1.6, gw[1] - Math.cos(a) * 1.6], gw, [gw[0] - Math.sin(a) * 2, gw[1] + Math.cos(a) * 2], H.at]) sim.walkTo(x, z, 0.4, 12);
+      const { sim } = __arena.tests, H = Game.level.story.helm, p = Game.player, P = __fresh.plan([p.x, p.z, p.y], [H.at[0], H.at[1]]) || [];
+      for (let i = 2; i < P.length; i += 2) sim.walkTo(P[i][0], P[i][1], 0.4, 6);
+      sim.walkTo(H.at[0], H.at[1], 0.4, 12);
       sim.step(4); return storyChart.open;
     });
     step(sail, 'the boat, then walked to her helm: the chart opens');
-    await shot('gull-chart');
+    await shot(`${tag}-chart`);
     await page.keyboard.press('Enter');
     await page.evaluate(() => { const { sim } = __arena.tests; if (!storyCutscene.active) { storyChart.choose(0); document.querySelector('#storyChart .sail').click(); } });
-    await page.evaluate(() => __arena.tests.sim.until(() => Game.level.id === 'corvel', 20));
-    await page.waitForFunction(() => Game.level.id === 'corvel', null, { timeout: 60000 });
+    await page.evaluate(id => __arena.tests.sim.until(() => Game.level.id !== id, 20), first.id);
+    await page.waitForFunction(id => Game.level.id !== id, first.id, { timeout: 60000 });
     for (let i = 0; i < 300 && await page.evaluate(() => Game.loading > 0 || Game.worldWaiting); i++) await page.waitForTimeout(100);   // the real clock: the opening must not play unseen
     await page.evaluate(() => { Game.worldWaiting = false; Game.loading = 0; $('loading').classList.remove('show'); $('fade').classList.remove('show'); });
-    step(await page.evaluate(() => Game.level.id === 'corvel'), 'Set sail: Corvel loads');
-    // Corvel: the walker and the fighter
+    here = await page.evaluate(() => ({ id: Game.level.id, name: Game.level.name }));
+    step(here.id === sailsTo, `Set sail: ${here.name} loads`);
+    } else {   // --level: that level from its start, as a draft
+      await page.evaluate(() => { if (typeof showcase !== 'undefined' && showcase.running) showcase.stop(); });
+      await page.evaluate(id => storyRun.draft(id), target);
+      await page.waitForFunction(id => Game.level && Game.level.id === id && Game.loading <= 0, target, { timeout: 90000 });
+      await page.evaluate(install);
+      await page.evaluate(`window.__secs = ${SECS}`);
+      await page.evaluate(() => { __arena.tests.sim.begin(); Game.loading = 0; $('loading').classList.remove('show'); $('fade').classList.remove('show'); });
+      here = await page.evaluate(() => ({ id: Game.level.id, name: Game.level.name }));
+      step(true, `${here.name} loads (a draft)`);
+    }
+    await levelWay.install(page);
+    const fightsHere = await page.evaluate(() => __levelFights()), bossZones = fightsHere.filter(f => f.boss).map(f => f.id), lv = here.id.split('-')[0];
+    const bossName = await page.evaluate(() => { const L = Game.level, id = L.story && L.story.boss; return id && ENEMY_BY_ID[id] ? ENEMY_BY_ID[id].name : 'the boss'; });
+
+    // The level: the walker and the fighter
     await page.evaluate(lim => { Game.moveInput = __fresh.stick; __fresh.mode = 'walk'; __fresh.path = null; __fresh.limit = lim; __fresh.t = 0; }, LIMIT);
     if (await page.evaluate(() => storyCutscene.active)) {
-      await page.evaluate(() => window.__secs(3)); await shot('corvel-landing-view');
-      await page.evaluate(() => window.__secs(4)); await shot('corvel-landing-view-2');
+      await page.evaluate(() => window.__secs(3)); await shot(`${lv}-landing-view`);
+      await page.evaluate(() => window.__secs(4)); await shot(`${lv}-landing-view-2`);
       await page.evaluate(() => __arena.tests.sim.until(() => !storyCutscene.active, 30));
     }
-    await page.evaluate(() => window.__secs(0.6)); await shot('corvel-landed');
+    await page.evaluate(() => window.__secs(0.6)); await shot(`${lv}-landed`);
     const fights = []; let fight = null, deathForced = false, quietFrom = 0, cpFirst = null, sceneShots = 0;
     for (let guard = 0; guard < 400; guard++) {
       const beats = await page.evaluate(() => __fresh.run(30));
@@ -272,9 +300,9 @@ const SECS = `(s => { const { sim } = __arena.tests; for (let i = 0, n = Math.ro
           await page.evaluate(() => { const { sim } = __arena.tests; for (let i = 0; i < 1800 && storyCutscene.active; i++) { sim.step(1); if (i % 3 === 2) Game.render(1, 3 * CONFIG.step); } });
         }
         await page.evaluate(() => window.__secs(3));
-        await shot(`fight-${zoneIds.replace(/cv-/g, '')}`); fight.shot = true;
+        await shot(`fight-${b.zones.map(short).join('+')}`); fight.shot = true;
         // The checkpoint check, once: the first fight past the first checkpoint, a death mid-fight
-        if (forceDeath && !deathForced && cpFirst && !zoneIds.includes('brann')) {
+        if (forceDeath && !deathForced && cpFirst && !b.zones.some(id => bossZones.includes(id))) {
           deathForced = true;
           const before = await page.evaluate(cp => ({ open: Game.zones.filter(z => z.gate.open).map(z => z.id), cp }), cpFirst);
           await page.evaluate(() => { const F = __fresh; F.mode = 'walk'; F.path = []; F.k = 0; Game.player.die(); });   // the stick let go
@@ -302,7 +330,7 @@ const SECS = `(s => { const { sim } = __arena.tests; for (let i = 0, n = Math.ro
         const s = await page.evaluate(() => ({ hp: Game.player.hp === Game.player.maxHp, flasks: Game.player.inventory.flask ? Game.player.inventory.flask.count + "/" + Game.player.inventory.flask.max : "none" }));
         note(`t ${t.toFixed(0)} s: checkpoint ${b.id}: health full ${s.hp}, heals full ${s.flasks}`);
         if (!cpFirst) cpFirst = b.id;
-        await page.evaluate(() => window.__secs(0.5)); await shot(`checkpoint-${b.id.slice(3)}`);
+        await page.evaluate(() => window.__secs(0.5)); await shot(`checkpoint-${short(b.id)}`);
       } else if (b.kind === 'death') {
         note(`t ${t.toFixed(0)} s: death at ${b.at}${b.awake ? '' : ' with no foe awake'}${b.fall ? ' (a fall)' : ''}`);
         if (!b.awake || b.fall) failed.push(`death outside a fight at ${b.at}`);
@@ -310,7 +338,7 @@ const SECS = `(s => { const { sim } = __arena.tests; for (let i = 0, n = Math.ro
         await page.evaluate(() => { __fresh.mode = 'walk'; __fresh.path = null; });
         fight = null;
       } else if (b.kind === 'stuck') {
-        note(`t ${t.toFixed(0)} s: STUCK at ${b.at} toward ${b.goal}`); await shot(`stuck-${b.goal.slice(3)}`);
+        note(`t ${t.toFixed(0)} s: STUCK at ${b.at} toward ${b.goal}`); await shot(`stuck-${short(b.goal)}`);
         failed.push(`stuck at ${b.at}`);
         await page.evaluate(() => { const F = __fresh, q = F.path[Math.min(F.k + 4, F.path.length - 1)]; __arena.tests.sim.place(q[0], q[1], q[2] + 0.5); F.k = Math.min(F.k + 4, F.path.length - 1); });
       } else if (b.kind === 'fall') { note(`FALL at ${b.at}`); failed.push(`fall at ${b.at}`); await shot('fall'); break; }
@@ -319,7 +347,7 @@ const SECS = `(s => { const { sim } = __arena.tests; for (let i = 0, n = Math.ro
       else if (b.kind === 'done') { await page.evaluate(() => __arena.tests.sim.until(() => storyResult.open, 30)); await shot('win-result'); break; }
     }
     const res = await page.evaluate(() => ({ open: storyResult.open, r: storyRun.run.result, deaths: __fresh.deaths, t: __fresh.t, cps: __fresh.checkpoints }));
-    step(res.open, `Brann falls, the result: ${res.r ? `rank ${res.r.rank}, ${res.r.time.toFixed(0)} s` : 'none'}; ${res.deaths} deaths; ${res.t.toFixed(0)} s on Corvel; checkpoints ${res.cps.join(', ')}`);
+    step(res.open, `${bossName} falls, the result: ${res.r ? `rank ${res.r.rank}, ${res.r.time.toFixed(0)} s` : 'none'}; ${res.deaths} deaths; ${res.t.toFixed(0)} s on ${here.name}; checkpoints ${res.cps.join(', ')}`);
     step(!errors.length, `console clean${errors.length ? ': ' + [...new Set(errors)].join(' | ') : ''}`);
     fs.writeFileSync(path.join(out, 'fresh-play.txt'), [...notes, '', 'fights:', ...fights, '', ...failed.map(f => 'FAIL: ' + f)].join('\n') + '\n');
   } catch (e) { failed.push(e.message.split('\n')[0]); console.log('  FAIL: ' + e.stack); }

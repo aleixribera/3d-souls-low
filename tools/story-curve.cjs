@@ -13,7 +13,7 @@
 // sleep or come later), as strong as the chapter's foes (roadMight) with the flasks found before the chapter, each at
 // full health (a bonfire before it). Prints falls per fight and per chapter's walk (the sum: falls expected on the way
 // to the boss). Loose foes (`dispersed`) are not fought.
-// LEVEL=corvel (pass 217, PLAN S4): a Story run's level (js/story-run.js, a `story` block) instead of the old road: its
+// LEVEL=corvel or --level=corvel (pass 217, PLAN S4): a Story run's level (js/story-run.js, a `story` block) instead of the old road: its
 // boss zone (or with FOES its other zones) with that zone's own `might`, the run's flasks (CONFIG.storyRun.flasks), and
 // the tries a fall costs (MIGHT='{"damage":1.5}' tries a might in place of the zone's): a new player should beat the boss in 2-4 tries (wins 25-50%), a skilled one in 1-2 (50%+).
 // NO_TURNS=1 (pass 273): LEVEL's fights without its attack turns (js/crowd.js), which they otherwise fight with.
@@ -31,7 +31,9 @@ const { fork } = require('child_process');
 const os = require('os');
 try { os.setPriority(0, os.constants.priority.PRIORITY_LOW); } catch (e) { /* not allowed: run as is */ }
 
-const trials = Number(process.argv[2] || 8), LIMIT = Number(process.env.LIMIT || 400), base = !!process.env.BASE, climb = !!process.env.CLIMB, foes = !!process.env.FOES && !climb;
+// (pass 366) --level=<id>[,<id>] (or --level <id>) is LEVEL=: any Story level, its fights and boss read from its data.
+const argv = require('./level-way.cjs').args(process.argv.slice(2), ['level']), levelFlag = (argv.find(a => a.startsWith('--level=')) || '').slice(8);
+const trials = Number(argv.find(a => !a.startsWith('--')) || 8), LIMIT = Number(process.env.LIMIT || 400), base = !!process.env.BASE, climb = !!process.env.CLIMB, foes = !!process.env.FOES && !climb;
 const road = process.env.ROAD ? JSON.parse(process.env.ROAD) : null;
 const global = (sim, name) => sim.inspect().Game.update.constructor('return ' + name)();
 // SKILLED=1 (pass 174): the skilled player, as tools/rush-curve.cjs's (tools/skilled-bot.cjs: fitted to Aleix's replay, pass 189).
@@ -64,7 +66,7 @@ function setup(sim) {
 }
 const probe = createSimulation(); setup(probe);
 // Each fight: [chapter number, level id, enemy ids, label]: the chapter's boss fight, or with FOES its ordinary gated fights.
-const LEVEL = process.env.LEVEL || null;
+const LEVEL = levelFlag || process.env.LEVEL || null;
 const roadOf = () => LEVEL ? LEVEL.split(',').map(level => ({ level })) : global(probe, 'STORY').chapters;
 // Each fight: [chapter, level, enemy ids, label, its place among the level's fights, a boss fight].
 const chapters = roadOf().flatMap((c, i) => {

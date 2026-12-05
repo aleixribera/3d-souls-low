@@ -1139,6 +1139,19 @@ function validateData({ visual = true } = {}) {
     if ('turns' in L) need(validTurns(L.turns, num, false), `${where}: turns may set at and fighters (whole, 1 or more), gap, hold, archerGap, wait, reserve, breakerTell and feint { chance, depth, time } (0 or more), and nothing else.`);
     for (const k of ['wakeZones', 'clearGates', 'steer', 'fullTracking']) if (k in L) need(typeof L[k] === 'boolean', `${where}: ${k} must be true or false.`);
     if ('story' in L || (L.gated || []).some(g => 'checkpoint' in g)) validateStoryLevel(L, where, need, num);   // the Story frame (PLAN S2)
+    // (pass 366, PLAN S5) the tools that walk a level (tools/camera-walk.cjs, tools/glitch-sweep.cjs): `walk` the way a player
+    // takes across it, points [x, z] or [x, z, floor y], each on a floor; a zone's `approach` [x, z, facing] where a player
+    // stands to walk into its fight (tools; left out: 12 m from its first foe toward the way out of the fight before).
+    if ('walk' in L) { const T = L.layout === 'rooms' ? terrainFor(L) : { floorY: () => NaN }; need(Array.isArray(L.walk) && L.walk.length >= 2 && L.walk.every(q => Array.isArray(q) && (q.length === 2 || q.length === 3) && q.every(num) && Number.isFinite(T.floorY(q[0], q[1], (q[2] ?? 40) + 1))),
+      `${where}: walk (a rooms level's) is two or more points [x, z] or [x, z, y], each on a floor.`); }
+    for (const g of L.gated || []) if ('approach' in g) { const T = terrainFor(L); need(Array.isArray(g.approach) && g.approach.length === 3 && g.approach.every(num) && Number.isFinite(T.floorY(g.approach[0], g.approach[1])),
+      `${where} zone "${g.id}": approach is [x, z, facing] on a floor.`); }
+    // a zone's `ground` (pass 364, tools/glitch-sweep.cjs --zone): the room its fight is on, where the player walks in from,
+    // an open stretch of its edge (gap [x0, x1, z0, z1]) and the way the roam walks over it ([x, z] or [x, z, 1]: at a rail)
+    for (const g of L.gated || []) if ('ground' in g) { const G = g.ground, xz = q => Array.isArray(q) && q.length === 2 && q.every(num);
+      need(G && (L.rooms || []).some(r => r.id === G.room) && xz(G.from) && (!('gap' in G) || (Array.isArray(G.gap) && G.gap.length === 4 && G.gap.every(num)))
+        && Array.isArray(G.way) && G.way.length >= 2 && G.way.every(q => Array.isArray(q) && (q.length === 2 || (q.length === 3 && q[2] === 1)) && q.every(num)),
+        `${where} zone "${g.id}": ground is { room (one of its rooms), from [x, z], gap [x0, x1, z0, z1], way [[x, z] or [x, z, 1], ...] }.`); }
     // (pass 264) a zone's camera fit, read by js/game-view.js on any level
     for (const g of L.gated || []) need(!('view' in g) || (!!g.view && num(g.view.distance) && g.view.distance >= 0.6 && g.view.distance <= 1.6), `${where} zone "${g.id}": view is { distance } from 0.6 to 1.6 (a share of the camera's distance).`);
     if ('harbour' in L) validateHarbour(L, where, need, num, visual);   // a harbour's sea and ships (PLAN S4, js/sea-dress.js)

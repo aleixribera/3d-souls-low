@@ -21,7 +21,7 @@
 // Clips (--clip=<name> [--from=<step> --to=<step>]): the steps recorded at the game camera, 30 fps, to
 // docs/scorecard/now/camera-<name>[-<tag>].mp4 (a fight records all of it). --lock: a foe walks the path 3.5 m ahead
 // of the player (its own fighting held), locked on, so a corner is turned in lock-on.
-// Usage: node tools/browser-lock.cjs run <pass> -- node tools/camera-walk.cjs [--level=corvel|gull-rock] [--phone]
+// Usage: node tools/browser-lock.cjs run <pass> -- node tools/camera-walk.cjs [--level=<any Story level id>] [--phone]
 //   [--no-shots] [--at=1200,3400] [--tag=before] [--fight=cv-elite --secs=25] [--clip=stairs --from=900 --to=1500] [--lock]
 require('../tests/low-priority.cjs');
 const fs = require('node:fs');
@@ -29,7 +29,8 @@ const path = require('node:path');
 const { chromium } = require('../tests/browser.cjs');
 const { createServer } = require('../server/index.cjs');
 
-const flags = process.argv.slice(2), flag = n => (flags.find(f => f.startsWith(`--${n}=`)) || '').slice(n.length + 3);
+const flags = require('./level-way.cjs').args(process.argv.slice(2), ['level', 'at', 'tag', 'fight', 'secs', 'clip', 'from', 'to', 'trace']);
+const flag = n => (flags.find(f => f.startsWith(`--${n}=`)) || '').slice(n.length + 3);
 const level = flag('level') || 'corvel', phone = flags.includes('--phone'), shots = !flags.includes('--no-shots');
 const at = flag('at') ? flag('at').split(',').map(Number) : null, tag = flag('tag'), fight = flag('fight'), secs = +flag('secs') || 25;
 const clip = flag('clip'), from0 = +flag('from') || 0, to0 = +flag('to') || Infinity, lockOn = flags.includes('--lock');
@@ -37,21 +38,10 @@ const root = path.join(__dirname, '..'), out = path.join(root, 'docs', 'scorecar
 const NEAR = 0.3, JUMP = 0.06, JUMP_DEG = 1.2, MAX_SHOTS = 12, SMALL = 0.07;
 // The most a walk may show (steps): a wall between the camera and the player, the near plane cutting one, a snap.
 const BARS = { hidden: 0, cut: 0, jump: 0, stair: 0, off: 0, small: 0, veiled: 0, turn: 0 };
-// The way, in order: points the player walks to (x, z), each reached by the planned path. A stair is walked down and
-// back up: its two ends (js/levels/<level>.js `ramps`, 2 m out onto the floors they join).
-const ROUTES = {
-  // (pass 310c) the big island: the beach, the quay, the market, up the stair (and down and up again) to the square,
-  // the street up to the church, the elite's yard, down the cliff road (and back up and down) past the fort's gate,
-  // the fort, down the pier stair (and up and down again), the pier, up the gangway onto his deck.
-  corvel: [[-6, -92], [5, -80], [32, -30], [60, 20], [65, 44], [65, 60], [65, 44], [65, 60], [65, 90], [102, 87], [142, 87],
-    [172, 92], [189, 66], [189, 18], [189, 66], [189, 18], [195, -24], [168, -42], [135, -42], [168, -42], [135, -42],
-    [124, -42], [102, -44], [90, -44], [87, -50]],
-  // each fight's way in: x, z, floor y, facing (12 m from its first foe toward the way out of the fight before)
-  fights: { 'cv-beach': [-1, -87.4, 0, 0.5], 'cv-quay': [32, -39, 0, 0], 'cv-market': [48.3, 15.7, 0, 0.8], 'cv-stair-head': [65, 54.5, 6, 0],
-    'cv-square': [63.9, 82.2, 6, -0.2], 'cv-elite': [160.1, 95.3, 12, 1.4], 'cv-cliff': [187.9, 53.9, 14, -3], 'cv-fort': [193.2, -6.1, 16, 3],
-    'cv-dock': [133.5, -39.1, 3, -1.5], 'cv-brann': [95.5, -46.5, 5, -2.4] },
-  'gull-rock': [[2.5, 0.5], [6, -2], [13, -2], [6, 5], [2.5, 0.5]],   // (pass 313) the yard, round its dummies
-};
+// The way, in order: points the player walks to (x, z), each reached by the planned path: the level's own `walk`, else its
+// start, each fight's way in and post, its helm (tools/level-way.cjs). A fight (--fight) starts at its way in: the zone's
+// `approach`, else 12 m from its first foe toward the way out of the fight before, facing him.
+const levelWay = require('./level-way.cjs');
 
 function install() {
   const W = window.__cw = {};
@@ -262,8 +252,11 @@ function install() {
   const meshes = await page.evaluate(() => __cw.collect());
   if (flag('trace')) await page.evaluate(t => { __cw.trace = t; }, flag('trace').split(',').map(Number));
   let path_ = [];
+  await levelWay.install(page);
   if (fight) {
-    const f = ROUTES.fights[fight];
+    const z = (await page.evaluate(() => __levelFights())).find(q => q.id === fight);
+    if (!z) throw new Error(`${level} has no fight "${fight}"`);
+    const f = z.at.map(v => +v.toFixed(1));   // to a decimetre, as the old table was
     await page.evaluate(([f, end, rec]) => { const p = Game.player;
       p.x = p.px = f[0]; p.z = p.pz = f[1]; p.y = p.py = world.floorY(f[0], f[1], f[2] + 1); p.yaw = p.pyaw = f[3]; p.vx = p.vz = 0;
       Game.cam.yaw = f[3]; Game.updateCamera(0, true);
@@ -271,7 +264,7 @@ function install() {
     console.log(`${level} fight ${fight}: ${meshes} meshes, ${secs} s`);
   } else {
     // the path, leg by leg, from where the player stands
-    const route = ROUTES[level];
+    const route = (await page.evaluate(() => __levelWay())).map(q => [q[0], q[1]]);
     await page.evaluate(([x, z]) => { const p = Game.player; p.x = p.px = x; p.z = p.pz = z; p.y = p.py = world.floorY(x, z, 30); p.vx = p.vz = 0; }, route[0]);
     let from = [route[0][0], route[0][1], await page.evaluate(() => Game.player.y)];
     for (let i = 1; i < route.length; i++) {

@@ -326,7 +326,15 @@ const CORVEL = (() => {
   });
   const BRANN = [87, 5, -55];
   const brannZone = { id: 'cv-brann', might: { damage: 0.7, pace: 1.6, health: 1.2, rest: 0.55, chain: 0.85, fires: false }, view: { distance: 1.25 },
-    trigger: poly(DECK), floor: 5, way: { x: 87, z: -60, along: 'x', width: 10 }, why: 'Brann on his own deck at sunset: you came for his ship',
+    trigger: poly(DECK), floor: 5, way: { x: 87, z: -60, along: 'x', width: 10 },
+    approach: [95.5, -46.5, -2.4],   // (pass 366) the tools' way into his fight (tools/level-way.cjs): on the gangway, facing him
+    // (pass 364, moved into the data by pass 366) his deck as tools/glitch-sweep.cjs --zone roams it: the room, where the player
+    // walks in from (the entrance plays on the way), the way over it ([x, z, 1]: a point at or past a rail), the gangway's gap
+    ground: { room: 'deck', from: [99, -44], gap: [93, 101, -47.5, -40.5], way: [
+      [92.5, -44], [89.6, -58.5], [89.6, -64.6], [84.4, -64.6], [84.4, -59.4], [89.6, -59.4],   // up the gangway, round the mast
+      [87, -66, 1], [80, -66, 1], [80, -44, 1], [80, -22, 1], [87, -22, 1], [89.2, -24.4], [89.2, -27.2], [87, -27.2], [94, -22, 1], [94, -44, 1], [94, -66, 1],   // the bow, each rail and corner, the helm
+      [87, -50], [82, -30], [92, -30], [87, -62.9, 1], [92.5, -44], [99, -44]] },   // across, into the mast's face, off down the gangway
+    why: 'Brann on his own deck at sunset: you came for his ship',
     enemies: [{ enemy: 'pillagerCaptain', spawn: { x: BRANN[0], y: BRANN[1], z: BRANN[2], yaw: r3(face(BRANN[0], BRANN[2], [97, -44])) } }] };
 
   // Sunset over the burning town (Aleix: "Brann is fought on his ship's deck at sunset"): the sun low in the west, behind
@@ -350,6 +358,13 @@ const CORVEL = (() => {
     wallHeight: 6, gateHeight: 3.2, gateThickness: 0.5,
     atmosphere, townLook, rooms, ramps, blocks, houses, props, harbour,
     start: { ...start, yaw: r3(face(start.x, start.z, [60, -30])) },   // the bay, his ship and the burning town in one view
+    // (pass 310c, tools/camera-walk.cjs) the way across, as the tools walk it: the beach, the quay, the market, up the stair
+    // (and down and up again) to the square, the street up to the church, the elite's yard, down the cliff road (and back
+    // up and down) past the fort's gate, the fort, down the pier stair (and up and down again), the pier, up the gangway
+    // onto his deck. A stair is walked down and back up: its two ends, 2 m out onto the floors they join.
+    walk: [[-6, -92], [5, -80], [32, -30], [60, 20], [65, 44], [65, 60], [65, 44], [65, 60], [65, 90], [102, 87], [142, 87],
+      [172, 92], [189, 66], [189, 18], [189, 66], [189, 18], [195, -24], [168, -42], [135, -42], [168, -42], [135, -42],
+      [124, -42], [102, -44], [90, -44], [87, -50]],
     bonfires: [],
     gated: [...SPOTS.map(zoneOf), brannZone],
     dispersed: [],
