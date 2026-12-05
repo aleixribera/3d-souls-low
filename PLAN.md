@@ -7,7 +7,7 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
 - **Three tracks side by side:** Boss Rush (R), Story (S) and Speed (P), each taking its own items in order. Passes
   run at once as many as make sense on separate files (Aleix, 2026-12-04: "Run more passes at the same time if you
   want, as long as it makes sense and they won't trip over each other"), sharing the browser slots; the Fedora laptop
-  is open for testing ("the laptop is open for testing!"). A track waits on another only where an item says so.
+  is open for testing. A track waits on another only where an item says so.
 - **No usage limit.**
 - **Fast passes** ("cut the time to 1/10th"; "there was a lot of bloat"): a pass is as short as its work allows. One test and one frame while working; judges,
   readers and 1x plays once per item, at its end, with the diff review; scripted plays at `ARENA_FAST`. Passes whose files don't overlap run at once, browsers over the PC's two slots and the laptop; a
@@ -15,8 +15,7 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
 - **Tests stay short** (Aleix: "the game just gets stuck on long tests"): CI under 8 min,
   the node group under 60 s, any one check a pass runs under 2 min, waits on CI or a lock count. A
   check over its budget is cut down in the pass that sees it; each coach run names the slowest, the next free slot
-  shortens one. Now: browser checks faster (Aleix, 2026-12-05): one warm browser per pass, frames batched,
-  low resolution where size doesn't matter, the laptop holding all it can. Check: test and wait minutes per pass fall.
+  shortens one. Browser checks fast: one warm browser per pass, frames batched, the laptop holding all it can.
 - **Nothing waits on Aleix:** "if I find something I will tell you". Taste picks are the judges', each with a
   `Call:` line; what he finds when he plays comes in first in line. The level-1 gate is open (2026-12-05: "WE ARE
   READY TO START WORKING ON THE OTHER LEVELS"); his notes' shared fixes land in the kit every island uses.
@@ -49,7 +48,10 @@ Done: P, S1-S3, S4a, S4c, S7, R1-R4.
 1. Mosshorn's door opens to players (its track is in), with its push.
 2. Freeflow's core (S4): inputs; zip and strike travel; blue/red signals; combo, stun, takedown; rally healing,
    lanterns, flasks out; the crowd camera. Then the tutorial redone, Corvel's foes reworked (door Brute first), out.
-3. Alongside, on other files: Normal the only preset (P1); island places, boss models, music and scenes.
+3. **Every island fully built by tomorrow** (Aleix, 2026-12-05: "We need all islands fully built by tomorrow,
+   manage to accomplish it bro!"): alongside the core, on other files, all of S5 at once as far as files, browser
+   slots, Blender and the laptop allow: places, foes, boss model (S4b), music, scenes, door. Fights tuned once the
+   core lands. Normal the only preset (P1).
 - **Nothing freeflow replaces gets work:** block, guard, lock-on, flasks, heavy, fight tuning and boss tries on any
   island wait for the core. An item a newer VISION rule or doc replaces goes to BACKLOG.
 
@@ -76,13 +78,13 @@ its encounters, transitions, then menus (speed on P1), worst first by a fresh re
 **S4b. The other 13 bosses' new models** (9 to go; each before its island), past the old simple sheet (Aleix, 2026-12-05: "the bosses underwent a rework"), in Blender, through every
 attack, the weapon check, big; its attacks show its island, a moveset of its own (no re-skin rule, 2026-12-05); bot numbers refit; Rush takes each.
 
-**S5. The other 13 islands** (now). Its first pass writes `docs/story/island-recipe.md`: the
+**S5. The other 13 islands** (now). Recipe: `docs/story/island-recipe.md`: the
 steps, tools, judge prompts and fails that built Corvel, so no island relearns them: how to build, never what
 ("bigger, smaller, different shapes ... not just a reskin"). Its first passes also clean the slate (VISION, 2026-12-05): every
 old level, campaign, foe, model, test, reference and draft that is not the new world goes, so none can steer an
 island (Rush keeps a boss till its new one); and make the tools island-wide: camera-walk, glitch-sweep, story-curve and fresh-play read any level from
 its data; foe behaviour becomes data (how a foe moves, closes in, flanks, leaps, hides, swarms), so a new foe is a
-new idea, not hp and attacks on one walk (Aleix: "change the formula ... wildly, experiment"). Then islands fast, as many at once as don't overlap (Aleix: "the loop can manage it"), tier 2 first, each built around its boss's reworked model. Each island's plan, before building,
+new idea, not hp and attacks on one walk (Aleix: "change the formula ... wildly, experiment"). Then islands fast, as many at once as don't overlap, tier 2 first, each built around its boss's reworked model. Each island's plan, before building,
 names its one big idea, changing how it plays, not looks (Aleix, 2026-12-05):
 Mosshorn a chase, the stag hunting you and learning; Hook Rock a riot to turn on both sides;
 Hushfall a silence where noise draws foes. No two islands share it. A fresh reader given every earlier island's frames fails it if it reads as a reskin or the idea doesn't change play. Its foes each fight their own
