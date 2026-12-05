@@ -3,11 +3,12 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-- 341 (Story): 338's finds: a started fight holds (`fightHold`), Brann's fall and Gemini's name shown, flashes toned; met.
+- 341 (Story): 338's finds met.
 - 345 (Combat camera) 2 of 2: a foe between camera and player thins (judges 2/3); gangway, Gemini start, market wall cut (`docs/camera.md`).
-- Pass 337 (Story): level 1 foes met, 6/7/7. Pass 340: bars, lock mark, tells over each foe's drawn top;
-  his face lit; met (`docs/story/foes/bars-340.jpg`, `tells-340.jpg`).
+- 337/340 (Story): level 1 foes met 6/7/7; bars and tells over each foe's top (`docs/story/foes/`).
 - 294 (Bosses): Aldric reworked; awaits Aleix.
+- 346 (Bosses) 1 of 2: Brann no 3x repeats, bill off the deck; tells 6/5/5 not met: Cleave and Cuts wind-ups alike
+  (`docs/bosses/pillager-captain.md`).
 - Pass 344 (Bosses): Brann polish met: after preferred 4/4, 6/5/5.5/5.5 vs 4 (`docs/bosses/brann-344.jpg`).
 - 332 (Bosses): `stature` 2 of 2 cut: shaped legs, necks, fitted coat; Warden 5/5/5, Ostrey 4/4/5 (`docs/bosses/stature-332.jpg`).
 - 313/315 (Story): tutorial met, Gull Rock a yard (`js/course.js`).
