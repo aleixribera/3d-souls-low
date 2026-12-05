@@ -42,9 +42,14 @@ for (let w = 0; w < 20 && !seenInWeekly; w++) {
 }
 assert.ok(seenInWeekly, 'vesper is drawn in Weekly Runs');
 
-// Must NOT appear in any Story campaign or level.
+// Must NOT appear in any Story campaign or level, but as the Story's last boss: Gemini at Starspire's top (STORY.md 14,
+// pass 447), her own zone only.
 for (const L of ALL_LEVELS) {
   for (const g of L.gated || []) {
+    if (L.id === 'starspire' && g.id === 'ss-gemini') {
+      assert.ok((g.enemies || []).every(m => m.enemy === 'vesper') && L.story && L.story.boss === 'vesper', 'Starspire: Gemini alone in her zone, the level boss');
+      continue;
+    }
     assert.notEqual(g.enemy, 'vesper', `level ${L.id} gated must not spawn vesper`);
     for (const m of g.enemies || []) assert.notEqual(m.enemy, 'vesper', `level ${L.id} zone ${g.id} must not spawn vesper`);
   }

@@ -200,7 +200,8 @@
         storyCutscene.stop();
         if (cut.trigger) {   // where it plays: the player stepping into its trigger
           const t = cut.trigger, r = isPoly(t) ? areaBounds(t) : Array.isArray(t[0]) ? t[0] : t, x = (r[0] + r[1]) / 2, z = (r[2] + r[3]) / 2;
-          sim.place(x, z, world.floorY(x, z, 60));
+          const fy = world.floorY(x, z, 60);   // (pass 447) a trigger above 60 m (Starspire's gallery): the floor there
+          sim.place(x, z, Number.isFinite(fy) ? fy : world.floorY(x, z));
         } else if (cut.lantern) {   // (pass 409) where it plays: at its lantern, lit
           const b = world.bonfires.find(q => q.lantern && q.id === cut.lantern);
           sim.place(b.spawn.x, b.spawn.z, world.floorY(b.spawn.x, b.spawn.z, b.y + 2)); Game.player.yaw = b.spawn.yaw; Game.cam.yaw = b.spawn.yaw;

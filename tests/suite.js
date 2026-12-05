@@ -780,8 +780,9 @@
   });
   for (const d of [...A.ENEMY_DEFS, ...A.TEST_DEFS]) test(`regression: every duel runs 20 s and the enemy engages: ${d.id}`, () => {
     Game.startFight(d.id); sim.begin();
-    // (pass 384) a foe that never takes a step (js/foe-moves.js `still`) waits for the player: he starts 2 m off it
-    if (d.moves && d.moves.approach && d.moves.approach.style === 'still') {
+    // (pass 384) a foe that never takes a step (js/foe-moves.js `still`) waits for the player: he starts 2 m off it;
+    // (pass 447) so does one hidden as part of the place (`hide`) until he comes near
+    if (d.moves && (d.moves.approach && d.moves.approach.style === 'still' || d.moves.hide)) {
       const p = Game.player, e = Game.duel, dx = p.x - e.x, dz = p.z - e.z, k = 2 / (Math.hypot(dx, dz) || 1);
       p.x = p.px = e.x + dx * k; p.z = p.pz = e.z + dz * k;
     }
