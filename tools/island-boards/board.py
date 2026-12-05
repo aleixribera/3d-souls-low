@@ -1,4 +1,4 @@
-# blender -b --factory-startup -P tools/island-boards/board.py -- <mosshorn|hookrock> <key|lineup> <out.png> [scale]
+# blender -b --factory-startup -P tools/island-boards/board.py -- <mosshorn|hookrock|hushfall> <key|lineup> <out.png> [scale]
 # The key view and the figure line-up of an island's style board (docs/islands/<id>/). compose.py lays them out.
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -80,7 +80,7 @@ def mosshorn_key():
     point((F.x, F.y - 1, 33), 500, '#5af0e0', 3)
     point((F.x + 2, F.y + 6, 32.5), 300, '#ff5ac8', 1)
     stagman((F.x - 1.6, F.y + 4.2, 30.55), rot=-15, s=1.2)
-    stagman((F.x + 2.0, F.y + 5.4, 30.55), rot=25, s=1.2)
+    capman((F.x + 3.0, F.y + 6.4, 30.55), rot=25, s=1.0)
     player((F.x + 0.2, F.y - 1.0, 30.55), rot=180)
     box((F.x + 2, F.y + 24, 24), (16, 10, 8), mat('#1e3a3a'), ink=0.1)      # a dark ledge past the cap
     hunger((F.x + 0.3, F.y + 22.5, 28.0), rot=8, s=1.0)
@@ -94,7 +94,7 @@ def mosshorn_key():
 def hookrock_key():
     sky('#8a949e', '#3a424c', 0.9)
     INK['w'] = 0.05
-    lime, lime2, navy, rockc = mat('#c4c4bc'), mat('#a2a49e'), mat('#1e2a52'), mat('#5a5c5a')
+    lime, lime2, navy, rockc = mat('#c4c4bc'), mat('#a2a49e'), mat('#3a4664'), mat('#5a5c5a')   # navy: Bertil's slate (pass 367)
     wet = mat('#7a7e7c', bands=(0.3, 0.7), lo=0.35, mid=0.7)
     cyl((0, 0, 26.5), 24, 63, rockc, r2=19.5, seg=40, ink=0.14)
     cyl((0, 0, -0.5), 400, 1, mat('#1a3038'), ink=0)
@@ -127,6 +127,7 @@ def hookrock_key():
     # the riot: a Chain Gang and a Turnkey, turning on you
     chain_pair(at(24.6, -1.8, 54.0), rot=30 + 25, s=1.25)
     turnkey(at(24.0, 3.6, 54.0), rot=30 - 20, s=1.0)
+    bolter(at(21.9, -5.6, 56.2), rot=30 + 60, s=1.0)                 # the Bolter clinging to the cell wall, about to drop
     player(at(29.4, 0.2, 54.0), rot=210)
     # Big Bertil leaning over the yard wall above them, helm tipped down at you, the cage hand coming over
     b = bertil(at(17.8, 1.0, 59.5), rot=30, s=1.0, lamp=True)
@@ -136,22 +137,68 @@ def hookrock_key():
     sun((60, 10, 20), 1.1, '#b8c4d4')
     game_camera(at(36.4, 0.8, 57.6), at(23.0, 0.6, 56.4))
 
+def hushfall_key():
+    # dawn in a white sea fog; a line of basalt pillars stepping out to sea, timber bridges between; the fight on a
+    # pillar top under a wrapped bell; the Bell Warden on the last and highest pillar, his bell catching the sun
+    sky('#eebf86', '#e6ebe8', 1.1)   # no volume: it ate the sky; the fog is in the far pillars' pale values
+    INK['w'] = 0.06
+    basalt, basalt2, deck, wood = mat('#2e3238'), mat('#3e444a'), mat('#9a6a3a'), mat('#5a3a22')
+    cyl((0, 0, -0.5), 500, 1, mat('#6a8e94'), ink=0)
+    pillars = [(0, 0, 30, 12), (-34, 40, 32, 9), (24, 52, 36, 8), (-18, 66, 40, 8), (6, 86, 45, 11), (-44, -4, 22, 7), (44, 14, 26, 6), (-56, 84, 30, 8), (52, 90, 34, 7)]
+    for i, (x, y, z, r) in enumerate(pillars):
+        far = min(1.0, max(0.0, (y - 20) / 75))   # fog: farther pillars paler
+        cyl((x, y, z / 2), r, z, mat(['#2e3238', '#4e565c', '#7a8488', '#9aa4a6'][int(far * 3)]), seg=7, r2=r * 0.9, ink=0.12 * (1 - far * 0.6))
+        if i: cyl((x, y, z + 0.3), r * 0.92, 0.6, deck, seg=7, ink=0.05)
+        if i in (1, 3):
+            box((x, y + 2, z + 3), (6, 5, 5), mat('#d8d0c0'), ink=0.06)
+            cyl((x, y + 2, z + 7), 6.5, 2.5, mat('#8a2018'), seg=4, r2=0.5, rot=(0, 0, 45), ink=0.06)   # a temple roof
+    def bridge(a, b, sag):
+        A, B = Vector(a), Vector(b); n = 12
+        pts = [A.lerp(B, t / n) - Vector((0, 0, sag * math.sin(math.pi * t / n))) for t in range(n + 1)]
+        for p, q in zip(pts, pts[1:]): rod(p, q, 0.5, deck, ink=0.04)
+        for sx in (-1, 1):
+            off = (B - A).cross(Vector((0, 0, 1))).normalized() * 3 * sx
+            for p, q in zip(pts, pts[1:]): rod(p + off + Vector((0, 0, 1.4)), q + off + Vector((0, 0, 1.4)), 0.06, mat('#c8a870'), ink=0)
+    bridge((-6, 10, 30.2), (-30, 33, 32.2), 4); bridge((-26, 42, 32.2), (17, 50, 36.2), 5)
+    bridge((20, 58, 36.2), (-12, 63, 40.2), 4); bridge((-14, 72, 40.2), (1, 77, 45.2), 2)
+    # the bell court on the last pillar, and the Bell Warden there, his bell lit by the sun breaking through
+    bell_warden((6, 88, 45.6), rot=0, s=1.0, woken=True)
+    point((6, 84, 51), 3000, '#ffd890', 4)
+    # the fight pillar: flagstones, a wrapped bell on its post, the Timekeeper and an Echo novice
+    F = Vector((0, -2, 30.0))
+    cyl((F.x, F.y + 2, F.z + 0.25), 11.4, 0.5, mat('#b8ae98'), seg=7, ink=0.05)
+    for sx in (-1, 1): box((F.x + 5.5 + sx * 1.6, F.y + 9, F.z + 2.6), (0.4, 0.4, 5), wood, ink=0.04)
+    box((F.x + 5.5, F.y + 9, F.z + 5.1), (3.8, 0.45, 0.45), wood, ink=0.04)
+    cyl((F.x + 5.5, F.y + 9, F.z + 3.6), 1.0, 1.7, mat('#c89a3a'), r2=0.6, ink=0.06)
+    for k in range(4): torus((F.x + 5.5, F.y + 9, F.z + 3.0 + k * 0.4), 0.95 - k * 0.09, 0.08, mat('#efe6cc'), ink=0.01)
+    for k in range(6): box((F.x + 4.2 + k * 0.5, F.y + 9.1, F.z + 4.4), (0.12, 0.02, 0.7), mat('#efe6cc'), ink=0.01)
+    timekeeper((F.x - 1.8, F.y + 4.4, F.z + 0.5), rot=-10, s=1.0)
+    echo_novice((F.x + 2.4, F.y + 5.6, F.z + 0.5), rot=20, s=1.0)
+    player((F.x + 0.2, F.y - 1.0, F.z + 0.5), rot=180)
+    sun((70, 0, 175), 2.2, '#ffd8a0')
+    sun((40, 0, 20), 0.5, '#b8c8d8')
+    game_camera((F.x + 1.2, F.y - 7.8, F.z + 4.9), (F.x + 0.4, F.y + 4, F.z + 2.4))
+
 def lineup():
     INK['w'] = 0.035
     sky('#ffffff', '#ffffff', 0.0)
     sun((50, 0, 30), 4.0, '#ffffff')
     ground = None
     if island == 'mosshorn':
-        player((-7.0, 0, 0), rot=10); stagman((-5.0, 0, 0), rot=15, s=1.2); barrelback((-1.8, 0, 0), rot=20, s=1.25)
-        yearling((2.4, 0, 0), rot=-90); hunger((8.6, 0, 0), rot=-70)
-        camera((2.0, -40, 3.0), (2.0, 0, 3.0), lens=50, ortho=20.5)
+        player((-8.2, 0, 0), rot=10); stagman((-6.4, 0, 0), rot=15, s=1.2); barrelback((-3.6, 0, 0), rot=20, s=1.25)
+        capman((-0.2, 0, 0), rot=10); yearling((3.2, 0, 0), rot=-90); hunger((8.6, 0, 0), rot=-70)
+        camera((1.0, -40, 3.0), (1.0, 0, 3.0), lens=50, ortho=21.5)
+    elif island == 'hushfall':
+        player((-8.6, 0, 0), rot=10); echo_novice((-6.6, 0, 0), rot=10); timekeeper((-4.0, 0, 0), rot=10)
+        temple_dog((-0.9, 0, 0), rot=60); carillon((2.6, 0, 0), rot=15); bell_warden((7.6, 0, 0), rot=15)
+        camera((0.0, -40, 3.0), (0.0, 0, 3.0), lens=50, ortho=21.5)
     else:
-        player((-7.0, 0, 0), rot=10); chain_pair((-4.2, 0, 0), rot=10, s=1.25); turnkey((-0.9, 0, 0), rot=15)
-        trusty((2.0, 0, 0), rot=10); bertil((7.8, 0, 0), rot=15)
-        camera((1.6, -40, 3.0), (1.6, 0, 3.0), lens=50, ortho=20.5)
+        player((-8.2, 0, 0), rot=10); chain_pair((-5.6, 0, 0), rot=10, s=1.25); turnkey((-2.4, 0, 0), rot=15)
+        bolter((-0.2, 0, 0), rot=15); trusty((2.6, 0, 0), rot=10); bertil((7.8, 0, 0), rot=15)
+        camera((0.6, -40, 3.0), (0.6, 0, 3.0), lens=50, ortho=21.5)
 
 reset()
-{'key': {'mosshorn': mosshorn_key, 'hookrock': hookrock_key}.get(island), 'lineup': lineup}[what]() if what == 'lineup' else \
-    {'mosshorn': mosshorn_key, 'hookrock': hookrock_key}[island]()
+KEYS = {'mosshorn': mosshorn_key, 'hookrock': hookrock_key, 'hushfall': hushfall_key}
+lineup() if what == 'lineup' else KEYS[island]()
 W, H = (1600, 900) if what == 'key' else (1800, 640)
 render(out, W * pct // 100, H * pct // 100, transparent=(what == 'lineup'))

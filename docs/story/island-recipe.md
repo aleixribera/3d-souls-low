@@ -12,7 +12,7 @@ An island is one pass per step below unless a step is small. Each step lands pro
 
 - **Start from the boss as the game draws it now**, never the old simple sheet (`docs/story/islands-sheet.jpg`,
   `docs/story/world/`). Why: "the bosses underwent a rework, and they don't look like the older simpler models
-  anymore" (Aleix, 2026-12-05). Check: `BOSS=<id> node tools/browser-lock.cjs run <n> -- node tools/scorecard-frames.cjs
+  anymore" (Aleix, 2026-12-05). Check: `BOSS=<id> ENEMY=<id> node tools/browser-lock.cjs run <n> -- node tools/scorecard-frames.cjs
   docs/islands/<island>/boss fights windup` and `node tools/model-lab-shot.cjs <modelId> <out.png>` are in the island's
   folder, and the palette, shapes, foes and arena are drawn from them. If the boss has no reworked model yet, S4b's model
   comes first.

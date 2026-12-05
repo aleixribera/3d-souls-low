@@ -218,8 +218,9 @@ def hunger(at=(0, 0, 0), rot=0, s=1.0, dark=False):
     """The Antlered Hunger, 5 m to the tines: a predator's stance, head held low before a hump of black quills,
     a long bare skull with deep sockets and an open fanged jaw, gaunt ribbed flanks, taloned forefeet, a crown of
     antlers wider than it is tall, two crews' hats speared on the tines."""
-    hide, mane, bone, eye = mat('#3a2a22'), mat('#16141a'), mat('#e6dcc0'), mat('#ffb43a', 9)
-    rib, maw, moss = mat('#b8ac90'), mat('#8a1a1a'), mat('#3e6a3a')
+    # colours from the game's model (docs/islands/mosshorn/boss/, pass 367): rust hide, near-black quills, yellow eyes, lime moss
+    hide, mane, bone, eye = mat('#7a3418'), mat('#2a1c18'), mat('#eadcc0'), mat('#ffd400', 9)
+    rib, maw, moss = mat('#c8b890'), mat('#c0201a'), mat('#6ad03a', 1.5)
     with Rec() as R:
         ball((0, 0.5, 2.3), 1.0, hide, scale=(0.7, 1.5, 0.66))                  # starved barrel, hips higher at the back
         ball((0, -0.55, 2.75), 1.05, mane, scale=(0.95, 0.95, 1.0))             # heavy shoulders under the mane
@@ -266,7 +267,7 @@ def hunger(at=(0, 0, 0), rot=0, s=1.0, dark=False):
         cyl((1.85, -1.75, 5.05), 0.42, 0.26, mat('#b02a22'), r2=0.24, rot=(18, -22, 0), scale_xy=(1, 0.75))
         cyl((-2.3, -1.95, 5.5), 0.4, 0.26, mat('#2a4aa0'), r2=0.22, rot=(-12, 28, 0), scale_xy=(1, 0.75))
         rod((0, 1.6, 2.6), (0, 2.0, 2.0), 0.12, mane, r2=0.02)
-    return group(R.objs, at, rot, s)
+    g = group(R.objs, at, rot, s); g.rotation_euler[0] = math.radians(-12); return g   # chest high, as the game's stands
 
 def yearling(at=(0, 0, 0), rot=0, s=0.56):
     return quad(at, rot, s, mat('#6a5a3a'), mat('#3e6a3a'), mat('#c8b894'), mat('#ffb43a', 6),
@@ -277,10 +278,10 @@ def chain_pair(at=(0, 0, 0), rot=0, s=1.0):
     with Rec() as R:
         skin, iron = mat('#e0b48a'), mat('#24262c')
         for k, (x, lean) in enumerate(((-0.75, -8), (0.75, 8))):
-            stripes(x, 0, 0.5, 1.35, 0.27, 0.32, 6, '#e8642a', '#f4f0e6')
-            rod((x - 0.1, 0, 0.0), (x - 0.1, 0, 0.5), 0.08, mat('#f4f0e6')); rod((x + 0.1, 0, 0.0), (x + 0.1, 0, 0.5), 0.08, mat('#e8642a'))
+            stripes(x, 0, 0.5, 1.35, 0.27, 0.32, 6, '#24262c', '#f4f0e6')
+            rod((x - 0.1, 0, 0.0), (x - 0.1, 0, 0.5), 0.08, mat('#f4f0e6')); rod((x + 0.1, 0, 0.0), (x + 0.1, 0, 0.5), 0.08, mat('#24262c'))
             ball((x, -0.02, 1.55), 0.2, skin)
-            cyl((x, 0, 1.72), 0.2, 0.08, mat('#e8642a'), r2=0.16)
+            cyl((x, 0, 1.72), 0.2, 0.08, mat('#24262c'), r2=0.16)
             arm_end = (x + (0.55 if k == 0 else -0.25), -0.35, 1.5 if k == 0 else 0.7)
             rod((x + 0.28 * (1 if k == 0 else -1), 0, 1.25), arm_end, 0.08, skin)
             torus((x, 0, 0.1), 0.12, 0.03, iron, rot=(0, 0, 0))
@@ -290,9 +291,9 @@ def chain_pair(at=(0, 0, 0), rot=0, s=1.0):
     return group(R.objs, at, rot, s)
 
 def turnkey(at=(0, 0, 0), rot=0, s=1.0):
-    """The warder on his rounds: navy greatcoat, stovepipe cap, a giant key and a ring of manacles. ~2.4 m."""
+    """The warder on his rounds: his master's slate coat and rust leathers, stovepipe cap, a giant key and a ring of manacles. ~2.4 m."""
     with Rec() as R:
-        navy, brass, skin, iron = mat('#22305a'), mat('#e0b040'), mat('#e8c09a'), mat('#2a2c30')
+        navy, brass, skin, iron = mat('#3a4664'), mat('#e0b040'), mat('#e8c09a'), mat('#2a2c30')
         cyl((0, 0, 0.75), 0.48, 1.4, navy, r2=0.36)
         ball((0, -0.05, 1.3), 0.45, navy, scale=(1, 0.85, 0.9))
         for z in (0.9, 1.15, 1.4): ball((0, -0.43, z), 0.04, brass, ink=0)
@@ -304,6 +305,7 @@ def turnkey(at=(0, 0, 0), rot=0, s=1.0):
         box((0.78, -0.48, 1.05), (0.06, 0.22, 0.28), iron)
         rod((-0.45, 0, 1.6), (-0.62, -0.1, 1.0), 0.11, navy)
         torus((-0.62, -0.1, 0.85), 0.2, 0.025, iron, rot=(70, 0, 0))           # ring of manacles
+        box((0, -0.47, 0.8), (0.6, 0.08, 1.0), mat('#a8442a'))               # rust leather apron, as his master's
         cyl((-0.3, -0.35, 0.65), 0.1, 0.22, mat('#ffd860', 6))               # lantern
     return group(R.objs, at, rot, s)
 
@@ -311,51 +313,222 @@ def trusty(at=(0, 0, 0), rot=0, s=1.0):
     """Bertil's favourite: a huge convict in a gaoler's cap Bertil gave him, his own little cage. ~2.9 m."""
     with Rec() as R:
         skin, iron = mat('#d8a882'), mat('#2a2c30')
-        stripes(0, 0, 0.9, 2.2, 0.5, 0.62, 7, '#e8642a', '#f4f0e6', scale_xy=(1, 0.8))
-        rod((-0.22, 0, 0), (-0.25, 0, 0.95), 0.16, mat('#f4f0e6')); rod((0.22, 0, 0), (0.25, 0, 0.95), 0.16, mat('#e8642a'))
+        stripes(0, 0, 0.9, 2.2, 0.5, 0.62, 7, '#24262c', '#f4f0e6', scale_xy=(1, 0.8))
+        rod((-0.22, 0, 0), (-0.25, 0, 0.95), 0.16, mat('#f4f0e6')); rod((0.22, 0, 0), (0.25, 0, 0.95), 0.16, mat('#24262c'))
         ball((0, -0.25, 2.35), 0.25, skin)
-        cyl((0, -0.25, 2.62), 0.14, 0.1, mat('#22305a'), r2=0.12)
+        cyl((0, -0.25, 2.62), 0.14, 0.1, mat('#3a4664'), r2=0.12)
         rod((-0.62, 0, 2.0), (-1.0, -0.4, 1.4), 0.17, skin); rod((-1.0, -0.4, 1.4), (-1.0, -0.7, 2.2), 0.14, skin)
         # the little cage on his palm, a crab in it
         cyl((-1.0, -0.75, 2.3), 0.3, 0.05, iron)
         for i in range(10):
             a = i / 10 * math.tau
             rod((-1.0 + 0.28 * math.cos(a), -0.75 + 0.28 * math.sin(a), 2.3), (-1.0 + 0.18 * math.cos(a), -0.75 + 0.18 * math.sin(a), 2.85), 0.015, iron, ink=0.01)
-        stripes(-1.0, -0.75, 2.33, 2.55, 0.06, 0.05, 3, '#e8642a', '#f4f0e6'); ball((-1.0, -0.75, 2.6), 0.05, mat('#e0b48a'))
+        stripes(-1.0, -0.75, 2.33, 2.55, 0.06, 0.05, 3, '#24262c', '#f4f0e6'); ball((-1.0, -0.75, 2.6), 0.05, mat('#e0b48a'))
         rod((0.62, 0, 2.0), (0.9, -0.3, 1.2), 0.17, skin)
         rod((0.92, -0.35, 1.1), (1.1, -0.2, 0.3), 0.1, mat('#5a4030'))          # a cell door bar for a club
     return group(R.objs, at, rot, s)
 
 def bertil(at=(0, 0, 0), rot=0, s=1.0, lamp=False):
-    """Big Bertil, 5 m: navy greatcoat humped over his head, bucket helm with a painted smile, key, cage on his palm."""
+    """Big Bertil, 5 m, as pass 358's model draws him (docs/islands/hookrock/boss/, pass 367): a slate coat under a matted
+    fur hump, a rust leather apron past the hem, a rusted bucket helm with burning eye slits over a grin of jagged white
+    teeth, sallow forearms, a rust key whose bow is two crossed rings, a black iron cage of prisoners, a lantern at the hip."""
     with Rec() as R:
-        navy, coat2, leather, skin, iron, white = mat('#1e2a52'), mat('#2a3a6a'), mat('#5a3a26'), mat('#e6d2c0'), mat('#3a3a40'), mat('#f6f2ea')
-        rod((-0.55, 0, 0), (-0.6, 0, 1.6), 0.35, mat('#26262a')); rod((0.55, 0, 0), (0.6, 0, 1.6), 0.35, mat('#26262a'))
-        cyl((0, 0, 2.25), 1.25, 1.8, navy, r2=1.0)
-        ball((0, 0.1, 3.4), 1.25, coat2, scale=(1.15, 0.95, 0.85))
-        ball((0, 0.3, 4.1), 0.95, leather, scale=(1.2, 0.9, 0.55))           # the hump of mantle
-        cyl((0, -0.85, 3.65), 0.48, 0.85, iron, rot=(-15, 0, 0), r2=0.44)     # bucket helm, sunk forward
-        box((0, -1.33, 3.5), (0.5, 0.04, 0.06), white, rot=(-15, 0, 0), ink=0) # the painted smile
-        box((-0.22, -1.36, 3.58), (0.06, 0.04, 0.12), white, rot=(-15, 0, -20), ink=0)
-        box((0.22, -1.36, 3.58), (0.06, 0.04, 0.12), white, rot=(-15, 0, 20), ink=0)
-        box((0, -1.3, 3.82), (0.55, 0.04, 0.06), mat('#ffd860', 8) if lamp else mat('#0a0a0e'), rot=(-15, 0, 0), ink=0)
-        cyl((0, -0.92, 4.15), 0.26, 0.14, navy, r2=0.22)                     # tiny cap
-        # key arm
-        rod((1.2, 0, 3.4), (1.7, -0.6, 2.4), 0.3, coat2); ball((1.75, -0.7, 2.3), 0.28, skin)
-        rod((1.75, -0.75, 2.3), (2.4, -1.6, 5.0), 0.09, iron)
-        torus((2.5, -1.75, 5.35), 0.42, 0.1, iron, rot=(70, 0, 40))
-        box((1.6, -0.55, 1.6), (0.15, 0.4, 0.6), iron)
-        # cage arm, palm up, the birdcage of prisoners
-        rod((-1.2, 0, 3.4), (-1.75, -0.6, 2.5), 0.3, coat2); rod((-1.75, -0.6, 2.5), (-1.85, -1.3, 2.7), 0.26, skin)
-        cyl((-1.9, -1.5, 2.8), 0.7, 0.12, iron)
+        slate, slate2, fur, rust, skin, iron, white = mat('#3c4456'), mat('#4a5266'), mat('#8a6a48'), mat('#a8442a'), mat('#c8a070'), mat('#1e1e24'), mat('#f6f2ea')
+        boot, band, eye = mat('#2a2226'), mat('#b0302a'), mat('#ff8a2a', 9 if lamp else 6)
+        for sx in (-1, 1):
+            cyl((0.6 * sx, 0, 0.55), 0.42, 1.1, boot, r2=0.36); cyl((0.6 * sx, 0, 1.25), 0.38, 0.3, band, r2=0.4)
+            cyl((0.6 * sx, 0, 1.6), 0.4, 0.5, slate)
+        cyl((0, 0, 2.55), 1.2, 1.9, slate, r2=1.05)
+        box((0, -1.08, 2.2), (1.3, 0.12, 1.9), rust, rot=(4, 0, 0))           # the apron, past the hem
+        cyl((0, 0, 3.1), 1.16, 0.22, mat('#5a2a1e'), r2=1.16)                # belt
+        ball((0, 0.15, 3.75), 1.3, slate2, scale=(1.2, 0.95, 0.75))
+        ball((0, 0.45, 4.45), 1.05, fur, scale=(1.25, 0.95, 0.6))            # the fur hump over his head
+        cyl((0, -0.75, 4.05), 0.55, 0.95, rust, rot=(-12, 0, 0), r2=0.5)     # bucket helm, sunk forward
+        for i in range(9):                                                   # the grin: jagged white teeth
+            x = -0.36 + i * 0.09
+            box((x, -1.28, 3.86 - (0.03 if i % 2 else 0)), (0.06, 0.05, 0.16 if i % 2 else 0.12), white, rot=(-12, 0, 0), ink=0)
+        for sx in (-1, 1):
+            box((0.2 * sx, -1.3, 4.22), (0.24, 0.05, 0.07), eye, rot=(-12, 0, 18 * sx), ink=0)   # burning eye slits
+        # key arm: sallow forearm, the rust key, its bow two crossed rings
+        rod((1.3, 0, 3.8), (1.8, -0.5, 2.8), 0.34, slate2); rod((1.8, -0.5, 2.8), (1.95, -0.9, 2.3), 0.28, skin)
+        rod((1.95, -1.0, 2.25), (2.5, -1.7, 4.9), 0.11, rust)
+        torus((2.62, -1.85, 5.3), 0.45, 0.11, rust, rot=(70, 0, 40)); torus((2.62, -1.85, 5.3), 0.45, 0.11, rust, rot=(70, 90, 40))
+        for k in range(3): box((1.95 + k * 0.06, -0.95, 1.95 - k * 0.22), (0.4, 0.12, 0.12), rust)
+        # cage arm, palm up, the black cage of prisoners
+        rod((-1.3, 0, 3.8), (-1.8, -0.6, 2.85), 0.34, slate2); rod((-1.8, -0.6, 2.85), (-1.9, -1.3, 3.0), 0.28, skin)
+        cyl((-1.95, -1.5, 3.1), 0.72, 0.12, iron)
         for i in range(14):
             a = i / 14 * math.tau
-            rod((-1.9 + 0.66 * math.cos(a), -1.5 + 0.66 * math.sin(a), 2.85), (-1.9 + 0.3 * math.cos(a), -1.5 + 0.3 * math.sin(a), 4.2), 0.03, iron, ink=0.015)
-        torus((-1.9, -1.5, 4.25), 0.3, 0.05, iron)
+            rod((-1.95 + 0.68 * math.cos(a), -1.5 + 0.68 * math.sin(a), 3.15), (-1.95 + 0.3 * math.cos(a), -1.5 + 0.3 * math.sin(a), 4.5), 0.035, iron, ink=0.015)
+        torus((-1.95, -1.5, 4.55), 0.3, 0.05, iron)
         for dx, dy in ((-0.2, 0.05), (0.18, -0.1)):
-            stripes(-1.9 + dx, -1.5 + dy, 2.86, 3.35, 0.11, 0.12, 4, '#e8642a', '#f4f0e6')
-            ball((-1.9 + dx, -1.5 + dy, 3.45), 0.09, mat('#e0b48a'))
-        cyl((0.9, -0.6, 1.5), 0.22, 0.4, mat('#ffd860', 7 if lamp else 2.5))   # lantern at the hip
+            stripes(-1.95 + dx, -1.5 + dy, 3.16, 3.65, 0.11, 0.12, 4, '#f4f0e6', '#24262c')
+            ball((-1.95 + dx, -1.5 + dy, 3.75), 0.09, mat('#e0b48a'))
+        cyl((1.05, -0.55, 2.2), 0.2, 0.45, mat('#ff8a2a', 7 if lamp else 4))   # lantern at the hip
+    return group(R.objs, at, rot, s)
+
+def bolter(at=(0, 0, 0), rot=0, s=1.0):
+    """Hook Rock's mover: a wiry escaped convict, 2.3 m stood up, crouched to spring, a shiv in each long hand,
+    broken shackles on his wrists. He runs the cell bars sideways and drops on you."""
+    with Rec() as R:
+        skin, iron, steel = mat('#d8a882'), mat('#24262c'), mat('#d8dce4')
+        stripes(0, 0.1, 0.95, 1.75, 0.22, 0.3, 6, '#f4f0e6', '#24262c', scale_xy=(1, 0.8))
+        for sx in (1, -1):                                                    # legs bent deep, wide
+            rod((0.18 * sx, 0.1, 0.95), (0.5 * sx, -0.25, 0.55), 0.1, mat('#f4f0e6'))
+            rod((0.5 * sx, -0.25, 0.55), (0.45 * sx, 0.15, 0.05), 0.08, skin)
+            rod((0.26 * sx, 0.0, 1.65), (0.75 * sx, -0.35, 1.2), 0.07, skin)  # long arms, low and out
+            rod((0.75 * sx, -0.35, 1.2), (0.95 * sx, -0.7, 0.65), 0.06, skin)
+            torus((0.92 * sx, -0.65, 0.72), 0.08, 0.03, iron, rot=(60, 0, 0))
+            rod((0.97 * sx, -0.75, 0.62), (1.1 * sx, -1.15, 0.6), 0.03, steel, r2=0.004)
+            for k in range(3): torus((0.95 * sx, -0.6 + k * 0.1, 0.55 - k * 0.12), 0.05, 0.018, iron, rot=(0, 90, 0), ink=0.01)
+        ball((0, -0.25, 1.9), 0.17, skin, scale=(0.9, 1.1, 1))
+        ball((0.07, -0.4, 1.93), 0.03, mat('#101010'), ink=0); ball((-0.07, -0.4, 1.93), 0.03, mat('#101010'), ink=0)
+        cyl((0, -0.22, 2.05), 0.18, 0.07, mat('#24262c'), r2=0.16)
+    return group(R.objs, at, rot, s)
+
+def capman(at=(0, 0, 0), rot=0, s=1.0):
+    """Mosshorn's rooted foe: a glow-cap 2.8 m tall that never takes a step. A slit face on the stem, two root arms,
+    roots spread round its foot, cyan spots on a wide cap."""
+    with Rec() as R:
+        stem, cap, gill, glow, root = mat('#d8d0b8'), mat('#1e6a6a'), mat('#0e2a2a'), mat('#5af0e0', 7), mat('#5a3e2a')
+        cyl((0, 0, 1.0), 0.5, 2.0, stem, r2=0.36)
+        cyl((0, 0, 2.05), 1.4, 0.2, gill, r2=0.4)
+        ball((0, 0, 2.25), 1.5, cap, scale=(1, 1, 0.42))
+        for k in range(9):
+            a = k / 9 * math.tau
+            ball((1.0 * math.cos(a), 1.0 * math.sin(a), 2.62), 0.16, glow, scale=(1, 1, 0.4), ink=0)
+        ball((0, 0, 2.84), 0.22, glow, scale=(1, 1, 0.4), ink=0)
+        box((0, -0.45, 1.45), (0.4, 0.05, 0.08), mat('#0a0a10'), ink=0)
+        for sx in (1, -1):
+            ball((0.12 * sx, -0.44, 1.62), 0.05, glow, ink=0)
+            rod((0.4 * sx, 0, 1.3), (0.95 * sx, -0.5, 1.9), 0.13, root, r2=0.08)   # root arms raised
+            rod((0.95 * sx, -0.5, 1.9), (1.15 * sx, -0.95, 1.4), 0.08, root, r2=0.02)
+        for k in range(7):
+            a = k / 7 * math.tau + 0.3
+            rod((0.4 * math.cos(a), 0.4 * math.sin(a), 0.2), (1.5 * math.cos(a), 1.5 * math.sin(a), 0.03), 0.12, root, r2=0.03)
+    return group(R.objs, at, rot, s)
+
+HUSH = {'robe': '#8a2018', 'rope': '#e8b860', 'skin': '#4e5a2a', 'bronze': '#c89a3a', 'soot': '#1e1a1c', 'mask': '#f2ece0'}
+
+def bell_warden(at=(0, 0, 0), rot=0, s=1.0, woken=False):
+    """The Bell Warden as the game draws him (docs/islands/hushfall/boss/, pass 367): verdigris skin, a skull mask
+    crowned with nails and pale cold eyes, a long rust-red robe tied in gold rope, a red bead mala, gold bands at the
+    ankles and wrists, the great bell mouth-forward behind his head in a timber frame, a long striker banded gold and black."""
+    with Rec() as R:
+        robe, rope, skin, bronze, soot = mat(HUSH['robe']), mat(HUSH['rope']), mat(HUSH['skin']), mat(HUSH['bronze']), mat(HUSH['soot'])
+        eye = mat('#d8ffe8', 9 if woken else 6)
+        for sx in (1, -1):
+            rod((0.42 * sx, 0, 0.1), (0.45 * sx, 0, 1.7), 0.24, skin, r2=0.3)
+            for z in (0.35, 1.2): cyl((0.44 * sx, 0, z), 0.3, 0.12, rope)
+        cyl((0, 0.05, 1.45), 0.85, 1.5, soot, r2=0.7)                         # dark trousers under the robe
+        box((0, -0.62, 1.45), (0.55, 0.1, 2.3), robe)                         # the long front panel
+        cyl((0, 0, 2.75), 0.9, 1.3, robe, r2=1.05)
+        ball((0, 0, 3.4), 1.05, skin, scale=(1.25, 0.8, 0.55))                # heavy verdigris shoulders
+        for sx in (1, -1):
+            rod((0.9 * sx, -0.75, 3.35), (0.1 * sx, -0.92, 2.25), 0.06, rope)   # gold ropes crossed on the chest
+            for k in range(5): ball((0.18 * sx + 0.14 * k * sx, -0.85 - 0.02 * k, 3.45 - 0.05 * k), 0.08, mat('#b02a22'), ink=0.01)
+        rod((0, -0.2, 3.6), (0, -0.45, 4.05), 0.22, skin)                     # neck thrust forward
+        ball((0, -0.55, 4.3), 0.34, mat('#3e4a22'), scale=(0.85, 0.9, 1.1))   # the skull mask
+        for k in range(7):
+            a = -1.0 + k / 6 * 2.0
+            rod((0.3 * math.sin(a), -0.55 + 0.1 * math.cos(a), 4.55), (0.42 * math.sin(a), -0.5 + 0.12 * math.cos(a), 5.05), 0.025, mat('#2a2a30'), r2=0.004)
+        for sx in (1, -1):
+            ball((0.12 * sx, -0.84, 4.36), 0.07, eye, ink=0)
+        box((0, -0.86, 4.1), (0.22, 0.04, 0.05), mat('#0a0a10'), ink=0)
+        # the bell behind his head, mouth forward, in a timber frame
+        wood = mat('#5a3a22')
+        for sx in (1, -1): rod((1.25 * sx, 0.55, 2.6), (1.25 * sx, 0.55, 6.2), 0.1, wood)
+        rod((-1.5, 0.55, 6.1), (1.5, 0.55, 6.1), 0.12, wood)
+        cyl((0, 0.65, 4.8), 1.15, 1.2, bronze, rot=(90, 0, 0), r2=0.8)
+        cyl((0, 0.06, 4.8), 1.02, 0.05, mat('#08080a'), rot=(90, 0, 0), ink=0)
+        torus((0, 0.05, 4.8), 1.1, 0.07, mat('#f2d880', 2 if woken else 0.5), rot=(90, 0, 0))
+        for k in range(5): box((-1.0 + k * 0.5, 0.55, 5.85 - (k % 2) * 0.25), (0.12, 0.02, 0.55), mat('#e8e0c8'), ink=0.01)   # prayer strips
+        # arms and the striker, held across low
+        rod((0.95, -0.3, 3.3), (0.95, -0.7, 2.4), 0.2, skin); rod((-0.95, -0.3, 3.3), (-0.6, -0.8, 2.3), 0.2, skin)
+        rod((-1.6, -0.6, 1.4), (1.6, -1.2, 2.8), 0.06, rope)
+        for k in range(6):
+            t = k / 6; rod((-1.6 + 3.2 * t, -0.6 - 0.6 * t, 1.4 + 1.4 * t), (-1.6 + 3.2 * (t + 0.05), -0.6 - 0.6 * (t + 0.05), 1.4 + 1.4 * (t + 0.05)), 0.07, soot, ink=0)
+        cyl((1.95, -1.3, 2.95), 0.32, 0.9, mat('#efe6cc'), rot=(0, 65, -10))
+    return group(R.objs, at, rot, s)
+
+def timekeeper(at=(0, 0, 0), rot=0, s=1.0):
+    """Hushfall's ground-holder: an old monk 2.6 m tall, black robe and rust stole, a red lacquered wooden fish drum on a
+    cord at his chest, a short beater in each hand. On every beat his beaters turn your blow."""
+    with Rec() as R:
+        robe, stole, skin, lac, wood = mat('#24202a'), mat(HUSH['robe']), mat(HUSH['skin']), mat('#d8302a'), mat('#e8c890')
+        cyl((0, 0, 0.9), 0.55, 1.8, robe, r2=0.42)
+        ball((0, 0, 1.85), 0.5, robe, scale=(1.15, 0.85, 0.7))
+        box((0.15, -0.42, 1.2), (0.3, 0.06, 1.4), stole, rot=(0, -8, 0))
+        rod((0, -0.1, 2.0), (0, -0.25, 2.25), 0.11, skin)
+        ball((0, -0.3, 2.38), 0.19, skin)
+        cyl((0, -0.3, 2.56), 0.24, 0.05, mat('#e8b860'))
+        ball((0, -0.62, 1.5), 0.3, lac, scale=(1.1, 0.8, 0.9))             # the wooden fish drum
+        box((0, -0.84, 1.5), (0.35, 0.04, 0.05), mat('#1a0a0a'), ink=0)
+        for sx in (1, -1):
+            rod((0.5 * sx, 0, 1.95), (0.55 * sx, -0.45, 1.55), 0.09, robe)
+            rod((0.55 * sx, -0.5, 1.5), (0.35 * sx, -0.9, 1.95), 0.035, wood)
+            ball((0.33 * sx, -0.93, 2.0), 0.07, wood)
+    return group(R.objs, at, rot, s)
+
+def echo_novice(at=(0, 0, 0), rot=0, s=1.0, mirror=False):
+    """Hushfall's mime: a young novice 2.4 m tall, face painted white with no mouth, rust robe and saffron sash, a staff
+    capped in bronze. He does back to you what you last did to him."""
+    with Rec() as R:
+        robe, sash, skin, face, bronze = mat(HUSH['robe']), mat('#f0a020'), mat(HUSH['skin']), mat(HUSH['mask']), mat(HUSH['bronze'])
+        cyl((0, 0, 0.85), 0.4, 1.7, robe, r2=0.3)
+        rod((-0.35, -0.3, 1.5), (0.35, -0.32, 1.0), 0.07, sash)
+        ball((0, 0, 1.75), 0.38, robe, scale=(1.1, 0.8, 0.6))
+        ball((0, -0.08, 2.15), 0.2, face, scale=(0.9, 1, 1.15))
+        for sx in (1, -1):
+            box((0.08 * sx, -0.27, 2.2), (0.06, 0.02, 0.025), mat('#0a0a10'), ink=0)
+        arm = -1 if mirror else 1
+        rod((0.38 * arm, 0, 1.8), (0.65 * arm, -0.35, 2.15), 0.07, robe)       # one palm raised flat: the mime
+        box((0.7 * arm, -0.42, 2.3), (0.05, 0.16, 0.22), skin)
+        rod((-0.38 * arm, 0, 1.8), (-0.5 * arm, -0.3, 1.3), 0.07, robe)
+        rod((-0.55 * arm, -0.35, 0.1), (-0.5 * arm, -0.4, 2.6), 0.035, mat('#5a3a22'))
+        cyl((-0.5 * arm, -0.4, 2.65), 0.07, 0.18, bronze)
+    return group(R.objs, at, rot, s)
+
+def temple_dog(at=(0, 0, 0), rot=0, s=1.0, ball_paw=True):
+    """Hushfall's movers: a silent temple lion-dog of verdigris bronze, 2.3 m to the crown of its head, a curled gold mane,
+    always one of a pair."""
+    with Rec() as R:
+        body, mane, eye = mat('#4a8a6a'), mat('#e8b860'), mat('#d8ffe8', 6)
+        ball((0, 0.3, 1.1), 0.55, body, scale=(0.8, 1.4, 0.75))
+        for sx in (1, -1):
+            for y in (-0.35, 0.95):
+                rod((0.32 * sx, y, 0.95), (0.36 * sx, y - 0.1, 0.0), 0.13, body, r2=0.1)
+                ball((0.36 * sx, y - 0.2, 0.06), 0.13, body, scale=(1, 1.3, 0.6))
+        ball((0, -0.45, 1.55), 0.55, mane, scale=(1.05, 0.8, 1))
+        for k in range(9):
+            a = k / 9 * math.tau
+            ball((0.5 * math.cos(a), -0.42 + 0.1 * math.sin(a), 1.6 + 0.5 * math.sin(a)), 0.16, mane, ink=0.02)
+        ball((0, -0.82, 1.7), 0.36, body, scale=(1.1, 0.9, 0.95))
+        box((0, -1.12, 1.52), (0.4, 0.06, 0.1), mat('#0a0a10'), ink=0)
+        for sx in (1, -1):
+            ball((0.15 * sx, -1.1, 1.85), 0.07, eye, ink=0)
+            ball((0.33 * sx, -0.72, 2.05), 0.1, body)
+        rod((0, 1.0, 1.2), (0, 1.3, 1.9), 0.1, mane, r2=0.03)
+        if ball_paw: ball((0.36, -0.75, 0.2), 0.2, mane)
+    return group(R.objs, at, rot, s)
+
+def carillon(at=(0, 0, 0), rot=0, s=1.0):
+    """Hushfall's miniboss: a broad bell-ringer monk, 3.2 m, five bronze bells of five sizes hung in a frame on his back,
+    each a move of his; cut a bell off and the move is gone."""
+    with Rec() as R:
+        robe, skin, bronze, wood = mat(HUSH['robe']), mat(HUSH['skin']), mat(HUSH['bronze']), mat('#5a3a22')
+        cyl((0, 0, 1.05), 0.75, 2.1, robe, r2=0.6)
+        ball((0, 0, 2.25), 0.85, skin, scale=(1.2, 0.85, 0.6))
+        ball((0, -0.35, 2.75), 0.27, skin); box((0, -0.6, 2.68), (0.25, 0.04, 0.05), mat('#0a0a10'), ink=0)
+        cyl((0, -0.35, 2.95), 0.36, 0.08, mat(HUSH['rope']))
+        for sx in (1, -1):
+            rod((1.0 * sx, 0.5, 1.2), (1.0 * sx, 0.5, 3.9), 0.07, wood)
+        rod((-1.2, 0.5, 3.85), (1.2, 0.5, 3.85), 0.08, wood); rod((-1.2, 0.5, 2.9), (1.2, 0.5, 2.9), 0.06, wood)
+        for x, z, r in ((-0.7, 3.4, 0.28), (0.0, 3.3, 0.42), (0.7, 3.45, 0.22), (-0.45, 2.45, 0.18), (0.5, 2.45, 0.3)):
+            cyl((x, 0.55, z), r, r * 1.3, bronze, r2=r * 0.6)
+        for sx in (1, -1):
+            rod((0.95 * sx, 0, 2.35), (1.15 * sx, -0.55, 1.55), 0.17, skin)
+        rod((1.2, -0.65, 1.5), (1.25, -0.9, 3.0), 0.05, wood); ball((1.27, -0.95, 3.1), 0.16, bronze)
     return group(R.objs, at, rot, s)
 
 # ---- render ---------------------------------------------------------------------------------------------------------
