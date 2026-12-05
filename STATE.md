@@ -8,7 +8,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Pass 330 (Story): Corvel foes' look 2/2: judges 3/4/4, cut; door stops at the player (`door-probe`).
 - Pass 294 (Bosses): Aldric reworked; awaiting Aleix.
 - Pass 317 (Bosses): Ostrey rework 2 met (6/10), v7.302.0.
-- Pass 328 (Bosses): `stature`, 1 of 2: Warden 5/10, Ostrey 4/10.
+- Pass 332 (Bosses): `stature` 2 of 2 cut: shaped legs, necks, fitted coat; Warden 5/5/5, Ostrey 4/4/5 (`docs/bosses/stature-332.jpg`).
 - 313/315 (Story): tutorial met, Gull Rock a yard (`js/course.js`).
 - Story: S1-S3, S7 met; S4 under way.
 - S4 done: island, wharf, Brann, the pirate, crew, curve, ambush, full play, darker, foes harder.
