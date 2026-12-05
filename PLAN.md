@@ -12,10 +12,13 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
 - **Fast passes** ("cut the time to 1/10th"; "there was a lot of bloat"): a pass is as short as its work allows. One test and one frame while working; judges,
   readers and 1x plays once per item, at its end, with the diff review; scripted plays at `ARENA_FAST`. Check:
   minutes per item met over the last 10 items (coach 275: 57 min, $14.6).
-- **Nothing waits on Aleix but one gate:** "if I find something I will tell you". Taste picks are the judges' (below), each with a `Call:` line in the commit; what he finds when he plays
-  comes in as bugs, first in line.
-- **The gate is open** (Aleix, 2026-12-05: "WE ARE READY TO START WORKING ON THE OTHER LEVELS"): S5 starts now.
-  His 2026-12-05 notes still go first; the shared ones (camera, foes, no shield) land in the kit every island uses.
+- **Tests stay short** (Aleix, 2026-12-05: "if not, the game just gets stuck on long tests"): CI under 8 min,
+  the node group under 60 s, any one check a pass runs under 2 min, waits on CI or a lock counted as test time. A
+  check over its budget is cut down in the pass that sees it; every coach run names the slowest checks and the next
+  free slot shortens one. Check: test and wait minutes per pass (`docs/passes.csv`) fall, never rise, week on week.
+- **Nothing waits on Aleix:** "if I find something I will tell you". Taste picks are the judges', each with a
+  `Call:` line; what he finds when he plays comes in first in line. The level-1 gate is open (2026-12-05: "WE ARE
+  READY TO START WORKING ON THE OTHER LEVELS"); his notes' shared fixes land in the kit every island uses.
 - **The look: Bright and Bold** (Aleix: "I am decided"): look C carried out to sea for the whole game and its
   presentation (`docs/style/board-1-boardc.jpg`; settings `tools/style-boards/directions.cjs` `boardc`).
 - **A more organic world** ("a bit more organic world", yet "some squared things are fine, like a normal town"):
@@ -56,7 +59,7 @@ then his second (2026-12-04: "no more levels get built until we fix all of this"
 in `docs/story/aleix-play-2026-12-04.md` (11-13, 15), each with its check, take every Story slot, combat first
 ("fix the combat overall ... the camera, feel, multiple enemies ... Sekiro is a good example"); 15 also takes "most of the streets are too small": wider streets or
 a camera that "must keep showing the player and enemies clearly, even when tight", proved on a video. Shared combat,
-camera and lock-on fixes reach Rush, its balance held (`tools/rush-curve.cjs`). The panel's three gaps are met (323, 324, 353).
+camera and lock-on fixes reach Rush, its balance held (`tools/rush-curve.cjs`).
 Then a fresh reader plays the island as a new player and names what is left, fixed the same way. Check:
 - played start to finish with keyboard and touch, console clean, frames; the weapon check on him and every foe; no
   part of a frame blown to white outside effects; no flicker, z-fighting or camera cut (`tools/camera-walk.cjs`);
