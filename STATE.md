@@ -21,7 +21,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 431 (S5 Frostgate): playable (the drill); fresh-play clean; not a reskin. Open: line wraps on the call, places, music.
 - 432+445 (S5 Gust Strait, 2 of 2): met; not a reskin. Open: music.
 - 422+430 (Freeflow tutorial, Corvel proof): part. Judge played (`tools/judge-play.cjs`): TUTORIAL, VERBS, FUN pass; CLEAR fail (crowd camera).
-- 412+421+429 (Freeflow camera): open fights met; 429: wall-pinned unseen blows 12/55 -> 3/63; beach wall open.
+- 412+421+429+450 (Freeflow camera): open fights met; 429: wall-pinned unseen blows 12/55 -> 3/63; 450 parked (`wip/pass-450`).
 - 415+423+427 (S5 Hushfall): to the Warden; places cut (427): basalt tops, column cliffs, red huts; reader FAIL, no sea drop (BACKLOG).
 - 378 (Combat, note 11, 2 of 2): guard out front, overhead lifted, run arm swings; judges 6/6/6, stance and thrust cut (BACKLOG).
 - 294: Aldric reworked, awaits Aleix.
