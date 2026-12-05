@@ -105,6 +105,23 @@ Node only (no browser):
   `tests/foe-mechanics.cjs` part, its movement in the foe behaviour data (how it moves, closes in, flanks, leaps,
   hides, swarms; PLAN S5) rather than in engine code, and its stills from `tools/foe-kit-frames.cjs` at the game camera, the tell, the
   answer and the outcome as separate rows (Cut 331: one strip read both ways).
+- **How a foe moves is data** (pass 374, `js/foe-moves.js`; its header has every field): a def opts into blocks under
+  `moves`, checked by `js/validate.js`; no engine code names a foe. Pick per type, mix freely:
+  - `approach`: `walk` (default), `stalk { speed, burst }` (creeps, then rushes), `dart { speed, time, rest, side }`
+    (bursts in a zig-zag: the mover), `sidestep { speed }` (a crab: only sideways, squares up to strike), `circle
+    { speed, flip }` (orbits), `still` (never a step: give its attacks `lunge: 0`);
+  - `pounce { min, max, chance, rest }`: springs across the gap and strikes as it lands;
+  - `flank { at, weight }`: works round to the player's side (`at: PI / 2`) or back (`PI`);
+  - `pack { weight }`: its own kind spread evenly round the player (two take opposite sides);
+  - `hide { as, near, rise }`: `buried` (unseen, untouchable, bursts up: mud bursters) or `still` (part of the place,
+    no alert stirs it: a Capman, praying monks) until the player is within `near` m or strikes it.
+  No block steps a foe outward from the player (note 12). Example: `moves: { approach: { style: 'dart', speed: 9,
+  time: 0.25, rest: [0.35, 0.8], side: 0.85 }, flank: { at: Math.PI / 2, weight: 0.6 } }`.
+  Check: try the blocks on their lab foes first (`labDart` .. `labPack` in `js/data/test-enemies.js`, Practice's
+  "Duel: Lab: ..."), `node tests/foe-moves.cjs`, and film yours with `node tools/foe-moves-frames.cjs <out> <block>`
+  (clip and strip per block; the lab's are in `docs/foe-moves/`). Not data yet, so a new field (rule 1) when an island needs it: climbing walls and
+  dropping (Hook Rock's Bolter), riots (foes fighting each other), two-body foes (the Chain Gang), noise waking
+  (Hushfall), a buried foe that travels under the floor (the Kindling Tree's `burrow` is an attack's, not a walk).
 - **At least one mover:** a foe whose threat is its movement, not its health ("crazy movement, fast, side to side").
   Check: named in the sheet; its frames show it.
 - **Foes hold their ground** with attacks, blocks and parries, never by stepping just out of reach (note 12). Check:

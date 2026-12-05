@@ -877,6 +877,32 @@ function validateData({ visual = true } = {}) {
     if (d.spacing !== undefined) need(d.spacing === false || (d.spacing && typeof d.spacing === 'object' && Object.keys(d.spacing).every(k => k === 'gap') && num(d.spacing.gap) && d.spacing.gap >= 0 && d.spacing.gap <= 4),
       `Enemy "${d.id}": spacing is false (no spacing in a group) or { gap } (m between its body and another foe's, 0 to 4).`);   // pass 347, Enemy.spacingSteer
     if (d.holdGround !== undefined) need(d.holdGround === false, `Enemy "${d.id}": holdGround is false (it backs off from a player in its reach, pass 364) or left out.`);
+    if (d.moves !== undefined) {   // (pass 374) foe movement as data (js/foe-moves.js); its header says what each block does
+      const M = d.moves, A = M && M.approach, pair = v => Array.isArray(v) && v.length === 2 && v.every(num) && v[0] >= 0 && v[0] <= v[1];
+      const share = v => num(v) && v >= 0 && v <= 1, tag = `Enemy "${d.id}": moves`;
+      need(M && typeof M === 'object' && Object.keys(M).every(k => ['approach', 'pounce', 'flank', 'pack', 'hide'].includes(k)) && !d.phases,
+        `${tag} holds only approach, pounce, flank, pack and hide, and never on a boss with phases.`);
+      if (A !== undefined) {
+        const keys = { walk: [], stalk: ['speed', 'burst'], dart: ['speed', 'time', 'rest', 'side'], sidestep: ['speed'], circle: ['speed', 'flip'], still: [] }[A && A.style];
+        need(!!keys && Object.keys(A).every(k => k === 'style' || keys.includes(k)), `${tag}.approach.style is walk, stalk, dart, sidestep, circle or still, with only its own fields.`);
+        if (A && A.style === 'stalk') need(num(A.speed) && A.speed > 0 && A.speed <= 1 && num(A.burst) && A.burst >= 1 && A.burst <= 3, `${tag}: stalk needs speed (0 to 1 of its own) and burst (1 to 3 of its own).`);
+        if (A && A.style === 'dart') need(num(A.speed) && A.speed > 0 && A.speed <= 16 && num(A.time) && A.time > 0 && A.time <= 1 && pair(A.rest) && A.rest[1] <= 3 && share(A.side),
+          `${tag}: dart needs speed (m/s, up to 16), time (s, up to 1), rest [min, max] (s, up to 3) and side (0 to 1).`);
+        if (A && A.style === 'sidestep') need(num(A.speed) && A.speed > 0 && A.speed <= 12, `${tag}: sidestep needs speed (m/s, up to 12).`);
+        if (A && A.style === 'circle') need(num(A.speed) && A.speed > 0 && A.speed <= 2 && (A.flip === undefined || (pair(A.flip) && A.flip[0] > 0)),
+          `${tag}: circle needs speed (0 to 2 of its own) and flip [min, max] s if given.`);
+      }
+      if (M && M.pounce !== undefined) need(M.pounce && num(M.pounce.min) && num(M.pounce.max) && M.pounce.min >= 1 && M.pounce.max > M.pounce.min && M.pounce.max <= 12
+        && num(M.pounce.chance) && M.pounce.chance > 0 && M.pounce.chance <= 5 && num(M.pounce.rest) && M.pounce.rest >= 1,
+        `${tag}.pounce needs min (1 m or more), max (above min, up to 12 m), chance (per s, up to 5) and rest (s, 1 or more).`);
+      if (M && M.flank !== undefined) need(M.flank && num(M.flank.at) && M.flank.at > 0 && M.flank.at <= Math.PI && share(M.flank.weight),
+        `${tag}.flank needs at (rad from the player's front, above 0 to PI) and weight (0 to 1).`);
+      if (M && M.pack !== undefined) need(M.pack && share(M.pack.weight), `${tag}.pack needs weight (0 to 1).`);
+      if (M && M.hide !== undefined) need(M.hide && ['buried', 'still'].includes(M.hide.as) && num(M.hide.near) && M.hide.near >= 1 && M.hide.near <= 20
+        && (M.hide.rise === undefined || (num(M.hide.rise) && M.hide.rise > 0 && M.hide.rise <= 3)),
+        `${tag}.hide needs as (buried or still), near (m, 1 to 20) and rise (s, up to 3) if given.`);
+      if (A && A.style === 'still') need(!(M && M.pounce), `${tag}: a still foe never takes a step, so no pounce.`);
+    }
     if (d.solidRadius !== undefined) need(num(d.solidRadius) && d.solidRadius >= d.radius && d.solidRadius <= d.radius * 1.6, `Enemy "${d.id}": solidRadius (m, how near a wall it stands) is from its radius to 1.6x it.`);
     if (d.bodyRadius !== undefined) need(num(d.bodyRadius) && d.bodyRadius >= d.radius && d.bodyRadius <= d.radius * 1.6, `Enemy "${d.id}": bodyRadius (m) is from its radius to 1.6x it.`);
     if (d.lean !== undefined) need(num(d.lean) && d.lean > 0 && d.lean <= 1, `Enemy "${d.id}": lean (m) above 0, at most 1.`);

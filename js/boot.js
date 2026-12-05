@@ -18,6 +18,9 @@ function registerListeners() {
     groundFx.spawn(d.body.x, d.body.z, CONFIG.fx.hardLanding, d.body.y);
     if (d.body === Game.player) Game.addShake(CONFIG.groundPound.shakeTime * 1.5, CONFIG.fx.hardLanding.shake);
   });
+  // (pass 374, js/foe-moves.js) a buried foe bursting out of the floor throws up its dirt; a pounce kicks off in dust
+  events.on('foeReveal', d => { if (d.as === 'buried') groundFx.spawn(d.enemy.x, d.enemy.z, CONFIG.fx.hardLanding, d.enemy.y); });
+  events.on('foePounce', d => groundFx.puff(d.enemy.x, d.enemy.z, 10, d.enemy.y, 1));
   events.on('alert', d => spawnBurst({ x: d.enemy.x, y: d.enemy.y + d.enemy.height + 0.3, z: d.enemy.z }, F.alert));
   events.on('boltStopped', d => spawnBurst({ x: d.bolt.x, y: d.bolt.y, z: d.bolt.z }, F.bolt));
   events.on('impact', d => { groundFx.spawn(d.x, d.z, d.fx, d.y); Game.addShake(CONFIG.groundPound.shakeTime, d.fx.shake); });

@@ -329,7 +329,7 @@ const Game = {
     for (const b of this.enemies) put(b);
     for (const [b, q] of placed) {
       if (b === p && this.kind === 'bossBattle') { b.rig.root.visible = b.rig.shadow.visible = false; continue; }
-      if (b.asleep) { b.rig.root.visible = b.rig.shadow.visible = false; continue; }
+      if (b.asleep || (b.def && b.def.moves && FoeMoves.buried(b))) { b.rig.root.visible = b.rig.shadow.visible = false; continue; }   // (pass 374) buried: under the floor
       b.rig.place(q.x, q.y, q.z, q.yaw, world.groundAt(q.x, q.z, q.y + 0.05));
       const looking = this.kind === 'bossBattle' && b.battleTarget || companions.focus(this, b);
       b.pose(b.drawLag ? Math.max(0, b.stateTime + sub - b.drawLag) : b.stateTime + sub, { t, dt: frameDt, yaw: q.yaw, px: looking.x, pz: looking.z });   // drawLag: js/kill-moment.js

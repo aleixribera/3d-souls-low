@@ -56,6 +56,7 @@ Object.assign(Game, {
           if (e.zone !== z.id || !e.alive()) continue;
           e.huntTime = CONFIG.ai.huntTime;   // its own fight: no leash pulls it home while the player stays in it
           if (e.state === ES.SEARCH) { e.lastSeen = { x: holder.x, z: holder.z }; e.searchLook = 0; e.stateTime = 0; }
+          else if (e.hiding) { if (z.actors.every(a => a === e || !a.alive() || a.hiding)) FoeMoves.reveal(e); }   // (pass 374) a hider holds out till it is the last
           else if (e.in('unaware') || e.state === ES.DORMANT) e.wake(holder);
         }
       if (((z.actors.length && z.actors.every(a => !a.alive())) || z.beaten) && !z.gate.open) {

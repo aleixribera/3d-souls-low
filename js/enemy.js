@@ -242,6 +242,7 @@ class Enemy {
     this.phaseIds = def.phases ? (this.boss && this.boss.phases) || def.defaultPhases || null : null;
     this.phase = -1;
     if (this.phaseIds) this.enterPhase(0);
+    FoeMoves.setup(this);   // (pass 374) its `moves`: a hiding foe starts hidden (js/foe-moves.js)
     this.savePrev();
   }
   // A phase's definition: the base def with the phase's own fields over it (name, hp, cooldown, speed...) and its
@@ -359,13 +360,13 @@ class Enemy {
     const h = this.attack && this.state === ES.WINDUP ? this.attack.hits[this.hitIndex] : null;
     return !!(h && h.burrow && this.stateTime >= h.startup * h.burrow.from);
   }
-  invulnerable() { return this.in('invulnerable') || this.blinkLeft > 0 || this.burrowed() || (!!this.attack && !!this.attack.invulnerable && (this.state === ES.WINDUP || this.state === ES.ACTIVE)); }
+  invulnerable() { return this.in('invulnerable') || FoeMoves.buried(this) || this.blinkLeft > 0 || this.burrowed() || (!!this.attack && !!this.attack.invulnerable && (this.state === ES.WINDUP || this.state === ES.ACTIVE)); }
   savePrev() { this.px = this.x; this.py = this.y; this.pz = this.z; this.pyaw = this.yaw; }
-  setState(s) { if ((this.state === ES.WINDUP || this.state === ES.ACTIVE) && s !== ES.WINDUP && s !== ES.ACTIVE) this.sinceStrike = 0; if (this.fleeLeft > 0) this.fleeRest = this.def.flee.rest; this.parriedFor = null; this.panicking = false; this.fleeLeft = 0; this.punishFor = null; this.state = s; this.stateTime = 0; this.leaping = false; this.blinkLeft = 0; this.markerSeen = null; if (s !== ES.CHASE) this.cued = null; }
+  setState(s) { if ((this.state === ES.WINDUP || this.state === ES.ACTIVE) && s !== ES.WINDUP && s !== ES.ACTIVE) this.sinceStrike = 0; if (this.fleeLeft > 0) this.fleeRest = this.def.flee.rest; this.parriedFor = null; this.panicking = false; this.fleeLeft = 0; this.punishFor = null; this.state = s; this.stateTime = 0; this.leaping = false; this.blinkLeft = 0; this.markerSeen = null; if (s !== ES.CHASE) this.cued = null; if (s !== ES.LEAP) this.pouncing = false; }
   in(group) { return ENEMY_GROUPS[group].has(this.state); }
   alive() { return this.state !== ES.DEAD && this.state !== ES.GONE; }
   isAttacking() { return this.in('attacking'); }
-  awake() { return !this.in('hidden'); }   // visible and engaged enough to be a target
+  awake() { return !this.in('hidden') && !this.hiding; }   // visible and engaged enough to be a target
   // Has noticed the player and is fighting it (alive, not a training dummy, not unaware or asleep).
   fightingPlayer() { return this.alive() && !this.training && !this.in('unaware') && this.state !== ES.DORMANT; }
   isCommitted() { return this.state === ES.ACTIVE; }
@@ -395,6 +396,7 @@ class Enemy {
   // Woken by another enemy's alert (told where the player is). Returns true if this changed anything.
   wake(player) {
     if (this.training || !this.alive()) return false;
+    if (this.hiding) return false;   // (pass 374) a hiding foe (`moves.hide`) comes out for the player near, not for an alert
     if (this.arena && player && !inArea(this.arena, player.x, player.z)) return false;   // an alert never draws it out of its arena
     // (pass 274, Aleix: "activates through walls, bad") a hidden one starts only once it and the player see each other
     if (this.hidden && player && player.height && this.in('unaware') && gateBetween(this, player)) return false;
@@ -543,7 +545,10 @@ class Enemy {
       this.sawDash = dashing; this.respace = Math.max(0, this.respace - dt);
     }
 
-    switch (this.state) {
+    // (pass 374) a hiding foe (`moves.hide`) stays still and hidden until the player comes near (js/foe-moves.js)
+    // (review) only a player it could fight brings it out: on its level, in its arena, no wall between
+    const hid = this.hiding && FoeMoves.keepHidden(this, dist <= this.def.moves.hide.near && playerAlive && reach && inArena && !gateBetween(this, player));
+    switch (hid ? null : this.state) {
       case ES.IDLE:
         if (engage) this.setState(ES.CHASE);
         break;
@@ -571,20 +576,21 @@ class Enemy {
         break;
       case ES.LEAP:
         tx = this.vx; tz = this.vz;
-        if (this.stateTime >= E.leapTime && this.grounded) { this.cooldown = d.cooldown[0]; this.setState(ES.CHASE); }
+        if ((this.stateTime >= E.leapTime || (this.pouncing && this.stateTime > 0.1)) && this.grounded) { this.cooldown = d.cooldown[0]; FoeMoves.landed(this); this.setState(ES.CHASE); }   // a pounce ends as it lands (pass 374)
         break;
       case ES.DORMANT:   // lying on the floor
         if (engage) this.setState(ES.RISE);
         break;
       case ES.RISE:
-        if (this.stateTime >= E.riseTime) { this.cooldown = d.cooldown[0]; this.setState(ES.CHASE); }
+        if (this.stateTime >= FoeMoves.riseTime(this)) { this.cooldown = d.cooldown[0]; this.setState(ES.CHASE); }
         break;
       case ES.RETURN: {   // lost the player: walk back home, then resume the home behaviour
+        if (d.moves && FoeMoves.stays(this)) { this.home.x = this.x; this.home.z = this.z; }   // (pass 374) a still one is home where it stands
         const hx = this.home.x - this.x, hz = this.home.z - this.z, hd = Math.hypot(hx, hz);
         // Back to the chase only well inside its leash (else it flickers in place, alerting every step).
         if (engage && playerFromHome <= this.homeLeash * CONFIG.ai.leashResume) { this.setState(ES.CHASE); break; }
         if (hd < E.homeArrive) {   // home: the fight is over, its guard whole again (js/finisher.js)
-          this.yaw = this.home.yaw; this.setState(this.home.state);
+          this.yaw = this.home.yaw; this.setState(this.home.state); FoeMoves.home(this);
           this.posture = 0;
           if (this.cracks > 0) { this.cracks = 0; events.emit('guardCrack', { enemy: this, cracks: 0 }); }
           break;
@@ -653,6 +659,7 @@ class Enemy {
           this.stepIn = true; this.stepInNearest = dist; this.strikeFrom = this.attackReach.short;   // holding, ready to strike: now and then it steps in
         }
         [tx, tz] = this.holdVelocity(player, dist, dt);
+        if (d.moves) [tx, tz] = FoeMoves.chase(this, player, dist, dt, tx, tz);   // (pass 374) its approach, pounce, flank, pack (js/foe-moves.js)
         break;
       }
       case ES.WINDUP: {
@@ -761,6 +768,7 @@ class Enemy {
       case ES.DEAD: break;
     }
 
+    if (d.moves && (this.state === ES.CHASE || this.state === ES.SEARCH) && FoeMoves.stays(this)) tx = tz = 0;   // (pass 374) `still`: never a step
     if (this.state === ES.CHASE) [tx, tz] = steerAroundProps(this, tx, tz, dist);
     else if (this.state === ES.RETURN) [tx, tz] = steerAroundProps(this, tx, tz, Math.hypot(this.home.x - this.x, this.home.z - this.z));
     else if (this.state === ES.SEARCH && this.lastSeen) [tx, tz] = steerAroundProps(this, tx, tz, Math.hypot(this.lastSeen.x - this.x, this.lastSeen.z - this.z));
@@ -826,7 +834,7 @@ class Enemy {
   checkFall() {
     if (!this.alive()) return;
     if (this.inPit) { this.hp = 0; this.die(); events.emit('fell', { body: this }); return; }
-    const leapt = (this.state === ES.LEAP && this.drop) || (this.attack && this.in('attacking') && this.attack.hits.some(h => h.leap));   // a leap (an ambusher's too) lands on purpose
+    const leapt = (this.state === ES.LEAP && (this.drop || this.pouncing)) || (this.attack && this.in('attacking') && this.attack.hits.some(h => h.leap));   // a leap (an ambusher's too) lands on purpose
     const dmg = this.fallHeight > 0 && !leapt ? fallDamage(this.fallHeight) : 0;
     if (dmg <= 0) return;
     this.loseHp(dmg); this.tint = 1;
@@ -1384,6 +1392,7 @@ class Enemy {
   // One strike from `from`. Returns { died, blocked?, opened? (it reels open: a counter for the striker), finisher? (this
   // blow was a counter on a guard already cracked CONFIG.finisher.cracks times: the Finishing Blow is due, js/finisher.js) }.
   takeHit(strike, from) {
+    if (this.hiding) FoeMoves.reveal(this);   // (pass 374) struck where it hid: out it comes
     this.hitK = clamp(strike.damage / CONFIG.fx.flinchRef, 0.5, 1.6);   // how big the flinch looks
     const dx = this.x - from.x, dz = this.z - from.z, d = Math.hypot(dx, dz) || 1;
     const kx = dx / d * strike.knock, kz = dz / d * strike.knock;
@@ -1599,7 +1608,8 @@ class Enemy {
       case ES.LEAP: r.legL.rotation.x = -0.9; r.kneeL.rotation.x = 1.2; r.legR.rotation.x = 0.4; r.kneeR.rotation.x = 0.6; r.armR.rotation.x = -2.2; r.armL.rotation.x = -1.2; r.tip.rotation.x = 0.3; break;
       case ES.DORMANT: r.tip.rotation.x = -Math.PI / 2; r.armL.rotation.x = r.armR.rotation.x = -0.3; break;
       case ES.RISE: {
-        const p = ease(tt / E.riseTime);
+        const p = ease(tt / FoeMoves.riseTime(this));
+        if (this.def.moves && this.def.moves.hide && this.def.moves.hide.as === 'buried') { r.crouch(0.5 * (1 - p)); r.armL.rotation.x = r.armR.rotation.x = -2.4 * (1 - p); break; }   // bursts up out of the floor, arms first
         r.tip.rotation.x = -Math.PI / 2 * (1 - p); r.legL.rotation.x = -1.2 * Math.sin(p * Math.PI);
         r.kneeL.rotation.x = 1.6 * Math.sin(p * Math.PI); r.armR.rotation.x = lerp(-0.3, -0.4, p); break;
       }

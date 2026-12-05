@@ -44,6 +44,7 @@ const netView = {
     if (s.attack && !e.attack && (e.state === ES.WINDUP || e.state === ES.ACTIVE || e.state === ES.RECOVER || e.state === ES.PARRIED)) e.state = ES.CHASE;
     e.hitIndex = s.hitIndex; e.netSerial = s.serial; e.attackNo = s.serial; e.netTarget = s.target; e.netLure = s.lure || null; e.grounded = s.grounded;
     e.walkPhase = s.walkPhase; e.leaping = s.leaping; e.asleep = false;
+    if (e.hiding) e.hiding = e.state === ES.DORMANT || e.state === ES.IDLE;   // (pass 374) a client runs no step: out of hiding with the server's state
     // A bolt's mark (pass 48): noted from the target the snapshot names, as the server notes it from the same body.
     const wh = e.state === ES.WINDUP && e.attack && e.attack.hits[e.hitIndex];
     if (wh && wh.bolt) e.noteBolt(s.lure || ctx.bodyOf(s.target));   // `lure`: a summon draws it

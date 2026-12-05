@@ -56,4 +56,17 @@ const TEST_DEFS = [
         damage: 8, poise: 30, knock: 26, lunge: 2.4, range: 2.0, box: { w: 1.8, h: 1.8, d: 1.6, fwd: 1.1, y: 1.0 } },
       { id: 'testShieldBash', name: 'Shield Bash', anim: 'bash', hits: [{ startup: 0.55, active: 0.12 }], recovery: 0.75,
         damage: 16, poise: 34, knock: 8, lunge: 3.2, range: 1.7, box: { w: 1.6, h: 1.7, d: 1.5, fwd: 1.2, y: 1.2 } }] },
+  // (pass 374) The movement lab: one foe per building block of a def's `moves` (js/foe-moves.js), each a plain swing
+  // and one way of moving, so a block can be seen on its own (tests/foe-moves.cjs, tools/foe-moves-frames.cjs).
+  ...[
+    ['labDart', 'Darter', 0xc06030, 'Fast bursts side to side, then in.', { approach: { style: 'dart', speed: 9, time: 0.25, rest: [0.35, 0.8], side: 0.85 } }],
+    ['labSidestep', 'Crab', 0x3070c0, 'Only ever moves sideways, circling; stops dead to strike.', { approach: { style: 'sidestep', speed: 6 } }],
+    ['labCircle', 'Circler', 0x30a070, 'Always orbits you, turning back now and then.', { approach: { style: 'circle', speed: 1.1, flip: [1.5, 3] } }],
+    ['labStalk', 'Stalker', 0x705090, 'Creeps in slowly, then rushes the last steps.', { approach: { style: 'stalk', speed: 0.45, burst: 2.4 } }],
+    ['labStill', 'Stump', 0x6a7040, 'Stands as part of the place and never takes a step; strikes when you come close.', { approach: { style: 'still' }, hide: { as: 'still', near: 3 } }],
+    ['labBuried', 'Burster', 0x7a5a30, 'Under the floor until you are near, then bursts up.', { hide: { as: 'buried', near: 4, rise: 0.6 } }],
+    ['labPounce', 'Pouncer', 0xa03050, 'Springs across the gap and strikes as it lands.', { pounce: { min: 3.5, max: 9, chance: 1.5, rest: 3 } }],
+    ['labFlank', 'Flanker', 0x308090, 'Works round to your back.', { flank: { at: Math.PI, weight: 0.9 } }],
+    ['labPack', 'Pack Dog', 0x907030, 'Fights with its kind from opposite sides.', { pack: { weight: 0.9 }, approach: { style: 'dart', speed: 7, time: 0.2, rest: [0.5, 1], side: 0.6 } }],
+  ].map(([id, name, color, description, moves]) => ({ ...testBase, id, name: `Lab: ${name}`, color, description, moves, attacks: [moves.approach?.style === 'still' ? { ...testSwing, lunge: 0 } : testSwing] })),
 ];
