@@ -116,7 +116,7 @@ Node only (no browser):
   - `hide { as, near, rise }`: `buried` (unseen, untouchable, bursts up: mud bursters) or `still` (part of the place,
     no alert stirs it: a Capman, praying monks) until the player is within `near` m or strikes it.
   No block steps a foe outward from the player (note 12). Example: `moves: { approach: { style: 'dart', speed: 9,
-  time: 0.25, rest: [0.35, 0.8], side: 0.85 }, flank: { at: Math.PI / 2, weight: 0.6 } }`.
+  time: 0.25, rest: [0.35, 0.8], side: 0.85 }, flank: { at: Math.PI / 2, weight: 0.6 } }`. Corvel's Powder Monkey (pass 386, `js/data/corvel-officers.js`) is these numbers with a front guard: its film is `docs/story/foes/foe-powderMonkey.mp4`.
   Check: try the blocks on their lab foes first (`labDart` .. `labPack` in `js/data/test-enemies.js`, Practice's
   "Duel: Lab: ..."), `node tests/foe-moves.cjs`, and film yours with `node tools/foe-moves-frames.cjs <out> <block>`
   (clip and strip per block; the lab's are in `docs/foe-moves/`). Not data yet, so a new field (rule 1) when an island needs it: climbing walls and

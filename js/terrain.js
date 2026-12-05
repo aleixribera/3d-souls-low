@@ -23,6 +23,9 @@
 const EDGE_KINDS = ['wall', 'rail', 'open', 'rock'];
 // A side's solid: a rock side collides as a wall, marked so it is drawn as rock.
 const edgeSolidKind = k => k === 'rock' ? 'wall' : k;
+// (pass 386) A region's `railGuard` (m): bodies meet its rails that much higher than they are drawn (`bodyTop`), an unseen
+// wall no jump or knock clears; the camera and sight still look over the rail as drawn (it stays `low`).
+const railGuardOf = (R, p) => p.kind === 'rail' && R.src.railGuard ? { bodyTop: p.y1 + R.src.railGuard } : null;
 const rockTop = (R, hAx, side) => { const h = R.src.rockHeight, v = typeof h === 'number' ? h : h && h[side]; return hAx + Math.min(R.height, v ?? R.height); };
 const EDGES = {   // fixed coordinate (rect index), outward sign, the axis the edge runs along (rect indices lo/hi)
   n: { at: 3, out: 1, along: 'x', lo: 0, hi: 1, opp: 's' },
@@ -271,7 +274,7 @@ function buildTerrain(L) {
       const inside = p.kind === 'rail' || p.kind === 'face', t = p.kind === 'rail' ? H.railThickness : T;
       const [c0, c1] = inside ? (E.out > 0 ? [at - t, at] : [at, at + t]) : (E.out > 0 ? [at, at + t] : [at - t, at]);
       const b = E.along === 'x' ? box(p.a, p.b, c0, c1, p.y0, p.y1) : box(c0, c1, p.a, p.b, p.y0, p.y1);
-      if (b) solids.push(Object.assign(b, { kind: edgeSolidKind(p.kind), region: R, edge: k, low: p.kind === 'rail', ...(p.kind === 'rock' ? { rock: true,
+      if (b) solids.push(Object.assign(b, { kind: edgeSolidKind(p.kind), region: R, edge: k, low: p.kind === 'rail', ...railGuardOf(R, p), ...(p.kind === 'rock' ? { rock: true,
         line: E.along === 'x' ? { x0: p.a, z0: at, x1: p.b, z1: at, nx: 0, nz: -E.out } : { x0: at, z0: p.a, x1: at, z1: p.b, nx: -E.out, nz: 0 } } : {}) }));
     }
   }
@@ -326,7 +329,7 @@ function buildTerrain(L) {
         const b = p.b + (walled && p.b > len - eps && convex((i + 1) % n) && free(len + T / 2, T / 2) ? T / 2 : 0);
         const [cx, cz] = at((a + b) / 2, (inside ? -1 : 1) * t / 2), [lx0, lz0] = at(p.a, 0), [lx1, lz1] = at(p.b, 0);
         solids.push(turnedBox(cx, cz, Math.atan2(uz, ux), (b - a) / 2, t / 2, p.y0, p.y1,
-          { kind: edgeSolidKind(p.kind), region: R, edge: i, low: p.kind === 'rail', ...(p.kind === 'rock' ? { rock: true } : {}), line: { x0: lx0, z0: lz0, x1: lx1, z1: lz1, nx: -ox, nz: -oz } }));
+          { kind: edgeSolidKind(p.kind), region: R, edge: i, low: p.kind === 'rail', ...railGuardOf(R, p), ...(p.kind === 'rock' ? { rock: true } : {}), line: { x0: lx0, z0: lz0, x1: lx1, z1: lz1, nx: -ox, nz: -oz } }));
       }
     }
   }

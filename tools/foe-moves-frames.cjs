@@ -4,6 +4,7 @@
 // the side so the foe's path reads. Per block: a 4 s clip (<outDir>/<block>.mp4, 15 fps) and a strip of 6 of its
 // frames (<outDir>/<block>.jpg); then <outDir>/sheet.jpg, a row per block. Prints what each block measured.
 //   node tools/foe-moves-frames.cjs [outDir=.scratch/foe-moves] [blocks=dart,sidestep,...]   env: SIZE=640x360
+// A block with `fight` (pass 386: `powderMonkey`) is a real foe fought by the test bot, seen through the game's camera.
 // One headless Edge, closed at the end; run it through `node tools/browser-lock.cjs run <pass> -- ...`.
 require('../tests/low-priority.cjs');
 const fs = require('node:fs');
@@ -24,6 +25,8 @@ const BLOCKS = {
   pounce: { id: 'labPounce', at: [[0, 8]] },
   flank: { id: 'labFlank', at: [[0.5, 6]] },
   pack: { id: 'labPack', at: [[-1.5, 6], [1.5, 6.5]] },
+  // (pass 386) a real foe fought: the test bot on the player's hands, kept alive, locked on, the game's own camera
+  powderMonkey: { id: 'powderMonkey', at: [[0, 6]], fight: true, secs: 8 },
 };
 const [outDir = '.scratch/foe-moves', list = Object.keys(BLOCKS).join(',')] = process.argv.slice(2);
 const [W, H] = (process.env.SIZE || '640x360').split('x').map(Number);
@@ -53,30 +56,40 @@ const FPS = 15, SECS = 4, STRIP = 6;
           e.x = e.px = p.x + dx; e.z = e.pz = p.z + dz; e.y = e.py = p.y; e.yaw = e.pyaw = Math.PI; e.home.x = e.x; e.home.z = e.z;
         });
         G.setLock(null);
+        if (window.__ownMove) G.moveInput = window.__ownMove;   // a fight block before this one left its bot on the hands
+        if (B.fight) {   // the test bot plays the player's hands; the player kept alive
+          const brain = bot.create(BOT_PROFILES[0]); p.ctl = brain.hands;
+          if (!window.__ownMove) window.__ownMove = G.moveInput;
+          G.moveInput = () => brain.think(A.CONFIG.step, p, G.enemies.filter(e => e.alive() && !e.offstage), [], projectiles.live(), null).mv;
+          G.setLock(G.enemies[0]);
+        }
         let tag = document.getElementById('labTag');
         if (!tag) { tag = document.createElement('div'); tag.id = 'labTag'; tag.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:99;font:600 20px system-ui;color:#fff;text-shadow:0 2px 4px #000'; document.body.appendChild(tag); }
         tag.textContent = `${name}: ${A.ENEMY_BY_ID[B.id].name.replace('Lab: ', '')}`;
         window.__lab = { name, B, t: 0, walked: false, top: 0 };
       }, [name, B]);
       const files = [];
-      for (let f = 0; f < FPS * SECS; f++) {
+      const secs = B.secs || SECS;
+      for (let f = 0; f < FPS * secs; f++) {
         const info = await page.evaluate(n => {
           const A = window.__arena, { sim } = A.tests, G = A.Game, L = window.__lab, p = G.player, e = G.enemies[0];
           for (let k = 0; k < n; k++) {
             sim.step(1); L.t += A.CONFIG.step;
             if (L.B.walk && !L.walked && L.t >= L.B.walk[0]) { L.walked = true; p.x = p.px = e.x + L.B.walk[1][0]; p.z = p.pz = e.z + L.B.walk[1][1]; }
-            p.yaw = p.pyaw = 0; p.vx = p.vz = 0;
             for (const o of G.enemies) L.top = Math.max(L.top, Math.hypot(o.vx, o.vz));
+            if (L.B.fight) { p.hp = p.maxHp; continue; }
+            p.yaw = p.pyaw = 0; p.vx = p.vz = 0;
           }
           // high at the side: the player in the middle, the foe's path round them in view
-          const C = G.cam; C.pos.set(p.x + 8, p.y + 10, p.z + 2.5); C.prevPos.copy(C.pos); C.look.set(p.x, p.y + 0.5, p.z + 2.5); C.prevLook.copy(C.look);   // the game camera, held high at the side
+          const C = G.cam;   // the game camera, held high at the side (a fight: its own follow)
+          if (!L.B.fight) { C.pos.set(p.x + 8, p.y + 10, p.z + 2.5); C.prevPos.copy(C.pos); C.look.set(p.x, p.y + 0.5, p.z + 2.5); C.prevLook.copy(C.look); }
           G.render(1, A.CONFIG.step);
           return { t: L.t, state: e.state, top: L.top, hp: e.hp };
         }, 60 / FPS);
         const file = path.join(outDir, `${name}-${String(f).padStart(3, '0')}.jpg`);
         fs.writeFileSync(file, await page.screenshot({ type: 'jpeg', quality: 80 }));
         files.push(file);
-        if (f === FPS * SECS - 1) console.log(`${name}: top speed ${info.top.toFixed(1)} m/s, last state ${info.state}`);
+        if (f === FPS * secs - 1) console.log(`${name}: top speed ${info.top.toFixed(1)} m/s, last state ${info.state}`);
       }
       const clip = path.join(outDir, `${name}.mp4`);
       execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-framerate', String(FPS), '-i', path.join(outDir, `${name}-%03d.jpg`), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '30', clip]);

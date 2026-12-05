@@ -13,7 +13,7 @@
 // (pass 349) The duels sat on that tenth (8-12% against his 105%, two failing by turns as the bot's luck went): now more
 // health and damage, rest .6 (a shorter rest let the bot punish more and lost it less), 13-24%, rising to Odo's 54%.
 const CORVEL_FOES = (() => {
-  const H = 'harpooner', B = 'doorBrute';
+  const H = 'harpooner', B = 'doorBrute', P = 'powderMonkey';   // (pass 386) and the Powder Monkey, the mover (note 9)
   return {
     // ---- the first stretch: the two types, one or two at a time ----
     beach: { why: 'a Harpooner at the boats drawn up on the sand', intro: { line: 'Brann\'s harpoon says you stop right there!' },
@@ -22,8 +22,9 @@ const CORVEL_FOES = (() => {
       might: { damage: 2, rest: 0.3, pace: 1.3, health: 1.6 }, foes: [{ enemy: B, at: [0, 3] }] },
     market: { why: 'a Harpooner and a Brute loading the market\'s stalls onto a cart',
       might: { damage: 0.9, health: 0.8 }, foes: [{ enemy: H, at: [-2.5, 4] }, { enemy: B, at: [2.5, 5] }] },
-    'stair-head': { why: 'a Harpooner holding the top of the town stair',
-      might: { damage: 2, rest: 0.6, health: 1.4 }, foes: [{ enemy: H, at: [0, 2.5] }] },
+    // (pass 386, note 9) The Powder Monkey first met alone, at the stair's head: the open top where his darting reads.
+    'stair-head': { why: 'the fort\'s powder boy, sent down for more, darting about the top of the town stair', intro: { line: 'Can\'t catch me!' },
+      might: { damage: 1.4, rest: 0.6, health: 1.2 }, foes: [{ enemy: P, at: [0, 3] }] },
     square: { why: 'a Harpooner driving the townsfolk out of the burning square',
       might: { damage: 2, rest: 0.6, health: 1.6 }, foes: [{ enemy: H, at: [0, 4] }] },
     // ---- the elite ----
@@ -33,8 +34,9 @@ const CORVEL_FOES = (() => {
     // ---- the last stretch: the two types again, more of them in each ----
     cliff: { why: 'two Brutes barring the cliff road with their doors',
       might: { damage: 1.1, health: 0.8 }, foes: [{ enemy: B, at: [-2.8, 2] }, { enemy: B, at: [2.8, 3.5] }] },
-    fort: { why: 'the fort\'s gunners turned out to stop you: two Harpooners and a Brute', intro: { line: 'Up, lads! Nobody bothers the Captain!' },
-      might: { damage: 0.8, health: 0.75 }, foes: [{ enemy: B, at: [0, 3] }, { enemy: H, at: [-4.5, 1] }, { enemy: H, at: [4.5, 1] }] },
+    // (pass 386) the Powder Monkey in for a Harpooner: while the Brute's door holds your front, he darts round to your side.
+    fort: { why: 'the fort\'s gunners turned out to stop you: a Brute, a Harpooner and their powder boy', intro: { line: 'Up, lads! Nobody bothers the Captain!' },
+      might: { damage: 0.8, health: 0.75 }, foes: [{ enemy: B, at: [0, 3] }, { enemy: H, at: [-4.5, 1] }, { enemy: P, at: [4.5, 1] }] },
     dock: { why: 'a Harpooner and a Brute on the pier to his ship',
       might: { damage: 1.1, health: 0.8 }, foes: [{ enemy: H, at: [-2.5, 2] }, { enemy: B, at: [2.5, 3] }] },
   };

@@ -1514,6 +1514,7 @@ function validateRooms(L, where, need, num, visual = true) {
       `${tag}: edges must be one of 'wall', 'rail', 'open' or 'rock', or a list of them, one per side of its outline.`);
     else check(edgesOk(R.edges) || (!!R.turn && EDGE_KINDS.includes(R.edges)), `${tag}: edges must map n, s, e or w to 'wall', 'rail', 'open' or 'rock'.`);
     if ('railHeight' in R) check(num(R.railHeight) && R.railHeight > H.stepUp, `${tag}: railHeight must be a number above CONFIG.height.stepUp (${H.stepUp} m), or a rail could be walked over.`);
+    if ('railGuard' in R) check(num(R.railGuard) && R.railGuard >= 1 && R.railGuard <= 10, `${tag}: railGuard (m an unseen wall stands over its rails for bodies) must be a number from 1 to 10.`);
     rockOk(R, tag, true);
     if ('pits' in R) check(Array.isArray(R.pits) && rectOk(R.rect) && R.pits.every(p => rectOk(p) && within(p, R.rect)), `${tag}: pits must be rects inside the room.`);
     if ('grass' in R) check(typeof R.grass === 'boolean' && (!R.grass || R.open === true), `${tag}: grass must be true or false, and grows only in an open room.`);
@@ -1534,6 +1535,7 @@ function validateRooms(L, where, need, num, visual = true) {
   for (const R of Array.isArray(L.ramps) ? L.ramps : []) {
     const tag = `${where} ramp "${R.id}"`;
     if ('unseen' in R) check(typeof R.unseen === 'boolean' && !!L.scenery, `${tag}: unseen must be true or false, and needs a level scenery to draw the ramp.`);
+    if ('railGuard' in R) check(typeof R.railGuard === 'number' && R.railGuard >= 1 && R.railGuard <= 10, `${tag}: railGuard (m an unseen wall stands over its rails for bodies) must be a number from 1 to 10.`);
     check(typeof R.id === 'string' && !ids.has(R.id), `${tag}: missing or duplicate id.`); ids.add(R.id);
     check(rectOk(R.rect), `${tag}: rect must be [x0, x1, z0, z1] with x0 < x1 and z0 < z1.`);
     check(R.axis === 'x' || R.axis === 'z', `${tag}: axis must be 'x' or 'z' (the direction it rises along).`);

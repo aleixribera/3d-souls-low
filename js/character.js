@@ -67,7 +67,7 @@ function lineBlocked(a, b, what) {
 function collideSolids(b) {
   const r = b.solidRadius ?? b.radius, lo = b.y + (b.grounded ? CONFIG.height.stepUp : 0.05), hi = b.y + b.height;
   for (let pass = 0; pass < 2; pass++) {
-    for (const s of world.solids) if (s.y1 > lo && s.y0 < hi) pushOutOfBox(b, s, r);
+    for (const s of world.solids) if ((s.bodyTop ?? s.y1) > lo && s.y0 < hi) pushOutOfBox(b, s, r);   // (pass 386) a guarded rail: its bodyTop
     for (const g of world.gates) if (!g.open && g.box.y1 > lo && g.box.y0 < hi) pushOutOfBox(b, g.box, r);
   }
 }

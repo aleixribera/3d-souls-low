@@ -40,7 +40,7 @@ const NODE = ['bot-behavior', 'hushfall-blockout', 'hushfall-noise', 'textures',
   'guard-commons', 'mirror-shard', 'rare-perks', 'rare-triggers', 'strike-shapes', 'strike-flashy', 'guard-self',
   'guard-boss', 'summons-one', 'legendaries-one', 'legendaries-two', 'ultimates-one', 'ultimates-two',
   'ultimates-three', 'story-four', 'fight-tally', 'autoquality', 'experience', 'deployment',
-  'corvel-placement', 'foe-hold-ground', 'foe-moves', 'original-names', 'arena-kit', 'arena-kit-rooms', 'arena-kit-shapes', 'corvel-crew',
+  'corvel-placement', 'corvel-rail', 'foe-hold-ground', 'foe-moves', 'original-names', 'arena-kit', 'arena-kit-rooms', 'arena-kit-shapes', 'corvel-crew',
   'corvel-foe-figures', 'straw-dummy-mesh', 'story-foe-might', 'combat-feel', 'mash-answer', 'way-finding', 'hookrock-blockout', 'hookrock-foe-figures',
   'rock-edge', 'pre-push', 'judge-round', 'counter-target', 'mosshorn-blockout'];
 // The browser group: the in-page suite and the smoke files, the browser tests CI runs (.github/workflows). Every other

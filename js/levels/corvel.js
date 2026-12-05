@@ -123,10 +123,12 @@ const CORVEL = (() => {
   const HOUSE = [80.7, 93.3, -23.1, -19.5], HOUSE_T = 0.083;              // her stern house (sea-dress: B * 0.84 wide, 3.6 deep, 2.3 m in), the deck ending at its face
   const poly = r => [[r[0], r[2]], [r[1], r[2]], [r[1], r[3]], [r[0], r[3]]];
 
-  const W_ = 'wall', R_ = 'rail', O_ = 'open', railHeight = 0.9;
+  // (pass 386, STATE Broken) railGuard: every rail here stands over a drop (the shore under the cliff road, the sea
+  // under the pier, the gangway and the deck), and a jump cleared the 0.9 m rail: bodies meet it 3 m higher, unseen.
+  const W_ = 'wall', R_ = 'rail', O_ = 'open', railHeight = 0.9, railGuard = 3;
   const sand = { floor: 0xb89a6c, wall: 0x9a7a54, ground: 'sand' }, quayStone = { floor: 0x6d6250, wall: 0x8f826c }, cobble = { floor: 0x635846, wall: 0x8f826c };
   const stone = { floor: 0x5a5146, wall: 0x8f826c }, fortStone = { floor: 0x5e5a52, wall: 0x7a766c }, plank = { floor: 0x9a6a40 };
-  const room = (id, outline, y, look, edges, o = {}) => ({ id, outline, ...(y ? { y } : {}), open: true, ...look, edges, railHeight, ...o });
+  const room = (id, outline, y, look, edges, o = {}) => ({ id, outline, ...(y ? { y } : {}), open: true, ...look, edges, railHeight, railGuard, ...o });
   const rooms = [
     room('beach', BEACH, 0, sand, [R_, R_, R_, R_, R_, R_, O_, W_, W_, W_, R_], { height: 7 }),
     room('quay', QUAY, 0, quayStone, [O_, R_, R_, R_, O_, W_, W_], { height: 6 }),
@@ -137,15 +139,15 @@ const CORVEL = (() => {
     room('fort', FORT, 16, fortStone, [W_, W_, W_, W_, W_, O_, W_, W_, O_, W_], { height: 7, battlements: true }),
     room('pier', PIER, 3, quayStone, [R_, O_, R_, R_, R_, O_, R_], { height: 4 }),
     // His ship's deck (js/sea-dress.js draws her): her gunwale the rail, her mainmast a pillar.
-    { id: 'deck', outline: hullDeckOutline(SHIP, { inset: 0.25, half: 7, t0: HOUSE_T, t1: 0.94 }), y: 5, open: true, unseen: true, height: 8, edges: R_, railHeight,   // the gangway still joins: a rail opens where a floor meets it
+    { id: 'deck', outline: hullDeckOutline(SHIP, { inset: 0.25, half: 7, t0: HOUSE_T, t1: 0.94 }), y: 5, open: true, unseen: true, height: 8, edges: R_, railHeight, railGuard,   // the gangway still joins: a rail opens where a floor meets it
       pillars: [[87, -62, 0.8], [87, -25.9, 1.0, 1.9]], floor: 0xa07850 },   // her mainmast; her wheel (the helm, story.helm), solid to its top (pass 364)
   ];
   const ramps = [
     { id: 'town-stair', rect: STAIR_T, axis: 'z', from: 0, to: 6, stairs: true, height: 6, ...stone },
     { id: 'street', rect: STREET, axis: 'x', from: 6, to: 12, height: 6, edges: { n: W_, s: W_ }, ...stone },
-    { id: 'cliff-road', rect: ROAD, axis: 'z', from: 16, to: 12, height: 4, edges: { e: R_, w: R_ }, railHeight, ...stone },
-    { id: 'pier-stair', rect: PIER_STAIR, axis: 'x', from: 3, to: 16, stairs: true, height: 6, edges: { n: R_, s: R_ }, railHeight, ...fortStone },
-    { id: 'gangway', rect: GANGWAY, axis: 'x', from: 5, to: 3, height: 3, edges: { n: R_, s: R_ }, railHeight, ...plank },
+    { id: 'cliff-road', rect: ROAD, axis: 'z', from: 16, to: 12, height: 4, edges: { e: R_, w: R_ }, railHeight, railGuard, ...stone },
+    { id: 'pier-stair', rect: PIER_STAIR, axis: 'x', from: 3, to: 16, stairs: true, height: 6, edges: { n: R_, s: R_ }, railHeight, railGuard, ...fortStone },
+    { id: 'gangway', rect: GANGWAY, axis: 'x', from: 5, to: 3, height: 3, edges: { n: R_, s: R_ }, railHeight, railGuard, ...plank },
   ];
   // (pass 364) Her stern house, solid: the camera sat inside it (its boom stopped only at the rail behind it). Drawn by
   // sea-dress, so unseen here.

@@ -194,6 +194,9 @@
   // stall. The recovery plants him at once (outCubic) and he stands there open, instead of drifting back to his guard.
   ATTACK_POSES.doorWheel = { ease: { windup: 'inOutCubic', active: 'linear', follow: 'outQuad', recovery: 'outCubic' },
     hits: [{ windup: doorOut, strike: doorRound, follow: { ...doorRound, spin: [0, 2 * Math.PI, 0] } }] };
+  // (pass 386) The Powder Monkey (js/data below): the Torchboy's figure, powder-black where the Torchboy is teal.
+  MODEL_DEFS.crewPowderMonkey = { ...MODEL_DEFS.torchboy, materials: { ...MODEL_DEFS.torchboy.materials,
+    trousers: flat('ashSoot', 0x2b2f38), shirt: flat('abbeyLinen', RED), pot: flat('ashSoot', 0x5a3a22) } };
 }
 {
   const glint = (...hits) => hits.map(i => ({ event: 'glint', parry: true, ...(i ? { hit: i } : {}) }));
@@ -318,5 +321,35 @@
         hits: [{ startup: 0.55, active: 0.14, follow: 0.25 }], recovery: 1.0, damage: 16, poise: 36, knock: 8, lunge: 0, range: 2.4, box: { w: 1.4, h: 1.6, d: 2.0, fwd: -1.2, y: 1.1 } },
     ],
   };
-  for (const d of [HARPOONER, DOOR_BRUTE, MATE]) { ENEMY_DEFS.push(d); ENEMY_BY_ID[d.id] = d; }
+  // (pass 386, Aleix's note 9: "some should have crazy movement, fast, side to side") The Powder Monkey: the gun crews'
+  // boy who runs the powder, Corvel's mover. His threat is his feet, not his health: he darts in zig-zag bursts
+  // (js/foe-moves.js `dart`, the recipe's numbers: 9 m/s for 0.25 s, 0.35-0.8 s between, 0.85 of each burst sideways)
+  // and works round to your side (`flank`), so he is rarely where you swung. Up close he holds his ground: a quick jab,
+  // a powder flash that leaves fire where it bursts, and his slow match held up as a guard from the front (a heavy
+  // breaks it; his side and back are open). From afar he darts straight in on a lunge (parry it). The Torchboy's figure
+  // (tools/blender/torchboy.py), powder-black where the Torchboy is teal: a smaller, quicker body than the other two.
+  const POWDER_MONKEY = { ...officer,
+    id: 'powderMonkey', model: 'crewPowderMonkey', name: 'Powder Monkey',
+    description: 'Brann\'s powder boy: fast, side to side, round to your flank. His match guards his front; catch his side.',
+    scale: 0.8, bulk: 0.8, radius: 0.38, bodyRadius: 0.6, lean: 0.4, color: 0x2b2f38, weapon: 'club', idle: 'twitch',   // body and lean past the Torchboy's (the glitch sweep pressed the player into him at 0.52)
+    hp: 120, poise: 40, speed: 4.4, turnRate: 7, trackRate: 3.2, approach: 0.2,
+    cooldown: [1.2, 1.7],
+    moves: { approach: { style: 'dart', speed: 9, time: 0.25, rest: [0.35, 0.8], side: 0.85 }, flank: { at: Math.PI / 2, weight: 0.6 } },
+    guard: { arc: 0.8, damageMul: 0.35, knockMul: 0.3, lowerReach: 0.6, breakers: ['heavy', 'jumpHeavy'] },
+    attacks: [
+      // Match Jab: quick, close. Parry it.
+      { id: 'monkeyJab', name: 'Match Jab', anim: 'stab', pose: 'enemyStab', tracking: { rate: 3.4, commit: 0.7 }, markers: glint(0),
+        hits: [{ startup: 0.45, active: 0.12, follow: 0.12 }], recovery: 0.65, damage: 11, poise: 14, knock: 3, lunge: 2.0, range: 1.8,
+        box: { w: 0.9, h: 1.0, d: 1.6, fwd: 1.0, y: 0.7 }, followUps: [{ attack: 'monkeyFlash', if: 'near', chance: 0.35 }] },
+      // Powder Flash: a pinch of powder flung on the match; it bursts where it lands and burns there. Roll aside or parry.
+      { id: 'monkeyFlash', name: 'Powder Flash', anim: 'sweep', pose: 'hollowSwing', tracking: { rate: 3, commit: 0.65 }, markers: glint(0), chance: 0.7,
+        hits: [{ startup: 0.6, active: 0.14, follow: 0.18, fire: { at: [[1.4, 0]], r: 0.9, time: 2.5, dps: 7 } }], recovery: 0.8,
+        damage: 13, poise: 18, knock: 4, lunge: 1.4, range: 1.9, box: { w: 1.7, h: 1.1, d: 1.7, fwd: 1.0, y: 0.7 } },
+      // Dart In: from afar, a burst straight at you and the match driven in at the end of it. Parry it; he is open after.
+      { id: 'monkeyDart', name: 'Dart In', anim: 'stab', pose: 'enemyStab', tracking: { rate: 2.8, commit: 0.5 }, markers: glint(0), minRange: 3.5, chance: 1.1,
+        dash: { speed: 11, from: 0.4 }, hits: [{ startup: 0.6, active: 0.14, follow: 0.18 }], recovery: 0.95,
+        damage: 15, poise: 24, knock: 5, lunge: 2.4, range: 7, box: { w: 0.9, h: 1.0, d: 1.8, fwd: 1.1, y: 0.7 } },
+    ],
+  };
+  for (const d of [HARPOONER, DOOR_BRUTE, MATE, POWDER_MONKEY]) { ENEMY_DEFS.push(d); ENEMY_BY_ID[d.id] = d; }
 }

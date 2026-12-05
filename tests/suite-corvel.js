@@ -35,13 +35,13 @@
   }
   const die = () => { const p = Game.player; p.hp = 0; p.setState(PS.DEAD); Game.onPlayerDeath(); sim.seconds(CONFIG.death.respawnDelay + 0.2); };
 
-  test('Corvel: it opens across the bay on his ship at sunset; his crew of two kinds, a first mate, and him', () => aside(() => {
+  test('Corvel: it opens across the bay on his ship at sunset; his crew of three kinds, a first mate, and him', () => aside(() => {
     storyRun.begin('corvel');
     expect.ok(storyCutscene.active && storyCutscene.id === 'cv-opening', 'the opening plays');
     expect.ok(Game.level.atmosphere.background === 0xe0a07a && Game.level.bonfires.length === 0, 'a sunset sky, no bonfires');
     const ids = Game.enemies.map(e => e.def.id), kinds = [...new Set(ids)].sort();
-    expect.ok(kinds.join() === ['doorBrute', 'firstMate', 'harpooner', 'pillagerCaptain'].sort().join() && ids.filter(i => i === 'pillagerCaptain').length === 1,
-      `two foe types, the elite and Brann (${kinds.join(', ')})`);
+    expect.ok(kinds.join() === ['doorBrute', 'firstMate', 'harpooner', 'pillagerCaptain', 'powderMonkey'].sort().join() && ids.filter(i => i === 'pillagerCaptain').length === 1,
+      `three foe types (pass 386: the Powder Monkey), the elite and Brann (${kinds.join(', ')})`);
     expect.ok(L().gated.every(g => typeof g.why === 'string'), 'every fight placed for a reason');
     sim.until(() => !storyCutscene.active, 10);
     expect.ok(Math.hypot(Game.player.x - L().start.x, Game.player.z - L().start.z) < 3, 'control back on the beach where you land');

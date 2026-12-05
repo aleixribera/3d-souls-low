@@ -18,6 +18,7 @@ const bruteParts = crewSrc.slice(crewSrc.indexOf("parts: baked('brute'"), crewSr
 const piecesOf = vm.runInNewContext('(' + bruteParts.slice(bruteParts.indexOf('{'), bruteParts.lastIndexOf('}') + 1) + ')');
 ctx.MODEL_DEFS.pillagerBrute = { materials: { skin: {}, eye: {}, dark: {}, beard: {}, cap: {}, brass: {}, vest: {}, sash: {}, trousers: {}, boots: {}, door: {}, char: {}, iron: {}, rope: {}, burn: {} },
   eyes: null, parts: Object.entries(piecesOf).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `brute:${bone}__${s}`, bone, slot: s }))) };
+ctx.MODEL_DEFS.torchboy = { materials: {}, parts: [] };   // (pass 386) the Powder Monkey's figure is the Torchboy's, recoloured
 vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/data/corvel-officers.js'), 'utf8'), ctx);
 
 const bytes = b64 => new Uint8Array(Buffer.from(b64, 'base64'));
