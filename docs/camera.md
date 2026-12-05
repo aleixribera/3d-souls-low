@@ -380,7 +380,7 @@ gangway, then W walks up it).
   stick (`mouseLook`, `stickLook`) turn it and hold the automatic camera off `CONFIG.mouse.holdTime` s, after which the
   follow or the fight framing eases back in.
 - Checks: `tools/camera-follow.cjs` (new phases `sidetap`, `sidehold`), `tools/crowd-camera.cjs` (a 7-foe crowd and
-  the Bell Warden, clips `docs/scorecard/now/camera-crowd-412.mp4`, `camera-boss-412.mp4`), in-page `camera frames a
+  the Bell Warden, clips (now pass 421's: `docs/scorecard/now/camera-crowd-421.mp4`, `camera-boss-421.mp4`)), in-page `camera frames a
   crowd wide` and `Keys:`.
 - Measured (pass 412): `camera-follow --level=gull-rock --no-sidestep` against after: A tapped 0.25 s turned the view
   86.9 deg (the settle swung it behind his new facing) -> 2.0 deg, his facing 79.5 -> 0; A held, its first 0.7 s
@@ -395,3 +395,34 @@ gangway, then W walks up it).
   404) -> 6,2,1,1; Hook Rock 0 -> 0; Hushfall hidden 6 -> 6; Mosshorn 0,0,0,4 -> 0. boss-framing: practice all ok,
   online desktop and phone ok, alone desktop ok; alone phone 13/60 hidden (the lock's code is unchanged; it failed
   before too, pass 406's notes).
+
+## Pass 421: the foe behind the camera, and the pier stair
+
+- **The circler, measured.** `crowd-camera` now counts every blow by when it opens (wind-up to active): `blind` if its
+  striker is off screen then, `windOff` the share of its wind-up spent off screen. New phases: Corvel's own crowd (Dock
+  Thugs all round him, the bot fighting them) and scripted circlers: he stands still against one foe or three while one
+  more walks round him from his side to behind him and swings there (Hollow Soldiers, Dock Thugs whose red Tackle runs
+  in from a few metres, quick Rogues; each way round, at rings from close to beside the camera). Every phase starts from
+  one seeded random (`--seed`), so a before and an after play the same fight.
+- On main the circlers were already kept: after the first second's settle, no foe off screen in any of the 11 runs, and
+  no blind blow (offSteps 0, blind 0, before and after). In the bot's fights: 0 blind of 2-5 in the Hollows' crowd and
+  0 of 21-43 in the Dock Thugs', with one exception in an unseeded run: the bot backed into the market's wall, the boom
+  crushed to 2.9 m, and a thug 1.2 m beside the camera opened a blow off screen. That one is open (BACKLOG).
+- Two tries changed nothing measurable and went: framing each foe where its walk would be half a second on (offSteps 0
+  either way, and the camera swung further), and never centring a too-wide crowd with a foe winding up outside (no
+  scripted crowd, even one ringing him round his right and his back, ever left that foe out: the boom's pull fits it).
+- **A near cut in the crowd, gone.** A Dock Thug (tall enough for `clearView`) crossing the boom's line flipped its push
+  from one side to the other, and the swing's speed jumped: the thugs' fight read 0.357 deg/step against the 0.3 bar.
+  The swing's change is now capped (`clear.accel`): at 8 the same seeded fight read 0.156; at 5 (kept: the smoother, and
+  the Corvel walk's counts the same at both) 0.108 at 1280x720 and 0.105 at a phone's 844x390, every circler off screen 0
+  steps and blind 0 at both widths (frames `docs/scorecard/now/camera-circler-421.jpg`, `-phone.jpg`: a Dock Thug's red
+  Tackle winding up from behind him, in frame).
+- **The pier stair.** Walking down it, his head sank below the landing behind him, `ceilingAt` (searched from his head)
+  read the landing as a roof over the camera, and the camera dropped 2.1 m into the steps in one step (step 5404: hidden
+  2, stair jolt 1, offset jerk 2.78 m/step). A floor the camera already stands over, in clear sight of him, is now its
+  floor (`placeBoom`; never on a snap; the floor under it is found from its own height too). Frames
+  `camwalk-corvel-5404-before421.jpg` / `-after421.jpg`; in-page `Corvel: walking down the pier stair`. camera-walk Corvel: hidden 6 -> 4, cut 2 -> 2, jump 1 -> 1, stair 1 -> 0, offset jerk max 2.78 ->
+  1.17, view turn max 21.75 -> 14.33. What is left is the beach wall at the start (24, -60: his back to it, boom 0) and
+  one step at 94, -44 (a drawn plank with no collision). Gull Rock, Hook Rock, Hushfall, Mosshorn: 0 finds (laptop).
+- Note 13 kept: `camera-follow` ok on Corvel and Gull Rock (settle behind his facing, sidestep, taps); the input-schemes
+  smoke's mouse and pad rest and glide back ok (laptop).

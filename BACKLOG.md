@@ -11,11 +11,10 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
   Harpooner, `fresh-21`); Odo talks under dots behind his Harpooner (`fresh-35`, framing). A death in the market fight sends you back to the beach (its checkpoint is at its way out).
 - Find (pass 321): `js/textures.js` bake keeps a texture's brightness, takes only the tint's hue: dark tints on pale
   textures draw light (Old Hob's beard on `abbeyLinen` skin-orange). Move to dark bases (`ashSoot`, `rotSkin`).
-- Open (pass 278, camera): Corvel's house fronts, balconies and trim are drawn past their collision boxes, so the camera
-  ends up behind or inside them (market steps 79,22-31; church square 77,12,92; harbour stair 144,7,27). Fix: the
-  camera collides with those, or the boxes grow. Small snaps (0.1-0.6 m/step) remain where the hard wall clamp trims
-  the eased boom at a prop's corner. Not yet done: `--fight` and `--lock` runs, and the 4 before/after clips
-  (`--clip`) Aleix asked for. Street widths: `docs/story/camera.md`.
+- Open (pass 278, 421, camera): Corvel's walk (`camera-walk --level=corvel`) still hides him at the beach wall (24,-60,
+  his back to it) and a drawn plank at 94,-44 (278's house-front spots read clean now). A fight that backs him into a
+  wall crushes the boom to ~3 m and a foe beside the camera can strike unseen (1 blow in 43, `crowd-camera`). Not yet
+  done: `--fight` runs, the before/after clips (`--clip`) Aleix asked for. Street widths: `docs/story/camera.md`.
 - Found (pass 284, brightness judges): Gull Rock's gold sand is still the brightest thing on screen; small foes at
   mid range low in contrast on the floors; deeper sand read hazy (276), so it needs another route than colour.
 - Found (pass 273, several-foes clip): foes waiting their turn read as standing, the circling hard to see; the last

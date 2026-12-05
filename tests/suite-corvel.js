@@ -111,6 +111,22 @@
     expect.ok(!storyCutscene.active, 'once: resting again plays nothing');
   }));
 
+  // (pass 421) Walking down the pier stair, his head sank under the landing behind him; it read as a roof over the camera
+  // and the camera dropped 2 m into the steps in one step (tools/camera-walk.cjs --level=corvel, step 5404).
+  test('Corvel: walking down the pier stair, the camera stays over the landing behind him, never dropping into the steps (pass 421)', () => aside(() => {
+    start();
+    const p = Game.player, c = Game.cam;
+    for (const g of world.gates) g.open = true;
+    sim.place(165, -42, 16); Game.setLock(null); Game.retarget = false; p.yaw = -Math.PI / 2; c.yaw = 4.42; Game.mouseHold = 99; Game.updateCamera(0, true);
+    let drop = 0, lastY = c.pos.y;
+    for (let i = 0; i < 90; i++) {   // down the stair toward -x at a run, the camera's own update each step
+      p.x -= 6.6 * CONFIG.step; p.vx = -6.6; p.vz = 0; p.y = world.groundAt(p.x, p.z, p.y + 0.5); p.grounded = true; Game.mouseHold = 99;
+      Game.updateCamera(CONFIG.step, false);
+      drop = Math.max(drop, lastY - c.pos.y); lastY = c.pos.y;
+    }
+    expect.below(drop, 0.3, `the camera's height falls at most ${drop.toFixed(2)} m in a step`);
+  }));
+
   // (pass 341) A fresh play saw the fort's foes walk home mid-fight up to 3 times (tools/fresh-play.cjs): their posts
   // stand past their homeLeash from the fort's gate, so a step back out of it sent them home.
   test('Corvel: a fight once started holds: the fort foes stay on a player who backs out of its gate, and go home once he truly leaves', () => aside(() => {

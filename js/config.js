@@ -96,7 +96,7 @@ const CONFIG = {
     // 1-3 `probe` rad to each side): unlocked at up to `rate` rad/s (not while the player turns it); locked, the lock rests
     // on the other side when that side's boom fits `flip` further, held `hold` s while the camera swings over.
     shake: { scale: 0.6, hz: 7 },   // (pass 325, js/game.js render) a shake's tremor: its amp x `scale`, at about `hz`
-    clear: { minHeight: 2.2, margin: 0.35, wall: 0.7, probe: 0.5, rate: 2.2, flip: 0.15, hold: 1.2, ease: 6 },   // ease (pass 325): 1/s the unlocked swing's speed eases at
+    clear: { minHeight: 2.2, margin: 0.35, wall: 0.7, probe: 0.5, rate: 2.2, flip: 0.15, hold: 1.2, ease: 6, accel: 5 },   // ease (pass 325): 1/s the unlocked swing's speed eases at; accel (pass 421): rad/s2 at most
     // Camera feel (js/camera-feel.js, drawing only; the "Camera motion" option turns it off): critically damped springs
     // of stiffness `omega` (1/s). Offsets in m, rolls in rad, fov in degrees. A swing nudges forward (`swing`, heavies
     // `heavy` and dip), a roll widens and dips, a blow taken pushes away from the attacker (scaled by damage over

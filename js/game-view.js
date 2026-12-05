@@ -340,7 +340,10 @@ Object.assign(Game, {
       push += (rgt >= l ? 1 : -1) * (C.wall - t) / C.wall;
     }
     // (pass 325, "no harsh movements") the swing's speed eases toward the push, never a jump in turn rate as a wall comes in
-    c.clearV = (c.clearV || 0) + (clamp(push, -1, 1) * C.rate - (c.clearV || 0)) * (1 - Math.exp(-C.ease * dt));
+    // (pass 421) and its change capped at `accel` rad/s2: a body crossing the boom's line in a crowd (a Dock Thug) flipped
+    // the push from one side to the other, a near cut (tools/crowd-camera.cjs: 0.36 deg/step against a 0.3 bar)
+    const cv = c.clearV || 0;
+    c.clearV = cv + clamp((clamp(push, -1, 1) * C.rate - cv) * (1 - Math.exp(-C.ease * dt)), -C.accel * dt, C.accel * dt);
     c.yaw += c.clearV * dt;
   },
   // A camera height at (x, z): above the floor there and under the roof (or walkway) over the player's head.
@@ -385,7 +388,15 @@ Object.assign(Game, {
     // height: eased toward the floor and roof margins at the camera's own place, never inside them by the hard ones
     const cy0 = base + (height + c.lift) * Math.max(c.boom, 0.5) + (1 - c.boom) * K.closeRaise;
     let x = piv.x + ox * c.boom, z = piv.z + oz * c.boom;
-    const ceil = world.ceilingAt(x, z, base + K.lookHeight), floor = world.groundAt(x, z, Math.min(cy0, ceil - K.ceilingMargin) + K.floor);   // the floor under the roof over the player
+    let ceil = world.ceilingAt(x, z, base + K.lookHeight);
+    // (pass 421) a floor the camera already stands over, in clear sight of him, is its floor, not a roof: walking down
+    // Corvel's pier stair his head sank under the landing behind him, it read as a roof there, and the camera dropped 2 m
+    // into the steps in one step (tools/camera-walk.cjs, hidden at the pier stair since pass 361)
+    // (review 421: the floor under it found from its own height too, or the step under the landing pulled it down later;
+    // never on a snap, whose last height is another place's)
+    const over = !snap && c.camY !== undefined && c.camY > ceil && this.boomFit(piv.x, head, piv.z, x - piv.x, c.camY - head, z - piv.z, B.hardMargin) >= 1;
+    if (over) ceil = world.ceilingAt(x, z, c.camY);
+    const floor = world.groundAt(x, z, Math.max(Math.min(cy0, ceil - K.ceilingMargin), over ? c.camY : -Infinity) + K.floor);   // the floor under the roof over the player
     const flo = (floor > -Infinity ? floor : base);
     // (pass 392) standing up a stair from him (he walks up toward it, or down away), the camera keeps `uphill` of that rise
     // over him too: at its plain height the steps between them hid him (Corvel's pier stair, tools/camera-walk.cjs)

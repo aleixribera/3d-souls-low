@@ -2690,6 +2690,18 @@
     expect.below(c.groupPull, 0.2, `one foe: close (${c.groupPull.toFixed(2)} m pulled back)`);
     expect.below(Math.abs(angDiff(c.yaw, Math.atan2(one.x - p.x, one.z - p.z))), CONFIG.camera.group.duelDead + 0.15, `one foe: the camera comes round behind him, facing the foe (${(angDiff(c.yaw, 0) * 180 / Math.PI).toFixed(1)} deg)`);
   });
+  test('camera: a big body crossing its boom one way, then the other, turns it gently (pass 421)', () => {
+    Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
+    const p = Game.player, c = Game.cam;
+    sim.place(10, 0); p.yaw = Math.PI / 2; Game.mouseHold = 0;
+    // (a Dock Thug in a crowd: the push off it flipped sides and the swing's speed jumped, tools/crowd-camera.cjs)
+    Game.setLock(null); c.yaw = Math.PI / 2; Game.updateCamera(0, true);
+    const big = sim.spawn('hollow', 7, 0.5); big.height = 3; big.step = function (dt) { this.stateTime += dt; }; big.fightingPlayer = () => false;
+    let jolt = 0, lastV = 0, last = c.yaw, turned = 0;
+    for (let i = 0; i < 120; i++) { if (i === 30) big.z = -0.5; Game.updateCamera(STEP, false); const w = angDiff(c.yaw, last); jolt = Math.max(jolt, Math.abs(w - lastV)); lastV = w; last = c.yaw; turned = Math.max(turned, Math.abs(c.clearV || 0)); }
+    expect.above(turned, 0.3, `set up: the camera swings off him (${turned.toFixed(2)} rad/s at most)`);
+    expect.below(jolt, CONFIG.camera.clear.accel * STEP * STEP + 1e-3, `its turn speed changes at most ${(jolt * 180 / Math.PI).toFixed(3)} deg a step`);
+  });
   test('camera keeps the player in view: it swings off a boss standing on its boom, and off a wall at its back', () => {
     Game.startFight('varn'); sim.begin();
     const p = Game.player, e = Game.enemies.find(x => x.isBoss()), c = Game.cam;
