@@ -21,9 +21,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Notes 12-13 part (283): no gates, ways lit, scenes glide back to the goal's glow, ship scene after each boss
   (`tests/way-finding.cjs`); open: reader 7/13, squares.
 - Notes 18, 10, mashing (282); movement 2 (305, `docs/combat-feel-2026-12-04.md`).
-- Combat: 319, 325, 326, 327, 331 unreleased; 331 foe marks: bash 3/3, rope 3/3, rally break cut.
 - 419 (S5 Hook Rock look): met.
-- 329 (Story): groups tuned.
+- 426 (Corvel's foes, 1 of 2): none met. Thug crowds, door Brute out; Hauler WALL fixed, FUN open (camera, BACKLOG); verbs unproven.
 - S4 left: notes 11-13, 15; judges; popup. UI style met (323).
 - S4b: Antlered Hunger (288; 375 met to the sheet; 379 four legs, moves cut), Bertil (289, 358), King's Blade (291, BACKLOG). 9 to go.
 - Judge won: Agathe, Ringer, Tree, Gemini, Ostrey, Hollis, Oswin, Castellans, Bertil

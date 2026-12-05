@@ -46,6 +46,7 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 - Brann (judges 344): at fight distance the hook side still reads as a pale blob (pauldron and hook, the brightest
   thing on him) and the bill hand as a red block; try a darker pauldron and a bigger glove.
 ## Combat and online
+- Cut (pass 426, Hauler FUN): in Corvel's tight crowds (the quay) the camera presses against bodies and posts, a thug before it hiding a red wind-up; camera lane.
 - Cut (pass 425, combo ANIM and GROWTH): at the game camera the plain cuts are one hunched crouch, mitten hands, the
   cutlass a short streak; the real version is distinct upright cuts and a combo whose cuts grow with the count.
 - Found (pass 425): one light press can start a second blow (stance test waits it out); a foe in front turns him blue.
