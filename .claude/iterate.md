@@ -41,6 +41,8 @@ Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the
   caption drawn from the island's look, boss and mood, added to `tools/music/tracks.json`), names them in
   `js/data/music.js` (`levels`, `bossLevels`), and proves them with `node tools/music-check.cjs`. Met when
   `node tests/music-islands.cjs` passes (it fails while a built island the Story reaches has no track of its own).
+- **Island passes** (PLAN S5) follow `docs/story/island-recipe.md`, step by step; a lesson that would save the next
+  island goes there (why: Corvel's 60 passes relearned tools, judges and fails, pass 365).
 - **Every brief names its track** (`Track: Story` or `Track: Rush`) and, for a Story pass running beside others,
   the files it owns. A pass works only on its track's items; step 2 "Broken" still comes first on either track.
 - **Each pass works in its own git worktree off `main`** (why: parallel passes in one folder lift each other's work):

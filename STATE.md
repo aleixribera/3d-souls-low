@@ -12,7 +12,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 353 (Bosses): Brann 2.5x, cold rim, leap in frame; scary 4/4/4 cut, after preferred.
 - 332 (Bosses): `stature` 2 of 2 cut: shaped legs, necks, fitted coat; Warden 5/5/5, Ostrey 4/4/5 (`docs/bosses/stature-332.jpg`).
 - 313/315 (Story): tutorial met, Gull Rock a yard (`js/course.js`).
-- Story: S1-S3, S7 met; S4 under way.
+- Story: S1-S3, S7 met; S4 under way; S5 recipe met (365).
 - Aleix's notes (`docs/story/aleix-play-2026-12-04.md`): 1-9, 16, 17, 19 met (272-279).
 - Notes 12-13 part (283): no gates, ways lit, scenes glide back to the goal's glow, ship scene after each boss
   (`tests/way-finding.cjs`); open: reader 7/13, the squares (`docs/story/way-finding.md`).

@@ -1,0 +1,166 @@
+# How to build an island
+
+PLAN S5's recipe (pass 365), distilled from what built Corvel (passes 300-364). It says **how** to build an island,
+never **what**: "future islands can be bigger, smaller, different shapes, each one will have its own unique things,
+not just a reskin" (Aleix). VISION and PLAN win over this file. Every rule carries its reason and its check; a rule
+that stops changing what a pass does gets cut.
+
+An island is one pass per step below unless a step is small. Each step lands proven before the next starts. Steps 8
+(music) and the boss's model (S4b) are passes of their own.
+
+## 1. The sheet: boss render, style board, map, foe kit
+
+- **Start from the boss as the game draws it now**, never the old simple sheet (`docs/story/islands-sheet.jpg`,
+  `docs/story/world/`). Why: "the bosses underwent a rework, and they don't look like the older simpler models
+  anymore" (Aleix, 2026-12-05). Check: `BOSS=<id> node tools/browser-lock.cjs run <n> -- node tools/scorecard-frames.cjs
+  docs/islands/<island>/boss fights windup` and `node tools/model-lab-shot.cjs <modelId> <out.png>` are in the island's
+  folder, and the palette, shapes, foes and arena are drawn from them. If the boss has no reworked model yet, S4b's model
+  comes first.
+- **One hook the island is built around**, from the boss's own idea (Mosshorn: the boss learns you all the way down).
+  Why: a level designed apart from its boss reads as a reskin. Check: `sheet.md` opens with the hook in two sentences.
+- **Different from every built island on at least three of:** direction (across, up, down, out to sea), light and
+  hour, size and outline, how its fights start (a riot, an ambush, a chase), its ground (water, bouncing, tilting).
+  Check: a "Not <island>" line naming each.
+- **It grows:** more fights and foes than the island before it (or the tier before it). The game is linear: one road,
+  no loops or shortcuts back ("it just confuses, this is now a linear game"). Check: the sheet's numbers beside the
+  last island's; the map shows one road.
+- **Files:** `docs/islands/<id>/sheet.md`, `style-board.jpg` (a fight at the game camera, palette, silhouettes) and
+  `map.jpg` (route top-down and side view), from `tools/island-boards/` (`board.py` in Blender, `compose.py`). The
+  boards draw stand-ins (`lib.py`); the boss's stand-in must match the step's render, not memory.
+- **Critique before build:** one fresh critic gets every built island's sheet and the new one (prompt below); the
+  sheet is revised on its finds and shown to the loop in the report. Why: pass 322's sheets got their real look (not
+  cute, every special foe 2.3 m+) only on the critic's review.
+
+**Tier 2 slots in here.** Mosshorn and Hook Rock have step 1 from pass 322 (before the 2026-12-05 rules); Hushfall has
+none and starts at the top. Before their block-out, each sheet takes this delta:
+- **Hook Rock leans on Bertil's old look:** its board's stand-in wears a navy greatcoat and the palette is set against
+  "warders' navy", but pass 358's model wears a slate coat, a rust apron and a fur hump. Re-render him, then re-check
+  the palette and the warders against him.
+- **Mosshorn's** Hunger stand-in follows pass 288's rework in words, but it is still a stand-in: re-render and compare.
+- **Neither has a mover** (a foe whose threat is its movement: fast, side to side) nor notes a second miniboss; their
+  foe kits predate "foes hold their ground". Fit each kit to step 3.
+- Mosshorn plans three checkpoints: fit to step 6 or write a `Call:`.
+
+## 2. The block-out
+
+- **Whole and walkable, landing to boss, before any model or dressing.** Why: Corvel's rebuild (pass 310) laid the
+  whole island first, and every later pass placed into it. Build it as Corvel is built: the level in
+  `js/levels/<id>.js`, its foes in `js/levels/<id>-foes.js` keyed by spot ids, a fight-spot table (spot, at, y, clear
+  radius, place, foes) in `docs/story/<id>-progress.md`. Check: `node tools/corvel-plan.cjs <id>` draws the plan.
+- **Organic, sized for a fight:** places at their own angles, a winding way, no bare symmetric box or circle, ways
+  wide enough for the camera (Corvel: 14-20 m; note 15 "most of the streets are too small"). Check: a judge on the
+  plan (prompt below).
+- **Foes are the roadblocks, the way reads from the place,** each zone with a lit `way`, no gate, no giant arrow.
+  Check: the island added to `tests/way-finding.cjs`.
+- **Walks short or with something on them** ("the walks are too long"). Check: `fresh-play`'s `quiet` seconds.
+- **Load stays cheap.** Level code runs in every simulation a test builds (pass 309: Corvel's house fitting was 80%
+  of each, the node group 2.3 -> 1.1 min). Check: time a headless `engineContext()` build with the level, before and
+  after, logged in the progress doc; no more than Corvel's on the same machine. No test held this for Corvel: the
+  block-out pass adds one.
+- **Make the tools see the island.** `fresh-play`, `camera-walk`, `glitch-sweep`, `player-contrast-check`,
+  `foe-fade-frames`, `scene-glide`, `corvel-frames`, `isle-fps` and `flash-meter` carry Corvel's or Gull Rock's
+  ways and places in tables. Check: each runs with `--level=<id>` (or reads the spots from the level, as
+  `brightness-check` does) in this pass, not when a later step needs it.
+
+## 3. Foes
+
+- **Wildly different, each type with a combat of its own** that the player reads and answers, never the boss recipe
+  of more health and attacks. Few types, each tough, each taking its moves from the boss, with kits varied enough that
+  none repeats one attack. Why: VISION (2026-12-05, "really go wild"). Check: each mechanic in the island's
+  `tests/foe-mechanics.cjs` part, and its stills from `tools/foe-kit-frames.cjs` at the game camera, the tell, the
+  answer and the outcome as separate rows (Cut 331: one strip read both ways).
+- **At least one mover:** a foe whose threat is its movement, not its health ("crazy movement, fast, side to side").
+  Check: named in the sheet; its frames show it.
+- **Foes hold their ground** with attacks, blocks and parries, never by stepping just out of reach (note 12). Check:
+  a scripted fight per type: no back-off out of reach more than once per 10 s (a ranged foe keeping its distance and
+  a dash on its tell excepted).
+- **Timings** (`docs/combat-rework.md`): quick wind-up 0.45-0.6 s, heavy 0.9-1.3 s, cooldown 1.2-2.0 s. Nothing hurts
+  unseen. Each mark over a foe is explained where it first shows, or cut (note 6).
+- **Fight sizes:** 1 or 2 at about equal chance, at most one or two fights of 3. Each foe stands where the place
+  explains it and hides no other in a scene shot (note 7). Check: `fresh-play`'s fight sizes; a frame per shot.
+- **The weapon check** on every new foe: grip, angle through the swing, the hit where the weapon is. Check:
+  `node tools/weapon-probe.cjs <id>` and `tools/weapon-sheet.cjs`; `tools/door-probe.cjs <id>` for reach into the player.
+- **The model:** Blender from the closest finished figure; built with
+  `blender -b --factory-startup -P tools/blender/run_asset.py -- <stem> --export`, packed by
+  `node tools/pack-baked.cjs <stem>` (registered in its `FILES` and in `GAME_FILES`), with a `tests/<stem>-mesh.cjs`
+  of its invariants and triangle budget. Why: pass 337's Brute broke CI over its budget.
+
+## 4. The miniboss (one, some islands two)
+
+- **Its own idea, not a big foe** (Aleix liked Odo's boosting: "keep exploring new ideas"), placed mid-level with a set
+  piece where the place calls for one. Check: `LEVEL=<id> CLIMB=1 node tools/story-curve.cjs`: its toll sits between
+  the foes' and the boss's, and no fight is under a tenth of the boss's (pass 349 found two duels at 8-12%).
+
+## 5. The boss arena, sized to the boss
+
+- **As big as the boss and its fight call for**, from a cramped room to a volcano; no two arenas the same size.
+  Check: the plan shows its size beside the other islands'.
+- **The boss reads big:** drawn at least 1.8x the player at the game camera, hitboxes and reach scaled with him.
+- **Story tunes with multipliers, never the boss's stats** (Rush shares them). Check: `tools/rush-curve.cjs bosses`
+  unchanged after any boss change (pass 353's size moved Rush 47/48 -> 44/48); `story-curve` tries 2-4 early, 3-6 late.
+- **The camera fits the arena:** `camera-walk --fight=<zone>` keeps boss and player on screen; `glitch-sweep fights`
+  clean; rails and props carry camera boxes at their drawn height (pass 343's rope rail).
+
+## 6. Checkpoints
+
+- **Two, automatic:** one mid-level, one right before the boss, each filling health and the 4 heals; foes before it
+  stay dead, foes after it return. Why: VISION. Check: `tests/story-checkpoints.cjs`; `fresh-play`'s `respawn`. If a
+  death costs over 2 minutes of walking (pass 338 found 151 s), shorten the stretch first.
+
+## 7. Camera shots and glides
+
+- **The camera turns itself** (no camera keys, never the mouse): behind where the player runs, straight when he runs
+  sideways, facing the way on within 2 s of a cleared fight, no shake. The kit does this; an island adds nothing that
+  needs a key. Check: `camera-walk --level=<id>`: hidden, cut, jump and stair counts at or under Corvel's.
+- **Every shot glides out from the player and back to him, no cut,** short and skippable, ending facing the goal.
+  Check: `tools/scene-glide.cjs` on the island's scenes; camera proof is a video, not stills (Aleix).
+- **Tight places keep player and foes in view.** Check: `foe-fade-frames` setups in the island's tightest fights.
+
+## 8. Music (its own pass)
+
+Not the island's pass (Aleix: "don't overload one subagent with the entire island"). Once the island lands, the loop
+starts `Track: Music`. Check: `node tests/music-islands.cjs` fails until it does.
+
+## 9. Fresh-play and the judges
+
+**PLAN S4's check, per island:** `fresh-play` start to finish, keyboard and touch, console clean; the weapon check on
+every foe and the boss; nothing blown to white (`brightness-check`); no flicker, z-fighting or camera cut
+(`glitch-sweep zfight`, `camera-walk`); player contrast 25+ (`player-contrast-check`); flashes under 3 Hz
+(`flash-meter`); `story-curve` in band; 60 fps on Normal on the laptop (`remote-test node tools/isle-fps.cjs`). No popup.
+Then one fresh reader on the whole island.
+
+**Judges:** scripts first, judges only on what a script can't measure. Run them through `tools/judge-round.cjs`
+(`start` freezes the bar, three fresh judges, 2 of 3, a BLOCKING gap fails; `recheck` with one judge on the named gaps
+only, twice at most, then ship and log the rest in `BACKLOG.md`). Stills judge only what stills can (size, contrast, a
+figure against its arena); feel is Aleix's; camera is on video. A judge fails only what a player notices at the game
+camera. Before and after: same framing, blind, shuffled. Prompts that worked:
+
+- Sheet critic: "These are the sheets of every built island, then a new one. Name what in the new one a player would
+  call a reskin of an earlier island, and what in it nobody would remember a day later."
+- Plan: "From this top-down plan: does any place read as a bare symmetric box, or a row of the same rooms? Does the
+  way wind?"
+- A foe's mechanic, per row of tell, answer, outcome: "From these frames at the game camera, what must the player do,
+  and when?" Passes when the judge names the answer.
+- Boss and arena: "Does the boss read against this arena, and is it the look in the style board?"
+- Fresh reader: `node tools/clip-sheet.cjs <clip.mp4> --look docs/islands/<id>/style-board.jpg`, asked "what would a
+  player complain about, against this look?" (with the look, readers named 3 of Aleix's notes each; without, 1).
+
+## 10. The fail list: what cost Corvel's passes most
+
+- **Model tweaks plateau at 5/10.** No second look pass on a boss got past 5 (Warden, Ostrey, Bertil, Agathe); Brann
+  took 8 passes. What moved scores was light, value and framing (342: a front light and eye glow, 6/6/6; 355: mask,
+  palette and a shot on the face). Rule: one model pass, then light and framing, then cut. A judge's 5 isn't Aleix's
+  verdict ("I really like Berthil!" at 5/10).
+- **Stale tests.** A look, scale, colour or tuning change broke tests reading old values (303, 320, 333, 337's
+  budget, 359's player's blue): 13 of the 19 "Fix red CI" commits since 2026-12-04. Rule: before pushing, run every test that names what
+  you changed (`grep -l <id> tests/`) and its mesh test.
+- **Flaky CI timing.** `reconnect-browser` timed out on five releases, until pass 352 found two pages sharing one GPU
+  process. Rule: one browser per player; a time limit about 1.5x the test's real CI time.
+- **Load time with no test** (step 2): pass 309 found an 80% cost by chance.
+- **Checks CI never runs regress unseen.** `story-curve CLIMB` drifted until pass 349. Rule: a pass that touches foes
+  or the boss runs it.
+- **Judges' noise.** Votes flipped 3/3 to 0/3 on the same gaps (242, 243) and wobble a point (346, 349). Rule: a frozen
+  bar; a move within one point is noise; recheck named gaps only; replace a flat judge rather than fix against it.
+- **Camera and look break each other.** Camera work failed Corvel's tests twice (304, 310c). Rule: camera changes
+  run `camera-walk` and the level's in-page tests together.
+- **Corvel-only tools.** Each tool's table was extended late, one pass at a time. Rule: step 2 does them all.
