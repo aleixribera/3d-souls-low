@@ -3,14 +3,15 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
+- 422 (Freeflow tutorial): part. Course redone to the takedown on a thug; no combo-full mark (420 HUD); Corvel transfer unproven.
 - 420 (Freeflow combo): none met. Combo, stun, takedown built (`tests/combo.cjs`); judges fail ANIM (BACKLOG).
-- 408 (Freeflow attack): met. No lock-on, zip, `signal` on all attacks; tutorial texts still old.
+- 408 (Freeflow attack): met. No lock-on, zip, `signal` on all attacks.
 - 412 (Freeflow camera): met. Crowd wide, duel/boss close, sidestep holds (A tap 87 -> 2 deg), note 13 kept; `tools/crowd-camera.cjs`.
 - 417 (Tools, no fixed limits): met. Checks hold relations; Captain ties later bosses at 4 blows (`docs/story/climb-417.txt`).
 - 410 (Freeflow inputs, 1 of 1): met. Keys, mouse, pad on named actions (`js/data/actions.js`); `tests/input-schemes-browser.cjs`.
 - 409 (Freeflow heal): met. No flasks, rally, lanterns (`tests/rally.cjs`). Rush wins 83 to 93%.
 - 399 (Music): S5 island, boss tracks met.
-- 404 (S5 Mosshorn): met; door on main, lit, camwalk 0, zfight 1.
+- 404 (S5 Mosshorn): met.
 - 415 (S5 Hushfall) met: `hr-door` sails Hook Rock to Hushfall; fresh-play to the Warden, no stuck; camwalk 0; reader: no reskin, not dark.
 - 378 (Combat, note 11, 2 of 2): guard out front, overhead lifted, run arm swings; judges 6/6/6, stance and thrust cut (BACKLOG).
 - S5 block-outs, #dev (`docs/story/<island>-progress.md`): 370 Hook Rock met (383 foes; 387 riot met); Hushfall 371-391 bells met;
@@ -21,7 +22,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
   (`tests/way-finding.cjs`); open: reader 7/13, squares.
 - Notes 18, 10, mashing (282); movement 2 (305, `docs/combat-feel-2026-12-04.md`).
 - Combat: 319, 325, 326, 327, 331 unreleased; 331 foe marks: bash 3/3, rope 3/3, rally break cut.
-- 419 (S5 Hook Rock look): met (407 ready before it). Storm grey, whitewash, warm cell lamps; reader apart, not dark; zfight 2, camwalk 0.
+- 419 (S5 Hook Rock look): met.
 - 329 (Story): groups tuned.
 - S4 left: notes 11-13, 15; judges; popup. UI style met (323).
 - S4b: Antlered Hunger (288; 375 met to the sheet; 379 four legs, moves cut), Bertil (289, 358), King's Blade (291, BACKLOG). 9 to go.
