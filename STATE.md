@@ -10,14 +10,15 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 441 (S5 Stormhold): playable (storm's mark); not a reskin. Open: sweep overlap, music, places.
 - 442 (S4b figure kit): kit shipped (`docs/bosses/figure-method.md`); King's Blade judge 0/3, mask face (BACKLOG).
 - 440 (S5 Confetti Key): playable (the parade); fresh-play to Oswin's fall; not a reskin. Open: houses, sweep overlap, music.
+- 437 (S5 Ember Isle): playable (the mountain's flood, not stillness: Aurel's); fresh-play to the tree; not a reskin. Open: overlap, crowds, music.
 - 436 (S5 Wreck Throne): playable; fresh-play clean; not a reskin. Open: places, music.
 - 433 (S5 Aurel): playable (gilt), not a reskin. Open: zfight.
-- 431 (S5 Frostgate): playable (the drill); fresh-play clean; reader: not a reskin, idea changes play. Open: line wraps on the call, places, music.
-- 432+445 (S5 Gust Strait, 2 of 2): met. Wind read in fights; reader: changes play, not a reskin. Open: music.
+- 431 (S5 Frostgate): playable (the drill); fresh-play clean; not a reskin. Open: line wraps on the call, places, music.
+- 432+445 (S5 Gust Strait, 2 of 2): met; not a reskin. Open: music.
 - 422+430 (Freeflow tutorial, Corvel proof): part. Judge played (`tools/judge-play.cjs`): TUTORIAL, VERBS, FUN pass; CLEAR fail (crowd camera).
 - 412+421+429 (Freeflow camera): open fights met; 429: wall-pinned unseen blows 12/55 -> 3/63; beach wall open.
 - 417 (Tools, no fixed limits): met (`docs/story/climb-417.txt`).
-- 410 (Freeflow inputs, 1 of 1): met. Keys, mouse, pad on named actions (`js/data/actions.js`); `tests/input-schemes-browser.cjs`.
+- 410 (Freeflow inputs): met (`js/data/actions.js`).
 - 415+423+427 (S5 Hushfall): to the Warden; places cut (427): basalt tops, column cliffs, red huts; reader FAIL, no sea drop (BACKLOG).
 - 378 (Combat, note 11, 2 of 2): guard out front, overhead lifted, run arm swings; judges 6/6/6, stance and thrust cut (BACKLOG).
 - 294: Aldric reworked, awaits Aleix.
