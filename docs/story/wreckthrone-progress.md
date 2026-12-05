@@ -69,10 +69,33 @@ lit once the fight is won.
 
 ## The door
 
-An earlier island's end sails here (STORY "The order": tier 4 follows tier 3). Pass 415 pointed Hook Rock's yard door
-to Hushfall; this island takes the last built island's door that still sails home, and its own end sails home to
-Corvel until a later island takes it.
+An earlier island's end sails here (STORY "The order": tier 4 follows tier 3). Frostgate (pass 431, tier 3) had just
+taken Hushfall's door, so Frostgate's own end (`fg-door`) now sails here; the Wreck Throne's end (`wt-to-corvel`, at
+the back of the throne deck) sails home to Corvel until a later island takes it. Gust Strait and Aurel, built
+alongside, slot in before it on the road when they land (move `fg-door` on, point theirs here).
 
 ## Log
 
-- **Pass 436:** the plan (this file).
+- **Pass 436:** the plan (this file), then the island built to playable in the same pass:
+  - The rule in the engine: `Enemy.fallMending` / `riseNow` (js/enemy.js), a zone member's `rise`; `raise` in
+    js/foe-moves.js (the Surgeon); the clock on the floor, js/mend-view.js; online frames carry `mending`.
+  - The place: ten wrecks spiral up the stack to the throne deck (js/levels/wreckthrone.js), gangplanks drawn as
+    rope bridges, wrecks drawn by js/sea-dress.js's new `wreck` hulls (broken masts, rag sails, list and pitch).
+  - The foes: Deckhand, Topman, Elder, Surgeon (tools/blender/wt_*.py, js/baked/wreckthrone-foes.js,
+    js/data/wreckthrone-kinds.js), placed in js/levels/wreckthrone-foes.js, growing toward the throne.
+  - **Call:** crew mend slower low on the stack and quicker near the throne, and a mended crewman stands with about
+    half his bar (more near the top). Picked by the simulation test and the climb; override: a reader who never
+    finishes a fallen foe on purpose (the rise too slow or too weak to matter), or fresh-play stuck re-fighting one deck.
+  - **Call:** Aldric's might picked by story-curve's climb: as first written the bot won nearly every time in a long
+    fight; now a step past Frostgate's guide, shorter and deadlier. The lower decks' crew hit harder so the early
+    fights cost a fair share of what Aldric does; the surf deck stays light on purpose (it teaches the rule).
+    Override: fresh-play or a player's falls.
+  - Checked: tests/wreckthrone-blockout.cjs (the rule in the simulation, the road, the door),
+    tests/wreckthrone-foe-figures.cjs; tools/island-walk.cjs shore to boss (docs/islands/wreckthrone/blockout/).
+  - A fresh reader with every earlier island's frames: NOT A RESKIN, CHANGES PLAY "but only just at the camera". Its
+    biggest giveaway: the decks read as one plank corridor reused (player at a gangplank head, long deck, mast, foes in
+    a row). Its fix for the rule, done: a mending body made loud from across the deck (a gold glow rising off it,
+    brighter as it nears standing, and a gold thread from the Surgeon to the body he raises).
+  - Open for the places pass: each deck its own place (a galley's stoves, a hold's open hatch and cargo, a chapel's
+    pews, a gundeck's cannon), decks pitched and broken so no two read alike; the fights' bot settles the crowded decks
+    slowly because it never finishes the fallen (fine tuning after the freeflow core).

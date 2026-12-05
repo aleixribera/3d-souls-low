@@ -104,6 +104,8 @@ const WRECKTHRONE = (() => {
     BRIDGES.push({ rooms: [...rooms.slice(n0), ...ramps.slice(m0)].map(R => R.id), from: at(tA).map(r3), to: at(tB).map(r3), width: w, posts: [false, false] });
     return { from: at(tA).map(r3), to: at(tB).map(r3), dir: [ux, uz], outline: [p0, q0, q1, p1], mid: at((tA + tB) / 2).map(r3) };
   };
+  // the half of a gangplank's outline nearer its far end (a fight on the near deck that spills onto the plank's foot sets off nothing)
+  const upperHalf = ([p0, q0, q1, p1]) => { const m = (a, b) => [r3((a[0] + b[0]) / 2), r3((a[1] + b[1]) / 2)]; return [m(p0, q0), q0, q1, m(p1, q1)]; };
   const along = (W, k) => [r3(W.at[0] + W.dir[0] * W.len * k), r3(W.at[1] + W.dir[1] * W.len * k)];   // k of her length toward her bow
   const SAND_P = { id: 'sandbar', outline: SANDBAR, y: 1 };
   const PLANKS = {};
@@ -216,7 +218,7 @@ const WRECKTHRONE = (() => {
           { time: 2.6, from: [-9, 4.6, -49], to: [-8, 6, -47], look: [0, 22, 80], lookTo: [THRONE.c[0], THRONE.y + 4, THRONE.c[1]] },
         ] },
         // His entrance: as you step off the last gangplank, him at his throne, then closer.
-        { id: 'wt-aldric', trigger: PLANKS.crown.outline, then: { goal: [ALDRIC[0], THRONE.y + 3, ALDRIC[2]] }, shots: [
+        { id: 'wt-aldric', trigger: upperHalf(PLANKS.crown.outline), then: { goal: [ALDRIC[0], THRONE.y + 3, ALDRIC[2]] }, shots: [
           { time: 2.4, from: [PLANKS.crown.mid[0], THRONE.y + 3, PLANKS.crown.mid[1]], to: [PLANKS.crown.to[0], THRONE.y + 3.4, PLANKS.crown.to[1]],
             look: [ALDRIC[0], THRONE.y + 3.5, ALDRIC[2]], lookTo: [ALDRIC[0], THRONE.y + 4, ALDRIC[2]], line: 'Every wound closes. Mine too.' },
         ] },

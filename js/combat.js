@@ -322,8 +322,13 @@ function separatePair(a, b, shareA) {
   const min = r + blowLean(a, b, aheadInto(a, -dx, -dz, d), r) + blowLean(b, a, aheadInto(b, dx, dz, d), r);
   if (d >= min) return;
   const nx = d > 1e-4 ? dx / d : Math.sin(b.yaw), nz = d > 1e-4 ? dz / d : Math.cos(b.yaw), push = min - d;
-  a.x += nx * push * shareA; a.z += nz * push * shareA; b.x -= nx * push * (1 - shareA); b.z -= nz * push * (1 - shareA);
-  clampToWorld(a); clampToWorld(b);
+  // (pass 436) a big shove (a foe landing on you) goes in steps no longer than a rail is thick, each one collided: in one
+  // jump it carried a body clean past a deck's rail into the sea (collideSolids only resolves an overlap)
+  const n = Math.max(1, Math.ceil(push * Math.max(shareA, 1 - shareA) / CONFIG.height.railThickness)), k = push / n;
+  for (let i = 0; i < n; i++) {
+    a.x += nx * k * shareA; a.z += nz * k * shareA; b.x -= nx * k * (1 - shareA); b.z -= nz * k * (1 - shareA);
+    clampToWorld(a); clampToWorld(b);
+  }
 }
 function separateBodies(p, enemies) {
   for (let i = 0; i < enemies.length; i++) {

@@ -513,10 +513,13 @@ void main() {
   function ship(G, S, H, seaY) {
     const C = H.colors, g = new THREE.Group(), L = S.len, B = S.beam, free = S.wreck && S.keel ? Math.min(S.keel, S.deck - seaY) : S.deck - seaY, sheer = 0.9, burnt = !!S.burning || !!S.wreck;
     const wreck = !!S.wreck;
+    // (pass 436) a wreck's sides are broken down near her deck: her gangplanks come aboard over them and the camera
+    // behind a player crossing one sees the deck, not a wall (tools/camera-walk.cjs)
+    const side = wreck ? 0.35 : 1.1, rise = wreck ? 0.35 : sheer;
     const hullC = wreck ? S.hull : burnt ? C.charred : S.hull, waleC = wreck ? S.wale : burnt ? C.charredWale : S.wale;
-    const hull = mesh(g, hullGeo(L, B, 1.1 + free + 1.6, sheer), lit(hullC, { side: THREE.DoubleSide })); hull.position.y = 1.1;
-    mesh(g, bandGeo(L * 1.004, B * 1.035, 0.55, sheer), lit(waleC)).position.y = -0.05;
-    mesh(g, bandGeo(L * 1.006, B * 1.04, 0.3, sheer), lit(burnt ? C.charred : S.trim)).position.y = 1.15;   // the gunwale's cap
+    const hull = mesh(g, hullGeo(L, B, side + free + 1.6, rise), lit(hullC, { side: THREE.DoubleSide })); hull.position.y = side;
+    mesh(g, bandGeo(L * 1.004, B * 1.035, 0.55, rise), lit(waleC)).position.y = -0.05;
+    mesh(g, bandGeo(L * 1.006, B * 1.04, 0.3, rise), lit(burnt ? C.charred : S.trim)).position.y = side + 0.05;   // the gunwale's cap
     const deck = mesh(g, deckGeo(L, B), lit(burnt && !wreck ? C.charredDeck : 0xffffff, burnt && !wreck ? {} : { map: planksTexture(C) })); deck.position.y = 0.01;
     const parts = [];
     if (!wreck) {

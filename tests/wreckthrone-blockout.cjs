@@ -125,6 +125,27 @@ assert.ok(mine < corvel, `the Wreck Throne builds in ${mine.toFixed(1)} ms, Corv
   // Aldric never mends.
   const k = foe(L.story.boss, 0, 0, null); k.hp = 1; k.takeHit({ damage: 99999, knock: 1 }, P);
   assert.ok(!k.mending, 'Aldric never falls mending');
+  // (pass 436, fresh-play's falls) a foe landing on the player by a deck's rail shoves him along the deck, never over it into
+  // the sea (js/combat.js separatePair: a big shove goes in rail-thick steps, each collided).
+  {
+    sim.start('level', 'wreckthrone');
+    const world = g('world'), separateBodies = g('separateBodies');
+    let over = 0, tries = 0;
+    for (const r of L.rooms.filter(r => r.outline && r.unseen)) {
+      const o = r.outline, n = o.length; let cx = 0, cz = 0; for (const p of o) { cx += p[0] / n; cz += p[1] / n; }
+      for (let i = 0; i < n; i++) {
+        const a = o[i], b = o[(i + 1) % n], ex = (a[0] + b[0]) / 2, ez = (a[1] + b[1]) / 2, d = Math.hypot(ex - cx, ez - cz), ux = (ex - cx) / d, uz = (ez - cz) / d;
+        const sx = ex - ux * 0.9, sz = ez - uz * 0.9, p = new Player(PLAYER_DEF, sx, sz, 0, world.floorY(sx, sz, r.y + 1));
+        if (Math.abs(p.y - r.y) > 0.5) continue;
+        p.ctl = new Proxy({}, { get: () => () => false }); p.update(DT, { x: 0, z: 0, has: false }, [], null);
+        const e = new Enemy(ENEMY_BY_ID.wtTopman, { x: sx - ux * 0.15, y: p.y, z: sz - uz * 0.15, yaw: 0, behavior: 'arena' });
+        tries++; separateBodies(p, [e]);
+        let low = p.y; for (let s = 0; s < 60; s++) { p.update(DT, { x: 0, z: 0, has: false }, [], null); low = Math.min(low, p.y); }
+        if (low < r.y - 4.5) over++;
+      }
+    }
+    assert.ok(tries > 100 && over === 0, `a foe landing on the player by a rail never shoves him overboard (${over} of ${tries})`);
+  }
   console.log(`the rule: mends in ${rise.time} s to ${Math.round(rise.hp * 100)}% bar; raised by the Surgeon in ${raised.toFixed(1)} s`);
 }
 console.log(`wreckthrone-blockout: ${foes} foes in ${fights.length} fights, build ${mine.toFixed(1)} ms (Corvel ${corvel.toFixed(1)}): ok`);

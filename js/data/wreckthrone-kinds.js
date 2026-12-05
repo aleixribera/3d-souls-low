@@ -143,7 +143,7 @@
   const foe = { noRepeat: 1, flinchTime: 0.3, staggerTime: 1.2, parriedTime: 1.6, kite: 0, idle: 'still' };
   const DECKHAND = { ...foe, id: 'wtDeckhand', model: 'wtDeckhand', name: 'Deckhand', crowdFoe: true,
     description: 'One of Aldric\'s old crew. Down, he mends: strike him again where he lies.',
-    scale: 1.3, bulk: 1, radius: 0.5, bodyRadius: 0.72, front: 0.3, lean: 0.35, color: 0x3a5a86, weapon: 'sword',
+    scale: 1.3, bulk: 1, radius: 0.5, bodyRadius: 0.8, front: 0.35, lean: 0.35, color: 0x3a5a86, weapon: 'sword',
     hp: 110, poise: 18, speed: 3.2, turnRate: 4.5, trackRate: 2.8, approach: 0.4, cooldown: [1.5, 2.6],
     moves: { approach: { style: 'walk' }, pack: { weight: 0.45 } },
     attacks: [
@@ -157,7 +157,7 @@
     ] };
   const TOPMAN = { ...foe, id: 'wtTopman', model: 'wtTopman', name: 'Topman',
     description: 'An old rigger who never stays put. Dodge his leap; jump the rope; finish him the moment he drops.',
-    scale: 1.3, bulk: 0.9, radius: 0.48, bodyRadius: 0.7, front: 0.3, lean: 0.35, color: 0x3a8a7a, weapon: 'spear',
+    scale: 1.3, bulk: 0.9, radius: 0.56, bodyRadius: 0.88, front: 0.45, lean: 0.35, color: 0x3a8a7a, weapon: 'spear',
     hp: 130, poise: 30, speed: 4.4, turnRate: 6, trackRate: 3, approach: 0.35, cooldown: [1.3, 2.2],
     moves: { approach: { style: 'dart', speed: 8, time: 0.28, rest: [0.4, 0.9], side: 0.85 }, flank: { at: 2.4, weight: 0.6 }, pounce: { min: 4, max: 10, chance: 0.7, rest: 3 } },
     attacks: [
