@@ -182,7 +182,7 @@ const WRECKTHRONE = (() => {
   }), [PLANKS.crown.to[0], PLANKS.crown.to[1], THRONE.y], [ALDRIC[0], ALDRIC[2] - 4, THRONE.y]].map(p => p.map(r3));
 
   return {
-    id: 'wreckthrone', layout: 'rooms', alert: true, cull: true, wakeZones: true, blockout: true,
+    id: 'wreckthrone', layout: 'rooms', alert: true, cull: true, wakeZones: true,
     turns: { at: 1, fighters: 3 },
     name: 'The Wreck Throne',
     description: 'Aldric\'s palace of stacked shipwrecks. His crew will not stay down: finish them where they fall.',
