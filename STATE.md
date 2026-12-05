@@ -3,11 +3,11 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
+- 361 (Camera, notes 1-3): met (`docs/camera.md`). Open: walk hidden 3->8, cut 5->10; proximity hold.
 - Pass 373 (Story, S5 clean slate, 1 of 2): old road, foes, models, tests, drafts out (`docs/clean-slate.md`); check: game loads, Story runs Gull Rock then Corvel, Rush every boss, lobby tests, CI green.
 - 363 (Combat, note 11, 1 of 2): no shield anywhere; two-hand guard; deflects read on 3 levels (`docs/player-363/`). Judge 4/10: guard "arms over head". Next: blade outside his outline.
 - Pass 367 (Story, S5): tier 2 sheets from boss renders (`docs/islands/`); met, for the loop's critique.
 - 362 (Story): notes 4-6 met (readers): dash step used, lit wheel and SET SAIL card (boat 7/10), foe marks named 8-9/10. Open: camera faced away from the boat after its scene (fresh-play).
-- 348 (Combat camera, 345's cuts): foe in front a pale halftone, judges 2/3, 3/3; gangway hidden 6 to 0; met (`docs/camera-348/`).
 - 337/340 (Story): level 1 foes met 6/7/7; bars and tells over each foe's top (`docs/story/foes/`).
 - 294 (Bosses): Aldric reworked; awaits Aleix.
 - 358, 360 (Bosses): looks cut 5/5/5: Bertil "a toy", Agathe "a stiff tube" (BACKLOG).
