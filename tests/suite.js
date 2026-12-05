@@ -4543,7 +4543,7 @@
       expect.ok(sim.until(() => e.hp < hp, 1.5) >= 0, 'a light from there lands');
     } finally { delete e.update; }
   });
-  test('Keys: a held S or D runs straight on while the camera comes round behind; a tap barely turns it; a won fight turns it to the way on (pass 361)', () => {
+  test('Keys: a held S or D runs straight on while the camera comes round behind; a tap barely turns it, then standing it settles behind his facing (pass 406); a won fight turns it to the way on (pass 361)', () => {
     Game.startFight('torchboy'); Game.loading = 0; sim.begin(); Game.setLock(null); Game.retarget = false;
     const isHeld = input.isHeld, realConsume = input.consume, dev = input.device, simMove = Game.moveInput, p = Game.player, e = Game.duel; e.update = function () {}; e.x = p.x + 40; e.z = p.z + 40; e.discovered = true;
     try {
@@ -4559,8 +4559,19 @@
       }
       sim.place(0, 0); Game.cam.yaw = 0; p.yaw = 0; Game.updateCamera(0, true); input.isHeld = a => a === 'down';
       let most = 0;
-      for (let i = 0; i < 72; i++) { if (i === 12) input.isHeld = () => false; Game.update(STEP); most = Math.max(most, Math.abs(Game.cam.yaw)); }
-      expect.below(most, 0.1, `S tapped 0.2 s: the camera turned at most ${(most * 180 / Math.PI).toFixed(1)} deg`);
+      for (let i = 0; i < 15; i++) { if (i === 12) input.isHeld = () => false; Game.update(STEP); most = Math.max(most, Math.abs(Game.cam.yaw)); }
+      expect.below(most, 0.1, `S tapped 0.2 s: the camera turned at most ${(most * 180 / Math.PI).toFixed(1)} deg while he turned`);
+      // (pass 406, Aleix: "it should straighten to where the character is looking as well") standing, it settles behind his
+      // facing in 1.5 s of the key's release, never passing it: a turn on the spot (the tap above), and a stop after D held 1 s
+      const settle = (what, since) => { const s0 = Math.sign(angDiff(p.yaw, Game.cam.yaw)); let at = null, over = 0;
+        for (let i = 0; i < 120; i++) { Game.update(STEP); const off = angDiff(p.yaw, Game.cam.yaw); if (at === null && Math.abs(off) < 0.35) at = +((i + 1 + since) / 60).toFixed(2); over = Math.max(over, -off * s0); }
+        expect.ok(at !== null && at <= 1.5, `${what}: within 20 deg of behind his facing in ${at} s`);
+        expect.below(over, 0.09, `${what}: never past his facing (${(over * 180 / Math.PI).toFixed(1)} deg)`);
+        expect.below(Math.abs(angDiff(p.yaw, Game.cam.yaw)), 0.1, `${what}: settled behind him (${(angDiff(p.yaw, Game.cam.yaw) * 180 / Math.PI).toFixed(1)} deg off)`); };
+      settle('S tapped', 3);
+      sim.place(0, 0); Game.cam.yaw = 0; p.yaw = 0; Game.updateCamera(0, true); input.isHeld = a => a === 'right';
+      for (let i = 0; i < 60; i++) Game.update(STEP);
+      input.isHeld = () => false; settle('D held 1 s, then still', 0);
       // a won fight: the camera turns to the way on, standing still, within 2 s, with no overshoot past it
       input.isHeld = () => false; sim.place(-8, 0); p.vx = p.vz = 0; Game.cam.yaw = 0; Game.updateCamera(0, true);
       const way = { x: p.x + 20, z: p.z }, goal = Math.atan2(way.x - p.x, way.z - p.z); Game.faceWay(way);

@@ -5,7 +5,11 @@
 // held through the game's own input (--level=gull-rock: the tutorial's yard, small: a run meets its rails) (Game.update, Game.render: the drawn camera, its feel springs counted):
 //   back   S held 3 s from a still start: the drawn view ends within BARS.behind deg of the player's run
 //   side   D held 3 s: the same
-//   tap    S tapped 0.2 s, then 1 s still: the view turns under BARS.tap deg (no whip on a quick tap)
+//   tap    S tapped 0.2 s (a turn on the spot), then still: the view turns under BARS.tap deg in the tap's first 0.25 s (no
+//          whip), then (pass 406, Aleix: "it should straighten to where the character is looking as well") settles within
+//          BARS.settle deg of behind his facing within BARS.settleIn s of the key's release and stays there, smoothly: its turn
+//          speed never reverses and it never passes his facing by more than BARS.over deg
+//   stop   D held 1 s (a sideways run, the camera short of behind him), then still: the same settle, timed from the release
 //   taps   W held 6 s with small D and A taps (0.15 s, every 0.6 s, from 1 s): the drawn view's yaw and the camera's
 //          sideways position may reverse no more often, and no sooner after each other, than the player's own facing
 //          and sideways position do (a zigzag count with a small hysteresis: REV; the gap within GAP); `swing` the mean size
@@ -13,15 +17,16 @@
 //          the way on (BARS.way deg), then W alone held 3 s walks toward it
 // --clip=<tag>: two clips at 30 fps to docs/scorecard/now/camera-follow-<tag>.mp4 (back, side, tap) and
 // camera-taps-<tag>.mp4 (taps), the held keys written in a corner. Exit 1 over a bar.
-// Usage: node tools/browser-lock.cjs run <pass> -- node tools/camera-follow.cjs [--level=corvel|gull-rock] [--clip=after]
+// Usage: node tools/browser-lock.cjs run <pass> -- node tools/camera-follow.cjs [--level=corvel|gull-rock] [--clip=after] [--before]
+//   (--before: the settle switched off, as before pass 406)
 require('../tests/low-priority.cjs');
 const fs = require('node:fs'), path = require('node:path');
 const { chromium } = require('../tests/browser.cjs');
 const { createServer } = require('../server/index.cjs');
 const flag = k => { const a = process.argv.find(s => s.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : null; };
 const clip = flag('clip'), root = path.join(__dirname, '..'), out = path.join(root, 'docs', 'scorecard', 'now');
-const BARS = { behind: 30, tap: 10, way: 30 };
-const REV = { camYaw: 0.5, faceYaw: 2, side: 0.03 };   // deg, deg, m: a swing smaller than this is not a reversal
+const BARS = { behind: 30, tap: 10, way: 30, settle: 20, settleIn: 1.5, over: 5 };
+const REV = { camYaw: 0.5, faceYaw: 2, side: 0.03, settle: 0.05 };   // deg, deg, m, rad/s: a swing (a settle's turn speed) smaller than this is not a reversal
 const GAP = 0.8;   // a camera reversal may come this share of the player's shortest gap after the last (a lag shifts each a little)
 // open ground: the market's middle, the run along open z (the camera's yaw at the start of each phase)
 const LEVEL = flag('level') || 'corvel';   // (the VISION rule: a camera change is proved on every built level) gull-rock too
@@ -35,6 +40,7 @@ const SPOT = { corvel: { x: 58, z: 22, yaw: Math.PI / 2 }, 'gull-rock': { x: 4, 
     localStorage.setItem('combatArena.showcase', JSON.stringify({ seen: '9.9.9', at: Date.now() })); localStorage.setItem('combatArena.sparring', JSON.stringify({ seen: true, done: true })); });
   await page.goto(`http://127.0.0.1:${app.server.address().port}/combat-arena-3d.html#dev`);
   await page.waitForFunction(() => window.__arenaReady, null, { timeout: 120000 });
+  if (process.argv.includes('--before')) await page.evaluate(() => { CONFIG.camera.follow.settle.delay = 1e9; });   // (pass 406) as before the settle
   await page.evaluate(LEVEL => { if (typeof showcase !== 'undefined' && showcase.running) showcase.stop(); storyRun.draft(LEVEL); }, LEVEL);
   await page.waitForFunction(id => Game.level && Game.level.id === id && Game.loading <= 0, LEVEL, { timeout: 90000 });
   await page.addStyleTag({ content: '#storyCut,#lesson,.world-hint{display:none!important} #cfKeys{position:fixed;left:14px;bottom:12px;font:bold 22px sans-serif;color:#fff;text-shadow:0 0 4px #000;z-index:99}' });
@@ -69,7 +75,8 @@ const SPOT = { corvel: { x: 58, z: 22, yaw: Math.PI / 2 }, 'gull-rock': { x: 4, 
   const PHASES = [
     { name: 'back', keys: "return ['down']", n: 180, clip: 'follow' },
     { name: 'side', keys: "return ['right']", n: 180, clip: 'follow' },
-    { name: 'tap', keys: "return t < 0.2 ? ['down'] : []", n: 72, clip: 'follow' },
+    { name: 'tap', keys: "return t < 0.2 ? ['down'] : []", n: 150, clip: 'follow', up: 0.2 },
+    { name: 'stop', keys: "return t < 1 ? ['right'] : []", n: 180, clip: 'follow', up: 1 },
     { name: 'taps', keys: "const k = ['up']; if (t >= 1 && t < 5.5) { const j = Math.floor((t - 1) / 0.6), f = (t - 1) - j * 0.6; if (f < 0.15) k.push(j % 2 ? 'left' : 'right'); } return k;", n: 360, clip: 'taps' },
   ];
   const res = {}, all = {}, dirs = {};   // dirs: the clips' frame folders
@@ -126,7 +133,16 @@ const SPOT = { corvel: { x: 58, z: 22, yaw: Math.PI / 2 }, 'gull-rock': { x: 4, 
   const end = l => l[l.length - 1];
   for (const k of ['back', 'side']) { const r = end(all[k]), moved = Math.hypot(r.p[0] - SPOT.x, r.p[1] - SPOT.z);
     res[k] = { offBehind: +Math.abs(deg(ad(r.view, r.run ?? r.face))).toFixed(1), turned: +Math.abs(deg(ad(r.view, all[k][0].view))).toFixed(1), moved: +moved.toFixed(1) }; }
-  { const l = all.tap, v0 = l[0].view; res.tap = { maxTurn: +Math.max(...l.map(r => Math.abs(deg(ad(r.view, v0))))).toFixed(1) }; }
+  { const l = all.tap, v0 = l[0].view; res.tap = { maxTurn: +Math.max(...l.filter(r => r.i < 15).map(r => Math.abs(deg(ad(r.view, v0))))).toFixed(1) }; }
+  // (pass 406) the settle behind his facing once he stands: when the view comes within BARS.settle of it for good, the
+  // most it passed his facing, and whether its turn speed ever reversed (a wobble)
+  for (const P of PHASES.filter(q => q.up)) {
+    const l = all[P.name].filter(r => r.i >= Math.round(P.up / (1 / 60))), off = l.map(r => deg(ad(r.view, r.face)));
+    let last = -1; off.forEach((o, i) => { if (Math.abs(o) > BARS.settle) last = i; });
+    const s0 = Math.sign(off[0]) || 1, over = Math.max(0, ...off.map(o => -o * s0));
+    let rev = 0, prev = 0; for (let i = 1; i < l.length; i++) { const w = ad(l[i].view, l[i - 1].view) * 60; if (Math.abs(w) > REV.settle && prev && Math.sign(w) !== Math.sign(prev)) rev++; if (Math.abs(w) > REV.settle) prev = w; }
+    Object.assign(res[P.name] || (res[P.name] = {}), { offAtStop: +Math.abs(off[0]).toFixed(1), settledIn: last + 1 < l.length ? +((last + 1) / 60).toFixed(2) : null, offEnd: +Math.abs(off[off.length - 1]).toFixed(1), overshoot: +over.toFixed(1), reversals: rev });
+  }
   // zigzags: the turning points of a series with a hysteresis `h`: [count, the shortest gap between two, in steps]
   const zig = (xs, h) => { let dirn = 0, hi = xs[0], lo = xs[0], hiAt = 0, loAt = 0; const turns = [];
     for (let i = 1; i < xs.length; i++) { const x = xs[i];
@@ -154,9 +170,12 @@ const SPOT = { corvel: { x: 58, z: 22, yaw: Math.PI / 2 }, 'gull-rock': { x: 4, 
   const over = [];
   for (const k of ['back', 'side']) if (!(res[k].offBehind <= BARS.behind)) over.push(`${k} ${res[k].offBehind} deg off behind`);
   if (!(res.tap.maxTurn <= BARS.tap)) over.push(`tap turned ${res.tap.maxTurn} deg`);
+  for (const k of ['tap', 'stop']) { const r = res[k];
+    if (r.settledIn === null || r.settledIn > BARS.settleIn) over.push(`${k}: not within ${BARS.settle} deg of his facing in ${BARS.settleIn} s (${r.settledIn})`);
+    if (r.overshoot > BARS.over || r.reversals) over.push(`${k}: the settle overshot ${r.overshoot} deg, reversed ${r.reversals}x`); }
   if (!res.taps.ok) over.push('taps: the camera reverses faster than the player');
   for (const [id, r] of Object.entries(res.cleared)) if (r.faceIn === null || !(r.offAt2s <= BARS.way) || !r.on) over.push(`${id}: ${r.faceIn === null ? 'not facing the way on in 2 s' : r.on ? r.offAt2s + ' deg off the way at 2 s' : 'W alone does not walk on'}`);
   if (errors.length) console.log('page errors: ' + errors.join(' | '));
-  console.log(over.length || errors.length ? `FAIL: ${over.join('; ')}` : 'ok: the camera follows behind, no whip, no shake');
+  console.log(over.length || errors.length ? `FAIL: ${over.join('; ')}` : 'ok: the camera follows behind, settles behind his facing, no whip, no shake');
   process.exit(over.length || errors.length ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

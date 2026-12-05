@@ -338,3 +338,23 @@ against pass 381's 8, 0, 0, 16 (the bot fights differently each run).
 Frames: `docs/camera-392/helm-way-before.jpg` and `-after.jpg` (fresh-play, play again after "Take the helm": the yard
 before, the boat after); `docs/camera-392/sight-gangway-sheet.jpg` (stopped on the jetty facing away, held on the
 gangway, then W walks up it).
+
+## Pass 406: the camera settles behind where he faces (Aleix's note 13)
+
+- Standing (`CONFIG.camera.follow.settle`, `Game.followRun`): after a run, a turn on the spot or a blow that turned him,
+  the camera turns behind his facing at once (no pause after the run's own turn, so no stop-start), at up to 2.4 rad/s,
+  keeping its side near 180 degrees. A camera key (U, O, I) disarms it until he moves or turns; a way-on or sight hold
+  wins (`Game.sightDue`: it waits for a sight about to hold), and a hold that runs out leaves the view where it held.
+- A foe winding up or striking at him within 4 m (`Game.swingAtPlayer`; a tutorial dummy's blow) is turned to instead,
+  set 0.6 rad off his shoulder so his body never hides it, and held 2.5 s past its last swing (no swing back between blows).
+- `tools/camera-follow.cjs` (`--before`: the settle off), laptop: S tapped 0.2 s (a turn on the spot, 123 deg off at the
+  release): never within 20 deg before -> within 20 deg in 1.08 s, no overshoot, no reversal; D held 1 s then still (33
+  deg off): never -> 0.22 s (Gull Rock), 0.33 s (Corvel). Back, side, tap whip (3.6 deg), taps and Corvel's way-on all ok.
+- Not worse: camera-walk finds (hidden, cut, jump, stair) before/after: Gull Rock 0,0,1,0 / same; Corvel 4,2,5,3 /
+  4,2,3,4; Mosshorn 0,0,0,4 / same; Hook Rock 0 / 0; Hushfall hidden 6 / 6. lock-camera ok; sight-hold Gull Rock ok;
+  sight-hold Corvel fails the same before and after ("helm: no floor near it": the tool's spots predate Corvel's
+  rebuild). Boss Rush framing desktop fails before too (online 14/60 hidden before, 10/60 after; locked, unchanged code).
+- Tutorial (`tools/fresh-play.cjs --tutorial --unlocked`, a frame per task ready and done,
+  `docs/camera-406/tutorial-tasks-*.jpg`): a fresh reader named 1 hard task with the plain settle (dodge: the swinging
+  dummy behind the camera), 4 when turned straight at the attacker (his body hid it), 2 now: block (the first swing
+  starts before the view has turned) and switch (the two dummies stand in one line, far off).
