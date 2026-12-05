@@ -7,7 +7,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 442 (S4b figure kit): kit shipped (`docs/bosses/figure-method.md`); King's Blade judge 0/3, mask face (BACKLOG).
 - 440 (S5 Confetti Key): playable (the parade); fresh-play to Oswin's fall; not a reskin. Open: houses, sweep overlap, music.
 - 436 (S5 Wreck Throne): playable; fresh-play clean; not a reskin. Open: places, music.
-- 433 (S5 Aurel): building.
+- 433 (S5 Aurel): playable (gilt), not a reskin. Open: zfight.
 - 431 (S5 Frostgate): playable (the drill); fresh-play clean; reader: not a reskin, idea changes play. Open: line wraps on the call, places, music.
 - 432 (S5 Gust Strait): playable (wind); walks clean; reader: not a reskin, wind unread in fights.
 - 422+430 (Freeflow tutorial, Corvel proof): part. Judge played (`tools/judge-play.cjs`): TUTORIAL, VERBS, FUN pass; CLEAR fail (crowd camera).
