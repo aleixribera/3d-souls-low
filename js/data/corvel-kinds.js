@@ -108,7 +108,8 @@
     // slow to turn (turnRate): a vault to his back leaves him a long moment turning while you strike; crowd blows don't
     // stagger him (poise, flinchTime 0), a counter does (parriedTime)
     scale: 1.6, bulk: 1.5, radius: 0.64, bodyRadius: 0.95, front: 0.35, lean: 0.4, reel: 0.8, color: 0xe8782a, weapon: 'club', idle: 'still',
-    hp: 240, poise: 200, speed: 2.3, turnRate: 1.8, trackRate: 1.2, approach: 0.4, kite: 0, cooldown: [1.3, 2.0],
+    hp: 150, poise: 200, speed: 2.3,   // (pass 426, judges 0/3 'still standing after two and a half minutes') 240 to 150: one opening, a counter or the stuck anchor, nearly ends him
+    turnRate: 1.8, trackRate: 1.2, approach: 0.4, kite: 0, cooldown: [1.3, 2.0],
     flinchTime: 0, staggerTime: 1.6, parriedTime: 2.6, stun: { time: 1.6 },   // (pass 426) the stun staggers him at once
     moves: { approach: { style: 'stalk', speed: 0.8, burst: 1.4 } },
     attacks: [

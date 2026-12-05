@@ -116,6 +116,8 @@ Placed in `js/levels/corvel-foes.js`, the door Brute out of Corvel. What play mo
   thirds of his bar the stun only stops his cut), the Powder Monkey `{ burst }` (his crew within range reel too).
 - **Powder Keg -> Powder Trail:** a line of ground fire toward you (the island's own fire, no new prop). Red: dodge out.
 - **The Harpooner** 260 to 200 health, his charge 26 to 20: in a crowd a third of a bar was too much. **Odo** 820 to 700.
+- **The Hauler** 240 to 150 health: three judges failed him as a wall ("still standing after two and a half minutes"); one
+  opening (a counter, the stuck anchor, the stun) now nearly ends him.
 - **Counts** as the table, but the market 6, the fort 8 and the dock 9: the default bot ran out of time at the fort at 9, and one foe more hid a special from the way in
   (`tests/corvel-placement.cjs`: a thug never stands before a special; thugs may stand behind thugs).
 - **The climb** (`LEVEL=corvel ONLY=corvel FOES=1 node tools/story-curve.cjs 24`, the default bot, which neither stuns

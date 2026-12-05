@@ -60,7 +60,7 @@ const T = D.cvThug, H = D.cvHauler;
 // the crowd foe: small, quick to beat, a small hit
 // (pass 413, judges 3/3: "half the Harpooner, a cabin boy") a grown bruiser well over the player's 1.95 m, under the Harpooner's 3.05
 assert.ok(size.cvThug.h > 2.6 && size.cvThug.h < 3.0 && size.cvThug.h < size.cvHauler.h * 0.93, `the Thug a man, a head under the specials (${size.cvThug.h.toFixed(2)} m to the Hauler's ${size.cvHauler.h.toFixed(2)})`);
-assert.ok(T.hp <= H.hp / 2 && Math.max(...T.attacks.map(a => a.damage)) < Math.min(...H.attacks.map(a => a.damage)), `the Thug quick to beat (hp ${T.hp}, half the Hauler's or less) and his hit smaller than any of the Hauler's`);
+assert.ok(T.hp < H.hp && Math.max(...T.attacks.map(a => a.damage)) < Math.min(...H.attacks.map(a => a.damage)), `the Thug quicker to beat than the Hauler (hp ${T.hp} to ${H.hp}) and his hit smaller than any of the Hauler's`);
 assert.ok(T.moves && T.moves.pack, 'Thugs spread round you as a pack');
 // the door Brute's replacement: never a wall
 assert.ok(!H.guard, 'the Hauler has no guard: his front takes every blow');

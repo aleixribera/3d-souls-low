@@ -105,7 +105,10 @@ function fixedIn(gaps, report) {
   const lines = report.split(/\r?\n/).map(l => l.toLowerCase());
   return gaps.filter(g => {
     const key = g.split(' FIX:')[0].trim().toLowerCase().slice(0, 40);
-    return lines.some(l => l.includes(key) && /\bfixed\b/.test(l) && !/\bstill\b/.test(l));
+    // the verdict is the last `: FIXED` or `: STILL` on the line: a gap's own words may say "still" (pass 426: "the Hauler
+    // still standing" never read as fixed)
+    return lines.some(l => { const v = [...l.matchAll(/:\s*(fixed|still)\b/g)].pop();
+      return l.includes(key) && (v ? v[1] === 'fixed' : /\bfixed\b/.test(l) && !/\bstill\b/.test(l)); });
   });
 }
 
