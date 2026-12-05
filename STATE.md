@@ -4,15 +4,15 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
 - 361 (Camera, notes 1-3): met (`docs/camera.md`). Open: walk hidden 3->8, cut 5->10; proximity hold.
-- Pass 373 (Story, S5 clean slate, 1 of 2): old road, foes, models, tests, drafts out (`docs/clean-slate.md`); check: game loads, Story runs Gull Rock then Corvel, Rush every boss, lobby tests, CI green.
+- Pass 373 (Story, S5 clean slate, 1 of 2): old road, foes, models, tests, drafts out (`docs/clean-slate.md`); check: game loads, Story runs Gull Rock then Corvel, Rush every boss, lobby, CI green.
 - 378 (Combat, note 11, 2 of 2): guard out front, overhead lifted, run arm swings; judges 6/6/6, stance and thrust cut (BACKLOG); on `wip/pass-378` (main's CI red).
-- S5 block-outs, #dev (`docs/story/<island>-progress.md`): 370 Hook Rock met (13 fights, 22 foes); 371 Hushfall met,
+- S5 block-outs, #dev (`docs/story/<island>-progress.md`): 370 Hook Rock met (380 foes 1/3, 0/3); 371 Hushfall met,
   `wip/pass-371`; 369 Mosshorn met (12 fights, 19 stand-ins, walked rim to boss), `wip/pass-369`, red CI fix pushed.
 - 362 (Story): notes 4-6 met (readers). Open: camera faced away from the boat after its scene (fresh-play).
 - 337/340 (Story): level 1 foes met 6/7/7 (`docs/story/foes/`).
 - 294 (Bosses): Aldric reworked, awaits Aleix.
 - 358, 360 (Bosses): Bertil, Agathe cut (BACKLOG).
-- Story: S1-S3, S7 met; S4 under way; S5 recipe met (365); S5 tools (366); foe moves met (374, wip).
+- Story: S1-S3, S7 met; S4 under way; S5 recipe met (365); S5 tools (366); foe moves met (374).
 - Aleix's notes (`docs/story/aleix-play-2026-12-04.md`): 1-9, 16, 17, 19 met (272-279).
 - Notes 12-13 part (283): no gates, ways lit, scenes glide back to the goal's glow, ship scene after each boss
   (`tests/way-finding.cjs`); open: reader 7/13, the squares (`docs/story/way-finding.md`).
