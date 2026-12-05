@@ -12,6 +12,12 @@ only with Aleix's OK.
   follows this vision.
 - An agent has full authority over whatever it works on: enemy and boss balance, numbers, timing windows, attack
   frequency, anything. Weak foundations get fixed or rebuilt, never built on.
+- Ideas and plans from Aleix and Main are references, not orders (Aleix, 2026-12-05: "Everything we write are
+  references, the loop then chooses what's best in each case always, changes our ideas and preplanning, etc, changes
+  enemies, bosses if it needs to, dynamics, new mechanics"). The loop picks what is best each time and says why in a
+  `Call:` line. A new mechanic is welcome; one that reaches shared systems (combat, camera, the player) is proved on
+  every built level and in Boss Rush before it ships ("these can affect other levels so we should be a bit careful").
+  The rules in this file still hold.
 
 ## The bar
 
