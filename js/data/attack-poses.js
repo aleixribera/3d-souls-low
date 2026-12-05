@@ -75,10 +75,12 @@ const ATTACK_POSES = {
       // (pass 378, the blind judge: the overhead's blade fell hidden in front of him, the body folded over it) the cut
       // comes down off his right shoulder and stops with the arms out and the blade forward at his right, the chest only
       // a little over it, so the camera behind him sees the blade (its share seen at the blow 36% -> 90%)
-      strike: { crouch: 0.24, lean: 0.15, legL: [-0.5, 0, 0], legR: [0.35, 0, 0], spin: [0, 0.1, 0], chest: [0.2, 0.05, 0],
+      // (pass 425, the combo's judges: "the cuts look alike") it ends deepest of the plain cuts: hips sunk into a long split
+      // stance, front knee bent over the foot, the blade driven down to the deck at his right
+      strike: { crouch: 0.36, lean: 0.18, legL: [-0.8, 0, 0], kneeL: [0.7, 0, 0], legR: [0.6, 0, 0], kneeR: [0.25, 0, 0], spin: [0, 0.1, 0], chest: [0.2, 0.05, 0],
                 neck: [0.1, 0, 0], head: [0.1, 0, 0], armR: [-1.05, 0, -0.4], elbowR: [0, 0, 0], weapon: [0.35, 0, 0],
                 armL: [-0.5, 0, -0.2], elbowL: [-0.2, 0, 0] },
-      follow: { crouch: 0.26, lean: 0.2, legL: [-0.52, 0, 0], legR: [0.36, 0, 0], spin: [0, 0.12, 0], chest: [0.3, 0.05, 0],
+      follow: { crouch: 0.38, lean: 0.22, legL: [-0.82, 0, 0], kneeL: [0.72, 0, 0], legR: [0.62, 0, 0], kneeR: [0.26, 0, 0], spin: [0, 0.12, 0], chest: [0.3, 0.05, 0],
                 neck: [0.12, 0, 0], head: [0.12, 0, 0], armR: [-0.8, 0, -0.35], elbowR: [0.15, 0, 0], weapon: [0.6, 0, 0],
                 armL: [-0.25, 0, -0.2], elbowL: [-0.1, 0, 0] },
     }],
@@ -280,12 +282,14 @@ ATTACK_POSES.playerSpin = { ...ATTACK_POSES.enemySpin, hits: ATTACK_POSES.enemyS
 // keys were solved for where the hand and blade sit at each key (the hand by the left shoulder, out front, past the
 // right hip), then checked in frames at the game camera. Upright through it (no lean or side
 // bend: turned side-on, any lean read as the body curving away); swingCarry's sway tips the weight onto the right foot.
+// Pass 425 (the combo's judges: "the plain cuts look alike"): the strike lands in a wide, low straddle, the feet far
+// apart, so from behind it is the one cut that ends broad and flat.
 ATTACK_POSES.playerBackhand = { ...ATTACK_POSES.lightBackhand, hits: ATTACK_POSES.lightBackhand.hits.map(h => ({ ...h,
   windup: { ...h.windup, crouch: 0.14, legL: [0.2, 0, 0.05], legR: [-0.25, 0, -0.05], spin: [0, 0.8, 0], chest: [-0.05, 0.6, -0.08],
             armR: [0.4, -0.22, 0.46], elbowR: [-1.81, 1.44, 0], weapon: [0.32, 0.36, -0.57] },   // the flat to the camera: 4x the steel in view
-  strike: { ...h.strike, crouch: 0.18, lean: 0, legL: [-0.2, 0, 0.1], legR: [0.3, 0, -0.12], armR: [-1.77, 0.62, 1.06], elbowR: [-0.01, -0.36, 0], weapon: [0.98, -0.46, -0.55],
+  strike: { ...h.strike, crouch: 0.28, lean: 0, legL: [-0.4, 0, 0.3], kneeL: [0.35, 0, 0], legR: [0.45, 0, -0.32], armR: [-1.77, 0.62, 1.06], elbowR: [-0.01, -0.36, 0], weapon: [0.98, -0.46, -0.55],
             spin: [0, -0.4, 0], chest: [0, -0.3, 0], neck: [0.05, 0.05, 0], head: [0, 0.05, 0] },
-  follow: { ...h.follow, crouch: 0.16, lean: 0, legL: [-0.15, 0, 0.1], legR: [0.3, 0, -0.14], armR: [-0.89, 0.81, 0.54], elbowR: [-0.33, 1.2, 0], weapon: [1.4, 0.48, 0.54],
+  follow: { ...h.follow, crouch: 0.3, lean: 0, legL: [-0.38, 0, 0.32], kneeL: [0.38, 0, 0], legR: [0.45, 0, -0.34], armR: [-0.89, 0.81, 0.54], elbowR: [-0.33, 1.2, 0], weapon: [1.4, 0.48, 0.54],
             spin: [0, -0.55, 0], chest: [0.02, -0.4, 0], neck: [0.05, 0.1, 0], head: [0, 0.1, 0] } })) };
 ATTACK_POSES.enemyTripleCut = { hits: [ATTACK_POSES.lightDiagonal.hits[0], ATTACK_POSES.lightBackhand.hits[0], ATTACK_POSES.hollowOverhead.hits[0]] };
 // Aldric's own poses: js/data/bosses/aldric.js (pass 75).
@@ -428,6 +432,44 @@ ATTACK_POSES.puppetSpin = {
               armR: [-1.5, 0, -1.0], elbowR: [0, 0, 0], armL: [-0.2, 0, 1.0], elbowL: [-0.2, 0, 0] },
     follow: { crouch: 0.12, lean: 0.12, legL: [-0.36, 0, -0.1], legR: [0.36, 0, 0.1], spin: [0, -1.75, 0], chest: [0.05, -0.65, 0], head: [0, 0.45, -0.25],
               armR: [-1.45, 0, -1.1], elbowR: [0, 0, 0], armL: [-0.2, 0, 1.05], elbowL: [-0.2, 0, 0] },
+  }],
+};
+
+// ---- The plain cuts, each its own shape at the game camera (pass 425, the combo's judges: "the plain cuts look alike, the
+// poses lean on effects"). Seen from behind and above, each ends in a silhouette of its own: the diagonal low at his
+// left with a deep lunge, the backhand flat out at his right in a wide stance, the overhead buried at his feet, the
+// lunge a straight line from the back heel to the point. The free arm always works against the blade.
+// Diagonal: the blade cocked high behind his right shoulder, the free hand reaching for the foe, then down across him to
+// low at his left as the left foot plants a long step; the free arm thrown back.
+ATTACK_POSES.playerDiagonal = {
+  ease: { windup: 'outCubic', active: 'outExpo', follow: 'outCubic', recovery: 'inOutCubic' },
+  hits: [{
+    windup: { crouch: 0.1, lean: -0.06, legL: [-0.15, 0, 0], legR: [0.25, 0, 0], kneeR: [0.3, 0, 0], spin: [0, -0.75, 0], chest: [-0.2, -0.45, 0.1],
+              neck: [0, 0.35, 0], head: [0, 0.4, 0], armR: [-2.4, 0, -0.75], elbowR: [-0.9, 0, 0], weapon: [-0.6, 0, 0.3],
+              armL: [-0.9, 0, 0.45], elbowL: [-0.3, 0, 0] },
+    strike: { crouch: 0.26, lean: 0.26, legL: [-0.75, 0, 0], kneeL: [0.55, 0, 0], legR: [0.5, 0, 0], kneeR: [0.1, 0, 0], spin: [0, 0.6, 0],
+              chest: [0.3, 0.5, -0.15], neck: [0.1, -0.3, 0], head: [0.05, -0.35, 0], armR: [-0.75, 0, 0.8], elbowR: [0.05, 0, 0],
+              weapon: [0.7, 0, -0.3], armL: [0.7, 0, -0.55], elbowL: [-0.3, 0, 0] },
+    follow: { crouch: 0.28, lean: 0.3, legL: [-0.78, 0, 0], kneeL: [0.58, 0, 0], legR: [0.52, 0, 0], kneeR: [0.1, 0, 0], spin: [0, 0.75, 0],
+              chest: [0.34, 0.6, -0.18], neck: [0.1, -0.35, 0], head: [0.05, -0.4, 0], armR: [-0.45, 0, 1.0], elbowR: [0.1, 0, 0],
+              weapon: [0.9, 0, -0.35], armL: [0.8, 0, -0.6], elbowL: [-0.2, 0, 0] },
+  }],
+};
+// Lunge: the sword drawn back low at his right hip, point forward, the free hand aimed at the foe; then one long step,
+// the back leg straight, the body and the blade in one line driven through him, the free arm flung back behind.
+ATTACK_POSES.playerLunge = {
+  ease: { windup: 'outCubic', active: 'outExpo', follow: 'outCubic', recovery: 'inOutCubic' },
+  lag: { weapon: 0.12, armR: 0.08, elbowR: 0.1 },
+  hits: [{
+    windup: { crouch: 0.2, lean: 0.02, legL: [0.1, 0, 0], kneeL: [0.5, 0, 0], legR: [0.35, 0, 0], kneeR: [0.7, 0, 0], spin: [0, -0.9, 0],
+              chest: [-0.1, -0.5, 0], neck: [0, 0.45, 0], head: [0, 0.5, 0], armR: [0.5, 0, -0.45], elbowR: [-1.6, 0, 0], weapon: [1.4, 0, 0],
+              armL: [-1.25, 0, 0.35], elbowL: [-0.15, 0, 0] },
+    strike: { crouch: 0.34, lean: 0.32, legL: [-1.05, 0, 0], kneeL: [0.95, 0, 0], legR: [0.75, 0, 0], kneeR: [0.05, 0, 0], spin: [0, 0.55, 0],
+              chest: [0.28, 0.4, 0], neck: [0.1, -0.3, 0], head: [0.1, -0.35, 0], armR: [-1.45, 0, 0.05], elbowR: [0, 0, 0], weapon: [1.3, 0, 0],
+              armL: [0.9, 0, -0.6], elbowL: [-0.2, 0, 0] },
+    follow: { crouch: 0.36, lean: 0.35, legL: [-1.08, 0, 0], kneeL: [0.98, 0, 0], legR: [0.78, 0, 0], kneeR: [0.05, 0, 0], spin: [0, 0.6, 0],
+              chest: [0.3, 0.45, 0], neck: [0.1, -0.32, 0], head: [0.1, -0.38, 0], armR: [-1.5, 0, 0.08], elbowR: [0.02, 0, 0], weapon: [1.32, 0, 0],
+              armL: [0.95, 0, -0.65], elbowL: [-0.15, 0, 0] },
   }],
 };
 

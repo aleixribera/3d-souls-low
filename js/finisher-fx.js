@@ -207,13 +207,25 @@ const finisherFx = (() => {
     if (F.flash > 0 && !reducedMotion() && typeof ultraPost !== 'undefined') ultraPost.pulse({ flash: F.flash, color: F.flashColor });
     if (fxOn()) ultraPost.wave(chestOf(e), 1.4, 0.9);
   });
+  // (pass 425, the combo's judges: "the takedown's slash lands off the blade") a cut lies along the step that made it,
+  // as the camera sees that path: the blade crossed the foe on that line, so the stroke runs from where he came from to
+  // where he stands with the blade out. Null when the path is end-on to the camera (the slant of the old tilts then).
+  const pa = { x: 0, y: 0 }, pb = { x: 0, y: 0 };
+  let pv = null;
+  function pathSlant(from, to, y) {
+    if (!pv) pv = new THREE.Vector3();
+    pv.set(from.x, y, from.z).project(camera); pa.x = pv.x * camera.aspect; pa.y = pv.y;
+    pv.set(to.x, y, to.z).project(camera); pb.x = pv.x * camera.aspect; pb.y = pv.y;
+    const dx = pb.x - pa.x, dy = pb.y - pa.y;
+    return dx * dx + dy * dy < 1e-4 ? null : Math.atan2(dy, dx);
+  }
   events.on('finisherStep', d => {
     if (!mine(d.player) || !blow.on) return;
     const K = S(), i = d.i % streaks.length, St = streaks[i], e = blow.e;
     St.fx = d.from.x; St.fz = d.from.z; St.tx = d.to.x; St.tz = d.to.z; St.y = d.player.y + 1.0; St.age = 0; St.m.visible = true;
     // the cut this step leaves across the foe: each at its own height and slant, so the three cross
     const C = cuts[d.i % cuts.length], T = K.cut.tilts;
-    C.age = -K.cut.delay; C.rot = T[d.i % T.length]; C.h = K.cut.heights[d.i % K.cut.heights.length]; C.side = (d.i % 2 ? -1 : 1) * 0.08;
+    C.age = -K.cut.delay; C.rot = pathSlant(d.from, d.to, d.player.y + 1.0) ?? T[d.i % T.length]; C.h = K.cut.heights[d.i % K.cut.heights.length]; C.side = (d.i % 2 ? -1 : 1) * 0.08;
     C.len = K.cut.length * Math.sqrt(Math.max(1, (e.radius || 0.5) / 0.6)) * ((e.height || 1.8) / 1.8) ** 0.5;
     if (fxOn()) { ultraFx.sparkBurst(chestOf(e), reducedMotion() ? 6 : 16, 'parry', null, 0, 1.2); if (d.i === 0 && !reducedMotion() && K.burst.light > 0) ultraFx.flashAt(at, K.cut.color, 5, 6); }
     else spawnBurst({ x: d.to.x, y: d.player.y + 1, z: d.to.z }, CONFIG.finisher.bursts.step);

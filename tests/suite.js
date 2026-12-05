@@ -4084,7 +4084,8 @@
     const fight = { hip: r.spin.position.y, lean: r.spin.rotation.x };
     sim.press('light'); for (let i = 0; i < 120 && p.state === PS.ATTACK; i++) sim.step(1, 1);
     const after = r.spin.position.y;
-    e.x = e.px = p.x + S.near + 20; Game.setLock(null); sim.step(60, 1);
+    // (pass 425) a second blow can start out of the press as the first ends (BACKLOG): calm is read once the body is done swinging
+    e.x = e.px = p.x + S.near + 20; Game.setLock(null); sim.step(1, 1); for (let i = 0; i < 120 && p.state === PS.ATTACK; i++) sim.step(1, 1); sim.step(60, 1);
     const calm = { hip: r.spin.position.y, lean: r.spin.rotation.x };
     expect.ok(fight.hip < calm.hip - 0.08 && fight.lean > calm.lean + 0.08,
       `with a foe 4 m off the hips sit lower and the chest leans in (hip ${fight.hip.toFixed(2)} vs ${calm.hip.toFixed(2)} m, lean ${fight.lean.toFixed(2)} vs ${calm.lean.toFixed(2)})`);

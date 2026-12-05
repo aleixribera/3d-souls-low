@@ -42,7 +42,7 @@ const PLAYER_DEF = {
       // 0.07 / 0.07 / 0.08 and the thrust 0.09 (they had come down to 0.06-0.08; a judge read the hits as light).
       // The light string: diagonal -> backhand -> overhead -> thrust (`next`: the attack a press during this one chains
       // into). A heavy pressed at any point of it is that point's own finisher instead of a charged heavy.
-      light: { id: 'light', combo: { from: 0, reach: 'any' },  mark: { kind: 'slash', tilt: 0.6 },  poseScale: 1.3, flow: true, anim: 'sweep', pose: 'lightDiagonal', hits: [{ startup: 0.34, active: 0.1, follow: 0.14 }], recovery: 0.42,
+      light: { id: 'light', combo: { from: 0, reach: 'any' },  mark: { kind: 'slash', tilt: 0.6 },  poseScale: 1.3, flow: true, anim: 'sweep', pose: 'playerDiagonal', hits: [{ startup: 0.34, active: 0.1, follow: 0.14 }], recovery: 0.42,
                next: { light: 'light2', heavy: 'finisher1' },
                markers: [{ at: 'windup', t: 0.7, event: 'sound', sound: 'swingLight', vel: 0.55 }, { at: 'active', t: 0, event: 'glint' }],
                damage: 42, poise: 22, knock: 3, lunge: 2.4, hitstop: 0.07, riposte: { damage: 2.4 },
@@ -57,7 +57,7 @@ const PLAYER_DEF = {
                 markers: [{ at: 'windup', t: 0.75, event: 'sound', sound: 'swingLight', vel: 0.65 }, { at: 'active', t: 0, event: 'glint' }],
                 damage: 46, poise: 22, knock: 3, lunge: 2.6, hitstop: 0.08, riposte: { damage: 2.4 },
                 box: { w: 1.4, h: 2.2, d: 2.2, fwd: 1.35, y: 1.2 } },
-      light4: { id: 'light4', combo: { from: 3, reach: 'any' },  mark: { kind: 'pierce' },  poseScale: 1.3, flow: true, stringEnd: true, anim: 'stab', pose: 'enemyStab', hits: [{ startup: 0.4, active: 0.11, follow: 0.16 }], recovery: 0.66,
+      light4: { id: 'light4', combo: { from: 3, reach: 'any' },  mark: { kind: 'pierce' },  poseScale: 1.2, flow: true, stringEnd: true, anim: 'stab', pose: 'playerLunge', hits: [{ startup: 0.4, active: 0.11, follow: 0.16 }], recovery: 0.66,
                 next: { heavy: 'finisher4' },
                 markers: [{ at: 'windup', t: 0.7, event: 'sound', sound: 'swingLight', vel: 0.75 }, { at: 'active', t: 0, event: 'glint' }],
                 damage: 56, poise: 26, knock: 4, lunge: 3.4, hitstop: 0.09, riposte: { damage: 2.4 },
@@ -107,7 +107,8 @@ const PLAYER_DEF = {
       // The stun (E, pass 420; docs/combat-freeflow.md "Inputs"): a quick pommel strike that reels any foe but a boss open
       // (`stun`: through a raised shield and an armoured swing, Enemy.stunned) for CONFIG.combo.stun.time; little damage.
       // Pressed with the combo at CONFIG.combo.takedown it is the takedown instead (Player.pressAttack).
-      stun: { id: 'stun', stun: true, feel: 'heavy', mark: { kind: 'smash' }, poseScale: 1.15, anim: 'stab', pose: 'playerStun', hits: [{ startup: 0.16, active: 0.09, follow: 0.12 }], recovery: 0.3,
+      // (pass 425) no mark of its own: the gold line down the body hid the hammer; the ring of stars shows it (js/hit-marks.js)
+      stun: { id: 'stun', stun: true, feel: 'heavy', poseScale: 1.15, anim: 'stab', pose: 'playerStun', hits: [{ startup: 0.16, active: 0.09, follow: 0.12 }], recovery: 0.3,
               markers: [{ at: 'windup', t: 0.5, event: 'sound', sound: 'swingLight', vel: 0.45 }],
               damage: 12, poise: 0, knock: 1.5, lunge: 2.2, hitstop: 0.1,
               box: { w: 1.8, h: 1.8, d: 1.9, fwd: 1.1, y: 1.1 } },

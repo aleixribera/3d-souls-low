@@ -74,7 +74,10 @@ const afterimage = (() => {
     const dt = effectSlots.dt(), A = ANIM_SETTINGS.afterimage, p = game.player, r = p && p.rig;
     // The counter's own swing (pass 319, docs/combat-rework.md fault 8): once its flash step has landed, the copies the
     // dodge and the step left clear `counterFade` x as fast, so the cut is drawn on the body, not through pale ghosts.
-    const countering = !!(p && p.state === PS.ATTACK && p.payload && p.payload.riposte && !p.phasing), fade = countering ? A.counterFade : 1;
+    // (pass 425, the combo's judges: "the stun's pommel hammer is hidden under the zip's afterimage") the stun clears them
+    // at once (`stunFade`) when its zip has landed, so the hammer blow is seen on the body.
+    const striking = !!(p && p.state === PS.ATTACK && !p.phasing), stun = striking && !!(p.attack && p.attack.stun);
+    const fade = stun ? A.stunFade : striking && p.payload && p.payload.riposte ? A.counterFade : 1;
     for (const g of pool) {
       if (!g.rig.root.visible) continue;
       g.age += dt * fade;

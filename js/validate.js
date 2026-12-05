@@ -89,6 +89,9 @@ function validateData({ visual = true } = {}) {
     need(Cg && Number.isInteger(Cg.color) && Number.isInteger(Cg.bone) && Cg.emissive > 0 && Cg.emissive <= 4 && Cg.min >= 0 && Cg.min < 1 && Cg.glint >= 0 && Cg.glint <= 1
       && Cg.flare >= 0 && Cg.flare <= 4 && num(Cg.flareTime),
       'ANIM_SETTINGS.counterGlow: a colour and a bone colour, emissive (above 0, at most 4), min (0 to 1), glint (0 to 1), flare (0 to 4) and flareTime (s).');
+    const Bl = A.bladeLit;   // pass 425: the blade lit through a blow
+    need(Bl && Number.isInteger(Bl.color) && Bl.emissive > 0 && Bl.emissive <= 4 && Bl.lead > 0 && Bl.lead <= 1 && Bl.fade > 0 && Bl.fade <= 1 && Bl.flow >= 0 && Bl.flow <= 3,
+      'ANIM_SETTINGS.bladeLit: a colour, emissive (above 0, at most 4), lead and fade (shares, above 0 up to 1) and flow (0 to 3).');
     const Rbp = A.rebound;   // pass 316: the clang's bounce
     need(Rbp && Rbp.snap > 0 && Rbp.snap < 1 && ['lean', 'arm', 'armOut', 'elbow', 'head', 'blade', 'step', 'knee', 'trail', 'crouch'].every(k => Number.isFinite(Rbp[k]) && Math.abs(Rbp[k]) <= 2),
       'ANIM_SETTINGS.rebound: snap (0 to 1) and lean, arm, armOut, elbow, head, blade, step, knee, trail and crouch (rad, at most 2 either way).');
@@ -96,6 +99,9 @@ function validateData({ visual = true } = {}) {
     const Hm = A.hitMarks, hmOk = P => P && hex(P.color) && pos(P.length) && pos(P.width) && P.show > 0 && P.show < 1 && pos(P.boost) && Number.isInteger(P.sparks) && P.sparks >= 0;
     need(Hm && hmOk(Hm.light) && hmOk(Hm.heavy) && Hm.draw > 0 && Hm.draw < Hm.light.show && Hm.dust && Number.isInteger(Hm.dust.puffs) && pos(Hm.dust.radius) && pos(Hm.dust.scorch) && Hm.flatBelow >= 0 && Hm.flatBelow < 1 && Math.abs(Hm.flatTilt) < 1.6,
       'ANIM_SETTINGS.hitMarks: light and heavy (colour, length and width m, show under 1 s, boost, a whole count of sparks), draw (s, shorter than a light\'s show) dust (puffs, radius m, scorch m), flatBelow (0 to 1) and flatTilt (rad).');
+    const Hs = Hm && Hm.stun;   // pass 425: the stunned foe's ring of stars
+    need(Hs && hex(Hs.color) && Number.isInteger(Hs.stars) && Hs.stars >= 1 && Hs.stars <= 8 && pos(Hs.size) && pos(Hs.radius) && Hs.lift >= 0 && Hs.lift < 2 && Hs.spin >= 0 && Hs.spin < 20 && pos(Hs.fade) && pos(Hs.boost),
+      'ANIM_SETTINGS.hitMarks.stun: a colour, stars (1 to 8), size, radius and lift (m), spin (rad/s), fade (s) and boost.');
     need(Cf && Cf.dim && Cf.dim.peak >= 0 && Cf.dim.peak <= 0.8 && num(Cf.dim.in) && num(Cf.dim.out) && Cf.mark && pos(Cf.mark.size) && num(Cf.mark.time) && hex(Cf.mark.color)
       && Cf.trail && hex(Cf.trail.color) && pos(Cf.trail.boost) && Cf.trail.life >= 1 && Cf.trail.life < 6 && Cf.cut && pos(Cf.cut.length) && num(Cf.cut.thin) && Cf.cut.wide > Cf.cut.thin
       && num(Cf.cut.show) && hex(Cf.cut.color) && Number.isInteger(Cf.cut.sparks) && Number.isInteger(Cf.cut.arcSparks) && Number.isFinite(Cf.cut.tilt)
@@ -124,8 +130,8 @@ function validateData({ visual = true } = {}) {
     need(Object.entries(A.playerEase || {}).every(([ph, e]) => MARKER_PHASES.includes(ph) && e in EASE), `ANIM_SETTINGS.playerEase: phases ${MARKER_PHASES.join(', ')}, easings from EASE.`);
     const G = A.afterimage, look = g => g && num(g.life) && num(g.opacity) && Number.isInteger(g.color) && g.color >= 0 && g.color <= 0xffffff;
     need(G && look(G) && look(G.dodge) && look(G.finisher) && look(G.flow) && Number.isInteger(G.finisher.perStep) && G.finisher.perStep >= 1 && G.finisher.perStep <= G.pool && num(G.core) && num(G.inLine) && G.cover > 0 && Array.isArray(G.clear) && G.clear.length === 2 && G.clear[0] >= 0 && G.clear[1] > G.clear[0] && Number.isInteger(G.pool) && G.pool >= 1 && G.pool <= 12 && G.gap > 0
-      && Object.keys(CONFIG.VISUALS.fxBudgets).every(b => Number.isInteger(G.perDash && G.perDash[b]) && G.perDash[b] >= 1 && G.perDash[b] <= G.pool) && Number.isFinite(G.counterFade) && G.counterFade >= 1,
-      'ANIM_SETTINGS.afterimage: counterFade 1 or more; pool (1 to 12 figures), gap (m), core and inLine (0 to 1), cover (m), clear ([from, to] m), life and opacity (0 to 1), a colour, perDash per effect budget (1 to pool), and the same look for `dodge`, `finisher` and `flow` (pass 420) (its perStep: copies a flash step, 1 to pool).');
+      && Object.keys(CONFIG.VISUALS.fxBudgets).every(b => Number.isInteger(G.perDash && G.perDash[b]) && G.perDash[b] >= 1 && G.perDash[b] <= G.pool) && Number.isFinite(G.counterFade) && G.counterFade >= 1 && Number.isFinite(G.stunFade) && G.stunFade >= 1,
+      'ANIM_SETTINGS.afterimage: counterFade and stunFade 1 or more; pool (1 to 12 figures), gap (m), core and inLine (0 to 1), cover (m), clear ([from, to] m), life and opacity (0 to 1), a colour, perDash per effect budget (1 to pool), and the same look for `dodge`, `finisher` and `flow` (pass 420) (its perStep: copies a flash step, 1 to pool).');
     const Sw = A.swing;
     need(Sw && Math.abs(Sw.lean) < 0.5 && Sw.load >= 0 && Sw.load <= 1 && Sw.twist >= 0 && Sw.twist < 0.8 && Sw.reach >= 0 && Sw.reach <= 1 && Sw.sway >= 0 && Sw.sway < 0.3,
       'ANIM_SETTINGS.swing: lean (under 0.5 rad), load (0 to 1), twist (0 to 0.8 rad), reach (0 to 1), sway (0 to 0.3 rad).');   // (pass 218)
@@ -248,8 +254,8 @@ function validateData({ visual = true } = {}) {
       `Ability ${b.id}: heal a share above 0, at most 1, and CONFIG.abilities.summons.lantern a shot speed.`);
   }
   if (visual) { const T = CONFIG.VISUALS.ultra.trails;   // the player's ribbon and smear (pass 187)
-    need(num(T.playerLife) && T.playerLife > 0 && T.playerLife <= 1 && num(T.playerSmear) && T.playerSmear >= 0 && T.playerSmear <= 1 && num(T.playerLead) && T.playerLead >= 0 && T.playerLead < 1 && num(T.playerFrom) && T.playerFrom >= 0 && T.playerFrom < 1.2 && Number.isInteger(T.smear.max) && T.smear.max >= 1,
-      'CONFIG.VISUALS.ultra.trails: playerLife above 0 up to 1 s, playerSmear a share of the blade 0 to 1, playerLead a share of the life 0 to under 1, playerFrom 0 to under 1.2 along the blade, smear.max a whole number from 1.'); }
+    need(num(T.playerLife) && T.playerLife > 0 && T.playerLife <= 1 && num(T.playerSmear) && T.playerSmear >= 0 && T.playerSmear <= 1 && num(T.playerLead) && T.playerLead >= 0 && T.playerLead < 1 && num(T.playerFrom) && T.playerFrom >= 0 && T.playerFrom < 1.2 && num(T.playerFlow) && T.playerFlow >= 0 && T.playerFlow <= 3 && Number.isInteger(T.smear.max) && T.smear.max >= 1,
+      'CONFIG.VISUALS.ultra.trails: playerLife above 0 up to 1 s, playerSmear a share of the blade 0 to 1, playerLead a share of the life 0 to under 1, playerFrom 0 to under 1.2 along the blade, playerFlow 0 to 3, smear.max a whole number from 1.'); }
   if (visual) { const U = CONFIG.VISUALS.ultra, D = U.deflect, C = U.crack, lit = q => q && num(q.light) && q.light >= 0 && q.light <= 12 && num(q.range) && q.range > 0 && num(q.flare) && q.flare > 0;   // (pass 341)
     need(lit(D) && lit(C) && num(D.pulse) && D.pulse >= 0 && D.pulse <= 0.06,
       'CONFIG.VISUALS.ultra.deflect and crack: light 0 to 12, range and flare above 0; the screen pulse of a deflect 0 to 0.06 (more washes the scene out, tools/flash-meter.cjs).'); }

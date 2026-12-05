@@ -230,6 +230,19 @@ function drawCounterGlow(r, k) {
   m.color.lerp(c, 0.5 * Math.min(1, k));
 }
 
+// The blade lit through a blow (pass 425, ANIM_SETTINGS.bladeLit): from late in the wind-up through the follow-through
+// the cutlass burns on top of its own light, so the game camera sees steel, not a dark line; a long combo burns brighter.
+function bladeLit(p, r) {
+  const B = ANIM_SETTINGS.bladeLit, a = p.attack;
+  if (p.state !== PS.ATTACK || !a || !a.pose) return;
+  const w = a.hits[0].startup, t = p.attackT;
+  let end = 0; for (let i = 0; i < a.hits.length; i++) end += a.hits[i].startup + a.hits[i].active + (a.hits[i].follow || 0);
+  const k = t < w ? clamp((t / w - (1 - B.lead)) / B.lead, 0, 1) : t < end ? 1 : 1 - clamp((t - end) / (a.recovery * B.fade), 0, 1);
+  if (!(k > 0.001)) return;
+  const flow = Math.min(1, (p.combo || 0) / (2.5 * CONFIG.combo.takedown)), e = B.emissive * k * (1 + B.flow * flow), m = r.weaponMat.emissive;
+  const c = r.blColor || (r.blColor = new THREE.Color(B.color));
+  m.r += c.r * e; m.g += c.g * e; m.b += c.b * e;
+}
 // Rooted by a strike (Player.root): a flurry's blade thrusting again and again from a low wide stance, or Quick Draw's
 // stance, crouched with the blade drawn back low at the hip. `t`: s since the press.
 function rootPose(r, kind, t) {
@@ -431,7 +444,7 @@ Player.prototype.pose = function (tt, ctx) {
   if (r.anim && cw > 0) r.anim.glintK = Math.max(r.anim.glintK, ANIM_SETTINGS.counterGlow.glint * Math.min(cw, 1.6));
   if (r.anim) r.anim.finishPlayer(this, ctx);   // the cloth swings from the blended body, not the snapped one
   if (this.state === PS.JUMP_ATTACK && !this.hitbox) r.setWarning(1);   // same telegraph colour as enemy wind-ups
-  else { r.setFlash(Math.max(this.flash, this.chargeGlow)); drawCounterGlow(r, cw); }
+  else { r.setFlash(Math.max(this.flash, this.chargeGlow)); drawCounterGlow(r, cw); bladeLit(this, r); }
   // Grit's iron skin greys the body while it holds (under the hurt flash); Glint's waiting blow glints on the blade.
   if (this.perk.iron > 0 && this.tint < 0.25) r.setTint(IRON_SKIN, VIS.abilityFx.common.iron * Math.min(1, this.perk.iron * 4));
   else r.setTint(HURT_COLOR, this.tint * 0.9 * styleLab.hitFlash, true);

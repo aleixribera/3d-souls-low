@@ -109,7 +109,7 @@ const ANIM_SETTINGS = {
   // (js/player-pose.js offHandReach): `fist` is the fist's middle in the forearm's frame, `pole` where the elbow points
   // (the body's frame: left, up, forward).
   offHand: { k: 0.9, pose: { armL: [-0.25, 0, 0.3], elbowL: [-1.35, 0, 0] },
-             blade: { armR: [0, 0, -0.5] }, skip: ['playerSpin'], bladeSkip: ['playerBackhand', 'lightOverhead', 'heavyOverhead', 'finisherStrike'],
+             blade: { armR: [0, 0, -0.5] }, skip: ['playerSpin', 'playerDiagonal', 'playerLunge'], bladeSkip: ['playerBackhand', 'playerDiagonal', 'playerLunge', 'lightOverhead', 'heavyOverhead', 'finisherStrike'],
              // a thrust and the backhand turn his left side away: the free arm swings back and out behind him, a fencer's counterweight
              by: { playerBackhand: { armL: [0.7, 0, 0.75], elbowL: [-0.45, 0, 0] }, enemyStab: { armL: [0.8, 0, 0.55], elbowL: [-0.35, 0, 0] },
                    enemyThrust: { armL: [0.8, 0, 0.55], elbowL: [-0.35, 0, 0] } },
@@ -150,7 +150,13 @@ const ANIM_SETTINGS = {
   // The clang's bounce (pass 316, Player.rebound): out over `snap` of CONFIG.player.rebound.time, then eased home; rad.
   // step (pass 319, fault 9: "the body gives little ground"): the rear leg steps back `step` rad, its knee `knee`, the
   // front leg trails `trail`, the hips drop `crouch` to catch the push.
-  rebound: { snap: 0.14, lean: 0.34, arm: 1.3, armOut: 0.45, elbow: 0.5, head: 0.26, blade: 0.8, step: 0.55, knee: 0.45, trail: 0.25, crouch: 0.12 },
+  // (pass 425, the combo's judges: "the clang has a spark but no recoil") thrown further: the arm and blade flung up and
+  // back off the guard, the body rocked back a full step, so the bounce reads at the game camera
+  rebound: { snap: 0.14, lean: 0.45, arm: 1.75, armOut: 0.6, elbow: 0.6, head: 0.3, blade: 1.1, step: 0.7, knee: 0.5, trail: 0.3, crouch: 0.14 },
+  // The blade lit through a blow (pass 425, the combo's judges: "the blade is a thin line"): from `lead` of the wind-up's
+  // end through the follow-through the cutlass burns `color` at `emissive`, fading over `fade` of the recovery; a combo
+  // deep in its count burns up to `flow` times more (the same climb as the hit marks', js/hit-marks.js).
+  bladeLit: { color: 0xfff4dc, emissive: 1.1, lead: 0.35, fade: 0.5, flow: 0.8 },
   counterGlow: { color: 0xcfe6ff, emissive: 2.4, min: 0.45, glint: 0.85, flare: 2.2, flareTime: 0.3, bone: 0xf0e2c4 },   // bone: Breaker's added time
   // The counter, impossible to miss (pass 95, js/counter-fx.js). As the window opens: the screen's edges dim (`dim`:
   // peak darkness, in and out s) while it lasts; the foe shows an open mark at its chest (`mark`: size m, s); the blade
@@ -164,6 +170,10 @@ const ANIM_SETTINGS = {
     heavy: { color: 0xffbe5a, length: 2.5, width: 0.08, show: 0.32, boost: 1.9, sparks: 34 },
     draw: 0.04, dust: { puffs: 10, radius: 1.1, scorch: 2.2 },
     flatBelow: 0.04, flatTilt: 0.12,   // a thrust whose path spans less than that much of the screen's width is drawn at flatTilt rad
+    // (pass 425, the combo's judges: "a stun the eye can see") a stunned foe wears a ring of `stars` small stars over its
+    // head for its whole stun, `size` m each on a ring `radius` m (both grown with the body), `lift` m over the head,
+    // turning `spin` rad/s (still under reduced motion), fading over the last `fade` s.
+    stun: { color: 0xffe08a, stars: 5, size: 0.26, radius: 0.42, lift: 0.3, spin: 4, fade: 0.25, boost: 1.6 },
   },
   counterFx: {
     dim: { peak: 0.8, in: 0.1, out: 0.3 },
@@ -226,7 +236,7 @@ const ANIM_SETTINGS = {
                 // pass 319: a perfect dodge's copies 0.55 bright (was 0.8), and all clear 4x as fast once the counter swings
                 // (`counterFade`): the judges saw the counter's first frames "washed out by the dodge's glow".
                 // (pass 341) 0.3 and bluer (was 0.55, 0xd8ecff): a fresh play's dash-into step still went white round the body
-                dodge: { life: 0.5, opacity: 0.3, color: 0xa8ccff }, counterFade: 4,
+                dodge: { life: 0.5, opacity: 0.3, color: 0xa8ccff }, counterFade: 4, stunFade: 14,   // (pass 425) the stun's: its hammer seen clean
                 finisher: { life: 0.35, opacity: 0.45, color: 0xff3a22, perStep: 1 },   // pass 103: a Finishing Blow's flash steps, red to keep its colour in stopped time
                 flow: { life: 0.34, opacity: 0.42, color: 0xffc860 } },   // pass 420: a zip with the combo past the takedown's count, gold
   walkBlendRate: 8,        // how fast the walk layer fades in and out (1/s)

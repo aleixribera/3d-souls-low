@@ -871,6 +871,7 @@ globalThis.host = (() => {
       ...(e.sealed > 0 || e.sealNo === e.attackNo ? { sealed: Math.round(e.sealed * 10) / 10, seal: e.sealNo === e.attackNo } : null),   // Binding Seal
       exec: e.netExec ? { player: e.netExec.player, time: e.stateTime } : null,
       ...(e.downFor > 0 ? { down: e.downFor } : null),   // (pass 391) downed by a bell's toll, for its pose
+      ...(e.stunFor > 0 ? { stun: e.stunFor } : null),   // (pass 425) reeling from the stun, for its sway and its ring of stars
       ...(e.cut.length ? { cut: e.cut.slice() } : null),   // (pass 402) the Carillon's bells cut off (attack ids): drawn gone
     })), events: drain ? eventList.splice(0) : [], shots: drain ? bolts.splice(0) : [],
       ...(world && world.kit ? { kit: arenaKit.state(world) } : null),   // the arena kit's clock (js/arena-kit.js)

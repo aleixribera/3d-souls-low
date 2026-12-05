@@ -62,7 +62,10 @@ const hitMarks = (() => {
     } else if (M.kind === 'smash') {
       ultraFx.sparkBurst(at, n, kind, [0, -1, 0], 0.4, 1);
       const g = ultraFx.groundBelow(t.x, t.y, t.z);
-      ultraFx.dustRing(t.x, g, t.z, K.dust.puffs, K.dust.radius * M.big * (heavy ? 1.4 : 1), undefined, heavy ? 1.3 : 0.9);
+      // (pass 425, the combo's judges: "at count 4 the strike already makes a big dust cloud" over the player) a plain
+      // overhead's dust starts small and grows with the count; a heavy's stays big
+      const dk = heavy ? 1 : 0.45 + 0.55 * flow;
+      ultraFx.dustRing(t.x, g, t.z, Math.max(3, Math.round(K.dust.puffs * dk)), K.dust.radius * M.big * (heavy ? 1.4 : 0.6 + 0.4 * flow), undefined, heavy ? 1.3 : 0.5 + 0.4 * flow);
       if (heavy) ultraFx.mark(t.x, g, t.z, P.color, K.dust.scorch * M.big, 0.8, 0.7);
     } else {
       ultraFx.sparkBurst(at, n, kind, [dir[2], 0.2, -dir[0]], 0.3, M.kind === 'arc' ? 1.2 : 1);
@@ -85,9 +88,59 @@ const hitMarks = (() => {
       M.s.position.set(M.x, M.y, M.z);
     }
   }
-  function clear() { for (const M of pool) { M.age = Infinity; M.s.visible = false; } }
+  // The stun, seen (pass 425, ANIM_SETTINGS.hitMarks.stun): a ring of small stars turning over a stunned foe's head for as
+  // long as it reels, so the opening the stun made reads at the game camera. Pooled, steady (no flash), still under
+  // reduced motion; it goes when the foe leaves its stagger or falls.
+  const rings = [];
+  let starTex = null;
+  function makeRings() {
+    if (rings.length) return;
+    starTex = new THREE.CanvasTexture((() => {
+      const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+      g.translate(32, 32); g.fillStyle = '#fff'; g.shadowColor = '#fff'; g.shadowBlur = 6; g.beginPath();
+      for (let i = 0; i < 8; i++) { const r = i % 2 ? 7 : 28, a = i * Math.PI / 4 - Math.PI / 2; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+      g.closePath(); g.fill(); return c;
+    })());
+    const N = ANIM_SETTINGS.hitMarks.stun.stars;
+    for (let k = 0; k < 4; k++) {
+      const stars = [];
+      for (let i = 0; i < N; i++) {
+        const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false }));
+        s.visible = false; s.renderOrder = 13; scene.add(s); pooledFx.push(s); stars.push(s);
+      }
+      rings.push({ foe: null, turn: 0, stars });
+    }
+  }
+  // Driven by the foe's own stun clock (`stunFor`, `stateTime`: game time, so a hit-pause or the pause menu holds it, and
+  // online the snapshot carries it, js/net-view.js); a foe newly stunned takes a free ring.
+  function drawRings() {
+    const K = S().stun, real = effectSlots.real(), calm = reducedMotion();
+    if (rings.length) for (const e of Game.enemies) {
+      if (!(e.stunFor > 0) || e.state !== ES.STAGGER) continue;
+      let has = false; for (const R of rings) if (R.foe === e) { has = true; break; }
+      if (!has) for (const R of rings) if (!R.foe) { R.foe = e; R.turn = 0; break; }
+    }
+    for (const R of rings) {
+      const e = R.foe;
+      if (!e) continue;
+      const left = (e.stunFor || 0) - (e.stateTime || 0);
+      if (left <= 0 || !e.alive() || e.state !== ES.STAGGER || !(e.stunFor > 0) || !e.rig || !e.rig.root.visible) {
+        R.foe = null; for (const s of R.stars) s.visible = false; continue;
+      }
+      if (!calm) R.turn += K.spin * real;
+      const big = Math.max(1, (e.radius || 0.5) / 0.6) ** 0.5, fade = Math.min(1, left / K.fade), n = R.stars.length;
+      const y = e.y + (e.height || 1.8) + K.lift, rad = K.radius * big;
+      for (let i = 0; i < n; i++) {
+        const s = R.stars[i], a = R.turn + i * 2 * Math.PI / n;
+        s.position.set(e.x + Math.cos(a) * rad, y + Math.sin(a * 2) * 0.04, e.z + Math.sin(a) * rad);
+        s.scale.setScalar(K.size * big * (0.8 + 0.2 * Math.sin(a)));   // the near side of the ring a little bigger
+        s.material.color.setHex(K.color).multiplyScalar(K.boost); s.material.opacity = fade; s.visible = true;
+      }
+    }
+  }
+  function clear() { for (const M of pool) { M.age = Infinity; M.s.visible = false; } for (const R of rings) { R.foe = null; for (const s of R.stars) s.visible = false; } }
   return {
-    attach() { make(); Game.renderHooks.push(render); visuals.hooks.clear.push(clear); },
+    attach() { make(); makeRings(); Game.renderHooks.push(render); Game.renderHooks.push(drawRings); visuals.hooks.clear.push(clear); },
     clear,
     // tests: the marks showing now
     get state() { return pool.filter(m => m.age !== Infinity).map(m => ({ kind: m.kind, heavy: m.heavy, rot: m.s.material.rotation, age: m.age })); },

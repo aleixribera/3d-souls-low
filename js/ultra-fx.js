@@ -327,8 +327,16 @@ void main() {
   // does at 60 fps, not by the wall clock (which left a band hanging over the whole swing in every filmed strip).
   const ribbons = Array.from({ length: T.max }, () => makeRibbon()), ribbonOf = new Map(); let ribbonClock = 0;
   const smears = Array.from({ length: T.smear.max }, () => makeRibbon(true)), smearOf = new Map();
+  const playerTrailOut = [0, 0];   // no allocation per frame (AGENTS rule 9)
   function trailColor(b) {
-    if (b instanceof Player) return (hooks.playerTrail && hooks.playerTrail(b)) || [b.attack && (b.attack.feel === 'heavy' || b.attack.charge) ? T.playerHeavy : T.player, T.playerBoost];
+    if (b instanceof Player) {
+      const own = hooks.playerTrail && hooks.playerTrail(b);
+      if (own) return own;
+      // (pass 425) a combo deep in its count draws a brighter ribbon: the flow shows as it climbs (js/hit-marks.js's climb)
+      const flow = Math.min(1, (b.combo || 0) / (2.5 * CONFIG.combo.takedown));
+      playerTrailOut[0] = b.attack && (b.attack.feel === 'heavy' || b.attack.charge) ? T.playerHeavy : T.player; playerTrailOut[1] = T.playerBoost * (1 + T.playerFlow * flow);
+      return playerTrailOut;
+    }
     const a = b.attack, own = hooks.trail && hooks.trail(b);
     if (a && a.rollOnly) return [T.rollOnly, T.enemyBoost * 1.2];
     if (own) return own;
@@ -474,14 +482,18 @@ void main() {
     if (!on()) return;
     try { fn(d); } catch (e) { warnOnce(`Ultra effect for "${type}" failed: ${e.message}`); }
   });
+  const clangAt = new THREE.Vector3();
   when('strike', d => {
     const dmg = d.strike.damage || 10, k = clamp((dmg - H.light) / (H.heavy - H.light), 0, 1), at = d.at, toPlayer = d.target === Game.player;
     const dir = dirOf(d.attacker, d.target);
     if (d.blocked) {   // steel on steel: sparks off the guard, an orange flash
       // (pass 316) a player's blade bouncing off a guard throws more and faster sparks back at them: the clang, never a cut
       const mine = d.attacker === Game.player;
-      sparkBurst(at, Math.round((mine ? 44 : 26) + 50 * k), 'clash', [-dir[0], 0.3, -dir[2]], 0.35, (mine ? 1.05 : 0.8) + 0.5 * k);
-      flare(at, 0xffd890, 1.4 + 1.6 * k); flashAt(at, 0xffa040, 5 + 10 * k, 6 + 4 * k);
+      // (pass 425, the combo's judges: "the spark is at the door's corner, away from the weapon") the player's clang
+      // bursts on his own blade, where steel meets the guard, not at the hit volume's contact point
+      const w = mine && d.attacker.rig && d.attacker.rig.weapon, sp = w ? (w.updateWorldMatrix(true, false), clangAt.set(0, 0, 0.85).applyMatrix4(w.matrixWorld)) : at;
+      sparkBurst(sp, Math.round((mine ? 44 : 26) + 50 * k), 'clash', [-dir[0], 0.3, -dir[2]], 0.35, (mine ? 1.05 : 0.8) + 0.5 * k);
+      flare(sp, 0xffd890, 1.4 + 1.6 * k); flashAt(sp, 0xffa040, 5 + 10 * k, 6 + 4 * k);
       puff(at.x, at.y, at.z, U.puffs.dust, 0.3, 1.0, 0.6, null, 0.25);
       if (k > 0.5) ultraPost.wave(at, 0.5 * k, 0.6);
       return;
