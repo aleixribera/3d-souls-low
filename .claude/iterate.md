@@ -34,6 +34,13 @@ Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the
   stutters in the entire game, menus, etc, and locked 60 fps on the laptop."): passes past PLAN's four run when their
   files don't overlap; a third track, Speed (`Track: Speed`, one pass at a time), owns load time, stutters and fps,
   measured on the Fedora laptop (`remote-test`), never the look. Browsers past this PC's two go to the laptop.
+- **Music, a pass of its own** (Aleix, 2026-12-05: "make it a separate subagent, don't overload one subagent with the
+  entire island"): once an island's pass lands (a Story level built, or one rebuilt so its mood changed), the loop
+  starts a separate pass, `Track: Music`, never the island's own. It makes that island's own track, and a boss track
+  when the boss deserves one, with `tools/music/make-music.py` (ACE-Step on this PC's GPU, about 3 min a track; a
+  caption drawn from the island's look, boss and mood, added to `tools/music/tracks.json`), names them in
+  `js/data/music.js` (`levels`, `bossLevels`), and proves them with `node tools/music-check.cjs`. Met when
+  `node tests/music-islands.cjs` passes (it fails while a built island the Story reaches has no track of its own).
 - **Every brief names its track** (`Track: Story` or `Track: Rush`) and, for a Story pass running beside others,
   the files it owns. A pass works only on its track's items; step 2 "Broken" still comes first on either track.
 - **Each pass works in its own git worktree off `main`** (why: parallel passes in one folder lift each other's work):

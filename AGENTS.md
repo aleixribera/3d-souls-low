@@ -16,7 +16,8 @@ agents: a draft, changed whenever the code changes.
   a VM) and the page alone (`js/alone.js`, a hidden frame), so a run alone is the run online.
 - Music: looping tracks in `assets/music/`, played by `js/music.js` from `js/data/music.js` (which track for the menus,
   each level, a boss). Made on this PC's GPU with ACE-Step 1.5 by `tools/music/make-music.py` (prompts and seeds in
-  `tools/music/tracks.json`); `node tools/music-check.cjs` hears them in the running game.
+  `tools/music/tracks.json`); `node tools/music-check.cjs` hears them in the running game. Every built island the
+  Story reaches needs its own track (`tests/music-islands.cjs`), made by a music pass of its own (`.claude/iterate.md`).
 - Blender models: `tools/blender/<name>.py`, built with
   `blender -b --factory-startup -P tools/blender/run_asset.py -- <stem> --export`, packed into `js/baked/` by
   `node tools/pack-baked.cjs <stem>`.
