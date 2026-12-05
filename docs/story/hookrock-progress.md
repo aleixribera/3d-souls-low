@@ -173,3 +173,26 @@ sides a riot (7 of 13: flood, gallery, mess, kitchens, gale, bend, landing; the 
 - `glitch-sweep fights --level=hookrock` (laptop): main before this pass overlap 11, foes inside 10; after, overlap 5
   (the Turnkey parried and staggered: his key and bow reach 1.0-1.3 m past his body) and foes inside 1. With leans 1.0
   it read 0 and 0, but that spacing stopped the riots' blows (above). Open: the Turnkey's reach, without wider bodies.
+
+## The fights finished, pass 2 (pass 403)
+
+- **The walk falls off the landing:** pass 401's own entrance scene (`hr-bertil-in`) starts at the yard stair's foot
+  (y 48) and sets the player at (0, 30) in the yard (y 52); its placement looked for a floor only a step above him, so
+  he stood under the yard and fell through the island (the walk's fall: first below the floor at 0.9, 39.8, `fall`). A
+  scene's `then.at` may now name its floor, `[x, z, y]` (js/story-cutscene.js placeThen, validate.js); the yard's is
+  `[0, 30, 52]`. `tests/hookrock-blockout.cjs` sets every trigger scene of Hook Rock and Corvel going from each corner of
+  its trigger and checks he lands on the top floor (fails before). `tools/island-walk.cjs hookrock` (8x): all ok, the
+  boss in his arena, the result shown; it now prints where a fall first began.
+- **Riot blows reach a wide rival** (pass 398's Torchboy idea): a foe's blow on a foe of another side reaches past the
+  rival's wider body (bodyRadius over radius) and what it leans toward the striker (js/riot.js `reach`, an `extra` on
+  Hitbox.overlaps). The striker's own lean is not added: it holds the player off too, so its blows already reach past it.
+  In-page `Riot: a blow has the same spare reach ...`: each Turnkey and Chain Gang blow has the same spare reach on the
+  rival as on the player, both held where separatePair holds them (catches a short or a long reach).
+- **Wider bodies:** leans Turnkey 0.9 -> 1.0, Hound 0.6 -> 1.0, Bolter 0.65 -> 0.8; the Trusty stays 0.5 (at 1.0 his
+  Shove Off, 2.56 m, would miss a player held 2.61 m off; he fights alone). Parried reels: the Trusty 0.8 (none before:
+  his cage arm swung 1.1 m into the player's blow, 19 frames in one sweep), the Chain Gang 0.75 -> 0.95. The Flood riot in 12 s: Chain Gang 1 blow,
+  Turnkey 6 (main 1 and 5).
+- **Bertil's blows against the climb** (`LEVEL=<id> story-curve 24`, same mode for all): Brann tries 1.3, blows median
+  20%; the Hunger 1.7, 23%; Bertil 4.0, 33% (2 blows from one-from-death). It climbs, and Bertil sits in the plan's
+  3-6 band for a late island; 401 found lower damage drops him under 2 tries (here damage 1.15, health 2.2: 2.0). Not
+  tuned. The Hunger under its 2-4 band is Mosshorn's.

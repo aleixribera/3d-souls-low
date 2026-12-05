@@ -44,29 +44,30 @@ class Hitbox {
     const f = this.place(), b = this.box;
     return { x: f.x + Math.sin(f.yaw) * b.fwd, y: f.y + b.y, z: f.z + Math.cos(f.yaw) * b.fwd };
   }
-  overlaps(target) {
+  // `extra` (m): how much further off the target's body is kept than its radius says (a riot's foe on a foe, js/riot.js reach).
+  overlaps(target, extra = 0) {
     if (this.hit.has(target)) return false;
     if (this.box.ground && !target.grounded) return false;   // a shockwave along the floor (`ground`): anyone in the air is clear of it
-    if (this.lines) return this.overlapsSeams(target);
+    if (this.lines) return this.overlapsSeams(target, extra);
     const o = this.place(), b = this.box, s = Math.sin(o.yaw), c = Math.cos(o.yaw);
     const dx = target.x - o.x, dz = target.z - o.z;
     const lz = dx * s + dz * c - b.fwd, lx = dz * s - dx * c;
     if (b.ring) {   // an expanding ring round the box's centre: from `from` to `to` m over `time` s of the strike, `width` m thick
       const R = b.ring, r = lerp(R.from, R.to, clamp(this.owner.stateTime / R.time, 0, 1));
-      if (Math.abs(Math.hypot(lx, lz) - r) > R.width / 2 + target.radius) return false;
+      if (Math.abs(Math.hypot(lx, lz) - r) > R.width / 2 + target.radius + extra) return false;
     } else if (b.round) {   // a round burst (pass 93): a disc `w` m across round the box's centre
-      if (Math.hypot(lx, lz) > b.w / 2 + target.radius) return false;
+      if (Math.hypot(lx, lz) > b.w / 2 + target.radius + extra) return false;
     } else {
       // (pass 397) a parried foe's reel (`reel`, Enemy.reelOut) keeps bodies that much further off: its figure is hit there
-      const ex = lx - clamp(lx, -b.w / 2, b.w / 2), ez = lz - clamp(lz, -b.d / 2, b.d / 2), tr = target.radius + (target.reelOut ? target.reelOut() : 0);
+      const ex = lx - clamp(lx, -b.w / 2, b.w / 2), ez = lz - clamp(lz, -b.d / 2, b.d / 2), tr = target.radius + (target.reelOut ? target.reelOut() : 0) + extra;
       if (ex * ex + ez * ez > tr * tr) return false;
     }
     const y0 = o.y + b.y - b.h / 2, y1 = o.y + b.y + b.h / 2;
     return y1 > target.y && y0 < target.y + target.height;
   }
   // Any open seam or prism beam whose volume holds the target's body: within half its width of the line, above its floor.
-  overlapsSeams(target) {
-    const S = this.lineSpec || CONFIG.seams, reach = S.width / 2 + target.radius;
+  overlapsSeams(target, extra = 0) {
+    const S = this.lineSpec || CONFIG.seams, reach = S.width / 2 + target.radius + extra;
     for (const L of this.lines) {
       const ax = L.x1 - L.x0, az = L.z1 - L.z0, len2 = ax * ax + az * az || 1;
       const t = clamp(((target.x - L.x0) * ax + (target.z - L.z0) * az) / len2, 0, 1), px = L.x0 + ax * t, pz = L.z0 + az * t;

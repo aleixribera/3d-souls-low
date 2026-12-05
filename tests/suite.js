@@ -4947,6 +4947,31 @@
     expect.ok(gang.hp >= gang.def.hp * CONFIG.riot.floor - 1e-6 && key.hp >= key.def.hp * CONFIG.riot.floor - 1e-6, 'neither below the floor while the riot holds');
     expect.ok(!z.riotState.broken && p.hp === hp0, `the player untouched, the riot whole (${z.riotState.broken}, hp ${p.hp})`);
   });
+  // (pass 403) a foe's blow reaches a rival as far as it reaches the player: past the rival's wider body and what it
+  // leans out toward the striker, the space js/combat.js separatePair keeps them apart by (pass 398's Torchboy fire).
+  // Each body is set against the striker as separatePair holds it; the blow's spare reach past it, the furthest it
+  // still lands less where the body stands, is the same for the rival as for the player (not short, not longer).
+  test('Riot: a blow has the same spare reach on a rival held off by its body and lean as on the player', () => {
+    const { gang, key } = riotFight(), p = Game.player, short = [];
+    const spare = (e, b, box, extra) => {   // b held against e (separatePair moves only b), then how much further the box still lands
+      b.x = e.x; b.z = e.z + 0.5; b.y = e.y; separatePair(e, b, 0);
+      const held = b.z - e.z; let lo = held, hi = held + 6;
+      if (!new Hitbox(e, box, { damage: 1 }).overlaps(b, extra(b))) return { held, spare: -1 };
+      for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; b.z = e.z + m; if (new Hitbox(e, box, { damage: 1 }).overlaps(b, extra(b))) lo = m; else hi = m; }
+      b.z = e.z + held; return { held, spare: lo - held };
+    };
+    for (const [e, t] of [[key, gang], [gang, key]]) {
+      e.leanK = t.leanK = 1; e.setState(ES.CHASE); t.setState(ES.CHASE); e.yaw = 0; t.yaw = p.yaw = Math.PI;
+      for (const at of e.def.attacks.filter(a => !a.projectile && (a.hits[0].box || a.box) && !(a.hits[0].box || a.box).ring)) {
+        const box = at.hits[0].box || at.box, P = spare(e, p, box, () => 0);
+        if (P.spare < 0) continue;   // a blow that needs its lunge to reach the player: the same for a rival
+        const T = spare(e, t, box, b => riot.reach(e, b)), bare = spare(e, t, box, () => 0);
+        expect.ok(Math.abs(T.spare - P.spare) < 0.05, `${e.def.id}'s ${at.id}: spare reach on ${t.def.id} held ${T.held.toFixed(2)} m off ${T.spare.toFixed(2)}, on the player held ${P.held.toFixed(2)} m off ${P.spare.toFixed(2)}`);
+        if (bare.spare < P.spare - 0.1) short.push(`${e.def.id} ${at.id}`);
+      }
+    }
+    expect.ok(short.length > 0, 'without the reach past body and lean, a blow falls short on a rival (what this guards)');
+  });
   test('Riot: strike one first and the other keeps hitting him; walk in and both come', () => {
     let { z, gang, key } = riotFight();
     sim.seconds(3);

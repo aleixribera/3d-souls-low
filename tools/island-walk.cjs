@@ -68,7 +68,7 @@ const video = args.includes('--video');
       const dx = W.to[0] - p.x, dz = W.to[1] - p.z, d = Math.hypot(dx, dz);
       if (W.last) W.path += Math.hypot(p.x - W.last[0], p.z - W.last[1]);
       W.last = [p.x, p.z];
-      if (p.y < -0.8) W.fell = true;
+      if (p.y < -0.8 && !W.fell) W.fell = { at: [p.x, p.y, p.z].map(v => +v.toFixed(1)), hold: storyRun.holding(), cut: storyCutscene.active && storyCutscene.id, state: p.state, t: Game.time };
       return d < 0.6 ? { x: 0, z: 0, has: false } : { x: dx / d, z: dz / d, has: true };
     };
   });
@@ -79,7 +79,7 @@ const video = args.includes('--video');
     for (;;) {
       const s = await page.evaluate(pt => { const p = Game.player; return { d: Math.hypot(pt[0] - p.x, pt[1] - p.z), fell: window.__walk.fell, dead: !p.alive(), hold: storyRun.holding() }; }, pt);
       if (s.d < 1.5) { await page.evaluate(() => { window.__walk.to = null; }); return true; }
-      if (s.fell || s.dead) { const p = await page.evaluate(() => [Game.player.x, Game.player.y, Game.player.z].map(v => +v.toFixed(1))); step(false, `${what}: the player ${s.fell ? 'fell' : 'died'} at ${p.join(', ')}`); return false; }
+      if (s.fell || s.dead) { const p = await page.evaluate(() => [Game.player.x, Game.player.y, Game.player.z].map(v => +v.toFixed(1))); step(false, `${what}: the player ${s.fell ? 'fell' : 'died'} at ${p.join(', ')}${s.fell ? ' (first below the floor: ' + JSON.stringify(s.fell) + ')' : ''}`); return false; }
       if (s.hold) {   // a scene playing: the world holds, a minute at most
         if (!held) held = Date.now();
         if (Date.now() - held > 60000) { step(false, `${what}: the world held over a minute (a scene or a screen that never ended)`); return false; }

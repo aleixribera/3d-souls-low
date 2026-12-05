@@ -66,6 +66,15 @@ const riot = (() => {
     // margin for its lean): a foe measures its reach to it from there (Enemy.step), or two big bodies held apart by
     // their size (js/combat.js separatePair) never come within their close blows.
     pad(t) { return Math.max(0, (t.bodyRadius ?? t.radius) + ((t.def && t.def.front) || 0) + CONFIG.riot.padSlack - PLAYER_DEF.radius); },
+    // (pass 403) How much further off foe `t`'s body stands from striker `e` than a player's would, which `e`'s blow
+    // reaches past: its wider body (bodyRadius over its radius) and what it leans out toward `e` (js/combat.js aheadInto,
+    // as separatePair keeps them apart). The striker's own lean holds the player off as well, so its blows already reach
+    // past it; a parried reel Hitbox.overlaps adds itself. Pass 398's idea for the Torchboy's fire: wider bodies and
+    // leans kept the foes' blows short of each other (pass 401: a riot's blows stopped with the leans at 1.0).
+    reach(e, t) {
+      const dx = e.x - t.x, dz = e.z - t.z, d = Math.hypot(dx, dz), reel = t.reelOut ? t.reelOut() : 0;
+      return Math.max(0, (t.bodyRadius ?? t.radius) - t.radius) + Math.max(0, aheadInto(t, dx, dz, d) - reel);
+    },
     // Each step, before the foes move: who fights whom.
     think(game, dt) {
       const p = game.player;
@@ -134,7 +143,7 @@ const riot = (() => {
         const hb = e.hitbox;
         if (!hb || !e.side || !e.alive() || e.frozen > 0) continue;
         for (const t of game.enemies) {
-          if (!rival(e, t) || t.invulnerable() || !hb.overlaps(t) || gateBetween(e, t)) continue;
+          if (!rival(e, t) || t.invulnerable() || !hb.overlaps(t, this.reach(e, t)) || gateBetween(e, t)) continue;
           hb.markHit(t);
           const c = hb.center();
           this.land(game, hb.payload, e, t, { x: (c.x + t.x) / 2, y: clamp(c.y, t.y + 0.3, t.y + t.height - 0.2), z: (c.z + t.z) / 2 });

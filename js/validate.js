@@ -2089,9 +2089,9 @@ function validateStoryLevel(L, where, need, num) {
       `${tag} cutscene "${c.id}": figures must be a list of { enemy, at: [x, y, z], yaw }.`);
     // (pass 283) `then` may leave the player where they are (no `at`) and face its `goal`, the objective js/story-goal.js lights.
     const ptN = (v, n) => Array.isArray(v) && v.length === n && v.every(num), T0 = c.then;
-    need(!('then' in c) || (T0 && (!('at' in T0) || ptN(T0.at, 2)) && (!('yaw' in T0) || num(T0.yaw)) && (!('goal' in T0) || ptN(T0.goal, 3))
+    need(!('then' in c) || (T0 && (!('at' in T0) || ptN(T0.at, 2) || ptN(T0.at, 3)) && (!('yaw' in T0) || num(T0.yaw)) && (!('goal' in T0) || ptN(T0.goal, 3))
       && ('yaw' in T0 || 'goal' in T0)),
-      `${tag} cutscene "${c.id}": then is { at: [x, z] (optional), yaw or goal: [x, y, z] }: where the player stands when it ends, and what they face.`);
+      `${tag} cutscene "${c.id}": then is { at: [x, z] or [x, z, floor y] (optional), yaw or goal: [x, y, z] }: where the player stands when it ends, and what they face.`);
     need(Array.isArray(c.shots) && c.shots.length > 0 && c.shots.every(s => num(s.time) && s.time > 0 && pt(s.from) && pt(s.to) && pt(s.look) && (!('lookTo' in s) || pt(s.lookTo)) && (!('line' in s) || typeof s.line === 'string')),
       `${tag} cutscene "${c.id}": each shot needs time > 0 and from, to and look as [x, y, z] (lookTo and line optional).`);
     // (pass 341) a shot `around` a zone's first fighter ([side, up, toward the player] m from him), his `fall` played at a

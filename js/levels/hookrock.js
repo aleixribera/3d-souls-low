@@ -214,7 +214,7 @@ const HOOKROCK = (() => {
           { time: 2.6, glideIn: 1, from: [-2, 3, -104], to: [-1, 3.4, -102], look: [0, 20, -60], lookTo: [10, 52, 30] },
         ] },
         // His entrance: up the yard stair, him in the rain at the yard's far side.
-        { id: 'hr-bertil-in', trigger: YARD_STAIR, cast: 'hr-bertil', then: { at: [0, 30], goal: [BERTIL[0], 56, BERTIL[2]] }, shots: [
+        { id: 'hr-bertil-in', trigger: YARD_STAIR, cast: 'hr-bertil', then: { at: [0, 30, 52], goal: [BERTIL[0], 56, BERTIL[2]] }, shots: [
           { time: 2.4, from: [-4, 55, 31], to: [-3, 55.6, 33], look: [BERTIL[0], 56, BERTIL[2]], lookTo: [BERTIL[0], 57, BERTIL[2]], line: 'Did one of mine get out?',
             move: { from: BERTIL, to: BERTIL, yaw: bertilZone.enemies[0].spawn.yaw } },
         ] },

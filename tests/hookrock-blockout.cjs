@@ -50,4 +50,29 @@ const hr = best(() => time('hookrock')), cv = best(() => time('corvel'));
 console.log(`level file: hookrock ${fileHr.toFixed(2)} ms, corvel ${fileCv.toFixed(2)} ms; terrain build: hookrock ${hr.toFixed(2)} ms, corvel ${cv.toFixed(2)} ms`);
 assert.ok(fileHr <= fileCv, `Hook Rock's file (${fileHr.toFixed(2)} ms) costs no more than Corvel's (${fileCv.toFixed(2)} ms) at load`);
 assert.ok(hr <= cv * 2 + 2, `Hook Rock's terrain (${hr.toFixed(1)} ms) within twice Corvel's (${cv.toFixed(1)} ms)`);
+// (pass 403) A scene a trigger starts sets the player on the floor at its `then.at`, from wherever on the trigger he
+// stood: Bertil's entrance starts at the yard stair's foot, 4 m under the yard, and once left him under its floor to
+// fall through the island (tools/island-walk.cjs). placeThen's rule: the floor at at[2], else up to a step above him.
+{
+  const { createSimulation } = require('../server/headless.cjs');
+  for (const id of ['hookrock', 'corvel']) {
+    const sim = createSimulation({ seed: 7 }), g = n => sim.inspect().Game.update.constructor('return ' + n)();
+    sim.start('level', id);
+    const world = g('world'), Lv = g(`ALL_LEVELS.find(l => l.id === '${id}')`);
+    for (const c of Lv.story.cutscenes.filter(c => c.trigger && c.then && c.then.at)) {
+      const T = c.trigger, pts = Array.isArray(T[0]) ? T : [[T[0], T[2]], [T[1], T[2]], [T[1], T[3]], [T[0], T[3]]];
+      const cx = pts.reduce((a, q) => a + q[0], 0) / pts.length, cz = pts.reduce((a, q) => a + q[1], 0) / pts.length;
+      const at = c.then.at, top = world.floorY(at[0], at[1], 999);
+      let checked = 0;
+      for (const q of [...pts, [cx, cz]]) {
+        const x = q[0] + (cx - q[0]) * 0.1, z = q[1] + (cz - q[1]) * 0.1, y = world.floorY(x, z, 999);
+        if (!Number.isFinite(y)) continue;
+        checked++;
+        const landed = world.floorY(at[0], at[1], at.length > 2 ? at[2] + 0.5 : y + 2);
+        assert.ok(Number.isFinite(landed) && Math.abs(landed - top) < 0.05, `${id} ${c.id}: from ${x.toFixed(1)}, ${z.toFixed(1)} (y ${y.toFixed(1)}) the scene sets him at y ${landed}, the floor there is ${top}`);
+      }
+      assert.ok(checked > 0, `${id} ${c.id}: its trigger stands on a floor`);
+    }
+  }
+}
 console.log('hookrock-blockout: ok');

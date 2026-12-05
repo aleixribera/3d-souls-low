@@ -141,9 +141,11 @@ const storyCutscene = (() => {
   function placeThen(def) {
     const P = Game.player, then = def.then;
     if (P && then && P.alive()) {
-      if (then.at) {   // onto a floor up to a step above (a gangway's head); none found keeps the height
+      if (then.at) {   // onto a floor up to a step above (a gangway's head), or the floor at its height [x, z, y]; none found keeps the height
         P.x = P.px = then.at[0]; P.z = P.pz = then.at[1];
-        const y = world.floorY(P.x, P.z, P.y + 2); if (Number.isFinite(y)) P.y = P.py = y;
+        // (pass 403) Hook Rock's yard scene starts at the stair's foot and sets him 4 m up in the yard: a step's search kept
+        // him under the yard's floor, and he fell through the island (tools/island-walk.cjs hookrock)
+        const y = world.floorY(P.x, P.z, then.at.length > 2 ? then.at[2] + 0.5 : P.y + 2); if (Number.isFinite(y)) P.y = P.py = y;
       }
       const yaw = then.yaw ?? (then.goal ? Math.atan2(then.goal[0] - P.x, then.goal[2] - P.z) : P.yaw);
       P.yaw = P.pyaw = yaw; P.vx = P.vz = 0;

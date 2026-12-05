@@ -14,7 +14,8 @@
   ok: hr-light-foot: walked in, 2 foe(s) there, settled, walked out
   ok: hr-landing: walked in, 2 foe(s) there, settled, walked out
   ok: hr-landing: its checkpoint is set
-  FAIL: the way to hr-bertil: the player fell at 0.9, -6.6, 40.4
-  FAIL: walked up the last stair to the boss (hr-bertil); scenes played: hr-opening, hr-bertil-in
+  ok: walked up the last stair to the boss (hr-bertil); scenes played: hr-opening, hr-bertil-in
+  ok: the boss stands in his arena (giant, 4.9 m from the player)
+  ok: the result shows once he falls
   ok: console clean
-walked 594 m, shore to boss, in 123 s of game time (fights settled by script)
+walked 609 m, shore to boss, in 166 s of game time (fights settled by script)
