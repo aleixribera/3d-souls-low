@@ -1,0 +1,13 @@
+barTheWay            floor     0  hidden    0  held hand's worst gap 0  
+gateDrop             floor     0  hidden    0  held hand's worst gap 0  
+lure                 floor     0  hidden 0.33  held hand's worst gap 0  active@0.02 hidden, active@0.12 hidden, active@0.22 hidden, active@0.32 hidden, recover@0.28 hidden, recover@0.38 hidden
+slamRake             floor     0  hidden    0  held hand's worst gap 0  
+toll                 floor     0  hidden    0  held hand's worst gap 0  
+shoulderGate         floor     0  hidden 0.09  held hand's worst gap 0  windup@0.75 hidden, windup@0.85 hidden, windup@0.95 hidden
+lanternCoals         floor     0  hidden    0  held hand's worst gap 0  
+millSails            floor     0  hidden 0.16  held hand's worst gap 0  windup@1.02 hidden, active@0.02 hidden, active@0.32 hidden, windup@0.05 hidden, windup@0.15 hidden, windup@0.25 hidden
+buttBack             floor     0  hidden    0  held hand's worst gap 0  
+lanternBursts        floor     0  hidden    0  held hand's worst gap 0  
+lanternFlail         floor     0  hidden 0.23  held hand's worst gap 0  windup@0.68 hidden, windup@0.78 hidden, windup@0.88 hidden, windup@0.98 hidden, windup@1.08 hidden, active@0.22 hidden
+lanternBreath        floor     0  hidden    0  held hand's worst gap 0  
+burningDrop          floor     0  hidden    0  held hand's worst gap 0  

@@ -78,7 +78,7 @@ const BOSS_FX = {
   // ribbon is a thin arc at the bar's far end: the default band washed his whole body orange through the Lantern Swing.
   ostrey: { element: 'steel', aura: 0xffb050, trail: { edge: 0.25, life: 0.16, smear: 0.35 }, phases: { kindled: 'fire' }, attacks: {
     gateDrop: { impact: 'shatter', windup: 'gather' }, slamRake: { impact: 'shatter' }, shoulderGate: { impact: 'shatter' },
-    lanternCoals: { element: 'fire' }, coalPunish: { element: 'fire' }, lanternFlail: { element: 'fire' },
+    lanternCoals: { element: 'fire' }, lanternFlail: { element: 'fire' },
     lanternBursts: { element: 'fire', impact: 'blaze', windup: 'gather' }, lanternBreath: { element: 'fire', windup: 'gather' },
     burningDrop: { element: 'fire', impact: 'blaze' } } },
   // Hale and Harrow (Level 8): the sea wind round Hale's axe, iron and stone under Harrow's greaves; taking up her sister's

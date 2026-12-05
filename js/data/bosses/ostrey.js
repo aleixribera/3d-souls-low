@@ -19,6 +19,8 @@
 // chest hung with padlocks; lock keys at one hip, the toll ledger at the other; a dented iron cleat-plate on the bar arm
 // only; tall sea boots. The iron mooring bar (a bollard knob and a cargo hook at its head) in his right fist; the star he
 // stole burns in a big caged lantern hanging plumb from his left (anim.hang); its fire (`burn`) shown once he burns.
+// (pass 435, S4b: his island on him) the back cape a windmill's sail on its lattice, its whip rising behind the cowl; an
+// ochre muffler streaming in the strait's wind; the anchor's shank banded in the toll boom's ochre.
 MODEL_DEFS.oldOstrey = {
   extends: 'ironKnight', faction: 'ironbound', budget: 'boss', fit: 1.0, limbSides: 8, rim: 0.45,
   stature: { legs: 1.4, arms: 1.15, shoulders: 1.15, waist: 0.8, head: 0.88, hem: 0.3, thighs: 1.15, neck: 0.1 },   // (pass 328) towering: long legs on the shared skeleton (judges 317, 320: "short squat legs")
@@ -45,6 +47,11 @@ MODEL_DEFS.oldOstrey = {
     glass: { glow: 0xffc860 },              // the horn panes, lit by the star inside
     burn: { glow: 0xff7a28, burn: true },   // the lantern opened: drawn only while he burns
     eye: { glow: 0xffa040 },
+    // (pass 435, Gust Strait) the cape is a windmill's sail on its lattice; an ochre muffler streams in the strait's wind,
+    // and the anchor's shank is painted in the toll boom's ochre bands
+    sail: { tex: 'archerCanvas', tint: 0xb8ab8a, decay: 0.4, double: true },
+    wood: { tex: 'paviseWood', tint: 0x5a3a22, decay: 0.3 },
+    ochre: { tex: 'abbeyLinen', tint: 0xd89a24, decay: 0.25, double: true },
   },
   bones: {
     loinF: { parent: 'spin', at: [0, -0.02, 0.2] }, loinB: { parent: 'spin', at: [0, -0.02, -0.2] },
@@ -54,10 +61,10 @@ MODEL_DEFS.oldOstrey = {
   body: { torso: null, pelvis: null, arms: null, legs: null, head: null, neck: null, hands: null, feet: null },
   parts: Object.entries({
     head: ['skin', 'dark', 'whisker', 'cap', 'dark.1', 'brass'], neck: ['skin'],
-    chest: ['coat', 'coat.1', 'oilskin', 'brass', 'oilskin.1', 'iron'], spin: ['coat', 'leather', 'brass', 'iron', 'leather.1', 'whisker'],
-    loinF: ['coat.1', 'coat.2'], loinB: ['coat'], capeA: ['oilskin'], capeB: ['oilskin'], capeC: ['oilskin'],
+    chest: ['coat', 'coat.1', 'oilskin', 'brass', 'oilskin.1', 'iron', 'ochre'], spin: ['coat', 'leather', 'brass', 'iron', 'leather.1', 'whisker'],
+    loinF: ['coat.1', 'coat.2'], loinB: ['coat'], capeA: ['sail', 'wood', 'ochre'], capeB: ['sail', 'wood'], capeC: ['sail', 'wood'],
     armL: ['coat'], armR: ['coat', 'plate', 'iron'], elbowL: ['coat', 'oilskin', 'brass', 'leather'], elbowR: ['coat', 'oilskin', 'brass', 'leather'],
-    lantern: ['iron', 'glass', 'burn'], weapon: ['bar', 'iron', 'iron.1', 'leather'],
+    lantern: ['iron', 'glass', 'burn'], weapon: ['bar', 'iron', 'iron.1', 'leather', 'ochre'],
     legL: ['cloth'], legR: ['cloth'], kneeL: ['leather', 'oilskin'], kneeR: ['leather', 'oilskin'],
 }).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `ostrey:${bone}__${s}`, bone, slot: s === 'iron.1' && bone === 'weapon' ? 'barHead' : s.split('.')[0], tile: 0.42,
     ...(bone === 'weapon' ? { weapon: true } : {}) }))),
@@ -244,6 +251,30 @@ MODEL_DEFS.oldOstrey = {
     { windup: flailBack, strike: { ...flailOut, crouch: 0.34, lean: 0.2, chest: [0.15, 0.45, 0], spin: [0, 0.9, 0] }, follow: { ...flailOut, crouch: 0.36, lean: 0.2, chest: [0.15, 0.5, 0], spin: [0, 1.25, 0] },
       via: { active: [{ t: 0.4, rel: true, spin: [0, 0.2, 0], armL: [0, 0, -0.2] }] } },
   ] };
+
+  // The Mill (pass 435, Gust Strait's windmills): he turns side-on and wide, the lantern flung out level to his left for
+  // balance, the anchor swung up behind his right shoulder like a sail at the top of its turn; then the sail turns in his
+  // right side's plane: down ahead into the boards, wrenched up out of them overhead, and down a last time. Every turn steps him on. Counter each sail, or step out to his lantern side, which the sails never cross.
+  const millTop = { crouch: 0.16, lean: -0.1, legL: [-0.5, 0, 0.12], legR: [0.45, 0, -0.12], spin: [0, -0.7, 0], chest: [-0.2, -0.35, 0], neck: [0, 0.45, 0], head: [0.05, 0.5, 0],
+    armR: [-2.9, 0, -0.25], elbowR: [-0.35, 0, 0], weapon: [0.55, 0, 0], armL: [-0.2, 0, 1.45], elbowL: [-0.1, 0, 0] };
+  const millDown = { crouch: 0.32, lean: 0.4, legL: [-0.7, 0, 0.1], legR: [0.5, 0, -0.1], spin: [0, -0.2, 0], chest: [0.4, -0.15, 0], neck: [0.1, 0.2, 0], head: [0.05, 0.2, 0],
+    armR: [-1.05, 0, 0.05], elbowR: [0.1, 0, 0], weapon: [1.65, 0, 0], armL: [-0.3, 0, 1.3], elbowL: [-0.15, 0, 0] };
+  const millLow = { ...millDown, crouch: 0.38, lean: 0.5, chest: [0.5, -0.1, 0], neck: [0.15, 0.15, 0], weapon: [1.72, 0, 0] };   // bowed on over the sail in the boards
+  const millRise = { crouch: 0.18, lean: 0.05, legL: [-0.6, 0, 0.1], legR: [0.5, 0, -0.1], spin: [0, -0.1, 0], chest: [0.0, -0.1, 0], neck: [0, 0.15, 0], head: [0, 0.15, 0],
+    armR: [-2.2, 0, 0.1], elbowR: [-0.1, 0, 0], weapon: [0.95, 0, 0], armL: [-0.25, 0, 1.4], elbowL: [-0.1, 0, 0] };
+  ATTACK_POSES.ostreyMill = { ease: { windup: 'inOutSine', active: 'inQuad', follow: 'outCubic', recovery: 'inOutCubic' }, lag: { weapon: 0.08, armR: 0.04 }, hits: [
+    { windup: millTop, strike: millDown, follow: millLow,
+      // his own opening (judges 435: the Gate Drop's raise read the same): first he turns side-on and levels the sail at
+      // you at shoulder height, the lantern flung out the other way, and only then swings it up to the top
+      via: { windup: [{ t: 0.4, crouch: 0.2, lean: 0.05, spin: [0, -0.85, 0], chest: [0, -0.4, 0], neck: [0, 0.5, 0], head: [0.05, 0.5, 0],
+                        armR: [-1.35, 0, -0.15], elbowR: [-0.1, 0, 0], weapon: [1.7, 0, 0], armL: [-0.2, 0, 1.45], elbowL: [-0.1, 0, 0] }], active: barDown } },
+    { windup: { ...millLow, crouch: 0.34, weapon: [1.68, 0, 0] }, strike: millRise, follow: { ...millTop, crouch: 0.2, lean: -0.05 },
+      // his hips drive the rising sail; his back straightens under it
+      via: { active: [{ t: 0.4, rel: true, crouch: 0.05, lean: -0.08, spin: [0, 0.15, 0], armR: [0.3, 0, 0] }] } },
+    { windup: { ...millTop, crouch: 0.2, lean: -0.15, chest: [-0.28, -0.35, 0] }, strike: { ...millDown, crouch: 0.36, lean: 0.5, chest: [0.5, -0.1, 0], weapon: [1.72, 0, 0] },
+      follow: { ...millDown, crouch: 0.38, lean: 0.52, chest: [0.52, -0.1, 0], weapon: [1.75, 0, 0] },
+      via: { windup: [{ t: 0.5, rel: true, crouch: 0.04, lean: 0.05 }], active: barDown, follow: sinkOn } },
+  ] };
 }
 
 // ---- the boss -----------------------------------------------------------------------------------------------------------
@@ -263,10 +294,10 @@ MODEL_DEFS.oldOstrey = {
     phases: {
       // The porter: the bar and the closed lantern.
       porter: { hp: 3500,
-        attacks: ['lure', 'barTheWay', 'gateDrop', 'slamRake', 'toll', 'shoulderGate', 'lanternCoals', 'coalPunish', 'buttBack'] },
+        attacks: ['lure', 'barTheWay', 'gateDrop', 'slamRake', 'toll', 'shoulderGate', 'lanternCoals', 'millSails', 'buttBack'] },
       // Hurt past bearing (at 55 %), he opens the lantern: it burns, and so does he. Sooner, closer, and fire.
       kindled: { at: 0.55, name: 'Old Ostrey, the Lantern Opened', opener: 'lanternBursts', ignite: true, cooldown: [1.27, 2.55], approach: 0.75, kite: 0.05, speed: 2.8, trackRate: 2.0,
-        attacks: ['lure', 'barTheWay', 'gateDrop', 'slamRake', 'toll', 'shoulderGate', 'lanternCoals', 'coalPunish', 'buttBack',
+        attacks: ['lure', 'barTheWay', 'gateDrop', 'slamRake', 'toll', 'shoulderGate', 'lanternCoals', 'millSails', 'buttBack',
                   'lanternBursts', 'lanternFlail', 'lanternBreath', 'burningDrop'] },
     },
     attacks: [
@@ -312,11 +343,14 @@ MODEL_DEFS.oldOstrey = {
         hits: [{ startup: 0.9, active: 0.06, follow: 0.2, tell: 'lantern' }], recovery: 0.94,
         followUps: [{ attack: 'shoulderGate', if: 'any', chance: 0.18 }],
         damage: 16, poise: 20, knock: 3, lunge: 0, range: 18, box: { w: 0.4, h: 0.4, d: 0.4, fwd: 0.5, y: 1.4 } },
-      // Drinking at range: one coal, sooner.
-      { id: 'coalPunish', signal: 'red', name: 'Lantern Coal', anim: 'overhead', pose: 'ostreyCoals', when: 'healing', tracking: { rate: 3.4, commit: 0.85 }, minRange: 4, chance: 3,
-        projectile: COAL,
-        hits: [{ startup: 0.6, active: 0.06, follow: 0.15, tell: 'lantern' }], recovery: 0.68,
-        damage: 18, poise: 20, knock: 3, lunge: 0, range: 18, box: { w: 0.4, h: 0.4, d: 0.4, fwd: 0.5, y: 1.4 } },
+      // The Mill (pass 435, Gust Strait): the anchor turned like a windmill's sail in his right side's plane, three blows on
+      // three steps: down ahead, wrenched up out of the boards (sooner), and down again with a gust off it. Counter each sail
+      // as it comes; the sails never cross his lantern side, so a step out to it lets the whole mill pass.
+      { id: 'millSails', signal: 'blue', name: 'The Mill', anim: 'chop', pose: 'ostreyMill', tracking: { rate: 2.2, commit: 0.5 }, chance: 0.35, markers: glint(0, 1, 2),
+        hits: [{ startup: 1.1, active: 0.14, follow: 0.3, impact: { ring: 1.8, crack: 0.8, dust: 10, shake: 0.08 } },
+               { startup: 0.5, active: 0.16, follow: 0.2, box: { w: 1.8, h: 3.4, d: 4.0, fwd: 2.2, y: 1.6 } },
+               { startup: 0.55, active: 0.14, follow: 0.5, damage: 40, knock: 11, impact: { ring: 3.2, crack: 1.4, dust: 20, shake: 0.14 } }], recovery: 1.8,
+        damage: 30, heavy: true, poise: 60, knock: 7, lunge: 1.1, range: 4.0, box: { w: 1.8, h: 3.0, d: 4.2, fwd: 2.4, y: 1.2 } },
       // Behind him: he looks over his shoulder and drives the butt of the bar back.
       { id: 'buttBack', signal: 'blue', name: 'Butt of the Bar', anim: 'thrust', pose: 'ostreyButtBack', when: 'behind', tracking: { rate: 1, commit: 0.3 }, chance: 4,
         hits: [{ startup: 0.65, active: 0.12, follow: 0.3 }], recovery: 1.36,
