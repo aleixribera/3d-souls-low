@@ -8,7 +8,7 @@ const realm = sim => name => sim.inspect().Game.update.constructor('return ' + n
 const near = (a, b, what) => assert.ok(Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(b)), `${what}: ${a} is not ${b}`);
 
 const sim = createSimulation({ seed: 7 }), g = realm(sim);
-sim.start('arena', 'ostrey');
+sim.start('arena', 'agathe');
 const Player = g('Player'), PLAYER_DEF = g('PLAYER_DEF'), BY = g('ABILITY_BY_ID'), powers = g('abilityPowers'), CONFIG = g('CONFIG');
 const e = sim.inspect().Game.enemies[0], fired = [], V = BY['mirror-shard'].levels[0];
 g('events').on('abilityPower', ev => { if (ev.then === 'reflect') fired.push(ev); });
@@ -38,7 +38,7 @@ assert.ok(g('ABILITY_CLAIMS').includes('parryShot'), 'claimed by the browser tha
 {
   fresh();
   const Game = sim.inspect().Game, S = PLAYER_DEF.stats, coal = e.baseDef.attacks.find(a => a.projectile && !a.projectile.spread);
-  assert.ok(coal, 'Ostrey throws a single coal');
+  assert.ok(coal, 'Agathe throws a single stone (the coal of Ostrey went with the flasks, pass 435)');
   sim.registerPlayer('a', 'Ash'); sim.giveAbilities('a', ['mirror-shard']);
   const pose = (yaw, state = 'idle') => sim.setPlayers([{ id: 'a', x: e.x, y: e.y, z: e.z + 8, yaw, hp: S.maxHp, state, poseAge: 0 }]);
   pose(Math.PI);   // facing the boss (it stands toward -z of them)
