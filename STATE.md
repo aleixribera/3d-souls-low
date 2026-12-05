@@ -3,6 +3,7 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
+- 456 (night notes 0-4, 7): parked on `wip/pass-456` (CONTINUE-pass-456.md); spin cause found, fix not on main.
 - 459 (places 2: Frostgate, Wreck Throne): parked on `wip/pass-459`.
 - 457 (notes 5-6): parked on wip/pass-457 (CONTINUE-pass-457.md).
 - 453 (Batman parity): parked on `wip/pass-453`.
@@ -10,8 +11,6 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 447 (S5 Starspire): parked on `wip/pass-447`.
 - 458 (Freeflow 8-9): stun, heals; met.
 - 452 (S4b figure kit, 1 of 2): parked on `wip/pass-452` (its CONTINUE.md); check: Oswin's figure judge; 0/3 so far.
-- 449 (Broken): blockout costs timed in turns (`tests/level-cost.cjs`), S walk on clear ground; met.
-- 428+438 (Freeflow combo): met.
 - 443 (Music): Wreck Throne met; 6 to go.
 - 444 (S5 Bellbrawl): playable (ring ropes); not a reskin. Open: rings too big for fights, music.
 - 446 (S5 Brassdeep): playable (air line); not a reskin. Open: overlap, music.
