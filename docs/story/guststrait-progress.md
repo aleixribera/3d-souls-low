@@ -69,8 +69,71 @@ are picked by testing and written below with `Call:` lines.
 
 ## Fight spots
 
-(filled by the block-out)
+The road west to east (`js/levels/guststrait.js` PLACES, foes in `js/levels/guststrait-foes.js`); plan:
+`docs/islands/guststrait/blockout/guststrait-plan.jpg`. Every place's open side is a low kerb (`railLets: 'foes'`):
+it holds the player, a loose foe goes over it. The walkways between are railed and guarded for everyone.
+
+| Spot | Place | Who | Lantern |
+|---|---|---|---|
+| quay | stone quay, the shore | 3 clerks at the toll booth | |
+| tollgate | plank deck | a Stiltman over the gate, 3 clerks | |
+| mill-1 | mill deck | a Kite Runner, 3 clerks | |
+| lock-1 | first lock wall, chambers both sides | a Stiltman, 4 clerks | |
+| weigh | weigh-house deck | 2 Stiltmen, 3 clerks | |
+| vane | customs square (stone) | the Weathervane alone | after him |
+| mill-2 | mill row deck | 2 Kite Runners, 3 clerks | |
+| lock-2 | second lock wall | a Stiltman, a Kite Runner, 3 clerks | |
+| tollhouse | toll house deck | a Stiltman, a Runner, 5 clerks | |
+| gatewalk | the last boards | 2 Stiltmen, a Runner, 2 clerks | right before Ostrey |
+| ostrey | the great lock gate, water both sides | Old Ostrey | |
+
+Call: 44 foes in 10 fights, more at once in the east half than the west, a crowd of clerks round one or two specials.
+Gust Strait is tier 3 with Frostgate (STORY.md); it has more than every tier 2 island (Hushfall 25) and fewer than
+Frostgate (56), which is its tier mate, not the island before it in difficulty. Override: a fresh-play where a fight
+drags on, or one that ends before the wind has blown once.
+
+Call: the wind (`wind` on the level) a calm of a handful of seconds between gusts, a gust long enough for a stun to
+land in it and the foe to fly; the player takes a share of the push (CONFIG.wind.player), so walking into a gust is a
+crawl and never a stop (validate refuses a push that would stop a walk). Override: a reader who never uses the wind
+on a foe (gusts too rare or weak), or one who loses fights to it.
+
+Call: tries 4-7, tier 3 as Frostgate. Override: `CLIMB=1 node tools/story-curve.cjs 8 --level=guststrait`.
+
+## Door
+
+Frostgate's end door (`fg-door`, pass 431's island, same tier) sails here; Gust Strait's own end door (`gs-door`)
+sails on to the Wreck Throne (tier 4), as pass 436 asked of the tier-3 islands that land after it.
+
+## Next
+
+1. Make the wind readable in a fight (the readers' FAIL): e.g. a calm that still shows the last wind faintly, the
+   gust's direction told on the boards, mills in view of every fight place, the player visibly leaning and sliding.
+   Then a fresh reader again with every earlier island's frames.
+2. The stone places their own look (lock gates and chambers, bollards, toll booths), off Hushfall's grey courts.
+3. The foes told apart at fight distance (the Stiltman's stilts, the Runner's sail), and a fresh-play where the
+   bot uses the wind; then fight tuning and `CLIMB=1 node tools/story-curve.cjs 8 --level=guststrait`.
 
 ## Log
 
 - **Pass 432, the plan** (this file).
+- **Pass 432, the build.** The wind (`js/wind.js`, `js/wind-view.js`; online through lobby-sim's events), kerbs that
+  let foes over (`railLets`), the block-out (11 places, 24 windmills on stilts), the four foes as Blender figures
+  (`tools/blender/gs_*.py` on `gs_kit.py`, `js/baked/guststrait-foes.js`), Frostgate's door, the tests
+  (`tests/guststrait-blockout.cjs`, `-wind.cjs`, `-foe-figures.cjs`). Fine fight tuning left for later.
+  Proven: `tools/island-walk.cjs guststrait` shore to Ostrey (`docs/islands/guststrait/blockout/`); `tools/island-door.cjs
+  --from=frostgate --door=fg-door` (`docs/islands/guststrait/door/`); `tools/fresh-play.cjs --level=guststrait` to his
+  fall, every fight won by the bot but Ostrey (3 deaths, then settled past 150 s: the bot does not beat him yet;
+  `docs/islands/guststrait/fresh/`); a gust told, blowing, a clerk knocked over the kerb into the water
+  (`docs/islands/guststrait/wind/wind-sheet.jpg`).
+  Fixed on the way: the wind and a step together could cross a brink (each was checked alone); a walkway's open end
+  ran past a place's kerb at a slanting join (now railed there); the review's four (the kerb let any foe and the boss
+  over: now only a loose foe; a restart kept the old gust; a joiner mid-gust missed it: the state is sent each second;
+  foes drifted while the world slowed at a death); the gate walk's lantern stood on the walked line and hid the player.
+- **Pass 432, the readers.** Two fresh readers given every earlier island's frames: not a reskin (sunlit planks, mills,
+  open water: no earlier island is that), but the idea does not show in real fights yet. Their points, for the next pass:
+  - the wind cannot be read in a fight frame: streaks show only through a gust (a third of the time), no mill is in
+    view in most fights, and the push on the player is not seen;
+  - the stone places (quay, locks, customs square) read as Hushfall's flat grey courts: they want their own look
+    (lock gates, bollards, chamber water below);
+  - the clerks read as generic guards and the Stiltman and Kite Runner are not told apart at fight distance (their
+    stilts and sail want to be bigger, or their colours apart).

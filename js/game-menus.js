@@ -152,6 +152,9 @@ Object.assign(Game, {
         ...(typeof storyRun !== 'undefined' && DEV && ALL_LEVELS.some(l => l.id === 'emberisle') ? [{ name: 'Ember Isle',
           desc: "The Kindling Tree's volcano: round and up the cone to the caldera. Stand still in a fight and the ground burns.",
           go: () => storyRun.draft('emberisle') }] : []),
+        ...(typeof storyRun !== 'undefined' && DEV && ALL_LEVELS.some(l => l.id === 'guststrait') ? [{ name: 'Gust Strait',
+          desc: "Old Ostrey's toll town: quays, mills and locks across the strait to his great lock gate. The wind decides.",
+          go: () => storyRun.draft('guststrait') }] : []),
         { name: 'Back', desc: '', cue: 'menuBack', go: () => this.showMenu('practice') }] },
       // Pause (the mockups' "Pause"): its rows on the left, what the run or the fight stands at on the right
       // (pauseFacts). Online the world goes on, so the screen is named for the run instead of "Paused".

@@ -93,6 +93,7 @@ const Game = {
     if (this.kind === 'bossBattle') bossBattle.reset();
     bells.reset();   // (review, pass 391) a level started again: its bells hang quiet, bound to its new zones
     if (typeof groundHeat !== 'undefined') groundHeat.reset();   // (pass 437) the ground cool again
+    wind.reset(this.kind === 'level' ? this.level : null);   // (review, pass 432) and its wind from its first calm
     // Keep the old materials alive only until the replacement rigs are prepared: disposing them first evicts
     // their shared WebGL programs and makes retries compile the same shaders again. Nothing survives this load.
     const retired = this.clearActors(true);
@@ -287,6 +288,7 @@ const Game = {
         return;
       }
       const slow = clamp(1 - this.deathTimer / CONFIG.death.slowTime, 0, 1);
+      if (this.kind === 'level' && this.level.wind) wind.calm(this.enemies);   // (review, pass 432) no gust carries them while the world slows
       if (slow > 0) for (const e of this.enemies) if (!this.sleeps(e)) e.update(dt * slow, abilityPowers.decoy(e) || (typeof riot !== 'undefined' && riot.prey(e)) || p);
       if (slow > 0) projectiles.update(this, dt * slow);
       p.update(dt, { x: 0, z: 0, has: false }, [], null);
@@ -333,6 +335,7 @@ const Game = {
     if (this.kind === 'level' && this.level.bells) bells.step(this.level, this.enemies, this.allies(), dt, this.zones);   // (pass 391) a level's `bells`; its toll is a noise, heard below
     if (this.kind === 'level' && this.level.noise) noise.step(this.level, this.enemies, this.allies(), dt);   // (pass 388) a level's `noise` (js/game-level.js)
     if (this.kind === 'level' && this.level.heat) groundHeat.step(this.level, this.enemies, this.allies(), dt);   // (pass 437) a level's `heat`: the ground answers stillness (js/ground-heat.js)
+    if (this.kind === 'level' && this.level.wind) wind.step(this.level, this.enemies, this.allies(), dt);   // (pass 432) a level's gusts (js/wind.js), taking effect from the next step's movement
     if (alerting) this.spreadAlert(unaware);
     for (const e of this.enemies) if (!e.alive() && !e.rewarded) { e.rewarded = true; events.emit('enemyDeath', { enemy: e }); }
     if (this.kind === 'level') { this.updateLevel(dt); finale.update(this, dt); }

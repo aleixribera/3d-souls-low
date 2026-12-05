@@ -746,6 +746,11 @@ const CONFIG = {
       // (pass 402) a bell cut off the Carillon's back (js/bell-view.js): m/s out from him and up, rad/s of tumble, the bounce
       // kept, its size against the hung bell, how far under the sea it is dropped, and how many fall at once
       loose: { speed: 6.5, lift: 4, spin: 5, bounce: 0.45, size: 0.9, sink: -6, pool: 5 } } },
+  // (pass 432) A level's wind (js/wind.js; the level's `wind` sets when and how hard): each gust told `tell` s first (a
+  // heavy blow's tell or longer: the windmills swing round, streaks run), rising over `rise` s and falling over its last
+  // `fall`; the player takes `player` of the level's push (a foe its def's `wind.catch`). `view`: js/wind-view.js.
+  wind: { tell: 1.6, rise: 0.5, fall: 0.8, player: 0.7, sync: 1,
+    view: { streaks: 110, box: 30, length: [1.8, 3.8], width: 0.12, speed: 18, color: 0xffffff, opacity: 0.7, sails: 5.5, idle: 0.35, turn: 2.2 } },
   // (pass 387) A zone's `riot` (js/riot.js), each field a default its zone may set: it starts when the player comes
   // within `start` m on its floor (inside the foes' notice, so it is under way when they could see him), and its sides
   // fight each other until the player stays within `near` m of one for `notice` s (walks in) or strikes one. Till then a

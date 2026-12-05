@@ -773,6 +773,7 @@ const GAME_FILES = [
   'data/wreckthrone-kinds.js',   // (pass 436) the Wreck Throne's own foes: the Deckhand, the Topman, the Elder and the Ship's Surgeon
   'data/emberisle-kinds.js',   // (pass 437) Ember Isle's own foes: the Fire-walker, the Ember Sprite, the Coal Bearer and the Firekeeper
   'data/emberisle-models.js',   // (pass 437) their figures and blows
+  'data/guststrait-kinds.js',   // (pass 432) Gust Strait's own foes: the Toll Clerk, the Stiltman, the Kite Runner and the Weathervane
   'data/bosses/bell-warden.js',
   'data/bosses/giant-skeleton.js',
   'data/bosses/aldric.js',
@@ -813,6 +814,8 @@ const GAME_FILES = [
   'levels/stormhold.js',   // Stormhold, Mother Agathe's island (PLAN S5)
   'levels/emberisle-foes.js',   // (pass 437) who fights at each of Ember Isle's spots
   'levels/emberisle.js',   // Ember Isle, the Kindling Tree's volcano (PLAN S5)
+  'levels/guststrait-foes.js',   // (pass 432) who fights at each of Gust Strait's spots
+  'levels/guststrait.js',   // Gust Strait, Old Ostrey's toll town (PLAN S5): the wind's island
   'data/levels.js',
   'levels/kit-shifts.js',   // the arena kit's greybox rooms add themselves to the test levels
   'levels/kit-rooms.js',
@@ -836,7 +839,7 @@ const GAME_FILES = [
   'baked/wanderer.js',
   'baked/hollow.js',
   'baked/knight.js',
-  'baked/rogue.js', 'baked/executioner.js', 'baked/corvel-crew.js', 'baked/corvel-foes.js', 'baked/captain.js', 'baked/hunger.js', 'baked/hookrock-foes.js', 'baked/hushfall-foes.js', 'baked/hushfall-places.js', 'baked/wreckthrone-foes.js', 'baked/frostgate-foes.js', 'baked/confettikey-foes.js', 'baked/emberisle-foes.js', 'baked/stormhold-foes.js', 'baked/stormhold-places.js', 'baked/mosshorn-foes.js', 'baked/corvel-kinds.js', 'baked/young-pirate.js', 'baked/bellwarden.js', 'baked/giant.js', 'baked/aldric.js', 'baked/ostrey.js', 'baked/castellans.js', 'baked/ringer.js', 'baked/hollis.js', 'baked/oswin.js', 'baked/agathe.js', 'baked/kindling-tree.js', 'baked/kings-blade.js', 'baked/vesper.js',
+  'baked/rogue.js', 'baked/executioner.js', 'baked/corvel-crew.js', 'baked/corvel-foes.js', 'baked/captain.js', 'baked/hunger.js', 'baked/hookrock-foes.js', 'baked/hushfall-foes.js', 'baked/hushfall-places.js', 'baked/wreckthrone-foes.js', 'baked/frostgate-foes.js', 'baked/confettikey-foes.js', 'baked/emberisle-foes.js', 'baked/stormhold-foes.js', 'baked/stormhold-places.js', 'baked/mosshorn-foes.js', 'baked/corvel-kinds.js', 'baked/guststrait-foes.js', 'baked/young-pirate.js', 'baked/bellwarden.js', 'baked/giant.js', 'baked/aldric.js', 'baked/ostrey.js', 'baked/castellans.js', 'baked/ringer.js', 'baked/hollis.js', 'baked/oswin.js', 'baked/agathe.js', 'baked/kindling-tree.js', 'baked/kings-blade.js', 'baked/vesper.js',
   'baked/straw-dummy.js',   // the Gull Rock yard's straw dummies (js/levels/gull-rock.js)
   'baked/hound.js',   // the Grave Hound summon's own model (js/summon-beasts.js)
   'baked/guardian.js',   // the Stone Guardian summon's own model (js/summon-figures.js)
@@ -881,6 +884,7 @@ const GAME_FILES = [
   'parade.js',   // (pass 440) a zone's procession marches on to its arch; who passes stands in a later fight's band (Confetti Key)
   'drill.js',   // (pass 431) a zone's ranks march and strike on their caller's count (Frostgate)
   'storm-mark.js',   // (pass 441) a fight under the storm: one body wears its mark, a landed blow hands it on (Stormhold)
+  'wind.js',   // (pass 432) a level's gusts: every body pushed downwind, loose foes thrown (Gust Strait)
   'combat.js',
   'finisher.js',
   'abilities.js',   // Boss Rush's abilities: kits, perks and the legendaries' powers (engine; the server runs it too)
@@ -933,6 +937,7 @@ const GAME_FILES = [
   'ring-waves.js', 'mend-view.js', 'storm-mark-view.js',   // (pass 436) mend-view: a fallen foe's mending clock
   'parade-view.js',   // (pass 440) a parader through its arch: confetti and a word that he got away (Confetti Key)
   'bell-view.js',
+  'wind-view.js',   // (pass 432) a level's gusts drawn: windmills turning into the wind, streaks, pennants
   'lantern-view.js',   // (pass 409) the lanterns, the checkpoints (js/world.js levelLanterns)
   'area-marks.js',
   'tether.js',

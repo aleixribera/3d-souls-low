@@ -73,7 +73,7 @@ function lineBlocked(a, b, what) {
 function collideSolids(b) {
   const r = b.solidRadius ?? b.radius, lo = b.y + (b.grounded ? CONFIG.height.stepUp : 0.05), hi = b.y + b.height;
   for (let pass = 0; pass < 2; pass++) {
-    for (const s of world.solids) if ((s.bodyTop ?? s.y1) > lo && s.y0 < hi) pushOutOfBox(b, s, r);   // (pass 386) a guarded rail: its bodyTop
+    for (const s of world.solids) if (!(s.lets && b.overKerb) && (s.bodyTop ?? s.y1) > lo && s.y0 < hi) pushOutOfBox(b, s, r);   // (pass 386) a guarded rail: its bodyTop; (pass 432) one that `lets` foes over holds only the player
     for (const g of world.gates) if (!g.open && g.box.y1 > lo && g.box.y0 < hi) pushOutOfBox(b, g.box, r);
   }
 }
@@ -156,6 +156,13 @@ function integrateBody(b, dt, knockFriction, edgeSense = false) {
   const H = CONFIG.height;
   let mx = b.vx * dt, mz = b.vz * dt;
   if (edgeSense && b.grounded && (mx || mz)) [mx, mz] = edgeStop(b, mx, mz);
+  // (pass 432) a level's wind (js/wind.js): pushes as a walk does, stopped at the brink, never over an edge
+  // (checked from where his own step ends, so the two together never cross the brink either)
+  if (b.wx || b.wz) {
+    let wx = b.wx * dt, wz = b.wz * dt;
+    if (b.grounded) { b.x += mx; b.z += mz; [wx, wz] = edgeStop(b, wx, wz); b.x -= mx; b.z -= mz; }
+    mx += wx; mz += wz;
+  }
   b.x += mx + b.kx * dt; b.z += mz + b.kz * dt;
   const f = Math.exp(-knockFriction * dt); b.kx *= f; b.kz *= f;
   clampToWorld(b);

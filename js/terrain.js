@@ -27,7 +27,9 @@ const edgeSolidKind = k => k === 'rock' ? 'wall' : k;
 // wall no jump or knock clears; the camera and sight still look over the rail as drawn (it stays `low`).
 // (pass 427) `rockGuard` (m) does the same for a region's low 'rock' sides (a rim of boulders at a drop, rockHeight just
 // over a step): bodies meet them that much higher, and the camera and sight look over them as drawn (`low`).
-const railGuardOf = (R, p) => p.kind === 'rail' && R.src.railGuard ? { bodyTop: p.y1 + R.src.railGuard }
+// (pass 432) `railLets: 'foes'`: the rail and its guard hold every body but a loose foe (knocked, staggered, reeling;
+// never a boss: `overKerb`, set by js/wind.js), who goes over the kerb into the water (Gust Strait's wind)
+const railGuardOf = (R, p) => p.kind === 'rail' && R.src.railGuard ? { bodyTop: p.y1 + R.src.railGuard, ...(R.src.railLets === 'foes' ? { lets: true } : {}) }
   : p.kind === 'rock' && R.src.rockGuard ? { bodyTop: p.y1 + R.src.rockGuard, low: true } : null;
 const rockTop = (R, hAx, side) => { const h = R.src.rockHeight, v = typeof h === 'number' ? h : h && h[side]; return hAx + Math.min(R.height, v ?? R.height); };
 const EDGES = {   // fixed coordinate (rect index), outward sign, the axis the edge runs along (rect indices lo/hi)

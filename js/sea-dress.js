@@ -62,6 +62,11 @@ const seaDress = (() => {
   }
   const box = (x, y, z, w, h, d, ry = 0) => { const g = new THREE.BoxGeometry(w, h, d); if (ry) g.rotateY(ry); g.translate(x, y, z); return g; };
   const cyl = (x, y, z, r, h, seg = 8, r2 = r) => { const g = new THREE.CylinderGeometry(r2, r, h, seg); g.translate(x, y, z); return g; };
+  // (pass 432) a low timber kerb along a rail that lets foes over: two squared logs laid one on the other along the
+  // edge, no posts (a kerb, not a railing: what goes over it is meant to), dark against the boards
+  const kerb = (wood, C, ax, az, bx, bz, y) => {
+    wood.push({ geo: rod([ax, y + 0.1, az], [bx, y + 0.1, bz], 0.12, 4), tint: C.post }, { geo: rod([ax, y + 0.3, az], [bx, y + 0.3, bz], 0.11, 4), tint: C.post });
+  };
   const rod = (a, b, r, seg = 6) => {   // a cylinder from point a to point b
     const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), len = A.distanceTo(B);
     const g = new THREE.CylinderGeometry(r, r, len, seg);
@@ -359,6 +364,7 @@ void main() {
       for (const r of rails.filter(q => q.region.src === R)) {
         const along = r.edge === 'n' || r.edge === 's', at = seg[r.edge];
         const [[ax, az], [bx, bz]] = along ? [[r.x0, at], [r.x1, at]] : [[at, r.z0], [at, r.z1]], n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 2.6));
+        if (R.railLets) { kerb(wood, C, ax, az, bx, bz, y); continue; }   // (pass 432) a kerb (turnedDeck)
         for (let i = 0; i <= n; i++) {
           const x = ax + (bx - ax) * i / n, z = az + (bz - az) * i / n;
           wood.push({ geo: cyl(x, y + 0.55, z, 0.09, 1.1, 6), tint: C.post });
@@ -382,6 +388,9 @@ void main() {
     const C = H.colors, wood = [], rope = [], y = R.y || 0;
     for (const q of terrainFor(L).solids.filter(q => q.kind === 'rail' && q.region.src === R && q.line)) {
       const [ax, az] = local(q.line.x0, q.line.z0), [bx, bz] = local(q.line.x1, q.line.z1), n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 2.6));
+      // (pass 432) a rail that lets foes over (`railLets`, js/terrain.js) is a low timber kerb, not a rope rail: what goes
+      // over it into the water is seen going over
+      if (R.railLets) { kerb(wood, C, ax, az, bx, bz, y); continue; }
       for (let i = 0; i <= n; i++) {
         const x = ax + (bx - ax) * i / n, z = az + (bz - az) * i / n;
         wood.push({ geo: cyl(x, y + 0.55, z, 0.09, 1.1, 6), tint: C.post });

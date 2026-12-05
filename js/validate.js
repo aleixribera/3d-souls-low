@@ -917,6 +917,14 @@ function validateData({ visual = true } = {}) {
     if (d.spacing !== undefined) need(d.spacing === false || (d.spacing && typeof d.spacing === 'object' && Object.keys(d.spacing).every(k => k === 'gap') && num(d.spacing.gap) && d.spacing.gap >= 0 && d.spacing.gap <= 4),
       `Enemy "${d.id}": spacing is false (no spacing in a group) or { gap } (m between its body and another foe's, 0 to 4).`);   // pass 347, Enemy.spacingSteer
     if (d.holdGround !== undefined) need(d.holdGround === false, `Enemy "${d.id}": holdGround is false (it backs off from a player in its reach, pass 364) or left out.`);
+    if (d.wind !== undefined) {   // (pass 432) how a level's gusts take it (js/wind.js)
+      const W = d.wind;
+      need(W && typeof W === 'object' && Object.keys(W).every(k => ['catch', 'topple', 'ride'].includes(k)) && (W.catch === undefined || (num(W.catch) && W.catch >= 0 && W.catch <= 4))
+        && (W.topple === undefined || (num(W.topple) && W.topple >= 0 && W.topple <= 1)) && (W.ride === undefined || (num(W.ride) && W.ride >= 0 && W.ride <= 2)) && !isBossDef(d),
+        `Enemy "${d.id}": wind takes catch (0 to 4: 0 anchored), topple (0 to 1) and ride (0 to 2); never a boss (no gust moves one).`);
+    }
+    for (const a of d.attacks || []) if (a && 'wind' in a) need(a.wind === 'call' && !isBossDef(d) && a.hits && a.hits[0] && a.hits[0].startup >= CONFIG.wind.rise,
+      `Enemy "${d.id}" attack "${a && a.id}": wind is 'call' (its wind-up turns the gust on whoever it faces; the wind-up is the gust's tell), on a foe, not a boss.`);
     if (d.beat !== undefined) {   // (pass 395) a foe that keeps time (Enemy.keepBeat; js/game-level.js bells hears each tock)
       const B = d.beat;
       need(B && typeof B === 'object' && Object.keys(B).every(k => ['every', 'quicken', 'blows', 'reach', 'ring', 'guard'].includes(k))
@@ -1295,6 +1303,15 @@ function validateData({ visual = true } = {}) {
         && !!B && ['player', 'foe', 'boss'].every(k => share(B[k])) && Object.keys(B).length === 3
         && !!P && num(P.radius) && P.radius > 0 && P.radius <= 12 && share(P.share) && Object.keys(P).length === 2,
         `${where}: storm is { first, again, count (2 s or more), pass (under count), guard (s, 0 or more), bolt: { player, foe, boss } (shares of a bar, 0-1), splash: { radius (m, up to 12), share (0-1) } }.`);
+    }
+    if ('wind' in L) {   // (pass 432) a level's gusts (js/wind.js)
+      const W = L.wind, pair = v => Array.isArray(v) && v.length === 2 && v.every(num) && v[0] > 0 && v[0] <= v[1] && v[1] <= 60;
+      need(W && typeof W === 'object' && Object.keys(W).every(k => ['calm', 'gust', 'push', 'fling', 'first', 'dirs', 'seed', 'mills'].includes(k)) && pair(W.calm) && pair(W.gust)
+        && num(W.push) && W.push >= 0 && W.push < CONFIG.player.walkSpeed / CONFIG.wind.player && num(W.fling) && W.fling >= 0 && W.fling <= 60
+        && (W.first === undefined || (num(W.first) && W.first >= 0)) && (W.dirs === undefined || (Array.isArray(W.dirs) && W.dirs.length > 0 && W.dirs.every(num)))
+        && (W.seed === undefined || Number.isInteger(W.seed)) && (W.mills === undefined || (Array.isArray(W.mills) && W.mills.every(m => Array.isArray(m) && m.length >= 3 && m.length <= 4 && m.every(num)))),
+        `${where}: wind takes calm and gust ([min, max] s, 0 to 60), push (m/s: the player's share of it under his walk, so he can always walk into it), fling (m/s², 0 to 60), first (s), dirs ([rad]), seed (whole) and mills ([[x, z, tall, yaw?]], js/wind-view.js).`);
+      need(W.gust && W.gust[0] > CONFIG.wind.rise + CONFIG.wind.fall - 1e-9 || !Array.isArray(W.gust), `${where}: a gust blows longer than it takes to rise and fall (CONFIG.wind).`);
     }
     if ('noise' in L) {   // (pass 388) what a level's players are heard doing (js/game-level.js noise)
       const N = L.noise, keys = ['run', 'roll', 'blow', 'shout', 'hunt', 'creep', 'toll'];
@@ -1692,6 +1709,7 @@ function validateRooms(L, where, need, num, visual = true) {
     if ('railGuard' in R) check(num(R.railGuard) && R.railGuard >= 1 && R.railGuard <= 10, `${tag}: railGuard (m an unseen wall stands over its rails for bodies) must be a number from 1 to 10.`);
     if ('rockGuard' in R) check(num(R.rockGuard) && R.rockGuard >= 1 && R.rockGuard <= 10 && 'rockHeight' in R, `${tag}: rockGuard (m an unseen wall stands over its low rock sides for bodies) must be a number from 1 to 10, on a room with a rockHeight.`);
     if ('ground' in R) check(typeof R.ground === 'string' && (!visual || R.ground in CONFIG.VISUALS.surfaces.kinds), `${tag}: ground must name a surface kind of CONFIG.VISUALS.surfaces.kinds.`);
+    if ('railLets' in R) check(R.railLets === 'foes' && 'railGuard' in R, `${tag}: railLets is 'foes' (pass 432: its rail and guard hold only the player; a foe knocked at it goes over into the water), with a railGuard.`);
     rockOk(R, tag, true);
     if ('pits' in R) check(Array.isArray(R.pits) && rectOk(R.rect) && R.pits.every(p => rectOk(p) && within(p, R.rect)), `${tag}: pits must be rects inside the room.`);
     if ('grass' in R) check(typeof R.grass === 'boolean' && (!R.grass || R.open === true), `${tag}: grass must be true or false, and grows only in an open room.`);
@@ -2138,7 +2156,8 @@ function validateHarbour(L, where, need, num, visual) {
   const S = H.sea;
   need(['shallow', 'mid', 'deep', 'foam', 'mark'].every(k => hex(S[k])) && num(S.marks) && Array.isArray(S.centre) && S.centre.length === 2 && S.centre.every(num) && num(S.size) && S.size > 0,
     `${tag} sea: shallow, mid, deep, foam and mark colours, marks, centre [x, z] and size.`);
-  need((H.land || []).length + (H.decks || []).length <= 12 && (H.ships || []).filter(Sh => !Sh.wreck).length <= 4, `${tag}: at most 12 land and decks and 4 ships that are no wreck (the sea's shader sees that many shores; a wreck past them lies with no foam, pass 436).`);
+  // (pass 432) the shore is a baked texture since pass 241 (js/sea-dress.js shoreField), not 12 boxes in the shader: the cap only keeps its bake quick
+  need((H.land || []).length + (H.decks || []).length <= 80 && (H.ships || []).filter(Sh => !Sh.wreck).length <= 4, `${tag}: at most 80 land and decks (the shore field's bake at load) and 4 ships that are no wreck (the sea's shader sees that many shores; a wreck past them lies with no foam, pass 436).`);
   const NEED = ['wall', 'weed', 'coping', 'rock', 'rock2', 'rock3', 'grass', 'plank', 'plank2', 'plank3', 'dark', 'beam', 'pile', 'bollard', 'post', 'rope',
     'port', 'boat', 'boatSeat', 'wheel', 'island', 'islandTop', 'charred', 'charredWale', 'charredDeck', 'charredSail', 'fireGlow'];
   need(H.colors && typeof H.colors === 'object' && NEED.every(k => hex(H.colors[k])), `${tag}: colors needs a colour for each of ${NEED.join(', ')}.`);

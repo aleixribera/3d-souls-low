@@ -1,0 +1,9 @@
+  ok: guststrait is a Story level in the page
+  ok: quay: walked in, 3 foe(s) there, settled, walked out
+  ok: tollgate: walked in, 4 foe(s) there, settled, walked out
+  ok: mill-1: walked in, 4 foe(s) there, settled, walked out
+  ok: lock-1: walked in, 5 foe(s) there, settled, walked out
+  FAIL: across weigh: the player fell at 183.8, -4.3, 41.3 (first below the floor: {"at":[183,-0.9,40.7],"hold":false,"cut":false,"state":"fall"})
+  FAIL: weigh: walked in, 5 foe(s) there, settled, walked out
+  ok: console clean
+walked 271 m, shore to boss, in 203 s of game time (fights settled by script)
