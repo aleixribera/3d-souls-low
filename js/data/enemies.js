@@ -13,13 +13,13 @@ const ENEMY_DEFS = [
     attacks: [
       // Four-phase (js/attack-anim.js): tracks the player for `tracking.commit` of the wind-up, then locks its aim;
       // the blade glints as the parry window opens. Was 0.62 / 0.14, recovery 0.65.
-      { id: 'swing', name: 'Sword Swing', anim: 'sweep', pose: 'hollowSwing', hits: [{ startup: 0.75, active: 0.12, follow: 0.18 }], recovery: 0.55,
+      { id: 'swing', signal: 'blue', name: 'Sword Swing', anim: 'sweep', pose: 'hollowSwing', hits: [{ startup: 0.75, active: 0.12, follow: 0.18 }], recovery: 0.55,
         tracking: { rate: 3.0, commit: 0.7 }, markers: [{ event: 'glint', parry: true }],
         damage: 20, poise: 20, knock: 4, lunge: 1.6, range: 1.9,
         box: { w: 2.0, h: 1.4, d: 2.0, fwd: 1.3, y: 1.1 } },
       // The big one: a long, arched wind-up, then the blade buried in the floor for a punishable recovery.
       // Was 1.0 / 0.14, recovery 1.05.
-      { id: 'overhead', name: 'Overhead Strike', anim: 'overhead', pose: 'hollowOverhead', hits: [{ startup: 1.15, active: 0.14, follow: 0.26 }], recovery: 0.9,
+      { id: 'overhead', signal: 'blue', name: 'Overhead Strike', anim: 'overhead', pose: 'hollowOverhead', hits: [{ startup: 1.15, active: 0.14, follow: 0.26 }], recovery: 0.9,
         tracking: { rate: 2.4, commit: 0.65 }, markers: [{ event: 'glint', parry: true }],
         damage: 34, poise: 40, knock: 6, lunge: 2.0, range: 2.0,
         box: { w: 0.9, h: 2.4, d: 2.3, fwd: 1.4, y: 1.2 } },
@@ -33,10 +33,10 @@ const ENEMY_DEFS = [
     hp: 65, poise: 25, speed: 4.2, turnRate: 9, trackRate: 4,
     cooldown: [0.55, 1.2], crowd: { groupCooldown: 1.8 }, flinchTime: 0.26, staggerTime: 1.0, parriedTime: 1.6,
     attacks: [
-      { id: 'stab', name: 'Quick Stab', anim: 'stab', pose: 'enemyStab', tracking: { rate: 6, commit: 0.75 }, markers: [{ event: 'glint', parry: true }], hits: [{ startup: 0.4, active: 0.1, follow: 0.12 }], recovery: 0.4,
+      { id: 'stab', signal: 'blue', name: 'Quick Stab', anim: 'stab', pose: 'enemyStab', tracking: { rate: 6, commit: 0.75 }, markers: [{ event: 'glint', parry: true }], hits: [{ startup: 0.4, active: 0.1, follow: 0.12 }], recovery: 0.4,
         damage: 13, poise: 12, knock: 3, lunge: 5.0, range: 2.1,
         box: { w: 0.7, h: 1.2, d: 2.0, fwd: 1.3, y: 1.0 } },
-      { id: 'doubleSlash', name: 'Double Slash', anim: 'sweep', pose: 'enemyDoubleSlash', tracking: { rate: 6, commit: 0.75 }, markers: [{ event: 'glint', parry: true }, { event: 'glint', parry: true, hit: 1 }], hits: [{ startup: 0.42, active: 0.09, follow: 0.08 }, { startup: 0.3, active: 0.09, follow: 0.14 }],
+      { id: 'doubleSlash', signal: 'blue', name: 'Double Slash', anim: 'sweep', pose: 'enemyDoubleSlash', tracking: { rate: 6, commit: 0.75 }, markers: [{ event: 'glint', parry: true }, { event: 'glint', parry: true, hit: 1 }], hits: [{ startup: 0.42, active: 0.09, follow: 0.08 }, { startup: 0.3, active: 0.09, follow: 0.14 }],
         recovery: 0.55, damage: 10, poise: 11, knock: 2.5, lunge: 2.6, range: 1.7,
         box: { w: 1.7, h: 1.2, d: 1.7, fwd: 1.1, y: 1.0 } },
     ],

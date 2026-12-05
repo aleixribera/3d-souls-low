@@ -212,31 +212,31 @@
     cooldown: [1.2, 2.0],
     attacks: [
       // Jab: quick, at reach. It branches: a late second jab, the charge if you backed off, the butt if you went round.
-      { id: 'harpJab', name: 'Jab', anim: 'stab', pose: 'harpoonJab', tracking: { rate: 3, commit: 0.7 }, markers: glint(0),
+      { id: 'harpJab', signal: 'blue', name: 'Jab', anim: 'stab', pose: 'harpoonJab', tracking: { rate: 3, commit: 0.7 }, markers: glint(0),
         hits: [{ startup: 0.5, active: 0.12, follow: 0.14 }], recovery: 0.7, damage: 15, poise: 18, knock: 3, lunge: 2.0, range: 2.9, box: { w: 0.8, h: 1.1, d: 2.6, fwd: 1.5, y: 1.1 },
         followUps: [{ attack: 'harpHaftBack', if: 'behind', chance: 0.7 }, { attack: 'harpCharge', if: 'far', chance: 0.45 }, { attack: 'harpJab2', if: 'near', chance: 0.4 }] },
       // The second jab, held a beat longer: it comes only after a jab.
-      { id: 'harpJab2', name: 'Jab, Again', anim: 'stab', pose: 'harpoonJab', tracking: { rate: 3, commit: 0.75 }, markers: glint(0), chance: 0,
+      { id: 'harpJab2', signal: 'blue', name: 'Jab, Again', anim: 'stab', pose: 'harpoonJab', tracking: { rate: 3, commit: 0.75 }, markers: glint(0), chance: 0,
         hits: [{ startup: 0.62, active: 0.12, follow: 0.16 }], recovery: 0.8, damage: 17, poise: 20, knock: 4, lunge: 2.2, range: 3.0, box: { w: 0.8, h: 1.1, d: 2.6, fwd: 1.5, y: 1.1 } },
       // Harpoon Charge, smaller: the dash and the spike at full reach. Parry it.
-      { id: 'harpCharge', name: 'Harpoon Charge', anim: 'thrust', pose: 'harpoonCharge', tracking: { rate: 2.6, commit: 0.4 }, markers: glint(0), minRange: 4, dash: { speed: 10, from: 0.45 }, chance: 1.4,
+      { id: 'harpCharge', signal: 'blue', name: 'Harpoon Charge', anim: 'thrust', pose: 'harpoonCharge', tracking: { rate: 2.6, commit: 0.4 }, markers: glint(0), minRange: 4, dash: { speed: 10, from: 0.45 }, chance: 1.4,
         hits: [{ startup: 1.0, active: 0.16, follow: 0.2 }], recovery: 1.1, damage: 26, poise: 40, knock: 6, lunge: 2.5, range: 9, box: { w: 1.0, h: 1.4, d: 2.8, fwd: 1.7, y: 1.1 } },
       // Reel In, smaller: laid out low, the hook swept at your shins and hauled in (roll it), then a chop where it lands you (parry it).
-      { id: 'harpReel', name: 'Reel In', anim: 'sweep', pose: 'harpoonReel', tracking: { rate: 2.6, commit: 0.65 }, markers: glint(1), chance: 0.8,
+      { id: 'harpReel', signal: 'blue', name: 'Reel In', anim: 'sweep', pose: 'harpoonReel', tracking: { rate: 2.6, commit: 0.65 }, markers: glint(1), chance: 0.8,
         hits: [{ startup: 1.05, active: 0.16, follow: 0.3, pull: 1.2, damage: 9, box: { w: 4.2, h: 1.0, d: 3.0, fwd: 1.8, y: 0.55 } },
                { startup: 0.45, active: 0.14, follow: 0.3, still: true }], recovery: 1.2,
         damage: 24, poise: 36, knock: 5, lunge: 0.8, range: 3.6, box: { w: 1.4, h: 2.6, d: 3.0, fwd: 1.7, y: 1.1 } },
       // (pass 327, Aleix: "foes do more than hit") Harpoon Line: from afar, the harpoon cocked back (0.85 s, a glint), thrown
       // on its line. Caught, you are hauled in to him (`hook`, Player.hookStep) for his jab: dash to cut the line (dash in at him:
       // he is still hauling), or deflect or guard the throw.
-      { id: 'harpLine', name: 'Harpoon Line', anim: 'thrust', pose: 'harpoonCharge', tracking: { rate: 2.4, commit: 0.6 }, markers: glint(0), minRange: 3.5, chance: 1.1,
+      { id: 'harpLine', signal: 'blue', name: 'Harpoon Line', anim: 'thrust', pose: 'harpoonCharge', tracking: { rate: 2.4, commit: 0.6 }, markers: glint(0), minRange: 3.5, chance: 1.1,
         hits: [{ startup: 0.85, active: 0.14, follow: 1.0, hook: { time: 1.2, speed: 6.5, stop: 2.0 } }], recovery: 0.9, damage: 8, poise: 20, knock: 0, lunge: 0, range: 8.5,
         box: { w: 1.0, h: 1.6, d: 7.4, fwd: 4.6, y: 1.1 }, followUps: [{ attack: 'harpJab2', if: 'near', chance: 0.8 }] },
       // Off My Deck!, smaller: behind him, the butt driven back into you.
-      { id: 'harpHaftBack', name: 'Off My Deck!', anim: 'thrust', pose: 'pillagerHaftBack', when: 'behind', tracking: { rate: 1, commit: 0.3 }, chance: 4,
+      { id: 'harpHaftBack', signal: 'blue', name: 'Off My Deck!', anim: 'thrust', pose: 'pillagerHaftBack', when: 'behind', tracking: { rate: 1, commit: 0.3 }, chance: 4,
         hits: [{ startup: 0.55, active: 0.14, follow: 0.25 }], recovery: 1.0, damage: 14, poise: 34, knock: 8, lunge: 0, range: 2.4, box: { w: 1.4, h: 1.6, d: 2.0, fwd: -1.2, y: 1.1 } },
       // No Drinking on Deck!, smaller: drinking where he can see it, the charge, sooner.
-      { id: 'harpPunish', name: 'No Drinking on Deck!', anim: 'thrust', pose: 'harpoonCharge', when: 'healing', chance: 3, tracking: { rate: 3, commit: 0.6 }, markers: glint(0), dash: { speed: 10, from: 0.45 },
+      { id: 'harpPunish', signal: 'blue', name: 'No Drinking on Deck!', anim: 'thrust', pose: 'harpoonCharge', when: 'healing', chance: 3, tracking: { rate: 3, commit: 0.6 }, markers: glint(0), dash: { speed: 10, from: 0.45 },
         hits: [{ startup: 0.8, active: 0.16, follow: 0.2 }], recovery: 1.1, damage: 20, poise: 40, knock: 6, lunge: 2.5, range: 9, box: { w: 1.0, h: 1.4, d: 2.8, fwd: 1.7, y: 1.1 } },
     ],
   };
@@ -255,27 +255,27 @@
     hp: 250, poise: 140, speed: 2.2, cooldown: [1.3, 2.0], flinchTime: 0.2, staggerTime: 1.3,
     attacks: [
       // Door Bash: quick, square into you. A late second if you stayed, the charge if you backed off, the door round at his back.
-      { id: 'bruteBash', name: 'Door Bash', anim: 'bash', pose: 'doorShove', tracking: { rate: 2.2, commit: 0.7 }, markers: glint(0),
+      { id: 'bruteBash', signal: 'blue', name: 'Door Bash', anim: 'bash', pose: 'doorShove', tracking: { rate: 2.2, commit: 0.7 }, markers: glint(0),
         hits: [{ startup: 0.55, active: 0.14, follow: 0.18 }], recovery: 0.75, damage: 16, poise: 30, knock: 8, lunge: 2.6, range: 2.3, box: { w: 1.8, h: 2.0, d: 1.6, fwd: 1.3, y: 1.2 },
         followUps: [{ attack: 'bruteTurn', if: 'behind', chance: 0.7 }, { attack: 'bruteCharge', if: 'far', chance: 0.4 }, { attack: 'bruteBash2', if: 'near', chance: 0.4 }] },
-      { id: 'bruteBash2', name: 'Door Bash, Again', anim: 'bash', pose: 'doorShove', tracking: { rate: 2.2, commit: 0.75 }, markers: glint(0), chance: 0,
+      { id: 'bruteBash2', signal: 'blue', name: 'Door Bash, Again', anim: 'bash', pose: 'doorShove', tracking: { rate: 2.2, commit: 0.75 }, markers: glint(0), chance: 0,
         hits: [{ startup: 0.7, active: 0.14, follow: 0.2 }], recovery: 0.85, damage: 18, poise: 34, knock: 9, lunge: 2.6, range: 2.3, box: { w: 1.8, h: 2.0, d: 1.6, fwd: 1.3, y: 1.2 } },
       // Door Charge (Brann's Harpoon Charge, behind a door): from afar he runs at you, bowling over his own crew. Parry it.
-      { id: 'bruteCharge', name: 'Door Charge', anim: 'bash', pose: 'doorCharge', tracking: { rate: 2.0, commit: 0.5 }, markers: glint(0), minRange: 4, chance: 1.0,
+      { id: 'bruteCharge', signal: 'blue', name: 'Door Charge', anim: 'bash', pose: 'doorCharge', tracking: { rate: 2.0, commit: 0.5 }, markers: glint(0), minRange: 4, chance: 1.0,
         dash: { speed: 8.5, from: 0.45 }, trample: { damage: 30, knock: 14, poise: 200, reach: 0.8 },
         hits: [{ startup: 1.05, active: 0.16, follow: 0.25 }], recovery: 1.1, damage: 24, poise: 50, knock: 12, lunge: 3, range: 9, box: { w: 1.7, h: 2.0, d: 1.6, fwd: 1.2, y: 1.1 } },
       // Door Slam (Brann's Drop Anchor!): hoisted overhead, held a moment or not, and down flat. Roll it.
-      { id: 'bruteSlam', name: 'Door Slam', anim: 'overhead', pose: 'doorDrop', tracking: { rate: 1.8, commit: 0.55 }, rollOnly: true, chance: 0.7,
+      { id: 'bruteSlam', signal: 'red', name: 'Door Slam', anim: 'overhead', pose: 'doorDrop', tracking: { rate: 1.8, commit: 0.55 }, rollOnly: true, chance: 0.7,
         hits: [{ startup: 1.2, active: 0.14, follow: 0.35, hold: { at: 0.55, time: [0.25, 0.7], chance: 0.5, creep: 0.2 }, impact: { ring: 2.0, crack: 1.0, dust: 12, shake: 0.08, at: 0.85 } }],
         recovery: 1.2, damage: 34, heavy: true, poise: 60, knock: 7, lunge: 1.0, range: 2.6, box: { w: 1.6, h: 2.2, d: 2.6, fwd: 1.6, y: 0.9 } },
       // Swing the Door (Brann's Hard to Port!, one turn): the door out at his side, wound back, and one whole turn of him. Roll or jump it.
-      { id: 'bruteWheel', name: 'Swing the Door', anim: 'sweep', pose: 'doorWheel', noParry: true, tracking: { rate: 2.0, commit: 0.55 }, chance: 0.6,
+      { id: 'bruteWheel', signal: 'red', name: 'Swing the Door', anim: 'sweep', pose: 'doorWheel', noParry: true, tracking: { rate: 2.0, commit: 0.55 }, chance: 0.6,
         hits: [{ startup: 1.1, active: 0.22, follow: 0.2, box: { w: 4.6, h: 1.8, d: 4.6, fwd: 0, y: 1.0 } }], recovery: 1.3,
         damage: 24, poise: 45, knock: 8, lunge: 0.4, range: 2.6, box: { w: 4.6, h: 1.8, d: 4.6, fwd: 0, y: 1.0 } },
       // Off My Deck!, his way: at his back, the door swung round into you, sooner.
-      { id: 'bruteShieldBash', name: 'Shield Bash', anim: 'bash', pose: 'doorShove', when: 'braced', chance: 40, tracking: { rate: 2.6, commit: 0.6 }, markers: glint(0),
+      { id: 'bruteShieldBash', signal: 'blue', name: 'Shield Bash', anim: 'bash', pose: 'doorShove', when: 'braced', chance: 40, tracking: { rate: 2.6, commit: 0.6 }, markers: glint(0),
         hits: [{ startup: 0.6, active: 0.14, follow: 0.25 }], recovery: 1.5, damage: 18, heavy: true, poise: 60, knock: 11, lunge: 2.0, range: 3.2, box: { w: 1.9, h: 2.0, d: 1.8, fwd: 1.3, y: 1.2 } },
-      { id: 'bruteTurn', name: 'Off My Deck!', anim: 'sweep', pose: 'doorWheel', when: 'behind', noParry: true, tracking: { rate: 1.6, commit: 0.4 }, chance: 3,
+      { id: 'bruteTurn', signal: 'red', name: 'Off My Deck!', anim: 'sweep', pose: 'doorWheel', when: 'behind', noParry: true, tracking: { rate: 1.6, commit: 0.4 }, chance: 3,
         hits: [{ startup: 0.75, active: 0.2, follow: 0.2, box: { w: 4.6, h: 1.8, d: 4.6, fwd: 0, y: 1.0 } }], recovery: 1.2,
         damage: 18, poise: 40, knock: 9, lunge: 0, range: 2.4, box: { w: 4.6, h: 1.8, d: 4.6, fwd: 0, y: 1.0 } },
     ],
@@ -293,33 +293,33 @@
     cooldown: [1.2, 1.8], staggerTime: 1.3,
     attacks: [
       // Chop: quick, the axe swung in both hands. A late second, the wheel if you went round him, the leap if you ran.
-      { id: 'mateChop', name: 'Chop', anim: 'chop', pose: 'mateChopPose', tracking: { rate: 3, commit: 0.7 }, markers: glint(0),
+      { id: 'mateChop', signal: 'blue', name: 'Chop', anim: 'chop', pose: 'mateChopPose', tracking: { rate: 3, commit: 0.7 }, markers: glint(0),
         hits: [{ startup: 0.5, active: 0.12, follow: 0.16 }], recovery: 0.7, damage: 16, poise: 24, knock: 4, lunge: 1.8, range: 2.5, box: { w: 1.8, h: 1.6, d: 2.2, fwd: 1.3, y: 1.0 },
         followUps: [{ attack: 'mateHaftBack', if: 'behind', chance: 0.7 }, { attack: 'mateWheel', if: 'flank', chance: 0.5 }, { attack: 'mateChop2', if: 'near', chance: 0.45 }] },
-      { id: 'mateChop2', name: 'Chop, Again', anim: 'chop', pose: 'mateOverheadPose', tracking: { rate: 3, commit: 0.75 }, markers: glint(0), chance: 0,
+      { id: 'mateChop2', signal: 'blue', name: 'Chop, Again', anim: 'chop', pose: 'mateOverheadPose', tracking: { rate: 3, commit: 0.75 }, markers: glint(0), chance: 0,
         hits: [{ startup: 0.65, active: 0.12, follow: 0.2 }], recovery: 0.85, damage: 20, poise: 30, knock: 5, lunge: 1.8, range: 2.6, box: AXE_CHOP },
       // Cut the Rigging: down across, back up across, then a held beat and straight down. Parry all three.
-      { id: 'mateCuts', name: 'Cut the Rigging', anim: 'sweep', pose: 'mateCutsPose', tracking: { rate: 3.2, commit: 0.75 }, markers: glint(0, 1, 2),
+      { id: 'mateCuts', signal: 'blue', name: 'Cut the Rigging', anim: 'sweep', pose: 'mateCutsPose', tracking: { rate: 3.2, commit: 0.75 }, markers: glint(0, 1, 2),
         hits: [{ startup: 0.75, active: 0.14, follow: 0.18 }, { startup: 0.45, active: 0.14, follow: 0.18 },
                { startup: 0.85, active: 0.16, follow: 0.3, box: AXE_CHOP, damage: 24, hold: { at: 0.6, time: [0.2, 0.55], chance: 0.5, creep: 0.25 } }],
         recovery: 1.0, damage: 18, poise: 28, knock: 5, lunge: 1.6, range: 2.8, box: AXE_CUT },
       // Hard to Port!: wound round, a full turn at reach, then back the other way, low. Roll the first; jump or roll the second.
-      { id: 'mateWheel', name: 'Hard to Port!', anim: 'sweep', pose: 'pillagerWheel', noParry: true, tracking: { rate: 2.0, commit: 0.55 }, chance: 0.5,
+      { id: 'mateWheel', signal: 'red', name: 'Hard to Port!', anim: 'sweep', pose: 'pillagerWheel', noParry: true, tracking: { rate: 2.0, commit: 0.55 }, chance: 0.5,
         hits: [{ startup: 1.1, active: 0.2, follow: 0.1, box: { w: 5.0, h: 1.6, d: 5.0, fwd: 0, y: 1.1 } }, { startup: 0.5, active: 0.2, follow: 0.35, damage: 18, box: { w: 5.0, h: 0.9, d: 5.0, fwd: 0, y: 0.45 } }], recovery: 1.4,
         damage: 22, poise: 45, knock: 6, lunge: 0.5, range: 3.0, box: { w: 5.0, h: 1.6, d: 5.0, fwd: 0, y: 1.1 } },
       // Boarding Leap: from afar a crouch, a high leap and the axe driven down where you stood. Roll it late.
-      { id: 'mateBoard', name: 'Boarding Leap', anim: 'chop', pose: 'pillagerCleave', rollOnly: true, tracking: { rate: 2.2, commit: 0.45 }, minRange: 4.5, chance: 0.8,
+      { id: 'mateBoard', signal: 'red', name: 'Boarding Leap', anim: 'chop', pose: 'pillagerCleave', rollOnly: true, tracking: { rate: 2.2, commit: 0.45 }, minRange: 4.5, chance: 0.8,
         hits: [{ startup: 1.25, active: 0.14, follow: 0.4, leap: { from: 0.45, max: 11, short: 1.4 }, impact: { ring: 2.4, crack: 1.4, dust: 14, shake: 0.1 } }],
         recovery: 1.4, damage: 34, heavy: true, poise: 70, knock: 8, lunge: 0, range: 11, box: { w: 2.2, h: 2.4, d: 2.6, fwd: 1.2, y: 1.0 } },
       // String Him Up!: the free hand driven at your collar; caught, hoisted and flung. Roll it; caught, struggle.
-      { id: 'mateGrab', name: 'String Him Up!', anim: 'thrust', pose: 'pillagerGaff', noParry: true, rollOnly: true, tracking: { rate: 2.4, commit: 0.6 }, chance: 0.45,
+      { id: 'mateGrab', signal: 'red', name: 'String Him Up!', anim: 'thrust', pose: 'pillagerGaff', noParry: true, rollOnly: true, tracking: { rate: 2.4, commit: 0.6 }, chance: 0.45,
         hits: [{ startup: 1.15, active: 0.16, follow: 1.9, seize: { at: [0.5, 2.2, 1.4], lift: 0.4, time: 1.6, dps: 7, escape: 0.22, throw: 10 } }], recovery: 0.9,
         damage: 6, poise: 40, knock: 0, lunge: 2.0, range: 2.8, box: { w: 1.4, h: 1.8, d: 2.4, fwd: 1.5, y: 1.2 } },
       // Off My Deck!: at his back, the haft rammed back into you.
-      { id: 'mateRally', name: 'All Hands!', anim: 'overhead', pose: 'mateShoutPose', when: 'rally', open: true, chance: 0.5, tracking: { rate: 1.5, commit: 0.3 },
+      { id: 'mateRally', signal: 'blue', name: 'All Hands!', anim: 'overhead', pose: 'mateShoutPose', when: 'rally', open: true, chance: 0.5, tracking: { rate: 1.5, commit: 0.3 },
         hits: [{ startup: 0.9, active: 0.2, follow: 0.35, rally: true }], recovery: 1.3, damage: 1, poise: 1, knock: 0, lunge: 0, range: 14,
         box: { w: 0.1, h: 0.1, d: 0.1, fwd: 0, y: 1 } },
-      { id: 'mateHaftBack', name: 'Off My Deck!', anim: 'thrust', pose: 'pillagerHaftBack', when: 'behind', tracking: { rate: 1, commit: 0.3 }, chance: 4,
+      { id: 'mateHaftBack', signal: 'blue', name: 'Off My Deck!', anim: 'thrust', pose: 'pillagerHaftBack', when: 'behind', tracking: { rate: 1, commit: 0.3 }, chance: 4,
         hits: [{ startup: 0.55, active: 0.14, follow: 0.25 }], recovery: 1.0, damage: 16, poise: 36, knock: 8, lunge: 0, range: 2.4, box: { w: 1.4, h: 1.6, d: 2.0, fwd: -1.2, y: 1.1 } },
     ],
   };
@@ -340,15 +340,15 @@
     guard: { arc: 0.8, damageMul: 0.35, knockMul: 0.3, lowerReach: 0.6, breakers: ['heavy', 'jumpHeavy'] },
     attacks: [
       // Match Jab: quick, close. Parry it.
-      { id: 'monkeyJab', name: 'Match Jab', anim: 'stab', pose: 'enemyStab', tracking: { rate: 3.4, commit: 0.7 }, markers: glint(0),
+      { id: 'monkeyJab', signal: 'blue', name: 'Match Jab', anim: 'stab', pose: 'enemyStab', tracking: { rate: 3.4, commit: 0.7 }, markers: glint(0),
         hits: [{ startup: 0.45, active: 0.12, follow: 0.12 }], recovery: 0.65, damage: 11, poise: 14, knock: 3, lunge: 2.0, range: 1.8,
         box: { w: 0.9, h: 1.0, d: 1.6, fwd: 1.0, y: 0.7 }, followUps: [{ attack: 'monkeyFlash', if: 'near', chance: 0.35 }] },
       // Powder Flash: a pinch of powder flung on the match; it bursts where it lands and burns there. Roll aside or parry.
-      { id: 'monkeyFlash', name: 'Powder Flash', anim: 'sweep', pose: 'hollowSwing', tracking: { rate: 3, commit: 0.65 }, markers: glint(0), chance: 0.7,
+      { id: 'monkeyFlash', signal: 'blue', name: 'Powder Flash', anim: 'sweep', pose: 'hollowSwing', tracking: { rate: 3, commit: 0.65 }, markers: glint(0), chance: 0.7,
         hits: [{ startup: 0.6, active: 0.14, follow: 0.18, fire: { at: [[1.4, 0]], r: 0.9, time: 2.5, dps: 7 } }], recovery: 0.8,
         damage: 13, poise: 18, knock: 4, lunge: 1.4, range: 1.9, box: { w: 1.7, h: 1.1, d: 1.7, fwd: 1.0, y: 0.7 } },
       // Dart In: from afar, a burst straight at you and the match driven in at the end of it. Parry it; he is open after.
-      { id: 'monkeyDart', name: 'Dart In', anim: 'stab', pose: 'enemyStab', tracking: { rate: 2.8, commit: 0.5 }, markers: glint(0), minRange: 3.5, chance: 1.1,
+      { id: 'monkeyDart', signal: 'blue', name: 'Dart In', anim: 'stab', pose: 'enemyStab', tracking: { rate: 2.8, commit: 0.5 }, markers: glint(0), minRange: 3.5, chance: 1.1,
         dash: { speed: 11, from: 0.4 }, hits: [{ startup: 0.6, active: 0.14, follow: 0.18 }], recovery: 0.95,
         damage: 15, poise: 24, knock: 5, lunge: 2.4, range: 7, box: { w: 0.9, h: 1.0, d: 1.8, fwd: 1.1, y: 0.7 } },
     ],

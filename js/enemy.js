@@ -1405,7 +1405,7 @@ class Enemy {
   // A deflect (pass 85, CONFIG.parry): the last blow of its attack deflected ends it, open (getParried); an earlier blow
   // is turned aside and the string goes on. Every deflect opens the player counter.
   getDeflected() {
-    const a = this.attack, last = !a || this.hitIndex >= a.hits.length - 1;
+    const a = this.attack, last = !a || this.hitIndex >= a.hits.length - 1 || !this.isBoss();   // (pass 408) a counter opens a foe that is no boss at once
     if (last) this.getParried();
     return { opened: true, last };
   }
@@ -1804,7 +1804,7 @@ class Enemy {
       r.haftW += ((HAFT_HELD[this.state] ? 1 : 0) - r.haftW) * (1 - Math.exp(-CONFIG.fx.haftBlendRate * ctx.dt));
       r.floorY = this.leaping ? -Infinity : r.root.position.y; r.holdHaft(r.haftW);   // (pass 239) the floor a `weaponFloor` head rests on (the drawn body's, Rig.place); none in a leap's air
     }
-    r.setWarning(warn, canParryHit(a, this.hitIndex) ? WARN_COLOR : ROLL_ONLY_COLOR, warn > 0 && a.hits[this.hitIndex].tell || null);   // red: parryable; blue: cannot be parried (this hit); on the shield, claw or foot when that strikes
+    r.setWarning(warn, canParryHit(a, this.hitIndex) ? WARN_COLOR : ROLL_ONLY_COLOR, warn > 0 && a.hits[this.hitIndex].tell || null);   // blue: a counter turns it; red: none does (this hit; its `signal`, pass 408); on the shield, claw or foot when that strikes
     if (r.edgeTell) r.warnGlow.scale.setScalar(r.edgeTell.size * (1 + heavy * CONFIG.VISUALS.heavyTell.edge));   // (pass 113) a heavy's tell grows on the edge instead of warming the body
     const told = r.tellsGrow && warn > 0 && r.tellGlows[a.hits[this.hitIndex].tell];   // (pass 133) ...or on the claw, hoof or antlers that strike
     if (told) told.scale.setScalar(told.userData.size * (1 + heavy * CONFIG.VISUALS.heavyTell.edge));

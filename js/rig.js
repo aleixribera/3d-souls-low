@@ -1,5 +1,5 @@
 'use strict';
-const WARN_COLOR = new THREE.Color(0xff3a1a);
+const WARN_COLOR = new THREE.Color(CONFIG.VISUALS.windupGlow.color);   // wind-up of an attack a counter turns: blue (freeflow, pass 408)
 const ROLL_ONLY_COLOR = new THREE.Color(CONFIG.VISUALS.rollOnlyGlow.color);   // wind-up of any attack that cannot be parried
 const HURT_COLOR = new THREE.Color(0xff1010);
 const IRON_SKIN = new THREE.Color(0x5c5952);   // Grit's iron skin (js/player-pose.js)

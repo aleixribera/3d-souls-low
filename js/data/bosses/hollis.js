@@ -287,19 +287,19 @@ MODEL_DEFS.regentHollis = {
     attacks: [
       // ---- gracious -----------------------------------------------------------------------------------------------------
       // The Courtesy: a bow, a rising cut; it hangs, and he offers it his hand. Roll the cut, then step out of its line.
-      { id: 'courtesy', name: 'The Courtesy', anim: 'sweep', pose: 'hollisCourtesy', tracking: { rate: 2.4, commit: 0.65 }, markers: glint(0),
+      { id: 'courtesy', signal: 'blue', name: 'The Courtesy', anim: 'sweep', pose: 'hollisCourtesy', tracking: { rate: 2.4, commit: 0.65 }, markers: glint(0),
         hits: [{ startup: 1.2, active: 0.16, follow: 0.6, hold: { at: 0.55, time: [0.25, 0.8], chance: 0.45 } },
                { startup: 0.6, active: 0.14, follow: 0.25, damage: 24, ...echo(0, 'sweep', {}, -0.45) }], recovery: 1.76,
         followUps: [{ attack: 'turnCloak', if: 'behind', chance: 0.37 }],
         damage: 34, poise: 55, knock: 7, lunge: 1.4, range: 3.8, box: RISE },
       // The Salute: the blade upright before his face, held; the long thrust. A nod of the blade and it runs through again.
-      { id: 'salute', name: 'The Salute', anim: 'thrust', pose: 'hollisSalute', tracking: { rate: 3.0, commit: 0.75 }, markers: glint(0),
+      { id: 'salute', signal: 'blue', name: 'The Salute', anim: 'thrust', pose: 'hollisSalute', tracking: { rate: 3.0, commit: 0.75 }, markers: glint(0),
         hits: [{ startup: 1.05, active: 0.14, follow: 0.6, hold: { at: 0.6, time: [0.3, 0.9], chance: 0.5 } },
                { startup: 0.55, active: 0.14, follow: 0.2, damage: 24, ...echo(0, 'thrust') }], recovery: 1.6,
         damage: 36, poise: 55, knock: 8, lunge: 3.2, range: 5.2, box: THRUST },
       // Taking Your Measure: across at the waist, a step and back again; the sword stood on its point, and the first comes
       // again.
-      { id: 'measure', name: 'Taking Your Measure', anim: 'sweep', pose: 'hollisMeasure', tracking: { rate: 2.6, commit: 0.6 }, markers: glint(0, 1),
+      { id: 'measure', signal: 'blue', name: 'Taking Your Measure', anim: 'sweep', pose: 'hollisMeasure', tracking: { rate: 2.6, commit: 0.6 }, markers: glint(0, 1),
         hits: [{ startup: 0.95, active: 0.16, follow: 0.42 },
                { startup: 0.45, active: 0.16, follow: 0.55, step: { from: 0.2, speed: 3, side: 0 } },
                { startup: 0.45, active: 0.14, follow: 0.2, damage: 20, ...echo(0, 'sweep') }], recovery: 1.6,
@@ -308,7 +308,7 @@ MODEL_DEFS.regentHollis = {
       // The Pavane (pass 143): his hand offered, the sword low behind him; a step and a cut rising at your face, a turn on
       // his heel with the blade round at the waist, a step in and a cut down across you into a low bow. Parry each; the
       // bow's line hangs and cuts again as he rises. Back off after the turn and he answers with the Salute's thrust.
-      { id: 'pavane', name: 'The Pavane', anim: 'sweep', pose: 'hollisPavane', tracking: { rate: 2.6, commit: 0.65 }, markers: glint(0, 1, 2), chance: 0.8,
+      { id: 'pavane', signal: 'blue', name: 'The Pavane', anim: 'sweep', pose: 'hollisPavane', tracking: { rate: 2.6, commit: 0.65 }, markers: glint(0, 1, 2), chance: 0.8,
         hits: [{ startup: 0.9, active: 0.12, follow: 0.3, damage: 22, box: GREET, step: { from: 0.3, speed: 3, side: 0 } },
                { startup: 0.5, active: 0.16, follow: 0.35, damage: 26, box: WAIST },
                { startup: 0.55, active: 0.14, follow: 0.45, damage: 30, box: BOW, step: { from: 0.2, speed: 3, side: 0 } },
@@ -316,33 +316,33 @@ MODEL_DEFS.regentHollis = {
         followUps: [{ attack: 'salute', if: 'far', chance: 0.3 }, { attack: 'turnCloak', if: 'behind', chance: 0.37 }],
         damage: 26, poise: 45, knock: 6, lunge: 1.4, range: 3.6, box: WAIST },
       // The Long Table: a sweep at the knees, wide as a banquet; he lays his hand along it and it is swept again. Jump each.
-      { id: 'longTable', name: 'The Long Table', anim: 'sweep', pose: 'hollisLongTable', noParry: true, tracking: { rate: 2.2, commit: 0.6 }, chance: 0.6,
+      { id: 'longTable', signal: 'red', name: 'The Long Table', anim: 'sweep', pose: 'hollisLongTable', noParry: true, tracking: { rate: 2.2, commit: 0.6 }, chance: 0.6,
         hits: [{ startup: 1.15, active: 0.16, follow: 0.6 },
                { startup: 0.7, active: 0.16, follow: 0.25, damage: 22, ...echo(0, 'sweep') }], recovery: 1.92,
         damage: 30, poise: 45, knock: 6, lunge: 1.0, range: 4.2, box: TABLE },
       // The Judgement: both hands high, straight down. He steps off it, bows his head, and it falls again.
-      { id: 'judgement', name: 'The Judgement', anim: 'chop', pose: 'hollisJudgement', tracking: { rate: 2.0, commit: 0.6 }, markers: glint(0),
+      { id: 'judgement', signal: 'blue', name: 'The Judgement', anim: 'chop', pose: 'hollisJudgement', tracking: { rate: 2.0, commit: 0.6 }, markers: glint(0),
         hits: [{ startup: 1.4, active: 0.14, follow: 0.65, hold: { at: 0.6, time: [0.3, 1.0], chance: 0.5 }, impact: { ring: 2.0, crack: 1.0, dust: 10, shake: 0.08 } },
                { startup: 0.5, active: 0.14, follow: 0.25, damage: 30, ...echo(0, 'chop'), impact: { ring: 2.0, crack: 0, dust: 8, shake: 0.06 } }], recovery: 2.08,
         followUps: [{ attack: 'courtesy', if: 'near', chance: 0.19 }],
         damage: 42, heavy: true, poise: 70, knock: 8, lunge: 1.0, range: 4.2, box: CHOP },
       // The Turning Cloak: behind him, a look over his shoulder; the mantle and the blade come round.
-      { id: 'turnCloak', name: 'The Turning Cloak', anim: 'sweep', pose: 'hollisTurnCloak', when: 'behind', tracking: { rate: 1, commit: 0.3 }, chance: 4,
+      { id: 'turnCloak', signal: 'blue', name: 'The Turning Cloak', anim: 'sweep', pose: 'hollisTurnCloak', when: 'behind', tracking: { rate: 1, commit: 0.3 }, chance: 4,
         hits: [{ startup: 0.65, active: 0.16, follow: 0.3 }], recovery: 1.44,
         damage: 26, poise: 40, knock: 8, lunge: 0, range: 3.4, box: { w: 4.6, h: 1.8, d: 4.6, fwd: -0.6, y: 1.1 } },
       // Largesse: to you standing off, his left hand flung open: gold leaf hangs round where you stand, and closes. Leave
       // it before his fingers curl (blockable).
-      { id: 'largesse', name: 'Largesse', anim: 'overhead', pose: 'hollisLargesse', noParry: true, tracking: { rate: 2.4, commit: 0.95 }, minRange: 6, chance: 0.5,
+      { id: 'largesse', signal: 'red', name: 'Largesse', anim: 'overhead', pose: 'hollisLargesse', noParry: true, tracking: { rate: 2.4, commit: 0.95 }, minRange: 6, chance: 0.5,
         hits: [{ startup: 1.0, active: 0.1, follow: 0.5, damage: 6, box: { w: 1.2, h: 1.6, d: 1.2, fwd: 1.0, y: 1.2 } },
                { startup: 0.95, active: 0.2, follow: 0.3, box: SHOWER, ...echo(0, 'field') }], recovery: 1.76,
         damage: 26, poise: 30, knock: 5, lunge: 0, range: 12, box: SHOWER },
       // Drinking where he can see it: the salute's thrust, sooner and longer.
-      { id: 'salutePunish', name: 'The Salute', anim: 'thrust', pose: 'hollisSalute', when: 'healing', tracking: { rate: 3.4, commit: 0.8 }, chance: 3, markers: glint(0),
+      { id: 'salutePunish', signal: 'blue', name: 'The Salute', anim: 'thrust', pose: 'hollisSalute', when: 'healing', tracking: { rate: 3.4, commit: 0.8 }, chance: 3, markers: glint(0),
         hits: [{ startup: 0.6, active: 0.16, follow: 0.35 }], recovery: 1.6,
         damage: 32, poise: 55, knock: 8, lunge: 4.6, range: 6.5, box: THRUST },
       // ---- hungry ---------------------------------------------------------------------------------------------------------
       // The Courtesy, answered: the rising cut and one down across it; both hang, an X, and cut again in turn.
-      { id: 'courtesy2', name: 'The Courtesy', anim: 'sweep', pose: 'hollisCourtesy2', tracking: { rate: 2.6, commit: 0.65 }, markers: glint(0, 1),
+      { id: 'courtesy2', signal: 'blue', name: 'The Courtesy', anim: 'sweep', pose: 'hollisCourtesy2', tracking: { rate: 2.6, commit: 0.65 }, markers: glint(0, 1),
         hits: [{ startup: 1.05, active: 0.16, follow: 0.45, hold: { at: 0.55, time: [0.2, 0.7], chance: 0.4 } },
                { startup: 0.5, active: 0.16, follow: 0.55 },
                { startup: 0.5, active: 0.14, follow: 0.4, damage: 24, ...echo(0, 'sweep', {}, -0.45) },
@@ -350,18 +350,18 @@ MODEL_DEFS.regentHollis = {
         damage: 34, poise: 55, knock: 7, lunge: 1.4, range: 3.8, box: RISE },
       // The Gilt Cracks (the phase opener): his mask clutched, then his arms flung wide: the hunger bursts along the floor.
       // He cannot be hurt through it (as every boss's change).
-      { id: 'giltCracks', name: 'The Gilt Cracks', anim: 'stomp', pose: 'hollisGiltCracks', noParry: true, rollOnly: true, invulnerable: true, tracking: { rate: 1.6, commit: 0.5 }, chance: 0.1,
+      { id: 'giltCracks', signal: 'red', name: 'The Gilt Cracks', anim: 'stomp', pose: 'hollisGiltCracks', noParry: true, rollOnly: true, invulnerable: true, tracking: { rate: 1.6, commit: 0.5 }, chance: 0.1,
         hits: [{ startup: 1.5, active: 0.5, follow: 0.4, box: RING(0.6, 7.5, 1.4, 0.5), impact: { ring: 4.0, crack: 1.6, dust: 18, shake: 0.16 } }], recovery: 2.24,
         damage: 30, poise: 50, knock: 9, lunge: 0, range: 6, box: RING(0.6, 7.5, 1.4, 0.5) },
       // Called Home: the waist cut, a leap back from you with a cut at nothing; then his hand draws the first cut home to
       // him, through you. Get out of its line sideways, or roll it as it comes.
-      { id: 'callHome', name: 'Called Home', anim: 'sweep', pose: 'hollisCallHome', tracking: { rate: 2.8, commit: 0.6 }, markers: glint(0), chance: 0.7,
+      { id: 'callHome', signal: 'blue', name: 'Called Home', anim: 'sweep', pose: 'hollisCallHome', tracking: { rate: 2.8, commit: 0.6 }, markers: glint(0), chance: 0.7,
         hits: [{ startup: 0.85, active: 0.16, follow: 0.4 },
                { startup: 0.6, active: 0.14, follow: 0.5, leap: { from: 0.15, max: 7, back: 5.5 }, box: { w: 3.0, h: 1.4, d: 2.0, fwd: 1.4, y: 1.1 } },
                { startup: 0.6, active: 0.4, follow: 0.2, damage: 28, ...echo(0, 'sweep', { home: true }) }], recovery: 1.76,
         damage: 30, poise: 45, knock: 7, lunge: 1.2, range: 3.8, box: WAIST },
       // Ravenous: hunched, looking up; four quick cuts stepping in, and the second again where it hangs.
-      { id: 'ravenous', name: 'Ravenous', anim: 'sweep', pose: 'hollisRavenous', tracking: { rate: 3.2, commit: 0.7 }, markers: glint(0, 1, 2, 3), chance: 0.8,
+      { id: 'ravenous', signal: 'blue', name: 'Ravenous', anim: 'sweep', pose: 'hollisRavenous', tracking: { rate: 3.2, commit: 0.7 }, markers: glint(0, 1, 2, 3), chance: 0.8,
         hits: [{ startup: 0.75, active: 0.12, follow: 0.36 },
                { startup: 0.35, active: 0.12, follow: 0.36, step: { from: 0.1, speed: 3.5, side: 0 } },
                { startup: 0.35, active: 0.12, follow: 0.36, step: { from: 0.1, speed: 3.5, side: 0 } },
@@ -370,7 +370,7 @@ MODEL_DEFS.regentHollis = {
         damage: 22, poise: 35, knock: 5, lunge: 1.0, range: 3.6, box: { w: 4.0, h: 1.6, d: 3.0, fwd: 1.6, y: 1.0 } },
       // The Feast: the sword raised point-down, a leap, and it is driven into the floor where you were (parry the blade as
       // it comes down, pass 143); the gilt it threw up hangs round him, and cuts (step out of it).
-      { id: 'feast', name: 'The Feast', anim: 'chop', pose: 'hollisFeast', markers: glint(0), tracking: { rate: 2.4, commit: 0.5 }, minRange: 5, chance: 0.4,
+      { id: 'feast', signal: 'blue', name: 'The Feast', anim: 'chop', pose: 'hollisFeast', markers: glint(0), tracking: { rate: 2.4, commit: 0.5 }, minRange: 5, chance: 0.4,
         hits: [{ startup: 1.3, active: 0.16, follow: 0.7, leap: { from: 0.4, max: 12, short: 1.2 }, impact: { ring: 4.0, crack: 2.0, dust: 20, shake: 0.16 } },
                { startup: 0.7, active: 0.2, follow: 0.3, damage: 30, box: { w: 4.0, h: 3.0, d: 4.0, fwd: 1.0, y: 1.5 }, ...echo(0, 'field') }], recovery: 2.56,
         damage: 46, heavy: true, poise: 85, knock: 10, lunge: 0, range: 12, box: { w: 3.0, h: 2.6, d: 3.0, fwd: 1.0, y: 1.0 } },

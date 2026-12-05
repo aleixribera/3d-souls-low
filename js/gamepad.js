@@ -109,20 +109,10 @@ const gamepad = {
       else input.down(c);
     }
     const C = CONFIG.gamepad, rx = this.look.x, ry = this.look.y;
+    // (pass 408) no lock-on and so no flick to switch target. While a boss's fight frames him (Game.lock), the stick held
+    // past `unlock` for `unlockHold` s takes the camera (pass 410, Game.stickLook lets the frame go).
     this.pushT = Game.lock && Math.hypot(rx, ry) >= C.unlock ? (this.pushT || 0) + dt : 0;
-    if (Game.lock && this.pushT < C.unlockHold) {   // (pass 410) a flick switches; held past `unlock`, the stick takes the camera (Game.stickLook)
-      // Flick: a sideways push past `flick` after resting near the centre switches target that way.
-      const mag = Math.hypot(rx, ry);
-      if (mag < C.flickReset) this.flickArmed = true;
-      else if (this.flickArmed && Math.abs(rx) >= C.flick && Math.abs(rx) > Math.abs(ry)) {
-        this.flickArmed = false;
-        const code = rx < 0 ? 'PadFlickL' : 'PadFlickR';
-        input.down(code); input.up(code);
-      }
-    } else {
-      this.flickArmed = Math.hypot(rx, ry) < C.flickReset;
-      if (rx || ry) Game.stickLook(rx, ry, dt);
-    }
+    if (!(Game.lock && this.pushT < C.unlockHold) && (rx || ry)) Game.stickLook(rx, ry, dt);
   },
   // The menu direction to take this poll from the D-pad or left stick: once per press, repeating while held. One
   // state for every screen, since only one screen reads the pad each poll.

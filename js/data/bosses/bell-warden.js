@@ -215,60 +215,60 @@ MODEL_DEFS.bellWarden = {
 
   // ---- silent: the bell wrapped ----------------------------------------------------------------------------------------------
   // The Striking Log: drawn back level, swung out and back as long as he likes, then rammed straight out. Parry it.
-  const log = { id: 'wardenLog', name: 'The Striking Log', anim: 'thrust', pose: 'wardenLog', tracking: { rate: 2.0, commit: 0.6 }, markers: glint(0),
+  const log = { id: 'wardenLog', signal: 'blue', name: 'The Striking Log', anim: 'thrust', pose: 'wardenLog', tracking: { rate: 2.0, commit: 0.6 }, markers: glint(0),
     hits: [{ startup: 1.2, active: 0.16, follow: 0.35, hold: { at: 0.6, time: [0.2, 1.1], chance: 0.7, creep: 0.15 } }], recovery: 1.3,
     followUps: [{ attack: 'wardenPalm', if: 'near', chance: 0.3 }],
     damage: 30, heavy: true, poise: 60, knock: 10, lunge: 1.6, range: 4.6, box: LOG };
   // The Hushing Palm: the left palm raised flat before his face; driven into you. Sends you far. Parry it.
-  const palm = { id: 'wardenPalm', name: 'The Hushing Palm', anim: 'shove', pose: 'wardenPalm', tracking: { rate: 2.0, commit: 0.65 }, markers: glint(0), shove: true, chance: 0.5,
+  const palm = { id: 'wardenPalm', signal: 'blue', name: 'The Hushing Palm', anim: 'shove', pose: 'wardenPalm', tracking: { rate: 2.0, commit: 0.65 }, markers: glint(0), shove: true, chance: 0.5,
     hits: [{ startup: 1.0, active: 0.16, follow: 0.3, tell: 'palm', hold: { at: 0.5, time: [0.15, 0.6], chance: 0.5 } }], recovery: 1.0,
     followUps: [{ attack: 'wardenBow', if: 'near', chance: 0.25 }],
     damage: 16, poise: 40, knock: 28, lunge: 2.2, range: 2.8, box: PALM };
   // The Bow: hands in prayer, a breath, then bowing lower and lower; the bow becomes the fall. Roll it.
-  const bow = { id: 'wardenBow', name: 'The Bow', anim: 'chop', pose: 'wardenBow', noParry: true, rollOnly: true, tracking: { rate: 1.8, commit: 0.55 }, chance: 0.45,
+  const bow = { id: 'wardenBow', signal: 'red', name: 'The Bow', anim: 'chop', pose: 'wardenBow', noParry: true, rollOnly: true, tracking: { rate: 1.8, commit: 0.55 }, chance: 0.45,
     hits: [{ startup: 1.6, active: 0.18, follow: 0.6, hold: { at: 0.7, time: [0.3, 0.9], chance: 0.6, creep: 0.2 }, impact: TOLL }], recovery: 1.6,
     damage: 56, heavy: true, poise: 90, knock: 9, lunge: 1.4, range: 3.6, box: BOW };
   // The Kneeling Sweep: down on one knee, the striker laid low at his right; swept across the stones. Jump it, or roll.
-  const kneelSweep = { id: 'wardenKneel', name: 'The Kneeling Sweep', anim: 'sweep', pose: 'wardenKneel', noParry: true, tracking: { rate: 2.2, commit: 0.6 }, chance: 0.4,
+  const kneelSweep = { id: 'wardenKneel', signal: 'red', name: 'The Kneeling Sweep', anim: 'sweep', pose: 'wardenKneel', noParry: true, tracking: { rate: 2.2, commit: 0.6 }, chance: 0.4,
     hits: [{ startup: 1.15, active: 0.2, follow: 0.35 }], recovery: 1.35,
     damage: 26, poise: 50, knock: 6, lunge: 0.5, range: 3.8, box: KNEEL };
   // The Silent Glide: hands in prayer, he glides at you without a step; the striker falls forward. Parry it.
-  const glide = { id: 'wardenGlide', name: 'The Silent Glide', anim: 'thrust', pose: 'wardenGlide', tracking: { rate: 2.2, commit: 0.5 }, markers: glint(0), minRange: 5, dash: { speed: 9, from: 0.45 },
+  const glide = { id: 'wardenGlide', signal: 'blue', name: 'The Silent Glide', anim: 'thrust', pose: 'wardenGlide', tracking: { rate: 2.2, commit: 0.5 }, markers: glint(0), minRange: 5, dash: { speed: 9, from: 0.45 },
     hits: [{ startup: 1.25, active: 0.16, follow: 0.35 }], recovery: 1.3, damage: 30, heavy: true, poise: 60, knock: 9, lunge: 2, range: 12, box: GLIDE };
   // The Answering Toll: never chosen; it is his answer once his bronze is full (`resonance`). Roll it, or be out of reach.
-  const answer = { id: 'wardenAnswer', name: 'The Answering Toll', anim: 'stomp', pose: 'wardenAnswer', when: 'resonant', noParry: true, rollOnly: true, tracking: { rate: 1.2, commit: 0.4 }, chance: 60,
+  const answer = { id: 'wardenAnswer', signal: 'red', name: 'The Answering Toll', anim: 'stomp', pose: 'wardenAnswer', when: 'resonant', noParry: true, rollOnly: true, tracking: { rate: 1.2, commit: 0.4 }, chance: 60,
     markers: [tollSound(0.5)],
     hits: [{ startup: 1.05, active: 0.2, follow: 0.62, box: BURST(3.6), impact: { ring: 4.2, crack: 0, dust: 10, shake: 0.14 } }], recovery: 1.7,
     damage: 34, heavy: true, poise: 60, knock: 14, lunge: 0, range: 3.6, box: BURST(3.6) };
   // Drinking where he can see it: the glide, sooner.
-  const glidePunish = { ...JSON.parse(JSON.stringify(glide)), id: 'wardenGlidePunish', when: 'healing', minRange: 0, chance: 3,
+  const glidePunish = { ...JSON.parse(JSON.stringify(glide)), id: 'wardenGlidePunish', signal: 'blue', when: 'healing', minRange: 0, chance: 3,
     hits: [{ startup: 0.8, active: 0.16, follow: 0.3 }], tracking: { rate: 3, commit: 0.6 } };
 
   // ---- woken: the bell unwrapped -------------------------------------------------------------------------------------------
   // The Waking (the phase opener): the toll breaks out of him (roll it, or be out of reach). He cannot be hurt through it.
-  const waking = { id: 'wardenWaking', name: 'The Waking', anim: 'stomp', pose: 'wardenWaking', noParry: true, rollOnly: true, invulnerable: true, tracking: { rate: 1.4, commit: 0.5 }, chance: 0.1,
+  const waking = { id: 'wardenWaking', signal: 'red', name: 'The Waking', anim: 'stomp', pose: 'wardenWaking', noParry: true, rollOnly: true, invulnerable: true, tracking: { rate: 1.4, commit: 0.5 }, chance: 0.1,
     markers: [tollSound(0.35)],
     hits: [{ startup: 1.5, active: 0.2, follow: 0.8, box: BURST(4.4), impact: { ring: 5.2, crack: 0, dust: 16, shake: 0.2 } }], recovery: 1.9,
     damage: 30, poise: 50, knock: 14, lunge: 0, range: 3.0, box: BURST(4.4) };
   // The Echo: the striker held level over his head, driven into the stones: the toll runs out along the floor, and its
   // echo comes back in. Jump each ring, or roll it.
-  const echo = { id: 'wardenEcho', name: 'The Echo', anim: 'stomp', pose: 'wardenEcho', noParry: true, tracking: { rate: 1.6, commit: 0.5 }, chance: 0.35,
+  const echo = { id: 'wardenEcho', signal: 'red', name: 'The Echo', anim: 'stomp', pose: 'wardenEcho', noParry: true, tracking: { rate: 1.6, commit: 0.5 }, chance: 0.35,
     markers: [tollSound(0.45)],
     hits: [{ startup: 1.3, active: 0.3, follow: 0.45, box: RING(1.2, 9, 0.3), impact: { ring: 3.0, crack: 1.6, dust: 14, shake: 0.14 } },
            { startup: 0.6, active: 0.36, follow: 0.5, damage: 24, box: RING(9.5, 1.0, 0.36) }], recovery: 1.6,
     damage: 28, poise: 50, knock: 8, lunge: 0, range: 7, box: RING(1.2, 9, 0.3) };
   // The Hundred and Eight: rammed, drawn back and held (short or long), rammed; then the bow and the fall. Parry, parry, roll.
-  const strokes = { id: 'wardenStrokes', name: 'The Hundred and Eight', anim: 'thrust', pose: 'wardenStrokes', tracking: { rate: 2.4, commit: 0.65 }, markers: glint(0, 1), chance: 0.5,
+  const strokes = { id: 'wardenStrokes', signal: 'blue', name: 'The Hundred and Eight', anim: 'thrust', pose: 'wardenStrokes', tracking: { rate: 2.4, commit: 0.65 }, markers: glint(0, 1), chance: 0.5,
     hits: [{ startup: 1.0, active: 0.14, follow: 0.2, box: LOG },
            { startup: 0.6, active: 0.14, follow: 0.2, box: LOG, hold: { at: 0.45, time: [0.1, 0.7], chance: 0.7 } },
            { startup: 1.0, active: 0.18, follow: 0.5, noParry: true, damage: 50, box: BOW, hold: { at: 0.6, time: [0.2, 0.6], chance: 0.4, creep: 0.2 }, impact: TOLL }],
     recovery: 1.5, damage: 26, poise: 50, knock: 7, lunge: 1.2, range: 4.4, box: LOG };
   // The Bow from Above: crouched in prayer; a leap, and down in the Bow's fall. Roll it.
-  const fall = { id: 'wardenFall', name: 'The Bow from Above', anim: 'overhead', pose: 'wardenFall', tracking: { rate: 2.4, commit: 0.45 }, rollOnly: true, noParry: true, minRange: 4, chance: 0.45,
+  const fall = { id: 'wardenFall', signal: 'red', name: 'The Bow from Above', anim: 'overhead', pose: 'wardenFall', tracking: { rate: 2.4, commit: 0.45 }, rollOnly: true, noParry: true, minRange: 4, chance: 0.45,
     hits: [{ startup: 1.2, active: 0.16, follow: 0.5, leap: { from: 0.5, max: 14, short: 1.0 }, impact: { ring: 3.6, crack: 2.0, dust: 18, shake: 0.16 } }], recovery: 1.5,
     damage: 52, heavy: true, poise: 90, knock: 9, lunge: 0, range: 14, box: BOW };
   // Woken, his answer rings twice.
-  const answerTwice = { ...JSON.parse(JSON.stringify(answer)), id: 'wardenAnswerTwice', name: 'The Answering Peal',
+  const answerTwice = { ...JSON.parse(JSON.stringify(answer)), id: 'wardenAnswerTwice', signal: 'red', name: 'The Answering Peal',
     hits: [{ startup: 0.95, active: 0.2, follow: 0.42, box: BURST(3.6), impact: { ring: 4.2, crack: 0, dust: 10, shake: 0.14 } },
            { startup: 0.85, active: 0.2, follow: 0.62, box: BURST(4.0), impact: { ring: 4.8, crack: 0, dust: 10, shake: 0.14 } }] };
 

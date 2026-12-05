@@ -967,14 +967,15 @@ globalThis.host = (() => {
     const hit = msg.hit;
     if (!a || !Number.isSafeInteger(hit) || hit < 0 || hit >= a.hits.length || !canParryHit(a, hit)
       || !recent.some(s => (s.hit || 0) === hit)) return false;   // that very blow was under way
-    // The parried blow must have reached this player: its farthest hit from where the enemy stood during it.
-    const reach = Math.max(...a.hits.map(h => reachOf(h.box || a.box))) + p.radius;
+    // The parried blow must have reached this player: its farthest hit from where the enemy stood during it. (pass 408)
+    // A foe that is no boss is countered from CONFIG.parry.counterRange off his body, the client's own rule (parryTiming).
+    const reach = Math.max(Math.max(...a.hits.map(h => reachOf(h.box || a.box))) + p.radius, e.isBoss() ? 0 : CONFIG.parry.counterRange + e.radius);
     if (!within(p, e, reach, [-Infinity, Infinity], s => s.attack === msg.serial)) return false;
     if (!firstDefence('parry', id, msg, hit)) return false;
     // A delayed parry of an old move still succeeded on that player's screen,
     // but must never cancel an unrelated new move on everybody else's screen.
     sleeping = false;
-    const opened = hit === a.hits.length - 1;
+    const opened = hit === a.hits.length - 1 || !e.isBoss();   // (pass 408) a counter opens a foe that is no boss at once
     if (opened && e.netAttack === msg.serial) e.getParried();
     // Every deflect builds posture, the string's last blow a whole crack (passes 312, 319), once a blow however many
     // players deflect it.

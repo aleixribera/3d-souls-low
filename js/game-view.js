@@ -1,8 +1,8 @@
 'use strict';
 // ============================================================================
-// 11b. Game: lock-on and camera
+// 11b. Game: the boss in frame and camera
 // ============================================================================
-// Lock-on targets, movement input relative to the camera, and the chase camera of the fixed step (`Game.cam`).
+// The boss the camera frames, movement input relative to the camera, and the chase camera of the fixed step (`Game.cam`).
 // Methods of `Game` (js/game.js). The drawn camera (shake, camera feel) is set in Game.render, never here.
 const RAIL_BOX = { x0: 0, x1: 0, z0: 0, z1: 0, y0: 0, y1: 0, ob: null, poly: null };   // boomFit's rail, raised (no allocation)
 Object.assign(Game, {
@@ -28,140 +28,25 @@ Object.assign(Game, {
     const v = new THREE.Vector3(e.x, e.y + e.height * 0.5, e.z).project(this.viewCam());
     return v.z < 1 && Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1 ? v : null;
   },
-  // On the player's level (pass 273, Aleix's note 8): a foe within CONFIG.lock.levelGap m up or down, or a close angle
-  // up or down; a balcony archer over the player is not, until the player climbs to it. A boss always is.
-  onLevel(e) {
-    if (e.isBoss()) return true;
-    const p = this.player, L = CONFIG.lock, dy = Math.abs(e.y - p.y);
-    return dy <= L.levelGap || Math.atan2(dy, Math.hypot(e.x - p.x, e.z - p.z)) <= L.levelAngle;
-  },
-  // Valid targets: in lock range, on the player's level, and on screen or in front of the player. `v`: where on screen
-  // (null if off it).
-  lockable() {
-    const p = this.player;
-    return findEnemies(p, this.enemies, { range: trackingRange(CONFIG.lock.range) })
-      .filter(c => this.onLevel(c.e))
-      .map(c => ({ ...c, v: this.inView(c.e) }))
-      .filter(c => this.level.fullTracking || c.v || isInFront(p, c.e.x, c.e.z));
-  },
   // Where `e` stands round the player as the camera sees it: its angle (rad) from straight ahead, + to the right.
   screenAngle(e) {
     const c = this.cam, p = this.player, fx = c.look.x - c.pos.x, fz = c.look.z - c.pos.z, dx = e.x - p.x, dz = e.z - p.z;
     return Math.atan2(dx * -fz + dz * fx, dx * fx + dz * fz);
   },
-  // Lock-on: the valid targets ordered by closeness to the screen centre, then distance.
-  lockCandidates() {
-    return this.lockable().sort((a, b) => ((a.v ? Math.abs(a.v.x) : 2) - (b.v ? Math.abs(b.v.x) : 2)) || a.d - b.d).map(c => c.e);
-  },
-  // Tab (pass 273, Aleix's note 7): the valid targets in order round the player from the camera's left to its right, an
-  // order that holds while they move (distance reshuffled as they did: back and forth between two).
-  switchCandidates() { return this.lockable().map(c => [c.e, this.screenAngle(c.e)]).sort((a, b) => a[1] - b[1]).map(c => c[0]); },
-  // The next target to the right of the current one, wrapping to the far left; from a target that is not a candidate,
-  // the nearest.
-  nextRight() {
-    const c = this.lockable();
-    if (!c.length) return null;
-    if (!c.some(x => x.e === this.lock)) return c.reduce((b, x) => x.d < b.d ? x : b).e;
-    const a0 = this.screenAngle(this.lock);
-    let right = null, ra = Infinity, left = null, la = Infinity;
-    for (const { e } of c) {
-      if (e === this.lock) continue;
-      const a = this.screenAngle(e);
-      if (a > a0 && a < ra) { ra = a; right = e; }
-      if (a < la) { la = a; left = e; }
-    }
-    return right || left || this.lock;
-  },
-  // After a kill (pass 273): the foe holding the attack turn (js/crowd.js), else the nearest in view, else the old picks
-  // (in front of the player, never behind; never a foe that can't be locked).
-  afterKill() {
-    const p = this.player, pool = this.lockable().filter(c => c.e.fightingPlayer() && (this.level.fullTracking || c.v && isInFront(p, c.e.x, c.e.z))), holder = crowd.turnHolder(this.enemies);
-    if (holder && pool.some(c => c.e === holder)) return holder;
-    const near = pool.filter(c => c.e.def.autoLock !== false).sort((a, b) => a.d - b.d)[0];
-    if (near) return near.e;
-    return this.retarget ? this.retargetPick() : this.lockCandidates().find(e => e.def.autoLock !== false) || null;
-  },
-  // The on-screen target nearest to the current one in direction `dir` (-1 left, 1 right), or null.
-  sideTarget(dir) {
-    const cur = this.inView(this.lock), x0 = cur ? cur.x : 0;
-    let best = null, bestD = Infinity;
-    for (const { e } of findEnemies(this.player, this.enemies, { range: trackingRange(CONFIG.lock.range) })) {
-      const v = e !== this.lock && this.onLevel(e) && this.inView(e), d = v ? (v.x - x0) * dir : 0;
-      if (d > 0 && d < bestD) { bestD = d; best = e; }
-    }
-    return best;
-  },
-  // Always-retarget's pick: the enemy fighting the player (it has noticed the player; never a training dummy) with the
-  // lowest score, its distance from the middle of the screen (0 middle, 1 edge) plus its distance from the player per
-  // `retargetDistance` m. Only enemies that opt out with autoLock:false require explicit targeting.
-  retargetPick() {
-    const L = CONFIG.lock;
-    const pool = this.lockable().filter(({ e }) => e.def.autoLock !== false && e.fightingPlayer());
-    const score = c => (c.v ? Math.abs(c.v.x) : L.offScreenScore) + c.d / L.retargetDistance;
-    let best = null;
-    for (const c of pool) if (!best || score(c) < score(best)) best = c;
-    return best ? best.e : null;
-  },
-  // Lock-on. While `retarget` is on (from every level start, rest and death, and each Q lock-on) a lost or dead target
-  // is replaced at once by retargetPick; releasing the lock with Q turns it off, leaving the one-time lock on each
-  // enemy's first encounter and the next target after a kill (nearest the middle of the screen).
+  // Freeflow has no lock-on (pass 408, docs/combat-freeflow.md: "YES. Biggest change probably"): Q, Tab, the touch tap,
+  // the pad's flick, the auto lock on a foe's first sight and the pick after a kill all went; the direction pushed picks
+  // the foe a blow zips to (Player.zipTarget). What stays of `lock` is the boss the camera frames by itself: the nearest
+  // boss in CONFIG.lock.range that has turned on the player, held until it falls, sleeps, goes out of breakRange or
+  // behind a closed gate. Ordinary foes never take it.
+  // A look by hand (the mouse, the right stick: handLook) lets the frame go for the rest of that fight (`bossLocked`).
   updateLock(dt) {
-    const p = this.player;
     this.lookPush = (this.lookPush || 0) * Math.exp(-CONFIG.mouse.unlockFade * dt);   // (pass 410) only a deliberate look lets a lock go (handLook)
-    // A tap on a foe (js/touch.js) locks onto it, if it may be locked now.
-    const tapped = this.tapLock; this.tapLock = null;
-    if (tapped && tapped !== this.lock && this.lockable().some(c => c.e === tapped)) { this.retarget = true; this.setLock(tapped); events.emit('lock'); }
-    if (input.consume('lock')) {
-      if (this.lock) { this.setLock(null); this.retarget = false; }
-      else {
-        this.retarget = true;
-        const c = this.lockCandidates(); if (c.length) { this.setLock(c[0]); events.emit('lock'); }
-      }
-    }
-    // Switch target: Tab steps to the next foe to the right on screen, wrapping to the far left (from a target that is
-    // not a candidate, to the nearest); a right-stick flick picks the nearest one on that side of the screen.
-    const flick = { PadFlickL: -1, PadFlickR: 1 }[input.pressedCode('switchTarget')] || 0;
-    if (input.consume('switchTarget') && this.lock) {
-      const prev = this.lock;
-      if (flick) { const e = this.sideTarget(flick); if (e) this.setLock(e); }
-      else { const e = this.nextRight(); if (e) this.setLock(e); }
-      if (this.lock !== prev) events.emit('switchTarget');
-    }
-    // Auto lock-on (retarget off): the first time each enemy comes into range (and into view), lock onto it
-    // unless already locked. An enemy is only ever auto-locked once.
-    if (p.alive()) {
-      for (const { e } of findEnemies(p, this.enemies, { range: trackingRange(CONFIG.lock.autoRange) })) {
-        if (e.def.autoLock === false || e.discovered || !this.onLevel(e) || (!this.level.fullTracking && !this.inView(e) && !isInFront(p, e.x, e.z))) continue;
-        e.discovered = true;
-        if (!this.lock && !this.retarget) this.setLock(e);
-      }
-      // A boss fight takes the lock (PLAN.md, the player rework's controls): the moment a boss in lock range turns on the
-      // player, lock-on holds it and the camera follows it, so a touchpad never has to aim. Once per fight (each boss,
-      // each life: a respawn makes it anew); Q lets it go for the rest of that fight. Ordinary foes keep the rules above.
-      if (this.kind !== 'bossBattle') for (const { e } of findEnemies(p, this.enemies, { range: trackingRange(CONFIG.lock.range) })) {
-        if (e.bossLocked || !e.isBoss() || !e.fightingPlayer()) continue;   // findEnemies: awake, alive, no gate between
-        e.bossLocked = true; this.retarget = true;
-        if (this.lock !== e) { this.setLock(e); events.emit('lock', { auto: true }); }
-      }
-    }
-    const t = this.lock;
-    if (t && !t.alive() && p.alive()) {   // the target fell: after a beat that lets the kill land, on to the next (afterKill)
-      this.setLock(null); this.killWait = CONFIG.lock.killBeat;
-    } else if (t) {
-      if (!t.alive() || !t.awake() || !p.alive() || closedGateBetween(p, t) || Math.hypot(t.x - p.x, t.z - p.z) > trackingRange(CONFIG.lock.breakRange)) this.setLock(null);
-      else {
-        // Off screen, or hidden behind cover (walls, pillars, props, floors): let go only once it has lasted a while.
-        this.lockLost = this.level.fullTracking || this.inView(t) ? 0 : this.lockLost + dt;
-        this.lockHidden = gateBetween(p, t) ? this.lockHidden + dt : 0;
-        if (this.lockLost > CONFIG.lock.lostTime || this.lockHidden > CONFIG.lock.coverTime) this.setLock(null);
-      }
-    }
-    if (this.killWait > 0 && !this.lock) {
-      if ((this.killWait -= dt) <= 1e-9) { this.killWait = 0; if (p.alive()) { const e = this.afterKill(); if (e) this.setLock(e); } }
-      return;
-    }
-    this.killWait = 0;
-    if (this.retarget && !this.lock && p.alive()) { const e = this.retargetPick(); if (e) this.setLock(e); }
+    const p = this.player, t = this.lock;
+    if (t && (!t.alive() || !t.awake() || !p.alive() || closedGateBetween(p, t) || Math.hypot(t.x - p.x, t.z - p.z) > trackingRange(CONFIG.lock.breakRange))) this.setLock(null);
+    if (this.lock || !p.alive()) return;
+    let best = null;
+    for (const c of findEnemies(p, this.enemies, { range: trackingRange(CONFIG.lock.range) })) if (c.e.isBoss() && !c.e.bossLocked && c.e.fightingPlayer() && (!best || c.d < best.d)) best = c;
+    if (best) { best.e.bossLocked = true; this.setLock(best.e); events.emit('lock', { auto: true }); }
   },
 
   // ---- camera ----------------------------------------------------------------------------------

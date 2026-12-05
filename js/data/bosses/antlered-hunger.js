@@ -272,67 +272,67 @@
 
   // ---- what it knows from the start ----
   // Claw Rake: right, then left. Parry both. Learned: a third with both claws, held back for your roll (parry it).
-  const rake = { id: 'rake', name: 'Moss Rake', anim: 'sweep', pose: 'hungerRake', tracking: { rate: 3.0, commit: 0.65 }, markers: glint(0, 1), learns: 'rakeLearned',
+  const rake = { id: 'rake', signal: 'blue', name: 'Moss Rake', anim: 'sweep', pose: 'hungerRake', tracking: { rate: 3.0, commit: 0.65 }, markers: glint(0, 1), learns: 'rakeLearned',
     hits: [{ startup: 0.75, active: 0.14, follow: 0.4, tell: 'clawR' }, { startup: 0.5, active: 0.14, follow: 0.35, tell: 'clawL' }], recovery: 1.3,
     followUps: [{ attack: 'slam', if: 'far', chance: 0.19 }],
     damage: 26, poise: 45, knock: 6, lunge: 2.2, range: 4.2, box: RAKE };
-  const rakeLearned = { ...JSON.parse(JSON.stringify(rake)), id: 'rakeLearned', name: 'Moss Rake, Learned', pose: 'hungerRakeLearned', learned: true, learns: undefined, markers: glint(0, 1, 2),
+  const rakeLearned = { ...JSON.parse(JSON.stringify(rake)), id: 'rakeLearned', signal: 'blue', name: 'Moss Rake, Learned', pose: 'hungerRakeLearned', learned: true, learns: undefined, markers: glint(0, 1, 2),
     hits: [...rake.hits.map(h => ({ ...h })), { startup: 0.95, active: 0.15, follow: 0.45, tell: 'clawR', damage: 34, box: SCISSOR, hold: { at: 0.55, time: [0.25, 0.55], chance: 1 } }],
     recovery: 1.5 };
   delete rakeLearned.learns;
   // Antler Hook: the skull dipped low to its left; heaved up and across. Parry it or roll it (pass 93). Learned: hooked straight back the other way.
-  const hook = { id: 'hook', name: 'Hat Rack', anim: 'sweep', pose: 'hungerHook', tracking: { rate: 2.4, commit: 0.6 }, learns: 'hookLearned', chance: 0.7,
+  const hook = { id: 'hook', signal: 'blue', name: 'Hat Rack', anim: 'sweep', pose: 'hungerHook', tracking: { rate: 2.4, commit: 0.6 }, learns: 'hookLearned', chance: 0.7,
     hits: [{ startup: 1.0, active: 0.16, follow: 0.45, tell: 'antlers' }], recovery: 1.4,
     damage: 32, heavy: true, poise: 60, knock: 9, lunge: 1.4, range: 3.8, box: HOOK };
-  const hookLearned = { ...hook, id: 'hookLearned', name: 'Hat Rack, Learned', pose: 'hungerHookLearned', learned: true, learns: undefined,
+  const hookLearned = { ...hook, id: 'hookLearned', signal: 'blue', name: 'Hat Rack, Learned', pose: 'hungerHookLearned', learned: true, learns: undefined,
     hits: [{ ...hook.hits[0], follow: 0.2 }, { startup: 0.6, active: 0.16, follow: 0.5, tell: 'antlers', damage: 30 }], recovery: 1.5 };
   delete hookLearned.learns;
   // Rearing Pound: up on its hind legs, both claws high; held; down onto its fists. Parry it as the fists come (pass 133:
   // its claws are its weapons) or roll it. Learned: up again and down again a stride on, the floor jumping round it (jump
   // that, or roll it: no guard turns the floor).
-  const slam = { id: 'slam', name: 'Root Stamp', anim: 'chop', pose: 'hungerHammer', tracking: { rate: 2.2, commit: 0.55 }, markers: glint(0), learns: 'slamLearned', chance: 0.6,
+  const slam = { id: 'slam', signal: 'blue', name: 'Root Stamp', anim: 'chop', pose: 'hungerHammer', tracking: { rate: 2.2, commit: 0.55 }, markers: glint(0), learns: 'slamLearned', chance: 0.6,
     hits: [{ startup: 1.25, active: 0.14, follow: 0.5, tell: 'clawR', hold: { at: 0.6, time: [0.2, 0.6], chance: 0.5 }, impact: SHATTER }], recovery: 2.0,
     damage: 44, heavy: true, poise: 80, knock: 9, lunge: 1.4, range: 3.8, box: HAMMER };
-  const slamLearned = { ...slam, id: 'slamLearned', name: 'Root Stamp, Learned', pose: 'hungerHammerLearned', learned: true, learns: undefined,
+  const slamLearned = { ...slam, id: 'slamLearned', signal: 'blue', name: 'Root Stamp, Learned', pose: 'hungerHammerLearned', learned: true, learns: undefined,
     hits: [{ ...slam.hits[0], follow: 0.2 }, { startup: 0.85, active: 0.18, follow: 0.6, tell: 'clawR', noParry: true, damage: 30, box: RING(6.5, 0.2), impact: { ring: 4.2, crack: 1.4, dust: 18, shake: 0.16 } }],
     recovery: 2.0 };
   delete slamLearned.learns;
   // Antler Charge: its head down, a fist pawing back; it runs you down. Parry the antlers, step aside or roll. Learned:
   // past you it turns on its haunches and comes again (parry that too).
-  const charge = { id: 'charge', name: 'Thicket Charge', anim: 'thrust', pose: 'hungerCharge', tracking: { rate: 2.4, commit: 0.6 }, markers: glint(0), learns: 'chargeLearned', minRange: 5, chance: 0.45,
+  const charge = { id: 'charge', signal: 'blue', name: 'Thicket Charge', anim: 'thrust', pose: 'hungerCharge', tracking: { rate: 2.4, commit: 0.6 }, markers: glint(0), learns: 'chargeLearned', minRange: 5, chance: 0.45,
     dash: { speed: 13, from: 0.5 }, hits: [{ startup: 1.05, active: 0.16, follow: 0.45, tell: 'antlers' }], recovery: 1.7,
     damage: 40, heavy: true, poise: 70, knock: 10, lunge: 2.6, range: 15, box: RAM };
-  const chargeLearned = { ...charge, id: 'chargeLearned', name: 'Thicket Charge, Learned', pose: 'hungerChargeLearned', learned: true, learns: undefined, markers: glint(0, 1),
+  const chargeLearned = { ...charge, id: 'chargeLearned', signal: 'blue', name: 'Thicket Charge, Learned', pose: 'hungerChargeLearned', learned: true, learns: undefined, markers: glint(0, 1),
     hits: [{ ...charge.hits[0], follow: 0.25 }, { startup: 0.85, active: 0.16, follow: 0.5, tell: 'antlers', damage: 36, step: { from: 0.4, speed: 12, side: 0 } }], recovery: 1.8 };
   delete chargeLearned.learns;
   // Hind Kick: only at someone behind it. Its weight on its fists, its hind legs drawn up; both kicked out behind. Parry
   // the hooves or roll. Learned: off the kick it wheels a whole turn round with its right claw out (parry that too, roll
   // it, or be out of reach).
-  const hindKick = { id: 'hindKick', name: 'Hind Kick', anim: 'stomp', pose: 'hungerKick', markers: glint(0), when: 'behind', tracking: { rate: 1, commit: 0.3 }, learns: 'hindKickLearned', chance: 1.6,
+  const hindKick = { id: 'hindKick', signal: 'blue', name: 'Hind Kick', anim: 'stomp', pose: 'hungerKick', markers: glint(0), when: 'behind', tracking: { rate: 1, commit: 0.3 }, learns: 'hindKickLearned', chance: 1.6,
     hits: [{ startup: 0.9, active: 0.14, follow: 0.35, tell: 'hind' }], recovery: 1.3,
     damage: 30, poise: 50, knock: 10, lunge: 0, range: 4.2, box: KICK };
-  const hindKickLearned = { ...hindKick, id: 'hindKickLearned', name: 'Hind Kick, Learned', pose: 'hungerKickLearned', learned: true, learns: undefined, when: undefined, markers: glint(0, 1),
+  const hindKickLearned = { ...hindKick, id: 'hindKickLearned', signal: 'blue', name: 'Hind Kick, Learned', pose: 'hungerKickLearned', learned: true, learns: undefined, when: undefined, markers: glint(0, 1),
     hits: [{ ...hindKick.hits[0], follow: 0.15 }, { startup: 0.62, active: 0.16, follow: 0.4, tell: 'clawR', damage: 26, box: WHEEL }], recovery: 1.5 };
   delete hindKickLearned.learns; delete hindKickLearned.when;
 
   // ---- starving: the second half of its health ----
   // The Roar (the phase opener): its skull thrown back, its arms flung wide; a ring of force through the floor. Jump it or
   // roll it. The change itself hurts nobody.
-  const roar = { id: 'roar', name: 'The Bellow', anim: 'overhead', pose: 'hungerRoar', noParry: true, rollOnly: true, tracking: { rate: 1.6, commit: 0.4 }, minRange: 0.1, chance: 0.2,
+  const roar = { id: 'roar', signal: 'red', name: 'The Bellow', anim: 'overhead', pose: 'hungerRoar', noParry: true, rollOnly: true, tracking: { rate: 1.6, commit: 0.4 }, minRange: 0.1, chance: 0.2,
     hits: [{ startup: 1.3, active: 0.18, follow: 0.5, tell: 'antlers', box: RING(10), impact: { ring: 4.0, crack: 0, dust: 14, shake: 0.22 } }], recovery: 1.62,
     damage: 24, heavy: true, poise: 60, knock: 8, lunge: 0, range: 8, box: RING(10) };
   // The Fall: crouched on its haunches; over the pillars and down on you, the floor jumping round it. Roll it. Learned: it
   // leaps on after you once more before the floor jumps.
   const LAND_HIT = { startup: 1.4, active: 0.16, follow: 0.7, tell: 'clawR', leap: { from: 0.4, max: 15, short: 1.4 }, impact: { ring: 6.0, crack: 2.8, dust: 26, shake: 0.2 } };
   const SHOCK_HIT = { startup: 0.3, active: 0.18, follow: 0.5, tell: 'clawR', box: { ...RING(8), ring: { from: 1.5, to: 8, width: 1.6, time: 0.18 } }, impact: { ring: 4.5, crack: 0, dust: 14, shake: 0.12 } };
-  const leap = { id: 'leap', name: 'Canopy Drop', anim: 'chop', pose: 'hungerLeap', noParry: true, rollOnly: true, tracking: { rate: 2.4, commit: 0.5 }, minRange: 5, chance: 0.5, learns: 'leapLearned',
+  const leap = { id: 'leap', signal: 'red', name: 'Canopy Drop', anim: 'chop', pose: 'hungerLeap', noParry: true, rollOnly: true, tracking: { rate: 2.4, commit: 0.5 }, minRange: 5, chance: 0.5, learns: 'leapLearned',
     hits: [LAND_HIT, SHOCK_HIT], recovery: 2.7, damage: 50, heavy: true, poise: 90, knock: 10, lunge: 0, range: 16, box: LANDING };
-  const leapLearned = { ...leap, id: 'leapLearned', name: 'Canopy Drop, Learned', pose: 'hungerLeapLearned', learned: true, learns: undefined,
+  const leapLearned = { ...leap, id: 'leapLearned', signal: 'red', name: 'Canopy Drop, Learned', pose: 'hungerLeapLearned', learned: true, learns: undefined,
     hits: [{ ...LAND_HIT, follow: 0.3 }, { startup: 0.8, active: 0.16, follow: 0.6, tell: 'clawR', leap: { from: 0.3, max: 10, short: 1.2 }, damage: 40, impact: { ring: 5.0, crack: 2.2, dust: 22, shake: 0.18 } }, SHOCK_HIT],
     recovery: 2.7 };
   delete leapLearned.learns;
   // Starving Frenzy: right, left, right, a stride into each (parry them), then both fists down (roll that).
-  const frenzy = { id: 'frenzy', name: 'Starving Frenzy', anim: 'sweep', pose: 'hungerFrenzy', tracking: { rate: 3.0, commit: 0.7 }, markers: glint(0, 1, 2), chance: 0.5,
+  const frenzy = { id: 'frenzy', signal: 'blue', name: 'Starving Frenzy', anim: 'sweep', pose: 'hungerFrenzy', tracking: { rate: 3.0, commit: 0.7 }, markers: glint(0, 1, 2), chance: 0.5,
     hits: [{ startup: 0.65, active: 0.13, follow: 0.3, tell: 'clawR', step: { from: 0.3, speed: 3, side: 0 } }, { startup: 0.42, active: 0.13, follow: 0.3, tell: 'clawL', step: { from: 0.2, speed: 3, side: 0 } },
            { startup: 0.45, active: 0.13, follow: 0.35, tell: 'clawR', step: { from: 0.2, speed: 3, side: 0 } },
            { startup: 0.9, active: 0.15, follow: 0.5, tell: 'clawR', noParry: true, damage: 40, box: HAMMER, hold: { at: 0.5, time: [0.15, 0.45], chance: 0.4 }, impact: SHATTER }],

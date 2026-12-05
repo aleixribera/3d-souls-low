@@ -296,50 +296,50 @@ MODEL_DEFS.paleMeridian = {
     attacks: [
       // ---- meridian (Phase 1) -------------------------------------------------------------------------------------------
       // The Crescent Draw: low coil, rising crescent arc -> spinning reverse cleave that plants 1 silver Prism.
-      { id: 'crescentDraw', name: 'The Crescent Draw', anim: 'sweep', pose: 'vesperCrescent', tracking: { rate: 2.6, commit: 0.65 }, markers: glint(0, 1),
+      { id: 'crescentDraw', signal: 'blue', name: 'The Crescent Draw', anim: 'sweep', pose: 'vesperCrescent', tracking: { rate: 2.6, commit: 0.65 }, markers: glint(0, 1),
         hits: [{ startup: 0.98, active: 0.15, follow: 0.42, hold: { at: 0.55, time: [0.22, 0.65], chance: 0.4 } },
                { startup: 0.48, active: 0.15, follow: 0.4, step: { from: 0.18, speed: 3.2, side: 0 }, prism: { at: [[2.4, 3.0]] } }], recovery: 1.65,
         followUps: [{ attack: 'turnArc', if: 'behind', chance: 0.38 }],
         damage: 28, poise: 45, knock: 6, lunge: 1.5, range: 4.3, box: ARC },
       // Meridian Line: glaive levelled at the right hip, delayed piercing lunge thrust that plants 1 Prism.
-      { id: 'meridianThrust', name: 'Meridian Line', anim: 'thrust', pose: 'vesperThrust', tracking: { rate: 3.1, commit: 0.72 }, markers: glint(0),
+      { id: 'meridianThrust', signal: 'blue', name: 'Meridian Line', anim: 'thrust', pose: 'vesperThrust', tracking: { rate: 3.1, commit: 0.72 }, markers: glint(0),
         hits: [{ startup: 1.0, active: 0.14, follow: 0.45, hold: { at: 0.58, time: [0.25, 0.75], chance: 0.45 }, prism: { at: [[3.4, -2.8]] } }], recovery: 1.55,
         damage: 34, poise: 55, knock: 8, lunge: 3.6, range: 5.6, box: THRUST },
       // Astrolabe Waltz: rhythmic 3-hit deflectable anime combo (forehand -> backhand -> heavy plunging moon-cleave).
-      { id: 'astrolabeWaltz', name: 'Astrolabe Waltz', anim: 'sweep', pose: 'vesperWaltz', tracking: { rate: 2.8, commit: 0.62 }, markers: glint(0, 1, 2), chance: 0.85,
+      { id: 'astrolabeWaltz', signal: 'blue', name: 'Astrolabe Waltz', anim: 'sweep', pose: 'vesperWaltz', tracking: { rate: 2.8, commit: 0.62 }, markers: glint(0, 1, 2), chance: 0.85,
         hits: [{ startup: 0.92, active: 0.14, follow: 0.36 },
                { startup: 0.42, active: 0.14, follow: 0.38, step: { from: 0.15, speed: 3.2, side: 0 } },
                { startup: 0.64, active: 0.15, follow: 0.45, damage: 36, box: CHOP, impact: { ring: 2.2, crack: 1.0, dust: 10, shake: 0.09 } }], recovery: 1.85,
         followUps: [{ attack: 'turnArc', if: 'behind', chance: 0.32 }],
         damage: 25, poise: 45, knock: 6, lunge: 1.4, range: 4.2, box: ARC },
       // Zenith Fall: glaive lifted straight overhead like a sundial needle, held; heavy deflectable cleave.
-      { id: 'zenithFall', name: 'Zenith Fall', anim: 'chop', pose: 'vesperZenith', tracking: { rate: 2.2, commit: 0.6 }, markers: glint(0), chance: 0.75,
+      { id: 'zenithFall', signal: 'blue', name: 'Zenith Fall', anim: 'chop', pose: 'vesperZenith', tracking: { rate: 2.2, commit: 0.6 }, markers: glint(0), chance: 0.75,
         hits: [{ startup: 1.28, active: 0.15, follow: 0.5, hold: { at: 0.58, time: [0.25, 0.8], chance: 0.45 },
                  impact: { ring: 2.6, crack: 1.2, dust: 14, shake: 0.11 } }], recovery: 1.88,
         followUps: [{ attack: 'crescentDraw', if: 'near', chance: 0.22 }],
         damage: 40, heavy: true, poise: 70, knock: 9, lunge: 1.3, range: 4.5, box: CHOP },
       // Sow the Glass: sweeping vault backward that plants 2 flanking silver Prisms across the arena.
-      { id: 'prismSeed', name: 'Sow the Glass', anim: 'sweep', pose: 'vesperSow', tracking: { rate: 2.4, commit: 0.55 }, markers: glint(0), chance: 0.55,
+      { id: 'prismSeed', signal: 'blue', name: 'Sow the Glass', anim: 'sweep', pose: 'vesperSow', tracking: { rate: 2.4, commit: 0.55 }, markers: glint(0), chance: 0.55,
         hits: [{ startup: 0.86, active: 0.16, follow: 0.42, leap: { from: 0.25, max: 6.5, back: 4.6 },
                  prism: { at: [[3.0, -3.6], [3.0, 3.6]] } }], recovery: 1.5,
         damage: 24, poise: 35, knock: 6, lunge: 0, range: 5.5, box: WIDE },
       // Alignment: open-hand command when 2+ Prisms are up; every prism locks its sightline (chime!) and fires at once!
-      { id: 'starAlignment', name: 'Alignment', anim: 'overhead', pose: 'vesperAlign', when: 'prismed', tracking: { rate: 2.2, commit: 0.5 }, chance: 0.34,
+      { id: 'starAlignment', signal: 'red', name: 'Alignment', anim: 'overhead', pose: 'vesperAlign', when: 'prismed', tracking: { rate: 2.2, commit: 0.5 }, chance: 0.34,
         markers: [{ event: 'sound', sound: 'prismLock', at: 'windup', t: 0.5, vel: 0.85 }, { event: 'sound', sound: 'prismLance', at: 'active', t: 0, vel: 0.9 }],
         hits: [{ startup: 1.35, active: 0.15, follow: 0.45, tell: 'hand', prismFire: { lock: 0.45, len: 24, keep: false } }], recovery: 1.85,
         damage: 26, poise: 45, knock: 7, lunge: 0, range: 22, box: PLAIN },
       // Waning Turn: behind-reaction crescent sweep.
-      { id: 'turnArc', name: 'Waning Turn', anim: 'sweep', pose: 'vesperTurn', when: 'behind', tracking: { rate: 1.2, commit: 0.35 }, markers: glint(0), chance: 3.8,
+      { id: 'turnArc', signal: 'blue', name: 'Waning Turn', anim: 'sweep', pose: 'vesperTurn', when: 'behind', tracking: { rate: 1.2, commit: 0.35 }, markers: glint(0), chance: 3.8,
         hits: [{ startup: 0.64, active: 0.15, follow: 0.32 }], recovery: 1.38,
         damage: 26, poise: 40, knock: 8, lunge: 0, range: 3.8, box: { w: 4.8, h: 1.8, d: 4.8, fwd: -0.5, y: 1.1 } },
       // The Watcher's Eye: punishes careless healing with a rapid lunging meridian thrust.
-      { id: 'needlePunish', name: 'Meridian Line', anim: 'thrust', pose: 'vesperThrust', when: 'healing', tracking: { rate: 3.4, commit: 0.78 }, markers: glint(0), chance: 2.8,
+      { id: 'needlePunish', signal: 'blue', name: 'Meridian Line', anim: 'thrust', pose: 'vesperThrust', when: 'healing', tracking: { rate: 3.4, commit: 0.78 }, markers: glint(0), chance: 2.8,
         hits: [{ startup: 0.62, active: 0.15, follow: 0.35 }], recovery: 1.5,
         damage: 30, poise: 50, knock: 8, lunge: 4.8, range: 7.2, box: THRUST },
 
       // ---- eclipse (Phase 2) --------------------------------------------------------------------------------------------
       // The Eclipse Opens (invulnerable opener): fair expanding lunar ring + plants 3 Prisms in a triangle!
-      { id: 'eclipseOpen', name: 'The Eclipse Opens', anim: 'stomp', pose: 'vesperEclipseOpen', noParry: true, rollOnly: true, invulnerable: true,
+      { id: 'eclipseOpen', signal: 'red', name: 'The Eclipse Opens', anim: 'stomp', pose: 'vesperEclipseOpen', noParry: true, rollOnly: true, invulnerable: true,
         tracking: { rate: 1.6, commit: 0.45 }, chance: 0.08,
         markers: [{ event: 'sound', sound: 'prismLock', at: 'windup', t: 0.4, vel: 0.9 }, { event: 'sound', sound: 'prismLance', at: 'active', t: 0, vel: 0.95 }],
         hits: [{ startup: 1.52, active: 0.46, follow: 0.45, box: RING(0.6, 8.2, 1.3, 0.46),
@@ -347,19 +347,19 @@ MODEL_DEFS.paleMeridian = {
                  impact: { ring: 4.2, crack: 1.6, dust: 16, shake: 0.16 } }], recovery: 2.05,
         damage: 30, poise: 50, knock: 9, lunge: 0, range: 7.5, box: RING(0.6, 8.2, 1.3, 0.46) },
       // Step Through Glass: anime blink-step right into a razor two-hit crescent combo that plants 1 Prism!
-      { id: 'mirrorStep', name: 'Step Through Glass', anim: 'sweep', pose: 'vesperMirrorStep', tracking: { rate: 3.0, commit: 0.65 }, markers: glint(0, 1), minRange: 4.0, chance: 0.85,
+      { id: 'mirrorStep', signal: 'blue', name: 'Step Through Glass', anim: 'sweep', pose: 'vesperMirrorStep', tracking: { rate: 3.0, commit: 0.65 }, markers: glint(0, 1), minRange: 4.0, chance: 0.85,
         hits: [{ startup: 0.95, active: 0.15, follow: 0.36, blink: { from: 0.42, dist: 2.6, time: 0.22 } },
                { startup: 0.44, active: 0.15, follow: 0.42, step: { from: 0.15, speed: 3.4, side: 0 }, prism: { at: [[2.6, -2.8]] } }], recovery: 1.72,
         damage: 28, poise: 45, knock: 7, lunge: 1.4, range: 13.0, box: ARC },
       // Eclipse Crossfire: locks & fires every active Prism in violet-silver crossfire, then leaps into a heavy plunge!
-      { id: 'eclipseCross', name: 'Eclipse Crossfire', anim: 'chop', pose: 'vesperCrossfire', when: 'prismed', tracking: { rate: 2.4, commit: 0.5 }, chance: 0.32,
+      { id: 'eclipseCross', signal: 'blue', name: 'Eclipse Crossfire', anim: 'chop', pose: 'vesperCrossfire', when: 'prismed', tracking: { rate: 2.4, commit: 0.5 }, chance: 0.32,
         markers: [{ event: 'sound', sound: 'prismLock', at: 'windup', t: 0.48, vel: 0.9 }, { event: 'sound', sound: 'prismLance', at: 'active', t: 0, vel: 0.95 }],
         hits: [{ startup: 1.30, active: 0.15, follow: 0.52, tell: 'hand', prismFire: { lock: 0.45, len: 26, keep: false }, box: PLAIN },
                { startup: 0.98, active: 0.16, follow: 0.48, leap: { from: 0.34, max: 11.5, short: 1.1 }, damage: 36, box: CHOP,
                  impact: { ring: 3.2, crack: 1.4, dust: 16, shake: 0.13 } }], recovery: 2.15,
         damage: 26, heavy: true, poise: 70, knock: 9, lunge: 0, range: 22, box: CHOP },
       // Lunar Tempest: sunk low, the glaive trailed behind her heel; four parried blows, the last a rising cut that plants 2 Prisms.
-      { id: 'lunarTempest', name: 'Lunar Tempest', anim: 'sweep', pose: 'vesperTempest', tracking: { rate: 3.1, commit: 0.65 }, markers: glint(0, 1, 2, 3), chance: 0.8,
+      { id: 'lunarTempest', signal: 'blue', name: 'Lunar Tempest', anim: 'sweep', pose: 'vesperTempest', tracking: { rate: 3.1, commit: 0.65 }, markers: glint(0, 1, 2, 3), chance: 0.8,
         hits: [{ startup: 0.86, active: 0.13, follow: 0.32, box: WIDE },
                { startup: 0.36, active: 0.13, follow: 0.32, step: { from: 0.12, speed: 3.2, side: 0 } },
                { startup: 0.40, active: 0.14, follow: 0.36, step: { from: 0.15, speed: 2.8, side: 0 } },
@@ -367,7 +367,7 @@ MODEL_DEFS.paleMeridian = {
         damage: 22, poise: 40, knock: 6, lunge: 1.2, range: 4.4, box: ARC },
       // The Lens Opens (pass 300): the glaive raised level overhead (roll the ring of light), four prisms set round her,
       // then her left hand points at you and every prism fires at once (roll across the lines).
-      { id: 'lensOpen', name: 'The Lens Opens', anim: 'stomp', pose: 'vesperLens', noParry: true, rollOnly: true, tracking: { rate: 2.0, commit: 0.5 }, chance: 0.3,
+      { id: 'lensOpen', signal: 'red', name: 'The Lens Opens', anim: 'stomp', pose: 'vesperLens', noParry: true, rollOnly: true, tracking: { rate: 2.0, commit: 0.5 }, chance: 0.3,
         markers: [{ event: 'sound', sound: 'prismLock', at: 'windup', t: 0.45, vel: 0.9, hit: 1 }, { event: 'sound', sound: 'prismLance', at: 'active', t: 0, vel: 0.95, hit: 1 }],
         hits: [{ startup: 1.4, active: 0.4, follow: 0.4, box: RING(0.6, 6.5, 1.2, 0.4),
                  prism: { at: [[3.6, 3.6], [3.6, -3.6], [-3.6, 3.6], [-3.6, -3.6]] }, impact: { ring: 3.6, crack: 1.4, dust: 14, shake: 0.14 } },

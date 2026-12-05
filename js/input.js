@@ -30,10 +30,10 @@ const DEFAULT_ACTIONS = Object.freeze({
   // fires is the moveset's (a press of `ability1`..`ability4`).
   ability1: ['Digit1', 'PadUp', 'TouchAbility1'], ability2: ['Digit2', 'PadRight', 'TouchAbility2'], ability3: ['Digit3', 'PadDown', 'TouchAbility3'], ability4: ['Digit4', 'PadLeft', 'TouchAbility4'],
   recenter: ['KeyI', 'PadR3'],   // the camera round behind the player (js/game-view.js keyLook)
-  // Retired from the keyboard, mouse and pad (above), until the rework removes them from the moveset: each keeps only
-  // its touch button (the phone's controls are unchanged) and a locked view's flicks, while a boss fight still locks on.
-  // On touch the counter still shares the block's button, so there a tap counters only from the guard (live).
-  heavy: ['TouchHeavy'], block: ['TouchBlock'], lock: ['TouchLock'], switchTarget: ['PadFlickL', 'PadFlickR'], camLeft: [], camRight: [],
+  // Retired from every device (pass 408: no lock-on, no held block, no heavy key): `heavy` and `block` stay as names a
+  // bot's hands and the tests press, on codes no device sends; the touch deflect button is the counter's alone, so a
+  // tap there always counters. The stun on E takes the heavy's swing when the combo pass builds it.
+  heavy: ['TouchHeavy'], block: ['TouchGuard'], camLeft: [], camRight: [],
 });
 const ACTIONS = {};
 function aliasActions() { for (const [old, a] of Object.entries(ACTION_ALIASES)) ACTIONS[old] = ACTIONS[a]; }

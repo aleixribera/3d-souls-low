@@ -272,64 +272,64 @@
 
   // ---- the gaoler --------------------------------------------------------------------------------------------------------
   // Club Sweep: hauled back low behind its right hip; flat across at your hips. Parry it.
-  const sweep = { id: 'sweep', name: 'Key Swing', anim: 'sweep', pose: 'giantSweep', tracking: { rate: 1.6, commit: 0.6 }, markers: glint(0),
+  const sweep = { id: 'sweep', signal: 'blue', name: 'Key Swing', anim: 'sweep', pose: 'giantSweep', tracking: { rate: 1.6, commit: 0.6 }, markers: glint(0),
     hits: [{ startup: 1.45, active: 0.14, follow: 0.42 }], recovery: 1.3, damage: 32, heavy: true, poise: 70, knock: 10, lunge: 0.6, range: 3.6, box: SWEEP };
   // Stomp: a foot raised high over you; down. Its answer to standing under it. Roll it, or jump it.
-  const stomp = { id: 'stomp', name: 'Bootstomp', anim: 'stomp', pose: 'giantStomp', tracking: { rate: 1.2, commit: 0.5 }, rollOnly: true, chance: 0.5,
+  const stomp = { id: 'stomp', signal: 'red', name: 'Bootstomp', anim: 'stomp', pose: 'giantStomp', tracking: { rate: 1.2, commit: 0.5 }, rollOnly: true, chance: 0.5,
     hits: [{ startup: 1.25, active: 0.12, follow: 0.38, tell: 'footL', hold: { at: 0.55, time: [0.3, 0.8], chance: 0.5 }, impact: { ring: 2.8, crack: 1.2, dust: 12, shake: 0.12 } }], recovery: 1.05,
     damage: 24, heavy: true, poise: 60, knock: 8, lunge: 0, range: 2.6, box: STOMP };
   // The Long Claw: drawn up over its left shoulder; raked down across before it. Parry it.
-  const claw = { id: 'giantClaw', name: 'Cage Swipe', anim: 'sweep', pose: 'giantClaw', tracking: { rate: 2.0, commit: 0.65 }, markers: glint(0), chance: 0.6,
+  const claw = { id: 'giantClaw', signal: 'blue', name: 'Cage Swipe', anim: 'sweep', pose: 'giantClaw', tracking: { rate: 2.0, commit: 0.65 }, markers: glint(0), chance: 0.6,
     hits: [{ startup: 1.15, active: 0.14, follow: 0.35, tell: 'claw' }], recovery: 1.1, damage: 28, poise: 55, knock: 7, lunge: 1.2, range: 4.2, box: CLAW };
   // Gaol Slam: the club high on its right, the claw aimed at you; held; down into the floor. Roll it.
-  const slam = { id: 'giantSlam', name: 'Lock Down', anim: 'chop', pose: 'giantSlam', tracking: { rate: 1.8, commit: 0.5 }, rollOnly: true, chance: 0.45,
+  const slam = { id: 'giantSlam', signal: 'red', name: 'Lock Down', anim: 'chop', pose: 'giantSlam', tracking: { rate: 1.8, commit: 0.5 }, rollOnly: true, chance: 0.45,
     hits: [{ startup: 1.5, active: 0.13, follow: 0.5, hold: { at: 0.6, time: [0.3, 0.9], chance: 0.55 }, impact: SHATTER }], recovery: 1.45,
     damage: 46, heavy: true, poise: 90, knock: 9, lunge: 1.0, range: 3.8, box: SLAM };
   // The Taking: crouched, the open hand held out wide and low; it scoops you off the floor and holds you up before
   // its skull. Roll it; caught, struggle.
-  const taking = { id: 'giantTaking', name: 'Into the Collection', anim: 'thrust', pose: 'giantTaking', tracking: { rate: 1.8, commit: 0.6 }, rollOnly: true, noParry: true, chance: 0.45,
+  const taking = { id: 'giantTaking', signal: 'red', name: 'Into the Collection', anim: 'thrust', pose: 'giantTaking', tracking: { rate: 1.8, commit: 0.6 }, rollOnly: true, noParry: true, chance: 0.45,
     hits: [{ startup: 1.35, active: 0.16, follow: 2.4, tell: 'claw', seize: GRIP }], recovery: 1.1,
     damage: 8, poise: 40, knock: 0, lunge: 1.6, range: 3.6, box: SCOOP };
   // Club and Claw: the club cocked across to its left; a backhand (parry it), the claw (parry it), then the club high and
   // down (roll it).
-  const clubClaw = { id: 'giantClubClaw', name: 'Key and Cage', anim: 'sweep', pose: 'giantClubClaw', tracking: { rate: 2.2, commit: 0.65 }, markers: glint(0, 1), chance: 0.5,
+  const clubClaw = { id: 'giantClubClaw', signal: 'blue', name: 'Key and Cage', anim: 'sweep', pose: 'giantClubClaw', tracking: { rate: 2.2, commit: 0.65 }, markers: glint(0, 1), chance: 0.5,
     hits: [{ startup: 1.05, active: 0.13, follow: 0.2, box: BACKHAND }, { startup: 0.85, active: 0.13, follow: 0.2, tell: 'claw', box: CLAW },
            { startup: 1.0, active: 0.13, follow: 0.45, noParry: true, damage: 42, hold: { at: 0.6, time: [0.2, 0.6], chance: 0.4 }, box: SLAM, impact: SHATTER }],
     recovery: 1.4, damage: 24, poise: 50, knock: 6, lunge: 1.0, range: 3.6, box: BACKHAND };
   // Claw and Taking (pass 125): the rake (parry it), then the open hand back along the floor (roll it; caught, struggle).
-  const clawTaking = { id: 'giantClawTaking', name: 'Swipe and Collect', anim: 'sweep', pose: 'giantClawTaking', tracking: { rate: 2.0, commit: 0.65 }, markers: glint(0), chance: 0.45,
+  const clawTaking = { id: 'giantClawTaking', signal: 'blue', name: 'Swipe and Collect', anim: 'sweep', pose: 'giantClawTaking', tracking: { rate: 2.0, commit: 0.65 }, markers: glint(0), chance: 0.45,
     hits: [{ startup: 1.15, active: 0.14, follow: 0.2, tell: 'claw', box: CLAW },
            { startup: 0.85, active: 0.16, follow: 2.4, tell: 'claw', noParry: true, damage: 8, box: SCOOP, seize: GRIP }],
     recovery: 1.1, damage: 28, poise: 55, knock: 7, lunge: 1.2, range: 4.0, box: CLAW };
   // Drinking where it can see you: the taking, sooner.
-  const takingPunish = { ...JSON.parse(JSON.stringify(taking)), id: 'giantTakingPunish', when: 'healing', chance: 3,
+  const takingPunish = { ...JSON.parse(JSON.stringify(taking)), id: 'giantTakingPunish', signal: 'red', when: 'healing', chance: 3,
     hits: [{ startup: 1.0, active: 0.16, follow: 2.4, tell: 'claw', seize: GRIP }], tracking: { rate: 2.4, commit: 0.7 }, range: 4.5 };
 
   // Through the Keyhole (pass 289): the key drawn back low and aimed at you; held, creeping on; driven straight through.
   // Parry it, or roll through it late: the delay punishes an early roll.
-  const keyhole = { id: 'giantKeyhole', name: 'Through the Keyhole', anim: 'thrust', pose: 'giantKeyhole', tracking: { rate: 1.6, commit: 0.75 }, markers: glint(0), chance: 0.5,
+  const keyhole = { id: 'giantKeyhole', signal: 'blue', name: 'Through the Keyhole', anim: 'thrust', pose: 'giantKeyhole', tracking: { rate: 1.6, commit: 0.75 }, markers: glint(0), chance: 0.5,
     hits: [{ startup: 1.55, active: 0.14, follow: 0.5, hold: { at: 0.7, time: [0.35, 0.9], chance: 0.6, creep: 0.3 } }], recovery: 1.4,
     damage: 34, heavy: true, poise: 70, knock: 9, lunge: 2.2, range: 5.0, box: { w: 1.8, h: 2.0, d: 5.4, fwd: 3.0, y: 1.4 } };
 
   // ---- lit: the lamp on his cap, the lighthouse's -------------------------------------------------------------------------------
   // The Gathering (the phase opener): both hands high, then driven into the floor; the dead come up all round it (roll it,
   // or be out of reach). It cannot be hurt through it (as every boss's change).
-  const gathering = { id: 'giantGathering', name: 'Lamp Lit', anim: 'stomp', pose: 'giantGathering', noParry: true, rollOnly: true, invulnerable: true, tracking: { rate: 1.0, commit: 0.5 }, chance: 0.1,
+  const gathering = { id: 'giantGathering', signal: 'red', name: 'Lamp Lit', anim: 'stomp', pose: 'giantGathering', noParry: true, rollOnly: true, invulnerable: true, tracking: { rate: 1.0, commit: 0.5 }, chance: 0.1,
     hits: [{ startup: 1.6, active: 0.2, follow: 0.8, box: BURST(4.4), impact: { ring: 5.4, crack: 2.4, dust: 22, shake: 0.2 } }], recovery: 1.6,
     damage: 26, poise: 50, knock: 14, lunge: 0, range: 3.0, box: BURST(4.4) };   // range: chosen only close in (it is mostly its opener)
   // The Reaching Hand: crouched on its haunches, the claw stretched back; a leap, and the hand comes down on you. Roll it;
   // caught, struggle.
-  const reach = { id: 'giantReach', name: 'The Big Catch', anim: 'overhead', pose: 'giantReach', tracking: { rate: 2.2, commit: 0.45 }, rollOnly: true, noParry: true, minRange: 4.5, chance: 0.5,
+  const reach = { id: 'giantReach', signal: 'red', name: 'The Big Catch', anim: 'overhead', pose: 'giantReach', tracking: { rate: 2.2, commit: 0.45 }, rollOnly: true, noParry: true, minRange: 4.5, chance: 0.5,
     hits: [{ startup: 1.3, active: 0.18, follow: 2.4, tell: 'claw', leap: { from: 0.5, max: 11, short: 1.6 }, seize: GRIP, impact: { ring: 2.6, crack: 0.8, dust: 12, shake: 0.1 } }], recovery: 1.1,
     damage: 10, poise: 50, knock: 0, lunge: 0, range: 11, box: SCOOP };
   // The Bonewheel: the club straight out to its right, coiled to its left; whirled round twice. Parry the first turn (it
   // breaks the wheel, as a counter breaks any string); the second only rolls. (Pass 125, the moveset audit: unparryable
   // moves were 4 of his 10, over the system's quarter; the wheel's first turn is the club's, so it takes a parry.)
-  const wheel = { id: 'giantWheel', name: 'Turnkey', anim: 'sweep', pose: 'giantWheel', tracking: { rate: 1.6, commit: 0.4 }, markers: glint(0), chance: 0.4,
+  const wheel = { id: 'giantWheel', signal: 'blue', name: 'Turnkey', anim: 'sweep', pose: 'giantWheel', tracking: { rate: 1.6, commit: 0.4 }, markers: glint(0), chance: 0.4,
     hits: [{ startup: 1.35, active: 0.2, follow: 0.12 }, { startup: 0.12, active: 0.2, follow: 0.55, noParry: true }], recovery: 1.5,
     damage: 26, heavy: true, poise: 60, knock: 10, lunge: 0.8, range: 3.8, box: WHEEL };
   // Pit Stomps: right, left, right toward you, hunched and marching, the third the hardest. Roll them, or jump them.
-  const pitStomps = { id: 'giantPitStomps', name: 'Lockstep', anim: 'stomp', pose: 'giantPitStomps', tracking: { rate: 2.0, commit: 0.7 }, rollOnly: true, chance: 0.4,
+  const pitStomps = { id: 'giantPitStomps', signal: 'red', name: 'Lockstep', anim: 'stomp', pose: 'giantPitStomps', tracking: { rate: 2.0, commit: 0.7 }, rollOnly: true, chance: 0.4,
     hits: [{ startup: 1.0, active: 0.12, follow: 0.12, tell: 'footR', impact: { ring: 2.4, crack: 0.8, dust: 8, shake: 0.08 } },
            { startup: 0.66, active: 0.12, follow: 0.12, tell: 'footL', impact: { ring: 2.4, crack: 0.8, dust: 8, shake: 0.08 } },
            { startup: 0.85, active: 0.12, follow: 0.45, tell: 'footR', damage: 30, box: { ...STOMP, w: 7.0, d: 7.0 }, impact: { ring: 3.6, crack: 1.6, dust: 16, shake: 0.14 } }],

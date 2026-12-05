@@ -67,7 +67,7 @@ const multiplayer = (() => {
     <section id="lobbyControls" class="lobby-controls" aria-labelledby="lobbyControlsTitle" hidden><div class="lobby-controls-head"><h2 id="lobbyControlsTitle">Controls</h2>
     <button id="lobbyControlsClose" class="ui-text-button"><span class="ui-key" aria-hidden="true"></span>Close</button></div>
     <dl id="lobbyControlsList"></dl>
-    <p class="lobby-controls-tip">Attacks cost nothing; you have three dashes. Blocking takes a little damage. Tap block on the beat to deflect.</p></section>
+    <p class="lobby-controls-tip">Attacks cost nothing; you have three dashes. Tap counter on a blue sign; dash through a red one.</p></section>
     </div>`;
   const style = document.createElement('style');
   style.textContent = `#publicLobby,#onlineParty,#onlineSpectator,.online-name{--mp-gold:#dcbb74;--mp-gold-hi:#f3dca3;--mp-ink:#ece4d1;--mp-muted:#a9a798;--mp-faint:#7f7d72;--mp-line:#c9a96a2e;--mp-line-hi:#c9a96a66;--mp-panel:#14181af2;--mp-well:#0a0d0fb3;--mp-good:#a9cf8e;--mp-bad:#d89383}
@@ -722,7 +722,7 @@ const multiplayer = (() => {
   function buildControls() {
     const rows = [
       ['Move', moveLabel()], ['Look around', usingPad() ? 'Right stick' : usingMouse() ? 'Mouse' : `It ${KEYBOARD_CAMERA}`],   // (pass 410) the device used last
-      ['Attack', keyBind('attack')], ['Counter (tap as it lands)', keyBind('counter')],
+      ['Attack', keyBind('attack')], ['Counter (tap on blue)', keyBind('counter')],
       ['Dodge', keyBind('dodge')], ['Jump', keyBind('jump')], ['Stun', keyBind('stun')],
       ['Abilities', abilityLabel()],
       ['Game menu', systemLabel('pause')],
@@ -1298,7 +1298,7 @@ const multiplayer = (() => {
   function storyRespawn() {
     if (!session.story || Game.deathTimer < CONFIG.death.respawnDelay) return false;
     if (![...remotes.values()].some(r => (r.samples.at(-1)?.hp ?? 0) > 0)) return false;
-    Game.setLock(null); Game.spawnPlayer(); Game.retarget = true; canvas.classList.remove('dying');
+    Game.setLock(null); Game.spawnPlayer(); canvas.classList.remove('dying');
     events.emit('respawn', { player: Game.player }); lastPose = 0;
     return true;
   }
@@ -1389,7 +1389,7 @@ const multiplayer = (() => {
   // { opened } like Enemy.getDeflected.
   // `untimed`: Iron Stance's own deflect (the server gives the Guard key nothing for it, as this browser does).
   function parry(e, untimed = false) {
-    const hit = e.hitIndex || 0, last = !!e.attack && hit === e.attack.hits.length - 1;
+    const hit = e.hitIndex || 0, last = !!e.attack && hit === e.attack.hits.length - 1 || !e.isBoss();   // (pass 408) a foe's counter opens it
     command('parry', { enemy: e.netId, serial: e.netSerial, hit, stance: untimed || undefined });
     const known = e.learned.length, res = e.getDeflected();
     if (last) e.netParried = e.netSerial;   // only the last blow opens it on the server too

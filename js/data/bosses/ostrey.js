@@ -272,78 +272,78 @@ MODEL_DEFS.oldOstrey = {
     attacks: [
       // ---- the porter --------------------------------------------------------------------------------------------------
       // Bar the Way: a sweep at the knees, wide and late. Roll through it, not away.
-      { id: 'barTheWay', name: 'Bar the Way', anim: 'sweep', pose: 'ostreyBarTheWay', tracking: { rate: 2.6, commit: 0.65 }, markers: glint(0),
+      { id: 'barTheWay', signal: 'blue', name: 'Bar the Way', anim: 'sweep', pose: 'ostreyBarTheWay', tracking: { rate: 2.6, commit: 0.65 }, markers: glint(0),
         hits: [{ startup: 1.05, active: 0.16, follow: 0.3 }], recovery: 1.4,
         followUps: [{ attack: 'toll', if: 'near', chance: 0.2 }],
         damage: 26, poise: 45, knock: 6, lunge: 1.4, range: 3.6, box: { w: 7.0, h: 0.9, d: 3.6, fwd: 1.6, y: 0.45 } },
       // The Gate Drop: raised plumb, held (the delay is the point), dropped like a portcullis. Back off while it is up and
       // he lowers his head and runs at you instead.
-      { id: 'gateDrop', name: 'The Gate Drop', anim: 'chop', pose: 'ostreyGateDrop', tracking: { rate: 2.0, commit: 0.55 }, markers: glint(0),
+      { id: 'gateDrop', signal: 'blue', name: 'The Gate Drop', anim: 'chop', pose: 'ostreyGateDrop', tracking: { rate: 2.0, commit: 0.55 }, markers: glint(0),
         hits: [{ startup: 1.5, active: 0.14, follow: 0.5, hold: { at: 0.55, time: [0.4, 1.1], chance: 0.7 }, abort: { at: 0.6, beyond: 6, into: 'shoulderGate' } }], recovery: 1.9,
         damage: 46, heavy: true, poise: 80, knock: 9, lunge: 1.2, range: 3.8, box: { w: 1.8, h: 3.0, d: 4.2, fwd: 2.4, y: 1.2 },
         impact: { ring: 2.8, crack: 1.5, dust: 14, shake: 0.12 } },
       // ---- pass 317, the second rework ----
       // The Lure: the lantern held out and swayed, as long as he likes (the delay is the point: watch the anchor, not the
       // light); then the anchor comes up from behind his heel on a rising diagonal. Parry it on the rise.
-      { id: 'lure', name: 'The Lure', anim: 'sweep', pose: 'ostreyLure', tracking: { rate: 2.6, commit: 0.5 }, markers: glint(0),
+      { id: 'lure', signal: 'blue', name: 'The Lure', anim: 'sweep', pose: 'ostreyLure', tracking: { rate: 2.6, commit: 0.5 }, markers: glint(0),
         hits: [{ startup: 0.85, active: 0.14, follow: 0.35, hold: { at: 0.5, time: [0.35, 1.3], chance: 0.85 } }], recovery: 1.4,
         followUps: [{ attack: 'slamRake', if: 'near', chance: 0.3 }],
         damage: 34, poise: 50, knock: 7, lunge: 1.4, range: 3.8, box: { w: 2.6, h: 3.2, d: 3.6, fwd: 1.8, y: 1.4 } },
       // Slam, then Rake: the anchor slammed into the boards (parry it), then dragged back to him along the floor, its flukes
       // taking whoever stepped in to strike the planted shank. Roll the rake, or stay out past its reach.
-      { id: 'slamRake', name: 'Slam, then Rake', anim: 'chop', pose: 'ostreySlamRake', tracking: { rate: 2.4, commit: 0.55 }, markers: glint(0),
+      { id: 'slamRake', signal: 'blue', name: 'Slam, then Rake', anim: 'chop', pose: 'ostreySlamRake', tracking: { rate: 2.4, commit: 0.55 }, markers: glint(0),
         hits: [{ startup: 1.0, active: 0.14, follow: 0.35, impact: { ring: 2.6, crack: 1.4, dust: 14, shake: 0.12 } },
                { startup: 0.55, active: 0.2, follow: 0.3, still: true, noParry: true, damage: 24, box: { w: 2.4, h: 1.0, d: 4.5, fwd: 2.2, y: 0.4 } }], recovery: 1.6,
         damage: 44, heavy: true, poise: 70, knock: 8, lunge: 1.0, range: 3.8, box: { w: 1.8, h: 3.0, d: 4.2, fwd: 2.4, y: 1.2 } },
       // The Toll (a grab): reared back, the anchor swung up behind his head; it claps flat across you and pins you to the
       // boards while he lowers the lantern to your face (Player.seize: struggle to cut it short). Roll it.
-      { id: 'toll', name: 'The Toll', anim: 'chop', pose: 'ostreyToll', noParry: true, rollOnly: true, tracking: { rate: 2.2, commit: 0.55 }, chance: 0.4,
+      { id: 'toll', signal: 'red', name: 'The Toll', anim: 'chop', pose: 'ostreyToll', noParry: true, rollOnly: true, tracking: { rate: 2.2, commit: 0.55 }, chance: 0.4,
         hits: [{ startup: 1.25, active: 0.16, follow: 1.9, seize: { at: [0, 0.15, 2.4], lift: 0.25, time: 1.8, dps: 14, escape: 0.22, throw: 7 } }], recovery: 0.9,
         damage: 18, poise: 40, knock: 0, lunge: 1.2, range: 3.4, box: { w: 2.0, h: 1.4, d: 3.0, fwd: 1.8, y: 0.6 } },
       // Shoulder the Gate: from afar, the bar across his chest, head down, a run that bowls you over.
-      { id: 'shoulderGate', name: 'Shoulder the Gate', anim: 'bash', pose: 'ostreyShoulderGate', noParry: true, shove: true, tracking: { rate: 2.4, commit: 0.45 },
+      { id: 'shoulderGate', signal: 'red', name: 'Shoulder the Gate', anim: 'bash', pose: 'ostreyShoulderGate', noParry: true, shove: true, tracking: { rate: 2.4, commit: 0.45 },
         minRange: 5, dash: { speed: 11, from: 0.35 }, chance: 0.35,
         hits: [{ startup: 1.0, active: 0.16, follow: 0.4 }], recovery: 1.6,
         damage: 34, heavy: true, poise: 60, knock: 10, lunge: 2.2, range: 12, box: { w: 3.4, h: 2.2, d: 2.4, fwd: 1.4, y: 1.1 },
         impact: { ring: 1.6, crack: 0, dust: 10, shake: 0.08 } },
       // Lantern Coals: swung low and back, then flung underarm: three coals lobbed in a fan. Blockable, not parryable.
-      { id: 'lanternCoals', name: 'Lantern Coals', anim: 'overhead', pose: 'ostreyCoals', tracking: { rate: 2.8, commit: 0.85 }, minRange: 4, chance: 0.3,
+      { id: 'lanternCoals', signal: 'red', name: 'Lantern Coals', anim: 'overhead', pose: 'ostreyCoals', tracking: { rate: 2.8, commit: 0.85 }, minRange: 4, chance: 0.3,
         projectile: { ...COAL, spread: [-0.14, 0, 0.14] },
         hits: [{ startup: 0.9, active: 0.06, follow: 0.2, tell: 'lantern' }], recovery: 0.94,
         followUps: [{ attack: 'shoulderGate', if: 'any', chance: 0.18 }],
         damage: 16, poise: 20, knock: 3, lunge: 0, range: 18, box: { w: 0.4, h: 0.4, d: 0.4, fwd: 0.5, y: 1.4 } },
       // Drinking at range: one coal, sooner.
-      { id: 'coalPunish', name: 'Lantern Coal', anim: 'overhead', pose: 'ostreyCoals', when: 'healing', tracking: { rate: 3.4, commit: 0.85 }, minRange: 4, chance: 3,
+      { id: 'coalPunish', signal: 'red', name: 'Lantern Coal', anim: 'overhead', pose: 'ostreyCoals', when: 'healing', tracking: { rate: 3.4, commit: 0.85 }, minRange: 4, chance: 3,
         projectile: COAL,
         hits: [{ startup: 0.6, active: 0.06, follow: 0.15, tell: 'lantern' }], recovery: 0.68,
         damage: 18, poise: 20, knock: 3, lunge: 0, range: 18, box: { w: 0.4, h: 0.4, d: 0.4, fwd: 0.5, y: 1.4 } },
       // Behind him: he looks over his shoulder and drives the butt of the bar back.
-      { id: 'buttBack', name: 'Butt of the Bar', anim: 'thrust', pose: 'ostreyButtBack', when: 'behind', tracking: { rate: 1, commit: 0.3 }, chance: 4,
+      { id: 'buttBack', signal: 'blue', name: 'Butt of the Bar', anim: 'thrust', pose: 'ostreyButtBack', when: 'behind', tracking: { rate: 1, commit: 0.3 }, chance: 4,
         hits: [{ startup: 0.65, active: 0.12, follow: 0.3 }], recovery: 1.36,
         damage: 22, poise: 40, knock: 8, lunge: 0, range: 3.2, box: { w: 3.0, h: 1.8, d: 2.8, fwd: -1.6, y: 1.0 } },
       // ---- the lantern opened ------------------------------------------------------------------------------------------
       // The Lantern Opened (the phase opener): held up, dashed into the ground; the fire runs out in a ring.
-      { id: 'lanternBursts', name: 'The Lantern Opened', anim: 'chop', pose: 'ostreyLanternBursts', noParry: true, tracking: { rate: 2.0, commit: 0.6 }, chance: 0.12,
+      { id: 'lanternBursts', signal: 'red', name: 'The Lantern Opened', anim: 'chop', pose: 'ostreyLanternBursts', noParry: true, tracking: { rate: 2.0, commit: 0.6 }, chance: 0.12,
         hits: [{ startup: 1.4, active: 0.16, follow: 0.75, tell: 'lantern', box: { w: 3.6, h: 2.2, d: 3.6, fwd: 1.2, y: 1.0 }, impact: { ring: 3.4, crack: 1.6, dust: 18, shake: 0.16 } },
                { startup: 0.45, active: 0.18, follow: 0.4, tell: 'lantern', box: { w: 1, h: 0.6, d: 1, fwd: 0, y: 0.3, ground: true, ring: { from: 1.5, to: 8, width: 1.6, time: 0.18 } },
                  impact: { ring: 4.5, crack: 0, dust: 12, shake: 0.12 } }],
         recovery: 2.72, damage: 40, heavy: true, poise: 70, knock: 9, lunge: 0.8, range: 3.6, box: { w: 3.6, h: 2.2, d: 3.6, fwd: 1.2, y: 1.0 } },
       // The Lantern Flail (pass 317): let out on its chain and whirled round him, spilling fire on the boards; then back the
       // other way. Get out of its circle, or roll through it as it passes.
-      { id: 'lanternFlail', name: 'The Lantern Flail', anim: 'sweep', pose: 'ostreyFlail', tracking: { rate: 2.2, commit: 0.6 }, chance: 0.35,
+      { id: 'lanternFlail', signal: 'blue', name: 'The Lantern Flail', anim: 'sweep', pose: 'ostreyFlail', tracking: { rate: 2.2, commit: 0.6 }, chance: 0.35,
         hits: [{ startup: 1.1, active: 0.2, follow: 0.3, tell: 'lantern', fire: { at: [[3.2, 0], [0, 3.2], [-3.2, 0], [0, -3.2]], r: 1.1, time: 4, dps: 12 } },
                { startup: 0.65, active: 0.2, follow: 0.35, tell: 'lantern' }], recovery: 1.6,
         damage: 30, poise: 40, knock: 7, lunge: 0.6, range: 3.4, box: { w: 6.4, h: 2.2, d: 6.4, fwd: 0, y: 1.1 } },
       // The Ember's Breath: the lantern to his chest, head bowed over it; then its fire breathed across his front. His sides
       // and back are safe all the while.
-      { id: 'lanternBreath', name: 'The Ember\'s Breath', anim: 'bash', pose: 'ostreyLanternBreath', noParry: true, tracking: { rate: 0.4, commit: 1 }, chance: 0.18,
+      { id: 'lanternBreath', signal: 'red', name: 'The Ember\'s Breath', anim: 'bash', pose: 'ostreyLanternBreath', noParry: true, tracking: { rate: 0.4, commit: 1 }, chance: 0.18,
         breath: { len: 7, width: 2.2 },
         hits: [{ startup: 1.2, active: 0.14, follow: 0.41, tell: 'lantern' }, ...Array.from({ length: 6 }, () => ({ startup: 0.2, active: 0.14, follow: 0.06, tell: 'lantern' }))], recovery: 2.72,
         damage: 12, poise: 15, knock: 3, lunge: 0, range: 7, box: { w: 2.6, h: 2.0, d: 6.5, fwd: 4.0, y: 1.0 } },
       // The Burning Drop: a crouch, a leap, the gate dropped from the air, and the fire running out from where it lands.
       // (pass 136, docs/bosses/ostrey.md) the bar's blow on landing is the bar's, and parried like the Gate Drop; only the
       // fire ring that runs out after it is rolled (a hit's noParry, as the Hunger's learned pound).
-      { id: 'burningDrop', name: 'The Burning Drop', anim: 'chop', pose: 'ostreyBurningDrop', tracking: { rate: 2.4, commit: 0.5 }, minRange: 4, chance: 0.35, markers: glint(0),
+      { id: 'burningDrop', signal: 'blue', name: 'The Burning Drop', anim: 'chop', pose: 'ostreyBurningDrop', tracking: { rate: 2.4, commit: 0.5 }, minRange: 4, chance: 0.35, markers: glint(0),
         hits: [{ startup: 1.5, active: 0.16, follow: 0.65, leap: { from: 0.4, max: 12, short: 1.4 }, impact: { ring: 5.0, crack: 2.4, dust: 22, shake: 0.18 } },
                { startup: 0.3, active: 0.18, follow: 0.5, noParry: true, box: { w: 1, h: 0.6, d: 1, fwd: 0, y: 0.3, ground: true, ring: { from: 1.5, to: 7.5, width: 1.6, time: 0.18 } },
                  impact: { ring: 4.0, crack: 0, dust: 12, shake: 0.1 } }],

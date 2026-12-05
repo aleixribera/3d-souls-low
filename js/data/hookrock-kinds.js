@@ -198,12 +198,12 @@
     // (pass 387) hard cuts left and right, working round your side; in a riot he goes for whoever is losing
     moves: { approach: { style: 'dart', speed: 7, time: 0.3, rest: [0.25, 0.7], side: 0.8 }, flank: { at: Math.PI / 2, weight: 0.3 }, riot: { prey: 'weakest' } },
     attacks: [
-      { id: 'boltFlurry', name: 'Shiv Flurry', anim: 'stab', pose: 'bolterFlurry', tracking: { rate: 3, commit: 0.7 }, markers: glint(3),
+      { id: 'boltFlurry', signal: 'blue', name: 'Shiv Flurry', anim: 'stab', pose: 'bolterFlurry', tracking: { rate: 3, commit: 0.7 }, markers: glint(3),
         hits: [{ startup: 0.45, active: 0.1, follow: 0.06 }, { startup: 0.35, active: 0.1, follow: 0.06 }, { startup: 0.35, active: 0.1, follow: 0.06 }, { startup: 0.45, active: 0.12, follow: 0.16 }],
         recovery: 0.8, damage: 7, poise: 10, knock: 2, lunge: 0.8, range: 2.2, box: { w: 1.2, h: 1.2, d: 1.8, fwd: 1.1, y: 1.0 } },
-      { id: 'boltLunge', name: 'Lunge', anim: 'thrust', pose: 'bolterLunge', tracking: { rate: 2.6, commit: 0.5 }, markers: glint(0), minRange: 3, chance: 0.9,
+      { id: 'boltLunge', signal: 'blue', name: 'Lunge', anim: 'thrust', pose: 'bolterLunge', tracking: { rate: 2.6, commit: 0.5 }, markers: glint(0), minRange: 3, chance: 0.9,
         dash: { speed: 9, from: 0.5 }, hits: [{ startup: 0.5, active: 0.14, follow: 0.2 }], recovery: 1.0, damage: 16, poise: 30, knock: 5, lunge: 2.5, range: 8, box: { w: 1.0, h: 1.2, d: 1.8, fwd: 1.2, y: 0.9 } },
-      { id: 'boltDrop', name: 'The Drop', anim: 'overhead', pose: 'bolterDrop', rollOnly: true, tracking: { rate: 2.2, commit: 0.45 }, minRange: 4, chance: 0.7,
+      { id: 'boltDrop', signal: 'red', name: 'The Drop', anim: 'overhead', pose: 'bolterDrop', rollOnly: true, tracking: { rate: 2.2, commit: 0.45 }, minRange: 4, chance: 0.7,
         hits: [{ startup: 0.9, active: 0.14, follow: 0.3, leap: { from: 0.4, max: 10, short: 1.2 }, impact: { ring: 1.6, crack: 0.8, dust: 10, shake: 0.06 } }],
         recovery: 1.4, damage: 22, heavy: true, poise: 50, knock: 6, lunge: 0, range: 10, box: { w: 1.6, h: 1.8, d: 1.8, fwd: 0.8, y: 0.9 } },
     ] };
@@ -214,10 +214,10 @@
     // (pass 387) a slow measured walk, then a long stride in with the key; in a riot he takes the biggest convict
     moves: { approach: { style: 'stalk', speed: 0.7, burst: 1.5 }, riot: { prey: 'strongest' } },
     attacks: [
-      { id: 'turnPress', name: 'Press and Strike', anim: 'chop', pose: 'turnkeyPress', tracking: { rate: 2.6, commit: 0.7 }, markers: glint(1),
+      { id: 'turnPress', signal: 'blue', name: 'Press and Strike', anim: 'chop', pose: 'turnkeyPress', tracking: { rate: 2.6, commit: 0.7 }, markers: glint(1),
         hits: [{ startup: 0.5, active: 0.12, follow: 0.14, damage: 6 }, { startup: 0.9, active: 0.14, follow: 0.24 }],
         recovery: 0.9, damage: 20, poise: 34, knock: 5, lunge: 1.2, range: 2.8, box: { w: 1.4, h: 2.2, d: 2.6, fwd: 1.6, y: 1.1 } },
-      { id: 'turnFloor', name: 'Key in the Floor', anim: 'overhead', pose: 'turnkeyFloor', noParry: true, tracking: { rate: 2.0, commit: 0.5 }, chance: 0.8, minRange: 2.5,
+      { id: 'turnFloor', signal: 'red', name: 'Key in the Floor', anim: 'overhead', pose: 'turnkeyFloor', noParry: true, tracking: { rate: 2.0, commit: 0.5 }, chance: 0.8, minRange: 2.5,
         hits: [{ startup: 1.0, active: 0.25, follow: 0.4, impact: { ring: 1.2, crack: 1.6, dust: 14, shake: 0.08, at: 0.7 } }],
         recovery: 1.3, damage: 22, poise: 50, knock: 7, lunge: 0, range: 6.5, box: { w: 1.4, h: 1.2, d: 6.0, fwd: 3.4, y: 0.5 } },
     ] };
@@ -228,12 +228,12 @@
     // (pass 387) two men hauling one chain: a heavy shuffle, a lurch in; in a riot they fall on whoever is nearest
     moves: { approach: { style: 'stalk', speed: 0.8, burst: 1.3 }, riot: { prey: 'nearest' } },
     attacks: [
-      { id: 'gangSweep', name: 'Chain Sweep', anim: 'sweep', pose: 'gangSweep', noParry: true, tracking: { rate: 1.8, commit: 0.55 },
+      { id: 'gangSweep', signal: 'red', name: 'Chain Sweep', anim: 'sweep', pose: 'gangSweep', noParry: true, tracking: { rate: 1.8, commit: 0.55 },
         hits: [{ startup: 1.0, active: 0.22, follow: 0.2 }], recovery: 1.2, damage: 20, poise: 40, knock: 6, lunge: 0.3, range: 3.2, box: { w: 5.0, h: 0.8, d: 4.0, fwd: 1.0, y: 0.35 } },
-      { id: 'gangHug', name: 'Bear Hug', anim: 'shove', pose: 'gangHug', noParry: true, rollOnly: true, tracking: { rate: 2.2, commit: 0.6 }, chance: 0.7,
+      { id: 'gangHug', signal: 'red', name: 'Bear Hug', anim: 'shove', pose: 'gangHug', noParry: true, rollOnly: true, tracking: { rate: 2.2, commit: 0.6 }, chance: 0.7,
         hits: [{ startup: 0.8, active: 0.16, follow: 1.7, seize: { at: [0, 1.4, 1.4], lift: 0.3, time: 1.4, dps: 9, escape: 0.22, throw: 8 } }], recovery: 0.9,
         damage: 6, poise: 40, knock: 0, lunge: 1.6, range: 2.6, box: { w: 2.2, h: 1.8, d: 1.8, fwd: 1.3, y: 1.1 } },
-      { id: 'gangLob', name: 'Ball Lob', anim: 'draw', pose: 'gangLob', tracking: { rate: 2.2, commit: 0.8 }, minRange: 4.5, range: 16, chance: 0.8,
+      { id: 'gangLob', signal: 'red', name: 'Ball Lob', anim: 'draw', pose: 'gangLob', tracking: { rate: 2.2, commit: 0.8 }, minRange: 4.5, range: 16, chance: 0.8,
         projectile: { speed: 13, gravity: 9, size: 0.35, look: 'rock' },
         hits: [{ startup: 1.1, active: 0.1, follow: 0.2 }], recovery: 1.0, damage: 22, poise: 40, knock: 7, lunge: 0, box: { w: 0.8, h: 0.8, d: 0.8, fwd: 0.6, y: 1.6 } },
     ] };
@@ -244,12 +244,12 @@
     // (pass 387) it circles and works round to your back; in a riot it pins the prisoner nearest it
     moves: { approach: { style: 'circle', speed: 0.9, flip: [1.2, 2.6] }, flank: { at: Math.PI, weight: 0.4 }, riot: { prey: 'nearest' } },
     attacks: [
-      { id: 'houndBite', name: 'Bite', anim: 'thrust', pose: 'houndBite', tracking: { rate: 3, commit: 0.7 }, markers: glint(0),
+      { id: 'houndBite', signal: 'blue', name: 'Bite', anim: 'thrust', pose: 'houndBite', tracking: { rate: 3, commit: 0.7 }, markers: glint(0),
         hits: [{ startup: 0.5, active: 0.12, follow: 0.14 }], recovery: 0.7, damage: 14, poise: 20, knock: 3, lunge: 1.6, range: 2.4, box: { w: 1.0, h: 1.2, d: 1.8, fwd: 1.7, y: 1.0 } },
-      { id: 'houndPounce', name: 'Pounce', anim: 'thrust', pose: 'houndPounce', rollOnly: true, tracking: { rate: 2.4, commit: 0.5 }, minRange: 3.5, chance: 0.9,
+      { id: 'houndPounce', signal: 'red', name: 'Pounce', anim: 'thrust', pose: 'houndPounce', rollOnly: true, tracking: { rate: 2.4, commit: 0.5 }, minRange: 3.5, chance: 0.9,
         hits: [{ startup: 0.6, active: 0.16, follow: 0.3, leap: { from: 0.4, max: 9, short: 1.2 } }], recovery: 1.2, damage: 20, poise: 40, knock: 6, lunge: 0, range: 9,
         box: { w: 1.4, h: 1.4, d: 2.0, fwd: 1.4, y: 0.8 } },
-      { id: 'houndButt', name: 'Muzzle Butt', anim: 'bash', pose: 'houndButt', noParry: true, tracking: { rate: 1.6, commit: 0.4 }, minRange: 3, chance: 0.8,
+      { id: 'houndButt', signal: 'red', name: 'Muzzle Butt', anim: 'bash', pose: 'houndButt', noParry: true, tracking: { rate: 1.6, commit: 0.4 }, minRange: 3, chance: 0.8,
         dash: { speed: 10, from: 0.5 }, hits: [{ startup: 0.5, active: 0.2, follow: 0.2 }], recovery: 1.1, damage: 16, poise: 40, knock: 9, lunge: 3, range: 9,
         box: { w: 1.2, h: 1.2, d: 1.8, fwd: 1.6, y: 0.9 } },
     ] };
@@ -264,19 +264,19 @@
     // (pass 387) he stays by his doll: a slow waddle, then a rush at whoever steps near it (he fights alone, no riot)
     moves: { approach: { style: 'stalk', speed: 0.6, burst: 1.6 } },
     attacks: [
-      { id: 'trustySwing', name: 'Lullaby Swing', anim: 'sweep', pose: 'trustySwing', noParry: true, tracking: { rate: 2.0, commit: 0.55 },
+      { id: 'trustySwing', signal: 'red', name: 'Lullaby Swing', anim: 'sweep', pose: 'trustySwing', noParry: true, tracking: { rate: 2.0, commit: 0.55 },
         hits: [{ startup: 1.0, active: 0.22, follow: 0.2, box: { w: 5.4, h: 0.9, d: 5.4, fwd: 0, y: 0.45 } }], recovery: 1.3,
         damage: 22, poise: 45, knock: 7, lunge: 0.3, range: 2.8, box: { w: 5.4, h: 0.9, d: 5.4, fwd: 0, y: 0.45 } },
-      { id: 'trustyTantrum', name: 'Tantrum', anim: 'stomp', pose: 'trustyTantrum', rollOnly: true, tracking: { rate: 1.6, commit: 0.4 }, chance: 0.8,
+      { id: 'trustyTantrum', signal: 'red', name: 'Tantrum', anim: 'stomp', pose: 'trustyTantrum', rollOnly: true, tracking: { rate: 1.6, commit: 0.4 }, chance: 0.8,
         hits: [{ startup: 0.9, active: 0.12, follow: 0.12, impact: { ring: 2.2, crack: 1.0, dust: 10, shake: 0.06 } }, { startup: 0.9, active: 0.12, follow: 0.12, impact: { ring: 2.2, crack: 1.0, dust: 10, shake: 0.06 } },
                { startup: 0.9, active: 0.14, follow: 0.3, impact: { ring: 2.6, crack: 1.2, dust: 12, shake: 0.08 } }],
         recovery: 1.4, damage: 18, heavy: true, poise: 50, knock: 6, lunge: 0.4, range: 3.0, box: { w: 4.4, h: 1.0, d: 4.4, fwd: 0.4, y: 0.4 } },
-      { id: 'trustyShove', name: 'Shove Off', anim: 'shove', pose: 'trustyShove', tracking: { rate: 2.6, commit: 0.7 }, markers: glint(0), chance: 1.1,
+      { id: 'trustyShove', signal: 'blue', name: 'Shove Off', anim: 'shove', pose: 'trustyShove', tracking: { rate: 2.6, commit: 0.7 }, markers: glint(0), chance: 1.1,
         hits: [{ startup: 0.6, active: 0.14, follow: 0.2 }], recovery: 0.9, damage: 16, poise: 40, knock: 12, lunge: 1.4, range: 2.6, box: { w: 1.8, h: 2.0, d: 1.8, fwd: 1.3, y: 1.2 } },
       // (pass 401) the miniboss's own idea, the sheet's "Favourite": below half his bar he holds up the doll and screams
       // for Bertil, and Bertil's blow comes down out of the storm on the spot marked under his target (a bolt: the mark
       // follows, then holds; step off it).
-      { id: 'trustyCall', name: 'Calls for Bertil', anim: 'overhead', pose: 'trustyCall', hpBelow: 0.5, noParry: true, rollOnly: true, tracking: { rate: 1.4, commit: 0.4 }, chance: 0.9, range: 16,
+      { id: 'trustyCall', signal: 'red', name: 'Calls for Bertil', anim: 'overhead', pose: 'trustyCall', hpBelow: 0.5, noParry: true, rollOnly: true, tracking: { rate: 1.4, commit: 0.4 }, chance: 0.9, range: 16,
         hits: [{ startup: 1.5, active: 0.2, follow: 0.4, bolt: { lock: 0.7 }, impact: { ring: 3.0, crack: 1.8, dust: 18, shake: 0.12 } }], recovery: 1.6,
         damage: 30, heavy: true, poise: 60, knock: 9, lunge: 0, box: { w: 3.2, h: 3.0, d: 3.2, fwd: 0, y: 1.5 } },
     ] };

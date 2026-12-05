@@ -137,7 +137,6 @@ const lobbyScene = (() => {
     // every sunlit plank and sail did, and the noon scene washed out. Put back when the scene goes.
     const B = visuals.passes && visuals.passes.bloom;
     if (B && bloomAt === null) { bloomAt = B.threshold; B.threshold = CONFIG.VISUALS.lobbyScene.bloomThreshold; }
-    if (typeof lockMarker !== 'undefined') lockMarker.visible = false;
     visuals.clearMarks();   // the last fight's blood, rubble and effects stay with that fight
   }
   function release() {   // the scene's marks on the page and the bloom

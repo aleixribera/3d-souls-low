@@ -183,11 +183,11 @@
     // Parried: he reels a moment, then runs 3.2 s, burning, into whoever of his crew is nearest; the fire spreads.
     panic: { after: 0.35, time: 3.2, speed: 6.2, dps: 9, seek: 9, burn: { r: 0.7, dps: 28 }, trail: { every: 0.22, r: 0.55, time: 1.4, dps: 8 } },
     attacks: [
-      { id: 'torchJab', name: 'Torch Jab', anim: 'stab', pose: 'enemyStab', tracking: { rate: 3.4, commit: 0.7 }, markers: glint,
+      { id: 'torchJab', signal: 'blue', name: 'Torch Jab', anim: 'stab', pose: 'enemyStab', tracking: { rate: 3.4, commit: 0.7 }, markers: glint,
         hits: [{ startup: 0.55, active: 0.12, follow: 0.12 }], recovery: 0.5,
         damage: 12, poise: 14, knock: 3, lunge: 2.2, range: 1.7, box: { w: 0.9, h: 1.0, d: 1.6, fwd: 1.0, y: 0.8 } },
       // A wide swing that leaves a fire where the torch lands.
-      { id: 'torchSwing', name: 'Burning Swing', anim: 'sweep', pose: 'hollowSwing', tracking: { rate: 3, commit: 0.65 }, markers: glint, chance: 0.6,
+      { id: 'torchSwing', signal: 'blue', name: 'Burning Swing', anim: 'sweep', pose: 'hollowSwing', tracking: { rate: 3, commit: 0.65 }, markers: glint, chance: 0.6,
         hits: [{ startup: 0.75, active: 0.14, follow: 0.18, fire: { at: [[1.3, 0]], r: 0.8, time: 3, dps: 7 } }], recovery: 0.7,
         damage: 15, poise: 18, knock: 4, lunge: 1.6, range: 1.8, box: { w: 1.8, h: 1.1, d: 1.7, fwd: 1.0, y: 0.8 } },
     ],
@@ -202,16 +202,16 @@
     // The door: blows from the front land on it; a heavy knocks it aside and he reels, open.
     guard: { arc: 1.0, damageMul: 0.25, knockMul: 0.2, lowerReach: 1.0, breakers: ['heavy', 'jumpHeavy'] },
     attacks: [
-      { id: 'doorBash', name: 'Door Bash', anim: 'bash', pose: 'doorShove', tracking: { rate: 2.2, commit: 0.7 }, markers: glint,
+      { id: 'doorBash', signal: 'blue', name: 'Door Bash', anim: 'bash', pose: 'doorShove', tracking: { rate: 2.2, commit: 0.7 }, markers: glint,
         hits: [{ startup: 0.7, active: 0.14, follow: 0.18 }], recovery: 0.7,
         damage: 22, poise: 34, knock: 9, lunge: 2.8, range: 2.2, box: { w: 1.8, h: 2.0, d: 1.6, fwd: 1.3, y: 1.2 } },
       // The door hoisted overhead and brought down flat: roll it.
-      { id: 'doorSlam', name: 'Door Slam', anim: 'overhead', pose: 'doorDrop', tracking: { rate: 1.8, commit: 0.55 }, rollOnly: true, chance: 0.4,
+      { id: 'doorSlam', signal: 'red', name: 'Door Slam', anim: 'overhead', pose: 'doorDrop', tracking: { rate: 1.8, commit: 0.55 }, rollOnly: true, chance: 0.4,
         hits: [{ startup: 1.35, active: 0.14, follow: 0.35 }], recovery: 1.1,
         damage: 40, heavy: true, poise: 60, knock: 7, lunge: 1.0, range: 2.6, box: { w: 1.6, h: 2.2, d: 2.6, fwd: 1.6, y: 0.9 },
         impact: { ring: 2.0, crack: 1.0, dust: 12, shake: 0.08 } },
       // The charge: from afar he runs at you behind the door, and anything of his own crew in the way is bowled over.
-      { id: 'doorCharge', name: 'Door Charge', anim: 'bash', pose: 'doorCharge', tracking: { rate: 2.0, commit: 0.5 }, markers: glint, minRange: 4, chance: 0.6,
+      { id: 'doorCharge', signal: 'blue', name: 'Door Charge', anim: 'bash', pose: 'doorCharge', tracking: { rate: 2.0, commit: 0.5 }, markers: glint, minRange: 4, chance: 0.6,
         dash: { speed: 8.5, from: 0.45 }, trample: { damage: 30, knock: 14, poise: 200, reach: 0.8 },
         hits: [{ startup: 1.1, active: 0.16, follow: 0.25 }], recovery: 1.0,
         damage: 28, poise: 50, knock: 12, lunge: 3, range: 9, box: { w: 1.7, h: 2.0, d: 1.6, fwd: 1.2, y: 1.1 } },
@@ -224,13 +224,13 @@
     cooldown: [0.6, 1.3], flinchTime: 0.26, staggerTime: 1.0, parriedTime: 1.5,   // (pass 266) slings sooner
     flee: { reach: 3.2, time: 1.4, rest: 3.5, speed: 1.25 },
     attacks: [
-      { id: 'slingShot', name: 'Hot Coal',   // (pass 248) a live coal from the burning roofs, not a stone: Corvel burning
+      { id: 'slingShot', signal: 'red', name: 'Hot Coal',   // (pass 248) a live coal from the burning roofs, not a stone: Corvel burning
         anim: 'draw', pose: 'slingWhirl', tracking: { rate: 2.6, commit: 0.8 },
         windupTrail: { from: [0, -0.42, 0], to: [0, -0.84, 0], life: 0.26 },   // (pass 256) the whirled cords' outer half and the coal, a fan of fire
         projectile: { speed: 20, gravity: 7, size: 0.1, look: 'coal' }, minRange: 3.5, range: 22,
         hits: [{ startup: 1.0, active: 0.1, follow: 0.12 }], recovery: 0.55, damage: 14, poise: 18, knock: 3, lunge: 0,
         box: { w: 0.4, h: 0.4, d: 0.4, fwd: 0.5, y: 1.5 } },
-      { id: 'ratKick', name: 'Kick', anim: 'kick', pose: 'enemyKick', tracking: { rate: 3, commit: 0.7 }, markers: glint,
+      { id: 'ratKick', signal: 'blue', name: 'Kick', anim: 'kick', pose: 'enemyKick', tracking: { rate: 3, commit: 0.7 }, markers: glint,
         hits: [{ startup: 0.42, active: 0.12, follow: 0.12 }], recovery: 0.45,
         damage: 10, poise: 26, knock: 8, lunge: 2, range: 1.6, box: { w: 1.0, h: 1.0, d: 1.4, fwd: 0.9, y: 0.5 } },
     ],

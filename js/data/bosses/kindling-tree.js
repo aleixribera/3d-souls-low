@@ -280,69 +280,69 @@ MODEL_DEFS.kindlingTree = {
       // ---- rooted ---------------------------------------------------------------------------------------------------------
       // The Lash: the right bough wound across, swept out; the left answers back. Parry both, or get under its trunk. Behind
       // it, the bough comes round; backed off, its crown flings thorns after you.
-      { id: 'lash', name: 'The Lash', anim: 'sweep', pose: 'treeLash', tracking: { rate: 2.2, commit: 0.65 }, markers: glint(0, 1),
+      { id: 'lash', signal: 'blue', name: 'The Lash', anim: 'sweep', pose: 'treeLash', tracking: { rate: 2.2, commit: 0.65 }, markers: glint(0, 1),
         hits: [{ startup: 1.05, active: 0.16, follow: 0.37, tell: 'boughR', hold: { at: 0.6, time: [0.2, 0.6], chance: 0.35 } },
                { startup: 0.6, active: 0.16, follow: 0.3, tell: 'boughL' }], recovery: 1.5,
         followUps: [{ attack: 'turningBough', if: 'behind', chance: 0.4 }, { attack: 'thornVolley', if: 'far', chance: 0.35 }],
         damage: 30, poise: 50, knock: 7, lunge: 0, range: 5.6, box: LASH },
       // The Falling Bough: both boughs high and back, a pause, brought down together. Parry it, or roll aside.
-      { id: 'fallingBough', name: 'The Falling Bough', anim: 'chop', pose: 'treeFallingBough', tracking: { rate: 2.4, commit: 0.6 }, markers: glint(0),
+      { id: 'fallingBough', signal: 'blue', name: 'The Falling Bough', anim: 'chop', pose: 'treeFallingBough', tracking: { rate: 2.4, commit: 0.6 }, markers: glint(0),
         hits: [{ startup: 1.3, active: 0.16, follow: 0.4, tell: 'boughR', hold: { at: 0.6, time: [0.3, 0.8], chance: 0.5 }, impact: { ring: 3.0, crack: 2.0, dust: 18, shake: 0.14 } }], recovery: 2.1,
         damage: 44, heavy: true, poise: 75, knock: 9, lunge: 0, range: 6.0, box: BOUGH },
       // The Kindling Mark: the claw drawn to its coal and driven into the floor before it (parry the claw); torn out, the mark
       // it left burns a moment later, where it was (step off it).
-      { id: 'kindlingMark', name: 'The Kindling Mark', anim: 'chop', pose: 'treeKindlingMark', tracking: { rate: 2.4, commit: 0.6 }, chance: 0.5, markers: glint(0),
+      { id: 'kindlingMark', signal: 'blue', name: 'The Kindling Mark', anim: 'chop', pose: 'treeKindlingMark', tracking: { rate: 2.4, commit: 0.6 }, chance: 0.5, markers: glint(0),
         hits: [{ startup: 1.15, active: 0.15, follow: 0.35, tell: 'boughL', damage: 26, box: CLAW, impact: { ring: 2.0, crack: 1.4, dust: 12, shake: 0.1 } },
                { startup: 1.2, active: 0.18, follow: 0.4, still: true, noParry: true, tell: 'boughL', sigil: 2.4, box: MARK, impact: { ring: 3.0, crack: 0.8, dust: 10, shake: 0.12 } }], recovery: 1.65,
         damage: 40, heavy: true, poise: 60, knock: 8, lunge: 0, range: 6.2, minRange: 1.5, box: MARK },
       // The Wrack (pass 149): the right bough cocked high over its shoulder, chopped down across; the left claw rakes up after
       // it. Parry both. Stay hugging its trunk and the roots rise; back off and it goes into the roots after you.
-      { id: 'wrack', name: 'The Wrack', anim: 'chop', pose: 'treeWrack', tracking: { rate: 2.4, commit: 0.65 }, markers: glint(0, 1),
+      { id: 'wrack', signal: 'blue', name: 'The Wrack', anim: 'chop', pose: 'treeWrack', tracking: { rate: 2.4, commit: 0.65 }, markers: glint(0, 1),
         hits: [{ startup: 0.95, active: 0.16, follow: 0.25, tell: 'boughR', hold: { at: 0.55, time: [0.2, 0.5], chance: 0.35 }, box: BOUGH, impact: { ring: 2.4, crack: 1.4, dust: 12, shake: 0.1 } },
                { startup: 0.55, active: 0.16, follow: 0.35, tell: 'boughL', damage: 26, box: LASH }], recovery: 1.6,
         followUps: [{ attack: 'rootsRise', if: 'near', chance: 0.45 }, { attack: 'intoTheRoots', if: 'far', chance: 0.4 }],
         damage: 34, poise: 55, knock: 8, lunge: 0, range: 5.4, box: BOUGH },
       // The Bramble Sweep (pass 149): crouched, crown bowed at your feet, both boughs dragged out low on its right; swept along
       // the floor across before it. Jump it, or parry.
-      { id: 'brambleSweep', name: 'The Bramble Sweep', anim: 'sweep', pose: 'treeBrambleSweep', tracking: { rate: 2.2, commit: 0.6 }, markers: glint(0), chance: 0.8,
+      { id: 'brambleSweep', signal: 'blue', name: 'The Bramble Sweep', anim: 'sweep', pose: 'treeBrambleSweep', tracking: { rate: 2.2, commit: 0.6 }, markers: glint(0), chance: 0.8,
         hits: [{ startup: 1.0, active: 0.18, follow: 0.4, tell: 'boughR', hold: { at: 0.6, time: [0.2, 0.55], chance: 0.4 } }], recovery: 1.7,
         damage: 30, poise: 50, knock: 6, lunge: 0, range: 5.6, box: SWEEP },
       // The Reaching Bough (pass 149): the right bough drawn straight back, the left claw pointed at you; driven straight
       // out, as far as a spear. Parry it, or roll in under it. What it has for you at mid range.
-      { id: 'reachingBough', name: 'The Reaching Bough', anim: 'thrust', pose: 'treeReaching', tracking: { rate: 2.6, commit: 0.7 }, markers: glint(0), minRange: 3.5, chance: 0.7,
+      { id: 'reachingBough', signal: 'blue', name: 'The Reaching Bough', anim: 'thrust', pose: 'treeReaching', tracking: { rate: 2.6, commit: 0.7 }, markers: glint(0), minRange: 3.5, chance: 0.7,
         hits: [{ startup: 1.0, active: 0.16, follow: 0.4, tell: 'boughR', hold: { at: 0.6, time: [0.2, 0.6], chance: 0.4 } }], recovery: 1.6,
         damage: 32, poise: 50, knock: 8, lunge: 0, range: 8.2, box: REACH },
       // The Thorns: leaning back, boughs low and spread; its crown flings a fan of thorns. At range.
-      { id: 'thornVolley', name: 'Thorns', anim: 'overhead', pose: 'treeThorns', noParry: true, tracking: { rate: 3.0, commit: 0.85 }, minRange: 6, chance: 0.45,
+      { id: 'thornVolley', signal: 'red', name: 'Thorns', anim: 'overhead', pose: 'treeThorns', noParry: true, tracking: { rate: 3.0, commit: 0.85 }, minRange: 6, chance: 0.45,
         projectile: THORNS, hits: [{ startup: 1.0, active: 0.05, follow: 0.3, tell: 'crown' }], recovery: 1.2,
         damage: 14, poise: 15, knock: 3, lunge: 0, range: 24, box: { w: 0.4, h: 0.4, d: 0.4, fwd: 0.5, y: 3.6 } },
       // The Roots Rise: hugging itself, crouched; the roots burst up all round it. Roll through, or be away.
-      { id: 'rootsRise', name: 'The Roots Rise', anim: 'stomp', pose: 'treeRootsRise', noParry: true, rollOnly: true, tracking: { rate: 1.2, commit: 0.4 }, chance: 0.6,
+      { id: 'rootsRise', signal: 'red', name: 'The Roots Rise', anim: 'stomp', pose: 'treeRootsRise', noParry: true, rollOnly: true, tracking: { rate: 1.2, commit: 0.4 }, chance: 0.6,
         hits: [{ startup: 1.25, active: 0.4, follow: 0.4, tell: 'crown', box: RING(0.6, 6.0, 1.6, 0.4, 1.6), impact: { ring: 4.0, crack: 2.4, dust: 22, shake: 0.16 } }], recovery: 1.8,
         damage: 34, poise: 50, knock: 9, lunge: 0, range: 4.0, box: RING(0.6, 6.0, 1.6, 0.4, 1.6) },
       // Into the Roots: boughs up together, it sinks; the floor heaves and runs after you, stops, swells, and it comes up
       // through it (step off the swelling, or roll as it breaks), its boughs flung wide, and brings them down on you (parry).
-      { id: 'intoTheRoots', name: 'Into the Roots', anim: 'chop', pose: 'treeIntoRoots', tracking: { rate: 2.0, commit: 0.3 }, minRange: 4.5, chance: 0.45, markers: glint(1),
+      { id: 'intoTheRoots', signal: 'blue', name: 'Into the Roots', anim: 'chop', pose: 'treeIntoRoots', tracking: { rate: 2.0, commit: 0.3 }, minRange: 4.5, chance: 0.45, markers: glint(1),
         hits: [{ startup: 2.6, active: 0.2, follow: 0.3, tell: 'crown', noParry: true, burrow: { from: 0.18, lock: 0.72, speed: 11, turn: 2.4 }, impact: { ring: 4.2, crack: 2.6, dust: 28, shake: 0.2 } },
                RISE_FALL], recovery: 2.2,
         damage: 46, heavy: true, poise: 80, knock: 10, lunge: 0, range: 22, box: RISE },
       // The Turning Bough: behind it, a look over its right side; the bough comes round.
-      { id: 'turningBough', name: 'The Turning Bough', anim: 'sweep', pose: 'treeTurning', when: 'behind', tracking: { rate: 1, commit: 0.3 }, chance: 4,
+      { id: 'turningBough', signal: 'blue', name: 'The Turning Bough', anim: 'sweep', pose: 'treeTurning', when: 'behind', tracking: { rate: 1, commit: 0.3 }, chance: 4,
         hits: [{ startup: 0.75, active: 0.16, follow: 0.3, tell: 'boughR' }], recovery: 1.35,
         damage: 26, poise: 40, knock: 8, lunge: 0, range: 4.6, box: TURN },
       // Drinking where it can feel it: it goes under, sooner, and faster.
-      { id: 'risingPunish', name: 'Into the Roots', anim: 'chop', pose: 'treeIntoRoots', when: 'healing', tracking: { rate: 2.4, commit: 0.3 }, chance: 3, markers: glint(1),
+      { id: 'risingPunish', signal: 'blue', name: 'Into the Roots', anim: 'chop', pose: 'treeIntoRoots', when: 'healing', tracking: { rate: 2.4, commit: 0.3 }, chance: 3, markers: glint(1),
         hits: [{ startup: 1.9, active: 0.2, follow: 0.3, tell: 'crown', noParry: true, burrow: { from: 0.15, lock: 0.6, speed: 13, turn: 3.0 }, impact: { ring: 4.2, crack: 2.6, dust: 28, shake: 0.2 } },
                RISE_FALL], recovery: 2.0,
         damage: 40, heavy: true, poise: 70, knock: 10, lunge: 0, range: 20, box: RISE },
       // ---- ablaze --------------------------------------------------------------------------------------------------------
       // Uprooted (the phase opener): its claws in the floor, it tears itself free; a ring of burning earth all round. It
       // cannot be hurt through it (as every boss's change).
-      { id: 'uprooted', name: 'Uprooted', anim: 'stomp', pose: 'treeUprooted', noParry: true, rollOnly: true, invulnerable: true, tracking: { rate: 1.6, commit: 0.5 }, chance: 0.1,
+      { id: 'uprooted', signal: 'red', name: 'Uprooted', anim: 'stomp', pose: 'treeUprooted', noParry: true, rollOnly: true, invulnerable: true, tracking: { rate: 1.6, commit: 0.5 }, chance: 0.1,
         hits: [{ startup: 1.8, active: 0.5, follow: 0.4, tell: 'crown', box: RING(0.8, 9.0, 1.6, 0.55, 1.4), impact: { ring: 5.0, crack: 3.0, dust: 30, shake: 0.22 } }], recovery: 1.95,
         damage: 32, poise: 50, knock: 9, lunge: 0, range: 8, box: RING(0.8, 9.0, 1.6, 0.55, 1.4) },
       // The Burning Lash: the lash with a stride into each blow, and a third, both boughs down from high on its left.
-      { id: 'burningLash', name: 'The Burning Lash', anim: 'sweep', pose: 'treeBurningLash', tracking: { rate: 2.6, commit: 0.65 }, markers: glint(0, 1, 2),
+      { id: 'burningLash', signal: 'blue', name: 'The Burning Lash', anim: 'sweep', pose: 'treeBurningLash', tracking: { rate: 2.6, commit: 0.65 }, markers: glint(0, 1, 2),
         hits: [{ startup: 0.95, active: 0.16, follow: 0.35, tell: 'boughR', step: { from: 0.2, speed: 3.5, side: 0 } },
                { startup: 0.55, active: 0.16, follow: 0.35, tell: 'boughL', step: { from: 0.1, speed: 3.5, side: 0 } },
                { startup: 0.75, active: 0.16, follow: 0.4, tell: 'boughL', damage: 40, box: BOUGH, impact: { ring: 3.0, crack: 2.0, dust: 18, shake: 0.14 } }], recovery: 1.95,
@@ -350,23 +350,23 @@ MODEL_DEFS.kindlingTree = {
         damage: 30, poise: 50, knock: 7, lunge: 1.0, range: 5.4, box: LASH },
       // The Charge: low, boughs forward like antlers; it runs at you on its roots, and its boughs meet you (parry them, or
       // roll aside, late).
-      { id: 'rootCharge', name: 'The Charge', anim: 'thrust', pose: 'treeCharge', tracking: { rate: 2.6, commit: 0.7 }, minRange: 5, chance: 0.4, markers: glint(0),
+      { id: 'rootCharge', signal: 'blue', name: 'The Charge', anim: 'thrust', pose: 'treeCharge', tracking: { rate: 2.6, commit: 0.7 }, minRange: 5, chance: 0.4, markers: glint(0),
         dash: { speed: 11, from: 0.45 }, hits: [{ startup: 1.2, active: 0.2, follow: 0.4, tell: 'boughR', impact: { ring: 2.4, crack: 0.8, dust: 18, shake: 0.12 } }], recovery: 2.1,
         damage: 40, heavy: true, poise: 70, knock: 10, lunge: 0, range: 14, box: RAM },
       // The Great Kindling: its breast opened to the sky; a ring of fire, and a wider one after it. Roll each.
-      { id: 'greatKindling', name: 'The Great Kindling', anim: 'stomp', pose: 'treeGreatKindling', noParry: true, rollOnly: true, tracking: { rate: 1.4, commit: 0.4 }, chance: 0.35,
+      { id: 'greatKindling', signal: 'red', name: 'The Great Kindling', anim: 'stomp', pose: 'treeGreatKindling', noParry: true, rollOnly: true, tracking: { rate: 1.4, commit: 0.4 }, chance: 0.35,
         hits: [{ startup: 1.6, active: 0.45, follow: 0.35, tell: 'crown', box: RING(0.8, 7.0, 1.6, 0.45, 1.6), impact: { ring: 4.4, crack: 2.0, dust: 20, shake: 0.16 } },
                { startup: 0.85, active: 0.55, follow: 0.4, tell: 'crown', box: RING(2.5, 11.0, 1.6, 0.55, 1.6), impact: { ring: 6.0, crack: 2.4, dust: 26, shake: 0.2 } }], recovery: 2.25,
         damage: 36, heavy: true, poise: 60, knock: 9, lunge: 0, range: 9, box: RING(0.8, 7.0, 1.6, 0.45, 1.6) },
       // Deep Roots: it goes under, comes up through the swelling, goes under again, and comes up with its boughs down on you.
-      { id: 'deepRoots', name: 'Deep Roots', anim: 'chop', pose: 'treeDeepRoots', tracking: { rate: 2.0, commit: 0.3 }, minRange: 4.5, chance: 0.4, markers: glint(2),
+      { id: 'deepRoots', signal: 'blue', name: 'Deep Roots', anim: 'chop', pose: 'treeDeepRoots', tracking: { rate: 2.0, commit: 0.3 }, minRange: 4.5, chance: 0.4, markers: glint(2),
         hits: [{ startup: 2.2, active: 0.2, follow: 0.45, tell: 'crown', noParry: true, burrow: { from: 0.2, lock: 0.68, speed: 12, turn: 2.4 }, impact: { ring: 4.2, crack: 2.6, dust: 28, shake: 0.2 } },
                { startup: 1.8, active: 0.2, follow: 0.3, tell: 'crown', noParry: true, burrow: { from: 0.25, lock: 0.62, speed: 12, turn: 2.6 }, impact: { ring: 4.2, crack: 2.6, dust: 28, shake: 0.2 } },
                RISE_FALL], recovery: 2.5,
         damage: 40, heavy: true, poise: 70, knock: 10, lunge: 0, range: 22, box: RISE },
       // The Falling Tree (pass 149, its signature ablaze): reared up tall, boughs flung wide, crown back; it throws the whole
       // of itself down full length before it, and where it fell the floor burns. Get out of its line.
-      { id: 'fallingTree', name: 'The Falling Tree', anim: 'chop', pose: 'treeFallingTree', noParry: true, rollOnly: true, tracking: { rate: 2.0, commit: 0.55 }, minRange: 2.5, chance: 0.35,
+      { id: 'fallingTree', signal: 'red', name: 'The Falling Tree', anim: 'chop', pose: 'treeFallingTree', noParry: true, rollOnly: true, tracking: { rate: 2.0, commit: 0.55 }, minRange: 2.5, chance: 0.35,
         hits: [{ startup: 1.7, active: 0.2, follow: 0.7, tell: 'crown', hold: { at: 0.6, time: [0.2, 0.5], chance: 0.4 },
                  fire: { at: [[3.2, 0], [5.4, 0], [7.6, 0]], r: 1.3, time: 5, dps: 14 }, impact: { ring: 5.0, crack: 3.0, dust: 30, shake: 0.24 } }], recovery: 2.4,
         damage: 48, heavy: true, poise: 90, knock: 11, lunge: 0, range: 8.5, box: TRUNK },
@@ -408,10 +408,10 @@ MODEL_DEFS.kindlingTree = {
     parriedTime: 1.9,
     holyLight: { color: 0xff8a2a, core: 0xffd890 },
     attacks: [
-      { id: 'rootLash', name: 'Lashing Branch', anim: 'sweep', pose: 'rootLashTwo', tracking: { rate: 3, commit: 0.65 }, markers: [{ event: 'glint', parry: true }, { event: 'glint', parry: true, hit: 1 }], poseScale: 1.2, hits: [{ startup: 0.8, active: 0.14, follow: 0.1 }, { startup: 0.5, active: 0.14, follow: 0.3 }], recovery: 0.9, damage: 24, poise: 50, knock: 6, lunge: 1.36, range: 2.38, box: { w: 2.99, h: 1.22, d: 2.45, fwd: 1.16, y: 0.75 }, chance: 1 },
-      { id: 'rootThorn', name: 'Ember Thorn', anim: 'overhead', pose: 'heavyOverhead', spectral: 'sword', tracking: { rate: 3, commit: 0.85 }, poseScale: 1.2, minRange: 7, chance: 0.4, projectile: { speed: 30, gravity: 0, size: 0.32, look: 'dagger' }, hits: [{ startup: 1, active: 0.05, follow: 0.15 }], recovery: 0.7, damage: 22, poise: 50, knock: 7, lunge: 0, range: 24, box: { w: 0.41, h: 0.41, d: 0.41, fwd: 0.41, y: 1.16 } },
-      { id: 'rootRise', name: 'Up from the Roots', anim: 'sweep', pose: 'rootRise', noParry: true, tracking: { rate: 3.2, commit: 0.8 }, poseScale: 1.2, minRange: 3.4, chance: 0.35, hits: [{ startup: 0.55, active: 0.12, follow: 0.05, box: { w: 0.68, h: 1.63, d: 0.68, fwd: 0, y: 0.82, ring: { from: 0, to: 1.63, width: 1.63, time: 0.12 } } }, { startup: 0.3, active: 0.12, follow: 0.05, blink: { from: 0, dist: 1.63 }, box: { w: 0.68, h: 1.63, d: 0.68, fwd: 0, y: 0.82, ring: { from: 0, to: 1.63, width: 1.63, time: 0.12 } } }, { startup: 0.45, active: 0.14, follow: 0.35 }], recovery: 1, damage: 20, poise: 40, knock: 6, lunge: 0.95, range: 13.6, box: { w: 2.99, h: 1.22, d: 2.45, fwd: 1.16, y: 0.75 } },
-      { id: 'rootMark', name: 'The Burning Mark', anim: 'chop', pose: 'rootMarkSlam', noParry: true, tracking: { rate: 2.2, commit: 0.5 }, poseScale: 1.2, chance: 0.35, hits: [{ startup: 1.5, active: 0.15, follow: 0.1, hold: { at: 0.6, time: [0.3, 0.7], chance: 0.6 }, box: { w: 1.36, h: 2.04, d: 2.45, fwd: 1.36, y: 0.82 }, impact: { ring: 2.04, crack: 1.22, dust: 18, shake: 0.15 } }, { startup: 1.5, active: 0.18, follow: 0.4, sigil: 2.18, box: { w: 4.08, h: 2.72, d: 4.08, fwd: 1.63, y: 1.02 }, impact: { ring: 2.31, crack: 0.68, dust: 10, shake: 0.12 } }], recovery: 1.4, damage: 28, heavy: true, poise: 75, knock: 9, lunge: 0.54, range: 2.45, box: { w: 1.36, h: 2.04, d: 2.45, fwd: 1.36, y: 0.82 } },
+      { id: 'rootLash', signal: 'blue', name: 'Lashing Branch', anim: 'sweep', pose: 'rootLashTwo', tracking: { rate: 3, commit: 0.65 }, markers: [{ event: 'glint', parry: true }, { event: 'glint', parry: true, hit: 1 }], poseScale: 1.2, hits: [{ startup: 0.8, active: 0.14, follow: 0.1 }, { startup: 0.5, active: 0.14, follow: 0.3 }], recovery: 0.9, damage: 24, poise: 50, knock: 6, lunge: 1.36, range: 2.38, box: { w: 2.99, h: 1.22, d: 2.45, fwd: 1.16, y: 0.75 }, chance: 1 },
+      { id: 'rootThorn', signal: 'red', name: 'Ember Thorn', anim: 'overhead', pose: 'heavyOverhead', spectral: 'sword', tracking: { rate: 3, commit: 0.85 }, poseScale: 1.2, minRange: 7, chance: 0.4, projectile: { speed: 30, gravity: 0, size: 0.32, look: 'dagger' }, hits: [{ startup: 1, active: 0.05, follow: 0.15 }], recovery: 0.7, damage: 22, poise: 50, knock: 7, lunge: 0, range: 24, box: { w: 0.41, h: 0.41, d: 0.41, fwd: 0.41, y: 1.16 } },
+      { id: 'rootRise', signal: 'red', name: 'Up from the Roots', anim: 'sweep', pose: 'rootRise', noParry: true, tracking: { rate: 3.2, commit: 0.8 }, poseScale: 1.2, minRange: 3.4, chance: 0.35, hits: [{ startup: 0.55, active: 0.12, follow: 0.05, box: { w: 0.68, h: 1.63, d: 0.68, fwd: 0, y: 0.82, ring: { from: 0, to: 1.63, width: 1.63, time: 0.12 } } }, { startup: 0.3, active: 0.12, follow: 0.05, blink: { from: 0, dist: 1.63 }, box: { w: 0.68, h: 1.63, d: 0.68, fwd: 0, y: 0.82, ring: { from: 0, to: 1.63, width: 1.63, time: 0.12 } } }, { startup: 0.45, active: 0.14, follow: 0.35 }], recovery: 1, damage: 20, poise: 40, knock: 6, lunge: 0.95, range: 13.6, box: { w: 2.99, h: 1.22, d: 2.45, fwd: 1.16, y: 0.75 } },
+      { id: 'rootMark', signal: 'red', name: 'The Burning Mark', anim: 'chop', pose: 'rootMarkSlam', noParry: true, tracking: { rate: 2.2, commit: 0.5 }, poseScale: 1.2, chance: 0.35, hits: [{ startup: 1.5, active: 0.15, follow: 0.1, hold: { at: 0.6, time: [0.3, 0.7], chance: 0.6 }, box: { w: 1.36, h: 2.04, d: 2.45, fwd: 1.36, y: 0.82 }, impact: { ring: 2.04, crack: 1.22, dust: 18, shake: 0.15 } }, { startup: 1.5, active: 0.18, follow: 0.4, sigil: 2.18, box: { w: 4.08, h: 2.72, d: 4.08, fwd: 1.63, y: 1.02 }, impact: { ring: 2.31, crack: 0.68, dust: 10, shake: 0.12 } }], recovery: 1.4, damage: 28, heavy: true, poise: 75, knock: 9, lunge: 0.54, range: 2.45, box: { w: 1.36, h: 2.04, d: 2.45, fwd: 1.36, y: 0.82 } },
     ],
   };
   ENEMY_DEFS.push(ROOTBOUND); ENEMY_BY_ID[ROOTBOUND.id] = ROOTBOUND;

@@ -21,9 +21,8 @@
 // above: the title, the tutorial level (the one with a `course`), its helm, Set sail, and the level it sails to.
 // Usage: node tools/browser-lock.cjs run <pass> -- node tools/fresh-play.cjs [--level=<id>] [--no-death] [--limit=<s per fight>]
 //   [--draw-every=<n>] (one GPU draw in n frames between shots, default 5; 1 draws every frame)
-//   [--tutorial] (pass 406) ends after the tutorial's tasks and its boat scene; [--unlocked] each task but the lock's own
-//   (lock, switch) starts with the lock let go, as a player who never kept it (the free camera's case); either way each
-//   task gets three frames: its card, standing ready after the 4 s idle (`-ready`), and just after the move (`-done`)
+//   [--tutorial] (pass 406) ends after the tutorial's tasks and its boat scene (lock-on and its --unlocked went in pass
+//   408); each task gets three frames: its card, standing ready after the 4 s idle (`-ready`), and just after the move (`-done`)
 require('../tests/low-priority.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -284,7 +283,6 @@ const SECS = `(s => { const { sim } = __arena.tests; for (let i = 0, n = Math.ro
       const c = await page.evaluate(() => ({ title: $('lessonTitle').textContent, show: $('lesson').classList.contains('show') }));
       await page.waitForTimeout(700);   // the card's fade in (0.35 s) runs on the real clock
       await shot(`tut-${String(i + 1).padStart(2, '0')}-${id}`);
-      if (flags.includes('--unlocked') && !['lock', 'switch'].includes(id)) await page.evaluate(() => { Game.setLock(null); Game.retarget = false; });
       const idle = await page.evaluate(() => { const b = course.state.step; window.__secs(4); return b === course.state.step && !course.state.done; });
       await shot(`tut-${String(i + 1).padStart(2, '0')}-${id}-ready`);
       const r = await page.evaluate(id => { if (course.state.step !== id) return { ok: false, now: course.state.step };

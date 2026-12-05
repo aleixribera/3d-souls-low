@@ -331,72 +331,72 @@ MODEL_DEFS.oswinFirstCrown = {
     attacks: [
       // ---- crowned ------------------------------------------------------------------------------------------------------
       // The King's Tread: the knee lifted high, the foot thrown down; the floor splits ahead of him and stays split.
-      { id: 'tread', name: 'The King\'s Tread', anim: 'stomp', pose: 'oswinTread', noParry: true, tracking: { rate: 2.0, commit: 0.55 }, chance: 0.6,
+      { id: 'tread', signal: 'red', name: 'The King\'s Tread', anim: 'stomp', pose: 'oswinTread', noParry: true, tracking: { rate: 2.0, commit: 0.55 }, chance: 0.6,
         hits: [{ tell: 'footR', startup: 0.95, active: 0.2, follow: 0.25, seam: { from: 1.4, len: 9 }, impact: { ring: 2.6, crack: 1.8, dust: 16, shake: 0.14 } }], recovery: 1.5,
         followUps: [{ attack: 'threefold', if: 'near', chance: 0.22 }, { attack: 'headsman', chance: 0.17 }],
         damage: 26, poise: 45, knock: 7, lunge: 0, range: 9, box: CRACK },
       // The Headsman's Fall: the axe straight up over his head, held; straight down, and the floor splits on from the bit.
-      { id: 'headsman', name: 'The Royal Decree', anim: 'chop', pose: 'oswinHeadsman', tracking: { rate: 2.0, commit: 0.65 }, markers: glint(0), chance: 0.7,
+      { id: 'headsman', signal: 'blue', name: 'The Royal Decree', anim: 'chop', pose: 'oswinHeadsman', tracking: { rate: 2.0, commit: 0.65 }, markers: glint(0), chance: 0.7,
         hits: [{ startup: 1.3, active: 0.16, follow: 0.4, hold: { at: 0.6, time: [0.2, 0.8], chance: 0.3 }, seam: { from: 3.0, len: 6 },
                  impact: { ring: 2.4, crack: 2.0, dust: 16, shake: 0.16 } }], recovery: 3.4,
         damage: 44, heavy: true, poise: 75, knock: 9, lunge: 1.0, range: 5.2, box: CHOP },
       // Threefold Reign: across at the waist, back across, then heaved up and down into the floor ahead. (pass 145) The axe's
       // blows, all three parried.
-      { id: 'threefold', name: 'Threefold Reign', anim: 'sweep', pose: 'oswinThreefold', tracking: { rate: 2.6, commit: 0.65 }, markers: glint(0, 1, 2), chance: 0.6,
+      { id: 'threefold', signal: 'blue', name: 'Threefold Reign', anim: 'sweep', pose: 'oswinThreefold', tracking: { rate: 2.6, commit: 0.65 }, markers: glint(0, 1, 2), chance: 0.6,
         hits: [{ startup: 1.05, active: 0.16, follow: 0.85 },
                { startup: 0.55, active: 0.16, follow: 0.87, step: { from: 0.2, speed: 3, side: 0 } },
                { startup: 0.95, active: 0.16, follow: 0.45, box: CHOP, seam: { from: 3.0, len: 6 }, impact: { ring: 2.4, crack: 1.8, dust: 14, shake: 0.14 } }], recovery: 3.2,
         damage: 30, poise: 50, knock: 7, lunge: 1.4, range: 4.4, box: WAIST },
       // The Sceptre's Reach: the crowned butt driven straight out at you; then the head brought round and up through you.
-      { id: 'sceptre', name: 'The Sceptre\'s Reach', anim: 'thrust', pose: 'oswinSceptre', tracking: { rate: 2.8, commit: 0.7 }, markers: glint(0), chance: 0.5, minRange: 3,
+      { id: 'sceptre', signal: 'blue', name: 'The Sceptre\'s Reach', anim: 'thrust', pose: 'oswinSceptre', tracking: { rate: 2.8, commit: 0.7 }, markers: glint(0), chance: 0.5, minRange: 3,
         hits: [{ startup: 1.0, active: 0.14, follow: 0.55 },
                { startup: 0.7, active: 0.16, follow: 0.35, box: RISE }], recovery: 2.16,
         damage: 32, poise: 55, knock: 8, lunge: 2.6, range: 7.0, box: THRUST },
       // The King's Leap: from afar, a deep crouch with the axe trailing; down onto you, and the floor splits three ways.
       // (pass 145) The axe is parried as it lands; its cracks are still jumped.
-      { id: 'kingsLeap', name: 'The King\'s Leap', anim: 'chop', pose: 'oswinLeap', tracking: { rate: 2.2, commit: 0.45 }, markers: glint(0), minRange: 6, chance: 0.5,
+      { id: 'kingsLeap', signal: 'blue', name: 'The King\'s Leap', anim: 'chop', pose: 'oswinLeap', tracking: { rate: 2.2, commit: 0.45 }, markers: glint(0), minRange: 6, chance: 0.5,
         hits: [{ startup: 1.4, active: 0.16, follow: 0.5, leap: { from: 0.35, max: 15, short: 2.4 }, seam: { from: 2.0, len: 7, spread: [-0.55, 0, 0.55] },
                  impact: { ring: 4.5, crack: 2.6, dust: 26, shake: 0.22 } }], recovery: 3.24,
         damage: 48, heavy: true, poise: 85, knock: 10, lunge: 0, range: 15, box: { w: 3.0, h: 3.0, d: 4.6, fwd: 2.4, y: 1.2 } },
       // The Royal Progress (pass 145): his hand raised palm out, the axe dragged at his side; up through you, down across
       // you (parry both), then the foot thrown down and the floor split ahead (jump or roll the crack). Back off after the
       // cuts and the sceptre reaches for you; get behind him and he turns.
-      { id: 'royalProgress', name: 'The Royal Progress', anim: 'sweep', pose: 'oswinProgress', tracking: { rate: 2.4, commit: 0.45 }, markers: glint(0, 1), chance: 0.6,
+      { id: 'royalProgress', signal: 'blue', name: 'The Royal Progress', anim: 'sweep', pose: 'oswinProgress', tracking: { rate: 2.4, commit: 0.45 }, markers: glint(0, 1), chance: 0.6,
         hits: [{ startup: 1.15, active: 0.16, follow: 0.4, hold: { at: 0.6, time: [0.2, 0.6], chance: 0.35 }, box: RISE },
                { startup: 0.6, active: 0.16, follow: 0.45, step: { from: 0.2, speed: 3, side: 0 }, box: CHOP },
                { tell: 'footR', startup: 0.8, active: 0.2, follow: 0.3, noParry: true, damage: 24, box: CRACK, seam: { from: 1.4, len: 9 }, impact: { ring: 2.6, crack: 1.8, dust: 16, shake: 0.14 } }],
         recovery: 2.2, followUps: [{ attack: 'sceptre', if: 'far', chance: 0.35 }, { attack: 'turn', if: 'behind', chance: 0.45 }],
         damage: 30, poise: 50, knock: 7, lunge: 1.6, range: 4.4, box: CHOP },
       // The Turn: behind him, a look over his shoulder; the axe comes round with him.
-      { id: 'turn', name: 'The Turn', anim: 'sweep', pose: 'oswinTurn', when: 'behind', tracking: { rate: 1, commit: 0.3 }, chance: 3,
+      { id: 'turn', signal: 'blue', name: 'The Turn', anim: 'sweep', pose: 'oswinTurn', when: 'behind', tracking: { rate: 1, commit: 0.3 }, chance: 3,
         hits: [{ startup: 0.75, active: 0.18, follow: 0.3 }], recovery: 1.8,
         damage: 28, poise: 45, knock: 8, lunge: 0, range: 4.6, box: { w: 6.4, h: 2.0, d: 6.4, fwd: -0.4, y: 1.3 } },
       // Long Live the King: with three seams or more open, the haft driven into the floor at his feet; then his head thrown
       // back, and every open seam stands up as a wall of fire. Stand where the floor is whole.
-      { id: 'longLive', name: 'Long Live the King', anim: 'stomp', pose: 'oswinLongLive', noParry: true, when: 'seamed', tracking: { rate: 1.6, commit: 0.4 }, chance: 0.25,
+      { id: 'longLive', signal: 'red', name: 'Long Live the King', anim: 'stomp', pose: 'oswinLongLive', noParry: true, when: 'seamed', tracking: { rate: 1.6, commit: 0.4 }, chance: 0.25,
         hits: [{ startup: 0.9, active: 0.25, follow: 0.8, box: RING(0.6, 3.6, 1.2, 0.25), impact: { ring: 3.0, crack: 1.4, dust: 14, shake: 0.12 } },
                { startup: 1.25, active: 0.45, follow: 0.4, erupt: true, box: FIRE, damage: 40 }], recovery: 3.24,
         damage: 22, heavy: true, poise: 60, knock: 9, lunge: 0, range: 40, box: RING(0.6, 3.6, 1.2, 0.25) },
       // Drinking where he can see it: the leap, sooner (parried as it lands, as the leap).
-      { id: 'leapPunish', name: 'The King\'s Leap', anim: 'chop', pose: 'oswinLeap', when: 'healing', tracking: { rate: 2.6, commit: 0.5 }, markers: glint(0), minRange: 4, chance: 3,
+      { id: 'leapPunish', signal: 'blue', name: 'The King\'s Leap', anim: 'chop', pose: 'oswinLeap', when: 'healing', tracking: { rate: 2.6, commit: 0.5 }, markers: glint(0), minRange: 4, chance: 3,
         hits: [{ startup: 1.0, active: 0.16, follow: 0.5, leap: { from: 0.3, max: 15, short: 2.4 }, seam: { from: 2.0, len: 7 }, impact: { ring: 4.0, crack: 2.4, dust: 22, shake: 0.2 } }],
         recovery: 2.88, damage: 44, heavy: true, poise: 80, knock: 10, lunge: 0, range: 15, box: { w: 3.0, h: 3.0, d: 4.6, fwd: 2.4, y: 1.2 } },
 
       // ---- the change -----------------------------------------------------------------------------------------------------
       // The Crown Cast Down (the phase opener): the axe held high, then hurled down into the floor: a ring, and the floor
       // splits four ways from where it fell. He cannot be hurt through it (as every boss's change). The axe is gone after.
-      { id: 'crownCastDown', name: 'The Crown Cast Down', anim: 'chop', pose: 'oswinCastDown', noParry: true, rollOnly: true, invulnerable: true, tracking: { rate: 1.2, commit: 0.4 }, chance: 0,   // only as the phase's opener
+      { id: 'crownCastDown', signal: 'red', name: 'The Crown Cast Down', anim: 'chop', pose: 'oswinCastDown', noParry: true, rollOnly: true, invulnerable: true, tracking: { rate: 1.2, commit: 0.4 }, chance: 0,   // only as the phase's opener
         hits: [{ startup: 1.8, active: 0.4, follow: 0.5, box: RING(0.6, 7.5, 1.4, 0.4), seam: { from: 1.5, len: 8, spread: [-2.36, -0.79, 0.79, 2.36] },
                  impact: { ring: 5.0, crack: 2.8, dust: 32, shake: 0.24 } }], recovery: 2.16,
         damage: 30, heavy: true, poise: 60, knock: 11, lunge: 0, range: 7, box: RING(0.6, 7.5, 1.4, 0.4) },
 
       // ---- uncrowned ------------------------------------------------------------------------------------------------------
       // The King's Hold: arms spread wide, a lunge, and they close. Roll it.
-      { id: 'kingsHold', name: 'The King\'s Hold', anim: 'bash', pose: 'oswinHold', noParry: true, rollOnly: true, tracking: { rate: 2.6, commit: 0.6 }, chance: 0.35,
+      { id: 'kingsHold', signal: 'red', name: 'The King\'s Hold', anim: 'bash', pose: 'oswinHold', noParry: true, rollOnly: true, tracking: { rate: 2.6, commit: 0.6 }, chance: 0.35,
         hits: [{ tell: 'fistR', startup: 1.0, active: 0.18, follow: 0.6 }], recovery: 3.8,
         damage: 56, heavy: true, poise: 90, knock: 12, lunge: 4.5, range: 5, box: GRAB },
       // Fists of the Ember: a hook from the left, one from the right, both fists into the floor; it splits ahead.
-      { id: 'emberFists', name: 'Fists of the Fuse', anim: 'sweep', pose: 'oswinFists', tracking: { rate: 3.0, commit: 0.7 }, markers: glint(0, 1, 2), chance: 0.7,
+      { id: 'emberFists', signal: 'blue', name: 'Fists of the Fuse', anim: 'sweep', pose: 'oswinFists', tracking: { rate: 3.0, commit: 0.7 }, markers: glint(0, 1, 2), chance: 0.7,
         hits: [{ tell: 'fistL', startup: 0.75, active: 0.14, follow: 0.71, step: { from: 0.3, speed: 3.5, side: 0 } },
                { tell: 'fistR', startup: 0.42, active: 0.14, follow: 0.75, step: { from: 0.1, speed: 3.5, side: 0 } },
                { tell: 'fistR', startup: 0.85, active: 0.16, follow: 0.45, box: { w: 2.6, h: 2.0, d: 3.6, fwd: 2.0, y: 0.9 }, seam: { from: 2.2, len: 6 },
@@ -404,40 +404,40 @@ MODEL_DEFS.oswinFirstCrown = {
         damage: 24, poise: 40, knock: 6, lunge: 1.4, range: 3.8, box: FIST },
       // Empty Reign (pass 145): his hands remember the axe. Clasped at his shoulder where it lay; across at the waist, back
       // across, both parried. Stay close after it and he reaches to take hold of you; back off and the Sworn Fist comes.
-      { id: 'emptyReign', name: 'Empty Reign', anim: 'sweep', pose: 'oswinEmptyReign', tracking: { rate: 2.6, commit: 0.65 }, markers: glint(0, 1), chance: 0.6,
+      { id: 'emptyReign', signal: 'blue', name: 'Empty Reign', anim: 'sweep', pose: 'oswinEmptyReign', tracking: { rate: 2.6, commit: 0.65 }, markers: glint(0, 1), chance: 0.6,
         hits: [{ tell: 'fistR', startup: 1.0, active: 0.16, follow: 0.5, hold: { at: 0.55, time: [0.25, 0.7], chance: 0.4 } },
                { tell: 'fistL', startup: 0.55, active: 0.16, follow: 0.45, step: { from: 0.2, speed: 3, side: 0 } }], recovery: 2.4,
         followUps: [{ attack: 'kingsHold', if: 'near', chance: 0.3 }, { attack: 'swornFist', if: 'far', chance: 0.35 }],
         damage: 26, poise: 45, knock: 7, lunge: 1.4, range: 3.8, box: BARE },
       // Ground Breaker: both hands clasped high, then down onto you (pass 145: parry them), and from where they struck a ring
       // runs out along the floor (jump it) and three seams from him.
-      { id: 'groundBreaker', name: 'Ground Breaker', anim: 'stomp', pose: 'oswinBreaker', tracking: { rate: 1.8, commit: 0.5 }, markers: glint(0), chance: 0.5,
+      { id: 'groundBreaker', signal: 'blue', name: 'Ground Breaker', anim: 'stomp', pose: 'oswinBreaker', tracking: { rate: 1.8, commit: 0.5 }, markers: glint(0), chance: 0.5,
         hits: [{ tell: 'fistR', startup: 1.15, active: 0.16, follow: 0.3, box: HAMMER, damage: 30 },
                { tell: 'fistR', startup: 0.45, active: 0.35, follow: 0.4, noParry: true, seam: { from: 1.6, len: 7, spread: [-2.1, 0, 2.1] }, impact: { ring: 5.5, crack: 2.4, dust: 26, shake: 0.2 } }], recovery: 3.0,
         damage: 32, poise: 55, knock: 9, lunge: 0, range: 8, box: RING(0.8, 9, 1.8, 0.35) },
       // The Sworn Fist (pass 145): a runner's crouch, the fist drawn back by his ear; he springs and drives it through you.
       // Parry it.
-      { id: 'swornFist', name: 'The Sworn Fist', anim: 'thrust', pose: 'oswinSwornFist', tracking: { rate: 2.4, commit: 0.45 }, markers: glint(0), minRange: 5, chance: 0.5,
+      { id: 'swornFist', signal: 'blue', name: 'The Sworn Fist', anim: 'thrust', pose: 'oswinSwornFist', tracking: { rate: 2.4, commit: 0.45 }, markers: glint(0), minRange: 5, chance: 0.5,
         hits: [{ tell: 'fistR', startup: 1.05, active: 0.16, follow: 0.5, leap: { from: 0.45, max: 11, short: 1.6 } }], recovery: 2.6,
         damage: 42, heavy: true, poise: 75, knock: 10, lunge: 0, range: 11, box: PUNCH },
       // The Open Hand (pass 145): his burning hand held low behind him, open, the other on his heart; the palm comes up
       // into you and the Ember spills from it. It may wait. Parry it.
-      { id: 'openHand', name: 'The Open Hand', anim: 'thrust', pose: 'oswinOpenHand', tracking: { rate: 2.8, commit: 0.7 }, markers: glint(0), chance: 0.55,
+      { id: 'openHand', signal: 'blue', name: 'The Open Hand', anim: 'thrust', pose: 'oswinOpenHand', tracking: { rate: 2.8, commit: 0.7 }, markers: glint(0), chance: 0.55,
         hits: [{ tell: 'fistR', startup: 1.1, active: 0.16, follow: 0.45, hold: { at: 0.6, time: [0.3, 0.9], chance: 0.5 }, impact: { ring: 1.6, crack: 0, dust: 10, shake: 0.1 } }], recovery: 2.0,
         damage: 34, poise: 55, knock: 9, lunge: 2.4, range: 4.6, box: PALM },
       // The First Hunger: on one knee, both hands driven down onto you (pass 145: parry them) and into the floor; they stay
       // there while every open seam glows, and it burns; he drives them down again and it burns again.
-      { id: 'firstHunger', name: 'The Grand Finale', anim: 'stomp', pose: 'oswinHunger', when: 'seamed', tracking: { rate: 1.4, commit: 0.4 }, markers: glint(0), chance: 0.15,
+      { id: 'firstHunger', signal: 'blue', name: 'The Grand Finale', anim: 'stomp', pose: 'oswinHunger', when: 'seamed', tracking: { rate: 1.4, commit: 0.4 }, markers: glint(0), chance: 0.15,
         hits: [{ tell: 'fistR', startup: 1.1, active: 0.16, follow: 0.2, box: KNEELING, damage: 30, impact: { ring: 2.0, crack: 0.8, dust: 10, shake: 0.12 } },
                { tell: 'fistR', startup: 1.1, active: 0.4, follow: 0.9, erupt: { keep: true }, box: FIRE },
                { tell: 'fistR', startup: 0.85, active: 0.4, follow: 0.5, erupt: true, box: FIRE }], recovery: 3.4,
         damage: 36, heavy: true, poise: 60, knock: 9, lunge: 0, range: 40, box: FIRE },
       // The Backhand: behind him, a look over his shoulder; the back of his burning hand comes round with him.
-      { id: 'backhand', name: 'The Backhand', anim: 'sweep', pose: 'oswinBackhand', when: 'behind', tracking: { rate: 1, commit: 0.3 }, chance: 3,
+      { id: 'backhand', signal: 'blue', name: 'The Backhand', anim: 'sweep', pose: 'oswinBackhand', when: 'behind', tracking: { rate: 1, commit: 0.3 }, chance: 3,
         hits: [{ tell: 'fistR', startup: 0.6, active: 0.16, follow: 0.3 }], recovery: 1.62,
         damage: 24, poise: 40, knock: 8, lunge: 0, range: 4.0, box: { w: 5.6, h: 2.0, d: 5.6, fwd: -0.3, y: 1.4 } },
       // Drinking where he can see it: the Sworn Fist, sooner and from nearer (pass 145: no longer a grab).
-      { id: 'fistPunish', name: 'The Sworn Fist', anim: 'thrust', pose: 'oswinSwornFist', when: 'healing', tracking: { rate: 3.0, commit: 0.5 }, markers: glint(0), minRange: 3, chance: 3,
+      { id: 'fistPunish', signal: 'blue', name: 'The Sworn Fist', anim: 'thrust', pose: 'oswinSwornFist', when: 'healing', tracking: { rate: 3.0, commit: 0.5 }, markers: glint(0), minRange: 3, chance: 3,
         hits: [{ tell: 'fistR', startup: 0.75, active: 0.16, follow: 0.5, leap: { from: 0.4, max: 11, short: 1.6 } }], recovery: 2.4,
         damage: 40, heavy: true, poise: 75, knock: 10, lunge: 0, range: 11, box: PUNCH },
     ],

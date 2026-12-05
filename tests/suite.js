@@ -978,15 +978,15 @@
     expect.near(hp0 - p.hp, bowShot().damage, 0.01, 'full damage, unblocked');
     expect.near(Game.duel.y, 4, 1e-6, 'the archer stayed on its walkway');
   });
-  test('projectiles: blocked from the front, rolled through, never parried', () => {
+  test('projectiles: no block takes them (pass 408), rolled through, never parried', () => {
     Game.startFight('testBowman'); sim.begin(); log.length = 0;
     const p = Game.player, e = Game.duel, shot = bowShot();
     quiet(e);
     const fire = () => { e.yaw = Math.atan2(p.x - e.x, p.z - e.z); return A.projectiles.fire(e, shot, p); };
     sim.hold('block'); sim.step(2);
     let hp0 = p.hp; fire(); settleBolts(); sim.release('block');
-    expect.ok(log.includes('strike'), 'the bolt struck the guard');
-    expect.near(hp0 - p.hp, shot.damage * CONFIG.block.damageMul, 0.01, 'blocked damage');
+    expect.ok(log.includes('strike'), 'the bolt struck');
+    expect.near(hp0 - p.hp, shot.damage, 0.01, 'L held: full damage, no guard');
     sim.seconds(1.5); hp0 = p.hp;
     const b = fire(), arrive = Math.hypot(p.x - b.x, p.z - b.z) / shot.projectile.speed;
     sim.seconds(Math.max(0, arrive - CONFIG.player.rollIFrames * 0.5)); sim.press('roll');
@@ -1020,7 +1020,7 @@
     expect.ok(shots.some(s => s.enemy === bow), 'the archer loosed a bolt');
     expect.ok(starts.some(s => s.enemy !== bow), 'while the Hollows attacked');
   });
-  test('shove: throws the player off the open edge; a block keeps them on; others stay capped', () => {
+  test('shove: throws the player off the open edge; others stay capped', () => {
     const setup = () => {
       Game.startFight('testShover'); sim.begin(); log.length = 0;
       const p = Game.player, e = Game.duel, shove = e.def.attacks.find(a => a.shove);
@@ -1030,10 +1030,7 @@
     };
     let { p } = setup();
     expect.ok(sim.until(() => !p.alive(), 6) >= 0, 'shoved into the trench'); expect.ok(log.includes('fell'), 'fell event');
-    ({ p } = setup());
-    sim.hold('block'); sim.seconds(3); sim.release('block');
-    expect.ok(p.alive() && Math.abs(p.y - 4) < 1e-6, 'blocking kept the player on the terrace');
-    expect.above(p.x, 46, 'still short of the edge');
+    let e; ({ p, e } = setup()); quiet(e);   // (pass 408) no block keeps the player on: the cap alone
     sim.step(3);
     const from = { x: p.x - 1, z: p.z };   // from behind: no guard
     p.kx = p.kz = 0; p.takeHit({ damage: 0, poise: 0, knock: 26, shove: false }, from);
@@ -1167,7 +1164,7 @@
     sim.press('block'); sim.step(1);
     expect.ok(p.state === PS.ATTACK && p.buffer && p.buffer.action === 'block', `a deflect pressed in the strike is kept (${p.state})`);
     sim.until(() => p.state !== PS.ATTACK, 2);
-    expect.ok(p.state === PS.BLOCK && p.deflect > 0 && at().phase === PHASE.RECOVERY, `and fires as the recovery opens, into the guard, armed (${p.state})`);
+    expect.ok(free() && p.deflect > 0 && at().phase === PHASE.RECOVERY, `and fires as the recovery opens, armed, with no held guard (pass 408) (${p.state}, ${p.deflect})`);
     sim.until(free, 2); sim.step(20);
     // A light at the air: its follow-through and recovery run whiffMul as long.
     const L = A.PLAYER_DEF.moveset.attacks.light, h = L.hits[0];
@@ -1187,14 +1184,14 @@
     const e = sim.spawn('pillagerBrute', p.x, p.z + 2.1); quiet(e); e.yaw = Math.atan2(p.x - e.x, p.z - e.z); p.yaw = 0;   // (pass 385) the Brute's door for the road's Shield Warden: his body 0.95 m round
     expect.ok(e.guarding(), 'the shield is up');
     const strikes = []; let rec = true; A.events.on('strike', d => { if (rec && d.attacker === p) strikes.push(d); });
-    const x0 = p.x, z0 = p.z;
-    sim.press('light'); sim.until(() => p.state === PS.ATTACK, 0.5); sim.until(() => p.rebounded || p.state !== PS.ATTACK, 2);
+    let z0 = -Infinity;   // (pass 408) the blow zips the player in to the shield first: pushed back from the nearest he came
+    sim.press('light'); sim.until(() => p.state === PS.ATTACK, 0.5); sim.until(() => { z0 = Math.max(z0, p.z); return p.rebounded || p.state !== PS.ATTACK; }, 2);
     rec = false;
     expect.ok(strikes.length === 1 && strikes[0].blocked, `the blow met the shield (${strikes.map(d => d.blocked)})`);
     expect.ok(p.rebounded && p.state === PS.ATTACK && at().phase === PHASE.RECOVERY && !p.hitbox, `it bounced into its recovery (${p.state}, ${at().phase})`);
     expect.ok(p.reboundK > 0 && e.tint === 0 && e.recoilK === CONFIG.fx.clangRecoil, `a clang, not a cut: the bounce drawn, no flash on its body (${e.tint}, ${e.recoilK})`);
-    sim.step(6);
-    expect.ok(Math.hypot(p.x - x0, p.z - z0) > 0.05 && p.z < z0 + 0.5, `pushed back off the shield (${(p.z - z0).toFixed(2)} m)`);
+    sim.seconds(0.2);   // past the clang's hitstop
+    expect.ok(p.z < z0 - 0.05, `pushed back off the shield (${(p.z - z0).toFixed(2)} m)`);
     const id = p.attack.id; sim.press('light'); sim.step(4);
     expect.ok(p.state === PS.ATTACK && p.attack.id === id && at().phase === PHASE.RECOVERY, `no blow chains out of a bounce (${p.attack.id})`);
     sim.press('roll'); sim.step(1);
@@ -2431,7 +2428,7 @@
     for (const code of ['KeyL', 'Mouse2', 'PadY']) {
       sim.step(30); log.length = 0;
       input.down(code); sim.step(2);
-      expect.ok(p.state !== PS.BLOCK && p.deflect > 0, `${code} arms the counter, no block (state ${p.state}, armed ${p.deflect})`);
+      expect.ok(p.state !== PS.BLOCK && (p.deflect > 0 || log.includes('parry')), `${code} arms the counter (or counters the partner's blue swing at once, pass 408), no block (state ${p.state}, armed ${p.deflect}, ${log.join()})`);
       sim.step(20); expect.ok(p.state !== PS.BLOCK, `${code} held: still no block`);
       input.up(code); sim.step(2);
     }
@@ -2457,7 +2454,7 @@
   });
   // Aleix's note 16 (2026-12-04): "Why tf do you tell the player to use the mouse to look around ... 2 hands on the
   // keyboard because of the "l" key". On a keyboard no card, tip or help line asks for the mouse; the binds are as they were.
-  test('the keyboard way: no lesson, tip or help asks for the mouse; L blocks and deflects as before', () => {
+  test('the keyboard way: no lesson, tip or help asks for the mouse; L counters (pass 408)', () => {
     const mouse = /mouse|LMB|RMB|click/i, D = DEFAULT_ACTIONS;
     expect.ok(D.counter[0] === 'KeyL' && ACTIONS.parry === ACTIONS.counter && D.attack.includes('KeyJ') && D.attack.includes('Mouse0') && D.counter.includes('Mouse2')
       && D.stun.includes('KeyE') && D.stun.includes('Mouse1') && !bound('lock') && !bound('heavy') && !bound('block'),
@@ -2480,13 +2477,13 @@
   });
   // ---- the player rework's controls (PLAN.md): the laptop layout, keys moved in Controls, the block key's deflect ----
   const tap = (code, steps = 1) => { input.down(code); sim.step(steps); input.up(code); };
-  test('Controls: L tapped as a blow lands deflects it; tapped with nothing coming it only guards, never a whiffed parry', () => {
+  test('Controls: L tapped as a blow lands deflects it; tapped with nothing coming it does nothing, never a whiffed parry', () => {
     const p = trainingAt('sparring'), d = Game.enemies[0], swing = d.def.attacks[0];
     sim.until(() => d.state === ES.RECOVER && (p.state === PS.IDLE || p.state === PS.WALK), 8); sim.step();
     const seen = [];
     input.down('KeyL'); for (let i = 0; i < 3; i++) { sim.step(); seen.push(p.state); }
     input.up('KeyL'); for (let i = 0; i < 3; i++) { sim.step(); seen.push(p.state); }
-    expect.ok(seen.includes(PS.BLOCK) && !seen.includes(PS.PARRY), `a tap with nothing coming guards and lets go (${seen.join()})`);
+    expect.ok(!seen.includes(PS.BLOCK) && !seen.includes(PS.PARRY), `a tap with nothing coming: no guard, no parry (pass 408) (${seen.join()})`);
     log.length = 0;
     sim.until(() => d.state === ES.WINDUP && d.stateTime >= swing.hits[0].startup - 0.1, 8); tap('KeyL');
     sim.until(() => log.includes('parry'), 0.5);
@@ -2545,20 +2542,19 @@
       expect.ok(has_('roll', 'KeyX') && saved.keys.roll === 'KeyX', 'the keys stay');
     } finally { resetBindings(); settings.sensitivity = was; saveSettings(); Game.showMenu('main'); }
   });
-  test('Lock-on: a boss fight locks on by itself, once; Q lets it go for the rest of the fight', () => {
+  // (pass 408, freeflow: no lock-on) The only lock is the boss the camera frames by itself; Q, Tab and their actions are
+  // gone, and an ordinary foe never takes it.
+  test('Freeflow: no lock-on keys; a boss fight frames the boss by itself, an ordinary foe never', () => {
+    expect.ok(!('lock' in ACTIONS) && !('switchTarget' in ACTIONS), 'no lock or switch action');
+    expect.ok(!Object.values(ACTIONS).some(c => c.includes('KeyQ') || c.includes('Tab') || c.includes('KeyK')), 'Q, Tab and K take nothing');
     Game.startFight('pillagerCaptain'); sim.begin();
     const e = Game.enemies.find(x => x.isBoss());
-    Game.setLock(null); Game.retarget = false; e.bossLocked = false; e.discovered = true;   // only the boss rule may lock it now
     sim.until(() => Game.lock === e, 3);
-    expect.ok(Game.lock === e && Game.retarget, `the boss took the lock as its fight began (${Math.hypot(e.x - Game.player.x, e.z - Game.player.z).toFixed(1)} m, fighting ${e.fightingPlayer()}, awake ${e.awake()}, boss ${e.isBoss()}, flag ${e.bossLocked}, lock ${Game.lock && Game.lock.def.id}, kind ${Game.kind})`);
-    sim.press('lock'); sim.step(2);
-    expect.ok(!Game.lock, 'Q let it go');
-    sim.seconds(1.5);
-    expect.ok(!Game.lock, 'and it stays let go for this fight');
+    expect.ok(Game.lock === e, `the boss took the camera's frame as its fight began (${Math.hypot(e.x - Game.player.x, e.z - Game.player.z).toFixed(1)} m, fighting ${e.fightingPlayer()})`);
     Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
     sim.place(10, 0); Game.player.yaw = Math.PI / 2; Game.cam.yaw = Math.PI / 2; Game.updateCamera(0, true);
-    const h = sim.spawn('hollow', 16, 0, undefined, -Math.PI / 2); h.discovered = true; h.setState(ES.CHASE);
-    Game.setLock(null); Game.retarget = false; sim.step(3);
+    const h = sim.spawn('hollow', 16, 0, undefined, -Math.PI / 2); h.setState(ES.CHASE);
+    Game.setLock(null); sim.step(3);
     expect.ok(!Game.lock, 'an ordinary foe does not');
   });
   // Pass 213 (PLAN R3): the abilities held without a key show during a fight, under the health bar, a square each with its
@@ -2751,27 +2747,6 @@
     expect.ok(!log.includes('parry'), 'it cannot be parried');
   });
   // The player at (10, 0) facing east in Test: Crowd, with enemies that stay put at the given spots.
-  test('Arena tracking: distant off-screen survivors remain available to player lock-on', () => {
-    Game.startFight('hollow', ['hollow']); sim.begin();
-    const p = Game.player, first = Game.duel, far = Game.enemies.find(e => e !== first);
-    p.x = -16; p.z = -11; p.yaw = -Math.PI / 2;
-    first.x = p.x + 2; first.z = p.z; first.wake(p);
-    far.x = 16; far.z = 11; far.wake(p);
-    const view = Game.inView;
-    try {
-      Game.inView = () => null;
-      expect.ok(Math.hypot(far.x - p.x, far.z - p.z) > CONFIG.lock.breakRange, 'the survivor is beyond the old break range');
-      expect.ok(Game.lockCandidates().includes(far), 'the whole arena is targetable, including behind the player');
-      Game.setLock(first); first.deplete(); Game.updateLock(CONFIG.step);
-      expect.ok(!Game.lock, 'a kill: the lock lets go for a beat, so the kill lands on screen');
-      for (let t = 0; t < CONFIG.lock.killBeat + 0.05; t += CONFIG.step) Game.updateLock(CONFIG.step);
-      expect.ok(Game.lock === far, 'a kill retargets the survivor across the arena');
-      for (let i = 0; i < 120; i++) Game.updateLock(CONFIG.step);
-      expect.ok(Game.lock === far, 'distance and being off screen do not drop arena tracking');
-      sim.press('lock'); Game.updateLock(CONFIG.step);
-      expect.ok(!Game.lock && !Game.retarget, 'explicitly releasing lock-on is still respected');
-    } finally { Game.inView = view; }
-  });
 
   const lockRange = spots => {
     Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
@@ -2781,50 +2756,8 @@
     sim.step(5, 1); Game.setLock(null);   // the near ones had their one-time auto lock-on: start unlocked
     return out;
   };
-  // (pass 410) Tab is on no key now (docs/combat-freeflow.md "Inputs"); its rule stays while lock-on does, pressed here by a stand-in Tab
-  const tab = () => { ACTIONS.switchTarget.push('Tab'); try { input.down('Tab'); input.up('Tab'); sim.step(1, 1); } finally { ACTIONS.switchTarget.pop(); } return Game.lock; };
   // (pass 273, Aleix's note 7) Facing +x, the screen's right is +z.
   let edgeSounds = 0; A.events.on('edgeMark', () => edgeSounds++);
-  test('switch target: Tab goes round the screen to the right, wraps to the far left, and holds while foes move', () => {
-    const e = lockRange([['left', 15, -3], ['centre', 18, 0], ['right', 14, 3], ['behind', 2, 0]]);
-    Game.setLock(e.centre); sim.step(1, 1);
-    const names = [tab(), tab(), tab()].map(t => Object.keys(e).find(k => e[k] === t));
-    expect.ok(names.join() === 'right,left,centre', `Tab from the middle: ${names.join(', ')} (want right, left, centre)`);
-    // They move: the left one now nearest, the right one farthest; the order round the screen holds (no A, B, A).
-    e.left.x = 12; e.right.x = 22; e.centre.x = 16; for (const k of ['left', 'centre', 'right']) e[k].px = e[k].x;
-    Game.setLock(e.centre); sim.step(1, 1);
-    const seen = [Game.lock, tab(), tab()];
-    expect.ok(new Set(seen).size === 3, `three presses from the middle visit all three, never back and forth (${seen.map(t => Object.keys(e).find(k => e[k] === t)).join(', ')})`);
-    Game.setLock(e.behind); sim.step(1, 1);
-    expect.ok(tab() === e.left, 'from a target that is not a candidate, Tab picks the nearest');
-    for (let i = 0; i < 8; i++) expect.ok(tab() !== e.behind, 'never the enemy behind the player');
-  });
-  test('lock-on after a kill: a beat, then the foe holding the turn, else the nearest in view; never behind', () => {
-    const e = lockRange([['dead', 13, 0], ['near', 14, 2], ['far', 20, -2], ['behind', 7, 0]]);
-    for (const k in e) { e[k].setState(ES.CHASE); e[k].cooldown = 99; }   // in the fight, never striking
-    Game.retarget = true; Game.setLock(e.dead); sim.step(1, 1);
-    e.dead.deplete(); sim.step(1, 1);
-    expect.ok(!Game.lock, 'the kill: no new lock yet');
-    sim.seconds(CONFIG.lock.killBeat + 0.1);
-    expect.ok(Game.lock === e.near, `then the nearest in view (${Game.lock && Game.lock.def.id})`);
-    e.far.turnNext = true;   // the turn is the far one's (js/crowd.js): the lock follows the fight there
-    expect.ok(Game.afterKill() === e.far, 'the foe holding the turn comes first');
-    e.far.turnNext = false;
-    expect.ok(Game.afterKill() !== e.behind, 'never the foe behind the player');
-  });
-  test("lock-on: a foe on the player's level locks, a balcony archer above does not, until the player climbs to it", () => {
-    const e = lockRange([['ground', 15, 0], ['balcony', 16, 2]]);
-    const rat = e.balcony, y0 = rat.y;
-    rat.y = y0 + 4;   // on a balcony over the street
-    const ids = () => Game.lockable().map(c => c.e);
-    expect.ok(ids().includes(e.ground) && !ids().includes(rat), 'from the street: the one on the ground, not the one above');
-    Game.player.y += 4;   // climbed up to it
-    expect.ok(ids().includes(rat), 'up on the balcony: it locks');
-    Game.player.y -= 4; rat.y = y0 + 1;   // a step or a slope up: still the player's level
-    expect.ok(ids().includes(rat), 'a step up still locks');
-    rat.y = y0;
-    expect.ok(!A.ENEMY_BY_ID.roofRat || A.ENEMY_BY_ID.roofRat.autoLock !== false, "Corvel's Roof Rat locks like any foe");
-  });
   test('edge marks: a foe outside the view starting a blow shows a mark on its side with a sound, until it strikes', () => {
     const e = lockRange([['side', 4, 3]]), foe = e.side;   // behind the player on the right, out of the camera's view
     Game.mode = 'play';
@@ -2840,16 +2773,6 @@
       sim.until(() => foe.state === ES.RECOVER || !foe.alive(), 4); Game.render(1, CONFIG.step);
       expect.ok(![...document.querySelectorAll('.edgeMark')].some(m => m.style.display === 'block'), 'gone once the blow is done');
     }
-  });
-  test('switch target: lock-on still picks the middle of the screen, and a flick still picks by side', () => {
-    const e = lockRange([['centre', 20, 0], ['right', 13, 2.5], ['left', 14, -3]]);
-    sim.press('lock'); sim.step(1, 1);
-    expect.ok(Game.lock === e.centre, 'lock-on: the enemy in the middle of the screen, not the nearest');
-    input.down('PadFlickR'); input.up('PadFlickR'); sim.step(1, 1);
-    expect.ok(Game.lock === e.right, 'a flick right: the enemy to the right');
-    Game.setLock(e.centre); sim.step(1, 1);
-    input.down('PadFlickL'); input.up('PadFlickL'); sim.step(1, 1);
-    expect.ok(Game.lock === e.left, 'a flick left: the enemy to the left');
   });
 
   const atLoad = { screen: Game.screen, notice: shown('menuNotice') };   // what the page showed as it finished loading
@@ -2905,7 +2828,7 @@
     }
   });
 
-  // ---- v4.0 lock-on: cover grace and always-retarget ------------------------------------------------------------
+  // ---- v4.0 lock-on: a closed gate lets go -----------------------------------------------------------------------
   // Test: Courtyard's pillar at (30, -8) stands between the player at (24, -8) and an enemy at (36, -8).
   const behindPillar = () => {
     Game.startLevel('test-courtyard'); sim.begin(); sim.clearEnemies();
@@ -2913,21 +2836,6 @@
     const e = sim.spawn('hollow', 36, -8, undefined, -Math.PI / 2); quiet(e);
     return e;
   };
-  const moveTo = (e, x, z) => { e.x = e.px = x; e.z = e.pz = z; };
-  test('lock-on: cover holds the lock for a moment, then lets go; seeing the target again restarts the wait', () => {
-    const e = behindPillar(), cover = CONFIG.lock.coverTime;
-    expect.near(cover, 1.5, 0.5, 'cover time');
-    expect.ok(gateBetween(Game.player, e), 'the pillar hides the enemy');
-    Game.setLock(e); sim.seconds(cover - 0.2, 6);
-    expect.ok(Game.lock === e, `still locked after ${(cover - 0.2).toFixed(1)} s behind the pillar`);
-    sim.seconds(0.4, 6);
-    expect.ok(!Game.lock, `let go after ${(cover + 0.2).toFixed(1)} s`);
-    Game.setLock(e); sim.seconds(cover - 0.4, 6);
-    moveTo(e, 36, -4); sim.step(2, 1);
-    expect.ok(!gateBetween(Game.player, e) && Game.lock === e, 'stepped out from behind the pillar: seen, still locked');
-    moveTo(e, 36, -8); sim.seconds(cover - 0.4, 6);
-    expect.ok(Game.lock === e, 'hidden again: the wait started over');
-  });
   test('lock-on: a closed gate between the player and the target breaks the lock at once', () => {
     Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
     sim.place(36, 0); Game.player.yaw = Math.PI / 2; Game.cam.yaw = Math.PI / 2; Game.updateCamera(0, true);
@@ -2935,134 +2843,6 @@
     expect.ok(world.gates.some(g => g.id === 'zone-crowd' && !g.open), 'the crowd gate is shut');
     Game.setLock(e); sim.step(1, 1);
     expect.ok(!Game.lock, 'the lock broke on the first step');
-  });
-
-  // Test: Crowd with the player at (10, 0) facing east, and rooted enemies (no walking, no attacks) at the given
-  // spots: [name, enemy id, x, z, noticed]. Those `noticed` are fighting the player. Starts unlocked.
-  const rooted = id => ({ ...(typeof id === 'string' ? A.ENEMY_BY_ID[id] : id), speed: 0, firstDelay: [999, 999] });
-  // An archer that opts out of automatic lock-on (`autoLock: false`, as the road's bowmen did): the Roof Rat's sling with it.
-  const ARCHER = { ...A.ENEMY_BY_ID.roofRat, autoLock: false };
-  const retargetRange = spots => {
-    Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
-    sim.place(10, 0); Game.player.yaw = Math.PI / 2; Game.cam.yaw = Math.PI / 2; Game.updateCamera(0, true);
-    const out = {};
-    for (const [name, id, x, z, noticed] of spots) {
-      const e = out[name] = sim.spawn(rooted(id), x, z, undefined, -Math.PI / 2); quiet(e);
-      if (noticed) e.setState(ES.CHASE);
-    }
-    Game.setLock(null);
-    return out;
-  };
-  const nameOf = (e, t) => Object.keys(e).find(k => e[k] === t) || 'nothing';
-  test('lock-on: with no target, the lock goes to the enemy fighting the player that is most centred and closest', () => {
-    let e = retargetRange([['centreNear', 'hollow', 15, 0.3, true], ['sideFar', 'hollow', 22, 7, true]]);
-    sim.step(1, 1);
-    expect.ok(Game.lock === e.centreNear, `centred and near beats off to the side and far (${nameOf(e, Game.lock)})`);
-    e = retargetRange([['close', 'hollow', 13, 2.6, true], ['farCentre', 'hollow', 25, 0, true]]);
-    sim.step(1, 1);
-    expect.ok(Game.lock === e.close, `the enemy 4 m away beats one 15 m off in the middle of the screen (${nameOf(e, Game.lock)})`);
-    e = retargetRange([['nearSide', 'hollow', 15, 3.5, true], ['nearCentre', 'hollow', 16, 0.2, true]]);
-    sim.step(1, 1);
-    expect.ok(Game.lock === e.nearCentre, `about as near: the more centred one (${nameOf(e, Game.lock)})`);
-  });
-  test('lock-on: the automatic pick never takes an enemy that has not noticed the player', () => {
-    const e = retargetRange([['idle', 'hollow', 13, 0, false], ['fighting', 'hollow', 20, 4, true]]);
-    sim.step(1, 1);
-    expect.ok(Game.lock === e.fighting, `the one fighting, not the idle one in front (${nameOf(e, Game.lock)})`);
-    e.fighting.die(); sim.seconds(2, 6);
-    expect.ok(!Game.lock, `once the fighter is dead, the idle one is not picked either (${nameOf(e, Game.lock)})`);
-  });
-
-  test('lock-on: automatic picks never take archers or mages; Q and Tab still reach them', () => {
-    let e = retargetRange([['archer', ARCHER, 22, 0, true], ['melee', 'hollow', 17, 5, true]]);
-    sim.step(1, 1);
-    expect.ok(Game.lock === e.melee, `a far archer in the middle of the screen is skipped (${nameOf(e, Game.lock)})`);
-    e = retargetRange([['archer', ARCHER, 16, 0.5, true], ['melee', 'hollow', 21, 5, true]]);
-    sim.step(1, 1);
-    expect.ok(Game.lock === e.melee, 'a nearby archer is skipped too');
-    e = retargetRange([['archer', ARCHER, 24, 0, true]]);
-    sim.step(1, 1);
-    expect.ok(!Game.lock, 'a lone archer is never taken automatically');
-    e = retargetRange([['archer', ARCHER, 22, 0, true], ['melee', 'hollow', 17, 5, true]]);
-    sim.step(1, 1); sim.press('lock'); sim.step(1, 1); sim.press('lock'); sim.step(1, 1);
-    expect.ok(Game.lock === e.archer, `Q locks the archer in the middle of the screen (${nameOf(e, Game.lock)})`);
-    Game.setLock(e.melee); sim.step(1, 1);
-    expect.ok(tab() === e.archer, 'Tab reaches the archer');
-  });
-
-  test('lock-on: first encounters and kill handoffs also skip ranged enemies', () => {
-    for (const [id, def] of [['archer', ARCHER]]) {
-      const e = retargetRange([['ranged', def, 16, 0, true]]);
-      sim.step(1, 1);
-      expect.ok(!Game.lock, `${id}: automatic retarget skipped`);
-      Game.retarget = false; sim.step(1, 1);
-      expect.ok(!Game.lock, `${id}: first encounter skipped`);
-      const melee = sim.spawn(rooted('hollow'), 14, 1, undefined, -Math.PI / 2); quiet(melee);
-      Game.setLock(melee); melee.die(); sim.step(1, 1); sim.seconds(CONFIG.lock.killBeat + 0.1);
-      expect.ok(!Game.lock, `${id}: kill handoff skipped`);
-      sim.press('lock'); sim.step(1, 1);
-      expect.ok(Game.lock === e.ranged, `${id}: explicit input still locks`);
-    }
-  });
-
-  test('lock-on: melee fighters with projectile moves remain automatic targets in every lock path', () => {
-    const mixed = A.ENEMY_DEFS.filter(d => d.autoLock !== false && d.attacks.some(a => a.projectile));
-    expect.ok(mixed.some(d => d.id === 'varn') && mixed.some(d => d.id === 'ostrey'), 'covers the story\'s bosses');
-    for (const d of mixed) {
-      const e = retargetRange([['mixed', d.id, 16, 0, true]]).mixed;
-      // Some bosses gain their projectile later. Eligibility follows the entity, across phase changes.
-      if (e.phaseIds) e.enterPhase(e.phaseIds.length - 1);
-      sim.step(1, 1);
-      expect.ok(Game.lock === e, `${d.id}: automatic retarget`);
-      Game.setLock(null); Game.retarget = false; e.discovered = false; sim.step(1, 1);
-      expect.ok(Game.lock === e, `${d.id}: first encounter`);
-      const fallen = sim.spawn(rooted('hollow'), 14, 1, undefined, -Math.PI / 2); quiet(fallen);
-      Game.setLock(fallen); fallen.die(); sim.step(1, 1); sim.seconds(CONFIG.lock.killBeat + 0.1);
-      expect.ok(Game.lock === e, `${d.id}: kill handoff`);
-    }
-  });
-
-  test('lock-on: Q letting go turns the automatic pick off; a Q lock-on, a rest, a death and a level start turn it back on', () => {
-    // The player at Test: Crowd's bonfire facing east; a rooted enemy fighting it 11 m away (beyond the first-encounter
-    // range, so only the automatic pick ever locks it). `picks()`: with no lock, does a step lock it?
-    const start = () => { Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies(); log.length = 0; };
-    const atFire = () => { sim.place(4, -11.5); Game.player.yaw = Math.PI / 2; Game.cam.yaw = Math.PI / 2; Game.updateCamera(0, true); };
-    const fighter = () => { const e = sim.spawn(rooted('hollow'), 15, -8, undefined, -Math.PI / 2); e.setState(ES.CHASE); return e; };
-    const picks = () => { Game.setLock(null); sim.step(1, 1); return !!Game.lock; };
-    const letGo = () => { Game.setLock(Game.enemies.find(e => e.alive())); sim.press('lock'); sim.step(1, 1); expect.ok(!Game.lock, 'Q let go'); };
-    start(); atFire(); fighter();
-    expect.ok(picks(), 'on at the start of a level');
-    letGo(); sim.seconds(1, 6);
-    expect.ok(!Game.lock, 'after Q lets go, losing the target picks nobody');
-    const fresh = sim.spawn(rooted('hollow'), 9, -11, undefined, -Math.PI / 2); quiet(fresh); sim.step(1, 1);
-    expect.ok(Game.lock === fresh, 'off: a first encounter still locks on');
-    fresh.die(); sim.step(1, 1); sim.seconds(CONFIG.lock.killBeat + 0.1);
-    expect.ok(!!Game.lock && Game.lock !== fresh, 'off: a kill still moves on to the next target');
-    letGo(); sim.press('lock'); sim.step(1, 1);
-    expect.ok(!!Game.lock && picks(), 'a Q lock-on turns it back on');
-    letGo(); sim.press('rest'); sim.seconds(CONFIG.rest.time + 0.5, 6);
-    expect.ok(log.includes('rest'), 'rested'); sim.clearEnemies(); atFire(); fighter();
-    expect.ok(picks(), 'a rest turns it back on');
-    letGo(); Game.player.hp = 0; Game.player.setState(PS.DEAD); sim.seconds(CONFIG.death.respawnDelay + 0.2, 6);
-    expect.ok(Game.player.alive(), 'died and came back'); sim.clearEnemies(); atFire(); fighter();
-    expect.ok(picks(), 'a death turns it back on');
-    letGo(); start(); atFire(); fighter();
-    expect.ok(picks(), 'a level start turns it back on');
-  });
-
-  test('lock-on: training dummies are never picked automatically, even swinging at the player', () => {
-    trainingAt('dummy'); sim.seconds(3, 6);
-    expect.ok(!Game.lock, 'the dummy in front is not locked');
-    trainingAt('sparring'); Game.setLock(null);
-    let swung = false;
-    for (let i = 0; i < 6 * 10; i++) { sim.step(10, 10); if (Game.enemies[0].state === ES.WINDUP) swung = true; }
-    expect.ok(swung && !Game.lock, 'the sparring dummy swung and was never locked');
-  });
-  test('lock-on: when the target dies, the next is the best enemy fighting the player, not an idle one in the middle', () => {
-    const e = retargetRange([['target', 'hollow', 14, 0, true], ['idle', 'hollow', 18, 0.2, false], ['side', 'hollow', 16, 4.5, true]]);
-    Game.setLock(e.target); sim.step(1, 1);
-    e.target.die(); sim.step(1, 1); sim.seconds(CONFIG.lock.killBeat + 0.1);
-    expect.ok(Game.lock === e.side, `moved on to the one fighting (${nameOf(e, Game.lock)})`);
   });
 
   // ---- v4.0 the town's pieces: props, barricades, houses (Test: Town) ---------------------------------------------
@@ -3095,13 +2875,10 @@
     sim.place(8, 3); p.yaw = Game.cam.yaw = 0; Game.updateCamera(0, true);
     const e = sim.spawn('hollow', 8, 13, undefined, Math.PI); quiet(e);
     expect.ok(!gateBetween(p, e), 'seen over the well');
-    Game.setLock(null); sim.press('lock'); sim.step(1, 1);
-    expect.ok(Game.lock === e, 'and locked on over the well');
-    e.die(); Game.setLock(null);
+    e.die();
     sim.place(28, -4); p.yaw = Game.cam.yaw = Math.PI; Game.updateCamera(0, true);
     const hidden = sim.spawn('hollow', 28, -14, undefined, 0); quiet(hidden);
-    Game.setLock(hidden); sim.seconds(CONFIG.lock.coverTime + 0.2, 6);
-    expect.ok(Game.lock !== hidden, 'an enemy behind the stall cannot be held locked past the cover time');
+    expect.ok(gateBetween(p, hidden), 'an enemy behind the stall is hidden');
   });
   test('props: a low cart right behind the player leaves the camera behind it, not on the player\'s head', () => {
     const p = town();
@@ -4239,7 +4016,10 @@
     expect.ok(p.state === PS.ROLL && leg - r.legR.rotation.x > 0.8 && Math.abs(r.armL.rotation.x - arm) > 0.5,
       `mid-dash the back leg swings through to the front and the free arm with it (leg ${leg.toFixed(2)} to ${r.legR.rotation.x.toFixed(2)}, arm ${arm.toFixed(2)} to ${r.armL.rotation.x.toFixed(2)})`);
     sim.step(40, 1);
+    // (pass 408) the player's own L holds no guard; a teammate's body online (a bot's hands) still does: those hands here
+    const own = p.ctl; p.ctl = Object.create(own);
     sim.hold('block'); sim.step(40, 1);
+    expect.ok(p.state === PS.BLOCK, `held by a teammate's hands: the guard (${p.state})`);
     if (r.glint) {   // a modelled body: the blade from its hilt to its glint, in the body's own frame (x: the off side)
       r.root.updateMatrixWorld(true); inv.copy(r.root.matrixWorld).invert();
       const hilt = r.weapon.getWorldPosition(v).applyMatrix4(inv), d = r.glint.sprite.getWorldPosition(w).applyMatrix4(inv).sub(hilt).normalize();
@@ -4252,7 +4032,7 @@
       expect.ok(hilt.y > 1.15 && hilt.y < 1.6 && hilt.z > 0.3 && Math.abs(hilt.x) < 0.2 && d.x > 0.5 && d.y > 0.4 && gap < 0.05,
         `the held guard holds the cutlass out before his chest, angled up across to his off side, in both hands (hilt ${hilt.x.toFixed(2)}, ${hilt.y.toFixed(2)}, ${hilt.z.toFixed(2)}; dir ${d.x.toFixed(2)}, ${d.y.toFixed(2)}; free hand ${gap.toFixed(3)} m off the blade)`);
     }
-    sim.release('block'); sim.step(30, 1);
+    sim.release('block'); p.ctl = own; sim.step(30, 1);
     const glow = () => r.weaponMat.emissive.b, plain = glow();
     p.riposte = CONFIG.player.counterTime; sim.step(1, 1); const open = glow();
     sim.step(30, 1); const closing = glow();
@@ -4812,16 +4592,16 @@
       e.beginAttack(red); e.stateTime = 0;
       if (hit.startup > H.lead + 0.05) expect.ok(!show(), 'early in the wind-up: nothing yet');
       e.stateTime = hit.startup - H.lead * 0.5; s = show();
-      expect.ok(s && s.kind === 'deflect' && s.key === 'L', `a red blow about to land: Deflect, L (${s && s.kind} ${s && s.key})`);
+      expect.ok(s && s.kind === 'deflect' && s.key === 'L', `a blue blow about to land: Counter, L (${s && s.kind} ${s && s.key})`);
       e.holdLeft = 1; expect.ok(!show(), 'a held blow: not yet, its delay still to come'); e.holdLeft = null;
       ACTIONS.counter = ['KeyP', 'PadY']; s = show();
       expect.ok(s && s.key === 'P', `a rebound key shows at once (${s && s.key})`);
       ACTIONS.counter = wasBlock;
       e.attack = { ...red, hits: red.hits.map(h => ({ ...h, noParry: true })) }; s = show();
-      expect.ok(s && s.kind === 'dodge' && s.key === 'Shift' && s.word === 'Dash', `a blue blow: Dash, Shift (${s && s.kind} ${s && s.key})`);
+      expect.ok(s && s.kind === 'dodge' && s.key === 'Shift' && s.word === 'Dash', `a red blow: Dash, Shift (${s && s.kind} ${s && s.key})`);
       e.attack = red;
       for (let i = 0; i < H.learn; i++) events.emit('parry', { target: e, player: p });
-      expect.ok(!show(), `deflected ${H.learn} times: the Deflect hint is gone`);
+      expect.ok(!show(), `deflected ${H.learn} times: the Counter hint is gone`);
       expect.ok(W.done.deflect === H.learn, 'kept as learned');
       e.setState(ES.CHASE); settings.lessons = false;
       expect.ok(!show() && !el.classList.contains('show'), 'the Lessons option off: no hints');

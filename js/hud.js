@@ -47,8 +47,7 @@ const hud = {
   // Texts built from the live key bindings and the current level.
   buildTexts(game) {
     const online = typeof multiplayer !== 'undefined' && multiplayer.connected, run = online && multiplayer.gauntlet;
-    const sw = bindLabel('switchTarget');   // (pass 410) no switch key off a pad's locked view: the count alone
-    this.groupTipText.textContent = /\[\s*\]/.test(sw) ? '' : `Press ${keycap(sw)} to switch target`;
+    this.groupTipText.textContent = '';   // (pass 408) no lock-on, no switch: the count alone
     this.controlsTipsRows.textContent = '';
     const basics = [   // the device used last: keys, the mouse's buttons, or the pad's (pass 410, docs/combat-freeflow.md "Inputs")
       ['Attack', keyBind('attack')], ['Counter', keyBind('counter')], ['Dodge', keyBind('dodge')],

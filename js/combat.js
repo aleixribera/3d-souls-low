@@ -89,6 +89,13 @@ function parryTiming(p, e, extra) {
   const P = CONFIG.parry, wide = 1 + (p.kit?.mods.parryWindow || 0);   // Keen Eye widens both edges
   let rem;
   if (!canParryHit(e.attack, e.hitIndex)) return null;   // roll-only, bolts, `noParry` (blockable), a gilt echo or a wall of fire: cannot be parried
+  // (pass 408, freeflow) a foe that is no boss: a tapped counter turns his blue sign any time it shows, from any side,
+  // in reach. Only the tap: Iron Stance's and Oath Guard's untimed deflects, and Keen Eye's ring, keep the timed rule below.
+  if (!e.isBoss() && p.deflect > 0) {
+    if (gateBetween(p, e) || Math.hypot(e.x - p.x, e.z - p.z) - e.radius > P.counterRange) return null;
+    if (e.state === ES.WINDUP) return (e.attack.hits[e.hitIndex].startup - e.stateTime) / e.windupRate();
+    return e.state === ES.ACTIVE && e.stateTime <= P.grace * wide ? -e.stateTime : null;
+  }
   // In real seconds: a fast boss's wind-up clock runs quicker (Enemy.windupRate), and the lead must not shrink with it
   // (pass 203, PLAN R2: it fell to 0.078 s at fight 40).
   if (e.state === ES.WINDUP) rem = (e.attack.hits[e.hitIndex].startup - e.stateTime) / e.windupRate();

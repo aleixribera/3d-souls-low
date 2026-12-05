@@ -149,6 +149,8 @@ class Player {
     if (s !== PS.FALL) this.dropped = false;
     if (this.perk && this.perk.vanish > 0 && VANISH_ENDS.has(s)) { this.perk.vanish = 0; events.emit('abilityPerk', { body: this, perk: 'vanish/end' }); }   // Vanishing Step: an attack or a drink ends it
     if (!RUN_KEEPS.has(s)) this.runLeft = this.runK = this.stillFor = 0;   // a flinch, a blow, a drink or a death ends the run; a dash or a jump carries it (pass 326)
+    // (pass 408) a blow left before its zip ends (a dash out, a flinch) leaves the zip's speed behind, never slides on it
+    if (this.zip && s !== PS.ATTACK) { this.zip = null; const v = Math.hypot(this.vx, this.vz), cap = CONFIG.player.walkSpeed; if (v > cap) { this.vx *= cap / v; this.vz *= cap / v; } }
     this.state = s; this.stateTime = 0; this.downFor = 0;
   }
   // (pass 391) A bell's toll (js/game-level.js bells): down on the ground `t` s, no damage. Not while untouchable (a
@@ -303,6 +305,7 @@ class Player {
     this.deflect = 0; this.deflectLock = 0; this.flash = 1;
     this.deflectedBlow = { enemy, key };
     if (opened) this.openCounter(CONFIG.parry.riposteTime, 'deflect', enemy);
+    if (opened && !enemy.isBoss()) this.autoCounter = enemy;   // (pass 408) a foe's counter strikes at once (tryGroundAction)
   }
   // A counter opens (pass 95): after a perfect dodge or a deflect that left the foe open, the next blow within `time` s is
   // the counter. A window opened fresh is announced once (`counterOpen`: its sound, slow beat, marks and key hint);
@@ -345,6 +348,12 @@ class Player {
     else if (this.perk.bank > 0) { this.perk.bank = 0; events.emit('abilityPerk', { body: this, perk: 'freeDash/spent' }); }   // Ringing Steel's
     else this.dashes = Math.max(0, this.dashes - 1);
     this.hitbox = null; this.chainPose = null; this.setState(PS.ROLL);
+    // (pass 408) a dash pushed toward a foe close by vaults over him (CONFIG.player.vault)
+    const V = CONFIG.player.vault;
+    this.vault = null;
+    if (mv.has && typeof Game !== 'undefined' && Game.enemies) for (const c of findEnemies(this, Game.enemies, { range: V.range, cone: V.cone, yaw: this.yaw, surface: true }))
+      if (!c.e.npc && !c.e.isBoss() && Math.abs((c.e.y || 0) - this.y) < 1 && (!this.vault || c.d < this.vault.d)) this.vault = { e: c.e, d: c.d };
+    if (this.vault) events.emit('vault', { player: this, enemy: this.vault.e });
     this.dashNo = (this.dashNo || 0) + 1;   // which dash this is: a blow is weighed for a perfect dodge once per dash (js/combat.js)
     this.dashFromX = this.x; this.dashFromZ = this.z;   // where it began (Spark Step's path)
     if (this.hooked) { events.emit('hookCut', { body: this, enemy: this.hooked.by }); this.hooked = null; }   // pass 327: a dash cuts the harpoon line
@@ -462,6 +471,19 @@ class Player {
     }
     return best;
   }
+  // The foe a ground blow zips to (CONFIG.player.zip; pass 408, freeflow's "the direction picks the target"), or null.
+  zipTarget(mv, enemies) {
+    const Z = CONFIG.player.zip, want = mv.has ? Math.atan2(mv.x, mv.z) : this.yaw;
+    let best = null, bestScore = Infinity;
+    for (const c of findEnemies(this, enemies || [], { range: Z.range, cone: mv.has ? Z.cone : Infinity, yaw: want, surface: true })) {
+      if (c.e.npc || Math.abs((c.e.y || 0) - this.y) > Z.levelGap) continue;
+      const score = c.d + (mv.has ? c.ang * Z.angleWeight : 0);
+      if (score < bestScore) { bestScore = score; best = c.e; }
+    }
+    return best;
+  }
+  // Where the zip stops: `gap` m off the foe's body, or where the blade's box centres if that is further.
+  zipStand(a, e) { return Math.max((e.bodyRadius ?? e.radius) + (this.bodyRadius ?? this.radius) + CONFIG.player.zip.gap, Math.min(a.box.fwd, a.box.fwd + a.box.d / 2 + e.radius - 0.3)); }
   // Shared by ground and jump attacks: aim and the riposte bonus. Attacks cost nothing.
   beginAttack(a, mv, face, enemies) {
     // A counter goes to the foe whose blow opened it (a deflect, a perfect dodge), not to the lock's target or the facing
@@ -524,11 +546,31 @@ class Player {
     }
   }
   startAttack(a, mv, face, enemies) {
+    const cf = this.riposte > 0 && this.counterFoe && this.counterFoe.alive() ? this.counterFoe : null;   // a counter zips to the foe it answers
     this.beginAttack(a, mv, face, enemies); this.setState(PS.ATTACK);
+    // The zip (pass 408): a ground blow carries the body into the foe it picks; a counter into the foe it answers (its
+    // flash step then runs from there); any other flash step keeps its own path.
+    const ze = a.air ? null : cf || (a.flashStep ? null : this.zipTarget(mv, enemies));
+    this.zip = ze ? { e: ze, t: 0, arrived: false, from: Math.hypot(ze.x - this.x, ze.z - this.z) } : null;
+    if (ze) { this.yaw = Math.atan2(ze.x - this.x, ze.z - this.z); events.emit('zip', { player: this, enemy: ze, dist: this.zip.from }); }
     this.buffer = null; this.comboFrom = null; this.chainPose = null;
   }
+  // The zip's motion (CONFIG.player.zip): straight at the foe, turned to him, fast enough to meet him as the blow comes
+  // out (at most `speed`); arrived, it follows him through the wind-up, then holds its ground: no slide past him.
+  zipMove(a, Z, tl, dt) {
+    const S = CONFIG.player.zip, e = Z.e, dx = e.x - this.x, dz = e.z - this.z, d = Math.hypot(dx, dz) || 1e-6;
+    const need = d - this.zipStand(a, e);
+    if (this.charge !== 1) this.yaw = Math.atan2(dx, dz);
+    if (need <= S.arrive) Z.arrived = true;
+    const sp = need <= 0 || (Z.arrived && tl.phase !== PHASE.STARTUP) ? 0 : Math.min(S.speed, need / CONFIG.step);   // the blow out, it holds its ground
+    this.vx = dx / d * sp; this.vz = dz / d * sp;
+    if (!Z.arrived) this.phasing = true;   // through the crowd between, not round it
+    if (tl.done || tl.phase === PHASE.RECOVERY) { this.zip = null; this.vx = this.vz = 0; }
+  }
   // Into the guard with a deflect armed (a tap: released at once, it is only the deflect).
-  startGuard() { this.hitbox = null; this.buffer = null; this.comboFrom = null; this.chainPose = null; this.setState(PS.BLOCK); }
+  // Freeflow has no block (pass 408, docs/combat-freeflow.md "Inputs": "L only counters"): the tap arms the counter and
+  // the body stays free; nothing holds a guard up. PS.BLOCK stays for a bot's hands (their guard is the server's).
+  startGuard() { this.hitbox = null; this.buffer = null; this.comboFrom = null; this.chainPose = null; this.setState(this.ctl === (typeof input !== 'undefined' ? input : null) ? PS.IDLE : PS.BLOCK); }
   useItem(id) {
     this.inventory[id].count--;
     this.usingItem = ITEMS[id];
@@ -538,6 +580,9 @@ class Player {
   // Free on the ground: start the first action whose input is pressed. Returns true if one started.
   tryGroundAction(mv, face, enemies) {
     const C = CONFIG.player, M = this.def.moveset;
+    // (pass 408, freeflow's counter) a foe's blue blow turned: the counter strike goes to him with no second press
+    const ac = this.autoCounter; this.autoCounter = null;
+    if (ac && ac.alive() && this.riposte > 0 && M.counter && M.counter.light) { this.startAttack(M.attacks[M.counter.light], mv, null, enemies); return true; }
     if (this.wantsRoll()) { this.startRoll(mv); return true; }
     if (this.pressDeflect()) { this.startGuard(); return true; }
     const queued = this.buffer && this.buffer.action;
@@ -548,7 +593,7 @@ class Player {
       if (this.item(id).count > 0 && this.ctl.consume(item.action)) { this.useItem(id); return true; }
     }
     if (this.ctl.consume('jump')) { this.vy = C.jumpVelocity; this.setState(PS.JUMP); this.tookOff(enemies); return true; }
-    if (this.ctl.isHeld('block')) { this.setState(PS.BLOCK); return true; }
+    if (this.ctl.isHeld('block') && this.ctl !== (typeof input !== 'undefined' ? input : null)) { this.setState(PS.BLOCK); return true; }   // (pass 408) a bot's held guard; the player's L only counters
     return false;
   }
 
@@ -577,7 +622,9 @@ class Player {
     if (this.dive && this.alive()) { if (this.kit !== NO_KIT) this.abilityStep(dt); this.diveStep(dt); return; }   // Phoenix Dive: the bird's flight moves the body
     if (this.kit !== NO_KIT) { this.abilityStep(dt); this.pressAbilities(enemies, lock); }
     const fx = Math.sin(this.yaw), fz = Math.cos(this.yaw);
-    const face = lock ? Math.atan2(lock.x - this.x, lock.z - this.z) : null;
+    // A person's body never turns to a lock (pass 408, freeflow: the direction picks the foe; a boss's `lock` only frames
+    // the camera); a bot's hands still face their target.
+    const face = lock && !(typeof input !== 'undefined' && this.ctl === input) ? Math.atan2(lock.x - this.x, lock.z - this.z) : null;
 
     switch (this.state) {
       case PS.IDLE:
@@ -668,6 +715,7 @@ class Player {
       }
       case PS.ROLL: {
         const p = this.stateTime / C.rollTime;
+        if (this.vault) this.phasing = true;   // over the foe, not into him
         const sp = C.rollSpeed * (1 - C.rollSlow * p * p);
         this.vx = fx * sp; this.vz = fz * sp;
         // A dash attack: an attack pressed in the dash (held in the buffer) comes out of it once past dashAttackFrom;
@@ -687,7 +735,11 @@ class Player {
             if (this.chargeT >= ch.hold) events.emit('chargeFull', { actor: this, attack: a });
           } else { this.charge = 2; this.payload = makeStrike(a, this.payload.riposte, this.chargeT / ch.hold); }
         }
-        if (this.charge !== 1) this.attackT += this.whiffed ? dt / C.commit.whiffMul : dt;   // a whiff over-swings (pass 308)
+        const Z = this.zip && this.zip.e.alive() ? this.zip : this.zip ? (this.zip = null, this.vx = this.vz = 0, null) : null;   // its foe fell mid-zip: stop there
+        if (Z) Z.t += dt;
+        // (pass 408) the zip: the wind-up's clock waits a step short of the blow until the body has reached the foe
+        const waitAt = Z && !Z.arrived && Z.t < C.zip.wait ? a.hits[0].startup - 1e-4 : Infinity;
+        if (this.charge !== 1) this.attackT = Math.min(Math.max(t0, waitAt), this.attackT + (this.whiffed ? dt / C.commit.whiffMul : dt));   // a whiff over-swings (pass 308)
         if (ch && this.charge === 0 && this.attackT >= a.hits[0].startup * ch.at) {
           if (this.ctl.isHeld(ch.action)) { this.attackT = a.hits[0].startup * ch.at; this.charge = 1; } else this.charge = 2;
         }
@@ -711,7 +763,8 @@ class Player {
         // The run carried in eases off over momentum.carryTime; the lunge takes over when it is the faster.
         this.carry = Math.max(0, (this.carry || 0) - C.walkSpeed / C.momentum.carryTime * dt);
         const sp = this.charge === 1 ? 0 : Math.max(lunging ? a.lunge : 0, this.carry);
-        approachVel(this, fx * sp, fz * sp, C.accel * dt);
+        if (Z) this.zipMove(a, Z, tl, dt);
+        else approachVel(this, fx * sp, fz * sp, C.accel * dt);
         if (a.flashStep) this.flashMove(a.flashStep, tl, fx, fz, dt);
         // Cancels: once the blow has landed (or missed), a dash or a deflect cuts the rest short. Recovery is where a buffered attack
         // chains the string (or a heavy ends it with that point's finisher).
@@ -772,7 +825,7 @@ class Player {
       this.yaw = turnToward(this.yaw, Math.atan2(lock.x - this.x, lock.z - this.z), (this.state === PS.ATTACK ? C.attackSteer : CONFIG.lock.turnRate) * dt);
 
     if (this.hooked) this.hookStep(dt);
-    integrateBody(this, dt, C.knockFriction, this.state === PS.EXECUTE || (this.state === PS.ATTACK && !!this.attack.flashStep));   // a Finishing Blow or a flash step never slides off a ledge
+    integrateBody(this, dt, C.knockFriction, this.state === PS.EXECUTE || (this.state === PS.ATTACK && (!!this.attack.flashStep || !!this.zip)));   // a Finishing Blow, a flash step or a zip never slides off a ledge
     if (!this.grounded && this.in('falls')) this.setState(PS.FALL);   // walked (or was knocked) off an edge
     if (this.grounded && this.in('airborne') && this.stateTime > 0) this.setState(PS.IDLE);
     if (this.grounded && this.state === PS.JUMP_ATTACK && this.stateTime > 0) {

@@ -528,9 +528,9 @@ function validateData({ visual = true } = {}) {
       && ['rally', 'pip', 'hunt', 'lift'].every(k => num(FK.icon[k]) && FK.icon[k] > 0) && Number.isInteger(FK.icon.pool) && FK.icon.pool >= 4,
     'VIS.foeKit: rope width, barbSize, cutLife and snap, shout beamWidth, beamLife, brokenLife and shatter above 0; rallied tint 0..1 and breathe under 3 Hz; icon rally, pip, hunt and lift above 0, a pool of 4 or more.');
   // pass 362: what each mark over a foe means (js/mark-lines.js), one short line each; its timings; the helm's light
-  need(typeof MARK_LINES === 'object' && ['lock', 'door', 'shout', 'rallied', 'hunt'].every(k => k in MARK_LINES)
+  need(typeof MARK_LINES === 'object' && ['door', 'shout', 'rallied', 'hunt'].every(k => k in MARK_LINES)
       && Object.values(MARK_LINES).every(t => typeof t === 'string' && t.trim() && t.length <= 60),
-    'MARK_LINES: a line for lock, door, shout, rallied and hunt, each a plain sentence of at most 60 characters.');
+    'MARK_LINES: a line for door, shout, rallied and hunt, each a plain sentence of at most 60 characters.');
   const ML = CONFIG.VISUALS.markLines, HB = CONFIG.VISUALS.helmBeam, HR = CONFIG.VISUALS.helmRing;
   if (visual) need(ML && num(ML.least) && ML.least > 0 && num(ML.hold) && ML.hold >= ML.least && num(ML.side) && num(ML.top) && ML.top >= 0 && ML.top < 0.5 && typeof ML.storageKey === 'string'
       && HB && num(HB.radius) && HB.radius > 0 && num(HB.opacity) && HB.opacity > 0 && HB.opacity <= 1 && num(HB.wheel) && HB.wheel >= 0
@@ -607,9 +607,13 @@ function validateData({ visual = true } = {}) {
   need(BF && ['margin', 'push', 'ending'].every(k => num(BF[k]) && BF[k] >= 0), 'Bot fire needs non-negative margin (m), push and ending (s).');
   const ST = CONFIG.storm;
   const LK = CONFIG.lock;
-  need(num(LK.killBeat) && LK.killBeat >= 0 && LK.killBeat <= 1 && num(LK.levelGap) && LK.levelGap >= 0 && num(LK.levelAngle) && LK.levelAngle >= 0 && LK.levelAngle < Math.PI / 2
-    && LK.edge && num(LK.edge.inset) && LK.edge.inset >= 0 && num(LK.edge.size) && LK.edge.size > 0,
-    'CONFIG.lock: killBeat (s, 0 to 1), levelGap (m, 0 or more), levelAngle (rad, 0 to under pi/2) and edge { inset, size } (px).');
+  need(num(LK.range) && num(LK.breakRange) && LK.breakRange >= LK.range && LK.edge && num(LK.edge.inset) && LK.edge.inset >= 0 && num(LK.edge.size) && LK.edge.size > 0,
+    'CONFIG.lock: range and breakRange (m, breakRange the further) and edge { inset, size } (px).');
+  const ZP = CONFIG.player.zip;   // (pass 408) the zip
+  need(ZP && ['range', 'cone', 'angleWeight', 'levelGap', 'speed', 'gap', 'arrive', 'wait'].every(k => num(ZP[k]) && ZP[k] >= 0) && ZP.speed > 0 && ZP.cone <= Math.PI && ZP.speed * CONFIG.step < PLAYER_DEF.radius + CONFIG.height.railThickness,
+    'CONFIG.player.zip needs range, cone (rad, to pi), angleWeight, levelGap, gap, arrive, wait (0 or more) and a speed above 0 that moves less than a body and a rail in a step (no tunnelling).');
+  const VT = CONFIG.player.vault;
+  need(VT && ['range', 'cone', 'lift'].every(k => num(VT[k]) && VT[k] > 0), 'CONFIG.player.vault needs range (m), cone (rad) and lift (m), all above 0.');
   need(num(LK.side) && LK.side >= 0 && LK.side < Math.PI / 2 && num(LK.sideFlip) && LK.sideFlip >= 0,
     'CONFIG.lock needs side (rad, 0 to under pi/2: the lock-on camera off the player-target line) and sideFlip (rad, 0 or more).');
   need(['shoulder', 'raise', 'lookUp', 'lookUpMax', 'leapFrame', 'leapDist'].every(k => num(LK[k]) && LK[k] >= 0) && ['yawOmega', 'rateSmooth', 'maxTurn', 'maxAccel', 'releaseDamp', 'frameOmega'].every(k => num(LK[k]) && LK[k] > 0),
@@ -860,6 +864,12 @@ function validateData({ visual = true } = {}) {
   for (const d of [...ENEMY_DEFS, ...TRAINING_DEFS, ...TEST_DEFS]) {
     const aidList = new Set(d.attacks.map(a => a && a.id));   // follow-ups and aborts name attacks of the same enemy
     for (const a of d.attacks) if (a) {
+      // Freeflow's signal (pass 408, docs/combat-freeflow.md): every foe's and boss's attack says its colour, blue (a counter
+      // turns it: L) or red (it can't be countered: dodge or jump). A red one is what no deflect turns; a blue one has a
+      // hit a deflect turns (tools/signal-map.cjs proposes them). Training and test foes may leave it to canParryAttack.
+      const sig = a.signal, turns = !a.rollOnly && !a.noParry && !a.projectile && a.hits && a.hits.some((h, i) => canParryHit({ ...a, signal: 'blue' }, i));
+      if ('signal' in a || ENEMY_DEFS.includes(d)) need((sig === 'blue' || sig === 'red') && (sig === 'red') === !turns,
+        `Enemy "${d.id}" attack "${a.id}": signal must be 'blue' (a deflect turns it) or 'red' (none does: rollOnly, noParry, a projectile, or no hit a deflect turns); it is ${JSON.stringify(sig)} and the attack ${turns ? 'can' : 'cannot'} be countered (node tools/signal-map.cjs proposes it).`);
       for (const f of a.followUps || []) need(aidList.has(f.attack), `Enemy "${d.id}" attack "${a.id}": follow-up "${f.attack}" is not one of its attacks.`);
       for (const h of a.hits || []) if (h.counter) need(aidList.has(h.counter.answer) && h.counter.answer !== a.id, `Enemy "${d.id}" attack "${a.id}": counter answer "${h.counter.answer}" is not another of its attacks.`);
       for (const h of a.hits || []) if (h.abort) need(aidList.has(h.abort.into), `Enemy "${d.id}" attack "${a.id}": abort into "${h.abort.into}" is not one of its attacks.`);

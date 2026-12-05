@@ -3,9 +3,9 @@
 // 3b. Touch controls (PLAN.md item 9, the phone)
 // ============================================================================
 // The mobile action-game layout, over the game while it is played: a floating stick wherever the left thumb lands on
-// the left half, the right half drags the camera, a tap on a foe locks onto it, and the right thumb's buttons sit round
+// the left half, the right half drags the camera, and the right thumb's buttons sit round
 // the light attack (CONFIG.touch). Buttons press codes ('TouchLight') into the same `input` as keys and pad buttons,
-// so buffering, holding (heavy charges, block guards) and the deflect tap work unchanged; ACTIONS says what each does.
+// so buffering, holding (block guards) and the deflect tap work unchanged; ACTIONS says what each does.
 // It shows on a touch screen (a coarse pointer, or the first touch) and hides again at a key press. Menus stay taps on
 // their own buttons; the overlay takes no touch outside play.
 const TOUCH_ICONS = {   // 24x24 strokes
@@ -166,21 +166,7 @@ html.touch #fpsCounter{top:auto!important;right:auto!important;left:calc(var(--s
       if (Math.hypot(t.x - t.x0, t.y - t.y0) > T.tap.move) t.far = true;
       if (!end && (dx || dy)) Game.mouseLook(dx * T.lookScale, dy * T.lookScale);
     }
-    // A short touch that hardly moved, on either half, is a tap: on a foe, it locks on.
-    if (t.kind !== 'button' && ev.type === 'pointerup' && !t.far && performance.now() - t.t0 < T.tap.time * 1000) this.tapAt(ev.clientX, ev.clientY);
     if (end) this.pointers.delete(ev.pointerId);
-  },
-  // A tap: the lockable foe drawn nearest the finger, within `tap.radius` px, is locked at the next step.
-  tapAt(x, y) {
-    if (Game.mode !== 'play' || !Game.player) return;
-    const W = canvas.clientWidth || window.innerWidth, H = canvas.clientHeight || window.innerHeight, R = CONFIG.touch.tap.radius;
-    let best = null, bestD = R;
-    for (const c of Game.lockable()) {
-      if (!c.v) continue;
-      const d = Math.hypot((c.v.x + 1) / 2 * W - x, (1 - c.v.y) / 2 * H - y);
-      if (d < bestD) { bestD = d; best = c.e; }
-    }
-    if (best) Game.tapLock = best;
   },
   // Each rendered frame: shown while the game is played on a touch screen and nothing sits over it; the ability
   // buttons mirror the HUD's ability keys (icon, rarity, charge).
