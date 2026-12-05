@@ -1668,8 +1668,12 @@ const KIT = (() => {
       bad('marks lists glow slots of the figure (not burn or storm), one lit for each attack the boss has learned (see an attack `learns`).');   // (pass 77)
     for (const [k, v] of Object.entries(M.materials)) if ('storm' in v && !(v.storm === true && 'glow' in v && !v.burn)) bad(`material "${k}": storm must be true, on a glow slot that does not burn.`);
     for (const [k, v] of Object.entries(M.materials)) if ('rim' in v && !(typeof v.rim === 'number' && v.rim >= 0 && v.rim <= 2)) bad(`material "${k}": rim must be a number from 0 to 2.`);
+    for (const [k, v] of Object.entries(M.materials)) if ('value' in v && !(typeof v.value === 'number' && v.value >= 0.2 && v.value <= 1.5 && !('glow' in v))) bad(`material "${k}": value must be a number from 0.2 to 1.5 (not on a glow).`);   // (pass 324)
     for (const [k, v] of Object.entries(M.materials)) if ('lift' in v && !(typeof v.lift === 'number' && v.lift > 0 && v.lift <= 1 && !('glow' in v))) bad(`material "${k}": lift must be a number above 0, at most 1 (not on a glow).`);
     if ('weaponGlow' in M && !(Number.isInteger(M.weaponGlow) && M.weaponGlow >= 0 && M.weaponGlow <= 0xffffff)) bad('weaponGlow (the blade own light) must be a colour, 0x000000 to 0xffffff.');
+    if ('ink' in M && !(M.ink && typeof M.ink.width === 'number' && M.ink.width > 0 && M.ink.width <= 0.05 && Array.isArray(M.ink.slots) && M.ink.slots.length
+      && M.ink.slots.every(sl => M.materials[sl] && !('glow' in M.materials[sl])) && (!('color' in M.ink) || (Number.isInteger(M.ink.color) && M.ink.color >= 0 && M.ink.color <= 0xffffff))))
+      bad('ink (the figure\'s own ink line) needs a width in m above 0, up to 0.05, and slots: textured material slots of the figure.');   // (pass 324)
     if ('rim' in M && !(typeof M.rim === 'number' && M.rim >= 0 && M.rim <= 3)) bad(`rim (the figure's rim light, times each slot's) must be a number from 0 to 3.`);   // (pass 206)
     for (const [k, v] of Object.entries(M.materials)) if ('steel' in v && !(v.steel === true && !('glow' in v))) bad(`material "${k}": steel must be true, on a textured slot.`);   // (pass 121)
   }
@@ -1693,6 +1697,9 @@ const KIT = (() => {
         if (typeof styleLab !== 'undefined' && styleLab.def && styleLab.def.body) m.defines = { ...m.defines, ART_BODY: '' };   // (pass 118) the style's body bands (js/style-lab.js)
         if (spec.steel && typeof styleLab !== 'undefined' && styleLab.def && styleLab.def.steel) m.defines = { ...m.defines, ART_STEEL: '' };   // (pass 121) a blade's steel bands and glint
       }
+      // (pass 324) `value`: the slot's colour times this, a value step that keeps the texture's hue (a tint gives the
+      // hue only, the texture the value), so a figure parts from the ground it stands on
+      if (spec.value && m.color) m.color.multiplyScalar(spec.value);
       if (!built.soft) rigidSkinning(m);   // (pass 118) a model with `softJoints` blends two bones at its joints: full skinning
       rig.mats.push(m);
       if ('glow' in spec) rig.fadeMats.push(m);   // eyes are plain materials: they fade instead of dissolving
@@ -1742,6 +1749,28 @@ const KIT = (() => {
       if (M.materials[p.slot]?.storm) { mesh.visible = false; (rig.stormMeshes || (rig.stormMeshes = [])).push(mesh); }   // (pass 48) drawn only in a `storm` phase (js/storm-rend.js)
       const mark = M.marks ? M.marks.indexOf(p.slot) : -1;   // (pass 77) one lit per attack the boss has learned (js/finale.js)
       if (mark >= 0) { mesh.visible = false; const L = rig.markMeshes || (rig.markMeshes = M.marks.map(() => [])); L[mark].push(mesh); }
+    }
+    // (pass 324, opt-in) `ink`: the figure's own ink line, heavier than the screen's, round the slots it names: a shell of
+    // their back faces pushed `width` m out along the normals, flat ink, so the figure parts from the ground behind it
+    // in any light (the young pirate's brown coat sank into Corvel's decks and flagstones). Gone as the body dissolves.
+    if (M.ink) {
+      const ink = new THREE.MeshBasicMaterial({ color: M.ink.color ?? 0x0b0806, side: THREE.BackSide, fog: true }), width = { value: M.ink.width };
+      ink.onBeforeCompile = sh => {
+        sh.uniforms.uInkWidth = width; sh.uniforms.uDissolve = rig.dissolve;
+        sh.vertexShader = 'uniform float uInkWidth;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed += normalize(normal) * uInkWidth;');
+        sh.fragmentShader = 'uniform float uDissolve;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n if (uDissolve > 0.001) discard;');
+      };
+      ink.customProgramCacheKey = () => 'figureInk';
+      if (!built.soft) rigidSkinning(ink);
+      rig.mats.push(ink); rig.inkMeshes = [];
+      for (const p of built.parts) {
+        if (p.weapon || !M.ink.slots.includes(p.slot) || !rig.slotMeshes[p.slot]?.visible) continue;
+        const mesh = new THREE.SkinnedMesh(p.geo, ink);
+        rig.root.add(mesh); mesh.bind(rig.skeleton, new THREE.Matrix4());
+        mesh.boundingSphere = p.geo.boundingSphere; mesh.castShadow = false; mesh.receiveShadow = false;
+        mesh.renderOrder = 2; mesh.userData.ink = true;   // with the body, after js/player-xray.js's twins, which skip it
+        rig.inkMeshes.push(mesh);
+      }
     }
     // Eyes: tiny emissive points plus a faint halo that reads through fog.
     rig.eyeFlare = null;

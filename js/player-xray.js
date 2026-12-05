@@ -44,7 +44,7 @@ const playerXray = (() => {
     if (!r || !r.skeleton || !ANIM_SETTINGS.xray.on) return;
     const glow = new Set(r.fadeMats || []);
     for (const o of [...r.root.children]) {
-      if (!o.isSkinnedMesh || glow.has(o.material) || o.material.transparent) continue;   // the body and its weapon, not eyes or glows
+      if (!o.isSkinnedMesh || glow.has(o.material) || o.material.transparent || o.userData.ink) continue;   // the body and its weapon, not eyes or glows
       const rigid = !(r.modelEntry && r.modelEntry.soft);
       const m = rigid ? (rimMat || (rimMat = material(true))) : (softMat || (softMat = material(false)));
       const twin = new THREE.SkinnedMesh(o.geometry, m);

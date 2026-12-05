@@ -5553,6 +5553,28 @@
       expect.ok(p.hp === hp && playerXray.showing === playerXray.twins, 'and back; drawing changed nothing');
     } finally { delete e.update; }
   });
+  // Pass 324 (PLAN S4 "The player stands off the ground"): the young pirate's own ink line draws round him, darkens his
+  // edge, takes no see-through twin, and goes with the body as it breaks up.
+  test('Player ink: his own ink line draws round him and goes with his body (pass 324)', () => {
+    Game.startFight('hollow'); Game.loading = 0; sim.begin(); sturdy(Game.player);
+    const p = Game.player, r = p.rig;
+    expect.ok(MODEL_DEFS[PLAYER_DEF.look.model || 'youngPirate'].ink, 'the player\'s model asks for an ink line');
+    expect.ok(r.inkMeshes && r.inkMeshes.length > 0 && r.inkMeshes.every(m => m.renderOrder === 2 && !m.castShadow && m.material.side === THREE.BackSide), `ink shells made (${r.inkMeshes && r.inkMeshes.length}), drawn with the body, casting nothing`);
+    Game.render(1, STEP); playerXray.sync(Game);
+    const twins = []; r.root.traverse(o => { if (o.userData.xray) twins.push(o); });
+    const bodies = r.root.children.filter(o => o.isSkinnedMesh && !o.userData.xray && !o.userData.ink && !o.material.transparent && !(r.fadeMats || []).includes(o.material));
+    expect.ok(twins.length === bodies.length, `no see-through twin of the ink (${twins.length} twins, ${bodies.length} body meshes)`);
+    const W = 160, H = 90, rt = new THREE.WebGLRenderTarget(W, H), px = new Uint8Array(W * H * 4);
+    const dark = show => { for (const m of r.inkMeshes) m.visible = show; renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, camera);
+      renderer.readRenderTargetPixels(rt, 0, 0, W, H, px); renderer.setRenderTarget(null); let n = 0; for (let i = 0; i < px.length; i += 4) if (px[i] + px[i + 1] + px[i + 2] < 40) n++; return n; };
+    try {
+      const without = dark(false), withInk = dark(true);
+      expect.ok(withInk > without + 5, `the ink darkens his edge (${without} dark pixels without, ${withInk} with)`);
+      r.setOpacity(0.5);
+      const fading = dark(true);
+      expect.ok(fading < withInk, `a body breaking up takes its ink with it (${fading} dark pixels fading, ${withInk} whole)`);
+    } finally { r.setOpacity(1); for (const m of r.inkMeshes) m.visible = true; rt.dispose(); }
+  });
   // Pass 218 (PLAN R1, the rest of pass 202's step): a cut leans into its blow and carries on round past it.
   test("Player look: a swing leans into the blow and carries on round past it (pass 218)", () => {
     Game.startFight('hollow'); Game.loading = 0; sim.begin(); sturdy(Game.player);

@@ -15,7 +15,7 @@ const afterimage = (() => {
       const rig = new Rig(PLAYER_DEF.look);
       const mat = rigidSkinning(ghostMaterial());
       rig.root.traverse(o => {
-        if (o.isSkinnedMesh) { o.material = mat; o.castShadow = o.receiveShadow = false; o.renderOrder = 2; }
+        if (o.isSkinnedMesh && !o.userData.ink) { o.material = mat; o.castShadow = o.receiveShadow = false; o.renderOrder = 2; }
         else if (o.isMesh || o.isSprite || o.isPoints || o.isLine) o.visible = false;   // eyes, glows, glints: the body alone
       });
       rig.root.visible = rig.shadow.visible = false;

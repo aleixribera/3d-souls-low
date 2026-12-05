@@ -202,16 +202,19 @@ MODEL_DEFS.wanderer = {
   };
   MODEL_DEFS.youngPirate = {
     // `rim` 1.1: the edge light that finds him from behind (pass 246's judges; 2.4 washed his colours grey, pass 253)
+    // `ink` (pass 324): his own heavier ink line, and the coat a value step darker, so he stands off the decks and sand
+    // (4 of 5 judges: the brown coat sank into them); tools/player-contrast-check.cjs
+    ink: { width: 0.016, slots: ['coat', 'trim', 'trousers', 'boots', 'hat', 'hair', 'skin', 'shirt', 'belt'] },
     faction: 'pirate', budget: 'player', fit: 1.0, limbSides: 8, rim: 1.1, weaponGlow: 0xc8ccd4,   // (pass 253) the cutlass silver from behind too; brighter (pass 259): edge-on it read as a dark line
     proportions: MODEL_DEFS.wanderer.proportions, limbs: MODEL_DEFS.wanderer.limbs,
     posture: { chest: [0.1, 0, 0], neck: [0.06, 0, 0], head: [0.02, 0, 0], elbowL: [-0.15, 0, 0], elbowR: [-0.28, 0, 0] },
     materials: {
       // (pass 253) one clean saddle brown (Aleix: "keep the current brownish color"): a tint gives the hue only, the
       // texture's base the value (js/textures.js); the old olive tint on dark leather read muddy. The card's blue: tint 0x2f6fd6.
-      coat: { tex: 'rottenCloth', tint: 0xc08a58, decay: 0 },
+      coat: { tex: 'rottenCloth', tint: 0xc08a58, decay: 0, value: 0.4 },
       trim: { tex: 'crackedLeather', tint: 0x3a2010, decay: 0 },
       shirt: { tex: 'abbeyLinen', tint: 0xfff2d8, decay: 0 },
-      trousers: { tex: 'oathLinen', tint: 0xc08a4c, decay: 0 },   // (pass 253) the card's tan, lighter than the coat
+      trousers: { tex: 'oathLinen', tint: 0xc08a4c, decay: 0, value: 0.45 },   // (pass 253) the card's tan, lighter than the coat
       belt: { tex: 'crackedLeather', tint: 0x241410, decay: 0 },
       gold: { tex: 'wornGilt', tint: 0xf6c850, decay: 0 },
       boots: { tex: 'ashSoot', tint: 0x3a2214, decay: 0 },

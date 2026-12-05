@@ -147,7 +147,7 @@ const guardFx2 = (() => {
     const rig = new Rig(PLAYER_DEF.look);
     rig.root.traverse(o => {
       o.userData.warmUp = true;
-      if (o.isSkinnedMesh) { o.material = material; o.castShadow = o.receiveShadow = false; o.renderOrder = 11; }
+      if (o.isSkinnedMesh && !o.userData.ink) { o.material = material; o.castShadow = o.receiveShadow = false; o.renderOrder = 11; }
       else if (o.isMesh || o.isSprite || o.isPoints || o.isLine) o.visible = false;   // eyes, glows, the blade: the body alone
     });
     rig.root.visible = rig.shadow.visible = false;
