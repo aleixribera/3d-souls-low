@@ -6,6 +6,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 428+438 (Freeflow combo): met; judges 3/3 (ANIM on recheck); E with no target stuns.
 - 443 (Music): Wreck Throne met; 6 to go.
 - 444 (S5 Bellbrawl): building.
+- 441 (S5 Stormhold): playable (storm's mark); not a reskin. Open: sweep overlap, music, places.
 - 442 (S4b figure kit): kit shipped (`docs/bosses/figure-method.md`); King's Blade judge 0/3, mask face (BACKLOG).
 - 440 (S5 Confetti Key): playable (the parade); fresh-play to Oswin's fall; not a reskin. Open: houses, sweep overlap, music.
 - 436 (S5 Wreck Throne): playable; fresh-play clean; not a reskin. Open: places, music.
@@ -75,10 +76,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
   in-page `camera keeps`; hurt edge `tools/hurt-frame.cjs`.
 - Phone (177-181, none in CI): `tools/touch-check.cjs`, `phone-screens.cjs`, `phone-shell.cjs`, `device-report-check.cjs`;
   `tests/server-devices.cjs`.
-- Controls panel and FPS counter (pass 183): `CONFIG.hud.controlsTipsFights`, `settings.fpsCounter`; in-page
-  `controls panel`; `tools/controls-panel-check.cjs` (not in CI).
-- Fighting stance (pass 182): `ANIM_SETTINGS.stance`, `stancePose` (`js/player-pose.js`), player `poseScale`; in-page
-  `fighting stance`; strip `node tools/anim-strip.cjs fight <out.jpg> 14 2 1.8`.
+- Controls panel, FPS counter (183): `CONFIG.hud.controlsTipsFights`, `settings.fpsCounter`; `tools/controls-panel-check.cjs`.
+- Fighting stance (182): `ANIM_SETTINGS.stance`, `stancePose`, `poseScale`; strip `node tools/anim-strip.cjs fight <out.jpg> 14 2 1.8`.
 
 ## Broken
 
