@@ -55,6 +55,19 @@ for (const [i, g] of fights.entries()) for (const Q of g.lamps || []) {
   const S = L.spots[i], d = Math.hypot(Q.at[0] - S.at[0], Q.at[1] - S.at[1]);
   assert.ok(d < Q.reach && d > 4 && Q.y > g.floor + 3, `${g.id}: its lamp reaches its centre from its edge (${d.toFixed(1)} m of ${Q.reach})`);
 }
+// What the climb passes stands beside the walks, never on them (its pieces have no collision); an arch's two pillars
+// stand clear either side of its stair. The lighthouse on the peak, past the gallery.
+const polyOf = R => R.outline || [[R.rect[0], R.rect[2]], [R.rect[1], R.rect[2]], [R.rect[1], R.rect[3]], [R.rect[0], R.rect[3]]];
+const inside = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
+const segD = (x, z, [ax, az], [bx, bz]) => { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - ax - t * dx, z - az - t * dz); };
+const clear = (x, z, r) => [...L.rooms, ...L.ramps].every(R => { const P = polyOf(R); return !inside(P, x, z) && P.every((p, i) => segD(x, z, p, P[(i + 1) % P.length]) >= r); });
+const FOOT = { 'ss-tower': 6.8, 'ss-dome': 7.4, 'ss-statue': 1.2, 'ss-prism': 1.3 };
+const pieces = L.harbour.pieces;
+assert.ok(pieces.some(p => p[0] === 'ss-tower') && pieces.some(p => p[0] === 'ss-dome') && pieces.filter(p => p[0] === 'ss-statue').length > 3, 'the lighthouse, the observatory, statues');
+for (const [m, x, , z, yaw] of pieces) {
+  if (m === 'ss-arch') for (const s of [-1, 1]) assert.ok(clear(x + Math.cos(yaw) * s * 6.2, z - Math.sin(yaw) * s * 6.2, 0.8), `the arch at (${x}, ${z}): its pillars off the floors`);
+  else assert.ok(clear(x, z, FOOT[m]), `${m} at (${x}, ${z}) stands off the walked floors`);
+}
 const sim = createSimulation({ seed: 3 });
 sim.start('level', 'starspire');
 const g = n => sim.inspect().Game.update.constructor('return ' + n)();

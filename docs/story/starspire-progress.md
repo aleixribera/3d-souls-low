@@ -85,7 +85,24 @@ the breach's crowd; the miniboss; two lamps crossing; the biggest crowd last. Fo
 
 ## Fight spots
 
-Filled by the block-out.
+The block-out (`js/levels/starspire.js` SPOTS; who stands there: `js/levels/starspire-foes.js`; places beside the walks:
+`tools/blender/ss_places.py`). Frames at the game camera: `docs/islands/starspire/blockout/` (places),
+`docs/islands/starspire/foes/` (the figures in their fights, dark and lit).
+
+| Spot | Floor | Light | Who | What it asks |
+|---|---|---|---|---|
+| jetty | the foot's jetty, by your boat (y 1) | one lamp, two beams, slow and wide | glasslings | learn it: strike what the beam holds |
+| shrine | the shrine steps (y 6) | a lamp swinging across | glasslings, two Flickers | the first movers, caught in a swing |
+| cloudstair | a landing in the mist (y 13) | one beam turning quick | Flickers, glasslings | movers under a quick light |
+| ledge | a narrow cliff ledge (y 20) | a lamp swinging along it | two Sentinels among the statues, glass | statues that wake; little room to dodge the light |
+| breach | out above the cloud (y 29) | three beams turning | the first crowd, a Sentinel | a crowd: which ones are lit now |
+| orrery | the observatory's court (y 33; a lantern) | only the Lamplighter's own | the Lamplighter, glass round him | fight inside his light; his lamp makes his glass real |
+| bridge | the star bridge over the cloud (y 33) | a lamp swinging along it | Flickers, glass | movers on a narrow way |
+| garden | the prism garden (y 40) | two beams | Sentinels, glass, a Flicker | statues and crowd together |
+| ring | the lamp ring (y 47) | two lamps turning opposite ways | a crowd, Flickers, Sentinels | two lights crossing |
+| flank | the spire's flank (y 55) | a quick narrow swing | Flickers, glass, a Sentinel | a quick light, quick foes |
+| crown | the crown before the gallery (y 62; a lantern) | two lamps | the biggest crowd: everything | everything at once |
+| gemini | the lamp room's gallery (y 70) | the great lens turning over her | Gemini | her duel, under the stolen light |
 
 ## Log
 

@@ -23,8 +23,8 @@ const STARSPIRE = (() => {
     return P.map(([x, z]) => { const d = Math.hypot(x - c[0], z - c[1]) || 1; return [r3(x + (x - c[0]) / d * g), r3(z + (z - c[1]) / d * g)]; }); };
 
   // ---- The palette: the stolen night. Pale moonstone and silver flags under a deep indigo sky; the lamps' warm gold ----
-  const moon = { floor: 0x9a9cb8, wall: 0x6a6c8a }, flags = { floor: 0x8a8ea8, wall: 0x5c5e7c }, wet = { floor: 0x6c7088, wall: 0x4a4c62 };
-  const glassFloor = { floor: 0xa4b4d8, wall: 0x6a78a0 }, gallery = { floor: 0xb0a890, wall: 0x6a6450 };
+  const moon = { floor: 0x9a9aa6, wall: 0x6a6a7c }, flags = { floor: 0x8c8c9e, wall: 0x5e5e72 }, wet = { floor: 0x707282, wall: 0x4c4c5c };
+  const glassFloor = { floor: 0xa0a8c4, wall: 0x66708e }, gallery = { floor: 0xb0a890, wall: 0x6a6450 };
   // railGuard (as the other islands'): bodies meet every rail 3 m higher than drawn, so no knock or throw clears a rail
   // off the ridge into the cloud.
   const R_ = 'rail', O_ = 'open', railHeight = 1.0, railGuard = 3;
@@ -82,6 +82,21 @@ const STARSPIRE = (() => {
     land.push({ outline: grow(P[0], 1.5), top: P[1] - 0.1, kind: 'rock' });
   land.push({ outline: [[-34, 511], [32, 510], [36, 540], [24, 566], [-24, 568], [-36, 540]], top: 69.9, kind: 'rock' });   // the peak under the gallery and the tower
 
+  // ---- What the climb passes (js/baked/starspire-places.js, tools/blender/ss_places.py): beside the walks, never on
+  // them. [model, x, floor y, z, yaw]: the lighthouse on the peak, its door to the gallery; the observatory by its court;
+  // arches over the stairs' heads; statues and glass prisms on the rims (tests/starspire-blockout.cjs holds them off the floors).
+  const N_ = 0, S_ = r3(PI), E_ = r3(PI / 2), W_ = r3(-PI / 2);
+  const pieces = [
+    ['ss-tower', 0, 70, 561, S_], ['ss-dome', 56, 33, 243, W_],
+    ['ss-arch', 4, 9.5, 82, N_], ['ss-arch', 14, 31, 218, N_], ['ss-arch', 0, 68.5, 507, N_],
+    ['ss-statue', 26.5, 20, 147, W_], ['ss-statue', -27.5, 40, 325, E_], ['ss-statue', 25.5, 40, 337, W_], ['ss-statue', -32, 47, 371, E_],
+    ['ss-statue', 27.5, 47, 374, W_], ['ss-statue', -32, 62, 468, E_], ['ss-statue', 33, 62, 484, W_],
+    ['ss-prism', 32, 6, 52, 0.4], ['ss-prism', -28, 13, 97, 1.1], ['ss-prism', -30, 29, 186, 2.0], ['ss-prism', 31, 29, 203, 0.7], ['ss-prism', -25, 40, 343, 1.5],
+    ['ss-prism', 24, 40, 319, 2.6], ['ss-prism', 29, 55, 429, 0.3], ['ss-prism', -34, 70, 534, 1.9], ['ss-prism', 34, 70, 530, 0.9], ['ss-prism', 18, 1, -16, 2.2],
+  ];
+  const pieceColors = { stone: 0x9c9eba, gold: 0xf2c060, lamp: 0xffe6a0, dark: 0x16162e, glass: 0xb4c8f4 };
+  land.push({ outline: [[48, 234], [64, 234], [64, 252], [48, 252]], top: 32.9, kind: 'rock' });   // the observatory's rock
+
   // ---- Fight spots (STARSPIRE_FOES fills them) ----
   // at: the spot's centre; y its floor; r its clear radius; trigger the ground that wakes it; from: where the player comes
   // in (foes face it); way: the way on, lit once it is won; lantern: a checkpoint on its way out; lamps: its light
@@ -89,7 +104,7 @@ const STARSPIRE = (() => {
   const lamp = (x, z, y, o) => ({ at: [x, z], y, ...o });
   const SPOTS = [
     { id: 'jetty', at: [0, 6], y: 1, r: 12, from: [-2, -10], trigger: JETTY, way: { x: 4, z: 32, along: 'x', width: 8 },
-      lamps: [lamp(15, 6, 6, { turn: 0.45, width: 0.6, reach: 30, arms: 2 })] },
+      lamps: [lamp(15, 6, 6, { turn: 0.45, width: 0.85, reach: 30, arms: 2 })] },
     { id: 'shrine', at: [12, 55], y: 6, r: 12, from: [4, 43], trigger: SHRINE, way: { x: 4, z: 80, along: 'x', width: 8 },
       lamps: [lamp(-5, 56, 11, { turn: 0.6, width: 0.55, reach: 34, arc: 2.2, face: r3(PI / 2) })] },
     { id: 'cloudstair', at: [-8, 101], y: 13, r: 11, from: [-1, 91], trigger: CLOUDSTAIR, way: { x: -2, z: 122, along: 'x', width: 8 },
@@ -135,20 +150,20 @@ const STARSPIRE = (() => {
     enemies: [{ enemy: 'vesper', spawn: { x: GEMINI[0], y: GEMINI[1], z: GEMINI[2], yaw: r3(face(GEMINI[0], GEMINI[2], [0, 514])) } }] };
 
   // The night of the stolen sky: no stars, deep indigo; a cold pale key from the cloud below; the lamps the only warmth.
-  const atmosphere = { background: 0x1a1a44, fog: 0x22224e, fogDensity: 0.0026,
-    moon: { color: 0xc8d4ff, intensity: 2.6, position: [40, 60, -30] }, ambient: { color: 0x7078b8, intensity: 1.25 },
-    hemi: { sky: 0x4a4c8a, ground: 0x9aa0c8, intensity: 0.85 }, exposure: 0.62, rim: 0xb8c8ff,
-    front: { color: 0xc0c8f0, intensity: 0.85 },
-    grade: { shadowTint: [0.92, 0.92, 1.12], highlightTint: [1.06, 1.0, 0.92], saturation: 1.05 },
-    sky: { zenith: 0x0c0c2a, sun: 0xffe6b0, sunDir: [0.0, 0.5, 1.0] }, embers: 0, dust: 0.02,
+  const atmosphere = { background: 0x12122e, fog: 0x1a1a3c, fogDensity: 0.0022,
+    moon: { color: 0xdce2ff, intensity: 2.3, position: [40, 60, -30] }, ambient: { color: 0x8a8eb4, intensity: 1.05 },
+    hemi: { sky: 0x5a5c88, ground: 0x8a8a9c, intensity: 0.7 }, exposure: 0.56, rim: 0xb8c4ff,
+    front: { color: 0xc4c8e8, intensity: 0.8 },
+    grade: { shadowTint: [0.94, 0.94, 1.08], highlightTint: [1.06, 1.0, 0.92], saturation: 0.92 },
+    sky: { zenith: 0x06061a, sun: 0x2c2c58, sunDir: [0.0, -0.2, 1.0] }, embers: 0, dust: 0.02,
     surface: { moss: 0, grime: 0.12 }, banners: [0x1c1c58, 0xffd47a] };
 
-  // The cloud deck the climb passes through: puffs at about the breach's height either side of the ridge
+  // The cloud sea the climb passes through: far out either side of the ridge, under the upper places, dim in the night
   const clouds = [];
-  for (let i = 0; i < 14; i++) {
-    const z = -60 + i * 46, side = i % 2 ? 1 : -1;
-    clouds.push([side * (70 + (i * 37) % 50), 22 + (i * 5) % 6, z, 120 + (i * 29) % 60, i, 0xd8dcf0]);
-    clouds.push([-side * (80 + (i * 23) % 60), 20 + (i * 7) % 5, z + 20, 140 + (i * 31) % 50, i + 20, 0xd0d4ec]);
+  for (let i = 0; i < 12; i++) {   // none beside the jetty: the foot looks out over open sea, the cloud above it
+    const z = 60 + i * 44, side = i % 2 ? 1 : -1;
+    clouds.push([side * (150 + (i * 37) % 70), 12 + (i * 5) % 6, z, 220 + (i * 29) % 80, i, 0x4a4c7a]);
+    clouds.push([-side * (170 + (i * 23) % 80), 10 + (i * 7) % 5, z + 26, 240 + (i * 31) % 70, i + 20, 0x44466e]);
   }
 
   const start = { x: -2, z: -11 };
@@ -172,7 +187,7 @@ const STARSPIRE = (() => {
       [0, 503, 66], [0, 516, 70], [0, 530, 70]],
     harbour: {
       sea: { y: -1.2, shallow: 0x4a5a8a, mid: 0x2a3466, deep: 0x161c44, foam: 0xc8d0f0, mark: 0xa8b4e0, marks: 0.4, centre: [0, 250], size: 1400, fade: [200, 700] },
-      far: 900, land, clouds,
+      far: 900, land, clouds, pieces, pieceColors,
       boats: [[-8, -22, 0.2]],   // your boat, drawn up at the jetty's foot
       islands: [[-320, 200, 60, 30, 30, 0.7], [300, 120, 50, 26, 26, 0.7], [260, 520, 70, 34, 34, 0.7], [-260, 560, 50, 30, 30, 0.7]],
       colors: { wall: 0x5c5e7c, weed: 0x3a4060, coping: 0x9a9cb8, rock: 0x7a7c9c, rock2: 0x6a6c8c, rock3: 0x8c8eac, grass: 0x8a8ca8,

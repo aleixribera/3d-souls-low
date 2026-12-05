@@ -1,0 +1,17 @@
+  ok: starspire is a Story level in the page
+  ok: jetty: walked in, 4 foe(s) there, settled, walked out
+  ok: shrine: walked in, 6 foe(s) there, settled, walked out
+  ok: cloudstair: walked in, 6 foe(s) there, settled, walked out
+  ok: ledge: walked in, 5 foe(s) there, settled, walked out
+  ok: breach: walked in, 8 foe(s) there, settled, walked out
+  ok: orrery: walked in, 5 foe(s) there, settled, walked out
+  ok: bridge: walked in, 5 foe(s) there, settled, walked out
+  ok: garden: walked in, 7 foe(s) there, settled, walked out
+  ok: ring: walked in, 9 foe(s) there, settled, walked out
+  ok: flank: walked in, 7 foe(s) there, settled, walked out
+  ok: crown: walked in, 13 foe(s) there, settled, walked out
+  ok: walked up the last stair to the boss (ss-gemini); scenes played: ss-opening, ss-gemini
+  ok: the boss stands in his arena (vesper, 5.1 m from the player)
+  ok: the result shows once he falls
+  ok: console clean
+walked 569 m, shore to boss, in 126 s of game time (fights settled by script)
