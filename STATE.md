@@ -4,6 +4,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
 - 433 (S5 Aurel): building.
+- 431 (S5 Frostgate): building.
 - 422 (Freeflow tutorial): part. Course redone to the takedown on a thug; no combo-full mark (420 HUD); Corvel transfer unproven.
 - 420+425 (Freeflow combo, 2 of 2): none met. Recoil, stun stars, body clear; ANIM, GROWTH fail (BACKLOG Cut 425).
 - 408 (Freeflow attack): met. No lock-on, zip, `signal` on all attacks.
@@ -12,7 +13,6 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 410 (Freeflow inputs, 1 of 1): met. Keys, mouse, pad on named actions (`js/data/actions.js`); `tests/input-schemes-browser.cjs`.
 - 409 (Freeflow heal): met. No flasks, rally, lanterns (`tests/rally.cjs`). Rush wins 83 to 93%.
 - 399 (Music): S5 island, boss tracks met.
-- 404 (S5 Mosshorn): met.
 - 415+423 (S5 Hushfall): door from Hook Rock, fresh-play to the Warden; 423 places 1 of 2: far sea, rope bridges, bell frames; camwalk 0; reader FAIL, flat tops (BACKLOG).
 - 378 (Combat, note 11, 2 of 2): guard out front, overhead lifted, run arm swings; judges 6/6/6, stance and thrust cut (BACKLOG).
 - S5 block-outs, #dev (`docs/story/<island>-progress.md`): 370 Hook Rock met (383 foes; 387 riot met); Hushfall 371-391 bells met;
