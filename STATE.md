@@ -4,6 +4,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
 - 444 (S5 Bellbrawl): building.
+- 440 (S5 Confetti Key): playable (the parade); fresh-play to Oswin's fall; not a reskin. Open: houses, sweep overlap, music.
 - 436 (S5 Wreck Throne): playable; fresh-play clean; not a reskin. Open: places, music.
 - 433 (S5 Aurel): building.
 - 431 (S5 Frostgate): playable (the drill); fresh-play clean; reader: not a reskin, idea changes play. Open: line wraps on the call, places, music.
@@ -16,7 +17,6 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 399 (Music): S5 island, boss tracks met.
 - 415+423+427 (S5 Hushfall): to the Warden; places cut (427): basalt tops, column cliffs, red huts; reader FAIL, no sea drop (BACKLOG).
 - 378 (Combat, note 11, 2 of 2): guard out front, overhead lifted, run arm swings; judges 6/6/6, stance and thrust cut (BACKLOG).
-- S5 block-outs (`docs/story/<island>-progress.md`): Hook Rock 370 (riot 387), Hushfall 371-391, Mosshorn 369, chase 389-396 met.
 - 294: Aldric reworked, awaits Aleix.
 - Story: S1-S3, S7 met; S4 under way; S5 recipe met (365); S5 tools (366); foe moves met (374).
 - Notes 12-13 part (283): no gates, ways lit, scenes glide back to the goal's glow, ship scene after each boss
