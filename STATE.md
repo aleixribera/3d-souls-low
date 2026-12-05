@@ -3,6 +3,7 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
+- 455 (few scenes): parked on wip/pass-455 (CONTINUE.md).
 - 447 (S5 Starspire): parked on `wip/pass-447`.
 - 458 (Freeflow 8-9): stun, heals; met.
 - 448 (S4b Oswin): kit model, new moves; judge 0/3 (BACKLOG).
@@ -25,8 +26,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 378 (Combat, note 11, 2 of 2): guard out front, overhead lifted, run arm swings; judges 6/6/6, stance and thrust cut (BACKLOG).
 - 294: Aldric reworked, awaits Aleix.
 - Story: S1-S3, S7 met; S4 under way; S5 recipe met (365); S5 tools (366); foe moves met (374).
-- Notes 12-13 part (283): no gates, ways lit, scenes glide back to the goal's glow, ship scene after each boss
-  (`tests/way-finding.cjs`); open: reader 7/13, squares.
+- Notes 12-13 part (283): no gates, ways lit, goal glow (`tests/way-finding.cjs`); open: reader 7/13, squares.
 - 426 (Corvel's foes, 1 of 2): Thug crowds, door Brute out; Hauler WALL fixed, FUN pass (430).
 - S4 left: notes 11-13, 15; judges; popup. UI style met (323).
 - S4b: Antlered Hunger (288, 375, 379), Bertil (289, 358), King's Blade (442), Ostrey (435 `wip/pass-435`), Hollis (439 FAIL), Oswin (448). 8 to go.
