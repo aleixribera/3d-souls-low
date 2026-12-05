@@ -3,11 +3,10 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-- Pass 333 (Broken): red CI since 326 (Momentum) fixed; green at bafbba54.
+- Pass 338 (Story): fresh play of level 1 met; +2 checkpoints (`tools/fresh-play.cjs`, `docs/story/level1/morning-sheet.jpg`).
 - Pass 335 (Combat camera): pass 2 of 2; check: locked foe not covered (`lock-camera` cover), gangway hidden <= 4, keys 0 deg, jerk at 325.
 - Pass 337 (Story): level 1 foes finished, 2 of 2: met, judges 6/7/7 x3 (`docs/story/foes/foe-stand.jpg`); red CI fixed.
 - Pass 294 (Bosses): Aldric reworked; awaiting Aleix.
-- Pass 317 (Bosses): Ostrey rework 2 met (6/10), v7.302.0.
 - Pass 336 (Bosses): Brann finished look, 1 of 2 (judges 6/10 on his deck): stature, frock coat; 5/4/4, old 4/5/4.5
   (`docs/bosses/brann-336.jpg`). Gaps: BACKLOG.
 - Pass 332 (Bosses): `stature` 2 of 2 cut: shaped legs, necks, fitted coat; Warden 5/5/5, Ostrey 4/4/5 (`docs/bosses/stature-332.jpg`).
