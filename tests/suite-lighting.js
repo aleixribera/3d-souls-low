@@ -80,7 +80,7 @@
   test('Baked light: Normal lights a level from its baked volume, walls stop the light and cast the moon\'s shadow', () => {
     const saved = settings.graphics, v = new THREE.Vector3(), lum = c => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
     try {
-      visuals.setQuality('normal'); start('test-town'); Game.render(1, CONFIG.step);
+      visuals.setQuality('normal'); start('corvel'); Game.render(1, CONFIG.step);
       const I = bakedLight.info();
       expect.ok(I && I.active && I.lights === stage.lightSources.length, `every light source baked (${I && I.lights})`);
       expect.ok(I.cells[0] * I.cells[1] * I.cells[2] <= VIS.baked.maxVolume && I.ms < 2000, `bounded volume, baked in ${I.ms} ms`);

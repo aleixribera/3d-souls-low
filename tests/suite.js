@@ -4843,7 +4843,7 @@
     let kept = null; try { kept = localStorage.getItem(H.storageKey); } catch (e) { /* none */ }
     const wasLessons = settings.lessons, wasBlock = [...ACTIONS.block];
     try {
-      W.forget(); settings.lessons = true;
+      W.forget(); settings.lessons = true; input.use('keyboard');   // key labels, whatever a pad test used last
       Game.startLevel('test-crowd'); Game.loading = 0; sim.begin(); sim.clearEnemies(); sturdy(Game.player);
       const p = Game.player, e = sim.spawn('knight', p.x + 2.4, p.z);
       const show = () => { Game.render(1, STEP); return W.shown; };
@@ -4882,7 +4882,7 @@
     let kept = null; try { kept = localStorage.getItem(H.storageKey); } catch (e) { /* none */ }
     const wasLessons = settings.lessons;
     try {
-      W.forget(); settings.lessons = true;
+      W.forget(); settings.lessons = true; input.use('keyboard');   // key labels, whatever a pad test used last
       Game.startLevel('test-crowd'); Game.loading = 0; sim.begin(); sim.clearEnemies(); sturdy(Game.player);
       const p = Game.player, e = sim.spawn('knight', p.x + 2.4, p.z);
       const show = () => { Game.render(1, STEP); return W.shown; };
