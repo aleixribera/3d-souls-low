@@ -86,3 +86,4 @@ which R5a and R5 replace).
 - Cut (pass 312b): the counter's readable first frames (no held pose; the dodge's glow and the foe's tint wash them out); judges 0/3 on it, 3/3 preferred the new build (`docs/combat-rework.md`).
 
 - Later, not now: a crew mode, a bigger-scale game with a crew, after the main story (Aleix, from PLAN: "let's not think about that now").
+- Pass 328: model `stature` (js/bodykit.js) on Bell Warden and Ostrey (judges 5/10, 4/10; gap now their tube legs, boxy coat, no neck). Not yet on the other bosses on the skeleton: Agathe, Aldric, Castellans, Bertil, Hollis, Kindling Tree, Oswin, Brann, Ringer, Gemini (King's Blade man-sized on purpose; Antlered Hunger four-legged).
