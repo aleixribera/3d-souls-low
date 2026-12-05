@@ -52,7 +52,10 @@ fully built (places, foes, boss model, music, scenes, door). Done means each ite
 2. New pass: watch https://www.youtube.com/watch?v=Egd30KnU6O4 ("Stop Asking AI for Whole Characters", sent by
    Aleix, use the `watch` skill) and apply what helps the Blender character pipeline (`tools/blender/figure_kit.py`,
    `docs/bosses/figure-method.md`); coordinate with pass 452's kit work.
-3. Release when fixes Aleix asked for land on green CI (some batching is fine).
+3. Small follow-ups found while parking: `combat-arena-3d.html` lists the baked models twice (pass 433), so they
+   load twice; Ember Isle's `lancerOfAsh` is over the foe triangle budget; Corvel's crowds put its walk over the
+   speed budget again (pass 451); the input-schemes smoke failed once more on CI; check it after pass 449's fix.
+4. Release when fixes Aleix asked for land on green CI (some batching is fine).
 
 ## How to run and measure
 AGENTS.md "Run and test" and "Release"; `.claude/iterate.md`. CI: `gh run list --branch main --workflow ci.yaml`.
