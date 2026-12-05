@@ -2,8 +2,10 @@
 // ============================================================================
 // Ground heat drawn (pass 437; js/ground-heat.js, CONFIG.heat.view): drawing only.
 // ============================================================================
-// - The flows: each lava channel a strip of glowing crust down the slope, always there, so the ground can be read
-//   before it floods; brighter as the mountain's next beat nears (alone: the beat's clock; with friends: steady).
+// - The flows: each lava channel a hard-edged strip of black cooled crust down the slope, split by glowing cracks,
+//   always there and unlike the floor round it, so the ground can be read before it floods; its cracks brighter as the
+//   mountain's next beat nears (alone: the beat's clock; with friends: steady). A channel about to flood turns red down
+//   its whole length (its row of vents), then burns.
 // - A rumble (a flood begins): the camera shakes a little if he is near it.
 // - A vent (lit, about to burst): the ring red and full, the glow inside throbbing slower than 3 Hz (reducedMotion():
 //   steady), tongues of fire licking up round its edge, brighter as the burst nears.
@@ -45,7 +47,19 @@ const groundHeatView = (() => {
     dummy.rotation.set(0, Math.atan2(camera.position.x - x, camera.position.z - z), 0); dummy.scale.set(w, h, 1); dummy.updateMatrix();
     flames.setMatrixAt(fi, dummy.matrix); flames.setColorAt(fi++, col.copy(c).multiplyScalar(k)); };
   // The crust: one strip a channel, built when the level changes (nothing allocated per frame).
-  const crustMat = new THREE.MeshBasicMaterial({ color: 0xffffff, map: disc, polygonOffset: true, polygonOffsetFactor: -2, ...add });
+  // its texture: black crust, a hard edge, jagged cracks of lava along it (drawn once; tiled down the channel's length)
+  const crustTex = canvasTex(64, 256, g => {
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    g.fillStyle = '#0c0706'; g.fillRect(0, 0, 64, 256);
+    for (let k = 0; k < 60; k++) { g.fillStyle = rnd() < 0.5 ? '#1a0f0c' : '#120a08'; g.fillRect(rnd() * 60, rnd() * 252, 2 + rnd() * 8, 2 + rnd() * 6); }   // cooled plates
+    const crack = (x0, w, col) => { g.strokeStyle = col; g.lineWidth = w; g.lineJoin = 'miter'; g.beginPath(); let x = x0; g.moveTo(x, 0);
+      for (let y = 10; y < 246; y += 6 + rnd() * 12) { x = Math.max(8, Math.min(56, x + (rnd() - 0.5) * 18)); g.lineTo(x, y);
+        if (rnd() < 0.18) { const bx = x + (rnd() < 0.5 ? -1 : 1) * (6 + rnd() * 10); g.lineTo(bx, y + 4 + rnd() * 6); g.moveTo(x, y); } }
+      g.lineTo(x0, 256); g.stroke(); };   // ends where it began across: the strip tiles down its length with no seam
+    crack(32, 5, '#c8280a'); crack(32, 2, '#ff8a2a'); crack(20, 2, '#a82008'); crack(44, 2, '#a82008');
+    g.fillStyle = '#3a1208'; g.fillRect(0, 0, 3, 256); g.fillRect(61, 0, 3, 256); });   // a scorched lip each side
+  crustTex.wrapT = THREE.RepeatWrapping;
+  const crustMat = new THREE.MeshBasicMaterial({ color: 0xffffff, map: crustTex, polygonOffset: true, polygonOffsetFactor: -2, fog: true });
   let crust = null, crustOf = null;
   const crustFor = L => {
     if (crustOf === L) return crust; crustOf = L;
@@ -54,10 +68,10 @@ const groundHeatView = (() => {
     crust = new THREE.InstancedMesh(flat, crustMat, F.length); crust.frustumCulled = false; crust.renderOrder = 1;
     F.forEach(([[x0, z0], [x1, z1]], i) => { const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, y = world.floorY(mx, mz, 99);
       dummy.position.set(mx, (Number.isFinite(y) ? y : 0) + 0.03, mz); dummy.rotation.set(0, Math.atan2(x1 - x0, z1 - z0), 0);
-      dummy.scale.set(CONFIG.heat.ring * 0.7, 1, Math.hypot(x1 - x0, z1 - z0) / 2 + CONFIG.heat.ring * 0.4); dummy.updateMatrix(); crust.setMatrixAt(i, dummy.matrix); });
+      dummy.scale.set(CONFIG.heat.ring * 0.55, 1, Math.hypot(x1 - x0, z1 - z0) / 2 + CONFIG.heat.ring * 0.3); dummy.updateMatrix(); crust.setMatrixAt(i, dummy.matrix); });
+    crustTex.repeat.set(1, Math.max(1, Math.round(Math.max(...F.map(([[x0, z0], [x1, z1]]) => Math.hypot(x1 - x0, z1 - z0))) / 6)));
     scene.add(crust); return crust;
   };
-  const crustCol = new THREE.Color(V.crust);
   events.on('heat', d => { if (d.stage !== 'rumble' || !Game.player) return;
     if (Math.hypot(Game.player.x - d.x, Game.player.z - d.z) <= d.r + CONFIG.heat.wake * 0.5) Game.addShake(0.5, 0.12); });
   const finish = (m, n) => { m.count = n; m.visible = n > 0; if (n) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; } };
@@ -67,7 +81,7 @@ const groundHeatView = (() => {
     if (game.kind === 'level' && L && L.heat) {
       const calm = typeof reducedMotion === 'function' && reducedMotion(), t = performance.now() / 1000, C = CONFIG.heat;
       const cr = crustFor(L);   // the crust: dim, brighter as the beat nears (eased: it wakes in the last part of the beat)
-      if (cr) { const d = groundHeat.due(), k = 0.22 + 0.5 * d * d * d; cr.material.color.copy(crustCol).multiplyScalar(k); cr.visible = true; }
+      if (cr) { const d = groundHeat.due(), k = 0.75 + 0.6 * d * d * d; cr.material.color.setScalar(k); cr.visible = true; }
       for (const v of groundHeat.vents()) {   // lit: red, throbbing (2.2 Hz, under the 3 Hz line), tongues licking up as it nears
         const near = 1 - clamp(v.shake / C.shake, 0, 1), throb = calm ? 0.8 : 0.65 + 0.35 * Math.sin(t * 2.2 * 6.283);
         ring(v.x, v.y, v.z, v.r, lit, 1.1); glow(v.x, v.y, v.z, v.r, lit, (0.5 + 0.5 * near) * throb);

@@ -1,0 +1,19 @@
+# Story's climb, every zone in order, 8 fights each, the default bot (a friend new to the genre)
+emberisle  ei-beach         lost  15%  falls  0/8  hp  468  time 50s  0.08 of the boss's
+emberisle  ei-springs       lost  16%  falls  0/8  hp  616  time 56s  0.09 of the boss's
+emberisle  ei-coalwalk      lost  33%  falls  0/8  hp  766  time 73s  0.19 of the boss's
+emberisle  ei-village       lost  41%  falls  0/8  hp 1138  time 108s  0.24 of the boss's
+emberisle  ei-ferns-1       lost  12%  falls  0/8  hp  690  time 79s  0.07 of the boss's
+emberisle  ei-ferns-2       lost  30%  falls  0/8  hp  914  time 96s  0.17 of the boss's
+emberisle  ei-pool          lost  33%  falls  0/8  hp 1064  time 69s  0.19 of the boss's
+emberisle  ei-lava          lost  25%  falls  0/8  hp 1062  time 111s  0.14 of the boss's
+emberisle  ei-ash           lost  28%  falls  0/8  hp 1403  time 131s  0.16 of the boss's
+emberisle  kindlingTree     lost 173%  falls  6/8  hp 3500  time 76s  wins 2/8  tries 4.0
+emberisle  the way: first half  26%, second half  26%, boss 173%
+kindlingTree: his blows take 12%-33% of a full bar (median 32%, the most: fallingBough); a full player survives 3 median blows; fires on
+emberisle  boss kindlingTree   wins  25%  tries 4.0 (guide 4-8)  survives 3 median blows
+CHECKS FAIL:
+  emberisle ei-beach:  15%, under a tenth of the boss's 173%
+  emberisle ei-springs:  16%, under a tenth of the boss's 173%
+  emberisle ei-ferns-1:  12%, under a tenth of the boss's 173%
+  emberisle: the second half of the way ( 26%) is easier than the first ( 26%)

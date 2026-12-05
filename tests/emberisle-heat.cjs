@@ -60,7 +60,7 @@ assert.ok(second.length >= 3, 'the next beat floods another channel');
 const S = L.heat.springs[0], sx = S.reduce((a, s) => a + s[0], 0) / S.length, sz = S.reduce((a, s) => a + s[1], 0) / S.length;
 assert.ok(heat.inSpring(L, sx, sz), 'the spring is a spring');
 let crossing = 0;
-for (let i = 0; i < L.heat.flows.length; i++) { heat.reset(); heat.step(L, [], [], dt); heat.flood(L, i, 0);
+for (let i = 0; i < L.heat.flows.length; i++) { heat.reset(); heat.step(L, [], [], dt); heat.flood(L, i);
   crossing += heat.vents().length < Math.round(Math.hypot(L.heat.flows[i][1][0] - L.heat.flows[i][0][0], L.heat.flows[i][1][1] - L.heat.flows[i][0][1]) / (C.ring * C.gap)) + 1 ? 1 : 0;
   assert.ok(heat.vents().every(v => !heat.inSpring(L, v.x, v.z)), 'no vent in a spring'); }
 console.log(`  ${crossing} channels cross a spring, unlit there`);

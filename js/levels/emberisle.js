@@ -163,7 +163,7 @@ const EMBERISLE = (() => {
   const fill = typeof EMBERISLE_FOES !== 'undefined' ? EMBERISLE_FOES : {};
   // Call (pass 437): the island's fights are crowds, many bodies each, so a fight's blows land softer and its foes fall
   // sooner than one island's few foes at full might; the fresh-play's road from shore to the tree is the measure.
-  const CROWD_MIGHT = { damage: 0.5, health: 0.85 };
+  const CROWD_MIGHT = { damage: 0.75, health: 0.85 };
   const zoneOf = S => {
     const F = fill[S.id] || { foes: [{ kind: 'walker', at: [0, 3] }] }, toward = face(S.at[0], S.at[1], S.from);
     const fx = -S0(toward), fz = -C0(toward), sx = -fz, sz = fx;   // `at`: [side, ahead] m from the spot's centre, ahead away from the way in
@@ -176,7 +176,7 @@ const EMBERISLE = (() => {
   };
   const TREE = [0, CALDERA_Y, 4];
   const DOOR = (() => { const [x, z] = SPANS.caldera.to, k = Math.hypot(x, z); return [r3(-x / k * 30), r3(-z / k * 30)]; })();
-  const treeZone = { id: 'ei-tree', might: { damage: 0.9, health: 1.5, pace: 1.1 }, view: { distance: 1.35 }, trigger: CALDERA, floor: CALDERA_Y,
+  const treeZone = { id: 'ei-tree', might: { damage: 0.85, health: 1.4, pace: 1.1 }, view: { distance: 1.35 }, trigger: CALDERA, floor: CALDERA_Y,
     way: way({ from: SPANS.caldera.to, dir: [-SPANS.caldera.dir[0], -SPANS.caldera.dir[1]] }, 8, -6), why: 'the Kindling Tree rooted in the caldera, the rim round it',
     enemies: [{ enemy: 'kindlingTree', spawn: { x: TREE[0], y: TREE[1], z: TREE[2], yaw: r3(face(TREE[0], TREE[2], SPANS.caldera.to)) } }] };
 

@@ -149,3 +149,20 @@ Isle takes it (`wt-to-corvel` now sails here), and its own rim door sails on to 
   `js/data/emberisle-models.js` with the island's own blows (the Sprite runs on the Temple Dog's frame and keeps its
   snap and pounce). Tests: `tests/emberisle-blockout.cjs`, `tests/emberisle-foe-figures.cjs`, `tests/emberisle-heat.cjs`.
 - **Pass 437, the door:** the Wreck Throne's end sails here (Call above).
+- **Pass 437, holding a body:** a leak probe ran bodies from every floor every way; the caldera's rim opened whole
+  edges past the stair's width, a spring poked past the ash stair's edge, and rounded trail pieces left slivers between
+  them. Now the rim is a lip of rail the engine opens only where the stair meets it, the pieces meet exactly, and
+  `tests/emberisle-blockout.cjs` runs a body off every floor at a walk and a roll (it fails on the old level).
+- **Pass 437, the idea changed:** Aurel (pass 433) landed "what holds still turns to gold" first, so the ground no
+  longer answers stillness: the mountain breathes, lava flooding a channel through each fight on its beat (Calls
+  above). The engine module kept its vents, bursts, burning ground, springs and the foes' own fire; the warming ring
+  became the channels' crust.
+- **Pass 437, playable with the flood:** fresh-play shore to the tree's fall (2 deaths, both lanterns lit; the tree's
+  fight settled by the script past its time), camera walk clean, glitch sweep: nothing fell, left the floors or stuck;
+  its figure overlaps are the Kindling Tree's (not this island's to change) and a few left on the Bearer's yoke and the
+  walker's parried rake. A fresh reader: not a reskin, the flood changes fights; the crust read as stray light, so it
+  is now a hard black strip with lava cracks. Frames: `docs/islands/emberisle/final/`, `docs/islands/emberisle/flood/`.
+
+**Call:** the crowds' might softer than one island's few foes and the tree's a little over its own (the story curve's
+climb: the tree within its guide). Its checks still find the first fights light next to the tree: fine tuning for a
+later pass, as the brief asked. Override: a fresh-play that walks the first half without a scratch.

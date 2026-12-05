@@ -750,7 +750,7 @@ const CONFIG = {
   heat: { wake: 22, beat: 8, gap: 1.5, ring: 2.4, shake: 1.1, foeShake: 1.0, max: 36,
     burst: { damage: 0.16, down: 0.6, foe: 70, foeDown: 1.2, reach: 1.6 },
     patch: { time: 6, of: 1, dps: 9, foeDps: 16 },
-    view: { crust: 0xff5a20, lit: 0xff3a1c, burst: 0xffc060, spring: 0x9ef0e0 } },
+    view: { lit: 0xff3a1c, burst: 0xffc060, spring: 0x9ef0e0 } },
   bells: { fill: 6, blows: 2, gap: 0.3, steps: 3, fade: 8, shake: 1.1, ring: 6, wave: 0.5, width: 1.2, down: 0.8, rest: 4, reach: 1.5, strike: 20,
     // (pass 423) the frames a bell may hang in (its `frame`, js/bell-view.js FRAMES): each its own outline and colour
     frames: ['beam', 'torii', 'lantern', 'roof', 'stone', 'aframe', 'strips', 'tower', 'iron', 'gold'],

@@ -26,6 +26,7 @@ const groundHeat = (() => {
   const inSpring = (L, x, z) => springs(L).some(P => inPoly(P, x, z));
   const unaware = e => e.in('unaware') || e.state === ES.DORMANT;
   const emit = (stage, v) => { if (typeof events !== 'undefined') events.emit('heat', { stage, x: v.x, y: v.y, z: v.z, r: v.r, no: v.no }); };
+  const ABOVE = 500;   // a height over every floor: a channel's floor read from above
   const floorAt = (x, y, z) => { const f = typeof world !== 'undefined' && world && world.floorY ? world.floorY(x, z, y + 1) : y; return Number.isFinite(f) ? f : y; };
   function reset() { on = null; vents.length = 0; patches.length = 0; lit.clear(); when.clear(); clock = 0; beats = 0; }
   // (at the cap a new vent is refused, never an old one dropped: a dropped vent would never send its burst, and a friend's
@@ -90,12 +91,14 @@ const groundHeat = (() => {
     }
     return out.sort((a, b) => a - b);
   }
-  // A flood: a row of vents down channel `i` (none in a spring), `gap` rings apart, at the floor under each.
-  function flood(level, i, y) {
+  // A flood: a row of vents down channel `i` (none in a spring), `gap` rings apart, at the floor under each (read from
+  // above, so the channel's own floor whoever's fight woke it: never a player's height, review pass 437).
+  function flood(level, i) {
     const C = CONFIG.heat, [[x0, z0], [x1, z1]] = level.heat.flows[i], L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / (C.ring * C.gap)));
-    if (typeof events !== 'undefined') events.emit('heat', { stage: 'rumble', x: (x0 + x1) / 2, y, z: (z0 + z1) / 2, r: L / 2, no: i });
+    const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
+    if (typeof events !== 'undefined') events.emit('heat', { stage: 'rumble', x: mx, y: floorAt(mx, ABOVE, mz), z: mz, r: L / 2, no: i });
     for (let k = 0; k <= n; k++) { const x = x0 + (x1 - x0) * k / n, z = z0 + (z1 - z0) * k / n;
-      if (!inSpring(level, x, z)) vent(x, floorAt(x, y, z), z, C.ring); }
+      const y = floorAt(x, ABOVE, z); if (y < ABOVE && !inSpring(level, x, z)) vent(x, y, z, C.ring); }   // (no floor found: no vent)
   }
   // A step. `players`: the bodies whose fights wake the mountain (every player); `hurt`: the ones this machine burns
   // (alone: all; on the server with friends: none, each browser its own through `present` and `burn`).
@@ -107,10 +110,9 @@ const groundHeat = (() => {
     if (!near.length) clock = 0;   // no fight awake by a channel: the mountain quiet, its beat starting again at the next
     else if ((clock += dt) >= C.beat) {
       clock -= C.beat;
-      const p = players.find(q => q.alive()) || players[0];
       // the channel near the fight that has waited longest (never the same twice running while another is near)
       let pick = near[0]; for (const i of near) if ((when.get(i) ?? -1) < (when.get(pick) ?? -1)) pick = i;
-      when.set(pick, beats++); flood(level, pick, p ? p.y : 0);
+      when.set(pick, beats++); flood(level, pick);
     }
     for (const e of enemies || []) if (e.alive()) foeFire(e, level);
     for (let i = vents.length - 1; i >= 0; i--) {
@@ -140,7 +142,7 @@ const groundHeat = (() => {
   function present(level, d) {
     if (on !== level) { reset(); on = level; }
     if (d.stage === 'vent') vents.push({ x: d.x, y: d.y, z: d.z, r: d.r, shake: CONFIG.heat.shake, no: d.no, far: true });
-    if (d.stage === 'patch') patches.push({ x: d.x, y: d.y, z: d.z, r: d.r, time: CONFIG.heat.patch.time, age: 0, no: d.no });
+    if (d.stage === 'patch') { patches.push({ x: d.x, y: d.y, z: d.z, r: d.r, time: CONFIG.heat.patch.time, age: 0, no: d.no }); if (patches.length > CONFIG.heat.max) patches.shift(); }   // capped as the server's (patch)
     if (d.stage === 'burst') {
       const i = vents.findIndex(v => v.no === d.no); if (i >= 0) vents.splice(i, 1);
       if (typeof Game !== 'undefined' && Game.player) burstOn(d, [Game.player], null);

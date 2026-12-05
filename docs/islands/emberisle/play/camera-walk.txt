@@ -1,0 +1,6 @@
+emberisle: 138 meshes; path 1085 cells, 637 m
+walked 5388 steps (90 s), 664 on stairs, stuck 0, cutscenes cut 1; 53880 probes, 1077 checked against three's: 0 differ
+camera offset jerk m/step: p50 0.001 p99 0.006 max 0.011; view turn change deg/step: p50 0.01 p99 0.05 max 0.09
+tight spots (boom under 60% of its length; width = free space across the walk, 20 = open):
+totals {"hidden":0,"cut":0,"jump":0,"stair":0,"off":0,"small":0,"veiled":0,"turn":0}; console clean
+ok: every count at its bar
