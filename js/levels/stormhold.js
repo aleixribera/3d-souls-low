@@ -187,7 +187,8 @@ const STORMHOLD = (() => {
       par: { time: 1400, damage: 500 },
       twoCheckpoints: true,
       tries: [5, 9],   // tier 5: a step past tier 4's (PLAN S5: boss tries rise island by island)
-      doors: [{ id: 'sh-door', x: -29.5, z: 36, yaw: r3(-PI / 2), to: 'starspire', trigger: [-31, -28, 34.4, 37.6] }],   // (pass 447) on to Starspire, the finale (Bellbrawl and Brassdeep chain in before it as they land)
+      // Agathe's end sails on to the next island in the road (pass 446: Brassdeep, tier 5; Brassdeep's end sails on to Starspire).
+      doors: [{ id: 'sh-door', x: -29.5, z: 36, yaw: r3(-PI / 2), to: 'brassdeep', trigger: [-31, -28, 34.4, 37.6] }],
       cutscenes: [
         // The opening: from your shoulder up to the lighthouse, then across the bay to the flensing deck under the storm.
         { id: 'sh-opening', at: 'start', then: { goal: [-75, 1.2, -16] }, shots: [

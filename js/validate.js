@@ -817,6 +817,7 @@ function validateData({ visual = true } = {}) {
           `${tag}: hit ${i + 1}'s bolt must be true or { lock (0 to 1), look ('storm' or 'root') }, its box centred on the mark (fwd 0); not with an echo, seam, erupt, leap, blink, step, ring or projectile.`);
         need(h.startup >= CONFIG.storm.minTell - 1e-6, `${tag}: hit ${i + 1}'s bolt needs a wind-up of at least ${CONFIG.storm.minTell} s (its mark).`);
       }
+      if ('pump' in h) need(h.pump === true, `${tag}: hit ${i + 1}'s pump is true: as it lands, every loose wound on its owner's air line pumps back (js/airline.js, pass 446).`);
       // Floating astral prisms (`prism` / `prismFire`, js/enemy.js notePrisms & notePrismAim).
       if ('prism' in h) {
         const Pm = h.prism;
@@ -1326,6 +1327,12 @@ function validateData({ visual = true } = {}) {
     if ('damageNumbers' in L) need(L.damageNumbers === true, `${where}: damageNumbers must be true or left out (Boss Rush and Story have none).`);
     if ('turns' in L) need(validTurns(L.turns, num, false), `${where}: turns may set at and fighters (whole, 1 or more), gap, hold, archerGap, wait, reserve, breakerTell and feint { chance, depth, time } (0 or more), and nothing else.`);
     for (const k of ['wakeZones', 'clearGates', 'steer', 'fullTracking']) if (k in L) need(typeof L[k] === 'boolean', `${where}: ${k} must be true or false.`);
+    if ('airline' in L) {   // (pass 446) a level's air line (js/airline.js): how long a wound waits for the partner's blow, how fast it pumps back, the survivor's suit
+      const A = L.airline, S = A && A.suit;
+      need(!!A && typeof A === 'object' && Object.keys(A).every(k => ['hold', 'pump', 'suit'].includes(k)) && num(A.hold) && A.hold > 0 && A.hold <= 10 && num(A.pump) && A.pump > 0 && A.pump <= 5
+        && !!S && Object.keys(S).length === 3 && ['pace', 'damage', 'poise'].every(k => num(S[k]) && S[k] >= 1 && S[k] <= 4),
+        `${where}: airline is { hold (s a wound waits for a partner's blow, above 0 to 10), pump (share of a bar a second it pumps back, above 0 to 5), suit: { pace, damage, poise } (1 to 4 each) }.`);
+    }
     if ('storm' in L) {   // (pass 441) a level's storm (js/storm-mark.js): its mark's clock, and what its bolt takes
       const S = L.storm, share = v => num(v) && v >= 0 && v <= 1, B = S && S.bolt, P = S && S.splash;
       need(!!S && typeof S === 'object' && Object.keys(S).every(k => ['first', 'again', 'count', 'pass', 'guard', 'back', 'bolt', 'splash'].includes(k)) && (!('back' in S) || S.back === 'red')
@@ -1960,6 +1967,8 @@ function validateRooms(L, where, need, num, visual = true) {
     for (const m of g.enemies || []) if ('rise' in m) need(m.rise && Object.keys(m.rise).every(k => k === 'time' || k === 'hp') && num(m.rise.time) && m.rise.time >= 1.5 && m.rise.time <= 15
       && num(m.rise.hp) && m.rise.hp > 0 && m.rise.hp <= 1 && !(ENEMY_BY_ID[m.enemy] && isBossDef(ENEMY_BY_ID[m.enemy])) && !m.boss,
       `${tag}: a foe's rise is { time (s it lies mending, 1.5 to 15), hp (the share of its bar it stands with, above 0 to 1) }, never on a boss.`);
+    for (const m of g.enemies || []) if ('line' in m) need(typeof m.line === 'string' && /^[a-z][a-zA-Z0-9]*$/.test(m.line) && !!L.airline && (g.enemies || []).filter(o => o.line === m.line).length >= 2,
+      `${tag}: a foe's line is a word naming the air line it shares with at least one more foe of its zone, in a level with an airline (pass 446).`);
     for (const m of g.enemies || []) if ('toll' in m) need(num(m.toll) && m.toll >= 0.2 && m.toll <= 6 && !!L.bells, `${tag}: a foe's toll is how long a bell's toll downs it, 0.2-6 s, in a level with bells.`);   // (pass 391)
     if ('floor' in g) need(num(g.floor), `${tag}: floor is the y a player fights it on.`);
     need(Array.isArray(g.enemies) && g.enemies.length > 0, `${tag}: needs at least one enemy.`);

@@ -770,6 +770,7 @@ const GAME_FILES = [
   'data/confettikey-kinds.js',   // (pass 440) Confetti Key's own foes, the parade's
   'data/starspire-kinds.js',   // (pass 447) Starspire's reflections: the Glassling, the Flicker, the Sentinel and the Lamplighter
   'data/frostgate-kinds.js',   // (pass 431) Frostgate's own foes: the Marine, the Drummer, the Skater and the Drum Major
+  'data/brassdeep-kinds.js',   // (pass 446) Brassdeep's own foes: the Mudlark, the Bellhead, the Tender, the Craneman and Old Ironlung
   'data/stormhold-kinds.js',   // (pass 441) Stormhold's own foes: the Flenser, the Whaler, the Gull, the Storm Wife and the Rending Brother
   'data/hushfall-kinds.js',   // (pass 395) Hushfall's own foes: the Echo, the Timekeeper, the Temple Dog and the Carillon
   'data/mosshorn-kinds.js',   // (pass 396) Mosshorn's own foes: the Crew, the Barrelback, the Capman and the Yearling
@@ -817,6 +818,8 @@ const GAME_FILES = [
   'levels/starspire.js',   // Starspire, Gemini's island, the end of the Story (PLAN S5)
   'levels/frostgate-foes.js',   // (pass 431) who fights at each of Frostgate's spots
   'levels/frostgate.js',   // Frostgate, the King's Blade's island (PLAN S5)
+  'levels/brassdeep-foes.js',   // (pass 446) who fights at each of Brassdeep's spots, and on whose line
+  'levels/brassdeep.js',   // Brassdeep, Hale and Harrow's island (PLAN S5)
   'levels/stormhold-foes.js',   // (pass 441) who fights at each of Stormhold's spots
   'levels/stormhold.js',   // Stormhold, Mother Agathe's island (PLAN S5)
   'levels/emberisle-foes.js',   // (pass 437) who fights at each of Ember Isle's spots
@@ -849,7 +852,7 @@ const GAME_FILES = [
   'baked/wanderer.js',
   'baked/hollow.js',
   'baked/knight.js',
-  'baked/rogue.js', 'baked/executioner.js', 'baked/corvel-crew.js', 'baked/corvel-foes.js', 'baked/captain.js', 'baked/hunger.js', 'baked/hookrock-foes.js', 'baked/hushfall-foes.js', 'baked/hushfall-places.js', 'baked/wreckthrone-foes.js', 'baked/frostgate-foes.js', 'baked/starspire-foes.js', 'baked/confettikey-foes.js', 'baked/emberisle-foes.js', 'baked/stormhold-foes.js', 'baked/stormhold-places.js', 'baked/starspire-places.js', 'baked/mosshorn-foes.js', 'baked/corvel-kinds.js', 'baked/guststrait-foes.js', 'baked/young-pirate.js', 'baked/bellwarden.js', 'baked/giant.js', 'baked/aldric.js', 'baked/ostrey.js', 'baked/castellans.js', 'baked/ringer.js', 'baked/hollis.js', 'baked/oswin.js', 'baked/agathe.js', 'baked/kindling-tree.js', 'baked/kings-blade.js', 'baked/vesper.js',
+  'baked/rogue.js', 'baked/executioner.js', 'baked/corvel-crew.js', 'baked/corvel-foes.js', 'baked/captain.js', 'baked/hunger.js', 'baked/hookrock-foes.js', 'baked/hushfall-foes.js', 'baked/hushfall-places.js', 'baked/wreckthrone-foes.js', 'baked/frostgate-foes.js', 'baked/starspire-foes.js', 'baked/confettikey-foes.js', 'baked/emberisle-foes.js', 'baked/brassdeep-foes.js', 'baked/brassdeep-places.js', 'baked/stormhold-foes.js', 'baked/stormhold-places.js', 'baked/starspire-places.js', 'baked/mosshorn-foes.js', 'baked/corvel-kinds.js', 'baked/guststrait-foes.js', 'baked/young-pirate.js', 'baked/bellwarden.js', 'baked/giant.js', 'baked/aldric.js', 'baked/ostrey.js', 'baked/castellans.js', 'baked/ringer.js', 'baked/hollis.js', 'baked/oswin.js', 'baked/agathe.js', 'baked/kindling-tree.js', 'baked/kings-blade.js', 'baked/vesper.js',
   'baked/rogue.js', 'baked/executioner.js', 'baked/corvel-crew.js', 'baked/corvel-foes.js', 'baked/captain.js', 'baked/hunger.js', 'baked/hookrock-foes.js', 'baked/hushfall-foes.js', 'baked/mosshorn-foes.js', 'baked/corvel-kinds.js', 'baked/aurel-foes.js', 'baked/young-pirate.js', 'baked/bellwarden.js', 'baked/giant.js', 'baked/aldric.js', 'baked/ostrey.js', 'baked/castellans.js', 'baked/ringer.js', 'baked/hollis.js', 'baked/oswin.js', 'baked/agathe.js', 'baked/kindling-tree.js', 'baked/kings-blade.js', 'baked/vesper.js',
   'baked/straw-dummy.js',   // the Gull Rock yard's straw dummies (js/levels/gull-rock.js)
   'baked/hound.js',   // the Grave Hound summon's own model (js/summon-beasts.js)
@@ -895,6 +898,7 @@ const GAME_FILES = [
   'parade.js',   // (pass 440) a zone's procession marches on to its arch; who passes stands in a later fight's band (Confetti Key)
   'lamp-light.js',   // (pass 447) reflections solid only in a lamp's beam (Starspire)
   'drill.js',   // (pass 431) a zone's ranks march and strike on their caller's count (Frostgate)
+  'airline.js',   // (pass 446) a pair's air line: a wound sticks only when its partner is struck too (Brassdeep)
   'storm-mark.js',   // (pass 441) a fight under the storm: one body wears its mark, a landed blow hands it on (Stormhold)
   'wind.js',   // (pass 432) a level's gusts: every body pushed downwind, loose foes thrown (Gust Strait)
   'combat.js',
@@ -947,7 +951,7 @@ const GAME_FILES = [
   'style-lab.js',   // ?style=<id>: the art style exploration (PLAN.md item 4); nothing without it
   'ultra-fx.js',
   'ultra-boss.js',
-  'ring-waves.js', 'mend-view.js', 'storm-mark-view.js',   // (pass 436) mend-view: a fallen foe's mending clock
+  'ring-waves.js', 'mend-view.js', 'storm-mark-view.js', 'airline-view.js',   // (pass 436) mend-view: a fallen foe's mending clock
   'parade-view.js',   // (pass 440) a parader through its arch: confetti and a word that he got away (Confetti Key)
   'bell-view.js',
   'lamp-light-view.js',   // (pass 447) the lamps' beams drawn, a lit reflection's gold flare

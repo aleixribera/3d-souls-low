@@ -238,7 +238,7 @@ const Game = {
     return members.map(m => [m, this.placementKey({ ...m, ...m.spawn }, z.id + '/')])
       .filter(([, key]) => !this.cleared.has(key) && !kept.some(a => a.key === key))
       .map(([m, key]) => this.onRoad(new Enemy(ENEMY_BY_ID[m.enemy], { ...this.spawnSpec({ ...m, ...m.spawn }, m.behavior || 'gated'), zone: z.id, key, boss: m.boss, drop: m.drop, hidden: m.hidden, side: m.side, rank: m.rank,
-        hear: m.hear ?? z.hear, still: z.still, toll: m.toll, rise: m.rise,
+        hear: m.hear ?? z.hear, still: z.still, toll: m.toll, rise: m.rise, line: m.line,
         arena: m.arena ? z.trigger : null }), m.might || z.might));   // (pass 440) a member's own might over its zone's (a band's places)
   },
   // (pass 440) The band steps onto its fight as the player arrives: a place for each who got through, the biggest first.
@@ -323,6 +323,7 @@ const Game = {
     if (typeof lampLight !== 'undefined' && lampLight.on(this)) lampLight.update(this, dt);   // (pass 447) its lamps turn: a reflection is solid only in their light (js/lamp-light.js)
     if (typeof drill !== 'undefined' && drill.on(this)) drill.update(this, dt, p);   // (pass 431) a zone's ranks keep their caller's time (js/drill.js)
     if (typeof stormMark !== 'undefined' && stormMark.on(this)) stormMark.update(this, dt, p);   // (pass 441) a fight under the storm: its mark and its bolt (js/storm-mark.js)
+    if (typeof airline !== 'undefined' && airline.on(this)) airline.update(this, dt);   // (pass 446) the air line: a pair's wounds stick only when both are struck (js/airline.js)
     if (typeof riot !== 'undefined' && riot.on(this)) riot.update(this, dt, p);   // (pass 387) a zone's riot: its sides fight each other first (js/riot.js)
     else {
       crowd.update(this, dt);

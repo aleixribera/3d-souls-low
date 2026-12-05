@@ -193,6 +193,7 @@ class Enemy {
     this.arena = opts.arena ?? null;   // a zone member with `arena: true` (v5.1): sees the player only inside its zone's trigger
     this.hear = opts.hear || 0; this.still = !!opts.still;
     this.rise = opts.rise || null; this.mending = false; this.riseDue = false; this.raiseT = 0; this.raiseOf = null;   // (pass 436) its zone member's `rise` ({ time, hp }): beaten, it falls mending and stands again unless finished down (fallMending)
+    this.line = opts.line || null;   // (pass 446) its zone member's `line`: the bodies of its zone it keeps breathing (js/airline.js)
     this.toll = opts.toll || 0;   // (pass 391) its zone member's `toll`: s a bell's toll downs it (js/game-level.js bells); 0 stands through it   // (pass 388) its zone's `hear` and `still`: a level's noise wakes it (js/game-level.js noise)
     this.hidden = !!opts.hidden;       // (pass 274) a zone member out of sight (`hidden: true`): no zone wake or alert stirs it through a wall
     this.lastSeen = null;                            // where it last saw the player: searching, it walks there
