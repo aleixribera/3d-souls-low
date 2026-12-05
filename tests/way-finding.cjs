@@ -14,7 +14,7 @@ const { engineContext } = require('../server/headless.cjs');
 
 const ctx = engineContext({ seed: 5 });
 const run = code => vm.runInContext(code, ctx);
-for (const id of ['gull-rock', 'corvel', 'hookrock', 'mosshorn', 'confettikey', 'wreckthrone', 'guststrait']) {   // (pass 370) Hook Rock's block-out, (pass 369) Mosshorn's, (pass 440) Confetti Key's, (pass 436) the Wreck Throne's, (pass 432) Gust Strait's
+for (const id of ['gull-rock', 'corvel', 'hookrock', 'mosshorn', 'confettikey', 'wreckthrone', 'guststrait', 'bellbrawl']) {   // (pass 370) Hook Rock's block-out, (pass 369) Mosshorn's, (pass 440) Confetti Key's, (pass 436) the Wreck Throne's, (pass 432) Gust Strait's, (pass 444) Bellbrawl's
   const L = run(`STORY_LEVELS.find(l => l.id === '${id}')`);
   for (const z of L.gated) {
     assert.ok(!z.gate, `${id} ${z.id}: no gate, its foes are the roadblock`);

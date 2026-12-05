@@ -220,7 +220,8 @@ const BRASSDEEP = (() => {
       par: { time: 1500, damage: 550 },
       twoCheckpoints: true,
       tries: [5, 9],   // tier 5, as Stormhold (STORY.md tiers; PLAN S5: boss tries rise tier by tier)
-      doors: [{ id: 'bd-door', x: DOOR[0], z: DOOR[1], yaw: r3(face(DOOR[0], DOOR[1], BELL.c)), to: 'starspire', trigger: [DOOR[0] - 1.6, DOOR[0] + 1.6, DOOR[1] - 1.6, DOOR[1] + 1.6].map(r3) }],
+      // (pass 444) Brassdeep's end sails on to Bellbrawl, tier 5 as it is; Bellbrawl's sails on to Starspire
+      doors: [{ id: 'bd-door', x: DOOR[0], z: DOOR[1], yaw: r3(face(DOOR[0], DOOR[1], BELL.c)), to: 'bellbrawl', trigger: [DOOR[0] - 1.6, DOOR[0] + 1.6, DOOR[1] - 1.6, DOOR[1] + 1.6].map(r3) }],
       cutscenes: [
         // The opening: from your shoulder out over the rafts and the drowned spires to the great crane on the horizon.
         { id: 'bd-opening', at: 'start', then: { goal: [WALKS.landing.from[0], 2.2, WALKS.landing.from[1]] }, shots: [

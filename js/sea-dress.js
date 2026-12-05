@@ -16,6 +16,8 @@
 //            listing by `list` (radians), its sail burnt to rags, fire along the deck and smoke over it. `wreck` (pass 436,
 //            the Wreck Throne): an old wreck, still: no stern house, her mast broken off at `mast` with no yards, her sail
 //            rags, her hull `keel` m deep under her deck (not down to the sea: she lies on others), pitched by `pitch`.
+//            `junk` (pass 444, Bellbrawl): a junk: no stern house, no gun ports, no yards or stays; one mast, set `mastX` m
+//            off her middle line, carrying a battened lug sail (`sail` its cloth, `spar` its battens) and a pennant.
 //   bridges  [{ rooms, from, to, width, posts }]: rope bridges over `unseen` rooms and ramps (pass 423, ropeBridges below).
 //   stacks   [[x, z, r, top]]: columns of rock standing out of the sea, walked by nobody (pass 423).
 //   columns  { width, out, drop, rise, crowns } (pass 427): every rock outline (its land and its stacks) drawn as a
@@ -524,26 +526,54 @@ void main() {
     const wreck = !!S.wreck;
     // (pass 436) a wreck's sides are broken down near her deck: her gangplanks come aboard over them and the camera
     // behind a player crossing one sees the deck, not a wall (tools/camera-walk.cjs)
-    const side = wreck ? 0.35 : 1.1, rise = wreck ? 0.35 : sheer;
+    const side = wreck || S.junk ? 0.35 : 1.1, rise = wreck || S.junk ? 0.35 : sheer;   // (pass 444) a junk's too: her rings' gangplanks come aboard at her stern
     const hullC = wreck ? S.hull : burnt ? C.charred : S.hull, waleC = wreck ? S.wale : burnt ? C.charredWale : S.wale;
     const hull = mesh(g, hullGeo(L, B, side + free + 1.6, rise), lit(hullC, { side: THREE.DoubleSide })); hull.position.y = side;
     mesh(g, bandGeo(L * 1.004, B * 1.035, 0.55, rise), lit(waleC)).position.y = -0.05;
     mesh(g, bandGeo(L * 1.006, B * 1.04, 0.3, rise), lit(burnt ? C.charred : S.trim)).position.y = side + 0.05;   // the gunwale's cap
     const deck = mesh(g, deckGeo(L, B), lit(burnt && !wreck ? C.charredDeck : 0xffffff, burnt && !wreck ? {} : { map: planksTexture(C) })); deck.position.y = 0.01;
     const parts = [];
-    if (!wreck) {
+    const junk = !!S.junk, mx = S.mastX || 0;
+    if (!wreck && !junk) {
       parts.push({ geo: box(0, 1.0, L / 2 - 2.3, B * 0.84, 2.0, 3.6), tint: burnt ? C.charred : S.castle });   // the stern house
       parts.push({ geo: box(0, 2.08, L / 2 - 2.3, B * 0.9, 0.18, 4.0), tint: burnt ? C.charred : S.trim });
     }
-    for (let z = -L / 2 + 6; z <= L / 2 - 5; z += 2.8) for (const sx of [-1, 1])   // gun ports, their lids hinged open
+    if (!junk) for (let z = -L / 2 + 6; z <= L / 2 - 5; z += 2.8) for (const sx of [-1, 1])   // gun ports, their lids hinged open
       parts.push({ geo: box(sx * (halfBeam((L / 2 - z) / L, B) + 0.02), -0.9, z, 0.12, 0.6, 0.7), tint: C.port },
                  { geo: box(sx * (halfBeam((L / 2 - z) / L, B) + 0.18), -0.45, z, 0.06, 0.32, 0.74), tint: waleC });
-    if (!wreck) {
+    if (!wreck && !junk) {
       for (const z of [L / 2 - 3.4, L / 2 - 1.6]) for (const sx of [-1, 1]) parts.push({ geo: box(sx * B * 0.43, 1.15, z, 0.1, 0.55, 0.8), tint: burnt ? C.fireGlow : S.window });
       parts.push({ geo: box(0, 1.15, L / 2 + 0.02, B * 0.5, 0.55, 0.1), tint: burnt ? C.fireGlow : S.window });   // the stern windows
     }
-    mesh(g, merge(parts), painted());
+    if (parts.length) mesh(g, merge(parts), painted());
     const mastH = S.mast || 19, mz = -L * (S.mastAt ?? 0.06);   // `mastAt`: the mast's share of her length from the middle toward the bow
+    if (junk) {   // (pass 444) a junk: her mast and a battened lug sail, angled off her length so it reads from her deck and the sea
+      const W = 9, Hs = mastH * 0.62, rows = 7, top = mastH - 0.6, ang = 0.55;
+      const sail = new THREE.PlaneGeometry(W, Hs, 6, rows * 2), P = sail.attributes.position;
+      for (let i = 0; i < P.count; i++) {
+        const x = P.getX(i), y = P.getY(i), u = (x + W / 2) / W, v = (y + Hs / 2) / Hs;
+        P.setY(i, y - (1 - u) * v * Hs * 0.22);                                        // the peak high at the leech, low at the luff
+        P.setZ(i, -0.45 * Math.sin(Math.PI * ((v * rows) % 1)) * (0.4 + 0.6 * Math.sin(Math.PI * u)));   // each panel bellied between its battens
+      }
+      sail.computeVertexNormals();
+      const sg = new THREE.Group(); sg.position.set(mx, top - Hs / 2, mz); sg.rotation.y = Math.PI / 2 - ang; g.add(sg);
+      mesh(sg, sail, lit(S.sail, { side: THREE.DoubleSide })).position.x = W * 0.5 - 2.6;   // a third of it forward of the mast
+      const ribs = [{ geo: cyl(mx, mastH / 2, mz, 0.3, mastH, 10, 0.2), tint: S.spar }];
+      sg.updateMatrix();
+      for (let r = 0; r <= rows; r++) {
+        const v = r / rows, y0 = -Hs / 2 + v * Hs, a = new THREE.Vector3(-2.6, y0 - v * Hs * 0.22, 0.06), b = new THREE.Vector3(W - 2.6, y0, 0.06);
+        a.applyMatrix4(sg.matrix); b.applyMatrix4(sg.matrix);
+        ribs.push({ geo: rod([a.x, a.y, a.z], [b.x, b.y, b.z], 0.07, 4), tint: S.spar });
+      }
+      mesh(g, merge(ribs), painted());
+      const flag = new THREE.PlaneGeometry(2.6, 0.7, 6, 1), F = flag.attributes.position;
+      for (let i = 0; i < F.count; i++) { F.setZ(i, Math.sin(F.getX(i) * 1.6) * 0.18); F.setY(i, F.getY(i) * (1 - (F.getX(i) + 1.3) / 3.4)); }
+      flag.computeVertexNormals();
+      const fm = mesh(g, flag, lit(S.flag, { side: THREE.DoubleSide })); fm.position.set(mx + 1.3, mastH + 0.4, mz); fm.rotation.y = Math.PI / 2;
+      g.position.set(S.at[0], S.deck, S.at[1]); g.rotation.y = S.yaw + Math.PI;
+      G.add(g);
+      return g;
+    }
     const spars = wreck ? [   // (pass 436) a broken mast, its stump splintered, the bowsprit snapped short
       { geo: cyl(0, mastH / 2, mz, 0.34, mastH, 10, 0.26), tint: S.spar },
       { geo: rod([0.1, mastH - 0.2, mz], [0.5, mastH + 1.2, mz + 0.3], 0.12), tint: S.spar },

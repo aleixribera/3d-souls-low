@@ -32,6 +32,8 @@ const FILES = {
   'brassdeep-foes': { sources: ['bd_mudlark', 'bd_bellhead', 'bd_tender', 'bd_craneman', 'bd_ironlung'] },   // (pass 446) Brassdeep's own foes (tools/blender/brassdeep_kit.py)
   'stormhold-places': { sources: ['sh_places'] },   // (pass 441) Stormhold's stilt houses, drying racks and lighthouse, placed by harbour.pieces
   'stormhold-foes': { sources: ['sh_flenser', 'sh_whaler', 'sh_gull', 'sh_stormwife', 'sh_brother'] },   // (pass 441) Stormhold's own foes (tools/blender/stormhold_kit.py)
+  'bellbrawl-foes': { sources: ['bb_challenger', 'bb_kicker', 'bb_heavy', 'bb_cannonball'] },   // (pass 444) Bellbrawl's own foes (tools/blender/bellbrawl_kit.py)
+  'bellbrawl-places': { sources: ['bb_places'] },   // (pass 444) Bellbrawl's lantern poles, stalls, stoves, pavilion, drum and bell gantry, placed by harbour.pieces
   'mosshorn-foes': { sources: ['mh_crew', 'mh_barrelback', 'mh_capman', 'mh_yearling'] },   // (pass 396) Mosshorn's own foes (on tools/blender/hookrock_kit.py)
   'corvel-kinds': { sources: ['cv_thug', 'cv_hauler'] },   // (pass 413) Corvel's foes for freeflow: the Dock Thug (crowd) and the Anchor Hauler (the door Brute's replacement)
   'guststrait-foes': { sources: ['gs_clerk', 'gs_stilt', 'gs_kite', 'gs_vane'] },   // (pass 432) Gust Strait's own foes (tools/blender/gs_kit.py)

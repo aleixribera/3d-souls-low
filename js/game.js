@@ -105,7 +105,7 @@ const Game = {
       input.pressed.clear();
       this.hitstop = 0; this.shake = 0; this.complete = false; this.deathTimer = 0; this.restartArm = 0; this.nextTimer = 0;
       $('fade').classList.remove('show');   // fades back in after a level transition
-      this.setLock(null); crowd.reset(); if (typeof riot !== 'undefined') riot.reset(); if (typeof stormMark !== 'undefined') stormMark.reset(this); this.cleared = new Set(); this.hazardTimers = new Map();
+      this.setLock(null); crowd.reset(); if (typeof riot !== 'undefined') riot.reset(); if (typeof stormMark !== 'undefined') stormMark.reset(this); if (typeof ringRopes !== 'undefined') ringRopes.reset(this); this.cleared = new Set(); this.hazardTimers = new Map();
       const def = this.level;
       world = makeWorld(def, loadStage(def));
       const start = def.playerStart || def.start;
@@ -324,6 +324,7 @@ const Game = {
     if (typeof drill !== 'undefined' && drill.on(this)) drill.update(this, dt, p);   // (pass 431) a zone's ranks keep their caller's time (js/drill.js)
     if (typeof stormMark !== 'undefined' && stormMark.on(this)) stormMark.update(this, dt, p);   // (pass 441) a fight under the storm: its mark and its bolt (js/storm-mark.js)
     if (typeof airline !== 'undefined' && airline.on(this)) airline.update(this, dt);   // (pass 446) the air line: a pair's wounds stick only when both are struck (js/airline.js)
+    if (typeof ringRopes !== 'undefined' && ringRopes.on(this)) ringRopes.update(this, dt, p);   // (pass 444) a ring's ropes throw back what hits them hard (js/ring-ropes.js)
     if (typeof riot !== 'undefined' && riot.on(this)) riot.update(this, dt, p);   // (pass 387) a zone's riot: its sides fight each other first (js/riot.js)
     else {
       crowd.update(this, dt);

@@ -1038,6 +1038,11 @@ function validateData({ visual = true } = {}) {
     if ('flee' in d) need(d.flee && num(d.flee.reach) && d.flee.reach > 0 && num(d.flee.time) && d.flee.time > 0 && d.flee.time <= 5 && num(d.flee.rest) && d.flee.rest >= 0
       && num(d.flee.speed) && d.flee.speed > 0 && d.flee.speed <= 2.5 && !d.phases,
       `Enemy "${d.id}": flee needs reach (m), time (up to 5 s), rest (s) and speed (times its own, up to 2.5); not on a boss.`);
+    if ('stunToThrow' in d) need(d.stunToThrow === true && !isBossDef(d), `Enemy "${d.id}": stunToThrow is true (thrown by the ropes' rule only while stunned, js/ring-ropes.js), on a foe.`);   // (pass 444)
+    for (const a of d.attacks) if (a && 'ropeRun' in a) need(!isBossDef(d) && !!a.ropeRun && Object.keys(a.ropeRun).every(k => ['speed', 'fly', 'dizzy'].includes(k))
+      && num(a.ropeRun.speed) && a.ropeRun.speed > 0 && a.ropeRun.speed <= 20 && num(a.ropeRun.fly) && a.ropeRun.fly > 0 && a.ropeRun.fly <= 40 && num(a.ropeRun.dizzy) && a.ropeRun.dizzy >= 0 && a.ropeRun.dizzy <= 5
+      && a.hits.length === 1 && (a.signal === 'red'),
+      `Enemy "${d.id}" attack "${a.id}": ropeRun is { speed (m/s, to 20), fly (m/s, to 40), dizzy (s, to 5) }, on a foe's one-hit red attack (js/ring-ropes.js).`);   // (pass 444)
     for (const a of d.attacks) if (a && 'trample' in a) need(a.trample && num(a.trample.damage) && a.trample.damage >= 0 && num(a.trample.knock) && a.trample.knock >= 0
       && num(a.trample.poise) && a.trample.poise >= 0 && num(a.trample.reach) && a.trample.reach > 0 && a.trample.reach <= 3 && !!a.dash,
       `Enemy "${d.id}" attack "${a.id}": trample needs damage, knock and poise (0 or more) and reach (up to 3 m), on a dashing attack.`);
@@ -1341,6 +1346,15 @@ function validateData({ visual = true } = {}) {
         && !!B && ['player', 'foe', 'boss'].every(k => share(B[k])) && Object.keys(B).length === 3
         && !!P && num(P.radius) && P.radius > 0 && P.radius <= 12 && share(P.share) && Object.keys(P).length === 2,
         `${where}: storm is { first, again, count (2 s or more), pass (under count), guard (s, 0 or more), back ('red': a foe hands it back only with a red blow; left out, any), bolt: { player, foe, boss } (shares of a bar, 0-1), splash: { radius (m, up to 12), share (0-1) } }.`);
+    }
+    if ('ringRopes' in L) {   // (pass 444) a level's ring ropes (js/ring-ropes.js): what throws, what the ropes give back, what a flying body bowls
+      const R = L.ringRopes, pos = v => num(v) && v > 0, share = v => num(v) && v >= 0 && v <= 1, only = (o, ks) => !!o && typeof o === 'object' && Object.keys(o).every(k => ks.includes(k)) && ks.every(k => k in o);
+      need(only(R, ['fast', 'pad', 'throw', 'sling', 'bowl', 'roll']) && pos(R.fast) && num(R.pad) && R.pad >= 0 && R.pad <= 2
+        && only(R.throw, ['speed', 'reach', 'down']) && pos(R.throw.speed) && R.throw.speed <= 40 && pos(R.throw.reach) && R.throw.reach <= 30 && pos(R.throw.down) && R.throw.down <= 5
+        && only(R.sling, ['gain', 'max', 'reach']) && num(R.sling.gain) && R.sling.gain >= 1 && R.sling.gain <= 3 && pos(R.sling.max) && R.sling.max <= 40 && pos(R.sling.reach) && R.sling.reach <= 30
+        && only(R.bowl, ['foe', 'player', 'boss', 'down', 'slow']) && ['foe', 'player', 'boss', 'slow'].every(k => share(R.bowl[k])) && pos(R.bowl.down) && R.bowl.down <= 5
+        && only(R.roll, ['boost', 'window']) && num(R.roll.boost) && R.roll.boost >= 0 && R.roll.boost <= 20 && num(R.roll.window) && R.roll.window >= 0 && R.roll.window <= 3,
+        `${where}: ringRopes is { fast (m/s), pad (m, 0-2), throw: { speed (m/s, to 40), reach (m, to 30), down (s, to 5) }, sling: { gain (1-3), max (m/s, to 40), reach (m) }, bowl: { foe, player, boss (shares of a bar), down (s), slow (0-1) }, roll: { boost (m/s, to 20), window (s, to 3) } }.`);
     }
     if ('wind' in L) {   // (pass 432) a level's gusts (js/wind.js)
       const W = L.wind, pair = v => Array.isArray(v) && v.length === 2 && v.every(num) && v[0] > 0 && v[0] <= v[1] && v[1] <= 60;
@@ -2001,6 +2015,9 @@ function validateRooms(L, where, need, num, visual = true) {
           && Object.keys(Q).every(k => ['at', 'y', 'turn', 'width', 'reach', 'face', 'arc', 'arms', 'floorY'].includes(k))),
         `${tag}: lamps is a list of { at: [x, z], y, turn (rad/s, not 0, up to 6), width (rad, 0 to under pi), reach (m, up to 80), face (rad), arc (rad, a swing), arms (1-4) }.`);
     }
+    if ('ring' in g) need(!!L.ringRopes && ((typeof g.ring === 'string' && L.rooms.some(r => r.id === g.ring && Array.isArray(r.outline) && [].concat(r.edges || []).includes('rail')))
+      || (Array.isArray(g.ring) && g.ring.length >= 3 && g.ring.every(p => Array.isArray(p) && p.length === 2 && p.every(num)))),
+      `${tag}: ring is an outline room's id (its rail edges are the ropes) or an outline [[x, z], ...] of 3 or more points, in a level with ringRopes.`);   // (pass 444)
     if ('storm' in g) need(g.storm === true && !!L.storm, `${tag}: storm is true (its fight is under the storm), in a level with a storm.`);   // (pass 441)
     if ('riot' in g) {   // (pass 387) its sides fight each other first (js/riot.js; CONFIG.riot has each field's default)
       const R = g.riot, share = v => num(v) && v >= 0 && v <= 1, sides = new Set((g.enemies || []).map(m => m.side).filter(Boolean));
@@ -2231,8 +2248,9 @@ function validateHarbour(L, where, need, num, visual) {
     `${tag}: a deck's piles is true or false, its bollards a list of [x, z].`);
   for (const Sh of H.ships || []) need(['hull', 'wale', 'trim', 'castle', 'sail', 'flag', 'window', 'spar', 'rope'].every(k => hex(Sh[k])) && (!('stripe' in Sh) || hex(Sh.stripe))
     && (!('mast' in Sh) || (num(Sh.mast) && Sh.mast > 4)) && (!('mastAt' in Sh) || (num(Sh.mastAt) && Math.abs(Sh.mastAt) <= 0.4)) && (!('list' in Sh) || (num(Sh.list) && Math.abs(Sh.list) < 0.6)) && (!('burning' in Sh) || typeof Sh.burning === 'boolean')
-    && (!('wreck' in Sh) || (Sh.wreck === true && !Sh.burning)) && (!('keel' in Sh) || (Sh.wreck && num(Sh.keel) && Sh.keel > 0)) && (!('pitch' in Sh) || (Sh.wreck && num(Sh.pitch) && Math.abs(Sh.pitch) < 0.6)),
-    `${tag} ship "${Sh.id}": hull, wale, trim, castle, sail, flag, window, spar and rope colours (stripe optional), mast above 4 m, mastAt within 0.4 of the middle, list under 0.6, burning true or false; wreck true (never burning), and only a wreck has keel (m, above 0) and pitch (under 0.6).`);
+    && (!('wreck' in Sh) || (Sh.wreck === true && !Sh.burning)) && (!('keel' in Sh) || (Sh.wreck && num(Sh.keel) && Sh.keel > 0)) && (!('pitch' in Sh) || (Sh.wreck && num(Sh.pitch) && Math.abs(Sh.pitch) < 0.6))
+    && (!('junk' in Sh) || (Sh.junk === true && !Sh.wreck && !Sh.burning)) && (!('mastX' in Sh) || (Sh.junk && num(Sh.mastX) && Math.abs(Sh.mastX) < Sh.beam * 0.4)),
+    `${tag} ship "${Sh.id}": hull, wale, trim, castle, sail, flag, window, spar and rope colours (stripe optional), mast above 4 m, mastAt within 0.4 of the middle, list under 0.6, burning true or false; wreck true (never burning), and only a wreck has keel (m, above 0) and pitch (under 0.6); junk true (no wreck, not burning), and only a junk has mastX (m off her middle line, inside her beam).`);
   for (const k of ['boats', 'islands', 'clouds']) need(!(k in H) || (Array.isArray(H[k]) && H[k].every(a => Array.isArray(a) && a.every(num))), `${tag}: ${k} must be a list of number lists.`);
   need(!('fires' in H) || (Array.isArray(H.fires) && H.fires.every(f => Array.isArray(f) && f.length === 4 && f.every(num) && f[3] > 0)), `${tag}: fires must be a list of [x, z, y, size above 0].`);
 }
