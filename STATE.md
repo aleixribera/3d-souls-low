@@ -6,9 +6,10 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Pass 314 (Story): Corvel's foes all Blender, Odo's axe two-handed; judge 6/6 (`docs/story/foes/`). Next: faces.
 - Pass 294 (Bosses): Aldric reworked; awaiting Aleix.
 - Pass 317 (Bosses): Ostrey rework 2 met (6/10), v7.302.0.
+- Pass 320 (Bosses): Bell Warden 2 at 5/10, cut.
 - Pass 313 (Story): tutorial met: Gull Rock a yard, 13 steps on dummies (`js/course.js`). 315: straw dummies (Blender, v7.300.0).
 - Story track: S1-S3, S7 met; S4 under way (Gull Rock, then Corvel).
-- S4 done: island, wharf, Brann, the pirate, crew, curve, ambush, full play, darker, foes harder (234-266; git log).
+- S4 done: island, wharf, Brann, the pirate, crew, curve, ambush, full play, darker, foes harder.
 - Aleix's notes (`docs/story/aleix-play-2026-12-04.md`): 1-6 met (272, v7.291.0; story-curve `CLIMB=1`);
   9, 16, 19 met (274, v7.292.0); 7-8 met (273, v7.293.0: turns, Tab round the screen, edge marks; judges 3/3);
   17 met (279; level 0 rebuilt as a course since 313).
@@ -19,7 +20,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Pass 310c (Story): the big island is Corvel (old town retired); scenes glide in and out; bot run all ok;
   camera hidden 3, cut 5, stair 97. 304 dropped. Next: `docs/level1-rebuild-progress.md`.
 - S4 left: notes 11-13, 15; judges; popup.
-- S4b: Brann 2 (303): giant, Boarding Leap, judge 5/10. Bell Warden monk (290).
+- S4b: Brann 2 (303): giant, Boarding Leap, judge 5/10.
   Antlered Hunger redone (288). Big Bertil (289: helm, key thrust). King's Blade (291, BACKLOG). 9 to go.
 - Bosses judge won: Agathe, Ringer, Tree, Gemini, Ostrey, Hollis, Oswin, Castellans, Bertil.
 - Speed (301): P1 2/2. Open: Gull Rock first frame, card (`docs/speed.md`). Node tests (309): 138 -> ~66 s, budget 60.
