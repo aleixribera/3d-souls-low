@@ -13,7 +13,8 @@
 // Options: --jobs <n> node files at once (default: CPU threads, at most 8), --browser-jobs <n> browsers at once
 // (default: a quarter of the threads; the in-page suite runs as that many shards), --timeout <minutes> per test
 // (default 15 node / 60 browser), --bail (stop starting tests at the first failure), --verbose (one job at a time,
-// each test's output streamed), --retries <n> (extra attempts for a failing test; network-load always gets one,
+// each test's output streamed), --slice k/n (the k-th of n shares of the jobs, dealt slowest first: CI runs the node
+// group as n jobs on n machines), --retries <n> (extra attempts for a failing test; network-load always gets one,
 // being a timing measurement, and runs alone after the rest). Output: a dot per passing file, the log tail of each
 // failure, then a summary. Logs: .scratch/test-logs/<name>.log, the full table in .scratch/test-logs/summary.txt.
 // Browser tests need `npm install` at the root (Playwright) and Microsoft Edge; set ARENA_SOFTWARE_GL=1 for
@@ -31,16 +32,17 @@ const exists = name => fs.existsSync(path.join(testsDir, name + '.cjs'));
 
 // Pure Node tests (no Playwright). security-*/server-* files are picked up as other work adds them.
 // The slowest files first (a machine with no times.json yet, as CI, still starts them first; see the sort below).
-const NODE = ['bot-behavior', 'textures', 'boss-pace', 'bot', 'gull-rock-shape', 'weekly', 'crates', 'calling',
-  'revive', 'bot-temperament', 'net-timing', 'multiplayer', 'lobby-host', 'lobby-leader', 'lobby-continuity',
-  'arena-wipe', 'fair-to-player', 'run-shows', 'counters', 'hit-reactions', 'foe-armour', 'foe-mechanics', 'startup', 'fair-attacks', 'pose-via', 'body-check',
-  'boss-pages', 'rush-flow', 'boss-attention', 'vesper', 'abilities', 'blade-commons', 'guard-commons',
-  'mirror-shard', 'rare-perks', 'rare-triggers', 'strike-shapes', 'strike-flashy', 'guard-self', 'guard-boss',
-  'summons-one', 'summons-two', 'summons-three', 'legendaries-one', 'legendaries-two', 'ultimates-one',
-  'ultimates-two', 'ultimates-three', 'story-four', 'fight-tally', 'autoquality', 'experience', 'deployment',
-  'network-load', 'story-checkpoints', 'story-placements', 'release', 'original-names', 'arena-kit',
-  'arena-kit-rooms', 'arena-kit-shapes', 'corvel-crew', 'corvel-foe-figures', 'straw-dummy-mesh', 'story-foe-might', 'attack-turns', 'combat-feel',
-  'mash-answer', 'way-finding', 'rock-edge', 'pre-push', 'judge-round', 'counter-target'];
+const NODE = ['bot-behavior', 'textures', 'bot', 'boss-pace', 'weekly', 'crates', 'calling', 'revive', 'rush-flow',
+  'arena-wipe', 'network-load', 'lobby-continuity', 'bot-temperament', 'abilities', 'gull-rock-shape',
+  'fair-attacks', 'attack-turns', 'boss-attention', 'summons-two', 'release', 'summons-three', 'net-timing',
+  'multiplayer', 'lobby-host', 'lobby-leader', 'fair-to-player', 'run-shows', 'counters', 'hit-reactions',
+  'foe-armour', 'foe-mechanics', 'startup', 'pose-via', 'body-check', 'boss-pages', 'vesper', 'blade-commons',
+  'guard-commons', 'mirror-shard', 'rare-perks', 'rare-triggers', 'strike-shapes', 'strike-flashy', 'guard-self',
+  'guard-boss', 'summons-one', 'legendaries-one', 'legendaries-two', 'ultimates-one', 'ultimates-two',
+  'ultimates-three', 'story-four', 'fight-tally', 'autoquality', 'experience', 'deployment', 'story-checkpoints',
+  'story-placements', 'original-names', 'arena-kit', 'arena-kit-rooms', 'arena-kit-shapes', 'corvel-crew',
+  'corvel-foe-figures', 'straw-dummy-mesh', 'story-foe-might', 'combat-feel', 'mash-answer', 'way-finding',
+  'rock-edge', 'pre-push', 'judge-round', 'counter-target'];
 // The browser group: the in-page suite and the smoke files, the browser tests CI runs (.github/workflows). Every other
 // Playwright file (*-browser.cjs, onboarding) is the extra group: run by name or --group extra, on a machine with a GPU.
 // CI never ran them, and on origin/main at v7.222.0 boss-battle, onboarding, multiplayer, rush-alone and summons-party
@@ -83,7 +85,7 @@ function kindOf(name, g) { return g.browser.includes(name) || g.extra.includes(n
 
 function parse(argv) {
   const threads = os.availableParallelism ? os.availableParallelism() : os.cpus().length;
-  const opts = { group: null, names: [], passthrough: [], bail: false, verbose: false, list: false, timeout: null, retries: 0,
+  const opts = { group: null, names: [], passthrough: [], bail: false, verbose: false, list: false, timeout: null, retries: 0, slice: null,
     jobs: Math.max(1, Math.min(8, threads)), browserJobs: Math.max(1, Math.floor(Number(process.env.ARENA_BROWSER_JOBS) || threads / 4)) };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -96,6 +98,7 @@ function parse(argv) {
     else if (a === '--retries') opts.retries = Number(argv[++i]);
     else if (a === '--jobs' || a === '-j') opts.jobs = Math.max(1, Number(argv[++i]) || 1);
     else if (a === '--browser-jobs') opts.browserJobs = Math.max(1, Number(argv[++i]) || 1);
+    else if (a === '--slice') { const m = /^(\d+)\/(\d+)$/.exec(argv[++i] || ''); if (!m || +m[1] < 1 || +m[1] > +m[2]) throw new Error('--slice must be k/n with 1 <= k <= n'); opts.slice = [+m[1] - 1, +m[2]]; }
     else if (a === '--bail') opts.bail = true;
     else if (a === '--verbose' || a === '-v') opts.verbose = true;
     else if (a === '--list') opts.list = true;
@@ -176,6 +179,13 @@ function run(job, timeoutMs, verbose, logDir) {
   const timesFile = path.join(logDir, 'times.json');
   let times = {};
   try { times = JSON.parse(fs.readFileSync(timesFile, 'utf8')); } catch { times = {}; }
+  // A slice: the jobs in NODE's slowest-first order (never this machine's times, so every machine deals the same hands)
+  // dealt out to n hands there and back (1..n, n..1), so each of CI's n node jobs gets its share of the slow files (one
+  // 4-core runner took 1m31s for the group, against its 60 s budget; pass 368).
+  if (opts.slice) {
+    const [k, n] = opts.slice, hand = i => (i % (2 * n) < n ? i % n : 2 * n - 1 - i % (2 * n));
+    const mine = jobs.filter((j, i) => hand(i) === k); jobs.length = 0; jobs.push(...mine);
+  }
   jobs.sort((a, b) => (times[b.label] ?? 1e9) - (times[a.label] ?? 1e9));
   // Browser jobs first (they are the long ones), node files beside them; timing measurements alone at the end.
   const queue = [...jobs.filter(j => j.kind === 'browser'), ...jobs.filter(j => j.kind === 'node' && !ALONE.has(j.name))];
@@ -241,7 +251,7 @@ function run(job, timeoutMs, verbose, logDir) {
   console.log(`${results.length - failed.length}/${results.length} passed${retried ? ` (* ${retried} after a retry)` : ''}${skipped ? `, ${skipped} skipped (--bail)` : ''} in ${fmt(elapsed)}. Slowest: ${slowest}. Table: .scratch/test-logs/summary.txt`);
   for (const r of failed) console.log(`  failed: ${r.name} (.scratch/test-logs/${r.name}.log)`);
   // The budget applies to a whole group, the run that has one (not to a hand-picked subset).
-  const budget = Number(process.env.ARENA_TEST_BUDGET) || (!opts.names.length && BUDGET[opts.group || 'node']);
+  const budget = Number(process.env.ARENA_TEST_BUDGET) || (!opts.names.length && BUDGET[opts.group || 'node']);   // a slice: its group's
   if (budget && elapsed > budget * 1000) {
     console.log(`\n!!! TEST TIME BUDGET EXCEEDED: ${fmt(elapsed)} against ${budget} s for the ${opts.group || 'node'} group. Find the slow file in`);
     console.log('!!! .scratch/test-logs/summary.txt and make it faster or move it to an opt-in tier (AGENTS.md, Test time budget).\n');

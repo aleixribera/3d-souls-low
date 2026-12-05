@@ -20,7 +20,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawn, execFileSync } = require('node:child_process');
 
-const BEAT_EVERY = 10e3, BEAT_STALE = 60e3, POLL = 5e3;
+const BEAT_EVERY = 10e3, BEAT_STALE = 60e3, POLL = 1e3;
 const root = (() => {   // the main checkout, shared by every worktree
   const common = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: __dirname, encoding: 'utf8' }).trim();
   return path.dirname(common);
@@ -90,17 +90,47 @@ function tryTakeSlot(LOCK, pass, pid, until, asked, what) {
   return { took: true };
 }
 
+// Waiters queue first come, first served: each holds a ticket in QUEUE (named by when it asked) and may take a slot only
+// while fewer waiters asked before it than slots are free. Why: a pass running commands back to back took the slot again
+// within a millisecond of letting it go, while the others polled every 5 s; pass 368 waited a minute behind one pass's
+// eight short holds, and 419 min went to waiting in one day.
+const QUEUE = `${LOCK}.queue`, TICKET_STALE = 15e3;
+const tickets = () => {
+  let names = [];
+  try { names = fs.readdirSync(QUEUE).sort(); } catch { return []; }
+  return names.filter(n => {
+    const f = path.join(QUEUE, n), pid = Number(n.split('-')[2]);
+    let age = Infinity; try { age = Date.now() - fs.statSync(f).mtimeMs; } catch { return false; }
+    if (alive(pid) || age < TICKET_STALE) return true;
+    try { fs.rmSync(f, { force: true }); } catch {}   // its waiter died
+    return false;
+  });
+};
+const freeSlots = () => slotDirs.map(describeSlot).filter(d => d.free || d.stale).length;
+
 async function waitTake(pass, pid, until, timeoutMin, what = '') {
   const asked = Date.now(), end = asked + timeoutMin * 60e3;
+  // No one waiting: try at once, with no ticket.
+  if (!tickets().length) { const r = tryTake(pass, pid, until, asked, what); if (r.took) return r.dir; }
+  const ticket = path.join(QUEUE, `${String(asked).padStart(15, '0')}-${String(pass).replace(/[^\w.]/g, '_')}-${process.pid}`);
+  try { fs.mkdirSync(QUEUE, { recursive: true }); fs.writeFileSync(ticket, ''); } catch {}
+  const drop = () => { try { fs.rmSync(ticket, { force: true }); } catch {} };
+  process.on('exit', drop);
   let said = '';
-  for (;;) {
-    const r = tryTake(pass, pid, until, asked, what);
-    if (r.took) return r.dir;
-    if (r.text !== said) { console.log(`browser-lock: waiting, ${r.text}`); said = r.text; }
-    if (Date.now() > end) { const e = new Error(`browser-lock: gave up after ${timeoutMin} min; ${r.text}`); e.code = 3; throw e; }
-    await new Promise(res => setTimeout(res, POLL));
-  }
+  try {
+    for (;;) {
+      beat0(ticket);
+      const ahead = tickets().indexOf(path.basename(ticket));
+      const r = ahead < 0 || ahead < freeSlots() ? tryTake(pass, pid, until, asked, what) : describe();
+      if (r.took) return r.dir;
+      const text = `${r.text}${ahead > 0 ? `; ${ahead} waiting ahead` : ''}`;
+      if (text !== said) { console.log(`browser-lock: waiting, ${text}`); said = text; }
+      if (Date.now() > end) { const e = new Error(`browser-lock: gave up after ${timeoutMin} min; ${r.text}`); e.code = 3; throw e; }
+      await new Promise(res => setTimeout(res, POLL));
+    }
+  } finally { drop(); process.removeListener('exit', drop); }
 }
+const beat0 = f => { try { const t = new Date(); fs.utimesSync(f, t, t); } catch { try { fs.writeFileSync(f, ''); } catch {} } };
 
 // This pass's slot: { o, dir }, or null.
 function mine(pass) {

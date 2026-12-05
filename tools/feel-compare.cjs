@@ -8,7 +8,8 @@
 // Usage: node tools/feel-compare.cjs <tree> <out-prefix> [foe = hollow]
 //   one headless Edge, closed at the end; take the browser lock (node tools/browser-lock.cjs run <pass> -- ...).
 // Old builds: `git worktree add --detach <dir> v7.108.0` (the last with stamina) and pass <dir> as the tree.
-// NOLOCK=1 plays without the lock-on (Q is never pressed). HUMAN=1: presses at a person's pace (see HUMAN).
+// NOFILM=1: the numbers only, no video (no recording, no encode; pass 368): for tuning, both builds the same way, as the
+// recording slows the page and moves its frame times; film once at the end. NOLOCK=1 plays without the lock-on (Q is never pressed). HUMAN=1: presses at a person's pace (see HUMAN).
 require('../tests/low-priority.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -90,7 +91,8 @@ if (require.main === module && process.argv[2] === '--summarise') {   // re-read
   const browser = await chromium.launch({ ...(process.platform === 'win32' ? { channel: 'msedge' } : {}), headless: true });
   const dir = out + '.video';
   try {
-    const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, recordVideo: { dir, size: { width: 1280, height: 720 } } });
+    const film = !process.env.NOFILM;
+    const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, ...(film ? { recordVideo: { dir, size: { width: 1280, height: 720 } } } : {}) });
     const page = await context.newPage(), errors = [], t0 = Date.now();
     page.on('pageerror', e => errors.push(e.message.slice(0, 200)));
     if (process.env.MOVE || process.env.RUN) await page.addInitScript(() => { window.__move = true; });
@@ -147,15 +149,17 @@ if (require.main === module && process.argv[2] === '--summarise') {   // re-read
     const F = await page.evaluate(() => { Game.render = Game.render; return window.__feel; });
     F.foe = foe; F.tree = tree; F.errors = errors;
     F.columns = ['t', 'state', 'attack', 'hitstop', 'x', 'z', 'yaw', 'hipX', 'hipY', 'hipZ', 'bladeX', 'bladeY', 'bladeZ', 'camX', 'camY', 'camZ', 'camYaw', 'camPitch', 'foeDist', 'stamina', 'locked', 'foeX', 'foeZ'];
-    F.summary = summarise(F);
+    F.summary = summarise(F); F.film = film;
     fs.writeFileSync(out + '.json', JSON.stringify(F));
     const video = page.video(); await context.close();
-    const raw = await video.path();
-    for (const codec of ['libx264', 'libopenh264', 'mpeg4']) {   // the Fedora laptop's ffmpeg has no libx264
-      try { execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', filmFrom.toFixed(2), '-i', raw, '-t', String(END / 1000), '-an', '-c:v', codec,
-        '-pix_fmt', 'yuv420p', ...(codec === 'libx264' ? ['-crf', '23'] : ['-b:v', '4M']), out + '.mp4']); break; } catch (e) { if (codec === 'mpeg4') throw e; }
+    if (film) {
+      const raw = await video.path();
+      for (const codec of ['libx264', 'libopenh264', 'mpeg4']) {   // the Fedora laptop's ffmpeg has no libx264
+        try { execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', filmFrom.toFixed(2), '-i', raw, '-t', String(END / 1000), '-an', '-c:v', codec,
+          '-pix_fmt', 'yuv420p', ...(codec === 'libx264' ? ['-crf', '23'] : ['-b:v', '4M']), out + '.mp4']); break; } catch (e) { if (codec === 'mpeg4') throw e; }
+      }
+      fs.rmSync(dir, { recursive: true, force: true });
     }
-    fs.rmSync(dir, { recursive: true, force: true });
     console.log(JSON.stringify(F.summary, null, 1));
     if (errors.length) console.log('page errors:', errors.slice(0, 5));
   } finally { await browser.close(); server.close(); }

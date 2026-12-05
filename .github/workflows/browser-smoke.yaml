@@ -33,7 +33,7 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npm --prefix server ci --no-audit --no-fund
-          npx playwright install --with-deps --force msedge
+          [ -x /opt/microsoft/msedge/msedge ] || npx playwright install --with-deps --force msedge   # the runner image ships Edge (pass 368)
       - name: Check startup, Story saves, and Rush sessions
         env:
           ARENA_SOFTWARE_GL: '1'

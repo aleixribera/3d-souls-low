@@ -6222,8 +6222,9 @@
 
   // shard [k, n]: only the k-th (0-based) of n runs of consecutive matching tests, so CI can split the suite across
   // jobs. Consecutive, because neighbours share their levels, models and textures, which each job builds once. With
-  // `weights` (test name -> seconds, tests/shard-weights.json) the runs are equal in time, else equal in count; a test
-  // goes to the shard its midpoint falls in, and one with no weight counts as the median.
+  // `weights` (test name -> seconds, tests/shard-weights.json) the runs are cut so the longest is as short as it can be
+  // (a test with no weight counts as the median), else equal in count. Why not "the shard a test's midpoint falls in":
+  // with 2-3 min tests beside 1 s ones that left one shard 377 s and another 235 s; the min-max cut is 331 s (pass 368).
   const syncPx = new Uint8Array(4);   // run() reads one pixel after each test
   async function run(filter = '', { shard = null, weights = null } = {}) {
     const out = [], t0 = performance.now();
@@ -6237,8 +6238,11 @@
       const known = picked.map(own).filter(w => w !== null).sort((a, b) => a - b);
       const median = known.length ? known[known.length >> 1] : 1;
       const w = picked.map(t => Math.max(0.05, own(t) ?? median)), total = w.reduce((a, b) => a + b, 0);
-      let before = 0;
-      shardOf = w.map(x => { const k = Math.min(shard[1] - 1, Math.floor(shard[1] * (before + x / 2) / total)); before += x; return k; });
+      // The smallest cap that fits the tests, in order, into n runs (binary search), then fill each run up to it.
+      const fill = cap => { let k = 0, s = 0; return w.map(x => { if (s > 0 && s + x > cap) { k++; s = 0; } s += x; return k; }); };
+      let lo = Math.max(...w), hi = total;
+      for (let i = 0; i < 50; i++) { const mid = (lo + hi) / 2; if (fill(mid).at(-1) < shard[1]) hi = mid; else lo = mid; }
+      shardOf = fill(hi);
     }
     let matched = -1;
     const wasMode = Game.mode;

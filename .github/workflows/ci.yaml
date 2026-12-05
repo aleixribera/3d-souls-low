@@ -27,9 +27,14 @@ jobs:
     uses: ./.github/workflows/browser-smoke.yaml
 
   node:
-    name: Node tests
+    # Two halves on two runners: one 4-core runner took 1m31s for the group, over its 60 s budget (pass 368).
+    name: Node tests ${{ matrix.slice }}/2
     runs-on: ubuntu-latest
-    timeout-minutes: 8   # about 1 min of tests, files run in parallel (tests/run-all.cjs); AGENTS.md, Test time budget
+    timeout-minutes: 6   # under 1 min of tests, files run in parallel (tests/run-all.cjs); AGENTS.md, Test time budget
+    strategy:
+      fail-fast: false
+      matrix:
+        slice: [1, 2]
     steps:
       - name: Check out
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -50,12 +55,12 @@ jobs:
           npm ci --no-audit --no-fund
           npm --prefix server ci --no-audit --no-fund
       - name: Run the node group
-        run: node tests/run-all.cjs --group node
+        run: node tests/run-all.cjs --group node --slice ${{ matrix.slice }}/2
       - name: Upload test logs
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: node-test-logs
+          name: node-test-logs-${{ matrix.slice }}
           path: .scratch/test-logs/
           include-hidden-files: true
           retention-days: 7
@@ -92,8 +97,9 @@ jobs:
           npm ci --no-audit --no-fund
           npm --prefix server ci --no-audit --no-fund
       - name: Install Microsoft Edge and its system libraries
-        # --force: the runner image may already ship Edge, which Playwright otherwise refuses to reinstall.
-        run: npx playwright install --with-deps --force msedge
+        # The runner image ships Edge with its libraries: reinstalling it took 22-35 s of every shard (pass 368).
+        # --force: Playwright otherwise refuses to install over an Edge it finds.
+        run: '[ -x /opt/microsoft/msedge/msedge ] || npx playwright install --with-deps --force msedge'
       - name: Run the solo in-page suite
         timeout-minutes: 12   # ~1.5x a shard's time: a slower suite fails here instead of creeping up
         env:
