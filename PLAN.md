@@ -14,9 +14,8 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
   minutes per item met over the last 10 items (coach 275: 57 min, $14.6).
 - **Nothing waits on Aleix but one gate:** "if I find something I will tell you". Taste picks are the judges' (below), each with a `Call:` line in the commit; what he finds when he plays
   comes in as bugs, first in line.
-- **The one gate: a perfect level 1** (Aleix, 2026-12-04: "unless we get a perfect level 1, we don't build anything
-  else for the story mode, all other levels will add friction for changes, and all of them will get built eventually
-  with the full finished system"): S4b and S5 wait until he calls the Captain's island done.
+- **The gate is open** (Aleix, 2026-12-05: "WE ARE READY TO START WORKING ON THE OTHER LEVELS"): S5 starts now.
+  His 2026-12-05 notes still go first; the shared ones (camera, foes, no shield) land in the kit every island uses.
 - **The look: Bright and Bold** (Aleix: "I am decided"): look C carried out to sea for the whole game and its
   presentation (`docs/style/board-1-boardc.jpg`; settings `tools/style-boards/directions.cjs` `boardc`).
 - **A more organic world** ("a bit more organic world", yet "some squared things are fine, like a normal town"):
@@ -84,14 +83,14 @@ Then a fresh reader plays the island as a new player and names what is left, fix
 encounters, and the island itself ... Don't let it stop working."): after S4's popup, free slots polish the island,
 its encounters, transitions, then menus (speed on P1), worst first by a fresh reader, each fix with its check.
 
-**S4b. The other 13 bosses' new models** (9 to go; while the gate waits), from the sheet, in Blender, through every
+**S4b. The other 13 bosses' new models** (9 to go; each before its island), from the sheet, in Blender, through every
 attack, the weapon check, big; its attacks show its island, each old
 attack re-skinned (look, name, effects; timings and hitboxes kept) where it can be ("try to just re-skin old attacks
 if possible"); bot numbers refit; Rush takes each.
 
-**S5. The other 13 islands** (after Aleix's opinion on S4). S4's last pass writes `docs/story/island-recipe.md`: the
+**S5. The other 13 islands** (now). Its first pass writes `docs/story/island-recipe.md`: the
 steps, tools, judge prompts and fails that built Corvel, so no island relearns them: how to build, never what
-("bigger, smaller, different shapes ... not just a reskin"). Then two islands at once, in `STORY.md`'s order, each
+("bigger, smaller, different shapes ... not just a reskin"). Then two islands at once, tier 2 first (Mosshorn, Hook Rock, Hushfall), each
 built around its boss's look, its foes each with a combat of their own, through S4's check (no popup). Boss tries for a new player rise from 2-4 early to 3-6 late.
 
 **S6. Story's abilities:** 2 or 3, permanent, each won from a boss. Check: `story-curve` with and without.
