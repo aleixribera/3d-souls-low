@@ -13,7 +13,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 431 (S5 Frostgate): playable (the drill); fresh-play clean; reader: not a reskin, idea changes play. Open: line wraps on the call, places, music.
 - 432 (S5 Gust Strait): playable (wind); walks clean; reader: not a reskin, wind unread in fights.
 - 422+430 (Freeflow tutorial, Corvel proof): part. Judge played (`tools/judge-play.cjs`): TUTORIAL, VERBS, FUN pass; CLEAR fail (crowd camera).
-- 412+421+429 (Freeflow camera): met in the open (crowd wide, duel/boss close, note 13). 429 part: pinned to a wall, unseen blows 12/55 -> 3/63; beach wall walk open.
+- 412+421+429 (Freeflow camera): open fights met; 429: wall-pinned unseen blows 12/55 -> 3/63; beach wall open.
 - 417 (Tools, no fixed limits): met (`docs/story/climb-417.txt`).
 - 410 (Freeflow inputs, 1 of 1): met. Keys, mouse, pad on named actions (`js/data/actions.js`); `tests/input-schemes-browser.cjs`.
 - 415+423+427 (S5 Hushfall): to the Warden; places cut (427): basalt tops, column cliffs, red huts; reader FAIL, no sea drop (BACKLOG).
