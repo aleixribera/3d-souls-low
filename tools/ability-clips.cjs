@@ -46,7 +46,7 @@ const SETS = {
   mirror: { ids: ['mirror-shard'], file: 'mirror-shard', stillAt: 28, beats: [
     ['Mirror Shard', `(p, e) => { e.x = e.px = p.x + Math.sin(p.yaw + 0.35) * 7; e.z = e.pz = p.z + Math.cos(p.yaw + 0.35) * 7; e.yaw = Math.atan2(p.x - e.x, p.z - e.z);
       p.yaw = p.pyaw = Math.atan2(e.x - p.x, e.z - p.z); Game.render(1, CONFIG.step);
-      __later(8, () => { const b = projectiles.fire(e, ENEMY_BY_ID.bowman.attacks.find(a => a.projectile), p);
+      __later(8, () => { const b = projectiles.fire(e, ENEMY_BY_ID.roofRat.attacks.find(a => a.projectile), p);
         __later(Math.max(1, Math.round(Math.hypot(b.x - p.x, b.z - p.z) / Math.hypot(b.vx, b.vz) / CONFIG.step) - 4), () => { p.deflect = CONFIG.parry.arm; p.setState(PS.BLOCK); }); }); }`, 70, 'mirror-shard'],
   ] },
   // The kept rares (pass 119, batch 4), each through its real path where a clip can reach it: docs/scorecard/now/rare-perks.mp4,
@@ -131,7 +131,7 @@ const SETS = {
   // (a bowman's) fly at a dome from 7 m, and his real swings fall on the husk and are sealed.
   boss: { ids: [], file: 'guard-boss', phone: 2, crf: 30, beats: [
     ['Mirror Ward', `(p, e) => { p.grantAbilities(['mirror-ward']); __face(); __key2(); __later(26, () => p.takeHit({ attackId: 'x', damage: 20, knock: 4, poise: 20, hitstop: 0 }, e, { enemy: e, shot: false, area: false })); }`, 64, 'guard-boss-mirror-ward', 30],
-    ['Moon Dome', `(p, e) => { p.grantAbilities(['moon-dome']); __far(7); __key2(); const bow = ENEMY_BY_ID.bowman.attacks.find(a => a.projectile);
+    ['Moon Dome', `(p, e) => { p.grantAbilities(['moon-dome']); __far(7); __key2(); const bow = ENEMY_BY_ID.roofRat.attacks.find(a => a.projectile);
       for (const n of [22, 40]) __later(n, () => projectiles.fire(e, bow, p)); }`, 76, 'guard-boss-moon-dome', 34],
     ['Waiting Blade', `(p, e) => { p.grantAbilities(['waiting-blade']); __face(); __key2(); __later(34, () => p.takeHit({ attackId: 'x', damage: 20, knock: 4, poise: 20, hitstop: 0 }, e, { enemy: e, shot: false, area: false })); }`, 64, 'guard-boss-waiting-blade', 36],
     ['Hourglass', `(p, e) => { p.grantAbilities(['hourglass']); __face(); const fx = Math.sin(p.yaw + 1.57), fz = Math.cos(p.yaw + 1.57);

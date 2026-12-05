@@ -34,20 +34,11 @@
   });
 
   test('Audit: no hit-pause or death clock carries over into a respawned body', () => {
-    Game.startFight('knight'); Game.loading = 0; sim.begin();
+    Game.startFight('harpooner'); Game.loading = 0; sim.begin();
     Game.hitstop = 0.15; Game.player.die(); sim.step(1);
     sim.until(() => Game.player.alive() && Game.deathTimer === 0, CONFIG.death.respawnDelay + 1);
     expect.ok(Game.player.alive(), 'respawned');
     expect.ok(Game.hitstop === 0 && Game.deathTimer === 0, `fresh clocks (hitstop ${Game.hitstop}, death ${Game.deathTimer})`);
-  });
-
-  test('Audit: enemy attack markers sound: the Toll Wisp rings once as each shot winds up', () => {
-    Game.startFight('wisp'); Game.loading = 0; sim.begin();
-    const e = Game.duel, a = e.def.attacks.find(x => x.id === 'wispBolt');
-    log.length = 0; e.beginAttack(a);
-    sim.until(() => e.state === ES.RECOVER, 5);
-    const rings = log.filter(x => x.type === 'attackMarker' && x.d.actor === e && x.d.marker.sound === 'wispToll').length;
-    expect.ok(rings === 1, `one toll per shot (${rings})`);
   });
 
   test('Audit: the Bell Warden\'s Last Toll rings before each of its three blows', () => {
@@ -61,7 +52,7 @@
   });
 
   test('Audit: a player who dies mid-Finishing Blow never leaves the foe held in stopped time', () => {
-    Game.startFight('knight'); Game.loading = 0; sim.begin();
+    Game.startFight('harpooner'); Game.loading = 0; sim.begin();
     const p = Game.player, e = Game.duel; e.cracks = CONFIG.finisher.cracks; e.hitbox = null; e.setState(ES.PARRIED);
     inFront(e, p); p.openCounter(1, 'deflect', e); sim.step(1);
     sim.press('light'); sim.until(() => p.state === PS.EXECUTE, 1);
@@ -81,7 +72,7 @@
   });
 
   test('Audit: lock-on looks through the simulated camera, so shake and camera feel never change who can be targeted', () => {
-    Game.startFight('knight'); Game.loading = 0; sim.begin(); sim.step(2);
+    Game.startFight('harpooner'); Game.loading = 0; sim.begin(); sim.step(2);
     const e = Game.duel, before = Game.inView(e);
     const cam = A.camera, saved = cam.position.clone();
     try {
@@ -92,7 +83,7 @@
   });
 
   test('Audit: one failing render hook never stops the frame', () => {
-    Game.startFight('knight'); Game.loading = 0; sim.begin();
+    Game.startFight('harpooner'); Game.loading = 0; sim.begin();
     const bad = function auditThrows() { throw new Error('boom'); };
     Game.renderHooks.push(bad);
     try {

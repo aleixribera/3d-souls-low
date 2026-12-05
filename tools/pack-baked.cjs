@@ -12,19 +12,11 @@ const FILES = {
   'snow-church': { sources: ['antlered_beast', 'church', 'snow_land'], places: 'snow_land.places.json' },
   'wanderer': { sources: ['wanderer'] },
   'hollow': { sources: ['hollow'] },
-  'lancer': { sources: ['lancer'] },
   'knight': { sources: ['knight'] },
   'rogue': { sources: ['rogue'] },
-  'duelist': { sources: ['duelist'] },
-  'warden': { sources: ['warden'] },
-  'bowman': { sources: ['bowman'] },
-  'wisp': { sources: ['wisp'] },
   'executioner': { sources: ['executioner'] },
-  'shover': { sources: ['shover'] },
   'corvel-crew': { sources: ['torchboy', 'pillager_brute', 'roof_rat'] },   // the Pillager Captain's crew (PLAN S4)
   'corvel-foes': { sources: ['harpooner', 'mate_axe', 'odo', 'odo_body', 'door_brute'] },   // (pass 314) Corvel's Harpooner and First Mate Odo's boarding axe; (pass 321) Odo's head and the Brute's own figure; (pass 337) Odo's coat and legs
-  'gargoyle': { sources: ['gargoyle'] },
-  'sentinel': { sources: ['sentinel'] },
   'captain': { sources: ['brann'] },   // Captain Brann (pass 242, PLAN S4: the world card's figure)
   'hunger': { sources: ['hunger'] },   // the Antlered Hunger of Mosshorn (pass 257, PLAN S4b: the world card's moss stag)
   'hookrock-foes': { sources: ['hr_bolter', 'hr_turnkey', 'hr_chaingang', 'hr_hound', 'hr_trusty'] },   // (pass 380) Hook Rock's own foes (tools/blender/hookrock_kit.py)

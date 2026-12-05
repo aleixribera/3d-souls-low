@@ -73,7 +73,7 @@ hit('ash', e);
 assert.equal(e.state, 'phase', 'fixture crosses a refilling phase');
 assert.equal(complete()[0].damage, 10, 'phase changes count only damage removed from the depleted bar');
 
-begin('arena', 'warden');
+begin('arena', 'pillagerBrute');
 e = sim.inspect().Game.enemies.find(e => e.def.guard);
 assert.ok(e, 'shield fixture exists');
 const before = e.hp;

@@ -46,7 +46,7 @@ assert.ok(!e.armoured(), 'not yet armoured');
 e.takeHit(strike('light'), from);
 assert.equal(e.state, ES.HURT, `an early light flinches it out of its wind-up (${e.state})`);
 // The clang on a shield: steel, not flesh.
-const w = new Enemy(ENEMY_BY_ID.warden, { x: 0, y: 0, z: 0, yaw: 0, behavior: 'gated' });
+const w = new Enemy(ENEMY_BY_ID.pillagerBrute, { x: 0, y: 0, z: 0, yaw: 0, behavior: 'gated' });
 w.notice = 0; w.setState(ES.IDLE);
 assert.ok(w.guarding(), 'a shield up');
 const r = w.takeHit(strike('light'), { x: 0, y: 0, z: 2, id: 'a' });

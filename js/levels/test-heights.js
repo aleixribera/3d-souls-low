@@ -45,6 +45,6 @@ const TEST_HEIGHTS = {
   dispersed: [
     { behavior: 'patrol', enemy: 'hollow', z: -4.5, path: [33, 43] },     // on the open walkway over the trench
     { behavior: 'patrol', enemy: 'hollow', z: -10, path: [48, 56] },      // on the terrace
-    { behavior: 'slumber', enemy: 'knight', x: 77, z: 0, yaw: -Math.PI / 2 },
+    { behavior: 'slumber', enemy: 'harpooner', x: 77, z: 0, yaw: -Math.PI / 2 },
   ],
 };

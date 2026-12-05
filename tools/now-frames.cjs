@@ -97,9 +97,9 @@ const shot = (page, name, clip) => page.screenshot({ path: path.join(out, name +
     }
     if (want('enemies')) {
       // (pass 162) the cel look carried to the enemies and the arena: a bot at the player's keys fights the Hollow Soldier,
-      // the Undead Knight, the Empty Sentinel and the Executioner in turn among the arena's new ruins, 6 s each, as
+      // the Harpooner, the Pillager Brute and First Mate Odo (pass 385: Corvel's for the road's) in turn among the arena's new ruins, 6 s each, as
       // cel-enemies.mp4, and a still of each fight as cel-enemy-<id>.jpg.
-      const ids = ['hollow', 'knight', 'sentinel', 'executioner'];
+      const ids = ['hollow', 'harpooner', 'doorBrute', 'firstMate'];
       const dir = path.join(out, '.video'), t0 = Date.now(), cuts = [];
       const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, recordVideo: { dir, size: { width: 1280, height: 720 } } });
       const page = await context.newPage();
@@ -131,11 +131,11 @@ const shot = (page, name, clip) => page.screenshot({ path: path.join(out, name +
       console.log('enemies clip');
     }
     if (want('cel2')) {
-      // (pass 165) the cel look's second pass: a bot fights the Rampart Bowman and the restyled Gargoyle in the arena, 6 s
-      // each (stills cel-enemy-bowman / -gargoyle), then the lobby's scene with a party of three (its count stood in for
+      // (pass 165) the cel look's second pass: a bot fights the Roof Rat and Hook Rock's Hound in the arena, 6 s
+      // each (stills cel-enemy-<id>), then the lobby's scene with a party of three (its count stood in for
       // other players: the scene draws one wanderer per roster entry), 6 s, as cel-lobby-enemies.mp4; and the lobby's
       // scene still at 1920 x 1080 as lobby-scene-wide.
-      const ids = ['bowman', 'gargoyle'];
+      const ids = ['roofRat', 'hrHound'];
       const dir = path.join(out, '.video'), t0 = Date.now(), cuts = [];
       const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, recordVideo: { dir, size: { width: 1280, height: 720 } } });
       const page = await context.newPage();

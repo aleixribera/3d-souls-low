@@ -23,12 +23,12 @@ const TEST_MIXED = {
   bonfires: [{ id: 'mixed-fire', x: 2.5, z: -3.5, spawn: { x: 5, z: -1.5, yaw: Math.PI / 2 } }],
   gated: [
     { id: 'zone-mixed', trigger: [12, 50, -16, 16], gate: { x: 50, z: 0, along: 'z', width: 6 },
-      enemies: [{ enemy: 'shover', spawn: { x: 30, z: 0, yaw: -Math.PI / 2 } }, { enemy: 'lancer', spawn: { x: 34, z: -7, yaw: -Math.PI / 2 } },
-                { enemy: 'duelist', spawn: { x: 36, z: 7, yaw: -Math.PI / 2 } }, { enemy: 'executioner', spawn: { x: 43, z: 0, yaw: -Math.PI / 2 } }] },
+      enemies: [{ enemy: 'pillagerBrute', spawn: { x: 30, z: 0, yaw: -Math.PI / 2 } }, { enemy: 'harpooner', spawn: { x: 34, z: -7, yaw: -Math.PI / 2 } },
+                { enemy: 'torchboy', spawn: { x: 36, z: 7, yaw: -Math.PI / 2 } }, { enemy: 'doorBrute', spawn: { x: 43, z: 0, yaw: -Math.PI / 2 } }] },
   ],
   // Lookouts on the gallery: they see far and belong to no zone (the gate opens without them).
   dispersed: [
-    { behavior: 'sentry', enemy: 'bowman', x: 22, z: 18.5, yaw: Math.PI },
-    { behavior: 'sentry', enemy: 'bowman', x: 38, z: 18.5, yaw: Math.PI },
+    { behavior: 'sentry', enemy: 'roofRat', x: 22, z: 18.5, yaw: Math.PI },
+    { behavior: 'sentry', enemy: 'roofRat', x: 38, z: 18.5, yaw: Math.PI },
   ],
 };

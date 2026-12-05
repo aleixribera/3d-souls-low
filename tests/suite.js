@@ -1053,7 +1053,7 @@
   });
 
   // ---- v3.4 new enemies and the Bell Warden ------------------------------------------------------------------
-  const NEW = ['lancer', 'executioner', 'duelist', 'bowman', 'shover', 'bellWarden', 'pillagerCaptain'];
+  const NEW = ['harpooner', 'doorBrute', 'roofRat', 'pillagerBrute', 'torchboy', 'bellWarden', 'pillagerCaptain'];   // (pass 385) Corvel's foes for the road's
   const strikeOf = id => makeStrike(A.PLAYER_DEF.moveset.attacks[id]);
   const behind = e => ({ x: e.x - Math.sin(e.yaw) * 2, z: e.z - Math.cos(e.yaw) * 2 });
   const inFrontOf = e => ({ x: e.x + Math.sin(e.yaw) * 2, z: e.z + Math.cos(e.yaw) * 2 });
@@ -1182,7 +1182,7 @@
   test('pass 316 clang: a blow on a shield bounces off into its recovery, the string lost and pushed back; a dash still comes out at once', () => {
     Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies(); sim.place(20, 0);
     const p = Game.player, at = () => attackTimeline(p.attack, p.attackT), free = () => p.state === PS.IDLE || p.state === PS.WALK;
-    const e = sim.spawn('warden', p.x, p.z + 1.6); quiet(e); e.yaw = Math.atan2(p.x - e.x, p.z - e.z); p.yaw = 0;
+    const e = sim.spawn('pillagerBrute', p.x, p.z + 2.1); quiet(e);   // (pass 385) the Brute's door for the road's Shield Warden: his body 0.95 m round e.yaw = Math.atan2(p.x - e.x, p.z - e.z); p.yaw = 0;
     expect.ok(e.guarding(), 'the shield is up');
     const strikes = []; let rec = true; A.events.on('strike', d => { if (rec && d.attacker === p) strikes.push(d); });
     const x0 = p.x, z0 = p.z;
@@ -1489,7 +1489,7 @@
   // drawn flying into the shooter, and the shooter struck as it arrives. Unarmed, or without it, the bolt lands as ever.
   test('mirror shard: a deflected bolt flies back into its shooter', () => {
     Game.startFight('pillagerCaptain'); Game.loading = 0; sim.begin(); commonFx.clear(); abilityPowers.reset();
-    const p = Game.player, e = Game.duel, played = [], shot = A.ENEMY_BY_ID.bowman.attacks.find(a => a.projectile);
+    const p = Game.player, e = Game.duel, played = [], shot = A.ENEMY_BY_ID.roofRat.attacks.find(a => a.projectile);
     const play = audio.play; audio.play = (id, o) => { played.push(id); return play.call(audio, id, o); };
     try {
       sturdy(p); e.cooldown = 30; e.hp = e.maxHp = 1e6; faceOff(e, p, 7);
@@ -1996,34 +1996,8 @@
       }
     }
   });
-  test('Executioner: its spin goes through a guard', () => {
-    Game.startFight('executioner'); sim.begin();
-    const p = Game.player, spin = A.ENEMY_BY_ID.executioner.attacks.find(a => a.id === 'execSpin'), hp0 = p.hp;
-    const e = Game.duel; faceOff(e, p, 2.2); sim.hold('block'); sim.step(2);
-    e.beginAttack(spin);
-    sim.until(() => p.hp < hp0, 4); sim.release('block');
-    expect.near(hp0 - p.hp, spin.damage, 0.01, 'full damage through the guard');
-  });
-  test('Pale Duelist: its combo can be parried, and it is fragile', () => {
-    Game.startFight('duelist'); sim.begin(); log.length = 0;
-    const p = Game.player, e = Game.duel, combo = e.def.attacks.find(a => a.hits.length > 1);
-    faceOff(e, p, 2); e.beginAttack(combo);
-    const turned = deflectString(e, combo);
-    expect.ok(turned === combo.hits.length && e.state === ES.PARRIED, `every blow deflected (${turned}/${combo.hits.length}), the last left it open`);
-    Game.startFight('duelist'); sim.begin();
-    const d = Game.duel; let n = 0;
-    while (d.alive() && n++ < 20) { d.takeHit(strikeOf('light'), behind(d)); sim.step(30); }
-    expect.ok(!d.alive() && n <= 7, `fragile: ${n} light hits`);   // pass 85: lights deal 16 (24 before, 5 hits)
-  });
-  test('Ashen Lancer: dashes again and again from mid range, never up close; its jab leaves an opening', () => {
-    const mid = attacksAt('lancer', 6), close = attacksAt('lancer', 2);
-    expect.above(mid.filter(id => id === 'lancerDash').length, 1, `dashes from 6 m (${mid.join(', ')})`);
-    expect.ok(close.length > 3 && !close.includes('lancerDash'), `never dashes from 2 m (${close.join(', ')})`);
-    const jab = A.ENEMY_BY_ID.lancer.attacks.find(a => a.id === 'lancerJab');
-    expect.above(jab.recovery, jab.hits[0].startup, 'the jab recovers slower than it strikes');
-  });
-  test('Shover: its shield blocks frontal hits; flanking does full damage', () => {
-    Game.startFight('shover'); sim.begin();
+  test('Shield guard: the Pillager Brute\'s door blocks frontal hits; flanking does full damage', () => {
+    Game.startFight('pillagerBrute'); sim.begin();
     const e = Game.duel; e.notice = 0; e.setState(ES.IDLE);
     let hp0 = e.hp; e.takeHit(strikeOf('light'), inFrontOf(e));
     expect.near(hp0 - e.hp, strikeOf('light').damage * e.def.guard.damageMul, 0.01, 'blocked from the front');
@@ -2187,21 +2161,21 @@
     expect.ok(reach && reach.minRange >= 4 && reach.hits[0].leap && reach.hits[0].seize, 'and it leaps hand first on you from afar');
     expect.ok(!A.ENEMY_BY_ID.giant.phases.gaol.attacks.includes('giantReach'), 'only once gathered');
   });
-  test('mixed crowd: the gallery bowmen shoot down into the fight', () => {
+  test('mixed crowd: the gallery Roof Rats shoot down into the fight', () => {
     Game.startLevel('test-mixed'); sim.begin(); shots.length = 0; starts.length = 0;
     const p = Game.player; sturdy(p); sim.place(24, 0);
     sim.seconds(20);
-    expect.above(new Set(starts.filter(s => s.enemy.def.id !== 'bowman').map(s => s.enemy)).size, 2, 'melee enemies that attacked');
-    sim.until(() => shots.some(s => s.enemy.def.id === 'bowman'), 40);   // the melee swings damp their chance: give them time
-    const bowmen = Game.enemies.filter(e => e.def.id === 'bowman');
-    expect.ok(shots.some(s => s.enemy.def.id === 'bowman'), 'the bowmen shot'); expect.ok(bowmen.every(b => Math.abs(b.y - 5) < 1e-6), 'from their gallery');
+    expect.above(new Set(starts.filter(s => s.enemy.def.id !== 'roofRat').map(s => s.enemy)).size, 2, 'melee enemies that attacked');
+    sim.until(() => shots.some(s => s.enemy.def.id === 'roofRat'), 40);   // the melee swings damp their chance: give them time
+    const bowmen = Game.enemies.filter(e => e.def.id === 'roofRat');
+    expect.ok(shots.some(s => s.enemy.def.id === 'roofRat'), 'the bowmen shot'); expect.ok(bowmen.every(b => Math.abs(b.y - 5) < 1e-6), 'from their gallery');
   });
 
 
   // ---- v3.6 attack chance, holding and crowds ------------------------------------------------------------------
   const inWindow = s => s.dist >= (s.attack.minRange || 0) - 1e-6 && s.dist <= s.attack.range + 1e-6;
   test('attack chance: attacks start only with the player inside their range window', () => {
-    for (const id of ['lancer', 'duelist', 'bowman', 'bellWarden', 'knight']) {
+    for (const id of ['torchboy', 'roofRat', 'bellWarden', 'pillagerBrute']) {   // (pass 385) no follow-ups: a follow-up is chosen from where the last blow left you
       Game.startFight(id); sim.begin(); sturdy(Game.player); starts.length = 0;
       const e = Game.duel;
       for (let i = 0; i < 60 * 30; i++) { holdAt(e, 1.5 + 12 * ((i / 60 / 8) % 1) ** 2); sim.step(); }   // sweeps 1.5 to 13.5 m every 8 s, slower up close
@@ -2232,7 +2206,7 @@
     return waits;
   };
   test('attack chance: close attacks strike as soon as the cooldown is over', () => {
-    for (const id of ['hollow', 'knight', 'shover']) {
+    for (const id of ['hollow', 'pillagerBrute']) {
       const waits = waitsAt(id, 1.5), longest = A.ENEMY_BY_ID[id].cooldown[1];
       expect.above(waits.length, 5, `${id}: attacks`);
       expect.below(Math.max(...waits), longest + 0.1, `${id}: longest wait between attacks (cooldown up to ${longest} s)`);
@@ -2240,8 +2214,8 @@
   });
   test('attack chance: a player hovering just outside close reach gets struck, not stalked', () => {
     Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies(); sturdy(Game.player); starts.length = 0;
-    const lancer = A.ENEMY_BY_ID.lancer, jab = lancer.attacks.find(a => a.id === 'lancerJab');
-    const e = sim.spawn({ ...lancer, approach: 0 }, 30, 0, undefined, -Math.PI / 2), p = Game.player;   // never steps in by chance
+    const harp = A.ENEMY_BY_ID.harpooner, jab = harp.attacks.find(a => a.id === 'harpJab');
+    const e = sim.spawn({ ...harp, approach: 0 }, 30, 0, undefined, -Math.PI / 2), p = Game.player;   // never steps in by chance
     sim.until(() => {   // holding far out between attacks
       sim.place(20, 0);
       return e.state === ES.CHASE && !e.stepIn && Math.hypot(e.x - p.x, e.z - p.z) > 7;
@@ -2280,7 +2254,7 @@
     expect.above(mean(crowded), 1.5 * mean(alone), `mean wait between attacks, against ${mean(alone).toFixed(2)} s alone`);
   });
   test('crowds: an archer keeps shooting while others are mid-attack', () => {
-    const alone = withBusy('bowman', 10, 0, 90).shots, crowded = withBusy('bowman', 10, 2, 90).shots;
+    const alone = withBusy('roofRat', 10, 0, 90).shots, crowded = withBusy('roofRat', 10, 2, 90).shots;
     expect.above(alone, 8, 'shots alone');
     expect.above(crowded, 0.6 * alone, `shots with two others mid-attack (alone: ${alone})`);
   });
@@ -2294,7 +2268,7 @@
     expect.ok(e.state !== ES.CHASE, `state ${e.state}`);
   });
   test('attack chance: gap closers still wait on their chance', () => {
-    const waits = waitsAt('lancer', 6, 60), longest = A.ENEMY_BY_ID.lancer.cooldown[1];
+    const waits = waitsAt('harpooner', 6, 60), longest = A.ENEMY_BY_ID.harpooner.cooldown[1];
     expect.above(waits.length, 2, 'dashes');
     expect.above(Math.max(...waits), longest + 0.5, 'longest wait between dashes');
   });
@@ -2347,7 +2321,7 @@
     expect.ok(!('tokens' in CONFIG) && !('tokens' in A), 'no token tuning or module');
     expect.ok(A.ALL_LEVELS.every(L => !('attackTokens' in L)), 'no level sets attackTokens');
     expect.ok(A.validateData().length === 0, 'the shipped data passes');
-    const lancer = A.ENEMY_BY_ID.lancer, jab = lancer.attacks.find(a => a.id === 'lancerJab'), dash = lancer.attacks.find(a => a.id === 'lancerDash');
+    const harp = A.ENEMY_BY_ID.harpooner, jab = harp.attacks.find(a => a.id === 'harpJab'), dash = harp.attacks.find(a => a.id === 'harpCharge');
     const rejects = (obj, key, value) => {   // one bad value: the load-time check names the field
       const had = key in obj, old = obj[key];
       obj[key] = value;
@@ -2356,12 +2330,12 @@
       expect.ok(errors.some(m => m.includes(key)), `${key} = ${JSON.stringify(value)}: ${errors.join(' | ') || 'no error'}`);
     };
     rejects(jab, 'chance', -1); rejects(jab, 'chance', 'often');
-    rejects(lancer, 'approach', -0.5); rejects(lancer, 'approach', null);
-    rejects(dash, 'minRange', 9); rejects(jab, 'minRange', 3);
+    rejects(harp, 'approach', -0.5); rejects(harp, 'approach', null);
+    rejects(dash, 'minRange', 10); rejects(jab, 'minRange', 3);
   });
   test('holding: circling and stepping in never walk off an open walkway', () => {
     const p = heights(); sturdy(p);   // the open walkway over the trench: 3 m wide, 4 m up, open both sides
-    const walkers = [[33, -4.5, 'hollow'], [43, -4.5, 'hollow'], [45, -5, 'lancer'], [31, -4, 'duelist']].map(([x, z, id]) => sim.spawn(id, x, z));
+    const walkers = [[33, -4.5, 'hollow'], [43, -4.5, 'hollow'], [45, -5, 'harpooner'], [31, -4, 'torchboy']].map(([x, z, id]) => sim.spawn(id, x, z));
     for (const e of walkers) e.wake(p);   // in the fight from the start, whichever way they face
     let lowest = Infinity, moved = 0;
     for (let i = 0; i < 40 / STEP; i++) {
@@ -2374,10 +2348,11 @@
   });
   test('holding: enemies wait near their longest reach, step in to their shortest, and hold their ground there', () => {
     Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies(); sturdy(Game.player);
-    const ranges = A.ENEMY_BY_ID.lancer.attacks.map(a => a.range), longest = Math.max(...ranges), shortest = Math.min(...ranges);
-    // The shared holding behaviour, on lancers with the default pacing (the real Ashen Lancer is tuned to lunge from range).
-    const L = A.ENEMY_BY_ID.lancer, plain = { ...L, approach: undefined, cooldown: [0.7, 1.54], crowd: undefined,
-      attacks: L.attacks.map(({ chance, ...a }) => a) };
+    // The shared holding behaviour, on Harpooners with the default pacing (the real one is tuned to lunge from range),
+    // without the moves only a place or a moment calls (`when`: behind him, a drink).
+    const L = A.ENEMY_BY_ID.harpooner, plain = { ...L, approach: undefined, cooldown: [0.7, 1.54], crowd: undefined,
+      attacks: L.attacks.filter(a => !a.when).map(({ chance, followUps, ...a }) => a) };
+    const ranges = plain.attacks.map(a => a.range), longest = Math.max(...ranges), shortest = Math.min(...ranges);
     const lancers = [-6, 0, 6].map(z => sim.spawn(plain, 32, z, undefined, -Math.PI / 2));
     const settled = [], last = new Map(), held = new Set(), waited = new Set();   // distances where they stand; lancers seen waiting far out
     let stepIns = 0, backed = 0;
@@ -2402,11 +2377,11 @@
   });
   test('holding: an enemy stepping in goes back to its longer range when the player gets well away', () => {
     Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies(); sturdy(Game.player); starts.length = 0;
-    const longest = Math.max(...A.ENEMY_BY_ID.lancer.attacks.map(a => a.range));
+    const longest = Math.max(...A.ENEMY_BY_ID.harpooner.attacks.map(a => a.range));
     // Its dash (4-9 m) would cut any walk-in short with a lunge, so this one never dashes; it never steps in by chance
     // either: the test steps it in once it holds at its longest reach (as the approach roll would).
-    const lancer = A.ENEMY_BY_ID.lancer;
-    const keen = { ...lancer, approach: 0, attacks: lancer.attacks.map(a => a.dash ? { ...a, chance: 0 } : a) };
+    const lancer = A.ENEMY_BY_ID.harpooner;   // (pass 385) the Harpooner for the road's Ashen Lancer; his line throw is a lunge too
+    const keen = { ...lancer, approach: 0, attacks: lancer.attacks.map(a => a.dash || a.minRange ? { ...a, chance: 0 } : a) };
     const e = sim.spawn(keen, 32, 0, undefined, -Math.PI / 2), p0 = Game.player;
     sim.until(() => { sim.place(20, 0); return e.state === ES.CHASE && e.cooldown <= 0 && Math.hypot(e.x - p0.x, e.z - p0.z) >= longest - 1.5; }, 10);
     e.stepIn = true; e.stepInNearest = Math.hypot(e.x - p0.x, e.z - p0.z); e.strikeFrom = e.attackReach.short;
@@ -2898,7 +2873,7 @@
     expect.ok(e.state === ES.CHASE || Math.hypot(e.x - 30, e.z + 11) < d0 - 0.5, 'walking to where it last saw the player, or back on it');
   });
   test('v4.2.4 bosses: the wind-up glow lights the weapon only; boss strikes are short enough to roll through', () => {
-    for (const id of ['giant', 'pillagerCaptain', 'bellWarden', 'executioner']) {
+    for (const id of ['giant', 'pillagerCaptain', 'bellWarden']) {
       const e = new A.Enemy(A.ENEMY_BY_ID[id], { x: 0, z: 0, yaw: 0, behavior: 'gated' }), r = e.rig;
       const meshes = []; r.root.traverse(o => { if (o.isMesh) meshes.push(o); });
       expect.ok(!r.bodyMats.includes(r.weaponMat) && meshes.filter(m => m.material === r.weaponMat).length >= 1
@@ -2943,7 +2918,9 @@
 
   // Test: Crowd with the player at (10, 0) facing east, and rooted enemies (no walking, no attacks) at the given
   // spots: [name, enemy id, x, z, noticed]. Those `noticed` are fighting the player. Starts unlocked.
-  const rooted = id => ({ ...A.ENEMY_BY_ID[id], speed: 0, firstDelay: [999, 999] });
+  const rooted = id => ({ ...(typeof id === 'string' ? A.ENEMY_BY_ID[id] : id), speed: 0, firstDelay: [999, 999] });
+  // An archer that opts out of automatic lock-on (`autoLock: false`, as the road's bowmen did): the Roof Rat's sling with it.
+  const ARCHER = { ...A.ENEMY_BY_ID.roofRat, autoLock: false };
   const retargetRange = spots => {
     Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
     sim.place(10, 0); Game.player.yaw = Math.PI / 2; Game.cam.yaw = Math.PI / 2; Game.updateCamera(0, true);
@@ -2976,16 +2953,16 @@
   });
 
   test('lock-on: automatic picks never take archers or mages; Q and Tab still reach them', () => {
-    let e = retargetRange([['archer', 'bowman', 22, 0, true], ['melee', 'hollow', 17, 5, true]]);
+    let e = retargetRange([['archer', ARCHER, 22, 0, true], ['melee', 'hollow', 17, 5, true]]);
     sim.step(1, 1);
     expect.ok(Game.lock === e.melee, `a far archer in the middle of the screen is skipped (${nameOf(e, Game.lock)})`);
-    e = retargetRange([['archer', 'bowman', 16, 0.5, true], ['melee', 'hollow', 21, 5, true]]);
+    e = retargetRange([['archer', ARCHER, 16, 0.5, true], ['melee', 'hollow', 21, 5, true]]);
     sim.step(1, 1);
     expect.ok(Game.lock === e.melee, 'a nearby archer is skipped too');
-    e = retargetRange([['archer', 'bowman', 24, 0, true]]);
+    e = retargetRange([['archer', ARCHER, 24, 0, true]]);
     sim.step(1, 1);
     expect.ok(!Game.lock, 'a lone archer is never taken automatically');
-    e = retargetRange([['archer', 'bowman', 22, 0, true], ['melee', 'hollow', 17, 5, true]]);
+    e = retargetRange([['archer', ARCHER, 22, 0, true], ['melee', 'hollow', 17, 5, true]]);
     sim.step(1, 1); sim.press('lock'); sim.step(1, 1); sim.press('lock'); sim.step(1, 1);
     expect.ok(Game.lock === e.archer, `Q locks the archer in the middle of the screen (${nameOf(e, Game.lock)})`);
     Game.setLock(e.melee); sim.step(1, 1);
@@ -2993,8 +2970,8 @@
   });
 
   test('lock-on: first encounters and kill handoffs also skip ranged enemies', () => {
-    for (const id of ['bowman', 'wisp']) {
-      const e = retargetRange([['ranged', id, 16, 0, true]]);
+    for (const [id, def] of [['archer', ARCHER]]) {
+      const e = retargetRange([['ranged', def, 16, 0, true]]);
       sim.step(1, 1);
       expect.ok(!Game.lock, `${id}: automatic retarget skipped`);
       Game.retarget = false; sim.step(1, 1);
@@ -3088,9 +3065,9 @@
   test('props: they stop bolts; a low well hides nobody, a stall\'s back panel does', () => {
     const p = town();
     sim.place(28, -4); p.yaw = Math.PI;
-    const archer = sim.spawn('bowman', 28, -14, undefined, 0); quiet(archer);
+    const archer = sim.spawn('roofRat', 28, -14, undefined, 0); quiet(archer);
     const hp0 = p.hp, stopped = log.length;
-    A.projectiles.fire(archer, A.ENEMY_BY_ID.bowman.attacks.find(a => a.projectile), p); settleBolts();
+    A.projectiles.fire(archer, A.ENEMY_BY_ID.roofRat.attacks.find(a => a.projectile), p); settleBolts();
     expect.ok(p.hp === hp0 && log.slice(stopped).includes('boltStopped'), 'the bolt hit the stall, not the player');
     expect.ok(gateBetween(p, archer), 'the stall hides the archer');
     archer.die();
@@ -3128,10 +3105,10 @@
     for (const e of Z.actors) quiet(e);
     sim.place(68, 0); sim.move(1, 0); sim.seconds(2); sim.move(null);
     expect.below(p.x, 72, `held at the barricade (x ${p.x.toFixed(2)})`);
-    const beyond = sim.spawn(rooted('bowman'), 78, 0, undefined, -Math.PI / 2); quiet(beyond);
+    const beyond = sim.spawn(rooted('roofRat'), 78, 0, undefined, -Math.PI / 2); quiet(beyond);
     expect.ok(gateBetween(p, beyond), 'no sight through it');
     const hp0 = p.hp, n = log.length;
-    A.projectiles.fire(beyond, A.ENEMY_BY_ID.bowman.attacks.find(a => a.projectile), p); settleBolts();
+    A.projectiles.fire(beyond, A.ENEMY_BY_ID.roofRat.attacks.find(a => a.projectile), p); settleBolts();
     expect.ok(p.hp === hp0 && log.slice(n).includes('boltStopped'), 'a bolt is stopped');
     beyond.die();
     for (const e of Z.actors) e.die();
@@ -3146,10 +3123,10 @@
     expect.ok(world.solids.some(s => s.kind === 'house'), 'houses are solid');
     sim.place(75, 0); sim.move(1, 0); sim.seconds(2); sim.move(null);   // the chapel stands free in the yard at x 78..82
     expect.below(p.x, 78, `stopped at the chapel (x ${p.x.toFixed(2)})`);
-    const e = sim.spawn(rooted('bowman'), 84, 0, undefined, -Math.PI / 2); quiet(e);
+    const e = sim.spawn(rooted('roofRat'), 84, 0, undefined, -Math.PI / 2); quiet(e);
     expect.ok(gateBetween(p, e), 'no sight through the chapel');
     const hp0 = p.hp, n = log.length;
-    A.projectiles.fire(e, A.ENEMY_BY_ID.bowman.attacks.find(a => a.projectile), p); settleBolts();
+    A.projectiles.fire(e, A.ENEMY_BY_ID.roofRat.attacks.find(a => a.projectile), p); settleBolts();
     expect.ok(p.hp === hp0 && log.slice(n).includes('boltStopped'), 'a bolt is stopped by it');
     sim.place(13, 14); sim.move(0, 1); sim.until(() => p.z > 21, 4); sim.move(null);
     expect.above(p.z, 21, 'through the inn door and inside');
@@ -3816,8 +3793,8 @@
   const cracked = e => { e.cracks = CONFIG.finisher.cracks; e.crackTime = 0; e.crackBy = null; };   // its last crack before the Finishing Blow
   // A counter: the foe open (parried), the player in front of it with a counter open, a light pressed.
   const counterOn = (e, p) => { e.hitbox = null; e.setState(ES.PARRIED); inFront(e, p); p.openCounter(1, 'deflect', e); sim.step(1); sim.press('light'); };
-  test('Finishing Blow: it kills a Knight that is low; the player is untouchable throughout and takes no input', () => {
-    Game.startFight('knight'); Game.loading = 0; sim.begin();
+  test('Finishing Blow: it kills a foe that is low; the player is untouchable throughout and takes no input', () => {
+    Game.startFight('harpooner'); Game.loading = 0; sim.begin();
     const p = Game.player, e = Game.duel; finLog.length = 0;
     e.hp = 120; cracked(e); counterOn(e, p);   // the counter (82.5 since pass 173) leaves it under the blow's 90
     sim.until(() => p.state === PS.EXECUTE, 1);
@@ -3831,7 +3808,7 @@
     sim.seconds(CONFIG.finisher.grace + 0.05); expect.ok(!p.invulnerable() && p.hp === hp0, 'grace over, no harm taken');
   });
   test('Finishing Blow: a plain blow or a power never cracks the guard; every distinct counter does', () => {
-    Game.startFight('knight'); Game.loading = 0; sim.begin();
+    Game.startFight('harpooner'); Game.loading = 0; sim.begin();
     const e = Game.duel, riposte = makeStrike(A.PLAYER_DEF.moveset.attacks.light, true), me = { ...behind(e), id: 'me' };
     const hit = (s, from) => { quiet(e); e.hp = e.def.hp; return e.takeHit(s, from); };   // whole each time: no blow kills it
     hit(strikeOf('light'), me); hit(strikeOf('heavy'), me);
@@ -3845,7 +3822,7 @@
     expect.ok(res.finisher && e.cracks === X, `in a party anyone's counter counts: a friend's is the Finishing Blow, theirs to run (${JSON.stringify(res)}, ${e.cracks})`);
   });
   test('Finishing Blow: the cracks never fade with time, however long until the next counter', () => {
-    Game.startFight('knight'); Game.loading = 0; sim.begin();
+    Game.startFight('harpooner'); Game.loading = 0; sim.begin();
     const p = Game.player, e = Game.duel; finLog.length = 0;
     counterOn(e, p); sim.until(() => e.cracks > 0, 1);
     expect.ok(e.cracks === 1 && finLog.includes('guardCrack'), `cracked (${e.cracks})`);
@@ -3855,7 +3832,7 @@
     expect.ok(e.cracks === 0 && finLog.filter(t => t === 'guardCrack').length === 2, `a foe that gives up and walks home has its guard whole again (${e.cracks}, ${e.state})`);
   });
   test('Finishing Blow: 90 off an ordinary foe and CONFIG.finisher.damage off a boss, at most half its bar, with its heal', () => {
-    for (const [id, want] of [['knight', 'hurt'], ['executioner', 'hurt'], ['warden', 'hurt'], ['shover', 'hurt'], ['sentinel', 'hurt'], ['giant', 'boss'], ['pillagerCaptain', 'boss'], ['bellWarden', 'boss'], ['varn', 'boss']]) {
+    for (const [id, want] of [['harpooner', 'hurt'], ['doorBrute', 'hurt'], ['pillagerBrute', 'hurt'], ['giant', 'boss'], ['pillagerCaptain', 'boss'], ['bellWarden', 'boss'], ['varn', 'boss']]) {
       Game.startFight(id); Game.loading = 0; sim.begin(); sturdy(Game.player);
       const p = Game.player, e = Game.duel, max = e.def.hp, D = CONFIG.finisher.damage;
       p.maxHp = 200; p.hp = 100;
@@ -3872,11 +3849,11 @@
     }
   });
   test('Finishing Blow: other enemies and their bolts cannot hurt the player during it', () => {
-    Game.startFight('knight'); Game.loading = 0; sim.begin();
+    Game.startFight('harpooner'); Game.loading = 0; sim.begin();
     const p = Game.player, e = Game.duel, hp0 = p.hp;
     cracked(e); inFront(e, p); sim.step(1);
     const h = sim.spawn('hollow', p.x + Math.sin(p.yaw + Math.PI / 2) * 1.6, p.z + Math.cos(p.yaw + Math.PI / 2) * 1.6);
-    const b = sim.spawn('bowman', p.x - Math.sin(p.yaw) * 9, p.z - Math.cos(p.yaw) * 9);
+    const b = sim.spawn('roofRat', p.x - Math.sin(p.yaw) * 9, p.z - Math.cos(p.yaw) * 9);
     counterOn(e, p); sim.until(() => p.state === PS.EXECUTE, 1);
     let swung = false;
     sim.until(() => {
@@ -3890,7 +3867,7 @@
     expect.ok(swung, 'the Hollow did swing at the player');
   });
   test('Finishing Blow: the enemy dying from something else mid-blow ends it cleanly', () => {
-    Game.startFight('knight'); Game.loading = 0; sim.begin();
+    Game.startFight('harpooner'); Game.loading = 0; sim.begin();
     const p = Game.player, e = Game.duel; cracked(e); counterOn(e, p); sim.until(() => p.state === PS.EXECUTE, 1); sim.step(8);
     e.die(); sim.until(() => p.state !== PS.EXECUTE, 3);
     expect.ok(p.state === PS.IDLE && !p.exec, `back in control (${p.state})`);
@@ -3898,7 +3875,7 @@
   test('Finishing Blow: by a ledge or a wall the flash steps never take the player over the edge or through it', () => {
     Game.startFight('testShover'); Game.loading = 0; sim.begin(); sturdy(Game.player);
     const at = { x: Game.duel.x, z: Game.duel.z, y: Game.duel.y };
-    sim.clearEnemies(); let e = sim.spawn('knight', at.x, at.z, at.y);
+    sim.clearEnemies(); let e = sim.spawn('harpooner', at.x, at.z, at.y);
     const p = Game.player, y0 = e.y;
     e.notice = 0; let tried = 0;
     for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
@@ -3908,7 +3885,7 @@
       counterOn(e, p); sim.until(() => p.state === PS.EXECUTE, 1);
       sim.until(() => p.state !== PS.EXECUTE, 4);
       expect.ok(Math.abs(p.y - y0) < 0.1 && p.grounded && !p.inPit, `yaw ${yaw.toFixed(2)}: still on the terrace (y ${p.y.toFixed(2)})`);
-      sim.clearEnemies(); e = sim.spawn('knight', at.x, at.z, at.y); e.notice = 0;
+      sim.clearEnemies(); e = sim.spawn('harpooner', at.x, at.z, at.y); e.notice = 0;
     }
     expect.ok(tried > 0, 'tried at least one side');
   });
@@ -4198,7 +4175,7 @@
       const sweeps = ultraPost.info().sweeps;
       for (let i = 0; i < 16; i++) Game.render(1, STEP);
       expect.ok(ultraPost.info().sweeps === sweeps, 'no periodic whole-scene scan');
-      const e = sim.spawn('knight', Game.player.x + 3, Game.player.z);
+      const e = sim.spawn('harpooner', Game.player.x + 3, Game.player.z);
       Game.render(1, STEP);
       expect.ok(ultraPost.info().sweeps > sweeps, 'new scene membership refreshes the cache');
       let casters = 0; e.rig.root.traverse(o => { if (o.isMesh && o.castShadow) casters++; });
@@ -4876,7 +4853,7 @@
     try {
       W.forget(); settings.lessons = true; input.use('keyboard');   // key labels, whatever a pad test used last
       Game.startLevel('test-crowd'); Game.loading = 0; sim.begin(); sim.clearEnemies(); sturdy(Game.player);
-      const p = Game.player, e = sim.spawn('knight', p.x + 2.4, p.z);
+      const p = Game.player, e = sim.spawn('harpooner', p.x + 2.4, p.z);
       const show = () => { Game.render(1, STEP); return W.shown; };
       let s = show();
       expect.ok(s && s.kind === 'attack' && s.key === 'J' && s.word === 'Attack' && el.classList.contains('show'), `a foe in reach: Attack over it (${JSON.stringify(s && { ...s, enemy: 0 })})`);
@@ -4915,7 +4892,7 @@
     try {
       W.forget(); settings.lessons = true; input.use('keyboard');   // key labels, whatever a pad test used last
       Game.startLevel('test-crowd'); Game.loading = 0; sim.begin(); sim.clearEnemies(); sturdy(Game.player);
-      const p = Game.player, e = sim.spawn('knight', p.x + 2.4, p.z);
+      const p = Game.player, e = sim.spawn('harpooner', p.x + 2.4, p.z);
       const show = () => { Game.render(1, STEP); return W.shown; };
       const as = (state, attack = null) => { p.attack = attack; p.setState(state); return show(); };
       const blow = id => events.emit('strike', { strike: makeStrike(M[id]), attacker: p, target: e, at: e, blocked: false });

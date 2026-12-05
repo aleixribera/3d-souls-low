@@ -98,7 +98,14 @@
       if (!Game.lock) { sim.press('lock'); sim.step(3); }
       sim.press('switchTarget'); sim.step(3);
     },
-    flask: () => { const hp = P().hp; sim.press('flask'); steps('flask', 3); sim.until(() => P().hp > hp, 3); },
+    flask: () => {   // (pass 385, flaky after the Menus and Story tests) as a player would: free first, and pressed again if no drink began
+      const hp = P().hp;
+      for (let i = 0; i < 3 && at() === 'flask' && !course.state.done; i++) {
+        sim.until(() => P().isFree() && !P().comboFrom, 3); sim.press('flask');
+        if (sim.until(() => P().state === PS.USE_ITEM, 1) >= 0) break;
+      }
+      steps('flask', 3); sim.until(() => P().hp > hp && P().state !== PS.USE_ITEM, 4);
+    },
   };
   // The driver as tools/gull-rock-play.cjs uses it: does the step on screen, true once it is done.
   A.tests.course = { do: id => { DO[id](); return course.state.done || at() !== id; }, approach, nearest };
@@ -138,7 +145,7 @@
       const hp0 = P().hp;
       DO[id]();
       expect.ok(course.state.done || at() !== id, `done by doing it (${at()}, ${JSON.stringify(course.state)})`);
-      if (id === 'flask') expect.ok(P().hp > hp0, 'the flask healed');
+      if (id === 'flask') expect.ok(P().hp > hp0, `the flask healed (${hp0} to ${P().hp}, ${P().state}, flasks ${P().item('flask').count})`);
       if (i < course.steps().length - 1) {
         expect.ok(sim.until(() => at() !== id, CONFIG.course.done + 1) >= 0 && at() === course.steps()[i + 1], `then ${course.steps()[i + 1]} (${at()})`);
         Game.render(1, CONFIG.step);

@@ -8,11 +8,11 @@
 // are built (recipe step 3). The sheet's kind each one stands in for:
 //   Crew        the Antlered Crew (learns your escapes)        -> Harpooner (two hooks, close in)
 //   Barrelback  the sideways crab in its cask (the mover)      -> Pillager Brute (big, slow; stands where it will)
-//   Capman      the rooted glow-cap (never takes a step)       -> Bowman (fights from range)
+//   Capman      the rooted glow-cap (never takes a step)       -> Roof Rat (fights from range)
 //   Yearling    the miniboss on the wreck                      -> First Mate Odo
 // Fights (the sheet's table): six of 1, five of 2, one of 3; 19 foes (Corvel 15).
 const MOSSHORN_FOES = (() => {
-  const CREW = 'harpooner', BARREL = 'doorBrute', CAP = 'bowman', YEARLING = 'firstMate';
+  const CREW = 'harpooner', BARREL = 'doorBrute', CAP = 'roofRat', YEARLING = 'firstMate';
   const m1 = { damage: 1.6, rest: 0.6, health: 1.3 }, m2 = { damage: 1.0, health: 0.85 }, m3 = { damage: 0.8, health: 0.75 };
   return {
     rim: { why: 'a crewman drops from a root as you look down the hole', might: m1, foes: [{ enemy: CREW, at: [0, 3] }] },
