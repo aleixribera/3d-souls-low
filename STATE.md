@@ -9,7 +9,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 409 (Freeflow heal): met. No flasks, rally, lanterns (`tests/rally.cjs`). Rush wins 83 to 93%.
 - 399 (Music): S5 island, boss tracks met.
 - 404 (S5 Mosshorn, 2 of 2): met; door on main (c94b86b9), lit (reader: not dark), camwalk 0, zfight 1.
-- Hushfall: 405 finish met: feet, Carillon robe, dog mane, Warden mouth/frame/striker; judges 2/3 and 2/3; sweep 0; fresh-play stall cut (BACKLOG).
+- 415 (S5 Hushfall) met: `hr-door` sails Hook Rock to Hushfall; fresh-play to the Warden, no stuck; camwalk 0; reader: no reskin, not dark.
 - 378 (Combat, note 11, 2 of 2): guard out front, overhead lifted, run arm swings; judges 6/6/6, stance and thrust cut (BACKLOG).
 - S5 block-outs, #dev (`docs/story/<island>-progress.md`): 370 Hook Rock met (383 foes; 387 riot met); Hushfall 371-391 bells met;
   369 Mosshorn met; chase 389+394+396 met (`chase-legs.txt`).
