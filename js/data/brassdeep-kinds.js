@@ -164,7 +164,7 @@
     attacks: [
       // the load: a mark on the boards follows you through his signal and holds; it falls there (Enemy.noteBolt)
       { id: 'bdcLoad', signal: 'red', name: 'Drop the Load', anim: 'overhead', pose: 'bdSignal', noParry: true, tracking: { rate: 2.0, commit: 0.55 }, minRange: 3, chance: 0.9,
-        hits: [{ startup: 1.25, active: 0.18, follow: 0.3, bolt: true, box: { w: 2.6, h: 6.0, d: 2.6, fwd: 0, y: 3.0 }, impact: { ring: 2.2, crack: 0.8, dust: 14, shake: 0.07 } }],
+        hits: [{ startup: 1.25, active: 0.18, follow: 0.3, bolt: { look: 'load' }, box: { w: 2.6, h: 6.0, d: 2.6, fwd: 0, y: 3.0 }, impact: { ring: 2.2, crack: 0.8, dust: 14, shake: 0.07 } }],
         recovery: 1.2, damage: 14, poise: 40, knock: 6, lunge: 0, range: 16, box: { w: 2.6, h: 6.0, d: 2.6, fwd: 0, y: 3.0 } },
       { id: 'bdcSpanner', signal: 'blue', name: 'Spanner', anim: 'sweep', pose: 'bdSwing', tracking: { rate: 2.8, commit: 0.7 }, markers: glint(0),
         hits: [{ startup: 0.6, active: 0.12, follow: 0.16 }], recovery: 0.8, damage: 9, poise: 20, knock: 4, lunge: 0, range: 2.8, box: { w: 2.2, h: 1.2, d: 2.2, fwd: 1.3, y: 1.1 } },

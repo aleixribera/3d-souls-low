@@ -1,0 +1,84 @@
+{
+ "size": "full",
+ "shots": [
+  {
+   "name": "bd-fight-pumps",
+   "level": "brassdeep",
+   "at": [
+    5.45,
+    27.25,
+    1,
+    0.197
+   ],
+   "eval": "const P=Game.player,Z=id=>Game.enemies.filter(e=>e.zone===id);Z('bd-pumps').forEach(e=>e.wake(P));setTimeout(()=>Z('bd-pumps')[1].loseHp(30),900);",
+   "wait": 1500
+  },
+  {
+   "name": "bd-fight-belfry-load",
+   "at": [
+    -25.5,
+    104.88,
+    7,
+    -0.653
+   ],
+   "eval": "const P=Game.player,Z=id=>Game.enemies.filter(e=>e.zone===id);Z('bd-belfry').forEach(e=>e.wake(P));const k=Z('bd-belfry').find(e=>e.def.id==='bdCraneman');setTimeout(()=>k.beginAttack(k.def.attacks.find(a=>a.id==='bdcLoad')),300);",
+   "wait": 1300
+  },
+  {
+   "name": "bd-fight-belfry-windup",
+   "at": [
+    -25.5,
+    104.88,
+    7,
+    -0.653
+   ],
+   "eval": "const P=Game.player,Z=id=>Game.enemies.filter(e=>e.zone===id);Z('bd-belfry').forEach(e=>e.wake(P));const k=Z('bd-belfry').find(e=>e.def.id==='bdCraneman');setTimeout(()=>k.beginAttack(k.def.attacks.find(a=>a.id==='bdcLoad')),300);",
+   "wait": 1000,
+   "level": "brassdeep"
+  },
+  {
+   "name": "bd-fight-cranes",
+   "at": [
+    13.91,
+    186.05,
+    1.6,
+    0.956
+   ],
+   "eval": "const P=Game.player,Z=id=>Game.enemies.filter(e=>e.zone===id);Z('bd-cranes').forEach(e=>e.wake(P));setTimeout(()=>{Z('bd-cranes')[1].loseHp(30);Z('bd-cranes')[2].loseHp(20)},1000);",
+   "wait": 2600
+  },
+  {
+   "name": "bd-fight-hulls",
+   "at": [
+    51.06,
+    260.82,
+    1,
+    -0.322
+   ],
+   "eval": "const P=Game.player,Z=id=>Game.enemies.filter(e=>e.zone===id);Z('bd-hulls').forEach(e=>e.wake(P));",
+   "wait": 1500
+  },
+  {
+   "name": "bd-fight-causeway",
+   "at": [
+    -31.41,
+    432.84,
+    1,
+    0.386
+   ],
+   "eval": "const P=Game.player,Z=id=>Game.enemies.filter(e=>e.zone===id);Z('bd-causeway').forEach(e=>e.wake(P));setTimeout(()=>Z('bd-causeway')[2].loseHp(40),1200);",
+   "wait": 2000
+  },
+  {
+   "name": "bd-fight-greatbell",
+   "at": [
+    -0.9,
+    485.31,
+    2.4,
+    0.624
+   ],
+   "eval": "const P=Game.player,Z=id=>Game.enemies.filter(e=>e.zone===id);Z('bd-greatbell').forEach(e=>e.wake(P));",
+   "wait": 2000
+  }
+ ]
+}

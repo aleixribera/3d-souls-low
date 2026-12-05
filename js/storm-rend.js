@@ -9,6 +9,8 @@
 //   breast) and throws sparks off the hook.
 // - (pass 396) A bolt's `look: 'root'` (Mosshorn's Capman): the mark a glowing cyan crack, the strike a short thick
 //   root out of the floor (VIS.stormRend.root), not a column from the clouds.
+// - (pass 446) A bolt's `look: 'load'` (Brassdeep's craneman): an amber mark, no column; js/load-drop.js drops the
+//   load onto it.
 // With reducedMotion() no flicker. One InstancedMesh each for marks and bolt segments; nothing allocated per frame.
 const stormRend = (() => {
   const C = VIS.stormRend, POOL = 6, SEG = C.segs;
@@ -34,6 +36,7 @@ const stormRend = (() => {
   }
   const dummy = new THREE.Object3D(), col = new THREE.Color(), markCol = new THREE.Color(C.markColor), boltCol = new THREE.Color(C.boltColor);
   const RT = C.root, rootMark = new THREE.Color(RT.markColor), rootCol = new THREE.Color(RT.color), ROOT_STRIKE = { color: RT.markColor, count: 14, speed: 5 };
+  const LD = C.load, loadMark = new THREE.Color(LD.markColor), LOAD_STRIKE = { color: LD.top, count: 20, speed: 5 };
   const v = new THREE.Vector3(), w = new THREE.Vector3(), d = new THREE.Vector3(), n = new THREE.Vector3(), c = new THREE.Vector3();
   const UP = new THREE.Vector3(0, 1, 0), FWD = new THREE.Vector3(0, 0, 1), MARKS = POOL * 2, BOLTS = POOL * SEG * 2;
   const SPARK = { color: C.stormColor, count: 2, speed: 2.4 }, STRIKE = { color: C.boltColor, count: 18, speed: 7 };
@@ -62,10 +65,10 @@ const stormRend = (() => {
       // The bolt: its mark through the wind-up, its column as it strikes.
       const B = e.bolt, a = e.alive() ? e.attack : null, h = a && a.hits[e.hitIndex];
       if (!B || !h || !h.bolt || B.key !== e.attackNo * 64 + e.hitIndex || mi >= MARKS - 1) continue;
-      const root = h.bolt.look === 'root', mC = root ? rootMark : markCol, bC = root ? rootCol : boltCol;
+      const root = h.bolt.look === 'root', load = h.bolt.look === 'load', mC = root ? rootMark : load ? loadMark : markCol, bC = root ? rootCol : boltCol;
       if (e.state === ES.WINDUP) {
         const t = clamp(e.stateTime / h.startup, 0, 1), flick = calm ? 1 : 0.85 + 0.15 * Math.sin(e.stateTime * 15);   // under 3 Hz
-        const r = (root ? RT.mark : C.mark) / 2 * (B.locked ? 1 - 0.25 * t : 1.15);
+        const r = (root ? RT.mark : load ? LD.mark : C.mark) / 2 * (B.locked ? 1 - 0.25 * t : 1.15);
         for (let L = 0; L < 2; L++) {
           const s = r * MARK_R[L], k = MARK_K[L];
           dummy.position.set(B.x, B.y + 0.05, B.z); dummy.rotation.set(0, 0, 0); dummy.scale.set(s, 1, s); dummy.updateMatrix();
@@ -75,12 +78,12 @@ const stormRend = (() => {
         const key = e.attackNo * 64 + e.hitIndex;
         if (struck.get(e) !== key) {
           struck.set(e, key);
-          spawnBurst(v.set(B.x, B.y + 0.3, B.z), root ? ROOT_STRIKE : STRIKE);
-          if (Math.hypot(Game.player.x - B.x, Game.player.z - B.z) < 14) Game.addShake(root ? 0.08 : 0.18, 0.07);
+          spawnBurst(v.set(B.x, B.y + 0.3, B.z), root ? ROOT_STRIKE : load ? LOAD_STRIKE : STRIKE);
+          if (Math.hypot(Game.player.x - B.x, Game.player.z - B.z) < 14) Game.addShake(root ? 0.08 : load ? 0.12 : 0.18, 0.07);
         }
         const life = 1 - clamp(e.stateTime / (C.flash + h.active), 0, 1);
         let x0 = B.x, y0 = B.y, z0 = B.z, seed = key * 13.7 + (calm ? 0 : Math.floor(e.stateTime * 30));
-        for (let i = 0; i < SEG && bi < BOLTS - 1; i++) {   // up the column, each joint knocked aside a little
+        for (let i = 0; i < (load ? 0 : SEG) && bi < BOLTS - 1; i++) {   // up the column, each joint knocked aside a little
           const top = (i + 1) / SEG, j = i + 1 < SEG ? (root ? RT.jag : C.jag) * Math.min(1, top * 2) : 0;
           const x1 = B.x + Math.sin(seed + i * 2.3) * j, z1 = B.z + Math.cos(seed * 1.3 + i * 1.7) * j, y1 = B.y + (root ? RT.height * Math.min(1, e.stateTime / 0.08) : C.height) * top;
           d.set(x1 - x0, y1 - y0, z1 - z0); const len = d.length(); d.multiplyScalar(1 / len);

@@ -107,3 +107,16 @@ takes it. If Bellbrawl lands first and takes Stormhold's door, its end sails her
   rule). The pair on one air line: chosen, because it is the boss's own rule and it makes the order of your blows the
   fight. Call: a wound is pumped back, never a death undone (Wreck Throne owns rising). Override: a reader who clears a
   fight by focusing one foe at a time and never notices the line (the pump too slow to matter).
+- **Pass 446, the build.** The air line in the engine (`js/airline.js`, run by the server's simulation too, so Boss
+  Rush and the page hold it alike) and seen (`js/airline-view.js`: a red hose between partners, air pulses running to a
+  wound pumping back, a ring at each wounded foe's feet draining to the moment it pumps). Every foe's `line` is data in
+  `js/levels/brassdeep-foes.js`; the level's `airline` holds the clock, the pump and the survivor's suit; a hit with
+  `pump: true` is Ironlung's crank. Five foes of their own in Blender (`tools/blender/bd_*.py` on `brassdeep_kit.py`):
+  the mudlark in a brass bonnet, the bellhead in a full helmet with lit ports, the tender in a knit cap, the craneman in
+  rust overalls, Old Ironlung the biggest with the pump on his back. The town's pieces (`bd_places.py`): air pumps,
+  tin shacks, drowned belfries, derricks, diving bells on frames, the great bell under the boss's deck. Stormhold's
+  door sails here.
+  - Call: the great bell's deck wider than Stormhold's flensing deck, the widest duel before it (two sisters, each
+    twice your height). The bell's model scales with it.
+  - Call: the line's clock long enough to land a blow on the partner after a combo on the first, short enough that a
+    whole combo on one foe alone gets pumped back (`brassdeep-airline`). Tuned against fresh-play below.

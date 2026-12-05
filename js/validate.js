@@ -812,9 +812,9 @@ function validateData({ visual = true } = {}) {
       // the wind-up. Never with another way of placing the blow, and never with less than CONFIG.storm.minTell s of mark.
       if ('bolt' in h) {
         const B = h.bolt, b = h.box || a.box || {};
-        need((B === true || (B && typeof B === 'object' && (!('lock' in B) || (num(B.lock) && B.lock > 0 && B.lock < 1)) && (!('look' in B) || ['storm', 'root'].includes(B.look))))
+        need((B === true || (B && typeof B === 'object' && (!('lock' in B) || (num(B.lock) && B.lock > 0 && B.lock < 1)) && (!('look' in B) || ['storm', 'root', 'load'].includes(B.look))))
           && !h.echo && !h.seam && !h.erupt && !h.leap && !h.blink && !h.step && !b.ring && b.fwd === 0 && !a.projectile,
-          `${tag}: hit ${i + 1}'s bolt must be true or { lock (0 to 1), look ('storm' or 'root') }, its box centred on the mark (fwd 0); not with an echo, seam, erupt, leap, blink, step, ring or projectile.`);
+          `${tag}: hit ${i + 1}'s bolt must be true or { lock (0 to 1), look ('storm', 'root' or 'load') }, its box centred on the mark (fwd 0); not with an echo, seam, erupt, leap, blink, step, ring or projectile.`);
         need(h.startup >= CONFIG.storm.minTell - 1e-6, `${tag}: hit ${i + 1}'s bolt needs a wind-up of at least ${CONFIG.storm.minTell} s (its mark).`);
       }
       if ('pump' in h) need(h.pump === true, `${tag}: hit ${i + 1}'s pump is true: as it lands, every loose wound on its owner's air line pumps back (js/airline.js, pass 446).`);

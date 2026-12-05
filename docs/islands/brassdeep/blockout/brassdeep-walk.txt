@@ -1,0 +1,18 @@
+  ok: brassdeep is a Story level in the page
+  ok: landing: walked in, 2 foe(s) there, settled, walked out
+  ok: pumps: walked in, 4 foe(s) there, settled, walked out
+  ok: roofs: walked in, 4 foe(s) there, settled, walked out
+  ok: belfry: walked in, 6 foe(s) there, settled, walked out
+  ok: market: walked in, 6 foe(s) there, settled, walked out
+  ok: cranes: walked in, 5 foe(s) there, settled, walked out
+  ok: dome: walked in, 8 foe(s) there, settled, walked out
+  ok: hulls: walked in, 8 foe(s) there, settled, walked out
+  ok: ropewalk: walked in, 8 foe(s) there, settled, walked out
+  ok: bells: walked in, 8 foe(s) there, settled, walked out
+  ok: gantry: walked in, 10 foe(s) there, settled, walked out
+  ok: causeway: walked in, 14 foe(s) there, settled, walked out
+  ok: walked up the last stair to the boss (bd-greatbell); scenes played: bd-opening, bd-sisters
+  ok: the boss stands in his arena (hale, 29.7 m from the player)
+  ok: the result shows once he falls
+  ok: console clean
+walked 621 m, shore to boss, in 137 s of game time (fights settled by script)

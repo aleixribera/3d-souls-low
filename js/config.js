@@ -1490,6 +1490,9 @@ const CONFIG = {
     // (pass 396) `root`: a bolt's look 'root' (the Capman's Root Burst): its mark, colours, a short thick root, little jag
     stormRend: { mark: 2.6, markColor: 0x9fc4ff, boltColor: 0xd8e8ff, height: 26, segs: 12, width: 0.32, jag: 1.5, flash: 0.28,
       root: { mark: 1.8, markColor: 0x6ae8e0, color: 0xb0f0c8, height: 2.2, width: 0.9, jag: 0.25 },
+      // (pass 446) `look: 'load'` (Brassdeep's craneman, js/load-drop.js): an amber mark, then a salvage load on its rope
+      // drops onto it from `height` m: no column of light. `size` m the load, `sway` m its swing while it hangs.
+      load: { mark: 2.6, markColor: 0xffa424, height: 4.5, size: 1.2, sway: 0.35, body: 0x7a4a2c, top: 0xb07040, rope: 0x24180f, ink: 0x120c08 },
       stormColor: 0xa8ccff },
     // Freeflow's sign over a foe's head (pass 408, js/signal-signs.js): `size` m across, `lift` m over its drawn top,
     // swelling `grow` of its size by the strike; it stays `hold` s into the strike. Blue: countered; red: dodge or jump.

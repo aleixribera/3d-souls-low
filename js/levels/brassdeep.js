@@ -45,7 +45,7 @@ const BRASSDEEP = (() => {
   // ---- The palette: a white overcast noon over sea-green water; wet raft planks, green drowned tiles, brass ----
   const raft = { floor: 0x8a7458, wall: 0x5a4a38 }, tiles = { floor: 0x4e8a76, wall: 0x2e5a4e }, gallery = { floor: 0xa8a090, wall: 0x6e6a5e };
   const barge = { floor: 0x5a5048, wall: 0x3a3430 }, copper = { floor: 0x5aa890, wall: 0x2e6a5a }, steel = { floor: 0x6a6e72, wall: 0x44484c };
-  const brass = { floor: 0xc8902e, wall: 0x7a5a20 };
+  const brass = { floor: 0x7c6234, wall: 0x5a4220, ground: 'metal' };   // riveted plate, dulled by the sea (a bright brass read as a flat orange disk)
   // Every edge a rail or a kerb over the water; railGuard (as Stormhold's): bodies meet every rail 3 m higher than drawn,
   // so no knock or throw carries one into the sea.
   const R_ = 'rail', KERB = 0.5, railGuard = 3, WALK_RAIL = 1.0;
