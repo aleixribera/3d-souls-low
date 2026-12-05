@@ -8,7 +8,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Pass 337 (Story): level 1 foes met, 6/7/7. Pass 340: bars, lock mark, tells over each foe's drawn top;
   his face lit; met (`docs/story/foes/bars-340.jpg`, `tells-340.jpg`).
 - 294 (Bosses): Aldric reworked; awaits Aleix.
-- Pass 342 (Bosses): Brann's front reads at sunset, 1 of 1: met, judges 6/6/6 (`atmosphere.front`, `docs/bosses/brann-342.jpg`).
+- Pass 344 (Bosses): Brann polish met: after preferred 4/4, 6/5/5.5/5.5 vs 4 (`docs/bosses/brann-344.jpg`).
 - 332 (Bosses): `stature` 2 of 2 cut: shaped legs, necks, fitted coat; Warden 5/5/5, Ostrey 4/4/5 (`docs/bosses/stature-332.jpg`).
 - 313/315 (Story): tutorial met, Gull Rock a yard (`js/course.js`).
 - Story: S1-S3, S7 met; S4 under way.

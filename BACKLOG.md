@@ -46,7 +46,8 @@ which R5a and R5 replace).
 - Gemini (pass 300, the Lightkeeper; judge picked her 8/10 but 5/10 against Elden Ring): she reads as a robed mage at the camera; try scale 2.4+ (weapon-probe floor sinks grow), wings or an extra arm of light for an asymmetric silhouette, a trailing hem.
 - Big Bertil (pass 289, grinning rusted helm, hunched; judge picked it over 261 but 4/10 vs Elden Ring): taller, broader upper body (a bigger hump and pauldron), the phone width unchecked (rush-clip SIZE=390x844 times out on the card picker), front frame after the pauldron.
 - Open: King's Blade (269) red parry tell read as fire, rime whitens him; Hunger (257) forelegs apelike head-on, steep back.
-- Brann polish (judges 342): lavender breeches, the off-hand hook unclear, the hat a spiky mass mid-swing, blocky hands.
+- Brann (judges 344): at fight distance the hook side still reads as a pale blob (pauldron and hook, the brightest
+  thing on him) and the bill hand as a red block; try a darker pauldron and a bigger glove.
 ## Combat and online
 - Camera (343): dither a foe between camera and player; Brann's deck brazier needs a box (`docs/camera.md`).
 - Cut (pass 331): Odo's broken rally read in one strip. The shatter and the crewmate in shot pass; a row showing the break then a later landed rally read as "the shout went through" (`tools/foe-kit-frames.cjs rally`): judge the break and the landed rally as separate rows.
