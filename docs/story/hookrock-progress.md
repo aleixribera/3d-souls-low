@@ -44,6 +44,14 @@ plateau is unused but for the summit stair. Next look pass: bend Gallery One, an
 `node tests/hookrock-blockout.cjs` (this PC, 2026-12-05): the level file's work at load 0.12 ms against Corvel's 7.2 ms;
 its terrain build 4.8 ms against Corvel's 3.6 ms (shaped floors), held within twice Corvel's.
 
+### The walk
+
+`camera-walk --level=hookrock --clip=hookrock-walk` on the laptop (2026-12-05): the game's own movement walked the
+`route` from the cell to the yard, 652 m, no point unreached, no stuck; `docs/scorecard/now/camera-hookrock-walk.mp4`
+(94 s). Seen in it: on the lamp and yard stairs, walled both sides and 12 m wide, the camera sits low and close on the
+player's back. The camera pass widens them or opens their walls to rails. (The laptop's ffmpeg has no libx264: the clip
+was encoded on this PC from its frames.)
+
 ### How to see it
 
 - Plan: `node tools/corvel-plan.cjs hookrock` -> `docs/scorecard/now/hookrock-plan.jpg`.

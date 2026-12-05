@@ -6,7 +6,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 361 (Camera, notes 1-3): met (`docs/camera.md`). Open: walk hidden 3->8, cut 5->10; proximity hold.
 - Pass 373 (Story, S5 clean slate, 1 of 2): old road, foes, models, tests, drafts out (`docs/clean-slate.md`); check: game loads, Story runs Gull Rock then Corvel, Rush every boss, lobby tests, CI green.
 - 363 (Combat, note 11, 1 of 2): no shield anywhere; two-hand guard; deflects read on 3 levels (`docs/player-363/`). Judge 4/10: guard "arms over head". Next: blade outside his outline.
-- Pass 367 (Story, S5): tier 2 sheets from boss renders (`docs/islands/`); met, for the loop's critique.
+- 370 (Story, S5, Hook Rock block-out, 1 of 1): met: 13 fights, 22 foes, walked to the yard, #dev (`docs/story/hookrock-progress.md`).
 - 362 (Story): notes 4-6 met (readers): dash step used, lit wheel and SET SAIL card (boat 7/10), foe marks named 8-9/10. Open: camera faced away from the boat after its scene (fresh-play).
 - 337/340 (Story): level 1 foes met 6/7/7; bars and tells over each foe's top (`docs/story/foes/`).
 - 294 (Bosses): Aldric reworked; awaits Aleix.
