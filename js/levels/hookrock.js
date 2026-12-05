@@ -31,7 +31,10 @@
 const HOOKROCK = (() => {
   const r3 = v => Math.round(v * 1000) / 1000, E = Math.PI / 2;
   const face = (x, z, at) => Math.atan2(at[0] - x, at[1] - z);   // a facing from (x, z) toward a point
-  const W_ = 'wall', R_ = 'rail', O_ = 'open', K_ = 'rock', railHeight = 1.1;
+  // (pass 407) railGuard, as Corvel's (pass 386): every rail here stands over a drop (the sea under the walls, the stack's
+  // floors), and a blow carried bodies over the 1.1 m rail: fresh-play fell off Bertil's yard, a riot's Turnkey off the
+  // Gale Walls. Bodies meet the rails 3 m higher, unseen.
+  const W_ = 'wall', R_ = 'rail', O_ = 'open', K_ = 'rock', railHeight = 1.1, railGuard = 3;
   const poly = r => [[r[0], r[2]], [r[1], r[2]], [r[1], r[3]], [r[0], r[3]]];
 
   // ---- The places, in the order you walk them (each outline counter-clockwise; an edge per side) ----
@@ -65,7 +68,7 @@ const HOOKROCK = (() => {
   // Wet whitewash and grey stone (the sheet's palette): each floor a shade of slate, lighter as you climb.
   const cellStone = { floor: 0x4a4e54, wall: 0x6e7278 }, wetStone = { floor: 0x5a6068, wall: 0x8a9098 };
   const whitewash = { floor: 0x646a70, wall: 0xb4b8bc }, yardStone = { floor: 0x6c7076, wall: 0x9a9ea4 };
-  const room = (id, outline, y, look, edges, o = {}) => ({ id, outline, ...(y ? { y } : {}), open: true, ...look, edges, railHeight, ...o });
+  const room = (id, outline, y, look, edges, o = {}) => ({ id, outline, ...(y ? { y } : {}), open: true, ...look, edges, railHeight, railGuard, ...o });
   const rooms = [
     room('cell', CELL, 0, cellStone, [W_, W_, W_, O_, W_, W_], { height: 10 }),
     room('deep-cells', DEEP, 0, cellStone, [W_, W_, O_, W_, W_, O_, W_, O_, W_, W_], { height: 10 }),
@@ -86,11 +89,11 @@ const HOOKROCK = (() => {
       pillars: [[-8, 39.5, 3], [11, 38.5, 3], [-10, 49.5, 3], [13.5, 46.5, 3]], pillarHeight: 3 }),
   ];
   const ramps = [
-    { id: 'seaward-stair', rect: SEAWARD, axis: 'z', from: 0, to: 10, stairs: true, height: 8, edges: { e: R_, w: K_ }, railHeight, ...wetStone },
-    { id: 'laundry-stair', rect: LAUNDRY_STAIR, axis: 'x', from: 18, to: 10, stairs: true, height: 8, edges: { n: R_, s: K_ }, railHeight, ...whitewash },
-    { id: 'gale-stair', rect: GALE_STAIR, axis: 'z', from: 26, to: 18, stairs: true, height: 8, edges: { w: R_, e: K_ }, railHeight, ...wetStone },
-    { id: 'bend-stair', rect: BEND_STAIR, axis: 'x', from: 26, to: 34, stairs: true, height: 8, edges: { s: R_, n: K_ }, railHeight, ...wetStone },
-    { id: 'light-stair', rect: LIGHT_STAIR, axis: 'z', from: 34, to: 42, stairs: true, height: 6, edges: { e: R_, w: R_ }, railHeight, ...whitewash },
+    { id: 'seaward-stair', rect: SEAWARD, axis: 'z', from: 0, to: 10, stairs: true, height: 8, edges: { e: R_, w: K_ }, railHeight, railGuard, ...wetStone },
+    { id: 'laundry-stair', rect: LAUNDRY_STAIR, axis: 'x', from: 18, to: 10, stairs: true, height: 8, edges: { n: R_, s: K_ }, railHeight, railGuard, ...whitewash },
+    { id: 'gale-stair', rect: GALE_STAIR, axis: 'z', from: 26, to: 18, stairs: true, height: 8, edges: { w: R_, e: K_ }, railHeight, railGuard, ...wetStone },
+    { id: 'bend-stair', rect: BEND_STAIR, axis: 'x', from: 26, to: 34, stairs: true, height: 8, edges: { s: R_, n: K_ }, railHeight, railGuard, ...wetStone },
+    { id: 'light-stair', rect: LIGHT_STAIR, axis: 'z', from: 34, to: 42, stairs: true, height: 6, edges: { e: R_, w: R_ }, railHeight, railGuard, ...whitewash },
     { id: 'lamp-stair', rect: LAMP_STAIR, axis: 'z', from: 42, to: 48, stairs: true, height: 6, edges: { e: W_, w: W_ }, ...whitewash },
     { id: 'yard-stair', rect: YARD_STAIR, axis: 'z', from: 48, to: 52, stairs: true, height: 6, edges: { e: W_, w: W_ }, ...yardStone },
   ];

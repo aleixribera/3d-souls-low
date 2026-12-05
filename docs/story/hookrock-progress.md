@@ -209,10 +209,14 @@ sides a riot (7 of 13: flood, gallery, mess, kitchens, gale, bend, landing; the 
   `.scratch`-style probe (moves per step of hr-gale's three): 179 steps over 0.15 m before, none over 0.3 m after.
 - **Walk-home** (js/enemy.js RETURN, `CONFIG.enemy.returnGiveUp` 4 s): a foe walking home that gets no nearer for 4 s
   (it walks straight: another floor or a wall between) is set back at home, so a fight is never left unwinnable.
-- **fresh-play's bot** walks to a live foe away from its post (it stood at an empty post for 11,800 s), and joins a
-  riot whose foes are busy with each other (riot.prey) as it already walked up to `still` foes. Flood, kitchens and gale
-  riots were settled by script at 150 s before; now 41-61 s each.
-- `fresh-play --level=hookrock`: stuck 0, Bertil falls, console clean (`docs/islands/hookrock/final/fresh-play.txt`).
+- **fresh-play's bot** walks to a live foe away from its post (it stood at an empty post for 11,800 s), joins a riot
+  whose foes are busy with each other (riot.prey) as it already walked up to `still` foes, strikes a foe that only a blow
+  wakes (Hushfall's at prayer: 10,000 s at hf-shore's post), and counts a fight only within 40 m (Hushfall's hall woke
+  240 m off at the start and held it 150 s). Flood, kitchens and gale riots were settled by script at 150 s; now none.
+  Hushfall's fresh-play now reaches the Warden's fall (all ok, 2948 s; its leash churn and 5 settled fights are its own).
+- **Rail guards** (data, as Corvel's pass 386): Hook Rock's rails stand over drops, and bodies went over the 1.1 m
+  rail (fresh-play fell off Bertil's yard at -10, 51.8): `railGuard: 3` on every room and stair rail.
+- `fresh-play --level=hookrock`: stuck 0, no fight settled, no fall, Bertil falls, console clean (`docs/islands/hookrock/final/fresh-play.txt`).
   `camera-walk --level=hookrock` (laptop): 652 m, hidden/cut/jump/stair 0.
 - Boss tries at 64 fights (`tools/story-curve.cjs 64 --level=<id>`), not tuned (freeflow replaces it): Brann 1.1, the
   Hunger 1.5, Bertil 3.0. Pass 400's 4.0 for the Hunger was 8 fights' noise.

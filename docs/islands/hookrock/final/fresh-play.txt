@@ -1,49 +1,51 @@
 t 0 s: fight hr-cells wakes, 1 awake; walked 0 s since the last fight's end
-t 10 s: fight hr-cells over in 10 s (peak 1 at once)
-t 17 s: fight hr-flood wakes, 2 awake; walked 7 s since the last fight's end
-t 69 s: fight hr-flood over in 53 s (peak 2 at once)
-t 77 s: fight hr-stair wakes, 1 awake; walked 8 s since the last fight's end
-t 94 s: fight hr-stair over in 16 s (peak 1 at once)
-t 95 s: fight hr-gallery wakes, 2 awake; walked 1 s since the last fight's end
-t 132 s: fight hr-gallery over in 37 s (peak 2 at once)
-t 135 s: fight hr-gallery-end wakes, 1 awake; walked 3 s since the last fight's end
-t 168 s: fight hr-gallery-end over in 33 s (peak 1 at once)
-t 172 s: fight hr-laundry wakes, 1 awake; walked 4 s since the last fight's end
-t 217 s: checkpoint hr-laundry: health full true, heals full 4/4
-t 220 s: fight hr-laundry over in 48 s (peak 1 at once)
-t 226 s: fight hr-mess wakes, 2 awake; walked 6 s since the last fight's end
-t 226 s: forced a death in hr-mess (past checkpoint hr-laundry): the fights before stay won (6), its foes all stand again (true), full health (true), back at the checkpoint 47,74 (true)
-t 229 s: fight hr-mess wakes, 2 awake; walked 3 s since the last fight's end
-t 261 s: fight hr-mess over in 32 s (peak 2 at once)
-t 266 s: fight hr-kitchens wakes, 2 awake; walked 5 s since the last fight's end
-t 299 s: fight hr-kitchens over in 33 s (peak 2 at once)
-t 306 s: fight hr-gale wakes, 3 awake; walked 7 s since the last fight's end
-t 383 s: fight hr-gale over in 78 s (peak 3 at once)
-t 385 s: fight hr-bend wakes, 2 awake; walked 1 s since the last fight's end
-t 417 s: fight hr-bend over in 32 s (peak 2 at once)
-t 423 s: fight hr-wall-walk wakes, 1 awake; walked 6 s since the last fight's end
-t 442 s: fight hr-wall-walk over in 19 s (peak 1 at once)
-t 445 s: fight hr-light-foot wakes, 2 awake; walked 3 s since the last fight's end
-t 470 s: fight hr-light-foot over in 25 s (peak 2 at once)
-t 474 s: fight hr-landing wakes, 2 awake; walked 4 s since the last fight's end
-t 504 s: checkpoint hr-landing: health full true, heals full 4/4
-t 507 s: fight hr-landing over in 33 s (peak 2 at once)
-t 513 s: scene hr-bertil-in starts, camera at 0.64,49.89,14.95 looking at 0.50,49.50,20.52, yaw -37.73, player 0.50,48.03,20.06
-t 514 s: fight hr-bertil wakes, 1 awake; walked 8 s since the last fight's end
-t 640 s: scene hr-end starts, camera at 0.71,55.20,39.36 looking at 2.90,55.04,30.93, yaw 2.82, player 2.63,52.00,31.57
+t 12 s: fight hr-cells over in 12 s (peak 1 at once)
+t 19 s: fight hr-flood wakes, 2 awake; walked 7 s since the last fight's end
+t 50 s: fight hr-flood over in 32 s (peak 2 at once)
+t 55 s: fight hr-stair wakes, 1 awake; walked 5 s since the last fight's end
+t 68 s: fight hr-stair over in 13 s (peak 1 at once)
+t 69 s: fight hr-gallery wakes, 2 awake; walked 1 s since the last fight's end
+t 122 s: fight hr-gallery over in 53 s (peak 2 at once)
+t 125 s: fight hr-gallery-end wakes, 1 awake; walked 3 s since the last fight's end
+t 139 s: fight hr-gallery-end over in 14 s (peak 1 at once)
+t 143 s: fight hr-laundry wakes, 1 awake; walked 4 s since the last fight's end
+t 181 s: checkpoint hr-laundry: health full true, heals full 4/4
+t 184 s: fight hr-laundry over in 40 s (peak 1 at once)
+t 191 s: fight hr-mess wakes, 2 awake; walked 7 s since the last fight's end
+t 191 s: forced a death in hr-mess (past checkpoint hr-laundry): the fights before stay won (6), its foes all stand again (true), full health (true), back at the checkpoint 47,74 (true)
+t 194 s: fight hr-mess wakes, 2 awake; walked 3 s since the last fight's end
+t 260 s: fight hr-mess over in 66 s (peak 2 at once)
+t 264 s: fight hr-kitchens wakes, 2 awake; walked 4 s since the last fight's end
+t 284 s: fight hr-kitchens over in 20 s (peak 2 at once)
+t 290 s: fight hr-gale wakes, 3 awake; walked 6 s since the last fight's end
+t 336 s: fight hr-gale over in 46 s (peak 3 at once)
+t 340 s: fight hr-bend wakes, 2 awake; walked 4 s since the last fight's end
+t 379 s: fight hr-bend over in 39 s (peak 2 at once)
+t 386 s: fight hr-wall-walk wakes, 1 awake; walked 6 s since the last fight's end
+t 395 s: fight hr-wall-walk over in 9 s (peak 1 at once)
+t 397 s: fight hr-light-foot wakes, 2 awake; walked 2 s since the last fight's end
+t 430 s: fight hr-light-foot over in 33 s (peak 2 at once)
+t 433 s: fight hr-landing wakes, 2 awake; walked 3 s since the last fight's end
+t 459 s: checkpoint hr-landing: health full true, heals full 4/4
+t 462 s: fight hr-landing over in 29 s (peak 2 at once)
+t 468 s: scene hr-bertil-in starts, camera at 3.92,49.89,14.95 looking at 3.50,49.50,20.51, yaw 12.47, player 3.50,48.02,20.05
+t 469 s: fight hr-bertil wakes, 1 awake; walked 8 s since the last fight's end
+t 585 s: death at 18.5,54.9,41.8
+t 587 s: fight hr-bertil wakes, 1 awake; walked 126 s since the last fight's end
+t 695 s: scene hr-end starts, camera at -3.27,52.64,23.80 looking at 3.62,51.91,23.83, yaw 1.52, player 2.80,49.80,23.60
 
 fights:
-hr-cells: peak 1 awake, 10 s
-hr-flood: peak 2 awake, 53 s
-hr-stair: peak 1 awake, 16 s
-hr-gallery: peak 2 awake, 37 s
-hr-gallery-end: peak 1 awake, 33 s
-hr-laundry: peak 1 awake, 48 s
-hr-mess: peak 2 awake, 32 s
-hr-kitchens: peak 2 awake, 33 s
-hr-gale: peak 3 awake, 78 s
-hr-bend: peak 2 awake, 32 s
-hr-wall-walk: peak 1 awake, 19 s
-hr-light-foot: peak 2 awake, 25 s
-hr-landing: peak 2 awake, 33 s
+hr-cells: peak 1 awake, 12 s
+hr-flood: peak 2 awake, 32 s
+hr-stair: peak 1 awake, 13 s
+hr-gallery: peak 2 awake, 53 s
+hr-gallery-end: peak 1 awake, 14 s
+hr-laundry: peak 1 awake, 40 s
+hr-mess: peak 2 awake, 66 s
+hr-kitchens: peak 2 awake, 20 s
+hr-gale: peak 3 awake, 46 s
+hr-bend: peak 2 awake, 39 s
+hr-wall-walk: peak 1 awake, 9 s
+hr-light-foot: peak 2 awake, 33 s
+hr-landing: peak 2 awake, 29 s
 

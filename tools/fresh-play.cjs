@@ -93,7 +93,9 @@ function install() {
     return pts.reverse();
   };
   const brain = bot.create(BOT_PROFILES[0]);
-  const awake = () => Game.enemies.filter(e => e.alive() && !e.figure && !e.in('unaware') && e.zone);
+  // (pass 407) within 40 m: a fight woken far off (Hushfall's hall, 240 m away, by a bell at the start) is not one the
+  // player is in until its foes come; the bot stood 150 s waiting for them, then at a post for hours
+  const awake = () => Game.enemies.filter(e => e.alive() && !e.figure && !e.in('unaware') && e.zone && Math.hypot(e.x - Game.player.x, e.z - Game.player.z) < 40);
   F.awake = () => awake().length;
   // the stick: toward the path's next point while walking, the bot's while a foe is awake
   F.stick = () => {
@@ -116,6 +118,19 @@ function install() {
       }
       return mv;
     }
+    // (pass 407) At the post and nothing woke: a foe that wakes only to a blow (Hushfall's at prayer, asleep) is walked up
+    // to and struck, as a player creeps up and strikes first (the bot stood at hf-shore's post 10,000 s).
+    const k = F.poke;
+    if (k && k.alive() && k.in('unaware') && !k.figure) {
+      if (p.ctl !== brain.hands) p.ctl = brain.hands;
+      brain.hands.tick(STEP);
+      const dx = k.x - p.x, dz = k.z - p.z, l = Math.hypot(dx, dz) || 1;
+      if (l - p.radius - k.radius > 0.9) return { x: dx / l, z: dz / l, has: true };
+      p.yaw = Math.atan2(dx, dz);
+      if (!brain.hands.peek('light')) brain.hands.press('light');
+      return { x: 0, z: 0, has: false };
+    }
+    F.poke = null;
     if (p.ctl !== input) p.ctl = input;
     const P = F.path; if (!P || F.k >= P.length) return { x: 0, z: 0, has: false };
     let q = P[F.k];
@@ -151,7 +166,7 @@ function install() {
       if (F.died) { F.died = false; beats.push({ kind: 'death', awake: F.awake(), at: [p.x, p.y, p.z].map(v => +v.toFixed(1)), fall: p.y < world.killY + 1 }); break; }
       if (storyCutscene.active) continue;
       const n2 = F.awake();
-      if (F.mode !== 'fight' && n2) { F.mode = 'fight'; F.fight = { t0: F.t, peak: n2, zones: [...new Set(awake().map(e => e.zone.id || e.zone))] }; beats.push({ kind: 'fight', n: n2, zones: F.fight.zones }); break; }
+      if (F.mode !== 'fight' && n2) { F.poke = null; F.mode = 'fight'; F.fight = { t0: F.t, peak: n2, zones: [...new Set(awake().map(e => e.zone.id || e.zone))] }; beats.push({ kind: 'fight', n: n2, zones: F.fight.zones }); break; }
       if (F.mode === 'fight') {
         F.fight.peak = Math.max(F.fight.peak, n2);
         for (const e of awake()) { const id = e.zone.id || e.zone; if (!F.fight.zones.includes(id)) F.fight.zones.push(id); }
@@ -164,10 +179,16 @@ function install() {
       if (!F.path) { const g = F.next(); if (!g) { beats.push({ kind: 'done' }); break; }
         F.goal = g; F.path = F.plan([p.x, p.z, p.y], g.to); F.k = 0; F.best = Infinity; F.still = 0;
         if (!F.path) { beats.push({ kind: 'noPath', goal: g }); break; } }
+      if (F.poke) { F.still = 0; continue; }   // walking up to strike a foe that never wakes (F.stick)
       const left = (F.path.length - F.k) + Math.hypot(F.path[Math.min(F.k, F.path.length - 1)][0] - p.x, F.path[Math.min(F.k, F.path.length - 1)][1] - p.z);
       if (left < F.best - 0.05) { F.best = left; F.still = 0; } else F.still += STEP;
       if (F.still > 4) { beats.push({ kind: 'stuck', at: [p.x, p.y, p.z].map(v => +v.toFixed(1)), goal: F.goal.id }); F.still = 0; break; }
-      if (F.k >= F.path.length) { F.path = null; }   // at the post and no fight woke: plan again (the next goal)
+      if (F.k >= F.path.length) {   // at the post and no fight woke: plan again (the next goal), or strike a foe that only a blow wakes
+        F.path = null;
+        const z = Game.zones.find(q => q.id === F.goal.id), near = z && z.actors.filter(e => e.alive() && e.in('unaware') && !e.figure)
+          .sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0];
+        if (near && Math.hypot(near.x - p.x, near.z - p.z) < 8) F.poke = near;
+      }
       if (p.y < world.killY + 0.5) { beats.push({ kind: 'fall', at: [p.x, p.y, p.z].map(v => +v.toFixed(1)) }); break; }
     }
     return beats;
