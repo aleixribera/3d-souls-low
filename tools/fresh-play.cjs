@@ -20,14 +20,16 @@
 // walked and fought the same way to its boss's fall and the result; the goals are each fight's first foe's post. Without --level (or with the level the tutorial's helm sails to), the new save
 // above: the title, the tutorial level (the one with a `course`), its helm, Set sail, and the level it sails to.
 // Usage: node tools/browser-lock.cjs run <pass> -- node tools/fresh-play.cjs [--level=<id>] [--no-death] [--limit=<s per fight>]
+//   [--draw-every=<n>] (one GPU draw in n frames between shots, default 5; 1 draws every frame)
 require('../tests/low-priority.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('../tests/browser.cjs');
 const { createServer } = require('../server/index.cjs');
 
-const flags = require('./level-way.cjs').args(process.argv.slice(2), ['level', 'limit']), flag = n => (flags.find(f => f.startsWith(`--${n}=`)) || '').slice(n.length + 3);
+const flags = require('./level-way.cjs').args(process.argv.slice(2), ['level', 'limit', 'draw-every']), flag = n => (flags.find(f => f.startsWith(`--${n}=`)) || '').slice(n.length + 3);
 const out = process.env.OUT ? path.resolve(process.env.OUT) : path.join(__dirname, '..', 'docs', 'scorecard', 'now');
+const DRAW_EVERY = +flag('draw-every') || 5;   // one real draw in this many renders (1: every frame, as before pass 390)
 const LIMIT = +flag('limit') || 150, forceDeath = !flags.includes('--no-death'), target = flag('level') || null;
 const levelWay = require('./level-way.cjs');
 const short = id => id.replace(/^[^-]+-/, '');   // a zone's or a scene's id without its level's prefix (cv-dock: dock)
@@ -38,6 +40,12 @@ function install() {
   const { sim } = __arena.tests, STEP = CONFIG.step;
   events.on('playerDeath', () => { F.deaths++; F.died = true; });
   events.on('storyCheckpoint', d => { F.checkpoints.push(d.zone); F.newCp = d.zone; });
+  // (pass 390) Game.render runs whole every 3rd step (camera, glides, HUD, effects on the drawn clock), but only one in
+  // DRAW_EVERY of those frames goes to the GPU, and every frame a shot takes: the frames took 2.75 ms a game step on the
+  // laptop (141 s of a 329 s run), 1.0 ms drawing one in five. Drawing changes no game state (AGENTS.md rule 5); the
+  // bot's fights differ from run to run either way (two runs of one build part within 5 s), the checks come out the same.
+  const draw = visuals.draw; let drawn = 0;
+  visuals.draw = function () { if (F.drawAll || ++drawn % DRAW_EVERY_ === 0) return draw.apply(this, arguments); };
   const G = 0.5;
   F.plan = (from, to) => {   // A* over 0.5 m cells of walkable floor (tools/camera-walk.cjs)
     const p = Game.player, r = p.radius + 0.15, key = (i, j, y) => `${i},${j},${Math.round(y * 2)}`;
@@ -179,9 +187,10 @@ const SECS = `(s => { const { sim } = __arena.tests; for (let i = 0, n = Math.ro
   let nShot = 0;
   const shot = async beat => {
     const name = `fresh-${String(++nShot).padStart(2, '0')}-${beat.replace(/[^a-z0-9-]+/gi, '-')}.jpg`;
-    await page.evaluate(() => { if (Game.manualClock) Game.render(1, CONFIG.step); }); await page.waitForTimeout(120);
+    await page.evaluate(() => { if (window.__fresh) __fresh.drawAll = true; if (Game.manualClock) Game.render(1, CONFIG.step); }); await page.waitForTimeout(120);
     await page.evaluate(() => { if (Game.manualClock) Game.render(1, CONFIG.step); });
     await page.screenshot({ path: path.join(out, name), type: 'jpeg', quality: 80 });
+    await page.evaluate(() => { if (window.__fresh) __fresh.drawAll = false; });
     const ov = await page.evaluate(() => window.__fresh ? __fresh.overlaps() : []);
     if (ov.length) note(`overlap at ${name}: ${ov.slice(0, 3).join('; ')}`);
     console.log(`    frame ${name}`);
@@ -205,7 +214,7 @@ const SECS = `(s => { const { sim } = __arena.tests; for (let i = 0, n = Math.ro
     const first = await page.evaluate(() => ({ id: Game.level.id, name: Game.level.name })), tag = first.id.split('-')[0];
     step(true, `a new save: Story, Begin by Enter, ${first.name} loads`);
     // The test clock from here on.
-    await page.evaluate(install);
+    await page.evaluate(`(${install.toString().replace(/DRAW_EVERY_/g, DRAW_EVERY)})()`);
     await page.evaluate(`window.__secs = ${SECS}`);
     await page.evaluate(() => { __arena.tests.sim.begin(); Game.loading = 0; $('loading').classList.remove('show'); });
     if (await page.evaluate(() => storyCutscene.active)) {
@@ -252,7 +261,7 @@ const SECS = `(s => { const { sim } = __arena.tests; for (let i = 0, n = Math.ro
       await page.evaluate(() => { if (typeof showcase !== 'undefined' && showcase.running) showcase.stop(); });
       await page.evaluate(id => storyRun.draft(id), target);
       await page.waitForFunction(id => Game.level && Game.level.id === id && Game.loading <= 0, target, { timeout: 90000 });
-      await page.evaluate(install);
+      await page.evaluate(`(${install.toString().replace(/DRAW_EVERY_/g, DRAW_EVERY)})()`);
       await page.evaluate(`window.__secs = ${SECS}`);
       await page.evaluate(() => { __arena.tests.sim.begin(); Game.loading = 0; $('loading').classList.remove('show'); $('fade').classList.remove('show'); });
       here = await page.evaluate(() => ({ id: Game.level.id, name: Game.level.name }));
