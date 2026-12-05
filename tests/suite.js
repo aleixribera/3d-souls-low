@@ -457,7 +457,7 @@
       // The Ember Twin: its own model's ash, cracks and eyes, in ink; it stands on one frame.
       p.grantAbilities(['ember-twin']); wipe();
       const n2 = count();
-      abilityPowers.trigger('self', p, p.kit, 'flask', { enemy: e, x: p.x, y: p.y, z: p.z });
+      abilityPowers.trigger('self', p, p.kit, 'finisher', { enemy: e, x: p.x, y: p.y, z: p.z });
       for (let i = 0; i < 60; i++) sim.step(1, 1);
       const slots = new Set(); let inkedTwin = false;
       scene.traverse(o => { if (o.isMesh && o.visible && o.material && o.material.uniforms && o.material.uniforms.uInk && o.material.uniforms.uStone) { inkedTwin = true; slots.add(o.material.uniforms.uGlow.value); } });
@@ -1236,18 +1236,6 @@
       expect.ok(p.attack && p.attack.id === id, `${action} from the air: ${p.attack && p.attack.id}`);
     }
   });
-  test('pass 85 drinking: on the move, slower; a hit cuts the drink short', () => {
-    Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies(); sim.place(20, 0);
-    const p = Game.player; p.hp = p.maxHp * 0.3; sim.move(1, 0);
-    sim.press('flask'); sim.step(10);
-    const x0 = p.x; sim.step(10);
-    expect.ok(p.state === PS.USE_ITEM && p.x - x0 > 0.2, `walks while drinking (${(p.x - x0).toFixed(2)} m in 1/6 s)`);
-    expect.ok(Math.hypot(p.vx, p.vz) <= CONFIG.player.walkSpeed * CONFIG.player.drinkSpeedMul + 0.01, 'and slower');
-    sim.move(null);
-    const e = sim.spawn('hollow', p.x + 1.5, p.z); quiet(e);
-    p.takeHit(makeStrike(e.def.attacks[0]), e);
-    expect.ok(p.state !== PS.USE_ITEM, `a hit cuts the drink short (${p.state})`);
-  });
   test('pass 85 deflect: a block tap on the beat turns a blow; a mid-string one leaves the string going, the last opens it', () => {
     Game.startFight('pillagerCaptain'); sim.begin(); sturdy(Game.player); log.length = 0;
     const p = Game.player, e = Game.duel, combo = e.def.attacks.find(a => a.hits.length === 3), hp0 = p.hp;
@@ -1429,9 +1417,9 @@
     sim.press('light'); sim.until(() => p.attack && p.attackPhase() === PHASE.ACTIVE, 1); Game.render(1, STEP);
     expect.ok(T().glints === 1, `Keen Edge: a glint runs along the blade (${JSON.stringify(T())})`);
     sim.until(() => p.isFree(), 2);
-    // Quick Draught: the flask's glint.
-    A.events.emit('itemUsed', { item: 'flask', player: p }); Game.render(1, STEP);
-    expect.ok(T().flares === 1, 'Quick Draught: a glint on the flask');
+    // Second Wind (pass 409, was Quick Draught): a glint as rally wins health back.
+    A.events.emit('rallied', { player: p, amount: 5 }); Game.render(1, STEP);
+    expect.ok(T().flares === 1, 'Second Wind: a glint as rally wins health back');
     // Breaker: the glow's last share turns bone white.
     p.riposte = 1; Game.render(1, STEP); const early = p.rig.cwBone;
     p.riposte = 0.02; Game.render(1, STEP);
@@ -1573,10 +1561,10 @@
       fire('petal-storm', 'petals', { x: e.x, y: e.y, z: e.z });
       for (let i = 0; i < 12; i++) Game.render(1, STEP);
       expect.ok(R().petals >= 8 && played.includes('abilityPetals'), `Petal Storm: petals whirl (${R().petals})`);
-      p.inventory.flask.count = Math.max(1, p.inventory.flask.count); p.useItem('flask'); Game.render(1, STEP);
+      p.perk.unshaken = p.kit.perks['finisher/unshaken'].time; A.events.emit('abilityPerk', { body: p, perk: 'finisher/unshaken' }); Game.render(1, STEP);   // a Finishing Blow's (js/finisher.js impact)
       expect.ok(p.perk.unshaken > 0 && R().shell && played.includes('abilityClank'), 'Ironclad: a shell of plates');
-      p.takeHit({ damage: 1, knock: 6, poise: 0, heavy: true }, e); Game.render(1, STEP);
-      expect.ok(p.state === PS.USE_ITEM && R().pops > 0, `a heavy glances off; the drink goes on (${p.state})`);
+      const s0 = p.state; p.takeHit({ damage: 1, knock: 6, poise: 0, heavy: true }, e); Game.render(1, STEP);
+      expect.ok(p.state === s0 && R().pops > 0, `a heavy glances off; he does not flinch (${s0} to ${p.state})`);
       fire('grave-hound', 'hound', { strike: 1, mark: true });
       expect.ok(R().mark, 'Hunting Call: the boss marked');
       events.emit('strike', { strike: { damage: 1 }, attacker: p, target: e, at: { x: e.x, y: e.y + 1, z: e.z }, blocked: false }); Game.render(1, STEP);
@@ -2502,7 +2490,7 @@
   test('Controls: the laptop layout, and a key moved in Controls (swaps, spares, refusals, saved)', () => {
     const has = (a, c) => ACTIONS[a].includes(c);
     expect.ok(has('roll', 'ShiftLeft') && has('jump', 'Space') && has('light', 'KeyJ') && has('heavy', 'KeyK') && has('block', 'KeyL')
-      && has('lock', 'KeyQ') && has('switchTarget', 'Tab') && has('flask', 'KeyE') && has('rest', 'KeyF') && has('talk', 'KeyF'), 'Shift, Space, J, K, L, Q, Tab, E, F');
+      && has('lock', 'KeyQ') && has('switchTarget', 'Tab') && has('rest', 'KeyF') && has('talk', 'KeyF') && !Object.values(ACTIONS).some(c => c.includes('KeyE')), 'Shift, Space, J, K, L, Q, Tab, F; E free');
     expect.ok([1, 2, 3, 4].every(n => has(`ability${n}`, `Digit${n}`)), 'the number row holds the four ability keys');
     expect.ok(!GAME_CODES.has('KeyC') && !GAME_CODES.has('KeyG'), 'the old block and flask keys are gone');
     try {
@@ -2510,7 +2498,7 @@
       const p = trainingAt(null); tap('KeyX'); sim.step();
       expect.ok(p.state === PS.ROLL, `X pressed: a dodge (${p.state})`);
       expect.ok(bindKey('jump', 'KeyX') && has('jump', 'KeyX') && has('roll', 'Space') && !has('roll', 'KeyX'), 'a held key swaps over');
-      expect.ok(bindKey('flask', 'ArrowUp') && has('flask', 'ArrowUp') && !has('up', 'ArrowUp') && has('up', 'KeyW'), 'a spare taken leaves its action');
+      expect.ok(bindKey('lock', 'ArrowUp') && has('lock', 'ArrowUp') && !has('up', 'ArrowUp') && has('up', 'KeyW'), 'a spare taken leaves its action');
       expect.ok(bindKey('block', 'KeyI') && ACTIONS.block[0] === 'KeyI' && has('parry', 'KeyI') && !has('parry', 'KeyL'), 'the deflect follows the block key');
       expect.ok(!bindKey('light', 'Escape') && !bindKey('light', 'KeyR') && !bindKey('light', 'F1') && !bindKey('light', 'ControlLeft'), 'Esc, R, F1 and Ctrl stay the game\'s');
       const back = readSettings(JSON.parse(localStorage.getItem(SETTINGS_KEY)));
@@ -2567,7 +2555,7 @@
     Game.setLock(null); Game.retarget = false; sim.step(3);
     expect.ok(!Game.lock, 'an ordinary foe does not');
   });
-  // Pass 213 (PLAN R3): the abilities held without a key show during a fight, under the flasks, a square each with its
+  // Pass 213 (PLAN R3): the abilities held without a key show during a fight, under the health bar, a square each with its
   // level past the first; the keyed ones stay in the number keys' row; one acting lights its square.
   test('held abilities: the ones without a key show in the fight', () => {
     Game.startFight('pillagerCaptain'); Game.loading = 0; sim.begin();
@@ -3402,15 +3390,16 @@
 
 
   // ---- v4.1 the HUD ------------------------------------------------------------------------------------------------
+  // (pass 409) the trail is rally (CONFIG.rally): the grey health landing blows can still win back, held, then drained.
   test('HUD: a lost health bar keeps its trail, then drains it; the vitals dim when calm and light at a threat', () => {
-    Game.startLevel('test-town'); sim.begin(); sim.step(0.2); Game.render(1, STEP);
-    const H = CONFIG.hud, p = Game.player, hud = A.hud;
-    p.hp = p.maxHp * 0.5; Game.render(1, STEP);
+    Game.startLevel('test-town'); sim.begin(); sim.clearEnemies(); sim.step(0.2); Game.render(1, STEP);
+    const H = CONFIG.hud, R = CONFIG.rally, p = Game.player, hud = A.hud;
+    p.hp = p.maxHp * 0.5; sim.step(1); Game.render(1, STEP);
     expect.near(parseFloat(hud.pHpFill.style.width), 50, 1, 'the bar drops at once');
     expect.above(parseFloat(hud.pHpTrail.style.width), 95, 'the trail stays where it was');
-    for (let i = 0; i < Math.ceil(H.trailHold / STEP) + 2; i++) Game.render(1, STEP);
-    expect.above(parseFloat(hud.pHpTrail.style.width), 85, 'the trail waits through its hold');
-    for (let i = 0; i < 60 * 3; i++) Game.render(1, STEP);
+    sim.seconds(R.hold - 0.3); Game.render(1, STEP);
+    expect.above(parseFloat(hud.pHpTrail.style.width), 95, 'the trail waits through its hold');
+    sim.seconds(0.5 / R.drain + 1); Game.render(1, STEP);
     expect.near(parseFloat(hud.pHpTrail.style.width), 50, 1, 'then it drains down to the bar');
     p.hp = p.maxHp; sim.clearEnemies(); hud.idle = H.calmDelay + 1;
     for (let i = 0; i < 60 * (H.calmFadeOut + 1); i++) { hud.idle = H.calmDelay + 1; Game.render(1, STEP); }
@@ -3655,7 +3644,7 @@
     storyResult.show({ name: 'Test', time: 60, damage: 10, rank: 'B' }, null); storyResult.close();
     storyChart.show([{ id: 'a', island: 'A', boss: 'B', at: [0.5, 0.3] }], { here: { name: 'H', at: [0.2, 0.5] } }, null, null); storyChart.close();
     const off = [];
-    for (const sel of ['#lesson', '#controlsTips', '#healingTip', '#groupTip', '#prompt', '#talk', '#subtitle', '#storySkip', '#eBars', '#helpHint', '#storyResult', '#storyChart'])
+    for (const sel of ['#lesson', '#controlsTips', '#groupTip', '#prompt', '#talk', '#subtitle', '#storySkip', '#eBars', '#helpHint', '#storyResult', '#storyChart'])
       for (const el of [document.querySelector(sel), ...document.querySelectorAll(`${sel} *`)]) {
         if (!el || el.tagName === 'svg' || el.closest('svg') || el.tagName === 'CANVAS') continue;
         const f = norm(getComputedStyle(el).fontFamily); if (!faces.includes(f)) off.push(`${el.id || el.className || el.tagName}: ${f}`);
@@ -3843,16 +3832,16 @@
     for (const [id, want] of [['harpooner', 'hurt'], ['doorBrute', 'hurt'], ['pillagerBrute', 'hurt'], ['giant', 'boss'], ['pillagerCaptain', 'boss'], ['bellWarden', 'boss'], ['varn', 'boss']]) {
       Game.startFight(id); Game.loading = 0; sim.begin(); sturdy(Game.player);
       const p = Game.player, e = Game.duel, max = e.def.hp, D = CONFIG.finisher.damage;
-      p.maxHp = 200; p.hp = 100;
+      p.maxHp = 200; p.hp = 100; p.rally = 0; p.rallyHp = p.hp;   // (pass 409) no grey to win back: only the Finishing Blow's heal
       if (want === 'hurt') e.hp = Math.max(e.hp, 300);   // the counter that starts it lands first (82.5 since pass 173)
       cracked(e); counterOn(e, p);
       sim.until(() => p.state === PS.EXECUTE, 1);
       expect.ok(p.state === PS.EXECUTE, `${id}: the Finishing Blow starts`);
-      const hpAt = e.hp;
+      const hpAt = e.hp, mine = p.hp;   // (a boss's stun may already have healed its opening share)
       sim.until(() => p.state !== PS.EXECUTE, 5);
       const off = hpAt - e.hp, should = want === 'hurt' ? D.base * D.mul : Math.min(D.base * D.bossMul, max * D.bossCap);
       expect.ok(e.alive() && Math.abs(off - should) < 0.01, `${id}: ${off.toFixed(0)} off its bar (${should.toFixed(0)})`);
-      expect.near(p.hp, 100 + 200 * CONFIG.finisher.heal, 0.01, `${id}: the player heals`);
+      expect.near(p.hp, mine + 200 * CONFIG.finisher.heal, 0.01, `${id}: the player heals`);
       expect.ok(e.state !== ES.EXECUTED, `${id}: let go (${e.state})`);
     }
   });

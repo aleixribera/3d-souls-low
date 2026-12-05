@@ -363,21 +363,8 @@
   #pDash i.ready { box-shadow: 0 0 0 1px #000000b8, 0 0 5px #ffffff70; }
   /* Ringing Steel (pass 114): a banked free dash, a short bone bar after the charges. */
   #pDash.banked::after { content: ''; flex: 0 0 9px; height: 3px; background: #cfc8b6; box-shadow: 0 0 0 1px #000000b8; }
-  #pFlasks { margin-top: 12px; height: 18px; transition: opacity 0.3s; opacity: calc(1 - var(--calm) * 0.5); }
-  .flask { display: inline-block; position: relative; width: 11px; height: 14px; margin-right: 7px; vertical-align: bottom;
-    border: 1px solid #5d5132; border-radius: 3px 3px 6px 6px; background: #0d0b0a; box-shadow: 0 0 0 1px #000c, inset 0 1px 0 #ffffff12;
-    transition: box-shadow 0.3s, border-color 0.3s; }
-  .flask::before { content: ''; position: absolute; left: 3px; top: -5px; width: 3px; height: 4px;
-    border: 1px solid #5d5132; border-bottom: none; background: #0d0b0a; }
-  .flask.full { border-color: #d9a456; background: radial-gradient(circle at 50% 70%, #ffe09a, #f08a2a 50%, #7a3a0e);
-    box-shadow: 0 0 0 1px #000c, 0 0 9px #f0902fb0; }
-  .flask.full::before { border-color: #d9a456; }
-  .flask.pop { animation: flaskPop 0.7s ease-out; }
-  @keyframes flaskPop { 0% { transform: translateY(0) scale(1.5); box-shadow: 0 0 0 1px #000c, 0 0 20px 6px #ffc060; }
-    40% { transform: translateY(-4px) scale(1.15); } 100% { transform: none; } }
-  #pFlasks.dry .flask { border-color: #7a3a2c; }
-  #pFlasks.dry { animation: dryNudge 1.6s ease-in-out infinite; }
-  @keyframes dryNudge { 50% { opacity: 1; } }
+  /* Rally (pass 409, CONFIG.rally): the player's trail is the grey part a blow took, won back by landing blows. */
+  #pHpTrail { background: linear-gradient(#bdb9b0, #7d796f); transition: width 0.12s linear; }
 
   /* Boss bar, top centre: fades and settles in, never blinks. Its slot is reserved, so the lines below never move. */
   #eBars { text-align: center; transition: opacity 0.45s, transform 0.45s; position: relative; min-height: 50px; isolation: isolate; }
@@ -632,7 +619,7 @@
     #bossBattleHud h2 { margin-bottom: 6px; } .battle-health { margin-top: 5px; } }
   @media (prefers-reduced-motion: reduce) {
     #menu *, #hud *, canvas#view { transition-duration: 0.01ms !important; }
-    #pHp, #pFlasks, .flask { animation: none !important; }
+    #pHp { animation: none !important; }
     #pHp.low { border-color: #e0604a; }
     .toast { animation: none; opacity: 1; transform: none; }
     #lesson, #lesson.show.enter, #lesson .lesson-seal { animation: none !important; transform: none !important; }
@@ -900,6 +887,7 @@ const GAME_FILES = [
   'ultra-boss.js',
   'ring-waves.js',
   'bell-view.js',
+  'lantern-view.js',   // (pass 409) the lanterns, the checkpoints (js/world.js levelLanterns)
   'area-marks.js',
   'tether.js',
   'foe-kit-fx.js',
@@ -989,14 +977,10 @@ if (location.pathname.endsWith('/') || /\.[^/]+$/.test(location.pathname))   // 
         <div id="pMove">
           <div id="pDash" aria-hidden="true"></div>
         </div>
-        <div id="pFlasks"></div>
       </div>
       <button id="storySkip" type="button" data-tap hidden><span class="key" id="storySkipKey"></span><span id="storySkipText"></span></button>
       <aside id="controlsTips" class="hud-tip" aria-label="Basic controls" hidden>
         <div id="controlsTipsRows"></div>
-      </aside>
-      <aside id="healingTip" class="hud-tip" aria-label="Healing reminder" hidden>
-        <div id="healingTipText"></div>
       </aside>
       <aside id="groupTip" class="hud-tip" aria-label="Boss group reminder" hidden>
         <div id="groupTipCount"></div><div id="groupTipText"></div>

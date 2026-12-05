@@ -140,7 +140,7 @@ const PLACES = [
         const backing = el => { for (const st of [getComputedStyle(el), ...(el.id === 'eBars' ? [getComputedStyle(el, '::before')] : [])]) {   // only the boss bar's plate is a ::before
           for (const c of [rgba(st.backgroundColor), rgba(st.backgroundImage)]) if (c && c[3] > 0.02) return c; } return null; };
         const ink = __bcLum(0xf0, 0xe6, 0xd2);
-        for (const sel of ['#pHp', '#pMove', '#pFlasks', '#controlsTips', '#healingTip', '#helpHint', '#eBars', '#prompt', '#eTags > *']) {
+        for (const sel of ['#pHp', '#pMove', '#controlsTips', '#helpHint', '#eBars', '#prompt', '#eTags > *']) {
           for (const el of document.querySelectorAll(sel)) {
             const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || getComputedStyle(el).visibility === 'hidden' || !el.offsetParent) continue;
             const x0 = Math.max(0, ((r.left - cr.left) * sx) | 0), x1 = Math.min(w, ((r.right - cr.left) * sx) | 0);
@@ -151,7 +151,7 @@ const PLACES = [
               const i = (y * w + x) * 4; under.push(__bcLum(d[i], d[i + 1], d[i + 2]));
               const k = P ? P[3] * op : 0, at = c => d[i + c] * (1 - k) + (P ? P[c] * k : 0); mine.push(__bcLum(at(0), at(1), at(2)));
             }
-            if (mine.length && !/pMove|pFlasks/.test(sel)) { mine.sort((a, b) => a - b); plates.push({ sel, c: (ink + 0.05) / (mine[Math.floor(mine.length * 0.9)] + 0.05) }); }
+            if (mine.length && !/pMove/.test(sel)) { mine.sort((a, b) => a - b); plates.push({ sel, c: (ink + 0.05) / (mine[Math.floor(mine.length * 0.9)] + 0.05) }); }
           }
         }
         under.sort((a, b) => a - b); plates.sort((a, b) => a.c - b.c);

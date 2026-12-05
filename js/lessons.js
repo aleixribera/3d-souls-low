@@ -60,7 +60,7 @@ const lessons = (() => {
     if ('cracked' in w) return g.enemies.some(e => awake(e) && (e.cracks || 0) >= w.cracked && near(p, e, C.seeRange));
     if ('group' in w) return !!g.lock && g.lockCandidates().length >= w.group;
     if ('held' in w) return p.state === PS.HELD;
-    if ('hurt' in w) { const f = p.item('flask'); return p.hp < p.maxHp * w.hurt && !!f && f.count > 0 && p.state !== PS.USE_ITEM; }
+    if ('hurt' in w) return p.hp < p.maxHp * w.hurt;
     if ('after' in w) {   // that lesson has had its turn: shown (done or not) this run, or learned before
       const before = plan.find(e => e.lesson === w.after);
       return !!before && before.fired && (seen.has(w.after) || learned.has(w.after)) && !(card && card.id === w.after) && !queue.includes(w.after);
@@ -140,7 +140,7 @@ const lessons = (() => {
   // On a phone (pass 262: the cards named no button there, so a player had to guess which icon each move was): the
   // button's own icon (js/touch.js), the button itself ringed while its card shows. A lesson's action -> its button.
   const onTouch = () => typeof touch !== 'undefined' && touch.enabled && !usingPad();
-  const TOUCH_OF = { light: 'light', heavy: 'heavy', roll: 'dodge', block: 'deflect', parry: 'deflect', jump: 'jump', lock: 'lock', flask: 'flask', rest: 'interact' };
+  const TOUCH_OF = { light: 'light', heavy: 'heavy', roll: 'dodge', block: 'deflect', parry: 'deflect', jump: 'jump', lock: 'lock', rest: 'interact' };
   function touchCaps(key) {
     if (key === 'move') return [{ text: 'Left thumb', kind: 'stick' }];
     if (key === 'camera') return [{ text: 'Drag right', kind: 'stick' }];

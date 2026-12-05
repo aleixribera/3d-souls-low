@@ -3,7 +3,7 @@
 // legendary measured on real bodies and the boss in the headless simulation, the offers' draw (rarity, last levels,
 // a teammate's legendary, a swift kill's extra card), then the server end to end: the pick between fights, a refused
 // pick, the wait for everyone, a bot's own pick, the abilities carried to the next fight, the server's damage and
-// health limits, the claims it checks (a jump heavy landing, a perfect dodge, a low bar, a flask) and the pick that
+// health limits, the claims it checks (a jump heavy landing, a perfect dodge, a low bar) and the pick that
 // runs out.
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
@@ -36,7 +36,7 @@ const realm = sim => name => sim.inspect().Game.update.constructor('return ' + n
   // Iron Blood: a bigger bar, full.
   const tough = body(['iron-blood']);
   near(tough.maxHp, S.maxHp * (1 + at('iron-blood', 1).maxHp), 'Iron Blood bar'); assert.equal(tough.hp, tough.maxHp);
-  near(body(['quick-draught']).drinkRate(), 1 + at('quick-draught', 1).flaskSpeed, 'Quick Draught');
+  near(body(['quick-draught']).kit.mods.rally, at('quick-draught', 1).rally, 'Second Wind (pass 409: was Quick Draught)');
 
   // Keen Eye: a press too early for a plain body parries with the ability.
   const e = sim.inspect().Game.enemies[0], parryable = e.def.attacks.find(a => g('canParryAttack')(a));
@@ -213,12 +213,12 @@ const realm = sim => name => sim.inspect().Game.update.constructor('return ' + n
   powers.trigger('d', gone, gone.kit, 'hits', { enemy: e, strike: blow });
   assert.equal(fired.filter(f => f.power === 'static-edge').length, 1, 'the spark waits for the next blow');
 
-  // Ember Twin: a flask calls it; while it is out each landed blow comes again at `share`, as its own event; then it
+  // Ember Twin: a Finishing Blow calls it (pass 409: was a flask); while it is out each landed blow comes again at `share`, as its own event; then it
   // goes, and a new fight sends it away.
   fresh(); const twin = holder(['ember-twin']), wv = BY['ember-twin'].levels[0];
-  assert.ok(twin.kit.whens.has('hits') && twin.kit.whens.has('flask'), 'the twin hears blows and flasks');
+  assert.ok(twin.kit.whens.has('hits') && twin.kit.whens.has('finisher'), 'the twin hears blows and Finishing Blows');
   powers.trigger('w', twin, twin.kit, 'hits', { enemy: e, strike: blow }); step(0.2); assert.equal(e.hp, e.def.hp, 'no twin yet');
-  powers.trigger('w', twin, twin.kit, 'flask', {}); assert.ok(powers.twinOf('w'), 'the twin is out');
+  powers.trigger('w', twin, twin.kit, 'finisher', {}); assert.ok(powers.twinOf('w'), 'the twin is out');
   for (let i = 0; i < 3; i++) { powers.trigger('w', twin, twin.kit, 'hits', { enemy: e, strike: blow }); step(0.2); }
   near(e.def.hp - e.hp, 3 * blow.damage * wv.share, 'three echoes'); assert.deepEqual(fired.filter(f => f.strike).map(f => f.strike), [1, 2, 3]);
   step(wv.time); const after = e.hp;
@@ -236,7 +236,7 @@ const realm = sim => name => sim.inspect().Game.update.constructor('return ' + n
   const out = powers.summonOf('h'); assert.ok(out && out.kind === 'hound', 'the hound is out');
   assert.equal(fired.filter(f => f.power === 'grave-hound').length, 1, 'its call is an event');
   assert.equal(powers.decoy(e), null, 'not drawing it before it has arrived');
-  powers.trigger('h', hound, hound.kit, 'flask', {}); assert.equal(powers.twinOf('h'), null, 'no twin while the hound is out');
+  powers.trigger('h', hound, hound.kit, 'finisher', {}); assert.equal(powers.twinOf('h'), null, 'no twin while the hound is out');
   step(K.arrive + 0.05);
   const lure = powers.decoy(e); assert.ok(lure && lure.decoy, 'arrived: it draws the boss');
   assert.ok(Math.hypot(lure.x - e.x, lure.z - e.z) < e.radius + K.hound.gap + 0.6, 'beside the boss');
@@ -253,7 +253,7 @@ const realm = sim => name => sim.inspect().Game.update.constructor('return ' + n
   const face = Math.atan2(lure.x - e.x, lure.z - e.z), off = a => Math.abs(Math.atan2(Math.sin(a - face), Math.cos(a - face)));
   assert.ok(off(e.yaw) <= off(turned) + 1e-6, 'the boss turns toward the hound');
   step(hv.time); assert.equal(powers.summonOf('h'), null, 'gone when its time is up');
-  powers.trigger('h', hound, hound.kit, 'flask', {}); assert.ok(powers.twinOf('h'), 'and the twin may come');
+  powers.trigger('h', hound, hound.kit, 'finisher', {}); assert.ok(powers.twinOf('h'), 'and the twin may come');
   step(K.arrive + 0.05); assert.ok(powers.decoy(e), 'the twin draws the boss too');
   assert.equal(powers.decoy(e).height, K.twin.height, 'its decoy stands as tall as the twin (sight lines, shots)');
   // A summon goes with its holder, and lets the boss go.
@@ -281,7 +281,7 @@ const realm = sim => name => sim.inspect().Game.update.constructor('return ' + n
   // Low health is told once: with the twin out then, the guardian waits for it to go, and rises after.
   powers.reset(); fresh(); e.state = ES.IDLE;
   const both = holder(['stone-guardian', 'ember-twin']), bwv = BY['ember-twin'].levels[0];
-  powers.trigger('b', both, both.kit, 'flask', {}); assert.ok(powers.twinOf('b'), 'the twin is out');
+  powers.trigger('b', both, both.kit, 'finisher', {}); assert.ok(powers.twinOf('b'), 'the twin is out');
   both.hp = both.maxHp * sgv.below * 0.9; powers.trigger('b', both, both.kit, 'low', {});
   assert.equal(powers.summonOf('b').kind, 'twin', 'no guardian while the twin is out');
   step(bwv.time + 0.1); assert.equal(powers.summonOf('b')?.kind, 'guardian', 'the guardian rises when the twin is gone');
@@ -296,7 +296,7 @@ const realm = sim => name => sim.inspect().Game.update.constructor('return ' + n
   // A pressed summon is its holder's choice: it sends another kind away (the twin here) instead of waiting.
   powers.reset(); fresh(); e.state = ES.IDLE;
   const pick = holder(['ash-lancer', 'ember-twin']);
-  powers.trigger('k', pick, pick.kit, 'flask', {}); assert.equal(powers.summonOf('k')?.kind, 'twin', 'the twin is out');
+  powers.trigger('k', pick, pick.kit, 'finisher', {}); assert.equal(powers.summonOf('k')?.kind, 'twin', 'the twin is out');
   powers.trigger('k', pick, pick.kit, 'press', { enemy: e, key: 'summon' }); assert.equal(powers.summonOf('k')?.kind, 'lancer', 'the lancer sends it away');
   // Past its time but still holding the boss in an attack begun on it, a summon gives way to a press of its own kind.
   const lingering = powers.summonOf('k'); lingering.until = -1; lingering.lure = e;
@@ -563,13 +563,14 @@ async function peer(origin, name) {
     assert.ok(boss2.frozen > 0, 'Time Rift');
     boss2.frozen = 0;
 
-    // Ember Twin claimed: only while the pose shows a drink; then the server echoes each of b's landed blows. Static
-    // Edge counts the server's own accepted blows.
+    // Ember Twin: no claim (pass 409: the flask went), the server's own Finishing Blow calls it; then the server echoes
+    // each of b's landed blows. Static Edge counts the server's own accepted blows.
     for (const id of ['ember-twin', 'static-edge']) { forced.set(b.id, [id]); app.sim.offerAbilities([b.id], false); assert.equal(app.sim.pickAbility(b.id, id), true); }
     app.sim.inspect().abilityPowers.reset();
-    assert.equal(claim(b.id, { when: 'flask' }, S.maxHp).length, 0, 'no flask, no twin');
+    assert.equal(claim(b.id, { when: 'flask', pose: { state: 'useItem' } }, S.maxHp).length, 0, 'a drink is no claim');
     for (let i = 0; i < 40; i++) app.sim.tick(1 / 60);   // the unproven claim's wait runs out
-    const called = claim(b.id, { when: 'flask', pose: { state: 'useItem' } }, S.maxHp);
+    const I = app.sim.inspect(); I.abilityPowers.trigger(b.id, I.holderOf(b.id), app.sim.kitOf(b.id), 'finisher', {});
+    const called = app.sim.frame(true).events.filter(ev => ev.type === 'abilityPower');
     assert.equal(called.length, 1); assert.equal(called[0].power, 'ember-twin');
     const struck = () => {
       app.sim.frame(true);

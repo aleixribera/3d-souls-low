@@ -33,7 +33,7 @@ const SETS = {
     ['Ringing Steel', `(p, e) => abilityParried(p, e)`, 30, 'ring'],
     ['Thorn Guard', `() => __fire('block')`, 26, 'thorns'],
     ['Ash Veil', `(p, e) => { p.perk.veil = 1; events.emit('abilityPerk', { body: p, perk: 'low/veil' }); __later(24, () => p.takeHit({ attackId: 'x', damage: 1, poise: 0, knock: 0, hitstop: 0 }, e)); }`, 46, 'veil'],
-    ['Bitter Draught', `(p, e) => { __fire('flask'); __later(14, () => __hit()); __later(28, () => __hit()); }`, 44, 'burn'],
+    ['Bitter Draught', `(p, e) => { __fire('finisher'); __later(14, () => __hit()); __later(28, () => __hit()); }`, 44, 'burn'],
     ['Grit', `p => { p.hp -= 1; }`, 36, 'grit'],
     ['Kindling', `(p, e) => abilityParried(p, e)`, 30, 'keys'],
     ['Glint', `(p, e) => { p.perk.charge.strike = 0; p.gainCharge(99); __later(20, () => __glint()); }`, 40, 'glint'],
@@ -67,14 +67,14 @@ const SETS = {
   ] },
   // The rares' new triggers (pass 122, batch 5): docs/scorecard/now/rare-triggers.mp4, and with --stills a frame of each
   // (trig-<id>.jpg; -phone for the first two). Iron Cyclone and Ironclad through the body's own path (a string heavy
-  // swung, a flask drunk and two heavy blows taken in it); the rest fired as their trigger would.
+  // swung, a Finishing Blow's Ironclad and two heavy blows taken in it); the rest fired as their trigger would.
   triggers: { ids: ['riptide', 'moonfall-cut', 'iron-cyclone', 'petal-storm', 'ironclad', 'hunting-call', 'grave-hound'],
     file: 'rare-triggers', phone: 2, crf: 30, beats: [
     ['Riptide', `(p, e) => { __face(); __fire('counter'); }`, 36, 'trig-riptide', 10],
     ['Moonfall Cut', `(p, e) => { __face(); abilityPowers.trigger('self', p, p.kit, 'land', { x: p.x, y: p.y, z: p.z, action: 'light' }); }`, 30, 'trig-moonfall-cut', 6],
     ['Iron Cyclone', `(p, e) => { __face(); p.startAttack(PLAYER_DEF.moveset.attacks.finisher1, { x: 0, z: 0, has: false }, false, Game.enemies); }`, 50, 'trig-iron-cyclone', 24],
     ['Petal Storm', `(p, e) => abilityPowers.trigger('self', p, p.kit, 'finisher', { enemy: e, x: e.x, y: e.y, z: e.z })`, 76, 'trig-petal-storm', 20],
-    ['Ironclad', `(p, e) => { p.inventory.flask.count = 4; p.useItem('flask'); for (const n of [16, 34]) __later(n, () => p.takeHit({ attackId: 'x', damage: 1, knock: 6, poise: 0, heavy: true, hitstop: 0 }, e)); }`, 56, 'trig-ironclad', 18],
+    ['Ironclad', `(p, e) => { p.perk.unshaken = p.kit.perks['finisher/unshaken'].time; events.emit('abilityPerk', { body: p, perk: 'finisher/unshaken' }); for (const n of [16, 34]) __later(n, () => p.takeHit({ attackId: 'x', damage: 1, knock: 6, poise: 0, heavy: true, hitstop: 0 }, e)); }`, 56, 'trig-ironclad', 18],
     ['Hunting Call', `(p, e) => { __face(); abilityPowers.trigger('self', p, p.kit, 'press', { key: 'summon', enemy: e }); let done = false;   // the holder's blow a beat after the hound's first bite marks the boss
       for (let n = 40; n < 150; n++) __later(n, () => { if (!done && p.perk.mark) { done = true; __later(24, () => __landed()); } }); }`, 150, 'trig-hunting-call', 124],
   ] },
@@ -174,7 +174,7 @@ const SETS = {
     ['Storm King', `() => { __face(); __fire('fullHeavy'); }`, 110, 'legend-storm-king', 66],
     ['Gale Crescent', `() => { __face(); for (let i = 0; i < 8; i++) __hit(); }`, 160, 'legend-gale-crescent', 50],
     ['Ember Twin', `(p, e) => { e.x = e.px = p.x + Math.sin(p.yaw - 0.55) * 3.6; e.z = e.pz = p.z + Math.cos(p.yaw - 0.55) * 3.6; e.yaw = Math.atan2(p.x - e.x, p.z - e.z);   // off to the right: the twin rises past his flank, clear of the player
-      abilityPowers.trigger('self', p, p.kit, 'flask', { enemy: e, x: p.x, y: p.y, z: p.z }); }`, 130, 'legend-ember-twin', 80],
+      abilityPowers.trigger('self', p, p.kit, 'finisher', { enemy: e, x: p.x, y: p.y, z: p.z }); }`, 130, 'legend-ember-twin', 80],
     ['Meteor Fall', `(p, e) => abilityPowers.trigger('self', p, p.kit, 'land', { enemy: e, x: (p.x + e.x) / 2, y: p.y, z: (p.z + e.z) / 2 })`, 90, 'legend-meteor-fall', 8],
     ['Time Rift', `() => __fire('dodge')`, 180, 'legend-time-rift', 60],
     ['Thousand Blades', `() => __fire('parry')`, 150, 'legend-thousand-blades', 60],

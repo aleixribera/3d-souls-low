@@ -32,30 +32,28 @@ const keycap = label => label.replace(/^\[\s*|\s*\]$/g, '');   // "[ F ]" -> "F"
 const IRON_FRAME = ['', '1', '2', '3', '4'];   // Iron Blood's frame by level (no string made per frame)
 const hud = {
   root: $('hud'), pHp: $('pHp'), pHpFill: $('pHpFill'), pHpTrail: $('pHpTrail'), pHpCut: $('pHpCut'),
-  diedTip: $('diedTip'), flaskRow: $('pFlasks'), flasks: [],
+  diedTip: $('diedTip'),
   eBars: $('eBars'), eHp: $('eHpFill'), eTrail: $('eHpTrail'), eMend: $('eHpMend'), lastMend: 0, mendClosing: 0, mendShown: true, eName: $('eName'), eDmg: $('eDmg'),
   rushClock: $('rushClock'), rushFight: $('rushFight'), rushCrown: $('rushCrown'), rushTime: $('rushTime'), rushMods: $('rushMods'), rushKey: -1, wonTitle: $('wonTitle'),
   died: $('died'), won: $('won'), complete: $('complete'), rested: $('rested'), prompt: $('prompt'), promptKey: $('promptKey'), promptText: $('promptText'), talk: $('talk'), talkKey: $('talkKey'), talkText: $('talkText'), 
   sub: $('subtitle'), subName: $('subName'), subText: $('subText'),
   confirm: $('confirm'), toasts: $('toasts'), vignette: $('vignette'),
   help: $('help'), controlsTips: $('controlsTips'), controlsTipsRows: $('controlsTipsRows'), controlsTipsTimer: 0,
-  healingTip: $('healingTip'), healingTipText: $('healingTipText'), healingTipState: 'pending',
   groupTip: $('groupTip'), groupTipCount: $('groupTipCount'), groupTipText: $('groupTipText'),
   // State of its own. Timers count down in seconds; the listeners at the bottom of this file set them.
   hpLag: new LagMeter(), bossLag: new LagMeter(), calm: 0, idle: 0, clock: 0,
   target: null, restedTimer: 0, lastBossHp: 0, tally: 0, tallyTimer: 0,
-  healTimer: 0, hurtTimer: 0, wasAlive: true, popFlask: -1, toastList: [],
+  healTimer: 0, hurtTimer: 0, wasAlive: true, toastList: [],
   // Texts built from the live key bindings and the current level.
   buildTexts(game) {
     const online = typeof multiplayer !== 'undefined' && multiplayer.connected, run = online && multiplayer.gauntlet;
-    this.healingTipText.textContent = `Press ${keycap(bindLabel('flask'))} to heal`;
     this.groupTipText.textContent = `Press ${keycap(bindLabel('switchTarget'))} to switch target`;
     this.controlsTipsRows.textContent = '';
     const basics = [   // the keyboard way: both hands on the keys (pass 274, Aleix)
       ['Attack', keyBind('light')], ['Heavy attack', keyBind('heavy')],
       ['Block / deflect', keyBind(usingPad() ? 'parry' : 'block')], ['Dodge', keyBind('roll')],
       ['Jump', keyBind('jump')],
-      ['Heal', keyBind('flask')], ['Lock on', keyBind('lock')],
+      ['Lock on', keyBind('lock')],
     ];
     for (const [label, binding] of basics) {
       const row = document.createElement('div'), name = document.createElement('span'), key = document.createElement('span');
@@ -72,7 +70,7 @@ const hud = {
     const rush = run && run.run;
     this.won.classList.toggle('rush', !!rush);
     this.wonTitle.textContent = rush ? `Fight ${run.number} won` : 'ENEMY FELLED';
-    $('wonHint').textContent = run ? run.next ? 'Next boss incoming… Everyone returns with full health and flasks.' : 'All bosses defeated! Returning to the lobby…'
+    $('wonHint').textContent = run ? run.next ? 'Next boss incoming… Everyone returns with full health.' : 'All bosses defeated! Returning to the lobby…'
       : `${systemLabel('restart')} to fight again · ${systemLabel('pause')} to pause`;
     const next = game.level && game.level.next && ALL_LEVELS.find(l => l.id === game.level.next);
     $('completeHint').textContent = game.level && game.level.completeHint ? game.level.completeHint : next ? `Onward to ${next.name}…`
@@ -86,23 +84,17 @@ const hud = {
     this.root.classList.toggle('boss-battle', game.kind === 'bossBattle');
     this.controlsTipsTimer = this.controlsTipsTime();
     this.controlsTips.hidden = true;
-    this.healingTip.hidden = true;
-    this.healingTipState = 'pending';
     this.groupTip.hidden = true;
     this.hpLag.set(1); this.bossLag.set(1);
     this.target = null; this.restedTimer = 0; this.idle = 0; this.calm = 0; this.tally = this.tallyTimer = 0;
-    this.healTimer = this.hurtTimer = 0; this.wasAlive = true; this.popFlask = -1;
+    this.healTimer = this.hurtTimer = 0; this.wasAlive = true;
     for (const t of this.toastList) t.el.remove();
     this.toastList = [];
     for (const el of [this.died, this.won, this.complete, this.rested]) el.classList.remove('show');
     this.buildTexts(game);
     this.layout();
   },
-  showRested() { this.restedTimer = CONFIG.rest.messageTime; },
-  dismissHealingTip() {
-    if (this.healingTipState === 'active') this.healingTipState = 'done';
-    this.healingTip.hidden = true;
-  },
+  showRested(text = 'RESTED') { if (this.rested.textContent !== text) this.rested.textContent = text; this.restedTimer = CONFIG.rest.messageTime; },
   // The controls panel (pass 183, PLAN Now 5b): a player's first CONFIG.hud.controlsTipsFights fights, each counted when
   // the panel first shows in it, kept per browser; "Show lessons again" brings it back. A fight is one Game.startFight or
   // startLevel (it clears `controlsTipsCounted`): a retry of a counted fight shows it again without counting.
@@ -120,11 +112,6 @@ const hud = {
       this.controlsTipsCounted = true; this.controlsTipsSeen++;
       try { localStorage.setItem(CONTROLS_TIPS_KEY, String(this.controlsTipsSeen)); } catch (e) { /* ignore */ }
     }
-    // Offer the reminder once per level, keeping it dismissed after healing or death.
-    if (this.healingTipState === 'active' && (!p.alive() || p.hp >= p.hpCap())) this.dismissHealingTip();
-    this.healingTip.hidden = hidden || this.healingTipState === 'done' || this.controlsTipsTimer > 0 || p.hp >= p.hpCap() || p.item('flask').count <= 0 ||
-      p.state === PS.USE_ITEM && p.usingItem === ITEMS.flask;
-    if (!this.healingTip.hidden) this.healingTipState = 'active';
     // Fights against several bosses at once: how many still stand, while more than one does.
     const group = game.kind === 'arena' && game.duelPartners.length > 0, standing = group ? game.enemies.filter(e => e.alive()).length : 0;
     this.groupTip.hidden = hidden || standing < 2;
@@ -235,7 +222,7 @@ const hud = {
       s.over.style.left = (s.el.offsetLeft - 4) + 'px';
     }
   },
-  // The abilities held without a key (PLAN R3: what a run shows), under the flasks: one small square each, its icon in
+  // The abilities held without a key (PLAN R3: what a run shows), under the health bar: one small square each, its icon in
   // its rarity's colour and its level's numeral past the first; it lights when its ability acts. The keyed ones are the
   // number keys' row; each one's words are the pause screen's. Written only when the kit changes. On a phone the stage
   // draws small (--u 0.7), so a square keeps 24 px on the screen and its numeral 13 px on a plate of its own (PLAN R4).
@@ -275,15 +262,6 @@ const hud = {
   keyPressed(key, fired) {
     const s = this.keySlots && this.keySlots.find(x => x.key === key);
     if (s && s.id) restart(s.el, fired ? 'fired' : 'denied');
-  },
-  // Flask icons follow the inventory's capacity, so upgrades show. A flask just drunk pops as it empties.
-  syncFlasks(it) {
-    while (this.flasks.length < it.max) { const f = document.createElement('span'); f.className = 'flask'; this.flaskRow.appendChild(f); this.flasks.push(f); }
-    while (this.flasks.length > it.max) this.flasks.pop().remove();
-    this.flasks.forEach((f, i) => f.classList.toggle('full', i < it.count));
-    if (this.popFlask >= 0 && this.flasks[this.popFlask]) restart(this.flasks[this.popFlask], 'pop');
-    this.popFlask = -1;
-    this.flaskRow.classList.toggle('dry', it.count === 0 && it.max > 0);
   },
   // Overhead bars: one per engaged, non-boss enemy in sight. Bosses use the big bar at the top instead.
   tagRoot: $('eTags'), tags: [], tagPos: new THREE.Vector3(),
@@ -391,7 +369,9 @@ const hud = {
     const ph = clamp01(p.hp / p.maxHp);
     if (ph > this.hpLag.last + 0.004) this.healTimer = H.healFlash;
     if (ph < this.hpLag.last - 0.004) { restart(this.pHp, 'hit'); this.pHp.addEventListener('animationend', () => this.pHp.classList.remove('hit'), { once: true }); }
-    const hpTrail = this.hpLag.update(ph, dt);
+    // (pass 409) The trail is the rally (CONFIG.rally): the grey part a blow took that landing blows can still win back.
+    this.hpLag.update(ph, dt);   // its `last` tells a fresh loss (the shake above)
+    const hpTrail = clamp01((p.hp + (p.rally || 0)) / p.maxHp);
     this.pHpFill.style.width = ph * 100 + '%'; this.pHpTrail.style.width = hpTrail * 100 + '%';
     this.pHpCut.style.width = (1 - p.hpCap() / p.maxHp) * 100 + '%';   // Destined Death's cut, at the right end (v5.8)
     const low = p.alive() && ph <= H.lowHp;
@@ -403,7 +383,6 @@ const hud = {
     if ((this.pHp.dataset.iron || '') !== iron) { if (iron) this.pHp.dataset.iron = iron; else delete this.pHp.dataset.iron; }
     this.syncDashes(p);
     this.syncAbilityKeys(p);
-    this.syncFlasks(p.item('flask'));
 
     // Screen edge: a steady red at low health, beating with the heart; a flare when a blow lands.
     // Reduced motion (js/visuals.js): the low-health edge holds steady and the hurt flare is softer.
@@ -462,13 +441,14 @@ const hud = {
   updateToasts() {
     this.toastList = this.toastList.filter(t => t.until > this.clock || (t.el.remove(), false));
   },
-  // The interaction prompt: the bonfire is ready, or it is near but enemies are too close.
+  // The interaction prompt: the bonfire or lantern is ready, or it is near but enemies are too close.
   updatePrompt(game) {
-    const p = game.player, ready = p.isFree() && !!game.canRest();
-    const blocked = !ready && p.isFree() && p.alive() && !!game.nearBonfire();
+    const p = game.player, ready = p.isFree() && !!game.canRest(), b = p.alive() ? game.nearBonfire() : null;
+    const blocked = !ready && p.isFree() && p.alive() && !!b;
     this.prompt.classList.toggle('show', (ready && game.restWins()) || blocked);
     this.prompt.classList.toggle('blocked', blocked);
-    this.promptText.textContent = blocked ? CONFIG.hud.text.restBlocked : this.restText;
+    const text = blocked ? CONFIG.hud.text.restBlocked : b && b.lantern ? (b.lit ? 'Rest at the lantern' : 'Light the lantern') : this.restText;
+    if (this.promptText.textContent !== text) this.promptText.textContent = text;
   },
   // Subtitles: { name, text, show } or null. A line fades in and out; null fades everything away.
   subtitle(s) {
@@ -501,7 +481,7 @@ const hud = {
       this.diedTip.textContent = tips[Math.floor(Math.random() * tips.length)];
     }
     const waitingForTeam = typeof multiplayer !== 'undefined' && multiplayer.waitingForTeamWipe;
-    $('diedStatus').textContent = waitingForTeam ? game.duelWon() ? 'Boss defeated' : 'Waiting for your team…' : 'Returning to the last bonfire…';
+    $('diedStatus').textContent = waitingForTeam ? game.duelWon() ? 'Boss defeated' : 'Waiting for your team…' : (game.kind === 'level' && world.bonfires.some(b => b.lantern) ? 'Returning to the last lantern…' : 'Returning to the last bonfire…');
     if (waitingForTeam)
       this.diedTip.textContent = game.duelWon() ? multiplayer.gauntlet?.next ? 'Next boss incoming. You return with full health.' : 'All bosses defeated. Returning to lobby…' : 'A team wipe ends the run.';
     this.wasAlive = p.alive();
@@ -535,10 +515,7 @@ function registerHudListeners() {
   events.on('attackStart', d => { if (Game.mode === 'play' && d.enemy && d.enemy.alive) hud.noteEdge(Game, d.enemy); });
   events.on('parry', d => { if (!d.player || d.player === Game.player) hud.idle = 0; });
   events.on('dodge', d => { if (!d.player || d.player === Game.player) hud.idle = 0; });
-  events.on('itemUsed', d => { if (d.item === 'flask' && d.player === Game.player) {
-    hud.popFlask = d.player.item('flask').count; hud.dismissHealingTip();
-  } });
-  events.on('rest', () => { hud.healTimer = H.healFlash; hud.dismissHealingTip(); });
+  events.on('rest', () => { hud.healTimer = H.healFlash; });
   events.on('abilityPress', d => { if (d.body === Game.player) hud.keyPressed(d.key, true); });
   events.on('abilityPower', d => { if (d.body === Game.player && !d.draw && !d.land) hud.heldFired(d.power); });   // a held ability acting lights its square
   events.on('abilityPerk', d => { if (d.body === Game.player) hud.heldFired(d.perk); });
@@ -549,7 +526,6 @@ function registerHudListeners() {
   events.on('gateOpened', d => d.gate.none || hud.toast(H.toasts[d.shortcut ? 'shortcut' : d.gate.style || 'portcullis']));   // by the gate's own look
   events.on('trapWarning', () => hud.toast(H.toasts.trapWarning));
   events.on('saveFailed', () => hud.toast(H.toasts.saveFailed));
-  events.on('flaskFound', d => hud.toast(H.toasts.flaskFound.replace('{n}', d.flasks)));   // pass 79: the flask row grows by one too
   events.on('abilityGiven', d => (hud.keyPressed(d.ability.key, true), hud.toast(H.toasts.abilityGiven.replace('{name}', d.ability.name).replace('{key}', abilityKeyBind(d.ability.key)))));   // pass 159: its key lights in the row
 }
 // The FPS counter: its own animation-frame loop, so it also counts in menus; refreshed every CONFIG.hud.fps.interval s.

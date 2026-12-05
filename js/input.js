@@ -7,7 +7,7 @@
 // Movement and the camera on a gamepad come from the sticks (Game.moveInput, gamepad.js); a right-stick
 // flick presses 'PadFlickL' or 'PadFlickR'.
 // The default layout (PLAN.md, the player rework's controls): WASD, Shift dodge, Space jump, J light, K heavy, L block
-// and deflect, 1-4 the abilities, Q lock-on and Tab to switch, E flask, F interact. A laptop keyboard plays it all; the
+// and deflect, 1-4 the abilities, Q lock-on and Tab to switch, F interact (E is free since the flasks went, pass 409: the combo special's). A laptop keyboard plays it all; the
 // mouse is never needed. The player changes any of these keys on the Controls screen (BIND_SLOTS, settings.keys).
 // ACTIONS always holds the live bindings, rebuilt from DEFAULT_ACTIONS by applyBindings().
 const DEFAULT_ACTIONS = Object.freeze({
@@ -23,7 +23,7 @@ const DEFAULT_ACTIONS = Object.freeze({
   // The four ability keys (Strike, Guard, Summon, Ultimate), bound here so they can be changed and shown; what each
   // fires is the moveset's (a press of `ability1`..`ability4`).
   ability1: ['Digit1', 'PadUp', 'TouchAbility1'], ability2: ['Digit2', 'PadRight', 'TouchAbility2'], ability3: ['Digit3', 'PadDown', 'TouchAbility3'], ability4: ['Digit4', 'PadLeft', 'TouchAbility4'],
-  lock: ['KeyQ', 'PadR3', 'TouchLock'], switchTarget: ['Tab', 'PadFlickL', 'PadFlickR'], flask: ['KeyE', 'PadX', 'TouchFlask'],
+  lock: ['KeyQ', 'PadR3', 'TouchLock'], switchTarget: ['Tab', 'PadFlickL', 'PadFlickR'],
   rest: ['KeyF', 'PadY', 'TouchInteract'], talk: ['KeyF', 'PadY', 'TouchInteract'],   // one interact key: rest at a fire, talk, read
   // (pass 325, Aleix: "the game is meant to be played with 2 hands on the keyboard") the camera by keys, over the attack
   // keys: U and O turn it, I brings it round behind the player (js/game-view.js keyLook)
@@ -53,10 +53,9 @@ const BIND_SLOTS = [
   { id: 'block', name: 'Block and deflect', actions: ['block', 'parry'], desc: 'Hold to block; tap as a blow lands to deflect.' },
   { id: 'lock', name: 'Lock on', actions: ['lock'], desc: 'Boss fights lock on by themselves.' },
   { id: 'switchTarget', name: 'Switch target', actions: ['switchTarget'] },
-  { id: 'interact', name: 'Interact', actions: ['rest', 'talk'], desc: 'Rest at a fire, talk, read.' },
+  { id: 'interact', name: 'Interact', actions: ['rest', 'talk'], desc: 'Light a lantern, talk, read.' },
   { id: 'ability1', name: 'Ability 1', actions: ['ability1'] }, { id: 'ability2', name: 'Ability 2', actions: ['ability2'] },
   { id: 'ability3', name: 'Ability 3', actions: ['ability3'] }, { id: 'ability4', name: 'Ability 4', actions: ['ability4'] },
-  { id: 'flask', name: 'Flask', actions: ['flask'] },
   { id: 'camLeft', name: 'Turn camera left', actions: ['camLeft'], alt: ['KeyY', 'Digit7'] }, { id: 'camRight', name: 'Turn camera right', actions: ['camRight'], alt: ['KeyP', 'Digit9'] },
   { id: 'recenter', name: 'Camera behind', actions: ['recenter'], alt: ['KeyH', 'Digit8'] },   // (the camera slots: `alt`, the key each takes when a player's saved keys already hold its own)
 ];
@@ -163,7 +162,7 @@ function controlRows(online) {
     ['Block', keyBind('block'), 'hold'], ['Deflect', keyBind(pad ? 'parry' : 'block'), 'tap as the blow lands'],
     ['Abilities', abilityLabel(), ''],
     ['Lock on', keyBind('lock'), 'boss fights lock on by themselves'], ['Switch target', keyBind('switchTarget'), 'while locked on'],
-    ['Flask', keyBind('flask'), ''], ['Interact', keyBind('rest'), 'rest, talk, read'],
+    ['Interact', keyBind('rest'), 'light a lantern, talk, read'],
     online ? ['Lobby', systemLabel('restart'), ''] : ['Restart', systemLabel('restart'), 'twice'],
     [online ? 'Game menu' : 'Pause', systemLabel('pause'), ''],
     ...(pad ? [] : [['Help', `[ ${keyLabel(SYSTEM_KEYS.help)} ]`, '']]),   // F1 has no pad button

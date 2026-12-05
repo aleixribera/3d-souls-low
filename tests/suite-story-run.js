@@ -36,28 +36,42 @@
   }
   const die = () => { const p = Game.player; p.hp = 0; p.setState(PS.DEAD); Game.onPlayerDeath(); sim.seconds(CONFIG.death.respawnDelay + 0.2); };
 
-  test('Story frame: a cleared room is a checkpoint; a death returns there with the flasks full, the room still won', () => aside(() => {
+  // (pass 409) Light a zone's lantern as a player does: stand where it wakes you, press the interact key.
+  const lanternOf = id => world.bonfires.find(b => b.lantern && b.id === id);
+  function light(id) {
+    const b = lanternOf(id);
+    sim.place(b.spawn.x, b.spawn.z); sim.step(2);
+    sim.press('rest'); sim.step(3);
+    expect.ok(b.lit, `zone ${id}: its lantern lights with the interact key`);
+    sim.seconds(CONFIG.rest.time + 0.2);
+    return b;
+  }
+
+  test('Story frame: a lit lantern is the checkpoint; a death returns there, health full, the room still won', () => aside(() => {
     start();
-    const it = () => Game.player.inventory.flask;
-    expect.ok(it().max === R.flasks && it().count === R.flasks, `at most ${R.flasks} flasks, full (${it().count}/${it().max})`);
+    expect.ok(!Game.player.inventory.flask && !Game.player.item('flask').max, 'no flasks (pass 409)');
+    const p0 = Game.player;
+    p0.hp = p0.maxHp / 2;
     win('gb-pair');
-    const cp = A.ALL_LEVELS.find(l => l.id === R.first).gated[0].checkpoint;
-    expect.ok(storyRun.run.checkpoint === 'gb-pair' && Game.spawn.x === cp.x && Game.spawn.z === cp.z, 'the room it won is the checkpoint');
-    expect.ok(storyRun.data && storyRun.data.checkpoint === 'gb-pair', 'and it is saved');
-    it().count = 0;
+    expect.ok(storyRun.run.checkpoint === null && Game.player.hp <= Game.player.maxHp / 2 + 1, 'winning a room heals nothing and is no checkpoint');
+    const b = light('gb-pair');
+    expect.ok(Game.player.hp === Game.player.maxHp, 'lighting it fills health');
+    expect.ok(storyRun.run.checkpoint === 'gb-pair' && Game.spawn.x === b.spawn.x && Game.spawn.z === b.spawn.z, 'the lantern lit is the checkpoint');
+    expect.ok(storyRun.data && storyRun.data.checkpoint === 'gb-pair' && storyRun.data.lit.includes('gb-pair'), 'and it is saved');
     sim.place(60, -10);   // the next room: its foes awake
     const hurt = storyRun.run.damage;
     die();
     const p = Game.player;
-    expect.near(Math.hypot(p.x - cp.x, p.z - cp.z), 0, 0.2, 'back at the cleared room');
-    expect.ok(it().count === R.flasks && it().max === R.flasks && p.hp === p.maxHp, `flasks full (${it().count}) and health full`);
+    expect.near(Math.hypot(p.x - b.spawn.x, p.z - b.spawn.z), 0, 0.2, 'back at the lantern');
+    expect.ok(p.hp === p.maxHp && lanternOf('gb-pair').lit, 'health full, the lantern still lit');
     expect.ok(zone('gb-pair').gate.open && zone('gb-pair').actors.every(a => !a.alive()) && !Game.enemies.some(e => e.zone === 'gb-pair' && e.alive()), 'the won room stays won');
     expect.ok(zone('gb-group').actors.length === 3 && zone('gb-group').actors.every(a => a.alive()), 'the next room stands again');
     expect.above(storyRun.run.damage, hurt + p.maxHp - 1, 'the death counts as damage taken');
-    // a flask drunk, a second room won: refilled there
-    it().count = 1;
+    p.hp = p.maxHp / 2;
     win('gb-group');
-    expect.ok(storyRun.run.checkpoint === 'gb-group' && it().count === R.flasks, 'the second room refills the flasks');
+    expect.ok(storyRun.run.checkpoint === 'gb-pair' && Game.player.hp < Game.player.maxHp, 'the second room won: still the first lantern, no refill');
+    light('gb-group');
+    expect.ok(storyRun.run.checkpoint === 'gb-group' && Game.player.hp === Game.player.maxHp, 'its own lantern: the checkpoint, health full');
   }));
 
   test('Story frame: the result ranks time and damage, then a door loads the next level', () => aside(() => {
@@ -105,34 +119,38 @@
 
   test('Story frame: Continue rebuilds the last checkpoint', () => aside(() => {
     start();
-    win('gb-pair');
+    win('gb-pair'); light('gb-pair');
     sim.seconds(2);
     const { time, damage } = storyRun.run;
     storyRun.quit();
     expect.ok(!storyRun.active() && Game.mode === 'menu', 'Quit to title saves and leaves');
     storyRun.open(Game, 'tests');
-    expect.ok(Game.menuItems.map(i => i.name).join(',') === 'Continue,New game,With friends,Back' && /Last cleared room/.test(Game.menuItems[0].desc), `the menu: ${Game.menuItems.map(i => i.name)}`);
+    expect.ok(Game.menuItems.map(i => i.name).join(',') === 'Continue,New game,With friends,Back' && /Last lantern/.test(Game.menuItems[0].desc), `the menu: ${Game.menuItems.map(i => i.name)}`);
     storyRun.resume();
-    const cp = A.ALL_LEVELS.find(l => l.id === R.first).gated[0].checkpoint, p = Game.player;
+    const cp = lanternOf('gb-pair').spawn, p = Game.player;
     expect.ok(storyRun.active() && !storyCutscene.active, 'back in the level, no opening again');
-    expect.near(Math.hypot(p.x - cp.x, p.z - cp.z), 0, 0.2, 'at the cleared room');
-    expect.ok(zone('gb-pair').gate.open && !zone('gb-pair').actors.length && p.inventory.flask.count === R.flasks, 'its gate open, its foes gone, the flasks full');
+    expect.near(Math.hypot(p.x - cp.x, p.z - cp.z), 0, 0.2, 'at the lantern');
+    expect.ok(zone('gb-pair').gate.open && !zone('gb-pair').actors.length && lanternOf('gb-pair').lit && p.hp === p.maxHp, 'its gate open, its foes gone, its lantern lit, health full');
     expect.ok(Math.abs(storyRun.run.time - time) < 0.05 && storyRun.run.damage === damage, 'the clock and the damage carried');
+    // (pass 409) a save from before the lanterns (version 2: its checkpoint a zone id, no `lit`) carries on at that lantern
     storyRun.quit();
+    { const d = JSON.parse(localStorage.getItem(R.saveKey)); d.v = 2; delete d.lit; localStorage.setItem(R.saveKey, JSON.stringify(d)); }
+    storyRun.load();
+    expect.ok(storyRun.status === 'ok' && storyRun.data.v === R.saveVersion && storyRun.data.lit.join() === 'gb-pair' && storyRun.data.checkpoint === 'gb-pair',
+      `a version 2 save loads, its checkpoint its lantern lit (${storyRun.status}, ${storyRun.data && storyRun.data.lit})`);
     storyRun.open(Game, 'tests');
     Game.menuItems.find(i => i.name === 'New game').go();
     expect.ok(Game.screen === 'storyRunConfirm', 'New game asks before replacing the save');
   }));
 
   // (pass 270) A zone won past the last checkpoint comes back the same way on a reload as on a death: its fighters at
-  // their posts again (before, a reload kept it won from the save while a death brought it back).
+  // their posts again (before, a reload kept it won from the save while a death brought it back). (pass 409) Its lantern
+  // left unlit.
   test('Story frame: a room won without a checkpoint comes back on a reload as on a death', () => {
-    const L = A.ALL_LEVELS.find(l => l.id === 'story-greybox'), g = L.gated.find(z => z.id === 'gb-group'), cp = g.checkpoint;
-    delete g.checkpoint;
-    try {
+    {
       aside(() => {
         start();
-        win('gb-pair'); win('gb-group');
+        win('gb-pair'); light('gb-pair'); win('gb-group');
         expect.ok(storyRun.run.checkpoint === 'gb-pair' && zone('gb-group').gate.open, 'the second room won, its gate open, no checkpoint there');
         storyRun.save();
         expect.ok(JSON.stringify(storyRun.data.zones) === '["gb-pair"]', `the save keeps the zones won as of the checkpoint (${JSON.stringify(storyRun.data.zones)})`);
@@ -145,7 +163,7 @@
         expect.ok(openAfterDeath && zone('gb-group').gate.open, `its gate open after both (death ${openAfterDeath}, reload ${zone('gb-group').gate.open})`);
         expect.ok(zone('gb-pair').gate.open && !zone('gb-pair').actors.some(a => a.alive()), 'the room with the checkpoint stays won');
       });
-    } finally { g.checkpoint = cp; }
+    }
   });
 
   test('Story frame: a cutscene holds the world, skips only after its first viewing, and hands control back at once', () => aside(() => {
@@ -183,6 +201,9 @@
         if (cut.trigger) {   // where it plays: the player stepping into its trigger
           const t = cut.trigger, r = isPoly(t) ? areaBounds(t) : Array.isArray(t[0]) ? t[0] : t, x = (r[0] + r[1]) / 2, z = (r[2] + r[3]) / 2;
           sim.place(x, z, world.floorY(x, z, 60));
+        } else if (cut.lantern) {   // (pass 409) where it plays: at its lantern, lit
+          const b = world.bonfires.find(q => q.lantern && q.id === cut.lantern);
+          sim.place(b.spawn.x, b.spawn.z, world.floorY(b.spawn.x, b.spawn.z, b.y + 2)); Game.player.yaw = b.spawn.yaw; Game.cam.yaw = b.spawn.yaw;
         } else if (cut.at === 'end' && cut.shots[0].around) {   // (pass 384) where it plays: by the boss it opens on, as he falls
           const zn = Game.zones.find(q => q.id === cut.shots[0].around), h = zn && zn.actors[0] && zn.actors[0].home;
           if (h) sim.place(h.x + 3, h.z, world.floorY(h.x + 3, h.z, (h.y || 0) + 2));

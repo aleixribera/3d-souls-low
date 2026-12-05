@@ -35,8 +35,9 @@ const ABILITIES = [
     levels: [{ parryWindow: 0.15 }, { parryWindow: 0.3 }, { parryWindow: 0.45 }, { parryWindow: 0.6 }] },
   { id: 'light-step', name: 'Light Step', rarity: 'common', plain: true, text: 'Dashes refill {dashRefill} faster.', mods: true,
     levels: [{ dashRefill: 0.12 }, { dashRefill: 0.24 }, { dashRefill: 0.36 }, { dashRefill: 0.48 }] },
-  { id: 'quick-draught', name: 'Quick Draught', rarity: 'common', plain: true, text: 'Drink flasks {flaskSpeed} faster.', mods: true,
-    levels: [{ flaskSpeed: 0.2 }, { flaskSpeed: 0.35 }, { flaskSpeed: 0.5 }, { flaskSpeed: 0.6 }] },
+  // (pass 409) The flasks went (freeflow: no magic healing): Quick Draught became Second Wind, its id kept for saved pools.
+  { id: 'quick-draught', name: 'Second Wind', rarity: 'common', plain: true, text: 'Rally wins back {rally} more.', mods: true,
+    levels: [{ rally: 0.25 }, { rally: 0.4 }, { rally: 0.55 }, { rally: 0.7 }] },
   { id: 'cold-riposte', name: 'Cold Riposte', rarity: 'common', plain: true, text: 'Counters: {riposte} more damage.', mods: true,
     levels: [{ riposte: 0.15 }, { riposte: 0.3 }, { riposte: 0.45 }, { riposte: 0.6 }] },
   { id: 'headsman', name: 'Headsman', rarity: 'common', plain: true, text: 'Finishing Blow: {finisher} more damage.', mods: true,
@@ -66,8 +67,8 @@ const ABILITIES = [
   { id: 'ash-veil', name: 'Ash Veil', rarity: 'common', text: 'Low health: the next blow does {cut} less.',
     perk: { when: 'low', then: 'veil' },
     levels: [{ below: 0.33, cut: 0.4 }, { below: 0.33, cut: 0.5 }, { below: 0.33, cut: 0.6 }, { below: 0.33, cut: 0.7 }] },
-  { id: 'bitter-draught', name: 'Bitter Draught', rarity: 'common', text: 'Flask: your next {hits} hits burn.',
-    power: { when: 'flask', then: 'burnHits' },
+  { id: 'bitter-draught', name: 'Bitter Draught', rarity: 'common', text: 'Finishing Blow: your next {hits} hits burn.',
+    power: { when: 'finisher', then: 'burnHits' },
     levels: [{ hits: 3, damage: 9 }, { hits: 4, damage: 9 }, { hits: 5, damage: 9 }, { hits: 6, damage: 9 }] },
   { id: 'grit', name: 'Grit', rarity: 'common', text: 'Get hit: take {cut} less for {time}.',
     perk: { when: 'hurt', then: 'ironSkin' },
@@ -279,8 +280,8 @@ const ABILITIES = [
     power: { when: 'counter', then: 'pyre' },
     levels: [{ time: 4, every: 0.35, damage: 17, cooldown: 2 }] },
   // The first summon: a twin of its holder, made of embers, that fights at the boss's far side and strikes with them.
-  { id: 'ember-twin', name: 'Ember Twin', rarity: 'legendary', text: 'Flask: a twin fights with you for {time}.',
-    power: { when: 'flask', then: 'twin' },
+  { id: 'ember-twin', name: 'Ember Twin', rarity: 'legendary', text: 'Finishing Blow: a twin fights with you for {time}.',
+    power: { when: 'finisher', then: 'twin' },
     levels: [{ time: 20, share: 0.75, draw: 3, cooldown: 20 }] },   // pass 174: ~17% of a mid-run bar a drink (was ~8%)
   // Legendaries II (pass 154, design/abilities batch 14): new triggers. Fourfold `needs` a key-4 ability: offered only to
   // a player who holds one.
@@ -378,8 +379,8 @@ const ABILITIES = [
   { id: 'petal-storm', name: 'Petal Storm', rarity: 'rare', text: 'Finishing Blow: a storm of petals cuts all near.',
     power: { when: 'finisher', then: 'petals' },
     levels: [{ damage: 80, radius: 5 }, { damage: 110, radius: 5.5 }, { damage: 140, radius: 6 }] },
-  { id: 'ironclad', name: 'Ironclad', rarity: 'rare', text: 'Flask: no blow staggers you for {time}.',
-    perk: { when: 'flask', then: 'unshaken' }, levels: [{ time: 3 }, { time: 4 }, { time: 5 }] },
+  { id: 'ironclad', name: 'Ironclad', rarity: 'rare', text: 'Finishing Blow: no blow staggers you for {time}.',
+    perk: { when: 'finisher', then: 'unshaken' }, levels: [{ time: 3 }, { time: 4 }, { time: 5 }] },
   { id: 'hunting-call', name: 'Hunting Call', rarity: 'rare', text: 'Summon strikes: your next hit does {damage} more.',
     perk: { when: 'summonHit', then: 'empower' }, levels: [{ damage: 0.2 }, { damage: 0.3 }, { damage: 0.4 }] },
   { id: 'echoing-blade', name: 'Echoing Blade', rarity: 'rare', text: 'After a key fires: next {hits} hits echo.',

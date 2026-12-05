@@ -33,14 +33,14 @@ const blow = (damage = 20) => ({ attackId: 'test', damage, poise: 0, knock: 0, h
 
   fresh(); const b = holder(['bitter-draught']), B = v('bitter-draught');
   assert.ok(b.kit.whens.has('hits'), 'its burning blows are heard');
-  powers.trigger('b', b, b.kit, 'hits', { enemy: e, strike: blow() }); assert.equal(lost(), 0, 'no flask, no burn');
-  powers.trigger('b', b, b.kit, 'flask', {});
-  assert.equal(b.perk.burn, B.hits, 'the flask lights the blade');
+  powers.trigger('b', b, b.kit, 'hits', { enemy: e, strike: blow() }); assert.equal(lost(), 0, 'no Finishing Blow, no burn');
+  powers.trigger('b', b, b.kit, 'finisher', {});
+  assert.equal(b.perk.burn, B.hits, 'the Finishing Blow lights the blade');
   for (let i = 0; i < B.hits + 2; i++) powers.trigger('b', b, b.kit, 'hits', { enemy: e, strike: blow() });
   near(lost(), B.hits * B.damage, `${B.hits} burning blows, no more`);
   assert.deepEqual(fired.filter(f => f.strike).map(f => f.strike), Array.from({ length: B.hits }, (_, i) => i + 1), 'each burn told by its number');
-  powers.trigger('b', b, b.kit, 'flask', {}); powers.trigger('b', b, b.kit, 'flask', {});
-  assert.equal(b.perk.burn, B.hits, 'a second flask renews, never adds');
+  powers.trigger('b', b, b.kit, 'finisher', {}); powers.trigger('b', b, b.kit, 'finisher', {});
+  assert.equal(b.perk.burn, B.hits, 'a second Finishing Blow renews, never adds');
 
   fresh(); const s = holder(['shatter-guard']);
   powers.trigger('s', s, s.kit, 'crack', { enemy: e });

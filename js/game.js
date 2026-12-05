@@ -152,7 +152,7 @@ const Game = {
   // ---- bonfires, death -------------------------------------------------------------------------
   // A bonfire with `litBy` (a zone id) is cold and unusable until that zone is won.
   bonfireLit(b) {
-    if (!b.litBy) return true;
+    if (b.lantern || !b.litBy) return true;   // a lantern (pass 409) is lit by resting at it: usable either way
     const z = this.zones.find(q => q.id === b.litBy);
     return !!z && z.gate.open;
   },
@@ -174,6 +174,7 @@ const Game = {
   tryRest() {
     const p = this.player, b = this.canRest();
     if (!b || !p.isFree()) return;
+    if (b.lantern) { this.restAtLantern(p, b); return; }
     if (typeof multiplayer !== 'undefined' && multiplayer.active()) return;   // online is Boss Rush: no bonfires
     p.hp = p.maxHp; p.vx = p.vz = 0;
     p.setState(PS.REST);
@@ -186,6 +187,21 @@ const Game = {
     this.setLock(null); this.retarget = true;
     hud.showRested();
     events.emit('rest', { bonfire: b });
+  },
+  // A lantern (pass 409, CONFIG.lantern): lit or rested at, health full and it is where a death brings the player back;
+  // the kills so far stay down. Nothing comes back to life (no respawn as a bonfire's): its zone's fight is just won. The
+  // Story frame keeps the checkpoint and the save (js/story-run.js, the 'rest' event); online the server keeps the
+  // party's (js/lobby-sim.js), and this only heals this body.
+  restAtLantern(p, b) {
+    const first = !b.lit;
+    p.refill(); p.vx = p.vz = 0; p.setState(PS.REST);
+    b.lit = true;
+    if (!(typeof multiplayer !== 'undefined' && multiplayer.active())) {
+      this.spawn = { ...b.spawn };
+      for (const e of this.enemies) if (!e.alive() && e.key) this.cleared.add(e.key);
+    }
+    hud.showRested(first ? 'LANTERN LIT' : 'RESTED');
+    events.emit('rest', { bonfire: b, lantern: b, first });
   },
   // Rest or death: every enemy returns at full HP except those killed before the last rest (`cleared`: confirmed at a
   // bonfire) and beaten bosses (a boss stays beaten; v5.1). A won zone's gate stays open, but its other fighters killed

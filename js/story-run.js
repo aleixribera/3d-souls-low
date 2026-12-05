@@ -5,9 +5,10 @@
 // A Story run plays levels that carry a `story` block (Gull Rock, then Corvel; js/levels/story-greybox.js for the tests).
 // It is the title's Story since pass 262 and stands apart from the old Story (js/story.js, the Ashmere road, now only in
 // Practice and the Test Grounds): its own save (CONFIG.storyRun.saveKey), no bonfires, no levelling.
-// - Every gated zone a level clears is a checkpoint (its `checkpoint`): the kills so far stay dead, the flasks refill,
-//   and the run saves. A death returns the player there at full health with full flasks; the foes of rooms not yet
-//   cleared stand at their posts again. A player holds at most CONFIG.storyRun.flasks flasks.
+// - The checkpoints are lanterns (pass 409, a zone's `lantern`, js/world.js levelLanterns; docs/combat-freeflow.md): lit
+//   or rested at with the interact key (Game.restAtLantern), health refills, the kills so far stay dead and the run
+//   saves. A death returns the player to the last one lit at full health; the foes of rooms won since stand at their
+//   posts again. Nothing else refills health: no flasks, no refill as a zone is won (CONFIG.rally heals by fighting).
 // - When the level's last zone falls the clock stops and, after a beat, the result shows (js/story-result.js). Closing
 //   it opens the level's doors, each named for the boss of the level it leads to; walking into one loads that level.
 // - Cutscenes (js/story-cutscene.js) play at the level's start (`at: 'start'`), the first time the player walks into
@@ -22,7 +23,8 @@
 //   `result: false`: no result screen; the way on opens as the last zone falls.
 // Game.update asks `step` first each fixed step: true while a cutscene, the result or a door's fade holds the world.
 //
-// Save (version CONFIG.storyRun.saveVersion; an older one is dropped as no save, pass 262): { v, level, checkpoint: <zone id> | null, cleared: [placement keys],
+// Save (version CONFIG.storyRun.saveVersion; an older one is dropped as no save, pass 262): { v, level, checkpoint: <the
+//   last lantern lit: its zone's id> | null, lit: [lantern ids lit this visit] (pass 409), cleared: [placement keys],
 //   chase (pass 389, optional: a level with no chase, or a save from before it, has none): { done: [leg ids], habits: [ways it saw you get away] },
 //   zones: [zone ids won as of the last checkpoint, or all of them once the level is done], opened: [zone ids whose gates
 //   stand open] (pass 270; a save without it opens only `zones`), played: [cutscene ids played this visit], time, damage, done, resultSeen,
@@ -52,13 +54,13 @@ const storyRun = (() => {
     if (!d || typeof d !== 'object' || d.v !== S().saveVersion) return null;
     const L = levelOf(d.level);
     if (!L) return null;
-    // A checkpoint that is one no longer (pass 266: Gull Rock kept two of its four; pass 313: its fights all went): the last
-    // won zone that still is, else the level's start. The save stays.
-    if (typeof d.checkpoint === 'string' && !L.gated.some(z => z.id === d.checkpoint && z.checkpoint)) {
-      const won = strs(d.zones) ? L.gated.filter(z => z.checkpoint && d.zones.includes(z.id)) : [];
-      d.checkpoint = won.length ? won[won.length - 1].id : null;
-    }
-    if (d.checkpoint !== null && !(typeof d.checkpoint === 'string' && L.gated.some(z => z.id === d.checkpoint && z.checkpoint))) return null;
+    // A lantern that is one no longer (a level's lanterns moved): the last lit one that still is, else the level's start.
+    // The save stays.
+    const lantern = id => L.gated.some(z => z.id === id && z.lantern);
+    if (!strs(d.lit)) return null;
+    d.lit = d.lit.filter(lantern);
+    if (typeof d.checkpoint === 'string' && !lantern(d.checkpoint)) d.checkpoint = d.lit.length ? d.lit[d.lit.length - 1] : null;
+    if (d.checkpoint !== null && !(typeof d.checkpoint === 'string' && lantern(d.checkpoint))) return null;
     if (d.chase !== undefined && !(d.chase && strs(d.chase.done) && strs(d.chase.habits))) return null;   // (pass 389) the chase's legs run and habits seen
     if (![d.cleared, d.zones, d.played].every(strs) || !finite(d.time) || !finite(d.damage) || (d.opened !== undefined && !strs(d.opened))) return null;
     if (typeof d.done !== 'boolean' || typeof d.resultSeen !== 'boolean' || !d.best || typeof d.best !== 'object') return null;
@@ -70,6 +72,11 @@ const storyRun = (() => {
     if (raw === null) { data = null; status = 'none'; return; }
     let parsed = null;
     try { parsed = JSON.parse(raw); } catch (err) { parsed = null; }
+    // (pass 409) A version 2 save (checkpoints, before the lanterns) carries on: its checkpoint is its one lantern lit if it
+    // is one now (the zone ids stayed), else check() sends it to the level's start, its won rooms kept.
+    if (parsed && typeof parsed === 'object' && parsed.v === 2 && S().saveVersion === 3) {
+      parsed.lit = typeof parsed.checkpoint === 'string' ? [parsed.checkpoint] : []; parsed.v = 3;
+    }
     // A save from an older version (the greybox frame's, before the pirate story took the title) is dropped: no save.
     if (parsed && typeof parsed === 'object' && typeof parsed.v === 'number' && parsed.v < S().saveVersion) { erase(); return; }
     data = check(parsed); status = data ? 'ok' : 'broken';
@@ -82,7 +89,7 @@ const storyRun = (() => {
   function save() {
     if (!active() || restoring || online || draft) return false;
     data = {
-      v: S().saveVersion, level: def.id, checkpoint: run.checkpoint,
+      v: S().saveVersion, level: def.id, checkpoint: run.checkpoint, lit: [...run.lit],
       // (pass 270) The zones won as of the last checkpoint, not every open gate: a zone won past it comes back on a reload
       // as it does on a death, its gate open and its fighters at their posts, so a reload never skips a fight a death would not.
       cleared: [...Game.cleared], zones: run.done ? openZones() : run.zones, opened: openZones(), played: [...run.played],
@@ -97,12 +104,6 @@ const storyRun = (() => {
   const openZones = () => Game.zones.filter(z => z.gate.open).map(z => z.id);
   function active() { return on && !!def && Game.kind === 'level' && Game.level === def; }
   function holding() { return active() && (storyCutscene.active || storyResult.open || storyChart.open || !!sailing || !!leaving); }
-  // At most the frame's flasks, all of them full.
-  function fillFlasks(p) {
-    const it = p && p.inventory.flask;
-    if (!it) return;
-    it.max = Math.min(it.max, S().flasks); it.count = it.max;
-  }
   function end() {
     if (!on) return;
     on = false; leaving = null; online = false; doorAsked = null; sailing = null; helmOff = false; draft = false;
@@ -139,13 +140,12 @@ const storyRun = (() => {
     end();
     online = net; draft = practice;
     on = true; def = L; leaving = null; body = null;
-    run = { time: 0, damage: 0, checkpoint: null, zones: [], played: new Set(), done: false, doneFor: 0, resultSeen: false, result: null };
+    run = { time: 0, damage: 0, checkpoint: null, lit: [], zones: [], played: new Set(), done: false, doneFor: 0, resultSeen: false, result: null };
     Game.startLevel(id);
     restoring = true;
     try {
       if (from) restore(from);
       storyChase.begin(L, from && from.chase, net);   // (pass 389) the level's chase, if it has one
-      fillFlasks(Game.player);
       doors.build(L);
       doors.open(run.resultSeen);   // a visit saved after its result: the doors stand open
     } finally { restoring = false; }
@@ -165,9 +165,11 @@ const storyRun = (() => {
     }
     Game.respawnEnemies();
     for (const z of Game.zones) if ((d.opened || []).includes(z.id) && !z.gate.open) { z.gate.open = true; z.gate.lift = 1; }   // won past the checkpoint: open, its fighters back
-    const cp = d.checkpoint && def.gated.find(z => z.id === d.checkpoint);
-    if (cp) { Game.spawn = { ...cp.checkpoint }; Game.spawnPlayer(); }
-    Object.assign(run, { time: d.time, damage: d.damage, checkpoint: d.checkpoint, zones: d.zones.filter(id => Game.zones.some(z => z.id === id)), played: new Set(d.played), done: d.done, resultSeen: d.resultSeen });
+    const lit = d.lit || (d.checkpoint ? [d.checkpoint] : []);   // online (a party wipe) names only the checkpoint
+    for (const b of world.bonfires) if (b.lantern && lit.includes(b.id)) b.lit = true;
+    const cp = d.checkpoint && world.bonfires.find(b => b.lantern && b.id === d.checkpoint);
+    if (cp) { Game.spawn = { ...cp.spawn }; Game.spawnPlayer(); }
+    Object.assign(run, { time: d.time, damage: d.damage, checkpoint: d.checkpoint, lit: [...lit], zones: d.zones.filter(id => Game.zones.some(z => z.id === id)), played: new Set(d.played), done: d.done, resultSeen: d.resultSeen });
     if (d.done) run.result = { name: def.name, time: d.time, damage: d.damage, ...storyRank(d.time, d.damage, def.story.par) };
   }
   let figures = [];   // the bodies standing in cutscenes playing, gone when each ends
@@ -239,16 +241,13 @@ const storyRun = (() => {
     storyCutscene.play(cut, { onEnd: () => { clearFigures(mine); if (cut.cast) endCast(cut); } });   // a cutscene cut short ends its own figures first
     figures.push(...mine); Game.enemies.push(...mine);
   }
-  // A zone won: its checkpoint.
-  function checkpoint(z) {
-    if (!z.checkpoint) return;
-    Game.spawn = { ...z.checkpoint };
-    run.checkpoint = z.id; run.zones = openZones();
-    for (const e of Game.enemies) if (!e.alive() && e.key) Game.cleared.add(e.key);
-    fillFlasks(Game.player);
-    // (pass 310) Health too (Aleix, docs/level1-rebuild.md: "Reaching one fills your health and your heals").
-    const p = Game.player; if (p && p.alive && p.alive()) p.hp = p.maxHp;
-    events.emit('storyCheckpoint', { zone: z.id });
+  // A lantern lit or rested at (Game.restAtLantern, its 'rest' event): the checkpoint, the zones won so far kept.
+  function lanternRest(b) {
+    run.checkpoint = b.id; run.zones = openZones();
+    if (!run.lit.includes(b.id)) run.lit.push(b.id);
+    events.emit('storyCheckpoint', { zone: b.id, lantern: b.id });
+    const first = (def.story.cutscenes || []).find(c => c.lantern === b.id);
+    if (first && !online && !run.played.has(first.id)) play(first);   // (pass 409) the first lantern's short scene
     save();
   }
   function complete() {
@@ -405,7 +404,7 @@ const storyRun = (() => {
     const together = typeof multiplayer === 'undefined' ? [] : [{ name: 'With friends', desc: '',
       go: () => { const to = levelOf(L ? L.id : S().first); multiplayer.playStory(to.course ? to.story.skip : to.id); } }];   // a course (level 0) is played alone: its dummies are no server's (pass 313)
     const items = status === 'ok' ? [
-      { name: 'Continue', primary: true, info: true, desc: `${L.name} · ${data.checkpoint ? 'Last cleared room' : 'Level start'}${noSave}`,
+      { name: 'Continue', primary: true, info: true, desc: `${L.name} · ${data.checkpoint ? 'Last lantern' : 'Level start'}${noSave}`,
         go: () => game.loadingFirst(L.name, L.description, () => api.resume()) },
       { name: 'New game', desc: '', go: () => game.showMenu('storyRunConfirm') },
       ...together, back,
@@ -423,11 +422,11 @@ const storyRun = (() => {
     };
   }
 
-  events.on('gateOpened', d => { if (active() && !d.shortcut) { const z = Game.zones.find(q => q.gate === d.gate); if (z) checkpoint(z); } });
+  events.on('rest', d => { if (active() && d.lantern) lanternRest(d.lantern); });
   events.on('levelComplete', () => { if (active()) complete(); });
   // Pause and back under a cutscene or the result: the HUD stays hidden (Game.resume shows it).
   events.on('resume', () => { if (active() && (storyCutscene.active || storyResult.open || storyChart.open)) hud.root.classList.add('hidden'); });
-  events.on('respawn', () => { if (active()) { fillFlasks(Game.player); body = null; } });
+  events.on('respawn', () => { if (active()) body = null; });
   const autosave = () => { if (active() && Game.player && Game.player.alive() && !leaving) save(); };
   window.addEventListener('pagehide', autosave);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') autosave(); });
@@ -454,8 +453,8 @@ const storyRun = (() => {
         played: [], done: false, resultSeen: false } : null;
       begin(id, d, true);
     },
-    // The session's body, spawned after the level was built: the frame's flasks, its damage watched from here.
-    respawned() { fillFlasks(Game.player); body = null; },
+    // The session's body, spawned after the level was built: its damage watched from here.
+    respawned() { body = null; },
     get online() { return active() && online; },
   };
   load();

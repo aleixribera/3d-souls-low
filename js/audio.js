@@ -464,7 +464,7 @@ const ABILITY_PERK_SOUNDS = { empower: ['abilityEmpower', 1], 'streak/heal': ['a
   'parry/freeDash': ['abilityChime', 1.25], 'freeDash/spent': ['abilityChime', 1.6], 'fightStart/freeDash': ['abilityStep', 1.1],
   'low/veil': ['abilityFrost', 0.8], 'veil/spent': ['abilityInk', 1], 'hurt/ironSkin': ['abilityClank', 1], 'ironSkin/glance': ['abilityClank', 1.35],
   // batch 5's (js/rare-strike-fx.js): Ironclad's plates settling, a blow glancing off them
-  'flask/unshaken': ['abilityClank', 0.75, 0.6], 'unshaken/glance': ['abilityClank', 1.4, 0.7],
+  'finisher/unshaken': ['abilityClank', 0.75, 0.6], 'unshaken/glance': ['abilityClank', 1.4, 0.7],
   'overcharge/step': ['abilitySpark', 0.7, 0.3],   // Overcharge: a quiet crackle as a key fills each fifth past full, rising
   'parry/keys': ['abilityChime', 0.9], 'finisher/keys': ['abilityChime', 0.8], 'ready/empower': ['abilityChime', 1.5], 'glint/spent': ['abilitySpark', 1.4] };
 const ABILITY_PICK_PITCH = { common: 1, rare: 0.84, legendary: 0.67 };
@@ -547,9 +547,7 @@ function registerAudioListeners() {
     const me = d.actor === Game.player;
     audio.play(a.damage >= 30 ? 'swingHeavy' : 'swingLight', { pos: me ? null : chest(d.actor), vel: clamp(a.damage / 45, 0.3, 1), pitch: big(d.actor) });
   });
-  on('itemUsed', d => { if (d.item === 'flask') audio.play('flask', { pos: d.player && d.player !== Game.player ? spot(d.player) : null }); });
   on('rest', () => audio.play('rest'));
-  on('flaskFound', () => audio.play('rest', { vel: 0.7 }));   // pass 79: a flask found on the road, a smaller kindling
   on('revive', d => audio.play('rest', { pos: d.self ? null : spot(d), vel: d.self ? 1 : 0.8 }));   // a teammate rises (js/multiplayer.js)
   on('gateOpened', d => d.gate.none || audio.play('gateOpened', { pos: spot(d.gate) }));   // a zone with no gate: nothing to hear
   on('trapWarning', d => audio.play('trapWarning', { pos: trapAt(d.trap) }));
@@ -667,7 +665,7 @@ function registerAudioListeners() {
   const held = (p, mod) => p && p === Game.player && p.kit && p.kit.mods[mod] > 0;
   on('abilityPicked', d => { if (d.id === 'iron-blood') audio.play('abilityClank', { vel: 0.7, delay: 0.1 }); });
   on('dashReady', d => { if (held(d.body, 'dashRefill')) audio.play('abilityChime', { vel: 0.35 }); });
-  on('itemUsed', d => { if (d.item === 'flask' && held(d.player, 'flaskSpeed')) audio.play('abilityGulp', { vel: 0.6, delay: 0.05 }); });
+  on('rallied', d => { if (held(d.player, 'rally')) audio.play('abilityGulp', { vel: 0.4, delay: 0.02 }); });   // Second Wind
   on('strike', d => { if (!d.blocked && d.strike && d.strike.riposte && held(d.attacker, 'riposte')) audio.play('abilityFrost', { vel: 0.45 }); });
   on('finisher', d => { if (held(d.player, 'finisher')) audio.play('abilityInk', { vel: 0.5 }); });
   on('respawn', () => { rains.length = 0; });

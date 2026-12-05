@@ -135,7 +135,7 @@ const HOOKROCK = (() => {
     { id: 'gallery-end', at: [76, 32], y: 10, trigger: GALLERY_N, from: [78, 6], way: { x: 75, z: 46, along: 'x', width: 22 } },
     // the miniboss; checkpoint 1 at the top of the Laundry Stair, his gallery behind you
     { id: 'laundry', at: [70, 70], y: 10, trigger: LAUNDRY, from: [75, 46], way: { x: 44, z: 74, along: 'z', width: 16 },
-      checkpoint: { x: 47, z: 74, yaw: r3(-E) } },
+      lantern: { x: 47, z: 74, yaw: r3(-E) } },
     { id: 'mess', at: [2, 80], y: 18, trigger: MESS, from: [28, 74], way: { x: -29, z: 80, along: 'z', width: 30 } },
     { id: 'kitchens', at: [-48, 74], y: 18, trigger: KITCHENS, from: [-29, 80], way: { x: -58, z: 48, along: 'x', width: 16 } },
     { id: 'gale', at: [-64, 12], y: 26, trigger: GALE_N, from: [-58, 30], way: { x: -64, z: -6, along: 'x', width: 30 } },
@@ -144,7 +144,7 @@ const HOOKROCK = (() => {
     { id: 'light-foot', at: [10, -50], y: 34, trigger: FOOT, from: [-4, -52], way: { x: 6, z: -38, along: 'x', width: 16 } },
     // checkpoint 2 in the lamp room, right before the yard
     { id: 'landing', at: [4, -8], y: 42, trigger: LANDING, from: [6, -16], way: { x: 0, z: 0, along: 'x', width: 12 },
-      checkpoint: { x: 0, z: 15, yaw: 0 } },
+      lantern: { x: 0, z: 15, yaw: 0 } },
   ];
   const fill = typeof HOOKROCK_FOES !== 'undefined' ? HOOKROCK_FOES : {};
   const K = kind => (typeof HOOKROCK_KINDS !== 'undefined' && HOOKROCK_KINDS[kind]) || {};
@@ -160,7 +160,7 @@ const HOOKROCK = (() => {
     });
     return { id: `hr-${S.id}`, might: F.might || { damage: 0.7 }, view: { distance: 1.1 }, trigger: S.trigger, way: S.way,
       ...(riot ? { riot: F.riot || true } : {}),
-      ...(S.checkpoint ? { checkpoint: S.checkpoint } : {}), ...(S.y ? { floor: S.y } : {}),
+      ...(S.lantern ? { lantern: S.lantern } : {}), ...(S.y ? { floor: S.y } : {}),
       why: F.why || `a stand-in at the ${S.id}`, enemies };
   };
   const BERTIL = [2, 52, 46];
@@ -204,7 +204,7 @@ const HOOKROCK = (() => {
     gated: [...SPOTS.map(zoneOf), bertilZone],
     dispersed: [],
     story: {
-      boss: 'giant', twoCheckpoints: true,
+      boss: 'giant', lantern: 'buoy', twoCheckpoints: true,
       par: { time: 1000, damage: 340 },
       doors: [{ id: 'hr-door', x: 2, z: 54.6, yaw: r3(Math.PI), to: 'corvel', trigger: [0.6, 3.4, 53.4, 55] }],
       cutscenes: [

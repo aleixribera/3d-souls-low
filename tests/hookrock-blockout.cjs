@@ -33,8 +33,8 @@ for (const [id, F] of Object.entries(FOES)) {
   const sides = new Set(F.foes.map(f => KINDS[f.kind].side));
   assert.equal(sides.size, 2, `${id}: a riot has both sides in it`);
 }
-const cps = L.gated.map((g, i) => g.checkpoint ? i : -1).filter(i => i >= 0);
-assert.equal(cps.map(i => L.gated[i].id).join(), 'hr-laundry,hr-landing', 'checkpoints after the Trusty and before Bertil');
+const cps = L.gated.map((g, i) => g.lantern ? i : -1).filter(i => i >= 0);
+assert.equal(cps.map(i => L.gated[i].id).join(), 'hr-laundry,hr-landing', 'lanterns (the checkpoints) after the Trusty and before Bertil');
 for (const g of L.gated) { assert.ok(!g.gate, `${g.id}: no gate`); assert.ok(g.way, `${g.id}: a lit way on`); }
 
 // Load: the level file's own work, which runs in every simulation a test builds (pass 309), against Corvel's; and its

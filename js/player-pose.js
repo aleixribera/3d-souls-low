@@ -361,7 +361,8 @@ Player.prototype.pose = function (tt, ctx) {
     case PS.BLOCK:
       r.walk(this.walkPhase, 0.3 * clamp(Math.hypot(this.vx, this.vz) / 2, 0, 1));   // short guarded steps
       poseToward(r, ANIM_SETTINGS.guard.pose, 1); r.crouch(ANIM_SETTINGS.guard.drop); r.tip.rotation.x = 0.06; break;   // the blade held across the body
-    case PS.USE_ITEM: {   // drinking on the move: the legs walk, the off hand lifts the flask
+    case PS.USE_ITEM: {   // an item used on the move (none since pass 409): the legs walk, the off hand lifts it
+      if (!this.usingItem) break;
       r.walk(this.walkPhase, 0.4 * clamp(Math.hypot(this.vx, this.vz) / 2, 0, 1));
       const k = Math.sin(clamp(tt * this.drinkRate() / this.usingItem.useTime, 0, 1) * Math.PI);
       r.armL.rotation.set(-2.3 * k, 0, -0.5 * k); r.head.rotation.x = -0.4 * k; break;

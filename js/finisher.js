@@ -22,7 +22,7 @@
 //   finisherEnd { player, enemy }            the striker is back in control
 const finisher = (() => {
   const isBossLike = e => e.isBoss();
-  const SWALLOWED = ['roll', 'parry', 'jump', 'light', 'heavy', 'flask', 'rest'];
+  const SWALLOWED = ['roll', 'parry', 'jump', 'light', 'heavy', 'rest'];
   const net = () => typeof multiplayer !== 'undefined' && multiplayer.active();
 
   // `more`: the striker's Headsman ability (its kit's `finisher`).
@@ -91,9 +91,12 @@ const finisher = (() => {
     e.tint = 1; e.crack = 1;
     Game.hitstop = Math.max(Game.hitstop, C.hitstop);
     if (p.alive()) p.hp = Math.min(p.hpCap(), p.hp + p.maxHp * C.heal);
+    e.stunHealed = (e.stuns || 0) + 1;   // (pass 409) the reel a survivor falls into next is no stun's opening: this was its heal (online too, where the frames bring the reel)
     const y = e.y + e.height * 0.55, fx = Math.sin(p.yaw), fz = Math.cos(p.yaw);
     events.emit('finisher', { player: p, enemy: e, damage: dmg, lethal: X.lethal,
       at: { x: e.x, y, z: e.z }, exit: { x: e.x + fx * e.radius, y, z: e.z + fz * e.radius } });
+    const clad = p.kit && p.kit.perks['finisher/unshaken'];   // Ironclad: for its time no blow staggers the striker
+    if (clad && p.alive()) { p.perk.unshaken = clad.time; events.emit('abilityPerk', { body: p, perk: 'finisher/unshaken' }); }
     const feast = p.kit && p.kit.perks['finisher/heal'];   // Grave Feast (a crate's)
     if (feast) abilityHeal(p, feast.heal, 'finisher/heal', e);
   }

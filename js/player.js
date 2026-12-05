@@ -49,6 +49,9 @@ class Player {
     this.dive = null; this.diveGrace = 0;   // Phoenix Dive's flight under way (diveStart), and its untouchable s after landing
     // Hourglass (press/rewind): the places it keeps (a ring, made with a kit that holds it), and its glide back under way.
     this.trail = null; this.rewind = null;
+    // Rally (pass 409, CONFIG.rally): health a blow took that landing blows can still win back, the s it holds before it
+    // drains, and the health seen last step (so any loss is noticed, whatever took it).
+    this.rally = 0; this.rallyHold = 0; this.rallyHp = this.hp;
     this.savePrev();
   }
   // Boss Rush's abilities (ABILITIES): the kit of the ids held (one per pick, repeated by upgrades), with the health
@@ -58,7 +61,7 @@ class Player {
     this.huntArmed = !!this.kit.perks['fightStart/freeDash'];   // Hunter's Pace: waits for this body's first move
     const S = this.def.stats, m = this.kit.mods;
     this.maxHp = S.maxHp * (1 + m.maxHp);
-    this.hp = this.lastHp = this.maxHp;
+    this.hp = this.lastHp = this.rallyHp = this.maxHp; this.rally = 0;
     const R = CONFIG.abilities.rewind;   // Hourglass: a place every `every` s, made once (nothing allocated as it records)
     this.trail = Object.values(this.kit.pressed).some(s => s.then === 'rewind')
       ? { list: Array.from({ length: R.slots }, () => ({ x: 0, y: 0, z: 0, yaw: 0, hp: 0, safe: false })), i: 0, n: 0, acc: 0 } : null;
@@ -118,8 +121,8 @@ class Player {
     if (this.perk.hunt > 0) return true;
     const v = this.kit.perks['low/freeDash']; return !!v && this.hp > 0 && this.hp <= this.maxHp * v.below;
   }
-  // A flask drunk this many times as fast (Quick Draught).
-  drinkRate() { return 1 + (this.kit ? this.kit.mods.flaskSpeed : 0); }
+  // An item used this many times as fast (none since pass 409; Quick Draught sped the flask).
+  drinkRate() { return 1; }
   alive() { return this.state !== PS.DEAD; }
   in(group) { return PLAYER_GROUPS[group].has(this.state); }
   isFree() { return this.in('free'); }
@@ -188,6 +191,37 @@ class Player {
     return this.state === PS.JUMP_ATTACK && !!this.hitbox;
   }
   item(id) { return this.inventory[id] || { count: 0, max: 0 }; }
+  // Rally (pass 409, CONFIG.rally; docs/combat-freeflow.md "Healing, no magic"): health lost shows as a grey part of the
+  // bar for `hold` s, then drains; any health gained fills it back first. Every loss is seen, whatever took it.
+  rallyStep(dt) {
+    const R = CONFIG.rally;
+    if (!this.alive()) { this.rally = 0; this.rallyHp = this.hp; return; }
+    const lost = this.rallyHp - this.hp;
+    if (lost > 1e-9) { this.rally += lost; this.rallyHold = R.hold; }
+    else if (this.rallyHold > 0) this.rallyHold -= dt;
+    else if (this.rally > 0) this.rally = Math.max(0, this.rally - this.maxHp * R.drain * dt);
+    this.rally = Math.max(0, Math.min(this.rally, this.hpCap() - this.hp));
+    this.rallyHp = this.hp;
+  }
+  // A blow this body landed on foe `e` (not blocked): it wins back some of the grey part (a counter and a heavy more), and
+  // the first one on a boss reeling from a stun (`stunned`: it was in ES.STAGGER as the blow met it) heals a chunk.
+  rallyLanded(strike, e, stunned) {
+    if (!this.alive()) return 0;
+    const R = CONFIG.rally, was = this.hp;
+    const share = (strike.riposte ? R.counter : strike.heavy || strike.charge > 0 ? R.heavy : R.light) * (1 + (this.kit ? this.kit.mods.rally || 0 : 0));   // Second Wind
+    const back = Math.min(this.rally, this.maxHp * share);
+    if (back > 0) { this.hp = Math.min(this.hpCap(), this.hp + back); this.rally -= back; }
+    if (stunned && e && e.stunHealed !== e.stuns) {
+      e.stunHealed = e.stuns;
+      this.hp = Math.min(this.hpCap(), this.hp + this.maxHp * R.opening);
+      events.emit('openingHeal', { player: this, enemy: e });
+    }
+    this.rallyHp += this.hp - was;   // only what was won back: a loss not yet seen this step still turns grey
+    if (this.hp > was) events.emit('rallied', { player: this, amount: this.hp - was });
+    return this.hp - was;
+  }
+  // A full refill (a lantern): health to the top, nothing left grey.
+  refill() { this.hp = this.lastHp = this.rallyHp = this.hpCap(); this.rally = 0; this.rallyHold = 0; }
   refillItems() { for (const [id, it] of Object.entries(this.inventory)) if (ITEMS[id].refillOnRest) it.count = it.max; }
 
   // A dash needs a whole charge (Last Breath, Hunter's Pace: none; Ringing Steel's banked dash: that).
@@ -215,7 +249,7 @@ class Player {
       case PS.ROLL: return C.rollTime - t;
       case PS.LAND: return action === 'roll' ? Math.max(0, this.attack.air.impactTime - t) : this.landTime - t;
       case PS.HURT: case PS.STAGGER: return this.stunTime - t;
-      case PS.USE_ITEM: return (this.usingItem.useTime - t * this.drinkRate()) / this.drinkRate();
+      case PS.USE_ITEM: return !this.usingItem ? 0 : (this.usingItem.useTime - t * this.drinkRate()) / this.drinkRate();
       default: return Infinity;
     }
   }
@@ -500,10 +534,6 @@ class Player {
     this.usingItem = ITEMS[id];
     this.setState(PS.USE_ITEM);
     events.emit('itemUsed', { item: id, player: this });
-    if (id !== 'flask') return;
-    const clad = this.kit.perks['flask/unshaken'];   // Ironclad: the drink and what follows it can't be knocked off
-    if (clad) { this.perk.unshaken = clad.time; events.emit('abilityPerk', { body: this, perk: 'flask/unshaken' }); }
-    abilityReport(this, 'flask', {});   // Ember Twin
   }
   // Free on the ground: start the first action whose input is pressed. Returns true if one started.
   tryGroundAction(mv, face, enemies) {
@@ -539,6 +569,7 @@ class Player {
     this.bufferInputs();
     this.refillDashes(dt);
     this.poolStep(dt);
+    this.rallyStep(dt);
     if (this.rewind && this.alive()) { if (this.kit !== NO_KIT) this.abilityStep(dt); this.rewindStep(dt); return; }   // Hourglass's glide: nothing else moves the body
     if (this.trail) this.trailStep(dt);
     if (this.blink && this.alive()) { if (this.kit !== NO_KIT) this.abilityStep(dt); this.blinkStep(dt); return; }   // Counterstep's step: nothing else moves the body
@@ -1007,7 +1038,7 @@ class Player {
       }
       return { blocked: false, rooted: true };
     }
-    if (!blocked && st.unshaken > 0 && P['flask/unshaken']) {   // Ironclad: the blow glances off, its damage taken; no knock, no flinch
+    if (!blocked && st.unshaken > 0 && P['finisher/unshaken']) {   // Ironclad: the blow glances off, its damage taken; no knock, no flinch
       this.tint = 1;
       events.emit('abilityPerk', { body: this, perk: 'unshaken/glance', at: { x: from.x, y: from.y, z: from.z } });
       if (this.hp <= 0) { this.die(); return { blocked: false, died: true }; }

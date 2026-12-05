@@ -1,7 +1,7 @@
 'use strict';
 // The Story frame's greybox (PLAN S2, js/story-run.js): plain grey rooms that prove the frame before any real level
 // is built. A pair of foes, a group of three, the Pillager Captain in his hall, then a room of doors that pick the next
-// boss. Every cleared zone is a checkpoint (`checkpoint`: where a death brings you back, flasks full). A short opening
+// boss. A zone's lantern (`lantern`, pass 409) is a checkpoint once lit: where a death brings you back, health full. A short opening
 // shot and the Captain's entrance play as cutscenes. The second greybox is a small level behind one of the doors.
 //   story: { boss, par: { time, damage }, doors: [{ id, x, z, yaw, to, trigger }], cutscenes: [{ id, at | trigger, shots }] }
 //   a shot: { time, from, to, look, lookTo?, line? }: the camera moves from `from` to `to` ([x, y, z]) over `time` s,
@@ -14,7 +14,7 @@ const STORY_GREYBOX = {
   id: 'story-greybox', layout: 'rooms',
   name: 'Greybox: the Story frame',
   description: 'Two rooms of foes, the Pillager Captain, then the doors to the next boss.',
-  help: 'Every cleared room saves. A death brings you back to the last one, flasks full.',
+  help: 'Light the lanterns. A death brings you back to the last one lit.',
   wallHeight: 7, gateHeight: 5, gateThickness: 0.5,
   atmosphere: GREYBOX_ATMOSPHERE,
   start: { x: 4, z: 0, yaw: Math.PI / 2 },
@@ -31,12 +31,12 @@ const STORY_GREYBOX = {
   ],
   bonfires: [],
   gated: [
-    { id: 'gb-pair', trigger: [20, 40, -10, 10], gate: { x: 40, z: 0, along: 'z', width: 4 }, checkpoint: { x: 37, z: 0, yaw: Math.PI / 2 },
+    { id: 'gb-pair', trigger: [20, 40, -10, 10], gate: { x: 40, z: 0, along: 'z', width: 4 }, lantern: { x: 37, z: 0, yaw: Math.PI / 2 },
       enemies: [{ enemy: 'hollow', spawn: { x: 32, z: -3, yaw: -Math.PI / 2 } }, { enemy: 'hollow', spawn: { x: 32, z: 3, yaw: -Math.PI / 2 } }] },
-    { id: 'gb-group', trigger: [48, 72, -12, 12], gate: { x: 72, z: 0, along: 'z', width: 4 }, checkpoint: { x: 69, z: 0, yaw: Math.PI / 2 },
+    { id: 'gb-group', trigger: [48, 72, -12, 12], gate: { x: 72, z: 0, along: 'z', width: 4 }, lantern: { x: 69, z: 0, yaw: Math.PI / 2 },
       enemies: [{ enemy: 'hollow', spawn: { x: 62, z: -6, yaw: -Math.PI / 2 } }, { enemy: 'hollow', spawn: { x: 62, z: 6, yaw: -Math.PI / 2 } },
                 { enemy: 'rogue', spawn: { x: 66, z: 0, yaw: -Math.PI / 2 } }] },
-    { id: 'gb-boss', trigger: [82, 110, -15, 15], gate: { x: 110, z: 0, along: 'z', width: 4 }, checkpoint: { x: 118, z: 0, yaw: Math.PI / 2 },
+    { id: 'gb-boss', trigger: [82, 110, -15, 15], gate: { x: 110, z: 0, along: 'z', width: 4 }, lantern: { x: 118, z: 0, yaw: Math.PI / 2 },
       enemies: [{ enemy: 'pillagerCaptain', spawn: { x: 100, z: 0, yaw: -Math.PI / 2 } }] },
   ],
   dispersed: [],
@@ -76,7 +76,7 @@ const STORY_GREYBOX_B = {
   ],
   bonfires: [],
   gated: [
-    { id: 'gbb-boss', trigger: [20, 44, -13, 13], gate: { x: 44, z: 0, along: 'z', width: 4 }, checkpoint: { x: 52, z: 0, yaw: Math.PI / 2 },
+    { id: 'gbb-boss', trigger: [20, 44, -13, 13], gate: { x: 44, z: 0, along: 'z', width: 4 }, lantern: { x: 52, z: 0, yaw: Math.PI / 2 },
       enemies: [{ enemy: 'bellWarden', spawn: { x: 36, z: 0, yaw: -Math.PI / 2 } }] },
   ],
   dispersed: [],

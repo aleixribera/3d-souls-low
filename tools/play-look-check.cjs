@@ -80,13 +80,13 @@ const check = (ok, what) => { console.log(`  ${ok ? 'ok' : 'FAIL'}: ${what}`); i
       await page.evaluate(() => {
         $('lesson').classList.remove('show');
         hud.__tips = [hud.updateControlsTips, hud.updatePrompt];   // held up for the frame (the HUD's own update hides them under a course)
-        hud.updateControlsTips = function () { this.controlsTips.hidden = false; this.healingTip.hidden = false; };
+        hud.updateControlsTips = function () { this.controlsTips.hidden = false; };
         hud.updatePrompt = function () { this.promptKey.textContent = 'E'; this.promptText.textContent = 'Rest'; this.prompt.classList.add('show'); };
         hud.updateControlsTips(); hud.updatePrompt();
       });
       await shot('tips');
-      await fontCheck('controls box, healing tip, prompt', ['#controlsTips', '#healingTip', '#prompt', '#aTL', '#aBL']);
-      await page.evaluate(() => { [hud.updateControlsTips, hud.updatePrompt] = hud.__tips; hud.controlsTips.hidden = true; hud.healingTip.hidden = true; hud.prompt.classList.remove('show'); });
+      await fontCheck('controls box, prompt', ['#controlsTips', '#prompt', '#aTL', '#aBL']);
+      await page.evaluate(() => { [hud.updateControlsTips, hud.updatePrompt] = hud.__tips; hud.controlsTips.hidden = true; hud.prompt.classList.remove('show'); });
       // 3. The result.
       await page.evaluate(() => { storyResult.show({ name: 'Corvel, burning', time: 693, damage: 534, rank: 'B' }, null); });
       await shot('result');

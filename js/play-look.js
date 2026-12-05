@@ -32,7 +32,7 @@
   ${K} .hud-tip::before { display: none; }
   ${K} #controlsTipsRows > div > span:first-child { font-weight: 600; }
   ${K} #controlsTipsRows > div > span:last-child { font-family: var(--bb-display); font-weight: 900; color: var(--bb-sun-hi); }
-  ${K} #healingTipText, ${K} #groupTipText { font-weight: 700; }
+  ${K} #groupTipText { font-weight: 700; }
   ${K} #groupTipCount { font-family: var(--bb-display); font-weight: 900; color: var(--bb-sun-hi); }
   /* The skip tab, the prompt and a line said: on ink. */
   ${K} #storySkip { font-family: var(--bb-text); font-weight: 700; letter-spacing: 0; color: var(--bb-paper); background: var(--bb-ink); border-radius: 0; }

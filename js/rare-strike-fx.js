@@ -270,7 +270,7 @@ const rareStrikeFx = (() => {
   function perk(d) {
     const b = d.body;
     if (!b || b !== Game.player) return;
-    if (d.perk === 'flask/unshaken') { shell.age = 0; shell.s.material.opacity = 1; shell.s.visible = true; ring(b.x, b.y, b.z, 0.4, 1.6, 0.3); }
+    if (d.perk === 'finisher/unshaken') { shell.age = 0; shell.s.material.opacity = 1; shell.s.visible = true; ring(b.x, b.y, b.z, 0.4, 1.6, 0.3); }
     else if (d.perk === 'unshaken/glance') {   // the blow glances off where it came from
       const at = d.at ? flank(b, d.at.x, d.at.z, 0.6) : flank(b, b.x + 1, b.z, 0.6);
       pop(at.x, at.y, at.z, 0.7, 0.18);

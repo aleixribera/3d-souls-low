@@ -195,8 +195,9 @@ function resolveCombat(game) {
     const net = typeof multiplayer !== 'undefined' && multiplayer.active(), base = p.hitbox.payload;
     const strike = abilityStrike(p.kit, p.perk, e, net ? base : abilityOwlStrike(e, base));   // the kit's bonus and an owl's mark (online: the server's own)
     p.hitbox.markHit(e);
-    const cracks = e.cracks;
+    const cracks = e.cracks, stunned = e.isBoss() && e.state === ES.STAGGER;   // a boss reeling from a stun: the opening heals (pass 409)
     const res = net ? multiplayer.hit(e, base) : e.takeHit(strike, p);
+    if (!res.blocked) p.rallyLanded(strike, e, stunned);   // rally: landing blows wins back lost health (CONFIG.rally)
     if (!net) abilityOwlLanded(e, strike, res);
     // Enemy contacts were captured before this hit. A landed counter cancels that blow even in this same step;
     // ordinary simultaneous swings still trade. The server also cancels the string for every teammate.

@@ -245,7 +245,7 @@ const showcase = (() => {
   const CSS = `
   #showcase{position:fixed;inset:0;z-index:9;pointer-events:none;color:var(--ui-ink);font-family:var(--ui-text);overflow:hidden}
   #showcase.hidden,#showcase .hidden{display:none}
-  #hud.sc-hud :is(#worldHint,#lesson,#sparCard,#controlsTips,#healingTip,#groupTip,#help,#helpHint,#toasts,#prompt,#talk,#confirm,#won,#complete,#rested){display:none!important}
+  #hud.sc-hud :is(#worldHint,#lesson,#sparCard,#controlsTips,#groupTip,#help,#helpHint,#toasts,#prompt,#talk,#confirm,#won,#complete,#rested){display:none!important}
   #showcase .sc-black{position:absolute;inset:0;background:#000;opacity:0}
   #showcase .sc-frame{position:absolute;inset:clamp(8px,1.6vw,18px)}
   #showcase .sc-frame i{position:absolute;width:clamp(14px,2.2vw,26px);height:clamp(14px,2.2vw,26px);border:0 solid #ffffff8c}

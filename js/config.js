@@ -138,9 +138,8 @@ const CONFIG = {
              { id: 'ability3', code: 'TouchAbility3', r: 166, a: 132, size: 48 },
              { id: 'ability4', code: 'TouchAbility4', r: 166, a: 102, size: 48 },
              { id: 'jump', code: 'TouchJump', r: 166, a: 74, size: 44 },
-             { id: 'interact', code: 'TouchInteract', top: 3, size: 44 },   // rest at a fire, talk, read
-             { id: 'lock', code: 'TouchLock', top: 2, size: 44 },
-             { id: 'flask', code: 'TouchFlask', top: 1, size: 44 },
+             { id: 'interact', code: 'TouchInteract', top: 2, size: 44 },   // light a lantern, talk, read
+             { id: 'lock', code: 'TouchLock', top: 1, size: 44 },
              { id: 'pause', code: null, top: 0, size: 44 },
            ] },
   lock: { range: 16, breakRange: 21, lostTime: 1.0, turnRate: 12, frame: 0.45,
@@ -250,7 +249,7 @@ const CONFIG = {
     // Pass 319 (fault 9, the judges: "not thrown back"): push 11 (was 8), about 1.6 m of ground given under a step back.
     rebound: { push: 11, hitstop: 0.09, time: 0.45 },
     comboGrace: 0.35,            // after an attack ends, a press this soon still continues its string
-    // Drinking on the move: a flask is drunk walking at `drinkSpeedMul` of walking speed; a blow that lands cuts it short.
+    // Drinking on the move (the old flask's state, PS.USE_ITEM: no item uses it since pass 409): walked at `drinkSpeedMul`.
     drinkSpeedMul: 0.55,
     chargeTremble: 0.025,        // rad the body shakes at full heavy charge (visual)
     chargeShake: { time: 0.14, amp: 0.035 },   // camera jolt when a heavy reaches full charge
@@ -293,7 +292,7 @@ const CONFIG = {
     // `bossCap` of a boss's bar. A blow that would empty a bar leaves 1 hp until the attack ends; the death, phase change
     // or retreat follows it.
     damage: { base: 24, mul: 3.75, bossMul: 11, bossCap: 0.5 },
-    heal: 0.08,          // share of the striker's max health the cuts opening heal (capped at hpCap)
+    heal: 0.2,           // share of the striker's max health the cuts opening heal (capped at hpCap); (pass 409) 0.2, was 0.08: a takedown heals a chunk
     hitstop: 0.14,       // s the world freezes as the cuts open (with the `finisher` attack's 1.06 s: about 1.2 s in all)
     grace: 0.25,         // s the player stays untouchable after the attack ends
     push: 5,             // knockback (m/s) on a survivor as it is let go
@@ -305,6 +304,25 @@ const CONFIG = {
   // Bonfires are checkpoints: resting keeps dead every enemy killed before it (until the level restarts); everything
   // else, including enemies killed since the last rest, comes back at full health on a rest or a death.
   rest: { range: 2.4, time: 1.6, blockRange: 10, messageTime: 2.0, respawnOffset: 1.2 },
+  // Healing with no magic (pass 409, docs/combat-freeflow.md "Healing, no magic"; Aleix: "a heal-by-fighting system"):
+  // no flasks. `rally`: health a blow takes stays on the bar as a grey part `hold` s (each new loss adds to it and starts
+  // the hold again), then drains at `drain` of the bar a s; each blow the player lands meanwhile wins back `light` of the
+  // bar (`heavy` for a heavy, `counter` for a counter), never more than the grey part. `opening`: the first blow landed on
+  // a boss reeling from a stun (ES.STAGGER) heals that share of the bar, once a stun. The Finishing Blow's heal:
+  // CONFIG.finisher.heal. The one full refill is a lantern (`lantern`).
+  rally: { hold: 4, drain: 0.12, light: 0.05, heavy: 0.09, counter: 0.12, opening: 0.15 },
+  // Lanterns (pass 409, js/lanterns.js): a level's checkpoints. A zone's `lantern` ({ x, z, yaw }: where a death brings the
+  // player back) has its post `ahead` m on along its yaw, on the way; lit or rested at with the interact key from within
+  // `range` m (no foe awake within CONFIG.rest.blockRange), it refills health and becomes the checkpoint. Its look is the
+  // level's `story.lantern`, one of `looks` (drawn by js/lantern-view.js): `post` a harbour lamp on a timber post (Corvel),
+  // `stone` a moss-grown stone lamp (Mosshorn), `buoy` a striped buoy lamp on a pile (Hook Rock), `bell` a lamp hung
+  // under a small bronze bell (Hushfall). `glass`: the flame's colour; `dim` its brightness unlit (seen from afar all the
+  // same), 1 lit; `glow` the halo's size (m) lit.
+  lantern: { ahead: 1.8, range: 2.6, dim: 0.35, glow: 3.2, flicker: 0.08,
+    looks: { post: { wood: 0x4a3222, iron: 0x24221f, glass: 0xffb24a },
+             stone: { stone: 0x7c7a6c, moss: 0x4e6a3a, glass: 0xffc05a },
+             buoy: { buoy: 0xb8312a, band: 0xe8e0cc, iron: 0x24221f, wood: 0x3e2a1c, glass: 0xffa840 },
+             bell: { wood: 0x3a2a1e, bronze: 0x9a7030, iron: 0x24221f, glass: 0xffc870 } } },
   // Loading screen (js/game.js): `time` includes work behind the title card, with at least `readyTime` after preparation,
   // fades out over `fade` s. It carries a level tip and the controller note.
   loading: { time: 1.4, readyTime: 0.1, fade: 0.6 },
@@ -328,8 +346,8 @@ const CONFIG = {
                     clump: 5, clumpR: 0.9, flameW: 0.8, flameH: 2.4, bright: 0.9, warnCatch: 0.35, warnH: 0.4 } } },
   // The Story frame (PLAN S2, js/story-run.js), the title's Story since pass 262: its own save and the cutscenes seen on
   // this device; New starts `first`. saveVersion 2 (pass 262): saves of the greybox frame, and the old road's
-  // (its own key, combatArena.story, unread since pass 373), are dropped as the old Story left the title (PLAN S4). At most `flasks` flasks, refilled at
-  // each checkpoint (pass 266, Aleix: "4 heals should be perfect"). `foes` (pass 266, Aleix: the foes "are flies ... make
+  // (its own key, combatArena.story, unread since pass 373), are dropped as the old Story left the title (PLAN S4). saveVersion 3
+  // (pass 409, freeflow): the checkpoint is the last lantern lit, no flasks (docs/combat-freeflow.md "Healing, no magic"). `foes` (pass 266, Aleix: the foes "are flies ... make
   // all enemies way harder overall, don't touch the boss"): every foe of a Story level but its boss (a boss def, a `boss`
   // placement, or the level's `story.boss`) fights at these shares on top of its zone's `might`: its blows' damage, its
   // pace (recoveries, idle gaps, a little of its wind-ups), its idle gaps' speed (`rest`) and its health. Story's alone:
@@ -338,8 +356,8 @@ const CONFIG = {
   // and its poise at least `foes.minPoise` (4 lights in a row to stagger it, not each one), and no blow in a Story level
   // takes more than `blowCap` of a full player bar ("a forward thrust ... does more than half my health"). The result shows `resultDelay` s after the last zone falls; its rank scores time and damage
   // against the level's par (1 at or under par, 0 at `parSpan` times it), averaged, then the first of `ranks` reached.
-  storyRun: { saveKey: 'combatArena.storyRun', seenKey: 'combatArena.storyRun.seen', saveVersion: 2, first: 'gull-rock',
-              flasks: 4, foes: { damage: 1.3, pace: 1.25, rest: 1.4, health: 1.25, minHp: 150, minPoise: 80 }, blowCap: 1 / 3, resultDelay: 1.6, glide: 1.1, parSpan: 2, goalLock: 3,   // glide: a cutscene's camera back to play (pass 283); goalLock (pass 392): m a scene's goal may lie from the foe locked on and keep the lock
+  storyRun: { saveKey: 'combatArena.storyRun', seenKey: 'combatArena.storyRun.seen', saveVersion: 3, first: 'gull-rock',
+              foes: { damage: 1.3, pace: 1.25, rest: 1.4, health: 1.25, minHp: 150, minPoise: 80 }, blowCap: 1 / 3, resultDelay: 1.6, glide: 1.1, parSpan: 2, goalLock: 3,   // glide: a cutscene's camera back to play (pass 283); goalLock (pass 392): m a scene's goal may lie from the foe locked on and keep the lock
               ranks: [['S', 0.9], ['A', 0.72], ['B', 0.52], ['C', 0.3]], fallback: 'D' },
   // (pass 389) A level's chase (js/story-chase.js, its `story.chase`): its hunter shows and holds `show` s (the tell), lowers
   // its head `windup` s before each charge, charges at the chase's `burst` m/s `overshoot` m past where you stood (at most
@@ -886,7 +904,7 @@ const CONFIG = {
                              'Tip: resting at a bonfire keeps every enemy you have beaten dead.',
                              'Tip: a boss that glows amber as it winds up will knock you down. Dash it.'] },
          toasts: { portcullis: 'The gate opens', barricade: 'The barricade falls', shortcut: 'A shortcut opens', trapWarning: 'The floor trembles…',
-                   saveFailed: 'Progress could not be saved. Closing this page may lose progress.', flaskFound: 'A flask: {n} now', abilityGiven: '{name}: key {key}' } },
+                   saveFailed: 'Progress could not be saved. Closing this page may lose progress.', abilityGiven: '{name}: key {key}' } },
   fx: { tintTime: 0.22, particleLife: 0.5, particleCount: 180, particleGravity: 12,
         recoilTime: 0.25, recoilLean: 0.26, counterRecoil: 2.2, clangRecoil: 0.45, counterTint: 0.35, windupGlowTime: 0.08, crackTime: 0.5, idleBlendRate: 5, haftBlendRate: 9,
         trailDrain: 0.22, deadTargetTime: 1.5,

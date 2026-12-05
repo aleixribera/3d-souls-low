@@ -153,7 +153,7 @@ const HUSHFALL = (() => {
     pillarSpot('cells', PIL.cells, SPANS['lantern-cells'], SPANS.long),
     { id: 'long-bridge', at: SPANS.long.mid, y: null, ys: 6.5, r: 6, from: SPANS.long.from, trigger: SPANS.long.outline, way: way({ from: SPANS.long.to, dir: SPANS.long.dir }, 16, -2) },   // its posts 2 m onto the Belfry Rock, clear of the span's rails
     pillarSpot('belfry', PIL.belfry, SPANS.long, SPANS['belfry-kitchen'], { r: 18,
-      checkpoint: { x: r3(SPANS['belfry-kitchen'].from[0] - SPANS['belfry-kitchen'].dir[0] * 3), z: r3(SPANS['belfry-kitchen'].from[1] - SPANS['belfry-kitchen'].dir[1] * 3),
+      lantern: { x: r3(SPANS['belfry-kitchen'].from[0] - SPANS['belfry-kitchen'].dir[0] * 3), z: r3(SPANS['belfry-kitchen'].from[1] - SPANS['belfry-kitchen'].dir[1] * 3),
         yaw: r3(Math.atan2(SPANS['belfry-kitchen'].dir[0], SPANS['belfry-kitchen'].dir[1])) } }),
     pillarSpot('kitchen', PIL.kitchen, SPANS['belfry-kitchen'], SPANS['kitchen-hall']),
     pillarSpot('hall', PIL.hall, SPANS['kitchen-hall'], SPANS.twinW),
@@ -166,7 +166,7 @@ const HUSHFALL = (() => {
     { id: 'stair-1', at: [74, 305], y: 21, r: 9, from: SPANS['scriptorium-ledge'].to, trigger: LEDGE1, way: { x: 54, z: 315, along: 'x', width: 8 } },
     { id: 'stair-2', at: [76, 341], y: 28, r: 9, from: [54, 334], trigger: LEDGE2, way: { x: 92, z: 349, along: 'x', width: 8 } },
     { id: 'last-gate', at: [76, 375], y: 35, r: 9, from: [92, 368], trigger: LEDGE3, way: { x: 60, z: 383, along: 'x', width: 8 },
-      checkpoint: { x: 60, z: 380, yaw: 0 } },
+      lantern: { x: 60, z: 380, yaw: 0 } },
   ];
 
   // ---- Noise, the island's rule (sheet "Noise is the island's rule"; js/game-level.js noise) ----
@@ -196,7 +196,7 @@ const HUSHFALL = (() => {
     return { id: `hf-${S.id}`, might: F.might || { damage: 0.9, health: 1.2 }, view: { distance: S.r >= 16 ? 1.2 : 1 }, trigger: S.trigger, way: S.way,
       ...HEARING[F.start || 'open'],
       ...(BELLS.some(b => b.id.startsWith(S.id + '-')) ? { bells: BELLS.filter(b => b.id.startsWith(S.id + '-')).map(b => b.id) } : {}),
-      ...(S.checkpoint ? { checkpoint: S.checkpoint } : {}), ...(S.y !== null ? { floor: S.y } : {}),
+      ...(S.lantern ? { lantern: S.lantern } : {}), ...(S.y !== null ? { floor: S.y } : {}),
       why: (F.why || `a stand-in at the ${S.id}`).slice(0, 90), enemies };
   };
   const WARDEN = [64, 42, 412];
@@ -244,7 +244,7 @@ const HUSHFALL = (() => {
     gated: [...SPOTS.map(zoneOf), wardenZone],
     dispersed: [],
     story: {
-      boss: 'bellWarden',
+      boss: 'bellWarden', lantern: 'bell',
       par: { time: 1200, damage: 400 },
       twoCheckpoints: true,
       tries: [3, 6],   // (pass 402) tier 2's band (PLAN S5: boss tries rise 2-4 to 3-6)

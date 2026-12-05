@@ -474,10 +474,9 @@
       // Health within the bar this player's abilities give (Iron Blood).
       const maxHp = sim.maxHpOf(p.id) + 1e-6;
       if (!P.states.includes(s.state) || typeof s.grounded !== 'boolean' || s.hp < 0 || s.hp > maxHp || s.stateTime < 0 || s.attackT < 0) return;
-      const limits = { flasks: sim.playerMaxFlasks, doomTime: C.maxCoordinate, doomDrain: maxHp };
-      if (Object.entries(limits).some(([key, max]) => s[key] !== undefined && (!net.finite(s[key], max) || s[key] < 0)) ||
-        s.flasks !== undefined && !Number.isInteger(s.flasks)) return;
-      const resource = key => s[key] ?? p.pose?.[key] ?? (key === 'flasks' ? sim.playerMaxFlasks : 0);
+      const limits = { doomTime: C.maxCoordinate, doomDrain: maxHp };
+      if (Object.entries(limits).some(([key, max]) => s[key] !== undefined && (!net.finite(s[key], max) || s[key] < 0))) return;
+      const resource = key => s[key] ?? p.pose?.[key] ?? 0;
       // A personal respawn cannot re-enter an ongoing boss attempt. Only a new
       // shared session clears this player's defeat, including repeated ready messages.
       const down = s.hp <= 0 || s.state === 'dead';

@@ -4,7 +4,7 @@
 // ============================================================================
 // In the sparring ring (js/levels/sparring.js) a pale teacher shows each move with its name and key over it, then the
 // player does it against the sparring partner: the dash, a perfect dodge, the counter, the string, a finisher, a deflect,
-// the riposte, an ability on its number key, a flask drunk on the move (SPARRING_DRILLS, js/data/sparring.js). The
+// the riposte, an ability on its number key (SPARRING_DRILLS, js/data/sparring.js). The
 // player's movement and camera stay theirs throughout; the pause menu skips it at any moment.
 //
 // The teacher is an ordinary Player body (Game.teacher, drawn with the allies) whose presses come from BotHands and the
@@ -91,10 +91,9 @@ const sparring = (() => {
   function begin(g, i) {
     run.i = i; run.phase = 'show'; run.t = 0; run.step = 0; run.move = null; run.swingT = 0; run.scratch = { from: null };
     const D = SPARRING_DRILLS[i], p = g.player, tb = g.teacher;
-    if (p && p.alive()) {   // the body made ready: health for the drill, flasks full, the drill's ability in hand
+    if (p && p.alive()) {   // the body made ready: health for the drill, the drill's ability in hand
       if (D.ability && !p.kit.pressed[ABILITY_BY_ID[D.ability].key]) p.grantAbilities([D.ability]);
       p.hp = D.hurt ? p.maxHp * D.hurt : p.maxHp; p.lastHp = p.hp;
-      const fl = p.inventory && p.inventory.flask; if (fl) fl.count = fl.max;
       if (D.ability) { const key = ABILITY_BY_ID[D.ability].key; p.perk.charge[key] = p.kit.pressed[key].v.charge; }
     }
     if (tb) {   // back on its spot, facing the partner, ready to show it
@@ -107,7 +106,6 @@ const sparring = (() => {
         if (!tb.kit.pressed[ABILITY_BY_ID[D.ability].key]) tb.grantAbilities([D.ability]);
         const key = ABILITY_BY_ID[D.ability].key; tb.perk.charge[key] = tb.kit.pressed[key].v.charge;
       }
-      const fl = tb.inventory && tb.inventory.flask; if (fl) fl.count = fl.max;
     }
   }
   function swingAt(e, body) {
@@ -155,8 +153,7 @@ const sparring = (() => {
         if (run.swingT >= C().gap && Math.hypot(e.x - p.x, e.z - p.z) <= C().reach + p.radius && swingAt(e, p)) run.swingT = 0;
       }
       if (!D.hurt && p.hp < p.maxHp * 0.5) p.hp = p.maxHp;   // a sparring blow never ends the lesson
-      if (p.isFree()) {   // flasks and the drill's ability never run out while it is being learned
-        const fl = p.inventory && p.inventory.flask; if (fl && fl.count < 1) fl.count = fl.max;
+      if (p.isFree()) {   // the drill's ability never runs out while it is being learned
         if (D.ability) { const key = ABILITY_BY_ID[D.ability].key, k = p.kit.pressed[key]; if (k && !(p.perk.charge[key] >= k.v.charge)) p.perk.charge[key] = k.v.charge; }
       }
       if (D.check && D.check(g, run.scratch)) seal();

@@ -1,7 +1,7 @@
 'use strict';
 // What a boss does in a fight, move by move (pass 346, Captain Brann's fight at the slower pace): the test bot (a friend
 // new to the genre; SKILLED=1 the skilled one) fights him alone in the arena, as strong as his Story zone makes him
-// (LEVEL=corvel: levelMight of the zone he stands in, the run's flasks), and the log answers "does he ever feel dumb or
+// (LEVEL=corvel: levelMight of the zone he stands in; no flasks since pass 409, so no drinks), and the log answers "does he ever feel dumb or
 // unfair?":
 //   node tools/boss-fight-log.cjs [bossId=pillagerCaptain] [fights=8]
 // Per attack: how often he starts it, how often it lands, the share of a full bar a landing takes, how often it lands on
@@ -26,7 +26,6 @@ function one(seed) {
   const { Game, players } = sim.inspect(), body = players[0], events = G(sim, 'events'), CONFIG = G(sim, 'CONFIG');
   delete body.botId;
   const L = G(sim, 'ALL_LEVELS').find(l => l.id === LEVEL), zone = L && (L.gated || []).find(z => (z.enemies || []).some(m => m.enemy === BOSS));
-  const it = body.inventory.flask; it.max = it.count = CONFIG.storyRun.flasks;
   if (zone) for (const e of Game.enemies) e.setMight(G(sim, 'levelMight')(L, e, zone.might || {}));
   const boss = Game.enemies[0], full = body.maxHp;
   const f = { result: 'loss', time: 0, chip: 0, idleMax: 0, idleSum: 0, runMax: 1, runId: '', reel: 0, reelMax: 0, gapMin: 99, drinks: 0, drinksCut: 0, fire: 0, hit: 0, attacks: 0 };

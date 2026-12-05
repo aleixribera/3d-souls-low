@@ -2,8 +2,8 @@
 // All four summons out at once in a real online party of four (PLAN.md track B item 6's check: every summon seen working
 // in a real fight in a party of four). One page (Ash) and three Node teammates (Bram, Cole, Dara) in a Boss Rush; each
 // takes one summon at the pick after fight 1, then in fight 2 calls it the way a player does, through the server's own
-// checks: Cole's Summon key sends the Grave Hound, low health raises the Stone Guardian, a flask calls the
-// Ember Twin (Ash's in the page, then Bram's, run twice), and Dara's Summon key sends the
+// checks: Cole's Summon key sends the Grave Hound, low health raises the Stone Guardian, a Finishing Blow
+// (the server's own, pass 409: was a flask) calls the Ember Twin (Ash's in the page, then Bram's, run twice), and Dara's Summon key sends the
 // Lancer of Ash. The page must draw all four where the server has them, one of them must draw the boss, and all four
 // must go when their time is up. The engine's rules for each summon: tests/abilities.cjs.
 // node tests/summons-party-browser.cjs [screenshot directory] [twin|guardian]
@@ -112,20 +112,19 @@ async function party(browser, mine, his) {
     await pressKey(cole, 'hound');
     assert.equal(R.abilityPowers.summonOf(cole.id)?.kind, 'hound', "Cole's Summon key sends the hound");
     ({ ux, uz } = await place());   // the boss has moved while it was waited on: the frame's places again
-    // Nearly down, the guardian's holder raises it (the page reports its own low health); the twin's holder drinks.
+    // Nearly down, the guardian's holder raises it (the page reports its own low health); the twin's holder lands a Finishing Blow.
     // Dara presses her Summon key: the lancer.
     if (mine === 'ember-twin') {
-      // The drink, then a 0.7 s hitch (a slow frame): the claim must not wait on the next frame's pose.
-      await page.evaluate(() => { const p = Game.player; p.setState(PS.IDLE); p.useItem('flask'); const t = performance.now(); while (performance.now() - t < 700); });
+      R.abilityPowers.trigger(ash, R.holderOf(ash), app.sim.kitOf(ash), 'finisher', {});
       bram.hp = 30; await wait(120); bram.claim('ability', { when: 'low' });
     } else {
       await page.evaluate(() => { Game.player.hp = Game.player.maxHp * 0.25; });
-      bram.state = 'useItem'; await wait(120); bram.claim('ability', { when: 'flask' });
+      R.abilityPowers.trigger(bram.id, R.holderOf(bram.id), app.sim.kitOf(bram.id), 'finisher', {});
     }
     await pressKey(dara, 'lancer');
     const b = boss();
     const kinds = () => [ash, bram.id, cole.id, dara.id].map(id => R.abilityPowers.summonOf(id)?.kind || null);
-    for (let t = 0; kinds().includes(null); t++) { if (t > 100) throw new Error('not all four out: ' + kinds().join(', ') + ' ' + JSON.stringify(await page.evaluate(() => [Game.player.state, Game.player.hp, Game.player.item('flask').count])) + ' ' + app.clients.get(ash).pose?.state); await wait(30); }
+    for (let t = 0; kinds().includes(null); t++) { if (t > 100) throw new Error('not all four out: ' + kinds().join(', ') + ' ' + JSON.stringify(await page.evaluate(() => [Game.player.state, Game.player.hp])) + ' ' + app.clients.get(ash).pose?.state); await wait(30); }
     assert.deepEqual(kinds(), mine === 'ember-twin' ? ['twin', 'guardian', 'hound', 'lancer'] : ['guardian', 'twin', 'hound', 'lancer'], 'all four summons out at once, one each');
 
     // Arrived: the page draws all four, each near where the server has it, and the boss is drawn by one of them.
