@@ -4,7 +4,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
 - 324 (Story): S4 off the ground met, at the line.
-- Pass 321 (Story): Corvel foes' faces, pass 1 of 2: judge 4/5/3 (Harp/Brute/Odo); next: Odo's head, Harp size, door clips.
+- Pass 330 (Story): Corvel foes' look 2/2: judges 3/4/4, cut; door stops at the player (`door-probe`).
 - Pass 294 (Bosses): Aldric reworked; awaiting Aleix.
 - Pass 317 (Bosses): Ostrey rework 2 met (6/10), v7.302.0.
 - Pass 328 (Bosses): `stature`, 1 of 2: Warden 5/10, Ostrey 4/10.

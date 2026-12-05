@@ -5,9 +5,10 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 which R5a and R5 replace).
 
 ## Story (S4's polish)
-- Find (pass 321): `js/textures.js` bake keeps a texture's own brightness and takes only the tint's hue, so a dark tint on a
-  pale texture draws light: the plain Brute's (Old Hob's) black beard on `abbeyLinen` draws skin-orange, his dark skin
-  salmon. Corvel's foes moved to dark bases (`ashSoot`, `rotSkin`, `crackedLeather`); sweep other dark-on-pale materials.
+- Cut (pass 330): Corvel's foes at a shipped game's bar (6/10), judges 3/4/4: Harpooner a stiff mannequin near the
+  player's size on screen, Brute a red mass behind a flat door, Odo a dark lump; frames still read the door in the player.
+- Find (pass 321): `js/textures.js` bake keeps a texture's brightness, takes only the tint's hue: dark tints on pale
+  textures draw light (Old Hob's beard on `abbeyLinen` skin-orange). Move to dark bases (`ashSoot`, `rotSkin`).
 - Open (pass 278, camera): Corvel's house fronts, balconies and trim are drawn past their collision boxes, so the camera
   ends up behind or inside them (market steps 79,22-31; church square 77,12,92; harbour stair 144,7,27). Fix: the
   camera collides with those, or the boxes grow. Small snaps (0.1-0.6 m/step) remain where the hard wall clamp trims
