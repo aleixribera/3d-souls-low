@@ -19,8 +19,8 @@ which R5a and R5 replace).
   (`corvel-frame-wharf/street.jpg`); deck and helm bare; outcrops flat.
 - Open (pass 268, `node tools/glitch-sweep.cjs --level=corvel`): Corvel 33 z-fight pairs (land at 145,2.9,0; coping at
   35.6,10,35; house walls on shared planes).
-- Found (pass 313): Gull Rock's straw dummies are the old primitive training figure (boxes in straw colours). Wants a
-  Blender straw dummy (post, sack body, crossbar arms, wooden blade) on the swing rig; `strawDummy` in `js/levels/gull-rock.js`.
+- Found (pass 315): straw dummies judged 7/10; gap: the pale straw has faint cel bands against the sand-yellow yard
+  (`MODEL_DEFS.strawDummy`; a darker straw value or a warmer floor under them).
 - Find (pass 237): the flames are soft teardrop sprites, no ink or light bands, no smoke. Pass 231's judges: Brann's sea
   leans on one cyan ring; an anchor on a chain, a wave crest, a second hook pull.
 - Stand-in (pass 217): Corvel's set pieces are kit stand-ins (burning floors for the falling house and bell tower, the

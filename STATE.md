@@ -6,7 +6,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Pass 311 (Story): Corvel foes met (main): Harpooner, Brute, elite Odo in `CORVEL_FOES` by 310's spots; judge Brute 7,
   Odo 6, Harpooner 4 (cut: BACKLOG); `fight-turns.cjs corvel-foes`, frames `docs/story/foes/`.
 - Pass 294 (Bosses): Aldric reworked; awaiting Aleix.
-- Pass 313 (Story): tutorial met: Gull Rock a yard, 13 steps on dummies, each waits for its move (`js/course.js`).
+- Pass 313 (Story): tutorial met: Gull Rock a yard, 13 steps on dummies (`js/course.js`). 315: straw dummies (Blender, v7.300.0).
 - Story track: S1-S3, S7 met; S4 under way (Gull Rock, then Corvel).
 - S4 done: island, wharf, Brann, the pirate, crew, curve, ambush, full play, darker, foes harder (234-266; git log).
 - Aleix's notes (`docs/story/aleix-play-2026-12-04.md`): 1-6 met (272, v7.291.0; story-curve `CLIMB=1`);
