@@ -3,19 +3,20 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
+- 409 (Freeflow heal): met. No flasks, rally, lanterns (`tests/rally.cjs`). Rush wins 83 to 93%.
 - 416 (Broken): 405's red CI fixed: striker light fades under the warning.
 - 414 (UI): FPS counter on by default met.
-- 406 (Camera, note 13, 1 of 2): settle behind facing met (spot turn 1.08 s, stop 0.22 s; was never); tutorial reader 2 hard (block 1st swing, switch). 392's sights kept.
+- 406 (Camera, note 13, 1 of 2): settle behind facing met; tutorial reader 2 hard (block, switch). 392's sights kept.
 - 399 (Music): S5 island, boss tracks met.
 - 404 (S5 Mosshorn, 2 of 2): met; door on main (c94b86b9), lit (reader: not dark), camwalk 0, zfight 1.
 - Hushfall: 405 finish met: feet, Carillon robe, dog mane, Warden mouth/frame/striker; judges 2/3 and 2/3; sweep 0; fresh-play stall cut (BACKLOG).
 - 378 (Combat, note 11, 2 of 2): guard out front, overhead lifted, run arm swings; judges 6/6/6, stance and thrust cut (BACKLOG).
-- S5 block-outs, #dev (`docs/story/<island>-progress.md`): 370 Hook Rock met (383 foes; 387 riot met, sweep overlap 24 vs 2); Hushfall 371-391 bells met;
+- S5 block-outs, #dev (`docs/story/<island>-progress.md`): 370 Hook Rock met (383 foes; 387 riot met); Hushfall 371-391 bells met;
   369 Mosshorn met; chase 389+394+396 met (`chase-legs.txt`).
 - 294 (Bosses): Aldric reworked, awaits Aleix.
 - Story: S1-S3, S7 met; S4 under way; S5 recipe met (365); S5 tools (366); foe moves met (374).
 - Notes 12-13 part (283): no gates, ways lit, scenes glide back to the goal's glow, ship scene after each boss
-  (`tests/way-finding.cjs`); open: reader 7/13, the squares (`docs/story/way-finding.md`).
+  (`tests/way-finding.cjs`); open: reader 7/13, squares.
 - Notes 18, 10, mashing (282); movement 2 (305, `docs/combat-feel-2026-12-04.md`).
 - Combat: 319, 325, 326, 327, 331 unreleased; 331 foe marks: bash 3/3, rope 3/3, rally break cut.
 - 407 (S5 Hook Rock ready, 1 of 2): door ok, `wip/pass-407`; camwalk 0; tries Brann 1.1, Hunger 1.5, Bertil 3.0 (BACKLOG); fresh-play stall cut.
