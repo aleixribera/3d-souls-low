@@ -9,8 +9,7 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
   want, as long as it makes sense and they won't trip over each other"), sharing the browser slots; the Fedora laptop
   is open for testing ("the laptop is open for testing!"). A track waits on another only where an item says so.
 - **No usage limit:** "I will stop it when I want".
-- **Fast passes** ("cut the time to 1/10th"; "there was a lot of bloat"): a pass is as short as its work allows (coach
-  249's floor: the model's own 17.5 min, a Blender build 15-20). One test and one frame while working; judges,
+- **Fast passes** ("cut the time to 1/10th"; "there was a lot of bloat"): a pass is as short as its work allows. One test and one frame while working; judges,
   readers and 1x plays once per item, at its end, with the diff review; scripted plays at `ARENA_FAST`. Check:
   minutes per item met over the last 10 items (coach 275: 57 min, $14.6).
 - **Nothing waits on Aleix but one gate:** "if I find something I will tell you". Taste picks are the judges' (below), each with a `Call:` line in the commit; what he finds when he plays
@@ -48,7 +47,6 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
 ## Now
 
 Done: P, S1-S3, S4a, S4c, S7, R1-R4; S4 under way (Aleix's notes 1-9, 16, 19 met by pass 274).
-**First, for the loop:** Rush restarts at R5a; the loop chat replaces STATE's "Rush track stopped at R5" with it.
 The week's panel (`reports/2026-12-04.md`): Boss 2, Look 3, Menus 3, 5th of 5; its gaps are in S4 and R5a.
 **Camera glides** (VISION, 2026-12-05): no cuts; a test.
 
@@ -83,6 +81,10 @@ Then a fresh reader plays the island as a new player and names what is left, fix
   and five names for the game on title frames sent with it. While he plays it: S3's polish (ship decks and rigging join the
   kit).
 
+**S4p. Polish, never idle** (Aleix, 2026-12-05: "a lot to optimize and polish, a lot of menus, transitions, game
+encounters, and the island itself ... Don't let it stop working."): after S4's popup, free slots polish the island,
+its encounters, transitions, then menus (speed on P1), worst first by a fresh reader, each fix with its check.
+
 **S4b. The other 13 bosses' new models** (9 to go; while the gate waits), from the sheet, in Blender, through every
 attack, the weapon check, big; its attacks show its island, each old
 attack re-skinned (look, name, effects; timings and hitboxes kept) where it can be ("try to just re-skin old attacks
@@ -114,14 +116,10 @@ player and 2 as a newcomer; a second round fixes what they show.
 ### Speed track
 
 **P1. Fast, smooth, locked** (Aleix, 2026-12-04: "Make things load fast, 0 stutters in the entire game, menus, etc,
-and locked 60 fps on the laptop."), measured on the Fedora laptop (`remote-test`), the whole game. PR #15 lands first.
+and locked 60 fps on the laptop."), measured on the Fedora laptop (`remote-test`), the whole game.
 Check, logged per screen in `docs/speed.md` and kept by a test: every load under 3 s, a first visit's title too; no
 frame over 25 ms in a scripted run through every menu, a Story level and a Rush fight; 60 fps held, 1% lows 57 or
 better, on Normal at 100% render scale, every effect on. Then it holds: each release runs it.
-
-## Later, not now
-
-- A crew mode: a bigger-scale game with a crew, after the main story (Aleix: "let's not think about that now").
 
 ## Balance targets (Aleix, 2026-11-21)
 

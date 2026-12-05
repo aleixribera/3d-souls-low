@@ -81,3 +81,5 @@ which R5a and R5 replace).
   and crowned he'd pass a quarter. His model is 16.6k triangles (budget 14k). Weapon probe: the slam poses still sink
   the sceptre's head into the floor, as the axe's did. Judge's gap: thin cylinder body, reads part jester.
 - Cut (pass 312b): the counter's readable first frames (no held pose; the dodge's glow and the foe's tint wash them out); judges 0/3 on it, 3/3 preferred the new build (`docs/combat-rework.md`).
+
+- Later, not now: a crew mode, a bigger-scale game with a crew, after the main story (Aleix, from PLAN: "let's not think about that now").
