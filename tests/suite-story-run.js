@@ -183,6 +183,9 @@
         if (cut.trigger) {   // where it plays: the player stepping into its trigger
           const t = cut.trigger, r = isPoly(t) ? areaBounds(t) : Array.isArray(t[0]) ? t[0] : t, x = (r[0] + r[1]) / 2, z = (r[2] + r[3]) / 2;
           sim.place(x, z, world.floorY(x, z, 60));
+        } else if (cut.at === 'end' && cut.shots[0].around) {   // (pass 384) where it plays: by the boss it opens on, as he falls
+          const zn = Game.zones.find(q => q.id === cut.shots[0].around), h = zn && zn.actors[0] && zn.actors[0].home;
+          if (h) sim.place(h.x + 3, h.z, world.floorY(h.x + 3, h.z, (h.y || 0) + 2));
         }
         Game.updateCamera(0, true); P.copy(c.pos); Q.copy(c.look);
         storyCutscene.play(cut);

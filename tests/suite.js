@@ -775,6 +775,11 @@
   });
   for (const d of [...A.ENEMY_DEFS, ...A.TEST_DEFS]) test(`regression: every duel runs 20 s and the enemy engages: ${d.id}`, () => {
     Game.startFight(d.id); sim.begin();
+    // (pass 384) a foe that never takes a step (js/foe-moves.js `still`) waits for the player: he starts 2 m off it
+    if (d.moves && d.moves.approach && d.moves.approach.style === 'still') {
+      const p = Game.player, e = Game.duel, dx = p.x - e.x, dz = p.z - e.z, k = 2 / (Math.hypot(dx, dz) || 1);
+      p.x = p.px = e.x + dx * k; p.z = p.pz = e.z + dz * k;
+    }
     let engaged = false;   // the duel can kill the idle player and respawn, so watch it the whole time
     for (let s = 0; s < 20 * 6; s++) { sim.step(10, 10); if (!Game.duel.in('unaware')) engaged = true; }
     const e = Game.duel;
