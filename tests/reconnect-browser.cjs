@@ -88,8 +88,11 @@ const t0 = Date.now(), step = name => console.log(`[${((Date.now() - t0) / 1000)
 
     step('transport failure');
     // A transport failure restores personal state once, rather than creating a full-health character.
-    app.clients.get(oldId).ws.terminate();
-    await a.waitForFunction(() => !multiplayer.connected);
+    // Wait for the rejoin on the server, a new socket for the same id: the page is offline only for its 1 s retry delay, and
+    // on CI's loaded software GL one frame outlasted it, so a frame-polled wait for !connected never saw it (pass 318).
+    const dropped = app.clients.get(oldId).ws; dropped.terminate();
+    for (const until = Date.now() + 60000; (app.clients.get(oldId)?.ws ?? dropped) === dropped && Date.now() < until;) await wait(100);
+    assert.notEqual(app.clients.get(oldId)?.ws ?? dropped, dropped, 'the page rejoins after its socket drops');
     await ready(a); assert.equal(await a.evaluate(() => multiplayer.info.self), oldId);
     await assertSaved(a, saved);
     assert.equal(app.session.epoch, epoch);
