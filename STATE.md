@@ -6,6 +6,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 454 (movement): held keys fixed; vault/climb parked on `wip/pass-454`.
 - 456 (night notes 0-4, 7): parked on `wip/pass-456` (CONTINUE-pass-456.md); spin cause found, fix not on main.
 - 459 (places 2: Frostgate, Wreck Throne): parked on `wip/pass-459`.
+- 460 (places 2): parked on `wip/pass-460`.
 - 457 (notes 5-6): parked on wip/pass-457 (CONTINUE-pass-457.md).
 - 453 (Batman parity): parked on `wip/pass-453`.
 - 455 (few scenes): parked on wip/pass-455 (CONTINUE.md).
@@ -16,10 +17,10 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 444 (S5 Bellbrawl): playable (ring ropes); not a reskin. Open: rings too big for fights, music.
 - 446 (S5 Brassdeep): playable (air line); not a reskin. Open: overlap, music.
 - 441 (S5 Stormhold): playable (storm's mark); not a reskin. Open: sweep overlap, music, places.
-- 440 (S5 Confetti Key): playable (the parade); not a reskin. Open: houses, sweep overlap, music.
+- 440 (S5 Confetti Key): playable (the parade). Open: houses (460), music.
 - 437 (S5 Ember Isle): playable (the flood); fresh-play clean; not a reskin. Open: overlap, crowds, music.
 - 436 (S5 Wreck Throne): playable; fresh-play clean; not a reskin. Open: places, music.
-- 433 (S5 Aurel): playable (gilt), not a reskin. Open: zfight.
+- 433 (S5 Aurel): playable. Open: zfight (460).
 - 431 (S5 Frostgate): playable (the drill); fresh-play clean; not a reskin. Open: line wraps on the call, places, music.
 - 432+445 (S5 Gust Strait, 2 of 2): met; not a reskin. Open: music.
 - 422+430 (Freeflow tutorial, Corvel proof): part. Judge played (`tools/judge-play.cjs`): TUTORIAL, VERBS, FUN pass; CLEAR fail (crowd camera).
