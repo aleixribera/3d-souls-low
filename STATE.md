@@ -15,7 +15,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Notes 12-13 part (283): no gates, ways lit, scenes glide back to the goal's glow, ship scene after each boss
   (`tests/way-finding.cjs`); open: reader 7/13, the squares (`docs/story/way-finding.md`).
 - Notes 18, 10, mashing (282); movement 2 (305, `docs/combat-feel-2026-12-04.md`).
-- Combat: 308, 312b slices shipped (v7.298.0); counter's first frames in BACKLOG; next: `docs/combat-rework.md`.
+- Combat: 308, 312b, 316 shipped (v7.301.0: clang, foe armour); faults and next: `docs/combat-rework.md`.
 - Pass 310b (Story): `corvel-isle` on main (3x, 311's foes, intros, auto-run, 60 fps laptop);
   next: `docs/level1-rebuild-progress.md`. 304 (`wip/pass-304`): hidden 194>79, cut 44>30; fails 5 Corvel tests.
 - S4 left: notes 11-13, 15; judges; popup.
