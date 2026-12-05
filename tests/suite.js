@@ -2690,6 +2690,21 @@
     expect.below(c.groupPull, 0.2, `one foe: close (${c.groupPull.toFixed(2)} m pulled back)`);
     expect.below(Math.abs(angDiff(c.yaw, Math.atan2(one.x - p.x, one.z - p.z))), CONFIG.camera.group.duelDead + 0.15, `one foe: the camera comes round behind him, facing the foe (${(angDiff(c.yaw, 0) * 180 / Math.PI).toFixed(1)} deg)`);
   });
+  test('camera: backed against a wall by a crowd, the boom crushed, the crowd before him stays in the frame (pass 429)', () => {
+    Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
+    const p = Game.player, c = Game.cam, T = CONFIG.camera.group.tight;
+    // (the quay's and the market's walls, tools/crowd-camera.cjs: crushed on his back, the camera looked down on his head
+    // and the foes in front of him stood over the top of the frame)
+    sim.place(0.9, 0); p.yaw = Math.PI / 2; c.yaw = Math.PI / 2; Game.setLock(null); Game.mouseHold = 0; Game.updateCamera(0, true);
+    const ring = [[4, 0], [5, 2.5], [5, -2.5], [7, 1], [7, -1]].map(([x, z]) => { const e = sim.spawn('hollow', x, z, undefined, -Math.PI / 2); e.step = function (dt) { this.stateTime += dt; }; e.fightingPlayer = () => true; return e; });
+    Game.setLock(null);
+    for (let i = 0; i < 180; i++) Game.updateCamera(STEP, false);
+    const near = Math.hypot(c.pos.x - p.x, c.pos.z - p.z), lx = c.look.x - c.pos.x, lz = c.look.z - c.pos.z, down = Math.atan2(c.pos.y - c.look.y, Math.hypot(lx, lz));
+    expect.below(near, 2.5, `set up: the wall crushes the boom (${near.toFixed(2)} m off him)`);
+    expect.below(down, T.down + 0.05, `the view looks ${(down * 57.3).toFixed(0)} deg down, at most ${(T.down * 57.3).toFixed(0)}`);
+    const camO = Game.viewCam(); camO.updateMatrixWorld();
+    for (const e of ring) { const v = new THREE.Vector3(e.x, e.y + e.height * 0.6, e.z).project(camO); expect.ok(v.z < 1 && Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1, `a foe at ${e.x}, ${e.z} in the frame (${v.x.toFixed(2)}, ${v.y.toFixed(2)})`); }
+  });
   test('camera: a big body crossing its boom one way, then the other, turns it gently (pass 421)', () => {
     Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
     const p = Game.player, c = Game.cam;

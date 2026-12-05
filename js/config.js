@@ -81,7 +81,14 @@ const CONFIG = {
     // spread up to `lockPull`; the foe whose turn it is moves the lock's rest at up to `lockTurn` rad/s, at most `maxYaw`,
     // easing back at `backRate`.
     group: { range: 10, near: 3, pull: 0.45, maxPull: 6, lockPull: 3, pullRate: 1.2, edge: 0.75, margin: 0.3, gain: 2, turnRate: 1.1, turnEase: 3,
-             duelDead: 0.22, crowd: 3, pair: 0.6, wideRate: 1.2, centre: 0.4, wide: 1.6, raise: 0.12, lockTurn: 2.4, maxYaw: 0.9, backRate: 0.8 },
+             duelDead: 0.22, crowd: 3, pair: 0.6, wideRate: 1.2, centre: 0.4, wide: 1.6, raise: 0.12, lockTurn: 2.4, maxYaw: 0.9, backRate: 0.8,
+             // (pass 429, js/game-view.js placeBoom) in a fight the view looks at most `down` rad under level: a boom crushed
+             // short slides the aim ahead along the view, at most `reach` m, so the crowd before him stays in the frame; the
+             // view widens by up to `fov` deg as the camera comes nearer him than `near` m, eased at `fovRate` (1/s).
+             // `search` (Game.tightFrame): crushed under `below` of its boom in a fight, the camera turns toward the heading
+             // that frames most of the fight from where its boom really fits (eased in at `ease` 1/s)
+             tight: { down: 0.7, reach: 6, fov: 18, near: 4, fovRate: 3,
+                      search: { below: 0.6, step: 0.25, n: 6, strike: 3, boom: 2, turn: 0.5, rate: 1.6, ease: 4 } } },
     // (pass 278, js/game-view.js placeBoom, docs/story/camera.md) Room levels: the boom eases in at `inRate` and out at
     // `outRate` (1/s) toward what fits now and from where the player will be `ahead` s on (that one `aheadSlack` looser);
     // only `hardMargin` m from a wall, or `hardFloor` m from a floor or roof, moves it at once. Its height eases at `heightRate`.

@@ -146,7 +146,8 @@ const cameraFeel = (() => {
       return;
     }
     if (!enabled()) {
-      if (wasOn) { for (const k of keys) pos[k] = vel[k] = goal[k] = 0; camera.fov = CONFIG.camera.fov; camera.updateProjectionMatrix(); wasOn = false; }
+      if (wasOn) { for (const k of keys) pos[k] = vel[k] = goal[k] = 0; wasOn = false; }
+      { const fov = CONFIG.camera.fov + ((game.cam && game.cam.fovAdd) || 0); if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); } }   // (pass 429) the play camera's own widening holds with the feel off
       prevState = p && p.state;
       return;
     }
@@ -171,7 +172,7 @@ const cameraFeel = (() => {
     }
     camera.position.addScaledVector(right, pos.x).addScaledVector(up, pos.y).addScaledVector(fwd, pos.z);
     camera.rotateZ(clamp(pos.roll, -F.maxRoll, F.maxRoll));
-    const fov = CONFIG.camera.fov + clamp(pos.fov, -F.maxFov, F.maxFov);
+    const fov = CONFIG.camera.fov + ((game.cam && game.cam.fovAdd) || 0) + clamp(pos.fov, -F.maxFov, F.maxFov);   // (pass 429) fovAdd: the play camera's widening in a tight fight (js/game-view.js placeBoom)
     if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
     camera.updateMatrixWorld();
   });

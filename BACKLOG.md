@@ -11,10 +11,11 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
   Harpooner, `fresh-21`); Odo talks under dots behind his Harpooner (`fresh-35`, framing). A death in the market fight sends you back to the beach (its checkpoint is at its way out).
 - Find (pass 321): `js/textures.js` bake keeps a texture's brightness, takes only the tint's hue: dark tints on pale
   textures draw light (Old Hob's beard on `abbeyLinen` skin-orange). Move to dark bases (`ashSoot`, `rotSkin`).
-- Open (pass 278, 421, camera): Corvel's walk (`camera-walk --level=corvel`) still hides him at the beach wall (24,-60,
-  his back to it) and a drawn plank at 94,-44 (278's house-front spots read clean now). A fight that backs him into a
-  wall crushes the boom to ~3 m and a foe beside the camera can strike unseen (1 blow in 43, `crowd-camera`). Not yet
-  done: `--fight` runs, the before/after clips (`--clip`) Aleix asked for. Street widths: `docs/story/camera.md`.
+- Open (pass 278, 421, 429, camera): Corvel's walk (`camera-walk --level=corvel`) still hides him at the beach wall
+  (24,-60, the walk brushing the wall's slanted end) and a drawn plank at 94,-44; likely a level-corner or walk-path fix.
+  Tight crowds (429, `crowd-camera --only=pinned`): most blows now open in frame; a Hauler at the market corner can
+  still wind up beside the camera before it turns, and a thug at the quay wall strike from right beside it.
+  Street widths: `docs/story/camera.md`.
 - Found (pass 284, brightness judges): Gull Rock's gold sand is still the brightest thing on screen; small foes at
   mid range low in contrast on the floors; deeper sand read hazy (276), so it needs another route than colour.
 - Found (pass 273, several-foes clip): foes waiting their turn read as standing, the circling hard to see; the last
@@ -47,8 +48,7 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 - Brann (judges 344): at fight distance the hook side still reads as a pale blob (pauldron and hook, the brightest
   thing on him) and the bill hand as a red block; try a darker pauldron and a bigger glove.
 ## Combat and online
-- Cut (pass 426, Hauler FUN): in Corvel's tight crowds (the quay) the camera presses against bodies and posts, a thug before it hiding a red wind-up; camera lane.
-- Found (430, judge CLEAR fail): same on beach/quay, player hidden.
+- Found (430, judge CLEAR fail): the crowd camera hid him on the beach and the quay (429 eased the quay's tight spots; see Open camera).
 - Found (pass 438, combo judges, polish): the kick's ending still sits a little low; the phone's Takedown label is small;
   a plain hit grows little with the count; finisher 1 and 4 look alike at the camera.
 - Found (pass 425): a foe in front turns him blue.

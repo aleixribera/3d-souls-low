@@ -426,3 +426,49 @@ gangway, then W walks up it).
   one step at 94, -44 (a drawn plank with no collision). Gull Rock, Hook Rock, Hushfall, Mosshorn: 0 finds (laptop).
 - Note 13 kept: `camera-follow` ok on Corvel and Gull Rock (settle behind his facing, sidestep, taps); the input-schemes
   smoke's mouse and pad rest and glide back ok (laptop).
+
+## Pass 429: tight spots (a crowd backing him into a wall)
+
+- **Measured.** `crowd-camera` has tight spots now (`TIGHT`: Corvel's quay wall and rail, the market's wall and a market
+  corner, a Hauler with Dock Thugs at each). Phases: `tight` (the bot fights them there), `pinned` (he stands with his
+  back to the wall and the gang comes at him: the same fight before and after, since nothing of his changes it) and
+  circlers at each spot. Each blow records whether it opened off screen, with its wind-up cut by a wall or a body
+  (`veil`, chest and head rays), or seen too late. The bot's fights proved too noisy to compare (bot paths follow the
+  camera); `pinned` is the measure.
+- **Why it failed.** Backed to a wall, the boom fits only a metre or so, the camera stands at his shoulder, and a 60
+  degree frame from there holds what is in front of him and little else: a Hauler a step to one side of the camera
+  winds up unseen. The old turn (`frameFight`) turned by bearings from the player, which at that range say nothing
+  about the camera's frame, and `clearView` pushed the camera along the wall away from the crowd.
+- **What changed** (`js/game-view.js`, config `camera.group.tight`):
+  - `tightFrame`: when the boom is crushed in a fight, the camera tries headings either side of its own, scores each by
+    how much boom fits there and which fighting foes would be in that frame (one winding up or striking counts more),
+    and turns toward the best, eased in and out, its speed and its change capped like the clear swing's. While it
+    works, `frameFight`'s turn and `clearView`'s push give way to it. Off in the open: the boom is long there.
+  - The look-down cap: crushed and high, the camera looked at his feet; now its aim moves ahead along the heading so
+    the frame never tips below a set angle in a fight.
+  - The frame widens in a fight while the camera stands close to him (`fovAdd`, eased), and the sim camera (`viewCam`,
+    which the foes' `sees` and the turn picker read) widens with the drawn one.
+  - The way-hold (`wayOn`, after the beach fight) drops in a fight. It was meant to drop on lock-on, which freeflow
+    never has, and it kept pulling the view into the wall.
+- **Result**, `crowd-camera --only=pinned`, seeds 777 and 101, four spots, 20 s each (origin/main -> this pass):
+  foes in frame 0.67 -> 0.93 of the time; camera within 2 m of him 0.46 -> 0.05; blows opened unseen 12 of 55 -> 3 of
+  63; worst turn change 0.11 -> 0.14 deg/step (bar 0.3). Frames `docs/scorecard/now/camera-pinned-<spot>-429.jpg`,
+  `-429-phone.jpg`, before `-main429.jpg`.
+- **Open fights as before** (laptop, seed 777, main -> this pass): Hollows' crowd foes seen 0.82 -> 0.91, Dock Thugs'
+  0.95 -> 0.92 (bot fights: noise), the 11 circlers 0 blind both, the Bell Warden framed 599 of 600 both and whole 1 ->
+  0.96, worst turn change the same (0.10 / 0.16 / 0.22). `camera-follow` Corvel and Gull Rock ok (note 13), the
+  input-schemes smoke ok, the camera in-page tests 22 of 22.
+- **Review fixes:** the way-hold drop asks the foes as they are now (last step's count still held the foe that just
+  died, and dropped the hold `faceWay` had just set); the mouse or stick stops the tight turn at once; a snap and a
+  lock clear it; the frame's width in the sim reads `CONFIG.camera.fov` plus `fovAdd`, never the drawn camera's feel
+  kicks; the widening needs a crushed boom (a short zoom, a cramped zone's view, a Finishing Blow's push-in stay as
+  they were); `crowd-camera` no longer counts a step at rest as a hit-pause, so a turn starting from rest is measured.
+- **Tried and dropped:** a wall-yield in `frameFight` (held the camera crushed longer), turning by bearings from the
+  camera with a strike weight (more crushed time, more blind blows), a wider search or a heavier strike weight (inside
+  the noise). On the beach wall: a shoulder offset at a wall's end, a margin on the boom at the start, a pivot clamp:
+  each made the walk's count the same or worse.
+- **Open:** the market corner's Hauler, its wind-up opening a step beside the camera or seen late, before it has turned (1 to 2 of
+  about 7 there); a thug at the quay wall striking from right beside the camera (1 in 63). The beach wall at Corvel's
+  start (24, -60) still hides him on `camera-walk`: the walk passes a hand's width from the wall's slanted end and the
+  boom has to turn half a right angle in about half a second; this pass's changes are fight-only, so the walk's counts
+  are the same (hidden 4, cut 2, jump 1). The fix likely sits in the level's corner or the walk's path.

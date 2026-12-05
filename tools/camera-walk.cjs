@@ -22,14 +22,14 @@
 // docs/scorecard/now/camera-<name>[-<tag>].mp4 (a fight records all of it). --lock: a foe walks the path 3.5 m ahead
 // of the player (its own fighting held), locked on, so a corner is turned in lock-on.
 // Usage: node tools/browser-lock.cjs run <pass> -- node tools/camera-walk.cjs [--level=<any Story level id>] [--phone]
-//   [--no-shots] [--at=1200,3400] [--tag=before] [--fight=cv-elite --secs=25] [--clip=stairs --from=900 --to=1500] [--lock]
+//   [--no-shots] [--at=1200,3400] [--tag=before] [--cfg=camera.group.tight.fov=0] [--fight=cv-elite --secs=25] [--clip=stairs --from=900 --to=1500] [--lock]
 require('../tests/low-priority.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('../tests/browser.cjs');
 const { createServer } = require('../server/index.cjs');
 
-const flags = require('./level-way.cjs').args(process.argv.slice(2), ['level', 'at', 'tag', 'fight', 'secs', 'clip', 'from', 'to', 'trace']);
+const flags = require('./level-way.cjs').args(process.argv.slice(2), ['level', 'at', 'tag', 'fight', 'secs', 'clip', 'from', 'to', 'trace', 'cfg']);
 const flag = n => (flags.find(f => f.startsWith(`--${n}=`)) || '').slice(n.length + 3);
 const level = flag('level') || 'corvel', phone = flags.includes('--phone'), shots = !flags.includes('--no-shots');
 const at = flag('at') ? flag('at').split(',').map(Number) : null, tag = flag('tag'), fight = flag('fight'), secs = +flag('secs') || 25;
@@ -323,6 +323,8 @@ function install() {
     localStorage.setItem('combatArena.sparring', JSON.stringify({ seen: true, done: true }));
   });
   await page.goto(url); await page.waitForFunction(() => window.__arenaReady, null, { timeout: 120000 });
+  // (pass 429) --cfg=camera.group.tight.fov=0: a tuning try, or a before, without an edit
+  if (flag('cfg')) await page.evaluate(list => { for (const kv of list.split(',')) { const [k, v] = kv.split('='), ks = k.split('.'); let o = CONFIG; for (const q of ks.slice(0, -1)) o = o[q]; o[ks[ks.length - 1]] = +v; } }, flag('cfg'));
   await page.evaluate(() => { if (typeof showcase !== 'undefined' && showcase.running) showcase.stop(); });
   await page.evaluate(id => storyRun.draft(id), level);
   await page.waitForFunction(id => Game.level && Game.level.id === id && Game.loading <= 0, level, { timeout: 90000 });

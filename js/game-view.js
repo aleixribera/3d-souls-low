@@ -17,7 +17,8 @@ Object.assign(Game, {
   // shake, camera-feel springs and the spectator view move only what is drawn and must not change who can be targeted.
   viewCam() {
     const v = this.simView || (this.simView = new THREE.PerspectiveCamera(CONFIG.camera.fov, 1, camera.near, camera.far)), c = this.cam;
-    if (v.aspect !== camera.aspect) { v.aspect = camera.aspect; v.updateProjectionMatrix(); }
+    const fov = CONFIG.camera.fov + (c.fovAdd || 0);   // (pass 429) a tight fight's widening (placeBoom): what the player sees
+    if (v.aspect !== camera.aspect || v.fov !== fov) { v.aspect = camera.aspect; v.fov = fov; v.updateProjectionMatrix(); }
     if (!v.position.equals(c.pos) || !this.simLook || !this.simLook.equals(c.look)) {
       v.position.copy(c.pos); v.lookAt(c.look); v.updateMatrixWorld();
       (this.simLook || (this.simLook = new THREE.Vector3())).copy(c.look);
@@ -160,6 +161,13 @@ Object.assign(Game, {
     // (pass 412, docs/combat-freeflow.md "Camera": "In a fight it frames the crowd and never chases the player's facing")
     // foes fighting him in reach, unlocked: frameFight turns the camera, the follow and the settle rest
     const fight = c.fightN > 0 && !this.lock;
+    // (pass 429) a fight drops a way turn still holding: a lock on a living foe dropped it (pass 361), and freeflow has no
+    // lock, so after the beach's fight the hold toward the quay pulled the view off the quay's crowd for its whole `hold`,
+    // into the wall behind him against clearView's swing off it (tools/crowd-camera.cjs: the two turns cancelling, the
+    // boom crushed on his back and the Anchor Hauler striking from off screen)
+    // (review 429) asked of the foes now, not of last step's fightN: the step the last foe dies, faceWay sets the hold
+    if (c.wayOn && !this.lock && c.fightN > 0) { const R = CONFIG.camera.group.range;
+      for (const e of this.enemies) if (e.fightingPlayer() && !e.figure && Math.hypot(e.x - p.x, e.z - p.z) <= R) { c.wayOn = null; break; } }
     let want = 0, accel = F.accel, respond = F.respond;
     const way = c.wayOn;
     if (way && (way.t -= dt) > 0 && this.mouseHold <= 0 && !c.recenter && p.alive()) {
@@ -312,6 +320,35 @@ Object.assign(Game, {
     for (const g of world.gates) if (!g.open) f = Math.min(f, segBox3(x, y, z, dx, dy, dz, g.box, m));
     return f;
   },
+  // (pass 429, Aleix's crowd camera in tight spots) Backed into a wall or a corner in a fight (Corvel's quay, the market's
+  // walls), the boom crushed onto his back and the foes beside him, and one winding up between him and the wall, stood out
+  // of a frame a few metres across: frameFight's framing (measured from the boom it wanted) and clearView's swing off the
+  // wall pulled against each other. While the boom here fits under `below` of its length (eased in as `tightA`), this
+  // takes the turn: of the headings within `n` x `step` rad either way it turns toward the one whose camera, where its boom
+  // really fits, holds the most of the fight in frame (a foe winding up or striking counts `strike`, the boom's share
+  // `boom`, each rad of turn costs `turn`), at most `rate` rad/s, eased at the framing's own rate. A foe pinning him to a
+  // wall is seen from along it.
+  tightFrame(dt, dist, boomAt) {
+    const S = CONFIG.camera.group.tight.search, G = CONFIG.camera.group, c = this.cam, p = this.player;
+    const on = c.fightN > 0 && this.mouseHold <= 0 && !c.recenter && p.alive() ? clamp((S.below - boomAt(c.yaw)) / S.below * 2, 0, 1) : 0;
+    c.tightA = (c.tightA || 0) + (on - (c.tightA || 0)) * (1 - Math.exp(-S.ease * dt));
+    if (c.tightA < 0.01 || this.mouseHold > 0 || c.recenter) { c.tightV = 0; return; }   // the hand takes the camera at once (review 429)
+    const half = Math.atan(Math.tan((CONFIG.camera.fov + (c.fovAdd || 0)) * Math.PI / 360) * camera.aspect) * G.edge;   // the sim's own frame, not the drawn one's feel kicks
+    let best = c.yaw, bestScore = -Infinity;
+    for (let k = -S.n; k <= S.n; k++) {
+      const y = c.yaw + k * S.step, fx = Math.sin(y), fz = Math.cos(y), t = boomAt(y), L = Math.max(0.3, dist * t), cx = p.x - fx * L, cz = p.z - fz * L;
+      let score = t * S.boom - Math.abs(k * S.step) * S.turn;
+      for (const e of this.enemies) {
+        if (!e.fightingPlayer() || e.figure || Math.hypot(e.x - p.x, e.z - p.z) > G.range) continue;
+        const rx = e.x - cx, rz = e.z - cz, ahead = rx * fx + rz * fz;
+        if (ahead > 0.5 && Math.abs(Math.atan2(rx * fz - rz * fx, ahead)) < half) score += e.state === ES.WINDUP || e.state === ES.ACTIVE ? S.strike : 1;
+      }
+      if (score > bestScore + 1e-6 || (Math.abs(score - bestScore) < 1e-6 && Math.abs(k) < Math.abs(angDiff(best, c.yaw)) / S.step)) { bestScore = score; best = y; }
+    }
+    const want = clamp(angDiff(best, c.yaw) * G.gain, -S.rate, S.rate) * c.tightA;
+    c.tightV = (c.tightV || 0) + clamp((want - (c.tightV || 0)) * (1 - Math.exp(-G.turnEase * dt)), -CONFIG.camera.clear.accel * dt, CONFIG.camera.clear.accel * dt);
+    c.yaw += c.tightV * dt;
+  },
   // (pass 227) Keep the player in view: the camera swings round, toward the clear side, while a big body (a boss) stands
   // on the boom between it and the player, or a wall cuts the boom short (a reader saw the camera behind Aldric's
   // cloak, and pressed on the player's back at a wall). Unlocked it turns the yaw (`clear.rate` rad/s at full); locked,
@@ -342,6 +379,7 @@ Object.assign(Game, {
     // (pass 325, "no harsh movements") the swing's speed eases toward the push, never a jump in turn rate as a wall comes in
     // (pass 421) and its change capped at `accel` rad/s2: a body crossing the boom's line in a crowd (a Dock Thug) flipped
     // the push from one side to the other, a near cut (tools/crowd-camera.cjs: 0.36 deg/step against a 0.3 bar)
+    push *= 1 - (c.tightA || 0);   // (pass 429) crushed in a fight: tightFrame picks the side
     const cv = c.clearV || 0;
     c.clearV = cv + clamp((clamp(push, -1, 1) * C.rate - cv) * (1 - Math.exp(-C.ease * dt)), -C.accel * dt, C.accel * dt);
     c.yaw += c.clearV * dt;
@@ -407,6 +445,22 @@ Object.assign(Game, {
     const hard = this.boomFit(piv.x, head, piv.z, x - piv.x, c.camY - head, z - piv.z, B.hardMargin);
     if (hard < 1) { c.boom *= hard; c.boomV = 0; x = piv.x + ox * c.boom; z = piv.z + oz * c.boom; c.camY = head + (c.camY - head) * hard; }   // the point on the tested line
     c.pos.set(x, c.camY, z);
+    // (pass 429) in a fight, a boom crushed short never looks steeply down on him: risen over his back (closeRaise) it
+    // looked at his head from above, and the crowd in front of him stood over the top of the frame (the market's corner:
+    // foes 3 m ahead, dead centre across, off screen). The aim slides ahead along the view until it is at most `down` rad
+    // under the camera; eased in with the fight (`tightW`)
+    const T = K.group.tight;
+    c.tightW = snap || c.tightW === undefined ? (c.fightN > 0 ? 1 : 0) : c.tightW + ((c.fightN > 0 ? 1 : 0) - c.tightW) * (1 - Math.exp(-K.group.wideRate * dt));
+    if (c.tightW > 1e-3) {
+      const fx = Math.sin(c.yaw), fz = Math.cos(c.yaw), ahead = (look.x - x) * fx + (look.z - z) * fz, need = (c.camY - look.y) / Math.tan(T.down);
+      if (need > ahead) { const s = Math.min(T.reach, need - ahead) * c.tightW; look.x += fx * s; look.z += fz * s; }
+    }
+    // and the view widens by up to `fov` deg as the camera stands nearer him than `near` m (js/camera-feel.js draws it):
+    // crushed on his back, the foes beside him fell outside a frame only a few metres across
+    // only with the boom crushed (review 429: a short zoom, a cramped zone's view or a Finishing Blow's push-in is near by choice)
+    const crushed = clamp((T.search.below - c.boom) / T.search.below * 2, 0, 1) * (1 - clamp(c.finK || 0, 0, 1));
+    const wideWant = T.fov * c.tightW * crushed * clamp(1 - Math.hypot(x - p.x, z - p.z) / T.near, 0, 1);
+    c.fovAdd = snap || c.fovAdd === undefined ? wideWant : c.fovAdd + (wideWant - c.fovAdd) * (1 - Math.exp(-T.fovRate * dt));
     if (snap) c.look.copy(look);
     else c.look.lerp(look, 1 - Math.exp(-this.lookRate() * dt));
   },
@@ -454,7 +508,7 @@ Object.assign(Game, {
       return c.groupPull;
     }
     if (this.lock !== c.frameLock) { c.frameLock = this.lock; c.frameYaw = 0; }   // a new lock starts from its own rest
-    const lock = this.lock, fx = Math.sin(c.yaw), fz = Math.cos(c.yaw), half = Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect), lim = half * G.edge;
+    const lock = this.lock, fx = Math.sin(c.yaw), fz = Math.cos(c.yaw), half = Math.atan(Math.tan((CONFIG.camera.fov + (c.fovAdd || 0)) * Math.PI / 360) * camera.aspect), lim = half * G.edge;
     const holder = lock && typeof crowd !== 'undefined' && crowd.turnHolder ? crowd.turnHolder(this.enemies) : null;
     let n = 0, far = 0, sx = 0, sz = 0, shift = 0;
     for (const e of this.enemies) {
@@ -500,7 +554,8 @@ Object.assign(Game, {
       c.frameV = 0;
       if (shift) c.frameYaw = clamp((c.frameYaw || 0) + clamp(shift, -G.lockTurn * dt, G.lockTurn * dt), -G.maxYaw, G.maxYaw);
     } else {
-      const v = this.mouseHold > 0 || c.recenter || !n ? 0 : clamp(shift * G.gain, -G.turnRate, G.turnRate);
+      // (pass 429) a boom crushed by a wall: tightFrame turns the camera, this framing gives way to it (`tightA`)
+      const v = this.mouseHold > 0 || c.recenter || !n ? 0 : clamp(shift * G.gain, -G.turnRate, G.turnRate) * (1 - (c.tightA || 0));
       if (this.mouseHold > 0) c.frameV = 0;   // the mouse or the stick has it: the hand's turn alone, as the follow rests
       c.frameV = (c.frameV || 0) + (v - (c.frameV || 0)) * q(G.turnEase);
       if (Math.abs(c.frameV) < 1e-4 && !v) c.frameV = 0;
@@ -566,7 +621,7 @@ Object.assign(Game, {
     return out;
   },
   updateCamera(dt, snap) {
-    if (this.kind === 'bossBattle') { bossBattle.updateCamera(this, dt, snap); return; }
+    if (this.kind === 'bossBattle') { this.cam.fovAdd = 0; bossBattle.updateCamera(this, dt, snap); return; }   // (pass 429) placeBoom's widening is the room levels' own
     const K = CONFIG.camera, Z = CONFIG.zoom, Lk = CONFIG.lock, W = world, p = this.player, c = this.cam;
     const k = snap ? 1 : 1 - Math.exp(-K.followRate * dt);
     c.zoom += (this.zoomTarget - c.zoom) * (snap ? 1 : 1 - Math.exp(-Z.rate * dt));
@@ -595,9 +650,9 @@ Object.assign(Game, {
     // the foe instead of sliding the view), turned by a critically damped spring that also carries the line's own turn
     // (no lag in a circle, no dead zone to stick and slip), its turn rate and acceleration capped. Taking, switching and
     // letting go of a lock glide the same way: the framing (aim, pull-back, pitch, shoulder) springs between targets.
-    if (snap) { c.yawV = 0; c.frameV = 0; c.recenter = false; c.followV = 0; c.runYaw = undefined; c.runT = 0; c.wayOn = null; c.boomLen = undefined; }   // nothing turning carries over a snap (a level start, a respawn)
+    if (snap) { c.yawV = 0; c.frameV = 0; c.recenter = false; c.followV = 0; c.runYaw = undefined; c.runT = 0; c.wayOn = null; c.boomLen = undefined; c.tightA = 0; c.tightV = 0; }   // nothing turning carries over a snap (a level start, a respawn)
     if (lock) {   // the camera keys and the follow rest while a lock frames the fight; the run after it starts the follow afresh
-      c.frameV = 0; c.recenter = false; c.followV = 0; c.runYaw = undefined; c.runT = 0; c.followDir = 0;
+      c.frameV = 0; c.recenter = false; c.followV = 0; c.runYaw = undefined; c.runT = 0; c.followDir = 0; c.tightA = 0; c.tightV = 0;
       if (lock.alive()) c.wayOn = null;   // a new fight (a lock on a living foe) drops a way turn still waiting (review, pass 361)
     }
     const lockPitch = lock ? Lk.raise + Math.max(0, pitch) * 0.5 - Math.min(Lk.lookUpMax, Math.max(0, lock.height - 2) * Lk.lookUp) : pitch;
@@ -694,12 +749,12 @@ Object.assign(Game, {
       }
       return Math.max(0, t);
     };
-    if (!snap && !swing && !(fv && fv.punch)) this.clearView(dt, dist, boomAt);   // a Finishing Blow's swing keeps its own path
+    if (!snap && !swing && !(fv && fv.punch)) { this.clearView(dt, dist, boomAt); if (!lock) this.tightFrame(dt, dist, boomAt); }   // a Finishing Blow's swing keeps its own path
     const fx = Math.sin(c.yaw + swing), fz = Math.cos(c.yaw + swing), sh = c.shoulder || 0;
     const ox = -fx * dist - fz * sh, oz = -fz * dist + fx * sh;   // the lock's shoulder: the camera slid to the right (+) or left, its heading kept
     if (W.solids) { this.placeBoom(dt, snap, k, look, base, head, height, ox, oz, boomAt(c.yaw + swing)); c.boomLen = c.boom < 0.999 ? c.boom * c.len : undefined; }
     else {
-      const t = boomAt(c.yaw + swing), wx = p.x + ox * t, wz = p.z + oz * t; c.boomLen = t < 0.999 ? t * dist : undefined;
+      const t = boomAt(c.yaw + swing), wx = p.x + ox * t, wz = p.z + oz * t; c.boomLen = t < 0.999 ? t * dist : undefined; c.fovAdd = 0;
       const want = new THREE.Vector3(wx, this.camY(wx, wz, base + height * Math.max(t, 0.5) + (1 - t) * K.closeRaise, base), wz);
       // A snap (a level start, a respawn) copies: a lerp keeps a NaN forever, so one bad frame followed the camera into
       // every later level (pass 86).
