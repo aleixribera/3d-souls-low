@@ -40,6 +40,7 @@ const CONFIG = {
     levelPitch: 0, levelRate: 1.4,   // auto-levelling: the camera height eases back to this pitch (1/s) while the player moves
     leanRange: 11, leanAmount: 0.38, leanPullback: 1.4, leanRaise: 0.5, leanRate: 4,   // leanRate (pass 325): 1/s the lean eases at
     wallMargin: 0.3, gateMargin: 0.6, closeRaise: 1.6, floor: 0.6, ceilingMargin: 0.7,
+    railTop: 0.3,         // (pass 343, js/game-view.js boomFit) m a rail is drawn over its box (posts, rope, the stone's cap): the camera counts it
     propMargin: 0.2,      // (pass 268) m the camera keeps off a prop (was 0: it stood 0.3 m from a beach rack, its near plane cutting it)
     refRate: 8,           // how fast the camera's ground height follows stairs and drops (1/s)
     // (pass 278, js/game-view.js frameFight) A fight of two or more within `range` m: back `pull` m per m the farthest

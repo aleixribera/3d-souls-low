@@ -34,6 +34,30 @@ const storyCutscene = (() => {
     outPos.lerpVectors(posA, posB, k); outLook.addVectors(outPos, dA);
   }
 
+  // (pass 343, the fresh play's frames: Brann's scene opened on the gangway's rail, filling the screen) A glide is kept
+  // clear of the world as the play camera is (js/game-view.js boomFit, rails counted): the camera rides a boom from an
+  // anchor that slides from the player's head to the shot's camera (in) or back (out), the boom being the play camera's
+  // own offset from his head, shrinking to nothing at the shot's end of the glide. The boom's fitted share eases (a
+  // critically damped spring, in fast and out slowly, CONFIG.camera.boom) and never passes the hard margin, so a wall
+  // coming between them pulls the camera in front of it, as in play. A shot's own camera is the level's to place.
+  const shotV = new THREE.Vector3();
+  // `first`: the glide in's first step, from the camera where it stands (no jump), held only by the hard margin. `land`
+  // (0..1, the glide back's last stretch): the share it must have regained, so it lands on the play camera (which fits).
+  function clearGlide(c, ax, ay, az, ox, oy, oz, dt, first, land = 0) {
+    if (!world.solids) return;   // room levels only (the arena's camera has its own walls)
+    const B = CONFIG.camera.boom;
+    // an anchor inside something (a shot's camera behind a wall the level placed it past) holds the line as it is
+    const free = Game.boomFit(ax, ay, az, 0, 0, 0, 0) >= 1;
+    const want = free ? Math.max(0, Game.boomFit(ax, ay, az, ox, oy, oz)) : 1, hard = free ? Math.max(0, Game.boomFit(ax, ay, az, ox, oy, oz, B.hardMargin)) : 1;
+    if (first || cur.fit === undefined) { cur.fit = 1; cur.fitV = 0; }
+    else { const w = want < cur.fit ? B.inRate : B.outRate; cur.fitV += (w * w * (want - cur.fit) - 2 * w * cur.fitV) * dt; cur.fit = clamp(cur.fit + cur.fitV * dt, 0, 1); }
+    if (land > cur.fit) { cur.fit = land; cur.fitV = Math.max(0, cur.fitV); }
+    if (cur.fit > hard) { cur.fit = hard; cur.fitV = Math.min(0, cur.fitV); }
+    c.pos.set(ax + ox * cur.fit, ay + oy * cur.fit, az + oz * cur.fit);
+  }
+  // the player's head, where the play camera's boom starts
+  function headOf(P, out) { return out.set(P.x, P.y + CONFIG.camera.lookHeight, P.z); }
+
   function readSeen() {
     if (seen) return seen;
     seen = new Set();
@@ -133,7 +157,7 @@ const storyCutscene = (() => {
       const c = Game.cam, P = Game.player;
       if (P && P.alive()) {   // the glide in starts at the play camera; one left elsewhere (a level just loaded) is put behind the player first
         if (Math.hypot(c.look.x - P.x, c.look.z - P.z) > 12) { c.yaw = P.yaw; Game.updateCamera(0, true); }
-        cur.lead = { pos: c.pos.clone(), look: c.look.clone(), time: Math.min(S().glide, def.shots[0].time * 0.8) };
+        cur.lead = { pos: c.pos.clone(), look: c.look.clone(), head: headOf(P, new THREE.Vector3()), time: Math.min(S().glide, def.shots[0].time * 0.8) };
       }
       input.clear();   // a press made before it never skips it
       const o = build();
@@ -145,12 +169,16 @@ const storyCutscene = (() => {
       return true;
     },
     // The camera for the current shot at its `t`, and its caption.
-    pose() {
+    pose(dt = 0) {
       const s = cur.def.shots[cur.shot], k = ease(clamp(cur.t / s.time, 0, 1)), c = Game.cam;
       v3(s.from, s.to, k, c.pos);
       v3(s.look, s.lookTo || s.look, k, c.look);
       if (cur.shot === 0 && cur.lead && cur.t < cur.lead.time) {   // the glide in from the play camera
-        blend(cur.lead.pos, cur.lead.look, c.pos, c.look, ease(cur.t / cur.lead.time), c.pos, c.look);
+        const L = cur.lead, g = ease(cur.t / L.time);
+        shotV.copy(c.pos);
+        blend(L.pos, L.look, c.pos, c.look, g, c.pos, c.look);
+        clearGlide(c, L.head.x + (shotV.x - L.head.x) * g, L.head.y + (shotV.y - L.head.y) * g, L.head.z + (shotV.z - L.head.z) * g,
+          (L.pos.x - L.head.x) * (1 - g), (L.pos.y - L.head.y) * (1 - g), (L.pos.z - L.head.z) * (1 - g), dt, cur.t === 0);
       }
       const line = s.line || '';
       if (overlay.line.textContent !== line) overlay.line.textContent = line;
@@ -166,6 +194,8 @@ const storyCutscene = (() => {
         cur.glide += dt;
         const k = ease(clamp(cur.glide / S().glide, 0, 1));
         blend(cur.from.pos, cur.from.look, cur.to.pos, cur.to.look, k, c.pos, c.look);
+        const F = cur.from.pos, H = cur.to.head, A = cur.to.pos;
+        clearGlide(c, F.x + (H.x - F.x) * k, F.y + (H.y - F.y) * k, F.z + (H.z - F.z) * k, (A.x - H.x) * k, (A.y - H.y) * k, (A.z - H.z) * k, dt, false, ease(clamp((k - 0.7) / 0.3, 0, 1)));
         const bar = `${(11 * (1 - k)).toFixed(2)}vh`;   // the bars draw back with it, on the game's clock (a pause holds both)
         for (const b of overlay.bars) b.style.height = bar;
         if (cur.glide >= S().glide) { finish(false); return false; }
@@ -180,7 +210,7 @@ const storyCutscene = (() => {
           cur.shot = cur.def.shots.length - 1;   // held on the last shot while it glides
           const from = { pos: c.pos.clone(), look: c.look.clone() };
           placeThen(cur.def);   // the player where it leaves them; the play camera's pose behind them
-          cur.to = { pos: c.pos.clone(), look: c.look.clone() }; cur.from = from;
+          cur.to = { pos: c.pos.clone(), look: c.look.clone(), head: headOf(Game.player, new THREE.Vector3()) }; cur.from = from; cur.fit = 1; cur.fitV = 0;
           c.pos.copy(from.pos); c.look.copy(from.look); c.prevPos.copy(c.pos); c.prevLook.copy(c.look);
           overlay.line.textContent = '';
           overlay.root.classList.add('out');
@@ -191,7 +221,7 @@ const storyCutscene = (() => {
         c.prevPos.copy(c.pos); c.prevLook.copy(c.look);   // a cut: no blur between the shots
         return true;
       }
-      this.pose();
+      this.pose(dt);
       return true;
     },
     skip() { if (cur && cur.skippable) { finish(true); return true; } return false; },

@@ -149,6 +149,8 @@ function install() {
   };
 }
 
+// where the camera and the player stand (a scene's start: its glide begins at the play camera, pass 343)
+const CAM = `(() => { const c = Game.cam, p = Game.player, f = v => v.toFixed(2); return 'at ' + [c.pos.x, c.pos.y, c.pos.z].map(f) + ' looking at ' + [c.look.x, c.look.y, c.look.z].map(f) + ', yaw ' + f(c.yaw) + ', player ' + [p.x, p.y, p.z].map(f); })()`;
 const SECS = `(s => { const { sim } = __arena.tests; for (let i = 0, n = Math.round(s / CONFIG.step); i < n; i++) { sim.step(1); if (i % 3 === 2) Game.render(1, 3 * CONFIG.step); } })`;
 (async () => {
   fs.mkdirSync(out, { recursive: true });
@@ -250,6 +252,7 @@ const SECS = `(s => { const { sim } = __arena.tests; for (let i = 0, n = Math.ro
       let b = beats[0];
       if (b.kind === 'leash') { note(`t ${t.toFixed(0)} s: every foe of ${b.zones.join('+')} went back to its post, the fight not won (it wakes again on the next approach)`); fight = null; continue; }
       if (b.kind === 'scene') {
+        note(`t ${t.toFixed(0)} s: scene ${b.id} starts, camera ${await page.evaluate(CAM)}`);
         await page.evaluate(() => window.__secs(0.25)); await shot(`scene-${b.id}-start`);
         await page.evaluate(() => window.__secs(1.6)); await shot(`scene-${b.id}`);
         sceneShots++;
@@ -262,6 +265,7 @@ const SECS = `(s => { const { sim } = __arena.tests; for (let i = 0, n = Math.ro
         await page.evaluate(() => window.__secs(0.4));
         const intro = await page.evaluate(() => storyCutscene.active && storyCutscene.id);
         if (intro) {   // the fight's own scene, from you to him
+          note(`t ${t.toFixed(0)} s: scene ${intro} under way, camera ${await page.evaluate(CAM)}`);
           await shot(`scene-${intro}-start`); await page.evaluate(() => window.__secs(1.6)); await shot(`scene-${intro}`);
           await page.evaluate(() => { const { sim } = __arena.tests; for (let i = 0; i < 1800 && storyCutscene.active; i++) { sim.step(1); if (i % 3 === 2) Game.render(1, 3 * CONFIG.step); } });
         }

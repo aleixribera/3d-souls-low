@@ -144,3 +144,18 @@ All three named the same gap: the framing spot at (70, 6) has the market's low s
 **Not done:** Corvel's pier stair (pass 329, frame `camwalk-corvel-5740-before.jpg`). Walking up it, the run is sideways to the camera, and a sideways run never swings the camera (pass 325). Its boom is held at 0.21 of its length, so the camera sits on his back. Every boom test from his head fits whole (a probe of `boomFit` and `boomShare` there reads 1). The shortening comes from somewhere else in `placeBoom` and has not been found.
 
 **Not done:** Brann's gangway. The walk still finds the same 6 hidden steps there. Walking up it, the camera stands beside the run, south of the gangway, because a sideways run never swings it (pass 325). The thing between the camera and his chest is the gangway's drawn rope rail. A probe found it at y 5.07 to 5.25, above its collision box, which tops out at 4.9. A lift over low solids on the camera-to-chest line, tried in this pass, left those 6 as they were (the drawn rail stands above the box it tests), so it was taken out. The likely fixes: let a long sideways run swing the camera slowly, or give the rail's box its drawn height.
+
+## Pass 343: the pier stair, rails, and scene glides
+
+- **The pier stair, found.** `boomShare` also tests the boom from where the player will be in 0.35 s. It tested it from his head height now, but up a stair the floor there is higher, so that boom started inside the steps. It read 0.15 every few steps; the boom springs in fast and out slowly, so it stayed near 0.21. Now the look-ahead boom starts from the head height at that point. On `tools/camera-walk.cjs --level=corvel`, stair finds went from 6 to 0, the camera jerk p99 from 0.021 to 0.006 m/step, and the view-turn p99 from 0.39 to 0.17 deg/step. The other counts stayed the same: hidden 9, cut 5, jump 5.
+- **Rails count for the camera** (`boomFit`, `CONFIG.camera.railTop` 0.3 m, the drawn rail over its box, no margin). The camera still looks over a rail from above. It no longer stands below one, beside a gangway or a stair, with the rail between it and the player. In pass 338's fresh play, Brann's scene began like that, with the rail filling the screen (`docs/camera-343/brann-start-before.jpg`).
+- **Glides kept clear** (`js/story-cutscene.js` `clearGlide`). The glide in and the glide back ride a boom from an anchor that slides between the player's head and the shot camera. The boom eases in fast and out slowly, never passes the hard margin, and lands exactly on the play camera. `tools/scene-glide.cjs` plays all six Corvel scenes the way play starts them, with `--yaw` turning the play camera off the walk. Before and after: no step inside a box, through a drawn surface or with the near plane cutting geometry. Glide jerk is unchanged, at most 0.014 m/step.
+- `tools/lock-camera.cjs` (laptop): A, D and S held turned the camera 0, 0 and 0 deg. Pass 325's phases: angular jerk max 0.309, positional 0.245, both the same as pass 335.
+
+**Still open:**
+- Gangway: the walk's 7 hidden steps up it remain. They are hidden by a merged stone mesh, and the collision boom reads clear.
+- Gemini's start: the play camera stands behind the brazier on Brann's deck, which has no collision box (`docs/camera-343/gemini-start-after.jpg`).
+- Fades for foes between the camera and the player.
+- The market's low wall.
+
+Fresh-play runs are not the same twice (the bot fights differently), so before and after frames of one beat show different moments.

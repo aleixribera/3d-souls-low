@@ -4,6 +4,7 @@
 // ============================================================================
 // Lock-on targets, movement input relative to the camera, and the chase camera of the fixed step (`Game.cam`).
 // Methods of `Game` (js/game.js). The drawn camera (shake, camera feel) is set in Game.render, never here.
+const RAIL_BOX = { x0: 0, x1: 0, z0: 0, z1: 0, y0: 0, y1: 0, ob: null, poly: null };   // boomFit's rail, raised (no allocation)
 Object.assign(Game, {
   // ---- lock-on -----------------------------------------------------------------------------------
   setLock(e) { if (e !== this.lock && this.cam) this.cam.lockSide = 0; this.lock = e; this.lockLost = 0; this.lockHidden = 0; },   // a new target: the camera picks its side afresh
@@ -247,10 +248,16 @@ Object.assign(Game, {
   // pillars, ledges, floors, roofs and closed gates (rails are low enough to look over). Props count with a smaller
   // margin (`propMargin`), so a low one (a cart, a well) right behind the player never snaps the camera onto the
   // player's head, yet the camera never stands so close to one that its near plane cuts it open (pass 268).
+  // (pass 343) A rail counts too, at its drawn height (`railTop` m over its box: the posts, the rope, the stone's cap) and
+  // with no margin: the camera looks over a rail from above, as before, but never stands below one beside a gangway or a
+  // stair with the rail between it and the player (it hid him for 6 steps on Brann's gangway, and a scene glided from there).
   boomFit(x, y, z, dx, dy, dz, hard) {
-    const m = hard ?? CONFIG.camera.wallMargin, pm = hard ?? CONFIG.camera.propMargin;
+    const m = hard ?? CONFIG.camera.wallMargin, pm = hard ?? CONFIG.camera.propMargin, R = RAIL_BOX, lift = CONFIG.camera.railTop;
     let f = 1;
-    for (const s of world.solids) if (!s.low) f = Math.min(f, segBox3(x, y, z, dx, dy, dz, s, s.kind === 'prop' ? pm : m));
+    for (const s of world.solids) {
+      if (!s.low) f = Math.min(f, segBox3(x, y, z, dx, dy, dz, s, s.kind === 'prop' ? pm : m));
+      else if (s.kind === 'rail') { R.x0 = s.x0; R.x1 = s.x1; R.z0 = s.z0; R.z1 = s.z1; R.y0 = s.y0; R.y1 = s.y1 + lift; R.ob = s.ob; R.poly = s.poly; f = Math.min(f, segBox3(x, y, z, dx, dy, dz, R, 0)); }
+    }
     for (const s of world.slabs) f = Math.min(f, segBox3(x, y, z, dx, dy, dz, s, m));
     for (const g of world.gates) if (!g.open) f = Math.min(f, segBox3(x, y, z, dx, dy, dz, g.box, m));
     return f;
@@ -341,8 +348,10 @@ Object.assign(Game, {
   boomShare(x, z, h, ox, oz, head, base, ax, az, reach) {
     const B = CONFIG.camera.boom, p = this.player;
     let f = Math.max(0, this.boomFit(x, head, z, ox, this.camY(x + ox, z + oz, base + h, base) - head, oz));
-    if (ax || az) { const qx = p.x + ax * reach, qz = p.z + az * reach;
-      f = Math.min(f, Math.max(0, this.boomFit(qx, head, qz, ox, this.camY(qx + ox, qz + oz, base + h, base) - head, oz)) + B.aheadSlack); }
+    // (pass 343) from his head as it will be there: up a stair the floor ahead is higher, and a boom from today's head
+    // height started inside the steps, read 0.15 every few steps and held the camera on his back (Corvel's pier stair)
+    if (ax || az) { const qx = p.x + ax * reach, qz = p.z + az * reach, g = world.groundAt(qx, qz, head), qh = g > -Infinity ? Math.max(head, g + CONFIG.camera.lookHeight) : head, rise = qh - head;
+      f = Math.min(f, Math.max(0, this.boomFit(qx, qh, qz, ox, this.camY(qx + ox, qz + oz, base + rise + h, base + rise) - qh, oz)) + B.aheadSlack); }
     return clamp(f, 0, 1);
   },
   // (pass 278, Aleix: "The camera must keep showing the player and enemies clearly, even when tight"; docs/story/camera.md)
