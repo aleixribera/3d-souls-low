@@ -1,9 +1,9 @@
 # Captain Brann, the Pillager of Corvel (STORY.md 1). Pass 287 (the boss rework, Aleix 2026-12-04: "make them scary like
 # the old elden ring bosses used to look ... with today's improvements"): the world card's raider (red coat, black
-# tricorn, burning beard, hook, bill) made a warlord: a hunched giant under a torn tricorn pulled low, two ember eyes in
+# tricorn, burning beard, hook, bill) made a warlord: a hunched giant under a tricorn pulled low, two ember eyes in
 # a scarred, shadowed face, a grin of yellow teeth in a black beard braided to his chest and studded with lit fuses; a
 # battered iron cuirass under a long crimson greatcoat torn into strips at the shins; a spiked iron pauldron on his hook
-# side with a strap of Corvel's stolen bells across his chest, a ragged black mantle on the other; an iron bracer and a
+# side with a strap of Corvel's stolen bells across his chest, a ragged black mantle on the other; a leather bracer and a
 # barbed hook; a bill whose cleaver is notched like a saw, Corvel's gold star lashed under its head.
 # Made by tools/blender/toon_rig.py: one rigid piece per bone of js/rig.js's skeleton at scale 1 (MODEL_DEFS.pillagerCaptain),
 # named brann:<bone>__<slot>; the game scales him 2.25x (pass 303: 4 m, a hunched giant over the young pirate).
@@ -89,32 +89,38 @@ R.put('head', 'beard', surface(bd, 1150)); R.put('head', 'teeth', surface(tth, 1
 R.put('head', 'iron', surface(metal_head, 120, 2, 1))
 R.put('head', 'fuse', surface(fuse, 140, 2, 1))
 for f in fl.values(): R.put('head', 'flame', surface(f, 70, 2, 1))
-# the tricorn: big, pulled low over the eyes, its brim torn and drooping (the revolve's vertices pushed by an angle noise)
+# the tricorn: big, pulled low over the eyes, the brim drooping at its edge
+# (pass 344, judges 342: "the hat reads as a spiky mass mid-swing") one clean turned shape at a resolution the budget holds
+# without decimating it (the old revolve, 48 x subd 2, collapsed into spikes at 380 tris), no bitten notches, no plume
 J = dict(hz=hz - 0.12 * u, hu=u * 1.08, s=h / 1.7, hy=hy)
-hat = TP.tricorn(J, 'hat', scale=1.55, tilt=-0.1, lift=0.36)   # (pass 339) a wider brim: his hat over the player's view (judges 339)   # (pass 336) cocked back: the front corner up off his eyes (BACKLOG 303)
+HSEG = 36
+def tricorn(J, scale, tilt, lift):
+    hz_, hr = J['hz'], J['hu']; Rb = hr * 2.1 * scale
+    prof = [(0.0, hr * 0.95), (hr * 0.6, hr * 0.92), (hr * 0.95, hr * 0.6), (hr * 1.04, hr * 0.15), (Rb * 0.6, hr * 0.05), (Rb * 0.82, hr * 0.015), (Rb, 0.0)]
+    def up(a, r, z):
+        t = max(0.0, (r - hr * 1.04) / (Rb - hr * 1.04)); corner = max(0.0, math.cos(3 * a)) ** 4
+        return (t * (Rb - hr) * (0.3 * corner - 0.38 * (1 - corner)), t ** 1.2 * hr * (1.6 - 0.9 * corner))
+    return TP.revolve('hat', prof, c=(0, 0.004 + J.get('hy', 0.0), hz_ + hr * lift), seg=HSEG,
+                      deform=lambda a, r, z: tuple(u_ + v_ for u_, v_ in zip(up(a, r, z), (0, -tilt * r * math.cos(a)))), thick=0.01 * J['s'], subd=0)
+hat = tricorn(J, scale=1.55, tilt=-0.1, lift=0.36)   # (pass 339) a wider brim: his hat over the player's view (judges 339)   # (pass 336) cocked back: the front corner up off his eyes (BACKLOG 303)
 hc = Vector((0, hy, 0))
 for vtx in hat.data.vertices:
     p = vtx.co; d = Vector((p.x - hc.x, p.y - hc.y, 0)); r = d.length
     if r > u * 1.2:
         a = math.atan2(d.y, d.x); t = min(1.0, (r - u * 1.2) / (u * 1.8))
-        tear = max(0.0, math.sin(a * 5 + 1.3) * math.sin(a * 11 + 0.4))            # notches bitten out of the brim
-        p.x -= d.x / r * tear * t * 0.09; p.y -= d.y / r * tear * t * 0.09
         front = max(0.0, -d.y / r) ** 3                                                # (pass 336) the front corner: no droop, turned up
-        p.z -= t * t * (0.025 + 0.02 * math.sin(a * 3 + 0.7)) * (1 - front)          # it droops at the edge
+        p.z -= t * t * 0.03 * (1 - front)                                              # it droops at the edge, evenly
         p.z += t * front * 0.05
 hat.data.update()
 R.put('head', 'hat', hat)
-# (pass 339) a gold braid along the brim's edge (judges 336: "one flat dark"): the outermost vertex in each of 72 slices
+# (pass 339) a gold braid along the brim's edge (judges 336: "one flat dark"): the outermost vertex in each slice
 rim = {}
 for vtx in hat.data.vertices:
-    p = vtx.co; d = Vector((p.x - hc.x, p.y - hc.y)); a = int((math.atan2(d.y, d.x) + math.pi) / math.tau * 72) % 72
+    p = vtx.co; d = Vector((p.x - hc.x, p.y - hc.y)); a = int(round((math.atan2(d.y, d.x) + math.pi) / math.tau * HSEG)) % HSEG
     if a not in rim or d.length > rim[a][0]: rim[a] = (d.length, Vector(p))
-rp = [rim[i][1] for i in range(72) if i in rim]
-if len(rp) > 40: R.put('head', 'gold', TP.tube('gold', rp + rp[:2], [0.016] * (len(rp) + 2), seg=6, subd=0))
-pl = F('plume')   # a ragged black plume swept back off the left of the hat: height and a line to the silhouette
-pl.add(chain([H(0.8, 0.1, 1.1), H(1.15, 0.6, 1.75), H(1.0, 1.4, 2.15), H(0.6, 2.2, 2.0)], [0.12 * u, 0.2 * u, 0.15 * u, 0.02 * u], 0.05 * u))
-pl.disp(lambda x, y, z: 0.012 * noise(x, y, z, 40, 3), (H(0.3, -0.5, 0.6), H(1.6, 2.6, 2.6)))
-R.put('head', 'hat', surface(pl, 160))
+rp = [rim[i][1] for i in range(HSEG) if i in rim]
+assert len(rp) == HSEG, len(rp)
+R.put('head', 'gold', TP.tube('gold', rp + rp[:2], [0.016] * (len(rp) + 2), seg=6, subd=0))
 neck = F('neck'); neck.add(cone(P(0, 1.5, -0.01), P(0, 1.72, -0.03), 0.13, 0.11), 0.0)
 R.put('neck', 'skin', surface(neck, 90))
 
@@ -214,7 +220,7 @@ cp.disp(lambda x, y, z: 0.012 * noise(x, y, z, 30, 12), (P(-0.9, 1.0, 0.7), P(0.
 # ---- the arms: crimson sleeves with turned-back cuffs; a gloved fist round the haft; an iron bracer, a barbed hook -------
 for k, side, bone in (('r', -1, 'R'), ('l', 1, 'L')):
     sl = F('sleeve' + k)
-    cf = 0.8 if k == 'r' else 0.5
+    cf = 0.62 if k == 'r' else 0.5   # (pass 344) the bill hand's sleeve shorter: its tan gauntlet shows (judges 344: "the hands are red blocks")
     B.arm(sl, k, 0.016 * h, to=cf + 0.06)
     el, fs = B.arms[k]['el'], B.arms[k]['fist']
     sl.add(ellipsoid(B.sh[k] - v3((0, 0, 0.03)), (0.12, 0.12, 0.1)), 0.08)   # (pass 336) a deltoid cap, not a ball
@@ -227,9 +233,17 @@ for k, side, bone in (('r', -1, 'R'), ('l', 1, 'L')):
     ob2 = ob.copy(); ob2.data = ob.data.copy(); bpy.context.scene.collection.objects.link(ob2)
     up, _ = cut(ob, P(side * SX, EL, 0), (0, 0, 1)); _, down = cut(ob2, P(side * SX, EL + 0.08, 0), (0, 0, 1))
     R.put('arm' + bone, 'coat', up); R.put('elbow' + bone, 'coat', down)
-hand = F('handr'); B.arm(hand, 'r', 0.0, upper=False); B.fist(hand, 'r')
+hand = F('handr'); B.arm(hand, 'r', 0.0, upper=False); c_, a_, fd_, pm_ = B.fist(hand, 'r')
+# (pass 344, judges 342: "blocky hands") a glove that reads as a hand round the haft: four knuckle rolls over the curled
+# fingers, a thumb wrapped over them, a flared gauntlet cuff at the wrist
+s_ = B.hs['r']
+for o in (-0.039, -0.013, 0.013, 0.039):
+    hand.add(ellipsoid(c_ + fd_ * 0.03 * s_ + a_ * o * s_ + pm_ * 0.022 * s_, (0.014 * s_, 0.03 * s_, 0.026 * s_), np.stack([a_, fd_, pm_], 1)), 0.008 * s_)
+hand.add(chain([c_ - fd_ * 0.03 * s_ + a_ * 0.045 * s_ + pm_ * 0.032 * s_, c_ + fd_ * 0.012 * s_ + a_ * 0.058 * s_ + pm_ * 0.046 * s_,
+                c_ + fd_ * 0.036 * s_ + a_ * 0.05 * s_ + pm_ * 0.042 * s_], [0.024 * s_, 0.02 * s_, 0.016 * s_], 0.008 * s_), 0.01 * s_)
+hand.add(cone(c_ - fd_ * 0.03 * s_, c_ - fd_ * 0.075 * s_, 0.05 * s_, 0.064 * s_), 0.012 * s_)   # below the shortened sleeve's end
 hand.clip(Prim(lambda x, y, z: z - (EL - 0.12), P(-1, 0, 1), P(1, 3, -1)))
-R.put('elbowR', 'leather', surface(hand, 420))
+R.put('elbowR', 'tan', surface(hand, 480))   # (pass 344) a tan glove: the hand reads apart from the dark haft
 # (pass 336) a captain's epaulette on the bill side, gold, its fringe over the sleeve (judges 336: "bigger epaulettes", the shoulders' mass)
 ep = F('epaulette'); c = P(-SX - 0.03, 1.61, 0.0)
 ep.add(ellipsoid(c, (0.22, 0.19, 0.06)), 0.02)   # (pass 339) broader: his shoulders over the player (judges 339)
@@ -253,19 +267,23 @@ R.put('armL', 'iron', surface(pa, 560))
 br = F('bracer'); el, fs = B.arms['l']['el'], B.arms['l']['fist']
 br.add(cone(lerp(el, fs, 0.45), lerp(el, fs, 0.82), 0.115, 0.1), 0.0)
 for t in (0.55, 0.7): br.add(cone(lerp(el, fs, t - 0.02), lerp(el, fs, t + 0.02), 0.125, 0.125), 0.005)
-R.put('elbowL', 'iron', surface(br, 160))
+R.put('elbowL', 'leather', surface(br, 160))   # (pass 344) dark leather, not grey iron: the bright hook stands off it
 # the hook: a leather cup over the stump, an iron shank, a bold barbed J round the haft's line, opening up
 c0 = P(SX, 1.09, 0.0)
 R.put('elbowL', 'leather', TP.revolve('leather', [(0, 0.03), (0.08, 0.028), (0.1, 0.0), (0.095, -0.08), (0.068, -0.14), (0, -0.14)], c=tuple(c0), seg=18, subd=1))
-cx, cy, rr = SX, 0.965, 0.11
-pts = [P(SX - 0.005, 1.03, 0.0), P(cx - rr * 0.95, cy + 0.03, 0.0)]
+# (pass 344, judges 342: "the hook in his off hand is hard to make out") a bold bright J: thicker steel through the crook
+# and up a longer point, a barb and a spur, standing off a dark leather cup and bracer (the grey iron there read as one
+# pale blob with it); the crook still round the haft's line
+cx, cy, rr = SX, 0.965, 0.14
+pts = [P(SX - 0.005, 1.04, 0.0), P(cx - rr * 0.95, cy + 0.035, 0.0)]
 for i in range(0, 11):
     a = math.pi * (1 + i / 10); pts.append(P(cx + rr * math.cos(a), cy + rr * math.sin(a), 0.0))
-pts += [P(cx + rr + 0.02, cy + 0.09, 0.0), P(cx + rr + 0.05, cy + 0.2, 0.0), P(cx + rr + 0.1, cy + 0.3, 0.0), P(cx + rr + 0.18, cy + 0.34, 0.0)]
-rad = [0.06 * (1 - 0.8 * (i / (len(pts) - 1)) ** 1.6) + 0.005 for i in range(len(pts))]
+pts += [P(cx + rr + 0.015, cy + 0.11, 0.0), P(cx + rr + 0.04, cy + 0.25, 0.0), P(cx + rr + 0.09, cy + 0.39, 0.0), P(cx + rr + 0.18, cy + 0.47, 0.0)]
+n = len(pts) - 1
+rad = [0.058 * (1 - 0.92 * max(0.0, (i / n - 0.55) / 0.45) ** 1.3) + 0.004 for i in range(len(pts))]
 R.put('elbowL', 'hook', TP.tube('hook', pts, rad, seg=10, subd=1))
-R.put('elbowL', 'hook', TP.tube('hook', [P(cx + rr + 0.09, cy + 0.27, 0.0), P(cx + rr + 0.06, cy + 0.17, 0.0), P(cx + rr + 0.0, cy + 0.12, 0.0)], [0.022, 0.015, 0.002], seg=8, subd=1))   # the barb, back down
-R.put('elbowL', 'hook', TP.tube('hook', [P(cx - rr * 0.9, cy + 0.0, 0.0), P(cx - rr * 1.35, cy - 0.04, 0.0), P(cx - rr * 1.7, cy + 0.03, 0.0)], [0.025, 0.014, 0.002], seg=8, subd=1))   # a spur off the shank
+R.put('elbowL', 'hook', TP.tube('hook', [P(cx + rr + 0.17, cy + 0.42, 0.0), P(cx + rr + 0.13, cy + 0.3, 0.0), P(cx + rr + 0.05, cy + 0.23, 0.0)], [0.032, 0.02, 0.003], seg=8, subd=1))   # the barb, back down
+R.put('elbowL', 'hook', TP.tube('hook', [P(cx - rr * 0.9, cy + 0.0, 0.0), P(cx - rr * 1.3, cy - 0.04, 0.0), P(cx - rr * 1.6, cy + 0.03, 0.0)], [0.028, 0.016, 0.002], seg=8, subd=1))   # a spur off the shank
 
 # ---- legs: dark trousers, heavy boots with cuffs ---------------------------------------------------------------------
 for k, side, bone in (('r', -1, 'R'), ('l', 1, 'L')):
@@ -318,7 +336,7 @@ for f in bf.values():
     ob.data.transform(Matrix.Translation(c) @ Matrix.Rotation(math.radians(90), 4, 'X') @ Matrix.Translation(-c)); ob.data.update()
     R.put('weapon', 'burn', ob)
 
-CAP = {'weapon': {'wood': 180, 'metal': 300, 'blade': 620, 'wrap': 110, 'burn': 560, 'star': 60}, 'elbowL': {'leather': 140, 'hook': 420}, 'head': {'hat': 760, 'fuse': 140}}
+CAP = {'weapon': {'wood': 180, 'metal': 300, 'blade': 620, 'wrap': 110, 'burn': 560, 'star': 60}, 'elbowL': {'leather': 300, 'hook': 520}, 'head': {'hat': 1000, 'fuse': 140}}
 for (bone, slot), obs in R.parts.items():
     cap = CAP.get(bone, {}).get(slot)
     if cap:

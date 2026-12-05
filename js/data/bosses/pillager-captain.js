@@ -36,14 +36,14 @@
     skin: { tex: 'paleSkin', tint: 0xa87a62, decay: 0.3 },     // weathered, ash in it
     eye: { glow: 0xffd070 },   // two embers deep under the brow; (pass 342) white-hot, as his face now takes the deck's front light: orange read as skin
     teeth: { tex: 'archerCanvas', tint: 0xd8c27a, decay: 0.3 },
-    iron: { tex: 'wardenPlate', tint: 0xc4c8d0, decay: 0.2, rim: 0.5 },   // the cuirass, pauldron, bracer and buckle. (pass 336) bright iron, not `steel`: its dark reflections drew the chest as a flat navy hole (judges 336)
+    iron: { tex: 'wardenPlate', tint: 0xc4c8d0, decay: 0.2, rim: 0.5 },   // the pauldron and buckle ((pass 344) the bracer is leather now). (pass 336) bright iron, not `steel`: its dark reflections drew the chest as a flat navy hole (judges 336)
     mantle: { tex: 'ashSoot', tint: 0x201a1a, decay: 0.2 },
     star: { tex: 'wornGilt', tint: 0xffd060, decay: 0, rim: 0.6 },          // Corvel's star, lashed under the bill's head
     dark: { tex: 'ashSoot', tint: 0x1a100c, decay: 0.2 },
     beard: { tex: 'crackedLeather', tint: 0x6a3a22, decay: 0.2 },   // (pass 339) a dark brown, not black: the spade and moustache take light bands
     hat: { tex: 'ashSoot', tint: 0x1c2029, decay: 0 },
     sash: { tex: 'wornGilt', tint: 0xf2c45a, decay: 0 },
-    trousers: { tex: 'archerCanvas', tint: 0x5e5866, decay: 0.2 },   // (pass 339) grey breeches: the legs part from the red coat and the black boots
+    trousers: { tex: 'archerCanvas', tint: 0x6e4a32, decay: 0.2 },   // (pass 339) breeches that part the legs from the red coat and the black boots; (pass 344) a warm brown: the grey read lavender under the deck's cool front light (judges 342)
     // (pass 339) value between his parts (judges 336: "one flat dark red"): a buff waistcoat, gold trim and buttons, a tan baldric and boot cuffs
     vest: { tex: 'abbeyLinen', tint: 0xe8c890, decay: 0.2 },
     gold: { tex: 'wornGilt', tint: 0xffc848, decay: 0, rim: 0.6 },
@@ -51,7 +51,7 @@
     boots: { tex: 'ashSoot', tint: 0x1a120e, decay: 0 },
     leather: { tex: 'crackedLeather', tint: 0x5a321c, decay: 0.2 },
     metal: { tex: 'dentedSteel', tint: 0xc8ccd4, decay: 0.2, steel: true },
-    hook: { tex: 'dentedSteel', tint: 0xf0f3f8, decay: 0, rim: 0.6 },   // his left hand, bright as the blade: the card's signature (pass 243: not `steel`, whose dark reflections hid it)
+    hook: { tex: 'dentedSteel', tint: 0xf0f3f8, decay: 0, rim: 0.6 },   // his left hand, bright as the blade: the card's signature (pass 243: not `steel`, whose dark reflections hid it); (pass 344) thicker, off a dark leather cup and bracer
     fuse: { tex: 'ashSoot', tint: 0x2a1a12, decay: 0.2 },
     flame: { glow: 0xffb030 },
     // the bill
@@ -74,7 +74,7 @@
     parts: Object.entries({
       head: ['skin', 'eye', 'dark', 'beard', 'teeth', 'iron', 'fuse', 'flame', 'hat', 'gold'], neck: ['skin'],
       chest: ['coat', 'vest', 'gold', 'tan', 'sash', 'mantle'], spin: ['coat', 'vest', 'gold', 'trousers', 'leather', 'iron', 'sash'],
-      armL: ['coat', 'iron'], armR: ['coat', 'sash'], elbowL: ['coat', 'iron', 'leather', 'hook', 'gold'], elbowR: ['coat', 'leather', 'gold'],
+      armL: ['coat', 'iron'], armR: ['coat', 'sash'], elbowL: ['coat', 'leather', 'hook', 'gold'], elbowR: ['coat', 'tan', 'gold'],
       legL: ['trousers'], legR: ['trousers'], kneeL: ['boots', 'tan'], kneeR: ['boots', 'tan'],
       weapon: ['wood', 'metal', 'blade', 'wrap', 'star', 'burn'],
     }).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `brann:${bone}__${s}`, bone, slot: s, tile: 0.42, ...(bone === 'weapon' ? { weapon: true } : {}) }))),
