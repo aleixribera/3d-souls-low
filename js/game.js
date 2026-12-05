@@ -305,6 +305,7 @@ const Game = {
 
   render(alpha, frameDt = CONFIG.step) {
     this.renderDt = Math.max(0, frameDt);
+    this.renderAlpha = alpha;   // (pass 389) between the last two steps, for a drawing hook that places its own bodies (js/story-chase.js)
     const p = this.player, c = this.cam, t = performance.now() / 1000;
     const frozen = this.hitstop > 0, sub = frozen ? 0 : alpha * CONFIG.step;
     // Every body at its interpolated place, as [body, { x, y, z, yaw }] pairs reused frame to frame (no garbage per frame).

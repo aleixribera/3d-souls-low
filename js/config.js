@@ -329,6 +329,13 @@ const CONFIG = {
   storyRun: { saveKey: 'combatArena.storyRun', seenKey: 'combatArena.storyRun.seen', saveVersion: 2, first: 'gull-rock',
               flasks: 4, foes: { damage: 1.3, pace: 1.25, rest: 1.4, health: 1.25, minHp: 150, minPoise: 80 }, blowCap: 1 / 3, resultDelay: 1.6, glide: 1.1, parSpan: 2,   // glide: a cutscene's camera back to play (pass 283)
               ranks: [['S', 0.9], ['A', 0.72], ['B', 0.52], ['C', 0.3]], fallback: 'D' },
+  // (pass 389) A level's chase (js/story-chase.js, its `story.chase`): its hunter shows and holds `show` s (the tell), lowers
+  // its head `windup` s before each charge, charges at the chase's `burst` m/s `overshoot` m past where you stood (at most
+  // `rushTime` s), and catches you within `reach` m (x its scale share of `reach`) and `high` m up, for `damage` of your bar
+  // and a `knock`; it turns `turn` s between charges, gives up once you have opened `lose` m on it (since it came closest) or after hunting `hunt` s, sniffs `sniff`
+  // s at a hiding place, and fades over `fade` s as it leaves. A jump escapes a charge once `clear` m off the floor.
+  chase: { show: 1.4, windup: 0.75, overshoot: 7, rushTime: 2.4, reach: 2.2, high: 2.6, damage: 0.3, knock: 9, turn: 0.9,
+           lose: 12, hunt: 16, sniff: 1.8, fade: 1.2, clear: 0.35 },
   // Bolts (js/projectiles.js): a pool of `max`, each `length` m, leaving the bow at `muzzle` of the archer's
   // height and aimed at `aimAt` of the target's; gone after `life` s. Speed, arc and size are per attack.
   projectile: { max: 24, length: 0.7, color: 0x8a7458, glow: 0xffd8a0, glowSize: 0.6, muzzle: 0.72, aimAt: 0.6, life: 4 },

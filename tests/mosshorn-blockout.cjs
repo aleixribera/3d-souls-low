@@ -67,7 +67,7 @@ const spots = run(`MOSSHORN_PLAN.SPOTS.map(s => ({ id: s.id, ok: Math.abs(terrai
   inside: inArea(s.trigger, s.at[0], s.at[1]) }))`);
 for (const s of spots) { assert.ok(s.ok, `spot ${s.id} stands on its own floor`); assert.ok(s.inside, `spot ${s.id} is inside its fight's trigger`); }
 const plan = run(`({ chase: MOSSHORN_PLAN.CHASE.length, shots: MOSSHORN_PLAN.SHOTS.length,
-  hides: MOSSHORN_PLAN.CHASE.flatMap(c => c.hide).every(([x, y, z]) => Math.abs(terrainFor(MOSSHORN).floorY(x, z, y + 1) - y) < 0.05) })`);
+  hides: MOSSHORN_PLAN.CHASE.flatMap(c => c.hide).every(({ at: [x, y, z] }) => Math.abs(terrainFor(MOSSHORN).floorY(x, z, y + 1) - y) < 0.05) })`);
 assert.ok(plan.chase >= 3 && plan.shots >= 6 && plan.hides, `the chase's legs (${plan.chase}), its hiding places on floors, the scene stands (${plan.shots})`);
 
 // Cheap to load: the level's own code (every simulation runs it) and its terrain, against Corvel's.

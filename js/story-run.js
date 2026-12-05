@@ -23,6 +23,7 @@
 // Game.update asks `step` first each fixed step: true while a cutscene, the result or a door's fade holds the world.
 //
 // Save (version CONFIG.storyRun.saveVersion; an older one is dropped as no save, pass 262): { v, level, checkpoint: <zone id> | null, cleared: [placement keys],
+//   chase (pass 389, optional: a level with no chase, or a save from before it, has none): { done: [leg ids], habits: [ways it saw you get away] },
 //   zones: [zone ids won as of the last checkpoint, or all of them once the level is done], opened: [zone ids whose gates
 //   stand open] (pass 270; a save without it opens only `zones`), played: [cutscene ids played this visit], time, damage, done, resultSeen,
 //   best: { <level id>: { rank, time, damage } }, savedAt }. A save that is missing, unreadable or names something this
@@ -58,6 +59,7 @@ const storyRun = (() => {
       d.checkpoint = won.length ? won[won.length - 1].id : null;
     }
     if (d.checkpoint !== null && !(typeof d.checkpoint === 'string' && L.gated.some(z => z.id === d.checkpoint && z.checkpoint))) return null;
+    if (d.chase !== undefined && !(d.chase && strs(d.chase.done) && strs(d.chase.habits))) return null;   // (pass 389) the chase's legs run and habits seen
     if (![d.cleared, d.zones, d.played].every(strs) || !finite(d.time) || !finite(d.damage) || (d.opened !== undefined && !strs(d.opened))) return null;
     if (typeof d.done !== 'boolean' || typeof d.resultSeen !== 'boolean' || !d.best || typeof d.best !== 'object') return null;
     return d;
@@ -84,7 +86,7 @@ const storyRun = (() => {
       // (pass 270) The zones won as of the last checkpoint, not every open gate: a zone won past it comes back on a reload
       // as it does on a death, its gate open and its fighters at their posts, so a reload never skips a fight a death would not.
       cleared: [...Game.cleared], zones: run.done ? openZones() : run.zones, opened: openZones(), played: [...run.played],
-      time: run.time, damage: run.damage, done: run.done, resultSeen: run.resultSeen,
+      time: run.time, damage: run.damage, done: run.done, resultSeen: run.resultSeen, chase: storyChase.saved(),
       best: data ? data.best : {}, savedAt: Date.now(),
     };
     status = 'ok';
@@ -104,7 +106,7 @@ const storyRun = (() => {
   function end() {
     if (!on) return;
     on = false; leaving = null; online = false; doorAsked = null; sailing = null; helmOff = false; draft = false;
-    storyCutscene.stop(); storyResult.hide(); storyChart.hide(); clearFigures(); skipButton(false);
+    storyCutscene.stop(); storyResult.hide(); storyChart.hide(); clearFigures(); skipButton(false); storyChase.end();
   }
   // The skip (level 0): its button shown while the player plays the level, never under a cutscene, the chart or a fade.
   const skipLevel = () => active() && !online && def.story.skip ? levelOf(def.story.skip) : null;
@@ -142,6 +144,7 @@ const storyRun = (() => {
     restoring = true;
     try {
       if (from) restore(from);
+      storyChase.begin(L, from && from.chase, net);   // (pass 389) the level's chase, if it has one
       fillFlasks(Game.player);
       doors.build(L);
       doors.open(run.resultSeen);   // a visit saved after its result: the doors stand open
@@ -279,6 +282,7 @@ const storyRun = (() => {
       const cut = storyCutscene.def, going = storyCutscene.step(dt);
       if (going && cut && cut.cast && !storyCutscene.gliding) stageCast(cut, dt);   // the glide back (pass 283) holds the cast where its last shot left it
       if (going && cut && !storyCutscene.gliding) fallOf(cut, dt);
+      if (going && cut) storyChase.scene(cut, dt);   // (pass 389) the chase's reveal: the boss's glow-caps lighting one by one
       return true;
     }
     if (storyResult.open) { storyResult.poll(); return true; }
@@ -297,6 +301,7 @@ const storyRun = (() => {
     else { if (p.hp < lastHp && !run.done) run.damage += lastHp - p.hp; lastHp = p.hp; }
     if (!run.done && (online || !game.worldWaiting)) run.time += dt;   // online the world never waits for this player
     if (!online) waitCasts();
+    if (!online) storyChase.step(game, dt);   // (pass 389) the level's chase between its fights (js/story-chase.js)
     if (p.alive() && !online) for (const c of def.story.cutscenes || [])
       if (c.trigger && !run.played.has(c.id) && inArea(c.trigger, p.x, p.z)) { play(c); return true; }
     if (run.done && !run.resultSeen) {

@@ -141,22 +141,25 @@ const MOSSHORN_PLAN = (() => {
   // The checkpoint at the crash site faces the way on, clockwise along the wall: a facing is atan2(dx, dz), and the way's
   // direction at bearing th is (cos th, -sin th).
   SPOTS[4].checkpoint.yaw = r3(Math.atan2(Math.cos(170 * D), -Math.sin(170 * D)));
-  // ---- the chase (the island's big idea; the chase's own pass gives the Hunger these legs) ----
-  // Each leg: after which fight it comes, where the Hunger shows, where it runs at you, where you can hide from it, and
-  // what the player sees. Hide spots are against the wall, under roots and caps (stand-in boulders in the block-out).
+  // ---- the chase (the island's big idea; js/story-chase.js runs it, pass 389) ----
+  // Each leg: the fight it follows (`after`, a zone id), its way (`path`: where the Hunger shows, then where it walks
+  // before it hunts you), how many times it charges, where you can hide from it (`hide`: a nook against the wall,
+  // under roots and caps, ringed by glow-caps; boulders stand in for the roots), where it goes when it is done (`leave`),
+  // and what the player sees. A nook is `r` m round its `at`; its boulder stands against the wall just behind it.
   const at3 = (th, r, y) => { const [x, z] = P(th, r); return [x, y, z]; };
+  const nook = (th, y, r = 70.5, rock = 3.4) => ({ at: at3(th, r, y), r: 3.2, rock: P(th, r + rock) });   // its boulder `rock` m further out (in, if below 0)
   const CHASE = [
-    { id: 'glimpse', after: null, shows: at3(184, 60, 12), runs: [at3(176, 60, 12), at3(196, 60, 12)], hide: [],
-      what: 'From the rim: the Hunger crosses the crash site far below, dragging a red coat. Nothing to do but see it.' },
-    { id: 'caps-charge', after: 'caps-a', shows: at3(98, 66, 34), runs: [at3(98, 66, 34), at3(70, 64, 34), at3(55, 64, 38)],
-      hide: [at3(52, 72, 38), at3(78, 72, 34)],
-      what: 'It drops onto the far cap shelf and charges back along it at you: run up the stair or get under the roots.' },
-    { id: 'slide-run', after: 'wreck', shows: at3(136, 64, 30), runs: [at3(140, 64, 27), at3(170, 64, 12), at3(196, 64, 11)],
-      hide: [at3(182, 72, 12)],
-      what: 'The wreck falls; it comes down the slide after you. Run the Root Stair to the hollow; it takes a crewman there.' },
-    { id: 'fen-stalk', after: 'fen', shows: at3(-30, 42, 0), runs: [at3(-30, 38, 0), at3(10, 38, 0), at3(70, 36, 0), [26, 1.2, 0]],
-      hide: [at3(-20, 38, 0), at3(30, 38, 0)],
-      what: 'The lights go out one by one; it wades round the temple ahead of you and into it. You follow: the boss fight ends the chase.' },
+    { id: 'glimpse', after: 'start', trigger: sector(-62, -26, 50, 66), path: [at3(172, 60, 12), at3(182, 60, 12), at3(190, 60, 12)], charges: 0, hide: [],
+      what: 'From the rim: the Hunger crosses the crash site far below. Nothing to do but see it.' },
+    { id: 'caps-charge', after: 'mh-caps-a', path: [at3(96, 64, 34), at3(78, 64, 34), at3(66, 64, 36)], charges: 2,
+      hide: [nook(32, 38), nook(56, 38), nook(80, 34)],
+      what: 'It drops onto the far cap shelf and charges back up at you: run back up the stair, or get into a nook under the roots.' },
+    { id: 'slide-run', after: 'mh-wreck', path: [at3(114, 64, 30), at3(126, 62, 30)], charges: 2,
+      hide: [nook(130, 30), nook(178, 12), nook(186, 12)],
+      what: 'The wreck won, it comes down the dead tree behind you: run the slide to the crash site, or hide on the way.' },
+    { id: 'fen-stalk', after: 'mh-fen', path: [at3(-40, 40, 0), at3(-20, 38, 0)], charges: 1, leave: [-14, 1.2, 0],
+      hide: [nook(-62, 0, 40), nook(-28, 0, 41, -3.4)],   // the fen's edge, under the north shelves
+      what: 'In the fen it comes once more, then wades round into the temple. You follow it in: the boss fight ends the chase.' },
   ];
   // ---- the scene stands: where a shot's camera stands and what it looks at (the scene passes glide between them) ----
   const SHOTS = [
@@ -167,7 +170,7 @@ const MOSSHORN_PLAN = (() => {
     { id: 'drag', from: at3(212, 66, 9), look: at3(224, 58, 6), what: 'the Hunger drags a crewman off the path in the hollow' },
     { id: 'lights-out', from: at3(-70, 44, 3), look: at3(-8, 34, 1), what: 'the fen: the caps going dark one by one toward the temple' },
     { id: 'temple-door', from: [44, 4, 8], look: [26, 3, 0], what: 'the temple door, the antlers seen inside' },
-    { id: 'antlers', from: [6, 3, 3], look: [-16, 6, 0], what: 'up its antlers: one cap lit per habit the level fed it' },
+    { id: 'antlers', from: [-5.2, 4.6, 3.6], look: [-14, 5.1, 0], what: 'up its antlers: one cap lit per habit the level fed it' },
   ];
   // ---- the way down, as a player walks it (the level's `walk`, read by tools/level-way.cjs and tools/mosshorn-walk.cjs) ----
   // round the wall 64 m out every 6 degrees (shelves and stairs), out onto the wreck's deck and back, then the fen and
@@ -211,7 +214,8 @@ const MOSSHORN = (() => {
     { id: 'temple-steps', rect: [26, 32, -6, 6], axis: 'x', from: 1.2, to: 0, stairs: true, height: 6, edges: { n: R_, s: R_ }, railHeight, ...temple },
   ];
   // The hiding places on the chase's legs: boulders against the wall stand in for the roots and caps that will hide you.
-  const props = CHASE.flatMap(c => c.hide.map(([x, y, z], i) => ({ kind: 'boulders', x, z, y, yaw: r3(0.4 + i) })));
+  // (pass 389) each nook's boulder just behind it (`rock`)
+  const props = CHASE.flatMap(c => c.hide.map(({ at: [, y], rock: [x, z] }, i) => ({ kind: 'boulders', x: r3(x), z: r3(z), y, yaw: r3(0.4 + i) })));
 
   // ---- the hole: its rim, the rock under each shelf, the fen's black water at the bottom ----
   // `harbour` draws it (js/sea-dress.js): its sea is the water at the hole's foot, its land the rock prisms (at most 12).
@@ -266,7 +270,7 @@ const MOSSHORN = (() => {
     grade: { shadowTint: [0.8, 0.95, 1.2], highlightTint: [0.95, 1.02, 1.05], saturation: 1.1 },
     sky: { zenith: 0x0a1428, sun: 0xb8d0ff, sunDir: [-0.3, 0.8, 0.2] },
     surface: { moss: 0.5, grime: 0.4 }, banners: [0xa02a2a, 0x2a4a8a] };
-  const op = shot('opening');
+  const op = shot('opening'), an = shot('antlers');
   return {
     id: 'mosshorn', layout: 'rooms', alert: true, cull: true, wakeZones: true,
     turns: { at: 1, fighters: 3 },
@@ -283,6 +287,14 @@ const MOSSHORN = (() => {
     story: {
       boss: 'antlered',
       twoCheckpoints: true,
+      // (pass 389) The island's one big idea: the Hunger hunts you down the hole between the fights (js/story-chase.js).
+      // How you got away is what it knows in the nave: run, its Thicket Charge cuts you off; hide, its Canopy Drop finds
+      // you; roll, its Moss Rake follows the roll; jump, its Hat Rack comes again under you. One glow-cap lit on its antlers each.
+      chase: { enemy: 'antlered', charge: 'charge', boss: 'mh-hunger', stalk: { speed: 5.4, burst: 13, at: 9 },
+        learns: { run: 'charge', hide: 'leap', roll: 'rake', jump: 'hook' },
+        reveal: { scene: 'mh-antlers', at: 2.6, gap: 0.9 },   // its caps light one by one up its antlers as you come in
+        told: { line: 'It remembers how you got away: {habits}.', none: 'It never saw you get away.', run: 'you ran', hide: 'you hid', roll: 'you rolled', jump: 'you jumped' },
+        legs: CHASE.map(({ what, ...leg }) => ({ ...leg, hide: leg.hide.map(({ at, r }) => ({ at, r })) })) },
       par: { time: 1080, damage: 360 },
       // Out of the nave's far end, back to sea (a stand-in: the chart of tier 3 comes with its islands).
       doors: [{ id: 'mh-out', to: 'corvel', x: -24, z: 0, yaw: -E, trigger: [-26, -22, -2, 2] }],
@@ -290,6 +302,12 @@ const MOSSHORN = (() => {
         // The rim: down the hole to the temple, the goal you will circle down to; back to you facing the first fight.
         { id: 'mh-opening', at: 'start', then: { goal: [SPOTS[0].at[0], 49.2, SPOTS[0].at[1]] }, shots: [
           { time: 2.8, from: op.from, to: [op.from[0] + 2, op.from[1] - 1, op.from[2] - 2], look: op.look, lookTo: [0, 0, 0], line: 'Something down there is learning how you move.' },
+        ] },
+        // (pass 389) In at the temple door: the Hunger the chase led here, then up its antlers, one glow-cap lit for each
+        // way it saw you get away, and the words for them (sheet: "the fight opens on a short shot up its antlers").
+        { id: 'mh-antlers', trigger: [16, 26, -9, 9], then: { goal: [HUNGER[0], 3, HUNGER[2]] }, shots: [
+          { time: 1.8, from: [18, 3.2, 5], to: [12, 3.4, 4], look: [HUNGER[0], 3.6, 0], lookTo: [HUNGER[0], 4.2, 0] },
+          { time: 4.4, glideIn: 0.8, from: an.from, to: [an.from[0] - 1.2, an.from[1] + 0.4, an.from[2] - 0.4], look: an.look, lookTo: [an.look[0], an.look[1] + 0.3, an.look[2]], line: '{chase}' },
         ] },
         // The Hunger falls; the camera glides to the nave's far end, the way out.
         { id: 'mh-end', at: 'end', delay: 0.3, then: { goal: [-24, 2.4, 0] }, shots: [

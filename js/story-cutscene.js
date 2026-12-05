@@ -204,7 +204,7 @@ const storyCutscene = (() => {
         if (L.head) clearGlide(c, L.head.x + (shotV.x - L.head.x) * g, L.head.y + (shotV.y - L.head.y) * g, L.head.z + (shotV.z - L.head.z) * g,   // a glideIn runs between the level's own shots
           (L.pos.x - L.head.x) * (1 - g), (L.pos.y - L.head.y) * (1 - g), (L.pos.z - L.head.z) * (1 - g), dt, cur.t === 0);
       }
-      const line = s.line || '', title = s.title || '';
+      const line = typeof storyChase !== 'undefined' ? storyChase.fill(s.line || '') : s.line || '', title = s.title || '';   // (pass 389) `{chase}`: what the level's chase saw
       if (overlay.line.textContent !== line) overlay.line.textContent = line;
       if (title && overlay.title.textContent !== title) overlay.title.textContent = title;   // kept through its fade out
       overlay.title.classList.toggle('on', !!title);

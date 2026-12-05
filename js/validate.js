@@ -2024,4 +2024,43 @@ function validateStoryLevel(L, where, need, num) {
         `${tag} cutscene "${c.id}": a shot's move needs the cutscene's cast and from, to ([x, y, z]), yaw, an arc >= 0 and a pose of leap, crouch or stand.`);
     }
   }
+  // (pass 389) `chase` (js/story-chase.js): the boss hunts the player between the fights; a shot's `{chase}` is its words.
+  need(!(St.cutscenes || []).some(c => (c.shots || []).some(s => s && typeof s.line === 'string' && s.line.includes('{chase}'))) || 'chase' in St,
+    `${tag}: a cutscene line's {chase} needs the level's chase.`);
+  if ('chase' in St) {
+    const C = St.chase || {}, E = ENEMY_BY_ID[C.enemy], HABITS = ['run', 'hide', 'roll', 'jump'], K = CONFIG.chase;
+    const areaOk = a => rectOk(a) || (isPoly(a) && a.every(p => p.every(num)));
+    const onFloor3 = v => pt(v) && Math.abs(T.floorY(v[0], v[2], v[1] + 1) - v[1]) < 0.6;
+    need(K && ['show', 'windup', 'overshoot', 'rushTime', 'reach', 'high', 'knock', 'turn', 'lose', 'hunt', 'sniff', 'fade', 'clear'].every(k => num(K[k]) && K[k] > 0) && num(K.damage) && K.damage > 0 && K.damage <= 1,
+      'CONFIG.chase: show, windup, overshoot, rushTime, reach, high, knock, turn, lose, hunt, sniff, fade and clear above 0; damage (a share of the bar) in (0, 1].');
+    need(!!E && (E.attacks || []).some(a => a.id === C.charge), `${tag} chase: enemy names an enemy and charge one of its attacks (the charge is drawn with it).`);
+    const B = L.gated.find(g => g.id === C.boss), BD = B && B.enemies[0] && ENEMY_BY_ID[B.enemies[0].enemy];
+    need(!!BD, `${tag} chase: boss names one of the level's zones (its fighters wait unseen until the chase is over).`);
+    const S = C.stalk;
+    need(S && num(S.speed) && S.speed > 0 && num(S.burst) && S.burst > S.speed && num(S.at) && S.at > 0,
+      `${tag} chase: stalk is { speed, burst, at }: m/s walking and hunting, m/s charging (above speed), m it charges from.`);
+    need(C.learns && typeof C.learns === 'object' && Object.entries(C.learns).every(([h, id]) => HABITS.includes(h) && !!BD && BD.attacks.some(a => a.id === id && a.learns)),
+      `${tag} chase: learns maps run, hide, roll or jump to an attack of the boss zone's first fighter that learns (its own \`learns\`).`);
+    const R = C.reveal;
+    need(!('reveal' in C) || (R && (St.cutscenes || []).some(c => c.id === R.scene && 'trigger' in c) && num(R.at) && R.at >= 0 && num(R.gap) && R.gap > 0),
+      `${tag} chase: reveal is { scene: a cutscene of the level played in a trigger, at (s into it), gap (s between caps) }.`);
+    const told = C.told;
+    need(told && typeof told.line === 'string' && told.line.includes('{habits}') && typeof told.none === 'string' && told.none.length > 0
+      && HABITS.every(h => !(h in (C.learns || {})) || (typeof told[h] === 'string' && told[h].length > 0)),
+      `${tag} chase: told is { line with {habits}, none, and the words for each habit it learns }.`);
+    need(Array.isArray(C.legs) && C.legs.length > 0, `${tag} chase: legs is a list of at least one.`);
+    const legIds = new Set();
+    for (const g of C.legs || []) {
+      const at = `${tag} chase leg "${g && g.id}"`;
+      need(g && typeof g.id === 'string' && !legIds.has(g.id), `${at}: needs an id of its own.`); if (g) legIds.add(g.id);
+      if (!g) continue;
+      need(g.after === 'start' || L.gated.some(z => z.id === g.after), `${at}: after is 'start' or one of the level's zones (the fight it follows).`);
+      need(!('trigger' in g) || areaOk(g.trigger), `${at}: trigger is a rect or a polygon.`);
+      need(Array.isArray(g.path) && g.path.length > 0 && g.path.every(onFloor3), `${at}: path is a list of [x, y, z] points, each on a floor.`);
+      need(Number.isInteger(g.charges) && g.charges >= 0 && g.charges <= 4, `${at}: charges is a whole number from 0 (a glimpse) to 4.`);
+      need(Array.isArray(g.hide) && g.hide.every(h => h && onFloor3(h.at) && num(h.r) && h.r > 0 && h.r <= 6), `${at}: hide is a list of { at: [x, y, z] on a floor, r (m, up to 6) }.`);
+      need(!('leave' in g) || pt(g.leave), `${at}: leave is an [x, y, z] point.`);
+      need(!('reachScale' in g) || (num(g.reachScale) && g.reachScale > 0 && g.reachScale <= 3), `${at}: reachScale in (0, 3].`);
+    }
+  }
 }
