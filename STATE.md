@@ -3,6 +3,7 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
+- 449 (Broken): blockout costs timed in turns (`tests/level-cost.cjs`), S walk on clear ground; met.
 - 428+438 (Freeflow combo): met; judges 3/3 (ANIM on recheck); E with no target stuns.
 - 443 (Music): Wreck Throne met; 6 to go.
 - 444 (S5 Bellbrawl): building.
@@ -81,7 +82,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Broken
 
-- Release (318): fixed; a green main CI run publishes a version players lack (container.yaml catch-up). Flaky once: reconnect-browser "menu recovery".
+- Flaky once: reconnect-browser "menu recovery".
 - Hook Rock sweep: `overlap` 5 (Bolter parried reel), bar 0 (393).
 - Not in CI: `lobby-polish-browser` (flaky), `experience-browser` (320x568).
 
