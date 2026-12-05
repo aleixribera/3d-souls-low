@@ -189,6 +189,38 @@
       "key": "C# minor",
       "seconds": 100,
       "seed": 9001
+    },
+    "aurel": {
+      "file": "island-aurel.mp3",
+      "caption": "shimmering instrumental golden desert port at hard white noon, oud melody, santur hammered dulcimer, darbuka and riq frame drum, finger cymbals, glittering chimes, trickling fountains, opulent and vain, restless never still, middle eastern adventure game soundtrack",
+      "bpm": 104,
+      "key": "A minor",
+      "seconds": 90,
+      "seed": 9101
+    },
+    "boss-hollis": {
+      "file": "boss-hollis.mp3",
+      "caption": "dazzling instrumental boss battle against a vain gilded pirate lord, fast oud and qanun runs, pounding darbuka and davul drums, lush sweeping strings, shimmering metallic chimes like gold leaf, proud and dangerous, middle eastern orchestral action game soundtrack",
+      "bpm": 146,
+      "key": "A minor",
+      "seconds": 100,
+      "seed": 9201
+    },
+    "guststrait": {
+      "file": "island-gust-strait.mp3",
+      "caption": "breezy bright instrumental windmill town on a windy strait at a cold clear noon, playful clarinet and bassoon, barrel organ, pizzicato strings, light snare brushes, whistling wind gusts, creaking windmill sails, flags snapping, busy and gusty, dutch folk adventure game soundtrack",
+      "bpm": 112,
+      "key": "G major",
+      "seconds": 90,
+      "seed": 9301
+    },
+    "boss-ostrey": {
+      "file": "boss-ostrey.mp3",
+      "caption": "grumpy heavy instrumental boss battle against a stubborn old toll keeper on a lock gate, stomping tuba and bassoon, low brass, heavy wooden lock gate clanks, roaring wind, a lantern flaring into fire, building from cranky to furious, comic dark orchestral game soundtrack",
+      "bpm": 136,
+      "key": "E minor",
+      "seconds": 100,
+      "seed": 9401
     }
   }
 }
