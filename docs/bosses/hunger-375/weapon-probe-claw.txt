@@ -1,0 +1,15 @@
+rake                 floor     0  hidden  0.4  held hand's worst gap 0  windup@0.02 hidden, windup@0.40 hidden, windup@0.50 hidden, windup@0.60 hidden, windup@0.70 hidden, active@0.05 hidden
+rakeLearned          floor     0  hidden 0.42  held hand's worst gap 0  windup@0.18 hidden, windup@0.42 hidden, windup@0.52 hidden, windup@0.62 hidden, windup@0.72 hidden, active@0.07 hidden
+hook                 floor -0.25  hidden 0.44  held hand's worst gap 0  windup@0.65 sinks 0.05, windup@0.75 sinks 0.15, windup@0.85 sinks 0.21, windup@0.95 sinks 0.25, active@0.05 hidden, active@0.15 hidden
+hookLearned          floor -0.24  hidden 0.23  held hand's worst gap 0  windup@0.67 sinks 0.07, windup@0.77 sinks 0.16, windup@0.87 sinks 0.22, windup@0.97 sinks 0.24, active@0.07 hidden, active@0.17 hidden
+slam                 floor -0.73  hidden 0.14  held hand's worst gap 0  windup@0.55 hidden, windup@0.65 hidden, windup@0.75 hidden, windup@0.75 hidden, windup@0.75 hidden, active@0.07 hidden
+slamLearned          floor -0.79  hidden 0.11  held hand's worst gap 0  windup@0.55 hidden, windup@0.65 hidden, windup@0.75 hidden, windup@0.75 hidden, windup@0.75 hidden, active@0.15 sinks 0.57
+charge               floor     0  hidden 0.68  held hand's worst gap 0  windup@0.53 hidden, windup@0.63 hidden, windup@0.73 hidden, windup@0.83 hidden, windup@0.93 hidden, windup@1.03 hidden
+chargeLearned        floor -0.57  hidden 0.67  held hand's worst gap 0  windup@0.53 hidden, windup@0.63 hidden, windup@0.73 hidden, windup@0.83 hidden, windup@0.93 hidden, windup@1.03 hidden
+hindKick             floor -1.34  hidden 0.02  held hand's worst gap 0  windup@0.20 hidden, windup@0.33 sinks 0.17, windup@0.43 sinks 0.31, windup@0.53 sinks 0.33, windup@0.63 sinks 0.34, windup@0.73 sinks 0.31
+hindKickLearned      floor -1.35  hidden 0.26  held hand's worst gap 0  windup@0.20 hidden, windup@0.33 sinks 0.18, windup@0.43 sinks 0.32, windup@0.53 sinks 0.33, windup@0.63 sinks 0.34, windup@0.73 sinks 0.32
+roar                 floor     0  hidden 0.31  held hand's worst gap 0  windup@0.18 hidden, windup@0.58 hidden, windup@0.68 hidden, windup@0.78 hidden, windup@0.88 hidden, windup@0.98 hidden
+leap                 floor -1.32  hidden 0.11  held hand's worst gap 0  windup@0.98 hidden, windup@1.08 hidden, windup@1.18 hidden, windup@1.28 hidden, windup@1.38 hidden, active@0.00 hidden
+leapLearned          floor -1.36  hidden 0.15  held hand's worst gap 0  windup@1.00 hidden, windup@1.10 hidden, windup@1.20 hidden, windup@1.30 hidden, active@0.00 hidden, active@0.00 hidden
+frenzy               floor -1.08  hidden 0.21  held hand's worst gap 0  windup@0.15 hidden, windup@0.37 hidden, windup@0.47 hidden, windup@0.57 hidden, active@0.02 hidden, active@0.12 hidden
+browser-lock: released by pass 375

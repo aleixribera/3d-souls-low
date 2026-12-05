@@ -44,7 +44,7 @@ which R5a and R5 replace).
 - Kindling Tree (pass 295, charred and burning, judge picked it 8/10 but 6/10 against Elden Ring): its face (eye coals, maw) sits above the game camera and does not read; bigger, brighter eye glow and a lower face, and more wind-up frames on the final sheet (it shows 2 of 4).
 - Cut (pass 320): the Bell Warden to 6/10 vs Elden Ring. Pass 320 reached 5/10. Giveaway: short squat legs (pass 332 shaped them, Warden 5/5/5); next, tattered robe mass below the waist.
 - Cut (pass 358): Big Bertil's look, 5/5/5 vs Elden Ring (was 4): judges still see "a chunky toy": barrel torso, short legs under the coat, mitten hands, soft round pauldrons; the key a glowing rod mid-swing (its `edgeTell` glow hides the new bow). Next: a lean hunched torso (not the belly), heavier knuckled fists, angular pauldrons, a coat skirt flared below the knee; a darker key tell.
-- Open: King's Blade (269) red parry tell read as fire, rime whitens him; Hunger (257) forelegs apelike head-on, steep back.
+- Open: King's Blade (269) red parry tell read as fire, rime whitens him.
 - Brann (judges 344): at fight distance the hook side still reads as a pale blob (pauldron and hook, the brightest
   thing on him) and the bill hand as a red block; try a darker pauldron and a bigger glove.
 ## Combat and online
@@ -87,7 +87,8 @@ which R5a and R5 replace).
 
 - Later, not now: a crew mode, after the main story (Aleix: "let's not think about that now").
 - Cut (pass 332): skeleton bosses tall, 6/10 (Warden 5, Ostrey 4-5); gap: Warden's thin chest, Ostrey's square shoulders.
-- `stature` (js/bodykit.js, pass 328) not yet on: Aldric, Castellans, Hollis, Kindling Tree, Oswin, Ringer, Gemini (King's Blade man-sized on purpose; Antlered Hunger four-legged).
+- `stature` (js/bodykit.js, 328) off: Aldric, Castellans, Hollis, Kindling Tree, Oswin, Ringer, Gemini (not King's Blade, Hunger: by design).
 - Camera, left by 348: Gemini's start (stern house), market low wall, gangway head 2 hidden steps, halftone inner lines (`docs/camera.md`).
 - Found (pass 347): a Brute's door swing still passes through a Harpooner beside him (glitch-sweep `foeInside`, dock, noisy 6-64 a run).
 - Cut (pass 353): Brann scary 4/4/4 (after preferred 3/3). Left: Cleave, Cuts wind-ups one pose; Cleave lands sideways; cuts unseen; ~2x player; Leap lands on camera.
+- Hunger (257; 375, 1 of 3): apelike, lanky head-on; tights; goofy grin; hats bags.

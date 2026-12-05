@@ -1,0 +1,3 @@
+# alone, 20 fights each at the pace for 0 won (x0.90), no abilities, the default bot
+antlered       wins 16/20  falls 0.20  time 50s  win time 54s  taken 65  swift 4  s/break 336
+TOTAL          wins 16/20  falls 0.20  win time 54s  damage: plain 79% counter 18% finisher 3% power 0% other 0%  deflects 0.1 opens 4.1 counters 2.4 hits 19.7 dodges 4.0 dashes 8.5 drinks 0.2 a minute

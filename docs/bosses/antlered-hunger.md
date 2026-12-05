@@ -24,6 +24,14 @@ over a red maw; a crown of two gnarled antlers with seven tines each (brow tines
 them, the two hats speared on tines. Same rig, posture, slots for the old poses, so every attack, timing and hitbox is
 unchanged (`tests/hunger-reskin.cjs`); 14000 triangles. Old and new: `docs/bosses/antlered-hunger-final.jpg`.
 
+Pass 375 (S4b, to Mosshorn's sheet, `docs/islands/mosshorn/`): built for the game camera. Bold near-black quills (26 long
+spikes over the withers, 13 down the neck crest, 9 on the rump) in place of the fuzz of locks; the bare skull 1.32x with
+bigger yellow eyes; a heavier shoulder and forearm on each foreleg, longer talons, a deeper brisket carried high, a heavier
+ham; a lime moss mantle over the withers and moss wrapped round the antler beams; bigger hats. Rust hide, near-black quills,
+yellow eyes, lime moss (the sheet's palette). Same rig, slots and poses: timings and hitboxes unchanged (`hunger-reskin`);
+13972 triangles (`hunger-mesh`). Three judges at the game camera, 2 of 3: READ 2/3, SHEET 2/3, FINISHED 3/3, met. Evidence:
+`docs/bosses/hunger-375/` (Rush and Practice frames, model lab, strips, weapon probe, rush curve, bot fights).
+
 ## Moveset audit (pass 132): restyle, plus three parries and a name
 
 Against the system's bars (`system.md` section 0), with Aleix's word that some bosses need a rework, not a restyle:

@@ -20,7 +20,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Combat: 319, 325, 326, 327, 331 unreleased; 331 foe marks: bash 3/3, rope 3/3, rally break cut.
 - Pass 329 (Story): groups tuned; next `docs/level1-rebuild-progress.md`. Broken: `corvel-foe-figures` (334 Brute tris).
 - S4 left: notes 11-13, 15; judges; popup. UI style met (323).
-- S4b: Antlered Hunger (288), Bertil (289, 358), King's Blade (291, BACKLOG). 9 to go.
+- S4b: Antlered Hunger (288; 375 met to Mosshorn's sheet), Bertil (289, 358), King's Blade (291, BACKLOG). 9 to go.
 - Judge won: Agathe, Ringer, Tree, Gemini, Ostrey, Hollis, Oswin, Castellans, Bertil.
 - Speed (301): P1 2/2. Open: Gull Rock first frame, card (`docs/speed.md`). Tests: `docs/test-time.md` (368).
 - Rush waits on S4, then restarts at R5a; bug fixes only until then.

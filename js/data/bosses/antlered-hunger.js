@@ -53,10 +53,10 @@
     // its stance on four legs: the barrel pitched forward, the forelegs reaching down before it, the skull carried forward
     posture: { chest: [0.72, 0, 0], neck: [0.1, 0, 0], head: [-0.62, 0, 0], armL: [-0.6, 0, -0.26], armR: [-0.6, 0, 0.26], elbowL: [-0.42, 0, 0], elbowR: [-0.42, 0, 0] },
     gait: 'four',   // (pass 257) its walk swings the forelegs about this stance, a trot's diagonal pairs (Rig.walk)
-    // (pass 288) a cold ash-brown hide, a near-black matted mane, bone and antler ivory, a red maw, eyes burning amber
-    materials: { hide: { tex: 'crackedLeather', tint: 0x7a5a48, decay: 0.15 }, mane: { tex: 'ashSoot', tint: 0x3a2c24, decay: 0 }, rib: flat(0xe8d8b8), moss: flat(0x5cc43a),
+    // (pass 375, Mosshorn's sheet) a rust hide, near-black quills, bone and antler cream, a red maw, yellow eyes, lime moss
+    materials: { hide: { tex: 'crackedLeather', tint: 0x8c5a40, decay: 0.15 }, mane: { tex: 'ashSoot', tint: 0x2a1c18, decay: 0 }, rib: flat(0xe8d8b8), moss: flat(0x6ad03a),
       bone: { tex: 'abbeyLinen', tint: 0xf4eedc, decay: 0, rim: 0.5 }, antler: { tex: 'abbeyLinen', tint: 0xe8dcc0, decay: 0.05, rim: 0.5 }, maw: flat(0xa8261c),
-      hoof: { tex: 'ashSoot', tint: 0x2a1a12, decay: 0 }, eye: { glow: 0xffb21e }, dark: { tex: 'ashSoot', tint: 0x1a100c, decay: 0 },
+      hoof: { tex: 'ashSoot', tint: 0x2a1a12, decay: 0 }, eye: { glow: 0xffd400 }, dark: { tex: 'ashSoot', tint: 0x1a100c, decay: 0 },
       hatRed: flat(0xd8402a), hatBlue: flat(0x2a62d8),
       mark1: mark, mark2: mark, mark3: mark, mark4: mark, mark5: mark, mark6: mark },
     marks: ['mark1', 'mark2', 'mark3', 'mark4', 'mark5', 'mark6'],

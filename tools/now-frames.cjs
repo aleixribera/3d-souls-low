@@ -174,7 +174,13 @@ const shot = (page, name, clip) => page.screenshot({ path: path.join(out, name +
       console.log('cel2 clip');
     }
     if (want('rush')) {
-      const page = await open(1280, 720); await joinLobby(page);
+      const page = await open(1280, 720);
+      // RUSH_BOSS=<id> (pass 375): the run's first boss pinned (the start message's `opening`, as tests/lobby-continuity.cjs
+      // pins it), so a new boss's Rush frame shows that boss; the frame is then rush-fight-<id>.
+      if (process.env.RUSH_BOSS) await page.evaluate(id => { const send = WebSocket.prototype.send; WebSocket.prototype.send = function (d) {
+        try { const m = JSON.parse(d); if (m.type === 'control' && m.action === 'start' && m.kind === 'calling') d = JSON.stringify({ ...m, opening: [id] }); } catch {}
+        return send.call(this, d); }; }, process.env.RUSH_BOSS);
+      await joinLobby(page);
       await page.evaluate(() => { const s = document.getElementById('lobbyAdventure'); s.value = 'calling/boss-rush'; s.dispatchEvent(new Event('change', { bubbles: true })); });
       await page.locator('#lobbyStart').click();
       await page.waitForFunction(() => multiplayer.info.ready && multiplayer.info.receivedFrames > 2, null, { timeout: 90000 });
@@ -188,7 +194,7 @@ const shot = (page, name, clip) => page.screenshot({ path: path.join(out, name +
       // The world waits for the player (v7.160): a step forward wakes it.
       await page.keyboard.down('w'); await page.waitForTimeout(600); await page.keyboard.up('w');
       await page.waitForTimeout(3500);
-      await shot(page, 'rush-fight'); await page.close();
+      await shot(page, process.env.RUSH_BOSS ? `rush-fight-${process.env.RUSH_BOSS}` : 'rush-fight'); await page.close();
       console.log('rush');
     }
     if (want('weekly')) {

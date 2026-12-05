@@ -1,0 +1,4 @@
+The Antlered Hunger, Mosshorn's boss, at the game's camera (a Boss Rush fight and a Practice duel). Aleix's bar: a big, scary boss like the Elden Ring bosses, in a bright cel-shaded look (ink outlines, flat bold colour); bold readable shapes, layered costume and value contrast. The island sheet's look: a rust hide, near-black quills, a bare cream skull with yellow eyes and a small red maw, the chest carried high on long legs, cream antlers streaked with lime moss, pirate hats speared on the tines.
+READ: At the game camera, does it read at a glance as one big, menacing antlered beast (skull face, antlers, quills), with bold shapes and clear value contrast, not a toy, a blob or a stick figure?
+SHEET: Does it show the sheet's look listed above, each feature visible at the game camera?
+FINISHED: Would a player take it for a finished boss model in a shipped cel-shaded action game, not a placeholder?
