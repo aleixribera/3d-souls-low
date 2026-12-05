@@ -63,7 +63,9 @@ while :; do
   if [[ "$status" == completed ]]; then
     via=""; [[ "$run_sha" != "$sha" ]] && via=" (run on $run_sha, which contains it)"
     if [[ "$conclusion" == success ]]; then echo "CI passed on $sha$via: $url"; exit 0; fi
-    echo "CI did not pass on $sha$via ($conclusion): $url" >&2; exit 1
+    echo "CI did not pass on $sha$via ($conclusion): $url" >&2
+    echo "Not lost: the next green CI run on main publishes this version (container.yaml, catch-up). A flake? gh run rerun ${url##*/} --failed" >&2
+    exit 1
   fi
   if [[ -n "$parent_run" ]]; then
     read -r pstatus pconclusion purl <<<"$(run_of "$parent_run")"

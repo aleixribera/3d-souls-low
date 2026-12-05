@@ -6,6 +6,11 @@ The game runs on the home server as the published image `ghcr.io/aleixribera/3d-
 - **Publishing:** pushing a `v*` tag runs `.github/workflows/container.yaml`. While its gate (`tools/ci-gate.sh`)
   waits for green CI, a second job builds the image, smoke-tests it and stages it as `:sha-<commit>`; once green,
   `publish` points `latest` and the version tag at it.
+- **Catch-up:** a tag whose own CI run went red (someone else's break, a flake) is not lost. Every green CI run on main
+  also starts `container.yaml` (`workflow_run`); when that commit's `VERSION` is newer than `latest` and the version's
+  tag run failed, it builds and publishes that commit. So the fix of a red main carries the waiting release out; to
+  hurry a flake, `gh run rerun <ci run> --failed`. Why: v7.286.0-v7.300.0 lost 11 of 14 releases to red runs on their
+  commits, and players waited for the next release each time (pass 318).
 - **Updating:** the homelab's own tool, `hl` (`hl-games.timer`), pulls `latest` every minute while the lobby is
   empty and holds it while anyone is in. Its settings live in the homelab project (`homelab.toml`,
   `[stacks.combat-arena]`, `update = "when-empty"`, which reads `/api/lobby`). The game ships no updater of its own.

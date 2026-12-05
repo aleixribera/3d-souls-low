@@ -4,6 +4,13 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+  # Catch-up: a green CI run on main publishes the version that commit holds when players don't have it yet. A tag whose
+  # own run went red (someone else's break, a flake) then goes live at main's next green run, not at the next release:
+  # v7.286.0-v7.300.0 lost 11 of 14 that way, players hours behind (pass 318).
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
@@ -15,9 +22,86 @@ permissions:
 # hold the queue while GitHub cancelled each newer tag (v7.192.0 to v7.198.0, players 9 versions back, pass 150).
 # Gates finishing out of order can still drop one newer pending tag; the next release catches up, and
 # tools/live-check.cjs calls more than two releases behind Broken.
+# One catch-up at a time, from green main pushes only (a red or cancelled run would replace a green one waiting); a newer
+# green run's replaces the one waiting. A tag's run is never in this group.
+concurrency:
+  group: >-
+    ${{ github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
+    && github.event.workflow_run.event == 'push' && 'container-catch-up' || format('container-{0}', github.run_id) }}
+  cancel-in-progress: false
+
 jobs:
+  plan:
+    name: What to publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      packages: read
+      actions: read
+    outputs:
+      sha: ${{ steps.plan.outputs.sha }}
+      go: ${{ steps.plan.outputs.go }}
+      catchup: ${{ steps.plan.outputs.catchup }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /js/config.js
+      - name: Log in to GitHub Container Registry
+        if: github.event_name == 'workflow_run'
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: A tag publishes its commit; a green main run publishes only a version players lack
+        id: plan
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          RUN_EVENT: ${{ github.event.workflow_run.event }}
+          RUN_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$EVENT" != workflow_run ]]; then
+            { echo "sha=$GITHUB_SHA"; echo "go=true"; echo "catchup=false"; } >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          { echo "sha=$RUN_SHA"; echo "catchup=true"; } >> "$GITHUB_OUTPUT"
+          # Only main's own pushes (a fork's PR branch may be called main too), and only a green run.
+          if [[ "$RUN_EVENT" != push || "$RUN_REPO" != "$GITHUB_REPOSITORY" || "$RUN_CONCLUSION" != success ]]; then
+            echo "CI $RUN_CONCLUSION on a $RUN_EVENT from $RUN_REPO: nothing to publish ($RUN_URL)."
+            echo "go=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          version="$(node -e "console.log(require('fs').readFileSync('js/config.js','utf8').match(/const VERSION = '([^']+)'/)[1])")"
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          live="$(docker buildx imagetools inspect "$image:latest" --format '{{json .Image}}' 2>/dev/null | node tools/image-version.cjs || true)"
+          if [[ -n "$live" ]] && ! node tools/image-version.cjs --newer "$version" "$live"; then
+            echo "Players have $live; this commit holds $version: nothing to catch up."
+            echo "go=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # The version's own tag run publishes it unless it already failed: no second build or restart for one version.
+          tagrun="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow container.yaml --branch "$version" --event push --limit 1 --json status,conclusion,url -q '.[0] | "\(.status) \(.conclusion) \(.url)"')"
+          read -r tstatus tconclusion turl <<<"${tagrun:-none none none}"
+          if [[ "$tstatus" != none && ( "$tstatus" != completed || "$tconclusion" == success ) ]]; then
+            echo "$version's tag run ($tstatus $tconclusion) publishes it: $turl"
+            echo "go=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "CI passed on $RUN_SHA ($RUN_URL), which holds $version; players have ${live:-none}: publishing it."
+          echo "go=true" >> "$GITHUB_OUTPUT"
+
   ci-green:
     name: CI passed on this commit
+    needs: plan
+    if: needs.plan.outputs.go == 'true' && needs.plan.outputs.catchup != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 75
     permissions:
@@ -36,6 +120,8 @@ jobs:
 
   image:
     name: Build, smoke-test and stage the image
+    needs: plan
+    if: needs.plan.outputs.go == 'true'
     runs-on: ubuntu-latest
     outputs:
       image: ${{ steps.release.outputs.image }}
@@ -57,6 +143,8 @@ jobs:
           fi
       - name: Check out release
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
       - name: Set up Node
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
@@ -111,10 +199,10 @@ jobs:
           context: .
           platforms: linux/amd64,linux/arm64
           push: true
-          tags: ${{ steps.release.outputs.image }}:sha-${{ github.sha }}
+          tags: ${{ steps.release.outputs.image }}:sha-${{ needs.plan.outputs.sha }}
           labels: |
             org.opencontainers.image.version=${{ steps.release.outputs.version }}
-            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.revision=${{ needs.plan.outputs.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: Container logs
@@ -122,7 +210,11 @@ jobs:
         run: docker logs game-smoke 2>/dev/null || true
 
   publish:
-    needs: [ci-green, image]
+    needs: [plan, ci-green, image]
+    # A tag needs its gate; a catch-up skips the gate (the green CI run that started it is the gate).
+    if: >-
+      always() && needs.plan.outputs.go == 'true' && needs.image.result == 'success'
+      && (needs.ci-green.result == 'success' || needs.plan.outputs.catchup == 'true' && needs.ci-green.result == 'skipped')
     concurrency:
       group: publish-game-container
       cancel-in-progress: false
@@ -139,6 +231,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+          ref: ${{ needs.plan.outputs.sha }}
           sparse-checkout: tools
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
@@ -149,14 +242,16 @@ jobs:
       - name: Skip when a newer version is already latest
         id: newer
         shell: bash
+        env:
+          CATCHUP: ${{ needs.plan.outputs.catchup }}
         run: |
           # Gates finish out of order; an older tag must not take :latest back from a newer one.
           live="$(docker buildx imagetools inspect "$IMAGE:latest" --format '{{json .Image}}' 2>/dev/null | node tools/image-version.cjs || true)"
           echo "latest published: ${live:-none}, this: $VERSION"
-          if [[ -n "$live" ]] && node tools/image-version.cjs --newer "$live" "$VERSION"; then
+          if [[ -n "$live" ]] && { node tools/image-version.cjs --newer "$live" "$VERSION" || [[ "$CATCHUP" == true && "$live" == "$VERSION" ]]; }; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
             echo "$live is newer than $VERSION: not publishing."
           fi
       - name: Point latest and the version at the staged image
         if: steps.newer.outputs.skip != 'true'
-        run: docker buildx imagetools create -t "$IMAGE:latest" -t "$IMAGE:$VERSION" "$IMAGE:sha-${{ github.sha }}"
+        run: docker buildx imagetools create -t "$IMAGE:latest" -t "$IMAGE:$VERSION" "$IMAGE:sha-${{ needs.plan.outputs.sha }}"
