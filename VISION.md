@@ -116,13 +116,11 @@ side by side, and each should feel like the main event.
     centimeters out").
   - Hard but fair: challenging and rewarding, harder level by level, the foes more varied; never a setback that makes
     the player want to quit. Foes are a real threat on the way, not flies, and the boss is the peak (Aleix,
-    2026-12-03, after his first play of Corvel: "The enemies couldn't be any easier, they are flies, but I get to the
-    boss, and since it has a lot of health and I only have 2 heals, it is too much. I suggest turning the heals all the
-    way up, and reducing the mid checkpoints to 1 or 2 max, and make all enemies way harder overall, don't touch the boss"). The climb from the first foe to the boss is smooth
-    (Aleix, 2026-12-04, after Corvel: "From one-shnotting 2 small minions, to a boss with infinite hp, burning
-    ground, a one-shot hit when you heal, super frequent attacks, this cannot be"): the special foes are tough and
-    never spammed down, among a weaker crowd (freeflow, 2026-12-05); "don't nerf the player". The first
-    level a bit easier, its boss landing 4-5 hits before the player is one hit from death ("Actually the first boss should do less damage, not 2-3 hits, more like 4-5"). Story tunes a boss with
+    2026-12-03, after his first play of Corvel: "The enemies couldn't be any easier, they are flies"). The climb from
+    the first foe to the boss is smooth, never a jump from easy foes to a crushing boss (2026-12-04: "this cannot
+    be"): the special foes are tough, among a weaker crowd (freeflow); "don't nerf the player". The first level is a
+    bit easier and its boss forgiving: a new player survives a good few of his blows (Aleix asked for a gentler first
+    boss, 2026-12-04; the exact count changes as combat changes, 2026-12-05). Story tunes a boss with
     its own multipliers, never the boss's stats, which Boss Rush shares ("Don't change the boss stats, they affect
     the boss rush, instead, use the 0,x damage multipliers"). Nothing hurts the player unseen (on the fire: "right
     now I only noticed because I looked at my health bar").
