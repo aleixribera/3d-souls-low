@@ -203,6 +203,37 @@ Zone ids are `hf-<spot>`. 25 foes in 13 fights (Hook Rock's block-out: 22).
     the frames tell the places apart, no reskin, not dark; FAIL as the board: the tops still read as flat parade
     grounds with Hook Rock's tiled floor and no drop seen, the far pillars pale placeholders, no red-roofed huts.
     Pass 2 of the item starts there.
+- **Pass 427, the places 2 of 2: rock tops, basalt columns, the red-roofed huts** (423's reader: flat parade grounds,
+  Hook Rock's tiled floor, far pillars pale placeholders, no huts).
+  - The tops are the island's own ground: weathered pale rock with broad mottling and cracks, no joints (`ground:
+    'basalt'`, a new surface kind and `rock` pattern in `CONFIG.VISUALS.surfaces`), on every pillar, ledge and the court.
+  - A top's rim is a broken line of boulders (`'rock'` sides at a low `rockHeight`, `js/scene.js` buildRockFaces), the
+    sea seen through the gaps; `rockGuard` (new, `js/terrain.js`) stands the same unseen guard over it as over a rail,
+    and the rim stands inside the outline as a rail does (`low` for the camera and sight). Low hexagonal column heads
+    of dark basalt break the floor in a band inside the rim (`harbour.columns.crowns`), none at a landing or a post.
+  - Every rock is a cluster of basalt columns (`harbour.columns`, `js/sea-dress.js` basaltLand): prisms of uneven width
+    and depth with a crease down each face, tops stepping down under the rim, a dark wet foot; stacks have a few
+    columns standing over their tops. Only a column's exposed sides are drawn (two sides in one plane z-fought).
+    The column faces keep their own dark stone to the top: blending them to the pale cap lit the tall faces white,
+    which was most of "pale placeholders". The far island domes are gone; a far ring of stacks fades into the fog
+    (`fogDensity` 0.0042 to 0.0032).
+  - The red-roofed huts are a Blender model (`tools/blender/hf_hut.py`, `js/baked/hushfall-places.js`,
+    `tests/hf-hut-mesh.cjs`): whitewash on a stone step, dark posts, a sagging rust-red roof curling at the tips. Placed by
+    `harbour.pieces` (a generic list of baked models, `pieceColors` per slot): on the cells (two), the kitchen, the hall
+    and the scriptorium, each on the rim as far as it can from posts, bells and the walk between the spans, its back over
+    the drop (with a gap behind it the fresh-play bot stuck: "no path"), its collision a square unseen pillar the size of
+    its square stone step; and on a third of the stacks near the road.
+  - Frames: `docs/islands/hushfall/places-427/` (`before/`, `e/` the final set, `sheet.jpg`); shots from the level's own
+    spots (`shots-*.json`).
+  - glitch-sweep: zfight 1 (bar 3), walk 0, fell/stuck/rail/post 0; fights overlap 70, all parried foes (the freeflow
+    fights, not the places). The camera passes over a guarded rock rim as a low solid (it counts only rails at their
+    drawn height, js/game-view.js boomFit); the camera walk stays clean with it.
+  - fresh-play (laptop): to the Warden's fall, rank C, 2 deaths, 1 fall off a span (main's baseline the same day: rank
+    D, 11 deaths, 1 fall). Two runs before it failed: once the bot stuck by the hall hut ("no path", the huts then moved
+    flush on the rim), once it looped on a Timekeeper behind the scriptorium's bell frame until the run's turns ran out.
+  - Reader (sheet with the board): huts PASS, not dark PASS; FAIL on the tops (read as sand fields ringed by stones),
+    the drop (no cliff into a teal sea seen from the fight) and the far ring (fades to beige). Cut (pass 427), BACKLOG:
+    the next try is narrower tops or a fight edge in view, and a cooler, thinner haze.
 
 ## Next
 

@@ -20,6 +20,7 @@ const FILES = {
   'captain': { sources: ['brann'] },   // Captain Brann (pass 242, PLAN S4: the world card's figure)
   'hunger': { sources: ['hunger'] },   // the Antlered Hunger of Mosshorn (pass 257, PLAN S4b: the world card's moss stag)
   'hookrock-foes': { sources: ['hr_bolter', 'hr_turnkey', 'hr_chaingang', 'hr_hound', 'hr_trusty'] },   // (pass 380) Hook Rock's own foes (tools/blender/hookrock_kit.py)
+  'hushfall-places': { sources: ['hf_hut'] },   // (pass 427) Hushfall's red-roofed huts (the style board), placed by harbour.pieces
   'hushfall-foes': { sources: ['hf_echo', 'hf_timekeeper', 'hf_dog', 'hf_carillon'] },   // (pass 395) Hushfall's own foes (tools/blender/hookrock_kit.py)
   'mosshorn-foes': { sources: ['mh_crew', 'mh_barrelback', 'mh_capman', 'mh_yearling'] },   // (pass 396) Mosshorn's own foes (on tools/blender/hookrock_kit.py)
   'corvel-kinds': { sources: ['cv_thug', 'cv_hauler'] },   // (pass 413) Corvel's foes for freeflow: the Dock Thug (crowd) and the Anchor Hauler (the door Brute's replacement)

@@ -1065,6 +1065,7 @@ const CONFIG = {
         plaster: { rows: null, cracks: 14, freq: 9 },
         tiles: { rows: [1 / 16, 1 / 16], slab: [0.06, 0.1], shade: [0.82, 1.12], joint: 1.6, cracks: 2, freq: 12 },
         sand: { rows: null, cracks: 0, freq: 28 },   // (pass 329) fine grain, no joints: a beach (a room's `ground: 'sand'`)
+        rock: { rows: null, cracks: 11, freq: 5 },   // (pass 427) weathered bedrock: broad mottling and cracks, no joints (Hushfall's pillar tops)
       },
       kinds: {
         stone: { side: 'wall', top: 'floor', tileSide: 3, tileTop: 4, detail: 0.5, crack: 0.3, grimeColor: 0x9a9286,
@@ -1077,6 +1078,8 @@ const CONFIG = {
                    grimeHeight: 1.4, mossColor: 0x5a6448, moss: 0.12, roughVar: 0.25, rustColor: 0x000000, rust: 0, relief: 0.2 },
         sand:  { side: 'sand', top: 'sand', tileSide: 3, tileTop: 6, detail: 0.45, crack: 0, grimeColor: 0xc8b48a,
                  grimeHeight: 0.4, mossColor: 0x000000, moss: 0, roughVar: 0.15, rustColor: 0x000000, rust: 0, relief: 0 },
+        basalt: { side: 'rock', top: 'rock', tileSide: 4, tileTop: 7, detail: 0.8, crack: 0.6, grimeColor: 0x8a8478,
+                  grimeHeight: 0.5, mossColor: 0x6a7058, moss: 0.25, roughVar: 0.3, rustColor: 0x000000, rust: 0, relief: 0 },
         roof:  { side: 'tiles', top: 'tiles', tileSide: 2.2, tileTop: 2.2, detail: 0.6, crack: 0.2, grimeColor: 0x6a6058,
                  grimeHeight: 0.01, mossColor: 0x4a5438, moss: 0.3, roughVar: 0.3, rustColor: 0x000000, rust: 0, relief: 0.25 },
       },

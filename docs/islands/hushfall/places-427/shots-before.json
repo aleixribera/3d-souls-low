@@ -1,0 +1,157 @@
+{
+ "size": "full",
+ "shots": [
+  {
+   "name": "hf427-before-shore",
+   "level": "hushfall",
+   "at": [
+    0.8,
+    -4.3999999999999995,
+    2,
+    0.14189705460416394
+   ],
+   "wait": 700
+  },
+  {
+   "name": "hf427-before-gate",
+   "level": "hushfall",
+   "at": [
+    -15.3072,
+    42.519800000000004,
+    6,
+    -0.3455470594763547
+   ],
+   "wait": 700
+  },
+  {
+   "name": "hf427-before-lantern",
+   "level": "hushfall",
+   "at": [
+    12.5814,
+    83.97959999999999,
+    4,
+    0.7328371259139338
+   ],
+   "wait": 700
+  },
+  {
+   "name": "hf427-before-cells",
+   "level": "hushfall",
+   "at": [
+    -6.4732,
+    124.9618,
+    9,
+    -0.6107339569720912
+   ],
+   "wait": 700
+  },
+  {
+   "name": "hf427-before-long-bridge",
+   "level": "hushfall",
+   "at": [
+    9.536800000000001,
+    144.80079999999998,
+    0.9224836399616283
+   ],
+   "wait": 700
+  },
+  {
+   "name": "hf427-before-belfry",
+   "level": "hushfall",
+   "at": [
+    46.315400000000004,
+    172.6632,
+    7,
+    0.9224655305225948
+   ],
+   "wait": 700
+  },
+  {
+   "name": "hf427-before-kitchen",
+   "level": "hushfall",
+   "at": [
+    97.483,
+    158.4292,
+    10,
+    2.050348889940726
+   ],
+   "wait": 700
+  },
+  {
+   "name": "hf427-before-hall",
+   "level": "hushfall",
+   "at": [
+    136.6354,
+    186.3378,
+    9,
+    0.758415922421402
+   ],
+   "wait": 700
+  },
+  {
+   "name": "hf427-before-twin-bridges",
+   "level": "hushfall",
+   "at": [
+    141.2894,
+    208.0624,
+    -0.4266574767857733
+   ],
+   "wait": 700
+  },
+  {
+   "name": "hf427-before-scriptorium",
+   "level": "hushfall",
+   "at": [
+    129.188,
+    228.887,
+    11,
+    -0.7906425038226679
+   ],
+   "wait": 700
+  },
+  {
+   "name": "hf427-before-stair-1",
+   "level": "hushfall",
+   "at": [
+    87.04520000000001,
+    300.3608,
+    21,
+    -1.229119135868971
+   ],
+   "wait": 700
+  },
+  {
+   "name": "hf427-before-stair-2",
+   "level": "hushfall",
+   "at": [
+    62.8,
+    336.8,
+    28,
+    1.2627435457711211
+   ],
+   "wait": 700
+  },
+  {
+   "name": "hf427-before-last-gate",
+   "level": "hushfall",
+   "at": [
+    85.6,
+    370.8,
+    35,
+    -1.15838588519751
+   ],
+   "wait": 700
+  },
+  {
+   "name": "hf427-before-warden",
+   "level": "hushfall",
+   "at": [
+    61.6,
+    405.4,
+    42,
+    0.34877100358390567
+   ],
+   "wait": 700
+  }
+ ]
+}

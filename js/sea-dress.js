@@ -16,6 +16,13 @@
 //            listing by `list` (radians), its sail burnt to rags, fire along the deck and smoke over it.
 //   bridges  [{ rooms, from, to, width, posts }]: rope bridges over `unseen` rooms and ramps (pass 423, ropeBridges below).
 //   stacks   [[x, z, r, top]]: columns of rock standing out of the sea, walked by nobody (pass 423).
+//   columns  { width, out, drop, rise, crowns } (pass 427): every rock outline (its land and its stacks) drawn as a
+//            cluster of basalt columns: prisms about `width` m across, each standing up to `out` m proud of the outline
+//            with a crease down its face, its top up to `drop` m under the outline's (a stack's few up to `rise` m over it);
+//            the foot dark and wet (`colors.foot`), the tops the weathered cap (`colors.cap`). `crowns`: room ids whose
+//            rims show low column tops in the floor. Without it, rock is the pushed cliff of banded rock.
+//   pieces   [[model, x, y, z, yaw, scale?]] (pass 427): baked models (js/baked) standing on whatever is there, each mesh
+//            `<model>:<part>__<slot>` painted `pieceColors[slot]`, all merged in one draw (Hushfall's huts on its pillars).
 //   boats    [[x, z, yaw]]: rowboats.   islands: [[x, z, w, h, d, haze]] far off.   clouds: [[x, y, z, w, seed, colour?]].
 //   fires    [[x, z, y, size]]: a town burning far across the water (pass 233, Gull Rock's Corvel): a glow at y and a dark
 //            plume of cloud puffs rising from it, `size` m across, read at a distance where smoke particles are specks.
@@ -183,6 +190,7 @@ void main() {
   function shapedLand(G, H, l, seaY, parts) {
     const P = outlineOf(l), n = P.length, y0 = seaY - 3, y1 = l.top, rock = l.kind !== 'wall';
     let area = 0; for (let i = 0; i < n; i++) area += P[i][0] * P[(i + 1) % n][1] - P[(i + 1) % n][0] * P[i][1];
+    if (rock && H.columns) return basaltLand(G, H, P, area, y0, y1, l.stack ? H.columns.rise || 0 : 0);
     const pos = [], colors = [], band = [col(H.colors.rock), col(H.colors.rock2), col(H.colors.rock3)], grass = col(H.colors.grass), wallC = col(H.colors.wall);
     const rows = rock ? Math.max(3, Math.round((y1 - y0) / 1.6)) : 1;
     const push = (x, y, z, ox, oz) => { const k = rock ? (noise(x * 0.18 + y * 0.1, z * 0.18 - y * 0.07) - 0.35) * 2.4 * (1 - Math.max(0, y - (y1 - 1.5)) / 1.5) : 0; return [x + ox * k, y, z + oz * k]; };
@@ -215,6 +223,108 @@ void main() {
         parts.push({ geo: box((ax + bx) / 2 + ox * 0.08, y1 - 0.12, (az + bz) / 2 + oz * 0.08, len + 0.3, 0.24, 0.5, ry), tint: H.colors.coping });
       }
     }
+  }
+
+  // (pass 427) Rock as basalt columns (`columns`): along each side of the outline a row of prisms, each its own depth out
+  // and its own top, a crease down its face so the cel bands split it in two; behind them a skirt of the outline's side
+  // where a column's top sits low, and the outline's cap on top. Every face wound to its outward normal.
+  function basaltLand(G, H, P, area, y0, y1, rise = 0) {
+    const C = H.columns, n = P.length, pos = [], colors = [], v3 = (x, y, z) => new THREE.Vector3(x, y, z);
+    const band = [col(H.colors.rock), col(H.colors.rock2), col(H.colors.rock3)], foot = col(H.colors.foot ?? H.colors.rock2), cap = col(H.colors.cap ?? H.colors.grass);
+    const tri = (a, b, c, ka, kb, kc, want) => {   // wound so its normal points along `want`
+      const nn = b.clone().sub(a).cross(c.clone().sub(a));
+      const [p, q, r, kp, kq, kr] = nn.dot(want) >= 0 ? [a, b, c, ka, kb, kc] : [a, c, b, ka, kc, kb];
+      pos.push(p.x, p.y, p.z, q.x, q.y, q.z, r.x, r.y, r.z); colors.push(kp.r, kp.g, kp.b, kq.r, kq.g, kq.b, kr.r, kr.g, kr.b);
+    };
+    const quad = (a, b, c, d, ka, kb, kc, kd, want) => { tri(a, b, c, ka, kb, kc, want); tri(a, c, d, ka, kc, kd, want); };
+    const up = v3(0, 1, 0);
+    for (let i = 0; i < n; i++) {
+      const [ax, az] = P[i], [bx, bz] = P[(i + 1) % n], len = Math.hypot(bx - ax, bz - az) || 1, ux = (bx - ax) / len, uz = (bz - az) / len;
+      const [ox, oz] = area > 0 ? [uz, -ux] : [-uz, ux], cols = Math.max(1, Math.round(len / C.width)), out = v3(ox, 0, oz);
+      const at = (t, o, y) => v3(ax + ux * t + ox * o, y, az + uz * t + oz * o);
+      // the skirt: the outline's own side, down past the lowest top a column may have
+      quad(at(0, 0, y1 - C.drop - 0.6), at(len, 0, y1 - C.drop - 0.6), at(len, 0, y1), at(0, 0, y1), band[1], band[1], cap, cap, out);
+      const cuts = [0]; for (let c = 1; c < cols; c++) cuts.push(len * (c + (hash(ax * 0.3 + c, az * 0.3 - c) - 0.5) * 0.6) / cols); cuts.push(len);   // uneven widths
+      const back = -0.4, fy = y0, wantL = v3(-ux, 0, -uz), wantR = v3(ux, 0, uz), O = [], TOP = [];
+      for (let c = 0; c < cols; c++) {
+        const h1 = hash(ax + c * 1.7, az - c * 2.3), h2 = hash(az + c * 3.1, ax + c * 0.7);
+        O.push(C.out * (0.2 + 0.8 * h1)); TOP.push(y1 - (h2 < 0.35 ? 0 : C.drop * ((h2 - 0.35) / 0.65) ** 1.5) + (h2 < 0.12 ? rise * (1 - h2 / 0.12) : 0));
+      }
+      // A column's side, only where it shows: past its neighbour's face, and over its neighbour's top. Where two
+      // columns meet, both sides in one plane drew twice (glitch-sweep zfight: one pair over 600 m2).
+      const side = (t, o, top, nO, nTop, k, want) => {
+        if (nO === null) { quad(at(t, back, fy), at(t, o, fy), at(t, o, top), at(t, back, top), foot, foot, k, k, want); return; }
+        if (o > nO + 0.01) quad(at(t, nO, fy), at(t, o, fy), at(t, o, top), at(t, nO, top), foot, foot, k, k, want);
+        if (top > nTop + 0.01) quad(at(t, back, nTop), at(t, Math.min(o, nO), nTop), at(t, Math.min(o, nO), top), at(t, back, top), k, k, k, k, want);
+      };
+      for (let c = 0; c < cols; c++) {
+        const t0 = cuts[c], t1 = cuts[c + 1], tm = (t0 + t1) / 2, o = O[c], top = TOP[c], bulge = o + (t1 - t0) * 0.28;
+        const k = band[(c + i) % 3], kt = k, kf = foot;   // the face its own dark stone up to the top (a lerp to the cap lit tall faces pale)
+        // its face, in two halves either side of the crease
+        quad(at(t0, o, fy), at(tm, bulge, fy), at(tm, bulge, top), at(t0, o, top), kf, kf, kt, kt, out);
+        quad(at(tm, bulge, fy), at(t1, o, fy), at(t1, o, top), at(tm, bulge, top), kf, kf, kt, kt, out);
+        // its two sides, from the core out to its face
+        side(t0, o, top, c > 0 ? O[c - 1] : null, c > 0 ? TOP[c - 1] : null, k, wantL);
+        side(t1, o, top, c < cols - 1 ? O[c + 1] : null, c < cols - 1 ? TOP[c + 1] : null, k, wantR);
+        if (top > y1) quad(at(t1, back, y1), at(t0, back, y1), at(t0, back, top), at(t1, back, top), k, k, k, k, out.clone().negate());   // a column over the top: its back
+        // its top: the weathered cap
+        const from = top > y1 + 0.01 ? back : 0;   // from the outline: at the outline's height the cap is the rest (one plane drawn twice flickered)
+        quad(at(t0, from, top), at(t1, from, top), at(t1, o, top), at(t0, o, top), cap, cap, cap, cap, up);
+        tri(at(t0, o, top), at(t1, o, top), at(tm, bulge, top), cap, cap, cap, up);
+      }
+    }
+    const topG = new THREE.ShapeGeometry(new THREE.Shape(P.map(([x, z]) => new THREE.Vector2(x, -z)))).toNonIndexed();
+    topG.rotateX(-Math.PI / 2); topG.translate(0, y1, 0);
+    const T = topG.attributes.position;
+    for (let i = 0; i < T.count; i++) { pos.push(T.getX(i), T.getY(i), T.getZ(i)); colors.push(cap.r, cap.g, cap.b); }
+    topG.dispose();
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    g.computeVertexNormals();
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(pos.length / 3 * 2).fill(0), 2));
+    mesh(G, g, painted());
+  }
+
+  // (pass 427) `columns.crowns`: rooms whose rim shows the column tops under the floor, low hexagons of dark basalt in a
+  // broken band just inside the outline (none at a doorway, a span's landing, or a post), standing under a step (walked
+  // over, no collision): the floor reads as the top of a column cluster, not a paved square.
+  function crowns(G, H, L) {
+    const C = H.columns, TR = terrainFor(L), parts = [], dark = [H.colors.rock, H.colors.rock2, H.colors.rock3];
+    for (const id of C.crowns) {
+      const R = TR.regions.find(r => r.src && r.src.id === id), P = R && R.src.outline;
+      if (!P) continue;
+      let area = 0; for (let i = 0; i < P.length; i++) area += P[i][0] * P[(i + 1) % P.length][1] - P[(i + 1) % P.length][0] * P[i][1];
+      const others = TR.regions.filter(O => O !== R), posts = R.src.pillars || [];
+      const clear = (x, z) => !others.some(O => [0, 1, 2, 3, 4, 5, 6, 7].some(k => inRegion(O, x + Math.cos(k * Math.PI / 4) * 3.5, z + Math.sin(k * Math.PI / 4) * 3.5)))
+        && !posts.some(([px, pz, sz]) => Math.hypot(px - x, pz - z) < (sz || 1) / 2 + 1.6);
+      for (let i = 0; i < P.length; i++) {
+        const [ax, az] = P[i], [bx, bz] = P[(i + 1) % P.length], len = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / len, uz = (bz - az) / len;
+        const [ix, iz] = area > 0 ? [-uz, ux] : [uz, -ux];   // inward
+        for (let t = 0.6; t < len - 0.6; t += 1.25) for (const row of [0.75, 1.9, 3.1]) {
+          const h = hash(ax + t * 1.3 + row, az - t * 0.7 - row);
+          if (h < 0.25 + row * 0.18) continue;   // the band thins inward
+          const j = hash(az + t, ax - row) - 0.5, x = ax + ux * (t + j * 0.5) + ix * (row + j * 0.4), z = az + uz * (t + j * 0.5) + iz * (row + j * 0.4);
+          if (!inRegion(R, x, z) || !clear(x, z)) continue;
+          const r = 0.42 + 0.3 * h, ht = 0.06 + 0.2 * hash(x * 2.1, z * 1.7) * (1 - row / 4);
+          const g = cyl(x, R.lo + ht / 2 - 0.02, z, r, ht + 0.04, 6);
+          parts.push({ geo: g, tint: dark[Math.floor(h * 30) % 3] });
+        }
+      }
+    }
+    if (parts.length) mesh(G, merge(parts), painted());
+  }
+
+  // (pass 427) Baked models placed by the level (`pieces`), each slot painted from `pieceColors`, all in one mesh.
+  function pieces(G, H) {
+    const parts = [], M = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0);
+    for (const [model, x, y, z, yaw, s = 1] of H.pieces) {
+      M.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(Y, yaw), new THREE.Vector3(s, s, s));
+      for (const name of Object.keys(BAKED)) if (name.startsWith(model + ':')) {
+        const geo = bakedGeometry(name); geo.applyMatrix4(M);
+        parts.push({ geo, tint: H.pieceColors[name.split('__')[1].split('.')[0]] });
+      }
+    }
+    if (parts.length) mesh(G, merge(parts), painted());
   }
 
   // ---- decks: piers, the jetty, the gangway --------------------------------------------------------------------------
@@ -578,7 +688,8 @@ void main() {
     // (pass 423) sea stacks: columns of rock out in the sea, [x, z, r, top], none walked on, drawn as a land cliff (no
     // shore foam: the sea's shader sees only the land and decks)
     for (const [x, z, r, top] of H.stacks || []) shapedLand(G, H, { outline: Array.from({ length: 9 }, (_, i) => { const a = i / 9 * Math.PI * 2, k = 0.8 + 0.4 * hash(x + i, z - i);
-      return [x + Math.cos(a) * r * k, z + Math.sin(a) * r * k]; }), top, kind: 'rock' }, seaY, []);
+      return [x + Math.cos(a) * r * k, z + Math.sin(a) * r * k]; }), top, kind: 'rock', stack: true }, seaY, []);
+    if (H.columns && H.columns.crowns) crowns(G, H, def);
     (H.ships || []).forEach((S, i) => {
       const g = ship(G, S, H, seaY), fwd = new THREE.Vector3(Math.sin(S.yaw), 0, Math.cos(S.yaw));
       const along = Math.abs(fwd.x) > Math.abs(fwd.z), hull = st.sea.hulls[i];
@@ -586,6 +697,7 @@ void main() {
       st.ships.push({ id: S.id, group: g, base: g.position.clone(), fwd, hull, hx: S.at[0], hz: S.at[1], bob: !S.burning && !S.room, seed: i * 1.7 });
     });
     for (const [x, z, yaw] of H.boats || []) rowboat(G, x, z, yaw, seaY, H.colors);
+    if (H.pieces && typeof BAKED !== 'undefined') pieces(G, H);
     if (H.islands) islands(G, H.islands, seaY, H.colors);
     if (H.clouds) clouds(G, H.clouds);
     if (H.fires) fires(G, H.fires);

@@ -1650,6 +1650,8 @@ function validateRooms(L, where, need, num, visual = true) {
     else check(edgesOk(R.edges) || (!!R.turn && EDGE_KINDS.includes(R.edges)), `${tag}: edges must map n, s, e or w to 'wall', 'rail', 'open' or 'rock'.`);
     if ('railHeight' in R) check(num(R.railHeight) && R.railHeight > H.stepUp, `${tag}: railHeight must be a number above CONFIG.height.stepUp (${H.stepUp} m), or a rail could be walked over.`);
     if ('railGuard' in R) check(num(R.railGuard) && R.railGuard >= 1 && R.railGuard <= 10, `${tag}: railGuard (m an unseen wall stands over its rails for bodies) must be a number from 1 to 10.`);
+    if ('rockGuard' in R) check(num(R.rockGuard) && R.rockGuard >= 1 && R.rockGuard <= 10 && 'rockHeight' in R, `${tag}: rockGuard (m an unseen wall stands over its low rock sides for bodies) must be a number from 1 to 10, on a room with a rockHeight.`);
+    if ('ground' in R) check(typeof R.ground === 'string' && (!visual || R.ground in CONFIG.VISUALS.surfaces.kinds), `${tag}: ground must name a surface kind of CONFIG.VISUALS.surfaces.kinds.`);
     rockOk(R, tag, true);
     if ('pits' in R) check(Array.isArray(R.pits) && rectOk(R.rect) && R.pits.every(p => rectOk(p) && within(p, R.rect)), `${tag}: pits must be rects inside the room.`);
     if ('grass' in R) check(typeof R.grass === 'boolean' && (!R.grass || R.open === true), `${tag}: grass must be true or false, and grows only in an open room.`);
@@ -1672,6 +1674,8 @@ function validateRooms(L, where, need, num, visual = true) {
     const tag = `${where} ramp "${R.id}"`;
     if ('unseen' in R) check(typeof R.unseen === 'boolean' && (!!L.scenery || (!!L.harbour && (L.harbour.bridges || []).some(b => (b.rooms || []).includes(R.id)))), `${tag}: unseen must be true or false, and needs a level scenery (or its harbour's rope bridge) to draw the ramp.`);
     if ('railGuard' in R) check(typeof R.railGuard === 'number' && R.railGuard >= 1 && R.railGuard <= 10, `${tag}: railGuard (m an unseen wall stands over its rails for bodies) must be a number from 1 to 10.`);
+    if ('rockGuard' in R) check(num(R.rockGuard) && R.rockGuard >= 1 && R.rockGuard <= 10 && 'rockHeight' in R, `${tag}: rockGuard (m an unseen wall stands over its low rock sides for bodies) must be a number from 1 to 10, on a ramp with a rockHeight.`);
+    if ('ground' in R) check(typeof R.ground === 'string' && (!visual || R.ground in CONFIG.VISUALS.surfaces.kinds), `${tag}: ground must name a surface kind of CONFIG.VISUALS.surfaces.kinds.`);
     check(typeof R.id === 'string' && !ids.has(R.id), `${tag}: missing or duplicate id.`); ids.add(R.id);
     check(rectOk(R.rect), `${tag}: rect must be [x0, x1, z0, z1] with x0 < x1 and z0 < z1.`);
     check(R.axis === 'x' || R.axis === 'z', `${tag}: axis must be 'x' or 'z' (the direction it rises along).`);
@@ -2048,6 +2052,17 @@ function validateHarbour(L, where, need, num, visual) {
     `${tag}: bridges (pass 423) are a list of { rooms: ids of unseen rooms or ramps, from: [x, z], to: [x, z], width, posts: [at from, at to] (true or false) }.`);
   need(!('stacks' in H) || (Array.isArray(H.stacks) && H.stacks.every(t => Array.isArray(t) && t.length === 4 && t.every(num) && t[2] > 0 && t[3] > H.sea.y)),
     `${tag}: stacks (pass 423) are a list of [x, z, r, top], their tops above the sea.`);
+  need(!('columns' in H) || (!!H.columns && ['width', 'out', 'drop'].every(k => num(H.columns[k]) && H.columns[k] >= 0) && H.columns.width > 0.3
+      && (!('rise' in H.columns) || (num(H.columns.rise) && H.columns.rise >= 0))
+      && (!('crowns' in H.columns) || (Array.isArray(H.columns.crowns) && H.columns.crowns.every(id => rooms.has(id) && Array.isArray(rooms.get(id).outline))))),
+    `${tag}: columns (pass 427) are { width (over 0.3 m), out, drop, rise? } in m, none negative, and crowns? a list of the ids of rooms with an outline.`);
+  need(!('pieces' in H) || (Array.isArray(H.pieces) && H.pieces.every(p => Array.isArray(p) && (p.length === 5 || p.length === 6) && typeof p[0] === 'string' && p.slice(1).every(num) && (p[5] === undefined || p[5] > 0))
+      && !!H.pieceColors && Object.values(H.pieceColors).every(hex)),
+    `${tag}: pieces (pass 427) are a list of [model, x, y, z, yaw, scale? (over 0)] with pieceColors { slot: colour }.`);
+  if (visual && Array.isArray(H.pieces) && typeof BAKED !== 'undefined') for (const [model] of H.pieces) {
+    const slots = Object.keys(BAKED).filter(k => k.startsWith(model + ':')).map(k => k.split('__')[1].split('.')[0]);
+    need(slots.length > 0 && slots.every(k => H.pieceColors && hex(H.pieceColors[k])), `${tag}: piece "${model}" is baked (js/baked) and pieceColors paints each of its slots (${slots.join(', ')}).`);
+  }
   const ids = new Set();
   for (const S of H.ships || []) {
     need(S && typeof S.id === 'string' && !ids.has(S.id) && Array.isArray(S.at) && S.at.length === 2 && S.at.every(num) && num(S.yaw)

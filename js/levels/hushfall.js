@@ -36,14 +36,17 @@ const HUSHFALL = (() => {
     return P.map(([x, z]) => { const d = Math.hypot(x - c[0], z - c[1]) || 1; return [r3(x + (x - c[0]) / d * g), r3(z + (z - c[1]) / d * g)]; }); };
 
   // ---- The palette (sheet "Look"): dawn fog, wet basalt that pales with distance, bridge timber, the court's sunlit stone ----
-  const basalt = { floor: 0x5c5a60, wall: 0x3a3a42 }, timber = { floor: 0x6e5a46, wall: 0x4e3c2a }, court = { floor: 0x9a9284, wall: 0x6a6258 };
-  const ledge = { floor: 0x66626a, wall: 0x42404a };
+  // (pass 427) the tops are weathered pale rock of the island's own (`ground: 'basalt'`, CONFIG.VISUALS.surfaces), the
+  // style board's sandy tops over dark columns: a fresh reader read the old grey-violet as Hook Rock's tiled floor
+  const basalt = { floor: 0x9a968c, wall: 0x1c1d20, ground: 'basalt' }, timber = { floor: 0x6e5a46, wall: 0x4e3c2a }, court = { floor: 0xa8a294, wall: 0x6a6258, ground: 'basalt' };
+  const ledge = { floor: 0x96928a, wall: 0x1c1d20, ground: 'basalt' };
   // (pass 415) railGuard (js/terrain.js, as Corvel's): bodies meet every rail 3 m higher than drawn, an unseen wall no
   // knock or throw clears (fresh-play: the Dogs' Pinning Bite threw the player over the sleeping hall's rail into the sea, twice)
   const R_ = 'rail', railHeight = 0.9, railGuard = 3, APRON = 3;
-  // (pass 423) a pillar's rim is a kerb, just over a step (CONFIG.height.stepUp): at 0.9 m its wall hid the drop to the sea
-  // from the game camera and every top read as a walled terrace; the unseen guard over it (railGuard) still holds every body
-  const KERB = 0.5;
+  // (pass 427; 423 had a 0.5 m kerb, 415 a 0.9 m wall) a top's rim is the rock's own: a broken line of boulders (a 'rock' side at RIM m, js/scene.js
+  // buildRockFaces), the drop seen through its gaps from the game camera, an unseen guard over it (`rockGuard`) as over
+  // the rails. The reader of pass 423: "flat parade grounds, no drop in view" with a kerb all round.
+  const K_ = 'rock', RIM = 0.6;
 
   // ---- The pillars, in the order you walk them: centre, radii, turn, noise seed, floor height, bell posts ----
   // (pass 423) their tops rise and fall pillar to pillar (2 to 11 m, up and down, where they stepped up 2 to 11), so each span climbs or
@@ -86,7 +89,7 @@ const HUSHFALL = (() => {
   // frame alike, and a player should know where he is by the bell he fights beside
   const hang = (owner, [x, z], frame) => { const id = `${owner}-${(bellOf[owner] = (bellOf[owner] || 0) + 1)}`; BELLS.push({ id, x, z, frame }); return [[x, z, 0.9, 1.2], [x - 1.6, z, 0.35, 3.4], [x + 1.6, z, 0.35, 3.4]]; };
   const BELL_SPOT = { 'ledge-1': 'stair-1', 'ledge-3': 'last-gate' };
-  const room = (id, outline, y, look, o = {}) => rooms.push({ id, outline, y, open: true, ...look, edges: outline.map(() => R_), railHeight: KERB, railGuard, height: 7, ...o });
+  const room = (id, outline, y, look, o = {}) => rooms.push({ id, outline, y, open: true, ...look, edges: outline.map(() => K_), rockHeight: RIM, rockGuard: railGuard, height: 7, ...o });
   for (const P of PILLARS) {
     room(P.id, P.outline, P.y, basalt, P.bells.length ? { pillars: P.bells.flatMap(b => hang(P.id, b, P.frame)), unseenPillars: true } : {});
     if (P.id !== 'shore') land.push({ outline: grow(P.outline, 1.2), top: P.y - 0.1, kind: 'rock' });
@@ -225,7 +228,7 @@ const HUSHFALL = (() => {
     enemies: [{ enemy: 'bellWarden', spawn: { x: WARDEN[0], y: WARDEN[1], z: WARDEN[2], yaw: r3(face(WARDEN[0], WARDEN[2], [60, 398])) } }] };
 
   // Dawn in a white sea fog (sheet "Look"): a low gold sun from the east over pale fog; the sun breaks it at the top.
-  const atmosphere = { background: 0xe6dccb, fog: 0xdcdcd4, fogDensity: 0.0042,
+  const atmosphere = { background: 0xe6dccb, fog: 0xdcdcd4, fogDensity: 0.0032,   // (pass 427) 0.0042 washed the pillars past the next to pale blurs
     moon: { color: 0xffe2b4, intensity: 3.2, position: [70, 34, 10] }, ambient: { color: 0xb4bccc, intensity: 1.4 },
     hemi: { sky: 0xe8e4d8, ground: 0x4a4a52, intensity: 0.75 }, exposure: 0.62, rim: 0xffe0b0,
     front: { color: 0xc8d4e8, intensity: 0.8 },
@@ -234,6 +237,43 @@ const HUSHFALL = (() => {
     surface: { moss: 0.2, grime: 0.3 }, banners: [0xa83a24, 0xd8a040] };
 
   const start = { x: -4, z: -8 };
+  const gated = [...SPOTS.map(zoneOf), wardenZone];
+
+  // ---- (pass 427) the monks' huts: red roofs on the pillars, as the style board draws them ----
+  // A Blender model (tools/blender/hf_hut.py, js/baked/hushfall-places.js) the harbour places (`pieces`); on a walked top
+  // a square unseen pillar under it is its collision, its door turned to the top's middle. Each stands on the rim, its back
+  // over the drop (a gap behind it was a pocket the fresh-play bot stuck in: "no path"), as
+  // far as it can from the foes' posts, the bells, and the line between the spans it joins, so no fight or walk meets it.
+  const HUT = 3.6, HUT_H = 3.2, huts = [];
+  const posts = gated.flatMap(z => z.enemies.map(m => [m.spawn.x, m.spawn.z]));
+  const segDist = (x, z, [ax, az], [bx, bz]) => { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+    return Math.hypot(x - ax - dx * t, z - az - dz * t); };
+  const hutOn = (P, n) => {
+    const halo = grow(P.outline, 4), mouths = Object.values(SPANS).flatMap(S => [S.from, S.to]).filter(([x, z]) => inPoly(halo, x, z));
+    const roads = mouths.flatMap((a, i) => mouths.slice(i + 1).map(b => [a, b]));
+    for (let k = 0; k < n; k++) {
+      let best = null;
+      for (let i = 0; i < 32; i++) {
+        const a = 2 * PI * i / 32, ux = C0(a), uz = S0(a), d = exitAt(P.outline, P.c[0], P.c[1], ux, uz) - HUT * 0.45, x = P.c[0] + ux * d, z = P.c[1] + uz * d;
+        const clear = Math.min(...posts.map(([px, pz]) => Math.hypot(x - px, z - pz)), ...BELLS.map(b => Math.hypot(x - b.x, z - b.z)) , ...mouths.map(([mx, mz]) => Math.hypot(x - mx, z - mz)),
+          ...roads.map(([a0, b0]) => segDist(x, z, a0, b0)), ...huts.map(h => Math.hypot(x - h[1], z - h[3])));
+        if (!best || clear > best.clear) best = { x, z, clear };
+      }
+      const yaw = Math.round(Math.atan2(P.c[0] - best.x, P.c[1] - best.z) / (PI / 2)) * (PI / 2);   // squared to the world: its collision is a square
+      huts.push(['hf-hut', r3(best.x), P.y, r3(best.z), r3(yaw)]);
+      rooms.find(R => R.id === P.id).pillars.push([r3(best.x), r3(best.z), HUT, HUT_H]);
+    }
+  };
+  // the novices' cells, the kitchen, the sleeping hall, the scriptorium: the monastery's own rooms
+  hutOn(PIL.cells, 2); hutOn(PIL.kitchen, 1); hutOn(PIL.hall, 1); hutOn(PIL.scriptorium, 1);
+  // The sea's other pillars, out from the road on every side, some over it, and a far ring fading into the fog (the
+  // board's sea of pillars; pass 427: the far domes read as pale placeholders, so the distance is pillars too).
+  const STACKS = [[-45, 30, 6, 10], [20, 40, 5, 4], [-40, 95, 7, 14], [45, 125, 6, 8], [10, 170, 4, 3], [85, 205, 5, 12], [90, 120, 7, 16], [160, 150, 6, 6],
+    [175, 230, 8, 18], [140, 265, 5, 9], [150, 290, 7, 24], [20, 260, 6, 15], [10, 340, 8, 28], [130, 370, 6, 20], [-60, 180, 9, 20], [-50, -30, 6, 5], [60, 40, 6, 9],
+    [-120, 60, 14, 22], [-150, 200, 18, 34], [-110, 330, 12, 26], [-40, 450, 16, 40], [90, 500, 14, 30], [220, 430, 18, 44], [260, 300, 12, 20],
+    [250, 160, 16, 30], [230, 40, 12, 18], [120, -40, 14, 12], [-140, -60, 12, 16], [-230, 120, 20, 26], [-200, 420, 16, 30], [330, 230, 20, 36]];
+  // a hut on the stacks wide enough to hold one, near enough to read as the monastery's
+  STACKS.forEach(([x, z, r, top], i) => { if (r >= 6 && i % 3 === 0 && Math.hypot(x - 60, z - 200) < 300) huts.push(['hf-hut', x, top, z, r3(i * 0.9)]); });
   const spotList = SPOTS.map(S => {   // the scene stand points, for tools
     const k = Math.hypot(S.from[0] - S.at[0], S.from[1] - S.at[1]) || 1, ux = (S.from[0] - S.at[0]) / k, uz = (S.from[1] - S.at[1]) / k;
     const y = S.y !== null ? S.y : null;
@@ -253,19 +293,22 @@ const HUSHFALL = (() => {
       sea: { y: -16, shallow: 0x6aa8b4, mid: 0x3a7a9c, deep: 0x24507a, foam: 0xf4f4ee, mark: 0xe0eef0, marks: 0.3, centre: [60, 200], size: 1400, fade: [220, 640] },
       far: 900,
       land, bridges: BRIDGES,
-      // (pass 423) the sea's other pillars, out from the road on every side, some over it: the board's sea of pillars
-      stacks: [[-45, 30, 6, 10], [20, 40, 5, 4], [-40, 95, 7, 14], [45, 125, 6, 8], [10, 170, 4, 3], [85, 205, 5, 12], [90, 120, 7, 16], [160, 150, 6, 6],
-        [175, 230, 8, 18], [140, 265, 5, 9], [150, 290, 7, 24], [20, 260, 6, 15], [10, 340, 8, 28], [130, 370, 6, 20], [-60, 180, 9, 20], [-50, -30, 6, 5], [60, 40, 6, 9]],
-      islands: [[-220, 260, 50, 60, 30, 0.6], [260, 120, 40, 46, 24, 0.6], [220, 420, 60, 70, 30, 0.65], [-160, 480, 44, 52, 26, 0.7], [-260, -40, 70, 30, 40, 0.5]],
+      stacks: STACKS,
+      // (pass 427) every rock a cluster of basalt columns, their tops weathered pale (js/sea-dress.js basaltLand)
+      // the walked tops show their columns' heads at the rim (a reader of pass 427's first frames: "flat sand with a pebble
+      // border"), the stacks a few columns standing over their tops so the far skyline is broken rock, not flat discs
+      columns: { width: 2.6, out: 1.3, drop: 2.4, rise: 5, crowns: [...PILLARS.map(P => P.id), 'ledge-1', 'ledge-2', 'ledge-3', 'court'] },
+      pieces: huts, pieceColors: { plaster: 0xdcd2bc, stone: 0x48484c, timber: 0x3e2818, dark: 0x16100c, roof: 0x9e2416 },
       clouds: [[-80, 90, 300, 170, 0], [180, 96, 380, 180, 1], [-220, 80, 120, 150, 2], [300, 90, -60, 150, 3]],
-      colors: { wall: 0x4a4850, weed: 0x2e4a40, coping: 0x6a6870, rock: 0x2a2e36, rock2: 0x22262e, rock3: 0x343a42, grass: 0x4e5a4c,
+      // (pass 427) wet basalt, not blue: the board's #2e3238 columns, a darker wet foot, the tops' weathered pale cap
+      colors: { wall: 0x4a4850, weed: 0x2e4a40, coping: 0x6a6870, rock: 0x1c1d20, rock2: 0x161719, rock3: 0x26272b, foot: 0x0c0e10, cap: 0x8e897c, grass: 0x8e897c,
         plank: 0x6a5440, plank2: 0x5e4a38, plank3: 0x76604a, dark: 0x2e2218, pile: 0x4a3424, beam: 0x5a3e26, bollard: 0x3a3430, post: 0x5a3e26, rope: 0xc8a870,
         port: 0x2a1c14, boat: 0x6a4a30, boatSeat: 0x9a7048, wheel: 0x7a5030, island: 0x3a3a44, islandTop: 0x4e5a4c,
         charred: 0x2a1e18, charredWale: 0x5a2418, charredDeck: 0x3a2a20, charredSail: 0x3a3028, fireGlow: 0xffa040 },
     },
     start: { ...start, yaw: r3(face(start.x, start.z, SPANS['shore-gate'].from)) },
     bonfires: [],
-    gated: [...SPOTS.map(zoneOf), wardenZone],
+    gated,
     dispersed: [],
     story: {
       boss: 'bellWarden', lantern: 'bell',

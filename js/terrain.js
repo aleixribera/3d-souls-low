@@ -25,7 +25,10 @@ const EDGE_KINDS = ['wall', 'rail', 'open', 'rock'];
 const edgeSolidKind = k => k === 'rock' ? 'wall' : k;
 // (pass 386) A region's `railGuard` (m): bodies meet its rails that much higher than they are drawn (`bodyTop`), an unseen
 // wall no jump or knock clears; the camera and sight still look over the rail as drawn (it stays `low`).
-const railGuardOf = (R, p) => p.kind === 'rail' && R.src.railGuard ? { bodyTop: p.y1 + R.src.railGuard } : null;
+// (pass 427) `rockGuard` (m) does the same for a region's low 'rock' sides (a rim of boulders at a drop, rockHeight just
+// over a step): bodies meet them that much higher, and the camera and sight look over them as drawn (`low`).
+const railGuardOf = (R, p) => p.kind === 'rail' && R.src.railGuard ? { bodyTop: p.y1 + R.src.railGuard }
+  : p.kind === 'rock' && R.src.rockGuard ? { bodyTop: p.y1 + R.src.rockGuard, low: true } : null;
 const rockTop = (R, hAx, side) => { const h = R.src.rockHeight, v = typeof h === 'number' ? h : h && h[side]; return hAx + Math.min(R.height, v ?? R.height); };
 const EDGES = {   // fixed coordinate (rect index), outward sign, the axis the edge runs along (rect indices lo/hi)
   n: { at: 3, out: 1, along: 'x', lo: 0, hi: 1, opp: 's' },
@@ -271,7 +274,7 @@ function buildTerrain(L) {
       if (lowest < Infinity) piece('face', a, b, Math.max(lowest, below), hA);
     }
     for (const p of pieces) {
-      const inside = p.kind === 'rail' || p.kind === 'face', t = p.kind === 'rail' ? H.railThickness : T;
+      const rim = p.kind === 'rail' || (p.kind === 'rock' && !!R.src.rockGuard), inside = rim || p.kind === 'face', t = rim ? H.railThickness : T;   // (pass 427) a guarded rock rim stands as a rail does
       const [c0, c1] = inside ? (E.out > 0 ? [at - t, at] : [at, at + t]) : (E.out > 0 ? [at, at + t] : [at - t, at]);
       const b = E.along === 'x' ? box(p.a, p.b, c0, c1, p.y0, p.y1) : box(c0, c1, p.a, p.b, p.y0, p.y1);
       if (b) solids.push(Object.assign(b, { kind: edgeSolidKind(p.kind), region: R, edge: k, low: p.kind === 'rail', ...railGuardOf(R, p), ...(p.kind === 'rock' ? { rock: true,
@@ -322,7 +325,7 @@ function buildTerrain(L) {
         if (!same && lowest < Infinity) piece('face', a, b, lowest, hA);
       }
       for (const p of pieces) {
-        const walled = p.kind === 'wall' || p.kind === 'rock', inside = !walled, t = p.kind === 'rail' ? H.railThickness : T;
+        const rim = p.kind === 'rail' || (p.kind === 'rock' && !!R.src.rockGuard), walled = !rim && (p.kind === 'wall' || p.kind === 'rock'), inside = !walled, t = rim ? H.railThickness : T;   // (pass 427) a guarded rock rim stands as a rail does
         // past a convex corner by T / 2, unless another region lies there (a join at the corner)
         const free = (along, out) => { const q = at(along, out); return !regions.some(O => O !== R && inRegion(O, ...q) && O.lo < R.top && O.top > R.lo); };
         const a = p.a - (walled && p.a < eps && convex(i) && free(-T / 2, T / 2) ? T / 2 : 0);

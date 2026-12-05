@@ -92,6 +92,6 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 - After freeflow: Hunger parried press (404: `reel` 1: 0); swing smear.
 - Found (pass 395): a `posture` with no `chest` lets the chest drift (the Echo folded double); hrTurnkey too.
 - Hushfall (415), after freeflow: the bot wins few fights (most settled at 90 s, 3-10 deaths); Carillon parried figure into the blow (sweep overlap 0-5). Echo/dog faces, Warden's mitts. Fresh-play falls 3 a run on main too (423 and its baseline: deaths at -10 off spans and ledges, no foe near).
-- Hushfall places (423, 1 of 2): sea pillars, rope bridges, bell frames done; reader still FAIL: tops read as flat parade grounds (no drop seen from the game camera), Hook Rock's tiled floor, far pillars pale placeholders, no red-roof huts (board). Sweep overlap 25 (main 54).
+- Cut (pass 427): Hushfall places to the board. Shipped: own basalt tops, boulder rims, column cliffs, red-roof huts (PASS). FAIL: tops still read as sand fields, no cliff into teal sea seen from the fight, far ring fades beige. Needs narrower tops or edge in view, cooler thinner haze.
 - After freeflow (407): boss tries at 64 fights: Brann 1.1, Hunger 1.5 (400's 4.0: 8 fights' noise), Bertil 3.0. Retune then.
 - Hook Rock (419): no storm, the reader's worst find after its palette: no rain, wet sheen or wind ("a calm grey terrace"); open terraces near Hushfall's. zfight 2 left (stair ends against rock, z -38 and x 44).

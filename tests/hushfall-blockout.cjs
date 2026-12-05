@@ -20,6 +20,9 @@ assert.equal(toHush && toHush.to, 'hushfall', `Hook Rock's end sails to Hushfall
 const railed = [...L.rooms, ...L.ramps].filter(r => [].concat(Array.isArray(r.edges) ? r.edges : Object.values(r.edges || {})).includes('rail'));
 assert.ok(railed.length > 20 && railed.every(r => r.railGuard >= 2), `every railed floor has a railGuard (${railed.filter(r => !(r.railGuard >= 2)).map(r => r.id).join(', ')})`);
 assert.ok(!L.blockout && !/block-out/i.test(L.name), 'Hushfall is the built island, not a block-out');
+// (pass 427) A top's rim is a line of boulders (a low 'rock' side); the same unseen guard stands over it as over a rail.
+const rimmed = L.rooms.filter(r => [].concat(r.edges || []).includes('rock'));
+assert.ok(rimmed.length >= 10 && rimmed.every(r => r.rockGuard >= 2 && r.rockHeight > 0), `every rock-rimmed top has a rockGuard (${rimmed.filter(r => !(r.rockGuard >= 2)).map(r => r.id).join(', ')})`);
 const zones = L.gated, boss = zones[zones.length - 1], fights = zones.slice(0, -1);
 const foes = fights.reduce((n, g) => n + g.enemies.length, 0);
 
