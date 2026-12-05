@@ -6,6 +6,7 @@
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.302.0', title: 'A drowned harbourmaster', text: 'Old Ostrey wears a black cowl now, eyes burning under it, and swings a ship\'s anchor. New moves: he lures you with his lantern, rakes the anchor back after a slam, pins you under it, and whirls his lit lantern round him.' },
   { version: 'v7.301.0', title: 'Steel rings', text: 'A blow on a shield now bounces off with a clang: your swing ends and you are pushed back, so stop hammering a raised guard. Foes keep their swing through your light blows once it is thrown, so trading hits is a choice; hit them first or use a heavy to stagger them. Your own heavy no longer breaks on a light hit.' },
   { version: 'v7.300.0', title: 'Straw dummies on Gull Rock', text: 'The yard\'s training dummies are real straw dummies now: a post in a cairn, a bound straw body, a sack head, and a wooden practice arm whose red padded end swings at you.' },
   { version: 'v7.299.0', title: 'Weight and a new yard', text: 'Combat is slower and heavier: every blow commits you, but a dodge or block you press always comes out. Foes punish a whiffed swing. A new tutorial yard teaches every move on straw dummies, one step at a time. Captain Brann, Aldric, the King\'s Blade and Big Bertil are reworked and scarier. Holding a direction runs straight, the counter after a deflect hits the foe you deflected, and the game opens straight on the title.' },
