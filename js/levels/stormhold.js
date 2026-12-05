@@ -105,10 +105,10 @@ const STORMHOLD = (() => {
     { id: 'stilts', at: [-70, 54], y: 4, r: 11, from: [-71, 42], trigger: [-86, -50, 38, 66], way: { x: -68, z: 66, along: 'x', width: 16 } },
     { id: 'nets', at: [-68, 78], y: 4, r: 10, from: [-69, 66], trigger: [-86, -50, 66, 84], way: { x: -64, z: 88, along: 'x', width: 14 } },
     { id: 'racks', at: [-58, 104], y: 4, r: 13, from: [-64, 88], trigger: RACKS, way: { x: -42, z: 108, along: 'z', width: 8 } },
-    { id: 'tryworks', at: [-14, 116], y: 2, r: 12, from: [-26, 108], trigger: TRY, way: { x: -2, z: 128, along: 'z', width: 10 } },
+    { id: 'tryworks', at: [-14, 116], y: 2, r: 12, from: [-26, 108], trigger: TRY, way: { x: -2, z: 128, along: 'z', width: 10 },
+      lantern: { x: -4, z: 126, yaw: r3(PI / 2) } },   // the bay's head: the middle of the road
     { id: 'chapel', at: [14, 134], y: 2, r: 12, from: [0, 128], trigger: CHAPEL, way: { x: 30, z: 128, along: 'z', width: 10 } },
-    { id: 'boatshed', at: [50, 130], y: 2, r: 14, from: [32, 128], trigger: SHED, way: { x: 54, z: 110, along: 'x', width: 8 },
-      lantern: { x: 54, z: 113, yaw: r3(PI) } },
+    { id: 'boatshed', at: [50, 130], y: 2, r: 14, from: [32, 128], trigger: SHED, way: { x: 54, z: 110, along: 'x', width: 8 } },
     { id: 'fishracks', at: [60, 84], y: 4, r: 12, from: [54, 94], trigger: [40, 82, 74, 98], way: { x: 60, z: 74, along: 'x', width: 14 } },
     { id: 'lofts', at: [60, 68], y: 4, r: 10, from: [60, 78], trigger: [40, 82, 56, 74], way: { x: 60, z: 60, along: 'x', width: 8 } },
     { id: 'harbour', at: [62, 28], y: 3, r: 14, from: [60, 46], trigger: HARBOUR, way: { x: 42, z: 36, along: 'z', width: 10 },
@@ -118,7 +118,7 @@ const STORMHOLD = (() => {
   // The storm (js/storm-mark.js): how long the sky waits, how long a mark lasts, what its bolt takes. Picked by play
   // (pass 441, `Call:` lines in its commits): long enough to hand it on and to keep it off you, short enough that every
   // fight sees it fall more than once.
-  const storm = { first: 1.5, again: 3, count: 7, pass: 2.2, guard: 0.35, bolt: { player: 0.22, foe: 0.6, boss: 0.05 }, splash: { radius: 3.4, share: 0.5 } };
+  const storm = { first: 1.5, again: 4, count: 9, pass: 2.2, guard: 1, back: 'red', bolt: { player: 0.06, foe: 0.6, boss: 0.05 }, splash: { radius: 3.4, share: 0.5 } };
   const KIND = { flenser: 'shFlenser', whaler: 'shWhaler', gull: 'shGull', wife: 'shStormWife', brother: 'shBrother' };
   const fill = typeof STORMHOLD_FOES !== 'undefined' ? STORMHOLD_FOES : {};
   const zoneOf = S => {
@@ -133,7 +133,7 @@ const STORMHOLD = (() => {
       ...(S.lantern ? { lantern: S.lantern } : {}), floor: S.y, why: (F.why || `a stand-in at the ${S.id}`).slice(0, 90), enemies };
   };
   const AGATHE = [-8, 3, 36];
-  const bossZone = { id: 'sh-deck', might: { damage: 0.85, health: 1.9, pace: 1.1, rest: 1.4 }, view: { distance: 1.3 }, trigger: DECK, floor: 3, storm: true,
+  const bossZone = { id: 'sh-deck', might: { damage: 0.95, health: 2, pace: 1.15 }, view: { distance: 1.3 }, trigger: DECK, floor: 3, storm: true,
     way: { x: -28, z: 36, along: 'z', width: 6 }, why: 'Mother Agathe on the flensing deck at the end of the pier, in her storm',
     enemies: [{ enemy: 'agathe', spawn: { x: AGATHE[0], y: AGATHE[1], z: AGATHE[2], yaw: r3(face(AGATHE[0], AGATHE[2], [16, 36])) } }] };
 
@@ -156,7 +156,7 @@ const STORMHOLD = (() => {
     turns: { at: 1, fighters: 3 },
     name: 'Stormhold',
     description: 'Mother Agathe\'s whaling village in the endless storm. The storm marks one of you: a blow hands it on.',
-    help: 'Checkpoints: the lanterns at the boatshed and at the pier head.',
+    help: 'Checkpoints: the lanterns at the try-works and at the pier head.',
     wallHeight: 7, gateHeight: 3.2, gateThickness: 0.5,
     atmosphere, rooms, ramps, blocks: [], houses: [], props: [], storm,
     realm: { lightning: { every: [5, 10], color: 0xc8dcff }, weather: [{ kind: 'rain', amount: 1.4 }] },

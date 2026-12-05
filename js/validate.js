@@ -1298,11 +1298,11 @@ function validateData({ visual = true } = {}) {
     for (const k of ['wakeZones', 'clearGates', 'steer', 'fullTracking']) if (k in L) need(typeof L[k] === 'boolean', `${where}: ${k} must be true or false.`);
     if ('storm' in L) {   // (pass 441) a level's storm (js/storm-mark.js): its mark's clock, and what its bolt takes
       const S = L.storm, share = v => num(v) && v >= 0 && v <= 1, B = S && S.bolt, P = S && S.splash;
-      need(!!S && typeof S === 'object' && Object.keys(S).every(k => ['first', 'again', 'count', 'pass', 'guard', 'bolt', 'splash'].includes(k))
+      need(!!S && typeof S === 'object' && Object.keys(S).every(k => ['first', 'again', 'count', 'pass', 'guard', 'back', 'bolt', 'splash'].includes(k)) && (!('back' in S) || S.back === 'red')
         && ['first', 'again', 'pass', 'guard'].every(k => num(S[k]) && S[k] >= 0) && num(S.count) && S.count >= 2 && S.pass > 0 && S.pass < S.count
         && !!B && ['player', 'foe', 'boss'].every(k => share(B[k])) && Object.keys(B).length === 3
         && !!P && num(P.radius) && P.radius > 0 && P.radius <= 12 && share(P.share) && Object.keys(P).length === 2,
-        `${where}: storm is { first, again, count (2 s or more), pass (under count), guard (s, 0 or more), bolt: { player, foe, boss } (shares of a bar, 0-1), splash: { radius (m, up to 12), share (0-1) } }.`);
+        `${where}: storm is { first, again, count (2 s or more), pass (under count), guard (s, 0 or more), back ('red': a foe hands it back only with a red blow; left out, any), bolt: { player, foe, boss } (shares of a bar, 0-1), splash: { radius (m, up to 12), share (0-1) } }.`);
     }
     if ('wind' in L) {   // (pass 432) a level's gusts (js/wind.js)
       const W = L.wind, pair = v => Array.isArray(v) && v.length === 2 && v.every(num) && v[0] > 0 && v[0] <= v[1] && v[1] <= 60;

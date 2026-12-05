@@ -8,6 +8,8 @@
 //       count  s a fresh mark lasts before the bolt falls on whoever wears it (passing never restarts it);
 //       pass   s a passed mark always has left at least (never less than a moment to answer);
 //       guard  s after a pass before the new wearer can hand it back (one blow never bounces it twice);
+//       back   'red': a marked foe hands it on only with a red blow (one no counter turns: dodge it and he keeps it);
+//              left out, with any blow;
 //       bolt   what the bolt takes from its wearer: a share of the player's bar, of a foe's, of a boss's;
 //       splash radius m round the wearer the bolt also takes `share` of that from every other body (a player in a dodge's
 //              i-frames is spared, as from any blow);
@@ -15,7 +17,7 @@
 // The rule, as the player meets it:
 //   - while one of a storm zone's foes fights the player, the storm marks him `first` s in; the mark runs `count` s;
 //   - a blow its wearer lands (not turned by a guard, not a stun, not a takedown: a `strike` event, unblocked) hands it to
-//     the body struck, a player or a foe of that fight; a marked foe's next attack comes at once (it wants rid of it);
+//     the body struck, a player or a foe of that fight (a marked foe hands it back with its own blows, at its own pace);
 //   - at zero the bolt falls on the wearer and splashes those near; then the sky waits `again` s and marks the player;
 //   - a wearer that dies or leaves the fight takes the mark with it (the sky waits `again`); the fight over, it clears.
 // Events: stormMark { body, from, left, count }, stormBolt { body, x, y, z, radius, struck }, stormClear { reason }.
@@ -33,7 +35,6 @@ const stormMark = (() => {
   function mark(S, L, body, from) {
     S.left = from ? Math.max(S.left, L.pass) : L.count; S.count = L.count;
     S.holder = body; S.guard = from ? L.guard : 0; S.marks++;
-    if (!isPlayer(body) && body.cooldown > 0.15) body.cooldown = 0.15;   // a marked foe comes for you at once, to hand it back
     events.emit('stormMark', { body, from: from || null, left: S.left, count: L.count });
   }
   // The bolt's bite on one body: `share` of its bar (a player's, a foe's or a boss's), as a heavy blow from the sky.
@@ -67,6 +68,7 @@ const stormMark = (() => {
     const game = typeof Game !== 'undefined' ? Game : null, S = game && game.stormState;
     if (!S || !S.holder || !S.zone || d.blocked || d.attacker !== S.holder || S.guard > 0 || !d.target || d.target === S.holder) return;
     if (d.strike && d.strike.stun) return;
+    if (game.level.storm.back === 'red' && !isPlayer(S.holder) && !(d.strike && d.strike.rollOnly)) return;   // a blue blow, even landed, keeps it on him
     const T = d.target, ok = isPlayer(T) ? T.alive() : T.alive() && S.zone.actors.includes(T) && !T.training;
     if (ok) mark(S, game.level.storm, T, S.holder);
   });

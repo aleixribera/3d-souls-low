@@ -4,7 +4,7 @@
 // - Confetti Key's end sails here (tier 4 to tier 5, STORY.md "The order");
 // - the islands' foes grow as a trend (pass 417: the least-squares line through their counts rises), and Stormhold has
 //   more fights and foes than Confetti Key before it;
-// - a lantern right before Mother Agathe (VISION: one before the boss always), one more after the miniboss;
+// - a lantern right before Mother Agathe (VISION: one before the boss always), one more in the middle of the road;
 // - every fight is under the storm (the island's rule), and every spot has a way in and a scene stand point;
 // - the fights grow toward the boss: the last fight before her the biggest crowd;
 // - the level's script cheap to build, under Corvel's (recipe step 2).
@@ -37,7 +37,7 @@ const sizes = fights.map(g => g.enemies.length);
 assert.equal(Math.max(...sizes), sizes[sizes.length - 1], `the last fight before her the biggest crowd (${sizes.join(' ')})`);
 const cps = zones.map((g, i) => g.lantern ? i : -1).filter(i => i >= 0);
 assert.ok(cps.includes(zones.length - 2), `a lantern right before the boss (lanterns at ${cps.map(i => zones[i].id).join(', ')})`);
-assert.ok(cps.some(i => zones[i].enemies.some(m => m.enemy === 'shBrother')), 'and one after the miniboss');
+assert.ok(cps.length === 2 && Math.abs(cps[0] - (zones.length - 2) / 2) <= 1, `and the other in the middle of the road (at ${zones[cps[0]].id})`);
 assert.ok(zones.every(g => g.storm === true) && L.storm, 'every fight, hers too, under the storm');
 assert.equal(L.spots.length, zones.length, 'a spot per zone, the boss\'s last');
 for (const [i, S] of L.spots.entries()) {

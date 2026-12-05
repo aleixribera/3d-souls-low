@@ -21,7 +21,7 @@ const heard = { stormMark: [], stormBolt: [] };
 for (const k of Object.keys(heard)) events.on(k, q => heard[k].push({ ...q, t }));
 let t = 0;
 const step = (secs, foesToo = false) => { for (let i = 0; i < Math.ceil(secs / dt); i++) { t += dt; if (foesToo) for (const e of foes) if (e.alive()) e.update(dt, p); storm.update(Game, dt, p); } };
-const strike = (attacker, target, o = {}) => events.emit('strike', { strike: { damage: 1, ...(o.stun ? { stun: true } : {}) }, attacker, target, at: { x: 0, y: 0, z: 0 }, blocked: !!o.blocked });
+const strike = (attacker, target, o = {}) => events.emit('strike', { strike: { damage: 1, ...(o.stun ? { stun: true } : {}), ...(o.red ? { rollOnly: true } : {}) }, attacker, target, at: { x: 0, y: 0, z: 0 }, blocked: !!o.blocked });
 
 step(1);
 assert.equal(storm.wearer(Game), null, 'no storm before the fight wakes');
@@ -41,7 +41,8 @@ assert.ok(Math.abs(storm.wearer(Game).left - Math.max(leftBefore, L.pass)) < 1e-
 strike(foes[0], p); assert.equal(storm.wearer(Game).body, foes[0], 'not straight back inside the guard');
 step(L.guard + 0.05);
 // Its wearer's blow hands it back; then the player passes it to the second foe, standing beside the third.
-strike(foes[0], p); assert.equal(storm.wearer(Game).body, p, 'its wearer\'s landed blow hands it back');
+strike(foes[0], p); assert.equal(storm.wearer(Game).body, L.back === 'red' ? foes[0] : p, 'a blue blow landed keeps it on him (back: red)');
+strike(foes[0], p, { red: true }); assert.equal(storm.wearer(Game).body, p, 'its wearer\'s landed red blow hands it back');
 step(L.guard + 0.05);
 foes[2].x = foes[1].x + 1.2; foes[2].z = foes[1].z; foes[2].y = foes[1].y;
 const near0 = foes[2].hp, far = foes[0]; far.x = foes[1].x + 12; const far0 = far.hp, w0 = foes[1].hp;

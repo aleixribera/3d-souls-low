@@ -16,7 +16,7 @@ So every fight is a game of hot potato with the sky:
 - **You wear it:** land a blow and it is his. Pick who: the bolt hurts whoever wears it and splashes those beside
   him, so the foe in the middle of a crowd is the best one to hand it to; the big son who would take three blows to
   stagger takes one bolt.
-- **He wears it:** now his blow is the one that matters. A marked foe comes for you at once to hand it back, and
+- **He wears it:** now his blow is the one that matters. A marked foe wants it gone, but only his red blows hand it back (a blue one, even landed, does not), and
   every blue you counter and every red you dodge keeps it on him. Your own blows on him do nothing to the mark: let
   him wear it out, and be out of his splash when it falls.
 - **The clock never resets:** a mark passed late comes back late. Passing it never leaves less than a moment to
@@ -141,3 +141,15 @@ Zone ids are `sh-<spot>`; every fight is under the storm (`storm: true`). Who st
   walks, yards and the deck are planks now (`ground: 'boards'`, a new surface of long boards side by side), the sky low
   black-blue cloud, and the crown and its floor ring thicker and brighter so the wearer reads in a crowd. Override: if
   the next reader still names the floor, the walks need real stilts under them (sea-dress `decks`, which takes rects).
+- **Pass 441, playable.** fresh-play (`docs/islands/stormhold/play/`): shore to Mother Agathe's fall, nothing stuck,
+  console clean. The first runs looped on the west horn: the bolts on the player took more than every foe's blow
+  together (a new player lands a blow inside the mark's clock only a third of the time, and the sky marks him again
+  and again). Calls: the bolt on its wearer is a sting, not the killer (a small share of his bar; the reward is
+  handing it on, a large share of a foe's); a marked foe hands it back only with a red blow (`back: 'red'`: a blue one
+  you take or turn keeps it on him), so passing it is a choice that sticks; a longer clock and a longer quiet between
+  marks; the middle lantern at the try-works (the bay's head, the middle of the road), the last at the pier head.
+  Agathe on the deck: `might` picked by `CLIMB=1 ONLY=agathe MIGHT=... story-curve 16` until a new player takes tries
+  inside the tier-5 guide. Override: if a person never sees the sky mark a foe (never lands a blow in time), the clock
+  is too short; if the island plays as if the storm were not there, the sting is too small.
+  The climb (`story-curve`, arena fights) does not run island rules, so it never sees the storm: fresh-play is its
+  measure.

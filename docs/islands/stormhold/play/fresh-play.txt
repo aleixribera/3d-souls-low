@@ -1,0 +1,40 @@
+t 0 s: fight sh-shingle wakes, 4 awake; walked 0 s since the last fight's end
+t 36 s: fight sh-shingle over in 36 s (peak 4 at once)
+t 40 s: fight sh-lighthouse wakes, 5 awake; walked 5 s since the last fight's end
+t 73 s: fight sh-lighthouse over in 32 s (peak 5 at once)
+t 79 s: fight sh-stilts wakes, 5 awake; walked 6 s since the last fight's end
+t 120 s: fight sh-stilts over in 41 s (peak 5 at once)
+t 121 s: fight sh-nets wakes, 5 awake; walked 2 s since the last fight's end
+t 247 s: fight sh-nets+sh-racks over in 125 s (peak 8 at once)
+t 253 s: fight sh-tryworks wakes, 6 awake; walked 6 s since the last fight's end
+t 325 s: fight sh-tryworks over in 73 s (peak 6 at once)
+t 329 s: fight sh-chapel wakes, 7 awake; walked 4 s since the last fight's end
+t 388 s: fight sh-chapel over in 59 s (peak 7 at once)
+t 389 s: lantern sh-tryworks lit: health full true
+t 395 s: fight sh-boatshed wakes, 4 awake; walked 7 s since the last fight's end
+t 395 s: forced a death in sh-boatshed (past checkpoint sh-tryworks): the fights before stay won (7), its foes all stand again (true), full health (true), back at the checkpoint -4,126 (true)
+t 400 s: fight sh-boatshed wakes, 4 awake; walked 5 s since the last fight's end
+t 439 s: fight sh-boatshed over in 40 s (peak 4 at once)
+t 446 s: fight sh-fishracks wakes, 7 awake; walked 7 s since the last fight's end
+t 497 s: fight sh-fishracks over in 51 s (peak 7 at once)
+t 500 s: fight sh-lofts wakes, 8 awake; walked 3 s since the last fight's end
+t 583 s: every foe of sh-lofts+sh-harbour went back to its post, the fight not won (it wakes again on the next approach)
+t 586 s: fight sh-harbour wakes, 11 awake; walked 89 s since the last fight's end
+t 620 s: every foe of sh-harbour went back to its post, the fight not won (it wakes again on the next approach)
+t 623 s: fight sh-harbour wakes, 8 awake; walked 126 s since the last fight's end
+t 696 s: fight sh-harbour over in 73 s (peak 8 at once)
+t 698 s: lantern sh-harbour lit: health full true
+t 702 s: scene sh-agathe starts, camera at 27.01,4.89,37.50 looking at 21.47,4.50,37.00, yaw 10.88, player 21.92,3.00,37.00
+t 704 s: fight sh-deck wakes, 1 awake; walked 8 s since the last fight's end
+
+fights:
+sh-shingle: peak 4 awake, 36 s
+sh-lighthouse: peak 5 awake, 32 s
+sh-stilts: peak 5 awake, 41 s
+sh-nets+sh-racks: peak 8 awake, 125 s
+sh-tryworks: peak 6 awake, 73 s
+sh-chapel: peak 7 awake, 59 s
+sh-boatshed: peak 4 awake, 40 s
+sh-fishracks: peak 7 awake, 51 s
+sh-harbour: peak 8 awake, 73 s
+

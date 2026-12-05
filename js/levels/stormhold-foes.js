@@ -12,9 +12,9 @@ const STORMHOLD_FOES = (() => {
   const at = (f, s, a) => ({ ...f, at: [s, a] });
   return {
     // ---- the west horn: the storm's rule taught ----
-    shingle: { why: 'three flensers on the stones meet the stranger the storm has marked', foes: [at(F, -3, 3), at(F, 3, 4), at(F, 0, 7)] },
-    lighthouse: { why: 'a Storm Wife at the lighthouse calls the sky down while her flensers close', foes: [at(Wf, 0, 9), at(F, -4, 3), at(F, 4, 3), at(F, 0, 5)] },
-    stilts: { why: 'one of her sons blocks the stilt-walk with the flensers behind him', foes: [at(W, 0, 6), at(F, -4, 3), at(F, 4, 4), at(F, -2, 9)] },
+    shingle: { why: 'three flensers on the stones meet the stranger the storm has marked', foes: [at(F, -3, 3), at(F, 3, 4), at(F, 0, 7), at(F, -5, 8)] },
+    lighthouse: { why: 'a Storm Wife at the lighthouse calls the sky down while her flensers close', foes: [at(Wf, 0, 9), at(F, -4, 3), at(F, 4, 3), at(F, 0, 5), at(F, 5, 7)] },
+    stilts: { why: 'one of her sons blocks the stilt-walk with the flensers behind him', foes: [at(W, 0, 6), at(F, -4, 3), at(F, 4, 4), at(F, -2, 9), at(F, 3, 9)] },
     nets: { why: 'the gulls run the net-menders\' walk, the menders with them', foes: [at(G, -4, 7), at(G, 4, 8), at(F, -3, 2), at(F, 3, 3), at(F, 0, 6)] },
     racks: { why: 'a son and a widow among the drying racks, the square full of flensers', foes: [at(W, -3, 8), at(Wf, 4, 11), at(F, -4, 3), at(F, 3, 3), at(F, 0, 5)] },
     // ---- the bay's head ----
