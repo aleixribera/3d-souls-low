@@ -5,7 +5,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 ## Now
 - 382 (Broken): CI green (run 47514318938).
 - 361 (Camera, notes 1-3): met (`docs/camera.md`). Open: walk hidden 3->8, cut 5->10; proximity hold.
-- Pass 373 (Story, S5 clean slate, 1 of 2): old road, foes, models, tests, drafts out (`docs/clean-slate.md`); check: game loads, Story runs Gull Rock then Corvel, Rush every boss, lobby, CI green.
+- 373 (Story, S5 clean slate): 1 of 2 met, road, lore, drafts, re-skins out; next foes, dead engine (`docs/clean-slate.md`).
 - 378 (Combat, note 11, 2 of 2): guard out front, overhead lifted, run arm swings; judges 6/6/6, stance and thrust cut (BACKLOG); on `wip/pass-378`.
 - S5 block-outs, #dev (`docs/story/<island>-progress.md`): 370 Hook Rock met (380 foes 1/3, 0/3); 371 Hushfall met,
   `wip/pass-371`; 369 Mosshorn met (12 fights, 19 stand-ins, walked rim to boss), `wip/pass-369`, red CI fix pushed.
