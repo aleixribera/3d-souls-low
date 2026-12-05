@@ -3,7 +3,7 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-- 325 (Combat camera): met, judges 3/3 (`docs/camera.md`). Next: player covers the foe close in.
+- Pass 335 (Combat camera): pass 2 of 2; check: locked foe not covered (`lock-camera` cover), gangway hidden <= 4, keys 0 deg, jerk at 325.
 - 324 (Story): S4 off the ground met, at the line.
 - Pass 330 (Story): Corvel foes' look 2/2: judges 3/4/4, cut; door stops at the player (`door-probe`).
 - Pass 294 (Bosses): Aldric reworked; awaiting Aleix.
