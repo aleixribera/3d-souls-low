@@ -105,9 +105,31 @@ Zone ids are `hf-<spot>`. 25 foes in 13 fights (Hook Rock's block-out: 22).
   - Open: a toll's knock-down shows as a flinch on a friend's body (player frames carry no `downFor`). The Timekeeper's beat
     filling the bells and a heavy blow tolling one (sheet) wait for the foes as behaviour data.
 
+- **Pass 395, Hushfall's own foes.** The stand-ins are gone: four kinds (`js/data/hushfall-kinds.js`), each its own
+  Blender figure (`tools/blender/hf_*.py` on `hookrock_kit.py`, `js/baked/hushfall-foes.js`), placed by kind (`KIND` in
+  `js/levels/hushfall.js`); 25 foes in 13 fights.
+  - The Echo (novice, 2.4 m, white mouthless face, staff): stalks in (`moves.approach: stalk`); Staff Pair, Hushing Palm,
+    Staff Vault. The Timekeeper (stooped old monk, red wooden-fish drum): keeps a `beat` (a tock each 0.8 s, quicker as he
+    weakens) that is heard (noise 7 m) and fills the nearest bell (14 m, 18 tocks to full: about 14 s of a fight beside
+    him); his guard is up only on the tock (`beat.guard`, two turned blows earn the Answering Rap); none at prayer.
+    Drumroll, the Long Rest. The Temple Dogs (bronze lion-dogs, gold manes): `circle` + `pack` (opposite sides) + `pounce`;
+    Snap, Pounce, Pinning Bite (holds 1 s). The Carillon (miniboss, five bells in a frame on his back, mallet): the heavy
+    whose Bell Strike tolls the bell it lands by (a hit's `bell: 'toll'`, at most once per bell each 20 s,
+    `CONFIG.bells.strike`): the Belfry Rock gets one great bell. Toll Ring, Two Strikes, Bronze Palm. All `kite: 0`.
+  - Proof: `tests/hushfall-foes.cjs` (the beat fills a bell, guard on the tock only, none at prayer, the strike tolls,
+    no stand-ins, 25+), `tests/hushfall-foe-figures.cjs` (budgets, outward faces, the builds apart), bells, noise,
+    blockout, fair-attacks, foe-moves green. Frames `docs/scorecard/now/hushfall-foes-*.jpg` (`tools/hushfall-foe-frames.cjs`).
+    Judges (blind, 3): told apart 3/3, finished 3/3; their polish: the two robed monks part by colour more than outline
+    in a crowd, the Dog's green flat, the Carillon's mallet a plain block.
+  - `story-curve CLIMB`: the Belfry 0.8 of the boss (was 1.03 with 820 hp), stair-1 raised (might 1.3/1.5); still flagged:
+    the second half easier than the first (the Dogs' fights are the hardest).
+  - Found: a model whose `posture` names no `chest` let its chest drift (the Echo folded double in idle); the Echo's
+    posture now names it. Hook Rock's `hrTurnkey` has the same gap (BACKLOG).
+  - Open: the Echo's replay of your last string, the Carillon's bells cut off one by one, the Dogs' Pincer.
+
 ## Next
 
-1. The foes as behaviour data (PLAN S5), replacing the stand-ins by kind.
+1. The Echo's replay, the Carillon's cut bells, the Dogs' Pincer (sheet "Foes"); the second half's curve.
 2. The level tools (`camera-walk`, `glitch-sweep`, `fresh-play`, `story-curve`) reading this level, once pass 366's
    level-wide tools land; then `tests/way-finding.cjs` gets the island.
 3. The Bell Warden's model to its 14,000-triangle budget (S4b), before the island ships.

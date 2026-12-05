@@ -878,6 +878,16 @@ function validateData({ visual = true } = {}) {
     if (d.spacing !== undefined) need(d.spacing === false || (d.spacing && typeof d.spacing === 'object' && Object.keys(d.spacing).every(k => k === 'gap') && num(d.spacing.gap) && d.spacing.gap >= 0 && d.spacing.gap <= 4),
       `Enemy "${d.id}": spacing is false (no spacing in a group) or { gap } (m between its body and another foe's, 0 to 4).`);   // pass 347, Enemy.spacingSteer
     if (d.holdGround !== undefined) need(d.holdGround === false, `Enemy "${d.id}": holdGround is false (it backs off from a player in its reach, pass 364) or left out.`);
+    if (d.beat !== undefined) {   // (pass 395) a foe that keeps time (Enemy.keepBeat; js/game-level.js bells hears each tock)
+      const B = d.beat;
+      need(B && typeof B === 'object' && Object.keys(B).every(k => ['every', 'quicken', 'blows', 'reach', 'ring', 'guard'].includes(k))
+        && num(B.every) && B.every >= 0.4 && B.every <= 3 && num(B.quicken) && B.quicken >= 0.4 && B.quicken <= 1 && num(B.blows) && B.blows >= 0 && B.blows <= 2
+        && num(B.reach) && B.reach >= 0 && B.reach <= 30 && (B.ring === undefined || (num(B.ring) && B.ring >= 0 && B.ring <= 30))
+        && (B.guard === undefined || (num(B.guard) && B.guard > 0 && B.guard < B.every * B.quicken / 2 && !!d.guard)) && !isBossDef(d),
+        `Enemy "${d.id}": beat needs every (s, 0.4 to 3), quicken (0.4 to 1), blows (0 to 2), reach (m, up to 30), ring (m, up to 30) if given and guard (s, under half its quickest beat, with a guard) if given; never a boss.`);
+    }
+    for (const a of d.attacks || []) for (const h of (a && a.hits) || []) if (h && 'bell' in h)   // (pass 395) a blow that tolls the bell it lands by
+      need(h.bell === 'toll' && a.heavy === true && h.startup >= 0.9, `Enemy "${d.id}" attack "${a.id}": a hit's bell is 'toll', on a heavy attack with a 0.9 s wind-up or more (the bell's shake follows).`);
     if (d.moves !== undefined) {   // (pass 374) foe movement as data (js/foe-moves.js); its header says what each block does
       const M = d.moves, A = M && M.approach, pair = v => Array.isArray(v) && v.length === 2 && v.every(num) && v[0] >= 0 && v[0] <= v[1];
       const share = v => num(v) && v >= 0 && v <= 1, tag = `Enemy "${d.id}": moves`;

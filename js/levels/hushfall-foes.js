@@ -6,9 +6,8 @@
 // silence rule: 'prayer' kneeling with their backs to the way in, 'asleep', 'chase' coming at you, 'open' already up),
 // `foes` ({ kind, at: [side, ahead] m from the spot's centre, ahead away from the way in, side to its left }), `might`
 // (the zone's, js/game-level.js).
-// `kind` is the sheet's foe: Echo, Timekeeper, Dog (the Temple Dogs, always two), Carillon (the miniboss). Until foe
-// behaviour is data (PLAN S5) each kind stands in as one of Corvel's crew (`STAND_IN`), so the block-out plays end to
-// end; the real foes replace them by kind, never by spot.
+// `kind` is the sheet's foe: Echo, Timekeeper, Dog (the Temple Dogs, always two), Carillon (the miniboss), each its own
+// built foe since pass 395 (js/data/hushfall-kinds.js; js/levels/hushfall.js KIND); Corvel's crew stood in before.
 // Counts (VISION: each island more foes than the one before): 25 foes in 13 fights, against Hook Rock's 22.
 const HUSHFALL_FOES = (() => {
   const E = { kind: 'echo' }, T = { kind: 'timekeeper' }, D = { kind: 'dog' };
@@ -28,7 +27,7 @@ const HUSHFALL_FOES = (() => {
     'twin-bridges': { why: 'two Temple Dogs, one on each bridge', start: 'chase', foes: [at(D, -6, 4), at(D, 6, 4)] },
     scriptorium: { why: 'a Timekeeper and an Echo copying the rule of silence', start: 'prayer', foes: [at(T, 2, 6), at(E, -4, 3)] },
     // ---- the bell stair, straight up ----
-    'stair-1': { why: 'a Timekeeper beats the climb\'s time on the first ledge', start: 'open', foes: [at(T, 0, 2)] },
+    'stair-1': { why: 'a Timekeeper beats the climb\'s time on the first ledge', start: 'open', might: { damage: 1.3, health: 1.5 }, foes: [at(T, 0, 2)] },
     'stair-2': { why: 'two Temple Dogs and an Echo on the narrow ledge', start: 'chase', foes: [at(D, -4, 1), at(D, 4, 2), at(E, 0, -2)] },
     'last-gate': { why: 'an Echo and a Timekeeper at prayer at the last gate', start: 'prayer', foes: [at(E, -3, 3), at(T, 3, 4)] },
   };

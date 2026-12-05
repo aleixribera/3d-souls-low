@@ -45,7 +45,7 @@ const HUSHFALL = (() => {
     { id: 'gate', c: [-18, 50], r: [15, 13], rot: 0.6, seed: 2, y: 4, bells: [[-26, 52]] },
     { id: 'lantern', c: [18, 90], r: [18, 14], rot: -0.3, seed: 3, y: 5, bells: [[28, 96], [30, 84]] },
     { id: 'cells', c: [-10, 130], r: [16, 12], rot: 0.9, seed: 4, y: 6, bells: [[-18, 136]] },
-    { id: 'belfry', c: [56, 180], r: [23, 18], rot: 0.3, seed: 5, y: 7, bells: [] },   // the Carillon's: his bells are on his back
+    { id: 'belfry', c: [56, 180], r: [23, 18], rot: 0.3, seed: 5, y: 7, bells: [[50, 194]] },   // (pass 395) one great bell: his Bell Strike tolls it; his own five ride on his back
     { id: 'kitchen', c: [106, 154], r: [17, 14], rot: -0.5, seed: 6, y: 8, bells: [[112, 146]] },
     { id: 'hall', c: [142, 192], r: [15, 13], rot: 0.2, seed: 7, y: 9, bells: [[150, 196]] },
     { id: 'scriptorium', c: [122, 236], r: [17, 14], rot: -0.7, seed: 8, y: 11, bells: [[130, 242], [114, 228]] },
@@ -178,8 +178,8 @@ const HUSHFALL = (() => {
   // fight already up wakes as you step in, and hears from afar too. The Temple Dogs hear everything (DOG_HEAR x).
   const HEARING = { prayer: { hear: 1, still: true }, asleep: { hear: 0.6, still: true }, chase: { hear: 1 }, open: { hear: 1 } };
   const ASLEEP_NOTICE = 2, DOG_HEAR = 2.5, FOE_DOWN = 2;   // FOE_DOWN (pass 391): s a toll downs a foe (sheet: 2 s)
-  // Stand-ins by kind until the real foes are data (PLAN S5): Corvel's crew, so the block-out plays end to end.
-  const STAND_IN = { echo: 'harpooner', timekeeper: 'doorBrute', dog: 'harpooner', carillon: 'firstMate' };
+  // Each kind's own foe (pass 395, js/data/hushfall-kinds.js); Corvel's crew stood in before (pass 371).
+  const KIND = { echo: 'hfEcho', timekeeper: 'hfTimekeeper', dog: 'hfDog', carillon: 'hfCarillon' };
   const fill = typeof HUSHFALL_FOES !== 'undefined' ? HUSHFALL_FOES : {};
   const zoneOf = S => {
     const F = fill[S.id] || { foes: [{ kind: 'echo', at: [0, 3] }] }, toward = face(S.at[0], S.at[1], S.from);
@@ -190,7 +190,7 @@ const HUSHFALL = (() => {
       let x = r3(S.at[0] + sx * s + fx * a), z = r3(S.at[1] + sz * s + fz * a);
       if (S.sides) { const B = S.sides[s < 0 ? 0 : 1]; x = r3(B.mid[0] + B.dir[0] * a); z = r3(B.mid[1] + B.dir[1] * a); }   // the twin bridges: one on each
       const yaw = r3(F.start === 'prayer' || F.start === 'asleep' ? face(x, z, S.from) + PI : face(x, z, S.from));   // at prayer: backs to the way in
-      return { enemy: STAND_IN[f.kind], kind: f.kind, spawn: { x, z, ...(S.y !== null ? { y: S.y } : {}), yaw },
+      return { enemy: KIND[f.kind], kind: f.kind, spawn: { x, z, ...(S.y !== null ? { y: S.y } : {}), yaw },
         ...(F.start === 'asleep' ? { behavior: 'slumber', notice: ASLEEP_NOTICE } : {}), ...(f.kind === 'dog' ? { hear: DOG_HEAR } : {}), toll: FOE_DOWN };
     }).map(({ kind, ...m }) => m);
     return { id: `hf-${S.id}`, might: F.might || { damage: 0.9, health: 1.2 }, view: { distance: S.r >= 16 ? 1.2 : 1 }, trigger: S.trigger, way: S.way,

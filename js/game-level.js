@@ -142,12 +142,49 @@ const bells = (() => {
       if (B.front > C.ring) { B.front = -1; B.hit.clear(); }
     }
   }
+  // The nearest bell to (x, z) within `r` m that could hum now: not shaking, tolling or resting, its fight not yet won.
+  function nearestLive(x, y, z, r) {
+    const C = CONFIG.bells; let best = null, bd = r;
+    for (const B of list) {
+      if (B.shake > 0 || B.front >= 0 || B.rest > 0 || !live(B) || Math.abs(y - B.y) > C.reach * 2) continue;
+      const d = Math.hypot(x - B.x, z - B.z); if (d <= bd) { bd = d; best = B; }
+    }
+    return best;
+  }
+  function addBlows(B, k) {
+    const C = CONFIG.bells;
+    B.quiet = 0; B.blows += k;
+    while (B.blows >= C.blows && B.hum < C.steps) { B.blows -= C.blows; B.hum++; if (B.hum >= C.steps) { B.shake = C.shake; B.blows = 0; tell(B, 'shake'); } else tell(B, 'hum'); }
+  }
+  // (pass 395) Foes that ring bells themselves (Hushfall's sheet "Foes"):
+  //  - a def's `beat` (Enemy.keepBeat): each tock is a noise `beat.ring` m wide and adds `beat.blows` blows to the nearest
+  //    live bell within `beat.reach` m, so a long fight beside him fills it on its own;
+  //  - a hit's `bell: 'toll'`: as the blow strikes, the nearest live bell within CONFIG.bells.fill m of where it lands goes
+  //    full and shakes (the whole tell, then the toll), at most once each `strike` s per bell.
+  function foeRings(level, e, C) {
+    if (e.def.beat && (e.tocks || 0) !== (e.tocksHeard || 0)) {
+      e.tocksHeard = e.tocks || 0;
+      const Bt = e.def.beat;
+      if (level.noise && Bt.ring) noise.make(e.x, e.y, e.z, Bt.ring, 'beat');
+      const B = nearestLive(e.x, e.y, e.z, Bt.reach);
+      if (B) addBlows(B, Bt.blows);
+    }
+    const hit = e.state === ES.ACTIVE && e.attack ? e.attack.hits[e.hitIndex] : null;
+    if (!hit || !hit.bell) { e.bellStruck = false; return; }
+    if (e.bellStruck) return;
+    e.bellStruck = true;
+    const fx = e.x + Math.sin(e.yaw) * ((hit.box || e.attack.box || {}).fwd || 0), fz = e.z + Math.cos(e.yaw) * ((hit.box || e.attack.box || {}).fwd || 0);
+    const B = nearestLive(fx, e.y, fz, C.fill);
+    if (!B || (B.struck || 0) > 0) return;
+    B.struck = C.strike; B.hum = C.steps; B.blows = 0; B.quiet = 0; B.shake = C.shake; tell(B, 'shake');
+  }
   // A step: hums from blows, the shake, the toll; `players` the bodies this machine owns ([] on the server with friends).
   function step(level, enemies, players, dt, zones) {
     if (!level || !level.bells) { on = null; list = []; return; }
     if (on !== level) build(level, zones);
     const C = CONFIG.bells;
     for (const e of enemies) {
+      foeRings(level, e, C);
       const was = e.bellHp; e.bellHp = e.hp; e.bellGap = Math.max(0, (e.bellGap || 0) - dt);
       if (was === undefined || !(e.hp < was - 1e-6) || e.bellGap > 0) continue;
       e.bellGap = C.gap;   // (review, pass 391) a burn's loss every step is not a string of blows
@@ -159,6 +196,7 @@ const bells = (() => {
       }
     }
     for (const B of list) {
+      if (B.struck > 0) B.struck = Math.max(0, B.struck - dt);
       if (B.rest > 0) { B.rest = Math.max(0, B.rest - dt); continue; }
       if (B.shake > 0) {
         B.shake -= dt;

@@ -105,7 +105,7 @@ road of 13 fights; the recipe's "1 or 2 at about equal chance" yields to VISION'
 **Kinds fall out of the design** (VISION ae6a9690): the silence rule needs a foe that hears (the Dogs: every fight of
 theirs is a chase), a foe that is noise (the Timekeeper: his beat fills the bells, so his fights turn loud on their
 own) and a foe that answers what you do (the Echo). Three kinds and the Carillon; a fourth would add a look, not a
-choice. Until foe behaviour is data, each kind stands in as one of Corvel's crew in the block-out (`STAND_IN`).
+choice. Each is its own foe since pass 395 (`js/data/hushfall-kinds.js`).
 
 **The Echo** (holds its ground): a young novice, 2.4 m, face painted white with no mouth, rust robe and saffron sash,
 a staff capped in bronze. Sworn to silence, he mimes.
@@ -162,7 +162,7 @@ from each post as well as from him. Stand away from both.
 1. ~~The pillar chain block-out, shore to court, with its spots and 2 checkpoints~~ (pass 371, `docs/story/hushfall-progress.md`).
 2. The noise rule and the bells as level data: a place's hearing radius, noise that carries to the next pillar, the
    prayer start; a bell's hum, drawn ring, shake, toll and cooldown ("The bells fight on your side, fairly").
-3. The Timekeeper's beat, the Echo's replay of your last string, the dogs' paired circling as behaviour data (`pair`,
-   `circle`), then the Carillon's bells.
+3. ~~The Timekeeper's beat, the dogs' paired circling, the four kinds' figures~~ (pass 395); the Echo's replay of your
+   last string, then the Carillon's bells cut off.
 4. The court's answering bells, the dawn fog light, then the music pass (its own pass).
 5. The Bell Warden's model to its 14,000-triangle budget (S4b, its own pass), before the island ships.

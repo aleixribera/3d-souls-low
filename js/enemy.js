@@ -399,7 +399,24 @@ class Enemy {
   // The shield drops as it steps in to strike, once within a step of its shortest reach (and stays down through the swing).
   guarding() {
     if (!this.def.guard || !ENEMY_GROUPS.guarding.has(this.state)) return false;
+    if (this.def.beat && this.def.beat.guard && !(this.fightingPlayer() && this.beatNear() <= this.def.beat.guard)) return false;   // (pass 395) a guard held only on its beat
     return !(this.state === ES.CHASE && this.stepIn && this.playerDist <= this.attackReach.short + this.def.guard.lowerReach);
+  }
+  // (pass 395) A def's `beat` (Hushfall's Timekeeper; docs/islands/hushfall/sheet.md): while it fights and stands (not
+  // reeling, not down) it keeps time, a tock every `every` s, quickening to `quicken` of that as its health runs out.
+  // Each tock counts in `tocks` (js/game-level.js bells hears it: a noise, a blow toward the nearest bell) and emits `beat`.
+  // With `guard` (s) its def's guard is up only that near a tock: blows on the beat are turned, blows between land.
+  beatPeriod() { const B = this.def.beat; return B.every * (B.quicken + (1 - B.quicken) * clamp(this.hp / this.def.hp, 0, 1)); }
+  keepBeat(dt) {
+    if (!this.fightingPlayer() || [ES.STAGGER, ES.PARRIED, ES.EXECUTED].includes(this.state)) { this.beatT = 0; return; }
+    this.beatT = (this.beatT || 0) + dt;
+    const T = this.beatPeriod();
+    if (this.beatT >= T) { this.beatT -= T; this.tocks = (this.tocks || 0) + 1; events.emit('beat', { enemy: this, x: this.x, y: this.y, z: this.z }); }
+  }
+  // Seconds from the nearest tock (the last one or the next), Infinity while it keeps no time.
+  beatNear() {
+    if (!this.def.beat || !this.tocks) return Infinity;
+    const t = this.beatT || 0; return Math.min(t, this.beatPeriod() - t);
   }
   // (pass 391) A bell's toll (js/game-level.js bells): down `t` s, no damage, its swing lost; awake after. True when it took.
   knockDown(t) {
@@ -502,6 +519,7 @@ class Enemy {
     if (this.bashDue && this.blockTime > (d.guard?.bash?.gap ?? 0)) { this.bashDue = false; this.guardHits = 0; }   // the string stopped: the bash stays in
     if (this.state !== ES.WINDUP && this.state !== ES.ACTIVE) this.sinceStrike += dt;
     if (this.feintLeft > 0) this.feintLeft -= dt;
+    if (d.beat) this.keepBeat(dt);
     const held = this.state === ES.EXECUTED;   // through a Finishing Blow (js/finisher.js)
     // Cracks never fade with time; crackTime is retained for presentation/snapshots.
     if (this.cracks > 0 && !held) this.crackTime += dt;

@@ -663,7 +663,8 @@ const CONFIG = {
   // foe that opts in for its own `toll` s; no damage. A dash's i-frames, a jump or standing past `ring` let it by (the
   // front stays on any spot at most CONFIG.area.dash of a dash's i-frames; a walk from the bell's foot started a reaction
   // late gets past the ring before the wave does). It rests `rest` s, empty, then hums again. The toll is a noise as far as the level's `noise.toll`.
-  bells: { fill: 6, blows: 2, gap: 0.3, steps: 3, fade: 8, shake: 1.1, ring: 6, wave: 0.5, width: 1.2, down: 0.8, rest: 4, reach: 1.5,
+  // (pass 395) A foe's blow with `bell: 'toll'` fills and shakes a bell at once, at most once each `strike` s per bell.
+  bells: { fill: 6, blows: 2, gap: 0.3, steps: 3, fade: 8, shake: 1.1, ring: 6, wave: 0.5, width: 1.2, down: 0.8, rest: 4, reach: 1.5, strike: 20,
     view: { glow: 0x9ef0c8, ring: 0xc8f0dc, wave: 0xf0fff4, bronze: 0x8a6a3a, wrap: 0xe8dcc4, timber: 0x4e3c2a } },
   // (pass 387) A zone's `riot` (js/riot.js), each field a default its zone may set: it starts when the player comes
   // within `start` m on its floor (inside the foes' notice, so it is under way when they could see him), and its sides

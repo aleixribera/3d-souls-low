@@ -19,7 +19,8 @@ const FILES = {
   'corvel-foes': { sources: ['harpooner', 'mate_axe', 'odo', 'odo_body', 'door_brute'] },   // (pass 314) Corvel's Harpooner and First Mate Odo's boarding axe; (pass 321) Odo's head and the Brute's own figure; (pass 337) Odo's coat and legs
   'captain': { sources: ['brann'] },   // Captain Brann (pass 242, PLAN S4: the world card's figure)
   'hunger': { sources: ['hunger'] },   // the Antlered Hunger of Mosshorn (pass 257, PLAN S4b: the world card's moss stag)
-  'hookrock-foes': { sources: ['hr_bolter', 'hr_turnkey', 'hr_chaingang', 'hr_hound', 'hr_trusty'] },   // (pass 380) Hook Rock's own foes (tools/blender/hookrock_kit.py)
+  'hookrock-foes': { sources: ['hr_bolter', 'hr_turnkey', 'hr_chaingang', 'hr_hound', 'hr_trusty'] },
+  'hushfall-foes': { sources: ['hf_echo', 'hf_timekeeper', 'hf_dog', 'hf_carillon'] },   // (pass 395) Hushfall's own foes (tools/blender/hookrock_kit.py)   // (pass 380) Hook Rock's own foes (tools/blender/hookrock_kit.py)
   'young-pirate': { sources: ['young_pirate'] },   // the player, the young pirate (pass 246, PLAN S4: the world card's figure)
   'bellwarden': { sources: ['bellwarden'] },
   'giant': { sources: ['giant'] },
