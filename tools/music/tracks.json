@@ -237,6 +237,22 @@
       "key": "F# minor",
       "seconds": 100,
       "seed": 9601
+    },
+    "brassdeep": {
+      "file": "island-brassdeep.mp3",
+      "caption": "murky instrumental salvage town on rafts over a drowned city, a hand cranked air pump wheezing in and out as the rhythm, clanking chains and crane winches, bubbling water, a drowned church bell tolling muffled from below, deep tuba and bass clarinet, rusty and heavy, industrial steampunk adventure game soundtrack",
+      "bpm": 88,
+      "key": "G minor",
+      "seconds": 90,
+      "seed": 9701
+    },
+    "boss-hale": {
+      "file": "boss-hale-harrow.mp3",
+      "caption": "lumbering instrumental boss battle against twin sisters sharing one diving suit, two clashing melodies bickering in call and response between growling trombones and a frantic fiddle, pounding anvil and kettle drums, a great diving bell tolling, hissing air pump rhythm, heavy and quarrelsome, steampunk orchestral action game soundtrack",
+      "bpm": 134,
+      "key": "G minor",
+      "seconds": 100,
+      "seed": 9801
     }
   }
 }
