@@ -33,7 +33,7 @@
   const flat = (tint, decay = 0) => ({ tex: 'abbeyLinen', tint, decay });
   const bonesOf = {
     head: ['helm', 'iron', 'dark', 'paint', 'navy', 'brass', 'lamp'], neck: ['skin'],
-    chest: ['coat', 'leather', 'brass', 'iron'], spin: ['coat', 'leather', 'brass', 'iron', 'dark', 'lamp', 'navy'],
+    chest: ['coat', 'fur', 'brass', 'iron'], spin: ['coat', 'apron', 'leather', 'brass', 'iron', 'dark', 'lamp', 'navy'],
     armL: ['coat'], armR: ['coat', 'iron'], elbowL: ['skin', 'iron', 'brass', 'stripeW', 'stripeB'], elbowR: ['skin', 'iron'],
     legL: ['navy'], legR: ['navy'], kneeL: ['leather', 'boots', 'iron'], kneeR: ['leather', 'boots', 'iron'],
     weapon: ['key', 'iron', 'brass'],
@@ -43,16 +43,18 @@
     proportions: { shoulderX: 0.48, torsoW: 0.4, torsoD: 0.36, armR: 0.12, legR: 0.12, headR: 0.26, handR: 0.1, footLen: 0.4 },
     // hunched (pass 289): his chest bowed, the helm low and pushed at you; the cage held out on his open left palm (`holdArmL`);
     // the right forearm raised, the key standing up before his shoulder (the key poses unbend it: see below)
-    posture: { chest: [0.12, 0, 0], neck: [0.06, 0, 0], head: [-0.04, 0, 0], armL: [-0.1, 0, 0.38], elbowL: [-1.1, 0, 0], elbowR: [-1.1, 0, 0] },
+    posture: { chest: [0.16, 0, 0], neck: [0.1, 0, 0], head: [-0.12, 0, 0], armL: [-0.1, 0, 0.38], elbowL: [-1.1, 0, 0], elbowR: [-1.1, 0, 0] },
     holdArmL: true,
+    stature: { legs: 1.5, arms: 1.1, shoulders: 1.22, waist: 0.92, head: 1.2, hem: 0.2, thighs: 1.15, neck: 0 },   // (pass 358) towering: long legs and long arms under the hump, the helm bigger (judges 289: 4/10, "short and round")
     materials: {
-      skin: { tex: 'paleSkin', tint: 0xe6d6c0, decay: 0.1 }, dark: { glow: 0xff6a28 },   // his eye slits and the lantern's banked fire: embers you see from across the yard
+      skin: { tex: 'rotSkin', tint: 0x8a8068, decay: 0.3 }, dark: { glow: 0xff6a28 },   // his eye slits and the lantern's banked fire: embers you see from across the yard
       helm: { tex: 'rustedIron', tint: 0xb8743c, decay: 0.2, rim: 0.4 },   // the rusted bucket helm: a bold warm orange, not mud
       paint: flat(0xf6f2e0),                                               // the whitewash smile
-      coat: { tex: 'ashSoot', tint: 0x3a50c0, decay: 0.1, rim: 0.4 }, navy: { tex: 'ashSoot', tint: 0x202a70, decay: 0.05 },   // a dark texture: in cel a tint sets hue only
+      coat: { tex: 'ashSoot', tint: 0x3a4664, decay: 0.15, rim: 0.4 }, navy: { tex: 'ashSoot', tint: 0x1e2234, decay: 0.05 },   // a dark texture: in cel a tint sets hue only
       leather: { tex: 'crackedLeather', tint: 0x4a2010, decay: 0.2 }, boots: { tex: 'ashSoot', tint: 0x1a1412, decay: 0 },
+      fur: { tex: 'margitFur', tint: 0x8a7458, decay: 0.15, rim: 0.4 }, apron: { tex: 'margitBurlap', tint: 0x9a7048, decay: 0.2 },   // (pass 358) mid tones against the dark coat
       brass: { tex: 'wornGilt', tint: 0xffc840, decay: 0.1, rim: 0.5 },
-      key: { tex: 'rustedIron', tint: 0x7a5a48, decay: 0.2, rim: 0.3 },     // his club: dark rusted iron, its bit the tell
+      key: { tex: 'rustedIron', tint: 0xa8642c, decay: 0.2, rim: 0.4 },     // his club: dark rusted iron, its bit the tell
       iron: { tex: 'ashSoot', tint: 0x2a2e36, decay: 0, rim: 0.4 },
       stripeW: flat(0xf4f2ea), stripeB: { tex: 'ashSoot', tint: 0x15151a, decay: 0 },
       lamp: { glow: 0xffd860 },   // his eye slits, the cap's badge and the lantern lit (his second phase's `reveal`)
@@ -66,7 +68,7 @@
     hidden: ['lamp'],        // the lit eyes, badge and lantern: shown by his second phase's `reveal`
     // Where a blow that is not the key's shows its wind-up glow (a hit's `tell`): the cage hand, and each boot.
     tells: { claw: { bone: 'elbowL', at: [0, -0.36, 0.3], size: 0.6 }, footL: { bone: 'kneeL', at: [0, -0.4, 0.08], size: 0.5 }, footR: { bone: 'kneeR', at: [0, -0.4, 0.08], size: 0.5 } },
-    edgeTell: { slot: 'key', size: 0.5, along: 0.88 },   // the key's wind-ups glow on its bit, not over his hand and body
+    edgeTell: { slot: 'key', size: 0.32, along: 0.88 },   // the key's wind-ups glow on its bit, not over his hand and body
     softJoints: { chest: 0.4, neck: 0.12, armL: 0.2, armR: 0.2, elbowL: 0.14, elbowR: 0.14, legL: 0.2, legR: 0.2, kneeL: 0.12, kneeR: 0.12 },
     skirt: { from: 0.9, to: 0.42, take: 0.5, width: 0.2 },   // the tunic's hem and the shorts move over his thighs
     eyes: null,

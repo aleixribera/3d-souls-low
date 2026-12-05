@@ -27,7 +27,7 @@ SB.OPEN[0] = 0
 COL = {'skin': (0.86, 0.78, 0.68), 'dark': (0.012, 0.008, 0.008), 'coat': (0.1, 0.14, 0.42), 'navy': (0.05, 0.07, 0.22),
        'helm': (0.62, 0.3, 0.13), 'paint': (0.96, 0.95, 0.86), 'brass': (1.0, 0.72, 0.18), 'leather': (0.22, 0.1, 0.045),
        'boots': (0.06, 0.045, 0.04), 'key': (0.5, 0.27, 0.13), 'iron': (0.13, 0.14, 0.16), 'stripeW': (0.95, 0.95, 0.92),
-       'stripeB': (0.02, 0.02, 0.025), 'lamp': (1.0, 0.85, 0.3), 'nail': (0.3, 0.26, 0.2)}
+       'stripeB': (0.02, 0.02, 0.025), 'lamp': (1.0, 0.85, 0.3), 'nail': (0.3, 0.26, 0.2), 'fur': (0.45, 0.38, 0.3), 'apron': (0.55, 0.42, 0.3)}
 R = Rig('giant:', COL)
 SX, EL, WR, FY = 0.48, 1.25, 0.95, 0.9
 h = 2.0
@@ -110,15 +110,18 @@ coat = F('coat'); tr = B.torso_rows(0.03 * h); r0 = tr[1]
 HEM = 0.56
 rows = [(HEM, r0[1] * 1.22, r0[2] * 1.2, 0.02), (0.75, r0[1] * 1.12, r0[2] * 1.12, 0.0)] + [r for r in tr if r[0] > 0.95]
 coat.add(ellipse_loft(smooth_rows(rows), (P(-1.2, HEM - 0.02, 1.2), P(1.2, 2.2, -1.2))))
-coat.add(ellipsoid(P(0, 1.18, 0.14), (0.34, 0.42, 0.4)), 0.12)                              # the belly, hung forward
+coat.add(ellipsoid(P(0, 1.2, 0.1), (0.3, 0.36, 0.32)), 0.12)                                # the belly, hung forward (pass 358: smaller, his bulk moved up)
+coat.add(ellipsoid(P(0, 1.45, 0.06), (0.46, 0.22, 0.3)), 0.12)                              # (pass 358) a broad chest under the hump: a wedge, not a pear
 coat.add(ellipsoid(P(0, 1.62, -0.12), (0.5, 0.3, 0.3)), 0.16)                              # the hump of his back and shoulders
 coat.add(ellipsoid(P(0, 1.84, -0.18), (0.32, 0.2, 0.18)), 0.14)                             # risen above his head's back
+coat.add(ellipsoid(P(0, 1.98, -0.24), (0.26, 0.16, 0.15)), 0.12)                             # (pass 358) the hump higher still, a crag over the helm
 for s in (-1, 1): coat.add(sphere(P(s * SX * 0.9, 1.6, -0.06), 0.2), 0.14)                  # the shoulders' mass, sloped into the hump
 coat.sub(ellipsoid(P(0, 1.6, 0.28), (0.22, 0.2, 0.22)), 0.08)                               # the hollow his head sinks into
+apron = coat.copy('apron')   # (pass 358) a shell of the unsplit coat: the gaoler's leather apron, a mid-tone panel down his front
 # the coat's split down the front below the belt, and its ragged hem
 coat.sub(Prim(lambda x, y, z: np.maximum(np.abs(x) - 0.03 - 0.12 * np.clip((0.95 - z) / 0.4, 0, 1), np.maximum(y + 0.2, z - 0.95)), P(-0.3, 0.4, 1), P(0.3, 1.0, 0)), 0.02)
 def hemrag(x, y, z):
-    a = np.arctan2(x, -y); cuts = 0.07 * np.maximum(0, np.sin(a * 9.0 + 1.3)) ** 6 + 0.04 * np.maximum(0, np.sin(a * 23.0)) ** 8
+    a = np.arctan2(x, -y); cuts = 0.13 * np.maximum(0, np.sin(a * 9.0 + 1.3)) ** 6 + 0.07 * np.maximum(0, np.sin(a * 23.0)) ** 8   # (pass 358) torn deeper: a ragged outline
     return (HEM + cuts) - z
 coat.a = np.maximum(coat.a, hemrag(*coat.g.coords(tuple(slice(0, n) for n in coat.g.n))).astype(np.float32))
 coat.disp(lambda x, y, z: -0.014 * (1 - 2 * np.sqrt(np.clip(0.5 - 0.5 * np.sin(np.arctan2(x, -y) * 11.0 + 0.7 * np.sin(z * 9)), 0, 1))) * np.clip((0.98 - z) / 0.3, 0, 1),
@@ -127,18 +130,27 @@ rough(coat, 0.006, 9.0, 5, (P(-1, 0.4, 1), P(1, 2.1, -1)))
 ob = surface(coat, 2200, 12, 8)
 up, down = cut(ob, P(0, 1.0, 0), (0, 0, 1))
 R.put('chest', 'coat', up); R.put('spin', 'coat', down)
-# the leather mantle over the hump, cut into tatters down his back
+# the apron: from the belt to below the coat's hem, a little narrower than his front, its hem torn; studded down its sides
+apron.add(ellipse_loft(smooth_rows([(HEM - 0.18, r0[1] * 1.2, r0[2] * 1.2, 0.03), (HEM + 0.12, r0[1] * 1.14, r0[2] * 1.14, 0.0)]), (P(-1.2, HEM - 0.2, 1.2), P(1.2, HEM + 0.14, -1.2))), 0.05)   # hanging on past the hem
+apron.a = np.maximum(apron.a - 0.035, -(apron.a - 0.012)).astype(np.float32)
+def apron_cut(x, y, z):
+    tear = 0.05 * np.maximum(0, np.sin(x * 31.0 + 0.4)) ** 4 + 0.03 * np.maximum(0, np.sin(x * 67.0)) ** 6
+    return np.maximum(np.maximum(np.abs(x) - (0.24 + 0.05 * np.clip((0.95 - z) / 0.35, 0, 1)), y + 0.05), np.maximum(z - 0.96, (HEM - 0.15 + tear) - z))
+apron.a = np.maximum(apron.a, apron_cut(*apron.g.coords(tuple(slice(0, n) for n in apron.g.n))).astype(np.float32))
+rough(apron, 0.004, 12.0, 61, (P(-1, 0.4, 1), P(1, 1.0, -1)))
+R.put('spin', 'apron', surface(apron, 500, 4, 3))
+# the mantle over the hump: a shaggy hide of matted fur, mid-toned against the coat (pass 358; was dark leather), ragged down his back
 mt = F('mantle')
-mt.add(ellipsoid(P(0, 1.68, -0.1), (0.66, 0.42, 0.26)), 0.0)
-mt.add(ellipsoid(P(0, 1.8, -0.17), (0.34, 0.24, 0.18)), 0.1)
+mt.add(ellipsoid(P(0, 1.68, -0.1), (0.74, 0.48, 0.3)), 0.0)
+mt.add(ellipsoid(P(0, 1.86, -0.19), (0.36, 0.28, 0.2)), 0.1)
 mt.a = np.maximum(mt.a, -(coat.a - 0.03)).astype(np.float32)   # a shell over the coat
-mt.a = np.maximum(mt.a, coat.a - 0.05).astype(np.float32)
+mt.a = np.maximum(mt.a, coat.a - 0.07).astype(np.float32)
 def tatters(x, y, z):   # the mantle's lower edge, ragged; its front opened for his head and chest
-    a = np.arctan2(x, -y); edge = 1.42 + 0.1 * np.sin(a * 7.0) - 0.08 * np.maximum(0, np.sin(a * 13.0 + 0.5)) ** 4 - 0.12 * (np.cos(a) < -0.3)
+    a = np.arctan2(x, -y); edge = 1.36 + 0.1 * np.sin(a * 7.0) - 0.14 * np.maximum(0, np.sin(a * 13.0 + 0.5)) ** 4 - 0.1 * np.maximum(0, np.sin(a * 23.0 + 1.1)) ** 6 - 0.16 * (np.cos(a) < -0.3)
     return np.maximum(edge - z, -(np.abs(a) - 0.9))
 mt.a = np.maximum(mt.a, tatters(*mt.g.coords(tuple(slice(0, n) for n in mt.g.n))).astype(np.float32))
-rough(mt, 0.005, 14.0, 9, (P(-1, 1.2, 1), P(1, 2.2, -1)))
-R.put('chest', 'leather', surface(mt, 750, 4, 3))
+rough(mt, 0.006, 16.0, 9, (P(-1, 1.1, 1), P(1, 2.3, -1)))
+R.put('chest', 'fur', surface(mt, 800, 4, 3))
 # brass buttons, two rows, some gone
 for i, yy in enumerate((1.42, 1.3, 1.17)):
     for sx in (-1, 1):
@@ -235,7 +247,13 @@ for j in range(4):
     o = -0.03 + j * 0.022
     b0 = c + hf * 0.08 * s + ha * o * s
     fg.add(chain([b0, b0 + hf * 0.05 * s - U * 0.0, b0 + hf * 0.08 * s + U * 0.04 * s], [0.016 * s, 0.014 * s, 0.011 * s], 0.006 * s), 0.008 * s)
+for j in range(4):                         # (pass 358) knuckles along the paddle, and a black nail on each finger: a hand, not a mitten
+    o = -0.03 + j * 0.022
+    fg.add(sphere(c + hf * 0.075 * s + ha * o * s - U * 0.008 * s, 0.017 * s), 0.008 * s)
 R.put('elbowL', 'skin', surface(fg, 300))
+for j in range(4):
+    o = -0.03 + j * 0.022; b0 = c + hf * 0.08 * s + ha * o * s; tip = b0 + hf * 0.08 * s + U * 0.04 * s
+    R.put('elbowL', 'iron', TP.tube('iron', [tuple(tip - U * 0.005 * s), tuple(tip + U * 0.03 * s + hf * 0.01 * s)], [0.011 * s, 0.002 * s], seg=5, subd=0))
 
 # ---- the gibbet cage on his left palm (elbowL; its up is game +z at rest, out of the palm) --------------------------------
 base = c + hf * 0.02 * s + U * 0.03 * s
@@ -305,30 +323,33 @@ R.put('spin', 'navy', surface(seat, 360))
 KX, KY = -SX, FY
 def W(zz, dy=0.0, dx=0.0): return P(KX + dx, KY + dy, zz)
 SH0, SH1 = -0.42, 1.45
-kf = small('key', (KX - 0.75, KY - 0.3, -1.05), (KX + 0.35, KY + 0.3, 1.6), 0.007)
+kf = small('key', (KX - 0.8, KY - 0.3, -1.3), (KX + 0.62, KY + 0.3, 1.6), 0.007)
 kf.add(cone(W(SH0), W(SH1), 0.07, 0.062))
 for zz in (1.1, 0.3, -0.3):                                     # banded collars
     kf.add(cone(W(zz - 0.04), W(zz + 0.04), 0.095, 0.095), 0.01)
 BW = -0.72                                                      # the bow: a heavy ring with spikes round it, a cross inside
 def bowring(x, y, z):
     c = W(BW); dz = z - c[2]; dx = x - c[0]; dy = y - c[1]
-    q = np.sqrt(dx * dx + dz * dz) - 0.24
-    return np.sqrt(q * q + dy * dy) - 0.065
+    q = np.sqrt(dx * dx + dz * dz) - 0.3          # (pass 358) the bow bigger and heavier: a key at a glance, mid-swing too
+    return np.sqrt(q * q + dy * dy) - 0.08
 kf.add(Prim(bowring, W(BW) - 0.4, W(BW) + 0.4), 0.0)
-kf.add(rbox(W(BW), (0.03, 0.035, 0.24)), 0.02); kf.add(rbox(W(BW), (0.24, 0.035, 0.03)), 0.02)
+def bowring2(x, y, z):   # (pass 358) a second ring across the first: the bow reads round from any side, never edge-on as a cross
+    c = W(BW); dz = z - c[2]; dx = x - c[0]; dy = y - c[1]
+    q = np.sqrt(dy * dy + dz * dz) - 0.3
+    return np.sqrt(q * q + dx * dx) - 0.07
+kf.add(Prim(bowring2, W(BW) - 0.4, W(BW) + 0.4), 0.02)
+kf.add(rbox(W(BW), (0.035, 0.04, 0.3)), 0.02); kf.add(rbox(W(BW), (0.3, 0.04, 0.035)), 0.02)
 for k in range(8):
     q = math.tau * k / 8 + math.pi / 8
-    a0 = W(BW, dx=0.29 * math.sin(q)) + v3((0, 0, 0)); a0 = W(BW + 0.29 * math.cos(q), dx=0.29 * math.sin(q))
-    a1 = W(BW + 0.42 * math.cos(q), dx=0.42 * math.sin(q))
-    kf.add(cone(a0, a1, 0.05, 0.008), 0.02)
+    a0 = W(BW + 0.36 * math.cos(q), dx=0.36 * math.sin(q))
+    a1 = W(BW + 0.52 * math.cos(q), dx=0.52 * math.sin(q))
+    kf.add(cone(a0, a1, 0.06, 0.008), 0.02)
 # the bit: a heavy plate off the shaft, cut into uneven teeth like a jaw
-kf.add(rbox(W(1.22, dx=-0.17), (0.17, 0.055, 0.23), rad=0.02), 0.01)
-for zz, ln in ((1.02, 0.14), (1.13, 0.08), (1.22, 0.17), (1.32, 0.1), (1.41, 0.15)):
-    kf.add(rbox(W(zz, dx=-0.34 - ln * 0.5), (ln * 0.5, 0.05, 0.035), rad=0.01), 0.01)
-for zz in (1.08, 1.27):
-    kf.sub(rbox(W(zz, dx=-0.37), (0.035, 0.1, 0.025)), 0.005)
+kf.add(rbox(W(1.2, dx=-0.13), (0.13, 0.065, 0.28), rad=0.02), 0.01)   # (pass 358) the bit: a spine off the shaft and three long teeth with clear gaps, a jaw
+for zz, ln in ((0.98, 0.3), (1.2, 0.18), (1.42, 0.34)):
+    kf.add(rbox(W(zz, dx=-0.26 - ln * 0.5), (ln * 0.5, 0.065, 0.06), rad=0.012), 0.01)
 kf.add(cone(W(SH1 - 0.03), W(SH1 + 0.06), 0.09, 0.07), 0.01)
-rough(kf, 0.005, 14.0, 41, (W(-1.1) - 0.6, W(1.6) + 0.6))
+rough(kf, 0.005, 14.0, 41, (W(-1.2) - 0.7, W(1.6) + 0.7))
 R.put('weapon', 'key', surface(kf, 2000, 6, 4))
 # a tag on a short chain from the bow
 links('weapon', [W(BW - 0.3, dx=0.0), W(BW - 0.42, dx=0.08), W(BW - 0.5, dx=0.12)], r=0.03, thick=0.01, every=0.06)

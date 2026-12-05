@@ -1,5 +1,18 @@
 # Big Bertil, the Gaoler of Hook Rock (was the Giant Skeleton)
 
+**Pass 358, his look's second pass** (judges 289: 4/10, "a saturated blue round torso"). `stature` on (legs 1.5, arms 1.1,
+shoulders 1.22, waist .92, head 1.2, hem .2: taller, the helm bigger, the coat riding up off longer legs); a deeper hunch (chest
+.12 to .16, the head lifted back to the camera). Value contrast: the coat a dark slate (`0x3a4664`) in place of royal blue, a
+rust-red leather apron down his front past the coat's hem (`apron`, a shell of the coat), the mantle over his hump a mid-tone
+matted fur (`fur`, was dark leather), the forearms sallow (`rotSkin`; the pale ones read as white mittens), the coat's hem torn
+deeper, knuckles and black nails on the cage hand. The key: its bow two crossed rings (a key head from any side, never a cross
+edge-on), the bit a spine with three long teeth, a brighter rust, its wind-up glow a third smaller (`edgeTell` .5 to .32).
+13,776 triangles. Weapon probe, worst floor sink before/after: Lock Down .2/0, Key and Cage .17/0, Taking 1.15/.65, Big Catch
+.5/.31, Lamp Lit .07/0 (arms 1.25 or chest .22 sank the key to .6-.7: kept at 1.1 and .16). Judges (`bertil-look`, three fresh
+at the game camera): 5/5/5 (was 4), FACE 3/3, COSTUME 3/3, SCORE 0/3: "a chunky toy" (barrel torso, short legs, mitten hands,
+round pauldrons) and the key a glowing stick mid-swing; the re-check: all six gaps still, 3/10. **Cut (pass 358)**, the best
+shipped (BACKLOG). Sheets: `giant-358-before.jpg`, `giant-358-after.jpg`.
+
 **Pass 289 (the boss rework, Aleix 2026-12-04: "make them scary like the old elden ring bosses"):** the same gaoler, key
 and cage, rebuilt as a hunched prison giant (`tools/blender/giant.py`): a ragged navy greatcoat, the shoulders a hump of
 coat and leather mantle above his head, the head sunk forward in a dented, rusted bucket helm with eye slits and a child's
