@@ -48,15 +48,21 @@ for sx in (-1, 1):   # the moustache, drooping long past his jaw
                  [0.15 * u, 0.13 * u, 0.09 * u, 0.04 * u], 0.03 * u), 0.03 * u)
 hr.add(chain([H(0, 0.85, 0.1), H(0, 1.05, -0.7), H(0, 1.25, -1.8), H(0, 1.45, -3.0)], [0.3 * u, 0.22 * u, 0.17 * u, 0.1 * u], 0.04 * u), 0.08 * u)   # the queue
 for t in (0.35, 0.6, 0.85): hr.add(sphere(lerp(H(0, 1.05, -0.7), H(0, 1.45, -3.0), t), 0.2 * u), 0.03 * u)                               # bound in knots
-cap = F('cap')   # the whaler's knit cap: snug to the brows, a rolled brim, a short peak on top
-cap.add(ellipsoid(H(0, 0.04, 0.25), (1.0 * u, 1.02 * u, 0.95 * u)), 0.0)
-cap.add(cone(H(0, 0.1, 0.6), H(0, 0.3, 1.2), 0.72 * u, 0.4 * u), 0.2 * u)
-cap.clip(Prim(lambda x, y, z: (hz + 0.3 * u - 0.35 * (y - hy)) - z, P(-9, -9, 9), P(9, 9, -9)), 0.02 * u)
-cap.add(Prim(lambda x, y, z: np.maximum(np.sqrt((x / 1.12) ** 2 + ((y - hy - 0.04 * u) / 1.14) ** 2) - u, np.abs(z - (hz + 0.3 * u - 0.35 * (y - hy))) - 0.17 * u),
-             H(-1.3, -1.3, -0.6), H(1.3, 1.3, 1.0)), 0.06 * u)                                                                          # the rolled brim
+cap = F('cap')   # (pass 330, the judges on pass 321: "barely taller than the player") a whaler's sou'wester: a tall dented crown and a
+# wide brim that drops long over his neck and queue behind and turns up short over his brows, so his head is a hat's shape
+cap.add(ellipsoid(H(0, 0.06, 0.35), (1.02 * u, 1.04 * u, 0.95 * u)), 0.0)
+cap.add(ellipsoid(H(0, 0.1, 0.95), (0.9 * u, 0.92 * u, 0.62 * u)), 0.25 * u)                                                     # the tall round crown
+cap.sub(ellipsoid(H(0, -0.1, 1.7), (0.25 * u, 0.8 * u, 0.2 * u)), 0.1 * u)                                                      # its dent
+cap.clip(Prim(lambda x, y, z: (hz + 0.38 * u - 0.3 * (y - hy)) - z, P(-9, -9, 9), P(9, 9, -9)), 0.02 * u)
+def brim(x, y, z):   # a disc round the crown, wide at the back and the sides, its back edge drooping
+    yy = (y - hy) / u; xx = x / u; rr = np.sqrt(xx * xx + yy * yy)
+    R0 = 1.7 + 0.7 * np.clip(yy / 1.4, 0, 1) - 0.25 * np.clip(-yy / 1.2, 0, 1)
+    zc = hz + u * (0.35 - 0.3 * yy - 0.3 * np.clip(rr - 1.0, 0, 2) * np.clip(yy + 0.6, 0, 2) + 0.12 * np.clip(-yy - 0.8, 0, 1))
+    return np.maximum((rr - R0) * u, np.abs(z - zc) - 0.07 * u)
+cap.add(Prim(brim, H(-2.6, -2.2, -1.4), H(2.6, 2.6, 1.2)), 0.08 * u)
 R.put('head', 'skin', surface(sk, 150))
 R.put('head', 'eye', surface(B.F['eye'], 64, 2, 1)); R.put('head', 'dark', surface(B.F['dark'], 120, 2, 1))
-R.put('head', 'hair', surface(hr, 140)); R.put('head', 'cap', surface(cap, 140))
+R.put('head', 'hair', surface(hr, 140)); R.put('head', 'cap', surface(cap, 110))
 R.put('head', 'brass', TP.revolve('brass', [(0.3 * u, 0.06 * u), (0.38 * u, 0.0), (0.3 * u, -0.06 * u), (0.22 * u, 0.0)], c=tuple(H(-0.95, -0.1, -0.6)), axis=(0, -1, 0), seg=12, subd=0))   # a gold hoop
 neck = F('neck'); neck.add(cone(P(0, 1.48, 0.0), P(0, 1.72, -0.01), 0.075, 0.068), 0.0)
 R.put('neck', 'skin', surface(neck, 40))
@@ -69,14 +75,17 @@ for f in (sh, st): f.clip(Prim(lambda x, y, z: np.abs(x) - 0.13, P(-9, -9, 9), P
 for f, slot, keep in ((sh, 'shirt', 110), (st, 'stripe', 130)):
     up, down = cut(surface(f, keep, 4, 2), P(0, WAIST, 0), (0, 0, 1)); R.put('chest', slot, up); R.put('spin', slot, down)
 jk = F('jacket'); tr = B.torso_rows(0.03 * h)
-jk.add(ellipse_loft(smooth_rows([(1.02, tr[1][1] * 1.08, tr[1][2] * 1.08, 0.0)] + [r for r in tr if r[0] > 1.06]), (P(-1, 1.0, 1), P(1, 2.0, -1))))
+# (pass 330) the jacket grown into a long whaler's coat to the shin, flared and open down the front: his silhouette a
+# coat's, longer and heavier than the player's (the tails ride his hips, `skirt` in MODEL_DEFS.crewHarpooner)
+jk.add(ellipse_loft(smooth_rows([(0.42, tr[1][1] * 1.55, tr[1][2] * 1.5, -0.02), (0.7, tr[1][1] * 1.3, tr[1][2] * 1.28, 0.0), (0.88, tr[1][1] * 1.12, tr[1][2] * 1.12, 0.0),
+                                 (1.02, tr[1][1] * 1.08, tr[1][2] * 1.08, 0.0)] + [r for r in tr if r[0] > 1.06]), (P(-1, 0.38, 1), P(1, 2.0, -1))))
 for s in (-1, 1): jk.add(sphere(P(s * SX * 0.92, 1.5, 0.0), 0.085), 0.06)
 jk.add(cone(P(0, 1.5, -0.02), P(0, 1.63, -0.03), 0.14, 0.12), 0.03)                                     # a turned-up collar
 def slit(x, y, z):
     w = 0.045 + 0.09 * np.clip((1.62 - z) / 0.6, 0, 1) ** 0.8
     return np.maximum(np.abs(x) - w, y + 0.03)
-jk.sub(Prim(slit, P(-0.4, 0.95, 0.6), P(0.4, 1.75, 0.0)), 0.01)
-up, down = cut(surface(jk, 240), P(0, WAIST + 0.06, 0), (0, 0, 1)); R.put('chest', 'jacket', up); R.put('spin', 'jacket', down)
+jk.sub(Prim(slit, P(-0.5, 0.35, 0.7), P(0.5, 1.75, 0.0)), 0.01)
+up, down = cut(surface(jk, 200), P(0, WAIST + 0.06, 0), (0, 0, 1)); R.put('chest', 'jacket', up); R.put('spin', 'jacket', down)
 bt = F('brass')
 for s in (-1, 1):
     for z in (1.18, 1.32, 1.46):
@@ -99,6 +108,13 @@ for i, a in enumerate((0.0, 0.5, 1.0)):   # the coil hanging at his right hip
     ring = [Vector(c) + Vector((0.0, 0.0, 0.0)) + Vector((0, math.sin(t) * 0.09, math.cos(t) * 0.12)) for t in np.linspace(0, math.tau, 13)]
     for p0, p1 in zip(ring, ring[1:]): rp.add(cone(tuple(p0), tuple(p1), 0.022, 0.022), 0.01)
 R.put('chest', 'rope', surface(rp, 190, 4, 2))
+
+# the harpoon line's reel at his left hip, on the sash: a wooden drum wound thick with line between iron cheeks, a crank
+R.put('spin', 'wood', TP.revolve('wood', [(0.0, -0.09), (0.06, -0.09), (0.06, 0.09), (0.0, 0.09)], c=tuple(P(0.33, 0.86, 0.0)), axis=(1, 0, 0), seg=10, subd=0))
+R.put('spin', 'rope', TP.revolve('rope', [(0.06, -0.075), (0.115, -0.07), (0.125, 0.0), (0.115, 0.07), (0.06, 0.075)], c=tuple(P(0.33, 0.86, 0.0)), axis=(1, 0, 0), seg=12, subd=0))
+for dx in (-0.09, 0.09):
+    R.put('spin', 'iron', TP.revolve('iron', [(0.0, -0.012), (0.15, -0.012), (0.15, 0.012), (0.0, 0.012)], c=tuple(P(0.33 + dx, 0.86, 0.0)), axis=(1, 0, 0), seg=10, subd=0))
+R.put('spin', 'iron', TP.tube('iron', [P(0.43, 0.86, 0.0), P(0.46, 0.86, 0.0), P(0.46, 0.76, 0.06), P(0.5, 0.76, 0.06)], [0.016, 0.016, 0.016, 0.02], seg=6, subd=1))   # the crank
 
 # ---- the arms: long red sleeves to bare forearms, big knuckled fists closed round the haft -------------------------------
 for k, side, bone in (('r', -1, 'R'), ('l', 1, 'L')):
@@ -142,7 +158,7 @@ R.put('weapon', 'rope', TP.tube('rope', [W(SOCK - 0.05), W(SOCK - 0.3, dy=-0.06)
 for z in (0.0, 0.55):   # wraps where his hands go
     R.put('weapon', 'rope', TP.revolve('rope', [(0.04, 0.06), (0.044, 0.03), (0.045, 0.0), (0.044, -0.03), (0.04, -0.06)], c=W(z), axis=tuple(P(0, 0, 1)), seg=10, subd=1))
 
-CAP = {'head': {'brass': 60}, 'weapon': {'iron': 200, 'wood': 100, 'rope': 110}}
+CAP = {'head': {'brass': 60}, 'spin': {'wood': 40, 'iron': 70}, 'weapon': {'iron': 150, 'wood': 100, 'rope': 110}}
 for (bone, slot), obs in R.parts.items():
     cap = CAP.get(bone, {}).get(slot)
     if cap:

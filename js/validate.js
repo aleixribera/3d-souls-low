@@ -850,6 +850,7 @@ function validateData({ visual = true } = {}) {
     need(num(d.hp) && num(d.scale) && num(d.radius), `Enemy "${d.id}": hp, scale and radius must be numbers.`);
     if (d.bodyRadius !== undefined) need(num(d.bodyRadius) && d.bodyRadius >= d.radius && d.bodyRadius <= d.radius * 1.6, `Enemy "${d.id}": bodyRadius (m) is from its radius to 1.6x it.`);
     if (d.lean !== undefined) need(num(d.lean) && d.lean > 0 && d.lean <= 1, `Enemy "${d.id}": lean (m) above 0, at most 1.`);
+    if (d.front !== undefined) need(num(d.front) && d.front > 0 && d.front <= 1.5, `Enemy "${d.id}": front (m) above 0, at most 1.5.`);
     for (const a of d.attacks) {
       checkAttack(a, `Enemy "${d.id}"`);
       need(a && num(a.range) && a.range > 0, `Enemy "${d.id}" attack "${a && a.id}": range must be a number above 0.`);

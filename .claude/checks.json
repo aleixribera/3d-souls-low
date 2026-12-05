@@ -17,7 +17,7 @@
   {"pattern": "tools/(fight-turns)\\.cjs", "name": "sim {1}", "fail": "(?m)FAIL$"},
   {"pattern": "tools/(menu-path)\\.cjs", "name": "play {1}", "fail": "(?m)did not happen|^\\w*Error"},
   {"pattern": "tools/(menu-perf)\\.cjs", "name": "{1}", "fail": "(?m)menu perf: FAIL|^\\w*Error"},
-  {"pattern": "tools/(weapon-probe|weapon-sheet)\\.cjs", "name": "{1}", "fail": "(?m)^page errors:|^\\w*Error"},
+  {"pattern": "tools/(weapon-probe|weapon-sheet|door-probe)\\.cjs", "name": "{1}", "fail": "(?m)^page errors:|^\\w*Error"},
   {"pattern": "tools/(judge-round)\\.cjs\\s+tally", "name": "judge round", "fail": "NOT MET"},
   {"pattern": "tools/(edge-lead)\\.cjs", "name": "{1}", "fail": "(?m)^BAD |^page errors:|^\\w*Error"},
   {"pattern": "tools/(model-lab-shot)\\.cjs", "name": "frames {1}", "fail": "(?m)^page errors:|^\\w*Error"},

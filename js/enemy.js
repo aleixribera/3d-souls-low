@@ -281,9 +281,11 @@ class Enemy {
   // waits for the end of it), checkpoints and saves (a beaten boss stays beaten).
   // (pass 268, opt-in `lean`, js/combat.js separatePair) m his drawn figure reaches past his body in his run at a foe, a
   // wind-up and its blow, grown in as the player's (`CONFIG.player.ahead.ramp`): a body in front keeps that much further off.
+  // (pass 330, opt-in `front`, m) what he carries before him in every state (the Brute's door): a body in front keeps that
+  // much further off always, or by his lean if that is more (the judges on pass 321: "the door goes through the player").
   bodyAhead() {
-    const L = this.def.lean;
-    return L && (this.state === ES.CHASE || this.state === ES.WINDUP || this.state === ES.ACTIVE) ? L * Math.min(1, this.stateTime / CONFIG.player.ahead.ramp) : 0;
+    const L = this.def.lean, F = this.def.front || 0;
+    return Math.max(F, L && (this.state === ES.CHASE || this.state === ES.WINDUP || this.state === ES.ACTIVE) ? L * Math.min(1, this.stateTime / CONFIG.player.ahead.ramp) : 0);
   }
   isBoss() { return isBossDef(this.baseDef) || !!this.boss; }
   // How fast its wind-ups run at its pace (CONFIG.pace): 1 up to a boss's base pace, then gently quicker, to a floor.

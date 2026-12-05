@@ -18,7 +18,9 @@ const SUBJECTS = [
   ['doorBrute', ['bruteBash', 'bruteCharge', 'bruteSlam', 'bruteWheel', 'bruteTurn']],
   ['firstMate', ['mateChop', 'mateCuts', 'mateWheel', 'mateBoard', 'mateGrab', 'mateHaftBack']],
 ];
-const AT = [80, 13], FROM = [80, 5];   // the market: the foes' centre and where the player stands, facing them
+// The market: the foes' centre, where the player stands facing them, and his heading. (pass 330) Read from the level's own
+// market spot once it loads (the new Corvel, v7.304, moved it: the old fixed [80, 13] stood the camera in a wall).
+let AT = [80, 13], FROM = [80, 5], YAW = 0;
 (async () => {
   fs.mkdirSync(dir, { recursive: true });
   const app = createServer({ dev: true }); await new Promise(r => app.server.listen(0, '127.0.0.1', r));
@@ -47,33 +49,40 @@ const AT = [80, 13], FROM = [80, 5];   // the market: the foes' centre and where
       const own = Game.moveInput; Game.moveInput = (...a) => window.__bot ? brain.think(CONFIG.step, p, Game.enemies.filter(e => e.alive() && !e.offstage), [], projectiles.live(), null).mv : own.apply(Game, a);
       setInterval(() => { if (p.alive()) { p.maxHp = Math.max(p.maxHp, 1e6); p.hp = p.maxHp; } }, 100);
     });
+    [AT, FROM, YAW] = await page.evaluate(() => {
+      const z = Game.zones.find(q => q.id === 'cv-market'), sp = z.members.map(m => m.spawn);
+      const c = [sp.reduce((a, q) => a + q.x, 0) / sp.length, sp.reduce((a, q) => a + q.z, 0) / sp.length], y = sp[0].yaw ?? 0;
+      return [c, [c[0] + Math.sin(y) * 8, c[1] + Math.cos(y) * 8], y + Math.PI];
+    });
     const shot = async name => { await page.screenshot({ path: path.join(dir, name), type: 'jpeg', quality: 82 }); return name; };
     // The market's fighters replaced by `ids`, spread round AT, the player at FROM facing them.
-    const stage = ids => page.evaluate(([ids, AT, FROM]) => {
+    const stage = ids => page.evaluate(([ids, AT, FROM, YAW]) => {
       window.__bot = false; clearInterval(window.__keep);
       const z = Game.zones.find(q => q.id === 'cv-market');
       for (const e of Game.enemies) if (e.zone !== 'cv-captain' && e.alive()) { e.hp = 0; e.rig.dispose(); }
       Game.enemies = Game.enemies.filter(e => e.zone === 'cv-captain');
       const offs = [[0, 0], [-4, 2], [4, 2]];
-      z.members = ids.map((id, i) => ({ enemy: id, spawn: { x: AT[0] + offs[i][0], z: AT[1] + offs[i][1], yaw: Math.PI } }));
+      const fx = Math.sin(YAW), fz = Math.cos(YAW);   // the player's forward; his right is (fz, -fx)
+      z.members = ids.map((id, i) => ({ enemy: id, spawn: { x: AT[0] + offs[i][0] * fz + offs[i][1] * fx, z: AT[1] - offs[i][0] * fx + offs[i][1] * fz, yaw: YAW + Math.PI } }));
       z.actors = []; Game.spawnZone(z);
-      const p = Game.player; p.x = p.px = FROM[0]; p.z = p.pz = FROM[1]; p.y = p.py = world.floorY(FROM[0], FROM[1], 0); p.vx = p.vz = 0; p.yaw = 0;
+      const p = Game.player; p.x = p.px = FROM[0]; p.z = p.pz = FROM[1]; p.y = p.py = world.floorY(FROM[0], FROM[1], 0); p.vx = p.vz = 0; p.yaw = YAW;
       Game.worldWaiting = false;
       for (const e of z.actors) e.wake(p);
       Game.setLock(z.actors[0]);
       window.__keep = setInterval(() => { for (const e of z.actors) if (e.alive()) e.hp = Math.max(e.hp, e.maxHp * 0.9); }, 100);
       return z.actors.map(e => e.def.id);
-    }, [ids, AT, FROM]);
+    }, [ids, AT, FROM, YAW]);
     // (pass 314) the three side by side at the game camera as they come on: the Harpooner, the Brute, Odo (foe-lineup.jpg)
     log.push(`lineup: staged ${await stage(['harpooner', 'doorBrute', 'firstMate'])}`);
-    await page.evaluate(() => {   // held in a row 5 m ahead of the player, clear of the market's cart, facing him, on guard; the camera on the Brute
+    await page.evaluate(([FROM, YAW]) => {   // held in a row 5 m ahead of the player, clear of the market's cart, facing him, on guard; the camera on the Brute
       const p = Game.player, row = Game.enemies.filter(e => e.alive() && e.zone === 'cv-market');
       Game.setLock(row[1]);
       window.__row = setInterval(() => {
-        p.x = p.px = 83; p.z = p.pz = 4; p.vx = p.vz = 0;
-        row.forEach((e, i) => { const x = 83 + (i - 1) * 2.9, z = 9; e.x = e.px = x; e.z = e.pz = z; e.vx = e.vz = 0; e.yaw = Math.atan2(p.x - x, p.z - z); e.cooldown = 9; });
+        const fx = Math.sin(YAW), fz = Math.cos(YAW);
+        p.x = p.px = FROM[0]; p.z = p.pz = FROM[1]; p.vx = p.vz = 0;
+        row.forEach((e, i) => { const x = FROM[0] + fx * 5 + fz * (i - 1) * 2.9, z = FROM[1] + fz * 5 - fx * (i - 1) * 2.9; e.x = e.px = x; e.z = e.pz = z; e.vx = e.vz = 0; e.yaw = Math.atan2(p.x - x, p.z - z); e.cooldown = 9; });
       }, 16);
-    });
+    }, [FROM, YAW]);
     await page.waitForTimeout(3000); await shot('foe-lineup.jpg');
     await page.evaluate(() => clearInterval(window.__row));
     const only = !!process.env.LINEUP_ONLY;   // LINEUP_ONLY=1: only foe-lineup.jpg
@@ -86,15 +95,15 @@ const AT = [80, 13], FROM = [80, 5];   // the market: the foes' centre and where
         if (!await page.evaluate(() => Game.enemies.some(q => q.alive() && q.zone === 'cv-market'))) await stage([id]);
         // (pass 314) from the market's clear side, the player facing up the square and the foe ahead: the camera settles
         // behind him first, so no stall or cart stands between it and the blow
-        const place = m => {
+        const place = ([m, FROM, YAW]) => {
           window.__bot = false;
           const e = Game.enemies.find(q => q.alive() && q.zone === 'cv-market'), p = Game.player, a = e.def.attacks.find(x => x.id === m);
           const d = a.minRange ? a.minRange + 1.5 : 2.4;
-          p.vx = p.vz = 0; p.x = p.px = 83; p.z = p.pz = 4; p.y = p.py = world.floorY(83, 4, 0); p.yaw = 0;
+          p.vx = p.vz = 0; p.x = p.px = FROM[0]; p.z = p.pz = FROM[1]; p.y = p.py = world.floorY(FROM[0], FROM[1], 0); p.yaw = YAW;
           e.x = e.px = p.x + Math.sin(p.yaw) * d; e.z = e.pz = p.z + Math.cos(p.yaw) * d; e.vx = e.vz = 0;
           e.yaw = Math.atan2(p.x - e.x, p.z - e.z); e.cooldown = 9; Game.setLock(e);
         };
-        await page.evaluate(place, m); await page.waitForTimeout(700); await page.evaluate(place, m); await page.waitForTimeout(700);
+        await page.evaluate(place, [m, FROM, YAW]); await page.waitForTimeout(700); await page.evaluate(place, [m, FROM, YAW]); await page.waitForTimeout(700);
         const ok = await page.evaluate(m => {
           window.__bot = false;
           const e = Game.enemies.find(q => q.alive() && q.zone === 'cv-market'), p = Game.player, a = e.def.attacks.find(x => x.id === m);

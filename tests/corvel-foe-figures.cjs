@@ -48,6 +48,13 @@ for (const [model, prefix] of [['crewHarpooner', 'harp:'], ['crewMate', 'odo:'],
   }
   assert.ok(M.eyes === null, `${model}: no glow eyes over the sculpted ones`);
 }
+// (pass 330, the judges on pass 321: Odo's head "an orange ball") a red kerchief over his crown, the skin on a dark base.
+{
+  const M = ctx.MODEL_DEFS.crewMate, part = M.parts.find(p => p.bone === 'head' && p.slot === 'scarf');
+  assert.ok(part && M.materials.scarf, 'crewMate: a kerchief on his head, with its material');
+  assert.ok(mesh(part.mesh).tris >= 60, 'crewMate: the kerchief is a real piece');
+  assert.equal(M.materials.skin.tex, 'rotSkin', 'crewMate: his skin on a dark base (a pale texture draws light whatever the tint)');
+}
 // The Brute: his own figure, every piece baked and worn, on the floor, a head over the Harpooner in the game, the door spiked.
 {
   const M = ctx.MODEL_DEFS.crewDoorBrute, D = ctx.ENEMY_BY_ID.doorBrute, H = ctx.ENEMY_BY_ID.harpooner;
@@ -83,9 +90,13 @@ for (const [model, prefix] of [['crewHarpooner', 'harp:'], ['crewMate', 'mateaxe
   assert.ok(M.weapon === null && M.grip && M.grip.held === true, `${model}: the weapon is the figure's, held in both hands`);
   assert.ok(zMax >= M.grip.span[1] + 0.2, `${model}: the haft reaches ${zMax.toFixed(2)} m ahead of the fist, past the left hand's ${M.grip.span[1]}`);
   if (model === 'crewHarpooner') {
-    assert.ok(tris <= 3500, `${model}: ${tris} triangles, within an enemy's budget`);
+    assert.ok(tris <= 3800, `${model}: ${tris} triangles, within a mini-boss foe's budget`);   // (pass 330) his long coat, hat and reel
     assert.ok(bottom >= -0.01 && bottom < 0.05, `${model}: stands on the floor (lowest ${bottom.toFixed(3)})`);
-    assert.ok(top >= 1.95 && top <= 2.2, `${model}: ${top.toFixed(2)} m tall at scale 1`);
+    assert.ok(top >= 1.95 && top <= 2.3, `${model}: ${top.toFixed(2)} m tall at scale 1 (to his hat's crown)`);
+    // (pass 330, the judges on pass 321: "barely taller than the player") at least half again the player's figure (1.95 to
+    // his hat in the game, measured): a 1.8 m player's 2.7 m or more
+    const H = ctx.ENEMY_BY_ID.harpooner; assert.ok(top * H.scale >= 1.5 * 1.95, `${model}: ${(top * H.scale).toFixed(2)} m tall in the game`);
+    for (const s of ['wood', 'iron', 'rope']) assert.ok(M.parts.some(p => p.bone === 'spin' && p.slot === s), `${model}: the reel's ${s} rides his hips`);
     assert.ok(zMax >= 1.5 && zMin <= -0.5, `${model}: a long harpoon (${zMin.toFixed(2)} to ${zMax.toFixed(2)} m along it)`);
   } else assert.ok(tris <= 700 && zMax >= 0.9, `${model}: the axe ${tris} triangles, its head ${zMax.toFixed(2)} m up the haft`);
 }

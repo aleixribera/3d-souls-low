@@ -35,17 +35,18 @@
     materials: {
       skin: { tex: 'paleSkin', tint: 0xb87048, decay: 0.15 }, eye: { tex: 'archerCanvas', tint: 0xffffff, decay: 0 }, dark: { tex: 'ashSoot', tint: 0x1a100c, decay: 0.2 },
       cap: flat('ashSoot', BLACK), hair: flat('ashSoot', 0x1a1210),   /* (pass 321) a texture keeps its own brightness and takes only the tint's hue (js/textures.js bake): black on linen drew pale orange */ jacket: flat('abbeyLinen', RED), shirt: flat('abbeyLinen', WHITE), stripe: flat('abbeyLinen', RED),
-      sash: flat('wornGilt', GOLD), brass: { tex: 'wornGilt', tint: 0xf2b040, decay: 0, rim: 0.4 }, trousers: flat('abbeyLinen', 0x1f8a6e), boots: flat('ashSoot', 0x1a120e),
+      sash: flat('wornGilt', GOLD), brass: { tex: 'wornGilt', tint: 0xf2b040, decay: 0, rim: 0.4 }, trousers: flat('ashSoot', 0x24303a)   /* (pass 330, both judges: the bright green hip patch pulled the eye off the harpoon) */, boots: flat('ashSoot', 0x1a120e),
       rope: { tex: 'crackedLeather', tint: 0xc89850, decay: 0.1 }, wood: { tex: 'paviseWood', tint: 0xd8a860, decay: 0.1 },
       iron: { tex: 'dentedSteel', tint: 0xd0d4dc, decay: 0.1, steel: true }, rag: flat('abbeyLinen', RED),
     },
     body: { torso: null, pelvis: null, arms: null, legs: null, head: null, neck: null, hands: null, feet: null },
     parts: Object.entries({
       head: ['skin', 'eye', 'dark', 'hair', 'cap', 'brass'], neck: ['skin'], chest: ['shirt', 'stripe', 'jacket', 'brass', 'rope'],
-      spin: ['shirt', 'stripe', 'jacket', 'sash', 'trousers'], armL: ['jacket'], armR: ['jacket'], elbowL: ['jacket', 'skin'], elbowR: ['jacket', 'skin'],
+      spin: ['shirt', 'stripe', 'jacket', 'sash', 'trousers', 'wood', 'iron', 'rope'], armL: ['jacket'], armR: ['jacket'], elbowL: ['jacket', 'skin'], elbowR: ['jacket', 'skin'],
       legL: ['trousers'], legR: ['trousers'], kneeL: ['trousers', 'boots'], kneeR: ['trousers', 'boots'], weapon: ['wood', 'iron', 'rope', 'rag'],
     }).flatMap(([bone, list]) => harp(bone, list)),
     softJoints: { chest: 0.3, neck: 0.1, armL: 0.15, armR: 0.15, elbowL: 0.12, elbowR: 0.12, legL: 0.15, legR: 0.15, kneeL: 0.12, kneeR: 0.12 },
+    skirt: { from: 0.68, to: 0.42, take: 0.85, width: 0.12 },   // (pass 330) his long coat's tails move as cloth over his thighs (bodykit, as the Roof Rat's), from below the reel (rigid, 0.71 m up)
     weapon: null, eyes: null,
     grip: { span: [0.3, 0.75], gap: 0.3, held: true, rest: [-0.7, 0.75, 0] },   // at rest the head raised high before him and across, so it reads past his body from behind you
     weaponRest: -0.4,
@@ -63,7 +64,7 @@
   MODEL_DEFS.crewMate = {
     extends: 'ashExecutioner',
     materials: { ...X.materials,
-      skin: { tex: 'execSkin', tint: 0xc88660, decay: 0.15 }, hair: flat('ashSoot', BLACK), plumage: flat('crackedLeather', NAVY),   // (pass 314, judges: black was "one dark mass", white "a shapeless bright blob", tan "muddled") one navy coat, the red sash and gold trim on it
+      skin: { tex: 'rotSkin', tint: 0x8a5034, decay: 0.15 }, scarf: flat('crackedLeather', RED), hair: flat('ashSoot', BLACK), plumage: flat('crackedLeather', NAVY),   // (pass 314, judges: black was "one dark mass", white "a shapeless bright blob", tan "muddled") one navy coat, the red sash and gold trim on it
      
       // (pass 321, the judge: "a flat royal-blue blob") a texture keeps its own brightness and takes the tint's hue only
       // (js/textures.js bake): navy on pale linen drew cobalt; on the darker leather it is navy
@@ -72,9 +73,11 @@
       blade: { tex: 'dentedSteel', tint: 0xdde2ea, decay: 0.1, steel: true }, haft: { tex: 'paviseWood', tint: 0x7a4a26, decay: 0.15 }, iron: flat('ashSoot', 0x24262c),
     // (pass 321, the judges on pass 314: "faces remain the giveaway") his own head (tools/blender/odo.py) for the
     // executioner's patched one: a bald dome, big white eyes glaring under heavy black brows, a braided black beard.
+    // (pass 330, the judges on pass 321: "an orange ball") a carved head under a red kerchief, the skin a darker value
+    // (a texture keeps its own brightness: the pale execSkin drew orange; rotSkin is darker), the beard black below.
     eye: { tex: 'archerCanvas', tint: 0xffffff, decay: 0 }, dark: { tex: 'ashSoot', tint: 0x1a100c, decay: 0.2 }, brass: { tex: 'wornGilt', tint: 0xf2b040, decay: 0, rim: 0.4 } },
     parts: [...X.parts.filter(p => p.bone !== 'head'),
-      ...['skin', 'eye', 'dark', 'hair', 'trim'].map(s => ({ use: 'baked', mesh: `odo:head__${s}`, bone: 'head', slot: s === 'trim' ? 'brass' : s, tile: 0.42 })),
+      ...['skin', 'eye', 'dark', 'hair', 'trim', 'scarf'].map(s => ({ use: 'baked', mesh: `odo:head__${s}`, bone: 'head', slot: s === 'trim' ? 'brass' : s, tile: 0.42 })),
       ...['blade', 'haft', 'iron', 'leather', 'sash'].map(s => ({ use: 'baked', mesh: `mateaxe:weapon__${s}`, bone: 'weapon', slot: s, tile: 0.42, weapon: true }))],
     weapon: null, eyes: null,
     posture: { ...X.posture, head: [-0.12, -0.05, 0] },   // chin up: his face to the camera
@@ -161,9 +164,12 @@
 
   const doorOut = { crouch: 0.2, lean: 0.1, legL: [-0.3, 0, 0], legR: [0.35, 0, 0], spin: [0, -1.1, 0], chest: [0.1, -0.3, 0], neck: [0, 0.6, 0], head: [0, 0.5, 0],
     armL: [-0.4, 0, -1.25], elbowL: [-0.1, 0, 0], armR: [-0.5, 0, 0.3], elbowR: [-1.0, 0, 0] };
-  const doorRound = { ...doorOut, crouch: 0.24, lean: 0.15, spin: [0, 2.4, 0], chest: [0.12, 0.3, 0], neck: [0, 0, 0], head: [0, 0, 0], legL: [0.3, 0, 0], legR: [-0.3, 0, 0] };
-  ATTACK_POSES.doorWheel = { ease: { windup: 'inOutCubic', active: 'linear', follow: 'outCubic', recovery: 'inOutSine' },
-    hits: [{ windup: doorOut, strike: doorRound, follow: { ...doorRound, spin: [0, 5.2, 0] } }] };
+  const doorRound = { ...doorOut, crouch: 0.24, lean: 0.15, spin: [0, 4.2, 0], chest: [0.12, 0.3, 0], neck: [0, 0, 0], head: [0, 0, 0], legL: [0.3, 0, 0], legR: [-0.3, 0, 0] };
+  // (pass 330, the judges on pass 321: "a swing stalls") The turn ends on a whole one (2 pi, the guard's own heading), its
+  // follow slowing out of the strike's speed: it stopped at 5.2 and the recovery crept 1.1 rad back round over 1.3 s, a
+  // stall. The recovery plants him at once (outCubic) and he stands there open, instead of drifting back to his guard.
+  ATTACK_POSES.doorWheel = { ease: { windup: 'inOutCubic', active: 'linear', follow: 'outQuad', recovery: 'outCubic' },
+    hits: [{ windup: doorOut, strike: doorRound, follow: { ...doorRound, spin: [0, 2 * Math.PI, 0] } }] };
 }
 {
   const glint = (...hits) => hits.map(i => ({ event: 'glint', parry: true, ...(i ? { hit: i } : {}) }));
@@ -172,7 +178,7 @@
   const HARPOONER = { ...officer,
     id: 'harpooner', model: 'crewHarpooner', name: 'Harpooner',
     description: 'Brann\'s harpooner. His line reels you in: dash to cut it. Parry his charge; roll his low hook, then parry the chop.',
-    scale: 1.45, bulk: 1.15, radius: 0.52, bodyRadius: 0.68, color: 0xd8402a, weapon: 'spear', idle: 'guard',   // (pass 321, the judge: "the same size as the player") 1.32 to 1.45
+    scale: 1.48, bulk: 1.15, radius: 0.52, bodyRadius: 0.68, color: 0xd8402a, weapon: 'spear', idle: 'guard',   // (pass 321, the judge: "the same size as the player") 1.32 to 1.45; (pass 330: "barely taller than the player") 1.48 with a tall hat and a long coat: 3.1 to his hat's crown, the player's figure 1.95 (measured in the game), so 2.8 m to a 1.8 m player; the frames' distance shrank him
     hp: 260, poise: 100, speed: 3.0, turnRate: 4.5, trackRate: 2.0, approach: 0.3, kite: 0.35,
     cooldown: [1.2, 2.0],
     attacks: [
@@ -215,7 +221,8 @@
   const DOOR_BRUTE = { ...BRUTE, ...officer, guard: { ...BRUTE.guard, bash: { after: 3, gap: 2.0, hold: 2.0 } },
     id: 'doorBrute', model: 'crewDoorBrute', name: 'Pillager Brute',
     description: 'A wall behind a house door: blows clang off it, and three earn a bash. Go round it or heavy it; roll the slam.',
-    scale: 1.8, radius: 0.8, bodyRadius: 1.24, lean: 0.52,   // (pass 321) a head over the Harpooner (his figure stands 1.87 m at scale 1, the Harpooner's 2.11 at 1.45): the plain Brute's 1.38, 0.62, 0.95, 0.4 grown with him
+    scale: 1.8, radius: 0.8, bodyRadius: 1.24, lean: 0.52, front: 0.5,   // (pass 330) front: the door before him stops at the player in every state (tools/door-probe.cjs)
+      // (pass 321) a head over the Harpooner (his figure stands 1.87 m at scale 1, the Harpooner's 2.11 at 1.45): the plain Brute's 1.38, 0.62, 0.95, 0.4 grown with him
     hp: 250, poise: 140, speed: 2.2, cooldown: [1.3, 2.0], flinchTime: 0.2, staggerTime: 1.3,
     attacks: [
       // Door Bash: quick, square into you. A late second if you stayed, the charge if you backed off, the door round at his back.
