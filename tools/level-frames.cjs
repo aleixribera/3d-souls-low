@@ -1,7 +1,7 @@
 'use strict';
 // Any Story level's places at the game camera, read from its own data (pass 370, PLAN S5: "the tools read any level
 // from its data"): the player stands at each of the level's `views` (its scene-shot stand points: at [x, z], facing
-// look [x, z]), its foes at their posts, and the frame is taken as the game draws it (Normal, 1280x720; --phone 390x844).
+// look [x, z]), its foes at their posts, and the frame is taken as the game draws it (Normal, 1280x720; --phone 844x390, a phone held sideways).
 // Then two frames from high above: `top` straight down on the whole level and `side` from the sea, a third of the way up.
 // Frames: docs/scorecard/now/<level>-frame-<view>.jpg (one latest frame per place, the folder judges read).
 // Usage: node tools/browser-lock.cjs run <pass> -- node tools/level-frames.cjs <levelId> [--phone] [--only=a,b]
