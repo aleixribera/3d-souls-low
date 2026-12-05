@@ -17,6 +17,8 @@
 //                                starts the fight having learned (its antlers' glow-caps lit, js/finale.js)
 //     told: { line, none, run, hide, roll, jump }    the words a cutscene line's `{chase}` becomes: `line` with `{habits}`
 //                                the habits seen, joined ("you ran, you hid and you rolled"), or `none` if it saw nothing
+//           warn?, glance?       (pass 394) a notice the first time a leg that charges shows, and the first time a blow
+//                                glances off it (in a leg it cannot be hurt: blows spark off it with a guard's clang)
 //     legs: [{ id, after: '<zone id>' | 'start', trigger?: area, path: [[x, y, z], ...], charges, hide: [{ at: [x, y, z], r }],
 //              leave?: [x, y, z] }]
 //   }
@@ -42,13 +44,14 @@ const storyChase = (() => {
   let released = true;         // the boss zone's fighters act (and are seen)
   let fed = new WeakSet();     // boss bodies already fed what the legs saw
   let online = false;
+  let said = new Set();        // the notices given this visit (`warn`, `glance`): each once
 
   // ---- the run ---------------------------------------------------------------------------------------------------------
   function begin(L, saved, net) {
     def = L && L.story && L.story.chase || null; online = !!net;
     done = new Set(saved && Array.isArray(saved.done) ? saved.done.filter(id => def && def.legs.some(l => l.id === id)) : []);
     habits = saved && Array.isArray(saved.habits) ? saved.habits.filter(h => HABITS.includes(h)) : [];
-    leg = null; fed = new WeakSet(); revealT = 0;
+    leg = null; fed = new WeakSet(); revealT = 0; said = new Set();
     released = !def || online || def.legs.every(l => done.has(l.id));
   }
   function end() { def = null; leg = null; released = true; }
@@ -95,7 +98,7 @@ const storyChase = (() => {
     const p = Game.player;
     if (p) leg.yaw = Math.atan2(p.x - leg.x, p.z - leg.z);
     leg.px = leg.x; leg.py = leg.y; leg.pz = leg.z; leg.pyaw = leg.yaw;
-    events.emit('chaseShow', { leg: L.id, x: leg.x, y: leg.y, z: leg.z });
+    events.emit('chaseShow', { leg: L.id, x: leg.x, y: leg.y, z: leg.z, charges: L.charges });
   }
   function finish() {
     done.add(leg.def.id);
@@ -161,6 +164,11 @@ const storyChase = (() => {
     c.t += dt; c.moved = 0;
     if (!p.alive()) { finish(); return; }
     const toP = Math.hypot(p.x - c.x, p.z - c.z);
+    // (pass 394) A blow at it glances: it cannot be fought in a leg (each swing once, while it is there to be hit).
+    if (p.hitbox && c.glanced !== p.hitbox && c.state !== 'leave' && toP <= C.glance && Math.abs(p.y - c.y) < C.high) {
+      c.glanced = p.hitbox;
+      events.emit('chaseGlance', { leg: L.id, x: c.x, y: c.y, z: c.z, px: p.x, pz: p.z });
+    }
     const hunting = c.state === 'path' || c.state === 'hunt' || c.state === 'aim' || c.state === 'rush' || c.state === 'turn';
     if (hunting && c.state !== 'rush' && L.charges > 0 && hiddenAt(L, p)) { setState(c, 'sniff'); see('hide'); return; }
     switch (c.state) {
@@ -239,7 +247,30 @@ const storyChase = (() => {
   let body = null, bodyOf = null, walk = 0;
   const hideMarks = [];
   function dropBody() { if (body) { body.rig.dispose(); body = null; bodyOf = null; } }
-  function dropMarks() { for (const m of hideMarks) { m.parent && m.parent.remove(m); } hideMarks.length = 0; }
+  function dropMarks() { for (const m of hideMarks) { m.parent && m.parent.remove(m); } hideMarks.length = 0; dropPrints(); }
+  // (pass 394) Each escape leaves a lime print on the floor where you got away, kept for the visit (at most
+  // CONFIG.chase.prints, the oldest reused): the trail of what it has learned. One shared geometry and material.
+  const prints = [];
+  let printGeo = null, printMat = null, printN = 0;
+  function dropPrints() { for (const m of prints) m.parent && m.parent.remove(m); prints.length = 0; printN = 0; }
+  function print(x, y, z) {
+    if (typeof THREE === 'undefined' || typeof scene === 'undefined') return;
+    if (!printGeo) {
+      printGeo = new THREE.RingGeometry(0.55, 0.9, 28); printGeo.rotateX(-Math.PI / 2);
+      printMat = new THREE.MeshBasicMaterial({ color: CONFIG.finale.learn.color, transparent: true, opacity: 0.8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+    }
+    let m = prints[printN % K().prints];
+    if (!m) { m = new THREE.Mesh(printGeo, printMat); m.renderOrder = 2; prints.push(m); }
+    printN++;
+    const g = typeof world !== 'undefined' && world.groundAt ? world.groundAt(x, z, y + 0.5) : y;
+    m.position.set(x, (Number.isFinite(g) ? g : y) + 0.04, z);
+    if (!m.parent) scene.add(m);
+  }
+  function notice(key) {
+    const T = def && def.told;
+    if (!T || !T[key] || said.has(key) || typeof hud === 'undefined' || !hud.toast) return;
+    said.add(key); hud.toast(T[key]);
+  }
   // The hiding places: a ring of glowing caps round each (the island's light), so the player sees where to go.
   let capGeo = null, capMat = null, stemMat = null, stemGeo = null;
   function markHides(L) {
@@ -288,7 +319,16 @@ const storyChase = (() => {
     // The escape seen: a lime print where you got away (the glow-caps' green, CONFIG.finale.learn), and its huff.
     events.on('chaseEscape', d => {
       const L = CONFIG.finale.learn;
-      try { spawnBurst({ x: d.x, y: d.y + 0.3, z: d.z }, L.burst); audio.play('hungerLearn', { pos: { x: d.x, y: d.y + 1, z: d.z }, vel: 0.8 }); } catch (err) { /* never breaks the step */ }
+      try { spawnBurst({ x: d.x, y: d.y + 0.3, z: d.z }, L.burst); print(d.x, d.y, d.z); audio.play('hungerLearn', { pos: { x: d.x, y: d.y + 1, z: d.z }, vel: 0.8 }); } catch (err) { /* never breaks the step */ }
+    });
+    // (pass 394) A leg that charges: the first one says what to do; a blow at it sparks off with a guard's clang.
+    events.on('chaseShow', d => { if (d.charges > 0) notice('warn'); });
+    events.on('chaseGlance', d => {
+      try {
+        const k = 0.75, x = d.x + (d.px - d.x) * 0.35, z = d.z + (d.pz - d.z) * 0.35;
+        spawnBurst({ x, y: d.y + 1.6 * k + 0.4, z }, K().glanceBurst); audio.play('hitBlock', { pos: { x, y: d.y + 1.4, z }, vel: 0.9 });
+      } catch (err) { /* never breaks the step */ }
+      notice('glance');
     });
   }
 
@@ -297,7 +337,7 @@ const storyChase = (() => {
     end() { end(); dropBody(); dropMarks(); },
     step, scene: heldScene, saved, told, fill,
     get leg() { return leg ? { id: leg.def.id, state: leg.state, x: leg.x, y: leg.y, z: leg.z, charges: leg.charges } : null; },
-    get habits() { return [...habits]; }, get done() { return [...done]; }, get released() { return released; }, get def() { return def; },
+    get habits() { return [...habits]; }, get prints() { return prints.filter(m => m.parent).length; }, get done() { return [...done]; }, get released() { return released; }, get def() { return def; },
     HABITS,
   };
 })();

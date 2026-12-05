@@ -1,14 +1,23 @@
+ok: fight: the cap bridges won, the caps leg starts (caps-charge)
+fight: states show > path > aim > rush > turn > leave; habits roll; glanced 2; caught 1; prints on the floor 1
+ok: fight: the leg ends
+ok: fight: blows glance off it (2)
+ok: fight: in the end it knocks you down
 ok: run: the cap bridges won, the caps leg starts (caps-charge)
-run: states show > path > hunt > leave; habits run
+run: states show > path > hunt > leave; habits run; glanced 0; caught 0; prints on the floor 1
 ok: run: the leg ends
+ok: run: the escape's print stays on the floor (1)
 ok: run: it saw you run (run)
 ok: run: no blow taken
 ok: hide: the cap bridges won, the caps leg starts (caps-charge)
-hide: states show > path > sniff > leave; habits hide
+hide: states show > path > sniff > leave; habits hide; glanced 0; caught 0; prints on the floor 1
 ok: hide: the leg ends
+ok: hide: the escape's print stays on the floor (1)
 ok: hide: it saw you hide (hide)
 ok: hide: no blow taken
 ok: the Hunger waits, its caps dark until its scene ()
+notices: Run, or hide in the glowing caps. | It can't be hurt here.
+ok: the notices showed: what to do, and that it cannot be hurt here
 ok: walking in at the temple door plays the antlers scene
 ok: its line: "It remembers how you got away: you ran and you hid."
 ok: its caps lit in the scene: it starts knowing charge,leap (ran: Thicket Charge, hid: Canopy Drop)

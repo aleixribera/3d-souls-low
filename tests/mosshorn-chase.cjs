@@ -104,6 +104,16 @@ r = meet('jump');
 assert.equal(r.hits, 0, `jump: no blow (${JSON.stringify(r)})`);
 assert.deepEqual(r.habits, ['jump'], 'jump: it saw you jump');
 
+// ---- (pass 394) a blow at it glances, once a swing, while it is near; never from afar ----
+const glance = run(`(() => { __fresh(); __win('mh-caps-a'); __step(${Math.ceil(K.show / dt) + 2}); let n = 0; const off = events.on('chaseGlance', () => n++);
+  const L = storyChase.leg, p = Game.player, out = {};
+  p.hitbox = { a: 1 }; __step(1); out.far = n;
+  p.x = L.x + 2; p.z = L.z; p.y = L.y; __step(1); __step(1); out.near = n;
+  p.hitbox = { b: 1 }; __step(1); out.next = n;
+  if (typeof off === 'function') off(); p.hitbox = null; return out; })()`);
+assert.deepEqual(glance, { far: 0, near: 1, next: 2 }, `a swing near it glances once, a far one never (${JSON.stringify(glance)})`);
+assert.ok(run(`(() => { const T = MOSSHORN.story.chase.told; return T.warn.length <= 40 && T.glance.length <= 40; })()`), 'the notices are short');
+
 // ---- the boss waits unseen; then starts knowing what the legs fed it ----
 // Before its antlers scene its caps are dark; in it they light one each `gap` s from `at` s; once played, a body knows it all.
 run(`storyRun = { run: { played: new Set() } }`);

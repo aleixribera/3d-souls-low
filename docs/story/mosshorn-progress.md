@@ -103,3 +103,21 @@ Measured on PC-ALEIX, `node tests/mosshorn-blockout.cjs` (it asserts the first a
 - Left (step 2): the Hunger's leg charges are drawn with its upright Thicket Charge (four-legged attacks are cut to
   BACKLOG); the takes are filmed from a camera over the hole (the game camera stays behind the player and would show
   one body); the lime prints don't stay on the ground; the slide run and fen stalk are untested in the page.
+
+## Pass 394: the chase, step 2 of 2
+
+- It can't be fought in a leg, and the screen says so: a blow within `CONFIG.chase.glance` m of it sparks off it with a
+  guard's clang (`chaseGlance`), and the first one says "It can't be hurt here."; the first leg that charges says
+  "Run, or hide in the glowing caps." as it shows (the chase's `told.warn`, `told.glance`, each once a visit, 40
+  characters at most in `js/validate.js`). It was never in `Game.enemies`, so nothing locks on it.
+- Each escape leaves a lime ring on the floor where you got away, kept for the visit (the newest `CONFIG.chase.prints`).
+- Played as a player would: `tools/mosshorn-chase-legs.cjs` (laptop: `remote-test --pull docs/islands/mosshorn/chase
+  node tools/mosshorn-chase-legs.cjs 10`) plays each charging leg in the real page with the real body, 10 tries a
+  way, each with its own reaction time (0.3-0.6 s) and dash distance: run (away along the way, dash out of each
+  charge), hide (nearest nook not behind it), flee (run, never dash), late (react at 1-1.6 s), fight (walk up and
+  swing). Result in `docs/islands/mosshorn/chase/chase-legs.txt`. The slide run was a dead end: it showed between the
+  wreck's deck and the way on, and a player who didn't dash was caught 6 of 6 and no nook could be reached. It now
+  waits until you are off the deck toward the slide (`trigger`) and comes behind you: run, hide and flee all 10/10.
+- The clip (`tools/mosshorn-chase-clip.cjs`) is now the game's own camera, with a fight take first (swing, glance,
+  dash, knocked down).
+- Cut (pass 394): Mosshorn's own foe kinds as data (step 5's stand-ins stay; the sheet and pass 374's move blocks wait).

@@ -1,0 +1,24 @@
+10 tries per way; got away = the leg over, never caught (bar 70% for run and hide)
+caps-charge run: got away 10/10 (100%); caught in 0; habits run; mean 24.8 s
+caps-charge hide: got away 10/10 (100%); caught in 0; habits hide; mean 5.6 s
+caps-charge flee: got away 10/10 (100%); caught in 0; habits run; mean 24.8 s
+caps-charge late: got away 10/10 (100%); caught in 0; habits run; mean 24.8 s
+caps-charge fight: got away 0/2; caught in 2; habits roll,run; mean 10.0 s; blows glanced 1,1
+    {"done":true,"caught":1,"glanced":1,"habits":["roll"],"t":9.8,"left":null,"hp":70,"y":34.9,"react":0.3,"rollAt":5.2,"boxes":6,"minC":0.6}
+    {"done":true,"caught":1,"glanced":1,"habits":["run"],"t":10.2,"left":null,"hp":70,"y":35.3,"react":0.48,"rollAt":5.4,"boxes":6,"minC":0.7}
+slide-run run: got away 10/10 (100%); caught in 0; habits run; mean 20.1 s
+slide-run hide: got away 10/10 (100%); caught in 0; habits hide; mean 4.7 s
+slide-run flee: got away 10/10 (100%); caught in 0; habits run; mean 20.1 s
+slide-run late: got away 10/10 (100%); caught in 0; habits run; mean 20.1 s
+slide-run fight: got away 0/2; caught in 2; habits roll; mean 7.0 s; blows glanced 1,1
+    {"done":true,"caught":1,"glanced":1,"habits":["roll"],"t":7,"left":null,"hp":70,"y":30,"react":0.33,"rollAt":5.5,"boxes":6,"minC":0.6}
+    {"done":true,"caught":1,"glanced":1,"habits":["roll"],"t":7.1,"left":null,"hp":70,"y":30,"react":0.52,"rollAt":6.6,"boxes":6,"minC":0.6}
+fen-stalk run: got away 10/10 (100%); caught in 0; habits run,roll; mean 16.2 s
+fen-stalk hide: got away 10/10 (100%); caught in 0; habits hide; mean 15.5 s
+fen-stalk flee: got away 10/10 (100%); caught in 0; habits run; mean 16.2 s
+fen-stalk late: got away 10/10 (100%); caught in 0; habits run,roll; mean 17.2 s
+fen-stalk fight: got away 0/2; caught in 2; habits none; mean 16.0 s; blows glanced 0,0
+    {"done":true,"caught":1,"glanced":0,"habits":[],"t":16,"left":null,"hp":70,"y":0,"react":0.33,"rollAt":5.5,"boxes":6,"minC":2.1}
+    {"done":true,"caught":1,"glanced":0,"habits":[],"t":16,"left":null,"hp":70,"y":0,"react":0.52,"rollAt":6.6,"boxes":6,"minC":2.2}
+blows that glanced off it, all fights: 4
+all ok

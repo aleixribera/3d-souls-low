@@ -2067,8 +2067,9 @@ function validateStoryLevel(L, where, need, num) {
     const C = St.chase || {}, E = ENEMY_BY_ID[C.enemy], HABITS = ['run', 'hide', 'roll', 'jump'], K = CONFIG.chase;
     const areaOk = a => rectOk(a) || (isPoly(a) && a.every(p => p.every(num)));
     const onFloor3 = v => pt(v) && Math.abs(T.floorY(v[0], v[2], v[1] + 1) - v[1]) < 0.6;
-    need(K && ['show', 'windup', 'overshoot', 'rushTime', 'reach', 'high', 'knock', 'turn', 'lose', 'hunt', 'sniff', 'fade', 'clear'].every(k => num(K[k]) && K[k] > 0) && num(K.damage) && K.damage > 0 && K.damage <= 1,
-      'CONFIG.chase: show, windup, overshoot, rushTime, reach, high, knock, turn, lose, hunt, sniff, fade and clear above 0; damage (a share of the bar) in (0, 1].');
+    need(K && ['show', 'windup', 'overshoot', 'rushTime', 'reach', 'high', 'knock', 'turn', 'lose', 'hunt', 'sniff', 'fade', 'clear', 'glance'].every(k => num(K[k]) && K[k] > 0) && num(K.damage) && K.damage > 0 && K.damage <= 1
+      && Number.isInteger(K.prints) && K.prints > 0 && K.glanceBurst && num(K.glanceBurst.color) && Number.isInteger(K.glanceBurst.count) && num(K.glanceBurst.speed),
+      'CONFIG.chase: show, windup, overshoot, rushTime, reach, high, knock, turn, lose, hunt, sniff, fade, clear and glance above 0; damage (a share of the bar) in (0, 1]; prints a whole number above 0; glanceBurst { color, count, speed }.');
     need(!!E && (E.attacks || []).some(a => a.id === C.charge && Array.isArray(a.hits) && a.hits.length > 0), `${tag} chase: enemy names an enemy and charge one of its attacks with hits (the charge is drawn with it).`);
     const B = L.gated.find(g => g.id === C.boss), BD = B && B.enemies[0] && ENEMY_BY_ID[B.enemies[0].enemy];
     need(!!BD, `${tag} chase: boss names one of the level's zones (its fighters wait unseen until the chase is over).`);
@@ -2082,8 +2083,9 @@ function validateStoryLevel(L, where, need, num) {
       `${tag} chase: reveal is { scene: a cutscene of the level played in a trigger, at (s into it), gap (s between caps) }.`);
     const told = C.told;
     need(told && typeof told.line === 'string' && told.line.includes('{habits}') && typeof told.none === 'string' && told.none.length > 0
-      && HABITS.every(h => !(h in (C.learns || {})) || (typeof told[h] === 'string' && told[h].length > 0)),
-      `${tag} chase: told is { line with {habits}, none, and the words for each habit it learns }.`);
+      && HABITS.every(h => !(h in (C.learns || {})) || (typeof told[h] === 'string' && told[h].length > 0))
+      && ['warn', 'glance'].every(k => !(k in told) || (typeof told[k] === 'string' && told[k].length > 0 && told[k].length <= 40)),
+      `${tag} chase: told is { line with {habits}, none, the words for each habit it learns, and warn and glance notices (up to 40 characters) if any }.`);
     need(Array.isArray(C.legs) && C.legs.length > 0, `${tag} chase: legs is a list of at least one.`);
     const legIds = new Set();
     for (const g of C.legs || []) {
