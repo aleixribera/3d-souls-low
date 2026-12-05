@@ -1,0 +1,124 @@
+{
+ "shots": [
+  {
+   "name": "bench-landing",
+   "level": "corvel",
+   "at": [
+    -6,
+    -96,
+    0,
+    0.7853981633974483
+   ],
+   "eval": "Game.player.maxHp=Game.player.hp=1e7; for (const e of Game.enemies) e.notice=0",
+   "wait": 600
+  },
+  {
+   "name": "bench-quay",
+   "level": "corvel",
+   "at": [
+    32,
+    -58,
+    0,
+    0
+   ],
+   "eval": "Game.player.maxHp=Game.player.hp=1e7; for (const e of Game.enemies) e.notice=0",
+   "wait": 600
+  },
+  {
+   "name": "bench-market",
+   "level": "corvel",
+   "at": [
+    35,
+    6,
+    0,
+    1.073453610448074
+   ],
+   "eval": "Game.player.maxHp=Game.player.hp=1e7; for (const e of Game.enemies) e.notice=0",
+   "wait": 600
+  },
+  {
+   "name": "bench-terrace",
+   "level": "corvel",
+   "at": [
+    65,
+    59,
+    6,
+    0
+   ],
+   "eval": "Game.player.maxHp=Game.player.hp=1e7; for (const e of Game.enemies) e.notice=0",
+   "wait": 600
+  },
+  {
+   "name": "bench-square",
+   "level": "corvel",
+   "at": [
+    66,
+    74,
+    6,
+    0
+   ],
+   "eval": "Game.player.maxHp=Game.player.hp=1e7; for (const e of Game.enemies) e.notice=0",
+   "wait": 600
+  },
+  {
+   "name": "bench-street",
+   "level": "corvel",
+   "at": [
+    108,
+    87,
+    7.5,
+    1.5707963267948966
+   ],
+   "eval": "Game.player.maxHp=Game.player.hp=1e7; for (const e of Game.enemies) e.notice=0",
+   "wait": 600
+  },
+  {
+   "name": "bench-church",
+   "level": "corvel",
+   "at": [
+    142,
+    87,
+    12,
+    1.363300100359694
+   ],
+   "eval": "Game.player.maxHp=Game.player.hp=1e7; for (const e of Game.enemies) e.notice=0",
+   "wait": 600
+  },
+  {
+   "name": "bench-cliff",
+   "level": "corvel",
+   "at": [
+    189,
+    62,
+    12,
+    3.141592653589793
+   ],
+   "eval": "Game.player.maxHp=Game.player.hp=1e7; for (const e of Game.enemies) e.notice=0",
+   "wait": 600
+  },
+  {
+   "name": "bench-fort",
+   "level": "corvel",
+   "at": [
+    189,
+    18,
+    16,
+    3.017237659043032
+   ],
+   "eval": "Game.player.maxHp=Game.player.hp=1e7; for (const e of Game.enemies) e.notice=0",
+   "wait": 600
+  },
+  {
+   "name": "bench-pier",
+   "level": "corvel",
+   "at": [
+    134,
+    -42,
+    3,
+    -1.6162196062164738
+   ],
+   "eval": "Game.player.maxHp=Game.player.hp=1e7; for (const e of Game.enemies) e.notice=0",
+   "wait": 600
+  }
+ ]
+}

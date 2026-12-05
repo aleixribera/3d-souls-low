@@ -32,3 +32,34 @@ Not done, next candidates: the node group as a whole on one machine (254 s seria
 256 px bakes, so its parts are uneven); the halftone test's 115 s (its `settle` draws until the
 ease rests, up to 4 s real time each, at software-GL frame times); `story-curve` (pass 366's): tune on a few seeds at
 `ARENA_FAST=8` and confirm once at full with `tools/pool.py`.
+
+## Pass 377: browser checks (Aleix, 2026-12-05: "browser checks themselves need to be optimized and faster")
+
+What a browser check paid before its work: Edge's start (0.3 s) and the game's page (8.5 s in a fresh browser, 3.7 s
+in one that had loaded it before: the GPU process and code caches stay warm across pages), then the level. A frames
+look at ten places was ten tools or ten runs: ten browsers, ten page loads, ten level loads.
+
+| What | Before | After | How |
+|---|---|---|---|
+| One filtered in-page run (`solo-browser "Menus: the title and Story menu"`, this PC) | 5.0 s | 0.8 s; 5.7 s right after a code change | the warm browser's test page, already loaded; reloaded in the background after each run and for changed code |
+| 10 frames of Corvel (`tools/bench/corvel-10-shots.json`, this PC, 1280x720) | 137.5 s as 10 one-shot runs; 20.6 s as one cold batch | 11.8 s (warm page, one level load); 19.0 s right after a code change (the page reloads first) | `tools/frames.cjs`: a list of shots in one page session, in the warm frames page |
+| Fresh-play (laptop, load 24 from other passes) | 578 s | 475 s | the warm browser saves its start and page load; the rest is the walk and fights on the test clock (noise at this load is large) |
+| Camera-walk Corvel `--no-shots` (this PC) | 7.0-10.0 min (lock log, passes 345-361) | 12.0 min warm at full size; 11.7 min warm and `ARENA_VIEW=small` (beside two other passes) | no gain: the walk is bound by its own steps on the test clock, not by the browser or its pixels |
+| Laptop parallel throughput (`tools/laptop-browsers.cjs`, load 6-24 from other passes) | 3 remote-test slots | 6 slots, laptop lock 6 | page-load checks per min 15.5 / 22.4 / 26.5 / 27.7 / 27.0 / 27.4 at 1/2/3/4/6/8 browsers; a level and 10 frames per min 2.7 / 4.8 / 3.7 / 5.8 / 6.8 / 7.7 |
+
+What changed:
+- `tools/warm-browser.cjs start <pass>` (11 s with a free slot): one Edge per pass, its two pages loaded and frozen
+  between commands (idle it still takes about 3 s of CPU per 10 s across its processes), holding one browser-lock slot in the pass's name (a `browser-lock run <pass>` rides it). Stops on
+  `stop`, after 5 idle minutes, or with its process (the slot goes stale in a minute).
+- `tests/browser.cjs`: a plain headless launch connects to the warm browser when one is up for the checkout, so every
+  tool on it (camera-walk, fresh-play, glitch-sweep and the rest) skips the browser's start and loads warm, unchanged.
+- `tools/frames.cjs`: frames as a list, one page session; `size: small` for frames a script reads.
+- `ARENA_VIEW=small`: half the pixel ratio for any tool on `tests/browser.cjs`, for runs nobody judges by eye.
+- The laptop: game checks per minute stop rising past 4 browsers when the work is page loads and keep rising slowly to
+  8 when it draws a level; 6 slots (`remote-test`, and `browser-lock` there, one lock for every workspace in
+  `~/.cache/arena-browser-lock`) keeps a check under 2.5x its time alone.
+
+Not done: the long checks (camera-walk, fresh-play) are bound by their own walk on the test clock, not by the browser;
+their next cut is in the tools themselves (pass 366's files): fewer steps checked, or `ARENA_FAST` where the clock allows.
+A tool connecting to the warm browser still loads its own page (3.7 s warm against 8.5 s cold); only `solo-browser` and
+`frames.cjs` use the preloaded pages.

@@ -4,10 +4,28 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('./browser.cjs');
 const { createServer } = require('../server/index.cjs');
+// The pass's warm browser (tools/warm-browser.cjs), when one is up for this checkout: the filter runs in its warm test
+// page (the same 640x360 at half resolution), so nothing launches or loads. A shard, another size or software GL
+// launches its own as before.
+async function warm() {
+  if (process.env.ARENA_SHARD || process.env.ARENA_VIEWPORT || process.env.ARENA_SCALE || process.env.ARENA_SOFTWARE_GL || process.env.CI || process.env.ARENA_WARM === '0') return false;
+  const t0 = Date.now();
+  let r;
+  try { r = await require('../tools/warm-browser.cjs').request('tests', { filter: process.argv[2] || '' }, l => console.log(l)); }
+  catch (e) { if (e.code === 'NOWARM') return false; throw e; }
+  const { results, messages } = r;
+  const output = path.resolve('.scratch/multiplayer-solo'); fs.mkdirSync(output, { recursive: true });
+  fs.writeFileSync(path.join(output, 'results.json'), JSON.stringify({ results, messages }, null, 2));
+  console.log(`${results.summary} (warm browser, ${((Date.now() - t0) / 1000).toFixed(1)} s)`);
+  console.log(`slowest:\n  ${results.slowest.join('\n  ')}`);
+  if (results.failed?.length) throw new Error(results.failed.join('\n'));
+  return true;
+}
 (async () => {
+  if (await warm()) return;
   const app = createServer({ dev: true });
   await new Promise(resolve => app.server.listen(0, '127.0.0.1', resolve));
-  const browser = await chromium.launch({ channel: 'msedge', headless: true,
+  const browser = await chromium.launch({ channel: 'msedge', headless: true, warm: false,
     args: process.env.ARENA_SOFTWARE_GL ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [] });
   const messages = [];
   try {

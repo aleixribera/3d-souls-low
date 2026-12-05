@@ -22,11 +22,21 @@ const { spawn, execFileSync } = require('node:child_process');
 
 const BEAT_EVERY = 10e3, BEAT_STALE = 60e3, POLL = 1e3;
 const root = (() => {   // the main checkout, shared by every worktree
-  const common = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: __dirname, encoding: 'utf8' }).trim();
-  return path.dirname(common);
+  try {
+    const common = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: __dirname, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    return path.dirname(common);
+  } catch { return null; }   // a copy with no git: the laptop's remote-test workspaces
 })();
-const LOCK = process.env.BROWSER_LOCK || path.join(root, '.scratch', 'browser.lock');
-const SLOTS = Math.max(1, Math.floor(Number(process.env.BROWSER_SLOTS)) || 2);
+// On the Fedora laptop (a remote-test run, or a copy with no git) every workspace shares one lock in the home folder,
+// with as many slots as the laptop sustains: LAPTOP_SLOTS game browsers at once (tools/laptop-browsers.cjs, pass 377:
+// page loads per minute flat past 4, frames per minute +17% from 4 to 6 and +13% from 6 to 8, under other passes' load;
+// 6 keeps each check under 2.5x its time alone). This PC keeps the owner's two.
+const LAPTOP_SLOTS = 6;
+const onLaptop = process.env.REMOTE_TEST === '1' || (!root && process.platform !== 'win32');
+if (!root && !onLaptop) throw new Error('browser-lock: git found no checkout here, so the shared lock has no home');
+const LOCK = process.env.BROWSER_LOCK || (onLaptop ? path.join(require('node:os').homedir(), '.cache', 'arena-browser-lock', 'browser.lock') : path.join(root, '.scratch', 'browser.lock'));
+if (onLaptop) { try { fs.mkdirSync(path.dirname(LOCK), { recursive: true }); } catch {} }
+const SLOTS = Math.max(1, Math.floor(Number(process.env.BROWSER_SLOTS)) || (onLaptop ? LAPTOP_SLOTS : 2));
 const slotDirs = Array.from({ length: SLOTS }, (_, i) => i === 0 ? LOCK : `${LOCK}-${i + 1}`);
 const OWNER = d => path.join(d, 'owner.json'), BEAT = d => path.join(d, 'beat');
 // One line per hold, kept beside the lock: when it was asked for, taken and let go, so a retro measures where browser
@@ -143,9 +153,14 @@ function mine(pass) {
 const holding = pass => { const m = mine(pass); return m && (alive(m.o.pid) || beatAge(m.dir) < BEAT_STALE) ? m : null; };
 
 function release(pass) {
-  const m = mine(pass), o = m && m.o, LOCK = m && m.dir;
+  const m = mine(pass), o = m && m.o;
+  if (o && o.kind === 'hold') { console.log(`browser-lock: pass ${pass}'s slot is held by ${o.what || 'a long-lived holder'}: stop it instead (node tools/warm-browser.cjs stop)`); return false; }
   if (!o) { console.log(`browser-lock: not yours to release (${describe().text})`); return false; }
   if (o.pid !== process.pid && alive(o.pid)) { try { process.kill(o.pid); } catch {} }
+  return releaseDir(m.dir, o);
+}
+function releaseDir(LOCK, o) {
+  const pass = o.pass;
   const now = Date.now(), asked = o.asked || o.since;
   try {
     fs.appendFileSync(HISTORY, [new Date(asked).toISOString(), o.pass, minutes(o.since - asked), minutes(now - o.since), o.what || ''].join('\t') + '\n');
@@ -167,7 +182,21 @@ async function acquire(tag, timeoutMin = 90) {
   process.on('exit', free);
   return free;
 }
-module.exports = { acquire, describe };
+// For a long-lived process that holds a slot for a pass in its own name (tools/warm-browser.cjs): it takes one whatever
+// the pass already holds (a run of the same pass then runs inside it), beats while it lives and lets it go on exit.
+async function hold(tag, what, timeoutMin = 90) {
+  // One slot per pass: a pass that already holds one (a take, a run) lets it go first.
+  if (holding(tag)) { const e = new Error(`browser-lock: pass ${tag} already holds a slot; release it first (${describe().text})`); e.code = 3; throw e; }
+  const dir = await waitTake(tag, process.pid, null, timeoutMin, what);
+  const o = read(dir); if (o) { o.kind = 'hold'; fs.writeFileSync(OWNER(dir), JSON.stringify(o)); }
+  const t = setInterval(() => beat(dir), BEAT_EVERY); t.unref();
+  let done = false;
+  const free = () => { if (done) return; done = true; clearInterval(t); const o = read(dir); if (o && o.pid === process.pid) releaseDir(dir, o); };
+  free.dir = dir;
+  process.on('exit', free);
+  return free;
+}
+module.exports = { acquire, describe, hold };
 if (require.main !== module) return;
 
 const args = process.argv.slice(2);
@@ -199,7 +228,11 @@ const timeout = opt('--timeout', 90);
     const inside = holding(pass);
     if (inside) console.log(`browser-lock: pass ${pass} already holds a slot; running inside it`);
     const dir = inside ? null : await waitTake(pass, process.pid, null, timeout, command.join(' '));
-    const t = setInterval(() => dir && beat(dir), BEAT_EVERY);
+    // Riding another holder's slot (the warm browser's), touch its ride file while the command lives, so the holder
+    // doesn't take its idle for no use and let the slot go under this command's own browser.
+    const ride = () => { try { const f = path.join(inside.dir, 'ride'), t = new Date(); try { fs.utimesSync(f, t, t); } catch { fs.writeFileSync(f, ''); } } catch {} };
+    if (inside) ride();
+    const t = setInterval(() => dir ? beat(dir) : ride(), BEAT_EVERY);
     // The arguments pass through as they are, with no shell between (why: on Windows a joined cmd.exe line broke
     // `run <pass> -- bash -c '...'`'s quoting and ran nothing, pass 233). Only a .cmd/.bat (npm, npx), which Windows
     // starts through cmd.exe alone, goes through a shell, each argument quoted.
@@ -232,9 +265,9 @@ const timeout = opt('--timeout', 90);
 
   if (cmd === 'keep') {   // internal: the take keeper
     const t = setInterval(() => {
-      const m = mine(pass);
-      if (!m || m.o.pid !== process.pid) { clearInterval(t); return; }
-      if (Date.now() > m.o.until) { release(pass); clearInterval(t); return; }
+      const dir = slotDirs.find(d => { const o = read(d); return o && o.pid === process.pid; }), m = dir && { dir, o: read(dir) };
+      if (!m) { clearInterval(t); return; }
+      if (Date.now() > m.o.until) { releaseDir(m.dir, m.o); clearInterval(t); return; }
       beat(m.dir);
     }, BEAT_EVERY);
     return;

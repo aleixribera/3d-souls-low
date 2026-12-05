@@ -52,6 +52,10 @@ agents: a draft, changed whenever the code changes.
 - Run the tests that cover your change. CI (`.github/workflows/ci.yaml`) runs the Node group, the in-page suite and the browser
   smoke files on every code push to main (a push of only `.md` or `.claude/` files is skipped); don't run the full suite locally.
 - Browser tests get Playwright from `tests/browser.cjs`. Never set `ARENA_SOFTWARE_GL=1` locally.
+- A pass's browser round: `node tools/warm-browser.cjs start <pass>` once (it holds the pass's browser slot, stops
+  itself after 5 idle min; `stop` when the round is done). While it is up, `solo-browser` runs in its loaded page,
+  `node tools/frames.cjs <shots.json>` takes a list of frames in one page, and every other tool on `tests/browser.cjs`
+  connects to it instead of launching. `ARENA_VIEW=small` draws at half resolution for runs nobody judges by eye.
 
 ### Test time budget
 
