@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [startup-alone-calling, reconnect-story]
+        part: [startup-alone-calling, reconnect-story, input-schemes]
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -55,12 +55,15 @@ jobs:
         # 1m21s since pass 352 gave each player a browser of its own (4m47-7m before: a page loading beside another in one
         # browser waited 0.25-0.8 s on each shader program, its joiner's load ~140 s; tools/joiner-load.cjs).
         # rush-alone-browser (a whole Boss Rush run alone, by pad) joined in pass 184: outside CI it broke unseen for 11 days.
-        # input-schemes-browser (pass 410): the keyboard, the mouse and a pad each play Corvel's first fight (~1 min locally).
+        # input-schemes-browser (pass 410): the keyboard, the mouse and a pad each play Corvel's first fight (~50 s locally),
+        # a job of its own: under SwiftShader it outgrew the 7 minutes beside reconnect-story (run 47536944159).
         run: |
           if [ "${{ matrix.part }}" = startup-alone-calling ]; then
             node tests/run-all.cjs --bail --timeout 4 startup-browser alone-browser calling-browser
+          elif [ "${{ matrix.part }}" = input-schemes ]; then
+            node tests/run-all.cjs --bail --timeout 5 input-schemes-browser
           else
-            node tests/run-all.cjs --bail --timeout 3 reconnect-browser rush-alone-browser input-schemes-browser
+            node tests/run-all.cjs --bail --timeout 3 reconnect-browser rush-alone-browser
             node tests/solo-browser.cjs 'Story: a new game saves at the level start'
           fi
       - name: Upload browser smoke logs

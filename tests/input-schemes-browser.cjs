@@ -7,14 +7,19 @@
 // turns the camera, and the HUD's prompts show its own keys. With the mouse and the right stick, the camera then rests:
 // it must hold for the rest time and come back to the automatic camera by a glide, never a jump.
 // ARENA_SHOTS=<dir> saves the HUD's tips for each scheme (input-<scheme>.jpg). Exit 1 on a failed check.
+// Every wait and every timing check counts the game's own clock (input.clock, one fixed step at a time), never the
+// wall: on CI's software GL a frame takes several times as long and the game runs slower than real time (at most
+// CONFIG.maxSteps steps a frame), so a wait of wall time saw too little game (main 52f50b7c, run 47536944159).
 // Usage: node tools/browser-lock.cjs run <pass> -- node tests/input-schemes-browser.cjs
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
+const SHOTS = process.env.ARENA_SHOTS || null;
+// On software GL (CI) the page draws a quarter of the pixels (tests/browser.cjs), unless its frames are kept.
+if (process.env.ARENA_SOFTWARE_GL === '1' && !SHOTS && !process.env.ARENA_VIEW) process.env.ARENA_VIEW = 'small';
 const { chromium } = require('./browser.cjs');
 const { createServer } = require('../server/index.cjs');
 
-const SHOTS = process.env.ARENA_SHOTS || null;
 const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
 
 (async () => {
@@ -31,6 +36,8 @@ const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
     window.__pad = pad;
     navigator.getGamepads = () => [{ ...pad, buttons: pad.buttons.map(b => ({ ...b })), axes: [...pad.axes] }];
   });
+  // Waits for <s> seconds of the game's own time (fixed steps), however slowly the page draws.
+  const gameWait = s => page.evaluate(s => new Promise(r => { const end = input.clock + s; (function f() { input.clock >= end ? r() : requestAnimationFrame(f); })(); }), s);
   const frames = n => page.evaluate(n => new Promise(r => { let k = 0; const f = () => ++k >= n ? r() : requestAnimationFrame(f); requestAnimationFrame(f); }), n);
   let failures = 0;
   const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) failures++; };
@@ -50,12 +57,14 @@ const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
       p.vx = p.vz = p.vy = 0; p.yaw = p.pyaw = 0; Game.updateCamera(0, true);
       const rec = window.__rec = { states: new Set(), events: new Set(), yaws: [] };
       for (const ev of ['deflectPress', 'parry']) events.on(ev, d => { if (d.player === Game.player) rec.events.add(ev); });
-      (function watch() {
-        requestAnimationFrame(watch);
+      // recorded after every fixed step, stamped with the game's clock (ms)
+      const update = Game.update;
+      Game.update = function (dt) {
+        update.call(this, dt);
         const q = Game.player; if (!q) return;
         if (q.alive() && q.hp < q.maxHp) q.hp = q.maxHp;
-        rec.states.add(q.state); rec.yaws.push([performance.now(), Game.cam.yaw, Game.mouseHold]);
-      })();
+        rec.states.add(q.state); rec.yaws.push([input.clock * 1000, Game.cam.yaw, Game.mouseHold]);
+      };
     });
     // the Harpooner's own scene plays as the player stands near: stopped each time it starts, until 3 s pass without one
     await page.evaluate(() => new Promise(r => { let calm = 0; const t = setInterval(() => { if (storyCutscene.active) { storyCutscene.stop(); calm = 0; } else if (++calm > 30) { clearInterval(t); r(); } }, 100); }));
@@ -68,13 +77,18 @@ const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
     const idle = () => page.waitForFunction(() => Game.player.isFree() && Game.player.grounded, null, { timeout: 5000 }).catch(() => {});
     // A press the combat code has no answer for yet (the stun, interact out of reach) still reaches its named action.
     const buffered = action => page.evaluate(a => input.peek(a), action);
+    // A pad's press arrives on the next frame's poll: true once it is buffered (a few frames at most), false after 2 s.
+    const arrives = action => page.waitForFunction(a => input.peek(a), action, { timeout: 2000, polling: 'raf' }).then(() => true, () => false);
     // One action by the scheme's own input, then what the player did.
     async function act(name, press, want) {
       let r, s, ok;
       for (let attempt = 0; attempt < 2 && !ok; attempt++) {   // a second go only if the Harpooner's blow cut the first short
         await idle(); await reset();
         r = await press();
-        await frames(12);
+        // up to 0.5 s of game time for the move to show (12 frames before: a buffered press that waited out a recovery
+        // missed it on a fast PC, and on software GL 12 frames were up to 60 steps)
+        await page.evaluate(want => new Promise(res => { const end = input.clock + 0.5, rec = window.__rec;
+          (function f() { want.state && rec.states.has(want.state) || want.event && rec.events.has(want.event) || !want.state && !want.event || input.clock >= end ? res() : requestAnimationFrame(f); })(); }), want);
         s = await seen();
         ok = want.state ? s.states.includes(want.state) : want.event ? s.events.includes(want.event) : r === true;
         if (!ok && !s.states.some(x => x === 'hurt' || x === 'stagger')) break;
@@ -94,15 +108,15 @@ const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
     async function restsAndEasesBack(scheme, turn) {
       await turn(); await reset();
       await page.keyboard.down('KeyW'); await page.keyboard.down('KeyD');
-      await page.waitForTimeout(4000);
+      await gameWait(4);
       await page.keyboard.up('KeyW'); await page.keyboard.up('KeyD');
       const r = await page.evaluate(() => window.__rec.yaws);
       const t0 = r[0][0], hold = r.find(y => y[2] <= 0), start = r[0][1];
       const held = r[0][2] > 1 && r.filter(y => y[2] > 0.05).every(y => Math.abs(y[1] - start) < 0.02);
       const moved = Math.abs(r[r.length - 1][1] - start);
-      // a glide, never a snap: its fastest turn over any 0.1 s (the frames' own timing is uneven headless) stays within
+      // a glide, never a snap: its fastest turn over any 0.1 s of game time stays within
       // the camera's own glides together (the run's follow and the fight's framing can turn at once); a cut is a jump of
-      // the whole angle in one frame
+      // the whole angle in one step
       let speed = 0, jump = 0;
       for (let i = 1, k = 0; i < r.length; i++) {
         jump = Math.max(jump, Math.abs(r[i][1] - r[i - 1][1]));
@@ -111,16 +125,17 @@ const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
       }
       const cap = await page.evaluate(() => 1.25 * (CONFIG.camera.follow.rate + CONFIG.camera.group.turnRate));
       check(held && hold && (hold[0] - t0) / 1000 > 1 && moved > 0.05 && speed < cap && jump < 0.2,
-        `${scheme} rests: held ${held} for ${hold ? ((hold[0] - t0) / 1000).toFixed(2) : '?'} s, then turned ${moved.toFixed(2)} rad back behind the run, at most ${speed.toFixed(2)} rad/s (a snap past ${cap.toFixed(1)}; biggest frame ${jump.toFixed(3)} rad)`);
+        `${scheme} rests: held ${held} for ${hold ? ((hold[0] - t0) / 1000).toFixed(2) : '?'} s, then turned ${moved.toFixed(2)} rad back behind the run, at most ${speed.toFixed(2)} rad/s (a snap past ${cap.toFixed(1)}; biggest step ${jump.toFixed(3)} rad)`);
       await idle();
     }
 
     // ---- keyboard alone ----
     console.log('-- keyboard alone');
-    let a = await pos();
-    await page.keyboard.down('KeyW'); await page.waitForTimeout(500); await page.keyboard.up('KeyW');
+    await idle(); let a = await pos();
+    // away from the Harpooner (S), so his body or his blows never stop the walk short
+    await page.keyboard.down('KeyS'); await gameWait(1); await page.keyboard.up('KeyS');
     let b = await pos();
-    check(Math.hypot(b.x - a.x, b.z - a.z) > 0.5, `W moves (${Math.hypot(b.x - a.x, b.z - a.z).toFixed(2)} m)`);
+    check(Math.hypot(b.x - a.x, b.z - a.z) > 0.8, `S moves (${Math.hypot(b.x - a.x, b.z - a.z).toFixed(2)} m)`);
     const key = code => async () => { await page.keyboard.down(code); await frames(3); await page.keyboard.up(code); };
     await act('J attacks', key('KeyJ'), { state: PS_ATTACK() });
     await act('L counters', key('KeyL'), { event: 'deflectPress' });
@@ -130,7 +145,7 @@ const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
     await act('F interacts', async () => { await page.keyboard.down('KeyF'); const r = await buffered('interact'); await page.keyboard.up('KeyF'); return r; }, {});
     // (the lock a foe's first sight still takes goes with the freeflow camera; here it is let go as Q did)
     await page.evaluate(() => { Game.setLock(null); Game.retarget = false; Game.cam.yaw = Game.player.yaw + 1.2; });
-    await key('KeyI')(); await page.waitForTimeout(1500);
+    await key('KeyI')(); await gameWait(1.5);
     b = await page.evaluate(() => Math.abs(angDiff(Game.player.yaw, Game.cam.yaw)));
     check(b < 0.15, `I brings the camera behind (${b.toFixed(2)} rad off his back)`);
     await tips('keyboard', ['Attackj', 'Counterl', 'DodgeShift', 'JumpSpace', 'Stune']);
@@ -160,8 +175,10 @@ const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
     await tips('mouse', ['AttackLMB', 'CounterRMB', 'StunMiddle mouse', 'DodgeShift']);
     await restsAndEasesBack('mouse', async () => { for (let i = 0; i < 6; i++) { await mouse('mousemove', 0, { movementX: -60, movementY: 0 }); await frames(1); } });
     await page.evaluate(() => document.exitPointerLock());
-    await frames(3);
-    if (await page.evaluate(() => Game.mode === 'pause')) await page.evaluate(() => Game.resume());   // leaving the lock pauses, as Escape does
+    // leaving the lock pauses, as Escape does, once the browser reports it; then play resumes
+    await page.waitForFunction(() => Game.mode === 'pause', null, { timeout: 5000 }).catch(() => {});
+    if (await page.evaluate(() => Game.mode === 'pause')) await page.evaluate(() => Game.resume());
+    await page.waitForFunction(() => Game.mode === 'play', null, { timeout: 5000 });
     await frames(5);
 
     // ---- controller ----
@@ -170,25 +187,25 @@ const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
     const axes = v => page.evaluate(v => { window.__pad.axes = v; window.__pad.timestamp = performance.now(); }, v);
     const pad = name => async () => { await btn(PAD[name], true); await frames(4); await btn(PAD[name], false); };
     a = await pos();
-    await axes([0, -1, 0, 0]); await page.waitForTimeout(500); await axes([0, 0, 0, 0]); await frames(4);
+    await axes([0, -1, 0, 0]); await gameWait(0.5); await axes([0, 0, 0, 0]); await frames(4);
     b = await pos();
     check(Math.hypot(b.x - a.x, b.z - a.z) > 0.8, `the left stick moves (${Math.hypot(b.x - a.x, b.z - a.z).toFixed(2)} m)`);
     await act('X attacks', pad('x'), { state: PS_ATTACK() });
     await act('Y counters', pad('y'), { event: 'deflectPress' });
     await act('B dodges', pad('b'), { state: 'roll' });
     await act('A jumps', pad('a'), { state: 'jump' });
-    await act('RT stuns', async () => { await btn(PAD.rt, true); await frames(3); const r = await buffered('stun'); await btn(PAD.rt, false); return r; }, {});
-    await act('RB interacts', async () => { await btn(PAD.rb, true); await frames(3); const r = await buffered('interact'); await btn(PAD.rb, false); return r; }, {});
+    await act('RT stuns', async () => { await btn(PAD.rt, true); const r = await arrives('stun'); await btn(PAD.rt, false); return r; }, {});
+    await act('RB interacts', async () => { await btn(PAD.rb, true); const r = await arrives('interact'); await btn(PAD.rb, false); return r; }, {});
     await page.evaluate(() => { Game.cam.yaw = Game.player.yaw + 1.2; });
-    await pad('r3')(); await page.waitForTimeout(1500);
+    await pad('r3')(); await gameWait(1.5);
     b = await page.evaluate(() => Math.abs(angDiff(Game.player.yaw, Game.cam.yaw)));
     check(b < 0.15, `R3 brings the camera behind (${b.toFixed(2)} rad off his back)`);
     a = await pos();
-    await axes([0, 0, 1, 0]); await page.waitForTimeout(400);
+    await axes([0, 0, 1, 0]); await gameWait(0.4);
     b = await pos();
     check(Math.abs(angDiff(a.yaw, b.yaw)) > 0.2, `the right stick turns the camera (${angDiffN(a.yaw, b.yaw).toFixed(2)} rad)`);
     await tips('pad', ['AttackX', 'CounterY', 'DodgeB', 'JumpA', 'StunRT']);
-    await restsAndEasesBack('pad', async () => { await axes([0, 0, -1, 0]); await page.waitForTimeout(300); await axes([0, 0, 0, 0]); await frames(2); });
+    await restsAndEasesBack('pad', async () => { await axes([0, 0, -1, 0]); await gameWait(0.3); await axes([0, 0, 0, 0]); await frames(2); });
     check(!errors.length, `no page errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
   } finally {
     await browser.close();
