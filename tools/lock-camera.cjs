@@ -32,11 +32,12 @@ const BARS = { keysTurn: 5, driftMean: 15, driftMax: 22, turnMax: 0.6, accelMax:
   await page.evaluate(() => {
     if (storyCutscene.active) storyCutscene.stop(); Game.manualClock = true;
     // Corvel's own foes and its tallest boss, fresh (out of their zones, so nothing sends them home), brains off
-    const ids = [...new Set(Game.enemies.filter(e => e.alive() && !e.isBoss() && !e.figure && e.height < 2.6).map(e => e.def.id))];
-    const bossId = (Game.enemies.filter(e => e.alive() && e.isBoss()).sort((a, b) => b.height - a.height)[0] || {}).def;
+    const ids = [...new Set(Game.enemies.filter(e => e.alive() && !e.isBoss() && !e.figure && e.height < 2.6).map(e => e.def))];
+    const bossId = (Game.enemies.filter(e => e.alive() && e.isBoss()).sort((a, b) => b.height - a.height)[0] || {}).def || ENEMY_BY_ID.pillagerCaptain;
     for (const z of Game.zones) { for (const a of z.actors) if (a.alive()) { a.hp = 0; a.die(); } z.beaten = true; }
     const make = d => { const e = new Enemy(d, { ...Game.spawnSpec({ spawn: { x: 120, y: 8, z: 120, yaw: 0 } }, 'gated') }); Game.enemies.push(e); e.hp = e.maxHp = 1e6; return e; };
-    const foes = [make(ENEMY_BY_ID[ids[0]]), make(ENEMY_BY_ID[ids[1] || ids[0]])], boss = bossId ? make(bossId) : null;
+    if (!ids.length) ids.push(ENEMY_BY_ID.hollow);   // a level whose foes wait unspawned: a stand-in
+    const foes = [make(ids[0]), make(ids[1] || ids[0])], boss = bossId ? make(bossId) : null;
     for (const g of world.gates) g.open = true;
     const p = Game.player; p.hp = p.maxHp = 1e6;
     const park = (e, x, z) => { e.x = e.px = x; e.z = e.pz = z; e.y = e.py = world.floorY(x, z, 8); e.vx = e.vz = 0; e.step = function (dt) { this.stateTime += dt; this.yaw = this.pyaw = Math.atan2(p.x - this.x, p.z - this.z); }; };

@@ -261,7 +261,7 @@ Object.assign(Game, {
   // it changes the side the lock rests on (CONFIG.lock.side), so the lock's own swing carries it there.
   clearView(dt, dist, boomAt) {
     const C = CONFIG.camera.clear, c = this.cam, p = this.player, lock = this.lock;
-    if (!lock && this.mouseHold > 0) return;   // the player is turning it: theirs
+    if (!lock && this.mouseHold > 0) { c.clearV = 0; return; }   // the player is turning it: theirs
     const fx = Math.sin(c.yaw), fz = Math.cos(c.yaw), t = boomAt(c.yaw), reach = dist * t;
     let push = 0;
     for (const e of this.enemies) {
@@ -282,7 +282,9 @@ Object.assign(Game, {
       for (let k = 1; k <= 3; k++) { l += boomAt(c.yaw - C.probe * k); rgt += boomAt(c.yaw + C.probe * k); }
       push += (rgt >= l ? 1 : -1) * (C.wall - t) / C.wall;
     }
-    c.yaw += clamp(push, -1, 1) * C.rate * dt;
+    // (pass 325, "no harsh movements") the swing's speed eases toward the push, never a jump in turn rate as a wall comes in
+    c.clearV = (c.clearV || 0) + (clamp(push, -1, 1) * C.rate - (c.clearV || 0)) * (1 - Math.exp(-C.ease * dt));
+    c.yaw += c.clearV * dt;
   },
   // A camera height at (x, z): above the floor there and under the roof (or walkway) over the player's head.
   camY(x, z, y, base) {
@@ -463,13 +465,14 @@ Object.assign(Game, {
         c.pitch += (K.levelPitch - c.pitch) * (1 - Math.exp(-K.levelRate * moving * dt));
         pitch = c.pitch;
       } else c.runAhead = 0;
-      const e = this.target();
-      if (e && e.alive()) {
-        const dx = e.x - p.x, dz = e.z - p.z;
-        const w = ease(1 - Math.hypot(dx, dz) / K.leanRange);
-        look.x += dx * K.leanAmount * w; look.z += dz * K.leanAmount * w;
-        dist += K.leanPullback * w; pitch += K.leanRaise * w / dist;
-      }
+      // the lean toward the nearest foe, eased (pass 325: a new nearest foe, or one dying, jumped the aim at once)
+      const e = this.target(), ln = c.lean || (c.lean = { x: 0, z: 0, w: 0 });
+      let lx = 0, lz = 0, lw = 0;
+      if (e && e.alive()) { const dx = e.x - p.x, dz = e.z - p.z; lw = ease(1 - Math.hypot(dx, dz) / K.leanRange); lx = dx * K.leanAmount * lw; lz = dz * K.leanAmount * lw; }
+      const q = snap ? 1 : 1 - Math.exp(-K.leanRate * dt);
+      ln.x += (lx - ln.x) * q; ln.z += (lz - ln.z) * q; ln.w += (lw - ln.w) * q;
+      look.x += ln.x; look.z += ln.z;
+      dist += K.leanPullback * ln.w; pitch += K.leanRaise * ln.w / dist;
       if (c.fr.w > 1e-3 && c.lockPitch !== undefined) pitch = lerp(pitch, c.lockPitch, clamp(c.fr.w, 0, 1));   // a lock let go: its pitch eases back
     }
     dist += this.frameFight(dt, snap, dist);

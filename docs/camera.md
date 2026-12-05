@@ -98,7 +98,9 @@ These were taken on the laptop, before (main at 8de026a) and after.
 | angular jerk, max | 1.16 deg/step | 0.53 deg/step |
 | positional jerk, max | 0.88 m/step | 0.29 m/step |
 
-The 0.29 m/step positional peak comes from the strafe's start, while the player speeds up, and it has not been tracked down.
+On the rebased main (the new Corvel, stand-in foes), with the unlocked lean and the wall swing also eased, the drift mean is 13.8 deg, the max 19.6 deg, the angular jerk max 0.31 deg/step and the positional jerk max 0.24 m/step.
+
+The remaining positional peak comes from the walk after the lock is let go, and it has not been tracked down.
 
 `tools/camera-walk.cjs --level=corvel` (the whole island):
 

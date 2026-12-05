@@ -38,7 +38,7 @@ const CONFIG = {
     keys: { turn: 1.9, ease: 9, recenter: 7, hold: 1.2 },   // (pass 325) keys and mouse: the swing's rate, only a run within `cone` rad of the view, after `delay` s, eased in over `ramp` s
     moveSpeed: 3,         // planar speed (m/s) at which the swing and the auto-levelling reach full strength; none standing still
     levelPitch: 0, levelRate: 1.4,   // auto-levelling: the camera height eases back to this pitch (1/s) while the player moves
-    leanRange: 11, leanAmount: 0.38, leanPullback: 1.4, leanRaise: 0.5,
+    leanRange: 11, leanAmount: 0.38, leanPullback: 1.4, leanRaise: 0.5, leanRate: 4,   // leanRate (pass 325): 1/s the lean eases at
     wallMargin: 0.3, gateMargin: 0.6, closeRaise: 1.6, floor: 0.6, ceilingMargin: 0.7,
     propMargin: 0.2,      // (pass 268) m the camera keeps off a prop (was 0: it stood 0.3 m from a beach rack, its near plane cutting it)
     refRate: 8,           // how fast the camera's ground height follows stairs and drops (1/s)
@@ -58,7 +58,7 @@ const CONFIG = {
     // 1-3 `probe` rad to each side): unlocked at up to `rate` rad/s (not while the player turns it); locked, the lock rests
     // on the other side when that side's boom fits `flip` further, held `hold` s while the camera swings over.
     shake: { scale: 0.6, hz: 7 },   // (pass 325, js/game.js render) a shake's tremor: its amp x `scale`, at about `hz`
-    clear: { minHeight: 2.2, margin: 0.35, wall: 0.7, probe: 0.5, rate: 2.2, flip: 0.15, hold: 1.2 },
+    clear: { minHeight: 2.2, margin: 0.35, wall: 0.7, probe: 0.5, rate: 2.2, flip: 0.15, hold: 1.2, ease: 6 },   // ease (pass 325): 1/s the unlocked swing's speed eases at
     // Camera feel (js/camera-feel.js, drawing only; the "Camera motion" option turns it off): critically damped springs
     // of stiffness `omega` (1/s). Offsets in m, rolls in rad, fov in degrees. A swing nudges forward (`swing`, heavies
     // `heavy` and dip), a roll widens and dips, a blow taken pushes away from the attacker (scaled by damage over

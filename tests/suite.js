@@ -5656,7 +5656,7 @@
       input.isHeld = () => false; p.yaw = 2; Game.cam.yaw = 0; Game.updateCamera(0, true); input.consume = (orig => k => k === 'recenter' ? (input.consume = orig, true) : orig.call(input, k))(input.consume);
       for (let i = 0; i < 90; i++) Game.update(STEP);
       expect.below(Math.abs(angDiff(Game.cam.yaw, p.yaw)), 0.05, `I: behind him in 1.5 s (${angDiff(Game.cam.yaw, p.yaw).toFixed(3)} rad off)`);
-    } finally { input.isHeld = isHeld; input.device = dev; input.consume = realConsume; }
+    } finally { input.isHeld = isHeld; input.device = dev; input.consume = realConsume; Game.keySteer = null; Game.lookMoved = false; Game.moveHeld = 0; Game.cam.keyV = 0; Game.cam.recenter = false; Game.cam.yawV = 0; }
   });
   test('A held direction goes straight as the camera swings behind; turning the view takes it afresh (pass 305)', () => {
     Game.startFight('torchboy'); Game.loading = 0; sim.begin(); Game.lock = null;
