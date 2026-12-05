@@ -143,4 +143,18 @@ function swing(p, action, mv = null) {
   sim.endFinisher('a', e.netId);
   assert.ok(!e.alive(), 'the takedown downs a crowd foe');
 }
+// 5. A dummy at hand beside the thug pushed toward (pass 422's tutorial): the blow and the takedown go to the thug.
+{
+  sim.start('arena', 'hollow', ['rogue']);
+  const [thug, dummy] = sim.inspect().Game.enemies; [thug, dummy].forEach(still); dummy.training = true;
+  const p = body(); p.x = 0; p.z = 0; p.y = thug.y; p.yaw = 0;
+  thug.x = 0; thug.z = 6; dummy.x = 1.4; dummy.z = 1.6; dummy.y = thug.y;   // the thug straight ahead and far, the dummy near, off to the side
+  const push = { x: 0, z: 1, has: true };
+  assert.equal(p.zipTarget(push, [thug, dummy]), thug, 'pushed at the thug, the blow goes to him, not the nearer dummy');
+  p.combo = K.takedown;
+  assert.equal(p.takedownTarget(push, [thug, dummy]), thug, 'the takedown too');
+  assert.equal(p.takedownTarget({ x: 0, z: 0, has: false }, [thug, dummy]), thug, 'nothing pushed: the nearest that can be taken down, past the dummy');
+  pressed.add('stun'); p.update(dt, push, [thug, dummy], null);
+  assert.equal(p.state, PS.EXECUTE, `the stun key is the takedown on the thug (${p.state})`);
+}
 console.log('combo: ok');

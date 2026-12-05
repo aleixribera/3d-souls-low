@@ -280,9 +280,8 @@ class Player {
   // The foe the stun key's takedown goes to, with the combo ready (the zip's pick: the pushed direction, else the nearest),
   // or null. Never a foe already held, untouchable, or one no blow can hurt (a dummy).
   takedownTarget(mv, enemies) {
-    if (!this.takedownReady()) return null;
-    const e = this.zipTarget(mv, enemies);
-    return e && e.alive() && !e.training && !e.npc && !e.invulnerable() && e.state !== ES.EXECUTED ? e : null;
+    if (!this.takedownReady()) return null;   // (the first eligible one: a dummy nearer than the foe is passed over)
+    return this.zipTarget(mv, enemies, e => e.alive() && !e.training && !e.invulnerable() && e.state !== ES.EXECUTED);
   }
   // The takedown (pass 420): the Finishing Blow on `e` (js/finisher.js), a crowd foe downed by it; it spends the combo's
   // count toward the next. Online the server checks the claim and grants it (Simulation.takedown).
@@ -539,11 +538,11 @@ class Player {
     return best;
   }
   // The foe a ground blow zips to (CONFIG.player.zip; pass 408, freeflow's "the direction picks the target"), or null.
-  zipTarget(mv, enemies) {
+  zipTarget(mv, enemies, ok = null) {   // `ok`: only foes it passes (the takedown's)
     const Z = CONFIG.player.zip, want = mv.has ? Math.atan2(mv.x, mv.z) : this.yaw;
     let best = null, bestScore = Infinity;
     for (const c of findEnemies(this, enemies || [], { range: Z.range, cone: mv.has ? Z.cone : Infinity, yaw: want, surface: true })) {
-      if (c.e.npc || Math.abs((c.e.y || 0) - this.y) > Z.levelGap) continue;
+      if (c.e.npc || Math.abs((c.e.y || 0) - this.y) > Z.levelGap || (ok && !ok(c.e))) continue;
       const score = c.d + (mv.has ? c.ang * Z.angleWeight : 0);
       if (score < bestScore) { bestScore = score; best = c.e; }
     }

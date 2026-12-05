@@ -264,12 +264,13 @@ const CONFIG = {
     autoTarget: { range: 3.6, cone: 1.75, angleWeight: 1.5 },
     // The zip (pass 408, freeflow: docs/combat-freeflow.md "J, attack"): a ground blow with a foe in reach carries the body
     // into him with the swing and lands on him, whatever the angle ("no empty hits at a crowd"). Pushing a direction, the
-    // foe within `range` m (to his body) and `cone` rad of it, scored by distance plus `angleWeight` m a rad; with nothing
+    // foe within `range` m (to his body) and `cone` rad of it, scored by distance plus `angleWeight` m a rad (enough that the foe the push points at wins over a nearer one beside
+    // it: pass 422's dummy at hand drew the swing off the thug pushed toward); with nothing
     // pushed, the nearest within `range` all round. Only foes within `levelGap` m up or down. The body runs to him at up
     // to `speed` m/s, turned straight at him, and stops `gap` m from his body (or where the blade's box centres, if
     // further); the wind-up's clock waits at its last step until the body arrives, for at most `wait` s. Arrived, it
     // stays put: no slide past him.
-    zip: { range: 7.5, cone: 1.1, angleWeight: 2.5, levelGap: 1.6, speed: 20, gap: 0.1, arrive: 0.12, wait: 0.42 },
+    zip: { range: 7.5, cone: 1.1, angleWeight: 12, levelGap: 1.6, speed: 20, gap: 0.1, arrive: 0.12, wait: 0.42 },
     // The vault (pass 408, docs/combat-freeflow.md "Inputs"): a dash pushed toward a foe whose body is within `range` m and
     // `cone` rad of the push goes over him: the dash passes through his body and the figure arcs `lift` m over it (drawn only).
     vault: { range: 2.6, cone: 0.6, lift: 1.25 },
