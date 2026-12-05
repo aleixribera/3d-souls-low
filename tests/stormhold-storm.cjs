@@ -63,8 +63,20 @@ const before = p.hp; p.state = 'idle';
 step(L.count + dt * 2);
 assert.equal(heard.stormBolt.length, 2, 'it falls on him if he keeps it');
 assert.ok(before - p.hp >= Math.round(p.maxHp * L.bolt.player) - 1, `it takes ${L.bolt.player} of his bar (${before - p.hp})`);
+// Out of reach of any blow but a dodge's (a takedown's grace here), he holds the bolt until he is back.
+step(L.again + 0.05);
+assert.equal(storm.wearer(Game) && storm.wearer(Game).body, p, 'marked again');
+p.execGrace = 100; p.hp = p.maxHp;
+step(L.count + 0.5);
+assert.equal(heard.stormBolt.length, 2, 'no bolt while he is in a takedown');
+p.execGrace = 0; step(dt * 2);
+assert.equal(heard.stormBolt.length, 3, 'it falls as soon as he is back');
 // The fight over, it clears.
 for (const e of foes) { e.hp = 0; e.setState(ES.DEAD); }
 step(L.again + L.first + 0.5);
 assert.equal(storm.wearer(Game), null, 'the fight over, no mark');
+// A level loaded leaves no mark behind (Game.load resets it).
+Game.stormState = { zone: zone, holder: p, left: 3, count: 7, guard: 0, wait: 0, marks: 0, bolts: 0 };
+storm.reset(Game); assert.equal(storm.wearer(Game), null, 'a level loaded clears the mark');
 console.log(`stormhold-storm: ${heard.stormMark.length} marks, ${heard.stormBolt.length} bolts (count ${L.count} s, pass ${L.pass} s, bolt ${JSON.stringify(L.bolt)}): ok`);
+assert.match(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'js', 'game.js'), 'utf8'), /riot\.reset\(\);[^\n]*stormMark\.reset\(this\)/, 'and Game.load calls it beside the riot\'s');

@@ -59,11 +59,11 @@ void main() {
     if (typeof spawnBurst === 'function') spawnBurst(at, BURST);
   });
   function render(game) {
-    const W = typeof stormMark !== 'undefined' ? stormMark.wearer(game) : null, dt = game.renderDt || 0;
-    if (W && W.body.alive()) {
-      const B = W.body, h = (B.height || 1.8) + C.lift, left = clamp(W.left / Math.max(0.01, W.count), 0, 1), warn = W.left <= C.warn;
+    const B = typeof stormMark !== 'undefined' && stormMark.on(game) ? stormMark.body(game) : null, dt = game.renderDt || 0;
+    if (B && B.alive()) {
+      const L = stormMark.left(game), h = (B.height || 1.8) + C.lift, left = clamp(L / Math.max(0.01, stormMark.count(game)), 0, 1), warn = L <= C.warn;
       col.copy(warn ? red : blue);
-      for (const m of [crown, halo]) m.material.uniforms.uColor.value.copy(col);
+      crown.material.uniforms.uColor.value.copy(col); halo.material.uniforms.uColor.value.copy(col);
       floor.material.uniforms.uColor.value.copy(col);
       crown.material.uniforms.uLeft.value = left; halo.material.uniforms.uLeft.value = 1;
       crown.scale.set(C.crown, C.crown, 1); crown.position.set(B.x, B.y + h, B.z); crown.visible = true;

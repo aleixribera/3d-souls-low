@@ -48,7 +48,7 @@ const stormMark = (() => {
     const boss = body.isBoss(), dmg = Math.round(body.def.hp * (boss ? L.bolt.boss : L.bolt.foe) * share);
     body.loseHp(dmg); body.tint = 1; body.recoil = 1; body.struckTime = 0;
     if (body.hp <= 0 && body.outlast()) return true;
-    if (body.hp <= 0) { body.hitbox = null; body.setState(ES.DEAD); return true; }
+    if (body.hp <= 0) { body.die(); return true; }
     if (!boss && body.state !== ES.DEAD) { body.hitbox = null; body.setState(ES.STAGGER); }   // a foe reels; a boss only bleeds
     return true;
   }
@@ -73,6 +73,8 @@ const stormMark = (() => {
 
   return {
     // Whether level `game` fights anywhere under the storm (Game.update runs its step then).
+    // A level loaded or left: no mark carries over (Game.load, as riot.reset).
+    reset(game) { if (game) game.stormState = null; },
     on(game) { return game.kind === 'level' && !!game.level && !!game.level.storm && !!game.zones && game.zones.some(z => z.storm); },
     // `players`: the player (or the party: the storm marks the one nearest the fight's first foe).
     update(game, dt, players) {
@@ -92,10 +94,18 @@ const stormMark = (() => {
         return;
       }
       S.left -= dt; S.guard -= dt;
-      if (S.left <= 0) bolt(game, S, L, z, ps);
+      // A player out of reach of any blow but a dodge's (a Finishing Blow, a blink, a dive) holds the bolt until he is back:
+      // a stagger then would freeze his takedown's foe. A dodge's i-frames never spare the wearer.
+      const away = isPlayer(W) && W.invulnerable() && W.iFramesLeft() <= 0;
+      if (S.left <= 0 && !away) bolt(game, S, L, z, ps);
+      else if (S.left < 0) S.left = 0;
     },
     // Who wears the storm now, and how long it has left: { body, left, count } or null (a view's, a test's).
     wearer(game) { const S = game && game.stormState; return S && S.holder ? { body: S.holder, left: Math.max(0, S.left), count: S.count } : null; },
+    // The same for a view, read each frame with nothing allocated: the wearer's body or null, and its clock.
+    body(game) { const S = game && game.stormState; return S && S.holder && S.zone ? S.holder : null; },
+    left(game) { const S = game.stormState; return Math.max(0, S.left); },
+    count(game) { return game.stormState.count; },
     // How many marks and bolts this level's storm has dealt (a test's).
     tally(game) { const S = game && game.stormState; return S ? { marks: S.marks, bolts: S.bolts } : { marks: 0, bolts: 0 }; },
   };
