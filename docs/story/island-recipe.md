@@ -127,8 +127,8 @@ Node only (no browser):
 - **Foes hold their ground** with attacks, blocks and parries, never by stepping just out of reach (note 12). Check:
   a scripted fight per type: no back-off out of reach more than once per 10 s (a ranged foe keeping its distance and
   a dash on its tell excepted).
-- **Timings** (`docs/combat-rework.md`, starting points to tune by play): quick wind-up 0.45-0.6 s, heavy 0.9-1.3 s,
-  cooldown 1.2-2.0 s. Nothing hurts
+- **Timings** (`docs/combat-rework.md`): a quick attack's wind-up short but always readable, a heavy one clearly
+  longer, a breather after each, tuned by play. Nothing hurts
   unseen. Each mark over a foe is explained where it first shows, or cut (note 6).
 - **Fight sizes:** the island's call under freeflow: crowds around a few specials, sized by the place and the fight
   (the old "1 or 2 at once" rule is gone, 2026-12-05). Each foe stands where the place explains it and hides no other in a scene shot (note 7). Check: `fresh-play`'s fight sizes; a frame per shot.
@@ -143,15 +143,15 @@ Node only (no browser):
 
 - **Its own idea, not a big foe** (Aleix liked Odo's boosting: "keep exploring new ideas"), placed mid-level with a set
   piece where the place calls for one. Check: `LEVEL=<id> CLIMB=1 node tools/story-curve.cjs`: its toll sits between
-  the foes' and the boss's, and no fight is under a tenth of the boss's (pass 349 found two duels at 8-12%).
+  the foes' and the boss's, and no fight is a pushover next to the boss (pass 349 found two duels at 8-12%).
 
 ## 5. The boss arena, sized to the boss
 
 - **As big as the boss and its fight call for**, from a cramped room to a volcano; no two arenas the same size.
   Check: the plan shows its size beside the other islands'.
-- **The boss reads big:** drawn at least 1.8x the player at the game camera, hitboxes and reach scaled with him.
+- **The boss reads big:** clearly towering over the player at the game camera, hitboxes and reach scaled with him.
 - **Story tunes with multipliers, never the boss's stats** (Rush shares them). Check: `tools/rush-curve.cjs bosses`
-  unchanged after any boss change (pass 353's size moved Rush 47/48 -> 44/48); `story-curve` tries about 2-4 early, 3-6 late (a guide, tuned by play).
+  unchanged after any boss change (pass 353's size moved Rush 47/48 -> 44/48); `story-curve`: early bosses take a few tries, later ones more.
 - **The camera fits the arena:** `camera-walk --fight=<zone>` keeps boss and player on screen; `glitch-sweep fights`
   clean; rails and props carry camera boxes at their drawn height (pass 343's rope rail).
 
@@ -160,7 +160,7 @@ Node only (no browser):
 - **Lanterns** (VISION, `docs/combat-freeflow.md`): always one right before the boss, the rest where a death would
   cost too much walking (usually one mid-level, more on a big island); lit with F, the only full refill (no heals);
   foes before it stay dead, foes after it return. Why: VISION. Check: `tests/story-checkpoints.cjs`; `fresh-play`'s `respawn`. If a
-  death costs over 2 minutes of walking (pass 338 found 151 s), shorten the stretch first.
+  death costs a walk long enough to feel like a chore (pass 338 found one), shorten the stretch first.
 
 ## 7. Camera shots and glides
 

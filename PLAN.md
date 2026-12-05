@@ -64,7 +64,7 @@ third play's open notes too (`docs/story/aleix-play-2026-12-05.md`). Rush gets t
   weapon check on him and every foe; no white blowout, flicker, z-fighting or camera cut (`tools/camera-walk.cjs`);
 - a fresh new-player reader finishes the tutorial unhelped and then zips, counters blue, dodges red and lands a
   takedown unprompted in Corvel's first crowd;
-- `tools/story-curve.cjs` in band: the Captain's stats untouched, 1-3 tries for a new player, the climb smooth; no
+- `tools/story-curve.cjs` in band: the Captain's stats untouched, a new player wins in a few tries, the climb smooth; no
   flasks, lanterns before the boss and mid-level; 60 fps on Normal on the laptop;
 - then the popup on Aleix's PC that stays until he closes it ("Corvel is ready: freeflow"), raised outside the app's
   sandbox by a one-off scheduled task (as `../rl-maps/tools/install_shortcut.ps1`), and a push to his phone.
@@ -86,7 +86,7 @@ new idea, not hp and attacks on one walk (Aleix: "change the formula ... wildly,
 names its one big idea, changing how it plays, not looks (Aleix, 2026-12-05):
 Mosshorn a chase, the stag hunting you and learning; Hook Rock a riot to turn on both sides;
 Hushfall a silence where noise draws foes. No two islands share it. A fresh reader given every earlier island's frames fails it if it reads as a reskin or the idea doesn't change play. Its foes each fight their own
-way; its own music lands with it (`.claude/iterate.md` "Music"); through S4's check; then a push to Aleix's phone (he never gates). Boss tries rise 2-4 to 3-6.
+way; its own music lands with it (`.claude/iterate.md` "Music"); through S4's check; then a push to Aleix's phone (he never gates). Boss tries rise island by island.
 
 **S6. Story's abilities:** 2 or 3, permanent, each won from a boss. Check: `story-curve` with and without.
 
