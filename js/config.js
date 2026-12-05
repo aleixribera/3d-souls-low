@@ -1779,6 +1779,7 @@ const CONFIG = {
     healRetreatTime: 3,         // seek space briefly; if no safe drink appears, fight for an opening instead (unless the enemy is on someone else)
     healBelow: 0.25, healWindow: 1.6, healGap: 6,   // drinks under this health share when this safe, backing off to this gap (v7.69.0: later)
     engageRange: 16, wakeRange: 9,             // fights awake enemies within, sleeping ones only this close
+    darkGlass: 8,                              // (pass 447) m a reflection out of every light counts as further off: it goes for a lit one
     follow: [2.5, 5.5],                       // start following outside the outer gap, walk down to the inner gap
     // Floor routes avoid walls, gates, pits and rot. Required drops keep ordinary falling/damage.
     // Searches advance in small batches; eight seconds of failed movement permits a 1–3 m unstick.

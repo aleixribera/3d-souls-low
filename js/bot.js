@@ -269,7 +269,9 @@ const bot = (() => {
         const d = Math.hypot(e.x - me.x, e.z - me.z);
         const awake = !(e.in && (e.in('unaware') || e.state === ES.DORMANT));
         if (d > trackingRange(awake ? C.engageRange : C.wakeRange)) continue;
-        const score = d - (e === target ? 2 : 0) - (e.netTarget && e.netTarget === (me.id ?? me.botId) ? 1.5 : 0);
+        // (pass 447) a reflection out of every light can't be hurt (js/lamp-light.js): as a player would, go for one a beam holds
+        const dark = e.def.glass && typeof lampLight !== 'undefined' && !lampLight.lit(e, typeof Game !== 'undefined' ? Game : null, me) ? C.darkGlass : 0;
+        const score = d + dark - (e === target ? 2 : 0) - (e.netTarget && e.netTarget === (me.id ?? me.botId) ? 1.5 : 0);
         if (score < bestScore) { bestScore = score; best = e; }
       }
       return best;
