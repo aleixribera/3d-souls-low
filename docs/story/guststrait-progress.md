@@ -128,7 +128,12 @@ sails on to the Wreck Throne (tier 4), as pass 436 asked of the tier-3 islands t
   Fixed on the way: the wind and a step together could cross a brink (each was checked alone); a walkway's open end
   ran past a place's kerb at a slanting join (now railed there); the review's four (the kerb let any foe and the boss
   over: now only a loose foe; a restart kept the old gust; a joiner mid-gust missed it: the state is sent each second;
-  foes drifted while the world slowed at a death); the gate walk's lantern stood on the walked line and hid the player.
+  foes drifted while the world slowed at a death); the gate walk's lantern stood on the walked line and hid the player;
+  the great lock's side walls ran into its end walls (their tops fought); the gate walk's way fires stood at the great
+  lock walkway's mouth and hid him (now wider apart). Camera walk (`tools/camera-walk.cjs --level=guststrait`): ok.
+  Glitch sweep (`node tools/glitch-sweep.cjs --level=guststrait`): nothing inside, fell, stuck or off; FAIL on
+  `overlap` only: the player's cuts into a parried clerk or Stiltman (quay 23, lock-2 21 frames) and Ostrey's own
+  wind-ups (38, his model: pass 435's). For the fight-tuning pass.
 - **Pass 432, the readers.** Two fresh readers given every earlier island's frames: not a reskin (sunlit planks, mills,
   open water: no earlier island is that), but the idea does not show in real fights yet. Their points, for the next pass:
   - the wind cannot be read in a fight frame: streaks show only through a gust (a third of the time), no mill is in

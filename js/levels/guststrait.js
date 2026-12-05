@@ -99,7 +99,7 @@ const GUSTSTRAIT = (() => {
   land.push({ outline: [[-90, -60], [-20, -50], [-26, -14], [-30, 14], [-22, 40], [-90, 60]], top: 3.2, kind: 'rock' });   // the west shore behind the quay
   const farWall = (P, off, len = P.size[0]) => { const nx = -S0(P.turn), nz = C0(P.turn); land.push({ outline: corners([P.c[0] + nx * off, P.c[1] + nz * off], [len, 6], P.turn), top: P.y - 0.1, kind: 'wall' }); };
   farWall(PL['lock-1'], 19); farWall(PL['lock-1'], -19); farWall(PL['lock-2'], 19); farWall(PL['lock-2'], -19);
-  farWall(PL['great-lock'], 26, 66); farWall(PL['great-lock'], -26, 66);
+  farWall(PL['great-lock'], 26, 60); farWall(PL['great-lock'], -26, 60);   // to the end walls, not into them (pass 432's glitch sweep: overlapping tops fought)
   // the great lock's two ends: the chamber walls across, north (the way on) and south (the way in) of the gate
   { const G = PL['great-lock'], ux = C0(G.turn), uz = S0(G.turn);
     for (const s of [-1, 1]) for (const side of [-1, 1]) land.push({ outline: corners([G.c[0] + ux * s * 33 - uz * side * 22, G.c[1] + uz * s * 33 + ux * side * 22], [6, 20], G.turn), top: G.y - 0.1, kind: 'wall' }); }
@@ -117,7 +117,8 @@ const GUSTSTRAIT = (() => {
     spot('tollgate'), spot('mill-1'), spot('lock-1', { r: 10 }), spot('weigh'),
     spot('vane', { r: 16, lantern: lanternOut('vane') }),
     spot('mill-2'), spot('lock-2', { r: 10 }), spot('tollhouse', { r: 14 }),
-    spot('gatewalk', { lantern: lanternOut('gatewalk', 5) }),
+    // its way's fire bowls stand clear of the great lock's wider walkway (pass 432's camera walk: one at its mouth hid him)
+    spot('gatewalk', { lantern: lanternOut('gatewalk', 5), way: way(WALKS.gatewalk, 18) }),
   ];
   const KIND = typeof GUSTSTRAIT_KINDS !== 'undefined' ? GUSTSTRAIT_KINDS : {};
   const fill = typeof GUSTSTRAIT_FOES !== 'undefined' ? GUSTSTRAIT_FOES : {};
