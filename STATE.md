@@ -6,7 +6,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 414 (UI): FPS counter on by default met; old Off saves on once (settings v3).
 - 406 (Camera, note 13, 1 of 2): settle behind facing met (spot turn 1.08 s, stop 0.22 s; was never); tutorial reader 2 hard (block 1st swing, switch). 392's sights kept.
 - 399 (Music): S5 island, boss tracks met.
-- 400 (S5 Mosshorn): careless 10/30, fresh stuck 0, tries 4.0; door `wip/pass-400` after 399's track; stair 4.
+- 404 (S5 Mosshorn, 2 of 2): met; door on main (c94b86b9), lit (reader: not dark), camwalk 0, zfight 1.
 - Hushfall: 405 finish met: feet, Carillon robe, dog mane, Warden mouth/frame/striker; judges 2/3 and 2/3; sweep 0; fresh-play stall cut (BACKLOG).
 - 378 (Combat, note 11, 2 of 2): guard out front, overhead lifted, run arm swings; judges 6/6/6, stance and thrust cut (BACKLOG).
 - S5 block-outs, #dev (`docs/story/<island>-progress.md`): 370 Hook Rock met (383 foes; 387 riot met, sweep overlap 24 vs 2); Hushfall 371-391 bells met;
