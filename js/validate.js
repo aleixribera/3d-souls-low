@@ -627,6 +627,7 @@ function validateData({ visual = true } = {}) {
   need(BF && ['margin', 'push', 'ending'].every(k => num(BF[k]) && BF[k] >= 0), 'Bot fire needs non-negative margin (m), push and ending (s).');
   const ST = CONFIG.storm;
   need(CONFIG.lamps && num(CONFIG.lamps.sync) && CONFIG.lamps.sync > 0 && CONFIG.lamps.sync <= 10, 'CONFIG.lamps.sync: s between the server lamp clocks, above 0 to 10.');   // (pass 447)
+  need(num(CONFIG.lamps.lag) && CONFIG.lamps.lag >= 0 && CONFIG.lamps.lag <= 1, 'CONFIG.lamps.lag: s of a lamp’s turn the server allows a claim, 0 to 1.');
   if (visual) { const LB = VIS.lampBeam; need(!!LB && ['range', 'pool', 'lensSize', 'flare', 'rate'].every(k => num(LB[k]) && LB[k] > 0) && [LB.floor, LB.air].every(a => Array.isArray(a) && a.length === 2 && a.every(v => num(v) && v >= 0 && v <= 1)),
     'VIS.lampBeam: range, pool, lensSize, flare, rate above 0; floor and air [opacity at the lens, at the reach], 0 to 1.'); }   // (pass 447)
   const LK = CONFIG.lock;

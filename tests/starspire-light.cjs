@@ -57,6 +57,14 @@ const at = ahead(5); gl.x = at.x; gl.z = at.z;
 assert.ok(L.lit(gl, Game, null), 'a reflection his lamp falls on is real');
 const back = ahead(-6); gl.x = back.x; gl.z = back.z;
 assert.ok(!L.lit(gl, Game, null), 'one behind him is glass');
+// With him down and no lamp in the court, nothing is left to light them: his glass is only glass, the fight can end.
+const llState = ll.state; ll.state = ES.DEAD;
+assert.ok(!ll.alive() && L.lit(gl, Game, null), 'his lamp out, the court reflections can be broken');
+ll.state = llState;
+// The server allows a claim the beam's turn over CONFIG.lamps.lag s: an edge the browser drew lit still lands.
+assert.ok(CONFIG.lamps.lag > 0 && /lampLight\.slack = CONFIG\.lamps\.lag/.test(fs.readFileSync(path.join(__dirname, '..', 'js', 'lobby-sim.js'), 'utf8')), 'the server sets the slack');
+{ const was = L.slack; assert.ok(was === CONFIG.lamps.lag, 'the server host judges with the slack'); L.slack = 0; L.reset(); toLight(); const edge = () => L.lit(foe, Game, p); let n = 0; while (edge() && n < 6000) { L.update(Game, dt); n++; }
+  L.slack = was; const kept = edge(); assert.ok(kept, 'just past the edge, the server still counts it lit'); }
 
 // A browser takes the server's clock.
 const was = L.time; L.present({ time: was + 3 }); assert.ok(Math.abs(L.time - was - 3) < 1e-9, 'a browser takes the server\'s lamp clock');
@@ -64,4 +72,5 @@ const was = L.time; L.present({ time: was + 3 }); assert.ok(Math.abs(L.time - wa
 const src = f => fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8');
 assert.ok(/lampLight\.update\(this, dt\)/.test(src('game.js')) && /lampLight\.update\(Game, CONFIG\.step, true\)/.test(src('lobby-sim.js'))
   && /lampLight\.present\(d\)/.test(src('multiplayer.js')), 'the lamps turn alone, on the server, and each browser takes its clock');
+assert.ok(/const dark = e\.def\.glass && typeof lampLight/.test(src('multiplayer.js')) && /'glassGlance' && Game\.kind/.test(src('lobby-sim.js')), 'a browser predicts the ring off the glass; the server sends it');
 console.log(`starspire-light: lit ${(lit / seen.length * 100).toFixed(0)}% of a turn, a glance in the dark, a landed blow in the light, the Lamplighter real only before him: ok`);

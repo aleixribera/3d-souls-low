@@ -92,7 +92,8 @@ globalThis.host = (() => {
     if (type === 'noise' && Game.kind === 'level') eventList.push({ type, x: d.x, y: d.y, z: d.z, r: d.r, kind: d.kind });
     if (type === 'bell' && Game.kind === 'level') eventList.push({ type, id: d.id, hum: d.hum, stage: d.stage, x: d.x, y: d.y, z: d.z });
     if (type === 'heat' && Game.kind === 'level') eventList.push({ type, stage: d.stage, x: d.x, y: d.y, z: d.z, r: d.r, no: d.no });   // (pass 437)
-    if (type === 'lamps' && Game.kind === 'level') eventList.push({ type, time: d.time });   // (pass 447) the lamps' clock (js/lamp-light.js)
+    if (type === 'lamps' && Game.kind === 'level') eventList.push({ type, time: d.time });
+    if (type === 'glassGlance' && Game.kind === 'level') eventList.push({ type, x: d.x, y: d.y, z: d.z });   // (pass 447) a blow rang off the glass   // (pass 447) the lamps' clock (js/lamp-light.js)
     if (type === 'wind' && Game.kind === 'level') eventList.push({ type, phase: d.phase, dir: d.dir, time: d.time, length: d.length, at: d.at });   // (pass 432) each gust's phase (js/wind.js)
     if ((type === 'rally' || type === 'shoutBroken') && e?.netId)   // pass 327: Odo's shout landing on his crew, or broken
       eventList.push({ type, enemy: e.netId, crew: type === 'rally' ? d.crew.map(k => k.netId) : undefined });
@@ -290,7 +291,7 @@ globalThis.host = (() => {
     Game.zones = kind !== 'level' ? [] : (level.gated || []).map(g => ({ ...g, members: g.enemies || [{ enemy: g.enemy, spawn: g.spawn }],
       spawned: false, actors: [], gate: zoneGateOf(world.gates, g) }));
     Game.enemies = Game.makeEnemies(); bells.reset(); groundHeat.reset(); wind.reset(kind === 'level' ? level : null);
-    if (typeof lampLight !== 'undefined') lampLight.reset();   // (pass 447) the lamps from their first bearing (js/lamp-light.js)
+    if (typeof lampLight !== 'undefined') { lampLight.reset(); lampLight.slack = CONFIG.lamps.lag; }   // (pass 447) the lamps from their first bearing (js/lamp-light.js)
     for (const z of Game.zones) Game.spawnZone(z);
     reached = kept ? kept.checkpoint : null;
     if (kept) {   // as storyRun.restore: the won zones open and empty, the party at the last checkpoint

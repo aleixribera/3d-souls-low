@@ -1142,7 +1142,8 @@ const multiplayer = (() => {
       else if (d.type === 'noise') events.emit('noise', d);   // (pass 391) a Story level's noise ring, as alone
       else if (d.type === 'bell') bells.present(Game.level, d);   // (pass 391) its bells: a toll's wave downs this player here
       else if (d.type === 'heat') groundHeat.present(Game.level, d);   // (pass 437) the ground's vents and bursts: a burst burns this player here
-      else if (d.type === 'lamps' && typeof lampLight !== 'undefined') lampLight.present(d);   // (pass 447) the server's lamp clock
+      else if (d.type === 'lamps' && typeof lampLight !== 'undefined') lampLight.present(d);
+      else if (d.type === 'glassGlance' && Number.isFinite(d.x)) events.emit('glassGlance', { x: d.x, y: d.y || 0, z: d.z });   // (pass 447) the ring off the glass   // (pass 447) the server's lamp clock
       else if (d.type === 'wind') wind.present(Game.level, d);   // (pass 432) a gust's phase: this browser pushes its own player (wind.mine)
       else if (d.type === 'finisher' && d.player === self) startFinisher(d.enemy, d.takedown === true);   // pass 100: the server granted this player's Finishing Blow
       else if (d.type === 'pressRefused' && d.player === self) Game.player.pressRefused(d.key);   // nothing came of the press: its charge back
@@ -1378,7 +1379,9 @@ const multiplayer = (() => {
     command('hit', { enemy: e.netId, attack: strike.attackId, swing: hitIds.get(hb), charge: strike.charge || 0, riposte: strike.riposte });
     const counter = e.counterAgainst(Game.player, strike.attackId);   // a counter stance turns it, or a breaker breaks it open (pass 55)
     // The shield's own answer (pass 316: the striker's blade bounces on it, Player.rebound, so it must be the server's).
-    const blocked = !e.mending && !(strike.stun && !e.isBoss()) && ((counter !== 'break' && e.shieldTurns(strike.attackId, Game.player)) || counter === 'turn');   // (pass 420) the stun opens a shield
+    // (pass 447) a reflection out of every light (js/lamp-light.js): the blow rings off it, as the server will judge it
+    const dark = e.def.glass && typeof lampLight !== 'undefined' && !lampLight.lit(e, Game, Game.player);
+    const blocked = dark || !e.mending && !(strike.stun && !e.isBoss()) && ((counter !== 'break' && e.shieldTurns(strike.attackId, Game.player)) || counter === 'turn');   // (pass 420) the stun opens a shield
     e.recoil = 1;
     if (blocked) e.clang(); else e.tint = 1;
     if (!blocked && !e.mending && strike.riposte && strike.attackId === PLAYER_DEF.moveset.counter.light) {   // (pass 436) a fallen, mending foe: the server finishes it

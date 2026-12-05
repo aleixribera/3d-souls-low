@@ -730,7 +730,8 @@ const CONFIG = {
   // (pass 431) the drill's count, seen (js/drill.js, js/boot.js): a ring at the caller's feet each beat, `r` m; the count's last beat, the call, wider and gold
   drill: { ring: { r: 2.2, call: 4.5, color: 0xf2e6c8, callColor: 0xffc850, peak: 0.2 } },
   // (pass 447) a level's lamps (js/lamp-light.js): the server tells its lamp clock to every browser each `sync` s
-  lamps: { sync: 2 },
+  // `lag`: s of a lamp's turn the server gives a browser's claim (the clock's trip and the claim's)
+  lamps: { sync: 2, lag: 0.25 },
   // (pass 391) A level's `bells` (js/game-level.js bells; Hushfall's sheet "The bells fight on your side, fairly"): a bell
   // hums from blows landed within `fill` m of it (`blows` a step, `steps` to full, one a foe each `gap` s; `fade` s with no
   // blow drops a step).
@@ -1140,7 +1141,7 @@ const CONFIG = {
       height: 22, jitter: 2.2, width: 0.22, life: 0.3 },
     // (pass 447) the lamps' beams (js/lamp-light-view.js): `range` m from the player a beam is drawn; the floor's wedge and the
     // air's cone (colour, opacity at the lens and at the reach's end), the lens' glow; a lit reflection's flare (gold, `flare` opacity, eased at `rate`)
-    lampBeam: { range: 60, pool: 6, color: 0xffc860, floor: [0.5, 0.15], air: [0.1, 0.0], lens: 0xfff0c0, lensSize: 0.9, flare: 0.85, flareColor: 0xffd060, rate: 10, glassColor: 0x9ab8ff },
+    lampBeam: { range: 60, pool: 10, color: 0xffc860, floor: [0.5, 0.15], air: [0.1, 0.0], lens: 0xfff0c0, lensSize: 0.9, flare: 0.85, flareColor: 0xffd060, rate: 10, glassColor: 0x9ab8ff },
     airLine: { hose: 0xe8461c, air: 0xe8fbff, ring: 0x6af0e0, pumpRing: 0xe8fbff, seal: 0xf0a020, opacity: 0.9, pumpOpacity: 1, ringWidth: 0.2, pad: 0.5,   // (pass 446) the air line (js/airline-view.js): the hoses, a loose wound's clock, the air pumping back
       width: 0.07, segments: 10, pool: 14, sag: 0.25, high: 0.62, pulses: 3, flow: 9, near: 70 },
     mendRing: { color: 0xffc860, opacity: 0.85, width: 0.16, pad: 0.45, pool: 8, glow: [0.45, 0.9], glowColor: 0xfff2c0, glowH: 2.8, glowW: 0.6, thread: 0.08 },   // (pass 436) a foe falling mending (js/mend-view.js): a gold clock round it, closing as it mends, a glow rising off it (dim to bright as it nears standing; a reader: "make a mending body loud from across the deck"), a thread from a raiser's lantern

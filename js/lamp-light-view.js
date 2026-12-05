@@ -94,7 +94,8 @@ void main() { float a = (1.0 - vUv.y) * uK; if (a < 0.004) discard; gl_FragColor
     let f = 0;
     for (const e of g.enemies) {
       if (!e.def.glass) continue;
-      const want = e.alive() && e.state !== ES.DORMANT && Math.hypot(e.x - p.x, e.z - p.z) < C.range && lampLight.lit(e, g, null) ? 1 : 0;
+      // a carrier flares to a blow from where the player stands (its front); a hidden statue keeps its secret
+      const want = e.alive() && e.state !== ES.DORMANT && !e.hiding && Math.hypot(e.x - p.x, e.z - p.z) < C.range && lampLight.lit(e, g, e.def.glass.carry ? p : null) ? 1 : 0;
       e.lampK = (e.lampK || 0) + (want - (e.lampK || 0)) * k;
       if (e.lampK < 0.02 || f >= flares.length) continue;
       const m = flares[f++], r = (e.bodyRadius || 0.6) * 0.9, h = (e.height || 1.8) * 1.15;

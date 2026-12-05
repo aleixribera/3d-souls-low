@@ -21,7 +21,7 @@
 // CONFIG.lamps.sync s (`lamps` event; multiplayer.js present). A boss is never glass.
 // Events: glassGlance { enemy, x, y, z } (a blow rang off a reflection in the dark), lamps { time } (the clock, to sync).
 const lampLight = (() => {
-  let time = 0, since = 0, zonesSeen = null, anyLamps = false;
+  let time = 0, since = 0, zonesSeen = null, anyLamps = false, slack = 0;
   const TAU = Math.PI * 2;
   const wrap = a => { a %= TAU; return a > Math.PI ? a - TAU : a < -Math.PI ? a + TAU : a; };
   // The bearing of lamp L's beam `k` now.
@@ -38,7 +38,8 @@ const lampLight = (() => {
     return Math.abs(wrap(Math.atan2(dx, dz) - b)) <= w / 2 + Math.atan2(r, d);
   }
   function litByLamp(L, x, z, r) {
-    for (let k = 0; k < (L.arms || 1); k++) if (inBeam(L.at[0], L.at[1], bearing(L, k), L.width, L.reach, x, z, r)) return true;
+    const w = L.width + 2 * Math.abs(L.turn) * slack;
+    for (let k = 0; k < (L.arms || 1); k++) if (inBeam(L.at[0], L.at[1], bearing(L, k), w, L.reach, x, z, r)) return true;
     return false;
   }
   const carryOf = e => e.def.glass && e.def.glass.carry;
@@ -46,6 +47,10 @@ const lampLight = (() => {
 
   return {
     reset() { time = 0; since = 0; },
+    // The server judges a browser's claim a little behind the beam that browser drew (its clock came a trip late, the
+    // claim takes another): it widens every lamp by what the lamp turns in `s` s (lobby-sim sets CONFIG.lamps.lag).
+    set slack(s) { slack = Math.max(0, s || 0); },
+    get slack() { return slack; },
     get time() { return time; },
     // Whether level `game` has lamps anywhere (Game.update steps the clock then).
     on(game) {
@@ -62,18 +67,21 @@ const lampLight = (() => {
     present(d) { if (d && Number.isFinite(d.time)) time = d.time; },
     bearing,
     // Whether reflection `e` can be hurt now by a blow from `from` (a body or a point; null: any light will do).
-    // Anything not glass always can.
+    // Anything not glass always can, and so can glass with no light left to wait for (its zone has no lamps and its
+    // carrier has fallen, or it stands in no zone): the fight can always be won.
     lit(e, game, from) {
       if (!e.def.glass || e.isBoss()) return true;
       const r = e.bodyRadius || e.radius || 0.5, z = zoneOf(game, e);
-      if (z && z.lamps) for (const L of z.lamps) if (litByLamp(L, e.x, e.z, r)) return true;
+      let light = !!(z && z.lamps && z.lamps.length);
+      if (light) for (const L of z.lamps) if (litByLamp(L, e.x, e.z, r)) return true;
       if (game && game.enemies) for (const c of game.enemies) {
         const C = carryOf(c);
         if (!C || !c.alive() || c.zone !== e.zone) continue;
+        light = true;
         if (c === e) { if (from && inBeam(c.x, c.z, c.yaw, C.width, C.reach, from.x, from.z, 0.4)) return true; }
         else if (inBeam(c.x, c.z, c.yaw, C.width, C.reach, e.x, e.z, r)) return true;
       }
-      return false;
+      return !light;
     },
     // For the view and tests: every beam near (x, z) within `range` m: calls fn(x, y, z, bearing, width, reach, carrier).
     beams(game, x, z, range, fn) {
