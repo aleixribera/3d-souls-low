@@ -26,7 +26,7 @@ hit(A, 30); step(dt * 2);
 assert.ok(air.loose(A) >= 29 && !air.pumping(A), `a wound on one is loose (${air.loose(A)})`);
 step(L.hold - 0.2);
 assert.ok(air.loose(A) > 0 && !air.pumping(A), 'it waits for the partner\'s blow');
-step(0.3 + 30 / (L.pump * A.def.hp) + 0.2);
+step(0.3 + 1 / L.pump + 0.2);
 assert.equal(A.hp, A.def.hp, 'unanswered, it pumps back whole');
 assert.equal(air.loose(A), 0);
 // A struck, then B: A's wound sealed; B's loose
@@ -34,7 +34,7 @@ hit(A, 30); step(dt * 2); hit(B, 20); step(dt * 2);
 assert.equal(air.loose(A), 0, 'a blow on the partner seals the wound');
 assert.equal(A.hp, A.def.hp - 30, 'and it stays');
 assert.ok(air.loose(B) >= 19, 'the partner\'s own wound loose in turn');
-step(L.hold + 20 / (L.pump * B.def.hp) + 0.5);
+step(L.hold + 1 / L.pump + 0.5);
 assert.equal(B.hp, B.def.hp, 'and pumps back if A is left alone');
 assert.equal(A.hp, A.def.hp - 30, 'A\'s sealed wound never comes back');
 // Both struck in one blow (a sweep across the pair): both sealed

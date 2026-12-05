@@ -1337,7 +1337,7 @@ function validateData({ visual = true } = {}) {
       const A = L.airline, S = A && A.suit;
       need(!!A && typeof A === 'object' && Object.keys(A).every(k => ['hold', 'pump', 'suit'].includes(k)) && num(A.hold) && A.hold > 0 && A.hold <= 10 && num(A.pump) && A.pump > 0 && A.pump <= 5
         && !!S && Object.keys(S).length === 3 && ['pace', 'damage', 'poise'].every(k => num(S[k]) && S[k] >= 1 && S[k] <= 4),
-        `${where}: airline is { hold (s a wound waits for a partner's blow, above 0 to 10), pump (share of a bar a second it pumps back, above 0 to 5), suit: { pace, damage, poise } (1 to 4 each) }.`);
+        `${where}: airline is { hold (s a wound waits for a partner's blow, above 0 to 10), pump (share of the loose wound a second it pumps back, above 0 to 5), suit: { pace, damage, poise } (1 to 4 each) }.`);
     }
     if ('storm' in L) {   // (pass 441) a level's storm (js/storm-mark.js): its mark's clock, and what its bolt takes
       const S = L.storm, share = v => num(v) && v >= 0 && v <= 1, B = S && S.bolt, P = S && S.splash;

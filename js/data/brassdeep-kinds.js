@@ -130,7 +130,7 @@
     ] };
   const BELLHEAD = { ...foe, id: 'bdBellhead', model: 'bdBellhead', name: 'Bellhead', flinchTime: 0, staggerTime: 1.6, parriedTime: 2.0,
     description: 'A diver in the whole helmet and lead boots. Never flinches. Jump his stamp; strike his tender too.',
-    scale: 1.6, bulk: 1.3, radius: 0.7, bodyRadius: 1.0, front: 0.5, lean: 0.3, color: 0xf0a020, weapon: 'club',
+    scale: 1.6, bulk: 1.3, radius: 0.85, bodyRadius: 1.3, front: 0.6, lean: 0.3, color: 0xf0a020, weapon: 'club',
     hp: 280, poise: 130, speed: 2.1, turnRate: 2.0, trackRate: 1.5, approach: 0.5, cooldown: [1.4, 2.3], stun: { time: 2.0 },
     moves: { approach: { style: 'walk' } },
     attacks: [

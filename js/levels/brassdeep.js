@@ -119,8 +119,9 @@ const BRASSDEEP = (() => {
   // The air line (js/airline.js): how long a wound waits for the partner's blow, how fast it pumps back, what the last
   // of a line gains. Picked by play (pass 446, `Call:` lines in its commits).
   // Call (fresh-play): the first pump took a wound back in a breath, and a fight against one foe at a time ran past the
-  // limit; now it waits longer for the partner's blow and seeps back, so focusing one costs time, not the fight.
-  const airline = { hold: 3.2, pump: 0.14, suit: { pace: 1.3, damage: 1.25, poise: 1.6 } };
+  // limit; now it waits longer for the partner's blow and seeps back, so focusing one costs time, not the fight. The pump
+  // a share of the wound, not of the bar: the sisters' wounds came back as fast as a mudlark's whole bar.
+  const airline = { hold: 3.2, pump: 0.3, suit: { pace: 1.3, damage: 1.25, poise: 1.6 } };
   const KIND = { mudlark: 'bdMudlark', bellhead: 'bdBellhead', tender: 'bdTender', craneman: 'bdCraneman', ironlung: 'bdIronlung' };
   const fill = typeof BRASSDEEP_FOES !== 'undefined' ? BRASSDEEP_FOES : {};
   const zoneOf = S => {
