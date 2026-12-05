@@ -3,7 +3,8 @@
 // procession marches along its route whether or not the player fights it; a parader breaks step only for a player on it
 // (within its `near`) and walks back into the column once he leaves; whoever reaches the route's end is gone (not killed:
 // no death announced), the fight a foe lighter, and stands in Oswin's band on the stage; a band place with nobody passed
-// stays empty, and a fight brought back by a death brings its paraders back and takes them out of the band.
+// stays empty, and a fight brought back by a death brings its paraders back and takes them out of the band; a bandsman
+// cut down in his fight leaves the band for good.
 // Through the server's simulation (Enemy.update runs the march wherever the game runs).
 // node tests/confettikey-parade.cjs
 const assert = require('node:assert/strict');
@@ -60,17 +61,22 @@ assert.equal(players.length, Math.min(foes.length, stage.members.filter(m => m.b
 const ids = foes.map(e => e.def.id), hp = id => g('ENEMY_BY_ID')[id].hp;
 assert.ok(players.every(a => ids.includes(a.def.id)) && players[0].def.id === 'ckStilt', `as who they are, the biggest first (${players.map(a => a.def.id).join(', ')})`);
 assert.ok(players.slice(1).every((a, i) => hp(a.def.id) <= hp(players[i].def.id)), 'in order of size');
+// One cut down on the stage leaves the band for good: the next try meets one fewer.
+const felled = players[0]; felled.hp = 0; felled.setState(ES.DEAD); felled.rewarded = true; events.emit('enemyDeath', { enemy: felled });
+assert.equal(parade.band(Game).length, foes.length - 1, 'a bandsman killed leaves the band');
+const was3 = stage.actors.length; Game.enemies = Game.enemies.filter(e => e.zone !== stage.id); stage.actors = []; Game.spawnZone(stage, []); Game.spawnBand(stage);
+assert.equal(stage.actors.length - 1, Math.min(foes.length - 1, stage.members.filter(m => m.band).length), `after a death his band stands again, without the one cut down (${was3 - 1} -> ${stage.actors.length - 1})`);
 
 // 4. A death before they are rested past brings them back and out of the band.
 const z2 = Game.zones.find(q => q.id === 'ck-ribbon'), f2 = Game.enemies.filter(e => e.zone === z2.id);
 for (let i = 0; i < 60 * 80; i++) for (const e of f2) if (e.alive()) { e.huntTime = 0.25; e.update(dt, p); }
 const gone2 = f2.filter(e => e.state === ES.GONE);
 assert.equal(gone2.length, f2.length, 'the ribbon column through its arch too');
-assert.equal(parade.band(Game).length, foes.length + f2.length, 'gone, they count in the band before any rest');
+assert.equal(parade.band(Game).length, foes.length - 1 + f2.length, 'gone, they count in the band before any rest');
 Game.enemies = []; for (const z of Game.zones) { z.actors = []; Game.spawnZone(z, []); }   // a death (Game.respawnEnemies' own step; its rigs are the page's)
 assert.ok(gone2.every(v => Game.enemies.some(e => e.zone === z2.id && e.key === v.key && e.alive())), 'a death brings their fight back, the passers with it');
-assert.equal(parade.band(Game).length, foes.length, 'and takes them out of the band; the rested-past stay in it');
+assert.equal(parade.band(Game).length, foes.length - 1, 'and takes them out of the band; the rested-past stay in it');
 for (const e of Game.enemies.filter(q => q.zone === z2.id)) { e.hp = 0; e.setState(ES.DEAD); }
 for (const e of Game.enemies) if (!e.alive() && e.key) Game.cleared.add(e.key);   // killed this time, then a lantern
-assert.equal(parade.band(Game).length, foes.length, 'killed after coming back, they never join the band');
+assert.equal(parade.band(Game).length, foes.length - 1, 'killed after coming back, they never join the band');
 console.log(`confettikey-parade: ${foes.length} through the avenue's arch (route ${L.toFixed(0)} m at ${zone.parade.pace} m/s), band ${band.length}, one broke step and fell back in: ok`);

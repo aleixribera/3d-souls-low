@@ -1928,6 +1928,7 @@ function validateRooms(L, where, need, num, visual = true) {
     }
     for (const m of g.enemies || []) if ('band' in m) need(m.band === true && !('parade' in g) && !!ENEMY_BY_ID[m.enemy] && !isBossDef(ENEMY_BY_ID[m.enemy]),
       `${tag}: a member's band is true: a place filled by a parade's passers (js/parade.js), in a fight with no parade of its own, standing in as a foe that is no boss.`);
+    for (const [i, m] of (g.enemies || []).entries()) if (m && 'might' in m) validateZoneMight(m, `${tag} member ${i}`, need);   // (pass 440) a member's own might (Game.zoneEnemies)
     if ('drill' in g) {   // (pass 431) its ranks keep time (js/drill.js): every ranked foe's rank has a caller
       const Dr = g.drill, ranked = (g.enemies || []).filter(m => 'rank' in m), roleOf = m => ENEMY_BY_ID[m.enemy] && ENEMY_BY_ID[m.enemy].drill && ENEMY_BY_ID[m.enemy].drill.role;
       need(!!Dr && ['beat', 'step', 'gap', 'hold', 'wheel', 'back'].every(k => num(Dr[k]) && Dr[k] >= 0) && (!('curl' in Dr) || num(Dr.curl) && Dr.curl >= 0 && Dr.curl <= 1) && Dr.beat >= 0.3 && Dr.gap > 0 && Number.isInteger(Dr.count) && Dr.count >= 2,

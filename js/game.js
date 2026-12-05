@@ -198,7 +198,7 @@ const Game = {
     b.lit = true;
     if (!(typeof multiplayer !== 'undefined' && multiplayer.active())) {
       this.spawn = { ...b.spawn };
-      for (const e of this.enemies) if (!e.alive() && e.key) this.cleared.add(e.key);
+      for (const e of this.enemies) if (!e.alive() && e.key && !e.bandMark) this.cleared.add(e.key);   // (pass 440) a band place is never beaten: who fills it is its mark's (js/parade.js)
     }
     hud.showRested(first ? 'LANTERN LIT' : 'RESTED');
     events.emit('rest', { bonfire: b, lantern: b, first });
@@ -209,6 +209,7 @@ const Game = {
   respawnEnemies() {
     const beatenBoss = a => !a.alive() && a.isBoss();
     const keep = new Set(this.zones.filter(z => z.gate.open).flatMap(z => z.actors.filter(beatenBoss)));
+    if (typeof parade !== 'undefined') for (const e of this.enemies) if (e.bandMark && !e.alive()) parade.fell(this, e);   // (pass 440) a bandsman who fell as the player did leaves the band too
     // The old bodies leave the scene now but are disposed after the next draw (flushRetired), once the new ones hold
     // their shared shader programs: disposed first, those programs would be deleted and compiled again (a hitch).
     for (const e of this.enemies) if (!keep.has(e)) { scene.remove(e.rig.root, e.rig.shadow); this.retiredRigs.push(e.rig); }
@@ -237,13 +238,13 @@ const Game = {
       .filter(([, key]) => !this.cleared.has(key) && !kept.some(a => a.key === key))
       .map(([m, key]) => this.onRoad(new Enemy(ENEMY_BY_ID[m.enemy], { ...this.spawnSpec({ ...m, ...m.spawn }, m.behavior || 'gated'), zone: z.id, key, boss: m.boss, drop: m.drop, hidden: m.hidden, side: m.side, rank: m.rank,
         hear: m.hear ?? z.hear, still: z.still, toll: m.toll, rise: m.rise,
-        arena: m.arena ? z.trigger : null }), z.might));
+        arena: m.arena ? z.trigger : null }), m.might || z.might));   // (pass 440) a member's own might over its zone's (a band's places)
   },
   // (pass 440) The band steps onto its fight as the player arrives: a place for each who got through, the biggest first.
   spawnBand(z) {
     z.bandDue = false;
     if (typeof parade === 'undefined' || z.gate.open) return;
-    const fresh = this.zoneEnemies(z, parade.fill(this, z.members).filter(m => m.band), z.actors);
+    const fresh = parade.fill(this, z.members).filter(m => m.band).flatMap(m => this.zoneEnemies(z, [m], z.actors).map(e => Object.assign(e, { bandMark: m.bandMark })));
     z.actors.push(...fresh);
     for (const a of z.actors) a.kin = z.actors;
     this.enemies.push(...fresh);

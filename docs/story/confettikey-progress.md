@@ -111,3 +111,19 @@ x east, z north, y the floor. Route: from where its column starts to the end of 
   band made into the island's crowds, and its question (who to stop before he's gone) is one no earlier island asks.
   Override: if a reader finds the paraders read as "foes that run away", the leaving needs a louder show (the arch,
   the cheer, the band filling on the stage).
+- **Pass 440, playable.** Built in one pass: the block-out, the four foes (Blender figures), the parade rule
+  (js/parade.js), the door from Ember Isle, Oswin's stage with its band. Calls, each measured:
+  - Oswin's might (story-curve, the bot): health 1.6 never won; 0.75/1.0 won 63%; 0.85/1.3 42%; **0.95/1.45 17% of
+    24, about 6 tries** with no band.
+  - The band: at the zone's might a band of 2 already took the bot to no wins in 12. Call: **band places at
+    damage 0.5, health 0.4** (story-curve BAND=8: 1 win in 24, about 24 tries; BAND=0: 4 in 24). Letting the whole
+    island through costs the fight, never closes it, and each bandsman cut down on the stage leaves the band for good
+    (parade.fell), so every try at Oswin is shorter than the last. Override: if players feel the band never matters,
+    raise the band's might before adding places.
+  - The fresh-play bot let 8 through (most of the avenue's column) and died 18 times at Oswin before the recourse
+    and the lighter band; re-run after both.
+  - A fresh reader (frames of every earlier island): **not a reskin**; the columns read, but the arches and the band's
+    link to who got through did not. Answered: arches are now a mouth in the square's colours and a dark passage the
+    column files into; Oswin's entrance starts half way up his steps, after his band has stepped onto the stage.
+    Still open, its giveaway: the streets are coloured walls; Corvel's house kit (houses fronting the squares) would
+    make it a town.

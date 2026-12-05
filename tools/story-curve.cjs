@@ -81,7 +81,12 @@ const chapters = roadOf().flatMap((c, i) => {
   const foeFights = groups.filter(g => g.list.length && !g.list.some(isBoss)).map((g, k) => [i + 1, c.level, g.list.map(m => m.enemy), g.id, k, false]);
   if (foes) return foeFights;
   const zones = groups.map(g => g.list.filter(isBoss).map(m => m.enemy)).filter(b => b.length);
-  const boss = zones.length ? [[i + 1, c.level, zones[zones.length - 1], zones[zones.length - 1].join('+'), foeFights.length, true]] : [];
+  // BAND=n (pass 440): the boss zone's band places (js/parade.js) filled by n of the island's paraders, the biggest first, as
+  // if n got through; each at its place's own might.
+  const lastZone = (L.gated || []).filter(z => (z.enemies || []).some(isBoss)).pop(), places = lastZone ? (lastZone.enemies || []).filter(m => m.band) : [];
+  const passers = (L.gated || []).filter(z => z.parade).flatMap(z => z.enemies.map(m => m.enemy)).sort((a, b) => byId[b].hp - byId[a].hp);
+  const band = passers.slice(0, Math.min(places.length, Number(process.env.BAND || 0)));
+  const boss = zones.length ? [[i + 1, c.level, [...zones[zones.length - 1], ...band], zones[zones.length - 1].join('+'), foeFights.length, true]] : [];
   return climb ? [...foeFights, ...boss] : boss;
 }).filter(c => !process.env.ONLY || process.env.ONLY.split(',').includes(foes ? c[1] : c[2][0]));
 
@@ -94,7 +99,8 @@ function fight(level, bosses, seed, label) {
   delete body.botId;   // the person stand-in
   if (LEVEL) {   // the game's own might for the zone (levelMight: its `might`, the frame's foe share, the floor and the cap)
     const L = global(sim, 'ALL_LEVELS').find(l => l.id === level), m = (process.env.MIGHT ? JSON.parse(process.env.MIGHT) : zoneOf(sim, level, label).might) || {};
-    for (const e of Game.enemies) e.setMight(global(sim, 'levelMight')(L, e, m));
+    const place = (zoneOf(sim, level, label).enemies || []).find(q => q.band);   // (pass 440) BAND: a band place's own might
+    for (const e of Game.enemies) e.setMight(global(sim, 'levelMight')(L, e, e !== Game.enemies[0] && place && !process.env.MIGHT ? place.might || m : m));
     if (!process.env.NO_TURNS) { const crowd = global(sim, 'crowd'); crowd.forLevel = L; crowd.ruleLevel = undefined; }   // (pass 273) the level's attack turns, as played (NO_TURNS=1: without)
   }
   else if (!base) for (const e of Game.enemies) e.setMight(global(sim, 'roadMight')(level, e.isBoss()));

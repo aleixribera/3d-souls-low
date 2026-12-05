@@ -19,7 +19,7 @@
 
   const REVELLER = { ...foe, id: 'ckReveller', model: 'ckReveller', name: 'Reveller', crowdFoe: true,
     description: 'A masked dancer marching to the king\'s stage. Stop him before he gets there. Counter his twirl; dodge his kick.',
-    scale: 1.35, bulk: 0.95, radius: 0.48, bodyRadius: 0.68, front: 0.3, lean: 0.3, color: 0xc8146a, weapon: 'club', idle: 'twitch',
+    scale: 1.35, bulk: 0.95, radius: 0.48, bodyRadius: 0.68, front: 0.3, lean: 0.3, reel: 1, color: 0xc8146a, weapon: 'club', idle: 'twitch',
     hp: 110, poise: 16, speed: 3.6, turnRate: 5, trackRate: 3.2, approach: 0.45, kite: 0, cooldown: [1.3, 2.3],
     // a dancer: always moving round you, turning back now and then
     moves: { approach: { style: 'circle', speed: 1.1, flip: [1.0, 2.2] }, pack: { weight: 0.5 } },

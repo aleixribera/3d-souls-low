@@ -16,7 +16,8 @@
 //   - at the route's end it is gone (not killed: no death to announce, no body), its fight a foe lighter; it is
 //     recorded in Game.cleared as 'band:<placement key>|<enemy id>', so a save and a checkpoint keep it; a band place
 //     takes it only while its own key is beaten (a fight brought back by a death brings its paraders back too).
-// Events: paradeStep { zone, enemies } once a column starts; paradePassed { zone, enemy, x, z, y, band }.
+// Events: paradeStep { zone, enemies } once a column starts; paradePassed { zone, enemy, x, z, y, band }. Listens to
+// enemyDeath: a bandsman killed leaves the band (fell).
 // Alone in the page and wherever Enemy.update runs; a host without this file leaves every foe fighting where it stands.
 const parade = (() => {
   const SLACK = 2.5, CATCH = 1.2, FUNNEL = 16;   // m past `near` before a parader lets go; m from its place it counts as in step; m before its arch the column closes to file through
@@ -86,23 +87,29 @@ const parade = (() => {
       const sp = Math.min(speed, md / dt);
       return { vel: [mx / md * sp, mz / md * sp], yaw: next.yaw };
     },
-    // The enemy ids that passed and still count (their own fight beaten or still gone), in the order they passed.
-    band(game) {
+    // Those who passed and still count (their own fight beaten or still gone): { id, mark }, the biggest first.
+    marks(game) {
       const out = [], gone = new Set((game.enemies || []).filter(e => e.paraded && e.key).map(e => e.key));
       for (const k of game.cleared || []) {
         if (typeof k !== 'string' || !k.startsWith('band:')) continue;
         const i = k.lastIndexOf('|'), key = k.slice(5, i), id = k.slice(i + 1);
-        if ((game.cleared.has(key) || gone.has(key)) && typeof ENEMY_BY_ID !== 'undefined' && ENEMY_BY_ID[id]) out.push(id);
+        if ((game.cleared.has(key) || gone.has(key)) && typeof ENEMY_BY_ID !== 'undefined' && ENEMY_BY_ID[id]) out.push({ id, mark: k });
       }
-      return out.sort((a, b) => ENEMY_BY_ID[b].hp - ENEMY_BY_ID[a].hp);   // the biggest first: a giant let through always stands there
+      return out.sort((a, b) => ENEMY_BY_ID[b.id].hp - ENEMY_BY_ID[a.id].hp);   // the biggest first: a giant let through always stands there
     },
-    // A zone's members with its band places filled (Game.spawnBand): a place taken by the next who passed, or left out.
+    // Their enemy ids.
+    band(game) { return this.marks(game).map(b => b.id); },
+    // A zone's members with its band places filled (Game.spawnBand): a place taken by the next who passed (`bandMark` its
+    // mark), or left out.
     fill(game, members) {
       if (!members.some(m => m.band)) return members;
-      const B = this.band(game);
+      const B = this.marks(game);
       let i = 0;
-      return members.map(m => !m.band ? m : i < B.length ? { ...m, enemy: B[i++] } : null).filter(Boolean);
+      return members.map(m => !m.band ? m : i < B.length ? { ...m, enemy: B[i].id, bandMark: B[i++].mark } : null).filter(Boolean);
     },
+    // A bandsman cut down in his fight leaves the band for good: the next try at it meets one fewer (a death brings back
+    // only those still marked). Game.spawnBand gives each its `bandMark`.
+    fell(game, e) { if (e && e.bandMark && game && game.cleared) game.cleared.delete(e.bandMark); },
     // A column's state for a view or a test: { started, route m, marching [enemy, m along] }.
     state(game, zoneId) {
       const z = game.zones && game.zones.find(q => q.id === zoneId && q.parade);
@@ -111,3 +118,4 @@ const parade = (() => {
     },
   };
 })();
+if (typeof events !== 'undefined') events.on('enemyDeath', d => { if (d && d.enemy && d.enemy.bandMark && typeof Game !== 'undefined') parade.fell(Game, d.enemy); });

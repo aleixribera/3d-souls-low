@@ -194,7 +194,7 @@ function install() {
         F.fight.peak = Math.max(F.fight.peak, n2);
         for (const e of awake()) { const id = e.zone.id || e.zone; if (!F.fight.zones.includes(id)) F.fight.zones.push(id); }
         F.calm = n2 ? 0 : (F.calm || 0) + STEP;
-        if (!n2 && F.calm > 3) { F.calm = 0; const home = F.fight.zones.some(id => { const z = Game.zones.find(q => q.id === id); return z && !z.gate.open; }); F.mode = 'walk'; F.path = null; beats.push(home ? { kind: 'leash', zones: F.fight.zones } : { kind: 'fightEnd', secs: +(F.t - F.fight.t0).toFixed(0), peak: F.fight.peak, zones: F.fight.zones }); F.quiet0 = F.t; break; }
+        if (!n2 && F.calm > 3) { F.calm = 0; const home = F.fight.zones.some(id => { const z = Game.zones.find(q => q.id === id); return z && !z.gate.open; }); F.mode = 'walk'; F.path = null; beats.push(home ? { kind: 'leash', zones: F.fight.zones, passed: Game.enemies.filter(e => e.paraded && F.fight.zones.includes(e.zone)).length } : { kind: 'fightEnd', secs: +(F.t - F.fight.t0).toFixed(0), peak: F.fight.peak, zones: F.fight.zones, passed: Game.enemies.filter(e => e.paraded && F.fight.zones.includes(e.zone)).length }); F.quiet0 = F.t; break; }
         if (n2 && !F.fight.settled && F.t - F.fight.t0 > F.limit) { F.fight.settled = true; beats.push({ kind: 'limit' }); break; }
         continue;
       }
@@ -366,7 +366,7 @@ const SECS = `(s => { const { sim } = __arena.tests; for (let i = 0, n = Math.ro
         continue;
       }
       let b = beats[0];
-      if (b.kind === 'leash') { note(`t ${t.toFixed(0)} s: every foe of ${b.zones.join('+')} went back to its post, the fight not won (it wakes again on the next approach)`); fight = null; continue; }
+      if (b.kind === 'leash') { note(`t ${t.toFixed(0)} s: every foe of ${b.zones.join('+')} went back to its post, the fight not won (it wakes again on the next approach)${b.passed ? `; ${b.passed} of its procession got through its arch (js/parade.js)` : ''}`); fight = null; continue; }
       if (b.kind === 'scene') {
         note(`t ${t.toFixed(0)} s: scene ${b.id} starts, camera ${await page.evaluate(CAM)}`);
         await page.evaluate(() => window.__secs(0.25)); await shot(`scene-${b.id}-start`);
@@ -407,7 +407,7 @@ const SECS = `(s => { const { sim } = __arena.tests; for (let i = 0, n = Math.ro
         }
       } else if (b.kind === 'fightEnd') {
         fights.push(`${b.zones.join('+')}: peak ${b.peak} awake, ${b.secs} s`);
-        note(`t ${t.toFixed(0)} s: fight ${b.zones.join('+')} over in ${b.secs} s (peak ${b.peak} at once)`);
+        note(`t ${t.toFixed(0)} s: fight ${b.zones.join('+')} over in ${b.secs} s (peak ${b.peak} at once)${b.passed ? `, ${b.passed} of its procession through its arch` : ''}`);
         quietFrom = t; fight = null;
       } else if (b.kind === 'limit') {
         note(`t ${t.toFixed(0)} s: fight ${fight ? fight.zones : '?'} SETTLED by script past ${LIMIT} s`);

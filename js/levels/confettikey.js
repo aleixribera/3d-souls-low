@@ -36,34 +36,43 @@ const CONFETTIKEY = (() => {
   // Each floor meets the next along a shared straight edge (rooms touch edge to edge, never overlap).
   const QUAY = [[-22, -10], [20, -12], [26, -4], [26, 6], [22, 14], [6, 15], [-6, 15], [-16, 16], [-26, 4]];
   const RIBBON = [[-9, 28], [9, 28], [15, 48], [12, 68], [-6, 68], [-10, 66], [-10, 50]];                          // Ribbon Street, winding north
-  const MARKET = [[-6, 68], [12, 68], [34, 82], [34, 110], [10, 110], [-14, 96], [-12, 76]];                                // the Mask Market
+  const MARKET = [[-6, 68], [12, 68], [34, 82], [34, 104], [40, 110], [10, 110], [-14, 96], [-12, 76]];                                // the Mask Market
   const ROW = [[14, 110], [40, 110], [72, 112], [72, 130], [56, 134], [40, 134], [22, 130]];                      // Lantern Row
   const GIANT = [[72, 104], [112, 98], [130, 116], [130, 134], [124, 146], [116, 152], [100, 152], [90, 150], [72, 140]];   // the Giant's Square
   const LANDING = [[150, 112], [156, 110], [172, 110], [172, 136], [160, 142], [150, 140]];                       // the foot of the Lantern Steps
-  const FOUNTAIN = [[172, 104], [196, 104], [204, 100], [216, 116], [216, 138], [212, 144], [188, 150], [172, 140]];   // the Fountain Plaza
+  const FOUNTAIN = [[172, 110], [176, 104], [196, 104], [204, 100], [216, 116], [216, 138], [212, 144], [188, 150], [172, 140]];   // the Fountain Plaza
   const AVENUE = [[216, 116], [242, 112], [258, 112], [270, 110], [280, 118], [280, 128], [272, 134], [216, 138]];   // the Grand Avenue
   const STAGE = [[226, 58], [276, 56], [286, 78], [274, 98], [232, 98], [220, 78]];                                // the parade stage: his
 
   const rooms = [], ramps = [], land = [], blocks = [];
   const room = (id, outline, y, look, o = {}) => rooms.push({ id, outline, y, open: true, ...look, edges: outline.map(() => W_), railHeight, railGuard, height: 8, ...o });
   // A procession's arch: a short walled passage out of its square, its open side `open`; the column goes in and is gone.
-  const arch = (id, rect, y, look, open) => rooms.push({ id, rect, y, open: true, ...look, edges: { n: W_, s: W_, e: W_, w: W_, [open]: O_ }, height: 6 });
+  // Its mouth, a metre deep, takes its square's walls (its side walls end on the square's wall face, and one material
+  // draws that seam once); past it the passage is dark, so a column is seen to file in and go.
+  const passage = { floor: 0x5a4a4e, wall: 0x2e1a3a };
+  const arch = (id, rect, y, look, open) => {
+    const [x0, x1, z0, z1] = rect, back = { n: 's', s: 'n', e: 'w', w: 'e' }[open];
+    const mouth = { w: [x0, x0 + 1, z0, z1], e: [x1 - 1, x1, z0, z1], s: [x0, x1, z0, z0 + 1], n: [x0, x1, z1 - 1, z1] }[open];
+    const deep = { w: [x0 + 1, x1, z0, z1], e: [x0, x1 - 1, z0, z1], s: [x0, x1, z0 + 1, z1], n: [x0, x1, z0, z1 - 1] }[open];
+    rooms.push({ id: `${id}-mouth`, rect: mouth, y, open: true, ...look, edges: { n: W_, s: W_, e: W_, w: W_, [open]: O_, [back]: O_ }, height: 6 });
+    rooms.push({ id, rect: deep, y, open: true, ...passage, edges: { n: W_, s: W_, e: W_, w: W_, [open]: O_ }, height: 6 });
+  };
   room('quay', QUAY, 1, quayStone, { edges: QUAY.map(() => R_) });   // the sea round it
-  arch('quay-arch', [26, 34, -3, 5], 1, yellow, 'w');
+  arch('quay-arch', [26, 34, -3, 5], 1, quayStone, 'w');
   room('ribbon', RIBBON, 2.5, pink);
-  arch('ribbon-arch', [-20, -10, 56, 64], 2.5, yellow, 'e');
-  room('market', MARKET, 2.5, cyan);
-  arch('market-arch', [34, 44, 88, 98], 2.5, pink, 'w');
+  arch('ribbon-arch', [-20, -10, 56, 64], 2.5, pink, 'e');
+  room('market', MARKET, 2.5, cyan, { height: 9 });   // a storey over its neighbours: no two wall tops meet on one plane at its corners
+  arch('market-arch', [34, 44, 88, 98], 2.5, cyan, 'w');
   room('row', ROW, 2.5, yellow);
-  arch('row-arch', [43, 53, 134, 144], 2.5, violet, 's');
+  arch('row-arch', [43, 53, 134, 144], 2.5, yellow, 's');
   room('giant', GIANT, 2.5, cobble, { height: 9 });
-  arch('giant-arch', [102, 114, 152, 162], 2.5, cyan, 's');
+  arch('giant-arch', [102, 114, 152, 162], 2.5, cobble, 's');
   room('landing', LANDING, 1, lime);
-  arch('landing-arch', [158, 168, 100, 110], 1, pink, 'n');
-  room('fountain', FOUNTAIN, 1, violet, { pillars: [[193, 124, 4.2]], pillarHeight: 1.2 });   // the fountain's basin: you go round it
-  arch('fountain-arch', [182, 194, 94, 104], 1, yellow, 'n');
+  arch('landing-arch', [158, 168, 100, 110], 1, lime, 'n');
+  room('fountain', FOUNTAIN, 1, violet, { height: 9 });   // its fountain (a prop, below): you go round it
+  arch('fountain-arch', [182, 194, 94, 104], 1, violet, 'n');
   room('avenue', AVENUE, 1, pink, { height: 9 });
-  arch('avenue-arch', [280, 290, 119, 127], 1, cyan, 'w');
+  arch('avenue-arch', [280, 290, 119, 127], 1, pink, 'w');
   room('stage', STAGE, 2.5, stageBoards, { edges: STAGE.map((_, i) => (i === 4 ? W_ : R_)) });   // out over the sea wall, open to the water
 
   // ---- The ways between: the float ramp, the Lantern Steps, the stage steps ----
@@ -81,10 +90,21 @@ const CONFETTIKEY = (() => {
   ramp('stage-steps', [244, 256, 100, 108], 'z', 2.5, 1, stageBoards, { stairs: true });   // down from the avenue onto his stage
   flat('stage-foot', [244, 256, 108, 112], 1, pink, 'z');
 
+  // ---- What stands in the squares: the carnival's stalls and its gilt fountain, off every procession's route ----
+  const props = [
+    { kind: 'crates', x: -18, z: -6, yaw: 0.3 }, { kind: 'barrels', x: 14, z: -8, yaw: 0.8 }, { kind: 'nets', x: -12, z: 10, yaw: 1.2 },   // the quay
+    { kind: 'awningStall', x: 0, z: 74, yaw: 0.4, color: 0 }, { kind: 'awningStall', x: 22, z: 104, yaw: Math.PI - 0.2, color: 2 },   // the Mask Market
+    { kind: 'awningStall', x: -8, z: 96, yaw: 2.4, color: 1 }, { kind: 'barrels', x: 28, z: 80, yaw: 0.5 },
+    { kind: 'cart', x: 62, z: 127, yaw: 1.4 }, { kind: 'barrels', x: 28, z: 128, yaw: 0.2 },   // Lantern Row
+    { kind: 'crates', x: 124, z: 138, yaw: 0.6 }, { kind: 'heap', x: 82, z: 142, yaw: 0.9 },   // the Giant's Square
+    { kind: 'gildedFountain', x: 193, z: 124 },   // the Fountain Plaza
+    { kind: 'awningStall', x: 226, z: 116, yaw: 0, color: 3 }, { kind: 'awningStall', x: 268, z: 116, yaw: 0, color: 0 },   // the avenue
+  ];
+
   // ---- The land under the floors ----
   land.push({ outline: grow(QUAY, 1), top: 0.9, kind: 'wall' });
   land.push({ outline: [[24, -5], [36, -5], [36, 7], [24, 7]], top: 0.9, kind: 'wall' });   // the quay arch
-  land.push({ outline: [[-24, 24], [24, 24], [46, 70], [70, 96], [136, 94], [136, 150], [118, 166], [56, 148], [16, 136], [-18, 112], [-24, 70]], top: 2.4, kind: 'wall' });   // the upper town
+  land.push({ outline: [[-24, 26.5], [24, 26.5], [46, 70], [70, 96], [136, 94], [136, 150], [118, 166], [56, 148], [16, 136], [-18, 112], [-24, 70]], top: 2.4, kind: 'wall' });   // the upper town, from under the floats' ramp head (its top over the ramp's boards)
   land.push({ outline: [[142, 88], [220, 86], [290, 104], [290, 140], [214, 150], [144, 146]], top: 0.9, kind: 'wall' });   // the lower town
   land.push({ outline: grow(STAGE, 1.5), top: 2.4, kind: 'wall' });   // the sea wall under the stage
   land.push({ outline: [[242, 96], [258, 96], [258, 116], [242, 116]], top: 0.9, kind: 'wall' });   // under the stage steps
@@ -101,7 +121,7 @@ const CONFETTIKEY = (() => {
     { id: 'giant', at: [100, 126], y: 2.5, r: 18, from: [76, 118], trigger: GIANT, path: [[78, 110], [100, 126], [108, 160]], way: { x: 130, z: 126, along: 'z', width: 10 },
       lantern: { x: 126, z: 126, yaw: r3(PI / 2) } },
     { id: 'steps', at: [161, 124], y: 1, r: 10, from: [150, 126], trigger: LANDING, path: [[162, 140], [162, 122], [163, 102]], way: { x: 172, z: 123, along: 'z', width: 12 } },
-    { id: 'fountain', at: [184, 134], y: 1, r: 16, from: [174, 124], trigger: FOUNTAIN, path: [[176, 140], [196, 145], [210, 128], [202, 112], [188, 96]],
+    { id: 'fountain', at: [184, 134], y: 1, r: 16, from: [174, 124], trigger: FOUNTAIN, path: [[176, 140], [196, 145], [210, 128], [202, 112], [189, 108], [188, 96]],
       way: { x: 216, z: 128, along: 'z', width: 12 } },
     { id: 'avenue', at: [246, 126], y: 1, r: 12, from: [218, 130], trigger: AVENUE, path: [[220, 132], [250, 128], [288, 123]], way: { x: 250, z: 112, along: 'x', width: 12 },
       lantern: { x: 250, z: 115, yaw: r3(PI) } },
@@ -129,13 +149,16 @@ const CONFETTIKEY = (() => {
       why: (F.why || `a stand-in at the ${S.id}`).slice(0, 90), enemies };
   };
   // The stage: Oswin at its heart, his band's places round the back of it (filled by whoever got through, js/parade.js).
+  // The band plays more than it fights: each passer stands lighter than on the street, so letting them through costs the
+  // fight, never closes it (Call, pass 440: story-curve BAND=n).
+  const BAND_MIGHT = { damage: 0.5, health: 0.4 };
   const OSWIN = [252, 2.5, 74], BAND = [[236, 66], [244, 62], [260, 62], [268, 66], [232, 78], [272, 78], [240, 88], [264, 88]];
   // His ground: the stage and its steps, so his band is on the stage as his entrance plays (Game.spawnBand on entering).
   const STAGE_GROUND = [[226, 58], [276, 56], [286, 78], [274, 98], [256, 98], [256, 108], [244, 108], [244, 98], [232, 98], [220, 78]];
   const oswinZone = { id: 'ck-oswin', might: { damage: 0.95, health: 1.45 }, view: { distance: 1.3 }, trigger: STAGE_GROUND, floor: 2.5,
     way: { x: 252, z: 59, along: 'x', width: 6 }, why: 'Oswin on his parade stage, his band round him: every parader who got through',
     enemies: [{ enemy: 'oswin', spawn: { x: OSWIN[0], y: OSWIN[1], z: OSWIN[2], yaw: r3(face(OSWIN[0], OSWIN[2], [250, 98])) } },
-      ...BAND.map(([x, z]) => ({ enemy: 'ckReveller', band: true, spawn: { x, z, y: 2.5, yaw: r3(face(x, z, [250, 98])) } }))] };
+      ...BAND.map(([x, z]) => ({ enemy: 'ckReveller', band: true, might: BAND_MIGHT, spawn: { x, z, y: 2.5, yaw: r3(face(x, z, [250, 98])) } }))] };
 
   // A carnival dusk: the sun down behind the sea in the west, the sky magenta to violet, the lanterns warm.
   const atmosphere = { background: 0x7a4a6a, fog: 0x9a6a7a, fogDensity: 0.0034,
@@ -158,7 +181,7 @@ const CONFETTIKEY = (() => {
     description: 'The carnival town where the parade never ends. Stop its paraders before they reach the king\'s stage.',
     help: 'Checkpoints: the lanterns past the Giant\'s Square and at the stage steps.',
     wallHeight: 8, gateHeight: 3.2, gateThickness: 0.5,
-    atmosphere, rooms, ramps, blocks, houses: [], props: [],
+    atmosphere, rooms, ramps, blocks, houses: [], props,
     // The way across, as a player walks it (tools/level-way.cjs): up the float ramp, along the streets and squares, down
     // the Lantern Steps, round the fountain, along the avenue and down the stage steps.
     walk: [[-2, -8, 1], [2, 2, 1], [0, 13, 1], [0, 22, 1.75], [0, 30, 2.5], [3, 48, 2.5], [3, 68, 2.5], [10, 90, 2.5], [25, 109, 2.5], [44, 121, 2.5],
@@ -193,7 +216,8 @@ const CONFETTIKEY = (() => {
           { time: 2.4, from: [-5, 4.5, -12], to: [-4, 6, -10], look: [40, 8, 80], lookTo: [120, 10, 120] },
         ] },
         // His entrance: down the stage steps, him at its heart and his band round him.
-        { id: 'ck-oswin', trigger: [244, 256, 96, 108], then: { goal: [OSWIN[0], 6, OSWIN[2]] }, shots: [
+        { id: 'ck-oswin', trigger: [244, 256, 96, 103],   // half way up his steps: his band (Game.spawnBand, on the steps' foot) already on the stage as he shows
+          then: { goal: [OSWIN[0], 6, OSWIN[2]] }, shots: [
           { time: 2.6, from: [250, 8, 100], to: [251, 8.5, 97], look: [OSWIN[0], 5, OSWIN[2]], lookTo: [OSWIN[0], 6, OSWIN[2]], line: 'Long live the king!' },
         ] },
         // His fall: round the fallen king, then on to the way out over the sea wall.
