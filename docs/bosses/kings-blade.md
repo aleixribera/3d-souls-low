@@ -1,5 +1,28 @@
 # The King's Blade, the navy's finest (Frostgate)
 
+**Pass 434 (S4b, Frostgate):** rebuilt for the island and the freeflow fight. The figure (`tools/blender/kings_blade.py`):
+broader and taller (scale 1.2, shoulders 0.39), a winter greatcoat to the ankle in navy, a shaggy grey fur mantle round
+his shoulders and back, a long torn red cape with folds, a gunmetal duelling mask with black sockets round bigger lit
+ice-blue slits (the pass 291 judges: the pale mask read as a blank and the figure as small and slim), a gunmetal cuirass
+and pauldron so the blade stays the brightest thing on him; the rime is lit ice, not a glow (it whitened him), and his
+gather wind-ups carry a third of their light. The moves:
+- **Running the Ice** (new, both phases, red): sunk low on his back leg like a skater, the sword trailed low behind,
+  point back; he kicks off and skims the frozen parade ground, the blade low across your shins. Jump it or dodge it; if
+  you dodge behind him, About Turn. The fight's only red blow before Hard Frost: freeflow wants both colours.
+- **The Salute** (Hard Frost's opener) and **Frostgate Holds**: the navy's sword salute (the hilt at his chin, the blade
+  straight up before his mask), then driven point-down into the ice; it was the champion's raised torch.
+- The blade's pitches lifted where the bigger body drove the sword into the floor (`tools/weapon-probe.cjs`); the Salute's
+  plant keeps about a third of the blade in the ice, by design.
+- Phase one: On Guard, The Riposte, Parade Drill, The Long Lunge, Boarding Rush, Icebreaker, Give Ground, About Turn,
+  Rim Strike, Running the Ice. Hard Frost: The Salute, Frostgate Holds, Count of Three, Ice Leap, Rime Shield, Running
+  the Ice, and four from the first phase. The guard holds against freeflow: a counter (L) turns his blue blows, a stun
+  (E, a heavy blow on a boss) breaks his stance.
+- Checks (`docs/bosses/kings-blade-434/`): 13,860 triangles; weapon probe floor within 0.11 m on every blow but the
+  Salute's plant and the Ice Leap's landing; body check 25 hits, 0 flagged; Rush alone (`rush-curve bosses 24`) 22/24,
+  68 s a win (before 24/24, 71 s); in-page `model|Blade|fair` 7/7. Judges: bars 1 round (wind-ups apart past their first
+  frame, the Long Lunge's bloom open); the figure's blind judge against a Guilty Gear Strive figure failed 3/3 and the
+  re-check 1/1 (boxy chest, column limbs, stump feet, a disc shield): BACKLOG.
+
 **Pass 291 (the boss rework, Aleix 2026-12-04: "make them scary like the old elden ring bosses"):** the navy ace kept,
 drawn as a duellist you fear. A pale steel duelling mask is his face: a long calm face with a cut across it, deep
 sockets and ice-blue light in the slits. A tall bicorne with a white plume, a steel cuirass over the royal-blue coat, a
@@ -36,8 +59,8 @@ history below:
 | The Hunger's Cuts / The Ember Leaps / The Shield Burns | Count of Three / Ice Leap / Rime Shield |
 
 The thirteenth boss through the system (`system.md`; PLAN item 6, the roster in the order players meet them). Data:
-`js/data/bosses/kings-blade.js` (boss id `kingsBlade`, model `kingsBlade`); model: `tools/blender/kings_blade.py`; level:
-`js/levels/still-mere.js` (Level 14). Status: pass 152, the audit and the restyle (below); pass 153, its `bars-1` round (below); awaiting Aleix's fight.
+`js/data/bosses/kings-blade.js` (boss id `kingsBlade`, model `kingsBlade`); model: `tools/blender/kings_blade.py`; island:
+Frostgate (STORY.md 5). Status: pass 152, the audit and the restyle (below); pass 153, its `bars-1` round (below); awaiting Aleix's fight.
 
 ## Moveset audit (pass 152): restyle, with three moves made fair
 

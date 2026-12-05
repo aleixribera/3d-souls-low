@@ -1,0 +1,7 @@
+# ONLY=kingsBlade rush-curve bosses 24 (laptop)
+before (main):
+kingsBlade     wins 24/24  falls 0.00  time 71s  win time 71s  taken 64  swift 0  s/break -
+TOTAL          wins 24/24  falls 0.00  win time 71s  damage: plain 92% counter 8% finisher 0% power 0% other 0%  deflects 0.2 opens 1.6 counters 1.0 hits 16.4 dodges 1.2 dashes 8.5 a minute
+after (pass 434):
+kingsBlade     wins 22/24  falls 0.08  time 66s  win time 68s  taken 68  swift 0  s/break -
+TOTAL          wins 22/24  falls 0.08  win time 68s  damage: plain 92% counter 8% finisher 0% power 0% other 0%  deflects 0.2 opens 1.8 counters 1.1 hits 16.5 dodges 1.4 dashes 8.6 a minute

@@ -17,24 +17,24 @@ import bpy
 import numpy as np
 import toon, toon_rig, toon_props, sdf_blender
 for m in (sdf_blender, toon_props, toon, toon_rig): importlib.reload(m)
-from sdf_sculpt import Grid, Field, v3, nrm, sphere, ellipsoid, cone, chain, rbox, ellipse_loft, Prim, frame
+from sdf_sculpt import Grid, Field, v3, nrm, sphere, ellipsoid, cone, chain, rbox, ellipse_loft, Prim, frame, noise
 from toon import Body, lerp, smooth_rows
 from toon_rig import P, Rig, surface, cut, band, decimate
 import toon_props as TP
 import sdf_blender as SB
 
 SB.OPEN[0] = 0
-COL = {'mask': (0.78, 0.8, 0.84), 'eye': (0.6, 0.9, 1.0), 'dark': (0.02, 0.02, 0.03), 'hair': (0.03, 0.025, 0.03), 'hat': (0.02, 0.02, 0.025),
-       'coat': (0.08, 0.16, 0.6), 'trim': (0.62, 0.06, 0.05), 'gold': (1.0, 0.72, 0.12), 'trousers': (0.04, 0.05, 0.16),
-       'boots': (0.015, 0.012, 0.012), 'steel': (0.5, 0.55, 0.62), 'plume': (0.9, 0.94, 1.0), 'shield': (0.12, 0.3, 0.85),
-       'back': (0.08, 0.06, 0.05), 'blade': (0.9, 0.92, 0.95), 'grip': (0.1, 0.05, 0.03), 'frost': (0.75, 0.92, 1.0)}
+COL = {'mask': (0.36, 0.4, 0.47), 'eye': (0.6, 0.95, 1.0), 'dark': (0.01, 0.012, 0.02), 'hair': (0.03, 0.025, 0.03), 'hat': (0.02, 0.02, 0.025),
+       'coat': (0.04, 0.07, 0.26), 'trim': (0.55, 0.05, 0.05), 'gold': (1.0, 0.72, 0.12), 'trousers': (0.03, 0.035, 0.1),
+       'boots': (0.015, 0.012, 0.012), 'steel': (0.32, 0.36, 0.43), 'plume': (0.9, 0.94, 1.0), 'shield': (0.06, 0.12, 0.42),
+       'back': (0.08, 0.06, 0.05), 'blade': (0.9, 0.95, 1.0), 'grip': (0.1, 0.05, 0.03), 'frost': (0.5, 0.78, 0.98), 'fur': (0.16, 0.14, 0.13)}
 R = Rig('kingsBlade:', COL)
-SX, EL, WR, FY = 0.34, 1.25, 0.95, 0.93
+SX, EL, WR, FY = 0.39, 1.25, 0.95, 0.93
 h = 2.0
-B = Body(dict(h=h, head=0.07, neck=0.026, hy=0.0, legs=0.46, shz=0.795, sw=0.16, chest=0.135, waist=0.09, hips=0.095, depth=0.72,
-              hand=1.2, limb=0.7, fore=0.82, leg_r=0.62,
+B = Body(dict(h=h, head=0.07, neck=0.026, hy=0.0, legs=0.46, shz=0.795, sw=0.185, chest=0.16, waist=0.085, hips=0.095, depth=0.74,
+              hand=1.4, limb=0.92, fore=1.0, leg_r=0.74, belly=0.0,
               arms={'r': dict(el=P(-SX, EL, 0.0), fist=P(-SX, FY, 0.0), a=(0, -1, 0)), 'l': dict(el=P(SX, EL, 0.0), fist=P(SX, FY, 0.0), a=(0, -1, 0))},
-              stance=0.075, feet={'r': P(-0.15, 0.06, 0.0), 'l': P(0.15, 0.06, 0.0)}), roles=('mask', 'eye', 'dark'), extra=(0.14, 0.14, 0, 0.14, 0.14, 0.2))
+              stance=0.08, feet={'r': P(-0.16, 0.06, 0.0), 'l': P(0.16, 0.06, 0.0)}), roles=('mask', 'eye', 'dark'), extra=(0.24, 0.2, 0, 0.24, 0.2, 0.2))
 def F(name): return B.field(name)
 from mathutils import Vector
 def hit(obs, origin, direction):
@@ -61,7 +61,7 @@ def torn(n, depth, seed=0.0):
 # ---- the head: a pale steel duelling mask, a calm fixed face with deep sockets and ice-blue slits; black hair in a queue
 u = B.rh; hz = B.hz; hy = B.hy
 def H(x, y, z): return v3((x * u, y * u + hy, hz + z * u))
-mk = B.F['mask']; ey = B.F['eye']
+mk = B.F['mask']; ey = B.F['eye']; so = F('sockets')
 mk.add(ellipsoid(H(0, -0.05, 0.12), (0.84 * u, 0.88 * u, 1.0 * u)), 0.0)            # the skull under the mask
 mk.add(ellipsoid(H(0, -0.3, -0.45), (0.66 * u, 0.66 * u, 0.78 * u)), 0.3 * u)        # a long face, one mass
 mk.add(ellipsoid(H(0, -0.55, -1.02), (0.3 * u, 0.3 * u, 0.26 * u)), 0.22 * u)        # a narrow pointed chin
@@ -72,11 +72,13 @@ for sx in (-1, 1):
     mk.sub(ellipsoid(H(sx * 0.5, -0.72, -0.48), (0.18 * u, 0.16 * u, 0.2 * u)), 0.12 * u)    # hollow cheeks under them
     c = H(sx * 0.33, -0.86, 0.14)
     mk.sub(ellipsoid(c, (0.22 * u, 0.2 * u, 0.15 * u), frame((0, -1, 0), (math.cos(0.3 * sx), 0, -math.sin(0.3 * sx)))), 0.04 * u)   # deep sockets, slanted down to the nose
-    ey.add(ellipsoid(c + v3((0, 0.02 * u, 0.01 * u)), (0.15 * u, 0.06 * u, 0.035 * u), frame((0, -1, 0), (math.cos(0.32 * sx), 0, -math.sin(0.32 * sx)))), 0.0)   # the slit, cold light
+    ey.add(ellipsoid(c + v3((0, -0.05 * u, 0.0)), (0.2 * u, 0.08 * u, 0.065 * u), frame((0, -1, 0), (math.cos(0.32 * sx), 0, -math.sin(0.32 * sx)))), 0.0)   # the slit, cold light
+    so.add(ellipsoid(c + v3((0, 0.05 * u, 0.0)), (0.24 * u, 0.12 * u, 0.17 * u), frame((0, -1, 0), (math.cos(0.3 * sx), 0, -math.sin(0.3 * sx)))), 0.03 * u)   # (pass 434) the socket black round it, so the eye reads at the game camera
 mk.sub(rbox(H(0, -0.9, -0.62), (0.24 * u, 0.12 * u, 0.012 * u), frame((0, -1, 0)), rad=0.01 * u), 0.01 * u)   # a thin closed mouth
 mk.sub(chain([H(0.12, -0.84, -0.95), H(0.2, -0.9, -0.3), H(0.36, -0.86, 0.25)], [0.018 * u] * 3), 0.01 * u)   # an old cut across the mask, his left cheek
 R.put('head', 'mask', surface(mk, 760, 10, 6))
 R.put('head', 'eye', surface(ey, 120, 2, 1))
+R.put('head', 'dark', surface(so, 160, 2, 1))
 hair = F('hair')
 hair.add(ellipsoid(H(0, 0.28, 0.25), (0.92 * u, 0.82 * u, 0.9 * u)), 0.1 * u)        # black hair close behind the mask
 hair.add(chain([H(0, 0.75, -0.2), H(0, 0.95, -0.8), H(0, 0.98, -1.5)], [0.22 * u, 0.18 * u, 0.12 * u]), 0.12 * u)   # the queue, tied
@@ -110,8 +112,8 @@ R.put('neck', 'dark', surface(neck, 100))
 
 # ---- the coat: royal blue, close over the chest, its skirts to the shin and torn at the hem, open in front --------------
 coat = F('coat'); tr = B.torso_rows(0.016 * h); r0 = tr[1]
-HEM, BELT = 0.34, 1.0
-rows = [(HEM - 0.06, r0[1] * 1.62, r0[2] * 1.5, -0.006), (0.6, r0[1] * 1.35, r0[2] * 1.28, -0.006), (0.92, r0[1] * 1.04, r0[2] * 1.04, 0.0)] + [r for r in tr if r[0] > 1.0]
+HEM, BELT = 0.15, 1.0   # (pass 434) a winter greatcoat to the ankle (was 0.34, to the shin)
+rows = [(HEM - 0.06, r0[1] * 1.95, r0[2] * 1.75, -0.006), (0.4, r0[1] * 1.6, r0[2] * 1.45, -0.006), (0.66, r0[1] * 1.32, r0[2] * 1.25, -0.006), (0.92, r0[1] * 1.04, r0[2] * 1.04, 0.0)] + [r for r in tr if r[0] > 1.0]
 coat.add(ellipse_loft(smooth_rows(rows), (P(-1.3, HEM - 0.08, 1.3), P(1.3, 2.0, -1.3))))
 coat.add(ellipsoid((0, 0.004 * h, tr[-1][0] - 0.025 * h), (tr[-2][1] * 0.98, tr[-2][2] * 0.9, 0.05 * h)), 0.05 * h)
 for s in (-1, 1): coat.add(sphere(P(s * SX * 0.95, 1.5, 0.0), 0.11), 0.08)
@@ -129,10 +131,23 @@ R.put('chest', 'coat', up); R.put('spin', 'coat', down)
 col = F('collar'); col.add(cone(P(0, 1.53, -0.015), P(0, 1.7, -0.02), 0.11, 0.095), 0.0); col.sub(cone(P(0, 1.48, -0.015), P(0, 1.74, -0.02), 0.064, 0.064), 0.0)
 col.sub(Prim(lambda x, y, z: np.maximum(np.abs(x) - 0.03, y + 0.05), P(-0.2, 1.4, 0.4), P(0.2, 1.8, 0.0)), 0.006)
 R.put('chest', 'trim', surface(col, 200))
+# (pass 434) a heavy fur mantle round his shoulders and back, open over the cuirass: the winter fortress, and a broad
+# shape against the ice (the pass 291 judges: small and slim at the game camera)
+fu = small('fur', (-SX - 0.3, 1.25, -0.5), (SX + 0.3, 1.95, 0.4), 0.006)
+for k in range(26):
+    a_ = math.tau * k / 26; sa, ca_ = math.sin(a_), math.cos(a_)
+    if sa > 0.45: continue   # open in front, over the breastplate
+    rr = 0.13 + 0.025 * math.sin(k * 2.7) + 0.03 * max(0.0, -sa)
+    fu.add(sphere(P(ca_ * SX * 0.92, 1.58 + 0.02 * math.cos(k * 1.9) - 0.04 * abs(ca_), sa * 0.27 - 0.02), rr), 0.06)
+fu.sub(cone(P(0, 1.4, -0.015), P(0, 1.9, -0.02), 0.1, 0.12), 0.02)   # the neck through it
+fu.disp(lambda x, y, z: 0.022 * noise(x, y, z, 18.0, 5) + 0.01 * noise(x, y, z, 40.0, 9), (P(-1, 1.2, 0.5), P(1, 1.9, -0.5)))
+R.put('chest', 'fur', surface(fu, 900, 6, 3))
 # the steel cuirass over the coat's chest: a breastplate with a keel down its middle, gold-edged, belted at the waist
 cu = F('cuirass'); cr = [(z, rx, ry, cy) for z, rx, ry, cy in B.torso_rows(0.03 * h) if z > 0.9]
 cu.add(ellipse_loft(smooth_rows(cr), (P(-1, 0.98, 1), P(1, 1.62, -1))))
 cu.add(ellipsoid(P(0, 1.3, 0.045), (0.21, 0.2, 0.16)), 0.06)   # the plate's swell over the deep chest
+for sx_ in (-1, 1): cu.add(ellipsoid(P(sx_ * 0.1, 1.36, 0.1), (0.13, 0.1, 0.1)), 0.04)   # (pass 434) two pectoral swells, the plate sculpted like a chest
+cu.add(ellipsoid(P(0, 1.08, 0.07), (0.15, 0.09, 0.1)), 0.05)   # a narrower belly plate under them: a V, not a box
 cu.add(chain([P(0, 1.42, 0.17), P(0, 1.28, 0.2), P(0, 1.08, 0.17)], [0.025, 0.03, 0.022]), 0.05)   # the keel down its middle
 cu.clip(Prim(lambda x, y, z: np.maximum(y + 0.0, np.maximum(1.0 - z, z - (1.47 - 0.25 * np.abs(x)))), v3((-9, -9, -9)), v3((9, 9, 9))), 0.01)   # front half, a V at the neck
 R.put('chest', 'steel', surface(cu, 520, 8, 4))
@@ -154,12 +169,13 @@ R.put('spin', 'trousers', surface(pan, 200))
 
 # ---- the cape: torn red cloth from the shield shoulder across his back, longest on that side ---------------------------
 ca = F('cape'); crow = [(z, rx * 1.28 + 0.05, ry * 1.4 + 0.06, cy + 0.01) for z, rx, ry, cy in B.torso_rows(0.03 * h)]
-ca.add(ellipse_loft(smooth_rows([(0.42, crow[0][1] * 1.25, crow[0][2] * 1.3, 0.02)] + crow), (P(-1, 0.4, 1), P(1, 1.75, -1))))
+ca.add(ellipse_loft(smooth_rows([(0.08, crow[0][1] * 1.7, crow[0][2] * 1.6, 0.03), (0.42, crow[0][1] * 1.3, crow[0][2] * 1.35, 0.02)] + crow), (P(-1, 0.05, 1), P(1, 1.75, -1))))
 ca.add(sphere(P(SX * 0.95, 1.52, 0.0), 0.15), 0.08)
+ca.disp(lambda x, y, z: 0.018 * np.sin(np.arctan2(x, y) * 11.0) * np.clip((1.5 - z) / 1.0, 0, 1), (P(-1, 0.0, 1), P(1, 1.8, -1)))   # (pass 434) folds down the cape, deeper to the hem
 toon.shell(ca, 0.012)
 tc = torn(9, 0.12, 2.1)
 ca.clip(Prim(lambda x, y, z: np.maximum(-y + 0.03 - 0.25 * np.clip(x, 0, 1),                     # the back, and round his left shoulder
-                                         np.maximum((0.48 + 0.55 * np.clip(-x / 0.3, 0, 1) + tc(x, y)) - z, z - (1.62 - 0.3 * np.clip(-x / 0.3, 0, 1)))),
+                                         np.maximum((0.14 + 0.45 * np.clip(-x / 0.3, 0, 1) + tc(x, y)) - z, z - (1.62 - 0.3 * np.clip(-x / 0.3, 0, 1)))),
              v3((-9, -9, -9)), v3((9, 9, 9))), 0.01)
 cape = surface(ca, 900, 10, 6)
 cu_, cd_ = cut(cape, P(0, BELT, 0), (0, 0, 1))
@@ -226,7 +242,7 @@ R.put('chest', 'gold', TP.tube('gold', [Wv(p) for p in fr], [0.014] * len(fr), s
 for k, side, bone in (('r', -1, 'R'), ('l', 1, 'L')):
     th = F('thigh' + k); B.leg(th, k, 0.006 * h, to=0.55)
     R.put('leg' + bone, 'trousers', surface(th, 200))
-    bo = F('boot' + k); B.boot(bo, k, top=1.0, size=1.18, cuff=0.016 * h)
+    bo = F('boot' + k); B.boot(bo, k, top=1.0, size=1.32, cuff=0.03 * h)   # (pass 434) bigger, a folded cuff: the judges read stumps
     bo.clip(Prim(lambda x, y, z: z - 0.5, P(-1, 0, 1), P(1, 3, -1)))
     R.put('knee' + bone, 'boots', surface(bo, 360))
     kc = F('cop' + k); kp = B.knee[k] + v3((0, -0.055, 0.01))
@@ -264,22 +280,25 @@ R.put('weapon', 'blade', dblade(pts, wid, Wv(fd), 0.009))
 # ---- the shield (elbowL): big, round, gold-rimmed, a gold seven-pointed star round a spiked boss ----------------------
 c, a, fd, palm = B.grip['l']; s = B.hs['l']
 n = fd; RS = 0.37; disc = c + n * 0.07
-R.put('elbowL', 'shield', TP.revolve('shield', [(0, 0.05), (RS * 0.45, 0.042), (RS * 0.78, 0.024), (RS * 0.86, 0.014), (RS * 0.86, 0.0), (0, 0.0)], c=Wv(disc), axis=Wv(n), seg=36, subd=1))
+DOME = [(0, 0.115), (RS * 0.25, 0.104), (RS * 0.45, 0.084), (RS * 0.62, 0.06), (RS * 0.78, 0.034), (RS * 0.86, 0.018)]   # (pass 434) a deep dome, not a flat disc (the figure judges)
+def dome(r): return float(np.interp(r, [q[0] for q in DOME], [q[1] for q in DOME]))
+R.put('elbowL', 'shield', TP.revolve('shield', DOME + [(RS * 0.86, 0.0), (0, 0.0)], c=Wv(disc), axis=Wv(n), seg=36, subd=1))
 R.put('elbowL', 'gold', TP.revolve('gold', [(RS * 0.8, 0.026), (RS * 0.9, 0.042), (RS * 1.02, 0.03), (RS * 1.07, 0.004), (RS * 1.03, -0.018), (RS * 0.84, -0.014), (RS * 0.8, 0.026)], c=Wv(disc), axis=Wv(n), seg=36, subd=1))   # the broad gold rim
-R.put('elbowL', 'steel', TP.revolve('steel', [(0, 0.16), (0.012, 0.15), (0.03, 0.11), (0.06, 0.08), (0.085, 0.06), (0.09, 0.045), (0, 0.045)], c=Wv(disc), axis=Wv(n), seg=20, subd=1))   # the spiked boss
+R.put('elbowL', 'steel', TP.revolve('steel', [(0, 0.23), (0.012, 0.22), (0.03, 0.18), (0.06, 0.15), (0.085, 0.13), (0.09, 0.1), (0, 0.1)], c=Wv(disc), axis=Wv(n), seg=20, subd=1))   # the spiked boss
 oth = nrm(np.cross(n, a))
 for k in range(7):   # the seven-pointed star, gold, out from the boss
     ang = math.tau * k / 7 + 0.1; d = a * math.cos(ang) + oth * math.sin(ang); dn = a * math.cos(ang + math.pi / 7) + oth * math.sin(ang + math.pi / 7)
-    p0 = disc + n * 0.05 + d * 0.09; p1 = disc + n * 0.035 + d * (RS * 0.74)
-    R.put('elbowL', 'gold', TP.tube('gold', [Wv(p0), Wv(lerp(p0, p1, 0.5) + n * 0.006), Wv(p1)], [0.026, 0.017, 0.004], seg=6, subd=0))
-    q0 = disc + n * 0.05 + dn * 0.12
-    R.put('elbowL', 'gold', TP.tube('gold', [Wv(q0), Wv(disc + n * 0.045 + dn * 0.16)], [0.012, 0.003], seg=5, subd=0))
+    p0 = disc + n * (dome(0.09) + 0.004) + d * 0.09; p1 = disc + n * (dome(RS * 0.74) + 0.004) + d * (RS * 0.74)
+    rm_ = 0.5 * (0.09 + RS * 0.74); pm = disc + n * (dome(rm_) + 0.006) + d * rm_
+    R.put('elbowL', 'gold', TP.tube('gold', [Wv(p0), Wv(pm), Wv(p1)], [0.026, 0.017, 0.004], seg=6, subd=0))
+    q0 = disc + n * (dome(0.12) + 0.004) + dn * 0.12
+    R.put('elbowL', 'gold', TP.tube('gold', [Wv(q0), Wv(disc + n * (dome(0.16) + 0.004) + dn * 0.16)], [0.012, 0.003], seg=5, subd=0))
 R.put('elbowL', 'back', TP.revolve('back', [(0, 0.0), (RS * 0.9, 0.0), (RS * 0.88, -0.012), (0, -0.012)], c=Wv(disc), axis=Wv(n), seg=28, subd=1))
 e = 0.07 * s; back = disc - n * 0.012
 R.put('elbowL', 'back', TP.tube('back', [Wv(back - a * e), Wv(c - a * e * 0.9), Wv(c), Wv(c + a * e * 0.9), Wv(back + a * e)], [0.015] * 5, seg=8, subd=1))
 for k in range(8):   # rime on the shield's face (his second phase)
     ang = math.tau * k / 8 + 0.3; d = a * math.cos(ang) + oth * math.sin(ang)
-    p0 = disc + n * 0.045 + d * 0.11; p1 = disc + n * 0.03 + d * (RS * 0.84)
+    p0 = disc + n * (dome(0.11) + 0.002) + d * 0.11; p1 = disc + n * (dome(RS * 0.84) + 0.002) + d * (RS * 0.84)
     R.put('elbowL', 'frost', TP.tube('frost', [Wv(p0), Wv(lerp(p0, p1, 0.5) + n * 0.014), Wv(p1)], [0.024, 0.017, 0.004], seg=6, subd=0))
     q = lerp(p0, p1, 0.55); side = nrm(np.cross(n, d))
     for sd in (-1, 1): R.put('elbowL', 'frost', TP.tube('frost', [Wv(q + n * 0.012), Wv(q + n * 0.014 + side * sd * 0.05 + d * 0.03)], [0.01, 0.002], seg=5, subd=0))
@@ -294,8 +313,8 @@ for (bone, slot), obs in R.parts.items():
         if tot > cap:
             for o in obs: decimate(o, max(16, int(cap * toon_rig.tris(o) / tot)))
 total = sum(toon_rig.tris(o) for obs in R.parts.values() for o in obs)
-if total > 13500:
-    k = 13500 / total
+if total > 12900:
+    k = 12900 / total
     for obs in R.parts.values():
         for o in obs:
             t = toon_rig.tris(o)

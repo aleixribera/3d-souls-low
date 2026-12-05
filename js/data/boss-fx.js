@@ -149,8 +149,10 @@ const BOSS_FX = {
   // cuts kick snow off it; past half, the frost that grows over his shield.
   kingsBlade: { element: 'parade', aura: 0xd8ecff, trail: { edge: 0.25, life: 0.16, smear: 0.2 }, phases: { emberWorn: 'frost' }, attacks: {
     keepingRiver: { burst: 0.6 }, shieldWall: { burst: 0.8 }, hungerCuts: { burst: 0.7 },
-    crownsWeight: { impact: 'rime', windup: 'gather' }, torchTaken: { impact: 'rime', windup: 'gather' },
-    corvel: { impact: 'rime', windup: 'gather' }, emberLeap: { impact: 'rime', windup: 'gather' }, shieldBurns: { impact: 'rime' } } },
+    // (pass 434) a third of the gather's light: the full light washed him white on the pale ice (the rime backlog)
+    crownsWeight: { impact: 'rime', windup: 'gather', light: 0.35 }, torchTaken: { impact: 'rime', windup: 'gather', light: 0.35 },
+    corvel: { impact: 'rime', windup: 'gather', light: 0.35 }, emberLeap: { impact: 'rime', windup: 'gather', light: 0.35 }, shieldBurns: { impact: 'rime' },
+    skateCut: { burst: 0.5 } } },
   // Vesper, the Pale Meridian (Boss Rush / Practice): cold moonlight silver & ice-cyan glass prisms; past half her
   // strength the eclipse opens, her rings flare violet-silver and her blade trails dark astral mist. (pass 153) Her parried
   // heavies gather nothing: a cyan or violet glow over the crescent read as a roll against its red edge tell (bars-1).

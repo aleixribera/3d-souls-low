@@ -1,42 +1,42 @@
 'use strict';
 // ============================================================================
-// The King's Blade (v7.51.0; its own since pass 55), the boss of Level 14, js/levels/still-mere.js (STORY.md 10j)
+// The King's Blade, the navy's finest swordsman, the boss of Frostgate (STORY.md 5; docs/bosses/kings-blade.md)
 // ============================================================================
-// The hunger, beaten in every body it wore, in the last one it kept: the champion's burned-out memory. Before he was the
-// king's sword he was the king's shield, and it is the shield the memory kept. It is the only enemy that fights the way
-// the player does: it waits behind the round shield and answers. Its patience is the Oath Guard: the shield high, the
-// sword laid level over its rim. A blow into its front is turned and answered at once (a hit's `counter`, js/enemy.js
-// takeHit); a heavy blow breaks the stance and it is open; wait it out and the sword comes over the rim. Every Finishing
-// Blow that leaves it standing, it does what the champion did at Corvel: it kneels, the sword planted point-down in the
-// ice, its head bowed (`brokenPose`), the image the story ends on.
-// Past half (`emberWorn`) the hunger takes the memory and does what the champion refused: the sword becomes the torch,
-// the shield burns and the guard is gone. Corvel Burns is the long raising of the torch; three blows landed through it
-// and the memory refuses again (a hit's `falter`): it kneels, open. Let it finish and the fire runs out across the ice.
+// The rival: sword and round shield, and he fights as the player once did. He waits behind the shield and answers. His
+// patience is On Guard: the shield high, the sword laid level over its rim. A blow into its front is turned and answered at
+// once (a hit's `counter`, js/enemy.js takeHit); a stun (E, a heavy blow on a boss) breaks the stance and he is open; wait it
+// out and the sword comes over the rim. Every Finishing Blow that leaves him standing, he kneels, the sword planted
+// point-down in the ice, his head bowed (`brokenPose`): not yet beaten, but he has seen you.
+// Past half (`emberWorn`, Hard Frost) the rime takes his shield, the guard is gone and he comes at you: the Salute (the
+// navy's sword salute, then the blade driven into the ice and the frost running out), Frostgate Holds (the salute held:
+// three blows landed through it and he kneels, open), Count of Three, the Ice Leap and the Rime Shield. Running the Ice
+// (pass 434) is the island's own in both phases: he skims the frozen parade ground on his boots, the blade low across
+// your shins (red: jump it or dodge it).
 //
-// Every wind-up is its own. The Oath Guard (shield high, sword over the rim); the Answer (the shield drawn back);
-// Keeping the River (the sword wound back at the right hip behind the shield); the King's Reach (drawn back at the
-// shoulder, point at you); the Shield Wall (shoulder down behind the shield); the Crown's Weight (the shield a roof, the
-// sword laid back under it). Ember-Worn: the Torch Taken Up (the sword raised straight up like a torch, head thrown
-// back); Corvel Burns (the same, held, shaking); the Hunger's Cuts (hunched behind the burning shield, the sword cocked
-// over it); the Ember Leaps (sunk low to spring, the sword trailed low behind, point back; pass 152, it was the Crown's
-// Weight's roof); the Shield Burns (the shield flung out wide). A blow the shield strikes is told on the shield (`tell`).
+// Every wind-up is its own. On Guard (shield high, sword over the rim); the Riposte (the shield drawn back); Parade Drill
+// (the sword wound back at the right hip behind the shield); the Long Lunge (drawn back at the shoulder, point at you);
+// Boarding Rush (shoulder down behind the shield); Icebreaker (the shield a roof, the sword laid back under it); Running
+// the Ice (sunk low on the back leg, the sword trailed low behind). Hard Frost: the Salute (the hilt at his chin, the blade
+// straight up before his mask); Frostgate Holds (the same, held); Count of Three (hunched behind the shield, the sword
+// cocked over it); the Ice Leap (sunk low to spring, the sword trailed low behind, point back, higher); the Rime Shield
+// (the shield flung out wide). A blow the shield strikes is told on the shield (`tell`).
 // Blade angles are a `pitch` (0 level ahead, -1.57 straight up, positive dips the point) and the shield's a `face` (the
 // left forearm's angle: -1.57 the shield faced straight ahead, 0 faced at the floor), both worked out into the bone
-// angles by the loop after the poses.
+// angles by the loop after the poses. Attack ids are the old fight's (saves, replays and tests name them).
 
-// ---- his figure: the world card's navy ace (docs/story/world/05-kings_blade.png), built in Blender -------------------------
-// tools/blender/kings_blade.py, packed as js/baked/kings-blade.js (pass 269, PLAN S4b): one piece per bone. A royal-blue
-// coat cut close over a deep chest, its skirts to the knee, two rows of gold buttons, a red standing collar, red cuffs and
-// a red sash; gold epaulettes; dark navy trousers and black knee boots; a modest black bicorne worn athwart over brown
-// curls. A straight officer's sword with a brass guard; a big round royal-blue shield, gold-rimmed and bossed, held by its
-// centre grip. Frostgate's rime (`frost`) grows over the shield's face and his epaulettes in his second phase.
+// ---- his figure: built in Blender, tools/blender/kings_blade.py, packed as js/baked/kings-blade.js -----------------------
+// One piece per bone. Pass 434 (S4b): a broad duellist in a winter greatcoat to the ankle, a dark fur mantle round his
+// shoulders, a gunmetal duelling mask with black sockets and lit ice-blue slits, a tall bicorne with a white plume, a
+// gunmetal cuirass and a great layered pauldron on the shield shoulder, a gold epaulette on the other, a long torn red
+// cape, a long sword with a swept gold hilt and a big round shield with a gold seven-pointed star. Frostgate's rime
+// (`frost`) grows over the shield, the pauldron and the bicorne in his second phase.
 {
   const PST = { chest: [0.03, 0, 0], neck: [0.04, 0, 0], head: [0.02, 0, 0], armR: [-0.12, 0, 0], elbowR: [-0.25, 0, 0],
     armL: [-0.05, 0, 0], elbowL: [-1.45, 0, 0], weapon: [0, 0, 0] };   // upright; the shield carried before him at the hip
   const flat = (tint, decay = 0) => ({ tex: 'abbeyLinen', tint, decay });
   const bonesOf = {
-    head: ['mask', 'eye', 'hair', 'trim', 'hat', 'gold', 'plume', 'frost'], neck: ['dark'],
-    chest: ['coat', 'trim', 'steel', 'gold', 'frost'], spin: ['coat', 'trim', 'trousers'],
+    head: ['mask', 'eye', 'dark', 'hair', 'trim', 'hat', 'gold', 'plume', 'frost'], neck: ['dark'],
+    chest: ['coat', 'trim', 'fur', 'steel', 'gold', 'frost'], spin: ['coat', 'trim', 'trousers'],
     armL: ['coat'], armR: ['coat'], elbowL: ['coat', 'steel', 'boots', 'shield', 'gold', 'back', 'frost'], elbowR: ['coat', 'trim', 'boots'],
     legL: ['trousers'], legR: ['trousers'], kneeL: ['boots', 'steel'], kneeR: ['boots', 'steel'],
     weapon: ['blade', 'gold', 'grip'],
@@ -44,16 +44,17 @@
   MODEL_DEFS.kingsBlade = {
     extends: 'hollowBase', faction: 'frostgate', budget: 'boss', fit: 1.0, limbSides: 8, rim: 0.5,
     limbs: {},   // both arms the rig's own length: the figure is built with both elbows at 1.25 (hollowBase's long left arm is not his)
-    proportions: { shoulderX: 0.34, torsoW: 0.22, torsoD: 0.16, armR: 0.065, legR: 0.085, headR: 0.15, handR: 0.06, footLen: 0.32 },
+    proportions: { shoulderX: 0.39, torsoW: 0.22, torsoD: 0.16, armR: 0.065, legR: 0.085, headR: 0.15, handR: 0.06, footLen: 0.32 },
     posture: PST,
     materials: {
-      mask: { tex: 'abbeyLinen', tint: 0xdfe4ee, decay: 0, rim: 0.6 },   // (pass 291) the pale steel duelling mask: his face
-      eye: { glow: 0x9fe8ff },   // ice-blue light in the mask's slits
+      mask: { tex: 'rogueSteel', tint: 0x9aa6ba, decay: 0, rim: 0.6 },   // (pass 434) a gunmetal duelling mask, black sockets round the lit slits (pass 291's pale mask read as a blank at the game camera)
+      eye: { glow: 0xc8f6ff },   // ice-blue light in the mask's slits
       dark: { tex: 'ashSoot', tint: 0x14141c, decay: 0.2 },
       hair: { tex: 'ashSoot', tint: 0x15131a, decay: 0 }, hat: { tex: 'ashSoot', tint: 0x16161c, decay: 0, rim: 0.3 },
       plume: { tex: 'abbeyLinen', tint: 0xf2f6ff, decay: 0, rim: 0.5 },
-      steel: { tex: 'abbeyLinen', tint: 0xa8b4c8, decay: 0, rim: 0.8 },   // cuirass, pauldron, vambrace, knee cops: cold bright steel, a step darker than the blade
-      coat: { tex: 'ashSoot', tint: 0x1a2a78, decay: 0.15 },   // (pass 291) a night navy (a dark texture: in cel a tint sets hue only), so the pale mask, the steel and the brass read off it (the first judge: bright blue read as a toy soldier)
+      steel: { tex: 'rogueSteel', tint: 0x9aa6bc, decay: 0, rim: 0.8 },   // cuirass, pauldron, vambrace, knee cops: (pass 434) gunmetal, so the blade stays the brightest thing on him
+      fur: { tex: 'margitFur', tint: 0x5a606c, decay: 0.1 },   // (pass 434) the winter fur mantle round his shoulders
+      coat: { tex: 'rogueHood', tint: 0x2a44b8, decay: 0.15 },   // (pass 434) a navy a step over ashSoot, which drew him all black beside the darker steel and fur (duelistVelvet drew purple; pass 291's bright blue read as a toy soldier)
       trim: { tex: 'rottenCloth', tint: 0x8a1818, decay: 0.1 },   // collar, cuff, sash and the torn cape: an old blood red
       gold: { tex: 'abbeyLinen', tint: 0xd8b04a, decay: 0.1, rim: 0.5 },   // (pass 291) brass gone dull with salt, still clear yellow (pass 269: worn gilt went orange-red in the warm light)
       trousers: { tex: 'ashSoot', tint: 0x161a2e, decay: 0.1 }, boots: { tex: 'ashSoot', tint: 0x1a1818, decay: 0 },
@@ -61,7 +62,7 @@
       back: { tex: 'paviseWood', tint: 0x5a4a3e, decay: 0.2 },
       blade: { tex: 'abbeyLinen', tint: 0xf0f4ff, decay: 0, rim: 1.2, steel: true },   // bright steel, the brightest thing on him (pass 269's first judge: dented steel read as a dark line)
       grip: { tex: 'crackedLeather', tint: 0x2a1810, decay: 0.2 },
-      frost: { glow: 0xa8e4ff },   // Frostgate's rime, shown by his second phase's `reveal`
+      frost: { tex: 'abbeyLinen', tint: 0x9cd4f4, decay: 0, rim: 0.6 },   // Frostgate's rime, shown by his second phase's `reveal` (pass 434: lit ice, not a glow: the glow whitened him)
     },
     body: { torso: null, pelvis: null, arms: null, legs: null, head: null, neck: null, hands: null, feet: null },
     bones: {},   // no loincloths (the base's loin bones)
@@ -136,7 +137,7 @@
 
   // The Shield Wall: its shoulder down behind the shield, a run, the shield first; then a cut over it.
   const wall = { crouch: 0.3, lean: 0.35, legL: [-0.6, 0, 0], legR: [0.5, 0, 0], spin: [0, -0.6, 0], chest: [0.1, -0.1, 0], head: [-0.1, 0.45, 0],
-    armL: [-1.0, 0, -0.2], face: -1.6, armR: [-0.3, 0, -0.3], elbowR: [-0.3, 0, 0], pitch: 0.8 };
+    armL: [-1.0, 0, -0.2], face: -1.6, armR: [-0.3, 0, -0.3], elbowR: [-0.3, 0, 0], pitch: 0.45 };
   const rammed = { ...wall, crouch: 0.25, lean: 0.45, legL: [-0.9, 0, 0], kneeL: [0.4, 0, 0], legR: [0.6, 0, 0], spin: [0, -0.7, 0], armL: [-1.3, 0, -0.25], face: -1.6 };
   ATTACK_POSES.kbWall = { ease: swing, lag: { weapon: 0.08 },
     hits: [{ windup: wall, strike: rammed, follow: rammed }, { windup: highR, strike: downL, follow: { ...downL, spin: [0, 0.7, 0] } }] };
@@ -146,7 +147,7 @@
   const high = { crouch: 0.14, lean: -0.08, legL: [-0.5, 0, 0], legR: [0.35, 0, 0], chest: [-0.15, 0.1, 0], head: [-0.15, 0, 0],
     armL: [-2.7, 0, -0.3], face: -3.0, armR: [-2.6, 0, -0.3], elbowR: [-1.6, 0, 0], pitch: -3.35 };
   const down = { crouch: 0.36, lean: 0.5, legL: [-0.85, 0, 0], kneeL: [0.35, 0, 0], legR: [0.55, 0, 0], chest: [0.35, -0.1, 0], head: [0.1, 0, 0],
-    armL: [-0.3, 0, 0.75], face: -0.9, armR: [-1.05, 0, -0.05], elbowR: [0, 0, 0], pitch: 0.4 };   // (pass 269) at his size 0.6 sank the blade 0.18 m into the ice
+    armL: [-0.3, 0, 0.75], face: -0.9, armR: [-1.05, 0, -0.05], elbowR: [0, 0, 0], pitch: 0.2 };   // (pass 269) at his size 0.6 sank the blade 0.18 m into the ice
   ATTACK_POSES.kbCrown = { ease: { windup: 'inOutSine', active: 'inQuad', follow: 'outCubic', recovery: 'inOutCubic' }, lag: { weapon: 0.1 },
     hits: [{ windup: high, strike: down, follow: { ...down, crouch: 0.35, lean: 0.5 } }] };
 
@@ -167,24 +168,24 @@
     strike: turn, follow: { ...turn, spin: [0, -1.75, 0] } }] };
 
   // The Shield's Rim: you are at its shield side; the shield is drawn across it and swung out, rim first.
-  const rimIn = { ...stance, crouch: 0.2, spin: [0, -0.5, 0], head: [0, 0.6, 0], armL: [-0.7, 0, -0.55], face: -1.4, armR: [-0.4, 0, -0.3], pitch: 0.7 };
+  const rimIn = { ...stance, crouch: 0.2, spin: [0, -0.5, 0], head: [0, 0.6, 0], armL: [-0.7, 0, -0.55], face: -1.4, armR: [-0.4, 0, -0.3], pitch: 0.35 };
   const rimOut = { crouch: 0.22, lean: 0.15, legL: [-0.3, 0, 0.15], legR: [0.4, 0, 0], spin: [0, 0.6, 0], head: [0, 0.4, 0],
-    armL: [-1.0, 0, 1.1], face: -1.3, armR: [-0.4, 0, -0.3], pitch: 0.7 };
+    armL: [-1.0, 0, 1.1], face: -1.3, armR: [-0.4, 0, -0.3], pitch: 0.35 };
   ATTACK_POSES.kbRim = { ease: swing, hits: [{ windup: rimIn, strike: rimOut, follow: rimOut }] };
 
   // ---- Ember-Worn ----
-  // The Torch Taken Up (the phase opener): the sword raised straight up like a torch, its head thrown back; driven point
-  // down into the ice, and the fire runs out from it.
-  const torch = { crouch: 0.05, lean: -0.2, legL: [-0.3, 0, 0], legR: [0.25, 0, 0], chest: [-0.25, 0, 0], neck: [-0.2, 0, 0], head: [-0.4, 0, 0],
-    armL: [-0.2, 0, 0.6], face: -0.5, armR: [-2.9, 0, 0.2], elbowR: [-0.25, 0, 0], pitch: -1.55 };
   const driven = { crouch: 0.42, lean: 0.45,   // (pass 269) crouch 0.5 and pitch 1.5 buried half the blade at his size
     legL: [-1.1, 0, 0], kneeL: [1.2, 0, 0], legR: [0.4, 0, 0], kneeR: [1.3, 0, 0], chest: [0.3, 0, 0], head: [0.25, 0, 0],
-    armL: [-0.3, 0, 0.5], face: -0.4, armR: [-1.1, 0, 0.1], elbowR: [-0.2, 0, 0], pitch: 1.25 };
+    armL: [-0.3, 0, 0.5], face: -0.4, armR: [-1.1, 0, 0.1], elbowR: [-0.2, 0, 0], pitch: 0.8 };   // (pass 434) at 1.2 scale 1.25 buried 0.77 m of the blade
+  // (pass 434) The Salute: the navy's sword salute, not a torch: upright, chest out, the hilt at his chin and the blade
+  // straight up before his mask; then driven point-down into the parade ground's ice.
+  const salute = { crouch: 0.02, lean: -0.06, legL: [-0.08, 0, 0], legR: [0.08, 0, 0], chest: [-0.14, 0, 0], neck: [0, 0, 0], head: [0.06, 0, 0],
+    armL: [-0.12, 0, 0.22], face: -0.3, armR: [-1.5, 0, 0.42], elbowR: [-1.55, 0, 0], pitch: -1.57 };
   ATTACK_POSES.kbTorch = { ease: { windup: 'inOutSine', active: 'inQuad', follow: 'outCubic', recovery: 'inOutCubic' }, lag: { weapon: 0.06 },
-    hits: [{ windup: torch, strike: driven, follow: driven }] };
-  // Corvel Burns: the torch raised, held, shaking; driven down, and the fire runs out across the ice twice.
+    hits: [{ windup: salute, strike: driven, follow: driven }] };
+  // Frostgate Holds: the salute held; driven down, and the frost runs out across the ice twice.
   ATTACK_POSES.kbCorvel = { ease: { windup: 'inOutSine', active: 'inQuad', follow: 'outCubic', recovery: 'inOutCubic' }, lag: { weapon: 0.06 },
-    hits: [{ windup: { ...torch, lean: -0.25, armR: [-3.0, 0, 0.15] }, strike: driven, follow: driven },
+    hits: [{ windup: { ...salute, lean: -0.1, armR: [-1.62, 0, 0.38] }, strike: driven, follow: driven },   // (pass 434) the salute, held
       { windup: { ...driven, head: [0.5, 0, 0] }, strike: { ...driven, head: [-0.35, 0, 0], chest: [0.1, 0, 0] }, follow: { ...driven, head: [-0.35, 0, 0], chest: [0.1, 0, 0] } }] };
 
   // The Hunger's Cuts: the Oath Guard gone hungry. Hunched behind the burning shield, the sword cocked over it; the shield
@@ -209,22 +210,32 @@
   const spring = { crouch: 0.55, lean: 0.4, legL: [-1.05, 0, 0], kneeL: [0.95, 0, 0], legR: [0.55, 0, 0], kneeR: [0.75, 0, 0],
     spin: [0, -0.45, 0], chest: [0.3, -0.2, 0], head: [-0.35, 0.35, 0], armL: [-0.95, 0, -0.2], face: -1.5,
     armR: [0.55, 0, -0.45], elbowR: [-0.15, 0, 0], pitch: 2.35 };
-  const landed = { ...down, crouch: 0.42, lean: 0.55, spin: [0, 0.3, 0], chest: [0.4, 0.1, 0], pitch: 0.2 };
+  const landed = { ...down, crouch: 0.42, lean: 0.55, spin: [0, 0.3, 0], chest: [0.4, 0.1, 0], pitch: 0.0 };
   ATTACK_POSES.kbLeap = { ease: { windup: 'inOutCubic', active: 'inQuad', follow: 'outCubic', recovery: 'inOutCubic' }, lag: { weapon: 0.06 },
     hits: [{ windup: spring, strike: landed, follow: { ...landed, crouch: 0.46, lean: 0.62 } }] };
 
   // The Shield Burns: you are at its shield side; the burning shield flung out wide at you, then slammed flat into the ice.
   const shieldUp = { crouch: 0.22, lean: 0.05, legL: [-0.35, 0, 0.12], legR: [0.35, 0, 0], spin: [0, 0.7, 0], chest: [-0.1, 0.25, 0], head: [0, 0.45, 0],
-    armL: [-1.3, 0, 1.35], face: -1.5, armR: [-0.4, 0, -0.3], pitch: 0.8 };   // flung out wide at arm's length on its shield side, not overhead
+    armL: [-1.3, 0, 1.35], face: -1.5, armR: [-0.4, 0, -0.3], pitch: 0.45 };   // flung out wide at arm's length on its shield side, not overhead
   const slammed = { crouch: 0.45, lean: 0.45, legL: [-0.9, 0, 0], kneeL: [0.8, 0, 0], legR: [0.5, 0, 0], kneeR: [0.8, 0, 0], spin: [0, 0.3, 0], chest: [0.3, 0.1, 0],
-    armL: [-0.7, 0, 0.3], face: 0, armR: [-0.3, 0, -0.4], pitch: 0.35 };   // (pass 269) the sword held clear of the ice as the shield slams
+    armL: [-0.7, 0, 0.3], face: 0, armR: [-0.3, 0, -0.4], pitch: 0.1 };   // (pass 269) the sword held clear of the ice as the shield slams
   // (pass 152) first the burning shield swung across into you, rim first (parry it), then raised and slammed flat.
   const swungAcross = { crouch: 0.28, lean: 0.25, legL: [-0.6, 0, 0], legR: [0.45, 0, 0], spin: [0, -0.55, 0], chest: [0.15, -0.3, 0], head: [0, 0.3, 0],
-    armL: [-1.25, 0, -0.45], face: -1.55, armR: [-0.4, 0, -0.5], pitch: 0.8 };
+    armL: [-1.25, 0, -0.45], face: -1.55, armR: [-0.4, 0, -0.5], pitch: 0.45 };
   const reared = { crouch: 0.16, lean: -0.15, spin: [0, -0.1, 0], chest: [-0.25, 0, 0], head: [-0.1, 0.2, 0],
     armL: [-2.6, 0, 0.3], face: -2.9, armR: [-0.4, 0, -0.4], pitch: 0.8 };
   ATTACK_POSES.kbShieldBurns = { ease: { windup: 'inOutSine', active: 'inQuad', follow: 'outCubic', recovery: 'inOutCubic' },
     hits: [{ windup: shieldUp, strike: swungAcross, follow: { ...swungAcross, spin: [0, -0.75, 0] } }, { windup: reared, strike: slammed, follow: slammed }] };
+
+  // (pass 434) Running the Ice: Frostgate's own. Sunk low on his back leg like a skater, the sword trailed low behind
+  // him, point back; he kicks off and skims the parade ground's ice, the blade swept low across at the shins. Red:
+  // no counter turns it; jump it or dodge it.
+  const push = { crouch: 0.5, lean: 0.42, legL: [-0.85, 0, 0], kneeL: [0.9, 0, 0], legR: [0.85, 0, 0.12], kneeR: [0.35, 0, 0],
+    spin: [0, -0.7, 0], chest: [0.2, -0.2, 0], head: [0, 0.6, 0], armL: [-0.9, 0, -0.1], face: -1.55, armR: [0.45, 0, -0.5], elbowR: [-0.15, 0, 0], pitch: -3.45 };   // point back and low, written past -pi so the swing goes over the top, never through the ice
+  const skim = { crouch: 0.46, lean: 0.35, legL: [-0.5, 0, 0.25], kneeL: [0.6, 0, 0], legR: [0.4, 0, -0.1], kneeR: [0.5, 0, 0],
+    spin: [0, 0.8, 0], chest: [0.15, 0.35, 0], head: [0, -0.5, 0], armL: [-0.5, 0, 0.5], face: -1.2, armR: [-0.95, 0, 0.9], elbowR: [0, 0, 0], pitch: 0.3 };
+  ATTACK_POSES.kbSkate = { ease: { windup: 'inOutSine', active: 'outExpo', follow: 'outCubic', recovery: 'inOutCubic' }, lag: { weapon: 0.08, armR: 0.04 },
+    hits: [{ windup: push, strike: skim, follow: { ...skim, spin: [0, 1.05, 0], lean: 0.3 } }] };
 
   // The refusal (every Finishing Blow): one knee down, the sword planted point-down in the ice before it, both hands on
   // the pommel, the shield let down at its side, its head bowed: as the champion knelt at Corvel, and kneels at the end.
@@ -285,8 +296,8 @@
   const BLADE = {
     id: 'kingsBlade', model: 'kingsBlade', name: 'The King\'s Blade',
     frameTop: 1.22,   // (pass 381) its drawn figure's top over its height: the lock camera keeps it under the boss bar (CONFIG.lock.top)
-    description: "The navy's finest swordsman, the King's Blade of Frostgate: your size, and your match. Sword and round shield, and he fights as you fight: he waits behind the shield and answers. A blow into his guard is turned and answered; a heavy blow breaks it open. At half his strength the frost takes his shield and he drops his guard to come at you. Strike him while he holds his salute, and he goes down on one knee.",
-    scale: 1.05, bulk: 1.0, radius: 0.58, color: 0x2f5ad8, weapon: 'sword', idle: 'sway',   // (pass 269) a man's size: the one boss your size, on purpose (STORY.md 5); pass 291 a tall man, 2 m to the mask
+    description: "The navy's finest swordsman, the King's Blade of Frostgate: a head over you, and your match. Sword and round shield, and he fights as you fight: he waits behind the shield and answers. A blow into his guard is turned and answered; a heavy blow breaks it open. At half his strength the frost takes his shield and he drops his guard to come at you. Strike him while he holds his salute, and he goes down on one knee.",
+    scale: 1.2, bulk: 1.0, radius: 0.66, color: 0x2f5ad8, weapon: 'sword', idle: 'sway',   // (pass 434) a big man, 2.3 m to the mask: still a man's shape (the duel), no longer slim (pass 269: the player's size; 291: 1.05)
     visual: { skin: 0xffb486, roughness: 0.75, rim: 0.8 },
     hp: 3000,   // v7.65.0: a skilled player alone beats it in about a minute (tools/bot-fights.cjs, BOTS=1 CLEAN=1)
     poise: 200, speed: 3.1, turnRate: 4.0, trackRate: 2.0, approach: 0.7, kite: 0.1,
@@ -298,11 +309,11 @@
     defaultPhases: ['blade', 'emberWorn'],
     phases: {
       blade: { hp: 3000,
-        attacks: ['oathGuard', 'theAnswer', 'keepingRiver', 'kingsReach', 'shieldWall', 'crownsWeight', 'givesGround', 'theTurn', 'rimStrike', 'reachPunish'] },
+        attacks: ['oathGuard', 'theAnswer', 'keepingRiver', 'kingsReach', 'shieldWall', 'crownsWeight', 'givesGround', 'theTurn', 'rimStrike', 'skateCut', 'reachPunish'] },
       // Past half the frost takes his shield (Frostgate's rime grows over it, `reveal`) and he drops his guard to come at you.
       emberWorn: { at: 0.5, name: 'The King\'s Blade, Hard Frost', reveal: ['frost'], revealBurst: { color: 0xa8e4ff, count: 44, speed: 6 }, opener: 'torchTaken', guard: null,
         cooldown: [1.32, 2.86], approach: 0.85, kite: 0.05, speed: 3.4, trackRate: 2.3,
-        attacks: ['torchTaken', 'corvel', 'hungerCuts', 'emberLeap', 'shieldBurns', 'kingsReach', 'crownsWeight', 'keepingRiver', 'theTurn', 'reachPunish'] },
+        attacks: ['torchTaken', 'corvel', 'hungerCuts', 'emberLeap', 'shieldBurns', 'skateCut', 'kingsReach', 'crownsWeight', 'keepingRiver', 'theTurn', 'reachPunish'] },
     },
     attacks: [
       // ---- the blade --------------------------------------------------------------------------------------------------
@@ -350,17 +361,24 @@
       { id: 'rimStrike', signal: 'blue', name: 'Rim Strike', anim: 'bash', pose: 'kbRim', when: 'flank', tracking: { rate: 4, commit: 0.5 }, chance: 2,
         hits: [{ startup: 0.5, active: 0.14, follow: 0.2, tell: 'shield' }], recovery: 1.4,
         damage: 18, heavy: true, poise: 60, knock: 9, lunge: 0.6, range: 2.8, box: { w: 2.6, h: 1.8, d: 2.4, fwd: 0.8, y: 1.1 } },
+      // (pass 434) Running the Ice: from off, sunk low and the sword trailed behind; he kicks off and skims the ice at
+      // you, the blade low across your shins. Red: jump it or dodge it. Frostgate's ice under a navy duellist's boots.
+      { id: 'skateCut', signal: 'red', name: 'Running the Ice', anim: 'sweep', pose: 'kbSkate', noParry: true, tracking: { rate: 2.6, commit: 0.5 }, chance: 0.8, minRange: 4,
+        dash: { speed: 11, from: 0.3 },
+        hits: [{ startup: 1.0, active: 0.3, follow: 0.4 }], recovery: 1.7,
+        followUps: [{ attack: 'theTurn', if: 'behind', chance: 0.5 }],
+        damage: 30, poise: 50, knock: 8, lunge: 0, range: 9, box: { w: 4.0, h: 0.8, d: 2.6, fwd: 1.4, y: 0.4 } },
       // Drinking where it can see you: the reach, sooner and longer.
       { id: 'reachPunish', signal: 'blue', name: 'The Long Lunge', anim: 'thrust', pose: 'kbReach', when: 'healing', tracking: { rate: 3.4, commit: 0.8 }, markers: glint(0), chance: 3,
         hits: [{ startup: 0.7, active: 0.16, follow: 0.35 }], recovery: 1.6,
         damage: 32, poise: 55, knock: 8, lunge: 6.0, range: 7.5, box: THRUST },
       // ---- Ember-Worn ---------------------------------------------------------------------------------------------------
-      // The Torch Taken Up (the phase opener): raised like a torch, driven into the ice; the fire runs out from it.
+      // The Salute (the phase opener): the sword salute, then driven into the ice; the frost runs out from it.
       // It cannot be hurt through it (as every boss's change).
       { id: 'torchTaken', signal: 'red', name: 'The Salute', anim: 'chop', pose: 'kbTorch', noParry: true, rollOnly: true, invulnerable: true, tracking: { rate: 1.6, commit: 0.5 }, chance: 0.1,
         hits: [{ startup: 1.6, active: 0.5, follow: 0.4, box: RING(0.6, 8, 1.4, 0.5), impact: { ring: 4.0, crack: 1.8, dust: 18, shake: 0.16 } }], recovery: 2.2,
         damage: 30, poise: 50, knock: 9, lunge: 0, range: 7, box: RING(0.6, 8, 1.4, 0.5) },
-      // Corvel Burns: the torch raised, held; three blows landed through it and the memory refuses (it kneels, open).
+      // Frostgate Holds: the salute held; three blows landed through it and he kneels, open.
       // Otherwise it is driven down, and the fire runs out across the ice twice: roll each.
       { id: 'corvel', signal: 'red', name: 'Frostgate Holds', anim: 'chop', pose: 'kbCorvel', noParry: true, rollOnly: true, tracking: { rate: 1.6, commit: 0.4 }, chance: 0.35,
         hits: [{ startup: 2.4, active: 0.5, follow: 0.6, falter: { hits: 3 }, box: RING(0.6, 7, 1.4, 0.5), impact: { ring: 4.0, crack: 1.8, dust: 18, shake: 0.16 } },
