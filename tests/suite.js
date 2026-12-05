@@ -4785,6 +4785,8 @@
       if (!d.guard || !d.guard.breakers.includes('jumpHeavy')) continue;
       const e = sim.spawn(d, 30, 0), p = Game.player;
       e.setState(ES.IDLE); e.yaw = Math.atan2(p.x - e.x, p.z - e.z);
+      // (pass 398) the Timekeeper guards only on a tock while he fights (pass 395, Enemy.beatNear): squared up, on one
+      if (d.beat) { e.setState(ES.CHASE); e.stepIn = false; e.beatOn = true; e.beatT = 0; }
       expect.ok(e.guarding(), `${d.id}: guards from idle`);
       e.takeHit(strikeOf('jumpHeavy'), p);
       if (e.isBoss()) expect.ok(e.state !== ES.STAGGER, `${d.id}: a boss's shield holds (${e.state})`);
