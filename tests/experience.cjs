@@ -10,7 +10,7 @@ const plain = value => JSON.parse(JSON.stringify(value));
 
 function options(raw, denied = false) {
   const context = vm.createContext({
-    CONFIG: { input: { buffer: 0.2 }, practice: { fights: [1, 5, 10] }, VISUALS: { defaultQuality: 'normal', quality: { normal: {}, ultra: {}, bare: {} } } },
+    CONFIG: { input: { buffer: 0.2 }, practice: { fights: [1, 5, 10] }, VISUALS: { defaultQuality: 'normal', quality: { normal: {}, bare: {} } } },
     clamp: (v, a, b) => Math.max(a, Math.min(b, v)),
     localStorage: { getItem() { if (denied) throw new Error('Storage denied'); return raw; } },
     performance: { now: () => 1000 }, events: { emit() {} },
@@ -34,10 +34,11 @@ const corrupt = options(JSON.stringify({ sensitivity: 'fast', hudScale: null, vo
   fps: 1, hitboxes: [], graphics: 'constructor', cameraMotion: null, screenShake: 'off', unknown: 'ignored' })).settings;
 assert.deepEqual(corrupt, defaults, 'incorrect types and unknown keys cannot poison options');
 const saved = options(JSON.stringify({ sensitivity: 99, hudScale: 0.01, volume: -5, invert: true,
-  graphics: 'ultra', cameraMotion: false, screenShake: false, fps: true, hitboxes: true })).settings;
+  graphics: 'bare', cameraMotion: false, screenShake: false, fps: true, hitboxes: true })).settings;
 assert.deepEqual(saved, { ...defaults, sensitivity: 10, hudScale: 0.7, volume: 0, invert: true,
-  graphics: 'ultra', cameraMotion: false });
-for (const old of ['low', 'high']) assert.equal(options(JSON.stringify({ graphics: old })).settings.graphics, 'normal', `a saved ${old} becomes Normal`);
+  graphics: 'bare', cameraMotion: false });
+// One preset since pass 411 (Aleix, 2026-12-05): a saved Ultra or Auto, like Low and High before them, plays Normal.
+for (const old of ['low', 'high', 'auto', 'ultra']) assert.equal(options(JSON.stringify({ graphics: old })).settings.graphics, 'normal', `a saved ${old} becomes Normal`);
 for (const cameraMotion of [true, false]) for (const screenShake of [true, false]) {
   assert.equal(options(JSON.stringify({ cameraMotion, screenShake })).settings.cameraMotion, cameraMotion && screenShake,
     'either disabled legacy camera effect keeps the combined setting off');

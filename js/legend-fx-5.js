@@ -392,7 +392,7 @@ const legendFx5 = (() => {
       if (NDC.z < 1 && NDC2.z < 1 && L > 0) {
         const ax = (NDC2.x - NDC.x) * camera.aspect, ay = NDC2.y - NDC.y, l = Math.hypot(ax, ay) || 1;
         G.uSplit.value.set((NDC.x + 1) / 2, (NDC.y + 1) / 2, -ay / l, ax / l);
-        const px = visuals.quality().ultra ? R.split : R.splitNormal;
+        const px = R.split;
         G.uSplitW.value = px * ease(split) * (renderer.getPixelRatio ? renderer.getPixelRatio() : 1);
       }
     }

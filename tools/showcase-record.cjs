@@ -50,7 +50,7 @@ function probe(file) {
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
-    await page.addInitScript(() => localStorage.setItem('combat-arena-3d.settings', JSON.stringify({ v: 2, graphics: 'ultra', volume: 5, lessons: false })));
+    await page.addInitScript(() => localStorage.setItem('combat-arena-3d.settings', JSON.stringify({ v: 2, graphics: 'normal', volume: 5, lessons: false })));
     await page.goto(`http://127.0.0.1:${app.server.address().port}/combat-arena-3d.html`);
     await page.waitForFunction(() => window.__arenaReady, null, { timeout: 180000 });
     await page.evaluate(() => document.fonts.ready);

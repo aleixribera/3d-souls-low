@@ -17,6 +17,13 @@ const deviceReport = (() => {
   const session = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(36).padStart(2, '0')).join('').slice(0, 16);
   const errors = [];
   let gpu = null, errorCount = 0, frames = 0, playTime = 0, worst = 0, last = 0, seq = 0, mode = 'menu', on = false, busy = false;
+  // The graphics chip's name, lower case ('' when the browser hides it).
+  function gpuName() {
+    try {
+      const gl = renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info');
+      return String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)).toLowerCase();
+    } catch (e) { return ''; }
+  }
   const served = /^https?:$/.test(location.protocol) && !document.querySelector('meta[name="arena-replay"]');
 
   function noteError(message, where) {
@@ -66,7 +73,7 @@ const deviceReport = (() => {
     return {
       session, seq, version: VERSION, build: document.querySelector('meta[name="arena-build"]')?.content || null,
       os: osName(), ua: navigator.userAgent.slice(0, 240), standalone: appShell.standalone, touch: touch.enabled,
-      preset: autoQuality.effective(), graphics: settings.graphics, gpu: gpu || (gpu = autoQuality.gpuName() || null),
+      preset: graphicsPreset(), graphics: settings.graphics, gpu: gpu || (gpu = gpuName() || null),
       cores: navigator.hardwareConcurrency || 0, memory: navigator.deviceMemory || 0,
       screen: { w: screen.width, h: screen.height, dpr: window.devicePixelRatio || 1 },
       viewport: { w: Math.round(vv ? vv.width : innerWidth), h: Math.round(vv ? vv.height : innerHeight) },

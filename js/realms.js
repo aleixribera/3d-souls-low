@@ -200,8 +200,8 @@ void main() {
 }`;
 
   const quality = () => visuals.quality();
-  const qPart = () => { const q = quality(); return q.particles * (q.ultra ? C.ultraBoost : 1); };   // particle share for this preset
-  const qMore = () => { const q = quality(); return q.ultra ? C.ultraBoost : q.post ? 1 : C.lowShare; };   // scenery share
+  const qPart = () => quality().particles;   // particle share for this preset
+  const qMore = () => quality().post ? 1 : C.lowShare;   // scenery share
   const add = (o, noDepth = true) => { if (noDepth) o.userData.noDepth = true; st.group.add(o); return o; };
 
   // ---- geometry helpers -----------------------------------------------------------------------------------------------
@@ -336,7 +336,7 @@ void main() {
 
   // ---- weather --------------------------------------------------------------------------------------------------------
   function buildWeather(W, rnd) {
-    const K = C.weather[W.kind], max = Math.round(K.count * W.amount * C.ultraBoost), shown = Math.round(K.count * W.amount * qPart());
+    const K = C.weather[W.kind], max = Math.round(K.count * W.amount), shown = Math.round(K.count * W.amount * qPart());
     const quad = new THREE.PlaneGeometry(1, 1), g = new THREE.InstancedBufferGeometry();
     g.index = quad.index; g.setAttribute('position', quad.attributes.position);
     const seed = new Float32Array(max * 4), tint = new Float32Array(max * 3), cols = (W.colors || [W.color ?? K.color]).map(c => new THREE.Color(c));

@@ -7,7 +7,7 @@
     const saved = settings.graphics;
     try {
       sim.begin();
-      for (const q of ['bare', 'normal', 'ultra']) {
+      for (const q of ['bare', 'normal']) {
         visuals.setQuality(q); Game.startFight('rootbound'); Game.loading = 0;
         const e = Game.enemies[0], a = e.baseDef.attacks.find(a => a.spectral);
         e.attack = a; e.hitIndex = 0; e.setState(ES.WINDUP); e.stateTime = a.hits[0].startup / 2;

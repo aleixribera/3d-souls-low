@@ -9,7 +9,7 @@ Run it on the Fedora laptop when it is quiet (`remote-test --status`; the load a
     remote-test --pull .scratch/perf -- node tools/perf-bench.cjs --label <name> --gc
 
 It writes `.scratch/perf/<name>.json` and prints the headline numbers. `--only load,transitions,play,shots,profile`
-picks parts; `--size 1920x1080` and `--quality ultra` are the defaults (the living-room TV's resolution, the top preset).
+picks parts; `--size 1920x1080` and `--quality normal` are the defaults (the living-room TV's resolution, the one preset since pass 411).
 Every run checks the WebGL renderer string: it must name the laptop's Intel GPU, never SwiftShader or llvmpipe.
 
 ## What it measures

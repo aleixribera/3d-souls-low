@@ -31,20 +31,6 @@ const server = http.createServer((req, res) => {
     await page.goto(`http://127.0.0.1:${server.address().port}/combat-arena-3d.html#dev`);
     await page.waitForFunction(() => window.__arenaReady && window.__arena.tests, { timeout: 120000 });
     await page.evaluate(() => { Game.manualClock = true; });
-    if (process.argv[3] === 'AUTO') {
-      const results = [];
-      for (const viewport of [{ width: 1280, height: 720 }, { width: 1920, height: 1080 }]) {
-        await page.setViewportSize(viewport);
-        const row = await page.evaluate(() => {
-          const result = autoQuality.recheck();
-          return { ...result, summary: autoQuality.summary() };
-        });
-        results.push(row); console.log(JSON.stringify(row));
-      }
-      fs.writeFileSync(path.join(output, 'auto.json'), JSON.stringify({ results, errors }, null, 2));
-      if (errors.length) throw new Error(JSON.stringify(errors));
-      return;
-    }
     if (process.argv[3] === 'LOW') {
       const hardware = await page.evaluate(() => {
         const gl = renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info');
@@ -103,7 +89,7 @@ const server = http.createServer((req, res) => {
         for (const detail of ['before', 'after']) {
           const result = await page.evaluate(({ id, detail }) => {
             Game.mode = 'play'; Game.manualClock = true;
-            KIT.setDetail(detail === 'before' ? { geo: { enemy: 1.8, player: 2.6, boss: 2.6 }, tex: 2 } : CONFIG.VISUALS.ultra.models);
+            KIT.setDetail(detail === 'before' ? { geo: { enemy: 1.8, player: 2.6, boss: 2.6 }, tex: 2 } : CONFIG.VISUALS.quality.normal.modelDetail);
             MODELLAB.close(); MODELLAB.open(id); MODELLAB.pose('idle');
             const model = KIT.modelParts(id);
             return { id, detail, triangles: model.tris, vertices: model.parts.reduce((n, p) => n + p.geo.attributes.position.count, 0),
@@ -120,7 +106,7 @@ const server = http.createServer((req, res) => {
     }
     if (process.argv[3] === 'LOADING') {
       const results = await page.evaluate(() => {
-        Game.manualClock = true; visuals.setQuality('ultra');
+        Game.manualClock = true; visuals.setQuality('normal');
         const rows = [], stages = {};
         for (const [obj, key, label] of [[visuals, 'warmUp', 'warmup'], [visuals, 'dressStage', 'stage'], [finale, 'reset', 'finale']]) {
           const original = obj[key];
@@ -157,7 +143,7 @@ const server = http.createServer((req, res) => {
         let seed = 12345;
         Math.random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
         Game.manualClock = true;
-        visuals.setQuality('ultra');
+        visuals.setQuality('normal');
         if (['hale', 'kingsBlade'].includes(id)) Game.startFight(id); else Game.startLevel(id);
         Game.loading = 0;
         document.getElementById('loading').classList.remove('show');

@@ -1,7 +1,7 @@
 'use strict';
 // The performance benchmark (docs/perf/README.md): the same scripted path through the game every run, on a real GPU,
 // writing one small JSON. Not a test: it passes or fails nothing, it measures.
-//   node tools/perf-bench.cjs [--label NAME] [--out DIR] [--only load,transitions,play,shots] [--quality ultra]
+//   node tools/perf-bench.cjs [--label NAME] [--out DIR] [--only load,transitions,play,shots] [--quality normal]
 //                             [--size 1920x1080] [--trace] [--software]
 // Run it on the Fedora laptop: remote-test --pull .scratch/perf -- node tools/perf-bench.cjs --label baseline
 //
@@ -30,10 +30,17 @@ if (only.has('gauntlet')) only.add('shots');   // numbers count only from a buil
 // The visual check (docs/perf/README.md): every shot against the known-good build's, the run fails when one differs.
 const baselineDir = path.resolve(root, opt('baseline', 'docs/perf/baseline'));
 const saveBaseline = flag('save-baseline');
-const quality = opt('quality', 'ultra');
+const quality = opt('quality', 'normal');
 const [W, H] = opt('size', '1920x1080').split('x').map(Number);
 const software = flag('software');
 const headed = flag('headed');   // a real window on the display (WAYLAND_DISPLAY), vsync on: frames as the screen shows them
+// An effect's cost (pass 411): --tweak '{"quality":{...},"cinematic":{...},"fxBudget":{...}}' merges into the Normal preset
+// after the page loads, before any level; --screens corvel,rush plays only those tour screens; --unlocked times frames
+// with no vsync even headed, so a cost shows as ms rather than as a missed refresh.
+const tweak = opt('tweak', null) ? JSON.parse(opt('tweak')) : null;
+const screens = opt('screens', null) ? new Set(opt('screens').split(',')) : null;
+const want = name => !screens || screens.has(name);
+const unlocked = flag('unlocked');
 fs.mkdirSync(outDir, { recursive: true });
 const shotDir = path.join(outDir, 'shots-' + label);
 
@@ -42,7 +49,8 @@ const shotDir = path.join(outDir, 'shots-' + label);
 const GPU_ARGS = software ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
   : headed ? ['--enable-gpu', '--ignore-gpu-blocklist']   // Chrome's own default on Linux (ANGLE on OpenGL): Vulkan cannot make a context in a Wayland window
   : ['--use-angle=vulkan', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'];
-const LAUNCH_ARGS = [...GPU_ARGS, ...(headed ? ['--force-device-scale-factor=1', '--ozone-platform=wayland', '--start-fullscreen', `--window-size=${W},${H}`] : ['--disable-gpu-vsync', '--disable-frame-rate-limit']), '--autoplay-policy=no-user-gesture-required',
+const LAUNCH_ARGS = [...GPU_ARGS, ...(headed ? ['--force-device-scale-factor=1', '--ozone-platform=wayland', '--start-fullscreen', `--window-size=${W},${H}`] : []),
+  ...(!headed || unlocked ? ['--disable-gpu-vsync', '--disable-frame-rate-limit'] : []), '--autoplay-policy=no-user-gesture-required',
   '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'];
 
 // A "friend at home" link for the throttled cold load: 40 ms round trip, 50 Mbit/s down, 10 up.
@@ -612,7 +620,7 @@ async function main() {
       };
       // The machine's floor: a page that only clears a full-screen WebGL canvas each frame, for 30 s. What drops here is
       // the laptop's, not the game's.
-      {
+      if (want('blank-webgl')) {
         const B = await newPage(browser);
         await B.page.goto(url.replace(/combat-arena-3d\.html.*/, 'healthz')).catch(() => {});
         const rec = await B.page.evaluate(async () => {
@@ -629,6 +637,17 @@ async function main() {
       { const F = await newPage(browser); const l = await measureLoad(F.page, F.cdp, url + '?firstvisit'); TOUR.loads.firstVisit = l; result.errors.push(...F.errors); await F.context.close(); }
       const P = await newPage(browser);
       TOUR.loads.title = await measureLoad(P.page, P.cdp, url);
+      if (tweak) {
+        await P.page.waitForFunction(() => window.__arenaReady, null, { timeout: 60000 });
+        TOUR.tweak = tweak;
+        await P.page.evaluate(t => {
+          const V = CONFIG.VISUALS;
+          Object.assign(V.quality.normal, t.quality || {}); Object.assign(V.cinematic.normal, t.cinematic || {});
+          Object.assign(V.fxBudgets.normal, t.fxBudget || {});
+          if (t.density != null) V.scenery.density.normal = t.density;
+          visuals.setQuality('bare'); visuals.setQuality('normal');
+        }, tweak);
+      }
       if (!result.gpu) result.gpu = await gpuString(P.page);
       console.log(`tour loads: first visit ${TOUR.loads.firstVisit.firstFrameMs} ms, again ${TOUR.loads.title.firstFrameMs} ms to the title`);
       await toTitle(P.page);
@@ -642,7 +661,7 @@ async function main() {
         await P.page.keyboard.press('Enter');
       };
       const land = (fn, what) => P.page.waitForFunction(fn, null, { timeout: 30000 }).catch(() => { throw new Error('tour: ' + what + ' did not land'); });
-      for (let round = 0; round < 2; round++) {
+      for (let round = 0; round < (want('menus') ? 2 : 0); round++) {
         await pick('Story'); await land(() => Game.screen === 'storyRun', 'Story'); await P.page.waitForTimeout(1200);
         await P.page.keyboard.press('Escape'); await land(() => Game.screen === 'main', 'Back'); await P.page.waitForTimeout(1200);
         await pick('Boss Rush'); await land(() => multiplayer.panelOpen && !document.getElementById('lobbyLeader').hidden, 'Boss Rush'); await P.page.waitForTimeout(1200);
@@ -650,7 +669,7 @@ async function main() {
       }
       const menuRec = await P.page.evaluate(() => __bench.stop());
       if (flag('spikes')) menuRec.spikes = spikesOf((await P.cdp.send('Profiler.stop')).profile, menuStart, menuRec, STUTTER, 8);
-      keepT('menus', menuRec);
+      if (want('menus')) keepT('menus', menuRec);
       // Chosen, through the loading screen, to control: ms.
       const enter = (start, ok) => P.page.evaluate(async ({ start, ok }) => {
         const t0 = performance.now();
@@ -702,15 +721,15 @@ async function main() {
         console.log(`tour load ${id}: ${TOUR.loads[id]} ms`);
         keepT(id, await prof(() => play(30)));
       };
-      await story('gull-rock');
-      await story('corvel');
+      if (want('gull-rock')) await story('gull-rock');
+      if (want('corvel') || want('corvel-captain')) await story('corvel');
       // Corvel's Captain: Brann on his ship's deck, from the pier's end before the gangway (x 94-100; tools/corvel-play.cjs
       // GANGWAY), walked onto it: his entrance and his fight.
-      keepT('corvel-captain', await prof(() => play(30, [103, -44, 3])));
+      if (want('corvel-captain')) keepT('corvel-captain', await prof(() => play(30, [103, -44, 3])));
       await P.page.evaluate(() => { try { storyRun.quit(); } catch (e) { Game.showMenu('main'); } });
       // Boss Rush alone: the lobby, Start, the run to control, then its first fight.
       await toTitle(P.page);
-      const rushAt = await P.page.evaluate(async () => {
+      const rushAt = !want('rush') ? null : await P.page.evaluate(async () => {
         const wait = (ok, s, what) => new Promise((r, no) => { const end = performance.now() + s * 1000; const f = () => ok() ? r() : performance.now() > end ? no(new Error('timed out: ' + what)) : setTimeout(f, 16); f(); });
         const i = Game.menuItems.findIndex(m => m.name === 'Boss Rush');
         input.suspended = false; gamepad.neutralRequired = false;
@@ -722,7 +741,8 @@ async function main() {
         await wait(() => multiplayer.info.ready && Game.mode === 'play' && Game.loading <= 0 && !multiplayer.runIntroActive && multiplayer.info.receivedFrames > 2, 90, 'run');
         return Math.round(performance.now() - t0);
       }).catch(e => ({ error: String(e).slice(0, 200) }));
-      if (typeof rushAt === 'number') { TOUR.loads.rush = rushAt; console.log(`tour load rush: ${rushAt} ms`); keepT('rush', await prof(() => play(40))); }
+      if (rushAt === null) { /* not in --screens */ }
+      else if (typeof rushAt === 'number') { TOUR.loads.rush = rushAt; console.log(`tour load rush: ${rushAt} ms`); keepT('rush', await prof(() => play(40))); }
       else TOUR.rushError = rushAt.error;
       await P.page.evaluate(() => { try { multiplayer.leave && multiplayer.leave(); } catch (e) { /* none */ } });
       const sc = Object.values(TOUR.screens);

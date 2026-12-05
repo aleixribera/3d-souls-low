@@ -1,6 +1,6 @@
 'use strict';
 // The benchmark (tools/bench/bench-page.js) on this PC, in headless Edge on its GPU, and frames of each level:
-//   node tools/bench/pc-bench.cjs <out.json> [qualities=normal,ultra] [opts json | @file.json]
+//   node tools/bench/pc-bench.cjs <out.json> [qualities=normal] [opts json | @file.json]
 // Env: SIZE=WxH (1920x1080), SHOTS=<dir> (instead of timing, one frame per level per preset: <dir>/<level>-<preset>.jpg,
 // the player at the level's start, as the level faces them, enemies frozen). Takes the shared browser lock itself
 // (tools/browser-lock.cjs); a run is one browser, closed at the end.
@@ -9,7 +9,7 @@ const path = require('node:path');
 const { chromium } = require('../../tests/browser.cjs');
 const { createServer } = require('../../server/index.cjs');
 
-const [out, qualities = 'normal,ultra', rawOpts = '{}'] = process.argv.slice(2);
+const [out, qualities = 'normal', rawOpts = '{}'] = process.argv.slice(2);
 if (!out) { console.error('usage: node tools/bench/pc-bench.cjs <out.json> [qualities] [opts json | @file]'); process.exit(2); }
 const opts = JSON.parse(rawOpts.startsWith('@') ? fs.readFileSync(rawOpts.slice(1), 'utf8') : rawOpts);
 const [width, height] = (process.env.SIZE || '1920x1080').split('x').map(Number);

@@ -957,20 +957,7 @@ const CONFIG = {
     // The one frame clock of drawn effects (js/effect-slots.js): the render delta capped at `maxDt` s (a test's hand-stepped
     // frame is one fixed step), slowed to `hitstop` of itself through a blow's hit-pause.
     effectClock: { maxDt: 0.1, hitstop: 0.12 },
-    // Measure actual-resolution 3D frames, including characters, lights, MSAA, shadows and post-processing.
-    // CPU/RAM browser hints cannot hard-cap a recognized dedicated GPU; rendered cost determines its preset.
-    autoQuality: { passes: 4, rounds: 5, warmFrames: 3, frameMs: { ultra: 14 }, showTime: 7,
-                   referenceWidth: 1280, referenceHeight: 720, phoneWidth: 820,
-                   camera: { fov: 55, near: 0.1, far: 70, position: [10, 7, 13], look: [0, 1.5, 0] },
-                   stage: { halfSize: 14, propCount: 72, propRadius: 10, propHeight: 2.4, lights: 8, lightRadius: 8,
-                     lightHeight: 3, lightPower: 16, lightRange: 14, ambient: 0.7, moon: 2, shadowBox: 20,
-                     particles: 600, particleHeight: 4, particleSize: 0.08, aoScale: 0.5, aoSamples: 12 },
-                   software: 'swiftshader|llvmpipe|softpipe|basic render|software',
-                   integrated: 'intel|iris|uhd graphics|hd graphics|radeon\\(tm\\) graphics|radeon graphics|vega [0-9]+ graphics|mali|adreno|powervr|apple gpu',
-                   capableIntegrated: 'iris.*(xe|plus)|arc.*graphics|radeon.*(680m|780m|880m|890m|8060s)|apple m[0-9]',
-                   strong: 'rtx|rx [6-9][0-9]{3}|apple m[0-9] (pro|max|ultra)|arc a7|radeon pro w',
-                   message: 'Recommended graphics applied: {preset}. You can change it any time in Options.' },
-    // Graphics option presets. Every preset lists the same keys (checked at load).
+    // The graphics presets. Every preset lists the same keys (checked at load).
     denseScreen: 2,   // a screen with this pixel ratio or more is dense (each preset's `denseMsaa`)
     quality: {
       // Every preset draws the scene at the screen's own resolution: none caps the pixel ratio (Aleix, 2026-11-13).
@@ -981,23 +968,17 @@ const CONFIG = {
       // about a tenth of its frame, pass 57). lights: point lights lit at
       // once (the nearest; the rest are switched off). simpleSurfaces: one texture read per pixel for the weathered
       // stone instead of three. glows: flame halos and light pools on the floor. bloomScale: bloom drawn at this fraction of the screen.
-      // Two presets for players (Aleix, 2026-11-13): Normal for everyone, holding 60 fps on integrated graphics (his
-      // laptop, `tools/bench/laptop.sh`), with every one of Ultra's effects toned down, never switched off; Ultra for
-      // his PC, which adds sculpted anatomy and the full-strength passes. Both light the level from baked light
-      // (`baked`, js/baked-light.js); Normal takes the moon's shadows from it too, Ultra keeps its moon shadow map.
-      // `bare` is not a player's preset: the browser tests draw with it under software GL (never offered in Options or by Auto; `hidden`).
-      // `ultra` identifies the preset for compatibility; features read their own flags. Graphics cycles in this order.
+      // One preset for players, Normal (Aleix, 2026-12-05: "Make normal the only quality preset available, and it should run at
+      // a locked 60 fps on the laptop"): the best of the old Ultra's effects that hold PLAN P1 on his laptop
+      // (`tools/bench/effect-cost.sh`, docs/speed.md), lit from baked light (`baked`, js/baked-light.js), the moon's
+      // shadows too. `bare` is not a player's preset: the browser tests draw with it under software GL (`hidden`).
       // A preset's key is its label in lower case (the per-preset budgets below are keyed by it).
       normal: { label: 'Normal', hidden: false, post: true, bloom: true, vignette: true, grain: true, softRatio: 1, msaa: 0, denseMsaa: 0, fxaa: true, antialias: false, bloomScale: 0.5,
-              lights: 4, simpleSurfaces: false, glows: true, particles: 1, shafts: true, debris: true, grass: 1, embers: 1, ultra: false,
-              modelDetail: { geo: { enemy: 1, player: 1.25, boss: 1.25 }, tex: 1, anatomy: false }, combatFx: true, fxBudget: 'normal', proceduralFire: true,
+              lights: 8, simpleSurfaces: false, glows: true, particles: 1, shafts: true, debris: true, grass: 1, embers: 1,
+              modelDetail: { geo: { enemy: 1.25, player: 1.6, boss: 1.6 }, tex: 1, anatomy: true }, combatFx: true, fxBudget: 'normal', proceduralFire: true,
               reflections: true, shadows: false, ao: true, volumetrics: true, refraction: true, baked: true, warmupSize: 32 },
-      ultra: { label: 'Ultra', hidden: false, post: true, bloom: true, vignette: true, grain: true, softRatio: 2, msaa: 4, denseMsaa: 4, fxaa: false, antialias: false, bloomScale: 0.5,
-               lights: 8, simpleSurfaces: false, glows: true, particles: 1, shafts: true, debris: true, grass: 1, embers: 1, ultra: true,
-               modelDetail: { geo: { enemy: 1.25, player: 1.6, boss: 1.6 }, tex: 1, anatomy: true }, combatFx: true, fxBudget: 'ultra', proceduralFire: true,
-               reflections: true, shadows: true, ao: true, volumetrics: true, refraction: true, baked: true, warmupSize: 0 },
       bare: { label: 'Bare', hidden: true, post: false, bloom: false, vignette: false, grain: false, softRatio: 1, msaa: 0, denseMsaa: 0, fxaa: false, antialias: false, bloomScale: 1,
-              lights: 3, simpleSurfaces: true, glows: false, particles: 0.25, shafts: false, debris: false, grass: 0.25, embers: 0.5, ultra: false,
+              lights: 3, simpleSurfaces: true, glows: false, particles: 0.25, shafts: false, debris: false, grass: 0.25, embers: 0.5,
               modelDetail: { geo: 1, tex: 1, anatomy: false }, combatFx: false, fxBudget: 'bare', proceduralFire: false,
               reflections: false, shadows: false, ao: false, volumetrics: false, refraction: false, baked: false, warmupSize: 32 },
     },
@@ -1013,7 +994,7 @@ const CONFIG = {
     revive: { sparks: 22, rise: 1.6, life: 1.8, fast: 2.6, size: 0.11, maxPx: 16, color: 0xff7a32, hot: 0xffd890,
               ring: 0.07, near: 7, burst: 46, burstSpeed: 4.5 },
     // A fixed pool, with one/two shadowless lights reserved from the local-light budget.
-    effectLight: { counts: { normal: 2, ultra: 2, bare: 1 }, range: 8, intensity: 9, decay: 7,
+    effectLight: { counts: { normal: 2, bare: 1 }, range: 8, intensity: 9, decay: 7,
                    floor: 0.65, fade: 12, maxDistance: 38, windup: 0.25, active: 1,
                    sourceRetention: 1.15, minPower: 0.01, tip: 0.8, maxDt: 0.1,
                    projectile: 0.65, breath: 1.4, sigil: 1.5, pulseSlots: 6,
@@ -1031,8 +1012,7 @@ const CONFIG = {
     // PCF-soft, and occlusion reading the scene's own depth instead of a second draw: none gained over 3% there.)
     cinematic: {
       bare: { cloudLayers: 1, shadowMap: 0, aoScale: 0.25, aoSamples: 8, mist: 0, scatterLights: 1, moonSteps: 4, weatheredEnv: false },
-      normal: { cloudLayers: 3, shadowMap: 1024, aoScale: 0.35, aoSamples: 8, mist: 0.006, scatterLights: 2, moonSteps: 6, weatheredEnv: false },
-      ultra: { cloudLayers: 5, shadowMap: 2048, aoScale: 0.5, aoSamples: 16, mist: 0.011, scatterLights: 4, moonSteps: 12, weatheredEnv: true },
+      normal: { cloudLayers: 5, shadowMap: 1024, aoScale: 0.35, aoSamples: 8, mist: 0.011, scatterLights: 4, moonSteps: 12, weatheredEnv: false },
       clouds: { size: 256, scale: 0.65, speed: 0.003, cover: 0.48, opacity: 0.8, silver: 1.3 },
       mist: { height: 3.2, distance: 65, max: 0.32 },
       stone: { variation: 0.22, cavity: 0.24, mineral: [0.78, 0.86, 0.94] },
@@ -1044,7 +1024,7 @@ const CONFIG = {
     // Strongly red pixels skip the desaturation so the wind-up telegraph never dulls.
     grade: { shadowTint: [0.9, 0.96, 1.08], highlightTint: [1.07, 1.0, 0.9], saturation: 0.8, contrast: 1.05 },
     vignette: { strength: 0.3, softness: 0.65, lowHealthAt: 0.3, lowHealthRate: 3 },   // darker, redder edges below lowHealthAt
-    grain: { amount: 0.006, ultra: 0.004 },   // fine dithering without obscuring material detail
+    grain: { amount: 0.006 },   // fine dithering without obscuring material detail
     rim: { strength: 0.32, power: 3.0, mixWhite: 0.45 },     // silhouette light on characters; colour from the level
     // Procedural surfaces. Patterns build the canvas textures (fractions of the texture size); kinds say how
     // each material family weathers (tile sizes in metres; colours multiply the base colour; `relief`: how deep joints
@@ -1231,11 +1211,11 @@ const CONFIG = {
         starUp: 1.6, scorch: 7, fade: 0.4 },
       // Ultimates III (pass 158, js/legend-fx-5.js), m and s: the ink circle `enso` m across, closing `close` s after the
       // press, its grade `half` as strong for a viewer who isn't its holder, fading over `inkFade`; each echo a brush stroke
-      // `stroke` m long; Severance's line `cutUp` off the floor, its split `split` px (`splitNormal` on Normal) for
+      // `stroke` m long; Severance's line `cutUp` off the floor, its split `split` px for
       // `splitTime` s; the giant `giantAhead` before its holder and `giantSide` to its left (in the chase camera's sight),
       // its arms `chest` up its body, see-through (`see`) while an enemy in its reach winds up, its arc's smear `smearUp` off the floor; the legion `riders` and `spearmen` strong,
       // charging at `speed` m/s, `ranks` deep in `rankGap` m rows.
-      ults3: { enso: 14, close: 0.7, half: 0.5, inkFade: 0.5, stroke: 2.4, cutUp: 1.2, split: 6, splitNormal: 4, splitTime: 0.15,
+      ults3: { enso: 14, close: 0.7, half: 0.5, inkFade: 0.5, stroke: 2.4, cutUp: 1.2, split: 6, splitTime: 0.15,
         giantAhead: 10, giantSide: 6, chest: 8.5, see: 0.35, smearUp: 2.2, riders: 8, spearmen: 10, speed: 10, ranks: 6, rankGap: 2.2 },
       // Story's four (pass 159, js/story-fx.js), m and s: the scarf `scarfUp` off the floor; the shield `shield` m tall,
       // `shieldOut` before its holder; the Seven sinking over `sevenSink`; the bell hung `bellHigh` over the boss's head,
@@ -1514,18 +1494,19 @@ const CONFIG = {
     smoke: { puffs: 40, rise: 34, size: [2.5, 11], speed: 0.06, wind: [0.45, 0, 0.18], color: 0x262020, light: 0x9a5434, opacity: 0.55 },
     // Embers (atmosphere `embers` 0..2): at most `max` sparks in a box round the camera.
     embers: { max: 700, box: [32, 16, 32], size: 0.06, maxPx: 5, color: 0xff7a30, boost: 2.4 },
-    // The Ultra preset (quality.ultra). Rendering (js/ultra-post.js) and effects (js/ultra-fx.js), drawing only.
+    // The rendering passes (js/ultra-post.js) and combat effects (js/ultra-fx.js), drawing only: the old Ultra preset's,
+    // named for it still; the presets switch them (quality's flags and budgets).
     // A level's set pieces (v7.0, its `realm`, js/realms.js; drawing only). Counts follow the preset:
-    // particles x `particles` (x `ultraBoost` on Ultra), scenery x `lowShare` on Low and x `ultraBoost` on Ultra.
+    // particles x `particles`, scenery x `lowShare` without post-processing (`bare`).
     // `coverRate`: how fast weather fades under a roof. tree: per kind its bark, crown and glow colours, its haze, the
     // trunk's share of the height, boughs and crown blobs per bough, the cap over the top, veins of light in the bark.
     // js/scenery.js (a level drawn from Blender models). paintGlow: how much of the painted walls shows in the dark; density:
     // the share of a level's trees each preset draws; tracks: prints in the snow (sizes in m across and along a foot, for a
     // body of scale 1), interiorRate: how fast the look changes through a door.
-    scenery: { paintGlow: 0.16, interiorRate: 3, density: { normal: 0.8, ultra: 1, bare: 0.45 },
+    scenery: { paintGlow: 0.16, interiorRate: 3, density: { normal: 1, bare: 0.45 },
                tracks: { count: 240, stride: 0.72, spread: 0.11, size: [0.2, 0.36], lift: 0.02, airborne: 0.3, opacity: 0.32, color: 0x5a6a80 } },
     realms: {
-      ultraBoost: 1.4, lowShare: 0.6, coverRate: 3, hazardPuff: 6,
+      lowShare: 0.6, coverRate: 3, hazardPuff: 6,
       tree: {
         rim: 0.5,
         golden: { bark: 0x8a6a34, crown: 0xffc24a, crown2: 0xffe6a0, mix: 0.3, glowColor: 0xffb030, glowAmt: 1.5, glow: 0.65, haze: 0.26, trunk: 0.5, boughs: 16, crownBlobs: 9, cap: 40, vein: 0.6, halo: 0.22 },
@@ -1571,8 +1552,7 @@ const CONFIG = {
     // Decorative budgets never reduce attack rings, sigils, flame jets or warning shapes.
     fxBudgets: {
       bare: { density: 0, capacity: 0, ribbons: 0, ribbonSub: 1, light: 0 },
-      normal: { density: 0.55, capacity: 0.55, ribbons: 4, ribbonSub: 2, light: 0.65 },
-      ultra: { density: 1, capacity: 1, ribbons: 8, ribbonSub: 4, light: 1 },
+      normal: { density: 1, capacity: 1, ribbons: 8, ribbonSub: 4, light: 1 },   // the old Ultra's: free on the laptop (pass 411)
     },
     ultra: {
       // Real-time shadows. The moon is split in two: `share` of it (open sky / roofed levels) becomes a shadow-casting
@@ -1584,11 +1564,6 @@ const CONFIG = {
       // Screen-space ambient occlusion, worked out at `scale` of the screen: `samples` taps within `radius` m.
       ao: { scale: 0.5, samples: 12, radius: 0.85, bias: 0.035, strength: 0.85, power: 1.5, keepBright: [1.2, 3.5] },
       rim: 1.35,   // character rim light x this, so bodies in shadow still read against the fog
-      // Models built at Ultra detail: `geo` x every round primitive's segments (Ultra anatomy too), `tex` x model texture
-      // size (js/bodykit.js); bodies spawned after the switch get it.
-      // Keep sculpted anatomy (> 1) and silhouette detail without multiplying tiny round parts by ~7x triangles.
-      // High's 256/512px textures already cover their size on screen; doubling them mostly adds uploads and memory.
-      models: { geo: { enemy: 1.25, player: 1.6, boss: 1.6 }, tex: 1, anatomy: true },
       // Volumetric light in the fog, analytic: the nearest `lights` point lights glow in the air out to `reach` of their
       // range (`light` scales it, by the level's fog density over `fogRef`); on open-sky levels the moon's light is
       // ray-marched through its shadow map (`moonSteps` steps out to `moonDist` m, forward-scattering `moonG`).

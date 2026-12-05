@@ -548,7 +548,7 @@ const fpsCounterShown = () => DEV || settings.fpsCounter === true;
 function applySettings() {
   hud.layout();
   const fps = document.getElementById('fpsCounter'); if (fps) fps.hidden = !fpsCounterShown();
-  const q = autoQuality.effective();   // Auto: the detected preset (js/autoquality.js)
+  const q = graphicsPreset();
   if (applySettings.graphics !== q) { applySettings.graphics = q; visuals.setQuality(q); }   // only when it changed: a quality change rebuilds shaders
   audio.setVolume(clamp(Number(settings.volume), 0, 10) / 10);
   if (typeof music !== 'undefined') music.setVolume(clamp(Number(settings.music), 0, 10) / 10);

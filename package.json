@@ -10,7 +10,8 @@
     "test": "node tests/run-all.cjs --group all",
     "test:node": "node tests/run-all.cjs --group node",
     "test:browser": "node tests/run-all.cjs --group browser",
-    "test:list": "node tests/run-all.cjs --list"
+    "test:list": "node tests/run-all.cjs --list",
+    "test:speed": "remote-test --pull .scratch/perf -- bash tools/perf-headed.sh --label speed --only tour --quality normal --spikes --gate"
   },
   "devDependencies": {
     "playwright": "1.64.1"

@@ -105,7 +105,7 @@ const { config: C } = require('../js/net-protocol.js');
     assert.equal(await a.locator('#helpTable tr').filter({ hasText: /^Lobby/ }).count(), 1, 'online help names the lobby shortcut');
     await a.waitForFunction(() => !document.getElementById('onlineParty').hidden);
     await a.screenshot({ path: '.scratch/lobby-polish/combat.png' });
-    for (const quality of ['normal', 'ultra', 'bare']) {
+    for (const quality of ['normal', 'bare']) {
       await a.evaluate(quality => { settings.graphics = quality; applySettings(); }, quality);
       await a.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       assert.deepEqual(await a.evaluate(() => ({ active: multiplayer.active(), mode: Game.mode })), { active: true, mode: 'play' }, 'preset changes preserve online play');

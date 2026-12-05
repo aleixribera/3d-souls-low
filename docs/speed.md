@@ -18,6 +18,53 @@ The game cannot remove those, so the gate counts a screen's frames over 25 ms ag
 run, and its 1% low against 57 or the blank page's, if lower. Candidates on the machine (root, Aleix's): the panel's
 self refresh (`i915.enable_psr=0` on the kernel line), and Firefox left open during runs.
 
+## Pass 411: one preset, Normal, and what each Ultra effect costs
+
+Aleix, 2026-12-05: "Make normal the only quality preset available, and it should run at a locked 60 fps on the laptop."
+Ultra, Auto and the preset choice are gone. What each of Ultra's effects costs on Normal, measured on the laptop
+(`remote-test --pull .scratch/perf -- bash tools/bench/effect-cost.sh`: the tour's Corvel walk and Rush fight, headed
+full screen with no vsync, each effect merged into Normal on its own; avg fps and the median frame in ms; one batch,
+the laptop held for it). Two plain runs of the same build read Corvel 52.6-60.9 fps and Rush 83.8-94.1: a change inside
+that spread is noise.
+
+| Ultra's effect | Corvel | Rush fight | verdict |
+|---|---|---|---|
+| none (Normal as it was) | 60.9 / 13.3 | 94.1 / 5.7 | |
+| moon shadow map, 2048 | 48.4 / 16.4 | 71.5 / 6.6 | out: 2.7 ms a frame |
+| 4x MSAA instead of FXAA | 34.1 / 19.3 | 46.3 / 7.9 | out: 11 ms in Corvel |
+| model detail and anatomy | 61.5 / 12.9 | 94.7 / 5.2 | kept |
+| full effect budget (sparks, ribbons, light) | 60.5 / 13.2 | 96.9 / 5.4 | kept |
+| AO at half size, 16 samples | 57.1 / 13.1 | 86.0 / 5.0 | not yet: inside noise, but both screens lower |
+| 5 cloud layers, Ultra mist, 4 scattering lights | 60.7 / 13.2 | 94.5 / 5.3 | kept |
+| 8 lights | 61.2 / 13.1 | 98.6 / 5.4 | kept |
+| weathered stone reflects the level | 56.8 / 12.9 | 91.7 / 5.2 | not yet: as AO |
+| every tree (density 1) | 60.7 / 13.3 | 96.3 / 5.4 | kept |
+
+Free with no measure needed: Severance's split at Ultra's 6 px, 7 afterimages a dash. Normal, unlocked, already reads
+Corvel at about 60 fps on average: the town is over budget before any effect is added (below).
+
+P1's tour on the new Normal (`npm run test:speed`, run `p1-411`, headed with vsync, the laptop held; main 1be13cf1 + this
+pass). Loads, ms from the choice to control: first visit's title 1224, title again 830, Gull Rock 1191, Corvel 2606,
+Rush 1259, all under 3 s. Screens: frames over 25 ms / 1% low / worst ms / met:
+
+| screen | p1-411 | P1 |
+|---|---|---|
+| blank WebGL page (floor) | 6 / 42.2 / 50 | |
+| menus (Story, Back, Boss Rush, Leave, twice) | 1 / 51.1 / 33 | yes |
+| Gull Rock, 30 s | 4 / 34.7 / 167 | no: one frame |
+| Corvel, 30 s | 68 / 20.0 / 233 | no |
+| Corvel's Captain, 30 s | 3 / 48.8 / 50 | yes |
+| Boss Rush fight alone, 40 s | 4 / 51.1 / 33 | yes |
+
+- **Corvel is the worst** and GPU-bound: the main thread is idle in its long frames, 17-18 ms a frame for the whole walk
+  (unlocked: about 60 fps, so any frame a little long is a missed refresh). It draws 800-1200 calls a frame: 17 foes
+  in view out to 267 m, 17-24 skinned parts each (343 skinned draws), every one drawn though most are a few pixels tall.
+  Frame time barely moves with the calls (1193 calls 17.6 ms, 785 calls 17.2 ms), so the pixels cost more than the
+  calls: next, measure the post passes (AO, scattering, the ink pass) and the water and trees on Corvel alone.
+- **Gull Rock at 6.8 s**: one 167 ms frame as the course's card shows (`course.js` draw, a program compiled, the main
+  thread idle 74 ms of it): pass 301's lesson-card frame, still there.
+- **Corvel's first frames in play** (233 and 50 ms in the first 0.1 s): the first sight of the town, as pass 301 found.
+
 ## Straight to the title (pass 301)
 
 Aleix, 2026-12-04: "the starting showcase animation can be removed, straight menu, super fast load". A launch on a new

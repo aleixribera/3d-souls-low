@@ -3,11 +3,9 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-- 413 (Corvel foes): met.
+- 417 (Tools, no fixed limits): met. Checks hold relations; Captain ties later bosses at 4 blows (`docs/story/climb-417.txt`).
 - 410 (Freeflow inputs, 1 of 1): met. Keys, mouse, pad on named actions (`js/data/actions.js`); `tests/input-schemes-browser.cjs`.
 - 409 (Freeflow heal): met. No flasks, rally, lanterns (`tests/rally.cjs`). Rush wins 83 to 93%.
-- 416 (Broken): 405's red CI fixed: striker light fades under the warning.
-- 414 (UI): FPS counter on by default met.
 - 406 (Camera, note 13, 1 of 2): settle behind facing met; tutorial reader 2 hard (block, switch). 392's sights kept.
 - 399 (Music): S5 island, boss tracks met.
 - 404 (S5 Mosshorn, 2 of 2): met; door on main (c94b86b9), lit (reader: not dark), camwalk 0, zfight 1.
@@ -27,7 +25,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 381 (Bosses, Warden 2 of 2): on main with 376; lock camera frames tall bosses whole (`frameTop`); look 5/5/5: cut.
 - S4b: Antlered Hunger (288; 375 met to the sheet; 379 four legs, moves cut), Bertil (289, 358), King's Blade (291, BACKLOG). 9 to go.
 - Judge won: Agathe, Ringer, Tree, Gemini, Ostrey, Hollis, Oswin, Castellans, Bertil
-- Speed: P1 2/2 (301), open: Gull Rock 1st frame, card; 377 warm browser; 390 met: CI 6-7 min, walk tools faster
+- 411 (Speed P1, 1 of 2): Normal only; Ultra costs `docs/speed.md`; `npm run test:speed` met save Corvel, Gull Rock card.
 - Rush waits on S4, then R5a; bug fixes only.
 
 ## Works

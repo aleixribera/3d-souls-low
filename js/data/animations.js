@@ -222,7 +222,7 @@ const ANIM_SETTINGS = {
   // `life` s, at most `perDash` per dash by effect budget (`pool` figures in all); a perfect dodge's are `dodge`. A copy
   // is lit at its edges and `core` of that across its middle, and fades in as the body leaves it (`clear`: from, to m);
   // one nearer the camera that covers the body on screen keeps `inLine` of its brightness (bodies `cover` m round).
-  afterimage: { pool: 8, gap: 0.55, life: 0.28, opacity: 0.7, core: 0.2, clear: [0.35, 0.9], inLine: 0.12, cover: 0.5, color: 0x9cc8ff, perDash: { bare: 2, normal: 5, ultra: 7 },
+  afterimage: { pool: 8, gap: 0.55, life: 0.28, opacity: 0.7, core: 0.2, clear: [0.35, 0.9], inLine: 0.12, cover: 0.5, color: 0x9cc8ff, perDash: { bare: 2, normal: 7 },
                 // pass 319: a perfect dodge's copies 0.55 bright (was 0.8), and all clear 4x as fast once the counter swings
                 // (`counterFade`): the judges saw the counter's first frames "washed out by the dodge's glow".
                 // (pass 341) 0.3 and bluer (was 0.55, 0xd8ecff): a fresh play's dash-into step still went white round the body

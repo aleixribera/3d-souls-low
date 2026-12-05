@@ -31,17 +31,9 @@ const { createServer } = require('../server/index.cjs');
       if (!style) {
         assert.equal(r.style, 'cel', 'the default look is cel');
         assert.equal(r.sceneDepth, true, 'on Normal the default inks from the scene depth (no pre-pass)');
-        // Ultra (MSAA) takes the pre-pass after the light pass, before bloom; back on Normal, the scene depth right after the scene.
-        const at = async q => page.evaluate(async q => {
-          visuals.setQuality(q); const f = styleLab.frames;
-          while (styleLab.frames < f + 3) await new Promise(r => requestAnimationFrame(r));
-          const L = visuals.composer.passes;
-          return { index: L.indexOf(styleLab.pass), bloom: L.indexOf(visuals.passes.bloom), sceneDepth: styleLab.sceneDepth };
-        }, q);
-        const ultra = await at('ultra'), normal = await at('normal');
-        assert.deepEqual([ultra.index, ultra.sceneDepth], [ultra.bloom - 1, false], `Ultra: pre-pass before bloom (${JSON.stringify(ultra)})`);
-        assert.deepEqual([normal.index, normal.sceneDepth], [1, true], `Normal again: scene depth after the scene (${JSON.stringify(normal)})`);
-        assert.deepEqual(errors, [], 'quality changes: errors');
+        // The scene depth right after the scene (Normal, the one preset since pass 411, has no MSAA pre-pass).
+        const normal = await page.evaluate(() => { const L = visuals.composer.passes; return { index: L.indexOf(styleLab.pass), sceneDepth: styleLab.sceneDepth }; });
+        assert.deepEqual([normal.index, normal.sceneDepth], [1, true], `Normal: scene depth after the scene (${JSON.stringify(normal)})`);
       }
       passes[style || 'none'] = r.passes;
       console.log(`${style || 'no style'} (${r.style}): ${r.passes} passes, ${r.frames} style frames, clean`);

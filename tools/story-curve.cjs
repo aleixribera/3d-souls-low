@@ -15,15 +15,20 @@
 // to the boss). Loose foes (`dispersed`) are not fought.
 // LEVEL=corvel or --level=corvel (pass 217, PLAN S4): a Story run's level (js/story-run.js, a `story` block) instead of the old road: its
 // boss zone (or with FOES its other zones) with that zone's own `might`, no flasks since pass 409 (rally heals in the fight), and
-// the tries a fall costs (MIGHT='{"damage":1.5}' tries a might in place of the zone's): a new player should beat the boss in 2-4 tries (wins 25-50%), a skilled one in 1-2 (50%+).
+// the tries a fall costs (MIGHT='{"damage":1.5}' tries a might in place of the zone's); tries are measured, never held to a band (pass 417, VISION: no fixed limits).
 // NO_TURNS=1 (pass 273): LEVEL's fights without its attack turns (js/crowd.js), which they otherwise fight with.
 // CONF='{"storyRun":{"foes":{"damage":1}}}' (pass 266) merges into CONFIG first, for a before-and-after.
 // Each row's `lost`: the health the player lost in a fight, as a share of a full bar; `healed` (pass 409, no flasks): the
 // health won back in it (rally, Finishing Blows, a stun's opening).
 // CLIMB=1 (pass 272, Aleix's notes 1-6): LEVEL=gull-rock,corvel fights every gated zone of each level in its order, its
 // boss's last, and prints the climb: the health each fight takes, its boss's toll, and the checks (no fight under a tenth
-// of its boss's toll nor over it, the later half of the way at least the earlier, 1-3 tries at the last boss) plus the boss's blows
-// as shares of a full bar (4-5 leave a full-health player one from death, none over a third). A level's boss: a boss def,
+// of its boss's toll nor over it, the later half of the way at least the earlier) plus each boss's blows as shares of a
+// full bar. (pass 417, VISION "no fixed limits": no count is held to a band; the checks are relations and real bugs.)
+// Across the levels given (LEVEL=corvel,mosshorn,hookrock,hushfall), the relations: the first boss the most forgiving (a
+// full player survives more of his median blows than of any later boss's), each boss harder than the one before (a new
+// player wins less often, past the noise of the trials), and the foes growing as a trend (the line through each level's
+// foe count rises; one level may have fewer). Real bugs fail: a boss never beaten, a blow that kills a full player.
+// The tries and a level's `story.tries` guide are printed, never held. A level's boss: a boss def,
 // a `boss` placement, or its `story.boss` (Gull Rock's Hob). Each fight's might is the game's own (levelMight).
 // MASH=1 (pass 272, note 3): the player only mashes light attack at the nearest foe (no roll or guard): it should
 // lose real health (a fifth of a bar or more) in every fight.
@@ -162,7 +167,7 @@ if (process.env.STORY_CHILD) {
 
 // The climb (CLIMB=1): each level's fights in order, then its boss, and the checks of Aleix's notes 1-6 (pass 272).
 function printClimb(rows) {
-  const pct = v => (v * 100).toFixed(0).padStart(3) + '%', fails = [];
+  const fails = [];
   const judged = !process.env.MASH && !process.env.SKILLED;   // the climb's checks are the new player's (note 1); the masher's its own
   console.log(`# Story's climb, every zone in order, ${trials} fights each, ${process.env.MASH ? 'MASH (light attack only)' : process.env.SKILLED ? 'SKILLED' : 'the default bot (a friend new to the genre)'}`);
   const levels = [...new Set(rows.map(r => r.level))];
@@ -183,17 +188,41 @@ function printClimb(rows) {
       if (late < early) fails.push(`${level}: the second half of the way (${pct(late)}) is easier than the first (${pct(early)})`);
     }
   }
-  const last = rows.filter(r => r.isBoss).pop();
-  if (last && !process.env.MASH && !process.env.SKILLED) {
-    const tries = last.wins ? last.fights / last.wins : Infinity;
-    // (pass 400) its level's own band (`story.tries`, PLAN S5: later islands 3-6), else 1-3
-    const LV = global(probe, 'ALL_LEVELS').find(l => l.id === last.level), [lo, hi] = (LV && LV.story && LV.story.tries) || [1, 3];
-    if (tries < lo || tries > hi) fails.push(`${last.label}: a new player's tries ${tries.toFixed(1)}, not ${lo}-${hi}`);
-  }
-  if (last) blows(last, fails);
+  relations(rows, fails, judged);
   console.log(fails.length ? 'CHECKS FAIL:\n  ' + fails.join('\n  ') : 'CHECKS: ok');
 }
-// The last boss's blows in Story, each hit as a share of a full player bar (the game's might for his zone; fires apart).
+// (pass 417) The relations across the levels, in their order: measured values printed, relations and real bugs checked.
+function relations(rows, fails, judged) {
+  const levels = [...new Set(rows.map(r => r.level))], bosses = rows.filter(r => r.isBoss), probeL = id => global(probe, 'ALL_LEVELS').find(l => l.id === id);
+  const told = bosses.map(r => ({ r, b: blows(r, fails) }));
+  for (const { r, b } of told) {
+    const LV = probeL(r.level), guide = LV && LV.story && LV.story.tries;
+    if (!r.wins && !process.env.MASH) fails.push(`${r.label}: never beaten in ${r.fights} fights`);
+    console.log(`${r.level.padEnd(10)} boss ${r.label.padEnd(14)} wins ${pct(r.wins / r.fights)}  tries ${r.wins ? (r.fights / r.wins).toFixed(1) : 'never'}${guide ? ` (guide ${guide[0]}-${guide[1]})` : ''}  survives ${b.survives} median blows`);
+  }
+  if (judged && told.length >= 2) {
+    const [first, ...later] = told, most = Math.max(...later.map(t => t.b.survives));
+    console.log(`first boss forgiving: ${first.r.label} survives ${first.b.survives} median blows, later bosses at most ${most}`);
+    if (first.b.survives <= most) fails.push(`${first.r.label}: a full player survives ${first.b.survives} of his median blows, no more than a later boss's ${most}`);
+    for (let k = 1; k < told.length; k++) {
+      const a = told[k - 1].r, b = told[k].r, pa = a.wins / a.fights, pb = b.wins / b.fights, p = (a.wins + b.wins) / (a.fights + b.fights);
+      const noise = 2 * Math.sqrt(p * (1 - p) * (1 / a.fights + 1 / b.fights));   // two standard errors of the difference
+      console.log(`harder than the last: ${b.label} wins ${pct(pb)} against ${a.label}'s ${pct(pa)} (noise ${pct(noise)})`);
+      if (pb - pa > noise) fails.push(`${b.label}: a new player wins ${pct(pb)}, clearly more than ${a.label}'s ${pct(pa)} the boss before`);
+    }
+  }
+  if (levels.length >= 2) {
+    const byId = global(probe, 'ENEMY_BY_ID'), isBossDef = global(probe, 'isBossDef');
+    const counts = levels.map(id => { const L = probeL(id) || {}, boss = L.story && L.story.boss;
+      return (L.gated || []).reduce((n, g) => n + (g.enemies || [g]).filter(m => !(m.boss || m.enemy === boss || isBossDef(byId[m.enemy]))).length, 0); });
+    const n = counts.length, mx = (n - 1) / 2, my = counts.reduce((a, b) => a + b, 0) / n;
+    const slope = counts.reduce((s, y, x) => s + (x - mx) * (y - my), 0) / counts.reduce((s, _, x) => s + (x - mx) ** 2, 0);
+    console.log(`foes grow as a trend: ${levels.map((id, k) => `${id} ${counts[k]}`).join(', ')} (${slope >= 0 ? '+' : ''}${slope.toFixed(1)} a level)`);
+    if (slope <= 0) fails.push(`the foes do not grow from level to level: ${counts.join(', ')}`);
+  }
+}
+// A boss's blows in Story, each hit as a share of a full player bar (the game's might for his zone; fires apart). Returns
+// how many median blows a full player survives; a blow that takes a full bar (a one-shot) fails.
 function blows(r, fails) {
   const sim = createSimulation(); setup(sim);
   const L = global(sim, 'ALL_LEVELS').find(l => l.id === r.level), z = zoneOf(sim, r.level, r.label), id = r.label.split('+')[0];
@@ -202,9 +231,10 @@ function blows(r, fails) {
   const full = global(sim, 'PLAYER_DEF').stats.maxHp, def = e.baseDef, list = [];
   for (const a of def.attacks) for (const h of a.hits) if (h.damage || a.damage) list.push([a.id, e.blow(h.damage || a.damage) / full]);
   const shares = list.map(b => b[1]).sort((a, b) => a - b), median = shares[Math.floor(shares.length / 2)], top = list.reduce((a, b) => (b[1] > a[1] ? b : a));
-  const toDeath = Math.ceil(1 / median - 1e-9);
-  console.log(`${id}: his blows take ${pct2(shares[0])}-${pct2(top[1])} of a full bar (median ${pct2(median)}, the most: ${top[0]}); ${toDeath - 1} median blows leave a full player one from death; fires ${e.fireless ? 'none' : 'on'}`);
-  if (top[1] > 1 / 3 + 1e-9) fails.push(`${id}: ${top[0]} takes ${pct2(top[1])}, over a third`);
-  if (toDeath - 1 < 4 || toDeath - 1 > 5) fails.push(`${id}: ${toDeath - 1} median blows leave one from death, not 4-5`);
+  const survives = Math.ceil(1 / median - 1e-9) - 1;
+  console.log(`${id}: his blows take ${pct2(shares[0])}-${pct2(top[1])} of a full bar (median ${pct2(median)}, the most: ${top[0]}); a full player survives ${survives} median blows; fires ${e.fireless ? 'none' : 'on'}`);
+  if (top[1] >= 1 - 1e-9) fails.push(`${id}: ${top[0]} takes ${pct2(top[1])}, a one-shot`);
+  return { survives, median, top: top[1] };
 }
+function pct(v) { return (v * 100).toFixed(0).padStart(3) + '%'; }
 function pct2(v) { return (v * 100).toFixed(0) + '%'; }
