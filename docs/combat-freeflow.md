@@ -17,7 +17,7 @@ better way, never the goals (one system, no magic healing, fair signals, keyboar
 - **Danger:** a crowd foe's hit is small; a flow broken by many hits hurts. The specials and bosses are the threat.
   The player rarely dies to the crowd alone.
 
-## The keys (two hands on the keyboard, little changes)
+## The keys (full table under Inputs)
 
 - **J (or left mouse button), attack:** fast strikes that chain. Push toward a foe and attack: the player zips to him across several metres.
   No lock-on ("YES. Biggest change probably"): the direction picks the target; against a boss the camera frames him
@@ -38,33 +38,44 @@ better way, never the goals (one system, no magic healing, fair signals, keyboar
 - **No heavy attack: K goes** (Aleix, 2026-12-05: "I am thinking about removing the "K" heavy attack aswell" ... "Yes").
   One attack key; weight comes from finishers the combo throws in by itself every few strikes; stuns and knockdowns
   move to the E special; tough or shielded foes break to a counter, a dodge to their back, or the special.
-- **L (or right mouse button):** tapped on a **blue** signal, counters (on a boss the same tap is the parry); held, blocks.
+- **L (or right mouse button):** tapped on a **blue** signal, counters (on a boss the same tap is the parry). No block.
 - **Shift:** dash/roll, the dodge for **red** attacks. **Space:** jump, also clears a red sweep.
-- **E:** the combo special (a takedown or a throw that downs several), freed by removing manual heals.
+- **E:** the stun, any time; with a high combo, the takedown (freed by removing manual heals).
 - **F:** light and rest at a lantern, talk, read.
 
-## Mouse and keyboard, both always (Aleix, 2026-12-05)
+## Inputs (Aleix's input grilling, 2026-12-05)
 
-- "Also thinking about using the mouse as an input instead of 2 hands on the keyboard? ... "J" is LMB and "L" is RMB
-  ... This also allows the player to move the camera, keep both systems working always."
-- Two ways to play, both always on, no setting to switch: **keyboard alone** (J attack, L counter/block, the camera
-  turns itself) and **keyboard and mouse** (left button attack, right button counter/block, the mouse turns the camera).
-  Both: WASD move, Shift dodge, Space jump, E special, F interact.
-- Mouse look takes the camera while the mouse moves; when it rests (about 1.5 s) the automatic camera eases back in,
-  never with a snap; a fight's framing still keeps every foe in view. Pointer lock on a click in play (the scripted
-  page keeps its fake lock, `js/boot.js`). Phone and pad keep their own controls.
-- The tutorial shows the keys of whichever the player last used (a mouse click shows mouse prompts).
+Compared with the Batman and Shadow of War layouts; his answers decided each row. Three ways, all always on, no
+setting to switch: keyboard alone, keyboard and mouse, controller ("keep both systems working always"; "controller
+should be very well supported, copy Batman and Shadow of War inputs").
 
-## Controller, as well supported as the keyboard (Aleix, 2026-12-05)
+| Action | Keyboard | Mouse | Pad (Xbox / PlayStation) |
+|---|---|---|---|
+| Move | WASD | | left stick |
+| Attack (zips into the foe) | J | left button | X / Square |
+| Counter (blue; a boss's parry) | L | right button | Y / Triangle |
+| Dodge (red); toward a foe vaults over him | Shift | | B / Circle |
+| Jump | Space | | A / Cross |
+| Stun any time; with a high combo, the takedown | E | middle button | RT / R2 |
+| Interact, light a lantern | F | | RB / R1 |
+| Abilities | 1-4 | | D-pad |
+| Camera | turns itself; I brings it behind | the mouse | right stick; R3 behind |
+| Pause | Esc | | Start / Options |
 
-- "Also, controller should be very well supported, copy Batman and Shadow of War inputs." Their layout (Xbox names;
-  the same buttons on a PlayStation pad):
-  - **X** attack (zips, as J); **Y** counter (as L), held to block; **B** the combo special (as E: stun, takedown);
-    **A** jump, and A twice quickly the dodge/roll (their evade), Shift's job; **left stick** move, **right stick**
-    the camera (as the mouse: eases back to automatic when it rests); **RB** interact, light a lantern; **Start** pause.
-  - The pad's current bindings in `js/input.js` move to this layout; no mouse or key needed anywhere, menus included.
-- Prompts and the tutorial show pad buttons when a pad was last used; rumble on landed hits, counters and takedowns
-  (light, off with reduced motion). Check: the tutorial and Corvel played start to finish on a pad alone.
+- **No block** (Q1): L only counters; red is dodged. Neither reference game blocks.
+- **No heavy** (K removed): weight comes from finishers the combo throws in by itself.
+- **Stun** (Q2): any time, opens shielded and armoured foes; pressed with a high combo it is the takedown (Q3: one
+  key, no chords). Pad: on a trigger ("Can we use Circle (B) to dodge? We don't need the stun, or we can have it on
+  one of the triggers", Q4; "Stun into R2 maybe"), so jump and dodge never wait on a double tap.
+- **Vault** (Q6): a dodge toward a foe in reach vaults over him.
+- **Camera keys** (Q5): U and O go; I stays as "camera behind". Mouse look and the right stick take the camera while
+  they move; when they rest (about 1.5 s) the automatic camera eases back in, never a snap; a fight's framing keeps
+  every foe in view. Pointer lock on a click in play (the scripted page keeps its fake lock, `js/boot.js`).
+- **Lock-on and flask keys** go (Q, Tab, R3 lock, E flask).
+- Prompts and the tutorial show the keys of whatever the player last used. Pad rumble on landed hits, counters and
+  takedowns (light, off with reduced motion). Phone touch controls follow the same actions.
+- Check: the tutorial and Corvel played start to finish three times, on the keyboard alone, with the mouse, on a pad
+  alone; no step asks for another device; the key-binding menu lists exactly these actions.
 
 ## Signals: one colour language, taught
 
