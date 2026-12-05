@@ -468,8 +468,12 @@ Object.assign(Game, {
     c.lift = snap || c.lift === undefined ? (lifted ? B.lift : 0) : c.lift + ((lifted ? B.lift : 0) - c.lift) * (1 - Math.exp(-B.heightRate * dt));
     // (pass 325, Aleix: "no harsh movements") a critically damped spring, not an exponential: a wall coming into the boom
     // starts the pull-in gently instead of with a jump in speed (the hard limit below still holds the camera off walls)
+    // (pass 404) what it wants moves at most `slew` shares a second: a shelf coming behind the camera on a stair (Mosshorn's
+    // root slide) dropped it by half the boom in one step, and the spring's first pull jumped the camera's speed 0.14 m a
+    // step (tools/camera-walk.cjs `stair`, bar 0.06). A wall cutting in still holds it at once (the hard limit below).
+    if (snap || c.want === undefined) c.want = want; else c.want += clamp(want - c.want, -B.slew * dt, B.slew * dt);
     if (snap) { c.boom = want; c.boomV = 0; }
-    else { const w = want < c.boom ? B.inRate : B.outRate, v = c.boomV || 0; c.boomV = v + (w * w * (want - c.boom) - 2 * w * v) * dt; c.boom = Math.max(0, c.boom + c.boomV * dt); }
+    else { const w = c.want < c.boom ? B.inRate : B.outRate, v = c.boomV || 0; c.boomV = v + (w * w * (c.want - c.boom) - 2 * w * v) * dt; c.boom = Math.max(0, c.boom + c.boomV * dt); }
     // height: eased toward the floor and roof margins at the camera's own place, never inside them by the hard ones
     const cy0 = base + (height + c.lift) * Math.max(c.boom, 0.5) + (1 - c.boom) * K.closeRaise;
     let x = piv.x + ox * c.boom, z = piv.z + oz * c.boom;

@@ -3,7 +3,7 @@
 // brown coat sinks into the decks.) Headless Edge on Normal, 1280x720 at 1x, the game camera behind the player, the
 // clock stopped, in the three places the judges saw: Brann's deck (corvel-captain), the market's fight
 // (several-foes: its Torchboys stood round him) and Gull Rock's yard (the old gull-rock-spar frame: the yard replaced
-// the spar in pass 313). Each place: the frame as drawn (`pc-<place>.jpg`), then a mask drawn of the same view (the
+// the spar in pass 313); and Mosshorn's night (pass 404). Each place: the frame as drawn (`pc-<place>.jpg`), then a mask drawn of the same view (the
 // player white, other bodies grey, the world black) to find his visible silhouette, and the frame read back:
 //   `body`  the mean luma (Rec. 709, 0..255) of his silhouette;
 //   `ring`  the mean luma of the world (not another body) `RING[0]`..`RING[1]` px outside it, the ground round him;
@@ -33,6 +33,14 @@ const PLACES = [
   // nearest equivalent (js/levels/corvel.js SPOTS), come in from its `from` side.
   ['several-foes', 'corvel', 53, 16.1, 0, Math.atan2(7, 3.9), [[null, 3.5, -1.8], [null, 4.5, 1.6], [null, 2.4, 2.6]]],
   ['gull-rock-yard', 'gull-rock', null, null, 0, null, []],
+  // (pass 404) Mosshorn at night (a fresh reader: "the player a black shape on a dark floor"): four fights down the hole,
+  // stood at each one's way in facing its spot (js/levels/mosshorn.js SPOTS), and the Hunger's nave. Run them alone with
+  // only=mh-rim,mh-caps-a,mh-grotto,mh-fen-centre,mh-nave.
+  ['mh-rim', 'mosshorn', -60.6, 42.4, 48, 1.329, [[null, 3.5, -1.6], [null, 4.5, 1.6]]],
+  ['mh-caps-a', 'mosshorn', 32, 55.4, 38, 2.406, [[null, 3.5, -1.6], [null, 4.5, 1.6]]],
+  ['mh-grotto', 'mosshorn', -56.5, -30, 3, -0.158, [[null, 3.5, -1.6], [null, 4.5, 1.6]]],
+  ['mh-fen-centre', 'mosshorn', -23.6, 24.5, 0, 1.118, [[null, 3.5, -1.6], [null, 4.5, 1.6]]],
+  ['mh-nave', 'mosshorn', -15, 0, 1.2, 1.571, [['antlered', 5, 0]]],
 ];
 
 (async () => {
@@ -152,18 +160,24 @@ const PLACES = [
         for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) { const i = y * w + x; let v = D[i];
           if (x < w - 1) v = Math.min(v, D[i + 1] + 1); if (y < h - 1) { v = Math.min(v, D[i + w] + 1); if (x < w - 1) v = Math.min(v, D[i + w + 1] + 1); if (x) v = Math.min(v, D[i + w - 1] + 1); } D[i] = v; }
         const L = i => 0.2126 * d[i * 4] + 0.7152 * d[i * 4 + 1] + 0.0722 * d[i * 4 + 2];
-        let bn = 0, bs = 0, rn = 0, rs = 0;
+        let bn = 0, bs = 0, rn = 0, rs = 0; const bc = [0, 0, 0], rc = [0, 0, 0];
         for (let i = 0; i < w * h; i++) {
-          if (k[i] === 2) { bn++; bs += L(i); }
-          else if (k[i] === 0 && D[i] >= RING[0] && D[i] <= RING[1]) { rn++; rs += L(i); }
+          if (k[i] === 2) { bn++; bs += L(i); for (let c = 0; c < 3; c++) bc[c] += d[i * 4 + c]; }
+          else if (k[i] === 0 && D[i] >= RING[0] && D[i] <= RING[1]) { rn++; rs += L(i); for (let c = 0; c < 3; c++) rc[c] += d[i * 4 + c]; }
         }
-        return { body: bn ? bs / bn : 0, ring: rn ? rs / rn : 0, bodyPx: bn, ringPx: rn };
+        // (pass 404) the colour apart as well as the value: CIE76 deltaE of the mean colours (a tan coat on a teal floor of
+        // the same luma reads, which `gap` cannot see). Printed beside the gap; the bar stays the gap's.
+        const lab = ([r, g, b]) => { const f = v => { v /= 255; return v > 0.04045 ? ((v + 0.055) / 1.055) ** 2.4 : v / 12.92; };
+          const R = f(r), G = f(g), B = f(b), X = (0.4124 * R + 0.3576 * G + 0.1805 * B) / 0.9505, Y = 0.2126 * R + 0.7152 * G + 0.0722 * B, Z = (0.0193 * R + 0.1192 * G + 0.9505 * B) / 1.089;
+          const t = v => v > 0.008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116; return [116 * t(Y) - 16, 500 * (t(X) - t(Y)), 200 * (t(Y) - t(Z))]; };
+        const A = lab(bc.map(v => v / (bn || 1))), Bl = lab(rc.map(v => v / (rn || 1)));
+        return { body: bn ? bs / bn : 0, ring: rn ? rs / rn : 0, bodyPx: bn, ringPx: rn, dE: Math.hypot(A[0] - Bl[0], A[1] - Bl[1], A[2] - Bl[2]) };
       }, RING);
       m.gap = Math.abs(m.body - m.ring);
       const ok = m.bodyPx > 500 && m.ringPx > 500 && m.gap >= GAP;
       if (!ok) fail = true;
       rows.push({ name, place, turn, ...m, foes: stood });
-      console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${name.padEnd(15)} body ${m.body.toFixed(0).padStart(3)}  ring ${m.ring.toFixed(0).padStart(3)}  gap ${m.gap.toFixed(1).padStart(5)} (need ${GAP})  ${m.bodyPx} / ${m.ringPx} px  foes: ${stood.join(', ') || '-'}`);
+      console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${name.padEnd(15)} body ${m.body.toFixed(0).padStart(3)}  ring ${m.ring.toFixed(0).padStart(3)}  gap ${m.gap.toFixed(1).padStart(5)} (need ${GAP})  dE ${m.dE.toFixed(0).padStart(3)}  ${m.bodyPx} / ${m.ringPx} px  foes: ${stood.join(', ') || '-'}`);
     }
   } finally {
     if (ctx) await ctx.close();

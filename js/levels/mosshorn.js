@@ -234,7 +234,9 @@ const MOSSHORN = (() => {
     sea: { y: WATER, shallow: 0x1e4a4a, mid: 0x163a40, deep: 0x0c2230, foam: 0x6ab8a8, mark: 0x3a7a78, marks: 0.2, centre: [0, 0], size: 700, fade: [90, 300] },
     far: 600,
     land: [
-      { outline: ring(-180, 0), top: 47.97, kind: 'rock' }, { outline: ring(0, 180), top: 47.97, kind: 'rock' },   // the rim, all round
+      // the rim, all round: (pass 404) 4 cm under the rim shelf's own rock (s.y - 0.03), which it overlaps by half a metre
+      // (the glitch sweep's largest z-fight, 26 m2 flickering under the rim's edge)
+      { outline: ring(-180, 0), top: 47.93, kind: 'rock' }, { outline: ring(0, 180), top: 47.93, kind: 'rock' },
       under(sh.rim, -62, -26), under(sh['hat-hill'], -26, 16), under(sh['caps-a'], 16, 60), under(sh['caps-b'], 60, 101),
       under(sh['wreck-root'], 101, 134), under(sh.crash, 134, 194), under(sh.hollow, 194, 232), under(sh.grotto, 232, 284),
     ],
@@ -272,9 +274,15 @@ const MOSSHORN = (() => {
   // here, debris 0.1, now inline.
   const atmosphere = { debris: 0.1,
     background: 0x0c1422, fog: 0x10202a, fogDensity: 0.006,
-    moon: { color: 0xb8d0ff, intensity: 2.6, position: [-40, 90, 30] }, ambient: { color: 0x6a8aa0, intensity: 1.5 },
-    hemi: { sky: 0x5a7aa8, ground: 0x2a4a40, intensity: 0.8 }, exposure: 0.7, rim: 0x9ad8e0, embers: 0, dust: 0.25,
-    grade: { shadowTint: [0.8, 0.95, 1.2], highlightTint: [0.95, 1.02, 1.05], saturation: 1.1 },
+    // (pass 404) a fresh reader: "too dark and all one blue, the player a black shape on a dark floor" (his body 12-19 of
+    // 255 by tools/player-contrast-check.cjs). A whiter moon, a teal fill in place of the blue (the style board's floor),
+    // and a soft light from the player's side on the figures that take it (`front`: him, the hole's foes, the Hunger), so
+    // they keep their own colours at night.
+    // The floor stays a night teal and the figures take the light (a brighter fill lifted the floor with them: gap no wider).
+    moon: { color: 0xdce8ff, intensity: 2.4, position: [-40, 90, 30] }, ambient: { color: 0x7a9898, intensity: 1.1 },
+    hemi: { sky: 0x7aa8b0, ground: 0x3a5a48, intensity: 0.6 }, exposure: 0.8, rim: 0x9ad8e0, embers: 0, dust: 0.25,
+    front: { color: 0xf4ece0, intensity: 5 },   // the player takes it in full (his `front` 1), the foes about half
+    grade: { shadowTint: [0.92, 1.0, 1.04], highlightTint: [1.0, 1.0, 0.98], saturation: 1.15 },
     sky: { zenith: 0x0a1428, sun: 0xb8d0ff, sunDir: [-0.3, 0.8, 0.2] },
     surface: { moss: 0.5, grime: 0.4 }, banners: [0xa02a2a, 0x2a4a8a] };
   const op = shot('opening'), an = shot('antlers');

@@ -77,6 +77,7 @@ const CONFIG = {
     // only `hardMargin` m from a wall, or `hardFloor` m from a floor or roof, moves it at once. Its height eases at `heightRate`.
     // Where the boom raised `lift` m fits `liftGain` further (clutter behind the player), it rises over it.
     boom: { inRate: 14, outRate: 3.5,   // (pass 325) now spring rates (1/s), critically damped
+            slew: 7,   // (pass 404) the most the share it wants moves in a second, so the spring never starts with a jump
             ahead: 0.35, aheadSlack: 0.15, hardMargin: 0.2, hardFloor: 0.25, heightRate: 6, lift: 1.6, liftGain: 0.25,
             pivotRate: 14,   // how fast (1/s) the trailing pivot closes on the player while something stands between them
             uphill: 0.7 },   // (pass 392) the share of a stair's rise from him to the camera that it climbs over him

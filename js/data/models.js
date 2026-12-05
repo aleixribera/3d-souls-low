@@ -205,7 +205,9 @@ MODEL_DEFS.wanderer = {
     // `ink` (pass 324): his own heavier ink line, and the coat a value step darker, so he stands off the decks and sand
     // (4 of 5 judges: the brown coat sank into them); tools/player-contrast-check.cjs
     ink: { width: 0.016, slots: ['coat', 'trim', 'trousers', 'boots', 'hat', 'hair', 'skin', 'shirt', 'belt'] },
-    faction: 'pirate', budget: 'player', fit: 1.0, limbSides: 8, rim: 1.1, weaponGlow: 0xc8ccd4,   // (pass 253) the cutlass silver from behind too; brighter (pass 259): edge-on it read as a dark line
+    // `front` 1 (pass 404): he takes a level's light from his side (atmosphere.front) in full: at Mosshorn's night his coat
+    // read black on the floor (tools/player-contrast-check.cjs mh-*); levels without one draw him as before
+    faction: 'pirate', budget: 'player', fit: 1.0, limbSides: 8, rim: 1.1, front: 1, weaponGlow: 0xc8ccd4,   // (pass 253) the cutlass silver from behind too; brighter (pass 259): edge-on it read as a dark line
     proportions: MODEL_DEFS.wanderer.proportions, limbs: MODEL_DEFS.wanderer.limbs,
     posture: { chest: [0.1, 0, 0], neck: [0.06, 0, 0], head: [0.02, 0, 0], elbowL: [-0.15, 0, 0], elbowR: [-0.28, 0, 0] },
     materials: {
