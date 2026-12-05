@@ -1358,11 +1358,12 @@ function validateData({ visual = true } = {}) {
     }
     if ('wind' in L) {   // (pass 432) a level's gusts (js/wind.js)
       const W = L.wind, pair = v => Array.isArray(v) && v.length === 2 && v.every(num) && v[0] > 0 && v[0] <= v[1] && v[1] <= 60;
-      need(W && typeof W === 'object' && Object.keys(W).every(k => ['calm', 'gust', 'push', 'fling', 'first', 'dirs', 'seed', 'mills'].includes(k)) && pair(W.calm) && pair(W.gust)
+      need(W && typeof W === 'object' && Object.keys(W).every(k => ['calm', 'gust', 'push', 'fling', 'first', 'dirs', 'seed', 'mills', 'flags'].includes(k)) && pair(W.calm) && pair(W.gust)
         && num(W.push) && W.push >= 0 && W.push < CONFIG.player.walkSpeed / CONFIG.wind.player && num(W.fling) && W.fling >= 0 && W.fling <= 60
         && (W.first === undefined || (num(W.first) && W.first >= 0)) && (W.dirs === undefined || (Array.isArray(W.dirs) && W.dirs.length > 0 && W.dirs.every(num)))
-        && (W.seed === undefined || Number.isInteger(W.seed)) && (W.mills === undefined || (Array.isArray(W.mills) && W.mills.every(m => Array.isArray(m) && m.length >= 3 && m.length <= 4 && m.every(num)))),
-        `${where}: wind takes calm and gust ([min, max] s, 0 to 60), push (m/s: the player's share of it under his walk, so he can always walk into it), fling (m/s², 0 to 60), first (s), dirs ([rad]), seed (whole) and mills ([[x, z, tall, yaw?]], js/wind-view.js).`);
+        && (W.seed === undefined || Number.isInteger(W.seed)) && (W.mills === undefined || (Array.isArray(W.mills) && W.mills.every(m => Array.isArray(m) && m.length >= 3 && m.length <= 4 && m.every(num))))
+        && (W.flags === undefined || (Array.isArray(W.flags) && W.flags.every(f => Array.isArray(f) && f.length === 3 && f.every(num)))),
+        `${where}: wind takes calm and gust ([min, max] s, 0 to 60), push (m/s: the player's share of it under his walk, so he can always walk into it), fling (m/s², 0 to 60), first (s), dirs ([rad]), seed (whole), mills ([[x, z, tall, yaw?]], js/wind-view.js) and flags ([[x, z, y]]).`);
       need(W.gust && W.gust[0] > CONFIG.wind.rise + CONFIG.wind.fall - 1e-9 || !Array.isArray(W.gust), `${where}: a gust blows longer than it takes to rise and fall (CONFIG.wind).`);
     }
     if ('noise' in L) {   // (pass 388) what a level's players are heard doing (js/game-level.js noise)

@@ -21,6 +21,7 @@ const FILES = {
   'hunger': { sources: ['hunger'] },   // the Antlered Hunger of Mosshorn (pass 257, PLAN S4b: the world card's moss stag)
   'hookrock-foes': { sources: ['hr_bolter', 'hr_turnkey', 'hr_chaingang', 'hr_hound', 'hr_trusty'] },   // (pass 380) Hook Rock's own foes (tools/blender/hookrock_kit.py)
   'hushfall-places': { sources: ['hf_hut'] },   // (pass 427) Hushfall's red-roofed huts (the style board), placed by harbour.pieces
+  'guststrait-places': { sources: ['gs_places'] },   // (pass 445) Gust Strait's stone places: bollards, lock gates, toll booths (harbour.pieces)
   'hushfall-foes': { sources: ['hf_echo', 'hf_timekeeper', 'hf_dog', 'hf_carillon'] },   // (pass 395) Hushfall's own foes (tools/blender/hookrock_kit.py)
   'wreckthrone-foes': { sources: ['wt_deckhand', 'wt_topman', 'wt_elder', 'wt_surgeon'] },   // (pass 436) the Wreck Throne's own foes (tools/blender/hookrock_kit.py)
   'starspire-places': { sources: ['ss_places'] },   // (pass 447) Starspire's lighthouse, observatory, arches, statues and prisms, placed by harbour.pieces

@@ -55,6 +55,14 @@ const walks = L.ramps.filter(r => /^walk-/.test(r.id)).concat(L.rooms.filter(r =
 assert.ok(walks.length > 0 && walks.every(r => r.railGuard >= 2 && !r.railLets), 'every walkway railed, its guard holding foes too');
 const ys = L.rooms.filter(r => !/^walk-/.test(r.id)).map(r => r.y);
 assert.ok(new Set(ys).size >= 3, `the road climbs and drops (${[...new Set(ys)].join(', ')} m)`);
+// (pass 445) the wind's flags stand on the places' floors, never on a walkway (no body walks through a pole)
+assert.ok(L.wind.flags.length >= fights.length, `flags at the places (${L.wind.flags.length})`);
+for (const [x, z, y] of L.wind.flags) {
+  assert.ok(Math.abs(floorAt(x, z, y + 1) - y) < 0.05, `a flag at (${x}, ${z}) stands on its place's floor`);
+  const onWalk = walks.find(r => { const cx = (r.rect[0] + r.rect[1]) / 2, cz = (r.rect[2] + r.rect[3]) / 2, t = r.turn || 0, dx = x - cx, dz = z - cz;
+    const u = dx * Math.cos(t) + dz * Math.sin(t), v = -dx * Math.sin(t) + dz * Math.cos(t); return Math.abs(u) <= (r.rect[1] - r.rect[0]) / 2 + 1 && Math.abs(v) <= (r.rect[3] - r.rect[2]) / 2 + 1; });
+  assert.ok(!onWalk, `the flag at (${x}, ${z}) stands clear of walkway ${onWalk && onWalk.id}`);
+}
 // cheap to build
 const time = (file, name) => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'levels', file), 'utf8').replace(/STORY_LEVELS\.push\([A-Z_]+\);?\s*$/, '');

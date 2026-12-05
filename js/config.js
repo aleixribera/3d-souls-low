@@ -762,7 +762,14 @@ const CONFIG = {
   // heavy blow's tell or longer: the windmills swing round, streaks run), rising over `rise` s and falling over its last
   // `fall`; the player takes `player` of the level's push (a foe its def's `wind.catch`). `view`: js/wind-view.js.
   wind: { tell: 1.6, rise: 0.5, fall: 0.8, player: 0.7, sync: 1,
-    view: { streaks: 110, box: 30, length: [1.8, 3.8], width: 0.12, speed: 18, color: 0xffffff, opacity: 0.7, sails: 5.5, idle: 0.35, turn: 2.2 } },
+    view: { streaks: 110, box: 30, length: [1.8, 3.8], width: 0.12, speed: 18, color: 0xffffff, opacity: 0.7, sails: 5.5, idle: 0.35, turn: 2.2,
+      // (pass 445) read mid-fight: the streaks' share in a calm (the last wind, faint) and at the tell's end; how far
+      // bodies lean (rad at a full gust: into it on their feet, away with it when loose); the flags at the places
+      // (pole m, flag m, pieces, how far a slack one hangs, its lift in a calm and at the tell's end, how fast it
+      // lifts and turns, its wave's speed calm to gust and its swing); the chevrons from a loose foe downwind
+      calm: 0.16, tellShare: 0.7, lean: { brace: 0.3, thrown: 0.45 },
+      flag: { pole: 7, length: 2.8, height: 1.3, segs: 4, hang: 1.25, calm: 0.25, tell: 0.7, rate: 3, turn: 2.6, hz: [2.5, 11], amp: 0.32 },
+      chevron: { count: 48, per: 4, from: 1.1, gap: 1.2, size: 1.15, speed: 1.6, opacity: 0.95, color: 0x6ad4ff } } },
   // (pass 387) A zone's `riot` (js/riot.js), each field a default its zone may set: it starts when the player comes
   // within `start` m on its floor (inside the foes' notice, so it is under way when they could see him), and its sides
   // fight each other until the player stays within `near` m of one for `notice` s (walks in) or strikes one. Till then a

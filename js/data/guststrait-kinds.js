@@ -36,7 +36,8 @@ const GUSTSTRAIT_KINDS = { clerk: 'gsClerk', stilt: 'gsStilt', kite: 'gsKite', v
     proportions: { shoulderX: 0.27, torsoW: 0.22, torsoD: 0.18, armR: 0.07, legR: 0.1, headR: 0.15, handR: 0.08, footLen: 0.3 },
     posture: { chest: [0.3, 0, 0], neck: [0.05, 0, 0], head: [-0.3, 0, 0], armL: [-0.55, 0, -0.25], armR: [-0.5, 0, 0.25], elbowL: [-1.3, 0, 0], elbowR: [-1.4, 0, 0],
       legL: [-0.2, 0, 0.1], legR: [0.05, 0, -0.1], kneeL: [0.3, 0, 0], kneeR: [0.2, 0, 0] },
-    materials: { skin: SKIN(0xd89a78), eye: EYE, dark: DARK, cap: CAP, brass: BRASS, coat: NAVY, shirt: SHIRT, guard: flat('ashSoot', 0x101014, 0.1),
+    // (pass 445, the readers: clerks read as generic guards) a white-topped customs cap over the navy: a clerk, not a soldier
+    materials: { skin: SKIN(0xd89a78), eye: EYE, dark: DARK, cap: flat('abbeyLinen', 0xf2f0e8, 0.05), brass: BRASS, coat: NAVY, shirt: SHIRT, guard: flat('ashSoot', 0x101014, 0.1),
       trousers: flat('abbeyLinen', 0x2e2e36, 0.15), boots: BOOTS, ledger: flat('crackedLeather', 0x9a2414, 0.1), paper: flat('abbeyLinen', 0xf4e8c8, 0.1),
       wood: WOOD, ink: flat('abbeyLinen', 0xd01c14) },
     body: nobody,
@@ -52,11 +53,14 @@ const GUSTSTRAIT_KINDS = { clerk: 'gsClerk', stilt: 'gsStilt', kite: 'gsKite', v
     proportions: { shoulderX: 0.3, torsoW: 0.24, torsoD: 0.18, armR: 0.075, legR: 0.1, headR: 0.15, handR: 0.08, footLen: 0.3 },
     limbs: { armL: { len: 1.12 }, armR: { len: 1.12 } },
     // Call: legs 1.4, he stands a head over the crowd on his stilts. Override: a frame where he reads as a clerk, or his hook sits out of reach of his blows.
-    stature: { legs: 1.4 },
+    // (pass 445) the readers could not tell him from a clerk at fight distance: taller on his stilts, a sea-green coat
+    // and red-painted stilts. Call: his shoulders clear the crowd's heads by a head and more. Override: a fight frame
+    // where he still reads as a clerk, or his blows land past where his hook is drawn.
+    stature: { legs: 1.6 },   // the most a stature stretches (js/validate.js)
     posture: { chest: [0.15, 0, 0], head: [-0.15, 0, 0], armL: [-0.9, 0, -0.2], armR: [-0.6, 0, 0.35], elbowL: [-0.9, 0, 0], elbowR: [-1.2, 0, 0],
       legL: [-0.1, 0, 0.08], legR: [0.1, 0, -0.08], weapon: [1.35, 0, 0] },
-    materials: { skin: SKIN(0xc88a68), eye: EYE, dark: DARK, cap: CAP, brass: BRASS, coat: flat('abbeyLinen', 0x1c3060, 0.15), shirt: SHIRT,
-      whisker: flat('abbeyLinen', 0xf2f0ea, 0.1), trousers: flat('abbeyLinen', 0x26262e, 0.15), boots: BOOTS, stilt: flat('paviseWood', 0x8a5a2a, 0.2),
+    materials: { skin: SKIN(0xc88a68), eye: EYE, dark: DARK, cap: CAP, brass: BRASS, coat: flat('abbeyLinen', 0x1d5e52, 0.15), shirt: SHIRT,
+      whisker: flat('abbeyLinen', 0xf2f0ea, 0.1), trousers: flat('abbeyLinen', 0x26262e, 0.15), boots: BOOTS, stilt: flat('paviseWood', 0xc8321e, 0.15),
       strap: flat('crackedLeather', 0x4a2410, 0.1), wood: WOOD, iron: IRON },
     body: nobody,
     parts: parts('gsstilt:', { head: ['skin', 'eye', 'dark', 'cap', 'brass', 'whisker'], neck: ['skin'], chest: ['coat', 'brass', 'shirt'], spin: ['coat', 'dark'],
@@ -72,7 +76,7 @@ const GUSTSTRAIT_KINDS = { clerk: 'gsClerk', stilt: 'gsStilt', kite: 'gsKite', v
       legL: [-0.45, 0, 0.12], legR: [0.2, 0, -0.12], kneeL: [0.6, 0, 0], kneeR: [0.25, 0, 0] },
     materials: { skin: SKIN(0xb07050), eye: EYE, dark: DARK, cap: flat('archerCanvas', 0xf2c020, 0.1), red: flat('abbeyLinen', 0xd02a1c, 0.1), shirt: SHIRT,
       trousers: flat('archerCanvas', 0xc8b890, 0.15), rope: flat('crackedLeather', 0x8a6030, 0.15), cane: flat('paviseWood', 0xb08a48, 0.15),
-      sail: flat('archerCanvas', 0xf6ead0, 0.1), iron: IRON, wood: WOOD },
+      sail: flat('archerCanvas', 0xf4c430, 0.1), iron: IRON, wood: WOOD },   // (pass 445) a yellow kite-sail: the one foe told by his back
     body: nobody,
     parts: parts('gskite:', { head: ['skin', 'eye', 'dark', 'cap', 'red'], neck: ['skin'], chest: ['red', 'shirt', 'cane', 'sail'], spin: ['trousers', 'rope'],
       armL: ['red'], armR: ['red'], elbowL: ['skin'], elbowR: ['skin'], legL: ['trousers'], legR: ['trousers'], kneeL: ['trousers', 'skin'], kneeR: ['trousers', 'skin'],
@@ -155,7 +159,7 @@ const GUSTSTRAIT_KINDS = { clerk: 'gsClerk', stilt: 'gsStilt', kite: 'gsKite', v
     ] };
   const STILT = { ...foe, id: 'gsStilt', model: 'gsStilt', name: 'Stiltman',
     description: 'A customs man on stilts with a boathook. Tall: knock him in a gust and he topples. Jump or dodge the sweep at your legs.',
-    scale: 1.35, bulk: 1, radius: 0.55, bodyRadius: 0.8, front: 0.4, lean: 0.4, color: 0x1e3a5a, weapon: 'spear', idle: 'still',
+    scale: 1.35, bulk: 1, radius: 0.55, bodyRadius: 0.8, front: 0.4, lean: 0.4, color: 0x1d5e52, weapon: 'spear', idle: 'still',
     hp: 220, poise: 90, speed: 2.6, turnRate: 3.2, trackRate: 1.8, approach: 0.5, kite: 0, cooldown: [1.3, 2.1],
     flinchTime: 0.15, staggerTime: 1.4, stun: { time: 1.5 },
     moves: { approach: { style: 'walk' }, flank: { at: Math.PI / 3, weight: 0.35 } },

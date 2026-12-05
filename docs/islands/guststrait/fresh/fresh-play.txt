@@ -1,46 +1,61 @@
 t 0 s: fight gs-quay wakes, 3 awake; walked 0 s since the last fight's end
-t 21 s: fight gs-quay over in 21 s (peak 3 at once)
-t 30 s: fight gs-tollgate wakes, 4 awake; walked 9 s since the last fight's end
-t 52 s: fight gs-tollgate over in 21 s (peak 4 at once)
-t 59 s: fight gs-mill-1 wakes, 4 awake; walked 8 s since the last fight's end
-t 112 s: fight gs-mill-1 over in 53 s (peak 4 at once)
-t 119 s: fight gs-lock-1 wakes, 5 awake; walked 7 s since the last fight's end
-t 136 s: fight gs-lock-1 over in 17 s (peak 5 at once)
-t 146 s: fight gs-weigh wakes, 5 awake; walked 10 s since the last fight's end
-t 224 s: fight gs-weigh over in 78 s (peak 5 at once)
-t 228 s: fight gs-vane wakes, 1 awake; walked 4 s since the last fight's end
-t 267 s: fight gs-vane over in 39 s (peak 1 at once)
-t 272 s: lantern gs-vane lit: health full true
-t 277 s: fight gs-mill-2 wakes, 5 awake; walked 10 s since the last fight's end
-t 277 s: forced a death in gs-mill-2 (past checkpoint gs-vane): the fights before stay won (6), its foes all stand again (true), full health (true), back at the checkpoint 253,30 (true)
-t 282 s: fight gs-mill-2 wakes, 5 awake; walked 5 s since the last fight's end
-t 301 s: every foe of gs-mill-2 went back to its post, the fight not won (it wakes again on the next approach)
-t 302 s: fight gs-mill-2 wakes, 2 awake; walked 25 s since the last fight's end
-t 309 s: fight gs-mill-2 over in 7 s (peak 2 at once)
-t 316 s: fight gs-lock-2 wakes, 4 awake; walked 8 s since the last fight's end
-t 381 s: every foe of gs-lock-2 went back to its post, the fight not won (it wakes again on the next approach)
-t 384 s: fight gs-lock-2 wakes, 2 awake; walked 75 s since the last fight's end
-t 391 s: fight gs-lock-2 over in 7 s (peak 2 at once)
-t 400 s: fight gs-tollhouse wakes, 7 awake; walked 9 s since the last fight's end
-t 429 s: every foe of gs-tollhouse went back to its post, the fight not won (it wakes again on the next approach)
-t 431 s: fight gs-tollhouse wakes, 4 awake; walked 40 s since the last fight's end
-t 457 s: fight gs-tollhouse over in 25 s (peak 4 at once)
-t 467 s: fight gs-gatewalk wakes, 5 awake; walked 10 s since the last fight's end
-t 528 s: fight gs-gatewalk over in 61 s (peak 5 at once)
-t 534 s: lantern gs-gatewalk lit: health full true
-t 538 s: scene gs-ostrey starts, camera at 398.07,5.82,150.84 looking at 398.50,5.48,156.39, yaw 0.10, player 398.50,4.00,155.94
-t 540 s: fight gs-ostrey wakes, 1 awake; walked 12 s since the last fight's end
-t 596 s: scene gs-end starts, camera at 397.16,7.72,178.34 looking at 393.32,3.56,171.63, yaw -8.78, player 393.64,4.00,172.18
+t 8 s: fight gs-quay over in 8 s (peak 3 at once)
+t 17 s: fight gs-tollgate wakes, 4 awake; walked 10 s since the last fight's end
+t 37 s: fight gs-tollgate over in 19 s (peak 4 at once)
+t 45 s: fight gs-mill-1 wakes, 4 awake; walked 9 s since the last fight's end
+t 71 s: fight gs-mill-1 over in 25 s (peak 4 at once)
+t 72 s: fight gs-lock-1 wakes, 5 awake; walked 2 s since the last fight's end
+t 98 s: fight gs-lock-1 over in 26 s (peak 5 at once)
+t 107 s: fight gs-weigh wakes, 5 awake; walked 9 s since the last fight's end
+t 148 s: fight gs-weigh over in 41 s (peak 5 at once)
+t 151 s: fight gs-vane wakes, 1 awake; walked 3 s since the last fight's end
+t 172 s: fight gs-vane over in 21 s (peak 1 at once)
+t 176 s: lantern gs-vane lit: health full true
+t 180 s: fight gs-mill-2 wakes, 5 awake; walked 9 s since the last fight's end
+t 180 s: forced a death in gs-mill-2 (past checkpoint gs-vane): the fights before stay won (6), its foes all stand again (true), full health (true), back at the checkpoint 255,34 (true)
+t 184 s: fight gs-mill-2 wakes, 5 awake; walked 4 s since the last fight's end
+t 206 s: fight gs-mill-2 over in 22 s (peak 5 at once)
+t 213 s: fight gs-lock-2 wakes, 5 awake; walked 7 s since the last fight's end
+t 254 s: fight gs-lock-2 over in 41 s (peak 5 at once)
+t 261 s: fight gs-tollhouse wakes, 7 awake; walked 7 s since the last fight's end
+t 304 s: fight gs-tollhouse over in 43 s (peak 7 at once)
+t 309 s: fight gs-gatewalk wakes, 5 awake; walked 5 s since the last fight's end
+t 352 s: scene gs-ostrey starts, camera at 394.93,9.78,153.25 looking at 406.46,5.50,155.28, yaw 1.39, player 405.83,4.00,155.93
+t 396 s: death at 395.7,4,155.1
+t 401 s: fight gs-mill-2 wakes, 5 awake; walked 97 s since the last fight's end
+t 427 s: fight gs-mill-2 over in 26 s (peak 5 at once)
+t 433 s: fight gs-lock-2 wakes, 5 awake; walked 6 s since the last fight's end
+t 505 s: fight gs-lock-2 over in 72 s (peak 5 at once)
+t 518 s: fight gs-tollhouse wakes, 7 awake; walked 13 s since the last fight's end
+t 552 s: fight gs-tollhouse over in 34 s (peak 7 at once)
+t 558 s: fight gs-gatewalk wakes, 5 awake; walked 6 s since the last fight's end
+t 595 s: fight gs-gatewalk over in 37 s (peak 5 at once)
+t 598 s: fight gs-gatewalk wakes, 2 awake; walked 3 s since the last fight's end
+t 617 s: fight gs-gatewalk over in 19 s (peak 2 at once)
+t 620 s: lantern gs-gatewalk lit: health full true
+t 624 s: fight gs-ostrey wakes, 1 awake; walked 7 s since the last fight's end
+t 657 s: death at 404.9,4,155.9
+t 660 s: fight gs-ostrey wakes, 1 awake; walked 43 s since the last fight's end
+t 744 s: death at 404.2,4,165
+t 747 s: fight gs-ostrey wakes, 1 awake; walked 130 s since the last fight's end
+t 815 s: death at 399.8,4,173.6
+t 818 s: fight gs-ostrey wakes, 1 awake; walked 200 s since the last fight's end
+t 928 s: scene gs-end starts, camera at 393.60,7.41,180.57 looking at 402.21,6.98,179.55, yaw 1.62, player 401.46,4.20,179.53
+freeflow verbs pressed by the bot: 214 zips, 4 takedowns
 
 fights:
-gs-quay: peak 3 awake, 21 s
-gs-tollgate: peak 4 awake, 21 s
-gs-mill-1: peak 4 awake, 53 s
-gs-lock-1: peak 5 awake, 17 s
-gs-weigh: peak 5 awake, 78 s
-gs-vane: peak 1 awake, 39 s
-gs-mill-2: peak 2 awake, 7 s
-gs-lock-2: peak 2 awake, 7 s
-gs-tollhouse: peak 4 awake, 25 s
-gs-gatewalk: peak 5 awake, 61 s
+gs-quay: peak 3 awake, 8 s
+gs-tollgate: peak 4 awake, 19 s
+gs-mill-1: peak 4 awake, 25 s
+gs-lock-1: peak 5 awake, 26 s
+gs-weigh: peak 5 awake, 41 s
+gs-vane: peak 1 awake, 21 s
+gs-mill-2: peak 5 awake, 22 s
+gs-lock-2: peak 5 awake, 41 s
+gs-tollhouse: peak 7 awake, 43 s
+gs-mill-2: peak 5 awake, 26 s
+gs-lock-2: peak 5 awake, 72 s
+gs-tollhouse: peak 7 awake, 34 s
+gs-gatewalk: peak 5 awake, 37 s
+gs-gatewalk: peak 2 awake, 19 s
 

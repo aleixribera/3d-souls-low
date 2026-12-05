@@ -40,7 +40,9 @@ const GUSTSTRAIT = (() => {
     return P.map(([x, z]) => { const d = Math.hypot(x - c[0], z - c[1]) || 1; return [r3(x + (x - c[0]) / d * g), r3(z + (z - c[1]) / d * g)]; }); };
 
   // ---- The palette: a cold bright noon, pale limestone locks, sun-bleached boardwalks, red roofs, white mills ----
-  const stone = { floor: 0xb8b2a2, wall: 0x8a8678 }, boards = { floor: 0x9a7a56, wall: 0x6a5038 }, gate = { floor: 0x8a8476, wall: 0x5e5a50 };
+  // (pass 445, the readers: the stone places read as Hushfall's grey courts) a Dutch harbour's red clinker brick, white
+  // coping and black bollards for the quay, the locks and the square; the great lock's gate a dark weathered grey
+  const stone = { floor: 0x925646, wall: 0x6e3c2e }, boards = { floor: 0x9a7a56, wall: 0x6a5038 }, gate = { floor: 0x8a8476, wall: 0x5e5a50 };
   // Every place's edge is a low kerb over the water: the player never goes over it (railGuard holds him), a foe knocked
   // or blown at it goes over into the water (`railLets`, js/terrain.js; the wind, js/wind.js). The ways between are
   // railed boardwalks (rope rails, the guard holding everyone).
@@ -153,6 +155,44 @@ const GUSTSTRAIT = (() => {
   const mills = [[22, -22, 4], [78, 34, 4], [118, -30, 4, 0.5], [92, 14, 4], [160, -4, 4], [204, 76, 4], [214, 28, 4], [262, 58, 4],
     [278, -14, 4], [302, 30, 4], [318, -6, 4], [356, 18, 4], [366, 108, 4], [414, 96, 4], [376, 150, 4], [436, 160, 5], [434, 214, 5],
     [-10, 40, 4], [60, -50, 4], [180, -40, 5], [250, 100, 5], [330, 110, 5], [440, 60, 5], [120, 70, 5]];
+  // (pass 445) the flags (js/wind-view.js): two tall poles at each place's far kerb, ahead of whoever walks in, so a fight
+  // seen from behind the player always has one in view; at the corners, clear of the walkways' mouths
+  const flags = [], walks = rooms.filter(R => R.id.startsWith('walk-')).map(R => grow(corners([(R.rect[0] + R.rect[1]) / 2, (R.rect[2] + R.rect[3]) / 2], [R.rect[1] - R.rect[0], R.rect[3] - R.rect[2]], R.turn), 1.5));
+  for (const P of PLACES) {
+    const i = ORDER.indexOf(P.id), from = i > 0 ? WALKS[ORDER[i - 1]].to : [start.x, start.z], c = P.c;
+    const d = ([x, z]) => Math.hypot(x - from[0], z - from[1]), apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+    // each corner pulled in off the kerb; one standing in (or by) a walkway's mouth is never picked (review, pass 445)
+    const O = P.outline.map(([x, z]) => { const k = Math.hypot(c[0] - x, c[1] - z) || 1; return [r3(x + (c[0] - x) / k * 0.9), r3(z + (c[1] - z) / k * 0.9)]; })
+      .filter(([x, z]) => !walks.some(W => inPoly(W, x, z)));
+    const A = O.reduce((a, v) => d(v) > d(a) ? v : a);
+    const B = O.filter(v => v !== A).reduce((a, v) => d(v) + 0.8 * apart(v, A) > d(a) + 0.8 * apart(a, A) ? v : a);
+    for (const [x, z] of [A, B]) flags.push([x, z, P.y]);
+  }
+  // (pass 445) the stone places' own kit (tools/blender/gs_places.py, js/baked/guststrait-places.js; `harbour.pieces`):
+  // black bollards on every stone place's lip outside its kerb; a lock gate across each chamber at each end of the two
+  // lock walls, hung from the far wall, its white balance beam lying back on it; a toll booth on each lock's far wall
+  // and one on the shore by the quay, its toll bar lowered along the wall. Nobody walks where they stand.
+  const pieces = [];
+  for (const P of PLACES) if (P.kind === 'stone') {
+    const O = P.outline, n = O.length;
+    for (let i = 0; i < n; i++) {
+      const [ax, az] = O[i], [bx, bz] = O[(i + 1) % n], L = Math.hypot(bx - ax, bz - az), k = Math.max(1, Math.round(L / 7));
+      const ox = (bz - az) / L, oz = -(bx - ax) / L, c = P.c, out = Math.sign((ax - c[0]) * ox + (az - c[1]) * oz) || 1;   // the side away from the centre
+      for (let j = 0; j < k; j++) { const t = (j + 0.5) / k; pieces.push(['gs-bollard', r3(ax + (bx - ax) * t + ox * out * 0.35), P.y - 0.1, r3(az + (bz - az) * t + oz * out * 0.35), 0]); }
+    }
+  }
+  for (const id of ['lock-1', 'lock-2']) {
+    const P = PL[id], ux = C0(P.turn), uz = S0(P.turn), nx = -S0(P.turn), nz = C0(P.turn), half = P.size[0] / 2 - 1.2;
+    for (const side of [-1, 1]) {
+      for (const end of [-1, 1]) {   // the leaf from the far wall's face (16 m out) across toward the lock wall
+        const hx = P.c[0] + ux * end * half + nx * side * 16, hz = P.c[1] + uz * end * half + nz * side * 16;
+        pieces.push(['gs-gate', r3(hx), P.y - 0.1, r3(hz), r3(Math.atan2(nz * side, -nx * side))]);
+      }
+      const bx = P.c[0] + nx * side * 19, bz = P.c[1] + nz * side * 19;   // a booth on the far wall, its bar along the wall
+      pieces.push(['gs-booth', r3(bx - ux * 3), P.y - 0.1, r3(bz - uz * 3), r3(Math.atan2(-uz, ux))]);
+    }
+  }
+  pieces.push(['gs-booth', -27.5, 3.2, 10, -PI / 2]);   // the quay's, on the shore behind its west kerb, its bar along the shore
   const spotList = SPOTS.map(S => {
     const k = Math.hypot(S.from[0] - S.at[0], S.from[1] - S.at[1]) || 1, ux = (S.from[0] - S.at[0]) / k, uz = (S.from[1] - S.at[1]) / k;
     return { id: S.id, at: S.at, y: S.y, r: S.r, from: S.from.map(r3), shot: [r3(S.at[0] + ux * 9), S.y + 4, r3(S.at[1] + uz * 9)] };
@@ -162,7 +202,7 @@ const GUSTSTRAIT = (() => {
     id: 'guststrait', layout: 'rooms', alert: true, cull: true, wakeZones: true,
     // (pass 432) the island's rule. Call: a gust every so often, long enough to use (a stun lands in it, a foe flies);
     // the player walks into it at a crawl, never stopped. Override: a reader who never uses it on a foe.
-    wind: { calm: [7, 11], gust: [3.5, 5], push: 4.2, fling: 26, first: 4, seed: 6, mills },
+    wind: { calm: [7, 11], gust: [3.5, 5], push: 4.2, fling: 26, first: 4, seed: 6, mills, flags },
     turns: { at: 1, fighters: 3 },
     name: 'Gust Strait',
     description: 'Old Ostrey\'s toll town across a windy strait. The wind takes whatever it can lift.',
@@ -172,10 +212,11 @@ const GUSTSTRAIT = (() => {
     harbour: {
       sea: { y: -1.5, shallow: 0x5ac0cc, mid: 0x2a8ab0, deep: 0x1a5a90, foam: 0xf8fcff, mark: 0xe8f6fa, marks: 0.45, centre: [200, 60], size: 1400, fade: [240, 680] },
       far: 900,
-      land, decks,
+      land, decks, pieces,
+      pieceColors: { iron: 0x16161a, paint: 0xf2f0ea, tar: 0x2a2018, timber: 0x5a3e28, navy: 0x1e3a70, navy2: 0x142850, dark: 0x1a2028, red: 0xc8281c },
       islands: [[-200, 220, 60, 50, 26, 0.6], [260, -200, 80, 40, 30, 0.6], [620, 200, 70, 60, 34, 0.65], [200, 380, 90, 50, 30, 0.7], [-160, -180, 60, 40, 30, 0.5]],
       clouds: [[-60, 110, 160, 190, 0], [160, 120, 260, 200, 1], [360, 100, -80, 170, 2], [500, 110, 200, 180, 3], [100, 130, -160, 200, 4]],
-      colors: { wall: 0xb4ae9e, weed: 0x3a5a4a, coping: 0xd0cabc, rock: 0x6a6a64, rock2: 0x5a5a56, rock3: 0x7a7a72, grass: 0x6a8a58,
+      colors: { wall: 0x8e4a38, weed: 0x3a5a4a, coping: 0xeae6dc, rock: 0x6a6a64, rock2: 0x5a5a56, rock3: 0x7a7a72, grass: 0x6a8a58,
         plank: 0xa07e58, plank2: 0x8e6e4c, plank3: 0xb08c64, dark: 0x3a2a1e, pile: 0x4a3626, beam: 0x5e4430, bollard: 0x3a3430, post: 0x5e4430, rope: 0xd8c08c,
         port: 0x2a1c14, boat: 0x7a5a3a, boatSeat: 0xa07a50, wheel: 0x7a5030, island: 0x5a6a70, islandTop: 0x6a8a58,
         charred: 0x2a1e18, charredWale: 0x5a2418, charredDeck: 0x3a2a20, charredSail: 0x3a3028, fireGlow: 0xffa040 },

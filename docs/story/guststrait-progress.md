@@ -106,12 +106,14 @@ sails on to the Wreck Throne (tier 4), as pass 436 asked of the tier-3 islands t
 
 ## Next
 
-1. Make the wind readable in a fight (the readers' FAIL): e.g. a calm that still shows the last wind faintly, the
-   gust's direction told on the boards, mills in view of every fight place, the player visibly leaning and sliding.
-   Then a fresh reader again with every earlier island's frames.
-2. The stone places their own look (lock gates and chambers, bollards, toll booths), off Hushfall's grey courts.
-3. The foes told apart at fight distance (the Stiltman's stilts, the Runner's sail), and a fresh-play where the
-   bot uses the wind; then fight tuning and `CLIMB=1 node tools/story-curve.cjs 8 --level=guststrait`.
+1. The wind in the world, loud enough to read without the dial (pass 445's reader: the flags and bodies did not read
+   as changing calm to gust in stills; the dial and streaks carried it): flags and sails visibly limp vs streaming,
+   a stronger brace, a foe seen sliding; then cut the dial if the world alone reads. The chevrons under a loose foe
+   did not show in the stun frames (count 4 drawn, not seen): find why.
+2. Fight tuning after the freeflow core (glitch sweep `overlap` only: parried clerks, Ostrey's wind-ups), and
+   `CLIMB=1 node tools/story-curve.cjs 8 --level=guststrait`.
+3. The sword trail is drawn from the pose before the wind's lean (js/game.js runs it before the render hooks): in a
+   full gust it trails off the blade; move the lean into the pose step if it shows.
 
 ## Log
 
@@ -142,3 +144,29 @@ sails on to the Wreck Throne (tier 4), as pass 436 asked of the tier-3 islands t
     (lock gates, bollards, chamber water below);
   - the clerks read as generic guards and the Stiltman and Kite Runner are not told apart at fight distance (their
     stilts and sail want to be bigger, or their colours apart).
+- **Pass 445, the wind read in fights** (Next 1-3). Seen from the game camera mid-fight
+  (`node tools/guststrait-wind-frames.cjs <spots>`: each fight in a calm, the tell, the gust, and a foe stunned in the
+  tell; `docs/islands/guststrait/wind/fights/`):
+  - flags on tall poles at each place's far kerb (`wind.flags`), ahead of whoever walks in: slack with the last wind in
+    a calm, lifting and swinging round through the tell, streaming flat in the gust;
+  - the streaks never stop (faint in a calm, brighter through the tell) and are comets now, blunt head downwind, so a
+    still shows which way it blows;
+  - bodies brace into a gust (the player and every foe on his feet lean into it; a loose foe bent away with it);
+  - chevrons run on the boards from a loose foe downwind through the tell and the gust: where he will fly;
+  - a wind dial under the player's bars: the vane points downwind as the camera sees it, its gilt ring fills toward
+    the next gust, amber through the tell, white and running out through the gust.
+  The stone places their own look: red clinker brick, white coping, black bollards on every stone lip, lock gates
+  hung across both chambers at each lock end with white balance beams, toll booths on the lock walls and the shore
+  (`tools/blender/gs_places.py`, `js/baked/guststrait-places.js`, `tests/gs-places-mesh.cjs`). The foes apart: clerks
+  in white-topped customs caps, the Stiltman taller (stature legs 1.6, the most a stature takes) in a sea-green coat on
+  red stilts, the Kite Runner's sail yellow.
+  Call: flags rather than more mills (a mill is too big to stand at every place; a flag is the read sailors use).
+  Override: a reader who still cannot say where the wind blows from a fight frame.
+  Call: the dial is the one HUD piece; the rest is in the world. Override: a reader who reads the wind from the
+  world alone, then the dial can go.
+- **Pass 445, the checks.** Fresh reader (every earlier island's fight frames beside Gust Strait's): CHANGES PLAY yes,
+  RESKIN no; it named the dial, the comet streaks and the bare kerbs over water as the read, and five foe kinds told
+  apart (blue clerks and white red-caps alike in a crowd). Its worst: the world (flags, bodies) does not change enough
+  between calm and gust in a still (Next 1). `tools/fresh-play.cjs --level=guststrait`: shore to Ostrey's fall, nothing
+  stuck, 4 deaths, console clean (`docs/islands/guststrait/fresh/`). Camera walk: every count at its bar. Glitch sweep:
+  only `overlap` over its bar (fight tuning), zfight 2 within it.
