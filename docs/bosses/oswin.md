@@ -20,6 +20,13 @@ the drum major at the head of the parade that never ends.
   from off: a knee high and the sceptre beaten down ahead on each step, three beats parried, each cracking the floor
   where he trod, so his route feeds Long Live the King) and **the Encore** (uncrowned, when struck: a showman's bow, the
   swept hand round low across you, then both burning hands flung up through you; both parried). Both blue.
+- **Checked:** figure judge (`node tools/figure-sheet.cjs`, a GG Strive figure, three fresh judges) 0/3 in all three
+  rounds (`oswin-448/figure-blind.jpg`, `figure-after.jpg`): the face now reads (the mask only ever named second); the
+  giveaway stays the body as primitives (barrel torso, tube sleeves) and stiff doll-like anatomy, the pale breeches
+  read as bare legs. Shipped as the best of the rounds; the gap is in BACKLOG. Bars judge: the red rockets read as a
+  red tell before a blue blow (now paper white) and the Encore's swept hand was hidden (now the camera-side hand; strips
+  `grandMarch.jpg`, `encore.jpg`). Weapon probe, framing alone and online (desktop, phone), Rush alone, the rush curve
+  within noise of main (`rush-curve.txt`).
 
 ## Pass 296: the Carnival King, redrawn to scare
 

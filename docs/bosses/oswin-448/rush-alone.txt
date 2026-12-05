@@ -1,0 +1,2 @@
+Boss Rush alone: no bot in the lobby or the run, the pick and a fall that ends the run, all by pad, passed.
+exit 0

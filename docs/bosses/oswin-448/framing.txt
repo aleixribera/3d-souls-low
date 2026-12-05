@@ -1,0 +1,5 @@
+ok   alone    desktop oswin            fight top  128 (min 55, hidden 0/60) player 464/19 (feet min -67)
+ok   alone    phone   oswin            fight top   58 (min 53, hidden 0/60) player 250/12 (feet min 8)
+ok   online   desktop oswin            fight top  123 (min 120, hidden 0/60) player 456/25 (feet min 19)
+ok   online   phone   oswin            fight top   56 (min 54, hidden 0/60) player 247/14 (feet min 10)
+framing 0
