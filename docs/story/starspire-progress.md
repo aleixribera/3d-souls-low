@@ -1,0 +1,97 @@
+# Starspire: plan and progress (Gemini's island, the end of the Story)
+
+STORY.md 14: a lighthouse and observatory on the highest island, above the clouds, the stars kept in its lens. Gemini,
+the Lightkeeper, who stole the sky. Tier 6, alone: the finale. Reached from the last tier's end (Stormhold's pier
+sails here; Bellbrawl and Brassdeep chain in before it as they land). This file is the island's plan (pass 447) and
+its build log, kept current by each pass on it (PLAN S5, `docs/story/island-recipe.md`).
+
+## The one big idea: only the light is real
+
+**Gemini's crew are her reflections, figures of mirror-glass, and a reflection is only solid where light falls on
+it.** Every fight on Starspire turns under a lamp: the lesser lenses Gemini set along the climb, each on its pillar,
+sweeping its beam across the place like a lighthouse. In the beam a reflection is solid: struck, it is hurt, stunned,
+taken down. Out of it, it is glass: blades ring off it and nothing lands, but it still strikes you, so a blue blow is
+still countered (it reels) and a red one still dodged. The beam is a broad gold wedge across the floor and up the
+air, and a reflection it touches flares gold: who can be hurt reads from across the fight.
+
+So the player fights *with the beam*: reads where the sweep goes next, zips to the reflections it is about to catch,
+parries the ones in the dark and holds them for the light, drags a crowd into the beam's path. It changes play, not
+looks: on every other island any foe in reach can be struck; here the question each second is "which of them can I
+hurt now, and where will the light be next?". The data varies it fight to fight: a slow wide lamp to learn on, a
+quick narrow one, a lamp swinging back and forth over a ledge, two lamps crossing, and the Lamplighter, who carries
+his own.
+
+**Built around its boss.** Gemini is the one who took the light: her prisms fire light-lances, her eclipse puts the
+light out (`js/data/bosses/vesper.js`). Her reflections are her light made into a crowd: the climb teaches the player
+to fight by the light, and at the top the light's keeper fights in it. She is used as the game draws and moves her
+now (model, moves untouched).
+
+**Not any island before it.** Not Mosshorn (a hunter learning you), Hook Rock (a riot to turn), Hushfall (noise draws
+foes), Frostgate (ranks on a drummer's count), Gust Strait (gusts carry bodies), Aurel (stillness gilds you), the
+Wreck Throne (the beaten stand again), Ember Isle (the ground answers stillness), Confetti Key (a procession that won't
+stop), Stormhold (a mark passed by blows; its lighthouse is a look), Bellbrawl (ropes throw bodies back) or Brassdeep
+(two divers' wounds stick only together). Here nothing changes how foes move or fight: what changes is *when and where
+a blow can land at all*, set by a light the player does not hold.
+
+## What it does that no island before it did
+
+- **A foe idea:** foes that can't be hurt out of a light, as data (`js/lamp-light.js`): a fight's `lamps` (where each
+  stands, how it turns or swings, its beam's width and reach, one or two beams), a def's `glass` (true: a reflection;
+  `{ carry }`: it carries its own lamp, lit before it).
+- **A way to move:** the Flicker, a reflection that darts side to side in zig-zags, a mover the player must catch in
+  the beam's edge as it passes.
+- **A place shape:** a ridge climbing straight at the light, out of the sea and up through the cloud to the tower on
+  the peak, ever in view ahead. Direction: **up**, the highest climb of any island (sea level to the gallery), the
+  cloud passed through midway: below it a grey mist, above it a night with no stars over a sea of cloud. Light: the
+  night of the stolen sky, deep indigo; the only warm light is the lamps'. Ground: pale moonstone and silver flags,
+  glass shards growing out of the rock.
+- **A miniboss trick:** the Lamplighter, a giant reflection with a lantern on a pole: his own lamp lights his front,
+  so he is solid only to a blow from inside his light, from where his blows come; his back is glass; his lamp makes
+  real any reflection it swings across.
+- **How fights start:** in the dark: the reflections stand where the place explains them, half seen, until the lamp
+  comes round and they flare.
+
+## Foes (kinds by the design, counts by testing)
+
+- **Glassling** (the crowd): a reflection of mirror-glass in a night-blue cloak, a glass blade grown from its arm.
+  Glass Cut (blue), Shatter Lunge (red).
+- **Flicker** (the mover): thin and quick, darting side to side and working round to your flank. Flick (blue), Glass
+  Dash (red).
+- **Sentinel** (a special): a tall crystal statue standing among the place's statues (`hide: still`) until you come
+  near; tough, slow. Sweep (blue), Shard Stomp (red, a ring round it).
+- **The Lamplighter** (the miniboss): a giant reflection carrying the old lamp on a pole. Lamp Swing (blue), Pole
+  Slam (red), Flare (red: the lamp thrust out ahead).
+- **Gemini** (the boss): as the game draws her now.
+
+## The road (one way, no loops)
+
+The foot's jetty (sea level) -> the shrine steps -> the cloud stair (in the mist) -> the cliff ledge -> the breach
+(out above the cloud) -> the observatory court (the Lamplighter; a lantern) -> the star bridge over the cloud ->
+the prism garden -> the lamp ring (two lamps crossing) -> the spire's flank -> the crown (the biggest crowd; a lantern
+right before her) -> the gallery round the lamp room: Gemini.
+
+Fights grow toward her: one slow lamp and a few glasslings first, to learn it; movers; a ledge with a swinging lamp;
+the breach's crowd; the miniboss; two lamps crossing; the biggest crowd last. Foes in all: more than the tier before
+(Stormhold's, Confetti Key's), the exact counts picked by play (`Call:` lines).
+
+## Steps (pass 447, each pushed as it is done)
+
+1. This plan.
+2. Block-out and places, read from the game camera (`js/levels/starspire.js`, `js/levels/starspire-foes.js`).
+3. Foes: `js/data/starspire-kinds.js`, the light (`js/lamp-light.js`, drawn by `js/lamp-light-view.js`), Blender
+   figures (`tools/blender/ss_*.py`).
+4. The door: the last tier's end (Stormhold's pier) sails here.
+5. Playable: fresh-play shore to her fall, camera walk and glitch sweep clean, a fresh reader.
+
+## Fight spots
+
+Filled by the block-out.
+
+## Log
+
+- **Pass 447, the plan.** The light chosen over two others: a mirror maze whose reflections copy the player's last
+  move (a foe idea, but it leans on Mosshorn's "learns you" and is hard to read in a crowd), and the thin air of the
+  peak (stamina that drains with height: a tax on every verb, not a question to answer). Call: only the light is real,
+  because it is Gemini's own theme (light taken, light turned on you) made into the climb, and it asks a question no
+  island asked: whether a blow can land at all, decided by a light that moves on its own. Override: if a reader finds
+  the glass reads as "foes that block a lot", the beam needs to be louder and the glance plainer.
