@@ -34,7 +34,7 @@
   const MATS = {
     coat: { tex: 'archerCanvas', tint: 0xff2a1c, decay: 0.3 },   // (pass 303) oxblood (a texture's tint is its hue only: the darker cloth gives the value), so the brass, iron and edge separate from it
     skin: { tex: 'paleSkin', tint: 0xa87a62, decay: 0.3 },     // weathered, ash in it
-    eye: { glow: 0xff7a1a },                                    // two embers deep under the brow
+    eye: { glow: 0xffd070 },   // two embers deep under the brow; (pass 342) white-hot, as his face now takes the deck's front light: orange read as skin
     teeth: { tex: 'archerCanvas', tint: 0xd8c27a, decay: 0.3 },
     iron: { tex: 'wardenPlate', tint: 0xc4c8d0, decay: 0.2, rim: 0.5 },   // the cuirass, pauldron, bracer and buckle. (pass 336) bright iron, not `steel`: its dark reflections drew the chest as a flat navy hole (judges 336)
     mantle: { tex: 'ashSoot', tint: 0x201a1a, decay: 0.2 },
@@ -61,7 +61,7 @@
     burn: { glow: 0xff6a20 },
   };
   MODEL_DEFS.pillagerCaptain = {
-    extends: 'ashBase', faction: 'ashen', budget: 'boss', fit: 1.0, limbSides: 8, rim: 0.8,
+    extends: 'ashBase', faction: 'ashen', budget: 'boss', fit: 1.0, limbSides: 8, rim: 0.8, front: 1,   // (pass 342) takes his deck's front light (atmosphere.front)
     proportions: { shoulderX: 0.46, torsoW: 0.3, torsoD: 0.26, armR: 0.1, legR: 0.1, headR: 0.15, handR: 0.08, footLen: 0.36 },
     // (pass 243, the card's) the hook held up by his shoulder at rest and in his walk (`holdArmL`: Rig.walk keeps it raised)
     stature: { legs: 1.3, arms: 1.12, shoulders: 1.25, waist: 0.82, head: 1.0, hem: 0.6, thighs: 1.1, neck: 0.05 },   // (pass 336) towering on long legs, broad over a narrow waist (js/bodykit.js statureOf)

@@ -18,8 +18,8 @@ float dissolveNoise(vec3 p) {
   return mix(mix(mix(dHash(i), dHash(i + vec3(1,0,0)), f.x), mix(dHash(i + vec3(0,1,0)), dHash(i + vec3(1,1,0)), f.x), f.y),
              mix(mix(dHash(i + vec3(0,0,1)), dHash(i + vec3(1,0,1)), f.x), mix(dHash(i + vec3(0,1,1)), dHash(i + vec3(1,1,1)), f.x), f.y), f.z);
 }`;
-function addDissolve(mat, rim, uniform) {
-  addRim(mat, rim);
+function addDissolve(mat, rim, uniform, front = 0) {
+  addRim(mat, rim, front);
   const rimPatch = mat.onBeforeCompile;
   mat.onBeforeCompile = sh => {
     rimPatch(sh);
@@ -1746,13 +1746,14 @@ const KIT = (() => {
       && M.ink.slots.every(sl => M.materials[sl] && !('glow' in M.materials[sl])) && (!('color' in M.ink) || (Number.isInteger(M.ink.color) && M.ink.color >= 0 && M.ink.color <= 0xffffff))))
       bad('ink (the figure\'s own ink line) needs a width in m above 0, up to 0.05, and slots: textured material slots of the figure.');   // (pass 324)
     if ('rim' in M && !(typeof M.rim === 'number' && M.rim >= 0 && M.rim <= 3)) bad(`rim (the figure's rim light, times each slot's) must be a number from 0 to 3.`);   // (pass 206)
+    if ('front' in M && !(typeof M.front === 'number' && M.front >= 0 && M.front <= 3)) bad(`front (how much of the level's front light, atmosphere.front, the figure takes) must be a number from 0 to 3.`);   // (pass 342)
     for (const [k, v] of Object.entries(M.materials)) if ('steel' in v && !(v.steel === true && !('glow' in v))) bad(`material "${k}": steel must be true, on a textured slot.`);   // (pass 121)
   }
 
   function buildModelRig(rig, id, variant) {
     const M = resolveVariant(id, variant);
     checkModel(id, M);
-    const built = modelParts(id, variant), rim = M.rim ?? 1, P = M.proportions;
+    const built = modelParts(id, variant), rim = M.rim ?? 1, front = M.front ?? 0, P = M.proportions;
     // This body holds its cache entry until Rig.dispose hands it back (KIT.release).
     built.users++; rig.modelEntry = built;
     rig.dissolve = { value: 0 };   // death: the body breaks up into ash (see addDissolve)
@@ -1764,7 +1765,7 @@ const KIT = (() => {
       if ('glow' in spec) m = new THREE.MeshBasicMaterial({ color: new THREE.Color(spec.glow).multiplyScalar(1.6), transparent: true });
       else {
         m = TEXLIB.material(spec.tex, { tint: spec.tint, decay: spec.decay, size: texSize(spec) }).clone();
-        m.side = spec.double ? THREE.DoubleSide : THREE.FrontSide; addDissolve(m, rim * (spec.rim ?? 1), rig.dissolve);   // `rim`: a broad sheet seen edge-on would take the whole rim light
+        m.side = spec.double ? THREE.DoubleSide : THREE.FrontSide; addDissolve(m, rim * (spec.rim ?? 1), rig.dissolve, front);   // `rim`: a broad sheet seen edge-on would take the whole rim light
         if (typeof styleLab !== 'undefined' && styleLab.def && styleLab.def.body) m.defines = { ...m.defines, ART_BODY: '' };   // (pass 118) the style's body bands (js/style-lab.js)
         if (spec.steel && typeof styleLab !== 'undefined' && styleLab.def && styleLab.def.steel) m.defines = { ...m.defines, ART_STEEL: '' };   // (pass 121) a blade's steel bands and glint
       }

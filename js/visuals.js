@@ -10,6 +10,10 @@ const VIS = CONFIG.VISUALS;
 const vTime = { value: 0 };                                  // shared shader clock (s)
 const SURF = { moss: { value: 1 }, grime: { value: 1 } };    // per-level weathering multipliers
 const RIM = { color: { value: new THREE.Color() }, strength: { value: VIS.rim.strength } };
+// (pass 342) A level's `atmosphere.front`: a light from the player's side (a lantern at your shoulder, the sky's bounce
+// opposite a low sun), only on the figures that take it (a model's `front`), so a backlit boss's face reads from the game
+// camera. Black where the level has none.
+const FRONT = { color: { value: new THREE.Color(0, 0, 0) }, dir: { value: new THREE.Vector3(0, 0.3, 1).normalize() } };
 const PT_SCALE = { value: 500 };                             // point sprites: pixels per metre at 1 m away
 const FOG_D = { value: 0.02 };                               // current fog density, for custom shaders
 const COLOR_OUT = '#include <tonemapping_fragment>\n#include <colorspace_fragment>';
@@ -34,7 +38,7 @@ function qualityDraw(q, dpr) {
   return { ratio, soft: Math.min(1, q.softRatio / ratio), msaa: ratio >= VIS.denseScreen ? q.denseMsaa : q.msaa };
 }
 const ATMOSPHERE_KEYS = ['background', 'fog', 'fogDensity', 'moon', 'ambient', 'hemi', 'exposure', 'ash', 'dust', 'rim',
-  'grade', 'surface', 'shafts', 'banners', 'debris', 'sky', 'silhouettes', 'grass', 'landmark', 'embers', 'interior', 'areas', 'smoke'];
+  'grade', 'surface', 'shafts', 'banners', 'debris', 'sky', 'silhouettes', 'grass', 'landmark', 'embers', 'interior', 'areas', 'smoke', 'front'];
 
 // Optional look fields, checked at load (called from validateData).
 function checkVisualData(need, num) {
@@ -149,6 +153,8 @@ function checkVisualData(need, num) {
         && opt(a, 'grade', m => m && opt(m, 'shadowTint', tri) && opt(m, 'highlightTint', tri) && opt(m, 'saturation', amount) && opt(m, 'contrast', amount))),
         `${w}: areas must be a list of { rooms (of the level), and any of fog, fogDensity, moon { color, intensity }, ambient { color, intensity }, hemi { sky, ground, intensity }, exposure, grade }.`);
     }
+    if ('front' in A) need(A.front && isCol(A.front.color) && amount(A.front.intensity, 3) && Object.keys(A.front).every(k => k === 'color' || k === 'intensity'),
+      `${w}: front (a light from the player's side on the figures that take it) needs a colour and an intensity (0..3).`);
     if ('hemi' in A) need(A.hemi && isCol(A.hemi.sky) && isCol(A.hemi.ground) && amount(A.hemi.intensity, 5), `${w}: hemi needs sky and ground colours and an intensity (0..5).`);
     if ('grade' in A) {
       for (const k of ['shadowTint', 'highlightTint']) if (k in A.grade) need(tri(A.grade[k]), `${w}: grade.${k} must be [r, g, b].`);
@@ -391,12 +397,16 @@ function weather(mat, kindName) {
 for (const [m, kind] of Object.entries(VIS.surfaces.materials)) if (MAT[m] && VIS.surfaces.kinds[kind]) weather(MAT[m], kind);
 
 // Faint rim light on characters, coloured by the level, so silhouettes read against fog.
-function addRim(mat, mul = 1) {
+// `front` (0..3): how much of the level's front light (FRONT) the figure takes, lit on its own colour from just above
+// the camera, so the style's bands shade it like any light.
+function addRim(mat, mul = 1, front = 0) {
   mat.onBeforeCompile = sh => {
     sh.uniforms.rimColor = RIM.color; sh.uniforms.rimStrength = RIM.strength; sh.uniforms.rimMul = { value: mul };
+    sh.uniforms.frontColor = FRONT.color; sh.uniforms.frontDir = FRONT.dir; sh.uniforms.frontMul = { value: front };
     const chunk = sh.fragmentShader.includes('#include <opaque_fragment>') ? '#include <opaque_fragment>' : '#include <output_fragment>';
-    sh.fragmentShader = 'uniform vec3 rimColor; uniform float rimStrength; uniform float rimMul;\n' + sh.fragmentShader.replace(chunk,
-      `outgoingLight += rimColor * pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), ${VIS.rim.power.toFixed(2)}) * rimStrength * rimMul;\n${chunk}`);
+    sh.fragmentShader = 'uniform vec3 rimColor; uniform float rimStrength; uniform float rimMul; uniform vec3 frontColor; uniform vec3 frontDir; uniform float frontMul;\n' + sh.fragmentShader.replace(chunk,
+      `outgoingLight += rimColor * pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), ${VIS.rim.power.toFixed(2)}) * rimStrength * rimMul;\n`
+      + `outgoingLight += frontColor * diffuseColor.rgb * saturate(dot(normal, frontDir)) * frontMul;\n${chunk}`);
   };
   mat.customProgramCacheKey = () => 'rim';
   return mat;
@@ -1150,6 +1160,7 @@ const visuals = (() => {
     hemi.color.set(H.sky); hemi.groundColor.set(H.ground); hemi.intensity = H.intensity;
     if (A.rim !== undefined) RIM.color.value.set(A.rim);
     else RIM.color.value.copy(scene.fog.color).lerp(new THREE.Color(0xffffff), VIS.rim.mixWhite);
+    if (A.front) FRONT.color.value.set(A.front.color).multiplyScalar(A.front.intensity); else FRONT.color.value.setRGB(0, 0, 0);
     const G = { ...VIS.grade, ...(A.grade || {}) }, u = grade.uniforms;
     u.uShadow.value.fromArray(G.shadowTint); u.uHigh.value.fromArray(G.highlightTint);
     u.uSat.value = G.saturation; u.uContrast.value = G.contrast;

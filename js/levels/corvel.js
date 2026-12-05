@@ -324,6 +324,9 @@ const CORVEL = (() => {
   const atmosphere = { ...dayAir, background: 0xe0a07a, fog: 0xd8987a, fogDensity: 0.0018,
     moon: { color: 0xffc890, intensity: 3.0, position: [-80, 30, -30] }, ambient: { color: 0xa898b8, intensity: 1.2 },
     hemi: { sky: 0xf0b088, ground: 0x5a3c28, intensity: 0.6 }, exposure: 0.6, rim: 0xffb070,
+    // (pass 342) the sky's cool bounce from the east, on the figures that take it (Brann's `front`): the low sun behind him
+    // left his front one warm dark mass from the game camera (judges 339)
+    front: { color: 0xc8d0ff, intensity: 1.0 },
     grade: { shadowTint: [0.86, 0.84, 1.14], highlightTint: [1.08, 0.98, 0.86], saturation: 1.15 },
     sky: { ...dayAir.sky, zenith: 0x3a4a8c, sun: 0xffb060, sunDir: [-0.9, 0.22, -0.3] } };
 
