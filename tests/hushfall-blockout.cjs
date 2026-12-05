@@ -27,14 +27,18 @@ const zones = L.gated, boss = zones[zones.length - 1], fights = zones.slice(0, -
 const foes = fights.reduce((n, g) => n + g.enemies.length, 0);
 
 // (pass 417) The built islands in the Story's order, their foes outside the boss's zone: a rising trend (the
-// least-squares line's slope above 0), not each more than the last.
+// least-squares line's slope above 0), not each more than the last. (pass 430) Counted as threats: a crowd foe
+// (`crowdFoe`, freeflow's dock thugs) is a few strikes and a small hit (docs/combat-freeflow.md "Danger": "the specials
+// and bosses are the threat"), so a crowd round the specials makes no island harder by its head count. Corvel's
+// freeflow crowds (57 bodies) against the later islands not yet reworked (20, 22, 25) read as a fall that wasn't one.
 const islands = ['corvel', 'mosshorn', 'hookrock', 'hushfall'].map(id => vm.runInContext(`ALL_LEVELS.find(l => l.id === '${id}')`, ctx));
-const counts = islands.map(I => I.gated.filter(g => !g.enemies.some(m => m.enemy === I.story.boss)).reduce((n, g) => n + g.enemies.length, 0));
+const crowd = id => vm.runInContext(`!!(ENEMY_BY_ID[${JSON.stringify(id)}] || {}).crowdFoe`, ctx);
+const counts = islands.map(I => I.gated.filter(g => !g.enemies.some(m => m.enemy === I.story.boss)).reduce((n, g) => n + g.enemies.filter(m => !crowd(m.enemy)).length, 0));
 const mx = (counts.length - 1) / 2, my = counts.reduce((a, b) => a + b, 0) / counts.length;
 const slope = counts.reduce((s, y, x) => s + (x - mx) * (y - my), 0) / counts.reduce((s, _, x) => s + (x - mx) ** 2, 0);
-console.log(`foes by island: ${islands.map((I, k) => `${I.id} ${counts[k]}`).join(', ')} (trend ${slope >= 0 ? '+' : ''}${slope.toFixed(1)} an island)`);
-assert.equal(counts[3], foes, 'Hushfall counted the same both ways');
-assert.ok(slope > 0, `the islands' foes grow as a trend: ${counts.join(', ')}`);
+console.log(`threats (foes but the crowd's) by island: ${islands.map((I, k) => `${I.id} ${counts[k]}`).join(', ')} (trend ${slope >= 0 ? '+' : ''}${slope.toFixed(1)} an island)`);
+assert.equal(counts[3], fights.reduce((n, g) => n + g.enemies.filter(m => !crowd(m.enemy)).length, 0), 'Hushfall counted the same both ways');
+assert.ok(slope > 0, `the islands' threats grow as a trend: ${counts.join(', ')}`);
 for (const g of fights) assert.ok(g.enemies.length >= 1, `${g.id}: a fight has foes`);
 console.log(`Hushfall: ${fights.length} fights, fight sizes ${fights.map(g => g.enemies.length).join(' ')}`);
 

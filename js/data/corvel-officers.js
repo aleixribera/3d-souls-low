@@ -219,8 +219,9 @@
       // The second jab, held a beat longer: it comes only after a jab.
       { id: 'harpJab2', signal: 'blue', name: 'Jab, Again', anim: 'stab', pose: 'harpoonJab', tracking: { rate: 3, commit: 0.75 }, markers: glint(0), chance: 0,
         hits: [{ startup: 0.62, active: 0.12, follow: 0.16 }], recovery: 0.8, damage: 17, poise: 20, knock: 4, lunge: 2.2, range: 3.0, box: { w: 0.8, h: 1.1, d: 2.6, fwd: 1.5, y: 1.1 } },
-      // Harpoon Charge, smaller: the dash and the spike at full reach. Parry it.
-      { id: 'harpCharge', signal: 'blue', name: 'Harpoon Charge', anim: 'thrust', pose: 'harpoonCharge', tracking: { rate: 2.6, commit: 0.4 }, markers: glint(0), minRange: 4, dash: { speed: 10, from: 0.45 }, chance: 1.4,
+      // Harpoon Charge, smaller: the dash and the spike at full reach. Parry it. (pass 430) From the jab's reach out: it follows
+      // a jab you backed out of (`far`), and from 2.9 to 4 m it started outside its own window (the attack-chance test).
+      { id: 'harpCharge', signal: 'blue', name: 'Harpoon Charge', anim: 'thrust', pose: 'harpoonCharge', tracking: { rate: 2.6, commit: 0.4 }, markers: glint(0), minRange: 2.9, dash: { speed: 10, from: 0.45 }, chance: 1.4,
         hits: [{ startup: 1.0, active: 0.16, follow: 0.2 }], recovery: 1.1, damage: 20, poise: 40, knock: 6, lunge: 2.5, range: 9, box: { w: 1.0, h: 1.4, d: 2.8, fwd: 1.7, y: 1.1 } },   // (pass 426) 26 to 20: it took a third of a bar in a crowd
       // (pass 426, freeflow: docs/story/corvel-foes-freeflow.md) Reel In, red and low: the hook laid out behind him, then swept
       // flat through your shins and hauled in. Jump it (shin high, brief); caught, you are dragged to him. Its old parried chop
