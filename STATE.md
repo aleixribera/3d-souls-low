@@ -3,6 +3,7 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
+- 457 (notes 5-6): parked on wip/pass-457 (CONTINUE-pass-457.md).
 - 453 (Batman parity): parked on `wip/pass-453`.
 - 455 (few scenes): parked on wip/pass-455 (CONTINUE.md).
 - 447 (S5 Starspire): parked on `wip/pass-447`.
@@ -30,7 +31,6 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 426 (Corvel's foes, 1 of 2): Thug crowds, door Brute out; Hauler WALL fixed, FUN pass (430).
 - S4 left: notes 11-13, 15; judges; popup. UI style met (323).
 - S4b: Antlered Hunger (288, 375, 379), Bertil (289, 358), King's Blade (442), Ostrey (435 `wip/pass-435`), Hollis (439 FAIL), Oswin (448). 8 to go.
-- Judge won: Agathe, Ringer, Tree, Gemini, Ostrey, Oswin, Castellans, Bertil
 - 451 (Speed P1): parked on `wip/pass-451` (its CONTINUE.md); Corvel over budget again (crowds).
 - Rush: waits on S4, then R5a.
 
