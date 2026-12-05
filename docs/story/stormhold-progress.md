@@ -153,3 +153,9 @@ Zone ids are `sh-<spot>`; every fight is under the storm (`storm: true`). Who st
   is too short; if the island plays as if the storm were not there, the sting is too small.
   The climb (`story-curve`, arena fights) does not run island rules, so it never sees the storm: fresh-play is its
   measure.
+- **Pass 441, sweep** (laptop, `docs/islands/stormhold/sweep/`): camera walk every count at its bar (the point's rock
+  notched clear of both stairs; it had put the camera inside it 16 times). glitch-sweep: walk inside 0 and close 0 (the
+  try-stair wider and the racks' way-posts out at its rails), zfight 1 (bar 3), fell/stuck/rail/post 0, console clean.
+  Fights overlap 10, 64, 20 across three runs (the bot's fights vary), nearly all a parried foe's lunge into the player
+  (the freeflow fights; other islands shipped 0-70): every Stormhold kind reels when parried (`reel`), the bigger ones
+  with a wider kept body. Override: if a person sees a parried flenser or wife sink into him, raise its body, not its reel.
