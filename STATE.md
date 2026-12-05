@@ -3,7 +3,7 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-- 338 (Story): fresh play of level 1 met; +2 checkpoints (`tools/fresh-play.cjs`).
+- 341 (Story): 338's finds: a started fight holds (`fightHold`), Brann's fall and Gemini's name shown, flashes toned; met.
 - 343 (Combat camera) 1 of 2: pier stair fixed, glides clamped; open: gangway, foe fade (`docs/camera.md`).
 - Pass 337 (Story): level 1 foes met, 6/7/7. Pass 340: bars, lock mark, tells over each foe's drawn top;
   his face lit; met (`docs/story/foes/bars-340.jpg`, `tells-340.jpg`).

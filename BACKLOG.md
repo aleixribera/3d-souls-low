@@ -7,10 +7,9 @@ which R5a and R5 replace).
 ## Story (S4's polish)
 - Found (pass 337, foes met 6/7/7, polish only): the Harpooner's red facings read as smears at the game camera; skins go
   one red-brown in the town's light. (Bars over faces and his dark face: fixed, pass 340.)
-- Found (pass 338, `tools/fresh-play.cjs`, frames `docs/scorecard/now/fresh-*.jpg`): fort foes walk home mid-fight
-  (3 times in a run); scene starts glide from inside walls (`fresh-45-scene-cv-brann-start`, `-48-...gemini-start`);
-  shields and bodies cover the player in 2-3 foe fights (`-41`, `-43`; camera, 335's); the end: Gemini unintroduced,
-  Brann's fall unseen (`-49`); tutorial hit flashes wash out the screen (`-13` to `-15`).
+- Found (pass 338, `tools/fresh-play.cjs`, frames `docs/scorecard/now/fresh-*.jpg`): scene starts glide from inside walls
+  (`fresh-46-scene-cv-brann-start`); shields and bodies cover the player in 2-3 foe fights (camera, 335's). (Fort walk-
+  homes, the ending, the flashes: pass 341.)
 - Find (pass 321): `js/textures.js` bake keeps a texture's brightness, takes only the tint's hue: dark tints on pale
   textures draw light (Old Hob's beard on `abbeyLinen` skin-orange). Move to dark bases (`ashSoot`, `rotSkin`).
 - Open (pass 278, camera): Corvel's house fronts, balconies and trim are drawn past their collision boxes, so the camera
