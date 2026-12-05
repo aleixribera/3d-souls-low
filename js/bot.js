@@ -851,10 +851,12 @@ const bot = (() => {
       if (!px && !pz) return mv;
       return flat((mv.has ? mv.x : 0) + px * R.push, (mv.has ? mv.z : 0) + pz * R.push);
     }
+    // (pass 437) the ground's vents and burning patches (js/ground-heat.js) count as fires on the floor, laid by no foe
+    const HEAT = { x: 0, z: 0 }, heatFires = () => (typeof groundHeat !== 'undefined' ? groundHeat.fires() : null);
     // Pass 88: whether a burning fire lies within its margin of the straight line `len` m from `me` along `dir` (a dash in).
     function fireOnLine(me, enemies, dir, len) {
       const F = B().fire;
-      for (const e of enemies) for (const f of e.fires || []) {
+      for (const e of [...enemies, HEAT]) for (const f of (e === HEAT ? heatFires() : e.fires) || []) {
         if (f.time - f.age < F.ending || Math.abs(me.y - f.y) >= CONFIG.height.stepUp) continue;
         const along = clamp((f.x - me.x) * dir.x + (f.z - me.z) * dir.z, 0, len);
         if (Math.hypot(me.x + dir.x * along - f.x, me.z + dir.z * along - f.z) < f.r + me.radius + F.margin) return true;
@@ -866,15 +868,15 @@ const bot = (() => {
     // from the enemy that laid it, if it stands on the very middle). A fire with under `ending` s left is let be.
     function offFires(me, enemies, mv) {
       const F = B().fire; let px = 0, pz = 0, inside = false, mx = mv.has ? mv.x : 0, mz = mv.has ? mv.z : 0;
-      for (const e of enemies) {
-        const L = e.fires; if (!L || !L.length) continue;
+      for (const e of [...enemies, HEAT]) {
+        const L = e === HEAT ? heatFires() : e.fires; if (!L || !L.length) continue;
         for (const f of L) {
           if (f.time - f.age < F.ending || Math.abs(me.y - f.y) >= CONFIG.height.stepUp) continue;
           const d = Math.hypot(me.x - f.x, me.z - f.z), want = f.r + me.radius + F.margin;
           if (d >= want) continue;
           if (d < f.r + me.radius * 0.5) inside = true;
           let dx = me.x - f.x, dz = me.z - f.z, n = d;
-          if (n < 1e-3) { dx = me.x - e.x; dz = me.z - e.z; n = Math.hypot(dx, dz); if (n < 1e-3) { dx = 1; dz = 0; n = 1; } }
+          if (n < 1e-3) { dx = e === HEAT ? 1 : me.x - e.x; dz = e === HEAT ? 0 : me.z - e.z; n = Math.hypot(dx, dz); if (n < 1e-3) { dx = 1; dz = 0; n = 1; } }
           const k = 1 - d / want; px += dx / n * k; pz += dz / n * k;
           // Pass 85: no walking on into it (only round it), so the quicker dash and string never carry a bot in.
           const into = -(mx * dx + mz * dz) / n;

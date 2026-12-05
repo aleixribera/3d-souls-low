@@ -925,6 +925,13 @@ function validateData({ visual = true } = {}) {
         && (B.guard === undefined || (num(B.guard) && B.guard > 0 && B.guard < B.every * B.quicken / 2 && !!d.guard)) && !isBossDef(d),
         `Enemy "${d.id}": beat needs every (s, 0.4 to 3), quicken (0.4 to 1), blows (0 to 2), reach (m, up to 30), ring (m, up to 30) if given and guard (s, under half its quickest beat, with a guard) if given; never a boss.`);
     }
+    // (pass 437) Ground heat's foes (js/ground-heat.js): `fireproof` (walks the burning ground, no burst touches it);
+    // `fireFed` (heals `heal` of its bar a second on burning ground, its guard only while fed; a spring puts it out `douse` s).
+    if ('fireproof' in d) need(d.fireproof === true, `Enemy "${d.id}": fireproof is true or left out.`);
+    if ('fireFed' in d) need(d.fireFed && num(d.fireFed.heal) && d.fireFed.heal > 0 && d.fireFed.heal < 0.1 && num(d.fireFed.douse) && d.fireFed.douse >= 0.5 && d.fireFed.douse <= 6
+      && Object.keys(d.fireFed).every(k => ['heal', 'douse'].includes(k)) && !!d.guard && !isBossDef(d), `Enemy "${d.id}": fireFed needs heal (a share a second, under 0.1) and douse (0.5-6 s), a guard, and is never a boss.`);
+    for (const a of d.attacks || []) for (const h of (a && a.hits) || []) for (const k of ['vent', 'patch']) if (h && k in h)   // a blow that lights the ground where it lands
+      need(num(h[k]) && h[k] >= 0.8 && h[k] <= 6 && a.signal === 'red', `Enemy "${d.id}" attack "${a.id}": a hit's ${k} is its width (0.8-6 m), on a red attack (the fire it leaves is dodged, never countered).`);
     for (const a of d.attacks || []) for (const h of (a && a.hits) || []) if (h && 'bell' in h)   // (pass 395) a blow that tolls the bell it lands by
       need(h.bell === 'toll' && a.heavy === true && h.startup >= 0.9, `Enemy "${d.id}" attack "${a.id}": a hit's bell is 'toll', on a heavy attack with a 0.9 s wind-up or more (the bell's shake follows).`);
     if (d.moves !== undefined) {   // (pass 374) foe movement as data (js/foe-moves.js); its header says what each block does
@@ -1304,6 +1311,17 @@ function validateData({ visual = true } = {}) {
       if (typeof areaDwell === 'function') need(areaDwell({ ring: { from: 0, to: B.ring, width: B.width, time: B.wave } }, B.wave, R) <= P.rollIFrames * A.dash + 1e-6,
         `CONFIG.bells: the wave stays on a spot longer than ${A.dash} of a dash's i-frames; a dash through it must get through.`);
       need((B.ring - 1) / P.walkSpeed + A.locked <= B.shake + B.wave + 1e-6, `CONFIG.bells: a walk from the bell's foot (1 m), started CONFIG.area.locked s late, must leave the ring before the wave reaches its edge.`);
+    }
+    if ('heat' in L) {   // (pass 437) the ground answers stillness (js/ground-heat.js, CONFIG.heat): only springs, outlines
+      const H = L.heat;
+      need(H && typeof H === 'object' && Object.keys(H).every(k => k === 'springs') && (H.springs === undefined || (Array.isArray(H.springs) && H.springs.every(isPoly))),
+        `${where}: heat takes only springs, a list of outlines ([[x, z], ...]) the roots never warm.`);
+      // fair: the vent's tell as long as a ground area hit's, and a walk from its middle a reaction late leaves the ring in time
+      const C = CONFIG.heat, A = CONFIG.area, P = CONFIG.player;
+      need(C.shake >= A.tell && C.foeShake >= A.tell, `CONFIG.heat: shake and foeShake (${C.shake}, ${C.foeShake} s) at least CONFIG.area.tell (${A.tell} s): a vent's shake is a heavy blow's tell.`);
+      need(C.ring / P.walkSpeed + A.locked <= C.shake + 1e-6, `CONFIG.heat: a walk from a vent's middle, started CONFIG.area.locked s late, must leave the ring before it bursts.`);
+      need(C.fill > C.shake && C.still > 0 && C.wake > 0 && C.cool > 0 && C.max >= 1 && C.burst.damage > 0 && C.burst.damage < 0.5 && C.patch.time > 0 && C.patch.dps >= 0,
+        'CONFIG.heat: fill longer than the shake, still, wake, cool and max above 0, a burst under half a bar, a patch with a time and a burn.');
     }
     if ('story' in L || (L.gated || []).some(g => 'checkpoint' in g || 'lantern' in g)) validateStoryLevel(L, where, need, num);   // the Story frame (PLAN S2)
     // (pass 366, PLAN S5) the tools that walk a level (tools/camera-walk.cjs, tools/glitch-sweep.cjs): `walk` the way a player

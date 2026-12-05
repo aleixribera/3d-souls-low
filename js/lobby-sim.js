@@ -91,6 +91,7 @@ globalThis.host = (() => {
     // (pass 391) a Story level's noise rings and bells, for every browser to draw; a toll downs each browser's own player there
     if (type === 'noise' && Game.kind === 'level') eventList.push({ type, x: d.x, y: d.y, z: d.z, r: d.r, kind: d.kind });
     if (type === 'bell' && Game.kind === 'level') eventList.push({ type, id: d.id, hum: d.hum, stage: d.stage, x: d.x, y: d.y, z: d.z });
+    if (type === 'heat' && Game.kind === 'level') eventList.push({ type, stage: d.stage, x: d.x, y: d.y, z: d.z, r: d.r, no: d.no });   // (pass 437)
     if ((type === 'rally' || type === 'shoutBroken') && e?.netId)   // pass 327: Odo's shout landing on his crew, or broken
       eventList.push({ type, enemy: e.netId, crew: type === 'rally' ? d.crew.map(k => k.netId) : undefined });
     // Enemy key-pose markers (tolls, chimes): the marker's index in its attack's own list.
@@ -286,7 +287,7 @@ globalThis.host = (() => {
     // A level's zones as Game.reset builds them; every zone's fighters stand at their posts from the start.
     Game.zones = kind !== 'level' ? [] : (level.gated || []).map(g => ({ ...g, members: g.enemies || [{ enemy: g.enemy, spawn: g.spawn }],
       spawned: false, actors: [], gate: zoneGateOf(world.gates, g) }));
-    Game.enemies = Game.makeEnemies(); bells.reset();
+    Game.enemies = Game.makeEnemies(); bells.reset(); groundHeat.reset();
     for (const z of Game.zones) Game.spawnZone(z);
     reached = kept ? kept.checkpoint : null;
     if (kept) {   // as storyRun.restore: the won zones open and empty, the party at the last checkpoint
@@ -727,6 +728,7 @@ globalThis.host = (() => {
     if (Game.level.bells) bells.step(Game.level, Game.enemies, [], CONFIG.step, Game.zones);   // (pass 391) the bells: foes downed here; each browser downs its own player (multiplayer.js)
     if (typeof drill !== 'undefined' && drill.on(Game) && living.length) drill.update(Game, CONFIG.step, living);   // (pass 431) a zone's ranks keep their caller's time (js/drill.js)
     if (Game.level.noise) noise.step(Game.level, Game.enemies, players, CONFIG.step);   // (pass 388) a level's `noise`: what is heard wakes foes (js/game-level.js)
+    if (Game.level.heat) groundHeat.step(Game.level, Game.enemies, players, CONFIG.step, []);   // (pass 437) the ground's heat: vents planted and foes burned here; each browser burns its own player (multiplayer.js)
     for (const z of Game.zones) {
       const p = Game.level.wakeZones && !z.gate.open ? zoneFighter(z, living) : null;   // its fight, held once started (pass 341)
       if (p) {

@@ -444,6 +444,7 @@ class Enemy {
     if (!this.def.guard || !ENEMY_GROUPS.guarding.has(this.state)) return false;
     if (this.rank !== null && typeof drill !== 'undefined' && !drill.holds(this, typeof Game !== 'undefined' ? Game : null)) return false;   // (pass 431) a rank's shield wall stands only while its rank does
     if (this.def.beat && this.def.beat.guard && !(this.fightingPlayer() && this.beatNear() <= this.def.beat.guard)) return false;   // (pass 395) a guard held only on its beat
+    if (this.def.fireFed && !this.fed) return false;   // (pass 437) a guard held only while fire feeds it (js/ground-heat.js)
     return !(this.state === ES.CHASE && this.stepIn && this.playerDist <= this.attackReach.short + this.def.guard.lowerReach);
   }
   // (pass 395) A def's `beat` (Hushfall's Timekeeper; docs/islands/hushfall/sheet.md): while it fights and stands (not

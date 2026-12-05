@@ -1,0 +1,15 @@
+  ok: emberisle is a Story level in the page
+  ok: beach: walked in, 4 foe(s) there, settled, walked out
+  ok: springs: walked in, 6 foe(s) there, settled, walked out
+  ok: coalwalk: walked in, 6 foe(s) there, settled, walked out
+  ok: village: walked in, 9 foe(s) there, settled, walked out
+  ok: ferns-1: walked in, 7 foe(s) there, settled, walked out
+  ok: ferns-2: walked in, 8 foe(s) there, settled, walked out
+  ok: pool: walked in, 4 foe(s) there, settled, walked out
+  ok: lava: walked in, 10 foe(s) there, settled, walked out
+  ok: ash: walked in, 12 foe(s) there, settled, walked out
+  ok: walked up the last stair to the boss (ei-tree); scenes played: ei-opening, ei-tree
+  ok: the boss stands in his arena (kindlingTree, 42.8 m from the player)
+  ok: the result shows once he falls
+  ok: console clean
+walked 570 m, shore to boss, in 164 s of game time (fights settled by script)

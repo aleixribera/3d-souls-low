@@ -92,6 +92,7 @@ const Game = {
   reset() {
     if (this.kind === 'bossBattle') bossBattle.reset();
     bells.reset();   // (review, pass 391) a level started again: its bells hang quiet, bound to its new zones
+    if (typeof groundHeat !== 'undefined') groundHeat.reset();   // (pass 437) the ground cool again
     // Keep the old materials alive only until the replacement rigs are prepared: disposing them first evicts
     // their shared WebGL programs and makes retries compile the same shaders again. Nothing survives this load.
     const retired = this.clearActors(true);
@@ -212,6 +213,7 @@ const Game = {
     for (const e of this.enemies) if (!keep.has(e)) { scene.remove(e.rig.root, e.rig.shadow); this.retiredRigs.push(e.rig); }
     this.enemies = [...keep, ...this.makeEnemies()];
     bells.reset();   // (pass 391) the bells hang quiet again
+    if (typeof groundHeat !== 'undefined') groundHeat.reset();   // (pass 437) the ground cool again
     for (const z of this.zones) { const kept = z.actors.filter(a => keep.has(a)); z.actors = []; this.spawnZone(z, kept); }
     arenaKit.reset(world);   // the arena kit's shifts start over with the fight (js/arena-kit.js)
   },
@@ -313,6 +315,7 @@ const Game = {
     arenaKit.step(this, dt, this.kind === 'level' ? null : p, [p]);   // the arena kit (js/arena-kit.js); a level's own rules burn its player
     if (this.kind === 'level' && this.level.bells) bells.step(this.level, this.enemies, this.allies(), dt, this.zones);   // (pass 391) a level's `bells`; its toll is a noise, heard below
     if (this.kind === 'level' && this.level.noise) noise.step(this.level, this.enemies, this.allies(), dt);   // (pass 388) a level's `noise` (js/game-level.js)
+    if (this.kind === 'level' && this.level.heat) groundHeat.step(this.level, this.enemies, this.allies(), dt);   // (pass 437) a level's `heat`: the ground answers stillness (js/ground-heat.js)
     if (alerting) this.spreadAlert(unaware);
     for (const e of this.enemies) if (!e.alive() && !e.rewarded) { e.rewarded = true; events.emit('enemyDeath', { enemy: e }); }
     if (this.kind === 'level') { this.updateLevel(dt); finale.update(this, dt); }
