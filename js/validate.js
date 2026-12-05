@@ -517,6 +517,15 @@ function validateData({ visual = true } = {}) {
       && num(FK.rallied.tint) && FK.rallied.tint >= 0 && FK.rallied.tint <= 1 && num(FK.rallied.breathe) && FK.rallied.breathe > 0 && FK.rallied.breathe < 3
       && ['rally', 'pip', 'lift'].every(k => num(FK.icon[k]) && FK.icon[k] > 0) && Number.isInteger(FK.icon.pool) && FK.icon.pool >= 4,
     'VIS.foeKit: rope width, barbSize, cutLife and snap, shout beamWidth, beamLife, brokenLife and shatter above 0; rallied tint 0..1 and breathe under 3 Hz; icon rally, pip and lift above 0, a pool of 4 or more.');
+  // pass 362: what each mark over a foe means (js/mark-lines.js), one short line each; its timings; the helm's light
+  need(typeof MARK_LINES === 'object' && ['lock', 'door', 'shout', 'rallied'].every(k => k in MARK_LINES)
+      && Object.values(MARK_LINES).every(t => typeof t === 'string' && t.trim() && t.length <= 60),
+    'MARK_LINES: a line for lock, door, shout and rallied, each a plain sentence of at most 60 characters.');
+  const ML = CONFIG.VISUALS.markLines, HB = CONFIG.VISUALS.helmBeam, HR = CONFIG.VISUALS.helmRing;
+  if (visual) need(ML && num(ML.least) && ML.least > 0 && num(ML.hold) && ML.hold >= ML.least && num(ML.side) && num(ML.top) && ML.top >= 0 && ML.top < 0.5 && typeof ML.storageKey === 'string'
+      && HB && num(HB.radius) && HB.radius > 0 && num(HB.opacity) && HB.opacity > 0 && HB.opacity <= 1 && num(HB.wheel) && HB.wheel >= 0
+      && HR && num(HR.every) && HR.every >= 1 / 3 && num(HR.peak) && HR.peak > 0 && HR.peak <= 1,
+    'VIS.markLines: least above 0, hold at least least, side, a storageKey; VIS.helmBeam radius above 0, opacity in (0, 1], wheel 0 or more; VIS.helmRing every at least 1/3 s (under 3 Hz), peak in (0, 1].');
   for (const k of Object.keys(ABILITY_UNITS)) need(['s', 'm', 'n'].includes(ABILITY_UNITS[k]), `ABILITY_UNITS ${k}: s, m or n.`);
   const BP = BL.press, PG = BP && BP.gain;
   need(PG && ['hit', 'skill', 'deflect', 'dodge', 'finisher'].every(k => num(PG[k]) && PG[k] >= 0) && PG.hit > 0 && num(BP.range) && BP.range > 0
@@ -1987,7 +1996,8 @@ function validateStoryLevel(L, where, need, num) {
   // Level 0's course (pass 313, js/course.js): no boss and no fights, its dummies; the course is the level, won when done.
   if (L.course) need(L.course === true && !('boss' in St) && L.gated.length === 0 && (L.dispersed || []).some(d => d.behavior === 'sparring' && ENEMY_BY_ID[d.enemy] && ENEMY_BY_ID[d.enemy].crackable)
     && Array.isArray(COURSE_STEPS) && COURSE_STEPS.every(s => typeof s.id === 'string' && (!s.lesson || s.lesson in LESSONS) && (s.lesson || (s.title && s.keys && s.text)) && (s.on || s.check || (s.lesson && (LESSONS[s.lesson].on || LESSONS[s.lesson].check)))
-      && (!('hurt' in s) || (num(s.hurt) && s.hurt > 0 && s.hurt < 1))),
+      && (!('hurt' in s) || (num(s.hurt) && s.hurt > 0 && s.hurt < 1)))
+    && (!St.helm || (typeof COURSE_SAIL === 'object' && COURSE_SAIL.title && COURSE_SAIL.keys && typeof COURSE_SAIL.text === 'function')),
     `${tag}: a course level is true, has no boss and no zones, and at least one crackable straw dummy (behavior sparring); each step an id, a lesson or its own title, keys and text, a way to be done, a hurt share in (0, 1).`);
   else need(St.boss in ENEMY_BY_ID && L.gated.some(g => g.enemies.some(m => m.enemy === St.boss)), `${tag}: boss must name an enemy that stands in one of its zones.`);
   need(St.par && num(St.par.time) && St.par.time > 0 && num(St.par.damage) && St.par.damage > 0, `${tag}: par needs time (s) and damage, both above 0.`);
@@ -2022,6 +2032,10 @@ function validateStoryLevel(L, where, need, num) {
     const zoneOk = a => rectOk(a) || (isPoly(a) && a.every(p => p.every(num)));   // (pass 241) a rect, or a polygon
     need(!!ship && Array.isArray(H.at) && H.at.length === 2 && H.at.every(num) && zoneOk(H.trigger) && inArea(H.trigger, H.at[0], H.at[1])
       && Number.isFinite(T.floorY(H.at[0], H.at[1])), `${tag} helm: ship names a ship of its harbour, at [x, z] on a floor inside a trigger (a rect or a polygon).`);
+    // (pass 362) its lit halo's size and the ring pulsed on the deck round the wheel, m (both optional)
+    need((!('glow' in H) || (num(H.glow) && H.glow > 0 && H.glow <= 12)) && (!('ring' in H) || (num(H.ring) && H.ring > 0 && H.ring <= 4))
+      && (!('beam' in H) || (num(H.beam) && H.beam > 0 && H.beam <= 40)),
+      `${tag} helm: glow (the halo, m) in (0, 12], ring (m) in (0, 4] and beam (m tall) in (0, 40].`);
     need(St.chart && St.chart.here && typeof St.chart.here.name === 'string' && uv(St.chart.here.at) && (!('dark' in St.chart) || (Array.isArray(St.chart.dark) && St.chart.dark.every(uv))),
       `${tag} chart: here { name, at: [u, v] } and dark: a list of [u, v], each 0 to 1.`);
     const S = St.sail;

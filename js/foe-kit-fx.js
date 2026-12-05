@@ -114,12 +114,18 @@ const foeKitFx = (() => {
     if (f < 0.5) icon(textures().snap, cut.b.x + (M.x - cut.b.x) * 0.6, cut.b.y + (M.y - cut.b.y) * 0.6 - drop * 0.3, cut.b.z + (M.z - cut.b.z) * 0.6, V.rope.snap * (reducedMotion() ? 0.8 : 0.6 + f), 1 - f * 2);   // where it parted, near your end
   }
 
+  // (pass 362, Aleix's note 6: "What is the door's enemy 3 icons above his head?") the marks drawn this frame, for
+  // js/mark-lines.js to explain each where it first shows: { e, kind, y } (kind a key of MARK_LINES), a fixed pool.
+  const marks = Array.from({ length: 8 }, () => ({ e: null, kind: '', y: 0 }));
+  let nMarks = 0;
+  function mark(e, kind, y) { if (nMarks < marks.length) { const m = marks[nMarks++]; m.e = e; m.kind = kind; m.y = y; } }
+
   const broken = [];   // { e, t }: a shout broken, its cracked chevrons falling
   let clock = 0;
   function draw(game) {
     make();
     const dt = game.renderDt || 0, calm = reducedMotion();
-    clock += dt; used = 0;
+    clock += dt; used = 0; nMarks = 0;
     const p = game.player, X = textures();
     // the line
     let shown = false;
@@ -148,17 +154,20 @@ const foeKitFx = (() => {
       if (e.rallyLeft > 0) {
         const fade = Math.min(1, e.rallyLeft / 0.6), size = V.icon.rally * big;
         icon(X.rally, e.x, at(e, size) + (calm ? 0 : 0.06 + Math.sin(clock * 3) * 0.06), e.z, size, fade);   // bobs up from its foot, never down onto the bar
+        mark(e, 'rallied', at(e, size));
         if (e.rig && !(e.tint > 0.15) && !(e.crack > 0) && e.state !== ES.WINDUP && e.state !== ES.EXECUTED) e.rig.setTint(RALLY_TINT, V.rallied.tint * breathe * fade);
       }
       if (e.attack && e.attack.when === 'rally' && e.state === ES.WINDUP) {   // drawing breath: the chevrons swell over him
         const h = e.attack.hits[0], k = Math.min(1, e.stateTime / Math.max(0.01, h.startup));
         const size = V.icon.rally * (0.45 + 0.75 * k) * big;
         icon(X.rally, e.x, at(e, size), e.z, size, 0.5 + 0.5 * k);   // swells upward from its foot
+        mark(e, 'shout', at(e, size));
       }
       const B = e.def.guard && e.def.guard.bash;
       if (B) {   // the door's count: a pip per blow in the run, three red with the bash's wind-up
         const hot = e.attack && e.attack.when === 'braced' && e.state === ES.WINDUP;
         const n = hot ? B.after : e.guardHits > 0 && e.blockTime <= B.gap && !e.bashDue ? e.guardHits : e.bashDue ? B.after : 0;
+        if (n > 0 || hot) mark(e, 'door', at(e, V.icon.pip));
         if (n > 0 || hot) for (let i = 0; i < B.after; i++) {
           const off = (i - (B.after - 1) / 2) * V.icon.pip * 1.15;
           const size = V.icon.pip * (hot ? 1.25 : 1);
@@ -217,6 +226,6 @@ const foeKitFx = (() => {
       if (ring) groundFx.ring(e.x, e.z, V.rallied.ring * (e.def.scale || 1), V.shout.color, 0.6, e.y);
     }
   });
-  return { register };
+  return { register, marks: () => marks, get nMarks() { return nMarks; } };
 })();
 foeKitFx.register();

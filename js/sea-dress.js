@@ -17,7 +17,8 @@
 //   boats    [[x, z, yaw]]: rowboats.   islands: [[x, z, w, h, d, haze]] far off.   clouds: true.
 //   fires    [[x, z, y, size]]: a town burning far across the water (pass 233, Gull Rock's Corvel): a glow at y and a dark
 //            plume of cloud puffs rising from it, `size` m across, read at a distance where smoke particles are specks.
-// The Story's helm (story.helm.at) gets its wheel, on the ship it stands on; a ship sailing (storyRun.sail) is drawn
+// The Story's helm (story.helm.at) gets its wheel, on the ship it stands on (lit once the level is done: a halo, the wheel
+// burning warm, and with `ring` / `beam` a ring pulsing on the deck and a column of light over it, pass 362); a ship sailing (storyRun.sail) is drawn
 // where the run has moved it. Nothing here changes the game's state.
 const seaDress = (() => {
   const col = h => new THREE.Color(h);
@@ -391,7 +392,7 @@ void main() {
     const sm = smokeMesh(smoke, st.def.atmosphere && st.def.atmosphere.smoke); sm.scale.setScalar(1); G.add(sm);
   }
   // The helm: a spoked wheel on a post, at the stern of the ship it stands on.
-  function wheel(G, at, y, yaw, C) {
+  function wheel(G, at, y, yaw, C, glow = 3.2) {
     const g = new THREE.Group(), parts = [];
     parts.push({ geo: box(0, 0.55, 0, 0.32, 1.1, 0.32), tint: C.beam });
     const ring = new THREE.TorusGeometry(0.62, 0.06, 6, 20); ring.translate(0, 1.25, 0.24); parts.push({ geo: ring, tint: C.wheel });
@@ -400,12 +401,29 @@ void main() {
       const a = i / 8 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
       parts.push({ geo: rod([c * 0.1, 1.25 + s * 0.1, 0.24], [c * 0.85, 1.25 + s * 0.85, 0.24], 0.04, 5), tint: C.wheel });
     }
-    mesh(g, merge(parts), painted());
+    const body = mesh(g, merge(parts), painted());
     g.position.set(at[0], y, at[1]); g.rotation.y = yaw;
     G.add(g);
     // Lit once the boss is down (pass 283: in the closing scene's shot of her too): a warm halo over the wheel, the way on.
-    const halo = glowSprite(0xffd27a, 1.4, 3.2, 0.0, null); halo.position.set(at[0], y + 1.4, at[1]); G.add(halo);
-    return { group: g, halo };
+    const halo = glowSprite(0xffd27a, 1.4, glow, 0.0, null); halo.position.set(at[0], y + 1.4, at[1]); G.add(halo);
+    return { group: g, halo, mat: body.material };
+  }
+  // (pass 362) a helm's `beam`: a column of warm light `h` m tall standing on the wheel while it is lit, fading upward, seen
+  // over the ship's house from anywhere on the island. One open cylinder, its fade a small canvas made once.
+  let beamTex = null;
+  function beam(G, at, h) {
+    if (!beamTex) {
+      const cv = document.createElement('canvas'); cv.width = 4; cv.height = 64;
+      const g = cv.getContext('2d'), grad = g.createLinearGradient(0, 64, 0, 0);
+      grad.addColorStop(0, 'rgba(255,255,255,1)'); grad.addColorStop(0.35, 'rgba(255,255,255,0.55)'); grad.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = grad; g.fillRect(0, 0, 4, 64);
+      beamTex = new THREE.CanvasTexture(cv); beamTex.colorSpace = THREE.SRGBColorSpace;
+    }
+    const geo = new THREE.CylinderGeometry(VIS.helmBeam.radius, VIS.helmBeam.radius, h, 16, 1, true); geo.translate(0, h / 2, 0);
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: beamTex, color: VIS.helmBeam.color, transparent: true, opacity: 0, depthWrite: false,
+      side: THREE.DoubleSide, fog: false }));   // not additive: it must read against her white sail and the noon sky
+    m.position.set(at[0], 0, at[1]); m.visible = false; G.add(m);
+    return m;
   }
   function rowboat(G, x, z, yaw, seaY, C) {
     const g = new THREE.Group(); g.position.set(x, seaY + 0.1, z); g.rotation.y = yaw; G.add(g);
@@ -465,6 +483,7 @@ void main() {
 
   // ---- the stage and each frame ---------------------------------------------------------------------------------------
   let st = null;   // { def, sea, ships: [{ id, group, base, fwd, hull, ... }], helm }
+  const v3 = new THREE.Vector3();
   visuals.hooks.stage.push((def, b) => {
     st = null;
     const H = def.harbour;
@@ -489,7 +508,9 @@ void main() {
       const S = (H.ships || []).find(s => s.id === helm.ship), on = st.ships.find(s => s.id === helm.ship);
       on.group.updateMatrixWorld(true);
       const local = on.group.worldToLocal(new THREE.Vector3(helm.at[0], S.deck, helm.at[1]));   // on the ship: it sails with her
-      st.helm = wheel(on.group, [local.x, local.z], 0, 0, H.colors);
+      st.helm = wheel(on.group, [local.x, local.z], 0, 0, H.colors, helm.glow);
+      st.helm.ring = helm.ring || 0; st.helm.ringT = Infinity; st.helm.local = local;
+      st.helm.beam = helm.beam ? beam(on.group, [local.x, local.z], helm.beam) : null;
       st.helm.halo.removeFromParent(); on.group.add(st.helm.halo); st.helm.halo.position.set(local.x, 1.5, local.z);
     }
     camera.far = Math.max(camera.far, H.far || 420); camera.updateProjectionMatrix();
@@ -503,7 +524,21 @@ void main() {
       if (s.bob) s.group.rotation.z = Math.sin(t * 0.7 + s.seed) * 0.012;
       s.hull.x = s.hx + s.fwd.x * d; s.hull.y = s.hz + s.fwd.z * d;
     }
-    if (st.helm) st.helm.halo.material.opacity = typeof storyRun !== 'undefined' && storyRun.active() && storyRun.run.done ? 0.55 + Math.sin(t * 3) * 0.15 : 0;
+    const lit = !!st.helm && typeof storyRun !== 'undefined' && storyRun.active() && storyRun.run.done;
+    if (st.helm) {
+      const k = Math.sin(t * 3);
+      st.helm.halo.material.opacity = lit ? 0.55 + k * 0.15 : 0;
+      // (pass 362) the wheel itself burns warm while lit, so it reads in noon light too
+      st.helm.mat.emissive.setHex(VIS.helmBeam.color); st.helm.mat.emissiveIntensity = lit ? VIS.helmBeam.wheel * (0.85 + 0.15 * k) : 0;
+      if (st.helm.beam) { st.helm.beam.visible = lit && !sail; st.helm.beam.material.opacity = VIS.helmBeam.opacity * (0.85 + 0.15 * k); }
+    }
+    // (pass 362) a helm with a `ring`: while lit and moored, a warm ring swells on the deck round the wheel every
+    // VIS.helmRing.every s (under 1 Hz), where to stand
+    if (lit && st.helm.ring && !sail && (st.helm.ringT += Game.renderDt || 0) >= VIS.helmRing.every) {
+      st.helm.ringT = 0;
+      const w = st.helm.group.parent.localToWorld(v3.copy(st.helm.local));
+      groundFx.ring(w.x, w.z, st.helm.ring, VIS.helmRing.color, VIS.helmRing.peak, w.y + 0.02);
+    }
   });
   return { get state() { return st; } };
 })();

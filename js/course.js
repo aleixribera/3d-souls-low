@@ -9,7 +9,7 @@
 // CONFIG.course.done s, then the next shows. In a step that `swings`, the straw dummy nearest the player within its blow's
 // reach swings at them every CONFIG.course.gap s (the dummies are rooted training foes that swing only when told,
 // js/levels/gull-rock.js). The last step done, the level is won (`levelComplete`: js/story-run.js plays the boat's scene
-// and opens the helm, and the boat sails to Corvel).
+// and opens the helm, and the boat sails to Corvel). Then one last card (COURSE_SAIL) says where to go, until her helm is taken.
 //
 // Played alone: online the server owns the dummies, so a party starts past the course (js/story-run.js `together`).
 // Progress is kept through a death or a restart of the same visit (the story run), and starts over on a new one.
@@ -103,12 +103,15 @@ const course = (() => {
   let drawn = '';
   const playing = g => g.mode === 'play' && g.loading <= 0 && !!g.player && g.player.alive() && g.player.state !== PS.EXECUTE
     && !(typeof hud !== 'undefined' && hud.helpOpen()) && !(typeof storyCutscene !== 'undefined' && storyCutscene.active);
+  // The course over, its level's helm open and not yet taken (no chart, no sail): the last card, COURSE_SAIL.
+  const toSail = g => !!run && run.over && !!g.level.story && !!g.level.story.helm && typeof storyRun !== 'undefined' && storyRun.active()
+    && !!storyRun.run && storyRun.run.resultSeen && !storyRun.sail && !(typeof storyChart !== 'undefined' && storyChart.open);
   function draw(g) {
     const box = $('lesson');
     if (!box) return;
-    const S = step(), on = !!S && owns(g) && playing(g), still = reducedMotion();
+    const sail = owns(g) && toSail(g), S = sail ? COURSE_SAIL : step(), on = !!S && owns(g) && playing(g), still = reducedMotion();
     const device = lessons.onTouch() ? 'touch' : input.device;
-    const sig = on ? `${run.i}|${device}|${input.bindings}|${run.done > 0}|${run.hintT > 0 ? run.hint : ''}|${still}` : '';
+    const sig = on ? `${sail ? 'sail' : run.i}|${device}|${input.bindings}|${!sail && run.done > 0}|${!sail && run.hintT > 0 ? run.hint : ''}|${still}` : '';
     if (sig === drawn) return;
     const was = drawn; drawn = sig;
     if (!on && !was) return;
@@ -116,15 +119,15 @@ const course = (() => {
     box.classList.toggle('show', on);
     box.setAttribute('aria-hidden', String(!on));
     if (on) {
-      const key = `course:${run.i}`;
+      const key = `course:${sail ? 'sail' : run.i}`;
       if (box.dataset.lesson !== key || box.dataset.device !== device || box.dataset.keys !== String(input.bindings)) {
         const fresh = box.dataset.lesson !== key;
         lessons.fill(cardOf(S)); box.dataset.lesson = key; box.dataset.device = device; box.dataset.keys = String(input.bindings);
         if (fresh) { box.classList.remove('enter'); void box.offsetWidth; box.classList.add('enter'); }
       }
-      box.classList.toggle('done', run.done > 0);
-      $('lessonHint').textContent = run.hintT > 0 ? run.hint : '';
-      lessons.teach(lessons.onTouch() && !(run.done > 0) ? lessons.touchIds(cardOf(S).keys) : []);
+      box.classList.toggle('done', !sail && run.done > 0);
+      $('lessonHint').textContent = !sail && run.hintT > 0 ? run.hint : '';
+      lessons.teach(lessons.onTouch() && (sail || !(run.done > 0)) ? lessons.touchIds(cardOf(S).keys) : []);
     } else { box.classList.remove('done'); delete box.dataset.lesson; lessons.teach([]); }
   }
   Game.renderHooks.push(draw);
@@ -133,7 +136,7 @@ const course = (() => {
     reset, update, owns,
     active: g => !!run && !run.over && owns(g || Game),
     // tests and tools: where the course stands
-    get state() { return run && { step: step() ? step().id : null, i: run.i, done: run.done > 0, over: run.over, hint: run.hintT > 0 ? run.hint : '' }; },
+    get state() { return run && { step: step() ? step().id : null, i: run.i, done: run.done > 0, over: run.over, hint: run.hintT > 0 ? run.hint : '', sail: owns(Game) && toSail(Game) }; },
     steps: () => COURSE_STEPS.map(s => s.id),
     jump(i) { if (run) { run.over = false; begin(Game, i); } },   // tests and tools: start that step now
   };

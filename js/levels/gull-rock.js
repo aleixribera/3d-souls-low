@@ -47,7 +47,7 @@ const GULL_ROCK = (() => {
     const m = [n1[0] + n2[0], n1[1] + n2[1]], l = Math.hypot(...m) || 1, k = g / Math.max(0.5, (m[0] * n1[0] + m[1] * n1[1]) / l);
     return [r3(p[0] + m[0] / l * k), r3(p[1] + m[1] / l * k)];
   });
-  const helmAt = JF(151.2, 4.8);
+  const helmAt = JF(153.4, 4.8);   // (pass 362) before her stern house, not inside it (it hid the wheel)
   return {
     id: 'gull-rock', layout: 'rooms', course: true,
     name: 'Gull Rock',
@@ -112,7 +112,8 @@ const GULL_ROCK = (() => {
       skip: 'corvel',    // pause (or the button on screen) goes straight there
       doors: [{ id: 'gr-to-corvel', to: 'corvel', island: 'Corvel', at: [0.58, 0.42] }],
       chart: { here: { name: 'Gull Rock', at: [0.2, 0.56] }, dark: [[0.86, 0.18], [0.9, 0.78], [0.5, 0.86], [0.36, 0.14]] },
-      helm: { ship: 'sloop', at: helmAt, trigger: JFpoly([150, 152.6, 3.2, 6.4]) },
+      // (pass 362, Aleix: "do that for the tutorial and even more clear") a big halo, a ring pulsing round the wheel and a column of light over it, seen from the yard
+      helm: { ship: 'sloop', at: helmAt, trigger: JFpoly([152.4, 154.8, 3.2, 6.4]), glow: 5, ring: 1.3, beam: 10 },
       // Set sail: she pulls away from the jetty and out to sea.
       sail: { id: 'gr-sail', ship: 'sloop', distance: 70, shots: [
         { time: 2.6, from: [152, 3, -4.5], to: [156, 3, -5], look: [157, 2.6, 4.8], lookTo: [166, 2.6, 4.8] },
@@ -124,9 +125,12 @@ const GULL_ROCK = (() => {
           { time: 3.0, from: [5, 3.2, -2], to: [7, 3.6, -1], look: [470, 30, 10], lookTo: [470, 34, 10], line: 'Corvel is burning.' },
           { time: 2.6, from: [1, 3, 5.5], to: [2.5, 2.7, 4.6], look: [DUMMIES[0][0], 1.2, DUMMIES[0][1]], lookTo: [DUMMIES[1][0], 1.2, DUMMIES[1][1]], line: 'One last drill, then the boat.' },
         ] },
-        // 02 (the course done): your boat at the jetty, the camera turning to her lit helm, then gliding back behind you.
-        { id: 'gr-boat', at: 'end', then: { goal: JF3([151.2, 2.8, 4.8]) }, shots: [
-          { time: 3, from: [163, 4.6, -9], to: [161, 4.2, -8], look: [157, 1.6, 4], lookTo: [151.2, 1.8, 4.8] },
+        // 02 (the course done): your boat at the jetty, the way aboard (jetty, gangway, deck), then close on her lit helm
+        // and its line, then gliding back behind you. (pass 362, Aleix: the level end's glowing wheel, "do that for the
+        // tutorial and even more clear": the old shot from the sea side hid the wheel behind her sail.)
+        { id: 'gr-boat', at: 'end', then: { goal: JF3([153.4, 2.8, 4.8]) }, shots: [
+          { time: 2.6, from: [145, 8.5, -7.5], to: [147, 8, -7], look: [155.5, 0.8, 3], lookTo: [154.5, 1, 4.2] },
+          { time: 3.2, glideIn: 1.2, from: [157.4, 2.9, 0.9], to: [156.6, 2.6, 1.5], look: [153.4, 1.4, 4.8], line: 'Take the helm.' },
         ].map(JFshot) },
       ],
     },

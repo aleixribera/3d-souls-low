@@ -115,3 +115,12 @@ const LESSONS = {
 // own") keeps every card until its move is done once: one that steps aside undone comes back (a fight's at the next
 // fight), after the cards not yet tried; none is dropped for waiting.
 const LESSON_TRIGGERS = ['x', 'zone', 'near', 'enemy', 'glint', 'kneel', 'group', 'hurt', 'after', 'held', 'cracked'];
+// (pass 362, Aleix's note 6: "What is the door's enemy 3 icons above his head? I got confused playing it.") What each mark
+// over a foe means: one short plain line beside the mark the first time it shows, then never again (js/mark-lines.js).
+// A new mark over a foe gets its line here, its key the kind foeKitFx notes as it draws it.
+const MARK_LINES = {
+  lock: 'Locked on: your blows go to it.',
+  door: 'Your blows on his door. At three he bashes back.',
+  shout: 'A rallying shout. Strike him to break it.',
+  rallied: 'Rallied: it attacks sooner and shrugs off light blows.',
+};

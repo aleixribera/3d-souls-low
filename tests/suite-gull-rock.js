@@ -63,6 +63,15 @@
     },
     roll: () => { sim.move(0, 1); sim.press('roll'); sim.step(4); sim.move(null); steps('roll', 1); },
     jump: () => { sim.press('jump'); steps('jump', 1.5); },
+    dashAttack: () => {   // from a few metres off, dash at the dummy and strike as the dash carries you in
+      const e = Game.lock || nearest();
+      for (let i = 0; i < 8 && at() === 'dashAttack' && !course.state.done; i++) {
+        approach(e, 3.2); sim.until(() => P().isFree(), 2);
+        sim.move(e.x - P().x, e.z - P().z); sim.press('roll'); sim.step(2); sim.press('light');
+        sim.until(() => P().isFree(), 2); sim.move(null); sim.seconds(0.3);
+      }
+      steps('dashAttack', 1.5);
+    },
     block: () => { approach(Game.lock || nearest()); sim.hold('block'); steps('block', 10); sim.release('block'); },
     parry: () => { const e = Game.lock || nearest(); approach(e); for (let i = 0; i < 4 && at() === 'parry' && !course.state.done; i++) deflect(e); },
     counter: () => {
@@ -100,7 +109,7 @@
     const ids = Game.enemies.map(e => e.def.id);
     expect.ok(ids.length === 3 && ids.every(i => i === 'strawDummy') && Game.enemies.every(e => e.training), `only the yard's dummies (${ids})`);
     expect.ok(Game.zones.length === 0 && L().rooms.filter(r => !r.unseen).length === 1 && !L().lessons, 'one place, no fights, no lesson cards but the course');
-    expect.ok(course.steps().join() === 'move,lock,light,heavy,roll,jump,block,parry,counter,dodge,finisher,switch,flask', `the course, in order (${course.steps()})`);
+    expect.ok(course.steps().join() === 'move,lock,light,heavy,roll,dashAttack,jump,block,parry,counter,dodge,finisher,switch,flask', `the course, in order (${course.steps()})`);
     sim.until(() => !storyCutscene.active, 10); Game.loading = 0; sim.step(2); Game.render(1, CONFIG.step);
     expect.ok(at() === 'move' && $('lesson').classList.contains('show') && $('lessonTitle').textContent === 'MOVE', `MOVE first, on the card (${at()})`);
   }));
@@ -115,12 +124,13 @@
     dodge: () => { approach(nearest()); sim.press('roll'); sim.seconds(1); },   // a dash in the open is not into a blow
     finisher: () => { approach(nearest()); sim.press('light'); sim.seconds(1.2); },
     flask: () => { sim.press('light'); sim.seconds(1); },
+    dashAttack: () => { approach(nearest()); sim.press('light'); sim.seconds(1.2); },   // a plain blow is no dash attack
   };
-  for (const [i, id] of ['move', 'lock', 'light', 'heavy', 'roll', 'jump', 'block', 'parry', 'counter', 'dodge', 'finisher', 'switch', 'flask'].entries()) {
+  for (const [i, id] of ['move', 'lock', 'light', 'heavy', 'roll', 'dashAttack', 'jump', 'block', 'parry', 'counter', 'dodge', 'finisher', 'switch', 'flask'].entries()) {
     test(`Gull Rock course: ${id} waits for its move and is done by doing it`, () => aside(() => {
       start();
       if (i) { course.jump(i); sim.step(2); }
-      if (id === 'switch' || id === 'counter' || id === 'finisher' || id === 'heavy' || id === 'light') { approach(nearest(), 3); sim.press('lock'); sim.step(3); }
+      if (id === 'switch' || id === 'counter' || id === 'finisher' || id === 'heavy' || id === 'light' || id === 'dashAttack') { approach(nearest(), 3); sim.press('lock'); sim.step(3); }
       expect.ok(at() === id, `on ${id} (${at()})`);
       sim.seconds(4);
       expect.ok(at() === id && !course.state.done, `left undone, ${id} stays (${at()}, done ${course.state.done})`);
@@ -143,11 +153,15 @@
     DO.flask();
     expect.ok(sim.until(() => storyCutscene.active, CONFIG.course.done + R.resultDelay + 1) >= 0 && storyCutscene.id === 'gr-boat', 'the course done: the scene of your boat plays');
     expect.ok(course.state.over, 'and the course is over');
-    sim.until(() => !storyCutscene.active, 6); sim.step(2); Game.render(1, CONFIG.step);
+    sim.until(() => !storyCutscene.active, 12); sim.step(2); Game.render(1, CONFIG.step);
     expect.ok(!storyResult.open && storyRun.run.resultSeen && storyGoal.shown, 'no result screen: her helm glows, the way on open');
-    expect.ok($('storySkip').hidden && !$('lesson').classList.contains('show'), 'the skip and the card step aside');
+    expect.ok($('storySkip').hidden && $('lesson').classList.contains('show') && $('lessonTitle').textContent === COURSE_SAIL.title,
+      `the skip steps aside; one card says where to go (${$('lessonTitle').textContent})`);
+    const helm = seaDress.state.helm;
+    expect.ok(helm.beam && helm.beam.visible && helm.mat.emissiveIntensity > 0, 'her wheel lit, a column of light over it');
     const H = L().story.helm;
-    sim.place(H.at[0], H.at[1]); sim.step(2);
+    sim.place(H.at[0], H.at[1]); sim.step(2); Game.render(1, CONFIG.step);
+    expect.ok(!$('lesson').classList.contains('show'), 'at the helm the card goes');
     expect.ok(storyChart.open && storyChart.text.includes('Corvel'), `at the helm the chart shows Corvel (${storyChart.text.replace(/\s+/g, ' ')})`);
     storyChart.choose(0);
     document.querySelector('#storyChart .sail').click();
@@ -156,19 +170,19 @@
     expect.ok(!course.active(), 'no course in Corvel');
   }));
 
-  test('Gull Rock: Continue on a save after the course: it stays done, the helm open, no card', () => aside(() => {
+  test('Gull Rock: Continue on a save after the course: it stays done, the helm open, its card', () => aside(() => {
     start();
     course.jump(course.steps().length - 1); sim.step(2); DO.flask();
-    sim.until(() => storyCutscene.active, CONFIG.course.done + R.resultDelay + 1); sim.until(() => !storyCutscene.active, 6); sim.step(2);
+    sim.until(() => storyCutscene.active, CONFIG.course.done + R.resultDelay + 1); sim.until(() => !storyCutscene.active, 12); sim.step(2);
     expect.ok(storyRun.run.resultSeen && storyRun.data && storyRun.data.done, 'the course done and saved');
     storyRun.resume(); sim.until(() => !storyCutscene.active, 6); Game.loading = 0; sim.step(3); Game.render(1, CONFIG.step);
     expect.ok(Game.level.id === 'gull-rock' && storyRun.run.resultSeen, 'back at the yard, the way on open');
-    expect.ok(course.state.over && !$('lesson').classList.contains('show'), `the course stays done (${JSON.stringify(course.state)})`);
+    expect.ok(course.state.over && $('lessonTitle').textContent === COURSE_SAIL.title, `the course stays done, only the way to her helm shown (${JSON.stringify(course.state)})`);
   }));
 
   test('Gull Rock: a death keeps the course\'s step; a new game starts it over', () => aside(() => {
     start();
-    course.jump(7); sim.step(2);
+    course.jump(course.steps().indexOf('parry')); sim.step(2);
     P().hp = 0; P().die(); Game.onPlayerDeath();
     sim.until(() => P().alive() && Game.mode === 'play', 12); sim.step(2);
     expect.ok(at() === 'parry', `back on the same step (${at()})`);

@@ -5,7 +5,7 @@
 //   line   the Harpooner's throw cocked (tell), you on the line hauled in (the rope), a dash cutting it (pass 331)
 //   rally  Odo drawing breath (tell), a light in the shout breaking it (no one rallied); left alone, his crewmate rallied
 // Saves <outDir>/<scene>-<k>.png and <outDir>/<scene>.png, the row of them.
-//   node tools/foe-kit-frames.cjs [scene=bash|line|rally|all] [outDir=.scratch/foe-kit]   env: SIZE=1280x720
+//   node tools/foe-kit-frames.cjs [scene=bash|line|rally|all] [outDir=.scratch/foe-kit]   env: SIZE=1280x720, LINES=1 (marks' lines)
 // One headless Edge, closed at the end; run it through `node tools/browser-lock.cjs run <pass> -- ...`.
 require('../tests/low-priority.cjs');
 const fs = require('node:fs');
@@ -32,7 +32,7 @@ function stage(scene) {
   if (scene === 'bash') { e = sim.spawn('doorBrute', p.x, p.z + 2.2); still(e); }
   if (scene === 'line') { e = sim.spawn('harpooner', p.x, p.z + 6.5); still(e); }
   if (scene === 'rally') { e = sim.spawn('firstMate', p.x - 0.2, p.z + 3.4); m = sim.spawn('harpooner', p.x + 2.6, p.z + 4.6); still(e); still(m); m.react = () => null; e.kin = m.kin = [e, m]; e.react = () => null; }
-  p.yaw = Math.atan2(e.x - p.x, e.z - p.z); G.lockTarget = e; G.updateCamera(0, true);
+  p.yaw = Math.atan2(e.x - p.x, e.z - p.z); G.setLock(e); G.updateCamera(0, true);
   step(30);
   window.__kit = { A, sim, G, p, e, m, step, until, near };
 }
@@ -70,14 +70,15 @@ const BEATS = {
   try {
     const page = await browser.newPage({ viewport: { width: W, height: H } });
     const errors = []; page.on('pageerror', e => errors.push(String(e)));
-    await page.addInitScript(() => localStorage.setItem('combat-arena-3d.settings', JSON.stringify({ graphics: 'normal', volume: 0, lessons: false, cameraMotion: false })));
+    // LINES=1 (pass 362): lessons on, so each mark's first line (js/mark-lines.js) shows beside it
+    await page.addInitScript(lines => localStorage.setItem('combat-arena-3d.settings', JSON.stringify({ graphics: 'normal', volume: 0, lessons: lines, cameraMotion: false })), !!process.env.LINES);
     await page.goto(url); await page.waitForFunction(() => window.__arenaReady && window.__arena.tests, null, { timeout: 120000 });
     await page.evaluate(() => { document.getElementById('publicLobby')?.classList.add('hidden'); });
     for (const scene of SCENES) {
       await page.evaluate(`(${stage.toString()})(${JSON.stringify(scene)})`);
       const shots = [];
       for (const [i, beat] of BEATS[scene].entries()) {
-        const info = await page.evaluate(`(() => { const k = window.__kit; (${beat.toString()})(k); return { p: window.__kitP, e: k.e.state + ' ' + (k.e.attack ? k.e.attack.id : '') + ' ' + k.e.stateTime.toFixed(2), hooked: !!k.p.hooked, rallied: k.m ? k.m.rallyLeft : null }; })()`);
+        const info = await page.evaluate(`(() => { const k = window.__kit; (${beat.toString()})(k); return { p: window.__kitP, line: typeof markLines !== 'undefined' && markLines.shown ? markLines.shown.kind : null, e: k.e.state + ' ' + (k.e.attack ? k.e.attack.id : '') + ' ' + k.e.stateTime.toFixed(2), hooked: !!k.p.hooked, rallied: k.m ? k.m.rallyLeft : null }; })()`);
         await page.waitForTimeout(50);
         const file = path.join(outDir, `${scene}-${i}.png`);
         fs.writeFileSync(file, await page.screenshot({ type: 'png' }));

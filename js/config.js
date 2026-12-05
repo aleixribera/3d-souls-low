@@ -1412,6 +1412,9 @@ const CONFIG = {
     arches: { spring: 2.6, tube: 0.24, every: 2 },   // hall ribs: spring this far below the ceiling, on every 2nd pillar pair
     // (pass 283) The objective's glow after a Story cutscene (js/story-goal.js): `size` m, breathing round `opacity`; gone
     // within `near` m of it, or once a foe within `fight` m is awake (not before `least` s).
+    markLines: { least: 2.5, hold: 5, side: 1.0, top: 0.16, storageKey: 'combatArena.markLines' },   // (pass 362) js/mark-lines.js
+    helmRing: { every: 1.4, color: 0xffd27a, peak: 0.9 },   // (pass 362) a helm's `ring` on the deck (js/sea-dress.js)
+    helmBeam: { radius: 0.7, color: 0xff9a20, opacity: 0.95, wheel: 0.9 },   // its `beam` of light; `wheel`: the lit wheel's glow
     storyGoal: { color: 0xffd27a, boost: 1.5, size: 1.8, opacity: 0.75, breathe: 0.2, pulse: 3, fadeIn: 0.5, near: 3, fight: 14, least: 1.5 },
     banners: { width: 1.15, height: 3.0, topGap: 1.0, every: 2, sway: 0.07, swaySpeed: 1.1, colors: [0x4a1c1a, 0x2a2a30] },
     debris: { max: 36, interval: 2.4, radius: 8, gateBurst: 10 },   // a level's `debris` scales how often pieces fall

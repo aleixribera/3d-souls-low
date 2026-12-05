@@ -216,7 +216,9 @@ const SECS = `(s => { const { sim } = __arena.tests; for (let i = 0, n = Math.ro
     }
     const boat = await page.evaluate(() => { const { sim } = __arena.tests; const got = sim.until(() => storyCutscene.active && storyCutscene.id === 'gr-boat', 8) >= 0; sim.seconds(1.5); return got; });
     if (boat) await shot('gull-boat');
+    if (boat) { await page.evaluate(() => window.__secs(2.6)); await shot('gull-boat-helm'); }   // (pass 362) close on her lit wheel
     await page.evaluate(() => { const { sim } = __arena.tests; sim.until(() => !storyCutscene.active, 10); sim.step(10); });
+    await page.evaluate(() => window.__secs(1)); await page.waitForTimeout(700); await shot('gull-way');   // play again: where to go
     const sail = await page.evaluate(() => {
       const { sim } = __arena.tests, H = Game.level.story.helm, J = Game.level.rooms.find(r => r.id === 'jetty'), G = Game.level.rooms.find(r => r.id === 'gangway');
       const mid = r => [(r.rect[0] + r.rect[1]) / 2, (r.rect[2] + r.rect[3]) / 2], gw = mid(G), a = J.turn;

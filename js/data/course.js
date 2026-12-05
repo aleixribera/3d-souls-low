@@ -15,7 +15,7 @@ const courseBy = (d, g) => d.attacker === g.player || d.player === g.player;
 const onDummy = d => !!d.target && !!d.target.training;
 const COURSE_STEPS = [
   { id: 'move', lesson: 'move' },
-  { id: 'lock', lesson: 'lock', text: () => 'Fix your eyes on a dummy.' },
+  { id: 'lock', lesson: 'lock', text: () => 'Lock on: a white mark shows over the dummy.' },   // (pass 362) the mark explained here
   { id: 'light', title: 'ATTACK', keys: ['light'], text: () => 'Strike a dummy three times.',
     on: (type, d, t, g) => {
       if (type !== 'strike' || !courseBy(d, g) || !onDummy(d) || !/^light/.test(d.strike.attackId)) return false;
@@ -28,6 +28,14 @@ const COURSE_STEPS = [
       return LESSONS.heavy.on(type, d, t, g);
     } },
   { id: 'roll', lesson: 'roll', text: () => 'Dash out of harm.' },
+  // (pass 362, Aleix: "Teach the dash-attack, it is key for this game") three that land, each out of a dash
+  { id: 'dashAttack', title: 'DASH ATTACK', keys: ['roll', 'light'], text: () => 'Dash at a dummy and strike mid-dash, three times.',
+    on: (type, d, t, g) => {
+      if (type !== 'strike' || !courseBy(d, g) || !onDummy(d)) return false;
+      if (!/^dash/.test(d.strike.attackId)) { t.hint = 'Strike mid-dash, not after it'; return false; }
+      t.n = (t.n || 0) + 1; t.hint = t.n < 3 ? `${t.n} of 3` : '';
+      return t.n >= 3;
+    } },
   { id: 'jump', lesson: 'jump', text: () => 'Jump.' },
   { id: 'block', lesson: 'block', swings: true, text: () => 'Hold to catch the dummy\'s blow on your blade.' },
   { id: 'parry', lesson: 'parry', swings: true, text: () => 'Tap, don\'t hold, just as the blow lands.',
@@ -48,3 +56,6 @@ const COURSE_STEPS = [
     on: type => type === 'switchTarget' },
   { id: 'flask', lesson: 'flask', hurt: 0.5, text: () => 'Drink from your flask, even on the move.' },
 ];
+// (pass 362, Aleix: "the ship is not intuitive ... we have to add something that makes the player know it must go there and
+// interact") The course done and its boat's scene over, one last card stays until her helm's chart opens: where to go.
+const COURSE_SAIL = { id: 'sail', title: 'SET SAIL', keys: ['move'], text: () => 'Board your boat and take her glowing wheel.' };
