@@ -74,7 +74,6 @@ Object.assign(Game, {
     }
     // Hazard floors (a level's `hazards`, Player.standInHazards). Enemies are of the rot and wade through it unharmed.
     p.standInHazards(dt, this.hazardTimers);
-    companions.hazards(this, dt);
     for (const t of world.traps) {
       if (t.state === 'set' && party.some(a => a.alive() && a.grounded && a.state !== PS.EXECUTE && inRect(t.trigger, a.x, a.z) && Math.abs(a.y - t.y) < CONFIG.height.stepUp)) {
         t.state = 'warning'; t.timer = 0;
@@ -110,7 +109,7 @@ Object.assign(Game, {
     const queue = this.enemies.filter(e => was.has(e) && e.alive() && !e.in('unaware') && e.state !== ES.DORMANT);
     for (const e of queue) events.emit('alert', { enemy: e });
     while (queue.length) {
-      const a = queue.shift(), target = this.companion && this.companion.targets.get(a) || p;
+      const a = queue.shift(), target = p;
       for (const e of this.enemies) {
         const mate = !!a.zone && e.zone === a.zone;
         if (e === a || (!mate && (Math.hypot(e.x - a.x, e.z - a.z) > R || sightLost(a, e)))) continue;

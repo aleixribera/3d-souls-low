@@ -188,8 +188,6 @@ function validateData({ visual = true } = {}) {
   const PF = CONFIG.practice.fights;
   need(Array.isArray(PF) && PF[0] === 1 && PF.every((f, i) => Number.isInteger(f) && (i === 0 || f > PF[i - 1] && f > CONFIG.pace.warm)),
     'Practice: fights must be whole numbers, rising, starting at 1 (the base pace), the rest past the Boss Rush warm-up.');
-  for (const [key, value] of Object.entries(CONFIG.companion)) need(num(value) && value > 0, `Companion ${key} must be positive.`);
-  need(CONFIG.companion.separationShare <= 1, 'Companion separationShare must be at most 1.');
   const botConfig = CONFIG.bot, nav = botConfig.navigation || {};
   need(Array.isArray(botConfig.follow) && botConfig.follow.length === 2 && botConfig.follow.every(num) && botConfig.follow[0] > 0 && botConfig.follow[1] > botConfig.follow[0],
     'Bot follow needs ordered positive inner/outer distances.');

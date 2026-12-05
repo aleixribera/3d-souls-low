@@ -14,8 +14,7 @@ const Game = {
   graphicsLost: false, graphicsInGame: false,   // the WebGL context is gone (js/boot.js), and whether it went during play
   practiceFromGroup: false,   // Practice: the fight under way was started from the group (its pause menu goes back there)
   selected: 0,
-  companion: null,       // optional local campaign ally (js/companions.js)
-  allies() { const a = companions.actors(this); if (this.teacher) a.push(this.teacher); return a; },   // the sparring teacher drawn too (js/sparring.js)
+  allies() { const a = this.player ? [this.player] : []; if (this.teacher) a.push(this.teacher); return a; },   // the sparring teacher drawn too (js/sparring.js)
   teacher: null,
   player: null, enemies: [], zones: [], renderHooks: [], timeScale: 1, hitstop: 0, shake: 0, shakeDur: 1, shakeAmp: 0, complete: false,
   lock: null, lockLost: 0, lockHidden: 0, restartArm: 0,
@@ -47,7 +46,7 @@ const Game = {
       if (retainPrograms) scene.remove(b.rig.root, b.rig.shadow);
       else b.rig.dispose();
     }
-    this.player = null; this.teacher = null; this.companion = null; companions.hide(); this.enemies = []; this.zones = []; this.duel = null;
+    this.player = null; this.teacher = null; this.enemies = []; this.zones = []; this.duel = null;
     for (const p of particles) { p.life = 0; p.mesh.visible = false; }
     particleBatch.visible = false; particleBatch.count = 0;
     groundFx.clear(); swordTrail.clear(); projectiles.clear();
@@ -140,7 +139,6 @@ const Game = {
     if (this.player) this.player.rig.dispose();
     const s = this.spawn, y = world.floorY(s.x, s.z, s.y);
     this.player = new Player(PLAYER_DEF, s.x, s.z, s.yaw, Number.isFinite(y) ? y : 0);
-    companions.reset(this);
     this.deathTimer = 0; this.hitstop = 0; this.hazardTimers.clear();   // a new body: no death sequence or hit-pause carries over
     // the sparring ring runs at once: its teacher shows each drill before the player does it
     this.worldWaiting = this.kind !== 'bossBattle' && !(this.kind === 'level' && this.level && this.level.sparring);
@@ -170,12 +168,8 @@ const Game = {
       Math.hypot(e.x - p.x, e.z - p.z) < CONFIG.rest.blockRange && !gateBetween(e, p));
     return threatened ? null : b;
   },
-  // Rest: the bonfire, when it can be used (the story's last lines hold the key).
-  restWins() {
-    const b = this.canRest();
-    if (!b || (typeof finale !== 'undefined' && finale.holdsTalk())) return false;   // the story's last lines: the key leads back
-    return true;
-  },
+  // Rest: the bonfire, when it can be used.
+  restWins() { return !!this.canRest(); },
   tryRest() {
     const p = this.player, b = this.canRest();
     if (!b || !p.isFree()) return;
@@ -188,7 +182,6 @@ const Game = {
       : { x: b.x + (b.x > p.x ? -off : off), z: b.z, yaw: this.level.start ? this.level.start.yaw : p.yaw };
     for (const e of this.enemies) if (!e.alive() && e.key) this.cleared.add(e.key);   // a checkpoint: everything beaten so far stays beaten
     this.respawnEnemies();
-    companions.reset(this);
     this.setLock(null); this.retarget = true;
     hud.showRested();
     events.emit('rest', { bonfire: b });
@@ -232,9 +225,9 @@ const Game = {
   // near or an alert wakes it. Enemies that are fighting, reeling or dying always run.
   sleeps(e) {
     if (e.offstage) { e.asleep = false; return true; }   // a cutscene's cast waiting for its entrance (js/story-run.js): seen, never acting
-    const p = this.player, ally = this.companion && this.companion.body, range = Math.max(CONFIG.cull.enemyRange, e.notice + CONFIG.cull.noticeMargin);
+    const p = this.player, range = Math.max(CONFIG.cull.enemyRange, e.notice + CONFIG.cull.noticeMargin);
     e.asleep = this.kind === 'level' && !!this.level.cull && !e.boss && e.alive() && (e.in('unaware') || e.state === ES.DORMANT)   // a boss placement never sleeps
-      && Math.hypot(e.x - p.x, e.z - p.z) > range && (!ally || !ally.alive() || Math.hypot(e.x - ally.x, e.z - ally.z) > range);   // a far-sighted placement stays awake to see
+      && Math.hypot(e.x - p.x, e.z - p.z) > range;   // a far-sighted placement stays awake to see
     return e.asleep;
   },
   // One fixed step. Order: death sequence or hit-pause (and stop), lock-on, rest, player, enemies,
@@ -288,18 +281,13 @@ const Game = {
     const alerting = this.kind === 'level' && this.level.alert;
     const unaware = alerting ? new Set(live.filter(e => e.in('unaware') || e.state === ES.DORMANT)) : null;
     p.update(dt, mv, live, this.lock);
-    companions.update(this, dt);
-    if (this.companion) companions.updateEnemies(this, dt);
-    else {
-      crowd.update(this, dt);
-      for (const e of this.enemies) if (!this.sleeps(e)) e.update(dt, abilityPowers.decoy(e) || p);   // a summon may draw it (js/abilities.js)
-    }
+    crowd.update(this, dt);
+    for (const e of this.enemies) if (!this.sleeps(e)) e.update(dt, abilityPowers.decoy(e) || p);   // a summon may draw it (js/abilities.js)
     separateBodies(p, this.enemies);
     resolveCombat(this);
     abilityPowers.tick(dt);   // an ability's legendary still striking (js/abilities.js)
-    companions.resolve(this);
     projectiles.update(this, dt);
-    burnInFires(this, dt, p, this.companion && this.companion.body);   // the fires left on the floor (a hit's `fire`, js/enemy.js)
+    burnInFires(this, dt, p);   // the fires left on the floor (a hit's `fire`, js/enemy.js)
     arenaKit.step(this, dt, this.kind === 'level' ? null : p, [p]);   // the arena kit (js/arena-kit.js); a level's own rules burn its player
     if (alerting) this.spreadAlert(unaware);
     for (const e of this.enemies) if (!e.alive() && !e.rewarded) { e.rewarded = true; events.emit('enemyDeath', { enemy: e }); }
@@ -331,7 +319,7 @@ const Game = {
       if (b === p && this.kind === 'bossBattle') { b.rig.root.visible = b.rig.shadow.visible = false; continue; }
       if (b.asleep || (b.def && b.def.moves && FoeMoves.buried(b))) { b.rig.root.visible = b.rig.shadow.visible = false; continue; }   // (pass 374) buried: under the floor
       b.rig.place(q.x, q.y, q.z, q.yaw, world.groundAt(q.x, q.z, q.y + 0.05));
-      const looking = this.kind === 'bossBattle' && b.battleTarget || companions.focus(this, b);
+      const looking = this.kind === 'bossBattle' && b.battleTarget || this.player;
       b.pose(b.drawLag ? Math.max(0, b.stateTime + sub - b.drawLag) : b.stateTime + sub, { t, dt: frameDt, yaw: q.yaw, px: looking.x, pz: looking.z });   // drawLag: js/kill-moment.js
     }
     camera.position.lerpVectors(c.prevPos, c.pos, alpha);
@@ -379,7 +367,6 @@ const Game = {
     }
     if (typeof multiplayer !== 'undefined') multiplayer.captureView();
     hud.update(this, frameDt);
-    companions.draw(this);
     visuals.render(this, t, frameDt);
     if (this.retiredRigs.length) this.flushRetired();
   },

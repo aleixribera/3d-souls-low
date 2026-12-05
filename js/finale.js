@@ -5,17 +5,15 @@
 // Everything here reads the level's data (js/levels/final-castle.js) and the game's events; none of it decides a fight.
 // It only opens and closes the throne room's fog gate, and draws: the sightings of Aldric on the way (`spectators`), the
 // ambush hints (`hints`), the throne room and its transition (`finaleRoom`), the burning look of a boss phase with
-// `ignite`, the boss pulse, the perched enemies' warning grit, and the ending with its credits. Developer builds (#dev)
+// `ignite`, the boss pulse, the perched enemies' warning grit. (The road's ending and credits went with the road: pass 385.) Developer builds (#dev)
 // get the Level 5 jumps (Test Grounds) and F10, which empties the current boss bar.
 const finale = (() => {
   const F = CONFIG.finale, V3 = THREE.Vector3;
-  let L = null;         // the level being scripted (one with `ending`), or null
+  let L = null;         // the level being scripted, or null
   let group = null;     // this level's own drawn things
   let st = null;        // its state; rebuilt on every level start
   const sprites = [];   // a small pool of rising embers (additive glows)
   const rings = [];     // fire rings drawn over a ring hit (exactly its radius)
-  const STORE = 'combatArena.complete';
-  const storeKey = id => id === 'final-castle' ? STORE : `${STORE}.${id}`;   // the road's last level (Ashmere's keeps the old key)
 
   // ---- helpers ------------------------------------------------------------------------------------------------
   const isBoss = e => !!e && !!e.phaseIds;
@@ -95,18 +93,17 @@ const finale = (() => {
   // ---- the level's state, from its start --------------------------------------------------------------------------
   function reset(game) {
     clear();
-    hideEnding();
-    // v7.0: any level with a fog gate, sightings or ambush hints is scripted too (the later chapters), not only
-    // the one with the `ending`; the throne room dressing and its transition stay Level 5's (`finaleRoom`).
+    // Any level with a fog gate, sightings or ambush hints is scripted; the throne room dressing and its transition
+    // are a level's `finaleRoom`.
     const lv = game.kind === 'level' ? game.level : null;
-    L = lv && (lv.ending || (lv.sealed || []).some(s => s.fog) || (lv.spectators || []).length || (lv.hints || []).length) ? lv : null;
+    L = lv && ((lv.sealed || []).some(s => s.fog) || (lv.spectators || []).length || (lv.hints || []).length) ? lv : null;
     if (!L) return;
     group = new THREE.Group(); scene.add(group);
     const rigOf = (id, variant) => { const d = ENEMY_BY_ID[id]; return new Rig({ scale: d.scale, bulk: d.bulk, color: d.color, weapon: d.weapon, offhand: d.offhand, visual: d.visual, model: d.model, variant }); };
     st = {
       spectators: (L.spectators || []).map(s => ({ def: s, rig: rigOf(s.enemy), state: 'wait', t: 0, phase: 0 })),
       corpses: (L.hints || []).filter(h => h.kind === 'corpse').map(h => ({ def: h, rig: rigOf('hollow'), y: world.floorY(h.x, h.z, h.y) })),
-      fog: null, room: L.finaleRoom ? buildRoom(L.finaleRoom) : null, pulse: 0, grit: new Map(), trans: null, ending: null,
+      fog: null, room: L.finaleRoom ? buildRoom(L.finaleRoom) : null, pulse: 0, grit: new Map(), trans: null,
     };
     if (st.room) group.add(st.room.group);
     // Each sighting stands against a dim glow of firelight behind him, so his silhouette reads against the dark stone.
@@ -175,7 +172,6 @@ const finale = (() => {
       F.timeline.forEach((ev, i) => { if (!st.trans.done.has(i) && boss.stateTime >= ev.at) { st.trans.done.add(i); act(ev, boss); } });
     }
     if (st.room) for (const P of st.room.pillars) if (P.t >= 0) P.t += dt;
-    if (st.ending) updateEnding(game, dt);
   }
   // One beat of the transition. Drawn and heard only.
   function act(ev, boss) {
@@ -343,7 +339,6 @@ const finale = (() => {
       }
       R.halo.material.opacity = 0.4 + 0.1 * Math.sin(t * 1.3);
     }
-    if (st.ending) renderEnding(game);
   }
 
   // ---- events ------------------------------------------------------------------------------------------------------
@@ -379,145 +374,6 @@ const finale = (() => {
     if (b.fire) b.fire.visible = hot;
   });
   events.on('respawn', () => restoreRoom());
-  events.on('playerDeath', () => { const O = st && st.ending && st.ending.view; if (O && O.next && O.fadeFrom != null && !O.left) { O.fadeFrom = null; $('fade').classList.remove('show'); } });
-  // Aldric's last bar is gone: his death, then the ending.
-  events.on('enemyDeath', d => {
-    const e = d.enemy;
-    if (!st || !isBoss(e) || !e.lastPhase() || !L.ending) return;
-    st.ending = { boss: e, t: 0, stage: 0 };
-    try { localStorage.setItem(storeKey(L.id), '1'); } catch (err) { /* private window: the flag is just not kept */ }
-  });
-
-  // ---- the ending ------------------------------------------------------------------------------------------------------
-  // Told in the world, never by taking control (VISION.md: movement and the camera are always the player's). He
-  // staggers, sinks to his knees, rises with his arms flung out as light and fire pour from the cracks, and breaks up
-  // into ash; the bell tolls once and falls silent; his blade stays standing in the floor. Then the ending's lines rise
-  // one at a time over the live world (`#ending` takes no input and sits under the menus), counted on the fixed step,
-  // so the pause menu holds them. An ending with a level after it (the end of Act I) then carries on like any chapter:
-  // a fade and the next level. The story's last ending rolls the credits over
-  // the world, still walkable, then offers the way back: Talk or Enter.
-  function updateEnding(game, dt) {
-    const E = st.ending, D = F.death;
-    E.t += dt;
-    const b = E.boss, at = { x: b.x, y: b.y + 1.6, z: b.z };
-    if (E.stage === 0 && E.t >= D.stagger) { E.stage = 1; Game.addShake(0.4, 0.05); }
-    if (E.stage === 1 && E.t >= D.kneel) { E.stage = 2; play('fireRoar', at, 1); spawnBurst(at, { color: 0xffe0a0, count: 50, speed: 8 }); Game.addShake(0.8, 0.1); }
-    if (E.stage === 2 && E.t >= D.blaze) {
-      E.stage = 3; play('bellToll', null, 1);
-      const blade = new THREE.Group(); blade.position.set(b.x, b.y, b.z); blade.rotation.set(0.12, rand(0, 6), 0.08); group.add(blade);
-      box(blade, 0.07, 1.7, 0.18, 0x8a8a8e, 0, 0.6, 0); box(blade, 0.6, 0.08, 0.1, 0x5a5048, 0, 1.45, 0); box(blade, 0.06, 0.4, 0.06, 0x4e4a44, 0, 1.7, 0);
-    }
-    if (E.stage === 3 && E.t >= D.overlay) { E.stage = 4; E.view = showEnding(); }
-    if (E.stage === 4 && E.view) tellEnding(E.view, E.t - D.overlay);
-  }
-  // `t`: seconds since the first line. One line at a time, then the next level or the credits.
-  function tellEnding(O, t) {
-    const X = F.ending, n = O.cards.length, i = Math.floor(t / X.card);
-    if (i !== O.shown) { O.shown = i; O.cards.forEach((c, k) => c.classList.toggle('show', k === i)); }
-    if (i < n) return;
-    const after = t - n * X.card;
-    if (O.next) {   // the end of Act I: on like any chapter
-      if (O.left || !Game.player.alive()) return;
-      if (O.fadeFrom == null) { O.fadeFrom = t; $('fade').classList.add('show'); }
-      if (t - O.fadeFrom >= CONFIG.nextLevel.fadeTime) { O.left = true; const next = O.next; Game.loadingFirst(...Game.levelCard(next), () => Game.startLevel(next)); }
-      return;
-    }
-    if (!O.rolling) { O.rolling = true; overlay.classList.add('rolling'); O.rollH = O.roll.offsetHeight; }
-    O.rollT = after;
-    if (after >= X.credits) O.thanks.classList.add('show');
-    if (!O.canLeave && after >= X.credits + X.hold) { O.canLeave = true; O.how.textContent = bindLabel('talk'); O.back.classList.add('show'); }   // the key of the device in hand now
-    if (O.canLeave && input.consume('talk')) leaveEnding();
-  }
-  function renderEnding() {
-    const E = st.ending, D = F.death, b = E.boss, r = b.rig, t = E.t;
-    const O = E.view;
-    if (O && O.rolling) {   // the credits, moved every frame on a drawn clock that follows the step's (smooth at any refresh rate)
-      if (Game.mode === 'play') O.drawT += effectSlots.real();
-      O.drawT = clamp(O.drawT, O.rollT - 0.1, O.rollT + CONFIG.step);
-      const y = -clamp(O.drawT / F.ending.credits, 0, 1) * (window.innerHeight + O.rollH + 40);
-      if (Math.abs(y - O.rollY) >= 0.25) { O.rollY = y; O.roll.style.transform = `translateY(${y.toFixed(1)}px)`; }
-    }
-    if (!r) return;
-    if (t >= D.fade) { r.root.visible = false; if (r.shadow) r.shadow.visible = false; return; }   // ash: only the blade is left
-    // Over the generic death pose: his own last moments.
-    r.reset(); r.root.visible = true;
-    const fade = clamp((t - D.blaze) / (D.fade - 1 - D.blaze), 0, 1);
-    r.setOpacity(1 - fade);
-    if (t < D.stagger) { const k = ease(t / D.stagger); r.lean(-0.35 * k); r.head.rotation.x = -0.4 * k; r.armR.rotation.x = -0.2; r.weapon.rotation.x = 0.4; }
-    else if (t < D.kneel) { const k = ease((t - D.stagger) / (D.kneel - D.stagger)); r.kneel(k); r.lean(0.4 * k); r.head.rotation.x = 0.5 * k; r.armR.rotation.x = lerp(-0.2, 0.3, k); }
-    else {
-      const k = ease(clamp((t - D.kneel) / 1.2, 0, 1));
-      r.kneel(1 - 0.5 * k); r.lean(lerp(0.4, -0.3, k)); r.head.rotation.x = lerp(0.5, -0.6, k);
-      r.armL.rotation.z = 1.4 * k; r.armR.rotation.z = -1.4 * k; r.armL.rotation.x = r.armR.rotation.x = -0.4 * k;
-      const glow = 0.6 + 1.6 * k;
-      for (const m of r.bodyMats) { m.emissive.setRGB(1.0 * glow, 0.75 * glow, 0.45 * glow); }
-      if (Math.random() < 0.9) for (let i = 0; i < 3; i++) {
-        const a = t * 3 + i * 2.1, rr = 0.6 + (t - D.kneel) * 0.25;
-        ember(b.x + Math.cos(a) * rr, b.y + rand(0.3, 2.6), b.z + Math.sin(a) * rr, i % 2 ? 0xffd8a0 : 0x8a8478, 1.8, 2.2, 0.2);
-      }
-    }
-    if (r.weapon && t >= D.blaze) r.weapon.visible = false;   // the blade stays behind, standing in the floor
-  }
-  let overlay = null, overlayCleanup = null;
-  function hideEnding() {
-    if (overlayCleanup) { overlayCleanup(); overlayCleanup = null; }
-    if (overlay) overlay.remove();
-    overlay = null;
-  }
-  function leaveEnding() {
-    const O = st && st.ending && st.ending.view;
-    if (!O || !O.canLeave) return;
-    hideEnding(); st.ending = null;
-    events.emit('endingDone');   // Story mode (js/story.js) marks the story complete and shows its own screen
-    if (Game.mode === 'play') { Game.reset(); Game.showMenu('main'); }
-  }
-  // Builds the lines (and, at the road's end, the credits) over the world; returns what tellEnding plays.
-  function showEnding() {
-    hideEnding();
-    const cards = (LORE.endings && LORE.endings[L.id]) || LORE.ending;   // the ending's words are data (js/data/lore.js, from STORY.md)
-    const next = Game.nextLevelId();
-    // The credits: the road the level ends (its campaign's chapters), who walked beside you, who stood in the way.
-    const road = story.owner(L.id) || story.campaigns[STORY.id], R = road.def;
-    const credits = `<h2>THE ROAD</h2>${road.chapterIds().map(id => `<p>${road.levelName(id)}</p>`).join('')}
-        <h2>WHO WALKED BESIDE YOU</h2><p>${R.credits.companion}</p>${Game.story && R.companion ? `<p>${R.companion.name}</p>` : ''}
-        <h2>THOSE WHO STOOD IN THE WAY</h2>${R.credits.foes.map(f => `<p>${f}</p>`).join('')}`;
-    overlay = document.createElement('div');
-    overlay.id = 'ending';
-    overlay.innerHTML = `<style>
-      #ending { position: fixed; inset: 0; z-index: 9; pointer-events: none; color: #e8dab2; font-family: Georgia, 'Times New Roman', serif;
-        text-align: center; overflow: hidden; text-shadow: 0 0 12px #000, 0 1px 3px #000; transition: background-color 2s; }
-      #ending.rolling { background-color: rgba(0, 0, 0, 0.5); }
-      #ending .card { position: absolute; left: max(16px, 12%); right: max(16px, 12%); bottom: 21%; font-size: clamp(18px, 2.4vw, 28px);
-        line-height: 1.55; opacity: 0; transition: opacity 1.4s; }
-      #ending .card.show { opacity: 1; }
-      #ending .roll { position: absolute; left: 16px; right: 16px; top: 100%; letter-spacing: 2px; }
-      #ending .roll h1 { font-size: clamp(28px, 4vw, 48px); letter-spacing: 10px; color: #e2cf98; font-weight: normal; margin: 0 0 40px; }
-      #ending .roll h2 { font-size: 15px; letter-spacing: 6px; color: #b3a47c; font-weight: normal; margin: 48px 0 12px; }
-      #ending .roll p { font-size: 18px; margin: 6px 0; color: #d6c69c; }
-      #ending .thanks { position: absolute; left: 16px; right: 16px; top: 40%; font-size: clamp(24px, 3.4vw, 40px); letter-spacing: 8px; opacity: 0; transition: opacity 2s; }
-      #ending .thanks.show { opacity: 1; }
-      #ending .back { position: absolute; left: 16px; right: 16px; bottom: 14%; font-size: 16px; letter-spacing: 2px; color: #d6c69c; opacity: 0; transition: opacity 1.2s; }
-      #ending .back.show { opacity: 1; }
-      @media (prefers-reduced-motion: reduce) { #ending .card, #ending .thanks, #ending .back { transition: none; } }
-    </style>` + cards.map(c => `<div class="card">${c}</div>`).join('') +
-      (next ? '' : `<div class="roll"><h1>COMBAT ARENA 3D</h1>
-        ${credits}
-        <h2>MADE BY</h2><p>Aleix</p><p>with Claude</p>
-        <h2>BUILT WITH</h2><p>Three.js, and nothing to download</p></div>
-      <div class="thanks">THANK YOU FOR PLAYING</div>
-      <div class="back">Press <span class="how"></span> to return to the title</div>`);
-    document.body.appendChild(overlay);
-    const O = { cards: [...overlay.querySelectorAll('.card')], roll: overlay.querySelector('.roll'), thanks: overlay.querySelector('.thanks'),
-      back: overlay.querySelector('.back'), how: overlay.querySelector('.back .how'), next, shown: -1, rolling: false, rollH: 0, rollT: 0, drawT: 0, rollY: 1,
-      canLeave: false, left: false, fadeFrom: null };
-    if (next) return O;
-    // Enter also leads back once the way back shows (Talk is read on the fixed step, in tellEnding). No button: in play
-    // the pointer is locked, and the menus cover this overlay.
-    const onKey = ev => { if (ev.key === 'Enter' && O.canLeave && Game.mode === 'play') { ev.preventDefault(); leaveEnding(); } };
-    window.addEventListener('keydown', onKey);
-    overlayCleanup = () => window.removeEventListener('keydown', onKey);
-    return O;
-  }
 
   // ---- developer tools (#dev) --------------------------------------------------------------------------------------
   // Start the level at a bonfire with the zones before it already won (dispersed enemies of won zones stay away).
@@ -554,10 +410,6 @@ const finale = (() => {
   Game.renderHooks.push(render);
   return {
     reset, update, devItems, jump, depleteBoss, seenSightings, skipSightings,
-    leaveEnding,
-    cancelEnding() { if (st) st.ending = null; hideEnding(); $('fade').classList.remove('show'); },   // the tests' way out of an ending
-    holdsTalk: () => !!(st && st.ending && st.ending.view && st.ending.view.canLeave),
-    completed(id = 'final-castle') { try { return localStorage.getItem(storeKey(id)) === '1'; } catch (err) { return false; } },
     get state() { return st; },
   };
 })();

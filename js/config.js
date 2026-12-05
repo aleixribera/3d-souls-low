@@ -17,8 +17,6 @@ const CONFIG = {
     victoryTime: 2.5,
     camera: { rate: 4, margin: 5, minDistance: 16, elevation: 0.85, lookHeight: 1.5 },
   },
-  companion: { spawnOffset: 1.5, nameGap: 0.3, separationShare: 0.85, respawnDelay: 4.8,
-               targetHysteresis: 0.8 },   // an enemy switches between the human and the companion only for a target this much closer   // solo level companion placement, name and return
   gravity: 30,
   input: { buffer: 0.2,   // seconds a press is remembered; the clock stops during hit-pauses
     // (pass 326, Aleix: "the movement feels too robotic with wasd") Keys steer like a stick: the direction swings to a
@@ -792,7 +790,7 @@ const CONFIG = {
   // at the lobby asks more often), giving up on one request after `timeout` s.
   versionCheck: { interval: 180, timeout: 6 },
   nextLevel: { delay: 4.5, fadeTime: 1.2 },   // level with `next`: wait after LEVEL COMPLETE, then fade to black and load it
-  // Level 5's script (js/finale.js, v4.3): Aldric's fights, the throne room's transition, the ending.
+  // js/finale.js: the bosses' burning look, pulse, mending and learning marks; a level's fog gates and throne room.
   finale: {
     pulse: { calm: 2.4, hot: 1.2 },          // s between beats of the boss pulse: his first bars / the Ember-Crowned
     grit: { range: 4, every: 0.7, dust: 6 },  // a perched enemy's warning: within its notice + `range` m, grit and a grind every `every` s
@@ -815,8 +813,6 @@ const CONFIG = {
              forget: { color: 0xe8ffb0, count: 40, speed: 6 } },   // (pass 257) Mosshorn's glowing spores, the mushrooms' green
     pillarFall: 1.6,                          // s a toppling pillar takes to land
     roomLight: 3.2,                           // the throne room's fire light once he burns
-    death: { stagger: 1.2, kneel: 2.6, blaze: 4.4, fade: 9.5, overlay: 11.5 },   // s after the killing blow: his last moments, ash by `fade`, the first line at `overlay`
-    ending: { card: 6, credits: 24, hold: 5 },   // s per ending line (over the live world), the credits' roll, then the way back to the title
   },
   // HUD (js/hud.js): everything is laid out on a stage of design pixels scaled by min(width / refWidth, height / refHeight),
   // kept within minScale..maxScale, times the player's HUD scale setting. Below `narrowWidth` design px wide it

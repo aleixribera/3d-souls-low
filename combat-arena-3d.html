@@ -22,13 +22,6 @@
   canvas#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; transition: filter 0.6s; }
   canvas#view.dying { filter: grayscale(1) brightness(0.75); transition: filter var(--dying-fade); }
 
-  .companion-nameplate { position: fixed; z-index: 4; transform: translate(-50%, -100%); pointer-events: none;
-    color: #e5eff5; font: 13px Georgia, serif; text-shadow: 0 1px 2px #000, 0 0 4px #000; text-align: center;
-    padding: 4px 9px 6px; background: radial-gradient(ellipse, #080e16b8, #080e1600 75%); }
-  .companion-nameplate[hidden] { display: none; }
-  .companion-health { display: block; width: 64px; height: 3px; margin-top: 4px; background: #10151bd9; border: 1px solid #a4b5bf55; }
-  .companion-health i { display: block; height: 100%; background: #8ea47a; }
-
   /* Menus (Track B item 3, the mockups' menu style on js/ui-theme.js, like the title below): the screen's title top-left,
      its entries as rows under it, the selected entry's note beside them, and a footer with Back on the left and the keys
      on the right. Pause puts the run's state beside its rows (.pause-menu); Options puts the chosen category's settings
@@ -859,7 +852,6 @@ const GAME_FILES = [
   'abilities.js',   // Boss Rush's abilities: kits, perks and the legendaries' powers (engine; the server runs it too)
   'bot-navigation.js',
   'bot.js',
-  'companions.js',
   'projectiles.js',
   'fx.js',
   'visuals.js',
