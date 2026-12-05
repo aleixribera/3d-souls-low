@@ -31,7 +31,7 @@ const SECS = `(s => { const { sim } = __arena.tests; for (let i = 0, n = Math.ro
   page.on('pageerror', e => errors.push(e.message.slice(0, 300)));
   page.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|favicon/.test(m.text())) errors.push('console: ' + m.text().slice(0, 200)); });
   await page.addInitScript(() => {
-    localStorage.setItem('combat-arena-3d.settings', JSON.stringify({ graphics: 'normal', volume: 0, lessons: false, fpsCounter: false }));
+    localStorage.setItem('combat-arena-3d.settings', JSON.stringify({ v: 3, graphics: 'normal', volume: 0, lessons: false, fpsCounter: false }));
     localStorage.setItem('combatArena.sparring', JSON.stringify({ done: true }));
     localStorage.setItem('combatArena.showcase', JSON.stringify({ seen: '9.9.9', at: Date.now() }));
     localStorage.removeItem('combatArena.storyRun');
@@ -56,7 +56,7 @@ const SECS = `(s => { const { sim } = __arena.tests; for (let i = 0, n = Math.ro
       const i = Game.level.story.doors.findIndex(d => d.island === 'Mosshorn');
       return { open: storyChart.open, i, to: Game.level.story.doors[i] && Game.level.story.doors[i].to };
     });
-    step(chart.open && chart.to === 'mosshorn', `Corvel's helm opens the chart; its Mosshorn sails to "${chart.to}" in #dev`);
+    step(chart.open && chart.to === 'mosshorn', `Corvel's helm opens the chart; its Mosshorn sails to "${chart.to}"`);
     await page.evaluate(i => { storyChart.choose(i); document.querySelector('#storyChart .sail').click(); }, chart.i);
     await page.evaluate(() => __arena.tests.sim.until(() => Game.level.id === 'mosshorn', 30));
     await page.waitForFunction(() => Game.level.id === 'mosshorn' && Game.player, null, { timeout: 60000 });

@@ -33,7 +33,12 @@ for s in (-1, 1):
     ch.add(E(Lc(s * 0.36, 0.55, -0.02), (0.2, 0.17, 0.19)), 0.1)        # the shoulders, mounded
     ch.add(E(Lc(s * 0.15, 0.46, 0.2), (0.15, 0.1, 0.08)), 0.06)          # the pecs
 ch.add(E(Lc(0, 0.62, -0.08), (0.24, 0.12, 0.17)), 0.1)                  # the yoke of muscle the head sinks into
-put('chest', 'skin', surface(ch, 700))
+ch.sub(CH([Lc(0, 0.6, 0.27), Lc(0, 0.3, 0.33), Lc(0, 0.05, 0.31)], [0.018, 0.022, 0.018], 0.0), 0.03)   # (pass 405, "the torso a block-out") the sternum's groove
+for s_ in (-1, 1):
+    ch.sub(CH([Lc(s_ * 0.05, 0.28, 0.33), Lc(s_ * 0.26, 0.31, 0.27)], [0.012, 0.012], 0.0), 0.02)   # under the pecs
+    ch.add(CH([Lc(s_ * 0.06, 0.67, 0.2), Lc(s_ * 0.3, 0.7, 0.14)], [0.025, 0.02], 0.0), 0.04)   # the collarbones
+    ch.add(E(Lc(s_ * 0.31, 0.25, 0.14), (0.07, 0.17, 0.08)), 0.06)   # the obliques over the hips
+put('chest', 'skin', surface(ch, 1300, 6, 3))
 rb = fld_around('robe', [Lc(0, -0.05, 0), Lc(0.5, 0.65, 0)], 0.3, 0.008)   # the robe's top half knotted round his waist, one end up over his left shoulder
 rb.add(CH([Lc(-0.3, 0.0, 0.18), Lc(0.0, 0.05, 0.3), Lc(0.3, 0.0, 0.2)], [0.08, 0.09, 0.08], 0.03), 0.03)
 rb.add(CH([Lc(0.22, 0.05, 0.25), Lc(0.3, 0.35, 0.24), Lc(0.38, 0.62, 0.12), Lc(0.3, 0.7, -0.15), Lc(0.15, 0.4, -0.3)], [0.08, 0.1, 0.1, 0.09, 0.08], 0.03), 0.03)
@@ -71,21 +76,30 @@ for s in (-1, 1):   # the straps over his shoulders that carry the frame
 put('chest', 'rope', surface(rp, 200, 2, 1))
 
 # ---- the robe: a heavy rust skirt to the floor, a gold rope belt (spin bone) -----------------------------------------
-sk = fld('robe', (-0.6, 0.0, -0.55), (0.6, 1.1, 0.55), 0.008)
-sk.add(C((0, 1.02, 0.02), (0, 0.08, 0.0), 0.32, 0.5), 0.05)
-sk.add(CYL((0, 0.04, 0), (0, 0.15, 0), 0.5), 0.05)
-sk.sub(C((0, 0.92, 0), (0, 0.0, 0.0), 0.24, 0.42), 0.0)
-for k in range(9):   # (pass 402, the judges' "one smooth cone") heavy folds down the skirt, deeper toward the hem
-    a = k / 9 * 2 * math.pi + 0.2
-    sk.sub(CH([(math.sin(a) * 0.36, 0.95, math.cos(a) * 0.36), (math.sin(a) * 0.56, 0.1, math.cos(a) * 0.56)], [0.025, 0.07], 0.0), 0.03)
-put('spin', 'robe', surface(sk, 700))
+# (pass 405, the judges' "the robe a block-out" and "no feet show"): the skirt ends at mid-shin over bare legs, a wrap of
+# heavy cloth: deep folds that stand out and sink in (so the toon light bands them), a hem scalloped where the folds
+# fall, the wrap's front edge crossing from his right hip to his left shin with a gold border
+HEM = 0.3
+sk = fld('robe', (-0.72, HEM - 0.1, -0.68), (0.72, 1.1, 0.68), 0.007)
+sk.add(C((0, 1.02, 0.02), (0, HEM + 0.02, 0.0), 0.32, 0.5), 0.05)
+sk.sub(C((0, 0.92, 0), (0, HEM - 0.2, 0.0), 0.24, 0.46), 0.0)
+for k in range(12):   # folds: a ridge, then a groove, round the skirt, deepest at the hem
+    a = k / 12 * 2 * math.pi + 0.13
+    ca, sa = math.cos(a), math.sin(a)
+    if k % 2 == 0: sk.add(CH([(sa * 0.33, 0.95, ca * 0.33), (sa * 0.51, HEM + 0.05, ca * 0.51)], [0.02, 0.06], 0.0), 0.04)
+    else: sk.sub(CH([(sa * 0.36, 0.9, ca * 0.36), (sa * 0.56, HEM - 0.02, ca * 0.56)], [0.02, 0.065], 0.0), 0.025)
+put('spin', 'robe', surface(sk, 1100, 4, 2))
+wp = fld('robe', (-0.7, HEM - 0.1, -0.1), (0.7, 1.05, 0.7), 0.006)   # the wrap's front edge: a heavy overlapping panel, right hip to left shin
+for t in (-0.06, 0.0, 0.06):
+    wp.add(CH([(-0.26 + t, 0.96, 0.36), (-0.06 + t, 0.66, 0.47), (0.16 + t, HEM + 0.06, 0.56)], [0.035, 0.04, 0.045], 0.0), 0.03)
+put('spin', 'robe', surface(wp, 260, 3, 1))
+hm = fld('gold', (-0.72, HEM - 0.12, -0.72), (0.72, 1.05, 0.72), 0.006)
+hm.add(RING((0, HEM + 0.08, 0), (0, 1, 0), 0.52, 0.026), 0.0)   # a gold band round the hem
+put('spin', 'gold', surface(hm, 220, 2, 1))
 rb2 = fld('rope', (-0.45, 0.8, -0.45), (0.45, 1.15, 0.45), 0.006)
 rb2.add(RING((0, 0.98, 0.02), (0, 1, 0), 0.34, 0.035), 0.0)
-rb2.add(CH([(0.15, 0.97, 0.33), (0.18, 0.7, 0.4), (0.17, 0.5, 0.43)], [0.03, 0.03, 0.025], 0.0), 0.0)
-rb2.add(S((0.15, 0.48, 0.43), 0.05), 0.0)   # a tassel's knot
-hm = fld('gold', (-0.65, 0.0, -0.65), (0.65, 0.3, 0.65), 0.006)
-hm.add(RING((0, 0.13, 0), (0, 1, 0), 0.5, 0.03), 0.0)   # (pass 402) a gold band round the hem
-put('spin', 'gold', surface(hm, 200, 2, 1))
+rb2.add(CH([(0.15, 0.97, 0.33), (0.18, 0.7, 0.4), (0.17, 0.5, 0.45)], [0.03, 0.03, 0.025], 0.0), 0.0)
+rb2.add(S((0.17, 0.48, 0.45), 0.05), 0.0)   # a tassel's knot
 put('spin', 'rope', surface(rb2, 160, 2, 1))
 
 # ---- the head: small and bald, sunk low, pale eyes, a gold brow band ---------------------------------------------------
@@ -113,7 +127,10 @@ nk = Fg.J('neck'); n = fld_around('skin', [nk, hb], 0.2); n.add(C(nk + (0, -0.05
 for s, k in ((1, 'L'), (-1, 'R')):
     sh, el, wr = Fg.J('arm' + k), Fg.J('elbow' + k), Fg.wrist(k)
     a = fld_around('skin', [sh, el], 0.22); a.add(C(sh, el, 0.15, 0.11), 0.04); a.add(E(lerp(sh, el, 0.35), (0.14, 0.17, 0.14)), 0.06)
-    put('arm' + k, 'skin', surface(a, 160))
+    put('arm' + k, 'skin', surface(a, 220))
+    tt = fld_around('dark', [sh, el], 0.22, 0.005)   # (pass 405) ink prayer bands round the upper arm, a monk's vows
+    for t_ in (0.45, 0.58): tt.add(RING(lerp(sh, el, t_), el - sh, 0.15 - t_ * 0.03, 0.016), 0.0)
+    put('arm' + k, 'dark', surface(tt, 120, 2, 1))
     b = fld_around('skin', [el, wr], 0.2); b.add(C(el, wr, 0.11, 0.09), 0.03); b.add(E(wr + (wr - el) * 0.25, (0.1, 0.12, 0.11)), 0.03)
     put('elbow' + k, 'skin', surface(b, 170))
     g = fld_around('gold', [lerp(el, wr, 0.8)], 0.2, 0.005); g.add(RING(lerp(el, wr, 0.8), wr - el, 0.1, 0.03), 0.0)
@@ -121,12 +138,15 @@ for s, k in ((1, 'L'), (-1, 'R')):
 
 # ---- feet (pass 402, the judges' "no feet under the robes"): big bare verdigris feet out past the hem, dark toenails ----------
 for s, k in ((1, 'L'), (-1, 'R')):
-    an = Fg.J('knee' + k) + (0, -0.38, 0)
-    ft = fld_around('skin', [an, an + (0, 0, 0.8)], 0.3, 0.006); ft.add(E(an + (s * 0.1, 0.03, 0.5), (0.16, 0.09, 0.24)), 0.0)
-    ft.add(C(an + (s * 0.04, 0.0, 0.26), an + (0, 0.16, 0.18), 0.09, 0.08), 0.04)   # the ankle into the hem
+    an = Fg.J('knee' + k) + (0, -0.38, 0); kn = Fg.J('knee' + k)
+    sh_ = fld_around('skin', [kn, an], 0.2, 0.007); sh_.add(C(kn + (0, 0.05, 0), an + (0, 0.1, 0.02), 0.12, 0.085), 0.0)   # (pass 405) the bare shin under the hem
+    sh_.add(E(lerp(kn, an, 0.3) + (0, 0, -0.04), (0.11, 0.13, 0.12)), 0.05)   # the calf
+    put('knee' + k, 'skin', surface(sh_, 140))
+    ft = fld_around('skin', [an, an + (0, 0, 0.8)], 0.3, 0.006); ft.add(E(an + (s * 0.06, 0.03, 0.17), (0.15, 0.09, 0.23)), 0.0)
+    ft.add(C(an + (s * 0.03, 0.0, 0.05), an + (0, 0.16, 0.02), 0.1, 0.085), 0.04)   # the ankle
     put('knee' + k, 'skin', surface(ft, 120))
-    tn = fld_around('dark', [an + (0, 0, 0.72)], 0.25, 0.005)
-    for t in (-1, 0, 1): tn.add(E(an + (s * 0.1 + t * 0.07, 0.08, 0.72), (0.03, 0.014, 0.024)), 0.0)
+    tn = fld_around('dark', [an + (0, 0, 0.38)], 0.25, 0.005)
+    for t in (-1, 0, 1): tn.add(E(an + (s * 0.06 + t * 0.07, 0.07, 0.38), (0.03, 0.014, 0.024)), 0.0)
     put('knee' + k, 'dark', surface(tn, 60, 2, 1))
 
 # ---- the mallet (weapon bone; pass 402, the judges' "a plain block"): a bell-founder's striker. A tapered timber haft, a

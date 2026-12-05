@@ -95,10 +95,14 @@ cd.add(RING(dc + Lc(0, 0.17, 0) - Lc(0, 0, 0), Lc(0, 1, 0) - Lc(0, 0, 0), 0.04, 
 put('chest', 'cord', surface(cd, 120, 2, 1))
 
 # ---- the skirt: a wide bell of black to the floor, the stole's ends hanging over it (spin bone) ------------------------
-rb = fld('robe', (-0.55, 0.0, -0.5), (0.55, 1.12, 0.5))
-rb.add(C((0, 1.04, 0), (0, 0.08, 0.0), 0.2, 0.44), 0.05)
-rb.add(CYL((0, 0.04, 0), (0, 0.14, 0), 0.45), 0.05)
-rb.sub(C((0, 0.95, 0), (0, 0.0, 0.0), 0.15, 0.37), 0.0)
+HEM = 0.24   # (pass 405, the judges' "no feet show under the robes"): the robe ends over white tabi leggings, the feet in sandals
+rb = fld('robe', (-0.55, HEM - 0.1, -0.5), (0.55, 1.12, 0.5))
+rb.add(C((0, 1.04, 0), (0, HEM + 0.04, 0.0), 0.2, 0.42), 0.05)
+rb.add(CYL((0, HEM, 0), (0, HEM + 0.1, 0), 0.43), 0.05)
+rb.sub(C((0, 0.95, 0), (0, HEM - 0.12, 0.0), 0.15, 0.38), 0.0)
+for k in range(10):   # folds falling to the hem
+    a = k / 10 * 2 * math.pi + 0.15
+    rb.sub(CH([(math.sin(a) * 0.24, 0.9, math.cos(a) * 0.24), (math.sin(a) * 0.46, HEM + 0.02, math.cos(a) * 0.46)], [0.015, 0.05], 0.0), 0.02)
 put('spin', 'robe', surface(rb, 380))
 se = fld('stole', (-0.35, 0.2, -0.1), (0.35, 1.05, 0.5), 0.006)
 for s in (-1, 1): se.add(CH([(s * 0.13, 1.0, 0.24), (s * 0.15, 0.7, 0.3), (s * 0.16, 0.45, 0.35)], [0.06, 0.065, 0.07], 0.01), 0.01)
@@ -122,12 +126,15 @@ put('elbowL', 'wood', surface(bt, 80))
 
 # ---- feet (pass 402, the judges' "the robes show no feet"): white tabi socks in dark sandals, the toes out past the hem ------
 for s, k in ((1, 'L'), (-1, 'R')):
-    an = Fg.J('knee' + k) + (0, -0.38, 0)
-    ft = fld_around('beard', [an, an + (0, 0, 0.7)], 0.2, 0.005); ft.add(E(an + (s * 0.04, 0.02, 0.44), (0.09, 0.065, 0.19)), 0.0)
-    ft.add(C(an + (0, 0.0, 0.18), an + (0, 0.14, 0.12), 0.06, 0.055), 0.03)   # the ankle into the hem
+    an = Fg.J('knee' + k) + (0, -0.38, 0); kn = Fg.J('knee' + k)
+    lg = fld_around('beard', [kn, an], 0.15, 0.005); lg.add(C(kn + (0, 0.05, 0), an + (0, 0.1, 0.04), 0.075, 0.055), 0.0)   # (pass 405) white leggings under the hem
+    for t_ in (0.35, 0.6): lg.add(RING(lerp(kn, an + (0, 0.1, 0.04), t_), an - kn, 0.07 - t_ * 0.02, 0.012), 0.01)   # their ties
+    put('knee' + k, 'beard', surface(lg, 90))
+    ft = fld_around('beard', [an, an + (0, 0, 0.7)], 0.2, 0.005); ft.add(E(an + (s * 0.03, 0.02, 0.1), (0.09, 0.065, 0.17)), 0.0)
+    ft.add(C(an + (0, 0.0, 0.0), an + (0, 0.12, 0.03), 0.06, 0.055), 0.03)   # the ankle
     put('knee' + k, 'beard', surface(ft, 80))
-    so = fld_around('dark', [an, an + (0, 0, 0.7)], 0.2, 0.005); so.add(BX(an + (s * 0.04, -0.035, 0.44), (0.1, 0.022, 0.21), 0.015), 0.0)   # the sole
-    so.add(CH([an + (s * 0.04 - 0.08, -0.01, 0.5), an + (s * 0.04, 0.08, 0.56), an + (s * 0.04 + 0.08, -0.01, 0.5)], [0.016, 0.018, 0.016], 0.0), 0.0)   # the thong
+    so = fld_around('dark', [an, an + (0, 0, 0.7)], 0.2, 0.005); so.add(BX(an + (s * 0.03, -0.035, 0.1), (0.1, 0.022, 0.19), 0.015), 0.0)   # the sole
+    so.add(CH([an + (s * 0.03 - 0.08, -0.01, 0.14), an + (s * 0.03, 0.08, 0.2), an + (s * 0.03 + 0.08, -0.01, 0.14)], [0.016, 0.018, 0.016], 0.0), 0.0)   # the thong
     put('knee' + k, 'dark', surface(so, 70))
 
 # ---- the right beater (weapon bone): a short dark stick, a gold-wrapped head ---------------------------------------------

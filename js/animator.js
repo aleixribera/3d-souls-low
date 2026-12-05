@@ -40,7 +40,15 @@ class ModelAnimator {
       }
       H.e.set(clamp(h.a, -G.clothClamp, G.clothClamp), 0, clamp(h.s, -G.clothClamp, G.clothClamp));
       b.parent.getWorldQuaternion(H.parent);
-      b.quaternion.copy(H.parent.invert()).multiply(H.root).multiply(H.q.setFromEuler(H.e));
+      if (K.level === undefined) { b.quaternion.copy(H.parent.invert()).multiply(H.root).multiply(H.q.setFromEuler(H.e)); continue; }
+      // (pass 405, opt-in) `level` 0-1: a carried thing (a bell frame on a back) turns with its parent's twist and keeps
+      // 1 - level of its lean; `level` of the way to plumb. The parent's heading in the body's frame from its side axis,
+      // which a forward bow leaves level (its forward would point at the floor).
+      H.rel.copy(H.root).invert().multiply(H.parent); H.pos.set(1, 0, 0).applyQuaternion(H.rel);
+      H.tw.setFromAxisAngle(H.up, Math.atan2(-H.pos.z, H.pos.x));
+      H.tw.premultiply(H.root).multiply(H.q.setFromEuler(H.e));   // plumb, turned with the parent, swinging
+      H.q.copy(H.parent).slerp(H.tw, K.level);
+      b.quaternion.copy(H.parent.invert()).multiply(H.q);
     }
   }
   add(name, v, w = 1) {
@@ -230,4 +238,5 @@ class ModelAnimator {
   }
 }
 // Scratch for updateHang (drawing allocates nothing per frame).
-ModelAnimator.scratch = { root: new THREE.Quaternion(), parent: new THREE.Quaternion(), q: new THREE.Quaternion(), pos: new THREE.Vector3(), e: new THREE.Euler() };
+ModelAnimator.scratch = { root: new THREE.Quaternion(), parent: new THREE.Quaternion(), q: new THREE.Quaternion(), pos: new THREE.Vector3(), e: new THREE.Euler(),
+  rel: new THREE.Quaternion(), tw: new THREE.Quaternion(), up: new THREE.Vector3(0, 1, 0) };

@@ -268,9 +268,34 @@ Object.assign(Game, {
       } else way.toward = way.off = 0;
       if (way.toward > Wy.release || way.off > Wy.away) c.wayOn = null;   // he goes on (or his own way): the follow takes over
       c.runYaw = undefined; c.runT = 0;   // the follow starts afresh, eased in, from the run that comes after
+      c.settleOn = false; c.settleFace = p.yaw;   // (pass 406) a hold that runs out leaves the view where it held, until he moves or turns
     } else {
       if (way) c.wayOn = null;
-      if (this.mouseHold <= 0 && moving > 0 && c.runYaw !== undefined) {
+      // (pass 406, Aleix: "it should straighten to where the character is looking as well") standing, the camera settles behind
+      // where he faces: after a run (a sideways one leaves it short of behind him), a turn on the spot, a blow that turned him.
+      // Armed by a run or a turn of his; a camera key disarms it, so a look round with U or O is kept until he moves.
+      // A foe swinging at him (a tutorial dummy's blow to block, parry or dash into) comes first: the view turns to it.
+      // It stays on that foe `threat.hold` s past its last swing, so the view never swings back and forth between blows.
+      const S = F.settle, still = speed <= F.minSpeed && p.grounded && p.alive(), seen = still ? this.swingAtPlayer(S.threat) : null;
+      if (seen) { c.threatE = seen; c.threatT = S.threat.hold; } else c.threatT = (c.threatT || 0) - dt;
+      if (!still || !c.threatE || c.threatT <= 0 || !c.threatE.alive()) c.threatE = null;
+      const threat = c.threatE;
+      // the attacker set off his shoulder (`threat.side` rad, on the side the view already leans), never hidden behind his body
+      let goal = p.yaw;
+      if (threat) { const to = Math.atan2(threat.x - p.x, threat.z - p.z); goal = to + (angDiff(c.yaw, to) < 0 ? -1 : 1) * S.threat.side; }
+      if (this.mouseHold > 0 || c.keyV || c.recenter) { c.settleOn = false; c.settleFace = goal; }
+      else if (!still || Math.abs(angDiff(goal, c.settleFace ?? goal)) > S.turn) { c.settleOn = true; c.settleFace = goal; }
+      c.settleT = still ? (c.settleT || 0) + dt : 0;
+      const settling = still && c.settleOn && c.settleT >= S.delay && !this.sightDue();   // a sight about to hold wins: no swing one way, then back
+      if (!settling) c.settleDir = 0;
+      if (settling) {
+        const off = angDiff(goal, c.yaw), a = Math.abs(off);
+        const dir = a > F.back && c.settleDir ? c.settleDir : Math.sign(off);   // near 180 degrees it keeps its side, as the follow does
+        c.settleDir = dir;
+        if (a > S.dead) { want = dir * S.rate * Math.min(1, a / S.full); want *= this.wallYield(want, dist, head); }
+        else if (Math.abs(c.followV || 0) < 0.05) { c.settleOn = false; c.settleFace = goal; }   // settled: rests until he moves or turns again
+        accel = S.accel; respond = S.respond;
+      } else if (this.mouseHold <= 0 && moving > 0 && c.runYaw !== undefined) {
         const off = angDiff(c.runYaw, c.yaw), a = Math.abs(off);
         // straight back at the camera, the turn keeps the side it began on (never a flip at 180 degrees)
         const dir = a > F.back && c.followDir ? c.followDir : Math.sign(off);
@@ -288,6 +313,26 @@ Object.assign(Game, {
   // turns to the way on and holds there softly (followRun) (pass 361, Aleix: "After clearing a zone, it always gets stuck
   // looking backwards, and doesn't let me advance").
   faceWay(w) { if (w && this.cam) this.cam.wayOn = { x: w.x, z: w.z, t: CONFIG.camera.follow.way.hold, toward: 0, off: 0 }; },
+  // (pass 406) The nearest foe within `range` m winding up or striking at the player (its facing within `cone` rad of him), or null.
+  swingAtPlayer(T) {
+    const p = this.player; let best = null, bd = T.range;
+    for (const e of this.enemies) {
+      if (!e.alive() || (e.state !== ES.WINDUP && e.state !== ES.ACTIVE)) continue;
+      const d = Math.hypot(e.x - p.x, e.z - p.z);
+      if (d < bd && Math.abs(angDiff(Math.atan2(p.x - e.x, p.z - e.z), e.yaw)) < T.cone) { best = e; bd = d; }
+    }
+    return best;
+  },
+  // (pass 406) a sight nearSight will hold once he has stood its `still` s: the settle waits for it
+  sightDue() {
+    const S = this.level && this.level.sights, c = this.cam, p = this.player, F = CONFIG.camera.follow.sight;
+    if (!S || !S.length || this.lock) return false;
+    for (const s of S) {
+      const d = Math.hypot(s.x - p.x, s.z - p.z);
+      if ((!c.sightsUsed || !c.sightsUsed.has(s)) && d <= s.r && d >= F.near && Math.abs(angDiff(Math.atan2(s.x - p.x, s.z - p.z), c.yaw)) >= F.min) return true;
+    }
+    return false;
+  },
   // (pass 392, Aleix: "Kind of lock the camera into that when the player gets close, just like games do it, and then, once
   // the player moves that way, unlock its subtle lock") A level's `sights` (the boat, her gangway, a helm): come within one's
   // `r` m and stop there `still` s, out of a fight and unlocked, and the camera turns to it gently and holds there while he

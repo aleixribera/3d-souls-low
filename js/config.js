@@ -44,6 +44,12 @@ const CONFIG = {
               // `min` rad or more off it, the camera turns to it at up to `rate` rad/s and holds `hold` s at most; `release` s
               // walking toward it (within `along`) or `away` s elsewhere lets go; again once he is `rearm` x r off
               sight: { rate: 1.1, full: 1, respond: 6, accel: 3, along: 0.5, release: 0.8, away: 0.8, still: 0.4, near: 2, min: 0.25, steer: 0.15, hold: 8, rearm: 1.3 },
+              // (pass 406, Aleix: "it should straighten to where the character is looking as well") standing (a run's end, a turn
+              // on the spot, a swing that turned him), `delay` s still and his facing `dead` rad or more off the view, the camera
+              // settles behind his facing: at up to `rate` rad/s, full from `full` rad off; a camera key (U, O, I) disarms it until he moves or turns.
+              // A foe within `threat.range` m winding up or striking at him (facing him within `threat.cone` rad) is turned to instead,
+              // `threat.side` rad off it so his body never hides it, and held `threat.hold` s past its last swing
+              settle: { delay: 0.03, rate: 2.4, full: 1, dead: 0.08, respond: 9, accel: 5, turn: 0.1, threat: { range: 4, cone: 0.7, side: 0.6, hold: 2.5 } },
               // (pass 392, Game.wallYield) a free turn slows where the boom `probe` rad on fits under `high`, stops by `low`
               wall: { probe: 0.4, low: 0.4, high: 0.8 } },
     // (pass 325) the camera keys (js/game-view.js keyLook): U/O turn at up to `turn` rad/s, eased at `ease` (1/s); I swings

@@ -185,6 +185,9 @@ function validateData({ visual = true } = {}) {
     need(Sg && ['rate', 'full', 'respond', 'accel', 'along', 'release', 'away', 'still', 'min', 'steer', 'hold'].every(k => num(Sg[k]) && Sg[k] > 0) && num(Sg.near) && Sg.near >= 0 && num(Sg.rearm) && Sg.rearm >= 1
       && Wl && num(Wl.probe) && Wl.probe > 0 && num(Wl.low) && num(Wl.high) && Wl.low >= 0 && Wl.low < Wl.high && Wl.high <= 1,
       'CONFIG.camera.follow.sight: rate, full, respond, accel, along, release, away, still, min, steer, hold above 0, near 0 or more, rearm 1 or more; wall: probe above 0, 0 <= low < high <= 1.'); }
+  { const St = CONFIG.camera.follow.settle;   // (pass 406) standing, the camera settles behind his facing
+    need(St && ['delay', 'rate', 'full', 'dead', 'respond', 'accel', 'turn'].every(k => num(St[k]) && St[k] > 0) && St.dead < St.full && St.threat && num(St.threat.range) && St.threat.range > 0 && num(St.threat.cone) && St.threat.cone > 0 && num(St.threat.side) && St.threat.side >= 0 && num(St.threat.hold) && St.threat.hold > 0,
+      'CONFIG.camera.follow.settle: delay, rate, full, dead, respond, accel and turn above 0; dead under full; threat: range, cone and hold above 0, side 0 or more.'); }
   need(num(CONFIG.storyRun.goalLock) && CONFIG.storyRun.goalLock > 0, 'CONFIG.storyRun.goalLock (m) must be positive.');
   need(num(CONFIG.camera.leanRate) && CONFIG.camera.leanRate > 0, 'CONFIG.camera.leanRate must be positive.');
   { const Ck = CONFIG.camera.keys; need(Ck && ['turn', 'ease', 'recenter', 'hold'].every(k => num(Ck[k]) && Ck[k] > 0), 'CONFIG.camera.keys: turn, ease, recenter, hold positive.'); }

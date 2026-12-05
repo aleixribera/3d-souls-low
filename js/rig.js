@@ -318,7 +318,8 @@ class Rig {
     const S = tell && this.tellGlows ? this.tellGlows[tell] || null : null, kw = S ? 0 : k;
     this.weaponMat.color.copy(this.weaponBase).lerp(color, kw);
     this.weaponMat.emissive.copy(color).multiplyScalar(kw * 1.6);
-    if (this.weaponGlow) this.weaponMat.emissive.add(this.weaponGlow);   // a glowing blade look (js/crate-screen.js)
+    const O = this.weaponGlow, E = this.weaponMat.emissive;
+    if (O) { E.r += O.r * (1 - kw); E.g += O.g * (1 - kw); E.b += O.b * (1 - kw); }   // a glowing blade look (js/crate-screen.js), faded out under the warning so its peak is the signal's pure colour (pass 416)
     const G = color === WARN_COLOR ? CONFIG.VISUALS.windupGlow : CONFIG.VISUALS.rollOnlyGlow;
     this.warnGlow.material.color.setHex(G.color).multiplyScalar(G.boost);
     const back = this.warnGlow.userData.back, B = CONFIG.VISUALS.windupGlow.backing;

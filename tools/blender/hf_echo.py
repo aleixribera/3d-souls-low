@@ -62,10 +62,14 @@ bd.add(S((0, 1.22, 0.15), 0.045), 0.0)
 put('chest', 'beads', surface(bd, 120, 2, 1))
 
 # ---- the robe's skirt to the floor, a sash knot hanging at the right hip (spin bone) --------------------------------
-rb = fld('robe', (-0.45, 0.0, -0.4), (0.45, 1.12, 0.4))
-rb.add(C((0, 1.06, 0), (0, 0.08, -0.02), 0.17, 0.33), 0.04)
-rb.add(CYL((0, 0.04, -0.02), (0, 0.16, -0.02), 0.34), 0.06)   # a full hem on the floor
-rb.sub(C((0, 0.95, 0), (0, 0.0, -0.02), 0.13, 0.3), 0.0)
+HEM = 0.26   # (pass 405, the judges' "no feet show under the robes"): the robe ends above the ankles, the shins and feet bare
+rb = fld('robe', (-0.45, HEM - 0.1, -0.4), (0.45, 1.12, 0.4))
+rb.add(C((0, 1.06, 0), (0, HEM + 0.04, -0.02), 0.17, 0.31), 0.04)
+rb.add(CYL((0, HEM, -0.02), (0, HEM + 0.1, -0.02), 0.32), 0.05)   # a heavy hem
+rb.sub(C((0, 0.95, 0), (0, HEM - 0.12, -0.02), 0.13, 0.29), 0.0)
+for k in range(8):   # folds falling from the sash to the hem
+    a = k / 8 * 2 * math.pi + 0.2
+    rb.sub(CH([(math.sin(a) * 0.2, 0.9, math.cos(a) * 0.2 - 0.02), (math.sin(a) * 0.35, HEM + 0.02, math.cos(a) * 0.35 - 0.02)], [0.015, 0.045], 0.0), 0.02)
 put('spin', 'robe', surface(rb, 380))
 kn = fld('sash', (-0.35, 0.4, -0.2), (0.0, 1.1, 0.3), 0.005)
 kn.add(S((-0.2, 0.98, 0.09), 0.05), 0.0)
@@ -87,12 +91,14 @@ for s, k in ((1, 'L'), (-1, 'R')):
 
 # ---- bare feet in dark sandals, the toes out past the hem (knee bones; pass 402, the judges' "the robes show no feet") ----
 for s, k in ((1, 'L'), (-1, 'R')):
-    an = Fg.J('knee' + k) + (0, -0.38, 0)
-    ft = fld_around('skin', [an, an + (0, 0, 0.7)], 0.22, 0.005); ft.add(E(an + (s * 0.04, 0.03, 0.42), (0.095, 0.065, 0.2)), 0.0)
-    ft.add(C(an + (0, 0.0, 0.14), an + (0, 0.14, 0.08), 0.05, 0.045), 0.03)   # the ankle into the hem
+    an = Fg.J('knee' + k) + (0, -0.38, 0); kn = Fg.J('knee' + k)
+    sh_ = fld_around('skin', [kn, an], 0.14, 0.005); sh_.add(C(kn + (0, 0.05, 0), an + (0, 0.1, 0.03), 0.06, 0.045), 0.0)   # (pass 405) the bare shin under the hem
+    put('knee' + k, 'skin', surface(sh_, 70))
+    ft = fld_around('skin', [an, an + (0, 0, 0.7)], 0.22, 0.005); ft.add(E(an + (s * 0.03, 0.03, 0.1), (0.085, 0.06, 0.17)), 0.0)
+    ft.add(C(an + (0, 0.0, 0.0), an + (0, 0.12, 0.02), 0.05, 0.045), 0.03)   # the ankle
     put('knee' + k, 'skin', surface(ft, 80))
-    so = fld_around('dark', [an, an + (0, 0, 0.7)], 0.22, 0.005); so.add(BX(an + (s * 0.04, -0.03, 0.42), (0.1, 0.022, 0.22), 0.012), 0.0)   # the sole
-    so.add(CH([an + (s * 0.03 - 0.07, -0.01, 0.4), an + (s * 0.03, 0.07, 0.45), an + (s * 0.03 + 0.07, -0.01, 0.4)], [0.014, 0.016, 0.014], 0.0), 0.0)   # the thong
+    so = fld_around('dark', [an, an + (0, 0, 0.7)], 0.22, 0.005); so.add(BX(an + (s * 0.03, -0.03, 0.1), (0.09, 0.022, 0.19), 0.012), 0.0)   # the sole
+    so.add(CH([an + (s * 0.03 - 0.07, -0.01, 0.12), an + (s * 0.03, 0.07, 0.17), an + (s * 0.03 + 0.07, -0.01, 0.12)], [0.014, 0.016, 0.014], 0.0), 0.0)   # the thong
     put('knee' + k, 'dark', surface(so, 60))
 
 # ---- the staff (weapon bone): a long dark shaft through the right fist, a bronze cap at each end ---------------------

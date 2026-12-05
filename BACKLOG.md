@@ -38,10 +38,9 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 ## S4b (boss models)
 - Aldric (294): judge picks new over old 6/10; left: blank face at the game camera, purple too bright, no phone frame (rush-clip 390x844 timed out), heavy blows sink the blade into the floor (`weapon-probe`).
 - King's Blade (pass 291; 7/10 over 269, 3/10 vs Elden Ring): the mask a pale blank at the camera (brighter eye glow, darker visor); small and slim (keep man-sized: wider pauldron and cape).
-- Hale and Harrow (pass 299): the judge's 4/10 fix was size only (now 2.05x); still open: Harrow's mixed colours (judge: one dark scheme), the moves keep their Saltgrave names, no new combined duo move, `weapon-probe hale` at the new scale.
+- Hale and Harrow (pass 299): 4/10, size fixed; open: Harrow's mixed colours, Saltgrave move names, no duo move, `weapon-probe hale`.
 - Ostrey (pass 317): judge 6/10; a boxy, short-legged body (squat, not towering), and the Gate Drop's and Slam's wind-ups hold the anchor out of the game camera's frame. Longer legs in `tools/blender/ostrey.py`, poses re-framed.
-- Kindling Tree (pass 295, charred and burning, judge picked it 8/10 but 6/10 against Elden Ring): its face (eye coals, maw) sits above the game camera and does not read; bigger, brighter eye glow and a lower face, and more wind-up frames on the final sheet (it shows 2 of 4).
-- Cut (pass 381): Bell Warden look, 5/5/5 twice. Open: bell mouth brown not black; frame tilts with his lean in Rush; striker head warm yellow.
+- Kindling Tree (pass 295, 6/10 vs Elden Ring): face above the game camera; bigger eye glow, lower face.
 - Cut (pass 378): note 11's animations, 6/6/6, stance 1/3: cutlass hidden in front, thrust lost in its flash, guard blade short.
 - Cut (pass 403): Hook Rock sweep 0 pressed: parried foes' figures 1.1-1.5 m into the player's blow (past the 1 m reel cap), 0-34 a run.
 - Cut (pass 358): Big Bertil's look, 5/5/5 vs Elden Ring: "a chunky toy" (barrel torso, short legs, mitten hands, round pauldrons). Next: a lean hunched torso, knuckled fists, angular pauldrons, a flared coat skirt; a darker key tell.
@@ -91,8 +90,10 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 - `stature` (js/bodykit.js, 328) off: Aldric, Castellans, Hollis, Kindling Tree, Oswin, Ringer, Gemini (not King's Blade, Hunger: by design).
 - Camera, left by 348: Gemini's start (stern house), market low wall, gangway head 2 hidden steps, halftone inner lines (`docs/camera.md`).
 - Found (pass 347): a Brute's door swing still passes through a Harpooner beside him (glitch-sweep `foeInside`, dock, noisy 6-64 a run).
-- Cut (pass 353): Brann scary 4/4/4. Left: Cleave, Cuts wind-ups one pose; Cleave lands sideways; cuts unseen; ~2x player; Leap lands on camera.
+- Cut (pass 353): Brann scary 4/4/4: wind-ups one pose, Cleave sideways, cuts unseen, Leap on camera.
 - Cut (pass 379): Hunger 4-leg moves: 0/3 "ape".
 - Mosshorn (400): camera stair 4; zfight 8; Hunger parried 13; dark.
 - Found (pass 395): a `posture` with no `chest` lets the chest drift (the Echo folded double); hrTurnkey too.
-- Found (pass 402): Hushfall finished 0/3: no feet under robes; Carillon robe a block-out; dog mane smooth, green like paint.
+- Cut (pass 405): Hushfall whole-island checks. fresh-play stalls after hf-hall (wakes at landing, then walks to hf-shore forever); camera-walk hidden 6 (as since 371); fresh reader vs Gull Rock/Corvel/Mosshorn not run. Polish: Echo's blank face, dog's simple face, Warden's mitt hands.
+- After freeflow (407): boss tries at 64 fights: Brann 1.1, Hunger 1.5 (400's 4.0: 8 fights' noise), Bertil 3.0. Retune then.
+- Cut (pass 407): Hook Rock's door (`wip/pass-407`). fresh-play stalls after riot foes leash (gallery, gale: flung 20 m/s, Bolters stuck in `return`); Hushfall's 405 stall alike: maybe fresh-play's.

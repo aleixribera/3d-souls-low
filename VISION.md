@@ -113,15 +113,19 @@ side by side, and each should feel like the main event.
     boss, and since it has a lot of health and I only have 2 heals, it is too much. I suggest turning the heals all the
     way up, and reducing the mid checkpoints to 1 or 2 max, and make all enemies way harder overall, don't touch the boss"). The climb from the first foe to the boss is smooth
     (Aleix, 2026-12-04, after Corvel: "From one-shnotting 2 small minions, to a boss with infinite hp, burning
-    ground, a one-shot hit when you heal, super frequent attacks, this cannot be"): fewer foes, each tougher and
-    never spammed down ("don't nerf the player, give the normal enemies a way higher minimum hp number"), the first
+    ground, a one-shot hit when you heal, super frequent attacks, this cannot be"): each foe tough and
+    never spammed down (since 2026-12-05 the tough ones are the specials, among a weaker crowd: freeflow) ("don't nerf the player, give the normal enemies a way higher minimum hp number"), the first
     level a bit easier, its boss landing 4-5 hits before the player is one hit from death ("Actually the first boss should do less damage, not 2-3 hits, more like 4-5"). Story tunes a boss with
     its own multipliers, never the boss's stats, which Boss Rush shares ("Don't change the boss stats, they affect
     the boss rush, instead, use the 0,x damage multipliers"). Nothing hurts the player unseen (on the fire: "right
     now I only noticed because I looked at my health bar").
-  - No bonfires: two checkpoints a level, one in its middle and one always right before the boss, each saving and
-    refilling the heals; 4 heals (Aleix: "On checkpoint before the boss always, and only another one in the middle of
-    the level. Also, 4 heals should be perfect").
+  - Checkpoints are lanterns the player sees and lights, and nothing heals by magic (Aleix, 2026-12-05: "health
+    magically restores to full and heals aswell. Let's make it no magic"). One always right before the boss, one in
+    the middle ("On checkpoint before the boss always, and only another one in the middle of the level"), each on the
+    path, seen from afar, hard to skip; the first one gets a short scene and an in-game lesson. A lantern is the only
+    full refill. No manual heals: health comes back by fighting ("a heal-by-fighting system would be good, not just
+    waiting, breaking the flow"): rally (lost health won back by hitting back), takedowns, a boss's stun opening.
+    Design: `docs/combat-freeflow.md`.
   - Each level ends with a result: time, damage taken, a rank from S to D.
   - Progression is the player's own skill and a very small set of hand-crafted permanent Story abilities, fewer than
     four, unlocked by playing the Story, apart from Boss Rush's run abilities. No levelling, no stat sheet.
@@ -162,6 +166,16 @@ side by side, and each should feel like the main event.
   boss, while the boss also tried to catch me off guard." The bosses are the other half of that duel: spectacular,
   fast and cunning, but always fair, their danger in combos rather than any single unreadable attack. The feel only,
   never a show's names, characters, symbols or looks.
+- **Freeflow combat, one system for everyone** (Aleix, 2026-12-05: "I think the combat and camera should be more like
+  the batman and shadow of war games"; design in `docs/combat-freeflow.md`). Crowds of weaker foes around a few special
+  ones ("more overall enemies on each level, weaker than the special ones"), fast chained strikes that zip between
+  them, counters, a combo with a takedown. Every strike carries the player into a foe and lands, never a swing at air
+  that might catch someone ("both batman and shadow of war move the charcter with the attack animation to impact the
+  enemy, even if it isn't right in front of the player"). "Don't change the combat between different enemy types, one single combat
+  system, and the bosses also follow it, but they get adjusted." One colour language, taught: blue is countered (L),
+  red is dodged or jumped; crowd foes show it over the head, bosses only on their weapon glow ("keep the bosses weapon
+  glows as the only signals"). The tutorial teaches all of it on the tutorial island already built ("re-do the whole
+  tutorial ... don't remake that").
 - **Manageable for friends playing for the first time, on a laptop.**
 - **Fully playable on the phone,** from the same link, in landscape, installed from the home screen; phone and PC
   players share the lobby, and it should feel and play as good (Aleix, 2026-11-21).
@@ -170,22 +184,26 @@ side by side, and each should feel like the main event.
   attack for another.
 - **The player is in control.** Nothing holds the player back for no reason (Aleix, 2026-12-04, on dashes that cut
   you short: "figure out how to give the player what it desires while still not being OP, this applies to the
-  entire game, the player should not be locked by frustrating things"). Against several foes the lock goes where
-  the player chooses ("the tab key switches to pretty random enemies, the player never truly has the control"),
-  and it reaches any foe on about the player's level, archers included, not one on a balcony above until the
-  player climbs to it.
-- **Two hands on the keyboard** (Aleix, 2026-12-04: "the intended way is to have both hands on the keyboard because
-  of the 'l' key which is 'block/parrry'? Keep these keybinds, 2 hands on the keyboard"): the game is played and
-  taught on the keys; the mouse is never asked for.
+  entire game, the player should not be locked by frustrating things"). There is no lock-on: the player pushes toward
+  the foe he wants and the attack zips him there ("the tab key switches to pretty random enemies, the player never
+  truly has the control"; on removing lock-on, 2026-12-05: "YES. Biggest change probably").
+- **Keyboard alone, or keyboard and mouse, both always on** (Aleix, 2026-12-05: ""J" is LMB and "L" is RMB ... This
+  also allows the player to move the camera, keep both systems working always"). The game is taught and fully playable
+  with two hands on the keyboard (2026-12-04: "Keep these keybinds, 2 hands on the keyboard"), the camera turning
+  itself; with a mouse, its buttons attack and counter and it turns the camera, the automatic camera easing back when
+  it rests. Neither is ever required. A controller is as well supported, in the layout of the Batman and Shadow of War
+  games ("controller should be very well supported, copy Batman and Shadow of War inputs").
 - **A camera that never fights the player,** as in the Souls games: never cut off around corners, on stairs or in
   tight places (Aleix, 2026-12-04: "look at souls gameplay and see how the camera facilitates movement"). Every
   scene glides back to the play camera with no cut and leaves the player facing the objective ("smoothly
   transition the camera from the ship to the player's view, no cuts, smooth camera movement, same with all other
   animations"). Every camera move away from the player glides out from him and glides back to him, never a cut
   (Aleix, 2026-12-05: "All camera transitions should move from the player, smoothly, and return to the player,
-  smoothly"). The player never turns the camera ("The mouse is meant to never be used, so the player will never
+  smoothly"). On the keyboard alone the player never turns the camera ("the player will never
   rotate the camera by themselves"): it turns itself, smoothly, to sit behind where he runs, straightens up when he
-  runs sideways, straightens to where he faces when he stops or turns ("it should straighten to where the character
+  runs sideways, frames the whole crowd in a fight and comes close for one foe, holds still on a quick sidestep ("I
+  also don't like how the current camera always tends to turn as soon as you move left, even if you wanted to keep
+  looking straight"), straightens to where he faces when he stops or turns ("it should straighten to where the character
   is looking as well", 2026-12-05), faces the way on after a fight, and never shakes ("the camera should be smooth
   remember").
 - **Spectacular bosses.** Each boss is its own idea, with its own meaning and backstory, its own moveset, big effects
@@ -219,14 +237,16 @@ side by side, and each should feel like the main event.
   own version of the core idea. Ideas and mechanics only (the Souls gameplay), never their names, characters, looks
   or story.
 - **The UI** fits the game's tone, is easy to use and looks great. Plain English in menus, the HUD and end screens.
+  The FPS counter shows by default, for everyone, existing saves included; Options can hide it (Aleix, 2026-12-05:
+  "Always show the FPS counter by default").
   The menus are fresh and bright and show what the game is about, drawn live from the game's own models, so a new
   model shows there with no work on the menu (Aleix, 2026-12-03).
 - **Smooth on integrated graphics:** at least 60 fps on the Normal preset, locked on the Fedora laptop, with no
-  stutter anywhere and fast loads (Aleix, 2026-12-04: "Make things load fast, 0 stutters in the entire game, menus, etc, and locked 60 fps on the laptop."). Two presets: Normal for everyone, Ultra for
-  Aleix's PC. Models may be as detailed as they need to be within that. No preset ever renders below 100% render
-  scale (CSS pixels; sharpness capped at 2x on phones, Aleix 2026-11-21) (it looks terrible): find the speed elsewhere. Normal has all of Ultra's cool effects, just toned down
-  slightly so they run as well as possible on low-end PCs. Lighting is baked for everything: levels, boss arenas,
-  Boss Rush, every preset. Normal must look very nice too, while being super cheap to run.
+  stutter anywhere and fast loads (Aleix, 2026-12-04: "Make things load fast, 0 stutters in the entire game, menus, etc, and locked 60 fps on the laptop."). One preset, Normal, for everyone (Aleix, 2026-12-05: "Make normal the only quality
+  preset available, and it should run at a locked 60 fps on the laptop"); Ultra and the preset menu go. Models may be as detailed as they need to be within that. No preset ever renders below 100% render
+  scale (CSS pixels; sharpness capped at 2x on phones, Aleix 2026-11-21) (it looks terrible): find the speed elsewhere. Normal keeps the best of Ultra's effects, tuned so
+  they hold 60 fps on the laptop. Lighting is baked for everything: levels, boss arenas,
+  Boss Rush. Normal must look very nice too, while being super cheap to run.
 
 ## Rules
 

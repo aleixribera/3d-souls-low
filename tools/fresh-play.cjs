@@ -21,6 +21,9 @@
 // above: the title, the tutorial level (the one with a `course`), its helm, Set sail, and the level it sails to.
 // Usage: node tools/browser-lock.cjs run <pass> -- node tools/fresh-play.cjs [--level=<id>] [--no-death] [--limit=<s per fight>]
 //   [--draw-every=<n>] (one GPU draw in n frames between shots, default 5; 1 draws every frame)
+//   [--tutorial] (pass 406) ends after the tutorial's tasks and its boat scene; [--unlocked] each task but the lock's own
+//   (lock, switch) starts with the lock let go, as a player who never kept it (the free camera's case); either way each
+//   task gets three frames: its card, standing ready after the 4 s idle (`-ready`), and just after the move (`-done`)
 require('../tests/low-priority.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -250,11 +253,15 @@ const SECS = `(s => { const { sim } = __arena.tests; for (let i = 0, n = Math.ro
       const c = await page.evaluate(() => ({ title: $('lessonTitle').textContent, show: $('lesson').classList.contains('show') }));
       await page.waitForTimeout(700);   // the card's fade in (0.35 s) runs on the real clock
       await shot(`tut-${String(i + 1).padStart(2, '0')}-${id}`);
+      if (flags.includes('--unlocked') && !['lock', 'switch'].includes(id)) await page.evaluate(() => { Game.setLock(null); Game.retarget = false; });
       const idle = await page.evaluate(() => { const b = course.state.step; window.__secs(4); return b === course.state.step && !course.state.done; });
+      await shot(`tut-${String(i + 1).padStart(2, '0')}-${id}-ready`);
       const r = await page.evaluate(id => { if (course.state.step !== id) return { ok: false, now: course.state.step };
         const ok = __arena.tests.course.do(id); __arena.tests.sim.until(() => course.state.step !== id || course.state.over, 4); return { ok, now: course.state.over ? 'over' : course.state.step }; }, id);
+      await shot(`tut-${String(i + 1).padStart(2, '0')}-${id}-done`);
       step(c.show && idle && r.ok, `tutorial ${id}: card "${c.title}", idle 4 s stays, done by the move (now ${r.now})`);
     }
+    if (flags.includes('--tutorial')) { if (errors.length) step(false, 'page errors: ' + errors.join(' | ')); await browser.close(); app.server.close(); console.log(failed.length ? `FAIL: ${failed.join('; ')}` : 'ok: every tutorial task'); process.exit(failed.length ? 1 : 0); }
     // the scene the course's end plays (Gull Rock's boat), if any
     const boat = await page.evaluate(() => { const { sim } = __arena.tests; const got = sim.until(() => storyCutscene.active, 8) >= 0; const id = storyCutscene.id; sim.seconds(1.5); return got ? id : null; });
     if (boat) await shot(`${tag}-${short(boat)}`);

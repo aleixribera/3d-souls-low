@@ -34,17 +34,18 @@ MODEL_DEFS.bellWarden = {
     gold: { tex: 'bellBronze', tint: 0xf2c060, decay: 0.3, steel: true },   // gold rope, belt, bands, the bell's rim
     wood: { tex: 'paviseWood', tint: 0x7a5232, decay: 0.6 },
     bronze: { tex: 'bellBronze', tint: 0xc8a050, decay: 0.45, size: 512, double: true },   // the great bell on his back, matte gold (pass 381: steel read as chrome)
-    bell: { tex: 'bone', tint: 0xf4ecd8, decay: 0.3, size: 512 },     // the striker's log, matte cream: his reach (pass 381: steel read it as a gold mallet)
-    muffle: { tex: 'abbeyLinen', tint: 0xa89c84, decay: 0.7, double: true, rim: 0.1 },
+    bell: { tex: 'bone', tint: 0xc4d4e8, decay: 0.3, size: 512 },     // the striker's log, matte pale bronze: his reach (pass 381: steel read it as a gold mallet; pass 405: cream read warm yellow in the dusk, now a cool pale)
+    muffle: { tex: 'abbeyLinen', tint: 0xa4a6a8, decay: 0.7, double: true, rim: 0.1 },
     paper: { tex: 'archerCanvas', tint: 0xf2ead2, decay: 0.3, double: true, rim: 0.1 },   // the prayer strips, and his fangs
     beads: { tex: 'bone', tint: 0xff6a48, decay: 0.25 },   // coral beads down the robe's V on his bare chest (pass 381: wood grain sank them to a dark lump)
     iron: { tex: 'dentedSteel', tint: 0x5a5650, decay: 0.8 },
-    void: { tex: 'ashSoot', tint: 0x0a0908, decay: 0.9, double: true },   // his sockets and mouth, and the bell's throat behind his head
+    void: { glow: 0x000000, double: true },   // his sockets and mouth, and the bell's throat behind his head: unlit black (pass 405: lit, the dusk turned it brown)
     toll: { glow: 0xb8ffd0 },
     eye: { glow: 0xd8ffe8 },
   },
   body: { torso: null, pelvis: null, arms: null, legs: null, head: null, neck: null, hands: null, feet: null },
-  bones: { loinF: { parent: 'spin', at: [0.0, -0.02, 0.2] }, loinB: { parent: 'spin', at: [0.0, -0.02, -0.2] } },
+  bones: { loinF: { parent: 'spin', at: [0.0, -0.02, 0.2] }, loinB: { parent: 'spin', at: [0.0, -0.02, -0.2] },
+    frame: { parent: 'chest', at: [0, 0.5, -0.3], widen: 'chest' } },   // (pass 405) the bell's frame on his back, hung plumb (anim.hang): his lean no longer tilts it
   // (pass 376) one piece per bone and slot, built in tools/blender/bellwarden.py (tests/bellwarden-mesh.cjs)
   parts: Object.entries({
     head: ['mask', 'void', 'paper', 'iron', 'toll'], neck: ['skin'],
@@ -55,7 +56,8 @@ MODEL_DEFS.bellWarden = {
     legL: ['robe'], legR: ['robe'],
     kneeL: ['robe', 'gold', 'skin'], kneeR: ['robe', 'gold', 'skin'],
     weapon: ['dark', 'gold', 'bell', 'iron', 'muffle', 'toll'],
-  }).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `bell:${bone}__${s}`, bone, slot: s.split('.')[0], tile: 0.42,
+  }).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `bell:${bone}__${s}`, bone: bone === 'chest' && ['wood', 'bronze', 'gold.1', 'void', 'muffle', 'paper', 'toll'].includes(s) ? 'frame' : bone,   // (pass 405) the bell and its frame ride the plumb `frame` bone
+    slot: s.split('.')[0], tile: 0.42,
     ...(bone === 'weapon' ? { weapon: true } : {}) }))),
   // (pass 123) his joints bend as one body: waist, neck, shoulders, elbows, hips, knees, the loincloths
   softJoints: { chest: 0.18, neck: 0.08, armL: 0.14, armR: 0.14, elbowL: 0.11, elbowR: 0.11, legL: 0.15, legR: 0.15, kneeL: 0.11, kneeR: 0.11, loinF: 0.12, loinB: 0.12 },
@@ -64,6 +66,7 @@ MODEL_DEFS.bellWarden = {
   hidden: ['toll'],        // the lit crack: shown by the woken phase's `reveal`
   grip: { span: [-0.5, 0.75], rest: [0.5, -0.45, 3.14] },   // at rest the bell hangs low ahead of his right foot, its lip off the floor
   weaponRest: 0.5,
+  weaponGlow: 0x34404c,   // (pass 405, judges 381: "the striker warm yellow in the dusk") the striker's pale log keeps a cool light of its own
   weaponFloor: { at: 1.2, r: 0.2 },   // (pass 239) the maul's bell comes down on the stones and rests there, never through them (the Upswing's scoop sank it ~1.9 m)
   // The hum (pass 68): a pale light at his breast that swells with his `resonance` (Enemy.pose).
   hum: { bone: 'chest', at: [0, 0.4, 0.22], color: 0xb8ffd0, size: 1.5 },
@@ -72,6 +75,7 @@ MODEL_DEFS.bellWarden = {
   anim: {
     idle: { breathRate: 0.9, breath: 0.014, headDrift: 0.03, sway: 0.01, twitch: 0 }, walk: { twist: 0.07, roll: 0.03, headNod: 0.03, elbow: 0.25, drag: 0 },
     flinch: { head: 0.4, chest: 0.4, arms: 0.4 }, death: { buckle: 1, slump: 0.7 },
+    hang: [{ bone: 'frame', k: 60, damp: 12, gain: 0.0008, level: 0.8 }],   // (pass 405) turns with his torso, most of his lean taken out: the frame stays near upright
     cloth: [{ bone: 'loinF', gain: 0.1, k: 70, damp: 6, flutter: 0.03 }, { bone: 'loinB', gain: 0.14, k: 60, damp: 5.5, flutter: 0.04 }],
   },
 };

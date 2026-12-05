@@ -24,7 +24,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const SIZES = { full: { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 }, small: { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 0.5 } };
-const SETTINGS = { graphics: 'normal', volume: 0, lessons: false, fpsCounter: false };
+const SETTINGS = { v: 3, graphics: 'normal', volume: 0, lessons: false, fpsCounter: false };
 const HIDE = '#storyCut,#lesson,#help,#controlsTips,#fpsCounter';
 
 // The page's start for frames: settings, no showcase, every story scene marked seen.

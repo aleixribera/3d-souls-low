@@ -3,11 +3,11 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
+- 414 (UI): FPS counter on by default met; old Off saves on once (settings v3).
+- 406 (Camera, note 13, 1 of 2): settle behind facing met (spot turn 1.08 s, stop 0.22 s; was never); tutorial reader 2 hard (block 1st swing, switch). 392's sights kept.
 - 399 (Music): S5 island, boss tracks met.
 - 400 (S5 Mosshorn): careless 10/30, fresh stuck 0, tries 4.0; door `wip/pass-400` after 399's track; stair 4.
-- Hushfall: 395 foes met; 402 Echo replay, bells cut, Pincer; halves 33/42%; Warden tries 3.4-5.3; finished 0/3 (BACKLOG).
-- 392 (Camera, notes 1-3, 2 of 2): met; sights, boat after helm scene; walk hidden 7->4, cut 10->2 (open: beach corner).
-- 385 (Story, S5 clean slate, 2 of 2): met: old foes, ending, companions out; Story's four cut (`docs/clean-slate.md`).
+- Hushfall: 405 finish met: feet, Carillon robe, dog mane, Warden mouth/frame/striker; judges 2/3 and 2/3; sweep 0; fresh-play stall cut (BACKLOG).
 - 378 (Combat, note 11, 2 of 2): guard out front, overhead lifted, run arm swings; judges 6/6/6, stance and thrust cut (BACKLOG).
 - S5 block-outs, #dev (`docs/story/<island>-progress.md`): 370 Hook Rock met (383 foes; 387 riot met, sweep overlap 24 vs 2); Hushfall 371-391 bells met;
   369 Mosshorn met; chase 389+394+396 met (`chase-legs.txt`).
@@ -17,8 +17,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
   (`tests/way-finding.cjs`); open: reader 7/13, the squares (`docs/story/way-finding.md`).
 - Notes 18, 10, mashing (282); movement 2 (305, `docs/combat-feel-2026-12-04.md`).
 - Combat: 319, 325, 326, 327, 331 unreleased; 331 foe marks: bash 3/3, rope 3/3, rally break cut.
-- 401-403 (Hook Rock fights, 2 of 2): walk reaches Bertil; riot reach; tries 1.3/1.7/4.0; sweep 0-34 (parried).
-- 386 (Story, note 9): met, Powder Monkey at stair-head and fort; rails unjumpable (`railGuard`).
+- 407 (S5 Hook Rock ready, 1 of 2): door ok, `wip/pass-407`; camwalk 0; tries Brann 1.1, Hunger 1.5, Bertil 3.0 (BACKLOG); fresh-play stall cut.
 - Pass 329 (Story): groups tuned; next `docs/level1-rebuild-progress.md`. Broken: `corvel-foe-figures` (334 Brute tris).
 - S4 left: notes 11-13, 15; judges; popup. UI style met (323).
 - 381 (Bosses, Warden 2 of 2): on main with 376; lock camera frames tall bosses whole (`frameTop`); look 5/5/5: cut.

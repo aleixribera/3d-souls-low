@@ -10,9 +10,7 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
   is open for testing ("the laptop is open for testing!"). A track waits on another only where an item says so.
 - **No usage limit.**
 - **Fast passes** ("cut the time to 1/10th"; "there was a lot of bloat"): a pass is as short as its work allows. One test and one frame while working; judges,
-  readers and 1x plays once per item, at its end, with the diff review; scripted plays at `ARENA_FAST`. Now: island
-  1's notes in 1-3 hours (Aleix: "we don't have all day"): every note whose
-  files don't overlap runs as its own pass at once, browsers over the PC's two slots and the laptop; a
+  readers and 1x plays once per item, at its end, with the diff review; scripted plays at `ARENA_FAST`. Passes whose files don't overlap run at once, browsers over the PC's two slots and the laptop; a
   pass ships on its own checks and never waits on CI (a red CI goes first). Check: minutes per item met.
 - **Tests stay short** (Aleix: "the game just gets stuck on long tests"): CI under 8 min,
   the node group under 60 s, any one check a pass runs under 2 min, waits on CI or a lock count. A
@@ -25,8 +23,8 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
 - **A more organic world** ("a bit more organic world", yet "some squared things are fine, like a normal town"):
   any outline at any angle; the way across an island winds; props break up square places; each boss's arena sized to it ("don't be afraid to have larger arenas for
   the bosses, or smaller"), the camera fitted. Check: no top-down map shows a bare symmetric box or circle; arena sizes vary.
-- **Weapons behave** (Aleix): every new or changed foe and boss gets a weapon check
-  at the game's camera: the grip, the angle through the swing, the hit where the weapon is.
+- **Weapons behave** (Aleix): a weapon check on every new or changed figure at the game
+  camera: grip, swing angle, the hit where the weapon is.
 - **The story is a starting point** ("allow it to deviate"), its island list a draft (VISION).
 - **No stop point:** a track out of items tells Main, which runs the review at once; the next pass takes the plan it writes.
 - **Judges** ("refine the judges"; still-frame judges passed a game Aleix quit after 10 s):
@@ -46,28 +44,30 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
 
 ## Now
 
-Done: P, S1-S3, S4a, S4c, S7, R1-R4; S4's last notes, then S5. Last panel: `reports/2026-12-04.md`.
-**Camera glides** (VISION, 2026-12-05): no cuts; a test.
+Done: P, S1-S3, S4a, S4c, S7, R1-R4.
+**While Aleix is out (2026-12-05 evening), in order; each its own pass where files don't overlap:**
+1. Mosshorn's door opens to players (its track is in), with its push.
+2. Freeflow's core (S4): inputs; zip and strike travel; blue/red signals; combo, stun, takedown; rally healing,
+   lanterns, flasks out; the crowd camera. Then the tutorial redone, Corvel's foes reworked (door Brute first), out.
+3. Alongside, on other files: Normal the only preset (P1); island places, boss models, music and scenes.
+- **Nothing freeflow replaces gets work:** block, guard, lock-on, flasks, heavy, fight tuning and boss tries on any
+  island wait for the core. An item a newer VISION rule or doc replaces goes to BACKLOG.
 
 ### Story track
 
-**S4. The Captain's island, built to the bar.** Aleix plays it on the live game; each S4 release tells him what
-changed. **His third play first** (2026-12-05, `docs/story/aleix-play-2026-12-05.md`, the camera before all),
-then his second (2026-12-04: "no more levels get built until we fix all of this"): the notes left
-in `docs/story/aleix-play-2026-12-04.md` (11-13, 15), each with its check, take every Story slot, combat first
-("fix the combat overall ... the camera, feel, multiple enemies ... Sekiro is a good example"); 15 also takes "most of the streets are too small": wider streets or
-a camera that "must keep showing the player and enemies clearly, even when tight", proved on a video. Shared combat,
-camera and lock-on fixes reach Rush, its balance held (`tools/rush-curve.cjs`).
-Then a fresh reader plays the island as a new player and names what is left, fixed the same way. Check:
-- played start to finish with keyboard and touch, console clean, frames; the weapon check on him and every foe; no
-  part of a frame blown to white outside effects; no flicker, z-fighting or camera cut (`tools/camera-walk.cjs`);
-- `tools/story-curve.cjs` in band: the Captain's stats untouched (Rush shares them), 4-5 of his blows leave a new
-  player one from death, 1-3 tries for a new player; the climb to him smooth; 4 heals; two checkpoints, one always
-  before the boss; 60 fps on Normal;
-- then a popup on Aleix's PC that stays until he closes it ("The Captain's island is ready to play"), raised outside
-  the app's sandbox by a one-off scheduled task (as `..\rl-maps\tools\install_shortcut.ps1`), a push to his phone,
-  and five names for the game on title frames sent with it. While he plays it: S3's polish (ship decks and rigging join the
-  kit).
+**S4. The Captain's island, built to the bar.** Released as "Corvel, finished" (v7.307.0); now rebuilt on
+freeflow (`docs/combat-freeflow.md`, its order), which replaces the old combat notes (2026-12-04 notes 11-13, 15:
+their goals carry over: combat feel, crowds, a camera that keeps player and foes in view in tight streets). Aleix's
+third play's open notes too (`docs/story/aleix-play-2026-12-05.md`). Rush gets the same, its balance held
+(`tools/rush-curve.cjs`). Check:
+- the tutorial and Corvel played start to finish on keyboard alone, mouse, pad and touch, console clean, frames; the
+  weapon check on him and every foe; no white blowout, flicker, z-fighting or camera cut (`tools/camera-walk.cjs`);
+- a fresh new-player reader finishes the tutorial unhelped and then zips, counters blue, dodges red and lands a
+  takedown unprompted in Corvel's first crowd;
+- `tools/story-curve.cjs` in band: the Captain's stats untouched, 1-3 tries for a new player, the climb smooth; no
+  flasks, lanterns before the boss and mid-level; 60 fps on Normal on the laptop;
+- then the popup on Aleix's PC that stays until he closes it ("Corvel is ready: freeflow"), raised outside the app's
+  sandbox by a one-off scheduled task (as `../rl-maps/tools/install_shortcut.ps1`), and a push to his phone.
 
 **S4p. Polish, never idle** (Aleix, 2026-12-05: "a lot to optimize and polish, a lot of menus, transitions, game
 encounters, and the island itself ... Don't let it stop working."): after S4's popup, free slots polish the island,
@@ -114,7 +114,7 @@ player and 2 as a newcomer; a second round fixes what they show.
 and locked 60 fps on the laptop."), measured on the Fedora laptop (`remote-test`), the whole game.
 Check, logged per screen in `docs/speed.md` and kept by a test: every load under 3 s, a first visit's title too; no
 frame over 25 ms in a scripted run through every menu, a Story level and a Rush fight; 60 fps held, 1% lows 57 or
-better, on Normal at 100% render scale, every effect on. Then it holds: each release runs it.
+better, on Normal (now the only preset) at 100% scale. Then it holds: each release runs it.
 
 ## Balance targets (Aleix, 2026-11-21)
 
