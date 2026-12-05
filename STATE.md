@@ -4,7 +4,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
 - 422 (Freeflow tutorial): part. Course redone to the takedown on a thug; no combo-full mark (420 HUD); Corvel transfer unproven.
-- 420 (Freeflow combo): none met. Combo, stun, takedown built (`tests/combo.cjs`); judges fail ANIM (BACKLOG).
+- 420+425 (Freeflow combo, 2 of 2): none met. Recoil, stun stars, body clear; ANIM, GROWTH fail (BACKLOG Cut 425).
 - 408 (Freeflow attack): met. No lock-on, zip, `signal` on all attacks.
 - 412+421 (Freeflow camera, 2 of 2): met. Crowd wide, duel/boss close, sidestep, note 13; circlers in frame, 0 blind blows; pier stair clean.
 - 417 (Tools, no fixed limits): met. Checks hold relations; Captain ties later bosses at 4 blows (`docs/story/climb-417.txt`).
