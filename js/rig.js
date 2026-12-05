@@ -19,6 +19,30 @@ const POLE_L = new THREE.Vector3(0.55, -1, -0.35).normalize();   // where an elb
 const POLE_R = new THREE.Vector3(-0.55, -1, -0.35).normalize();
 const quarterTurn = t => t > Math.PI / 2 ? t - Math.PI : t < -Math.PI / 2 ? t + Math.PI : t;   // a fist holds a haft either way round
 const Y_AXIS = new THREE.Vector3(0, 1, 0);
+// (pass 340, the judges on pass 337: "every foe's health bar sits across his face") The figure's highest point over its
+// feet (m, as drawn): each piece's top measured once as built, in its resting posture (hat, hair, kit, a part a phase
+// reveals later; never its weapon nor a glow), and the highest piece shown now (Rig.drawnTop, nothing allocated). What
+// floats over a head (its bar, the lock mark, a foe's tells: overheadY) stands on it, not on the collision height.
+const TOP_BOX = new THREE.Box3();
+function figureTops(rig) {
+  rig.root.updateMatrixWorld(true);
+  const tops = [];
+  const walk = o => {
+    if (o === rig.weapon || rig.weaponMeshes && rig.weaponMeshes.includes(o)) return;   // a model's weapon is skinned to the root (js/bodykit.js)
+    if (o.isMesh && !o.isSprite && o.geometry && o.geometry.attributes.position) {
+      const g = o.geometry, M = [].concat(o.material)[0];
+      if (!(M && (M.blending === THREE.AdditiveBlending || M.depthWrite === false))) {   // a glow or halo: not the figure
+        if (o.isSkinnedMesh) {   // as posed and skinned (a stature's head scale, a model's posture), its own box put back
+          const kept = o.boundingBox; o.computeBoundingBox(); TOP_BOX.copy(o.boundingBox); o.boundingBox = kept;
+        } else { if (!g.boundingBox) g.computeBoundingBox(); TOP_BOX.copy(g.boundingBox); }
+        tops.push({ mesh: o, top: TOP_BOX.applyMatrix4(o.matrixWorld).max.y - rig.root.position.y });
+      }
+    }
+    for (const c of o.children) walk(c);
+  };
+  walk(rig.root);
+  return tops;
+}
 class Rig {
   constructor({ scale, bulk, drawScale = 1, color, weapon, weaponColor, offhand, visual, model, variant }) {
     this.fit = 1; this.alphaK = 1; this.hipY = HIP; this.legSeg = LEG_SEG;   // (pass 328) a model's `stature` moves its hips and lengthens its legs
@@ -68,6 +92,7 @@ class Rig {
     }
     scale *= drawScale;   // drawn bigger than the body the simulation knows (the player, pass 202): drawing only
     this.root.scale.set(scale * bulk, scale * this.fit, scale * bulk);
+    this.reset(); this.tops = figureTops(this);
     this.shadow = new THREE.Mesh(shadowGeo, new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.45, depthWrite: false }));
     this.shadow.rotation.x = -Math.PI / 2;
     this.shadowRadius = 0.55 * scale * bulk;
@@ -75,6 +100,11 @@ class Rig {
     this.lag = 0; this.lagPitch = 0; this.lastYaw = null; this.idleW = 1;
     this.leanF = 0; this.leanS = 0; this.leanFwd = null; this.leanYaw = null;   // weightLean's smoothed lean
     scene.add(this.root, this.shadow);
+  }
+  drawnTop() {   // the highest piece shown now, as measured at rest (figureTops)
+    let t = 0;
+    for (let i = 0; i < this.tops.length; i++) { const p = this.tops[i]; if (p.top > t && p.mesh.visible) t = p.top; }
+    return t;
   }
   reset() {
     this.tip.rotation.set(0, 0, 0);

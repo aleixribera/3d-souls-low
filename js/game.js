@@ -366,7 +366,7 @@ const Game = {
     lockMarker.visible = !!lockAt;
     if (lockAt) {
       const q = lockAt[1];
-      lockMarker.position.set(q.x, q.y + this.lock.height + CONFIG.lock.markerGap, q.z);
+      lockMarker.position.set(q.x, q.y + overheadY(this.lock) + CONFIG.lock.markerGap, q.z);
       lockMarker.rotation.y = t * 2.5;
     }
     for (const g of world.gates) placeGate(g);

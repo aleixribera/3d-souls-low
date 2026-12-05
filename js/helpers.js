@@ -40,6 +40,9 @@ const statureHeight = model => {
   while (M && !M.stature && M.extends) M = MODEL_DEFS[M.extends];
   return BODY_HEIGHT + 0.9 * ((M && M.stature && M.stature.legs || 1) - 1);
 };
+// (pass 340) How high over a body's feet what floats over its head starts (its bar, lock mark, tells): its drawn figure's
+// top (Rig.drawnTop) where it has one, never below its collision height.
+const overheadY = b => Math.max(b.height || BODY_HEIGHT, b.rig && b.rig.tops ? b.rig.drawnTop() : 0);
 const warned = new Set();
 const warnOnce = msg => { if (!warned.has(msg)) { warned.add(msg); console.warn(msg); } };
 

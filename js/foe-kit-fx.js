@@ -18,7 +18,8 @@ const foeKitFx = (() => {
   const P = { x: 0, y: 0, z: 0 }, Q = { x: 0, y: 0, z: 0 }, M = { x: 0, y: 0, z: 0 };   // scratch points
   const chest = (b, o = { x: 0, y: 0, z: 0 }) => { o.x = b.x; o.y = b.y + (b.height || 1.8) * 0.55; o.z = b.z; return o; };
   const hands = (e, o) => { const s = e.def.scale || 1; o.x = e.x + Math.sin(e.yaw) * 0.5 * s; o.y = e.y + 1.15 * s; o.z = e.z + Math.cos(e.yaw) * 0.5 * s; return o; };
-  const over = e => e.y + (e.height || 1.8) + V.icon.lift;   // where its icons float
+  const over = e => e.y + overheadY(e) + V.icon.lift;   // (pass 340) the foot of its icons: over his bar and the lock mark, on his drawn top
+  const at = (e, size) => over(e) + size / 2;   // an icon `size` across, its foot there
 
   // ---- icons: drawn once on canvases, colour on clear with a dark outline so they read on any ground ----
   function tex(draw) {
@@ -143,15 +144,16 @@ const foeKitFx = (() => {
     const breathe = calm ? 1 : 0.8 + 0.2 * Math.sin(clock * Math.PI * 2 * V.rallied.breathe);
     for (const e of game.enemies || []) {
       if (!e.alive()) continue;
-      const top = over(e);
+      const big = (e.def.scale || 1) ** 0.5;
       if (e.rallyLeft > 0) {
-        const fade = Math.min(1, e.rallyLeft / 0.6);
-        icon(X.rally, e.x, top + (calm ? 0 : Math.sin(clock * 3) * 0.06), e.z, V.icon.rally * (e.def.scale || 1) ** 0.5, fade);
+        const fade = Math.min(1, e.rallyLeft / 0.6), size = V.icon.rally * big;
+        icon(X.rally, e.x, at(e, size) + (calm ? 0 : 0.06 + Math.sin(clock * 3) * 0.06), e.z, size, fade);   // bobs up from its foot, never down onto the bar
         if (e.rig && !(e.tint > 0.15) && !(e.crack > 0) && e.state !== ES.WINDUP && e.state !== ES.EXECUTED) e.rig.setTint(RALLY_TINT, V.rallied.tint * breathe * fade);
       }
       if (e.attack && e.attack.when === 'rally' && e.state === ES.WINDUP) {   // drawing breath: the chevrons swell over him
         const h = e.attack.hits[0], k = Math.min(1, e.stateTime / Math.max(0.01, h.startup));
-        icon(X.rally, e.x, top, e.z, V.icon.rally * (0.45 + 0.75 * k) * (e.def.scale || 1) ** 0.5, 0.5 + 0.5 * k);
+        const size = V.icon.rally * (0.45 + 0.75 * k) * big;
+        icon(X.rally, e.x, at(e, size), e.z, size, 0.5 + 0.5 * k);   // swells upward from its foot
       }
       const B = e.def.guard && e.def.guard.bash;
       if (B) {   // the door's count: a pip per blow in the run, three red with the bash's wind-up
@@ -159,7 +161,8 @@ const foeKitFx = (() => {
         const n = hot ? B.after : e.guardHits > 0 && e.blockTime <= B.gap && !e.bashDue ? e.guardHits : e.bashDue ? B.after : 0;
         if (n > 0 || hot) for (let i = 0; i < B.after; i++) {
           const off = (i - (B.after - 1) / 2) * V.icon.pip * 1.15;
-          icon(hot ? X.pipHot : i < n ? X.pipOn : X.pipOff, e.x + Math.cos(e.yaw) * off, top, e.z - Math.sin(e.yaw) * off, V.icon.pip * (hot ? 1.25 : 1));
+          const size = V.icon.pip * (hot ? 1.25 : 1);
+          icon(hot ? X.pipHot : i < n ? X.pipOn : X.pipOff, e.x + Math.cos(e.yaw) * off, at(e, size), e.z - Math.sin(e.yaw) * off, size);
         }
       }
     }
@@ -167,7 +170,7 @@ const foeKitFx = (() => {
       const b = broken[i]; b.t += dt;
       if (b.t >= V.shout.brokenLife || !b.e.alive()) { broken[i] = broken[broken.length - 1]; broken.pop(); continue; }
       const f = b.t / V.shout.brokenLife, size = V.icon.rally * 1.2 * (b.e.def.scale || 1) ** 0.5, a = f < 0.5 ? 1 : 1 - (f - 0.5) / 0.5;
-      const apart = V.shout.shatter * Math.min(1, b.t * 6), y = over(b.e) + b.t * 0.6 - 3 * b.t * b.t, cx = Math.cos(b.e.yaw), sx = -Math.sin(b.e.yaw);
+      const apart = V.shout.shatter * Math.min(1, b.t * 6), y = at(b.e, size) + b.t * 0.6 - 3 * b.t * b.t, cx = Math.cos(b.e.yaw), sx = -Math.sin(b.e.yaw);
       icon(X.brokenL, b.e.x - cx * apart, y + 0.08, b.e.z - sx * apart, size, a);   // the chevrons burst in two and drop
       icon(X.brokenR, b.e.x + cx * apart, y - 0.08, b.e.z + sx * apart, size, a);
     }

@@ -129,4 +129,41 @@
     expect.ok(sim.until(() => Game.level.id === 'story-bell', 12) >= 0, 'then Hushfall, the island chosen, loads');
     expect.ok(storyRun.data.best.corvel, 'Corvel\'s best is kept');
   }));
+
+  // (pass 340, the judges on pass 337: "every foe's health bar sits across his face") What floats over a head (the bar,
+  // the lock mark, a foe's tells) stands on the drawn figure's top (overheadY, Rig.drawnTop), over his head and hat, for
+  // every foe in the game, bosses too, in groups of a dozen (one test each, so the shards can split them); the tells'
+  // foot clears the bar and the lock mark.
+  const box = new THREE.Box3(), part = new THREE.Box3();
+  const drawnTop = e => {   // the figure as drawn this frame (skinned, posed), weapons, glows and halos left out
+    e.rig.root.updateMatrixWorld(true); box.makeEmpty();
+    e.rig.root.traverse(o => {
+      if (!o.isMesh || o.isSprite || !o.visible || o === e.rig.weapon || (e.rig.weaponMeshes || []).includes(o) || !o.geometry.attributes.position) return;
+      for (let w = o.parent; w; w = w.parent) if (w === e.rig.weapon || !w.visible) return;
+      const M = [].concat(o.material)[0];
+      if (M && (M.blending === THREE.AdditiveBlending || M.depthWrite === false)) return;
+      if (o.isSkinnedMesh) { o.computeBoundingBox(); part.copy(o.boundingBox); o.boundingBox = null; }
+      else { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); part.copy(o.geometry.boundingBox); }
+      box.union(part.applyMatrix4(o.matrixWorld));
+    });
+    return box.isEmpty() ? 0 : box.max.y - e.rig.root.position.y;
+  };
+  const L1 = ['harpooner', 'doorBrute', 'firstMate'], others = A.ENEMY_DEFS.map(d => d.id).filter(id => !L1.includes(id));
+  const groups = [L1];
+  for (let i = 0; i < others.length; i += 12) groups.push(others.slice(i, i + 12));
+  groups.forEach((ids, g) => test(`Corvel: foes' bars and tells stand over their drawn heads (${g ? `others ${g}` : 'level 1'})`, () => {
+    const C = A.CONFIG;
+    Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies(); sim.place(20, 0);
+    const p = Game.player, low = [];
+    for (const id of ids) {
+      const e = sim.spawn(id, p.x, p.z + 8);
+      sim.step(2); Game.render(1, C.step);   // standing in its guard, drawn
+      const h = drawnTop(e), bar = overheadY(e) + C.fx.tagGap;
+      if (bar < h + 0.05) low.push(`${id}: bar at ${bar.toFixed(2)} m, its figure to ${h.toFixed(2)}`);   // the bar's middle clear of the drawn top
+      sim.clearEnemies();
+    }
+    expect.ok(!low.length, `every foe's bar over its head: ${low.join('; ')}`);
+    const gap = C.lock.markerGap + 0.13;   // the lock mark's octahedron reaches 0.13 m over its centre
+    expect.ok(C.VISUALS.foeKit.icon.lift > gap && gap > C.fx.tagGap + 0.05, `the stack over a head: bar ${C.fx.tagGap}, lock mark to ${gap}, tells from ${C.VISUALS.foeKit.icon.lift}`);
+  }));
 })();

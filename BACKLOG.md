@@ -5,8 +5,8 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 which R5a and R5 replace).
 
 ## Story (S4's polish)
-- Found (pass 337, foes met 6/7/7, polish only): the Harpooner's face still a dark blob under his hat and his red
-  facings read as smears at the game camera; every foe's health bar sits across his face; skins go one red-brown in the town's light.
+- Found (pass 337, foes met 6/7/7, polish only): the Harpooner's red facings read as smears at the game camera; skins go
+  one red-brown in the town's light. (Bars over faces and his dark face: fixed, pass 340.)
 - Found (pass 338, `tools/fresh-play.cjs`, frames `docs/scorecard/now/fresh-*.jpg`): fort foes walk home mid-fight
   (3 times in a run); scene starts glide from inside walls (`fresh-45-scene-cv-brann-start`, `-48-...gemini-start`);
   shields and bodies cover the player in 2-3 foe fights (`-41`, `-43`; camera, 335's); the end: Gemini unintroduced,
