@@ -398,10 +398,12 @@ for (const [m, kind] of Object.entries(VIS.surfaces.materials)) if (MAT[m] && VI
 
 // Faint rim light on characters, coloured by the level, so silhouettes read against fog.
 // `front` (0..3): how much of the level's front light (FRONT) the figure takes, lit on its own colour from just above
-// the camera, so the style's bands shade it like any light.
-function addRim(mat, mul = 1, front = 0) {
+// the camera, so the style's bands shade it like any light. `rimColor` (pass 353): the figure's own rim colour in place of
+// the level's (a cold edge on a boss against a warm sky).
+function addRim(mat, mul = 1, front = 0, rimColor = null) {
+  const ownRim = rimColor === null ? null : { value: new THREE.Color(rimColor) };
   mat.onBeforeCompile = sh => {
-    sh.uniforms.rimColor = RIM.color; sh.uniforms.rimStrength = RIM.strength; sh.uniforms.rimMul = { value: mul };
+    sh.uniforms.rimColor = ownRim || RIM.color; sh.uniforms.rimStrength = RIM.strength; sh.uniforms.rimMul = { value: mul };
     sh.uniforms.frontColor = FRONT.color; sh.uniforms.frontDir = FRONT.dir; sh.uniforms.frontMul = { value: front };
     const chunk = sh.fragmentShader.includes('#include <opaque_fragment>') ? '#include <opaque_fragment>' : '#include <output_fragment>';
     sh.fragmentShader = 'uniform vec3 rimColor; uniform float rimStrength; uniform float rimMul; uniform vec3 frontColor; uniform vec3 frontDir; uniform float frontMul;\n' + sh.fragmentShader.replace(chunk,

@@ -8,6 +8,7 @@
 // Pass 303: a hunched giant (scale 1.6 to 2.25, bodyRadius 1.05); the Keelhaul gave way to the Boarding Leap (regenerated).
 // Pass 336: his `stature` (long legs, arms 1.12) with scale 2.25 to 2.05, by hand: as tall as before, the same reach.
 // Pass 346 (regenerated): Cut the Rigging's chance .6, the Cleave and the Leap's hitstop .22 and bigger shakes, noRepeat 2.
+// Pass 353 (regenerated): scale 2.05 to 2.5, every box, range, lunge, pull, grab, fire place and body radius x 2.5/2.05.
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const root = path.join(__dirname, '..');

@@ -89,4 +89,4 @@ which R5a and R5 replace).
 - `stature` (js/bodykit.js, pass 328) not yet on: Agathe, Aldric, Castellans, Bertil, Hollis, Kindling Tree, Oswin, Ringer, Gemini (King's Blade man-sized on purpose; Antlered Hunger four-legged).
 - Camera, left by 348: Gemini's start (stern house), market low wall, gangway head 2 hidden steps, halftone inner lines (`docs/camera.md`).
 - Found (pass 347): a Brute's door swing still passes through a Harpooner beside him (glitch-sweep `foeInside`, dock, noisy 6-64 a run).
-- Cut (pass 349): Brann scary 6/6/7: not threatening (warm-lit, small), leap apex under the boss bar.
+- Cut (pass 353): Brann scary 4/4/4 (after preferred 3/3). Left: Cleave, Cuts wind-ups one pose; Cleave lands sideways; cuts unseen; ~2x player; Leap lands on camera.

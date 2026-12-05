@@ -107,3 +107,16 @@ game camera (`docs/bosses/brann-349-before.jpg`, `-after.jpg`; `tools/brann-tell
 - Judges (scary and readable, 2 of 3 at 7): 6/6/7, then rechecks 6 and 5. Not met; cut. No judge now mixes up the Cleave
   and the Cuts. Left: he does not look threatening (lit the warm orange of the deck and sky, 1.3-1.5x the player on
   screen), the leap's apex sits under the boss bar, the Cuts' opener held out to the side rather than pulled back.
+
+**Pass 353** (Track: Bosses, the cut step "Brann is threatening on screen"; `docs/bosses/brann-353-before.jpg`, `-after.jpg`):
+- Bigger: scale 2.05 to 2.5; every box, range, lunge, pull, grab point, fire place and body radius x 2.5/2.05 (`SIZE`, `G`,
+  `grow` in the data); the Leap lands 2.4 m short. Weapon probe as before (the Cleave's bite 0.12 m, scaled).
+- Apart from his sunset: his own cold rim (`rimColor: 0xa8c8ff`, a new model field, rim 1.8), more of the cool front
+  light (1.4), the coat and waistcoat darker (`value` .7, .8). Player contrast check: all ok.
+- The lock-on camera frames a leaping foe for the top of its arc (`CONFIG.lock.leapFrame`, `leapDist`): the Leap no
+  longer rises under the boss bar.
+- `tools/brann-tells.cjs` stepped past the Cleave's peak on a busy PC (its peak, hit and follow were all taken in his
+  recovery, judged as "no wind-up" in round 0): the peak and the hit now go at a twentieth.
+- Fair: Story 28/32 before and after; Rush 47/48 to 44/48; fight log 15/16 both, the Wheel lands 32% (was 7%: its
+  wider ring), health lost 116% (95%).
+- Judges (scary and readable, 7+): 4/4/4, not met; all three prefer the after (before 3/4/3). Left in BACKLOG.

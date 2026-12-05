@@ -456,7 +456,10 @@ Object.assign(Game, {
         else if (!(c.sideHeld > 0) && across * c.lockSide < -Lk.sideFlip) c.lockSide = -c.lockSide;
         c.sideHeld = Math.max(0, (c.sideHeld || 0) - dt);   // a side clearView chose (pass 227) holds a moment
         gx = dx * Lk.frame; gz = dz * Lk.frame; gy = (lock.y + lock.height * 0.55 - look.y) * Lk.frame; gw = 1; gsh = c.lockSide * Lk.shoulder;
-        gd = Math.min(Lk.maxExtra, Math.max(0, lock.height - 1.6) * Lk.sizeDist + sep * Lk.sepDist);
+        // (pass 353) a leap's top kept in the shot: framed for the top of its arc from the moment it leaves the ground
+        const rise = lock.leaping ? Math.max(0, lock.y + Math.max(0, lock.vy || 0) ** 2 / (2 * CONFIG.gravity) - p.y) : 0;
+        gy += rise * Lk.leapFrame;
+        gd = Math.min(Lk.maxExtra, Math.max(0, lock.height - 1.6) * Lk.sizeDist + sep * Lk.sepDist + rise * Lk.leapDist);
         const clr = this.lockClear(lock, sep, dist + gd, base, lockPitch); gsh += c.lockSide * clr.side; gh = clr.up;
         // the line's own turn rate (the orbit), carried so the spring needs no error to follow it; none across a switch
         const rate = !snap && c.lineOf === lock && dt > 0 ? angDiff(line, c.line) / dt : 0;

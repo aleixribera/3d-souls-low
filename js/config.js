@@ -146,7 +146,10 @@ const CONFIG = {
           // A blow from outside the view (js/hud.js edge marks): a mark at the screen's edge on its side, `inset` design px
           // in, `size` px, with a sound, from its wind-up's start to its strike.
           edge: { inset: 34, size: 38 },
-          sizeDist: 0.6, sepDist: 0.28, maxExtra: 6, markerGap: 0.45 },
+          sizeDist: 0.6, sepDist: 0.28, maxExtra: 6, markerGap: 0.45,
+          // (pass 353, judges 349: Brann's Boarding Leap rose out of the shot under the boss bar) a foe in a leaping strike
+          // lifts the aim by `leapFrame` of its arc's top over the player (on top of `frame`'s share) and pulls back `leapDist` m per m.
+          leapFrame: 0.6, leapDist: 0.5 },
   player: {
     // The player rework (pass 85, PLAN.md "First, urgent"): no stamina for anything. Pass 96 (PLAN.md "No hidden
     // meters"): no guard bar and no poise either; a blow flinches for `hurtTime`, an attack marked `heavy` staggers for

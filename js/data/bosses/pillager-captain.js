@@ -32,7 +32,7 @@
 // Corvel crew (Bright and Bold).
 {
   const MATS = {
-    coat: { tex: 'archerCanvas', tint: 0xff2a1c, decay: 0.3 },   // (pass 303) oxblood (a texture's tint is its hue only: the darker cloth gives the value), so the brass, iron and edge separate from it
+    coat: { tex: 'archerCanvas', tint: 0xff2a1c, decay: 0.3, value: 0.7 },   // (pass 303) oxblood (a texture's tint is its hue only: the darker cloth gives the value), so the brass, iron and edge separate from it
     skin: { tex: 'paleSkin', tint: 0xa87a62, decay: 0.3 },     // weathered, ash in it
     eye: { glow: 0xffd070 },   // two embers deep under the brow; (pass 342) white-hot, as his face now takes the deck's front light: orange read as skin
     teeth: { tex: 'archerCanvas', tint: 0xd8c27a, decay: 0.3 },
@@ -45,7 +45,7 @@
     sash: { tex: 'wornGilt', tint: 0xf2c45a, decay: 0 },
     trousers: { tex: 'archerCanvas', tint: 0x6e4a32, decay: 0.2 },   // (pass 339) breeches that part the legs from the red coat and the black boots; (pass 344) a warm brown: the grey read lavender under the deck's cool front light (judges 342)
     // (pass 339) value between his parts (judges 336: "one flat dark red"): a buff waistcoat, gold trim and buttons, a tan baldric and boot cuffs
-    vest: { tex: 'abbeyLinen', tint: 0xe8c890, decay: 0.2 },
+    vest: { tex: 'abbeyLinen', tint: 0xe8c890, decay: 0.2, value: 0.8 },
     gold: { tex: 'wornGilt', tint: 0xffc848, decay: 0, rim: 0.6 },
     tan: { tex: 'crackedLeather', tint: 0xd08848, decay: 0.15 },
     boots: { tex: 'ashSoot', tint: 0x1a120e, decay: 0 },
@@ -61,7 +61,7 @@
     burn: { glow: 0xff6a20 },
   };
   MODEL_DEFS.pillagerCaptain = {
-    extends: 'ashBase', faction: 'ashen', budget: 'boss', fit: 1.0, limbSides: 8, rim: 0.8, front: 1,   // (pass 342) takes his deck's front light (atmosphere.front)
+    extends: 'ashBase', faction: 'ashen', budget: 'boss', fit: 1.0, limbSides: 8, rim: 1.8, rimColor: 0xa8c8ff, front: 1.4,   // (pass 342) takes his deck's front light (atmosphere.front). (pass 353) a cold, strong rim: judges 349 saw him lit warm orange as his deck and sky
     proportions: { shoulderX: 0.46, torsoW: 0.3, torsoD: 0.26, armR: 0.1, legR: 0.1, headR: 0.15, handR: 0.08, footLen: 0.36 },
     // (pass 243, the card's) the hook held up by his shoulder at rest and in his walk (`holdArmL`: Rig.walk keeps it raised)
     stature: { legs: 1.3, arms: 1.12, shoulders: 1.25, waist: 0.82, head: 1.0, hem: 0.6, thighs: 1.1, neck: 0.05 },   // (pass 336) towering on long legs, broad over a narrow waist (js/bodykit.js statureOf)
@@ -265,18 +265,23 @@
 // ---- the boss -----------------------------------------------------------------------------------------------------------
 {
   const glint = (...hits) => hits.map(i => ({ event: 'glint', parry: true, ...(i ? { hit: i } : {}) }));
-  const RING = (from, to, width, time) => ({ w: 1, h: 0.6, d: 1, fwd: 0, y: 0.3, ground: true, ring: { from, to, width, time } });
-  const THRUST = { w: 1.2, h: 1.6, d: 3.0, fwd: 1.8, y: 1.2 };
-  const CUT = { w: 3.4, h: 1.6, d: 2.8, fwd: 1.6, y: 1.2 };
-  const CHOP = { w: 1.6, h: 2.8, d: 3.4, fwd: 1.9, y: 1.1 };
-  const CLEAVE = { w: 1.8, h: 3.0, d: 3.8, fwd: 2.1, y: 1.2 };
-  const HOOK = { w: 5.4, h: 1.0, d: 3.2, fwd: 1.9, y: 0.55 };         // at the shins: roll it (it cannot be parried or blocked)
-  const WHEEL = { w: 6.6, h: 1.6, d: 6.6, fwd: 0, y: 1.1 }, WHEEL_LOW = { ...WHEEL, h: 0.9, y: 0.45 };
-  const BUTT = { w: 1.5, h: 1.6, d: 2.2, fwd: -1.3, y: 1.1 };
-  const SWEEP = { w: 6.6, h: 1.4, d: 3.6, fwd: 2.0, y: 1.0 };
+  // (pass 353, judges 349: "only 1.3-1.5x the player on screen") his size: every length below that his body or bill reaches
+  // (boxes, ranges, lunges, the grab, where fires stand) grows with him from pass 349's scale 2.05, so a box stays where the
+  // bill is drawn. `G` (m): one length at his size.
+  const SIZE = 2.5 / 2.05, G = m => +(m * SIZE).toFixed(2);
+  const grow = b => Object.fromEntries(Object.entries(b).map(([k, v]) => [k, typeof v === 'number' ? G(v) : v]));
+  const RING = (from, to, width, time) => ({ ...grow({ w: 1, h: 0.6, d: 1, fwd: 0, y: 0.3 }), ground: true, ring: { from: G(from), to: G(to), width: G(width), time } });
+  const THRUST = grow({ w: 1.2, h: 1.6, d: 3.0, fwd: 1.8, y: 1.2 });
+  const CUT = grow({ w: 3.4, h: 1.6, d: 2.8, fwd: 1.6, y: 1.2 });
+  const CHOP = grow({ w: 1.6, h: 2.8, d: 3.4, fwd: 1.9, y: 1.1 });
+  const CLEAVE = grow({ w: 1.8, h: 3.0, d: 3.8, fwd: 2.1, y: 1.2 });
+  const HOOK = grow({ w: 5.4, h: 1.0, d: 3.2, fwd: 1.9, y: 0.55 });         // at the shins: roll it (it cannot be parried or blocked)
+  const WHEEL = grow({ w: 6.6, h: 1.6, d: 6.6, fwd: 0, y: 1.1 }), WHEEL_LOW = { ...WHEEL, ...grow({ h: 0.9, y: 0.45 }) };
+  const BUTT = grow({ w: 1.5, h: 1.6, d: 2.2, fwd: -1.3, y: 1.1 });
+  const SWEEP = grow({ w: 6.6, h: 1.4, d: 3.6, fwd: 2.0, y: 1.0 });
   // Fires (a hit's `fire`): where they stand [m ahead, m to his left], how wide, how long, how hot.
-  const arc = (R, angles) => angles.map(a => [+(R * Math.cos(a)).toFixed(2), +(R * Math.sin(a)).toFixed(2)]);
-  const FIRE = (at, r = 1.0, time = 6, dps = 12) => ({ at, r, time, dps });
+  const arc = (R, angles) => angles.map(a => [G(R * Math.cos(a)), G(R * Math.sin(a))]);
+  const FIRE = (at, r = 1.0, time = 6, dps = 12) => ({ at, r: G(r), time, dps });
   // Lit: the same attack, burning: an id, a name and fires laid by the hits named.
   const lit = (a, id, name, fires) => ({ ...JSON.parse(JSON.stringify(a)), id, name,
     hits: a.hits.map((h, i) => (fires[i] ? { ...JSON.parse(JSON.stringify(h)), fire: fires[i] } : JSON.parse(JSON.stringify(h)))) });
@@ -287,33 +292,33 @@
   // rope; at half he torches the town and every blow burns. Ids, timings and hitboxes are the old ones
   // (tests/captain-reskin.cjs): only the names, said as he shouts them, and the look changed.
   // Harpoon Charge: levelled at the hip and drawn back; a dash and the spike at full reach, as a harpoon. Parry it.
-  const thrust = { id: 'captainThrust', name: 'Harpoon Charge', anim: 'thrust', pose: 'pillagerThrust', tracking: { rate: 2.6, commit: 0.4 }, markers: glint(0), minRange: 4.5, dash: { speed: 10.5, from: 0.45 },
-    hits: [{ startup: 1.05, active: 0.16, follow: 0.2 }], recovery: 1.02, damage: 34, poise: 50, knock: 7, lunge: 2.5, range: 10, box: THRUST };
+  const thrust = { id: 'captainThrust', name: 'Harpoon Charge', anim: 'thrust', pose: 'pillagerThrust', tracking: { rate: 2.6, commit: 0.4 }, markers: glint(0), minRange: G(4.5), dash: { speed: 10.5, from: 0.45 },
+    hits: [{ startup: 1.05, active: 0.16, follow: 0.2 }], recovery: 1.02, damage: 34, poise: 50, knock: 7, lunge: G(2.5), range: G(10), box: THRUST };
   // Cut the Rigging: down across, back up across, then straight down. Parry all three. (pass 346) chance .6: at the default .9
   // it was 43% of his starts.
   const threeCuts = { id: 'captainCombo', name: 'Cut the Rigging', anim: 'sweep', pose: 'pillagerThreeCuts', tracking: { rate: 3.2, commit: 0.75 }, markers: glint(0, 1, 2), chance: 0.6,
     hits: [{ startup: 0.75, active: 0.14, follow: 0.18 }, { startup: 0.45, active: 0.14, follow: 0.18 }, { startup: 0.85, active: 0.16, follow: 0.3, box: CHOP, damage: 28, hold: { at: 0.6, time: [0.25, 0.6], chance: 0.5, creep: 0.25 } }],
     followUps: [{ attack: 'captainHaftBack', if: 'behind', chance: 0.4 }],
-    recovery: 0.95, damage: 22, poise: 30, knock: 5, lunge: 1.8, range: 2.8, box: CUT };
+    recovery: 0.95, damage: 22, poise: 30, knock: 5, lunge: G(1.8), range: G(2.8), box: CUT };
   // Drop Anchor!: heaved back behind his head, held; down into the floor like an anchor into the bay, the sea bursting up
   // round it. Roll it.
   const cleave = { id: 'captainOverhead', name: 'Drop Anchor!', anim: 'chop', pose: 'pillagerCleave', tracking: { rate: 2.2, commit: 0.5 }, rollOnly: true, chance: 0.4,
     hits: [{ startup: 1.45, active: 0.14, follow: 0.4, hold: { at: 0.55, time: [0.4, 1], chance: 0.6, creep: 0.22 }, impact: { ring: 2.6, crack: 1.4, dust: 12, shake: 0.14, at: 0.85 } }],
-    recovery: 1.32, damage: 58, heavy: true, hitstop: 0.22, poise: 80, knock: 8, lunge: 1.4, range: 3.2, box: CLEAVE };   // (pass 346) hitstop: his heaviest blow holds the world a beat past the formula's cap (.16)
+    recovery: 1.32, damage: 58, heavy: true, hitstop: 0.22, poise: 80, knock: 8, lunge: G(1.4), range: G(3.2), box: CLEAVE };   // (pass 346) hitstop: his heaviest blow holds the world a beat past the formula's cap (.16)
   // Reel In: laid out low on his right; swept at your shins and hauled in on a rope like a catch, you with it (roll it:
   // nothing stops it but a roll); then a short chop where it landed you (parry it).
   const hook = { id: 'captainHook', name: 'Reel In', anim: 'sweep', pose: 'pillagerHook', tracking: { rate: 2.6, commit: 0.65 }, markers: glint(1), chance: 0.55,
-    hits: [{ startup: 1.1, active: 0.16, follow: 0.3, pull: 1.5, damage: 14, box: HOOK },
+    hits: [{ startup: 1.1, active: 0.16, follow: 0.3, pull: G(1.5), damage: 14, box: HOOK },
            { startup: 0.5, active: 0.14, follow: 0.3, still: true }], recovery: 1.5,
-    damage: 30, poise: 50, knock: 6, lunge: 0.8, range: 4.0, box: CHOP };
+    damage: 30, poise: 50, knock: 6, lunge: G(0.8), range: G(4.0), box: CHOP };
   // Hard to Port!: wound right round like a helm; full round at full reach, then back the other way, low, a ring of spray
   // off the bill. Roll the first; jump or roll the second.
   const wheel = { id: 'captainWheel', name: 'Hard to Port!', anim: 'sweep', pose: 'pillagerWheel', noParry: true, tracking: { rate: 2.0, commit: 0.55 }, chance: 0.45,
     hits: [{ startup: 1.15, active: 0.2, follow: 0.1, box: WHEEL }, { startup: 0.55, active: 0.2, follow: 0.35, damage: 22, box: WHEEL_LOW }], recovery: 1.92,
-    damage: 26, poise: 45, knock: 7, lunge: 0.5, range: 3.6, box: WHEEL };
+    damage: 26, poise: 45, knock: 7, lunge: G(0.5), range: G(3.6), box: WHEEL };
   // Off My Deck!: you are behind him; a look back over his shoulder and the iron shoe rammed into you.
   const haftBack = { id: 'captainHaftBack', name: 'Off My Deck!', anim: 'thrust', pose: 'pillagerHaftBack', when: 'behind', tracking: { rate: 1, commit: 0.3 }, chance: 4,
-    hits: [{ startup: 0.6, active: 0.14, follow: 0.25 }], recovery: 1.1, damage: 20, poise: 40, knock: 9, lunge: 0, range: 2.6, box: BUTT };
+    hits: [{ startup: 0.6, active: 0.14, follow: 0.25 }], recovery: 1.1, damage: 20, poise: 40, knock: 9, lunge: 0, range: G(2.6), box: BUTT };
   // No Drinking on Deck!: drinking where he can see it; the harpoon, sooner.
   const thrustPunish = { ...JSON.parse(JSON.stringify(thrust)), id: 'captainThrustPunish', name: 'No Drinking on Deck!', when: 'healing', minRange: 0, chance: 3,
     hits: [{ startup: 0.7, active: 0.16, follow: 0.2 }], tracking: { rate: 3.2, commit: 0.6 } };
@@ -321,14 +326,14 @@
   // String Him Up! (pass 287, his signature): the hook drawn back low on his left, the bill planted; a lunge and the hook
   // in; caught, hoisted up before his face and flung across the deck (Player.seize: struggle to cut it short). Roll it.
   const gaff = { id: 'captainGaff', name: 'String Him Up!', anim: 'thrust', pose: 'pillagerGaff', noParry: true, rollOnly: true, tracking: { rate: 2.4, commit: 0.6 }, chance: 0.45,
-    hits: [{ startup: 1.2, active: 0.16, follow: 1.9, seize: { at: [0.6, 2.9, 1.6], lift: 0.4, time: 1.8, dps: 9, escape: 0.22, throw: 12 } }], recovery: 0.9,
-    damage: 8, poise: 40, knock: 0, lunge: 2.0, range: 3.0, box: { w: 1.6, h: 1.8, d: 2.6, fwd: 1.6, y: 1.3 } };
+    hits: [{ startup: 1.2, active: 0.16, follow: 1.9, seize: { at: [G(0.6), G(2.9), G(1.6)], lift: 0.4, time: 1.8, dps: 9, escape: 0.22, throw: 12 } }], recovery: 0.9,
+    damage: 8, poise: 40, knock: 0, lunge: G(2.0), range: G(3.0), box: grow({ w: 1.6, h: 1.8, d: 2.6, fwd: 1.6, y: 1.3 }) };
   // Boarding Leap! (pass 303, Aleix: "drop weak attacks and add new, better ones"; it replaces the Keelhaul): from
   // range he sinks into a deep crouch with the bill heaved behind his head, then all four metres of him leap at you
   // and come down blade first, the sea bursting up round it. Roll it late; he is stuck wrenching it out after.
-  const board = { id: 'captainBoard', name: 'Boarding Leap!', anim: 'chop', pose: 'pillagerBoard', tracking: { rate: 1.8, commit: 0.45 }, rollOnly: true, minRange: 4.5, chance: 0.25,   // (pass 303) under the harpoon's 0.3: the leap is the rarer gap closer
+  const board = { id: 'captainBoard', name: 'Boarding Leap!', anim: 'chop', pose: 'pillagerBoard', tracking: { rate: 1.8, commit: 0.45 }, rollOnly: true, minRange: G(4.5), chance: 0.25,   // (pass 303) under the harpoon's 0.3: the leap is the rarer gap closer
    
-    hits: [{ startup: 1.75, active: 0.16, follow: 0.5, leap: { from: 0.45, max: 11, short: 1.4 }, impact: { ring: 3.0, crack: 2.0, dust: 18, shake: 0.2 } }], recovery: 2.6,
+    hits: [{ startup: 1.75, active: 0.16, follow: 0.5, leap: { from: 0.45, max: 11, short: G(2.0) }   /* (pass 353) lands 2.4 m short, not 1.7: the bigger body came down on the camera (judges 353) */, impact: { ring: 3.0, crack: 2.0, dust: 18, shake: 0.2 } }], recovery: 2.6,
     damage: 50, heavy: true, hitstop: 0.22, poise: 80, knock: 9, lunge: 0, range: 11, box: CLEAVE };
 
   // ---- lit: the fire -----------------------------------------------------------------------------------------------------
@@ -337,22 +342,22 @@
   const kindling = { id: 'captainKindling', name: 'Torch the Harbour!', anim: 'stomp', pose: 'pillagerKindling', noParry: true, rollOnly: true, invulnerable: true, tracking: { rate: 1.6, commit: 0.5 }, chance: 0.1,
     hits: [{ startup: 1.6, active: 0.5, follow: 0.4, box: RING(0.6, 7.0, 1.3, 0.55), impact: { ring: 4.0, crack: 1.4, dust: 18, shake: 0.16 },
       fire: FIRE(arc(4.6, [0, 1.05, 2.1, 3.14, 4.19, 5.24]), 1.2, 9, 12) }], recovery: 2.1,
-    damage: 28, poise: 50, knock: 8, lunge: 0, range: 6, box: RING(0.6, 7.0, 1.3, 0.55) };
+    damage: 28, poise: 50, knock: 8, lunge: 0, range: G(6), box: RING(0.6, 7.0, 1.3, 0.55) };
   // Fire Ship: swung back low and burning, as a fire ship sent into the harbour; a wide sweep that leaves a crescent of fire ahead of him (roll it), then
   // the spike driven through the flames at you (parry it).
   const firebrand = { id: 'captainFirebrand', name: 'Fire Ship', anim: 'sweep', pose: 'pillagerFirebrand', tracking: { rate: 2.4, commit: 0.6 }, markers: glint(1), chance: 0.6,
     hits: [{ startup: 1.15, active: 0.18, follow: 0.15, noParry: true, box: SWEEP, fire: FIRE(arc(3.3, [-1.0, -0.5, 0, 0.5, 1.0]), 0.95, 7, 12) },
-           { startup: 0.6, active: 0.16, follow: 0.3, damage: 30, box: { ...THRUST, d: 3.4, fwd: 2.2 } }], recovery: 1.5,
-    damage: 26, poise: 45, knock: 6, lunge: 0.6, range: 4.0, box: SWEEP };
+           { startup: 0.6, active: 0.16, follow: 0.3, damage: 30, box: { ...THRUST, d: G(3.4), fwd: G(2.2) } }], recovery: 1.5,
+    damage: 26, poise: 45, knock: 6, lunge: G(0.6), range: G(4.0), box: SWEEP };
   // Burning variants: the finishing chop, the cleave and the boarding leap leave fire where they land.
-  const cutsLit = lit(threeCuts, 'captainComboLit', 'Burn the Rigging', { 2: FIRE([[2.2, 0]], 1.1, 6) });
-  const cleaveLit = lit(cleave, 'captainOverheadLit', 'Red-Hot Anchor', { 0: FIRE([[2.6, 0], [4.1, 0.2], [5.6, -0.2]], 1.0, 7) });
+  const cutsLit = lit(threeCuts, 'captainComboLit', 'Burn the Rigging', { 2: FIRE([[G(2.2), 0]], 1.1, 6) });
+  const cleaveLit = lit(cleave, 'captainOverheadLit', 'Red-Hot Anchor', { 0: FIRE([[2.6, 0], [4.1, 0.2], [5.6, -0.2]].map(p => p.map(G)), 1.0, 7) });
   const boardLit = lit(board, 'captainBoardLit', 'Boarding Ablaze', { 0: FIRE(arc(2.0, [0, 2.1, 4.19]), 1.1, 7) });
 
   const CAPTAIN = {
     id: 'pillagerCaptain', model: 'pillagerCaptain', name: 'Captain Brann',
     description: 'Captain Brann of Corvel, who burns what he can\'t carry. His bill harpoons you from afar, cuts the rigging three times (parry them), drops like an anchor (roll it), and its hook reels you in for the chop. At half his strength he torches the harbour: where the burning bill lands, fire stays on the floor. Step out of it.',
-    scale: 2.05, bulk: 1.0, radius: 0.66, bodyRadius: 1.05,   // (pass 303) a hunched giant, 2.2x the young pirate; his reach is the boxes', kept. (pass 336) 2.25 -> 2.05 with his `stature`: as tall as before, the height in his legs, the arms' 1.12 keeping the bill's reach
+    scale: 2.5, bulk: 1.0, radius: G(0.66), bodyRadius: G(1.05),   // (pass 353) 2.05 -> 2.5, every reach with him (`SIZE`): judges 349 saw him 1.3-1.5x the player from the game camera. (pass 303) a hunched giant, 2.2x the young pirate; his reach is the boxes', kept. (pass 336) 2.25 -> 2.05 with his `stature`: as tall as before, the height in his legs, the arms' 1.12 keeping the bill's reach
     color: 0x3a2c28, weapon: 'spear', idle: 'guard',
     visual: { skin: 0x4a4440, skinMetal: 0.4, metal: 0.35, roughness: 0.55, rim: 0.9, cloak: true },   // only the box rig's, drawn when the model is off: his look is MODEL_DEFS.pillagerCaptain's
     // hp: the old Captain's (v7.41.0), now over two phases on one bar.

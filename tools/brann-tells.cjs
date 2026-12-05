@@ -5,6 +5,7 @@
 // peak), the blow landing on the player (left standing in reach, unkillable) and its follow-through. A frame is the
 // drawn game, nothing staged but where the two stand.
 //   node tools/browser-lock.cjs run <pass> -- node tools/brann-tells.cjs <out dir> [sheet.jpg] [attackId,...]
+// DEBUG=1 (pass 353): his attack, hit, state and time at each take.
 // ONLY=2 (pass 349): only those moments (indices, comma-separated), to try a pose in a few seconds.
 // The sheet (ffmpeg on PATH): one row per attack, five frames across, 448 px each.
 require('../tests/low-priority.cjs');
@@ -71,7 +72,9 @@ fs.mkdirSync(out, { recursive: true });
       }, id);
       for (let k = 0; k < MOMENTS.length; k++) {
         const [hit, state, share] = MOMENTS[k];
-        await page.evaluate(() => { Game.timeScale = 0.25; });
+        // (pass 353) the peak and the blow are a few hundredths of a second: at a quarter speed a slow frame stepped past
+        // them (the Cleave's peak, landing and follow-through were all taken in his recovery), so those go at a twentieth (the follow-through stays at a quarter)
+        await page.evaluate(slow => { Game.timeScale = slow ? 0.05 : 0.25; }, state === 'active' || (state === 'windup' && share > 0.9));
         const ok = await page.waitForFunction(([hit, state, share]) => {
           const e = Game.enemies.find(o => o.def.id === 'pillagerCaptain'), a = e.attack;
           if (!a) return true;
@@ -81,7 +84,9 @@ fs.mkdirSync(out, { recursive: true });
           if (e.hitIndex !== i || e.state !== state) return false;
           return e.stateTime >= (state === 'windup' ? h.startup : h.active) * share;
         }, [hit, state, share], { timeout: 15000, polling: 'raf' }).then(() => true, () => false);
-        await page.evaluate(() => { Game.timeScale = 0; }); await page.waitForTimeout(250);
+        const at = await page.evaluate(() => { Game.timeScale = 0; const e = Game.enemies.find(o => o.def.id === 'pillagerCaptain'); return e.attack ? `${e.attack.id} hit ${e.hitIndex} ${e.state} ${e.stateTime.toFixed(2)}` : 'no attack'; });
+        await page.waitForTimeout(250);
+        if (process.env.DEBUG) console.log(`${id} moment ${k}: ${at}`);
         const f = path.join(out, `${id}-${k}.jpg`);
         await page.screenshot({ path: f, type: 'jpeg', quality: 88 }); frames.push(f);
         if (!ok) console.log(`${id}: moment ${k} not reached (frame taken where he stood)`);
