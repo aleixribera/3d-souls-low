@@ -370,7 +370,7 @@ const CORVEL = (() => {
         { id: 'cv-brann', trigger: poly(GANGWAY), cast: 'cv-brann', then: { at: [92.5, -44], goal: [BRANN[0], 6.6, BRANN[2]] }, shots: [
           { time: 2.2, from: [99, 6.6, -45], to: [98, 6.8, -46], look: [BRANN[0], 6.8, BRANN[2]], lookTo: [BRANN[0], 7, BRANN[2]], line: 'My ship? Come and take her!',
             move: { from: BRANN, to: BRANN, yaw: brannZone.enemies[0].spawn.yaw } },
-          { time: 2, from: [91.5, 7.4, -49], to: [91, 7.6, -50], look: [BRANN[0], 7.2, BRANN[2]], lookTo: [BRANN[0], 7.6, BRANN[2]],
+          { time: 2, from: [92.4, 7.5, -48.2], to: [91.8, 7.7, -49.2], look: [BRANN[0], 7.9, BRANN[2]], lookTo: [BRANN[0], 8.2, BRANN[2]],   // (pass 339) back and up: his hat in the frame
             move: { from: BRANN, to: BRANN, yaw: brannZone.enemies[0].spawn.yaw } },
         ] },
         // The one who was watching (STORY.md, "Met early"): on the pier by the gangway when he falls; then his ship, the

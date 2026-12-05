@@ -27,9 +27,9 @@ import toon_props as TP
 import sdf_blender as SB
 
 SB.OPEN[0] = 0
-COL = {'skin': (0.42, 0.3, 0.24), 'eye': (1, 0.5, 0.1), 'dark': (0.01, 0.005, 0.004), 'beard': (0.013, 0.007, 0.005), 'coat': (0.2, 0.025, 0.018),
-       'sash': (0.7, 0.45, 0.1), 'trousers': (0.05, 0.02, 0.01), 'boots': (0.023, 0.01, 0.006), 'hat': (0.01, 0.006, 0.004), 'teeth': (0.8, 0.7, 0.45),
-       'leather': (0.1, 0.035, 0.012), 'metal': (0.58, 0.6, 0.66), 'iron': (0.2, 0.2, 0.22), 'hook': (0.75, 0.77, 0.82), 'mantle': (0.03, 0.025, 0.025),
+COL = {'skin': (0.42, 0.3, 0.24), 'eye': (1, 0.5, 0.1), 'dark': (0.01, 0.005, 0.004), 'beard': (0.045, 0.022, 0.012), 'coat': (0.3, 0.03, 0.022),
+       'sash': (0.7, 0.45, 0.1), 'trousers': (0.07, 0.075, 0.1), 'boots': (0.02, 0.012, 0.008), 'hat': (0.03, 0.02, 0.016), 'teeth': (0.8, 0.7, 0.45),
+       'leather': (0.1, 0.035, 0.012), 'vest': (0.62, 0.46, 0.24), 'gold': (0.95, 0.66, 0.16), 'tan': (0.4, 0.22, 0.09), 'metal': (0.58, 0.6, 0.66), 'iron': (0.2, 0.2, 0.22), 'hook': (0.75, 0.77, 0.82), 'mantle': (0.03, 0.025, 0.025),
        'blade': (0.7, 0.72, 0.78), 'wood': (0.19, 0.07, 0.022), 'wrap': (0.9, 0.85, 0.7), 'star': (1.0, 0.8, 0.2),
        'fuse': (0.02, 0.01, 0.006), 'flame': (1.0, 0.75, 0.2), 'burn': (1.0, 0.4, 0.1)}
 R = Rig('brann:', COL)
@@ -49,25 +49,28 @@ def H(x, y, z): return v3((x * u, y * u + hy, hz + z * u))
 sk, ey, dk = B.F['skin'], B.F['eye'], B.F['dark']
 sk.add(ellipsoid(H(0, 0.06, 0.12), tuple(np.array((0.84, 0.9, 0.88)) * u)), 0.0)
 sk.add(ellipsoid(H(0, -0.2, -0.45), tuple(np.array((0.82, 0.74, 0.58)) * u)), 0.3 * u)                                  # a heavy jaw
-sk.add(ellipsoid(H(0, -0.74, 0.3), tuple(np.array((0.74, 0.24, 0.17)) * u)), 0.16 * u)                                  # the brow, a shelf
+sk.add(ellipsoid(H(0, -0.84, 0.32), tuple(np.array((0.78, 0.26, 0.15)) * u)), 0.1 * u)                                   # the brow, a shelf ((pass 339) out over the eyes)
 for sx in (-1, 1):
-    sk.add(ellipsoid(H(sx * 0.46, -0.62, -0.14), tuple(np.array((0.26, 0.2, 0.18)) * u)), 0.12 * u)                     # cheekbones
+    sk.add(ellipsoid(H(sx * 0.48, -0.74, -0.12), tuple(np.array((0.28, 0.2, 0.16)) * u)), 0.06 * u)                     # cheekbones ((pass 339) forward, harder)
+    sk.sub(ellipsoid(H(sx * 0.5, -0.96, -0.42), tuple(np.array((0.22, 0.14, 0.18)) * u)), 0.06 * u)                     # (pass 339) hollow cheeks under them
     sk.sub(ellipsoid(H(sx * 0.33, -0.86, 0.1), tuple(np.array((0.2, 0.2, 0.14)) * u)), 0.05 * u)                        # deep sockets
     dk.add(ellipsoid(H(sx * 0.33, -0.7, 0.1), tuple(np.array((0.19, 0.12, 0.13)) * u)), 0.0)                           # their shadow
     ey.add(ellipsoid(H(sx * 0.34, -0.84, 0.1), (0.12 * u, 0.06 * u, 0.085 * u)), 0.0)   # (pass 336) bigger embers                                        # the embers in them
     sk.add(ellipsoid(H(sx * 0.86, 0.05, -0.1), tuple(np.array((0.1, 0.16, 0.24)) * u)), 0.06 * u)                       # ears
-sk.add(chain([H(0, -0.82, 0.18), H(0, -1.08, -0.06), H(0, -1.0, -0.22)], [0.1 * u, 0.13 * u, 0.07 * u], 0.05 * u), 0.06 * u)   # a hooked nose
+sk.add(chain([H(0, -0.92, 0.22), H(0, -1.2, -0.08), H(0, -1.08, -0.28)], [0.1 * u, 0.15 * u, 0.09 * u], 0.04 * u), 0.04 * u)   # a hooked nose ((pass 339) bigger, a bridge off the brow)
 dk.add(chain([H(-0.62, -0.68, 0.48), H(-0.36, -0.88, 0.08), H(-0.2, -0.84, -0.32)], [0.035 * u] * 3), 0.0)                    # a scar through his right eye
 for sx in (-1, 1):   # brows knotted down at the middle
-    dk.add(chain([H(sx * 0.1, -0.92, 0.26), H(sx * 0.62, -0.78, 0.44)], [0.07 * u, 0.04 * u], 0.0), 0.0)
+    dk.add(chain([H(sx * 0.12, -1.02, 0.3), H(sx * 0.62, -0.9, 0.46)], [0.05 * u, 0.03 * u], 0.0), 0.0)   # (pass 339) thinner, on the shelf's edge
 bd = F('beard')
 bd.add(ellipsoid(H(0, -0.62, -0.98), tuple(np.array((0.95, 0.66, 0.72)) * u)), 0.0)   # (pass 336) a tighter mass: the face over it reads
+bd.add(cone(H(0, -0.7, -1.2), H(0, -0.82, -2.0), 0.7 * u, 0.06 * u), 0.2 * u)   # (pass 339) a spade's point: a beard shape, not a blob
 for sx in (-1, 1): bd.add(ellipsoid(H(sx * 0.78, -0.3, -0.5), tuple(np.array((0.3, 0.42, 0.62)) * u)), 0.25 * u)          # sideburns into the mass
 braids = []
 for bx, yy, zz in ((-0.45, -1.0, -2.9), (0.0, -1.2, -3.3), (0.45, -1.0, -2.8)):   # three braids down his chest ((pass 336) shorter, slimmer)
     pts = [H(bx * 0.8, -0.85, -1.4), H(bx, yy, -2.1), H(bx * 1.1, yy - 0.05, zz)]
     bd.add(chain(pts, [0.34 * u, 0.2 * u, 0.1 * u], 0.08 * u), 0.16 * u); braids.append(pts[-1])
 bd.sub(ellipsoid(H(0, -1.02, -0.58), tuple(np.array((0.46, 0.3, 0.2)) * u)), 0.04 * u)                                   # room for the grin
+for sx in (-1, 1): bd.add(chain([H(sx * 0.08, -1.16, -0.34), H(sx * 0.5, -1.0, -0.5), H(sx * 0.72, -0.86, -0.78)], [0.11 * u, 0.1 * u, 0.04 * u], 0.0), 0.04 * u)   # (pass 339) moustache
 dk.add(ellipsoid(H(0, -0.9, -0.6), tuple(np.array((0.4, 0.2, 0.15)) * u)), 0.0)                                          # the black of the mouth
 tth = F('teeth')
 for i, x in enumerate(np.linspace(-0.3, 0.3, 7)):                                                    # a grin of uneven teeth
@@ -88,7 +91,7 @@ R.put('head', 'fuse', surface(fuse, 140, 2, 1))
 for f in fl.values(): R.put('head', 'flame', surface(f, 70, 2, 1))
 # the tricorn: big, pulled low over the eyes, its brim torn and drooping (the revolve's vertices pushed by an angle noise)
 J = dict(hz=hz - 0.12 * u, hu=u * 1.08, s=h / 1.7, hy=hy)
-hat = TP.tricorn(J, 'hat', scale=1.4, tilt=-0.1, lift=0.36)   # (pass 336) cocked back: the front corner up off his eyes (BACKLOG 303)
+hat = TP.tricorn(J, 'hat', scale=1.55, tilt=-0.1, lift=0.36)   # (pass 339) a wider brim: his hat over the player's view (judges 339)   # (pass 336) cocked back: the front corner up off his eyes (BACKLOG 303)
 hc = Vector((0, hy, 0))
 for vtx in hat.data.vertices:
     p = vtx.co; d = Vector((p.x - hc.x, p.y - hc.y, 0)); r = d.length
@@ -101,6 +104,13 @@ for vtx in hat.data.vertices:
         p.z += t * front * 0.05
 hat.data.update()
 R.put('head', 'hat', hat)
+# (pass 339) a gold braid along the brim's edge (judges 336: "one flat dark"): the outermost vertex in each of 72 slices
+rim = {}
+for vtx in hat.data.vertices:
+    p = vtx.co; d = Vector((p.x - hc.x, p.y - hc.y)); a = int((math.atan2(d.y, d.x) + math.pi) / math.tau * 72) % 72
+    if a not in rim or d.length > rim[a][0]: rim[a] = (d.length, Vector(p))
+rp = [rim[i][1] for i in range(72) if i in rim]
+if len(rp) > 40: R.put('head', 'gold', TP.tube('gold', rp + rp[:2], [0.016] * (len(rp) + 2), seg=6, subd=0))
 pl = F('plume')   # a ragged black plume swept back off the left of the hat: height and a line to the silhouette
 pl.add(chain([H(0.8, 0.1, 1.1), H(1.15, 0.6, 1.75), H(1.0, 1.4, 2.15), H(0.6, 2.2, 2.0)], [0.12 * u, 0.2 * u, 0.15 * u, 0.02 * u], 0.05 * u))
 pl.disp(lambda x, y, z: 0.012 * noise(x, y, z, 40, 3), (H(0.3, -0.5, 0.6), H(1.6, 2.6, 2.6)))
@@ -119,7 +129,8 @@ coat.add(ellipsoid(P(0, 1.62, 0.04), (0.24, 0.12, 0.17)), 0.04)                 
 def opening(x, y, z):   # open down the whole front: wide on the chest (the cuirass), wider still to the hem
     # (pass 336) a frock coat cut away below the belt: the front opens wide to the hem, the tails flare at his sides and
     # back, and his long legs show through it (judges 332: a coat "slab" over short legs)
-    w = 0.075 + 0.2 * np.clip((1.0 - z) / (1.0 - HEM), 0, 1) ** 0.7 - 0.04 * np.clip((z - 1.42) / 0.15, 0, 1)
+    # (pass 339) wider on the chest: the buff waistcoat reads at the game camera (judges 339)
+    w = 0.12 + 0.16 * np.clip((1.0 - z) / (1.0 - HEM), 0, 1) ** 0.7 - 0.04 * np.clip((z - 1.42) / 0.15, 0, 1)
     return np.maximum(np.abs(x) - w, y + 0.1)
 coat.sub(Prim(opening, P(-0.4, HEM - 0.05, 0.9), P(0.4, 1.62, 0.0)), 0.015)
 coat.sub(Prim(lambda x, y, z: np.maximum(np.abs(x) - 0.03, np.maximum(y - 0.0, 0.62 - z)), P(-0.1, HEM - 0.05, 0.0), P(0.1, 0.62, -0.9)), 0.01)   # a vent at the back
@@ -129,20 +140,30 @@ def hem(x, y, z):   # the torn hem: strips of uneven length, a few cut deep
     return HEM + 0.42 * t - z
 coat.clip(Prim(hem, P(-2, -2, -1), P(2, 2, 3)), 0.006)
 coat.disp(lambda x, y, z: 0.006 * noise(x, y, z, 18, 5), (P(-1.2, 0, 1.2), P(1.2, 2.0, -1.2)))   # worn, not pressed
+# (pass 339) gold trim down both open edges: the coat's own loft a hair out, kept only in a strip on the edge's outer side
+trim = F('trim')
+trim.add(ellipse_loft(smooth_rows([(r[0], r[1] * 1.03, r[2] * 1.03, r[3]) for r in rows]), (P(-1.2, HEM - 0.02, 1.2), P(1.2, 2.0, -1.2))))
+def tw(z): return 0.12 + 0.16 * np.clip((1.0 - z) / (1.0 - HEM), 0, 1) ** 0.7 - 0.04 * np.clip((z - 1.42) / 0.15, 0, 1)
+trim.clip(Prim(lambda x, y, z: np.maximum(np.maximum(tw(z) - np.abs(x), np.abs(x) - tw(z) - 0.05 - 0.05 * np.clip((z - 1.0) / 0.3, 0, 1)), y + 0.08), P(-0.5, HEM - 0.05, 0.9), P(0.5, 1.6, 0.0)), 0.004)
+trim.clip(Prim(hem, P(-2, -2, -1), P(2, 2, 3)), 0.004)
+ob = surface(trim, 600, 4, 2)
+up, down = cut(ob, P(0, 1.0, 0), (0, 0, 1))
+R.put('chest', 'gold', up); R.put('spin', 'gold', down)
 ob = surface(coat, 2200, 12, 8)
 up, down = cut(ob, P(0, 1.0, 0), (0, 0, 1))
 R.put('chest', 'coat', up); R.put('spin', 'coat', down)
-# the cuirass: battered iron over chest and belly, a ridge down its middle, a dent, rivets at the rim
+# (pass 339) a buff waistcoat where the iron cuirass was (judges 336: one dark red; "a lighter waistcoat, gold buttons")
 cu = F('cuirass'); trc = B.torso_rows(0.03 * h)
 cu.add(ellipse_loft(smooth_rows([r for r in trc if r[0] > 0.9]), (P(-1, 0.9, 1), P(1, 1.7, -1))))
 cu.clip(Prim(lambda x, y, z: np.maximum(y + 0.06, np.maximum(0.985 - z, z - 1.46)), P(-1, 0, 1), P(1, 3, -1)), 0.01)
-cu.add(chain([P(0, 1.0, 0.31), P(0, 1.2, 0.33), P(0, 1.42, 0.27)], [0.025, 0.03, 0.02], 0.02), 0.02)   # the ridge
-cu.sub(sphere(P(0.14, 1.28, 0.42), 0.07), 0.02)                                                         # a dent
-for zz in (1.02, 1.18, 1.34):
-    for sx in (-1, 1): cu.add(sphere(P(sx * 0.19, zz, 0.28), 0.018), 0.004)
+cu.disp(lambda x, y, z: 0.004 * noise(x, y, z, 22, 3), (P(-1, 0.9, 1), P(1, 1.7, -1)))
 ob = surface(cu, 460)
 up, down = cut(ob, P(0, 1.0, 0), (0, 0, 1))
-R.put('chest', 'iron', up); R.put('spin', 'iron', down)
+R.put('chest', 'vest', up); R.put('spin', 'vest', down)
+bt_ = F('buttons')
+for zz in (1.04, 1.14, 1.24, 1.34):
+    for sx in (-1, 1): bt_.add(sphere(P(sx * 0.05, zz, 0.34 - 0.08 * (zz - 1.0)), 0.026), 0.0)
+R.put('chest', 'gold', surface(bt_, 160, 2, 1))
 pan = F('panel')   # the dark trousers seen in the open front
 pan.add(ellipse_loft(smooth_rows([(HEM + 0.05, r0[1] * 1.3, r0[2] * 1.2, 0.0), (0.7, r0[1] * 1.15, r0[2] * 1.1, 0.0), (0.99, r0[1] * 1.02, r0[2] * 1.02, 0.0)]),
                      (P(-1, HEM, 1), P(1, 1.0, -1))))
@@ -163,8 +184,8 @@ sash.disp(lambda x, y, z: 0.008 * noise(x, y, z, 25, 7), (v3((xt - 0.2, -0.6, z 
 R.put('spin', 'sash', surface(sash, 200))
 # Corvel's bells on a strap from his left shoulder down across the cuirass to his right hip
 st = F('strap'); sp = [P(0.34, 1.6, 0.05), P(0.24, 1.48, 0.3), P(0.0, 1.27, 0.38), P(-0.22, 1.08, 0.33), P(-0.32, 1.0, 0.2)]
-st.add(chain(sp, [0.035] * 5, 0.02))
-R.put('chest', 'leather', surface(st, 150))
+st.add(chain(sp, [0.05] * 5, 0.02))   # (pass 339) a broad tan baldric across the waistcoat
+R.put('chest', 'tan', surface(st, 180))
 bells = F('bells')
 for t in (0.2, 0.35, 0.5, 0.65, 0.8):
     i = int(t * 4); f = t * 4 - i; c = lerp(sp[i], sp[min(i + 1, 4)], f) + v3((0, -0.02, -0.07))
@@ -200,6 +221,7 @@ for k, side, bone in (('r', -1, 'R'), ('l', 1, 'L')):
     sl.add(ellipsoid(lerp(B.sh[k], el, 0.4) + v3((side * -0.005, 0.02, 0)), (0.105, 0.1, 0.15)), 0.05)   # the bicep ((pass 336) slimmer: the arm tapers to the elbow)
     sl.add(ellipsoid(lerp(el, fs, 0.22) + v3((0, 0.015, 0)), (0.095, 0.09, 0.12)), 0.04)                   # the forearm's swell
     sl.add(cone(lerp(el, fs, cf - 0.2), lerp(el, fs, cf), 0.092, 0.125), 0.008)                      # the turned-back cuff, flared
+    R.put('elbow' + bone, 'gold', TP.revolve('gold', [(0.126, 0.018), (0.136, 0.0), (0.126, -0.018)], c=tuple(lerp(el, fs, cf - 0.025)), axis=tuple(nrm(fs - el)), seg=16, subd=0))   # (pass 339) a gold band on the cuff
     sl.disp(lambda x, y, z: 0.005 * noise(x, y, z, 20, 9), (B.sh[k] - v3((0.3, 0.3, 0.8)), B.sh[k] + v3((0.3, 0.3, 0.2))))
     ob = surface(sl, 520)
     ob2 = ob.copy(); ob2.data = ob.data.copy(); bpy.context.scene.collection.objects.link(ob2)
@@ -209,11 +231,11 @@ hand = F('handr'); B.arm(hand, 'r', 0.0, upper=False); B.fist(hand, 'r')
 hand.clip(Prim(lambda x, y, z: z - (EL - 0.12), P(-1, 0, 1), P(1, 3, -1)))
 R.put('elbowR', 'leather', surface(hand, 420))
 # (pass 336) a captain's epaulette on the bill side, gold, its fringe over the sleeve (judges 336: "bigger epaulettes", the shoulders' mass)
-ep = F('epaulette'); c = P(-SX - 0.01, 1.6, 0.0)
-ep.add(ellipsoid(c, (0.17, 0.15, 0.05)), 0.02)
+ep = F('epaulette'); c = P(-SX - 0.03, 1.61, 0.0)
+ep.add(ellipsoid(c, (0.22, 0.19, 0.06)), 0.02)   # (pass 339) broader: his shoulders over the player (judges 339)
 for i in range(11):
     a = math.pi * (0.05 + 0.9 * i / 10); d = v3((-math.sin(a) * 0.0 + 0.0, 0.0, 0.0))
-    b = c + v3((-0.15 * math.sin(a), -0.15 * math.cos(a) * 0.9, -0.02)); ep.add(chain([b, b + v3((-0.035 * math.sin(a), -0.02 * math.cos(a), -0.15))], [0.022, 0.016], 0.0), 0.012)
+    b = c + v3((-0.2 * math.sin(a), -0.19 * math.cos(a) * 0.9, -0.02)); ep.add(chain([b, b + v3((-0.05 * math.sin(a), -0.03 * math.cos(a), -0.2))], [0.026, 0.018], 0.0), 0.012)
 R.put('armR', 'sash', surface(ep, 360))
 # the pauldron on his hook side: a dome and two lames of black iron, three spikes up its crown
 pa = F('pauldron'); c = P(SX + 0.02, 1.56, 0.0)
@@ -254,6 +276,9 @@ for k, side, bone in (('r', -1, 'R'), ('l', 1, 'L')):
     bt.add(ellipsoid(lerp(an, kn, 0.62) + v3((0, 0.035, 0)), (0.115, 0.125, 0.16)), 0.06)   # (pass 336) a calf in the boot, in to the ankle
     bt.clip(Prim(lambda x, y, z: z - 0.47, P(-1, 0, 1), P(1, 3, -1)))
     R.put('knee' + bone, 'boots', surface(bt, 420))
+    bc = F('bcuff' + k); bc.add(cone(lerp(an, kn, 0.82), lerp(an, kn, 0.99), 0.15, 0.165), 0.01)   # (pass 339) a tan turned-down cuff: the boots read on the deck
+    bc.clip(Prim(lambda x, y, z: z - 0.47, P(-1, 0, 1), P(1, 3, -1)))
+    R.put('knee' + bone, 'tan', surface(bc, 160, 2, 1))
 
 # ---- the bill (the weapon bone): the cleaver notched like a saw, Corvel's star lashed under the head ----------------------
 K = 1.45 / 2.25

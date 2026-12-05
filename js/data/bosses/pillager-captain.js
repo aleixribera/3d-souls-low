@@ -40,10 +40,14 @@
     mantle: { tex: 'ashSoot', tint: 0x201a1a, decay: 0.2 },
     star: { tex: 'wornGilt', tint: 0xffd060, decay: 0, rim: 0.6 },          // Corvel's star, lashed under the bill's head
     dark: { tex: 'ashSoot', tint: 0x1a100c, decay: 0.2 },
-    beard: { tex: 'ashSoot', tint: 0x16100c, decay: 0.2 },
+    beard: { tex: 'crackedLeather', tint: 0x6a3a22, decay: 0.2 },   // (pass 339) a dark brown, not black: the spade and moustache take light bands
     hat: { tex: 'ashSoot', tint: 0x1c2029, decay: 0 },
     sash: { tex: 'wornGilt', tint: 0xf2c45a, decay: 0 },
-    trousers: { tex: 'crackedLeather', tint: 0x4a2a18, decay: 0.2 },
+    trousers: { tex: 'archerCanvas', tint: 0x5e5866, decay: 0.2 },   // (pass 339) grey breeches: the legs part from the red coat and the black boots
+    // (pass 339) value between his parts (judges 336: "one flat dark red"): a buff waistcoat, gold trim and buttons, a tan baldric and boot cuffs
+    vest: { tex: 'abbeyLinen', tint: 0xe8c890, decay: 0.2 },
+    gold: { tex: 'wornGilt', tint: 0xffc848, decay: 0, rim: 0.6 },
+    tan: { tex: 'crackedLeather', tint: 0xd08848, decay: 0.15 },
     boots: { tex: 'ashSoot', tint: 0x1a120e, decay: 0 },
     leather: { tex: 'crackedLeather', tint: 0x5a321c, decay: 0.2 },
     metal: { tex: 'dentedSteel', tint: 0xc8ccd4, decay: 0.2, steel: true },
@@ -68,10 +72,10 @@
     body: { torso: null, pelvis: null, arms: null, legs: null, head: null, neck: null, hands: null, feet: null },
     bones: {},               // no loincloths or cloak (the old figure's): the coat's skirt moves with his legs (`skirt`)
     parts: Object.entries({
-      head: ['skin', 'eye', 'dark', 'beard', 'teeth', 'iron', 'fuse', 'flame', 'hat'], neck: ['skin'],
-      chest: ['coat', 'iron', 'leather', 'sash', 'mantle'], spin: ['coat', 'iron', 'trousers', 'leather', 'sash'],
-      armL: ['coat', 'iron'], armR: ['coat', 'sash'], elbowL: ['coat', 'iron', 'leather', 'hook'], elbowR: ['coat', 'leather'],
-      legL: ['trousers'], legR: ['trousers'], kneeL: ['boots'], kneeR: ['boots'],
+      head: ['skin', 'eye', 'dark', 'beard', 'teeth', 'iron', 'fuse', 'flame', 'hat', 'gold'], neck: ['skin'],
+      chest: ['coat', 'vest', 'gold', 'tan', 'sash', 'mantle'], spin: ['coat', 'vest', 'gold', 'trousers', 'leather', 'iron', 'sash'],
+      armL: ['coat', 'iron'], armR: ['coat', 'sash'], elbowL: ['coat', 'iron', 'leather', 'hook', 'gold'], elbowR: ['coat', 'leather', 'gold'],
+      legL: ['trousers'], legR: ['trousers'], kneeL: ['boots', 'tan'], kneeR: ['boots', 'tan'],
       weapon: ['wood', 'metal', 'blade', 'wrap', 'star', 'burn'],
     }).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `brann:${bone}__${s}`, bone, slot: s, tile: 0.42, ...(bone === 'weapon' ? { weapon: true } : {}) }))),
     // his joints bend as one body (the coat's waist is wide: its seam within reach)
@@ -85,7 +89,7 @@
             rest: [-0.95, 0.25, 3.14] },   // at rest the bill slants up across him, the blade toward you
     weaponRest: -1.0,      // where views that don't hold the haft (the codex, the finale) stand it
     embers: { head: [0, -0.045, 0.49] },   // the wrap burning under the head (shown only while he burns: js/finale.js)
-    eyes: { color: 0xff8a2a, size: 0.012, spread: 0.061, at: [0, 0.118, 0.27], halo: 0.9, flare: 2 },   // (pass 303) two embers that read from the game camera, flaring in his wind-ups
+    eyes: { color: 0xff8a2a, size: 0.021,   /* (pass 339) bigger: they read from behind the player */ spread: 0.061, at: [0, 0.118, 0.27], halo: 1, flare: 2 },   // (pass 303) two embers that read from the game camera, flaring in his wind-ups
     anim: {
       // (pass 287) a slow, heavy breath and a still, fixed stare; a rolling stomp; a giant's flinch; he goes down to his knees and folds
       idle: { breathRate: 0.8, breath: 0.03, headDrift: 0.012, sway: 0.02, twitch: 0 }, walk: { twist: 0.14, roll: 0.09, headNod: 0.03, elbow: 0.12, drag: 0.15 },
