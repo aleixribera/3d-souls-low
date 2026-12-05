@@ -3,12 +3,13 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
+- 448 (S4b Oswin): kit model, new moves; judge 0/3 (BACKLOG).
 - 449 (Broken): blockout costs timed in turns (`tests/level-cost.cjs`), S walk on clear ground; met.
 - 428+438 (Freeflow combo): met; judges 3/3 (ANIM on recheck); E with no target stuns.
 - 443 (Music): Wreck Throne met; 6 to go.
 - 444 (S5 Bellbrawl): building.
 - 441 (S5 Stormhold): playable (storm's mark); not a reskin. Open: sweep overlap, music, places.
-- 442 (S4b figure kit): kit shipped (`docs/bosses/figure-method.md`); King's Blade judge 0/3, mask face (BACKLOG).
+- 442 (S4b figure kit): `docs/bosses/figure-method.md`; King's Blade 0/3 (BACKLOG).
 - 440 (S5 Confetti Key): playable (the parade); fresh-play to Oswin's fall; not a reskin. Open: houses, sweep overlap, music.
 - 437 (S5 Ember Isle): playable (the mountain's flood, not stillness: Aurel's); fresh-play to the tree; not a reskin. Open: overlap, crowds, music.
 - 436 (S5 Wreck Throne): playable; fresh-play clean; not a reskin. Open: places, music.
@@ -28,7 +29,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Notes 18, 10, mashing (282); movement 2 (305).
 - 426 (Corvel's foes, 1 of 2): Thug crowds, door Brute out; Hauler WALL fixed, FUN pass (430).
 - S4 left: notes 11-13, 15; judges; popup. UI style met (323).
-- S4b: Antlered Hunger (288; 375 met to the sheet; 379 four legs, moves cut), Bertil (289, 358), King's Blade (442), Ostrey (435 `wip/pass-435`), Hollis (439 FAIL). 9 to go.
+- S4b: Antlered Hunger (288, 375, 379), Bertil (289, 358), King's Blade (442), Ostrey (435 `wip/pass-435`), Hollis (439 FAIL), Oswin (448). 8 to go.
 - Judge won: Agathe, Ringer, Tree, Gemini, Ostrey, Oswin, Castellans, Bertil
 - 424 (Speed P1): Gull Rock holds 60; Corvel's stalls gone but its first frame (`docs/speed.md`).
 - Rush: waits on S4, then R5a.
