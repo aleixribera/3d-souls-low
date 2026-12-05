@@ -1,6 +1,6 @@
 # Island 2: Mosshorn, the sinkhole that learns you
 
-![Style board](style-board.jpg)
+![Style board: a fight on a glow-cap at the game camera, the Hunger watching from the dark; palette; silhouettes](style-board.jpg)
 
 ## Identity
 
@@ -38,7 +38,8 @@ point is lower than the one before.
 ## Foes (all taken from the Hunger)
 
 **The Antlered Crew:** stranded pirates now hunting like the beast. Stag skull mask, antler crown with glowing tips,
-faded red coat, a boathook in each hand held low like antlers. 1.9 m, hunched.
+faded red coat, a boathook in each hand held low like antlers. 2.3 m to the crown, hunched and long-armed, so it
+looms over you.
 - *Its mechanic, Learns You:* when you escape one of its moves, a tip of its crown lights up. The next time it uses
   that move, a follow-up comes aimed where you went (rolled left, so it cuts left). Deflects are never learned. Answer:
   change how you escape, or deflect.
@@ -49,7 +50,7 @@ faded red coat, a boathook in each hand held low like antlers. 1.9 m, hunched.
 - Spore Spit: blows glowing spores in a cone, which blur your view for 2 s. 1.0 s, chest swells. Side-step.
 
 **The Barrelback:** a hermit crab the size of a cart, living in a rum cask. Moss and pink glowing barnacles on top,
-one huge coral claw, spindly legs. 2.1 m.
+one huge coral claw, spindly legs. 2.6 m, as wide as a cart.
 - *Its mechanic, The Cask:* blows on the cask clang off (a guard), and the third clang in a row triggers its Rump Sit.
   Its soft belly only shows when it rears up, or for 1.5 s after it surfaces from mud. Deflect the great claw twice and
   it flips onto its back, open for a Finishing Blow.
@@ -68,7 +69,9 @@ skull yet.
 
 ## Boss: The Antlered Hunger, reworked for its island
 
-The same 5 m stag, but with a new moveset. **Call:** Only its look and its learning carry over. Every move below
+The same scary 5 m stag as the game model, or scarier: its head is held low before a hump of black quills, it has a
+long bare skull with deep sockets and amber eyes far inside, its jaw hangs open on fangs, it has bare ribs, taloned
+forefeet, and a crown of antlers wider than it is tall, with two crews' hats speared on it. It gets a new moveset. **Call:** Only its look and its learning carry over. Every move below
 replaces its old ones in the Story and in Boss Rush, so no two fights share an attack. Override: should Boss Rush keep
 today's Hunger?
 

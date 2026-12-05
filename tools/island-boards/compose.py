@@ -15,8 +15,8 @@ ISLANDS = {
     palette=[('#061018', 'night canopy'), ('#1e3a3a', 'sinkhole rock'), ('#3e7a46', 'moss'), ('#5af0e0', 'glow-cap'),
              ('#ff5ac8', 'spore bloom'), ('#c8ff5a', 'lime cap'), ('#4a3426', 'stag hide'), ('#ece2c8', 'bone'),
              ('#ffb43a', 'the Hunger\'s eyes'), ('#a8402e', 'lost crew\'s coats')],
-    figs=[(-6.2, 'You 1.55 m'), (-4.3, 'Antlered Crew 1.9 m'), (-1.6, 'Barrelback 2.1 m'), (2.6, 'The Yearling 2.8 m'),
-          (9.6, 'The Antlered Hunger 5 m')], camx=2.0,
+    figs=[(-7.0, 'You 1.55 m'), (-5.0, 'Antlered Crew 2.3 m'), (-1.8, 'Barrelback 2.6 m'), (2.4, 'The Yearling 2.8 m'),
+          (8.6, 'The Antlered Hunger 5 m')], camx=2.0,
     # route: (x, y) in a 0..1 square, depth m below the rim, label, foes, kind
     route=[(0.50, 0.97, 0, 'Rim landing', 1, 'fight'), (0.30, 0.90, 4, 'Hat Hill', 2, 'fight'),
            (0.20, 0.70, 14, 'Cap bridges', 1, 'fight'), (0.42, 0.60, 22, 'Cap bridges', 2, 'fight'),
@@ -30,12 +30,12 @@ ISLANDS = {
           (0.20, 0.50, 'Lights go out'),],
     shape='hole'),
   'hookrock': dict(
-    name='Hook Rock', bg='#eceae2', ink='#14182a', dim='#5a6070',
-    palette=[('#f4f0e6', 'whitewash'), ('#dcd6c8', 'lime shade'), ('#1e2a52', 'warders\' navy'), ('#2a6ad0', 'gale sky'),
-             ('#2a5a6a', 'storm sea'), ('#8a8478', 'stack stone'), ('#e8642a', 'convict stripes'), ('#ffd860', 'lamp'),
+    name='Hook Rock', bg='#1c2028', ink='#e8eaee', dim='#8a929e',
+    palette=[('#3a424c', 'storm at noon'), ('#8a949e', 'cloud break'), ('#c4c4bc', 'wet whitewash'), ('#7a7e7c', 'wet flagstones'),
+             ('#1a3038', 'black sea'), ('#1e2a52', 'warders\' navy'), ('#e8642a', 'convict stripes'), ('#ffd860', 'lamp'),
              ('#2a2c30', 'iron'), ('#e6d2c0', 'Bertil\'s hands')],
-    figs=[(-6.4, 'You 1.55 m'), (-4.0, 'Chain Gang (two) 1.8 m'), (-1.2, 'Turnkey 2.4 m'), (1.8, 'The Trusty 2.9 m'),
-          (7.6, 'Big Bertil 5 m')], camx=1.4,
+    figs=[(-7.0, 'You 1.55 m'), (-4.2, 'Chain Gang (two) 2.3 m'), (-0.9, 'Turnkey 2.4 m'), (2.0, 'The Trusty 2.9 m'),
+          (7.8, 'Big Bertil 5 m')], camx=1.6,
     route=[(0.50, 0.92, 0, 'Deep Cells (your cell)', 1, 'fight'), (0.80, 0.78, 2, 'Flood Hall: riot', 2, 'fight'),
            (0.93, 0.50, 8, 'Seaward Stair', 1, 'fight'), (0.86, 0.26, 12, 'Checkpoint 1', 0, 'cp'),
            (0.66, 0.10, 16, 'Gallery One', 2, 'fight'), (0.34, 0.10, 20, 'Gallery One', 1, 'fight'),
@@ -45,8 +45,8 @@ ISLANDS = {
            (0.72, 0.34, 47, 'Wall walk', 1, 'fight'), (0.56, 0.26, 51, 'Lighthouse stair', 2, 'fight'),
            (0.40, 0.30, 54, 'Lighthouse stair', 2, 'fight'), (0.36, 0.44, 56, 'Checkpoint 3: lamp room', 0, 'cp'),
            (0.50, 0.50, 60, 'The yard: Big Bertil', 0, 'boss')],
-    sets=[(0.97, 0.38, 'Hand sweeps the stair'), (0.06, 0.40, 'Lid lifted off'), (0.86, 0.66, 'Hand sweeps the walls'),
-          (0.66, 0.92, 'You are dropped in')],
+    sets=[(0.97, 0.38, 'Hand sweeps the stair'), (0.06, 0.40, 'Roof torn off'), (0.86, 0.66, 'Hand sweeps the walls'),
+          (0.66, 0.92, 'His hand drops you in')],
     shape='stack'),
 }
 
@@ -70,13 +70,13 @@ def board(key, D, rdir, out):
     lh = lu.height; H = 720 + lh + lh + 70
     im = Image.new('RGB', (W, H), D['bg'])
     im.paste(kv, (0, 0)); im.paste(palette_panel(D, 640, 720), (1280, 0))
-    sil_band = Image.new('RGB', (W, lh), '#cfd6d4' if key == 'mosshorn' else '#ffffff'); sil_band.paste(sil, (0, 0), sil)
+    sil_band = Image.new('RGB', (W, lh), '#cfd6d4' if key == 'mosshorn' else '#b8bcc4'); sil_band.paste(sil, (0, 0), sil)
     im.paste(sil_band, (0, 720))
-    col_band = Image.new('RGB', (W, lh), '#7aa8a0' if key == 'mosshorn' else '#bcd4ec'); col_band.paste(lu, (0, 0), lu)
+    col_band = Image.new('RGB', (W, lh), '#7aa8a0' if key == 'mosshorn' else '#4a525e'); col_band.paste(lu, (0, 0), lu)
     im.paste(col_band, (0, 720 + lh))
     d = ImageDraw.Draw(im)
     for x, label in D['figs']:
-        px = int((x - D['camx']) / 19.5 * W + W / 2)
+        px = int((x - D['camx']) / 20.5 * W + W / 2)
         tw = d.textlength(label, font=font(24))
         d.text((px - tw / 2, 720 + 2 * lh + 18), label, font=font(24), fill=D['ink'])
     im.save(out, quality=90); print('wrote', out)

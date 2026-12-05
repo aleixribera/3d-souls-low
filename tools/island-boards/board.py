@@ -53,7 +53,7 @@ def mosshorn_key():
         point((x, y, z - r * 0.5), r * 160, glow, r * 0.5)
     # root bridges spanning the hollow, sagging
     wood = mat('#5a3e2a')
-    for (a, b, sag) in [((-50, -20, 44), (-30, -20, 40), 3), ((-30, -20, 40), (28, -28, 34), 6), ((35, 15, 46), (-8, 40, 36), 7),
+    for (a, b, sag) in [] if what == 'key' else [((-50, -20, 44), (-30, -20, 40), 3), ((-30, -20, 40), (28, -28, 34), 6), ((35, 15, 46), (-8, 40, 36), 7),
                         ((-38, 18, 30), (-15, -35, 22), 5), ((18, -40, 28), (40, -5, 18), 4), ((-26, 36, 18), (12, 14, 5), 4)]:
         A, B = Vector(a), Vector(b); n = 8
         pts = [A.lerp(B, t / n) - Vector((0, 0, sag * math.sin(math.pi * t / n))) for t in range(n + 1)]
@@ -67,55 +67,74 @@ def mosshorn_key():
     rod((-14, 4, 40), (-17, 0, 55), 0.35, mat('#6a4428'), ink=0.06)
     box((-15.5, 2, 49), (5, 0.2, 6), mat('#c8c0a0'), rot=(-10, 10, 30), ink=0.05)
     point((-14, 2, 44), 900, '#ffb43a', 2)
-    # the Hunger, crossing a root mid-way down, amber eyes on us
-    hunger((5, -24, 38), rot=195, s=1.0)
-    rod((-30, -20, 38), (34, -28, 38), 1.0, wood, ink=0.1)
-    # the player on the rim's lip, back to us
-    player((2.2, -45.0, 55.95), rot=185, s=1.25)
-    # moon from behind, cool rim
-    sun((50, 0, 160), 2.4, '#9ad8ff')
-    camera((6.5, -57, 67), (-4, -4, 18), lens=22)
+    # the fight: a great cap 30 m down, two of the Antlered Crew, and the Hunger watching from the root above
+    F = Vector((0, -24, 30))
+    cyl((F.x, F.y + 2, 15), 1.6, 30, mat('#d8d0b8'), r2=1.1, ink=0.1)
+    ball((F.x, F.y + 2, 29.4), 10, mat('#1e6a6a'), scale=(1, 1, 0.12), ink=0.12)
+    for k in range(10):
+        a = k / 10 * math.tau
+        ball((F.x + 7.2 * math.cos(a), F.y + 2 + 7.2 * math.sin(a), 30.45), 0.6, mat('#5af0e0', 7), scale=(1, 1, 0.35), ink=0)
+    for k in range(5):
+        a = k / 5 * math.tau + 0.4
+        ball((F.x + 3.4 * math.cos(a), F.y + 2 + 3.4 * math.sin(a), 30.6), 0.45, mat('#5af0e0', 7), scale=(1, 1, 0.35), ink=0)
+    point((F.x, F.y - 1, 33), 500, '#5af0e0', 3)
+    point((F.x + 2, F.y + 6, 32.5), 300, '#ff5ac8', 1)
+    stagman((F.x - 1.6, F.y + 4.2, 30.55), rot=-15, s=1.2)
+    stagman((F.x + 2.0, F.y + 5.4, 30.55), rot=25, s=1.2)
+    player((F.x + 0.2, F.y - 1.0, 30.55), rot=180)
+    box((F.x + 2, F.y + 24, 24), (16, 10, 8), mat('#1e3a3a'), ink=0.1)      # a dark ledge past the cap
+    hunger((F.x + 0.3, F.y + 22.5, 28.0), rot=8, s=1.0)
+    point((F.x + 0.3, F.y + 18, 31), 260, '#ffb43a', 1.5)
+    for i in range(70):                                       # drifting spores
+        ball((F.x + random.uniform(-12, 12), F.y + random.uniform(-4, 22), random.uniform(30.5, 44)), 0.05,
+             mat(random.choice(['#5af0e0', '#ff5ac8', '#c8ff5a']), 8), ink=0, seg=6)
+    sun((50, 0, 160), 1.4, '#9ad8ff')
+    game_camera((F.x + 1.2, F.y - 7.8, 34.4), (F.x + 0.4, F.y + 4, 31.9))
 
 def hookrock_key():
-    sky('#2a6ad0', '#dcecf8', 1.0)
-    INK['w'] = 0.06
-    lime, lime2, navy, rockc = mat('#f4f0e6'), mat('#dcd6c8'), mat('#1e2a52'), mat('#8a8478')
-    # the sea stack, and a storm sea round its foot
-    cyl((0, 0, 26.5), 24, 63, rockc, r2=19.5, seg=28, ink=0.14)
-    cyl((0, 0, -0.5), 400, 1, mat('#2a5a6a'), ink=0)
-    for i in range(60):
-        a = random.uniform(0, math.tau); r = random.uniform(30, 200)
-        box((r * math.cos(a), r * math.sin(a), 0.2), (random.uniform(3, 9), 0.6, 0.3), mat('#ffffff'), rot=(0, 0, random.uniform(0, 180)), ink=0)
-    # whitewashed galleries spiralling up the stack: cell blocks with dark barred windows, navy railings
+    sky('#8a949e', '#3a424c', 0.9)
+    INK['w'] = 0.05
+    lime, lime2, navy, rockc = mat('#c4c4bc'), mat('#a2a49e'), mat('#1e2a52'), mat('#5a5c5a')
+    wet = mat('#7a7e7c', bands=(0.3, 0.7), lo=0.35, mid=0.7)
+    cyl((0, 0, 26.5), 24, 63, rockc, r2=19.5, seg=40, ink=0.14)
+    cyl((0, 0, -0.5), 400, 1, mat('#1a3038'), ink=0)
+    # the galleries below (seen past the terrace's edge)
     turns = 3.2; n = 64
     for k in range(n):
-        t = k / n; a = t * turns * math.tau + 1.2; z = 4 + t * 54; r = 25.5 - t * 4.5
-        c, s_ = math.cos(a), math.sin(a)
-        box((r * c, r * s_, z), (3.2, 7.2, 0.6), lime2, rot=(0, 0, math.degrees(a)), ink=0.05)       # walkway
-        box(((r - 2.8) * c, (r - 2.8) * s_, z + 2.6), (2.6, 7.4, 5.2), lime if k % 2 else lime2, rot=(0, 0, math.degrees(a)), ink=0.06)
-        box(((r - 1.45) * c, (r - 1.45) * s_, z + 2.3), (0.1, 1.2, 1.8), mat('#14141c'), rot=(0, 0, math.degrees(a)), ink=0)
-        box(((r + 1.6) * c, (r + 1.6) * s_, z + 0.9), (0.2, 7.0, 0.15), navy, rot=(0, 0, math.degrees(a)), ink=0.02)
-        if k % 7 == 3:   # a convict's stripes flapping on a line in the gale
-            box(((r + 0.6) * c, (r + 0.6) * s_, z + 2.4), (0.05, 2.4, 0.9), mat('#e8642a'), rot=(0, 0, math.degrees(a) + 20), ink=0.02)
-    # the summit: the yard's wall and the lighthouse
-    cyl((0, 0, 59), 20.5, 2, lime2, seg=40, ink=0.1)
-    for i in range(40):
-        a = i / 40 * math.tau
-        box((20 * math.cos(a), 20 * math.sin(a), 60.6), (1.0, 3.3, 1.2), lime, rot=(0, 0, math.degrees(a)), ink=0.05)
+        t = k / n; a_ = t * turns * math.tau + 1.2; z = 4 + t * 46; r = 25.5 - t * 4.5
+        c, s_ = math.cos(a_), math.sin(a_)
+        box((r * c, r * s_, z), (3.2, 7.2, 0.6), lime2, rot=(0, 0, math.degrees(a_)), ink=0.05)
+        box(((r - 2.8) * c, (r - 2.8) * s_, z + 2.6), (2.6, 7.4, 5.2), lime if k % 2 else lime2, rot=(0, 0, math.degrees(a_)), ink=0.06)
+        box(((r - 1.45) * c, (r - 1.45) * s_, z + 2.3), (0.1, 1.2, 1.8), mat('#0c0c10'), rot=(0, 0, math.degrees(a_)), ink=0)
+    # the yard's wall on the summit and the lighthouse, lit
+    cyl((0, 0, 59), 20.5, 2, lime2, seg=48, ink=0.1)
+    for i in range(48):
+        a_ = i / 48 * math.tau
+        box((20 * math.cos(a_), 20 * math.sin(a_), 60.6), (1.0, 2.8, 1.2), lime, rot=(0, 0, math.degrees(a_)), ink=0.05)
     cyl((-10, 6, 74), 3.2, 24, lime, r2=2.6, ink=0.1)
     for z in (66, 72, 78): cyl((-10, 6, z), 3.25, 1.2, navy, r2=3.1, ink=0)
-    cyl((-10, 6, 87.5), 2.4, 3, mat('#ffd860', 6), ink=0.08); cyl((-10, 6, 90), 3, 1.2, navy, r2=0.5)
-    # Big Bertil, leaning over the yard wall to look down at us: helm, coat, the cage hand reaching
-    b = bertil((11.5, -13.5, 59.5), rot=40, s=1.0)
-    b.rotation_euler[0] = math.radians(22)
-    # the riot on the galleries
-    def on_gallery(t, off=0.0):
-        a = t * turns * math.tau + 1.2; r = 25.5 - t * 4.5 + off
-        return (r * math.cos(a), r * math.sin(a), 4.3 + t * 54)
-    chain_pair(on_gallery(0.81, 0.3), rot=150); turnkey(on_gallery(0.83, 0.3), rot=200)
-    player(on_gallery(0.765, 0.4), rot=120)
-    sun((40, 10, 30), 2.2, '#fff6e0')
-    camera((27, -33, 67), (6, -8, 58), lens=24)
+    cyl((-10, 6, 87.5), 2.4, 3, mat('#ffd860', 9), ink=0.08); cyl((-10, 6, 90), 3, 1.2, navy, r2=0.5)
+    # the terrace: a wet flagged ledge on the stack's side, 5 m under the yard wall, cell doors behind
+    a0 = math.radians(-60); C = Vector((math.cos(a0), math.sin(a0), 0)); T = Vector((-math.sin(a0), math.cos(a0), 0))
+    def at(r, t, z=54.0): return tuple(C * r + T * t + Vector((0, 0, z)))
+    box(at(26.5, 0, 53.6), (12, 16, 0.8), wet, rot=(0, 0, -60), ink=0.06)
+    for t in (-6, -2, 2, 6):
+        box(at(21.0, t, 56.5), (1.2, 3.2, 5.0), lime, rot=(0, 0, -60), ink=0.05)
+        box(at(21.7, t + 2, 55.6), (0.2, 1.2, 2.2), mat('#0c0c10'), rot=(0, 0, -60), ink=0)
+        cyl(at(21.9, t + 0.9, 57.2), 0.12, 0.3, mat('#ffd860', 8), ink=0.02); point(at(22.6, t + 0.9, 57.2), 120, '#ffc860', 0.2)
+    box(at(32.4, 0, 54.5), (0.3, 16, 1.0), navy, rot=(0, 0, -60), ink=0.03)
+    for t in range(-7, 8, 2): rod(at(32.4, t, 54.0), at(32.4, t, 55.0), 0.06, navy, ink=0.01)
+    # the riot: a Chain Gang and a Turnkey, turning on you
+    chain_pair(at(24.6, -1.8, 54.0), rot=30 + 25, s=1.25)
+    turnkey(at(24.0, 3.6, 54.0), rot=30 - 20, s=1.0)
+    player(at(29.4, 0.2, 54.0), rot=210)
+    # Big Bertil leaning over the yard wall above them, helm tipped down at you, the cage hand coming over
+    b = bertil(at(17.8, 1.0, 59.5), rot=30, s=1.0, lamp=True)
+    b.rotation_euler[0] = math.radians(26)
+    point(at(19.5, 0.5, 63), 200, '#ffd860', 1)
+    rain(at(28, 0, 52.0), 500, 9, 14)
+    sun((60, 10, 20), 1.1, '#b8c4d4')
+    game_camera(at(36.4, 0.8, 57.6), at(23.0, 0.6, 56.4))
 
 def lineup():
     INK['w'] = 0.035
@@ -123,13 +142,13 @@ def lineup():
     sun((50, 0, 30), 4.0, '#ffffff')
     ground = None
     if island == 'mosshorn':
-        player((-6.2, 0, 0), rot=10); stagman((-4.3, 0, 0), rot=15); barrelback((-1.6, 0, 0), rot=20)
-        yearling((2.6, 0, 0), rot=-90); hunger((9.6, 0, 0), rot=-90)
-        camera((2.0, -40, 3.0), (2.0, 0, 3.0), lens=50, ortho=19.5)
+        player((-7.0, 0, 0), rot=10); stagman((-5.0, 0, 0), rot=15, s=1.2); barrelback((-1.8, 0, 0), rot=20, s=1.25)
+        yearling((2.4, 0, 0), rot=-90); hunger((8.6, 0, 0), rot=-70)
+        camera((2.0, -40, 3.0), (2.0, 0, 3.0), lens=50, ortho=20.5)
     else:
-        player((-6.4, 0, 0), rot=10); chain_pair((-4.0, 0, 0), rot=10); turnkey((-1.2, 0, 0), rot=15)
-        trusty((1.8, 0, 0), rot=10); bertil((7.6, 0, 0), rot=15)
-        camera((1.4, -40, 3.0), (1.4, 0, 3.0), lens=50, ortho=19.5)
+        player((-7.0, 0, 0), rot=10); chain_pair((-4.2, 0, 0), rot=10, s=1.25); turnkey((-0.9, 0, 0), rot=15)
+        trusty((2.0, 0, 0), rot=10); bertil((7.8, 0, 0), rot=15)
+        camera((1.6, -40, 3.0), (1.6, 0, 3.0), lens=50, ortho=20.5)
 
 reset()
 {'key': {'mosshorn': mosshorn_key, 'hookrock': hookrock_key}.get(island), 'lineup': lineup}[what]() if what == 'lineup' else \
