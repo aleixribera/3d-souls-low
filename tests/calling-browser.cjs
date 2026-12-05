@@ -15,9 +15,10 @@ const out = process.env.CALLING_SHOTS || '.scratch/calling';
 (async () => {
   const app = createServer({ dev: true, firstPick: false, activityNow: () => 0 }), errors = [];   // the free first pick: tests/rush-alone-browser.cjs; a frozen activity clock keeps the leader on a slow runner (tests/lobby-leader.cjs covers idling)
   await new Promise(resolve => app.server.listen(0, '127.0.0.1', resolve));
-  const browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const browsers = [];   // a browser per player: two pages in one share its graphics process, and each shader one builds waits on the other's fight (pass 352, tools/joiner-load.cjs)
   const ready = p => p.waitForFunction(() => multiplayer.info.ready && Game.loading <= 0 && !multiplayer.runIntroActive && multiplayer.info.receivedFrames > 2, null, { timeout: 90000 });
   async function player(name) {
+    const browser = await chromium.launch({ channel: 'msedge', headless: true }); browsers.push(browser);
     const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
     const page = await context.newPage(); page.on('pageerror', e => errors.push(e.message));
     await page.addInitScript(name => {
@@ -288,5 +289,5 @@ const out = process.env.CALLING_SHOTS || '.scratch/calling';
     assert.equal(await b.locator('#runSummary').isVisible(), false);
     assert.deepEqual(errors, []);
     console.log('BOSS RUSH browsers: the endless lobby, phone fit, opening card, no bot, abilities by click and key, fallen rise, a Crowned fight with its modifiers and its offer, the end-of-run screen, again and a wipe passed.');
-  } finally { await browser.close(); await app.close(); }
+  } finally { for (const b of browsers) await b.close(); await app.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });
