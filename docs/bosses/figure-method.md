@@ -68,3 +68,8 @@ loop that repeats until it is inside (the decimator falls short of its ratio on 
   - a face: a mask's texture mottling read as "blotchy", a pale rim and a heavy smoothing pass as "a featureless
     slab". A face needs a few strong planes (brow, nose, jaw) and one dark mouth line that survive the cel bands.
 
+- 448 Oswin (built on the kit from the start): the face passed unremarked once a half mask left his own jaw, an open
+  mouth and a moustache below it (a full mask, and a mane the mask's colour, hid it); a dark-textured coat at dusk
+  still read as one black mass until it went to a plain texture a step lighter. What stayed, round after round:
+  "a stiff, doll-like body, a blocky torso, tube arms", in a stance where both arms hang straight. Bulk under 1 (the
+  game's width multiplier) and a short tunic helped; the next lever is the stance itself (an asymmetric rest pose).
