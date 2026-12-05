@@ -31,10 +31,10 @@
   MODEL_DEFS.crewHarpooner = {
     faction: 'ashen', budget: 'enemy', fit: 1.0,
     proportions: { shoulderX: 0.3, torsoW: 0.18, torsoD: 0.13, armR: 0.05, legR: 0.08, headR: 0.1, handR: 0.05, footLen: 0.28 },
-    posture: { chest: [0.12, 0, 0], neck: [0.08, 0, 0], head: [-0.06, 0, 0], elbowL: [-0.5, 0, 0], elbowR: [-0.6, 0, 0] },   // a whaler's stoop, eyes up
+    posture: { chest: [0.12, 0, 0], neck: [0.08, 0, 0], head: [-0.24, 0, 0], elbowL: [-0.5, 0, 0], elbowR: [-0.6, 0, 0] },   // a whaler's stoop, chin up so his face meets the camera (pass 321: -0.06 hid it under the cap)
     materials: {
       skin: { tex: 'paleSkin', tint: 0xb87048, decay: 0.15 }, eye: { tex: 'archerCanvas', tint: 0xffffff, decay: 0 }, dark: { tex: 'ashSoot', tint: 0x1a100c, decay: 0.2 },
-      cap: flat('ashSoot', BLACK), hair: flat('abbeyLinen', 0x1a1210), jacket: flat('abbeyLinen', RED), shirt: flat('abbeyLinen', WHITE), stripe: flat('abbeyLinen', RED),
+      cap: flat('ashSoot', BLACK), hair: flat('ashSoot', 0x1a1210),   /* (pass 321) a texture keeps its own brightness and takes only the tint's hue (js/textures.js bake): black on linen drew pale orange */ jacket: flat('abbeyLinen', RED), shirt: flat('abbeyLinen', WHITE), stripe: flat('abbeyLinen', RED),
       sash: flat('wornGilt', GOLD), brass: { tex: 'wornGilt', tint: 0xf2b040, decay: 0, rim: 0.4 }, trousers: flat('abbeyLinen', 0x1f8a6e), boots: flat('ashSoot', 0x1a120e),
       rope: { tex: 'crackedLeather', tint: 0xc89850, decay: 0.1 }, wood: { tex: 'paviseWood', tint: 0xd8a860, decay: 0.1 },
       iron: { tex: 'dentedSteel', tint: 0xd0d4dc, decay: 0.1, steel: true }, rag: flat('abbeyLinen', RED),
@@ -63,17 +63,38 @@
   MODEL_DEFS.crewMate = {
     extends: 'ashExecutioner',
     materials: { ...X.materials,
-      skin: { tex: 'execSkin', tint: 0xc88660, decay: 0.15 }, hair: flat('ashSoot', BLACK), plumage: flat('abbeyLinen', NAVY),   // (pass 314, judges: black was "one dark mass", white "a shapeless bright blob", tan "muddled") one navy coat, the red sash and gold trim on it
+      skin: { tex: 'execSkin', tint: 0xc88660, decay: 0.15 }, hair: flat('ashSoot', BLACK), plumage: flat('crackedLeather', NAVY),   // (pass 314, judges: black was "one dark mass", white "a shapeless bright blob", tan "muddled") one navy coat, the red sash and gold trim on it
      
-      sleeve: flat('abbeyLinen', NAVY), sash: flat('abbeyLinen', RED), cord: flat('wornGilt', GOLD), skirt: flat('abbeyLinen', NAVY),
+      // (pass 321, the judge: "a flat royal-blue blob") a texture keeps its own brightness and takes the tint's hue only
+      // (js/textures.js bake): navy on pale linen drew cobalt; on the darker leather it is navy
+      sleeve: flat('crackedLeather', NAVY), sash: flat('abbeyLinen', RED), cord: flat('wornGilt', GOLD), skirt: flat('crackedLeather', NAVY),
       trim: flat('wornGilt', GOLD), leather: flat('crackedLeather', 0x3a2214), darkLeather: flat('ashSoot', 0x1a120e),
-      blade: { tex: 'dentedSteel', tint: 0xdde2ea, decay: 0.1, steel: true }, haft: { tex: 'paviseWood', tint: 0x7a4a26, decay: 0.15 }, iron: flat('ashSoot', 0x24262c) },
-    parts: [...X.parts, ...['blade', 'haft', 'iron', 'leather', 'sash'].map(s => ({ use: 'baked', mesh: `mateaxe:weapon__${s}`, bone: 'weapon', slot: s, tile: 0.42, weapon: true }))],
-    weapon: null,
+      blade: { tex: 'dentedSteel', tint: 0xdde2ea, decay: 0.1, steel: true }, haft: { tex: 'paviseWood', tint: 0x7a4a26, decay: 0.15 }, iron: flat('ashSoot', 0x24262c),
+    // (pass 321, the judges on pass 314: "faces remain the giveaway") his own head (tools/blender/odo.py) for the
+    // executioner's patched one: a bald dome, big white eyes glaring under heavy black brows, a braided black beard.
+    eye: { tex: 'archerCanvas', tint: 0xffffff, decay: 0 }, dark: { tex: 'ashSoot', tint: 0x1a100c, decay: 0.2 }, brass: { tex: 'wornGilt', tint: 0xf2b040, decay: 0, rim: 0.4 } },
+    parts: [...X.parts.filter(p => p.bone !== 'head'),
+      ...['skin', 'eye', 'dark', 'hair', 'trim'].map(s => ({ use: 'baked', mesh: `odo:head__${s}`, bone: 'head', slot: s === 'trim' ? 'brass' : s, tile: 0.42 })),
+      ...['blade', 'haft', 'iron', 'leather', 'sash'].map(s => ({ use: 'baked', mesh: `mateaxe:weapon__${s}`, bone: 'weapon', slot: s, tile: 0.42, weapon: true }))],
+    weapon: null, eyes: null,
+    posture: { ...X.posture, head: [-0.12, -0.05, 0] },   // chin up: his face to the camera
     grip: { span: [0.2, 0.44], gap: 0.2, held: true, rest: [-0.6, 0.95, 3.14] },   // the right fist low by the knob, the left up the haft; at rest slanted up across him, the head out past his left shoulder
     weaponRest: -0.9,
     weaponFloor: { at: 0.72, r: 0.1 },   // the head's root stays on the stones when the leap lands; the edge may bite (it sank 0.52 m)
     edgeTell: { slot: 'blade', size: 0.6, along: 0.85 },
+  };
+
+  // (pass 321, the judges on pass 314: 4-5/10, "a hunched lump the player's height", the face unread, the door "a flat
+  // board") Corvel's Brute in his own figure (tools/blender/door_brute.py): the plain Brute's (Old Hob's and the crew
+  // yard's) grown to a gorilla's frame, a spiked iron pauldron, glaring eyes, and a bigger door ringed in iron and
+  // spiked through. The game scales him past the Harpooner (DOOR_BRUTE.scale).
+  const PB = MODEL_DEFS.pillagerBrute;
+  MODEL_DEFS.crewDoorBrute = { ...PB,
+    posture: { ...PB.posture, head: [-0.32, 0, 0] },   // the hunch kept, the chin up: the plain Brute's head looks at the floor and hides his face from the camera
+    // (pass 321) a texture keeps its own brightness and takes only the tint's hue (js/textures.js bake): the plain Brute's
+    // dark tints on pale linen and pale skin drew a salmon body and a skin-coloured beard ("an orange lump"). Dark bases.
+    materials: { ...PB.materials, skin: { tex: 'rotSkin', tint: 0x9a6040, decay: 0.15 }, beard: { tex: 'ashSoot', tint: 0x2a1a12, decay: 0 } },
+    parts: PB.parts.map(p => ({ ...p, mesh: p.mesh.replace(/^brute:/, 'dbrute:') })).concat([{ use: 'baked', mesh: 'dbrute:armR__iron', bone: 'armR', slot: 'iron', tile: 0.42 }]),
   };
 
   // The Harpooner's jab: the shaft drawn back low at his hip, then both arms driven out straight, the head at your chest.
@@ -143,7 +164,7 @@
   const HARPOONER = { ...officer,
     id: 'harpooner', model: 'crewHarpooner', name: 'Harpooner',
     description: 'Brann\'s harpooner. Parry his charge from afar; roll his low hook, then parry the chop. Not at his back.',
-    scale: 1.32, bulk: 1.15, radius: 0.48, bodyRadius: 0.62, color: 0xd8402a, weapon: 'spear', idle: 'guard',
+    scale: 1.45, bulk: 1.15, radius: 0.52, bodyRadius: 0.68, color: 0xd8402a, weapon: 'spear', idle: 'guard',   // (pass 321, the judge: "the same size as the player") 1.32 to 1.45
     hp: 260, poise: 100, speed: 3.0, turnRate: 4.5, trackRate: 2.0, approach: 0.3, kite: 0.35,
     cooldown: [1.2, 2.0],
     attacks: [
@@ -175,8 +196,9 @@
   // the Captain's moves done with a door. Old Hob (Gull Rock) and the crew yard keep the plain Brute.
   const BRUTE = ENEMY_BY_ID.pillagerBrute;
   const DOOR_BRUTE = { ...BRUTE, ...officer, guard: { ...BRUTE.guard },
-    id: 'doorBrute', name: 'Pillager Brute',
+    id: 'doorBrute', model: 'crewDoorBrute', name: 'Pillager Brute',
     description: 'A wall behind a house door. Parry the bash and the charge, roll the slam, roll or jump the door swung round.',
+    scale: 1.8, radius: 0.8, bodyRadius: 1.24, lean: 0.52,   // (pass 321) a head over the Harpooner (his figure stands 1.87 m at scale 1, the Harpooner's 2.11 at 1.45): the plain Brute's 1.38, 0.62, 0.95, 0.4 grown with him
     hp: 250, poise: 140, speed: 2.2, cooldown: [1.3, 2.0], flinchTime: 0.2, staggerTime: 1.3,
     attacks: [
       // Door Bash: quick, square into you. A late second if you stayed, the charge if you backed off, the door round at his back.

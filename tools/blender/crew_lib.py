@@ -37,3 +37,21 @@ def below_y(f, y):
 
 def above_y(f, y):
     f.clip(Prim(lambda x, yy, z: y - z, P(-9, -9, 9), P(9, 9, -9))); return f
+
+def glare(B, tilt=0.5, width=0.27, thick=0.1, lift=0.5, out=0.36, depth=-0.88):
+    """(pass 321, judges on pass 314: "the faces are the giveaway") A face that reads at the game camera, after B.head:
+    heavy ink brows slanted down to the nose over the eyes, so the white eyes and their pupils glare. Each brow is a
+    thick bar laid round the face's curve (a straight bar floats off the cheek at its outer end); thick enough to
+    survive the game's ~20 px head."""
+    import math
+    from sdf_sculpt import chain, v3
+    u, hy, hz = B.rh, B.hy, B.hz
+    dk = B.F['dark']
+    def H(x, y, z): return v3((x * u, y * u + hy, hz + z * u))
+    for sx in (-1, 1):
+        pts = []
+        for k in (-1, 0, 1):
+            x = out + k * width
+            y = depth * math.sqrt(max(0.05, 1 - (x / 0.98) ** 2))
+            pts.append(H(sx * x, y, lift + k * width * math.tan(tilt)))   # the inner end low: a scowl
+        dk.add(chain(pts, [thick * u * 0.8, thick * u, thick * u * 0.7], 0.02 * u), 0.0)

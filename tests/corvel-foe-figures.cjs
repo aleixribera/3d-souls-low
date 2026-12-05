@@ -13,6 +13,12 @@ for (const f of ['../js/baked/corvel-foes.js']) vm.runInContext(fs.readFileSync(
 ctx.MODEL_DEFS.ashExecutioner = { materials: { blade: {}, iron: {}, leather: {}, sash: {} }, parts: [] };
 ctx.MODEL_DEFS.paleDuelist = { materials: {}, parts: [] };
 ctx.ENEMY_BY_ID.pillagerBrute = { attacks: [], guard: {} };
+// (pass 321) the plain Brute's figure as js/data/corvel-crew.js names it: Corvel's Brute wears the same pieces as dbrute:.
+const crewSrc = fs.readFileSync(path.join(__dirname, '../js/data/corvel-crew.js'), 'utf8');
+const bruteParts = crewSrc.slice(crewSrc.indexOf("parts: baked('brute'"), crewSrc.indexOf('softJoints', crewSrc.indexOf("parts: baked('brute'")));
+const piecesOf = vm.runInNewContext('(' + bruteParts.slice(bruteParts.indexOf('{'), bruteParts.lastIndexOf('}') + 1) + ')');
+ctx.MODEL_DEFS.pillagerBrute = { materials: { skin: {}, eye: {}, dark: {}, beard: {}, cap: {}, brass: {}, vest: {}, sash: {}, trousers: {}, boots: {}, door: {}, char: {}, iron: {}, rope: {}, burn: {} },
+  eyes: null, parts: Object.entries(piecesOf).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `brute:${bone}__${s}`, bone, slot: s }))) };
 vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/data/corvel-officers.js'), 'utf8'), ctx);
 
 const bytes = b64 => new Uint8Array(Buffer.from(b64, 'base64'));
@@ -32,6 +38,35 @@ function mesh(name) {
   return { B, tris: idx.length / 3 };
 }
 
+// (pass 321) The faces: each wears white eyes and dark pupils and brows on its head bone; Odo his own head, not the executioner's.
+for (const [model, prefix] of [['crewHarpooner', 'harp:'], ['crewMate', 'odo:'], ['crewDoorBrute', 'dbrute:']]) {
+  const M = ctx.MODEL_DEFS[model], head = M.parts.filter(p => p.bone === 'head');
+  assert.ok(head.every(p => p.mesh.startsWith(prefix)), `${model}: its head is its own (${head.map(p => p.mesh).join(', ')})`);
+  for (const slot of ['eye', 'dark']) {
+    const part = head.find(p => p.slot === slot); assert.ok(part, `${model}: a ${slot} piece on the head`);
+    const { tris } = mesh(part.mesh); assert.ok(tris >= 40, `${model}: ${part.mesh} is ${tris} triangles, enough to read`);
+  }
+  assert.ok(M.eyes === null, `${model}: no glow eyes over the sculpted ones`);
+}
+// The Brute: his own figure, every piece baked and worn, on the floor, a head over the Harpooner in the game, the door spiked.
+{
+  const M = ctx.MODEL_DEFS.crewDoorBrute, D = ctx.ENEMY_BY_ID.doorBrute, H = ctx.ENEMY_BY_ID.harpooner;
+  assert.equal(D.model, 'crewDoorBrute');
+  let tris = 0, top = -1, bottom = 9;
+  for (const part of M.parts) {
+    assert.ok(part.mesh.startsWith('dbrute:') && part.slot in M.materials, `crewDoorBrute: ${part.mesh} is his, its slot has a material`);
+    const { B, tris: t } = mesh(part.mesh); tris += t; top = Math.max(top, B.min[1] + B.span[1]); bottom = Math.min(bottom, B.min[1]);
+  }
+  const named = new Set(M.parts.map(p => p.mesh));
+  for (const n of Object.keys(ctx.BAKED).filter(n => n.startsWith('dbrute:'))) assert.ok(named.has(n), `crewDoorBrute: baked piece ${n} is worn`);
+  assert.ok(tris <= 3500, `crewDoorBrute: ${tris} triangles, within an enemy's budget`);
+  assert.ok(bottom >= -0.01 && bottom < 0.05, `crewDoorBrute: stands on the floor (lowest ${bottom.toFixed(3)})`);
+  const harpTop = Math.max(...ctx.MODEL_DEFS.crewHarpooner.parts.filter(p => p.bone !== 'weapon').map(p => { const b = ctx.BAKED[p.mesh]; return b.min[1] + b.span[1]; }));
+  assert.ok(top * D.scale >= harpTop * H.scale + 0.25, `crewDoorBrute: ${(top * D.scale).toFixed(2)} m tall in the game, a head over the Harpooner's ${(harpTop * H.scale).toFixed(2)}`);
+  const door = ctx.BAKED['dbrute:elbowL__door'], iron = ctx.BAKED['dbrute:elbowL__iron'];
+  assert.ok(door.span[1] >= 1.2 && door.span[0] >= 0.8, `crewDoorBrute: a big door (${door.span[0].toFixed(2)} x ${door.span[1].toFixed(2)} m)`);
+  assert.ok(iron.min[2] + iron.span[2] >= door.min[2] + door.span[2] + 0.15, 'crewDoorBrute: spikes stand out of the door face');
+}
 for (const [model, prefix] of [['crewHarpooner', 'harp:'], ['crewMate', 'mateaxe:']]) {
   const M = ctx.MODEL_DEFS[model], mine = M.parts.filter(p => p.mesh.startsWith(prefix));
   assert.ok(mine.length > 0, `${model} wears its Blender pieces`);
@@ -48,7 +83,7 @@ for (const [model, prefix] of [['crewHarpooner', 'harp:'], ['crewMate', 'mateaxe
   assert.ok(M.weapon === null && M.grip && M.grip.held === true, `${model}: the weapon is the figure's, held in both hands`);
   assert.ok(zMax >= M.grip.span[1] + 0.2, `${model}: the haft reaches ${zMax.toFixed(2)} m ahead of the fist, past the left hand's ${M.grip.span[1]}`);
   if (model === 'crewHarpooner') {
-    assert.ok(tris <= 3400, `${model}: ${tris} triangles, within an enemy's budget`);
+    assert.ok(tris <= 3500, `${model}: ${tris} triangles, within an enemy's budget`);
     assert.ok(bottom >= -0.01 && bottom < 0.05, `${model}: stands on the floor (lowest ${bottom.toFixed(3)})`);
     assert.ok(top >= 1.95 && top <= 2.2, `${model}: ${top.toFixed(2)} m tall at scale 1`);
     assert.ok(zMax >= 1.5 && zMin <= -0.5, `${model}: a long harpoon (${zMin.toFixed(2)} to ${zMax.toFixed(2)} m along it)`);

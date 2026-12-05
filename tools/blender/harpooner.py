@@ -18,7 +18,7 @@ for m in (sdf_blender, toon_props, toon, toon_rig, crew_lib): importlib.reload(m
 from sdf_sculpt import Field, v3, sphere, ellipsoid, cone, chain, ellipse_loft, Prim
 from toon import smooth_rows, lerp
 from toon_rig import P, Rig, surface, cut, band, decimate
-from crew_lib import body, split, below_y, above_y, EL, WR, FY, KNEE, WAIST
+from crew_lib import body, split, below_y, above_y, glare, EL, WR, FY, KNEE, WAIST
 from mathutils import Vector
 import toon_props as TP
 import sdf_blender as SB
@@ -35,7 +35,8 @@ B = body(h, SX, head=0.098, chest=0.1, waist=0.08, hips=0.088, depth=0.72, belly
 def F(name): return B.field(name)
 
 # ---- the head: long and gaunt, a hooked nose, a drooping black moustache; a black knit cap and a long queue -------------
-B.head(dict(open=0.2, grin=0.15, brow=0.55, eye=0.85, nose=1.6, jaw=1.15, ears=1.05, gaze=(-0.04, 0.0), browh=0.85))
+B.head(dict(open=0.45, grin=0.15, brow=0.55, eye=1.5, nose=1.6, jaw=1.15, ears=1.05, gaze=(-0.04, 0.0), browh=1.2))   # (pass 321) eyes and a snarl that read at the game camera
+glare(B, tilt=0.45, lift=0.44)   # the cap's brim raised over them (pass 321: it sat on the eyes)
 u = B.rh; hy = B.hy; hz = B.hz
 def H(x, y, z): return v3((x * u, y * u + hy, hz + z * u))
 sk = B.F['skin']
@@ -50,11 +51,11 @@ for t in (0.35, 0.6, 0.85): hr.add(sphere(lerp(H(0, 1.05, -0.7), H(0, 1.45, -3.0
 cap = F('cap')   # the whaler's knit cap: snug to the brows, a rolled brim, a short peak on top
 cap.add(ellipsoid(H(0, 0.04, 0.25), (1.0 * u, 1.02 * u, 0.95 * u)), 0.0)
 cap.add(cone(H(0, 0.1, 0.6), H(0, 0.3, 1.2), 0.72 * u, 0.4 * u), 0.2 * u)
-cap.clip(Prim(lambda x, y, z: (hz + 0.12 * u - 0.35 * (y - hy)) - z, P(-9, -9, 9), P(9, 9, -9)), 0.02 * u)
-cap.add(Prim(lambda x, y, z: np.maximum(np.sqrt((x / 1.12) ** 2 + ((y - hy - 0.04 * u) / 1.14) ** 2) - u, np.abs(z - (hz + 0.12 * u - 0.35 * (y - hy))) - 0.17 * u),
+cap.clip(Prim(lambda x, y, z: (hz + 0.3 * u - 0.35 * (y - hy)) - z, P(-9, -9, 9), P(9, 9, -9)), 0.02 * u)
+cap.add(Prim(lambda x, y, z: np.maximum(np.sqrt((x / 1.12) ** 2 + ((y - hy - 0.04 * u) / 1.14) ** 2) - u, np.abs(z - (hz + 0.3 * u - 0.35 * (y - hy))) - 0.17 * u),
              H(-1.3, -1.3, -0.6), H(1.3, 1.3, 1.0)), 0.06 * u)                                                                          # the rolled brim
 R.put('head', 'skin', surface(sk, 150))
-R.put('head', 'eye', surface(B.F['eye'], 40, 2, 1)); R.put('head', 'dark', surface(B.F['dark'], 80, 2, 1))
+R.put('head', 'eye', surface(B.F['eye'], 64, 2, 1)); R.put('head', 'dark', surface(B.F['dark'], 120, 2, 1))
 R.put('head', 'hair', surface(hr, 140)); R.put('head', 'cap', surface(cap, 140))
 R.put('head', 'brass', TP.revolve('brass', [(0.3 * u, 0.06 * u), (0.38 * u, 0.0), (0.3 * u, -0.06 * u), (0.22 * u, 0.0)], c=tuple(H(-0.95, -0.1, -0.6)), axis=(0, -1, 0), seg=12, subd=0))   # a gold hoop
 neck = F('neck'); neck.add(cone(P(0, 1.48, 0.0), P(0, 1.72, -0.01), 0.075, 0.068), 0.0)
