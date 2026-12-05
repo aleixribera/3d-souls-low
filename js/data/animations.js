@@ -152,6 +152,46 @@ const ANIM_SETTINGS = {
       legL: [0.3, 0, 0.05], kneeL: 0.5, legR: [-0.45, 0, -0.03], kneeR: 0.5,
       armR: [-0.2, 0, -0.15], elbowR: -0.2, weapon: [0.6, 0, 0], armL: [-0.1, 0, 0.3], elbowL: -0.2 },
   ] },
+  // Context moves (pass 454, js/player-pose.js climbPose; Player.climbStep moves the body, these draw it), hand-keyed
+  // from Arkham's: `vault` the speed vault (the free hand planted on the cover, knees tucked, legs swung through to the
+  // sword side, landing into the run); `climb` the ledge climb (both hands up on the lip, the pull, a knee up onto it,
+  // the step on). `at` is the share of the move; `roll` tilts the body to its right, `crouch` drops the hips (m).
+  climb: {
+    vault: [
+      { at: 0, lean: 0.35, tip: 0.08, head: -0.3, roll: 0, crouch: 0.05,   // the last stride, free hand reaching for the top
+        legL: [-0.7, 0, 0.05], kneeL: 0.6, legR: [0.5, 0, -0.05], kneeR: 0.5,
+        armL: [-0.9, 0, 0.2], elbowL: -0.3, armR: [0.6, 0.1, -0.3], elbowR: -0.3, weapon: [1.1, 0, 0] },
+      { at: 0.3, lean: 0.45, tip: 0.1, head: -0.35, roll: 0.35, crouch: 0,   // planted: arm straight down on it, knees tucked high, blade out for balance
+        legL: [-1.5, 0, 0.25], kneeL: 1.9, legR: [-1.2, 0, 0.15], kneeR: 2,
+        armL: [-0.35, 0, 0.1], elbowL: -0.05, armR: [-0.2, 0.2, -1.1], elbowR: -0.4, weapon: [0.9, 0, 0] },
+      { at: 0.55, lean: 0.25, tip: 0, head: -0.2, roll: 0.45, crouch: 0,   // over the top: legs swung through to the sword side
+        legL: [-1.2, 0, -0.5], kneeL: 1.2, legR: [-0.9, 0, -0.6], kneeR: 1.3,
+        armL: [-0.1, 0, 0.35], elbowL: -0.1, armR: [-0.4, 0.2, -1.3], elbowR: -0.4, weapon: [0.9, 0, 0] },
+      { at: 0.8, lean: 0.3, tip: 0.06, head: -0.25, roll: 0.1, crouch: 0.1,   // reaching down for the floor
+        legL: [-0.5, 0, -0.1], kneeL: 0.5, legR: [0.3, 0, -0.05], kneeR: 0.9,
+        armL: [0.3, 0, 0.5], elbowL: -0.4, armR: [0.2, 0.1, -0.6], elbowR: -0.3, weapon: [1, 0, 0] },
+      { at: 1, lean: 0.25, tip: 0.08, head: -0.2, roll: 0, crouch: 0.03,   // down into the run's stride
+        legL: [0.4, 0, 0.05], kneeL: 0.6, legR: [-0.6, 0, -0.05], kneeR: 0.5,
+        armL: [-0.5, 0, 0.3], elbowL: -0.8, armR: [0.7, 0.1, -0.25], elbowR: -0.3, weapon: [1.1, 0, 0] },
+    ],
+    climb: [
+      { at: 0, lean: 0, tip: 0, head: -0.4, roll: 0, crouch: 0.15,   // the jump up, both hands to the lip
+        legL: [-0.3, 0, 0.05], kneeL: 0.4, legR: [0.2, 0, -0.05], kneeR: 0.3,
+        armL: [-2.9, 0, 0.25], elbowL: -0.2, armR: [-2.9, 0, -0.25], elbowR: -0.2, weapon: [0.4, 0, 0] },
+      { at: 0.3, lean: 0.15, tip: 0.05, head: -0.3, roll: 0, crouch: 0,   // the pull: elbows bending, legs hanging
+        legL: [0.15, 0, 0.05], kneeL: 0.6, legR: [0.3, 0, -0.05], kneeR: 0.4,
+        armL: [-2.6, 0, 0.35], elbowL: -1.4, armR: [-2.6, 0, -0.35], elbowR: -1.4, weapon: [0.5, 0, 0] },
+      { at: 0.55, lean: 0.7, tip: 0.15, head: -0.6, roll: 0, crouch: 0.2,   // chest over the lip, hands pressing down, a knee up onto it
+        legL: [-1.6, 0, 0.1], kneeL: 2.1, legR: [0.4, 0, -0.05], kneeR: 0.7,
+        armL: [-0.5, 0, 0.4], elbowL: -1.2, armR: [-0.5, 0, -0.4], elbowR: -1.2, weapon: [0.8, 0, 0] },
+      { at: 0.8, lean: 0.45, tip: 0.1, head: -0.4, roll: 0, crouch: 0.25,   // the step up on the bent knee
+        legL: [-0.9, 0, 0.05], kneeL: 1.2, legR: [0.5, 0, -0.05], kneeR: 0.6,
+        armL: [0.2, 0, 0.4], elbowL: -0.5, armR: [0.3, 0.1, -0.5], elbowR: -0.4, weapon: [0.9, 0, 0] },
+      { at: 1, lean: 0.15, tip: 0.03, head: -0.1, roll: 0, crouch: 0.05,   // up, walking on
+        legL: [-0.3, 0, 0.05], kneeL: 0.4, legR: [0.3, 0, -0.05], kneeR: 0.4,
+        armL: [-0.1, 0, 0.3], elbowL: -0.3, armR: [0.3, 0.1, -0.25], elbowR: -0.3, weapon: [0.9, 0, 0] },
+    ],
+  },
   // The counter window on the blade (pass 94, js/player-pose.js): `color` glowing at `emissive` times its strength,
   // which runs from 1 as the window opens down to `min` as it shuts; the blade's glint held at `glint` of that.
   // Pass 95: it flares as the window opens, `flare` times brighter on top, easing off over `flareTime` s.

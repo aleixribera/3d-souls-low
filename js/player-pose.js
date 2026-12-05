@@ -45,6 +45,27 @@ function dashPose(r, tt, rollTime) {
   r.lean(keyCurve(K, i, s, 'lean', -1)); r.tip.rotation.x += tip; r.head.rotation.x += keyCurve(K, i, s, 'head', -1);
 }
 const DASH_LIMBS = ['armR', 'armL', 'weapon'];
+// (pass 454) A context move's hand keys (ANIM_SETTINGS.climb), `u` of the way through: set outright, as the dash is.
+const CLIMB_LIMBS = ['legL', 'legR', 'armR', 'armL', 'weapon'];
+function climbPose(r, kind, u) {
+  const K = ANIM_SETTINGS.climb[kind] || ANIM_SETTINGS.climb.vault;
+  let i = 0; while (i < K.length - 2 && u > K[i + 1].at) i++;
+  const s = clamp((u - K[i].at) / (K[i + 1].at - K[i].at), 0, 1);
+  for (const b of CLIMB_LIMBS) r[b].rotation.set(keyCurve(K, i, s, b, 0), keyCurve(K, i, s, b, 1), keyCurve(K, i, s, b, 2));
+  r.kneeL.rotation.x = keyCurve(K, i, s, 'kneeL', -1); r.kneeR.rotation.x = keyCurve(K, i, s, 'kneeR', -1);
+  if (r.elbowL) { r.elbowL.rotation.x += keyCurve(K, i, s, 'elbowL', -1); r.elbowR.rotation.x += keyCurve(K, i, s, 'elbowR', -1); }
+  r.spin.position.y -= Math.max(0, keyCurve(K, i, s, 'crouch', -1));
+  r.lean(keyCurve(K, i, s, 'lean', -1)); r.tip.rotation.x += keyCurve(K, i, s, 'tip', -1); r.tip.rotation.z += keyCurve(K, i, s, 'roll', -1);
+  r.head.rotation.x += keyCurve(K, i, s, 'head', -1);
+}
+// (pass 454) A landing from a drop (Player.landDrop): the knees take it, the body folds over them and the free arm
+// swings out, deeper from higher, then he rises into whatever comes next.
+function landPose(r, t, drop) {
+  const L = CONFIG.player.climb, k = gaitEnv(t, L.landTime * 0.2, L.landTime) * clamp(drop / 4, 0.45, 1);
+  if (!(k > 0.001)) return;
+  r.crouch(0.38 * k); r.lean(0.4 * k); r.head.rotation.x -= 0.25 * k;
+  r.armL.rotation.x -= 0.4 * k; r.armL.rotation.z += 0.7 * k; r.armR.rotation.z -= 0.45 * k;
+}
 // The swing's weight (pass 218, PLAN R1; ANIM_SETTINGS.swing): on top of an attack's key poses, the body leans into the
 // blow as it lands and the hips and chest carry on turning the way the cut went for a beat after it, then settle
 // through the recovery, so a swing reads as thrown by the whole body rather than stopped at the arm. The turn's way is
@@ -341,11 +362,13 @@ Player.prototype.pose = function (tt, ctx) {
     case PS.IDLE:
       if (this.root > 0 && this.rootKind) { rootPose(r, this.rootKind, this.rootT); break; }   // Sparrow Flurry's thrusts, Quick Draw's stance
       r.spin.scale.y = 1 + Math.sin(ctx.t * 1.6) * 0.012; restPose(r, 1); r.weightLean(this.vx, this.vz, ctx.yaw, ctx.dt);
-      stancePose(this, r, ctx.dt, true); brakePose(r, this.stateTime, r.gaitFrom); break;
+      stancePose(this, r, ctx.dt, true); brakePose(r, this.stateTime, r.gaitFrom); if (this.landDrop) landPose(r, this.landT, this.landDrop); break;
     case PS.WALK:
       playerGait(r, this, ctx.dt, ctx.yaw); restPose(r, 1); r.weightLean(this.vx, this.vz, ctx.yaw, ctx.dt); stancePose(this, r, ctx.dt, false);
       if (r.gaitStart) pushPose(r, this.stateTime);
+      if (this.landDrop) landPose(r, this.landT, this.landDrop);
       break;
+    case PS.CLIMB: climbPose(r, this.climb ? this.climb.kind : 'vault', this.climb ? clamp((this.climb.t + (tt - this.stateTime)) / this.climb.time, 0, 1) : clamp(tt / CONFIG.player.climb.vaultTime, 0, 1)); break;
     case PS.JUMP: case PS.FALL:
       r.legL.rotation.x = -0.5; r.legR.rotation.x = 0.3; r.kneeL.rotation.x = 0.9; r.kneeR.rotation.x = 0.5; r.armL.rotation.x = -0.9; r.armR.rotation.x = -0.9; break;
     case PS.ROLL: dashPose(r, tt, C.rollTime);   // the dash: a long, low, leaning lunge, blade trailing

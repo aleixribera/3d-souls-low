@@ -79,6 +79,11 @@ function validateData({ visual = true } = {}) {
           && (s.revealMul === undefined || (Number.isFinite(s.revealMul) && s.revealMul > 0)),
           `Model "${id}": spin needs bone (string), axis ('x'|'y'|'z'), non-zero speed (rad/s), and optional positive revealMul.`);
     }
+    { const CK = A.climb, r3c = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);   // (pass 454) context moves' keys
+      need(CK && ['vault', 'climb'].every(k => Array.isArray(CK[k]) && CK[k].length >= 2 && CK[k][0].at === 0 && CK[k][CK[k].length - 1].at === 1
+        && CK[k].every((q, i, all) => (i === 0 || q.at > all[i - 1].at) && ['legL', 'legR', 'armL', 'armR', 'weapon'].every(b => r3c(q[b]))
+          && ['kneeL', 'kneeR', 'elbowL', 'elbowR', 'lean', 'tip', 'head', 'roll', 'crouch'].every(b => Number.isFinite(q[b])))),
+        'ANIM_SETTINGS.climb: vault and climb keys (at least two, `at` rising from 0 to 1), each with [x, y, z] for legL, legR, armL, armR and weapon, and kneeL, kneeR, elbowL, elbowR, lean, tip, head, roll and crouch.'); }
     const Da = A.dash, L = A.land, r3 = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
     const Dk = Da && Da.keys;
     need(Da && num(Da.rise) && Da.lift >= 0 && Da.lift <= 0.3 && Array.isArray(Dk) && Dk.length >= 2 && Dk[0].at === 0 && Dk[Dk.length - 1].at === 1
@@ -636,6 +641,10 @@ function validateData({ visual = true } = {}) {
   const ZP = CONFIG.player.zip;   // (pass 408) the zip
   need(ZP && ['range', 'cone', 'angleWeight', 'levelGap', 'speed', 'gap', 'arrive', 'wait'].every(k => num(ZP[k]) && ZP[k] >= 0) && ZP.speed > 0 && ZP.cone <= Math.PI && ZP.speed * CONFIG.step < PLAYER_DEF.radius + CONFIG.height.railThickness,
     'CONFIG.player.zip needs range, cone (rad, to pi), angleWeight, levelGap, gap, arrive, wait (0 or more) and a speed above 0 that moves less than a body and a rail in a step (no tunnelling).');
+  { const K = CONFIG.player.climb;   // (pass 454) context moves
+    need(K && ['dwell', 'vaultMax', 'depth', 'clear', 'vaultTime', 'climbMax', 'climbTime', 'climbPerM', 'keep', 'landFrom', 'landTime'].every(k => num(K[k]) && K[k] >= 0)
+      && K.pull > 0 && K.pull < 1 && K.vaultMax > CONFIG.height.stepUp && K.climbMax >= K.vaultMax,
+      'CONFIG.player.climb: times (s) and heights (m) 0 or more, pull between 0 and 1, vaultMax above height.stepUp and climbMax at least vaultMax.'); }
   const VT = CONFIG.player.vault;
   need(VT && ['range', 'cone', 'lift'].every(k => num(VT[k]) && VT[k] > 0), 'CONFIG.player.vault needs range (m), cone (rad) and lift (m), all above 0.');
   need(num(LK.side) && LK.side >= 0 && LK.side < Math.PI / 2 && num(LK.sideFlip) && LK.sideFlip >= 0,
