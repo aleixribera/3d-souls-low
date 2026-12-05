@@ -142,7 +142,7 @@
     ] };
   const WHALER = { ...foe, id: 'shWhaler', model: 'shWhaler', name: 'Whaler', flinchTime: 0, staggerTime: 1.6, parriedTime: 2.0,
     description: 'One of Mother Agathe\'s sons, enormous and polite. He bows before he smashes: dodge it. Hand him the storm.',
-    scale: 1.6, bulk: 1.3, radius: 0.7, bodyRadius: 1.0, front: 0.5, lean: 0.3, color: 0xf0b414, weapon: 'club',
+    scale: 1.6, bulk: 1.3, radius: 0.8, bodyRadius: 1.25, front: 0.5, lean: 0.3, color: 0xf0b414, weapon: 'club',
     hp: 300, poise: 130, speed: 2.2, turnRate: 2.0, trackRate: 1.5, approach: 0.5, cooldown: [1.4, 2.3], stun: { time: 2.0 },
     moves: { approach: { style: 'walk' } },
     attacks: [
@@ -171,7 +171,7 @@
     ] };
   const WIFE = { ...foe, id: 'shStormWife', model: 'shStormWife', name: 'Storm Wife', flinchTime: 0.2,
     description: 'A widow who calls the storm down where you stand. Step off the mark before it falls.',
-    scale: 1.3, bulk: 0.9, radius: 0.5, bodyRadius: 0.72, front: 0.3, lean: 0.35, color: 0x18161e, weapon: 'spear',
+    scale: 1.3, bulk: 0.9, radius: 0.55, bodyRadius: 0.85, front: 0.3, lean: 0.35, color: 0x18161e, weapon: 'spear',
     hp: 150, poise: 40, speed: 2.4, turnRate: 3.5, trackRate: 2.4, approach: 0.45, cooldown: [1.6, 2.6],
     moves: { approach: { style: 'stalk', speed: 0.7, burst: 1.2 } },
     attacks: [

@@ -25,7 +25,7 @@ const STORMHOLD = (() => {
     return P.map(([x, z]) => { const d = Math.hypot(x - c[0], z - c[1]) || 1; return [r3(x + (x - c[0]) / d * g), r3(z + (z - c[1]) / d * g)]; }); };
 
   // ---- The palette: night in the storm. Wet black boardwalk, black rock, slate sea; her yellow oilskins carry the colour ----
-  const boards = { floor: 0x5a4a3c, wall: 0x2e2620, ground: 'boards' }, rock = { floor: 0x45474e, wall: 0x2a2c32 }, shingle = { floor: 0x5c5a58, wall: 0x34322e };
+  const boards = { floor: 0x5a4a3c, wall: 0x2e2620, ground: 'boards' }, rock = { floor: 0x45474e, wall: 0x2a2c32 }, shingle = { floor: 0x5c5a58, wall: 0x34322e, ground: 'sand' };
   const yard = { floor: 0x4e4438, wall: 0x2a221c, ground: 'boards' }, deck = { floor: 0x6a5240, wall: 0x3a2a1e, ground: 'boards' };
   // railGuard (as Frostgate's): bodies meet every rail 3 m higher than drawn, so no knock or bolt throws one into the sea.
   const R_ = 'rail', O_ = 'open', railHeight = 0.9, railGuard = 3, KERB = 0.5;
@@ -77,7 +77,7 @@ const STORMHOLD = (() => {
 
   // ---- The land under the floors (the sea's shader sees 12 shores at most) ----
   land.push({ outline: grow(SHORE, 2), top: -0.1, kind: 'rock' });
-  land.push({ outline: [[-120, 0], [-58, -8], [-46, 12], [-52, 36], [-84, 38], [-120, 24]], top: 5.9, kind: 'rock' });   // the point's rock, the lighthouse on its west cliff
+  land.push({ outline: [[-120, 0], [-81, -1.5], [-69, -1.5], [-58, -8], [-46, 12], [-52, 36], [-65, 36.6], [-65, 29], [-77, 29], [-77, 37.4], [-84, 38], [-120, 24]], top: 5.9, kind: 'rock' });   // clear of both stairs (camera-walk: the camera went into the rock on them)   // the point's rock, the lighthouse on its west cliff
   land.push({ outline: [[-84, -20], [-66, -20], [-66, 4], [-84, 4]], top: -0.1, kind: 'rock' });                          // under the rock stair
   land.push({ outline: [[-36, 90], [10, 92], [40, 108], [74, 104], [80, 150], [-10, 158], [-38, 140]], top: 1.0, kind: 'rock' });   // the bay's head, under the try-works and the shed
 
@@ -91,7 +91,7 @@ const STORMHOLD = (() => {
     ['sh-house', -90, 4, 100, E_], ['sh-house', -86, 4, 116, E_], ['sh-house', -56, 4, 131, S_], ['sh-rack', -70, 4, 127, S_], ['sh-rack', -28, 4, 88, W_],
     ['sh-house', -16, 2, 147, S_], ['sh-rack', -32, 2, 143, S_], ['sh-house', 12, 2, 161, S_], ['sh-house', 36, 2, 158, S_], ['sh-rack', 56, 2, 155, S_],
     ['sh-house', 80, 2, 136, W_], ['sh-house', 92, 4, 86, W_], ['sh-house', 92, 4, 70, W_], ['sh-house', 32, 4, 86, E_], ['sh-rack', 32, 4, 70, E_],
-    ['sh-rack', 90, 3, 40, W_], ['sh-house', 94, 3, 24, W_], ['sh-house', 60, 3, 1, N_], ['sh-house', 44, 3, 2, N_],
+    ['sh-house', 94, 3, 24, W_], ['sh-house', 60, 3, 1, N_], ['sh-house', 44, 3, 2, N_],
   ];
   const pieceColors = { plank: 0x5e5650, post: 0x2a2018, dark: 0x0e0c0c, window: 0xffc860, roof: 0x16161a, stone: 0x4a4a50, meat: 0x8a2a1e,
     wall: 0xe0dcd2, band: 0xa81c14, iron: 0x141418 };
