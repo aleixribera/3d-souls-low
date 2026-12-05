@@ -16,8 +16,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
   (`tests/way-finding.cjs`); open: reader 7/13, the squares (`docs/story/way-finding.md`).
 - Notes 18, 10, mashing (282); movement 2 (305, `docs/combat-feel-2026-12-04.md`).
 - Combat: 308, 312b, 316 shipped (v7.301.0: clang, foe armour); faults and next: `docs/combat-rework.md`.
-- Pass 310b (Story): `corvel-isle` on main (3x, 311's foes, intros, auto-run, 60 fps laptop);
-  next: `docs/level1-rebuild-progress.md`. 304 (`wip/pass-304`): hidden 194>79, cut 44>30; fails 5 Corvel tests.
+- Pass 310c (Story): the big island is Corvel (old town retired); scenes glide in and out; bot run all ok;
+  camera hidden 3, cut 5, stair 97. 304 dropped. Next: `docs/level1-rebuild-progress.md`.
 - S4 left: notes 11-13, 15; judges; popup.
 - S4b: Brann 2 (303): giant, Boarding Leap, judge 5/10. Bell Warden monk (290).
   Antlered Hunger redone (288). Big Bertil (289: helm, key thrust). King's Blade (291, BACKLOG). 9 to go.
