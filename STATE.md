@@ -3,6 +3,7 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
+- 458 (Freeflow 8-9): stun, heals; met.
 - 448 (S4b Oswin): kit model, new moves; judge 0/3 (BACKLOG).
 - 449 (Broken): blockout costs timed in turns (`tests/level-cost.cjs`), S walk on clear ground; met.
 - 428+438 (Freeflow combo): met; judges 3/3 (ANIM on recheck); E with no target stuns.
