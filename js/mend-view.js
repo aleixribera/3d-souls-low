@@ -23,7 +23,7 @@ void main() {
   // the glow: an open cylinder (uv.y 0 at its foot), brightest low, fading up; additive
   const glowVert = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
   const glowFrag = `uniform vec3 uColor; uniform float uK; varying vec2 vUv;
-void main() { float a = (1.0 - vUv.y) * (1.0 - vUv.y) * uK; if (a < 0.004) discard; gl_FragColor = vec4(uColor * a, a); }`;
+void main() { float a = (1.0 - vUv.y) * (1.0 - vUv.y) * uK; if (a < 0.004) discard; gl_FragColor = vec4(uColor, a); }`;
   const ringGeo = new THREE.PlaneGeometry(2, 2), glowGeo = new THREE.CylinderGeometry(1, 0.7, 1, 14, 1, true).translate(0, 0.5, 0);
   const threadGeo = new THREE.CylinderGeometry(1, 1, 1, 6, 1, true);
   const add = m => { m.visible = false; m.renderOrder = 2; m.frustumCulled = false; scene.add(m); pooledFx.push(m); return m; };
@@ -32,11 +32,10 @@ void main() { float a = (1.0 - vUv.y) * (1.0 - vUv.y) * uK; if (a < 0.004) disca
       polygonOffset: true, polygonOffsetFactor: -2, uniforms: { uColor: { value: new THREE.Color(C.color) }, uOpacity: { value: C.opacity }, uW: { value: 0.1 }, uLeft: { value: 1 } } })));
     ring.rotation.x = -Math.PI / 2;
     const glow = add(new THREE.Mesh(glowGeo, new THREE.ShaderMaterial({ vertexShader: glowVert, fragmentShader: glowFrag, transparent: true, depthWrite: false,
-      blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uColor: { value: new THREE.Color(C.color) }, uK: { value: 0 } } })));
+      side: THREE.DoubleSide, uniforms: { uColor: { value: new THREE.Color(C.glowColor) }, uK: { value: 0 } } })));   // pale over the sunset deck (additive gold vanished on it)
     return { ring, glow };
   });
-  const threads = Array.from({ length: 2 }, () => add(new THREE.Mesh(threadGeo, new THREE.MeshBasicMaterial({ color: C.color, transparent: true, opacity: 0.7,
-    blending: THREE.AdditiveBlending, depthWrite: false }))));
+  const threads = Array.from({ length: 2 }, () => add(new THREE.Mesh(threadGeo, new THREE.MeshBasicMaterial({ color: C.glowColor, transparent: true, opacity: 0.85, depthWrite: false }))));
   const UP = new THREE.Vector3(0, 1, 0), dir = new THREE.Vector3();
   function render(game) {
     let n = 0, t = 0;
