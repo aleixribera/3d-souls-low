@@ -176,6 +176,12 @@ should be very well supported, copy Batman and Shadow of War inputs").
   holds. Only a held direction or a real turn swings it, slowly. In a fight it frames the crowd and
   never chases the player's facing. When he stops or turns on the spot, it straightens behind where he faces (note 13).
   Main and the Loop work out the exact rule ("figure it out"); the check is in `docs/story/aleix-play-2026-12-05.md`.
+- **The whole boss in view** (Aleix, 2026-12-05 night, v7.309.0: "Boss not visible when playing", his shot
+  `docs/story/aleix-shots/2026-12-05-brann-offscreen.webp`: Brann close in front, only his legs and boots seen, his
+  head and weapon off the top of the frame behind the boss bar). Against a boss the camera sits back and high enough
+  that his whole body, head and weapon glow stay in frame with the player, at every distance, on a phone's shape too;
+  a big boss pulls it further. The boss bar never covers him. Check: frames of every boss fight at close, mid and
+  far range, on desktop and phone shapes; in each the boss's head, weapon and glow are on screen and uncovered.
 - **Calm in combat** (Aleix, 2026-12-05 night, on v7.309.0: "Camera when on combat still moves crazily sometimes"). As
   in Arkham, the fight camera is steady: it settles on a framing and stays, easing only when the fight really moves.
   Zips, counters, vaults, takedowns, foes crossing or dying, a foe joining or leaving never jerk, spin or swing it.
