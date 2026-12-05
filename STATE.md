@@ -81,8 +81,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Broken
 
-- CI RED (302, 22:39): original-names (`bell-warden.js:25`), reconnect-browser, in-page Oswin, Saltgrave twins (passes 290, 299).
-- Release (302, 1 of 2): v7.297.0 went live 1.5 min after CI (image staged in parallel, homelab 1-min poll). Check: a version-only release live <5 min once main is green (`docs/container-updates.md`).
+- Release (318): red releases (11 of 14, v7.286-v7.300) were their commits' red CI: others' breaks pushed on red, the counter test's punish roll (shard 4), the reconnect blink. Both tests fixed; a green main CI run now publishes a version players lack (container.yaml catch-up). v7.301-v7.303 live by 00:48 (tag to players 14-16 min, their own CI). Flaky once: reconnect-browser "menu recovery" (friend dropped, local 1 of 3).
 - Not in CI: `lobby-polish-browser` (flaky), `experience-browser` (320x568). Flaky once: `revive` (164). Both Rush smoke flakes hardened (271).
 
 ## Needs Aleix
