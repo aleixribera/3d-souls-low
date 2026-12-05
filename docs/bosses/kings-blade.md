@@ -1,5 +1,24 @@
 # The King's Blade, the navy's finest (Frostgate)
 
+**Pass 442 (S4b, his figure, 2 of 2):** rebuilt on the shared figure kit (`docs/bosses/figure-method.md`,
+`tools/blender/figure_kit.py`), his design kept. A shaped torso under the greatcoat (chest, waist, traps sloping to the
+shoulders), sleeves over muscled arms creased at the elbow, gloved hands closed round the hilt and the shield's grip,
+riding boots with a heel, instep and toe; the skirt hangs from the belt in folds that deepen to a torn hem at mid-calf;
+the fur mantle one roll broken into locks; a coat front (red revers, gold frogging, a steel gorget) where the flat
+cuirass was; a heater shield, its face bowed, a raised gold rim, the star on it, where the disc was. Every piece shades
+from its smooth sculpt (custom normals), so the cel bands follow the form at the boss budget. The mask is plainer and a
+value step darker with a nose and jaw, the coat a step lighter so its folds read at dusk. The Long Lunge's white bloom
+was the heavy gather on its held wind-up (`js/ultra-boss.js`), not the blade's glint: the lunge is no heavy now
+(`boss-fx.js` `windup: 'none'`; its blue edge is its tell).
+- Checks (`docs/bosses/kings-blade-442/`): 13,673 triangles (40 pieces, every piece shaded from its
+  sculpt); weapon probe as pass 434's within a few cm on every blow (the Salute's plant and the Ice Leap's landing sink
+  by design); in-page `signal|Blade|model|fair` 7/7; Boss Rush alone passes; Rush curve alone 22/24, 68 s a win (as
+  434); the Long Lunge strip before and after (`lunge-before.jpg`, `lunge-after.jpg`).
+- Blind figure judge against the Guilty Gear figure: 0/3 every round (six rounds). The giveaways moved, which is the
+  kit working: slab torso, tube arms and mitten fists (round d), then faceted shoulders and a blotchy face (g), then the
+  face alone (h: "flat featureless slab"), then the face and a doll-like body (j). A duelling mask is featureless by
+  design; the next step is in BACKLOG.
+
 **Pass 434 (S4b, Frostgate):** rebuilt for the island and the freeflow fight. The figure (`tools/blender/kings_blade.py`):
 broader and taller (scale 1.2, shoulders 0.39), a winter greatcoat to the ankle in navy, a shaggy grey fur mantle round
 his shoulders and back, a long torn red cape with folds, a gunmetal duelling mask with black sockets round bigger lit

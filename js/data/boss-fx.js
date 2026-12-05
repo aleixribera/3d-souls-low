@@ -152,7 +152,11 @@ const BOSS_FX = {
     // (pass 434) a third of the gather's light: the full light washed him white on the pale ice (the rime backlog)
     crownsWeight: { impact: 'rime', windup: 'gather', light: 0.35 }, torchTaken: { impact: 'rime', windup: 'gather', light: 0.35 },
     corvel: { impact: 'rime', windup: 'gather', light: 0.35 }, emberLeap: { impact: 'rime', windup: 'gather', light: 0.35 }, shieldBurns: { impact: 'rime' },
-    skateCut: { burst: 0.5 } } },
+    skateCut: { burst: 0.5 },
+    // (pass 442) the Long Lunge is no heavy (no gather, no crack at the blade): its held wind-up drew a white ball of the
+    // parade's light over the blade drawn back across his chest and hid him whole at its parry moment; the blade's blue
+    // edge is its tell
+    kingsReach: { windup: 'none' } } },
   // Vesper, the Pale Meridian (Boss Rush / Practice): cold moonlight silver & ice-cyan glass prisms; past half her
   // strength the eclipse opens, her rings flare violet-silver and her blade trails dark astral mist. (pass 153) Her parried
   // heavies gather nothing: a cyan or violet glow over the crescent read as a roll against its red edge tell (bars-1).

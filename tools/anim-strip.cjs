@@ -8,7 +8,7 @@
 // attack from wind-up to recovery, filmed from the side at a fixed camera, the player standing in front out of reach,
 // `frames` spread over the attack; `every` unused). With CLIP=<file.mp4> every step is also written as a 60 fps clip
 // (ffmpeg on PATH). For boss:<attackId> clips (pass 113): REPEAT=<n> plays the attack n times (the strip keeps the first),
-// VIEW=game films through the game's own camera behind the player instead of from the side; VIEW=other from his other side, VIEW=front from in front at his hips (pass 357). HOLD=<s> (pass 115): every
+// VIEW=game films through the game's own camera behind the player instead of from the side; VIEW=other from his other side, VIEW=front from in front at his hips (pass 357), VIEW=figure his whole body from the front three-quarter (pass 442). HOLD=<s> (pass 115): every
 // hit with a `hold` takes it, for exactly that long (0: never), so a delayed wind-up can be filmed the same way twice.
 // boss:<attackId>@<bossId> (pass 127) picks the boss when two share an attack id. NEAR=<m> (pass 231): the player stands
 // that far in front of him instead, left free (unkillable), so the blows land and what they do to a body shows (a hook's pull). STYLE=<id> (pass 116): drawn in that art style (js/data/styles.js; cel is the game's chosen look).
@@ -213,13 +213,16 @@ const REPEAT = Math.max(1, +process.env.REPEAT || 1), VIEW = process.env.VIEW ||
         const inPhase = (e.phaseIds || []).findIndex(id => (e.baseDef.phases[id].attacks || []).includes(bossAttack));
         if (inPhase > 0 && !(e.baseDef.phases[e.phaseIds[0]].attacks || []).includes(bossAttack)) e.enterPhase(inPhase);
         p.maxHp = p.hp = 1e6;
-        const k = Math.max(1, e.def.scale || 1), far = near || (a.range || 3) + (a.lunge || 0) + (view === 'game' ? 2 : 4);   // the game's camera: nearer, as a player stands
+        const k = Math.max(1, e.def.scale || 1), far = view === 'figure' ? -40 : near || (a.range || 3) + (a.lunge || 0) + (view === 'game' ? 2 : 4);   // the game's camera: nearer, as a player stands
         e.x = e.px = 0; e.z = e.pz = 0; e.yaw = Math.PI / 2;
         p.x = p.px = far; p.z = p.pz = 0; p.yaw = p.pyaw = -Math.PI / 2; p.vx = p.vz = 0;
         const sz = view === 'other' ? -1 : 1;   // (pass 243) VIEW=other: from his other side (his left hand's: Brann's hook), the player on the left
         aim = () => { cam.pos.set(e.x + 1.2 * k, 1.7 * k, 7.5 * k * sz); cam.look.set(e.x + 1.2 * k, 1.1 * k, e.z); };
         // (pass 357) VIEW=front: from in front of him and a little to his left, at his hips, framing his legs (a tabard over the shins)
         if (view === 'front') aim = () => { cam.pos.set(e.x + 5.5 * k, 1.0 * k, e.z + 2.6 * k); cam.look.set(e.x, 0.8 * k, e.z); };
+        // (pass 442) VIEW=figure: his whole body from the front three-quarter at eye level, the player far off out of frame:
+        // the still a figure's blind judge sees (docs/bosses/figure-method.md; frames=1 is his stance as the attack begins)
+        if (view === 'figure') aim = () => { cam.pos.set(e.x + 2.5 * k, 1.2 * k, e.z + 1.45 * k); cam.look.set(e.x, 1.02 * k, e.z); };
         // (pass 136) the attack itself, not what it breaks off into: the player stands beyond reach, past a hit's `abort`
         // distance, so the Gate Drop turned into Shoulder the Gate mid-wind-up (its red halo going blue, judge bars-1)
         for (const h of a.hits) if (h.abort) h.abort = { ...h.abort, beyond: Infinity };
@@ -233,11 +236,13 @@ const REPEAT = Math.max(1, +process.env.REPEAT || 1), VIEW = process.env.VIEW ||
           if (clip && n) for (let i = 0; i < 20; i++) { e.update = function () {}; step(1); delete e.update; film.push(renderer.domElement.toDataURL('image/jpeg', 0.85)); }
           e.x = e.px = 0; e.z = e.pz = 0;
           if (near) { p.x = p.px = far; p.z = p.pz = 0; p.vx = p.vz = 0; p.hp = p.maxHp; p.setState(PS.IDLE); }
-          e.beginAttack(a);
+          if (view !== 'figure') e.beginAttack(a);   // (pass 442) the figure stands at rest: no tell on the blade
           for (let i = 0; i < total; i++) {
             if (!near) { p.x = p.px = far; p.z = p.pz = 0; p.vx = p.vz = 0; }   // the player stays put, out of reach
             if (view === 'game') p.yaw = p.pyaw = Math.atan2(e.x - p.x, e.z - p.z);
+            if (view === 'figure') e.update = function () {};   // (pass 442) the figure holds still: his AI never turns or walks him
             step(1);
+            if (view === 'figure') delete e.update;
             const keep = !n && pick.has(i), shot = clip || keep ? renderer.domElement.toDataURL('image/jpeg', 0.85) : null;
             if (clip) film.push(shot);
             if (keep) shots.push(shot);

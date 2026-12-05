@@ -39,6 +39,11 @@ Check: the page exists and every attack in the data file is on it (`node tests/b
 The style is cel-shaded anime (Aleix, 2026-11-20; `?style=cel`, `js/data/styles.js`). A real Blender model on the
 shared skeleton (`tools/blender/<name>.py` from the closest finished figure, `js/bodykit.js` boneSpec): `.claude/iterate.md`
 "Build". Check: Model Lab front, back, side and silhouette (`MODELLAB.open('<id>')`), and a frame in a fight.
+- **The figure** (pass 442): a humanoid body is built with the figure kit, not plain masses: `docs/bosses/figure-method.md`
+  (`tools/blender/figure_kit.py`: shaped torso, tapered limbs, hands that hold, boots with a foot, cloth with folds,
+  shading from the sculpt), and judged blind against a shipped game's figure (`tools/figure-sheet.cjs`).
+- **A value step**: `value` on a material multiplies its colour (the texture's value, the tint's hue), for a part a
+  step darker or lighter than its texture (the King's Blade's gunmetal mask on a plain linen).
 - **In cel** (pass 118): a body takes the style's `body` bands (flat light steps, no glow passthrough), so its colour is
   its texture's: a material's `tint` sets hue only, so a dark armour needs a dark texture (`wardenPlate`,
   `knightMail`), not a dark tint. Big flat shapes read; small rounded stacks read as a toy.

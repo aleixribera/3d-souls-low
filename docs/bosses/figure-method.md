@@ -1,0 +1,70 @@
+# Boss figures that read as finished (pass 442)
+
+Every new boss figure failed its blind figure judge the same way: Ostrey's coat and arms "faceted slabs" (pass 435),
+the King's Blade "a boxy chest, column limbs, stump feet, a flat disc shield" (pass 434). The cause was the method, not
+the bosses: `toon.py`'s Body is a stack of plain masses by design (cones for limbs, an elliptic loft for the torso, a
+chain and an egg for a boot), and `toon_rig.surface` decimated each piece and lit the result by its own triangles. This
+page is the shared way out. A boss pass reads it before it builds a figure.
+
+## The kit: `tools/blender/figure_kit.py`
+
+On the same `toon.Body` (the rig's rest pose, so every key pose, `softJoints` and the bake still fit `js/rig.js`):
+
+- **Anatomy, not primitives.** `torso()` is a ribcage widest under the arms, ribs narrowing to the waist, a belly, a
+  pelvis, pecs with a shelf under them, glutes, lats tapering the back and traps sloping from the neck to the
+  shoulders. `arm()` is a core that tapers from shoulder to wrist with a deltoid cap, biceps, triceps, a narrow elbow
+  and the forearm's swell below it. `leg()` has quads sweeping out, the inner teardrop over the knee, hamstrings, a calf
+  high on the back of the shin and a thin ankle. Each takes `pad`: a garment is the body grown by its pad, so a coat
+  keeps the chest, the waist and the slope of the shoulders under it.
+- **Hands that hold.** `grip_hand()`: the back of the hand along the forearm, four fingers curled round the handle (one
+  chain each), a thumb over them, an optional gauntlet cuff. Same return as `Body.fist` (`B.grip`), so weapons and
+  shields hang off it unchanged.
+- **Boots with a foot.** `boot()`: the shaft is the shin grown by a pad (it follows the calf), the foot a heel, a high
+  instep, a wide ball and a narrowing toe on a sole with a heel block, and a folded cuff.
+- **Cloth with weight.** `drape()` hangs folds from a hang line (a belt, the shoulders) that deepen and widen to the
+  hem, unevenly spaced (`fold_phase`), each a rounded ridge and a tight valley; `hem()` cuts the bottom along the same
+  folds (and optional rips), so the silhouette ends in cloth, not a ruler; `limb_folds()` creases a sleeve or a
+  trouser leg along its length and bunches it at the bent joint; `fur()` is one roll broken into hanging locks, not a
+  string of balls; `shell()` gives a cape or lame its thickness.
+- **Shading from the sculpt.** `surface()` meshes a field, keeps its smooth high-resolution surface as the piece's normal
+  source and decimates the game mesh to its budget; `FigureRig` (in place of `toon_rig.Rig`) transfers each slot's
+  source normals onto its baked mesh. The game's cel bands and fold ink then follow the sculpted form, not the
+  decimated triangles: no "faceted slabs" at any triangle count. The glTF export carries the custom normals and
+  `pack-baked.cjs` keeps them.
+
+## The budget
+
+A boss has 14,000 triangles (`tests/<boss>-mesh.cjs`). Spend them where the form is: the coat, the torso, the boots and
+hands. Trim, rime and plume tubes are capped hard: a decimated tube gains no shape at the camera. Cut the whole with a
+loop that repeats until it is inside (the decimator falls short of its ratio on small pieces).
+
+## The loop
+
+1. Change the shared anatomy on the bare body first: `blender -b --factory-startup -P tools/blender/figure_render.py --
+   figure_mannequin <out.png> [yaw]` (front three-quarter at 25, side at 90).
+2. The boss in Blender's cel look, fast (under a minute): `figure_render.py -- <stem> <out.png> [yaw] [height] [hide]`
+   (`hide`: slots left out, e.g. `boots,trousers` to find what pokes through a skirt). Its bands come from the surface
+   normal (shadow, mid, lit) and an ink hull; the hull can show as black specks in deep fold valleys that the game's
+   screen-space ink never draws.
+3. The game's own frame, the one the judge sees: `STYLE=cel VIEW=figure TILE=900x1200 node tools/anim-strip.cjs
+   boss:<attackId> <out.jpg> 1 1 1 900 1200` (his stance as an attack begins, the whole body from the front
+   three-quarter).
+4. The blind judge: `node tools/figure-sheet.cjs <frame> <reference>` (a shipped game's finished figure, full body), three
+   fresh judges, most decide. Fix the one giveaway they name and shoot again.
+
+## What the judges caught (keep adding)
+
+- 434 King's Blade: boxy chest, column limbs, stump feet, a flat disc shield.
+- 435 Ostrey: the coat and arms as faceted slabs.
+- 442 King's Blade, round by round on the kit (each fix moved the judges' giveaway somewhere else, which is the sign it
+  worked):
+  - a flat cuirass on the coat read as "a slab torso" whatever its shading: a coat front (lapels, frogging, buttons, a
+    gorget) on the shaped torso does the same job and reads as cloth over a body;
+  - mitten fists and tube arms: `grip_hand` and `arm` cured them;
+  - a dark coat drawn as "one dark shell": at the game's dusk light a near-black cloth loses its bands, so give it
+    folds deep enough to cast fold ink (`drape`, `limb_folds`) and a tint a step lighter than the colour you mean;
+  - fur and shoulder pieces "faceted lumps": fine noise on `fur` turns into facets once decimated (`grain=0`), and a
+    small piece needs triangles in proportion to how much silhouette it carries, not to its size;
+  - a face: a mask's texture mottling read as "blotchy", a pale rim and a heavy smoothing pass as "a featureless
+    slab". A face needs a few strong planes (brow, nose, jaw) and one dark mouth line that survive the cel bands.
+

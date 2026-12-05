@@ -47,14 +47,14 @@
     proportions: { shoulderX: 0.39, torsoW: 0.22, torsoD: 0.16, armR: 0.065, legR: 0.085, headR: 0.15, handR: 0.06, footLen: 0.32 },
     posture: PST,
     materials: {
-      mask: { tex: 'rogueSteel', tint: 0x9aa6ba, decay: 0, rim: 0.6 },   // (pass 434) a gunmetal duelling mask, black sockets round the lit slits (pass 291's pale mask read as a blank at the game camera)
+      mask: { tex: 'abbeyLinen', tint: 0x8a96aa, value: 0.6, decay: 0, rim: 0.25 },   // a gunmetal duelling mask, black sockets round the lit slits (pass 434; pass 291's pale mask read as a blank); (pass 442) plain and even, a value step down (in cel the tint is the hue, the texture the value) with a low rim, so its bands show the brow, nose and jaw (rogueSteel's mottling and a pale rim read to the figure judges as a blank or crude face)
       eye: { glow: 0xc8f6ff },   // ice-blue light in the mask's slits
       dark: { tex: 'ashSoot', tint: 0x14141c, decay: 0.2 },
       hair: { tex: 'ashSoot', tint: 0x15131a, decay: 0 }, hat: { tex: 'ashSoot', tint: 0x16161c, decay: 0, rim: 0.3 },
       plume: { tex: 'abbeyLinen', tint: 0xf2f6ff, decay: 0, rim: 0.5 },
       steel: { tex: 'rogueSteel', tint: 0x9aa6bc, decay: 0, rim: 0.8 },   // cuirass, pauldron, vambrace, knee cops: (pass 434) gunmetal, so the blade stays the brightest thing on him
       fur: { tex: 'margitFur', tint: 0x5a606c, decay: 0.1 },   // (pass 434) the winter fur mantle round his shoulders
-      coat: { tex: 'rogueHood', tint: 0x2a44b8, decay: 0.15 },   // (pass 434) a navy a step over ashSoot, which drew him all black beside the darker steel and fur (duelistVelvet drew purple; pass 291's bright blue read as a toy soldier)
+      coat: { tex: 'rogueHood', tint: 0x3450c8, decay: 0.15 },   // navy (pass 434: ashSoot drew him all black, duelistVelvet purple, pass 291's bright blue a toy soldier); (pass 442) a step lighter, so the coat's folds read in the dusk arenas
       trim: { tex: 'rottenCloth', tint: 0x8a1818, decay: 0.1 },   // collar, cuff, sash and the torn cape: an old blood red
       gold: { tex: 'abbeyLinen', tint: 0xd8b04a, decay: 0.1, rim: 0.5 },   // (pass 291) brass gone dull with salt, still clear yellow (pass 269: worn gilt went orange-red in the warm light)
       trousers: { tex: 'ashSoot', tint: 0x161a2e, decay: 0.1 }, boots: { tex: 'ashSoot', tint: 0x1a1818, decay: 0 },

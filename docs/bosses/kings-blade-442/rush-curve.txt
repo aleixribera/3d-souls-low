@@ -1,0 +1,5 @@
+[remote-test] running on aleix-fedora (load 2.12): node tools/weapon-probe.cjs kingsBlade > .scratch/p442g/probe.txt 2>&1; tail -25 .scratch/p442g/probe.txt; echo ===SHOTS; STYLE=cel VIEW=figure TILE=900x1200 node tools/anim-strip.cjs boss:kingsReach .scratch/p442g/fig-k.jpg 1 1 1 900 1200 2>&1 | tail -1; STYLE=cel HOLD=0 node tools/anim-strip.cjs boss:kingsReach .scratch/p442g/lunge-k.jpg 14 2 1.9 2>&1 | tail -1; echo ===INPAGE; node tests/solo-browser.cjs 'signal|Blade|model|fair' 2>&1 | tail -15; echo ===RUSH; node tests/rush-alone-browser.cjs 2>&1 | tail -6; echo ===CURVE; ONLY=kingsBlade node tools/rush-curve.cjs bosses 24 2>&1 | tail -6
+  1.5 s  regression: every duel runs 20 s and the enemy engages: kingsBlade
+# alone, 24 fights each at the pace for 0 won (x0.90), no abilities, the default bot
+kingsBlade     wins 22/24  falls 0.08  time 66s  win time 68s  taken 68  swift 0  s/break -
+TOTAL          wins 22/24  falls 0.08  win time 68s  damage: plain 92% counter 8% finisher 0% power 0% other 0%  deflects 0.2 opens 1.8 counters 1.1 hits 16.5 dodges 1.4 dashes 8.6 a minute

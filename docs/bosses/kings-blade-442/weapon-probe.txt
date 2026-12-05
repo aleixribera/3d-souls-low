@@ -1,0 +1,16 @@
+oathGuard            floor -0.09  hidden    0  held hand's worst gap 0  windup@0.02 sinks 0.09
+theAnswer            floor     0  hidden 0.06  held hand's worst gap 0  active@0.38 hidden, active@0.48 hidden, windup@0.22 hidden
+keepingRiver         floor     0  hidden 0.01  held hand's worst gap 0  windup@0.48 hidden
+kingsReach           floor     0  hidden    0  held hand's worst gap 0  
+shieldWall           floor     0  hidden 0.09  held hand's worst gap 0  active@0.00 hidden, active@0.10 hidden, active@0.20 hidden, active@0.30 hidden
+crownsWeight         floor -0.06  hidden    0  held hand's worst gap 0  active@0.20 sinks 0.05
+givesGround          floor     0  hidden 0.05  held hand's worst gap 0  windup@0.27 hidden, windup@0.37 hidden
+theTurn              floor     0  hidden 0.03  held hand's worst gap 0  active@0.02 hidden
+rimStrike            floor     0  hidden    0  held hand's worst gap 0  
+skateCut             floor     0  hidden    0  held hand's worst gap 0  windup@0.48 hidden
+reachPunish          floor     0  hidden    0  held hand's worst gap 0  
+torchTaken           floor -0.69  hidden    0  held hand's worst gap 0  active@0.08 sinks 0.42, active@0.18 sinks 0.42, active@0.28 sinks 0.42, active@0.38 sinks 0.42, active@0.48 sinks 0.42, active@0.58 sinks 0.69
+corvel               floor -0.68  hidden    0  held hand's worst gap 0  active@0.08 sinks 0.41, active@0.18 sinks 0.41, active@0.28 sinks 0.41, active@0.38 sinks 0.41, active@0.48 sinks 0.41, active@0.58 sinks 0.61
+hungerCuts           floor -0.09  hidden    0  held hand's worst gap 0  active@0.08 sinks 0.07
+emberLeap            floor -1.03  hidden    0  held hand's worst gap 0  active@0.05 sinks 0.13
+shieldBurns          floor -0.28  hidden  0.1  held hand's worst gap 0  active@0.10 hidden, active@0.20 hidden, active@0.30 hidden, windup@0.00 hidden, windup@0.10 hidden, active@0.42 sinks 0.09

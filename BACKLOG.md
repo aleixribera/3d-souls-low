@@ -36,7 +36,7 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 
 ## S4b (boss models)
 - Aldric (294): judge picks new over old 6/10; left: blank face at the game camera, purple too bright, no phone frame (rush-clip 390x844 timed out), heavy blows sink the blade into the floor (`weapon-probe`).
-- King's Blade (434, 1 of 2): figure judge vs Guilty Gear 0/4: boxy chest, column limbs, stump feet, disc shield; the Long Lunge's parry bloom covers him.
+- King's Blade (442, figure kit): judge still 0/3 after six rounds; the body is fixed, the giveaway is now the mask ("featureless face"), then no neck and the coat as one mass. Next: neck and jaw under a half mask, longer legs.
 - Hale and Harrow (pass 299): 4/10, size fixed; open: Harrow's mixed colours, Saltgrave move names, no duo move, `weapon-probe hale`.
 - Cut (pass 435): Ostrey's figure judge FAIL (3/3, 2 rechecks): coat and arms read as faceted slabs; sculpt him in SDF (`sdf_sculpt.py`). Brann's Wheel: tiny red tell under a big cyan ring (bars 3/3).
 - Kindling Tree (pass 295, 6/10 vs Elden Ring): face above the game camera; bigger eye glow, lower face.
