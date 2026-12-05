@@ -1,0 +1,2 @@
+foes by island: corvel 57, mosshorn 20, hookrock 22, hushfall 25, frostgate 56, confettikey 62 (trend +3.9 an island)
+confettikey-blockout: 62 foes in 8 processions (4 5 7 8 9 4 9 16), band 8, stage 2300 m2, from emberisle, build 0.1 ms (Corvel 10.5): ok

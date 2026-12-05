@@ -57,7 +57,7 @@ for (const w of G.wash) assert.ok(onFloor(w), `the pool at ${w.x}, ${w.z} stands
 assert.ok(G.wash.some(w => Math.hypot(w.x - boss.enemies[0].spawn.x, w.z - boss.enemies[0].spawn.z) < 30), 'water in Hollis\'s court');
 
 // The baked houses match the layout.
-execFileSync(process.execPath, [path.join(__dirname, '..', 'tools', 'aurel-houses.cjs'), '--check'], { stdio: 'inherit' });
+execFileSync(process.execPath, [path.join(__dirname, '..', 'tools', 'bake-houses.cjs'), 'aurel', '--check'], { stdio: 'inherit' });
 
 // Cheap to build: the level's script against Corvel's, timed so noise can't fail it (tests/level-cost.cjs).
 const cost = require('./level-cost.cjs').levelCost(ctx, 'aurel.js', 'Aurel'), mine = cost.mine, corvel = cost.corvel;

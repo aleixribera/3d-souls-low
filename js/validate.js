@@ -1848,6 +1848,9 @@ function validateRooms(L, where, need, num, visual = true) {
     if (T && T.shops !== undefined) check(T.shops && cols(T.shops.ground) && cols(T.shops.paint) && cols(T.shops.awnings) && share(T.shops.awning),
       `${where}: townLook.shops needs ground, paint and awnings lists of colours, and an awning share 0..1.`);   // pass 270
     if (T && 'desert' in T) check(typeof T.desert === 'boolean', `${where}: townLook.desert must be true or false (plain plaster fronts, js/town.js).`);   // pass 433
+    if (T && T.carnival !== undefined) { const C = T.carnival;   // pass 460, Confetti Key (js/town.js carnivalFront)
+      check(C && cols([C.trim]) && cols(C.shutters) && cols(C.bunting) && share(C.balconies) && !T.desert,
+        `${where}: townLook.carnival needs a trim colour, shutters and bunting lists of colours, a balconies share 0..1 (and no desert).`); }
   }
   for (const Hs of Array.isArray(L.houses) ? L.houses : []) {
     const tag = houseTag(Hs);
