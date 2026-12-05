@@ -24,6 +24,10 @@ line. The work keeps going until that check passes, not until a list is done.
   recovery) and counters at once. No queue, no wait for a cancel point.
 - **Shorter zip** ("the reach of the attack is too far, a bit unrealistic, turn it down a little bit"): a little
   shorter than now, still carrying the player into foes a few steps off. The pass picks the distance by play.
+- **Any foe in reach is a target** (Aleix: "Even if I'm not looking at an enemy, if any enemy is inside my attack
+  range, target it"). An attack press with any foe within the zip's reach strikes one, whichever way the player or
+  camera faces: behind, beside, off screen. A held direction only picks which; with none, the nearest. A swing at air
+  happens only when no foe is in reach. Check: scripted presses facing away from a lone foe in reach all land.
 - **Normal, understandable mechanics** ("I don't really understand all combat mechanics, revise them and make them
   more normal"). Revise every combat mechanic against Arkham's core set (strike, counter, evade and vault, stun,
   combo takedown, ground finish): keep what maps onto it, reshape what is close, cut what a newcomer can't explain
