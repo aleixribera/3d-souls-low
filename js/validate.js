@@ -797,6 +797,8 @@ function validateData({ visual = true } = {}) {
     });
     // Pass 96 (PLAN.md "No hidden meters"): the only blows that stagger the player; the wind-up shows it (Enemy.drawWindup).
     if ('heavy' in a) need(a.heavy === true, `${tag}: heavy must be true (or left out).`);
+    // Pass 346: an attack's own hit-pause (js/combat.js makeStrike), in place of the damage formula's capped one.
+    if ('hitstop' in a) need(num(a.hitstop) && a.hitstop >= 0 && a.hitstop <= 0.5, `${tag}: hitstop must be 0 to 0.5 s.`);
     // Per hit (v4.3): its own `box` (an expanding `ring` round the owner when given), its own `impact`, and `leap`.
     for (const h of Array.isArray(a.hits) ? a.hits : []) {
       if ('box' in h) need(h.box && ['w', 'h', 'd', 'fwd', 'y'].every(k => num(h.box[k])), `${tag}: a hit's box needs w, h, d, fwd and y.`);

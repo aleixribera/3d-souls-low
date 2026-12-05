@@ -81,3 +81,16 @@ halberd drill: the hips and chest wind back first and the head drops as the arms
 in-between keys (a last deeper arch before release; the chest and hips drive down first while the arms trail, then
 whip through) and the follow-through carries his weight past the blow before the wrench. Next: the same capture for
 the Three Cuts' heave.
+
+**Pass 346** (Track: Bosses, his fight at the slower pace): measured with `tools/boss-fight-log.cjs` (16 bot fights, a
+new and a skilled player at Corvel's might) and seen at the game camera on his deck (`tools/brann-tells.cjs`).
+- Fixed: Cut the Rigging was 43% of his starts and came up to 8 times running (`noRepeat: 2`, chance .6: now at most
+  2 running); the bill sank 0.3-0.43 m into the deck in the Cleave, the Leap and Kindling (`tools/weapon-probe.cjs`:
+  now 0.1 for one step of the Cleave's bite, 0 elsewhere); the Cleave and the Leap hold the world .22 s on a hit and
+  shake harder; a higher anchor raise and a wider first cut.
+- Fair: no hit through a deflect, no drink cut short, his longest reel 1.4 s, idle in reach 27% (the slower pace).
+  Story win rate 28/32 (pass 329: 14/16). Boss Rush 47/48 before and after.
+- Judges (sheets `brann-346-before.jpg`, `brann-346-after.jpg`; scary and readable): after 6/5/5, before 5/5/6. Not met.
+  All three: from behind the player, the Cleave's raise and Cut the Rigging's wind-up read alike, the bill hidden behind
+  his hat and the player's body covering his middle; the Leap is the one that reads (airborne against the sky).
+- Tried and dropped: his Story zone's pace 1.6 to 1.25 (longer punish windows) took the bot's wins to 62/64.

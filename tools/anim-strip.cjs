@@ -25,6 +25,7 @@ const NOVIA = !!process.env.NOVIA;   // NOVIA=1: every key pose's in-between key
 const STYLE = process.env.STYLE ? `?style=${encodeURIComponent(process.env.STYLE)}` : '';
 const TILE = (process.env.TILE || '320x240').split('x').map(Number);   // TILE=<w>x<h> (pass 239): each frame's tile, for a closer look
 const SEQ = process.env.SEQ || '';   // SEQ=<attackId> with states (pass 259): instead of the state frames, that blow's first time through the run, every 3rd step from its wind-up to the end of its recovery
+const SPAN = process.env.SPAN || '';   // SPAN=hit (pass 346): a boss attack's strip ends with its last hit's follow-through
 const REPEAT = Math.max(1, +process.env.REPEAT || 1), VIEW = process.env.VIEW || 'side', HOLD = process.env.HOLD ?? null, NEAR = +process.env.NEAR || 0;
 
 (async () => {
@@ -38,7 +39,7 @@ const REPEAT = Math.max(1, +process.env.REPEAT || 1), VIEW = process.env.VIEW ||
     await page.waitForFunction(() => window.__arenaReady, null, { timeout: 120000 });
     await page.addStyleTag({ content: '#fpsCounter{display:none!important}' });   // #dev shows it; players don't see it (pass 183)
     if (process.env.PATCH) await page.evaluate(fs.readFileSync(process.env.PATCH, 'utf8'));   // PATCH=<file.js> (pass 253): run in the page first, to try a pose before writing it
-    const data = await page.evaluate(async ([move, frames, every, zoom, clip, novia, repeat, view, hold, near, tile, seq]) => {
+    const data = await page.evaluate(async ([move, frames, every, zoom, clip, novia, repeat, view, hold, near, tile, seq, span]) => {
       const trace = [];
       if (novia) for (const P of Object.values(ATTACK_POSES)) for (const h of P.hits || []) delete h.via;
       const STEP = CONFIG.step; let clock = 0;
@@ -216,7 +217,8 @@ const REPEAT = Math.max(1, +process.env.REPEAT || 1), VIEW = process.env.VIEW ||
         for (const h of a.hits) if (h.abort) h.abort = { ...h.abort, beyond: Infinity };
         let held = 0;
         if (hold !== null) for (const h of a.hits) if (h.hold) { h.hold = { ...h.hold, chance: +hold > 0 ? 1 : 0, time: [+hold, +hold] }; held += +hold; }
-        const total = Math.round((phaseSpan(a, 'recovery', a.hits.length - 1)[0] + a.recovery + held) / STEP) + 6;
+        // SPAN=hit (pass 346): the tell and the hit only, from the wind-up's start to the end of the last hit's follow-through
+        const total = Math.round((phaseSpan(a, 'recovery', a.hits.length - 1)[0] + (span === 'hit' ? 0 : a.recovery) + held) / STEP) + 6;
         const pick = new Set(Array.from({ length: frames }, (_, j) => Math.round(j * (total - 1) / Math.max(1, frames - 1))));
         for (let n = 0; n < repeat; n++) {
           e.update = function () {}; step(view === 'game' && !n ? 120 : 40); delete e.update;   // the game's camera settles behind the player first
@@ -248,7 +250,7 @@ const REPEAT = Math.max(1, +process.env.REPEAT || 1), VIEW = process.env.VIEW ||
         g.fillStyle = '#ff0'; g.font = '16px sans-serif'; g.fillText(String(i), (i % cols) * W + 4, Math.floor(i / cols) * H + 18);
       });
       return { strip: cv.toDataURL('image/jpeg', 0.82), film, trace };
-    }, [move, +frames, +every, +zoom, !!CLIP, NOVIA, REPEAT, VIEW, HOLD, NEAR, TILE, SEQ]);
+    }, [move, +frames, +every, +zoom, !!CLIP, NOVIA, REPEAT, VIEW, HOLD, NEAR, TILE, SEQ, SPAN]);
     if (process.env.TRACE || move === 'states') console.log(data.trace.join('\n'));   // TRACE=1: the boss's state each step
     fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
     fs.writeFileSync(out, Buffer.from(data.strip.split(',')[1], 'base64'));

@@ -7,6 +7,7 @@
 // changed only his size, by hand in the snapshot: the world card's model (scale 1.45 to 1.6, bulk 1.25 to 1, bodyRadius 0.9).
 // Pass 303: a hunched giant (scale 1.6 to 2.25, bodyRadius 1.05); the Keelhaul gave way to the Boarding Leap (regenerated).
 // Pass 336: his `stature` (long legs, arms 1.12) with scale 2.25 to 2.05, by hand: as tall as before, the same reach.
+// Pass 346 (regenerated): Cut the Rigging's chance .6, the Cleave and the Leap's hitstop .22 and bigger shakes, noRepeat 2.
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const root = path.join(__dirname, '..');

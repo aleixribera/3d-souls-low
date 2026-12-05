@@ -115,8 +115,10 @@
 
   // Three Cuts: the bill raised high over his right shoulder; cut down across to his left knee, back up across to his
   // right shoulder, then heaved overhead and brought straight down.
-  const highRight = { crouch: 0.1, lean: -0.1, legL: [-0.45, 0, 0], legR: [0.35, 0, 0], spin: [0, -0.7, 0], chest: [-0.1, -0.3, 0], neck: [0, 0.3, 0], head: [0, 0.4, 0],
-    armR: [-2.5, 0, -0.5], elbowR: [-0.6, 0, 0], haft: [-1.1, -0.7, 3.9], armL: [-1.8, 0, -0.4], elbowL: [-0.9, 0, 0] };
+  // (pass 346) cocked out wide to his right at the game camera, the blade beside him, not behind his hat: from in front it
+  // read as the Cleave's raise, a parry tell looking like a roll one
+  const highRight = { crouch: 0.1, lean: -0.1, legL: [-0.45, 0, 0], legR: [0.35, 0, 0], spin: [0, -0.9, 0], chest: [-0.1, -0.45, 0], neck: [0, 0.3, 0], head: [0, 0.4, 0],
+    armR: [-1.7, 0, -1.3], elbowR: [-0.3, 0, 0], haft: [-0.6, -1.5, 3.9], armL: [-1.4, 0, -0.6], elbowL: [-0.8, 0, 0] };
   // (pass 66) The first cut ends upright and wound to his left, the bill run down past his left hip behind him.
   const lowLeft = { crouch: 0.14, lean: 0.12, legL: [-0.55, 0, 0], legR: [0.4, 0, 0], spin: [0, 1.0, 0], chest: [0.1, 0.4, 0], neck: [0, -0.3, 0], head: [0, -0.45, 0],
     armR: [-0.7, 0, 1.0], elbowR: [-0.05, 0, 0], haft: [0.6, 1.7, 3.9], armL: [-0.3, 0, 0.6], elbowL: [-0.7, 0, 0] };
@@ -136,12 +138,12 @@
   // (pass 115, the judge's round 2: "tips back from the ankles like a stiff plank") The hips stay over his feet and sink, the
   // knees bend, the hips and shoulders coil to the bill's side, and the arch is in his upper back: the blow unwinds from there.
   const arched = { crouch: 0.22, lean: -0.1, legL: [-0.6, 0, 0], kneeL: [0.35, 0, 0], legR: [0.45, 0, 0], kneeR: [0.3, 0, 0], spin: [0, -0.35, 0], chest: [-0.55, -0.2, 0], neck: [-0.1, 0.25, 0], head: [-0.05, 0.25, 0],
-    armR: [-3.0, 0, 0.15], elbowR: [-1.1, 0, 0], haft: [-2.75, 0, 3.14], armL: [-2.9, 0, -0.15], elbowL: [-1.2, 0, 0] };
+    armR: [-3.0, 0, 0.1], elbowR: [-0.5, 0, 0], haft: [-2.2, 0, 3.14], armL: [-2.9, 0, -0.1], elbowL: [-0.6, 0, 0] };   // (pass 346) the anchor held high over the hat, its blade seen above it from in front (haft -2.75 hid it behind him)
   // (pass 66) It ends with the blade buried in the floor ahead, his back bent over the haft and his eyes up at you; then he
   // wrenches it out, haft twisting.
   const cleft = { crouch: 0.3, lean: 0.62, legL: [-1.0, 0, 0], kneeL: [0.5, 0, 0], legR: [0.7, 0, 0], kneeR: [0.15, 0, 0], chest: [0.55, 0, 0], neck: [-0.2, 0, 0], head: [-0.3, 0, 0],
-    armR: [-0.55, 0, 0], elbowR: [0, 0, 0], haft: [0.58, 0, 3.14], armL: [-0.5, 0, -0.05], elbowL: [-0.1, 0, 0] };
-  const wrenched = { ...cleft, crouch: 0.34, lean: 0.4, spin: [0, -0.3, 0], chest: [0.4, -0.15, 0], elbowR: [-0.7, 0, 0], elbowL: [-0.6, 0, 0], haft: [0.5, -0.12, 2.7] };
+    armR: [-0.55, 0, 0], elbowR: [0, 0, 0], haft: [0.18, 0, 3.14], armL: [-0.5, 0, -0.05], elbowL: [-0.1, 0, 0] };   // (pass 346) haft .58 sank the head 0.3-0.4 m into the deck (tools/weapon-probe.cjs): it rests on the boards
+  const wrenched = { ...cleft, crouch: 0.34, lean: 0.4, spin: [0, -0.3, 0], chest: [0.4, -0.15, 0], elbowR: [-0.7, 0, 0], elbowL: [-0.6, 0, 0], haft: [0.34, -0.12, 2.7] };
   // (pass 113, the judge's round 0: "the strike has no in-betweens and little follow-through") The blow is thrown from the
   // hips: in the wind-up's last instant he arches a little deeper (the load); in the strike the chest and hips drive down
   // first while the arms and bill trail, elbows bent, and whip through at the end; on impact his weight keeps going, the
@@ -149,15 +151,15 @@
   const load = { t: 0.9, rel: true, crouch: 0.04, lean: -0.08, chest: [-0.12, 0, 0], head: [-0.08, 0, 0] };
   // (pass 303) the Boarding Leap: the anchor's heave from a deep crouch, the spring held; the landing buries him lower.
   const sprung = { ...arched, crouch: 0.5, lean: 0.12, legL: [-1.0, 0, 0], kneeL: [1.0, 0, 0], legR: [0.2, 0, 0], kneeR: [0.9, 0, 0] };
-  const landed = { ...cleft, crouch: 0.42, lean: 0.7, kneeL: [0.8, 0, 0], kneeR: [0.5, 0, 0] };
+  const landed = { ...cleft, crouch: 0.42, lean: 0.7, kneeL: [0.8, 0, 0], kneeR: [0.5, 0, 0], haft: [0.02, 0, 3.14] };   // (pass 346) lower than the cleave's: the head on the deck, not through it
   ATTACK_POSES.pillagerBoard = { ease: { windup: 'inOutSine', active: 'inQuad', follow: 'outCubic', recovery: 'inOutCubic' }, lag: { weapon: 0.08, head: 0.05 },
     hits: [{ windup: sprung, strike: landed, follow: followOn(sprung, landed) }] };
   ATTACK_POSES.pillagerCleave = { ease: { windup: 'inOutSine', active: 'inQuad', follow: 'outCubic', recovery: 'inOutCubic' }, lag: { weapon: 0.08, chest: 0.03, neck: 0.04, head: 0.05 },   // the follow-through carries the strike's speed on: a long chest lag stalled it a frame (tests/pose-via.cjs)
     hits: [{ windup: arched, strike: cleft, follow: wrenched, via: {
       windup: [...POSE_LIBRARY.haftOverheadRaise.keys, load],   // (pass 111) the raise as a person does it (js/data/pose-library.js)
       active: [{ t: 0.4, rel: true, crouch: 0.06, lean: 0.18, chest: [0.32, 0, 0], head: [0.12, 0, 0], armR: [-0.55, 0, 0], armL: [-0.5, 0, 0], elbowR: [-0.5, 0, 0], elbowL: [-0.45, 0, 0], haft: [-0.45, 0, 0] },
-               { t: 0.75, rel: true, lean: 0.08, chest: [0.12, 0, 0], armR: [0.08, 0, 0], armL: [0.08, 0, 0], haft: [0.1, 0, 0] }],
-      follow: [{ t: 0.22, rel: true, crouch: 0.07, lean: 0.12, chest: [0.16, 0, 0], head: [0.18, 0, 0], kneeL: [0.12, 0, 0], haft: [0.06, 0, 0] }],
+               { t: 0.75, rel: true, lean: 0.08, chest: [0.12, 0, 0], armR: [0.02, 0, 0], armL: [0.02, 0, 0], haft: [-0.06, 0, 0] }],   // (pass 346) the whip no longer overshoots the head into the deck
+      follow: [{ t: 0.22, rel: true, crouch: 0.07, lean: 0.12, chest: [0.16, 0, 0], head: [0.18, 0, 0], kneeL: [0.12, 0, 0], haft: [-0.22, 0, 0] }],   // (pass 346) the haft lifts as his body sinks on, so the head stays on the deck
     } }] };
 
   // The Hook: the bill laid out low on his right, the hook turned toward you, his eyes on you over his left shoulder; swept
@@ -230,7 +232,7 @@
   // (pass 242) less deep for his new barrel of a body: at crouch .6 and lean .4 the belly lay on the stones, a judge saw him "sprawled"
   // (pass 243, the weapon judges: "he sprawls sideways") kneeling upright over the stake, his back no more than half bent
   const grounded = { crouch: 0.32, lean: 0.2, legL: [-1.25, 0, 0], kneeL: [1.2, 0, 0], legR: [0.35, 0, 0], kneeR: [1.4, 0, 0], chest: [0.32, 0, 0], neck: [0.1, 0, 0], head: [0.25, 0, 0],
-    armR: [-1.7, 0, 0], elbowR: [-1.2, 0, 0], haft: [1.25, 0, 3.14], armL: [-1.75, 0, -0.1], elbowL: [-1.25, 0, 0] };
+    armR: [-1.7, 0, 0], elbowR: [-1.2, 0, 0], haft: [0.8, 0, 3.14], armL: [-1.75, 0, -0.1], elbowL: [-1.25, 0, 0] };   // (pass 346) 1.25 drove the stake 0.4 m through the deck
   ATTACK_POSES.pillagerKindling = { ease: { windup: 'inOutSine', active: 'outExpo', follow: 'outCubic', recovery: 'inOutCubic' }, hits: [{ windup: skyward, strike: grounded, follow: followOn(skyward, grounded) }] };
 
   // The Firebrand: the burning bill swung back low on his right; a wide sweep across in front of him that leaves a crescent
@@ -276,16 +278,17 @@
   // Harpoon Charge: levelled at the hip and drawn back; a dash and the spike at full reach, as a harpoon. Parry it.
   const thrust = { id: 'captainThrust', name: 'Harpoon Charge', anim: 'thrust', pose: 'pillagerThrust', tracking: { rate: 2.6, commit: 0.4 }, markers: glint(0), minRange: 4.5, dash: { speed: 10.5, from: 0.45 },
     hits: [{ startup: 1.05, active: 0.16, follow: 0.2 }], recovery: 1.02, damage: 34, poise: 50, knock: 7, lunge: 2.5, range: 10, box: THRUST };
-  // Cut the Rigging: down across, back up across, then straight down. Parry all three.
-  const threeCuts = { id: 'captainCombo', name: 'Cut the Rigging', anim: 'sweep', pose: 'pillagerThreeCuts', tracking: { rate: 3.2, commit: 0.75 }, markers: glint(0, 1, 2),
+  // Cut the Rigging: down across, back up across, then straight down. Parry all three. (pass 346) chance .6: at the default .9
+  // it was 43% of his starts.
+  const threeCuts = { id: 'captainCombo', name: 'Cut the Rigging', anim: 'sweep', pose: 'pillagerThreeCuts', tracking: { rate: 3.2, commit: 0.75 }, markers: glint(0, 1, 2), chance: 0.6,
     hits: [{ startup: 0.75, active: 0.14, follow: 0.18 }, { startup: 0.45, active: 0.14, follow: 0.18 }, { startup: 0.85, active: 0.16, follow: 0.3, box: CHOP, damage: 28, hold: { at: 0.6, time: [0.25, 0.6], chance: 0.5, creep: 0.25 } }],
     followUps: [{ attack: 'captainHaftBack', if: 'behind', chance: 0.4 }],
     recovery: 0.95, damage: 22, poise: 30, knock: 5, lunge: 1.8, range: 2.8, box: CUT };
   // Drop Anchor!: heaved back behind his head, held; down into the floor like an anchor into the bay, the sea bursting up
   // round it. Roll it.
   const cleave = { id: 'captainOverhead', name: 'Drop Anchor!', anim: 'chop', pose: 'pillagerCleave', tracking: { rate: 2.2, commit: 0.5 }, rollOnly: true, chance: 0.4,
-    hits: [{ startup: 1.45, active: 0.14, follow: 0.4, hold: { at: 0.55, time: [0.4, 1], chance: 0.6, creep: 0.22 }, impact: { ring: 2.6, crack: 1.4, dust: 12, shake: 0.1, at: 0.85 } }],
-    recovery: 1.32, damage: 58, heavy: true, poise: 80, knock: 8, lunge: 1.4, range: 3.2, box: CLEAVE };
+    hits: [{ startup: 1.45, active: 0.14, follow: 0.4, hold: { at: 0.55, time: [0.4, 1], chance: 0.6, creep: 0.22 }, impact: { ring: 2.6, crack: 1.4, dust: 12, shake: 0.14, at: 0.85 } }],
+    recovery: 1.32, damage: 58, heavy: true, hitstop: 0.22, poise: 80, knock: 8, lunge: 1.4, range: 3.2, box: CLEAVE };   // (pass 346) hitstop: his heaviest blow holds the world a beat past the formula's cap (.16)
   // Reel In: laid out low on his right; swept at your shins and hauled in on a rope like a catch, you with it (roll it:
   // nothing stops it but a roll); then a short chop where it landed you (parry it).
   const hook = { id: 'captainHook', name: 'Reel In', anim: 'sweep', pose: 'pillagerHook', tracking: { rate: 2.6, commit: 0.65 }, markers: glint(1), chance: 0.55,
@@ -314,8 +317,8 @@
   // and come down blade first, the sea bursting up round it. Roll it late; he is stuck wrenching it out after.
   const board = { id: 'captainBoard', name: 'Boarding Leap!', anim: 'chop', pose: 'pillagerBoard', tracking: { rate: 1.8, commit: 0.45 }, rollOnly: true, minRange: 4.5, chance: 0.25,   // (pass 303) under the harpoon's 0.3: the leap is the rarer gap closer
    
-    hits: [{ startup: 1.75, active: 0.16, follow: 0.5, leap: { from: 0.45, max: 11, short: 1.4 }, impact: { ring: 3.0, crack: 2.0, dust: 18, shake: 0.16 } }], recovery: 2.6,
-    damage: 50, heavy: true, poise: 80, knock: 9, lunge: 0, range: 11, box: CLEAVE };
+    hits: [{ startup: 1.75, active: 0.16, follow: 0.5, leap: { from: 0.45, max: 11, short: 1.4 }, impact: { ring: 3.0, crack: 2.0, dust: 18, shake: 0.2 } }], recovery: 2.6,
+    damage: 50, heavy: true, hitstop: 0.22, poise: 80, knock: 9, lunge: 0, range: 11, box: CLEAVE };
 
   // ---- lit: the fire -----------------------------------------------------------------------------------------------------
   // Torch the Harbour! (the phase opener): the bill raised to the sky, the wrap catches; driven down at his feet, a ring of fire runs
@@ -342,7 +345,8 @@
     color: 0x3a2c28, weapon: 'spear', idle: 'guard',
     visual: { skin: 0x4a4440, skinMetal: 0.4, metal: 0.35, roughness: 0.55, rim: 0.9, cloak: true },   // only the box rig's, drawn when the model is off: his look is MODEL_DEFS.pillagerCaptain's
     // hp: the old Captain's (v7.41.0), now over two phases on one bar.
-    hp: 1800, poise: 200, speed: 2.4, turnRate: 3.4, trackRate: 1.6, approach: 0.55, kite: 0.15,
+    hp: 1800, poise: 200, noRepeat: 2, speed: 2.4,   // (pass 346) noRepeat: Cut the Rigging came 8 times running (tools/boss-fight-log.cjs)
+    turnRate: 3.4, trackRate: 1.6, approach: 0.55, kite: 0.15,
     cooldown: [1.18, 2.35], flinchTime: 0, staggerTime: 1.4, parriedTime: 1.9,
     defaultPhases: ['cold', 'lit'],
     phases: {
