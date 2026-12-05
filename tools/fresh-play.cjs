@@ -40,12 +40,17 @@ function install() {
   const { sim } = __arena.tests, STEP = CONFIG.step;
   events.on('playerDeath', () => { F.deaths++; F.died = true; });
   events.on('storyCheckpoint', d => { F.checkpoints.push(d.zone); F.newCp = d.zone; });
-  // (pass 390) Game.render runs whole every 3rd step (camera, glides, HUD, effects on the drawn clock), but only one in
-  // DRAW_EVERY of those frames goes to the GPU, and every frame a shot takes: the frames took 2.75 ms a game step on the
-  // laptop (141 s of a 329 s run), 1.0 ms drawing one in five. Drawing changes no game state (AGENTS.md rule 5); the
-  // bot's fights differ from run to run either way (two runs of one build part within 5 s), the checks come out the same.
+  // (pass 390) While the run walks and fights (F.run), Game.render runs whole every 3rd step (camera, glides, HUD, effects
+  // on the drawn clock) and so do the draw's own hooks (the goal's glow, the indoor blend, tracks: each steps once a
+  // draw), but only one in DRAW_EVERY of those frames goes to the GPU. Every other frame (a shot, a scene, a level's
+  // warm-up) is drawn. The frames took 2.75 ms a game step on the laptop (141 s of a 329 s run), 1.0 ms drawing one in
+  // five. Drawing changes no game state (AGENTS.md rule 5); the bot's fights differ from run to run either way (two
+  // runs of one build part within 5 s), and the checks come out the same.
   const draw = visuals.draw; let drawn = 0;
-  visuals.draw = function () { if (F.drawAll || ++drawn % DRAW_EVERY_ === 0) return draw.apply(this, arguments); };
+  visuals.draw = function () {
+    if (!F.thin || F.drawAll || ++drawn % DRAW_EVERY_ === 0) return draw.apply(this, arguments);
+    const q = this.quality(); for (const h of this.hooks.beforeDraw) h(q); for (const h of this.hooks.afterDraw) h(q);
+  };
   const G = 0.5;
   F.plan = (from, to) => {   // A* over 0.5 m cells of walkable floor (tools/camera-walk.cjs)
     const p = Game.player, r = p.radius + 0.15, key = (i, j, y) => `${i},${j},${Math.round(y * 2)}`;
@@ -108,7 +113,8 @@ function install() {
     return null;
   };
   // Run up to `secs` of game; stops early on a beat: a scene starts, a fight wakes or ends, a checkpoint, a death, stuck.
-  F.run = secs => {
+  F.run = secs => { F.thin = true; try { return F.walk(secs); } finally { F.thin = false; } };
+  F.walk = secs => {
     const p = Game.player, beats = [];
     for (let i = 0, n = Math.round(secs / STEP); i < n; i++) {
       const cut = storyCutscene.active, cutId = storyCutscene.id;

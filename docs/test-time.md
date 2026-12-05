@@ -63,3 +63,44 @@ Not done: the long checks (camera-walk, fresh-play) are bound by their own walk 
 their next cut is in the tools themselves (pass 366's files): fewer steps checked, or `ARENA_FAST` where the clock allows.
 A tool connecting to the warm browser still loads its own page (3.7 s warm against 8.5 s cold); only `solo-browser` and
 `frames.cjs` use the preloaded pages.
+
+## Pass 390: CI under 8 min, and the walking tools
+
+Re-measured after the clean slate (passes 373, 385): CI was already 6.3-7.4 min of jobs on its green runs
+(47514318938, 47513955545, 47516807789: 6.9), with checkout 17-27 s of every job and the node jobs 68-82 s for 38-47 s
+of tests.
+
+| What | Before | After | How |
+|---|---|---|---|
+| CI, push to verdict | 6.9 min of jobs (47516807789); 8.6 two runs earlier | 6.0 / 7.0 / 7.2 min push to verdict, 6.0 / 5.9 / 5.9 of jobs, three green in a row (47518040618, 47518477112, 47518977791; the last two queued 63 and 80 s behind the run before) | below |
+| Checkout, each job | 17-27 s | 2-3 s | sparse checkout with `filter: blob:none`: no `docs/scorecard/`, videos, `docs/` pictures or `design/` webp (about 370 of the tree's 505 MB; no test reads them) |
+| Node jobs (2) | 68-82 s for 38-47 s of tests | 46-73 s for 38-52 s of tests | the checkout; `textures` in 3 parts dealt by cost (`tests/textures.cjs`: its 256 px bakes are ~40 of its 64 px ones; every n-th definition had put two in one part) |
+| In-page shards, longest | 413 s (shortest 226) | 351-357 s | weights from the 5 newest green runs (`tools/shard-weights.cjs`) |
+| `camera-walk` Corvel, `--no-shots` | 676 s laptop (12.0 min, pass 377) | 134 s laptop under load 9; 50 s this PC (walk 37 s) | below |
+| `fresh-play` level 1 | 329 s laptop | 209-259 s laptop (frames 141 s to 39-44 s; the rest is the sim, load 9-11) | below |
+
+The slowest in-page tests stay as they were: the Ultra fights (Hale 108-156 s, the Kindling Tree 134-173 s) and the
+foe halftone (124-171 s) are each one continuous fight or ease, and with ten shards the longest shard holds one of them
+plus about three minutes of others. The lightning audit left with Saltgrave in the clean slate.
+
+**camera-walk.** Its time was not the walk: 6683 steps of game took 676 s because each step's ten probes (the
+camera-to-chest line, nine near-plane rays, two more per foe in a fight) went to three's `intersectObjects` over every
+level mesh, and three walks every triangle of a mesh whose box the ray's line crosses; Corvel's merged meshes hold most
+of its triangles and contain the camera. Now a probe hands three only the meshes whose world box its segment (not its
+line) crosses, and a mesh over 1000 triangles is tested through a 2 m grid of its world-space triangles
+(Moller-Trumbore, two-sided as the walk draws them). A triangle the segment cannot reach is never the nearest hit, so
+the answer is the same, and one probe in 50 is also cast by three on every mesh: any difference fails the walk.
+Corvel before and after: `totals {"hidden":7,"cut":10,"jump":5,"stair":4}`, the same runs of finds at the same steps,
+`FAIL: over the bar` both times (the walk still fails on what it caught); 66762 probes, 1335 checked, 0 differ.
+Walking faster than real time was never the limit: the walk already runs on the test clock as fast as a step computes.
+Fewer samples were not needed and would have lost finds (a cut or snap lasts one to three steps).
+
+**fresh-play.** 2.75 ms of every game step went to frames (Game.render every 3rd step: 141 s of the 329 s run), most of
+it the GPU draw. Now, while the run walks and fights, Game.render and the draw's own hooks still run every 3rd step
+(camera glides, HUD, the goal's glow, the indoor blend), and one frame in five goes to the GPU (`--draw-every=<n>`, 1 as
+before); every shot, scene and warm-up is drawn: 1.0 ms a step. The bot's fights are not the same from run to run
+(two runs of one build already part within 5 s), so the check is the findings: the same 20 checks ok, the same fights
+reached in order, the same checkpoints, the forced death's respawn, console clean.
+
+Not done: the grid probe is still 1.3 ms a probe on the laptop (a 6 m line crosses up to 27 cells of dense merged
+meshes); a cell walk along the segment would cut it further if the walk grows.
