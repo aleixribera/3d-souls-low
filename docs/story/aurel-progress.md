@@ -70,11 +70,42 @@ until the next tier exists.
 - The level `js/levels/aurel.js` (id `aurel`), its foes `js/levels/aurel-foes.js` (`AUREL_FOES`, keyed by spot id), the
   kinds `js/data/aurel-kinds.js`, their figures `tools/blender/au_*.py` packed in `js/baked/aurel-foes.js`.
 - The gilt: level data `gilt` (`js/gilt.js`, drawn by `js/gilt-view.js`), checked in `js/validate.js`.
-- Behind `#dev`: Practice, Play a level, "Aurel, block-out".
+- Behind `#dev`: Practice, Play a level, "Aurel, as built". Every player reaches it through Hushfall's door (`hf-door`).
+- The houses are baked: `node tools/aurel-houses.cjs` lays the city out (the code in `js/levels/aurel.js`, `layout`),
+  drops every house the game's data check refuses and writes `js/levels/aurel-houses.js`; `tests/aurel-blockout.cjs`
+  fails when it is stale. Why: laid out at load the level cost about Corvel's build in every simulation a test makes.
+- The city draws as a desert town (`townLook.desert`, `H.flat`, `H.dome`, `H.minaret` in `js/town.js`): flat roofs
+  behind parapets, domes on drums, pointed windows, wooden screens, minarets with a balcony and a gold finial.
 
 ## Fight spots
 
-(Filled by the block-out.)
+Up and inland, one road; floors from the quay (sea level) to the court (the top of the city). Who stands where:
+`js/levels/aurel-foes.js`. Counts are play's to set; the trend is a crowd round a few specials that grows toward the palace.
+
+| Spot | Floor | Who | Why there |
+|---|---|---|---|
+| quay | sea level | Hirelings | loading the Governor's gold |
+| customs | sea level | Coin Merchant, Hirelings | coin from the booth, the first `gild` |
+| souk | sea level | Gilt Dancer, Hirelings | the first mover |
+| square | first rise | Gilded Guard, Hirelings | the first watcher: keep moving |
+| mint | first rise | the Mint-Master, Hirelings | the miniboss: bait his Stamp onto his crew; lantern on the way out |
+| bazaar | second rise | two Merchants, Hirelings | coin from two sides |
+| alley | second rise | two Dancers | a narrow street fight |
+| caravan | second rise | Guard, Dancer, Hirelings | the first fountain (water washes gilt off) |
+| landing | stair landing | two Guards | stand still and both come |
+| terrace | top terrace | Guard, Dancer, Merchant, Hirelings | every idea at once |
+| gate | top terrace | Guard, Hirelings | lantern on the way into the court |
+| court | the top | Hollis | four fountains |
+
+Calls (picked by testing, never targets):
+- Call: streets run a little into each place; where a place's curved rim met a street's side at a graze, its wall stood
+  inside the street (the data check), so those streets run further in (`street(..., { in })`).
+- Call: the alley is narrower than the other streets: the data check refused its wall at the caravan, and a narrow way
+  suits a fight in a street.
+- Call: no "medina" filler of houses facing no street (the data check wants every house to face a floor); the houses
+  fronting the streets and places run deep instead.
+- Call: the raised floors stand on one rock plateau per height, the hull of that height's floors (the sea's shader sees
+  only a few shores).
 
 ## Log
 

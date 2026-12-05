@@ -31,6 +31,7 @@ const FILES = {
   'mosshorn-foes': { sources: ['mh_crew', 'mh_barrelback', 'mh_capman', 'mh_yearling'] },   // (pass 396) Mosshorn's own foes (on tools/blender/hookrock_kit.py)
   'corvel-kinds': { sources: ['cv_thug', 'cv_hauler'] },   // (pass 413) Corvel's foes for freeflow: the Dock Thug (crowd) and the Anchor Hauler (the door Brute's replacement)
   'guststrait-foes': { sources: ['gs_clerk', 'gs_stilt', 'gs_kite', 'gs_vane'] },   // (pass 432) Gust Strait's own foes (tools/blender/gs_kit.py)
+  'aurel-foes': { sources: ['au_hireling', 'au_guard', 'au_merchant', 'au_dancer', 'au_mint'] },   // (pass 433) Aurel's own foes (tools/blender/hookrock_kit.py)
   'young-pirate': { sources: ['young_pirate'] },   // the player, the young pirate (pass 246, PLAN S4: the world card's figure)
   'bellwarden': { sources: ['bellwarden'] },
   'giant': { sources: ['giant'] },

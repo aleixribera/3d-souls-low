@@ -1,0 +1,71 @@
+{
+ "size": "full",
+ "shots": [
+  {
+   "name": "gilt-square-statues",
+   "level": "aurel",
+   "at": [
+    4.43,
+    126.69,
+    3,
+    -0.255
+   ],
+   "eval": "for (const e of Game.enemies) if (e.zone===\"au-square\") { e.setState(ES.CHASE); };Game.enemies.filter(e=>e.zone===\"au-square\"&&e.def.id===\"auHireling\").slice(0,2).forEach(e=>{e.setState(ES.STAGGER);e.stunFor=99;e.gilt=1;e.gildedFor=99;});;Game.player.gilt=0.7;",
+   "wait": 500
+  },
+  {
+   "name": "gilt-mint",
+   "at": [
+    43,
+    170.17,
+    3,
+    0.876
+   ],
+   "eval": "for (const e of Game.enemies) if (e.zone===\"au-mint\") { e.setState(ES.CHASE); };Game.enemies.filter(e=>e.zone===\"au-mint\"&&e.def.id===\"auHireling\").slice(0,1).forEach(e=>{e.setState(ES.STAGGER);e.stunFor=99;e.gilt=1;e.gildedFor=99;});",
+   "wait": 700
+  },
+  {
+   "name": "gilt-bazaar",
+   "at": [
+    30.1,
+    217.6,
+    6,
+    -0.446
+   ],
+   "eval": "for (const e of Game.enemies) if (e.zone===\"au-bazaar\") { e.setState(ES.CHASE); }",
+   "wait": 900
+  },
+  {
+   "name": "gilt-alley",
+   "at": [
+    51.73,
+    237.52,
+    6,
+    0.992
+   ],
+   "eval": "for (const e of Game.enemies) if (e.zone===\"au-alley\") { e.setState(ES.CHASE); }",
+   "wait": 600
+  },
+  {
+   "name": "gilt-terrace",
+   "at": [
+    54.71,
+    332.03,
+    14,
+    -0.668
+   ],
+   "eval": "for (const e of Game.enemies) if (e.zone===\"au-terrace\") { e.setState(ES.CHASE); };Game.enemies.filter(e=>e.zone===\"au-terrace\"&&e.def.id===\"auHireling\").slice(0,1).forEach(e=>{e.setState(ES.STAGGER);e.stunFor=99;e.gilt=1;e.gildedFor=99;});",
+   "wait": 600
+  },
+  {
+   "name": "gilt-court",
+   "at": [
+    25,
+    404,
+    15,
+    0
+   ],
+   "wait": 400
+  }
+ ]
+}

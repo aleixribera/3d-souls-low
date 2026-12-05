@@ -945,12 +945,16 @@ function validateData({ visual = true } = {}) {
     if (d.moves !== undefined) {   // (pass 374) foe movement as data (js/foe-moves.js); its header says what each block does
       const M = d.moves, A = M && M.approach, pair = v => Array.isArray(v) && v.length === 2 && v.every(num) && v[0] >= 0 && v[0] <= v[1];
       const share = v => num(v) && v >= 0 && v <= 1, tag = `Enemy "${d.id}": moves`;
-      need(M && typeof M === 'object' && Object.keys(M).every(k => ['approach', 'pounce', 'flank', 'pack', 'hide', 'riot', 'raise'].includes(k)) && !d.phases,
-        `${tag} holds only approach, pounce, flank, pack, hide, riot and raise, and never on a boss with phases.`);
+      need(M && typeof M === 'object' && Object.keys(M).every(k => ['approach', 'pounce', 'flank', 'pack', 'hide', 'riot', 'raise', 'watch'].includes(k)) && !d.phases,
+        `${tag} holds only approach, pounce, flank, pack, hide, riot, raise and watch, and never on a boss with phases.`);
       // (pass 436) raise: to a body of its own fight lying mending (a zone member's `rise`), and stands it up
       if (M && M.raise !== undefined) need(M.raise && Object.keys(M.raise).every(k => ['range', 'speed', 'time'].includes(k)) && num(M.raise.range) && M.raise.range >= 2 && M.raise.range <= 40
         && num(M.raise.speed) && M.raise.speed > 0 && M.raise.speed <= 3 && num(M.raise.time) && M.raise.time >= 0.3 && M.raise.time <= 5 && num(CONFIG.enemy.raiseReach) && CONFIG.enemy.raiseReach > 0,
         `${tag}.raise needs range (m, 2 to 40), speed (of its own, up to 3) and time (s stood over the body, 0.3 to 5); CONFIG.enemy.raiseReach above 0.`);
+      // (pass 433) watch: its pace while the player stands still (under `below` m/s) and while he moves (js/foe-moves.js)
+      if (M && M.watch !== undefined) need(M.watch && Object.keys(M.watch).every(k => ['below', 'still', 'moving'].includes(k)) && num(M.watch.below) && M.watch.below > 0 && M.watch.below <= 4
+        && num(M.watch.still) && M.watch.still > 0 && M.watch.still <= 4 && num(M.watch.moving) && M.watch.moving >= 0 && M.watch.moving <= 4,
+        `${tag}.watch needs below (m/s, above 0 to 4), still (above 0 to 4) and moving (0 to 4).`);
       if (M && M.riot !== undefined) need(M.riot && Object.keys(M.riot).every(k => k === 'prey') && ['nearest', 'weakest', 'strongest'].includes(M.riot.prey),
         `${tag}.riot is { prey: nearest, weakest or strongest } (whom it goes for in a riot, js/riot.js).`);
       if (A !== undefined) {
@@ -1041,6 +1045,12 @@ function validateData({ visual = true } = {}) {
       && (!('time' in S) || num(S.time) && S.time > 0) && (!('after' in S) || num(S.after) && S.after > 0 && S.after < 1)
       && (!('burst' in S) || S.burst && num(S.burst.range) && S.burst.range > 0 && num(S.burst.time) && S.burst.time > 0),
       `Enemy "${d.id}": stun takes time (s, above 0), after (between 0 and 1) and burst ({ range, time } above 0), and no boss has one.`); }
+    // (pass 433) the gilt (js/gilt.js): a def's own `gilt` { rate, statue, shatter } and a hit's `gild` { ring, add }
+    if ('gilt' in d) { const G = d.gilt; need(G && typeof G === 'object' && !isBossDef(d) && Object.keys(G).every(k => ['rate', 'statue', 'shatter'].includes(k))
+      && Object.values(G).every(v => num(v) && v > 0 && v <= 10), `Enemy "${d.id}": gilt takes rate, statue (s) and shatter, each above 0 to 10; never a boss.`); }
+    for (const a of d.attacks || []) for (const h of [a, ...((a && a.hits) || [])]) if (h && 'gild' in h)
+      need(h.gild && num(h.gild.ring) && h.gild.ring > 0 && h.gild.ring <= 12 && num(h.gild.add) && h.gild.add > 0 && h.gild.add <= 1 && a.signal === 'red',
+        `Enemy "${d.id}" attack "${a.id}": gild is { ring (m, up to 12), add (0 to 1) } on a red attack (it is dodged, never countered).`);
     if ('crowdFoe' in d) need(d.crowdFoe === true && !isBossDef(d), `Enemy "${d.id}": crowdFoe is true (a crowd foe keeps its own bar in Story), never on a boss.`);
     // Pass 402 (Hushfall): `mimic` gives back the last string landed on it (Enemy.feed): gap, wait, keep (s) and strings
     // [{ from: the player's attack ids, answer: a when: 'mimic' attack id, or a list of them by count }]; `backBells` cut
@@ -1317,6 +1327,16 @@ function validateData({ visual = true } = {}) {
       const N = L.noise, keys = ['run', 'roll', 'blow', 'shout', 'hunt', 'creep', 'toll'];
       need(N && typeof N === 'object' && Object.keys(N).every(k => keys.includes(k)) && Object.values(N).every(v => typeof v === 'number' && v >= 0 && v <= 120),
         `${where}: noise takes only ${keys.join(', ')}, each a number from 0 to 120 (m; hunt in s).`);
+    }
+    if ('gilt' in L) {   // (pass 433) what holds still turns to gold (js/gilt.js; its header says what each number is)
+      const G = L.gilt, keys = ['near', 'still', 'build', 'strike', 'shed', 'lock', 'foe', 'foeShed', 'statue', 'shatter', 'shards', 'wash', 'drain'];
+      need(G && typeof G === 'object' && Object.keys(G).every(k => keys.includes(k)) && keys.filter(k => k !== 'wash').every(k => k in G)
+        && ['near', 'still', 'build', 'shed', 'lock', 'foe', 'foeShed', 'statue', 'drain'].every(k => num(G[k]) && G[k] > 0 && G[k] <= 60)
+        && num(G.strike) && G.strike >= 0 && G.strike <= 1 && num(G.shatter) && G.shatter >= 0 && G.shatter <= 2
+        && G.shards && num(G.shards.r) && G.shards.r > 0 && G.shards.r <= 12 && num(G.shards.down) && G.shards.down >= 0 && G.shards.down <= 5 && num(G.shards.gilt) && G.shards.gilt >= 0 && G.shards.gilt <= 1
+        && (G.wash === undefined || (Array.isArray(G.wash) && G.wash.every(w => w && num(w.x) && num(w.z) && num(w.r) && w.r > 0 && w.r <= 12 && (w.y === undefined || num(w.y))))),
+        `${where}: gilt takes ${keys.join(', ')} (all but wash): times and distances above 0 to 60, strike 0 to 1, shatter 0 to 2, shards { r m, down s, gilt 0-1 }, wash a list of { x, z, r, y? }.`);
+      need(G && G.lock < G.build, `${where}: gilt.lock (s held gilded) is shorter than gilt.build (s standing still to gild): the hold must never outlast the warning.`);
     }
     if ('bells' in L) {   // (pass 391) a level's bells (js/game-level.js bells, CONFIG.bells): each hangs on a floor, beside a fight that names it
       const T = L.layout === 'rooms' ? terrainFor(L) : null, ids = new Set();
@@ -1783,6 +1803,7 @@ function validateRooms(L, where, need, num, visual = true) {
       `${where}: townLook needs houses, and plaster, roof and timber lists of colours; patterns of 'ends', 'cross' or 'rail'; oriels and dormers shares 0..1.`);
     if (T && T.shops !== undefined) check(T.shops && cols(T.shops.ground) && cols(T.shops.paint) && cols(T.shops.awnings) && share(T.shops.awning),
       `${where}: townLook.shops needs ground, paint and awnings lists of colours, and an awning share 0..1.`);   // pass 270
+    if (T && 'desert' in T) check(typeof T.desert === 'boolean', `${where}: townLook.desert must be true or false (plain plaster fronts, js/town.js).`);   // pass 433
   }
   for (const Hs of Array.isArray(L.houses) ? L.houses : []) {
     const tag = houseTag(Hs);
@@ -1791,6 +1812,8 @@ function validateRooms(L, where, need, num, visual = true) {
     check(num(Hs.eaves) && Hs.eaves >= 2.5, `${tag}: eaves (its walls' height) must be a number of at least 2.5 m.`);
     check(Hs.kind === undefined || HOUSE_KINDS.includes(Hs.kind), `${tag}: unknown kind "${Hs.kind}" (use ${HOUSE_KINDS.join(' or ')}).`);
     if (Hs.kind !== 'tower') check(Hs.ridge === 'x' || Hs.ridge === 'z', `${tag}: ridge must be 'x' or 'z' (the direction its roof's ridge runs).`);
+    for (const k of ['flat', 'dome', 'minaret']) if (k in Hs) check(typeof Hs[k] === 'boolean', `${tag}: ${k} must be true or false (a flat roof, its dome, a minaret's top: js/town.js flatRoof).`);   // pass 433
+    if (Hs.dome || Hs.minaret) check(!!Hs.flat, `${tag}: a dome or a minaret's top stands on a flat roof (flat: true).`);
     if ('y' in Hs) check(num(Hs.y), `${tag}: y (its base) must be a number.`);
     if ('turn' in Hs) check(turnOk(Hs.turn) && !('rooms' in Hs) && Number.isFinite(Hs.y), `${tag}: turn must be an angle in radians (a turned house has no rooms inside, and stands at its own y).`);
     for (const k of ['stone', 'burning', 'ruined']) if (k in Hs) check(typeof Hs[k] === 'boolean', `${tag}: ${k} must be true or false.`);

@@ -29,6 +29,9 @@
 //     raise  { range, speed, time }   (pass 436, the Wreck Throne's Surgeon) while one of its own fight lies mending (a
 //                                  zone member's `rise`, Enemy.fallMending) within `range` m, it goes to the body at `speed`
 //                                  times its own and, stood over it `time` s unstruck, stands it up at once (Enemy.riseNow)
+//     watch  { below, still, moving }   (pass 433, Aleix's Aurel: what holds still turns to gold) it moves at `still` times
+//                                  its pace while the player stands still (slower than `below` m/s), `moving` times while he
+//                                  moves: Aurel's Gilded Guard creaks forward while you run and rushes the moment you stop
 //     riot   { prey }              (pass 387) whom it goes for in a riot (a zone's `riot`, js/riot.js): `nearest`, `weakest`
 //                                  (whoever is losing: the lowest share of its bar) or `strongest` (the biggest bar)
 //   }
@@ -167,6 +170,7 @@ const FoeMoves = (() => {
       }
     }
     if (goal !== null) toward(e, player, goal, M.flank ? M.flank.weight : M.pack.weight, dist, V);
+    if (M.watch) { const k = Math.hypot(player.vx || 0, player.vz || 0) < M.watch.below ? M.watch.still : M.watch.moving; V[0] *= k; V[1] *= k; }   // (pass 433)
     return inward(e, player, V);
   }
   // (pass 436) `raise`: to the nearest of its own fight lying mending, and over it; true while it goes to one (V its velocity).

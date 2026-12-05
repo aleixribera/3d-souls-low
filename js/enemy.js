@@ -1604,6 +1604,7 @@ class Enemy {
       events.emit('foeFinished', { enemy: this, x: this.x, y: this.y, z: this.z });
       return { died: true };
     }
+    if (this.gildedFor > 0 && typeof gilt !== 'undefined') return gilt.shatter(this, strike, from);   // (pass 433) a gilded statue: any blow shatters it (js/gilt.js)
     if (strike.stun && !this.isBoss()) return this.stunned(strike, kx, kz);   // (pass 420) the stun: through any guard or armour
     const def = this.def;
     // A hit's `counter` (pass 55, the King's Blade): through its wind-up (from `from` of it) it stands behind its shield;
@@ -1826,8 +1827,9 @@ class Enemy {
         break;
       }
       case ES.HURT: flinchPose(r, false, tt / (this.flinchFor || d.flinchTime), tt, this.hitK || 1); break;
-      case ES.STAGGER: if (this.downFor > 0) downPose(r, tt, this.downFor); else flinchPose(r, true, tt / (this.stunFor || d.staggerTime), tt);
-        if (this.stunFor > 0 && !(typeof reducedMotion === 'function' && reducedMotion())) { const w = Math.sin(tt * 7) * 0.12 * clamp(1 - tt / this.stunFor, 0, 1); r.head.rotation.z += w; r.spin.rotation.z += w * 0.4; }   // (pass 420) dazed by the stun: the head and body sway
+      case ES.STAGGER: if (this.gildedFor > 0) flinchPose(r, true, 0.2, 0.12);   // (pass 433) a gilded statue: its pose held (js/gilt.js)
+        else if (this.downFor > 0) downPose(r, tt, this.downFor); else flinchPose(r, true, tt / (this.stunFor || d.staggerTime), tt);
+        if (this.stunFor > 0 && !(this.gildedFor > 0) && !(typeof reducedMotion === 'function' && reducedMotion())) { const w = Math.sin(tt * 7) * 0.12 * clamp(1 - tt / this.stunFor, 0, 1); r.head.rotation.z += w; r.spin.rotation.z += w * 0.4; }   // (pass 420) dazed by the stun: the head and body sway
         break;   // (pass 391) downed by a bell's toll
       case ES.PARRIED: if (this.panicking && tt >= d.panic.after) {   // (S4) running, on fire: arms flung up and flailing, head back
         r.walk(this.walkPhase, 1); r.lean(0.25); r.head.rotation.x = -0.45 + Math.sin(tt * 17) * 0.12;

@@ -728,6 +728,7 @@ globalThis.host = (() => {
     const living = players.filter(p => p.alive());
     if (Game.level.bells) bells.step(Game.level, Game.enemies, [], CONFIG.step, Game.zones);   // (pass 391) the bells: foes downed here; each browser downs its own player (multiplayer.js)
     if (typeof drill !== 'undefined' && drill.on(Game) && living.length) drill.update(Game, CONFIG.step, living);   // (pass 431) a zone's ranks keep their caller's time (js/drill.js)
+    if (Game.level.gilt) gilt.step(Game.level, Game.enemies, [], CONFIG.step);   // (pass 433) the gilt: foes gild here; each browser gilds its own player (multiplayer.js)
     if (Game.level.noise) noise.step(Game.level, Game.enemies, players, CONFIG.step);   // (pass 388) a level's `noise`: what is heard wakes foes (js/game-level.js)
     if (Game.level.heat) groundHeat.step(Game.level, Game.enemies, players, CONFIG.step, []);   // (pass 437) the ground's heat: vents planted and foes burned here; each browser burns its own player (multiplayer.js)
     if (Game.level.wind) wind.step(Game.level, Game.enemies, [], CONFIG.step);   // (pass 432) the gusts: foes pushed here; each browser pushes its own player (multiplayer.js)
@@ -878,6 +879,7 @@ globalThis.host = (() => {
       ...(e.downFor > 0 ? { down: e.downFor } : null),   // (pass 391) downed by a bell's toll, for its pose
       ...(e.mending ? { mending: 1 } : null),   // (pass 436) fallen mending: its clock (js/mend-view.js), a blow finishes it
       ...(e.stunFor > 0 ? { stun: e.stunFor } : null),   // (pass 425) reeling from the stun, for its sway and its ring of stars
+      ...(e.gilt > 0.02 || e.gildedFor > 0 ? { gilt: Math.round(e.gilt * 50) / 50, gilded: e.gildedFor || 0 } : null),   // (pass 433) Aurel's gilt, for its gold (js/gilt-view.js)
       ...(e.cut.length ? { cut: e.cut.slice() } : null),   // (pass 402) the Carillon's bells cut off (attack ids): drawn gone
     })), events: drain ? eventList.splice(0) : [], shots: drain ? bolts.splice(0) : [],
       ...(world && world.kit ? { kit: arenaKit.state(world) } : null),   // the arena kit's clock (js/arena-kit.js)

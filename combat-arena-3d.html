@@ -774,6 +774,7 @@ const GAME_FILES = [
   'data/emberisle-kinds.js',   // (pass 437) Ember Isle's own foes: the Fire-walker, the Ember Sprite, the Coal Bearer and the Firekeeper
   'data/emberisle-models.js',   // (pass 437) their figures and blows
   'data/guststrait-kinds.js',   // (pass 432) Gust Strait's own foes: the Toll Clerk, the Stiltman, the Kite Runner and the Weathervane
+  'data/aurel-kinds.js',   // (pass 433) Aurel's own foes: the Hireling, the Gilded Guard, the Gilt Dancer, the Coin Merchant and the Mint-Master
   'data/bosses/bell-warden.js',
   'data/bosses/giant-skeleton.js',
   'data/bosses/aldric.js',
@@ -816,6 +817,9 @@ const GAME_FILES = [
   'levels/emberisle.js',   // Ember Isle, the Kindling Tree's volcano (PLAN S5)
   'levels/guststrait-foes.js',   // (pass 432) who fights at each of Gust Strait's spots
   'levels/guststrait.js',   // Gust Strait, Old Ostrey's toll town (PLAN S5): the wind's island
+  'levels/aurel-foes.js',   // (pass 433) who fights at each of Aurel's spots
+  'levels/aurel-houses.js',   // its city's houses, baked (tools/aurel-houses.cjs)
+  'levels/aurel.js',   // Aurel, Hollis's golden port (PLAN S5): what holds still turns to gold
   'data/levels.js',
   'levels/kit-shifts.js',   // the arena kit's greybox rooms add themselves to the test levels
   'levels/kit-rooms.js',
@@ -840,6 +844,7 @@ const GAME_FILES = [
   'baked/hollow.js',
   'baked/knight.js',
   'baked/rogue.js', 'baked/executioner.js', 'baked/corvel-crew.js', 'baked/corvel-foes.js', 'baked/captain.js', 'baked/hunger.js', 'baked/hookrock-foes.js', 'baked/hushfall-foes.js', 'baked/hushfall-places.js', 'baked/wreckthrone-foes.js', 'baked/frostgate-foes.js', 'baked/confettikey-foes.js', 'baked/emberisle-foes.js', 'baked/stormhold-foes.js', 'baked/stormhold-places.js', 'baked/mosshorn-foes.js', 'baked/corvel-kinds.js', 'baked/guststrait-foes.js', 'baked/young-pirate.js', 'baked/bellwarden.js', 'baked/giant.js', 'baked/aldric.js', 'baked/ostrey.js', 'baked/castellans.js', 'baked/ringer.js', 'baked/hollis.js', 'baked/oswin.js', 'baked/agathe.js', 'baked/kindling-tree.js', 'baked/kings-blade.js', 'baked/vesper.js',
+  'baked/rogue.js', 'baked/executioner.js', 'baked/corvel-crew.js', 'baked/corvel-foes.js', 'baked/captain.js', 'baked/hunger.js', 'baked/hookrock-foes.js', 'baked/hushfall-foes.js', 'baked/mosshorn-foes.js', 'baked/corvel-kinds.js', 'baked/aurel-foes.js', 'baked/young-pirate.js', 'baked/bellwarden.js', 'baked/giant.js', 'baked/aldric.js', 'baked/ostrey.js', 'baked/castellans.js', 'baked/ringer.js', 'baked/hollis.js', 'baked/oswin.js', 'baked/agathe.js', 'baked/kindling-tree.js', 'baked/kings-blade.js', 'baked/vesper.js',
   'baked/straw-dummy.js',   // the Gull Rock yard's straw dummies (js/levels/gull-rock.js)
   'baked/hound.js',   // the Grave Hound summon's own model (js/summon-beasts.js)
   'baked/guardian.js',   // the Stone Guardian summon's own model (js/summon-figures.js)
@@ -907,6 +912,7 @@ const GAME_FILES = [
   'game-view.js',
   'game-level.js',
   'ground-heat.js',   // (pass 437) a level's `heat`: the ground answers stillness (Ember Isle)
+  'gilt.js',   // (pass 433) a level's gilt: what holds still turns to gold (Aurel)
   'fog-gate.js',   // the fog gate's look (js/finale.js draws it)
   'finale.js',
   'story-cutscene.js',   // the Story frame (PLAN S2): its cutscene player, result and run
@@ -945,6 +951,7 @@ const GAME_FILES = [
   'signal-signs.js',   // freeflow's blue and red signs over a foe's head (pass 408)
   'mark-lines.js',   // each mark over a foe explained once, where it first shows (pass 362; after foe-kit-fx.js)
   'gilt-echo.js',
+  'gilt-view.js',   // (pass 433) the gilt drawn: rings under still bodies, statues, shatters, the fountains' water
   'ember-seams.js', 'ground-fire.js', 'arena-kit-view.js',
   'ground-heat-view.js',   // (pass 437) the ground's heat drawn: warming rings, vents, bursts, burning ground
   'storm-rend.js',

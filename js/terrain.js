@@ -190,9 +190,12 @@ function houseBase(H, regions) {
 }
 function houseRoof(H) {
   const C = CONFIG.houses, w = H.rect[1] - H.rect[0], d = H.rect[3] - H.rect[2];
+  if (H.flat) return H.kind === 'tower' ? Math.min(w, d) * 0.32 * 1.15 + 4.8 : flatDome(H) ? flatDome(H) * 1.15 + 1.6 : 0.8;   // (pass 433) js/town.js flatRoof
   if (H.kind === 'tower') return Math.max(w, d) * C.spire;
   return (H.ridge === 'x' ? d : w) / 2 * C.pitch;
 }
+// A flat-roofed house's dome radius (0: none): most of its smaller side (pass 433, js/town.js flatRoof).
+const flatDome = H => H.dome ? Math.min(H.rect[1] - H.rect[0], H.rect[3] - H.rect[2]) * 0.4 : 0;
 const houseHeight = H => H.eaves + houseRoof(H);
 
 // Build the regions, solids and slabs of a room-style level (cached per level).

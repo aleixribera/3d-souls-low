@@ -17,7 +17,7 @@ assert.ok(L && L.story && L.story.boss === 'ostrey', 'Gust Strait is a Story lev
 const fromFrost = vm.runInContext("((ALL_LEVELS.find(l => l.id === 'frostgate') || { story: {} }).story.doors || []).find(d => d.id === 'fg-door')", ctx);
 assert.equal(fromFrost && fromFrost.to, 'guststrait', `Frostgate's end sails to Gust Strait (it sails to "${fromFrost && fromFrost.to}")`);
 // and its own end sails on to the Wreck Throne (tier 4; pass 436's note: the tier-3 islands slot in before it)
-assert.equal(((L.story.doors || [])[0] || {}).to, 'wreckthrone', "Gust Strait's end sails on to the Wreck Throne");
+assert.equal(((L.story.doors || [])[0] || {}).to, 'aurel', "Gust Strait's end sails on to Aurel, the tier's last (pass 433), which sails to the Wreck Throne");
 const zones = L.gated, boss = zones[zones.length - 1], fights = zones.slice(0, -1);
 const foes = fights.reduce((n, g) => n + g.enemies.length, 0);
 // The built islands before it in the Story's order (Corvel left out: pass 426 made its fights freeflow crowds, a count of

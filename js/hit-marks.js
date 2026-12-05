@@ -130,7 +130,7 @@ const hitMarks = (() => {
   function drawRings() {
     const K = S().stun, real = effectSlots.real(), calm = reducedMotion();
     if (rings.length) for (const e of Game.enemies) {
-      if (!(e.stunFor > 0) || e.state !== ES.STAGGER) continue;
+      if (!(e.stunFor > 0) || e.state !== ES.STAGGER || e.gildedFor > 0) continue;   // (pass 433) a gilded statue is not dazed
       let has = false; for (const R of rings) if (R.foe === e) { has = true; break; }
       if (!has) for (const R of rings) if (!R.foe) { R.foe = e; R.turn = 0; break; }
     }

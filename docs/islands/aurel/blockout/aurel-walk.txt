@@ -1,0 +1,17 @@
+  ok: aurel is a Story level in the page
+  ok: quay: walked in, 3 foe(s) there, settled, walked out
+  ok: customs: walked in, 4 foe(s) there, settled, walked out
+  ok: souk: walked in, 3 foe(s) there, settled, walked out
+  ok: square: walked in, 4 foe(s) there, settled, walked out
+  ok: mint: walked in, 5 foe(s) there, settled, walked out
+  ok: bazaar: walked in, 5 foe(s) there, settled, walked out
+  ok: alley: walked in, 2 foe(s) there, settled, walked out
+  ok: caravan: walked in, 5 foe(s) there, settled, walked out
+  ok: landing: walked in, 2 foe(s) there, settled, walked out
+  ok: terrace: walked in, 7 foe(s) there, settled, walked out
+  ok: gate: walked in, 4 foe(s) there, settled, walked out
+  ok: walked up the last stair to the boss (au-hollis); scenes played: au-opening, au-hollis
+  ok: the boss stands in his arena (hollis, 15.3 m from the player)
+  ok: the result shows once he falls
+  ok: console clean
+walked 512 m, shore to boss, in 107 s of game time (fights settled by script)

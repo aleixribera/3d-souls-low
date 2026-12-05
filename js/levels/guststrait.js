@@ -189,7 +189,7 @@ const GUSTSTRAIT = (() => {
       par: { time: 1300, damage: 450 },
       twoCheckpoints: true,
       tries: [4, 7],   // tier 3, as Frostgate (STORY.md tiers; PLAN S5: boss tries rise tier by tier)
-      doors: [{ id: 'gs-door', x: DOOR[0], z: DOOR[1], yaw: r3(face(DOOR[0], DOOR[1], [G.c[0], G.c[1]])), to: 'wreckthrone', trigger: [DOOR[0] - 1.6, DOOR[0] + 1.6, DOOR[1] - 1, DOOR[1] + 1] }],
+      doors: [{ id: 'gs-door', x: DOOR[0], z: DOOR[1], yaw: r3(face(DOOR[0], DOOR[1], [G.c[0], G.c[1]])), to: 'aurel', trigger: [DOOR[0] - 1.6, DOOR[0] + 1.6, DOOR[1] - 1, DOOR[1] + 1] }],   // (pass 433) on to Aurel, the tier's last, which sails to the Wreck Throne
       cutscenes: [
         // The opening: from your shoulder out over the strait, the mills turning, the great lock far off.
         { id: 'gs-opening', at: 'start', then: { goal: [WALKS.quay.from[0], 3.6, WALKS.quay.from[1]] }, shots: [

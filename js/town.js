@@ -364,7 +364,8 @@ function buildHouse(G, H, TR, rnd, out, bonfires, townLook, frontsGiven = null) 
   const shop = look && look.shop && !H.stone && H.kind !== 'tower' && !H.burning && !H.ruined ? look.shop : null;
   const fronts = frontsGiven || houseFronts(H, TR.regions), stone = !!H.stone || H.kind === 'tower', inner = TR.regions.filter(R => (H.rooms || []).includes(R.id));
   const burnt = !!(H.burning || H.ruined), upperMat = burnt ? M.soot : M.plaster, wallMat = stone ? (burnt ? M.soot : M.stone) : upperMat;
-  const groundTop = stone ? eaves : Math.min(eaves - 2, y + V.groundFloor), jet = k => !stone && fronts.has(k) ? V.jetty : 0;
+  const desert = !!(townLook && townLook.desert);   // (pass 433, Aurel) plain plaster fronts, no timber, no jetty
+  const groundTop = stone ? eaves : Math.min(eaves - 2, y + V.groundFloor), jet = k => !stone && !desert && fronts.has(k) ? V.jetty : 0;
   const cx = (r[0] + r[1]) / 2, cz = (r[2] + r[3]) / 2, T = CONFIG.rooms.wallThickness;
   // The mass, in height bands: the stone ground storey, then the upper storeys, out over the street on its fronts (a
   // piece grows only where it reaches the house's sides). An enterable house leaves room for each of its rooms over
@@ -401,7 +402,8 @@ function buildHouse(G, H, TR, rnd, out, bonfires, townLook, frontsGiven = null) 
       const nw = Math.max(1, Math.floor(S.len / 3.2));
       for (let yy = sf + V.stoneStorey + (H.kind === 'tower' ? 1 : 0.3); yy + 1.9 < eaves - (H.kind === 'tower' ? 3.4 : 0.4); yy += V.stoneStorey)
         for (let i = 0; i < nw; i++) sideBox(G, S, 0.85, 1.7, 0.1, windowMat(true), S.a0 + (i + 0.5) * S.len / nw, yy + 0.85, gr + 0.05);
-    } else {   // timber framing over the upper storeys: rails at each floor, posts, braces at the ends
+    } else if (desert) desertFront(G, S, Math.max(groundTop, sf + V.groundFloor), eaves, M, windowMat, rnd, gr);
+    else {   // timber framing over the upper storeys: rails at each floor, posts, braces at the ends
       const bands = [];
       for (let yy = Math.max(groundTop, sf + V.groundFloor); yy < eaves - 0.6; yy += V.storey) bands.push([yy, Math.min(eaves, yy + V.storey)]);
       if (bands.length) bands[bands.length - 1][1] = eaves;
@@ -452,7 +454,8 @@ function buildHouse(G, H, TR, rnd, out, bonfires, townLook, frontsGiven = null) 
     }
   }
   // Roof.
-  if (H.kind === 'tower') {
+  if (H.flat) flatRoof(G, H, M, r, eaves, rnd);
+  else if (H.kind === 'tower') {
     const w = r[1] - r[0], d = r[3] - r[2], rad = Math.hypot(w, d) / 2 + V.overhang * 0.8, h = houseRoof(H);
     const cone = new THREE.Mesh(new THREE.ConeGeometry(rad, h, 4), M.roof);
     cone.position.set(cx, eaves + h / 2, cz); cone.rotation.y = Math.PI / 4; cone.scale.set(w / Math.max(w, d), 1, d / Math.max(w, d)); G.add(cone);
@@ -523,6 +526,53 @@ function buildHouse(G, H, TR, rnd, out, bonfires, townLook, frontsGiven = null) 
     addFlame(G, cx + (rnd() - 0.5) * 2, top - 0.2, cz + (rnd() - 0.5) * 2, V.fire.roofFlame, null, 0xff8a40);
   }
   if (H.burning || H.ruined) out.smoke.push({ x: cx, y: top, z: cz, k: H.burning ? 1 : V.fire.ruinSmoke });   // a ruin still smoulders
+}
+
+// (pass 433, Aurel) A desert front over its upper storeys: plain plaster, tall windows under pointed heads, now and
+// then a carved wooden screen jutting over the street, a band of tile under the parapet. From b0 to the eaves.
+function desertFront(G, S, b0, eaves, M, windowMat, rnd, gr) {
+  const V = VIS.town, n = Math.max(1, Math.floor(S.len / 2.6)), bay = S.len / n;
+  for (let yy = b0; yy + 2 < eaves - 0.4; yy += V.storey) {
+    const screen = S.len >= 6 && rnd() < 0.3 ? Math.floor(n / 2) : -1;
+    for (let i = 0; i < n; i++) {
+      const a = S.a0 + (i + 0.5) * bay, wy = yy + 1.25;
+      if (i === screen) {   // the screen: a box of dark wood on brackets, its face in fine bars
+        sideBox(G, S, 1.5, 1.9, 0.7, M.timber, a, wy, gr + 0.35);
+        for (let k = -2; k <= 2; k++) sideBox(G, S, 0.06, 1.6, 0.06, M.windowDark, a + k * 0.26, wy, gr + 0.72);
+        sideBox(G, S, 1.7, 0.16, 0.85, M.roof, a, wy + 1.0, gr + 0.4);
+        continue;
+      }
+      if (rnd() > 0.75) continue;
+      const m = windowMat(true);
+      sideBox(G, S, 0.62, 1.25, 0.1, m, a, wy, gr + 0.04);
+      sideBox(G, S, 0.44, 0.44, 0.1, m, a, wy + 0.62, gr + 0.04, Math.PI / 4);   // the pointed head
+      sideBox(G, S, 0.9, 0.1, 0.2, M.plaster, a, wy - 0.68, gr + 0.1);           // the sill
+    }
+  }
+  sideBox(G, S, S.len + 0.1, 0.2, 0.12, M.roof, (S.a0 + S.a1) / 2, eaves - 0.45, gr + 0.05);   // the tile band
+}
+// (pass 433, Aurel) A flat roof behind a parapet (`H.flat`), with a dome on a drum where the house has `dome`; a flat
+// tower (`minaret`) gets a balcony, a slim lantern and a dome under a gold finial. Its height is js/terrain.js houseRoof.
+const HALF_DOME = new THREE.SphereGeometry(1, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2);
+function flatRoof(G, H, M, r, eaves, rnd) {
+  const w = r[1] - r[0], d = r[3] - r[2], cx = (r[0] + r[1]) / 2, cz = (r[2] + r[3]) / 2, R = flatDome(H);
+  const dome = (x, y, z, rad) => { const m = new THREE.Mesh(HALF_DOME, M.roof); m.position.set(x, y, z); m.scale.set(rad, rad * 1.15, rad); G.add(m);
+    townCyl(G, 0.06, 0.1, 0.9, 6, TOWN_MAT.gilt, x, y + rad * 1.15 + 0.4, z); townCyl(G, 0.16, 0.16, 0.2, 8, TOWN_MAT.gilt, x, y + rad * 1.15 + 0.9, z); };
+  if (H.kind === 'tower') {
+    townCyl(G, Math.max(w, d) / 2 + 0.7, Math.max(w, d) / 2 + 0.3, 0.35, 12, M.plaster, cx, eaves + 0.17, cz);
+    townCyl(G, Math.max(w, d) / 2 + 0.7, Math.max(w, d) / 2 + 0.7, 0.8, 12, M.roof, cx, eaves + 0.75, cz);
+    const sr = Math.min(w, d) * 0.32;
+    townCyl(G, sr, sr, 3, 8, M.plaster, cx, eaves + 1.5 + 0.35, cz);
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; townBox(G, 0.5, 1.4, 0.1, M.windowDark, cx + Math.sin(a) * sr, eaves + 2.2, cz + Math.cos(a) * sr, a); }
+    townCyl(G, sr + 0.25, sr + 0.25, 0.25, 8, M.plaster, cx, eaves + 3.4, cz);
+    dome(cx, eaves + 3.5, cz, sr + 0.15);
+    return;
+  }
+  const P = 0.8, t = 0.28;   // the parapet
+  for (const [pw, pd, x, z] of [[w + 0.1, t, cx, r[2] + t / 2], [w + 0.1, t, cx, r[3] - t / 2], [t, d, r[0] + t / 2, cz], [t, d, r[1] - t / 2, cz]])
+    townBox(G, pw, P, pd, M.plaster, x, eaves + P / 2, z);
+  if (R) { const dr = R - 0.25; townCyl(G, dr, dr, 0.7, 18, M.plaster, cx, eaves + 0.35, cz); dome(cx, eaves + 0.7, cz, dr); }
+  else if (w * d > 40 && rnd() < 0.4) townBox(G, 2.2, 2.1, 2.2, M.plaster, cx + (rnd() - 0.5) * (w - 3), eaves + 1.05, cz + (rnd() - 0.5) * (d - 3));   // the stair's hut
 }
 
 // (pass 270, Corvel: "bare plaster walls") A house front's ground storey as a shop, from its street's floor sf up to
