@@ -128,7 +128,7 @@
   const RING = (from, to, width, time) => ({ w: 1, h: 0.6, d: 1, fwd: 0, y: 0.3, ground: true, ring: { from, to, width, time } });   // a ring along the boards (as Agathe's)
   const FLENSER = { ...foe, id: 'shFlenser', model: 'shFlenser', name: 'Flenser', crowdFoe: true,
     description: 'A flenser of Stormhold. Counter the spade; jump the low sweep.',
-    scale: 1.35, bulk: 1, radius: 0.5, bodyRadius: 0.72, front: 0.3, lean: 0.3, reel: 0.6, color: 0xf0b414, weapon: 'spear',
+    scale: 1.35, bulk: 1, radius: 0.5, bodyRadius: 0.72, front: 0.3, lean: 0.3, reel: 1, color: 0xf0b414, weapon: 'spear',
     hp: 110, poise: 18, speed: 3.3, turnRate: 4.5, trackRate: 2.8, approach: 0.4, cooldown: [1.5, 2.6],
     moves: { approach: { style: 'walk' }, pack: { weight: 0.45 } },
     attacks: [

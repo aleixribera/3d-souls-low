@@ -104,7 +104,7 @@ const STORMHOLD = (() => {
     { id: 'lighthouse', at: [-72, 14], y: 6, r: 12, from: [-75, 0], trigger: POINT, way: { x: -71, z: 30, along: 'x', width: 10 } },
     { id: 'stilts', at: [-70, 54], y: 4, r: 11, from: [-71, 42], trigger: [-86, -50, 38, 66], way: { x: -68, z: 66, along: 'x', width: 16 } },
     { id: 'nets', at: [-68, 78], y: 4, r: 10, from: [-69, 66], trigger: [-86, -50, 66, 84], way: { x: -64, z: 88, along: 'x', width: 14 } },
-    { id: 'racks', at: [-58, 104], y: 4, r: 13, from: [-64, 88], trigger: RACKS, way: { x: -42, z: 108, along: 'z', width: 8 } },
+    { id: 'racks', at: [-58, 104], y: 4, r: 13, from: [-64, 88], trigger: RACKS, way: { x: -42, z: 108, along: 'z', width: 12 } },
     { id: 'tryworks', at: [-14, 116], y: 2, r: 12, from: [-26, 108], trigger: TRY, way: { x: -2, z: 128, along: 'z', width: 10 },
       lantern: { x: -4, z: 126, yaw: r3(PI / 2) } },   // the bay's head: the middle of the road
     { id: 'chapel', at: [14, 134], y: 2, r: 12, from: [0, 128], trigger: CHAPEL, way: { x: 30, z: 128, along: 'z', width: 10 } },
