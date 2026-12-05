@@ -333,7 +333,11 @@ Object.assign(Game, {
     const on = c.fightN > 0 && this.mouseHold <= 0 && !c.recenter && p.alive() ? clamp((S.below - boomAt(c.yaw)) / S.below * 2, 0, 1) : 0;
     c.tightA = (c.tightA || 0) + (on - (c.tightA || 0)) * (1 - Math.exp(-S.ease * dt));
     if (c.tightA < 0.01 || this.mouseHold > 0 || c.recenter) { c.tightV = 0; return; }   // the hand takes the camera at once (review 429)
-    const half = Math.atan(Math.tan((CONFIG.camera.fov + (c.fovAdd || 0)) * Math.PI / 360) * camera.aspect) * G.edge;   // the sim's own frame, not the drawn one's feel kicks
+    const vfov = (CONFIG.camera.fov + (c.fovAdd || 0)) * Math.PI / 360, half = Math.atan(Math.tan(vfov) * camera.aspect) * G.edge;   // the sim's own frame, not the drawn one's feel kicks
+    // (pass 450) the frame's height too: a foe a step from the camera's side stands under the frame's foot while it looks
+    // ahead over him (the market corner's Hauler, 20 deg off the view's middle and off screen), so a heading is scored by
+    // the view's own pitch from the camera's own height
+    const cy = c.camY ?? c.pos.y, pitch = Math.atan2(c.look.y - c.pos.y, Math.hypot(c.look.x - c.pos.x, c.look.z - c.pos.z) || 1), vhalf = vfov * G.edge;
     let best = c.yaw, bestScore = -Infinity;
     for (let k = -S.n; k <= S.n; k++) {
       const y = c.yaw + k * S.step, fx = Math.sin(y), fz = Math.cos(y), t = boomAt(y), L = Math.max(0.3, dist * t), cx = p.x - fx * L, cz = p.z - fz * L;
@@ -341,7 +345,10 @@ Object.assign(Game, {
       for (const e of this.enemies) {
         if (!e.fightingPlayer() || e.figure || Math.hypot(e.x - p.x, e.z - p.z) > G.range) continue;
         const rx = e.x - cx, rz = e.z - cz, ahead = rx * fx + rz * fz;
-        if (ahead > 0.5 && Math.abs(Math.atan2(rx * fz - rz * fx, ahead)) < half) score += e.state === ES.WINDUP || e.state === ES.ACTIVE ? S.strike : 1;
+        if (!(ahead > 0.5 && Math.abs(Math.atan2(rx * fz - rz * fx, ahead)) < half && Math.abs(Math.atan2(e.y + e.height * 0.6 - cy, ahead) - pitch) < vhalf)) continue;
+        // a foe winding up or striking counts `strike`; (pass 450) so does the one whose turn is next (js/crowd.js), framed
+        // before its wind-up starts: a turn of the camera takes longer than a thug's wind-up
+        score += e.state === ES.WINDUP || e.state === ES.ACTIVE || e.turnNext ? S.strike : 1;
       }
       if (score > bestScore + 1e-6 || (Math.abs(score - bestScore) < 1e-6 && Math.abs(k) < Math.abs(angDiff(best, c.yaw)) / S.step)) { bestScore = score; best = y; }
     }

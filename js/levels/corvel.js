@@ -184,6 +184,10 @@ const CORVEL = (() => {
     { kind: 'boulders', x: -20, z: -96, yaw: 0.4 }, { kind: 'nets', x: -6, z: -66, yaw: 0.1 },
     { kind: 'crates', x: 12, z: -66, yaw: 0.3 }, { kind: 'barrels', x: -14, z: -72, yaw: 0.7 },
     { kind: 'rack', x: -24, z: -82, yaw: 1.2 }, { kind: 'crates', x: 35, z: -77, yaw: 0.9 }, { kind: 'palm', x: -20, z: -78 }, { kind: 'palm', x: 2, z: -64 },
+    // (pass 450, tools/camera-walk.cjs) a low rock at the foot of the beach wall's end, where the way turns up onto the quay: a
+    // walk hugging that corner put the wall on the boom's line and hid him; round the rock, under his head, the camera keeps the
+    // beach behind him (barrels there, taller than his head, crushed the boom onto him as he passed)
+    { kind: 'boulders', x: 25, z: -61, yaw: 0 },
     // The quay: the catch and the cargo.
     { kind: 'crane', x: 41, z: -36, yaw: E }, { kind: 'crates', x: 38, z: -18, yaw: 0.2 }, { kind: 'cart', x: 26, z: -40, yaw: 1.3 },
     { kind: 'nets', x: 25, z: -12, yaw: 1.4 }, { kind: 'barrels', x: 40, z: -52, yaw: 0.4 }, { kind: 'heap', x: 26, z: -2, yaw: 0.2 },
