@@ -81,3 +81,7 @@ Judges (3 blind, lineup + fights beside Bertil): told apart 1/3, finished 0/3. T
   told apart by stripes, not build. Make the gang one mass: bigger, wider, hunched together, the chain and ball huge.
 - All five small, dark and low in detail next to Bertil's layered props and saturated colour: bigger heads and faces,
   bolder colour blocks (the warders' rust and slate brighter), layered props (keys, lamps, cuffs) that read at 10 m.
+- Glitch sweep (`walk fights --level=hookrock`): the walk is clean (desktop and phone: inside 0, close 0, blocked 0),
+  but the fights show 134 frames where a foe's figure presses into the player in contact (gap under -0.35 m; worst
+  -1.17 m). Mostly the Hound (its long body reaches past its round body radius), the Bolter in hr-gale, the Trusty in
+  hr-laundry. Pass 2: give each kind a body radius (or a stop distance) that fits its figure, then re-run the sweep.

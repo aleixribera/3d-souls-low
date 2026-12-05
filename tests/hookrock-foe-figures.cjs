@@ -3,8 +3,8 @@
 // every piece faces outward (the game culls back faces), every piece a model names is baked and every baked piece worn,
 // each figure inside the project's triangle budget (js/data/models.js triBudget: an enemy's 3,000 a body, the Chain
 // Gang two bodies, the Trusty a miniboss on a boss's), each stands on the floor, and the five builds are told apart by
-// their shapes, not their stripes (critique 367): the Turnkey the tallest and thinnest, the Chain Gang the widest, the
-// Hound longer than it is tall, the Bolter crouched lower than the Turnkey, the Trusty the biggest.
+// their shapes, not their stripes (critique 367): the Turnkey tall and thin, the Chain Gang the widest, the Hound on
+// four legs with its chest level, the Bolter crouched (his posture) with arms to his knees, the Trusty the biggest.
 // Rebuild: blender -b --factory-startup -P tools/blender/run_asset.py -- hr_<kind> --export; node tools/pack-baked.cjs hookrock-foes
 // node tests/hookrock-foe-figures.cjs
 const assert = require('node:assert/strict');

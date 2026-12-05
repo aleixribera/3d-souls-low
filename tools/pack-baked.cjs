@@ -26,8 +26,8 @@ const FILES = {
   'gargoyle': { sources: ['gargoyle'] },
   'sentinel': { sources: ['sentinel'] },
   'captain': { sources: ['brann'] },   // Captain Brann (pass 242, PLAN S4: the world card's figure)
-  'hunger': { sources: ['hunger'] },
-  'hookrock-foes': { sources: ['hr_bolter', 'hr_turnkey', 'hr_chaingang', 'hr_hound', 'hr_trusty'] },   // (pass 380) Hook Rock's own foes (tools/blender/hookrock_kit.py)   // the Antlered Hunger of Mosshorn (pass 257, PLAN S4b: the world card's moss stag)
+  'hunger': { sources: ['hunger'] },   // the Antlered Hunger of Mosshorn (pass 257, PLAN S4b: the world card's moss stag)
+  'hookrock-foes': { sources: ['hr_bolter', 'hr_turnkey', 'hr_chaingang', 'hr_hound', 'hr_trusty'] },   // (pass 380) Hook Rock's own foes (tools/blender/hookrock_kit.py)
   'young-pirate': { sources: ['young_pirate'] },   // the player, the young pirate (pass 246, PLAN S4: the world card's figure)
   'bellwarden': { sources: ['bellwarden'] },
   'giant': { sources: ['giant'] },

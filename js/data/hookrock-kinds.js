@@ -171,7 +171,7 @@
     hp: 170, poise: 60, speed: 3.6, turnRate: 6, trackRate: 2.6, approach: 0.2, kite: 0.3, cooldown: [1.0, 1.6],
     attacks: [
       { id: 'boltFlurry', name: 'Shiv Flurry', anim: 'stab', pose: 'bolterFlurry', tracking: { rate: 3, commit: 0.7 }, markers: glint(3),
-        hits: [{ startup: 0.45, active: 0.1, follow: 0.06 }, { startup: 0.22, active: 0.1, follow: 0.06 }, { startup: 0.22, active: 0.1, follow: 0.06 }, { startup: 0.4, active: 0.12, follow: 0.16 }],
+        hits: [{ startup: 0.45, active: 0.1, follow: 0.06 }, { startup: 0.35, active: 0.1, follow: 0.06 }, { startup: 0.35, active: 0.1, follow: 0.06 }, { startup: 0.45, active: 0.12, follow: 0.16 }],
         recovery: 0.8, damage: 7, poise: 10, knock: 2, lunge: 0.8, range: 2.2, box: { w: 1.2, h: 1.2, d: 1.8, fwd: 1.1, y: 1.0 } },
       { id: 'boltLunge', name: 'Lunge', anim: 'thrust', pose: 'bolterLunge', tracking: { rate: 2.6, commit: 0.5 }, markers: glint(0), minRange: 3, chance: 0.9,
         dash: { speed: 9, from: 0.5 }, hits: [{ startup: 0.5, active: 0.14, follow: 0.2 }], recovery: 1.0, damage: 16, poise: 30, knock: 5, lunge: 2.5, range: 8, box: { w: 1.0, h: 1.2, d: 1.8, fwd: 1.2, y: 0.9 } },
@@ -185,7 +185,7 @@
     hp: 240, poise: 110, speed: 2.4, turnRate: 4, trackRate: 1.8, approach: 0.5, kite: 0.1, cooldown: [1.3, 2.0],
     attacks: [
       { id: 'turnPress', name: 'Press and Strike', anim: 'chop', pose: 'turnkeyPress', tracking: { rate: 2.6, commit: 0.7 }, markers: glint(1),
-        hits: [{ startup: 0.5, active: 0.12, follow: 0.14, damage: 6, knock: 1 }, { startup: 0.9, active: 0.14, follow: 0.24 }],
+        hits: [{ startup: 0.5, active: 0.12, follow: 0.14, damage: 6 }, { startup: 0.9, active: 0.14, follow: 0.24 }],
         recovery: 0.9, damage: 20, poise: 34, knock: 5, lunge: 1.2, range: 2.8, box: { w: 1.4, h: 2.2, d: 2.6, fwd: 1.6, y: 1.1 } },
       { id: 'turnFloor', name: 'Key in the Floor', anim: 'overhead', pose: 'turnkeyFloor', noParry: true, tracking: { rate: 2.0, commit: 0.5 }, chance: 0.8, minRange: 2.5,
         hits: [{ startup: 1.0, active: 0.25, follow: 0.4, impact: { ring: 1.2, crack: 1.6, dust: 14, shake: 0.08, at: 0.7 } }],
