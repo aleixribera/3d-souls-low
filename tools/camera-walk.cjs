@@ -96,6 +96,102 @@ function install() {
     return pts.reverse();
   };
   const rc = new THREE.Raycaster(), v = new THREE.Vector3(), d = new THREE.Vector3(), chest = new THREE.Vector3(), fwd = new THREE.Vector3();
+  // The nearest hit on a probe `far` m long, as rc.intersectObjects(W.meshes)[0] (pass 390; the walk took 12 min on
+  // Corvel, most of it here): three walks every triangle of each mesh whose box the ray's line crosses, for each of a
+  // step's ten probes, and the level's merged meshes hold most of its triangles. Here only meshes whose world box the
+  // probe's segment crosses are tried, and a big one's triangles come from a grid of GRID m cells over the segment's box,
+  // each tested two-sided (the walk draws every material DoubleSide) at its world distance within [0, far], as three
+  // does. A triangle the segment cannot reach is never the nearest hit, so the answer is the same.
+  // Each box and grid is retaken when its mesh's matrix changes (checked every step: W.refresh); an instanced or skinned
+  // mesh, whose triangles its geometry does not place, is always handed to three.
+  W.casts = 0; W.checked = 0; W.differ = [];
+  const cand = [], box = new THREE.Box3(), GRID = 2, BIG = 1000, hitP = new THREE.Vector3();
+  let stamp = new Uint32Array(0), mark = 0;
+  // A mesh's triangles in world space (9 numbers each) and, per cell key, the triangles crossing that cell's box.
+  const grid = o => {
+    const g = o.geometry, pos = g.attributes.position, idx = g.index, n = idx ? idx.count : pos.count, m = o.matrixWorld;
+    const r0 = Math.max(0, g.drawRange.start), r1 = Math.min(n, g.drawRange.start + g.drawRange.count);   // as three's Mesh.raycast reads them
+    const ranges = Array.isArray(o.material) ? g.groups.filter(q => o.material[q.materialIndex]).map(q => [Math.max(q.start, r0), Math.min(q.start + q.count, r1)]) : [[r0, r1]];
+    let count = 0; for (const [a, b] of ranges) count += Math.max(0, Math.floor((b - a) / 3));
+    const T = new Float64Array(count * 9), cells = new Map(), p = new THREE.Vector3();
+    let t = 0;
+    for (const [a, b] of ranges) for (let k = a; k + 2 < b; k += 3, t++) {
+      let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
+      for (let c = 0; c < 3; c++) {
+        p.fromBufferAttribute(pos, idx ? idx.getX(k + c) : k + c).applyMatrix4(m);
+        T[t * 9 + c * 3] = p.x; T[t * 9 + c * 3 + 1] = p.y; T[t * 9 + c * 3 + 2] = p.z;
+        x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); z0 = Math.min(z0, p.z); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); z1 = Math.max(z1, p.z);
+      }
+      for (let i = Math.floor(x0 / GRID); i <= Math.floor(x1 / GRID); i++) for (let j = Math.floor(y0 / GRID); j <= Math.floor(y1 / GRID); j++) for (let l = Math.floor(z0 / GRID); l <= Math.floor(z1 / GRID); l++) {
+        const key = (i * 4096 + j) * 4096 + l, list = cells.get(key); if (list) list.push(t); else cells.set(key, [t]);
+      }
+    }
+    if (stamp.length < count) stamp = new Uint32Array(count);
+    return { T, cells };
+  };
+  // The nearest two-sided hit of the segment on a gridded mesh, or null: Moller-Trumbore on each triangle once.
+  const gridCast = (G, o, dir, far) => {
+    const ox = o.x, oy = o.y, oz = o.z, dx = dir.x, dy = dir.y, dz = dir.z, ex = ox + dx * far, ey = oy + dy * far, ez = oz + dz * far, T = G.T;
+    let best = Infinity; mark++; if (mark === 0xffffffff) { stamp.fill(0); mark = 1; }
+    for (let i = Math.floor(Math.min(ox, ex) / GRID); i <= Math.floor(Math.max(ox, ex) / GRID); i++)
+      for (let j = Math.floor(Math.min(oy, ey) / GRID); j <= Math.floor(Math.max(oy, ey) / GRID); j++)
+        for (let l = Math.floor(Math.min(oz, ez) / GRID); l <= Math.floor(Math.max(oz, ez) / GRID); l++) {
+          const list = G.cells.get((i * 4096 + j) * 4096 + l); if (!list) continue;
+          for (const t of list) {
+            if (stamp[t] === mark) continue; stamp[t] = mark;
+            const b = t * 9, ax = T[b], ay = T[b + 1], az = T[b + 2];
+            const e1x = T[b + 3] - ax, e1y = T[b + 4] - ay, e1z = T[b + 5] - az, e2x = T[b + 6] - ax, e2y = T[b + 7] - ay, e2z = T[b + 8] - az;
+            const px = dy * e2z - dz * e2y, py = dz * e2x - dx * e2z, pz = dx * e2y - dy * e2x, det = e1x * px + e1y * py + e1z * pz;
+            if (det === 0) continue;
+            const inv = 1 / det, sx = ox - ax, sy = oy - ay, sz = oz - az, u = (sx * px + sy * py + sz * pz) * inv;
+            if (u < 0 || u > 1) continue;
+            const qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x, w = (dx * qx + dy * qy + dz * qz) * inv;
+            if (w < 0 || u + w > 1) continue;
+            const d = (e2x * qx + e2y * qy + e2z * qz) * inv;
+            if (d >= 0 && d <= far && d < best) best = d;
+          }
+        }
+    return best < Infinity ? best : null;
+  };
+  W.refresh = () => {
+    const L = W.meshes, n = L.length;
+    if (!W.bx || W.bx.length !== n * 6) { W.bx = new Float64Array(n * 6); W.mx = new Float64Array(n * 12).fill(NaN); }
+    for (let i = 0; i < n; i++) {
+      const o = L[i], e = o.matrixWorld.elements, k = i * 12;
+      let same = true; for (let j = 0; j < 12; j++) { const v = e[j < 3 ? j : j < 6 ? j + 1 : j < 9 ? j + 2 : j + 3]; if (W.mx[k + j] !== v) { same = false; W.mx[k + j] = v; } }
+      if (same) continue;
+      o.__cwGrid = null;
+      if (o.isInstancedMesh || o.isSkinnedMesh) { W.bx.set([-Infinity, -Infinity, -Infinity, Infinity, Infinity, Infinity], i * 6); continue; }
+      if ((o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) > BIG * 3) o.__cwGrid = grid(o);
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      box.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
+      W.bx.set([box.min.x - 1e-4, box.min.y - 1e-4, box.min.z - 1e-4, box.max.x + 1e-4, box.max.y + 1e-4, box.max.z + 1e-4], i * 6);
+    }
+  };
+  W.cast = (o, dir, far) => {
+    const L = W.meshes, B = W.bx, ox = o.x, oy = o.y, oz = o.z, ix = 1 / dir.x, iy = 1 / dir.y, iz = 1 / dir.z;
+    cand.length = 0;
+    for (let i = 0, b = 0; i < L.length; i++, b += 6) {
+      let t0 = 0, t1 = far, a, c;
+      a = (B[b] - ox) * ix; c = (B[b + 3] - ox) * ix; if (a > c) { const s = a; a = c; c = s; } if (a > t0) t0 = a; if (c < t1) t1 = c; if (t0 > t1) continue;
+      a = (B[b + 1] - oy) * iy; c = (B[b + 4] - oy) * iy; if (a > c) { const s = a; a = c; c = s; } if (a > t0) t0 = a; if (c < t1) t1 = c; if (t0 > t1) continue;
+      a = (B[b + 2] - oz) * iz; c = (B[b + 5] - oz) * iz; if (a > c) { const s = a; a = c; c = s; } if (a > t0) t0 = a; if (c < t1) t1 = c; if (t0 > t1) continue;
+      cand.push(L[i]);
+    }
+    let hit;
+    for (const m of cand) if (m.__cwGrid) {
+      const t = gridCast(m.__cwGrid, o, dir, far);
+      if (t !== null && (!hit || t < hit.distance)) hit = { distance: t, point: hitP.copy(dir).multiplyScalar(t).add(o).clone(), object: m };
+    }
+    const rest = cand.filter(m => !m.__cwGrid);
+    if (rest.length) { rc.set(o, dir); rc.near = 0; rc.far = far; const h = rc.intersectObjects(rest, false)[0]; if (h && (!hit || h.distance < hit.distance)) hit = h; }
+    // Kept honest: one probe in 50 is also cast by three on every mesh, and any difference fails the walk.
+    if (++W.casts % 50 === 0) {
+      rc.set(o, dir); rc.near = 0; rc.far = far; const ref = rc.intersectObjects(W.meshes, false)[0]; W.checked++;
+      if (!!ref !== !!hit || (ref && Math.abs(ref.distance - hit.distance) > 1e-3)) W.differ.push(`${ref ? W.name(ref.object) + '@' + ref.distance.toFixed(3) : 'none'} vs ${hit ? W.name(hit.object) + '@' + hit.distance.toFixed(3) : 'none'}`);
+    }
+    return hit;
+  };
   // How a body reads at the camera: `off` more than half its box outside the frame, `small` its drawn height under
   // SMALL_ of the screen's, `veiled` its head and chest both behind level geometry.
   const pt = new THREE.Vector3();
@@ -114,8 +210,7 @@ function install() {
     let blocked = 0;
     for (const k of [0.65, 0.92]) {
       pt.set(b.x, b.y + h * k, b.z); d.copy(pt).sub(camera.position); const L = d.length(); d.normalize();
-      rc.set(camera.position, d); rc.near = 0; rc.far = Math.max(0, L - (b === Game.player ? 0.45 : r + 0.1));
-      if (rc.intersectObjects(W.meshes, false)[0]) blocked++;
+      if (W.cast(camera.position, d, Math.max(0, L - (b === Game.player ? 0.45 : r + 0.1)))) blocked++;
     }
     if (blocked === 2) out.veiled = true;
     return out;
@@ -163,13 +258,12 @@ function install() {
       }
       w.o = [ox, oy, oz]; w.f = (w.f || new THREE.Vector3()).copy(fwd);
       chest.set(p.x, p.y + 1.2, p.z); d.copy(chest).sub(camera.position); const L = d.length(); d.normalize();
-      rc.set(camera.position, d); rc.near = 0; rc.far = Math.max(0, L - 0.45);
-      const hh = rc.intersectObjects(W.meshes, false)[0];
+      W.refresh();
+      const hh = W.cast(camera.position, d, Math.max(0, L - 0.45));
       if (hh) r.hidden = W.name(hh.object) + '@' + hh.distance.toFixed(2) + ' hit ' + hh.point.toArray().map(v => v.toFixed(1)).join(',');   // where it hit, to find a merged mesh's part
-      rc.far = NEAR_;
       for (const sx of [-1, 0, 1]) for (const sy of [-1, 0, 1]) {
-        v.set(sx, sy, 0.5).unproject(camera).sub(camera.position).normalize(); rc.set(camera.position, v);
-        const q = rc.intersectObjects(W.meshes, false)[0];
+        v.set(sx, sy, 0.5).unproject(camera).sub(camera.position).normalize();
+        const q = W.cast(camera.position, v, NEAR_);
         if (q) { r.cut = W.name(q.object) + '@' + q.distance.toFixed(2); break; }
       }
       r.onStair = !!(world.regions && world.regions.some(g => g.kind === 'ramp' && inRegion(g, p.x, p.z)));
@@ -311,10 +405,11 @@ function install() {
     fs.rmSync(frames, { recursive: true, force: true });
     console.log(`clip ${mp4}: ${nf} frames (${(nf / 30).toFixed(1)} s)`);
   }
-  const { stuck, cuts } = await page.evaluate(() => __cw.state);
+  const { stuck, cuts } = await page.evaluate(() => __cw.state), cast = await page.evaluate(() => ({ n: __cw.casts, checked: __cw.checked, differ: __cw.differ }));
+  if (cast.differ.length) errors.push(`the fast probe differed from three's on ${cast.differ.length} of ${cast.checked} checked: ${cast.differ.slice(0, 3).join('; ')}`);
   const count = k => finds.filter(f => f.kind === k).length, tot = Object.fromEntries(Object.keys(BARS).map(k => [k, count(k)]));
   const q = (k, p) => { const l = all.map(f => f[k] || 0).sort((a, b) => a - b); return l[Math.floor((l.length - 1) * p)]; };
-  console.log(`walked ${all.length} steps (${(all.length / 60).toFixed(0)} s), ${all.filter(f => f.onStair).length} on stairs, stuck ${stuck}, cutscenes cut ${cuts}`);
+  console.log(`walked ${all.length} steps (${(all.length / 60).toFixed(0)} s), ${all.filter(f => f.onStair).length} on stairs, stuck ${stuck}, cutscenes cut ${cuts}; ${cast.n} probes, ${cast.checked} checked against three's: ${cast.differ.length} differ`);
   console.log(`camera offset jerk m/step: p50 ${q('jerk', 0.5)} p99 ${q('jerk', 0.99)} max ${q('jerk', 1)}; view turn change deg/step: p50 ${q('turn', 0.5)} p99 ${q('turn', 0.99)} max ${q('turn', 1)}`);
   // runs of finds: where, how long, the worst
   const runs = []; for (const f of finds) { const r = runs[runs.length - 1]; if (r && r.kind === f.kind && f.s - r.last <= 3) { r.last = f.s; r.n++; } else runs.push({ kind: f.kind, s: f.s, last: f.s, n: 1, at: f.at, what: (f.hidden || f.cut || f.turn_ || f.off || f.veiled || f.small || `jerk ${f.jerk} turn ${f.turn}`) + ` boom ${f.boom} ${f.by || ''}` }); }
