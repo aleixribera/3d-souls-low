@@ -302,6 +302,7 @@ const Game = {
     const unaware = alerting ? new Set(live.filter(e => e.in('unaware') || e.state === ES.DORMANT)) : null;
     p.update(dt, mv, live, this.lock);
     if (typeof drill !== 'undefined' && drill.on(this)) drill.update(this, dt, p);   // (pass 431) a zone's ranks keep their caller's time (js/drill.js)
+    if (typeof stormMark !== 'undefined' && stormMark.on(this)) stormMark.update(this, dt, p);   // (pass 441) a fight under the storm: its mark and its bolt (js/storm-mark.js)
     if (typeof riot !== 'undefined' && riot.on(this)) riot.update(this, dt, p);   // (pass 387) a zone's riot: its sides fight each other first (js/riot.js)
     else {
       crowd.update(this, dt);

@@ -1288,6 +1288,14 @@ function validateData({ visual = true } = {}) {
     if ('damageNumbers' in L) need(L.damageNumbers === true, `${where}: damageNumbers must be true or left out (Boss Rush and Story have none).`);
     if ('turns' in L) need(validTurns(L.turns, num, false), `${where}: turns may set at and fighters (whole, 1 or more), gap, hold, archerGap, wait, reserve, breakerTell and feint { chance, depth, time } (0 or more), and nothing else.`);
     for (const k of ['wakeZones', 'clearGates', 'steer', 'fullTracking']) if (k in L) need(typeof L[k] === 'boolean', `${where}: ${k} must be true or false.`);
+    if ('storm' in L) {   // (pass 441) a level's storm (js/storm-mark.js): its mark's clock, and what its bolt takes
+      const S = L.storm, share = v => num(v) && v >= 0 && v <= 1, B = S && S.bolt, P = S && S.splash;
+      need(!!S && typeof S === 'object' && Object.keys(S).every(k => ['first', 'again', 'count', 'pass', 'guard', 'bolt', 'splash'].includes(k))
+        && ['first', 'again', 'pass', 'guard'].every(k => num(S[k]) && S[k] >= 0) && num(S.count) && S.count >= 2 && S.pass > 0 && S.pass < S.count
+        && !!B && ['player', 'foe', 'boss'].every(k => share(B[k])) && Object.keys(B).length === 3
+        && !!P && num(P.radius) && P.radius > 0 && P.radius <= 12 && share(P.share) && Object.keys(P).length === 2,
+        `${where}: storm is { first, again, count (2 s or more), pass (under count), guard (s, 0 or more), bolt: { player, foe, boss } (shares of a bar, 0-1), splash: { radius (m, up to 12), share (0-1) } }.`);
+    }
     if ('noise' in L) {   // (pass 388) what a level's players are heard doing (js/game-level.js noise)
       const N = L.noise, keys = ['run', 'roll', 'blow', 'shout', 'hunt', 'creep', 'toll'];
       need(N && typeof N === 'object' && Object.keys(N).every(k => keys.includes(k)) && Object.values(N).every(v => typeof v === 'number' && v >= 0 && v <= 120),
@@ -1912,6 +1920,7 @@ function validateRooms(L, where, need, num, visual = true) {
     }
     for (const m of g.enemies || []) if ('rank' in m) need('drill' in g && typeof m.rank === 'string' && /^[a-z][a-zA-Z0-9]*$/.test(m.rank) && !!(ENEMY_BY_ID[m.enemy] && ENEMY_BY_ID[m.enemy].drill),
       `${tag}: a foe's rank is a word naming its rank in its zone's drill (a zone with drill), on a foe whose def has a drill role.`);
+    if ('storm' in g) need(g.storm === true && !!L.storm, `${tag}: storm is true (its fight is under the storm), in a level with a storm.`);   // (pass 441)
     if ('riot' in g) {   // (pass 387) its sides fight each other first (js/riot.js; CONFIG.riot has each field's default)
       const R = g.riot, share = v => num(v) && v >= 0 && v <= 1, sides = new Set((g.enemies || []).map(m => m.side).filter(Boolean));
       need(R === true || (R && typeof R === 'object' && Object.keys(R).every(k => k in CONFIG.riot && k !== 'padSlack' && k !== 'pace') && (!('near' in R) || (num(R.near) && R.near >= 2 && R.near <= 20))

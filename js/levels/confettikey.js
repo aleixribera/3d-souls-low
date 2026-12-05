@@ -182,7 +182,8 @@ const CONFETTIKEY = (() => {
       par: { time: 1400, damage: 500 },
       twoCheckpoints: true,
       tries: [5, 8],   // tier 4: a step past tier 3's 4-7 (PLAN S5: boss tries rise island by island)
-      doors: [{ id: 'ck-door', x: 252, z: 57.8, yaw: 0, to: 'corvel', trigger: [250.4, 253.6, 57.2, 59.4] }],
+      // The carnival's end sails on to the next island in the road (pass 441: Stormhold, tier 5).
+      doors: [{ id: 'ck-door', x: 252, z: 57.8, yaw: 0, to: 'stormhold', trigger: [250.4, 253.6, 57.2, 59.4] }],
       cutscenes: [
         // The opening: from your shoulder over the quay to the first revellers dancing off, then up over the town.
         { id: 'ck-opening', at: 'start', then: { goal: [0, 2, 14] }, shots: [

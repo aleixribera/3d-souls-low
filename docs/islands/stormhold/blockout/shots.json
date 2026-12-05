@@ -1,0 +1,147 @@
+{
+ "size": "full",
+ "shots": [
+  {
+   "name": "stormhold-opening",
+   "level": "stormhold",
+   "at": [
+    -82,
+    -40,
+    0,
+    0.7720656201033026
+   ],
+   "wait": 500
+  },
+  {
+   "name": "stormhold-shingle",
+   "level": "stormhold",
+   "at": [
+    -82,
+    -40,
+    0,
+    0.5404195002705842
+   ],
+   "wait": 500
+  },
+  {
+   "name": "stormhold-lighthouse",
+   "at": [
+    -75,
+    0,
+    6,
+    0.21109333322274654
+   ],
+   "wait": 500
+  },
+  {
+   "name": "stormhold-stilts",
+   "at": [
+    -71,
+    42,
+    4,
+    0.08314123188844122
+   ],
+   "wait": 500
+  },
+  {
+   "name": "stormhold-nets",
+   "at": [
+    -69,
+    66,
+    4,
+    0.08314123188844122
+   ],
+   "wait": 500
+  },
+  {
+   "name": "stormhold-racks",
+   "at": [
+    -64,
+    88,
+    4,
+    0.3587706702705722
+   ],
+   "wait": 500
+  },
+  {
+   "name": "stormhold-tryworks",
+   "at": [
+    -26,
+    108,
+    2,
+    0.982793723247329
+   ],
+   "wait": 500
+  },
+  {
+   "name": "stormhold-chapel",
+   "at": [
+    0,
+    128,
+    2,
+    1.1659045405098132
+   ],
+   "wait": 500
+  },
+  {
+   "name": "stormhold-boatshed",
+   "at": [
+    32,
+    128,
+    2,
+    1.460139105621001
+   ],
+   "wait": 500
+  },
+  {
+   "name": "stormhold-fishracks",
+   "at": [
+    54,
+    94,
+    4,
+    2.601173153319209
+   ],
+   "wait": 500
+  },
+  {
+   "name": "stormhold-lofts",
+   "at": [
+    60,
+    78,
+    4,
+    3.141592653589793
+   ],
+   "wait": 500
+  },
+  {
+   "name": "stormhold-harbour",
+   "at": [
+    60,
+    46,
+    3,
+    3.0309354324158977
+   ],
+   "wait": 500
+  },
+  {
+   "name": "stormhold-deck",
+   "at": [
+    16,
+    36,
+    3,
+    -1.5707963267948966
+   ],
+   "wait": 500
+  },
+  {
+   "name": "stormhold-mark",
+   "at": [
+    -79,
+    -36,
+    0,
+    0.4636476090008061
+   ],
+   "wait": 3000
+  }
+ ]
+}

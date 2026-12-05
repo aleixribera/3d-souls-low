@@ -1117,6 +1117,8 @@ const CONFIG = {
     // `fade` s after it closes. A boss's binding circle (a phase's `tether`, js/tether.js): its line `width` m, the
     // flash and `dust` when it breaks.
     ringWave: { color: 0xf0e2c0, opacity: 0.8, fade: 0.3, pool: 6 },
+    stormMark: { color: 0xbfe0ff, warnColor: 0xff4a3a, warn: 1.2, bolt: 0xd8ecff, crown: 0.62, lift: 0.55, spin: 2.2, floor: 0.32, floorWarn: 0.8,   // (pass 441) the storm's mark (js/storm-mark-view.js): its crown, its splash ring, its bolt
+      height: 22, jitter: 2.2, width: 0.22, life: 0.3 },
     mendRing: { color: 0xffc860, opacity: 0.85, width: 0.16, pad: 0.45, pool: 8 },   // (pass 436) a foe falling mending (js/mend-view.js): a gold clock round it, closing as it mends
     // A ground area attack's whole reach on the floor from the start of its wind-up (js/area-marks.js, CONFIG.area, pass 93):
     // its line and fill at `opacity`, gone `fade` s after its strike; `pool` marks at once. Its colour is its own (PLAN R4):

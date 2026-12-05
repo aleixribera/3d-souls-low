@@ -83,7 +83,7 @@ harbour on the east horn (the biggest crowd; a lantern at the pier head) -> alon
 Mother Agathe.
 
 Fights grow toward the boss: one flenser pack first to learn the mark; then a Storm Wife, then a son; mixed crowds
-with every kind round the bay; the biggest crowd last, in the harbour. Foes in all: more than the Wreck Throne's.
+with every kind round the bay; the biggest crowd last, in the harbour. Foes in all: more than Confetti Key's, the island before it.
 
 ## Steps (pass 441, each pushed as it is done)
 
@@ -96,7 +96,22 @@ with every kind round the bay; the biggest crowd last, in the harbour. Foes in a
 
 ## Fight spots
 
-(Filled by the block-out.)
+Zone ids are `sh-<spot>`; every fight is under the storm (`storm: true`). Who stands where: `js/levels/stormhold-foes.js`.
+
+| Spot | At (x, z) | Floor y | Place | Foes |
+|---|---|---|---|---|
+| shingle | -76, -30 | 0 | the stones under the lighthouse | flenser pack |
+| lighthouse | -72, 14 | 6 | the point | Storm Wife, flensers |
+| stilts | -70, 54 | 4 | the west stilt-walk | whaler, flensers |
+| nets | -68, 78 | 4 | the net-menders' walk | two gulls, flensers |
+| racks | -58, 104 | 4 | the drying-rack square | whaler, Storm Wife, flensers |
+| tryworks | -14, 116 | 2 | the try-works at the bay's head | two whalers, gull, flensers |
+| chapel | 14, 134 | 2 | the chapel yard | two Storm Wives, gull, flensers |
+| boatshed | 50, 130 | 2 | the boatshed (lantern out) | the Rending Brother, flensers |
+| fishracks | 60, 84 | 4 | the east stilt-walk | whaler, Storm Wife, two gulls, flensers |
+| lofts | 60, 68 | 4 | the net lofts | two whalers, Storm Wife, gull, flensers |
+| harbour | 62, 28 | 3 | the east horn (lantern at the pier head) | every kind, the biggest crowd |
+| deck | -8, 36 | 3 | the flensing deck, out along the pier | Mother Agathe |
 
 ## Log
 
@@ -106,3 +121,16 @@ with every kind round the bay; the biggest crowd last, in the harbour. Foes in a
   mark, passed by a blow: chosen. Call: the mark passes only by a landed blow from its wearer, never by a stun or a
   takedown, so freeflow's quiet moves stay safe to use on a marked foe. Override: if a reader plays a fight and never
   notices who wears the mark, the crown is too quiet, or the bolt too soft to matter.
+- **Pass 441, the block-out, foes and storm.** The village round its bay from the lighthouse point to the boatshed and
+  back down the east arm to the pier: eleven fights, then the flensing deck out on the pier, sized wider than any
+  parade ground so Agathe's storm has room to fall. Five kinds built in Blender (flenser, whaler, gull, Storm Wife, the
+  Rending Brother) and the village pieces (stilt houses, drying racks, the lighthouse). Call: the mark waits a breath
+  once a fight wakes, then lands on the player, and passing it never restarts its clock (it only tops it up to a short
+  floor), so a pass is a choice made in time, not a way to stall; the bolt takes a large share of a foe's bar and a
+  small share of a boss's, so handing it to the boss is a chip, not a win. Override: if the climb shows a fight where
+  the player never gets to pass it before it falls on him, the first count is too short for that fight's size.
+  Call: the Storm Wife's wind-up colours her iron pole, not her lamp (a glow slot has no lit material to colour; the
+  page broke every frame until it moved, and bodykit now refuses a glow slot as an edgeTell).
+- **Pass 441, the door.** The Wreck Throne's end went to Ember Isle (pass 437) while this pass ran, and Ember Isle's to
+  Confetti Key (pass 440); Confetti Key's end, the last of tier 4, sails here now. Call: the crowd grew to stay above
+  Confetti Key's, the island before it (the harbour the biggest, the chapel, fish racks and lofts one more each).

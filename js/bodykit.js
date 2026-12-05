@@ -1738,6 +1738,7 @@ const KIT = (() => {
       const T = M.edgeTell;
       if (!(T && typeof T.slot === 'string' && (M.parts.some(o => o.weapon && o.slot === T.slot) || (M.weapon && Object.values(M.weapon.slots).includes(T.slot))) && typeof T.size === 'number' && T.size > 0 && T.size <= 1.5 && typeof T.along === 'number' && T.along >= 0 && T.along <= 1))
         bad('edgeTell needs slot (a weapon: true part\'s material slot; a hidden one shows once a phase reveals it), size (the halo, m, above 0, up to 1.5) and along (where on the weapon it sits, 0 the hilt to 1 the tip).');
+      if (T && M.materials[T.slot] && 'glow' in M.materials[T.slot]) bad(`edgeTell slot "${T.slot}" is a glow (unlit) slot; the wind-up colours a lit one (pass 441).`);
     }
     if ('tellsGrow' in M && !(M.tellsGrow === true && M.tells && Object.keys(M.tells).length))
       bad('tellsGrow must be true, on a model with tells.');   // pass 133; (pass 139) beside an edgeTell too: the weapon's blows grow on its edge, the others on their part
