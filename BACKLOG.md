@@ -37,13 +37,14 @@ which R5a and R5 replace).
 - Open (pass 259, the young pirate): the blade a thin dark stroke against the floor in the backhand's wind-up.
 
 ## S4b (boss models)
-- Aldric (294): judge 2 picks the new over the old 6/10 (4 vs 3); left: his face reads blank at the game camera (a stronger mask or glow), the purple still too bright, the phone-width frame (rush-clip SIZE=390x844 timed out twice), heavy blows sink the blade into the floor (`weapon-probe`, a `weaponFloor`).
-- King's Blade (pass 291, mask, steel, night navy; judge: over 269 7/10, the burned champion still scarier 8/10, 3/10 vs Elden Ring): the mask reads as a pale blank at the camera (brighter eye glow, a darker mask or helm visor), small and slim (STORY keeps him man-sized: wider pauldron and cape instead).
+- Aldric (294): judge picks new over old 6/10; left: blank face at the game camera, purple too bright, no phone frame (rush-clip 390x844 timed out), heavy blows sink the blade into the floor (`weapon-probe`).
+- King's Blade (pass 291; 7/10 over 269, 3/10 vs Elden Ring): the mask a pale blank at the camera (brighter eye glow, darker visor); small and slim (keep man-sized: wider pauldron and cape).
 - Hale and Harrow (pass 299): the judge's 4/10 fix was size only (now 2.05x); still open: Harrow's mixed colours (judge: one dark scheme), the moves keep their Saltgrave names, no new combined duo move, `weapon-probe hale` at the new scale.
 - Ostrey (pass 317): judge 6/10; giveaways: a boxy, short-legged body (reads squat, not towering), and the Gate Drop's and Slam's wind-ups hold the anchor out of the game camera's frame. Longer legs in `tools/blender/ostrey.py`, poses re-framed.
 - Kindling Tree (pass 295, charred and burning, judge picked it 8/10 but 6/10 against Elden Ring): its face (eye coals, maw) sits above the game camera and does not read; bigger, brighter eye glow and a lower face, and more wind-up frames on the final sheet (it shows 2 of 4).
 - Cut (pass 320): the Bell Warden to 6/10 vs Elden Ring. Pass 320 reached 5/10. Giveaway: short squat legs (pass 332 shaped them, Warden 5/5/5); next, tattered robe mass below the waist.
-- Cut (pass 358): Big Bertil's look, 5/5/5 vs Elden Ring (was 4): judges still see "a chunky toy": barrel torso, short legs under the coat, mitten hands, soft round pauldrons; the key a glowing rod mid-swing (its `edgeTell` glow hides the new bow). Next: a lean hunched torso (not the belly), heavier knuckled fists, angular pauldrons, a coat skirt flared below the knee; a darker key tell.
+- Cut (pass 378): note 11's animations, judges 6/6/6 overall, stance 1/3: the stance's cutlass hides in front of him at the game camera (a solve to his right broke the elbow); the thrust (`enemyStab`, shared) lost in its flash; the guard's blade short past his left shoulder (recheck 5/10). Next: a player-only thrust, the stance blade up at his right.
+- Cut (pass 358): Big Bertil's look, 5/5/5 vs Elden Ring: "a chunky toy" (barrel torso, short legs, mitten hands, round pauldrons). Next: a lean hunched torso, knuckled fists, angular pauldrons, a flared coat skirt; a darker key tell.
 - Open: King's Blade (269) red parry tell read as fire, rime whitens him.
 - Brann (judges 344): at fight distance the hook side still reads as a pale blob (pauldron and hook, the brightest
   thing on him) and the bill hand as a red block; try a darker pauldron and a bigger glove.
