@@ -200,7 +200,8 @@ const HUSHFALL = (() => {
       why: (F.why || `a stand-in at the ${S.id}`).slice(0, 90), enemies };
   };
   const WARDEN = [64, 42, 412];
-  const wardenZone = { id: 'hf-warden', might: { damage: 0.75, health: 1.1 }, view: { distance: 1.25 }, trigger: COURT, floor: 42,
+  // (pass 402) tier 2's 3-6 tries (story.tries): no blow heavier (the bar's blow share holds), a longer, quicker fight
+  const wardenZone = { id: 'hf-warden', might: { damage: 0.78, health: 2.0, pace: 1.3, rest: 2.0, chain: 2.0 }, view: { distance: 1.25 }, trigger: COURT, floor: 42,
     way: { x: 66, z: 419.5, along: 'x', width: 6 }, why: 'the Bell Warden in his bell court, at the top of the stair',
     enemies: [{ enemy: 'bellWarden', spawn: { x: WARDEN[0], y: WARDEN[1], z: WARDEN[2], yaw: r3(face(WARDEN[0], WARDEN[2], [60, 398])) } }] };
 
@@ -246,6 +247,7 @@ const HUSHFALL = (() => {
       boss: 'bellWarden',
       par: { time: 1200, damage: 400 },
       twoCheckpoints: true,
+      tries: [3, 6],   // (pass 402) tier 2's band (PLAN S5: boss tries rise 2-4 to 3-6)
       doors: [{ id: 'hf-to-corvel', x: 66, z: 420.6, yaw: r3(PI), to: 'corvel', trigger: [64.4, 67.6, 419, 421] }],
       cutscenes: [
         // The opening: from your shoulder out along the pillars into the fog, then up to the bell court on the tall one.

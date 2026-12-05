@@ -127,9 +127,26 @@ Zone ids are `hf-<spot>`. 25 foes in 13 fights (Hook Rock's block-out: 22).
     posture now names it. Hook Rock's `hrTurnkey` has the same gap (BACKLOG).
   - Open: the Echo's replay of your last string, the Carillon's bells cut off one by one, the Dogs' Pincer.
 
+- **Pass 402, the fights finished.**
+  - The Echo gives back your last string: blows within 1.2 s are one string, and 0.35-5 s after it he answers
+    with the same shape (one, two or three lights, a heavy, a lunge for a dash), once (`mimic` on the kind, `when: 'mimic'`).
+  - The Carillon's bells come off his back: a heavy from behind (outside 1.75 rad of his front) cuts the bell on
+    that side; its move is gone, the bell drops and rolls (`js/bell-view.js`), he rests 15% less per cut
+    (`backBells`). Call: the sheet's version, bells off his back, not the island's bell ropes.
+  - The Dogs' Pincer: with a packmate 2.3 rad round you, both leap at once (`when: 'pincer'`, a cue to itself).
+  - Clips: `docs/scorecard/now/hushfall-{echo,bells,pincer}.mp4` (`tools/hushfall-ideas-clip.cjs`).
+  - Curve (`CLIMB=1 story-curve --level=hushfall 16`): first half 33% lost, second half 41%, boss 155%; checks ok.
+    The Warden: might damage 0.78, health 2.0, pace 1.3, rest 2.0, chain 2.0 (the zone cap is 2.0); 3.4 tries at
+    48 trials, 5.3 at 16; band 3-6 now read from `story.tries`.
+  - Models: the mallet an iron head with bronze faces, five bells in their own slots, the Carillon's head and feet,
+    the Timekeeper's straw hat, tabi and drum, the Echo's feet, the dog's legs patina. Judges: apart 3/3, finished
+    0/3; recheck fixed the mallet, bells and drum; still open (BACKLOG): feet hidden under the robes, the
+    Carillon's robe and torso read as a block-out, the dog's mane a smooth ring and its green like paint.
+  - glitch-sweep fights 0; island-walk shore to Warden 679 m, result shows.
+
 ## Next
 
-1. The Echo's replay, the Carillon's cut bells, the Dogs' Pincer (sheet "Foes"); the second half's curve.
+1. The judges' open finish gaps (BACKLOG, pass 402): feet under the robes, the Carillon's robe folds, the dog's mane.
 2. The level tools (`camera-walk`, `glitch-sweep`, `fresh-play`, `story-curve`) reading this level, once pass 366's
    level-wide tools land; then `tests/way-finding.cjs` gets the island.
 3. The Bell Warden's model to its 14,000-triangle budget (S4b), before the island ships.

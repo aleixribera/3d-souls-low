@@ -14,7 +14,8 @@ import sdf_blender as SB
 SB.OPEN[0] = 0
 
 COL = {'skin': (0.38, 0.62, 0.53), 'eye': (0.85, 1.0, 0.9), 'dark': (0.02, 0.015, 0.02), 'beard': (0.95, 0.93, 0.89), 'gold': (0.95, 0.75, 0.38),
-       'robe': (0.1, 0.08, 0.12), 'stole': (0.6, 0.14, 0.08), 'drum': (0.85, 0.1, 0.07), 'cord': (0.95, 0.75, 0.38), 'wood': (0.36, 0.22, 0.12)}
+       'robe': (0.1, 0.08, 0.12), 'stole': (0.6, 0.14, 0.08), 'drum': (0.85, 0.1, 0.07), 'cord': (0.95, 0.75, 0.38), 'wood': (0.36, 0.22, 0.12),
+       'straw': (0.78, 0.62, 0.36)}
 SX, ARM = 0.27, 1.0
 POST = {'chest': (0.3, 0, 0), 'neck': (-0.05, 0, 0), 'head': (-0.3, 0, 0), 'armL': (-0.35, 0, -0.15), 'armR': (-0.35, 0, 0.15), 'elbowL': (-0.9, 0, 0), 'elbowR': (-0.9, 0, 0)}
 Fg = Figure('hftime:', COL, SX=SX, arm=ARM, posture=POST)
@@ -48,6 +49,22 @@ gd = fld_around('gold', [hc + up * u], 0.3, 0.005)
 gd.add(CYL(hc + up * 0.7 * u, hc + up * 0.95 * u, 1.0 * u), 0.03)   # the flat gold cap
 gd.add(CYL(hc + up * 0.98 * u, hc + up * 1.12 * u, 0.55 * u), 0.02)
 put('head', 'gold', surface(gd, 90))
+# (pass 402, the judges' "the two monks part by colour more than outline") a wide straw kasa over the cap, tipped with his
+# stoop: a broad shallow cone, so his outline in a crowd is a round hat over a hunched back and a drum
+kc = hc + up * 0.9 * u + fw * 0.15 * u
+def KCONE(a, b, r):
+    """A flat cone, its base a disc of radius r round game point a, its tip at b (C is a round cone: a ball when wide)."""
+    A, Bp = G(*a), G(*b); n = Bp - A; L = float(np.linalg.norm(n)); n = n / L; k = L / math.hypot(L, r)
+    def f(x, y, z):
+        px, py, pz = x - A[0], y - A[1], z - A[2]; h = px * n[0] + py * n[1] + pz * n[2]
+        q = np.sqrt(np.maximum(px * px + py * py + pz * pz - h * h, 0))
+        return np.maximum(np.maximum((q - r * (1 - h / L)) * k, -h), h - L)
+    return Prim(f, np.minimum(A, Bp) - r, np.maximum(A, Bp) + r)
+ks = fld_around('straw', [kc, kc + up * 1.1 * u], 3.2 * u, 0.006)
+ks.add(KCONE(kc, kc + up * 1.1 * u, 2.9 * u), 0.0)
+ks.add(CYL(kc - up * 0.06 * u, kc + up * 0.04 * u, 2.85 * u), 0.03 * u)   # the brim's rolled edge
+ks.add(S(kc + up * 1.1 * u, 0.18 * u), 0.05 * u)   # a knob at the crown
+put('head', 'straw', surface(ks, 240))
 nk = Fg.J('neck'); n = fld_around('skin', [nk, hb], 0.14); n.add(C(nk + (0, -0.04, 0), hb + up * 0.03, 0.08, 0.07)); put('neck', 'skin', surface(n, 60))
 
 # ---- the robe's top, stooped: round shoulders, a heavy collar; the stole down both sides; the drum on its cord ---------
@@ -62,11 +79,11 @@ for s in (-1, 1):   # the stole, a broad rust band down each side of his front, 
     sl.add(CH([Lc(s * 0.08, 0.62, -0.06), Lc(s * 0.13, 0.5, 0.12), Lc(s * 0.13, 0.25, 0.18), Lc(s * 0.13, 0.0, 0.18)], [0.055, 0.06, 0.06, 0.06], 0.01), 0.01)
 sl.add(CH([Lc(-0.1, 0.62, -0.06), Lc(0, 0.64, -0.12), Lc(0.1, 0.62, -0.06)], [0.05, 0.05, 0.05], 0.01), 0.02)
 put('chest', 'stole', surface(sl, 160))
-dc = Lc(0, 0.12, 0.36)   # the drum: a fat red wooden fish, its mouth a dark slot, hung low at his chest
+dc = Lc(0, 0.16, 0.42)   # the drum: a fat red wooden fish, its mouth a dark slot, hung low at his chest
 dr = fld_around('drum', [dc], 0.35, 0.006)
-dr.add(E(dc, (0.21, 0.17, 0.16)), 0.0)
+dr.add(E(dc, (0.27, 0.22, 0.2)), 0.0)   # (pass 402, a judge: "the drum hardly shows") bigger
 dr.add(E(dc + Lc(0, 0, 0.12) - Lc(0, 0, 0), (0.12, 0.1, 0.08)), 0.06)
-for s in (-1, 1): dr.add(S(dc + Lc(s * 0.17, 0.05, 0) - Lc(0, 0, 0), 0.07), 0.05)   # the fish's two curled lobes
+for s in (-1, 1): dr.add(S(dc + Lc(s * 0.22, 0.06, 0) - Lc(0, 0, 0), 0.09), 0.05)   # the fish's two curled lobes
 dr.sub(BX(dc + Lc(0, -0.02, 0.15) - Lc(0, 0, 0), (0.17, 0.025, 0.08), 0.01), 0.01)
 put('chest', 'drum', surface(dr, 220))
 dk2 = fld_around('dark', [dc], 0.35, 0.005)
@@ -103,12 +120,15 @@ bt = fld_around('wood', [wl - ax * 0.15, wl + ax * 0.5], 0.12, 0.005)
 bt.add(C(wl - ax * 0.12, wl + ax * 0.42, 0.025, 0.025), 0.0); bt.add(S(wl + ax * 0.46, 0.06), 0.01)
 put('elbowL', 'wood', surface(bt, 80))
 
-# ---- feet: dark slippers under the hem ---------------------------------------------------------------------------------
+# ---- feet (pass 402, the judges' "the robes show no feet"): white tabi socks in dark sandals, the toes out past the hem ------
 for s, k in ((1, 'L'), (-1, 'R')):
     an = Fg.J('knee' + k) + (0, -0.38, 0)
-    ft = fld_around('dark', [an], 0.2, 0.005); ft.add(E(an + (0, -0.02, 0.12), (0.07, 0.045, 0.13)), 0.0)
-    ft.clip(Prim(lambda x, y, z: -z, np.array((-9, -9, -9)), np.array((9, 9, 9))))
-    put('knee' + k, 'dark', surface(ft, 50))
+    ft = fld_around('beard', [an, an + (0, 0, 0.7)], 0.2, 0.005); ft.add(E(an + (s * 0.04, 0.02, 0.44), (0.09, 0.065, 0.19)), 0.0)
+    ft.add(C(an + (0, 0.0, 0.18), an + (0, 0.14, 0.12), 0.06, 0.055), 0.03)   # the ankle into the hem
+    put('knee' + k, 'beard', surface(ft, 80))
+    so = fld_around('dark', [an, an + (0, 0, 0.7)], 0.2, 0.005); so.add(BX(an + (s * 0.04, -0.035, 0.44), (0.1, 0.022, 0.21), 0.015), 0.0)   # the sole
+    so.add(CH([an + (s * 0.04 - 0.08, -0.01, 0.5), an + (s * 0.04, 0.08, 0.56), an + (s * 0.04 + 0.08, -0.01, 0.5)], [0.016, 0.018, 0.016], 0.0), 0.0)   # the thong
+    put('knee' + k, 'dark', surface(so, 70))
 
 # ---- the right beater (weapon bone): a short dark stick, a gold-wrapped head ---------------------------------------------
 A, Bp = Fg.at('weapon', (0, 0, -0.12)), Fg.at('weapon', (0, 0, 0.45))

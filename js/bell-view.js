@@ -58,5 +58,53 @@ const bellView = (() => {
     }
   }
   Game.renderHooks.push(render);
-  return { parts: () => parts };
+
+  // (pass 402) A foe's `backBells` (the Carillon): each bell cut off (Enemy.cut, alone or from the server's frames) is
+  // hidden on his back, and a loose bell drops from where it hung: off his back, bouncing on the rock with a clang of
+  // sparks, rolling on away from him till it tips over the edge into the sea. A small pool built once; nothing allocated
+  // per frame. Read from the foe's state, so a client joining after the cut draws the bell gone without its fall.
+  const LOOSE = CONFIG.bells.view.loose, loose = [], at = new THREE.Vector3();
+  let looseMat = null;
+  function looseBell() {
+    if (!looseMat) looseMat = new THREE.MeshStandardMaterial({ color: V.bronze, roughness: 0.45, metalness: 0.6 });
+    let L = loose.find(o => !o.m.visible);
+    if (!L) { if (loose.length >= LOOSE.pool) L = loose[0]; else { L = { m: new THREE.Mesh(bellGeo, looseMat) }; L.m.visible = false; scene.add(L.m); loose.push(L); } }
+    return L;
+  }
+  function dropBells(game, dt) {
+    for (const e of game.enemies) {
+      const B = e.def.backBells, R = e.rig;
+      if (!B || !R || !R.slotMeshes) continue;
+      const n = e.cut ? e.cut.length : 0;
+      if (R.bellsCut === n) continue;
+      const fresh = R.bellsCut !== undefined && n > R.bellsCut && e.alive();
+      R.bellsCut = n;
+      for (const b of B.bells) { const m = R.slotMeshes[b.slot]; if (m) m.visible = !e.cut.includes(b.attack); }
+      if (!fresh || !R.chest) continue;
+      const b = B.bells.find(o => o.attack === e.cut[n - 1]), L = looseBell(), back = e.yaw + Math.PI, sc = (e.def.scale || 1);
+      R.chest.getWorldPosition(at);
+      const sx = Math.cos(e.yaw), sz = -Math.sin(e.yaw);   // his +x, the side `side` counts toward
+      L.m.position.set(at.x + Math.sin(back) * 0.6 * sc + sx * b.side * 0.35 * sc, at.y + (b.side ? 0.2 : 0.8) * sc, at.z + Math.cos(back) * 0.6 * sc + sz * b.side * 0.35 * sc);
+      const r = (b.side ? 0.18 : 0.34) * sc * LOOSE.size; L.m.scale.setScalar(r);
+      const out = back - b.side * 0.5;   // out behind him toward its own side (his +x lies at a smaller bearing than his back)
+      L.vx = Math.sin(out) * LOOSE.speed; L.vz = Math.cos(out) * LOOSE.speed; L.vy = LOOSE.lift; L.spin = (Math.random() < 0.5 ? -1 : 1) * LOOSE.spin;
+      L.m.rotation.set(0, 0, 0); L.m.visible = true; L.t = 0;
+      spawnBurst({ x: L.m.position.x, y: L.m.position.y, z: L.m.position.z }, CONFIG.fx.bursts.shed);
+    }
+    for (const L of loose) {
+      if (!L.m.visible) continue;
+      const p = L.m.position; L.t += dt;
+      L.vy -= CONFIG.gravity * dt; p.x += L.vx * dt; p.y += L.vy * dt; p.z += L.vz * dt;
+      L.m.rotation.z += L.spin * dt; L.m.rotation.x += L.spin * 0.6 * dt;
+      const fy = world.floorY(p.x, p.z, p.y + 1);
+      if (fy > -50 && p.y < fy && L.vy < 0) {
+        p.y = fy;
+        if (L.vy < -1.5) { L.vy = -L.vy * LOOSE.bounce; L.vx *= 0.8; L.vz *= 0.8; if (L.vy > 1.5) spawnBurst({ x: p.x, y: p.y, z: p.z }, CONFIG.fx.bursts.shed); }
+        else { L.vy = 0; L.vx *= 1 - 0.3 * dt; L.vz *= 1 - 0.3 * dt; }   // rolling on, on toward the edge
+      }
+      if (p.y < LOOSE.sink || L.t > 12) L.m.visible = false;
+    }
+  }
+  Game.renderHooks.push(game => dropBells(game, game.renderDt || CONFIG.step));
+  return { parts: () => parts, loose: () => loose };
 })();

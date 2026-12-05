@@ -45,11 +45,11 @@
     proportions: { shoulderX: 0.24, torsoW: 0.16, torsoD: 0.12, armR: 0.045, legR: 0.06, headR: 0.12, handR: 0.05, footLen: 0.24 },
     limbs: { armL: { len: 1.1 }, armR: { len: 1.1 } },
     posture: { chest: [0.02, 0, 0], head: [-0.05, 0, 0], elbowL: [-0.3, 0, 0], elbowR: [-0.45, 0, 0] },
-    materials: { mask: { tex: 'bone', tint: 0xf4f6f2, decay: 0.2 }, dark: DARK, skin: { tex: 'paleSkin', tint: 0xd8a888, decay: 0.2 },
+    materials: { mask: { tex: 'bone', tint: 0xf4f6f2, decay: 0.2 }, dark: DARK, skin: { tex: 'paleSkin', tint: 0xe8b898, decay: 0.2, lift: 0.25 },
       robe: ROBE, sash: { tex: 'rottenCloth', tint: 0xf0a020, decay: 0.2, lift: 0.3 }, wood: WOOD, bronze: BRONZE, beads: { tex: 'paviseWood', tint: 0xd02a20, decay: 0.1, lift: 0.3 } },
     body: nobody,
     parts: parts('hfecho:', { head: ['mask', 'dark'], neck: ['skin'], chest: ['robe', 'sash', 'skin', 'beads'], spin: ['robe', 'sash'], armL: ['robe'], armR: ['robe'],
-      elbowL: ['robe', 'skin'], elbowR: ['robe', 'skin'], kneeL: ['dark'], kneeR: ['dark'], weapon: ['wood', 'bronze'] }),
+      elbowL: ['robe', 'skin'], elbowR: ['robe', 'skin'], kneeL: ['skin', 'dark'], kneeR: ['skin', 'dark'], weapon: ['wood', 'bronze'] }),
     softJoints: soft, skirt: { from: 0.95, to: 0.06, take: 0.85, width: 0.14 }, weapon: null, eyes: null, edgeTell: { slot: 'bronze', size: 0.5, along: 1 }, anim,
   };
   MODEL_DEFS.hfTimekeeper = {
@@ -58,10 +58,11 @@
     limbs: { armL: { len: 1.0 }, armR: { len: 1.0 } },
     posture: { chest: [0.3, 0, 0], neck: [-0.05, 0, 0], head: [-0.3, 0, 0], armL: [-0.35, 0, -0.15], armR: [-0.35, 0, 0.15], elbowL: [-0.9, 0, 0], elbowR: [-0.9, 0, 0] },
     materials: { skin: VERD, eye: EYE, dark: DARK, beard: flat('abbeyLinen', 0xf2eee4, 0.1), gold: GOLD,
-      robe: flat('ashSoot', 0x2a2230, 0.25), stole: ROBE, drum: { tex: 'paviseWood', tint: 0xe02a1c, decay: 0.15, lift: 0.35 }, cord: GOLD, wood: WOOD },
+      robe: flat('ashSoot', 0x2a2230, 0.25), stole: ROBE, drum: { tex: 'paviseWood', tint: 0xf0301c, decay: 0.1, lift: 0.5 }, cord: GOLD, wood: WOOD,
+      straw: { tex: 'paviseWood', tint: 0xd8b878, decay: 0.25, lift: 0.2 } },
     body: nobody,
-    parts: parts('hftime:', { head: ['skin', 'eye', 'dark', 'beard', 'gold'], neck: ['skin'], chest: ['robe', 'stole', 'drum', 'cord', 'dark'], spin: ['robe', 'stole'],
-      armL: ['robe'], armR: ['robe'], elbowL: ['robe', 'skin', 'wood'], elbowR: ['robe', 'skin'], kneeL: ['dark'], kneeR: ['dark'], weapon: ['wood', 'gold'] }),
+    parts: parts('hftime:', { head: ['skin', 'eye', 'dark', 'beard', 'gold', 'straw'], neck: ['skin'], chest: ['robe', 'stole', 'drum', 'cord', 'dark'], spin: ['robe', 'stole'],
+      armL: ['robe'], armR: ['robe'], elbowL: ['robe', 'skin', 'wood'], elbowR: ['robe', 'skin'], kneeL: ['beard', 'dark'], kneeR: ['beard', 'dark'], weapon: ['wood', 'gold'] }),
     softJoints: soft, skirt: { from: 0.95, to: 0.06, take: 0.85, width: 0.2 }, weapon: null, eyes: null, edgeTell: { slot: 'gold', size: 0.4, along: 1 }, anim,
   };
   // The Temple Dog on four legs, as Hook Rock's Hound stands (`gait: 'four'`): the chest pitched level, the arms its forelegs
@@ -70,11 +71,14 @@
     proportions: { shoulderX: 0.21, torsoW: 0.24, torsoD: 0.3, armR: 0.08, legR: 0.09, headR: 0.2, handR: 0.08, footLen: 0.25 },
     limbs: { armL: { len: 1.72 }, armR: { len: 1.72 } },
     posture: { chest: [1.38, 0, 0], neck: [-0.75, 0, 0], head: [-0.65, 0, 0], armL: [-1.36, 0, 0], armR: [-1.36, 0, 0], elbowL: [0.12, 0, 0], elbowR: [0.12, 0, 0] },
-    materials: { bronze: { tex: 'bellBronze', tint: 0x4e9a78, decay: 0.35, rim: 0.3 }, mane: { tex: 'margitFur', tint: 0xf0b850, decay: 0.15, lift: 0.3 },
+    // (pass 402, the judges' "the dog's green is flat") verdigris on the body, the legs and paws dark old bronze, as a
+    // weathered temple bronze greens on top and stays dark below
+    materials: { bronze: { tex: 'bellBronze', tint: 0x6f9c88, decay: 0.75, rim: 0.3 }, patina: { tex: 'bellBronze', tint: 0x5e4428, decay: 0.6, rim: 0.3 }, mane: { tex: 'margitFur', tint: 0xf0b850, decay: 0.15, lift: 0.3 },
       eye: EYE, dark: DARK, teeth: flat('abbeyLinen', 0xf4eedc), gold: GOLD },
     body: nobody,
     parts: parts('hfdog:', { chest: ['bronze', 'mane'], spin: ['bronze', 'mane'], neck: ['bronze', 'gold'], head: ['bronze', 'mane', 'eye', 'dark', 'teeth'],
-      armL: ['bronze'], armR: ['bronze'], elbowL: ['bronze', 'dark'], elbowR: ['bronze', 'dark'], legL: ['bronze'], legR: ['bronze'], kneeL: ['bronze'], kneeR: ['bronze'] }, []),
+      armL: ['bronze'], armR: ['bronze'], elbowL: ['bronze', 'dark'], elbowR: ['bronze', 'dark'], legL: ['bronze'], legR: ['bronze'], kneeL: ['bronze'], kneeR: ['bronze'] }, [])
+      .map(p => (p.slot === 'bronze' && /^(arm|elbow|leg|knee)/.test(p.bone) ? { ...p, slot: 'patina' } : p)),   // the legs' bronze drawn dark
     softJoints: { neck: 0.12, armL: 0.12, armR: 0.12, legL: 0.12, legR: 0.12 }, weapon: null, eyes: null, anim,
   };
   MODEL_DEFS.hfCarillon = {
@@ -82,10 +86,11 @@
     proportions: { shoulderX: 0.42, torsoW: 0.36, torsoD: 0.3, armR: 0.11, legR: 0.13, headR: 0.12, handR: 0.11, footLen: 0.32 },
     limbs: { armL: { len: 1.2 }, armR: { len: 1.2 } },
     posture: { chest: [0.15, 0, 0], head: [-0.1, 0, 0], armL: [-0.1, 0, -0.2], armR: [-0.1, 0, 0.2], elbowL: [-0.3, 0, 0], elbowR: [-0.5, 0, 0] },
-    materials: { skin: VERD, eye: EYE, dark: DARK, gold: GOLD, robe: ROBE, timber: WOOD, bell: BRONZE, rope: GOLD },
+    materials: { skin: VERD, eye: EYE, dark: DARK, gold: GOLD, robe: ROBE, timber: WOOD, bell: BRONZE, rope: GOLD, iron: flat('ashSoot', 0x2a2a30, 0.3),
+      bellA: BRONZE, bellB: BRONZE, bellC: BRONZE, bellD: BRONZE, bellE: BRONZE },   // pass 402: each back bell its own slot, hidden once cut
     body: nobody,
-    parts: parts('hfcar:', { head: ['skin', 'eye', 'dark', 'gold'], neck: ['skin'], chest: ['skin', 'robe', 'timber', 'bell', 'rope'], spin: ['robe', 'rope'],
-      armL: ['skin'], armR: ['skin'], elbowL: ['skin', 'gold'], elbowR: ['skin', 'gold'], kneeL: ['dark'], kneeR: ['dark'], weapon: ['timber', 'bell'] }),
+    parts: parts('hfcar:', { head: ['skin', 'eye', 'dark', 'gold'], neck: ['skin'], chest: ['skin', 'robe', 'timber', 'bellA', 'bellB', 'bellC', 'bellD', 'bellE', 'rope'], spin: ['robe', 'rope', 'gold'],
+      armL: ['skin'], armR: ['skin'], elbowL: ['skin', 'gold'], elbowR: ['skin', 'gold'], kneeL: ['skin', 'dark'], kneeR: ['skin', 'dark'], weapon: ['timber', 'bell', 'iron', 'rope'] }),
     softJoints: soft, skirt: { from: 0.95, to: 0.06, take: 0.85, width: 0.22 }, weapon: null, eyes: null, edgeTell: { slot: 'bell', size: 0.7, along: 1 }, anim,
   };
 
@@ -103,6 +108,17 @@
   // Staff Vault: the staff planted ahead, crouched to spring, then over and down with a sweep
   const planted = { crouch: 0.35, armR: [-1.3, 0, 0.2], elbowR: [-0.3, 0, 0], armL: [-1.3, 0, -0.2], elbowL: [-0.3, 0, 0], weapon: [1.3, 0, 0] };
   const vaulted = { crouch: 0.3, lean: 0.3, spin: [0, 0.9, 0], armR: [-1.0, 0, 1.2], elbowR: [-0.1, 0, 0], armL: [-0.5, 0, -0.4] };
+  // pass 402, his Echo of your string: the staff swung once, twice or three times (the third a thrust); a heavy, the staff
+  // lifted over his head in both hands and brought down; a dash's lunge, the staff couched low and driven in. Each first
+  // wind-up mimes it slowly in silence (0.7 s or more).
+  const thrust = { lean: 0.35, crouch: 0.1, spin: [0, -0.2, 0], armR: [-1.5, 0, 0.1], elbowR: [-0.05, 0, 0], armL: [-1.3, 0, -0.1], elbowL: [-0.4, 0, 0], weapon: [1.4, 0, 0] };
+  ATTACK_POSES.echoOne = { ease: E4, lag: { weapon: 0.05 }, hits: [{ windup: staffBack, strike: swingL }] };
+  ATTACK_POSES.echoThree = { ease: E4, lag: { weapon: 0.05 }, hits: [{ windup: staffBack, strike: swingL }, { windup: swingL, strike: swingR }, { windup: { ...swingR, lean: 0.1 }, strike: thrust }] };
+  const staffHigh = { lean: -0.15, chest: [-0.25, 0, 0], armL: [-2.9, 0, -0.2], elbowL: [-0.4, 0, 0], armR: [-2.9, 0, 0.2], elbowR: [-0.4, 0, 0] };
+  const staffDown = { crouch: 0.3, lean: 0.4, chest: [0.25, 0, 0], armL: [-0.9, 0, 0.1], elbowL: [-0.1, 0, 0], armR: [-0.9, 0, -0.1], elbowR: [-0.1, 0, 0] };
+  ATTACK_POSES.echoHeavy = { ease: { ...E4, active: 'inQuad' }, lag: { weapon: 0.08 }, hits: [{ windup: staffHigh, strike: staffDown, follow: { ...staffDown, crouch: 0.35 } }] };
+  const couched = { crouch: 0.35, lean: 0.15, spin: [0, 0.4, 0], armR: [-0.5, 0, 0.3], elbowR: [-1.2, 0, 0], armL: [-0.9, 0, -0.2], elbowL: [-0.8, 0, 0], weapon: [1.5, 0, 0] };
+  ATTACK_POSES.echoLunge = { ease: { ...E4, active: 'outExpo' }, lag: { weapon: 0.04 }, hits: [{ windup: couched, strike: { ...thrust, lean: 0.45, crouch: 0.2 } }] };
   ATTACK_POSES.echoVault = { ease: { ...E4, active: 'inQuad' }, lag: { weapon: 0.08 }, hits: [{ windup: planted, strike: vaulted, follow: { ...vaulted, crouch: 0.35 } }] };
   // The Timekeeper: Drumroll, beaters raised over the drum, then raps right, left, right, left, right
   const beatersUp = { lean: 0.05, armL: [-1.6, 0, -0.1], elbowL: [-1.3, 0, 0], armR: [-1.6, 0, 0.1], elbowR: [-1.3, 0, 0] };
@@ -143,16 +159,41 @@
   const palmsBack = { crouch: 0.15, armL: [0.5, 0, -0.3], elbowL: [-1.5, 0, 0], spin: [0, 0.3, 0] };
   const shoved = { crouch: 0.1, lean: 0.35, armL: [-1.5, 0, 0.2], elbowL: [-0.1, 0, 0], spin: [0, -0.3, 0] };
   ATTACK_POSES.carPalm = { ease: E4, hits: [{ windup: palmsBack, strike: shoved, follow: { ...shoved, lean: 0.4 } }] };
+  // pass 402: the Low Sweep, the mallet drawn back low at his right then swung round at the ankles; the Rapid Strikes,
+  // Two Strikes and a third forehand
+  const lowBack = { crouch: 0.35, spin: [0, 0.8, 0], armR: [-0.5, 0, 1.1], elbowR: [-0.4, 0, 0], armL: [-0.4, 0, -0.4] };
+  const lowRound = { crouch: 0.45, lean: 0.35, spin: [0, -0.9, 0], armR: [-0.6, 0, -0.9], elbowR: [-0.1, 0, 0], armL: [-0.4, 0, -0.4] };
+  ATTACK_POSES.carSweep = { ease: E4, lag: { weapon: 0.06 }, hits: [{ windup: lowBack, strike: lowRound, follow: { ...lowRound, crouch: 0.4 } }] };
+  ATTACK_POSES.carRush = { ease: E4, lag: { weapon: 0.05 }, hits: [{ windup: shoulder, strike: fore }, { windup: fore, strike: back }, { windup: back, strike: { ...fore, lean: 0.35 } }] };
 
   // ---- the foes ---------------------------------------------------------------------------------------------------
   const glint = (...hits) => hits.map(i => ({ event: 'glint', parry: true, ...(i ? { hit: i } : {}) }));
   const foe = { flinchTime: 0.2, staggerTime: 1.2, parriedTime: 1.8, noRepeat: 1 };
   const ECHO = { ...foe, id: 'hfEcho', model: 'hfEcho', name: 'Echo',
-    description: 'A novice sworn to silence. Deflect the second blow of his staff and his raised palm; roll his vault.',
+    description: 'A novice sworn to silence: he gives back the string you last landed on him. Deflect the second blow of his staff and his raised palm; roll his vault.',
     scale: 1.3, bulk: 1, radius: 0.6, bodyRadius: 0.95, front: 0.4, lean: 0.4, color: 0xc83c24, weapon: 'club', idle: 'still',
     hp: 200, poise: 70, speed: 3.0, turnRate: 5, trackRate: 2.4, approach: 0.3, kite: 0, cooldown: [1.1, 1.7],
     moves: { approach: { style: 'stalk', speed: 0.6, burst: 1.8 } },
+    // pass 402, Your Echo (sheet "Foes"): once your string on him ends, his next blow is that string given back, slowed
+    // in mime first: a heavy (or any heavy in the string) comes back as a heavy, a dash attack as a lunge, lights by count
+    mimic: { gap: 1.2, wait: 0.35, keep: 5, strings: [
+      { from: ['dashLight', 'dashHeavy'], answer: 'echoLunge' },
+      { from: ['heavy', 'finisher1', 'finisher2', 'finisher3', 'finisher4', 'jumpHeavy'], answer: 'echoHeavy' },
+      { from: ['light', 'light2', 'light3', 'light4', 'jumpLight'], answer: ['echoOne', 'echoTwo', 'echoThree'] }] },
     attacks: [
+      { id: 'echoOne', name: 'Echo', anim: 'sweep', pose: 'echoOne', when: 'mimic', chance: 30, tracking: { rate: 2.6, commit: 0.7 }, markers: glint(0),
+        hits: [{ startup: 0.75, active: 0.12, follow: 0.18 }], recovery: 0.8, damage: 12, poise: 20, knock: 3, lunge: 1.2, range: 3.2, box: { w: 2.2, h: 1.4, d: 2.2, fwd: 1.4, y: 1.1 } },
+      { id: 'echoTwo', name: 'Echo', anim: 'sweep', pose: 'echoPair', when: 'mimic', chance: 30, tracking: { rate: 2.6, commit: 0.7 }, markers: glint(1),
+        hits: [{ startup: 0.75, active: 0.12, follow: 0.08 }, { startup: 0.35, active: 0.12, follow: 0.18 }],
+        recovery: 0.8, damage: 12, poise: 20, knock: 3, lunge: 1.2, range: 3.2, box: { w: 2.2, h: 1.4, d: 2.2, fwd: 1.4, y: 1.1 } },
+      { id: 'echoThree', name: 'Echo', anim: 'sweep', pose: 'echoThree', when: 'mimic', chance: 30, tracking: { rate: 2.6, commit: 0.7 }, markers: glint(2),
+        hits: [{ startup: 0.75, active: 0.12, follow: 0.08 }, { startup: 0.35, active: 0.12, follow: 0.08 }, { startup: 0.4, active: 0.12, follow: 0.2 }],
+        recovery: 0.9, damage: 12, poise: 20, knock: 3, lunge: 1.2, range: 3.2, box: { w: 2.0, h: 1.4, d: 2.6, fwd: 1.5, y: 1.1 } },
+      { id: 'echoHeavy', name: 'Echo', anim: 'overhead', pose: 'echoHeavy', when: 'mimic', chance: 30, rollOnly: true, tracking: { rate: 2.0, commit: 0.5 },
+        hits: [{ startup: 1.0, active: 0.14, follow: 0.3, impact: { ring: 1.6, crack: 0.6, dust: 8, shake: 0.05 } }],
+        recovery: 1.2, damage: 24, heavy: true, poise: 50, knock: 6, lunge: 1.0, range: 3.2, box: { w: 1.4, h: 2.0, d: 2.6, fwd: 1.5, y: 1.0 } },
+      { id: 'echoLunge', name: 'Echo', anim: 'stab', pose: 'echoLunge', when: 'mimic', chance: 30, tracking: { rate: 2.4, commit: 0.6 }, markers: glint(0),
+        hits: [{ startup: 0.75, active: 0.14, follow: 0.2 }], recovery: 1.0, damage: 16, poise: 30, knock: 5, lunge: 5.5, range: 6, box: { w: 1.2, h: 1.4, d: 2.8, fwd: 1.6, y: 1.1 } },
       { id: 'echoPair', name: 'Staff Pair', anim: 'sweep', pose: 'echoPair', tracking: { rate: 2.8, commit: 0.7 }, markers: glint(1),
         hits: [{ startup: 0.5, active: 0.12, follow: 0.08 }, { startup: 0.4, active: 0.12, follow: 0.18 }],
         recovery: 0.8, damage: 12, poise: 20, knock: 3, lunge: 1.0, range: 2.8, box: { w: 2.2, h: 1.4, d: 2.2, fwd: 1.4, y: 1.1 } },
@@ -179,11 +220,17 @@
         recovery: 1.3, damage: 32, heavy: true, poise: 55, knock: 7, lunge: 0.8, range: 2.6, box: { w: 1.8, h: 1.8, d: 2.4, fwd: 1.4, y: 0.9 } },
     ] };
   const DOG = { ...foe, id: 'hfDog', model: 'hfDog', name: 'Temple Dog',
-    description: 'A bronze lion-dog; they hunt in pairs, circling. Watch the one that stops: deflect or roll its pounce; roll the bite.',
+    description: 'A bronze lion-dog; they hunt in pairs, circling. Watch the one that stops: deflect or roll its pounce; roll the bite; when both stop across you, roll forward or back.',
     scale: 1.45, bulk: 1, radius: 0.75, bodyRadius: 1.2, front: 0.6, lean: 0.55, color: 0x5ab08a, weapon: 'none', idle: 'still',
     hp: 170, poise: 60, speed: 4.4, turnRate: 6, trackRate: 2.6, approach: 0.2, kite: 0, cooldown: [1.1, 1.8],
     moves: { approach: { style: 'circle', speed: 1.3, flip: [1.4, 2.6] }, pack: { weight: 0.8 }, pounce: { min: 3.5, max: 8, chance: 0.6, rest: 2.5 } },
     attacks: [
+      // pass 402, the Pincer (sheet "The Pair"): across the player from its mate, both stop dead and crouch (0.75 s), then
+      // leap at once from opposite sides: roll forward or back, never sideways
+      { id: 'dogPincer', name: 'Pincer', anim: 'thrust', pose: 'dogPounce', when: 'pincer', pincer: 2.3, cue: { attack: 'dogPincer', delay: 0, chance: 1, near: 9 },
+        rollOnly: true, noParry: true, tracking: { rate: 2.4, commit: 0.5 }, minRange: 1.8, chance: 0.7,
+        hits: [{ startup: 0.75, active: 0.16, follow: 0.3, leap: { from: 0.45, max: 9, short: 1.7 } }], recovery: 1.3, damage: 16, poise: 40, knock: 6, lunge: 0, range: 8,
+        box: { w: 1.2, h: 1.4, d: 2.0, fwd: 1.4, y: 0.8 } },
       { id: 'dogSnap', name: 'Snap', anim: 'thrust', pose: 'dogSnap', tracking: { rate: 3, commit: 0.7 }, markers: glint(0),
         hits: [{ startup: 0.45, active: 0.12, follow: 0.14 }], recovery: 0.7, damage: 12, poise: 20, knock: 3, lunge: 1.6, range: 2.4, box: { w: 1.0, h: 1.2, d: 1.8, fwd: 1.7, y: 1.0 } },
       { id: 'dogPounce', name: 'Pounce', anim: 'thrust', pose: 'dogPounce', tracking: { rate: 2.4, commit: 0.5 }, markers: glint(0), minRange: 3.5, chance: 0.9,
@@ -194,10 +241,21 @@
         damage: 8, poise: 30, knock: 0, lunge: 1.4, range: 2.4, box: { w: 1.2, h: 1.2, d: 1.8, fwd: 1.4, y: 0.8 } },
     ] };
   const CARILLON = { ...foe, id: 'hfCarillon', model: 'hfCarillon', name: 'the Carillon', duel: true,
-    description: 'A bell-ringer with five bells on his back. Roll the strike that tolls the bell, then leave its ring; jump his ring; deflect the rest.',
+    description: 'A bell-ringer with five bells on his back, a move on each: a heavy blow from behind cuts the nearest bell off, and its move with it. Roll the strike that tolls the bell; jump his ring; deflect the rest.',
     scale: 1.5, bulk: 1.4, radius: 0.85, bodyRadius: 1.2, front: 0.5, lean: 0.5, color: 0xc83c24, weapon: 'club', idle: 'still', flinchTime: 0, staggerTime: 1.3,
     hp: 600, poise: 180, speed: 2.2, turnRate: 3.0, trackRate: 1.6, approach: 0.6, kite: 0, cooldown: [1.3, 2.0],
+    // pass 402, Five Bells (sheet "Miniboss"): a heavy from behind him cuts the bell nearest that side off his back (its rope
+    // parts, it falls and rolls into the sea), and the move it rang is gone; each cut quickens him. The Bell Strike is his
+    // mallet's own and stays. `side`: the bell's place across his back (+1 his left as the model is built).
+    backBells: { arc: 1.75, faster: 0.15, breakers: ['heavy', 'jumpHeavy', 'dashHeavy', 'finisher1', 'finisher2', 'finisher3', 'finisher4'],
+      bells: [{ slot: 'bellA', side: 0, attack: 'carRing' }, { slot: 'bellB', side: 0.55, attack: 'carTwo' }, { slot: 'bellC', side: -0.55, attack: 'carPalm' },
+        { slot: 'bellD', side: 1, attack: 'carSweep' }, { slot: 'bellE', side: -1, attack: 'carRush' }] },
     attacks: [
+      { id: 'carSweep', name: 'Low Sweep', anim: 'sweep', pose: 'carSweep', tracking: { rate: 2.2, commit: 0.6 }, markers: glint(0), chance: 0.8,
+        hits: [{ startup: 0.65, active: 0.16, follow: 0.2 }], recovery: 1.1, damage: 16, poise: 35, knock: 5, lunge: 0.8, range: 3.2, box: { w: 4.0, h: 0.9, d: 2.6, fwd: 1.2, y: 0.45 } },
+      { id: 'carRush', name: 'Rapid Strikes', anim: 'sweep', pose: 'carRush', tracking: { rate: 2.4, commit: 0.7 }, markers: glint(2), chance: 0.8,
+        hits: [{ startup: 0.55, active: 0.12, follow: 0.06 }, { startup: 0.35, active: 0.12, follow: 0.06 }, { startup: 0.4, active: 0.12, follow: 0.2 }], recovery: 1.0, damage: 13, poise: 25, knock: 4, lunge: 1.0, range: 3.0,
+        box: { w: 2.6, h: 1.8, d: 2.4, fwd: 1.5, y: 1.2 } },
       { id: 'carStrike', name: 'Bell Strike', anim: 'overhead', pose: 'carStrike', rollOnly: true, tracking: { rate: 1.8, commit: 0.5 }, chance: 0.9,
         hits: [{ startup: 1.1, active: 0.14, follow: 0.35, bell: 'toll', impact: { ring: 2.2, crack: 1.2, dust: 14, shake: 0.08 } }],
         recovery: 1.4, damage: 30, heavy: true, poise: 60, knock: 7, lunge: 0.8, range: 3.0, box: { w: 1.8, h: 2.0, d: 2.8, fwd: 1.7, y: 0.9 } },

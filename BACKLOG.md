@@ -49,7 +49,7 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
   thing on him) and the bill hand as a red block; try a darker pauldron and a bigger glove.
 ## Combat and online
 - Camera (343): Brann's deck brazier needs a box (`docs/camera.md`).
-- Cut (pass 331): Odo's broken rally read in one strip. The shatter and the crewmate in shot pass; a row showing the break then a later landed rally read as "the shout went through" (`tools/foe-kit-frames.cjs rally`): judge the break and the landed rally as separate rows.
+- Cut (pass 331): Odo's broken rally: judge the break and the landed rally as separate rows (`tools/foe-kit-frames.cjs rally`).
 - Found (pass 211, 217): spikes strike with no flinch (`loseHp`); a kicked barrel stops at a room seam and passes
   through solids; kit blows give no damage credit online.
 
@@ -94,3 +94,4 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 - Cut (pass 379): Hunger 4-leg moves: 0/3 "ape".
 - Mosshorn (400): camera stair 4; zfight 8; Hunger parried 13; dark.
 - Found (pass 395): a `posture` with no `chest` lets the chest drift (the Echo folded double); hrTurnkey too.
+- Found (pass 402): Hushfall finished 0/3: no feet under robes; Carillon robe a block-out; dog mane smooth, green like paint.

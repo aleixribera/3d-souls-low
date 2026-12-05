@@ -85,13 +85,15 @@ for s, k in ((1, 'L'), (-1, 'R')):
     h.add(C(lerp(el, wr, 0.1), wr, 0.048, 0.04), 0.01); h.add(E(wr + (wr - el) * 0.25, (0.045, 0.085, 0.065)), 0.02)
     put('elbow' + k, 'skin', surface(h, 90))
 
-# ---- bare feet in dark sandals under the hem (knee bones) -------------------------------------------------------------
+# ---- bare feet in dark sandals, the toes out past the hem (knee bones; pass 402, the judges' "the robes show no feet") ----
 for s, k in ((1, 'L'), (-1, 'R')):
     an = Fg.J('knee' + k) + (0, -0.38, 0)
-    ft = fld_around('dark', [an], 0.2, 0.005)
-    ft.add(E(an + (0, -0.02, 0.1), (0.055, 0.04, 0.12)), 0.0)
-    ft.clip(Prim(lambda x, y, z: -z, np.array((-9, -9, -9)), np.array((9, 9, 9))))
-    put('knee' + k, 'dark', surface(ft, 50))
+    ft = fld_around('skin', [an, an + (0, 0, 0.7)], 0.22, 0.005); ft.add(E(an + (s * 0.04, 0.03, 0.42), (0.095, 0.065, 0.2)), 0.0)
+    ft.add(C(an + (0, 0.0, 0.14), an + (0, 0.14, 0.08), 0.05, 0.045), 0.03)   # the ankle into the hem
+    put('knee' + k, 'skin', surface(ft, 80))
+    so = fld_around('dark', [an, an + (0, 0, 0.7)], 0.22, 0.005); so.add(BX(an + (s * 0.04, -0.03, 0.42), (0.1, 0.022, 0.22), 0.012), 0.0)   # the sole
+    so.add(CH([an + (s * 0.03 - 0.07, -0.01, 0.4), an + (s * 0.03, 0.07, 0.45), an + (s * 0.03 + 0.07, -0.01, 0.4)], [0.014, 0.016, 0.014], 0.0), 0.0)   # the thong
+    put('knee' + k, 'dark', surface(so, 60))
 
 # ---- the staff (weapon bone): a long dark shaft through the right fist, a bronze cap at each end ---------------------
 A, Bp = Fg.at('weapon', (0, 0, -0.85)), Fg.at('weapon', (0, 0, 1.1))

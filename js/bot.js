@@ -46,7 +46,7 @@ const bot = (() => {
   function quickestReaction(e, me, intent) {
     const dist = Math.hypot(e.x - me.x, e.z - me.z), rel = angDiff(Math.atan2(me.x - e.x, me.z - e.z), e.yaw);
     return Math.min(Infinity, ...attacksOf(e).filter(a => a.when && dist >= (a.minRange || 0) && dist <= a.range &&
-      (REACTIONS[a.when](e, me, rel) || (intent === 'heal' ? a.when === 'healing' : a.when === 'struck' || a.when === 'shielded'))).map(a => a.hits[0].startup));
+      (REACTIONS[a.when](e, me, rel, a) || (intent === 'heal' ? a.when === 'healing' : a.when === 'struck' || a.when === 'shielded'))).map(a => a.hits[0].startup));
   }
   // How far (centre to body edge of `me`) a blow can land, from its box, ring, lunge, dash, step, leap or blink.
   function reach(e, a, hit, me) {

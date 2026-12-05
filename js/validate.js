@@ -695,7 +695,7 @@ function validateData({ visual = true } = {}) {
     if ('impact' in a) need(a.impact && ['ring', 'crack', 'dust', 'shake'].every(k => num(a.impact[k]) && a.impact[k] >= 0) && (a.impact.at === undefined || (num(a.impact.at) && a.impact.at >= 0 && a.impact.at < 1)),
       `${tag}: impact needs ring, crack, dust and shake (numbers, 0 or more), and at (0 to below 1) if given.`);
     // v7.62.0 (the Castellans): a kin answers with its own attack (js/enemy.js cueKin), another move than this one.
-    if ('cue' in a) need(a.cue && typeof a.cue.attack === 'string' && a.cue.attack !== a.id && ENEMY_DEFS.some(d => d.attacks.some(x => x && x.id === a.cue.attack))
+    if ('cue' in a) need(a.cue && typeof a.cue.attack === 'string' && (a.cue.attack !== a.id || a.when === 'pincer') && ENEMY_DEFS.some(d => d.attacks.some(x => x && x.id === a.cue.attack))
       && num(a.cue.delay) && a.cue.delay >= 0 && num(a.cue.chance) && a.cue.chance > 0 && a.cue.chance <= 1 && num(a.cue.near) && a.cue.near > 0,
       `${tag}: cue needs attack (another enemy's attack id), delay (s, 0 or more), chance (above 0, at most 1) and near (m, above 0).`);
     // A leap's landing then a ground ring (v7.51.1): room for a roll through each (`CONFIG.enemy.ringAfterLanding`).
@@ -982,6 +982,30 @@ function validateData({ visual = true } = {}) {
     if ('rally' in d) need(d.rally && ['range', 'time', 'every'].every(k => num(d.rally[k]) && d.rally[k] > 0) && num(d.rally.rest) && d.rally.rest >= 1 && d.rally.rest <= 3
       && (d.attacks || []).some(a => a && a.when === 'rally' && a.hits.some(h => h.rally)), `Enemy "${d.id}": rally needs range, time, every (above 0), rest (1 to 3) and a when: 'rally' attack with a rally hit.`);
     need(!whenOf('rally') || d.rally, `Enemy "${d.id}": a when: 'rally' attack needs the def's rally.`);
+    // Pass 402 (Hushfall): `mimic` gives back the last string landed on it (Enemy.feed): gap, wait, keep (s) and strings
+    // [{ from: the player's attack ids, answer: a when: 'mimic' attack id, or a list of them by count }]; `backBells` cut
+    // off by breakers from behind (Enemy.cutBell): arc (rad), faster, breakers (the player's attack ids), bells [{ slot,
+    // side -1..1, attack: a plain attack }], one plain attack never on a bell; `pincer` (rad) on a when: 'pincer' attack
+    // with a cue to its own kind's same attack.
+    const PA = PLAYER_DEF.moveset.attacks, plain = (d.attacks || []).filter(a => a && !a.when);
+    if ('mimic' in d) {
+      const M = d.mimic, ids = S => (Array.isArray(S.answer) ? S.answer : [S.answer]);
+      need(!!M && ['gap', 'wait', 'keep'].every(k => num(M[k]) && M[k] > 0) && M.keep > M.wait && Array.isArray(M.strings) && M.strings.length > 0
+        && M.strings.every(S => S && Array.isArray(S.from) && S.from.length && S.from.every(id => Object.hasOwn(PA, id))
+          && ids(S).length && ids(S).every(id => (d.attacks || []).some(a => a && a.id === id && a.when === 'mimic'))),
+        `Enemy "${d.id}": mimic needs gap, wait, keep (s, keep past wait) and strings [{ from: player attack ids, answer: a when: 'mimic' attack id or a list }].`);
+    }
+    need(!whenOf('mimic') || d.mimic, `Enemy "${d.id}": a when: 'mimic' attack needs the def's mimic.`);
+    if ('backBells' in d) {
+      const B = d.backBells;
+      need(!!B && num(B.arc) && B.arc > 0 && B.arc < Math.PI && num(B.faster) && B.faster >= 0 && Array.isArray(B.breakers) && B.breakers.length && B.breakers.every(id => Object.hasOwn(PA, id))
+        && Array.isArray(B.bells) && B.bells.length > 0 && B.bells.every(b => b && typeof b.slot === 'string' && num(b.side) && Math.abs(b.side) <= 1 && plain.some(a => a.id === b.attack))
+        && new Set(B.bells.map(b => b.attack)).size === B.bells.length && plain.some(a => !B.bells.some(b => b.attack === a.id))
+        && (!visual || typeof MODEL_DEFS === 'undefined' || !MODEL_DEFS[d.model] || B.bells.every(b => MODEL_DEFS[d.model].materials[b.slot])),
+        `Enemy "${d.id}": backBells needs arc (rad), faster, breakers (player attack ids) and bells [{ slot (a material of its model), side (-1 to 1), attack (a plain attack, one each) }], one plain attack on no bell.`);
+    }
+    for (const a of d.attacks || []) if (a && (a.when === 'pincer' || 'pincer' in a)) need(a.when === 'pincer' && num(a.pincer) && a.pincer > 0 && a.pincer <= Math.PI && a.cue && a.cue.attack === a.id,
+      `Enemy "${d.id}" attack "${a.id}": a pincer (rad round the player apart, at most PI) goes on a when: 'pincer' attack whose cue is itself.`);
     need(!isBossDef(d) || (!('rally' in d) && !(d.attacks || []).some(a => a && a.open)), `Enemy "${d.id}": a boss takes no rally nor open attack (its swings never break).`);
     if ('resonance' in d) need(resOk(d.resonance) && hasAnswer(), `Enemy "${d.id}": resonance needs max (above 0), light, heavy, breakers (attack ids), delay and decay (and an optional rest, s), and an attack with when: 'resonant'.`);
     // Pass 75 (Aldric): `share` of each blow landed opens a wound (at most `cap` of the bar) that closes at `rate` of the bar a

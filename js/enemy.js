@@ -38,7 +38,23 @@ const REACTIONS = {
   braced: e => !!e.bashDue,   // pass 327: a careless string spent on its shield (its guard's `bash`): the shield bash is due
   rally: e => !!e.def.rally && !(e.rallyRest > 0) && (e.kin || []).some(k => k !== e && k.alive() && !k.isBoss() && k.fightingPlayer() && !(k.rallyLeft > 0)
     && Math.hypot(k.x - e.x, k.z - e.z) <= e.def.rally.range),   // pass 327: a crewmate fighting near it to rally (its `rally`)
+  // pass 402 (Hushfall's Echo): the string last landed on it has ended (`mimic.wait` s quiet, within `keep` s) and this
+  // attack is its answer (Enemy.feed)
+  mimic: (e, p, rel, a) => !!a && !!e.fed && e.fed.answer === a.id && e.struckTime >= e.def.mimic.wait && e.struckTime <= e.def.mimic.keep,
+  // pass 402 (the Temple Dogs' Pincer): one of its own kind, free and in this attack's range, stands across the player
+  // from it (at least `pincer` rad round); the attack's `cue` brings that one in with it
+  pincer: (e, p, rel, a) => !!a && !!pincerMate(e, p, a),
 };
+function pincerMate(e, p, a) {
+  if (!p) return null;
+  const me = Math.atan2(e.x - p.x, e.z - p.z);
+  for (const k of e.kin || []) {
+    if (k === e || !k.alive() || k.baseDef.id !== e.baseDef.id || k.state !== ES.CHASE || k.cued || !k.grounded) continue;
+    const d = Math.hypot(k.x - p.x, k.z - p.z);
+    if (d >= (a.minRange || 0) && d <= a.range && Math.abs(angDiff(Math.atan2(k.x - p.x, k.z - p.z), me)) >= a.pincer) return k;
+  }
+  return null;
+}
 // Follow-up conditions (an attack's `followUps[].if`): where the player is as the last hit's follow-through ends.
 const FOLLOW_IF = {
   any: () => true,
@@ -191,6 +207,8 @@ class Enemy {
     this.guardHits = 0; this.bashDue = false;        // pass 327: blows its shield took in a run (its guard's `bash`)
     this.rallyLeft = 0; this.rallyRate = 1; this.rallyRest = 0;   // pass 327: rallied (s left, rest rate) and its own shout's rest (a def's `rally`)
     this.struckTime = Infinity;                      // time since a blow last landed on it (the `struck` reaction, v5.9)
+    this.fed = null;                                 // pass 402, a def's `mimic`: the string last landed on it ({ rank, n, answer })
+    this.cut = [];                                   // pass 402, a def's `backBells`: the attacks whose bells are cut off (ids)
     this.resonance = 0;                              // a def's `resonance` (pass 68): how full of the blows it took it is
     this.resonanceRest = 0;                          // ... and how long after its answer before blows fill it again
     this.mendPool = 0;                               // a def's `mend` (pass 75): the open wounds the Ember will close, in hp
@@ -987,13 +1005,18 @@ class Enemy {
   react(player, dist, toPlayer, dt) {
     if (!crowd.mayStart(this)) return null;
     const rel = angDiff(toPlayer, this.yaw);
-    for (const a of this.def.attacks) if (a.when && !a.learned && !this.spent(a) && dist >= (a.minRange || 0) && dist <= a.range && REACTIONS[a.when](this, player, rel)
+    for (const a of this.def.attacks) if (a.when && !a.learned && !this.spent(a) && dist >= (a.minRange || 0) && dist <= a.range && REACTIONS[a.when](this, player, rel, a)
       && crowd.allows(this, a) && Math.random() < attackChance(a) * dt) return a;
     return null;
   }
   // `noRepeat` (v7.20): after that many of the same move in a row, it must pick another.
   // (pass 387) not against a riot's prey (js/riot.js): a foe's body doesn't step off to let it vary, so it would stand stuck
-  spent(a) { return !!this.def.noRepeat && a.id === this.lastMove && this.moveRun >= this.def.noRepeat && !this.riotPrey; }
+  // (pass 402) an attack whose bell is cut off (`backBells`) is spent for good; with one plain attack left, `noRepeat` lets it repeat
+  spent(a) {
+    if (this.cut.length && this.cut.includes(a.id)) return true;
+    // (pass 402) a `mimic` answer gives back whatever was fed it, the same string twice included
+    return !!this.def.noRepeat && a.id === this.lastMove && this.moveRun >= this.def.noRepeat && !this.riotPrey && !(this.cut.length && this.plainLeft <= 1) && a.when !== 'mimic';
+  }
   beginAttack(attack) {
     const base = attack;   // an attack it has learned comes as its learned form (`learns`), counted as the attack it learned
     if (attack.learns && this.learned.includes(attack.id)) attack = this.attackById(attack.learns);
@@ -1003,6 +1026,7 @@ class Enemy {
     this.attackNo++;
     if (this.sealed > 0 && this.sealBy) { this.sealed = 0; this.sealNo = this.attackNo; }   // Binding Seal: this one is spent on nothing
     if (attack.when === 'braced') { this.bashDue = false; this.guardHits = 0; }
+    if (attack.when === 'mimic') { events.emit('foeMimic', { enemy: this, attack, string: this.fed }); this.fed = null; }   // pass 402: given back once
     if (attack.when === 'rally') this.rallyRest = this.def.rally.every;
     if (attack.when === 'resonant') { this.resonance = 0; this.resonanceRest = this.def.resonance ? this.def.resonance.rest || 0 : 0; }   // the answer gives the ringing back
     crowd.started(this);
@@ -1392,9 +1416,40 @@ class Enemy {
     this.mashBy = by; this.mash = (same ? this.mash || 0 : 0) + 1;
   }
   // Mashed: a run of a player's blows long enough that it answers instead of flinching (a boss `hits`, a foe `foeHits`).
+  // pass 402, a def's `mimic` (Hushfall's Echo; docs/islands/hushfall/sheet.md "Your Echo"): a player's blow landed on it
+  // joins the string it is in (blows `gap` s apart or less), and the string's answer is the first of `strings` any of its
+  // blows is `from` (a heavy outranks a light): one attack, or a list taken by how many of that rank's blows landed.
+  feed(strike) {
+    const M = this.def.mimic;
+    if (strike.riposte || strike.power) return;
+    const rank = M.strings.findIndex(s => s.from.includes(strike.attackId));
+    if (rank < 0) return;
+    const f = this.fed && this.struckTime <= M.gap ? this.fed : { rank: Infinity, n: 0, answer: null };
+    if (rank < f.rank) { f.rank = rank; f.n = 0; }
+    if (rank === f.rank) f.n++;
+    const A = M.strings[f.rank].answer;
+    f.answer = Array.isArray(A) ? A[Math.min(f.n, A.length) - 1] : A;
+    this.fed = f;
+  }
+  // pass 402, a def's `backBells` (the Carillon; sheet "Five Bells, five moves"): a breaker (`breakers`) landed from behind
+  // its `arc` (rad from its front) cuts off the bell on its back nearest the side it came from (`side` -1 its right to 1
+  // its left, 0 behind) and that bell's attack is gone; each cut quickens its rest between attacks by `faster`.
+  cutBell(strike, from) {
+    const B = this.def.backBells;
+    if (!from || this.hp <= 0 || !B.breakers.includes(strike.attackId)) return;
+    const rel = angDiff(Math.atan2(from.x - this.x, from.z - this.z), this.yaw);
+    if (Math.abs(rel) < B.arc) return;
+    const s = Math.sign(rel) * (Math.PI - Math.abs(rel)) / (Math.PI - B.arc);
+    let bell = null;
+    for (const b of B.bells) if (!this.cut.includes(b.attack) && (!bell || Math.abs(b.side - s) < Math.abs(bell.side - s))) bell = b;
+    if (!bell) return;
+    this.cut.push(bell.attack); this.rest *= 1 + B.faster;
+    this.plainLeft = this.def.attacks.filter(a => !a.when && !this.cut.includes(a.id)).length;
+    events.emit('bellCut', { enemy: this, slot: bell.slot, attack: bell.attack, x: this.x, y: this.y, z: this.z });
+  }
   mashed() { const M = CONFIG.enemy.mash; return (this.mash || 0) >= (this.isBoss() ? M.hits : M.foeHits) && this.chainTime <= M.gap; }
   breakOff(dist) {
-    if (!this.mashed()) return null;
+    if (!this.mashed() || (this.def.mimic && this.fed)) return null;   // (pass 402) a string fed to a `mimic` is given back, not broken off
     const pick = this.quickestReaching(dist, CONFIG.enemy.mash.reach);
     if (!pick || !crowd.allows(this, pick)) return null;   // not its turn (js/crowd.js): it answers once the turn comes (pass 311's group fights)
     this.mash = 0;
@@ -1505,7 +1560,9 @@ class Enemy {
       }
     }
     this.loseHp(strike.damage);
+    if (def.mimic) this.feed(strike);   // pass 402 (before struckTime restarts: it measures the pause before this blow)
     this.struckTime = 0;   // the `struck` reaction (v5.9)
+    if (def.backBells) this.cutBell(strike, from);   // pass 402
     // A def's `resonance` (pass 68): each blow that lands fills it (a heavy one more), except while it lies open
     // (parried: the counter is yours). Full, its `when: 'resonant'` answer is due (REACTIONS).
     const R = def.resonance;
