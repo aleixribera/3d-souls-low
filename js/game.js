@@ -223,7 +223,7 @@ const Game = {
   // Zone enemies stand at their posts from the start (visible down the hall), and wait there until they notice the player.
   // kept: beaten bosses of the zone that stay as they are (respawnEnemies).
   spawnZone(z, kept = []) {
-    z.spawned = true;
+    z.spawned = true; z.fight = null;   // its fight starts over (zoneFighter)
     const fresh = z.members.map(m => [m, this.placementKey({ ...m, ...m.spawn }, z.id + '/')])
       .filter(([, key]) => !this.cleared.has(key) && !kept.some(a => a.key === key))
       .map(([m, key]) => this.onRoad(new Enemy(ENEMY_BY_ID[m.enemy], { ...this.spawnSpec({ ...m, ...m.spawn }, m.behavior || 'gated'), zone: z.id, key, boss: m.boss, drop: m.drop, hidden: m.hidden,

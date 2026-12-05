@@ -378,11 +378,15 @@ const CORVEL = (() => {
         ] },
         // The one who was watching (STORY.md, "Met early"): on the pier by the gangway when he falls; then his ship, the
         // camera turning up to her helm, and down behind you on the deck, facing it (pass 283: the ship after a boss).
-        { id: 'cv-gemini', at: 'end', figures: [{ enemy: 'vesper', at: [108, 3, -40], yaw: -E }],
+        // (pass 341, a fresh play: "Gemini unintroduced, Brann's fall unseen") It starts as he drops: the camera glides to him
+        // going down, slowed, then glides across to her on the pier, her name over her, and her line.
+        { id: 'cv-gemini', at: 'end', delay: 0.3, figures: [{ enemy: 'vesper', at: [108, 3, -40], yaw: -E }],
           then: { at: [87, -36], goal: [87, 6.4, -26] }, shots: [
-          { time: 2.4, from: [96, 7, -50], to: [97.5, 6.8, -48.5], look: [108, 4.8, -40], lookTo: [108, 5, -40], line: 'One down. Twelve to go, and then me.' },
-          { time: 2.4, from: [103, 4.8, -43.5], to: [103.6, 4.9, -43], look: [108, 5.4, -40], line: "I'll keep this one warm." },
-          { time: 3, from: [96, 9, -42], to: [94, 8.6, -39], look: [87, 6, -28], lookTo: [87, 6, -26] },
+          // from his side (he faces you, so he falls across the shot), far enough back for all of him
+          { time: 2.4, around: 'cv-brann', fall: 0.3, from: [10, 6, 3], to: [8.6, 5.2, 2.6], look: [0, 1.8, 0], lookTo: [0, 0.7, 0] },
+          { time: 3, glideIn: 1.3, from: [96, 9, -50], to: [97.5, 7.4, -48.5], look: [108, 4.8, -40], lookTo: [108, 5, -40], title: 'Gemini, the Lightkeeper' },
+          { time: 2.6, from: [103, 4.8, -43.5], to: [103.6, 4.9, -43], look: [108, 5.4, -40], line: 'One down. Twelve to go, and then me.' },
+          { time: 2.4, glideIn: 1.2, from: [96, 9, -42], to: [94, 8.6, -39], look: [87, 6, -28], lookTo: [87, 6, -26] },
         ] },
       ],
     },

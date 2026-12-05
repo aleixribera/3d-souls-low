@@ -216,6 +216,14 @@ const storyRun = (() => {
     e.x = e.px = m.to[0]; e.z = e.pz = m.to[2]; e.y = e.py = Number.isFinite(y) && Math.abs(y - m.to[1]) < 1 ? y : m.to[1]; e.yaw = e.pyaw = m.yaw;
     e.vx = e.vy = e.vz = 0; e.grounded = true; e.castShot = -1; e.setState(ES.IDLE);
   }
+  // (pass 341) A shot's `fall` (a share of its speed): the zone's first fighter, fallen, goes on falling through it while the
+  // world holds (his death pose and fade run on his own clock), so the scene shows him go down.
+  function fallOf(cut, dt) {
+    const s = cut.shots[storyCutscene.shot];
+    if (!s || !s.fall) return;
+    const z = Game.zones.find(q => q.id === s.around), e = z && z.actors[0];
+    if (e && !e.alive()) e.stateTime += dt * s.fall;
+  }
   function play(cut) {
     run.played.add(cut.id);
     if (cut.cast) {   // in place before its first shot draws (a shot before any move holds it at the first move's start)
@@ -271,6 +279,7 @@ const storyRun = (() => {
     if (storyCutscene.active) {
       const cut = storyCutscene.def, going = storyCutscene.step(dt);
       if (going && cut && cut.cast && !storyCutscene.gliding) stageCast(cut, dt);   // the glide back (pass 283) holds the cast where its last shot left it
+      if (going && cut && !storyCutscene.gliding) fallOf(cut, dt);
       return true;
     }
     if (storyResult.open) { storyResult.poll(); return true; }
@@ -293,8 +302,8 @@ const storyRun = (() => {
       if (c.trigger && !run.played.has(c.id) && inArea(c.trigger, p.x, p.z)) { play(c); return true; }
     if (run.done && !run.resultSeen) {
       run.doneFor += dt;
-      if (run.doneFor >= S().resultDelay && p.alive()) {
-        const fin = (def.story.cutscenes || []).find(c => c.at === 'end');
+      const fin = (def.story.cutscenes || []).find(c => c.at === 'end'), wait = fin && !online && !run.played.has(fin.id) && 'delay' in fin ? fin.delay : S().resultDelay;
+      if (run.doneFor >= wait && p.alive() && p.state !== PS.EXECUTE) {   // (pass 341) a closing scene's `delay`: his fall still under way
         if (fin && !online && !run.played.has(fin.id)) { play(fin); return true; }   // the closing scene first, then the result
         if (def.story.result === false) { run.resultSeen = true; doors.open(true); save(); }   // a tutorial (level 0): no rank, the way on opens
         else { showResult(); return true; }

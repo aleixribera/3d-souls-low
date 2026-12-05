@@ -749,7 +749,8 @@ const CONFIG = {
   level: { leash: 28,        // give up the chase when the player is this far away (v4.2.4: was 22)...
            homeLeash: 40,    // ...or this far from its home (was 30, and measured from the enemy); then walk back home
            gateLiftTime: 1.6, gateLiftGap: 0.3, targetRange: 14, ambushDepth: 0.55,
-           zoneFloorSlack: 1 },   // a zone counts someone as inside within the height reach + this many m of its floor
+           zoneFloorSlack: 1,   // a zone counts someone as inside within the height reach + this many m of its floor
+           fightHold: 12 },     // (pass 341) a zone's started fight holds its foes while the player stays within this many m of its place
   // Lesson cards (v7.19.0, js/lessons.js, a level's `lessons`). Times in s, ranges in m. `show`: a card waits this long
   // for its action, then steps aside unlearned; `done`: the seal holds; `gap`: quiet between two cards; `hintTime`: a
   // wrong try's line; `stale`: a calm card still waiting its turn this long is dropped, its moment passed (v7.19.1).
@@ -1529,6 +1530,10 @@ const CONFIG = {
       chunks: { max: 120, size: [0.06, 0.2], speed: [3, 8], life: 2.6 },
       // Impact lights: `lights` point lights flashed by clashes, parries, Finishing Blows and boss moments (fixed count).
       flash: { lights: 1, decay: 7, range: 9 },
+      // (pass 341) A deflect's and a guard crack's light: `pulse` the whole screen's flash (0..1), `light` and `range` its
+      // impact light, `flare` its star (m). Gentle: the tutorial's counter and finishing-blow steps went white at 0.12 and
+      // 18 (a mean brightness rise of 37-47 of 255 on Ultra, tools/flash-meter.cjs).
+      deflect: { pulse: 0.035, light: 8, range: 8, flare: 1.8 }, crack: { light: 7, range: 8, flare: 2.6 },
       flares: { max: 10, time: 0.28 },
       // Weapon trails: a smooth ribbon (Catmull-Rom, `sub` points between samples) that fades over `life` s; HDR so bloom
       // catches it. Enemy trails take their boss colour from `trailColors` (by enemy id), else `enemy` / roll-only blue.

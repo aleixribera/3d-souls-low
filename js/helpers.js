@@ -114,6 +114,21 @@ function segPolyFrom(P, x, z, dx, dz, t0, t1) {
 }
 // An area: a rect, a list of rects (a zone's trigger can be several rooms), or a polygon [[x, z], ...].
 const inArea = (a, x, z) => isPoly(a) ? inPoly(a, x, z) : Array.isArray(a[0]) ? a.some(r => inRect(r, x, z)) : inRect(a, x, z);
+// How far (x, z) lies outside an area (0 inside it); a number is a line along x, its inside past it.
+const rectDist = (r, x, z) => Math.hypot(x - clamp(x, r[0], r[1]), z - clamp(z, r[2], r[3]));
+const areaDist = (a, x, z) => typeof a === 'number' ? Math.max(0, a - x) : inArea(a, x, z) ? 0
+  : isPoly(a) ? polyDist(a, x, z) : Array.isArray(a[0]) ? Math.min(...a.map(r => rectDist(r, x, z))) : rectDist(a, x, z);
+// (pass 341) Who holds a `wakeZones` zone's fight: one of `party` standing in its place (its trigger, on its floor) starts
+// it; once started it holds while one of them stays within CONFIG.level.fightHold m of that place, so a player who backs
+// out of its gate or onto a stair mid-fight keeps its foes on him (the fort's walked home up to 3 times a run: their posts
+// stand past their homeLeash from its gate, tools/fresh-play.cjs). Null once all are further, or dead; `z.fight` keeps it.
+function zoneFighter(z, party) {
+  const floor = z.floor ?? (z.actors.length ? z.actors[0].home.y : null), reach = CONFIG.height.reach + CONFIG.level.zoneFloorSlack;
+  const inside = party.find(a => (typeof z.trigger === 'number' ? a.x > z.trigger : inArea(z.trigger, a.x, a.z)) && (floor === null || Math.abs(a.y - floor) <= reach));
+  if (inside || !z.fight) return (z.fight = inside || null);
+  // within reach of its floor, give or take a stair: a player dropped out of its foes' reach is out of the fight
+  return (z.fight = party.find(a => areaDist(z.trigger, a.x, a.z) <= CONFIG.level.fightHold && (floor === null || Math.abs(a.y - floor) <= 2 * reach)) || null);
+}
 // The rect bounding an area.
 const areaBounds = a => isPoly(a) ? polyBounds(a) : Array.isArray(a[0]) ? [Math.min(...a.map(r => r[0])), Math.max(...a.map(r => r[1])), Math.min(...a.map(r => r[2])), Math.max(...a.map(r => r[3]))] : a;
 // The overlap of two rects, or null.

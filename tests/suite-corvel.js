@@ -89,6 +89,21 @@
     expect.ok(brann && brann.alive() && brann.def.id === 'pillagerCaptain' && Math.abs(brann.home.y - 5) < 0.6, 'Brann waits on his own deck');
   }));
 
+  // (pass 341) A fresh play saw the fort's foes walk home mid-fight up to 3 times (tools/fresh-play.cjs): their posts
+  // stand past their homeLeash from the fort's gate, so a step back out of it sent them home.
+  test('Corvel: a fight once started holds: the fort foes stay on a player who backs out of its gate, and go home once he truly leaves', () => aside(() => {
+    start();
+    const order = L().gated.map(g => g.id);
+    for (const id of order.slice(0, order.indexOf('cv-fort'))) win(id);
+    const fort = zone('cv-fort'), P = Game.player, at = (x, z) => sim.place(x, z, world.floorY(x, z, 20));
+    const keep = s => sim.until(() => { P.hp = P.maxHp; return false; }, s);   // he stands there, unhurt
+    at(189, 14); sim.step(2); sim.until(() => !storyCutscene.active, 10); keep(1);
+    expect.ok(fort.actors.length === 3 && fort.actors.every(a => a.fightingPlayer()), `the fort wakes as you step in (${fort.actors.map(a => a.state)})`);
+    at(189, 27); keep(4);   // 7 m back out of its gate, onto the cliff road
+    expect.ok(fort.actors.every(a => a.fightingPlayer()), `backed out of its gate, its foes stay on you (${fort.actors.map(a => a.state)})`);
+    at(189, 50); keep(4);   // 30 m out: gone
+    expect.ok(fort.actors.every(a => !a.fightingPlayer()), `30 m out, they give up and walk home (${fort.actors.map(a => a.state)})`);
+  }));
   test('Corvel: his entrance on the gangway; Gemini watches him fall; the result; the helm, the chart, the sail out', () => aside(() => {
     start();
     for (const g of L().gated) if (g.id !== 'cv-brann') win(g.id);
@@ -103,6 +118,14 @@
       `he stands on his deck to fight; you at the gangway's head (${P.x.toFixed(1)}, ${P.y.toFixed(1)}, ${P.z.toFixed(1)})`);
     win('cv-brann');
     expect.ok(sim.until(() => storyCutscene.active, R.resultDelay + 1) >= 0 && storyCutscene.id === 'cv-gemini', 'when he falls, Gemini\'s scene plays');
+    // (pass 341) it shows him go down, then glides to her, her name over her
+    const fell = cap.stateTime, him = new THREE.Vector3(cap.x, cap.y + 0.8, cap.z); sim.seconds(1.8);
+    expect.ok(storyCutscene.shot === 0 && Game.cam.look.distanceTo(him) < 1.5 && cap.stateTime > fell + 0.3 && !cap.alive(),
+      `it opens on Brann going down (looking ${Game.cam.look.distanceTo(him).toFixed(1)} m from him, his fall ${fell.toFixed(2)} -> ${cap.stateTime.toFixed(2)} s)`);
+    sim.until(() => storyCutscene.shot === 1, 3); sim.seconds(1.7);
+    const title = document.querySelector('#storyCut .title'), her = new THREE.Vector3(108, 4.9, -40);
+    expect.ok(title.textContent === 'Gemini, the Lightkeeper' && title.classList.contains('on') && Game.cam.look.distanceTo(her) < 1,
+      `then it glides to Gemini on the pier, her name over her ("${title.textContent}", looking ${Game.cam.look.distanceTo(her).toFixed(1)} m from her)`);
     expect.ok(Game.enemies.some(e => e.def.id === 'vesper' && e.figure), 'and she stands on the pier');
     sim.until(() => !storyCutscene.active, 12);
     expect.ok(!Game.enemies.some(e => e.figure), 'gone when it ends');

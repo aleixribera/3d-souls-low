@@ -160,7 +160,7 @@ const ANIM_SETTINGS = {
   counterFx: {
     dim: { peak: 0.8, in: 0.1, out: 0.3 },
     mark: { size: 1.5, time: 0.5, color: 0xe8f4ff },
-    trail: { color: 0x9cc6ff, boost: 1.5, life: 1.6 },
+    trail: { color: 0x9cc6ff, boost: 1.1, life: 1.6 },   // (pass 341) 1.1, was 1.5: its sweep whited the dash-into step (tools/flash-meter.cjs)
     cut: { length: 2.6, thin: 0.035, wide: 0.1, show: 0.42, color: 0xf2f8ff, sparks: 46, arcSparks: 60, tilt: 0.38 },
     // Pass 97, the window's sign for all of it: a halo `size` m tall round the body (`boost` bright, from 1 as it
     // opens down to `min` as it shuts, breathing `breath` of that at `pulse` Hz, steady with reduced motion), the body
@@ -217,7 +217,8 @@ const ANIM_SETTINGS = {
   afterimage: { pool: 8, gap: 0.55, life: 0.28, opacity: 0.7, core: 0.2, clear: [0.35, 0.9], inLine: 0.12, cover: 0.5, color: 0x9cc8ff, perDash: { bare: 2, normal: 5, ultra: 7 },
                 // pass 319: a perfect dodge's copies 0.55 bright (was 0.8), and all clear 4x as fast once the counter swings
                 // (`counterFade`): the judges saw the counter's first frames "washed out by the dodge's glow".
-                dodge: { life: 0.5, opacity: 0.55, color: 0xd8ecff }, counterFade: 4,
+                // (pass 341) 0.3 and bluer (was 0.55, 0xd8ecff): a fresh play's dash-into step still went white round the body
+                dodge: { life: 0.5, opacity: 0.3, color: 0xa8ccff }, counterFade: 4,
                 finisher: { life: 0.35, opacity: 0.45, color: 0xff3a22, perStep: 1 } },   // pass 103: a Finishing Blow's flash steps, red to keep its colour in stopped time
   walkBlendRate: 8,        // how fast the walk layer fades in and out (1/s)
   deathBuckleTime: 0.45,   // s for the knees to give way

@@ -14,6 +14,10 @@
 // (pass 310c, Aleix: "All camera transitions should move from the player, smoothly, and return to the player, smoothly")
 // It starts the same way: its first shot is reached from the play camera behind the player, eased over the first
 // CONFIG.storyRun.glide s of it (at most most of that shot), so no scene opens on a cut either.
+// (pass 341, a fresh play: the ending showed neither Brann's fall nor who Gemini is) A shot may stand `around` a zone's
+// first fighter, where he is now (fallen or standing): its from, to, look and lookTo are then [side, up, toward the
+// player] m from him, fixed as the scene starts (js/story-run.js plays his fall at `fall` of its speed through it). A shot
+// may `glideIn` (s) from where the shot before it ended instead of cutting, and carry a `title`, a name over the scene.
 const storyCutscene = (() => {
   const S = () => CONFIG.storyRun;
   let cur = null;   // { def, shot, t, skippable, onEnd }
@@ -78,6 +82,10 @@ const storyCutscene = (() => {
       #storyCut .bar{position:absolute;left:0;right:0;height:11vh;background:#000}
       #storyCut.out .skip{display:none}
       #storyCut .bar.top{top:0} #storyCut .bar.bottom{bottom:0}
+      #storyCut .title{position:absolute;left:0;right:0;bottom:calc(11vh + 64px);margin:0 auto;max-width:90vw;padding:0 16px;text-align:center;
+        font:400 clamp(34px,4.6vw,60px)/1.1 var(--ui-display);color:var(--ui-ink);text-shadow:0 3px 10px #000,0 0 3px #000;opacity:0;transition:opacity .45s}
+      #storyCut .title.on{opacity:1}
+      #storyCut.out .title{opacity:0}
       #storyCut .line{position:absolute;left:0;right:0;bottom:calc(11vh + 18px);margin:0 auto;max-width:min(880px,90vw);padding:0 16px;
         text-align:center;font:400 clamp(19px,2.3vw,27px)/1.35 var(--ui-display);color:var(--ui-ink);text-shadow:0 2px 6px #000,0 0 2px #000;text-wrap:balance}
       #storyCut .skip{position:absolute;right:clamp(16px,3vw,40px);bottom:calc((11vh - 32px) / 2);display:none;align-items:center;gap:10px;margin:0;
@@ -89,10 +97,10 @@ const storyCutscene = (() => {
     document.head.appendChild(style);
     const root = document.createElement('div');
     root.id = 'storyCut';
-    root.innerHTML = '<div class="bar top"></div><div class="bar bottom"></div><p class="line" aria-live="polite"></p>'
+    root.innerHTML = '<div class="bar top"></div><div class="bar bottom"></div><h2 class="title" aria-live="polite"></h2><p class="line" aria-live="polite"></p>'
       + '<button type="button" class="skip"><span class="ui-key">Enter</span><span>Skip</span></button>';
     document.body.appendChild(root);
-    overlay = { root, line: root.querySelector('.line'), skip: root.querySelector('.skip'), bars: [...root.querySelectorAll('.bar')] };
+    overlay = { root, line: root.querySelector('.line'), title: root.querySelector('.title'), skip: root.querySelector('.skip'), bars: [...root.querySelectorAll('.bar')] };
     overlay.skip.addEventListener('click', ev => { ev.preventDefault(); api.skip(); });
     return overlay;
   }
@@ -112,7 +120,21 @@ const storyCutscene = (() => {
     o.root.classList.toggle('on', on); o.root.classList.remove('out');
     for (const b of o.bars) b.style.height = '';
     if (typeof hud !== 'undefined') hud.root.classList.toggle('hidden', on);
-    if (!on) o.line.textContent = '';
+    if (!on) { o.line.textContent = ''; o.title.textContent = ''; o.title.classList.remove('on'); }
+  }
+  // Its shots placed in the world: one `around` a zone's first fighter is turned to face the player from him, as he is now.
+  function placed(def) {
+    if (!def.shots.some(s => s.around)) return def;
+    return { ...def, shots: def.shots.map(s => {
+      if (!s.around) return s;
+      const z = Game.zones.find(q => q.id === s.around), e = z && (z.actors[0] || (z.members[0] && z.members[0].spawn)), P = Game.player;
+      if (!e) return s;
+      let fx = P ? P.x - e.x : 0, fz = P ? P.z - e.z : 0, l = Math.hypot(fx, fz);
+      if (l < 0.5) { fx = Math.sin(e.yaw || 0); fz = Math.cos(e.yaw || 0); l = 1; }   // standing on him: the way he faces
+      fx /= l; fz /= l;
+      const w = o => [e.x + fz * o[0] + fx * o[2], (e.y || 0) + o[1], e.z - fx * o[0] + fz * o[2]];
+      return { ...s, from: w(s.from), to: w(s.to), look: w(s.look), ...(s.lookTo ? { lookTo: w(s.lookTo) } : {}) };
+    }) };
   }
   // `then`: where the player stands when it ends (`at`, walked on during the cut; else where they are), facing `yaw`, or
   // else its `goal` [x, y, z]; then the play camera behind them.
@@ -153,11 +175,12 @@ const storyCutscene = (() => {
     // `glide: false`: it ends on its last shot (the sail out, which fades to the next level).
     play(def, { onEnd, glide = true } = {}) {
       if (cur) finish(true);
+      def = placed(def);
       cur = { def, shot: 0, t: 0, skippable: readSeen().has(def.id), onEnd, glide: glide ? 0 : -1, from: null, to: null, lead: null };
       const c = Game.cam, P = Game.player;
       if (P && P.alive()) {   // the glide in starts at the play camera; one left elsewhere (a level just loaded) is put behind the player first
         if (Math.hypot(c.look.x - P.x, c.look.z - P.z) > 12) { c.yaw = P.yaw; Game.updateCamera(0, true); }
-        cur.lead = { pos: c.pos.clone(), look: c.look.clone(), head: headOf(P, new THREE.Vector3()), time: Math.min(S().glide, def.shots[0].time * 0.8) };
+        cur.lead = { pos: c.pos.clone(), look: c.look.clone(), head: headOf(P, new THREE.Vector3()), time: Math.min(S().glide, def.shots[0].time * 0.8), shot: 0 };
       }
       input.clear();   // a press made before it never skips it
       const o = build();
@@ -173,15 +196,17 @@ const storyCutscene = (() => {
       const s = cur.def.shots[cur.shot], k = ease(clamp(cur.t / s.time, 0, 1)), c = Game.cam;
       v3(s.from, s.to, k, c.pos);
       v3(s.look, s.lookTo || s.look, k, c.look);
-      if (cur.shot === 0 && cur.lead && cur.t < cur.lead.time) {   // the glide in from the play camera
+      if (cur.lead && cur.lead.shot === cur.shot && cur.t < cur.lead.time) {   // the glide in from the play camera (or a `glideIn` from the shot before)
         const L = cur.lead, g = ease(cur.t / L.time);
         shotV.copy(c.pos);
         blend(L.pos, L.look, c.pos, c.look, g, c.pos, c.look);
-        clearGlide(c, L.head.x + (shotV.x - L.head.x) * g, L.head.y + (shotV.y - L.head.y) * g, L.head.z + (shotV.z - L.head.z) * g,
+        if (L.head) clearGlide(c, L.head.x + (shotV.x - L.head.x) * g, L.head.y + (shotV.y - L.head.y) * g, L.head.z + (shotV.z - L.head.z) * g,   // a glideIn runs between the level's own shots
           (L.pos.x - L.head.x) * (1 - g), (L.pos.y - L.head.y) * (1 - g), (L.pos.z - L.head.z) * (1 - g), dt, cur.t === 0);
       }
-      const line = s.line || '';
+      const line = s.line || '', title = s.title || '';
       if (overlay.line.textContent !== line) overlay.line.textContent = line;
+      if (title && overlay.title.textContent !== title) overlay.title.textContent = title;   // kept through its fade out
+      overlay.title.classList.toggle('on', !!title);
     },
     get gliding() { return !!cur && !!cur.from; },
     // One fixed step: the shot advances; a new shot is a cut (no blend); after the last, the glide. True while it plays.
@@ -217,8 +242,9 @@ const storyCutscene = (() => {
           return true;
         }
         s = cur.def.shots[cur.shot];
+        if (s.glideIn) cur.lead = { pos: c.pos.clone(), look: c.look.clone(), time: Math.min(s.glideIn, s.time * 0.8), shot: cur.shot };   // from where the last shot ended
         this.pose();
-        c.prevPos.copy(c.pos); c.prevLook.copy(c.look);   // a cut: no blur between the shots
+        if (!s.glideIn) { c.prevPos.copy(c.pos); c.prevLook.copy(c.look); }   // a cut: no blur between the shots
         return true;
       }
       this.pose(dt);

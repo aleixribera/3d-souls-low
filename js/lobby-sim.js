@@ -721,9 +721,8 @@ globalThis.host = (() => {
   function levelStep() {
     const living = players.filter(p => p.alive());
     for (const z of Game.zones) {
-      if (Game.level.wakeZones && !z.gate.open) for (const p of living) {
-        const floor = z.floor ?? z.actors[0]?.home.y ?? p.y;   // a zone may name its floor (pass 252)
-        if (!inArea(z.trigger, p.x, p.z) || Math.abs(p.y - floor) > CONFIG.height.reach + CONFIG.level.zoneFloorSlack) continue;
+      const p = Game.level.wakeZones && !z.gate.open ? zoneFighter(z, living) : null;   // its fight, held once started (pass 341)
+      if (p) {
         for (const e of Game.enemies) if (e.zone === z.id && e.alive()) {
           e.huntTime = CONFIG.ai.huntTime;
           if (e.state === ES.SEARCH) { e.lastSeen = { x: p.x, z: p.z }; e.searchLook = 0; e.stateTime = 0; }

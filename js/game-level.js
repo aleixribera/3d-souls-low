@@ -87,12 +87,14 @@ Object.assign(Game, {
       // tied to it (`zone`: its archers, its gargoyles) is awake and on them, so none sleeps in a corner holding the gate shut.
       // v7.0: one that lost sight of the player (round a house, a pillar) keeps hunting toward where they are now, instead of
       // being flipped back to the chase every step (that froze it in place: the chase loses sight and searches again).
-      if (this.level.wakeZones && entered && !z.gate.open)   // `actor` already stands on the zone's floor
+      // (pass 341) held, once started, while the player stays within CONFIG.level.fightHold m of its place (zoneFighter)
+      const holder = this.level.wakeZones && !z.gate.open ? zoneFighter(z, party) : null;
+      if (holder)
         for (const e of this.enemies) {
           if (e.zone !== z.id || !e.alive()) continue;
-          e.huntTime = CONFIG.ai.huntTime;   // its own fight: no leash pulls it home while the player stands in it
-          if (e.state === ES.SEARCH) { e.lastSeen = { x: actor.x, z: actor.z }; e.searchLook = 0; e.stateTime = 0; }
-          else if (e.in('unaware') || e.state === ES.DORMANT) e.wake(actor);
+          e.huntTime = CONFIG.ai.huntTime;   // its own fight: no leash pulls it home while the player stays in it
+          if (e.state === ES.SEARCH) { e.lastSeen = { x: holder.x, z: holder.z }; e.searchLook = 0; e.stateTime = 0; }
+          else if (e.in('unaware') || e.state === ES.DORMANT) e.wake(holder);
         }
       if (((z.actors.length && z.actors.every(a => !a.alive())) || z.beaten) && !z.gate.open) {
         z.gate.open = true; if (z.gate.none) z.gate.lift = 1;   // nothing to lift (pass 283)

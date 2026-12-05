@@ -502,16 +502,17 @@ void main() {
   when('parry', d => {
     const e = d.target, p = d.player || Game.player, ec = chest(e), pc = chest(p), at = { x: lerp(pc.x, ec.x, 0.4), y: lerp(pc.y, ec.y, 0.4) + 0.1, z: lerp(pc.z, ec.z, 0.4) };
     sparkBurst(at, 120, 'parry', null, 0, 1.25);
-    flare(at, 0xfff2c8, 2.4, 0.4); flashAt(at, 0xffe0a0, 18, 11);
+    const D = U.deflect;   // (pass 341) gentle: the scene stays readable through a string of deflects
+    flare(at, 0xfff2c8, D.flare, 0.4); flashAt(at, 0xffe0a0, D.light, D.range);
     moteBurst(at, 40, 0xffe2a0, { r: 0.3, speed: 4, lift: 0.3, life: [0.4, 1.0], size: 0.8, up: 0.2 });
-    ultraPost.wave(at, 1.3, 1.1); ultraPost.pulse({ flash: 0.12, color: 0xfff0c8 });
+    ultraPost.wave(at, 1.3, 1.1); ultraPost.pulse({ flash: D.pulse, color: 0xfff0c8 });
   });
   when('guardCrack', d => {   // pass 100: a counter cracks a guard (was the posture break's)
     if (!(d.cracks > 0)) return;
     const e = d.enemy, at = { x: e.x, y: e.y + e.height * 0.65, z: e.z };
     sparkBurst(at, 90, 'gold', [0, 1, 0], 0.4, 1.1);
     moteBurst(at, 60, 0xffc860, { r: e.radius, speed: 3, lift: 0.8, life: [0.8, 1.6], size: 1.2 });
-    flare(at, 0xffd070, 3.5, 0.4); flashAt(at, 0xffb040, 14, 10);
+    flare(at, 0xffd070, U.crack.flare, 0.4); flashAt(at, 0xffb040, U.crack.light, U.crack.range);
     mark(e.x, e.y, e.z, 0xffa030, 3 * scaleOf(e), 1.2, 0.9);
     ultraPost.wave(at, 1.1, 1.2);
   });

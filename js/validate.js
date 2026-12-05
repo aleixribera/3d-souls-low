@@ -237,6 +237,9 @@ function validateData({ visual = true } = {}) {
   if (visual) { const T = CONFIG.VISUALS.ultra.trails;   // the player's ribbon and smear (pass 187)
     need(num(T.playerLife) && T.playerLife > 0 && T.playerLife <= 1 && num(T.playerSmear) && T.playerSmear >= 0 && T.playerSmear <= 1 && num(T.playerLead) && T.playerLead >= 0 && T.playerLead < 1 && num(T.playerFrom) && T.playerFrom >= 0 && T.playerFrom < 1.2 && Number.isInteger(T.smear.max) && T.smear.max >= 1,
       'CONFIG.VISUALS.ultra.trails: playerLife above 0 up to 1 s, playerSmear a share of the blade 0 to 1, playerLead a share of the life 0 to under 1, playerFrom 0 to under 1.2 along the blade, smear.max a whole number from 1.'); }
+  if (visual) { const U = CONFIG.VISUALS.ultra, D = U.deflect, C = U.crack, lit = q => q && num(q.light) && q.light >= 0 && q.light <= 12 && num(q.range) && q.range > 0 && num(q.flare) && q.flare > 0;   // (pass 341)
+    need(lit(D) && lit(C) && num(D.pulse) && D.pulse >= 0 && D.pulse <= 0.06,
+      'CONFIG.VISUALS.ultra.deflect and crack: light 0 to 12, range and flare above 0; the screen pulse of a deflect 0 to 0.06 (more washes the scene out, tools/flash-meter.cjs).'); }
   // A summon drawn as a figure (js/summon-figures.js): its own model and its own moves (pass 81), each a timeline of key
   // poses no enemy or boss strikes with (VISION.md: no two share attacks).
   const enemyPoses = new Set(ENEMY_DEFS.flatMap(d => [...(d.attacks || []), ...Object.values(d.phases || {}).flatMap(P => P.attacks || [])])
@@ -2037,6 +2040,12 @@ function validateStoryLevel(L, where, need, num) {
       `${tag} cutscene "${c.id}": then is { at: [x, z] (optional), yaw or goal: [x, y, z] }: where the player stands when it ends, and what they face.`);
     need(Array.isArray(c.shots) && c.shots.length > 0 && c.shots.every(s => num(s.time) && s.time > 0 && pt(s.from) && pt(s.to) && pt(s.look) && (!('lookTo' in s) || pt(s.lookTo)) && (!('line' in s) || typeof s.line === 'string')),
       `${tag} cutscene "${c.id}": each shot needs time > 0 and from, to and look as [x, y, z] (lookTo and line optional).`);
+    // (pass 341) a shot `around` a zone's first fighter ([side, up, toward the player] m from him), his `fall` played at a
+    // share of its speed, a `glideIn` from the shot before (s), a `title`; a closing scene's `delay` (s after the last fight)
+    (Array.isArray(c.shots) ? c.shots : []).forEach((s, i) => need(s && (!('around' in s) || L.gated.some(g => g.id === s.around)) && (!('fall' in s) || ('around' in s && num(s.fall) && s.fall > 0 && s.fall <= 1))
+      && (!('glideIn' in s) || (i > 0 && num(s.glideIn) && s.glideIn > 0)) && (!('title' in s) || (typeof s.title === 'string' && s.title.length > 0 && s.title.length <= 40)),
+      `${tag} cutscene "${c.id}" shot ${i}: around names one of the level's zones; fall (0 to 1) needs around; glideIn (s above 0) not on the first shot; a title of 1 to 40 characters.`));
+    need(!('delay' in c) || (c.at === 'end' && num(c.delay) && c.delay >= 0 && c.delay <= 3), `${tag} cutscene "${c.id}": delay (0 to 3 s) only on the closing scene (at 'end').`);
     // (pass 252) `cast`: a zone whose first fighter the shots' `move`s carry (js/story-run.js)
     need(!('cast' in c) || (L.gated.some(g => g.id === c.cast) && c.at !== 'end'), `${tag} cutscene "${c.id}": cast must name one of the level's zones, and play at the start or in a trigger (at the end its fighter would wait for good).`);
     for (const s of c.shots || []) if (s && 'move' in s) {
