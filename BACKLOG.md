@@ -5,8 +5,7 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 which R5a and R5 replace).
 
 ## Story (S4's polish)
-- Found (pass 337, polish): the Harpooner's red facings read as smears at the game camera; skins go one red-brown in
-  the town's light.
+- Cut (pass 383): Hook Rock's foes "finished next to Bertil" 0/3: Hound a brown block head-on; Turnkey, Bolter thin; key a pole; shivs, ball lost (`docs/story/hookrock-progress.md`).
 - Found (pass 350, fresh play all ok, `docs/scorecard/now/fresh-*.jpg`): a fight's speaker can show as dots in his own
   scene (beach Harpooner, `fresh-21`); Odo's Harpooner stands in front of him, so Odo talks under dots (`fresh-35`,
   framing). A death in the market fight sends you back to the beach (its checkpoint is at its way out).
