@@ -22,8 +22,7 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
   `Call:` line; what he finds when he plays comes in first in line. The level-1 gate is open (2026-12-05: "WE ARE
   READY TO START WORKING ON THE OTHER LEVELS"); his notes' shared fixes land in the kit every island uses.
 - **A more organic world** ("a bit more organic world", yet "some squared things are fine, like a normal town"):
-  the kit (S3) takes any outline at any angle; the way across an island winds; a square place keeps streets off it
-  at uneven places, props breaking it up; each boss's arena sized to it ("don't be afraid to have larger arenas for
+  any outline at any angle; the way across an island winds; props break up square places; each boss's arena sized to it ("don't be afraid to have larger arenas for
   the bosses, or smaller"), the camera fitted. Check: no top-down map shows a bare symmetric box or circle; arena sizes vary.
 - **Weapons behave** ("Weapons play a big role for enemies, make them behave correctly"): every new or changed foe and boss gets a weapon check
   at the game's camera: the grip, the angle through the swing, the hit where the weapon is.
@@ -84,7 +83,7 @@ steps, tools, judge prompts and fails that built Corvel, so no island relearns t
 old level, campaign, foe, model, test, reference and draft that is not the new world goes, so none can steer an
 island (Rush keeps a boss till its new one); and make the tools island-wide: camera-walk, glitch-sweep, story-curve and fresh-play read any level from
 its data; foe behaviour becomes data (how a foe moves, closes in, flanks, leaps, hides, swarms), so a new foe is a
-new idea, not hp and attacks on one walk (Aleix: "change the formula ... wildly, experiment"). Then two islands at once, tier 2 first, each built around its boss's reworked model. Each island's plan, before building,
+new idea, not hp and attacks on one walk (Aleix: "change the formula ... wildly, experiment"). Then islands fast, as many at once as don't overlap (Aleix: "the loop can manage it"), tier 2 first, each built around its boss's reworked model. Each island's plan, before building,
 names its one big idea, changing how it plays, not looks (Aleix, 2026-12-05):
 Mosshorn a chase, the stag hunting you and learning; Hook Rock a riot to turn on both sides;
 Hushfall a silence where noise draws foes. No two islands share it. A fresh reader given every earlier island's frames fails it if it reads as a reskin or the idea doesn't change play. Its foes each fight their own
