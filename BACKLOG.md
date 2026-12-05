@@ -38,7 +38,7 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 - Aldric (294): judge picks new over old 6/10; left: blank face at the game camera, purple too bright, no phone frame (rush-clip 390x844 timed out), heavy blows sink the blade into the floor (`weapon-probe`).
 - King's Blade (pass 291; 7/10 over 269, 3/10 vs Elden Ring): the mask a pale blank at the camera (brighter eye glow, darker visor); small and slim (keep man-sized: wider pauldron and cape).
 - Hale and Harrow (pass 299): 4/10, size fixed; open: Harrow's mixed colours, Saltgrave move names, no duo move, `weapon-probe hale`.
-- Ostrey (pass 317): judge 6/10; a boxy, short-legged body (squat, not towering), and the Gate Drop's and Slam's wind-ups hold the anchor out of the game camera's frame. Longer legs in `tools/blender/ostrey.py`, poses re-framed.
+- Cut (pass 435): Ostrey's figure judge FAIL (3/3, 2 rechecks): coat and arms read as faceted slabs; sculpt him in SDF (`sdf_sculpt.py`). Brann's Wheel: tiny red tell under a big cyan ring (bars 3/3).
 - Kindling Tree (pass 295, 6/10 vs Elden Ring): face above the game camera; bigger eye glow, lower face.
 - Cut (pass 378): player animations, stance 1/3 (cutlass hidden in front), thrust lost in its flash; freeflow's animation pass takes it.
 - Cut (pass 358): Big Bertil's look, 5/5/5 vs Elden Ring: "a chunky toy" (barrel torso, short legs, mitten hands, round pauldrons). Next: a lean hunched torso, knuckled fists, angular pauldrons, a flared coat skirt; a darker key tell.
