@@ -1261,8 +1261,9 @@ function validateData({ visual = true } = {}) {
       const T = L.layout === 'rooms' ? terrainFor(L) : null, ids = new Set();
       need(Array.isArray(L.bells) && L.bells.length > 0, `${where}: bells is a list of { id, x, z } (y: its floor, else the floor there).`);
       for (const b of Array.isArray(L.bells) ? L.bells : []) {
-        const ok = b && typeof b.id === 'string' && num(b.x) && num(b.z) && (b.y === undefined || num(b.y)) && Object.keys(b).every(k => ['id', 'x', 'z', 'y'].includes(k));
-        need(ok, `${where}: a bell is { id, x, z } and an optional y, nothing else.`);
+        const ok = b && typeof b.id === 'string' && num(b.x) && num(b.z) && (b.y === undefined || num(b.y)) && (b.frame === undefined || CONFIG.bells.frames.includes(b.frame))
+          && Object.keys(b).every(k => ['id', 'x', 'z', 'y', 'frame'].includes(k));
+        need(ok, `${where}: a bell is { id, x, z } and an optional y and frame (one of ${CONFIG.bells.frames.join(', ')}), nothing else.`);
         if (!ok) continue;
         need(!ids.has(b.id), `${where}: bell "${b.id}" twice.`); ids.add(b.id);
         if (T) need(Number.isFinite(T.floorY(b.x, b.z, (b.y ?? 60) + 1)), `${where}: bell "${b.id}" hangs over no floor.`);
@@ -1637,9 +1638,10 @@ function validateRooms(L, where, need, num, visual = true) {
     rockOk(R, tag, true);
     if ('pits' in R) check(Array.isArray(R.pits) && rectOk(R.rect) && R.pits.every(p => rectOk(p) && within(p, R.rect)), `${tag}: pits must be rects inside the room.`);
     if ('grass' in R) check(typeof R.grass === 'boolean' && (!R.grass || R.open === true), `${tag}: grass must be true or false, and grows only in an open room.`);
-    const harbourDraws = !!L.harbour && [...(L.harbour.decks || []).map(d => d.room), ...(L.harbour.ships || []).map(s => s.room)].includes(R.id);   // js/sea-dress.js
+    const harbourDraws = !!L.harbour && [...(L.harbour.decks || []).map(d => d.room), ...(L.harbour.ships || []).map(s => s.room), ...(L.harbour.bridges || []).flatMap(b => b.rooms || [])].includes(R.id);   // js/sea-dress.js
     if ('ground' in R && visual) check(R.ground in CONFIG.VISUALS.surfaces.kinds, `${tag}: ground names a surface kind (CONFIG.VISUALS.surfaces.kinds): ${Object.keys(CONFIG.VISUALS.surfaces.kinds).join(', ')}.`);   // (pass 329) a floor's own look, e.g. sand
     if ('unseen' in R) check(typeof R.unseen === 'boolean' && (!!L.scenery || harbourDraws), `${tag}: unseen must be true or false, and needs a level scenery (or its harbour's decks or ships) to draw the room.`);
+    if ('unseenPillars' in R) check(R.unseenPillars === true && Array.isArray(L.bells) && 'pillars' in R, `${tag}: unseenPillars (pass 423: its pillars collide but its bells' frames draw them, js/bell-view.js) is true, with pillars and a level's bells.`);
     if ('pillarSize' in R) check(num(R.pillarSize) && R.pillarSize > 0, `${tag}: pillarSize must be a positive number.`);
     if ('pillarHeight' in R) check(num(R.pillarHeight) && R.pillarHeight > H.stepUp && R.pillarHeight <= (R.height ?? L.wallHeight ?? Infinity) && 'pillars' in R,
       `${tag}: pillarHeight must be above CONFIG.height.stepUp (${H.stepUp} m), at most the room's height, with pillars to raise.`);   // v7.62.0
@@ -1653,7 +1655,7 @@ function validateRooms(L, where, need, num, visual = true) {
   if ('ramps' in L) check(Array.isArray(L.ramps), `${where}: ramps must be a list.`);
   for (const R of Array.isArray(L.ramps) ? L.ramps : []) {
     const tag = `${where} ramp "${R.id}"`;
-    if ('unseen' in R) check(typeof R.unseen === 'boolean' && !!L.scenery, `${tag}: unseen must be true or false, and needs a level scenery to draw the ramp.`);
+    if ('unseen' in R) check(typeof R.unseen === 'boolean' && (!!L.scenery || (!!L.harbour && (L.harbour.bridges || []).some(b => (b.rooms || []).includes(R.id)))), `${tag}: unseen must be true or false, and needs a level scenery (or its harbour's rope bridge) to draw the ramp.`);
     if ('railGuard' in R) check(typeof R.railGuard === 'number' && R.railGuard >= 1 && R.railGuard <= 10, `${tag}: railGuard (m an unseen wall stands over its rails for bodies) must be a number from 1 to 10.`);
     check(typeof R.id === 'string' && !ids.has(R.id), `${tag}: missing or duplicate id.`); ids.add(R.id);
     check(rectOk(R.rect), `${tag}: rect must be [x0, x1, z0, z1] with x0 < x1 and z0 < z1.`);
@@ -2025,6 +2027,12 @@ function validateHarbour(L, where, need, num, visual) {
   const shapeOk = l => (rectOk(l.rect) && !('outline' in l) && (!('turn' in l) || num(l.turn))) || (!('rect' in l) && isPoly(l.outline) && l.outline.length >= 3 && l.outline.every(p => p.every(num)));
   need((H.land || []).every(l => l && shapeOk(l) && num(l.top) && l.top > H.sea.y && (l.kind === 'wall' || l.kind === 'rock')), `${tag}: land is a list of { rect (and a turn), or an outline; top above the sea; kind 'wall' or 'rock' }.`);
   need((H.decks || []).every(d => d && rooms.has(d.room) && rooms.get(d.room).unseen === true && rectOk(rooms.get(d.room).rect)), `${tag}: each deck names an unseen room with a rect (turned or not).`);
+  const ramps = new Map((L.ramps || []).map(R => [R.id, R]));
+  need(!('bridges' in H) || (Array.isArray(H.bridges) && H.bridges.every(b => b && Array.isArray(b.rooms) && b.rooms.length > 0
+      && b.rooms.every(id => { const R = rooms.get(id) || ramps.get(id) || {}; return R.unseen === true && rectOk(R.rect); }) && [b.from, b.to].every(p => Array.isArray(p) && p.length === 2 && p.every(num)) && num(b.width) && b.width > 0 && (!('posts' in b) || (Array.isArray(b.posts) && b.posts.length === 2 && b.posts.every(v => typeof v === 'boolean'))))),
+    `${tag}: bridges (pass 423) are a list of { rooms: ids of unseen rooms or ramps, from: [x, z], to: [x, z], width, posts: [at from, at to] (true or false) }.`);
+  need(!('stacks' in H) || (Array.isArray(H.stacks) && H.stacks.every(t => Array.isArray(t) && t.length === 4 && t.every(num) && t[2] > 0 && t[3] > H.sea.y)),
+    `${tag}: stacks (pass 423) are a list of [x, z, r, top], their tops above the sea.`);
   const ids = new Set();
   for (const S of H.ships || []) {
     need(S && typeof S.id === 'string' && !ids.has(S.id) && Array.isArray(S.at) && S.at.length === 2 && S.at.every(num) && num(S.yaw)

@@ -409,7 +409,8 @@ function buildTerrain(L) {
   }
   const lowest = Math.min(...regions.map(R => R.lo));
   return {
-    regions, solids, slabs, lowest, killY: lowest - H.killDepth,
+    // (pass 423) under a harbour's sea too: a body falling from Hushfall's pillars died hanging in the air over the water
+    regions, solids, slabs, lowest, killY: Math.min(lowest - H.killDepth, L.harbour && L.harbour.sea ? L.harbour.sea.y - 3 : Infinity),
     groundAt: (x, z, y) => groundIn(regions, x, z, y),
     ceilingAt: (x, z, y) => ceilingIn(regions, x, z, y),
     // The floor a placement stands on: the highest floor at (x, z) at or below y (default: the top-most one).

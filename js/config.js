@@ -728,6 +728,8 @@ const CONFIG = {
   // late gets past the ring before the wave does). It rests `rest` s, empty, then hums again. The toll is a noise as far as the level's `noise.toll`.
   // (pass 395) A foe's blow with `bell: 'toll'` fills and shakes a bell at once, at most once each `strike` s per bell.
   bells: { fill: 6, blows: 2, gap: 0.3, steps: 3, fade: 8, shake: 1.1, ring: 6, wave: 0.5, width: 1.2, down: 0.8, rest: 4, reach: 1.5, strike: 20,
+    // (pass 423) the frames a bell may hang in (its `frame`, js/bell-view.js FRAMES): each its own outline and colour
+    frames: ['beam', 'torii', 'lantern', 'roof', 'stone', 'aframe', 'strips', 'tower', 'iron', 'gold'],
     view: { glow: 0x9ef0c8, ring: 0xc8f0dc, wave: 0xf0fff4, bronze: 0x8a6a3a, wrap: 0xe8dcc4, timber: 0x4e3c2a,
       // (pass 402) a bell cut off the Carillon's back (js/bell-view.js): m/s out from him and up, rad/s of tumble, the bounce
       // kept, its size against the hung bell, how far under the sea it is dropped, and how many fall at once

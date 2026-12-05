@@ -41,17 +41,22 @@ const HUSHFALL = (() => {
   // (pass 415) railGuard (js/terrain.js, as Corvel's): bodies meet every rail 3 m higher than drawn, an unseen wall no
   // knock or throw clears (fresh-play: the Dogs' Pinning Bite threw the player over the sleeping hall's rail into the sea, twice)
   const R_ = 'rail', railHeight = 0.9, railGuard = 3, APRON = 3;
+  // (pass 423) a pillar's rim is a kerb, just over a step (CONFIG.height.stepUp): at 0.9 m its wall hid the drop to the sea
+  // from the game camera and every top read as a walled terrace; the unseen guard over it (railGuard) still holds every body
+  const KERB = 0.5;
 
   // ---- The pillars, in the order you walk them: centre, radii, turn, noise seed, floor height, bell posts ----
+  // (pass 423) their tops rise and fall pillar to pillar (2 to 11 m, up and down, where they stepped up 2 to 11), so each span climbs or
+  // drops and the chain reads as columns of their own heights, as the style board draws them, not one stepped terrace
   const PILLARS = [
-    { id: 'shore', c: [0, 0], r: [21, 15], rot: 0.2, seed: 1, y: 2, bells: [[-10, 8]] },
-    { id: 'gate', c: [-18, 50], r: [15, 13], rot: 0.6, seed: 2, y: 4, bells: [[-26, 52]] },
-    { id: 'lantern', c: [18, 90], r: [18, 14], rot: -0.3, seed: 3, y: 5, bells: [[28, 96], [30, 84]] },
-    { id: 'cells', c: [-10, 130], r: [16, 12], rot: 0.9, seed: 4, y: 6, bells: [[-18, 136]] },
-    { id: 'belfry', c: [56, 180], r: [23, 18], rot: 0.3, seed: 5, y: 7, bells: [[50, 194]] },   // (pass 395) one great bell: his Bell Strike tolls it; his own five ride on his back
-    { id: 'kitchen', c: [106, 154], r: [17, 14], rot: -0.5, seed: 6, y: 8, bells: [[112, 146]] },
-    { id: 'hall', c: [142, 192], r: [15, 13], rot: 0.2, seed: 7, y: 9, bells: [[150, 196]] },
-    { id: 'scriptorium', c: [122, 236], r: [17, 14], rot: -0.7, seed: 8, y: 11, bells: [[130, 242], [114, 228]] },
+    { id: 'shore', c: [0, 0], r: [21, 15], rot: 0.2, seed: 1, y: 2, bells: [[-10, 8]], frame: 'beam' },
+    { id: 'gate', c: [-18, 50], r: [15, 13], rot: 0.6, seed: 2, y: 6, bells: [[-26, 52]], frame: 'torii' },
+    { id: 'lantern', c: [18, 90], r: [18, 14], rot: -0.3, seed: 3, y: 4, bells: [[28, 96], [30, 84]], frame: 'lantern' },
+    { id: 'cells', c: [-10, 130], r: [16, 12], rot: 0.9, seed: 4, y: 9, bells: [[-18, 136]], frame: 'roof' },
+    { id: 'belfry', c: [56, 180], r: [23, 18], rot: 0.3, seed: 5, y: 7, bells: [[50, 194]], frame: 'stone' },   // (pass 395) one great bell: his Bell Strike tolls it; his own five ride on his back
+    { id: 'kitchen', c: [106, 154], r: [17, 14], rot: -0.5, seed: 6, y: 10, bells: [[112, 146]], frame: 'aframe' },
+    { id: 'hall', c: [142, 192], r: [15, 13], rot: 0.2, seed: 7, y: 9, bells: [[150, 196]], frame: 'strips' },
+    { id: 'scriptorium', c: [122, 236], r: [17, 14], rot: -0.7, seed: 8, y: 11, bells: [[130, 242], [114, 228]], frame: 'tower' },
   ].map(P => ({ ...P, outline: blob(P.c, P.r, P.rot, P.seed) }));
   const PIL = Object.fromEntries(PILLARS.map(P => [P.id, P]));
 
@@ -77,16 +82,18 @@ const HUSHFALL = (() => {
   // ---- The bells (pass 391; sheet "The bells fight on your side, fairly", CONFIG.bells): each hangs in a timber frame (two
   // posts across it, the beam drawn with the bell, js/bell-view.js) over a block it stands on. A fight names its own pillar's.
   const BELLS = [], bellOf = {};
-  const hang = (owner, [x, z]) => { const id = `${owner}-${(bellOf[owner] = (bellOf[owner] || 0) + 1)}`; BELLS.push({ id, x, z }); return [[x, z, 0.9, 1.2], [x - 1.6, z, 0.35, 3.4], [x + 1.6, z, 0.35, 3.4]]; };
+  // (pass 423) each pillar's bells hang in a frame of their own (`frame`, js/bell-view.js): the reader of pass 415 found every
+  // frame alike, and a player should know where he is by the bell he fights beside
+  const hang = (owner, [x, z], frame) => { const id = `${owner}-${(bellOf[owner] = (bellOf[owner] || 0) + 1)}`; BELLS.push({ id, x, z, frame }); return [[x, z, 0.9, 1.2], [x - 1.6, z, 0.35, 3.4], [x + 1.6, z, 0.35, 3.4]]; };
   const BELL_SPOT = { 'ledge-1': 'stair-1', 'ledge-3': 'last-gate' };
-  const room = (id, outline, y, look, o = {}) => rooms.push({ id, outline, y, open: true, ...look, edges: outline.map(() => R_), railHeight, railGuard, height: 7, ...o });
+  const room = (id, outline, y, look, o = {}) => rooms.push({ id, outline, y, open: true, ...look, edges: outline.map(() => R_), railHeight: KERB, railGuard, height: 7, ...o });
   for (const P of PILLARS) {
-    room(P.id, P.outline, P.y, basalt, P.bells.length ? { pillars: P.bells.flatMap(b => hang(P.id, b)) } : {});
+    room(P.id, P.outline, P.y, basalt, P.bells.length ? { pillars: P.bells.flatMap(b => hang(P.id, b, P.frame)), unseenPillars: true } : {});
     if (P.id !== 'shore') land.push({ outline: grow(P.outline, 1.2), top: P.y - 0.1, kind: 'rock' });
   }
-  room('ledge-1', LEDGE1, 21, ledge, { pillars: hang('stair-1', [48, 306]) });
+  room('ledge-1', LEDGE1, 21, ledge, { pillars: hang('stair-1', [48, 306], 'iron'), unseenPillars: true });
   room('ledge-2', LEDGE2, 28, ledge);
-  room('ledge-3', LEDGE3, 35, ledge, { pillars: hang('last-gate', [102, 376]) });
+  room('ledge-3', LEDGE3, 35, ledge, { pillars: hang('last-gate', [102, 376], 'gold'), unseenPillars: true });
   room('court', COURT, 42, court, { pillars: [[53, 404, 1], [75, 404, 1], [73, 416, 1], [54, 415, 1]] });
   land.push({ outline: grow(LEDGE1, 1.5), top: 20.9, kind: 'rock' });
   // (camera-walk: a cleft's walls hid the player on its stair 68 steps) each ledge on a column of its own, the stair across the gap
@@ -99,14 +106,19 @@ const HUSHFALL = (() => {
   // From pillar A to pillar B (their outlines, `side` m off the line between their centres): a flat piece at each end
   // running 2.5 m into its pillar, a ramp between where the heights differ; all turned along the line, so their ends meet
   // exactly. Returns the span's ends (where it leaves A, where it lands on B) and its outline, for spots and triggers.
-  const span = (id, A, B, w, side = 0, Bout = B.outline, By = B.y, Bc = B.c) => {
+  // (pass 423) Every piece is `unseen`: the harbour draws the span as a rope bridge (js/sea-dress.js ropeBridges), planks
+  // over the drop to the sea, hand cables sagging from tall posts (the style board's bridges; the reader of pass 415 read
+  // the solid timber pieces as flat terraces).
+  const BRIDGES = [];
+  const span = (id, A, B, w, side = 0, Bout = B.outline, By = B.y, Bc = B.c, posts) => {
+    const n0 = rooms.length, m0 = ramps.length;
     const dx = Bc[0] - A.c[0], dz = Bc[1] - A.c[1], L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L, nx = -uz, nz = ux;
     const ax = A.c[0] + nx * side, az = A.c[1] + nz * side, bx = Bc[0] + nx * side, bz = Bc[1] + nz * side;
     const tA = exitAt(A.outline, ax, az, ux, uz), tB = L - exitAt(Bout, bx, bz, -ux, -uz), turn = Math.atan2(uz, ux);
     const at = t => [ax + ux * t, az + uz * t];
     const piece = (pid, t0, t1, kind) => {   // a rect along the line from t0 to t1, turned: its centre, half length, half width
       const [cx, cz] = at((t0 + t1) / 2), h = (t1 - t0) / 2, rect = [cx - h, cx + h, cz - w / 2, cz + w / 2].map(r3);
-      return { id: pid, rect, turn: r3(turn), ...kind };
+      return { id: pid, rect, turn: r3(turn), ...kind, unseen: true };
     };
     const flat = (pid, t0, t1, y) => rooms.push({ ...piece(pid, t0, t1, timber), y, open: true, height: 7, edges: { n: R_, s: R_, e: 'open', w: 'open' }, railHeight, railGuard });
     // (pass 391) a landing at each end, APRON m wider each side, railed all round: a rail stands only where nothing at its
@@ -123,6 +135,7 @@ const HUSHFALL = (() => {
     }
     const corners = t => { const [x, z] = at(t); return [[r3(x - nx * w / 2), r3(z - nz * w / 2)], [r3(x + nx * w / 2), r3(z + nz * w / 2)]]; };
     const [p0, p1] = corners(tA), [q0, q1] = corners(tB);
+    BRIDGES.push({ rooms: [...rooms.slice(n0), ...ramps.slice(m0)].map(R => R.id), from: at(tA).map(r3), to: at(tB).map(r3), width: w, ...(posts ? { posts } : {}) });
     return { from: at(tA).map(r3), to: at(tB).map(r3), dir: [ux, uz], outline: [p0, q0, q1, p1], mid: at((tA + tB) / 2).map(r3) };
   };
   const LEDGE1_P = { id: 'ledge-1', c: [92, 306], outline: LEDGE1, y: 21 };
@@ -135,7 +148,8 @@ const HUSHFALL = (() => {
     'kitchen-hall': span('span-kitchen-hall', PIL.kitchen, PIL.hall, 10),
     twinW: span('span-twin-w', PIL.hall, PIL.scriptorium, 7, -6),   // the twin bridges, a fight across both
     twinE: span('span-twin-e', PIL.hall, PIL.scriptorium, 7, 6),
-    'scriptorium-ledge': span('span-scriptorium-ledge', PIL.scriptorium, LEDGE1_P, 10),   // the long climb onto the bell stair
+    // (pass 423) no tall posts where it lands on ledge 1: the walk turns west hard by them (camera-walk hidden 6)
+    'scriptorium-ledge': span('span-scriptorium-ledge', PIL.scriptorium, LEDGE1_P, 10, 0, undefined, undefined, undefined, [true, false]),   // the long climb onto the bell stair
   };
 
   // ---- The shore: the headland you land on, the land under it ----
@@ -156,7 +170,7 @@ const HUSHFALL = (() => {
     pillarSpot('gate', PIL.gate, SPANS['shore-gate'], SPANS['gate-lantern']),
     pillarSpot('lantern', PIL.lantern, SPANS['gate-lantern'], SPANS['lantern-cells']),
     pillarSpot('cells', PIL.cells, SPANS['lantern-cells'], SPANS.long),
-    { id: 'long-bridge', at: SPANS.long.mid, y: null, ys: 6.5, r: 6, from: SPANS.long.from, trigger: SPANS.long.outline, way: way({ from: SPANS.long.to, dir: SPANS.long.dir }, 16, -2) },   // its posts 2 m onto the Belfry Rock, clear of the span's rails
+    { id: 'long-bridge', at: SPANS.long.mid, y: null, ys: 8, r: 6, from: SPANS.long.from, trigger: SPANS.long.outline, way: way({ from: SPANS.long.to, dir: SPANS.long.dir }, 16, -2) },   // its posts 2 m onto the Belfry Rock, clear of the span's rails
     pillarSpot('belfry', PIL.belfry, SPANS.long, SPANS['belfry-kitchen'], { r: 18,
       lantern: { x: r3(SPANS['belfry-kitchen'].from[0] - SPANS['belfry-kitchen'].dir[0] * 3), z: r3(SPANS['belfry-kitchen'].from[1] - SPANS['belfry-kitchen'].dir[1] * 3),
         yaw: r3(Math.atan2(SPANS['belfry-kitchen'].dir[0], SPANS['belfry-kitchen'].dir[1])) } }),
@@ -234,13 +248,18 @@ const HUSHFALL = (() => {
     wallHeight: 7, gateHeight: 3.2, gateThickness: 0.5,
     atmosphere, rooms, ramps, blocks: [], houses: [], props: [],
     harbour: {
-      sea: { y: -1.6, shallow: 0x6aa8b4, mid: 0x3a7a9c, deep: 0x24507a, foam: 0xf4f4ee, mark: 0xe0eef0, marks: 0.3, centre: [60, 200], size: 1400, fade: [220, 640] },
+      // (pass 423) the sea far under the pillars: each a column of rock rising from it, the spans hung over the drop (the
+      // style board's sea pillars; at -1.6 the pillar tops read as terraces a step over the water)
+      sea: { y: -16, shallow: 0x6aa8b4, mid: 0x3a7a9c, deep: 0x24507a, foam: 0xf4f4ee, mark: 0xe0eef0, marks: 0.3, centre: [60, 200], size: 1400, fade: [220, 640] },
       far: 900,
-      land,
+      land, bridges: BRIDGES,
+      // (pass 423) the sea's other pillars, out from the road on every side, some over it: the board's sea of pillars
+      stacks: [[-45, 30, 6, 10], [20, 40, 5, 4], [-40, 95, 7, 14], [45, 125, 6, 8], [10, 170, 4, 3], [85, 205, 5, 12], [90, 120, 7, 16], [160, 150, 6, 6],
+        [175, 230, 8, 18], [140, 265, 5, 9], [150, 290, 7, 24], [20, 260, 6, 15], [10, 340, 8, 28], [130, 370, 6, 20], [-60, 180, 9, 20], [-50, -30, 6, 5], [60, 40, 6, 9]],
       islands: [[-220, 260, 50, 60, 30, 0.6], [260, 120, 40, 46, 24, 0.6], [220, 420, 60, 70, 30, 0.65], [-160, 480, 44, 52, 26, 0.7], [-260, -40, 70, 30, 40, 0.5]],
       clouds: [[-80, 90, 300, 170, 0], [180, 96, 380, 180, 1], [-220, 80, 120, 150, 2], [300, 90, -60, 150, 3]],
-      colors: { wall: 0x4a4850, weed: 0x2e4a40, coping: 0x6a6870, rock: 0x3a3a42, rock2: 0x32323a, rock3: 0x46464e, grass: 0x4e5a4c,
-        plank: 0x8a6440, plank2: 0x7a5636, plank3: 0x9a7048, dark: 0x2e2218, pile: 0x4a3424, beam: 0x5a3e26, bollard: 0x3a3430, post: 0x5a3e26, rope: 0xc8a870,
+      colors: { wall: 0x4a4850, weed: 0x2e4a40, coping: 0x6a6870, rock: 0x2a2e36, rock2: 0x22262e, rock3: 0x343a42, grass: 0x4e5a4c,
+        plank: 0x6a5440, plank2: 0x5e4a38, plank3: 0x76604a, dark: 0x2e2218, pile: 0x4a3424, beam: 0x5a3e26, bollard: 0x3a3430, post: 0x5a3e26, rope: 0xc8a870,
         port: 0x2a1c14, boat: 0x6a4a30, boatSeat: 0x9a7048, wheel: 0x7a5030, island: 0x3a3a44, islandTop: 0x4e5a4c,
         charred: 0x2a1e18, charredWale: 0x5a2418, charredDeck: 0x3a2a20, charredSail: 0x3a3028, fireGlow: 0xffa040 },
     },

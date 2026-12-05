@@ -92,4 +92,22 @@ assert.ok(mine < corvel, `Hushfall builds in ${mine.toFixed(1)} ms, Corvel in ${
   assert.deepEqual(held, [], 'a walk leaving a span at a slant is never held at its mouth');
 }
 
+// (pass 423) The style board's places, held as relations (the reader of pass 415: "flat terraces", "every bell frame alike"):
+// - sea pillars: the sea lies well under every floor, further than any floor's step from the next pillar's, so every top
+//   stands as a column; the tops rise and fall along the road (some spans climb, some drop);
+// - rope bridges: every span's pieces are drawn by the harbour's rope bridges (unseen rooms, `bridges`), none as a slab;
+// - bells: each fight place's bells hang in a frame of their own, no two places the same.
+const sea = L.harbour.sea.y, floors = [...L.rooms.map(r => r.y), ...L.ramps.flatMap(r => [r.from, r.to])];
+const pillarYs = L.rooms.filter(r => r.outline && !/^ledge|^court/.test(r.id)).map(r => r.y);
+const spread = Math.max(...pillarYs) - Math.min(...pillarYs);
+assert.ok(Math.min(...floors) - sea > spread, `the sea lies further under the lowest floor (${(Math.min(...floors) - sea).toFixed(1)} m) than the tops spread (${spread} m)`);
+const ups = L.ramps.filter(r => /^span-/.test(r.id)), rises = ups.filter(r => r.to > r.from).length, drops = ups.filter(r => r.to < r.from).length;
+assert.ok(rises > 0 && drops > 0, `spans both climb and drop (${rises} up, ${drops} down)`);
+const spanPieces = [...L.rooms, ...L.ramps].filter(r => /^span-/.test(r.id)), drawn = new Set((L.harbour.bridges || []).flatMap(b => b.rooms));
+assert.ok(spanPieces.length > 0 && spanPieces.every(r => r.unseen && drawn.has(r.id)), `every span piece is a rope bridge (${spanPieces.filter(r => !drawn.has(r.id)).map(r => r.id).join(', ')})`);
+const frameOf = {};
+for (const b of L.bells) { const owner = b.id.replace(/-\d+$/, ''); (frameOf[owner] = frameOf[owner] || new Set()).add(b.frame); }
+const frames = Object.values(frameOf).map(f => [...f].join('+'));
+assert.ok(frames.every(f => f && !f.includes('+')) && new Set(frames).size === frames.length, `each place's bells in a frame of their own: ${Object.entries(frameOf).map(([k, f]) => `${k} ${[...f]}`).join(', ')}`);
+console.log(`places: sea ${sea} m, tops ${Math.min(...pillarYs)}-${Math.max(...pillarYs)} m (${rises} spans up, ${drops} down), ${(L.harbour.bridges || []).length} rope bridges, ${frames.length} bell frames`);
 console.log(`hushfall-blockout: ${foes} foes in ${fights.length} fights (Hook Rock ${counts[2]}), court ${w} x ${d} m, build ${mine.toFixed(1)} ms (Corvel ${corvel.toFixed(1)}): ok`);

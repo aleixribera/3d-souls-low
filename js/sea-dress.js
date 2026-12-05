@@ -14,6 +14,8 @@
 //   ships    [{ id, at: [x, z], yaw, len, beam, deck, colours..., burning, list }]: a lofted hull (bow along `yaw`, its deck
 //            at y `deck`), a wale, gun ports, a mast with two yards and a bellied sail, stays and a flag. `burning`: blackened,
 //            listing by `list` (radians), its sail burnt to rags, fire along the deck and smoke over it.
+//   bridges  [{ rooms, from, to, width, posts }]: rope bridges over `unseen` rooms and ramps (pass 423, ropeBridges below).
+//   stacks   [[x, z, r, top]]: columns of rock standing out of the sea, walked by nobody (pass 423).
 //   boats    [[x, z, yaw]]: rowboats.   islands: [[x, z, w, h, d, haze]] far off.   clouds: [[x, y, z, w, seed, colour?]].
 //   fires    [[x, z, y, size]]: a town burning far across the water (pass 233, Gull Rock's Corvel): a glow at y and a dark
 //            plume of cloud puffs rising from it, `size` m across, read at a distance where smoke particles are specks.
@@ -279,6 +281,68 @@ void main() {
     if (rope.length) mesh(g, merge(rope), painted());
   }
 
+  // ---- rope bridges (pass 423, Hushfall's spans) ---------------------------------------------------------------------
+  // `bridges` [{ rooms, from: [x, z], to: [x, z], width }]: rooms and ramps the level marks `unseen` (each turned along
+  // its span, its length on its own x), drawn as a plank deck with gaps to the sea below, a beam under each side, a rope
+  // rail on posts along their 'rail' edges, and from a tall post at each corner of the span a hand cable sagging to the
+  // middle with hangers down to the deck: a rope bridge, not a causeway. Their collision is the rooms' own.
+  function ropeBridges(G, H, L) {
+    const C = H.colors, TR = terrainFor(L), planks = [], wood = [], rope = [], lift = 0.03;
+    for (const B of H.bridges || []) {
+      const regs = TR.regions.filter(R => B.rooms.includes(R.src.id));
+      const floor = (x, z) => { let y = -Infinity; for (const R of regs) if (inRegion(R, x, z)) y = Math.max(y, R.floorAt(x, z)); return y; };
+      // each piece a hair over the one before, and no plank over a piece already planked (a landing under a span's end):
+      // two pieces' planks out of step at one height flickered through each other
+      for (const [k, R] of regs.entries()) {   // the planks, laid across each piece in its own frame
+        const s = R.src, r = s.rect, turn = s.turn || 0, cx = (r[0] + r[1]) / 2, cz = (r[2] + r[3]) / 2, c = Math.cos(turn), sn = Math.sin(turn);
+        const W = r[3] - r[2] - 0.08;
+        for (let a = r[0] + 0.04, i = 0; a < r[1] - 0.2; a += 0.56, i++) {
+          const len = Math.min(0.48, r[1] - a - 0.04), lx = a + len / 2 - cx, x = cx + lx * c, z = cz + lx * sn;
+          if (regs.slice(0, k).some(Q => inRegion(Q, x, z))) continue;
+          const y0 = R.floorAt(cx + (a - cx) * c, cz + (a - cx) * sn), y1 = R.floorAt(cx + (a + len - cx) * c, cz + (a + len - cx) * sn), y = (y0 + y1) / 2;
+          const g = new THREE.BoxGeometry(len, 0.07, W - (i % 3 === 1 ? 0.3 : 0));
+          g.rotateZ(Math.atan2(y1 - y0, len)); g.rotateY(-turn); g.translate(x, y - 0.035 + lift + 0.006 * k, z);
+          planks.push({ geo: g, tint: [C.plank, C.plank2, C.plank3, C.plank][i % 4] });
+        }
+      }
+      for (const q of TR.solids.filter(q => q.kind === 'rail' && q.line && B.rooms.includes(q.region.src.id))) {   // the rope rail
+        const { x0, z0, x1, z1 } = q.line, n = Math.max(1, Math.round(Math.hypot(x1 - x0, z1 - z0) / 2.4)), R = q.region;
+        const pt = i => { const x = x0 + (x1 - x0) * i / n, z = z0 + (z1 - z0) * i / n; return [x, R.floorAt(x, z), z]; };
+        for (let i = 0; i <= n; i++) {
+          const [x, y, z] = pt(i);
+          wood.push({ geo: cyl(x, y + 0.55, z, 0.07, 1.1, 6), tint: C.post });
+          if (i < n) { const [x2, y2, z2] = pt(i + 1), mx = (x + x2) / 2, mz = (z + z2) / 2, my = (y + y2) / 2;
+            for (const h of [0.5, 0.95]) rope.push({ geo: rod([x, y + h, z], [mx, my + h - 0.07, mz], 0.03, 4), tint: C.rope }, { geo: rod([mx, my + h - 0.07, mz], [x2, y2 + h, z2], 0.03, 4), tint: C.rope }); }
+        }
+      }
+      // the span itself: a beam under each side, the tall posts at its corners, the hand cables sagging between them
+      const [ax, az] = B.from, [bx, bz] = B.to, L0 = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L0, uz = (bz - az) / L0, nx = -uz, nz = ux, hw = B.width / 2;
+      const N = Math.max(4, Math.round(L0 / 1.2)), at = (t, side) => [ax + ux * L0 * t + nx * side, az + uz * L0 * t + nz * side];
+      const deck = t => { const [x, z] = at(t, 0); const y = floor(x, z); return y > -Infinity ? y : 0; };
+      for (const side of [-hw + 0.2, hw - 0.2]) for (let i = 0; i < N; i++) {
+        const [x, z] = at(i / N, side), [x2, z2] = at((i + 1) / N, side);
+        wood.push({ geo: rod([x, deck(i / N) - 0.22, z], [x2, deck((i + 1) / N) - 0.22, z2], 0.16, 5), tint: C.beam });
+      }
+      // (pass 423) the tall posts stand 0.8 m out past the span's edge, on its landing, and no taller than the camera rides
+      // over a walk: at the edge and 3.4 m they cut the camera's view as the walk turned off the twin bridges and onto ledge 1
+      const TALL = 2.6, LOW = 1.1, OUT = 0.8;
+      for (const side of [-hw, hw]) {
+        const posts = B.posts || [true, true], top = t => (posts[t < 0.5 ? 0 : 1] ? TALL - 0.15 : LOW);   // an end without its posts (where the walk turns at it)
+        for (const t of [0, 1]) { if (!posts[t]) continue; const [x, z] = at(t, side + Math.sign(side) * OUT), y = deck(t);
+          wood.push({ geo: cyl(x, y + TALL / 2, z, 0.2, TALL, 7, 0.17), tint: C.post }, { geo: cyl(x, y + TALL + 0.1, z, 0.25, 0.2, 7), tint: C.dark }); }
+        const cable = t => { const k = (2 * t - 1) ** 2, out = posts[t < 0.5 ? 0 : 1] ? OUT * k : 0, [x, z] = at(t, side + Math.sign(side) * out); return [x, deck(t) + LOW + (top(t) - LOW) * k, z]; };
+        for (let i = 0; i < N; i++) {
+          const p = cable(i / N), p2 = cable((i + 1) / N);
+          rope.push({ geo: rod(p, p2, 0.05, 5), tint: C.rope });
+          if (i % 2 === 0 && i > 0) rope.push({ geo: rod(p, [p[0], deck(i / N) + 0.02, p[2]], 0.022, 3), tint: C.rope });
+        }
+      }
+    }
+    if (planks.length) mesh(G, merge(planks), painted());
+    if (wood.length) mesh(G, merge(wood), painted());
+    if (rope.length) mesh(G, merge(rope), painted());
+  }
+
   // ---- hulls --------------------------------------------------------------------------------------------------------
   // A lofted hull, bow toward -z: `len` long, `beam` wide, `depth` from its gunwale to the keel, the gunwale rising at
   // bow and stern (`sheer`). One indexed grid, so its normals are smooth; the stern closed by a fan.
@@ -510,6 +574,11 @@ void main() {
     st.sea = sea(G, H.sea, shoreField(H, def));
     land(G, H, seaY);
     decks(G, H, def, seaY);
+    ropeBridges(G, H, def);
+    // (pass 423) sea stacks: columns of rock out in the sea, [x, z, r, top], none walked on, drawn as a land cliff (no
+    // shore foam: the sea's shader sees only the land and decks)
+    for (const [x, z, r, top] of H.stacks || []) shapedLand(G, H, { outline: Array.from({ length: 9 }, (_, i) => { const a = i / 9 * Math.PI * 2, k = 0.8 + 0.4 * hash(x + i, z - i);
+      return [x + Math.cos(a) * r * k, z + Math.sin(a) * r * k]; }), top, kind: 'rock' }, seaY, []);
     (H.ships || []).forEach((S, i) => {
       const g = ship(G, S, H, seaY), fwd = new THREE.Vector3(Math.sin(S.yaw), 0, Math.cos(S.yaw));
       const along = Math.abs(fwd.x) > Math.abs(fwd.z), hull = st.sea.hulls[i];

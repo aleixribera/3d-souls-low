@@ -25,12 +25,12 @@ the way in, 4 m up), in the level's `spots`.
 | # | spot | at | y | r | place | foes |
 |---|---|---|---|---|---|---|
 | 1 | shore | 2, 4 | 2 | 12 | the headland's pillar top; the start | Echo |
-| 2 | gate | -18, 50 | 4 | 12 | the gate pillar | 2 Dogs |
-| 3 | lantern | 18, 90 | 5 | 12 | the lantern pillar | Timekeeper, Echo |
-| 4 | cells | -10, 130 | 6 | 12 | the novices' cells | 2 Echoes |
-| 5 | long-bridge | 21, 153 | 6-7 | 6 | the long span, 13 m wide | 2 Dogs |
+| 2 | gate | -18, 50 | 6 | 12 | the gate pillar | 2 Dogs |
+| 3 | lantern | 18, 90 | 4 | 12 | the lantern pillar | Timekeeper, Echo |
+| 4 | cells | -10, 130 | 9 | 12 | the novices' cells | 2 Echoes |
+| 5 | long-bridge | 21, 153 | 9-7 | 6 | the long span, 13 m wide | 2 Dogs |
 | 6 | belfry | 56, 180 | 7 | 18 | the Belfry Rock; checkpoint 1 on its way out (70.9, 172.3) | the Carillon |
-| 7 | kitchen | 106, 154 | 8 | 12 | the kitchen pillar: the first fight of 3 | Timekeeper, 2 Echoes |
+| 7 | kitchen | 106, 154 | 10 | 12 | the kitchen pillar: the first fight of 3 | Timekeeper, 2 Echoes |
 | 8 | hall | 142, 192 | 9 | 12 | the sleeping hall | Echo, Timekeeper |
 | 9 | twin-bridges | 139, 214 | 9-11 | 8 | two 7 m spans side by side, the sea between | 2 Dogs, one each |
 | 10 | scriptorium | 122, 236 | 11 | 12 | the scriptorium | Timekeeper, Echo |
@@ -174,6 +174,35 @@ Zone ids are `hf-<spot>`. 25 foes in 13 fights (Hook Rock's block-out: 22).
     press, after freeflow); player contrast 33+ at five places (`player-contrast-check.cjs hf only=hf-...`).
   - Reader (Gull Rock, Corvel, Mosshorn beside it): not a reskin, not too dark; worst: flat terraces where the board has
     sea pillars and rope bridges, the bell frames all alike (BACKLOG). The bot wins few fights (most settled at 90 s): after freeflow.
+
+- **Pass 423, the places: sea pillars, rope bridges, a bell frame per place** (the reader of 415: "flat terraces where
+  the board has sea pillars and rope bridges", "every bell frame alike").
+  - The sea sits far under the road (`harbour.sea.y` -1.6 -> -16): every top stands on its own basalt column (darker,
+    the board's wet basalt), the court about 58 m over the water. The tops rise and fall pillar to pillar (gate 6,
+    lantern 4, cells 9, Belfry 7, kitchen 10, hall 9; spans climb six times and drop three), where they stepped up.
+    Sea stacks (`harbour.stacks`, drawn by `js/sea-dress.js`) stand out of the sea round the road, some over it.
+  - The spans are rope bridges (`harbour.bridges`, `ropeBridges` in `js/sea-dress.js`): their pieces `unseen` (the
+    collision is the rooms' own, unchanged), planks laid across with gaps, a beam under each side, a rope rail on
+    posts along every rail, and a hand cable sagging from a tall post at each corner with hangers to the deck. The old
+    pieces were slabs over a stepped wedge, a causeway. No tall posts where the climbing span lands on ledge 1 (the walk
+    turns there: camera-walk hidden 6 -> 0); the posts stand 0.8 m out and 2.6 m tall (at the edge and 3.4 m the
+    twin bridges' cut the view, 4).
+  - Pillar rims a kerb (0.5 m, the guard over it unchanged): the 0.9 m wall hid the drop from the game camera.
+  - Each place's bells hang in a frame of their own (`frame` on a bell, `CONFIG.bells.frames`, `js/bell-view.js`):
+    the shore's braced driftwood beam and sea-green bell, the gate's red torii, the lantern pillar's paper lanterns, the
+    cells' red-roofed shrine, the Belfry's stone piers and great bell, the kitchen's smoke-black A-frame, the sleeping
+    hall's tall posts hung with prayer strips, the scriptorium's two-roofed tower, ledge 1's black iron arch, the last
+    gate's black and gold with a sun disc. Their posts are drawn by the frame (`unseenPillars` on the room); the
+    collision is the same two posts. A bell cut off the Carillon now falls all the way to the sea.
+  - Proof: `tests/hushfall-blockout.cjs` (the sea under every top, spans up and down, every span a rope bridge, a frame
+    per place); camera-walk 0 desktop and phone; frames `docs/islands/hushfall/places-423/`.
+  - Falls now die under the sea (`killY` under a harbour's sea, `js/terrain.js`): at -10 a body hung in the air over it.
+  - glitch-sweep: zfight 1 (bar 3), walk 0; fights overlap 25 against main's 54 the same day (the freeflow fights,
+    not the places). fresh-play: to the Warden's fall, nothing stuck, console clean; 3 falls a run, as main's own run.
+  - Reader (sheet `docs/scorecard/now/camera-hushfall-423-sheet.jpg` with the board, Mosshorn and Hook Rock beside it):
+    the frames tell the places apart, no reskin, not dark; FAIL as the board: the tops still read as flat parade
+    grounds with Hook Rock's tiled floor and no drop seen, the far pillars pale placeholders, no red-roofed huts.
+    Pass 2 of the item starts there.
 
 ## Next
 
