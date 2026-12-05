@@ -359,7 +359,11 @@ Player.prototype.pose = function (tt, ctx) {
       playerGait(r, this, ctx.dt, ctx.yaw); restPose(r, 1); r.weightLean(this.vx, this.vz, ctx.yaw, ctx.dt); stancePose(this, r, ctx.dt, false);
       if (r.gaitStart) pushPose(r, this.stateTime);
       break;
-    case PS.CLIMB: climbPose(r, this.climb ? this.climb.kind : 'vault', this.climb ? clamp((this.climb.t + (tt - this.stateTime)) / this.climb.time, 0, 1) : clamp(tt / CONFIG.player.climb.vaultTime, 0, 1)); break;
+    case PS.CLIMB: {   // (pass 454) its own clock; a teammate's or a replay's from the pose it sent (climbLen, climbUp)
+      const Cl = this.climb, len = this.climbLen > 0 ? this.climbLen : C.climb.vaultTime;
+      climbPose(r, Cl ? Cl.kind : this.climbUp ? 'climb' : 'vault', Cl ? clamp((Cl.t + (tt - this.stateTime)) / Cl.time, 0, 1) : clamp(tt / len, 0, 1));
+      break;
+    }
     case PS.JUMP: case PS.FALL:
       r.legL.rotation.x = -0.5; r.legR.rotation.x = 0.3; r.kneeL.rotation.x = 0.9; r.kneeR.rotation.x = 0.5; r.armL.rotation.x = -0.9; r.armR.rotation.x = -0.9; break;
     case PS.ROLL: dashPose(r, tt, C.rollTime);   // the dash: a long, low, leaning lunge, blade trailing

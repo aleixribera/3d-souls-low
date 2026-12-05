@@ -642,9 +642,9 @@ function validateData({ visual = true } = {}) {
   need(ZP && ['range', 'cone', 'angleWeight', 'levelGap', 'speed', 'gap', 'arrive', 'wait'].every(k => num(ZP[k]) && ZP[k] >= 0) && ZP.speed > 0 && ZP.cone <= Math.PI && ZP.speed * CONFIG.step < PLAYER_DEF.radius + CONFIG.height.railThickness,
     'CONFIG.player.zip needs range, cone (rad, to pi), angleWeight, levelGap, gap, arrive, wait (0 or more) and a speed above 0 that moves less than a body and a rail in a step (no tunnelling).');
   { const K = CONFIG.player.climb;   // (pass 454) context moves
-    need(K && ['dwell', 'vaultMax', 'depth', 'clear', 'vaultTime', 'climbMax', 'climbTime', 'climbPerM', 'keep'].every(k => num(K[k]) && K[k] >= 0)
+    need(K && ['dwell', 'vaultMax', 'depth', 'clear', 'vaultTime', 'climbMax', 'climbTime', 'climbPerM', 'keep'].every(k => num(K[k]) && K[k] >= 0) && K.vaultTime > 0 && K.climbTime > 0
       && K.pull > 0 && K.pull < 1 && K.vaultMax > CONFIG.height.stepUp && K.climbMax >= K.vaultMax,
-      'CONFIG.player.climb: times (s) and heights (m) 0 or more, pull between 0 and 1, vaultMax above height.stepUp and climbMax at least vaultMax.'); }
+      'CONFIG.player.climb: times (s) and heights (m) 0 or more (vaultTime and climbTime above 0), pull between 0 and 1, vaultMax above height.stepUp and climbMax at least vaultMax.'); }
   const VT = CONFIG.player.vault;
   need(VT && ['range', 'cone', 'lift'].every(k => num(VT[k]) && VT[k] > 0), 'CONFIG.player.vault needs range (m), cone (rad) and lift (m), all above 0.');
   need(num(LK.side) && LK.side >= 0 && LK.side < Math.PI / 2 && num(LK.sideFlip) && LK.sideFlip >= 0,

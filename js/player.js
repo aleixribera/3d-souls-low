@@ -10,7 +10,7 @@ const diveEase = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 *
 const makeInventory = list => Object.fromEntries(list.map(it => [it.item, { count: it.count, max: it.max }]));
 // Vanishing Step ends on these: an attack begun or a drink.
 const VANISH_ENDS = new Set([PS.ATTACK, PS.JUMP_ATTACK, PS.USE_ITEM]);
-const RUN_KEEPS = new Set([PS.IDLE, PS.WALK, PS.ROLL, PS.JUMP, PS.FALL]);   // states the run survives (setState, pass 326)
+const RUN_KEEPS = new Set([PS.IDLE, PS.WALK, PS.ROLL, PS.JUMP, PS.FALL, PS.CLIMB]);   // (pass 454) a vault keeps the run   // states the run survives (setState, pass 326)
 
 // How far a body's combo has climbed toward its flashiest, 0 to 1 (pass 420's marks and blade, pass 428's moves): full at a
 // couple of takedowns' worth of blows. Drawing reads it; the fight never does.
@@ -91,6 +91,7 @@ class Player {
   // CONFIG.abilities.rewind.glide s, untouchable; there its health is the greater of now and then. Returns where it goes
   // ({ x, y, z }), or null with nothing to go back to (the press is spent all the same).
   startRewind(time) {
+    this.climb = null;   // (pass 454) a power's move takes the body from a vault or a climb
     const T = this.trail, R = CONFIG.abilities.rewind;
     if (!T || !this.alive() || this.state === PS.HELD || this.state === PS.EXECUTE) return null;
     let k = Math.min(T.n, Math.round(time / R.every));
@@ -478,6 +479,7 @@ class Player {
   // from the last, dipping to its chest halfway, a `gap` between; then down where the last ended in `land`. Untouchable
   // all the way and `grace` s after.
   diveStart(e, v) {
+    this.climb = null;   // (pass 454) a power's move takes the body from a vault or a climb
     const P = CONFIG.abilities.phoenix;
     this.dive = { foe: e, cx: e.x, cz: e.z, a0: Math.atan2(e.x - this.x, e.z - this.z), r: (e.radius || 1) + P.past, n: Math.max(1, v.strikes | 0),
       x0: this.x, z0: this.z, y0: this.y, t: 0, lx: this.x, lz: this.z };
@@ -724,8 +726,8 @@ class Player {
     const ax = this.x + ux * (r + 0.15), az = this.z + uz * (r + 0.15);
     const top = this.solidTopAt(ax, az), ground = world.groundAt(ax, az, y + K.climbMax + 0.05), ledge = Math.max(top, ground);
     if (!(ledge - y > H.stepUp && ledge - y <= K.climbMax)) return null;
-    const o = r * 0.7, side = sgn => this.solidTopAt(ax + uz * o * sgn, az - ux * o * sgn) === top;   // square on to it: not a corner clipped
-    if (top >= ground && top - y <= K.vaultMax && side(1) && side(-1)) {   // low cover: over it, to our own floor beyond
+    const o = r * 0.7;   // square on to it, both shoulders: not a corner clipped
+    if (top >= ground && top - y <= K.vaultMax && this.solidTopAt(ax + uz * o, az - ux * o) === top && this.solidTopAt(ax - uz * o, az + ux * o) === top) {   // low cover: over it, to our own floor beyond
       for (let d = r + 0.25; d <= r + 0.15 + K.depth; d += 0.1) {
         const cx = this.x + ux * d, cz = this.z + uz * d;
         if (this.solidTopAt(cx, cz, top + 0.05, top + this.height) > -Infinity) break;   // something over it (a stall's awning): no room to pass
@@ -750,7 +752,7 @@ class Player {
     this.pressT = blocked ? (this.pressT || 0) + dt : 0;
     if (this.pressT < K.dwell) return;
     const l = Math.hypot(mv.x, mv.z) || 1, C = this.climbProbe(mv.x / l, mv.z / l);
-    if (!C) return;
+    if (!C) { this.pressT = -Infinity; return; }   // nothing to clear here: asked once a push, not every step (review)
     const ws = Math.max(CONFIG.player.walkSpeed, this.runSpeed()), d = Math.hypot(C.x - this.x, C.z - this.z);
     this.climb = { ...C, x0: this.x, y0: this.y, z0: this.z, t: 0, sp: ws, lx: this.x, lz: this.z,
       time: C.kind === 'vault' ? Math.max(K.vaultTime, d / ws) : K.climbTime + K.climbPerM * (C.y - this.y) };
@@ -761,7 +763,7 @@ class Player {
   // One step of a vault or a climb: the body follows its path (set outright: walls and bodies never turn it), then runs or walks on.
   climbStep(dt) {
     const Cl = this.climb, K = CONFIG.player.climb;
-    if (this.state !== PS.CLIMB) { this.climb = null; this.grounded = false; clampToWorld(this); return; }   // knocked out of it
+    if (this.state !== PS.CLIMB) { this.climb = null; this.grounded = false; this.peak = this.y; this.fallHeight = 0; clampToWorld(this); return; }   // knocked out of it: falls from here (review: not from an old peak)
     Cl.t = Math.min(Cl.time, Cl.t + dt);
     const u = Cl.t / Cl.time;
     let f, y;
@@ -778,6 +780,7 @@ class Player {
       const sp = Cl.kind === 'vault' ? Cl.sp : CONFIG.player.walkSpeed * K.keep, fx = Math.sin(this.yaw), fz = Math.cos(this.yaw);
       this.y = Cl.y; this.grounded = true; this.peak = Cl.y; this.climb = null;
       this.vx = fx * sp; this.vz = fz * sp; this.setState(PS.WALK);
+      if (Cl.kind === 'climb') this.runK = 0;   // a climb ends at a walk; a vault runs on
     }
     { const sp = Math.hypot(this.vx, this.vz); this.walkPhase += sp * dt * Player.gaitRate(sp); }
   }
@@ -804,7 +807,7 @@ class Player {
     if (this.blink && this.alive()) { if (this.kit !== NO_KIT) this.abilityStep(dt); this.blinkStep(dt); return; }   // Counterstep's step: nothing else moves the body
     this.diveGrace = Math.max(0, this.diveGrace - dt);
     if (this.dive && this.alive()) { if (this.kit !== NO_KIT) this.abilityStep(dt); this.diveStep(dt); return; }   // Phoenix Dive: the bird's flight moves the body
-    if (this.climb && this.alive()) { this.climbStep(dt); return; }   // (pass 454) a vault or a climb moves the body
+    if (this.climb && this.alive()) { if (this.kit !== NO_KIT) this.abilityStep(dt); this.climbStep(dt); return; }   // (pass 454) a vault or a climb moves the body
     if (this.kit !== NO_KIT) { this.abilityStep(dt); this.pressAbilities(enemies, lock); }
     const fx = Math.sin(this.yaw), fz = Math.cos(this.yaw);
     // A person's body never turns to a lock (pass 408, freeflow: the direction picks the foe; a boss's `lock` only frames
@@ -1137,7 +1140,7 @@ class Player {
   die() {
     if (this.exec) finisher.abandon(this); if (this.held) this.releaseHold(false); this.blink = null; this.rewind = null; this.dive = null;
     if (this.trail) { this.trail.n = 0; this.trail.acc = 0; }   // Hourglass never reaches back past a death
-    this.hp = 0; this.hitbox = null; this.breakCombo('death'); this.setState(PS.DEAD);
+    this.hp = 0; this.hitbox = null; this.climb = null; this.breakCombo('death'); this.setState(PS.DEAD);
   }
   // After moving: death in a pit, or damage from a hard landing (a brief stumble if it doesn't kill).
   checkFall() {
