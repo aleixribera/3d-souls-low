@@ -144,7 +144,7 @@
     },
     "emberisle": {
       "file": "island-ember-isle.mp3",
-      "caption": "hot restless instrumental volcano island music, hollow polynesian log drums, slit drums, deep didgeridoo drone, low volcanic rumble, crackling fire, bright wooden marimba melody, fire walkers dancing on hot ground, urgent, keep moving, primal tropical adventure game soundtrack",
+      "caption": "hot restless instrumental volcano island music, hollow polynesian log drums, slit drums, deep didgeridoo drone, low volcanic rumble, crackling fire, bright wooden marimba melody, slow swelling surges like a volcano breathing in and out, lava flooding channels, fire walkers dancing on hot ground, urgent, primal tropical adventure game soundtrack",
       "bpm": 108,
       "key": "D minor",
       "seconds": 90,
@@ -221,6 +221,22 @@
       "key": "E minor",
       "seconds": 100,
       "seed": 9401
+    },
+    "bellbrawl": {
+      "file": "island-bellbrawl.mp3",
+      "caption": "rowdy instrumental fight night on a tournament island of moored junks and lantern streets, punchy erhu melody, lion dance drums and clashing cymbals, ring bell dings, a stomping crowd clapping in time, plucked pipa, brash and cocky, bouncing off the ropes, asian street festival action game soundtrack",
+      "bpm": 126,
+      "key": "F# minor",
+      "seconds": 90,
+      "seed": 9501
+    },
+    "boss-ringer": {
+      "file": "boss-ringer.mp3",
+      "caption": "relentless instrumental title fight boss battle against a chained ring champion, a boxing ring bell struck again and again, rattling chains, pounding lion dance drums and crashing cymbals, screaming suona, fast erhu runs, driving low strings, roaring crowd, defiant breakout, asian orchestral action game soundtrack",
+      "bpm": 152,
+      "key": "F# minor",
+      "seconds": 100,
+      "seed": 9601
     }
   }
 }
