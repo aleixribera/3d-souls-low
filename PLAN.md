@@ -5,10 +5,10 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
 ## How the work runs (Aleix, 2026-12-03)
 
 - **Three tracks side by side:** Boss Rush (R), Story (S) and Speed (P), each taking its own items in order. Passes
-  run at once as many as make sense on separate files (Aleix, 2026-12-04: "Run more passes at the same time if you
-  want, as long as it makes sense and they won't trip over each other"), sharing the browser slots; the Fedora laptop
+  run at once as many as make sense on separate files, sharing the browser slots; the Fedora laptop
   is open for testing. A track waits on another only where an item says so.
-- **No usage limit.**
+- **Usage stop** (Aleix, 2026-12-06: "This loop pauses at 95% usage, and then it only runs the passes I say, for
+  example small fixes"): at 95% of the plan's usage the loop starts no pass of its own; only ones Aleix asks for.
 - **Fast passes** ("cut the time to 1/10th"; "there was a lot of bloat"): a pass is as short as its work allows. One test and one frame while working; judges,
   readers and 1x plays once per item, at its end, with the diff review; scripted plays at `ARENA_FAST`. Passes whose files don't overlap run at once, browsers over the PC's two slots and the laptop; a
   pass ships on its own checks and never waits on CI (a red CI goes first). Check: minutes per item met.
@@ -47,7 +47,6 @@ Done: P, S1-S3, S4a, S4c, S7, R1-R4.
 **First: Batman parity** (Aleix, 2026-12-05 night: "don't stop until the movement and combat are the same"):
 `docs/combat-freeflow.md` "Batman parity" and `docs/story/aleix-play-2026-12-05-night.md` (Mosshorn, all islands, stun,
 boss heals). Runs until its check passes, beside the islands.
-**Then** (Mosshorn's door and freeflow's core shipped, v7.309.0):
 3. **Every island fully built by tomorrow** (Aleix, 2026-12-05: "We need all islands fully built by tomorrow,
    manage to accomplish it bro!"): alongside the core, on other files, all of S5 at once as far as files, browser
    slots, Blender and the laptop allow: places, foes, boss model (S4b), music, scenes, door. Fights tuned once the
