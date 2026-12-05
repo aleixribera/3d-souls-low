@@ -64,6 +64,9 @@ const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
         update.call(this, dt);
         const q = Game.player; if (!q) return;
         if (q.alive() && q.hp < q.maxHp) q.hp = q.maxHp;
+        // (pass 430) the counters these presses land never crack the Harpooner's guard through: the third would start
+        // the Finishing Blow (js/combat.js res.finisher), and a later press saw its execution instead of its own move
+        for (const f of Game.enemies) f.cracks = 0;
         rec.states.add(q.state); rec.yaws.push([input.clock * 1000, Game.cam.yaw, Game.mouseHold]);
       };
     });
@@ -134,11 +137,17 @@ const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
 
     // ---- keyboard alone ----
     console.log('-- keyboard alone');
-    await idle(); let a = await pos();
-    // away from the Harpooner (S), so his body or his blows never stop the walk short
-    await page.keyboard.down('KeyS'); await gameWait(1); await page.keyboard.up('KeyS');
-    let b = await pos();
-    check(Math.hypot(b.x - a.x, b.z - a.z) > 0.8, `S moves (${Math.hypot(b.x - a.x, b.z - a.z).toFixed(2)} m)`);
+    // away from the Harpooner (S), up to 1 s of game time. (pass 430) His blow can still reach the walk (his charge from
+    // 2.9 m on, a knock that stops it: CI saw 0.48 m, 283cb15b): a walk cut short by a hit goes again, once, as act() does
+    let a, b, walked = 0, sw;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await idle(); await reset(); a = await pos();
+      await page.evaluate(() => { for (const f of Game.enemies) if (f.alive()) f.cooldown = Math.max(f.cooldown, 2); });   // his next blow held past the walk
+      await page.keyboard.down('KeyS'); await gameWait(1); await page.keyboard.up('KeyS');
+      b = await pos(); walked = Math.hypot(b.x - a.x, b.z - a.z); sw = await seen();
+      if (walked > 0.8 || !sw.states.some(x => x === 'hurt' || x === 'stagger' || x === 'knockdown')) break;
+    }
+    check(walked > 0.8, `S moves (${walked.toFixed(2)} m; states ${sw.states.join(' ')})`);
     const key = code => async () => { await page.keyboard.down(code); await frames(3); await page.keyboard.up(code); };
     await act('J attacks', key('KeyJ'), { state: PS_ATTACK() });
     await act('L counters', key('KeyL'), { event: 'deflectPress' });
