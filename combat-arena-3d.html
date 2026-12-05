@@ -376,7 +376,12 @@
     letter-spacing: 0.5px; color: #f2d68a; text-shadow: 0 1px 0 #000, 0 0 6px #000; display: none; }
   #pComboReady .key { margin-right: 7px; }
   #pCombo.ready #pComboReady { display: inline-block; }
-  #pCombo.ready #pComboMeter { box-shadow: 0 0 0 1px #000000b8, 0 0 9px 1px #f2c45a90; }
+  /* Takedown ready: the meter thickens, full gold, capped by a gold diamond, and the count turns gold. Static: no pulse. */
+  #pCombo.ready #pComboMeter { position: relative; height: 6px; background: #f2c45a; box-shadow: 0 0 0 1px #000000d0, 0 0 10px 2px #f2c45ab0; }
+  #pCombo.ready #pComboFill { background: #ffe6a0; }
+  #pCombo.ready #pComboMeter::after { content: ''; position: absolute; right: -7px; top: 50%; width: 11px; height: 11px; margin-top: -5.5px;
+    background: #ffd970; box-shadow: 0 0 0 1px #000, 0 0 8px 2px #f2c45ac0; transform: rotate(45deg); }
+  #pCombo.ready #pComboN { color: #ffd970; }
   #pCombo.broken #pComboN { color: #d8786a; }
   @keyframes comboBump { 0% { transform: scale(1.22); } 100% { transform: scale(1); } }
   /* Rally (pass 409, CONFIG.rally): the player's trail is the grey part a blow took, won back by landing blows. */
