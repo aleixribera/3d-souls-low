@@ -29,6 +29,12 @@ better way, never the goals (one system, no magic healing, fair signals, keyboar
   animation travels, turns and lands the blow on his body, whatever the angle. Only with no foe in reach does a swing
   hit air. Check: in a crowd of 8, 50 scripted presses of J with random directions: every press with a foe in reach
   lands, the player's body travels with the strike (no slide after it), frames of three long zips.
+- **Animations that look superb** (Aleix, 2026-12-05: "the player animations should be super cool and well built,
+  striking between different enemies, the combo gets longer"). The combo is not a fixed 3-hit string: it keeps going as
+  long as the player keeps landing, each strike a different move (spins, kicks, elbows, leaping cuts, a slide under
+  one foe into the next), chosen by the distance and angle to the next foe so the chain flows from one foe to another.
+  The longer the combo, the wider the set of moves and the flashier the finishers. Built and judged at the game camera
+  beside the reference games' feel; each move a hand-keyed or Blender animation, never a stretched pose.
 - **K, heavy:** keeps its weight; stuns and knocks down in a crowd.
 - **L:** tapped on a **blue** signal, counters (on a boss the same tap is the parry); held, blocks.
 - **Shift:** dash/roll, the dodge for **red** attacks. **Space:** jump, also clears a red sweep.
