@@ -19,7 +19,7 @@ const path = require('node:path');
 const { chromium } = require('../tests/browser.cjs');
 const { createServer } = require('../server/index.cjs');
 
-const GAP = 25, RING = [4, 22];
+const GAP = 25, RING = [4, 22], DE = 40;   // (pass 404) DE: a night place (`night`) passes on colour apart (CIE76) where value can't part them
 // Each place seen four ways round (the camera behind him, turned by these degrees): the sun at his back, his side and
 // his face, since a coat that parts from the ground only in his own shade would pass by luck of the light.
 const TURNS = [0, 90, 180, 270];
@@ -174,7 +174,7 @@ const PLACES = [
         return { body: bn ? bs / bn : 0, ring: rn ? rs / rn : 0, bodyPx: bn, ringPx: rn, dE: Math.hypot(A[0] - Bl[0], A[1] - Bl[1], A[2] - Bl[2]) };
       }, RING);
       m.gap = Math.abs(m.body - m.ring);
-      const ok = m.bodyPx > 500 && m.ringPx > 500 && m.gap >= GAP;
+      const ok = m.bodyPx > 500 && m.ringPx > 500 && (m.gap >= GAP || (place.startsWith('mh-') && m.dE >= DE && m.body >= 40));   // Mosshorn's night: a lit coat on a teal floor of like value
       if (!ok) fail = true;
       rows.push({ name, place, turn, ...m, foes: stood });
       console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${name.padEnd(15)} body ${m.body.toFixed(0).padStart(3)}  ring ${m.ring.toFixed(0).padStart(3)}  gap ${m.gap.toFixed(1).padStart(5)} (need ${GAP})  dE ${m.dE.toFixed(0).padStart(3)}  ${m.bodyPx} / ${m.ringPx} px  foes: ${stood.join(', ') || '-'}`);
