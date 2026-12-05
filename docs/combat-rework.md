@@ -1,5 +1,5 @@
 # CONTINUE: the combat rework (Track: Combat)
-Updated 2026-12-05 by pass 312b. If this was updated in the last hour, someone may be on it: ask before taking over.
+Updated 2026-12-05 by pass 316. If this was updated in the last hour, someone may be on it: ask before taking over.
 
 How to use this file (for any agent or person):
 1. Read it all, then carry on from "Next". You need nothing else: not the old chat, not a transcript.
@@ -136,11 +136,49 @@ shove) when a blow meets a guard or is turned; a stagger only at broken poise; k
   - Diff review (312): 4 finds, all fixed.
   - Stills: `docs/combat-rework/312b-counter-after-top-before-bottom.jpg`, `312b-light-before-top-after-bottom.jpg`.
 
+- Pass 316: the clang and the foes' armour.
+  - The clang: a blow a guard turns (a shield, a mashed foe's turn, a boss's counter stance) bounces off. The swing ends
+    into its recovery at once, the string is lost (no chain out of it), the player is pushed back with the sword arm thrown
+    up (`Player.rebound`, `CONFIG.player.rebound`, `ANIM_SETTINGS.rebound`, hitstop 0.09). A dash or deflect still comes out
+    at once. The foe's side: no flesh flash, a small rock (`Enemy.clang`). Hot orange sparks, more for the player's own
+    blade (`js/ultra-fx.js`; the low-quality burst too). Online the client asks the shield the server's way
+    (`Enemy.shieldTurns`), and a turn only the server saw (a mashed foe) bounces the swing when its event arrives (`js/net-view.js`).
+  - Armour: past `CONFIG.enemy.armour.from` (0.3) of a foe's wind-up, through its strike and through all of a string's
+    later blows, a light blow lands its damage but neither flinches nor staggers it and leaves its poise alone. A
+    heavy-tier blow that breaks poise staggers it, in the strike too. Earlier in the wind-up, a light flinches it out
+    of the swing, so hitting first wins. The player's heavy-tier wind-ups past the feint (or a held charge) hold through
+    a light hit the same way (`Player.isCommitted`). The mash turn no longer fires while the foe's own swing is out.
+  - Proof:
+    - Tests: `tests/foe-armour.cjs`, plus in-page `pass 316 clang` and `pass 316 armour`. `pass 95 counter` hardened
+      (`e.punish` stubbed; a random punish roll hung on the draws).
+    - Stills: `docs/combat-rework/316-clang-before-top-after-bottom.jpg` and `316-cut-top-clang-bottom.jpg` (both from
+      `tools/clang-frames.cjs clang|cut|armour`), and `316-armour-before-top-after-bottom.jpg`. On the armour sheet one
+      light looks alike in both builds; the difference shows over a string.
+    - Judges `clang-316`: 2 of 3 picked the new build, 1 of 3 PASS. Their shared gap was "not thrown back; the bounce
+      reads as follow-through". The fix was a bigger push, a longer bounce and the arm flung back. A fresh judge on the
+      recheck passed both gaps. Still thin: the body gives little ground, and the arm sells the recoil.
+    - `rush-curve bosses 24`: 313/360, falls 0.13, wins in 48 s (312: 305/360). In band.
+    - Diff review: 6 finds, all fixed. They were the client's shield guess, the mash turn online, armour on a string's
+      later blows, armour banking a stagger, a shield cutting a sweep short, and counter and bounce order.
+
+## Faults in the whole loop (pass 316's fresh look)
+
+1. Fixed (316): a foe's wind-up never flinched from a light, but the third light broke its poise mid-swing. No rule a
+   player could read.
+2. Fixed (316): a mashed foe "blocked" a blow while its own sword was mid-swing.
+3. Fixed (316): the player's heavy, the slowest move, was broken by any light hit in its wind-up. The foes'
+   committed swings held; the player's never did.
+4. Fixed (316): a blow on a shield played its whole follow-through and chained the string as if it had landed.
+5. Open: dashes are nearly free (3 charges, refill 1.3 s). Dodging everything stays the safe answer (Next 5).
+6. Open: a deflect doesn't build posture. Only a string deflected to its last blow cracks the guard (Next 2).
+7. Open: bosses still press at 1.3 / 1.4 (`CONFIG.enemy.press`), set for the old, faster player (Next 3).
+8. Open: the counter's first frames are washed out (BACKLOG).
+9. Open: the clang's push-back is small at the camera; the arm sells it. Next try: a short root step back.
+
 ## Next
 
 1. The counter's first frames: the perfect dodge's glow and the foe's tint wash the picture out, and the counter reads
-   with no held pose (BACKLOG). Then the rest of hit reactions: a guard clang that reads apart from a hit, and a light
-   blow in a foe's own wind-up past its feint not cancelling it (foes not dumb).
+   with no held pose (BACKLOG; 316 didn't reach it). The clang's push-back: a short step back of the root (fault 9).
 2. Deflect builds posture (see Target); retire "counters crack" for "deflects and counters crack".
 3. Bosses: revisit `CONFIG.enemy.press` (1.3 / 1.4) now the player is slower; measure with rush-curve.
 4. Cut the light string to three blows (needs `js/data/sparring.js` light4 lesson, `js/strike-fx-2.js` STAB, Ember Lick's
@@ -151,7 +189,8 @@ shove) when a blow meets a guard or is turned; a stagger only at broken poise; k
 
 - Fast checks: `remote-test -- node tests/run-all.cjs combat-feel mash-answer counters fair-to-player bot rush-flow
   attack-turns story-foe-might rare-triggers counter-target fair-attacks`.
-- In-page: `node tools/browser-lock.cjs run <pass> -- node tests/solo-browser.cjs "commitment|input buffer|Momentum"`.
+- In-page: `node tools/browser-lock.cjs run <pass> -- node tests/solo-browser.cjs "commitment|input buffer|Momentum|pass 316"`; Node `tests/foe-armour.cjs`.
+- Stills of one exchange lined up on contact: `node tools/clang-frames.cjs clang|cut|armour <outDir>` (copy it into an old checkout for the before).
 - Feel: `remote-test --pull .scratch/feel-x -- node tools/feel-compare.cjs . .scratch/feel-x/x pillagerCaptain`, then
   `node tools/feel-compare.cjs --summarise <a.json> <b.json>`.
 - Balance: `remote-test -- node tools/rush-curve.cjs bosses 24` (pass 305: 326/360 won).

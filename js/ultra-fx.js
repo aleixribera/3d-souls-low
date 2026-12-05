@@ -478,7 +478,9 @@ void main() {
     const dmg = d.strike.damage || 10, k = clamp((dmg - H.light) / (H.heavy - H.light), 0, 1), at = d.at, toPlayer = d.target === Game.player;
     const dir = dirOf(d.attacker, d.target);
     if (d.blocked) {   // steel on steel: sparks off the guard, an orange flash
-      sparkBurst(at, Math.round(26 + 50 * k), 'clash', [-dir[0], 0.3, -dir[2]], 0.35, 0.8 + 0.5 * k);
+      // (pass 316) a player's blade bouncing off a guard throws more and faster sparks back at them: the clang, never a cut
+      const mine = d.attacker === Game.player;
+      sparkBurst(at, Math.round((mine ? 44 : 26) + 50 * k), 'clash', [-dir[0], 0.3, -dir[2]], 0.35, (mine ? 1.05 : 0.8) + 0.5 * k);
       flare(at, 0xffd890, 1.4 + 1.6 * k); flashAt(at, 0xffa040, 5 + 10 * k, 6 + 4 * k);
       puff(at.x, at.y, at.z, U.puffs.dust, 0.3, 1.0, 0.6, null, 0.25);
       if (k > 0.5) ultraPost.wave(at, 0.5 * k, 0.6);

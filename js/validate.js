@@ -88,6 +88,9 @@ function validateData({ visual = true } = {}) {
     need(Cg && Number.isInteger(Cg.color) && Number.isInteger(Cg.bone) && Cg.emissive > 0 && Cg.emissive <= 4 && Cg.min >= 0 && Cg.min < 1 && Cg.glint >= 0 && Cg.glint <= 1
       && Cg.flare >= 0 && Cg.flare <= 4 && num(Cg.flareTime),
       'ANIM_SETTINGS.counterGlow: a colour and a bone colour, emissive (above 0, at most 4), min (0 to 1), glint (0 to 1), flare (0 to 4) and flareTime (s).');
+    const Rbp = A.rebound;   // pass 316: the clang's bounce
+    need(Rbp && Rbp.snap > 0 && Rbp.snap < 1 && ['lean', 'arm', 'armOut', 'elbow', 'head', 'blade'].every(k => Number.isFinite(Rbp[k]) && Math.abs(Rbp[k]) <= 2),
+      'ANIM_SETTINGS.rebound: snap (0 to 1) and lean, arm, armOut, elbow, head and blade (rad, at most 2 either way).');
     const Cf = A.counterFx, hex = c => Number.isInteger(c) && c >= 0 && c <= 0xffffff, pos = v => typeof v === 'number' && v > 0 && v < 20;
     const Hm = A.hitMarks, hmOk = P => P && hex(P.color) && pos(P.length) && pos(P.width) && P.show > 0 && P.show < 1 && pos(P.boost) && Number.isInteger(P.sparks) && P.sparks >= 0;
     need(Hm && hmOk(Hm.light) && hmOk(Hm.heavy) && Hm.draw > 0 && Hm.draw < Hm.light.show && Hm.dust && Number.isInteger(Hm.dust.puffs) && pos(Hm.dust.radius) && pos(Hm.dust.scorch) && Hm.flatBelow >= 0 && Hm.flatBelow < 1 && Math.abs(Hm.flatTilt) < 1.6,
@@ -1164,6 +1167,9 @@ function validateData({ visual = true } = {}) {
     const Re = CONFIG.enemy.react, Fx = CONFIG.fx;   // pass 312b: hit reactions by weight, and a counter's flinch
     need(Re && num(Re.heavyFlinch) && Re.heavyFlinch >= 1 && num(Re.heavyPush) && Re.heavyPush >= 0 && num(Fx.counterRecoil) && Fx.counterRecoil >= 1 && num(Fx.counterTint) && Fx.counterTint >= 0 && Fx.counterTint <= 1,
       'CONFIG.enemy.react: heavyFlinch 1 or more, heavyPush 0 or more; CONFIG.fx.counterRecoil 1 or more, counterTint 0 to 1.');
+    const Ar = CONFIG.enemy.armour, Rb = CONFIG.player.rebound;   // pass 316: hyper-armour and the clang
+    need(Ar && num(Ar.from) && Ar.from >= 0 && Ar.from <= 1 && num(Ar.recoil) && Ar.recoil >= 0 && Rb && [Rb.push, Rb.hitstop, Rb.time].every(v => num(v) && v >= 0) && Rb.time > 0 && num(Fx.clangRecoil) && Fx.clangRecoil >= 0,
+      'CONFIG.enemy.armour: from 0 to 1, recoil 0 or more; CONFIG.player.rebound: push, hitstop 0 or more, time above 0; CONFIG.fx.clangRecoil 0 or more.');
     const Bp = CONFIG.enemy.press;   // pass 90: every boss presses harder
     need(Bp && num(Bp.rest) && num(Bp.chain) && Bp.rest >= 1 && Bp.rest <= 2 && Bp.chain >= 1 && Bp.chain <= 2, 'CONFIG.enemy.press: rest and chain from 1 to 2.'); }
   { const D = CONFIG.hud.damageNumbers;   // the Ability Grounds' damage numbers

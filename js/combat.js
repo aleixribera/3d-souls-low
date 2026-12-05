@@ -187,6 +187,7 @@ function resolveCombat(game) {
   // 2. Enemy hitboxes against the player's body.
   const enemyHits = p.alive() ? live.filter(e => e.hitbox && !(e.frozen > 0) && e.hitbox.overlaps(p) && !gateBetween(e, p)).map(e => e.hitbox) : [];   // stopped in time: harmless
   // 3. Apply damage, knockback and stagger (an enemy's poise; the player's flinch or a heavy's stagger).
+  let bounced = null;
   for (const e of playerHits) {
     if (!p.hitbox) break;   // the blow ended on an earlier foe (a Finishing Blow began on one of a pair, pass 168)
     const net = typeof multiplayer !== 'undefined' && multiplayer.active(), base = p.hitbox.payload;
@@ -199,7 +200,7 @@ function resolveCombat(game) {
     // ordinary simultaneous swings still trade. The server also cancels the string for every teammate.
     if (strike.riposte && !strike.power && !res.blocked)
       for (let i = enemyHits.length - 1; i >= 0; i--) if (enemyHits[i].owner === e) enemyHits.splice(i, 1);
-    game.hitstop = Math.max(game.hitstop, res.blocked ? CONFIG.block.hitstop : strike.hitstop);
+    game.hitstop = Math.max(game.hitstop, res.blocked ? CONFIG.player.rebound.hitstop : strike.hitstop);
     if (res.blocked) abilityBlocked(p.perk, e, strike);
     events.emit('strike', { strike, attacker: p, target: e, at: contact(p.hitbox, e), blocked: !!res.blocked });
     if (strike.venge) events.emit('abilityPerk', { body: p, perk: 'empower', target: e });   // Vengeance
@@ -219,7 +220,10 @@ function resolveCombat(game) {
     if (!net && e.cracks > cracks) abilityReport(p, 'crack', { enemy: e });   // Shatter Guard (online: the server sees the crack)
     if (res.opened) p.openCounter(CONFIG.parry.riposteTime, 'break', e);   // a stance broken, a wind-up faltered: open
     if (res.finisher) finisher.start(p, e);   // the counter on a guard cracked to the last (online: the server grants it)
+    if (res.blocked && !res.opened) bounced = e;
   }
+  // The clang (pass 316): a blow a guard turned bounces off it, once every body it met this step has been struck.
+  if (bounced && p.hitbox) p.rebound(bounced);
   for (const hb of enemyHits) {
     if (!p.alive()) continue;
     const db = p.deflectedBlow;

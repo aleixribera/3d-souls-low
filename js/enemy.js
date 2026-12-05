@@ -139,6 +139,13 @@ function rushHealth(bosses, won = Infinity, id = null) {
 // A follow-up's chance at a pace (CONFIG.pace): a faster boss strings more of its moves together.
 const pacedChance = (chance, pace) => chance >= 1 || pace === 1 ? chance : 1 - Math.pow(1 - chance, pace);
 
+// A heavy-tier blow (pass 312b, 316): the player's heavy, finisher, charged or jump heavy, or a foe's `heavy` attack. It
+// reels a foe further, and breaks through a committed swing's hyper-armour (CONFIG.enemy.armour).
+function heavyBlow(strike) {
+  const a = PLAYER_DEF.moveset.attacks[strike.attackId];
+  return !!(a && (a.feel === 'heavy' || a.charge)) || strike.charge > 0 || !!strike.heavy;
+}
+
 // opts: x, y (the floor it stands on, default 0), z, yaw, behavior (a key of BEHAVIORS), notice, leash, homeLeash, path,
 // zone (the gated zone it belongs to: an alert wakes the whole zone), key (its placement, for bonfire checkpoints)
 class Enemy {
@@ -351,6 +358,21 @@ class Enemy {
   // Has noticed the player and is fighting it (alive, not a training dummy, not unaware or asleep).
   fightingPlayer() { return this.alive() && !this.training && !this.in('unaware') && this.state !== ES.DORMANT; }
   isCommitted() { return this.state === ES.ACTIVE; }
+  // Hyper-armour (pass 316, CONFIG.enemy.armour): past `from` of a wind-up, and through the strike, light blows don't stop it.
+  armoured() {
+    if (this.state === ES.ACTIVE) return true;
+    if (this.state !== ES.WINDUP || !this.attack) return false;
+    if (this.hitIndex > 0) return true;   // a string's later blows: the swing is already out
+    const h = this.attack.hits[this.hitIndex];
+    return !!h && this.stateTime >= h.startup * CONFIG.enemy.armour.from;
+  }
+  // Whether its raised shield turns a blow of `attackId` from `from` (takeHit's guard and blockHit, as one answer): in
+  // its arc, and not one of a soldier's breakers (a boss's shield holds those too). Online, the striker's client asks
+  // this to show its own blow bouncing (multiplayer.hit) while the server decides the damage.
+  shieldTurns(attackId, from) {
+    if (!this.guarding() || Math.abs(angDiff(Math.atan2(from.x - this.x, from.z - this.z), this.yaw)) >= this.def.guard.arc) return false;
+    return this.isBoss() || !this.def.guard.breakers.includes(attackId);
+  }
   // Shield up: guarding enemies hold it whenever they are not attacking, reeling or down.
   // The shield drops as it steps in to strike, once within a step of its shortest reach (and stays down through the swing).
   guarding() {
@@ -1337,7 +1359,7 @@ class Enemy {
       return { died: false, opened: this.openNow() };
     }
     if (C === 'turn') {
-      this.kx += kx * 0.2; this.kz += kz * 0.2; this.tint = 0.3; this.blockTime = 0;
+      this.kx += kx * 0.2; this.kz += kz * 0.2; this.clang(); this.blockTime = 0;
       events.emit('enemyCounter', { enemy: this, attack: this.attack });
       this.beginAttack(this.attackById(W.counter.answer));
       return { died: false, blocked: true };
@@ -1347,16 +1369,16 @@ class Enemy {
     // Mashed (CONFIG.enemy.mash.foeHits; Aleix, 2026-12-04: "Repeated attacks should be punished"): a foe that has taken
     // `foeHits` of one player's blows in a run turns the next, as a blocked blow (its clang the tell), and answers at once
     // with its quickest attack that reaches. A pause of `gap` s, a heavy, a counter or a blow from behind still lands.
+    // Pass 316: never while its own swing is out (its blade is busy: the blow lands, and its armour keeps the swing going).
     if (!this.isBoss() && from) {
       this.noteMash(strike, from); this.chainTime = 0;
       if (this.mash > CONFIG.enemy.mash.foeHits && !strike.heavy && !strike.power && !this.in('unaware') && this.state !== ES.PARRIED
+        && this.state !== ES.WINDUP && this.state !== ES.ACTIVE
         && Math.abs(angDiff(Math.atan2(from.x - this.x, from.z - this.z), this.yaw)) < CONFIG.enemy.counterArc) {
-        this.kx += kx * 0.2; this.kz += kz * 0.2; this.tint = 0.3; this.blockTime = 0;
+        this.kx += kx * 0.2; this.kz += kz * 0.2; this.clang(); this.blockTime = 0;
         this.yaw = Math.atan2(from.x - this.x, from.z - this.z);
-        if (this.state !== ES.WINDUP && this.state !== ES.ACTIVE) {
-          const b = this.breakOff(Math.hypot(from.x - this.x, from.z - this.z));
-          if (b) { this.poise = def.poise; this.beginAttack(b); }
-        }
+        const b = this.breakOff(Math.hypot(from.x - this.x, from.z - this.z));
+        if (b) { this.poise = def.poise; this.beginAttack(b); }
         return { died: false, blocked: true };
       }
     }
@@ -1408,13 +1430,19 @@ class Enemy {
     }
     if (this.in('shrugsHits')) return { died: false, finisher };
     if (this.state === ES.DORMANT) this.setState(ES.RISE);
-    const unaware = this.in('unaware');
-    const r = applyPoise(this, strike.poise, this.isCommitted(), def.poise);
+    const unaware = this.in('unaware'), big = heavyBlow(strike), armoured = this.armoured();
+    // Hyper-armour (pass 316): a committed swing goes on through a light blow; a heavy one breaks poise as ever. Early in
+    // a wind-up (before armour.from) a blow flinches it out of the swing: hitting first wins, trading late is a choice.
+    let r;
+    if (armoured && !big) {   // poise untouched: lights neither wear it down nor bank a stagger for after the swing
+      r = POISE.NONE; this.recoilK = CONFIG.enemy.armour.recoil;
+    } else r = applyPoise(this, strike.poise, this.isCommitted() && !big, def.poise);
     if (r === POISE.STAGGER) { this.hitbox = null; this.setState(ES.STAGGER); }
-    else if (r === POISE.FLINCH && def.flinchTime > 0 && this.in('canFlinch')) {
+    else if (r === POISE.FLINCH && def.flinchTime > 0 && (this.in('canFlinch') || (this.state === ES.WINDUP && !armoured))) {
       // Hit reactions by the blow's weight (pass 312b, CONFIG.enemy.react): a heavy one (a heavy, a finisher, a charged or
       // a jump heavy) reels it longer and drives it back out of reach, a light one only flinches it where it stands.
-      const R = CONFIG.enemy.react, a = PLAYER_DEF.moveset.attacks[strike.attackId], big = !!(a && (a.feel === 'heavy' || a.charge)) || strike.charge > 0;
+      const R = CONFIG.enemy.react;
+      this.hitbox = null;
       this.flinchFor = def.flinchTime * (big ? R.heavyFlinch : 1);
       if (big && !this.def.rooted) { this.kx += kx * R.heavyPush; this.kz += kz * R.heavyPush; }
       this.setState(ES.HURT);
@@ -1423,13 +1451,16 @@ class Enemy {
     return { died: false, finisher };
   }
 
+  // A blow turned (pass 316): the clang's look on the foe's side. Steel took it, not flesh: no warm flash on the body, and
+  // it only rocks a little behind its guard (the striker's blade bounces: Player.rebound; the spark and ring: 'block').
+  clang() { this.tint = 0; this.recoilK = CONFIG.fx.clangRecoil; }
   // A strike taken on the shield: reduced damage, little push. One of the guard's `breakers` knocks a soldier's shield
   // aside: it reels (staggerTime), open (pass 100: no guard meter). A boss's shield holds (its counter stance breaks).
   blockHit(strike, kx, kz) {
     const G = this.def.guard;
     this.loseHp(strike.damage * G.damageMul);
     this.kx += kx * G.knockMul; this.kz += kz * G.knockMul;
-    this.tint = 0.3; this.blockTime = 0;
+    this.clang(); this.blockTime = 0;
     if (this.hp <= 0) { this.hitbox = null; this.setState(ES.DEAD); return { died: true }; }
     if (G.breakers.includes(strike.attackId) && !this.isBoss()) { this.hitbox = null; this.crack = 1; this.setState(ES.STAGGER); return { died: false }; }
     if (this.in('unaware')) this.setState(ES.CHASE);

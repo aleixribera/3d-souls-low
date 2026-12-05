@@ -178,6 +178,11 @@ const CONFIG = {
     // charge more. A blow that touched nothing over-swings: its follow-through and recovery run `whiffMul` times as long.
     // Foes punish the recovery (CONFIG.enemy.punish).
     commit: { feint: 0.25, cancelFrom: 0, whiffMul: 1.3, bailCost: 0.5 },
+    // The clang (pass 316): a blow a guard turns (a shield, a mashed foe, a boss's counter stance) bounces the blade off.
+    // The swing ends at once into its recovery, the string with it (no chain out of it, so a swing into a guard is the
+    // thing to stop doing), the body is pushed back `push` m/s and the game holds `hitstop` s. A dash or a deflect still
+    // comes out at once (cancelFrom), so defence stays reachable; `time` s is the visual bounce.
+    rebound: { push: 8, hitstop: 0.09, time: 0.45 },
     comboGrace: 0.35,            // after an attack ends, a press this soon still continues its string
     // Drinking on the move: a flask is drunk walking at `drinkSpeedMul` of walking speed; a blow that lands cuts it short.
     drinkSpeedMul: 0.55,
@@ -315,6 +320,11 @@ const CONFIG = {
            // Hit reactions (pass 312b): a heavy-tier blow that leaves a foe's poise whole reels it `heavyFlinch` x its
            // flinchTime and adds `heavyPush` x the blow's knock (spacing); a light one is the plain flinch.
            react: { heavyFlinch: 1.8, heavyPush: 0.6 },
+           // Hyper-armour on a committed swing (pass 316; Aleix: "foes not dumb"): from `from` of a wind-up and through the
+           // strike (a string's later blows throughout), a light blow lands its damage but neither flinches, staggers nor wears
+           // its poise: it keeps its swing, so trading blows is a choice. A heavy-tier blow that breaks its poise staggers it,
+           // and before `from` any blow flinches it out of its wind-up (hitting first wins). Its body only rocks `recoil` x.
+           armour: { from: 0.3, recoil: 0.35 },
            // The bosses answer the new moveset (pass 90, PLAN.md rework item 4), every boss everywhere: its idle gaps run
            // `rest` times as fast and its follow-ups come as at `chain` times its pace (Enemy.rest / chain, which Boss
            // Rush's modifiers multiply). Wind-ups, strikes and recoveries keep their own timing: every tell stays as told.
@@ -787,13 +797,13 @@ const CONFIG = {
          toasts: { portcullis: 'The gate opens', barricade: 'The barricade falls', shortcut: 'A shortcut opens', trapWarning: 'The floor trembles…',
                    saveFailed: 'Progress could not be saved. Closing this page may lose progress.', flaskFound: 'A flask: {n} now', abilityGiven: '{name}: key {key}' } },
   fx: { tintTime: 0.22, particleLife: 0.5, particleCount: 180, particleGravity: 12,
-        recoilTime: 0.25, recoilLean: 0.26, counterRecoil: 2.2, counterTint: 0.35, windupGlowTime: 0.08, crackTime: 0.5, idleBlendRate: 5, haftBlendRate: 9,
+        recoilTime: 0.25, recoilLean: 0.26, counterRecoil: 2.2, clangRecoil: 0.45, counterTint: 0.35, windupGlowTime: 0.08, crackTime: 0.5, idleBlendRate: 5, haftBlendRate: 9,
         trailDrain: 0.22, deadTargetTime: 1.5,
         tagRange: 22, tagGap: 0.22,   // overhead enemy health bars: max distance, height above the head
         bursts: {   // colour, particle count and speed of every combat burst
           hit: { color: 0xe8d8a0, count: 12, speed: 4.5 },
           riposte: { color: 0xffffff, count: 22, speed: 6.5 },
-          block: { color: 0xffd070, count: 16, speed: 7 },
+          block: { color: 0xff9a3c, count: 26, speed: 9.5 },   // (pass 316) hot orange steel sparks, fast: a clang, apart from the pale cut and the counter's cold white
           hurt: { color: 0xb01818, count: 14, speed: 4.5 },
           parry: { color: 0xfff6d0, count: 26, speed: 7.5 },
           guardCrack: { color: 0xffc060, count: 30, speed: 8 },

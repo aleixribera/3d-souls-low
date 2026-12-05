@@ -1207,6 +1207,46 @@
     for (let i = 0; i < 60 && p.state === PS.ATTACK; i++) { sim.step(1); out = out || !!p.hitbox; }
     expect.ok(out && p.state === PS.ROLL, `the blow came out before the buffered dash (${p.state})`);
   });
+  test('pass 316 clang: a blow on a shield bounces off into its recovery, the string lost and pushed back; a dash still comes out at once', () => {
+    Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies(); sim.place(20, 0);
+    const p = Game.player, at = () => attackTimeline(p.attack, p.attackT), free = () => p.state === PS.IDLE || p.state === PS.WALK;
+    const e = sim.spawn('warden', p.x, p.z + 1.6); quiet(e); e.yaw = Math.atan2(p.x - e.x, p.z - e.z); p.yaw = 0;
+    expect.ok(e.guarding(), 'the shield is up');
+    const strikes = []; let rec = true; A.events.on('strike', d => { if (rec && d.attacker === p) strikes.push(d); });
+    const x0 = p.x, z0 = p.z;
+    sim.press('light'); sim.until(() => p.state === PS.ATTACK, 0.5); sim.until(() => p.rebounded || p.state !== PS.ATTACK, 2);
+    rec = false;
+    expect.ok(strikes.length === 1 && strikes[0].blocked, `the blow met the shield (${strikes.map(d => d.blocked)})`);
+    expect.ok(p.rebounded && p.state === PS.ATTACK && at().phase === PHASE.RECOVERY && !p.hitbox, `it bounced into its recovery (${p.state}, ${at().phase})`);
+    expect.ok(p.reboundK > 0 && e.tint === 0 && e.recoilK === CONFIG.fx.clangRecoil, `a clang, not a cut: the bounce drawn, no flash on its body (${e.tint}, ${e.recoilK})`);
+    sim.step(6);
+    expect.ok(Math.hypot(p.x - x0, p.z - z0) > 0.05 && p.z < z0 + 0.5, `pushed back off the shield (${(p.z - z0).toFixed(2)} m)`);
+    const id = p.attack.id; sim.press('light'); sim.step(4);
+    expect.ok(p.state === PS.ATTACK && p.attack.id === id && at().phase === PHASE.RECOVERY, `no blow chains out of a bounce (${p.attack.id})`);
+    sim.press('roll'); sim.step(1);
+    expect.ok(p.state === PS.ROLL, `a dash comes out of it at once (${p.state})`);
+    sim.until(free, 2); sim.step(20);
+    // The same blow on bare flesh does not bounce.
+    sim.clearEnemies(); const f = sim.spawn('hollow', p.x, p.z + 1.6); quiet(f);
+    p.yaw = 0; sim.press('light'); sim.until(() => p.state === PS.ATTACK, 0.5); sim.until(() => !!p.hitbox || p.state !== PS.ATTACK, 2); sim.step(3);
+    expect.ok(!p.rebounded && f.tint > 0.3, `a cut: no bounce, the body flashes (${p.rebounded}, ${f.tint.toFixed(2)})`);
+  });
+  test('pass 316 armour: the heavy wind-up past the feint goes on through a light hit, a heavy blow staggers it; a light wind-up is broken', () => {
+    Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies(); sim.place(20, 0);
+    const p = Game.player, K = CONFIG.player.commit, at = () => attackTimeline(p.attack, p.attackT), free = () => p.state === PS.IDLE || p.state === PS.WALK;
+    const e = sim.spawn('hollow', p.x, p.z + 3); quiet(e);
+    const light = makeStrike(e.def.attacks.find(a => !a.heavy)), heavy = { ...light, heavy: true };
+    sturdy(p);
+    sim.press('heavy'); sim.until(() => p.state === PS.ATTACK && at().phase === PHASE.STARTUP && at().p > K.feint + 0.05, 2);
+    p.takeHit(light, e);
+    expect.ok(p.state === PS.ATTACK, `the heavy goes on through a light hit (${p.state})`);
+    p.takeHit(heavy, e);
+    expect.ok(p.state === PS.STAGGER, `a heavy blow staggers it (${p.state})`);
+    sim.until(free, 3); sim.step(20);
+    sim.press('light'); sim.until(() => p.state === PS.ATTACK && at().phase === PHASE.STARTUP && at().p > K.feint + 0.05, 2);
+    p.takeHit(light, e);
+    expect.ok(p.state === PS.HURT, `a light's wind-up is broken (${p.state})`);
+  });
   test('pass 85 dash attack and jump attacks: a light or heavy out of a dash; light and heavy from the air', () => {
     const M = A.PLAYER_DEF.moveset;
     for (const [action, id] of Object.entries(M.dash)) {

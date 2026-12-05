@@ -25,6 +25,7 @@ class Player {
     // No stamina, guard bar or poise (pass 96, PLAN.md "No hidden meters"): health and the dashes are the only meters.
     this.hp = this.maxHp;
     this.tint = 0; this.flash = 0; this.brace = 0; this.walkPhase = 0;
+    this.reboundK = 0; this.rebounded = false;   // the clang (pass 316): the blade's bounce off a guard (visual), and whether this blow bounced
     this.root = 0; this.rootKind = null; this.rootT = 0;   // a held strike's s left planted (pressRoot), which, and since when
     this.riposte = 0; this.flashDist = 0; this.phasing = false;      // riposte: timer: > 0 while the next blow is a riposte (after a deflect that opened a foe, or a perfect dodge)
     this.dashes = CONFIG.player.dashCharges;   // dash charges held (fractional while one comes back)
@@ -165,9 +166,15 @@ class Player {
     const C = CONFIG.player;
     return Math.min(C.rollIFrames * (1 + (this.kit?.mods.rollIFrames || 0)), C.rollTime) - this.stateTime;
   }
-  // A swing already out is not interrupted by hits.
+  // A swing already out is not interrupted by hits. Pass 316: nor a heavy-tier blow's wind-up past the feint (a held
+  // charge too): the big swing keeps its armour through a light hit, as a foe's committed swing does (CONFIG.enemy.armour);
+  // a heavy blow still staggers it (takeHit). The lights stay quick and breakable.
   isCommitted() {
-    return (this.state === PS.ATTACK && this.attackPhase() === PHASE.ACTIVE) || (this.state === PS.JUMP_ATTACK && !!this.hitbox);
+    if (this.state === PS.ATTACK) {
+      const tl = attackTimeline(this.attack, this.attackT), a = this.attack;
+      return tl.phase === PHASE.ACTIVE || (tl.phase === PHASE.STARTUP && (a.feel === 'heavy' || !!a.charge) && (this.charge === 1 || tl.p >= CONFIG.player.commit.feint));
+    }
+    return this.state === PS.JUMP_ATTACK && !!this.hitbox;
   }
   item(id) { return this.inventory[id] || { count: 0, max: 0 }; }
   refillItems() { for (const [id, it] of Object.entries(this.inventory)) if (ITEMS[id].refillOnRest) it.count = it.max; }
@@ -188,7 +195,7 @@ class Player {
       case PS.ATTACK: {
         if (this.charge === 1) return Infinity;
         const [r0, r] = phaseSpan(this.attack, 'recovery');
-        if (action !== 'roll') return Math.max(0, r0 - this.attackT);   // the string chains as the recovery begins
+        if (action !== 'roll') return this.rebounded ? Math.max(0, r0 + r - this.attackT) : Math.max(0, r0 - this.attackT);   // the string chains as the recovery begins (a bounced blow: none)
         if (this.cancellable()) return 0;
         // A dash: from `cancelFrom` of the recovery (pass 308); a whiff draws the follow-through out.
         const K = C.commit, mul = this.whiffed ? K.whiffMul : 1;
@@ -229,6 +236,22 @@ class Player {
   bail(dash) {
     this.comboFrom = null; this.closeCounter();
     if (dash) this.dashes = Math.max(0, this.dashes - CONFIG.player.commit.bailCost);
+  }
+  // The clang (pass 316, CONFIG.player.rebound): this blow met a guard (a shield, a mashed foe's turn, a counter stance)
+  // and the blade bounces off `from`. The swing ends into its recovery at once and the string is lost (no chain out of
+  // it), the body is pushed back. The recovery is free as ever: a dash or a deflect pressed or queued comes out now.
+  rebound(from) {
+    if (this.state !== PS.ATTACK || this.charge === 1 || this.rebounded) return;
+    const R = CONFIG.player.rebound, a = this.attack;
+    let r0 = 0; for (const h of a.hits) r0 += h.startup + h.active + (h.follow || 0);
+    this.attackT = Math.max(this.attackT, r0); this.hitbox = null;
+    this.rebounded = true; this.reboundK = 1; this.blowTouched = true; this.whiffed = false;
+    this.comboFrom = null; this.closeCounter();
+    if (this.buffer && this.buffer.action !== 'roll' && this.buffer.action !== 'block') this.buffer = null;   // a queued blow is dropped
+    if (from) {
+      const dx = this.x - from.x, dz = this.z - from.z, d = Math.hypot(dx, dz) || 1;
+      this.kx += dx / d * R.push; this.kz += dz / d * R.push;
+    }
   }
   // The deflect worked (resolveCombat): the lock clears, so the next blow of a string can be deflected too.
   deflected(enemy, key, opened) {
@@ -405,6 +428,7 @@ class Player {
     else if (auto !== null) this.yaw = auto;           // near an enemy: aim at it
     else if (mv.has) this.yaw = Math.atan2(mv.x, mv.z);
     this.attack = a; this.attackT = 0; this.chargeT = 0; this.charge = a.charge ? 0 : 2;
+    this.rebounded = false;
     this.blowTouched = false; this.whiffed = false;   // whether its hitbox met anyone; a whiff's recovery runs long (pass 308)
     // The run's speed, carried forward (momentum); never more than a run, so an attack out of a dash keeps its own reach.
     this.carry = clamp(this.vx * Math.sin(this.yaw) + this.vz * Math.cos(this.yaw), 0, CONFIG.player.walkSpeed);
@@ -493,6 +517,7 @@ class Player {
     this.tint = Math.max(0, this.tint - dt / CONFIG.fx.tintTime);
     this.flash = Math.max(0, this.flash - dt / CONFIG.parry.flashTime);
     this.brace = Math.max(0, this.brace - dt / C.braceTime);
+    this.reboundK = Math.max(0, this.reboundK - dt / C.rebound.time);
     this.riposte = Math.max(0, this.riposte - dt); if (!(this.riposte > 0)) this.counterFoe = null;
     if (this.root > 0) { this.root -= dt; this.rootT += dt; }
     this.deflect = Math.max(0, this.deflect - dt); this.deflectLock = Math.max(0, this.deflectLock - dt);
@@ -644,12 +669,12 @@ class Player {
           break;
         }
         if (this.cancellable() && (this.buffer && this.buffer.action === 'block' ? (this.armDeflect(), true) : this.pressDeflect())) { if (tl.phase === PHASE.RECOVERY) this.bail(false); this.startGuard(); break; }
-        if (tl.phase === PHASE.RECOVERY && this.buffer && this.buffer.action !== 'roll' && this.buffer.action !== 'block') {
+        if (tl.phase === PHASE.RECOVERY && !this.rebounded && this.buffer && this.buffer.action !== 'roll' && this.buffer.action !== 'block') {
           this.comboFrom = a; this.startAttack(this.nextAttack(this.buffer.action), mv, face, enemies); this.chainPose = attackEndPose(a); break;
         }
         // A string let go with movement held flows straight into the run (it can still be picked up: comboGrace).
         const flowOut = a.flow && mv.has && !this.buffer && tl.phase === PHASE.RECOVERY && tl.p >= C.momentum.flowOut;
-        if (tl.done || flowOut) { this.comboFrom = a; this.comboTimer = C.comboGrace; this.setState(PS.IDLE); }
+        if (tl.done || flowOut) { this.comboFrom = this.rebounded ? null : a; this.comboTimer = C.comboGrace; this.setState(PS.IDLE); }
         break;
       }
       case PS.BLOCK: {

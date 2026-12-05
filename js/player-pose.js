@@ -336,6 +336,12 @@ Player.prototype.pose = function (tt, ctx) {
     }
   }
   if (this.brace > 0) { r.crouch(0.12 * this.brace); r.tip.rotation.x -= 0.14 * this.brace; }
+  if (this.reboundK > 0) {   // the clang (pass 316): the blade jars back off the guard, the sword arm thrown up, the body rocked back
+    const B = ANIM_SETTINGS.rebound, u = 1 - this.reboundK, k = Math.min(1, u / B.snap) * (1 - EASE.inOutSine(clamp((u - B.snap) / (1 - B.snap), 0, 1)));
+    r.tip.rotation.x -= B.lean * k; r.armR.rotation.x -= B.arm * k; r.armR.rotation.z -= B.armOut * k; r.head.rotation.x -= B.head * k;
+    if (r.elbowR) r.elbowR.rotation.x -= B.elbow * k;
+    r.weapon.rotation.x -= B.blade * k;
+  }
   const cw = counterGlow(this, r);
   if (r.anim) r.anim.updatePlayer(this, tt, ctx, glint, true);   // a modelled body's secondary motion (js/animator.js), visual only
   r.applyLag(ctx.yaw, Math.hypot(this.vx, this.vz), ctx.dt);

@@ -1366,9 +1366,11 @@ const multiplayer = (() => {
     const hb = Game.player.hitbox;
     if (!hitIds.has(hb)) hitIds.set(hb, String(++swing));
     command('hit', { enemy: e.netId, attack: strike.attackId, swing: hitIds.get(hb), charge: strike.charge || 0, riposte: strike.riposte });
-    e.tint = 1; e.recoil = 1;
     const counter = e.counterAgainst(Game.player, strike.attackId);   // a counter stance turns it, or a breaker breaks it open (pass 55)
-    const blocked = (e.guarding() && isInFront(e, Game.player.x, Game.player.z)) || counter === 'turn';
+    // The shield's own answer (pass 316: the striker's blade bounces on it, Player.rebound, so it must be the server's).
+    const blocked = (counter !== 'break' && e.shieldTurns(strike.attackId, Game.player)) || counter === 'turn';
+    e.recoil = 1;
+    if (blocked) e.clang(); else e.tint = 1;
     if (!blocked && strike.riposte && strike.attackId === PLAYER_DEF.moveset.counter.light) {
       // Health is client-owned: stop the struck string immediately, as on a last-hit deflect, while the claim travels.
       const known = e.learned.length;

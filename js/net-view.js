@@ -119,6 +119,10 @@ const netView = {
       if (d.type === 'strike' && d.player !== ctx.self && e) {
         const attacker = ctx.bodyOf(d.player);
         if (attacker) events.emit('strike', { ...d, attacker, player: attacker, target: e });
+      // Our own blow the server turned that we showed landing (a mashed foe's turn, pass 316): the blade bounces late
+      // rather than never, so the string still ends there (Player.rebound; it does nothing once the swing is over).
+      } else if (d.type === 'strike' && d.player === ctx.self && d.blocked && e && Game.player && Game.player.state === PS.ATTACK && d.strike && Game.player.attack.id === d.strike.attackId) {
+        Game.player.rebound(e);
       // A teammate's parry names its body (or id), so camera feedback for the local player's own parries stays theirs.
       } else if (d.type === 'parry' && d.player !== ctx.self && e) events.emit('parry', { target: e, player: ctx.bodyOf(d.player) || d.player });
       else if (d.type === 'abilityPower' && (e || d.end || NET_FREE_POWERS.has(d.then))) netView.ability(d, e || null, ctx);   // a stance's or a cut's word, even past its enemy
