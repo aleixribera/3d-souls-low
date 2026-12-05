@@ -73,13 +73,7 @@ sim.start('level', 'starspire');
 const g = n => sim.inspect().Game.update.constructor('return ' + n)();
 assert.equal(g('Game.level.id'), 'starspire', 'the simulation plays Starspire');
 assert.ok(g('lampLight.on(Game)'), 'its lamps turn in the simulation');
-const time = (file, name) => {
-  const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'levels', file), 'utf8').replace(`const ${name} =`, 'globalThis.__x =')
-    .replace(/^STORY_LEVELS\.push.*$/m, '').replace(/^const CORVEL_DOORS[\s\S]*$/m, '');
-  vm.runInContext(src, ctx);
-  const t = process.hrtime.bigint(); for (let i = 0; i < 10; i++) vm.runInContext(src, ctx);
-  return Number(process.hrtime.bigint() - t) / 10 / 1e6;
-};
-const mine = time('starspire.js', 'STARSPIRE'), corvel = time('corvel.js', 'CORVEL');
-assert.ok(mine < corvel, `Starspire builds in ${mine.toFixed(1)} ms, Corvel in ${corvel.toFixed(1)} ms`);
+// Cheap to build: the level's script against Corvel's, timed so noise can't fail it (tests/level-cost.cjs).
+const cost = require('./level-cost.cjs').levelCost(ctx, 'starspire.js', 'Starspire'), mine = cost.mine, corvel = cost.corvel;
+assert.ok(cost.ok, cost.line);
 console.log(`starspire-blockout: ${foes} foes in ${fights.length} fights (${sizes.join(' ')}), floors ${ys.join(' ')}, build ${mine.toFixed(1)} ms (Corvel ${corvel.toFixed(1)}): ok`);

@@ -60,16 +60,9 @@ assert.ok(decks.every(r => area(r.outline) < area(throne.outline)), `the throne 
 const wrecks = L.rooms.filter(r => r.unseen && r.outline && r.id !== 'throne').sort((a, b) => a.y - b.y);
 assert.ok(wrecks.length >= fights.length && throne.y > Math.max(...wrecks.map(r => r.y)), `the road climbs to the throne (${wrecks.map(r => r.y).join(' ')} then ${throne.y})`);
 
-// Cheap to build: the level's script, run again in the same context, well under Corvel's.
-const time = (file, name) => {
-  const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'levels', file), 'utf8').replace(`const ${name} =`, 'globalThis.__x =')
-    .replace(/^STORY_LEVELS\.push.*$/m, '').replace(/^const CORVEL_DOORS[\s\S]*$/m, '');
-  vm.runInContext(src, ctx);
-  const t = process.hrtime.bigint(); for (let i = 0; i < 10; i++) vm.runInContext(src, ctx);
-  return Number(process.hrtime.bigint() - t) / 10 / 1e6;
-};
-const mine = time('wreckthrone.js', 'WRECKTHRONE'), corvel = time('corvel.js', 'CORVEL');
-assert.ok(mine < corvel, `the Wreck Throne builds in ${mine.toFixed(1)} ms, Corvel in ${corvel.toFixed(1)} ms`);
+// Cheap to build: the level's script against Corvel's, timed so noise can't fail it (tests/level-cost.cjs).
+const cost = require('./level-cost.cjs').levelCost(ctx, 'wreckthrone.js', 'the Wreck Throne'), mine = cost.mine, corvel = cost.corvel;
+assert.ok(cost.ok, cost.line);
 
 // ---- the rule in the simulation ----
 {

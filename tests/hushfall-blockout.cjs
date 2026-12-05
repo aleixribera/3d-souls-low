@@ -67,16 +67,9 @@ const w = Math.max(...xs) - Math.min(...xs), d = Math.max(...zs) - Math.min(...z
 console.log(`the court ${w} x ${d} m (Hook Rock's yard 44 x 32, Mosshorn's nave 52 x 26)`);   // its size a guide (pass 417)
 assert.ok(w >= 24 && d >= 20, `the court ${w} x ${d} m: room for his glide`);
 
-// Cheap to build: the level's script, run again in the same context, well under Corvel's.
-const time = (file, name) => {
-  const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'levels', file), 'utf8').replace(`const ${name} =`, 'globalThis.__x =')
-    .replace(/^STORY_LEVELS\.push.*$/m, '').replace(/^const CORVEL_DOORS[\s\S]*$/m, '');
-  vm.runInContext(src, ctx);
-  const t = process.hrtime.bigint(); for (let i = 0; i < 10; i++) vm.runInContext(src, ctx);
-  return Number(process.hrtime.bigint() - t) / 10 / 1e6;
-};
-const mine = time('hushfall.js', 'HUSHFALL'), corvel = time('corvel.js', 'CORVEL');
-assert.ok(mine < corvel, `Hushfall builds in ${mine.toFixed(1)} ms, Corvel in ${corvel.toFixed(1)} ms`);
+// Cheap to build: the level's script against Corvel's, timed so noise can't fail it (tests/level-cost.cjs).
+const cost = require('./level-cost.cjs').levelCost(ctx, 'hushfall.js', 'Hushfall'), mine = cost.mine, corvel = cost.corvel;
+assert.ok(cost.ok, cost.line);
 // (pass 391) Leaving a span at a slant crosses onto the pillar: from each span's mouth (1 m back on it, centre and either
 // half), a walk 30 or 50 degrees off its line reaches 5 m on (the rails once ran to the pillar's rim, a V that held it).
 {

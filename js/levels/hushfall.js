@@ -31,7 +31,20 @@ const HUSHFALL = (() => {
   const inPoly = (P, x, z) => { let k = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
     const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) k = !k; } return k; };
   // How far along (ux, uz) from (x, z) the outline P is left (the first step out of it, to 0.25 m).
-  const exitAt = (P, x, z, ux, uz) => { let t = 0; while (inPoly(P, x + ux * (t + 0.25), z + uz * (t + 0.25)) && t < 200) t += 0.25; return t; };
+  // (pass 449) The steps start just short of the ray's nearest crossing of an edge: every step before it is still inside,
+  // so the answer is the same, and the huts' 160 rays no longer walked hundreds of steps each (most of the level's load).
+  const exitAt = (P, x, z, ux, uz) => {
+    let s = Infinity;
+    for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+      const [ax, az] = P[j], ex = P[i][0] - ax, ez = P[i][1] - az, den = ux * ez - uz * ex;
+      if (!den) continue;
+      const t = ((ax - x) * ez - (az - z) * ex) / den, u = ((ax - x) * uz - (az - z) * ux) / den;
+      if (t >= -1e-9 && u >= -1e-9 && u <= 1 + 1e-9 && t < s) s = t;   // a hair of slack: a ray through a vertex is never missed
+    }
+    let t = s < Infinity && inPoly(P, x + ux * 0.25, z + uz * 0.25) ? Math.max(0, Math.min(200, Math.floor(s / 0.25) * 0.25 - 0.5)) : 0;
+    while (inPoly(P, x + ux * (t + 0.25), z + uz * (t + 0.25)) && t < 200) t += 0.25;
+    return t;
+  };
   const grow = (P, g) => { const c = P.reduce((s, p) => [s[0] + p[0] / P.length, s[1] + p[1] / P.length], [0, 0]);
     return P.map(([x, z]) => { const d = Math.hypot(x - c[0], z - c[1]) || 1; return [r3(x + (x - c[0]) / d * g), r3(z + (z - c[1]) / d * g)]; }); };
 

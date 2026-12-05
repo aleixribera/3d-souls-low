@@ -41,16 +41,13 @@ for (const g of L.gated) { assert.ok(!g.gate, `${g.id}: no gate`); assert.ok(g.w
 
 // Load: the level file's own work, which runs in every simulation a test builds (pass 309), against Corvel's; and its
 // terrain, built when the level is played, within twice Corvel's (its shaped floors cost more than Corvel's rects).
-const fs = require('node:fs'), path = require('node:path');
-const evalCost = file => { const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'levels', file), 'utf8').replace(/^STORY_LEVELS\.push\(.*$/m, '');
-  const fn = vm.runInContext(`(() => { ${src} })`, ctx), t = performance.now(); for (let i = 0; i < 20; i++) fn(); return (performance.now() - t) / 20; };
-const best = f => Math.min(f(), f(), f());   // the least of three samples: a GC pause under a parallel run isn't the level's cost
-const fileHr = best(() => evalCost('hookrock.js')), fileCv = best(() => evalCost('corvel.js'));
-const time = id => run(`(() => { const L = ALL_LEVELS.find(l => l.id === '${id}'); terrainFor(L); const t = performance.now();
-  for (let i = 0; i < 20; i++) buildTerrain(L); return (performance.now() - t) / 20; })()`);
-const hr = best(() => time('hookrock')), cv = best(() => time('corvel'));
+// Both timed in turns, each its least batch, against a margin (tests/level-cost.cjs): noise only adds time (pass 449).
+const { levelCost, leastTimes } = require('./level-cost.cjs');
+const file = levelCost(ctx, 'hookrock.js', "Hook Rock's file"), fileHr = file.mine, fileCv = file.corvel;
+const builder = id => run(`(() => { const L = ALL_LEVELS.find(l => l.id === '${id}'); terrainFor(L); return () => buildTerrain(L); })()`);
+const [hr, cv] = leastTimes([builder('hookrock'), builder('corvel')], { rounds: 8, reps: 2 });
 console.log(`level file: hookrock ${fileHr.toFixed(2)} ms, corvel ${fileCv.toFixed(2)} ms; terrain build: hookrock ${hr.toFixed(2)} ms, corvel ${cv.toFixed(2)} ms`);
-assert.ok(fileHr <= fileCv, `Hook Rock's file (${fileHr.toFixed(2)} ms) costs no more than Corvel's (${fileCv.toFixed(2)} ms) at load`);
+assert.ok(file.ok, file.line);
 assert.ok(hr <= cv * 2 + 2, `Hook Rock's terrain (${hr.toFixed(1)} ms) within twice Corvel's (${cv.toFixed(1)} ms)`);
 // (pass 403) A scene a trigger starts sets the player on the floor at its `then.at`, from wherever on the trigger he
 // stood: Bertil's entrance starts at the yard stair's foot, 4 m under the yard, and once left him under its floor to

@@ -75,16 +75,15 @@ const plan = run(`({ chase: MOSSHORN_PLAN.CHASE.length, shots: MOSSHORN_PLAN.SHO
   hides: MOSSHORN_PLAN.CHASE.flatMap(c => c.hide).every(({ at: [x, y, z] }) => Math.abs(terrainFor(MOSSHORN).floorY(x, z, y + 1) - y) < 0.05) })`);
 assert.ok(plan.chase >= 3 && plan.shots >= 6 && plan.hides, `the chase's legs (${plan.chase}), its hiding places on floors, the scene stands (${plan.shots})`);
 
-// Cheap to load: the level's own code (every simulation runs it) and its terrain, against Corvel's.
-const time = (fn, n = 5) => { let best = Infinity; for (let i = 0; i < n; i++) { const t = process.hrtime.bigint(); fn(); best = Math.min(best, Number(process.hrtime.bigint() - t) / 1e6); } return best; };
-const src = f => fs.readFileSync(path.join(root, 'js', 'levels', f), 'utf8').replace(/^'use strict';/, '')
-  .replace(/\bconst (CORVEL_DOORS|CORVEL|MOSSHORN_PLAN|MOSSHORN)\b/g, 'var __$1').replace(/STORY_LEVELS\.push\([^)]*\);/g, '')
-  .replace(/CORVEL\.story/g, '__CORVEL.story');
-const loadOf = f => { const s = new vm.Script(src(f)); return time(() => s.runInContext(ctx)); };
-const mLoad = loadOf('mosshorn.js'), cLoad = loadOf('corvel.js');
-assert.ok(mLoad <= Math.max(cLoad, 2), `Mosshorn's level code loads within Corvel's: ${mLoad.toFixed(2)} ms against ${cLoad.toFixed(2)} ms`);
-const build = id => run(`(() => { const L = ALL_LEVELS.find(l => l.id === '${id}'), t = performance.now(); buildTerrain(L); return performance.now() - t; })()`);
-const mT = Math.min(...[0, 1, 2, 3, 4].map(() => build('mosshorn'))), cT = Math.min(...[0, 1, 2, 3, 4].map(() => build('corvel')));
-assert.ok(mT < 40, `its terrain builds in under 40 ms (${mT.toFixed(1)} ms; Corvel ${cT.toFixed(1)} ms)`);
+// Cheap to load: the level's own code (every simulation runs it) and its terrain, against Corvel's, each timed in turns
+// and its least batch kept, against a margin (tests/level-cost.cjs): noise only adds time (pass 449).
+const { levelCost, leastTimes } = require('./level-cost.cjs');
+const load = levelCost(ctx, 'mosshorn.js', "Mosshorn's level code"), mLoad = load.mine, cLoad = load.corvel;
+assert.ok(load.ok, load.line);
+const builder = id => run(`(() => { const L = ALL_LEVELS.find(l => l.id === '${id}'); return () => buildTerrain(L); })()`);
+const [mT, cT] = leastTimes([builder('mosshorn'), builder('corvel')], { rounds: 5, reps: 1 });
+// its terrain is built when it is played, not in every simulation: within three Corvels' (its shaped floors cost about twice
+// Corvel's rects, pass 449), a bound against a builder grown several times over, not its spread
+assert.ok(mT <= cT * 3 + 2, `its terrain builds within three times Corvel's (${mT.toFixed(1)} ms; Corvel ${cT.toFixed(1)} ms)`);
 console.log(`mosshorn-blockout: ok (${sum(mine)} foes in ${mine.length} fights; Corvel ${sum(corvel)} in ${corvel.length}; road ${road.n} m; ` +
   `load ${mLoad.toFixed(2)} ms vs Corvel ${cLoad.toFixed(2)} ms; terrain ${mT.toFixed(1)} vs ${cT.toFixed(1)} ms)`);

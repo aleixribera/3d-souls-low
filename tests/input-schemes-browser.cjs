@@ -67,6 +67,8 @@ const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
         // (pass 430) the counters these presses land never crack the Harpooner's guard through: the third would start
         // the Finishing Blow (js/combat.js res.finisher), and a later press saw its execution instead of its own move
         for (const f of Game.enemies) f.cracks = 0;
+        // (pass 449) foes pinned for the S walk: each held where it stood, its next blow held off
+        if (window.__pin) for (const s of window.__pin) { const f = s.f; f.x = f.px = s.x; f.z = f.pz = s.z; f.y = s.y; f.vx = f.vz = 0; f.cooldown = Math.max(f.cooldown || 0, 1); }
         rec.states.add(q.state); rec.yaws.push([input.clock * 1000, Game.cam.yaw, Game.mouseHold]);
       };
     });
@@ -137,17 +139,48 @@ const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
 
     // ---- keyboard alone ----
     console.log('-- keyboard alone');
-    // away from the Harpooner (S), up to 1 s of game time. (pass 430) His blow can still reach the walk (his charge from
-    // 2.9 m on, a knock that stops it: CI saw 0.48 m, 283cb15b): a walk cut short by a hit goes again, once, as act() does
+    // S held for 1 s of game time moves the player, on clear ground. (pass 430) His blow reached the walk (CI saw 0.48 m,
+    // 283cb15b); (pass 449) then a walk with no blow went 0.54 m (run 47566369059): S walks toward the camera, which the
+    // fight's framing turns, so the walk could head into the Harpooner's body, a rock or the beach's brink. So the walk
+    // starts where a body walks free every way for well past the test's distance, the foes stand pinned where they are
+    // (none walks into its path or swings), and what stops it is S itself; then the player goes back to his place.
+    const walk = await page.evaluate(() => {
+      const p = Game.player, home = { x: p.x, z: p.z, y: p.y, yaw: p.yaw };
+      const alive = Game.enemies.filter(f => f.alive());
+      // a body walking 2 s from (x, z) every way (with the foes' own brink sense, stricter than the player's) gets far
+      const free = (x, z, y) => {
+        if (Math.abs(world.groundAt(x, z, y + 0.5) - y) > 0.3) return false;
+        if (alive.some(f => Math.hypot(f.x - x, f.z - z) < 12)) return false;
+        for (let i = 0; i < 16; i++) {
+          const a = i / 16 * 2 * Math.PI, b = { x, z, y, px: x, pz: z, radius: p.radius, height: 1.8, grounded: true, vy: 0, peak: y, kx: 0, kz: 0, vx: 0, vz: 0 };
+          for (let t = 0; t < 2; t += 1 / 60) { b.vx = Math.sin(a) * 4; b.vz = Math.cos(a) * 4; b.px = b.x; b.pz = b.z; integrateBody(b, 1 / 60, 8, true); }
+          if (Math.hypot(b.x - x, b.z - z) < 7.5 || Math.abs(b.y - y) > 0.6) return false;
+        }
+        return true;
+      };
+      let at = null;
+      for (let r = 0; r <= 40 && !at; r += 2) for (let i = 0; i < Math.max(1, r * 2) && !at; i++) {
+        const a = i / Math.max(1, r * 2) * 2 * Math.PI, x = home.x + Math.sin(a) * r, z = home.z + Math.cos(a) * r, y = world.groundAt(x, z, home.y + 1);
+        if (Number.isFinite(y) && Math.abs(y - home.y) < 1.5 && free(x, z, y)) at = { x, z, y };
+      }
+      if (!at) return { home, at };
+      window.__pin = alive.map(f => ({ f, x: f.x, z: f.z, y: f.y }));
+      p.x = p.px = at.x; p.z = p.pz = at.z; p.y = p.py = at.y; p.vx = p.vz = p.vy = 0;
+      Game.updateCamera(0, true);
+      return { home, at };
+    });
+    check(!!walk.at, `clear ground for the walk near (${walk.home.x.toFixed(1)}, ${walk.home.z.toFixed(1)})${walk.at ? ` at (${walk.at.x.toFixed(1)}, ${walk.at.z.toFixed(1)})` : ': none'}`);
     let a, b, walked = 0, sw;
-    for (let attempt = 0; attempt < 2; attempt++) {
-      await idle(); await reset(); a = await pos();
-      await page.evaluate(() => { for (const f of Game.enemies) if (f.alive()) f.cooldown = Math.max(f.cooldown, 2); });   // his next blow held past the walk
-      await page.keyboard.down('KeyS'); await gameWait(1); await page.keyboard.up('KeyS');
-      b = await pos(); walked = Math.hypot(b.x - a.x, b.z - a.z); sw = await seen();
-      if (walked > 0.8 || !sw.states.some(x => x === 'hurt' || x === 'stagger' || x === 'knockdown')) break;
-    }
-    check(walked > 0.8, `S moves (${walked.toFixed(2)} m; states ${sw.states.join(' ')})`);
+    await idle(); await reset(); a = await pos();
+    await page.keyboard.down('KeyS'); await gameWait(1); await page.keyboard.up('KeyS');
+    b = await pos(); walked = Math.hypot(b.x - a.x, b.z - a.z); sw = await seen();
+    check(walked > 0.8, `S moves (${walked.toFixed(2)} m from (${a.x.toFixed(1)}, ${a.z.toFixed(1)}), camera yaw ${a.yaw.toFixed(2)}; states ${sw.states.join(' ')})`);
+    await idle();
+    await page.evaluate(home => {   // the foes let go, the player back 6 m from the Harpooner, facing him
+      window.__pin = null;
+      const p = Game.player; p.x = p.px = home.x; p.z = p.pz = home.z; p.y = p.py = home.y; p.vx = p.vz = p.vy = 0; p.yaw = p.pyaw = home.yaw;
+      Game.updateCamera(0, true);
+    }, walk.home);
     const key = code => async () => { await page.keyboard.down(code); await frames(3); await page.keyboard.up(code); };
     await act('J attacks', key('KeyJ'), { state: PS_ATTACK() });
     await act('L counters', key('KeyL'), { event: 'deflectPress' });

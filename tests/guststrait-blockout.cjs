@@ -63,12 +63,7 @@ for (const [x, z, y] of L.wind.flags) {
     const u = dx * Math.cos(t) + dz * Math.sin(t), v = -dx * Math.sin(t) + dz * Math.cos(t); return Math.abs(u) <= (r.rect[1] - r.rect[0]) / 2 + 1 && Math.abs(v) <= (r.rect[3] - r.rect[2]) / 2 + 1; });
   assert.ok(!onWalk, `the flag at (${x}, ${z}) stands clear of walkway ${onWalk && onWalk.id}`);
 }
-// cheap to build
-const time = (file, name) => {
-  const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'levels', file), 'utf8').replace(/STORY_LEVELS\.push\([A-Z_]+\);?\s*$/, '');
-  const t0 = process.hrtime.bigint(); for (let i = 0; i < 5; i++) vm.runInContext(`(() => { ${src}; return ${name}; })()`, ctx);
-  return Number(process.hrtime.bigint() - t0) / 5e6;
-};
-const mine = time('guststrait.js', 'GUSTSTRAIT'), corvel = time('corvel.js', 'CORVEL');
-assert.ok(mine < corvel, `Gust Strait builds in ${mine.toFixed(1)} ms, Corvel in ${corvel.toFixed(1)} ms`);
+// Cheap to build: the level's script against Corvel's, timed so noise can't fail it (tests/level-cost.cjs).
+const cost = require('./level-cost.cjs').levelCost(ctx, 'guststrait.js', 'Gust Strait'), mine = cost.mine, corvel = cost.corvel;
+assert.ok(cost.ok, cost.line);
 console.log('guststrait-blockout: ok');

@@ -60,14 +60,6 @@ const g = n => sim.inspect().Game.update.constructor('return ' + n)();
 assert.equal(g('Game.level.id'), 'emberisle', 'the simulation plays Ember Isle');
 assert.equal(g('Game.enemies.length'), foes + 1, 'every foe placed, and the tree');
 
-// Cheap to build: the level's script, run again in the same context, under Corvel's.
-const time = (file, name) => {
-  const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'levels', file), 'utf8').replace(`const ${name} =`, 'globalThis.__x =')
-    .replace(/^STORY_LEVELS\.push.*$/m, '').replace(/^const CORVEL_DOORS[\s\S]*$/m, '');
-  vm.runInContext(src, ctx);
-  const t = process.hrtime.bigint(); for (let i = 0; i < 10; i++) vm.runInContext(src, ctx);
-  return Number(process.hrtime.bigint() - t) / 10 / 1e6;
-};
 { // every floor holds a body
   vm.runInContext("__T = terrainFor(ALL_LEVELS.find(l => l.id === 'emberisle')); __W = world; world = makeWorld(ALL_LEVELS.find(l => l.id === 'emberisle'), { terrain: __T, solids: __T.solids, slabs: __T.slabs, gates: [], traps: [] });", ctx);
   const left = vm.runInContext(`(() => { const out = [];
@@ -80,6 +72,7 @@ const time = (file, name) => {
     world = __W; return out; })()`, ctx);
   assert.equal(left.length, 0, 'a body ran off the floors: ' + left.slice(0, 5).join('; '));
 }
-const mine = time('emberisle.js', 'EMBERISLE'), corvel = time('corvel.js', 'CORVEL');
-assert.ok(mine < corvel, `Ember Isle builds in ${mine.toFixed(1)} ms, Corvel in ${corvel.toFixed(1)} ms`);
+// Cheap to build: the level's script against Corvel's, timed so noise can't fail it (tests/level-cost.cjs).
+const cost = require('./level-cost.cjs').levelCost(ctx, 'emberisle.js', 'Ember Isle'), mine = cost.mine, corvel = cost.corvel;
+assert.ok(cost.ok, cost.line);
 console.log(`emberisle-blockout: ${foes} foes in ${fights.length} fights (${sizes.join(' ')}), ${L.heat.springs.length} springs, build ${mine.toFixed(1)} ms (Corvel ${corvel.toFixed(1)}): ok`);

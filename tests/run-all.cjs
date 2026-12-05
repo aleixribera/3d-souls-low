@@ -63,7 +63,7 @@ const RETRIES = { 'network-load': 1 };
 const PARTS = { 'bot-behavior': 4, textures: 3 };   // textures in 3: its halves took 20 and 25 s on CI, the group's longest jobs (pass 390)
 // Timing measurements run alone, after everything else, so parallel neighbours cannot slow them.
 const ALONE = new Set(['network-load']);
-const NOT_TESTS = new Set(['run-all', 'browser-adventure', 'browser', 'low-priority']); // the runner and shared helper modules
+const NOT_TESTS = new Set(['run-all', 'browser-adventure', 'browser', 'low-priority', 'level-cost']); // the runner and shared helper modules
 // Seconds a whole group may take on the Fedora test laptop before the runner warns (AGENTS.md, Test time budget).
 const BUDGET = { node: 60, browser: 600, all: 600 };
 

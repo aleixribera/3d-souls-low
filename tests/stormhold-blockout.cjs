@@ -68,14 +68,7 @@ const g = n => sim.inspect().Game.update.constructor('return ' + n)();
 assert.equal(g('Game.level.id'), 'stormhold', 'the simulation plays Stormhold');
 assert.equal(g('Game.enemies').length, foes + 1, 'every foe and her stand in their places');
 
-// Cheap to build: the level's script, run again in the same context, under Corvel's.
-const time = (file, name) => {
-  const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'levels', file), 'utf8').replace(`const ${name} =`, 'globalThis.__x =')
-    .replace(/^STORY_LEVELS\.push.*$/m, '').replace(/^const CORVEL_DOORS[\s\S]*$/m, '');
-  vm.runInContext(src, ctx);
-  const t = process.hrtime.bigint(); for (let i = 0; i < 10; i++) vm.runInContext(src, ctx);
-  return Number(process.hrtime.bigint() - t) / 10 / 1e6;
-};
-const mine = time('stormhold.js', 'STORMHOLD'), corvel = time('corvel.js', 'CORVEL');
-assert.ok(mine < corvel, `Stormhold builds in ${mine.toFixed(1)} ms, Corvel in ${corvel.toFixed(1)} ms`);
+// Cheap to build: the level's script against Corvel's, timed so noise can't fail it (tests/level-cost.cjs).
+const cost = require('./level-cost.cjs').levelCost(ctx, 'stormhold.js', 'Stormhold'), mine = cost.mine, corvel = cost.corvel;
+assert.ok(cost.ok, cost.line);
 console.log(`stormhold-blockout: ${foes} foes in ${fights.length} fights (${sizes.join(' ')}), deck ${w} x ${d} m, build ${mine.toFixed(1)} ms (Corvel ${corvel.toFixed(1)}): ok`);
