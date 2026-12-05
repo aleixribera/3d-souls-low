@@ -56,7 +56,7 @@ const SECS = `(s => { const { sim } = __arena.tests; for (let i = 0, n = Math.ro
       const i = Game.level.story.doors.findIndex(d => d.island === 'Mosshorn');
       return { open: storyChart.open, i, to: Game.level.story.doors[i] && Game.level.story.doors[i].to };
     });
-    step(chart.open && chart.to === 'mosshorn', `Corvel's helm opens the chart; its Mosshorn sails to "${chart.to}" in #dev`);
+    step(chart.open && chart.to === 'mosshorn', `Corvel's helm opens the chart; its Mosshorn sails to "${chart.to}"`);
     await page.evaluate(i => { storyChart.choose(i); document.querySelector('#storyChart .sail').click(); }, chart.i);
     await page.evaluate(() => __arena.tests.sim.until(() => Game.level.id === 'mosshorn', 30));
     await page.waitForFunction(() => Game.level.id === 'mosshorn' && Game.player, null, { timeout: 60000 });

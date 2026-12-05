@@ -378,7 +378,7 @@ const CORVEL = (() => {
       boss: 'pillagerCaptain',
       par: { time: 900, damage: 300 },
       doors: [
-        { id: 'cv-to-mosshorn', to: 'story-hunger', island: 'Mosshorn', at: [0.46, 0.22] },
+        { id: 'cv-to-mosshorn', to: 'mosshorn', island: 'Mosshorn', at: [0.46, 0.22] },   // (pass 400) the built island, for everyone
         { id: 'cv-to-hookrock', to: 'story-giant', island: 'Hook Rock', at: [0.76, 0.5] },
         { id: 'cv-to-hushfall', to: 'story-bell', island: 'Hushfall', at: [0.5, 0.8] },
       ],
@@ -420,6 +420,7 @@ const CORVEL = (() => {
     },
   };
 })();
+// (pass 400) 'story-hunger' no door leads to any more: kept so a save made in it still loads (Continue), and leaves to Corvel.
 const CORVEL_DOORS = [['story-giant', 'giant', 'Hook Rock'], ['story-bell', 'bellWarden', 'Hushfall'], ['story-hunger', 'antlered', 'Mosshorn']]
   .map(([id, boss, place]) => ({
     ...STORY_GREYBOX_B, id, name: `${place} (stand-in)`,

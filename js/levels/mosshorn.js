@@ -21,8 +21,7 @@
 // level tools and the chase's own pass read; the engine reads none of it yet.
 // Who fights where: MOSSHORN_FOES (js/levels/mosshorn-foes.js), keyed by spot id, stand-ins until foe behaviour is data.
 // Loaded after js/levels/corvel.js and js/levels/mosshorn-foes.js (it adds itself to STORY_LEVELS), before
-// js/data/levels.js. In #dev only, Corvel's chart sends Mosshorn's course here; players keep the stand-in room until
-// its foes are real.
+// js/data/levels.js. Corvel's chart sends Mosshorn's course here (pass 400: for every player).
 const MOSSHORN_PLAN = (() => {
   const r3 = v => Math.round(v * 1000) / 1000, D = Math.PI / 180;
   const P = (th, r) => [r3(r * Math.sin(th * D)), r3(r * Math.cos(th * D))];   // a point at bearing th, r m out
@@ -328,9 +327,4 @@ const MOSSHORN = (() => {
   };
 })();
 STORY_LEVELS.push(MOSSHORN);
-// Players reach Mosshorn through Corvel's chart. Until its foes are real (PLAN S5), only #dev sails there; everyone else
-// keeps the stand-in room (CORVEL_DOORS).
-if (typeof location !== 'undefined' && location.hash === '#dev') {
-  const d = CORVEL.story.doors.find(d => d.island === 'Mosshorn');
-  if (d) d.to = 'mosshorn';
-}
+// (pass 400) Players reach Mosshorn through Corvel's chart (CORVEL.story.doors' 'cv-to-mosshorn'), #dev or not.
