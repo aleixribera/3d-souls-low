@@ -172,8 +172,9 @@ const out = process.env.CALLING_SHOTS || '.scratch/calling';
     await a.screenshot({ path: `${out}/crowned-fight.png` });
     // (pass 363) the shieldless guard online: both hold block, each browser drawing its own guard and the other's
     for (const pg of [a, b]) await pg.evaluate(() => input.down(ACTIONS.block[0]));
-    await a.waitForTimeout(500);
-    assert.ok(await a.evaluate(() => Game.player.state === PS.BLOCK), 'a guards online');
+    // On a slow runner the boss may have him in hitstun when the key goes down: the held guard comes up once he can act.
+    const guarded = await a.waitForFunction(() => Game.player.state === PS.BLOCK, null, { timeout: 8000 }).then(() => true, () => false);
+    assert.ok(guarded, `a guards online (state ${await a.evaluate(() => Game.player.state + ', hp ' + Game.player.hp)})`);
     await a.screenshot({ path: `${out}/guard-online-a.png` }); await b.screenshot({ path: `${out}/guard-online-b.png` });
     for (const pg of [a, b]) await pg.evaluate(() => input.up(ACTIONS.block[0]));
     // Pause: each ability held, with its level, rarity and what it does.
