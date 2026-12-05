@@ -31,7 +31,7 @@
     verd: flat('abbeyLinen', 0x2cc0a0, 0.15), glass: { tex: 'ashSoot', tint: 0x08201c, decay: 0, rim: 0.6 }, glow: { glow: 0xc8ff70 },
     lead: { tex: 'knightPlate', tint: 0x5a626e, decay: 0.2, rim: 0.4 }, rubber: flat('ashSoot', 0x141214, 0, { rim: 0.4 }), hose: flat('crackedLeather', 0xe8461c, 0.05, { lift: 0.2 }),
     glove: flat('crackedLeather', 0x2a2018, 0.2), wood: flat('paviseWood', 0x9a6a3a, 0.3), iron: { tex: 'rustedIron', tint: 0x3a3a40, decay: 0.4, rim: 0.5 },
-    steel: { tex: 'dentedSteel', tint: 0xc8ccd2, decay: 0.3, steel: true, rim: 0.6 }, cap: flat('midnightCloth', 0x2e4650, 0.15), rust: flat('crackedLeather', 0xc0582a, 0.25, { lift: 0.15 }) };
+    steel: { tex: 'dentedSteel', tint: 0xc8ccd2, decay: 0.3, steel: true, rim: 0.6 }, cap: flat('midnightCloth', 0x7a2e38, 0.15), rust: flat('crackedLeather', 0xc0582a, 0.25, { lift: 0.15 }) };
   const BODY = { shoulderX: 0.3, torsoW: 0.21, torsoD: 0.16, armR: 0.058, legR: 0.075, headR: 0.13, handR: 0.06, footLen: 0.28 };
   MODEL_DEFS.bdMudlark = { ...NOON, faction: 'ashen', budget: 'enemy', fit: 1.0, proportions: BODY, limbs: { armL: { len: 1.05 }, armR: { len: 1.05 } },
     posture: { armL: [-0.7, 0, -0.15], elbowL: [-1.1, 0, 0], armR: [-0.35, 0, 0.15], elbowR: [-0.7, 0, 0] }, materials: KIT, body: nobody,

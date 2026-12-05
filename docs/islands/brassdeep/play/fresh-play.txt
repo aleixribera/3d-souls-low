@@ -1,0 +1,55 @@
+t 0 s: fight bd-landing wakes, 2 awake; walked 0 s since the last fight's end
+t 7 s: fight bd-landing over in 7 s (peak 2 at once)
+t 11 s: fight bd-pumps wakes, 4 awake; walked 5 s since the last fight's end
+t 45 s: fight bd-pumps over in 33 s (peak 4 at once)
+t 51 s: fight bd-roofs wakes, 4 awake; walked 7 s since the last fight's end
+t 108 s: fight bd-roofs over in 57 s (peak 4 at once)
+t 113 s: fight bd-belfry wakes, 6 awake; walked 5 s since the last fight's end
+t 195 s: fight bd-belfry over in 82 s (peak 6 at once)
+t 202 s: fight bd-market wakes, 6 awake; walked 7 s since the last fight's end
+t 324 s: fight bd-market over in 122 s (peak 6 at once)
+t 331 s: fight bd-cranes wakes, 5 awake; walked 7 s since the last fight's end
+t 389 s: fight bd-cranes over in 58 s (peak 5 at once)
+t 393 s: lantern bd-cranes lit: health full true
+t 399 s: fight bd-dome wakes, 6 awake; walked 10 s since the last fight's end
+t 399 s: forced a death in bd-dome (past checkpoint bd-cranes): the fights before stay won (6), its foes all stand again (true), full health (true), back at the checkpoint 30,204 (true)
+t 403 s: fight bd-dome wakes, 6 awake; walked 4 s since the last fight's end
+t 553 s: fight bd-dome SETTLED by script past 150 s
+t 556 s: fight bd-dome over in 153 s (peak 6 at once)
+t 562 s: fight bd-hulls wakes, 6 awake; walked 6 s since the last fight's end
+t 645 s: fight bd-hulls over in 83 s (peak 6 at once)
+t 647 s: fight bd-ropewalk wakes, 6 awake; walked 2 s since the last fight's end
+t 721 s: fight bd-ropewalk over in 74 s (peak 6 at once)
+t 727 s: fight bd-bells wakes, 6 awake; walked 6 s since the last fight's end
+t 877 s: fight bd-bells SETTLED by script past 150 s
+t 880 s: fight bd-bells over in 153 s (peak 6 at once)
+t 886 s: fight bd-gantry wakes, 8 awake; walked 7 s since the last fight's end
+t 976 s: fight bd-gantry over in 90 s (peak 8 at once)
+t 983 s: fight bd-causeway wakes, 14 awake; walked 6 s since the last fight's end
+t 1133 s: fight bd-causeway SETTLED by script past 150 s
+t 1136 s: fight bd-causeway over in 153 s (peak 14 at once)
+t 1138 s: lantern bd-causeway lit: health full true
+t 1141 s: scene bd-sisters starts, camera at -11.73,2.91,474.36 looking at -8.31,2.53,478.69, yaw -18.22, player -8.60,1.12,478.40
+t 1144 s: fight bd-greatbell wakes, 2 awake; walked 8 s since the last fight's end
+t 1220 s: death at 6.1,2.4,503.3
+t 1223 s: fight bd-greatbell wakes, 2 awake; walked 87 s since the last fight's end
+t 1280 s: death at -0.6,2.4,506
+t 1282 s: fight bd-greatbell wakes, 2 awake; walked 146 s since the last fight's end
+t 1432 s: fight bd-greatbell SETTLED by script past 150 s
+t 1433 s: scene bd-end starts, camera at -5.02,6.74,502.02 looking at 2.11,4.02,510.51, yaw -11.85, player 0.86,2.40,509.20
+freeflow verbs pressed by the bot: 239 zips, 9 takedowns
+
+fights:
+bd-landing: peak 2 awake, 7 s
+bd-pumps: peak 4 awake, 33 s
+bd-roofs: peak 4 awake, 57 s
+bd-belfry: peak 6 awake, 82 s
+bd-market: peak 6 awake, 122 s
+bd-cranes: peak 5 awake, 58 s
+bd-dome: peak 6 awake, 153 s
+bd-hulls: peak 6 awake, 83 s
+bd-ropewalk: peak 6 awake, 74 s
+bd-bells: peak 6 awake, 153 s
+bd-gantry: peak 8 awake, 90 s
+bd-causeway: peak 14 awake, 153 s
+

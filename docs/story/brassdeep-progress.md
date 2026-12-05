@@ -120,3 +120,15 @@ takes it. If Bellbrawl lands first and takes Stormhold's door, its end sails her
     twice your height). The bell's model scales with it.
   - Call: the line's clock long enough to land a blow on the partner after a combo on the first, short enough that a
     whole combo on one foe alone gets pumped back (`brassdeep-airline`). Tuned against fresh-play below.
+  - Call: the craneman's load is its own look (`bolt: { look: 'load' }`, `js/load-drop.js`): an amber mark and a load
+    hanging over your head on its rope, then dropped, not Stormhold's lightning. Hung low enough to show in the frame
+    above the player through the wind-up (higher, it hung out of the camera's view).
+  - Review (pass 446): the last of a line could never be brought down (its wounds pumped back with no partner left to
+    strike): its wounds now stick, the price being its suit. Ironlung's crank pumps only when the blow lands or is
+    blocked (a counter or a dodge stops it). One hose a pair.
+  - Call: fewer foes than first planned: the finale (Starspire, pass 447) holds the most foes of any island; Brassdeep
+    stays above Stormhold and under it.
+  - Reader (fight and walk frames against every island): not a reskin (closest Gust Strait: daylight, plank piers); the
+    hoses read with two or three foes, not in a crowd, and the rule itself does not show. Answered: each line of a fight
+    its own hose colour; a wounded body's partners wear a strike ring while the wound waits; the great bell ringed by
+    derricks, belfries and a bell; the tender out of navy (Gust Strait's guards) into a wine-red knit.

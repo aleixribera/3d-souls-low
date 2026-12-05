@@ -118,7 +118,9 @@ const BRASSDEEP = (() => {
 
   // The air line (js/airline.js): how long a wound waits for the partner's blow, how fast it pumps back, what the last
   // of a line gains. Picked by play (pass 446, `Call:` lines in its commits).
-  const airline = { hold: 2.4, pump: 0.35, suit: { pace: 1.35, damage: 1.3, poise: 1.6 } };
+  // Call (fresh-play): the first pump took a wound back in a breath, and a fight against one foe at a time ran past the
+  // limit; now it waits longer for the partner's blow and seeps back, so focusing one costs time, not the fight.
+  const airline = { hold: 3.2, pump: 0.14, suit: { pace: 1.3, damage: 1.25, poise: 1.6 } };
   const KIND = { mudlark: 'bdMudlark', bellhead: 'bdBellhead', tender: 'bdTender', craneman: 'bdCraneman', ironlung: 'bdIronlung' };
   const fill = typeof BRASSDEEP_FOES !== 'undefined' ? BRASSDEEP_FOES : {};
   const zoneOf = S => {
@@ -164,6 +166,9 @@ const BRASSDEEP = (() => {
     ['bd-bell', -48, 1, 312, 0.5], ['bd-bell', -10, 1, 350, -0.4], ['bd-pump', -58, 1, 358, 1.0], ['bd-shack', 34, 1, 322, 0.2],
     ['bd-crane', -26, 8, 410, 1.6, 1.8], ['bd-spire', -84, -0.5, 380, 0.2, 1.6], ['bd-spire', -72, -0.5, 440, 1.3, 1.2],
     ['bd-crane', 40, 1, 480, -2.4, 2.4], ['bd-greatbell', BELL.c[0], BELL.y, BELL.c[1], 0, r3(BELL.r / 22)],   // the bell modelled for a 22 m deck
+    // round the great bell, clear of the way in: the salvage fleet's derricks over its rim, drowned belfries, a bell on its frame
+    ...[[0.5, 'bd-crane', 1, 2.0], [1.5, 'bd-spire', -0.5, 1.5], [2.5, 'bd-bell', 1, 1.6], [3.1, 'bd-crane', 1, 1.7], [5.2, 'bd-spire', -0.5, 1.3], [5.9, 'bd-shack', 1, 1.2]]
+      .map(([a, m, y, s]) => [m, r3(BELL.c[0] + Math.cos(a) * (BELL.r + 10)), y, r3(BELL.c[1] + Math.sin(a) * (BELL.r + 10)), r3(Math.PI / 2 - a), s]),
   ];
   const pieceColors = { brass: 0xc8902e, verd: 0x3aa890, iron: 0x2e3236, steel: 0x6a7076, wood: 0x6a5038, plank: 0x8a7458, tin: 0x8a9aa0, roof: 0x9a4a2a,
     stone: 0x8a8a7e, tile: 0x3e7a66, glass: 0x1a3a34, rope: 0xc8a870, hose: 0xe8461c, dark: 0x1a1614, window: 0xfff0c0 };

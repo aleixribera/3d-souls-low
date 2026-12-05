@@ -3,10 +3,12 @@
 // The air line, drawn (pass 446, Brassdeep's rule, js/airline.js; docs/story/brassdeep-progress.md): drawing only
 // ============================================================================
 // - The hoses: a thick hose from each line's first body to each of its partners, hanging from their backs and sagging
-//   to the boards between them: who is whose reads across a fight. Hose-yellow at rest.
+//   to the boards between them: who is whose reads across a fight. Each line of a fight its own hose colour (`hoses`), so
+//   pairs read apart in a crowd.
 // - A loose wound: a ring on the floor round the body, its lit arc draining while the wound waits for the partner's
 //   blow (strike the partner now); then, as the air comes back, the hose to him runs bright with air (pulses travelling
-//   to him) and the ring brightens: his wound is filling back.
+//   to him) and the ring brightens: his wound is filling back. While it waits, each of his partners wears a full ring in
+//   `strike` colour: strike here, now.
 // - A wound sealed: a brass burst where the body stands. A body suiting up: a bigger brass burst.
 // Steady, never flashing; reducedMotion() stills the travelling pulses (the hose just lights). Nothing allocated per
 // frame; the hoses of the zones near the player only.
@@ -31,7 +33,9 @@ void main() {
     m.rotation.x = -Math.PI / 2; m.renderOrder = 2;
     return m;
   });
-  const hoseCol = new THREE.Color(C.hose), airCol = new THREE.Color(C.air), ringCol = new THREE.Color(C.ring), pumpCol = new THREE.Color(C.pumpRing);
+  const hoseCols = (C.hoses || [C.hose]).map(c => new THREE.Color(c)), strikeCol = new THREE.Color(C.strike || C.seal);
+  let hoseCol = hoseCols[0];
+  const airCol = new THREE.Color(C.air), ringCol = new THREE.Color(C.ring), pumpCol = new THREE.Color(C.pumpRing);
   const UP = new THREE.Vector3(0, 1, 0), dir = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
   const pts = Array.from({ length: SEG + 1 }, () => new THREE.Vector3());
   const SEAL = { color: C.seal, count: 14, speed: 4 }, SUIT = { color: C.seal, count: 50, speed: 6 }, at = { x: 0, y: 0, z: 0 };
@@ -66,8 +70,10 @@ void main() {
       if (!z.actors || !z.airLines || !p) continue;
       const lead = z.actors[0]; if (!lead) continue;
       const dx = lead.x - p.x, dz = lead.z - p.z; if (dx * dx + dz * dz > near2) continue;
+      let li = 0;
       for (const word in z.airLines) {
         const list = z.airLines[word];
+        hoseCol = hoseCols[li++ % hoseCols.length];
         let A = null; for (const e of list) if (e.alive()) { A = e; break; }
         if (!A) continue;
         // one hose a pair, its air running to whichever end is pumping (the hub's own pumping: drawn from the far end)
@@ -75,6 +81,14 @@ void main() {
         for (const B of list) {
           if (B === A || !B.alive() || h >= hoses.length) continue;
           if (hub) hose(h++, B, A, 1); else hose(h++, A, B, airline.pumping(B) ? 1 : 0);
+        }
+        // a wound waiting on this line: its partners wear the strike ring
+        let waiting = null; for (const e of list) if (e.alive() && airline.loose(e) > 0 && !airline.pumping(e)) { waiting = e; break; }
+        if (waiting) for (const e of list) {
+          if (r >= rings.length || e === waiting || !e.alive() || airline.loose(e) > 0) continue;
+          const R = rings[r++], rad = (e.bodyRadius || 0.6) * (e.def.scale || 1) * 0.7 + C.pad, U = R.material.uniforms;
+          U.uW.value = C.ringWidth / rad; U.uLeft.value = 1; U.uColor.value.copy(strikeCol); U.uOpacity.value = C.opacity;
+          R.scale.set(rad, rad, 1); R.position.set(e.x, (e.y || 0) + 0.05, e.z); R.visible = true;
         }
         for (const e of list) {
           if (r >= rings.length || !e.alive() || !(airline.loose(e) > 0)) continue;
