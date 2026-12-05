@@ -44,16 +44,15 @@ const groundHeatView = (() => {
     dummy.rotation.set(0, Math.atan2(camera.position.x - x, camera.position.z - z), 0); dummy.scale.set(w, h, 1); dummy.updateMatrix();
     flames.setMatrixAt(fi, dummy.matrix); flames.setColorAt(fi++, col.copy(c).multiplyScalar(k)); };
   const finish = (m, n) => { m.count = n; m.visible = n > 0; if (n) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; } };
+  const warming = b => { if (b.heat <= 0.02) return;
+    const y = world.floorY(b.x, b.z, (b.y ?? 0) + 1);
+    if (Number.isFinite(y)) { ring(b.x, y, b.z, CONFIG.heat.ring, warm, 0.25 + 0.75 * b.heat); glow(b.x, y, b.z, CONFIG.heat.ring, warm, 0.35 * b.heat); } };
   function render(game) {
     gi = ri = fi = 0; flames.count = POOL * FL + BURSTS * COL;
     const L = game.level, dt = game.renderDt || CONFIG.step;
     if (game.kind === 'level' && L && L.heat) {
       const calm = typeof reducedMotion === 'function' && reducedMotion(), t = performance.now() / 1000, C = CONFIG.heat;
-      for (const b of groundHeat.warm().values()) if (b.heat > 0.02) {   // warming: orange, brighter as it fills
-        const y = world.floorY(b.x, b.z, (b.y ?? 0) + 1);
-        if (!Number.isFinite(y)) continue;
-        ring(b.x, y, b.z, C.ring, warm, 0.25 + 0.75 * b.heat); glow(b.x, y, b.z, C.ring, warm, 0.35 * b.heat);
-      }
+      groundHeat.warm().forEach(warming);   // warming: orange, brighter as it fills (forEach: no iterator a frame)
       for (const v of groundHeat.vents()) {   // lit: red, throbbing (2.2 Hz, under the 3 Hz line), tongues licking up as it nears
         const near = 1 - clamp(v.shake / C.shake, 0, 1), throb = calm ? 0.8 : 0.65 + 0.35 * Math.sin(t * 2.2 * 6.283);
         ring(v.x, v.y, v.z, v.r, lit, 1.1); glow(v.x, v.y, v.z, v.r, lit, (0.5 + 0.5 * near) * throb);

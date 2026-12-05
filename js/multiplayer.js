@@ -1336,7 +1336,7 @@ const multiplayer = (() => {
       resolveCombat(Game);
     }
     if (session.story && Game.level && Game.level.bells) bells.waves(dt, [Game.player]);   // (pass 391) a toll's wave on this browser's own player
-    if (session.story && Game.level && Game.level.heat) groundHeat.burn(dt, Game.player);   // (pass 437) the burning ground under this browser's own player
+    if (session.story && Game.level && Game.level.heat) groundHeat.burn(dt, Game.player, Game.level, Game.enemies);   // (pass 437) the burning ground under this browser's own player
     if (session.story && Game.level && Game.level.wind) wind.mine(dt, Game.player);   // (pass 432) the gusts on this browser's own player
     if (session.story && Game.level && Game.level.gilt) { gilt.struck(Game.level, Game.enemies, [Game.player]); gilt.players(Game.level, [Game.player], Game.enemies, dt); }   // (pass 433) the gilt on this browser's own player
     projectiles.update(Game, dt);

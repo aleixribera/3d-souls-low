@@ -939,7 +939,8 @@ function validateData({ visual = true } = {}) {
     if ('fireFed' in d) need(d.fireFed && num(d.fireFed.heal) && d.fireFed.heal > 0 && d.fireFed.heal < 0.1 && num(d.fireFed.douse) && d.fireFed.douse >= 0.5 && d.fireFed.douse <= 6
       && Object.keys(d.fireFed).every(k => ['heal', 'douse'].includes(k)) && !!d.guard && !isBossDef(d), `Enemy "${d.id}": fireFed needs heal (a share a second, under 0.1) and douse (0.5-6 s), a guard, and is never a boss.`);
     for (const a of d.attacks || []) for (const h of (a && a.hits) || []) for (const k of ['vent', 'patch']) if (h && k in h)   // a blow that lights the ground where it lands
-      need(num(h[k]) && h[k] >= 0.8 && h[k] <= 6 && a.signal === 'red', `Enemy "${d.id}" attack "${a.id}": a hit's ${k} is its width (0.8-6 m), on a red attack (the fire it leaves is dodged, never countered).`);
+      need(num(h[k]) && h[k] >= 0.8 && h[k] <= 6 && a.signal === 'red' && (k !== 'vent' || (h.vent + 0.2) / CONFIG.player.walkSpeed + CONFIG.area.locked <= CONFIG.heat.foeShake + 1e-6),
+        `Enemy "${d.id}" attack "${a.id}": a hit's ${k} is its radius (0.8-6 m), on a red attack (the fire it leaves is dodged, never countered); a vent narrow enough to walk out of in its shake (CONFIG.heat.foeShake), a reaction late.`);
     for (const a of d.attacks || []) for (const h of (a && a.hits) || []) if (h && 'bell' in h)   // (pass 395) a blow that tolls the bell it lands by
       need(h.bell === 'toll' && a.heavy === true && h.startup >= 0.9, `Enemy "${d.id}" attack "${a.id}": a hit's bell is 'toll', on a heavy attack with a 0.9 s wind-up or more (the bell's shake follows).`);
     if (d.moves !== undefined) {   // (pass 374) foe movement as data (js/foe-moves.js); its header says what each block does

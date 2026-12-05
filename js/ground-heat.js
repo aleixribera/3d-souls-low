@@ -26,9 +26,12 @@ const groundHeat = (() => {
   const emit = (stage, v) => { if (typeof events !== 'undefined') events.emit('heat', { stage, x: v.x, y: v.y, z: v.z, r: v.r, no: v.no }); };
   const floorAt = (x, y, z) => { const f = typeof world !== 'undefined' && world && world.floorY ? world.floorY(x, z, y + 1) : y; return Number.isFinite(f) ? f : y; };
   function reset() { on = null; vents.length = 0; patches.length = 0; bodies.clear(); lit.clear(); }
+  // (at the cap a new vent is refused, never an old one dropped: a dropped vent would never send its burst, and a friend's
+  // browser, which removes a vent only on its burst, would draw it for good)
   function vent(x, y, z, r, shake) {
-    const C = CONFIG.heat, v = { x, y, z, r, shake: shake ?? C.shake, no: ++no };
-    vents.push(v); if (vents.length > C.max) vents.shift();
+    const C = CONFIG.heat; if (vents.length >= C.max) return null;
+    const v = { x, y, z, r, shake: shake ?? C.shake, no: ++no };
+    vents.push(v);
     emit('vent', v); return v;
   }
   function patch(x, y, z, r, time) {
@@ -66,13 +69,26 @@ const groundHeat = (() => {
     }
   }
   // Foes' own fire: a blow's `vent` or `patch` as it strikes, once per hit, where its box lands.
-  function foeFire(e) {
+  function foeFire(e, level) {
     const hit = e.state === ES.ACTIVE && e.attack ? e.attack.hits[e.hitIndex] : null, key = e.attackNo * 64 + e.hitIndex;
     if (!hit || (!hit.vent && !hit.patch) || lit.get(e) === key) return;
     lit.set(e, key);
     const bx = hit.box || e.attack.box, fwd = bx ? bx.fwd || 0 : 0, x = e.x + Math.sin(e.yaw) * fwd, z = e.z + Math.cos(e.yaw) * fwd, y = floorAt(x, e.y, z);
+    if (inSpring(level, x, z)) return;   // the springs never burn, a foe's fire neither
     if (hit.vent) vent(x, y, z, hit.vent, CONFIG.heat.foeShake);
     if (hit.patch) patch(x, y, z, hit.patch);
+  }
+  // One player's stillness: his warming spot (`bodies`, drawn by the view) filled while he stands still in an awake fight;
+  // true when it is full (the caller lights the vent: the step alone or on the server; a friend's browser only draws it).
+  function warmUp(level, enemies, p, dt) {
+    const C = CONFIG.heat, key = p.id ?? p, b = bodies.get(key) || bodies.set(key, { x: p.x, y: p.y, z: p.z, heat: 0 }).get(key);
+    let fight = false;
+    if (p.alive()) for (const e of enemies || []) if (e.alive() && !unaware(e) && Math.hypot(e.x - p.x, e.z - p.z) <= C.wake) { fight = true; break; }
+    if (!fight || inSpring(level, p.x, p.z)) { b.heat = Math.max(0, b.heat - dt / C.cool); b.x = p.x; b.y = p.y; b.z = p.z; return false; }
+    if (Math.hypot(p.x - b.x, p.z - b.z) > C.still) { b.x = p.x; b.y = p.y; b.z = p.z; b.heat = 0; return false; }   // stepped out: it cools, and warms again where he stops
+    if (p.grounded === false) return false;   // in the air: held, not warmed
+    b.heat = Math.min(1, b.heat + dt / C.fill);
+    return b.heat >= 1;
   }
   // A step. `players`: the bodies whose stillness warms the ground (every player); `hurt`: the ones this machine burns
   // (alone: all; on the server with friends: none, each browser its own through `present` and `burn`).
@@ -80,17 +96,12 @@ const groundHeat = (() => {
     if (!level || !level.heat) { if (on) reset(); return; }
     if (on !== level) { reset(); on = level; }
     const C = CONFIG.heat;
-    const awake = (enemies || []).filter(e => e.alive() && !unaware(e));
     for (const p of players) {
-      const key = p.id ?? p, b = bodies.get(key) || bodies.set(key, { x: p.x, y: p.y, z: p.z, heat: 0 }).get(key);
-      const fight = p.alive() && awake.some(e => Math.hypot(e.x - p.x, e.z - p.z) <= C.wake);
-      if (!fight || inSpring(level, p.x, p.z)) { b.heat = Math.max(0, b.heat - dt / C.cool); b.x = p.x; b.y = p.y; b.z = p.z; continue; }
-      if (Math.hypot(p.x - b.x, p.z - b.z) > C.still) { b.x = p.x; b.y = p.y; b.z = p.z; b.heat = 0; continue; }   // stepped out: it cools, and warms again where he stops
-      if (p.grounded === false) continue;   // in the air: held, not warmed
-      b.heat += dt / C.fill;
-      if (b.heat >= 1) { vent(b.x, floorAt(b.x, p.y, b.z), b.z, C.ring); b.heat = 0; }
+      if (!warmUp(level, enemies, p, dt)) continue;
+      const b = bodies.get(p.id ?? p);
+      if (vent(b.x, floorAt(b.x, p.y, b.z), b.z, C.ring)) b.heat = 0;   // (at the cap it stays full and lights once there is room)
     }
-    for (const e of enemies || []) if (e.alive()) foeFire(e);
+    for (const e of enemies || []) if (e.alive()) foeFire(e, level);
     for (let i = vents.length - 1; i >= 0; i--) {
       const v = vents[i];
       if ((v.shake -= dt) > 0) continue;
@@ -117,6 +128,7 @@ const groundHeat = (() => {
   // A browser with friends: the server's `heat` event drawn here; a burst burns this browser's own player.
   function present(level, d) {
     if (on !== level) { reset(); on = level; }
+    if (d.stage === 'vent') for (const b of bodies.values()) if (Math.hypot(b.x - d.x, b.z - d.z) < 0.5) b.heat = 0;
     if (d.stage === 'vent') vents.push({ x: d.x, y: d.y, z: d.z, r: d.r, shake: CONFIG.heat.shake, no: d.no, far: true });
     if (d.stage === 'patch') patches.push({ x: d.x, y: d.y, z: d.z, r: d.r, time: CONFIG.heat.patch.time, age: 0, no: d.no });
     if (d.stage === 'burst') {
@@ -126,8 +138,10 @@ const groundHeat = (() => {
     if (typeof events !== 'undefined') events.emit('heat', d);
   }
   // A browser with friends, each step: the vents' tells run down (drawn), the patches age and burn its own player.
-  function burn(dt, player) {
+  function burn(dt, player, level, enemies) {
     for (const v of vents) v.shake = Math.max(0, v.shake - dt);
+    // his warming ring drawn here too (the server lights the vent; its event clears the ring as it lands)
+    if (player && level && warmUp(level, enemies, player, dt)) bodies.get(player.id ?? player).heat = 0.999;
     for (let i = patches.length - 1; i >= 0; i--) if ((patches[i].age += dt) >= patches[i].time) patches.splice(i, 1);
     if (player) burnPlayer(player, dt);
   }

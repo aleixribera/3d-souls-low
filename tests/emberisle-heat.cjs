@@ -72,4 +72,21 @@ heat.step(L, [], [], dt);
 sprite.attack = dive; sprite.hitIndex = 0; sprite.attackNo = 1; sprite.state = g('ES').ACTIVE;
 heat.step(L, [sprite], [], dt); heat.step(L, [sprite], [], dt);
 assert.equal(heat.vents().length, 1, 'once per blow, where it lands');
+// ... but never in a spring (the springs never burn, a foe's fire neither).
+heat.reset(); heat.step(L, [], [], dt);
+sprite.x = sx; sprite.z = sz; sprite.yaw = 0; sprite.attackNo = 2; const box = dive.hits[0].box || dive.box;
+const fwd0 = box ? box.fwd : 0; if (box) box.fwd = 0;
+heat.step(L, [sprite], [], dt);
+if (box) box.fwd = fwd0;
+assert.equal(heat.vents().length, 0, "a foe's blow into a spring lights nothing");
+// The vents are capped by refusing new ones, never by dropping one (a dropped vent would never send its burst).
+heat.reset(); heat.step(L, [], [], dt);
+for (let i = 0; i < C.max + 3; i++) heat.vent(at.x + i, at.y, at.z, 1);
+assert.ok(heat.vents().length === C.max && heat.vents()[0].x === at.x, 'at the cap the first vents stay and the new ones wait');
+// A friend's browser: its own player's warming ring drawn (burn), the vent left to the server.
+heat.reset(); heat.step(L, [], [], dt);
+const f = body(at.x + 4, at.z + 6);
+for (let t = 0; t < C.fill * 1.5; t += dt) heat.burn(dt, f, L, foes);
+const wb = heat.warm().get(f.id ?? f);
+assert.ok(wb && wb.heat > 0.9 && heat.vents().length === 0, 'with friends: the ring warms under him, no vent of its own');
 console.log(`emberisle-heat: vent after ${C.fill} s still, burst after ${C.shake} s (${(hp0 - p.hp).toFixed(0)} hp), springs cold, the Firekeeper fed and doused, the Sprite's dive lights the ground: ok`);

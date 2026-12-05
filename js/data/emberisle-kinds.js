@@ -84,7 +84,7 @@
         damage: 18, poise: 45, knock: 7, lunge: 0, range: 3.0, box: { w: 6.0, h: 0.9, d: 6.0, fwd: 0, y: 0.45 } },
       // red: the censer over her head and down ahead of her; the ground where it lands is lit (a vent): get off it
       { id: 'eiCenserSlam', signal: 'red', name: 'Censer Slam', anim: 'overhead', pose: 'eiCenserSlam', noParry: true, rollOnly: true, tracking: { rate: 1.8, commit: 0.5 }, chance: 0.8,
-        hits: [{ startup: 1.1, active: 0.14, follow: 0.35, vent: 2.8, impact: { ring: 2.2, crack: 1.2, dust: 14, shake: 0.08 } }],
+        hits: [{ startup: 1.1, active: 0.14, follow: 0.35, vent: 2.2, impact: { ring: 2.2, crack: 1.2, dust: 14, shake: 0.08 } }],
         recovery: 1.4, damage: 24, heavy: true, poise: 60, knock: 7, lunge: 0.8, range: 3.6, box: { w: 1.8, h: 2.0, d: 3.0, fwd: 2.2, y: 0.9 } },
     ] };
   for (const d of [WALKER, SPRITE, BEARER, KEEPER]) { ENEMY_DEFS.push(d); ENEMY_BY_ID[d.id] = d; }
