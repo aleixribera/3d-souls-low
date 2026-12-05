@@ -15,14 +15,22 @@ vm.runInContext(visual.slice(visual.indexOf('function seeded('), visual.indexOf(
   ';this.core = TEXCORE_FACTORY(TEXTURE_SETTINGS, seeded); this.defs = TEXTURE_DEFS; this.seed = strSeed;', context);
 const fixture = path.join(__dirname, 'texture-fingerprints.json');
 const expected = process.argv[2] ? {} : JSON.parse(fs.readFileSync(fixture));
-// ARENA_PART=k/n (tests/run-all.cjs): only every n-th definition from the k-th, so the node group runs the parts at once.
+const BIG = ['rottenCloth', 'rustedIron', 'tatteredFabric'];   // also baked at 256 px
+const bakes = def => [[64, 0xffffff, 0.5], [64, 0x6a374f, 0.5], [64, 0x142a30, 0.8], [64, 0xffffff, 0.5], ...(BIG.includes(def.id) ? [[256, 0x7a4b29, 0.6]] : [])];
+// ARENA_PART=k/n (tests/run-all.cjs): the k-th of n shares of the definitions, so the node group runs the parts at once.
+// Dealt by cost, dearest first to the lightest share: a 256 px bake costs about 40 of the 64 px ones (tatteredFabric's
+// alone 5.2 s of the file's 25), and every n-th definition had put two of them in one part (pass 390: 11.2/9.5/5.9 s).
 const part = /^(\d+)\/(\d+)$/.exec(process.env.ARENA_PART || '');
 if (process.env.ARENA_PART && (!part || process.argv[2])) throw new Error(`ARENA_PART must be k/n, and not with a recording (got "${process.env.ARENA_PART}")`);
-const defs = part ? context.defs.filter((d, i) => i % +part[2] === part[1] - 1) : context.defs;
+let defs = context.defs;
+if (part) {
+  const n = +part[2], load = new Array(n).fill(0), mine = new Set(), cost = d => bakes(d).reduce((s, b) => s + (b[0] > 64 ? 40 : 1), 0);
+  [...context.defs].sort((a, b) => cost(b) - cost(a)).forEach(d => { const k = load.indexOf(Math.min(...load)); load[k] += cost(d); if (k === part[1] - 1) mine.add(d); });
+  defs = context.defs.filter(d => mine.has(d));
+}
 const actual = {}, start = performance.now();
 for (const def of defs) {
-  for (const [size, tint, decay] of [[64, 0xffffff, 0.5], [64, 0x6a374f, 0.5], [64, 0x142a30, 0.8], [64, 0xffffff, 0.5],
-    ...(['rottenCloth', 'rustedIron', 'tatteredFabric'].includes(def.id) ? [[256, 0x7a4b29, 0.6]] : [])]) {
+  for (const [size, tint, decay] of bakes(def)) {
     const result = context.core.pack(context.core.bake(def, size, tint, decay, context.seed(def.id)));
     const key = `${def.id}|${size}|${tint}|${decay}`;
     const hash = createHash('sha256');

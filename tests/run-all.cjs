@@ -60,7 +60,7 @@ const OPTIONAL = {
 const RETRIES = { 'network-load': 1 };
 // Node files split into parts that run as parallel jobs (ARENA_PART=k/n; the file runs only its share): the group
 // takes as long as its slowest job, and bot-behavior alone was most of it (pass 309).
-const PARTS = { 'bot-behavior': 4, textures: 2 };
+const PARTS = { 'bot-behavior': 4, textures: 3 };   // textures in 3: its halves took 20 and 25 s on CI, the group's longest jobs (pass 390)
 // Timing measurements run alone, after everything else, so parallel neighbours cannot slow them.
 const ALONE = new Set(['network-load']);
 const NOT_TESTS = new Set(['run-all', 'browser-adventure', 'browser', 'low-priority']); // the runner and shared helper modules

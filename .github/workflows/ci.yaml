@@ -40,6 +40,18 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+          # Only what the tests read: the scorecard, videos and the docs' pictures are ~370 of the tree's 505 MB, and
+          # fetching them took 17-27 s of each job (pass 390). blob:none fetches only the files checked out.
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/docs/scorecard/
+            !*.mp4
+            !*.webm
+            !/docs/**/*.jpg
+            !/docs/**/*.png
+            !/design/**/*.webp
       - name: Set up Node
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
@@ -82,6 +94,18 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+          # Only what the tests read: the scorecard, videos and the docs' pictures are ~370 of the tree's 505 MB, and
+          # fetching them took 17-27 s of each job (pass 390). blob:none fetches only the files checked out.
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/docs/scorecard/
+            !*.mp4
+            !*.webm
+            !/docs/**/*.jpg
+            !/docs/**/*.png
+            !/design/**/*.webp
       - name: Set up Node
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
