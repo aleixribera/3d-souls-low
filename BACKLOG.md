@@ -88,3 +88,4 @@ which R5a and R5 replace).
 - Cut (pass 332): skeleton bosses tall, 6/10 (Warden 5, Ostrey 4-5); gap: Warden's thin chest, Ostrey's square shoulders.
 - `stature` (js/bodykit.js, pass 328) not yet on: Agathe, Aldric, Castellans, Bertil, Hollis, Kindling Tree, Oswin, Ringer, Gemini (King's Blade man-sized on purpose; Antlered Hunger four-legged).
 - Cut (pass 345): camera hidden on Brann's gangway (merged stone mesh, no box), Gemini's start by the stern house, the market's low wall (`docs/camera.md`).
+- Found (pass 347): a Brute's door swing still passes through a Harpooner beside him (glitch-sweep `foeInside`, dock, noisy 6-64 a run).
