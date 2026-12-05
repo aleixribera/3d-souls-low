@@ -24,7 +24,7 @@ Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the
   `tools/frames.cjs` (AGENTS.md "Run and test"; pass 377: an in-page filter 5.0 to 0.8 s, 10 frames 138 to 12 s).
 - **More at once, and a Speed track** (Aleix, 2026-12-04: "Run more passes at the same time if you want, as long as it
   makes sense and they won't trip over each other, also, the laptop is open for testing! Make things load fast, 0
-  stutters in the entire game, menus, etc, and locked 60 fps on the laptop."): passes past PLAN's four run when their
+  stutters in the entire game, menus, etc, and locked 60 fps on the laptop."): more passes run when their
   files don't overlap; a Speed track (`Track: Speed`) owns load time, stutters and fps,
   measured on the Fedora laptop (`remote-test`), never the look. Browsers past this PC's two go to the laptop.
 - **Music, a pass of its own** (Aleix, 2026-12-05: "make it a separate subagent, don't overload one subagent with the
@@ -62,7 +62,7 @@ Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the
 ## Judges (the skill's `judge.md`; PLAN "Nothing waits on Aleix")
 
 - A step's three judges run on `node tools/judge-round.cjs`: `start` freezes the bar, `prompt` gives the words (in
-  play only), `tally` writes the verdict line (2 of 3, a BLOCKING gap fails), `recheck` the gaps; a changed bar
+  play only), `tally` writes the verdict line (most judges pass it, and a BLOCKING gap fails), `recheck` the gaps; a changed bar
   `--new-bar` with a `Call:` line (why: votes flipped on the same gaps, coach 245).
 - The whole reader runs here once per finished item, not per release (one ships most passes): a real run recorded
   headless to `docs/scorecard/now/`, `node tools/clip-sheet.cjs <clip.mp4> --look docs/style/board-1-boardc.jpg`, one
