@@ -6223,7 +6223,7 @@
   // shard [k, n]: only the k-th (0-based) of n runs of consecutive matching tests, so CI can split the suite across
   // jobs. Consecutive, because neighbours share their levels, models and textures, which each job builds once. With
   // `weights` (test name -> seconds, tests/shard-weights.json) the runs are cut so the longest is as short as it can be
-  // (a test with no weight counts as the median), else equal in count. Why not "the shard a test's midpoint falls in":
+  // (a test with no weight counts as the median; with no weights at all, each counts 1, so the runs are equal in count). Why not "the shard a test's midpoint falls in":
   // with 2-3 min tests beside 1 s ones that left one shard 377 s and another 235 s; the min-max cut is 331 s (pass 368).
   const syncPx = new Uint8Array(4);   // run() reads one pixel after each test
   async function run(filter = '', { shard = null, weights = null } = {}) {
@@ -6238,10 +6238,11 @@
       const known = picked.map(own).filter(w => w !== null).sort((a, b) => a - b);
       const median = known.length ? known[known.length >> 1] : 1;
       const w = picked.map(t => Math.max(0.05, own(t) ?? median)), total = w.reduce((a, b) => a + b, 0);
-      // The smallest cap that fits the tests, in order, into n runs (binary search), then fill each run up to it.
-      const fill = cap => { let k = 0, s = 0; return w.map(x => { if (s > 0 && s + x > cap) { k++; s = 0; } s += x; return k; }); };
+      // The smallest cap that fits the tests, in order, into n runs (binary search), then fill each run up to it, leaving
+      // at least one test for each run still to come (so no CI job runs nothing).
+      const n = shard[1], fill = cap => { let k = 0, s = 0; return w.map((x, i) => { if (s > 0 && (s + x > cap || w.length - i <= n - 1 - k)) { k++; s = 0; } s += x; return k; }); };
       let lo = Math.max(...w), hi = total;
-      for (let i = 0; i < 50; i++) { const mid = (lo + hi) / 2; if (fill(mid).at(-1) < shard[1]) hi = mid; else lo = mid; }
+      for (let i = 0; i < 50; i++) { const mid = (lo + hi) / 2; if (fill(mid).at(-1) < n) hi = mid; else lo = mid; }
       shardOf = fill(hi);
     }
     let matched = -1;

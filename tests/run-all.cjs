@@ -190,7 +190,7 @@ function run(job, timeoutMs, verbose, logDir) {
   // Browser jobs first (they are the long ones), node files beside them; timing measurements alone at the end.
   const queue = [...jobs.filter(j => j.kind === 'browser'), ...jobs.filter(j => j.kind === 'node' && !ALONE.has(j.name))];
   const last = jobs.filter(j => j.kind === 'node' && ALONE.has(j.name));
-  console.log(`Running ${chosen.length} test file(s) on Node ${process.version} (${opts.jobs} node / ${opts.browserJobs} browser at once)${opts.passthrough.length ? ` with args: ${opts.passthrough.join(' ')}` : ''}`);
+  console.log(`Running ${chosen.length} test file(s)${opts.slice ? `, slice ${opts.slice[0] + 1}/${opts.slice[1]}: ${jobs.length} jobs,` : ''} on Node ${process.version} (${opts.jobs} node / ${opts.browserJobs} browser at once)${opts.passthrough.length ? ` with args: ${opts.passthrough.join(' ')}` : ''}`);
   const results = [];
   const total = Date.now();
   let stop = false, dots = 0;

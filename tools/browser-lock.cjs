@@ -99,10 +99,12 @@ const tickets = () => {
   let names = [];
   try { names = fs.readdirSync(QUEUE).sort(); } catch { return []; }
   return names.filter(n => {
-    const f = path.join(QUEUE, n), pid = Number(n.split('-')[2]);
+    // A waiter touches its ticket every poll: one left untouched is a waiter killed outright (no exit handler ran),
+    // whatever its pid (Windows reuses them), and would hold up everyone behind it.
+    const f = path.join(QUEUE, n);
     let age = Infinity; try { age = Date.now() - fs.statSync(f).mtimeMs; } catch { return false; }
-    if (alive(pid) || age < TICKET_STALE) return true;
-    try { fs.rmSync(f, { force: true }); } catch {}   // its waiter died
+    if (age < TICKET_STALE) return true;
+    try { fs.rmSync(f, { force: true }); } catch {}
     return false;
   });
 };
