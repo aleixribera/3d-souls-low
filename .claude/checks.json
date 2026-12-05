@@ -33,5 +33,7 @@
   {"pattern": "tools/(hookrock-foe-frames|hushfall-foe-frames|mosshorn-foe-frames)\\.cjs", "name": "{1}", "fail": "(?m)^page errors:|^\\w*Error"},
   {"pattern": "tools/frames\\.cjs", "name": "frames batch", "fail": "(?m)^\\s+FAIL "},
   {"pattern": "tools/(laptop-browsers)\\.cjs", "name": "{1}", "fail": "(?m)^\\s+failed: "},
-  {"pattern": "tools/(boss-framing)\\.cjs", "name": "{1}", "fail": "(?m)^FAIL:|^\\w*Error"}
+  {"pattern": "tools/(boss-framing)\\.cjs", "name": "{1}", "fail": "(?m)^FAIL:|^\\w*Error"},
+  {"pattern": "tools/(music-check)\\.cjs", "name": "{1}", "fail": "(?m)^FAIL |music-check: FAILED"},
+  {"pattern": "tools/music/listen\\.py", "name": "music listen", "fail": "(?m)^FAIL "}
 ]

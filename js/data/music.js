@@ -10,6 +10,7 @@
 // Which track plays:
 //   menus, title, lobby                      -> cues.title
 //   a level                                  -> level.music, else levels[level.id], else cues.level
+//   a foe named in `foes` (a miniboss) fighting you within bossRange -> foes[its id], brought in as a boss's
 //   a boss (or the level's story.boss) awake within bossRange -> level.bossMusic, else bossLevels[level.id], else cues.boss
 //   Boss Rush's arena, between fights        -> cues.arena
 const MUSIC = {
@@ -24,8 +25,19 @@ const MUSIC = {
     island:  { file: 'island-gull-rock.mp3', gain: 0.8, title: 'A quiet island: Gull Rock' },
     raid:    { file: 'raid-corvel.mp3', gain: 0.85, title: 'A town under raid: Corvel burning' },
     boss:    { file: 'boss-pirate-battle.mp3', gain: 1, title: 'A boss fight: brass, drums and strings' },
+    // the S5 islands (pass 399; captions from docs/islands/<island>/sheet.md "Look and music")
+    mosshorn: { file: 'island-mosshorn.mp3', gain: 0.85, title: 'Mosshorn: hand drums, wooden knocks, a breathing drone, kalimba' },
+    'boss-hunger': { file: 'boss-antlered-hunger.mp3', gain: 1, title: 'The Antlered Hunger: drums twice as fast, groaning bowed bass' },
+    hookrock: { file: 'island-hook-rock.mp3', gain: 0.85, title: 'Hook Rock: a hummed work song in the rain, chains and tin cups' },
+    'boss-bertil': { file: 'boss-big-bertil.mp3', gain: 1, title: 'Big Bertil: a wrong lullaby under low brass and war drums' },
+    trusty: { file: 'miniboss-trusty.mp3', gain: 0.95, title: 'The Trusty: a toy-box march gone wrong' },
+    hushfall: { file: 'island-hushfall.mp3', gain: 0.7, title: 'Hushfall: near silence, a singing bowl, wooden fish, flute, a bell' },
+    'boss-warden': { file: 'boss-bell-warden.mp3', gain: 1, title: 'The Bell Warden: a great bell every bar, war drums, chanting' },
+    carillon: { file: 'miniboss-carillon.mp3', gain: 0.95, title: 'The Carillon: a frantic peal of five bells' },
   },
   cues: { title: 'title', level: 'island', boss: 'boss', arena: 'boss' },
-  levels: { 'gull-rock': 'island', corvel: 'raid' },
-  bossLevels: {},
+  levels: { 'gull-rock': 'island', corvel: 'raid', mosshorn: 'mosshorn', hookrock: 'hookrock', hushfall: 'hushfall' },
+  bossLevels: { mosshorn: 'boss-hunger', hookrock: 'boss-bertil', hushfall: 'boss-warden' },
+  // A miniboss with a track of its own, by its foe's id (an island's built miniboss; a stand-in gets none).
+  foes: { hrTrusty: 'trusty', hfCarillon: 'carillon' },
 };

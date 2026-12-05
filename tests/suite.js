@@ -5019,6 +5019,13 @@
       const hob = { x: 5, z: 0, alive, isBoss: () => false, awake: () => true, baseDef: { id: 'hob' } };
       expect.ok(music.pick(g('play', { id: 'gull-rock', story: { boss: 'hob' } }, [hob]), 30) === M.cues.boss, 'the story boss of the level counts too');
       expect.ok(music.pick(g('play', { id: 'gull-rock' }, [hob]), 30 + M.bossHold + 0.1) === M.levels['gull-rock'], 'but a plain foe of that kind elsewhere does not');
+      // (pass 399) a miniboss named in MUSIC.foes: its own track once it fights you; a boss in range wins over it
+      const [foeId, foeTrack] = Object.entries(M.foes)[0];
+      const mini = (fighting, x = 5) => ({ x, z: 0, alive, isBoss: () => false, awake: () => true, fightingPlayer: () => fighting, baseDef: { id: foeId } });
+      expect.ok(music.pick(g('play', { id: 'hushfall' }, [mini(false)]), 50) === M.levels.hushfall, 'a miniboss not yet fighting: still the island');
+      expect.ok(music.pick(g('play', { id: 'hushfall' }, [mini(true)]), 60) === foeTrack, 'a miniboss fighting you: its own track');
+      expect.ok(music.pick(g('play', { id: 'hushfall' }, [mini(true), boss(8)]), 61) === M.bossLevels.hushfall, 'the boss in range wins over it');
+      expect.ok(music.pick(g('play', { id: 'hushfall' }), 70 + M.bossHold + 0.1) === M.levels.hushfall, 'then the island again');
       expect.ok(music.pick({ mode: 'loading' }, 20) === music.state().cue, 'loading keeps whatever plays');
       expect.ok(validateMusic().length === 0, validateMusic().join(' '));
     } finally { music.reset(); }

@@ -1,5 +1,5 @@
 // The music in the running game (js/music.js), headless: the title's track in the menus, Gull Rock's, Corvel's, and
-// the boss track once Corvel's boss wakes close by, and real sound coming out of the mix (an analyser on it, so a silent
+// the boss track once Corvel's boss wakes close by; Mosshorn's, Hook Rock's and Hushfall's, their bosses' and minibosses', and real sound coming out of the mix (an analyser on it, so a silent
 // <audio>, a CORS-blocked one, fails). Screenshots of Options' Sound page at desktop and phone width.
 //   node tools/browser-lock.cjs run music -- node tools/music-check.cjs [--out .scratch/music-check]
 const path = require('path'), fs = require('fs');
@@ -55,8 +55,8 @@ const out = path.resolve(arg('--out', '.scratch/music-check')); fs.mkdirSync(out
         check(looped, 'the island track loops: its end crossfades into its start');
 
         // Corvel: its own track, then its boss (the Pillager Captain) woken beside the player.
-        await page.evaluate(() => Game.startLevel('corvel-isle'));
-        await page.waitForFunction(() => Game.mode === 'play' && Game.level.id === 'corvel-isle', null, { timeout: 60000 });
+        await page.evaluate(() => Game.startLevel('corvel'));
+        await page.waitForFunction(() => Game.mode === 'play' && Game.level.id === 'corvel', null, { timeout: 60000 });
         check(await waitCue('raid'), 'Corvel: "raid" plays');
         report.raid = { state: await state(), rms: await listen() };
         const boss = await page.evaluate(() => {   // put the player beside the island's boss and wake it
@@ -69,6 +69,39 @@ const out = path.resolve(arg('--out', '.scratch/music-check')); fs.mkdirSync(out
         check(await waitCue('boss', 20000), 'next to the awake boss: "boss" plays');
         report.boss = { state: await state(), rms: await listen() };
         await page.screenshot({ path: path.join(out, 'corvel-boss-desktop.jpg'), quality: 80 });
+
+        // The S5 islands (pass 399): each its own track, its boss's, and a miniboss's where MUSIC.foes names one.
+        for (const id of ['mosshorn', 'hookrock', 'hushfall']) {
+          await page.evaluate(i => Game.startLevel(i), id);
+          await page.waitForFunction(i => Game.mode === 'play' && Game.level.id === i, id, { timeout: 60000 });
+          const want = await page.evaluate(i => ({ level: MUSIC.levels[i], boss: MUSIC.bossLevels[i] }), id);
+          check(await waitCue(want.level), `${id}: "${want.level}" plays`);
+          report[id] = { state: await state(), rms: await listen() };
+          check(report[id].rms > 0.002, `${id}: sound (rms ${report[id].rms.toFixed(4)})`);
+          // a foe beside the player, woken: `pick` a miniboss by its id, else the level's boss
+          const wake = pick => page.evaluate(pk => {
+            const p = Game.player, named = Game.level.story && Game.level.story.boss;
+            const e = Game.enemies.find(x => x.alive() && (pk ? x.baseDef.id === pk : (x.isBoss() || x.baseDef.id === named)));
+            if (!e) return 'none of ' + Game.enemies.map(x => x.baseDef.id).join(',');
+            p.x = e.x + 6; p.z = e.z; if (Game.player.y !== undefined && e.y !== undefined) p.y = e.y; e.wake(p); return e.def.name || e.def.id;
+          }, pick);
+          for (const [foe, cue] of Object.entries(await page.evaluate(() => MUSIC.foes))) {
+            const has = await page.evaluate(f => Game.enemies.some(x => x.baseDef.id === f), foe);
+            if (!has) continue;
+            await page.evaluate(() => music.reset());
+            const who = await wake(foe);
+            check(!/^none/.test(who), `${id}: its miniboss (${who})`);
+            check(await waitCue(cue, 20000), `${id}: next to the awake ${who}: "${cue}" plays`);
+            report[`${id}-${cue}`] = { state: await state(), rms: await listen() };
+            await page.evaluate(f => { const e = Game.enemies.find(x => x.baseDef.id === f); if (e) e.health = 0; Game.enemies = Game.enemies.filter(x => x !== e); }, foe);
+          }
+          await page.evaluate(() => music.reset());
+          const boss = await wake(null);
+          check(!/^none/.test(boss), `${id}: its boss (${boss})`);
+          check(await waitCue(want.boss, 20000), `${id}: next to the awake ${boss}: "${want.boss}" plays`);
+          report[`${id}-boss`] = { state: await state(), rms: await listen() };
+          await page.screenshot({ path: path.join(out, `${id}-boss-desktop.jpg`), quality: 80 });
+        }
 
         await page.evaluate(() => Game.showMenu('main'));
         check(await waitCue(MUSIC_CUES.title), 'back in the menus: the title again');

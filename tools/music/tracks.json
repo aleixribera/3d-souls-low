@@ -35,6 +35,78 @@
       "seconds": 100,
       "seed": 4101,
       "end": 97.35
+    },
+    "mosshorn": {
+      "file": "island-mosshorn.mp3",
+      "caption": "dark ambient instrumental, sinkhole cave at night, slow hand drums, hollow wooden knocks, low breathing drone, kalimba picking a sparse eerie melody, dripping water, mist and moss, hunted, uneasy, sparse, dark fantasy game soundtrack",
+      "bpm": 76,
+      "key": "F minor",
+      "seconds": 90,
+      "seed": 5101,
+      "end": 84.99
+    },
+    "boss-hunger": {
+      "file": "boss-antlered-hunger.mp3",
+      "caption": "savage instrumental dark fantasy boss battle, fast primal tribal hand drums, bowed groaning double bass, low growling cello, distant stag bellow horn, kalimba, feral and predatory, relentless, horror action game soundtrack",
+      "bpm": 152,
+      "key": "F minor",
+      "seconds": 100,
+      "seed": 5202,
+      "end": 97.79
+    },
+    "hookrock": {
+      "file": "island-hook-rock.mp3",
+      "caption": "slow heavy instrumental prison work song in the rain, deep wordless male humming choir, clanking chains and tin cups as percussion, low foghorn tones, harmonium, weary and oppressive, grey storm, dark folk game soundtrack",
+      "bpm": 70,
+      "key": "C minor",
+      "seconds": 90,
+      "seed": 6105,
+      "end": 87.55
+    },
+    "boss-bertil": {
+      "file": "boss-big-bertil.mp3",
+      "caption": "heavy instrumental boss battle, an out of tune music box lullaby buried under thundering low brass and pounding war drums, tuba, low trombones, anvil and chain hits, giant lumbering menace, grotesque and tragic, dark orchestral game soundtrack",
+      "bpm": 132,
+      "key": "C minor",
+      "seconds": 100,
+      "seed": 6201,
+      "end": 96.7
+    },
+    "trusty": {
+      "file": "miniboss-trusty.mp3",
+      "caption": "creepy playful instrumental miniboss fight, wonky out of tune toy piano and music box, oompah tuba, banging tin cups and pots, plucked strings, clumsy circus march gone wrong, childish and menacing, dark comedic game soundtrack",
+      "bpm": 116,
+      "key": "G minor",
+      "seconds": 90,
+      "seed": 6301,
+      "end": 89.51
+    },
+    "hushfall": {
+      "file": "island-hushfall.mp3",
+      "caption": "near silent minimal ambient instrumental, zen monastery in sea fog at dawn, low singing bowl drone, slow sparse wooden fish knocks, breathy shakuhachi bamboo flute, soft temple bell, long rests and silence, sea waves, meditative, still, sparse",
+      "bpm": 60,
+      "key": "A minor",
+      "seconds": 90,
+      "seed": 7101,
+      "end": 78.79
+    },
+    "boss-warden": {
+      "file": "boss-bell-warden.mp3",
+      "caption": "epic ritual instrumental boss battle, one great temple bell struck every bar, thundering taiko war drums, deep chanting male monk choir, rising drone, gongs, solemn and overwhelming, asian temple, cinematic game soundtrack",
+      "bpm": 120,
+      "key": "A minor",
+      "seconds": 100,
+      "seed": 7201,
+      "end": 98.83
+    },
+    "carillon": {
+      "file": "miniboss-carillon.mp3",
+      "caption": "frantic instrumental miniboss fight, rapid change ringing peal of five bronze bells, tubular bells and glockenspiel cascades, driving frame drums, plucked koto, urgent and clanging, ritual temple, action game soundtrack",
+      "bpm": 138,
+      "key": "A minor",
+      "seconds": 90,
+      "seed": 7301,
+      "end": 86.03
     }
   }
 }

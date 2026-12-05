@@ -30,6 +30,16 @@ while (queue.length) {
   }
   for (const d of (L.story && L.story.doors) || []) queue.push(d.to);
 }
+// Every island with a sheet (docs/islands/<level id>/), built ahead of the Story's doors (a #dev block-out), too.
+const fs = require('node:fs'), path = require('node:path');
+for (const id of fs.readdirSync(path.join(__dirname, '..', 'docs', 'islands'))) {
+  const L = byId.get(id);
+  if (!L || seen.has(id)) continue;
+  reached.push(id);
+  const track = L.music || M.levels[id];
+  if (!track) missing.push(`${id} (${L.name})`);
+  else assert.ok(M.tracks[track], `${id}: its track "${track}" is in MUSIC.tracks`);
+}
 assert.deepEqual(missing, [], `Islands with no music of their own (they would play "${M.cues.level}"): ${missing.join(', ')}.\n`
   + 'Make their tracks in a music pass (tools/music/make-music.py) and name them in js/data/music.js `levels`.');
 console.log(`Music: ${reached.length} built islands each have their own track (${reached.join(', ')}).`);

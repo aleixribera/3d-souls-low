@@ -13,7 +13,7 @@
 const music = (() => {
   const M = MUSIC;
   const slots = [], pos = {};            // pos: where each track was left, so a level's track picks up where it stopped
-  let cur = 0, setting = 0.6, bossUntil = -1, clock = 0, last = 0, wanted = null;
+  let cur = 0, setting = 0.6, bossUntil = -1, bossTrack = null, clock = 0, last = 0, wanted = null;
   // The tracks' cache key: this script's own (the server adds its build to it, and serves files with it as immutable).
   const KEY = (() => { try { return new URL(document.currentScript.src).search; } catch (e) { return ''; } })();
 
@@ -44,12 +44,16 @@ const music = (() => {
     if (p) {
       const named = L.story && L.story.boss;   // a level's boss by its story (Gull Rock's Hob is a foe's def, placed as one)
       for (const e of g.enemies || []) {
-        if (!e.alive() || !e.awake() || !(e.isBoss() || (named && e.baseDef && e.baseDef.id === named))) continue;
+        const own = e.baseDef && M.foes[e.baseDef.id];   // a miniboss's own track, once it fights you (not as you pass by)
+        if (own ? !e.fightingPlayer() || !e.awake() : !e.alive() || !e.awake() || !(e.isBoss() || (named && e.baseDef && e.baseDef.id === named))) continue;
         const dx = e.x - p.x, dz = e.z - p.z;
-        if (dx * dx + dz * dz < M.bossRange * M.bossRange) { bossUntil = now + M.bossHold; break; }
+        if (dx * dx + dz * dz >= M.bossRange * M.bossRange) continue;
+        bossUntil = now + M.bossHold;
+        if (!own) { bossTrack = null; break; }   // a boss in range wins over a miniboss
+        bossTrack = own;
       }
     }
-    if (now < bossUntil) return L.bossMusic || M.bossLevels[L.id] || M.cues.boss;
+    if (now < bossUntil) return bossTrack || L.bossMusic || M.bossLevels[L.id] || M.cues.boss;
     if (g.kind === 'level') return L.music || M.levels[L.id] || M.cues.level;
     return M.cues.arena;
   }
@@ -89,7 +93,7 @@ const music = (() => {
     if (!c || c.state !== 'running' || audio.offline || typeof Game === 'undefined') { for (const s of slots) if (s && s.playing) s.el.pause(); return; }
     const want = pick(Game);
     if (want && M.tracks[want] && want !== wanted) {
-      const boss = want === (Game.level && (Game.level.bossMusic || M.bossLevels[Game.level.id])) || want === M.cues.boss;
+      const boss = want === bossTrack || want === (Game.level && (Game.level.bossMusic || M.bossLevels[Game.level.id])) || want === M.cues.boss;
       start(want, boss ? M.bossFadeIn : M.fade, boss ? 0 : pos[want] || 0);
       wanted = want;
     }
@@ -111,7 +115,7 @@ const music = (() => {
     // For the tests and tools: what plays now and how loud each slot is.
     state() { return { cue: wanted, slots: slots.filter(Boolean).map(s => ({ track: s.track, level: +s.level.toFixed(3), playing: s.playing, time: s.el.currentTime })) }; },
     pick,
-    reset() { bossUntil = -1; },
+    reset() { bossUntil = -1; bossTrack = null; },
     slots: () => slots.filter(Boolean),
   };
 })();
@@ -141,6 +145,11 @@ function validateMusic() {
       if (!ids.has(id)) errors.push(`Music: ${name}.${lv} names no track ("${id}").`);
       if (levels.size && !levels.has(lv)) errors.push(`Music: ${name} names no level "${lv}".`);
     }
+  const foes = typeof ENEMY_BY_ID !== 'undefined' ? ENEMY_BY_ID : null;
+  for (const [foe, id] of Object.entries(M.foes || {})) {
+    if (!ids.has(id)) errors.push(`Music: foes.${foe} names no track ("${id}").`);
+    if (foes && !foes[foe]) errors.push(`Music: foes names no foe "${foe}".`);
+  }
   for (const L of typeof ALL_LEVELS !== 'undefined' ? ALL_LEVELS : [])
     for (const k of ['music', 'bossMusic']) if (L[k] !== undefined && !ids.has(L[k])) errors.push(`Level ${L.id}: ${k} names no track ("${L[k]}").`);
   return errors;
