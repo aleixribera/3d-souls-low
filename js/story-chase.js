@@ -134,9 +134,16 @@ const storyChase = (() => {
     if (!def || online || game.kind !== 'level' || !game.level || !game.level.story || game.level.story.chase !== def) return;
     const p = game.player, B = zoneOf(game, def.boss);
     // The boss's zone: its fighters wait unseen until the chase is over or the player walks in.
-    if (!released && (def.legs.every(l => done.has(l.id)) || (B && p && inArea(B.trigger, p.x, p.z)))) released = true;
+    // Walked in before the legs were all run: the chase is over there and then (its body gone, every leg counted run), so
+    // no hunter stands beside the boss or starts a leg after it.
+    if (!released && (def.legs.every(l => done.has(l.id)) || (B && p && inArea(B.trigger, p.x, p.z)))) {
+      released = true;
+      if (leg) { events.emit('chaseEnd', { leg: leg.def.id, habits: [...habits], cut: true }); leg = null; }
+      for (const l of def.legs) done.add(l.id);
+      if (B) for (const e of B.actors) e.offstage = false;   // once: after it, the flag is the cast's own (js/story-run.js)
+    }
     if (B) for (const e of B.actors) {
-      e.offstage = !released;
+      if (!released) e.offstage = true;
       // What the legs saw, known from the start (once a body: a new one after a death is fed again). With a `reveal`
       // scene still to play, its caps light during it instead (scene, below).
       if (!fed.has(e) && e.alive() && e.in('unaware') && revealed()) { fed.add(e); feed(e, habits.length); }
@@ -234,13 +241,13 @@ const storyChase = (() => {
   function dropBody() { if (body) { body.rig.dispose(); body = null; bodyOf = null; } }
   function dropMarks() { for (const m of hideMarks) { m.parent && m.parent.remove(m); } hideMarks.length = 0; }
   // The hiding places: a ring of glowing caps round each (the island's light), so the player sees where to go.
-  let capGeo = null, capMat = null, stemMat = null;
+  let capGeo = null, capMat = null, stemMat = null, stemGeo = null;
   function markHides(L) {
     dropMarks();
     if (typeof THREE === 'undefined' || typeof scene === 'undefined' || !def) return;
     capGeo = capGeo || new THREE.SphereGeometry(0.32, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2);
     capMat = capMat || new THREE.MeshBasicMaterial({ color: 0x6ae8e0 }); stemMat = stemMat || new THREE.MeshBasicMaterial({ color: 0xcfe8d8 });
-    const stemGeo = new THREE.CylinderGeometry(0.06, 0.08, 0.4, 6);
+    stemGeo = stemGeo || new THREE.CylinderGeometry(0.06, 0.08, 0.4, 6);   // all four kept for the page's life, shared by every nook
     for (const l of def.legs) for (const h of l.hide) {
       const g = new THREE.Group();
       for (let k = 0; k < 7; k++) {
@@ -286,7 +293,7 @@ const storyChase = (() => {
   }
 
   return {
-    begin(L, s, net) { begin(L, s, net); dropBody(); if (typeof document !== 'undefined') markHides(); },
+    begin(L, s, net) { begin(L, s, net); dropBody(); if (typeof document !== 'undefined' && !net) markHides(); else dropMarks(); },   // online: no chase, no nooks
     end() { end(); dropBody(); dropMarks(); },
     step, scene: heldScene, saved, told, fill,
     get leg() { return leg ? { id: leg.def.id, state: leg.state, x: leg.x, y: leg.y, z: leg.z, charges: leg.charges } : null; },

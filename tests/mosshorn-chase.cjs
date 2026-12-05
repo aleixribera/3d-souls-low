@@ -123,6 +123,11 @@ assert.equal(run('storyChase.told()'), 'It remembers how you got away: you ran a
 assert.equal(run(`storyChase.fill('{chase}')`), run('storyChase.told()'), 'a line\'s {chase} is filled');
 run(`(() => { Game.player.x = 10; Game.player.z = 0; Game.player.y = 1.2; __step(1); })()`);
 assert.equal(run(`Game.zones.find(z => z.id === 'mh-hunger').actors[0].offstage`), false, 'the player in the nave: the boss acts');
+// In the nave with a leg running (it hunts you to the temple): the leg ends there, every leg counted, no second hunter.
+const cut = run(`(() => { __fresh(['run']); __win('mh-caps-a'); __step(10); const was = storyChase.leg && storyChase.leg.id;
+  Game.player.x = 10; Game.player.z = 0; Game.player.y = 1.2; __win('mh-wreck'); __step(5);
+  return { was, leg: storyChase.leg, done: storyChase.done.length, legs: MOSSHORN.story.chase.legs.length, off: Game.zones.find(z => z.id === 'mh-hunger').actors[0].offstage }; })()`);
+assert.ok(cut.was === 'caps-charge' && cut.leg === null && cut.done === cut.legs && cut.off === false, `walking into the nave ends the chase: ${JSON.stringify(cut)}`);
 run(`(() => { storyChase.begin(MOSSHORN, { done: MOSSHORN.story.chase.legs.map(l => l.id), habits: ['roll'] }, false); })()`);
 assert.equal(run('storyChase.released'), true, 'every leg run (a save at the temple door): the boss stands free');
 const again = run(`(() => { const z = Game.zones.find(z => z.id === 'mh-hunger'); z.actors = [new Enemy(ENEMY_BY_ID.antlered, Game.spawnSpec(MOSSHORN.gated.find(g => g.id === 'mh-hunger').enemies[0], 'gated'))]; __step(1); return [...z.actors[0].learned]; })()`);

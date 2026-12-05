@@ -157,7 +157,7 @@ const MOSSHORN_PLAN = (() => {
     { id: 'slide-run', after: 'mh-wreck', path: [at3(114, 64, 30), at3(126, 62, 30)], charges: 2,
       hide: [nook(130, 30), nook(178, 12), nook(186, 12)],
       what: 'The wreck won, it comes down the dead tree behind you: run the slide to the crash site, or hide on the way.' },
-    { id: 'fen-stalk', after: 'mh-fen', path: [at3(-40, 40, 0), at3(-20, 38, 0)], charges: 1, leave: [-14, 1.2, 0],
+    { id: 'fen-stalk', after: 'mh-fen', path: [at3(-40, 40, 0), at3(-20, 38, 0)], charges: 1, leave: [24, 1.2, 0],   // in at the temple door, where it fades (inside, the boss stands)
       hide: [nook(-62, 0, 40), nook(-28, 0, 41, -3.4)],   // the fen's edge, under the north shelves
       what: 'In the fen it comes once more, then wades round into the temple. You follow it in: the boss fight ends the chase.' },
   ];

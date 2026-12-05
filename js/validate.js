@@ -2033,7 +2033,7 @@ function validateStoryLevel(L, where, need, num) {
     const onFloor3 = v => pt(v) && Math.abs(T.floorY(v[0], v[2], v[1] + 1) - v[1]) < 0.6;
     need(K && ['show', 'windup', 'overshoot', 'rushTime', 'reach', 'high', 'knock', 'turn', 'lose', 'hunt', 'sniff', 'fade', 'clear'].every(k => num(K[k]) && K[k] > 0) && num(K.damage) && K.damage > 0 && K.damage <= 1,
       'CONFIG.chase: show, windup, overshoot, rushTime, reach, high, knock, turn, lose, hunt, sniff, fade and clear above 0; damage (a share of the bar) in (0, 1].');
-    need(!!E && (E.attacks || []).some(a => a.id === C.charge), `${tag} chase: enemy names an enemy and charge one of its attacks (the charge is drawn with it).`);
+    need(!!E && (E.attacks || []).some(a => a.id === C.charge && Array.isArray(a.hits) && a.hits.length > 0), `${tag} chase: enemy names an enemy and charge one of its attacks with hits (the charge is drawn with it).`);
     const B = L.gated.find(g => g.id === C.boss), BD = B && B.enemies[0] && ENEMY_BY_ID[B.enemies[0].enemy];
     need(!!BD, `${tag} chase: boss names one of the level's zones (its fighters wait unseen until the chase is over).`);
     const S = C.stalk;
