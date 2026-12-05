@@ -1078,7 +1078,7 @@ const multiplayer = (() => {
       const carryTips = !!session && !msg.opening, tipsRemaining = hud.controlsTipsTimer, tipsCounted = hud.controlsTipsCounted;
       session = msg.session; loaded = false; seq = 0; resetStream(); clearRemotes(); closeAbilities();
       const current = session;
-      Game.story = false; closePanel();
+      closePanel();
       const storyLevel = session.story && ALL_LEVELS.find(l => l.id === session.story.level);   // Story with friends (PLAN S7)
       const loadingCard = storyLevel ? [storyLevel.name, storyLevel.description] : Game.duelCard(session.id, session.partners || []);
       if (session.gauntlet) el('lobbyAdventure').value = `calling/${session.gauntlet.id}`;

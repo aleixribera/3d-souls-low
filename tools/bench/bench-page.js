@@ -64,7 +64,7 @@
       out.set = o.set;
     }
     document.getElementById('publicLobby')?.classList.add('hidden');
-    const ids = o.levels === 'all' ? LEVELS.map(l => l.id) : o.levels;
+    const ids = o.levels === 'all' ? ALL_LEVELS.filter(l => l.story).map(l => l.id) : o.levels;
     for (const id of ids) {
       try {
         window.__benchProgress = 'level ' + id;

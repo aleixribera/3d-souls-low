@@ -8,7 +8,7 @@ const { chromium } = require('./browser.cjs');
 const root = path.resolve(process.env.AUDIT_ROOT || path.join(__dirname, '..'));
 const output = path.resolve(process.argv[2] || '.scratch/high-quality');
 const variants = (process.argv[3] || 'bare,normal,no-reflections,base-geometry,fire,full-warmup,ultra').split(',');
-const scenes = ['long-hall', 'burning-town', 'final-castle', 'hale', 'tree-ablaze'];
+const scenes = ['gull-rock', 'test-town', 'corvel', 'hale', 'tree-ablaze'];
 fs.mkdirSync(output, { recursive: true });
 const server = http.createServer((req, res) => {
   if (req.url === '/favicon.ico') return res.writeHead(204).end();

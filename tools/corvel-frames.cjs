@@ -3,7 +3,7 @@
 // at 1x, the game camera behind the player standing at each place's way in, facing into it, its foes at their posts.
 // Faster than a whole run (tools/corvel-play.cjs) and the frames a judge of the town's look gets: no HUD fights, no
 // effects in the way. Frames docs/scorecard/now/corvel-frame-<place>.jpg (or .scratch/corvel-frames-<label>/).
-// `town`: the Burning Town's places instead (js/levels/burning-town.js), the same way, as town-frame-<place>.jpg: what a
+// (`town`, the Burning Town's places, left with that level in pass 373.) Was: what a
 // judge sets Corvel beside to ask whether it is a reskin of it.
 // (pass 310c) Corvel is the big island (js/levels/corvel.js): its places (ISLE), as isle-frame-<place>.jpg; `town`: the Burning Town.
 // Usage: node tools/browser-lock.cjs run <pass> -- node tools/corvel-frames.cjs [label] [town|isle] [only=<place,...>]
@@ -14,7 +14,8 @@ const { chromium } = require('../tests/browser.cjs');
 const { createServer } = require('../server/index.cjs');
 
 const args = process.argv.slice(2), only = (args.find(a => a.startsWith('only=')) || '').slice(5).split(',').filter(Boolean);
-const town = args.includes('town'), isle = !args.includes('town'), label = args.find(a => !a.startsWith('only=') && !['town', 'isle', 'intros'].includes(a)) || 'now';
+const town = false, isle = true,   // `town` (the old road's Burning Town) left with pass 373
+      label = args.find(a => !a.startsWith('only=') && !['town', 'isle', 'intros'].includes(a)) || 'now';
 const out = label === 'now' ? path.join(__dirname, '..', 'docs', 'scorecard', 'now') : path.join(__dirname, '..', '.scratch', `corvel-frames-${label}`);
 const face = (x, z, at) => Math.atan2(at[0] - x, at[1] - z);
 // [place, x, z, floor y, looking at (x, z)]

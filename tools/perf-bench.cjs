@@ -363,7 +363,7 @@ async function main() {
       await measureLoad(page2, cdp2, url);
       result.profile = { load: topFunctions((await cdp2.send('Profiler.stop')).profile) };
       await toTitle(page2);
-      for (const [kind, id] of [['level', 'final-castle'], ['level', 'the-church'], ['fight', 'kingsBlade']]) {
+      for (const [kind, id] of [['level', 'corvel'], ['level', 'gull-rock'], ['fight', 'kingsBlade']]) {
         await cdp2.send('Profiler.start');
         let build = null;
         await transition(page2, kind, id, 4, async () => { build = topFunctions((await cdp2.send('Profiler.stop')).profile); await cdp2.send('Profiler.start'); });
@@ -379,7 +379,7 @@ async function main() {
       await measureLoad(P.page, P.cdp, url);
       if (!result.gpu) result.gpu = await gpuString(P.page);
       await toTitle(P.page);
-      for (const [kind, id, key] of [['level', 'final-castle', 'bigArea'], ['level', 'the-church', 'church'], ['fight', 'kingsBlade', 'bossDuel'], ['level', 'final-castle', 'bigAreaAgain']]) {
+      for (const [kind, id, key] of [['level', 'corvel', 'bigArea'], ['level', 'gull-rock', 'church'], ['fight', 'kingsBlade', 'bossDuel'], ['level', 'corvel', 'bigAreaAgain']]) {
         const T = await transition(P.page, kind, id);
         result.transitions[key] = { id, buildMs: T.buildMs, playableMs: T.playableMs, programs: T.programs, textures: T.textures, after: frameStats(T.rec) };
         await toTitle(P.page);
@@ -422,7 +422,7 @@ async function main() {
       result.play.title = { ...frameStats(r.value), gc: r.gc };
       save();
       // A big area: in, then 25 s walking forward with the camera swept slowly left and right; enemies come.
-      await transition(P.page, 'level', 'final-castle', 0.1);
+      await transition(P.page, 'level', 'corvel', 0.1);
       r = await traced(browser, P.page, () => P.page.evaluate(async () => {
         let seed = 777; Math.random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
         Game.player.hp = Game.player.maxHp = 1e9;
@@ -514,12 +514,12 @@ async function main() {
       }, { seconds, dieAt });
       // 1. The busiest area (the Final Castle, most enemies of any level): in through the loading screen, 40 s fought
       //    through, a death at 24 s and the respawn.
-      let T = await transition(P.page, 'level', 'final-castle', 0.01);
+      let T = await transition(P.page, 'level', 'corvel', 0.01);
       keep('areaEntry', T.rec);
       keep('area', await profiled(() => walk(40, 24)));
       await toTitle(P.page);
       // 2. The burning town (fire everywhere): in, 20 s fought through.
-      T = await transition(P.page, 'level', 'burning-town', 0.01);
+      T = await transition(P.page, 'level', 'test-town', 0.01);
       keep('townEntry', T.rec);
       keep('town', await profiled(() => walk(20)));
       await toTitle(P.page);
@@ -740,7 +740,7 @@ async function main() {
       const P = await newPage(browser);
       await measureLoad(P.page, P.cdp, url);
       await toTitle(P.page);
-      const scenes = [['level', 'final-castle', 30], ['level', 'the-church', 30], ['level', 'burning-town', 30], ['fight', 'kingsBlade', 90], ['showcase', null, 620], ['showcase', null, 1500]];
+      const scenes = [['level', 'corvel', 30], ['level', 'gull-rock', 30], ['level', 'test-town', 30], ['fight', 'kingsBlade', 90], ['showcase', null, 620], ['showcase', null, 1500]];
       for (const [kind, id, steps] of scenes) {
         await P.page.evaluate(async ({ kind, id, steps }) => {
           if (typeof showcase !== 'undefined') showcase.stop();

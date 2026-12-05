@@ -43,12 +43,12 @@
       canvas.addEventListener(name, () => { clearTimeout(t); resolve(); }, { once: true });
     });
     try {
-      start('long-hall'); Game.enterPlay(); frames(2);
+      start('corvel'); Game.enterPlay(); frames(2);
       const lost = event('webglcontextlost'); lose.loseContext(); await lost;
       expect.ok(Game.graphicsLost && Game.screen === 'graphicsLost' && Game.mode === 'pause', `held behind Graphics stopped (${Game.screen}, ${Game.mode})`);
       expect.ok($('menuTitle').textContent === 'Graphics stopped', 'its title');
       Game.resume(); expect.ok(Game.screen === 'graphicsLost', 'Resume cannot leave while nothing can be drawn');
-      start('long-hall'); Game.enterPlay();
+      start('corvel'); Game.enterPlay();
       expect.ok(Game.screen === 'graphicsLost' && Game.mode === 'pause', `a level that finishes loading meanwhile holds there too (${Game.screen}, ${Game.mode})`);
       frames(2);   // drawing with no context neither throws nor changes the screen
       // Restoring at once, while the browser still tears the old context down, is refused and crashes the page (headless
@@ -65,31 +65,9 @@
     } finally { Game.graphicsLost = Game.graphicsInGame = false; Game.showMenu('main'); }
   });
 
-  test('Render audit: a stage change frees its points, sprites and banner materials but keeps the shared banner cloth', () => {
-    start('long-hall');
-    const points = [], sprites = [], banners = [];
-    stage.group.traverse(o => {
-      if (o.isPoints) points.push(o.material); else if (o.isSprite) sprites.push(o.material);
-      else if (o.isInstancedMesh && o.material.customProgramCacheKey && o.material.customProgramCacheKey() === 'banner') banners.push(o.material);
-    });
-    expect.ok(points.length > 0 && sprites.length > 0 && banners.length > 0, `long-hall has dust/embers (${points.length}), glows (${sprites.length}) and banners (${banners.length})`);
-    for (const m of [...points, ...sprites, ...banners]) watch(m);
-    const cloth = banners[0].map;
-    let clothGone = false; cloth.addEventListener('dispose', () => { clothGone = true; });
-    start('sunken-keep');
-    visuals.draw();   // the old stage goes after the new one's first draw: its shader programs serve the new stage first
-    expect.ok(points.every(m => disposed.has(m)), 'stage points materials freed');
-    expect.ok(sprites.every(m => disposed.has(m)), 'stage sprite materials freed');
-    expect.ok(banners.every(m => disposed.has(m)), 'banner materials freed');
-    expect.ok(!clothGone, 'the shared banner texture is never disposed');
-    start('long-hall');
-    let again = null;
-    stage.group.traverse(o => { if (o.isInstancedMesh && o.material.customProgramCacheKey && o.material.customProgramCacheKey() === 'banner') again = o.material.map; });
-    expect.ok(again === cloth, 'every level reuses one banner texture');
-  });
 
   test('Render audit: the per-frame matrix walk keeps skinned bodies on their bones and the camera view current', () => {
-    start('final-castle');
+    start('corvel');
     frames(2);
     const I = new THREE.Matrix4(), M = new THREE.Matrix4(), off = (a, b) => a.elements.reduce((s, v, i) => Math.max(s, Math.abs(v - b.elements[i])), 0);
     const visible = o => { for (let a = o; a; a = a.parent) if (!a.visible) return false; return true; };
@@ -117,7 +95,7 @@
   test('Render audit: models of another detail leave the cache once no body uses them; live bodies keep theirs', () => {
     const was = KIT.detail(), Q = CONFIG.VISUALS.quality;
     try {
-      start('long-hall');
+      start('corvel');
       const live = KIT.modelParts(PLAYER_DEF.look.model);   // the player's body was built at the current detail
       const other = JSON.stringify(was) === JSON.stringify(Q.ultra.modelDetail) ? Q.normal.modelDetail : Q.ultra.modelDetail;
       KIT.setDetail(other);
@@ -137,40 +115,11 @@
     } finally { KIT.setDetail(was); }
   });
 
-  test('Render audit: lightning flashes at most twice a second, from pooled bolts kept out of the depth pass', () => {
-    const saved = settings.cameraMotion;
-    try {
-      settings.cameraMotion = true; reducedMotion.force(false);
-      visuals.setQuality('ultra'); start('saltgrave'); frames(2);
-      const st = realms.state, objects = st.group.children.length;
-      expect.ok(st.bolts.length === CONFIG.VISUALS.realms.lightning.pool, 'a fixed pool of bolts');
-      expect.ok(st.bolts.every(b => ultraPost.excluded(b.m)), 'bolts are in the no-depth set');
-      const onsets = [];
-      realms.strike();
-      let prev = 0;
-      for (let i = 0; i < 60; i++) {   // one second at 60 frames
-        frames(1);
-        if (st.flashK > prev + 0.05) onsets.push(i * CONFIG.step);
-        prev = st.flashK;
-      }
-      expect.ok(st.group.children.length === objects, 'a strike builds nothing');
-      expect.ok(onsets.length >= 1 && onsets.length <= 2, `one or two pulses (${onsets.length})`);
-      for (let i = 1; i < onsets.length; i++) expect.above(onsets[i] - onsets[i - 1], 1 / 3, 'pulses under 3 Hz');
-      // Reduced motion: one pulse, capped.
-      reducedMotion.force(true);
-      for (let i = 0; i < 90; i++) frames(1);
-      realms.strike();
-      let peak = 0, rises = 0; prev = 0;
-      for (let i = 0; i < 60; i++) { frames(1); peak = Math.max(peak, st.flashK); if (st.flashK > prev + 0.02) rises++; prev = st.flashK; }
-      expect.ok(peak > 0 && peak <= CONFIG.VISUALS.reducedMotion.lightning + 1e-6, `capped flash (${peak.toFixed(3)})`);
-      expect.ok(rises === 1, `a single pulse (${rises})`);
-    } finally { reducedMotion.force(null); settings.cameraMotion = saved; restoreQuality(); }
-  });
 
   test('Render audit: reduced motion softens screen flashes and stops refraction (option or OS setting)', () => {
     const saved = settings.cameraMotion, R = CONFIG.VISUALS.reducedMotion;
     try {
-      visuals.setQuality('ultra'); start('long-hall'); frames(1);
+      visuals.setQuality('ultra'); start('corvel'); frames(1);
       const flashNow = () => visuals.passes.grade.uniforms.uFlash.value;
       const measure = () => {
         visuals.setQuality('ultra'); frames(1);   // clears pulses and waves
@@ -193,7 +142,7 @@
   test('Render audit: effect slots sweep departed actors and the effect clock honours hand-stepping and hit-pause', () => {
     const hit = Game.hitstop;
     try {
-      start('long-hall');   // its own stage: a shard may run it first, with no level loaded
+      start('corvel');   // its own stage: a shard may run it first, with no level loaded
       expect.ok(effectSlots.real() === CONFIG.step, 'a hand-stepped frame is one fixed step');
       Game.hitstop = 0.1;
       expect.near(effectSlots.dt(), CONFIG.step * CONFIG.VISUALS.effectClock.hitstop, 1e-9, 'a hit-pause slows drawn effects');
@@ -217,7 +166,7 @@
   });
 
   test('Render audit: blood decals are one instanced draw, and bolts in flight come from one reused list', () => {
-    start('long-hall');
+    start('corvel');
     const D = visuals.decals;
     D.clear();
     for (let i = 0; i < 3; i++) visuals.blood({ x: Game.player.x + i, y: Game.player.y + 1, z: Game.player.z }, 1, false);

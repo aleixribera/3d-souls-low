@@ -9,7 +9,7 @@ const { createSimulation } = require('../server/headless.cjs');
 const sim = createSimulation();
 const G = name => sim.inspect().Game.update.constructor('return ' + name)();
 const ENEMY_BY_ID = G('ENEMY_BY_ID'), ALL_LEVELS = G('ALL_LEVELS');
-const STORIES = G('STORIES'), CONFIG = G('CONFIG'), RUSH = G('RUSH'), ES = G('ES');
+const CONFIG = G('CONFIG'), RUSH = G('RUSH'), ES = G('ES');
 const isBossDef = G('isBossDef'), REACTIONS = G('REACTIONS'), canParryHit = G('canParryHit');
 const validateData = G('validateData'), events = G('events');
 const STEP = CONFIG.step;
@@ -50,9 +50,6 @@ for (const L of ALL_LEVELS) {
   }
   for (const d of L.dispersed || []) assert.notEqual(d.enemy, 'vesper', `level ${L.id} dispersed must not spawn vesper`);
   for (const sp of L.spectators || []) assert.notEqual(sp.enemy, 'vesper', `level ${L.id} spectator must not use vesper`);
-}
-for (const S of STORIES) {
-  assert.ok(!S.chapters.some(c => /vesper|meridian|observatory/i.test(c.level)), `story ${S.id} has no vesper chapter`);
 }
 
 // ---- 2. Astral Prisms: planting, arena clamping, cap, tracking -> lock -> firing, Counter shatter -----------------------

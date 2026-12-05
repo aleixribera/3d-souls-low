@@ -22,11 +22,10 @@
 // Loaded after js/levels/corvel-foes.js and js/levels/story-greybox.js (it adds itself to STORY_LEVELS), before
 // js/data/levels.js.
 const CORVEL = (() => {
-  // Look C (tools/story-looks.cjs, look 'c', pass 263-284) over the Burning Town's air, then turned to sunset below.
-  const { bonfires, gated, dispersed, next, lessons, completeHint, ...town } = LEVEL_3;
-  const { landmark, silhouettes, exposure: townExposure, ...townAir } = town.atmosphere;   // no castle on the horizon, no far towers: the sea; the default exposure (pass 263)
-  // Look C (tools/story-looks.cjs, look 'c'): the sky, light and grade over the town's own (its landmark, silhouettes,
-  // debris kept), and its plaster and roofs. Streets open to the sky take its stone; rooms indoors keep theirs.
+  // The town's own air and house kit (until pass 373 taken from the old road's Burning Town, now gone): what look C
+  // (pass 263-284) keeps of it below.
+  const townAir = { dust: 0.1, debris: 0.1 };
+  const town = { townLook: { patterns: ['ends', 'cross', 'rail'], oriels: 0.4, dormers: 0.45 } };
   const dayAir = { ...townAir,
     background: 0x8ec4f0, fog: 0x8ec4f0, fogDensity: 0.0022,   // (pass 229) thinner: the harbour is seen across the water; (pass 263) the sky's blue, not a milky white
     moon: { color: 0xfff0d8, intensity: 3.4, position: [40, 62, 26] }, ambient: { color: 0xa8b4d0, intensity: 1.35 },
@@ -34,7 +33,7 @@ const CORVEL = (() => {
     // (pass 276) exposure 0.9 to 0.6: Aleix, 2026-12-04, "too much
     // brightness all over the map, icons, UI, and enemy glowing weapons were not easily visible". tools/brightness-check.cjs.
     grade: { shadowTint: [0.84, 0.9, 1.16], highlightTint: [1.05, 1.0, 0.92], saturation: 1.2 },
-    sky: { ...town.atmosphere.sky, zenith: 0x2a74d8, sun: 0xfff2c8, sunDir: [0.6, 0.55, 0.2] }, embers: 0.6,
+    sky: { zenith: 0x2a74d8, sun: 0xfff2c8, sunDir: [0.6, 0.55, 0.2] }, embers: 0.6,
     surface: { moss: 0.1, grime: 0.45 }, banners: [0xc83a2a, 0x2a5ab0],
     // (pass 234) Smoke a light warm grey: the night town's near-black read as smudges from above under the noon sky.
     smoke: { color: 0x9c98a4, light: 0xffb27a, opacity: 0.5 } };

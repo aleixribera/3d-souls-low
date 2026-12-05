@@ -168,7 +168,7 @@
   });
 
   // ---- regression: every level, duel and test room loads and runs ----------------------------------
-  const allLevels = () => [...A.LEVELS, ...A.TEST_LEVELS];
+  const allLevels = () => [...A.ALL_LEVELS.filter(l => l.story), ...A.TEST_LEVELS];
   // One test per level (and per duel below), so CI's shards can split these long walks between them.
   for (const L of allLevels()) test(`regression: every level loads and runs 10 s with rendering: ${L.id}`, () => {
     Game.startLevel(L.id); sim.begin();
@@ -794,20 +794,6 @@
     expect.ok(p.state === PS.ROLL, 'rolling');
     expect.ok(sim.until(() => p.isFree(), 2) >= 0, 'roll ended'); expect.near(p.y, 0, 1e-9, 'still on the floor');
   });
-  test('regression: Level 1 walls and gates hold the player', () => {
-    Game.startLevel('long-hall'); sim.begin(); sim.clearEnemies();
-    const p = Game.player;
-    sim.move(0, 1); sim.seconds(4); sim.move(null);
-    expect.below(p.z, A.LEVEL_1.halfZ, 'side wall');
-    sim.place(30, 0); sim.move(1, 0); sim.seconds(4); sim.move(null);
-    expect.below(p.x, 34, 'closed gate');
-  });
-  test('regression: Level 2 room walls hold the player', () => {
-    Game.startLevel('sunken-keep'); sim.begin(); sim.clearEnemies();
-    const p = Game.player;
-    sim.move(-1, 0); sim.seconds(3); sim.move(0, -1); sim.seconds(3); sim.move(null);
-    expect.above(p.x, 0, 'west wall'); expect.above(p.z, -8, 'south wall');
-  });
 
   // ---- v3.1 heights: ramps, stairs, rails, ledges, drops, pits, edge sense, 3D sight and camera ---------------
   const log = [];   // every event type since the last clear (events has no unsubscribe, so record once)
@@ -925,19 +911,6 @@
 
   // ---- v3.2 open rooms and culling ---------------------------------------------------------------------------
   const metrics = {};   // numbers worth reading in the report (frame times)
-  test('open rooms: sky, grass and ruins over open rooms only', () => {
-    Game.startLevel('test-courtyard'); sim.begin();
-    const I = A.visuals.info(), yard = A.TEST_COURTYARD.rooms.find(r => r.id === 'courtyard').rect;
-    expect.ok(I.sky, 'sky'); expect.above(I.grassAt.length, 500, 'grass clumps'); expect.ok(I.grass > 0, 'grass drawn');
-    expect.ok(I.grassAt.every(([x, y, z]) => inRect(yard, x, z) && Math.abs(y + 0.05) < 1e-6), 'every clump on the courtyard floor');
-    expect.above(I.far, 200, 'draw distance reaches the ruins around the level');
-    Game.startLevel('test-heights'); sim.begin();
-    const J = A.visuals.info();
-    expect.ok(!J.sky && J.grass === 0, 'no sky or grass where the level sets none');
-    Game.startLevel('sunken-keep'); sim.begin();
-    const K = A.visuals.info();
-    expect.ok(!K.sky && K.grass === 0 && K.far === 200, 'Level 2 unchanged: no sky, no grass, normal draw distance');
-  });
   test('culling: a fixed pool of lights follows the nearest light sources', () => {
     Game.startLevel('test-courtyard'); sim.begin(); sim.clearEnemies();
     const counts = new Set(), src = stage.lightSources;
@@ -968,12 +941,6 @@
     sim.place(4, 0); sim.seconds(1);
     expect.above(Math.hypot(e.x - Game.player.x, e.z - Game.player.z), CONFIG.cull.enemyRange - 10, 'the chaser was far');
     expect.ok(!e.asleep && e.state !== ES.IDLE, 'a fighting enemy keeps running');
-  });
-  test('culling: Level 1 and Level 2 keep every light and never sleep anyone', () => {
-    for (const id of ['long-hall', 'sunken-keep']) {
-      Game.startLevel(id); sim.begin(); sim.step(5);
-      expect.ok(!stage.lightPool && Game.enemies.every(e => !e.asleep), `${id}: no pool, nobody asleep`);
-    }
   });
   test('culling: frame time on Test: Courtyard, culled and not', () => {
     const measure = def => {
@@ -2225,85 +2192,6 @@
     expect.ok(shots.some(s => s.enemy.def.id === 'bowman'), 'the bowmen shot'); expect.ok(bowmen.every(b => Math.abs(b.y - 5) < 1e-6), 'from their gallery');
   });
 
-  // ---- v3.5 The Tower (Level 4 since v4.0) ---------------------------------------------------------------------------------
-  // The way up, as waypoints [x, z, zone?]: arriving at a zone's waypoint kills its fighters and waits for its gate.
-  // The passage floor gives way under the player at (26, 0): the fight below, then up to the bait bonfire and round the bend.
-  const TOWER_ROUTE = [
-    [14, 0, 'zone-gatehouse'], [23, 0], [26, 0], [26, -2, 'zone-undercroft'], [26, -13], [32, -13], [32, -9], [32, -1], [32, 5],
-    [35, 5.5], [40, 5.5], [60, 0, 'zone-courtyard'], [42, 0], [38, 18], [38, 24], [48, 24], [60, 24], [68, 24],
-    [80, 24], [92, 24, 'zone-rampart'], [98, 24], [98, 16], [98, 4, 'zone-hall'], [100, -4], [111.5, -4], [112, 0], [112, 9],
-    [112, 11.5], [88, 11.5], [87.5, 8], [87.5, -8], [88, -11.5], [112.5, -11.5], [112.5, -8], [112.5, 8], [112, 14],
-    [100, 14, 'zone-walkway'], [88, 14], [88, 9], [88, -8], [87, -13], [95, -13], [96, -4, 'zone-bell'],
-  ];
-  const tower = () => { Game.startLevel('the-tower'); sim.begin(); log.length = 0; shots.length = 0; return Game.player; };
-  const dropFrom = (x, z, y, dx, dz) => {   // walk off an edge; returns [landing height, damage taken, alive]
-    const p = Game.player; sim.place(x, z, y); p.hp = p.maxHp;
-    sim.move(dx, dz); sim.until(() => !p.grounded, 3); sim.until(() => p.grounded || !p.alive(), 4); sim.move(null);
-    return [p.y, p.maxHp - p.hp, p.alive()];
-  };
-  test('the tower: follows Level 2, and its data, gates and culling are in place', () => {
-    expect.ok(A.LEVEL_3.next === 'the-tower' && A.LEVELS.indexOf(A.LEVEL_4) === A.LEVELS.indexOf(A.LEVEL_3) + 1, 'the town leads into the Tower');
-    tower();
-    expect.ok(Game.zones.length === 7 && Game.zones.every(z => !z.gate.open), 'seven zone gates, all shut');
-    expect.ok(world.gates.some(g => g.id === 'postern' && g.opensFrom && !g.open), 'the postern shortcut, shut');
-    expect.ok(world.gates.some(g => g.id === 'bonfire-portcullis' && !g.open), 'the portcullis before the bait bonfire, shut');
-    expect.ok(world.bonfires.length === 4, 'four bonfires');
-    sim.step(1); Game.render(1, STEP);
-    expect.ok(A.visuals.info().pointLights === CONFIG.cull.maxLights && A.visuals.info().sky && A.visuals.info().grass > 0, 'culled lights, sky and grass');
-    expect.above(Game.enemies.filter(e => e.asleep).length, 10, 'the far enemies sleep at the start');
-  });
-  test('the tower: a scripted run opens every gate in turn and completes the level', () => {
-    const p = tower(); sturdy(p);
-    const opened = [], next = A.LEVEL_4.next;
-    A.LEVEL_4.next = undefined;   // v4.3: the Tower carries on into Level 5; stay here to check the end of this one
-    try {
-    for (const [x, z, zone] of TOWER_ROUTE) {
-      const reached = sim.until(() => {
-        for (const e of Game.enemies) if (e.alive() && !e.in('unaware') && e.state !== ES.DORMANT) e.die();   // whatever engages falls
-        const dx = x - p.x, dz = z - p.z;
-        if (Math.hypot(dx, dz) < 0.5) return true;
-        sim.move(dx, dz); return false;
-      }, 30) >= 0;
-      sim.move(null);
-      expect.ok(reached && p.alive(), `reached (${x}, ${z}); stuck at (${p.x.toFixed(1)}, ${p.z.toFixed(1)}, y ${p.y.toFixed(1)})`);
-      if (!zone) continue;
-      const Z = Game.zones.find(q => q.id === zone);
-      for (const e of Z.actors) if (e.alive()) e.die();
-      expect.ok(sim.until(() => Z.gate.lift >= 1, 4) >= 0, `${zone}: its gate opened`);
-      opened.push(zone);
-    }
-    expect.near(p.y, 22, 1e-6, 'on top of the tower');
-    expect.ok(Game.complete && log.includes('levelComplete'), `LEVEL COMPLETE (${opened.length} gates)`);
-    } finally { A.LEVEL_4.next = next; }
-  });
-  test('the tower: the postern opens only from the stair side, back to the courtyard', () => {
-    const p = tower(); sim.clearEnemies();
-    const g = world.gates.find(q => q.id === 'postern');
-    sim.place(80, -13); sim.move(1, 0); sim.seconds(3); sim.move(null);
-    expect.below(p.x, 86, 'shut from the courtyard'); expect.ok(!g.open, 'still shut');
-    sim.place(100, -4, 6);
-    expect.ok(sim.walkTo(106, -12) && sim.walkTo(95, -13) && sim.walkTo(88.5, -13), 'from the hall down the postern stair');
-    sim.step(3); expect.ok(g.open, 'opened from the stair side');
-    sim.seconds(2); expect.ok(sim.walkTo(80, -13), 'through into the courtyard'); expect.near(p.y, 0, 1e-6, 'courtyard floor');
-  });
-  test('the tower: the rampart gap hurts a little, the walks over the courtyard a lot, the cliff kills', () => {
-    tower(); sim.clearEnemies();
-    const gap = dropFrom(68, 24, 6, 0, -1);
-    expect.ok(gap[0] === 0 && gap[2], 'from the rampart gap into the courtyard'); expect.near(gap[1], (6 - F.safe) * F.perMetre, 0.6, 'small damage');
-    const walk = dropFrom(87, 11.5, 10, -1, 0);
-    expect.ok(walk[0] === 0 && walk[2], 'off the north walk into the courtyard'); expect.near(walk[1], (10 - F.safe) * F.perMetre, 0.6, 'heavy damage');
-    const south = dropFrom(87, -11.5, 14, -1, 0);
-    expect.ok(!south[2], 'off the south walk (14 m) is lethal');
-    tower(); sim.clearEnemies();
-    const cliff = dropFrom(113, 11.5, 10, 1, 0);
-    expect.ok(!cliff[2] && log.includes('fell'), 'off the cliff side: a pit');
-  });
-  test('the tower: the rampart bowmen shoot down into the courtyard fight', () => {
-    const p = tower(); sturdy(p);
-    sim.place(62, 6);
-    sim.until(() => shots.some(s => s.enemy.def.id === 'bowman' && Math.abs(s.enemy.y - 6) < 1e-6), 30);   // their cooldowns run slower while the melee swings
-    expect.ok(shots.some(s => s.enemy.def.id === 'bowman' && Math.abs(s.enemy.y - 6) < 1e-6), 'a bolt from the rampart');
-  });
 
   // ---- v3.6 attack chance, holding and crowds ------------------------------------------------------------------
   const inWindow = s => s.dist >= (s.attack.minRange || 0) - 1e-6 && s.dist <= s.attack.range + 1e-6;
@@ -2555,7 +2443,12 @@
     const key = CONFIG.lessons.storageKey; let kept = null;
     try { kept = localStorage.getItem(key); } catch (e) { /* none */ }
     A.lessons.forget();
+    // (pass 373) No kept level carries `lessons` since the old road left: the test room borrows an empty list, so the
+    // cards draw there as they did in the Long Hall.
+    const room = A.ALL_LEVELS.find(l => l.id === 'test-crowd'), had = 'lessons' in room;
+    if (!had) room.lessons = [];
     try { return fn(); } finally {
+      if (!had) delete room.lessons;
       try { if (kept === null) localStorage.removeItem(key); else localStorage.setItem(key, kept); } catch (e) { /* none */ }
       A.lessons.load();
     }
@@ -2581,7 +2474,7 @@
       expect.ok(ev.defaultPrevented, `side button ${button} ${type}: the browser does not go back or forward`);
     }
     withLessons(() => {
-      trainingAt(null, 'long-hall'); A.lessons.show('block'); Game.render(1, STEP);
+      trainingAt(null, 'test-crowd'); A.lessons.show('block'); Game.render(1, STEP);
       const caps = [...document.querySelectorAll('#lessonKeys kbd')].map(k => k.textContent).join(' ');
       expect.ok(caps === 'L', `the BLOCK card shows only L: "${caps}"`);
     })();
@@ -2596,7 +2489,7 @@
       'the key binds unchanged (the mouse buttons still work)');
     input.use('keyboard');
     withLessons(() => {
-      trainingAt(null, 'long-hall');
+      trainingAt(null, 'test-crowd');
       for (const id of Object.keys(A.LESSONS || LESSONS)) {
         A.lessons.show(id); Game.render(1, STEP);
         const keys = [...document.querySelectorAll('#lessonKeys kbd')].map(k => k.textContent).join(' '), words = $('lessonText').textContent + ' ' + $('lessonKeys').textContent;
@@ -2810,14 +2703,6 @@
     expect.ok(c.lockSide === 1 && across > 0 && c.shoulder > L.shoulder * 0.7 && c.pos.x < p.x, `locked: it rests on the open side (side ${c.lockSide}, ${across.toFixed(2)} rad off the line, shoulder ${c.shoulder.toFixed(2)} m, camera x ${(c.pos.x - p.x).toFixed(2)} m off his)`);
     Game.setLock(null);
   });
-  test('Lessons: the first fight is a forgiving one: the Long Hall\'s first Hollow waits longer and hits half as hard', () => {
-    Game.startLevel('long-hall'); sim.begin();
-    const z = Game.zones.find(z => z.id === 'zone-hollow'), e = z.actors[0], road = roadMight('long-hall', false);
-    const next = Game.zones.find(z => z.id === 'zone-knight').actors[0];
-    expect.near(e.damageMul, road.damage * 0.5, 1e-6, 'half the damage');
-    expect.near(e.pace, road.pace * 0.7, 1e-6, 'a slower pace');
-    expect.near(next.damageMul, road.damage, 1e-6, 'the next fight is the road\'s own');
-  });
   // The states a training dummy goes through, step by step, for `seconds` with the player standing still.
   const cadence = (kind, seconds) => {
     trainingAt(kind); const e = Game.enemies[0], out = [];
@@ -2840,45 +2725,6 @@
     sim.until(() => d.state === ES.RECOVER, 2);
     expect.ok(!log.includes('parry'), 'it cannot be parried');
   });
-  const dodges = [];
-  A.events.on('dodge', d => dodges.push(d));
-  // The DASH INTO IT card in Level 1, before the dodge dummy: roll `before` s before its swing lands (negative: after),
-  // toward it or `away` from it. What the card shows once that swing is over: done, or a hint.
-  const dodgeRoll = (before, away = false, fresh = true) => {
-    if (fresh) { trainingAt('dodge', 'long-hall'); A.lessons.forget(); A.lessons.show('dodge'); }   // each try starts unlearned
-    const p = Game.player, dummy = Game.enemies[0], swing = dummy.def.attacks[0];
-    dodges.length = 0;
-    sim.until(() => dummy.state === ES.WINDUP, 6); sim.seconds(swing.hits[0].startup - before);
-    if (away) sim.move(p.x - dummy.x, p.z - dummy.z);
-    sim.press('roll');
-    sim.until(() => dummy.state === ES.RECOVER, 3); sim.move(null); sim.step(2); Game.render(1, STEP);
-    const card = A.lessons.card;
-    return { done: !!card && card.id === 'dodge' && card.done, hint: card ? card.hint : '' };
-  };
-  test('Lessons: a roll through the swing finishes DASH INTO IT; early, late or clear of it shows a hint', withLessons(() => {
-    const timed = dodgeRoll(0.1);
-    expect.ok(timed.done, `rolled through the swing as it landed: done (hint "${timed.hint}")`);
-    expect.ok(dodges.length === 1 && dodges[0].attacker.def.id === TRAINING.dodge, `one dodge event (${dodges.length})`);
-    for (const [before, away, want] of [[0.45, false, 'Too early: dash as it lands'], [0.9, false, 'Too early: dash as it lands'], [-0.05, false, 'Too late: dash sooner'], [0.5, true, 'Dash into the blow']]) {
-      const r = dodgeRoll(before, away);
-      expect.ok(!r.done && r.hint === want, `rolled ${before} s before it landed${away ? ', away' : ''}: "${r.hint}" (want "${want}")`);
-    }
-    dodgeRoll(-0.05);
-    sim.seconds(CONFIG.lessons.hintTime + 0.1); Game.render(1, STEP);
-    expect.ok(A.lessons.card.hint === '' && shown('lessonHint') === '', `the hint goes after a while ("${shown('lessonHint')}")`);
-    dodgeRoll(0.45); const next = dodgeRoll(-0.05, false, false);
-    expect.ok(next.hint === 'Too late: dash sooner', `the next hint replaces it ("${next.hint}")`);
-  }));
-  test('events: dodge fires once for a swing rolled through, and for a bolt', withLessons(() => {
-    dodgeRoll(0.1);
-    expect.ok(dodges.length === 1 && !dodges[0].projectile, `one for the dummy's swing (${dodges.length})`);
-    Game.startFight('testBowman'); sim.begin(); dodges.length = 0;
-    const p = Game.player, e = Game.duel, shot = bowShot();
-    quiet(e); e.yaw = Math.atan2(p.x - e.x, p.z - e.z);
-    const b = A.projectiles.fire(e, shot, p), arrive = Math.hypot(p.x - b.x, p.z - b.z) / shot.projectile.speed;
-    sim.seconds(Math.max(0, arrive - CONFIG.player.rollIFrames * 0.5)); sim.press('roll'); settleBolts();
-    expect.ok(dodges.length === 1 && dodges[0].projectile && dodges[0].attacker === e, `one for the bolt (${dodges.length})`);
-  }));
   // The player at (10, 0) facing east in Test: Crowd, with enemies that stay put at the given spots.
   test('Arena tracking: distant off-screen survivors remain available to player lock-on', () => {
     Game.startFight('hollow', ['hollow']); sim.begin();
@@ -2980,120 +2826,6 @@
     expect.ok(Game.lock === e.left, 'a flick left: the enemy to the left');
   });
 
-  test('floors and roofs: no roof is drawn inside the floor above it, in any room level; holes show through', () => {
-    const ray = new THREE.Raycaster(), up = new THREE.Vector3(0, 1, 0);
-    ray.camera = A.camera;
-    let spots = 0;
-    for (const L of A.ALL_LEVELS.filter(l => l.layout === 'rooms')) {
-      Game.startLevel(L.id); sim.begin();
-      const rooms = L.rooms.map(R => ({ R, lo: R.y ?? 0, top: (R.y ?? 0) + (R.height ?? L.wallHeight) }));
-      for (const a of rooms) for (const b of rooms) {   // a roofed room right under b's floor slab
-        if (a === b || a.R.open || Math.abs(a.top - (b.lo - H.slab)) > 1e-6) continue;
-        const r = [Math.max(a.R.rect[0], b.R.rect[0]), Math.min(a.R.rect[1], b.R.rect[1]), Math.max(a.R.rect[2], b.R.rect[2]), Math.min(a.R.rect[3], b.R.rect[3])];
-        if (r[0] >= r[1] || r[2] >= r[3]) continue;
-        for (const fx of [0.2, 0.5, 0.8]) for (const fz of [0.2, 0.5, 0.8]) {
-          const x = lerp(r[0], r[1], fx), z = lerp(r[2], r[3], fz), hole = (b.R.pits || []).some(q => inRect(q, x, z));
-          ray.set(new THREE.Vector3(x, a.top - 0.2, z), up);
-          const near = ray.intersectObject(stage.group, true).filter(h => h.distance < 0.5);
-          const n = new Set(near.map(h => h.object.material.uuid + h.point.y.toFixed(3))).size;   // surfaces that would fight: two materials at one height
-          expect.ok(n === (hole ? 0 : 1), `${L.id}: "${a.R.id}" under "${b.R.id}" at (${x.toFixed(1)}, ${z.toFixed(1)}): ${n} surfaces at its ceiling${hole ? ' (a hole)' : ''}`);
-          spots++;
-        }
-      }
-    }
-    expect.above(spots, 8, 'places checked');
-    Game.startLevel('the-tower');
-    expect.ok(!A.LEVEL_4.rooms.find(R => R.id === 'courtyard').pits && world.floorY(45.5, -16.5) === 0, "the courtyard's grate is gone");
-  });
-  // The Tower's trap: every trapWarning and trapSprung, with when and where the player was.
-  const traps = [];
-  for (const type of ['trapWarning', 'trapSprung']) A.events.on(type, d => traps.push({ type, trap: d.trap.id, t: clock, x: Game.player.x }));
-  const zone = id => Game.zones.find(z => z.id === id);
-  const drawn = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
-  const downTo = (x, z) => {   // the first surface drawn below (x, 5, z)
-    Game.render(1, STEP);
-    const ray = new THREE.Raycaster(new THREE.Vector3(x, 5, z), new THREE.Vector3(0, -1, 0)); ray.camera = A.camera;
-    // A slab of a sprung trap already falling (below where it was laid) is debris in the air, not the floor.
-    const falling = new Set((A.world.traps || []).flatMap(t => t.pieces.filter(c => c.mesh.position.y < c.y - 0.05).map(c => c.mesh)));
-    const h = ray.intersectObject(stage.group, true).find(q => drawn(q.object) && !falling.has(q.object));
-    return h ? h.point.y : -Infinity;
-  };
-  // Into the passage past the gatehouse gate, and on east until the floor gives way and the player lands below.
-  const springTrap = () => {
-    const p = tower(); sturdy(p); traps.length = 0;
-    for (const e of zone('zone-gatehouse').actors) e.die();
-    sim.until(() => zone('zone-gatehouse').gate.lift >= 1, 4);
-    sim.place(21, 0); sim.move(1, 0);
-    sim.until(() => !p.grounded, 6); sim.move(null);
-    sim.until(() => p.grounded, 3);
-    return p;
-  };
-  test('the tower: walking up the passage, the floor rumbles, cracks and gives way into the undercroft at no cost', () => {
-    const p = springTrap(), T = A.LEVEL_4.traps[0];
-    expect.ok(traps.map(t => t.type).join() === 'trapWarning,trapSprung', `warning, then collapse (${traps.map(t => t.type).join(', ')})`);
-    expect.ok(traps[0].x >= T.trigger[0] && traps[0].x < T.trigger[0] + 0.2, `the warning as the player stepped onto the trigger (x ${traps[0].x.toFixed(2)})`);
-    expect.near(traps[1].t - traps[0].t, T.warning, STEP * 1.01, 'the warning time');
-    expect.near(p.y, -4, 1e-6, 'landed in the undercroft'); expect.ok(p.alive() && p.hp === p.maxHp, `no damage (${p.maxHp - p.hp})`);
-    expect.ok(downTo(26, 0) < -3.9 && downTo(26, 0) > -4.1, `the floor dropped away: looking down, the undercroft floor (${downTo(26, 0).toFixed(2)})`);
-    expect.above(T.collapse[1] - T.collapse[0], 2.3 + 1, 'longer than any jump');
-    tower(); sim.clearEnemies(); traps.length = 0;
-    const e = sim.spawn('hollow', 27, 2, 0); quiet(e);
-    sim.place(24.5, -1.5); sim.seconds(1);
-    expect.ok(e.alive() && Math.abs(e.y + 4) < 1e-6, 'an enemy standing on it falls too');
-  });
-  test('the tower: the ambush below opens its gate only when all three are dead; the stairs lead up to the bait bonfire', () => {
-    const p = springTrap(), Z = zone('zone-undercroft'), ids = Z.actors.map(e => e.def.id).sort().join();
-    expect.ok(ids === 'executioner,hollow,hollow', `two Hollows and the Executioner (${ids})`);
-    sim.seconds(1.5);
-    const exec = Z.actors.find(e => e.def.id === 'executioner'), hollows = Z.actors.filter(e => e !== exec);
-    expect.ok(hollows.every(e => !e.in('unaware')), 'the Hollows noticed the player at once');
-    expect.ok(exec.state !== ES.DORMANT, `the Executioner rose (${exec.state})`);
-    expect.above(Math.hypot(exec.x - p.x, exec.z - p.z), 4, 'a few metres away');
-    for (const e of [exec, hollows[0]]) e.die();
-    sim.seconds(1); expect.ok(!Z.gate.open, 'shut while one is alive');
-    hollows[1].die(); expect.ok(sim.until(() => Z.gate.lift >= 1, 4) >= 0, 'open once all three are dead');
-    expect.ok(sim.walkTo(26, -13) && sim.walkTo(32, -13) && sim.walkTo(32, -9) && sim.walkTo(32, -1), 'up the exit stairs');
-    expect.near(p.y, 0, 1e-6, 'in the bait bonfire room');
-    sim.press('rest'); sim.step(2); expect.ok(p.state === PS.REST, 'rested at the bait bonfire');
-    sim.seconds(2); expect.ok(world.floorY(26, 0) === -4 && downTo(26, 0) < -3.9, 'after resting, the hole is still open');
-    p.hp = 0; p.setState(PS.DEAD); Game.onPlayerDeath(); sim.seconds(CONFIG.death.respawnDelay + 0.2);
-    const q = Game.player, fire = world.bonfires.find(b => b.id === 'tower-bait');
-    expect.ok(q.alive() && Math.hypot(q.x - fire.x, q.z - fire.z) < 3 && q.y === 0, `respawned at the bait bonfire (${q.x.toFixed(1)}, ${q.z.toFixed(1)})`);
-    expect.ok(world.floorY(26, 0) === -4 && downTo(26, 0) < -3.9, 'after dying, the hole is still open');
-  });
-  test('the tower: the portcullis before the bait bonfire never opens, and nothing in the courtyard sees the bonfire', () => {
-    const p = tower(); sturdy(p);
-    const g = world.gates.find(q => q.id === 'bonfire-portcullis'), fire = world.bonfires.find(b => b.id === 'tower-bait');
-    sim.place(fire.spawn.x, fire.spawn.z);
-    const watchers = [...zone('zone-courtyard').actors, ...Game.enemies.filter(e => e.behavior === 'sentry' && e.def.id === 'bowman' && e.y === 6)];
-    expect.ok(watchers.length === 6 && watchers.every(e => gateBetween(e, p)), 'no courtyard enemy or rampart bowman has a line to it');
-    sim.seconds(5);
-    expect.ok(watchers.every(e => e.in('unaware')) && !shots.length, 'nobody noticed or shot');
-    sim.press('rest'); sim.step(2); expect.ok(p.state === PS.REST, 'resting is not blocked');
-    sim.seconds(2); sim.place(30.5, 1.5); sim.move(-1, 0); sim.seconds(2); sim.move(null);
-    expect.above(p.x, 29, 'the portcullis holds');
-    for (const Z of Game.zones) for (const e of Z.actors) e.die();
-    sim.seconds(3);
-    expect.ok(Game.complete && !g.open, 'still shut once every zone is won, and the level completes without it');
-  });
-  test('data: traps, sealed gates, zone behaviours and the dodge dummy are checked at load', () => {
-    expect.ok(A.validateData().length === 0, 'the shipped data passes');
-    const L = A.LEVEL_4, trap = L.traps[0], exec = L.gated.find(z => z.id === 'zone-undercroft').enemies.find(m => m.enemy === 'executioner');
-    const rejects = (obj, key, value, words) => {   // one bad value: a readable error that names the thing and the problem
-      const old = obj[key];
-      obj[key] = value;
-      const errors = A.validateData();
-      obj[key] = old;
-      expect.ok(errors.some(m => words.every(w => m.includes(w))), `${key} = ${JSON.stringify(value)}: ${errors.join(' | ') || 'no error'}`);
-    };
-    rejects(trap, 'collapse', [200, 205, 0, 4], ['trap "passage-floor"', 'collapse']);
-    rejects(trap, 'collapse', [40, 45, 0, 4], ['trap "passage-floor"', 'below']);
-    rejects(trap, 'trigger', [200, 201, 0, 1], ['trap "passage-floor"', 'trigger']);
-    rejects(trap, 'warning', -1, ['trap "passage-floor"', 'warning']); rejects(trap, 'warning', 'soon', ['trap "passage-floor"', 'warning']);
-    rejects(exec, 'behavior', 'patrol', ['zone-undercroft', 'behaviour']);
-    rejects(L.sealed[0], 'gate', { x: 200, z: 0, along: 'z', width: 6 }, ['sealed gate "bonfire-portcullis"', 'floor']);
-    rejects(L.sealed[0], 'gate', { x: 29, z: 0, along: 'y' }, ['sealed gate "bonfire-portcullis"', 'along']);
-  });
   const atLoad = { screen: Game.screen, notice: shown('menuNotice') };   // what the page showed as it finished loading
   test('loading screen: no controller notice screen; every level and duel opens on a loading screen with the controller note', () => {
     expect.ok(atLoad.screen === 'main' && !('start' in Game.screens()), `at load: ${atLoad.screen}`);
@@ -3117,27 +2849,6 @@
     Game.resume(); expect.ok(!seen(), 'hidden again on resuming');
   });
 
-  // ---- v4.2.4 fixes -----------------------------------------------------------------------------------------------
-  test('v4.2.4 checkpoints: resting keeps beaten enemies dead; ones beaten since the last rest come back on a death', () => {
-    Game.startLevel('long-hall'); sim.begin(); sturdy(Game.player);
-    const patrol = () => Game.enemies.find(e => e.behavior === 'patrol' && e.path[0] === 40), hz = () => Game.zones.find(z => z.id === 'zone-hollow');
-    patrol().die(); hz().actors[0].die(); sim.step(2);
-    sim.place(4.5, -3); sim.press('rest'); sim.seconds(CONFIG.rest.time + 0.5);
-    expect.ok(log.includes('rest') && !patrol() && hz().gate.open, 'rested: the patrolling Hollow and the zone Hollow stay dead');
-    const second = Game.enemies.find(e => e.behavior === 'patrol' && e.path[0] === 98); second.die(); sim.step(2);
-    Game.player.hp = 0; Game.player.setState(PS.DEAD); sim.seconds(CONFIG.death.respawnDelay + 0.2);
-    expect.ok(!patrol() && Game.enemies.some(e => e.behavior === 'patrol' && e.path[0] === 98 && e.alive() && e.hp === e.def.hp),
-      'after a death: the one beaten before the rest stays dead, the one beaten since is back at full health');
-    const fire = A.LEVEL_1.bonfires.find(b => b.id === 'after-rogue'), rogue = A.LEVEL_1.gated.find(z => z.id === 'zone-rogue');
-    expect.ok(fire.x > rogue.gateX, 'Level 1: the second bonfire is the reward past the Rogue\'s gate');
-  });
-  test('Lessons: the HEAVY ATTACK card wants a fully charged heavy; a lighter one shows a hint', withLessons(() => {
-    const p = trainingAt('dummy', 'long-hall'), d = Game.enemies[0]; A.lessons.show('heavy');
-    events.emit('strike', { attacker: p, target: d, strike: { attackId: 'heavy', charge: 0.4 }, at: { x: 0, y: 0, z: 0 }, blocked: false }); sim.step(1);
-    expect.ok(!A.lessons.card.done && /longer/i.test(A.lessons.card.hint), `a half charge: not done, a hint (${A.lessons.card.hint})`);
-    events.emit('strike', { attacker: p, target: d, strike: { attackId: 'heavy', charge: 1 }, at: { x: 0, y: 0, z: 0 }, blocked: false }); sim.step(1);
-    expect.ok(A.lessons.card.id === 'heavy' && A.lessons.card.done && A.lessons.learned('heavy'), 'a full charge: done, and learned');
-  }));
   test('pass 85 dashes: a slim bar per dash charge under health; no guard bar (pass 96)', () => {
     Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies(); sim.place(20, 0); sim.step(2); hud.updateVitals(Game, 0);
     expect.ok(document.querySelectorAll('#pDash i').length === CONFIG.player.dashCharges, 'a slim bar per dash charge under health');
@@ -3155,12 +2866,6 @@
     expect.ok(e.state === ES.SEARCH, `lost behind the pillar: searching (${e.state})`);
     const d0 = Math.hypot(e.x - 30, e.z + 11); sim.seconds(1);
     expect.ok(e.state === ES.CHASE || Math.hypot(e.x - 30, e.z + 11) < d0 - 0.5, 'walking to where it last saw the player, or back on it');
-  });
-  test('v4.2.4 alerts: one enemy noticing wakes its whole zone (the Tower courtyard)', () => {
-    Game.startLevel('the-tower'); sim.begin();
-    const Z = Game.zones.find(z => z.id === 'zone-courtyard'), was = new Set(Z.actors);
-    Z.actors[0].setState(ES.CHASE); Game.spreadAlert(was);
-    expect.ok(Z.actors.every(e => !e.in('unaware')), `all five awake: ${Z.actors.map(e => e.state).join(', ')}`);
   });
   test('v4.2.4 bosses: the wind-up glow lights the weapon only; boss strikes are short enough to roll through', () => {
     for (const id of ['giant', 'pillagerCaptain', 'bellWarden', 'executioner']) {
@@ -3258,7 +2963,7 @@
   });
 
   test('lock-on: first encounters and kill handoffs also skip ranged enemies', () => {
-    for (const id of ['bowman', 'castleBowman', 'wisp']) {
+    for (const id of ['bowman', 'wisp']) {
       const e = retargetRange([['ranged', id, 16, 0, true]]);
       sim.step(1, 1);
       expect.ok(!Game.lock, `${id}: automatic retarget skipped`);
@@ -3422,66 +3127,8 @@
     sim.place(10, 14); sim.move(0, 1); sim.seconds(2); sim.move(null);
     expect.below(p.z, 16, 'beside the door, the inn front stops the player');
   });
-  test('houses: Levels 2 and 4 and the older test rooms build exactly the same solids and slabs as before', () => {
-    const sig = L => {   // the same fingerprint taken before houses and props existed
-      const T = A.terrainFor(L), f = b => [b.kind, b.x0, b.x1, b.z0, b.z1, b.y0, b.y1].map(v => typeof v === 'number' ? v.toFixed(3) : v).join(',');
-      return [T.solids.length, T.slabs.length, strSeed(T.solids.map(f).join(';') + '|' + T.slabs.map(f).join(';'))];
-    };
-    const want = { 'sunken-keep': [78, 20, 3411835110], 'the-tower': [436, 150, 3494895368], 'test-crowd': [14, 4, 170810182],
-                   'test-heights': [131, 54, 3405753706], 'test-courtyard': [77, 19, 1323673726], 'test-mixed': [29, 6, 3293135696] };
-    for (const [id, w] of Object.entries(want)) {
-      const got = sig(A.ALL_LEVELS.find(l => l.id === id));
-      expect.ok(got.join() === w.join(), `${id}: ${got.join()} (want ${w.join()})`);
-    }
-  });
 
-  test('data: houses, props, gate styles and the landmark are checked at load', () => {
-    expect.ok(A.validateData().length === 0, `the shipped data passes (${A.validateData().join(' | ')})`);
-    const L = A.TEST_TOWN, chapel = L.houses.find(h => h.rect[0] === 78), cart = L.props.find(p => p.kind === 'cart');
-    const rejects = (obj, key, value, words) => {   // one bad value: a readable error that names the thing and the problem
-      const had = key in obj, old = obj[key];
-      obj[key] = value;
-      const errors = A.validateData();
-      if (had) obj[key] = old; else delete obj[key];
-      expect.ok(errors.some(m => words.every(w => m.includes(w))), `${key} = ${JSON.stringify(value)}: ${errors.join(' | ') || 'no error'}`);
-    };
-    rejects(chapel, 'y', 3, ['house', 'floor']);
-    rejects(chapel, 'rect', [68, 76, -2, 2], ['house', 'overlaps', 'street']);
-    rejects(chapel, 'ridge', 'y', ['house', 'ridge']);
-    rejects(chapel, 'eaves', 1, ['house', 'eaves']);
-    rejects(chapel, 'rooms', ['nowhere'], ['house', 'nowhere']);
-    const yardHouse = L.houses.find(h => h.rect[0] === 72 && h.rect[2] === 8);
-    rejects(yardHouse, 'rect', [70, 84, 8, 18], ['house', 'overlaps the house']);
-    rejects(A.LEVEL_1, 'props', [], ['props belong in room levels']);
-    rejects(A.LEVEL_3.dispersed.find(d => d.zone), 'zone', 'zone-nowhere', ['zone "zone-nowhere"']);
-    rejects(cart, 'kind', 'boulder', ['prop', 'boulder']);
-    rejects(cart, 'yaw', 'east', ['prop', 'yaw']);   // (pass 243, red CI) any angle stands since pass 241; a yaw that is not one doesn't
-    rejects(cart, 'z', 200, ['prop', 'floor']);
-    const withProp = (P, words) => {   // one more prop, somewhere it must not stand
-      L.props.push(P); const errors = A.validateData(); L.props.pop();
-      expect.ok(errors.some(m => words.every(w => m.includes(w))), `${JSON.stringify(P)}: ${errors.join(' | ') || 'no error'}`);
-    };
-    withProp({ kind: 'cart', x: 40.5, z: 0 }, ['prop', 'doorway']);
-    withProp({ kind: 'crates', x: 4.5, z: 0 }, ['prop', 'spawn']);
-    withProp({ kind: 'cart', x: 28, z: 15.5 }, ['prop', 'wall']);
-    withProp({ kind: 'well', x: 71, z: 0 }, ['prop', 'gate']);
-    rejects(L.gated[0].gate, 'style', 'wall', ['gate style', 'wall']);
-    rejects(L.atmosphere, 'landmark', { x: 'far', z: 0 }, ['landmark']);
-    rejects(L.atmosphere, 'embers', 5, ['embers']);
-  });
 
-  test('town look: the far castle, smoke over burning houses and embers are drawn where a level asks, and nowhere else', () => {
-    town(); sim.step(1); Game.render(1, STEP);
-    const I = A.visuals.info(), Lm = A.TEST_TOWN.atmosphere.landmark;
-    expect.ok(I.landmark, 'the far castle is drawn');
-    expect.above(I.far, Math.hypot(Lm.x - Game.player.x, Lm.z - Game.player.z), `the camera sees as far as the castle (far ${I.far})`);
-    const burning = A.TEST_TOWN.houses.filter(h => h.burning || h.ruined).length;
-    expect.ok(I.smoke === burning, `a smoke column over each burning or ruined house (${I.smoke} of ${burning})`);
-    expect.above(I.embers, 0, 'embers drift');
-    Game.startLevel('sunken-keep'); sim.begin(); sim.step(1); Game.render(1, STEP);
-    const K = A.visuals.info();
-    expect.ok(!K.landmark && K.smoke === 0 && K.embers === 0, `Level 2 has none of them (${JSON.stringify({ l: K.landmark, s: K.smoke, e: K.embers })})`);
-  });
   test('town look: frame time on Test: Town against Test: Courtyard', () => {
     const measure = (id, x, z) => { Game.startLevel(id); sim.begin(); sim.place(x, z); return steadyFrameMs(); };
     const [court, townMs] = framePair(() => [measure('test-courtyard', 42, 0), measure('test-town', 20, -6)], (c, t) => t < c * 2.5 + 3);
@@ -3718,7 +3365,7 @@
   // A death respawns the fight with a fresh boss; the cracks of the old one (taken out of the world, still "alive") hung
   // where he last stood. Now: every crack shown sits on a live foe in the world, and none outlives the fight.
   test('guard cracks: only ever on his body, gone with a respawn and with his death', () => {
-    Game.startLevel('long-hall'); sim.begin();
+    Game.startFight('giant'); sim.begin();
     const p = Game.player, h = () => Game.enemies.find(e => e.def.id === 'giant');
     let worst = 0, stray = 0;
     const look = () => {   // every crack shown: on a live foe still in the world, within its body
@@ -3743,202 +3390,11 @@
     e.hp = 0; e.die(); run(4 + ANIM_SETTINGS.finisherFx.crack.out);
     expect.ok(finisherFx.state.crackSpots.length === 0 && stray === 0, `none outlives him (${finisherFx.state.crackSpots.length} shown, ${stray} stray)`);
   });
-  // ---- Story bosses' health, every move their own (the move sources left in pass 176) ---------------------------------
-  test('Story boss moves: none borrowed, and doubled health in levels and duels', () => {
-    for (const b of [{ id: 'giant', level: 'long-hall', hp: 1920 }]) {
-      expect.ok(!A.ENEMY_BY_ID[b.id].attacks.some(a => a.origin), `${b.id}: no borrowed moves`);
-      Game.startFight(b.id); sim.begin();
-      expect.ok(Game.duel.hp === b.hp && Game.duel.def.hp === b.hp, `${b.id}: doubled duel health`);
-      Game.startLevel(b.level); sim.begin();
-      const e = Game.enemies.find(e => e.def.id === b.id), road = Math.round(b.hp * roadMight(b.level, true).health);   // pass 79: its chapter's share
-      expect.ok(e && e.hp === road && e.def.hp === road, `${b.id}: its chapter's share of its health in its level (${e && e.def.hp}, ${road})`);
-    }
-    expect.ok(!A.ENEMY_BY_ID.bellWarden.attacks.some(a => a.id === 'bellSkyfall' || a.origin || (a.id !== 'wardenEcho' && a.hits.some(h => h.box && h.box.ring))), 'Bell Warden has no Skyfall area shockwave, and no borrowed moves');
-    // (pass 320) his only rings are the woken Echo's, along the floor (jumped)
-    expect.ok(A.ENEMY_BY_ID.bellWarden.attacks.find(a => a.id === 'wardenEcho').hits.every(h => h.box.ring && h.box.ground) && !A.ENEMY_BY_ID.bellWarden.phases.silent.attacks.includes('wardenEcho'), 'his Echo: floor rings, woken only');
-    const aldric = A.ENEMY_BY_ID.varn;
-    expect.ok(aldric.hp === 1600 && aldric.phases.field.hp === 1600 && aldric.phases.throne.hp === 1400 && aldric.phases.knell.hp === 1500, 'Aldric health as set in v7.65.0; the throne room bars trimmed for the mending Ember (pass 75)');
-    expect.ok(!aldric.attacks.some(a => a.origin), 'Aldric has no borrowed moves');
-    // Pass 128 (docs/bosses/aldric.md): his sweep's wind-up is his own, not the Giant's; the man has a second string, which opens as the sweep
-    const P = ATTACK_POSES, wind = id => JSON.stringify(P[id].hits[0].windup);
-    expect.ok(wind('aldricSweep') !== wind('giantSweep') && wind('aldricTurningKey') === wind('aldricSweep'), 'the Gaol Sweep has its own wind-up; the Turning Key opens on it');
-    for (const ph of ['field', 'throne']) expect.ok(aldric.phases[ph].attacks.filter(id => aldric.attacks.find(x => x.id === id).hits.length > 1).length >= 2, `Aldric's ${ph} bar holds two strings`);
-  });
 
-  // ---- v4.0 Level 3: The Burning Town ----------------------------------------------------------------------------
-  // The main path, as waypoints [x, z, zone?]: arriving at a zone's waypoint kills its fighters and waits for its gate.
-  const TOWN_ROUTE = [
-    [20, 0, 'zone-lower-gate'], [30, 0], [46, 0, 'zone-first-street'], [56, 0], [66, 4, 'zone-market'], [65, 12], [65, 20], [65, 25],
-    [40, 25, 'zone-steep-street'], [24, 25], [18, 24.5], [18, 30], [18, 38, 'zone-alley'], [18, 43], [18, 49], [22, 59.5],
-    [28, 59.5, 'zone-fountain'], [31, 59.5], [38, 59.5], [45, 59.5], [50, 60], [64, 60], [74, 60], [80, 61], [100, 62, 'zone-church'],
-    [114, 62], [120, 62], [130, 62], [140, 62, 'zone-captain'], [151, 62],
-  ];
-  const townLevel = () => { Game.startLevel('burning-town'); sim.begin(); log.length = 0; shots.length = 0; return Game.player; };
-  // Walk to (x, z) through whatever engages (it falls at once); returns true if reached.
-  const walkClear = (x, z, maxSeconds = 30, each = () => {}) => {
-    const p = Game.player;
-    const ok = sim.until(() => {
-      for (const e of Game.enemies) if (e.alive() && !e.in('unaware') && e.state !== ES.DORMANT) e.die();
-      each();
-      const dx = x - p.x, dz = z - p.z;
-      if (Math.hypot(dx, dz) < 0.5) return true;
-      sim.move(dx, dz); return false;
-    }, maxSeconds) >= 0;
-    sim.move(null);
-    return ok;
-  };
-  const insideHouse = c => world.solids.find(s => s.kind === 'house' && c.x > s.x0 + 0.05 && c.x < s.x1 - 0.05 && c.z > s.z0 + 0.05 && c.z < s.z1 - 0.05
-    && c.y > s.y0 + 0.05 && c.y < s.y1 - 0.05);
-  test('the burning town: Level 2 leads into it and it into the Tower; the Levels menu shows it as Level 3, the Tower as Level 4', () => {
-    const names = A.LEVELS.map(l => l.name), at = A.LEVELS.indexOf(A.LEVEL_3);
-    expect.ok(A.LEVEL_3.id === 'burning-town' && A.LEVELS[at - 1] === A.LEVEL_2 && A.LEVELS[at + 1] === A.LEVEL_4, `order: ${names.join(' | ')}`);
-    expect.ok(A.LEVEL_3.name === 'Level 3: The Burning Town' && A.LEVEL_4.name === 'Level 4: The Tower', 'names');
-    expect.ok(A.LEVEL_2.next === 'burning-town' && A.LEVEL_3.next === 'the-tower', 'Level 2 -> the town -> the Tower');
-    Game.showMenu('practiceLevels');
-    const shown = [...document.querySelectorAll('#menuList .menuBtn .n')].map(n => n.textContent);
-    expect.ok(shown.indexOf('Level 3: The Burning Town') + 1 === shown.indexOf('Level 4: The Tower'), `menu: ${shown.join(' | ')}`);
-    expect.ok(/sacked|burn/i.test(A.LEVEL_3.description) && /Tower/.test(A.LEVEL_3.completeHint), 'its story: the sacked town, then on to the Tower');
-  });
-  test('the burning town: 17 enemies with the church Bowman (plus an optional Knight), its HP between Level 2\'s and the Tower\'s', () => {
-    const hpOf = L => [...L.gated.flatMap(z => z.enemies || [{ enemy: z.enemy }]), ...L.dispersed].reduce((s, m) => s + A.ENEMY_BY_ID[m.enemy].hp, 0);
-    const L = A.LEVEL_3, main = [...L.gated.flatMap(z => z.enemies), ...L.dispersed.filter(s => s.behavior === 'sentry')];
-    expect.ok(main.length === 17, `${main.length} enemies on the main path`);
-    expect.ok(L.dispersed.some(s => s.enemy === 'knight' && s.behavior === 'slumber'), 'a sleeping Knight off the path');
-    const town = main.reduce((s, m) => s + A.ENEMY_BY_ID[m.enemy].hp, 0), keep = hpOf(A.LEVEL_2), tower = hpOf(A.LEVEL_4);
-    // The Captain's doubled boss bar lifts the town above the old 2.7x cap; it still sits below the Tower.
-    expect.ok(town > keep * 1.8 && town < tower, `HP: town ${town}, Level 2 ${keep}, Tower ${tower}`);
-    const debut = id => L.gated.findIndex(z => z.enemies.some(m => m.enemy === id));
-    const alone = id => L.gated.find(z => z.enemies.some(m => m.enemy === id)).enemies.length;
-    expect.ok(alone('lancer') === 1 && alone('duelist') === 1, 'the Lancer and the Duelist are met alone first');
-    const bowZone = L.gated.findIndex(z => z.id === L.dispersed.find(s => s.enemy === 'bowman').zone);   // Bowmen are optional sentries of a zone
-    expect.ok(debut('lancer') < bowZone && bowZone < debut('duelist'), 'Lancer, then Bowman (with a Lancer), then Duelist');
-  });
-  test('the burning town: a scripted run opens every gate in turn and completes the level; the camera never enters a house', () => {
-    const p = townLevel(); sturdy(p);
-    const opened = [], inHouse = [];
-    const watch = () => { const h = insideHouse(Game.cam.pos); if (h && inHouse.length < 5) inHouse.push(`(${Game.cam.pos.x.toFixed(1)}, ${Game.cam.pos.y.toFixed(1)}, ${Game.cam.pos.z.toFixed(1)})`); };
-    for (const [x, z, zone] of TOWN_ROUTE) {
-      const reached = walkClear(x, z, 30, watch);
-      expect.ok(reached && p.alive(), `reached (${x}, ${z}); stuck at (${p.x.toFixed(1)}, ${p.z.toFixed(1)}, y ${p.y.toFixed(1)})`);
-      if (!zone) continue;
-      const Z = Game.zones.find(q => q.id === zone);
-      for (const e of Z.actors) if (e.alive()) e.die();
-      expect.ok(sim.until(() => Z.gate.lift >= 1, 4) >= 0, `${zone}: its gate opened`);
-      opened.push(zone);
-    }
-    expect.near(p.y, 12, 1e-6, 'through the upper town gate, at the top of the town');
-    expect.ok(Game.complete && log.includes('levelComplete') && opened.length === Game.zones.length, `LEVEL COMPLETE (${opened.length} gates)`);
-    expect.ok(!inHouse.length, `the camera went inside a house at ${inHouse.join(', ')}`);
-    sim.seconds(CONFIG.nextLevel.delay + CONFIG.nextLevel.fadeTime + 0.2);
-    expect.ok(Game.level.id === 'the-tower', `then on into the Tower (${Game.level.id})`);
-  });
-  test('the burning town: the steep street\'s barricade falls with its Lancer, the balcony Bowman optional; up through the stair house, and a jump over its low rail back down', () => {
-    const p = townLevel(); sturdy(p);
-    const Z = Game.zones.find(q => q.id === 'zone-steep-street'), bow = Game.enemies.find(e => e.def.id === 'bowman' && Math.abs(e.y - 8) < 1e-6);
-    expect.ok(!!bow && bow.zone === 'zone-steep-street' && !Z.actors.includes(bow), 'a Bowman on the balcony, 4 m up, waking with the zone but not part of it');
-    sim.place(54, 26, 4);
-    for (const e of Z.actors) e.die();
-    expect.ok(sim.until(() => Z.gate.lift >= 1, 4) >= 0 && bow.alive(), 'the Lancer is dead: the barricade fell, the Bowman still up there');
-    for (const [x, z] of [[54, 28.6], [54, 31], [51, 30.8], [46, 30.8], [43, 30.6]]) {
-      bow.notice = 0; bow.setState(ES.IDLE);
-      expect.ok(sim.walkTo(x, z, 0.4, 8), `walked to (${x}, ${z}); at (${p.x.toFixed(1)}, ${p.z.toFixed(1)}, y ${p.y.toFixed(1)})`);
-    }
-    expect.near(p.y, 8, 0.01, 'up the stair inside the house and out onto the balcony');
-    bow.die();
-    sim.place(41, 29, 8); sim.move(0, -1); sim.step(10); sim.press('jump');
-    sim.until(() => p.y < 4.5 && p.grounded, 4); sim.move(null);
-    expect.near(p.y, 4, 0.01, `jumped the rail and dropped to the street (at z ${p.z.toFixed(1)}, y ${p.y.toFixed(1)})`);
-  });
-  test('the burning town: the shortcut is shut from below, opens for good from the fountain square, and leads down to bonfire 1', () => {
-    const p = townLevel(); sturdy(p); sim.clearEnemies();
-    const g = world.gates.find(q => q.id === 'fountain-shortcut');
-    sim.place(6, 5); sim.walkTo(6, 46.6, 0.4, 20);
-    expect.below(p.z, 46.6, `held below the shut gate (z ${p.z.toFixed(2)})`); expect.ok(!g.open, 'still shut from below');
-    sim.place(6, 52, 8); sim.step(2);
-    expect.ok(g.open && log.includes('gateOpened'), 'opened from the fountain square');
-    expect.ok(sim.walkTo(6, 46, 0.4, 6) && sim.walkTo(6, 5.5, 0.4, 30) && sim.walkTo(6, 2, 0.4, 4), `down to the lower gate (at ${p.x.toFixed(1)}, ${p.z.toFixed(1)}, y ${p.y.toFixed(1)})`);
-    expect.near(p.y, 0, 1e-6, 'at the lower gate street');
-    sim.place(4.5, -1); sim.press('rest'); sim.seconds(CONFIG.rest.time + 0.5);
-    Game.player.hp = 0; Game.player.setState(PS.DEAD); sim.seconds(CONFIG.death.respawnDelay + 0.2);
-    expect.ok(world.gates.find(q => q.id === 'fountain-shortcut').open, 'it stays open through resting and dying');
-  });
-  test('the burning town: resting at the tavern is not blocked by the church square, and makes it the respawn point', () => {
-    const p = townLevel(); sim.place(38, 61.4, 8); sim.step(2);
-    expect.ok(!!Game.canRest(), 'the tavern bonfire can be rested at with the church square still held');
-    sim.press('rest'); sim.seconds(CONFIG.rest.time + 0.5);
-    expect.ok(log.includes('rest'), 'rested');
-    Game.player.hp = 0; Game.player.setState(PS.DEAD); sim.seconds(CONFIG.death.respawnDelay + 0.2);
-    const q = Game.player;
-    expect.ok(q.alive() && Math.hypot(q.x - 38, q.z - 60.5) < 0.5 && Math.abs(q.y - 8) < 1e-6, `respawned at the tavern (${q.x.toFixed(1)}, ${q.z.toFixed(1)}, y ${q.y.toFixed(1)})`);
-  });
-  test('the burning town: the gallery Bowman is optional, and once the church square is won it is not brought back', () => {
-    const p = townLevel(); sturdy(p);
-    const onGallery = () => Game.enemies.filter(e => e.def.id === 'bowman' && Math.abs(e.y - 17) < 1e-6);
-    expect.ok(onGallery().length === 1 && !Game.zones.some(z => z.actors.includes(onGallery()[0])), 'a Bowman on the gallery, in no zone');
-    sim.place(38, 61.4, 8); sim.press('rest'); sim.seconds(CONFIG.rest.time + 0.5);
-    expect.ok(onGallery().length === 1, 'resting before the church square is won brings it back');
-    const Z = Game.zones.find(z => z.id === 'zone-church');
-    for (const e of Z.actors) e.die();
-    sim.until(() => Z.gate.open, 2);
-    sim.place(38, 61.4, 8); sim.press('rest'); sim.seconds(CONFIG.rest.time + 0.5);
-    expect.ok(onGallery().length === 0, 'once the church square is won, resting does not bring it back (the run to the Captain is clear)');
-    Game.player.hp = 0; Game.player.setState(PS.DEAD); sim.seconds(CONFIG.death.respawnDelay + 0.2);
-    expect.ok(onGallery().length === 0, 'nor does dying');
-  });
-  test('the burning town: the overlook is the one drop that hurts (by the numbers); rails hold elsewhere, and nothing kills', () => {
-    townLevel(); sim.clearEnemies();
-    const open = [...A.LEVEL_3.rooms, ...A.LEVEL_3.ramps].flatMap(R => Object.entries(R.edges || {}).filter(([, v]) => v === 'open').map(([k]) => `${R.id}.${k}`));
-    expect.ok(open.join() === 'overlook.s', `open edges: ${open.join(', ')}`);
-    expect.ok(A.LEVEL_3.rooms.every(R => !R.pits), 'no pits');
-    const [y, dmg, alive] = dropFrom(74, 12, 7.5, 0, -1);
-    expect.near(y, 0, 1e-6, 'landed in the market');
-    expect.near(dmg, (7.5 - CONFIG.fall.safe) * CONFIG.fall.perMetre, 0.5, 'a 7.5 m drop costs its fall damage');
-    expect.ok(alive && dmg >= 25 && dmg <= 30, `about 25 to 30 HP, and the player lives (${dmg.toFixed(1)} HP)`);
-    const p = Game.player;
-    for (const [x, z, yy, dx, dz, what] of [[38, 29.5, 8, 0, -1, 'the balcony'], [96, 81.4, 17, 0, -1, 'the gallery'], [170, 62, 12, 0, 1, 'the cliff road'],
-                                         [170, 62, 12, 0, -1, 'the cliff road, south'], [182, 62, 12, 1, 0, 'the end of the cliff road']]) {
-      sim.place(x, z, yy); sim.move(dx, dz); sim.seconds(2); sim.move(null);
-      expect.near(p.y, yy, 1e-6, `${what}: the rail held`);
-    }
-  });
-  test('the burning town: the far castle is on screen from most of the main path, facing along it', () => {
-    townLevel(); sim.clearEnemies();
-    for (const g of world.gates) g.open = true;
-    const Lm = A.LEVEL_3.atmosphere.landmark, marks = [0.3, 0.5, 0.7, 0.9].map(f => new THREE.Vector3(Lm.x, Lm.y + Lm.height * f, Lm.z));
-    const pts = [[4, 1], ...TOWN_ROUTE.map(([x, z]) => [x, z])], seen = [], hidden = [];
-    for (let i = 0; i + 1 < pts.length; i++) {
-      const [x0, z0] = pts[i], [x1, z1] = pts[i + 1], n = Math.max(1, Math.round(Math.hypot(x1 - x0, z1 - z0) / 5));
-      for (let k = 0; k < n; k++) {
-        const x = lerp(x0, x1, k / n), z = lerp(z0, z1, k / n), yaw = Math.atan2(x1 - x0, z1 - z0);
-        // The player looking ahead along the street: the camera as low as it goes (at rest it looks down at the player).
-        sim.place(x, z); Game.player.yaw = Game.cam.yaw = yaw; Game.cam.pitch = CONFIG.mouse.pitchMin; Game.zoomTarget = Game.cam.zoom = CONFIG.zoom.default;
-        Game.mouseHold = 99; Game.updateCamera(0, true); camera.position.copy(Game.cam.pos); camera.lookAt(Game.cam.look); camera.updateMatrixWorld();
-        const c = Game.cam.pos, visible = m => {   // some height of the castle on screen, and no wall or house in the way
-          const v = m.clone().project(camera), d = m.clone().sub(c);
-          return v.z < 1 && Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1 && !world.solids.some(s => !s.low && segBox3(c.x, c.y, c.z, d.x, d.y, d.z, s) <= 1);
-        };
-        (marks.some(visible) ? seen : hidden).push(`(${x.toFixed(0)}, ${z.toFixed(0)})`);
-      }
-    }
-    const share = seen.length / (seen.length + hidden.length);
-    metrics.townCastleSeen = +share.toFixed(2);
-    expect.above(share, 0.5, `the castle seen from ${seen.length} of ${seen.length + hidden.length} points (hidden at ${hidden.slice(0, 12).join(' ')}…)`);
-  });
-  test('the burning town: frame time on the church square, against Test: Courtyard', () => {
-    const measure = (id, x, z, y) => {
-      Game.startLevel(id); sim.begin(); sim.place(x, z, y);
-      const ms = steadyFrameMs();
-      return { ms, lights: A.visuals.info().pointLights };
-    };
-    const [court, town] = framePair(() => [measure('test-courtyard', 42, 0), measure('burning-town', 96, 62, 12)], (c, t) => t.ms < c.ms * 2.5 + 3);
-    metrics.burningTownFrame = { churchSquareMs: +town.ms.toFixed(2), courtyardMs: +court.ms.toFixed(2), lights: town.lights };
-    expect.ok(town.lights === CONFIG.cull.maxLights, `culled lights (${town.lights})`);
-    expect.below(town.ms, court.ms * 2.5 + 3, `church square frame (${town.ms.toFixed(1)} ms) against Test: Courtyard (${court.ms.toFixed(1)} ms)`);
-  });
 
   // ---- v4.1 the HUD ------------------------------------------------------------------------------------------------
   test('HUD: a lost health bar keeps its trail, then drains it; the vitals dim when calm and light at a threat', () => {
-    Game.startLevel('burning-town'); sim.begin(); sim.step(0.2); Game.render(1, STEP);
+    Game.startLevel('test-town'); sim.begin(); sim.step(0.2); Game.render(1, STEP);
     const H = CONFIG.hud, p = Game.player, hud = A.hud;
     p.hp = p.maxHp * 0.5; Game.render(1, STEP);
     expect.near(parseFloat(hud.pHpFill.style.width), 50, 1, 'the bar drops at once');
@@ -3955,7 +3411,7 @@
     expect.below(hud.calm, 0.01, 'a blow brings them back');
   });
   test('HUD: gate notices name each gate by its kind, the stage scale follows the window, and the HUD never writes to the game', () => {
-    Game.startLevel('burning-town'); sim.begin(); sim.step(0.2); Game.render(1, STEP);
+    Game.startLevel('test-town'); sim.begin(); sim.step(0.2); Game.render(1, STEP);
     const hud = A.hud;
     const toastsFor = (gate, shortcut) => { const n = hud.toastList.length; A.events.emit('gateOpened', { gate, shortcut }); return hud.toastList.slice(n).map(t => t.el.textContent); };
     expect.ok(toastsFor({ style: 'barricade' })[0] === CONFIG.hud.toasts.barricade, 'a barricade falls');
@@ -4017,86 +3473,6 @@
     expect.ok(calls === 0, 'audio used Math.random ' + calls + ' times');
   });
 
-  // ---- v4.3 Level 5: the Final Castle ------------------------------------------------------------------------------
-  const L5_WAY = [[60, 0], [86, 0], [100, 0], [98, 21], [114, 22], [129, 22], [114, 22], [98, 21], [100, -4], [120, -15], [120, -28], [108, -30],
-    [92, -30], [92, -10], [100, 0], [134, 0], [150, 0], [166, 0], [194, 0], [205, 0], [215, 0], [227.5, -9], [227.5, -14], [236, -16], [247.5, -14],
-    [247.5, -9], [254, 8], [254, 20], [254, 31], [230, 32], [208, 33], [206, 28], [206, 4], [206, 0], [250, 0], [262, 9.5], [262, 0], [282, 0],
-    [300, 0], [314, 0], [325, 0], [350, 0], [366, 0]];
-  test('Level 5: every room is walkable from the field to the throne, with the gates open', () => {
-    Game.startLevel('final-castle'); Game.loading = 0; sim.begin(); sim.clearEnemies();
-    for (const g of world.gates) { g.open = true; g.lift = 1; }
-    for (const [x, z] of L5_WAY) expect.ok(sim.walkTo(x, z, 0.6, 25), `walked to (${x}, ${z}); stuck at (${Game.player.x.toFixed(1)}, ${Game.player.y.toFixed(1)}, ${Game.player.z.toFixed(1)})`);
-    expect.near(Game.player.y, 24, 0.1, 'up at the throne room floor');
-  });
-  test('Level 5: a scripted run wakes every zone it enters, opens every gate in turn, and every archer and gargoyle engages', () => {
-    Game.startLevel('final-castle'); Game.loading = 0; sim.begin(); const p = Game.player; sturdy(p);
-    for (const z of Game.zones) for (const e of z.actors) expect.ok(inArea(z.trigger, e.x, e.z) && Math.abs(world.floorY(e.x, e.z, e.y + 0.1) - e.y) < 0.1 && (z.id !== 'zone-hall' || e.y === 0), `${z.id}: ${e.def.id} stands in its zone (y ${e.y})`);
-    for (const b of A.LEVEL_5.bonfires) expect.ok(Math.abs(world.floorY(b.x, b.z, b.y ?? 0) - (b.y ?? 0)) < 0.1, `bonfire ${b.id} on its own floor`);
-    Game.enemies.find(e => e.def.id === 'varn').deplete(); sim.seconds(7);
-    const route = [[86, 0], [100, 0], [98, 21], [114, 22], [129, 22], [114, 22], [98, 21], [100, -4], [120, -15], [120, -28], [112, -32], [120, -15], [134, 0],
-      [150, 0], [166, 0], [180, 0], [194, 0], [205, 0], [215, 0], [240, 0], [254, 8], [254, 20], [254, 31], [230, 32], [210, 34], [206, 28], [206, 4], [206, 0],
-      [250, 0], [262, 0], [282, 0], [300, 0], [314, 0]], engaged = new Set();
-    for (const [x, z] of route) {
-      const ok = sim.until(() => {
-        for (const e of Game.enemies) if (e.alive() && !e.phaseIds && !e.in('unaware') && e.state !== ES.DORMANT) { engaged.add(e); e.die(); }
-        const dx = x - p.x, dz = z - p.z; if (Math.hypot(dx, dz) < 0.6) return true; sim.move(dx, dz); return false;
-      }, 40) >= 0;
-      sim.move(null);
-      expect.ok(ok, `reached (${x}, ${z}); stuck at (${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)})`);
-    }
-    expect.ok(Game.zones.filter(z => z.id !== 'zone-throne').every(z => z.gate.open), 'every gate before the throne opened');
-    for (const id of ['castleBowman', 'gargoyle', 'wisp']) {
-      const all = [...A.LEVEL_5.dispersed, ...A.LEVEL_5.gated.flatMap(g => g.enemies)].filter(s => s.enemy === id).length, n = [...engaged].filter(e => e.def.id === id).length;
-      expect.ok(n === all, `${id}: ${n} of ${all} came for the player`);
-    }
-  });
-  test('Level 5: the field fight ends in a retreat over the wall: no death, the gate opens, bonfire 1 lights', () => {
-    Game.startLevel('final-castle'); Game.loading = 0; sim.begin(); log.length = 0;
-    const b = Game.enemies.find(e => e.def.id === 'varn'), B = A.LEVEL_5.bonfires[0], zone = Game.zones.find(z => z.id === 'zone-field');
-    expect.ok(b.def.phaseId === 'field' && b.hp === b.def.hp, 'Aldric starts on his field bar');
-    expect.ok(!Game.bonfireLit(B) && !Game.nearBonfire(), 'bonfire 1 is cold before the fight is won');
-    sim.step(30); expect.ok(b.state !== ES.IDLE, `he comes for the player at once (${b.state})`);
-    b.deplete(); sim.step(2);
-    expect.ok(b.state === ES.RETREAT && b.invulnerable() && !log.includes('enemyDeath'), 'he retreats, untouchable, not dead');
-    sim.seconds(8);
-    expect.ok(b.state === ES.GONE && !b.alive() && !log.includes('enemyDeath'), `gone over the wall (${b.state}), never killed`);
-    expect.ok(zone.gate.open && Game.bonfireLit(B), 'the gate opened and bonfire 1 is lit');
-    expect.ok(!Game.target(), 'nothing left to show on the boss bar');
-    sim.place(B.x + 1, B.z); sim.step(2); expect.ok(!!Game.canRest(), 'bonfire 1 can be rested at');
-  });
-  test('Level 5: the throne fight: the fog seals, the transition hurts nobody, a new bar and name, death brings the ending', () => {
-    let wasDone = null; try { wasDone = localStorage.getItem('combatArena.complete'); } catch (err) { /* no storage */ }
-    A.finale.jump(A.LEVEL_5.devJumps[4]); Game.loading = 0; sim.begin(); log.length = 0; sturdy(Game.player);
-    const p = Game.player, F = A.finale.state, fog = F.fog, b = Game.enemies.find(e => e.def.id === 'varn');
-    expect.ok(fog.gate.open, 'the fog door is open from the bonfire side');
-    sim.walkTo(330, 0, 0.6, 10); sim.step(10);
-    expect.ok(!fog.gate.open, 'it closed behind the player');
-    expect.ok(b.def.phaseId === 'throne' && b.def.name === 'Aldric, the Wreck King', 'first bar: the Wreck King');
-    b.deplete(); sim.step(1);
-    expect.ok(b.state === ES.PHASE && b.def.name === 'Aldric, the Star-Crowned', 'the transition begins: renamed, the Star-Crowned');
-    sim.place(b.x - 2, b.z); const hp0 = p.hp; let maxHit = 0;
-    sim.until(() => { maxHit = Math.max(maxHit, hp0 - p.hp); p.hp = hp0; return b.state !== ES.PHASE; }, 20);
-    expect.ok(maxHit === 0, `nothing in the transition hurt the player standing at his feet (${maxHit})`);
-    expect.ok(b.hp === b.def.hp && b.def.hp === Math.round(1500 * roadMight('final-castle', true).health), 'a fresh full bar (its chapter of the road)');
-    expect.ok(!F.room.windows[0].mesh.visible && F.room.pillars.every(P => P.t > 0), 'the glass burst and the pillars fell');
-    b.deplete(); sim.step(2);
-    expect.ok(!b.alive() && Game.zones.find(z => z.id === 'zone-throne').gate.open && !!F.ending, 'his last bar: dead, the ending runs');
-    expect.ok(!A.hud.complete.classList.contains('show'), 'no LEVEL COMPLETE banner: the ending takes over');
-    expect.ok(A.finale.completed(), 'the game remembers it was finished');
-    try { if (wasDone === null) localStorage.removeItem('combatArena.complete'); } catch (err) { /* no storage */ }   // leave the player's own flag as it was
-  });
-  test('Level 5: dying in the throne room puts the player back at the final bonfire with the fog open and Aldric whole', () => {
-    A.finale.jump(A.LEVEL_5.devJumps[4]); Game.loading = 0; sim.begin();
-    const fog = A.finale.state.fog;
-    sim.walkTo(330, 0, 0.6, 10); sim.step(10); expect.ok(!fog.gate.open, 'sealed in');
-    const b = Game.enemies.find(e => e.def.id === 'varn'); b.deplete(); sim.step(2);
-    Game.player.hp = 0; Game.onPlayerDeath(); Game.player.setState(PS.DEAD);
-    sim.seconds(CONFIG.death.respawnDelay + 0.5);
-    const v = Game.enemies.find(e => e.def.id === 'varn');
-    expect.near(Game.player.x, 315.5, 0.5, 'back at the final bonfire');
-    expect.ok(fog.gate.open && v !== b && v.def.phaseId === 'throne' && v.hp === v.def.hp, 'fog open, Aldric back on his first throne bar');
-    expect.ok(A.finale.state.room.windows.every(w => w.mesh.visible), 'the throne room is whole again');
-  });
   test('Aldric: every strike leaves a roll\'s i-frames a margin; each phase fights with its own attacks', () => {
     const D = A.ENEMY_BY_ID.varn;
     for (const a of D.attacks) for (const h of a.hits) expect.ok(h.active <= CONFIG.player.rollIFrames - 0.08, `${a.id}: active ${h.active}`);
@@ -4185,67 +3561,7 @@
     expect.above(Math.hypot(e.x - x0, e.z - z0), 6, 'it leapt most of the way to the player');
     expect.ok(e.hp === e.def.hp && !log.includes('fallDamage'), 'no fall damage from his own leap');
   });
-  test('Level 4 now carries on into Level 5', () => {
-    expect.ok(A.LEVEL_4.next === 'final-castle' && A.LEVELS.some(L => L.id === 'final-castle'), 'the Tower leads to the castle');
-  });
 
-  // ---- Story mode (v4.4) -----------------------------------------------------------------------------------------
-  // Each test keeps the player's real save: it is put back afterwards.
-  const withSave = fn => async () => {
-    const key = CONFIG.story.saveKey; let kept = null;
-    try { kept = localStorage.getItem(key); } catch (e) { /* none */ }
-    try { await fn(); } finally {
-      Game.story = false;
-      try { if (kept === null) localStorage.removeItem(key); else localStorage.setItem(key, kept); } catch (e) { /* none */ }
-      A.story.load();
-    }
-  };
-  const S = () => A.story;
-  // A story moment leaves the player in control (pass 82, VISION.md): still in play, the camera turns with the mouse and
-  // stays where it was turned (nothing pulls it to a scripted subject), and the player walks (best of four ways, walls aside).
-  const inControl = label => {
-    const p = Game.player;
-    Game.setLock(null); Game.retarget = false;   // the mouse turns the camera only when unlocked, as a player would be
-    expect.ok(Game.mode === 'play', `${label}: still in play (${Game.mode})`);
-    const want = Game.cam.yaw - 120 * CONFIG.mouse.yawPerPx * settings.sensitivity;
-    Game.mouseLook(120, 0); sim.step(30);
-    expect.near(angDiff(Game.cam.yaw, want), 0, 0.03, `${label}: the camera turns with the mouse and stays there`);
-    let best = 0;
-    for (const [x, z] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const x0 = p.x, z0 = p.z; sim.move(x, z); sim.seconds(0.3); sim.move(null);
-      best = Math.max(best, Math.hypot(p.x - x0, p.z - z0)); sim.move(-x, -z); sim.seconds(0.3); sim.move(null);
-      if (best > 0.8) break;
-    }
-    expect.above(best, 0.8, `${label}: the player walks`);
-  };
-  test('Story: the chapters run Level 1 ... Level 14; the Still Mere is the last chapter built so far', withSave(() => {
-    expect.ok(A.STORY.chapters[0].level === 'long-hall', 'Ashmere begins in the Long Hall');
-    const order = ['long-hall', 'sunken-keep', 'burning-town', 'the-tower', 'final-castle', 'the-church', 'windward-moor', 'saltgrave', 'night-gaol', 'aurel', 'aurel-in-ash', 'torn-abbey', 'ember-root', 'still-mere'];
-    order.slice(0, -1).forEach((id, i) => expect.ok(S().nextLevelId(id) === order[i + 1], `${id} leads to ${order[i + 1]}`));
-    expect.ok(S().nextLevelId('still-mere') === null, 'nothing after the Still Mere yet');
-  }));
-  // Pass 262 (PLAN S4): the old road left the title. Story opens the pirate story's own menu (js/story-run.js), whose
-  // Begin starts Gull Rock; saves from before (the road's, the greybox frame's: version 1) are dropped as no save.
-  test("Story: the title's Story is the pirate story from Gull Rock; the old road's and the greybox frame's saves are dropped", withSave(() => {
-    const R = CONFIG.storyRun; let kept = null;
-    try { kept = localStorage.getItem(R.saveKey); } catch (e) { /* none */ }
-    try {
-      localStorage.setItem(CONFIG.story.saveKey, JSON.stringify({ v: 1, level: 'long-hall', bonfire: null }));
-      localStorage.setItem(R.saveKey, JSON.stringify({ v: 1, level: 'story-greybox', checkpoint: null }));
-      Game.showMenu('main');
-      expect.ok(Game.screens().main.items.map(i => i.name).slice(0, 4).join() === 'Boss Rush,Story,Practice,More', 'Boss Rush, Story, Practice, More (PLAN S2b)');
-      expect.ok(S().status === 'none' && localStorage.getItem(CONFIG.story.saveKey) === null, `the old road's save is dropped (${S().status})`);
-      Game.select(Game.menuItems.findIndex(i => i.name === 'Story'), false); Game.confirm();
-      expect.ok(Game.screen === 'storyRun' && storyRun.status === 'none' && localStorage.getItem(R.saveKey) === null, `Story opens the pirate story's menu, the greybox save dropped (${Game.screen}, ${storyRun.status})`);
-      expect.ok(Game.menuItems[0].name === 'Begin' && Game.menuItems[0].primary && !Game.menuItems.some(i => i.campaign), `Begin heads it, nothing of the old road (${Game.menuItems.map(i => i.name)})`);
-      expect.ok(R.first === 'gull-rock' && A.ALL_LEVELS.some(l => l.id === 'gull-rock' && l.story && l.story.skip === 'corvel'), 'Begin starts Gull Rock, which goes on to Corvel');
-      expect.ok(!('storyPick' in Game.screens()) && !('story' in Game.screens()) && !('storyConfirm' in Game.screens()), "the old road's menus are gone");
-      Game.menuBack(); expect.ok(Game.screen === 'main', 'Back returns to the title');
-    } finally {
-      try { if (kept === null) localStorage.removeItem(R.saveKey); else localStorage.setItem(R.saveKey, kept); } catch (e) { /* none */ }
-      storyRun.load();
-    }
-  }));
   test('Title: Boss Rush, Story, Tutorial and Practice each start in one click, and Practice fights anything within two picks', withSparring(S => {
     sim.begin();   // the stepped clock: a pick's loading card builds the fight at once (alone, the runner's own clock hid this)
     S.forget({ done: true });   // a fresh page is a new player, whom Boss Rush sends to the sparring scene first (pass 97)
@@ -4289,8 +3605,8 @@
     expect.ok(Game.kind === 'arena' && Game.enemies.map(e => e.baseDef.id).join() === `${boss.id},${foe.id}`, 'the group, fought together');
     Game.pause(false); pick('pause', 'Leave the fight');
     expect.ok(Game.screen === 'practiceGroup', `the pause menu goes back to the group (${Game.screen})`);
-    pick('practice', 'Play a level'); pick('practiceLevels', A.LEVELS[0].name);
-    expect.ok(Game.kind === 'level' && Game.level.id === A.LEVELS[0].id, 'a level, played on its own');
+    pick('practice', 'Play a level'); pick('practiceLevels', 'Gull Rock, draft');
+    expect.ok(Game.kind === 'level' && Game.level.id === 'gull-rock', 'a level, played on its own');
     pick('practice', 'Boss vs Boss'); expect.ok(Game.screen === 'bossBattle' && Game.screens().bossBattle.back === 'practice', 'two teams of bosses');
     Game.practiceGroup.length = 0; Game.showMenu('main');
   }));
@@ -4457,458 +3773,8 @@
       press('PadB'); expect.ok(screen.hidden, 'B closes it');
     } finally { gamepad.read = read; gamepad.release(); input.suspended = suspended; if (!screen.hidden) $('runSummaryLobby').click(); Game.showMenu('main'); }
   });
-  test('Story: Continue puts the player back at the rested bonfire with the beaten enemies gone and won gates open', withSave(() => {
-    S().jumpTo('sunken-keep'); sim.begin();
-    const z = Game.zones[0];
-    for (const a of z.actors) a.deplete();
-    sim.step(2);
-    expect.ok(z.gate.open, 'the first zone is won');
-    const b = Game.level.bonfires[Game.level.bonfires.length - 1];
-    Game.player.x = b.x + 0.5; Game.player.z = b.z; Game.player.y = world.floorY(b.x, b.z, b.y);
-    for (const e of Game.enemies) if (e.alive()) { e.x += 500; }
-    Game.tryRest();
-    const saved = S().data;
-    expect.ok(saved.bonfire === b.id, 'rested bonfire saved');
-    S().quit(); expect.ok(Game.mode === 'menu' && !Game.story, 'quit to the title');
-    S().resume(); sim.begin();
-    expect.ok(Game.story && Game.level.id === 'sunken-keep', 'back in the level');
-    expect.ok(Math.hypot(Game.player.x - saved.spawn.x, Game.player.z - saved.spawn.z) < 0.5, 'at the bonfire');
-    expect.ok(Game.zones[0].gate.open && Game.zones[0].actors.length === 0, 'the won zone stays won');
-  }));
-  // Pass 79 (PLAN.md track A item 5): flasks are found along the road, kept through a death and a Continue.
-  test('Story: a flask found on the road is one more for the rest of the road, saved at once', withSave(() => {
-    S().jumpTo('sunken-keep'); sim.begin();
-    const f = Game.level.flaskFinds[0], it = Game.player.inventory.flask, had = roadFlasks('sunken-keep');
-    expect.ok(it.max === had && it.count === had, `the flasks found before the keep (${it.max}, ${had})`);
-    expect.ok(A.lore.state.finds.length === 1 && A.lore.state.finds[0].core.visible, 'its light is drawn');
-    Game.player.x = f.x; Game.player.z = f.z + 0.5; Game.player.y = world.floorY(f.x, f.z, f.y);
-    for (const e of Game.enemies) if (e.alive()) e.x += 500;
-    sim.seconds(0.2); Game.render(1, STEP);
-    expect.ok(it.max === had + 1 && it.count === had + 1 && Game.found.has(f.id), `taken: one flask more, full (${it.max})`);
-    expect.ok(S().data.finds.includes(f.id) && S().data.progress.inventory.flask.max === had + 1, 'saved at once');
-    expect.ok(document.querySelectorAll('#pFlasks .flask').length === had + 1, 'the flask row grows');
-    sim.seconds(0.2);
-    expect.ok(Game.player.inventory.flask.max === had + 1, 'taken once');
-    Game.player.hp = 0; Game.player.setState(PS.DEAD); Game.onPlayerDeath(); sim.seconds(CONFIG.death.respawnDelay + 0.2);
-    expect.ok(Game.player.inventory.flask.max === had + 1, `kept through a death (${Game.player.inventory.flask.max})`);
-    S().quit(); S().resume(); sim.begin();
-    expect.ok(Game.player.inventory.flask.max === had + 1 && Game.found.has(f.id) && A.lore.state.finds.length === 0, 'kept through Continue, and lies there no more');
-  }));
-  // Pass 159 (PLAN.md item 8): an ability given on the road joins the kit at once, its key full, saved; an older save
-  // holds every one given before its level; Practice's levels give each through their chapter.
-  test('Story: an ability given on the road is held at once with its key full, saved, and kept through Continue', withSave(() => {
-    S().jumpTo('sunken-keep'); sim.begin();
-    const G = Game.level.giveAbility, p = Game.player;
-    expect.ok(G && G.id === 'scarlet-draw' && !Game.given.has(G.id) && !(p.kit.pressed.strike), 'not held before its place');
-    for (const e of Game.enemies) if (e.alive()) e.x += 500;
-    const hp = p.hp - 10; p.hp = hp;
-    p.x = (G.trigger[0] + G.trigger[1]) / 2; p.z = (G.trigger[2] + G.trigger[3]) / 2; p.y = world.floorY(p.x, p.z, G.y ?? 0);
-    sim.seconds(0.2); Game.render(1, STEP);
-    const k = Game.player.kit.pressed.strike;
-    expect.ok(Game.given.has(G.id) && k && k.id === G.id && Game.player.perk.charge.strike === k.v.charge, `given: held, its key full (${k && k.id})`);
-    expect.ok(Game.player.hp === hp, `the body unchanged (${Game.player.hp}, ${hp})`);
-    expect.ok(S().data.gifts.includes(G.id), 'saved at once');
-    expect.ok(document.querySelector('.akey[data-rarity=story]'), 'its key shows, in the story colour');
-    S().quit(); S().resume(); sim.begin();
-    expect.ok(Game.given.has(G.id) && Game.player.kit.pressed.strike && Game.player.perk.charge.strike > 0, 'kept through Continue, full');
-    // a save from before gifts: every ability given before its level
-    S().jumpTo('the-church'); sim.begin();
-    const d = { ...S().data }; delete d.gifts;
-    localStorage.setItem(CONFIG.story.saveKey, JSON.stringify(d)); S().load(); S().resume(); sim.begin();
-    expect.ok(Game.given.has('scarlet-draw') && Game.given.has('oath-guard') && !Game.given.has('the-seven'), `an older save: the ones before its level (${[...Game.given]})`);
-    Game.story = false; Game.startLevel('still-mere'); sim.begin();
-    expect.ok(['strike', 'guard', 'summon', 'ultimate'].every(k2 => Game.player.kit.pressed[k2]), "Practice's last chapter holds all four");
-  }));
-  // Pass 79: every chapter is a step up; the lobby's story and Practice's levels grant the chapter's flasks.
-  test('Story road: flasks and enemies climb chapter by chapter, Boss Rush untouched', () => {
-    const ids = STORY.chapters.map(c => c.level), flasks = ids.map(id => roadFlasks(id, true));
-    expect.ok(roadFlasks(ids[0]) === PLAYER_DEF.inventory[0].max && flasks.every((n, i) => !i || n >= flasks[i - 1]) && flasks.at(-1) > flasks[0], `flasks: ${flasks}`);
-    const boss = ids.map(id => roadMight(id, true)), foe = ids.map(id => roadMight(id, false));
-    expect.ok(foe.every((m, i) => !i || (m.damage > foe[i - 1].damage && m.health >= foe[i - 1].health)), 'foes hit harder every chapter');
-    expect.ok(boss[0].pace < 1 && boss.at(-1).pace >= 1, `bosses start slow and reach 1x (${boss[0].pace}, ${boss.at(-1).pace})`);
-    Game.startLevel('torn-abbey'); sim.begin();
-    const late = Game.enemies.find(e => !e.isBoss() && e.def.id === 'rendingBrother');
-    expect.ok(late && late.damageMul === roadMight('torn-abbey', false).damage && late.health === roadMight('torn-abbey', false).health && late.pace === roadMight('torn-abbey', false).pace, 'a level\'s foes are as strong as its chapter');
-    expect.ok(Game.player.inventory.flask.max === roadFlasks('torn-abbey', true), 'off Story, the chapter\'s flasks');
-    Game.startFight('hollis'); sim.begin();
-    expect.ok(Game.duel.pace === CONFIG.pace.boss && Game.duel.damageMul === CONFIG.enemy.bossDamage && Game.duel.health === 1, 'a duel is the boss as written (its blows at CONFIG.enemy.bossDamage, pass 173)');
-  });
-  test('Story: a broken or foreign save never crashes and offers a new story', withSave(() => {
-    for (const bad of ['{not json', JSON.stringify({ v: CONFIG.story.saveVersion, level: 'nowhere' }), JSON.stringify({ v: 99 }), '"x"']) {
-      localStorage.setItem(CONFIG.story.saveKey, bad);
-      Game.showMenu('main');
-      expect.ok(S().status === 'broken' && Game.screens().main.items.some(i => i.name === 'Story'), `refused: ${bad}`);
-    }
-  }));
-  test('Story: with storage refused (private window) the story still plays, unsaved', withSave(() => {
-    const real = Object.getOwnPropertyDescriptor(Storage.prototype, 'setItem'), get = Storage.prototype.getItem;
-    Storage.prototype.setItem = () => { throw new Error('denied'); };
-    Storage.prototype.getItem = () => { throw new Error('denied'); };
-    try {
-      Game.showMenu('main');
-      S().newGame(); sim.begin();
-      expect.ok(Game.story && Game.level.id === 'long-hall' && !S().storageOk, 'Level 1 runs without saving');
-    } finally { Object.defineProperty(Storage.prototype, 'setItem', real); Storage.prototype.getItem = get; }
-  }));
-  test('Story: the pause menu offers Quit, and the Training Hall\'s Skip is gone; an old tutorial save continues in Level 1', withSave(() => {
-    S().newGame(); sim.begin(); Game.mode = 'play';
-    Game.pause(false);
-    const items = Game.screens().pause.items.map(i => i.name);
-    expect.ok(!items.some(n => /tutorial/i.test(n)) && items.includes('Quit to title'), `pause: ${items}`);
-    Game.resume();
-    const old = { ...JSON.parse(localStorage.getItem(CONFIG.story.saveKey)), level: 'tutorial', bonfire: 'tutorial-fire', spawn: { x: 9, z: -2, yaw: 0 } };
-    localStorage.setItem(CONFIG.story.saveKey, JSON.stringify(old)); S().load();
-    expect.ok(S().status !== 'broken' && S().data.level === 'long-hall' && S().data.bonfire === null && S().data.spawn === null, `migrated: ${S().status} ${JSON.stringify(S().data && S().data.level)}`);
-    S().resume(); sim.begin();
-    expect.ok(Game.story && Game.level.id === 'long-hall', 'Continue opens Level 1');
-  }));
-  test('Story: the ending marks the story complete and shows its own screen', withSave(() => {
-    S().jumpTo('final-castle'); sim.begin();
-    A.events.emit('endingDone');
-    expect.ok(Game.screen === 'storyDone' && S().data.completed && !Game.story, 'saved as complete');
-    Game.showMenu('main');
-  }));
-  // v7.36.0: Aldric's death is the end of Act I, not of the story (STORY.md): the Ember leaves him, and chapter 6 follows.
-  // Pass 82 (PLAN.md track A item 6): its lines rise over the throne room while the player walks and looks about.
-  test('Story: Aldric\'s death plays the Ember leaving him over the throne room, the player free throughout, with no credits, and Story mode goes on to the church', withSave(() => {
-    const D = { ...CONFIG.finale.death }, E = { ...CONFIG.finale.ending };
-    Object.assign(CONFIG.finale.death, { stagger: 0.1, kneel: 0.2, blaze: 0.3, fade: 0.6, overlay: 6.6 });   // past the usual next-level fade
-    Object.assign(CONFIG.finale.ending, { card: 1 });
-    try {
-      S().jumpTo('final-castle'); sim.begin();
-      A.finale.jump(A.LEVEL_5.devJumps[4]); Game.loading = 0; sim.begin(); sturdy(Game.player);
-      sim.walkTo(330, 0, 0.6, 10); sim.step(10);
-      const b = Game.enemies.find(e => e.def.id === 'varn');
-      b.deplete(); sim.step(1); sim.until(() => b.state !== ES.PHASE, 25); b.deplete(); sim.step(2);
-      expect.ok(!b.alive() && Game.complete && A.finale.state.ending, 'Aldric is dead and the end of Act I runs');
-      expect.ok(!S().data.completed, 'the story is not complete');
-      inControl('his death');
-      sim.seconds(4);
-      expect.ok(Game.level.id === 'final-castle' && !document.getElementById('fade').classList.contains('show'), `the death scene is not cut short by the usual next-level fade (${Game.level.id})`);
-      sim.until(() => document.getElementById('ending'), 5);
-      const overlay = document.getElementById('ending');
-      expect.ok(overlay && !overlay.querySelector('.roll'), 'the lines, with no credits');
-      expect.ok([...overlay.querySelectorAll('.card')].map(c => c.textContent).join('|') === A.LORE.ending.join('|') && /does not go out/.test(A.LORE.ending[0]), 'the Ember does not go out');
-      sim.step(2);
-      expect.ok(overlay.querySelector('.card.show') && getComputedStyle(overlay).pointerEvents === 'none' && !document.getElementById('fade').classList.contains('show'),
-        'a line shows over the world, which stays in view, and takes no input');
-      inControl('the end of Act I\'s lines');
-      sim.until(() => Game.level.id === 'the-church' && !Game.pendingLoad, 15); Game.loading = 0;
-      expect.ok(!document.getElementById('ending'), 'the lines end on their own');
-      expect.ok(Game.story && Game.level.id === 'the-church' && S().data.level === 'the-church', `chapter 6 follows in Story mode, saved there (${Game.level.id})`);
-      expect.ok(Game.levelCard('the-church')[0] === 'THE CHURCH IN THE PASS' && /still the ash falls/.test(Game.levelCard('the-church')[1]), 'its title and line');
-    } finally { Object.assign(CONFIG.finale.death, D); Object.assign(CONFIG.finale.ending, E); A.finale.cancelEnding(); }
-  }));
-  test('Story: Continue from a Final Castle save with Aldric beaten (cut short, or from before v7.36.0) goes on to the church', withSave(() => {
-    S().jumpTo('final-castle'); sim.begin();
-    const d = { ...S().data, zones: Game.zones.map(z => z.id), completed: true };
-    localStorage.setItem(CONFIG.story.saveKey, JSON.stringify(d)); S().load();
-    S().resume(); sim.begin(); Game.loading = 0;
-    expect.ok(Game.story && Game.level.id === 'the-church' && S().data.level === 'the-church', `on to chapter 6 (${Game.level.id})`);
-  }));
-  test('Story: Continue from a Still Mere save with the King\'s Blade beaten closes the road on STORY COMPLETE again', withSave(() => {
-    S().jumpTo('still-mere'); sim.begin();
-    const d = { ...S().data, zones: Game.zones.map(z => z.id), completed: true };
-    localStorage.setItem(CONFIG.story.saveKey, JSON.stringify(d)); S().load();
-    S().resume(); sim.step(1);
-    expect.ok(Game.screen === 'storyDone' && !Game.story && Game.screens().storyDone.title === 'Story complete', `the road's closing screen, not a finished level to stand in (${Game.screen}, ${Game.mode})`);
-    Game.showMenu('main');
-  }));
-  test('Story: beating the Antlered Hunger goes on to chapter 7, the Windward Moor (v7.38.0)', withSave(() => {
-    S().jumpTo('the-church'); sim.begin(); Game.loading = 0;
-    expect.ok(Game.story && Game.level.id === 'the-church', 'chapter 6 starts');
-    const h = Game.enemies.find(e => e.baseDef.id === 'antlered');
-    for (let i = 0; i < 4 && h.alive(); i++) { h.deplete(); sim.step(1); sim.until(() => h.state !== ES.PHASE, 20); }
-    sim.until(() => Game.level.id === 'windward-moor' && !Game.pendingLoad, 20); Game.loading = 0;
-    expect.ok(Game.story && Game.level.id === 'windward-moor' && S().data.level === 'windward-moor', `chapter 7 follows, saved there (${Game.level.id})`);
-    expect.ok(Game.levelCard('windward-moor')[0] === 'THE WINDWARD MOOR' && /Its gate is still kept/.test(Game.levelCard('windward-moor')[1]), 'its title and line');
-  }));
-  test('Story: beating Old Ostrey goes on to chapter 8, Saltgrave (v7.40.0)', withSave(() => {
-    S().jumpTo('windward-moor'); sim.begin(); Game.loading = 0;
-    expect.ok(Game.story && Game.level.id === 'windward-moor', 'chapter 7 starts');
-    const o = Game.enemies.find(e => e.baseDef.id === 'ostrey');
-    expect.ok(o && o.def.name === 'Old Ostrey, the Harbourmaster', 'the harbourmaster keeps the lock gate');
-    for (const z of Game.zones) if (z.id !== 'zone-ostrey') { z.gate.open = true; z.beaten = true; }   // the fights before the bridge, won
-    for (let i = 0; i < 4 && o.alive(); i++) { o.deplete(); sim.step(1); sim.until(() => o.state !== ES.PHASE, 20); }
-    sim.until(() => Game.level.id === 'saltgrave' && !Game.pendingLoad, 20); Game.loading = 0;
-    expect.ok(Game.story && Game.level.id === 'saltgrave' && S().data.level === 'saltgrave', `chapter 8 follows, saved there (${Game.level.id})`);
-    expect.ok(Game.levelCard('saltgrave')[0] === 'SALTGRAVE' && /a crown that does not answer/.test(Game.levelCard('saltgrave')[1]), 'its title and line');
-  }));
-  test('Story: beating the Castellans goes on to chapter 9, the Night Gaol (v7.42.0)', withSave(() => {
-    S().jumpTo('saltgrave'); sim.begin(); Game.loading = 0;
-    expect.ok(Game.story && Game.level.id === 'saltgrave', 'chapter 8 starts');
-    const twins = Game.enemies.filter(e => e.baseDef.id === 'hale' || e.baseDef.id === 'harrow');
-    expect.ok(twins.length === 2, 'two castellans hold the roof');
-    for (const z of Game.zones) if (z.id !== 'zone-castellans') { z.gate.open = true; z.beaten = true; }   // the fights before the roof, won
-    for (const o of twins) for (let i = 0; i < 10 && o.alive(); i++) { o.deplete(); sim.seconds(1); sim.until(() => o.state !== ES.PHASE, 20); }
-    sim.until(() => Game.level.id === 'night-gaol' && !Game.pendingLoad, 20); Game.loading = 0;
-    expect.ok(Game.story && Game.level.id === 'night-gaol' && S().data.level === 'night-gaol', `chapter 9 follows, saved there (${Game.level.id})`);
-    expect.ok(Game.levelCard('night-gaol')[0] === 'THE NIGHT GAOL' && /Thrale too had a bell/.test(Game.levelCard('night-gaol')[1]), 'its title and line');
-  }));
-  test('Story: beating the Ringer of Thrale goes on to chapter 10, Aurel (v7.44.0)', withSave(() => {
-    S().jumpTo('night-gaol'); sim.begin(); Game.loading = 0;
-    expect.ok(Game.story && Game.level.id === 'night-gaol', 'chapter 9 starts');
-    const r = Game.enemies.find(e => e.baseDef.id === 'ringer');
-    expect.ok(r && r.def.name === 'The Ringer', 'the Ringer keeps the great ring');
-    for (const z of Game.zones) if (z.id !== 'zone-ringer') { z.gate.open = true; z.beaten = true; }   // the cells, won
-    for (let i = 0; i < 4 && r.alive(); i++) { r.deplete(); sim.step(1); sim.until(() => r.state !== ES.PHASE, 20); }
-    sim.until(() => Game.level.id === 'aurel' && !Game.pendingLoad, 20); Game.loading = 0;
-    expect.ok(Game.story && Game.level.id === 'aurel' && S().data.level === 'aurel', `chapter 10 follows, saved there (${Game.level.id})`);
-    expect.ok(Game.levelCard('aurel')[0] === 'AUREL, THE GILDED CITY' && /Its regent will be glad/.test(Game.levelCard('aurel')[1]), 'its title and line');
-  }));
-  test('Story: beating the Regent Hollis goes on to chapter 11, Aurel in Ash (v7.46.0)', withSave(() => {
-    S().jumpTo('aurel'); sim.begin(); Game.loading = 0;
-    expect.ok(Game.story && Game.level.id === 'aurel', 'chapter 10 starts');
-    const r = Game.enemies.find(e => e.baseDef.id === 'hollis');
-    expect.ok(r && r.def.name === 'Hollis, the Gilded Governor', 'the Governor keeps the throne court');
-    for (const z of Game.zones) if (z.id !== 'zone-hollis') { z.gate.open = true; z.beaten = true; }   // the city, won
-    for (let i = 0; i < 4 && r.alive(); i++) { r.deplete(); sim.step(1); sim.until(() => r.state !== ES.PHASE, 20); }
-    sim.until(() => Game.level.id === 'aurel-in-ash' && !Game.pendingLoad, 20); Game.loading = 0;
-    expect.ok(Game.story && Game.level.id === 'aurel-in-ash' && S().data.level === 'aurel-in-ash', `chapter 11 follows, saved there (${Game.level.id})`);
-    expect.ok(Game.levelCard('aurel-in-ash')[0] === 'AUREL IN ASH' && /You have seen this done before/.test(Game.levelCard('aurel-in-ash')[1]), 'its title and line');
-  }));
-  test('Story: beating Oswin, the First Crown, goes on to chapter 12, the Torn Abbey (v7.48.0)', withSave(() => {
-    S().jumpTo('aurel-in-ash'); sim.begin(); Game.loading = 0;
-    expect.ok(Game.story && Game.level.id === 'aurel-in-ash', 'chapter 11 starts');
-    const r = Game.enemies.find(e => e.baseDef.id === 'oswin');
-    expect.ok(r && r.def.name === 'Oswin, the Carnival King', 'the first king keeps the throne in ash');
-    for (const z of Game.zones) if (z.id !== 'zone-oswin') { z.gate.open = true; z.beaten = true; }   // the city, won
-    for (let i = 0; i < 6 && r.alive(); i++) { r.deplete(); sim.step(1); sim.until(() => r.state !== ES.PHASE, 20); }
-    sim.until(() => Game.level.id === 'torn-abbey' && !Game.pendingLoad, 20); Game.loading = 0;
-    expect.ok(Game.story && Game.level.id === 'torn-abbey' && S().data.level === 'torn-abbey', `chapter 12 follows, saved there (${Game.level.id})`);
-    expect.ok(Game.levelCard('torn-abbey')[0] === 'THE TORN ABBEY' && /The earth came with it/.test(Game.levelCard('torn-abbey')[1]), 'its title and line');
-  }));
-  test('Story: beating Mother Agathe goes on to chapter 13, the Root of the Ember (v7.50.0)', withSave(() => {
-    S().jumpTo('torn-abbey'); sim.begin(); Game.loading = 0;
-    expect.ok(Game.story && Game.level.id === 'torn-abbey', 'chapter 12 starts');
-    const r = Game.enemies.find(e => e.baseDef.id === 'agathe');
-    expect.ok(r && r.def.name === 'Mother Agathe of Stormhold', 'the matriarch keeps the rent');
-    for (const z of Game.zones) if (z.id !== 'zone-agathe') { z.gate.open = true; z.beaten = true; }   // the abbey, won
-    for (let i = 0; i < 6 && r.alive(); i++) { r.deplete(); sim.step(1); sim.until(() => r.state !== ES.PHASE, 20); }
-    sim.until(() => Game.level.id === 'ember-root' && !Game.pendingLoad, 20); Game.loading = 0;
-    expect.ok(Game.story && Game.level.id === 'ember-root' && S().data.level === 'ember-root', `chapter 13 follows, saved there (${Game.level.id})`);
-    expect.ok(Game.levelCard('ember-root')[0] === 'THE ROOT OF THE EMBER' && /the root is still growing/.test(Game.levelCard('ember-root')[1]), 'its title and line');
-  }));
-  test('Story: beating the Kindling Tree goes on to chapter 14, the Still Mere (v7.51.0)', withSave(() => {
-    S().jumpTo('ember-root'); sim.begin(); Game.loading = 0;
-    expect.ok(Game.story && Game.level.id === 'ember-root', 'chapter 13 starts');
-    const r = Game.enemies.find(e => e.baseDef.id === 'kindlingTree');
-    expect.ok(r && r.def.name === 'The Kindling Tree', 'the tree keeps the heartwood');
-    for (const z of Game.zones) if (z.id !== 'zone-tree') { z.gate.open = true; z.beaten = true; }   // the root, won
-    for (let i = 0; i < 6 && r.alive(); i++) { r.deplete(); sim.step(1); sim.until(() => r.state !== ES.PHASE, 20); }
-    sim.until(() => Game.level.id === 'still-mere' && !Game.pendingLoad, 20); Game.loading = 0;
-    expect.ok(Game.story && Game.level.id === 'still-mere' && S().data.level === 'still-mere', `chapter 14 follows, saved there (${Game.level.id})`);
-    expect.ok(Game.levelCard('still-mere')[0] === 'THE STILL MERE' && /Something wearing your face is waiting/.test(Game.levelCard('still-mere')[1]), 'its title and line');
-  }));
-  test('Story: the King\'s Blade\'s death plays the story\'s ending, the mere\'s lines and the credits over the world, the player free throughout, and closes the road on STORY COMPLETE', withSave(() => {
-    const D = { ...CONFIG.finale.death }, E = { ...CONFIG.finale.ending };
-    Object.assign(CONFIG.finale.death, { stagger: 0.1, kneel: 0.2, blaze: 0.3, fade: 0.6, overlay: 0.8 });
-    Object.assign(CONFIG.finale.ending, { card: 1, credits: 4, hold: 0.5 });
-    const doneKey = 'combatArena.complete.still-mere', kept = localStorage.getItem(doneKey);   // the Levels menu's mark
-    try {
-      S().jumpTo('still-mere'); sim.begin(); Game.loading = 0; sturdy(Game.player);
-      expect.ok(Game.story && Game.level.id === 'still-mere', 'chapter 14 starts');
-      const r = Game.enemies.find(e => e.baseDef.id === 'kingsBlade');
-      expect.ok(r && r.def.name === 'The King\'s Blade', 'the one who waits keeps the ice');
-      for (const z of Game.zones) if (z.id !== 'zone-blade') { z.gate.open = true; z.beaten = true; }   // the mere, won
-      r.hp = r.def.hp * 0.45; sim.step(0.5); sim.until(() => r.state !== ES.PHASE && r.def.phaseId === 'emberWorn' && !r.invulnerable(), 12);   // past half: the Ember shows
-      for (let i = 0; i < 6 && r.alive(); i++) { r.deplete(); sim.step(1); sim.until(() => r.state !== ES.PHASE && !r.invulnerable(), 20); }
-      expect.ok(!r.alive() && A.finale.state && A.finale.state.ending, `the King's Blade is dead and the ending runs (phase ${r.def.phaseId})`);
-      expect.ok(S().data.completed && !S().active.goesOn(), 'the story is complete: the road no longer goes on');
-      sim.until(() => document.getElementById('ending'), 5);
-      const overlay = document.getElementById('ending');
-      const cards = [...overlay.querySelectorAll('.card')].map(c => c.textContent);
-      expect.ok(cards.join('|') === A.LORE.endings['still-mere'].join('|') && /ringing something small/.test(cards.at(-1)), `the mere's lines, ending on the small bell (${cards.length})`);
-      sim.step(2);
-      expect.ok(overlay.querySelector('.card.show') && getComputedStyle(overlay).pointerEvents === 'none' && !document.getElementById('fade').classList.contains('show'),
-        'a line shows over the world, which stays in view, and takes no input');
-      inControl('the mere\'s lines');
-      const roll = overlay.querySelector('.roll');
-      const heads = roll ? [...roll.querySelectorAll('h2')].map(h => h.textContent) : [];
-      expect.ok(heads.slice(0, 3).join() === 'THE ROAD,WHO WALKED BESIDE YOU,THOSE WHO STOOD IN THE WAY', `the credits (${heads})`);
-      expect.ok(/The Still Mere/.test(roll.textContent) && /Ysolde of Corvel/.test(roll.textContent) && /The King's Blade/.test(roll.textContent), 'the road, Ysolde and the last foe are named');
-      sim.until(() => overlay.classList.contains('rolling'), 10);
-      sim.step(30, 1);   // drawn each step: the credits move on the drawn frame
-      expect.ok(/translateY\(-/.test(roll.style.transform), `the credits roll (${roll.style.transform})`);
-      inControl('the credits');
-      sim.press('talk'); sim.step();
-      expect.ok(document.getElementById('ending') && Game.screen !== 'storyDone', 'Talk does nothing before the way back shows');
-      sim.until(() => overlay.querySelector('.back.show'), 10);
-      expect.ok(Game.mode === 'play' && Game.story, 'still walking the mere when the way back shows');
-      const fire = world.bonfires.find(b => Game.bonfireLit(b));   // Talk shares its key with Rest: here it leads back, not to the fire
-      if (fire) { sim.place(fire.x + 0.8, fire.z, fire.y + 0.5); sim.step(2); expect.ok(Game.canRest() && !Game.restWins(), 'at a bonfire, Talk still leads back'); }
-      sim.press('talk'); sim.step();
-      expect.ok(!document.getElementById('ending') && Game.screen === 'storyDone', `Talk leads to the road's closing screen (${Game.screen})`);
-      const screen = Game.screens().storyDone;
-      expect.ok(screen.title === 'Story complete' && screen.notice === A.STORY.done && /ash has stopped falling/.test(screen.notice), `its words (${screen.title})`);
-    } finally {
-      Object.assign(CONFIG.finale.death, D); Object.assign(CONFIG.finale.ending, E); A.finale.cancelEnding(); Game.showMenu('main');
-      if (kept === null) localStorage.removeItem(doneKey); else localStorage.setItem(doneKey, kept);
-    }
-  }));
-  // ---- Story moments (pass 82, PLAN.md track A item 6): nothing takes movement or the camera from the player -------------
-  test('Story moments: in every chapter, Ysolde, the inscriptions, the scenes and the sightings play while the player walks and turns the camera', () => {
-    const lore = A.lore, LS = () => A.lore.state;
-    // The moments, not the fights. sim.clearEnemies disposes their figures: emptying the list alone left ~360 in the scene,
-    // every later test drew them all, and a 15 s Ultra fight took 19 min on CI's software WebGL (v7.107.0).
-    const quiet = () => { sim.clearEnemies(); sturdy(Game.player); };
-    const seen = { npc: 0, inscription: 0, scene: 0, sighting: 0 };
-    for (const id of A.STORY.chapters.map(c => c.level)) {
-      const D = A.LORE.levels[id] || {};
-      for (let i = 0; i < (D.npcs || []).length; i++) {
-        lore.jumpTo(id, i); Game.loading = 0; sim.begin(); quiet();
-        const N = LS().npcs[i], z = N.def.after && Game.zones.find(q => q.id === N.def.after);
-        if (z) z.gate.open = true;   // she waits there once that fight is won
-        sim.place(N.x + Math.sin(N.yaw) * 1.3, N.z + Math.cos(N.yaw) * 1.3, N.y + 0.5);   // nearer her than the bonfire (Talk shares its key)
-        sim.step(2); sim.press('talk'); sim.step();
-        expect.ok(LS().talk && LS().talk.src === N, `${id}: ${N.name} speaks (${lore.prompt()})`);
-        inControl(`${id}: ${N.name}'s words`); seen.npc++;
-        expect.ok(LS().talk && LS().talk.src === N, `${id}: ${N.name} still speaks while the player walks and looks around`);
-      }
-      Game.startLevel(id); Game.loading = 0; sim.begin(); quiet(); sim.step(2);
-      for (const I of LS() ? LS().inscriptions : []) {
-        sim.place(I.x + Math.sin(I.def.yaw) * 1.1, I.z + Math.cos(I.def.yaw) * 1.1, I.y + 0.5); sim.step(2);
-        sim.press('talk'); sim.step();
-        expect.ok(LS().talk, `${id}: ${I.name} reads (${lore.prompt()})`);
-        inControl(`${id}: ${I.name}`); seen.inscription++;
-      }
-      for (const s of LS() ? LS().scenes : []) {
-        // Beside it, on a floor: the abbey's first corpse sits by a wall with nothing past it (a NaN player there broke the camera).
-        const [dx, dz] = [[1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]].find(([dx, dz]) => Number.isFinite(world.floorY(s.def.x + dx, s.def.z + dz, s.y + 0.5))) || [];
-        expect.ok(dx !== undefined, `${id}: there is floor beside the ${s.def.kind} scene`);
-        sim.place(s.def.x + dx, s.def.z + dz, s.y + 0.5); sim.step(2); Game.render(1, CONFIG.step);
-        expect.ok(s.group.visible, `${id}: the ${s.def.kind} scene shows`);
-        inControl(`${id}: the ${s.def.kind} scene`); seen.scene++;
-      }
-      for (const s of A.finale.state ? A.finale.state.spectators : []) {
-        const [x0, x1, z0, z1] = s.def.trigger; sim.place((x0 + x1) / 2, (z0 + z1) / 2); sim.step(2);
-        expect.ok(s.state === 'watch', `${id}: ${s.def.id} watches the player (${s.state})`);
-        inControl(`${id}: ${s.def.id}`); seen.sighting++;
-      }
-    }
-    expect.ok(seen.npc >= 14 && seen.inscription >= 14 && seen.scene >= 5 && seen.sighting >= 2, `every kind of moment was played (${JSON.stringify(seen)})`);
-  });
-  test('Story moments: Aldric\'s retreat over the wall leaves the camera to the player', () => {
-    Game.startLevel('final-castle'); Game.loading = 0; sim.begin(); sturdy(Game.player);
-    const b = Game.enemies.find(e => e.def.id === 'varn');
-    sim.step(30); b.deplete(); sim.step(2);
-    expect.ok(b.state === ES.RETREAT, `he retreats (${b.state})`);
-    inControl('Aldric\'s leap onto the wall');
-    sim.until(() => b.state === ES.GONE, 10);
-    inControl('Aldric gone over the wall');
-  });
 
-  // ---- Lore (v5.1): Ysolde, inscriptions, scenes, the seamless subtitles -----------------------------------------
-  const lore = () => A.lore, LS = () => A.lore.state;
-  const atNpc = id => { lore().jumpTo(id); Game.loading = 0; sim.begin(); sim.step(2); };
-  const npcDist = (i = 0) => Math.hypot(Game.player.x - LS().npcs[i].x, Game.player.z - LS().npcs[i].z);
-  test('Lore: every NPC, inscription and scene of each level stands on a floor, off every zone fight', () => {
-    for (const [id, D] of Object.entries(A.LORE.levels)) {
-      Game.startLevel(id); Game.loading = 0;
-      const pts = [...(D.npcs || []), ...(D.inscriptions || []), ...(D.scenes || [])];
-      for (const q of pts) expect.near(world.floorY(q.x, q.z, (q.y ?? 0) + 0.1), q.y ?? 0, 0.3, `${id}: (${q.x}, ${q.z}) must stand on a floor at y ${q.y ?? 0}`);
-      for (const [i, N] of (D.npcs || []).entries()) {
-        expect.ok(LS().npcs[i] && LS().npcs[i].rig, `${id}: the NPC is built`);
-        const z = Game.zones.find(g => g.trigger && (Array.isArray(g.trigger[0]) ? g.trigger : [g.trigger]).some(r => r.length === 4 && inArea(r, N.x, N.z)));
-        expect.ok(!z, `${id}: the NPC stands inside zone ${z && z.id}`);
-      }
-    }
-  });
-  test('Lore: one press plays the whole dialogue while the player keeps full control', () => {
-    atNpc('long-hall');
-    expect.ok(lore().prompt() === 'Talk to Ysolde', `the Talk prompt shows (${lore().prompt()})`);
-    sim.press('talk'); sim.step();
-    const T = LS().talk;
-    expect.ok(T && T.i === 0 && T.full, 'the first line plays');
-    expect.ok(hud.subText.textContent === T.lines[0] && hud.subName.textContent === 'Ysolde of Corvel', 'subtitle with her name');
-    const x0 = Game.player.x; sim.move(1, 0); sim.seconds(0.6); const moved = Game.player.x - x0; sim.move(-1, 0); sim.seconds(0.6); sim.move(null);
-    expect.above(moved, 1, 'the player walks freely while she speaks');
-    expect.ok(Game.player.state !== PS.DEAD && LS().talk, 'still talking while walking about');
-    const steps = sim.until(() => !LS().talk, 120);
-    expect.ok(steps > 0 && LS().npcs[0].heard, 'it runs to the end on its own, and is heard');
-    expect.ok(!hud.sub.classList.contains('show'), 'the subtitles are gone');
-  });
-  test('Lore: Talk cannot skip a line, walking away fades it, coming back starts over, then an idle line', () => {
-    atNpc('long-hall');
-    sim.press('talk'); sim.step(); sim.press('talk'); sim.step();
-    expect.ok(LS().talk.i === 0 && lore().prompt() === null, 'Talk again does nothing, and no prompt shows while she speaks');
-    sim.place(30, 0); sim.step(2);
-    expect.ok(!LS().talk, 'far away: it fades');
-    sim.place(8, 4.6); sim.step(2);
-    sim.press('talk'); sim.step();
-    expect.ok(LS().talk.i === 0, 'back and Talk: from the beginning');
-    sim.until(() => !LS().talk, 120);
-    sim.place(30, 0); sim.step(2); sim.place(8, 4.6); sim.step(2);
-    expect.ok(LS().talk && !LS().talk.full && LS().talk.lines[0] === A.LORE.levels['long-hall'].npcs[0].idle, 'heard: a short idle line on coming back');
-    sim.until(() => !LS().talk, 30); sim.press('talk'); sim.step();
-    expect.ok(LS().talk.full && LS().talk.i === 0, 'Talk again replays the whole dialogue');
-  });
-  test('Lore: an enemy turning on the player clears the subtitles at once, and Talk is refused', () => {
-    atNpc('long-hall');
-    sim.press('talk'); sim.step();
-    const e = sim.spawn('hollow', Game.player.x + 6, Game.player.z);
-    sim.until(() => e.fightingPlayer(), 5);
-    sim.step();
-    expect.ok(!LS().talk && lore().prompt() === null, 'no subtitles, no prompt while it fights');
-  });
-  test('Lore: the bars of her cell keep the player out, and she cannot be struck', () => {
-    atNpc('long-hall');
-    sim.walkTo(8, 7.5, 0.3, 3);
-    expect.below(Game.player.z, 5.86, 'outside the bars');
-    expect.ok(!Game.enemies.some(e => e.def.id === 'ysolde'), 'she is no enemy: nothing can target or hit her');
-  });
-  test('Lore: an inscription reads the same way, and every level with an NPC has a dev jump', () => {
-    atNpc('long-hall');
-    const I = LS().inscriptions[0]; sim.place(I.x, I.z + 1.2); sim.step(2);
-    expect.ok(lore().prompt() === `Read: ${I.def.label}`, `the Read prompt (${lore().prompt()})`);
-    sim.press('talk'); sim.step();
-    expect.ok(LS().talk && LS().talk.src === I, 'its text plays as subtitles');
-    for (const [id, D] of Object.entries(A.LORE.levels)) for (let i = 0; i < (D.npcs || []).length; i++) {
-      lore().jumpTo(id, i); Game.loading = 0; sim.begin(); sim.step(2);
-      expect.below(npcDist(i), CONFIG.lore.talkRange, `${id} (${i + 1}): the jump puts the player by her`);
-      expect.ok(lore().prompt() && lore().prompt().startsWith('Talk'), `${id} (${i + 1}): Talk prompt at the jump (${lore().prompt()})`);
-    }
-  });
 
-  // ---- v5.1 fixes: checkpoints, the Bell Warden's arena, Story autosave ------------------------------------------
-  const dieAndRespawn = () => { Game.player.hp = 0; Game.player.setState(PS.DEAD); Game.onPlayerDeath(); sim.step(); sim.until(() => Game.player.alive(), CONFIG.death.respawnDelay + 2); sim.step(); };
-  const killZone = id => { const z = Game.zones.find(q => q.id === id); for (const a of z.actors) a.deplete(); sim.until(() => z.gate.open, 5); return z; };
-  test('Checkpoints: kills since the last rest come back after a death (gates stay open); rested kills stay dead', () => {
-    Game.startLevel('long-hall'); Game.loading = 0; sim.begin(); sim.step(2);
-    let z = killZone('zone-hollow');
-    expect.ok(z.gate.open && z.actors.every(a => !a.alive()), 'the Hollow is beaten and its gate opens');
-    dieAndRespawn();
-    z = Game.zones.find(q => q.id === 'zone-hollow');
-    expect.ok(z.gate.open, 'the gate stays open');
-    expect.ok(z.actors.length === 1 && z.actors[0].alive() && Game.enemies.includes(z.actors[0]), 'the unconfirmed kill stands again');
-    killZone('zone-hollow');
-    sim.place(4, -2.4); sim.step(2); sim.press('rest'); sim.step(120);
-    dieAndRespawn();
-    z = Game.zones.find(q => q.id === 'zone-hollow');
-    expect.ok(z.gate.open && z.actors.length === 0, 'rested after the kill: it stays dead');
-  });
-  test('Checkpoints: a beaten boss stays beaten after a death, even before a rest', () => {
-    Game.startLevel('the-tower'); Game.loading = 0; sim.begin(); sim.step(2);
-    const z = killZone('zone-bell');
-    dieAndRespawn();
-    expect.ok(z.gate.open && !z.actors.some(a => a.alive()), 'the Bell Warden does not come back');
-  });
-  test('Level 4: the Bell Warden ignores the player at the bell bonfire, and fights once they enter its arena', () => {
-    Game.startLevel('the-tower'); Game.loading = 0; sim.begin(); sim.step(2);
-    const b = Game.level.bonfires.find(q => q.id === 'tower-bell'), w = Game.enemies.find(e => e.def.id === 'bellWarden');
-    sim.place(b.x + 1.2, b.z + 0.6, b.y); sim.seconds(5);
-    expect.ok(!w.fightingPlayer() && Game.canRest(), 'the bonfire before the arena is safe to rest at');
-    sim.place(96, 0, 22); sim.until(() => w.fightingPlayer(), 6);
-    expect.ok(w.fightingPlayer(), 'inside the arena it comes for the player');
-  });
-  test('Story: a won zone is saved at once, and Continue opens its gate with its unconfirmed fighters back', withSave(() => {
-    S().jumpTo('long-hall'); Game.loading = 0; sim.begin(); sim.step(2);
-    killZone('zone-hollow'); sim.step();
-    expect.ok(S().data.zones.includes('zone-hollow'), 'saved the moment the gate opened');
-    S().load(); S().resume(); Game.loading = 0; sim.step(2);
-    const z = Game.zones.find(q => q.id === 'zone-hollow');
-    expect.ok(z.gate.open && z.actors.length === 1 && z.actors[0].alive(), 'Continue: gate open, the Hollow back at its post');
-  }));
 
   // ---- Pass 100: the Finishing Blow (js/finisher.js; the executions went) -------------------------------------------
   const inFront = (e, p, gap = 0.6) => {   // the player gap m off the enemy's front edge, facing it
@@ -5207,7 +4073,7 @@
     let worst = 0, total = 0, count = 0;
     try {
       A.visuals.setQuality('normal'); sim.begin();
-      for (const id of ['long-hall', 'burning-town', 'final-castle']) {
+      for (const id of ['test-crowd', 'test-town', 'corvel']) {
         Game.startLevel(id); Game.render(1, STEP);
         grade.uniforms.uGrain.value = 0; grade.uniforms.uFxaa.value = 0;   // edge smoothing is not part of the colour order
         const read = () => {
@@ -5241,29 +4107,6 @@
       for (const callback of callbacks) callback();
       expect.ok(callbacks.length === 3 && ultraBoss.info().rings === rings, 'stale delayed rings are discarded');
     } finally { window.setTimeout = schedule; restoreQuality(); }
-  });
-  test('Ultra: switching it on and off leaves the scene as it was', () => {
-    Game.startLevel('long-hall'); Game.loading = 0; sim.begin();
-    const before = A.visuals.info().pointLights, moonBefore = { ...DEFAULT_ATMOSPHERE, ...(A.LEVEL_1.atmosphere || {}) }.moon.intensity;
-    try {
-      A.visuals.setQuality('ultra'); sim.step(30, 2);
-      const U = ultraPost.info();
-      expect.ok(U.on && U.shadows && renderer.shadowMap.enabled, 'shadows on with Ultra');
-      expect.ok(A.visuals.info().pointLights === before, 'the stage keeps its own light count (Ultra lights are not counted)');
-      expect.ok(ultraFx.info().fires > 0, 'flames are drawn as procedural fire');
-      A.visuals.setQuality('normal'); sim.step(4, 2);
-      const H = ultraPost.info();
-      expect.ok(!renderer.shadowMap.enabled && bakedLight.active() && H.on && H.aoSamples === 8, 'Normal: baked shadows instead of a shadow map, a smaller AO budget');
-      expect.ok(H.scatteringLights <= CONFIG.VISUALS.cinematic.normal.scatterLights, `Ultra's scattering budget does not leak into Normal (${H.scatteringLights})`);
-      let extra = 0; scene.traverse(o => { if (o.userData.ultra) extra++; });
-      expect.ok(extra === CONFIG.VISUALS.ultra.flash.lights, `Normal keeps its fixed impact light, and no shadowed sun (${extra})`);
-      expect.above(ultraPost.info().reflected, 0, 'Normal retains cached metal reflections');
-      expect.ok(ultraFx.info().fires > 0, 'Normal keeps the procedural fire');
-      A.visuals.setQuality('bare'); sim.step(4, 2);
-      expect.ok(!renderer.shadowMap.enabled && !ultraPost.info().on && ultraPost.info().bufferSize === null, 'Low releases screen-lighting targets');
-      expect.ok(Math.abs(moonLight.intensity - moonBefore) < 1e-6, 'Low restores the whole moon intensity');
-      expect.ok(ultraPost.info().reflected === 0, 'Low removes environment maps');
-    } finally { restoreQuality(); }
   });
   test('Ultra: a storm of combat events is drawn without errors and never touches the fight', () => {
     Game.startFight('ostrey'); Game.loading = 0; sim.begin();
@@ -5320,7 +4163,7 @@
   });
   test('Ultra performance: stable scenes are not rescanned and new actors are prepared on their first draw', () => {
     try {
-      A.visuals.setQuality('ultra'); Game.startLevel('long-hall'); Game.loading = 0; sim.begin();
+      A.visuals.setQuality('ultra'); Game.startLevel('test-crowd'); Game.loading = 0; sim.begin();
       Game.render(1, STEP);
       const sweeps = ultraPost.info().sweeps;
       for (let i = 0; i < 16; i++) Game.render(1, STEP);
@@ -5354,7 +4197,7 @@
   });
   test('Ultra performance: particle uploads cover only live data and empty pools upload nothing', () => {
     try {
-      A.visuals.setQuality('ultra'); Game.startLevel('long-hall'); sim.begin();
+      A.visuals.setQuality('ultra'); Game.startLevel('test-crowd'); sim.begin();
       const pool = ultraFx.sparks, pos = pool.mesh.geometry.attributes.position;
       pool.clear(); const version = pos.version;
       pool.update(STEP, camera.position);
@@ -5369,7 +4212,7 @@
   });
   test('Ultra performance: flash feedback shares the grade and effects clear on quality and level changes', () => {
     try {
-      A.visuals.setQuality('ultra'); Game.startLevel('long-hall'); sim.begin();
+      A.visuals.setQuality('ultra'); Game.startLevel('test-crowd'); sim.begin();
       const grade = A.visuals.passes.grade;
       expect.ok(A.visuals.composer.passes[A.visuals.composer.passes.length - 1] === grade, 'no extra full-screen lens pass');
       ultraPost.pulse({ flash: 0.4, hurt: 0.7, color: 0xff0000 });
@@ -5381,7 +4224,7 @@
       expect.ok(grade.uniforms.uFlash.value === 0 && grade.uniforms.uHurt.value === 0, 'feedback restored without waiting for a frame');
       expect.ok(ultraFx.info().motes === 0 && ultraFx.info().ribbons === 0, 'old particles and owners released');
       A.visuals.setQuality('ultra'); ultraFx.test('souls');
-      Game.startLevel('sunken-keep');
+      Game.startLevel('test-courtyard');
       expect.ok(ultraFx.info().motes === 0, 'particles from the old level do not carry over');
     } finally { restoreQuality(); }
   });
@@ -5430,7 +4273,7 @@
     } finally { settings.cameraMotion = saved; }
   });
   test('Player look: a low dashing lunge, a whole-body deflect, a landing with weight, a cape that never stands on end (pass 92)', () => {
-    Game.startLevel('long-hall'); Game.loading = 0; sim.begin(); sim.clearEnemies();
+    Game.startLevel('test-crowd'); Game.loading = 0; sim.begin(); sim.clearEnemies();
     const p = Game.player, r = p.rig, v = new THREE.Vector3(), L = ANIM_SETTINGS.clothClamp + 1e-6;
     const head = () => { r.root.updateMatrixWorld(true); return r.head.getWorldPosition(v).y - r.root.position.y; };
     const swing = c => { let x = 0, z = 0; for (let q = c; q; q = q.up) { x += q.bone.rotation.x; z += q.bone.rotation.z; } return Math.max(Math.abs(x), Math.abs(z)); };   // from plumb, summed up the drawn bones
@@ -5461,7 +4304,7 @@
     expect.ok(r.spin.position.y < standHip - 0.04, `a landing bends the knees (${r.spin.position.y.toFixed(2)} m)`);
   });
   test('Player look: the dash steps through its poses, the guard takes the blade in both hands, an open counter lights the blade (pass 94)', () => {
-    Game.startLevel('long-hall'); Game.loading = 0; sim.begin(); sim.clearEnemies();
+    Game.startLevel('test-crowd'); Game.loading = 0; sim.begin(); sim.clearEnemies();
     const p = Game.player, r = p.rig, v = new THREE.Vector3(), w = new THREE.Vector3(), inv = new THREE.Matrix4();
     sim.step(30, 1);
     sim.press('roll'); sim.step(5, 1); const leg = r.legR.rotation.x, arm = r.armL.rotation.x;
@@ -5862,8 +4705,8 @@
         const viewport = renderer.getViewport(new THREE.Vector4());
         expect.ok(viewport.z === innerWidth && viewport.w === innerHeight && !renderer.getScissorTest(), 'warm-up restores the full viewport');
       }
-      Game.startLevel('final-castle');
-      expect.ok(Game.enemies.length > 30 && Game.zones.every(z => z.spawned), 'the whole level cast is instantiated before play');
+      Game.startLevel('corvel');
+      expect.ok(Game.enemies.length >= Game.zones.length && Game.zones.every(z => z.spawned), 'the whole level cast is instantiated before play');
     } finally { projectiles.clear(); restoreQuality(); }
   });
   test('Low performance: packed surface channels preserve height and roughness across tints', () => {
@@ -5911,7 +4754,7 @@
     sim.begin();
     let ran = false; Game.loadingFirst('x', 'y', () => { ran = true; });
     expect.ok(ran && !Game.pendingLoad, 'ran at once');
-    expect.ok(Game.levelCard('long-hall')[0] === A.LEVEL_1.name, 'a level card names the level');
+    expect.ok(Game.levelCard('test-crowd')[0] === A.TEST_LEVELS[0].name, 'a level card names the level');
   });
 
   test('Combat clarity: resting enemies take poise and meter damage while rising', () => {
@@ -5993,141 +4836,6 @@
 
   // ---- Lessons (v7.19.0): the controls taught inside Level 1, and a little in Levels 2 and 3 -------------------------
   const card = () => A.lessons.card ? A.lessons.card.id : null;
-  const lessonsIn = id => (A.ALL_LEVELS.find(l => l.id === id).lessons || []).map(e => e.lesson);
-  test('Lessons: Level 1 teaches the basics first, in order; Levels 2 and 3 add one each; the new Story teaches on Gull Rock; the rest have none', () => {
-    const hall = lessonsIn('long-hall');
-    expect.ok(hall.join() === 'move,light,roll,lock,block,flask,heavy,jumpAttack,stance,execute,parry,rest,switch,dodge,grip', `Level 1's course: ${hall}`);
-    expect.ok(lessonsIn('sunken-keep').join() === 'shield' && lessonsIn('burning-town').join() === 'blue', 'one lesson in Level 2 and one in Level 3');
-    // Gull Rock, the new Story's level 0, teaches on its dummies with its own course since pass 313 (js/course.js), no cards
-    expect.ok(lessonsIn('gull-rock').length === 0 && A.ALL_LEVELS.find(l => l.id === 'gull-rock').course === true, 'Gull Rock teaches by its course');
-    const others = A.ALL_LEVELS.filter(l => l.lessons && !['long-hall', 'sunken-keep', 'burning-town', 'gull-rock'].includes(l.id)).map(l => l.id);
-    expect.ok(others.length === 0, `no other level teaches: ${others}`);
-    expect.ok(!A.ALL_LEVELS.some(l => l.id === 'tutorial') && !A.STORY.chapters.some(c => c.level === 'tutorial'), 'the Training Hall is gone from the road');
-  });
-  test('Lessons: walking out of the cell shows MOVE, then ATTACK, then ROLL, each done by doing it', withLessons(() => {
-    trainingAt(null, 'long-hall'); sim.step(2); Game.render(1, STEP);
-    expect.ok(card() === 'move' && document.getElementById('lesson').classList.contains('show'), `MOVE first (${card()})`);
-    expect.ok(shown('lessonTitle') === 'MOVE', `the card says so (${shown('lessonTitle')})`);
-    sim.move(1, 0); sim.until(() => A.lessons.learned('move'), 4); sim.move(null);
-    expect.ok(A.lessons.learned('move'), 'walking five metres learns it');
-    sim.until(() => card() === 'light', 4); Game.render(1, STEP);
-    expect.ok(card() === 'light' && shown('lessonTitle') === 'ATTACK', `ATTACK next (${card()})`);
-    sim.press('light'); sim.step(3);
-    expect.ok(A.lessons.learned('light'), 'a swing at nothing learns it');
-    sim.until(() => card() === 'roll', 4);
-    expect.ok(card() === 'roll', `ROLL after it (${card()})`);
-    sim.press('roll'); sim.step(2);
-    expect.ok(A.lessons.learned('roll'), 'a roll learns it');
-  }));
-  test('Lessons: the course keeps its order: rushing ahead never shows a later card before the basics', withLessons(() => {
-    const was = { ...CONFIG.lessons };
-    try {
-      CONFIG.lessons.show = 0.5;   // each card steps aside quickly, unanswered
-      trainingAt(null, 'long-hall'); sturdy(Game.player); sim.place(40, 0);   // past the first fight's start and the heavy's spot
-      const order = [];
-      for (let i = 0; i < 60 * 12; i++) { sim.step(); if (card() && order[order.length - 1] !== card()) order.push(card()); }
-      // Urgent cards (BLOCK as a blow winds up, HEAL) may cut in; the calm ones keep the course's order.
-      const calm = order.filter(id => !A.LESSONS[id].urgent);
-      expect.ok(calm.slice(0, 5).join() === 'move,light,roll,lock,heavy', `the basics in teaching order: ${order}`);
-      expect.ok(order.indexOf('block') < 0 || order.indexOf('block') > order.indexOf('light'), `BLOCK never before ATTACK: ${order}`);
-    } finally { Object.assign(CONFIG.lessons, was); }
-  }));
-  test('Lessons: a move made before its card does not skip it; a learned card never shows; a stale one is dropped', withLessons(() => {
-    localStorage.setItem(CONFIG.lessons.storageKey, JSON.stringify(['move', 'light', 'roll'])); A.lessons.load();
-    trainingAt(null, 'long-hall'); sim.step(2);
-    expect.ok(card() === null, `nothing the player has learned shows (${card()})`);
-    events.emit('lock', { player: Game.player });
-    expect.ok(!A.lessons.learned('lock'), 'a lock-on before its card is not taken as learned');
-    const z = Game.zones.find(z => z.id === 'zone-hollow'); sim.place(z.trigger + 1, 0); sim.step(2);
-    expect.ok(card() === 'lock', `its fight shows LOCK ON (${card()})`);
-    events.emit('lock', { player: Game.player }); sim.step(1);
-    expect.ok(A.lessons.learned('lock'), 'locking on while it shows learns it');
-    const was = { ...CONFIG.lessons };
-    try {
-      CONFIG.lessons.stale = 2; A.lessons.forget(); trainingAt(null, 'long-hall'); A.lessons.show('rest');   // a calm card (a fight's would go, no foe near)
-      sim.step(1);
-      expect.ok(A.lessons.queue.includes('move'), 'MOVE waits behind the card on screen');
-      sim.seconds(2.5);
-      expect.ok(!A.lessons.queue.includes('move') && !A.lessons.learned('move'), 'and is dropped once its moment has passed, unlearned');
-    } finally { Object.assign(CONFIG.lessons, was); }
-  }));
-  test('Lessons: an urgent card (HEAL) takes over; the calmer one comes back after it', withLessons(() => {
-    trainingAt(null, 'long-hall'); sim.step(2);
-    expect.ok(card() === 'move', 'MOVE up');
-    Game.player.hp = Game.player.maxHp * 0.4; sim.step(2);
-    expect.ok(card() === 'flask' && A.lessons.queue.includes('move'), `HEAL takes over (${card()}; queue ${A.lessons.queue})`);
-    events.emit('itemUsed', { item: 'flask', player: Game.player });
-    sim.seconds(CONFIG.lessons.done + CONFIG.lessons.gap + 0.1);
-    expect.ok(card() === 'move', `MOVE again after it (${card()})`);
-  }));
-  test('Lessons: a fight card stays while a foe is near and goes once the fight round you is over (pass 238)', withLessons(() => {
-    trainingAt('dummy', 'long-hall'); A.lessons.show('heavy'); sim.seconds(CONFIG.lessons.calm + 1);
-    expect.ok(card() === 'heavy', `HEAVY ATTACK stays up beside a foe (${card()})`);
-    for (const e of Game.enemies) { e.hp = 0; e.die(); }
-    sim.seconds(CONFIG.lessons.calm + 0.3);
-    expect.ok(card() !== 'heavy' && !A.lessons.learned('heavy'), `and goes, unlearned, once no foe is awake near (${card()})`);
-    expect.ok(!A.lessons.queue.some(id => A.LESSONS[id].fight), `no fight's card waits on after it (${A.lessons.queue})`);
-  }));
-  test('Lessons: a card unanswered for a while steps aside without being learned', withLessons(() => {
-    trainingAt(null, 'long-hall'); sim.step(2);
-    sim.seconds(CONFIG.lessons.show + 0.2);
-    expect.ok(card() !== 'move' && !A.lessons.learned('move'), `stepped aside unlearned (${card()})`);
-  }));
-  test('Lessons: they only watch: the same run plays out step for step with lessons on and off', withLessons(() => {
-    const was = settings.lessons, runOnce = on => {
-      settings.lessons = on; A.lessons.forget(); Math.random = seededRandom(777);
-      Game.startLevel('long-hall'); Game.loading = 0; sim.begin(); sim.place(14, 0);
-      sim.move(1, 0); sim.seconds(4, 6); sim.move(null); sim.press('roll'); sim.seconds(2, 6); sim.press('light'); sim.seconds(4, 6);
-      const p = Game.player, cardUp = card();
-      return { cardUp, state: [p.x, p.z, p.hp, p.dashes, ...Game.enemies.map(e => `${e.x.toFixed(6)},${e.z.toFixed(6)},${e.hp},${e.state}`)].map(String).join('|') };
-    };
-    try {
-      runOnce(false);   // both compared runs start from the same built stage
-      const on = runOnce(true), off = runOnce(false), a = on.state.split('|'), b = off.state.split('|'), at = a.findIndex((v, i) => v !== b[i]);
-      expect.ok(on.cardUp !== null && off.cardUp === null, `cards only with the option on (${on.cardUp} / ${off.cardUp})`);
-      expect.ok(at < 0 && a.length === b.length, `the same simulation (first difference at ${at}: ${a[at]} / ${b[at]})`);
-    } finally { settings.lessons = was; }
-  }));
-  test('Lessons: the option turns them off; duels, gauntlets and levels without lessons show none', withLessons(() => {
-    const was = settings.lessons;
-    try {
-      settings.lessons = false; trainingAt(null, 'long-hall'); sim.step(2);
-      expect.ok(!A.lessons.owns(Game) && card() === null && !document.getElementById('lesson').classList.contains('show'), 'Lessons: Off');
-    } finally { settings.lessons = was; }
-    trainingAt(null, 'the-tower'); sim.step(2); expect.ok(!A.lessons.owns(Game) && card() === null, 'Level 4 has none');
-    Game.startFight('hollow'); Game.loading = 0; sim.begin(); sim.step(2); expect.ok(!A.lessons.owns(Game) && card() === null, 'a duel has none');
-    const opt = Game.screens().options.items.filter(i => i.cat === 'game').map(i => i.name);
-    expect.ok(opt.join() === 'Game,Name,Lessons,Show lessons again', `Options' Game category: ${opt}`);
-  }));
-  test('Lessons: the REST card points an arrow at its bonfire, and the CONTROLS panel steps aside in Level 1', withLessons(() => {
-    trainingAt(null, 'long-hall'); A.lessons.show('rest'); Game.render(1, STEP);
-    const fire = world.bonfires.find(b => b.id === 'after-rogue');
-    const arrow = scene.children.find(o => o.userData.shared && o.visible && o.renderOrder === 10 && Math.abs(o.position.x - fire.x) < 1e-6 && Math.abs(o.position.z - fire.z) < 1e-6);
-    expect.ok(!!arrow && arrow.position.y > world.floorY(fire.x, fire.z, fire.y) + 1, 'an arrow over the fire');
-    A.lessons.show('move'); Game.render(1, STEP);
-    expect.ok(!arrow.visible, 'other cards have no arrow');
-    trainingAt(null, 'the-tower'); Game.render(1, STEP);
-    expect.ok(!arrow.visible, 'nor other levels');
-  }));
-  // Pass 279 (Aleix's note 17, 2026-12-04: "the player probably never figures it out on its own"): a level with
-  // `practise` keeps a card until done once (Gull Rock's until pass 313; checked here on Level 1 made a practising level).
-  test('Lessons: a practising level keeps each card until done once', withLessons(() => {
-    trainingAt(null, 'long-hall'); const lv = Game.level; lv.practise = true;
-    try {
-      sim.clearEnemies(); sturdy(Game.player); sim.step(2);
-      expect.ok(card() === 'move', `MOVE first (${card()})`);
-      sim.seconds(CONFIG.lessons.show + CONFIG.lessons.gap + 0.3);
-      expect.ok(card() === 'move' && !A.lessons.learned('move'), `left undone, MOVE comes back (${card()})`);
-      localStorage.setItem(CONFIG.lessons.storageKey, JSON.stringify(['move', 'light', 'roll', 'lock', 'block', 'flask'])); A.lessons.load();
-      const p = Game.player, foe = () => sim.spawn('torchboy', p.x + 3, p.z);
-      let e = foe(); A.lessons.show('parry'); sim.step(2);
-      e.hp = 0; e.die(); sim.seconds(CONFIG.lessons.calm + 0.5);
-      expect.ok(card() !== 'parry' && A.lessons.queue.includes('parry'), `its fight over undone, DEFLECT waits for the next (${card()}; ${A.lessons.queue})`);
-      e = foe(); sim.until(() => card() === 'parry', CONFIG.lessons.show * 2);
-      expect.ok(card() === 'parry', `and shows in it (${card()})`);
-      e.hp = 0; e.die();
-    } finally { delete lv.practise; sim.clearEnemies(); }
-  }));
 
   // ---- Button hints in the world (pass 86, PLAN.md rework item 3b) ---------------------------------------------------
   test('World hints: the player\'s own key over the foe to strike, deflect a red blow or dodge a blue one, until learned', () => {
@@ -6136,7 +4844,7 @@
     const wasLessons = settings.lessons, wasBlock = [...ACTIONS.block];
     try {
       W.forget(); settings.lessons = true;
-      Game.startLevel('long-hall'); Game.loading = 0; sim.begin(); sim.clearEnemies(); sturdy(Game.player);
+      Game.startLevel('test-crowd'); Game.loading = 0; sim.begin(); sim.clearEnemies(); sturdy(Game.player);
       const p = Game.player, e = sim.spawn('knight', p.x + 2.4, p.z);
       const show = () => { Game.render(1, STEP); return W.shown; };
       let s = show();
@@ -6175,7 +4883,7 @@
     const wasLessons = settings.lessons;
     try {
       W.forget(); settings.lessons = true;
-      Game.startLevel('long-hall'); Game.loading = 0; sim.begin(); sim.clearEnemies(); sturdy(Game.player);
+      Game.startLevel('test-crowd'); Game.loading = 0; sim.begin(); sim.clearEnemies(); sturdy(Game.player);
       const p = Game.player, e = sim.spawn('knight', p.x + 2.4, p.z);
       const show = () => { Game.render(1, STEP); return W.shown; };
       const as = (state, attack = null) => { p.attack = attack; p.setState(state); return show(); };

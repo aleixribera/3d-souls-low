@@ -3,49 +3,6 @@
 (() => {
   const { test, expect, sim } = __arena.tests;
   const start = id => { Game.startLevel(id); Game.loading = 0; sim.begin(); };
-  test('Guiding light: all fourteen story levels have connected bonfire references and floor-safe paths', () => {
-    expect.ok(validateBonfireGuidance().length === 0, validateBonfireGuidance().join(' | '));
-    const levels = LEVELS.filter(L => L.bonfires.length > 1);
-    expect.ok(levels.length === 14, 'all story levels with multiple bonfires');
-    for (const L of levels) {
-      const routes = BONFIRE_GUIDANCE[L.id], TR = L.layout === 'rooms' ? terrainFor(L) : null;
-      expect.ok(routes.length === L.bonfires.length - 1, `${L.id}: links every bonfire`);
-      for (const route of routes) for (const path of route.paths) for (let i = 1; i < path.length; i++) {
-        const a = path[i - 1], b = path[i], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[2] - a[2]) / VIS.guidance.sample));
-        for (let k = 0; k <= n; k++) {
-          const t = k / n, x = lerp(a[0], b[0], t), y = lerp(a[1], b[1], t), z = lerp(a[2], b[2], t);
-          if (!TR) continue;
-          const floor = TR.floorY(x, z, y);
-          expect.ok(Number.isFinite(floor) && Math.abs(floor - y) < 0.25, `${L.id}/${route.id}: floor at ${x}, ${y}, ${z}`);
-          expect.ok(!TR.solids.some(s => x > s.x0 && x < s.x1 && z > s.z0 && z < s.z1 && y + VIS.guidance.height > s.y0 && y + VIS.guidance.height < s.y1), `${L.id}: no route through solid ${x}, ${y}, ${z}`);
-          expect.ok(!(L.hazards || []).some(h => x > h.rect[0] && x < h.rect[1] && z > h.rect[2] && z < h.rect[3] && Math.abs(y - (h.y || 0)) < VIS.guidance.floorTolerance), `${L.id}: route avoids damaging floor ${x}, ${z}`);
-        }
-      }
-    }
-  });
-  test('Guiding light: validation rejects unknown bonfires and malformed paths', () => {
-    const route = BONFIRE_GUIDANCE['long-hall'][0], to = route.to, paths = route.paths;
-    try {
-      route.to = 'missing-fire'; expect.ok(validateBonfireGuidance().some(s => s.includes('distinct bonfires')), 'readable bad reference');
-      route.to = to; route.paths = [[[1, 0, NaN]]];
-      expect.ok(validateBonfireGuidance().some(s => s.includes('[x, y, z]')), 'readable malformed point');
-    } finally { route.to = to; route.paths = paths; }
-  });
-  test('Guiding light: pockets stay fixed, animate in one draw, survive presets, and clear in duels', () => {
-    const saved = settings.graphics;
-    try {
-      start('the-tower');
-      const s = bonfireGuidance.state, positions = s.mesh.geometry.attributes.position.array.slice();
-      const model = Game.player, before = [model.x, model.y, model.z, model.hp];
-      for (const q of ['bare', 'normal', 'ultra']) {
-        visuals.setQuality(q); Game.render(1, CONFIG.step);
-        expect.ok(bonfireGuidance.state === s && s.mesh.isPoints, `${q}: one retained point mesh`);
-        expect.ok(positions.every((v, i) => s.mesh.geometry.attributes.position.array[i] === v), `${q}: fixed pocket positions`);
-        expect.ok(before.join() === [model.x, model.y, model.z, model.hp].join(), `${q}: drawing does not move or damage the player`);
-      }
-      Game.startFight('ostrey'); expect.ok(bonfireGuidance.info() === null, 'no route leaks into duels');
-    } finally { settings.graphics = saved; applySettings(); }
-  });
   test('Guiding light: coloured attacks light the world with fixed bounded lights on every preset', () => {
     const saved = settings.graphics;
     try {
@@ -62,7 +19,7 @@
         expect.ok(lights.every(l => !l.castShadow), `${q}: no cube shadow maps`);
         expect.ok(lights.some(l => l.intensity > 0 && l.color.r > l.color.b), `${q}: golden light colour`);
         Game.startFight('rootbound'); expect.ok(effectLighting.info().activeEffects === 0, `${q}: clear on same-arena retry`);
-        Game.startLevel('long-hall'); expect.ok(effectLighting.info().activeEffects === 0, `${q}: clear on level change`);
+        Game.startLevel('test-crowd'); expect.ok(effectLighting.info().activeEffects === 0, `${q}: clear on level change`);
       }
     } finally { settings.graphics = saved; applySettings(); }
   });
@@ -107,56 +64,23 @@
       expect.ok(lit.some(l => Math.hypot(l.position.x - claw.x, l.position.z - claw.z) < 0.5), 'the blow lights from the claw');
     } finally { settings.graphics = saved; applySettings(); }
   });
-  test('Guiding light: reaching or resting at a bonfire advances the route, including default checkpoint spawns', () => {
-    start('the-tower');
-    const p = Game.player, b = Game.level.bonfires.find(b => b.id === 'tower-bait');
-    sim.place(b.x, b.z, 0); Game.render(1, CONFIG.step);
-    expect.ok(bonfireGuidance.info().route === 'tower-bait-to-tower-postern', 'reaching the fire shows the outgoing leg only');
-    events.emit('rest', { bonfire: Game.level.bonfires.find(b => b.id === 'tower-postern') });
-    Game.render(1, CONFIG.step);
-    expect.ok(bonfireGuidance.info().route === 'tower-postern-to-tower-bell', 'rest follows a bonfire id');
-    start('long-hall');
-    const last = Game.level.bonfires.find(b => b.id === 'after-rogue');
-    Game.spawn = { x: last.x - CONFIG.rest.respawnOffset, z: last.z };
-    Game.render(1, CONFIG.step);
-    expect.ok(bonfireGuidance.info().route === null, 'a restored final checkpoint has no backwards trail');
-  });
-  test('Guiding light: lightning illuminates surfaces directionally and clears on changing realms', () => {
-    start('saltgrave'); realms.strike();
-    // Realm weather runs on the render clock, with the light in the same frame.
-    Game.render(1, CONFIG.step); Game.render(1, CONFIG.step);
-    expect.ok(effectLighting.info().storm > 0, 'a directional flash reaches world and character materials');
-    expect.ok(realms.state.flash.intensity <= VIS.effectLight.storm.ambient, 'ambient fill stays restrained');
-    start('sunken-keep'); Game.render(1, CONFIG.step);
-    expect.ok(effectLighting.info().storm === 0, 'no storm light in the next level');
-  });
-  test('Baked light: a bonfire lit later joins a cached volume in place, never a whole bake in play, and flicker never bakes in', () => {
+  test('Baked light: a cached volume comes back whole, never a whole bake in play, and flicker never bakes in', () => {
     const saved = settings.graphics;
     try {
       visuals.setQuality('normal');
-      start('final-castle'); Game.render(1, CONFIG.step);
+      start('corvel'); Game.render(1, CONFIG.step);
       const first = bakedLight.info();
-      start('burning-town'); Game.render(1, CONFIG.step);
-      for (let i = 0; i < 3; i++) { start('final-castle'); for (let k = 0; k < 5; k++) Game.render(1, CONFIG.step); }   // back from the cache, flames flickering
+      start('test-town'); Game.render(1, CONFIG.step);
+      for (let i = 0; i < 3; i++) { start('corvel'); for (let k = 0; k < 5; k++) Game.render(1, CONFIG.step); }   // back from the cache, flames flickering
       const back = bakedLight.info();
-      expect.ok(!back.compact && back.cells.join() === first.cells.join(), `the castle's volume comes back whole (compact ${back.compact})`);
-      const b = world.bonfires.find(q => q.litBy), z = Game.zones.find(q => q.id === b.litBy);
-      expect.ok(b && z && !Game.bonfireLit(b), 'the castle gate bonfire starts cold');
-      const fire = stage.bonfireFires.find(f => f.bonfire === b), at = fire.flame.light.getWorldPosition(new THREE.Vector3());
-      const cold = bakedLight.at(at.x, at.y, at.z).light;
-      z.gate.open = true;
-      for (let k = 0; k < 3; k++) Game.render(1, CONFIG.step);
-      const lit = bakedLight.info();
-      expect.ok(lit.ms === back.ms && !lit.compact, `added in place (bake ${back.ms} -> ${lit.ms} ms)`);
-      expect.above(bakedLight.at(at.x, at.y, at.z).light, cold * 1.5 + 0.01, 'its light joins the volume');
-      z.gate.open = false;
+      expect.ok(!back.compact && back.cells.join() === first.cells.join(), `the level's volume comes back whole (compact ${back.compact})`);
     } finally { settings.graphics = saved; applySettings(); }
   });
 
   test('Baked light: Normal lights a level from its baked volume, walls stop the light and cast the moon\'s shadow', () => {
     const saved = settings.graphics, v = new THREE.Vector3(), lum = c => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
     try {
-      visuals.setQuality('normal'); start('burning-town'); Game.render(1, CONFIG.step);
+      visuals.setQuality('normal'); start('test-town'); Game.render(1, CONFIG.step);
       const I = bakedLight.info();
       expect.ok(I && I.active && I.lights === stage.lightSources.length, `every light source baked (${I && I.lights})`);
       expect.ok(I.cells[0] * I.cells[1] * I.cells[2] <= VIS.baked.maxVolume && I.ms < 2000, `bounded volume, baked in ${I.ms} ms`);

@@ -51,7 +51,7 @@ const server = http.createServer((req, res) => {
         return { gpu: ext && gl.getParameter(ext.UNMASKED_RENDERER_WEBGL), dpr: devicePixelRatio };
       });
       const results = [];
-      for (const id of ['long-hall', 'sunken-keep', 'burning-town', 'final-castle', 'ostrey', 'hale', 'kindlingTree', 'agathe', 'kingsBlade']) {
+      for (const id of ['gull-rock', 'test-town', 'corvel', 'ostrey', 'hale', 'kindlingTree', 'agathe', 'kingsBlade']) {
         const row = await page.evaluate(async id => {
           Game.manualClock = true; visuals.setQuality('bare');
           let seed = 12345;
@@ -122,11 +122,11 @@ const server = http.createServer((req, res) => {
       const results = await page.evaluate(() => {
         Game.manualClock = true; visuals.setQuality('ultra');
         const rows = [], stages = {};
-        for (const [obj, key, label] of [[visuals, 'warmUp', 'warmup'], [visuals, 'dressStage', 'stage'], [lore, 'reset', 'lore'], [finale, 'reset', 'finale']]) {
+        for (const [obj, key, label] of [[visuals, 'warmUp', 'warmup'], [visuals, 'dressStage', 'stage'], [finale, 'reset', 'finale']]) {
           const original = obj[key];
           obj[key] = function (...args) { const t = performance.now(); try { return original.apply(this, args); } finally { stages[label] = (stages[label] || 0) + performance.now() - t; } };
         }
-        for (const [kind, id] of [...LEVELS.map(l => ['level', l.id]), ...ENEMY_DEFS.map(e => ['enemy', e.id])]) {
+        for (const [kind, id] of [...ALL_LEVELS.filter(l => l.story).map(l => ['level', l.id]), ...ENEMY_DEFS.map(e => ['enemy', e.id])]) {
           for (const pass of ['first', 'repeat']) {
             for (const key of Object.keys(stages)) delete stages[key];
             const t = performance.now(), textures = TEXLIB.count(), models = KIT.cache.size;
@@ -152,7 +152,7 @@ const server = http.createServer((req, res) => {
     });
     console.log(JSON.stringify(hardware));
     const results = [];
-    for (const id of ['long-hall', 'sunken-keep', 'burning-town', 'the-tower', 'final-castle', 'hale', 'kingsBlade']) {
+    for (const id of ['gull-rock', 'test-town', 'corvel', 'hale', 'kingsBlade']) {
       const result = await page.evaluate(async id => {
         let seed = 12345;
         Math.random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };

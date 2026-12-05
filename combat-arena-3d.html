@@ -771,20 +771,6 @@ const GAME_FILES = [
   'data/showcase.js',   // the showcase's script (js/showcase.js)
   'levels/arena.js',
   'data/boss-battle.js',
-  'levels/long-hall.js',
-  'levels/sunken-keep.js',
-  'levels/burning-town.js',
-  'levels/the-tower.js',
-  'levels/final-castle.js',
-  'levels/the-church.js',
-  'levels/windward-moor.js',
-  'levels/saltgrave.js',
-  'levels/night-gaol.js',
-  'levels/aurel.js',
-  'levels/aurel-in-ash.js',
-  'levels/torn-abbey.js',
-  'levels/ember-root.js',
-  'levels/still-mere.js',
   'levels/test-crowd.js',
   'levels/test-heights.js',
   'levels/test-courtyard.js',
@@ -803,10 +789,7 @@ const GAME_FILES = [
   'levels/kit-shifts.js',   // the arena kit's greybox rooms add themselves to the test levels
   'levels/kit-rooms.js',
   'levels/crew-yard.js',   // the Pillager Captain's crew together (Test Grounds, PLAN S4)
-  'data/bonfire-guidance.js',
-  'data/story.js',
   'data/lobby-intros.js',
-  'data/lore.js',
   'data/changelog.js',
   'states.js',
   'registries.js',
@@ -890,8 +873,6 @@ const GAME_FILES = [
   'game-level.js',
   'fog-gate.js',   // the fog gate's look (js/finale.js draws it)
   'finale.js',
-  'lore.js',
-  'story.js',
   'story-cutscene.js',   // the Story frame (PLAN S2): its cutscene player, result and run
   'story-result.js',
   'story-chart.js',   // the chart at the helm (PLAN S4)
@@ -926,7 +907,6 @@ const GAME_FILES = [
   'storm-rend.js',
   'astral-prisms.js',
   'root-heave.js',
-  'bonfire-guidance.js',
   'effect-lighting.js',
   'impact-frame.js',   // a legendary's peak: one inverted two-tone frame (js/ability-fx.js)
   'ability-fx.js',   // Boss Rush's legendaries drawn (after effect-lighting.js and ultra-fx.js)
@@ -1116,15 +1096,6 @@ if (location.hash === '#dev' && !window.__bootShown) {
   await loadScript('suite-lighting.js', 'tests/');
   await loadScript('suite-render.js', 'tests/');   // rendering audit: disposal, model cache, lightning, reduced motion
   await loadScript('suite-audit.js', 'tests/');   // v7.18: the audit fixes
-  await loadScript('suite-church.js', 'tests/');   // v7.20: Level 6
-  await loadScript('suite-moor.js', 'tests/');   // v7.38.0: Level 7
-  await loadScript('suite-saltgrave.js', 'tests/');   // v7.40.0: Level 8
-  await loadScript('suite-night-gaol.js', 'tests/');   // v7.42.0: Level 9
-  await loadScript('suite-aurel.js', 'tests/');   // v7.44.0: Level 10
-  await loadScript('suite-aurel-in-ash.js', 'tests/');   // v7.46.0: Level 11
-  await loadScript('suite-torn-abbey.js', 'tests/');   // v7.48.0: Level 12
-  await loadScript('suite-ember-root.js', 'tests/');   // v7.50.0: Level 13
-  await loadScript('suite-still-mere.js', 'tests/');   // v7.51.0: Level 14
   await loadScript('suite-vesper.js', 'tests/');   // Vesper, the Pale Meridian (Boss Rush & Practice)
   await loadScript('suite-arena-kit.js', 'tests/');   // the arena kit (PLAN S3)
   await loadScript('suite-showcase.js', 'tests/');   // the showcase: every beat still happens

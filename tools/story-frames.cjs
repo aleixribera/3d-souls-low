@@ -38,7 +38,7 @@ const root = path.join(__dirname, '..'), sheets = path.join(root, 'docs', 'story
       for (const f of fs.readdirSync(dir)) if (f.startsWith(tag + '-')) fs.unlinkSync(path.join(dir, f));
       const shots = await page.evaluate(([id, at]) => {
         const A = window.__arena, sim = A.tests.sim;
-        sim.begin(); story.jumpTo(id); Game.loading = 0;
+        sim.begin(); Game.startLevel(id); Game.loading = 0;
         const L = Game.level, rooms = L.rooms || [];
         const mid = R => ({ x: (R.rect[0] + R.rect[1]) / 2, z: (R.rect[2] + R.rect[3]) / 2, y: R.y || 0 });
         const list = [];

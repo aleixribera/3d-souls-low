@@ -44,7 +44,7 @@ const sparring = (() => {
   // opts: { then: what follows the scene (a Story road, the lobby), back: the menu to return to without one }.
   function start(opts = {}) {
     pending = { then: opts.then || null, back: opts.back || 'main' };
-    Game.loadingFirst(SPARRING_LEVEL.name, SPARRING_LEVEL.description, () => { Game.story = false; Game.startLevel(SPARRING_LEVEL.id); });
+    Game.loadingFirst(SPARRING_LEVEL.name, SPARRING_LEVEL.description, () => Game.startLevel(SPARRING_LEVEL.id));
   }
   // Before a new player's first Story road or Boss Rush: the scene first, then `then`. Anyone who has played or left
   // it, or whose save is from before it (they are offered it at launch instead), goes straight on.

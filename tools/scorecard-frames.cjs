@@ -61,7 +61,7 @@ const measure = (page, ms) => page.evaluate(ms => new Promise(done => {
       const page = await open(w, h); await page.waitForTimeout(1500); await shot(page, `menu-title-${tag}`); await page.close();
     }
     const page = await open(1280, 720, '#dev');
-    if (want('levels')) for (const id of await page.evaluate(() => LEVELS.map(l => l.id))) {
+    if (want('levels')) for (const id of await page.evaluate(() => ALL_LEVELS.filter(l => l.story).map(l => l.id))) {
       await page.evaluate(id => Game.startLevel(id), id); await settle(page, 2500);
       report.levels[id] = await measure(page, 3000);
       await shot(page, `level-${id}`);

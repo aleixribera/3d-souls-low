@@ -36,7 +36,7 @@ const { acquire } = require('../browser-lock.cjs');
       await page.evaluate(benchPage);
       if (shots) {
         fs.mkdirSync(shots, { recursive: true });
-        const ids = await page.evaluate(o => o.levels === 'all' || !o.levels ? LEVELS.map(l => l.id) : o.levels, opts);
+        const ids = await page.evaluate(o => o.levels === 'all' || !o.levels ? ALL_LEVELS.filter(l => l.story).map(l => l.id) : o.levels, opts);
         for (const id of ids) {
           await page.evaluate(async ([id, set]) => {
             if (set) { for (const [p, v] of Object.entries(set)) { const k = p.split('.'), last = k.pop(); k.reduce((t, x) => t[x], CONFIG)[last] = v; }

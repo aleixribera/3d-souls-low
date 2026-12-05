@@ -29,9 +29,9 @@ const SHOWCASE = {
   kit: ['wind-blade', 'ash-legion'],                          // keys 1 and 4
   profile: 'maren',                                           // the bot's temperament between beats (BOT_PROFILES)
   fights: [
-    { from: 0, boss: 'antlered', phase: 'gorge', health: 0.45, ground: 'night-gaol' },
-    { from: 16, boss: 'vesper', phase: 'eclipse', health: 0.5, ground: 'final-castle' },
-    { from: 32, boss: 'kingsBlade', phase: 'emberWorn', health: 0.5, cracks: 1, ground: 'saltgrave' },
+    { from: 0, boss: 'antlered', phase: 'gorge', health: 0.45, ground: 'corvel' },
+    { from: 16, boss: 'vesper', phase: 'eclipse', health: 0.5, ground: 'gull-rock' },
+    { from: 32, boss: 'kingsBlade', phase: 'emberWorn', health: 0.5, cracks: 1, ground: 'corvel' },
   ],
   beats: [
     { id: 'dash', kind: 'dodge', at: 1, attack: 'frenzy', counter: 'light' },

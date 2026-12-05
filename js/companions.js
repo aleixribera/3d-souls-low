@@ -1,12 +1,11 @@
 'use strict';
 // Local companions are ordinary Players using the shared bot hands, physics and combat.
-// Opt-in content lives on the campaign; solo death/bonfires still belong to the human player.
+// Opt-in content lived on the old road's campaign (none now); solo death/bonfires still belong to the human player.
 const companions = (() => {
   let label = null, health = null, labelPosition = null;
   function definition(game) {
     if (game.kind !== 'level') return null;   // online play is Boss Rush only: never a level
-    const campaign = story.owner(game.level.id);
-    return campaign && campaign.def.companion || null;
+    return null;   // the old road's campaign (pass 373, gone) was the only one with a companion
   }
   function hide() { if (label) label.hidden = true; }
   function reset(game, spawn = game.player) {

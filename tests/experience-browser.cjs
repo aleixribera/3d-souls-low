@@ -180,12 +180,12 @@ const { createServer } = require('../server/index.cjs');
     // Inspect the actual game at each quality; these captures retain the established art direction.
     for (const quality of ['bare', 'normal', 'ultra']) {
       await page.evaluate(quality => {
-        settings.graphics = quality; applySettings(); Game.startLevel('windward-moor'); Game.loading = 0;
+        settings.graphics = quality; applySettings(); Game.startLevel('corvel'); Game.loading = 0;
         document.getElementById('loading').classList.remove('show');
         for (let i = 0; i < 30; i++) Game.update(CONFIG.step);
         Game.render(1, CONFIG.step);
       }, quality);
-      await page.screenshot({ path: `${output}/windward-moor-${quality}.png` });
+      await page.screenshot({ path: `${output}/corvel-${quality}.png` });
       assert.deepEqual(await page.evaluate(() => { const gl = renderer.getContext(); gl.finish();
         return { lost: gl.isContextLost(), error: gl.getError() }; }), { lost: false, error: 0 });
     }

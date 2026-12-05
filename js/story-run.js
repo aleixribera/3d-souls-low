@@ -136,7 +136,6 @@ const storyRun = (() => {
     if (!L) throw new Error(`Story: "${id}" is not a Story level.`);
     end();
     online = net; draft = practice;
-    Game.story = false;
     on = true; def = L; leaving = null; body = null;
     run = { time: 0, damage: 0, checkpoint: null, zones: [], played: new Set(), done: false, doneFor: 0, resultSeen: false, result: null };
     Game.startLevel(id);

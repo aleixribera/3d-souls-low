@@ -463,15 +463,11 @@ const hud = {
   updatePrompt(game) {
     const p = game.player, ready = p.isFree() && !!game.canRest();
     const blocked = !ready && p.isFree() && p.alive() && !!game.nearBonfire();
-    this.prompt.classList.toggle('show', (ready && (!lore.prompt() || game.restWins())) || blocked);
+    this.prompt.classList.toggle('show', (ready && game.restWins()) || blocked);
     this.prompt.classList.toggle('blocked', blocked);
     this.promptText.textContent = blocked ? CONFIG.hud.text.restBlocked : this.restText;
-    // Talk / Read (js/lore.js): its own line, so it never hides the bonfire's.
-    const talk = p.alive() && !(ready && game.restWins()) ? lore.prompt() : null;   // one key: show only the one it would do
-    this.talk.classList.toggle('show', !!talk);
-    if (talk && this.talkText.textContent !== talk) this.talkText.textContent = talk;
   },
-  // Subtitles (js/lore.js): { name, text, show } or null. A line fades in and out; null fades everything away.
+  // Subtitles: { name, text, show } or null. A line fades in and out; null fades everything away.
   subtitle(s) {
     if (!this.sub) return;
     if (s && s.text !== this.subText.textContent) { this.subName.textContent = s.name; this.subText.textContent = s.text; }

@@ -406,14 +406,12 @@ function validateData({ visual = true } = {}) {
       `${where}: a pressed ability (when: 'press') names exactly one key (${ABILITY_KEYS.join(', ')}), and only a pressed one names a key.`);
     if (b.key !== undefined && !(R && R.given)) need((b.key === 'ultimate') === (b.rarity === 'legendary'),
       `${where}: key ultimate is a legendary's, strike, guard and summon a rare's (a given rarity's may be any key).`);
-    // A given ability (pass 159, Story's four) is handed out by a level in its chapter: one per key, never a starter.
+    // A given ability (pass 159, Story's four): one per key, never a starter. The old road's levels gave them; since pass
+    // 373 none does (S6 makes Story's own).
     if (R && R.given) {
-      const lvl = b.story && ALL_LEVELS.find(L => L.giveAbility && L.giveAbility.id === b.id);
       need(b.story && Number.isInteger(b.story.chapter) && b.story.chapter >= 1 && typeof b.story.place === 'string' && b.story.place.trim() && b.key !== undefined,
         `${where}: a ${b.rarity} ability names a key and a story { chapter (a whole number from 1), place }.`);
       need(ABILITIES.filter(o => o.rarity === b.rarity && o.key === b.key).length === 1, `${where}: no other ${b.rarity} ability for key ${b.key}.`);
-      need(!!lvl && STORY.chapters.findIndex(c => c.level === lvl.id) + 1 === b.story.chapter, `${where}: the level of chapter ${b.story && b.story.chapter} gives it (giveAbility).`);
-      need(ALL_LEVELS.filter(L => L.giveAbility && L.giveAbility.id === b.id).length === 1, `${where}: one level gives it, no more.`);
     } else need(b.story === undefined, `${where}: only a given rarity's ability has a story.`);
     // Story's four (pass 159): each new power's numbers in their range.
     if (b.power && b.power.then === 'scarfBlade') need(pv.every(v => v.damage > 0 && v.reach > 0), `${where}: scarfBlade's damage and reach above 0.`);
@@ -1300,100 +1298,13 @@ function validateData({ visual = true } = {}) {
         `${w}.attacks.${aid}: rope is { color, time (s, above 0, at most 2) }, on an attack with a hit that pulls.`);
     }
   }
-  // Story mode (js/data/story.js): each campaign's chapters name a real level, once each, with a title and
-  // a line; every campaign has its own id, save slot and texts, and no level belongs to two campaigns' chapters.
-  const storyIdsAll = [], campaignIds = new Set();
-  for (const C of STORIES) {
-    const w = `Story "${C && C.id}"`;
-    need(C && typeof C.id === 'string' && !campaignIds.has(C.id) && typeof CONFIG.story.saveKeys[C.id] === 'string', `${w}: needs a unique id with a save key in CONFIG.story.saveKeys.`);
-    if (!C) continue;
-    campaignIds.add(C.id);
-    for (const k of ['name', 'short', 'menuTitle', 'menuSub', 'description', 'done']) need(typeof C[k] === 'string' && C[k].length > 0, `${w}: ${k} must be a line of text.`);
-    need(C.credits && typeof C.credits.companion === 'string' && Array.isArray(C.credits.foes) && C.credits.foes.every(f => typeof f === 'string'), `${w}: credits need a companion and a list of foes.`);
-    if (C.companion) {
-      const a = C.companion;
-      need(typeof a.id === 'string' && a.id.length > 0 && typeof a.name === 'string' && a.name.trim().length > 0 &&
-        BOT_PROFILES.some(p => p.id === a.profile) && Number.isInteger(a.color) && a.color >= 0 && a.color <= 0xffffff,
-        `${w}: companion needs an id, name, bot profile and colour.`);
-    }
-    need(C.progress && typeof C.progress === 'object', `${w}: progress must be an object.`);
-    const list = C.chapters || [], storyIds = list.map(c => c && c.level);
-    for (const c of list) {
-      const tag = `${w} chapter "${c && c.level}"`;
-      need(c && ALL_LEVELS.some(l => l.id === c.level), `${tag}: no level with that id.`);
-      if (!c) continue;
-      need(typeof c.title === 'string' && c.title && typeof c.line === 'string', `${tag}: needs a title and a line.`);
-      if ('loadout' in c) for (const [id, r] of Object.entries(c.loadout || {}))
-        need(id in ITEMS && r && (r.min === undefined || num(r.min)) && (r.max === undefined || num(r.max)), `${tag}: loadout "${id}" must be an item with numeric min / max.`);
-      // Pass 79: a chapter's own `might` for its bosses (roadMight), over CONFIG.story.road's climb.
-      if ('might' in c) need(c.might && typeof c.might === 'object' && Object.entries(c.might).every(([k, v]) => ['pace', 'health', 'damage'].includes(k) && num(v) && v >= 0.3 && v <= 3),
-        `${tag}: might may set pace, health and damage, each a number from 0.3 to 3.`);
-    }
-    need(new Set(storyIds).size === storyIds.length && (C.chapters || []).length > 0, `${w}: each level may appear only once, and there must be a chapter.`);
-    // A road whose last chapter has no `ending` goes on (its later chapters not built yet): it says so in `goesOn`.
-    const lastLevel = ALL_LEVELS.find(l => l.id === storyIds[storyIds.length - 1]);
-    if ('goesOn' in C || (lastLevel && !lastLevel.ending)) need(typeof C.goesOn === 'string' && C.goesOn.length > 0, `${w}: goesOn must be a line of text (needed while its last chapter has no ending).`);
-    storyIdsAll.push(...(C.chapters || []).map(c => c && c.level));
-  }
-  need(new Set(storyIdsAll).size === storyIdsAll.length, 'Story: a level may be a chapter of only one campaign.');
-  // The road's climb (pass 79, CONFIG.story.road): each value a [first chapter, last chapter] pair of positive numbers.
-  const R = CONFIG.story.road;
-  for (const who of ['foes', 'bosses']) for (const k of ['pace', 'health', 'damage'])
-    need(R && R[who] && Array.isArray(R[who][k]) && R[who][k].length === 2 && R[who][k].every(v => num(v) && v >= 0.3 && v <= 3),
-      `CONFIG.story.road.${who}.${k} must be [first, last], each a number from 0.3 to 3.`);
-  // Flasks found on the road (a level's `flaskFinds`): only on a chapter of a campaign, each id unique on every road.
-  const findIds = ALL_LEVELS.flatMap(L => (Array.isArray(L.flaskFinds) ? L.flaskFinds : []).map(f => f && f.id));
-  need(new Set(findIds).size === findIds.length, 'Levels: every flaskFinds id must be unique.');
-  // roadFlasks and roadMight walk STORY's road, and js/lore.js draws a find only where the level has lore.
-  for (const L of ALL_LEVELS) if ('flaskFinds' in L) need(STORY.chapters.some(c => c.level === L.id) && LORE.levels[L.id], `Level "${L.id}": flaskFinds only on a chapter of STORY's road, in a level with an entry in LORE.levels.`);
-  // Lore (js/data/lore.js, v5.1): the NPC's model, and per level a dialogue, inscriptions and scenes with readable text.
-  const lines = a => Array.isArray(a) && a.length > 0 && a.every(t => typeof t === 'string' && t.trim().length > 0);
-  need(LORE.npc && typeof LORE.npc.name === 'string' && LORE.npc.model in MODEL_DEFS && num(LORE.npc.scale) && num(LORE.npc.bulk), 'Lore: the NPC needs a name, a model in MODEL_DEFS, scale and bulk.');
-  need(lines(LORE.ending), 'Lore: ending must be a list of cards (text).');
-  // v7.0: the rest of the cast (a level's NPC may name one with `who`) and each road's own ending cards (by level id).
-  for (const [id, W] of Object.entries(LORE.cast || {}))
-    need(W && typeof W.name === 'string' && W.model in MODEL_DEFS && num(W.scale) && num(W.bulk) && (!('halo' in W) || Number.isInteger(W.halo)),
-      `Lore cast "${id}": needs a name, a model in MODEL_DEFS, scale and bulk (and halo, a colour, if given).`);
-  for (const [id, cards] of Object.entries(LORE.endings || {})) {
-    const L = ALL_LEVELS.find(l => l.id === id);
-    need(L && L.ending === true && lines(cards), `Lore ending "${id}": must name a level with ending: true, and list its cards (text).`);
-  }
-  const inscIds = new Set();
-  for (const [id, D] of Object.entries(LORE.levels)) {
-    const tag = `Lore "${id}"`;
-    need(ALL_LEVELS.some(l => l.id === id), `${tag}: no level with that id.`);
-    for (const N of D.npcs || []) {
-      const L = ALL_LEVELS.find(l => l.id === id);
-      need(num(N.x) && num(N.z) && num(N.yaw) && ['stand', 'sit'].includes(N.pose) && lines(N.lines) && typeof N.idle === 'string', `${tag}: the NPC needs x, z, yaw, pose (stand/sit), lines and an idle line.`);
-      if ('who' in N) need(!!(LORE.cast && LORE.cast[N.who]), `${tag}: the NPC's who "${N.who}" is not in LORE.cast.`);
-      if ('spirit' in N) need(typeof N.spirit === 'boolean', `${tag}: spirit must be true or false.`);
-      if ('solid' in N) need(Array.isArray(N.solid) && N.solid.length === 4 && N.solid.every(num) && N.solid[0] < N.solid[1] && N.solid[2] < N.solid[3], `${tag}: solid must be [x0, x1, z0, z1].`);
-      if ('after' in N) need(L && (L.gated || []).some(g => g.id === N.after), `${tag}: the NPC's after must name a zone of the level.`);
-      if ('bonfire' in N) need(L && L.bonfires.some(b => b.id === N.bonfire), `${tag}: the NPC's bonfire must name a bonfire of the level.`);
-      if ('bars' in N) need(Array.isArray(N.bars) && N.bars.length > 0
-        && (Array.isArray(N.bars[0]) ? N.bars : [N.bars]).every(b => Array.isArray(b) && b.length === 4 && b.every(num) && Math.hypot(b[2] - b[0], b[3] - b[1]) > 0),
-        `${tag}: bars must be [x0, z0, x1, z1] or a list of those segments.`);
-    }
-    for (const I of D.inscriptions || []) {
-      need(typeof I.id === 'string' && !inscIds.has(I.id), `${tag}: inscription ids must be unique strings ("${I.id}").`); inscIds.add(I.id);
-      need(num(I.x) && num(I.z) && num(I.yaw) && ['wall', 'floor', 'none'].includes(I.mount) && typeof I.label === 'string' && lines(I.lines), `${tag} inscription "${I.id}": needs x, z, yaw, mount, label and lines.`);
-    }
-    for (const S of D.scenes || []) {
-      need(LORE_SCENES.includes(S.kind) && num(S.x) && num(S.z), `${tag}: scene "${S.kind}" must be one of ${LORE_SCENES.join(', ')} with x and z.`);
-      if ('of' in S) need(S.kind === 'statue' && !!ENEMY_BY_ID[S.of] && !!ENEMY_BY_ID[S.of].model, `${tag}: a scene's of must be on a statue and name an enemy with a model ("${S.of}").`);   // v7.40.0
-    }
-  }
-  errors.push(...validateBonfireGuidance());
+  errors.push(...validateEffectLight());
   if (typeof SHOWCASE !== 'undefined') validateShowcase(SHOWCASE, need);   // js/data/showcase.js
   return errors;
 }
-function validateBonfireGuidance() {
-  const errors = [], need = (ok, msg) => { if (!ok) errors.push(`Bonfire guidance: ${msg}`); };
-  const num = v => typeof v === 'number' && Number.isFinite(v), C = CONFIG.VISUALS.guidance;
-  for (const key of ['spacing', 'particles', 'lowParticles', 'height', 'travel', 'spread', 'rise', 'size', 'maxPx', 'opacity', 'life', 'near', 'far', 'fadeBand', 'arrival', 'floorTolerance', 'sample'])
-    need(num(C[key]) && C[key] > 0, `CONFIG.VISUALS.guidance.${key} must be positive.`);
-  need(Number.isInteger(C.particles) && Number.isInteger(C.lowParticles) && C.lowParticles <= C.particles, 'particle counts must be integers, Low no higher than High.');
-  need(C.far > C.near && C.fadeBand < C.far && C.opacity <= 1, 'invalid fade distances or opacity.');
+function validateEffectLight() {
+  const errors = [], need = (ok, msg) => { if (!ok) errors.push(`Effect light: ${msg}`); };
+  const num = v => typeof v === 'number' && Number.isFinite(v);
   const E = CONFIG.VISUALS.effectLight;
   for (const key of ['range', 'intensity', 'decay', 'floor', 'fade', 'maxDistance', 'windup', 'active', 'sourceRetention', 'minPower', 'tip', 'maxDt', 'projectile', 'breath', 'sigil'])
     need(num(E[key]) && E[key] > 0, `CONFIG.VISUALS.effectLight.${key} must be positive.`);
@@ -1405,29 +1316,6 @@ function validateBonfireGuidance() {
   for (const [preset, q] of Object.entries(CONFIG.VISUALS.quality)) {
     const n = CONFIG.VISUALS.effectLight.counts[preset];
     need(Number.isInteger(n) && n > 0 && n < q.lights, `${preset}: effect lights must fit inside its local-light budget.`);
-  }
-  for (const [id, routes] of Object.entries(BONFIRE_GUIDANCE)) {
-    const L = ALL_LEVELS.find(l => l.id === id);
-    need(!!L, `unknown level "${id}".`); if (!L) continue;
-    need(Array.isArray(routes) && routes.length > 0, `${id}: routes must be a nonempty list.`); if (!Array.isArray(routes)) continue;
-    need(routes.filter(r => r && !routes.some(previous => previous && previous.to === r.from)).length === 1, `${id}: routes need one starting bonfire.`);
-    need(new Set(routes.filter(Boolean).map(r => r.from)).size === routes.length, `${id}: each bonfire can have only one outgoing route.`);
-    const ids = new Set();
-    for (const route of routes) {
-      const tag = `${id}/${route && route.id}`;
-      need(route && typeof route.id === 'string' && !ids.has(route.id), `${tag}: route needs a unique id.`); if (!route) continue;
-      ids.add(route.id);
-      need(route.from !== route.to && [route.from, route.to].every(id => L.bonfires.some(b => b.id === id)), `${tag}: from/to must name distinct bonfires of the level.`);
-      need(Array.isArray(route.paths) && route.paths.length > 0, `${tag}: paths must be a nonempty list.`);
-      for (const path of Array.isArray(route.paths) ? route.paths : []) {
-        const valid = Array.isArray(path) && path.length >= 2 && path.every(p => Array.isArray(p) && p.length === 3 && p.every(num));
-        need(valid, `${tag}: each path needs at least two [x, y, z] points.`); if (!valid) continue;
-        if (L.layout === 'rooms') for (const p of path) {
-          const y = terrainFor(L).floorY(p[0], p[2], p[1]);
-          need(Number.isFinite(y) && Math.abs(y - p[1]) < C.floorTolerance, `${tag}: point (${p.join(', ')}) must stand on its floor.`);
-        }
-      }
-    }
   }
   return errors;
 }
@@ -1857,19 +1745,10 @@ function validateRooms(L, where, need, num, visual = true) {
     if ('litBy' in b) need(L.gated.some(g => g.id === b.litBy), `${where} bonfire "${b.id}": litBy must name a zone of the level.`);
   }
   // The last level's extras (v4.3, js/finale.js): out-of-reach sightings, ambush hints, developer jumps.
-  if ('ending' in L) need(typeof L.ending === 'boolean', `${where}: ending must be true or false.`);
-  // Pass 79: the flasks found in a level (`flaskFinds`, Game.updateLevel), each an id and a spot on a floor. v7.0: a level may
-  // lay hazard floors (rot) that hurt while stood in.
-  need(!('flasks' in L), `${where}: flasks are found now (flaskFinds), not granted by a level.`);
-  if ('flaskFinds' in L) need(Array.isArray(L.flaskFinds) && L.flaskFinds.every(f => f && typeof f.id === 'string' && f.id.length > 0 && onFloor(f.x, f.z, f.y)),
-    `${where}: each of flaskFinds needs an id and x, z (and y) on a floor.`);
-  // Pass 159: a level of Story's road may give one ability of a given rarity, when the player first stands in `trigger`.
-  if ('giveAbility' in L) {
-    const G = L.giveAbility, b = G && Object.hasOwn(ABILITY_BY_ID, G.id) && ABILITY_BY_ID[G.id];
-    need(!!b && !!(CONFIG.abilities.rarity[b.rarity] || {}).given && rectOk(G.trigger) && (G.y === undefined || num(G.y))
-      && onFloor((G.trigger[0] + G.trigger[1]) / 2, (G.trigger[2] + G.trigger[3]) / 2, G.y ?? 0),
-      `${where}: giveAbility needs the id of a given rarity's ability and a trigger rect whose middle is on a floor (at y, if given).`);
-  }
+  need(!('ending' in L), `${where}: ending (the old road's last level, js/finale.js) is no longer a level field.`);   // pass 373
+  // v7.0: a level may lay hazard floors (rot) that hurt while stood in. The old road's found flasks and given abilities
+  // (`flaskFinds`, `giveAbility`) went with it (pass 373).
+  for (const k of ['flasks', 'flaskFinds', 'giveAbility']) need(!(k in L), `${where}: ${k} is no longer a level field.`);
   if ('hazards' in L) need(Array.isArray(L.hazards), `${where}: hazards must be a list.`);
   for (const h of Array.isArray(L.hazards) ? L.hazards : []) {
     const tag = `${where} hazard "${h && h.id}"`;

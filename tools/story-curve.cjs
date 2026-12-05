@@ -34,7 +34,7 @@ try { os.setPriority(0, os.constants.priority.PRIORITY_LOW); } catch (e) { /* no
 // (pass 366) --level=<id>[,<id>] (or --level <id>) is LEVEL=: any Story level, its fights and boss read from its data.
 const argv = require('./level-way.cjs').args(process.argv.slice(2), ['level']), levelFlag = (argv.find(a => a.startsWith('--level=')) || '').slice(8);
 const trials = Number(argv.find(a => !a.startsWith('--')) || 8), LIMIT = Number(process.env.LIMIT || 400), base = !!process.env.BASE, climb = !!process.env.CLIMB, foes = !!process.env.FOES && !climb;
-const road = process.env.ROAD ? JSON.parse(process.env.ROAD) : null;
+const road = null;   // ROAD (the old road's climb, CONFIG.story.road) left with pass 373
 const global = (sim, name) => sim.inspect().Game.update.constructor('return ' + name)();
 // SKILLED=1 (pass 174): the skilled player, as tools/rush-curve.cjs's (tools/skilled-bot.cjs: fitted to Aleix's replay, pass 189).
 // The masher (MASH=1): walks at the nearest live foe, locked on, and presses light whenever it is within reach.
@@ -62,11 +62,10 @@ function setup(sim) {
   }
   // DEFS='{"torchboy":{"hp":70,"cooldown":[0.4,1]}}' (pass 266): an enemy's own top-level fields, to try a def's change.
   if (process.env.DEFS) for (const [id, set] of Object.entries(JSON.parse(process.env.DEFS))) Object.assign(global(sim, 'ENEMY_BY_ID')[id], set);
-  if (road) for (const [who, set] of Object.entries(road)) Object.assign(global(sim, 'CONFIG').story.road[who], set);
 }
 const probe = createSimulation(); setup(probe);
 // Each fight: [chapter number, level id, enemy ids, label]: the chapter's boss fight, or with FOES its ordinary gated fights.
-const LEVEL = levelFlag || process.env.LEVEL || null;
+const LEVEL = levelFlag || process.env.LEVEL || 'gull-rock,corvel';   // the old road (no LEVEL) left with pass 373
 const roadOf = () => LEVEL ? LEVEL.split(',').map(level => ({ level })) : global(probe, 'STORY').chapters;
 // Each fight: [chapter, level, enemy ids, label, its place among the level's fights, a boss fight].
 const chapters = roadOf().flatMap((c, i) => {

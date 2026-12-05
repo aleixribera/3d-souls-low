@@ -289,14 +289,6 @@ const CONFIG = {
   // Loading screen (js/game.js): `time` includes work behind the title card, with at least `readyTime` after preparation,
   // fades out over `fade` s. It carries a level tip and the controller note.
   loading: { time: 1.4, readyTime: 0.1, fade: 0.6 },
-  // Story mode (js/story.js): the one save slot, its format version (a save of another version is refused), and how
-  // long a chapter's title holds over its loading screen (s).
-  // Lore (js/lore.js, js/data/lore.js, v5.1): the NPC and inscriptions. Ranges in m, times in s. A line stays on
-  // screen lineBase + perChar per character (clamped to lineMin..lineMax), then lineGap of empty screen.
-  lore: { talkRange: 3.2, readRange: 2.2, leaveRange: 9, faceRange: 8, floorGap: 2.5, threatRange: 25, sceneRange: 38, glowRange: 8,
-          lineBase: 1.6, perChar: 0.058, lineMin: 2.4, lineMax: 8.5, lineGap: 0.45, turnRate: 4, solidPad: 0.45,
-          // v7.0: an NPC placed as a `spirit` (a ghost): translucent, hovering, a pale gold glow behind it.
-          spirit: { opacity: 0.5, halo: 0xffe2a0, haloSize: 4.2, haloOpacity: 0.5, hover: 0.08 } },
   // Hazard floors (v7.0, a level's `hazards`, js/game.js): the `hazard` event (sound, a flash of the health bar) every `tick` s.
   hazards: { tick: 0.5 },
   // The arena kit (PLAN S3, js/arena-kit.js): walls closing in slide over `close` s unless a shift says; the view's colours.
@@ -315,24 +307,9 @@ const CONFIG = {
             // warning up to `warnCatch` of them catch, at `warnH` of their height.
             burn: { char: 0x1a120e, charA: 0.95, spill: 0.8, ember: 0xff6a1c, glow: 0.9, crackTile: 6, density: 0.45, maxFlames: 150,
                     clump: 5, clumpR: 0.9, flameW: 0.8, flameH: 2.4, bright: 0.9, warnCatch: 0.35, warnH: 0.4 } } },
-  // saveKeys: one save slot per campaign of STORIES (js/data/story.js); saveKey is Ashmere's, kept for old saves.
-  // The road's climb (pass 79, PLAN.md track A item 5; roadMight, js/game-level.js): from the first chapter to the last,
-  // Story's regular enemies (`foes`) and bosses run their pace (Enemy.pace), health and damage from [first, last], linear
-  // in the chapter's place on the road; a chapter's `might` sets its bosses' own. Its own, never Boss Rush's: CONFIG.pace,
-  // CONFIG.swift and RUSH stay Boss Rush's. Foes keep their health near their own (no sponges) and hit harder; bosses
-  // start slow and light (a newcomer's first boss) and end a little past 1x. Measured with tools/story-curve.cjs
-  // (docs/scorecard/story-climb-pass79.txt, before pass 90's CONFIG.enemy.press). Pass 174 (PLAN "Last": a new player
-  // beats a chapter boss in 2-4 tries, a skilled one in 1-2): bosses' health 0.9-1.1 and blows 1.25-1.6 (were 0.75-1,
-  // 0.85-1.1, before pass 173's blows x1.9): the default bot wins about half its tries, the skilled one 5 in 6
-  // (docs/balance/README.md).
-  // `find`: a flask found on the road (a level's `flaskFinds`) is taken within `range` m, on its floor (`floorGap`); drawn
-  // as a warm `color` light (js/lore.js) that fades over `fade` s once taken.
-  story: { saveKey: 'combatArena.story', saveKeys: { ashmere: 'combatArena.story' }, saveVersion: 2, titleTime: 3.2,
-           road: { foes: { pace: [1, 1.1], health: [1, 1.15], damage: [1, 1.35] }, bosses: { pace: [0.8, 1.1], health: [0.9, 1.1], damage: [1.25, 1.6] } },
-           find: { range: 1.3, floorGap: 1.5, color: 0xffa850, fade: 0.6 } },
   // The Story frame (PLAN S2, js/story-run.js), the title's Story since pass 262: its own save and the cutscenes seen on
   // this device; New starts `first`. saveVersion 2 (pass 262): saves of the greybox frame, and the old road's
-  // (CONFIG.story.saveVersion 2), are dropped as the old Story left the title (PLAN S4). At most `flasks` flasks, refilled at
+  // (its own key, combatArena.story, unread since pass 373), are dropped as the old Story left the title (PLAN S4). At most `flasks` flasks, refilled at
   // each checkpoint (pass 266, Aleix: "4 heals should be perfect"). `foes` (pass 266, Aleix: the foes "are flies ... make
   // all enemies way harder overall, don't touch the boss"): every foe of a Story level but its boss (a boss def, a `boss`
   // placement, or the level's `story.boss`) fights at these shares on top of its zone's `might`: its blows' damage, its
@@ -953,10 +930,6 @@ const CONFIG = {
     // the share of the light with no main direction lights it as fill at `fill`. Colours are stored as
     // sqrt(c / (c + encode)), so dim light keeps its precision.
     baked: { cell: 1, maxVolume: 1500000, cacheCells: 3000000, range: 30, openRange: 24, maxCells: 30, pad: 0.3, offset: 0.5, fill: 0.4, encode: 4 },
-    // Fixed pockets of guiding embers; all travel stays local to each pocket.
-    guidance: { spacing: 7, particles: 9, lowParticles: 5, height: 0.55, travel: 1.7, spread: 0.22,
-                rise: 0.28, size: 0.10, maxPx: 13, opacity: 0.38, color: 0xffdba0,
-                life: 3.8, near: 1.4, far: 30, fadeBand: 7, arrival: 2.8, floorTolerance: 1.2, sample: 0.35 },
     // A fallen teammate's ember (js/revive.js): `sparks` rising `rise` m over `life` s (`fast` times as quick while
     // someone revives), a ring at the reach to stand in that fills as the revive runs; `near` m: the cue to stand in it.
     revive: { sparks: 22, rise: 1.6, life: 1.8, fast: 2.6, size: 0.11, maxPx: 16, color: 0xff7a32, hot: 0xffd890,

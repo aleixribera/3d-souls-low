@@ -20,7 +20,7 @@
   };
 
   test('Audit: a death in a rot floor plays the whole death sequence, and the next one waits for its respawn too', () => {
-    Game.startLevel('long-hall'); Game.loading = 0; sim.begin(); sim.clearEnemies();
+    Game.startLevel('test-crowd'); Game.loading = 0; sim.begin(); sim.clearEnemies();
     for (let round = 0; round < 2; round++) {
       log.length = 0; inRot(); Game.player.hp = 1;
       sim.until(() => !Game.player.alive(), 3); sim.step(1);
@@ -103,7 +103,7 @@
   });
 
   test('Audit: dying during the level-complete fade lifts the black screen', () => {
-    Game.startLevel('long-hall'); Game.loading = 0; sim.begin();
+    Game.startLevel('test-crowd'); Game.loading = 0; sim.begin();
     Game.complete = true; Game.nextTimer = CONFIG.nextLevel.delay + 0.01;
     document.getElementById('fade').classList.add('show');
     Game.player.die(); sim.step(1);

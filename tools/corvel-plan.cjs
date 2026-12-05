@@ -3,7 +3,7 @@
 // "each island sketched whole first, fights placed in it"). The cheap first form of a level, judged before it is built
 // or dressed, and the same drawing for any rooms level so two can be set side by side (Corvel beside the Burning Town:
 // "could this be another level reskinned?").
-//   node tools/corvel-plan.cjs [levelId ...]      (default: corvel burning-town)
+//   node tools/corvel-plan.cjs [levelId ...]      (default: corvel)
 // Writes docs/scorecard/now/<id>-plan.jpg for each, and corvel-plan-pair.jpg (the first two side by side, unlabelled
 // A and B, for a judge). Drawn: the sea and the land (harbour.land), every floor shaded by its height (lighter higher),
 // stairs hatched, houses as roofs (burning ones red-ringed), props as dots, each fight's ground dashed with its number
@@ -17,7 +17,7 @@ const { execFileSync } = require('node:child_process');
 const { engineContext } = require('../server/headless.cjs');
 
 const out = path.join(__dirname, '..', 'docs', 'scorecard', 'now');
-const ids = process.argv.slice(2).length ? process.argv.slice(2) : ['corvel', 'burning-town'];
+const ids = process.argv.slice(2).length ? process.argv.slice(2) : ['corvel'];
 const ctx = engineContext();
 const levels = vm.runInContext('ALL_LEVELS', ctx), turned = vm.runInContext('turnedCorners', ctx);
 const W = 1400, H = 1000, PAD = 30, LIST = 330;

@@ -16,7 +16,6 @@ its arena `js/levels/arena.js`, its tests), online play and the Weekly Run, engi
 | The level suites `tests/suite-{church, moor, saltgrave, night-gaol, aurel, aurel-in-ash, torn-abbey, ember-root, still-mere}.js`, and every `tests/suite.js` test that plays a removed level or foe; `tests/story-placements.cjs` | `combat-arena-3d.html` (suite loader), `tests/run-all.cjs` | Tests of removed content go with it (brief, step 4). |
 | Old foes no new level uses: `knight`, `warden`, `lancer`, `executioner`, `duelist`, `bowman` (+ `castleBowman`), `shover`, `gargoyle`, `sentinel`, `wisp`, and the road's re-skins `lanternThrall`, `lanternBearer`, `saltKnight`, `keyless`, `gildedThrall`, `cinderfolk`, `drowned` | the road's levels, the Test Grounds rooms, `tests/suite.js`, a few tools | Gothic foes (VISION: "no gothic castles, undead or gloom"); Practice listed them as "foes of the story". |
 | Their figures: `js/baked/{knight, warden, lancer, duelist, bowman, shover, gargoyle, sentinel, wisp}.js`, their `MODEL_DEFS` and `tools/blender/{knight, warden, lancer, duelist, bowman, shover, gargoyle, sentinel, wisp}.py` | `GAME_FILES`, `js/data/models-enemies.js`, `tools/pack-baked.cjs` | Models of removed foes. (`ashExecutioner`, `hollowSoldier` and `rogue` figures stay: Corvel's Door Brute, the Rootbound and the Rending Brothers build on them.) |
-| The Test Grounds rooms built on old foes: `js/levels/test-{crowd, heights, courtyard, mixed, town, training}.js` (`TEST_LEVELS` but `TEST_ABILITIES`) | `js/data/levels.js`, `js/data/test-enemies.js` (two duels on `test-heights`), `tests/suite.js`, `tools/{clang-frames, foe-kit-frames}.cjs` | Developer rooms of gothic foes; nothing in the new world plays them. |
 | Old drafts in `docs/`: `docs/story/world/` (the old simple cards) with `tools/blender/toon_figures.py` and `tools/world_cards.py`; `docs/story/{README.md, looks/, looks.jpg, board/, storyboard.jpg, storyboard.md, audit/, audit.md}` | `STORY.md`, `docs/story/island-recipe.md`, comments in boss and Blender files, `tests/story-world.cjs` (the cards half), `tools/story-looks.cjs`, `tools/story-frames.cjs` | Old looks, the road's audit and the burning-town storyboard: they would steer an island (the recipe already said "never the old simple sheet"). `docs/story/islands-sheet.jpg` is not in git (an untracked file in the main checkout, left alone by the brief). |
 
 ## Kept
@@ -26,8 +25,31 @@ its arena `js/levels/arena.js`, its tests), online play and the Weekly Run, engi
 | Gull Rock, Corvel (`js/levels/{gull-rock, corvel, corvel-foes}.js`), their foes (`js/data/corvel-crew.js`, `js/data/corvel-officers.js`), `js/levels/crew-yard.js` | The new world. |
 | Every boss in `js/data/bosses/`, `js/levels/arena.js`, `js/data/rush.js`, their models and tests | Boss Rush keeps each boss until its new model lands. Their boss-only adds stay (`rendingBrother`, `rootbound`). |
 | `hollow` and `rogue` (defs, figures) | The engine's test foes: some 60 in-page tests and tools (`guard-frames`, `anim-strip`, replays) fight a Hollow; the greybox frame uses both. Next: swap them for a Corvel foe and drop them (BACKLOG). |
+| The Test Grounds rooms `js/levels/test-{crowd, heights, courtyard, mixed, town, training}.js` | Flat grey rigs that dozens of engine tests stand in (render, HUD, lock-on, Ultra); `test-town` keeps the Burning Town's air inline. Their gothic foes swap for kept ones when those foes go. |
 | `js/levels/story-greybox.js` | The Story frame's own test rooms (`tests/suite-story-run.js`, `tools/story-together.cjs`); grey boxes, nothing to copy. |
 | `js/levels/{kit-rooms, kit-shifts, test-abilities, sparring}.js` | The arena kit's tests, Practice's "Try abilities" and the sparring scene: systems, not places. |
 | `js/finale.js`, `js/realms.js`, `js/scenery.js`, `js/fog-gate.js`, `js/town.js` | Engine still used: bosses' `ignite`, `marks` and embers (finale), kept levels' sets. Road-only branches go where they are plain dead code. |
 | Story's four abilities (`given` rarity, `js/story-fx.js`) | Kept this pass (abilities are shared code with Rush; their road gifts go, so they are given nowhere). Next: S6 replaces them (BACKLOG). |
 | Music for kept levels | `js/data/music.js` names only tracks; a removed level's line goes. |
+
+## Done (pass 373)
+
+1. Map (this file).
+2. Drafts: `docs/story/{world, README, looks, board, storyboard, audit}`, `tools/blender/toon_figures.py`,
+   `tools/world_cards.py`; STORY.md and the island recipe point at the reworked models.
+3. The road: its 14 levels, `STORY`, `js/story.js`, lore, bonfire guidance, the road's climb, flask finds and gifts
+   (`flaskFinds`, `giveAbility`, `ending` are now refused level fields); Corvel keeps the four values it took from the
+   Burning Town inline (its look checked identical); 9 level suites, `story-placements`, `story-checkpoints`, 94
+   in-page tests of the road; 28 engine tests moved off the road onto `test-crowd`, `test-town` and `corvel`; road-only
+   tools (`story-audit*`, `story-looks`) gone, others pointed at Gull Rock and Corvel.
+
+Lost coverage, on purpose: the dodge event test (it stood on the Long Hall's lesson dummy), the realm lightning tests
+(only road levels had lightning), the bonfire checkpoint tests (the new Story's checkpoints have their own).
+
+## Next (pass 2 of the item)
+
+- Old foes and their figures (the "Goes" rows above): swap the test rooms' and `tests/suite.js`'s gothic foes for kept
+  ones, then drop the defs, `MODEL_DEFS`, `js/baked/*.js` and `tools/blender/*.py`. Keep `undeadKnight` (the sparring
+  partner's figure), `ashExecutioner`, `hollowSoldier`, `rogue` (figures kept foes build on).
+- Dead engine left by the road: `js/finale.js`'s ending and credits, `js/companions.js`, Ysolde's model, Story's four
+  (`given` rarity, `js/story-fx.js`; S6 replaces them), the bonfire rest itself if no kept level has a bonfire.

@@ -40,7 +40,6 @@ const versionCheck = (() => {
   }
   // The pause menu's and the title's button. A story saves first; an online run is left (the lobby keeps going).
   function reload() {
-    if (typeof Game !== 'undefined' && Game.story) story.save();
     location.reload();
   }
   // Its line for a menu: the button's name, and what pressing it does here.

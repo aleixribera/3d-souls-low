@@ -80,7 +80,7 @@ const { createServer } = require('../server/index.cjs');
     console.log('Particles: 100 cubes in one submission, prepared shader, individual colour/fade, bounded pool and clean expiry/reset.');
 
     const navigation = await page.evaluate(() => {
-      Game.startLevel('long-hall'); Game.loading = 0;
+      Game.startLevel('test-crowd'); Game.loading = 0;
       for (const g of world.gates) g.open = true;
       const old = CONFIG.bot.follow;
       try {
@@ -96,26 +96,6 @@ const { createServer } = require('../server/index.cjs');
     assert.ok(navigation, 'a consumed route replans when the leader moves');
     console.log('Navigation: consuming the final waypoint and following again never dereferences an empty route.');
 
-    const thunder = await page.evaluate(() => {
-      Game.startLevel('torn-abbey'); Game.loading = 0;
-      const originalPlay = audio.play, originalTimer = window.setTimeout, originalClear = window.clearTimeout;
-      const callbacks = new Map(), cancelled = new Set(), sounds = [];
-      try {
-        audio.play = id => sounds.push(id);
-        window.setTimeout = (fn, delay) => { const id = originalTimer(fn, 100000); callbacks.set(id, fn); return id; };
-        window.clearTimeout = id => { cancelled.add(id); originalClear(id); };
-        realms.strike(); Game.render(1, CONFIG.step);
-        const timers = [...realms.state.thunderTimers];
-        Game.startFight('hollow');
-        for (const id of timers) callbacks.get(id)(); // also simulate a callback already dequeued at disposal
-        return { scheduled: timers.length, cancelled: timers.every(id => cancelled.has(id)), silent: !sounds.includes('thunder') };
-      } finally {
-        audio.play = originalPlay; window.setTimeout = originalTimer; window.clearTimeout = originalClear;
-        for (const id of callbacks.keys()) originalClear(id);
-      }
-    });
-    assert.equal(thunder.scheduled, 1); assert.ok(thunder.cancelled && thunder.silent);
-    console.log('Realm cleanup: delayed thunder is cancelled and stale callbacks cannot sound in the next stage.');
 
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const reduced = await page.evaluate(() => {

@@ -63,18 +63,4 @@
     expect.ok(e.prisms.length === 0, 'Counter shatters active prisms in browser');
   });
 
-  test('Vesper: selectable in Practice (Bosses & Boss vs Boss) and absent from Story', () => {
-    sim.begin();
-    Game.showMenu('practiceBosses');
-    expect.ok(Game.menuItems.some(it => it.name === 'Gemini, the Lightkeeper'), 'Gemini, the Lightkeeper listed in Practice -> Fight a boss');
-    Game.showMenu('bossBattle');
-    expect.ok(ENEMY_DEFS.filter(isBossDef).some(d => d.id === 'vesper'), 'Vesper available in Boss vs Boss');
-    const inStory = STORIES.some(s => s.chapters.some(c => {
-      const L = ALL_LEVELS.find(l => l.id === c.level);
-      return (L.gated || []).some(g => g.enemy === 'vesper' || (g.enemies || []).some(m => m.enemy === 'vesper'))
-        || (L.dispersed || []).some(d => d.enemy === 'vesper');
-    }));
-    expect.ok(!inStory, 'Vesper is not in Story mode');
-    Game.reset(); Game.showMenu('main');
-  });
 })();

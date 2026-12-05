@@ -9,7 +9,16 @@ const TEST_TOWN = {
   description: 'A town square, a street and a yard: houses, props, a barricade and the far castle.',
   help: 'Test: the town. Props block you and your foes; the barricade falls when the street is won.',
   wallHeight: 9, gateHeight: 3.4, gateThickness: 0.5,
-  atmosphere: LEVEL_3.atmosphere,   // the Burning Town's sunset, smoke, embers and far castle
+  // A sunset over a burning town: warm haze, smoke and embers (the old road's Burning Town's air, kept here, pass 373).
+  atmosphere: { background: 0x3a2622, fog: 0x5c3c30, fogDensity: 0.0085,
+                moon: { color: 0xffa868, intensity: 2.0, position: [60, 12, 4] },
+                ambient: { color: 0x5a4440, intensity: 1.0 },
+                hemi: { sky: 0xc88868, ground: 0x2a1a14, intensity: 0.7 },
+                exposure: 1.05, embers: 0.9, dust: 0.1, rim: 0xffa070,
+                grade: { shadowTint: [0.92, 0.9, 1.06], highlightTint: [1.08, 0.97, 0.85], saturation: 0.82 },
+                surface: { moss: 0.2, grime: 1.1 }, banners: [0x3a2a2a, 0x2a2e3a], debris: 0.1,
+                sky: { zenith: 0x262038, sun: 0xff7a3a, sunDir: [1, 0.08, 0.05] }, silhouettes: 2,
+                landmark: { x: 700, z: 60, y: -20, height: 300, width: 320 } },
   start: { x: 4, z: 0, yaw: Math.PI / 2 },
   rooms: [
     { id: 'square', rect: [0, 40, -16, 16], open: true, height: 6, floor: 0x4a4440, wall: 0x6a6258, light: 0xffb070 },

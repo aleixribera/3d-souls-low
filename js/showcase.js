@@ -358,7 +358,7 @@ const showcase = (() => {
       beats: S.beats.map(beatState), beat: null, bosses: [], boss: null, fight: -1, music: null, mv: null, grounds: S.fights.map(groundOf) };
     try {
       Math.random = rng;
-      Game.kind = 'arena'; Game.story = false; Game.duelId = S.fights[0].boss; Game.duelPartners = []; Game.practiceWon = 0; Game.level = ARENA;
+      Game.kind = 'arena'; Game.duelId = S.fights[0].boss; Game.duelPartners = []; Game.practiceWon = 0; Game.level = ARENA;
       Game.manualClock = true; Game.loading = 0;
       Game.enterPlay(); Game.reset();
       // Every fight's ground built once now, the first last, so cutting to one later only rebuilds what is warm.

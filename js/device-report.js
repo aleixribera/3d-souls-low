@@ -31,7 +31,7 @@ const deviceReport = (() => {
   // What is being played, in the report's words.
   function currentMode() {
     if (typeof multiplayer !== 'undefined' && multiplayer.active()) return 'rush';
-    if (Game.story) return 'story';
+    if (typeof storyRun !== 'undefined' && storyRun.active()) return 'story';
     return Game.kind === 'level' ? 'level' : 'practice';
   }
   // The OS and its version from the user agent ("iOS 18.2", "Android 14"); iPadOS asks as a Mac.

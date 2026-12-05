@@ -6,7 +6,6 @@ const Game = {
   mode: 'menu',          // 'menu' | 'play' | 'pause'
   screen: 'main',        // menu screen: 'main' | 'story' | 'arena' | 'levels' | 'enemies' | 'bosses' | 'pause' | 'options' | ...
   kind: 'arena',         // what is being played: 'arena' (single duel) | 'level'
-  story: false,          // Story mode (js/story.js): levels chain through STORY's chapters and progress is saved
   level: null,           // the level (or ARENA) being played
   duelId: null, duel: null,   // arena opponent
   duelPartners: [],           // further arena opponents fought at once (online boss groups, Practice's group)
@@ -25,8 +24,6 @@ const Game = {
   spawn: null, deathTimer: 0,
   hazardTimers: new Map(),   // the human's hazard-floor tick clocks (Player.standInHazards)
   cleared: new Set(),    // checkpoints: keys of the enemies killed before the last rest (they stay dead until a restart)
-  found: new Set(),      // Story: the ids of the flasks found on the road (a level's `flaskFinds`; js/story.js saves them)
-  given: new Set(),      // Story: the ids of the abilities given on the road (a level's `giveAbility`, pass 159; js/story.js saves them)
   loading: 0,            // s the loading screen still holds the world (CONFIG.loading)
   worldWaiting: false,   // true after a start or respawn until the player moves or acts (v7.160.0)
   zoomTarget: CONFIG.zoom.default, mouseHold: 0,
@@ -118,7 +115,6 @@ const Game = {
       this.spawnPlayer();
       hud.reset(this);
       finale.reset(this);   // the last level's own script (js/finale.js): nothing on other levels
-      lore.reset(this);     // the NPC, inscriptions and scenes of a story level (js/lore.js)
       if (typeof lessons !== 'undefined') lessons.reset(this);   // the level's lesson cards (js/lessons.js; not on the server)
       if (typeof sparring !== 'undefined') sparring.reset(this);   // the sparring ring's teacher and drills (js/sparring.js)
       if (typeof course !== 'undefined') course.reset(this);   // level 0's course on its dummies (js/course.js)
@@ -144,16 +140,6 @@ const Game = {
     if (this.player) this.player.rig.dispose();
     const s = this.spawn, y = world.floorY(s.x, s.z, s.y);
     this.player = new Player(PLAYER_DEF, s.x, s.z, s.yaw, Number.isFinite(y) ? y : 0);
-    story.applyProgress(this.player);   // Story mode: carried capacities (nothing otherwise)
-    // Pass 79: off Story's own road (the lobby's story, Practice's levels) a chapter grants the flasks a player who found
-    // every one so far would hold (roadFlasks); in Story they are the ones carried and found.
-    const fl = this.kind === 'level' && !this.story && roadFlasks(this.level.id, true), it = fl && this.player.inventory.flask;
-    if (it && it.max < fl) it.max = it.count = fl;
-    // Pass 159: the abilities given on the road (a level's `giveAbility`), every key full. In Story the ones given so far;
-    // off it, alone (Practice's levels), a chapter holds every one given through it. Never online.
-    const solo = !(typeof multiplayer !== 'undefined' && multiplayer.active());
-    const gifts = this.kind !== 'level' || !solo ? [] : this.story ? [...this.given] : roadGifts(this.level.id, true) || [];
-    if (gifts.length) this.giveKit(gifts);
     companions.reset(this);
     this.deathTimer = 0; this.hitstop = 0; this.hazardTimers.clear();   // a new body: no death sequence or hit-pause carries over
     // the sparring ring runs at once: its teacher shows each drill before the player does it
@@ -184,11 +170,11 @@ const Game = {
       Math.hypot(e.x - p.x, e.z - p.z) < CONFIG.rest.blockRange && !gateBetween(e, p));
     return threatened ? null : b;
   },
-  // Rest and Talk share a key: the bonfire wins when it can be used and is no farther than the speaker or inscription.
+  // Rest: the bonfire, when it can be used (the story's last lines hold the key).
   restWins() {
-    const p = this.player, b = this.canRest();
+    const b = this.canRest();
     if (!b || (typeof finale !== 'undefined' && finale.holdsTalk())) return false;   // the story's last lines: the key leads back
-    return Math.hypot(b.x - p.x, b.z - p.z) <= (this.kind === 'level' ? lore.nearDist(p) : Infinity);
+    return true;
   },
   tryRest() {
     const p = this.player, b = this.canRest();
@@ -297,7 +283,7 @@ const Game = {
       }
     }
     this.updateLock(dt);
-    if (input.peek('rest') && this.restWins()) { input.consume('rest'); this.tryRest(); }   // else the press is Talk / Read (same key, js/lore.js)
+    if (input.peek('rest') && this.restWins()) { input.consume('rest'); this.tryRest(); }
     const live = this.enemies.filter(e => e.alive());
     const alerting = this.kind === 'level' && this.level.alert;
     const unaware = alerting ? new Set(live.filter(e => e.in('unaware') || e.state === ES.DORMANT)) : null;
@@ -317,7 +303,7 @@ const Game = {
     arenaKit.step(this, dt, this.kind === 'level' ? null : p, [p]);   // the arena kit (js/arena-kit.js); a level's own rules burn its player
     if (alerting) this.spreadAlert(unaware);
     for (const e of this.enemies) if (!e.alive() && !e.rewarded) { e.rewarded = true; events.emit('enemyDeath', { enemy: e }); }
-    if (this.kind === 'level') { this.updateLevel(dt); finale.update(this, dt); lore.update(this, dt); }
+    if (this.kind === 'level') { this.updateLevel(dt); finale.update(this, dt); }
     // Last, so a death from any cause this step (a blow, a fall, Destined Death, a hazard floor) starts the death sequence.
     if (!p.alive() && this.deathOf !== p) this.onPlayerDeath();
     this.updateCamera(dt, false);

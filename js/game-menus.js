@@ -7,7 +7,6 @@
 Object.assign(Game, {
   // ---- menus -----------------------------------------------------------------------------------
   screens() {
-    const S = story.screens(this);
     const online = typeof multiplayer !== 'undefined' && multiplayer.active();
     const controlsRow = { name: 'Controls', desc: '', go: () => { this.controlsFrom = 'pause'; this.showMenu('controls'); } };
     const pauseItems = online && multiplayer.alone ? [   // Boss Rush alone (js/alone.js): the run holds while this is open
@@ -33,11 +32,6 @@ Object.assign(Game, {
         { name: 'Options', desc: '', go: () => { this.optionsFrom = 'pause'; this.showMenu('options'); } },
         controlsRow,
         { name: 'Quit to title', desc: 'Continue returns you to your last cleared room.', cue: 'menuBack', go: () => storyRun.quit() },
-      ] : this.story ? [
-        { name: 'Resume', desc: '', go: () => this.resume() },
-        { name: 'Options', desc: '', go: () => { this.optionsFrom = 'pause'; this.showMenu('options'); } },
-        controlsRow,
-        { name: 'Quit to title', desc: 'Saves first. Continue brings you back to your last bonfire.', cue: 'menuBack', go: () => story.quit() },
       ] : [
         { name: 'Resume', desc: '', go: () => this.resume() },
         { name: 'Options', desc: '', go: () => { this.optionsFrom = 'pause'; this.showMenu('options'); } },
@@ -50,10 +44,9 @@ Object.assign(Game, {
       ];
     // A newer version on the server (js/version-check.js): a reload button last in pause and on the title.
     const update = where => typeof versionCheck !== 'undefined' && versionCheck.item(where);
-    const pauseUpdate = update(online ? 'online' : this.story ? 'story' : 'fight');
+    const pauseUpdate = update(online ? 'online' : 'fight');
     if (pauseUpdate) pauseItems.push(pauseUpdate);
     const P = CONFIG.practice, group = this.practiceGroup, adding = this.practiceAdding;
-    const levelItem = l => ({ name: l.name + (l.ending && finale.completed(l.id) ? '  ✦' : ''), desc: l.description, go: () => this.loadingFirst(l.name, l.description, () => this.startLevel(l.id)) });
     // Practice's opponent lists: a pick starts the fight at once, or, while building a group, joins the group.
     const duelItem = d => ({ name: d.name, desc: d.description, go: () => {
       if (!adding) { this.practiceFromGroup = false; this.loadingFirst(`Duel: ${d.name}`, d.description, () => this.startFight(d.id, [], settings.practiceFight - 1)); return; }
@@ -69,7 +62,7 @@ Object.assign(Game, {
         : `As in a Boss Rush at fight ${fight}: ${rushPace(fight - 1).toFixed(2)} times the pace. Health and damage stay the same.`,
       adjust: d => { const i = Math.max(0, fights.indexOf(settings.practiceFight)); settings.practiceFight = fights[(i + (d || 1) + fights.length) % fights.length]; } };
     return {
-      ...S.screens, ...bossBattle.screens(this), ...(typeof storyRun !== 'undefined' ? storyRun.screens(this) : {}),
+      ...bossBattle.screens(this), ...(typeof storyRun !== 'undefined' ? storyRun.screens(this) : {}),
       // The title (PLAN S2b, direction A, "verbs over the world": Sekiro's title menu, Hades' main
       // menu): the game's name top-left, the lobby's scene behind (js/lobby-scene.js), and four big words low on the
       // left. Each mode opens its own menu; the rest lives behind More. Boss Rush leads and always tries the public
@@ -97,7 +90,7 @@ Object.assign(Game, {
         { name: 'Back', desc: '', cue: 'menuBack', go: () => this.showMenu('main') }] },
       tests: { title: 'Test grounds', back: 'main',
         items: [{ name: 'Story (new frame)', desc: 'The Story frame on its greybox: checkpoints, the result, the doors, cutscenes.', go: () => storyRun.open(this, 'tests') },
-                ...S.devItems, ...finale.devItems(), ...lore.devItems(),   // the story's jumps live here, off the title
+                ...finale.devItems(),
                 // (pass 370) the islands being blocked out (PLAN S5), each played in Story's frame before the campaign reaches it
                 ...STORY_LEVELS.filter(l => l.blockout).map(l => ({ name: l.name, desc: l.description, go: () => storyRun.draft(l.id) })),
                 ...TEST_LEVELS.map(l => ({ name: l.name, desc: l.description, go: () => this.loadingFirst(l.name, l.description, () => this.startLevel(l.id)) })),
@@ -138,7 +131,7 @@ Object.assign(Game, {
           go: () => { const [first, ...rest] = group; this.practiceFromGroup = true; this.loadingFirst(...this.duelCard(first, rest), () => this.startFight(first, rest, settings.practiceFight - 1)); } },
         { name: 'Back', desc: '', cue: 'menuBack', go: () => this.showMenu('practice') }] },
       // S4's island, while it is built (PLAN S4): the draft of Corvel, the harbour town, played end to end in Story's frame.
-      practiceLevels: { title: 'Play a level', back: 'practice', items: [...LEVELS.map(levelItem),
+      practiceLevels: { title: 'Play a level', back: 'practice', items: [
         ...(typeof storyRun !== 'undefined' && ALL_LEVELS.some(l => l.id === 'gull-rock') ? [{ name: 'Gull Rock, draft',
           desc: 'Level 0, the tutorial island, as it is being built: home, the moves, old Hob, your boat.',
           go: () => storyRun.draft('gull-rock') }] : []),
@@ -256,7 +249,7 @@ Object.assign(Game, {
     if (screen === 'lobby') { multiplayer.show(); return; }
     if (screen === 'practice' || screen === 'practiceGroup') this.practiceAdding = false;   // Esc from a list being added from
     if (screen === 'main') this.menuHome = 'main';   // Options and Controls opened from the title's More return there
-    if (screen === 'main') { this.story = false; story.load(); if (typeof storyRun !== 'undefined') storyRun.end(); }   // the title ends any story session (saved on the way out)
+    if (screen === 'main' && typeof storyRun !== 'undefined') storyRun.end();   // the title ends any story session (saved on the way out)
     const s = this.screens()[screen], list = $('menuList');
     const inGame = screen === 'pause' || (screen === 'graphicsLost' && this.graphicsInGame) || (screen === 'options' && this.optionsFrom !== 'main' && (this.optionsFrom !== 'lobby' || multiplayer.active()))
       || (screen === 'controls' && this.controlsFrom === 'pause');
@@ -401,7 +394,7 @@ Object.assign(Game, {
     const rows = [], mp = typeof multiplayer !== 'undefined' && multiplayer.active() ? multiplayer : null, r = mp && mp.rush;
     const clock = sec => `${Math.floor(sec / 60)}:${String(Math.floor(sec) % 60).padStart(2, '0')}`;
     if (r) rows.push(['Fight', String(r.fight)], ['Time', clock(r.clock), ` / par ${clock(r.par)}`, r.clock > r.par]);
-    else if (this.kind === 'level' && this.level) rows.push([this.story ? 'Chapter' : 'Level', this.level.name]);
+    else if (this.kind === 'level' && this.level) rows.push(['Level', this.level.name]);
     else if (this.kind === 'arena' && this.duelId) {
       rows.push(['Fighting', [this.duelId, ...(this.duelPartners || [])].map(id => ENEMY_BY_ID[id].name).join(', ')]);
       if (this.practiceWon > 0 && this.enemies.some(e => e.isBoss())) rows.push(['Speed', `Fight ${this.practiceWon + 1}`, ` · ${rushPace(this.practiceWon).toFixed(2)}×`]);
@@ -647,13 +640,11 @@ Object.assign(Game, {
   },
   startLevel(id) {
     this.kind = 'level'; this.duelPartners = []; this.level = ALL_LEVELS.find(l => l.id === id); hud.controlsTipsCounted = false; this.enterPlay(); this.reset();
-    const ch = this.story && story.chapter(id);
-    if (ch) { this.showLoading(ch.title, ch.line); this.loading = CONFIG.story.titleTime; story.onLevelStart(); }   // Souls-style title over the load
-    else this.showLoading(this.level.name, this.level.description);
+    this.showLoading(this.level.name, this.level.description);
   },
-  // The level that follows this one: the next chapter in Story mode, else the level's own `next`.
+  // The level that follows this one: the level's own `next`.
   nextLevelId() {
-    return this.story ? story.nextLevelId(this.level.id) : this.level.next || null;
+    return this.level.next || null;
   },
   // The loading screen over a fresh level or duel: its name, a line about it, and the controller note. The world
   // waits behind it (boot.js steps nothing while `loading` > 0), then it fades.
@@ -680,10 +671,10 @@ Object.assign(Game, {
       try { if (typeof TEXLIB !== 'undefined') TEXLIB.deferred(fn); else fn(); } finally { this.loadStarted = null; }
     }));
   },
-  // What a level's loading screen says: its chapter title and line in Story mode, else its name and description.
+  // What a level's loading screen says: its name and description.
   levelCard(id) {
-    const L = ALL_LEVELS.find(l => l.id === id), ch = this.story && story.chapter(id);
-    return ch ? [ch.title, ch.line] : [L ? L.name : '', L ? L.description : ''];
+    const L = ALL_LEVELS.find(l => l.id === id);
+    return [L ? L.name : '', L ? L.description : ''];
   },
   tickLoading(dt) {
     if (this.loading <= 0) return;
@@ -694,7 +685,7 @@ Object.assign(Game, {
   // R: instant on the death, win or level-complete screens; otherwise press twice.
   requestRestart() {
     if (typeof multiplayer !== 'undefined' && multiplayer.active()) { if (!multiplayer.alone) multiplayer.show(); return; }   // alone: Start over is in pause
-    if (this.story || (typeof storyRun !== 'undefined' && storyRun.active())) return;   // a campaign has no restart: death returns you to the bonfire
+    if (typeof storyRun !== 'undefined' && storyRun.active()) return;   // a campaign has no restart: death returns you to the bonfire
     if (!this.player.alive() || this.duelWon() || this.complete || this.restartArm > 0) { this.reset(); return; }
     this.restartArm = CONFIG.restartConfirmTime;
   },

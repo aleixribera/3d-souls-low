@@ -272,7 +272,7 @@ globalThis.host = (() => {
     const level = kind === 'level' ? storyLevel(id) : L ? { ...L, fullTracking: ARENA.fullTracking, playerStart: d.playerStart, enemyStart: d.enemyStart } : ARENA;
     const kept = kind === 'level' ? keptProgress(level, from) : null;
     const nextWorld = makeWorld(level, collisionStage(level));
-    Game.kind = kind; Game.story = false; Game.duelId = kind === 'arena' ? id : null; Game.duelPartners = [...partners];
+    Game.kind = kind; Game.duelId = kind === 'arena' ? id : null; Game.duelPartners = [...partners];
     Game.level = level; world = nextWorld;
     Game.cleared = new Set(kept ? kept.cleared : []); Game.complete = false; crowd.reset(); crowdClocks.clear();
     const s = Game.level.playerStart || Game.level.start;
