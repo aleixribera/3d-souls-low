@@ -875,6 +875,7 @@ function validateData({ visual = true } = {}) {
     need(num(d.hp) && num(d.scale) && num(d.radius), `Enemy "${d.id}": hp, scale and radius must be numbers.`);
     if (d.spacing !== undefined) need(d.spacing === false || (d.spacing && typeof d.spacing === 'object' && Object.keys(d.spacing).every(k => k === 'gap') && num(d.spacing.gap) && d.spacing.gap >= 0 && d.spacing.gap <= 4),
       `Enemy "${d.id}": spacing is false (no spacing in a group) or { gap } (m between its body and another foe's, 0 to 4).`);   // pass 347, Enemy.spacingSteer
+    if (d.solidRadius !== undefined) need(num(d.solidRadius) && d.solidRadius >= d.radius && d.solidRadius <= d.radius * 1.6, `Enemy "${d.id}": solidRadius (m, how near a wall it stands) is from its radius to 1.6x it.`);
     if (d.bodyRadius !== undefined) need(num(d.bodyRadius) && d.bodyRadius >= d.radius && d.bodyRadius <= d.radius * 1.6, `Enemy "${d.id}": bodyRadius (m) is from its radius to 1.6x it.`);
     if (d.lean !== undefined) need(num(d.lean) && d.lean > 0 && d.lean <= 1, `Enemy "${d.id}": lean (m) above 0, at most 1.`);
     if (d.front !== undefined) need(num(d.front) && d.front > 0 && d.front <= 1.5, `Enemy "${d.id}": front (m) above 0, at most 1.5.`);
@@ -1581,7 +1582,9 @@ function validateRooms(L, where, need, num, visual = true) {
     if ('pillarSize' in R) check(num(R.pillarSize) && R.pillarSize > 0, `${tag}: pillarSize must be a positive number.`);
     if ('pillarHeight' in R) check(num(R.pillarHeight) && R.pillarHeight > H.stepUp && R.pillarHeight <= (R.height ?? L.wallHeight ?? Infinity) && 'pillars' in R,
       `${tag}: pillarHeight must be above CONFIG.height.stepUp (${H.stepUp} m), at most the room's height, with pillars to raise.`);   // v7.62.0
-    if ('pillars' in R) check(Array.isArray(R.pillars) && R.pillars.every(P => Array.isArray(P) && num(P[0]) && num(P[1]) && (P[2] === undefined || num(P[2]) && P[2] > 0)), `${tag}: pillars must be a list of [x, z] or [x, z, size].`);
+    if ('pillars' in R) check(Array.isArray(R.pillars) && R.pillars.every(P => Array.isArray(P) && num(P[0]) && num(P[1]) && (P[2] === undefined || num(P[2]) && P[2] > 0)
+        && (P[3] === undefined || num(P[3]) && P[3] > H.stepUp && P[3] <= (R.height ?? L.wallHeight ?? Infinity))),
+      `${tag}: pillars must be a list of [x, z], [x, z, size] or [x, z, size, height] (pass 364: its own height, above CONFIG.height.stepUp and at most the room's).`);
     if ('lampFlame' in R) check(!!R.lampFlame && num(R.lampFlame.size) && num(R.lampFlame.y), `${tag}: lampFlame needs a size and a height y.`);
     if ('lamps' in R) check(Array.isArray(R.lamps) && rectOk(R.rect) && R.lamps.every(l => Array.isArray(l) && l.length === 2 && l.every(num)
       && inRect(R.rect, l[0], l[1])), `${tag}: lamps must be a list of [x, z] inside the room.`);
@@ -1604,8 +1607,9 @@ function validateRooms(L, where, need, num, visual = true) {
       check(Math.abs(R.to - R.from) / len <= H.maxSlope + eps, `${tag}: too steep (more than ${H.maxSlope} m of rise per metre).`);
     }
   }
-  if ('blocks' in L) check(Array.isArray(L.blocks) && L.blocks.every(B => B && rectOk(B.rect) && num(B.y0) && num(B.y1) && B.y0 < B.y1),
-    `${where}: blocks must be a list of { rect, y0, y1 } with y0 < y1.`);
+  if ('blocks' in L) check(Array.isArray(L.blocks) && L.blocks.every(B => B && rectOk(B.rect) && num(B.y0) && num(B.y1) && B.y0 < B.y1
+      && (!('unseen' in B) || (typeof B.unseen === 'boolean' && (!!L.scenery || !!(L.harbour && L.harbour.ships))))),
+    `${where}: blocks must be a list of { rect, y0, y1 } with y0 < y1; unseen (pass 364: drawn by another, a ship's stern house) true or false, with a level scenery or harbour ships to draw it.`);
   // A level's authored scenery (js/scenery.js): its meshes exist only in the browser.
   if ('scenery' in L) {
     const S = L.scenery, list = S && Array.isArray(S.meshes) ? S.meshes : [], slots = S && S.materials ? Object.keys(S.materials) : [];

@@ -296,8 +296,8 @@ function buildRooms(L) {
       light.position.set(lx, y + 2.2, lz);
       addFlame(G, lx, y + (room.lampFlame ? room.lampFlame.y : 1.45), lz, room.lampFlame ? room.lampFlame.size : C.brazierSize, light);
     }
-    for (const [px, pz, size] of unseen ? [] : room.pillars || []) {
-      const s = size ?? room.pillarSize ?? C.pillarSize, h = room.pillarHeight ?? R.height;
+    for (const [px, pz, size, tall] of unseen ? [] : room.pillars || []) {
+      const s = size ?? room.pillarSize ?? C.pillarSize, h = tall ?? room.pillarHeight ?? R.height;
       addBox(G, s, h, s, M.wall, px, y + h / 2, pz);
       addBox(G, s + 0.4, 0.4, s + 0.4, MAT.dark, px, y + 0.2, pz);
       addBox(G, s + 0.4, 0.4, s + 0.4, MAT.dark, px, y + h - 0.5, pz);
@@ -326,6 +326,7 @@ function buildRooms(L) {
   for (const whole of TR.solids) {
     if (whole.kind === 'pillar' || whole.kind === 'prop' || whole.kind === 'house') continue;   // pillars above; props, houses: js/town.js
     if (whole.region && whole.region.src.unseen) continue;
+    if (whole.block && whole.block.unseen) continue;   // (pass 364) a block another draws (a ship's stern house, js/sea-dress.js)
     if (whole.rock) { rocks.push(whole); continue; }
     const M = matsFor(whole.region ? whole.region.src : whole.block);
     for (const s of shown(whole)) {

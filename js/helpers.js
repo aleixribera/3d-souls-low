@@ -15,6 +15,21 @@ const { EffectComposer, RenderPass, UnrealBloomPass, ShaderPass, OutputPass, Pas
 const rand = (a, b) => a + Math.random() * (b - a);
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+// A ship's hull (js/sea-dress.js draws it; a deck you board follows it, pass 364): her half-beam `t` of her length from
+// the stern (0) to the bow (1).
+const hullHalfBeam = (t, beam) => { const b = beam / 2; return t > 0.62 ? b * Math.sqrt(Math.max(0, 1 - ((t - 0.62) / 0.38) ** 2)) : b * (0.86 + 0.14 * Math.sin(t / 0.62 * Math.PI / 2)); };
+// The deck of ship S ({ at, yaw, len, beam }, drawn bow along `yaw`) a body can stand on, as an outline [[x, z], ...]
+// counter-clockwise: her hull less `inset` m, no wider than `half` m either side of her keel, from `t0` to `t1` of her
+// length (stern to bow), a point every `step` m along her.
+function hullDeckOutline(S, { inset = 0.25, half = Infinity, t0 = 0, t1 = 1, step = 2 } = {}) {
+  const a = S.yaw + Math.PI, c = Math.cos(a), s = Math.sin(a), n = Math.max(1, Math.ceil((t1 - t0) * S.len / step));
+  const at = (x, z) => [+(S.at[0] + x * c + z * s).toFixed(3), +(S.at[1] - x * s + z * c).toFixed(3)];
+  const side = [];
+  for (let i = 0; i <= n; i++) { const t = t0 + (t1 - t0) * i / n; side.push([Math.min(half, Math.max(0.05, hullHalfBeam(t, S.beam) - inset)), S.len / 2 - t * S.len]); }
+  const out = [...side.map(([x, z]) => at(x, z)), ...side.reverse().map(([x, z]) => at(-x, z))];
+  let area = 0; for (let i = 0; i < out.length; i++) { const [ax, az] = out[i], [bx, bz] = out[(i + 1) % out.length]; area += ax * bz - bx * az; }
+  return area > 0 ? out : out.reverse();
+}
 // Keys' direction, eased like a thumb on a stick (CONFIG.input.keySteer, pass 326): `s` keeps { a (rad, null: none),
 // idle (s) }; (ix, iy) the keys now (-1..1 each, 0 0: none). Returns the eased unit direction, or null when let go.
 function steerKeys(s, ix, iy, dt) {

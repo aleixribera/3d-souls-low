@@ -841,6 +841,7 @@
   "bulk": 1,
   "radius": 0.8,
   "bodyRadius": 1.28,
+  "solidRadius": 1.28,
   "color": 3812392,
   "weapon": "spear",
   "idle": "guard",

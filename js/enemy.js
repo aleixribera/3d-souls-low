@@ -158,7 +158,9 @@ class Enemy {
     this.def = def;
     this.rig = new Rig({ scale: def.scale, bulk: def.bulk, color: def.color, weapon: def.weapon, offhand: def.offhand, visual: def.visual, model: def.model, variant: opts.variant });
     // `bodyRadius` (pass 219, opt-in): how near another body may stand (js/combat.js separatePair); blows still meet `radius`
-    this.radius = def.radius; this.bodyRadius = def.bodyRadius ?? def.radius; this.height = statureHeight(def.model) * def.scale;
+    // `solidRadius` (pass 364, opt-in): how near a wall, rail or pillar it may stand (js/character.js), for a figure drawn
+    // wider than its `radius`: Brann's bulk stood 0.5 m into his mast and over his gunwale
+    this.radius = def.radius; this.bodyRadius = def.bodyRadius ?? def.radius; this.solidRadius = def.solidRadius; this.height = statureHeight(def.model) * def.scale;
     this.behavior = opts.behavior; this.notice = opts.notice; this.wide = !!opts.wide;   // wide: sees all round even unaware (a lookout)
     this.drop = opts.drop || null;   // (pass 252) a zone's ambusher: the [x, z] it springs down onto when its zone wakes
     this.leash = opts.leash ?? Infinity; this.homeLeash = opts.homeLeash ?? Infinity;

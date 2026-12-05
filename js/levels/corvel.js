@@ -117,7 +117,11 @@ const CORVEL = (() => {
   const PIER_STAIR = [137, 166, -52, -32];                                // down from the fort to the pier, 20 m wide (3 to 16)
   const PIER = [[100, -52], [137, -52], [137, -32], [118, -30], [100, -36], [100, -41], [100, -47]];
   const GANGWAY = [94, 100, -47, -41];                                    // onto his deck (3 to 5)
-  const DECK = [80, 94, -66, -22];                                        // his ship's deck, 14 by 44 m, alongside the pier's end
+  const DECK = [80, 94, -66, -22];                                        // his ship's deck, 14 by 44 m, alongside the pier's end (its bounds)
+  // His ship (js/sea-dress.js draws her), her bow south to the open sea. (pass 364, Aleix's note 8: "be careful with the
+  // ship arena, there are bugs") Her deck is her hull's, not a rect: the rect's bow corners stood 2 m out over the sea.
+  const SHIP = { id: 'brann-ship', room: 'deck', at: [87, -44], yaw: r3(Math.PI), len: 50, beam: 15, deck: 5, mast: 26, mastAt: 0.36 };
+  const HOUSE = [80.7, 93.3, -23.1, -19.5], HOUSE_T = 0.083;              // her stern house (sea-dress: B * 0.84 wide, 3.6 deep, 2.3 m in), the deck ending at its face
   const poly = r => [[r[0], r[2]], [r[1], r[2]], [r[1], r[3]], [r[0], r[3]]];
 
   const W_ = 'wall', R_ = 'rail', O_ = 'open', railHeight = 0.9;
@@ -134,8 +138,8 @@ const CORVEL = (() => {
     room('fort', FORT, 16, fortStone, [W_, W_, W_, W_, W_, O_, W_, W_, O_, W_], { height: 7, battlements: true }),
     room('pier', PIER, 3, quayStone, [R_, O_, R_, R_, R_, O_, R_], { height: 4 }),
     // His ship's deck (js/sea-dress.js draws her): her gunwale the rail, her mainmast a pillar.
-    { id: 'deck', rect: DECK, y: 5, open: true, unseen: true, height: 8, edges: { n: R_, s: R_, w: R_, e: R_ }, railHeight,   // the gangway still joins: a rail opens where a floor meets it
-      pillars: [[87, -62, 0.8]], floor: 0xa07850 },
+    { id: 'deck', outline: hullDeckOutline(SHIP, { inset: 0.25, half: 7, t0: HOUSE_T, t1: 0.94 }), y: 5, open: true, unseen: true, height: 8, edges: R_, railHeight,   // the gangway still joins: a rail opens where a floor meets it
+      pillars: [[87, -62, 0.8], [87, -25.9, 1.0, 1.9]], floor: 0xa07850 },   // her mainmast; her wheel (the helm, story.helm), solid to its top (pass 364)
   ];
   const ramps = [
     { id: 'town-stair', rect: STAIR_T, axis: 'z', from: 0, to: 6, stairs: true, height: 6, ...stone },
@@ -144,7 +148,9 @@ const CORVEL = (() => {
     { id: 'pier-stair', rect: PIER_STAIR, axis: 'x', from: 3, to: 16, stairs: true, height: 6, edges: { n: R_, s: R_ }, railHeight, ...fortStone },
     { id: 'gangway', rect: GANGWAY, axis: 'x', from: 5, to: 3, height: 3, edges: { n: R_, s: R_ }, railHeight, ...plank },
   ];
-  const blocks = [];
+  // (pass 364) Her stern house, solid: the camera sat inside it (its boom stopped only at the rail behind it). Drawn by
+  // sea-dress, so unseen here.
+  const blocks = [{ rect: HOUSE, y0: 5, y1: 7.1, unseen: true }];
 
   // ---- Houses: each place's sides fronted (the kit Corvel drew its town with, pass 264) ----
   const towerAt = ([x, z], s, eaves, o = {}) => ({ kind: 'tower', rect: [x - s, x + s, z - s, z + s], eaves, ...o });
@@ -248,8 +254,7 @@ const CORVEL = (() => {
       { rect: [99, 137, -53, -30], top: 2.9, kind: 'wall' },                                       // the stone pier
     ],
     ships: [
-      { id: 'brann-ship', room: 'deck', at: [87, -44], yaw: r3(Math.PI),   // her bow south, to the open sea
-        len: 50, beam: 15, deck: 5, mast: 26, mastAt: 0.36,   // (pass 329) her mast far forward, behind Brann (z -62): mid-deck it stood between the camera and him
+      { ...SHIP,   // (pass 329) her mast far forward (mastAt), behind Brann (z -62): mid-deck it stood between the camera and him
         hull: 0x3a2418, wale: 0x7a2a1a, trim: 0xc89a3a, castle: 0x4a2a1c,
         sail: 0x2a2420, stripe: 0x7a1a14, flag: 0x1a1414, window: 0xff8a3c, spar: 0x2a1e16, rope: 0x2a1e16 },
     ],

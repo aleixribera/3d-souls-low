@@ -65,7 +65,7 @@ function lineBlocked(a, b, what) {
 // Room-style levels: push a body's circle out of every wall, pillar and closed gate its height span meets.
 // On the ground, anything lower than stepUp above the feet is stepped onto rather than walked into.
 function collideSolids(b) {
-  const r = b.radius, lo = b.y + (b.grounded ? CONFIG.height.stepUp : 0.05), hi = b.y + b.height;
+  const r = b.solidRadius ?? b.radius, lo = b.y + (b.grounded ? CONFIG.height.stepUp : 0.05), hi = b.y + b.height;
   for (let pass = 0; pass < 2; pass++) {
     for (const s of world.solids) if (s.y1 > lo && s.y0 < hi) pushOutOfBox(b, s, r);
     for (const g of world.gates) if (!g.open && g.box.y1 > lo && g.box.y0 < hi) pushOutOfBox(b, g.box, r);
@@ -124,7 +124,7 @@ function findEnemies(from, enemies, { range, cone = Infinity, yaw = from.yaw, su
 // Uses the body's position from the start of the step (px, pz) to know which side it came from.
 function clampToWorld(b) {
   if (world.solids) { collideSolids(b); return; }
-  const W = world, r = b.radius, oldX = b.px, oldZ = b.pz;
+  const W = world, r = b.solidRadius ?? b.radius, oldX = b.px, oldZ = b.pz;
   let lo = W.minX + r, hi = W.maxX - r;
   for (const g of W.gates) {
     if (g.open) continue;

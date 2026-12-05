@@ -282,7 +282,7 @@ void main() {
   // ---- hulls --------------------------------------------------------------------------------------------------------
   // A lofted hull, bow toward -z: `len` long, `beam` wide, `depth` from its gunwale to the keel, the gunwale rising at
   // bow and stern (`sheer`). One indexed grid, so its normals are smooth; the stern closed by a fan.
-  const halfBeam = (t, beam) => { const b = beam / 2; return t > 0.62 ? b * Math.sqrt(Math.max(0, 1 - ((t - 0.62) / 0.38) ** 2)) : b * (0.86 + 0.14 * Math.sin(t / 0.62 * Math.PI / 2)); };
+  const halfBeam = hullHalfBeam;   // (pass 364) shared with a deck you board (hullDeckOutline, js/helpers.js), so it follows her
   function deckGeo(len, beam, inset = 0.25) {
     const shape = new THREE.Shape(), N = 26, zAt = t => len / 2 - t * len + (t === 1 ? inset : 0);
     for (let i = 0; i <= N; i++) { const t = i / N; shape[i ? 'lineTo' : 'moveTo'](Math.max(halfBeam(t, beam) - inset, 0.01), -zAt(t)); }
@@ -299,6 +299,23 @@ void main() {
     for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = i * (M + 1) + j, b = a + M + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
     const c0 = pos.length / 3; pos.push(0, sheer * 0.6 - depth * 0.3, len / 2);
     for (let j = 0; j < M; j++) idx.push(c0, j, j + 1);
+    return indexed(pos, idx);
+  }
+  // (pass 364) A band round her side, `depth` tall under her gunwale's line: her wale, her gunwale's cap. They were hulls
+  // of their own (hullGeo), a trough spanning her beam: a shallow one rose over the deck where her sheer lifts it (the
+  // cap 0.85 m over the deck amidships, 1.5 m at the bow), unseen from above but cutting through the camera's line.
+  function bandGeo(len, beam, depth, sheer) {
+    const N = 26, pos = [], idx = [];
+    for (let i = 0; i <= N; i++) {
+      const t = i / N, z = len / 2 - t * len, b = Math.max(halfBeam(t, beam), 0.02), top = sheer * ((2 * t - 1) ** 2);
+      pos.push(-b, top, z, -b, top - depth, z, b, top - depth, z, b, top, z);
+    }
+    for (let i = 0; i < N; i++) { const a = i * 4, n = a + 4;
+      idx.push(a, n, a + 1, a + 1, n, n + 1);           // port side, facing out
+      idx.push(a + 3, a + 2, n + 3, a + 2, n + 2, n + 3); }   // starboard side, facing out
+    return indexed(pos, idx);
+  }
+  function indexed(pos, idx) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.setIndex(idx); g.computeVertexNormals();
@@ -321,8 +338,8 @@ void main() {
     const C = H.colors, g = new THREE.Group(), L = S.len, B = S.beam, free = S.deck - seaY, sheer = 0.9, burnt = !!S.burning;
     const hullC = burnt ? C.charred : S.hull, waleC = burnt ? C.charredWale : S.wale;
     const hull = mesh(g, hullGeo(L, B, 1.1 + free + 1.6, sheer), lit(hullC, { side: THREE.DoubleSide })); hull.position.y = 1.1;
-    mesh(g, hullGeo(L * 1.004, B * 1.035, 0.55, sheer), lit(waleC)).position.y = -0.05;
-    mesh(g, hullGeo(L * 1.006, B * 1.04, 0.3, sheer), lit(burnt ? C.charred : S.trim)).position.y = 1.15;   // the gunwale's cap
+    mesh(g, bandGeo(L * 1.004, B * 1.035, 0.55, sheer), lit(waleC)).position.y = -0.05;
+    mesh(g, bandGeo(L * 1.006, B * 1.04, 0.3, sheer), lit(burnt ? C.charred : S.trim)).position.y = 1.15;   // the gunwale's cap
     const deck = mesh(g, deckGeo(L, B), lit(burnt ? C.charredDeck : 0xffffff, burnt ? {} : { map: planksTexture(C) })); deck.position.y = 0.01;
     const parts = [];
     parts.push({ geo: box(0, 1.0, L / 2 - 2.3, B * 0.84, 2.0, 3.6), tint: burnt ? C.charred : S.castle });   // the stern house
@@ -497,7 +514,7 @@ void main() {
       const g = ship(G, S, H, seaY), fwd = new THREE.Vector3(Math.sin(S.yaw), 0, Math.cos(S.yaw));
       const along = Math.abs(fwd.x) > Math.abs(fwd.z), hull = st.sea.hulls[i];
       hull.set(S.at[0], S.at[1], along ? S.len / 2 : S.beam / 2, along ? S.beam / 2 : S.len / 2);
-      st.ships.push({ id: S.id, group: g, base: g.position.clone(), fwd, hull, hx: S.at[0], hz: S.at[1], bob: !S.burning, seed: i * 1.7 });
+      st.ships.push({ id: S.id, group: g, base: g.position.clone(), fwd, hull, hx: S.at[0], hz: S.at[1], bob: !S.burning && !S.room, seed: i * 1.7 });
     });
     for (const [x, z, yaw] of H.boats || []) rowboat(G, x, z, yaw, seaY, H.colors);
     if (H.islands) islands(G, H.islands, seaY, H.colors);

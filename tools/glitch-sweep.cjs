@@ -18,9 +18,19 @@
 //            contact of each fight (glitch-<level>-fight-<zone>.jpg), over the bar or not. And (pass 347) foe against foe: the
 //            closest two awake foes each step, their bodies' space (under `FOE_CLOSE` m: pressed together) and their drawn
 //            figures' gap (under `OVERLAP` m: inside each other); counted under `foes`, `foeInside` in the totals.
-// Levels: gull-rock (default), corvel. Output: docs/scorecard/now/glitch-*.jpg and .scratch/glitch-sweep.json; exit 1 when a
+//   roam     (pass 364, with --zone) the player walks the zone's ground for real (stepped by hand, the world's own
+//            collision), leg by leg over its `GROUNDS` way (round the mast, the helm, along each rail, into the corners).
+// --zone=<id>[,<id>] (pass 364, Aleix's note 8: "be careful with the ship arena, there are bugs"): only those zones' fights,
+//   a zone with an entrance (Brann's cv-brann) walked into so it plays first; the walk and roam go over the zone's own
+//   ground (`GROUNDS`), not the level's way. Logged each step there, for the player and each foe: `fell` (under the
+//   ground's floor), `off` (off its rect), `air` / `sunk` (the drawn surface under the feet more than `FOOT` m below
+//   them, or over them), `post` (a body inside a mast or pillar), `rail` (a body's drawn width, its bodyRadius, over the
+//   ground's edge: through the rail or gunwale), `stuck` (unmoved over `STUCK` s while pushing a move:
+//   the bot's or the roam's for the player, a chase for a foe), and the camera's look (inside / close, as the walk's).
+// Levels: gull-rock (default), corvel. Output: docs/scorecard/now/glitch-*.jpg (glitch-<level>-zone-<zone>-* with --zone) and .scratch/glitch-sweep.json; exit 1 when a
 // count is over its bar (`BARS`), so it is a rerunnable check.
-// Usage: node tools/browser-lock.cjs run <pass> -- node tools/glitch-sweep.cjs [walk] [zfight] [fights] [--level=gull-rock] [--no-shots]
+// Usage: node tools/browser-lock.cjs run <pass> -- node tools/glitch-sweep.cjs [walk] [zfight] [fights] [roam] [--level=gull-rock] [--zone=cv-brann] [--no-shots]
+//   [--leg-frames] (a frame at the end of every roam leg, found or not: before/after pictures of the same spots)
 require('../tests/low-priority.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -28,15 +38,27 @@ const { chromium } = require('../tests/browser.cjs');
 const { createServer } = require('../server/index.cjs');
 
 const args = process.argv.slice(2), flags = args.filter(a => a.startsWith('--')), parts = args.filter(a => !a.startsWith('--'));
-const want = p => !parts.length || parts.includes(p);
-const level = (flags.find(f => f.startsWith('--level=')) || '--level=gull-rock').slice(8), shots = !flags.includes('--no-shots');
+const zones = (flags.find(f => f.startsWith('--zone=')) || '').slice(7).split(',').filter(Boolean);
+const want = p => (!parts.length && (p !== 'roam' || zones.length)) || parts.includes(p);
+const level = (flags.find(f => f.startsWith('--level=')) || (zones.some(z => z.startsWith('cv-')) ? '--level=corvel' : '--level=gull-rock')).slice(8), shots = !flags.includes('--no-shots');
+// (pass 364) A zone's own ground: the room it is fought in, where the player comes from to walk in (its entrance plays on
+// the way), and the way over it, [x, z, edge]: `edge` a point at or past a rail, where being stopped short is the rail's
+// doing (not counted as stuck); `gap` [x0, x1, z0, z1] where its edge is open (the gangway).
+const GROUNDS = {
+  'cv-brann': { room: 'deck', from: [99, -44], gap: [93, 101, -47.5, -40.5], way: [
+    [92.5, -44], [89.6, -58.5], [89.6, -64.6], [84.4, -64.6], [84.4, -59.4], [89.6, -59.4],   // up the gangway, round the mast
+    [87, -66, 1], [80, -66, 1], [80, -44, 1], [80, -22, 1], [87, -22, 1], [89.2, -24.4], [89.2, -27.2], [87, -27.2], [94, -22, 1], [94, -44, 1], [94, -66, 1],   // the bow, each rail and corner, the helm
+    [87, -50], [82, -30], [92, -30], [87, -62.9, 1], [92.5, -44], [99, -44]] },   // across, into the mast's face, off down the gangway
+};
+const FOOT = 0.15, STUCK = 1.5;
 const root = path.join(__dirname, '..'), out = path.join(root, 'docs', 'scorecard', 'now'), json = path.join(root, '.scratch', 'glitch-sweep.json');
 const STEP = 0.6, NEAR = 0.35, OVERLAP = -0.35, CONTACT = 0.1, FOE_CLOSE = 0.25;   // (pass 347) two foes' bodies nearer than FOE_CLOSE m: pressed together
 // The most of each a level may show: camera inside drawn geometry or with geometry cut by its near plane, samples;
 // z-fighting pairs; frames of a foe's figure inside the player's.
 // zfight 3: Gull Rock's three pairs inside one merged mesh each (a side skirt under the slip, the cliff path's side, two
 // kerbs' ends at the beach), seen once the check looked inside a mesh (pass 268, BACKLOG); a new pair fails it.
-const BARS = { inside: 0, close: 0, zfight: 3, overlap: 0 };
+// (pass 364) on a zone's ground (--zone): steps of a body fallen, off it, on air or sunk in it, in a post, stuck.
+const BARS = { inside: 0, close: 0, zfight: 3, overlap: 0, fell: 0, off: 0, air: 0, sunk: 0, post: 0, rail: 0, stuck: 0 };
 // The way across each level, as a player walks it: [x, z, floor y] (gull-rock since pass 313: round the yard, then the jetty).
 const WAYS = {
   'gull-rock': [[2.5, 0.5, 0], [6, -2, 0], [13, -2, 0], [6, 5, 0], [14, 0, 0], [22, -2.8, 0]],
@@ -53,11 +75,11 @@ const fightsOf = (page, secs = 30) => FIGHTS[level] || page.evaluate(secs => {
     const a = Game.zones.find(z => z.id === g.id).actors[0].home, e = i ? G[i - 1].way : L.start;
     const dx = e.x - a.x, dz = e.z - a.z, d = Math.hypot(dx, dz) || 1, k = Math.min(d, 12) / d, x = a.x + dx * k, z = a.z + dz * k;
     return [g.id, x, z, a.y, Math.atan2(a.x - x, a.z - z), secs];
-  }).filter(f => f[0] !== 'cv-brann');
-}, secs);
+  });
+}, secs).then(l => l.filter(f => zones.length ? zones.includes(f[0]) : f[0] !== 'cv-brann').map(f => GROUNDS[f[0]] ? [...f.slice(0, 5), 150] : f));   // (pass 364) a ground's fight (a boss's) runs long
 
 // In the page: the probes.
-function install() {
+function install({ FOOT, STUCK }) {
   const S = window.__sweep = {};
   const visible = o => { for (let v = o; v; v = v.parent) if (!v.visible) return false; return true; };
   const matOf = o => Array.isArray(o.material) ? o.material[0] : o.material;
@@ -87,6 +109,37 @@ function install() {
     mats.forEach((m, i) => { m.side = sides[i]; });
     r.at = [+p.x.toFixed(1), +p.z.toFixed(1)];
     return r;
+  };
+  // (pass 364) A zone's ground: its room's rect, floor and posts (pillars), and each body on it checked step by step.
+  const down = new THREE.Vector3(0, -1, 0), top = new THREE.Vector3();
+  S.ground = (room, gap) => { const R = Game.level.rooms.find(r => r.id === room), b = R.rect ? R.rect.slice() : [Infinity, -Infinity, Infinity, -Infinity];
+    if (R.outline) for (const [x, z] of R.outline) { b[0] = Math.min(b[0], x); b[1] = Math.max(b[1], x); b[2] = Math.min(b[2], z); b[3] = Math.max(b[3], z); }
+    const poly = R.outline || [[b[0], b[2]], [b[1], b[2]], [b[1], b[3]], [b[0], b[3]]];
+    S.G = { room, rect: b, poly, gap: gap || [0, 0, 0, 0], y: R.y || 0, posts: (R.pillars || []).map(([x, z]) => [x, z]) }; S.track = new Map(); return S.G; };
+  // how far (x, z) lies inside the ground's outline from its nearest edge (below 0: outside)
+  const edgeDist = (P, x, z) => { let d = Infinity, inside = false;
+    for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [ax, az] = P[j], [bx, bz] = P[i], ux = bx - ax, uz = bz - az, l2 = ux * ux + uz * uz || 1;
+      const k = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / l2)); d = Math.min(d, Math.hypot(x - ax - ux * k, z - az - uz * k));
+      if ((az > z) !== (bz > z) && x < ax + (z - az) * ux / uz) inside = !inside; }
+    return inside ? d : -d; };
+  // The drawn surface under a body's feet: how far below them (above them when negative), from a ray down from its knees.
+  S.under = e => { top.set(e.x, e.y + 0.6, e.z); rc.set(top, down); rc.near = 0; rc.far = 3;
+    const h = rc.intersectObjects(S.meshes, false)[0]; return h ? { d: +(h.distance - 0.6).toFixed(3), what: S.name(h.object) } : { d: 9, what: 'nothing' }; };
+  // One body's step on the ground: what is wrong with it, if anything ([] when nothing). `push`: it means to move.
+  S.check = (e, key, push, t) => {
+    const G = S.G, out = [], r = e.bodyRadius ?? e.radius ?? 0.4, [x0, x1, z0, z1] = G.rect;
+    const on = e.x > x0 - 0.5 && e.x < x1 + 0.5 && e.z > z0 - 0.5 && e.z < z1 + 0.5, [g0, g1, g2, g3] = G.gap, atGap = e.x > g0 && e.x < g1 && e.z > g2 && e.z < g3;
+    if (on && e.y < G.y - 0.5) out.push('fell');
+    if (!on && e.y > G.y - 0.5 && e.y < G.y + 0.5 && !atGap) out.push('off');   // the gangway's way off is no fault
+    const br = e.bodyRadius ?? r, ed = edgeDist(G.poly, e.x, e.z);
+    if (Math.abs(e.y - G.y) < 0.5 && !atGap && ed > -1 && ed < br - 0.15) out.push('rail:' + (ed - br).toFixed(2));
+    if (on && e.grounded !== false && Math.abs(e.y - G.y) < 0.3) { const u = S.under(e);
+      if (u.d > FOOT) out.push('air:' + u.d + ' ' + u.what); else if (u.d < -FOOT) out.push('sunk:' + u.d + ' ' + u.what); }
+    for (const [px, pz] of G.posts) { const d = Math.hypot(e.x - px, e.z - pz) - r - 0.3; if (d < -0.05) out.push('post:' + d.toFixed(2)); }
+    let tr = S.track.get(key); if (!tr) S.track.set(key, tr = { x: e.x, z: e.z, t, last: 0 });
+    if (!push || Math.hypot(e.x - tr.x, e.z - tr.z) > 0.1) { tr.x = e.x; tr.z = e.z; tr.t = t; }
+    else if (t - tr.t > STUCK) out.push('stuck:' + (t - tr.t).toFixed(1));
+    return out;
   };
   // The area two triangles in a plane share (Sutherland-Hodgman, the first clipped by the second's edges).
   const clipArea = (P, Q) => {
@@ -201,7 +254,9 @@ function install() {
 
 (async () => {
   fs.mkdirSync(out, { recursive: true }); fs.mkdirSync(path.dirname(json), { recursive: true });
-  for (const f of fs.readdirSync(out)) if (f.startsWith(`glitch-${level}-`)) fs.rmSync(path.join(out, f));
+  // (pass 364) a --zone run's frames are its own (glitch-<level>-zone-<zone>-*): it and the level's run never clear each other's
+  const tag = zones.length ? `${level}-zone-${zones.join('-')}` : level;
+  for (const f of fs.readdirSync(out)) if (f.startsWith(`glitch-${tag}-`) && (zones.length || !f.startsWith(`glitch-${level}-zone-`))) fs.rmSync(path.join(out, f));
   const app = createServer({ dev: true }); await new Promise(r => app.server.listen(0, '127.0.0.1', r));
   const url = `http://127.0.0.1:${app.server.address().port}/combat-arena-3d.html#dev`;
   const browser = await chromium.launch({ channel: 'msedge', headless: true });
@@ -222,11 +277,21 @@ function install() {
     await page.waitForFunction(id => Game.level && Game.level.id === id && Game.loading <= 0, level, { timeout: 90000 });
     await page.waitForTimeout(800);
     await page.addStyleTag({ content: '#storyCut,#lesson,.world-hint{display:none!important}' });
-    await page.evaluate(install);
+    await page.evaluate(install, { FOOT, STUCK });
     await page.evaluate(() => { if (storyCutscene.active) storyCutscene.stop(); Game.manualClock = true; });
     return { ctx, page };
   }
-  const frame = async (page, name) => { if (!shots) return; await page.screenshot({ path: path.join(out, `glitch-${level}-${name}.jpg`), type: 'jpeg', quality: 82 }); };
+  // (pass 364) A zone's entrance, walked into as a player does: from its way in toward the room, a step at a time, until
+  // the cutscene it starts has played (or 20 s). True when it played.
+  const entrance = (page, id, G) => page.evaluate(([id, from]) => {
+    const p = Game.player, real = Game.moveInput; p.x = p.px = from[0]; p.z = p.pz = from[1]; p.y = p.py = world.floorY(from[0], from[1], 6);
+    p.vx = p.vz = 0; p.yaw = p.pyaw = -Math.PI / 2; Game.cam.yaw = p.yaw; Game.updateCamera(0, true);
+    Game.moveInput = () => storyCutscene.active ? { x: 0, z: 0, has: false } : { x: -1, z: 0, has: true };
+    let seen = false;
+    for (let i = 0; i < 60 * 30 && !(seen && !storyCutscene.active); i++) { input.tick(CONFIG.step); Game.update(CONFIG.step); if (storyCutscene.id === id && storyCutscene.active) seen = true; }
+    Game.moveInput = real; Game.render(1, CONFIG.step); return seen;
+  }, [id, G.from]);
+  const frame = async (page, name) => { if (!shots) return; await page.screenshot({ path: path.join(out, `glitch-${tag}-${name}.jpg`), type: 'jpeg', quality: 82 }); };
 
   if (want('walk') || want('zfight')) {
     for (const [size, view, phone] of [['desktop', { width: 1280, height: 720 }, false], ['phone', { width: 844, height: 390 }, true]]) {
@@ -242,7 +307,8 @@ function install() {
         for (const q of z.pairs.slice(0, 12)) console.log(`  ${q.pair}: ${q.n} tris, ${q.area} m2 at ${q.at}`);
       }
       if (!want('walk')) { await ctx.close(); continue; }
-      const way = WAYS[level] || (await fightsOf(page)).map(([, x, z, y]) => [x, z, y]), helm = await page.evaluate(() => Game.level.story && Game.level.story.helm ? Game.level.story.helm.at : null);
+      const ground = zones.map(z => GROUNDS[z]).find(Boolean), groundY = ground ? await page.evaluate(r => Game.level.rooms.find(q => q.id === r).y || 0, ground.room) : 0;
+      const way = ground ? ground.way.map(([x, z]) => [x, z, groundY]) : WAYS[level] || (await fightsOf(page)).map(([, x, z, y]) => [x, z, y]), helm = await page.evaluate(() => Game.level.story && Game.level.story.helm ? Game.level.story.helm.at : null);
       // the helm on its deck: the floor's top there (a ship's deck over the sea)
       const pts = helm ? [...way, [helm[0], helm[1], await page.evaluate(([x, z]) => world.floorY(x, z, 30), helm)]] : way, samples = [];
       // first the level's own start, as its first frame shows it (the camera sat in the cove's well roof, pass 268)
@@ -284,6 +350,48 @@ function install() {
     }
   }
 
+  // (pass 364) The roam: each --zone's ground walked for real, leg by leg, by the world's own collision.
+  if (want('roam')) for (const id of zones.filter(z => GROUNDS[z])) {
+    const G = GROUNDS[id], { ctx, page } = await open({ width: 1280, height: 720 }, false);
+    await entrance(page, id, G);
+    // the ground walked alone: its foes stood aside, still and off it (killed, the story would end and the helm open its chart)
+    await page.evaluate(([id, g]) => { const z = Game.zones.find(q => q.id === id);
+      z.actors.forEach((a, i) => { a.offstage = true; a.x = a.px = 120 + 2 * i; a.z = a.pz = -36; a.y = a.py = world.floorY(a.x, a.z, 4); a.vx = a.vz = 0; });
+      __sweep.collect(); __sweep.ground(g.room, g.gap); window.__roam = { mv: { x: 0, z: 0, has: false } };
+      Game.moveInput = () => window.__roam.mv; }, [id, G]);
+    const ro = { legs: 0, steps: 0, fell: 0, off: 0, air: 0, sunk: 0, post: 0, rail: 0, stuck: 0, inside: 0, close: 0, short: [], finds: [] };
+    for (const [x, z, edge] of G.way) {
+      ro.legs++;
+      const r = await page.evaluate(([x, z, edge, near]) => { const p = Game.player, bad = [], cams = []; let i = 0; window.__roam.lx = window.__roam.lz = null;
+        for (; i < 60 * 10; i++) {
+          const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz);
+          if (d < 0.35) break;
+          window.__roam.mv = { x: dx / d, z: dz / d, has: true };
+          input.tick(CONFIG.step); Game.update(CONFIG.step);
+          if (storyCutscene.active || storyChart.open || storyResult.open) return { held: true, at: [p.x, p.y, p.z] };   // the world held: say so, never hide it
+          const t = (window.__swT = (window.__swT || 0) + CONFIG.step);
+          const f = __sweep.check(p, 'player', !edge && (p.state === PS.WALK || p.state === PS.IDLE), t);
+          if (f.length) bad.push({ at: [+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)], f });
+          if (i % 15 === 0) { Game.render(1, CONFIG.step); const c = __sweep.probe(near); if (c.inside || c.close) cams.push(c); }
+          if (i % 60 === 0) { if (edge && i && Math.hypot(p.x - (window.__roam.lx ?? 1e9), p.z - (window.__roam.lz ?? 1e9)) < 0.05) break; window.__roam.lx = p.x; window.__roam.lz = p.z; }   // at a rail: a second without moving on is enough
+        }
+        window.__roam.mv = { x: 0, z: 0, has: false };
+        return { steps: i, bad, cams, left: +Math.hypot(x - p.x, z - p.z).toFixed(2), at: [+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)] };
+      }, [x, z, !!edge, NEAR]);
+      if (r.held) throw new Error(`roam: the world held (a cutscene, the result or the chart) on the way to (${x}, ${z}) at ${r.at}`);
+      ro.steps += r.steps;
+      for (const b of r.bad) for (const f of b.f) { const k = f.split(':')[0]; ro[k]++; if (ro.finds.filter(q => q.k === k && q.to[0] === x && q.to[1] === z).length < 2) ro.finds.push({ k, to: [x, z], at: b.at, f }); }   // two of each kind a leg
+      for (const c of r.cams) { ro[c.inside ? 'inside' : 'close']++; if (ro.finds.filter(q => q.k === 'cam' && q.to[0] === x && q.to[1] === z).length < 2) ro.finds.push({ k: 'cam', to: [x, z], ...c }); }
+      if (!edge && r.left > 0.35) ro.short.push({ to: [x, z], at: r.at, left: r.left });
+      if ((r.bad.length || r.cams.length || flags.includes('--leg-frames')) && shots) { await page.evaluate(() => Game.render(1, CONFIG.step)); await frame(page, `roam-${id.slice(3)}-${String(ro.legs).padStart(2, '0')}`); }
+      console.log(`  roam leg ${ro.legs} to (${x}, ${z})${edge ? ' at a rail' : ''}: ${r.steps} steps, ended at ${r.at} (${r.left} m short); ${r.bad.length} bad steps, ${r.cams.length} bad looks`);
+    }
+    result.roam = ro;
+    console.log(`roam ${id}: ${ro.legs} legs, ${ro.steps} steps; fell ${ro.fell}, off ${ro.off}, air ${ro.air}, sunk ${ro.sunk}, post ${ro.post}, rail ${ro.rail}, stuck ${ro.stuck}; camera inside ${ro.inside}, close ${ro.close}; ${ro.short.length} inner legs not reached`);
+    for (const f of [...ro.finds, ...ro.short]) console.log('  ' + JSON.stringify(f));
+    await ctx.close();
+  }
+
   if (want('fights')) {
     const { ctx, page } = await open({ width: 1280, height: 720 }, false);
     await page.evaluate(() => {
@@ -291,20 +399,37 @@ function install() {
       window.__sw = { brain };
       Game.moveInput = () => { const p = Game.player; if (p.ctl !== brain.hands) p.ctl = brain.hands;
         const foes = Game.enemies.filter(e => e.alive() && !e.figure && e.zone === window.__swZone);
-        return brain.think(CONFIG.step, p, foes, [], projectiles.live(), null).mv; };
+        const mv = brain.think(CONFIG.step, p, foes, [], projectiles.live(), null).mv; window.__sw.mv = mv; return mv; };
     });
     result.fights = [];
     for (const [id, x, z, y, yaw, secs] of await fightsOf(page)) {
+      const G = GROUNDS[id];
       await page.evaluate(([id, x, z, y, yaw]) => { window.__swZone = id; const p = Game.player;
         p.hp = p.maxHp; p.x = p.px = x; p.z = p.pz = z; p.y = p.py = world.floorY(x, z, y + 1); p.yaw = p.pyaw = yaw; p.vx = p.vz = 0;
         Game.cam.yaw = yaw; Game.updateCamera(0, true); }, [id, x, z, y, yaw]);
+      if (G) {   // (pass 364) walked into from its way in, so its entrance plays first; then the fight from where it leaves him
+        const seen = await entrance(page, id, G);
+        console.log(`fight ${id}: walked in from ${G.from}; its entrance ${seen ? 'played' : 'did not play'}`);
+        await page.evaluate(g => { __sweep.collect(); __sweep.ground(g.room, g.gap); }, G);
+      }
+      const gr = { steps: 0, fell: 0, off: 0, air: 0, sunk: 0, post: 0, rail: 0, stuck: 0, inside: 0, close: 0, finds: [] };   // (pass 364) on the zone's ground
       let worst = null, press = null, frames = 0, over = 0, contact = 0; const by = {};
       const foes = { frames: 0, close: 0, inside: 0, min: null, minFig: null, sum: 0 };   // (pass 347) foe against foe
       for (let t = 0; t < secs * 60; t += 10) {
-        const r = await page.evaluate(id => { const out = [], fo = [];
+        const r = await page.evaluate(([id, ground, near]) => { const out = [], fo = [], bad = [];
           for (let i = 0; i < 10; i++) { input.tick(CONFIG.step); Game.update(CONFIG.step); Game.player.hp = Math.max(Game.player.hp, Game.player.maxHp * 0.5);
-            Game.render(1, CONFIG.step); out.push(__sweep.gap()); fo.push(__sweep.foes(id)); }
-          const z = Game.zones.find(q => q.id === id); return { gaps: out, fo, won: z.gate.open || z.actors.every(a => !a.alive()) }; }, id);
+            Game.render(1, CONFIG.step); out.push(__sweep.gap()); fo.push(__sweep.foes(id));
+            if (ground) { const t = (window.__swT = (window.__swT || 0) + CONFIG.step), p = Game.player, mv = window.__sw.mv;
+              const l = [['player', p, !!(mv && mv.has) && (p.state === PS.WALK || p.state === PS.IDLE)]];   // pushing a move while free to (no blow, roll or stagger)
+              for (const e of Game.enemies) if (e.alive() && !e.figure && e.zone === id) l.push([e.def.id, e, e.state === 'chase']);
+              for (const [who, e, push] of l) { const f = __sweep.check(e, who, push, t); if (f.length) bad.push({ who, at: [+e.x.toFixed(2), +e.y.toFixed(2), +e.z.toFixed(2)], st: e.state || '', f }); } } }
+          const cam = ground ? __sweep.probe(near) : null;
+          const z = Game.zones.find(q => q.id === id); return { gaps: out, fo, bad, cam, won: z.gate.open || z.actors.every(a => !a.alive()) }; }, [id, !!G, NEAR]);
+        if (G) { gr.steps += 10;
+          for (const b of r.bad) for (const f of b.f) { const k = f.split(':')[0]; gr[k]++; if (gr.finds.filter(q => q.k === k).length < 6) gr.finds.push({ k, t: +(t / 60).toFixed(1), who: b.who, at: b.at, st: b.st, f }); }
+          if (r.bad.length && !gr.shot) { gr.shot = 1; await frame(page, `fight-${id.slice(3)}-ground`); }
+          if (r.cam.inside) gr.inside++; else if (r.cam.close) gr.close++;
+          if ((r.cam.inside || r.cam.close) && gr.finds.filter(q => q.k === 'cam').length < 6) { gr.finds.push({ k: 'cam', t: +(t / 60).toFixed(1), ...r.cam }); if (!gr.camShot) { gr.camShot = 1; await frame(page, `fight-${id.slice(3)}-camera`); } } }
         for (const f of r.fo) { if (!f) continue; foes.frames++; foes.sum += f.d;
           if (f.edge < FOE_CLOSE) foes.close++; if (f.fig !== null && f.fig < OVERLAP) foes.inside++;
           if (!foes.min || f.edge < foes.min.edge) foes.min = f; if (f.fig !== null && (!foes.minFig || f.fig < foes.minFig.fig)) foes.minFig = f; }
@@ -318,8 +443,11 @@ function install() {
         if (r.won) break;
       }
       const foeLine = foes.frames ? { frames: foes.frames, mean: +(foes.sum / foes.frames).toFixed(2), close: foes.close, inside: foes.inside, min: foes.min, minFig: foes.minFig } : null;
-      const line = { id, frames, contact, overlap: over, worst, press, by, foes: foeLine };
+      const line = { id, frames, contact, overlap: over, worst, press, by, foes: foeLine, ...(G ? { ground: gr } : {}) };
       result.fights.push(line);
+      if (G) { const won = await page.evaluate(id => Game.zones.find(q => q.id === id).actors.every(a => !a.alive()), id);
+        console.log(`fight ${id} on its ground: ${gr.steps} steps (${won ? 'won' : 'not won'}); fell ${gr.fell}, off ${gr.off}, air ${gr.air}, sunk ${gr.sunk}, post ${gr.post}, rail ${gr.rail}, stuck ${gr.stuck}; camera inside ${gr.inside}, close ${gr.close} (of ${gr.steps / 10} looks)`);
+        for (const f of gr.finds) console.log('  ' + JSON.stringify(f)); }
       console.log(`fight ${id}: ${frames} frames near a foe, ${contact} in contact, ${over} pressed into each other (in contact, the figures' gap under ${OVERLAP} m); worst ${JSON.stringify(worst)}`);
       if (over) console.log(`  by foe and state (foe/player): ${Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} x${v}`).join(', ')}`);
       if (foeLine) console.log(`  foes: ${foeLine.frames} frames with two awake, closest pair mean ${foeLine.mean} m; ${foeLine.close} with bodies under ${FOE_CLOSE} m apart, ${foeLine.inside} with figures inside each other; nearest ${JSON.stringify(foeLine.min)}; deepest figures ${JSON.stringify(foeLine.minFig)}`);
@@ -331,6 +459,9 @@ function install() {
   const tot = { inside: (result.desktop?.inside || 0) + (result.phone?.inside || 0), close: (result.desktop?.close || 0) + (result.phone?.close || 0),
     zfight: result.zfight ? result.zfight.pairs.length : 0, overlap: (result.fights || []).reduce((s, f) => s + f.overlap, 0),
     foeInside: (result.fights || []).reduce((s, f) => s + (f.foes ? f.foes.inside : 0), 0) };
+  // (pass 364) a zone's ground, its fights' steps and the roam's together; the camera's looks there join inside / close
+  for (const k of ['fell', 'off', 'air', 'sunk', 'post', 'rail', 'stuck', 'inside', 'close'])
+    tot[k] = (tot[k] || 0) + (result.fights || []).reduce((s, f) => s + (f.ground ? f.ground[k] : 0), 0) + (result.roam ? result.roam[k] : 0);
   const over = Object.keys(BARS).filter(k => tot[k] > BARS[k]);
   console.log(`totals ${JSON.stringify(tot)}; ${errors.length ? 'page errors: ' + errors.join(' | ') : 'console clean'}`);
   console.log(over.length || errors.length ? `FAIL: over the bar: ${over.join(', ')}` : 'ok: every count at its bar');

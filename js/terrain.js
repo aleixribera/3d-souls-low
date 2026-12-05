@@ -346,9 +346,9 @@ function buildTerrain(L) {
         const [x0, x1, z0, z1] = R.rect;
         slabs.push({ x0, x1, z0, z1, y0: R.lo - H.slab, y1: R.lo, poly: R.poly, kind: 'floor', region: R });
       }
-      for (const [px, pz, size] of (R.src.pillars || [])) {
-        const s = (size ?? R.src.pillarSize ?? CONFIG.rooms.pillarSize) / 2;
-        solids.push(Object.assign(box(px - s, px + s, pz - s, pz + s, R.lo, R.src.pillarHeight ? R.lo + R.src.pillarHeight : R.top), { kind: 'pillar', region: R, low: false }));
+      for (const [px, pz, size, tall] of (R.src.pillars || [])) {   // (pass 364) a pillar's own height (a ship's wheel), else the room's
+        const s = (size ?? R.src.pillarSize ?? CONFIG.rooms.pillarSize) / 2, h = tall ?? R.src.pillarHeight;
+        solids.push(Object.assign(box(px - s, px + s, pz - s, pz + s, R.lo, h ? R.lo + h : R.top), { kind: 'pillar', region: R, low: false }));
       }
       continue;
     }
@@ -373,9 +373,9 @@ function buildTerrain(L) {
     } else for (const p of rectMinus(R.rect, R.pits)) push(slabs, box(p[0], p[1], p[2], p[3], R.lo - H.slab, R.lo, { kind: 'floor', region: R }));
     for (const p of R.roof) push(slabs, box(p[0], p[1], p[2], p[3], R.top, R.top + H.slab, { kind: 'roof', region: R }));
     // Pillars: stone columns from floor to roof (or, with the room's `pillarHeight`, v7.62.0, stumps that tall).
-    for (const [px, pz, size] of (R.src.pillars || [])) {
-      const s = (size ?? R.src.pillarSize ?? CONFIG.rooms.pillarSize) / 2;
-      solids.push(Object.assign(box(px - s, px + s, pz - s, pz + s, R.lo, R.src.pillarHeight ? R.lo + R.src.pillarHeight : R.top), { kind: 'pillar', region: R, low: false }));
+    for (const [px, pz, size, tall] of (R.src.pillars || [])) {
+      const s = (size ?? R.src.pillarSize ?? CONFIG.rooms.pillarSize) / 2, h = tall ?? R.src.pillarHeight;
+      solids.push(Object.assign(box(px - s, px + s, pz - s, pz + s, R.lo, h ? R.lo + h : R.top), { kind: 'pillar', region: R, low: false }));
     }
   }
   // Blocks: solid masses (a tower's core, a buttress) that are not rooms.
