@@ -445,7 +445,7 @@ class Enemy {
   // The shield drops as it steps in to strike, once within a step of its shortest reach (and stays down through the swing).
   guarding() {
     if (!this.def.guard || !ENEMY_GROUPS.guarding.has(this.state)) return false;
-    if (this.rank !== null && typeof drill !== 'undefined' && !drill.holds(this, typeof Game !== 'undefined' ? Game : null)) return false;   // (pass 431) a rank's shield wall stands only while its rank does
+    if (this.def.drill && typeof drill !== 'undefined' && !drill.holds(this, typeof Game !== 'undefined' ? Game : null)) return false;   // (pass 431) a rank's shield wall stands only while its rank does; a loose marine has none
     if (this.def.beat && this.def.beat.guard && !(this.fightingPlayer() && this.beatNear() <= this.def.beat.guard)) return false;   // (pass 395) a guard held only on its beat
     if (this.def.fireFed && !this.fed) return false;   // (pass 437) a guard held only while fire feeds it (js/ground-heat.js)
     return !(this.state === ES.CHASE && this.stepIn && this.playerDist <= this.attackReach.short + this.def.guard.lowerReach);

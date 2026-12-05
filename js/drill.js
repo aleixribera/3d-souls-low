@@ -32,12 +32,26 @@ const drill = (() => {
     const z = e.rank != null && e.zone && game && game.zones ? game.zones.find(q => q.id === e.zone && q.drill) : null;
     return (e.drillZone = z || null);
   };
+  // A zone's drill state, built again whenever its actors are (a respawn, a checkpoint): its ranks by name, each with its
+  // marines and its caller as they stood at spawn, and a scratch list of the living (nothing allocated per step).
   const stateOf = z => {
-    if (!z.drillState || z.drillState.actors !== z.actors) z.drillState = { actors: z.actors, ranks: {} };
-    return z.drillState;
+    if (z.drillState && z.drillState.actors === z.actors) return z.drillState;
+    const S = z.drillState = { actors: z.actors, ranks: {}, names: [] };
+    for (const a of z.actors) if (a.rank != null && !S.names.includes(a.rank)) S.names.push(a.rank);
+    for (const name of S.names) {
+      const all = z.actors.filter(a => a.rank === name && role(a) === 'rank'), callers = z.actors.filter(a => a.rank === name && role(a) === 'caller');
+      // a rank respawned without its caller (he stays down: a lantern, a rejoin) stands broken from the start
+      S.ranks[name] = { name, all, callers, M: [], t: 0, beat: 0, volley: 0, on: false, broken: !callers.length, had: false, ax: 0, az: 0, facing: 0, order: [] };
+    }
+    return S;
   };
-  const rankOf = (S, name) => S.ranks[name] || (S.ranks[name] = { name, t: 0, beat: 0, volley: 0, on: false, broken: false, had: false,
-    ax: 0, az: 0, facing: 0, order: [] });
+  let onZones = null, onAnswer = false;
+  const nearest = (players, C) => {
+    if (!Array.isArray(players)) return players && players.alive() ? players : null;
+    let p = null, best = Infinity;
+    for (const q of players) { if (!q || !q.alive()) continue; const d = Math.hypot(q.x - C.x, q.z - C.z); if (d < best) { best = d; p = q; } }
+    return p;
+  };
   const R_of = (game, e) => { const z = zoneOf(game, e); return z && z.drillState ? z.drillState.ranks[e.rank] || null : null; };
 
   // The line's places: its marines in order across it, `gap` m apart, centred on its anchor.
@@ -66,7 +80,8 @@ const drill = (() => {
       lineUp(R, M, D);
       return;
     }
-    // the call: every marine free to strike, the same volley at once
+    // the call: every marine free to strike, the same volley at once (an order not taken last call is void)
+    for (const e of M) e.drillOrder = null;
     const vs = (M[0] && M[0].def.drill.volleys) || [], id = vs[R.volley % Math.max(1, vs.length)];
     R.volley++;
     const struck = [];
@@ -79,23 +94,27 @@ const drill = (() => {
 
   return {
     // Whether level `game` has a drill anywhere (Game.update runs its step then).
-    on(game) { return game.kind === 'level' && !!game.zones && game.zones.some(z => z.drill); },
-    // `players`: the player, or the party (each rank keeps time on the one nearest its caller).
+    on(game) {
+      if (game.kind !== 'level' || !game.zones) return false;
+      if (game.zones !== onZones) { onZones = game.zones; onAnswer = game.zones.some(z => z.drill); }
+      return onAnswer;
+    },
+    // `players`: the player, or the party (each rank keeps time on the living one nearest its caller).
     update(game, dt, players) {
-      const ps = [].concat(players || []).filter(q => q && q.alive());
       for (const z of game.zones) {
         if (!z.drill || !z.actors || !z.actors.length) continue;
-        const S = stateOf(z), D = z.drill, names = new Set(z.actors.filter(a => a.rank != null).map(a => a.rank));
-        for (const name of names) {
-          const R = rankOf(S, name), all = z.actors.filter(a => a.rank === name && role(a) === 'rank');
-          const M = all.filter(a => a.alive()), C = z.actors.find(a => a.rank === name && role(a) === 'caller' && a.alive());
+        const S = stateOf(z), D = z.drill;
+        for (const name of S.names) {
+          const R = S.ranks[name];
           if (R.broken) continue;
+          const M = R.M; M.length = 0; for (const a of R.all) if (a.alive()) M.push(a);
+          let C = null; for (const a of R.callers) if (a.alive()) { C = a; break; }
           if (!C) { if (R.had) breakIt(z, R, M); continue; }
           R.had = true;
           if (!M.length) { R.on = false; continue; }
           const awake = M.some(a => a.fightingPlayer() && a.state !== ES.RETURN) || C.fightingPlayer();
-          let p = null; for (const q of ps) if (!p || Math.hypot(q.x - C.x, q.z - C.z) < Math.hypot(p.x - C.x, p.z - C.z)) p = q;
-          if (!awake || !p) { R.on = false; continue; }
+          const p = nearest(players, C);
+          if (!awake || !p) { if (R.on) { R.on = false; for (const e of M) e.drillOrder = null; } continue; }
           if (!R.on) {   // forms up where its men stand, facing him
             R.on = true; R.t = 0; R.beat = 0;
             R.ax = M.reduce((s, a) => s + a.x, 0) / M.length; R.az = M.reduce((s, a) => s + a.z, 0) / M.length;
@@ -132,9 +151,10 @@ const drill = (() => {
       const sp = Math.min(e.def.speed * e.moveRate(), d * 4);
       return { vel: [dx / d * sp, dz / d * sp] };
     },
-    // Whether `e`'s shield wall stands: its rank formed and not broken (its def's guard holds only then).
+    // Whether `e`'s shield wall stands: a rank marine's only while its rank is unbroken (its def's guard holds only then).
     holds(e, game) {
-      if (e.rank == null || role(e) !== 'rank') return true;
+      if (role(e) !== 'rank') return true;
+      if (e.rank == null) return false;   // a marine placed loose has no line to hold: he fights as the weak crowd foe he is
       const R = R_of(game, e);
       return !!R && !R.broken;
     },

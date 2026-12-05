@@ -720,6 +720,8 @@ const CONFIG = {
   // (pass 388) A level's `noise` (js/game-level.js): a run is heard once it is past `runAbove` x walking pace, every
   // `runEvery` s (a move faster than `runBelow` m/s is a respawn or a checkpoint, not a run); the view draws each noise as a faint ring as wide as it carries (`ring`: its colour and opacity).
   noise: { runAbove: 1.12, runBelow: 30, runEvery: 0.5, ring: { color: 0xf4ecd8, peak: 0.16 } },
+  // (pass 431) the drill's count, seen (js/drill.js, js/boot.js): a ring at the caller's feet each beat, `r` m; the count's last beat, the call, wider and gold
+  drill: { ring: { r: 2.2, call: 4.5, color: 0xf2e6c8, callColor: 0xffc850, peak: 0.2 } },
   // (pass 391) A level's `bells` (js/game-level.js bells; Hushfall's sheet "The bells fight on your side, fairly"): a bell
   // hums from blows landed within `fill` m of it (`blows` a step, `steps` to full, one a foe each `gap` s; `fade` s with no
   // blow drops a step).

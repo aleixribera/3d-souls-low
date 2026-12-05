@@ -48,4 +48,16 @@ assert.ok(drill.rankState(Game, zone.id, C.rank).broken && M.every(e => !drill.h
 assert.ok(M.filter(e => e.alive()).every(e => e.state === ES.STAGGER || e.state === ES.ACTIVE || e.state === ES.RECOVER), 'its marines reel, a volley winding up dropped (a blow already loosed lands)');
 const before = heard.drillBeat.length; step(Math.ceil(D.beat * D.count / dt));
 assert.equal(heard.drillBeat.length, before, 'no count without its drummer');
+
+// A marine placed loose (no rank) has no shield wall: the weak crowd foe.
+const loose = Game.enemies.find(e => e.def.drill && e.def.drill.role === 'rank' && e.rank == null);
+assert.ok(loose && !drill.holds(loose, Game), 'a loose marine fights unguarded');
+// A rank respawned without its drummer (he stayed down: a lantern rest, a rejoin) stands broken, not walled for good.
+{
+  const zb = Game.zones.find(z => z.id === 'fg-bastion'), caller = zb.actors.find(e => e.def.drill.role === 'caller');
+  zb.actors = zb.actors.filter(e => e !== caller);
+  const was = heard.drillBroken.length; drill.update(Game, dt, p);
+  assert.ok(drill.rankState(Game, zb.id, caller.rank).broken && zb.actors.filter(e => e.rank === caller.rank).every(e => !drill.holds(e, Game)), 'a rank back without its drummer stands broken');
+  assert.equal(heard.drillBroken.length, was, 'quietly: nobody saw it break');
+}
 console.log(`frostgate-drill: ${beats.length} beats, ${heard.drillVolley.length} volleys (${heard.drillVolley.map(q => `${q.attack} x${q.enemies.length}`).join(', ')}), marched ${d0.toFixed(1)} to ${d1.toFixed(1)} m, broke on its drummer: ok`);

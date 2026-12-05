@@ -77,7 +77,21 @@ Foes in all: more than Hushfall's, as the trend wants (VISION), the exact counts
 
 ## Fight spots
 
-(Filled by the block-out.)
+The block-out (`js/levels/frostgate.js` SPOTS; who stands there: `js/levels/frostgate-foes.js`). Frames at the game
+camera: `docs/islands/frostgate/blockout/` (places), `docs/islands/frostgate/foes/` (the figures in their fights).
+
+| Spot | Floor | Who | What it asks |
+|---|---|---|---|
+| landing | the ice by your boat | one rank and its drummer | learn the rank: its front, its count, its drummer |
+| lanes | ice lanes between the locked brig and cutter | Skaters, marines loose | the ice's mover: darting, a low slide to jump |
+| frigate | her deck, up the stern gangplank | a rank across the deck, one loose | a rank where going round is tight |
+| quay | the stone quay under the walls | two ranks, crossing counts | two counts at once |
+| ravelin | the pointed outwork up the glacis (a lantern) | the Drum Major calling a rank | the miniboss: a caller who fights back, his beat quickening |
+| moat | the frozen moat | Skaters, marines loose | the ice again, a breather of movers |
+| rampart | the narrow angled wall walk | a rank filling it | no room to go round: answer the count, or reach the drummer |
+| bastion | the bastion's point | two ranks | two counts, more room |
+| yard | the barracks yard (a lantern before him) | two ranks and the loose men | the biggest crowd, everything at once |
+| parade | the parade ground | the King's Blade | his duel: the drill's exam |
 
 ## Log
 
