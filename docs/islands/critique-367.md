@@ -26,4 +26,4 @@ Each sheet names its one big idea up top: a change to how it plays, not to how i
 - **Mosshorn:** a chase, the stag hunting you and learning. The sheet has the learning but not the chase. Make the Hunger stalk you down the hole between fights (it appears, charges, and you run or hide), so the boss fight ends a chase rather than starting cold.
 
 ## Foe count and kinds (VISION ae6a9690)
-Each island has more foes in all than the one before, and as the count grows it adds foe kinds, so a bigger island never goes stale. Each sheet lists its foe count and its number of kinds beside the previous island's, and both go up.
+Each island has more foes in all than the one before; each sheet lists its count beside the previous island's. How many foe kinds it has is the island's own pick, two or ten (Aleix: "some might just be a 2-enemy type if the loop chooses that's the best option, while others could have 10"), with a `Call:` line saying why that number suits it.
