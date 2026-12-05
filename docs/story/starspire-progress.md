@@ -134,3 +134,9 @@ The block-out (`js/levels/starspire.js` SPOTS; who stands there: `js/levels/star
   - Camera walk clean (`docs/islands/starspire/play/ss-cam.txt`). Glitch sweep: walk, zfight and fall clean; fight
     overlap is open (a foe pressed into the player in a few frames; it moves from fight to fight run to run, as on
     Stormhold and Confetti Key).
+  - A blow through glass in the dark passes harmlessly with no bounce. With the shield's bounce every glance left the
+    player open in a crowd, and the fresh run died in the first stretch every time; the ring and the empty swing say
+    "not now" without the punishment.
+  - The first stretch (five fights before the orrery's lantern) eased: the ledge one statue, the breach no statue and
+    a smaller crowd, the two foes moved to the crown's (still the biggest). The shrine's swing wider, the cloud stair's
+    lamp two beams. Fresh runs: the jetty 102 s -> 39 s; the shrine 150+ s -> 72 s.
