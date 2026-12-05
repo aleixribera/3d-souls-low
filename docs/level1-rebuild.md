@@ -11,6 +11,9 @@ plus a sheet of about 6 screenshots of what changed.
   2026-12-05: "it just confuses, this is now a linear game").
 - No small fry. Every foe is a special enemy or a smaller boss. A level has few types, each well made, reused, and
   taking its moves from the level's boss, but with varied kits, so no foe repeats one attack over and over.
+- Foes do more than hit: each type has its own mechanic the player must read and answer. A shield really blocks
+  and punishes a careless string; others might grab, pin, guard an ally, call help, change stance or use the
+  ground. Go wild on later islands (Aleix, 2026-12-05).
 - Fight sizes: 1 or 2 foes at once, at about equal chance. At most one or two fights of 3 per level. Duels are not
   the majority.
 - Later levels grow: each island is longer than the last and has more foes than the last (or than the last tier,
