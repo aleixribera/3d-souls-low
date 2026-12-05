@@ -540,6 +540,14 @@ function validateData({ visual = true } = {}) {
     && num(BP.slack) && BP.slack >= 0 && BP.slack < 1 && num(BP.reachSlack) && BP.reachSlack >= 0 && num(BP.botReach) && BP.botReach > 0 && num(BP.botHeal) && BP.botHeal > 0 && BP.botHeal <= 1,
     'CONFIG.abilities.press: gain { hit above 0; skill, deflect, dodge, finisher 0 or more }, range above 0, slack from 0 to under 1, reachSlack 0 or more, botReach above 0, botHeal above 0 up to 1.');
   for (const key of ABILITY_KEYS) need(ABILITIES.some(b => b.key === key), `Abilities: key ${key} needs at least one ability to fill it.`);
+  // (pass 410) the hand-look lock release and the pad's rumble
+  { const Mo = CONFIG.mouse, Gp = CONFIG.gamepad, Ru = Gp && Gp.rumble;
+    need(Mo && num(Mo.unlock) && Mo.unlock > 0 && num(Mo.unlockFade) && Mo.unlockFade > 0 && Gp && num(Gp.unlock) && Gp.unlock > Gp.flick && Gp.unlock <= 1
+      && num(Gp.unlockHold) && Gp.unlockHold > 0 && Ru && ['hit', 'counter', 'takedown'].every(k => Array.isArray(Ru[k]) && Ru[k].length === 3 && Ru[k].every(x => num(x) && x >= 0 && x <= 1)),
+      'CONFIG.mouse.unlock and unlockFade above 0; CONFIG.gamepad.unlock above flick and at most 1, unlockHold above 0, rumble hit/counter/takedown each [seconds, strong, weak] from 0 to 1.'); }
+  // (pass 410) every older action name stands for a named action the devices bind (js/data/actions.js, js/input.js)
+  for (const [old, a] of Object.entries(ACTION_ALIASES)) need(typeof a === 'string' && old !== a && !(a in ACTION_ALIASES)
+    && (!visual || (Object.hasOwn(DEFAULT_ACTIONS, a) && !Object.hasOwn(DEFAULT_ACTIONS, old))), `ACTION_ALIASES ${old}: must name an action of DEFAULT_ACTIONS (js/input.js), itself no alias.`);
   if (visual) ABILITY_KEYS.forEach((k, i) => need(Object.hasOwn(DEFAULT_ACTIONS, `ability${i + 1}`), `Key ${k}: no ability${i + 1} binding (js/input.js).`));
   // Levels and crates (js/data/crates.js): xp, levels, odds, the roll and the starter set.
   const CR = CRATES, whole0 = x => Number.isInteger(x) && x >= 0;

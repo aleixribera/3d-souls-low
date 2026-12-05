@@ -47,13 +47,12 @@ const hud = {
   // Texts built from the live key bindings and the current level.
   buildTexts(game) {
     const online = typeof multiplayer !== 'undefined' && multiplayer.connected, run = online && multiplayer.gauntlet;
-    this.groupTipText.textContent = `Press ${keycap(bindLabel('switchTarget'))} to switch target`;
+    const sw = bindLabel('switchTarget');   // (pass 410) no switch key off a pad's locked view: the count alone
+    this.groupTipText.textContent = /\[\s*\]/.test(sw) ? '' : `Press ${keycap(sw)} to switch target`;
     this.controlsTipsRows.textContent = '';
-    const basics = [   // the keyboard way: both hands on the keys (pass 274, Aleix)
-      ['Attack', keyBind('light')], ['Heavy attack', keyBind('heavy')],
-      ['Block / deflect', keyBind(usingPad() ? 'parry' : 'block')], ['Dodge', keyBind('roll')],
-      ['Jump', keyBind('jump')],
-      ['Lock on', keyBind('lock')],
+    const basics = [   // the device used last: keys, the mouse's buttons, or the pad's (pass 410, docs/combat-freeflow.md "Inputs")
+      ['Attack', keyBind('attack')], ['Counter', keyBind('counter')], ['Dodge', keyBind('dodge')],
+      ['Jump', keyBind('jump')], ['Stun', keyBind('stun')],
     ];
     for (const [label, binding] of basics) {
       const row = document.createElement('div'), name = document.createElement('span'), key = document.createElement('span');

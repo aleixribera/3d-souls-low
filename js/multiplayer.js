@@ -721,11 +721,10 @@ const multiplayer = (() => {
   }
   function buildControls() {
     const rows = [
-      ['Move', moveLabel()], ['Look around', usingPad() ? 'Right stick' : `It ${KEYBOARD_CAMERA}`],   // (pass 274) the keyboard way
-      ['Light attack', keyBind('light')], ['Heavy attack (hold to charge)', keyBind('heavy')],
-      ['Dodge', keyBind('roll')], ['Jump', keyBind('jump')],
-      ['Block (hold)', keyBind('block')], ['Deflect (tap as it lands)', keyBind(usingPad() ? 'parry' : 'block')],
-      ['Abilities', abilityLabel()], ['Lock on / off', keyBind('lock')],
+      ['Move', moveLabel()], ['Look around', usingPad() ? 'Right stick' : usingMouse() ? 'Mouse' : `It ${KEYBOARD_CAMERA}`],   // (pass 410) the device used last
+      ['Attack', keyBind('attack')], ['Counter (tap as it lands)', keyBind('counter')],
+      ['Dodge', keyBind('dodge')], ['Jump', keyBind('jump')], ['Stun', keyBind('stun')],
+      ['Abilities', abilityLabel()],
       ['Game menu', systemLabel('pause')],
     ];
     const list = el('lobbyControlsList'); list.textContent = '';

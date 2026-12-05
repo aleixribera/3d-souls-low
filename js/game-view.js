@@ -107,6 +107,7 @@ Object.assign(Game, {
   // enemy's first encounter and the next target after a kill (nearest the middle of the screen).
   updateLock(dt) {
     const p = this.player;
+    this.lookPush = (this.lookPush || 0) * Math.exp(-CONFIG.mouse.unlockFade * dt);   // (pass 410) only a deliberate look lets a lock go (handLook)
     // A tap on a foe (js/touch.js) locks onto it, if it may be locked now.
     const tapped = this.tapLock; this.tapLock = null;
     if (tapped && tapped !== this.lock && this.lockable().some(c => c.e === tapped)) { this.retarget = true; this.setLock(tapped); events.emit('lock'); }
@@ -210,8 +211,17 @@ Object.assign(Game, {
     return { x: x / l * mag, z: z / l * mag, has: true };
   },
 
+  // (pass 410, docs/combat-freeflow.md "Inputs": no lock-on keys) Looking round by hand takes the camera: a lock (a foe's
+  // first sight, a boss fight's) lets go once the mouse has moved `M.unlock` px, or the right stick is pushed past
+  // `CONFIG.gamepad.unlock`, as Q's letting go did (no automatic pick after it).
+  handLook(amount, limit) {
+    if (!this.lock) { this.lookPush = 0; return true; }
+    if ((this.lookPush = (this.lookPush || 0) + amount) < limit) return false;
+    this.setLock(null); this.retarget = false; this.lookPush = 0;
+    return true;
+  },
   mouseLook(dx, dy) {
-    if (this.mode !== 'play' || this.lock) return;   // no mouse camera while locked on
+    if (this.mode !== 'play' || !this.handLook(Math.abs(dx) + Math.abs(dy), CONFIG.mouse.unlock)) return;
     const M = CONFIG.mouse, s = settings.sensitivity;
     this.cam.yaw -= dx * M.yawPerPx * s; if (dx) this.lookMoved = true;
     this.cam.pitch = clamp(this.cam.pitch + dy * M.pitchPerPx * s * (settings.invert ? -1 : 1), M.pitchMin, M.pitchMax);
@@ -379,7 +389,7 @@ Object.assign(Game, {
   },
   // Right stick (x, y in -1..1, y down), once per rendered frame: turns the camera like the mouse.
   stickLook(x, y, dt) {
-    if (this.mode !== 'play' || this.lock) return;
+    if (this.mode !== 'play' || !this.handLook(Math.hypot(x, y) >= CONFIG.gamepad.unlock ? 1 : 0, 1)) return;
     const G = CONFIG.gamepad, M = CONFIG.mouse, s = settings.sensitivity / 5;
     this.cam.yaw -= x * G.lookYaw * s * dt; if (x) this.lookMoved = true;
     this.cam.pitch = clamp(this.cam.pitch + y * G.lookPitch * s * dt * (settings.invert ? -1 : 1), M.pitchMin, M.pitchMax);

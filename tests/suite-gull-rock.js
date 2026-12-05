@@ -125,8 +125,11 @@
     dashAttack: () => { approach(nearest()); sim.press('light'); sim.seconds(1.2); },   // a plain blow is no dash attack
   };
   for (const [i, id] of ['move', 'lock', 'light', 'heavy', 'roll', 'dashAttack', 'jump', 'block', 'parry', 'counter', 'dodge', 'finisher', 'switch'].entries()) {
+    // (pass 410) a step whose move no key presses now (the heavy, block, lock-on, switch) is passed over unseen
+    const doableAt = k => { const S = COURSE_STEPS[k]; return doable(S.keys || LESSONS[S.lesson].keys); };
     test(`Gull Rock course: ${id} waits for its move and is done by doing it`, () => aside(() => {
       start();
+      if (!doableAt(i)) { course.jump(i); sim.step(2); expect.ok(at() !== id, `a retired move: passed over (${at()})`); return; }
       if (i) { course.jump(i); sim.step(2); }
       if (id === 'switch' || id === 'counter' || id === 'finisher' || id === 'heavy' || id === 'light' || id === 'dashAttack') { approach(nearest(), 3); sim.press('lock'); sim.step(3); }
       expect.ok(at() === id, `on ${id} (${at()})`);
@@ -135,8 +138,9 @@
       if (WRONG[id]) { WRONG[id](); expect.ok(at() === id && !course.state.done, `a move that is not it leaves ${id} undone (${at()})`); }
       DO[id]();
       expect.ok(course.state.done || at() !== id, `done by doing it (${at()}, ${JSON.stringify(course.state)})`);
-      if (i < course.steps().length - 1) {
-        expect.ok(sim.until(() => at() !== id, CONFIG.course.done + 1) >= 0 && at() === course.steps()[i + 1], `then ${course.steps()[i + 1]} (${at()})`);
+      let n = i + 1; while (n < course.steps().length && !doableAt(n)) n++;
+      if (n < course.steps().length) {
+        expect.ok(sim.until(() => at() !== id, CONFIG.course.done + 1) >= 0 && at() === course.steps()[n], `then ${course.steps()[n]} (${at()})`);
         Game.render(1, CONFIG.step);
         expect.ok($('lesson').classList.contains('show') && !$('lesson').classList.contains('done'), 'its card up');
       }

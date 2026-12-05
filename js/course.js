@@ -35,8 +35,10 @@ const course = (() => {
     begin(g, run.i);
   }
   function begin(g, i) {
+    while (i + 1 < COURSE_STEPS.length && !doable(cardOf(COURSE_STEPS[i]).keys)) i++;   // (pass 410) a retired move's step: passed over, unseen
     run.i = i; run.t = scratch(); run.done = 0; run.swingT = 0; run.far = 0; run.hint = ''; run.hintT = 0;
     const S = COURSE_STEPS[i], p = g.player;
+    if (!doable(cardOf(S).keys)) return;   // the last step retired: update ends the course, the player left as he was
     for (const e of dummies(g)) { e.hp = e.def.hp; e.cracks = 0; e.posture = 0; }   // whole again for each step
     if (p && p.alive()) {
       p.hp = S.hurt ? Math.round(p.maxHp * S.hurt) : p.maxHp; p.lastHp = p.hp;
@@ -65,6 +67,7 @@ const course = (() => {
       else { run.over = true; events.emit('courseDone', {}); events.emit('levelComplete'); }
       return;
     }
+    if (!doable(cardOf(S).keys)) { run.over = true; events.emit('courseDone', {}); events.emit('levelComplete'); return; }   // the last step retired (begin)
     const t = run.t;
     if (p.state !== PS.ROLL) t.dist += Math.hypot(p.x - p.px, p.z - p.pz);
     // A dummy's blows never end the course; a step's own wound (`hurt`) stays.

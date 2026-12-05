@@ -15,6 +15,7 @@ function options(raw, denied = false) {
     localStorage: { getItem() { if (denied) throw new Error('Storage denied'); return raw; } },
     performance: { now: () => 1000 }, events: { emit() {} },
   });
+  vm.runInContext(source('js/data/actions.js'), context);
   vm.runInContext(source('js/input.js'), context);
   return { context, settings: plain(vm.runInContext('settings', context)) };
 }

@@ -31,7 +31,7 @@ const lessons = (() => {
   // Whether lessons run here: a level that has them, with the option on (the CONTROLS panel steps aside for them).
   const owns = g => enabled() && g.kind === 'level' && !!g.level && !!g.level.lessons;
   const practise = g => !!g.level && g.level.practise === true;   // every card stays until done once (pass 279)
-  const ready = (id, g) => !LESSONS[id].ready || !!LESSONS[id].ready(g);   // its move can be made now
+  const ready = (id, g) => doable(LESSONS[id].keys) && (!LESSONS[id].ready || !!LESSONS[id].ready(g));   // its move can be made now (and has a key: pass 410)
   function reset(g) {
     plan = owns(g) ? g.level.lessons.map(e => ({ ...e, fired: false })) : [];
     queue = []; card = null; seen = new Set(); waited = {}; gap = 0; calm = 0; fought = new Set(); tries = {};
@@ -134,13 +134,14 @@ const lessons = (() => {
   // ---- drawing ---------------------------------------------------------------------------------------------------
   // Keycaps from the live bindings: the keyboard's first key and its mouse button (or the one key a lesson names), or the
   // controller's buttons.
-  const NAMES = { move: 'Move', camera: 'Look', block: 'Block', parry: 'Deflect', jump: 'Jump', heavy: 'Heavy', light: 'Attack', roll: 'Dash' };
+  const NAMES = { move: 'Move', camera: 'Look', block: 'Block', parry: 'Counter', counter: 'Counter', jump: 'Jump', heavy: 'Heavy', light: 'Attack', attack: 'Attack', roll: 'Dash', dodge: 'Dodge', stun: 'Stun', interact: 'Interact' };
   const FACE = { PadA: 'a', PadB: 'b', PadX: 'x', PadY: 'y' };   // the face buttons by place (bottom, right, left, top)
   const cap = label => label.length === 1 ? label.toUpperCase() : label;
   // On a phone (pass 262: the cards named no button there, so a player had to guess which icon each move was): the
   // button's own icon (js/touch.js), the button itself ringed while its card shows. A lesson's action -> its button.
   const onTouch = () => typeof touch !== 'undefined' && touch.enabled && !usingPad();
-  const TOUCH_OF = { light: 'light', heavy: 'heavy', roll: 'dodge', block: 'deflect', parry: 'deflect', jump: 'jump', lock: 'lock', rest: 'interact' };
+  const TOUCH_OF = { light: 'light', heavy: 'heavy', roll: 'dodge', block: 'deflect', parry: 'deflect', jump: 'jump', lock: 'lock', rest: 'interact',
+    attack: 'light', counter: 'deflect', dodge: 'dodge', stun: 'heavy', interact: 'interact' };   // (pass 410) the named actions, js/data/actions.js
   function touchCaps(key) {
     if (key === 'move') return [{ text: 'Left thumb', kind: 'stick' }];
     if (key === 'camera') return [{ text: 'Drag right', kind: 'stick' }];
@@ -158,18 +159,18 @@ const lessons = (() => {
   function caps(key) {
     if (onTouch()) return touchCaps(typeof key === 'object' ? key.action : key);
     if (typeof key === 'object') {   // { action, key }: that one key on a keyboard, while it is still bound
-      if (!usingPad() && ACTIONS[key.action].includes(key.key)) return [{ text: cap(keyLabel(key.key)), kind: 'key' }];
+      if (!usingPad() && !usingMouse() && ACTIONS[key.action].includes(key.key)) return [{ text: cap(keyLabel(key.key)), kind: 'key' }];
       key = key.action;
     }
     if (key === 'move') return usingPad() ? [{ text: 'Left stick', kind: 'stick' }] : ['up', 'left', 'down', 'right'].map(a => ({ text: cap(keyLabel(ACTIONS[a][0])), kind: 'key' }));
-    if (key === 'camera') return usingPad() ? [{ text: 'Right stick', kind: 'stick' }] : [];   // the keyboard's view follows the walk (pass 274)
+    if (key === 'camera') return usingPad() ? [{ text: 'Right stick', kind: 'stick' }] : usingMouse() ? [{ text: 'Mouse', kind: 'stick' }] : [];   // the keyboard's view follows the walk (pass 274)
     const codes = ACTIONS[key];
     if (usingPad()) {
       const pad = codes.filter(isPadCode);
       if (key === 'switchTarget') return [{ text: 'Flick right stick', kind: 'stick' }];
       return pad.map(c => FACE[c] ? { text: keyLabel(c), kind: `face face-${FACE[c]}${gamepad.family === 'ps' ? ' ps' : ''}`, title: keyLabel(c) } : { text: keyLabel(c), kind: 'pad' });
     }
-    const k = codes.find(isKeyCode);   // the keyboard way alone (pass 274, Aleix: both hands on the keyboard)
+    const k = usingMouse() && codes.find(c => c.startsWith('Mouse')) || codes.find(isKeyCode);   // the keyboard way alone (pass 274, Aleix: both hands on the keyboard); the mouse's button after a click (pass 410)
     return k ? [{ text: cap(keyLabel(k)), kind: 'key' }] : [];
   }
   function fill(def) {

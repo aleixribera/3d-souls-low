@@ -76,6 +76,11 @@ should be very well supported, copy Batman and Shadow of War inputs").
   takedowns (light, off with reduced motion). Phone touch controls follow the same actions.
 - Check: the tutorial and Corvel played start to finish three times, on the keyboard alone, with the mouse, on a pad
   alone; no step asks for another device; the key-binding menu lists exactly these actions.
+- Built (pass 410): the named actions are `js/data/actions.js` (older names alias them); `js/input.js` binds every
+  device to them; retired moves (heavy, block, lock-on) keep only their touch buttons, and their lessons, tutorial
+  steps and drills are passed over until the rework removes them. Moving the mouse or holding the right stick lets a
+  lock go. Proof: `node tests/input-schemes-browser.cjs` (each scheme alone in Corvel's first fight). Still to do
+  elsewhere: the stun itself (pass 408), and the automatic lock on a foe's first sight (the camera item).
 
 ## Signals: one colour language, taught
 

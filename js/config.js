@@ -113,14 +113,18 @@ const CONFIG = {
   },
   zoom: { min: 2.6, max: 12, default: 4.2, rate: 7,   // (pass 325, docs/camera.md) default was 4.6 (the references: 4.0)
           heightRatio: 0.45 },   // camera height = distance * heightRatio (pass 325: was 0.5, a little lower; 0.42 hid the player behind deck edges)
-  mouse: { yawPerPx: 0.0006, pitchPerPx: 0.0005, holdTime: 1.6, pitchMin: -0.3, pitchMax: 0.7 },
+  mouse: { yawPerPx: 0.0006, pitchPerPx: 0.0005, holdTime: 1.6, pitchMin: -0.3, pitchMax: 0.7,
+           unlock: 60, unlockFade: 4 },   // (pass 410) px of mouse travel (fading at unlockFade 1/s) that let a lock go: looking round by hand takes the camera
   // Gamepad (standard layout). Sticks: dead zone, then rescaled to 0..1. Camera speeds are rad/s at full
   // tilt and sensitivity 5 (the Options value scales them like the mouse). A flick switches lock-on target
   // when the right stick passes `flick` sideways after resting below `flickReset`. Menus repeat a held
   // direction after `menuDelay`, then every `menuRepeat` s.
-  gamepad: { deadzone: 0.2, trigger: 0.35, lookYaw: 2.6, lookPitch: 1.4, flick: 0.75, flickReset: 0.35,
+  gamepad: { deadzone: 0.2, trigger: 0.35, unlock: 0.9, unlockHold: 0.3,   // (pass 410) a right stick held past `unlock` for `unlockHold` s lets a lock go and turns the camera (a flick is quicker)
+              lookYaw: 2.6, lookPitch: 1.4, flick: 0.75, flickReset: 0.35,
              menuStick: 0.6, menuDelay: 0.35, menuRepeat: 0.12,
-             scroll: 900 },              // a list's scroll at full right-stick tilt (px/s)
+             scroll: 900,               // a list's scroll at full right-stick tilt (px/s)
+             // (pass 410) rumble, light: [seconds, strong motor, weak motor] for a landed blow, a counter, a takedown
+             rumble: { hit: [0.06, 0, 0.35], counter: [0.12, 0.3, 0.5], takedown: [0.25, 0.6, 0.6] } },
   // Touch (js/touch.js, PLAN.md item 9): a floating stick on the left half, the right half drags the camera (px times
   // `lookScale` of a mouse's turn) and a tap on a foe (shorter than `tap.time` s, moving under `tap.move` px, within
   // `tap.radius` px of it) locks on. The right thumb's buttons sit round the light attack, whose centre is `anchor`

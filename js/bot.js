@@ -11,15 +11,16 @@
 // The Guard presses a bot keeps for a wound (a heal, a pool, a rewind) or for a wind-up coming close (js/data/abilities.js `then`).
 const GUARD_HURT = new Set(['heal', 'pool', 'rewind']), GUARD_BRACE = new Set(['stance', 'root', 'undying', 'armour', 'ward', 'wait', 'dome', 'husk']);
 
-// The interface Player reads from `input`, keyed by action name. Presses age on the bot's own clock.
+// The interface Player reads from `input`, keyed by action name (an older name and its action are one: actionName,
+// js/data/actions.js). Presses age on the bot's own clock.
 class BotHands {
   constructor() { this.time = 0; this.held = new Set(); this.pressed = new Map(); }
   tick(dt) { this.time += dt; }
-  press(action) { this.pressed.set(action, this.time); }
-  hold(action, on) { if (on) this.held.add(action); else this.held.delete(action); }
-  isHeld(action) { return this.held.has(action); }
-  peek(action) { return this.pressed.has(action) && this.time - this.pressed.get(action) <= CONFIG.input.buffer; }
-  consume(action) { if (!this.peek(action)) return false; this.pressed.delete(action); return true; }
+  press(action) { this.pressed.set(actionName(action), this.time); }
+  hold(action, on) { if (on) this.held.add(actionName(action)); else this.held.delete(actionName(action)); }
+  isHeld(action) { return this.held.has(actionName(action)); }
+  peek(action) { action = actionName(action); return this.pressed.has(action) && this.time - this.pressed.get(action) <= CONFIG.input.buffer; }
+  consume(action) { if (!this.peek(action)) return false; this.pressed.delete(actionName(action)); return true; }
   pressedCode() { return null; }
   clear() { this.held.clear(); this.pressed.clear(); }
 }

@@ -20,6 +20,7 @@ const LESSONS = {
   move: { title: 'MOVE', keys: ['move', 'camera'],
     text: () => usingPad() ? 'Walk with the left stick. Turn the view with the right.'
       : typeof touch !== 'undefined' && touch.enabled ? 'Walk with your left thumb. Drag on the right to turn the view.'   // a phone (pass 233)
+      : usingMouse() ? 'Walk. Move the mouse to turn the view.'   // (pass 410) the mouse's camera
       : 'Walk. The view swings round behind you as you go.',   // (pass 274, Aleix) both hands on the keyboard: no mouse
     check: (g, t) => t.dist >= 5 },
   roll: { title: 'DASH', keys: ['roll'], text: () => 'Dash out of harm.',   // (pass 279) one idea a card: the bars under your health count the dashes
@@ -51,7 +52,7 @@ const LESSONS = {
   execute: { fight: true, title: 'EXECUTE', keys: ['light'], urgent: true, text: () => 'It kneels. Step close to its front and strike to finish it.',
     on: (type, d, t, g) => type === 'executionEnd' && d.player === g.player },
   // The block key tapped as a red-glinting blow lands (one key: held it blocks, tapped it deflects).
-  parry: { fight: true, title: 'DEFLECT', keys: ['block'], text: () => 'Tap, don\'t hold, just as a blow lands to turn it aside.',
+  parry: { fight: true, title: 'DEFLECT', keys: ['counter'], text: () => 'Tap, don\'t hold, just as a blow lands to turn it aside.',
     on: (type, d, t, g) => type === 'parry' && lessonBy(d, g) },
   rest: { title: 'BONFIRE', keys: ['rest'], arrow: true,
     text: () => 'Rest to heal. You return here if you fall, and foes you beat stay down.',

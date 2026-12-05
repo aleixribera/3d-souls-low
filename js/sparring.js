@@ -89,6 +89,9 @@ const sparring = (() => {
   const partner = g => g.enemies.find(e => e.def.id === SPARRING_PARTNER.id && e.alive()) || null;
   const drill = () => run && SPARRING_DRILLS[run.i];
   function begin(g, i) {
+    // (pass 410) a retired move's drill (no key presses it now: the heavy) is passed over
+    while (i + 1 < SPARRING_DRILLS.length && !doable(SPARRING_DRILLS[i].keys)) i++;
+    if (!doable(SPARRING_DRILLS[i].keys)) { run.i = i; run.phase = 'ready'; run.t = 0; return; }
     run.i = i; run.phase = 'show'; run.t = 0; run.step = 0; run.move = null; run.swingT = 0; run.scratch = { from: null };
     const D = SPARRING_DRILLS[i], p = g.player, tb = g.teacher;
     if (p && p.alive()) {   // the body made ready: health for the drill, the drill's ability in hand
