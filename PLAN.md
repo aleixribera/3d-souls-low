@@ -45,8 +45,8 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
 
 Done: P, S1-S3, S4a, S4c, S7, R1-R4.
 **First: Batman parity** (Aleix, 2026-12-05 night: "don't stop until the movement and combat are the same"):
-`docs/combat-freeflow.md` "Batman parity" (counter as long as the sign, instant; shorter zip; normal mechanics; teach E;
-few cutscenes; Arkham movement). Runs until its check passes, beside the islands.
+`docs/combat-freeflow.md` "Batman parity" and `docs/story/aleix-play-2026-12-05-night.md` (Mosshorn, all islands, stun,
+boss heals). Runs until its check passes, beside the islands.
 **Then** (Mosshorn's door and freeflow's core shipped, v7.309.0):
 3. **Every island fully built by tomorrow** (Aleix, 2026-12-05: "We need all islands fully built by tomorrow,
    manage to accomplish it bro!"): alongside the core, on other files, all of S5 at once as far as files, browser

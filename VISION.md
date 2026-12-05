@@ -42,7 +42,9 @@ side by side, and each should feel like the main event.
   style, coherent inside, varied from the next. The Souls gameplay stays; the Souls look goes (no gothic castles,
   undead or gloom). Since 2026-12-05 the gameplay of combat and movement is the Batman Arkham games' core, ours in
   weapons and world ("Make all combat and movement feel more like Batman ... don't stop until the movement and combat
-  are the same"); the Souls part that stays is the bosses' challenge, each attack with its own tell. The player is a young pirate, in both modes. His coat stays brown (Aleix, 2026-12-03, on the card's blue: "Keep the current brownish color"); he stands to
+  are the same"); the Souls part that stays is the bosses' challenge, each attack with its own tell. Any rule that
+  stands in the way of that feel may go ("Take all the freedom you want, skip preestablished rules, to achieve similar
+  combat and feel to Shadow of War", 2026-12-05 night). The player is a young pirate, in both modes. His coat stays brown (Aleix, 2026-12-03, on the card's blue: "Keep the current brownish color"); he stands to
   scale with the world, his hat modest (Aleix, on his first play: "the character is too big
   compared to everything else, the pirate hat is too big and obnoxious"), and he carries no shield (Aleix,
   2026-12-05: "Remove the shield from the player, refine its animations"). Every boss gets a new look made for this world (a
@@ -132,7 +134,8 @@ side by side, and each should feel like the main event.
     more on a big island (Aleix, 2026-12-05 vetting: as many as needed). Each on the path, seen from afar, hard to
     skip; the first one gets a short scene and an in-game lesson. A lantern is the only
     full refill. No manual heals: health comes back by fighting ("a heal-by-fighting system would be good, not just
-    waiting, breaking the flow"): rally (lost health won back by hitting back), takedowns, a boss's stun opening.
+    waiting, breaking the flow"), though a boss fight needs a real way back ("Bosses are too hard compared to
+    everything else, I cannot keep up with only the passive heal, solve that", 2026-12-05 night): rally (lost health won back by hitting back), takedowns, a boss's stun opening.
     Design: `docs/combat-freeflow.md`.
   - Each level ends with a result: time, damage taken, a rank from S to D.
   - Progression is the player's own skill and a very small set of hand-crafted permanent Story abilities, fewer than
