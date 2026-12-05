@@ -17,7 +17,7 @@ const STARSPIRE_FOES = (() => {
     // ---- the foot, under the cloud ----
     jetty: { why: 'reflections waiting on the jetty under the harbour lamp', might: { damage: 0.9, health: 1.0 }, foes: line(G, 4, 8) },
     shrine: { why: 'glass at the shrine steps, two quick ones among them', might: { damage: 0.95, health: 1.1 }, foes: [...line(G, 4, 7), at(F, -7, 11), at(F, 7, 12)] },
-    cloudstair: { why: 'Flickers darting on the landing in the mist', foes: [at(F, -5, 5), at(F, 5, 7), at(F, 0, 9), ...line(G, 3, 8)] },
+    cloudstair: { why: 'Flickers darting on the landing in the mist', foes: [at(F, -5, 5), at(F, 5, 7), at(G, 0, 11), ...line(G, 3, 8)] },
     ledge: { why: 'two statues on the ledge, glass between them', might: { damage: 1.0, health: 1.2 }, foes: [at(S, -3, 9), at(S, 3, 15), ...line(G, 3, 6, 0, 2.6)] },
     // ---- above the cloud ----
     breach: { why: 'the reflections out over the cloud, the lamp turning three beams', might: { damage: 1.0, health: 1.25 }, foes: [...line(G, 5, 7), at(F, -9, 10), at(F, 9, 10), at(S, 0, 15)] },

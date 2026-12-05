@@ -127,3 +127,10 @@ The block-out (`js/levels/starspire.js` SPOTS; who stands there: `js/levels/star
     over `CONFIG.lamps.lag` s, so a blow the browser drew in the beam's edge still lands there (review).
   - Reader (given every earlier island's frames): not a reskin (closest: Aurel's gold mark, Stormhold's night),
     changes play ("every swing first asks: which foes are in the beam now, and where will it be next").
+  - Glass health: each kind about two thirds of what a foe elsewhere has, since a beam holds it only part of the time
+    (the bot, which goes for a lit one, took the jetty's four in 102 s at full health, 67 s after; Aurel's three: 34 s).
+    Override: if a player who reads the light finishes fights much faster than elsewhere, raise it back.
+  - The Flicker's flick lunges shorter: parried, it stood inside the player (glitch sweep overlap).
+  - Camera walk clean (`docs/islands/starspire/play/ss-cam.txt`). Glitch sweep: walk, zfight and fall clean; fight
+    overlap is open (a foe pressed into the player in a few frames; it moves from fight to fight run to run, as on
+    Stormhold and Confetti Key).

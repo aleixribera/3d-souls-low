@@ -108,9 +108,9 @@ const STARSPIRE = (() => {
     { id: 'jetty', at: [0, 6], y: 1, r: 12, from: [-2, -10], trigger: JETTY, way: { x: 4, z: 32, along: 'x', width: 8 },
       lamps: [lamp(15, 6, 6, { turn: 0.45, width: 0.85, reach: 30, arms: 2 })] },
     { id: 'shrine', at: [12, 55], y: 6, r: 12, from: [4, 43], trigger: SHRINE, way: { x: 4, z: 80, along: 'x', width: 8 },
-      lamps: [lamp(-5, 56, 11, { turn: 0.6, width: 0.55, reach: 34, arc: 2.2, face: r3(PI / 2) })] },
+      lamps: [lamp(-5, 56, 11, { turn: 0.6, width: 0.8, reach: 34, arc: 2.2, face: r3(PI / 2) })] },
     { id: 'cloudstair', at: [-8, 101], y: 13, r: 11, from: [-1, 91], trigger: CLOUDSTAIR, way: { x: -2, z: 122, along: 'x', width: 8 },
-      lamps: [lamp(9, 100, 18, { turn: 0.8, width: 0.65, reach: 28 })] },
+      lamps: [lamp(9, 100, 18, { turn: 0.6, width: 0.65, reach: 28, arms: 2 })] },   // (pass 447) two beams: a third fight, still learning
     { id: 'ledge', at: [11, 146], y: 20, r: 9, from: [-2, 133], trigger: LEDGE, way: { x: 18, z: 168, along: 'x', width: 8 },
       lamps: [lamp(-8, 136, 25, { turn: 0.7, width: 0.45, reach: 34, arc: 1.4, face: r3(face(-8, 136, [14, 150])) })] },
     { id: 'breach', at: [0, 195], y: 29, r: 15, from: [16, 183], trigger: BREACH, way: { x: 14, z: 217, along: 'x', width: 8 },
