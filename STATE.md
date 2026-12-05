@@ -3,7 +3,8 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-- 414 (UI): FPS counter on by default met; old Off saves on once (settings v3).
+- 416 (Broken): 405's red CI fixed: striker light fades under the warning.
+- 414 (UI): FPS counter on by default met.
 - 406 (Camera, note 13, 1 of 2): settle behind facing met (spot turn 1.08 s, stop 0.22 s; was never); tutorial reader 2 hard (block 1st swing, switch). 392's sights kept.
 - 399 (Music): S5 island, boss tracks met.
 - 404 (S5 Mosshorn, 2 of 2): met; door on main (c94b86b9), lit (reader: not dark), camwalk 0, zfight 1.
