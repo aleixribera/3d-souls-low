@@ -96,16 +96,21 @@ def face_crack(bm):   # from the crown down through the left eye to the jaw, lit
 hard('head__toll', face_crack)
 
 # ==== NECK: a bull neck =====================================================================================================
-soft('neck__skin', lambda bm: (blob(bm, (0, 1.66, .0), .12, (1.15, 1.0, 1.0), 2), blob(bm, (0, 1.72, .02), .095, (1, 1, 1), 2)), 300, voxel=.01)
+# (pass 332) a neck that shows (judges 328: "no neck"): a column with the two cords of the throat to the breastbone
+def neck(bm):
+    tube(bm, [(0, 1.56, -.02), (0, 1.67, .0), (0, 1.77, .02)], [.13, .112, .1], 10)
+    for s in (-1, 1): tube(bm, [(s * .075, 1.78, .0), (s * .05, 1.68, .06), (s * .02, 1.59, .1)], [.03, .032, .028], 6)
+soft('neck__skin', neck, 360, voxel=.009)
 
 # ==== CHEST: a statue's torso, a hump of trapezius, the kasaya over the left shoulder, beads, the frame and the bell ==========
 def torso(bm):
     blob(bm, (0, 1.4, -.01), .27, (1.05, 1.0, .74), 2)         # the ribcage (pass 320: a deeper V to the waist)
-    blob(bm, (0, 1.6, -.1), .24, (1.9, .7, 1.05), 2)           # the hump of the shoulders, the head sunk in it (pass 320: heavier)
+    blob(bm, (0, 1.5, -.12), .22, (1.65, .5, .9), 2)          # the hump of the shoulders (pass 332: lowered, so the neck shows)
     for s in (-1, 1):
         blob(bm, (s * .13, 1.44, .12), .13, (1.0, .72, .55), 2)   # the pectorals
-        blob(bm, (s * .37, 1.57, 0), .15, (1.0, 1.05, .95), 2)    # the deltoids, massive
+        blob(bm, (s * .37, 1.53, 0), .145, (1.0, 1.0, .95), 2)    # the deltoids, massive (pass 332: lower, a slope of shoulder to the neck)
         blob(bm, (s * .16, 1.25, .04), .1, (1.0, 1.3, .8), 2)     # the flanks, drawn in
+        blob(bm, (s * .17, 1.6, -.05), .1, (1.5, .65, .9), 2)     # (pass 332) the trapezius, a slope from the neck to the shoulder
     blob(bm, (0, 1.14, .04), .17, (1.0, .95, .8), 2)          # the belly, gaunt
 soft('chest__skin', torso, 1500, voxel=.012)
 TOR = [(1.62, .3, .2), (1.55, .43, .27), (1.45, .38, .28), (1.3, .34, .26), (1.15, .3, .25), (1.05, .28, .24)]
@@ -242,24 +247,35 @@ def sleeve(bm):   # the great sleeve, its mouth hanging past the wrist, deep at 
 hard('elbowL__robe', sleeve, thick=.014, outward=lambda c: (SX, c.y, -.05))
 soft('elbowL__skin', lambda bm: (tube(bm, [(x, EL, 0), (x, WR + .05, 0)], [.07, .06], 8), fist(bm, x, 1)), 700, voxel=.007)
 
-# ==== LEGS: dark wrapped trousers, bound shins, bare bronze feet with long toes ================================================
+# ==== LEGS (pass 332): shaped legs, not tubes (judges 328: "plain tube legs"): dark trousers full at the thigh, gathered
+# tight under the knee by a rope; below it the bare bronze shin, a calf bellied at the back, a slim ankle bound in rope, so
+# the knee breaks the leg in two at the game camera. Rows (y, x off the hip line, z, rx, rz); `stature` stretches them 1.4x.
+THIGH = [(.98, 1.0, -.01, .165, .16), (.86, 1.07, .0, .178, .172), (.74, 1.05, .02, .155, .16), (.63, 1.0, .02, .122, .128),
+         (.53, .97, .01, .09, .096), (.45, .96, .01, .082, .088)]
+SHIN = [(.47, .96, .015, .078, .084), (.42, .97, .01, .084, .094), (.35, .99, -.03, .118, .142), (.27, .99, -.018, .096, .11),
+        (.19, .99, .0, .056, .06), (.12, .99, .005, .05, .056)]
+def prof(rows, y):
+    for r0, r1 in zip(rows, rows[1:]):
+        if r1[0] <= y <= r0[0]:
+            f = (y - r0[0]) / (r1[0] - r0[0]); return tuple(a + (b - a) * f for a, b in zip(r0, r1))
+    return rows[0] if y > rows[0][0] else rows[-1]
 for s, n in ((1, 'L'), (-1, 'R')):
     hx = s * .16
-    hard(f'leg{n}__dark', lambda bm, hx=hx: loft(bm, [(.98, hx, -.01, .16, .16), (.72, hx * 1.05, .0, .15, .15), (.46, hx, .01, .12, .12)], 10, cap=True))
-    def shin(bm, hx=hx):
-        loft(bm, [(.47, hx, .01, .115, .115), (.34, hx, .0, .1, .105), (.2, hx, .0, .078, .08), (.13, hx, .0, .072, .074)], 10, cap=True)
-    hard(f'knee{n}__dark', shin)
-    def wraps(bm, hx=hx):
-        for i in range(3):
-            y = .4 - i * .1; t = .5 - .3 * (i / 5)
-            loft(bm, [(y + .015, hx, .005, .118 - i * .008, .12 - i * .008), (y - .015, hx, -.005, .122 - i * .008, .124 - i * .008)], 10, cap=False)
+    hard(f'leg{n}__dark', lambda bm, hx=hx: loft(bm, [(y, hx * k, z, rx, rz) for y, k, z, rx, rz in THIGH], 14, cap=True))
+    def wraps(bm, hx=hx):   # a rope gathering the trousers under the knee, two at the ankle
+        for y, w in ((.455, .02), (.2, .015), (.165, .015)):
+            _, k, z, rx, rz = prof(SHIN if y < .45 else THIGH, y)
+            loft(bm, [(y + w, hx * k, z, rx + .014, rz + .014), (y - w, hx * k, z, rx + .018, rz + .018)], 12, cap=False)
     hard(f'knee{n}__rope', wraps, outward=lambda c, hx=hx: (hx, c.y, 0))
-    def foot(bm, hx=hx, s=s):
-        blob(bm, (hx, .07, .0), .075, (1.0, .9, 1.25), 2)
+    def shin_foot(bm, hx=hx, s=s):   # the bare bronze shin and calf, fused with the foot
+        loft(bm, [(y, hx * k, z, rx, rz) for y, k, z, rx, rz in SHIN], 14, cap=True)
+        blob(bm, (hx * .97, .465, .07), .048, (1.1, 1.0, .65), 1)            # the knee cap
+        blob(bm, (hx * .99 - s * .012, .34, -.05), .07, (.9, 1.5, .8), 1)    # the calf's inner head, bulging
+        blob(bm, (hx, .07, .0), .07, (1.0, .9, 1.25), 2)
         blob(bm, (hx, .045, .1), .07, (1.15, .6, 1.1), 2)
         for k in range(4):
             tx = hx + s * (-.045 + k * .03); blob(bm, (tx, .03, .19 - k * .006), .022 - k * .002, (1, .85, 1.5), 1)
-    soft(f'knee{n}__skin', foot, 500, voxel=.008)
+    soft(f'knee{n}__skin', shin_foot, 900, voxel=.008)
 
 # ==== THE STRIKER (the weapon bone): a temple striker, a log on a roped haft ===================================================
 BX, BY = -SX, WR - .05

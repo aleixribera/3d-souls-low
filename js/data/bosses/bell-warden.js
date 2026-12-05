@@ -20,7 +20,7 @@
 // tell), wrapped silent too until he wakes; then the cracks in his face, his bell and his striker light (`toll`).
 MODEL_DEFS.bellWarden = {
   extends: 'ironKnight', faction: 'ironbound', budget: 'boss', fit: 1.0, limbSides: 8, rim: 0.45,
-  stature: { legs: 1.4, arms: 1.15, shoulders: 1.25, waist: 0.82, head: 0.9, hem: 0.3, thighs: 1.35, neck: 0.08 },   // (pass 328) towering: long legs on the shared skeleton (judges 317, 320: "short squat legs")
+  stature: { legs: 1.4, arms: 1.15, shoulders: 1.25, waist: 0.82, head: 0.9, hem: 0.3, thighs: 1.15, neck: 0.11 },   // (pass 328) towering: long legs on the shared skeleton (judges 317, 320: "short squat legs")
   proportions: { shoulderX: 0.37, torsoW: 0.3, torsoD: 0.24, armR: 0.1, legR: 0.12, headR: 0.12, handR: 0.08, footLen: 0.3 },
   posture: { chest: [0.3, 0, 0], neck: [0.12, 0, 0], head: [-0.26, 0, 0], elbowL: [-0.35, 0, 0], elbowR: [-0.4, 0, 0] },   // (pass 290, 320 harder) hunched under his bell, the head thrust forward and up at you
   materials: {
@@ -48,7 +48,7 @@ MODEL_DEFS.bellWarden = {
     armL: ['robe'], armR: ['skin'],
     elbowL: ['robe', 'skin'], elbowR: ['skin', 'rope'],
     legL: ['dark'], legR: ['dark'],
-    kneeL: ['dark', 'rope', 'skin'], kneeR: ['dark', 'rope', 'skin'],
+    kneeL: ['rope', 'skin'], kneeR: ['rope', 'skin'],   // (pass 332) the shin bare bronze
     weapon: ['wood', 'bronze', 'iron', 'rope', 'muffle', 'toll'],
   }).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `bell:${bone}__${s}`, bone, slot: bone === 'weapon' && s === 'bronze' ? 'bell' : s.split('.')[0], tile: 0.42,
     ...(bone === 'weapon' ? { weapon: true } : {}) }))),

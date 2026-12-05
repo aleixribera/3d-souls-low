@@ -97,7 +97,7 @@ def whiskers(bm):   # (pass 317) a long lank beard of grey strands, wet and hang
     r = random.Random(17)
     for k in range(11):
         u = (k / 10 - .5) * 2; x0 = u * .085; z0 = .135 - abs(u) * .05
-        ln = .26 + r.uniform(0, .14) - abs(u) * .06
+        ln = .2 + r.uniform(0, .1) - abs(u) * .05   # (pass 332) shorter, the throat under it
         tube(bm, [(x0, 1.765, z0), (x0 * 1.15, 1.7, z0 + .02), (x0 * 1.1 + r.uniform(-.02, .02), 1.765 - ln * .6, z0 + .01),
                   (x0 * 1.05 + r.uniform(-.03, .03), 1.765 - ln, z0 - .01)], [.026, .028, .02, .004], 6)
     for s in (1, -1):
@@ -106,7 +106,7 @@ def whiskers(bm):   # (pass 317) a long lank beard of grey strands, wet and hang
 hard('head__whisker', whiskers)
 def cap(bm):   # (pass 317) a deep black oilskin cowl, peaked and slumped back, open at the face, flared onto his shoulders
     loft(bm, [(2.09, 0, -.17, .03, .03), (2.04, 0, -.09, .11, .11), (1.99, 0, -.02, .175, .18), (1.9, 0, .0, .205, .215),
-              (1.8, 0, -.01, .21, .215), (1.7, 0, -.03, .23, .225), (1.6, 0, -.05, .3, .27)], 16, cap=False, a0=.62, a1=math.tau - .62)
+              (1.8, 0, -.01, .21, .215), (1.72, 0, -.03, .225, .222), (1.64, 0, -.05, .275, .25), (1.58, 0, -.06, .31, .27)], 16, cap=False, a0=.62, a1=math.tau - .62)   # (pass 332) draped onto the shoulders
 hard('head__cap', cap, thick=.02, outward=(0, 1.85, -.02))
 def brim(bm):   # the cowl's peak, jutting over his eyes so they burn out of its shadow
     loft(bm, [(1.96, 0, .0, .2, .215), (1.925, 0, .045, .18, .2), (1.905, 0, .06, .15, .17)], 12, cap=False, a0=-1.1, a1=1.1)
@@ -117,17 +117,20 @@ def badge(bm):   # a tarnished ring through each ear, glinting out of the cowl's
 hard('head__brass', badge)
 
 # ---- neck ------------------------------------------------------------------------------------------------------------------
-soft('neck__skin', lambda bm: tube(bm, [(0, 1.58, -.03), (0, 1.66, .0), (0, 1.73, .02)], [.075, .07, .065], 8), 160, voxel=.01)
+def neck(bm):   # (pass 332) a stringy old neck, its cords standing out (judges 328: "no neck")
+    tube(bm, [(0, 1.56, -.03), (0, 1.66, .0), (0, 1.75, .02)], [.08, .068, .064], 8)
+    for s in (-1, 1): tube(bm, [(s * .055, 1.76, .0), (s * .035, 1.66, .05), (s * .015, 1.57, .07)], [.02, .022, .018], 6)
+soft('neck__skin', neck, 220, voxel=.008)
 
 # ---- chest: the greatcoat, broad and hunched, its collar up behind his head; brass buttons; the toll chain ------------------
-COAT = [(1.66, -.03, .2, .17), (1.6, -.02, .37, .25), (1.5, .0, .4, .28), (1.36, .015, .38, .29), (1.22, .01, .33, .26), (1.08, .0, .29, .23)]
+COAT = [(1.66, -.03, .2, .17), (1.6, -.02, .37, .25), (1.5, .0, .4, .28), (1.36, .015, .36, .28), (1.22, .01, .3, .245), (1.08, .0, .255, .215)]   # (pass 332) drawn in to the belt, not a slab
 def hump(a, y): return .09 * max(0.0, -math.cos(a)) ** 2 * max(0, 1 - abs(y - 1.48) / .18)   # the old man's hunched back
 soft('chest__coat', lambda bm: loft(bm, [(y, 0, cz, rx, rz) for y, cz, rx, rz in COAT], 16, cap=True, push=hump), 1100, voxel=.012)
 def coat_at(a, y, out=0.0):
     cz, rx, rz = lerp_rows(COAT, y); r = 1 + hump(a, y)
     return Vector((math.sin(a) * (rx * r + out), y, cz + math.cos(a) * (rz * r + out)))
 def collar(bm):   # turned up: high behind his head, open at the throat
-    loft(bm, [(1.6, 0, -.06, .21, .2), (1.7, 0, -.1, .21, .19), (1.8, 0, -.14, .24, .19)], 14, cap=False, a0=1.35, a1=math.tau - 1.35)
+    loft(bm, [(1.6, 0, -.06, .21, .2), (1.66, 0, -.09, .2, .18), (1.72, 0, -.12, .21, .17)], 14, cap=False, a0=1.35, a1=math.tau - 1.35)   # (pass 332) lower, the neck shows
 hard('chest__coat.1', collar, thick=.022, outward=(0, 1.75, .0))
 def lapels(bm):   # the double-breasted front, a darker panel, and two rows of brass buttons
     for s in (1, -1):
@@ -141,13 +144,14 @@ def buttons(bm):
 hard('chest__brass', buttons)
 def capelet(bm):   # the black oilskin shoulder cape, open at the front, its hem cut in points
     r = random.Random(5); n = 18; a0, a1 = .55, math.tau - .55
-    rows = [(1.665, -.03, .26, .22), (1.6, -.03, .5, .36), (1.44, -.04, .6, .44), (1.22, -.05, .66, .48)]
+    rows = [(1.665, -.03, .25, .21), (1.63, -.03, .37, .29), (1.56, -.04, .48, .35), (1.48, -.04, .52, .38), (1.4, -.05, .53, .39)]   # (pass 332) a shoulder cape, the arms free below it   # (pass 332) narrower, falling in: judges 328 'a boxy slab'
     rings = []
     for j, (y, cz, rx, rz) in enumerate(rows):
         line = []
         for k in range(n + 1):
             a = a0 + (a1 - a0) * k / n; yy = y - (r.uniform(.04, .16) if j == len(rows) - 1 and k % 2 else 0)
             w = 1 + hump(a, yy) * 1.2
+            if j: yy -= .07 * abs(math.sin(a)) ** 3   # (pass 332) sloped off the shoulders, no square corners
             line.append(bm.verts.new(G(math.sin(a) * rx * w, yy, cz + math.cos(a) * rz * w)))
         rings.append(line)
     bridge(bm, rings, False)
@@ -165,11 +169,11 @@ def toll_chain(bm):   # across his chest from the left shoulder to the right hip
 hard('chest__iron', toll_chain)
 
 # ---- spin: the belt, the coat's waist, the ring of lock keys, the ledger on its chain -----------------------------------------
-soft('spin__coat', lambda bm: loft(bm, [(1.12, 0, .0, .29, .23), (1.0, 0, .0, .31, .245), (.9, 0, -.01, .33, .26)], 14, cap=True), 600, voxel=.012)
-hard('spin__leather', lambda bm: loft(bm, [(1.1, 0, .0, .305, .245), (1.03, 0, .0, .315, .252)], 14, cap=False), thick=.016)
-hard('spin__brass', lambda bm: box(bm, (0, 1.065, .262), (.055, .045, .012)))
+soft('spin__coat', lambda bm: loft(bm, [(1.12, 0, .0, .26, .215), (1.0, 0, .0, .27, .225), (.9, 0, -.01, .31, .25)], 14, cap=True), 600, voxel=.012)   # (pass 332) a waist
+hard('spin__leather', lambda bm: loft(bm, [(1.1, 0, .0, .272, .228), (1.03, 0, .0, .28, .234)], 14, cap=False), thick=.016)
+hard('spin__brass', lambda bm: box(bm, (0, 1.065, .243), (.055, .045, .012)))
 def keys(bm):   # a great iron ring of lock keys on the left hip
-    cx, cy, cz = .33, 1.0, .04
+    cx, cy, cz = .3, 1.0, .04
     loop(bm, [(cx + .01 * math.cos(k / 12 * math.tau), cy + .07 * math.cos(k / 12 * math.tau), cz + .07 * math.sin(k / 12 * math.tau)) for k in range(12)], .01, 4)
     r = random.Random(4)
     for k, dz in enumerate((-.06, -.028, .006, .04, .07)):
@@ -189,13 +193,13 @@ hard('spin__whisker', lambda bm: box(bm, (-.33, .76, .1), (.03, .092, .07), tw=.
 # ---- the coat's skirts: split at the front, long behind; the black oilskin cape down his back -------------------------------
 for s in (1, -1):
     hard(f'loinF__coat.{1 if s > 0 else 2}', lambda bm, s=s: sheet(bm, 3, 5, lambda u, v: (
-        s * (.035 + (.29 + .06 * v) * u), .99 - .68 * v, .245 + .04 * v - .55 * ((.035 + .3 * u) ** 2) * (1 + .2 * v)), ragged=.06, seed=3 + s), thick=.012,
+        s * (.035 + .07 * v + (.25 + .16 * v) * u), .99 - .68 * v, .23 + .05 * v - .5 * ((.035 + .3 * u) ** 2) * (1 + .2 * v) + .025 * v * math.sin(u * math.pi * 3)), ragged=.06, seed=3 + s), thick=.012,   # (pass 332) an A-line, split wide over the legs, folded
         outward=(0, .7, -.2))
 hard('loinB__coat', lambda bm: sheet(bm, 6, 5, lambda u, v: (
-    (u - .5) * (.66 + .14 * v), .99 - .74 * v, -(.24 + .05 * v - .5 * ((u - .5) * .66) ** 2)), ragged=.07, seed=6), thick=.012, outward=(0, .7, .2))
+    (u - .5) * (.54 + .36 * v), .99 - .74 * v, -(.22 + .07 * v - .5 * ((u - .5) * .6) ** 2 + .03 * v * math.sin(u * math.pi * 5))), ragged=.07, seed=6), thick=.012, outward=(0, .7, .2))   # (pass 332) flared, folded
 TOP, HEM = 1.5, .2
 def cape_at(u, v):   # u across (0 the figure's right), v = 0 the shoulders .. 1 the hem
-    y = TOP + (HEM - TOP) * v; w = .82 + .36 * v ** .8
+    y = TOP + (HEM - TOP) * v; w = .5 + .52 * v ** .9   # (pass 332) narrow between the shoulders, flaring to the hem: no wings beside the coat
     x = (u - .5) * w
     bow = (.16 - .04 * v) * (1 - math.cos((u - .5) * math.pi))
     z = -.33 - .08 * v ** 1.2 - .03 * math.sin(v * math.pi) + bow + .02 * math.sin(u * 19)
@@ -322,18 +326,21 @@ def bar_grip(bm):
         beam(bm, [(BX, BY, z0), (BX, BY, z1)], .048, .054)
 hard('weapon__leather', bar_grip)
 
-# ---- legs: dark trousers, tall sea boots folded over at the knee ---------------------------------------------------------------
+# ---- legs (pass 332): shaped, not tubes: a thigh full at the top and narrowing to the knee, sea boots with a calf and an ankle --
+THIGH = [(.97, 1.0, -.01, .15, .15), (.85, 1.07, .0, .162, .158), (.72, 1.04, .015, .14, .145), (.6, 1.0, .015, .108, .114),
+         (.5, .97, .01, .082, .088)]
 for s, n in ((1, 'L'), (-1, 'R')):
     hx = s * .15
-    soft(f'leg{n}__cloth', lambda bm, hx=hx: tube(bm, [(hx, .97, -.01), (hx * 1.06, .72, .0), (hx, .46, .01)], [.15, .13, .11], 10), 300, voxel=.012)
+    hard(f'leg{n}__cloth', lambda bm, hx=hx: loft(bm, [(y, hx * k, z, rx, rz) for y, k, z, rx, rz in THIGH], 14, cap=True))
     def boot(bm, hx=hx):
-        tube(bm, [(hx, .5, .0), (hx, .3, -.005), (hx, .13, -.01)], [.115, .1, .095], 10)
-        blob(bm, (hx, .085, .02), .09, (1.05, .9, 1.4), 2)
-        blob(bm, (hx, .06, .15), .07, (1.1, .75, 1.2), 2)
-        blob(bm, (hx, .06, -.07), .065, (1.0, .9, .8), 2)
-        loft(bm, [(.03, hx, .04, .11, .2), (.0, hx, .04, .11, .2)], 12, cap=True)   # the sole
-    soft(f'knee{n}__leather', boot, 520, voxel=.009)
-    hard(f'knee{n}__oilskin', lambda bm, hx=hx: loft(bm, [(.56, hx, .0, .14, .14), (.47, hx, .0, .13, .13)], 12, cap=False), thick=.014,
+        loft(bm, [(.5, hx * .97, .005, .088, .094), (.43, hx * .98, .0, .092, .102), (.34, hx, -.03, .112, .134), (.25, hx, -.016, .088, .102),
+                  (.17, hx, .0, .064, .07), (.12, hx, .005, .064, .074)], 14, cap=True)   # the shaft round the calf, in to the ankle
+        blob(bm, (hx, .075, .03), .08, (1.0, .85, 1.45), 2)
+        blob(bm, (hx, .055, .15), .065, (1.1, .75, 1.2), 2)
+        blob(bm, (hx, .06, -.06), .06, (1.0, .9, .8), 2)
+        loft(bm, [(.03, hx, .04, .1, .19), (.0, hx, .04, .1, .19)], 12, cap=True)   # the sole
+    soft(f'knee{n}__leather', boot, 560, voxel=.008)
+    hard(f'knee{n}__oilskin', lambda bm, hx=hx: loft(bm, [(.55, hx * .97, .0, .108, .114), (.48, hx * .97, .0, .1, .106)], 12, cap=False), thick=.014,
          outward=(hx, .5, 0))   # the boot top folded down
 
 result = tally()
