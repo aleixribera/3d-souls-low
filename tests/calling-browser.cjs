@@ -170,6 +170,12 @@ const out = process.env.CALLING_SHOTS || '.scratch/calling';
     if (mods.length) assert.equal(await a.locator('#rushMods').textContent(), mods.map(id => app.sim.inspect().Game.update.constructor('return RUSH_MODIFIER_BY_ID')()[id].name).join(' · '));
     else assert.equal(await a.locator('#rushMods').isVisible(), false, 'none before the modifiers start');
     await a.screenshot({ path: `${out}/crowned-fight.png` });
+    // (pass 363) the shieldless guard online: both hold block, each browser drawing its own guard and the other's
+    for (const pg of [a, b]) await pg.evaluate(() => input.down(ACTIONS.block[0]));
+    await a.waitForTimeout(500);
+    assert.ok(await a.evaluate(() => Game.player.state === PS.BLOCK), 'a guards online');
+    await a.screenshot({ path: `${out}/guard-online-a.png` }); await b.screenshot({ path: `${out}/guard-online-b.png` });
+    for (const pg of [a, b]) await pg.evaluate(() => input.up(ACTIONS.block[0]));
     // Pause: each ability held, with its level, rarity and what it does.
     await a.evaluate(() => Game.showMenu('pause'));
     assert.deepEqual(await a.locator('#menuSide .held-list li').evaluateAll(ls => ls.map(l => l.dataset.ability)), ['time-rift']);
