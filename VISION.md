@@ -53,7 +53,11 @@ side by side, and each should feel like the main event.
   (Aleix, 2026-12-05: "if the loop thinks a pancake island is way cooler than the one it was supposed to build, let
   it build the pancake island"), with a `Call:` line. Nothing old steers a new island: old levels, old foes, old
   references and drafts that are not the new world are removed, not left to copy ("clean everything that can
-  influence future islands, all references, old levels, old enemies, etc"). Combat and bosses come first; the story is secondary and never forced, told the way an action anime tells it.
+  influence future islands, all references, old levels, old enemies, etc").
+  Islands grow: each has more foes in all than the one before, and as the count grows so does the number of foe
+  kinds, so a bigger island never goes stale (Aleix, 2026-12-05: "each island gets bigger than the last in terms of
+  total enemies, eventually, once islands get more enemies, add one more type of enemy to not make it become
+  stale"). Combat and bosses come first; the story is secondary and never forced, told the way an action anime tells it.
   - The same player combat as Boss Rush.
   - Bosses are villains with big personalities. The key ones are met early, in a scene that makes the player want to
     go and beat them; others are found and beaten within their own level, as most villains in a long anime are.
