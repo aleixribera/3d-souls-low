@@ -8,9 +8,9 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 385 (Story, S5 clean slate, 2 of 2): met: old foes, ending, companions out; Story's four cut (`docs/clean-slate.md`).
 - 378 (Combat, note 11, 2 of 2): guard out front, overhead lifted, run arm swings; judges 6/6/6, stance and thrust cut (BACKLOG).
 - S5 block-outs, #dev (`docs/story/<island>-progress.md`): 370 Hook Rock met (383 foes: apart 3/3, sweep clean; finished 0/3 cut); Hushfall 371, 388 noise met;
-  369 Mosshorn met (12 fights, 19 stand-ins, walked rim to boss).
-- 362 (Story): notes 4-6 met (readers). Open: camera faced away from the boat after its scene (fresh-play).
-- 337/340 (Story): level 1 foes met 6/7/7 (`docs/story/foes/`).
+  369 Mosshorn met; 389 its chase (1 of 2) met: the Hunger hunts between fights; a cap lit per escape (`js/story-chase.js`).
+- 362 (Story): notes 4-6 met. Open: camera faced away from the boat after its scene (fresh-play).
+- 337/340 (Story): level 1 foes met 6/7/7.
 - 294 (Bosses): Aldric reworked, awaits Aleix.
 - 358, 360 (Bosses): Bertil, Agathe cut (BACKLOG).
 - Story: S1-S3, S7 met; S4 under way; S5 recipe met (365); S5 tools (366); foe moves met (374).
@@ -24,8 +24,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - S4 left: notes 11-13, 15; judges; popup. UI style met (323).
 - 381 (Bosses, Warden 2 of 2): on main with 376; lock camera frames tall bosses whole (`frameTop`); look 5/5/5: cut.
 - S4b: Antlered Hunger (288; 375 met to the sheet; 379 four legs, moves cut), Bertil (289, 358), King's Blade (291, BACKLOG). 9 to go.
-- Judge won: Agathe, Ringer, Tree, Gemini, Ostrey, Hollis, Oswin, Castellans, Bertil.
-- Speed: P1 2/2 (301); open Gull Rock first frame, card. 377: warm browser met.
+- Judge won: Agathe, Ringer, Tree, Gemini, Ostrey, Hollis, Oswin, Castellans, Bertil
+- Speed: P1 2/2 (301); open Gull Rock first frame, card; 377 warm browser
 - Rush waits on S4, then restarts at R5a; bug fixes only until then.
 
 ## Works
