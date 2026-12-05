@@ -12,7 +12,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 447 (S5 Starspire): parked on `wip/pass-447`.
 - 458 (Freeflow 8-9): stun, heals; met.
 - 452 (S4b figure kit, 1 of 2): parked on `wip/pass-452` (its CONTINUE.md); check: Oswin's figure judge; 0/3 so far.
-- 443 (Music): Wreck Throne met; 6 to go.
+- 443 (Music): parked, wip/pass-443.
 - 444 (S5 Bellbrawl): playable (ring ropes); not a reskin. Open: rings too big for fights, music.
 - 446 (S5 Brassdeep): playable (air line); not a reskin. Open: overlap, music.
 - 441 (S5 Stormhold): playable (storm's mark); not a reskin. Open: sweep overlap, music, places.
