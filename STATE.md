@@ -3,12 +3,13 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
+- 324 (Story): S4 off the ground met, at the line.
 - Pass 321 (Story): Corvel foes' faces, pass 1 of 2: judge 4/5/3 (Harp/Brute/Odo); next: Odo's head, Harp size, door clips.
 - Pass 294 (Bosses): Aldric reworked; awaiting Aleix.
 - Pass 317 (Bosses): Ostrey rework 2 met (6/10), v7.302.0.
 - Pass 320 (Bosses): Bell Warden 2 at 5/10, cut.
-- Pass 313 (Story): tutorial met: Gull Rock a yard, 13 steps on dummies (`js/course.js`). 315: straw dummies.
-- Story track: S1-S3, S7 met; S4 under way (Gull Rock, then Corvel).
+- 313/315 (Story): tutorial met, Gull Rock a yard (`js/course.js`).
+- Story: S1-S3, S7 met; S4 under way.
 - S4 done: island, wharf, Brann, the pirate, crew, curve, ambush, full play, darker, foes harder.
 - Aleix's notes (`docs/story/aleix-play-2026-12-04.md`): 1-6 met (272, v7.291.0; story-curve `CLIMB=1`);
   9, 16, 19 met (274, v7.292.0); 7-8 met (273, v7.293.0: turns, Tab round the screen, edge marks; judges 3/3);
