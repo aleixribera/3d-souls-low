@@ -77,7 +77,7 @@
     const d = A.ENEMY_BY_ID.antlered, plain = d.attacks.filter(a => !a.learned);
     const rollOnly = plain.filter(a => !a.hits.some((h, i) => canParryHit(a, i))).map(a => a.id);
     expect.ok(rollOnly.join() === 'roar,leap', `only the Roar and the Fall are roll only (${rollOnly.join()})`);
-    expect.ok(!d.attacks.some(a => a.name.includes('Hammerfall')) && A.ENEMY_BY_ID.bellWarden.attacks.some(a => a.name === 'The Hammerfall'), 'the Hammerfall is the Warden\'s alone');
+    expect.ok(!d.attacks.some(a => a.name.includes('The Bow')) && A.ENEMY_BY_ID.bellWarden.attacks.some(a => a.name === 'The Bow'), 'the Bow (pass 320; once the Hammerfall) is the Warden\'s alone');
     for (const a of d.attacks) a.hits.forEach((h, i) => { if ((h.box || a.box).ring) expect.ok(!canParryHit(a, i), `${a.id}/${i}: a floor ring is never parried`); });
     for (const [id, behind] of [['slam', false], ['charge', false], ['hindKick', true], ['slamLearned', false], ['chargeLearned', false], ['hindKickLearned', true]]) {
       start(); const e = inNave(20), p = Game.player, a = attack(e, id), seen = [];

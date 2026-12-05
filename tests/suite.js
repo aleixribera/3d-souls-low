@@ -3727,7 +3727,9 @@
       const e = Game.enemies.find(e => e.def.id === b.id), road = Math.round(b.hp * roadMight(b.level, true).health);   // pass 79: its chapter's share
       expect.ok(e && e.hp === road && e.def.hp === road, `${b.id}: its chapter's share of its health in its level (${e && e.def.hp}, ${road})`);
     }
-    expect.ok(!A.ENEMY_BY_ID.bellWarden.attacks.some(a => a.id === 'bellSkyfall' || a.origin || a.hits.some(h => h.box && h.box.ring)), 'Bell Warden has no Skyfall area shockwave, and no borrowed moves');
+    expect.ok(!A.ENEMY_BY_ID.bellWarden.attacks.some(a => a.id === 'bellSkyfall' || a.origin || (a.id !== 'wardenEcho' && a.hits.some(h => h.box && h.box.ring))), 'Bell Warden has no Skyfall area shockwave, and no borrowed moves');
+    // (pass 320) his only rings are the woken Echo's, along the floor (jumped)
+    expect.ok(A.ENEMY_BY_ID.bellWarden.attacks.find(a => a.id === 'wardenEcho').hits.every(h => h.box.ring && h.box.ground) && !A.ENEMY_BY_ID.bellWarden.phases.silent.attacks.includes('wardenEcho'), 'his Echo: floor rings, woken only');
     const aldric = A.ENEMY_BY_ID.varn;
     expect.ok(aldric.hp === 1600 && aldric.phases.field.hp === 1600 && aldric.phases.throne.hp === 1400 && aldric.phases.knell.hp === 1500, 'Aldric health as set in v7.65.0; the throne room bars trimmed for the mending Ember (pass 75)');
     expect.ok(!aldric.attacks.some(a => a.origin), 'Aldric has no borrowed moves');
