@@ -240,11 +240,11 @@ side by side, and each should feel like the main event.
   The menus are fresh and bright and show what the game is about, drawn live from the game's own models, so a new
   model shows there with no work on the menu (Aleix, 2026-12-03).
 - **Smooth on integrated graphics:** at least 60 fps on the Normal preset, locked on the Fedora laptop, with no
-  stutter anywhere and fast loads (Aleix, 2026-12-04: "Make things load fast, 0 stutters in the entire game, menus, etc, and locked 60 fps on the laptop."). Two presets: Normal for everyone, Ultra for
-  Aleix's PC. Models may be as detailed as they need to be within that. No preset ever renders below 100% render
-  scale (CSS pixels; sharpness capped at 2x on phones, Aleix 2026-11-21) (it looks terrible): find the speed elsewhere. Normal has all of Ultra's cool effects, just toned down
-  slightly so they run as well as possible on low-end PCs. Lighting is baked for everything: levels, boss arenas,
-  Boss Rush, every preset. Normal must look very nice too, while being super cheap to run.
+  stutter anywhere and fast loads (Aleix, 2026-12-04: "Make things load fast, 0 stutters in the entire game, menus, etc, and locked 60 fps on the laptop."). One preset, Normal, for everyone (Aleix, 2026-12-05: "Make normal the only quality
+  preset available, and it should run at a locked 60 fps on the laptop"); Ultra and the preset menu go. Models may be as detailed as they need to be within that. No preset ever renders below 100% render
+  scale (CSS pixels; sharpness capped at 2x on phones, Aleix 2026-11-21) (it looks terrible): find the speed elsewhere. Normal keeps the best of Ultra's effects, tuned so
+  they hold 60 fps on the laptop. Lighting is baked for everything: levels, boss arenas,
+  Boss Rush. Normal must look very nice too, while being super cheap to run.
 
 ## Rules
 

@@ -114,7 +114,7 @@ player and 2 as a newcomer; a second round fixes what they show.
 and locked 60 fps on the laptop."), measured on the Fedora laptop (`remote-test`), the whole game.
 Check, logged per screen in `docs/speed.md` and kept by a test: every load under 3 s, a first visit's title too; no
 frame over 25 ms in a scripted run through every menu, a Story level and a Rush fight; 60 fps held, 1% lows 57 or
-better, on Normal at 100% render scale, every effect on. Then it holds: each release runs it.
+better, on Normal (now the only preset) at 100% scale. Then it holds: each release runs it.
 
 ## Balance targets (Aleix, 2026-11-21)
 
