@@ -22,5 +22,6 @@
   {"pattern": "tools/(edge-lead)\\.cjs", "name": "{1}", "fail": "(?m)^BAD |^page errors:|^\\w*Error"},
   {"pattern": "tools/(model-lab-shot)\\.cjs", "name": "frames {1}", "fail": "(?m)^page errors:|^\\w*Error"},
   {"pattern": "tools/(glitch-sweep)\\.cjs", "name": "{1}", "fail": "(?m)^FAIL:|^\\w*Error"},
-  {"pattern": "tools/(feel-compare)\\.cjs", "name": "{1}", "fail": "(?m)^\\w*Error|^page errors:"}
+  {"pattern": "tools/(feel-compare)\\.cjs", "name": "{1}", "fail": "(?m)^\\w*Error|^page errors:"},
+  {"pattern": "tools/(lock-camera)\\.cjs", "name": "{1}", "fail": "(?m)^FAIL:|^page errors:|^\\w*Error"}
 ]

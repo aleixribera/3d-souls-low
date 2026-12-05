@@ -2638,6 +2638,8 @@
       const sorted = k => JSON.stringify(Object.entries(k).sort());
       expect.ok(sorted(back.keys) === sorted(settings.keys), `saved and read back (${JSON.stringify(back.keys)})`);
       expect.ok(Object.keys(readSettings({ keys: { roll: 'KeyW' } }).keys).length === 0, 'a saved clash is dropped');
+      { const k = readSettings({ keys: { light: 'KeyU' } }).keys;   // (pass 325) a key saved before the camera keys came
+        expect.ok(k.light === 'KeyU' && k.camLeft === 'KeyY', `a saved key on U stays; the camera key takes its spare (${JSON.stringify(k)})`); }
     } finally { resetBindings(); }
     expect.ok(Object.keys(DEFAULT_ACTIONS).every(a => JSON.stringify(ACTIONS[a]) === JSON.stringify(DEFAULT_ACTIONS[a])), 'Reset keys: the defaults again');
   });
@@ -2704,7 +2706,7 @@
       hud.heldFired('iron-blood'); expect.ok(tiles()[1].classList.contains('fired'), 'acting lights it');
     } finally { p.grantAbilities([]); Game.render(1, STEP); }
   });
-  test('lock-on camera: it rests off the player-target line, keeps its side, and changes side only when carried past', () => {
+  test('lock-on camera: it rests near the player-target line on a shoulder, keeps its side, and changes side only when carried past (pass 325)', () => {
     Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
     sim.place(10, 0); Game.player.yaw = Math.PI / 2;
     const h = sim.spawn('hollow', 16, 0, undefined, -Math.PI / 2); h.discovered = true; h.step = function (dt) { this.stateTime += dt; };
@@ -2722,15 +2724,17 @@
     Game.cam.yaw = line() - Lk.sideFlip - 0.1;
     for (let i = 0; i < 400; i++) Game.updateCamera(STEP, false);
     expect.near(across(), -Lk.side, 0.05, `carried past, it rests on the other side (${across().toFixed(3)})`);
-    // Circling at a walk 5 m out (the line turning 0.86 rad/s), either way: the camera never settles on the line.
+    // (pass 325, Aleix: "it keeps going sideways") Circling at a walk 5 m out (the line turning 0.86 rad/s), either way:
+    // the camera turns with the orbit, never more than 0.1 rad off its rest, and the shoulder keeps the two apart.
     for (const turn of [0.86, -0.86]) {
-      let a = Math.atan2(h.x - Game.player.x, h.z - Game.player.z), least = Infinity;
+      let a = Math.atan2(h.x - Game.player.x, h.z - Game.player.z), worst = 0;
       for (let i = 0; i < 360; i++) {
         a += turn * STEP; h.x = Game.player.x + Math.sin(a) * 5; h.z = Game.player.z + Math.cos(a) * 5;
-        Game.updateCamera(STEP, false); if (i > 180) least = Math.min(least, Math.abs(across()));
+        Game.updateCamera(STEP, false); if (i > 60) worst = Math.max(worst, Math.abs(angDiff(across(), Game.cam.lockSide * Lk.side)));
       }
-      expect.ok(least > 0.15, `circling ${turn > 0 ? 'one way' : 'the other'}, it stays off the line (${least.toFixed(3)} rad at least)`);
+      expect.ok(worst < 0.1, `circling ${turn > 0 ? 'one way' : 'the other'}, it turns with the orbit (${worst.toFixed(3)} rad off its rest at most)`);
     }
+    expect.near(Math.abs(Game.cam.shoulder), Lk.shoulder, 0.05, `on its shoulder (${Game.cam.shoulder.toFixed(2)} m)`);
     Game.setLock(null);
     expect.ok(!Game.cam.lockSide, 'letting go forgets the side');
   });
@@ -2775,13 +2779,13 @@
     const after = c.pos.distanceTo(chest());
     expect.ok(before < 2.5 && after > before + 1, `off the wall, the camera stands back from the player (${before.toFixed(2)} m, then ${after.toFixed(2)} m)`);
     // Locked on, the camera resting on the wall's side: the lock changes side, and the swing carries it over the line.
+    // (pass 325) its shoulder on the wall's side: the lock changes side, and the camera slides over to the open one.
     const L = CONFIG.lock;
-    p.x = B.maxX - 1.5; p.z = 0; e.x = p.x; e.z = 6; Game.setLock(e); Game.retarget = false;
+    p.x = B.maxX - 0.8; p.z = 0; e.x = p.x; e.z = 6; Game.setLock(e); Game.retarget = false;
     c.yaw = -L.side; c.lockSide = -1; Game.updateCamera(0, true); c.lockSide = -1; c.yaw = -L.side; Game.updateCamera(0, true);
-    const pinned = c.pos.distanceTo(chest());
     for (let i = 0; i < 180; i++) Game.updateCamera(STEP, false);
     const across = angDiff(c.yaw, Math.atan2(e.x - p.x, e.z - p.z));
-    expect.ok(c.lockSide === 1 && across > L.side * 0.7 && c.pos.distanceTo(chest()) > pinned + 1, `locked: it rests on the open side (side ${c.lockSide}, ${across.toFixed(2)} rad off the line; ${pinned.toFixed(2)} m, then ${c.pos.distanceTo(chest()).toFixed(2)} m)`);
+    expect.ok(c.lockSide === 1 && across > 0 && c.shoulder > L.shoulder * 0.7 && c.pos.x < p.x, `locked: it rests on the open side (side ${c.lockSide}, ${across.toFixed(2)} rad off the line, shoulder ${c.shoulder.toFixed(2)} m, camera x ${(c.pos.x - p.x).toFixed(2)} m off his)`);
     Game.setLock(null);
   });
   test('Lessons: the first fight is a forgiving one: the Long Hall\'s first Hollow waits longer and hits half as hard', () => {
@@ -5628,6 +5632,31 @@
       p.yaw = Math.atan2(e.x - p.x, e.z - p.z); const hp = e.hp; sim.press('light');
       expect.ok(sim.until(() => e.hp < hp, 1.5) >= 0, 'a light from there lands');
     } finally { delete e.update; }
+  });
+  test('Keys and mouse: A, D or S held never turn the camera; a run straight on swings it slowly, late (pass 325)', () => {
+    Game.startFight('torchboy'); Game.loading = 0; sim.begin(); Game.setLock(null); Game.retarget = false;
+    const isHeld = input.isHeld, realConsume = input.consume, dev = input.device, p = Game.player, e = Game.duel; e.update = function () {}; e.x = p.x + 40; e.z = p.z + 40; e.discovered = true;
+    try {
+      input.device = 'keyboard';
+      for (const key of ['right', 'left', 'down']) {
+        Game.cam.yaw = 0; p.yaw = 0; p.vx = p.vz = 0; Game.mouseHold = 0; Game.updateCamera(0, true); input.isHeld = a => a === key;
+        for (let i = 0; i < 180; i++) Game.update(STEP);
+        expect.below(Math.abs(angDiff(Game.cam.yaw, 0)), 0.09, `held ${key} 3 s: the camera turned ${(angDiff(Game.cam.yaw, 0) * 180 / Math.PI).toFixed(1)} deg`);
+      }
+      Game.cam.yaw = 0; p.yaw = 0.4; Game.updateCamera(0, true); input.isHeld = a => a === 'up';
+      for (let i = 0; i < 30; i++) Game.update(STEP);
+      expect.below(Math.abs(Game.cam.yaw), 0.01, `a run straight on: none in its first half second (${Game.cam.yaw.toFixed(3)} rad)`);
+      // W with O held: the camera turns, easing in, and the run turns with it (steering)
+      Game.cam.yaw = 0; p.yaw = 0; Game.updateCamera(0, true); input.isHeld = a => a === 'up' || a === 'camRight';
+      let last = 0, lastV = 0, jolt = 0;
+      for (let i = 0; i < 90; i++) { Game.update(STEP); const v = angDiff(Game.cam.yaw, last); jolt = Math.max(jolt, Math.abs(v - lastV)); last = Game.cam.yaw; lastV = v; }
+      expect.ok(Game.cam.yaw < -1.5 && jolt < 0.005, `W and O: the camera turned ${Game.cam.yaw.toFixed(2)} rad in 1.5 s, its speed changing at most ${jolt.toFixed(4)} rad a step`);
+      { const m = real.moveInput.call(Game); expect.below(Math.abs(angDiff(Math.atan2(m.x, m.z), Game.cam.yaw)), 0.05, `and the run turns with it (${angDiff(Math.atan2(m.x, m.z), Game.cam.yaw).toFixed(3)} rad off the view)`); }
+      // I: the camera swings round behind him
+      input.isHeld = () => false; p.yaw = 2; Game.cam.yaw = 0; Game.updateCamera(0, true); input.consume = (orig => k => k === 'recenter' ? (input.consume = orig, true) : orig.call(input, k))(input.consume);
+      for (let i = 0; i < 90; i++) Game.update(STEP);
+      expect.below(Math.abs(angDiff(Game.cam.yaw, p.yaw)), 0.05, `I: behind him in 1.5 s (${angDiff(Game.cam.yaw, p.yaw).toFixed(3)} rad off)`);
+    } finally { input.isHeld = isHeld; input.device = dev; input.consume = realConsume; }
   });
   test('A held direction goes straight as the camera swings behind; turning the view takes it afresh (pass 305)', () => {
     Game.startFight('torchboy'); Game.loading = 0; sim.begin(); Game.lock = null;

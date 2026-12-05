@@ -1297,7 +1297,7 @@ const multiplayer = (() => {
   function storyRespawn() {
     if (!session.story || Game.deathTimer < CONFIG.death.respawnDelay) return false;
     if (![...remotes.values()].some(r => (r.samples.at(-1)?.hp ?? 0) > 0)) return false;
-    Game.spawnPlayer(); Game.setLock(null); Game.retarget = true; canvas.classList.remove('dying');
+    Game.setLock(null); Game.spawnPlayer(); Game.retarget = true; canvas.classList.remove('dying');
     events.emit('respawn', { player: Game.player }); lastPose = 0;
     return true;
   }

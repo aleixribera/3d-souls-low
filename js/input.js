@@ -25,6 +25,9 @@ const DEFAULT_ACTIONS = Object.freeze({
   ability1: ['Digit1', 'PadUp', 'TouchAbility1'], ability2: ['Digit2', 'PadRight', 'TouchAbility2'], ability3: ['Digit3', 'PadDown', 'TouchAbility3'], ability4: ['Digit4', 'PadLeft', 'TouchAbility4'],
   lock: ['KeyQ', 'PadR3', 'TouchLock'], switchTarget: ['Tab', 'PadFlickL', 'PadFlickR'], flask: ['KeyE', 'PadX', 'TouchFlask'],
   rest: ['KeyF', 'PadY', 'TouchInteract'], talk: ['KeyF', 'PadY', 'TouchInteract'],   // one interact key: rest at a fire, talk, read
+  // (pass 325, Aleix: "the game is meant to be played with 2 hands on the keyboard") the camera by keys, over the attack
+  // keys: U and O turn it, I brings it round behind the player (js/game-view.js keyLook)
+  camLeft: ['KeyU'], camRight: ['KeyO'], recenter: ['KeyI'],
 });
 const ACTIONS = {};
 for (const [a, codes] of Object.entries(DEFAULT_ACTIONS)) ACTIONS[a] = [...codes];
@@ -54,6 +57,8 @@ const BIND_SLOTS = [
   { id: 'ability1', name: 'Ability 1', actions: ['ability1'] }, { id: 'ability2', name: 'Ability 2', actions: ['ability2'] },
   { id: 'ability3', name: 'Ability 3', actions: ['ability3'] }, { id: 'ability4', name: 'Ability 4', actions: ['ability4'] },
   { id: 'flask', name: 'Flask', actions: ['flask'] },
+  { id: 'camLeft', name: 'Turn camera left', actions: ['camLeft'], alt: ['KeyY', 'Digit7'] }, { id: 'camRight', name: 'Turn camera right', actions: ['camRight'], alt: ['KeyP', 'Digit9'] },
+  { id: 'recenter', name: 'Camera behind', actions: ['recenter'], alt: ['KeyH', 'Digit8'] },   // (the camera slots: `alt`, the key each takes when a player's saved keys already hold its own)
 ];
 const slotDefault = s => DEFAULT_ACTIONS[s.actions[0]].find(isKeyCode);
 const slotKey = s => (settings.keys && settings.keys[s.id]) || slotDefault(s);
@@ -238,6 +243,12 @@ function readSettings(value) {
     for (const s of BIND_SLOTS) {
       const k = value.keys[s.id];
       if (bindableKey(k) && k !== slotDefault(s) && !used.has(k)) { clean.keys[s.id] = k; used.add(k); }
+    }
+    // (pass 325) a slot added later (the camera keys) whose default a player's saved key already holds takes its first free
+    // `alt`, rather than the clash below wiping every saved key
+    for (const s of BIND_SLOTS) if (s.alt && !clean.keys[s.id] && Object.values(clean.keys).includes(slotDefault(s))) {
+      const held = new Set([...Object.values(clean.keys), ...BIND_SLOTS.filter(x => !clean.keys[x.id]).map(slotDefault)]);
+      const k = s.alt.find(a => !held.has(a)); if (k) clean.keys[s.id] = k;
     }
     if (BIND_SLOTS.some(s => !clean.keys[s.id] && Object.values(clean.keys).includes(slotDefault(s)))) clean.keys = {};   // a clash: start over
   }

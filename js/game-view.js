@@ -217,6 +217,23 @@ Object.assign(Game, {
     this.mouseHold = M.holdTime;
   },
 
+  // (pass 325, Aleix: "the game is meant to be played with 2 hands on the keyboard") The camera keys, each step,
+  // unlocked (a lock frames the fight itself): U and O turn it, easing up to `turn` rad/s and back down (never a jump in
+  // speed), and the run takes the new view as it turns, so W with O steers; I swings it round behind the player's
+  // facing on a critically damped spring. Either holds the auto swing off for a moment, as the mouse does.
+  keyLook(dt) {
+    const K = CONFIG.camera.keys, c = this.cam, want = this.lock ? 0 : ((input.isHeld('camLeft') ? 1 : 0) - (input.isHeld('camRight') ? 1 : 0)) * K.turn;
+    c.keyV = (c.keyV || 0) + (want - (c.keyV || 0)) * (1 - Math.exp(-K.ease * dt));
+    if (Math.abs(c.keyV) < 1e-3 && !want) c.keyV = 0;
+    if (c.keyV) { c.yaw += c.keyV * dt; this.lookMoved = true; this.mouseHold = Math.max(this.mouseHold, K.hold); }
+    if (!this.lock && input.consume('recenter')) { c.recenter = true; c.recV = 0; }
+    if (c.recenter && (this.lock || want)) c.recenter = false;
+    if (c.recenter) {
+      const w = K.recenter, err = angDiff(this.player.yaw, c.yaw);
+      c.recV += (w * w * err - 2 * w * c.recV) * dt; c.yaw += c.recV * dt; this.lookMoved = true; this.mouseHold = Math.max(this.mouseHold, K.hold);
+      if (Math.abs(err) < 0.01 && Math.abs(c.recV) < 0.05) c.recenter = false;
+    }
+  },
   // Right stick (x, y in -1..1, y down), once per rendered frame: turns the camera like the mouse.
   stickLook(x, y, dt) {
     if (this.mode !== 'play' || this.lock) return;
@@ -253,10 +270,10 @@ Object.assign(Game, {
       if (back > 0 && back < reach + r && Math.abs(lat) < r) push += (lat >= 0 ? 1 : -1) * (1 - 0.5 * Math.abs(lat) / r);
     }
     if (lock) {   // a body: the other side; a wall: the side whose boom fits further, by a clear margin (no flapping)
-      const line = Math.atan2(lock.x - p.x, lock.z - p.z), side = CONFIG.lock.side;
+      const line = Math.atan2(lock.x - p.x, lock.z - p.z), side = Math.max(CONFIG.lock.side, Math.atan2(CONFIG.lock.shoulder, dist));   // the shoulder's side, as a probe
       let want = c.lockSide;
       if (Math.abs(push) > 0.3) want = push > 0 ? 1 : -1;
-      else if (t < C.wall && boomAt(line - c.lockSide * side) > boomAt(line + c.lockSide * side) + C.flip) want = -c.lockSide;
+      else { const here = boomAt(line + c.lockSide * side); if (here < C.wall && boomAt(line - c.lockSide * side) > here + C.flip) want = -c.lockSide; }   // the shoulder's side against a wall
       if (want !== c.lockSide) { c.lockSide = want; c.sideHeld = C.hold; }   // held while the lock's swing carries it over the line
       return;
     }
@@ -298,8 +315,10 @@ Object.assign(Game, {
       high = low < 0.95 ? this.boomShare(piv.x, piv.z, height + B.lift, ox, oz, head, base, ax, az, reach) : low;
     const lifted = high > low + B.liftGain, want = lifted ? high : low;
     c.lift = snap || c.lift === undefined ? (lifted ? B.lift : 0) : c.lift + ((lifted ? B.lift : 0) - c.lift) * (1 - Math.exp(-B.heightRate * dt));
-    if (snap) c.boom = want;
-    else c.boom += (want - c.boom) * (1 - Math.exp(-(want < c.boom ? B.inRate : B.outRate) * dt));
+    // (pass 325, Aleix: "no harsh movements") a critically damped spring, not an exponential: a wall coming into the boom
+    // starts the pull-in gently instead of with a jump in speed (the hard limit below still holds the camera off walls)
+    if (snap) { c.boom = want; c.boomV = 0; }
+    else { const w = want < c.boom ? B.inRate : B.outRate, v = c.boomV || 0; c.boomV = v + (w * w * (want - c.boom) - 2 * w * v) * dt; c.boom = Math.max(0, c.boom + c.boomV * dt); }
     // height: eased toward the floor and roof margins at the camera's own place, never inside them by the hard ones
     const cy0 = base + (height + c.lift) * Math.max(c.boom, 0.5) + (1 - c.boom) * K.closeRaise;
     let x = piv.x + ox * c.boom, z = piv.z + oz * c.boom;
@@ -310,7 +329,7 @@ Object.assign(Game, {
     c.camY = Math.min(Math.max(y, flo + B.hardFloor), ceil - B.hardFloor);
     // the hard limit: never past what fits with the small margins (a wall's face, not its cushion)
     const hard = this.boomFit(piv.x, head, piv.z, x - piv.x, c.camY - head, z - piv.z, B.hardMargin);
-    if (hard < 1) { c.boom *= hard; x = piv.x + ox * c.boom; z = piv.z + oz * c.boom; c.camY = head + (c.camY - head) * hard; }   // the point on the tested line
+    if (hard < 1) { c.boom *= hard; c.boomV = 0; x = piv.x + ox * c.boom; z = piv.z + oz * c.boom; c.camY = head + (c.camY - head) * hard; }   // the point on the tested line
     c.pos.set(x, c.camY, z);
     if (snap) c.look.copy(look);
     else c.look.lerp(look, 1 - Math.exp(-K.lookRate * dt));
@@ -383,37 +402,67 @@ Object.assign(Game, {
     dist *= c.fit;
     const look = new THREE.Vector3(p.x, base + K.lookHeight, p.z);
     const lock = this.lock;
+    // (pass 325, Aleix: "Combat camera feels weird, it keeps going sideways", "overall camera smoothness, no harsh
+    // movements"; docs/camera.md) The lock-on camera as Souls and Sekiro hold it: on the player-to-target line, the player
+    // off to one side by a shoulder offset (the camera slides sideways, its heading stays on the line, so a strafe orbits
+    // the foe instead of sliding the view), turned by a critically damped spring that also carries the line's own turn
+    // (no lag in a circle, no dead zone to stick and slip), its turn rate and acceleration capped. Taking, switching and
+    // letting go of a lock glide the same way: the framing (aim, pull-back, pitch, shoulder) springs between targets.
+    if (snap) { c.yawV = 0; c.keyV = 0; c.recenter = false; c.runAhead = 0; }   // nothing turning carries over a snap (a level start, a respawn)
+    if (lock) { c.keyV = 0; c.recenter = false; }   // the camera keys rest while a lock frames the fight
+    const lockPitch = lock ? Lk.raise + Math.max(0, pitch) * 0.5 - Math.min(Lk.lookUpMax, Math.max(0, lock.height - 2) * Lk.lookUp) : pitch;
+    {
+      const fr = c.fr || (c.fr = { x: 0, z: 0, y: 0, d: 0, w: 0, sh: 0, vx: 0, vz: 0, vy: 0, vd: 0, vw: 0, vsh: 0 });
+      let gx = 0, gz = 0, gy = 0, gd = 0, gw = 0, gsh = 0;
+      if (lock) {
+        const dx = lock.x - p.x, dz = lock.z - p.z, sep = Math.hypot(dx, dz), line = Math.atan2(dx, dz), across = angDiff(c.yaw, line);
+        if (snap || !c.lockSide) c.lockSide = across < 0 ? -1 : 1;
+        else if (!(c.sideHeld > 0) && across * c.lockSide < -Lk.sideFlip) c.lockSide = -c.lockSide;
+        c.sideHeld = Math.max(0, (c.sideHeld || 0) - dt);   // a side clearView chose (pass 227) holds a moment
+        gx = dx * Lk.frame; gz = dz * Lk.frame; gy = (lock.y + lock.height * 0.55 - look.y) * Lk.frame; gw = 1; gsh = c.lockSide * Lk.shoulder;
+        gd = Math.min(Lk.maxExtra, Math.max(0, lock.height - 1.6) * Lk.sizeDist + sep * Lk.sepDist);
+        // the line's own turn rate (the orbit), carried so the spring needs no error to follow it; none across a switch
+        const rate = !snap && c.lineOf === lock && dt > 0 ? angDiff(line, c.line) / dt : 0;
+        c.line = line; c.lineOf = lock;
+        c.lineRate = snap ? 0 : (c.lineRate || 0) + (clamp(rate, -Lk.maxTurn, Lk.maxTurn) - (c.lineRate || 0)) * (1 - Math.exp(-Lk.rateSmooth * dt));
+        const goal = line + c.lockSide * Lk.side + (c.frameYaw || 0);
+        if (snap) { c.yaw = goal; c.yawV = c.lineRate; }
+        else {
+          const w = Lk.yawOmega, err = angDiff(goal, c.yaw), v = c.yawV || 0;
+          const a = clamp(w * w * err - 2 * w * (v - c.lineRate), -Lk.maxAccel, Lk.maxAccel);
+          c.yawV = clamp(v + a * dt, -Lk.maxTurn, Lk.maxTurn); c.yaw += c.yawV * dt;
+        }
+      } else { c.lineOf = null; c.lineRate = 0; }
+      if (snap || c.frSnap === undefined) { Object.assign(fr, { x: gx, z: gz, y: gy, d: gd, w: gw, sh: gsh, vx: 0, vz: 0, vy: 0, vd: 0, vw: 0, vsh: 0 }); c.frSnap = 1; }
+      else {
+        const w = Lk.frameOmega, q = (k, g) => { const vk = 'v' + k; fr[vk] += (w * w * (g - fr[k]) - 2 * w * fr[vk]) * dt; fr[k] += fr[vk] * dt; };
+        q('x', gx); q('z', gz); q('y', gy); q('d', gd); q('w', gw); q('sh', gsh);
+      }
+      look.x += fr.x; look.z += fr.z; look.y += fr.y; dist += fr.d;
+      c.shoulder = fr.sh;
+    }
     if (lock) {
-      // Behind the player, aimed between player and target; pull back for big or distant targets.
-      const dx = lock.x - p.x, dz = lock.z - p.z, sep = Math.hypot(dx, dz);
-      // Loose yaw: inside the slack the camera barely drifts, so circling the target leaves it
-      // off to one side (seeing both); only the part beyond the slack is followed firmly.
-      // It rests `side` rad off the player-target line (pass 188, PLAN Now 5), on whichever side it is already on, so the
-      // two silhouettes stand apart on screen instead of one in front of the other; it changes side only once the
-      // player has carried it `sideFlip` rad past the line.
-      const line = Math.atan2(dx, dz), across = angDiff(c.yaw, line);
-      if (snap || !c.lockSide) c.lockSide = across < 0 ? -1 : 1;
-      else if (!(c.sideHeld > 0) && across * c.lockSide < -Lk.sideFlip) c.lockSide = -c.lockSide;
-      c.sideHeld = Math.max(0, (c.sideHeld || 0) - dt);   // a side clearView chose (pass 227) holds a moment
-      const off = angDiff(line + c.lockSide * Lk.side + (c.frameYaw || 0), c.yaw);
-      const excess = Math.sign(off) * Math.max(0, Math.abs(off) - Lk.slack);
-      if (snap) c.yaw += off;
-      else c.yaw += excess * (1 - Math.exp(-Lk.camYawRate * dt)) + (off - excess) * Lk.drift * dt;
-      look.x += dx * Lk.frame; look.z += dz * Lk.frame;
-      look.y = lerp(look.y, lock.y + lock.height * 0.55, Lk.frame);
-      dist += Math.min(Lk.maxExtra, Math.max(0, lock.height - 1.6) * Lk.sizeDist + sep * Lk.sepDist);
-      pitch = Math.max(0, pitch) * 0.5 + Math.max(0, lock.height - 2) * 0.05;
+      c.lockPitch = lockPitch; pitch = lerp(pitch, lockPitch, clamp(c.fr.w, 0, 1));
     } else {
       // While the player moves (never when standing still), swing behind their facing and ease the height back to level;
       // no pull when the player runs straight at the camera. Mouse or stick input holds both off for a moment.
       this.mouseHold = Math.max(0, this.mouseHold - dt);
+      if (!snap) this.keyLook(dt);
+      if (c.yawV) { c.yaw += c.yawV * dt; c.yawV *= Math.exp(-Lk.releaseDamp * dt); if (Math.abs(c.yawV) < 1e-3) c.yawV = 0; }   // a lock let go: its turn eases out
       const moving = clamp(Math.hypot(p.vx, p.vz) / K.moveSpeed, 0, 1);
       look.x += p.vx / K.moveSpeed * K.lead * moving; look.z += p.vz / K.moveSpeed * K.lead * moving;   // lead into the run
       if (this.mouseHold <= 0 && moving > 0) {
-        c.yaw += Math.sin(angDiff(p.yaw, c.yaw)) * K.yawFollow * moving * dt;
+        // (pass 325, Aleix: "WASD movement feels too wrong, because the camera also moves to where the player is running")
+        // Only a run away from the camera swings it (none sideways or back, so A, D and S never spin it). Keys and mouse:
+        // slowly, and only once the run has held within `follow.cone` rad of the view for `follow.delay` s; a pad or touch
+        // stick: the gentle follow at once.
+        const F = K.follow, off = angDiff(p.yaw, c.yaw), stick = input.device === 'pad' || (typeof touch !== 'undefined' && (touch.move.x || touch.move.y));
+        c.runAhead = Math.abs(off) < F.cone ? (c.runAhead || 0) + dt : 0;   // (and none while standing or turning the view: below)
+        const gate = stick ? 1 : clamp((c.runAhead - F.delay) / F.ramp, 0, 1);
+        c.yaw += Math.sin(off) * Math.max(0, Math.cos(off)) * (stick ? K.yawFollow : F.keys) * gate * moving * dt;
         c.pitch += (K.levelPitch - c.pitch) * (1 - Math.exp(-K.levelRate * moving * dt));
         pitch = c.pitch;
-      }
+      } else c.runAhead = 0;
       const e = this.target();
       if (e && e.alive()) {
         const dx = e.x - p.x, dz = e.z - p.z;
@@ -421,6 +470,7 @@ Object.assign(Game, {
         look.x += dx * K.leanAmount * w; look.z += dz * K.leanAmount * w;
         dist += K.leanPullback * w; pitch += K.leanRaise * w / dist;
       }
+      if (c.fr.w > 1e-3 && c.lockPitch !== undefined) pitch = lerp(pitch, c.lockPitch, clamp(c.fr.w, 0, 1));   // a lock let go: its pitch eases back
     }
     dist += this.frameFight(dt, snap, dist);
     // A Finishing Blow: the camera leans in on it, then eases back (CONFIG.finisher.camera).
@@ -436,7 +486,7 @@ Object.assign(Game, {
     const B = W.kit ? W.kit.base : W, loX = B.minX + K.wallMargin, hiX = B.maxX - K.wallMargin, limZ = B.halfZ - K.wallMargin;
     const head = base + K.lookHeight;
     const boomAt = yaw => {   // the share (0..1) of the boom at this yaw that fits
-      const ox = -Math.sin(yaw) * dist, oz = -Math.cos(yaw) * dist;
+      const sh = c.shoulder || 0, ox = -Math.sin(yaw) * dist - Math.cos(yaw) * sh, oz = -Math.cos(yaw) * dist + Math.sin(yaw) * sh;   // the lock's shoulder too
       if (W.solids) {   // room levels: stop short of any wall, ledge, floor, roof or closed gate, in 3D
         const ty = this.camY(p.x + ox, p.z + oz, base + height, base);
         return Math.max(0, this.boomFit(p.x, head, p.z, ox, ty - head, oz));
@@ -451,8 +501,8 @@ Object.assign(Game, {
       return Math.max(0, t);
     };
     if (!snap && !swing && !(fv && fv.punch)) this.clearView(dt, dist, boomAt);   // a Finishing Blow's swing keeps its own path
-    const fx = Math.sin(c.yaw + swing), fz = Math.cos(c.yaw + swing);
-    const ox = -fx * dist, oz = -fz * dist;
+    const fx = Math.sin(c.yaw + swing), fz = Math.cos(c.yaw + swing), sh = c.shoulder || 0;
+    const ox = -fx * dist - fz * sh, oz = -fz * dist + fx * sh;   // the lock's shoulder: the camera slid to the right (+) or left, its heading kept
     if (W.solids) this.placeBoom(dt, snap, k, look, base, head, height, ox, oz, boomAt(c.yaw + swing));
     else {
       const t = boomAt(c.yaw + swing), wx = p.x + ox * t, wz = p.z + oz * t;

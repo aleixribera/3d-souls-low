@@ -173,6 +173,9 @@ function validateData({ visual = true } = {}) {
   need(num(CONFIG.camera.propMargin) && CONFIG.camera.propMargin >= 0 && CONFIG.camera.propMargin <= CONFIG.camera.wallMargin, 'CONFIG.camera.propMargin (m) from 0 to wallMargin.');
   { const Cg = CONFIG.camera.group; need(Cg && [Cg.range, Cg.pull, Cg.pullRate, Cg.turnRate, Cg.maxYaw, Cg.backRate].every(v => num(v) && v > 0) && num(Cg.near) && Cg.near >= 0 && num(Cg.maxPull) && Cg.maxPull >= 0 && Cg.edge > 0 && Cg.edge <= 1, 'CONFIG.camera.group: range, pull, pullRate, turnRate, maxYaw, backRate positive; near and maxPull 0 or more; edge above 0 to 1.'); }
   { const Cb = CONFIG.camera.boom; need(Cb && [Cb.inRate, Cb.outRate, Cb.heightRate, Cb.hardMargin, Cb.hardFloor, Cb.lift, Cb.liftGain, Cb.pivotRate].every(v => num(v) && v > 0) && num(Cb.ahead) && Cb.ahead >= 0 && num(Cb.aheadSlack) && Cb.aheadSlack >= 0 && Cb.hardMargin <= CONFIG.camera.wallMargin, 'CONFIG.camera.boom: inRate, outRate, heightRate (1/s), hardMargin, hardFloor and lift (m) and liftGain positive, hardMargin no more than wallMargin; ahead (s) and aheadSlack 0 or more.'); }
+  need(CONFIG.camera.shake && num(CONFIG.camera.shake.scale) && CONFIG.camera.shake.scale >= 0 && CONFIG.camera.shake.scale <= 1 && num(CONFIG.camera.shake.hz) && CONFIG.camera.shake.hz > 0 && CONFIG.camera.shake.hz <= 12, 'CONFIG.camera.shake: scale 0 to 1, hz above 0 to 12.');
+  { const Fo = CONFIG.camera.follow; need(Fo && ['keys', 'cone', 'ramp'].every(k => num(Fo[k]) && Fo[k] > 0) && num(Fo.delay) && Fo.delay >= 0, 'CONFIG.camera.follow: keys, cone, ramp positive; delay 0 or more.'); }
+  { const Ck = CONFIG.camera.keys; need(Ck && ['turn', 'ease', 'recenter', 'hold'].every(k => num(Ck[k]) && Ck[k] > 0), 'CONFIG.camera.keys: turn, ease, recenter, hold positive.'); }
   { const Cc = CONFIG.camera.clear; need(Cc && [Cc.minHeight, Cc.margin, Cc.probe, Cc.rate, Cc.hold].every(v => num(v) && v > 0) && Cc.wall > 0 && Cc.wall <= 1 && Cc.flip >= 0 && Cc.flip < 1, 'CONFIG.camera.clear: minHeight, margin (m), probe (rad), rate (rad/s) and hold (s) positive; wall above 0 to 1; flip 0 to under 1.'); }
   need(Number.isInteger(CONFIG.practice.maxGroup) && CONFIG.practice.maxGroup >= 2, 'Practice: maxGroup must be a whole number, 2 or more.');
   const PF = CONFIG.practice.fights;
@@ -576,6 +579,8 @@ function validateData({ visual = true } = {}) {
     'CONFIG.lock: killBeat (s, 0 to 1), levelGap (m, 0 or more), levelAngle (rad, 0 to under pi/2) and edge { inset, size } (px).');
   need(num(LK.side) && LK.side >= 0 && LK.side < Math.PI / 2 && num(LK.sideFlip) && LK.sideFlip >= 0,
     'CONFIG.lock needs side (rad, 0 to under pi/2: the lock-on camera off the player-target line) and sideFlip (rad, 0 or more).');
+  need(['shoulder', 'raise', 'lookUp', 'lookUpMax'].every(k => num(LK[k]) && LK[k] >= 0) && ['yawOmega', 'rateSmooth', 'maxTurn', 'maxAccel', 'releaseDamp', 'frameOmega'].every(k => num(LK[k]) && LK[k] > 0),
+    'CONFIG.lock: shoulder (m), raise, lookUp, lookUpMax 0 or more; yawOmega, rateSmooth, maxTurn, maxAccel, releaseDamp, frameOmega positive (pass 325).');
   need(ST && num(ST.lock) && ST.lock > 0 && ST.lock < 1 && num(ST.minTell) && ST.minTell > 0, 'CONFIG.storm needs lock (0 to 1) and minTell (s).');
   const PR = CONFIG.prisms;
   need(PR && Number.isInteger(PR.max) && PR.max >= 1 && Number.isInteger(PR.callAt) && PR.callAt >= 1 && PR.callAt <= PR.max

@@ -267,7 +267,7 @@ const Game = {
       // Death: the world slows to a stop, then the player returns to the last rested bonfire.
       this.deathTimer += dt; this.hitstop = Math.max(0, this.hitstop - dt);   // the killing blow's hit-pause still ends
       if (this.deathTimer >= CONFIG.death.respawnDelay) {   // back at the bonfire; the world resets as when resting
-        this.spawnPlayer(); this.setLock(null); this.retarget = true;
+        this.setLock(null); this.spawnPlayer(); this.retarget = true;   // the lock let go first: the camera's snap frames no old foe (pass 325)
         this.respawnEnemies();
         events.emit('respawn', { player: this.player });
         return;
@@ -350,8 +350,12 @@ const Game = {
     }
     camera.position.lerpVectors(c.prevPos, c.pos, alpha);
     if (this.shake > 0) {
-      const a = settings.cameraMotion === false ? 0 : this.shakeAmp * this.shake / this.shakeDur;
-      camera.position.x += rand(-a, a); camera.position.y += rand(-a, a); camera.position.z += rand(-a, a);
+      // (pass 325, Aleix: "overall camera smoothness, no harsh movements") a smooth tremor (two sines a hair apart on each
+      // axis, CONFIG.camera.shake) fading out, never a jump to a fresh random place each frame; none for reduced motion.
+      const S = CONFIG.camera.shake, u = this.shake / this.shakeDur, a = reducedMotion() ? 0 : this.shakeAmp * S.scale * u * u, w = 2 * Math.PI * S.hz;
+      camera.position.x += a * (Math.sin(t * w) * 0.6 + Math.sin(t * w * 1.37 + 1.1) * 0.4);
+      camera.position.y += a * (Math.sin(t * w * 1.13 + 2.3) * 0.6 + Math.sin(t * w * 0.71 + 0.4) * 0.4);
+      camera.position.z += a * 0.5 * Math.sin(t * w * 0.89 + 4.2);
       this.shake = Math.max(0, this.shake - frameDt);
     }
     camera.lookAt((this.lookAt || (this.lookAt = new THREE.Vector3())).lerpVectors(c.prevLook, c.look, alpha));

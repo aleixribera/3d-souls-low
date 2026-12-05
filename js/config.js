@@ -26,12 +26,16 @@ const CONFIG = {
     // goes at once, and a gap with no key under `gap` s keeps it (steerKeys, js/helpers.js).
     keySteer: { ease: 0.06, snap: 2.4, gap: 0.15 } },
   camera: {
-    fov: 55, lookHeight: 1.5,
+    fov: 50, lookHeight: 1.5,   // (pass 325, docs/camera.md) vertical deg; was 55 (Elden Ring 43-48)
     lead: 0.45,           // m the aim leads ahead of the player at full speed (unlocked), so the view opens where they go
     lookRate: 11,         // aim smoothing (1/s): quicker than the position, so the player never drifts out of frame
     followRate: 7,        // position smoothing (1/s)
     fitRate: 1.6,         // (pass 264) how fast (1/s) the camera eases to a fight's own distance (a zone's `view`) and back
     yawFollow: 1.15,      // how fast the camera swings behind the facing while the player moves (rad/s at 90 deg off)
+    follow: { keys: 0.45, cone: 0.95, delay: 0.8, ramp: 0.6 },
+    // (pass 325) the camera keys (js/game-view.js keyLook): U/O turn at up to `turn` rad/s, eased at `ease` (1/s); I swings
+    // it behind the player on a spring of `recenter` (1/s); either holds the auto swing off `hold` s.
+    keys: { turn: 1.9, ease: 9, recenter: 7, hold: 1.2 },   // (pass 325) keys and mouse: the swing's rate, only a run within `cone` rad of the view, after `delay` s, eased in over `ramp` s
     moveSpeed: 3,         // planar speed (m/s) at which the swing and the auto-levelling reach full strength; none standing still
     levelPitch: 0, levelRate: 1.4,   // auto-levelling: the camera height eases back to this pitch (1/s) while the player moves
     leanRange: 11, leanAmount: 0.38, leanPullback: 1.4, leanRaise: 0.5,
@@ -46,12 +50,14 @@ const CONFIG = {
     // `outRate` (1/s) toward what fits now and from where the player will be `ahead` s on (that one `aheadSlack` looser);
     // only `hardMargin` m from a wall, or `hardFloor` m from a floor or roof, moves it at once. Its height eases at `heightRate`.
     // Where the boom raised `lift` m fits `liftGain` further (clutter behind the player), it rises over it.
-    boom: { inRate: 10, outRate: 2.5, ahead: 0.35, aheadSlack: 0.15, hardMargin: 0.2, hardFloor: 0.25, heightRate: 6, lift: 1.6, liftGain: 0.25,
+    boom: { inRate: 14, outRate: 3.5,   // (pass 325) now spring rates (1/s), critically damped
+            ahead: 0.35, aheadSlack: 0.15, hardMargin: 0.2, hardFloor: 0.25, heightRate: 6, lift: 1.6, liftGain: 0.25,
             pivotRate: 14 },   // how fast (1/s) the trailing pivot closes on the player while something stands between them
     // (pass 227, js/game-view.js clearView) the camera swings off a body (at least `minHeight` m tall, `margin` m past its
     // body) standing between it and the player, and off a wall that cuts its boom below `wall` of its length (testing
     // 1-3 `probe` rad to each side): unlocked at up to `rate` rad/s (not while the player turns it); locked, the lock rests
     // on the other side when that side's boom fits `flip` further, held `hold` s while the camera swings over.
+    shake: { scale: 0.6, hz: 7 },   // (pass 325, js/game.js render) a shake's tremor: its amp x `scale`, at about `hz`
     clear: { minHeight: 2.2, margin: 0.35, wall: 0.7, probe: 0.5, rate: 2.2, flip: 0.15, hold: 1.2 },
     // Camera feel (js/camera-feel.js, drawing only; the "Camera motion" option turns it off): critically damped springs
     // of stiffness `omega` (1/s). Offsets in m, rolls in rad, fov in degrees. A swing nudges forward (`swing`, heavies
@@ -77,8 +83,8 @@ const CONFIG = {
               flurry: [-0.8, 0.02], drill: [-1.0, 0.02], stitch: [-1.0, 0.03], boomerang: [-0.8, 0.02], clones: [-1.6, 0.04], iai: [-2.2, 0.05],
               undying: [2, 0.08], ward: [-1.2, 0.03], answer: [-2, 0.06], husk: [1.6, 0.05], seal: [0.8, 0] } },
   },
-  zoom: { min: 2.6, max: 12, default: 4.6, rate: 7,
-          heightRatio: 0.5 },   // camera height = distance * heightRatio
+  zoom: { min: 2.6, max: 12, default: 4.2, rate: 7,   // (pass 325, docs/camera.md) default was 4.6 (Elden Ring 4.0)
+          heightRatio: 0.45 },   // camera height = distance * heightRatio (pass 325: was 0.5, a little lower; 0.42 hid the player behind deck edges)
   mouse: { yawPerPx: 0.0006, pitchPerPx: 0.0005, holdTime: 1.6, pitchMin: -0.3, pitchMax: 0.7 },
   // Gamepad (standard layout). Sticks: dead zone, then rescaled to 0..1. Camera speeds are rad/s at full
   // tilt and sensitivity 5 (the Options value scales them like the mouse). A flick switches lock-on target
@@ -109,13 +115,18 @@ const CONFIG = {
              { id: 'flask', code: 'TouchFlask', top: 1, size: 44 },
              { id: 'pause', code: null, top: 0, size: 44 },
            ] },
-  lock: { range: 16, breakRange: 21, lostTime: 1.0, turnRate: 12, camYawRate: 5, frame: 0.45,
+  lock: { range: 16, breakRange: 21, lostTime: 1.0, turnRate: 12, frame: 0.45,
           coverTime: 1.5,             // a target hidden behind cover (not a closed gate) stays locked this long
           // Always-retarget's pick (Game.retargetPick): score = distance from the middle of the screen (0 middle,
           // 1 edge; `offScreenScore` if off it but in front) + distance from the player / `retargetDistance` m.
           retargetDistance: 10, offScreenScore: 1.5,
-          slack: 0.12, drift: 0.6,    // camera yaw slack (rad) and the slow drift inside it (1/s)
-          side: 0.55, sideFlip: 0.2,  // rad the camera rests off the player-target line (its side kept until carried `sideFlip` past it)
+          // (pass 325, docs/camera.md) The locked camera sits `side` rad off the player-target line, `raise` higher (a share of its distance), and slides `shoulder` m
+          // sideways (its side kept until carried `sideFlip` past it), turned by a critically damped spring of `yawOmega`
+          // (1/s) that carries the line's own turn (smoothed at `rateSmooth`), at most `maxTurn` rad/s and `maxAccel` rad/s2;
+          // a lock let go eases its turn out at `releaseDamp`. Its framing (aim, pull-back, pitch, shoulder) springs at
+          // `frameOmega` between targets. A target taller than 2 m tilts the view up `lookUp` per m, at most `lookUpMax`.
+          side: 0.15, sideFlip: 0.2, shoulder: 0.9, raise: 0.08, yawOmega: 6, rateSmooth: 12, maxTurn: 4, maxAccel: 14, releaseDamp: 5,
+          frameOmega: 7, lookUp: 0.04, lookUpMax: 0.12,
           autoRange: 9,               // first-encounter auto lock-on distance
           // (pass 273, Aleix's notes 7 and 8) After a kill the lock waits `killBeat` s (the kill lands on screen), then goes
           // to the foe holding the attack turn, else the nearest in view. A foe (not a boss) locks only on the player's
