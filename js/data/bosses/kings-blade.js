@@ -31,11 +31,11 @@
 // cape, a long sword with a swept gold hilt and a big round shield with a gold seven-pointed star. Frostgate's rime
 // (`frost`) grows over the shield, the pauldron and the bicorne in his second phase.
 {
-  const PST = { chest: [0.03, 0, 0], neck: [0.04, 0, 0], head: [0.02, 0, 0], armR: [-0.12, 0, 0], elbowR: [-0.25, 0, 0],
-    armL: [-0.05, 0, 0], elbowL: [-1.45, 0, 0], weapon: [0, 0, 0] };   // upright; the shield carried before him at the hip
+  const PST = { spin: [0, -0.1, 0.03], chest: [0.03, 0.16, -0.04], neck: [0.04, 0, 0], head: [0.02, -0.06, 0.04], armR: [-0.12, 0, 0], elbowR: [-0.25, 0, 0],
+    armL: [-0.05, 0, 0], elbowL: [-1.45, 0, 0], weapon: [0, 0, 0], legL: [-0.1, 0, 0.04], kneeL: [0.2, 0, 0], legR: [0.02, 0, -0.03] };   // upright; the shield carried before him at the hip; (pass 452) his weight on the right leg, hips and shoulders turned against each other: not a doll's stance
   const flat = (tint, decay = 0) => ({ tex: 'abbeyLinen', tint, decay });
   const bonesOf = {
-    head: ['mask', 'eye', 'dark', 'hair', 'trim', 'hat', 'gold', 'plume', 'frost'], neck: ['dark'],
+    head: ['mask', 'skin', 'eye', 'dark', 'hair', 'trim', 'hat', 'gold', 'plume', 'frost'], neck: ['dark'],
     chest: ['coat', 'trim', 'fur', 'steel', 'gold', 'frost'], spin: ['coat', 'trim', 'trousers'],
     armL: ['coat'], armR: ['coat'], elbowL: ['coat', 'steel', 'boots', 'shield', 'gold', 'back', 'frost'], elbowR: ['coat', 'trim', 'boots'],
     legL: ['trousers'], legR: ['trousers'], kneeL: ['boots', 'steel'], kneeR: ['boots', 'steel'],
@@ -44,9 +44,11 @@
   MODEL_DEFS.kingsBlade = {
     extends: 'hollowBase', faction: 'frostgate', budget: 'boss', fit: 1.0, limbSides: 8, rim: 0.5,
     limbs: {},   // both arms the rig's own length: the figure is built with both elbows at 1.25 (hollowBase's long left arm is not his)
-    proportions: { shoulderX: 0.39, torsoW: 0.22, torsoD: 0.16, armR: 0.065, legR: 0.085, headR: 0.15, handR: 0.06, footLen: 0.32 },
+    proportions: { shoulderX: 0.35, torsoW: 0.22, torsoD: 0.16, armR: 0.065, legR: 0.085, headR: 0.15, handR: 0.06, footLen: 0.32 },
     posture: PST,
+    stature: { legs: 1.25, arms: 1.05, head: 1.1, hem: 0.6, neck: 0.05 },   // (pass 452) long legs and a neck (judges 442: a doll's body, no neck)
     materials: {
+      skin: { tex: 'paleSkin', tint: 0xd8a090, decay: 0.15 },   // (pass 452) his own jaw under the half mask
       mask: { tex: 'abbeyLinen', tint: 0x8a96aa, value: 0.6, decay: 0, rim: 0.25 },   // a gunmetal duelling mask, black sockets round the lit slits (pass 434; pass 291's pale mask read as a blank); (pass 442) plain and even, a value step down (in cel the tint is the hue, the texture the value) with a low rim, so its bands show the brow, nose and jaw (rogueSteel's mottling and a pale rim read to the figure judges as a blank or crude face)
       eye: { glow: 0xc8f6ff },   // ice-blue light in the mask's slits
       dark: { tex: 'ashSoot', tint: 0x14141c, decay: 0.2 },

@@ -43,6 +43,24 @@ def hexof(c):
     return (int(s[0] * 255) << 16) | (int(s[1] * 255) << 8) | int(s[2] * 255)
 
 obs = [o for o in bpy.context.scene.collection.objects if o.type == 'MESH']
+# (pass 452) STATURE=legs=1.3,head=1.15,neck=0.04: the model's js stature (js/bodykit.js statureOf) applied here, so the
+# fast still has the game's proportions: legs stretched between the foot line and the hips, all above lifted, the head
+# scaled about its bone. The rig's rest heights: hips 0.9, the foot line 0.12, the head bone 1.69 (Blender z = game y).
+ST = dict((kv.split('=')[0], float(kv.split('=')[1])) for kv in os.environ.get('STATURE', '').split(',') if '=' in kv)
+if ST:
+    legs, hd, nk = ST.get('legs', 1.0), ST.get('head', 1.0), ST.get('neck', 0.0)
+    hip0, FY = 0.9, 0.12; lift = hip0 * legs - hip0; stretch = (hip0 * legs - FY) / (hip0 - FY)
+    for o in obs:
+        bone = o.name.split(':')[-1].split('__')[0]; mw = o.matrix_world; inv = mw.inverted()
+        for v in o.data.vertices:
+            w = mw @ v.co
+            if bone == 'head': w = Vector((0, 0, 1.69)) + (w - Vector((0, 0, 1.69))) * hd; w.z += nk
+            if bone in ('legL', 'legR', 'kneeL', 'kneeR', 'spin'):
+                w.z = w.z if w.z < FY else (FY + (w.z - FY) * stretch if w.z <= hip0 else w.z + lift)
+            else: w.z += lift
+            v.co = inv @ w
+        o.data.update()
+    bpy.context.view_layer.update()
 for o in obs:
     slot = o.name.split('__')[-1].split('.')[0]
     if slot in hide or slot == 'frost': bpy.data.objects.remove(o); continue

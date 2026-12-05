@@ -25,14 +25,14 @@ import toon_props as TP
 import sdf_blender as SB
 
 SB.OPEN[0] = 0
-COL = {'mask': (0.36, 0.4, 0.47), 'eye': (0.6, 0.95, 1.0), 'dark': (0.01, 0.012, 0.02), 'hair': (0.03, 0.025, 0.03), 'hat': (0.02, 0.02, 0.025),
+COL = {'mask': (0.36, 0.4, 0.47), 'skin': (0.72, 0.52, 0.44), 'eye': (0.6, 0.95, 1.0), 'dark': (0.01, 0.012, 0.02), 'hair': (0.03, 0.025, 0.03), 'hat': (0.02, 0.02, 0.025),
        'coat': (0.04, 0.07, 0.26), 'trim': (0.55, 0.05, 0.05), 'gold': (1.0, 0.72, 0.12), 'trousers': (0.03, 0.035, 0.1),
        'boots': (0.015, 0.012, 0.012), 'steel': (0.32, 0.36, 0.43), 'plume': (0.9, 0.94, 1.0), 'shield': (0.06, 0.12, 0.42),
        'back': (0.08, 0.06, 0.05), 'blade': (0.9, 0.95, 1.0), 'grip': (0.1, 0.05, 0.03), 'frost': (0.5, 0.78, 0.98), 'fur': (0.16, 0.14, 0.13)}
 R = FK.FigureRig('kingsBlade:', COL)
-SX, EL, WR, FY = 0.39, 1.25, 0.95, 0.93
+SX, EL, WR, FY = 0.35, 1.25, 0.95, 0.93
 h = 2.0
-B = Body(dict(h=h, head=0.07, neck=0.026, hy=0.0, legs=0.46, shz=0.795, sw=0.185, chest=0.16, waist=0.068, hips=0.088, depth=0.7,
+B = Body(dict(h=h, head=0.07, neck=0.026, hy=0.0, legs=0.46, shz=0.795, sw=0.165, chest=0.138, waist=0.082, hips=0.09, depth=0.74,
               hand=1.4, limb=0.92, fore=1.0, leg_r=0.74, belly=0.0,
               arms={'r': dict(el=P(-SX, EL, 0.0), fist=P(-SX, FY, 0.0), a=(0, -1, 0)), 'l': dict(el=P(SX, EL, 0.0), fist=P(SX, FY, 0.0), a=(0, -1, 0))},
               stance=0.08, feet={'r': P(-0.16, 0.06, 0.0), 'l': P(0.16, 0.06, 0.0)}), roles=('mask', 'eye', 'dark'), extra=(0.24, 0.2, 0, 0.24, 0.2, 0.2))
@@ -74,14 +74,31 @@ for sx in (-1, 1):
     mk.sub(ellipsoid(c, (0.22 * u, 0.2 * u, 0.15 * u), frame((0, -1, 0), (math.cos(0.3 * sx), 0, -math.sin(0.3 * sx)))), 0.04 * u)   # deep sockets, slanted down to the nose
     ey.add(ellipsoid(c + v3((0, -0.05 * u, 0.0)), (0.2 * u, 0.08 * u, 0.065 * u), frame((0, -1, 0), (math.cos(0.32 * sx), 0, -math.sin(0.32 * sx)))), 0.0)   # the slit, cold light
     so.add(ellipsoid(c + v3((0, 0.05 * u, 0.0)), (0.24 * u, 0.12 * u, 0.17 * u), frame((0, -1, 0), (math.cos(0.3 * sx), 0, -math.sin(0.3 * sx)))), 0.03 * u)   # (pass 434) the socket black round it, so the eye reads at the game camera
-mk.sub(rbox(H(0, -0.9, -0.62), (0.24 * u, 0.12 * u, 0.012 * u), frame((0, -1, 0)), rad=0.01 * u), 0.01 * u)   # a thin closed mouth
-so.add(rbox(H(0, -0.86, -0.62), (0.22 * u, 0.06 * u, 0.02 * u), frame((0, -1, 0)), rad=0.015 * u), 0.0)   # (pass 442) the mouth's slot in black, so the face has a mouth at the game camera
 for sx in (-1, 1):
     mk.add(chain([H(sx * 0.5, -0.5, -0.5), H(sx * 0.3, -0.66, -0.9), H(0, -0.72, -1.05)], [0.07 * u, 0.06 * u, 0.06 * u]), 0.08 * u)   # (pass 442) the mask's jaw edge, a ridge from cheek to chin
 # (pass 442) no hollow cheeks and no cut: the cel bands broke them into blotches the figure judges read as a crude face
-R.put('head', 'mask', surface(mk, 760, 5, 2))   # (pass 442) lighter smoothing: the heavy pass melted brow, nose and jaw into one blank
+# (pass 452) a domino mask: steel over the brow and round the eyes only; under it his own face, the sculpt the mask had
+# (cheekbones, the long nose, the jaw's ridge, the chin) in skin, a hard mouth, a cleft chin and a thin dark moustache
+# (the judges, six rounds of pass 442 and pass 452's first: any mask over the lower face read as "a flat featureless slab")
+full = mk.copy('skin')
+ZM = H(0, 0, -0.08)[2]
+def under(x, y, z): return (ZM + 0.12 * (x / u) ** 2 * u + 0.18 * u * np.exp(-(x / (0.16 * u)) ** 2)) - z   # the edge rises over the nose's bridge
+mk.clip(Prim(under, v3((-9, -9, -9)), v3((9, 9, 9))), 0.02 * u)
+sk = full
+for sx in (-1, 1):
+    sk.add(chain([H(sx * 0.62, -0.05, -0.3), H(sx * 0.5, -0.38, -0.82), H(sx * 0.16, -0.64, -1.02)], [0.1 * u, 0.1 * u, 0.09 * u]), 0.12 * u)   # the jaw's line, ear to chin
+    sk.add(ellipsoid(H(sx * 0.22, -0.96, -0.36), (0.1 * u, 0.06 * u, 0.06 * u)), 0.06 * u)   # a nostril's wing
+sk.add(rbox(H(0, -0.6, -1.0), (0.26 * u, 0.2 * u, 0.18 * u), frame((0, -1, 0.25)), rad=0.14 * u), 0.18 * u)      # a square chin, set forward
+sk.sub(ellipsoid(H(0, -0.86, -1.08), (0.04 * u, 0.1 * u, 0.1 * u)), 0.03 * u)                                  # the chin's cleft
+sk.merge(mk, 0.01 * u, op='sub')
+mo = Field(sk.g, 'mouth'); mo.add(rbox(H(0, -0.86, -0.68), (0.24 * u, 0.1 * u, 0.026 * u), frame((0, -1, 0)), rad=0.02 * u)); sk.merge(mo, 0.012 * u, op='sub')
+so.add(rbox(H(0, -0.8, -0.68), (0.22 * u, 0.06 * u, 0.02 * u), frame((0, -1, 0)), rad=0.014 * u), 0.0)       # the mouth, one dark line
+for sx in (-1, 1):   # a thin moustache, black as his hair: a line across the lip that survives the cel bands
+    so.add(chain([H(sx * 0.03, -0.98, -0.52), H(sx * 0.2, -0.96, -0.56), H(sx * 0.34, -0.86, -0.66)], [0.035 * u, 0.04 * u, 0.02 * u], 0.01 * u), 0.01 * u)
+R.put('head', 'skin', surface(sk, 900, 4, 2))
+R.put('head', 'mask', surface(mk, 600, 5, 2))   # (pass 442) lighter smoothing: the heavy pass melted brow, nose and jaw into one blank
 R.put('head', 'eye', surface(ey, 120, 2, 1))
-R.put('head', 'dark', surface(so, 160, 2, 1))
+R.put('head', 'dark', surface(so, 260, 2, 1))
 hair = F('hair')
 hair.add(ellipsoid(H(0, 0.28, 0.25), (0.92 * u, 0.82 * u, 0.9 * u)), 0.1 * u)        # black hair close behind the mask
 hair.add(chain([H(0, 0.75, -0.2), H(0, 0.95, -0.8), H(0, 0.98, -1.5)], [0.22 * u, 0.18 * u, 0.12 * u]), 0.12 * u)   # the queue, tied
@@ -119,7 +136,7 @@ R.put('neck', 'dark', surface(neck, 100))
 coat = F('coat'); pad = 0.016 * h
 HEM, BELT = 0.3, 1.0
 FK.torso(B, coat, pad, bottom=BELT - 0.1)
-for s_ in (-1, 1): coat.add(sphere(P(s_ * SX * 0.93, 1.5, 0.0), 0.1), 0.07)   # the coat's shoulder seam over the arm's top
+for s_ in (-1, 1): coat.add(sphere(P(s_ * SX * 0.93, 1.5, 0.0), 0.075), 0.06)   # the coat's shoulder seam over the arm's top ((pass 452) smaller: the judges' slab shoulders)
 rh_, dp_ = B.P['hips'] * h, B.P['depth']
 sk = F('skirt')
 srows = [(HEM - 0.06, rh_ * 2.1, rh_ * dp_ * 2.3, 0.0), (0.55, rh_ * 1.72, rh_ * dp_ * 1.95, 0.0), (0.8, rh_ * 1.38, rh_ * dp_ * 1.4, 0.0), (BELT + 0.06, rh_ * 1.1 + pad, rh_ * dp_ * 1.12 + pad, 0.0)]

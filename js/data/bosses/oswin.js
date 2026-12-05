@@ -37,12 +37,16 @@
 MODEL_DEFS.oswinFirstCrown = {
   extends: 'hollowBase', faction: 'ironbound', budget: 'boss', fit: 1.0, limbSides: 8, rim: 0.5,
   limbs: {},   // both arms the rig's own length (the figure is built with both elbows at 1.25)
-  proportions: { shoulderX: 0.4, torsoW: 0.28, torsoD: 0.2, armR: 0.08, legR: 0.09, headR: 0.14, handR: 0.07, footLen: 0.32 },
+  // (pass 452) a king who stands tall: long legs, a head that holds its own over the ruff (judges 448: "stiff, doll-like" on the stock legs)
+  stature: { legs: 1.3, arms: 1.06, head: 1.15, hem: 1, neck: 0.03 },
+  skirt: { from: 0.9, to: 0.42, take: 0.5, width: 0.12 },   // the frock's skirts move as cloth over his thighs
+  proportions: { shoulderX: 0.34, torsoW: 0.28, torsoD: 0.2, armR: 0.08, legR: 0.09, headR: 0.14, handR: 0.07, footLen: 0.32 },
   // he looms a little: chest bowed, the masked head forward and tipped down at you
-  posture: { chest: [0.06, 0.08, 0], neck: [0.1, -0.06, 0], head: [-0.04, -0.1, 0.08], armL: [0, 0, 0.14], elbowL: [-0.6, 0, 0], elbowR: [-0.35, 0, 0] },   // (pass 448) a showman's lean, the free hand out from his side: not a doll's stance
+  posture: { spin: [0, -0.12, 0.04], chest: [0.06, 0.24, -0.05], neck: [0.1, -0.06, 0], head: [-0.04, 0.12, 0.1], armL: [0.25, 0.2, 0.55], elbowL: [-1.5, 0, 0], elbowR: [-0.35, 0, 0],
+    legL: [-0.12, 0, 0.05], kneeL: [0.22, 0, 0], legR: [0.02, 0, -0.03] },   // (pass 448) a showman's lean, the free hand out from his side; (pass 452) his face turned to his left, toward the light; hips turned and shoulders turned back across them, the free fist on his hip; his weight on the right leg, the left knee eased: not a doll's stance
   materials: {
     skin: { tex: 'paleSkin', tint: 0xe0a088, decay: 0.2 },                   // his own face under the mask, flushed
-    mask: { tex: 'abbeyLinen', tint: 0xf4eee4, decay: 0, rim: 0.3 },         // porcelain, plain (pass 442: a mottled mask read as a blotchy face)
+    mask: { tex: 'abbeyLinen', tint: 0xd6cdc2, decay: 0, rim: 0.2 },         // porcelain, plain (pass 442: a mottled mask read as a blotchy face); (pass 452) a value step down: at dusk the near-white blew out flat and hid the brow and nose
     paint: { tex: 'abbeyLinen', tint: 0xc0122c, decay: 0 },                  // the crimson diamonds through the eyes
     eye: { glow: 0xffd060 },                                                 // small gold lights deep in the mask's holes
     dark: { tex: 'ashSoot', tint: 0x140a12, decay: 0.1 },                    // the open mouth, the sockets, the ermine's tails
@@ -56,7 +60,7 @@ MODEL_DEFS.oswinFirstCrown = {
     robe: { tex: 'abbeyLinen', tint: 0xf030a0, decay: 0.1, double: true, rim: 0.3 },   // the mantle, magenta velvet
     ermine: { tex: 'abbeyLinen', tint: 0xf4f0e8, decay: 0 },   // (margitFur drew it dark at dusk)
     glove: { tex: 'abbeyLinen', tint: 0xf0ece4, decay: 0.15 },
-    breeches: { tex: 'abbeyLinen', tint: 0xe8e0cc, decay: 0.2 },
+    breeches: { tex: 'duelistVelvet', tint: 0x4a2058, decay: 0.15 },   // (pass 452) deep plum with a gold stripe: the pale ones read as bare legs
     boots: { tex: 'ashSoot', tint: 0x1a1418, decay: 0, rim: 0.4 },
     rocket: { tex: 'abbeyLinen', tint: 0xf0e4c8, decay: 0.1, rim: 0.5 },     // the sceptre's rockets, paper white: the tell's slot (pass 448, bars judge: red rockets read as a red tell before every blue blow)
     ribbon: { tex: 'duelistVelvet', tint: 0x4a1866, decay: 0.2 },
@@ -68,11 +72,11 @@ MODEL_DEFS.oswinFirstCrown = {
   body: { torso: null, pelvis: null, arms: null, legs: null, head: null, neck: null, hands: null, feet: null },
   parts: Object.entries({
     head: ['skin', 'mask', 'paint', 'eye', 'dark', 'hair', 'gold', 'spark'], neck: ['skin'],
-    chest: ['coat', 'ruff', 'belt', 'gold'], spin: ['coat', 'breeches', 'gold'],
+    chest: ['coat', 'puff', 'ruff', 'belt', 'gold'], spin: ['coat', 'breeches', 'gold'],
     capeA: ['robe', 'ermine', 'dark'], capeB: ['robe'], capeC: ['robe', 'gold'],
-    armL: ['puff', 'gold'], armR: ['puff', 'gold'],
+    armL: ['coat', 'puff', 'gold'], armR: ['coat', 'puff', 'gold'],
     elbowL: ['coat', 'gold', 'glove', 'burn'], elbowR: ['coat', 'gold', 'glove', 'burn'],
-    legL: ['breeches'], legR: ['breeches'], kneeL: ['boots', 'gold'], kneeR: ['boots', 'gold'],
+    legL: ['breeches', 'gold'], legR: ['breeches', 'gold'], kneeL: ['boots', 'gold'], kneeR: ['boots', 'gold'],
     weapon: ['gold', 'rocket', 'ribbon', 'spark', 'ruff'],
   }).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `oswin:${bone}__${s}`, bone, slot: s, tile: 0.42,
     ...(bone === 'weapon' ? { weapon: true } : {}) }))),

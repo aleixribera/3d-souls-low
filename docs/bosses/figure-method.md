@@ -10,9 +10,12 @@ page is the shared way out. A boss pass reads it before it builds a figure.
 
 On the same `toon.Body` (the rig's rest pose, so every key pose, `softJoints` and the bake still fit `js/rig.js`):
 
-- **Anatomy, not primitives.** `torso()` is a ribcage widest under the arms, ribs narrowing to the waist, a belly, a
-  pelvis, pecs with a shelf under them, glutes, lats tapering the back and traps sloping from the neck to the
-  shoulders. `arm()` is a core that tapers from shoulder to wrist with a deltoid cap, biceps, triceps, a narrow elbow
+- **Anatomy, not primitives.** `torso()` (pass 452) is a loft of shaped sections (`section_loft`: each height a
+  superellipse with its own front and back depth), not a stack of ellipsoids: a pelvis wide at the hip bones with the
+  seat behind, a waist narrower and shallower than both, a ribcage widening to a chest whose front squares into a
+  plane, a back flat between the blades, the top falling to the neck; pecs with a shelf under them, shoulder blades,
+  lats and traps on it, and `belly` for a paunch low in front (a round section at every height is what the judges
+  called a barrel). `arm()` is a core that tapers from shoulder to wrist with a deltoid cap, biceps, triceps, a narrow elbow
   and the forearm's swell below it. `leg()` has quads sweeping out, the inner teardrop over the knee, hamstrings, a calf
   high on the back of the shin and a thin ankle. Each takes `pad`: a garment is the body grown by its pad, so a coat
   keeps the chest, the waist and the slope of the shoulders under it.
@@ -43,14 +46,38 @@ loop that repeats until it is inside (the decimator falls short of its ratio on 
 1. Change the shared anatomy on the bare body first: `blender -b --factory-startup -P tools/blender/figure_render.py --
    figure_mannequin <out.png> [yaw]` (front three-quarter at 25, side at 90).
 2. The boss in Blender's cel look, fast (under a minute): `figure_render.py -- <stem> <out.png> [yaw] [height] [hide]`
-   (`hide`: slots left out, e.g. `boots,trousers` to find what pokes through a skirt). Its bands come from the surface
+   (`hide`: slots left out, e.g. `boots,trousers` to find what pokes through a skirt); `STATURE=legs=..,head=..,neck=..`
+   gives it the model's js `stature`, so the still has the game's proportions. Its bands come from the surface
    normal (shadow, mid, lit) and an ink hull; the hull can show as black specks in deep fold valleys that the game's
    screen-space ink never draws.
-3. The game's own frame, the one the judge sees: `STYLE=cel VIEW=figure TILE=900x1200 node tools/anim-strip.cjs
+3. The game's own frame, the one the judge sees (the camera steps back for a stature's longer legs): `STYLE=cel VIEW=figure TILE=900x1200 node tools/anim-strip.cjs
    boss:<attackId> <out.jpg> 1 1 1 900 1200` (his stance as an attack begins, the whole body from the front
    three-quarter).
 4. The blind judge: `node tools/figure-sheet.cjs <frame> <reference>` (a shipped game's finished figure, full body), three
    fresh judges, most decide. Fix the one giveaway they name and shoot again.
+
+## What made the difference (pass 452)
+
+Every kit boss failed on the body, and the cause was as much the figure's build and the game's drawing as its sculpt:
+- **Proportions first.** The shared skeleton has short legs (hips at 0.9 m on a figure over 2 m); a boss with no
+  `stature` stands on them, and wide shoulders, a ruff and puffs on top read as a doll or a nutcracker whatever the
+  anatomy. Give every boss a `stature` (longer legs, a head that holds its own, a little neck) and narrower shoulders
+  (`proportions.shoulderX` and the script's `SX`, `sw`, `chest` together), and check them in the fast still with
+  `STATURE=`.
+- **A torso of shaped sections** (`section_loft`), not ellipsoids: a waist that pinches in depth as well as width, a
+  chest whose front is a plane. Seen at the game camera this cured "barrel torso" on both bosses.
+- **Layers over shading.** On Normal the game inks only where depth jumps (`styles.js` cel `sceneDepth`), and a coat lit
+  from the front falls into one band: its sculpted chest and folds don't show. What shows is where one layer lies over
+  another (a plastron, lapels, a sash and its knot, a cuff, a skirt's lip), so build a garment as layers with edges
+  that stand proud, and make folds deep enough to break the depth.
+- **Nothing boxy on the shoulders.** Gored puffs, big epaulette boards and a coat's shoulder ball read as "slab
+  shoulders" in grey: a fitted sleeve over the arm's own muscles and a small roll at the seam do the same job.
+- **A face of its own.** A mask over the lower face reads as "a flat featureless slab"; a half or domino mask over the
+  brow and eyes, with the man's own nose, mouth and jaw under it, reads as a face. On a white mask the sculpt washes
+  out at dusk: painted dark lines (brows, a moustache, a mouth) are what read. The face keeps its triangles when the
+  budget trims the rest.
+- **A stance, not a rest pose.** The judge's frame is his stance: a `posture` with the weight on one leg, the hips and
+  shoulders turned against each other and the head turned to the camera side.
 
 ## What the judges caught (keep adding)
 

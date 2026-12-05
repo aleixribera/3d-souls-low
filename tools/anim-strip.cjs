@@ -222,7 +222,9 @@ const REPEAT = Math.max(1, +process.env.REPEAT || 1), VIEW = process.env.VIEW ||
         if (view === 'front') aim = () => { cam.pos.set(e.x + 5.5 * k, 1.0 * k, e.z + 2.6 * k); cam.look.set(e.x, 0.8 * k, e.z); };
         // (pass 442) VIEW=figure: his whole body from the front three-quarter at eye level, the player far off out of frame:
         // the still a figure's blind judge sees (docs/bosses/figure-method.md; frames=1 is his stance as the attack begins)
-        if (view === 'figure') aim = () => { cam.pos.set(e.x + 2.5 * k, 1.2 * k, e.z + 1.45 * k); cam.look.set(e.x, 1.02 * k, e.z); };
+        // (pass 452) a stature's longer legs (rig.hipY over the skeleton's 0.95) make him taller: the camera steps back to keep the whole body
+        const tall = view === 'figure' ? k * (1 + Math.max(0, ((e.rig && e.rig.hipY) || 0.95) - 0.95) / 2.1) : k;
+        if (view === 'figure') aim = () => { cam.pos.set(e.x + 2.5 * tall, 1.2 * tall, e.z + 1.45 * tall); cam.look.set(e.x, 1.02 * tall, e.z); };
         // (pass 136) the attack itself, not what it breaks off into: the player stands beyond reach, past a hit's `abort`
         // distance, so the Gate Drop turned into Shoulder the Gate mid-wind-up (its red halo going blue, judge bars-1)
         for (const h of a.hits) if (h.abort) h.abort = { ...h.abort, beyond: Infinity };

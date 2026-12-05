@@ -21,24 +21,57 @@ import toon_rig
 from toon_rig import Rig
 
 # ---- anatomy ----------------------------------------------------------------------------------------------------------
-def torso(B, f, pad=0.0, chest=1.0, waist=1.0, hips=1.0, traps=1.0, pecs=1.0, lats=1.0, top=None, bottom=None):
-    """A torso of masses, grown by `pad` (a garment over it): ribcage, pecs, belly, pelvis and glutes, traps sloping from
-    the neck to the shoulders, lats tapering the back to the waist. Arms are separate fields (arm())."""
-    h, P = B.h, B.P; d = P.get('depth', 0.72)
+def section_loft(rows, box):
+    """A body of horizontal superellipses: rows [(z, rx, ry_front, ry_back, cy, n)] bottom to top, curved through by
+    Catmull-Rom (toon.smooth_rows). n = 2 is an ellipse; above 2 the section squares off into planes (a chest's front, a
+    back's flat between the blades) with rounded corners, which is what an ellipse loft can never give: the judges'
+    "barrel torso" is a body of round sections. Distance is the section's norm over its gradient (good near the surface)."""
+    from toon import smooth_rows
+    rows = smooth_rows(sorted(rows, key=lambda r: r[0])); zs = np.array([r[0] for r in rows])
+    cols = [np.array([r[i] for r in rows]) for i in range(1, 6)]
+    def f(x, y, z):
+        zc = np.clip(z, zs[0], zs[-1]); rx, rf, rb, cy, n = (np.interp(zc, zs, c) for c in cols)
+        ly = y - cy; ry = np.where(ly < 0, rf, rb)
+        ax, ay = np.abs(x) / rx + 1e-9, np.abs(ly) / ry + 1e-9
+        k = (ax ** n + ay ** n) ** (1.0 / n)
+        kk = k ** (1.0 - n); gx, gy = ax ** (n - 1) * kk / rx, ay ** (n - 1) * kk / ry
+        d = (k - 1.0) / np.maximum(np.sqrt(gx * gx + gy * gy), 1e-6)
+        return np.maximum(d, np.maximum(zs[0] - z, z - zs[-1]))
+    return Prim(f, *box)
+
+def torso(B, f, pad=0.0, chest=1.0, waist=1.0, hips=1.0, traps=1.0, pecs=1.0, lats=1.0, belly=0.0, top=None, bottom=None):
+    """A torso grown by `pad` (a garment over it). Pass 452: a loft of shaped sections, not a stack of ellipsoids (the
+    judges' "barrel torso", passes 442-448): a pelvis wide at the hip bones with the seat behind, a waist that really
+    pinches (narrower and shallower than both), a ribcage that widens to the chest, the chest's front a plane (a squared
+    section) with a pec shelf under it, the back flat between the shoulder blades, and the top falling from the shoulder
+    to the neck. belly > 0 adds a paunch low in front (a king's, a brute's). Arms are separate fields (arm())."""
+    h, P = B.h, B.P; d = P.get('depth', 0.72); p = pad
     cw, ww, hw = P.get('chest', 0.14) * h * chest, P.get('waist', 0.11) * h * waist, P.get('hips', 0.12) * h * hips
-    zt, zh = B.sh_z, B.hip; L = zt - zh; p = pad
+    zt, zh = B.sh_z, B.hip; L = zt - zh
+    rows = [(-0.36, hw * 0.2, hw * d * 0.2, hw * d * 0.2, 0.0, 2.0),          # closed under the crotch
+            (-0.24, hw * 0.66, hw * d * 0.52, hw * d * 0.66, 0.0, 2.0),        # the crotch
+            (-0.1, hw * 0.96, hw * d * 0.7, hw * d * 1.02, 0.004 * h, 2.1),    # the hips, the seat behind
+            (0.08, hw * 0.94, hw * d * 0.74, hw * d * 0.8, 0.0, 2.15),         # the hip bones
+            (0.3, ww, ww * d * 0.92, ww * d * 0.78, 0.002 * h, 2.0),           # the waist: narrower and shallower
+            (0.52, cw * 0.84, cw * d * 0.84, cw * d * 0.8, -0.002 * h, 2.15),  # the lower ribs
+            (0.74, cw, cw * d * 0.9, cw * d * 0.84, -0.004 * h, 2.45),         # the chest: a plane in front
+            (0.9, cw * 0.98, cw * d * 0.8, cw * d * 0.86, 0.0, 2.35),          # under the arms, the blades behind
+            (1.0, cw * 0.8, cw * d * 0.58, cw * d * 0.7, 0.004 * h, 2.2),      # the top of the shoulders
+            (1.08, cw * 0.36, cw * d * 0.4, cw * d * 0.46, 0.006 * h, 2.0)]    # the neck's base
+    rows = [(zh + t * L, rx + p, rf + p, rb + p, cy, n) for t, rx, rf, rb, cy, n in rows]
     g = Field(f.g, 'tmp')
-    g.add(ellipsoid((0, 0.008 * h, zh + L * 0.7), (cw * 0.95 + p, cw * d * 0.92 + p, L * 0.3 + p)))                   # the upper chest, widest under the arms
-    g.add(ellipsoid((0, 0.004 * h, zh + L * 0.5), (cw * 0.72 + p, cw * d * 0.86 + p, L * 0.26 + p)), 0.05 * h)        # the ribs narrowing to the waist
-    g.add(ellipsoid((0, -0.004 * h, zh + L * 0.3), (ww + p, ww * d * 1.02 + p, L * 0.3 + p)), 0.07 * h)             # the belly, narrower
-    g.add(ellipsoid((0, 0.004 * h, zh + 0.01 * h), (hw + p, hw * d * 0.98 + p, 0.075 * h + p)), 0.06 * h)           # the pelvis
+    g.add(section_loft(rows, (v3((-h, -h, rows[0][0] - 0.02)), v3((h, h, rows[-1][0] + 0.02)))))
+    zc = zh + L * 0.74; yf = -cw * d * 0.9 - 0.004 * h
     for s in (-1, 1):
-        g.add(ellipsoid((s * cw * 0.44, 0.008 * h - cw * d * 0.92 + 0.018 * h, zt - 0.12 * h), (cw * 0.48 + p, 0.03 * h * pecs + p, 0.058 * h + p)), 0.035 * h)                                                    # a pec, its lower edge a soft shelf
-        g.add(ellipsoid((s * hw * 0.48, hw * d * 0.45, zh - 0.01 * h), (hw * 0.5 + p, 0.04 * h + p, 0.06 * h + p)), 0.045 * h)   # a glute
-        g.add(ell_along(v3((s * cw * 0.85, 0.02 * h, zt - 0.08 * h)), v3((s * ww * 0.85, 0.01 * h, zh + L * 0.3)), 0.4,
-                        (0.04 * h * lats + p, 0.045 * h * lats + p), L * 0.36, off=(0, 0.012 * h, 0)), 0.05 * h)     # a lat: the back's V
-        g.add(chain([v3((s * 0.035 * h, 0.014 * h, zt + 0.022 * h)), v3((s * cw * 0.5, 0.016 * h, zt - 0.002 * h)), B.sh['r' if s < 0 else 'l'] * v3((0.9, 1, 1)) + v3((0, 0.01 * h, -0.01 * h))],
-                    [0.026 * h * traps + p, 0.032 * h * traps + p, 0.03 * h * traps + p], 0.015 * h), 0.04 * h)  # a trap: the slope from neck to shoulder
+        g.add(ellipsoid((s * cw * 0.42, yf + 0.024 * h, zc - 0.02 * h), (cw * 0.42 + p, 0.026 * h * pecs + p, 0.05 * h + p),
+                        frame((0, 0, 1), (1, 0, -0.25 * s))), 0.03 * h)                                                   # a pec: its lower edge a shelf
+        g.add(ellipsoid((s * cw * 0.5, cw * d * 0.62, zh + L * 0.82), (cw * 0.34 + p, 0.03 * h + p, 0.075 * h + p)), 0.04 * h)   # a shoulder blade
+        g.add(ell_along(v3((s * cw * 0.9, 0.012 * h, zt - 0.1 * h)), v3((s * ww * 0.9, 0.006 * h, zh + L * 0.34)), 0.42,
+                        (0.026 * h * lats + p, 0.034 * h * lats + p), L * 0.3, off=(0, 0.01 * h, 0)), 0.05 * h)          # a lat: the back's V
+        g.add(chain([v3((s * 0.03 * h, 0.016 * h, zt + 0.04 * h)), v3((s * cw * 0.5, 0.016 * h, zt + 0.004 * h)), B.sh['r' if s < 0 else 'l'] * v3((0.88, 1, 1)) + v3((0, 0.008 * h, -0.004 * h))],
+                    [0.022 * h * traps + p, 0.026 * h * traps + p, 0.024 * h * traps + p], 0.015 * h), 0.04 * h)        # a trap: the slope from neck to shoulder
+    if belly:
+        g.add(ellipsoid((0, -ww * d * 0.5, zh + L * 0.22), (ww * (0.8 + 0.3 * belly) + p, ww * d * (0.55 + 0.45 * belly) + p, L * (0.2 + 0.08 * belly) + p)), 0.06 * h)   # a paunch, low
     if top is not None: g.clip(Prim(lambda x, y, z: z - top, v3((-9, -9, -9)), v3((9, 9, 9))), 0.004 * h)
     if bottom is not None: g.clip(Prim(lambda x, y, z: bottom - z, v3((-9, -9, -9)), v3((9, 9, 9))), 0.004 * h)
     f.merge(g, 0.0)
@@ -54,9 +87,9 @@ def arm(B, f, k, pad=0.0, upper=True, fore=True, to=1.0, bulk=1.0, delt=1.0):
     fdir = nrm(fs - el); wr = fs - fdir * 0.06 * h / 1.7 * B.P.get('hand', 1.0)
     out = v3((s, 0, 0)); fwd = v3((0, -1, 0))
     if upper:
-        top = sh - v3((0, 0, 0.022 * h))
+        top = sh - v3((0, 0, 0.03 * h))
         f.add(cone(top, el, 0.032 * h * L + p, 0.025 * h * L + p), 0.02 * h)
-        f.add(ell_along(sh, el, 0.3, (0.035 * h * L * delt + p, 0.039 * h * L * delt + p), 0.05 * h * L * delt, off=tuple(out * 0.008 * h)), 0.025 * h)   # deltoid, a cap tapering down the outside
+        f.add(ell_along(sh, el, 0.22, (0.04 * h * L * delt + p, 0.043 * h * L * delt + p), 0.07 * h * L * delt, off=tuple(out * 0.006 * h)), 0.03 * h)   # deltoid: a round cap over the joint, tapering down the outside (a short one peaked like a horn, pass 452)
         f.add(ell_along(sh, el, 0.56, (0.031 * h * L + p, 0.034 * h * L + p), 0.1 * h * L, off=tuple(fwd * 0.011 * h)), 0.02 * h)   # biceps
         f.add(ell_along(sh, el, 0.42, (0.034 * h * L + p, 0.036 * h * L + p), 0.12 * h * L, off=tuple(-fwd * 0.012 * h)), 0.02 * h)  # triceps
     if fore:
@@ -82,8 +115,10 @@ def leg(B, f, k, pad=0.0, to=1.0, frm=0.0, bulk=1.0):
     g.add(ell_along(kn, an, 0.3, (0.038 * h * L + p, 0.04 * h * L + p), 0.11 * h * L, off=tuple(-fwd * 0.02 * h + out * 0.004 * h)), 0.025 * h)   # the calf, high and behind
     if frm > 0 or to < 1:
         u = nrm(an - hp); a, b = lerp(hp, an, frm), lerp(hp, an, to)
-        g.clip(Prim(lambda x, y, z: np.maximum(-((x - a[0]) * u[0] + (y - a[1]) * u[1] + (z - a[2]) * u[2]),
-                                               (x - b[0]) * u[0] + (y - b[1]) * u[1] + (z - b[2]) * u[2]), v3((-9, -9, -9)), v3((9, 9, 9))), 0.004 * h)
+        def cut_(x, y, z):   # (pass 452) frm 0 keeps the thigh running up into the pelvis: no flat stump at the hip
+            past = (x - b[0]) * u[0] + (y - b[1]) * u[1] + (z - b[2]) * u[2]
+            return np.maximum(-((x - a[0]) * u[0] + (y - a[1]) * u[1] + (z - a[2]) * u[2]), past) if frm > 0 else past
+        g.clip(Prim(cut_, v3((-9, -9, -9)), v3((9, 9, 9))), 0.004 * h)
     f.merge(g, 0.03 * h)
     return f
 
