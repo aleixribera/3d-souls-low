@@ -18,7 +18,7 @@ const EMBERISLE_FOES = (() => {
     village: { why: 'the fire pit: the village turns out, two Bearers among them', foes: [...ring(W, 6, 6, 3), at(B, -5, 9), at(B, 6, 8), at(S, 0, 12)] },
     'ferns-1': { why: 'sprites dart through the giant ferns, walkers cutting fronds', foes: [...ring(S, 3, 5, 4), ...ring(W, 4, 4, 7, 0.8)] },
     'ferns-2': { why: 'the upper terrace: a Bearer tends the fern fires', foes: [...ring(W, 5, 5, 4), at(B, 0, 9), ...ring(S, 2, 6, 6, 1.5)] },
-    pool: { why: 'the Firekeeper at her great spring, her acolytes round it', might: { damage: 1, health: 1 }, foes: [{ kind: 'keeper', at: [0, 9] }, ...ring(W, 3, 8, 9, 0.5)] },
+    pool: { why: 'the Firekeeper at her great spring, her acolytes round it', might: { damage: 0.8, health: 1 }, foes: [{ kind: 'keeper', at: [0, 9] }, ...ring(W, 3, 8, 9, 0.5)] },
     lava: { why: 'the causeway over the cooling lava: sprites off the flow, walkers on it', foes: [...ring(S, 4, 5, 4), ...ring(W, 5, 5, 8, 0.6), at(B, 0, 14)] },
     ash: { why: 'the last climb: the whole village between you and the tree', foes: [...ring(W, 7, 6, 4), at(B, -6, 9), at(B, 6, 9), ...ring(S, 3, 7, 6, 1.0)] },
   };

@@ -51,7 +51,7 @@
     ] };
   const BEARER = { id: 'eiBearer', model: 'eiBearer', name: 'Coal Bearer', noRepeat: 1, fireproof: true,
     description: 'A fire-walker with two pans of coals on a yoke. Counter the yoke; dodge the spill and strike while he empties the pans.',
-    scale: 1.55, bulk: 1.5, radius: 0.64, bodyRadius: 0.95, front: 0.35, lean: 0.4, reel: 0.8, color: 0x3a2a24, weapon: 'club', idle: 'still',
+    scale: 1.55, bulk: 1.5, radius: 0.88, bodyRadius: 1.4, front: 0.35, lean: 0.4, reel: 0.8, color: 0x3a2a24, weapon: 'club', idle: 'still',
     hp: 170, poise: 200, speed: 2.3, turnRate: 1.8, trackRate: 1.2, approach: 0.4, kite: 0, cooldown: [1.3, 2.0],
     flinchTime: 0, staggerTime: 1.6, parriedTime: 2.6, stun: { time: 1.6 },
     moves: { approach: { style: 'stalk', speed: 0.8, burst: 1.4 } },

@@ -8,9 +8,9 @@
 //   The beach (y 2)          black sand and steaming surf: the landing, a first crowd.
 //   The springs (y 6)        hot pools in the rock: the ground the roots never reach.
 //   The coal walk (y 10)     the village lane, a long strip of rock between huts.
-//   The village (y 14)       huts round a fire pit: the first Coal Bearer.
-//   The fern terraces (18-23) two switchback terraces of giant ferns, sprites among the fronds.
-//   The Firekeeper's pool (27) her shrine round the great spring: the miniboss; a lantern after.
+//   The village (y 14)       huts above a square: the first Coal Bearers.
+//   The fern terraces (18-23) two switchback terraces of giant ferns, sprites among the fronds; a lantern after (the road's middle).
+//   The Firekeeper's pool (27) her shrine round the great spring: the miniboss.
 //   The lava field (y 31)    a basalt causeway over cooling lava.
 //   The ash stair (y 37)     the last climb: the hardest fight, a lantern right before the boss.
 //   The caldera (y 43)       the widest arena in the game so far, the rim round it, the tree at its heart.
@@ -57,20 +57,12 @@ const EMBERISLE = (() => {
   const rooms = [], ramps = [], land = [], springs = [];
   const room = (id, outline, y, look, o = {}) => rooms.push({ id, outline, y, open: true, ...look, edges: outline.map(() => R_), railHeight: KERB, railGuard, height: 7, ...o });
   for (const P of PLACES) room(P.id, P.outline, P.y, P.look);
-  // The caldera: its rim a wall round it (a crater's lip), open where the ash stair comes up
-  room('caldera', CALDERA, CALDERA_Y, crater, { edges: CALDERA.map(() => 'wall'), height: 4 });
+  // The caldera: a crater's lip of rail round it (set below, once the stair up to it is laid)
+  room('caldera', CALDERA, CALDERA_Y, crater, { height: 4 });
   land.push({ outline: grow(CALDERA, 2), top: CALDERA_Y - 0.1, kind: 'rock' });
   // The cone: a wedge of the mountain under each place, from where its outline starts round the spiral to where the next
   // place's starts, at its height: the trail on to the next place runs over it (rising off it), and the mountain steps
   // up round the spiral, the crater's core over all. (The sea's shader sees 12 land shores at most: one wedge a place.)
-  const startOf = P => P.a - (P.r[0] * 1.2 / P.d) / D2R - 1;   // the bearing where its outline starts
-  PLACES.forEach((P, i) => {
-    const lo = startOf(P), hi = i + 1 < PLACES.length ? startOf(PLACES[i + 1]) : startOf(PLACES[0]) + 360;
-    const inner = 25, outer = P.d + P.r[1] * 1.2 + 5, n = Math.max(6, Math.round((hi - lo) / 5)), pts = [];
-    for (let k = 0; k <= n; k++) { const b = lo + k * (hi - lo) / n; pts.push(polar(outer + 3 * S0(b * 0.21 + i) + 2 * S0(b * 0.53), b)); }   // a broken shore, not an arc
-    for (let k = n; k >= 0; k--) pts.push(polar(inner, lo + k * (hi - lo) / n));
-    land.push({ outline: pts, top: P.y - 0.3, kind: 'rock' });
-  });
   // ---- Springs: hot pools a step proud of the rock, turquoise; the roots never warm them (the level's heat.springs) ----
   const pool = (id, owner, c, r, rot, seed) => { const P = PL[owner], o = blob(c, r, rot, seed, 12);
     rooms.push({ id, outline: o, y: P.y + 0.12, open: true, ...spring, edges: o.map(() => 'open'), height: 7 }); springs.push(o); return o; };
@@ -79,7 +71,7 @@ const EMBERISLE = (() => {
   pool('spring-b', 'springs', at(PL.springs, 7, 6), [5, 4], 1.1, 22);
   pool('spring-c', 'village', at(PL.village, 10, -8), [4, 3.5], 0.2, 23);
   pool('spring-great', 'pool', PL.pool.c, [9, 7], PL.pool.rot, 24);
-  pool('spring-rim', 'ash', at(PL.ash, -9, 2), [3.5, 3], 0.5, 25);
+  pool('spring-rim', 'ash', at(PL.ash, -4, 2), [3.2, 2.8], 0.5, 25);
 
   // ---- The trails: from place A to place B, a flat piece into each, a ramp between where they differ, landings at each end ----
   const span = (id, A, B, w, Bout = B.outline, By = B.y, Bc = B.c, look = cinder) => {
@@ -91,10 +83,10 @@ const EMBERISLE = (() => {
     const tA = Math.max(...eA), tB = L - Math.max(...eB), turn = Math.atan2(uz, ux);
     const backA = Math.max(2.5, tA - Math.min(...eA) + 1), backB = Math.max(2.5, (L - Math.min(...eB)) - tB + 1);
     const pos = t => [A.c[0] + ux * t, A.c[1] + uz * t];
-    const piece = (pid, t0, t1) => { const [cx, cz] = pos((t0 + t1) / 2), h = (t1 - t0) / 2; return { id: pid, rect: [cx - h, cx + h, cz - w / 2, cz + w / 2].map(r3), turn: r3(turn), ...look }; };
+    const piece = (pid, t0, t1) => { const [cx, cz] = pos((t0 + t1) / 2), h = (t1 - t0) / 2; return { id: pid, rect: [cx - h, cx + h, cz - w / 2, cz + w / 2], turn, ...look }; };   // unrounded: pieces end to end meet with no sliver (pass 437)
     const flat = (pid, t0, t1, y) => rooms.push({ ...piece(pid, t0, t1), y, open: true, height: 7, edges: { n: R_, s: R_, e: 'open', w: 'open' }, railHeight: KERB, railGuard });
     const apron = (pid, t0, t1, y) => { const p = piece(pid, t0, t1), [cx, cz] = pos((t0 + t1) / 2), h = (t1 - t0) / 2, W = w / 2 + APRON;
-      rooms.push({ ...p, rect: [cx - h, cx + h, cz - W, cz + W].map(r3), y, open: true, height: 7, edges: { n: R_, s: R_, e: R_, w: R_ }, railHeight: KERB, railGuard }); };
+      rooms.push({ ...p, rect: [cx - h, cx + h, cz - W, cz + W], y, open: true, height: 7, edges: { n: R_, s: R_, e: R_, w: R_ }, railHeight: KERB, railGuard }); };
     apron(`${id}-landA`, tA - backA, tA + 1, A.y); apron(`${id}-landB`, tB - 1, tB + backB, By);
     if (A.y === By) flat(id, tA - backA, tB + backB, A.y);
     else {
@@ -110,16 +102,29 @@ const EMBERISLE = (() => {
   for (let i = 1; i < PLACES.length; i++) SPANS[PLACES[i].id] = span(`trail-${PLACES[i].id}`, PLACES[i - 1], PLACES[i], 13);
   const CAL = { id: 'caldera', c: [0, 0], outline: CALDERA, y: CALDERA_Y };
   SPANS.caldera = span('trail-caldera', PL.ash, CAL, 12, CALDERA, CALDERA_Y, [0, 0], ash);
-  // the rim is open where the stair comes up: the caldera's edges on the stair's side are open
-  { const R = rooms.find(r => r.id === 'caldera'), [mx, mz] = SPANS.caldera.to;
-    R.edges = CALDERA.map((p, i) => { const q = CALDERA[(i + 1) % CALDERA.length], cx = (p[0] + q[0]) / 2, cz = (p[1] + q[1]) / 2; return Math.hypot(cx - mx, cz - mz) < 18 ? 'open' : 'wall'; }); }
+  // the rim: a lip of rail all round, opened by the engine only where the stair's floors meet it at the same height
+  // (edges opened whole let a body walk off past the stair's width, pass 437)
+  Object.assign(rooms.find(r => r.id === 'caldera'), { edges: CALDERA.map(() => R_), railHeight: 1.1, railGuard });
+
+  const startOf = P => P.a - (P.r[0] * 1.2 / P.d) / D2R - 1;   // the bearing where its outline starts
+  // (pass 437, the camera walk: the trail up from the pool ran under the lava field's wedge, the rock over the player's head)
+  // A wedge starts where the trail into its place has climbed to the place's height, or where its outline starts if later.
+  const near = (b, a) => { while (b < a - 180) b += 360; while (b > a + 180) b -= 360; return b; };
+  const startAt = P => { const S = SPANS[P.id]; return S ? Math.max(startOf(P), near(Math.atan2(S.to[1], S.to[0]) / D2R + 1, P.a)) : startOf(P); };
+  PLACES.forEach((P, i) => {
+    const lo = startAt(P), hi = i + 1 < PLACES.length ? startAt(PLACES[i + 1]) : startAt(PLACES[0]) + 360;
+    const inner = 25, outer = P.d + P.r[1] * 1.2 + 5, n = Math.max(6, Math.round((hi - lo) / 5)), pts = [];
+    for (let k = 0; k <= n; k++) { const b = lo + k * (hi - lo) / n; pts.push(polar(outer + 3 * S0(b * 0.21 + i) + 2 * S0(b * 0.53), b)); }   // a broken shore, not an arc
+    for (let k = n; k >= 0; k--) pts.push(polar(inner, lo + k * (hi - lo) / n));
+    land.push({ outline: pts, top: P.y - 0.3, kind: 'rock' });
+  });
 
   // ---- Fight spots (EMBERISLE_FOES fills them): at, floor, clear radius, the ground that wakes it, the way in and the way on ----
   const way = (S, w, back = 3) => ({ x: r3(S.from[0] - S.dir[0] * back), z: r3(S.from[1] - S.dir[1] * back), along: r3(Math.atan2(S.dir[0], -S.dir[1])), width: w });
   const spotOf = (P, inS, outS, o = {}) => ({ id: P.id, at: P.c, y: P.y, r: Math.min(...P.r) - 2, from: inS ? inS.to : at(P, 0, -12), trigger: P.outline, way: way(outS, 17, 1), ...o });
   const lanternAt = (S, back = 4) => ({ x: r3(S.from[0] - S.dir[0] * back), z: r3(S.from[1] - S.dir[1] * back), yaw: r3(Math.atan2(S.dir[0], S.dir[1])) });
   const SPOTS = PLACES.map((P, i) => spotOf(P, i ? SPANS[P.id] : null, i + 1 < PLACES.length ? SPANS[PLACES[i + 1].id] : SPANS.caldera,
-    P.id === 'pool' ? { lantern: lanternAt(SPANS.lava, 5) } : P.id === 'ash' ? { lantern: lanternAt(SPANS.caldera, 4) } : {}));
+    P.id === 'ferns-2' ? { lantern: lanternAt(SPANS.pool, 5) } : P.id === 'ash' ? { lantern: lanternAt(SPANS.caldera, 4) } : {}));
 
   // ---- Dressing: the fire-walkers' huts on the cone behind the coal walk and the village (stone, a glow in the doors),
   // palms on the black sand, the terraces grown over, the lava field and the ash stair strewn with broken basalt ----
@@ -144,6 +149,9 @@ const EMBERISLE = (() => {
 
   const KIND = { walker: 'eiWalker', sprite: 'eiSprite', bearer: 'eiBearer', keeper: 'eiKeeper' };
   const fill = typeof EMBERISLE_FOES !== 'undefined' ? EMBERISLE_FOES : {};
+  // Call (pass 437): the island's fights are crowds, many bodies each, so a fight's blows land softer and its foes fall
+  // sooner than one island's few foes at full might; the fresh-play's road from shore to the tree is the measure.
+  const CROWD_MIGHT = { damage: 0.5, health: 0.85 };
   const zoneOf = S => {
     const F = fill[S.id] || { foes: [{ kind: 'walker', at: [0, 3] }] }, toward = face(S.at[0], S.at[1], S.from);
     const fx = -S0(toward), fz = -C0(toward), sx = -fz, sz = fx;   // `at`: [side, ahead] m from the spot's centre, ahead away from the way in
@@ -151,12 +159,12 @@ const EMBERISLE = (() => {
       const [s, a] = f.at || [0, 0], x = r3(S.at[0] + sx * s + fx * a), z = r3(S.at[1] + sz * s + fz * a);
       return { enemy: KIND[f.kind], spawn: { x, z, y: S.y, yaw: r3(face(x, z, S.from)) }, ...(f.variant ? { variant: f.variant } : {}) };
     });
-    return { id: `ei-${S.id}`, might: F.might || { damage: 1, health: 1 }, view: { distance: S.r >= 16 ? 1.2 : 1.05 }, trigger: S.trigger, way: S.way, floor: S.y,
+    return { id: `ei-${S.id}`, might: F.might || CROWD_MIGHT, view: { distance: S.r >= 16 ? 1.2 : 1.05 }, trigger: S.trigger, way: S.way, floor: S.y,
       ...(S.lantern ? { lantern: S.lantern } : {}), why: (F.why || `a stand-in at the ${S.id}`).slice(0, 90), enemies };
   };
   const TREE = [0, CALDERA_Y, 4];
   const DOOR = (() => { const [x, z] = SPANS.caldera.to, k = Math.hypot(x, z); return [r3(-x / k * 30), r3(-z / k * 30)]; })();
-  const treeZone = { id: 'ei-tree', might: { damage: 0.9, health: 1.6, pace: 1.1 }, view: { distance: 1.35 }, trigger: CALDERA, floor: CALDERA_Y,
+  const treeZone = { id: 'ei-tree', might: { damage: 0.9, health: 1.5, pace: 1.1 }, view: { distance: 1.35 }, trigger: CALDERA, floor: CALDERA_Y,
     way: way({ from: SPANS.caldera.to, dir: [-SPANS.caldera.dir[0], -SPANS.caldera.dir[1]] }, 8, -6), why: 'the Kindling Tree rooted in the caldera, the rim round it',
     enemies: [{ enemy: 'kindlingTree', spawn: { x: TREE[0], y: TREE[1], z: TREE[2], yaw: r3(face(TREE[0], TREE[2], SPANS.caldera.to)) } }] };
 

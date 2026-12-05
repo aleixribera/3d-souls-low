@@ -97,7 +97,7 @@ for s, k in ((1, 'L'), (-1, 'R')):
 # ---- the yoke (chest bone): a heavy beam across his shoulders behind the neck, his hands up on it; a pan of live coals
 # hung on three chains from each end ------------------------------------------------------------------------------
 sh_l, sh_r = Fg.J('armL'), Fg.J('armR'); mid = (sh_l + sh_r) / 2 + np.array((0, 0.1, -0.12))
-yl, yr = mid + np.array((0.95, 0, 0)), mid - np.array((0.95, 0, 0))
+yl, yr = mid + np.array((0.78, 0, 0)), mid - np.array((0.78, 0, 0))
 yk = fb('wood', [yl, yr], 0.14, 0.007); yk.add(C(yl, yr, 0.06, 0.06), 0.0)
 yk.add(E(mid + np.array((0, -0.02, 0)), (0.3, 0.075, 0.1)), 0.06)   # its neck rest, thicker
 put('chest', 'wood', surface(yk, 150, 3, 2))

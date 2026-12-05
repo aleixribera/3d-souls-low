@@ -8,7 +8,9 @@
 // - the fights grow toward the boss: the last fight before him the biggest crowd;
 // - the island's rule is on (`heat`), with springs to stand in, and a spring in the Firekeeper's fight (her answer);
 // - the caldera the widest place on the island: the tree's arena;
-// - the level's script cheap to build, under Corvel's (recipe step 2).
+// - the level's script cheap to build, under Corvel's (recipe step 2);
+// - every floor holds a body: run from each floor's middle every way, at a walk and a roll, none leaves the floors
+//   (pass 437: the caldera's rim open past the stair, and slivers between rounded trail pieces, let one walk off).
 // node tests/emberisle-blockout.cjs
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
@@ -66,6 +68,18 @@ const time = (file, name) => {
   const t = process.hrtime.bigint(); for (let i = 0; i < 10; i++) vm.runInContext(src, ctx);
   return Number(process.hrtime.bigint() - t) / 10 / 1e6;
 };
+{ // every floor holds a body
+  vm.runInContext("__T = terrainFor(ALL_LEVELS.find(l => l.id === 'emberisle')); __W = world; world = makeWorld(ALL_LEVELS.find(l => l.id === 'emberisle'), { terrain: __T, solids: __T.solids, slabs: __T.slabs, gates: [], traps: [] });", ctx);
+  const left = vm.runInContext(`(() => { const out = [];
+    for (const R of __T.regions) { const P = R.poly, c = P ? P.reduce((s, p) => [s[0] + p[0] / P.length, s[1] + p[1] / P.length], [0, 0]) : [(R.rect[0] + R.rect[1]) / 2, (R.rect[2] + R.rect[3]) / 2];
+      if (!inRegion(R, c[0], c[1])) continue; const y0 = __T.groundAt(c[0], c[1], R.lo + 5); if (!Number.isFinite(y0)) continue;
+      for (let i = 0; i < 16; i++) for (const v of [5, 12]) { const a = i / 16 * Math.PI * 2;
+        const b = { x: c[0], z: c[1], y: y0, px: c[0], pz: c[1], radius: 0.5, height: 1.8, grounded: true, vy: 0, peak: y0, kx: 0, kz: 0, vx: 0, vz: 0 };
+        for (let t = 0; t < 4; t += 1 / 60) { b.vx = Math.sin(a) * v; b.vz = Math.cos(a) * v; b.px = b.x; b.pz = b.z; integrateBody(b, 1 / 60, 8);
+          if (!__T.regions.some(Q => inRegion(Q, b.x, b.z))) { out.push(R.id + ' at ' + b.x.toFixed(1) + ', ' + b.z.toFixed(1)); break; } } } }
+    world = __W; return out; })()`, ctx);
+  assert.equal(left.length, 0, 'a body ran off the floors: ' + left.slice(0, 5).join('; '));
+}
 const mine = time('emberisle.js', 'EMBERISLE'), corvel = time('corvel.js', 'CORVEL');
 assert.ok(mine < corvel, `Ember Isle builds in ${mine.toFixed(1)} ms, Corvel in ${corvel.toFixed(1)} ms`);
 console.log(`emberisle-blockout: ${foes} foes in ${fights.length} fights (${sizes.join(' ')}), ${L.heat.springs.length} springs, build ${mine.toFixed(1)} ms (Corvel ${corvel.toFixed(1)}): ok`);

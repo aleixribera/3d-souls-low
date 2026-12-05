@@ -98,7 +98,7 @@ for s, k in ((1, 'L'), (-1, 'R')):
 # ---- the coal rake (weapon bone): a long pole held across him, an iron head with hooked tines, a live coal in it --------
 el, wr = Fg.J('elbowR'), Fg.wrist('R'); d = (wr - el) / np.linalg.norm(wr - el)
 fwd = np.cross(d, (1, 0, 0)); fwd = fwd if fwd[2] > 0 else -fwd; fwd /= np.linalg.norm(fwd)
-g0 = wr + d * 0.06 - fwd * 0.55; tip = wr + d * 0.06 + fwd * 1.25
+g0 = wr + d * 0.06 - fwd * 0.4; tip = wr + d * 0.06 + fwd * 0.9
 wd = fb('wood', [g0, tip], 0.12, 0.006); wd.add(C(g0, tip, 0.03, 0.028), 0.0); wd.add(S(g0, 0.04), 0.01)
 put('weapon', 'wood', surface(wd, 110, 4, 2))
 ir = fb('iron', [tip], 0.35, 0.005)
