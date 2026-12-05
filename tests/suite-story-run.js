@@ -170,4 +170,35 @@
     document.querySelector('#storyCut .skip').click();
     expect.ok(!storyCutscene.active, 'a click or a tap on Skip ends it too');
   }));
+  // Aleix (2026-12-05): "All camera transitions should move from the player, smoothly, and return to the player, smoothly."
+  // Every scene of every Story level, played from the play camera: its first frame is the play camera, it never moves
+  // faster than a glide on the way out of play or back in, and the play camera that follows starts where it left off.
+  test('Story frame: no scene starts or ends on a cut; the camera glides from the player and back', () => aside(() => {
+    const c = Game.cam, P = new THREE.Vector3(), Q = new THREE.Vector3(), cap = 3;   // m per 1/60 s step: a cut jumps further
+    for (const L of A.ALL_LEVELS.filter(l => l.story && (l.story.cutscenes || []).length)) {
+      Game.startLevel(L.id); sim.begin();
+      for (const cut of L.story.cutscenes) {
+        storyCutscene.stop();
+        if (cut.trigger) {   // where it plays: the player stepping into its trigger
+          const t = cut.trigger, r = isPoly(t) ? areaBounds(t) : Array.isArray(t[0]) ? t[0] : t, x = (r[0] + r[1]) / 2, z = (r[2] + r[3]) / 2;
+          sim.place(x, z, world.floorY(x, z, 60));
+        }
+        Game.updateCamera(0, true); P.copy(c.pos); Q.copy(c.look);
+        storyCutscene.play(cut);
+        expect.ok(c.pos.distanceTo(P) < 0.05 && c.look.distanceTo(Q) < 0.05, `${L.id} ${cut.id}: opens on the play camera (${c.pos.distanceTo(P).toFixed(2)} m)`);
+        let worst = 0, where = '', shot = 0, n = 0;
+        for (; n < 60 * 120; n++) {
+          P.copy(c.pos);
+          const on = storyCutscene.step(CONFIG.step);
+          const d = c.pos.distanceTo(P);
+          if ((storyCutscene.shot === shot || !on) && d > worst) { worst = d; where = storyCutscene.gliding ? 'the glide back' : `shot ${shot} at ${storyCutscene.shotTime.toFixed(2)} s`; }
+          shot = storyCutscene.shot;   // a cut between two of its own shots is the scene's own (not into or out of play)
+          if (!on) break;
+        }
+        P.copy(c.pos); Game.updateCamera(CONFIG.step, false);
+        const after = c.pos.distanceTo(P);
+        expect.ok(!storyCutscene.active && worst < cap && after < 0.5, `${L.id} ${cut.id}: no jump on the way in or back (fastest ${worst.toFixed(2)} m a step in ${where}; ${after.toFixed(2)} m into play)`);
+      }
+    }
+  }));
 })();

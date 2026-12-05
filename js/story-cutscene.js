@@ -11,6 +11,9 @@
 // camera glides from its last shot to the play camera behind the player (CONFIG.storyRun.glide s, the bars drawing back),
 // the player already where the scene leaves them (`then`: `at`, and facing `yaw` or its `goal`, the objective, which
 // js/story-goal.js marks with a small glow); then control is back. A skip snaps there at once.
+// (pass 310c, Aleix: "All camera transitions should move from the player, smoothly, and return to the player, smoothly")
+// It starts the same way: its first shot is reached from the play camera behind the player, eased over the first
+// CONFIG.storyRun.glide s of it (at most most of that shot), so no scene opens on a cut either.
 const storyCutscene = (() => {
   const S = () => CONFIG.storyRun;
   let cur = null;   // { def, shot, t, skippable, onEnd }
@@ -112,7 +115,12 @@ const storyCutscene = (() => {
     // `glide: false`: it ends on its last shot (the sail out, which fades to the next level).
     play(def, { onEnd, glide = true } = {}) {
       if (cur) finish(true);
-      cur = { def, shot: 0, t: 0, skippable: readSeen().has(def.id), onEnd, glide: glide ? 0 : -1, from: null, to: null };
+      cur = { def, shot: 0, t: 0, skippable: readSeen().has(def.id), onEnd, glide: glide ? 0 : -1, from: null, to: null, lead: null };
+      const c = Game.cam, P = Game.player;
+      if (P && P.alive()) {   // the glide in starts at the play camera; one left elsewhere (a level just loaded) is put behind the player first
+        if (Math.hypot(c.look.x - P.x, c.look.z - P.z) > 12) { c.yaw = P.yaw; Game.updateCamera(0, true); }
+        cur.lead = { pos: c.pos.clone(), look: c.look.clone(), time: Math.min(S().glide, def.shots[0].time * 0.8) };
+      }
       input.clear();   // a press made before it never skips it
       const o = build();
       o.skip.classList.toggle('on', cur.skippable);
@@ -127,6 +135,10 @@ const storyCutscene = (() => {
       const s = cur.def.shots[cur.shot], k = ease(clamp(cur.t / s.time, 0, 1)), c = Game.cam;
       v3(s.from, s.to, k, c.pos);
       v3(s.look, s.lookTo || s.look, k, c.look);
+      if (cur.shot === 0 && cur.lead && cur.t < cur.lead.time) {   // the glide in from the play camera
+        const g = ease(cur.t / cur.lead.time);
+        c.pos.lerpVectors(cur.lead.pos, c.pos, g); c.look.lerpVectors(cur.lead.look, c.look, g);
+      }
       const line = s.line || '';
       if (overlay.line.textContent !== line) overlay.line.textContent = line;
     },
