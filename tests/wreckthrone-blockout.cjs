@@ -19,7 +19,7 @@ assert.ok(L && L.story, 'the Wreck Throne is a Story level');
 // The door: the last built island before it on the road (tier 3) sails here (as pass 415 did Hook Rock's): Frostgate's
 // end, or, once a later tier-3 island lands after Frostgate (pass 432's Gust Strait), that island's end.
 const toWreck = vm.runInContext("['aurel', 'guststrait', 'frostgate'].map(id => ALL_LEVELS.find(l => l.id === id && l.story)).filter(Boolean).flatMap(l => l.story.doors || []).find(d => d.to === 'wreckthrone')", ctx);
-assert.ok(toWreck, 'a tier-3 island's end sails to the Wreck Throne');
+assert.ok(toWreck, "a tier-3 island's end sails to the Wreck Throne");
 const zones = L.gated, boss = zones[zones.length - 1], fights = zones.slice(0, -1);
 assert.equal(boss.enemies[0].enemy, L.story.boss, 'Aldric is the last zone');
 assert.ok(!boss.enemies[0].rise, 'Aldric never mends');
