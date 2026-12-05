@@ -184,7 +184,7 @@
     ] };
   const BROTHER = { ...foe, id: 'shBrother', model: 'shBrother', name: 'the Rending Brother', duel: true, flinchTime: 0, staggerTime: 1.6, parriedTime: 2.0,
     description: 'Mother Agathe\'s eldest. Dodge his hug: once he holds you, he never lets go. Hand him the storm.',
-    scale: 1.85, bulk: 1.35, radius: 0.8, bodyRadius: 1.1, front: 0.5, lean: 0.35, color: 0xf0b414, weapon: 'club',
+    scale: 1.85, bulk: 1.35, radius: 0.8, bodyRadius: 1.1, front: 0.5, lean: 0.35, reel: 1, color: 0xf0b414, weapon: 'club',
     hp: 620, poise: 170, speed: 2.8, turnRate: 2.6, trackRate: 1.8, approach: 0.55, cooldown: [1.2, 2.0],
     moves: { approach: { style: 'stalk', speed: 0.8, burst: 1.5 } },
     attacks: [

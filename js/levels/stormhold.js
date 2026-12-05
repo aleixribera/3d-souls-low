@@ -65,9 +65,9 @@ const STORMHOLD = (() => {
   flat('west-stair-head', [-76, -66, 26, 30], 6, rock, 'z');
   ramp('west-stair', [-76, -66, 30, 40], 'z', 6, 4, boards, { stairs: true });         // down onto the west stilt-walk
   flat('west-stair-foot', [-76, -66, 40, 44], 4, boards, 'z');
-  flat('try-stair-head', [-46, -42, 104, 112], 4, boards, 'x');
-  ramp('try-stair', [-42, -32, 104, 112], 'x', 4, 2, boards, { stairs: true });        // down to the try-works
-  flat('try-stair-foot', [-32, -27, 104, 112], 2, yard, 'x');
+  flat('try-stair-head', [-46, -42, 102, 114], 4, boards, 'x');
+  ramp('try-stair', [-42, -32, 102, 114], 'x', 4, 2, boards, { stairs: true });        // down to the try-works
+  flat('try-stair-foot', [-32, -27, 102, 114], 2, yard, 'x');
   flat('east-stair-head', [50, 58, 108, 112], 2, boards, 'z');
   ramp('east-stair', [50, 58, 96, 108], 'z', 4, 2, boards, { stairs: true });          // up out of the boatshed onto the east walk
   flat('east-stair-foot', [50, 58, 92, 96], 4, boards, 'z');
