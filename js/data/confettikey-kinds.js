@@ -59,7 +59,7 @@
     ] };
   const GIANT = { ...foe, id: 'ckGiant', model: 'ckGiant', name: 'the Paper Giant', duel: true, flinchTime: 0, staggerTime: 1.4,
     description: 'A papier-mache king carried to the stage. It stops for nobody: bring it down before it gets there.',
-    scale: 2.6, bulk: 1.6, radius: 1.2, bodyRadius: 1.5, front: 0.5, lean: 0.2, color: 0xc8146a, weapon: 'club', idle: 'sway',
+    scale: 2.6, bulk: 1.6, radius: 1.2, bodyRadius: 1.5, front: 1.5, lean: 0.2, reel: 1, color: 0xc8146a, weapon: 'club', idle: 'sway',
     hp: 560, poise: 200, speed: 2.4, turnRate: 2.4, trackRate: 1.8, approach: 0.5, kite: 0, cooldown: [1.2, 2.0], stun: { time: 1.6 },
     // carried in the procession: it breaks step only for a player right at its skirt
     parade: { near: 3.5 },

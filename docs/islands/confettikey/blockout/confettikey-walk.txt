@@ -5,7 +5,10 @@
   ok: row: walked in, 8 foe(s) there, settled, walked out
   ok: giant: walked in, 9 foe(s) there, settled, walked out
   ok: steps: walked in, 4 foe(s) there, settled, walked out
-  FAIL: across fountain: stuck at 190.5, 1, 124, 3.5 m short of 194, 124
-  FAIL: fountain: walked in, 9 foe(s) there, settled, walked out
+  ok: fountain: walked in, 9 foe(s) there, settled, walked out
+  ok: avenue: walked in, 16 foe(s) there, settled, walked out
+  ok: walked up the last stair to the boss (ck-oswin); scenes played: ck-opening, ck-oswin
+  ok: the boss stands in his arena (oswin, 4.0 m from the player)
+  ok: the result shows once he falls
   ok: console clean
-walked 301 m, shore to boss, in 243 s of game time (fights settled by script)
+walked 398 m, shore to boss, in 686 s of game time (fights settled by script)

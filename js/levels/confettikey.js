@@ -93,7 +93,7 @@ const CONFETTIKEY = (() => {
   // ---- What stands in the squares: the carnival's stalls and its gilt fountain, off every procession's route ----
   const props = [
     { kind: 'crates', x: -18, z: -6, yaw: 0.3 }, { kind: 'barrels', x: 14, z: -8, yaw: 0.8 }, { kind: 'nets', x: -12, z: 10, yaw: 1.2 },   // the quay
-    { kind: 'awningStall', x: 0, z: 74, yaw: 0.4, color: 0 }, { kind: 'awningStall', x: 22, z: 104, yaw: Math.PI - 0.2, color: 2 },   // the Mask Market
+    { kind: 'awningStall', x: 0, z: 74, yaw: 0.4, color: 0 }, { kind: 'awningStall', x: 4, z: 103, yaw: Math.PI - 0.4, color: 2 },   // the Mask Market
     { kind: 'awningStall', x: -8, z: 96, yaw: 2.4, color: 1 }, { kind: 'barrels', x: 28, z: 80, yaw: 0.5 },
     { kind: 'cart', x: 62, z: 127, yaw: 1.4 }, { kind: 'barrels', x: 28, z: 128, yaw: 0.2 },   // Lantern Row
     { kind: 'crates', x: 124, z: 138, yaw: 0.6 }, { kind: 'heap', x: 82, z: 142, yaw: 0.9 },   // the Giant's Square
