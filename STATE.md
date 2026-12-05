@@ -8,10 +8,11 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Pass 334 (Story): level 1 foes rebuilt, 1 of 2: judges 4/5/5, 6/10 not met; next BACKLOG `Pass 334 gaps`.
 - Pass 294 (Bosses): Aldric reworked; awaiting Aleix.
 - Pass 317 (Bosses): Ostrey rework 2 met (6/10), v7.302.0.
+- Pass 336 (Bosses): Brann finished look, 1 of 2 (judges 6/10 on his deck): stature, frock coat; 5/4/4, old 4/5/4.5
+  (`docs/bosses/brann-336.jpg`). Gaps: BACKLOG.
 - Pass 332 (Bosses): `stature` 2 of 2 cut: shaped legs, necks, fitted coat; Warden 5/5/5, Ostrey 4/4/5 (`docs/bosses/stature-332.jpg`).
 - 313/315 (Story): tutorial met, Gull Rock a yard (`js/course.js`).
 - Story: S1-S3, S7 met; S4 under way.
-- S4 done: island, wharf, Brann, the pirate, crew, curve, ambush, full play, darker, foes harder.
 - Aleix's notes (`docs/story/aleix-play-2026-12-04.md`): 1-9, 16, 17, 19 met (272-279).
 - Notes 12-13 part (283): no gates, ways lit, scenes glide back to the goal's glow, ship scene after each boss
   (`tests/way-finding.cjs`); open: reader 7/13, the squares (`docs/story/way-finding.md`).
@@ -20,8 +21,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Pass 329 (Story): Corvel groups 1.0-1.2 tries, mast at bow, sand, hills, market lit. Next:
   `docs/level1-rebuild-progress.md`. Broken: `corvel-foe-figures` (334 Brute tris).
 - S4 left: notes 11-13, 15; judges; popup. UI style met (323).
-- S4b: Brann 2 (303): giant, Boarding Leap, judge 5/10.
-  Antlered Hunger redone (288). Big Bertil (289: helm, key thrust). King's Blade (291, BACKLOG). 9 to go.
+- S4b: Antlered Hunger (288), Bertil (289), King's Blade (291, BACKLOG). 9 to go.
 - Bosses judge won: Agathe, Ringer, Tree, Gemini, Ostrey, Hollis, Oswin, Castellans, Bertil.
 - Speed (301): P1 2/2. Open: Gull Rock first frame, card (`docs/speed.md`). Node tests (309): 138 -> ~66 s, budget 60.
 - Rush stopped at R5 (219): waits on S4, R6 after; bug fixes only.

@@ -43,8 +43,8 @@ which R5a and R5 replace).
 - Gemini (pass 300, the Lightkeeper; judge picked her 8/10 but 5/10 against Elden Ring): she reads as a robed mage at the camera; try scale 2.4+ (weapon-probe floor sinks grow), wings or an extra arm of light for an asymmetric silhouette, a trailing hem.
 - Big Bertil (pass 289, grinning rusted helm, hunched; judge picked it over 261 but 4/10 vs Elden Ring): taller, broader upper body (a bigger hump and pauldron), the phone width unchecked (rush-clip SIZE=390x844 times out on the card picker), front frame after the pauldron.
 - Open: King's Blade (269) red parry tell read as fire, rime whitens him; Hunger (257) forelegs apelike head-on, steep back.
-- Brann (303, judge 5/10 vs Margit bar, was 3): no readable face/eyes under the hat brim at the game camera (lift the
-  brim's front in `brann.py`, bigger ember eyes); palette near the player's orange.
+- Brann (336, judges 5/4/4): he reads as one dark red mass (a lighter waistcoat, gold trim on cuffs and
+  lapels); a flat mask face (brow, cheek planes); the cv-brann close shot (js/levels/corvel.js) cuts off his hat.
 
 ## Combat and online
 - Cut (pass 331): Odo's broken rally read in one strip. The shatter and the crewmate in shot pass; a row showing the break then a later landed rally read as "the shout went through" (`tools/foe-kit-frames.cjs rally`): judge the break and the landed rally as separate rows.
@@ -89,4 +89,4 @@ which R5a and R5 replace).
 
 - Later, not now: a crew mode, a bigger-scale game with a crew, after the main story (Aleix, from PLAN: "let's not think about that now").
 - Cut (pass 332): skeleton bosses tall, 6/10 (Warden 5, Ostrey 4-5); gap: Warden's thin chest, Ostrey's square shoulders.
-- `stature` (js/bodykit.js, pass 328) not yet on: Agathe, Aldric, Castellans, Bertil, Hollis, Kindling Tree, Oswin, Brann, Ringer, Gemini (King's Blade man-sized on purpose; Antlered Hunger four-legged).
+- `stature` (js/bodykit.js, pass 328) not yet on: Agathe, Aldric, Castellans, Bertil, Hollis, Kindling Tree, Oswin, Ringer, Gemini (King's Blade man-sized on purpose; Antlered Hunger four-legged).
