@@ -18,6 +18,44 @@ The game cannot remove those, so the gate counts a screen's frames over 25 ms ag
 run, and its 1% low against 57 or the blank page's, if lower. Candidates on the machine (root, Aleix's): the panel's
 self refresh (`i915.enable_psr=0` on the kernel line), and Firefox left open during runs.
 
+## Pass 451: the first key's sound, a level's first sight, and Corvel's crowds
+
+**The menus' first key** (`remote-test -- bash tools/bench/first-key.sh --runs 3`: the title on the laptop's screen,
+a browser of its own each run, ArrowDown pressed, every frame for 2 s with each part of the sound's start timed). The
+slow part was not the graph (3-10 ms) but the browser opening its audio output for the first sound context: 42-52 ms,
+inside the key's handler. Once any `<audio>` has loaded, the output is open and the context costs 2-4 ms.
+- `js/music.js` `music.prepare()`: the title's track loads on its slot at page load, so the output opens then, where no
+  frame is timed (a load the player sits through anyway). Its Web Audio wiring waits for the context (`slot()` wires it
+  at its first `start()`).
+- `js/audio.js` `unlockSoon()` (the page's key, click and touch listeners; `unlock()` stays whole for the tools): the
+  context made and resumed in the handler, where every browser counts the gesture (Safari's only there), the graph built
+  in a task just after the next frame.
+
+| first key, frames over 25 ms per run | runs |
+|---|---|
+| before (all in the handler, no track ahead) | 2 / 1 / 1 (33-67 ms) |
+| graph deferred alone (`--noprep`) | 1 / 1 / 1 (33 ms) |
+| now (context in the handler, graph after a frame, title track ahead) | 1 / 0 / 0 (33 ms, run 1: the graph 9 ms after a frame) |
+
+**A level's first sight** (P1 item 1, pass 2). Pass 424's long first frame in Corvel (116-300 ms) did not come back in
+this pass's runs: with the tour's new `--still S` (the stretch starts standing, the world waiting for the player as
+after any load), the frames as the loading screen lifts were never over 33 ms in 3 of 3 runs. What is left of a
+"first frame" is the world's first steps when the walk starts at once (67-83 ms, 3 of 3 runs without `--still`) and,
+in Gull Rock, the screen lifting two frames after the build (83, 100, 67 ms in its first 0.3 s, `p1-451-1`). So the
+loading screen now also waits for the level's frames to settle (`CONFIG.loading.settle`: a few frames in a row on time,
+held for at most a moment): the first full-size draws land under the card. Not yet measured (parked, see CONTINUE.md).
+
+**Corvel's crowds: the walk is over budget again (next for P1).** Pass 424 measured Corvel with 16 foes alive; pass 426's
+crowds (v7.308.0) made it 58. On the same tour Corvel now misses 61-87 refreshes in 30 s (plain runs `c451-*`,
+`p1-451-1`; 3 in `p1-424`), from the start view on, and its load is 2.8-4.5 s (2.5 in `p1-424`), past P1's 3 s.
+- `--gpuparts` now also gives each variant's main-thread ms in the draw (the 5th number). At the start view: GPU 15.6 ms
+  a frame, 14.0 with every foe left out; the draw's CPU 6.7 ms, 6.3 without foes (`g451s`). At 8 s in: GPU 14.6 ms,
+  foes 0 (out of view). So the frame sits at the GPU's limit and the crowd's share on screen is about 1.6 ms of it; the
+  profiles' 25-30 ms in `WebGLRenderer.render` are the main thread blocked on that GPU (native `(program)` time), not
+  three.js's own work.
+- Next: cut the crowd's GPU share on screen (far crowd foes' cost) and the load (58 rigs built and warmed), then re-run
+  this table. The tour's numbers below stay as the record.
+
 ## Pass 424: Corvel's stalls were the GPU's shading; Gull Rock's was the HUD's first paint
 
 Two new tools on the laptop (both `remote-test --pull .scratch/perf -- bash tools/perf-headed.sh --only tour --screens <s> ...`):
@@ -241,7 +279,7 @@ The old gauntlet (old Story levels, a four-player Rush fight, the showcase), who
 2. **Gull Rock at 6 s**: 117-150 ms, `getProgramInfoLog` 28 ms: a shader compiled in play, as a lesson card shows
    (`lessons.js restartAnim` in the same frame). Warm-up misses that program.
 3. **Corvel's last seconds** (27-29 s): a run of 33 ms frames as the walk reaches the market, main thread idle.
-4. **The first key in the menus**: `audio.init` 26-30 ms (BACKLOG Menus).
+4. **The first key in the menus**: the sound's first context opening the audio output; gone in pass 451 (above).
 5. The machine's 10 s beat (above).
 
 ## Calls

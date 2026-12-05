@@ -255,6 +255,9 @@ async function gpuParts() {
   const tris = o => { let n = 0; o.traverse(q => { if ((q.isMesh || q.isPoints) && q.geometry) { const g = q.geometry; n += (g.index ? g.index.count : g.attributes.position ? g.attributes.position.count : 0) * (q.isInstancedMesh ? q.count : 1) / 3; } }); return Math.round(n / 1000); };
   const sets = { plain: [] };
   sets.foes = Game.enemies.filter(e => e.rig).map(e => e.rig.root);
+  { const c = camera.position, d = e => Math.hypot(e.x - c.x, e.z - c.z);   // (pass 451) by distance from the camera
+    sets['foes past 30 m'] = Game.enemies.filter(e => e.rig && d(e) > 30).map(e => e.rig.root);
+    sets['foes past 60 m'] = Game.enemies.filter(e => e.rig && d(e) > 60).map(e => e.rig.root); }
   const transp = [], opaque = [];
   scene.traverse(o => { if ((o.isMesh || o.isPoints || o.isSprite || o.isLine) && o.material) (([].concat(o.material)).some(m => m.transparent) ? transp : opaque).push(o); });
   sets.transparent = transp;
@@ -300,13 +303,15 @@ async function gpuParts() {
   scene.traverse(o => { if (o.isPointLight) { lightInfo.point++; if (o.visible) { lightInfo.visible++; if (o.intensity > 0) lightInfo.lit++; } } if (o.isSpotLight && o.visible) lightInfo.spot++; if (o.isDirectionalLight && o.visible) lightInfo.dir++; if (o.isHemisphereLight && o.visible) lightInfo.hemi++; });
   const stdKeys = new Set(); for (const o of std.slice(0, 40)) { const pr = __arena.renderer.properties.get([].concat(o.material)[0]); if (pr && pr.currentProgram) stdKeys.add(String(pr.currentProgram.cacheKey).split(',').slice(0, 60).join(',').slice(0, 400)); }
   lightInfo.stdPrograms = stdKeys.size; lightInfo.stdKey = [...stdKeys][0] || '';
-  const q = [], res = {}; let cur = null, hidden = [], swapped = [];
+  const q = [], res = {}, cpu = {}; let cur = null, hidden = [], swapped = [], c0 = 0;   // cpu (pass 451): the main thread's ms in the draw
   const begin = () => {
     for (const o of sets[cur] || []) o.traverse(x => { hidden.push([x, x.layers.mask]); x.layers.mask = 0; });   // each object tests its own layers
     if (swaps[cur]) for (const o of std) { swapped.push([o, o.material]); o.material = swaps[cur] instanceof Map ? swaps[cur].get([].concat(o.material)[0]) || o.material : swaps[cur]; }
     const query = gl.createQuery(); gl.beginQuery(ext.TIME_ELAPSED_EXT, query); q.push([query, cur]);
+    c0 = performance.now();
   };
   const end = () => {
+    (cpu[cur] = cpu[cur] || []).push(performance.now() - c0);
     gl.endQuery(ext.TIME_ELAPSED_EXT);
     for (const [o, m] of hidden) o.layers.mask = m; hidden = [];
     for (const [o, m] of swapped) o.material = m; swapped = [];
@@ -326,7 +331,7 @@ async function gpuParts() {
   cur = null; await frames(10);
   const med = L => { const s = [...L].sort((a, b) => a - b); return +s[s.length >> 1].toFixed(2); };
   const out = {};
-  for (const k of Object.keys(res)) out[k] = [med(res[k]), res[k].length, +Math.min(...res[k]).toFixed(2), +Math.max(...res[k]).toFixed(2)];
+  for (const k of Object.keys(res)) out[k] = [med(res[k]), res[k].length, +Math.min(...res[k]).toFixed(2), +Math.max(...res[k]).toFixed(2), cpu[k] ? med(cpu[k]) : null];
   out.lights = lightInfo;
   return out;
 }
@@ -816,16 +821,23 @@ async function main() {
         const t0 = performance.now();
         (0, eval)(start);
         const done = (0, eval)('() => ' + ok);
-        await new Promise((r, no) => { const f = () => done() ? r() : performance.now() - t0 > 120000 ? no(new Error('never playable')) : requestAnimationFrame(f); requestAnimationFrame(f); });
+        // (pass 451) each frame's length from the choice to control, so a stall under the loading screen shows
+        const lf = window.__loadFrames = []; let prev = t0;
+        await new Promise((r, no) => { const f = now => { lf.push(Math.round(now - prev)); prev = now; done() ? r() : performance.now() - t0 > 120000 ? no(new Error('never playable')) : requestAnimationFrame(f); }; requestAnimationFrame(f); });
         return Math.round(performance.now() - t0);
       }, { start, ok });
       // Walked forward and fighting for `seconds`, the camera swept, the player unhurt; locked on the nearest boss if any.
-      const play = (seconds, at = null) => P.page.evaluate(async ({ seconds, at }) => {
+      // --still S (pass 451): the first S s of the stretch stand still, the world waiting for the player as it does after a
+      // load, before the walk: a stall at the screen's lift and one at the world's first steps fall apart.
+      const still = +opt('still', '0');
+      const play = (seconds, at = null) => P.page.evaluate(async ({ seconds, at, still }) => {
         let seed = 777; Math.random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
         if (at) { const p = Game.player; p.x = p.px = at[0]; p.z = p.pz = at[1]; p.y = p.py = world.floorY(at[0], at[1], at[2]); p.vx = p.vz = p.vy = 0; p.grounded = true; p.peak = p.y; }
-        input.suspended = false; gamepad.neutralRequired = false; Game.worldWaiting = false;
+        input.suspended = false; gamepad.neutralRequired = false;
         const T = window.__benchTweak; if (T && T.js) (0, eval)(T.js);
         __bench.start();
+        if (still > 0) await new Promise(r => { const s0 = performance.now(); const f = now => now - s0 > still * 1000 ? r() : requestAnimationFrame(f); requestAnimationFrame(f); });
+        Game.worldWaiting = false;
         const t0 = performance.now();
         let lastLight = 0, lastHeavy = 0, last = t0;
         // What each frame drew (every render of the frame, the composer's passes too), the boss's state, and the frame's
@@ -848,7 +860,7 @@ async function main() {
         input.up('KeyW');
         info.autoReset = true;
         const rec = __bench.stop(); rec.trace = trace; return rec;
-      }, { seconds, at });
+      }, { seconds, at, still });
       // --spikes: what ran in each frame over 25 ms (spikesOf), from a CPU profile of the stretch.
       const prof = async (fn, name) => {
         if (flag('gputrace') && name) return gpuTraced(browser, P.page, fn, path.join(outDir, `${label}-${name}-gpu`));
@@ -862,7 +874,8 @@ async function main() {
       const story = async id => {
         await toTitle(P.page);
         TOUR.loads[id] = await enter(`storyRun.draft('${id}')`, `Game.mode === 'play' && Game.loading <= 0 && Game.level && Game.level.id === '${id}'`);
-        console.log(`tour load ${id}: ${TOUR.loads[id]} ms`);
+        TOUR.loadFrames = TOUR.loadFrames || {}; TOUR.loadFrames[id] = await P.page.evaluate(() => window.__loadFrames.slice(-16));
+        console.log(`tour load ${id}: ${TOUR.loads[id]} ms, its last frames ${TOUR.loadFrames[id].join(' ')}`);
         if (flag('gpuparts')) { await play(+opt('gpuparts', '14')); TOUR.gpuparts = TOUR.gpuparts || {}; TOUR.gpuparts[id] = await P.page.evaluate(gpuParts); save(); console.log(`gpuparts ${id}: ` + JSON.stringify(TOUR.gpuparts[id])); return; }
         keepT(id, await prof(() => play(30), id));
       };
