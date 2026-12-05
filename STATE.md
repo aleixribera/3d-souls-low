@@ -3,6 +3,7 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
+- 436 (S5 Wreck Throne): building; fresh-play to the boss.
 - 433 (S5 Aurel): building.
 - 431 (S5 Frostgate): building.
 - 422 (Freeflow tutorial): part. Course redone to the takedown on a thug; no combo-full mark (420 HUD); Corvel transfer unproven.
@@ -11,7 +12,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 412+421 (Freeflow camera, 2 of 2): met. Crowd wide, duel/boss close, sidestep, note 13; circlers in frame, 0 blind blows; pier stair clean.
 - 417 (Tools, no fixed limits): met. Checks hold relations; Captain ties later bosses at 4 blows (`docs/story/climb-417.txt`).
 - 410 (Freeflow inputs, 1 of 1): met. Keys, mouse, pad on named actions (`js/data/actions.js`); `tests/input-schemes-browser.cjs`.
-- 409 (Freeflow heal): met. No flasks, rally, lanterns (`tests/rally.cjs`). Rush wins 83 to 93%.
+- 409 (Freeflow heal): met. No flasks, rally, lanterns (`tests/rally.cjs`).
 - 399 (Music): S5 island, boss tracks met.
 - 415+423 (S5 Hushfall): door from Hook Rock, fresh-play to the Warden; 423 places 1 of 2: far sea, rope bridges, bell frames; camwalk 0; reader FAIL, flat tops (BACKLOG).
 - 378 (Combat, note 11, 2 of 2): guard out front, overhead lifted, run arm swings; judges 6/6/6, stance and thrust cut (BACKLOG).
@@ -21,7 +22,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Story: S1-S3, S7 met; S4 under way; S5 recipe met (365); S5 tools (366); foe moves met (374).
 - Notes 12-13 part (283): no gates, ways lit, scenes glide back to the goal's glow, ship scene after each boss
   (`tests/way-finding.cjs`); open: reader 7/13, squares.
-- Notes 18, 10, mashing (282); movement 2 (305, `docs/combat-feel-2026-12-04.md`).
+- Notes 18, 10, mashing (282); movement 2 (305).
 - 419 (S5 Hook Rock look): met.
 - 426 (Corvel's foes, 1 of 2): none met. Thug crowds, door Brute out; Hauler WALL fixed, FUN open (camera, BACKLOG); verbs unproven.
 - S4 left: notes 11-13, 15; judges; popup. UI style met (323).
