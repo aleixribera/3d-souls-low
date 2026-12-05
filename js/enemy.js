@@ -169,6 +169,7 @@ class Enemy {
     this.path = opts.path || null; this.pathZ = opts.z; this.pathDir = 1;
     this.zone = opts.zone ?? null; this.key = opts.key ?? null;
     this.arena = opts.arena ?? null;   // a zone member with `arena: true` (v5.1): sees the player only inside its zone's trigger
+    this.hear = opts.hear || 0; this.still = !!opts.still;   // (pass 388) its zone's `hear` and `still`: a level's noise wakes it (js/game-level.js noise)
     this.hidden = !!opts.hidden;       // (pass 274) a zone member out of sight (`hidden: true`): no zone wake or alert stirs it through a wall
     this.lastSeen = null;                            // where it last saw the player: searching, it walks there
     this.x = opts.x; this.y = opts.y ?? 0; this.z = opts.z; this.yaw = opts.yaw;

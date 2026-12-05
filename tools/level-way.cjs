@@ -28,7 +28,7 @@ function fights() {
 function way() {
   const L = Game.level;
   if (L.walk) return L.walk.map(q => [q[0], q[1], q[2] ?? null]);
-  const pts = [[L.start.x, L.start.z, L.start.y ?? 0]];
+  const pts = [[L.start.x, L.start.z, L.start.y ?? null]];   // no y: the floor under it (pass 388: 0 put Hushfall's start, on a 2 m headland, under its floor)
   for (const f of window.__levelFights()) pts.push([f.at[0], f.at[1], f.at[2]], f.post);
   const H = L.story && L.story.helm; if (H) pts.push([H.at[0], H.at[1], null]);
   return pts;

@@ -720,13 +720,14 @@ globalThis.host = (() => {
   // anyone reaches its far side. `wakeZones` wakes a zone's fighters while anyone stands in it.
   function levelStep() {
     const living = players.filter(p => p.alive());
+    if (Game.level.noise) noise.step(Game.level, Game.enemies, players, CONFIG.step);   // (pass 388) a level's `noise`: what is heard wakes foes (js/game-level.js)
     for (const z of Game.zones) {
       const p = Game.level.wakeZones && !z.gate.open ? zoneFighter(z, living) : null;   // its fight, held once started (pass 341)
       if (p) {
         for (const e of Game.enemies) if (e.zone === z.id && e.alive()) {
           e.huntTime = CONFIG.ai.huntTime;
           if (e.state === ES.SEARCH) { e.lastSeen = { x: p.x, z: p.z }; e.searchLook = 0; e.stateTime = 0; }
-          else if (e.in('unaware') || e.state === ES.DORMANT) e.wake(p);
+          else if ((e.in('unaware') || e.state === ES.DORMANT) && noise.stirs(z)) e.wake(p);   // (pass 388) a `still` fight waits for a noise
         }
       }
       if ((z.beaten || z.actors.length && z.actors.every(e => !e.alive())) && !z.gate.open) {

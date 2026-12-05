@@ -15,7 +15,7 @@
   ok: last-gate: walked in, 2 foe(s) there, settled, walked out
   ok: last-gate: its checkpoint is set
   ok: walked up the last stair to the boss (hf-warden); scenes played: hf-opening, hf-warden
-  ok: the boss stands in his arena (bellWarden, 2.7 m from the player)
+  ok: the boss stands in his arena (bellWarden, 1.9 m from the player)
   ok: the result shows once he falls
   ok: console clean
-walked 688 m, shore to boss, in 355 s of game time (fights settled by script)
+walked 686 m, shore to boss, in 171 s of game time (fights settled by script)

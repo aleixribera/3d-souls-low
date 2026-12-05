@@ -129,15 +129,18 @@ const HUSHFALL = (() => {
   // at: the spot's centre; y its floor; r its clear radius; trigger the ground that wakes it; from where the player comes
   // in (foes face it, or turn their backs to it at prayer); way: the way on, lit once it is won; shot: a scene's stand
   // point, 9 m back toward the way in and 4 m up.
-  const way = (S, w) => ({ x: r3(S.from[0]), z: r3(S.from[1]), along: r3(Math.atan2(S.dir[0], -S.dir[1])), width: w });   // the line across the span's mouth
-  const out = (P, S) => ({ trigger: P.outline, way: way(S, 10) });
+  const way = (S, w, back = 0) => ({ x: r3(S.from[0] - S.dir[0] * back), z: r3(S.from[1] - S.dir[1] * back), along: r3(Math.atan2(S.dir[0], -S.dir[1])), width: w });   // the line across the span's mouth
+  // A pillar's way on: its fire posts 3 m back from the span's mouth on the pillar, 6.5 m either side of its line, clear
+  // of the span's rails (pass 388: at the mouth, 4.5 m out, they stood on the line from the camera to the player as he
+  // turned onto the kitchen's and the scriptorium's spans, camera-walk hidden 72).
+  const out = (P, S) => ({ trigger: P.outline, way: way(S, 14, 3) });
   const pillarSpot = (id, P, inS, outS, o = {}) => ({ id, at: P.c, y: P.y, r: 12, from: inS ? inS.to : [P.c[0], P.c[1] - 10], ...out(P, outS), ...o });
   const SPOTS = [
     pillarSpot('shore', PIL.shore, null, SPANS['shore-gate'], { at: [2, 4] }),
     pillarSpot('gate', PIL.gate, SPANS['shore-gate'], SPANS['gate-lantern']),
     pillarSpot('lantern', PIL.lantern, SPANS['gate-lantern'], SPANS['lantern-cells']),
     pillarSpot('cells', PIL.cells, SPANS['lantern-cells'], SPANS.long),
-    { id: 'long-bridge', at: SPANS.long.mid, y: null, ys: 6.5, r: 6, from: SPANS.long.from, trigger: SPANS.long.outline, way: way({ from: SPANS.long.to, dir: SPANS.long.dir }, 13) },
+    { id: 'long-bridge', at: SPANS.long.mid, y: null, ys: 6.5, r: 6, from: SPANS.long.from, trigger: SPANS.long.outline, way: way({ from: SPANS.long.to, dir: SPANS.long.dir }, 16, -2) },   // its posts 2 m onto the Belfry Rock, clear of the span's rails
     pillarSpot('belfry', PIL.belfry, SPANS.long, SPANS['belfry-kitchen'], { r: 18,
       checkpoint: { x: r3(SPANS['belfry-kitchen'].from[0] - SPANS['belfry-kitchen'].dir[0] * 3), z: r3(SPANS['belfry-kitchen'].from[1] - SPANS['belfry-kitchen'].dir[1] * 3),
         yaw: r3(Math.atan2(SPANS['belfry-kitchen'].dir[0], SPANS['belfry-kitchen'].dir[1])) } }),
@@ -145,7 +148,9 @@ const HUSHFALL = (() => {
     pillarSpot('hall', PIL.hall, SPANS['kitchen-hall'], SPANS.twinW),
     // the twin bridges' place is the middle of one of them (the gap between them is the sea); a foe stands on each
     { id: 'twin-bridges', at: SPANS.twinW.mid, y: null, ys: 10, r: 8, from: SPANS.twinW.from, trigger: [SPANS.twinW.outline[0], SPANS.twinW.outline[1], SPANS.twinE.outline[2], SPANS.twinE.outline[3]],
-      way: way({ from: SPANS.twinW.to, dir: SPANS.twinW.dir }, 7), sides: [SPANS.twinW, SPANS.twinE] },
+      // its way: one line across both landings, its posts 2 m onto the scriptorium, outside both spans' outer rails (pass 388:
+      // one 3 m out on the west span's own line stood between the camera and the player all across the landing, hidden 39)
+      way: way({ from: [(SPANS.twinW.to[0] + SPANS.twinE.to[0]) / 2, (SPANS.twinW.to[1] + SPANS.twinE.to[1]) / 2], dir: SPANS.twinW.dir }, 21, -2), sides: [SPANS.twinW, SPANS.twinE] },
     pillarSpot('scriptorium', PIL.scriptorium, SPANS.twinW, SPANS['scriptorium-ledge']),
     { id: 'stair-1', at: [74, 305], y: 21, r: 9, from: SPANS['scriptorium-ledge'].to, trigger: LEDGE1, way: { x: 54, z: 315, along: 'x', width: 8 } },
     { id: 'stair-2', at: [76, 341], y: 28, r: 9, from: [54, 334], trigger: LEDGE2, way: { x: 92, z: 349, along: 'x', width: 8 } },
@@ -153,6 +158,15 @@ const HUSHFALL = (() => {
       checkpoint: { x: 60, z: 380, yaw: 0 } },
   ];
 
+  // ---- Noise, the island's rule (sheet "Noise is the island's rule"; js/game-level.js noise) ----
+  // What the player is heard doing, in m: a run (a walk is silent), a dodge, a blow landed, a foe's cry as it notices you;
+  // a foe drawn by noise hunts 15 s past its leash, over the span. Near a still fight's foe a push creeps (14 m).
+  const NOISE = { run: 10, roll: 8, blow: 22, shout: 30, hunt: 15, creep: 14 };
+  // How each fight starts (HUSHFALL_FOES `start`): at prayer or asleep, stepping in wakes nobody (`still`): creep up and
+  // strike first; asleep they hear less and see only what is at arm's length (slumber, ASLEEP_NOTICE m). A chase or a
+  // fight already up wakes as you step in, and hears from afar too. The Temple Dogs hear everything (DOG_HEAR x).
+  const HEARING = { prayer: { hear: 1, still: true }, asleep: { hear: 0.6, still: true }, chase: { hear: 1 }, open: { hear: 1 } };
+  const ASLEEP_NOTICE = 2, DOG_HEAR = 2.5;
   // Stand-ins by kind until the real foes are data (PLAN S5): Corvel's crew, so the block-out plays end to end.
   const STAND_IN = { echo: 'harpooner', timekeeper: 'doorBrute', dog: 'harpooner', carillon: 'firstMate' };
   const fill = typeof HUSHFALL_FOES !== 'undefined' ? HUSHFALL_FOES : {};
@@ -165,9 +179,11 @@ const HUSHFALL = (() => {
       let x = r3(S.at[0] + sx * s + fx * a), z = r3(S.at[1] + sz * s + fz * a);
       if (S.sides) { const B = S.sides[s < 0 ? 0 : 1]; x = r3(B.mid[0] + B.dir[0] * a); z = r3(B.mid[1] + B.dir[1] * a); }   // the twin bridges: one on each
       const yaw = r3(F.start === 'prayer' || F.start === 'asleep' ? face(x, z, S.from) + PI : face(x, z, S.from));   // at prayer: backs to the way in
-      return { enemy: STAND_IN[f.kind], kind: f.kind, spawn: { x, z, ...(S.y !== null ? { y: S.y } : {}), yaw } };
+      return { enemy: STAND_IN[f.kind], kind: f.kind, spawn: { x, z, ...(S.y !== null ? { y: S.y } : {}), yaw },
+        ...(F.start === 'asleep' ? { behavior: 'slumber', notice: ASLEEP_NOTICE } : {}), ...(f.kind === 'dog' ? { hear: DOG_HEAR } : {}) };
     }).map(({ kind, ...m }) => m);
     return { id: `hf-${S.id}`, might: F.might || { damage: 0.9, health: 1.2 }, view: { distance: S.r >= 16 ? 1.2 : 1 }, trigger: S.trigger, way: S.way,
+      ...HEARING[F.start || 'open'],
       ...(S.checkpoint ? { checkpoint: S.checkpoint } : {}), ...(S.y !== null ? { floor: S.y } : {}),
       why: (F.why || `a stand-in at the ${S.id}`).slice(0, 90), enemies };
   };
@@ -192,7 +208,7 @@ const HUSHFALL = (() => {
     return { id: S.id, at: S.at, y, r: S.r, from: S.from.map(r3), ...(S.via ? { via: S.via } : {}), shot: [r3(S.at[0] + ux * 9), (y === null ? S.ys : y) + 4, r3(S.at[1] + uz * 9)] };   // ys: a span's middle height
   }).concat([{ id: 'warden', at: [WARDEN[0], WARDEN[2]], y: 42, r: 12, from: [60, 401], shot: [60, 46, 401] }]);
   return {
-    id: 'hushfall', layout: 'rooms', alert: true, cull: true, wakeZones: true,
+    id: 'hushfall', layout: 'rooms', alert: true, cull: true, wakeZones: true, noise: NOISE,
     turns: { at: 1, fighters: 3 },
     name: 'Hushfall',
     description: 'The Bell Warden\'s monastery, pillar to pillar out to sea. Every sound you make is answered.',

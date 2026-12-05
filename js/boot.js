@@ -22,6 +22,8 @@ function registerListeners() {
   events.on('foeReveal', d => { if (d.as === 'buried') groundFx.spawn(d.enemy.x, d.enemy.z, CONFIG.fx.hardLanding, d.enemy.y); });
   events.on('foePounce', d => groundFx.puff(d.enemy.x, d.enemy.z, 10, d.enemy.y, 1));
   events.on('alert', d => spawnBurst({ x: d.enemy.x, y: d.enemy.y + d.enemy.height + 0.3, z: d.enemy.z }, F.alert));
+  // (pass 388) a level's noise (js/game-level.js): a faint ring on the ground as wide as it carries
+  events.on('noise', d => groundFx.ring(d.x, d.z, d.r, CONFIG.noise.ring.color, CONFIG.noise.ring.peak, d.y));
   events.on('boltStopped', d => spawnBurst({ x: d.bolt.x, y: d.bolt.y, z: d.bolt.z }, F.bolt));
   events.on('impact', d => { groundFx.spawn(d.x, d.z, d.fx, d.y); Game.addShake(CONFIG.groundPound.shakeTime, d.fx.shake); });
   // A trap: a jolt that rumbles on and dust rising from its floor as the warning starts (its cracks spread in

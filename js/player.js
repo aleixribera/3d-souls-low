@@ -567,6 +567,9 @@ class Player {
           this.stillFor = 0;
           calm = !lock;
           if (calm) for (const e of enemies) if (e.alive() && !e.figure && !e.offstage && !e.in('unaware') && Math.hypot(e.x - this.x, e.z - this.z) < C.run.calm) { calm = false; break; }
+          // (pass 388) a level's `noise.creep`: near a still fight's foe that has not noticed, a push creeps (a walk is silent)
+          const creep = typeof Game !== 'undefined' && Game.level && Game.level.noise && Game.level.noise.creep;
+          if (calm && creep) for (const e of enemies) if (e.still && e.alive() && noise.unaware(e) && Math.hypot(e.x - this.x, e.z - this.z) < creep) { calm = false; break; }
           const want = this.runLeft > 0 || (calm && mv.x * mv.x + mv.z * mv.z > C.run.push * C.run.push);   // a light tilt keeps walking
           const k = this.runK || 0;
           this.runK = want ? Math.min(1, k + dt / (this.runLeft > 0 ? C.run.quick : C.run.build)) : Math.max(0, k - dt / C.run.ease);

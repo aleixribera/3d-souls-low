@@ -24,6 +24,78 @@ function levelMight(L, e, own) {
     rest: (o.rest ?? 1) * (s.rest ?? 1), chain: o.chain ?? 1, fires: o.fires !== false, poise, cap: L && L.story ? CONFIG.storyRun.blowCap * PLAYER_DEF.stats.maxHp : Infinity };
 }
 
+// ---- Noise (pass 388; docs/islands/hushfall/sheet.md "Noise is the island's rule") ----------------------------------------
+// A level's `noise` makes what the players do heard, and what is heard wakes and draws foes by distance. Run wherever a
+// fight is simulated: Game.update alone, levelStep in js/lobby-sim.js with friends. The level's data (all m but `hunt`):
+//   run    how far a running player is heard (faster than a walk; a walk is silent), every CONFIG.noise.runEvery s
+//   roll   how far a dodge is heard, as it starts
+//   blow   how far a blow landed is heard (a foe's health fell this step), from the foe
+//   shout  how far a foe's cry carries as it notices (unaware to awake, for any reason), so a loud fight spreads
+//   hunt   s a foe drawn by noise hunts past its leash (it comes over the span to the noise)
+//   creep  (optional) while a `still` zone's foe that has not noticed is this near, a plain push stays a walk; running in
+//          takes the dash held (Player.update)
+// A fight opts in (its zone): `hear` (0-4: its foes hear a noise within its reach x hear; a Temple Dog's 2.5, asleep 0.6)
+// and `still` (true: stepping into its ground does not wake them; noise, a foe that sees you, or a blow does). Any other
+// source (a bell's toll) calls noise.make. Emits `noise` ({ x, y, z, r, kind }) for the view and `alert` for each foe it woke.
+const noise = (() => {
+  const heard = [];   // the noises made since the last step (reused); `make` queues only while a level with noise runs
+  let n = 0, on = null;
+  const bodies = new Map();   // per player (its id, else the body): where it stood last step, mid-dodge, the run's clock;
+                              // kept here, as the lobby rebuilds its players' stand-ins every tick (review, pass 388)
+  const nearest = (list, x, z) => { let b = null, d = Infinity; for (const p of list) { if (!p.alive()) continue; const q = Math.hypot(p.x - x, p.z - z); if (q < d) { d = q; b = p; } } return b; };
+  function make(x, y, z, r, kind) {
+    if (typeof events !== 'undefined') events.emit('noise', { x, y, z, r, kind });
+    if (!on) return;
+    const q = heard[n] || (heard[n] = {}); n++;
+    q.x = x; q.y = y; q.z = z; q.r = r; q.kind = kind;
+  }
+  // Has this foe not noticed anyone yet (praying, asleep, crouched)?
+  const unaware = e => e.in('unaware') || e.state === ES.DORMANT;
+  // A `still` zone's fighters wake on entering only once one of them is up; any other zone's wake as ever.
+  const stirs = z => !z.still || z.actors.some(a => a.alive() && !unaware(a));
+  function step(level, enemies, players, dt) {
+    const N = level && level.noise;
+    if (!N) { on = null; n = 0; return; }
+    if (on !== level) { on = level; bodies.clear(); }
+    for (const p of players) {
+      if (!p.alive()) continue;
+      const key = p.id ?? p, b = bodies.get(key) || bodies.set(key, { x: p.x, z: p.z, rolled: false, run: 0 }).get(key);
+      const rolling = p.state === PS.ROLL;
+      if (rolling && !b.rolled && N.roll) make(p.x, p.y, p.z, N.roll, 'roll');
+      b.rolled = rolling;
+      b.run = Math.max(0, b.run - dt);
+      const moved = Math.hypot(p.x - b.x, p.z - b.z) / Math.max(dt, 1e-6), speed = Number.isFinite(p.vx) ? Math.max(Math.hypot(p.vx, p.vz || 0), moved) : moved;
+      b.x = p.x; b.z = p.z;
+      if (N.run && !rolling && speed > CONFIG.player.walkSpeed * CONFIG.noise.runAbove && speed < CONFIG.noise.runBelow && b.run === 0) { make(p.x, p.y, p.z, N.run, 'run'); b.run = CONFIG.noise.runEvery; }
+    }
+    for (const e of enemies) {
+      if (e.noiseHp !== undefined && e.hp < e.noiseHp - 1e-6 && N.blow) make(e.x, e.y, e.z, N.blow, 'blow');
+      e.noiseHp = e.hp;
+      // a foe that has just noticed someone near it cries out (one woken far off by a noise or an alert does not: no chain
+      // of cries wakes the island)
+      const up = e.alive() && !unaware(e), near = up && e.noiseUp === false && N.shout ? nearest(players, e.x, e.z) : null;
+      if (near && Math.hypot(near.x - e.x, near.z - e.z) <= (e.notice || CONFIG.alert.radius) + 2) make(e.x, e.y, e.z, N.shout, 'shout');
+      e.noiseUp = up;
+    }
+    for (let i = 0; i < n; i++) {
+      const q = heard[i], by = nearest(players, q.x, q.z);
+      if (!by) break;
+      for (const e of enemies) {
+        if (!(e.hear > 0) || !e.alive() || !unaware(e)) continue;
+        if (Math.hypot(e.x - q.x, e.y - q.y, e.z - q.z) > q.r * e.hear) continue;
+        if (e.wake(by)) {
+          e.huntTime = Math.max(e.huntTime || 0, N.hunt || 0);
+          e.noiseUp = true;   // drawn by a noise: its own cry is the alert's, not a second noise
+          // a level with `alert` announces it in Game.spreadAlert (one alert, not two: review, pass 388)
+          if (!level.alert && typeof events !== 'undefined') events.emit('alert', { enemy: e, noise: q.kind });
+        }
+      }
+    }
+    n = 0;   // heard; a noise made between steps (a bell's toll) waits for the next one
+  }
+  return { step, make, stirs, unaware };
+})();
+
 Object.assign(Game, {
   // A level's enemy, made as strong as its chapter of the road and its zone (levelMight); unchanged off a level. `own`:
   // its zone's own `might` ({ pace, health, damage, rest, chain, fires }, each a share), e.g. a gentler first fight.
@@ -57,7 +129,7 @@ Object.assign(Game, {
           e.huntTime = CONFIG.ai.huntTime;   // its own fight: no leash pulls it home while the player stays in it
           if (e.state === ES.SEARCH) { e.lastSeen = { x: holder.x, z: holder.z }; e.searchLook = 0; e.stateTime = 0; }
           else if (e.hiding) { if (z.actors.every(a => a === e || !a.alive() || a.hiding)) FoeMoves.reveal(e); }   // (pass 374) a hider holds out till it is the last
-          else if (e.in('unaware') || e.state === ES.DORMANT) e.wake(holder);
+          else if ((e.in('unaware') || e.state === ES.DORMANT) && noise.stirs(z)) e.wake(holder);   // (pass 388) a `still` fight waits for a noise
         }
       if (((z.actors.length && z.actors.every(a => !a.alive())) || z.beaten) && !z.gate.open) {
         z.gate.open = true; if (z.gate.none) z.gate.lift = 1;   // nothing to lift (pass 283)

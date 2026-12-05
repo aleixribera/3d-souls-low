@@ -644,6 +644,9 @@ const CONFIG = {
   // Levels with `alert`: an enemy that notices the player wakes unaware enemies within `radius` (with a clear line
   // between them; props don't block it) and every other enemy of its zone, and those pass it on in turn.
   alert: { radius: 14 },
+  // (pass 388) A level's `noise` (js/game-level.js): a run is heard once it is past `runAbove` x walking pace, every
+  // `runEvery` s (a move faster than `runBelow` m/s is a respawn or a checkpoint, not a run); the view draws each noise as a faint ring as wide as it carries (`ring`: its colour and opacity).
+  noise: { runAbove: 1.12, runBelow: 30, runEvery: 0.5, ring: { color: 0xf4ecd8, peak: 0.16 } },
   // Unaware enemies (idle, patrolling or walking home) see the player only within `cone` rad either side of their
   // facing (or within `near` m, bumping into them). Once fighting, or searching, they see all round.
   vision: { cone: 1.1, near: 1.2 },

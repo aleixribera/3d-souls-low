@@ -61,10 +61,32 @@ Zone ids are `hf-<spot>`. 25 foes in 13 fights (Hook Rock's block-out: 22).
     fire posts at the kitchen's and the scriptorium's span mouths (10 m ways, as wide as the span). Frames
     `docs/scorecard/now/camwalk-hushfall-*.jpg`. The next pass on the island widens those mouths or moves the posts.
 
+- **Pass 388, the camera at the span mouths and noise as the island's rule.**
+  - Camera: `camera-walk --level=hushfall` hidden 72 -> 7 (Corvel's bar 8). The way's fire posts stood inside the spans'
+    width at their mouths (4.5 m out on a 10 m span, 3 m on a 7 m twin): each pillar's posts now stand 3 m back on the
+    pillar, 6.5 m out; the twin bridges' one line across both landings, 2 m onto the scriptorium, outside both outer
+    rails; the long bridge's 2 m onto the Belfry Rock. The 7 left are the bell stair's rock (2 steps each at two stairs).
+    The walk had stopped finding a path at all: `tools/level-way.cjs` gave the start y 0, under the 2 m headland (now
+    the floor under it).
+  - Noise (`js/game-level.js` `noise`, level data `noise`, a fight's `hear` and `still`, checked in `js/validate.js`):
+    a run, a dodge, a blow landed and a foe's cry as it notices you are heard (10, 8, 22, 30 m), each drawn as a faint
+    ring as wide as it carries; a foe that hears wakes and comes, hunting 15 s past its leash. Prayer and sleep are
+    `still` (stepping onto their ground wakes nobody); near them a push creeps at walking pace (14 m), running in takes
+    the dash held. Temple Dogs hear 2.5 x: the shore fight's blows draw the gate's dogs over the span. Asleep foes lie
+    (`slumber`) and see only at arm's length. Shared code moves only when a level has `noise` (Corvel, Boss Rush
+    unchanged). Proof: `tests/hushfall-noise.cjs`; `tools/noise-clip.cjs` (the cells played twice: creeping, the first
+    blow lands on a monk still at prayer; running in, they are up at 10 m), `docs/scorecard/now/noise-hushfall-cells.mp4`.
+    A blind reader of the clip's sheet (`noise-hushfall-cells-sheet.jpg`): "Running is loud, sneaking isn't", the rings
+    read as "how far the player's footsteps carry".
+  - Found: a span's rail stubs run 2.5 m into each pillar; a walk leaving a span on a slant can catch on one (the noise
+    clip routes 7 m in first). With friends (the lobby's simulation) noise wakes foes the same, but the rings and the
+    alerts it causes are not sent to the browsers yet (they would ride the frame's events).
+
 ## Next
 
-1. The bells and the noise rule as level data (sheet "Build first" 2): a bell's hum, ring, tell and cooldown; a fight
-   place's hearing radius and how a loud fight reaches the next pillar.
+1. The bells as level data (sheet "Build first" 2): a bell's hum from blows landed within 6 m, its three steps, the
+   full hum's 1.1 s shake as the tell, the ring at 6 m (a dash through it or standing outside is safe; on you a 0.8 s
+   knock-down, no damage), its toll a noise (`noise.make(x, y, z, r, 'toll')`).
 2. The foes as behaviour data (PLAN S5), replacing the stand-ins by kind.
 3. The level tools (`camera-walk`, `glitch-sweep`, `fresh-play`, `story-curve`) reading this level, once pass 366's
    level-wide tools land; then `tests/way-finding.cjs` gets the island.

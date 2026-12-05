@@ -1163,6 +1163,11 @@ function validateData({ visual = true } = {}) {
     if ('damageNumbers' in L) need(L.damageNumbers === true, `${where}: damageNumbers must be true or left out (Boss Rush and Story have none).`);
     if ('turns' in L) need(validTurns(L.turns, num, false), `${where}: turns may set at and fighters (whole, 1 or more), gap, hold, archerGap, wait, reserve, breakerTell and feint { chance, depth, time } (0 or more), and nothing else.`);
     for (const k of ['wakeZones', 'clearGates', 'steer', 'fullTracking']) if (k in L) need(typeof L[k] === 'boolean', `${where}: ${k} must be true or false.`);
+    if ('noise' in L) {   // (pass 388) what a level's players are heard doing (js/game-level.js noise)
+      const N = L.noise, keys = ['run', 'roll', 'blow', 'shout', 'hunt', 'creep'];
+      need(N && typeof N === 'object' && Object.keys(N).every(k => keys.includes(k)) && Object.values(N).every(v => typeof v === 'number' && v >= 0 && v <= 120),
+        `${where}: noise takes only ${keys.join(', ')}, each a number from 0 to 120 (m; hunt in s).`);
+    }
     if ('story' in L || (L.gated || []).some(g => 'checkpoint' in g)) validateStoryLevel(L, where, need, num);   // the Story frame (PLAN S2)
     // (pass 366, PLAN S5) the tools that walk a level (tools/camera-walk.cjs, tools/glitch-sweep.cjs): `walk` the way a player
     // takes across it, points [x, z] or [x, z, floor y], each on a floor; a zone's `approach` [x, z, facing] where a player
@@ -1703,6 +1708,9 @@ function validateRooms(L, where, need, num, visual = true) {
       need(w && num(w.x) && num(w.z) && num(w.width) && w.width >= 2 && (w.along === 'x' || w.along === 'z' || num(w.along)), `${tag}: way needs x, z, width (2 m or more) and along, like a gate.`);
       if (w && num(w.x) && num(w.z)) need(Number.isFinite(T.floorY(w.x, w.z, w.y)), `${tag}: its way does not stand on a floor.`);
     }
+    if ('hear' in g) need(num(g.hear) && g.hear >= 0 && g.hear <= 4 && !!L.noise, `${tag}: hear is how far its foes hear (0-4 x a noise's reach), in a level with noise.`);
+    if ('still' in g) need(g.still === true && g.hear > 0, `${tag}: still (true) is a fight only a noise wakes: it needs hear.`);
+    for (const m of g.enemies || []) if ('hear' in m) need(num(m.hear) && m.hear >= 0 && m.hear <= 4 && !!L.noise, `${tag}: a foe's hear is 0-4, in a level with noise.`);
     if ('floor' in g) need(num(g.floor), `${tag}: floor is the y a player fights it on.`);
     need(Array.isArray(g.enemies) && g.enemies.length > 0, `${tag}: needs at least one enemy.`);
     for (const m of g.enemies || []) {
