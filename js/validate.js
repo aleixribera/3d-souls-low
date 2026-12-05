@@ -892,12 +892,13 @@ function validateData({ visual = true } = {}) {
     // Pass 327: a guard's `bash` (after N blows in a run on the shield, each within gap s) needs its when: 'braced' attack;
     // a `rally` (range, time, rest rate, every) its when: 'rally' shout. Each such attack needs its field.
     const whenOf = w => (d.attacks || []).some(a => a && a.when === w);
-    if (d.guard && 'bash' in d.guard) need(Number.isInteger(d.guard.bash.after) && d.guard.bash.after >= 2 && d.guard.bash.after <= 6 && num(d.guard.bash.gap) && d.guard.bash.gap > 0 && num(d.guard.bash.hold) && d.guard.bash.hold >= 0 && whenOf('braced'),
+    if (d.guard && 'bash' in d.guard) need(!!d.guard.bash && typeof d.guard.bash === 'object' && Number.isInteger(d.guard.bash.after) && d.guard.bash.after >= 2 && d.guard.bash.after <= 6 && num(d.guard.bash.gap) && d.guard.bash.gap > 0 && num(d.guard.bash.hold) && d.guard.bash.hold >= 0 && whenOf('braced'),
       `Enemy "${d.id}": guard.bash needs after (2 to 6 blows), gap and hold (s) and an attack with when: 'braced'.`);
     need(!whenOf('braced') || (d.guard && d.guard.bash), `Enemy "${d.id}": a when: 'braced' attack needs a guard with a bash.`);
     if ('rally' in d) need(d.rally && ['range', 'time', 'every'].every(k => num(d.rally[k]) && d.rally[k] > 0) && num(d.rally.rest) && d.rally.rest >= 1 && d.rally.rest <= 3
       && (d.attacks || []).some(a => a && a.when === 'rally' && a.hits.some(h => h.rally)), `Enemy "${d.id}": rally needs range, time, every (above 0), rest (1 to 3) and a when: 'rally' attack with a rally hit.`);
     need(!whenOf('rally') || d.rally, `Enemy "${d.id}": a when: 'rally' attack needs the def's rally.`);
+    need(!isBossDef(d) || (!('rally' in d) && !(d.attacks || []).some(a => a && a.open)), `Enemy "${d.id}": a boss takes no rally nor open attack (its swings never break).`);
     if ('resonance' in d) need(resOk(d.resonance) && hasAnswer(), `Enemy "${d.id}": resonance needs max (above 0), light, heavy, breakers (attack ids), delay and decay (and an optional rest, s), and an attack with when: 'resonant'.`);
     // Pass 75 (Aldric): `share` of each blow landed opens a wound (at most `cap` of the bar) that closes at `rate` of the bar a
     // second once no blow has landed for `delay` s. A phase may carry its own.

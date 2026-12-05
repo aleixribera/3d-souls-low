@@ -475,7 +475,7 @@ class Enemy {
     this.chainTime += dt; this.blockTime += dt; this.struckTime += dt; this.shotClock += dt;
     if (this.rallyLeft > 0) this.rallyLeft = Math.max(0, this.rallyLeft - dt);
     if (this.rallyRest > 0) this.rallyRest -= dt;
-    if (this.bashDue && this.blockTime > d.guard.bash.gap) { this.bashDue = false; this.guardHits = 0; }   // the string stopped: the bash stays in
+    if (this.bashDue && this.blockTime > (d.guard?.bash?.gap ?? 0)) { this.bashDue = false; this.guardHits = 0; }   // the string stopped: the bash stays in
     if (this.state !== ES.WINDUP && this.state !== ES.ACTIVE) this.sinceStrike += dt;
     if (this.feintLeft > 0) this.feintLeft -= dt;
     const held = this.state === ES.EXECUTED;   // through a Finishing Blow (js/finisher.js)

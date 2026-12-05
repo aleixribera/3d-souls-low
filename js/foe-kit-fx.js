@@ -9,8 +9,9 @@
 const foeKitFx = (() => {
   const V = VIS.foeKit;
   let rope = null, embersT = 0, ringT = 0;
-  const chest = b => ({ x: b.x, y: b.y + (b.height || 1.8) * 0.55, z: b.z });
-  const hands = e => { const s = e.def.scale || 1; return { x: e.x + Math.sin(e.yaw) * 0.5 * s, y: e.y + 1.15 * s, z: e.z + Math.cos(e.yaw) * 0.5 * s }; };
+  const P = { x: 0, y: 0, z: 0 }, Q = { x: 0, y: 0, z: 0 };   // scratch points (nothing allocated per frame)
+  const chest = (b, o = { x: 0, y: 0, z: 0 }) => { o.x = b.x; o.y = b.y + (b.height || 1.8) * 0.55; o.z = b.z; return o; };
+  const hands = (e, o) => { const s = e.def.scale || 1; o.x = e.x + Math.sin(e.yaw) * 0.5 * s; o.y = e.y + 1.15 * s; o.z = e.z + Math.cos(e.yaw) * 0.5 * s; return o; };
   const ensure = () => {
     if (rope) return rope;
     rope = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 5, 1, true), new THREE.MeshBasicMaterial({ color: V.rope.color }));
@@ -33,12 +34,13 @@ const foeKitFx = (() => {
   function draw(game) {
     const p = game.player;
     let shown = false;
-    if (p && p.hooked && p.hooked.by) { lay(hands(p.hooked.by), chest(p)); shown = true; }
+    if (p && p.hooked && p.hooked.by) { lay(hands(p.hooked.by, P), chest(p, Q)); shown = true; }
     else for (const e of game.enemies || []) {   // the line in flight: out along his throw through the strike
       const h = e.attack && e.state === ES.ACTIVE && e.attack.hits[e.hitIndex];
       if (!h || !h.hook || e.stateTime > h.active + 0.05) continue;
-      const a = hands(e), box = h.box || e.attack.box, reach = (box.fwd + box.d / 2) * Math.min(1, e.stateTime / Math.max(0.01, h.active));
-      lay(a, { x: e.x + Math.sin(e.yaw) * reach, y: a.y, z: e.z + Math.cos(e.yaw) * reach }); shown = true; break;
+      const a = hands(e, P), box = h.box || e.attack.box, reach = (box.fwd + box.d / 2) * Math.min(1, e.stateTime / Math.max(0.01, h.active));
+      Q.x = e.x + Math.sin(e.yaw) * reach; Q.y = a.y; Q.z = e.z + Math.cos(e.yaw) * reach;
+      lay(a, Q); shown = true; break;
     }
     if (!shown && rope) rope.visible = false;
     embersT += game.renderDt || 0; ringT += game.renderDt || 0;
@@ -47,7 +49,7 @@ const foeKitFx = (() => {
       const ring = ringT >= V.rallied.ringEvery;
       if (ring) ringT = 0;
       for (const e of game.enemies || []) if (e.rallyLeft > 0 && e.alive()) {
-        spawnBurst(chest(e), V.rallied.burst);
+        spawnBurst(chest(e, P), V.rallied.burst);
         if (ring) groundFx.ring(e.x, e.z, V.rallied.ring * (e.def.scale || 1), V.shout.color, 0.6, e.y);   // a pulse at its feet: rallied
       }
     }

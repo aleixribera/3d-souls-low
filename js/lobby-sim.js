@@ -85,6 +85,8 @@ globalThis.host = (() => {
     if (['attackStart', 'attackPhase', 'bossPhase', 'bossRetreat', 'bossGone', 'enemyBlink', 'impact'].includes(type))
       eventList.push({ type, enemy: e && e.netId, attack: e && e.netAttack, out: d.out, seamless: d.seamless,
         x: d.x, y: d.y, z: d.z, fx: d.fx, hitIndex: e && e.hitIndex });
+    if ((type === 'rally' || type === 'shoutBroken') && e?.netId)   // pass 327: Odo's shout landing on his crew, or broken
+      eventList.push({ type, enemy: e.netId, crew: type === 'rally' ? d.crew.map(k => k.netId) : undefined });
     // Enemy key-pose markers (tolls, chimes): the marker's index in its attack's own list.
     if (type === 'attackMarker' && e?.netId && Array.isArray(d.attack?.markers) && d.attack.markers.includes(d.marker))
       eventList.push({ type, enemy: e.netId, attack: e.netAttack, attackId: d.attack.id, marker: d.attack.markers.indexOf(d.marker) });

@@ -1035,12 +1035,12 @@ class Player {
   }
 
   // A harpoon line (pass 327, a hit's `hook`; the Harpooner): for `time` s you are hauled toward him at `speed` m/s, your
-  // own steps a third of their pace, until you are `stop` m from him. A dash cuts it (startRoll); it goes slack if he
+  // own steps held to a fraction of their pace, until you are `stop` m from him. A dash cuts it (startRoll); it goes slack if he
   // reels, is parried or falls. Your own body, so online it runs on your client, as your movement does.
   hookStep(dt) {
     const H = this.hooked, e = H.by, dx = e.x - this.x, dz = e.z - this.z, d = Math.hypot(dx, dz) || 1;
     H.left -= dt;
-    const slack = !e.alive() || e.state === ES.STAGGER || e.state === ES.PARRIED || e.state === ES.HURT;
+    const slack = !e.alive() || e.state === ES.STAGGER || e.state === ES.PARRIED || e.state === ES.HURT || e.state === ES.EXECUTED || !Game.enemies.includes(e);
     if (H.left <= 0 || d <= H.stop || slack || this.state === PS.HELD || this.state === PS.DEAD || this.state === PS.ROLL) {
       this.hooked = null; events.emit('hookEnd', { body: this, enemy: e }); return;
     }

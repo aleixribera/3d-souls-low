@@ -134,6 +134,8 @@ const netView = {
         const attack = sample.value.attack ? e.baseDef.attacks.find(a => a.id === sample.value.attack) : e.attack;
         events.emit(d.type, { enemy: e, actor: e, attack, phase: PHASE.ACTIVE, hitIndex: d.hitIndex, seamless: d.seamless, out: d.out });
       } else if (d.type === 'impact') events.emit('impact', { ...d, enemy: e });
+      else if ((d.type === 'rally' || d.type === 'shoutBroken') && e)   // pass 327: Odo's shout (drawing only)
+        events.emit(d.type, { enemy: e, crew: Array.isArray(d.crew) ? Game.enemies.filter(o => d.crew.includes(o.netId)) : [] });
       else if (d.type === 'attackMarker' && e) {
         // Wire values: the attack by id from this enemy's own data, the marker index bounds-checked.
         const attack = e.baseDef.attacks.find(a => a.id === d.attackId) || e.def.attacks?.find(a => a.id === d.attackId);
