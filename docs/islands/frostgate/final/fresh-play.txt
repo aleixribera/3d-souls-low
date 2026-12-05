@@ -1,0 +1,37 @@
+t 0 s: fight fg-landing wakes, 4 awake; walked 0 s since the last fight's end
+t 43 s: fight fg-landing over in 43 s (peak 4 at once)
+t 48 s: fight fg-lanes wakes, 4 awake; walked 5 s since the last fight's end
+t 149 s: fight fg-lanes over in 102 s (peak 4 at once)
+t 163 s: fight fg-frigate wakes, 5 awake; walked 14 s since the last fight's end
+t 227 s: fight fg-frigate over in 64 s (peak 5 at once)
+t 232 s: fight fg-quay wakes, 8 awake; walked 5 s since the last fight's end
+t 324 s: fight fg-quay over in 92 s (peak 8 at once)
+t 329 s: fight fg-ravelin wakes, 5 awake; walked 5 s since the last fight's end
+t 436 s: fight fg-ravelin over in 107 s (peak 5 at once)
+t 440 s: lantern fg-ravelin lit: health full true
+t 444 s: fight fg-moat wakes, 1 awake; walked 8 s since the last fight's end
+t 444 s: forced a death in fg-moat (past checkpoint fg-ravelin): the fights before stay won (5), its foes all stand again (true), full health (true), back at the checkpoint 36,172 (true)
+t 448 s: fight fg-moat wakes, 1 awake; walked 3 s since the last fight's end
+t 523 s: fight fg-moat over in 75 s (peak 5 at once)
+t 536 s: fight fg-rampart wakes, 6 awake; walked 14 s since the last fight's end
+t 650 s: fight fg-rampart over in 114 s (peak 6 at once)
+t 653 s: fight fg-bastion wakes, 8 awake; walked 3 s since the last fight's end
+t 749 s: fight fg-bastion over in 96 s (peak 8 at once)
+t 757 s: fight fg-yard wakes, 11 awake; walked 8 s since the last fight's end
+t 865 s: fight fg-yard over in 108 s (peak 11 at once)
+t 869 s: lantern fg-yard lit: health full true
+t 871 s: scene fg-blade starts, camera at 44.81,6.89,281.69 looking at 42.49,6.50,286.29, yaw 11.99, player 42.50,5.00,286.10
+t 873 s: fight fg-blade wakes, 1 awake; walked 8 s since the last fight's end
+t 1023 s: fight fg-blade SETTLED by script past 150 s
+
+fights:
+fg-landing: peak 4 awake, 43 s
+fg-lanes: peak 4 awake, 102 s
+fg-frigate: peak 5 awake, 64 s
+fg-quay: peak 8 awake, 92 s
+fg-ravelin: peak 5 awake, 107 s
+fg-moat: peak 5 awake, 75 s
+fg-rampart: peak 6 awake, 114 s
+fg-bastion: peak 8 awake, 96 s
+fg-yard: peak 11 awake, 108 s
+

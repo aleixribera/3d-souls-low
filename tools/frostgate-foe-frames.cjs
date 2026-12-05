@@ -1,8 +1,8 @@
 'use strict';
 // Frostgate's foes at the game camera (pass 431, from tools/hushfall-foe-frames.cjs): `lineup`, one of each kind on the
 // parade ground before the King's Blade, the player back; and each kind in its own fight on the island, the player at
-// the fight's way in: `fight-<spot>` the foes at their posts, `fight-<spot>-awake` 2.5 s after they wake and come at him
-// (a rank formed up and marching on its drummer's count).
+// the fight's way in: `fight-<spot>` the foes at their posts, `fight-<spot>-awake` a moment after they wake (a rank formed
+// up and marching on its drummer's count), `fight-<spot>-call` as the count's volley comes.
 // Frames: docs/islands/frostgate/foes/frostgate-foes-<name>.jpg (Normal graphics, 1280x720).
 // Usage: node tools/browser-lock.cjs run <pass> -- node tools/frostgate-foe-frames.cjs [--phone]
 require('../tests/low-priority.cjs');
@@ -91,9 +91,13 @@ const FIGHTS = [['landing', 'fgMarine'], ['lanes', 'fgSkater'], ['ravelin', 'fgD
       await shot(`fight-${spot}`);
       // awake: the fight's foes notice him and come; 2.5 s on (the player can't fall), the frame
       await page.evaluate(([x, z]) => { for (const e of Game.enemies) if (e.alive() && Math.hypot(e.x - x, e.z - z) < 16 && !e.isBoss()) { e.offstage = false; e.notice = 30; e.wake(Game.player); } }, [at.x, at.z]);
-      for (let i = 0; i < 5; i++) { await page.waitForTimeout(500); await page.evaluate(() => { const p = Game.player; p.hp = p.maxHp; }); }
+      // `-awake` between counts (formed up and marching), `-call` as the count's volley comes
+      for (let i = 0; i < 4; i++) { await page.waitForTimeout(400); await page.evaluate(() => { const p = Game.player; p.hp = p.maxHp; }); }
       await page.evaluate(() => { Game.cam.yaw = Game.player.yaw; Game.updateCamera(0, true); });
       await shot(`fight-${spot}-awake`);
+      await page.evaluate(() => new Promise(r => { const off = () => { events.off && events.off('drillVolley', h); r(); }, h = () => setTimeout(off, 350); events.on('drillVolley', h); setTimeout(off, 4000); }));
+      await page.evaluate(() => { const p = Game.player; p.hp = p.maxHp; Game.cam.yaw = Game.player.yaw; Game.updateCamera(0, true); });
+      await shot(`fight-${spot}-call`);
       await page.evaluate(([x, z]) => { for (const e of Game.enemies) if (Math.hypot(e.x - x, e.z - z) < 30 && !e.isBoss()) { e.offstage = true; e.notice = 0; e.setState(ES.IDLE); e.x = e.px = e.home.x; e.z = e.pz = e.home.z; } }, [at.x, at.z]);
     }
   } catch (e) { console.error(e); code = 1; }

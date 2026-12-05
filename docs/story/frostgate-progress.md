@@ -100,3 +100,28 @@ camera: `docs/islands/frostgate/blockout/` (places), `docs/islands/frostgate/foe
   beat (a hazard, not a foe idea, and Hook Rock's ground already pushes). Call: the drill, because it is the boss's own
   fight turned into a crowd, and it asks a question the earlier islands never asked. Override: if a reader finds the
   ranks read as "foes that block a lot" rather than one formation with a beat, the island needs a louder count.
+- **Pass 431, built: block-out, the drill, four foes, the door.** Shore to the King's Blade's fall plays (island-walk,
+  fresh-play: rank S, no stuck spot; island-door: Hushfall's bell court sails here and Frostgate's opening plays).
+  - The drill (`js/drill.js`): a rank forms facing the player where its men stand, marches a step a beat, holds off and
+    strikes one volley on the count (Present: blue; Shield Rush: red), its line a shallow crescent so every marine on it
+    is in reach on the call; its drummer down, it breaks (each marine reels, a volley still winding up dropped, the
+    shield wall gone). A ring at the drummer's feet each beat, wider and gold on the call. Steps in the server's
+    simulation too (Story with friends: each rank keeps time on the player nearest its drummer).
+  - Call: a rank holds well off the player between counts (first the hold was close and the ends curled round him: a
+    fresh reader saw a mob, not a line). Override: if the line still reads as a crowd in play, hold it further and
+    give the count a mark over each marine.
+  - Call: ranks of three across most fights, the yard's of four, gaps wide enough that shields never cross (the glitch
+    sweep's figures pressed together at the first, closer gap).
+  - Call: the gangplank amidships, not at the stern (the camera walk lost the player behind her stern castle there; a
+    gap of sea by the stern drowned the fresh player once).
+  - Foes: Marine, Drummer, Skater, Drum Major built in Blender (`tools/blender/frostgate_kit.py`, `fg_*.py`), each under
+    its triangle budget (`tests/frostgate-foe-figures.cjs`).
+  - Open: the fights' fine tuning waits on the freeflow core; the places are a block-out (the yard and parade ground read
+    as plain walled boxes to the reader); the King's Blade is drawn and fights as he is; the glitch sweep's player-foe
+    `overlap` (the bot pressing in on the marines' shields) is over its bar.
+  - Checks (laptop): island-walk shore to boss's fall, console clean; fresh-play all ok (rank S, no death, both
+    lanterns); island-door ok; camera walk: hidden 33 (the plank-down by her hull), 2 stair jolts on it, over the bar;
+    glitch sweep: zfight 3 (at its bar), player-foe overlap over its bar (the bot zipping into parried marines' shields).
+  - A fresh reader (given Hook Rock's, Hushfall's and Mosshorn's frames): "not a reskin / idea changes play"; weakest:
+    by the call the line closes round the player (the volley's lunge and rush carry the marines in) and the drummer is
+    hard to find at the quay and in the yard. Next on it: keep the line's ends from wrapping round him, mark the caller.

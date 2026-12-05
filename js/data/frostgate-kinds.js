@@ -63,7 +63,7 @@
 
   const MARINE = { ...foe, id: 'fgMarine', model: 'fgMarine', name: 'Marine', crowdFoe: true,
     description: 'A marine of the King\'s navy, in step with his rank. Get round its shields, answer its call, or take down its drummer.',
-    scale: 1.4, bulk: 1.05, radius: 0.52, bodyRadius: 0.74, front: 0.3, lean: 0.35, color: 0x1a2a78, weapon: 'club', idle: 'still',
+    scale: 1.4, bulk: 1.05, radius: 0.6, bodyRadius: 0.95, front: 0.9, lean: 0.9, reel: 1.0, color: 0x1a2a78, weapon: 'club', idle: 'still',
     hp: 120, poise: 18, speed: 3.4, turnRate: 4, trackRate: 3, approach: 0.4, kite: 0, cooldown: [1.4, 2.4],
     // the shield wall: a blow on his front is turned while his rank stands (js/drill.js holds); the stun breaks it
     guard: { arc: 1.1, damageMul: 0.15, knockMul: 0.2, lowerReach: 0.4, breakers: [] },
@@ -74,7 +74,7 @@
         hits: [{ startup: 0.6, active: 0.12, follow: 0.16 }], recovery: 0.7, damage: 6, poise: 15, knock: 3, lunge: 1.4, range: 1.9, box: { w: 1.6, h: 1.0, d: 1.5, fwd: 1.0, y: 1.0 } },
       // the call's volleys, ordered by the rank's caller (when: 'volley'): one tell for the whole line
       { id: 'mrPresent', signal: 'blue', name: 'Present!', anim: 'stab', pose: 'enemyStab', when: 'volley', tracking: { rate: 3, commit: 0.7 }, markers: glint(0),
-        hits: [{ startup: 0.55, active: 0.12, follow: 0.16 }], recovery: 0.8, damage: 7, poise: 15, knock: 3, lunge: 2.2, range: 4.2, box: { w: 1.0, h: 1.0, d: 2.0, fwd: 1.1, y: 1.0 } },
+        hits: [{ startup: 0.55, active: 0.12, follow: 0.16 }], recovery: 0.8, damage: 7, poise: 15, knock: 3, lunge: 3.0, range: 5.0, box: { w: 1.0, h: 1.0, d: 2.0, fwd: 1.1, y: 1.0 } },
       { id: 'mrRush', signal: 'red', name: 'Shield Rush', anim: 'bash', pose: 'doorCharge', when: 'volley', noParry: true, rollOnly: true, tracking: { rate: 2.4, commit: 0.5 },
         dash: { speed: 8, from: 0.45 }, hits: [{ startup: 0.75, active: 0.16, follow: 0.2 }], recovery: 1.0,
         damage: 8, poise: 30, knock: 7, lunge: 2.5, range: 6.5, box: { w: 1.4, h: 1.6, d: 1.4, fwd: 0.9, y: 0.9 } },
@@ -104,7 +104,7 @@
     ] };
   const MAJOR = { ...foe, id: 'fgDrumMajor', model: 'fgDrumMajor', name: 'the Drum Major', duel: true,
     description: 'The giant who beats the fort\'s drill. His rank marches to him, quicker as he weakens. Jump his stomp; counter his mace.',
-    scale: 1.7, bulk: 1.5, radius: 0.8, bodyRadius: 1.1, front: 0.4, lean: 0.4, color: 0x1a2a78, weapon: 'club', idle: 'still', flinchTime: 0, staggerTime: 1.4,
+    scale: 1.7, bulk: 1.5, radius: 0.85, bodyRadius: 1.3, front: 0.8, lean: 0.9, reel: 1.0, color: 0x1a2a78, weapon: 'club', idle: 'still', flinchTime: 0, staggerTime: 1.4,
     hp: 520, poise: 180, speed: 2.4, turnRate: 2.6, trackRate: 1.8, approach: 0.5, kite: 0, cooldown: [1.3, 2.0], stun: { time: 1.4 },
     drill: { role: 'caller', quicken: 0.5 },
     attacks: [

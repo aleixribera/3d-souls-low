@@ -6,7 +6,7 @@
 //       beat   s a beat;  count  beats to the call (the volley falls on the last);  step  m a rank marches a beat;
 //       gap    m between its marines;  hold  m from the player it stops marching and holds for the call;
 //       wheel  rad its line turns toward the player a beat (a rank wheels slowly: go round it);
-//       back   m its caller keeps behind the line;
+//       back   m its caller keeps behind the line;  curl  (0-1, optional) m its ends stand ahead a metre out (a crescent);
 //   - each of its `enemies`: rank: '<name>'   the rank it marches in (its caller has the same name);
 //   - a foe's def:  drill: { role: 'rank', volleys: [attack ids] }   it marches in a rank, its shield to the line's
 //                   front (its def's `guard` holds only while its rank stands), and on the call strikes with the next
@@ -60,7 +60,12 @@ const drill = (() => {
     R.order = M.slice().sort((a, b) => ((a.x - R.ax) * px + (a.z - R.az) * pz) - ((b.x - R.ax) * px + (b.z - R.az) * pz));
     R.order.forEach((e, i) => { e.drillSlot = (i - (R.order.length - 1) / 2) * D.gap; });
   }
-  function place(R, e) { const px = Math.cos(R.facing), pz = -Math.sin(R.facing); return [R.ax + px * e.drillSlot, R.az + pz * e.drillSlot]; }
+  // A marine's place: `slot` m across the line, and its ends `curl` m ahead a metre out, so the line wraps round him
+  // and every marine in it is in reach on the call.
+  function place(R, e, D) {
+    const px = Math.cos(R.facing), pz = -Math.sin(R.facing), ahead = Math.abs(e.drillSlot) * (D.curl || 0);
+    return [R.ax + px * e.drillSlot + Math.sin(R.facing) * ahead, R.az + pz * e.drillSlot + Math.cos(R.facing) * ahead];
+  }
   function breakIt(z, R, M) {
     if (R.broken) return;
     R.broken = true; R.on = false;
@@ -140,7 +145,7 @@ const drill = (() => {
           const a = e.def.attacks.find(x => x.id === e.drillOrder); e.drillOrder = null;
           if (a && dist <= a.range && dist >= (a.minRange || 0)) return { attack: a };
         }
-        [tx, tz] = place(R, e);
+        [tx, tz] = place(R, e, D);
         e.yaw = turnToward(e.yaw, R.facing, e.def.turnRate * dt);   // its shield to the line's front, not to him
       } else {
         if (dist <= e.attackReach.long + 0.5) return null;   // reached: it fights him

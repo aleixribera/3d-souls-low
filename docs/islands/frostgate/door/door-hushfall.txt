@@ -1,0 +1,7 @@
+ok: hushfall has the door hf-to-corvel to "frostgate"
+at the load: scene false, test clock true; scenes played fg-opening
+ok: walking into the door loads frostgate in the Story (level frostgate, story true)
+ok: a real run, not a draft: the Story's save is at frostgate
+save: "frostgate"; opening scene: false
+ok: the next island's opening scene plays (fg-opening: at the load false, now false)
+ok: console clean (0)

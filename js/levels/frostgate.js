@@ -34,7 +34,7 @@ const FROSTGATE = (() => {
   const R_ = 'rail', W_ = 'wall', O_ = 'open', railHeight = 0.9, railGuard = 3, KERB = 0.5;
 
   // ---- The floors, in the order you walk them ----
-  const ICE = [[-34, -24], [20, -28], [44, -10], [35, 24], [35, 56], [60, 58], [64, 80], [60, 84], [18, 84], [18, 91], [8, 91], [8, 99], [-10, 97], [-30, 74], [-15, 66], [-15, 27], [-40, 24], [-44, 6]];   // notched where the brig and the cutter lie locked at its edge   // the frozen harbour
+  const ICE = [[-34, -24], [20, -28], [44, -10], [35, 24], [35, 56], [60, 58], [64, 80], [60, 84], [22, 84], [22, 93], [8, 93], [8, 99], [-10, 97], [-30, 74], [-15, 66], [-15, 27], [-40, 24], [-44, 6]];   // notched where the brig and the cutter lie locked at its edge   // the frozen harbour
   const DECK = [[22, 90.6], [50, 90.6], [57.5, 96], [50, 101.4], [22, 101.4]];                                                            // the frigate's deck, bow east
   const QUAY = [[30, 110], [60, 108], [78, 114], [84, 128], [66, 140], [40, 138], [28, 126]];
   const RAVELIN = [[40, 154], [72, 152], [82, 166], [62, 192], [34, 186], [30, 166]];                                                     // the pointed outwork, its point south
@@ -63,7 +63,7 @@ const FROSTGATE = (() => {
   // that floor's height, runs into the floor it joins (same height: they join), so no rail stands across the way.
   const ramp = (id, rect, axis, from, to, look, o = {}) => ramps.push({ id, rect, axis, from, to, height: 6, edges: axis === 'z' ? { e: R_, w: R_ } : { n: R_, s: R_ }, railHeight, railGuard, ...look, ...o });
   const flat = (id, rect, y, look, axis) => rooms.push({ id, rect, y, open: true, ...look, edges: axis === 'z' ? { e: R_, w: R_, n: O_, s: O_ } : { n: R_, s: R_, e: O_, w: O_ }, railHeight, railGuard, height: 6 });
-  ramp('plank-up', [8, 22, 93, 97], 'x', 0, 3.5, deckWood);                 // up her stern gangplank from the ice onto the deck
+  ramp('plank-up', [27, 31, 84, 90.6], 'z', 0, 3.5, deckWood);             // up her gangplank amidships, from the ice onto the deck (clear of her stern castle)
   ramp('plank-down', [44, 48, 101.4, 107.4], 'z', 3.5, 1.5, deckWood);     // off her side by the bow onto the quay
   flat('plank-down-foot', [44, 48, 107.4, 111], 1.5, deckWood, 'z');
   flat('glacis-foot', [52, 60, 136, 140], 1.5, snow, 'z');
@@ -96,7 +96,7 @@ const FROSTGATE = (() => {
   land.push({ outline: [[44, 134], [66, 134], [66, 156], [44, 156]], top: 1.4, kind: 'rock' });   // the glacis' foot
   land.push({ outline: grow(RAVELIN, 1), top: 6.9, kind: 'wall' });
   land.push({ outline: [[-64, 214], [-44, 214], [-44, 232], [-64, 232]], top: 0.9, kind: 'wall' });   // under the wall stair
-  land.push({ outline: [[-66, 224], [-40, 224], [-30, 246], [-6, 244], [20, 254], [8, 290], [-24, 286], [-54, 268], [-66, 252]], top: 9.9, kind: 'wall' });   // the rampart and bastion
+  land.push({ outline: [[-66, 228], [-40, 228], [-30, 246], [-6, 244], [12, 256], [9, 262], [9, 269], [0, 290], [-24, 286], [-54, 268], [-66, 252]], top: 9.9, kind: 'wall' });   // the rampart and bastion (its stairs stand clear of it)
   land.push({ outline: [[20, 244], [60, 240], [72, 262], [72, 300], [70, 322], [54, 332], [28, 332], [12, 316], [12, 292], [16, 268]], top: 4.9, kind: 'wall' });   // the fort's heart
 
   // ---- Fight spots (FROSTGATE_FOES fills them) ----
@@ -105,7 +105,7 @@ const FROSTGATE = (() => {
   const SPOTS = [
     { id: 'landing', at: [2, 10], y: 0, r: 14, from: [0, -14], trigger: box(2, 6, 22), way: { x: 4, z: 34, along: 'x', width: 16 } },
     { id: 'lanes', at: [10, 52], y: 0, r: 12, from: [4, 30], trigger: [-15, 36, 30, 72], way: { x: 12, z: 88, along: 'z', width: 6 } },
-    { id: 'frigate', at: [38, 96], y: 3.5, r: 9, from: [20, 95], via: [[12, 86], [5, 95]], trigger: DECK, way: { x: 46, z: 104, along: 'x', width: 6 } },
+    { id: 'frigate', at: [38, 96], y: 3.5, r: 9, from: [29, 92], via: [[29, 80]], trigger: DECK, way: { x: 46, z: 104, along: 'x', width: 6 } },
     { id: 'quay', at: [56, 124], y: 1.5, r: 14, from: [49, 113], trigger: QUAY, way: { x: 56, z: 137, along: 'x', width: 10 } },
     { id: 'ravelin', at: [56, 170], y: 7, r: 16, from: [56, 156], trigger: RAVELIN, way: { x: 32, z: 172, along: 'z', width: 8 },
       lantern: { x: 36, z: 172, yaw: r3(-PI / 2) } },
@@ -117,8 +117,9 @@ const FROSTGATE = (() => {
   ];
 
   // How a fight's ranks keep time (js/drill.js): s a beat, beats to the count, m a rank steps a beat, m between marines
-  // in it, m from the player it stops marching and holds for the count; the rest each fight's own (FROSTGATE_FOES `drill`).
-  const DRILL = { beat: 0.7, count: 4, step: 1.6, gap: 2.1, hold: 2.6, wheel: 0.35, back: 3.5 };
+  // in it, m from the player it stops marching and holds for the count, rad it wheels a beat, m its drummer keeps behind,
+  // how far its ends stand ahead (a crescent round him); the rest each fight's own (FROSTGATE_FOES `drill`).
+  const DRILL = { beat: 0.7, count: 4, step: 1.6, gap: 2.8, hold: 4.5, wheel: 0.35, back: 3.5, curl: 0.4 };
   const KIND = { marine: 'fgMarine', drummer: 'fgDrummer', skater: 'fgSkater', major: 'fgDrumMajor' };
   const fill = typeof FROSTGATE_FOES !== 'undefined' ? FROSTGATE_FOES : {};
   const zoneOf = S => {
@@ -163,7 +164,7 @@ const FROSTGATE = (() => {
     atmosphere, rooms, ramps, blocks: [], houses: [], props: [],
     // The way across, as a player walks it (tools/level-way.cjs): round the brig, up the gangplank, off the bow, up the
     // glacis, down the moat stair, up the wall stair, along the rampart, down the yard stair, through the gate.
-    walk: [[0, -16, 0], [2, 10, 0], [6, 34, 0], [10, 52, 0], [10, 80, 0], [6, 95, 0], [22, 95, 3.5], [38, 96, 3.5], [46, 99, 3.5], [46, 110, 1.5],
+    walk: [[0, -16, 0], [2, 10, 0], [6, 34, 0], [10, 52, 0], [10, 76, 0], [29, 80, 0], [29, 88, 1.8], [38, 96, 3.5], [46, 99, 3.5], [46, 110, 1.5],
       [56, 124, 1.5], [56, 137, 1.5], [56, 156, 7], [56, 170, 7], [36, 172, 7], [16, 172, 1], [-18, 180, 1], [-40, 200, 1], [-53, 209, 1], [-53, 230, 10],
       [-52, 244, 10], [-40, 256, 10], [-12, 266, 10], [6, 265.5, 10], [24, 265.5, 5], [44, 264, 5], [42, 284, 5], [42, 300, 5]],
     harbour: {

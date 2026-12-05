@@ -1930,8 +1930,8 @@ function validateRooms(L, where, need, num, visual = true) {
       `${tag}: a member's band is true: a place filled by a parade's passers (js/parade.js), in a fight with no parade of its own, standing in as a foe that is no boss.`);
     if ('drill' in g) {   // (pass 431) its ranks keep time (js/drill.js): every ranked foe's rank has a caller
       const Dr = g.drill, ranked = (g.enemies || []).filter(m => 'rank' in m), roleOf = m => ENEMY_BY_ID[m.enemy] && ENEMY_BY_ID[m.enemy].drill && ENEMY_BY_ID[m.enemy].drill.role;
-      need(!!Dr && ['beat', 'step', 'gap', 'hold', 'wheel', 'back'].every(k => num(Dr[k]) && Dr[k] >= 0) && Dr.beat >= 0.3 && Dr.gap > 0 && Number.isInteger(Dr.count) && Dr.count >= 2,
-        `${tag}: drill needs beat (s, 0.3 or more), count (2 beats or more), step, gap, hold, wheel and back (m, rad, m: 0 or more).`);
+      need(!!Dr && ['beat', 'step', 'gap', 'hold', 'wheel', 'back'].every(k => num(Dr[k]) && Dr[k] >= 0) && (!('curl' in Dr) || num(Dr.curl) && Dr.curl >= 0 && Dr.curl <= 1) && Dr.beat >= 0.3 && Dr.gap > 0 && Number.isInteger(Dr.count) && Dr.count >= 2,
+        `${tag}: drill needs beat (s, 0.3 or more), count (2 beats or more), step, gap, hold, wheel and back (m, rad, m: 0 or more); curl, if given, 0 to 1.`);
       const names = new Set(ranked.map(m => m.rank));
       need(ranked.length > 0 && [...names].every(n => ranked.some(m => m.rank === n && roleOf(m) === 'caller') && ranked.some(m => m.rank === n && roleOf(m) === 'rank')),
         `${tag}: each rank its drill names has a caller and a marine (an enemy whose def's drill role is caller or rank).`);
