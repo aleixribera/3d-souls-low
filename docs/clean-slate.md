@@ -46,7 +46,18 @@ its arena `js/levels/arena.js`, its tests), online play and the Weekly Run, engi
 Lost coverage, on purpose: the dodge event test (it stood on the Long Hall's lesson dummy), the realm lightning tests
 (only road levels had lightning), the bonfire checkpoint tests (the new Story's checkpoints have their own).
 
-## Next (pass 2 of the item)
+## Done (pass 385)
+
+1. Old foes: the ten defs, eight `MODEL_DEFS`, `js/baked/*.js`, `tools/blender/*.py`, their scorecard frames; the test
+   rooms, `tests/suite.js`, `suite-audit.js` and tools fight the Harpooner, the Brutes, the Roof Rat and the Torchboy;
+   Mosshorn's Capman stand-in is the Roof Rat. `undeadKnight`, `ashExecutioner`, `hollowSoldier`, `rogue` stay.
+2. Dead engine: `js/finale.js`'s ending and credits (`CONFIG.finale.death`, `.ending`); `js/companions.js` and
+   `CONFIG.companion`. 2,966 lines and 1.28 MB of files out over the two commits.
+3. Kept, on purpose: the bonfire rest (the test rooms and Boss Rush's arena have bonfires); Story's four abilities
+   (shared ability code with Rush; S6 replaces them) and `hollow`/`rogue` as the engine's test foes: `Cut (pass 385)`
+   in `BACKLOG.md`.
+
+## Next (pass 2 of the item, as planned before pass 385)
 
 - Old foes and their figures (the "Goes" rows above): swap the test rooms' and `tests/suite.js`'s gothic foes for kept
   ones, then drop the defs, `MODEL_DEFS`, `js/baked/*.js` and `tools/blender/*.py`. Keep `undeadKnight` (the sparring

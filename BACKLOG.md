@@ -1,10 +1,10 @@
 # Backlog
 
 The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`. Older lines: `git show 7b3dcc37:BACKLOG.md`
-(the 2026-12-04 review cut what two reviews passed over, the old Story's and old bosses' finds, and Rush's Aldric finds,
-which R5a and R5 replace).
+(the 2026-12-04 review's cuts).
 
 ## Story (S4's polish)
+- Cut (pass 385): clean slate's last: Story's four (S6 replaces), `hollow`/`rogue` (~60 tests' foes).
 - Cut (pass 383): Hook Rock foes finished 0/3: Hound a block head-on, Turnkey and Bolter thin (`docs/story/hookrock-progress.md`).
 - Found (pass 337, polish): the Harpooner's red facings smear at the game camera; skins one red-brown in town light.
 - Found (pass 350, fresh play, `docs/scorecard/now/fresh-*.jpg`): a speaker can show as dots in his own scene (beach

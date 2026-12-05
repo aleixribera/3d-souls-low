@@ -5,7 +5,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 ## Now
 - 382 (Broken): CI green (run 47514318938).
 - 361 (Camera, notes 1-3): met (`docs/camera.md`). Open: walk hidden 3->8, cut 5->10; proximity hold.
-- 373 (Story, S5 clean slate): 1 of 2 met, road, lore, drafts, re-skins out; next foes, dead engine (`docs/clean-slate.md`).
+- 385 (Story, S5 clean slate, 2 of 2): met: old foes, ending, companions out; Story's four cut (`docs/clean-slate.md`).
 - 378 (Combat, note 11, 2 of 2): guard out front, overhead lifted, run arm swings; judges 6/6/6, stance and thrust cut (BACKLOG).
 - S5 block-outs, #dev (`docs/story/<island>-progress.md`): 370 Hook Rock met (383 foes: apart 3/3, sweep clean; finished 0/3 cut); 371 Hushfall met;
   369 Mosshorn met (12 fights, 19 stand-ins, walked rim to boss). On main (384).
