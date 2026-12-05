@@ -2,10 +2,12 @@
 // ============================================================================
 // The ring's ropes, drawn (pass 444, Bellbrawl's rule, js/ring-ropes.js; docs/story/bellbrawl-progress.md): drawing only
 // ============================================================================
-// - Every rope of every ring in the level: three strands (red, white, red) along each rope segment the rule plays on,
+// - Every rope of every ring in the level: three strands (white, red, white: the white reads on the red decks) along each rope segment the rule plays on,
 //   a post wherever the rope turns or ends.
 // - A body meeting the ropes (`ropeBounce`) bows the three strands of that segment out at the point it met them, then
-//   they spring back: the player sees which rope threw him, and where.
+//   they spring back, a ring of dust where it met them: the player sees which rope threw him, and where.
+// - A flying body (thrown, or off the ropes) trails dust along the floor every `trail` s: its path reads from across
+//   the ring (pass 444's reader: a thrown foe "simply appeared" by the far rope).
 // Built once per level in two InstancedMeshes (strands in two halves each, so a bow is a V; posts); a bow only rewrites
 // the matrices of its own segment. Nothing allocated per frame; nothing flashes.
 const ringRopesView = (() => {
@@ -54,7 +56,7 @@ const ringRopesView = (() => {
     built.strands = new THREE.InstancedMesh(strandGeo, mat(), segs.length * 6);
     for (let k = 0; k < segs.length; k++) {
       place(k);
-      for (let h = 0; h < 3; h++) { col.setHex(h === 1 ? C.white : C.red); built.strands.setColorAt((segs[k].base + h) * 2, col); built.strands.setColorAt((segs[k].base + h) * 2 + 1, col); }
+      for (let h = 0; h < 3; h++) { col.setHex(h === 1 ? C.red : C.white); built.strands.setColorAt((segs[k].base + h) * 2, col); built.strands.setColorAt((segs[k].base + h) * 2 + 1, col); }
     }
     built.posts = new THREE.InstancedMesh(postGeo, mat(), Math.max(1, posts.length));
     col.setHex(C.post);
@@ -67,11 +69,18 @@ const ringRopesView = (() => {
     const k = built.ringAt.get(e.ring) + e.seg;
     if (k >= built.segs.length) return;
     built.bow[k] = C.bow; built.at[k] = clamp(e.at, 0.08, 0.92); built.live.add(k);
+    if (typeof groundFx !== 'undefined') { groundFx.ring(e.x, e.z, C.hitRing, C.white, 0.7, e.y); groundFx.puff(e.x, e.z, C.hitDust, e.y, 1.4); }
   });
+  // the trail: a puff under each flying body every C.trail s (Map.forEach with a bound callback: nothing allocated)
+  let trailT = 0;
+  const trailOne = (F, b) => { groundFx.puff(b.x, b.z, C.trailDust, b.y || 0, 0.5); };
   function render(game) {
     const on = typeof ringRopes !== 'undefined' && ringRopes.on(game);
     if (!on) { if (built) clear(); return; }
     if (!built || built.level !== game.level) build(game);
+    const F = ringRopes.flying(game);
+    trailT += game.renderDt || 0;
+    if (trailT >= C.trail) { trailT = 0; if (F && F.size && typeof groundFx !== 'undefined') F.forEach(trailOne); }
     if (!built.live.size) return;
     const f = Math.exp(-C.spring * (game.renderDt || 0));
     for (const k of built.live) {
