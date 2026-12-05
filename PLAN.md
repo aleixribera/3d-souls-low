@@ -27,7 +27,7 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
   the bosses, or smaller"), the camera fitted. Check: no top-down map shows a bare symmetric box or circle; arena sizes vary.
 - **Weapons behave** ("Weapons play a big role for enemies, make them behave correctly"): every new or changed foe and boss gets a weapon check
   at the game's camera: the grip, the angle through the swing, the hit where the weapon is.
-- **The story is a starting point** ("allow it to deviate"), changed with a `Call:` line.
+- **The story is a starting point** ("allow it to deviate"), its island and boss list "just a draft" (2026-12-05).
 - **No stop point:** a track out of items tells Main, which runs the review at once; the next pass takes the plan it writes.
 - **Judges** ("refine the judges"; still-frame judges passed a game Aleix quit after 10 s):
   - Feel and look in play are Aleix's, on a few screenshots that show exactly what changed, one moment before and

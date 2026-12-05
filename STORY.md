@@ -52,6 +52,9 @@ keeps the round buckler, since parry is the player's verb.
 
 ## The villains
 
+A draft (Aleix, 2026-12-05: "The old boss/island list saying exactly what each island would look like can be
+changed, it was just a draft"): an island, its look, crew and boss may change as it is built, with a `Call:` line.
+
 Fourteen, one island each (Hale and Harrow are one villain in two bodies). Not every island is a pirate island:
 pirate crews turn up across the world, but each island has its own people and its own style, built around its boss.
 The fights stay; attacks and animations change only where the new look needs it (noted per boss).
