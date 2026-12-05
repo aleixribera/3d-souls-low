@@ -138,7 +138,8 @@ const BRASSDEEP = (() => {
   const BELL_IN = WALKS.causeway.to, bx = (BELL.c[0] - BELL_IN[0]), bz = (BELL.c[1] - BELL_IN[1]), bl = Math.hypot(bx, bz), bu = [bx / bl, bz / bl];
   const HALE = [r3(BELL.c[0] + bu[0] * 6 - bu[1] * 5), r3(BELL.c[1] + bu[1] * 6 + bu[0] * 5)], HARROW = [r3(BELL.c[0] + bu[0] * 6 + bu[1] * 5), r3(BELL.c[1] + bu[1] * 6 - bu[0] * 5)];
   // Call (pass 446): the sisters on one line too: the island's rule held to the end. Override: story-curve past tier 5.
-  const bossZone = { id: 'bd-greatbell', might: { damage: 0.8, health: 1.0, pace: 1.1, rest: 1.3 }, view: { distance: 1.35 }, trigger: BELL.outline, floor: BELL.y,
+  // Call (fresh-play): at damage 0.8 the sisters took a try past tier 5's guide with the line on; a little softer.
+  const bossZone = { id: 'bd-greatbell', might: { damage: 0.7, health: 1.0, pace: 1.1, rest: 1.3 }, view: { distance: 1.35 }, trigger: BELL.outline, floor: BELL.y,
     way: { x: r3(BELL.c[0] + bu[0] * (BELL.r - 3)), z: r3(BELL.c[1] + bu[1] * (BELL.r - 3)), along: r3(Math.atan2(bu[0], -bu[1])), width: 6 }, why: 'Hale and Harrow on the great diving bell\'s deck, one suit and one line between them',
     enemies: [
       { enemy: 'hale', line: 'sisters', spawn: { x: HALE[0], y: BELL.y, z: HALE[1], yaw: r3(face(HALE[0], HALE[1], BELL_IN)) } },

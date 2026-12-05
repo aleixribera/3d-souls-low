@@ -34,7 +34,6 @@ const BRASSDEEP_FOES = (() => {
       f(T, 0, 8, 'c'), f(M, 2, 11, 'c'), f(M, -2, 6, 'd'), f(M, 3, 7, 'd')] },
     // ---- the last: the whole salvage crew between you and the great bell ----
     causeway: { why: 'the whole town on the causeway, between you and the great bell', foes: [f(B, -4, 9, 'a'), f(T, 5, 4, 'a'), f(B, 5, 12, 'b'), f(T, -6, 5, 'b'),
-      f(C, 0, 16, 'c'), f(M, -2, 2, 'c'), f(M, 2, 3, 'd'), f(M, -7, 9, 'd'), f(M, 7, 8, 'e'), f(M, 0, 7, 'e'), f(M, -4, 14, 'f'), f(M, 4, 15, 'f'),
-      f(T, -8, 12, 'g'), f(M, 8, 13, 'g')] },
+      f(C, 0, 16, 'c'), f(M, -2, 2, 'c'), f(M, 2, 3, 'd'), f(M, -7, 9, 'd'), f(M, 7, 8, 'e'), f(M, 0, 7, 'e'), f(M, -4, 14, 'f'), f(M, 4, 15, 'f')] },
   };
 })();

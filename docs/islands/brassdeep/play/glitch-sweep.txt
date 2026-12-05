@@ -1,0 +1,17 @@
+=== glitch-sweep
+fight bd-landing: 0 frames near a foe, 0 in contact, 0 pressed into each other (in contact, the figures' gap under -0.35 m); worst null
+fight bd-pumps: 1001 frames near a foe, 1 in contact, 0 pressed into each other (in contact, the figures' gap under -0.35 m); worst {"gap":-0.394,"foe":"bdMudlark","sim":0.3,"dd":1.38,"state":"windup/walk"}
+fight bd-roofs: 1161 frames near a foe, 9 in contact, 4 pressed into each other (in contact, the figures' gap under -0.35 m); worst {"gap":-2.486,"foe":"bdBellhead","sim":0.161,"dd":1.82,"state":"parried/attack"}
+fight bd-belfry: 1021 frames near a foe, 0 in contact, 0 pressed into each other (in contact, the figures' gap under -0.35 m); worst {"gap":-0.601,"foe":"bdMudlark","sim":0.527,"dd":1.61,"state":"chase/walk"}
+fight bd-market: 872 frames near a foe, 0 in contact, 0 pressed into each other (in contact, the figures' gap under -0.35 m); worst {"gap":-0.589,"foe":"bdMudlark","sim":0.3,"dd":1.38,"state":"chase/walk"}
+fight bd-cranes: 1296 frames near a foe, 1 in contact, 0 pressed into each other (in contact, the figures' gap under -0.35 m); worst {"gap":-2.257,"foe":"bdIronlung","sim":0.498,"dd":2.01,"state":"chase/walk"}
+fight bd-dome: 1137 frames near a foe, 61 in contact, 35 pressed into each other (in contact, the figures' gap under -0.35 m); worst {"gap":-0.816,"foe":"bdMudlark","sim":0,"dd":1.08,"state":"parried/attack"}
+fight bd-hulls: 865 frames near a foe, 37 in contact, 23 pressed into each other (in contact, the figures' gap under -0.35 m); worst {"gap":-1.701,"foe":"bdCraneman","sim":0,"dd":1.16,"state":"parried/attack"}
+fight bd-ropewalk: 1196 frames near a foe, 43 in contact, 23 pressed into each other (in contact, the figures' gap under -0.35 m); worst {"gap":-1.411,"foe":"bdTender","sim":0,"dd":1.02,"state":"parried/attack"}
+fight bd-bells: 1367 frames near a foe, 0 in contact, 0 pressed into each other (in contact, the figures' gap under -0.35 m); worst {"gap":-0.524,"foe":"bdMudlark","sim":0.482,"dd":1.56,"state":"chase/walk"}
+fight bd-gantry: 1323 frames near a foe, 68 in contact, 34 pressed into each other (in contact, the figures' gap under -0.35 m); worst {"gap":-1.359,"foe":"bdMudlark","sim":0,"dd":1.08,"state":"parried/attack"}
+fight bd-causeway: 1521 frames near a foe, 0 in contact, 0 pressed into each other (in contact, the figures' gap under -0.35 m); worst {"gap":-0.801,"foe":"bdMudlark","sim":0.3,"dd":1.38,"state":"chase/walk"}
+fight bd-greatbell: 537 frames near a foe, 54 in contact, 30 pressed into each other (in contact, the figures' gap under -0.35 m); worst {"gap":-3.232,"foe":"harrow","sim":0,"dd":1.26,"state":"parried/attack"}
+totals {"inside":0,"close":0,"zfight":1,"overlap":149,"foeInside":3,"fell":0,"off":0,"air":0,"sunk":0,"post":0,"rail":0,"stuck":0}; console clean
+FAIL: over the bar: overlap
+=== done
