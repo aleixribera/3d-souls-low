@@ -189,7 +189,7 @@
     expect.ok(!storyCutscene.active, 'a click or a tap on Skip ends it too');
   }));
   // (pass 454, docs/combat-freeflow.md "Batman parity": Arkham's movement) Run into low cover: he vaults it; run into a
-  // ledge with a floor on it: he climbs it; a wall too high: neither; walk off the ledge: he drops and lands in a crouch.
+  // ledge with a floor on it: he climbs it; a wall too high: neither; walk off the ledge: he drops and runs on.
   // No key of their own. Built on open ground by the spawn, taken away after.
   test('Story frame: running into low cover vaults it, into a ledge climbs it, off it drops; a high wall stops him', () => aside(() => {
     start();
@@ -211,7 +211,7 @@
       kinds.length = 0; sim.place(x, z, y + 0.1); p.yaw = Math.PI / 2; sim.move(1, 0); sim.until(() => kinds.length && p.state !== PS.CLIMB, 3); sim.move(null); sim.step(5);
       expect.ok(kinds[0] === 'climb' && Math.abs(p.y - top) < 0.1 && p.x > x + 1.5, `a ledge at chest height with a floor on it: climbed onto (${kinds[0]}, y ${(p.y - y).toFixed(2)} m)`);
       sim.move(1, 0); sim.until(() => !p.grounded, 3); sim.until(() => p.grounded, 3); sim.step(2); sim.move(null);
-      expect.ok(Math.abs(p.y - y) < 0.1 && p.landDrop > 0, 'walked off its far edge: he drops to the floor and lands in a crouch');
+      expect.ok(Math.abs(p.y - y) < 0.1 && p.in('free'), 'walked off its far edge: he drops to the floor and runs on');
     } finally {
       const hs = events.handlers.climb; if (hs) hs.splice(hs.indexOf(seen), 1);
       for (const [arr, o] of added) { const i = arr.indexOf(o); if (i >= 0) arr.splice(i, 1); }

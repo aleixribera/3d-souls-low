@@ -287,9 +287,8 @@ const CONFIG = {
     // no deeper than `depth` m, our own floor beyond) is vaulted over in at least `vaultTime` s, arcing `clear` m over its
     // top; a ledge with a floor on it up to `climbMax` m is climbed in `climbTime` s plus `climbPerM` s a metre, the pull
     // up taking `pull` of it. The run's speed carries out of a vault, `keep` of the walk out of a climb.
-    // A landing from more than `landFrom` m drops into a crouch for `landTime` s (drawn only).
-    climb: { dwell: 0.08, vaultMax: 1.25, depth: 1.2, clear: 0.12, vaultTime: 0.4, climbMax: 2.05, climbTime: 0.42, climbPerM: 0.16,
-             pull: 0.58, keep: 0.7, landFrom: 1.4, landTime: 0.32 },
+    climb: { dwell: 0.08, vaultMax: 1.35, depth: 1.65, clear: 0.12, vaultTime: 0.4, climbMax: 2.05, climbTime: 0.42, climbPerM: 0.16,
+             pull: 0.58, keep: 0.7 },
   },
   // Ground pound visuals (no gameplay effect). Pools are fixed; the oldest effect is reused first.
   groundPound: { maxRings: 6, maxCracks: 6, maxDust: 60, ringTime: 0.45, crackTime: 4, crackFade: 1.5,

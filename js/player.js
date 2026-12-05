@@ -702,14 +702,13 @@ class Player {
   // walk on is climbed onto (its terrain's floors, never a wall's or a prop's top), and nothing a level holds the player
   // with (`lets`, `noClimb`) is crossed.
   // The top of the highest solid standing at (x, z) across this body's height band, or -Infinity.
-  solidTopAt(x, z) {
+  solidTopAt(x, z, lo = this.y + CONFIG.height.stepUp, hi = this.y + this.height) {
     let top = -Infinity;
-    const lo = this.y + CONFIG.height.stepUp, hi = this.y + this.height;
     for (const s of world.solids) {
       const t = s.bodyTop ?? s.y1;
       if (t <= lo || s.y0 >= hi || x < s.x0 || x > s.x1 || z < s.z0 || z > s.z1) continue;
       if (s.ob) { const o = s.ob, ex = x - o.cx, ez = z - o.cz; if (Math.abs(ex * o.c + ez * o.s) > o.hx || Math.abs(-ex * o.s + ez * o.c) > o.hz) continue; }
-      top = Math.max(top, s.lets || s.noClimb ? Infinity : t);
+      top = Math.max(top, s.lets || s.noClimb || (s.prop && PROP_KINDS[s.prop.kind] && PROP_KINDS[s.prop.kind].noClimb) ? Infinity : t);
     }
     return top;
   }
@@ -725,20 +724,23 @@ class Player {
     const ax = this.x + ux * (r + 0.15), az = this.z + uz * (r + 0.15);
     const top = this.solidTopAt(ax, az), ground = world.groundAt(ax, az, y + K.climbMax + 0.05), ledge = Math.max(top, ground);
     if (!(ledge - y > H.stepUp && ledge - y <= K.climbMax)) return null;
-    if (top >= ground && top - y <= K.vaultMax) {   // low cover: over it, to our own floor beyond
+    const o = r * 0.7, side = sgn => this.solidTopAt(ax + uz * o * sgn, az - ux * o * sgn) === top;   // square on to it: not a corner clipped
+    if (top >= ground && top - y <= K.vaultMax && side(1) && side(-1)) {   // low cover: over it, to our own floor beyond
       for (let d = r + 0.25; d <= r + 0.15 + K.depth; d += 0.1) {
         const cx = this.x + ux * d, cz = this.z + uz * d;
+        if (this.solidTopAt(cx, cz, top + 0.05, top + this.height) > -Infinity) break;   // something over it (a stall's awning): no room to pass
         if (this.solidTopAt(cx, cz) > -Infinity) continue;   // still over it
         const lx = this.x + ux * (d + r + 0.1), lz = this.z + uz * (d + r + 0.1), f = world.groundAt(lx, lz, y + H.stepUp);
         // (no higher floor there: the face of a raised floor is no cover to vault into)
-        if (Number.isFinite(f) && Math.abs(f - y) <= H.stepDown && world.groundAt(lx, lz, top + 0.05) <= f + 0.05 && this.solidTopAt(lx, lz) === -Infinity && this.standsAt(lx, f, lz))
+        if (Number.isFinite(f) && Math.abs(f - y) <= H.stepDown && world.groundAt(lx, lz, top + 0.05) <= f + 0.05 && this.solidTopAt(lx, lz) === -Infinity && this.standsAt(lx, f, lz)
+          && this.standsAt(lx + ux * r * 2, f, lz + uz * r * 2))   // room to land running, not boxed in behind it
           return { kind: 'vault', x: lx, y: f, z: lz, top };
         break;
       }
     }
     if (ground < top || !Number.isFinite(ground)) return null;   // a wall's top or a prop's: not built to stand on
     const mx = this.x + ux * (r * 2 + 0.25), mz = this.z + uz * (r * 2 + 0.25), f = world.groundAt(mx, mz, ledge + 0.05);
-    if (Math.abs(f - ledge) < 0.1 && this.standsAt(mx, f, mz)) return { kind: 'climb', x: mx, y: f, z: mz, top: f };
+    if (Math.abs(f - ledge) < 0.1 && this.standsAt(mx, f, mz) && this.solidTopAt(ax, az, f + 0.05, f + this.height) === -Infinity) return { kind: 'climb', x: mx, y: f, z: mz, top: f };
     return null;
   }
   // Run into it: a free body pushing into something for `dwell` s that a context move clears starts that move.
@@ -1010,11 +1012,7 @@ class Player {
     if (this.hooked) this.hookStep(dt);
     integrateBody(this, dt, C.knockFriction, this.state === PS.EXECUTE || (this.state === PS.ATTACK && (!!this.attack.flashStep || !!this.zip)));   // a Finishing Blow, a flash step or a zip never slides off a ledge
     if (!this.grounded && this.in('falls')) this.setState(PS.FALL);   // walked (or was knocked) off an edge
-    if (this.grounded && this.in('airborne') && this.stateTime > 0) {
-      if (this.fallHeight > C.climb.landFrom) { this.landDrop = this.fallHeight; this.landT = 0; }   // (pass 454) a drop lands in a crouch (drawn)
-      this.setState(PS.IDLE);
-    }
-    if (this.landDrop) { this.landT += dt; if (this.landT > C.climb.landTime || !this.in('free')) this.landDrop = 0; }
+    if (this.grounded && this.in('airborne') && this.stateTime > 0) this.setState(PS.IDLE);
     this.climbCheck(dt, mv);
     if (this.grounded && this.state === PS.JUMP_ATTACK && this.stateTime > 0) {
       // Touchdown: a swing still in wind-up strikes on impact; the hitbox lingers for impactTime.

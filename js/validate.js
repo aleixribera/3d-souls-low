@@ -642,7 +642,7 @@ function validateData({ visual = true } = {}) {
   need(ZP && ['range', 'cone', 'angleWeight', 'levelGap', 'speed', 'gap', 'arrive', 'wait'].every(k => num(ZP[k]) && ZP[k] >= 0) && ZP.speed > 0 && ZP.cone <= Math.PI && ZP.speed * CONFIG.step < PLAYER_DEF.radius + CONFIG.height.railThickness,
     'CONFIG.player.zip needs range, cone (rad, to pi), angleWeight, levelGap, gap, arrive, wait (0 or more) and a speed above 0 that moves less than a body and a rail in a step (no tunnelling).');
   { const K = CONFIG.player.climb;   // (pass 454) context moves
-    need(K && ['dwell', 'vaultMax', 'depth', 'clear', 'vaultTime', 'climbMax', 'climbTime', 'climbPerM', 'keep', 'landFrom', 'landTime'].every(k => num(K[k]) && K[k] >= 0)
+    need(K && ['dwell', 'vaultMax', 'depth', 'clear', 'vaultTime', 'climbMax', 'climbTime', 'climbPerM', 'keep'].every(k => num(K[k]) && K[k] >= 0)
       && K.pull > 0 && K.pull < 1 && K.vaultMax > CONFIG.height.stepUp && K.climbMax >= K.vaultMax,
       'CONFIG.player.climb: times (s) and heights (m) 0 or more, pull between 0 and 1, vaultMax above height.stepUp and climbMax at least vaultMax.'); }
   const VT = CONFIG.player.vault;
@@ -1879,6 +1879,7 @@ function validateRooms(L, where, need, num, visual = true) {
   for (const P of Array.isArray(L.props) ? L.props : []) {
     const tag = `${where} prop "${P && P.kind}" at (${P && P.x}, ${P && P.z})`;
     check(P && P.kind in PROP_KINDS && (!visual || P.kind in PROP_LOOKS), `${tag}: unknown prop kind "${P && P.kind}" (known: ${Object.keys(PROP_KINDS).join(', ')}).`);
+    check(!P || !(P.kind in PROP_KINDS) || [undefined, true].includes(PROP_KINDS[P.kind].noClimb), `${tag}: prop kind "${P && P.kind}": noClimb is true or left out.`);
     if (!P) continue;
     check(num(P.x) && num(P.z) && (!('y' in P) || num(P.y)), `${tag}: x and z (and y, if given) must be numbers.`);
     check(!('yaw' in P) || num(P.yaw), `${tag}: yaw must be an angle in radians.`);

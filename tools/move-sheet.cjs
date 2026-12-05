@@ -9,7 +9,7 @@
 //   stop    a full run let go: the braking step
 //   turn    a full run turned back on itself: the wide, leaning turn that carries speed
 // Usage: node tools/browser-lock.cjs run <pass> -- node tools/move-sheet.cjs [dir=docs/scorecard/now] [ids=vault,climb,drop,stop,turn]
-// The vault's spot is the first one tools/climb-spots.cjs finds on Corvel.
+// The vault's spot is one tools/climb-spots.cjs finds on Corvel.
 require('../tests/low-priority.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -42,7 +42,7 @@ const dir = path.resolve(process.argv[2] || 'docs/scorecard/now'), ids = (proces
       Game.manualClock = true; Game.worldWaiting = false; input.now = () => C.clock; gamepad.poll = () => {}; gamepad.move = { x: 0, y: 0 };
       Game.moveInput = () => C.mv || { x: 0, z: 0, has: false };
       input.clear(true); p.maxHp = p.hp = 1e6;
-      for (const e of Game.enemies) { e.x = e.px = -500; e.z = e.pz = -500; e.update = () => {}; }   // the street to himself
+      for (const e of Game.enemies) { e.update = () => {}; e.offstage = true; }   // the street to himself: every foe held still where he stands
       events.on('climb', d => C.kinds.push(d.kind));
       C.step = n => { for (let i = 0; i < n; i++) { C.clock += STEP; Game.update(STEP); Game.render(1, STEP); } };
       C.put = (x, z, yaw, y) => { p.x = p.px = x; p.z = p.pz = z; p.y = p.py = world.floorY(x, z, y ?? 999); p.vx = p.vz = p.kx = p.kz = p.vy = 0; p.grounded = true; p.yaw = p.pyaw = yaw; p.runK = 0; p.setState(PS.IDLE); Game.cam.yaw = yaw; Game.updateCamera(0, true); C.step(20); };
@@ -59,13 +59,14 @@ const dir = path.resolve(process.argv[2] || 'docs/scorecard/now'), ids = (proces
         return () => { world.regions.splice(world.regions.indexOf(R), 1); world.solids.splice(world.solids.indexOf(S), 1); scene.remove(m); };
       };
     });
-    const V = { x: 81, z: 31, yaw: 0 };   // tools/climb-spots.cjs corvel: a crate wall across the street
+    // V: a vault spot tools/climb-spots.cjs finds on Corvel (VAULT=x,z,yaw another), run at from `back` m before it; S an open street
+    const [vx, vz, vyaw] = (process.env.VAULT || '25.5,-3,0').split(',').map(Number), V = { x: vx, z: vz, yaw: vyaw, back: 3.5 }, S = { x: 81, z: 31 };
     const MOVES = {
-      vault: { at: [V.x, V.z - 4.5, V.yaw], go: `C.run(${V.yaw})`, every: 6, n: 8, until: 'C.kinds.includes("vault")', lead: 4 },
-      climb: { setup: `C.undo = C.ledge(${V.x - 6}, ${V.z - 6}, Math.PI, 1.75)`, at: [V.x - 6, V.z - 6, Math.PI], go: 'C.run(Math.PI)', every: 6, n: 8, until: 'C.kinds.includes("climb")', lead: 2 },
-      drop: { at: [V.x - 6, V.z - 9.5, Math.PI, 2], go: 'C.run(Math.PI)', every: 5, n: 8, until: '!Game.player.grounded', lead: 3, after: 'C.undo && C.undo()' },
-      stop: { at: [V.x - 2, V.z - 14, 0], go: 'C.run(0)', pre: 70, then: 'C.mv = null', every: 4, n: 7 },
-      turn: { at: [V.x - 2, V.z - 14, 0], go: 'C.run(0)', pre: 60, then: 'C.run(Math.PI)', every: 5, n: 8 },
+      vault: { at: [V.x - Math.sin(V.yaw) * V.back, V.z - Math.cos(V.yaw) * V.back, V.yaw], go: `C.run(${V.yaw})`, every: 4, n: 8, until: 'C.kinds.includes("vault")', lead: 4 },
+      climb: { setup: `C.undo = C.ledge(${S.x - 6}, ${S.z - 6}, Math.PI, 1.75)`, at: [S.x - 6, S.z - 6, Math.PI], go: 'C.run(Math.PI)', every: 6, n: 8, until: 'C.kinds.includes("climb")', lead: 2 },
+      drop: { at: [S.x - 6, S.z - 9.5, Math.PI, 2], go: 'C.run(Math.PI)', every: 5, n: 8, until: '!Game.player.grounded', lead: 3, after: 'C.undo && C.undo()' },
+      stop: { at: [S.x - 2, S.z - 14, 0], go: 'C.run(0)', pre: 70, then: 'C.mv = null', every: 4, n: 7 },
+      turn: { at: [S.x - 2, S.z - 14, 0], go: 'C.run(0)', pre: 60, then: 'C.run(Math.PI)', every: 5, n: 8 },
     };
     const rows = [];
     for (const id of ids) {
