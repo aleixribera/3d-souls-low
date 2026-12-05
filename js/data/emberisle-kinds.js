@@ -1,7 +1,7 @@
 'use strict';
 // ============================================================================
-// Ember Isle's own foes (pass 437; docs/story/emberisle-progress.md "Foes"): the island's idea is the ground answering
-// stillness (js/ground-heat.js), and each foe fights through it in a way of its own. Placed by js/levels/emberisle-foes.js.
+// Ember Isle's own foes (pass 437; docs/story/emberisle-progress.md "Foes"): the island's idea is the mountain
+// breathing, lava flooding a channel through each fight on its beat (js/ground-heat.js), and each foe fights through it in a way of its own. Placed by js/levels/emberisle-foes.js.
 //   Fire-walker   the crowd: a villager who walks on coals, ash-white paint on dark skin, bare feet, a long coal rake.
 //                 Quick to beat, met in crowds, `fireproof`: crosses the burning ground you go round. Rake Swing and Rake
 //                 Jab (blue: counter), Coal Kick (red, low: jump or dodge; it kicks burning coals across the floor).

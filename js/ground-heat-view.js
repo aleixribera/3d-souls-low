@@ -2,15 +2,16 @@
 // ============================================================================
 // Ground heat drawn (pass 437; js/ground-heat.js, CONFIG.heat.view): drawing only.
 // ============================================================================
-// - A player's warming ground: a ring as wide as a vent round his anchor, from nothing to a bright orange as the heat
-//   fills, a soft glow inside it. You see it growing under your feet before it is lit.
+// - The flows: each lava channel a strip of glowing crust down the slope, always there, so the ground can be read
+//   before it floods; brighter as the mountain's next beat nears (alone: the beat's clock; with friends: steady).
+// - A rumble (a flood begins): the camera shakes a little if he is near it.
 // - A vent (lit, about to burst): the ring red and full, the glow inside throbbing slower than 3 Hz (reducedMotion():
 //   steady), tongues of fire licking up round its edge, brighter as the burst nears.
 // - A burst: a column of flame up out of the vent, gone in a moment, and a ring out to its edge.
 // - Burning ground: a scorch glow and a ring of flames, as the Captain's fires (js/ground-fire.js), dying at the end.
 // Instanced meshes from a pool, nothing allocated per frame.
 const groundHeatView = (() => {
-  const V = CONFIG.heat.view, POOL = 40, FL = 9, BURSTS = 6, COL = 7;
+  const V = CONFIG.heat.view, POOL = 64, FL = 9, BURSTS = 6, COL = 7;
   const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d')); return new THREE.CanvasTexture(c); };
   const disc = canvasTex(64, 64, g => { const r = g.createRadialGradient(32, 32, 2, 32, 32, 31);
     r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.55, 'rgba(255,255,255,0.5)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
@@ -30,7 +31,7 @@ const groundHeatView = (() => {
   const glows = pool(flat, new THREE.MeshBasicMaterial({ color: 0xffffff, map: disc, polygonOffset: true, polygonOffsetFactor: -3, ...add }), POOL, 2);
   const rings = pool(ringGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, ...add }), POOL, 3);
   const flames = pool(flameGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, map: tongue, side: THREE.DoubleSide, ...add }), POOL * FL + BURSTS * COL, 3);
-  const dummy = new THREE.Object3D(), col = new THREE.Color(), warm = new THREE.Color(V.warm), lit = new THREE.Color(V.lit), hot = new THREE.Color(V.burst);
+  const dummy = new THREE.Object3D(), col = new THREE.Color(), lit = new THREE.Color(V.lit), hot = new THREE.Color(V.burst);
   const fire = new THREE.Color(VIS.groundFire.fire), scorch = new THREE.Color(VIS.groundFire.scorch);
   const bursts = Array.from({ length: BURSTS }, () => ({ x: 0, y: 0, z: 0, r: 1, age: Infinity }));
   let nb = 0;
@@ -43,16 +44,30 @@ const groundHeatView = (() => {
   const flame = (x, y, z, w, h, c, k) => { if (fi >= flames.count || h <= 0.001) return; dummy.position.set(x, y, z);
     dummy.rotation.set(0, Math.atan2(camera.position.x - x, camera.position.z - z), 0); dummy.scale.set(w, h, 1); dummy.updateMatrix();
     flames.setMatrixAt(fi, dummy.matrix); flames.setColorAt(fi++, col.copy(c).multiplyScalar(k)); };
+  // The crust: one strip a channel, built when the level changes (nothing allocated per frame).
+  const crustMat = new THREE.MeshBasicMaterial({ color: 0xffffff, map: disc, polygonOffset: true, polygonOffsetFactor: -2, ...add });
+  let crust = null, crustOf = null;
+  const crustFor = L => {
+    if (crustOf === L) return crust; crustOf = L;
+    if (crust) { scene.remove(crust); crust.dispose(); crust = null; }
+    const F = (L && L.heat && L.heat.flows) || []; if (!F.length) return null;
+    crust = new THREE.InstancedMesh(flat, crustMat, F.length); crust.frustumCulled = false; crust.renderOrder = 1;
+    F.forEach(([[x0, z0], [x1, z1]], i) => { const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, y = world.floorY(mx, mz, 99);
+      dummy.position.set(mx, (Number.isFinite(y) ? y : 0) + 0.03, mz); dummy.rotation.set(0, Math.atan2(x1 - x0, z1 - z0), 0);
+      dummy.scale.set(CONFIG.heat.ring * 0.7, 1, Math.hypot(x1 - x0, z1 - z0) / 2 + CONFIG.heat.ring * 0.4); dummy.updateMatrix(); crust.setMatrixAt(i, dummy.matrix); });
+    scene.add(crust); return crust;
+  };
+  const crustCol = new THREE.Color(V.crust);
+  events.on('heat', d => { if (d.stage !== 'rumble' || !Game.player) return;
+    if (Math.hypot(Game.player.x - d.x, Game.player.z - d.z) <= d.r + CONFIG.heat.wake * 0.5) Game.addShake(0.5, 0.12); });
   const finish = (m, n) => { m.count = n; m.visible = n > 0; if (n) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; } };
-  const warming = b => { if (b.heat <= 0.02) return;
-    const y = world.floorY(b.x, b.z, (b.y ?? 0) + 1);
-    if (Number.isFinite(y)) { ring(b.x, y, b.z, CONFIG.heat.ring, warm, 0.25 + 0.75 * b.heat); glow(b.x, y, b.z, CONFIG.heat.ring, warm, 0.35 * b.heat); } };
   function render(game) {
     gi = ri = fi = 0; flames.count = POOL * FL + BURSTS * COL;
     const L = game.level, dt = game.renderDt || CONFIG.step;
     if (game.kind === 'level' && L && L.heat) {
       const calm = typeof reducedMotion === 'function' && reducedMotion(), t = performance.now() / 1000, C = CONFIG.heat;
-      groundHeat.warm().forEach(warming);   // warming: orange, brighter as it fills (forEach: no iterator a frame)
+      const cr = crustFor(L);   // the crust: dim, brighter as the beat nears (eased: it wakes in the last part of the beat)
+      if (cr) { const d = groundHeat.due(), k = 0.22 + 0.5 * d * d * d; cr.material.color.copy(crustCol).multiplyScalar(k); cr.visible = true; }
       for (const v of groundHeat.vents()) {   // lit: red, throbbing (2.2 Hz, under the 3 Hz line), tongues licking up as it nears
         const near = 1 - clamp(v.shake / C.shake, 0, 1), throb = calm ? 0.8 : 0.65 + 0.35 * Math.sin(t * 2.2 * 6.283);
         ring(v.x, v.y, v.z, v.r, lit, 1.1); glow(v.x, v.y, v.z, v.r, lit, (0.5 + 0.5 * near) * throb);
@@ -75,6 +90,7 @@ const groundHeatView = (() => {
           flame(b.x + Math.cos(a) * rr, b.y, b.z + Math.sin(a) * rr, b.r * (j === 0 ? 0.9 : 0.6), b.r * (j === 0 ? 2.6 : 1.6) * rise * (0.4 + 0.6 * k), hot, k); }
       }
     }
+    else if (crust) crust.visible = false;
     finish(glows, gi); finish(rings, ri); finish(flames, fi);
   }
   Game.renderHooks.push(render);

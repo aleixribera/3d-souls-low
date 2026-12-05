@@ -5,53 +5,64 @@ winding up to the crater, where a burning banyan older than anyone on the sea st
 nothing (PLAN "Now" 3, S5; `docs/story/island-recipe.md`). This file is the plan, the build's log and the fight-spot
 table. Tier 4 (STORY "The order": "the floor starts to fight").
 
-## The one big idea: the ground answers stillness
+## The one big idea: the mountain breathes
 
-**The Kindling Tree's roots run under the whole island, and they feel where you stand.** Stand still in a fight and
-the ground under you warms: a ring glows round your feet and grows brighter. Step out of it early and it cools. Let it
-fill and it is lit for good: the ring shakes and turns red (the tell, as long as any red blow's), then a root of fire
-bursts up through it, hurting and throwing every body inside, the player and the foes alike, and leaving the ground
-there burning for a while. The fire-walkers are the island's people: fire is home to them, they walk the burning
-ground untouched and stand where you cannot. The hot springs are the one ground the roots never reach.
+(Pass 437 first built "the ground answers stillness"; Aurel (pass 433) landed first with "what holds still turns to
+gold", the same rule, so this island changed to one that comes from the volcano. Call below.)
+
+**The volcano is alive and keeps a slow beat.** Lava channels run down the slope across every place on the road, a
+strip of glowing crust you can always see. While a fight is awake, on each beat the mountain rumbles and one channel
+through the fight floods: the crust turns red and shakes down its whole length (the tell, as long as any red blow's),
+then lava bursts up it, hurting and throwing every body in it, the player and the foes alike, and the channel stays
+burning for a while, a river of fire cut through the fight. The next beat floods another channel, the one that has
+waited longest, so the fight's ground is cut a different way each time. The fire-walkers are the island's people: fire
+is home to them, they cross a burning channel untouched. The hot springs are the one ground no flood reaches.
 
 It changes how the island plays, not how it looks:
-- **A fight is fought on the move.** The freeflow verbs (zip, dodge, vault) become how you keep your footing, not
-  only how you reach a foe. Standing to trade blows is what gets you burned.
-- **Your heat is a weapon.** Let the ground fill under you while a crowd closes in, then zip out to a far foe: the
-  root bursts among the ones who followed you in. It hurts every body that is not a fire-walker, so it is a trap you
-  set, as Hades' traps hurt foes too (VISION).
-- **The burning ground reshapes each fight.** Every burst leaves fire on the floor that fire-walkers cross and you
-  go round, so the place shrinks and splits as the fight goes on, and the springs become the ground worth holding.
+- **The fight's ground changes under it.** Every beat a river of fire splits the place, so the crowd you were fighting
+  is suddenly across a channel, or cut in two, or trapped against the rail with you. Where you fight matters more than
+  whom; you read the crust before the beat and pick your side.
+- **The flood is a weapon.** It hurts every body that is not a fire-walker: pull a Bearer or the Firekeeper's guards
+  onto the red crust and get off before it bursts, as Hades' traps hurt foes too (VISION). Knocking a foe into a
+  channel as it floods is the island's best blow.
+- **The fire-walkers use it.** They cross a burning channel you must go round or vault, so a flood is their road and
+  your wall; the Firekeeper is fed standing in it, and beaten in the springs.
 
 The other islands' ideas don't touch it:
-- **Not Mosshorn's chase** (a hunter that learns you): nothing hunts you here; the ground answers where you stand.
+- **Not Aurel's gilt** (pass 433: what holds still turns to gold): stillness changes nothing here. A player who never
+  stops is flooded the same as one who stands; where the channel runs is all that counts.
+- **Not Mosshorn's chase** (a hunter that learns you): nothing hunts you; the mountain floods on its own beat.
 - **Not Hook Rock's riot** (foes fight each other): no foe turns on another; you aim the island's fire at them.
-- **Not Hushfall's silence** (noise wakes foes, so you creep and stand still): its opposite. On Hushfall stillness
-  is safety; here it is what burns you.
-- **Not Gust Strait's wind** (pass 432: gusts move every body, foes thrown into the canals): the wind moves bodies
-  across the place; here the place stays put and burns where a body stays put. Nothing is thrown by the island; the
-  fight is about where you stop, not where you are pushed.
-- **Not Frostgate's drill** (pass 431: ranks march and strike on a drummer's count): the drill times the foes; here
-  nothing about the foes is timed by the island, the ground times you.
-- **Not the Wreck Throne's rising crew** (pass 436: nothing stays down unless finished): that island keeps foes
-  coming back; this one keeps you moving. Its threat is the bodies; this one's is the floor.
-- **Aurel (433)** was being built beside this one; its plan was not on main when this was written.
+- **Not Hushfall's silence** (noise wakes foes): the floods don't listen to you at all.
+- **Not Gust Strait's wind** (pass 432: gusts throw bodies into the canals): the wind moves bodies across a place
+  that stays put; here nothing is pushed, the place itself changes shape.
+- **Not Frostgate's drill** (pass 431: ranks march and strike on a drummer's count): the drill times the foes' blows;
+  here the foes fight as they like and the beat belongs to the ground, cutting the arena for both sides.
+- **Not the Wreck Throne's rising crew** (pass 436: nothing stays down unless finished): its threat is the bodies;
+  this one's is the floor.
 
 **Built around its boss.** The Kindling Tree never walks: it reaches you through the floor (its `burrow`, the roots
-running under you). The whole island is that reach grown out from the crater: its people learned to walk on it, and
-its foes live in it. The boss fight is the idea at full size: the tree's own heaving roots on top of the burning
-ground, in the widest arena of the game so far, the crater round it. At its uprooting it comes for you and the floor
-burns wherever it has walked. Its model and moves stay as they are (a Bosses pass may rework it).
+running under you). The island is the mountain the tree grew from, its fire rising through the slope in channels as
+the roots rise through the caldera. Its model and moves stay as they are (a Bosses pass may rework it); the caldera has
+no channels of its own, the tree's roots are its floods.
 
-**Call:** the ground's heat builds only while a fight is awake near you, never on a walk, at a lantern or in a scene:
-the island burns stillness in a fight, it doesn't punish a player reading the place. Override: a reader who says the
-walks feel safe and dull next to the fights; then the walks get vents of their own.
+**Call:** the island's idea is the mountain's beat, lava flooding a channel through each fight in turn, not stillness:
+Aurel landed "what holds still turns to gold" first, and VISION keeps one idea an island. Override: an island already
+built on floods or a timed arena that changes shape; then this one goes back to its channels' other half, fire-walkers
+herding you into them.
+
+**Call:** the mountain floods only while a fight is awake near you, never on a walk, at a lantern or in a scene, and
+only channels near that fight: the island cuts fights, it doesn't punish a player reading the place. Override: a
+reader who says the walks feel safe and dull next to the fights; then the walks get floods of their own.
+
+**Call:** a few channels a place, across its long axis, and a beat slow enough that one river is cooling as the next
+glows: a fight sees each channel flood, and a flood never comes from nowhere. Tuned by the fresh-play, not pinned.
 
 ## What this island does first
 
-- **The floor fights:** the ground itself is a foe that answers where you stand; no island before has a place that
-  reacts to the player's own position.
-- **A trap the player sets:** the burst hurts foes too, so standing still is sometimes the right call, for a moment.
+- **The arena changes shape:** a river of fire splits each fight a different way on every beat; no island before has
+  a place whose ground changes under the fight.
+- **A trap the player springs:** the flood hurts foes too, so luring a crowd onto the red crust is the island's play.
 - **Foes immune to the place:** the fire-walkers stand on the burning ground; you go round, they go through.
 - **Safe ground you fight for:** the springs. A miniboss whose strength is the fire under him and who is beaten in the
   water.
@@ -92,8 +103,9 @@ specials, growing toward the boss; numbers picked by testing and written below.
 2. The hot springs (south-east): pools in the rock, the first place to see the springs as safe ground.
 3. The coal walk (east): the village lane, a long strip of embers the walkers stride and you go round.
 4. The village square (north-east): stone huts up the slope above it, barrels by the spring; the first Coal Bearers.
-5. The fern terraces (north): switchbacks up through giant ferns, sprites darting between the fronds.
-6. The Firekeeper's pool (north-west): her shrine round the great spring; the miniboss, then a lantern.
+5. The fern terraces (north): switchbacks up through giant ferns, sprites darting between the fronds; a lantern
+   after them (the road's middle).
+6. The Firekeeper's pool (north-west): her shrine round the great spring; the miniboss.
 7. The lava field (west): a basalt causeway over black cooling lava, sprites and walkers on it.
 8. The ash stair (south-west, high): the last climb to the rim, the hardest fight; a lantern right before the boss.
 9. The caldera: the Kindling Tree.
@@ -105,7 +117,7 @@ idea, in the order you walk:
 
 | Spot | Who | What it asks |
 |---|---|---|
-| beach | a small walker crowd | learn the ring: the first time the ground lights under you |
+| beach | a small walker crowd | learn the beat: the first channel floods through the landing fight |
 | springs | walkers and the first sprites | the two springs: ground worth holding, the sprites pull you off it |
 | coalwalk | a walker crowd and a Bearer | a long lane; his spills eat it, you go round |
 | village | the biggest crowd yet, two Bearers, a sprite | a small spring by the huts, the square burning round it |

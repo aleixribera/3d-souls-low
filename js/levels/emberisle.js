@@ -2,7 +2,8 @@
 // ============================================================================
 // Ember Isle: the Kindling Tree's volcano (pass 437; docs/story/emberisle-progress.md, island recipe steps 2-7)
 // ============================================================================
-// The island's idea: the ground answers stillness (js/ground-heat.js, the level's `heat`). The road spirals round the cone
+// The island's idea: the mountain breathes (js/ground-heat.js, the level's `heat`): on its beat lava floods a channel
+// down the slope through the fight, the next in turn, so each fight's ground changes as it goes. The road spirals round the cone
 // and up, from a black-sand beach at its south foot to the caldera at the top, each place at its own angle and height, the
 // sea falling away on a different side at each turn. x east, z north; a place's `a` is its bearing from the summit.
 //   The beach (y 2)          black sand and steaming surf: the landing, a first crowd.
@@ -63,7 +64,7 @@ const EMBERISLE = (() => {
   // The cone: a wedge of the mountain under each place, from where its outline starts round the spiral to where the next
   // place's starts, at its height: the trail on to the next place runs over it (rising off it), and the mountain steps
   // up round the spiral, the crater's core over all. (The sea's shader sees 12 land shores at most: one wedge a place.)
-  // ---- Springs: hot pools a step proud of the rock, turquoise; the roots never warm them (the level's heat.springs) ----
+  // ---- Springs: hot pools a step proud of the rock, turquoise; no flood and no foe's fire burns them (the level's heat.springs) ----
   const pool = (id, owner, c, r, rot, seed) => { const P = PL[owner], o = blob(c, r, rot, seed, 12);
     rooms.push({ id, outline: o, y: P.y + 0.12, open: true, ...spring, edges: o.map(() => 'open'), height: 7 }); springs.push(o); return o; };
   const at = (P, side, ahead) => { const t = P.rot; return [r3(P.c[0] + C0(t) * ahead - S0(t) * side), r3(P.c[1] + S0(t) * ahead + C0(t) * side)]; };
@@ -147,6 +148,17 @@ const EMBERISLE = (() => {
   strew(PL.village, 'barrels', [150, 210], 0.8); strew(PL.coalwalk, 'rack', [160, 200], 0.8);
   for (const id of ['ferns-1', 'ferns-2']) rooms.find(r => r.id === id).grass = true;
 
+  // ---- The flows: lava channels down the slope across each place, from its uphill edge to its downhill edge; the mountain
+  // floods one near a fight on its beat, the next in turn (js/ground-heat.js). Three a place, across its long axis, so a
+  // flood cuts the place in two a different way each time (the springs in their path never burn) ----
+  const flows = [];
+  for (const P of PLACES) {
+    const ux = C0(P.a * D2R), uz = S0(P.a * D2R), tx = C0(P.rot), tz = S0(P.rot);
+    for (const k of [-0.5, 0, 0.5]) { const ox = P.c[0] + tx * P.r[0] * k, oz = P.c[1] + tz * P.r[0] * k;
+      const down = exitAt(P.outline, ox, oz, ux, uz) - 1, upw = exitAt(P.outline, ox, oz, -ux, -uz) - 1;
+      if (down + upw > 6) flows.push([[r3(ox - ux * upw), r3(oz - uz * upw)], [r3(ox + ux * down), r3(oz + uz * down)]]); }
+  }
+
   const KIND = { walker: 'eiWalker', sprite: 'eiSprite', bearer: 'eiBearer', keeper: 'eiKeeper' };
   const fill = typeof EMBERISLE_FOES !== 'undefined' ? EMBERISLE_FOES : {};
   // Call (pass 437): the island's fights are crowds, many bodies each, so a fight's blows land softer and its foes fall
@@ -184,11 +196,11 @@ const EMBERISLE = (() => {
   }).concat([{ id: 'tree', at: [TREE[0], TREE[2]], y: CALDERA_Y, r: 30, from: SPANS.caldera.to, shot: [SPANS.caldera.to[0], CALDERA_Y + 5, SPANS.caldera.to[1]] }]);
   return {
     id: 'emberisle', layout: 'rooms', alert: true, cull: true, wakeZones: true,
-    heat: { springs },
+    heat: { springs, flows },
     turns: { at: 2, fighters: 4 },
     name: 'Ember Isle',
-    description: 'The Kindling Tree\'s volcano. Stand still in a fight and the ground burns.',
-    help: 'Keep moving in a fight: the ground warms where you stand. The hot springs never burn.',
+    description: "The Kindling Tree's volcano. The mountain breathes: on its beat, lava floods a channel through the fight.",
+    help: 'When the mountain rumbles a channel glows red: get off it before it floods, and lure foes in. The hot springs never burn.',
     wallHeight: 7, gateHeight: 3.2, gateThickness: 0.5,
     atmosphere, rooms, ramps, blocks: [], houses, props,
     harbour: {

@@ -1,9 +1,10 @@
 'use strict';
-// Ground heat, Ember Isle's rule (pass 437; js/ground-heat.js, docs/story/emberisle-progress.md "The one big idea"): in an
-// awake fight the ground under a player who stands still warms and lights (a vent), shakes for a heavy blow's tell, then
-// bursts: he is hurt and knocked down, and the ground burns after. Stepping out in time cools it and the burst misses;
-// the springs never warm; fire-proof foes walk it; the Firekeeper is fed on burning ground (her guard holds, her wounds
-// close) and doused in a spring (down, her guard broken). A foe's blow can light the ground (`vent`, `patch`).
+// Ground heat, Ember Isle's rule (pass 437; js/ground-heat.js, docs/story/emberisle-progress.md "The one big idea"): the
+// mountain breathes. While a fight is awake, every beat one lava channel near it floods: a row of vents down it shakes
+// for a heavy blow's tell, then bursts (the player hurt and knocked down, a foe that is not fire-proof hurt too) and
+// the channel burns after; the next beat floods the next channel. Standing still or not changes nothing: where the
+// channel runs does. The springs never burn; fire-proof foes walk it; the Firekeeper is fed on burning ground (her guard
+// holds, her wounds close) and doused in a spring (down, her guard broken). A foe's blow can light the ground.
 // Through the simulation (Game.update steps it alone; js/lobby-sim.js with friends).
 // node tests/emberisle-heat.cjs
 const assert = require('node:assert/strict');
@@ -18,38 +19,51 @@ assert.ok(foes.length && foes.every(e => e.def.fireproof), 'the springs fight: f
 const at = foes[0];
 const body = (x, z) => { const p = new Player(PLAYER_DEF, x, z, 0, at.y); p.hp = p.maxHp = 1000; p.grounded = true; return p; };
 const run = (s, players, after = () => {}) => { for (let t = 0; t < s; t += dt) { heat.step(L, foes, players, dt); after(); } };
-// Nothing warms while the foes have not noticed him.
+const onFlow = (v, f) => { const [[x0, z0], [x1, z1]] = f, dx = x1 - x0, dz = z1 - z0, u = ((v.x - x0) * dx + (v.z - z0) * dz) / (dx * dx + dz * dz);
+  return u > -0.01 && u < 1.01 && Math.abs((v.x - x0) * dz - (v.z - z0) * dx) / Math.hypot(dx, dz) < 0.05; };
+assert.ok(L.heat.flows.length >= 9, 'channels down every place');
+// Nothing floods while the foes have not noticed him.
 const p = body(at.x + 4, at.z);
-heat.reset(); run(C.fill * 2, [p]);
-assert.equal(heat.vents().length, 0, 'an unwoken fight: the ground stays cold');
+heat.reset(); run(C.beat * 2, [p]);
+assert.equal(heat.vents().length, 0, 'an unwoken fight: the mountain quiet');
 for (const e of foes) e.wake(p);
-// Standing still: a vent under him after `fill`, a burst after its shake, he is hurt and knocked down, the ground burns.
+// A beat: a row of vents down one channel near the fight, a rumble first; nothing before the beat.
 heat.reset(); heard.length = 0;
-run(C.fill + dt * 2, [p]);
-assert.equal(heat.vents().length, 1, 'standing still in a fight lights a vent under him');
-const v = heat.vents()[0];
-assert.ok(Math.hypot(v.x - p.x, v.z - p.z) < 0.01 && v.r === C.ring, 'under his feet, a vent as wide as the ring');
-const hp0 = p.hp, f0 = foes[0], fx = f0.x, fz = f0.z, fh = f0.hp; f0.x = p.x + 0.5; f0.z = p.z;   // a fire-walker in the ring with him
+run(C.beat - 0.1, [p]);
+assert.equal(heat.vents().length, 0, 'before the beat: nothing');
+run(0.2, [p]);
+const row = heat.vents().slice(), near = L.heat.flows.filter(f => row.length && onFlow(row[0], f));
+assert.ok(row.length >= 3 && heard[0] === 'rumble', `on the beat a rumble and a row of vents (${row.length})`);
+assert.ok(near.length && row.every(v => onFlow(v, near[0])), 'all down one channel');
+const mid = [(near[0][0][0] + near[0][1][0]) / 2, (near[0][0][1] + near[0][1][1]) / 2];
+assert.ok(Math.hypot(mid[0] - p.x, mid[1] - p.z) <= C.wake, 'a channel near the fight');
+// Standing in it: the burst hurts and the channel burns after; a fire-walker in it untouched.
+const v = row[Math.floor(row.length / 2)];
+p.x = v.x; p.z = v.z; const hp0 = p.hp, f0 = foes[0], fx = f0.x, fz = f0.z, fh = f0.hp; f0.x = v.x + 0.5; f0.z = v.z;
 run(C.shake, [p]);
 assert.ok(heard.includes('burst') && p.hp < hp0, `it bursts and burns him (${(hp0 - p.hp).toFixed(0)} hp)`);
-assert.ok(heat.patches().length >= 1, 'the ground burns after');
+assert.ok(heat.patches().length >= row.length - 1, 'the channel burns after');
 assert.equal(f0.hp, fh, 'the fire-walker in the burst: fire-proof, untouched'); f0.x = fx; f0.z = fz;
-
-// Stepping out in time: the vent bursts empty; and moving keeps the ground cold.
+// Off the channel in time: the burst misses. The next beat floods the next channel, not the same one.
 heat.reset();
-const q = body(at.x + 4, at.z + 3); run(C.fill + dt * 2, [q]);
-assert.equal(heat.vents().length, 1, 'a second vent');
-const hpq = q.hp; q.x += C.ring + 1; run(C.shake + 0.1, [q]);
-assert.equal(q.hp, hpq, 'stepped out of the ring in time: the burst misses');
-heat.reset();
-const m = body(at.x + 4, at.z - 3); let k = 0;
-run(C.fill * 3, [m], () => { if (++k % 20 === 0) m.x += (k % 40 ? 1 : -1) * (C.still + 0.2); });
-assert.equal(heat.vents().length, 0, 'moving: the ground never lights');
-// A spring never warms.
+const q = body(at.x + 4, at.z + 3); run(C.beat + 0.05, [q]);
+const first = heat.vents().slice(), f1 = L.heat.flows.findIndex(f => onFlow(first[0], f));
+const w0 = first[0]; q.x = w0.x; q.z = w0.z; const hpq = q.hp;
+const fl = L.heat.flows[f1], nx = -(fl[1][1] - fl[0][1]), nz = fl[1][0] - fl[0][0], nk = Math.hypot(nx, nz);
+q.x += nx / nk * (C.ring + 1); q.z += nz / nk * (C.ring + 1);
+run(C.shake + 0.1, [q]);
+assert.equal(q.hp, hpq, 'stepped off the channel in time: the burst misses');
+heard.length = 0; for (let t = 0; t < C.beat && !heard.includes('rumble'); t += dt) heat.step(L, foes, [q], dt);
+const second = heat.vents().filter(w => !onFlow(w, fl));
+assert.ok(second.length >= 3, 'the next beat floods another channel');
+// A spring never burns: a flood down every channel lights no vent inside one.
 const S = L.heat.springs[0], sx = S.reduce((a, s) => a + s[0], 0) / S.length, sz = S.reduce((a, s) => a + s[1], 0) / S.length;
 assert.ok(heat.inSpring(L, sx, sz), 'the spring is a spring');
-heat.reset(); const w = body(sx, sz); run(C.fill * 2, [w]);
-assert.equal(heat.vents().length, 0, 'standing in a spring: the ground stays cold');
+let crossing = 0;
+for (let i = 0; i < L.heat.flows.length; i++) { heat.reset(); heat.step(L, [], [], dt); heat.flood(L, i, 0);
+  crossing += heat.vents().length < Math.round(Math.hypot(L.heat.flows[i][1][0] - L.heat.flows[i][0][0], L.heat.flows[i][1][1] - L.heat.flows[i][0][1]) / (C.ring * C.gap)) + 1 ? 1 : 0;
+  assert.ok(heat.vents().every(v => !heat.inSpring(L, v.x, v.z)), 'no vent in a spring'); }
+console.log(`  ${crossing} channels cross a spring, unlit there`);
 // The Firekeeper: fed on burning ground (her guard holds), doused in a spring (down, guard off).
 const keeper = Game.enemies.find(e => e.def.fireFed);
 assert.ok(keeper, 'the Firekeeper is on the island');
@@ -83,10 +97,9 @@ assert.equal(heat.vents().length, 0, "a foe's blow into a spring lights nothing"
 heat.reset(); heat.step(L, [], [], dt);
 for (let i = 0; i < C.max + 3; i++) heat.vent(at.x + i, at.y, at.z, 1);
 assert.ok(heat.vents().length === C.max && heat.vents()[0].x === at.x, 'at the cap the first vents stay and the new ones wait');
-// A friend's browser: its own player's warming ring drawn (burn), the vent left to the server.
+// A friend's browser: no flood of its own (the server's), the patches burn its own player.
 heat.reset(); heat.step(L, [], [], dt);
 const f = body(at.x + 4, at.z + 6);
-for (let t = 0; t < C.fill * 1.5; t += dt) heat.burn(dt, f, L, foes);
-const wb = heat.warm().get(f.id ?? f);
-assert.ok(wb && wb.heat > 0.9 && heat.vents().length === 0, 'with friends: the ring warms under him, no vent of its own');
-console.log(`emberisle-heat: vent after ${C.fill} s still, burst after ${C.shake} s (${(hp0 - p.hp).toFixed(0)} hp), springs cold, the Firekeeper fed and doused, the Sprite's dive lights the ground: ok`);
+for (let t = 0; t < C.beat * 1.5; t += dt) heat.burn(dt, f);
+assert.equal(heat.vents().length, 0, 'with friends: no flood of its own');
+console.log(`emberisle-heat: a channel floods every ${C.beat} s (${row.length} vents), burst after ${C.shake} s (${(hp0 - p.hp).toFixed(0)} hp), the next channel after, springs cold, the Firekeeper fed and doused, the Sprite's dive lights the ground: ok`);

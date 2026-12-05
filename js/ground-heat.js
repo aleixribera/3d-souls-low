@@ -1,31 +1,33 @@
 'use strict';
 // ============================================================================
-// Ground heat (pass 437; docs/story/emberisle-progress.md "The one big idea"): a level's `heat` makes the ground answer
-// stillness. Engine; drawn by js/ground-heat-view.js. Run wherever a fight is simulated: Game.update alone, levelStep in
-// js/lobby-sim.js with friends (there the server plants the vents and burns the foes, each browser burns its own player).
+// Ground heat (pass 437; docs/story/emberisle-progress.md "The one big idea"): a level's `heat` is a mountain that
+// breathes. Engine; drawn by js/ground-heat-view.js. Run wherever a fight is simulated: Game.update alone, levelStep in
+// js/lobby-sim.js with friends (there the server lights the flows and burns the foes, each browser burns its own player).
 // ============================================================================
-// While a fight is awake near a player (a foe that has noticed anyone within CONFIG.heat.wake m), the ground under a
-// player who stays within `still` m of one spot warms: after `fill` s it is lit for good, a vent. Stepping out first
-// cools it (the heat starts again wherever he stops next). A vent shakes `shake` s (the tell, red, as long as a heavy
-// blow's: CONFIG.area.tell or more), then bursts: every body within `ring` m of it on its ground (`reach` m up or down)
+// The level's `heat.flows` are lava channels down the slope, each a line [[x0, z0], [x1, z1]]. While a fight is awake
+// near a player (a foe that has noticed anyone within CONFIG.heat.wake m), the mountain keeps a beat: every `beat` s one
+// channel near the fight floods, the one that has waited longest, so the ground of the fight changes under it. A flood lights
+// a row of vents down the channel, `ring` m round each, `gap` rings apart. A vent shakes `shake` s (the tell, red, as long
+// as a heavy blow's: CONFIG.area.tell or more), then bursts: every body within `ring` m of it on its ground (`reach` m up or down)
 // that is not untouchable takes the burst (the player a share of his bar and a short knock-down; a foe `foe` damage and
 // a knock-down) and the ground there burns `patch.time` s, hurting whoever stands in it each second. A level's springs
-// (`heat.springs`, outlines) never warm: the roots don't reach them. A foe whose def is `fireproof` walks the burning
+// (`heat.springs`, outlines) never burn: no flow, no foe's fire. A foe whose def is `fireproof` walks the burning
 // ground untouched and no burst touches it; bosses neither (the boss of a burning island is the fire).
 // Foes bring the fire too: a blow's `vent` (m) lights a vent that wide where it lands; a blow's `patch` (m) leaves the
 // ground burning there at once. A def's `fireFed` (the Firekeeper): on burning ground it heals `heal` of its bar a second
 // and its guard holds (Enemy.guarding); stepping into a spring puts it out, down `douse` s and its guard off until it
 // stands in fire again.
-// Emits `heat` ({ stage: 'vent'|'burst'|'patch', x, y, z, r, no }) for the view, and the server sends it on.
+// Emits `heat` ({ stage: 'rumble'|'vent'|'burst'|'patch', x, y, z, r, no }) for the view, and the server sends it on.
 const groundHeat = (() => {
   let on = null, no = 0;
-  const vents = [], patches = [], bodies = new Map(), lit = new Map();
+  const vents = [], patches = [], lit = new Map(), when = new Map();   // when: each channel's last flood (its beat)
+  let clock = 0, beats = 0;
   const springs = L => (L && L.heat && L.heat.springs) || [];
   const inSpring = (L, x, z) => springs(L).some(P => inPoly(P, x, z));
   const unaware = e => e.in('unaware') || e.state === ES.DORMANT;
   const emit = (stage, v) => { if (typeof events !== 'undefined') events.emit('heat', { stage, x: v.x, y: v.y, z: v.z, r: v.r, no: v.no }); };
   const floorAt = (x, y, z) => { const f = typeof world !== 'undefined' && world && world.floorY ? world.floorY(x, z, y + 1) : y; return Number.isFinite(f) ? f : y; };
-  function reset() { on = null; vents.length = 0; patches.length = 0; bodies.clear(); lit.clear(); }
+  function reset() { on = null; vents.length = 0; patches.length = 0; lit.clear(); when.clear(); clock = 0; beats = 0; }
   // (at the cap a new vent is refused, never an old one dropped: a dropped vent would never send its burst, and a friend's
   // browser, which removes a vent only on its burst, would draw it for good)
   function vent(x, y, z, r, shake) {
@@ -78,28 +80,37 @@ const groundHeat = (() => {
     if (hit.vent) vent(x, y, z, hit.vent, CONFIG.heat.foeShake);
     if (hit.patch) patch(x, y, z, hit.patch);
   }
-  // One player's stillness: his warming spot (`bodies`, drawn by the view) filled while he stands still in an awake fight;
-  // true when it is full (the caller lights the vent: the step alone or on the server; a friend's browser only draws it).
-  function warmUp(level, enemies, p, dt) {
-    const C = CONFIG.heat, key = p.id ?? p, b = bodies.get(key) || bodies.set(key, { x: p.x, y: p.y, z: p.z, heat: 0 }).get(key);
-    let fight = false;
-    if (p.alive()) for (const e of enemies || []) if (e.alive() && !unaware(e) && Math.hypot(e.x - p.x, e.z - p.z) <= C.wake) { fight = true; break; }
-    if (!fight || inSpring(level, p.x, p.z)) { b.heat = Math.max(0, b.heat - dt / C.cool); b.x = p.x; b.y = p.y; b.z = p.z; return false; }
-    if (Math.hypot(p.x - b.x, p.z - b.z) > C.still) { b.x = p.x; b.y = p.y; b.z = p.z; b.heat = 0; return false; }   // stepped out: it cools, and warms again where he stops
-    if (p.grounded === false) return false;   // in the air: held, not warmed
-    b.heat = Math.min(1, b.heat + dt / C.fill);
-    return b.heat >= 1;
+  // The flows near an awake fight: within `wake` m of a player a foe within `wake` m has noticed.
+  function nearFlows(level, enemies, players) {
+    const C = CONFIG.heat, out = [];
+    for (const p of players) {
+      if (!p.alive() || !(enemies || []).some(e => e.alive() && !unaware(e) && Math.hypot(e.x - p.x, e.z - p.z) <= C.wake)) continue;
+      (level.heat.flows || []).forEach((f, i) => { const mx = (f[0][0] + f[1][0]) / 2, mz = (f[0][1] + f[1][1]) / 2;
+        if (!out.includes(i) && Math.hypot(mx - p.x, mz - p.z) <= C.wake) out.push(i); });
+    }
+    return out.sort((a, b) => a - b);
   }
-  // A step. `players`: the bodies whose stillness warms the ground (every player); `hurt`: the ones this machine burns
+  // A flood: a row of vents down channel `i` (none in a spring), `gap` rings apart, at the floor under each.
+  function flood(level, i, y) {
+    const C = CONFIG.heat, [[x0, z0], [x1, z1]] = level.heat.flows[i], L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / (C.ring * C.gap)));
+    if (typeof events !== 'undefined') events.emit('heat', { stage: 'rumble', x: (x0 + x1) / 2, y, z: (z0 + z1) / 2, r: L / 2, no: i });
+    for (let k = 0; k <= n; k++) { const x = x0 + (x1 - x0) * k / n, z = z0 + (z1 - z0) * k / n;
+      if (!inSpring(level, x, z)) vent(x, floorAt(x, y, z), z, C.ring); }
+  }
+  // A step. `players`: the bodies whose fights wake the mountain (every player); `hurt`: the ones this machine burns
   // (alone: all; on the server with friends: none, each browser its own through `present` and `burn`).
   function step(level, enemies, players, dt, hurt = players) {
     if (!level || !level.heat) { if (on) reset(); return; }
     if (on !== level) { reset(); on = level; }
     const C = CONFIG.heat;
-    for (const p of players) {
-      if (!warmUp(level, enemies, p, dt)) continue;
-      const b = bodies.get(p.id ?? p);
-      if (vent(b.x, floorAt(b.x, p.y, b.z), b.z, C.ring)) b.heat = 0;   // (at the cap it stays full and lights once there is room)
+    const near = nearFlows(level, enemies, players);
+    if (!near.length) clock = 0;   // no fight awake by a channel: the mountain quiet, its beat starting again at the next
+    else if ((clock += dt) >= C.beat) {
+      clock -= C.beat;
+      const p = players.find(q => q.alive()) || players[0];
+      // the channel near the fight that has waited longest (never the same twice running while another is near)
+      let pick = near[0]; for (const i of near) if ((when.get(i) ?? -1) < (when.get(pick) ?? -1)) pick = i;
+      when.set(pick, beats++); flood(level, pick, p ? p.y : 0);
     }
     for (const e of enemies || []) if (e.alive()) foeFire(e, level);
     for (let i = vents.length - 1; i >= 0; i--) {
@@ -128,7 +139,6 @@ const groundHeat = (() => {
   // A browser with friends: the server's `heat` event drawn here; a burst burns this browser's own player.
   function present(level, d) {
     if (on !== level) { reset(); on = level; }
-    if (d.stage === 'vent') for (const b of bodies.values()) if (Math.hypot(b.x - d.x, b.z - d.z) < 0.5) b.heat = 0;
     if (d.stage === 'vent') vents.push({ x: d.x, y: d.y, z: d.z, r: d.r, shake: CONFIG.heat.shake, no: d.no, far: true });
     if (d.stage === 'patch') patches.push({ x: d.x, y: d.y, z: d.z, r: d.r, time: CONFIG.heat.patch.time, age: 0, no: d.no });
     if (d.stage === 'burst') {
@@ -138,15 +148,13 @@ const groundHeat = (() => {
     if (typeof events !== 'undefined') events.emit('heat', d);
   }
   // A browser with friends, each step: the vents' tells run down (drawn), the patches age and burn its own player.
-  function burn(dt, player, level, enemies) {
+  function burn(dt, player) {
     for (const v of vents) v.shake = Math.max(0, v.shake - dt);
-    // his warming ring drawn here too (the server lights the vent; its event clears the ring as it lands)
-    if (player && level && warmUp(level, enemies, player, dt)) bodies.get(player.id ?? player).heat = 0.999;
     for (let i = patches.length - 1; i >= 0; i--) if ((patches[i].age += dt) >= patches[i].time) patches.splice(i, 1);
     if (player) burnPlayer(player, dt);
   }
-  // What the view and the bot read: each player's warming spot, the vents and the patches.
-  const warm = () => bodies;
+  // The beat's clock (the view's rumble before a flood): 0 just after one, near 1 just before the next; 0 when quiet.
+  const due = () => clock / CONFIG.heat.beat;
   // The bot's (js/bot.js offFires): vents and patches as fires on the floor ({ x, y, z, r, time, age }).
   const asFires = [];
   function fires() {
@@ -155,5 +163,5 @@ const groundHeat = (() => {
     for (const f of patches) asFires.push(f);
     return asFires;
   }
-  return { step, present, burn, reset, vent, patch, warm, vents: () => vents, patches: () => patches, fires, inSpring, burning };
+  return { step, present, burn, reset, vent, patch, flood, due, vents: () => vents, patches: () => patches, fires, inSpring, burning };
 })();

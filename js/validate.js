@@ -1360,16 +1360,17 @@ function validateData({ visual = true } = {}) {
         `CONFIG.bells: the wave stays on a spot longer than ${A.dash} of a dash's i-frames; a dash through it must get through.`);
       need((B.ring - 1) / P.walkSpeed + A.locked <= B.shake + B.wave + 1e-6, `CONFIG.bells: a walk from the bell's foot (1 m), started CONFIG.area.locked s late, must leave the ring before the wave reaches its edge.`);
     }
-    if ('heat' in L) {   // (pass 437) the ground answers stillness (js/ground-heat.js, CONFIG.heat): only springs, outlines
-      const H = L.heat;
-      need(H && typeof H === 'object' && Object.keys(H).every(k => k === 'springs') && (H.springs === undefined || (Array.isArray(H.springs) && H.springs.every(isPoly))),
-        `${where}: heat takes only springs, a list of outlines ([[x, z], ...]) the roots never warm.`);
+    if ('heat' in L) {   // (pass 437) the mountain breathes (js/ground-heat.js, CONFIG.heat): springs (outlines) and flows (lines)
+      const H = L.heat, pt = q => Array.isArray(q) && q.length === 2 && q.every(num);
+      need(H && typeof H === 'object' && Object.keys(H).every(k => k === 'springs' || k === 'flows') && (H.springs === undefined || (Array.isArray(H.springs) && H.springs.every(isPoly)))
+        && Array.isArray(H.flows) && H.flows.length > 0 && H.flows.every(f => Array.isArray(f) && f.length === 2 && f.every(pt) && Math.hypot(f[1][0] - f[0][0], f[1][1] - f[0][1]) > 1),
+        `${where}: heat takes springs (a list of outlines [[x, z], ...] that never burn) and flows (lava channels, a list of lines [[x0, z0], [x1, z1]] over 1 m long).`);
       // fair: the vent's tell as long as a ground area hit's, and a walk from its middle a reaction late leaves the ring in time
       const C = CONFIG.heat, A = CONFIG.area, P = CONFIG.player;
       need(C.shake >= A.tell && C.foeShake >= A.tell, `CONFIG.heat: shake and foeShake (${C.shake}, ${C.foeShake} s) at least CONFIG.area.tell (${A.tell} s): a vent's shake is a heavy blow's tell.`);
       need(C.ring / P.walkSpeed + A.locked <= C.shake + 1e-6, `CONFIG.heat: a walk from a vent's middle, started CONFIG.area.locked s late, must leave the ring before it bursts.`);
-      need(C.fill > C.shake && C.still > 0 && C.wake > 0 && C.cool > 0 && C.max >= 1 && C.burst.damage > 0 && C.burst.damage < 0.5 && C.patch.time > 0 && C.patch.dps >= 0,
-        'CONFIG.heat: fill longer than the shake, still, wake, cool and max above 0, a burst under half a bar, a patch with a time and a burn.');
+      need(C.beat > C.shake + 1 && C.gap > 0 && C.gap <= 2 && C.wake > 0 && C.max >= 1 && C.burst.damage > 0 && C.burst.damage < 0.5 && C.patch.time > 0 && C.patch.dps >= 0,
+        'CONFIG.heat: a beat longer than a vent shake by a breath, vents at most two rings apart (a channel with no gap to stand in), wake and max above 0, a burst under half a bar, a patch with a time and a burn.');
     }
     if ('story' in L || (L.gated || []).some(g => 'checkpoint' in g || 'lantern' in g)) validateStoryLevel(L, where, need, num);   // the Story frame (PLAN S2)
     // (pass 366, PLAN S5) the tools that walk a level (tools/camera-walk.cjs, tools/glitch-sweep.cjs): `walk` the way a player

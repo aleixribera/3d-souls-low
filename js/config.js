@@ -731,16 +731,16 @@ const CONFIG = {
   // front stays on any spot at most CONFIG.area.dash of a dash's i-frames; a walk from the bell's foot started a reaction
   // late gets past the ring before the wave does). It rests `rest` s, empty, then hums again. The toll is a noise as far as the level's `noise.toll`.
   // (pass 395) A foe's blow with `bell: 'toll'` fills and shakes a bell at once, at most once each `strike` s per bell.
-  // (pass 437) Ground heat (js/ground-heat.js, a level's `heat`; Ember Isle): while a fight is awake within `wake` m, a
-  // player who stays within `still` m of a spot warms it, lit after `fill` s (stepping out first cools it; off a fight or on
-  // a spring it cools over `cool` s). A vent `ring` m round shakes `shake` s (a foe's blow's `vent`: `foeShake`), then bursts:
+  // (pass 437) Ground heat (js/ground-heat.js, a level's `heat`; Ember Isle): while a fight is awake within `wake` m, the
+  // mountain floods one lava channel near it every `beat` s, the next in turn: a row of vents `gap` rings apart down it.
+  // A vent `ring` m round shakes `shake` s (a foe's blow's `vent`: `foeShake`), then bursts:
   // the player loses `burst.damage` of his bar and is down `burst.down` s; a foe `burst.foe` and down `burst.foeDown` s;
   // `burst.reach` m up or down. Then the ground burns `patch.time` s, `patch.of` the vent's width: `patch.dps` a second off
   // the player, `patch.foeDps` off a foe that is not fireproof. At most `max` vents and `max` patches.
-  heat: { wake: 22, still: 1.8, fill: 2.6, cool: 1.5, ring: 2.4, shake: 1.1, foeShake: 1.0, max: 12,
+  heat: { wake: 22, beat: 8, gap: 1.5, ring: 2.4, shake: 1.1, foeShake: 1.0, max: 36,
     burst: { damage: 0.16, down: 0.6, foe: 70, foeDown: 1.2, reach: 1.6 },
-    patch: { time: 7, of: 1, dps: 9, foeDps: 16 },
-    view: { warm: 0xffa040, lit: 0xff3a1c, burst: 0xffc060, spring: 0x9ef0e0 } },
+    patch: { time: 6, of: 1, dps: 9, foeDps: 16 },
+    view: { crust: 0xff5a20, lit: 0xff3a1c, burst: 0xffc060, spring: 0x9ef0e0 } },
   bells: { fill: 6, blows: 2, gap: 0.3, steps: 3, fade: 8, shake: 1.1, ring: 6, wave: 0.5, width: 1.2, down: 0.8, rest: 4, reach: 1.5, strike: 20,
     // (pass 423) the frames a bell may hang in (its `frame`, js/bell-view.js FRAMES): each its own outline and colour
     frames: ['beam', 'torii', 'lantern', 'roof', 'stone', 'aframe', 'strips', 'tower', 'iron', 'gold'],
