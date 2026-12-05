@@ -201,3 +201,4 @@ took it (once taken).
 - 2026-12-05, Aleix: "You have to be critic and the responsible agent for these new islands." (The loop chat owns the islands' quality: it reviews each sheet against the rules and sends weak ones back before Aleix sees them.)
 - 2026-12-05, Aleix: "Oh yeah I didn't think about that, enemies doing more than just hit, the shields actually block and punish the player for example, and way more crazy stuff the loop can build for other enemies!"
 - 2026-12-05, Aleix: "Combat camera feels weird, it keeps going sideways, which is kind of okay, but at the same time no. The solution is not to have a straight camera, just pass the camera feel issue."
+- 2026-12-05, Aleix: "And overall camera smoothness, no harsh movements"
