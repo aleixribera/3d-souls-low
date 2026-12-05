@@ -64,16 +64,16 @@ put('spin', 'apron', surface(ap, 120, 4, 2))
 bl = fld('belt', (-0.3, 0.98, -0.25), (0.3, 1.14, 0.25))
 bl.add(CYL((0, 1.02, 0), (0, 1.1, 0), 0.19)); bl.sub(CYL((0, 0.98, 0), (0, 1.14, 0), 0.165))
 put('spin', 'belt', surface(bl, 90, 4, 2))
-mn = fld('iron', (0.05, 0.6, -0.2), (0.45, 1.05, 0.2), 0.005)                                           # the ring of manacles at his left hip
+mn = fld('iron', (0.05, 0.45, -0.3), (0.5, 1.05, 0.3), 0.005)                                           # the ring of manacles at his left hip
 c0 = np.array((0.24, 0.95, 0.02))
 for i in range(12):
     a0, a1 = i / 12 * math.tau, (i + 1) / 12 * math.tau
-    mn.add(C(c0 + (0.03 * math.sin(a0), -0.11 + 0.11 * math.cos(a0), 0.11 * math.sin(a0)), c0 + (0.03 * math.sin(a1), -0.11 + 0.11 * math.cos(a1), 0.11 * math.sin(a1)), 0.012, 0.012))
+    mn.add(C(c0 + (0.03 * math.sin(a0), -0.14 + 0.14 * math.cos(a0), 0.14 * math.sin(a0)), c0 + (0.03 * math.sin(a1), -0.14 + 0.14 * math.cos(a1), 0.14 * math.sin(a1)), 0.018, 0.018))
 for j, (dx, dz) in enumerate(((0.02, -0.06), (0.05, 0.05), (0.03, 0.0))):   # three cuffs hung on it
-    cc = c0 + (dx + 0.03, -0.25 - 0.03 * j, dz)
+    cc = c0 + (dx + 0.03, -0.31 - 0.03 * j, dz)
     for i in range(10):
         a0, a1 = i / 10 * math.tau, (i + 1) / 10 * math.tau
-        mn.add(C(cc + (0, 0.05 * math.cos(a0), 0.05 * math.sin(a0)), cc + (0, 0.05 * math.cos(a1), 0.05 * math.sin(a1)), 0.014, 0.014))
+        mn.add(C(cc + (0, 0.065 * math.cos(a0), 0.065 * math.sin(a0)), cc + (0, 0.065 * math.cos(a1), 0.065 * math.sin(a1)), 0.02, 0.02))
 put('spin', 'iron', surface(mn, 220, 2, 1))
 
 # ---- the arms: long thin coat sleeves, bony hands ---------------------------------------------------------------------
@@ -102,27 +102,28 @@ for s, k in ((1, 'L'), (-1, 'R')):
 
 # ---- the key (weapon bone): a giant rust key along +z through the right fist, its bow behind, its bit the striking end -
 wr = Fg.wrist('R'); kz = wr + (0, -0.05, 0)
-ky = fld('key', tuple(kz + (-0.15, -0.3, -0.45)), tuple(kz + (0.15, 0.25, 1.25)))
-ky.add(C(kz + (0, 0, -0.18), kz + (0, 0, 1.05), 0.045, 0.04), 0.0)                                           # the shank
+ky = fld('key', tuple(kz + (-0.2, -0.42, -0.55)), tuple(kz + (0.2, 0.25, 1.25)))
+ky.add(C(kz + (0, 0, -0.18), kz + (0, 0, 1.05), 0.065, 0.058), 0.0)                                           # the shank
 for i in range(16):                                                                                          # the bow, a ring behind the fist
     a0, a1 = i / 16 * math.tau, (i + 1) / 16 * math.tau; cc = kz + (0, 0, -0.3)
-    ky.add(C(cc + (0, 0.12 * math.cos(a0), 0.12 * math.sin(a0)), cc + (0, 0.12 * math.cos(a1), 0.12 * math.sin(a1)), 0.028, 0.028), 0.01)
+    ky.add(C(cc + (0, 0.15 * math.cos(a0), 0.15 * math.sin(a0)), cc + (0, 0.15 * math.cos(a1), 0.15 * math.sin(a1)), 0.04, 0.04), 0.01)
 ky.add(C(kz + (0, 0.12, -0.3), kz + (0, -0.12, -0.3), 0.022, 0.022), 0.01)                                    # its crossed ring
 ky.add(C(kz + (0, 0, -0.42), kz + (0, 0, -0.18), 0.022, 0.022), 0.01)
-ky.add(BX(kz + (0, -0.15, 0.92), (0.035, 0.15, 0.11), 0.01), 0.01)                                            # the bit, a toothed flag
+ky.add(BX(kz + (0, -0.18, 0.92), (0.05, 0.18, 0.14), 0.012), 0.01)                                            # the bit, a toothed flag
 ky.sub(BX(kz + (0, -0.22, 0.92), (0.05, 0.04, 0.03)), 0.0)
 ky.add(C(kz + (0, 0, 0.6), kz + (0, 0, 0.66), 0.05, 0.05), 0.01)                                             # a collar on the shank
 put('weapon', 'key', surface(ky, 300, 4, 2))
 
-# ---- the lamp in his left hand: an iron cage round a burning core, hung below the fist -------------------------------
-wl = Fg.wrist('L'); lc = wl + (0, -0.24, 0.04)
-lp = fld('iron', tuple(lc - 0.16), tuple(lc + 0.22), 0.005)
-lp.add(C(lc + (0, 0.1, 0), lc + (0, 0.14, 0), 0.07, 0.03), 0.01); lp.add(C(lc + (0, -0.11, 0), lc + (0, -0.08, 0), 0.075, 0.075), 0.01)
+# ---- the lamp in his left hand: an iron cage round a burning core, hung below the fist (pass 383: half again as big,
+# so it reads at 10 m as his mark) ------------------------------------------------------------------------------------
+wl = Fg.wrist('L'); L = 2.0; lc = wl + (0, -0.2 * L, 0.06)
+lp = fld('iron', tuple(lc - 0.2 * L), tuple(lc + 0.22 * L), 0.005)
+lp.add(C(lc + (0, 0.1 * L, 0), lc + (0, 0.14 * L, 0), 0.07 * L, 0.03 * L), 0.01); lp.add(C(lc + (0, -0.11 * L, 0), lc + (0, -0.08 * L, 0), 0.075 * L, 0.075 * L), 0.01)
 for i in range(4):
-    a = i / 4 * math.tau + 0.4; lp.add(C(lc + (0.075 * math.cos(a), -0.09, 0.075 * math.sin(a)), lc + (0.07 * math.cos(a), 0.11, 0.07 * math.sin(a)), 0.012, 0.012))
-lp.add(C(lc + (0, 0.14, 0), wl + (0, -0.05, 0), 0.01, 0.01), 0.0)
+    a = i / 4 * math.tau + 0.4; lp.add(C(lc + (0.075 * L * math.cos(a), -0.09 * L, 0.075 * L * math.sin(a)), lc + (0.07 * L * math.cos(a), 0.11 * L, 0.07 * L * math.sin(a)), 0.014, 0.014))
+lp.add(C(lc + (0, 0.14 * L, 0), wl + (0, -0.05, 0), 0.012, 0.012), 0.0)
 put('elbowL', 'iron', surface(lp, 160, 2, 1))
-gl = fld('lamp', tuple(lc - 0.1), tuple(lc + 0.1), 0.004); gl.add(E(lc, (0.055, 0.085, 0.055)))
+gl = fld('lamp', tuple(lc - 0.1 * L), tuple(lc + 0.1 * L), 0.004); gl.add(E(lc, (0.055 * L, 0.085 * L, 0.055 * L)))
 put('elbowL', 'lamp', surface(gl, 60, 2, 1))
 
 names = Fg.bake(3000)

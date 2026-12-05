@@ -16,7 +16,7 @@ from toon_rig import surface
 import sdf_blender as SB
 SB.OPEN[0] = 0
 
-COL = {'fur': (0.42, 0.34, 0.24), 'ruff': (0.24, 0.19, 0.14), 'belly': (0.6, 0.52, 0.4), 'rust': (0.6, 0.3, 0.12), 'iron': (0.16, 0.17, 0.2),
+COL = {'collar': (0.7, 0.12, 0.08), 'fur': (0.42, 0.34, 0.24), 'ruff': (0.24, 0.19, 0.14), 'belly': (0.6, 0.52, 0.4), 'rust': (0.6, 0.3, 0.12), 'iron': (0.16, 0.17, 0.2),
        'eye': (1.0, 0.55, 0.15), 'dark': (0.02, 0.015, 0.012), 'teeth': (0.95, 0.92, 0.8), 'nose': (0.05, 0.03, 0.03)}
 SX, ARM = 0.21, 1.72
 POST = {'chest': (1.38, 0, 0), 'neck': (-0.55, 0, 0), 'head': (-0.75, 0, 0), 'armL': (-1.36, 0, 0), 'armR': (-1.36, 0, 0),
@@ -68,12 +68,12 @@ n.add(C(nk + (0, -0.05, -0.08), hb + fw * 0.12, 0.2, 0.16), 0.06)
 shag(n, [nk, hb], 0.15)
 put('neck', 'fur', surface(n, 160))
 cd = lerp(nk, hb, 0.45); ax = (hb - nk) / np.linalg.norm(hb - nk)
-co = fb('iron', [cd], 0.35, 0.0055)
-co.add(RING(cd, ax, 0.19, 0.03), 0.0)
+co = fb('iron', [cd], 0.5, 0.0055)
+cl = fb('collar', [cd], 0.4, 0.006); cl.add(RING(cd, ax, 0.23, 0.065), 0.0); put('neck', 'collar', surface(cl, 160))   # (pass 383) a broad red leather collar
 perp = np.cross(ax, (1, 0, 0)); perp /= np.linalg.norm(perp)
 for i in range(8):                                                     # spikes round it
     a = i / 8 * math.tau; dv = math.cos(a) * np.array((1.0, 0, 0)) + math.sin(a) * perp
-    co.add(C(cd + dv * 0.19, cd + dv * 0.3, 0.025, 0.003), 0.01)
+    co.add(C(cd + dv * 0.27, cd + dv * 0.42, 0.04, 0.004), 0.01)
 p = cd - perp * 0.2 * np.sign(perp[1] or 1)                             # the lead's broken end, under the throat
 for i in range(5):
     q = p + np.array((0.03 * (-1) ** i, -0.09, 0.02)); co.add(C(p, q, 0.016, 0.016), 0.0); p = q
@@ -82,6 +82,7 @@ put('neck', 'iron', surface(co, 200, 2, 1))
 # ---- the head: broad and blunt, small burning eyes, folded ears, a rusted cage muzzle (head bone) ---------------------
 up = Fg.at('head', (0, 1, 0)) - hb; fw = Fg.at('head', (0, 0, 1)) - hb
 hc = hb + up * 0.08 + fw * 0.2; mz = hc + fw * 0.26 - up * 0.06
+bm = fb('belly', [mz], 0.2, 0.005); bm.add(E(mz + fw * 0.05 - up * 0.05, (0.12, 0.08, 0.12)), 0.0); put('head', 'belly', surface(bm, 80))   # (pass 383) a pale muzzle under the cage
 h = fb('fur', [hc, mz + fw * 0.15], 0.25, 0.006)
 h.add(E(hc, (0.21, 0.18, 0.19)), 0.0)                                   # the broad skull
 h.add(C(hc + fw * 0.05 - up * 0.03, mz + fw * 0.1, 0.13, 0.1), 0.05)    # the blunt muzzle

@@ -27,31 +27,36 @@
   const nobody = { torso: null, pelvis: null, arms: null, legs: null, head: null, neck: null, hands: null, feet: null };
   const anim = { attackMul: 1, idle: { breathRate: 1.2, breath: 0.025, headDrift: 0.08, sway: 0.03, twitch: 0.1 },
     walk: { twist: 0.15, roll: 0.05, headNod: 0.06, elbow: 0.3, drag: 0 }, flinch: { head: 1, chest: 1, arms: 0.6 }, death: { buckle: 1, slump: 1 } };
+  // (pass 383) a cold moon rim, so each figure's outline parts from the night yard at 10 m (judges 380: "small, dark")
+  const MOON = { rim: 1.6, rimColor: 0xb8d0ff };
   const soft = { chest: 0.25, neck: 0.1, armL: 0.12, armR: 0.12, elbowL: 0.1, elbowR: 0.1, legL: 0.12, legR: 0.12, kneeL: 0.1, kneeR: 0.1 };
 
   // ---- the figures ------------------------------------------------------------------------------------------------
   MODEL_DEFS.hrBolter = {
-    faction: 'ashen', budget: 'enemy', fit: 1.0,
+    ...MOON, faction: 'ashen', budget: 'enemy', fit: 1.0,
     proportions: { shoulderX: 0.27, torsoW: 0.2, torsoD: 0.15, armR: 0.05, legR: 0.07, headR: 0.11, handR: 0.06, footLen: 0.26 },
     limbs: { armL: { len: 1.45 }, armR: { len: 1.45 } },   // arms to his knees (tools/blender/hr_bolter.py ARM)
     posture: { chest: [0.85, 0, 0], neck: [0.05, 0, 0], head: [-0.85, 0, 0], armL: [-0.25, 0, -0.12], armR: [-0.25, 0, 0.12], elbowL: [-0.35, 0, 0], elbowR: [-0.35, 0, 0] },
-    materials: { skin: { tex: 'paleSkin', tint: 0xa06a48, decay: 0.15 }, eye: { tex: 'archerCanvas', tint: 0xffffff, decay: 0 }, dark: { tex: 'ashSoot', tint: 0x1a100c, decay: 0.2 },
-      teeth: flat('abbeyLinen', 0xf0e8d0), stripe: STRIPE, black: BLACK, iron: IRON, blade: { tex: 'dentedSteel', tint: 0xdde2ea, decay: 0.1, steel: true }, rag: flat('crackedLeather', 0x8a6a48, 0.2) },
+    // (pass 383) bare to the waist, a red rag bandana and the torn shirt knotted round him: told from the striped
+    // Chain Gang and Trusty by his build and his skin, not his stripes
+    materials: { skin: { tex: 'paleSkin', tint: 0xc8845a, decay: 0.15, value: 1.15 }, eye: { tex: 'archerCanvas', tint: 0xffffff, decay: 0 }, dark: { tex: 'ashSoot', tint: 0x1a100c, decay: 0.2 },
+      teeth: flat('abbeyLinen', 0xf0e8d0), stripe: STRIPE, black: BLACK, iron: IRON, blade: { tex: 'dentedSteel', tint: 0xdde2ea, decay: 0.1, steel: true, lift: 0.25 }, rag: flat('crackedLeather', 0x8a6a48, 0.2),
+      band: { tex: 'rottenCloth', tint: 0xe8301c, decay: 0.1, lift: 0.35 } },
     body: nobody,
-    parts: parts('hrbolt:', { head: ['skin', 'eye', 'dark', 'teeth'], neck: ['skin'], chest: ['stripe', 'black'], spin: ['stripe', 'black'], armL: ['skin'], armR: ['skin'],
+    parts: parts('hrbolt:', { head: ['skin', 'eye', 'dark', 'teeth', 'band'], neck: ['skin'], chest: ['skin', 'band'], spin: ['stripe', 'black'], armL: ['skin'], armR: ['skin'],
       elbowL: ['skin', 'iron', 'blade', 'rag'], elbowR: ['skin', 'iron'], legL: ['stripe', 'black'], legR: ['stripe', 'black'], kneeL: ['stripe', 'black', 'skin'], kneeR: ['stripe', 'black', 'skin'],
       weapon: ['blade', 'rag'] }),
     softJoints: soft, weapon: null, eyes: null, edgeTell: { slot: 'blade', size: 0.4, along: 0.8 }, anim,
   };
   MODEL_DEFS.hrTurnkey = {
-    faction: 'ashen', budget: 'enemy', fit: 1.0,
+    ...MOON, faction: 'ashen', budget: 'enemy', fit: 1.0,
     proportions: { shoulderX: 0.26, torsoW: 0.17, torsoD: 0.12, armR: 0.05, legR: 0.07, headR: 0.12, handR: 0.05, footLen: 0.28 },
     limbs: { armL: { len: 1.15 }, armR: { len: 1.15 } },
     posture: { head: [-0.1, 0, 0], elbowL: [-0.25, 0, 0], elbowR: [-0.4, 0, 0] },
     materials: { skin: { tex: 'rotSkin', tint: 0xb0a080, decay: 0.2 }, eye: { tex: 'archerCanvas', tint: 0xffffff, decay: 0 }, dark: { tex: 'ashSoot', tint: 0x1a100c, decay: 0.2 },
-      coat: { tex: 'ashSoot', tint: 0x3a4664, decay: 0.15, rim: 0.4 }, apron: { tex: 'crackedLeather', tint: 0xb0582a, decay: 0.2 },   // Bertil's slate coat and rust apron (giant-skeleton.js)
-      cap: flat('ashSoot', 0x1e2234), trousers: flat('ashSoot', 0x24283a), boots: flat('ashSoot', 0x1a1412), brass: { tex: 'wornGilt', tint: 0xffc840, decay: 0.1, rim: 0.5 },
-      iron: IRON, key: { tex: 'rustedIron', tint: 0xa8642c, decay: 0.2, rim: 0.4 }, lamp: { glow: 0xffa040 }, belt: flat('crackedLeather', 0x3a2214, 0.2) },
+      coat: { tex: 'abbeyLinen', tint: 0x5a7ad0, decay: 0.15, rim: 0.4 }, apron: { tex: 'crackedLeather', tint: 0xd8682a, decay: 0.2, lift: 0.3 },   // Bertil's slate coat and rust apron (giant-skeleton.js), (pass 383) brighter to read at night
+      cap: flat('ashSoot', 0x1e2234), trousers: flat('ashSoot', 0x24283a), boots: flat('ashSoot', 0x1a1412), brass: { tex: 'wornGilt', tint: 0xffc840, decay: 0.1, rim: 0.5, lift: 0.3 },
+      iron: IRON, key: { tex: 'rustedIron', tint: 0xe08a44, decay: 0.2, rim: 0.4, lift: 0.35 }, lamp: { glow: 0xffb040 }, belt: flat('crackedLeather', 0x3a2214, 0.2) },
     body: nobody,
     parts: parts('hrturn:', { head: ['skin', 'eye', 'dark', 'cap', 'brass'], neck: ['skin'], chest: ['coat', 'brass'], spin: ['coat', 'apron', 'belt', 'iron'], armL: ['coat'], armR: ['coat'],
       elbowL: ['coat', 'skin', 'iron', 'lamp'], elbowR: ['coat', 'skin'], legL: ['trousers'], legR: ['trousers'], kneeL: ['trousers', 'boots'], kneeR: ['trousers', 'boots'], weapon: ['key'] }),
@@ -59,43 +64,47 @@
   };
   // The Chain Gang: the arm bones at the two men's outer shoulders (tools/blender/hr_chaingang.py: SX 0.64)
   MODEL_DEFS.hrChainGang = {
-    faction: 'ashen', budget: 'boss', fit: 1.0,   // two bodies: two enemies' 3,000 (tests/hookrock-foe-figures.cjs holds it there); the budget classes are enemy, player and boss
+    ...MOON, faction: 'ashen', budget: 'boss', fit: 1.0,   // two bodies: two enemies' 3,000 (tests/hookrock-foe-figures.cjs holds it there); the budget classes are enemy, player and boss
     proportions: { shoulderX: 0.64, torsoW: 0.5, torsoD: 0.2, armR: 0.08, legR: 0.1, headR: 0.13, handR: 0.08, footLen: 0.3 },
-    limbs: { armL: { len: 1.05 }, armR: { len: 1.05 } },
-    posture: { elbowL: [-0.2, 0, 0], elbowR: [-0.2, 0, 0] },
-    materials: { skin: { tex: 'paleSkin', tint: 0xb07850, decay: 0.15 }, skin2: { tex: 'rotSkin', tint: 0x7a4a30, decay: 0.15 },
+    limbs: { armL: { len: 1.15 }, armR: { len: 1.15 } },
+    posture: { armL: [-0.25, 0, -0.1], armR: [-0.25, 0, 0.1], elbowL: [-0.35, 0, 0], elbowR: [-0.35, 0, 0] },   // tools/blender/hr_chaingang.py ARM and posture
+    // (pass 383) one hunched mass under one wooden yoke: a fused striped back, two heads out front, a huge spiked ball
+    materials: { skin: { tex: 'paleSkin', tint: 0xd09060, decay: 0.15, value: 1.1 }, skin2: { tex: 'rotSkin', tint: 0xa06038, decay: 0.15, value: 1.1 },
       eye: { tex: 'archerCanvas', tint: 0xffffff, decay: 0 }, dark: { tex: 'ashSoot', tint: 0x1a100c, decay: 0.2 }, teeth: flat('abbeyLinen', 0xf0e8d0),
-      hair: flat('ashSoot', 0x1a1210), stripe: STRIPE, black: BLACK, iron: IRON, ball: { tex: 'ashSoot', tint: 0x2a2e36, decay: 0, steel: true, rim: 0.5 } },
+      hair: flat('ashSoot', 0x1a1210), stripe: STRIPE, black: BLACK, iron: IRON, ball: { tex: 'ashSoot', tint: 0x6a7280, decay: 0, steel: true, rim: 1, lift: 0.25 },
+      wood: { tex: 'paviseWood', tint: 0xd8944a, decay: 0.1, lift: 0.3 }, wool: { tex: 'rottenCloth', tint: 0xe8301c, decay: 0.1, lift: 0.35 },
+      brass: { tex: 'wornGilt', tint: 0xffc840, decay: 0.1, rim: 0.5, lift: 0.3 } },
     body: nobody,
-    parts: parts('hrgang:', { chest: ['stripe', 'black', 'skin', 'skin2', 'eye', 'dark', 'teeth', 'hair', 'iron'], spin: ['stripe', 'black', 'iron'], armL: ['skin', 'black'], armR: ['skin2', 'black'],
-      elbowL: ['skin'], elbowR: ['skin2'], legL: ['stripe', 'black'], legR: ['stripe', 'black'], kneeL: ['stripe', 'black', 'iron'], kneeR: ['stripe', 'black', 'iron'], weapon: ['iron', 'ball'] }),
+    parts: parts('hrgang:', { chest: ['stripe', 'black', 'skin', 'skin2', 'eye', 'dark', 'teeth', 'hair', 'iron', 'wood', 'wool', 'brass'], spin: ['stripe', 'black', 'iron'], armL: ['skin', 'black'], armR: ['skin2', 'black'],
+      elbowL: ['skin', 'iron'], elbowR: ['skin2', 'iron'], legL: ['black'], legR: ['black'], kneeL: ['black', 'iron'], kneeR: ['black', 'iron'], weapon: ['iron', 'ball'] }),
     softJoints: { armL: 0.12, armR: 0.12, elbowL: 0.1, elbowR: 0.1, legL: 0.1, legR: 0.1, kneeL: 0.08, kneeR: 0.08 }, weapon: null, eyes: null,
     edgeTell: { slot: 'ball', size: 0.7, along: 1 }, anim: { ...anim, walk: { ...anim.walk, twist: 0.05, roll: 0.02 } },
   };
   // The Hound on four legs, as the Antlered Hunger stands (`gait: 'four'`): the chest pitched level, the arms its forelegs
   MODEL_DEFS.hrHound = {
-    faction: 'ashen', budget: 'enemy', fit: 1.0, gait: 'four',
+    ...MOON, faction: 'ashen', budget: 'enemy', fit: 1.0, gait: 'four',
     proportions: { shoulderX: 0.21, torsoW: 0.24, torsoD: 0.3, armR: 0.08, legR: 0.09, headR: 0.18, handR: 0.08, footLen: 0.25 },
     limbs: { armL: { len: 1.72 }, armR: { len: 1.72 } },
     posture: { chest: [1.38, 0, 0], neck: [-0.55, 0, 0], head: [-0.75, 0, 0], armL: [-1.36, 0, 0], armR: [-1.36, 0, 0], elbowL: [0.12, 0, 0], elbowR: [0.12, 0, 0] },
-    materials: { fur: { tex: 'margitFur', tint: 0x8a7458, decay: 0.15, rim: 0.4 }, ruff: { tex: 'margitFur', tint: 0x4a3a2c, decay: 0.1, rim: 0.4 },   // Bertil's hump
-      belly: { tex: 'margitFur', tint: 0xc0a888, decay: 0.15 }, rust: { tex: 'rustedIron', tint: 0xb8743c, decay: 0.2, rim: 0.4 },   // his bucket helm's rust
-      iron: IRON, eye: { glow: 0xff6a28 }, dark: { tex: 'ashSoot', tint: 0x1a100c, decay: 0 }, teeth: flat('abbeyLinen', 0xf0e8d0), nose: flat('ashSoot', 0x101010) },
+    materials: { fur: { tex: 'margitFur', tint: 0xd09050, decay: 0.15, rim: 0.4, value: 1.5 }, ruff: { tex: 'abbeyLinen', tint: 0x8a7a6a, decay: 0.2, rim: 0.4 },   // Bertil's hump; (pass 383) a warm tan to read at night
+      belly: { tex: 'margitFur', tint: 0xe0c098, decay: 0.15, value: 1.2 }, rust: { tex: 'rustedIron', tint: 0xe0803c, decay: 0.2, rim: 0.4, lift: 0.3 },   // his bucket helm's rust
+      iron: { ...IRON, tint: 0x8a909c, lift: 0.2 }, collar: { tex: 'crackedLeather', tint: 0xd02818, decay: 0.15, lift: 0.35 }, eye: { glow: 0xff6a28 }, dark: { tex: 'ashSoot', tint: 0x1a100c, decay: 0 }, teeth: flat('abbeyLinen', 0xf0e8d0), nose: flat('ashSoot', 0x101010) },
     body: nobody,
-    parts: parts('hrhound:', { chest: ['fur', 'ruff', 'belly'], spin: ['fur', 'ruff'], neck: ['fur', 'iron'], head: ['fur', 'eye', 'dark', 'teeth', 'nose', 'rust'],
+    parts: parts('hrhound:', { chest: ['fur', 'ruff', 'belly'], spin: ['fur', 'ruff'], neck: ['fur', 'iron', 'collar'], head: ['fur', 'eye', 'dark', 'teeth', 'nose', 'rust', 'belly'],
       armL: ['fur'], armR: ['fur'], elbowL: ['fur', 'dark'], elbowR: ['fur', 'dark'], legL: ['fur'], legR: ['fur'], kneeL: ['fur'], kneeR: ['fur'] }, []),
     softJoints: { neck: 0.12, armL: 0.12, armR: 0.12, legL: 0.12, legR: 0.12 }, weapon: null, eyes: null, anim,
   };
   MODEL_DEFS.hrTrusty = {
-    faction: 'ashen', budget: 'boss', fit: 1.0,   // a miniboss: a boss's budget (models.js triBudget)
+    ...MOON, faction: 'ashen', budget: 'boss', fit: 1.0,   // a miniboss: a boss's budget (models.js triBudget)
     proportions: { shoulderX: 0.4, torsoW: 0.4, torsoD: 0.35, armR: 0.1, legR: 0.14, headR: 0.14, handR: 0.1, footLen: 0.32 },
     limbs: { armL: { len: 1.25 }, armR: { len: 1.25 } },
     posture: { chest: [0.12, 0, 0], head: [-0.15, 0, 0], elbowL: [-0.25, 0, 0], elbowR: [-0.4, 0, 0] },
-    materials: { skin: { tex: 'paleSkin', tint: 0xd0a088, decay: 0.15 }, eye: { tex: 'archerCanvas', tint: 0xffffff, decay: 0 }, dark: { tex: 'ashSoot', tint: 0x1a100c, decay: 0.2 },
-      teeth: flat('abbeyLinen', 0xf0e8d0), stripe: STRIPE, black: BLACK, iron: IRON, cap: flat('ashSoot', 0x3a4664), brass: { tex: 'wornGilt', tint: 0xffc840, decay: 0.1, rim: 0.5 },
+    materials: { skin: { tex: 'paleSkin', tint: 0xe8a890, decay: 0.15, value: 1.1 }, eye: { tex: 'archerCanvas', tint: 0xffffff, decay: 0 }, dark: { tex: 'ashSoot', tint: 0x1a100c, decay: 0.2 },
+      teeth: flat('abbeyLinen', 0xf0e8d0), stripe: STRIPE, black: BLACK, iron: IRON, cap: { tex: 'ashSoot', tint: 0x4a68c8, decay: 0.1, lift: 0.3 }, brass: { tex: 'wornGilt', tint: 0xffc840, decay: 0.1, rim: 0.5, lift: 0.3 },
+      belt: flat('crackedLeather', 0x7a3c1a, 0.2),
       doll: flat('abbeyLinen', 0xe8dcc0), dollStripe: BLACK, thread: flat('abbeyLinen', 0xc02018) },
     body: nobody,
-    parts: parts('hrtrusty:', { head: ['skin', 'eye', 'dark', 'teeth', 'cap', 'brass'], chest: ['stripe', 'black'], spin: ['stripe', 'black'], armL: ['skin'], armR: ['skin'],
+    parts: parts('hrtrusty:', { head: ['skin', 'eye', 'dark', 'teeth', 'cap', 'brass'], chest: ['stripe', 'black', 'cap'], spin: ['stripe', 'black', 'belt', 'brass'], armL: ['skin'], armR: ['skin'],
       elbowL: ['skin'], elbowR: ['skin'], legL: ['stripe', 'black'], legR: ['stripe', 'black'], kneeL: ['stripe', 'black', 'skin'], kneeR: ['stripe', 'black', 'skin'],
       weapon: ['iron', 'doll', 'dollStripe', 'thread'] }),
     softJoints: soft, weapon: null, eyes: null, edgeTell: { slot: 'iron', size: 0.7, along: 1 }, anim,
@@ -163,11 +172,14 @@
   ATTACK_POSES.trustyShove = { ease: E4, hits: [{ windup: palmsBack, strike: shoved, follow: { ...shoved, lean: 0.4 } }] };
 
   // ---- the foes ---------------------------------------------------------------------------------------------------
+  // (pass 383) Each body fits its figure at its scale (tools/glitch-sweep.cjs --level=hookrock, `fights`: no figure pressed
+  // into the player's): `bodyRadius` round it, `front` what it carries ahead of it always (the Hound's head, the
+  // Bolter's crouch, the Turnkey's key), `lean` how much further its run and blows reach (js/enemy.js bodyAhead).
   const glint = (...hits) => hits.map(i => ({ event: 'glint', parry: true, ...(i ? { hit: i } : {}) }));
   const foe = { flinchTime: 0.2, staggerTime: 1.2, parriedTime: 1.8, noRepeat: 1 };
   const BOLTER = { ...foe, id: 'hrBolter', model: 'hrBolter', name: 'Bolter',
     description: 'An escaped convict who runs the bars. Deflect the last cut of his flurry; roll his drop and hit him as he rises.',
-    scale: 1.35, bulk: 1, radius: 0.55, bodyRadius: 0.7, color: 0xf4f2ea, weapon: 'sword', idle: 'guard',
+    scale: 1.6, bulk: 1, radius: 0.6, bodyRadius: 0.9, front: 0.45, lean: 0.5, color: 0xf4f2ea, weapon: 'sword', idle: 'guard',
     hp: 170, poise: 60, speed: 3.6, turnRate: 6, trackRate: 2.6, approach: 0.2, kite: 0.3, cooldown: [1.0, 1.6],
     attacks: [
       { id: 'boltFlurry', name: 'Shiv Flurry', anim: 'stab', pose: 'bolterFlurry', tracking: { rate: 3, commit: 0.7 }, markers: glint(3),
@@ -181,7 +193,7 @@
     ] };
   const TURNKEY = { ...foe, id: 'hrTurnkey', model: 'hrTurnkey', name: 'Turnkey',
     description: 'Bertil\'s warder on his rounds. Deflect his key after the palm; side-step the stones his key flips.',
-    scale: 1.3, bulk: 1, radius: 0.55, bodyRadius: 0.75, color: 0x3a4664, weapon: 'club', idle: 'still',
+    scale: 1.55, bulk: 1, radius: 0.6, bodyRadius: 0.9, front: 0.35, lean: 0.4, color: 0x3a4664, weapon: 'club', idle: 'still',
     hp: 240, poise: 110, speed: 2.4, turnRate: 4, trackRate: 1.8, approach: 0.5, kite: 0.1, cooldown: [1.3, 2.0],
     attacks: [
       { id: 'turnPress', name: 'Press and Strike', anim: 'chop', pose: 'turnkeyPress', tracking: { rate: 2.6, commit: 0.7 }, markers: glint(1),
@@ -193,7 +205,7 @@
     ] };
   const CHAIN_GANG = { ...foe, id: 'hrChainGang', model: 'hrChainGang', name: 'Chain Gang',
     description: 'Two convicts on one chain. Jump the chain at your shins; roll sideways from the hug; their thrown ball lands where its shadow is.',
-    scale: 1.25, bulk: 1, radius: 1.0, bodyRadius: 1.3, color: 0xf4f2ea, weapon: 'club', idle: 'still', flinchTime: 0, staggerTime: 1.3,
+    scale: 1.75, bulk: 1, radius: 1.1, bodyRadius: 1.65, front: 0.4, color: 0xf4f2ea, weapon: 'club', idle: 'still', flinchTime: 0, staggerTime: 1.3,
     hp: 380, poise: 160, speed: 2.0, turnRate: 2.6, trackRate: 1.6, approach: 0.5, kite: 0, cooldown: [1.4, 2.1],
     attacks: [
       { id: 'gangSweep', name: 'Chain Sweep', anim: 'sweep', pose: 'gangSweep', noParry: true, tracking: { rate: 1.8, commit: 0.55 },
@@ -207,7 +219,7 @@
     ] };
   const HOUND = { ...foe, id: 'hrHound', model: 'hrHound', name: 'Hound',
     description: 'Bertil\'s gaol mastiff. Roll sideways when it crouches to pounce; side-step its charge.',
-    scale: 1.35, bulk: 1, radius: 0.6, bodyRadius: 0.95, color: 0x8a7458, weapon: 'none', idle: 'still',
+    scale: 1.6, bulk: 1, radius: 0.75, bodyRadius: 1.1, front: 0.55, lean: 0.6, color: 0x8a7458, weapon: 'none', idle: 'still',
     hp: 190, poise: 70, speed: 4.2, turnRate: 6, trackRate: 2.6, approach: 0.2, kite: 0.1, cooldown: [1.0, 1.7],
     attacks: [
       { id: 'houndBite', name: 'Bite', anim: 'thrust', pose: 'houndBite', tracking: { rate: 3, commit: 0.7 }, markers: glint(0),
@@ -221,7 +233,7 @@
     ] };
   const TRUSTY = { ...foe, id: 'hrTrusty', model: 'hrTrusty', name: 'the Trusty', duel: true,
     description: 'Bertil\'s favourite prisoner, his doll in a cage. Jump or roll the cage swung round him; roll out of his stamps; deflect his shove.',
-    scale: 1.6, bulk: 1.3, radius: 0.85, bodyRadius: 1.1, color: 0xf4f2ea, weapon: 'club', idle: 'still', flinchTime: 0, staggerTime: 1.3,
+    scale: 1.85, bulk: 1.3, radius: 0.85, bodyRadius: 1.25, front: 0.45, lean: 0.5, color: 0xf4f2ea, weapon: 'club', idle: 'still', flinchTime: 0, staggerTime: 1.3,
     hp: 760, poise: 170, speed: 2.3, turnRate: 3.2, trackRate: 1.6, approach: 0.6, kite: 0, cooldown: [1.3, 2.0],
     attacks: [
       { id: 'trustySwing', name: 'Lullaby Swing', anim: 'sweep', pose: 'trustySwing', noParry: true, tracking: { rate: 2.0, commit: 0.55 },

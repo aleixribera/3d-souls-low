@@ -85,3 +85,22 @@ Judges (3 blind, lineup + fights beside Bertil): told apart 1/3, finished 0/3. T
   but the fights show 134 frames where a foe's figure presses into the player in contact (gap under -0.35 m; worst
   -1.17 m). Mostly the Hound (its long body reaches past its round body radius), the Bolter in hr-gale, the Trusty in
   hr-laundry. Pass 2: give each kind a body radius (or a stop distance) that fits its figure, then re-run the sweep.
+
+## Step 3, its foes, pass 2 (pass 383)
+
+- The Chain Gang is one hunched mass now: a fused striped back under one iron-strapped wooden yoke with a brass padlock,
+  two heads thrust out under it (a black beard, a red wool cap), two huge outer arms with cuffs, four short black legs, a
+  spiked ball (5,908 triangles, two bodies' budget).
+- The Bolter is bare to the waist, all ribs and long arms, a red rag bandana and the torn shirt knotted at his middle,
+  broad bright shivs: told from the striped gang and the Trusty by build and skin, not stripes.
+- The Turnkey wears Bertil's card blue (a light cloth: in cel the texture sets the value), a chunkier lit key, a lamp
+  twice the size, a bigger ring of manacles. The Trusty: bigger head, a big blue cap and badge, a blue neckerchief, a
+  broad belt and buckle, a bigger cage. The Hound: a broad red collar with long iron spikes, a pale muzzle, warmer fur.
+- All five bigger (scale Bolter 1.6, Turnkey 1.55, Chain Gang 1.75, Hound 1.6, Trusty 1.85) with a cold moon rim
+  (`rim` 1.6, `rimColor`) and lit props (`lift`) so they read at night at 10 m.
+- Bodies fit the figures: `bodyRadius`, `front` (what each carries ahead always) and `lean` (its run and blows).
+  `glitch-sweep fights --level=hookrock` (laptop): pressed-in frames 142 -> 55 -> 20 -> 0, foes inside each other 0.
+- Judges (3 blind, bar `hookrock-foes-383`): told apart 3/3 (met), finished next to Bertil 0/3; one recheck: 1 of 11
+  gaps fixed (the Turnkey no longer navy on navy). Still open, BACKLOG `Cut (pass 383)`: the Hound reads as a brown
+  upright block head-on (no dog head, collar or muzzle at 10 m); the Turnkey and Bolter thin next to Bertil, the key a
+  pole; the Bolter's shivs don't read; the Chain Gang's ball lost by the bodies.

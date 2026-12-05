@@ -47,8 +47,8 @@ const FIGHTS = [['cells', 'hrBolter'], ['flood', 'hrChainGang'], ['stair', 'hrHo
     // ---- the line-up: one of each kind in a row in Bertil's yard, Bertil behind them ----------------------------------
     const ids = ['hrBolter', 'hrTurnkey', 'hrChainGang', 'hrHound', 'hrTrusty'];
     const missing = await page.evaluate(ids => {
-      const B = Game.enemies.find(e => e.def.id === 'giant'), gap = [0, 3.1, 3.9, 3.9, 3.7];
-      let x = -7.3;
+      const B = Game.enemies.find(e => e.def.id === 'giant'), gap = [0, 2.9, 3.3, 3.3, 3.1];
+      let x = -6.0;
       window.__lineup = ids.map((id, i) => { x += gap[i]; const y = world.floorY(x, 36, 200);
         const e = new Enemy(ENEMY_BY_ID[id], { x, y, z: 36, yaw: Math.PI, behavior: 'gated', notice: 0 }); e.offstage = true; Game.enemies.push(e); return [e, x, 36]; });   // offstage: drawn, never asleep, never acting (Game.sleeps)
       if (B) { B.x = B.px = 2; B.z = B.pz = 50; B.y = B.py = world.floorY(2, 50, 200); B.yaw = B.pyaw = Math.PI; B.notice = 0; }
@@ -59,6 +59,14 @@ const FIGHTS = [['cells', 'hrBolter'], ['flood', 'hrChainGang'], ['stair', 'hrHo
     for (let i = 0; i < 25; i++) { await page.waitForTimeout(200); await page.evaluate(() => { for (const [e, x, z] of window.__lineup) { e.x = e.px = x; e.z = e.pz = z; e.yaw = e.pyaw = Math.PI; } }); }
     await stand(0.3, 26.5, 0.3, 37); await page.waitForTimeout(120);
     await shot('lineup');
+    // (pass 383) each figure's reach at rest, as tools/glitch-sweep.cjs measures a press: its farthest drawn vertex ahead
+    // of its centre within 0.3 m to the side and 0.2-1.5 m up (the player's chest band), against its bodyRadius
+    console.log(await page.evaluate(() => window.__lineup.map(([e]) => { const v = new THREE.Vector3(), fx = Math.sin(e.yaw), fz = Math.cos(e.yaw); let reach = 0;
+      e.rig.root.updateMatrixWorld(true);
+      e.rig.root.traverse(o => { if (!o.isMesh || !o.geometry?.attributes?.position || o.material?.isMeshBasicMaterial || (e.rig.weaponMeshes || []).includes(o)) return; const n = o.geometry.attributes.position.count;
+        for (let i = 0; i < n; i += 3) { if (o.isSkinnedMesh) o.getVertexPosition(i, v); else v.fromBufferAttribute(o.geometry.attributes.position, i); v.applyMatrix4(o.matrixWorld);
+          const rx = v.x - e.x, rz = v.z - e.z, a = rx * fx + rz * fz; if (Math.abs(rx * fz - rz * fx) < 0.3 && v.y > e.y + 0.2 && v.y < e.y + 1.5) reach = Math.max(reach, a); } });
+      return `  ${e.def.id}: reach ${reach.toFixed(2)} m, bodyRadius ${(e.bodyRadius ?? e.radius).toFixed(2)}, height ${e.height.toFixed(2)} m`; }).join(String.fromCharCode(10))));
 
     // ---- each kind in its own fight ------------------------------------------------------------------------------
     if (!phone) for (const [spot, id] of FIGHTS) {
