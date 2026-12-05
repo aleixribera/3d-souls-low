@@ -237,6 +237,8 @@ side by side, and each should feel like the main event.
   own version of the core idea. Ideas and mechanics only (the Souls gameplay), never their names, characters, looks
   or story.
 - **The UI** fits the game's tone, is easy to use and looks great. Plain English in menus, the HUD and end screens.
+  The FPS counter shows by default, for everyone, existing saves included; Options can hide it (Aleix, 2026-12-05:
+  "Always show the FPS counter by default").
   The menus are fresh and bright and show what the game is about, drawn live from the game's own models, so a new
   model shows there with no work on the menu (Aleix, 2026-12-03).
 - **Smooth on integrated graphics:** at least 60 fps on the Normal preset, locked on the Fedora laptop, with no
