@@ -5,10 +5,10 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 which R5a and R5 replace).
 
 ## Story (S4's polish)
-- Cut (pass 383): Hook Rock's foes "finished next to Bertil" 0/3: Hound a brown block head-on; Turnkey, Bolter thin; key a pole; shivs, ball lost (`docs/story/hookrock-progress.md`).
-- Found (pass 350, fresh play all ok, `docs/scorecard/now/fresh-*.jpg`): a fight's speaker can show as dots in his own
-  scene (beach Harpooner, `fresh-21`); Odo's Harpooner stands in front of him, so Odo talks under dots (`fresh-35`,
-  framing). A death in the market fight sends you back to the beach (its checkpoint is at its way out).
+- Cut (pass 383): Hook Rock foes finished 0/3: Hound a block head-on, Turnkey and Bolter thin (`docs/story/hookrock-progress.md`).
+- Found (pass 337, polish): the Harpooner's red facings smear at the game camera; skins one red-brown in town light.
+- Found (pass 350, fresh play, `docs/scorecard/now/fresh-*.jpg`): a speaker can show as dots in his own scene (beach
+  Harpooner, `fresh-21`); Odo talks under dots behind his Harpooner (`fresh-35`, framing). A death in the market fight sends you back to the beach (its checkpoint is at its way out).
 - Find (pass 321): `js/textures.js` bake keeps a texture's brightness, takes only the tint's hue: dark tints on pale
   textures draw light (Old Hob's beard on `abbeyLinen` skin-orange). Move to dark bases (`ashSoot`, `rotSkin`).
 - Open (pass 278, camera): Corvel's house fronts, balconies and trim are drawn past their collision boxes, so the camera
