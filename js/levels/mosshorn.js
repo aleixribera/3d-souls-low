@@ -257,14 +257,15 @@ const MOSSHORN = (() => {
   const start = (() => { const [x, z] = P(-56, 80); return { x, z, yaw: r3(face(x, z, [0, 0])) }; })();
   const shot = id => SHOTS.find(s => s.id === id);
   // Night in the hole (sheet "Look"): cool moonlight on the rim, the hole's teal below, mist thickening to the bottom.
-  const atmosphere = { ...LEVEL_3.atmosphere, landmark: undefined, silhouettes: undefined,
+  // (pass 384) the Burning Town's atmosphere it was built on left with pass 373's clean slate: its one value not set
+  // here, debris 0.1, now inline.
+  const atmosphere = { debris: 0.1,
     background: 0x0c1422, fog: 0x10202a, fogDensity: 0.006,
     moon: { color: 0xb8d0ff, intensity: 2.6, position: [-40, 90, 30] }, ambient: { color: 0x6a8aa0, intensity: 1.5 },
     hemi: { sky: 0x5a7aa8, ground: 0x2a4a40, intensity: 0.8 }, exposure: 0.7, rim: 0x9ad8e0, embers: 0, dust: 0.25,
     grade: { shadowTint: [0.8, 0.95, 1.2], highlightTint: [0.95, 1.02, 1.05], saturation: 1.1 },
-    sky: { ...LEVEL_3.atmosphere.sky, zenith: 0x0a1428, sun: 0xb8d0ff, sunDir: [-0.3, 0.8, 0.2] },
+    sky: { zenith: 0x0a1428, sun: 0xb8d0ff, sunDir: [-0.3, 0.8, 0.2] },
     surface: { moss: 0.5, grime: 0.4 }, banners: [0xa02a2a, 0x2a4a8a] };
-  delete atmosphere.landmark; delete atmosphere.silhouettes;
   const op = shot('opening');
   return {
     id: 'mosshorn', layout: 'rooms', alert: true, cull: true, wakeZones: true,
