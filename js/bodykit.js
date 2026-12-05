@@ -1471,6 +1471,9 @@ const KIT = (() => {
     if (!variant) return base;
     const key = id + '|' + variant;
     if (variantCache.has(key)) return variantCache.get(key);
+    // (pass 413) a model's own looks: the same figure in other colours, so a crowd of one kind isn't one copied model
+    const look = base.looks && base.looks[variant];
+    if (look) { const L = { ...base, materials: { ...base.materials, ...look }, variant }; variantCache.set(key, L); return L; }
     const V = MODEL_VARIANTS[variant];
     if (!V) throw new Error(`Unknown model variant "${variant}". Known: ${Object.keys(MODEL_VARIANTS).join(', ')}.`);
     const materials = {};
