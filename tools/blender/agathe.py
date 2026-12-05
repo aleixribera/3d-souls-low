@@ -32,7 +32,8 @@ import sdf_blender as SB
 SB.OPEN[0] = 0
 COL = {'oil': (0.86, 0.6, 0.07), 'tar': (0.05, 0.05, 0.06), 'skin': (0.58, 0.6, 0.55), 'hair': (0.86, 0.87, 0.84), 'bone': (0.9, 0.85, 0.7),
        'dark': (0.02, 0.015, 0.015), 'eye': (0.75, 0.95, 1.0), 'iron': (0.17, 0.17, 0.19), 'steel': (0.42, 0.44, 0.48), 'rope': (0.55, 0.44, 0.27),
-       'leather': (0.2, 0.12, 0.07), 'wood': (0.3, 0.21, 0.13), 'storm': (0.7, 0.82, 1.0)}
+       'leather': (0.2, 0.12, 0.07), 'wood': (0.3, 0.21, 0.13), 'storm': (0.7, 0.82, 1.0),
+       'hat': (0.12, 0.1, 0.06), 'hand': (0.5, 0.5, 0.45), 'grime': (0.15, 0.12, 0.06)}
 R = Rig('agathe:', COL)
 SX, EL, WR = 0.38, 1.25, 0.95
 G = P
@@ -41,11 +42,14 @@ def field(name, lo, hi, vox=0.0065):
     a, b = P(*lo), P(*hi)
     return Field(Grid(np.minimum(a, b), np.maximum(a, b), vox), name)
 
-def frustum(y0, y1, r0, r1, z0=0.0, z1=0.0):
-    """An elliptical frustum along game y: radii r0 = (x, z) at y0 to r1 at y1, its centre's z from z0 to z1."""
+def frustum(y0, y1, r0, r1, z0=0.0, z1=0.0, flute=0.0, n=11):
+    """An elliptical frustum along game y: radii r0 = (x, z) at y0 to r1 at y1, its centre's z from z0 to z1. `flute`: stiff
+    folds round it, n of them, that deep (a share of the radius) at y0, none at y1 (pass 360: the coat hung as a tube)."""
     def f(x, y, z):   # Blender space: x, y = -game z, z = game y
         t = np.clip((z - y0) / (y1 - y0), 0, 1)
         rx = r0[0] + (r1[0] - r0[0]) * t; rz = r0[1] + (r1[1] - r0[1]) * t; cz = -(z0 + (z1 - z0) * t)
+        if flute:
+            w = 1 + flute * (1 - t) ** 1.3 * np.cos(n * np.arctan2(y - cz, x)); rx = rx * w; rz = rz * w
         k = np.sqrt((x / rx) ** 2 + ((y - cz) / rz) ** 2)
         return np.maximum((k - 1) * np.minimum(rx, rz), np.maximum(y0 - z, z - y1))
     m = max(r0 + r1) + max(abs(z0), abs(z1))
@@ -78,7 +82,7 @@ dk.add(sphere(G(*(EYE[1] - [0, 0, 0.01])), 0.021)); dk.add(ellipsoid(G(*(EYE[-1]
 dk.add(ellipsoid(G(0, 1.735, 0.122), (0.032, 0.012, 0.012)))
 R.put('head', 'dark', surface(dk, 220, 2, 1))
 ey = field('eye', (-0.08, 1.78, 0.08), (0.08, 1.87, 0.15), 0.0025)
-ey.add(sphere(G(*(EYE[1] + [0, 0, 0.004])), 0.011)); ey.add(sphere(G(*(EYE[-1] + [0, -0.001, 0.006])), 0.006))
+ey.add(sphere(G(*(EYE[1] + [0, 0, 0.004])), 0.015)); ey.add(sphere(G(*(EYE[-1] + [0, -0.001, 0.006])), 0.009))   # (pass 360) bigger: the light in her sockets reads at the game camera
 R.put('head', 'eye', surface(ey, 120, 2, 1))
 for i, x in enumerate((-0.022, -0.006, 0.012, 0.026)):   # a few teeth, long and uneven
     y0 = 1.744 if i % 2 else 1.728
@@ -107,7 +111,7 @@ def brim(x, y, z):
 hat.add(Prim(brim, P(-0.4, 1.6, 0.32), P(0.4, 1.95, -0.48)), 0.012)
 hat.sub(sphere(G(0.05, 1.99, HC[2] + 0.04), 0.035), 0.02)                               # a dent in the crown
 hat.add(ellipsoid(G(0, 1.884, HC[2]), (0.112, 0.091, 0.012)), 0.006)                    # the band round the crown
-R.put('head', 'oil', surface(hat, 500, 6, 3))
+R.put('head', 'hat', surface(hat, 500, 6, 3))   # (pass 360) the sou'wester tarred near black: her pale face reads under its brim
 for s in (-1, 1):   # the chin strap, tarred cord from the brim's sides under the jaw
     R.put('head', 'tar', TP.tube('tar', [tuple(G(s * 0.105, 1.87, 0.02)), tuple(G(s * 0.075, 1.76, 0.05)), tuple(G(0, 1.69, 0.085))], [0.007, 0.007, 0.007], seg=6, subd=0))
 
@@ -121,21 +125,24 @@ for s in (-1, 1): co.add(sphere(G(s * (SX - 0.06), 1.49, -0.02), 0.1), 0.08)    
 co.add(cone(G(0, 1.5, 0.0), G(0, 1.74, 0.02), 0.15, 0.135), 0.03)                       # the high collar
 co.sub(cone(G(0, 1.55, 0.02), G(0, 1.8, 0.04), 0.078, 0.088), 0.01)
 co.sub(Prim(lambda x, y, z: np.maximum(np.abs(x) - 0.03 - 0.06 * np.clip((z - 1.6) / 0.15, 0, 1), np.maximum(y + 0.05, 1.6 - z)), P(-0.3, 1.55, 0.5), P(0.3, 1.8, 0.0)), 0.01)   # its front open at the throat
-ob = surface(co, 1200, 10, 6)
+ob = surface(co, 1080, 10, 6)
 up, down = cut(ob, P(0, WAIST, 0), (0, 0, 1))
 R.put('chest', 'oil', up); R.put('spin', 'oil', down)
 for y in (1.44, 1.3, 1.16):   # wooden toggles down the front, a little to her left (the coat wraps over)
     R.put('chest', 'wood', TP.tube('wood', [tuple(G(0.025, y, 0.205 if y < 1.4 else 0.21)), tuple(G(0.085, y + 0.01, 0.195))], [0.012, 0.012], seg=6, subd=0))
 # the skirts: from the waist to the shins, flared, split in front, the hem torn; a shell, so a stride shows the boots
 sk = field('skirt', (-0.6, 0.12, -0.6), (0.6, 1.02, 0.6))
-sk.add(frustum(0.2, 1.0, (0.44, 0.38), (0.235, 0.18), 0.03, 0.0), 0.0)
-sk.sub(frustum(0.15, 0.96, (0.415, 0.355), (0.205, 0.15), 0.03, 0.0), 0.0)
+sk.add(frustum(0.2, 1.0, (0.48, 0.41), (0.235, 0.18), 0.03, 0.0, 0.07), 0.0)   # (pass 360) flared wider, in stiff oilskin folds
+sk.sub(frustum(0.15, 0.96, (0.455, 0.385), (0.205, 0.15), 0.03, 0.0, 0.07), 0.0)
 sk.sub(Prim(lambda x, y, z: np.maximum(np.abs(x) - (0.012 + 0.12 * np.clip((0.85 - z) / 0.65, 0, 1) ** 0.8), np.maximum(y + 0.05, z - 0.85)), P(-0.3, 0.1, 0.6), P(0.3, 0.9, -0.05)), 0.01)
 ragged(sk, 0.22, 0.05, 7.0, 4, (-0.6, 0.05, -0.6), (0.6, 0.5, 0.6))
 sk.clip(Prim(lambda x, y, z: z - 0.985, P(-1, 0.9, 1), P(1, 1.1, -1)))
-ob = surface(sk, 1000, 8, 4)
-front, back = cut(ob, P(0, 0.5, 0.0), (0, -1, 0))
-R.put('loinF', 'oil', front); R.put('loinB', 'oil', back)
+ob = surface(sk, 800, 8, 4)
+# (pass 360) the hem's last hand-span black with tar and bilge, a dark band under the ochre (judges 297: "toy-yellow", grime bands)
+ob, hem = cut(ob, P(0, 0.44, 0.0), (0, 0, 1))
+for o, slot in ((ob, 'oil'), (hem, 'grime')):
+    front, back = cut(o, P(0, 0.5, 0.0), (0, -1, 0))
+    R.put('loinF', slot, front); R.put('loinB', slot, back)
 # the belt, broad leather, an iron buckle; two flensing knives on her left hip, a ring of small hooks on her right
 be = field('belt', (-0.32, 0.9, -0.3), (0.32, 1.08, 0.3), 0.004)
 be.add(frustum(0.955, 1.025, (0.245, 0.19), (0.25, 0.195), 0.01, 0.01), 0.0)
@@ -156,7 +163,7 @@ sh.add(frustum(1.18, 1.66, (0.5, 0.38), (0.2, 0.17), -0.04, 0.0), 0.0)
 sh.sub(frustum(1.13, 1.64, (0.475, 0.355), (0.18, 0.15), -0.04, 0.0), 0.0)
 sh.sub(Prim(lambda x, y, z: np.maximum(np.abs(x) - (0.04 + 0.16 * np.clip((1.6 - z) / 0.4, 0, 1)), y + 0.02), P(-0.5, 1.1, 0.5), P(0.5, 1.7, 0.0)), 0.01)   # open in front
 ragged(sh, 1.24, 0.06, 9.0, 8, (-0.6, 1.1, -0.5), (0.6, 1.45, 0.4))
-R.put('chest', 'tar', surface(sh, 640, 6, 3))
+R.put('chest', 'tar', surface(sh, 560, 6, 3))
 ca = field('cape', (-0.6, 0.15, -0.6), (0.6, 1.66, 0.1))
 ca.add(frustum(0.25, 1.6, (0.52, 0.44), (0.3, 0.27), -0.03, -0.06), 0.0)
 ca.sub(frustum(0.2, 1.58, (0.495, 0.415), (0.275, 0.245), -0.03, -0.06), 0.0)
@@ -165,7 +172,7 @@ for x0, top in ((-0.2, 0.62), (0.06, 0.5), (0.28, 0.7)):   # torn into strips up
     ca.sub(Prim(lambda x, y, z, x0=x0, top=top: np.maximum(np.abs(x - x0 - 0.02 * np.sin(z * 9)) - 0.018 * (1 + (top - z) * 2), z - top), P(x0 - 0.12, 0.6, 0.0), P(x0 + 0.12, top + 0.02, -1)), 0.006)
 ragged(ca, 0.3, 0.07, 6.0, 12, (-0.6, 0.1, -0.6), (0.6, 0.6, 0.1))
 ca.clip(Prim(lambda x, y, z: z - 1.58, P(-1, 1.5, 1), P(1, 1.7, -1)))
-ob = surface(ca, 1000, 8, 4)
+ob = surface(ca, 860, 8, 4)
 a_, rest = cut(ob, P(0, 1.14, 0), (0, 0, 1))
 b_, c_ = cut(rest, P(0, 0.7, 0), (0, 0, 1)) if rest is not None else (None, None)
 R.put('capeA', 'tar', a_); R.put('capeB', 'tar', b_); R.put('capeC', 'tar', c_)
@@ -185,16 +192,20 @@ R.put('chest', 'rope', TP.tube('rope', [tuple(p) for p in cord], [0.007] * 13, s
 rp = [(-0.3, 1.62, 0.0), (-0.22, 1.52, 0.17), (-0.05, 1.33, 0.235), (0.14, 1.15, 0.24), (0.27, 1.02, 0.17), (0.3, 1.0, 0.0), (0.24, 1.1, -0.2), (0.05, 1.3, -0.28), (-0.2, 1.52, -0.22), (-0.3, 1.62, 0.0)]
 for off in (0.0, 0.022):
     R.put('chest', 'rope', TP.tube('rope', [tuple(G(x * (1 + off), y + off, z * (1 + off))) for x, y, z in rp], [0.017] * len(rp), seg=7, subd=1))
-# the pauldron: a whale's shoulder blade over her left shoulder, three ribs rising off it, strapped on (armL)
+# the pauldron: a whale's shoulder blade over her left shoulder, wrapped in tarred leather, strapped on (armL)
 pa = field('pauldron', (0.15, 1.3, -0.35), (0.75, 2.15, 0.3), 0.005)
 PC = np.array([SX + 0.02, 1.58, -0.01])
 pa.add(ellipsoid(G(*PC), (0.15, 0.17, 0.08)), 0.0)
 pa.sub(ellipsoid(G(*(PC - [0.0, 0.05, 0])), (0.13, 0.15, 0.08)), 0.0)
 pa.clip(Prim(lambda x, y, z: 1.45 - z, P(0, 1.2, 1), P(1, 2, -1)))
-for i, (dz, h, lean) in enumerate(((0.08, 0.36, 0.05), (-0.04, 0.5, 0.09), (-0.15, 0.4, 0.13))):   # ribs, curving up and back like a hand's claws
-    b0 = PC + [0.05, 0.05, dz]
-    pa.add(chain([G(*b0), G(*(b0 + [lean * 0.7, h * 0.45, 0.04])), G(*(b0 + [lean, h * 0.85, -0.06])), G(*(b0 + [lean * 0.8, h, -0.2 - 0.04 * i]))], [0.032, 0.024, 0.014, 0.003], 0.01), 0.015)
-R.put('armL', 'bone', surface(pa, 460, 5, 3))
+R.put('armL', 'leather', surface(pa, 300, 5, 3))   # (pass 360) tarred leather over the blade: a pale disc there read as a placeholder
+# (pass 360) the three ribs ride her back (chest), rising behind the left shoulder like a mast's spars: on the arm they
+# swung out with every raised arm and read as a giant pale claw (judges 360)
+rb = field('ribs', (-0.1, 1.35, -0.6), (0.7, 2.3, 0.1), 0.005)
+for i, (dx, h, lean) in enumerate(((0.32, 0.5, 0.04), (0.2, 0.66, 0.0), (0.08, 0.5, -0.04))):
+    b0 = np.array([dx, 1.56, -0.2])
+    rb.add(chain([G(*b0), G(*(b0 + [lean * 0.5, h * 0.45, -0.05])), G(*(b0 + [lean, h * 0.85, -0.12])), G(*(b0 + [lean * 1.2, h, -0.24]))], [0.034, 0.026, 0.016, 0.003], 0.01), 0.015)
+R.put('chest', 'bone', surface(rb, 300, 5, 3))
 R.put('armL', 'leather', TP.tube('leather', [tuple(G(SX + 0.13, 1.44, 0.1)), tuple(G(SX + 0.16, 1.4, 0.0)), tuple(G(SX + 0.13, 1.44, -0.1))], [0.012] * 3, seg=6, subd=0))
 
 # ==== ARMS: oilskin sleeves cut at the elbow, rope round the wrists, big grey hands closed as on a haft ====================
@@ -207,19 +218,29 @@ for s, k in ((1, 'L'), (-1, 'R')):
     sl.add(cone(G(x, EL, 0.0), G(x, 1.0, 0.01), 0.088, 0.1), 0.03)                       # the cuff flares, stiff with salt
     sl.sub(cone(G(x, 1.06, 0.01), G(x, 0.96, 0.01), 0.06, 0.075), 0.0)
     ragged(sl, 0.985, 0.012, 20.0, 20 + s, (x - 0.2, 0.9, -0.2), (x + 0.2, 1.1, 0.2))
-    ob = surface(sl, 420, 6, 3)
+    ob = surface(sl, 350, 6, 3)
     ob2 = ob.copy(); ob2.data = ob.data.copy(); bpy.context.scene.collection.objects.link(ob2)
     upo, _ = cut(ob, P(x, EL, 0), (0, 0, 1)); _, downo = cut(ob2, P(x, EL + 0.06, 0), (0, 0, 1))
-    R.put('arm' + k, 'oil', upo); R.put('elbow' + k, 'oil', downo)
-    hd = field('hand' + k, (x - 0.12, 0.74, -0.13), (x + 0.12, 1.02, 0.14), 0.003)
-    hd.add(cone(G(x, 1.02, 0.0), G(x, 0.94, 0.0), 0.04, 0.045), 0.0)                    # the wrist
-    hd.add(ellipsoid(G(x, 0.89, 0.0), (0.05, 0.055, 0.055)), 0.02)                        # the palm
-    for j in range(4):   # the fingers closed round the haft (it runs along z through y .905): big knuckles, long nails
-        zz = 0.04 - j * 0.027
-        f0 = G(x - s * 0.04, 0.915, zz); f1 = G(x - s * 0.065, 0.875, zz); f2 = G(x - s * 0.04, 0.855, zz); f3 = G(x - s * 0.008, 0.865, zz)
-        hd.add(chain([f0, f1, f2, f3], [0.016, 0.015, 0.013, 0.009], 0.005), 0.008)
-    hd.add(chain([G(x + s * 0.035, 0.92, 0.035), G(x + s * 0.012, 0.89, 0.065), G(x - s * 0.02, 0.88, 0.07)], [0.017, 0.014, 0.01], 0.006), 0.01)   # the thumb
-    R.put('elbow' + k, 'skin', surface(hd, 320, 4, 2))
+    downo, cuff = cut(downo, P(x, 1.08, 0), (0, 0, 1))   # (pass 360) the cuffs black with tar, as the hem
+    R.put('arm' + k, 'oil', upo); R.put('elbow' + k, 'oil', downo); R.put('elbow' + k, 'grime', cuff)
+    # (pass 360) the hands a third bigger, long gnarled fingers apart round the haft, knuckles and dark nails: never mittens
+    HK = 1.35
+    def H(dx, y, z): return G(x + dx * HK, 0.905 + (y - 0.905) * HK, z * HK)
+    hd = field('hand' + k, (x - 0.17, 0.66, -0.18), (x + 0.17, 1.08, 0.19), 0.003)
+    hd.add(cone(H(0, 1.0, 0.0), H(0, 0.94, 0.0), 0.034 * HK, 0.042 * HK), 0.0)            # the wrist, bony
+    hd.add(ellipsoid(H(0, 0.89, 0.0), (0.042 * HK, 0.05 * HK, 0.052 * HK)), 0.015)          # the palm
+    for j in range(4):   # the fingers closed round the haft (it runs along z through y .905): long, apart, big knuckles
+        zz = 0.042 - j * 0.028
+        f0 = H(-s * 0.04, 0.915, zz); f1 = H(-s * 0.066, 0.874, zz); f2 = H(-s * 0.042, 0.852, zz); f3 = H(-s * 0.006, 0.862, zz)
+        hd.add(chain([f0, f1, f2, f3], [0.0125 * HK, 0.012 * HK, 0.0105 * HK, 0.006 * HK], 0.003), 0.004)
+        hd.add(sphere(H(-s * 0.066, 0.874, zz), 0.0135 * HK), 0.004)                         # the knuckle
+    hd.add(chain([H(s * 0.035, 0.92, 0.035), H(s * 0.012, 0.89, 0.065), H(-s * 0.02, 0.88, 0.07)], [0.015 * HK, 0.012 * HK, 0.007 * HK], 0.004), 0.006)   # the thumb
+    nl = field('nail' + k, (x - 0.17, 0.66, -0.18), (x + 0.17, 1.08, 0.19), 0.003)
+    for j in range(4):
+        zz = 0.042 - j * 0.028
+        nl.add(chain([H(-s * 0.012, 0.858, zz), H(s * 0.004, 0.868, zz)], [0.0075 * HK, 0.002], 0.002))
+    R.put('elbow' + k, 'dark', surface(nl, 60, 2, 1))
+    R.put('elbow' + k, 'hand', surface(hd, 360, 4, 2))   # (pass 360) the hands their own slot: a weathered grey, a step under the face
     for j in range(3):   # rope bound round the wrist
         yy = 1.0 - j * 0.022
         R.put('elbow' + k, 'rope', TP.revolve('rope', [(0.048, 0.008), (0.056, 0.0), (0.048, -0.008)], c=tuple(G(x, yy, 0.0)), axis=(0, 0, 1), seg=12, subd=0))

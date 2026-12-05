@@ -16,6 +16,18 @@ Moves keep their ids, timings and boxes (Rush in band) and take Stormhold's name
 Knocks, Hook and Haul, Splitting the Deck, Thrown Ballast, the Ballast Stone, the Turning Hook; in the storm, Lightning
 Down the Deck with the storm moves. The result for Aleix: `agathe-final.jpg`, `agathe-final.mp4`.
 
+**Pass 360, her look's second pass** (judges 297: 4/10, "player-sized, stiff, toy-yellow"). `stature` on (legs 1.25, arms 1.12,
+shoulders 1.1, waist .95, head 1.22, hem 1, neck .03) and scale 2.2 to 2.35; a deeper stoop (chest .24 to .3). Value steps: the
+coat a weathered ochre (`archerCanvas`), its hem and cuffs black with tar (`grime`), the sou'wester near black (`hat`) so the
+pale face reads under it, the hair a wet dark grey, the hands their own weathered grey (`hand`) a third bigger, long fingers
+apart, knuckles and black nails (`dark`); the skirts flared in stiff folds (`frustum` `flute`). The whale ribs moved off the left
+arm onto her back (on the arm they swung out with every raised arm and read as a giant pale claw), the shoulder blade wrapped in
+tarred leather; the bone, the hook (`steel` value .5) and its tell (`edgeTell` .6 to .38) darker. Eyes bigger. 13,995 triangles.
+Weapon probe: floor 0 on every attack; the free hand's worst gap .08 to .14 on the Gaff, .13 to .2 on the Storm Comes.
+Judges (`agathe-look`, three fresh, game camera): 5/5/5 (was 4), FACE 3/3, COSTUME 3/3, SCORE 0/3: a stiff tube of a coat, block
+hands, the hook read only by its glow, the hat hiding her in the low sweep; the re-check after the ribs and hook: 0/3, 4/10.
+**Cut (pass 360)**, the best shipped (BACKLOG). Sheets: `agathe-360-before.jpg`, `agathe-360-after.jpg`.
+
 The sections below are her history (the abbess's moves, pass 146-148); the poses and timings are still these.
 
 ## Moveset audit (pass 146): restyle, plus parries and the body check

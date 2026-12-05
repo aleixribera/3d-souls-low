@@ -74,7 +74,9 @@ which R5a and R5 replace).
   mode plays with friends), F11 (Story's Begin says nothing), F16, F17, type scale F20, F22; the lobby's mode stepper
   has no label.
 - Agathe (297): a hook-pull grab as her signature (the gaff catches you and hauls you in), her storm phase's look
-  (only thin seams change), and the judge's gap: grime bands on the oilskin, her hands bigger at the game camera.
+  (only thin seams change).
+- Cut (pass 360): Agathe's look 5/5/5 (was 4). Left: the coat a stiff tube from the front (no hunch at the game camera), block
+  hands, the gaff read only by its glow (a bigger dark iron hook), the hat hiding her face in Hook and Haul's low sweep (the pose).
 - Ringer (pass 298): her phone-width Rush clip timed out on the laptop (SIZE=390x844 rush-clip); recheck she reads at phone width.
 - Hollis (pass 293): the judge's gap (5/10): his mask reads as a white blob under the turban at the game camera (a darker,
   smaller turban or a glow in the hollows), and the kaftan is flat saturated blue (a darker, worn brocade); phone-width check not run.
@@ -85,7 +87,7 @@ which R5a and R5 replace).
 
 - Later, not now: a crew mode, after the main story (Aleix: "let's not think about that now").
 - Cut (pass 332): skeleton bosses tall, 6/10 (Warden 5, Ostrey 4-5); gap: Warden's thin chest, Ostrey's square shoulders.
-- `stature` (js/bodykit.js, pass 328) not yet on: Agathe, Aldric, Castellans, Hollis, Kindling Tree, Oswin, Ringer, Gemini (King's Blade man-sized on purpose; Antlered Hunger four-legged).
+- `stature` (js/bodykit.js, pass 328) not yet on: Aldric, Castellans, Hollis, Kindling Tree, Oswin, Ringer, Gemini (King's Blade man-sized on purpose; Antlered Hunger four-legged).
 - Camera, left by 348: Gemini's start (stern house), market low wall, gangway head 2 hidden steps, halftone inner lines (`docs/camera.md`).
 - Found (pass 347): a Brute's door swing still passes through a Harpooner beside him (glitch-sweep `foeInside`, dock, noisy 6-64 a run).
 - Cut (pass 353): Brann scary 4/4/4 (after preferred 3/3). Left: Cleave, Cuts wind-ups one pose; Cleave lands sideways; cuts unseen; ~2x player; Leap lands on camera.

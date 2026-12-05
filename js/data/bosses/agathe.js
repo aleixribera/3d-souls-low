@@ -32,22 +32,29 @@
 {
 const flat = (tint, decay = 0) => ({ tex: 'abbeyLinen', tint, decay });
 const AGATHE_PARTS = {
-  head: ['skin', 'dark', 'eye', 'bone', 'hair', 'oil', 'tar'], chest: ['oil', 'wood', 'tar', 'bone', 'storm', 'rope'],
-  spin: ['oil', 'leather', 'iron', 'bone', 'steel'], loinF: ['oil'], loinB: ['oil'], capeA: ['tar'], capeB: ['tar'], capeC: ['tar'],
-  armL: ['bone', 'leather', 'oil'], armR: ['oil'], elbowL: ['oil', 'skin', 'rope'], elbowR: ['oil', 'skin', 'rope'],
+  head: ['skin', 'dark', 'eye', 'bone', 'hair', 'hat', 'tar'], chest: ['oil', 'wood', 'tar', 'bone', 'storm', 'rope'],
+  spin: ['oil', 'leather', 'iron', 'bone', 'steel'], loinF: ['oil', 'grime'], loinB: ['oil', 'grime'], capeA: ['tar'], capeB: ['tar'], capeC: ['tar'],
+  armL: ['leather', 'oil'], armR: ['oil'], elbowL: ['oil', 'grime', 'hand', 'dark', 'rope'], elbowR: ['oil', 'grime', 'hand', 'dark', 'rope'],
   legL: ['tar'], legR: ['tar'], kneeL: ['tar'], kneeR: ['tar'], weapon: ['wood', 'rope', 'steel', 'storm', 'iron'],
 };
 MODEL_DEFS.motherAgathe = {
   faction: 'ironbound', budget: 'boss', fit: 1.0, limbSides: 8, rim: 0.45,
   proportions: { shoulderX: 0.38, torsoW: 0.24, torsoD: 0.18, armR: 0.065, legR: 0.085, headR: 0.11, handR: 0.06, footLen: 0.3 },
   // (pass 297) stooped under her hump, her head pushed forward and up at you
-  posture: { chest: [0.24, 0, 0], neck: [0.14, 0, 0], head: [-0.3, 0, 0], elbowL: [-0.35, 0, 0], elbowR: [-0.5, 0, 0] },
+  posture: { chest: [0.3, 0, 0], neck: [0.18, 0, 0], head: [-0.38, 0, 0], elbowL: [-0.35, 0, 0], elbowR: [-0.5, 0, 0] },
+  // (pass 360) taller and gaunter on the shared skeleton: long legs under the long coat (its skirts stretch with them), long
+  // arms, the head bigger so the face reads (judges 297: 4/10, "player-sized, stiff, toy-yellow")
+  stature: { legs: 1.25, arms: 1.12, shoulders: 1.1, waist: 0.95, head: 1.22, hem: 1, neck: 0.03 },
   materials: {
-    oil: flat(0xcc9418, 0.12), tar: { tex: 'ashSoot', tint: 0x16161a, decay: 0 }, skin: flat(0x9aa094, 0.1), hair: flat(0xdcdcd6),
-    bone: { tex: 'abbeyLinen', tint: 0xeee2c0, decay: 0, rim: 0.4 }, dark: { tex: 'ashSoot', tint: 0x0a0606, decay: 0 }, eye: { glow: 0xc8f0ff },
+    // (pass 360) value steps, not one toy yellow: a weathered ochre coat, its hem and cuffs black with tar, the sou'wester near
+    // black so the pale face reads under it, the hair a wet dirty grey darker than the face, the hands the face's grey
+    oil: { tex: 'archerCanvas', tint: 0xffc030, decay: 0.3, value: 1.25 }, grime: { tex: 'ashSoot', tint: 0x3a2e18, decay: 0.2 }, hat: { tex: 'ashSoot', tint: 0x2e2818, decay: 0.1, rim: 0.5 },
+    tar: { tex: 'ashSoot', tint: 0x16161a, decay: 0 }, skin: flat(0xc4c2b0, 0.1), hand: { tex: 'margitSkin', tint: 0xc8c4b0, decay: 0.2 },
+    hair: { tex: 'rottenCloth', tint: 0xd0d0c8, decay: 0.2, value: 0.75 },
+    bone: { tex: 'abbeyLinen', tint: 0xeee2c0, decay: 0.2, rim: 0.4, value: 0.6 }, dark: { tex: 'ashSoot', tint: 0x0a0606, decay: 0 }, eye: { glow: 0xc8f0ff },   // (pass 360) the bone old, a step under her face
     iron: { tex: 'rustedIron', tint: 0x3a3a40, decay: 0.3, rim: 0.4 }, rope: flat(0x9a7a48, 0.2), leather: { tex: 'rogueLeather', tint: 0x4a3020, decay: 0.3 },
     wood: { tex: 'paviseWood', tint: 0x5a4430, decay: 0.3 },
-    steel: { tex: 'glaiveSteel', tint: 0x8a9098, decay: 0.2, rim: 0.5, steel: true },   // (pass 148) the hook banded as steel in cel
+    steel: { tex: 'glaiveSteel', tint: 0x8a9098, decay: 0.2, rim: 0.5, steel: true, value: 0.5 },   // (pass 360) black iron: the hook reads as a dark shape, not a pale crescent   // (pass 148) the hook banded as steel in cel
     storm: { glow: 0xb8d4ff, storm: true },
   },
   bones: {
@@ -64,7 +71,7 @@ MODEL_DEFS.motherAgathe = {
   // (pass 148, docs/bosses/system.md 4) the wind-up's tell sits on what strikes, never over her body: the crescent (the hook
   // runs -0.9 to 2.1 m along the weapon bone, the crescent's middle at 1.8), or the iron shoe at the butt for the
   // Correction's raps (a hit's `tell`). A heavy's halo grows there instead of washing her whole figure.
-  edgeTell: { slot: 'steel', size: 0.6, along: 0.88 },
+  edgeTell: { slot: 'steel', size: 0.38, along: 0.88 },   // (pass 360) smaller: the hook's own shape reads through its tell
   tells: { shoe: { bone: 'weapon', at: [0, -0.045, -0.85], size: 0.5 } },
   tellsGrow: true,
   eyes: { color: 0xc8f0ff, size: 0.014, spread: 0.034, at: [0, 0.135, 0.12] },   // (pass 297) a pale light deep in her sockets, read from across the deck
@@ -265,7 +272,7 @@ MODEL_DEFS.motherAgathe = {
   const AGATHE = {
     id: 'agathe', model: 'motherAgathe', name: 'Mother Agathe of Stormhold',
     description: "The whalers' matriarch of Stormhold. Her gaff hook has held every rope through every storm, and it never lets go. At half her strength the storm comes at her back, and it falls where you stand. Step off its mark.",
-    scale: 2.2, bulk: 1.0, radius: 0.75, color: 0x2c2c32, weapon: 'spear', idle: 'sway',
+    scale: 2.35, bulk: 1.0, radius: 0.75, color: 0x2c2c32, weapon: 'spear', idle: 'sway',
     visual: { skin: 0xb4aca2, roughness: 0.75, rim: 0.9 },
     // hp: kept from pass 45 (v7.65.0): a skilled player alone beats her in about a minute (tools/bot-fights.cjs BOTS=1 CLEAN=1).
     hp: 3200, poise: 240, speed: 2.9, turnRate: 3.4, trackRate: 1.9, approach: 0.6, kite: 0.15,
