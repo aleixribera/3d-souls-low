@@ -278,3 +278,15 @@ Fresh-play runs are not the same twice (the bot fights differently), so before a
   `lock-camera` numbers (A, D, S held 0 deg; jerk 0.309 and 0.245) stand.
 - Left: 2 hidden steps at the gangway's head (Brann's deck edge, `#c89a3a`), 2 on the beach (24, -60, a wall);
   Gemini's start behind the brazier and the market's low wall were not reached.
+
+## A tall boss kept whole (pass 381)
+
+At fight range the lock framed a boss by its `height` alone, so a figure drawn taller than that (the Bell Warden's bell
+and frame, 1.54x his height; antlers, hats, crowns) went up behind the boss bar: Boss Rush hid the Warden's head and
+bell in 60 of 60 samples. Now each boss carries `frameTop` (its drawn top as a share of its height, measured by
+`node tools/boss-framing.cjs practice`, which prints `tall`), and `Game.lockTop` (js/game-view.js) keeps that top under
+`CONFIG.lock.top.room` of the screen's upper half and the player's feet above `feet` of its lower half: the view tilts up
+first, then pulls back (at most `pull` m; never past a wall that holds the boom short; a Finishing Blow's shot wins).
+Before and after on every boss in Practice, Corvel's Brann in his level, and the Warden in Boss Rush alone and online:
+`docs/bosses/bell-381/framing-before.json`, `framing-after.json`, `framing-rush-after.json` (Rush: hidden 0-16 of 60,
+was 56-60). Test: in-page `lock-on camera: a tall boss stays whole`.

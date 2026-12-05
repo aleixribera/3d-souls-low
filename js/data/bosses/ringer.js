@@ -241,6 +241,7 @@ MODEL_DEFS.ringerOfThrale = {
   const STAMP = { w: 1.6, h: 1.0, d: 2.0, fwd: 1.0, y: 0.5 };   // (pass 142) the fettered foot coming down before her
   const RINGER = {
     id: 'ringer', model: 'ringerOfThrale', name: 'The Ringer',
+    frameTop: 1.25,   // (pass 381) its drawn figure's top over its height: the lock camera keeps it under the boss bar (CONFIG.lock.top)
     description: "Bellbrawl's champion, chained inside the ring for ringing its bell without leave; now she wears the bell. Her chain broke long ago and she hasn't noticed: she keeps to its circle and calls across it. Jump the knell along the floor.",
     scale: 2.0, bulk: 1.15, radius: 0.7, color: 0x8a8478, weapon: 'club', idle: 'sway',
     visual: { skin: 0xb0a8a0, roughness: 0.75, rim: 0.9 },

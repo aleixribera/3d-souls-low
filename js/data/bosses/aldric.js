@@ -352,6 +352,7 @@ MODEL_DEFS.varn = {
     // (Enemy.enterPhase): `field` outside the castle (ends in a retreat), then `throne` and `knell` in the throne room.
     // Every strike's active time stays well under a roll's i-frames (the boss test).
     id: 'varn', model: 'varn', name: 'Aldric, the Wreck King',
+    frameTop: 1.18,   // (pass 381) its drawn figure's top over its height: the lock camera keeps it under the boss bar (CONFIG.lock.top)
     description: 'Aldric, king of Ashmere, who took the Undying Ember to cheat death, and it will not let him stay hurt. In his throne room every wound you give him glows, and the Ember closes it once you stop: keep at him, or break his guard to make the wounds stay. Strike too long and he shoulders you off. His sweep, his two cuts, his withheld sentence and his lunge can be parried; his leap only rolled. In the end he burns.',
     scale: 2.0, bulk: 1.25,   // (pass 294) a head and a half over the player: the judge read 1.75 as man-sized at the game camera
     radius: 0.78, color: 0x5a4a36, weapon: 'sword', idle: 'guard',

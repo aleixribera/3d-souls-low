@@ -266,6 +266,7 @@ MODEL_DEFS.regentHollis = {
   const BOW = { w: 2.6, h: 2.8, d: 3.8, fwd: 2.1, y: 1.2 };        // ... and its cut down across you into the bow
   const HOLLIS = {
     id: 'hollis', model: 'regentHollis', name: 'Hollis, the Gilded Governor',
+    frameTop: 1.33,   // (pass 381) its drawn figure's top over its height: the lock camera keeps it under the boss bar (CONFIG.lock.top)
     description: 'Governor of Aurel, the golden port, who wanted to be gold and got it: gracious, vain, cruel. His cuts hang in the air in gold leaf and cut again a beat later where they hang; he bows while it falls. Parry the man, never the gilt: step out of its line. Past the worst of his hurt the gilt cracks, his cuts hang as embers, and he calls them home to him through you.',
     scale: 1.9, bulk: 1.0, radius: 0.7, color: 0x8a7448, weapon: 'sword', idle: 'sway',
     visual: { skin: 0xd8c08a, roughness: 0.55, rim: 0.9 },

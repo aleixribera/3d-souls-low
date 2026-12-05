@@ -122,27 +122,23 @@ def gold_rope(bm):   # the robe's V edged in gold rope, crossing over the should
         tube(bm, [(s * .2, 1.62, -.28), (s * .26, 1.64, -.04), (s * .25, 1.56, .2), (s * .1, 1.37, .31), (0, 1.25, .32)], [.03] * 5, 6)
     tube(bm, [(-.36, 1.5, -.33), (0, 1.47, -.36), (.36, 1.5, -.33)], [.03] * 3, 6)   # lashed across the back under the frame
 soft('chest__gold', gold_rope, 500, voxel=.01)
-def mala(bm):   # big red beads round his neck, hanging over the robe to the breastbone, a heavy guru bead
-    n = 16
-    for k in range(n):
-        a = k / n * math.tau
-        x, z = math.sin(a) * .3, math.cos(a) * .25
-        y = 1.62 - .24 * max(0, math.cos(a)) ** 2
-        z += .09 * max(0, math.cos(a)) ** 2
-        blob(bm, (x, y, z + .05), .07 if k else .09, (1, 1, 1), 1)
-soft('chest__beads', mala, 420, voxel=.01)
+def mala(bm):   # (pass 381: was a ring at the collar, "a dark lump") big coral beads strung down the V of his robe over the
+    # bare green chest, each bead apart, a heavy guru bead at the point, so it reads as beads against the skin
+    V = [(.25, 1.6, .2), (.17, 1.48, .27), (.1, 1.38, .32), (.0, 1.29, .34)]
+    def at(t, s):
+        t = t * (len(V) - 1); i = min(int(t), len(V) - 2); f = t - i
+        a, b = V[i], V[i + 1]
+        return (s * (a[0] + (b[0] - a[0]) * f), a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f + .05)
+    for s in (-1, 1):
+        for k in range(5):
+            blob(bm, at(k / 5, s), .046, (1, 1, .85), 1)
+    blob(bm, at(1, 1), .075, (1, 1.15, .85), 1)   # the guru bead
+soft('chest__beads', mala, 520, voxel=.009)
 def mantle(bm):
     loft(bm, [(1.58, 0, -.06, .26, .22), (1.72, 0, -.1, .3, .24), (1.86, 0, -.14, .34, .25)], 10, cap=False, a0=math.pi * .55, a1=math.pi * 1.45)   # the collar
-    for s in (-1, 1):   # a cape over each shoulder: a faceted cap, its outer edge drawn out to a point
-        def warp(p, a, e, s=s):
-            out = max(0, math.sin(a) * s)
-            return (p[0] + s * .12 * out * (1.2 - e), p[1] - .1 * out * (1.2 - e), p[2])
-        shell(bm, (s * .36, 1.53, -.01), .28, .21, .28, -.25, 1.35, 0, math.tau, nu=8, nv=3, warp=warp)
+    # (pass 381) no capes: the sheet's bare green shoulders are his widest shape (judges 381, 3 of 3: "red pauldrons cover them")
 hard('chest__robe.1', mantle, thick=.03, smooth=False, outward=lambda c: (c.x * .5, c.y - .2, c.z * .3))
-def mantle_trim(bm):   # gold edges on the capes and the collar
-    for s in (-1, 1):
-        pts = [(s * .36 + math.sin(a) * .28 + s * .12 * max(0, math.sin(a) * s) * 1.45, 1.53 - .21 * math.sin(.25) - .1 * max(0, math.sin(a) * s) * 1.45, -.01 + math.cos(a) * .28) for a in [k / 8 * math.tau for k in range(9)]]
-        tube(bm, pts, [.022] * 9, 5)
+def mantle_trim(bm):   # gold edge on the collar
     tube(bm, [(math.sin(a) * .34, 1.86, -.14 + math.cos(a) * .25) for a in [math.pi * (.55 + .9 * k / 8) for k in range(9)]], [.024] * 9, 5)
 hard('chest__gold.2', mantle_trim)
 
@@ -150,17 +146,17 @@ hard('chest__gold.2', mantle_trim)
 # MOUTH FORWARD behind his head, so its black mouth rings his face, its rim a thick gold ring (the silhouette from 20 m)
 FZ = -.52
 def frame(bm):
-    for s in (-1, 1):
-        tube(bm, [(s * .56, 1.05, FZ), (s * .6, 1.8, FZ - .02), (s * .62, 2.38, FZ - .04)], [.07, .065, .062], 6)
-    tube(bm, [(-1.0, 2.58, FZ), (-.82, 2.44, FZ), (0, 2.4, FZ), (.82, 2.44, FZ), (1.0, 2.58, FZ)], [.045, .085, .09, .085, .045], 6)   # the beam, ends turned up
-    tube(bm, [(-.6, 2.28, FZ), (.6, 2.28, FZ)], [.045, .045], 6)
-    tube(bm, [(-.58, 1.36, FZ + .02), (.58, 1.36, FZ + .02)], [.05, .05], 6)
+    for s in (-1, 1):   # (pass 381) two straight posts outside the bigger bell
+        tube(bm, [(s * .82, 1.05, FZ), (s * .82, 1.9, FZ), (s * .82, 2.72, FZ)], [.075, .07, .066], 6)
+    tube(bm, [(-1.0, 2.76, FZ), (0, 2.76, FZ), (1.0, 2.76, FZ)], [.08, .09, .08], 6)   # the beam, straight, past the posts
+    tube(bm, [(-.82, 2.62, FZ), (.82, 2.62, FZ)], [.045, .045], 6)
+    tube(bm, [(-.8, 1.36, FZ + .02), (.8, 1.36, FZ + .02)], [.05, .05], 6)
 hard('chest__wood', frame)
-BS = 1.38
+BS = 1.85   # (pass 381: 1.38; judges: "the bell barely reads", its mouth now rings his head and shoulders)
 BELL = [(h * BS, r * BS) for h, r in [(0, .07), (.05, .15), (.14, .19), (.26, .205), (.36, .235), (.44, .285), (.5, .32)]]
 BL = BELL[-1][0]
 BAX = Vector((0, -.22, 1)).normalized()          # its axis: forward and a little down
-BT = Vector((0, 1.86, -.42)) - BAX * BL          # its crown, behind; the mouth's centre sits just behind his head
+BT = Vector((0, 1.95, -.4)) - BAX * BL          # its crown, behind; the mouth's centre sits just behind his head
 _A = BAX.cross(Vector((1, 0, 0))).normalized(); _B = BAX.cross(_A)
 def br(h):
     for (h0, r0), (h1, r1) in zip(BELL, BELL[1:]):
@@ -172,7 +168,7 @@ def great_bell(bm):
     lathe(bm, BT, BAX, BELL, 22)
     for k in range(6):   # casting bosses in a row on its shoulder
         blob(bm, bell_at(k / 6 * math.tau, .22 * BS, .015), .026, (1, 1, 1), 1)
-    tube(bm, [BT, BT - BAX * .1, Vector((0, 2.4, FZ))], [.055, .055, .035], 6)   # the crown's hanger, up to the beam
+    tube(bm, [BT, BT - BAX * .1, Vector((0, 2.76, FZ))], [.055, .055, .035], 6)   # the crown's hanger, up to the beam
 hard('chest__bronze', great_bell, thick=.016, outward=lambda c: BT + BAX * min(max((Vector(c) - BT).dot(BAX), 0), BL))
 def bell_rim(bm):   # the lip: a thick gold ring round the black mouth, and one band on the shoulder
     for h0, h1, l0, l1 in ((BL - .07, BL + .005, .028, .045), (.13 * BS, .17 * BS, .014, .014)):
@@ -193,8 +189,8 @@ def bell_wraps(bm):   # the bell silenced: a band of cloth wound round it, rope 
         p = bell_at(a, .32 * BS, .04); strip_sheet(bm, p, .08, .4, side=(math.cos(a), 0, -math.sin(a)), sway=(0, 0, -.04))
 hard('chest__muffle', bell_wraps, thick=.008)
 def prayer_strips(bm):   # big cream prayer strips hung from the beam and down the posts
-    for x, L in ((-.9, .55), (-.74, .38), (.74, .46), (.9, .34)):
-        strip_sheet(bm, (x, 2.47 - abs(x) * .03, FZ + .1), .13, L, sway=(0, 0, .04))
+    for x, L in ((-.98, .55), (-.68, .38), (.68, .46), (.98, .34)):
+        strip_sheet(bm, (x, 2.72, FZ + .1), .13, L, sway=(0, 0, .04))
     for s in (-1, 1):
         strip_sheet(bm, (s * .68, 1.8, FZ + .05), .11, .4, side=(0, 0, 1))
 hard('chest__paper', prayer_strips, thick=.005)
@@ -245,12 +241,17 @@ def fist(bm, x, s):   # a big fist closed round the grip (along z through the wr
          [.02 * HS, .018 * HS, .015 * HS], 5)
 for s, n in ((-1, 'R'), (1, 'L')):
     x = s * SX
-    soft(f'arm{n}__skin', lambda bm, x=x: (tube(bm, [(x, 1.62, 0), (x + s * .01, 1.45, .01), (x, EL + .02, 0)], [.12, .125, .095], 10),
-                                           blob(bm, (x + s * .01, 1.42, .05), .09, (1, 1.4, .8), 2)), 380, voxel=.012)
-    soft(f'elbow{n}__skin', lambda bm, x=x, s=s: (tube(bm, [(x, EL + .03, 0), (x, EL - .1, .015), (x, WR + .05, 0)], [.095, .11, .075], 10),
-                                                  fist(bm, x, s)), 640, voxel=.009)
-    hard(f'elbow{n}__gold', lambda bm, x=x: (band(bm, WR + .1, x, 0, .086, .045), band(bm, WR + .17, x, 0, .094, .03)), outward=lambda c, x=x: (x, c.y, 0))
-    hard(f'arm{n}__gold', lambda bm, x=x: band(bm, 1.38, x, .005, .128, .04), outward=lambda c, x=x: (x, c.y, 0))
+    # (pass 381, judges 376: "tube arms") a strongman's arms: a deltoid cap, a biceps and a triceps that bulge, a forearm
+    # that flares below the elbow and tapers to the wrist band
+    soft(f'arm{n}__skin', lambda bm, x=x, s=s: (tube(bm, [(x, 1.62, 0), (x + s * .015, 1.45, .01), (x, EL + .02, 0)], [.18, .185, .13], 10),
+                                           blob(bm, (x + s * .02, 1.42, .085), .135, (1, 1.45, .85), 2),     # the biceps
+                                           blob(bm, (x + s * .01, 1.44, -.085), .125, (1, 1.5, .8), 2),       # the triceps
+                                           blob(bm, (x + s * .07, 1.5, 0), .16, (.9, .9, 1.0), 2)), 520, voxel=.012)   # the deltoid cap
+    soft(f'elbow{n}__skin', lambda bm, x=x, s=s: (tube(bm, [(x, EL + .03, 0), (x, EL - .1, .015), (x, WR + .05, 0)], [.13, .16, .1], 10),
+                                                  blob(bm, (x + s * .03, EL - .09, .03), .125, (1, 1.5, .9), 2),   # the forearm's flare
+                                                  fist(bm, x, s)), 720, voxel=.009)
+    hard(f'elbow{n}__gold', lambda bm, x=x: (band(bm, WR + .1, x, 0, .11, .045), band(bm, WR + .17, x, 0, .13, .03)), outward=lambda c, x=x: (x, c.y, 0))
+    hard(f'arm{n}__gold', lambda bm, x=x: band(bm, 1.36, x, .005, .2, .04), outward=lambda c, x=x: (x, c.y, 0))
 
 # ==== LEGS: black hakama, wide, gathered at the ankle by gold bands; bare verdigris feet ========================================
 THIGH = [(.98, 1.0, -.01, .2, .2), (.84, 1.08, .0, .22, .22), (.68, 1.12, .01, .23, .23), (.53, 1.15, .01, .24, .24), (.44, 1.16, .01, .24, .25)]
@@ -290,7 +291,6 @@ def head_wrap(bm):   # the striker silenced: cloth wound over its face
     rings = [[bm.verts.new(G(BX + math.sin(k / 14 * math.tau) * r, BY + math.cos(k / 14 * math.tau) * r, z)) for k in range(14)]
              for r, z in ((.172, 1.3), (.172, H1 + .02), (.0, H1 + .035))]
     bridge(bm, rings, True, False)
-    strip_sheet(bm, (BX, BY - .175, 1.34), .07, .32, side=(0, 0, 1), sway=(0, 0, -.05))
 hard('weapon__muffle', head_wrap, thick=.006)
 def face_cracks(bm):   # the face lit when he wakes: cracks across the log's face
     for a in (0, 2.1, 4.2):

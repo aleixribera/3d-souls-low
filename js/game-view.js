@@ -464,6 +464,37 @@ Object.assign(Game, {
     out.up = Math.min(C.up, below / k * rest);
     return out;
   },
+  // (pass 381, BACKLOG: Boss Rush's camera cropped the Bell Warden's head and bell behind the boss bar at fight range) A
+  // locked foe kept whole: its top (`frameTop`, m above its feet) under CONFIG.lock.top.room of the screen's upper half,
+  // the player's feet above `feet` of its lower half. Worked out on the framing the lock wants, in the vertical plane
+  // along the line (the camera `d` behind the player and `up` m lifted, the aim at `aimY` a `frame` share of `sep` out):
+  // the view first tilts up (`lift`, m added to the aim's height); when the foe's top and the player's feet can't both
+  // fit, it pulls back (`pull`, m) until they do, at most `pull`. Nothing for a foe that already fits.
+  lockTop(t, sep, d, base, pitch, up, aimY) {
+    const T = CONFIG.lock.top, c = this.cam, out = c.topOut || (c.topOut = { pull: 0, lift: 0, aTop: 0, aFeet: 0, camY: 0 }), p = this.player;
+    out.pull = out.lift = 0;
+    if (!p || !T) return out;
+    const half = Math.tan(CONFIG.camera.fov * Math.PI / 360), fit = Math.atan(T.room * half) + Math.atan(T.feet * half), aFeetRoom = Math.atan(T.feet * half);
+    const topY = t.y + (t.frameTop ?? t.height), hr = CONFIG.zoom.heightRatio + pitch, fr = CONFIG.lock.frame;
+    const near = Math.max(0.5, sep - (t.bodyRadius ?? t.radius) * 0.5);   // its top leans toward us: taken at the front of its body
+    // a wall that held the boom short last frame (`boomLen`, m) caps where the camera can stand: framed there, and no
+    // pull back past it (review 381: a share of the boom ratcheted the pull to its most against a wall)
+    const cap = c.boomLen ?? Infinity, pullMax = Math.max(0, Math.min(T.pull, cap - d));
+    const at = D => { const Dr = Math.min(D, cap), camY = base + Dr * hr + up; out.aTop = Math.atan2(topY - camY, Dr + near); out.aFeet = Math.atan2(p.y - camY, Dr); out.camY = camY; return out.aTop - out.aFeet; };
+    if (at(d) > fit && pullMax > 0) {   // both can't fit: pull back (bisection, the span shrinks as the camera backs off)
+      let lo = 0, hi = pullMax;
+      if (at(d + hi) > fit) lo = hi;
+      else for (let i = 0; i < 10; i++) { const m = (lo + hi) / 2; if (at(d + m) > fit) lo = m; else hi = m; }
+      out.pull = lo === pullMax ? pullMax : hi; at(d + out.pull);
+    }
+    // a Finishing Blow's own shot leans in and looks down (js/finisher.js): the framing gives way to it
+    const keep = 1 - clamp(c.finK || 0, 0, 1);
+    const hl = Math.min(d + out.pull, cap) + sep * fr, aView = Math.atan2(aimY - out.camY, hl);
+    const tilt = Math.min(Math.max(0, out.aTop - Math.atan(T.room * half) - aView), Math.max(0, out.aFeet + aFeetRoom - aView));   // never past the feet
+    if (tilt > 0) out.lift = (out.camY + hl * Math.tan(aView + tilt) - aimY) * keep;
+    out.pull *= keep;
+    return out;
+  },
   updateCamera(dt, snap) {
     if (this.kind === 'bossBattle') { bossBattle.updateCamera(this, dt, snap); return; }
     const K = CONFIG.camera, Z = CONFIG.zoom, Lk = CONFIG.lock, W = world, p = this.player, c = this.cam;
@@ -494,7 +525,7 @@ Object.assign(Game, {
     // the foe instead of sliding the view), turned by a critically damped spring that also carries the line's own turn
     // (no lag in a circle, no dead zone to stick and slip), its turn rate and acceleration capped. Taking, switching and
     // letting go of a lock glide the same way: the framing (aim, pull-back, pitch, shoulder) springs between targets.
-    if (snap) { c.yawV = 0; c.keyV = 0; c.recenter = false; c.followV = 0; c.runYaw = undefined; c.runT = 0; c.wayOn = null; }   // nothing turning carries over a snap (a level start, a respawn)
+    if (snap) { c.yawV = 0; c.keyV = 0; c.recenter = false; c.followV = 0; c.runYaw = undefined; c.runT = 0; c.wayOn = null; c.boomLen = undefined; }   // nothing turning carries over a snap (a level start, a respawn)
     if (lock) {   // the camera keys and the follow rest while a lock frames the fight; the run after it starts the follow afresh
       c.keyV = 0; c.recenter = false; c.followV = 0; c.runYaw = undefined; c.runT = 0; c.followDir = 0;
       if (lock.alive()) c.wayOn = null;   // a new fight (a lock on a living foe) drops a way turn still waiting (review, pass 361)
@@ -514,6 +545,7 @@ Object.assign(Game, {
         gy += rise * Lk.leapFrame;
         gd = Math.min(Lk.maxExtra, Math.max(0, lock.height - 1.6) * Lk.sizeDist + sep * Lk.sepDist + rise * Lk.leapDist);
         const clr = this.lockClear(lock, sep, dist + gd, base, lockPitch); gsh += c.lockSide * clr.side; gh = clr.up;
+        const top = this.lockTop(lock, sep, dist + gd, base, lockPitch, gh, look.y + gy); gd += top.pull; gy += top.lift;
         // the line's own turn rate (the orbit), carried so the spring needs no error to follow it; none across a switch
         const rate = !snap && c.lineOf === lock && dt > 0 ? angDiff(line, c.line) / dt : 0;
         c.line = line; c.lineOf = lock;
@@ -564,7 +596,7 @@ Object.assign(Game, {
     }
     dist += this.frameFight(dt, snap, dist);
     // A Finishing Blow: the camera leans in on it, then eases back (CONFIG.finisher.camera).
-    const xk = finisher.cameraWeight(this, dt, snap);
+    const xk = finisher.cameraWeight(this, dt, snap); c.finK = xk;
     if (xk > 0) { dist *= 1 - CONFIG.finisher.camera.push * xk; look.y -= CONFIG.finisher.camera.lower * xk; }
     // Its look (js/finisher-fx.js, drawing only): a slow swing round through the steps, a punch in as the cuts open.
     const fv = typeof finisherFx !== 'undefined' ? finisherFx.view : null, swing = fv ? fv.swing : 0;
@@ -593,9 +625,9 @@ Object.assign(Game, {
     if (!snap && !swing && !(fv && fv.punch)) this.clearView(dt, dist, boomAt);   // a Finishing Blow's swing keeps its own path
     const fx = Math.sin(c.yaw + swing), fz = Math.cos(c.yaw + swing), sh = c.shoulder || 0;
     const ox = -fx * dist - fz * sh, oz = -fz * dist + fx * sh;   // the lock's shoulder: the camera slid to the right (+) or left, its heading kept
-    if (W.solids) this.placeBoom(dt, snap, k, look, base, head, height, ox, oz, boomAt(c.yaw + swing));
+    if (W.solids) { this.placeBoom(dt, snap, k, look, base, head, height, ox, oz, boomAt(c.yaw + swing)); c.boomLen = c.boom < 0.999 ? c.boom * c.len : undefined; }
     else {
-      const t = boomAt(c.yaw + swing), wx = p.x + ox * t, wz = p.z + oz * t;
+      const t = boomAt(c.yaw + swing), wx = p.x + ox * t, wz = p.z + oz * t; c.boomLen = t < 0.999 ? t * dist : undefined;
       const want = new THREE.Vector3(wx, this.camY(wx, wz, base + height * Math.max(t, 0.5) + (1 - t) * K.closeRaise, base), wz);
       // A snap (a level start, a respawn) copies: a lerp keeps a NaN forever, so one bad frame followed the camera into
       // every later level (pass 86).

@@ -284,6 +284,7 @@
   const SHIELD = { w: 1.8, h: 2.0, d: 1.8, fwd: 1.2, y: 1.1 };
   const BLADE = {
     id: 'kingsBlade', model: 'kingsBlade', name: 'The King\'s Blade',
+    frameTop: 1.22,   // (pass 381) its drawn figure's top over its height: the lock camera keeps it under the boss bar (CONFIG.lock.top)
     description: "The navy's finest swordsman, the King's Blade of Frostgate: your size, and your match. Sword and round shield, and he fights as you fight: he waits behind the shield and answers. A blow into his guard is turned and answered; a heavy blow breaks it open. At half his strength the frost takes his shield and he drops his guard to come at you. Strike him while he holds his salute, and he goes down on one knee.",
     scale: 1.05, bulk: 1.0, radius: 0.58, color: 0x2f5ad8, weapon: 'sword', idle: 'sway',   // (pass 269) a man's size: the one boss your size, on purpose (STORY.md 5); pass 291 a tall man, 2 m to the mask
     visual: { skin: 0xffb486, roughness: 0.75, rim: 0.8 },

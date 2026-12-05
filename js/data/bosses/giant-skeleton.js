@@ -337,6 +337,7 @@
 
   const GIANT = {
     id: 'giant', model: 'bigBertil', name: 'Big Bertil, the Gaoler',
+    frameTop: 1.15,   // (pass 381) its drawn figure's top over its height: the lock camera keeps it under the boss bar (CONFIG.lock.top)
     description: "The navy's gaoler on Hook Rock, a hunched giant in a rusted helm with a child's smile painted on it, proud of every prisoner in the cage on his hand. His open hand collects the living: roll away from it, and if it closes on you, strike or roll again and again to wriggle free. His key swing and cage swipe can be parried, his lock-down and stomp only rolled. At half his strength he lights the lighthouse lamp and comes for the ones who got away.",
     scale: 2.3, bulk: 1, radius: 0.95, bodyRadius: 1.4, color: 0xb9b3a0, weapon: 'club', idle: 'sway',
     visual: { skin: 0xcfc8b2, bareArms: true, roughness: 0.75, rim: 0.8 },   // bone

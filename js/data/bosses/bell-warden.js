@@ -29,15 +29,15 @@ MODEL_DEFS.bellWarden = {
     // rust-red robe, gold rope and bands, black hakama, a cream striker head
     skin: { tex: 'paleSkin', tint: 0x62a088, decay: 0.5, size: 512 },   // verdigris, a mid blue-green (judges 376: the dark bronze sank him into one dark lump)
     mask: { tex: 'bone', tint: 0xe4f2ff, decay: 0.4, size: 512 },     // the death-mask, bone-pale (bronze read gold in the dusk): the brightest thing on him
-    robe: { tex: 'rottenCloth', tint: 0xd0462a, decay: 0.45, double: true, rim: 0.2 },   // rust-red (the sheet's #8a2018, lit)
+    robe: { tex: 'rottenCloth', tint: 0xd0462a, decay: 0.45, double: true, rim: 0 },   // rust-red (the sheet's #8a2018, lit); pass 381: rim 0.2 drew white streaks down its folds
     dark: { tex: 'ashSoot', tint: 0x221c20, decay: 0.8 },   // the hakama and the striker's black bands
     gold: { tex: 'bellBronze', tint: 0xf2c060, decay: 0.3, steel: true },   // gold rope, belt, bands, the bell's rim
     wood: { tex: 'paviseWood', tint: 0x7a5232, decay: 0.6 },
-    bronze: { tex: 'bellBronze', tint: 0xc8a050, decay: 0.45, size: 512, steel: true, double: true },   // the great bell on his back
-    bell: { tex: 'bellBronze', tint: 0xf4e6c4, decay: 0.3, size: 512, steel: true },     // the striker's log, cream bronze: his reach
+    bronze: { tex: 'bellBronze', tint: 0xc8a050, decay: 0.45, size: 512, double: true },   // the great bell on his back, matte gold (pass 381: steel read as chrome)
+    bell: { tex: 'bone', tint: 0xf4ecd8, decay: 0.3, size: 512 },     // the striker's log, matte cream: his reach (pass 381: steel read it as a gold mallet)
     muffle: { tex: 'abbeyLinen', tint: 0xa89c84, decay: 0.7, double: true, rim: 0.1 },
     paper: { tex: 'archerCanvas', tint: 0xf2ead2, decay: 0.3, double: true, rim: 0.1 },   // the prayer strips, and his fangs
-    beads: { tex: 'paviseWood', tint: 0xff7a58, decay: 0.35 },   // a coral red over the rust robe
+    beads: { tex: 'bone', tint: 0xff6a48, decay: 0.25 },   // coral beads down the robe's V on his bare chest (pass 381: wood grain sank them to a dark lump)
     iron: { tex: 'dentedSteel', tint: 0x5a5650, decay: 0.8 },
     void: { tex: 'ashSoot', tint: 0x0a0908, decay: 0.9, double: true },   // his sockets and mouth, and the bell's throat behind his head
     toll: { glow: 0xb8ffd0 },
@@ -276,6 +276,7 @@ MODEL_DEFS.bellWarden = {
     id: 'bellWarden', model: 'bellWarden', name: 'Bell Warden',
     description: 'A bronze monk who keeps the tower bell, and it rings when you strike him. Land too many blows and he gives the ringing back as a toll all round him: strike two or three times, then step away. Parry his striker and his palm; roll his bow, and jump his kneeling sweep. Woken, the toll he strikes into the floor comes back.',
     scale: 2.5, bulk: 1.15, radius: 1.05,   // (pass 328: bulk 1.3 -> 1.15 with the long legs)
+    frameTop: 1.55,   // (pass 381) his bell's frame stands 1.54x his height: the lock camera keeps it under the boss bar (CONFIG.lock.top)
       // (pass 320) drawn 2.5x: he towers (judge: squat at 2.2)
     color: 0x3a4a40, weapon: 'bell', idle: 'sway',
     visual: { skin: 0x4a5a50, skinMetal: 0.35, metal: 0.35, roughness: 0.55, rim: 0.8 },   // blackened verdigris bronze

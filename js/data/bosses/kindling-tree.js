@@ -257,6 +257,7 @@ MODEL_DEFS.kindlingTree = {
   const THORNS = { speed: 20, gravity: 3, size: 0.1, look: 'thorn', spread: [-0.32, -0.16, 0, 0.16, 0.32] };
   const TREE = {
     id: 'kindlingTree', model: 'kindlingTree', name: 'The Kindling Tree',
+    frameTop: 1.55,   // (pass 381) its drawn figure's top over its height: the lock camera keeps it under the boss bar (CONFIG.lock.top)
     description: 'The Ember\'s own root, given limbs, where it began. Rooted in the heartwood, it does not walk to you: its boughs lash, its claw marks the floor to burn a moment later, and far off it goes down into its roots and the floor heaves after you. When the heave stops, get off the swelling. At 60% it catches and tears itself free.',
     scale: 2.5, bulk: 1.3, radius: 1.0, color: 0x2e221e, weapon: 'none', idle: 'sway',
     visual: { skin: 0x3a2c28, roughness: 0.85, rim: 0.6 },   // (pass 295) charred black bark: its fire reads against it

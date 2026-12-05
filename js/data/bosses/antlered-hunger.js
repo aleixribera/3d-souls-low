@@ -340,6 +340,7 @@
 
   const ANTLERED_HUNGER = {
     id: 'antlered', model: 'antleredHunger', name: 'The Antlered Hunger',
+    frameTop: 1.7,   // (pass 381) its drawn figure's top over its height: the lock camera keeps it under the boss bar (CONFIG.lock.top)
     description: 'A starving stag the size of a house, the hats of the crews it ate hung on its antlers. Every move of its own you escape, it learns, and comes again changed: a mushroom lights on its antlers for each one. Break its guard and it forgets them all. Behind it, mind its kick.',
     scale: 2.3, bulk: 1, radius: 0.95, color: 0x4a3626, weapon: 'none', idle: 'none', noRepeat: 2,   // (pass 379) 'sway' set the right foreleg to a hanging arm's angle
     visual: { skin: 0x5a4632, roughness: 0.85, rim: 0.5 },

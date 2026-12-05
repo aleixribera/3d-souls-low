@@ -160,7 +160,12 @@ const CONFIG = {
           sizeDist: 0.6, sepDist: 0.28, maxExtra: 6, markerGap: 0.45,
           // (pass 353, judges 349: Brann's Boarding Leap rose out of the shot under the boss bar) a foe in a leaping strike
           // lifts the aim by `leapFrame` of its arc's top over the player (on top of `frame`'s share) and pulls back `leapDist` m per m.
-          leapFrame: 0.6, leapDist: 0.5 },
+          leapFrame: 0.6, leapDist: 0.5,
+          // (pass 381, BACKLOG: at fight range the Bell Warden's head and bell sat behind the boss bar) a locked foe stays whole:
+          // its top (`height` x its `frameTop`, js/enemy.js) under `room` of the screen's upper half (the bar above it), the
+          // player's feet above `feet` of its lower half. The view tilts up first; when both can't fit, it pulls back, up
+          // to `pull` m more (js/game-view.js lockTop).
+          top: { room: 0.58, feet: 0.88, pull: 6 } },
   player: {
     // The player rework (pass 85, PLAN.md "First, urgent"): no stamina for anything. Pass 96 (PLAN.md "No hidden
     // meters"): no guard bar and no poise either; a blow flinches for `hurtTime`, an attack marked `heavy` staggers for

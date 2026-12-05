@@ -1,0 +1,58 @@
+[
+ {
+  "mode": "alone",
+  "size": "desktop",
+  "range": "fight",
+  "boss": "bellWarden",
+  "n": 60,
+  "top": 72,
+  "topMin": -34,
+  "hidden": 8,
+  "pTop": 542,
+  "pBot": 29,
+  "pBotMin": -21,
+  "barBottom": 74
+ },
+ {
+  "mode": "alone",
+  "size": "phone",
+  "range": "fight",
+  "boss": "bellWarden",
+  "n": 60,
+  "top": 27,
+  "topMin": 0,
+  "hidden": 0,
+  "pTop": 295,
+  "pBot": 15,
+  "pBotMin": 4,
+  "barBottom": 52
+ },
+ {
+  "mode": "online",
+  "size": "desktop",
+  "range": "fight",
+  "boss": "bellWarden",
+  "n": 60,
+  "top": 83,
+  "topMin": 29,
+  "hidden": 0,
+  "pTop": 544,
+  "pBot": 29,
+  "pBotMin": 12,
+  "barBottom": 74
+ },
+ {
+  "mode": "online",
+  "size": "phone",
+  "range": "fight",
+  "boss": "bellWarden",
+  "n": 60,
+  "top": 17,
+  "topMin": -37,
+  "hidden": 16,
+  "pTop": 295,
+  "pBot": 14,
+  "pBotMin": -14,
+  "barBottom": 52
+ }
+]

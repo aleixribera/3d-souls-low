@@ -252,6 +252,7 @@ MODEL_DEFS.oldOstrey = {
   const COAL = { speed: 15, gravity: 9, size: 0.2, look: 'coal' };
   const OSTREY = {
     id: 'ostrey', model: 'oldOstrey', name: 'Old Ostrey, the Harbourmaster',
+    frameTop: 1.17,   // (pass 381) its drawn figure's top over its height: the lock camera keeps it under the boss bar (CONFIG.lock.top)
     description: 'The giant harbourmaster of Gust Strait, who charges for everything, breathing included. An iron mooring bar in one fist, and in the other a lantern with a stolen star burning in it.',
     scale: 2.4, bulk: 1.1, radius: 0.92,   // (pass 328: bulk 1.2 -> 1.1 with the long legs, towering not squat) (pass 317) 4.4 m -> 5 m: the judge's gap was "reads small at a distance"
     color: 0x5a564c, weapon: 'spear', idle: 'sway',

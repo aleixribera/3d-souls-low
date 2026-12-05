@@ -598,6 +598,8 @@ function validateData({ visual = true } = {}) {
     'CONFIG.lock needs side (rad, 0 to under pi/2: the lock-on camera off the player-target line) and sideFlip (rad, 0 or more).');
   need(['shoulder', 'raise', 'lookUp', 'lookUpMax', 'leapFrame', 'leapDist'].every(k => num(LK[k]) && LK[k] >= 0) && ['yawOmega', 'rateSmooth', 'maxTurn', 'maxAccel', 'releaseDamp', 'frameOmega'].every(k => num(LK[k]) && LK[k] > 0),
     'CONFIG.lock: shoulder (m), raise, lookUp, lookUpMax, leapFrame, leapDist 0 or more; yawOmega, rateSmooth, maxTurn, maxAccel, releaseDamp, frameOmega positive (pass 325).');
+  need(LK.top && ['room', 'feet'].every(k => num(LK.top[k]) && LK.top[k] > 0 && LK.top[k] < 1) && num(LK.top.pull) && LK.top.pull >= 0,
+    'CONFIG.lock.top: room and feet between 0 and 1 (shares of half the screen), pull 0 or more m (pass 381).');
   need(LK.clear && ['head', 'body', 'chest', 'foeBody', 'margin', 'side', 'up'].every(k => num(LK.clear[k]) && LK.clear[k] >= 0) && LK.clear.margin > 0 && LK.clear.chest <= 1,
     'CONFIG.lock.clear needs head, body (m), chest (0..1 of the foe), foeBody, margin (rad, above 0), side and up (m), none negative (pass 335).');
   need(ST && num(ST.lock) && ST.lock > 0 && ST.lock < 1 && num(ST.minTell) && ST.minTell > 0, 'CONFIG.storm needs lock (0 to 1) and minTell (s).');
@@ -874,6 +876,7 @@ function validateData({ visual = true } = {}) {
     if (d.offhand) need(d.offhand in OFFHANDS, `Enemy "${d.id}": unknown off-hand "${d.offhand}".`);
     if (d.idle) need(d.idle in IDLE_STYLES, `Enemy "${d.id}": unknown idle style "${d.idle}".`);
     need(num(d.hp) && num(d.scale) && num(d.radius), `Enemy "${d.id}": hp, scale and radius must be numbers.`);
+    need(d.frameTop === undefined || num(d.frameTop) && d.frameTop >= 1 && d.frameTop <= 2, `Enemy "${d.id}": frameTop (the top of its drawn figure the lock camera keeps in view, a share of its height) is 1 to 2.`);
     if (d.spacing !== undefined) need(d.spacing === false || (d.spacing && typeof d.spacing === 'object' && Object.keys(d.spacing).every(k => k === 'gap') && num(d.spacing.gap) && d.spacing.gap >= 0 && d.spacing.gap <= 4),
       `Enemy "${d.id}": spacing is false (no spacing in a group) or { gap } (m between its body and another foe's, 0 to 4).`);   // pass 347, Enemy.spacingSteer
     if (d.holdGround !== undefined) need(d.holdGround === false, `Enemy "${d.id}": holdGround is false (it backs off from a player in its reach, pass 364) or left out.`);

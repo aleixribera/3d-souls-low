@@ -276,6 +276,7 @@ MODEL_DEFS.paleMeridian = {
 
   const VESPER = {
     id: 'vesper', model: 'paleMeridian', name: 'Gemini, the Lightkeeper',
+    frameTop: 1.32,   // (pass 381) its drawn figure's top over its height: the lock camera keeps it under the boss bar (CONFIG.lock.top)
     description: 'The Lightkeeper of Starspire, who stole the sky and keeps the stars in her lens. Her twin-crescent glaive plants floating silver prisms across the arena; when she raises her hand, every prism locks its sightline and fires a piercing lance of light at once. Deflect her blade and counter her to shatter the prisms. Past half her strength the eclipse opens: she steps through silver glass, and the sky cuts in crossfire.',
     scale: 2.4, bulk: 0.96, radius: 0.72, color: 0x304068, weapon: 'spear', idle: 'sway',
     visual: { skin: 0xd0dce8, roughness: 0.45, rim: 0.9 },

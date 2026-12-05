@@ -271,6 +271,7 @@ MODEL_DEFS.motherAgathe = {
   const STONES = { speed: 19, gravity: 4, size: 0.22, look: 'rock', spread: [-0.3, -0.15, 0, 0.15, 0.3] };
   const AGATHE = {
     id: 'agathe', model: 'motherAgathe', name: 'Mother Agathe of Stormhold',
+    frameTop: 1.24,   // (pass 381) its drawn figure's top over its height: the lock camera keeps it under the boss bar (CONFIG.lock.top)
     description: "The whalers' matriarch of Stormhold. Her gaff hook has held every rope through every storm, and it never lets go. At half her strength the storm comes at her back, and it falls where you stand. Step off its mark.",
     scale: 2.35, bulk: 1.0, radius: 0.75, color: 0x2c2c32, weapon: 'spear', idle: 'sway',
     visual: { skin: 0xb4aca2, roughness: 0.75, rim: 0.9 },

@@ -6,6 +6,17 @@ metal, the tell on the bell's lip, soft joints, a smear on his swings), all by d
 a second cold string, and in-between keys on seven attacks. Pass 125: the `edges-1` judge (rounds 7 and 8), one fix
 (his weight sinks after the blow lands). Pass 132: every follow-through carries the body on past the strike (`tools/body-check.cjs`, none flagged). Pass 239: his bell comes down on the stones and rests there (`weaponFloor`; `node tools/weapon-probe.cjs bellWarden` measures it: the Upswing's scoop had sunk it about 1.9 m). Awaiting Aleix.
 
+## Pass 381: the third build, pass 2
+
+The fight camera keeps him whole (`frameTop: 1.55`, docs/camera.md "A tall boss kept whole"). From the judges of 376 and
+381: the arms rebuilt as a strongman's (deltoid cap, biceps, triceps, a forearm flare), the capes gone so his bare green
+shoulders are his widest shape, the mala coral beads strung down the robe's V over his bare chest, the bell 1.85x (was
+1.38x) and higher so its gold ring rings his head and shoulders, the frame two straight posts and a straight beam, the
+striker's head plain (no torn tail) and matte cream, the bell matte gold, no rim streaks on the robe. 12,600 triangles.
+Judges (`bell-look-381`, three fresh at the game camera, two rounds): 5/5/5 and 5/5/5. Open: the bell's mouth reads brown,
+not black; the frame tilts with his lean in Boss Rush; the striker's head still reads warm yellow in the dusk light.
+Rush, `ONLY=bellWarden rush-curve bosses 24`: 21/24, win 40 s (unchanged). Frames: `bell-381/`.
+
 ## Pass 376: the third build (PLAN S4b)
 
 Passes 290-332 tweaked one figure to 5/10 and 18,832 triangles. Rebuilt in `tools/blender/bellwarden.py` from Hushfall's

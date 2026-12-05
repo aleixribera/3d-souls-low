@@ -356,6 +356,7 @@
 
   const CAPTAIN = {
     id: 'pillagerCaptain', model: 'pillagerCaptain', name: 'Captain Brann',
+    frameTop: 1.2,   // (pass 381) its drawn figure's top over its height: the lock camera keeps it under the boss bar (CONFIG.lock.top)
     description: 'Captain Brann of Corvel, who burns what he can\'t carry. His bill harpoons you from afar, cuts the rigging three times (parry them), drops like an anchor (roll it), and its hook reels you in for the chop. At half his strength he torches the harbour: where the burning bill lands, fire stays on the floor. Step out of it.',
     scale: 2.5, bulk: 1.0, radius: G(0.66), bodyRadius: G(1.05), solidRadius: G(1.05),   // (pass 364) solidRadius: his bulk kept off his mast and gunwale, as off the player. (pass 353) 2.05 -> 2.5, every reach with him (`SIZE`): judges 349 saw him 1.3-1.5x the player from the game camera. (pass 303) a hunched giant, 2.2x the young pirate; his reach is the boxes', kept. (pass 336) 2.25 -> 2.05 with his `stature`: as tall as before, the height in his legs, the arms' 1.12 keeping the bill's reach
     color: 0x3a2c28, weapon: 'spear', idle: 'guard',

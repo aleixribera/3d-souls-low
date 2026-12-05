@@ -161,6 +161,7 @@ class Enemy {
     // `solidRadius` (pass 364, opt-in): how near a wall, rail or pillar it may stand (js/character.js), for a figure drawn
     // wider than its `radius`: Brann's bulk stood 0.5 m into his mast and over his gunwale
     this.radius = def.radius; this.bodyRadius = def.bodyRadius ?? def.radius; this.solidRadius = def.solidRadius; this.height = statureHeight(def.model) * def.scale;
+    this.frameTop = this.height * (def.frameTop ?? 1);   // (pass 381) the top of its drawn figure the lock camera keeps in view (CONFIG.lock.top)
     this.behavior = opts.behavior; this.notice = opts.notice; this.wide = !!opts.wide;   // wide: sees all round even unaware (a lookout)
     this.drop = opts.drop || null;   // (pass 252) a zone's ambusher: the [x, z] it springs down onto when its zone wakes
     this.leash = opts.leash ?? Infinity; this.homeLeash = opts.homeLeash ?? Infinity;

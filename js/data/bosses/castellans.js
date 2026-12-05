@@ -525,11 +525,13 @@
     cooldown: [1.08, 2.04], approach: 0.7, kite: 0, speed: 2.6, trackRate: 1.8, attacks: WHOLE });
   const defs = [
     { ...base, id: 'hale', model: 'castellanHale', name: 'Hale, the Brass Diver',
+      frameTop: 1.15,   // (pass 381) its drawn figure's top over its height: the lock camera keeps it under the boss bar (CONFIG.lock.top)
       description: 'The elder salvage sister of Brassdeep, in the diving suit and its brass helmet she shares with her sister, and the salvage axe.',
       color: 0x8e908a, visual: { skin: 0x9a9890, skinMetal: 0.4, metal: 0.5, roughness: 0.55, rim: 0.9 },
       defaultPhases: ['helm', 'whole'],
       phases: { helm: pair(HALE), whole: whole('Hale, in the Whole Suit', ['pairLead', 'pairBrass'], ['boots']) } },
     { ...base, id: 'harrow', model: 'castellanHarrow', name: 'Harrow, of the Lead Boots',
+      frameTop: 1.07,   // (pass 381) its drawn figure's top over its height: the lock camera keeps it under the boss bar (CONFIG.lock.top)
       description: 'The younger salvage sister, bare-headed, in the lead boots of the suit her sister wears, chain round her fists. Her stamps ring out along the deck: jump them or roll.',
       color: 0x6a726c, visual: { skin: 0xc09a84, skinMetal: 0.2, metal: 0.4, roughness: 0.6, rim: 0.9 },
       defaultPhases: ['greaves', 'whole'],

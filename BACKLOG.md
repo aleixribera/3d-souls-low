@@ -42,7 +42,7 @@ which R5a and R5 replace).
 - Hale and Harrow (pass 299): the judge's 4/10 fix was size only (now 2.05x); still open: Harrow's mixed colours (judge: one dark scheme), the moves keep their Saltgrave names, no new combined duo move, `weapon-probe hale` at the new scale.
 - Ostrey (pass 317): judge 6/10; giveaways: a boxy, short-legged body (reads squat, not towering), and the Gate Drop's and Slam's wind-ups hold the anchor out of the game camera's frame. Longer legs in `tools/blender/ostrey.py`, poses re-framed.
 - Kindling Tree (pass 295, charred and burning, judge picked it 8/10 but 6/10 against Elden Ring): its face (eye coals, maw) sits above the game camera and does not read; bigger, brighter eye glow and a lower face, and more wind-up frames on the final sheet (it shows 2 of 4).
-- Cut (pass 376): Bell Warden look, judges 4, 5, 3. Open: Rush camera crops his head and bell under the boss bar (frame tall bosses whole); tube arms; mala a dark lump.
+- Cut (pass 381): Bell Warden look, 5/5/5 twice. Open: bell mouth brown not black; frame tilts with his lean in Rush; striker head warm yellow.
 - Cut (pass 378): note 11's animations, judges 6/6/6 overall, stance 1/3: the stance's cutlass hides in front of him at the game camera (a solve to his right broke the elbow); the thrust (`enemyStab`, shared) lost in its flash; the guard's blade short past his left shoulder (recheck 5/10). Next: a player-only thrust, the stance blade up at his right.
 - Cut (pass 358): Big Bertil's look, 5/5/5 vs Elden Ring: "a chunky toy" (barrel torso, short legs, mitten hands, round pauldrons). Next: a lean hunched torso, knuckled fists, angular pauldrons, a flared coat skirt; a darker key tell.
 - Open: King's Blade (269) red parry tell read as fire, rime whitens him.

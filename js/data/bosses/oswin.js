@@ -311,6 +311,7 @@ MODEL_DEFS.oswinFirstCrown = {
   const KNEELING = { w: 2.4, h: 1.6, d: 2.8, fwd: 1.6, y: 0.6 };              // ... from one knee
   const OSWIN = {
     id: 'oswin', model: 'oswinFirstCrown', name: 'Oswin, the Carnival King',
+    frameTop: 1.28,   // (pass 381) its drawn figure's top over its height: the lock camera keeps it under the boss bar (CONFIG.lock.top)
     description: 'A deposed king who crowned himself again on the carnival island, behind a painted grin. Every stamp and every blow of his firework sceptre cracks the parade floor open, and the cracks stay open; when he cries "Long live the king!", every one of them stands up as a wall of fireworks. Fight where the floor is whole. At 40% he casts the sceptre down and fights with his burning hands: his fists can be parried, but when he spreads his arms to take hold of you, only a roll gets clear.',
     scale: 2.2, bulk: 1.3, radius: 1.0, color: 0xc8146a, weapon: 'greataxe', fireworks: [0xff3ca0, 0xffd040, 0x40d8ff, 0xa0ff60, 0xffffff], idle: 'sway',
     visual: { skin: 0xf2ece2, skinMetal: 0.1, metal: 0.4, roughness: 0.7, rim: 0.9 },

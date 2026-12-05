@@ -2626,6 +2626,31 @@
     expect.near(Math.abs(Game.cam.shoulder), CONFIG.lock.shoulder, 0.02, `5 m off, the shoulder is pass 325's (${Math.abs(Game.cam.shoulder).toFixed(2)})`);
     expect.near(Game.cam.fr.h, 0, 0.02, 'and no rise');
   });
+  test('lock-on camera: a tall boss stays whole, his top under the boss bar and the feet of the player in the frame; a man-sized foe is framed as before (pass 381)', () => {
+    Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
+    sim.place(22, 0); Game.player.yaw = Math.PI / 2;   // the yard's middle: nothing behind shortens the camera
+    const T = CONFIG.lock.top, keep = CONFIG.lock.top;
+    const frame = (id, d) => {
+      sim.clearEnemies(); const e = sim.spawn(id, 22 + d, 0, undefined, -Math.PI / 2); e.discovered = true; e.step = function (dt) { this.stateTime += dt; };
+      Game.cam.yaw = Math.PI / 2; Game.setLock(e); Game.retarget = false; Game.updateCamera(0, true);
+      for (let i = 0; i < 300; i++) Game.updateCamera(STEP, false);
+      const cam = Game.viewCam(), p = Game.player;
+      let drawn = -Infinity; const v = new THREE.Vector3(), weapon = new Set(e.rig?.weaponMeshes || []);
+      e.rig?.root.updateMatrixWorld(true);
+      e.rig?.root.traverse(o => { if (!o.isMesh || !o.visible || weapon.has(o) || o.userData.xray || o.material?.isMeshBasicMaterial || !o.geometry?.attributes?.position) return;
+        const P = o.geometry.attributes.position; for (let i = 0; i < P.count; i += 7) { v.fromBufferAttribute(P, i); if (o.isSkinnedMesh) o.applyBoneTransform(i, v); drawn = Math.max(drawn, v.applyMatrix4(o.matrixWorld).y); } });
+      return { top: new THREE.Vector3(e.x, e.y + e.frameTop, e.z).project(cam).y, feet: new THREE.Vector3(p.x, p.y, p.z).project(cam).y, d: Game.cam.fr.d, y: Game.cam.fr.y, drawn: drawn - e.y, frameTop: e.frameTop };
+    };
+    const tall = ENEMY_BY_ID.bellWarden, d = 2.5 * tall.scale / 2;
+    let before, small0; try { CONFIG.lock.top = null; before = frame('bellWarden', d); small0 = frame('hollow', 2.4); } finally { CONFIG.lock.top = keep; }
+    const now = frame('bellWarden', d), small = frame('hollow', 2.4);
+    expect.ok(before.top > T.room, `before, the Warden's top stood over the bar's line (${before.top.toFixed(2)} > ${T.room})`);
+    expect.ok(now.top <= T.room + 0.03, `now his top sits under it (${now.top.toFixed(2)})`);
+    expect.ok(now.drawn <= now.frameTop + 0.1, `his frameTop covers his drawn figure: bell and frame ${now.drawn.toFixed(2)} m, frameTop ${now.frameTop.toFixed(2)} m (remeasure: tools/boss-framing.cjs prints each boss's tall)`);
+    expect.ok(now.feet >= -T.feet - 0.03, `and the player's feet stay in the frame (${now.feet.toFixed(2)})`);
+    expect.near(small.d, small0.d, 0.01, 'a hollow 2.4 m off: no pull back');
+    expect.near(small.y, small0.y, 0.01, 'and no tilt');
+  });
   test('lock-on camera: it rests near the player-target line on a shoulder, keeps its side, and changes side only when carried past (pass 325)', () => {
     Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
     sim.place(10, 0); Game.player.yaw = Math.PI / 2;
