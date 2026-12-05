@@ -3,13 +3,13 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
+- 395 (S5 Hushfall foes): met, judges 3/3; Warden boss 25 pressed (393's).
 - 361 (Camera, notes 1-3): met (`docs/camera.md`). Open: walk hidden 3->8, cut 5->10; proximity hold.
 - 385 (Story, S5 clean slate, 2 of 2): met: old foes, ending, companions out; Story's four cut (`docs/clean-slate.md`).
 - 378 (Combat, note 11, 2 of 2): guard out front, overhead lifted, run arm swings; judges 6/6/6, stance and thrust cut (BACKLOG).
 - S5 block-outs, #dev (`docs/story/<island>-progress.md`): 370 Hook Rock met (383 foes; 387 riot met, sweep overlap 24 vs 2); Hushfall 371-391 bells met;
   369 Mosshorn met; chase 389+394 met: blows glance; legs escaped 10/10 a way (`chase-legs.txt`); own foes cut.
 - 362 (Story): notes 4-6 met. Open: camera faced away from the boat after its scene (fresh-play).
-- 337/340 (Story): level 1 foes met 6/7/7.
 - 294 (Bosses): Aldric reworked, awaits Aleix.
 - 358, 360 (Bosses): Bertil, Agathe cut (BACKLOG).
 - Story: S1-S3, S7 met; S4 under way; S5 recipe met (365); S5 tools (366); foe moves met (374).
@@ -17,7 +17,6 @@ Working note (`.claude/iterate.md`). Cap 8,000.
   (`tests/way-finding.cjs`); open: reader 7/13, the squares (`docs/story/way-finding.md`).
 - Notes 18, 10, mashing (282); movement 2 (305, `docs/combat-feel-2026-12-04.md`).
 - Combat: 319, 325, 326, 327, 331 unreleased; 331 foe marks: bash 3/3, rope 3/3, rally break cut.
-- 364 (Story, notes 7, 8, 12): met (`docs/story/deck-364/`).
 - 393 (Broken): foe bodies fit figures; sweep Corvel 0, Hook Rock 5.
 - 386 (Story, note 9): met, Powder Monkey at stair-head and fort; rails unjumpable (`railGuard`).
 - Pass 329 (Story): groups tuned; next `docs/level1-rebuild-progress.md`. Broken: `corvel-foe-figures` (334 Brute tris).
