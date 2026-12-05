@@ -204,7 +204,7 @@ const EMBERISLE = (() => {
       twoCheckpoints: true,
       tries: [4, 8],
       // Out over the far rim, on to the next island in the road (the door's place: across the caldera from the stair)
-      doors: [{ id: 'ei-out', x: DOOR[0], z: DOOR[1], yaw: r3(face(DOOR[0], DOOR[1], [0, 0])), to: 'corvel', trigger: [DOOR[0] - 1.6, DOOR[0] + 1.6, DOOR[1] - 1.6, DOOR[1] + 1.6].map(r3) }],
+      doors: [{ id: 'ei-out', x: DOOR[0], z: DOOR[1], yaw: r3(face(DOOR[0], DOOR[1], [0, 0])), to: 'confettikey', trigger: [DOOR[0] - 1.6, DOOR[0] + 1.6, DOOR[1] - 1.6, DOOR[1] + 1.6].map(r3) }],
       cutscenes: [
         // The opening: from the beach up the cone to the burning crown over the crater.
         { id: 'ei-opening', at: 'start', then: { goal: [PL.beach.c[0], PL.beach.y + 1.2, PL.beach.c[1]] }, shots: [
