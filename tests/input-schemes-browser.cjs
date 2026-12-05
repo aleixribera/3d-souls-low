@@ -75,7 +75,7 @@ const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
     const seen = () => page.evaluate(() => ({ states: [...window.__rec.states], events: [...window.__rec.events] }));
     const pos = () => page.evaluate(() => ({ x: Game.player.x, z: Game.player.z, yaw: Game.cam.yaw }));
     const idle = () => page.waitForFunction(() => Game.player.isFree() && Game.player.grounded, null, { timeout: 5000 }).catch(() => {});
-    // A press the combat code has no answer for yet (the stun, interact out of reach) still reaches its named action.
+    // A press the combat code has no answer for yet (interact out of reach) still reaches its named action.
     const buffered = action => page.evaluate(a => input.peek(a), action);
     // A pad's press arrives on the next frame's poll: true once it is buffered (a few frames at most), false after 2 s.
     const arrives = action => page.waitForFunction(a => input.peek(a), action, { timeout: 2000, polling: 'raf' }).then(() => true, () => false);
@@ -143,7 +143,7 @@ const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
     await act('L counters', key('KeyL'), { event: 'deflectPress' });
     await act('Shift dodges', key('ShiftLeft'), { state: 'roll' });
     await act('Space jumps', key('Space'), { state: 'jump' });
-    await act('E stuns', async () => { await page.keyboard.down('KeyE'); const r = await buffered('stun'); await page.keyboard.up('KeyE'); return r; }, {});
+    await act('E stuns', async () => { await page.keyboard.down('KeyE'); await frames(2); await page.keyboard.up('KeyE'); }, { state: PS_ATTACK() });   // (pass 420) the stun is a blow
     await act('F interacts', async () => { await page.keyboard.down('KeyF'); const r = await buffered('interact'); await page.keyboard.up('KeyF'); return r; }, {});
     // (the lock a foe's first sight still takes goes with the freeflow camera; here it is let go as Q did)
     await page.evaluate(() => { Game.setLock(null); Game.retarget = false; Game.cam.yaw = Game.player.yaw + 1.2; });
@@ -166,7 +166,7 @@ const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
     check(lock.held && lock.fake && lock.webdriver && lock.mode === 'play', `the click takes the page's own pointer lock, never the real one (${JSON.stringify(lock)})`);
     await act('LMB attacks', click(0), { state: PS_ATTACK() });
     await act('RMB counters', click(2), { event: 'deflectPress' });
-    await act('Middle button stuns', async () => { await mouse('mousedown', 1); const r = await buffered('stun'); await mouse('mouseup', 1); return r; }, {});
+    await act('Middle button stuns', async () => { await mouse('mousedown', 1); await frames(2); await mouse('mouseup', 1); }, { state: PS_ATTACK() });
     await act('Shift dodges', key('ShiftLeft'), { state: 'roll' });
     await act('Space jumps', key('Space'), { state: 'jump' });
     check(await page.evaluate(() => input.device) === 'mouse', 'walking and dodging on the keys keeps the mouse\'s prompts');
@@ -196,7 +196,7 @@ const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
     await act('Y counters', pad('y'), { event: 'deflectPress' });
     await act('B dodges', pad('b'), { state: 'roll' });
     await act('A jumps', pad('a'), { state: 'jump' });
-    await act('RT stuns', async () => { await btn(PAD.rt, true); const r = await arrives('stun'); await btn(PAD.rt, false); return r; }, {});
+    await act('RT stuns', async () => { await btn(PAD.rt, true); await frames(4); await btn(PAD.rt, false); }, { state: PS_ATTACK() });
     await act('RB interacts', async () => { await btn(PAD.rb, true); const r = await arrives('interact'); await btn(PAD.rb, false); return r; }, {});
     await page.evaluate(() => { Game.cam.yaw = Game.player.yaw + 1.2; });
     await pad('r3')(); await gameWait(1.5);
