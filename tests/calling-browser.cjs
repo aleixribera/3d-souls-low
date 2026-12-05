@@ -256,7 +256,9 @@ const out = process.env.CALLING_SHOTS || '.scratch/calling';
     const times = await a.locator('#runSummaryTimes li').allTextContents();
     assert.equal(times.length, 2, 'each fight\'s time');
     assert.match(times[0], /^Captain Brann0:0\dSwift kill$/);
-    assert.match(times[1], /^Crowned: Old Ostrey, the Harbourmaster0:\d\d(Swift kill|par \d:\d\d)$/);
+    // The fight's clock runs from the walk that woke it to finishFight: under software GL on a loaded machine that passed a
+    // minute (1:15 on the laptop, pass 382), so any minutes.
+    assert.match(times[1], /^Crowned: Old Ostrey, the Harbourmaster\d+:\d\d(Swift kill|par \d:\d\d)$/);
     const rows = await a.locator('#runSummaryRows tr').evaluateAll(trs => trs.map(tr => [tr.cells[0].firstChild.textContent, ...[...tr.cells].slice(1).map(td => td.textContent), tr.querySelector('.summary-title')?.textContent]));
     assert.equal(rows.length, 2, 'both players');
     assert.ok(rows.every(r => r[3]) && rows[0][3] !== rows[1][3], 'a different title under each name');
