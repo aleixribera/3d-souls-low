@@ -2729,6 +2729,23 @@
     const camO = Game.viewCam(); camO.updateMatrixWorld();
     for (const e of ring) { const v = new THREE.Vector3(e.x, e.y + e.height * 0.6, e.z).project(camO); expect.ok(v.z < 1 && Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1, `a foe at ${e.x}, ${e.z} in the frame (${v.x.toFixed(2)}, ${v.y.toFixed(2)})`); }
   });
+  test('camera: backed against a wall, the foe whose turn is next, at his side, is turned into the frame before it swings (pass 450)', () => {
+    Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
+    const p = Game.player, c = Game.cam;
+    // (tools/crowd-camera.cjs pinned: the market corner's Hauler wound up a step beside the camera, off screen, before it turned)
+    sim.place(0.9, 0); p.yaw = Math.PI / 2; c.yaw = Math.PI / 2; Game.setLock(null); Game.mouseHold = 0; Game.updateCamera(0, true);
+    const ring = [[4, 0], [5, 2.5], [5, -2.5], [7, 1], [7, -1]].map(([x, z]) => { const e = sim.spawn('hollow', x, z, undefined, -Math.PI / 2); e.step = function (dt) { this.stateTime += dt; }; e.fightingPlayer = () => true; return e; });
+    const side = sim.spawn('hollow', 1.2, 3.2, undefined, Math.PI); side.step = function (dt) { this.stateTime += dt; }; side.fightingPlayer = () => true;
+    Game.setLock(null);
+    const inFrame = e => { const camO = Game.viewCam(); camO.updateMatrixWorld(); const v = new THREE.Vector3(e.x, e.y + e.height * 0.6, e.z).project(camO); return v.z < 1 && Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1; };
+    for (let i = 0; i < 120; i++) Game.updateCamera(STEP, false);
+    expect.below(Math.hypot(c.pos.x - p.x, c.pos.z - p.z), 2.5, 'set up: the wall crushes the boom');
+    expect.ok(!inFrame(side), 'set up: the foe at his side stands out of the frame');
+    side.turnNext = true;   // js/crowd.js: its turn comes next
+    let t = 0; while (!inFrame(side) && t < 2) { Game.updateCamera(STEP, false); t += STEP; }
+    expect.ok(inFrame(side), `the camera turns it into the frame (${t.toFixed(2)} s)`);
+    expect.ok(ring.some(inFrame), 'and keeps some of the crowd before him');
+  });
   test('camera: a big body crossing its boom one way, then the other, turns it gently (pass 421)', () => {
     Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
     const p = Game.player, c = Game.cam;
