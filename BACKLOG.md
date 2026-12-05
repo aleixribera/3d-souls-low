@@ -5,11 +5,11 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 which R5a and R5 replace).
 
 ## Story (S4's polish)
-- Found (pass 337, foes met 6/7/7, polish only): the Harpooner's red facings read as smears at the game camera; skins go
-  one red-brown in the town's light. (Bars over faces and his dark face: fixed, pass 340.)
-- Found (pass 338, `tools/fresh-play.cjs`, frames `docs/scorecard/now/fresh-*.jpg`): scene starts glide from inside walls
-  (`fresh-46-scene-cv-brann-start`); shields and bodies cover the player in 2-3 foe fights (camera, 335's). (Fort walk-
-  homes, the ending, the flashes: pass 341.)
+- Found (pass 337, polish): the Harpooner's red facings read as smears at the game camera; skins go one red-brown in
+  the town's light.
+- Found (pass 350, fresh play all ok, `docs/scorecard/now/fresh-*.jpg`): a fight's speaker can show as dots in his own
+  scene (beach Harpooner, `fresh-21`); Odo's Harpooner stands in front of him, so Odo talks under dots (`fresh-35`,
+  framing). A death in the market fight sends you back to the beach (its checkpoint is at its way out).
 - Find (pass 321): `js/textures.js` bake keeps a texture's brightness, takes only the tint's hue: dark tints on pale
   textures draw light (Old Hob's beard on `abbeyLinen` skin-orange). Move to dark bases (`ashSoot`, `rotSkin`).
 - Open (pass 278, camera): Corvel's house fronts, balconies and trim are drawn past their collision boxes, so the camera

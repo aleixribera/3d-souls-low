@@ -1,43 +1,48 @@
 t 0 s: fight cv-beach wakes, 1 awake; walked 0 s since the last fight's end
-t 13 s: fight cv-beach over in 13 s (peak 1 at once)
-t 20 s: fight cv-quay wakes, 1 awake; walked 7 s since the last fight's end
-t 20 s: scene cv-intro-quay under way, camera at 26.81,2.69,-54.35 looking at 27.91,0.47,-50.98, yaw -2.86, player 24.37,0.00,-59.97
-t 55 s: fight cv-quay over in 35 s (peak 1 at once)
-t 63 s: fight cv-market wakes, 2 awake; walked 8 s since the last fight's end
-t 120 s: checkpoint cv-market: health full true, heals full 4/4
-t 123 s: fight cv-market over in 60 s (peak 2 at once)
-t 127 s: fight cv-stair-head wakes, 1 awake; walked 4 s since the last fight's end
-t 127 s: forced a death in cv-stair-head (past checkpoint cv-market): the fights before stay won (3), its foes all stand again (true), full health (true), back at the checkpoint 65,41 (true)
-t 129 s: fight cv-stair-head wakes, 1 awake; walked 2 s since the last fight's end
-t 167 s: fight cv-stair-head over in 38 s (peak 1 at once)
-t 169 s: fight cv-square wakes, 1 awake; walked 3 s since the last fight's end
-t 189 s: checkpoint cv-square: health full true, heals full 4/4
-t 192 s: fight cv-square over in 23 s (peak 1 at once)
-t 204 s: fight cv-elite wakes, 2 awake; walked 12 s since the last fight's end
-t 204 s: scene cv-intro-elite under way, camera at 142.57,14.34,92.56 looking at 149.54,13.75,94.14, yaw -4.89, player 140.07,12.00,93.50
-t 282 s: checkpoint cv-elite: health full true, heals full 4/4
-t 285 s: fight cv-elite over in 81 s (peak 2 at once)
-t 289 s: fight cv-cliff wakes, 2 awake; walked 4 s since the last fight's end
-t 346 s: fight cv-cliff over in 56 s (peak 2 at once)
-t 353 s: fight cv-fort wakes, 3 awake; walked 7 s since the last fight's end
-t 353 s: scene cv-intro-fort under way, camera at 186.76,18.56,10.73 looking at 181.64,16.00,11.60, yaw -13.06, player 183.00,16.00,19.99
-t 464 s: checkpoint cv-fort: health full true, heals full 4/4
-t 467 s: fight cv-fort over in 115 s (peak 3 at once)
-t 476 s: fight cv-dock wakes, 2 awake; walked 9 s since the last fight's end
-t 514 s: checkpoint cv-dock: health full true, heals full 4/4
-t 517 s: fight cv-dock over in 41 s (peak 2 at once)
-t 522 s: scene cv-brann starts, camera at 97.12,4.88,-42.15 looking at 99.55,4.50,-44.37, yaw 14.55, player 99.95,3.02,-44.17
-t 525 s: fight cv-brann wakes, 1 awake; walked 8 s since the last fight's end
-t 595 s: scene cv-gemini starts, camera at 91.20,8.38,-42.17 looking at 92.96,6.81,-50.35, yaw -3.29, player 92.94,5.20,-49.42
+t 35 s: fight cv-beach over in 35 s (peak 1 at once)
+t 42 s: fight cv-quay wakes, 1 awake; walked 8 s since the last fight's end
+t 42 s: scene cv-intro-quay under way, camera at 27.04,2.99,-54.39 looking at 26.91,0.23,-51.03, yaw 4.20, player 24.38,0.00,-59.95
+t 89 s: fight cv-quay over in 46 s (peak 1 at once)
+t 94 s: fight cv-market wakes, 2 awake; walked 5 s since the last fight's end
+t 197 s: checkpoint cv-market: health full true, heals full 4/4
+t 200 s: fight cv-market over in 106 s (peak 2 at once)
+t 207 s: fight cv-stair-head wakes, 1 awake; walked 6 s since the last fight's end
+t 207 s: forced a death in cv-stair-head (past checkpoint cv-market): the fights before stay won (3), its foes all stand again (true), full health (true), back at the checkpoint 65,41 (true)
+t 209 s: fight cv-stair-head wakes, 1 awake; walked 2 s since the last fight's end
+t 227 s: fight cv-stair-head over in 18 s (peak 1 at once)
+t 229 s: fight cv-square wakes, 1 awake; walked 3 s since the last fight's end
+t 281 s: checkpoint cv-square: health full true, heals full 4/4
+t 284 s: fight cv-square over in 54 s (peak 1 at once)
+t 299 s: fight cv-elite wakes, 2 awake; walked 15 s since the last fight's end
+t 299 s: scene cv-intro-elite under way, camera at 147.80,14.30,93.25 looking at 146.22,10.92,90.28, yaw -1.94, player 140.03,12.00,92.50
+t 389 s: checkpoint cv-elite: health full true, heals full 4/4
+t 392 s: fight cv-elite over in 93 s (peak 2 at once)
+t 398 s: fight cv-cliff wakes, 2 awake; walked 6 s since the last fight's end
+t 501 s: fight cv-cliff over in 103 s (peak 2 at once)
+t 505 s: fight cv-fort wakes, 3 awake; walked 4 s since the last fight's end
+t 505 s: scene cv-intro-fort under way, camera at 187.24,18.57,10.33 looking at 190.85,16.03,13.80, yaw 6.36, player 186.00,16.00,19.93
+t 613 s: death at 184.7,15.5,26
+t 614 s: fight cv-cliff wakes, 2 awake; walked 114 s since the last fight's end
+t 662 s: fight cv-cliff over in 48 s (peak 2 at once)
+t 667 s: fight cv-fort wakes, 3 awake; walked 4 s since the last fight's end
+t 808 s: checkpoint cv-fort: health full true, heals full 4/4
+t 811 s: fight cv-fort over in 144 s (peak 3 at once)
+t 821 s: fight cv-dock wakes, 2 awake; walked 11 s since the last fight's end
+t 889 s: checkpoint cv-dock: health full true, heals full 4/4
+t 892 s: fight cv-dock over in 71 s (peak 2 at once)
+t 897 s: scene cv-brann starts, camera at 96.58,4.89,-44.34 looking at 99.51,4.50,-44.36, yaw 7.72, player 99.92,3.03,-44.17
+t 901 s: fight cv-brann wakes, 1 awake; walked 9 s since the last fight's end
+t 1001 s: scene cv-gemini starts, camera at 94.38,8.36,-29.19 looking at 92.96,6.81,-37.31, yaw 3.25, player 92.94,5.20,-36.43
 
 fights:
-cv-beach: peak 1 awake, 13 s
-cv-quay: peak 1 awake, 35 s
-cv-market: peak 2 awake, 60 s
-cv-stair-head: peak 1 awake, 38 s
-cv-square: peak 1 awake, 23 s
-cv-elite: peak 2 awake, 81 s
-cv-cliff: peak 2 awake, 56 s
-cv-fort: peak 3 awake, 115 s
-cv-dock: peak 2 awake, 41 s
+cv-beach: peak 1 awake, 35 s
+cv-quay: peak 1 awake, 46 s
+cv-market: peak 2 awake, 106 s
+cv-stair-head: peak 1 awake, 18 s
+cv-square: peak 1 awake, 54 s
+cv-elite: peak 2 awake, 93 s
+cv-cliff: peak 2 awake, 103 s
+cv-cliff: peak 2 awake, 48 s
+cv-fort: peak 3 awake, 144 s
+cv-dock: peak 2 awake, 71 s
 
