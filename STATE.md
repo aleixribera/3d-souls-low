@@ -6,15 +6,13 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 444 (S5 Bellbrawl): building.
 - 436 (S5 Wreck Throne): playable; fresh-play clean; not a reskin. Open: places, music.
 - 433 (S5 Aurel): building.
-- 431 (S5 Frostgate): building.
+- 431 (S5 Frostgate): playable (the drill); fresh-play clean; reader: not a reskin, idea changes play. Open: line wraps on the call, places, music.
 - 432 (S5 Gust Strait): playable (wind); walks clean; reader: not a reskin, wind unread in fights.
 - 422+430 (Freeflow tutorial, Corvel proof): part. Judge played (`tools/judge-play.cjs`): TUTORIAL, VERBS, FUN pass; CLEAR fail (crowd camera).
 - 428 (Freeflow combo): part. Upright cuts grow with the count; ANIM, GROWTH, HUD 3/3, STUN 1/3 (BACKLOG Cut 428).
-- 408 (Freeflow attack): met. No lock-on, zip, `signal` on all attacks.
 - 412+421 (Freeflow camera, 2 of 2): met. Crowd wide, duel/boss close, sidestep, note 13; circlers in frame, 0 blind blows; pier stair clean.
 - 417 (Tools, no fixed limits): met. Checks hold relations; Captain ties later bosses at 4 blows (`docs/story/climb-417.txt`).
 - 410 (Freeflow inputs, 1 of 1): met. Keys, mouse, pad on named actions (`js/data/actions.js`); `tests/input-schemes-browser.cjs`.
-- 409 (Freeflow heal): met. No flasks, rally, lanterns (`tests/rally.cjs`).
 - 399 (Music): S5 island, boss tracks met.
 - 415+423+427 (S5 Hushfall): to the Warden; places cut (427): basalt tops, column cliffs, red huts; reader FAIL, no sea drop (BACKLOG).
 - 378 (Combat, note 11, 2 of 2): guard out front, overhead lifted, run arm swings; judges 6/6/6, stance and thrust cut (BACKLOG).
