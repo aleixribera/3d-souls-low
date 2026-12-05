@@ -40,7 +40,7 @@ const CORVEL_FOES = (() => {
     // (pass 386) the powder boy darts round while the big ones hold your front
     fort: { why: 'the fort\'s gun crews turned out to stop you, their powder boy with them', intro: { line: 'Up, lads! Nobody bothers the Captain!' },
       might: { damage: 0.8 }, foes: [{ enemy: A, at: [0, 6] }, { enemy: H, at: [-6, 5] }, { enemy: P, at: [6, 4] },
-        ...thugs([-3, 2], [3, 2], [-2.5, 4.5], [-6, 1.5], [6, 1.5], [2, 4.5])] },
+        ...thugs([-3, 2], [3, 2], [-6, 1.5], [6, 1.5], [2, 4.5])] },
     dock: { why: 'the last of Brann\'s crew on the pier to his ship', intro: { line: 'Cast off the lines! Hold him on the pier!' },
       might: { damage: 0.8 }, foes: [{ enemy: A, at: [0, 6] }, { enemy: H, at: [-3, 7.5] }, { enemy: P, at: [3, 7.5] },
         ...thugs([-4.5, 1.5], [4.5, 1.5], [-4, 3.5], [4, 3.5], [4, 6], [-4, 6])] },
