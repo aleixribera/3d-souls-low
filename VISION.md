@@ -185,7 +185,9 @@ side by side, and each should feel like the main event.
   (Aleix, 2026-12-05: "All camera transitions should move from the player, smoothly, and return to the player,
   smoothly"). The player never turns the camera ("The mouse is meant to never be used, so the player will never
   rotate the camera by themselves"): it turns itself, smoothly, to sit behind where he runs, straightens up when he
-  runs sideways, faces the way on after a fight, and never shakes ("the camera should be smooth remember").
+  runs sideways, straightens to where he faces when he stops or turns ("it should straighten to where the character
+  is looking as well", 2026-12-05), faces the way on after a fight, and never shakes ("the camera should be smooth
+  remember").
 - **Spectacular bosses.** Each boss is its own idea, with its own meaning and backstory, its own moveset, big effects
   and high-quality animation. No two bosses share attacks. Big effects on impacts, signature moments and phase
   changes; during a wind-up nothing covers the boss's body or weapon (Aleix, 2026-11-20).

@@ -18,6 +18,13 @@ combat and player fixes reach Boss Rush too, its balance held (`tools/rush-curve
    shaking, the camera should be smooth." Check: a scripted run straight with small left-right taps: camera yaw and
    position have no reversal faster than the player's own turn (no jitter), shown on a video.
 
+13. After v7.307.0 (2026-12-05), first of all: "One last camera tweak, it should straighten to where the character is
+    looking as well, and on the tutorial area, I am having trouble completing the missions because of the camera as
+    well." The camera settles behind where the player faces, not only where he runs, when he stops or turns on the
+    spot. Check: a scripted turn on the spot and a stop after a sideways run: within 1.5 s the camera sits within 20
+    degrees of behind his facing, smoothly; and a fresh reader plays every tutorial task on the keyboard alone and
+    names no task the camera made hard (each task's target in view while doing it, a frame per task).
+
 ## Teaching and reading
 
 4. "The ship is not intuitive, although it has the camera showing it, we have to add something that makes the player
