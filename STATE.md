@@ -3,6 +3,7 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
+- 399 (Music): S5 island, boss tracks met.
 - 400 (S5 Mosshorn): careless 10/30, fresh stuck 0, tries 4.0; door `wip/pass-400` after 399's track; stair 4.
 - Hushfall: 395 foes met; 402 Echo replay, bells cut, Pincer; halves 33/42%; Warden tries 3.4-5.3; finished 0/3 (BACKLOG).
 - 392 (Camera, notes 1-3, 2 of 2): met; sights, boat after helm scene; walk hidden 7->4, cut 10->2 (open: beach corner).
@@ -24,7 +25,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - S4b: Antlered Hunger (288; 375 met to the sheet; 379 four legs, moves cut), Bertil (289, 358), King's Blade (291, BACKLOG). 9 to go.
 - Judge won: Agathe, Ringer, Tree, Gemini, Ostrey, Hollis, Oswin, Castellans, Bertil
 - Speed: P1 2/2 (301), open: Gull Rock 1st frame, card; 377 warm browser; 390 met: CI 6-7 min, walk tools faster
-- Rush waits on S4, then restarts at R5a; bug fixes only until then.
+- Rush waits on S4, then R5a; bug fixes only.
 
 ## Works
 
