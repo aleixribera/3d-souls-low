@@ -766,6 +766,7 @@ const GAME_FILES = [
   'data/hushfall-kinds.js',   // (pass 395) Hushfall's own foes: the Echo, the Timekeeper, the Temple Dog and the Carillon
   'data/mosshorn-kinds.js',   // (pass 396) Mosshorn's own foes: the Crew, the Barrelback, the Capman and the Yearling
   'data/corvel-kinds.js',   // (pass 413) Corvel's foes for freeflow: the Dock Thug (crowd) and the Anchor Hauler (the door Brute's replacement)
+  'data/wreckthrone-kinds.js',   // (pass 436) the Wreck Throne's own foes: the Deckhand, the Topman, the Elder and the Ship's Surgeon
   'data/bosses/bell-warden.js',
   'data/bosses/giant-skeleton.js',
   'data/bosses/aldric.js',
@@ -796,6 +797,8 @@ const GAME_FILES = [
   'levels/mosshorn.js',   // island 2, the Antlered Hunger's sinkhole: the block-out (PLAN S5)
   'levels/hushfall-foes.js',   // (pass 371) who fights at each of Hushfall's spots
   'levels/hushfall.js',   // Hushfall, the Bell Warden's island: the block-out (PLAN S5), behind #dev
+  'levels/wreckthrone-foes.js',   // (pass 436) who fights on each of the Wreck Throne's wrecks
+  'levels/wreckthrone.js',   // the Wreck Throne, Aldric's island (PLAN S5)
   'data/levels.js',
   'levels/kit-shifts.js',   // the arena kit's greybox rooms add themselves to the test levels
   'levels/kit-rooms.js',
@@ -819,7 +822,7 @@ const GAME_FILES = [
   'baked/wanderer.js',
   'baked/hollow.js',
   'baked/knight.js',
-  'baked/rogue.js', 'baked/executioner.js', 'baked/corvel-crew.js', 'baked/corvel-foes.js', 'baked/captain.js', 'baked/hunger.js', 'baked/hookrock-foes.js', 'baked/hushfall-foes.js', 'baked/hushfall-places.js', 'baked/mosshorn-foes.js', 'baked/corvel-kinds.js', 'baked/young-pirate.js', 'baked/bellwarden.js', 'baked/giant.js', 'baked/aldric.js', 'baked/ostrey.js', 'baked/castellans.js', 'baked/ringer.js', 'baked/hollis.js', 'baked/oswin.js', 'baked/agathe.js', 'baked/kindling-tree.js', 'baked/kings-blade.js', 'baked/vesper.js',
+  'baked/rogue.js', 'baked/executioner.js', 'baked/corvel-crew.js', 'baked/corvel-foes.js', 'baked/captain.js', 'baked/hunger.js', 'baked/hookrock-foes.js', 'baked/hushfall-foes.js', 'baked/hushfall-places.js', 'baked/wreckthrone-foes.js', 'baked/mosshorn-foes.js', 'baked/corvel-kinds.js', 'baked/young-pirate.js', 'baked/bellwarden.js', 'baked/giant.js', 'baked/aldric.js', 'baked/ostrey.js', 'baked/castellans.js', 'baked/ringer.js', 'baked/hollis.js', 'baked/oswin.js', 'baked/agathe.js', 'baked/kindling-tree.js', 'baked/kings-blade.js', 'baked/vesper.js',
   'baked/straw-dummy.js',   // the Gull Rock yard's straw dummies (js/levels/gull-rock.js)
   'baked/hound.js',   // the Grave Hound summon's own model (js/summon-beasts.js)
   'baked/guardian.js',   // the Stone Guardian summon's own model (js/summon-figures.js)
@@ -909,7 +912,7 @@ const GAME_FILES = [
   'style-lab.js',   // ?style=<id>: the art style exploration (PLAN.md item 4); nothing without it
   'ultra-fx.js',
   'ultra-boss.js',
-  'ring-waves.js',
+  'ring-waves.js', 'mend-view.js',   // (pass 436) mend-view: a fallen foe's mending clock
   'bell-view.js',
   'lantern-view.js',   // (pass 409) the lanterns, the checkpoints (js/world.js levelLanterns)
   'area-marks.js',

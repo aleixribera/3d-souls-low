@@ -26,6 +26,9 @@
 //                                  floor, unseen and untouchable, bursting up with a hop over `rise` s; `still` stood
 //                                  as part of the place (a statue, a mushroom), no zone alert stirs it. It hides again
 //                                  once it has gone home.
+//     raise  { range, speed, time }   (pass 436, the Wreck Throne's Surgeon) while one of its own fight lies mending (a
+//                                  zone member's `rise`, Enemy.fallMending) within `range` m, it goes to the body at `speed`
+//                                  times its own and, stood over it `time` s unstruck, stands it up at once (Enemy.riseNow)
 //     riot   { prey }              (pass 387) whom it goes for in a riot (a zone's `riot`, js/riot.js): `nearest`, `weakest`
 //                                  (whoever is losing: the lowest share of its bar) or `strongest` (the biggest bar)
 //   }
@@ -106,6 +109,7 @@ const FoeMoves = (() => {
   // CHASE, not striking: the wanted velocity [x, z] from the walk's (tx, tz) and its blocks. May begin a pounce.
   function chase(e, player, dist, dt, tx, tz) {
     const M = e.def.moves, A = M.approach, s = style(e), want = e.holdDistance();
+    if (M.raise && raise(e, dt)) return V;
     e.pounceRest = Math.max(0, e.pounceRest - dt);
     if (M.pounce && s !== 'still' && pounce(e, player, dist, dt)) { V[0] = e.vx; V[1] = e.vz; return V; }
     const a = Math.atan2(e.x - player.x, e.z - player.z), rx = Math.sin(a), rz = Math.cos(a), ux = Math.cos(a), uz = -Math.sin(a);
@@ -164,6 +168,21 @@ const FoeMoves = (() => {
     }
     if (goal !== null) toward(e, player, goal, M.flank ? M.flank.weight : M.pack.weight, dist, V);
     return inward(e, player, V);
+  }
+  // (pass 436) `raise`: to the nearest of its own fight lying mending, and over it; true while it goes to one (V its velocity).
+  function raise(e, dt) {
+    const R = e.def.moves.raise;
+    let to = null, best = R.range;
+    for (const k of e.kin || []) if (k !== e && k.mending && k.alive()) { const d = Math.hypot(k.x - e.x, k.z - e.z); if (d < best) { best = d; to = k; } }
+    if (!to) { e.raiseT = 0; return false; }
+    e.yaw = turnToward(e.yaw, Math.atan2(to.x - e.x, to.z - e.z), e.def.turnRate * dt);
+    if (best > CONFIG.enemy.raiseReach) {
+      const k = e.def.speed * R.speed / best; V[0] = (to.x - e.x) * k; V[1] = (to.z - e.z) * k; e.raiseT = 0;
+      return true;
+    }
+    V[0] = V[1] = 0; e.vx = e.vz = 0;
+    if ((e.raiseT += dt) >= R.time) { e.raiseT = 0; to.riseNow(); events.emit('foeRaised', { enemy: to, by: e }); }
+    return true;
   }
   // A pounce: a leap that lands it just inside its shortest reach, facing the player.
   function pounce(e, player, dist, dt) {

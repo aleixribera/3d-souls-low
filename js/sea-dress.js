@@ -13,7 +13,9 @@
 //            down into the sea (`piles`), bollards at the corners and a rope rail along their 'rail' edges.
 //   ships    [{ id, at: [x, z], yaw, len, beam, deck, colours..., burning, list }]: a lofted hull (bow along `yaw`, its deck
 //            at y `deck`), a wale, gun ports, a mast with two yards and a bellied sail, stays and a flag. `burning`: blackened,
-//            listing by `list` (radians), its sail burnt to rags, fire along the deck and smoke over it.
+//            listing by `list` (radians), its sail burnt to rags, fire along the deck and smoke over it. `wreck` (pass 436,
+//            the Wreck Throne): an old wreck, still: no stern house, her mast broken off at `mast` with no yards, her sail
+//            rags, her hull `keel` m deep under her deck (not down to the sea: she lies on others), pitched by `pitch`.
 //   bridges  [{ rooms, from, to, width, posts }]: rope bridges over `unseen` rooms and ramps (pass 423, ropeBridges below).
 //   stacks   [[x, z, r, top]]: columns of rock standing out of the sea, walked by nobody (pass 423).
 //   columns  { width, out, drop, rise, crowns } (pass 427): every rock outline (its land and its stacks) drawn as a
@@ -509,23 +511,32 @@ void main() {
   }
   // A ship, in its own frame (bow toward -z, the deck at y 0), as a group placed at `at` facing `yaw`.
   function ship(G, S, H, seaY) {
-    const C = H.colors, g = new THREE.Group(), L = S.len, B = S.beam, free = S.deck - seaY, sheer = 0.9, burnt = !!S.burning;
-    const hullC = burnt ? C.charred : S.hull, waleC = burnt ? C.charredWale : S.wale;
+    const C = H.colors, g = new THREE.Group(), L = S.len, B = S.beam, free = S.wreck && S.keel ? Math.min(S.keel, S.deck - seaY) : S.deck - seaY, sheer = 0.9, burnt = !!S.burning || !!S.wreck;
+    const wreck = !!S.wreck;
+    const hullC = wreck ? S.hull : burnt ? C.charred : S.hull, waleC = wreck ? S.wale : burnt ? C.charredWale : S.wale;
     const hull = mesh(g, hullGeo(L, B, 1.1 + free + 1.6, sheer), lit(hullC, { side: THREE.DoubleSide })); hull.position.y = 1.1;
     mesh(g, bandGeo(L * 1.004, B * 1.035, 0.55, sheer), lit(waleC)).position.y = -0.05;
     mesh(g, bandGeo(L * 1.006, B * 1.04, 0.3, sheer), lit(burnt ? C.charred : S.trim)).position.y = 1.15;   // the gunwale's cap
-    const deck = mesh(g, deckGeo(L, B), lit(burnt ? C.charredDeck : 0xffffff, burnt ? {} : { map: planksTexture(C) })); deck.position.y = 0.01;
+    const deck = mesh(g, deckGeo(L, B), lit(burnt && !wreck ? C.charredDeck : 0xffffff, burnt && !wreck ? {} : { map: planksTexture(C) })); deck.position.y = 0.01;
     const parts = [];
-    parts.push({ geo: box(0, 1.0, L / 2 - 2.3, B * 0.84, 2.0, 3.6), tint: burnt ? C.charred : S.castle });   // the stern house
-    parts.push({ geo: box(0, 2.08, L / 2 - 2.3, B * 0.9, 0.18, 4.0), tint: burnt ? C.charred : S.trim });
+    if (!wreck) {
+      parts.push({ geo: box(0, 1.0, L / 2 - 2.3, B * 0.84, 2.0, 3.6), tint: burnt ? C.charred : S.castle });   // the stern house
+      parts.push({ geo: box(0, 2.08, L / 2 - 2.3, B * 0.9, 0.18, 4.0), tint: burnt ? C.charred : S.trim });
+    }
     for (let z = -L / 2 + 6; z <= L / 2 - 5; z += 2.8) for (const sx of [-1, 1])   // gun ports, their lids hinged open
       parts.push({ geo: box(sx * (halfBeam((L / 2 - z) / L, B) + 0.02), -0.9, z, 0.12, 0.6, 0.7), tint: C.port },
                  { geo: box(sx * (halfBeam((L / 2 - z) / L, B) + 0.18), -0.45, z, 0.06, 0.32, 0.74), tint: waleC });
-    for (const z of [L / 2 - 3.4, L / 2 - 1.6]) for (const sx of [-1, 1]) parts.push({ geo: box(sx * B * 0.43, 1.15, z, 0.1, 0.55, 0.8), tint: burnt ? C.fireGlow : S.window });
-    parts.push({ geo: box(0, 1.15, L / 2 + 0.02, B * 0.5, 0.55, 0.1), tint: burnt ? C.fireGlow : S.window });   // the stern windows
+    if (!wreck) {
+      for (const z of [L / 2 - 3.4, L / 2 - 1.6]) for (const sx of [-1, 1]) parts.push({ geo: box(sx * B * 0.43, 1.15, z, 0.1, 0.55, 0.8), tint: burnt ? C.fireGlow : S.window });
+      parts.push({ geo: box(0, 1.15, L / 2 + 0.02, B * 0.5, 0.55, 0.1), tint: burnt ? C.fireGlow : S.window });   // the stern windows
+    }
     mesh(g, merge(parts), painted());
     const mastH = S.mast || 19, mz = -L * (S.mastAt ?? 0.06);   // `mastAt`: the mast's share of her length from the middle toward the bow
-    const spars = [
+    const spars = wreck ? [   // (pass 436) a broken mast, its stump splintered, the bowsprit snapped short
+      { geo: cyl(0, mastH / 2, mz, 0.34, mastH, 10, 0.26), tint: S.spar },
+      { geo: rod([0.1, mastH - 0.2, mz], [0.5, mastH + 1.2, mz + 0.3], 0.12), tint: S.spar },
+      { geo: rod([0, 1.2, -L / 2 + 1.6], [0, 2.6, -L / 2 - 1.8], 0.16), tint: S.spar },
+    ] : [
       { geo: cyl(0, mastH / 2, mz, 0.3, mastH, 10, 0.18), tint: S.spar },
       { geo: rod([-6.4, mastH - 2.6, mz], [6.4, mastH - 2.6, mz], 0.14), tint: S.spar },
       { geo: rod([-5.2, mastH - 11.6, mz], [5.2, mastH - 11.6, mz], 0.14), tint: S.spar },
@@ -536,11 +547,22 @@ void main() {
     // camera of a player walking aboard (pass 238).
     const shroud = halfBeam((L / 2 - (mz - 2)) / L, B) - 0.3;   // (pass 329) the shrouds end on her gunwale where the mast stands, forward too
     const braces = S.room ? [] : [[[-6.3, mastH - 2.6, mz], [-B / 2 + 0.3, 1.1, mz + 1.5]], [[6.3, mastH - 2.6, mz], [B / 2 - 0.3, 1.1, mz + 1.5]]];
-    if (!burnt) for (const [a, b] of [[[0, mastH, mz], [0, 4.4, -L / 2 - 5.2]], [[0, mastH, mz], [0, 2.1, L / 2 - 0.8]], ...braces,
+    if (!burnt && !wreck) for (const [a, b] of [[[0, mastH, mz], [0, 4.4, -L / 2 - 5.2]], [[0, mastH, mz], [0, 2.1, L / 2 - 0.8]], ...braces,
       [[0, mastH - 5.4, mz], [-shroud, 1.1, mz - 2]], [[0, mastH - 5.4, mz], [shroud, 1.1, mz - 2]]])
       spars.push({ geo: rod(a, b, 0.045, 4), tint: S.rope });
     mesh(g, merge(spars), painted());
     // The sail, bellied toward the bow; a broad band across it. A burnt one: rags off the upper yard.
+    if (wreck) {   // (pass 436) a wreck: a rag of sail off the stump, nothing more
+      const rag = new THREE.PlaneGeometry(3, 4, 3, 4), Rp = rag.attributes.position;
+      for (let i = 0; i < Rp.count; i++) { const x = Rp.getX(i), y = Rp.getY(i); Rp.setZ(i, Math.sin(x * 1.3 + y) * 0.25); if (y < 0) Rp.setY(i, y + (noise(x * 1.7, 5) - 0.5) * 1.6); }
+      rag.computeVertexNormals();
+      mesh(g, rag, lit(S.sail, { side: THREE.DoubleSide })).position.set(0.9, mastH - 2.4, mz + 0.4);
+      g.position.set(S.at[0], S.deck, S.at[1]); g.rotation.order = 'YXZ'; g.rotation.y = S.yaw + Math.PI;
+      if (S.list) g.rotation.z = S.list;
+      if (S.pitch) g.rotation.x = S.pitch;
+      G.add(g);
+      return g;
+    }
     const sailH = burnt ? 3.2 : 8.6, sail = new THREE.PlaneGeometry(12, sailH, 12, 8), P = sail.attributes.position;
     for (let i = 0; i < P.count; i++) {
       const x = P.getX(i), y = P.getY(i), u = x / 6, v = y / (sailH / 2);
@@ -692,9 +714,9 @@ void main() {
     if (H.columns && H.columns.crowns) crowns(G, H, def);
     (H.ships || []).forEach((S, i) => {
       const g = ship(G, S, H, seaY), fwd = new THREE.Vector3(Math.sin(S.yaw), 0, Math.cos(S.yaw));
-      const along = Math.abs(fwd.x) > Math.abs(fwd.z), hull = st.sea.hulls[i];
-      hull.set(S.at[0], S.at[1], along ? S.len / 2 : S.beam / 2, along ? S.beam / 2 : S.len / 2);
-      st.ships.push({ id: S.id, group: g, base: g.position.clone(), fwd, hull, hx: S.at[0], hz: S.at[1], bob: !S.burning && !S.room, seed: i * 1.7 });
+      const along = Math.abs(fwd.x) > Math.abs(fwd.z), hull = st.sea.hulls[i];   // the sea's foam knows the first MAX_HULLS
+      if (hull) hull.set(S.at[0], S.at[1], along ? S.len / 2 : S.beam / 2, along ? S.beam / 2 : S.len / 2);
+      st.ships.push({ id: S.id, group: g, base: g.position.clone(), fwd, hull, hx: S.at[0], hz: S.at[1], bob: !S.burning && !S.room && !S.wreck, seed: i * 1.7 });
     });
     for (const [x, z, yaw] of H.boats || []) rowboat(G, x, z, yaw, seaY, H.colors);
     if (H.pieces && typeof BAKED !== 'undefined') pieces(G, H);
@@ -720,7 +742,7 @@ void main() {
       const s = st.ships[i], d = sail && sail.ship === s.id ? sail.offset : 0;
       s.group.position.set(s.base.x + s.fwd.x * d, s.base.y + (s.bob ? Math.sin(t * 0.9 + s.seed) * 0.06 : 0), s.base.z + s.fwd.z * d);
       if (s.bob) s.group.rotation.z = Math.sin(t * 0.7 + s.seed) * 0.012;
-      s.hull.x = s.hx + s.fwd.x * d; s.hull.y = s.hz + s.fwd.z * d;
+      if (s.hull) { s.hull.x = s.hx + s.fwd.x * d; s.hull.y = s.hz + s.fwd.z * d; }
     }
     const lit = !!st.helm && typeof storyRun !== 'undefined' && storyRun.active() && storyRun.run.done;
     if (st.helm) {

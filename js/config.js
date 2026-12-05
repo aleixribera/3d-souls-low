@@ -442,6 +442,7 @@ const CONFIG = {
            attackFacing: 0.4,        // must face the player within this angle (rad) to start an attack
            deathFade: 2.0, poiseResetTime: 5,
            riseTime: 1.5, leapVelocity: 6.5, leapSpeed: 6.5, leapTime: 0.5,
+           raiseReach: 1.8,     // (pass 436) m from a mending body a `raise` foe stands over it to raise it (js/foe-moves.js)
            ambushHop: 2.4,      // (pass 252) a zone's ambusher springing down onto its `drop` rises this many m first, over its cover
            patrolSpeedMul: 0.42, returnSpeedMul: 0.8, homeArrive: 0.6,
            // (pass 407) a foe walking home that gets no nearer for this many s (it walks straight, so another floor or a wall
@@ -1106,6 +1107,7 @@ const CONFIG = {
     // `fade` s after it closes. A boss's binding circle (a phase's `tether`, js/tether.js): its line `width` m, the
     // flash and `dust` when it breaks.
     ringWave: { color: 0xf0e2c0, opacity: 0.8, fade: 0.3, pool: 6 },
+    mendRing: { color: 0xffc860, opacity: 0.85, width: 0.16, pad: 0.45, pool: 8 },   // (pass 436) a foe falling mending (js/mend-view.js): a gold clock round it, closing as it mends
     // A ground area attack's whole reach on the floor from the start of its wind-up (js/area-marks.js, CONFIG.area, pass 93):
     // its line and fill at `opacity`, gone `fade` s after its strike; `pool` marks at once. Its colour is its own (PLAN R4):
     // an acid yellow-green, away from the wind-up glow's blue (windupGlow), the heavy's amber, the unparryable's red and

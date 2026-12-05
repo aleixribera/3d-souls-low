@@ -930,8 +930,12 @@ function validateData({ visual = true } = {}) {
     if (d.moves !== undefined) {   // (pass 374) foe movement as data (js/foe-moves.js); its header says what each block does
       const M = d.moves, A = M && M.approach, pair = v => Array.isArray(v) && v.length === 2 && v.every(num) && v[0] >= 0 && v[0] <= v[1];
       const share = v => num(v) && v >= 0 && v <= 1, tag = `Enemy "${d.id}": moves`;
-      need(M && typeof M === 'object' && Object.keys(M).every(k => ['approach', 'pounce', 'flank', 'pack', 'hide', 'riot'].includes(k)) && !d.phases,
-        `${tag} holds only approach, pounce, flank, pack, hide and riot, and never on a boss with phases.`);
+      need(M && typeof M === 'object' && Object.keys(M).every(k => ['approach', 'pounce', 'flank', 'pack', 'hide', 'riot', 'raise'].includes(k)) && !d.phases,
+        `${tag} holds only approach, pounce, flank, pack, hide, riot and raise, and never on a boss with phases.`);
+      // (pass 436) raise: to a body of its own fight lying mending (a zone member's `rise`), and stands it up
+      if (M && M.raise !== undefined) need(M.raise && Object.keys(M.raise).every(k => ['range', 'speed', 'time'].includes(k)) && num(M.raise.range) && M.raise.range >= 2 && M.raise.range <= 40
+        && num(M.raise.speed) && M.raise.speed > 0 && M.raise.speed <= 3 && num(M.raise.time) && M.raise.time >= 0.3 && M.raise.time <= 5 && num(CONFIG.enemy.raiseReach) && CONFIG.enemy.raiseReach > 0,
+        `${tag}.raise needs range (m, 2 to 40), speed (of its own, up to 3) and time (s stood over the body, 0.3 to 5); CONFIG.enemy.raiseReach above 0.`);
       if (M && M.riot !== undefined) need(M.riot && Object.keys(M.riot).every(k => k === 'prey') && ['nearest', 'weakest', 'strongest'].includes(M.riot.prey),
         `${tag}.riot is { prey: nearest, weakest or strongest } (whom it goes for in a riot, js/riot.js).`);
       if (A !== undefined) {
@@ -1854,6 +1858,10 @@ function validateRooms(L, where, need, num, visual = true) {
     if ('still' in g) need(g.still === true && g.hear > 0, `${tag}: still (true) is a fight only a noise wakes: it needs hear.`);
     for (const m of g.enemies || []) if ('hear' in m) need(num(m.hear) && m.hear >= 0 && m.hear <= 4 && !!L.noise, `${tag}: a foe's hear is 0-4, in a level with noise.`);
     if ('bells' in g) need(!!L.bells, `${tag}: bells names the bells it fights beside, in a level that hangs them.`);   // (pass 391)
+    // (pass 436) a foe's `rise`: beaten, it lies mending `time` s and stands with `hp` of its bar unless struck down there (js/enemy.js)
+    for (const m of g.enemies || []) if ('rise' in m) need(m.rise && Object.keys(m.rise).every(k => k === 'time' || k === 'hp') && num(m.rise.time) && m.rise.time >= 1.5 && m.rise.time <= 15
+      && num(m.rise.hp) && m.rise.hp > 0 && m.rise.hp <= 1 && !(ENEMY_BY_ID[m.enemy] && isBossDef(ENEMY_BY_ID[m.enemy])) && !m.boss,
+      `${tag}: a foe's rise is { time (s it lies mending, 1.5 to 15), hp (the share of its bar it stands with, above 0 to 1) }, never on a boss.`);
     for (const m of g.enemies || []) if ('toll' in m) need(num(m.toll) && m.toll >= 0.2 && m.toll <= 6 && !!L.bells, `${tag}: a foe's toll is how long a bell's toll downs it, 0.2-6 s, in a level with bells.`);   // (pass 391)
     if ('floor' in g) need(num(g.floor), `${tag}: floor is the y a player fights it on.`);
     need(Array.isArray(g.enemies) && g.enemies.length > 0, `${tag}: needs at least one enemy.`);
@@ -2074,7 +2082,7 @@ function validateHarbour(L, where, need, num, visual) {
   const S = H.sea;
   need(['shallow', 'mid', 'deep', 'foam', 'mark'].every(k => hex(S[k])) && num(S.marks) && Array.isArray(S.centre) && S.centre.length === 2 && S.centre.every(num) && num(S.size) && S.size > 0,
     `${tag} sea: shallow, mid, deep, foam and mark colours, marks, centre [x, z] and size.`);
-  need((H.land || []).length + (H.decks || []).length <= 12 && (H.ships || []).length <= 4, `${tag}: at most 12 land and decks and 4 ships (the sea's shader sees that many shores).`);
+  need((H.land || []).length + (H.decks || []).length <= 12 && (H.ships || []).filter(Sh => !Sh.wreck).length <= 4, `${tag}: at most 12 land and decks and 4 ships that are no wreck (the sea's shader sees that many shores; a wreck past them lies with no foam, pass 436).`);
   const NEED = ['wall', 'weed', 'coping', 'rock', 'rock2', 'rock3', 'grass', 'plank', 'plank2', 'plank3', 'dark', 'beam', 'pile', 'bollard', 'post', 'rope',
     'port', 'boat', 'boatSeat', 'wheel', 'island', 'islandTop', 'charred', 'charredWale', 'charredDeck', 'charredSail', 'fireGlow'];
   need(H.colors && typeof H.colors === 'object' && NEED.every(k => hex(H.colors[k])), `${tag}: colors needs a colour for each of ${NEED.join(', ')}.`);
@@ -2084,8 +2092,9 @@ function validateHarbour(L, where, need, num, visual) {
   need((H.decks || []).every(d => (!('piles' in d) || typeof d.piles === 'boolean') && (!('bollards' in d) || (Array.isArray(d.bollards) && d.bollards.every(b => Array.isArray(b) && b.length === 2 && b.every(num))))),
     `${tag}: a deck's piles is true or false, its bollards a list of [x, z].`);
   for (const Sh of H.ships || []) need(['hull', 'wale', 'trim', 'castle', 'sail', 'flag', 'window', 'spar', 'rope'].every(k => hex(Sh[k])) && (!('stripe' in Sh) || hex(Sh.stripe))
-    && (!('mast' in Sh) || (num(Sh.mast) && Sh.mast > 4)) && (!('mastAt' in Sh) || (num(Sh.mastAt) && Math.abs(Sh.mastAt) <= 0.4)) && (!('list' in Sh) || (num(Sh.list) && Math.abs(Sh.list) < 0.6)) && (!('burning' in Sh) || typeof Sh.burning === 'boolean'),
-    `${tag} ship "${Sh.id}": hull, wale, trim, castle, sail, flag, window, spar and rope colours (stripe optional), mast above 4 m, mastAt within 0.4 of the middle, list under 0.6, burning true or false.`);
+    && (!('mast' in Sh) || (num(Sh.mast) && Sh.mast > 4)) && (!('mastAt' in Sh) || (num(Sh.mastAt) && Math.abs(Sh.mastAt) <= 0.4)) && (!('list' in Sh) || (num(Sh.list) && Math.abs(Sh.list) < 0.6)) && (!('burning' in Sh) || typeof Sh.burning === 'boolean')
+    && (!('wreck' in Sh) || Sh.wreck === true) && (!('keel' in Sh) || (Sh.wreck && num(Sh.keel) && Sh.keel > 0)) && (!('pitch' in Sh) || (Sh.wreck && num(Sh.pitch) && Math.abs(Sh.pitch) < 0.6)),
+    `${tag} ship "${Sh.id}": hull, wale, trim, castle, sail, flag, window, spar and rope colours (stripe optional), mast above 4 m, mastAt within 0.4 of the middle, list under 0.6, burning true or false; wreck true, and only a wreck has keel (m, above 0) and pitch (under 0.6).`);
   for (const k of ['boats', 'islands', 'clouds']) need(!(k in H) || (Array.isArray(H[k]) && H[k].every(a => Array.isArray(a) && a.every(num))), `${tag}: ${k} must be a list of number lists.`);
   need(!('fires' in H) || (Array.isArray(H.fires) && H.fires.every(f => Array.isArray(f) && f.length === 4 && f.every(num) && f[3] > 0)), `${tag}: fires must be a list of [x, z, y, size above 0].`);
 }

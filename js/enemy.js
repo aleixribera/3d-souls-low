@@ -187,6 +187,7 @@ class Enemy {
     this.side = opts.side ?? null; this.riotPrey = null;   // (pass 387) its side in its zone's riot, and the foe it fights there (js/riot.js)
     this.arena = opts.arena ?? null;   // a zone member with `arena: true` (v5.1): sees the player only inside its zone's trigger
     this.hear = opts.hear || 0; this.still = !!opts.still;
+    this.rise = opts.rise || null; this.mending = false; this.raiseT = 0;   // (pass 436) its zone member's `rise` ({ time, hp }): beaten, it falls mending and stands again unless finished down (fallMending)
     this.toll = opts.toll || 0;   // (pass 391) its zone member's `toll`: s a bell's toll downs it (js/game-level.js bells); 0 stands through it   // (pass 388) its zone's `hear` and `still`: a level's noise wakes it (js/game-level.js noise)
     this.hidden = !!opts.hidden;       // (pass 274) a zone member out of sight (`hidden: true`): no zone wake or alert stirs it through a wall
     this.lastSeen = null;                            // where it last saw the player: searching, it walks there
@@ -358,6 +359,8 @@ class Enemy {
   // Its health ran out: a boss with another phase kneels into the transition, one set to retreat leaps away; both
   // stay alive (and untouchable). Returns true if it lives on.
   outlast() {
+    if (this.rise && !this.mending && this.state !== ES.EXECUTED && !this.isBoss()) return this.fallMending();   // (pass 436) a Finishing Blow ends it for good
+    this.mending = false;
     this.hp = 0; this.hitbox = null;
     const next = !this.lastPhase() && this.baseDef.phases[this.phaseIds[this.phase + 1]];
     if (next && !next.at && !next.alone) {   // a mid-bar phase never refills an empty bar (nor one that waits to be left alone)
@@ -377,6 +380,17 @@ class Enemy {
     }
     return false;
   }
+  // (pass 436, the Wreck Throne's rule: docs/story/wreckthrone-progress.md) A zone member's `rise`: its bar run out, it falls
+  // to the floor mending for `rise.time` s (down: STAGGER with downFor, its pose and online frame the toll's), alive, so its
+  // fight is not won; any blow that lands on it there finishes it (takeHit); left alone it stands with `rise.hp` of its
+  // bar (the STAGGER step). A `raise` foe (js/foe-moves.js) stands it up at once (riseNow). True: it lives on.
+  fallMending() {
+    this.hitbox = null; this.hp = 0; this.kx = this.kz = 0;
+    this.setState(ES.STAGGER); this.downFor = this.rise.time; this.mending = true;
+    events.emit('foeMending', { enemy: this, time: this.rise.time });
+    return true;
+  }
+  riseNow() { if (this.mending && this.state === ES.STAGGER) this.downFor = Math.min(this.downFor, this.stateTime); }
   // Debug (Level 5 tools): empty the current health bar at once, as if the last blow landed.
   // Lifesteal (def `lifesteal: { flat, pct }`, v5.9, Malenia): each blow that connects heals `flat` + `pct` of the bar.
   lifesteal() {
@@ -817,7 +831,10 @@ class Enemy {
         if (this.stateTime >= (this.flinchFor || d.flinchTime)) { this.cooldown = Math.max(this.cooldown, d.cooldown[0]); this.setState(ES.CHASE); this.regroup(dist); }
         break;
       case ES.STAGGER:
-        if (this.stateTime >= (this.downFor || this.stunFor || d.staggerTime)) { this.poise = d.poise; this.cooldown = d.cooldown[0]; this.setState(ES.CHASE); }
+        if (this.stateTime >= (this.downFor || this.stunFor || d.staggerTime)) {
+          if (this.mending) { this.mending = false; this.hp = Math.max(1, Math.round(d.hp * this.rise.hp)); events.emit('foeRose', { enemy: this }); }   // (pass 436) up again, mended
+          this.poise = d.poise; this.cooldown = d.cooldown[0]; this.setState(ES.CHASE);
+        }
         break;
       case ES.PARRIED:
         if (this.panicking && this.stateTime >= d.panic.after) { [tx, tz] = this.panicRun(player, dt); if (!this.alive()) break; }
@@ -1553,6 +1570,12 @@ class Enemy {
       return { died: false };
     }
     if (this.invulnerable()) return { died: false };
+    this.raiseT = 0;   // (pass 436) struck off the body it was raising (js/foe-moves.js raise)
+    if (this.mending) {   // (pass 436) finished where it fell: it stays down
+      this.mending = false; this.hitbox = null; this.setState(ES.DEAD);
+      events.emit('foeFinished', { enemy: this, x: this.x, y: this.y, z: this.z });
+      return { died: true };
+    }
     if (strike.stun && !this.isBoss()) return this.stunned(strike, kx, kz);   // (pass 420) the stun: through any guard or armour
     const def = this.def;
     // A hit's `counter` (pass 55, the King's Blade): through its wind-up (from `from` of it) it stands behind its shield;
