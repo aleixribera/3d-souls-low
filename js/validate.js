@@ -190,7 +190,9 @@ function validateData({ visual = true } = {}) {
       'CONFIG.camera.follow.settle: delay, rate, full, dead, respond, accel and turn above 0; dead under full; threat: range, cone and hold above 0, side 0 or more.'); }
   need(num(CONFIG.storyRun.goalLock) && CONFIG.storyRun.goalLock > 0, 'CONFIG.storyRun.goalLock (m) must be positive.');
   need(num(CONFIG.camera.leanRate) && CONFIG.camera.leanRate > 0, 'CONFIG.camera.leanRate must be positive.');
-  { const Ck = CONFIG.camera.keys; need(Ck && ['turn', 'ease', 'recenter', 'hold'].every(k => num(Ck[k]) && Ck[k] > 0), 'CONFIG.camera.keys: turn, ease, recenter, hold positive.'); }
+  { const Ck = CONFIG.camera.keys; need(Ck && ['recenter', 'hold'].every(k => num(Ck[k]) && Ck[k] > 0), 'CONFIG.camera.keys: recenter, hold positive.'); }
+  { const Ss = CONFIG.camera.sidestep; need(Ss && num(Ss.hold) && Ss.hold > 0 && num(Ss.lateral) && Ss.lateral > 0 && Ss.lateral <= 1, 'CONFIG.camera.sidestep: hold > 0, lateral in (0, 1].'); }
+  { const Gp = CONFIG.camera.group; need(Gp && ['range', 'maxPull', 'lockPull', 'pullRate', 'edge', 'gain', 'turnRate', 'turnEase', 'duelDead', 'crowd', 'pair', 'wideRate', 'centre', 'wide', 'lockTurn', 'maxYaw', 'backRate'].every(k => num(Gp[k]) && Gp[k] > 0) && num(Gp.raise) && num(Gp.margin), 'CONFIG.camera.group: its rates, limits and weights positive.'); }
   { const Cc = CONFIG.camera.clear; need(Cc && [Cc.minHeight, Cc.margin, Cc.probe, Cc.rate, Cc.hold, Cc.ease].every(v => num(v) && v > 0) && Cc.wall > 0 && Cc.wall <= 1 && Cc.flip >= 0 && Cc.flip < 1, 'CONFIG.camera.clear: minHeight, margin (m), probe (rad), rate (rad/s) and hold (s) positive; wall above 0 to 1; flip 0 to under 1.'); }
   need(Number.isInteger(CONFIG.practice.maxGroup) && CONFIG.practice.maxGroup >= 2, 'Practice: maxGroup must be a whole number, 2 or more.');
   const PF = CONFIG.practice.fights;

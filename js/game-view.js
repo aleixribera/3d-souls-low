@@ -184,6 +184,7 @@ Object.assign(Game, {
     let iy = (input.isHeld('up') ? 1 : 0) - (input.isHeld('down') ? 1 : 0), mag = 1;
     const quad = (a, b) => (a > 0) - (a < 0) + 3 * ((b > 0) - (b < 0));
     let held = quad(ix, iy);   // the keys as pressed (not as eased), for the view they keep (below)
+    const kx = ix;   // the keys' own sideways push, for the sidestep (below)
     const ks = this.keySteer || (this.keySteer = { a: null, idle: 0 });
     if (input.peek('roll') || input.peek('light') || input.peek('heavy')) ks.a = null;   // a dash or a blow goes where the keys say now (review)
     const keys = steerKeys(ks, ix, iy, CONFIG.step);   // eased, not snapped
@@ -191,6 +192,16 @@ Object.assign(Game, {
     if (!ix && !iy) { ix = gamepad.move.x; iy = gamepad.move.y; mag = Math.min(1, Math.hypot(ix, iy)); }
     if (!ix && !iy && typeof touch !== 'undefined') { ix = touch.move.x; iy = touch.move.y; mag = Math.min(1, Math.hypot(ix, iy)); }   // the touch stick (js/touch.js)
     if (!keys) held = quad(ix, iy);
+    // (pass 412, docs/combat-freeflow.md "Camera", Aleix: "I also don't like how the current camera always tends to turn as
+    // soon as you move left, even if you wanted to keep looking straight") A sideways push (A or D, alone or with W or S; a
+    // stick pushed `lateral` or more of its way across) is a sidestep for its first `hold` s: he steps sideways still facing
+    // on (`side`, Player's walk keeps his facing) and the camera holds (followRun). Held longer it is a run: he turns, and
+    // the camera swings round behind him, slowly. A boss framed (`lock`) strafes as before.
+    // A stick turned across while it already pushes (steering a run) is a turn, not a sidestep: only one pushed from rest is.
+    const SS = CONFIG.camera.sidestep, lat = keys ? Math.sign(kx) : (Math.abs(ix) >= SS.lateral * Math.hypot(ix, iy) ? Math.sign(ix) : 0);
+    if (lat !== this.sideDir) { this.sideT = !keys && this.sideDir === 0 && this.pushed ? SS.hold : 0; this.sideDir = lat; } else if (lat) this.sideT += CONFIG.step;
+    this.pushed = !!(ix || iy);
+    this.sidestep = !!lat && this.sideT < SS.hold && !this.lock;
     if (!ix && !iy) { this.moveHeld = 0; return { x: 0, z: 0, has: false }; }
     // Up on the stick is up the screen, locked on too (pass 305, Aleix: "a weird camera/movement combo ... makes every
     // single aspect of the game frustrating"): it went along the player-target line while the lock-on camera stands
@@ -208,7 +219,7 @@ Object.assign(Game, {
     const fx = Math.sin(yaw), fz = Math.cos(yaw), sx = Math.sin(side), sz = Math.cos(side);
     const x = fx * iy - sz * ix, z = fz * iy + sx * ix, l = Math.hypot(x, z);
     if (!(l > 1e-6)) return { x: 0, z: 0, has: false };
-    return { x: x / l * mag, z: z / l * mag, has: true };
+    return { x: x / l * mag, z: z / l * mag, has: true, side: this.sidestep };
   },
 
   // (pass 410, docs/combat-freeflow.md "Inputs": no lock-on keys) Looking round by hand takes the camera: a lock (a foe's
@@ -228,17 +239,14 @@ Object.assign(Game, {
     this.mouseHold = M.holdTime;
   },
 
-  // (pass 325, Aleix: "the game is meant to be played with 2 hands on the keyboard") The camera keys, each step,
-  // unlocked (a lock frames the fight itself): U and O turn it, easing up to `turn` rad/s and back down (never a jump in
-  // speed), and the run takes the new view as it turns, so W with O steers; I swings it round behind the player's
-  // facing on a critically damped spring. Either holds the auto swing off for a moment, as the mouse does.
+  // (pass 325, Aleix: "the game is meant to be played with 2 hands on the keyboard") The camera key, each step, unlocked
+  // (a boss framed frames the fight itself): I (pad R3) swings it round behind the player's facing on a critically damped
+  // spring, holding the auto swing off for a moment, as the mouse does. (pass 412, docs/combat-freeflow.md "Inputs": U and
+  // O, the keys that turned it, went; the camera turns itself, and the mouse or the right stick turn it by hand.)
   keyLook(dt) {
-    const K = CONFIG.camera.keys, c = this.cam, want = this.lock ? 0 : ((input.isHeld('camLeft') ? 1 : 0) - (input.isHeld('camRight') ? 1 : 0)) * K.turn;
-    c.keyV = (c.keyV || 0) + (want - (c.keyV || 0)) * (1 - Math.exp(-K.ease * dt));
-    if (Math.abs(c.keyV) < 1e-3 && !want) c.keyV = 0;
-    if (c.keyV) { c.yaw += c.keyV * dt; this.lookMoved = true; this.mouseHold = Math.max(this.mouseHold, K.hold); }
+    const K = CONFIG.camera.keys, c = this.cam;
     if (!this.lock && input.consume('recenter')) { c.recenter = true; c.recV = 0; }
-    if (c.recenter && (this.lock || want)) c.recenter = false;
+    if (c.recenter && this.lock) c.recenter = false;
     if (c.recenter) {
       const w = K.recenter, err = angDiff(this.player.yaw, c.yaw);
       c.recV += (w * w * err - 2 * w * c.recV) * dt; c.yaw += c.recV * dt; this.lookMoved = true; this.mouseHold = Math.max(this.mouseHold, K.hold);
@@ -262,9 +270,14 @@ Object.assign(Game, {
     const h = speed > F.minSpeed ? Math.atan2(p.vx, p.vz) : c.yaw;
     c.runYaw = c.runYaw === undefined ? c.yaw : c.runYaw + angDiff(h, c.runYaw) * (1 - Math.exp(-dt / F.heading));
     c.runT = speed > F.minSpeed ? (c.runT || 0) + dt : 0;   // how long he has run: the follow eases in over `start` s, so a tap from still barely turns it
+    // (pass 412) a sidestep (moveInput) is not a run: the camera holds, and a run that grows out of it eases in afresh
+    if (this.sidestep) { c.runYaw = c.yaw; c.runT = 0; }
+    // (pass 412, docs/combat-freeflow.md "Camera": "In a fight it frames the crowd and never chases the player's facing")
+    // foes fighting him in reach, unlocked: frameFight turns the camera, the follow and the settle rest
+    const fight = c.fightN > 0 && !this.lock;
     let want = 0, accel = F.accel, respond = F.respond;
     const way = c.wayOn;
-    if (way && (way.t -= dt) > 0 && this.mouseHold <= 0 && !c.keyV && !c.recenter && p.alive()) {
+    if (way && (way.t -= dt) > 0 && this.mouseHold <= 0 && !c.recenter && p.alive()) {
       // (Aleix: "after fights/events, the camera should stay kind of locked to the point of interest or direction forward
       // ... once the player moves that way, unlock its subtle lock") a soft hold: it turns to the way on and stays there
       // while he stands or turns; it lets go into the follow once he has run toward it for `release` s, or away from it
@@ -293,10 +306,10 @@ Object.assign(Game, {
       // the attacker set off his shoulder (`threat.side` rad, on the side the view already leans), never hidden behind his body
       let goal = p.yaw;
       if (threat) { const to = Math.atan2(threat.x - p.x, threat.z - p.z); goal = to + (angDiff(c.yaw, to) < 0 ? -1 : 1) * S.threat.side; }
-      if (this.mouseHold > 0 || c.keyV || c.recenter) { c.settleOn = false; c.settleFace = goal; }
+      if (this.mouseHold > 0 || c.recenter) { c.settleOn = false; c.settleFace = goal; }
       else if (!still || Math.abs(angDiff(goal, c.settleFace ?? goal)) > S.turn) { c.settleOn = true; c.settleFace = goal; }
       c.settleT = still ? (c.settleT || 0) + dt : 0;
-      const settling = still && c.settleOn && c.settleT >= S.delay && !this.sightDue();   // a sight about to hold wins: no swing one way, then back
+      const settling = still && !fight && c.settleOn && c.settleT >= S.delay && !this.sightDue();   // a sight about to hold wins: no swing one way, then back
       if (!settling) c.settleDir = 0;
       if (settling) {
         const off = angDiff(goal, c.yaw), a = Math.abs(off);
@@ -305,7 +318,7 @@ Object.assign(Game, {
         if (a > S.dead) { want = dir * S.rate * Math.min(1, a / S.full); want *= this.wallYield(want, dist, head); }
         else if (Math.abs(c.followV || 0) < 0.05) { c.settleOn = false; c.settleFace = goal; }   // settled: rests until he moves or turns again
         accel = S.accel; respond = S.respond;
-      } else if (this.mouseHold <= 0 && moving > 0 && c.runYaw !== undefined) {
+      } else if (this.mouseHold <= 0 && moving > 0 && c.runYaw !== undefined && !fight) {
         const off = angDiff(c.runYaw, c.yaw), a = Math.abs(off);
         // straight back at the camera, the turn keeps the side it began on (never a flip at 180 degrees)
         const dir = a > F.back && c.followDir ? c.followDir : Math.sign(off);
@@ -356,7 +369,7 @@ Object.assign(Game, {
     const used = c.sightsUsed || (c.sightsUsed = new Set());
     for (const s of S) if (used.has(s) && Math.hypot(s.x - p.x, s.z - p.z) > s.r * F.sight.rearm) used.delete(s);
     c.stillT = speed <= F.minSpeed && p.grounded ? (c.stillT || 0) + dt : 0;
-    if (c.wayOn || this.lock || this.mouseHold > 0 || c.keyV || c.recenter || !p.alive() || c.stillT < F.sight.still) return;
+    if (c.wayOn || this.lock || this.mouseHold > 0 || c.recenter || !p.alive() || c.stillT < F.sight.still) return;
     for (const { e } of findEnemies(p, this.enemies, { range: CONFIG.camera.group.range })) if (e.fightingPlayer()) return;   // a fight is the lock's, not a sight's
     let best = null, bd = Infinity;   // the nearest (aboard, her wheel before the gangway he came up)
     for (const s of S) {
@@ -499,7 +512,15 @@ Object.assign(Game, {
     if (hard < 1) { c.boom *= hard; c.boomV = 0; x = piv.x + ox * c.boom; z = piv.z + oz * c.boom; c.camY = head + (c.camY - head) * hard; }   // the point on the tested line
     c.pos.set(x, c.camY, z);
     if (snap) c.look.copy(look);
-    else c.look.lerp(look, 1 - Math.exp(-K.lookRate * dt));
+    else c.look.lerp(look, 1 - Math.exp(-this.lookRate() * dt));
+  },
+  // (pass 412) the aim's smoothing (1/s): in a sidestep the same as the camera's own, so aim and camera slide over together
+  // and the view keeps its heading (quicker, the aim ran ahead of the camera and the view turned with the step)
+  // (eased itself, review 412: switched in one step, the aim's speed jumped as a sidestep began or grew into a run)
+  lookRate() {
+    const K = CONFIG.camera, c = this.cam, want = this.sidestep && !this.lock ? K.followRate : K.lookRate;
+    c.lookR = c.lookR === undefined ? want : c.lookR + (want - c.lookR) * (1 - Math.exp(-K.lookRateEase * CONFIG.step));
+    return c.lookR;
   },
   // The share of a boom (ox, oz, rising to `h`) that fits from the pivot (x, z), and from where the player will be
   // (ax, az ahead, `reach` of it through open floor, never through the wall beside him), that one `aheadSlack` looser.
@@ -513,38 +534,83 @@ Object.assign(Game, {
     return clamp(f, 0, 1);
   },
   // (pass 278, Aleix: "The camera must keep showing the player and enemies clearly, even when tight"; docs/story/camera.md)
-  // A fight of several (God of War 2018, Arkham): the boom pulls back as the foes fighting the player spread (`pull` m
-  // per m past `near`, at most `maxPull`), and the foe whose turn it is (js/crowd.js turnHolder) is turned into view
-  // when it stands past `edge` of the half width: unlocked the camera turns toward it, locked the lock's rest moves
-  // toward it (at most `maxYaw` rad), easing back once it is in view. A duel (one foe) keeps the lock's own framing
-  // (Sekiro). Returns the extra boom length.
-  frameFight(dt, snap, dist) {
-    const G = CONFIG.camera.group, c = this.cam, p = this.player;
-    if (typeof camera === 'undefined' || !p) { c.groupPull = 0; c.frameYaw = 0; return 0; }
-    if (!p.alive()) { c.groupPull = (c.groupPull || 0) * Math.exp(-G.pullRate * dt); c.frameYaw = 0; return c.groupPull; }   // eased out, never dropped at once
+  // (pass 412, docs/combat-freeflow.md "Camera": "Wide in a crowd, framing the fight; close behind the player against one
+  // foe or a boss. Always glides, never cuts. In a fight it frames the crowd and never chases the player's facing.") Each
+  // step, the foes fighting the player within `range` m:
+  // - unlocked, the camera's turn is the fight's, not his run's (followRun rests): it turns only to bring a foe that
+  //   stands past `edge` of the half width back in (a crowd too wide for the frame: centred on it), and against one foe
+  //   comes round behind the player facing him, to within `duelDead` rad of the line from him to the foe. Its turn speed eases
+  //   toward `gain` x the shift, at most `turnRate`, at `turnEase` (1/s): a glide, never a whip.
+  // - a crowd (`crowd` foes or more; two count `pair`) widens it: the aim moves `centre` of the way to the foes' middle,
+  //   the boom pulls back `wide` m more, and as far as fits them all in the frame (or `pull` m per m the farthest stands
+  //   past `near`), at most `maxPull`, eased at `pullRate`; the view rises `raise`. Its weight eases at `wideRate`.
+  // - a boss framed (lock): the foe whose turn it is (js/crowd.js turnHolder) moves the lock's rest toward it, at most
+  //   `maxYaw` rad, easing back at `backRate` (pass 278), and a duel keeps the lock's own framing (Sekiro).
+  // Returns the extra boom length; `look` is moved, and `cam.crowd.w` raises the view (updateCamera).
+  frameFight(dt, snap, dist, look) {
+    const G = CONFIG.camera.group, c = this.cam, p = this.player, cw = c.crowd || (c.crowd = { w: 0, x: 0, z: 0 });
+    const q = rate => snap ? 1 : 1 - Math.exp(-rate * dt);
+    if (typeof camera === 'undefined' || !p) { c.groupPull = 0; c.frameYaw = 0; c.fightN = 0; cw.w = cw.x = cw.z = 0; return 0; }
+    if (!p.alive()) {   // eased out, never dropped at once
+      c.groupPull = (c.groupPull || 0) * Math.exp(-G.pullRate * dt); c.frameYaw = 0; c.fightN = 0;
+      c.frameV = (c.frameV || 0) * (1 - q(G.turnEase)); c.yaw += c.frameV * dt;   // a turn under way runs out
+      cw.w *= 1 - q(G.wideRate); cw.x *= 1 - q(G.wideRate); cw.z *= 1 - q(G.wideRate); look.x += cw.x; look.z += cw.z;
+      return c.groupPull;
+    }
     if (this.lock !== c.frameLock) { c.frameLock = this.lock; c.frameYaw = 0; }   // a new lock starts from its own rest
-    const fx = Math.sin(c.yaw), fz = Math.cos(c.yaw), half = Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect);
-    const holder = typeof crowd !== 'undefined' && crowd.turnHolder ? crowd.turnHolder(this.enemies) : null;
-    let n = 0, far = 0, shift = 0;
+    const lock = this.lock, fx = Math.sin(c.yaw), fz = Math.cos(c.yaw), half = Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect), lim = half * G.edge;
+    const holder = lock && typeof crowd !== 'undefined' && crowd.turnHolder ? crowd.turnHolder(this.enemies) : null;
+    let n = 0, far = 0, sx = 0, sz = 0, shift = 0;
     for (const e of this.enemies) {
       if (!e.fightingPlayer() || e.figure) continue;
       const rx = e.x - p.x, rz = e.z - p.z, d = Math.hypot(rx, rz);
       if (d > G.range) continue;
-      n++; far = Math.max(far, d);
+      n++; far = Math.max(far, d); sx += e.x; sz += e.z;
       if (e !== holder) continue;
       // its bearing as the camera sees it (the camera `dist` behind the player)
-      const ahead = rx * fx + rz * fz + dist, lat = rx * fz - rz * fx, a = Math.atan2(lat, Math.max(0.1, ahead)), lim = half * G.edge;
+      const ahead = rx * fx + rz * fz + dist, lat = rx * fz - rz * fx, a = Math.atan2(lat, Math.max(0.1, ahead));
       if (Math.abs(a) > lim) shift = Math.sign(a) * (Math.abs(a) - lim);   // a > 0: it stands where the yaw grows
     }
-    const want = n >= 2 ? clamp((far - G.near) * G.pull, 0, G.maxPull) : 0;
-    c.groupPull = snap || c.groupPull === undefined ? want : c.groupPull + (want - c.groupPull) * (1 - Math.exp(-G.pullRate * dt));
-    if (snap) c.frameYaw = 0;
-    else if (shift) {
-      const turn = clamp(shift, -G.turnRate * dt, G.turnRate * dt);
-      if (this.lock) c.frameYaw = clamp((c.frameYaw || 0) + turn, -G.maxYaw, G.maxYaw);
-      else if (!(this.mouseHold > 0)) c.yaw += turn;
+    c.fightN = lock ? 0 : n;
+    // the crowd's weight, and the aim drawn toward its middle
+    const wWant = lock || n < 2 ? 0 : n >= G.crowd ? 1 : G.pair;
+    cw.w += (wWant - cw.w) * q(G.wideRate);
+    const tx = n ? (sx / n - p.x) * G.centre * cw.w : 0, tz = n ? (sz / n - p.z) * G.centre * cw.w : 0;
+    cw.x += (tx - cw.x) * q(G.wideRate); cw.z += (tz - cw.z) * q(G.wideRate);
+    look.x += cw.x; look.z += cw.z;
+    let fit = 0;
+    if (!lock && n) {   // where each foe stands in the frame: the camera hangs behind the player on the boom, looking at the aim
+      const back = dist + (c.groupPull || 0), cx = p.x - fx * back, cz = p.z - fz * back, vl = Math.hypot(look.x - cx, look.z - cz) || 1;
+      const vx = (look.x - cx) / vl, vz = (look.z - cz) / vl;
+      let lo = Infinity, hi = -Infinity, duel = 0;
+      for (const e of this.enemies) {
+        if (!e.fightingPlayer() || e.figure || Math.hypot(e.x - p.x, e.z - p.z) > G.range) continue;
+        const rx = e.x - cx, rz = e.z - cz, r = (e.bodyRadius ?? e.radius ?? 0.5) + G.margin;
+        const a = Math.atan2(rx * vz - rz * vx, rx * vx + rz * vz), w = Math.atan2(r, Math.max(1, Math.hypot(rx, rz)));
+        lo = Math.min(lo, a - w); hi = Math.max(hi, a + w);
+        // the boom that fits him across the frame: his side offset over tan(lim), less how far past the player he stands
+        const lx = e.x - p.x, lz = e.z - p.z;
+        fit = Math.max(fit, (Math.abs(lx * vz - lz * vx) + r) / Math.tan(lim) - (lx * vx + lz * vz) - dist);
+        const off = angDiff(Math.atan2(e.x - p.x, e.z - p.z), c.yaw);   // one foe: the camera eased round behind the player, facing him
+        if (Math.abs(off) > G.duelDead) duel = off - Math.sign(off) * G.duelDead;
+      }
+      shift = n === 1 && cw.w < 0.05 ? duel : hi - lo > 2 * lim ? (hi + lo) / 2 : hi > lim ? hi - lim : lo < -lim ? lo + lim : 0;
     }
-    if (!shift || !this.lock) c.frameYaw = (c.frameYaw || 0) * Math.exp(-G.backRate * dt);
+    const spread = n >= 2 ? Math.max(0, (far - G.near) * G.pull) : 0;
+    const want = lock ? (n >= 2 ? clamp(spread, 0, G.lockPull) : 0) : n >= 2 ? clamp(Math.max(spread, fit) + G.wide * cw.w, 0, G.maxPull) : 0;
+    c.groupPull = snap || c.groupPull === undefined ? want : c.groupPull + (want - c.groupPull) * q(G.pullRate);
+    if (snap) { c.frameYaw = 0; c.frameV = 0; }
+    else if (lock) {
+      c.frameV = 0;
+      if (shift) c.frameYaw = clamp((c.frameYaw || 0) + clamp(shift, -G.lockTurn * dt, G.lockTurn * dt), -G.maxYaw, G.maxYaw);
+    } else {
+      const v = this.mouseHold > 0 || c.recenter || !n ? 0 : clamp(shift * G.gain, -G.turnRate, G.turnRate);
+      if (this.mouseHold > 0) c.frameV = 0;   // the mouse or the stick has it: the hand's turn alone, as the follow rests
+      c.frameV = (c.frameV || 0) + (v - (c.frameV || 0)) * q(G.turnEase);
+      if (Math.abs(c.frameV) < 1e-4 && !v) c.frameV = 0;
+      c.yaw += c.frameV * dt;
+    }
+    if (!shift || !lock) c.frameYaw = (c.frameYaw || 0) * Math.exp(-G.backRate * dt);
     return c.groupPull;
   },
   // (pass 335, three judges of pass 325: "close in, and against a big boss, the player's body covers the target";
@@ -633,9 +699,9 @@ Object.assign(Game, {
     // the foe instead of sliding the view), turned by a critically damped spring that also carries the line's own turn
     // (no lag in a circle, no dead zone to stick and slip), its turn rate and acceleration capped. Taking, switching and
     // letting go of a lock glide the same way: the framing (aim, pull-back, pitch, shoulder) springs between targets.
-    if (snap) { c.yawV = 0; c.keyV = 0; c.recenter = false; c.followV = 0; c.runYaw = undefined; c.runT = 0; c.wayOn = null; c.boomLen = undefined; }   // nothing turning carries over a snap (a level start, a respawn)
+    if (snap) { c.yawV = 0; c.frameV = 0; c.recenter = false; c.followV = 0; c.runYaw = undefined; c.runT = 0; c.wayOn = null; c.boomLen = undefined; }   // nothing turning carries over a snap (a level start, a respawn)
     if (lock) {   // the camera keys and the follow rest while a lock frames the fight; the run after it starts the follow afresh
-      c.keyV = 0; c.recenter = false; c.followV = 0; c.runYaw = undefined; c.runT = 0; c.followDir = 0;
+      c.frameV = 0; c.recenter = false; c.followV = 0; c.runYaw = undefined; c.runT = 0; c.followDir = 0;
       if (lock.alive()) c.wayOn = null;   // a new fight (a lock on a living foe) drops a way turn still waiting (review, pass 361)
     }
     const lockPitch = lock ? Lk.raise + Math.max(0, pitch) * 0.5 - Math.min(Lk.lookUpMax, Math.max(0, lock.height - 2) * Lk.lookUp) : pitch;
@@ -685,7 +751,8 @@ Object.assign(Game, {
       const moving = clamp(Math.hypot(p.vx, p.vz) / K.moveSpeed, 0, 1), ld = c.ld || (c.ld = { x: 0, z: 0 });
       // lead into the run, eased (pass 361: at once, a left-right tap swung the aim with it, "this whole shaking")
       const lq = snap ? 1 : 1 - Math.exp(-K.leadRate * dt);
-      ld.x += (p.vx / K.moveSpeed * K.lead * moving - ld.x) * lq; ld.z += (p.vz / K.moveSpeed * K.lead * moving - ld.z) * lq;
+      const lead = this.sidestep ? 0 : K.lead * moving;   // (pass 412) a sidestep leads nowhere: the view holds still on it
+      ld.x += (p.vx / K.moveSpeed * lead - ld.x) * lq; ld.z += (p.vz / K.moveSpeed * lead - ld.z) * lq;
       look.x += ld.x; look.z += ld.z;
       this.followRun(dt, snap, moving, dist, base + K.lookHeight);
       if (this.mouseHold <= 0 && moving > 0) {
@@ -695,14 +762,15 @@ Object.assign(Game, {
       // the lean toward the nearest foe, eased (pass 325: a new nearest foe, or one dying, jumped the aim at once)
       const e = this.target(), ln = c.lean || (c.lean = { x: 0, z: 0, w: 0 });
       let lx = 0, lz = 0, lw = 0;
-      if (e && e.alive()) { const dx = e.x - p.x, dz = e.z - p.z; lw = ease(1 - Math.hypot(dx, dz) / K.leanRange); lx = dx * K.leanAmount * lw; lz = dz * K.leanAmount * lw; }
+      if (e && e.alive()) { const dx = e.x - p.x, dz = e.z - p.z; lw = ease(1 - Math.hypot(dx, dz) / K.leanRange) * (1 - (c.crowd ? c.crowd.w : 0)); lx = dx * K.leanAmount * lw; lz = dz * K.leanAmount * lw; }   // a crowd: its middle takes the aim (frameFight)
       const q = snap ? 1 : 1 - Math.exp(-K.leanRate * dt);
       ln.x += (lx - ln.x) * q; ln.z += (lz - ln.z) * q; ln.w += (lw - ln.w) * q;
       look.x += ln.x; look.z += ln.z;
       dist += K.leanPullback * ln.w; pitch += K.leanRaise * ln.w / dist;
       if (c.fr.w > 1e-3 && c.lockPitch !== undefined) pitch = lerp(pitch, c.lockPitch, clamp(c.fr.w, 0, 1));   // a lock let go: its pitch eases back
     }
-    dist += this.frameFight(dt, snap, dist);
+    dist += this.frameFight(dt, snap, dist, look);
+    if (!lock) pitch += c.crowd.w * K.group.raise;   // (pass 412) a crowd: the view rises over it
     // A Finishing Blow: the camera leans in on it, then eases back (CONFIG.finisher.camera).
     const xk = finisher.cameraWeight(this, dt, snap); c.finK = xk;
     if (xk > 0) { dist *= 1 - CONFIG.finisher.camera.push * xk; look.y -= CONFIG.finisher.camera.lower * xk; }
@@ -740,7 +808,7 @@ Object.assign(Game, {
       // A snap (a level start, a respawn) copies: a lerp keeps a NaN forever, so one bad frame followed the camera into
       // every later level (pass 86).
       if (snap) { c.pos.copy(want); c.look.copy(look); }
-      else { c.pos.lerp(want, k); c.look.lerp(look, 1 - Math.exp(-K.lookRate * dt)); }
+      else { c.pos.lerp(want, k); c.look.lerp(look, 1 - Math.exp(-this.lookRate() * dt)); }
       c.pos.x = clamp(c.pos.x, loX, hiX); c.pos.z = clamp(c.pos.z, -limZ, limZ);
       c.pos.y = this.camY(c.pos.x, c.pos.z, c.pos.y, base);   // never through floor or ceiling
     }

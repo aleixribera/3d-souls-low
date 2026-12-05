@@ -2663,14 +2663,38 @@
       crowd.turnHolder = () => e; e.fightingPlayer = () => true;   // engaged, as in a fight
       Game.setLock(null); Game.retarget = false; Game.mouseHold = 0;
       p.x = 0; p.z = 0; e.x = 8; e.z = 1; c.yaw = 0; Game.updateCamera(0, true);
-      const y0 = c.yaw; for (let i = 0; i < 30; i++) Game.frameFight(STEP, false, 4.6);
+      const look = new THREE.Vector3(), y0 = c.yaw; for (let i = 0; i < 30; i++) Game.frameFight(STEP, false, 4.6, look.set(0, 1.5, 0));
       expect.above(c.yaw, y0 + 0.2, `unlocked: the camera turns toward him (${y0.toFixed(2)} to ${c.yaw.toFixed(2)} rad)`);
       c.yaw = 0; Game.setLock(e); Game.retarget = false; c.frameYaw = 0; c.frameLock = e;
-      e.x = 8; e.z = 1; for (let i = 0; i < 30; i++) Game.frameFight(STEP, false, 4.6);
+      e.x = 8; e.z = 1; for (let i = 0; i < 30; i++) Game.frameFight(STEP, false, 4.6, look.set(0, 1.5, 0));
       expect.above(c.frameYaw, 0.1, `locked: the lock's rest moves toward him (${c.frameYaw.toFixed(2)} rad)`);
-      e.x = 0; e.z = 6; c.yaw = 0; for (let i = 0; i < 600; i++) Game.frameFight(STEP, false, 4.6);
+      e.x = 0; e.z = 6; c.yaw = 0; for (let i = 0; i < 600; i++) Game.frameFight(STEP, false, 4.6, look.set(0, 1.5, 0));
       expect.below(Math.abs(c.frameYaw), 0.05, 'in view, it eases back');
     } finally { crowd.turnHolder = real; Game.setLock(null); }
+  });
+  test('camera frames a crowd wide and one foe close, gliding, and never chases his facing in a fight (pass 412)', () => {
+    Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
+    const p = Game.player, c = Game.cam;
+    sim.place(10, 0); p.yaw = Math.PI / 2; c.yaw = Math.PI / 2; Game.setLock(null); Game.mouseHold = 0; Game.updateCamera(0, true);
+    const ring = [[14, 0], [13, 3], [13, -3], [16, 2], [16, -2], [12, 4.5]].map(([x, z]) => { const e = sim.spawn('hollow', x, z, undefined, -Math.PI / 2); e.step = function (dt) { this.stateTime += dt; }; e.fightingPlayer = () => true; return e; });
+    Game.setLock(null);
+    const run = s => { let jolt = 0, lastV = 0, last = c.yaw; for (let i = 0; i < s * 60; i++) { Game.updateCamera(STEP, false); const v = angDiff(c.yaw, last); jolt = Math.max(jolt, Math.abs(v - lastV)); lastV = v; last = c.yaw; } return jolt; };
+    const close = c.pos.distanceTo(new THREE.Vector3(p.x, c.pos.y, p.z));
+    const jolt = run(4);
+    expect.above(c.crowd.w, 0.95, `six foes: a crowd (${c.crowd.w.toFixed(2)})`);
+    expect.above(c.pos.distanceTo(new THREE.Vector3(p.x, c.pos.y, p.z)), close + 1.5, `six foes: the camera stands wide (${close.toFixed(1)} m, then ${c.pos.distanceTo(new THREE.Vector3(p.x, c.pos.y, p.z)).toFixed(1)} m off him)`);
+    expect.below(jolt, 0.004, `it glides there (its turn speed changing at most ${jolt.toFixed(4)} rad a step)`);
+    // every foe on screen
+    const camO = Game.viewCam(); for (const e of ring) { const v = new THREE.Vector3(e.x, e.y + 1, e.z).project(camO); expect.ok(v.z < 1 && Math.abs(v.x) < 1, `a foe at ${e.x}, ${e.z} in the frame (${v.x.toFixed(2)})`); }
+    // he turns about in the fight: the camera does not chase his facing
+    const y0 = c.yaw; p.yaw = y0 + 2; run(2);
+    expect.below(Math.abs(angDiff(c.yaw, y0)), 0.1, `he faces 115 degrees away: the camera holds on the fight (${(angDiff(c.yaw, y0) * 180 / Math.PI).toFixed(1)} deg)`);
+    // the crowd falls to one foe, off to his side: the camera comes close, turning round to him
+    for (const e of ring.slice(1)) { e.fightingPlayer = () => false; e.x = e.z = 400; }
+    const one = ring[0]; one.x = 10; one.z = 4; run(5);
+    expect.below(c.crowd.w, 0.05, `one foe: no crowd (${c.crowd.w.toFixed(2)})`);
+    expect.below(c.groupPull, 0.2, `one foe: close (${c.groupPull.toFixed(2)} m pulled back)`);
+    expect.below(Math.abs(angDiff(c.yaw, Math.atan2(one.x - p.x, one.z - p.z))), CONFIG.camera.group.duelDead + 0.15, `one foe: the camera comes round behind him, facing the foe (${(angDiff(c.yaw, 0) * 180 / Math.PI).toFixed(1)} deg)`);
   });
   test('camera keeps the player in view: it swings off a boss standing on its boom, and off a wall at its back', () => {
     Game.startFight('varn'); sim.begin();
@@ -4477,12 +4501,24 @@
       input.isHeld = a => a === 'up';
       for (let i = 0; i < 60 && Game.cam.wayOn; i++) Game.update(STEP);
       expect.ok(!Game.cam.wayOn, `once he walks that way, the hold lets go (${JSON.stringify(Game.cam.wayOn)}, at ${p.x.toFixed(1)} ${p.z.toFixed(1)}, v ${p.vx.toFixed(2)} ${p.vz.toFixed(2)}, cam ${Game.cam.yaw.toFixed(2)})`);
-      // W with O held: the camera turns, easing in, and the run turns with it (steering)
-      Game.cam.yaw = 0; p.yaw = 0; Game.updateCamera(0, true); input.isHeld = a => a === 'up' || a === 'camRight';
-      let last = 0, lastV = 0, jolt = 0;
-      for (let i = 0; i < 90; i++) { Game.update(STEP); const v = angDiff(Game.cam.yaw, last); jolt = Math.max(jolt, Math.abs(v - lastV)); last = Game.cam.yaw; lastV = v; }
-      expect.ok(Game.cam.yaw < -1.5 && jolt < 0.005, `W and O: the camera turned ${Game.cam.yaw.toFixed(2)} rad in 1.5 s, its speed changing at most ${jolt.toFixed(4)} rad a step`);
-      { const m = real.moveInput.call(Game); expect.below(Math.abs(angDiff(Math.atan2(m.x, m.z), Game.cam.yaw)), 0.05, `and the run turns with it (${angDiff(Math.atan2(m.x, m.z), Game.cam.yaw).toFixed(3)} rad off the view)`); }
+      // (pass 412, Aleix: "the current camera always tends to turn as soon as you move left, even if you wanted to keep looking
+      // straight") A or D tapped 0.25 s from standing is a sidestep: he steps sideways still facing on, and the camera holds
+      // (under 5 degrees, through the tap and 1.5 s after); held, at 0.7 s it is a run: he turns, and the camera swings round
+      for (const key of ['left', 'right']) {
+        sim.place(0, 0); p.vx = p.vz = 0; Game.cam.yaw = 0; p.yaw = 0; Game.updateCamera(0, true); input.isHeld = a => a === key;
+        let most = 0, faced = 0;
+        for (let i = 0; i < 105; i++) { if (i === 15) input.isHeld = () => false; Game.update(STEP); most = Math.max(most, Math.abs(Game.cam.yaw)); faced = Math.max(faced, Math.abs(p.yaw)); }
+        expect.ok(Math.hypot(p.x, p.z) > 0.3, `${key} tapped: he stepped sideways (${p.x.toFixed(2)}, ${p.z.toFixed(2)})`);
+        expect.below(faced, 0.05, `${key} tapped: still facing on (${(faced * 180 / Math.PI).toFixed(1)} deg)`);
+        expect.below(most, 5 * Math.PI / 180, `${key} tapped: the camera held (${(most * 180 / Math.PI).toFixed(1)} deg)`);
+      }
+      sim.place(0, 0); p.vx = p.vz = 0; Game.cam.yaw = 0; p.yaw = 0; Game.updateCamera(0, true); input.isHeld = a => a === 'left';
+      let early = 0;
+      for (let i = 0; i < 40; i++) { Game.update(STEP); early = Math.max(early, Math.abs(Game.cam.yaw)); }
+      for (let i = 40; i < 120; i++) Game.update(STEP);
+      expect.below(early, 5 * Math.PI / 180, `A held: the camera holds through the sidestep (${(early * 180 / Math.PI).toFixed(1)} deg in 0.67 s)`);
+      expect.above(Math.abs(Game.cam.yaw), 0.35, `A held 2 s: he turns and the camera swings round behind him (${(Game.cam.yaw * 180 / Math.PI).toFixed(1)} deg)`);
+      expect.below(Math.abs(angDiff(p.yaw, Math.atan2(p.vx, p.vz))), 0.1, `A held 2 s: he runs left, facing it (${(p.yaw * 180 / Math.PI).toFixed(1)} deg)`);
       // I: the camera swings round behind him
       input.isHeld = () => false; p.yaw = 2; Game.cam.yaw = 0; Game.updateCamera(0, true); input.consume = (orig => k => k === 'recenter' ? (input.consume = orig, true) : orig.call(input, k))(input.consume);
       for (let i = 0; i < 90; i++) Game.update(STEP);

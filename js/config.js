@@ -26,6 +26,7 @@ const CONFIG = {
     lead: 0.45,           // m the aim leads ahead of the player at full speed (unlocked), so the view opens where they go
     leadRate: 2.5,        // (pass 361) 1/s the lead eases at: a quick left-right tap no longer swings the aim (Aleix: "this whole shaking")
     lookRate: 11,         // aim smoothing (1/s): quicker than the position, so the player never drifts out of frame
+    lookRateEase: 6,      // (pass 412) 1/s that smoothing eases at between its rates (a sidestep's is followRate's, js/game-view.js lookRate)
     followRate: 7,        // position smoothing (1/s)
     fitRate: 1.6,         // (pass 264) how fast (1/s) the camera eases to a fight's own distance (a zone's `view`) and back
     // (pass 361, Aleix: "The mouse is meant to never be used, so the player will never rotate the camera by themselves";
@@ -52,9 +53,12 @@ const CONFIG = {
               settle: { delay: 0.03, rate: 2.4, full: 1, dead: 0.08, respond: 9, accel: 5, turn: 0.1, threat: { range: 4, cone: 0.7, side: 0.6, hold: 2.5 } },
               // (pass 392, Game.wallYield) a free turn slows where the boom `probe` rad on fits under `high`, stops by `low`
               wall: { probe: 0.4, low: 0.4, high: 0.8 } },
-    // (pass 325) the camera keys (js/game-view.js keyLook): U/O turn at up to `turn` rad/s, eased at `ease` (1/s); I swings
-    // it behind the player on a spring of `recenter` (1/s); either holds the auto swing off `hold` s.
-    keys: { turn: 1.9, ease: 9, recenter: 7, hold: 1.2 },
+    // (pass 325) the camera key (js/game-view.js keyLook): I (pad R3) swings it behind the player on a spring of `recenter`
+    // (1/s) and holds the auto swing off `hold` s. (pass 412: U and O, which turned it, went with freeflow's inputs.)
+    keys: { recenter: 7, hold: 1.2 },
+    // (pass 412, js/game-view.js moveInput, docs/combat-freeflow.md "Camera") a sideways push (a stick `lateral` or more of
+    // its way across) is a sidestep for its first `hold` s: he keeps his facing, the camera holds; held longer, a run.
+    sidestep: { hold: 0.7, lateral: 0.7 },
     moveSpeed: 3,         // planar speed (m/s) at which the follow and the auto-levelling reach full strength; none standing still
     levelPitch: 0, levelRate: 1.4,   // auto-levelling: the camera height eases back to this pitch (1/s) while the player moves
     leanRange: 11, leanAmount: 0.38, leanPullback: 1.4, leanRaise: 0.5, leanRate: 4,   // leanRate (pass 325): 1/s the lean eases at
@@ -68,10 +72,16 @@ const CONFIG = {
     see: { amount: 0.12, margin: 0.25, rate: 9, cell: 4, edge: 0.8, ink: [0.2, 0.22, 0.26], tone: 1 },
     propMargin: 0.2,      // (pass 268) m the camera keeps off a prop (was 0: it stood 0.3 m from a beach rack, its near plane cutting it)
     refRate: 8,           // how fast the camera's ground height follows stairs and drops (1/s)
-    // (pass 278, js/game-view.js frameFight) A fight of two or more within `range` m: back `pull` m per m the farthest
-    // stands past `near` (at most `maxPull`, eased at `pullRate`); the foe whose turn it is, past `edge` of the half width,
-    // turned into view at up to `turnRate` rad/s (locked: the lock's rest moved, at most `maxYaw`, easing back at `backRate`).
-    group: { range: 10, near: 3, pull: 0.45, maxPull: 3, pullRate: 1.6, edge: 0.75, turnRate: 2.4, maxYaw: 0.9, backRate: 0.8 },
+    // (pass 278, pass 412, js/game-view.js frameFight) The foes fighting him within `range` m. Unlocked, the camera turns to
+    // keep each (its body `margin` m wider) inside `edge` of the half width (a crowd too wide: centred on it), against one
+    // foe round behind him to within `duelDead` rad of the line to it: its turn speed eases at `turnEase` (1/s) toward `gain` x the shift, at most
+    // `turnRate` rad/s. A crowd (`crowd` foes; two weigh `pair`, its weight eased at `wideRate`): the aim goes `centre` of the
+    // way to their middle, the boom back `wide` m more and as far as fits them (or `pull` m per m the farthest stands past
+    // `near`), at most `maxPull`, eased at `pullRate`; the view `raise` higher. A boss framed (lock): pulled back by the
+    // spread up to `lockPull`; the foe whose turn it is moves the lock's rest at up to `lockTurn` rad/s, at most `maxYaw`,
+    // easing back at `backRate`.
+    group: { range: 10, near: 3, pull: 0.45, maxPull: 6, lockPull: 3, pullRate: 1.2, edge: 0.75, margin: 0.3, gain: 2, turnRate: 1.1, turnEase: 3,
+             duelDead: 0.22, crowd: 3, pair: 0.6, wideRate: 1.2, centre: 0.4, wide: 1.6, raise: 0.12, lockTurn: 2.4, maxYaw: 0.9, backRate: 0.8 },
     // (pass 278, js/game-view.js placeBoom, docs/story/camera.md) Room levels: the boom eases in at `inRate` and out at
     // `outRate` (1/s) toward what fits now and from where the player will be `ahead` s on (that one `aheadSlack` looser);
     // only `hardMargin` m from a wall, or `hardFloor` m from a floor or roof, moves it at once. Its height eases at `heightRate`.

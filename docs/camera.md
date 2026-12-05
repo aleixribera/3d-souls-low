@@ -358,3 +358,40 @@ gangway, then W walks up it).
   `docs/camera-406/tutorial-tasks-*.jpg`): a fresh reader named 1 hard task with the plain settle (dodge: the swinging
   dummy behind the camera), 4 when turned straight at the attacker (his body hid it), 2 now: block (the first swing
   starts before the view has turned) and switch (the two dummies stand in one line, far off).
+
+## Pass 412: the freeflow camera (docs/combat-freeflow.md "Camera")
+
+- **A fight frames itself** (`Game.frameFight`, `CONFIG.camera.group`): the foes fighting the player within 10 m,
+  unlocked, own the camera's turn; the follow and the settle rest ("never chases the player's facing"). It turns only
+  to bring a foe past 0.75 of the half width back in (a crowd too wide: centred on it), measured from where the camera
+  really hangs (behind the player, looking at the aim). One foe: it comes round behind the player facing him, to within
+  `duelDead` (0.22 rad) of the line. Its turn speed eases (`turnEase` 3/s) toward 2x the shift, at most 1.1 rad/s.
+- **A crowd widens it:** three or more foes (two weigh 0.6, eased at 1.2/s): the aim goes 0.4 of the way to their
+  middle, the boom 1.6 m further back and as far as fits them all (at most 6 m), the view 0.12 higher; the lean toward
+  the nearest foe gives way to it.
+- **A boss** keeps the lock's framing (pass 325's line, 335's clearance, 381's `frameTop`); pass 408 takes the lock
+  keys out, so only a boss is ever framed that way.
+- **The sidestep** (`Game.moveInput`, `CONFIG.camera.sidestep`): A or D (alone or with W or S; a stick pushed across
+  from rest) is a sidestep for its first 0.7 s: he keeps his facing (`mv.side`, Player's walk), the follow holds, the
+  aim leads nowhere and is smoothed at the camera's own rate (eased between rates), so the view keeps its heading.
+  Held longer it is a run: he turns, the follow eases in from nothing and swings the camera round. A stick turned
+  across while it already pushes is a turn, not a sidestep.
+- **Keys:** U and O are gone from the camera (`keyLook`); I (pad R3) still swings it behind. The mouse and the right
+  stick (`mouseLook`, `stickLook`) turn it and hold the automatic camera off `CONFIG.mouse.holdTime` s, after which the
+  follow or the fight framing eases back in.
+- Checks: `tools/camera-follow.cjs` (new phases `sidetap`, `sidehold`), `tools/crowd-camera.cjs` (a 7-foe crowd and
+  the Bell Warden, clips `docs/scorecard/now/camera-crowd-412.mp4`, `camera-boss-412.mp4`), in-page `camera frames a
+  crowd wide` and `Keys:`.
+- Measured (pass 412): `camera-follow --level=gull-rock --no-sidestep` against after: A tapped 0.25 s turned the view
+  86.9 deg (the settle swung it behind his new facing) -> 2.0 deg, his facing 79.5 -> 0; A held, its first 0.7 s
+  44 -> 0.6 deg, then the swing to 90 deg. Corvel: tap 2.0, hold 0.5 then 81 deg at up to 74 deg/s. Note 13 kept:
+  S tap settles within 20 deg in 1.08 s, D held 1 s then still in 0.8 s, no overshoot or reversal (both levels).
+  Gull Rock's yard walls snap the boom on a held sideways run before and after (806 / 939 deg/s peak): not the sidestep.
+- `crowd-camera --clip=412`: 7 foes, the camera 9.9 m off him (close: 4.2), 87% of the crowd on screen on average
+  (every foe at once 48-99% of steps, with the bot's path), its turn 267 deg while his facing turned 2726 deg; Bell
+  Warden framed all 600 steps, his top and the player's feet in frame 98-100%; no cut (0.09 deg/step). Open: a foe that
+  circles close behind the camera still leaves the frame for a moment.
+- camera-walk (hidden, cut, jump, stair) main -> after: Gull Rock 0,0,1,0 -> 0,0,0,0; Corvel 6,2,1,1 (main after pass
+  404) -> 6,2,1,1; Hook Rock 0 -> 0; Hushfall hidden 6 -> 6; Mosshorn 0,0,0,4 -> 0. boss-framing: practice all ok,
+  online desktop and phone ok, alone desktop ok; alone phone 13/60 hidden (the lock's code is unchanged; it failed
+  before too, pass 406's notes).

@@ -614,7 +614,7 @@ class Player {
           this.runK = want ? Math.min(1, k + dt / (this.runLeft > 0 ? C.run.quick : C.run.build)) : Math.max(0, k - dt / C.run.ease);
         } else if ((this.stillFor = (this.stillFor || 0) + dt) > C.run.gap) this.runK = 0;
         const ws = this.runSpeed();
-        if (mv.has && face === null) this.yaw = turnToward(this.yaw, Math.atan2(mv.x, mv.z), C.turnRate * dt);
+        if (mv.has && face === null && !mv.side) this.yaw = turnToward(this.yaw, Math.atan2(mv.x, mv.z), C.turnRate * dt);   // (pass 412) a sidestep keeps his facing (Game.moveInput)
         // Out of a fight a step off from standing eases in; in one it stays sharp, and so does the step out of a blow's
         // recovery (comboTimer: a blow just ended), which flows straight into the walk (pass 333: it crept out at 2.2 m/s).
         const push = calm && !(this.comboTimer > 0) ? C.run.start + (1 - C.run.start) * Math.min(1, Math.hypot(this.vx, this.vz) / C.walkSpeed) : 1;
