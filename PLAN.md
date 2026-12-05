@@ -46,8 +46,8 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
 
 ## Now
 
-Done: P, S1-S3, S4a, S4c, S7, R1-R4; S4's last notes, then S5. Last panel: `reports/2026-12-04.md`.
-**Camera glides** (VISION, 2026-12-05): no cuts; a test.
+Done: P, S1-S3, S4a, S4c, S7, R1-R4. Last panel: `reports/2026-12-04.md`.
+**Freeflow first** (Aleix, 2026-12-05): `docs/combat-freeflow.md`, in its order.
 
 ### Story track
 

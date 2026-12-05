@@ -1,0 +1,88 @@
+# Freeflow: the game's one combat system (Aleix, 2026-12-05)
+
+Set with Aleix in a grilling session on 2026-12-05, after v7.307.0 ("Corvel, finished"). His opening: "I think the
+combat and camera should be more like the batman and shadow of war games". It replaces the Souls duel as the game's
+combat; VISION carries the rules, this file the whole design. His answers are quoted; the rest is Main's proposal,
+which he confirmed. Like everything we write, it is a reference: the Loop may change the details if play proves a
+better way, never the goals (one system, no magic healing, fair signals, keyboard only).
+
+## One system for every foe
+
+- "Don't change the combat between different enemy types, one single combat system, and the bosses also follow it,
+  but they get adjusted." Crowd foes, special foes, minibosses and bosses all fight under the same rules and keys.
+- **Fights:** a few special foes (the island's real threats), with more crowd foes around them: "normal enemies
+  accompany the special enemies, more overall enemies on each level, weaker than the special ones". Each island has
+  its own crowd foe that fits it (dock thugs, prisoners, novices), quick to beat, still a finished model; it counts as
+  one of the island's foe kinds. Crowd fights hold about 5-10 foes.
+- **Danger:** a crowd foe's hit is small; a flow broken by many hits hurts. The specials and bosses are the threat.
+  The player rarely dies to the crowd alone.
+
+## The keys (two hands on the keyboard, little changes)
+
+- **J, attack:** fast strikes that chain. Push toward a foe and attack: the player zips to him across several metres.
+  No lock-on ("YES. Biggest change probably"): the direction picks the target; against a boss the camera frames him
+  by itself. Q, Tab and the lock code go.
+- **K, heavy:** keeps its weight; stuns and knocks down in a crowd.
+- **L:** tapped on a **blue** signal, counters (on a boss the same tap is the parry); held, blocks.
+- **Shift:** dash/roll, the dodge for **red** attacks. **Space:** jump, also clears a red sweep.
+- **E:** the combo special (a takedown or a throw that downs several), freed by removing manual heals.
+- **F:** light and rest at a lantern, talk, read.
+
+## Signals: one colour language, taught
+
+- Aleix: "there is nothing that teaches the dodge/block colors red/blue. I think we should get rid of this mechanic,
+  or repurpose it like in Shadow of War or Sekiro."
+- **Blue:** counter it with L. **Red:** it can't be countered: dodge (Shift) or jump (Space).
+- Crowd and special foes show the colour over the head as the attack winds up (the Arkham counter sign).
+- Bosses show it only as their weapon glow, no head sign: "keep the bosses weapon glows as the only signals". Every
+  boss attack still has its glow and its wind-up, so it stays fair ("not signaling every attack ... doesn't stay
+  fair").
+
+## Combo
+
+- Clean hits build a combo count on the HUD; a hit taken breaks it. At a set count E unlocks the special: a takedown
+  of one foe or a throw that downs several. The existing executions are its payoff.
+
+## Healing, no magic
+
+- Aleix: "health magically restores to full and heals aswell. Let's make it no magic." And: "a heal-by-fighting
+  system would be good, not just waiting, breaking the flow, and coming back in." Manual heals (flasks) are removed.
+- **Rally:** health lost shows as a grey part of the bar for a few seconds; hitting back wins it back.
+- **Takedowns and executions** heal a chunk; so does landing the opening after a boss's stun.
+- **Lanterns** are the only full refill. Nothing else refills health: no refill between fights or on passing a spot.
+- Boss Rush follows the same rules.
+
+## Checkpoints: lanterns
+
+- A lantern on a post (each island gives it its own look: a buoy lamp, a bell lamp), lit with F. Lighting or resting
+  refills health and is where a death brings the player back.
+- "Make it hard to skip": it stands on the path itself, seen from afar by its light, so the way walks into it.
+- The first one gets a short scene and a small in-game lesson ("a short cinematic works for the first introduced one
+  and a small tutorial (in-game, not on the tutorial island)").
+
+## Camera
+
+- Wide in a crowd, framing the fight; close behind the player against one foe or a boss. Always glides, never cuts.
+- Aleix: "I also don't like how the current camera always tends to turn as soon as you move left, even if you wanted
+  to keep looking straight". A tap of A or D is a sidestep: the player moves sideways still facing on, the camera
+  holds. Only a direction held for about 0.7 s, or a real turn, swings it, slowly. In a fight it frames the crowd and
+  never chases the player's facing. When he stops or turns on the spot, it straightens behind where he faces (note 13).
+  Main and the Loop work out the exact rule ("figure it out"); the check is in `docs/story/aleix-play-2026-12-05.md`.
+
+## The tutorial, redone on the built island
+
+- "With everything about this, re-do the whole tutorial. We already have the tutorial island built, so don't remake
+  that." The tutorial island's place stays; its lessons, foes and scenes are redone for freeflow.
+- It teaches, one thing at a time: moving and the sidestep camera, attack and the zip between foes, the blue counter
+  (one blue foe), the red dodge and jump (one red foe), the combo and its special, rally and takedown healing ("The
+  tutorial should show that as well"), and reaching the ship. The lantern's lesson stays on Corvel, at the first one.
+- Check: a fresh reader who never played plays it on the keyboard alone, finishes every task with no help, and then
+  uses the zip, a counter, a dodge on red and a takedown unprompted in Corvel's first crowd fight.
+
+## Order
+
+1. The core on Corvel first: zip, signals, combo, healing, lanterns, camera; Corvel's fights re-tuned to it (more
+   crowd foes with its specials); the tutorial redone.
+2. Meanwhile the islands keep building places and bosses; each tunes its fights to freeflow once the core lands.
+3. Boss Rush gets the same system, its balance re-checked.
+4. Later, not now: a small Nemesis (a special foe who killed you returns named and stronger).
