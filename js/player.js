@@ -86,7 +86,7 @@ class Player {
     if (k < 1) return null;
     const to = this.trailAt(k);
     this.rewind = { k, t: 0, time: R.glide, x0: this.x, y0: this.y, z0: this.z, hp: to.hp };
-    this.hitbox = null; this.vx = this.vy = this.vz = this.kx = this.kz = 0; this.root = 0;
+    this.hitbox = null; this.vx = this.vy = this.vz = this.kx = this.kz = 0; this.root = 0; this.hooked = null;
     if (this.state !== PS.IDLE) this.setState(PS.IDLE);
     return { x: to.x, y: to.y, z: to.z };
   }
@@ -305,6 +305,7 @@ class Player {
     this.hitbox = null; this.chainPose = null; this.setState(PS.ROLL);
     this.dashNo = (this.dashNo || 0) + 1;   // which dash this is: a blow is weighed for a perfect dodge once per dash (js/combat.js)
     this.dashFromX = this.x; this.dashFromZ = this.z;   // where it began (Spark Step's path)
+    if (this.hooked) { events.emit('hookCut', { body: this, enemy: this.hooked.by }); this.hooked = null; }   // pass 327: a dash cuts the harpoon line
     events.emit('dash', { player: this });
   }
   // Counterstep (`dodge/flashBehind`): from the perfect dodge of `e`'s blow, a step round its body to `gap` m behind
@@ -343,7 +344,7 @@ class Player {
     const P = CONFIG.abilities.phoenix;
     this.dive = { foe: e, cx: e.x, cz: e.z, a0: Math.atan2(e.x - this.x, e.z - this.z), r: (e.radius || 1) + P.past, n: Math.max(1, v.strikes | 0),
       x0: this.x, z0: this.z, y0: this.y, t: 0, lx: this.x, lz: this.z };
-    this.vx = this.vz = this.kx = this.kz = this.vy = 0; this.hitbox = null; this.root = 0;
+    this.vx = this.vz = this.kx = this.kz = this.vy = 0; this.hitbox = null; this.root = 0; this.hooked = null;
     if (this.state !== PS.IDLE) this.setState(PS.IDLE);
   }
   // The point dive `k` is `f` of the way along (heading a0 + k * 120 degrees, through the boss's middle), into `out`.
@@ -726,6 +727,7 @@ class Player {
     if (face !== null && !this.in('noLockFacing') && !released)
       this.yaw = turnToward(this.yaw, Math.atan2(lock.x - this.x, lock.z - this.z), (this.state === PS.ATTACK ? C.attackSteer : CONFIG.lock.turnRate) * dt);
 
+    if (this.hooked) this.hookStep(dt);
     integrateBody(this, dt, C.knockFriction, this.state === PS.EXECUTE || (this.state === PS.ATTACK && !!this.attack.flashStep));   // a Finishing Blow or a flash step never slides off a ledge
     if (!this.grounded && this.in('falls')) this.setState(PS.FALL);   // walked (or was knocked) off an edge
     if (this.grounded && this.in('airborne') && this.stateTime > 0) this.setState(PS.IDLE);
@@ -1003,6 +1005,10 @@ class Player {
       }
       return { blocked: false };
     }
+    if (strike.hook && !blocked && strike.hookBy && this.hp > 0) {   // pass 327: hooked on a harpoon line (Player.hookStep)
+      knock = 0; this.hooked = { by: strike.hookBy, left: strike.hook.time, speed: strike.hook.speed, stop: strike.hook.stop };
+      events.emit('hooked', { body: this, enemy: strike.hookBy });
+    }
     if (strike.pull && !blocked) {   // pass 63, a hook: dragged in to `pull` m from him instead of thrown back (the knock glides knock / friction m)
       const k = Math.max(0, d - strike.pull) * C.knockFriction;
       this.kx = -dx / d * k; this.kz = -dz / d * k;
@@ -1026,6 +1032,19 @@ class Player {
       this.setState(strike.heavy ? PS.STAGGER : PS.HURT);
     } else if (drinking) { this.stunTime = C.hurtTime; this.setState(PS.HURT); }   // a blow cuts a drink short
     return { blocked: false };
+  }
+
+  // A harpoon line (pass 327, a hit's `hook`; the Harpooner): for `time` s you are hauled toward him at `speed` m/s, your
+  // own steps a third of their pace, until you are `stop` m from him. A dash cuts it (startRoll); it goes slack if he
+  // reels, is parried or falls. Your own body, so online it runs on your client, as your movement does.
+  hookStep(dt) {
+    const H = this.hooked, e = H.by, dx = e.x - this.x, dz = e.z - this.z, d = Math.hypot(dx, dz) || 1;
+    H.left -= dt;
+    const slack = !e.alive() || e.state === ES.STAGGER || e.state === ES.PARRIED || e.state === ES.HURT;
+    if (H.left <= 0 || d <= H.stop || slack || this.state === PS.HELD || this.state === PS.DEAD || this.state === PS.ROLL) {
+      this.hooked = null; events.emit('hookEnd', { body: this, enemy: e }); return;
+    }
+    this.kx = dx / d * H.speed; this.kz = dz / d * H.speed; this.vx *= 0.35; this.vz *= 0.35;
   }
 
   // pose(tt, ctx): how the body looks each frame, drawing only, lives in js/player-pose.js (track A, PLAN.md item 3c).

@@ -647,6 +647,15 @@ function validateData({ visual = true } = {}) {
     if (visual && 'spectral' in a) need(a.spectral in SPECTRAL_WEAPONS, `${tag}: unknown spectral weapon "${a.spectral}" (known: ${Object.keys(SPECTRAL_WEAPONS).join(', ')}).`);
     if ('hpBelow' in a) need(num(a.hpBelow) && a.hpBelow > 0 && a.hpBelow <= 1, `${tag}: hpBelow must be a fraction of the bar (0 to 1).`);   // v5.9 (Malenia)
     if ('when' in a) need(a.when in REACTIONS, `${tag}: when must be one of ${Object.keys(REACTIONS).join(', ')}.`);
+    // Pass 327 (foes do more than hit, docs/level1-rebuild.md): each mechanic has a readable tell of 0.5 s or more.
+    if ('open' in a) need(a.open === true && a.hits[0].startup >= 0.5, `${tag}: open (a shout any blow breaks) must be true, its wind-up 0.5 s or more.`);
+    if (a.when === 'braced' || a.when === 'rally') need(a.hits[0].startup >= 0.5, `${tag}: a ${a.when} attack's wind-up must be 0.5 s or more (its tell).`);
+    if (a.hits) a.hits.forEach((h, i) => {
+      if ('hook' in h) need(h.hook && num(h.hook.time) && h.hook.time >= 0.3 && h.hook.time <= 3 && num(h.hook.speed) && h.hook.speed >= 1 && h.hook.speed <= 12
+        && num(h.hook.stop) && h.hook.stop >= 0.8 && h.hook.stop <= 4 && !a.projectile && !h.pull && !h.seize && h.startup >= 0.5,
+        `${tag}: hit ${i + 1}'s hook must be { time 0.3-3 s, speed 1-12 m/s, stop 0.8-4 m }, with a wind-up of 0.5 s or more, and no pull, seize or projectile.`);
+      if ('rally' in h) need(h.rally === true && a.when === 'rally' && a.open === true, `${tag}: hit ${i + 1}'s rally must be true, on an open when: 'rally' attack.`);
+    });
     if ('followUps' in a) need(Array.isArray(a.followUps) && a.followUps.every(f => f && typeof f.attack === 'string' && num(f.chance) && f.chance >= 0 && f.chance <= 1
       && (!('if' in f) || f.if in FOLLOW_IF)), `${tag}: followUps must list { attack, chance (0 to 1), if? (${Object.keys(FOLLOW_IF).join(', ')}) }.`);
     if ('impact' in a) need(a.impact && ['ring', 'crack', 'dust', 'shake'].every(k => num(a.impact[k]) && a.impact[k] >= 0) && (a.impact.at === undefined || (num(a.impact.at) && a.impact.at >= 0 && a.impact.at < 1)),
@@ -880,6 +889,15 @@ function validateData({ visual = true } = {}) {
       && Array.isArray(R.breakers) && R.breakers.every(b => typeof b === 'string') && num(R.delay) && R.delay >= 0 && num(R.decay) && R.decay >= 0
       && (!('rest' in R) || num(R.rest) && R.rest >= 0);
     const hasAnswer = ids => d.attacks.some(a => a && a.when === 'resonant' && (!ids || ids.includes(a.id)));
+    // Pass 327: a guard's `bash` (after N blows in a run on the shield, each within gap s) needs its when: 'braced' attack;
+    // a `rally` (range, time, rest rate, every) its when: 'rally' shout. Each such attack needs its field.
+    const whenOf = w => (d.attacks || []).some(a => a && a.when === w);
+    if (d.guard && 'bash' in d.guard) need(Number.isInteger(d.guard.bash.after) && d.guard.bash.after >= 2 && d.guard.bash.after <= 6 && num(d.guard.bash.gap) && d.guard.bash.gap > 0 && num(d.guard.bash.hold) && d.guard.bash.hold >= 0 && whenOf('braced'),
+      `Enemy "${d.id}": guard.bash needs after (2 to 6 blows), gap and hold (s) and an attack with when: 'braced'.`);
+    need(!whenOf('braced') || (d.guard && d.guard.bash), `Enemy "${d.id}": a when: 'braced' attack needs a guard with a bash.`);
+    if ('rally' in d) need(d.rally && ['range', 'time', 'every'].every(k => num(d.rally[k]) && d.rally[k] > 0) && num(d.rally.rest) && d.rally.rest >= 1 && d.rally.rest <= 3
+      && (d.attacks || []).some(a => a && a.when === 'rally' && a.hits.some(h => h.rally)), `Enemy "${d.id}": rally needs range, time, every (above 0), rest (1 to 3) and a when: 'rally' attack with a rally hit.`);
+    need(!whenOf('rally') || d.rally, `Enemy "${d.id}": a when: 'rally' attack needs the def's rally.`);
     if ('resonance' in d) need(resOk(d.resonance) && hasAnswer(), `Enemy "${d.id}": resonance needs max (above 0), light, heavy, breakers (attack ids), delay and decay (and an optional rest, s), and an attack with when: 'resonant'.`);
     // Pass 75 (Aldric): `share` of each blow landed opens a wound (at most `cap` of the bar) that closes at `rate` of the bar a
     // second once no blow has landed for `delay` s. A phase may carry its own.

@@ -1349,6 +1349,11 @@ const CONFIG = {
     // ring (`ring` colour) that brightens and tightens once it holds still.
     rootHeave: { depth: 1.05, rise: 0.32, step: 0.55, life: 1.8, clod: 0.42, clodColor: 0x3a1a0e, glowColor: 0xff7a24, ring: 0xffa040 },
     tether: { color: 0xb8c8ff, opacity: 0.7, width: 0.28, fadeIn: 1.5, fadeOut: 1.4, flash: 2.5, dust: 4, links: 72 },
+    // Level 1's foe mechanics (pass 327, js/foe-kit-fx.js): the harpoon's rope (width m) and its bursts; Odo's shout rings
+    // (the tell's and the rally's, m) and bursts; embers off a rallied crewmate every `every` s.
+    foeKit: { rope: { color: 0xc89850, width: 0.03, catch: { color: 0xffd8a0, count: 10, speed: 3 }, cut: { color: 0xc89850, count: 16, speed: 4.5 } },
+      shout: { color: 0xff5a2a, tellRing: 1.6, ring: 4.5, burst: { color: 0xff7a3a, count: 18, speed: 4 }, broken: { color: 0xfff0d8, count: 12, speed: 3.5 } },
+      rallied: { every: 0.1, burst: { color: 0xff4a1a, count: 4, speed: 2.2 }, ring: 1.3, ringEvery: 0.9 } },
     flameGlow: { size: 4.2, opacity: 0.55, hdr: 2.4, pierce: 0.6 },   // halo around every flame; flames get brighter for bloom (over its threshold)
     pools: { torch: { radius: 3.2, k: 0.18 }, brazier: { radius: 2.4, k: 0.14 }, bonfire: { radius: 3.8, k: 0.26 },
              shaft: { k: 0.22 } },   // warm (or pale) light pools on the floor

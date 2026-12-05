@@ -858,7 +858,7 @@ globalThis.host = (() => {
       attack: e.attack?.id || null, serial: e.netAttack, hitIndex: e.hitIndex, hitbox: !!e.hitbox,
       ...netTargetOf(e), grounded: e.grounded, walkPhase: e.walkPhase, leaping: e.leaping,
       holdLeft: e.holdLeft || 0, retreatHop: e.retreatHop || 0, blinkLeft: e.blinkLeft || 0,
-      vx: e.vx, vy: e.vy, vz: e.vz, ...(e.def.resonance ? { resonance: Math.round(e.resonance * 100) / 100 } : null),   // pass 68: his bronze's glow and ring
+      vx: e.vx, vy: e.vy, vz: e.vz, ...(e.def.resonance ? { resonance: Math.round(e.resonance * 100) / 100 } : null), ...(e.rallyLeft > 0 ? { rally: Math.round(e.rallyLeft * 10) / 10 } : null),   // pass 68: his bronze's glow and ring
       ...(e.mendPool > 0 ? { mend: Math.round(e.mendPool) } : null),   // pass 75: Aldric's open wounds (his bar, his cracks)
       ...(e.learned.length ? { learned: e.learned.slice() } : null),   // pass 77: the attacks the Antlered Hunger has learned (its antlers)
       ...(e.sealed > 0 || e.sealNo === e.attackNo ? { sealed: Math.round(e.sealed * 10) / 10, seal: e.sealNo === e.attackNo } : null),   // Binding Seal

@@ -35,6 +35,9 @@ const REACTIONS = {
   seamed: e => e.seams.length >= CONFIG.seams.callAt,   // pass 47: enough of the floor cracked open to call it up (Oswin)
   prismed: e => e.prisms.length >= CONFIG.prisms.callAt,   // enough floating prisms planted to converge and fire
   resonant: e => !!e.def.resonance && e.resonance >= e.def.resonance.max,   // pass 68: its `resonance` is full (the Bell Warden)
+  braced: e => !!e.bashDue,   // pass 327: a careless string spent on its shield (its guard's `bash`): the shield bash is due
+  rally: e => !!e.def.rally && !(e.rallyRest > 0) && (e.kin || []).some(k => k !== e && k.alive() && !k.isBoss() && k.fightingPlayer() && !(k.rallyLeft > 0)
+    && Math.hypot(k.x - e.x, k.z - e.z) <= e.def.rally.range),   // pass 327: a crewmate fighting near it to rally (its `rally`)
 };
 // Follow-up conditions (an attack's `followUps[].if`): where the player is as the last hit's follow-through ends.
 const FOLLOW_IF = {
@@ -179,6 +182,8 @@ class Enemy {
     this.pinned = 0;   // s left pinned where it stands (Heaven's Lance, Frozen Lotus: abilityPin): swings in place, never moved
     this.holdRest = 0;   // s left before a hold may stop it again (CONFIG.abilities.holdRest)
     this.blockTime = Infinity;                       // time since its shield last took a blow (the `shielded` reaction)
+    this.guardHits = 0; this.bashDue = false;        // pass 327: blows its shield took in a run (its guard's `bash`)
+    this.rallyLeft = 0; this.rallyRate = 1; this.rallyRest = 0;   // pass 327: rallied (s left, rest rate) and its own shout's rest (a def's `rally`)
     this.struckTime = Infinity;                      // time since a blow last landed on it (the `struck` reaction, v5.9)
     this.resonance = 0;                              // a def's `resonance` (pass 68): how full of the blows it took it is
     this.resonanceRest = 0;                          // ... and how long after its answer before blows fill it again
@@ -362,8 +367,10 @@ class Enemy {
   isCommitted() { return this.state === ES.ACTIVE; }
   // Hyper-armour (pass 316, CONFIG.enemy.armour): past `from` of a wind-up, and through the strike, light blows don't stop it.
   armoured() {
+    if (this.attack && this.attack.open) return false;   // pass 327: a shout (`open`) is never armoured
     if (this.state === ES.ACTIVE) return true;
     if (this.state !== ES.WINDUP || !this.attack) return false;
+    if (this.rallyLeft > 0) return true;   // pass 327: rallied (a crewmate's `rally`), its whole swing holds through a light
     if (this.hitIndex > 0) return true;   // a string's later blows: the swing is already out
     const h = this.attack.hits[this.hitIndex];
     return !!h && this.stateTime >= h.startup * CONFIG.enemy.armour.from;
@@ -466,6 +473,9 @@ class Enemy {
     this.stateTime += this.state === ES.RECOVER ? dt * this.pace / this.recoverMul : this.state === ES.WINDUP ? dt * this.windupRate() : dt;
     this.updateFeedback(dt);
     this.chainTime += dt; this.blockTime += dt; this.struckTime += dt; this.shotClock += dt;
+    if (this.rallyLeft > 0) this.rallyLeft = Math.max(0, this.rallyLeft - dt);
+    if (this.rallyRest > 0) this.rallyRest -= dt;
+    if (this.bashDue && this.blockTime > d.guard.bash.gap) { this.bashDue = false; this.guardHits = 0; }   // the string stopped: the bash stays in
     if (this.state !== ES.WINDUP && this.state !== ES.ACTIVE) this.sinceStrike += dt;
     if (this.feintLeft > 0) this.feintLeft -= dt;
     const held = this.state === ES.EXECUTED;   // through a Finishing Blow (js/finisher.js)
@@ -604,7 +614,7 @@ class Enemy {
         if (sightLost(this, player)) { this.stepIn = false; this.searchLook = 0; this.setState(ES.SEARCH); break; }
         this.lastSeen = { x: player.x, z: player.z };
         this.yaw = turnToward(this.yaw, toPlayer, d.turnRate * this.moveRate() * (this.respace > 0 ? CONFIG.bossMove.respace.turn : 1) * dt);
-        this.cooldown -= dt * crowd.cooldownRate(this) * this.pace * this.rest;   // slower while other enemies are mid-attack
+        this.cooldown -= dt * crowd.cooldownRate(this) * this.pace * this.rest * (this.rallyLeft > 0 ? this.rallyRate : 1);   // slower while other enemies are mid-attack; quicker rallied
         if (!reach) {   // too far above or below: an archer shoots from where it stands, the rest go to the brink and wait
           this.cued = null;   // a kin's cue goes stale
           const shot = this.ranged && this.chooseAttack(dist, toPlayer, dt, true);
@@ -897,6 +907,8 @@ class Enemy {
     this.attack = attack; this.hitIndex = 0; this.stepIn = false; this.holdLeft = null; this.holdH = this.holdC = 0; this.leapHit = -1; this.blinkHit = -1; this.burrowHit = -1; this.setState(ES.WINDUP);
     this.attackNo++;
     if (this.sealed > 0 && this.sealBy) { this.sealed = 0; this.sealNo = this.attackNo; }   // Binding Seal: this one is spent on nothing
+    if (attack.when === 'braced') { this.bashDue = false; this.guardHits = 0; }
+    if (attack.when === 'rally') this.rallyRest = this.def.rally.every;
     if (attack.when === 'resonant') { this.resonance = 0; this.resonanceRest = this.def.resonance ? this.def.resonance.rest || 0 : 0; }   // the answer gives the ringing back
     crowd.started(this);
     events.emit('attackStart', { enemy: this, attack: this.attack });
@@ -922,7 +934,8 @@ class Enemy {
       this.hitbox = null; projectiles.fire(this, this.attack, target);
       this.shotClock = -Math.hypot(target.x - this.x, target.z - this.z) / this.attack.projectile.speed;   // its shot in flight (CONFIG.turns.archerGap counts from its arrival)
     }
-    else this.hitbox = this.makeHitbox();
+    else this.hitbox = hit.rally ? null : this.makeHitbox();
+    if (hit.rally) this.rallyCrew();
     if (this.leaping) { this.vx = this.vz = 0; }
     this.setState(ES.ACTIVE);
     events.emit('attackPhase', { actor: this, attack: this.attack, phase: PHASE.ACTIVE, hitIndex: this.hitIndex });   // the swing sound
@@ -980,6 +993,7 @@ class Enemy {
     if (hit.damage) strike.damage = hit.damage;
     strike.damage = this.blow(strike.damage);
     if (hit.pull) { strike.pull = hit.pull; strike.rollOnly = true; }   // pass 63: the hook drags you in to this far from him (Player.takeHit); no guard holds it
+    if (hit.hook) { strike.hook = hit.hook; strike.hookBy = this; }   // pass 327: a harpoon line that reels you in (Player.hookStep); a dash cuts it, a deflect or guard turns it
     if (hit.seize) { strike.seize = hit.seize; strike.seizeBy = this; strike.seizeAttack = this.attack.id; strike.rollOnly = true; }   // pass 72: a hand that closes on you (Player.seize); no guard holds it
     if (!this.attack.projectile && !canParryHit(this.attack, this.hitIndex)) strike.rollOnly = true;   // pass 96: a blow no deflect turns (a blue wind-up), no guard holds either
     if (hit.bolt) {   // the storm strikes where its mark lay; a mark never seen strikes nothing
@@ -1309,6 +1323,8 @@ class Enemy {
     const tl = a ? attackTimeline(a, player.attackT || 0) : null;
     const open = tl && tl.hitIndex === a.hits.length - 1 && (tl.phase === PHASE.FOLLOW || tl.phase === PHASE.RECOVERY);
     if (!open) { this.punishFor = null; return null; }
+    const Bs = this.def.guard && this.def.guard.bash;   // pass 327: a door that just took a blow holds behind it; its answer is the bash
+    if (Bs && this.blockTime <= Bs.hold) return null;
     const key = a.id + ':' + (player.id ?? 'p');
     if (this.punishFor === key) return null;
     if (Math.abs(angDiff(toPlayer, this.yaw)) >= P.arc || !crowd.mayStart(this)) return null;   // still turning, or not its turn: it may yet
@@ -1367,8 +1383,10 @@ class Enemy {
       this.beginAttack(this.attackById(W.counter.answer));
       return { died: false, blocked: true };
     }
-    if (this.guarding() && Math.abs(angDiff(Math.atan2(from.x - this.x, from.z - this.z), this.yaw)) < def.guard.arc)
+    if (this.guarding() && Math.abs(angDiff(Math.atan2(from.x - this.x, from.z - this.z), this.yaw)) < def.guard.arc) {
+      this.lastFrom = { x: from.x, z: from.z };
       return this.blockHit(strike, kx, kz);
+    }
     // Mashed (CONFIG.enemy.mash.foeHits; Aleix, 2026-12-04: "Repeated attacks should be punished"): a foe that has taken
     // `foeHits` of one player's blows in a run turns the next, as a blocked blow (its clang the tell), and answers at once
     // with its quickest attack that reaches. A pause of `gap` s, a heavy, a counter or a blow from behind still lands.
@@ -1431,6 +1449,10 @@ class Enemy {
       if (this.in('unaware') || this.state === ES.DORMANT) this.setState(ES.CHASE);
       return { died: false, finisher };
     }
+    if (this.state === ES.WINDUP && this.attack && this.attack.open) {   // pass 327: a shout (`open`) broken by any blow: it reels, open
+      this.hitbox = null; this.setState(ES.STAGGER); events.emit('shoutBroken', { enemy: this });
+      return { died: false, finisher };
+    }
     if (this.in('shrugsHits')) return { died: false, finisher };
     if (this.state === ES.DORMANT) this.setState(ES.RISE);
     const unaware = this.in('unaware'), big = heavyBlow(strike), armoured = this.armoured();
@@ -1459,14 +1481,37 @@ class Enemy {
   clang() { this.tint = 0; this.recoilK = CONFIG.fx.clangRecoil; }
   // A strike taken on the shield: reduced damage, little push. One of the guard's `breakers` knocks a soldier's shield
   // aside: it reels (staggerTime), open (pass 100: no guard meter). A boss's shield holds (its counter stance breaks).
+  // A def's `rally` (pass 327, First Mate Odo; docs/level1-rebuild.md: foes do more than hit): the shout's strike rallies each
+  // crewmate (its `kin`) fighting within `range` m for `time` s: it rests `rest` times as fast between attacks and its
+  // swings hold through light blows from their first frame (armoured). The shout itself is `open`: a blow landed in its
+  // wind-up breaks it (takeHit) and reels him, and no one is rallied. Here on the server or alone; the frames carry it.
+  rallyCrew() {
+    const R = this.def.rally, crew = [];
+    for (const k of this.kin || []) if (k !== this && k.alive() && !k.isBoss() && Math.hypot(k.x - this.x, k.z - this.z) <= R.range) {
+      k.rallyLeft = R.time; k.rallyRate = R.rest; crew.push(k);
+    }
+    events.emit('rally', { enemy: this, crew });
+  }
   blockHit(strike, kx, kz) {
     const G = this.def.guard;
+    // A guard's `bash` (pass 327, the Brute's door): `after` blows in a run on the shield (each within `gap` s of the last)
+    // and it answers with its shield bash (a `when: 'braced'` attack) as soon as its turn allows; until then each blow keeps
+    // it behind the door at least `hold` s (it doesn't step in to swing through the string). A breaker never counts.
+    if (G.bash && !G.breakers.includes(strike.attackId) && !strike.power) {
+      this.guardHits = this.blockTime <= G.bash.gap ? this.guardHits + 1 : 1;
+      if (this.guardHits >= G.bash.after) this.bashDue = true;
+      else { this.stepIn = false; this.cooldown = Math.max(this.cooldown, G.bash.hold); }   // it holds behind the door through the string
+    }
     this.loseHp(strike.damage * G.damageMul);
     this.kx += kx * G.knockMul; this.kz += kz * G.knockMul;
     this.clang(); this.blockTime = 0;
     if (this.hp <= 0) { this.hitbox = null; this.setState(ES.DEAD); return { died: true }; }
     if (G.breakers.includes(strike.attackId) && !this.isBoss()) { this.hitbox = null; this.crack = 1; this.setState(ES.STAGGER); return { died: false }; }
     if (this.in('unaware')) this.setState(ES.CHASE);
+    if (this.bashDue) {   // the bash answers at once when the crowd allows (else `braced` picks it as the turn comes)
+      const b = this.def.attacks.find(a => a.when === 'braced');
+      if (b && crowd.allows(this, b) && crowd.mayStart(this)) { this.yaw = Math.atan2(this.lastFrom.x - this.x, this.lastFrom.z - this.z); this.beginAttack(b); }
+    }
     return { died: false, blocked: true };
   }
 

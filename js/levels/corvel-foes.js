@@ -20,11 +20,12 @@ const CORVEL_FOES = (() => {
       might: { damage: 0.65 }, foes: [{ enemy: H, at: [-3, 4] }, { enemy: B, at: [3, 5] }] },
     'stair-head': { why: 'a Harpooner holding the top of the town stair',
       might: { damage: 1.4 }, foes: [{ enemy: H, at: [0, 2.5] }] },
-    square: { why: 'two Harpooners driving the townsfolk out of the burning square',
-      might: { damage: 0.7 }, foes: [{ enemy: H, at: [-3.5, 4] }, { enemy: H, at: [3.5, 5] }] },
+    square: { why: 'a Harpooner driving the townsfolk out of the burning square',
+      might: { damage: 1.3 }, foes: [{ enemy: H, at: [0, 4] }] },
     // ---- the elite ----
-    elite: { why: 'First Mate Odo strips the church of its plate', intro: { line: 'You\'ll not reach the Captain past me.' },
-      might: { damage: 1.35 }, foes: [{ enemy: 'firstMate', at: [0, 5] }] },
+    // (pass 327) Odo fights beside a Harpooner, whom he rallies (his `rally`): the fight of 2 the square gave up.
+    elite: { why: 'First Mate Odo and his harpooner strip the church of its plate', intro: { line: 'You\'ll not reach the Captain past me.' },
+      might: { damage: 1.0 }, foes: [{ enemy: 'firstMate', at: [0, 5] }, { enemy: H, at: [-4, 3] }] },
     // ---- the last stretch: the two types again, more of them in each ----
     cliff: { why: 'two Brutes barring the cliff road with their doors',
       might: { damage: 0.7 }, foes: [{ enemy: B, at: [-2.5, 4] }, { enemy: B, at: [2.5, 5.5] }] },

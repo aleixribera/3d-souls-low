@@ -151,6 +151,14 @@
       { windup: heaved, strike: split, follow: { ...split, crouch: 0.3 } }] };
 
   // The Brute's door swung right round: the door arm out flat at his side, wound back, then one whole turn of him.
+  // (pass 327) Odo's rally, "All Hands!": the axe hauled up over his head and his chest drawn in (the tell), then flung wide,
+  // chest out and head thrown back in the bellow.
+  const drawIn = { ...heaved, crouch: 0.22, lean: 0.12, chest: [0.2, 0, 0], head: [0.25, 0, 0] };
+  const bellow = { crouch: 0.05, lean: -0.3, legL: [-0.4, 0, 0], legR: [0.35, 0, 0], chest: [-0.45, 0, 0], neck: [-0.2, 0, 0], head: [-0.45, 0, 0],
+    armR: [-2.2, 0, 1.1], elbowR: [-0.3, 0, 0], armL: [-2.0, 0, -1.2], elbowL: [-0.4, 0, 0], haft: [-2.2, 0, 3.14] };
+  ATTACK_POSES.mateShoutPose = { ease: { windup: 'inOutSine', active: 'outExpo', follow: 'outQuad', recovery: 'inOutCubic' }, lag: { weapon: 0.08 },
+    hits: [{ windup: drawIn, strike: bellow, follow: { ...bellow, lean: -0.34 } }] };
+
   const doorOut = { crouch: 0.2, lean: 0.1, legL: [-0.3, 0, 0], legR: [0.35, 0, 0], spin: [0, -1.1, 0], chest: [0.1, -0.3, 0], neck: [0, 0.6, 0], head: [0, 0.5, 0],
     armL: [-0.4, 0, -1.25], elbowL: [-0.1, 0, 0], armR: [-0.5, 0, 0.3], elbowR: [-1.0, 0, 0] };
   const doorRound = { ...doorOut, crouch: 0.24, lean: 0.15, spin: [0, 2.4, 0], chest: [0.12, 0.3, 0], neck: [0, 0, 0], head: [0, 0, 0], legL: [0.3, 0, 0], legR: [-0.3, 0, 0] };
@@ -163,7 +171,7 @@
 
   const HARPOONER = { ...officer,
     id: 'harpooner', model: 'crewHarpooner', name: 'Harpooner',
-    description: 'Brann\'s harpooner. Parry his charge from afar; roll his low hook, then parry the chop. Not at his back.',
+    description: 'Brann\'s harpooner. His line reels you in: dash to cut it. Parry his charge; roll his low hook, then parry the chop.',
     scale: 1.45, bulk: 1.15, radius: 0.52, bodyRadius: 0.68, color: 0xd8402a, weapon: 'spear', idle: 'guard',   // (pass 321, the judge: "the same size as the player") 1.32 to 1.45
     hp: 260, poise: 100, speed: 3.0, turnRate: 4.5, trackRate: 2.0, approach: 0.3, kite: 0.35,
     cooldown: [1.2, 2.0],
@@ -183,6 +191,12 @@
         hits: [{ startup: 1.05, active: 0.16, follow: 0.3, pull: 1.2, damage: 9, box: { w: 4.2, h: 1.0, d: 3.0, fwd: 1.8, y: 0.55 } },
                { startup: 0.45, active: 0.14, follow: 0.3, still: true }], recovery: 1.2,
         damage: 24, poise: 36, knock: 5, lunge: 0.8, range: 3.6, box: { w: 1.4, h: 2.6, d: 3.0, fwd: 1.7, y: 1.1 } },
+      // (pass 327, Aleix: "foes do more than hit") Harpoon Line: from afar, the harpoon cocked back (0.85 s, a glint), thrown
+      // on its line. Caught, you are hauled in to him (`hook`, Player.hookStep) for his jab: dash to cut the line (dash in at him:
+      // he is still hauling), or deflect or guard the throw.
+      { id: 'harpLine', name: 'Harpoon Line', anim: 'thrust', pose: 'harpoonCharge', tracking: { rate: 2.4, commit: 0.6 }, markers: glint(0), minRange: 3.5, chance: 1.1,
+        hits: [{ startup: 0.85, active: 0.14, follow: 1.0, hook: { time: 1.2, speed: 6.5, stop: 2.0 } }], recovery: 0.9, damage: 8, poise: 20, knock: 0, lunge: 0, range: 8.5,
+        box: { w: 1.0, h: 1.6, d: 7.4, fwd: 4.6, y: 1.1 }, followUps: [{ attack: 'harpJab2', if: 'near', chance: 0.8 }] },
       // Off My Deck!, smaller: behind him, the butt driven back into you.
       { id: 'harpHaftBack', name: 'Off My Deck!', anim: 'thrust', pose: 'pillagerHaftBack', when: 'behind', tracking: { rate: 1, commit: 0.3 }, chance: 4,
         hits: [{ startup: 0.55, active: 0.14, follow: 0.25 }], recovery: 1.0, damage: 14, poise: 34, knock: 8, lunge: 0, range: 2.4, box: { w: 1.4, h: 1.6, d: 2.0, fwd: -1.2, y: 1.1 } },
@@ -195,9 +209,12 @@
   // The Pillager Brute as Corvel's second type: his figure and his door, his old bash, charge and slam, and two more of
   // the Captain's moves done with a door. Old Hob (Gull Rock) and the crew yard keep the plain Brute.
   const BRUTE = ENEMY_BY_ID.pillagerBrute;
-  const DOOR_BRUTE = { ...BRUTE, ...officer, guard: { ...BRUTE.guard },
+  // (pass 327) The door really blocks from the front (the clang, pass 316) and a careless string of `after` blows into it
+  // is answered with the Shield Bash: the door drawn back (0.6 s, a glint), driven into you (a stagger); its long recovery
+  // with the door down is the punish. Answers: go round it, break it with a heavy, or bait the bash, deflect or roll it, and hit.
+  const DOOR_BRUTE = { ...BRUTE, ...officer, guard: { ...BRUTE.guard, bash: { after: 3, gap: 2.0, hold: 2.0 } },
     id: 'doorBrute', model: 'crewDoorBrute', name: 'Pillager Brute',
-    description: 'A wall behind a house door. Parry the bash and the charge, roll the slam, roll or jump the door swung round.',
+    description: 'A wall behind a house door: blows clang off it, and three earn a bash. Go round it or heavy it; roll the slam.',
     scale: 1.8, radius: 0.8, bodyRadius: 1.24, lean: 0.52,   // (pass 321) a head over the Harpooner (his figure stands 1.87 m at scale 1, the Harpooner's 2.11 at 1.45): the plain Brute's 1.38, 0.62, 0.95, 0.4 grown with him
     hp: 250, poise: 140, speed: 2.2, cooldown: [1.3, 2.0], flinchTime: 0.2, staggerTime: 1.3,
     attacks: [
@@ -220,6 +237,8 @@
         hits: [{ startup: 1.1, active: 0.22, follow: 0.2, box: { w: 4.6, h: 1.8, d: 4.6, fwd: 0, y: 1.0 } }], recovery: 1.3,
         damage: 24, poise: 45, knock: 8, lunge: 0.4, range: 2.6, box: { w: 4.6, h: 1.8, d: 4.6, fwd: 0, y: 1.0 } },
       // Off My Deck!, his way: at his back, the door swung round into you, sooner.
+      { id: 'bruteShieldBash', name: 'Shield Bash', anim: 'bash', pose: 'doorShove', when: 'braced', chance: 40, tracking: { rate: 2.6, commit: 0.6 }, markers: glint(0),
+        hits: [{ startup: 0.6, active: 0.14, follow: 0.25 }], recovery: 1.5, damage: 18, heavy: true, poise: 60, knock: 11, lunge: 2.0, range: 3.2, box: { w: 1.9, h: 2.0, d: 1.8, fwd: 1.3, y: 1.2 } },
       { id: 'bruteTurn', name: 'Off My Deck!', anim: 'sweep', pose: 'doorWheel', when: 'behind', noParry: true, tracking: { rate: 1.6, commit: 0.4 }, chance: 3,
         hits: [{ startup: 0.75, active: 0.2, follow: 0.2, box: { w: 4.6, h: 1.8, d: 4.6, fwd: 0, y: 1.0 } }], recovery: 1.2,
         damage: 18, poise: 40, knock: 9, lunge: 0, range: 2.4, box: { w: 4.6, h: 1.8, d: 4.6, fwd: 0, y: 1.0 } },
@@ -227,9 +246,12 @@
   };
 
   const AXE_CUT = { w: 3.0, h: 1.6, d: 2.6, fwd: 1.5, y: 1.1 }, AXE_CHOP = { w: 1.5, h: 2.6, d: 3.0, fwd: 1.7, y: 1.1 };
-  const MATE = { ...officer, duel: true,
+  // (pass 327) Odo rallies the crewmate he fights beside (`rally`): "All Hands!", the axe hauled overhead (0.9 s), then a
+  // bellow that rallies them for `time` s (they rest less and their swings hold through light blows). The shout is `open`:
+  // land any blow in its wind-up and it breaks, he reels and no one is rallied. At most once every `every` s.
+  const MATE = { ...officer, duel: true, rally: { range: 14, time: 7, rest: 1.6, every: 12 },
     id: 'firstMate', model: 'crewMate', name: 'First Mate Odo',
-    description: 'Brann\'s first mate and his boarding axe. Parry his cuts, roll his wheel and his leap, roll the grab.',
+    description: 'Brann\'s first mate. His shout rallies his crewmate: hit him as he draws breath. Parry his cuts, roll the rest.',
     scale: 1.6, bulk: 1.4, radius: 0.72, bodyRadius: 0.92, color: 0x23407a, weapon: 'greataxe', idle: 'still',
     hp: 820, poise: 170, speed: 2.6, turnRate: 3.6, trackRate: 1.8, approach: 0.6, kite: 0.1,
     cooldown: [1.2, 1.8], staggerTime: 1.3,
@@ -258,6 +280,9 @@
         hits: [{ startup: 1.15, active: 0.16, follow: 1.9, seize: { at: [0.5, 2.2, 1.4], lift: 0.4, time: 1.6, dps: 7, escape: 0.22, throw: 10 } }], recovery: 0.9,
         damage: 6, poise: 40, knock: 0, lunge: 2.0, range: 2.8, box: { w: 1.4, h: 1.8, d: 2.4, fwd: 1.5, y: 1.2 } },
       // Off My Deck!: at his back, the haft rammed back into you.
+      { id: 'mateRally', name: 'All Hands!', anim: 'overhead', pose: 'mateShoutPose', when: 'rally', open: true, chance: 0.5, tracking: { rate: 1.5, commit: 0.3 },
+        hits: [{ startup: 0.9, active: 0.2, follow: 0.35, rally: true }], recovery: 1.3, damage: 1, poise: 1, knock: 0, lunge: 0, range: 14,
+        box: { w: 0.1, h: 0.1, d: 0.1, fwd: 0, y: 1 } },
       { id: 'mateHaftBack', name: 'Off My Deck!', anim: 'thrust', pose: 'pillagerHaftBack', when: 'behind', tracking: { rate: 1, commit: 0.3 }, chance: 4,
         hits: [{ startup: 0.55, active: 0.14, follow: 0.25 }], recovery: 1.0, damage: 16, poise: 36, knock: 8, lunge: 0, range: 2.4, box: { w: 1.4, h: 1.6, d: 2.0, fwd: -1.2, y: 1.1 } },
     ],

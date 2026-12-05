@@ -36,6 +36,7 @@ const netView = {
       events.emit('guardCrack', { enemy: e, cracks: e.cracks, by: s.crackBy && s.crackBy === ctx.self ? Game.player : s.crackBy ?? 'server' });
     }
     e.resonance = s.resonance || 0;   // pass 68 (the Bell Warden)
+    e.rallyLeft = s.rally || 0;   // pass 327: rallied by a crewmate (its glow; the server's armour and rest)
     e.mendPool = s.mend || 0;   // pass 75 (Aldric)
     if (s.learned) { e.learned.length = 0; e.learned.push(...s.learned); } else if (e.learned.length) e.learned.length = 0;   // pass 77 (the Antlered Hunger)
     // An attack id this release no longer has plays as no attack (an old replay), never as an error.
