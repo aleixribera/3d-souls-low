@@ -111,9 +111,9 @@ The 0.29 m/step positional peak comes from the strafe's start, while the player 
 | jump finds | 13 | 5 |
 | stair finds | 97 | 6 |
 | cut finds | 5 | 2 |
-| hidden finds | 4 | 10 |
+| hidden finds | 4 | 10 (9 at 0.45) |
 
-Most of the hidden finds were on Brann's gangway. That is why the shipped height is 0.45, not 0.42.
+Most of the hidden finds were on Brann's gangway: 8 steps, about 0.13 s. The shipped height is 0.45, but it barely changed the count (9). The gangway is the next tight spot to fix.
 
 Three blind judges looked at sheets of the clip and the four framings, asking which camera feels better in a fight: 3 of 3 picked the new one. All three named the same weakness. Close in, and against a big boss, the player's body sometimes covers the target, and the top of a 4 m boss reaches the frame edge. That is the next camera work.
 

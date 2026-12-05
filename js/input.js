@@ -239,7 +239,8 @@ function readSettings(value) {
   else if (typeof value.graphics === 'string' && Object.hasOwn(OLD_GRAPHICS, value.graphics)) clean.graphics = OLD_GRAPHICS[value.graphics];
   if (CONFIG.practice.fights.includes(value.practiceFight)) clean.practiceFight = value.practiceFight;   // Practice's Speed
   if (value.keys && typeof value.keys === 'object') {   // known slots, keys an action may take, no key twice
-    const used = new Set(BIND_SLOTS.filter(s => !bindableKey(value.keys[s.id])).map(slotDefault));
+    const saved = new Set(BIND_SLOTS.map(s => value.keys[s.id]).filter(bindableKey));   // a later slot (`alt`) yields its default to a saved key
+    const used = new Set(BIND_SLOTS.filter(s => !bindableKey(value.keys[s.id]) && !(s.alt && saved.has(slotDefault(s)))).map(slotDefault));
     for (const s of BIND_SLOTS) {
       const k = value.keys[s.id];
       if (bindableKey(k) && k !== slotDefault(s) && !used.has(k)) { clean.keys[s.id] = k; used.add(k); }

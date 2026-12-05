@@ -26,7 +26,7 @@ const CONFIG = {
     // goes at once, and a gap with no key under `gap` s keeps it (steerKeys, js/helpers.js).
     keySteer: { ease: 0.06, snap: 2.4, gap: 0.15 } },
   camera: {
-    fov: 50, lookHeight: 1.5,   // (pass 325, docs/camera.md) vertical deg; was 55 (Elden Ring 43-48)
+    fov: 50, lookHeight: 1.5,   // (pass 325, docs/camera.md) vertical deg; was 55 (the references: 43-48)
     lead: 0.45,           // m the aim leads ahead of the player at full speed (unlocked), so the view opens where they go
     lookRate: 11,         // aim smoothing (1/s): quicker than the position, so the player never drifts out of frame
     followRate: 7,        // position smoothing (1/s)
@@ -83,7 +83,7 @@ const CONFIG = {
               flurry: [-0.8, 0.02], drill: [-1.0, 0.02], stitch: [-1.0, 0.03], boomerang: [-0.8, 0.02], clones: [-1.6, 0.04], iai: [-2.2, 0.05],
               undying: [2, 0.08], ward: [-1.2, 0.03], answer: [-2, 0.06], husk: [1.6, 0.05], seal: [0.8, 0] } },
   },
-  zoom: { min: 2.6, max: 12, default: 4.2, rate: 7,   // (pass 325, docs/camera.md) default was 4.6 (Elden Ring 4.0)
+  zoom: { min: 2.6, max: 12, default: 4.2, rate: 7,   // (pass 325, docs/camera.md) default was 4.6 (the references: 4.0)
           heightRatio: 0.45 },   // camera height = distance * heightRatio (pass 325: was 0.5, a little lower; 0.42 hid the player behind deck edges)
   mouse: { yawPerPx: 0.0006, pitchPerPx: 0.0005, holdTime: 1.6, pitchMin: -0.3, pitchMax: 0.7 },
   // Gamepad (standard layout). Sticks: dead zone, then rescaled to 0..1. Camera speeds are rad/s at full
