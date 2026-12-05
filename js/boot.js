@@ -46,6 +46,7 @@ function registerListeners() {
   summonCrows.attach(); // the Ink Crows drawn (js/summon-crows.js)
   afterimage.attach();  // the dash's afterimages (js/afterimage.js)
   playerXray.attach();  // the player's silhouette through what covers them (js/player-xray.js)
+  foeFade.attach();     // a foe thinned while it hides the player or his target (js/foe-fade.js)
   counterFx.attach();   // the counter window's dim and mark, the counter's cut (js/counter-fx.js)
   hitMarks.attach();    // each blow's own mark across the foe (js/hit-marks.js)
   finisherFx.attach();  // the Finishing Blow's cracks, stopped time, steps and cuts (js/finisher-fx.js)

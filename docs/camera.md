@@ -159,3 +159,27 @@ All three named the same gap: the framing spot at (70, 6) has the market's low s
 - The market's low wall.
 
 Fresh-play runs are not the same twice (the bot fights differently), so before and after frames of one beat show different moments.
+
+## Pass 345: a foe between the camera and the player thins
+
+- **The fade** (`js/foe-fade.js`, `CONFIG.camera.see`): each drawn frame, a foe whose body (an upright cylinder, 0.25 m wider)
+  crosses the line from the camera to the player's chest or head thins to 0.3, eased at 9/s. Its materials turn
+  transparent and stop writing depth, so the screen's ink draws no lines inside it; its own ink shell hides. The locked
+  foe and bosses stay whole (pass 218's rule; the player's silhouette shows through them). In a scene the line runs to the
+  shot's aim. Both programs compile behind the loading screen (`visuals.hooks.warm`); nothing is allocated per frame.
+- Tried and dropped: a screen-door dither (the depth ink inked every hole: the body went black); a ghost that still wrote
+  depth (inner ink lines, "like an x-ray"); thinning a foe in front of the locked one (3 of 3 blind judges picked the
+  whole pair: "a muddy see-through smear").
+- `node tools/foe-fade-frames.cjs [--base] [--tag=]`: fixed setups on the cliff road and in the fort, foes placed and
+  held, frames to `docs/camera-345/fade-<setup>-<tag>.jpg`; `--base` turns the thinning off on the same build.
+- Judges on `fade-fort-behind` (before A, after B, blind): 2 of 3 picked the fade. All three named the same gap: the
+  see-through foe reads as a muddy double exposure over the player.
+- The camera itself is unchanged in this pass, so pass 343's walk, glide and `lock-camera` numbers stand.
+
+**Still open (cut, `BACKLOG.md`):**
+- Gangway: the walk's 6 hidden steps (6567-6572) have the camera at (98.4, 5.3, -48.2), over the water south of the
+  gangway, boom 1, with no solid near; the ray hits a level-wide merged mesh (`#3b3a3c`, the island's dark stone) 1.3 m
+  from the camera. Next: find which drawn stone that is (split it, or give it a camera box).
+- Gemini's start: a stern-house box (the ship's drawn house, `js/sea-dress.js` ship()) was tried as a prop solid, but
+  `tools/scene-glide.cjs` from the deck by the stern did not reproduce pass 338's frame, so it was left out unproven.
+- The market's low wall.

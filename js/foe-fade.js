@@ -1,0 +1,89 @@
+'use strict';
+// ============================================================================
+// Foes thinned while they hide what matters (pass 345, docs/camera.md; CONFIG.camera.see)
+// ============================================================================
+// In a fight of two or three, a foe (a door Brute's door, a Harpooner's back) stood between the camera and the player,
+// and hid him (fresh play, pass 343's frames). Each drawn frame, a foe whose body (an upright cylinder, `margin` m wider)
+// crosses the line from the camera to the player's chest or head, nearer than he is, thins to `amount`, eased in and out at `rate`. In a scene the line runs
+// to the shot's aim instead, so a foe in front of the one who speaks thins too; the foe that is the aim never does.
+// The foe he is locked on and a boss stay whole (pass 218: a boss is drawn whole so his wind-ups read, and the player
+// shows through him as js/player-xray.js's silhouette).
+// Not a foe in front of the one he is locked on: three blind judges each picked the whole pair over the thinned one
+// ("a muddy see-through smear", pass 345).
+// How: a thinned body is drawn see-through (its materials transparent, writing no depth, so the screen's ink, read from
+// the depth, draws no lines inside it; its own ink shell hidden), back to opaque as built once it is whole again. A
+// screen-door dither was tried first: the ink inked every hole and drew the body black; a ghost still writing depth
+// kept its inner ink lines, "like an x-ray" (the judges). Both programs are compiled behind the
+// loading screen (visuals.hooks.warm). Drawing only: nothing is allocated per frame and no game state changes.
+const foeFade = (() => {
+  const aims = [{ x: 0, y: 0, z: 0, of: null }, { x: 0, y: 0, z: 0, of: null }, { x: 0, y: 0, z: 0, of: null }, { x: 0, y: 0, z: 0, of: null }];
+  let last = -1, shown = 0;
+  const setAim = (i, x, y, z, of) => { const a = aims[i]; a.x = x; a.y = y; a.z = z; a.of = of; };
+  // a body drawn by the model kit (js/bodykit.js): its own cloned materials, its eyes and glows apart (`fadeMats`)
+  const fits = rig => !!(rig && rig.dissolve && rig.mats && rig.fadeMats);
+  // see-through at `a` (0..1), or opaque as built at 1
+  function show(rig, a) {
+    const thin = a < 0.995;
+    // its opaque materials as built, found once (a spectral weapon's own see-through one is left to js/spectral.js)
+    const mats = rig.seeMats || (rig.seeMats = rig.mats.filter(m => !m.transparent && !rig.fadeMats.includes(m)));
+    if (thin !== !!rig.seeThin) {
+      rig.seeThin = thin;
+      for (const m of mats) { m.transparent = thin; m.depthWrite = !thin; m.opacity = 1; m.needsUpdate = true; }
+      if (rig.inkMeshes) for (const o of rig.inkMeshes) o.visible = !thin;   // its own ink shell: no dark rim round a ghost
+    }
+    if (thin) for (const m of mats) m.opacity = a;
+  }
+  // whether body e (an upright cylinder of radius r) crosses the line from (cx, cy, cz) to aim a, short of the aim
+  function covers(e, cx, cy, cz, a, r) {
+    const dx = a.x - cx, dz = a.z - cz, L2 = dx * dx + dz * dz;
+    if (L2 < 1e-6) return false;
+    const t = ((e.x - cx) * dx + (e.z - cz) * dz) / L2;
+    if (t <= 0 || t * Math.sqrt(L2) > Math.sqrt(L2) - 0.3) return false;   // behind the camera, or at or past the aim
+    const lx = cx + dx * t - e.x, lz = cz + dz * t - e.z;
+    if (lx * lx + lz * lz > r * r) return false;
+    const y = cy + (a.y - cy) * t, h = e.height || 1.8;
+    return y > e.y - 0.1 && y < e.y + h + 0.1;
+  }
+  function render(game) {
+    const C = CONFIG.camera.see, now = typeof vTime !== 'undefined' ? vTime.value : 0;
+    const dt = last < 0 ? 0 : clamp(now - last, 0, 0.1); last = now;
+    const p = game.player, cam = camera.position, lock = game.lock;
+    let n = 0;
+    if (typeof storyCutscene !== 'undefined' && storyCutscene.active) { const l = game.cam.look; setAim(n++, l.x, l.y, l.z, null); }
+    else if (p && p.alive()) {
+      setAim(n++, p.x, p.y + 1.2, p.z, p); setAim(n++, p.x, p.y + 1.65, p.z, p);
+    }
+    const k = 1 - Math.exp(-C.rate * dt);
+    shown = 0;
+    for (const e of game.enemies) {
+      const rig = e.rig;
+      if (!fits(rig)) continue;
+      let want = 1;
+      if (e.alive() && !e.figure && e !== lock && !e.isBoss()) {
+        const r = (e.bodyRadius ?? e.radius ?? 0.5) + C.margin, h = e.height || 1.8;
+        for (let i = 0; i < n; i++) {
+          const a = aims[i];
+          if (!a.of && Math.hypot(a.x - e.x, a.z - e.z) < r && a.y > e.y - 0.2 && a.y < e.y + h + 0.2) { want = 1; break; }   // the shot's aim is this foe
+          if (covers(e, cam.x, cam.y, cam.z, a, r)) want = C.amount;
+        }
+      }
+      const was = rig.seeK ?? 1, s = was + (want - was) * k;
+      rig.seeK = Math.abs(s - want) < 0.005 ? want : s;
+      show(rig, rig.seeK);
+      if (rig.seeK < 0.995) shown++;
+    }
+  }
+  // behind the loading screen: every foe's see-through program compiled too, so the first one thinned in play costs no
+  // frame (visuals.warmUp runs the warm hooks after its own draw)
+  function warm() {
+    if (typeof Game === 'undefined' || !Game.enemies) return;
+    const rigs = Game.enemies.map(e => e.rig).filter(r => fits(r) && !r.seeThin);
+    if (!rigs.length) return;
+    for (const r of rigs) show(r, 0.5);
+    try { visuals.draw(); } finally { for (const r of rigs) { show(r, 1); r.seeK = 1; } }
+  }
+  return {
+    attach() { Game.renderHooks.push(render); visuals.hooks.warm.push(warm); },
+    get thinned() { return shown; },   // for tests and tools: how many foes are thinned this frame
+  };
+})();
