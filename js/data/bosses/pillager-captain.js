@@ -36,7 +36,7 @@
     skin: { tex: 'paleSkin', tint: 0xa87a62, decay: 0.3 },     // weathered, ash in it
     eye: { glow: 0xff7a1a },                                    // two embers deep under the brow
     teeth: { tex: 'archerCanvas', tint: 0xd8c27a, decay: 0.3 },
-    iron: { tex: 'wardenPlate', tint: 0x9aa0aa, decay: 0.3, steel: true },   // the cuirass, pauldron, bracer and buckle: black iron
+    iron: { tex: 'wardenPlate', tint: 0xc4c8d0, decay: 0.2, rim: 0.5 },   // the cuirass, pauldron, bracer and buckle. (pass 336) bright iron, not `steel`: its dark reflections drew the chest as a flat navy hole (judges 336)
     mantle: { tex: 'ashSoot', tint: 0x201a1a, decay: 0.2 },
     star: { tex: 'wornGilt', tint: 0xffd060, decay: 0, rim: 0.6 },          // Corvel's star, lashed under the bill's head
     dark: { tex: 'ashSoot', tint: 0x1a100c, decay: 0.2 },
@@ -60,6 +60,7 @@
     extends: 'ashBase', faction: 'ashen', budget: 'boss', fit: 1.0, limbSides: 8, rim: 0.8,
     proportions: { shoulderX: 0.46, torsoW: 0.3, torsoD: 0.26, armR: 0.1, legR: 0.1, headR: 0.15, handR: 0.08, footLen: 0.36 },
     // (pass 243, the card's) the hook held up by his shoulder at rest and in his walk (`holdArmL`: Rig.walk keeps it raised)
+    stature: { legs: 1.3, arms: 1.12, shoulders: 1.25, waist: 0.82, head: 1.0, hem: 0.6, thighs: 1.1, neck: 0.05 },   // (pass 336) towering on long legs, broad over a narrow waist (js/bodykit.js statureOf)
     posture: { chest: [0.34, 0, 0], neck: [0.16, 0, 0], head: [-0.36, 0, 0.04],   // (pass 287; deeper, pass 303's judge: "upright") hunched over you, the head low, eyes up
                armL: [-1.1, 0, 0.2], elbowL: [-1.9, 0, 0], elbowR: [-0.4, 0, 0] },
     holdArmL: true,
@@ -69,7 +70,7 @@
     parts: Object.entries({
       head: ['skin', 'eye', 'dark', 'beard', 'teeth', 'iron', 'fuse', 'flame', 'hat'], neck: ['skin'],
       chest: ['coat', 'iron', 'leather', 'sash', 'mantle'], spin: ['coat', 'iron', 'trousers', 'leather', 'sash'],
-      armL: ['coat', 'iron'], armR: ['coat'], elbowL: ['coat', 'iron', 'leather', 'hook'], elbowR: ['coat', 'leather'],
+      armL: ['coat', 'iron'], armR: ['coat', 'sash'], elbowL: ['coat', 'iron', 'leather', 'hook'], elbowR: ['coat', 'leather'],
       legL: ['trousers'], legR: ['trousers'], kneeL: ['boots'], kneeR: ['boots'],
       weapon: ['wood', 'metal', 'blade', 'wrap', 'star', 'burn'],
     }).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `brann:${bone}__${s}`, bone, slot: s, tile: 0.42, ...(bone === 'weapon' ? { weapon: true } : {}) }))),
@@ -84,7 +85,7 @@
             rest: [-0.95, 0.25, 3.14] },   // at rest the bill slants up across him, the blade toward you
     weaponRest: -1.0,      // where views that don't hold the haft (the codex, the finale) stand it
     embers: { head: [0, -0.045, 0.49] },   // the wrap burning under the head (shown only while he burns: js/finale.js)
-    eyes: { color: 0xff8a2a, size: 0.012, spread: 0.055, at: [0, 0.097, 0.25], halo: 0.9, flare: 2 },   // (pass 303) two embers that read from the game camera, flaring in his wind-ups
+    eyes: { color: 0xff8a2a, size: 0.012, spread: 0.061, at: [0, 0.118, 0.27], halo: 0.9, flare: 2 },   // (pass 303) two embers that read from the game camera, flaring in his wind-ups
     anim: {
       // (pass 287) a slow, heavy breath and a still, fixed stare; a rolling stomp; a giant's flinch; he goes down to his knees and folds
       idle: { breathRate: 0.8, breath: 0.03, headDrift: 0.012, sway: 0.02, twitch: 0 }, walk: { twist: 0.14, roll: 0.09, headNod: 0.03, elbow: 0.12, drag: 0.15 },
@@ -333,7 +334,7 @@
   const CAPTAIN = {
     id: 'pillagerCaptain', model: 'pillagerCaptain', name: 'Captain Brann',
     description: 'Captain Brann of Corvel, who burns what he can\'t carry. His bill harpoons you from afar, cuts the rigging three times (parry them), drops like an anchor (roll it), and its hook reels you in for the chop. At half his strength he torches the harbour: where the burning bill lands, fire stays on the floor. Step out of it.',
-    scale: 2.25, bulk: 1.0, radius: 0.66, bodyRadius: 1.05,   // (pass 303) a hunched giant, 2.2x the young pirate; his reach is the boxes', kept
+    scale: 2.05, bulk: 1.0, radius: 0.66, bodyRadius: 1.05,   // (pass 303) a hunched giant, 2.2x the young pirate; his reach is the boxes', kept. (pass 336) 2.25 -> 2.05 with his `stature`: as tall as before, the height in his legs, the arms' 1.12 keeping the bill's reach
     color: 0x3a2c28, weapon: 'spear', idle: 'guard',
     visual: { skin: 0x4a4440, skinMetal: 0.4, metal: 0.35, roughness: 0.55, rim: 0.9, cloak: true },   // only the box rig's, drawn when the model is off: his look is MODEL_DEFS.pillagerCaptain's
     // hp: the old Captain's (v7.41.0), now over two phases on one bar.

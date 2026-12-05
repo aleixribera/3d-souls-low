@@ -831,7 +831,7 @@
  "boss": {
   "id": "pillagerCaptain",
   "model": "pillagerCaptain",
-  "scale": 2.25,
+  "scale": 2.05,
   "bulk": 1,
   "radius": 0.66,
   "bodyRadius": 1.05,
