@@ -624,8 +624,8 @@ Object.assign(Game, {
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     events.emit('resume');
   },
-  clearControls() {
-    input.clear();
+  clearControls(all = false) {
+    input.clear(all);
     if (typeof touch !== 'undefined') touch.releaseAll();   // fingers held on the touch controls count again only once lifted
     if (this.player) this.player.buffer = null;
   },

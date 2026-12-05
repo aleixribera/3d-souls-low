@@ -24,13 +24,13 @@
       gamepad.move = { x: 0, y: 0 };
       Game.moveInput = () => mv ? { x: mv.x, z: mv.z, has: true } : { x: 0, z: 0, has: false };
       Math.random = seededRandom(12345);
-      input.clear(); mv = null;
+      input.clear(true); mv = null;
       Game.worldWaiting = false;
       Game.cam.pitch = 0; Game.zoomTarget = Game.cam.zoom = CONFIG.zoom.default; Game.mouseHold = 0;   // no camera state leaks between tests
     },
     end() {
       input.now = real.now; gamepad.poll = real.poll; Game.moveInput = real.moveInput; Math.random = real.random;
-      input.clear(); mv = null;
+      input.clear(true); mv = null;
       Game.manualClock = false;
     },
     // Advance n fixed steps (render every `renderEvery` steps so drawing code runs too).
@@ -65,6 +65,8 @@
       return ok;
     },
     press(action) { const code = ACTIONS[action][0]; input.down(code); input.up(code); },
+    // One real read of the controller (sim.begin stops the page's own polling), as the frame loop does.
+    padPoll(dt = STEP) { real.poll.call(gamepad, dt); },
     hold(action) { input.down(ACTIONS[action][0]); },
     release(action) { input.up(ACTIONS[action][0]); },
     // Put the player somewhere (on the floor there: the top-most one, or the highest at or below y), at rest.

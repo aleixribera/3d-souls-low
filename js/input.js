@@ -233,7 +233,11 @@ const input = {
   },
   // During a hit-pause the buffer clock stops: pending presses age by the frozen time, so none expire.
   hold(dt) { for (const [c, t] of this.pressed) this.pressed.set(c, t + dt); },
-  clear() { this.held.clear(); this.pressed.clear(); },
+  // Drops every press waiting in the buffer, so nothing made before a scene, a menu or a pause acts after it. A key still
+  // held stays held (Aleix, 2026-12-05: "Maintaining a movement key, showing the cutscene, then resuming, the key should
+  // still move the character"): its keyup arrives whatever is on screen. `all` lets go of the held keys too, for when
+  // their keyups can be lost (the page lost focus).
+  clear(all = false) { if (all) this.held.clear(); this.pressed.clear(); },
 };
 
 // Persistent options (pause menu). Stored per browser; failures fall back to defaults.

@@ -188,6 +188,36 @@
     document.querySelector('#storyCut .skip').click();
     expect.ok(!storyCutscene.active, 'a click or a tap on Skip ends it too');
   }));
+  // Aleix (2026-12-05): "Maintaining a movement key, showing the cutscene, then resuming, the key should still move the
+  // character." A key or a pad's stick held through a scene, and through the pause menu, moves him the moment play is back.
+  test('Story frame: a movement key or stick held through a scene or a pause moves the player at once, no re-press', () => aside(() => {
+    const key = (type, code) => window.dispatchEvent(new KeyboardEvent(type, { code, key: code, bubbles: true, cancelable: true }));
+    const W = ACTIONS.up[0], p = () => Game.player;
+    const moved = (label, fn) => { const x = p().x, z = p().z; fn(); sim.step(20); expect.above(Math.hypot(p().x - x, p().z - z), 0.2, label); };
+    sim.keyMoves(() => {
+      storyRun.newGame();
+      key('keydown', W);
+      sim.until(() => !storyCutscene.active, 10);
+      moved('keyboard: W held through the scene walks at once', () => {});
+      Game.pause(false); expect.ok(Game.mode === 'pause', 'the pause menu opens');
+      moved('keyboard: W held through the pause walks the moment Resume is pressed', () => Game.resume());
+      key('keyup', W);
+    });
+    // The pad: a fake pad with the left stick pushed, read by the real poll each step.
+    const pad = { index: 0, connected: true, buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })), axes: [0, -1, 0, 0] };
+    navigator.getGamepads = () => [pad]; gamepad.neutralRequired = false;
+    const poll = () => sim.padPoll();
+    try {
+      sim.keyMoves(() => {
+        storyCutscene.forget(); storyRun.newGame();
+        poll();
+        while (storyCutscene.active && sim.until(() => !storyCutscene.active, 0.1) < 0) poll();
+        moved('pad: the stick held through the scene walks at once', () => { for (let i = 0; i < 3; i++) { poll(); sim.step(); } });
+        Game.pause(false);
+        moved('pad: the stick held through the pause walks the moment Resume is pressed', () => { Game.resume(); for (let i = 0; i < 3; i++) { poll(); sim.step(); } });
+      });
+    } finally { delete navigator.getGamepads; gamepad.release(); }
+  }));
   // Aleix (2026-12-05): "All camera transitions should move from the player, smoothly, and return to the player, smoothly."
   // Every scene of every Story level, played from the play camera: its first frame is the play camera, it never moves
   // faster than a glide on the way out of play or back in, and the play camera that follows starts where it left off.

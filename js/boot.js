@@ -117,7 +117,7 @@ window.addEventListener('keydown', ev => {
 window.addEventListener('keyup', ev => input.up(ev.code));
 function suspendInput() {
   input.suspended = true;
-  Game.clearControls(); gamepad.release(); gamepad.neutralRequired = true;
+  Game.clearControls(true); gamepad.release(); gamepad.neutralRequired = true;   // keyups are lost while away: let go of all
   // Online combat keeps running; returning always requires a deliberate Resume in solo play (Boss Rush alone too).
   // A replay just goes on.
   if ((!multiplayer.active() || multiplayer.alone) && !bootReplay?.enabled) Game.pause(true, true);
@@ -132,7 +132,7 @@ canvas.addEventListener('contextmenu', ev => ev.preventDefault());
 canvas.addEventListener('webglcontextlost', () => {
   if (Game.graphicsLost || bootReplay?.enabled) return;   // a replay just goes on, and draws again once restored
   Game.graphicsLost = true; Game.graphicsInGame = ['play', 'pause', 'loading', 'lab'].includes(Game.mode);
-  Game.clearControls(); gamepad.release(); gamepad.holdSteps();
+  Game.clearControls(true); gamepad.release(); gamepad.holdSteps();
   if (abilityLab.isOpen()) abilityLab.close();   // its Game.resume() holds behind the screen below
   Game.showMenu('graphicsLost');
   events.emit('graphicsLost');
