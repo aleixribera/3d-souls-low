@@ -60,17 +60,16 @@ gold everything that holds still. More fights and foes than Hushfall (tier 3); c
 
 ## Door
 
-An earlier island's end sails here, tier 3 after tier 2 (STORY "The order"). Hushfall's end now sails back to Corvel;
-Frostgate and Gust Strait are tier 3 too and are built at the same time. The door goes on the last tier-3 island on
-main before Aurel when this lands (Gust Strait, else Frostgate, else Hushfall), and Aurel's own end sails on to Corvel
-until the next tier exists.
+An earlier island's end sails here, tier 3 after tier 2 (STORY "The order"). Tier 3 runs Frostgate, Gust Strait,
+Aurel: Hushfall sails to Frostgate, Frostgate to Gust Strait, Gust Strait's door (`gs-door`) here, and Aurel's own
+end (`au-door`) on to the Wreck Throne, where Gust Strait's went before.
 
 ## How it is built
 
 - The level `js/levels/aurel.js` (id `aurel`), its foes `js/levels/aurel-foes.js` (`AUREL_FOES`, keyed by spot id), the
   kinds `js/data/aurel-kinds.js`, their figures `tools/blender/au_*.py` packed in `js/baked/aurel-foes.js`.
 - The gilt: level data `gilt` (`js/gilt.js`, drawn by `js/gilt-view.js`), checked in `js/validate.js`.
-- Behind `#dev`: Practice, Play a level, "Aurel, as built". Every player reaches it through Hushfall's door (`hf-door`).
+- Behind `#dev`: Practice, Play a level, "Aurel, as built". Every player reaches it through Gust Strait's door (`gs-door`).
 - The houses are baked: `node tools/aurel-houses.cjs` lays the city out (the code in `js/levels/aurel.js`, `layout`),
   drops every house the game's data check refuses and writes `js/levels/aurel-houses.js`; `tests/aurel-blockout.cjs`
   fails when it is stale. Why: laid out at load the level cost about Corvel's build in every simulation a test makes.
@@ -112,7 +111,7 @@ Calls (picked by testing, never targets):
 - **Pass 433, the plan.**
 - **Pass 433, built from nothing to playable.** Block-out (12 places, one road up from the quay to the court, 150 baked
   flat-roofed houses with domes and minarets, `tools/aurel-houses.cjs`), the gilt (`js/gilt.js`, online too: frames carry
-  it), five foes in Blender (`tools/blender/au_*.py`, packed `js/baked/aurel-foes.js`), Hushfall's door sails here.
+  it), five foes in Blender (`tools/blender/au_*.py`, packed `js/baked/aurel-foes.js`), Gust Strait's door sails here (rebased on Frostgate and Gust Strait: Hushfall sails to Frostgate).
   Checked: island-door all ok (`docs/islands/aurel/door`); fresh-play shore to Hollis's fall, 0 deaths, stuck 0,
   console clean, but Hollis settled by script past 150 s (the bot wins slowly: tuning after freeflow); gilt frames
   (`docs/islands/aurel/frames`); a fresh reader: not a reskin (PASS), the idea changes play (PASS, only just: the live

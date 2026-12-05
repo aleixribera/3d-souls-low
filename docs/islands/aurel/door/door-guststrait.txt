@@ -1,4 +1,4 @@
-ok: hushfall has the door hf-door to "aurel"
+ok: guststrait has the door gs-door to "aurel"
 at the load: scene false, test clock true; scenes played au-opening
 ok: walking into the door loads aurel in the Story (level aurel, story true)
 ok: a real run, not a draft: the Story's save is at aurel
