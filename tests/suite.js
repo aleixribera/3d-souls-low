@@ -4832,7 +4832,10 @@
         const glow = a.hits[i].echo ? 0 : clamp(e.stateTime / CONFIG.fx.windupGlowTime, 0, 1);   // an echo's tell is the gilt's own
         // A blow told on the shield, claw or foot (`tell`, a model's shieldTell or tells) glows there and leaves the weapon dark.
         const T = a.hits[i].tell && e.rig.tellGlows && e.rig.tellGlows[a.hits[i].tell], onShield = !!T;
-        expect.ok(sameColor(e.rig.weaponMat.emissive, color.clone().multiplyScalar(onShield ? 0 : glow * 1.6)), `${d.id}/${a.id}/${i}: weapon colour`);
+        // A weapon with a light of its own (`weaponGlow`, the Warden's striker) shows it at rest and gives way to the warning.
+        const kw = onShield ? 0 : glow, own = e.rig.weaponGlow;
+        const want = color.clone().multiplyScalar(kw * 1.6); if (own) want.add(own.clone().multiplyScalar(1 - kw));
+        expect.ok(sameColor(e.rig.weaponMat.emissive, want), `${d.id}/${a.id}/${i}: weapon colour`);
         const G = parryable ? CONFIG.VISUALS.windupGlow : CONFIG.VISUALS.rollOnlyGlow;
         expect.ok(sameColor(e.rig.warnGlow.material.color, new THREE.Color(G.color).multiplyScalar(G.boost)), `${d.id}/${a.id}/${i}: halo colour`);
         if (T) expect.ok(T.visible === glow > 0.002 && sameColor(T.material.color, e.rig.warnGlow.material.color)
