@@ -12,7 +12,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 436 (S5 Wreck Throne): playable; fresh-play clean; not a reskin. Open: places, music.
 - 433 (S5 Aurel): playable (gilt), not a reskin. Open: zfight.
 - 431 (S5 Frostgate): playable (the drill); fresh-play clean; reader: not a reskin, idea changes play. Open: line wraps on the call, places, music.
-- 432 (S5 Gust Strait): playable (wind); walks clean; reader: not a reskin, wind unread in fights.
+- 432+445 (S5 Gust Strait, 2 of 2): met. Wind read in fights; reader: changes play, not a reskin. Open: music.
 - 422+430 (Freeflow tutorial, Corvel proof): part. Judge played (`tools/judge-play.cjs`): TUTORIAL, VERBS, FUN pass; CLEAR fail (crowd camera).
 - 412+421+429 (Freeflow camera): open fights met; 429: wall-pinned unseen blows 12/55 -> 3/63; beach wall open.
 - 417 (Tools, no fixed limits): met (`docs/story/climb-417.txt`).
