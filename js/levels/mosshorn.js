@@ -1,0 +1,307 @@
+'use strict';
+// ============================================================================
+// Mosshorn, the sinkhole that learns you: island 2, the Antlered Hunger's (PLAN S5; docs/islands/mosshorn/sheet.md)
+// ============================================================================
+// (pass 369) The block-out, recipe step 2 (docs/story/island-recipe.md): the whole level walkable from the rim to the
+// boss in plain geometry in the island's palette, its fights placed, before any model or dressing. A new file, built
+// from nothing of Corvel's: Corvel crosses a town at sunset; Mosshorn goes DOWN, at night, round the walls of a hole.
+// The hole is centred on (0, 0), x east, z north. Angles below (`th`) are compass bearings from the centre, degrees
+// clockwise from north; `r` metres from the centre. The walk, one road, every place lower than the one before:
+//   The rim landing (y 48)   on the hole's north-west lip; the temple roof far below in the middle of its floor.
+//   Hat Hill (y 44)          a knoll of old hats and caps, north.
+//   Cap bridges (y 38, 34)   east, two shelves of giant caps along the wall.
+//   The Hanging Wreck (y 30) a ship's deck lodged in a dead tree, out over the hole (the miniboss); then the wreck
+//                            drops (a later pass's set piece; here a root slide stands in) to
+//   The crash site (y 12)    south: checkpoint 1.
+//   The Root Stair (12 to 6) a fight on the stair itself; the root hollow (y 6), the glow grotto (y 3), west.
+//   The fen floor (y 0)      wraps the temple's north side, west to east, the pools to the south of it open water.
+//   The temple steps         its east door: checkpoint 2. The flooded nave (y 1.2), 52 x 26 m: the Antlered Hunger.
+// The island's one big idea is a chase (docs/islands/critique-367.md): the Hunger hunts you down the hole between the
+// fights and learns how you escape. Its legs, the hiding places and the scene stands are MOSSHORN_PLAN below: data the
+// level tools and the chase's own pass read; the engine reads none of it yet.
+// Who fights where: MOSSHORN_FOES (js/levels/mosshorn-foes.js), keyed by spot id, stand-ins until foe behaviour is data.
+// Loaded after js/levels/corvel.js and js/levels/mosshorn-foes.js (it adds itself to STORY_LEVELS), before
+// js/data/levels.js. In #dev only, Corvel's chart sends Mosshorn's course here; players keep the stand-in room until
+// its foes are real.
+const MOSSHORN_PLAN = (() => {
+  const r3 = v => Math.round(v * 1000) / 1000, D = Math.PI / 180;
+  const P = (th, r) => [r3(r * Math.sin(th * D)), r3(r * Math.cos(th * D))];   // a point at bearing th, r m out
+  const WALL = 76;   // the hole's wall, all the way down; the rim beyond it
+  // The inner edge of a shelf: roots and cap rims, never a clean arc (pass 310b, "a more organic world").
+  const inner = (th, base) => r3(base + 1.2 * Math.sin(th * 0.21) + 0.8 * Math.sin(th * 0.53 + 1.3));
+  // A stair down the wall, tangent to it at bearing th, r m out: `len` along the way, `width` across, from y0 to y1
+  // (the way runs clockwise, toward higher bearings). Its rect laid along +x, turned to the tangent (-th): its local -z
+  // side faces the hole, its low-x end is where you step on.
+  const stair = (id, th, r, len, width, y0, y1) => {
+    const [cx, cz] = P(th, r);
+    return { id, rect: [r3(cx - len / 2), r3(cx + len / 2), r3(cz - width / 2), r3(cz + width / 2)], turn: r3(-th * D), axis: 'x', from: y0, to: y1, stairs: true };
+  };
+  // ---- the stairs down the wall, in the order you walk them ----
+  const STAIRS = [
+    stair('rim-stair', -21, 64, 13, 14, 48, 44), stair('hat-stair', 21.5, 64, 15, 14, 44, 38),
+    stair('caps-stair', 65, 64, 13, 14, 38, 34), stair('wreck-stair', 105.5, 64, 12, 14, 34, 30),
+    // the root slide: a stand-in for the wreck's drop (sheet: "the branch snaps and the wreck drops 20 m with you on it")
+    stair('root-slide', 150, 64, 38, 14, 30, 12),
+    stair('root-stair', 200, 64, 14, 16, 12, 6),   // fight 6 is on it: 16 m wide
+    stair('grotto-stair', 236, 64, 10, 14, 6, 3),
+    // off the grotto's inner edge due west, down onto the fen (x -55 to -47)
+    { id: 'fen-way', rect: [-55, -47, -6, 6], axis: 'x', from: 3, to: 0, stairs: true },
+  ];
+  const ST = Object.fromEntries(STAIRS.map(s => [s.id, s]));
+  // A stair's end, inner corner then outer, run out along its own line to the shelf's inner edge and to the wall:
+  // a shelf ends exactly where its stair begins, so the two meet edge to edge (a join at a floor more than a step
+  // apart must not overlap: js/validate.js).
+  const bearing = (p, near) => { let b = Math.atan2(p[0], p[1]) / D; while (b < near - 180) b += 360; while (b > near + 180) b -= 360; return b; };
+  const toRadius = (p, q, R, out) => {   // the point on line p->q at R m from the centre: past q (out), or back before p
+    const d = [q[0] - p[0], q[1] - p[1]], A = d[0] * d[0] + d[1] * d[1], B = 2 * (p[0] * d[0] + p[1] * d[1]), C = p[0] * p[0] + p[1] * p[1] - R * R;
+    const sq = Math.sqrt(Math.max(0, B * B - 4 * A * C)), roots = [(-B - sq) / (2 * A), (-B + sq) / (2 * A)];
+    const t = out ? Math.min(...roots.filter(v => v >= 1 - 1e-9)) : Math.max(...roots.filter(v => v <= 1e-9));
+    return [r3(p[0] + d[0] * t), r3(p[1] + d[1] * t)];
+  };
+  // A sector (for triggers and the land under a shelf): bearings a..b, radii r0..r1, counter-clockwise.
+  const sector = (a, b, r0, r1, step = 4) => {
+    const n = Math.max(2, Math.round((b - a) / step)), pts = [];
+    for (let i = 0; i <= n; i++) pts.push(P(a + (b - a) * i / n, r0));
+    for (let i = n; i >= 0; i--) pts.push(P(a + (b - a) * i / n, r1));
+    return pts;
+  };
+  const endOf = (st, high) => { const c = turnedCorners(st.rect, st.turn); return high ? [c[1], c[2]] : [c[0], c[3]]; };   // [inner, outer]
+  // A shelf along the wall from the stair coming down onto it (`inStair`'s high-x end) to the stair
+  // going on (`outStair`'s low-x end): its inner edge at `base` m (bulging `bulge` m in toward the hole round bearing
+  // `at`, a fight's room; never a clean arc, pass 310b), its outer side the wall (`out` m). With no stair at an end,
+  // a straight cut at bearing `a` or `b`. Counter-clockwise in x-z (bearings run clockwise): the inner edge, the end,
+  // the wall back, the other end. `notch`: [bearing from, to, points] spliced into the inner edge (a way off it).
+  const shelf = ({ a, b, base, bulge = 0, at, out = WALL, inStair, outStair, notch }) => {
+    const mid = at;
+    const ends = (st, high, cut) => {
+      if (!st) return [P(cut, inner(cut, base)), P(cut, out)];
+      const [ci, co] = endOf(st, high);
+      return [toRadius(ci, co, inner(bearing(ci, mid), base), false), toRadius(ci, co, out, true)];
+    };
+    const [Ia, Oa] = ends(inStair, true, a), [Ib, Ob] = ends(outStair, false, b);
+    const ba = bearing(Ia, mid), bb = bearing(Ib, mid), wa = bearing(Oa, mid), wb = bearing(Ob, mid);
+    const edge = (from, to, rAt, cut) => { const pts = [], n = Math.max(2, Math.round((to - from) / 3));
+      for (let i = 1; i < n; i++) { const th = from + (to - from) * i / n; if (cut && th > cut[0] && th < cut[1]) continue; pts.push(P(th, rAt(th))); }
+      return pts; };
+    const half = (bb - ba) / 2, rIn = th => { const k = Math.max(0, 1 - Math.abs(th - at) / half); return inner(th, base) - bulge * k * k * (3 - 2 * k); };
+    let inside = [Ia, ...edge(ba, bb, rIn, notch), Ib];
+    if (notch) { const i = inside.findIndex(p => bearing(p, mid) > notch[0]); inside.splice(i, 0, ...notch[2]); }
+    const wall = [Ob, ...edge(wa, wb, () => out).reverse(), Oa];
+    return { outline: [...inside, ...wall], sides: inside.length - 1, a: ba, b: bb };
+  };
+  // ---- the shelves, in the order you walk them ----
+  const SHELVES = [
+    { id: 'rim', y: 48, a: -62, base: 53, bulge: 3, at: -42, out: 92, outStair: ST['rim-stair'] },
+    { id: 'hat-hill', y: 44, base: 53, bulge: 6, at: 0, inStair: ST['rim-stair'], outStair: ST['hat-stair'] },
+    { id: 'caps-a', y: 38, base: 53, bulge: 5, at: 44, inStair: ST['hat-stair'], outStair: ST['caps-stair'] },
+    { id: 'caps-b', y: 34, base: 53, bulge: 5, at: 86, inStair: ST['caps-stair'], outStair: ST['wreck-stair'] },
+    { id: 'wreck-root', y: 30, base: 54, at: 122, inStair: ST['wreck-stair'], outStair: ST['root-slide'] },
+    { id: 'crash', y: 12, base: 53, bulge: 4, at: 180, inStair: ST['root-slide'], outStair: ST['root-stair'] },
+    { id: 'hollow', y: 6, base: 53, bulge: 4, at: 219, inStair: ST['root-stair'], outStair: ST['grotto-stair'] },
+    { id: 'grotto', y: 3, base: 55, bulge: 2, at: 254, b: 284, inStair: ST['grotto-stair'], notch: [262, 278, [[-55, -6], [-55, 6]]] },
+  ].map(o => ({ ...o, ...shelf(o) }));
+  const S = Object.fromEntries(SHELVES.map(s => [s.id, s]));
+  // ---- the hole's floor: the fen round the temple's north side (y 0), the temple on its plinth (y 1.2) ----
+  // (0.6 m off the temple's walls, which stand outside its floor; round the temple steps' stair at x 26 to 32; its edge stays inside 44 m under the north and east shelves, whose fight bulges reach 46 m: no floor over another)
+  const FEN = [[-47, -12], [-26.6, -12], [-26.6, 13.6], [26.6, 13.6], [26.6, 6], [32, 6], [32, -6], [26.6, -6], [26.6, -12], [44, -14], [44, -4], [42, 10], [34, 26], [22, 36],
+    [7, 42], [-12, 41], [-26, 34], [-34, 26], [-47, 13]];
+  const NAVE = [[-26, -13], [26, -13], [26, 13], [-26, 13]];   // 52 x 26 m, long and narrow: the Hunger's 10 m lunge and its wade
+  const WRECK = (() => {   // the wreck's deck: 14 m across, out from the root shelf over the hole, 36 to 58 m from the centre
+    const th = 122, [cx, cz] = P(th, 47), len = 22, w = 14;
+    return { rect: [r3(cx - len / 2), r3(cx + len / 2), r3(cz - w / 2), r3(cz + w / 2)], turn: r3(Math.atan2(-Math.cos(th * D), -Math.sin(th * D))) };
+  })();
+  // ---- the fights: spot id, where, floor, the place it wakes in, where you come in from, the way on ----
+  // (`from`: the point the foes face; `way`: lit once won; `checkpoint`: where a death brings you back once it is won)
+  const fenTrigger = (a, b) => sector(a, b, 14, 44.5);
+  const spot = (id, at, y, trigger, from, way, o = {}) => ({ id, at, y, trigger, from, way, ...o });
+  const stairY = st => (x, z) => {   // a turned stair's floor at (x, z), read in its own frame (as js/terrain.js)
+    const cx = (st.rect[0] + st.rect[1]) / 2, cz = (st.rect[2] + st.rect[3]) / 2, c = Math.cos(st.turn), s = Math.sin(st.turn);
+    const lx = cx + (x - cx) * c + (z - cz) * s, t = Math.min(1, Math.max(0, (lx - st.rect[0]) / (st.rect[1] - st.rect[0])));
+    return r3(st.from + (st.to - st.from) * t);
+  };
+  const wayAt = (th, r, width) => { const [x, z] = P(th, r); return { x, z, along: r3(Math.PI / 2 - th * D), width }; };   // across the road: in line with the radius
+  const SPOTS = [
+    spot('rim', P(-40, 62), 48, S.rim.outline, P(-55, 74), wayAt(-24, 64, 14)),
+    spot('hat-hill', P(0, 61), 44, S['hat-hill'].outline, P(-14, 64), wayAt(19, 64, 14)),
+    spot('caps-a', P(44, 61), 38, S['caps-a'].outline, P(30, 64), wayAt(63, 64, 14)),
+    spot('caps-b', P(86, 61), 34, S['caps-b'].outline, P(72, 64), wayAt(104, 64, 14)),
+    // the miniboss, on the wreck's deck; won, you wake at the crash site 18 m below (checkpoint 1)
+    spot('wreck', P(122, 46), 30, turnedCorners(WRECK.rect, WRECK.turn), P(122, 60), wayAt(140, 64, 14),
+      { checkpoint: { x: P(170, 64)[0], z: P(170, 64)[1], yaw: 0 } }),
+    spot('root-stair', P(201, 64), 9, turnedCorners(STAIRS[5].rect, STAIRS[5].turn), P(190, 64), wayAt(206, 64, 16), { yAt: stairY(STAIRS[5]) }),
+    spot('hollow', P(219, 60), 6, S.hollow.outline, P(208, 64), wayAt(235, 64, 14)),
+    spot('grotto', P(254, 61), 3, S.grotto.outline, P(242, 64), { x: -51, z: 0, along: 'z', width: 12 }),
+    spot('fen', P(-78, 35), 0, fenTrigger(-100, -50), [-44, 0], wayAt(-40, 36, 18)),
+    spot('fen-centre', P(-8, 34), 0, fenTrigger(-50, 22), P(-44, 34), wayAt(30, 36, 18)),
+    spot('fen-pools', P(48, 36), 0, fenTrigger(22, 68), P(24, 38), wayAt(80, 38, 16)),
+    // the temple steps: won, a death brings you back to the door (checkpoint 2)
+    spot('temple-steps', [40, -2], 0, [27, 48, -13.5, 9], P(72, 38), { x: 26, z: 0, along: 'z', width: 12 },
+      { checkpoint: { x: 35, z: 0, yaw: r3(-Math.PI / 2) } }),
+  ];
+  // The checkpoint at the crash site faces the way on, clockwise along the wall: a facing is atan2(dx, dz), and the way's
+  // direction at bearing th is (cos th, -sin th).
+  SPOTS[4].checkpoint.yaw = r3(Math.atan2(Math.cos(170 * D), -Math.sin(170 * D)));
+  // ---- the chase (the island's big idea; the chase's own pass gives the Hunger these legs) ----
+  // Each leg: after which fight it comes, where the Hunger shows, where it runs at you, where you can hide from it, and
+  // what the player sees. Hide spots are against the wall, under roots and caps (stand-in boulders in the block-out).
+  const at3 = (th, r, y) => { const [x, z] = P(th, r); return [x, y, z]; };
+  const CHASE = [
+    { id: 'glimpse', after: null, shows: at3(184, 60, 12), runs: [at3(176, 60, 12), at3(196, 60, 12)], hide: [],
+      what: 'From the rim: the Hunger crosses the crash site far below, dragging a red coat. Nothing to do but see it.' },
+    { id: 'caps-charge', after: 'caps-a', shows: at3(98, 66, 34), runs: [at3(98, 66, 34), at3(70, 64, 34), at3(55, 64, 38)],
+      hide: [at3(52, 72, 38), at3(78, 72, 34)],
+      what: 'It drops onto the far cap shelf and charges back along it at you: run up the stair or get under the roots.' },
+    { id: 'slide-run', after: 'wreck', shows: at3(136, 64, 30), runs: [at3(140, 64, 27), at3(170, 64, 12), at3(196, 64, 11)],
+      hide: [at3(182, 72, 12)],
+      what: 'The wreck falls; it comes down the slide after you. Run the Root Stair to the hollow; it takes a crewman there.' },
+    { id: 'fen-stalk', after: 'fen', shows: at3(-30, 42, 0), runs: [at3(-30, 38, 0), at3(10, 38, 0), at3(70, 36, 0), [26, 1.2, 0]],
+      hide: [at3(-20, 38, 0), at3(30, 38, 0)],
+      what: 'The lights go out one by one; it wades round the temple ahead of you and into it. You follow: the boss fight ends the chase.' },
+  ];
+  // ---- the scene stands: where a shot's camera stands and what it looks at (the scene passes glide between them) ----
+  const SHOTS = [
+    { id: 'opening', from: at3(-50, 60, 58), look: [0, 0, 0], what: 'over your shoulder at the rim: down the hole to the temple roof' },
+    { id: 'glimpse', from: at3(-42, 60, 50), look: at3(184, 60, 13), what: 'down across the hole to the crash site, the Hunger crossing it' },
+    { id: 'wreck', from: at3(110, 66, 33), look: at3(122, 46, 31), what: 'the wreck in its dead tree, the Yearling on the deck' },
+    { id: 'drop', from: at3(150, 40, 26), look: at3(170, 64, 12), what: 'the branch snaps: down with the wreck to the crash site' },
+    { id: 'drag', from: at3(212, 66, 9), look: at3(224, 58, 6), what: 'the Hunger drags a crewman off the path in the hollow' },
+    { id: 'lights-out', from: at3(-70, 44, 3), look: at3(-8, 34, 1), what: 'the fen: the caps going dark one by one toward the temple' },
+    { id: 'temple-door', from: [44, 4, 8], look: [26, 3, 0], what: 'the temple door, the antlers seen inside' },
+    { id: 'antlers', from: [6, 3, 3], look: [-16, 6, 0], what: 'up its antlers: one cap lit per habit the level fed it' },
+  ];
+  // ---- the way down, as a player walks it (the level's `walk`, read by tools/level-way.cjs and tools/mosshorn-walk.cjs) ----
+  // round the wall 64 m out every 6 degrees (shelves and stairs), out onto the wreck's deck and back, then the fen and
+  // the temple: [x, z, floor y] (the floor y only marks which floor: the tools find it at or under y + 1)
+  // (the top of the stretch a point is on: a stair's upper floor, so the floor found under it is the right one)
+  const ys = th => th < -14 ? 48 : th < 30 ? 44 : th < 71 ? 38 : th < 111 ? 34 : th < 168 ? 30 : th < 207 ? 12 : th < 241 ? 6 : 3;
+  const WALK = [];
+  for (let th = -52; th <= 116; th += 6) WALK.push([...P(th, 64), ys(th)]);
+  WALK.push([...P(122, 62), 30], [...P(122, 50), 30], [...P(122, 62), 30], [...P(128, 64), 30]);
+  for (let th = 134; th <= 262; th += 6) WALK.push([...P(th, 64), ys(th)]);
+  WALK.push([-58, -1, 3], [-51, 0, 3], [-44, 0, 0], [...SPOTS[8].at, 0], [...SPOTS[9].at, 0], [...SPOTS[10].at, 0], [40, 4, 0], [34, 0, 0], [28, 0, 1.2], [16, 0, 1.2], [-4, 0, 1.2]);
+  return { r3, P, sector, WALL, SHELVES, S, STAIRS, FEN, NAVE, WRECK, SPOTS, CHASE, SHOTS, WALK: WALK.map(q => q.map(r3)) };
+})();
+
+const MOSSHORN = (() => {
+  const { r3, P, sector, SHELVES, STAIRS, FEN, NAVE, WRECK, SPOTS, CHASE, SHOTS } = MOSSHORN_PLAN;
+  const E = Math.PI / 2;
+  const face = (x, z, at) => Math.atan2(at[0] - x, at[1] - z);
+  // The palette (sheet "Look"): blue-black night, sinkhole teal, moss; the glow-caps' cyan and spore pink come with the
+  // dressing. Plain floors here, a shade apart per height, so the plan and the frames read the way down.
+  const moss = { floor: 0x3e5a46, wall: 0x2a3a3c }, cap = { floor: 0x3a6a70, wall: 0x2a3a3c }, root = { floor: 0x4a3c30, wall: 0x2a2620 };
+  const fen = { floor: 0x2e4a48, wall: 0x2a3a3c }, deck = { floor: 0x6a4a30 }, temple = { floor: 0x5a6058, wall: 0x6a7068 };
+  const LOOK = { rim: moss, 'hat-hill': moss, 'caps-a': cap, 'caps-b': cap, 'wreck-root': root, crash: root, hollow: root, grotto: cap };
+  const R_ = 'rail', K_ = 'rock', O_ = 'open', W_ = 'wall', railHeight = 1.0;
+  const wallSide = (s, i) => i > s.sides && i < s.outline.length - 1;   // after the inner edge and its end, before the last end
+  // A shelf's sides: its inner edge a rail of roots (n sides), then the ends (open: the stairs join there), the wall rock.
+  const shelfRoom = s => ({ id: s.id, outline: s.outline, y: s.y, open: true, height: 8, ...LOOK[s.id], railHeight,
+    edges: s.outline.map((_, i) => wallSide(s, i) ? K_ : R_),
+    rockHeight: s.outline.map((_, i) => wallSide(s, i) ? 6 : null) });
+  // Its outline runs the inner edge first (sides 0 to n - 1, rails), its end, the wall back (rock), its other end.
+  const rooms = [
+    ...SHELVES.map(shelfRoom),
+    { id: 'wreck', rect: WRECK.rect, turn: WRECK.turn, y: 30, open: true, height: 8, ...deck, railHeight, edges: { n: R_, s: R_, e: R_, w: R_ } },
+    { id: 'fen', outline: FEN, y: 0, open: true, height: 10, ...fen, railHeight,
+      edges: FEN.map((p, i) => { const q = FEN[(i + 1) % FEN.length]; return [p, q].every(([x, z]) => x >= -26.6 && x <= 32 && Math.abs(z) <= 13.6) ? O_ : R_; }) },   // along the temple: open, its plinth's face
+    { id: 'nave', outline: NAVE, y: 1.2, open: true, height: 12, ...temple, edges: W_ },
+  ];
+  const ramps = [
+    // a stair's hole side a rail, its wall side the hole's rock (its local n), so no gap shows between it and the wall
+    ...STAIRS.map(s => ({ ...s, height: 6, edges: s.turn ? { n: K_, s: R_ } : { n: R_, s: R_ }, railHeight, ...root })),
+    { id: 'temple-steps', rect: [26, 32, -6, 6], axis: 'x', from: 1.2, to: 0, stairs: true, height: 6, edges: { n: R_, s: R_ }, railHeight, ...temple },
+  ];
+  // The hiding places on the chase's legs: boulders against the wall stand in for the roots and caps that will hide you.
+  const props = CHASE.flatMap(c => c.hide.map(([x, y, z], i) => ({ kind: 'boulders', x, z, y, yaw: r3(0.4 + i) })));
+
+  // ---- the hole: its rim, the rock under each shelf, the fen's black water at the bottom ----
+  // `harbour` draws it (js/sea-dress.js): its sea is the water at the hole's foot, its land the rock prisms (at most 12).
+  const WATER = -0.7;
+  const ring = (a, b) => sector(a, b, 75.5, 260, 6);
+  const under = (s, a, b) => ({ outline: sector(a, b, s.base - 1.4, 76, 3), top: r3(s.y - 0.03), kind: 'rock' });
+  const sh = Object.fromEntries(SHELVES.map(s => [s.id, s]));
+  const harbour = {
+    sea: { y: WATER, shallow: 0x1e4a4a, mid: 0x163a40, deep: 0x0c2230, foam: 0x6ab8a8, mark: 0x3a7a78, marks: 0.2, centre: [0, 0], size: 700, fade: [90, 300] },
+    far: 600,
+    land: [
+      { outline: ring(-180, 0), top: 47.97, kind: 'rock' }, { outline: ring(0, 180), top: 47.97, kind: 'rock' },   // the rim, all round
+      under(sh.rim, -62, -26), under(sh['hat-hill'], -26, 16), under(sh['caps-a'], 16, 60), under(sh['caps-b'], 60, 101),
+      under(sh['wreck-root'], 101, 134), under(sh.crash, 134, 194), under(sh.hollow, 194, 232), under(sh.grotto, 232, 284),
+    ],
+    ships: [], boats: [], fires: [], islands: [], clouds: [],
+    colors: { wall: 0x3a4a48, weed: 0x3e6a4a, coping: 0x4a5a56, rock: 0x2e3e40, rock2: 0x263438, rock3: 0x3a4c4a, grass: 0x3e5a46,
+      plank: 0x6a4a30, plank2: 0x5a3e28, plank3: 0x7a5636, dark: 0x1a1410, pile: 0x3a2a1c, beam: 0x4a3424, bollard: 0x2a2a2a, post: 0x4a3424, rope: 0x8a7a5a,
+      port: 0x1a1410, boat: 0x4a3424, boatSeat: 0x6a4a30, wheel: 0x5a3a24, island: 0x2e3e40, islandTop: 0x3e5a46,
+      charred: 0x2a1e18, charredWale: 0x5a2418, charredDeck: 0x3a2a20, charredSail: 0x3a3028, fireGlow: 0x6ae0d0 },
+  };
+
+  // ---- the fights (MOSSHORN_FOES fills them; plain stand-ins until it does) ----
+  const fill = typeof MOSSHORN_FOES !== 'undefined' ? MOSSHORN_FOES : {};
+  const zoneOf = Sp => {
+    const F = fill[Sp.id] || { foes: [{ enemy: 'harpooner' }] };
+    const n = F.foes.length, toward = face(Sp.at[0], Sp.at[1], Sp.from);
+    const enemies = F.foes.map((f, i) => {
+      const off = (i - (n - 1) / 2) * 3.4;
+      const [dx, dz] = f.at || [r3(Math.sin(toward + E) * off), r3(Math.cos(toward + E) * off)];
+      const x = r3(Sp.at[0] + dx), z = r3(Sp.at[1] + dz), { enemy, at: _, yaw, ...o } = f;
+      return { enemy, spawn: { x, y: Sp.yAt ? Sp.yAt(x, z) : Sp.y, z, yaw: yaw !== undefined ? yaw : r3(face(x, z, Sp.from)) }, ...o };
+    });
+    const { foes: _f, might, why, ...extra } = F;
+    return { id: `mh-${Sp.id}`, might: might || { damage: 0.7 }, view: { distance: 1.1 }, trigger: Sp.trigger, way: Sp.way,
+      ...(Sp.checkpoint ? { checkpoint: Sp.checkpoint } : {}), why: why || `stand-in foes at the ${Sp.id}`, ...extra, enemies };
+  };
+  const HUNGER = [-14, 1.2, 0];
+  const hungerZone = { id: 'mh-hunger', might: { damage: 0.7, pace: 1.4, health: 1.1 }, view: { distance: 1.35 },
+    trigger: NAVE, floor: 1.2, way: { x: -24, z: 0, along: 'z', width: 10 }, why: 'The Antlered Hunger in the flooded nave: the chase ends here',
+    enemies: [{ enemy: 'antlered', spawn: { x: HUNGER[0], y: HUNGER[1], z: HUNGER[2], yaw: E } }] };
+
+  const start = (() => { const [x, z] = P(-56, 80); return { x, z, yaw: r3(face(x, z, [0, 0])) }; })();
+  const shot = id => SHOTS.find(s => s.id === id);
+  // Night in the hole (sheet "Look"): cool moonlight on the rim, the hole's teal below, mist thickening to the bottom.
+  const atmosphere = { ...LEVEL_3.atmosphere, landmark: undefined, silhouettes: undefined,
+    background: 0x0c1422, fog: 0x10202a, fogDensity: 0.006,
+    moon: { color: 0xb8d0ff, intensity: 2.6, position: [-40, 90, 30] }, ambient: { color: 0x6a8aa0, intensity: 1.5 },
+    hemi: { sky: 0x5a7aa8, ground: 0x2a4a40, intensity: 0.8 }, exposure: 0.7, rim: 0x9ad8e0, embers: 0, dust: 0.25,
+    grade: { shadowTint: [0.8, 0.95, 1.2], highlightTint: [0.95, 1.02, 1.05], saturation: 1.1 },
+    sky: { ...LEVEL_3.atmosphere.sky, zenith: 0x0a1428, sun: 0xb8d0ff, sunDir: [-0.3, 0.8, 0.2] },
+    surface: { moss: 0.5, grime: 0.4 }, banners: [0xa02a2a, 0x2a4a8a] };
+  delete atmosphere.landmark; delete atmosphere.silhouettes;
+  const op = shot('opening');
+  return {
+    id: 'mosshorn', layout: 'rooms', alert: true, cull: true, wakeZones: true,
+    turns: { at: 1, fighters: 3 },
+    name: 'Mosshorn',
+    description: 'A sinkhole at night, and something down there learning you. Go down to the temple at its foot.',
+    help: 'Checkpoints save on their own: the crash site, the temple door.',
+    wallHeight: 8, gateHeight: 3.2, gateThickness: 0.5,
+    atmosphere, rooms, ramps, blocks: [], houses: [], props, harbour,
+    start,
+    walk: MOSSHORN_PLAN.WALK,   // the way down for the level tools (pass 366's `walk`)
+    bonfires: [],
+    gated: [...SPOTS.map(zoneOf), hungerZone],
+    dispersed: [],
+    story: {
+      boss: 'antlered',
+      twoCheckpoints: true,
+      par: { time: 1080, damage: 360 },
+      // Out of the nave's far end, back to sea (a stand-in: the chart of tier 3 comes with its islands).
+      doors: [{ id: 'mh-out', to: 'corvel', x: -24, z: 0, yaw: -E, trigger: [-26, -22, -2, 2] }],
+      cutscenes: [
+        // The rim: down the hole to the temple, the goal you will circle down to; back to you facing the first fight.
+        { id: 'mh-opening', at: 'start', then: { goal: [SPOTS[0].at[0], 49.2, SPOTS[0].at[1]] }, shots: [
+          { time: 2.8, from: op.from, to: [op.from[0] + 2, op.from[1] - 1, op.from[2] - 2], look: op.look, lookTo: [0, 0, 0], line: 'Something down there is learning how you move.' },
+        ] },
+        // The Hunger falls; the camera glides to the nave's far end, the way out.
+        { id: 'mh-end', at: 'end', delay: 0.3, then: { goal: [-24, 2.4, 0] }, shots: [
+          { time: 2.6, around: 'mh-hunger', fall: 0.3, from: [9, 5, 4], to: [8, 4.4, 3.4], look: [0, 1.8, 0], lookTo: [0, 0.8, 0] },
+        ] },
+      ],
+    },
+  };
+})();
+STORY_LEVELS.push(MOSSHORN);
+// Players reach Mosshorn through Corvel's chart. Until its foes are real (PLAN S5), only #dev sails there; everyone else
+// keeps the stand-in room (CORVEL_DOORS).
+if (typeof location !== 'undefined' && location.hash === '#dev') {
+  const d = CORVEL.story.doors.find(d => d.island === 'Mosshorn');
+  if (d) d.to = 'mosshorn';
+}

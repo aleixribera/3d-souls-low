@@ -64,7 +64,7 @@ function install() {
     let goal = null;
     for (let rr = 0; rr <= 6 && !goal; rr++) for (let di = -rr; di <= rr && !goal; di++) for (let dj = -rr; dj <= rr && !goal; dj++) {
       if (Math.max(Math.abs(di), Math.abs(dj)) !== rr) continue;
-      const i = Math.round(to[0] / G) + di, j = Math.round(to[1] / G) + dj, y = world.floorY(i * G, j * G, Math.max(40, from[2] + 14));   // (pass 370) a tall level: up to a stair above the last point
+      const i = Math.round(to[0] / G) + di, j = Math.round(to[1] / G) + dj, y = world.floorY(i * G, j * G, to[2] != null ? to[2] + 1 : Math.max(40, from[2] + 14));   // the point's floor y when the way gives one (pass 369: Mosshorn's rim at 48), else up to a stair above the last point (pass 370)
       if (y > -1e6 && y > world.killY + 0.3 && fits(i * G, j * G, y)) goal = [i, j];
     }
     if (!goal) return null;
@@ -264,8 +264,8 @@ function install() {
     console.log(`${level} fight ${fight}: ${meshes} meshes, ${secs} s`);
   } else {
     // the path, leg by leg, from where the player stands
-    const route = (await page.evaluate(() => __levelWay())).map(q => [q[0], q[1]]);
-    await page.evaluate(([x, z]) => { const p = Game.player; p.x = p.px = x; p.z = p.pz = z; p.y = p.py = world.floorY(x, z, 30); p.vx = p.vz = 0; }, route[0]);
+    const route = (await page.evaluate(() => __levelWay())).map(q => [q[0], q[1], q[2] ?? null]);   // (pass 369) its floor y kept, where given
+    await page.evaluate(([x, z, y]) => { const p = Game.player; p.x = p.px = x; p.z = p.pz = z; p.y = p.py = world.floorY(x, z, y != null ? y + 1 : 30); p.vx = p.vz = 0; }, route[0]);
     let from = [route[0][0], route[0][1], await page.evaluate(() => Game.player.y)];
     for (let i = 1; i < route.length; i++) {
       const leg = await page.evaluate(([a, b]) => __cw.plan(a, b), [from, route[i]]);

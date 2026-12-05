@@ -42,7 +42,7 @@ const NODE = ['bot-behavior', 'textures', 'bot', 'boss-pace', 'weekly', 'crates'
   'ultimates-three', 'story-four', 'fight-tally', 'autoquality', 'experience', 'deployment',
   'corvel-placement', 'foe-hold-ground', 'foe-moves', 'original-names', 'arena-kit', 'arena-kit-rooms', 'arena-kit-shapes', 'corvel-crew',
   'corvel-foe-figures', 'straw-dummy-mesh', 'story-foe-might', 'combat-feel', 'mash-answer', 'way-finding', 'hookrock-blockout', 'hookrock-foe-figures',
-  'rock-edge', 'pre-push', 'judge-round', 'counter-target'];
+  'rock-edge', 'pre-push', 'judge-round', 'counter-target', 'mosshorn-blockout'];
 // The browser group: the in-page suite and the smoke files, the browser tests CI runs (.github/workflows). Every other
 // Playwright file (*-browser.cjs, onboarding) is the extra group: run by name or --group extra, on a machine with a GPU.
 // CI never ran them, and on origin/main at v7.222.0 boss-battle, onboarding, multiplayer, rush-alone and summons-party

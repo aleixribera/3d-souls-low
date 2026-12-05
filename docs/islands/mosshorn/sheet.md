@@ -4,6 +4,35 @@
 learn your escapes on the way down, and the beast meets you already knowing your habits. A player who keeps switching
 between rolling, deflecting and jumping meets a hunger that doesn't know them yet.
 
+## The one big idea: a chase (critique 367, applied in pass 369)
+
+**The Hunger hunts you all the way down, and learns how you get away.** Between the fights it shows, charges, and you
+run or hide; each escape it sees is one it knows at the bottom, so the boss fight ends a chase instead of starting cold.
+It changes play, not looks: the walks between fights are where you are hunted (they are never empty), and how you
+escape (roll, jump, side-step, hide) is what you face in the nave. Four legs in the block-out (`MOSSHORN_PLAN.CHASE`
+in `js/levels/mosshorn.js`):
+1. **Glimpse** (from the rim): it crosses the crash site far below, dragging a red coat. Seen, not fought.
+2. **Caps charge** (after Cap bridges): it drops onto the far cap shelf and charges back along it; run up the stair
+   or get under the roots.
+3. **Slide run** (after the Wreck): the wreck falls; it comes down after you; run the Root Stair to the hollow, where
+   it takes a crewman instead of you.
+4. **Fen stalk** (after the Spore Fen's first fight): the lights go out one by one as it wades round the temple and
+   into it. You follow it in.
+
+**Call:** Main's chase taken as the island's idea, with the learning kept as what the chase feeds. Override: if a
+reader of the block-out's frames can't say what the walks are for, the chase is too thin and wants a fifth leg.
+
+## Counts and order (critique 367)
+
+**19 foes in 12 fights** (Corvel, island 1: 15 in 9). Mosshorn is island 2 in the linear order, so Hook Rock and
+Hushfall must each top 19 and each other in turn (Hook Rock 21; Hushfall needs 22 or more if it comes last).
+**Call:** foe kinds fall out of the places, not a number: three kinds (Crew, Barrelback, Capman) because the hole has
+three things in it: the lost crew hunting like the beast, the crabs of the fen mud, the caps that are the light. The
+chase adds no kind; it is the boss itself. Override: a place in the block-out that calls for a foe none of the three is.
+
+**The player has no shield** (VISION, Aleix 2026-12-05): the style board still draws him with one, as does the
+game's model until pass 363 lands; redraw the board from the game then.
+
 ![Style board: a fight on a glow-cap at the game camera, the Hunger watching from the dark; palette; silhouettes](style-board.jpg)
 
 Boss as the game draws it now (pass 288's model, rendered in pass 367): `boss/fight-antlered.jpg`,
@@ -70,6 +99,11 @@ one before, spiralling round the hole's walls on root ledges and cap bridges, th
 
 Fight sizes: six of 1, five of 2, one of 3. **Call:** two checkpoints, not pass 322's three (recipe step 6).
 Override: is the walk from the crash site to the temple over 2 minutes? Then the block-out shortens it.
+
+**Block-out (pass 369):** built as `js/levels/mosshorn.js`; plan, frames and walk in `blockout/`, spot table in
+`docs/story/mosshorn-progress.md`. It runs about 14,000 m² walkable, not the 26,000 planned: a hole's shelves 20-24 m
+wide wind 666 m from rim to nave, and Aleix's "the walks are too long" wins over area. **Call:** smaller and denser
+than Corvel by area, bigger by fights and foes. Override: frames where a fight feels cramped on a shelf.
 
 ## Foes (all taken from the Hunger)
 
