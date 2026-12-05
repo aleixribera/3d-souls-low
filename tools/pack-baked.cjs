@@ -69,6 +69,7 @@ const FILES = {
   'fountain': { sources: ['fountain'] },
   'town-bits': { sources: ['town_bits'] },
   'castle-bits': { sources: ['castle_bits'] },
+  'beach-wreck': { sources: ['beach_wreck'] },   // (pass 347) Corvel's beach: the wreck on the shore and the raiders' boats
   'straw-dummy': { sources: ['straw_dummy'] },   // the Gull Rock yard's straw dummies (pass 315, js/levels/gull-rock.js)
 };
 

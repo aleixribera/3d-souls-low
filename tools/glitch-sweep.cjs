@@ -15,7 +15,9 @@
 //   fights   each fight of the level, the test bot playing the player's hands, stepped by hand: the two drawn figures
 //            along the line between the player and each foe near him (rush-clip's PROBE `gap`, pass 219): in contact (bodies
 //            within `CONTACT` m) and the figures under `OVERLAP` m apart: pressed into each other. A frame of the deepest
-//            contact of each fight (glitch-<level>-fight-<zone>.jpg), over the bar or not.
+//            contact of each fight (glitch-<level>-fight-<zone>.jpg), over the bar or not. And (pass 347) foe against foe: the
+//            closest two awake foes each step, their bodies' space (under `FOE_CLOSE` m: pressed together) and their drawn
+//            figures' gap (under `OVERLAP` m: inside each other); counted under `foes`, `foeInside` in the totals.
 // Levels: gull-rock (default), corvel. Output: docs/scorecard/now/glitch-*.jpg and .scratch/glitch-sweep.json; exit 1 when a
 // count is over its bar (`BARS`), so it is a rerunnable check.
 // Usage: node tools/browser-lock.cjs run <pass> -- node tools/glitch-sweep.cjs [walk] [zfight] [fights] [--level=gull-rock] [--no-shots]
@@ -29,7 +31,7 @@ const args = process.argv.slice(2), flags = args.filter(a => a.startsWith('--'))
 const want = p => !parts.length || parts.includes(p);
 const level = (flags.find(f => f.startsWith('--level=')) || '--level=gull-rock').slice(8), shots = !flags.includes('--no-shots');
 const root = path.join(__dirname, '..'), out = path.join(root, 'docs', 'scorecard', 'now'), json = path.join(root, '.scratch', 'glitch-sweep.json');
-const STEP = 0.6, NEAR = 0.35, OVERLAP = -0.35, CONTACT = 0.1;
+const STEP = 0.6, NEAR = 0.35, OVERLAP = -0.35, CONTACT = 0.1, FOE_CLOSE = 0.25;   // (pass 347) two foes' bodies nearer than FOE_CLOSE m: pressed together
 // The most of each a level may show: camera inside drawn geometry or with geometry cut by its near plane, samples;
 // z-fighting pairs; frames of a foe's figure inside the player's.
 // zfight 3: Gull Rock's three pairs inside one merged mesh each (a side skirt under the slip, the cliff path's side, two
@@ -171,6 +173,30 @@ function install() {
     }
     return worst;
   };
+  // (pass 347) Foes against each other in a fight of several: the two closest foes of the zone, awake and standing: their
+  // bodies' centres `d` m apart, the space between their bodies `edge` m (below 0: inside each other), and their drawn
+  // figures' gap along the line between them `fig` (as `gap` above, at their chest height; below 0: one inside the other).
+  S.foes = zone => {
+    const L = Game.enemies.filter(e => e.alive() && !e.figure && e.rig && e.zone === zone && !e.asleep && e.in('fighting'));
+    let best = null;
+    for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+      const a = L[i], b = L[j], d = Math.hypot(a.x - b.x, a.z - b.z), edge = d - (a.bodyRadius ?? a.radius) - (b.bodyRadius ?? b.radius);
+      if (Math.abs(a.y - b.y) > 1.5 || (best && edge >= best.edge)) continue;
+      best = { d: +d.toFixed(3), edge: +edge.toFixed(3), fig: null, pair: a.def.id + '+' + b.def.id, state: a.state + '/' + b.state, a, b };
+    }
+    if (!best) return null;
+    const { a, b } = best; delete best.a; delete best.b;
+    if (best.d < 2.6) {
+      const ux = (b.x - a.x) / (best.d || 1), uz = (b.z - a.z) / (best.d || 1);
+      const front = (e, sx, sz) => { const l = e.rig.__sv || (e.rig.__sv = verts(e.rig, 150)); let f = -9;
+        for (const m of l) { if (!m.o.visible) continue; for (const i of m.list) { place(m, i, w); const rx = w.x - e.x, rz = w.z - e.z;
+          if (Math.abs(rx * sz - rz * sx) < 0.3 && w.y > e.y + 0.4 && w.y < e.y + 1.6) f = Math.max(f, rx * sx + rz * sz); } }
+        return f; };
+      const fa = front(a, ux, uz), fb = front(b, -ux, -uz);
+      if (fa > -8 && fb > -8) best.fig = +(best.d - fa - fb).toFixed(3);
+    }
+    return best;
+  };
 }
 
 (async () => {
@@ -273,11 +299,15 @@ function install() {
         p.hp = p.maxHp; p.x = p.px = x; p.z = p.pz = z; p.y = p.py = world.floorY(x, z, y + 1); p.yaw = p.pyaw = yaw; p.vx = p.vz = 0;
         Game.cam.yaw = yaw; Game.updateCamera(0, true); }, [id, x, z, y, yaw]);
       let worst = null, press = null, frames = 0, over = 0, contact = 0; const by = {};
+      const foes = { frames: 0, close: 0, inside: 0, min: null, minFig: null, sum: 0 };   // (pass 347) foe against foe
       for (let t = 0; t < secs * 60; t += 10) {
-        const r = await page.evaluate(id => { const out = [];
+        const r = await page.evaluate(id => { const out = [], fo = [];
           for (let i = 0; i < 10; i++) { input.tick(CONFIG.step); Game.update(CONFIG.step); Game.player.hp = Math.max(Game.player.hp, Game.player.maxHp * 0.5);
-            Game.render(1, CONFIG.step); out.push(__sweep.gap()); }
-          const z = Game.zones.find(q => q.id === id); return { gaps: out, won: z.gate.open || z.actors.every(a => !a.alive()) }; }, id);
+            Game.render(1, CONFIG.step); out.push(__sweep.gap()); fo.push(__sweep.foes(id)); }
+          const z = Game.zones.find(q => q.id === id); return { gaps: out, fo, won: z.gate.open || z.actors.every(a => !a.alive()) }; }, id);
+        for (const f of r.fo) { if (!f) continue; foes.frames++; foes.sum += f.d;
+          if (f.edge < FOE_CLOSE) foes.close++; if (f.fig !== null && f.fig < OVERLAP) foes.inside++;
+          if (!foes.min || f.edge < foes.min.edge) foes.min = f; if (f.fig !== null && (!foes.minFig || f.fig < foes.minFig.fig)) foes.minFig = f; }
         let newWorst = false;
         for (const g of r.gaps) { if (!g) continue; frames++; if (g.sim < 0.02) contact++;
           if (g.gap < OVERLAP && g.sim < CONTACT) { over++; const k = g.foe + ' ' + g.state; by[k] = (by[k] || 0) + 1; }
@@ -287,17 +317,20 @@ function install() {
         if (newWorst) await frame(page, `fight-${id.slice(3)}`);
         if (r.won) break;
       }
-      const line = { id, frames, contact, overlap: over, worst, press, by };
+      const foeLine = foes.frames ? { frames: foes.frames, mean: +(foes.sum / foes.frames).toFixed(2), close: foes.close, inside: foes.inside, min: foes.min, minFig: foes.minFig } : null;
+      const line = { id, frames, contact, overlap: over, worst, press, by, foes: foeLine };
       result.fights.push(line);
       console.log(`fight ${id}: ${frames} frames near a foe, ${contact} in contact, ${over} pressed into each other (in contact, the figures' gap under ${OVERLAP} m); worst ${JSON.stringify(worst)}`);
       if (over) console.log(`  by foe and state (foe/player): ${Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} x${v}`).join(', ')}`);
+      if (foeLine) console.log(`  foes: ${foeLine.frames} frames with two awake, closest pair mean ${foeLine.mean} m; ${foeLine.close} with bodies under ${FOE_CLOSE} m apart, ${foeLine.inside} with figures inside each other; nearest ${JSON.stringify(foeLine.min)}; deepest figures ${JSON.stringify(foeLine.minFig)}`);
     }
     await ctx.close();
   }
   await browser.close(); app.server.close();
   fs.writeFileSync(json, JSON.stringify(result, null, 1));
   const tot = { inside: (result.desktop?.inside || 0) + (result.phone?.inside || 0), close: (result.desktop?.close || 0) + (result.phone?.close || 0),
-    zfight: result.zfight ? result.zfight.pairs.length : 0, overlap: (result.fights || []).reduce((s, f) => s + f.overlap, 0) };
+    zfight: result.zfight ? result.zfight.pairs.length : 0, overlap: (result.fights || []).reduce((s, f) => s + f.overlap, 0),
+    foeInside: (result.fights || []).reduce((s, f) => s + (f.foes ? f.foes.inside : 0), 0) };
   const over = Object.keys(BARS).filter(k => tot[k] > BARS[k]);
   console.log(`totals ${JSON.stringify(tot)}; ${errors.length ? 'page errors: ' + errors.join(' | ') : 'console clean'}`);
   console.log(over.length || errors.length ? `FAIL: over the bar: ${over.join(', ')}` : 'ok: every count at its bar');

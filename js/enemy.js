@@ -863,12 +863,36 @@ class Enemy {
       if ((this.circleLeft -= dt) <= 0) { this.circleDir = -this.circleDir; this.circleLeft = rand(M.circle.flip[0], M.circle.flip[1]); }
       along = this.circleDir * M.circle.speed;
     }
-    const vx = rx * out + ux * along, vz = rz * out + uz * along, l = Math.hypot(vx, vz);
+    let vx = rx * out + ux * along, vz = rz * out + uz * along;
+    if (!boss) { const [sx, sz] = this.spacingSteer(ux, uz); vx += sx; vz += sz; }
+    const l = Math.hypot(vx, vz);
     if (l < 0.1) return [0, 0];   // in place: stand and watch
     // A boss: at its pace (moveRate), running in from afar, quicker while it takes its distance after a dash.
     const mul = !boss ? 1 : this.moveRate() * (dist > want + M.close.beyond ? M.close.mul : 1) * (this.respace > 0 ? M.respace.mul : 1);
     const sp = this.def.speed * mul / Math.max(1, l);
     return [vx * sp, vz * sp];
+  }
+  // Spacing in a group (pass 347, BACKLOG: foes pressed into each other in Corvel's fights of 2-3): every foe but a boss
+  // keeps `CONFIG.ai.spacing.gap` m of space between its body and each other foe's while it holds, waits its turn or
+  // steps in, more by what either carries before it (bodyAhead: a Brute's door swings sideways too); a def's
+  // `spacing: { gap }` sets its own (the larger of the two counts), `spacing: false` opts out. Nearer, it steers away at up to `push`
+  // of its speed, stronger the deeper in, and slides round the player (`slide`, along `ux, uz`) on the side away from
+  // the other, so a group fans out round the player instead of queueing behind one another; the bodies' hard push
+  // (js/combat.js separatePair) stays the floor. Returns a velocity in units of its speed [x, z].
+  spacingSteer(ux, uz) {
+    const S = CONFIG.ai.spacing, own = this.def.spacing;
+    if (own === false || !S) return [0, 0];
+    const gap = (own && own.gap) ?? S.gap, r = this.bodyRadius ?? this.radius;
+    let sx = 0, sz = 0;
+    for (const o of crowd.enemies) {
+      if (o === this || !o.alive() || o.figure || o.asleep || o.state === ES.EXECUTED || Math.abs(o.y - this.y) > 1.5) continue;
+      const og = o.def.spacing === false ? 0 : (o.def.spacing && o.def.spacing.gap) ?? S.gap, ahead = (this.bodyAhead() || 0) + (o.bodyAhead ? o.bodyAhead() || 0 : 0);
+      const dx = this.x - o.x, dz = this.z - o.z, d = Math.hypot(dx, dz), want = r + (o.bodyRadius ?? o.radius) + Math.max(gap, og) + ahead;
+      if (d >= want) continue;
+      const k = (want - d) / Math.max(0.5, Math.max(gap, og)), nx = d > 1e-4 ? dx / d : ux, nz = d > 1e-4 ? dz / d : uz, side = Math.sign(nx * ux + nz * uz) || 1;
+      const f = Math.min(1.5, k); sx += (nx * S.push + ux * side * S.slide) * f; sz += (nz * S.push + uz * side * S.slide) * f;
+    }
+    return [sx, sz];
   }
   // No attack is chosen in advance. Once the cooldown is over and it faces the player (and the crowd's gap after
   // another enemy's start has passed), the attacks whose range window (`minRange`, default 0, to `range`) holds the

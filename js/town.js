@@ -192,6 +192,11 @@ const PROP_LOOKS = {
     townCyl(g, 0.25, 0.25, 0.16, 12, MAT.iron, 0, 1.09, 1.45, Math.PI / 2 - 0.08);
     for (const [x, z] of [[0.85, -0.6], [1.05, -0.35], [0.95, -0.85]]) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), MAT.iron); b.position.set(x, 0.13, z); g.add(b); }
   },
+  // (pass 347) Corvel's beach set pieces, Blender models (tools/blender/beach_wreck.py, js/baked/beach-wreck.js): the wreck on
+  // the shore and the raiders' longboats, their hull planks dark, ribs and oars weathered pale, a painted top strake.
+  // Without the baked file (a test page) a heap stands in.
+  wreck(g) { beachPiece(g, 'wreck', { hull: 0x4c3426, rib: 0xa88a62, paint: 0x2a8a96, cloth: 0xe0d2aa }); },
+  beachedBoat(g) { beachPiece(g, 'boat', { hull: 0x5a3c28, rib: 0xb0926a, paint: 0xc0402a }); },
   boulders(g) {
     const rock = [0xc29a6a, 0xb08458, 0xd4ae7a].map(townCloth);
     for (const [x, z, r, h, k] of [[-0.6, 0, 0.75, 1.0, 0], [0.55, -0.35, 0.6, 0.8, 1], [0.35, 0.55, 0.45, 0.55, 2], [-0.1, -0.7, 0.4, 0.45, 1]]) {
@@ -200,6 +205,11 @@ const PROP_LOOKS = {
     }
   },
 };
+function beachPiece(g, piece, colors) {
+  if (typeof BAKED === 'undefined' || !BAKED[`beach-wreck:${piece}__hull`]) { PROP_LOOKS.heap(g); return; }
+  for (const [slot, c] of Object.entries(colors))
+    g.add(new THREE.Mesh(bakedGeometry(`beach-wreck:${piece}__${slot}`), slot === 'cloth' ? townCloth(c) : townLookMat('timber', c)));
+}
 const bakedCastleBits = () => typeof BAKED !== 'undefined' && !!BAKED['castle-bits:gibbet__wood'];
 
 // A barricade gate: a heap of an overturned cart, stacked beams, barrels and stakes pointing both ways, `width` m across

@@ -674,6 +674,10 @@ const CONFIG = {
         kite: 0.35, leashResume: 0.85, search: { speedMul: 0.55, arrive: 0.8, look: 2.2, max: 9, lookRate: 1.6, lookTurn: 0.25 },
         // v7.0: while the player stands in a woken zone (wakeZones), its members hunt: no leash for `huntTime` s, renewed each step.
         huntTime: 0.25,
+        // Spacing (pass 347, Enemy.spacingSteer): a foe (not a boss) keeps `gap` m between its body and each other foe's
+        // (plus what either carries before it, Enemy.bodyAhead), steering off at up to `push` of its speed and round the
+        // player at `slide`.
+        spacing: { gap: 1.1, push: 1.6, slide: 0.7 },
         // Reactions (an attack's `when`, v5.3): `behind` past this angle (rad) from its facing; `flank` between these
         // angles at its left (rad, + is left).
         reactions: { behind: 2.2, flank: [0.6, 1.9], shielded: 0.8, struck: 0.6 } },

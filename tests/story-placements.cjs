@@ -110,4 +110,32 @@ assert.ok(ALL_LEVELS.find(l => l.id === 'final-castle').props.filter(p => p.kind
   }
   assert.ok(tris <= 1200, `castle-bits: ${tris} triangles, at most 1,200`);
 }
+// (pass 347) Corvel's beach pieces (tools/blender/beach_wreck.py, packed): the same checks, in their budgets, and the
+// beach has its wreck and its boats.
+{
+  const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
+  const ctx = { BAKED: undefined }; vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/baked/beach-wreck.js'), 'utf8'), ctx);
+  const bytes = b64 => new Uint8Array(Buffer.from(b64, 'base64'));
+  const tris = { wreck: 0, boat: 0 };
+  for (const n of ['wreck__hull', 'wreck__rib', 'wreck__paint', 'wreck__cloth', 'boat__hull', 'boat__rib', 'boat__paint'].map(p => 'beach-wreck:' + p)) {
+    const B = ctx.BAKED[n]; assert.ok(B, n);
+    const raw = new Int16Array(bytes(B.p).buffer), nor = new Int8Array(bytes(B.q).buffer);
+    const idx = B.wide ? new Uint32Array(bytes(B.i).buffer) : new Uint16Array(bytes(B.i).buffer);
+    const P = i => [0, 1, 2].map(k => B.min[k] + (raw[i * 3 + k] + 32767) / 65534 * B.span[k]);
+    let agree = 0;
+    for (let t = 0; t < idx.length; t += 3) {
+      const [a, b, c] = [idx[t], idx[t + 1], idx[t + 2]].map(P), u = [0, 1, 2].map(k => b[k] - a[k]), w = [0, 1, 2].map(k => c[k] - a[k]);
+      const f = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+      const m = [0, 1, 2].map(k => nor[idx[t] * 3 + k] + nor[idx[t + 1] * 3 + k] + nor[idx[t + 2] * 3 + k]);
+      if (f[0] * m[0] + f[1] * m[1] + f[2] * m[2] >= 0) agree++;
+    }
+    tris[n.includes(':wreck') ? 'wreck' : 'boat'] += idx.length / 3;
+    assert.ok(agree >= 0.95 * idx.length / 3, `${n}: its triangles face out (${agree} of ${idx.length / 3})`);
+    assert.ok(B.min[1] > -1 && B.min[1] + B.span[1] < 4, `${n}: it lies on the sand, its keel at most 1 m in (y ${B.min[1].toFixed(2)} to ${(B.min[1] + B.span[1]).toFixed(2)})`);
+  }
+  assert.ok(tris.wreck <= 3000 && tris.boat <= 1500, `beach-wreck: ${tris.wreck} and ${tris.boat} triangles, at most 3,000 and 1,500`);
+  const beach = ALL_LEVELS.find(l => l.id === 'corvel').props;
+  assert.ok(beach.some(p => p.kind === 'wreck') && beach.filter(p => p.kind === 'beachedBoat').length >= 2, 'the beach of Corvel has its wreck and its boats');
+}
 console.log(`story placements: ${STORY.chapters.length} chapters ok`);
