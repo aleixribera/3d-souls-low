@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Measures this checkout's frame rate on Aleix's laptop (PLAN.md track A item 3), from the PC (Git Bash):
-#   tools/bench/laptop.sh <out.json> [QUALITIES=normal,ultra] [OPTS json]   (SIZE=1920x1080 by default)
+#   tools/bench/laptop.sh <out.json> [QUALITIES=normal] [OPTS json]   (SIZE=1920x1080 by default)
 # Copies the game (the working tree's js/, assets/, page, tools/bench/) to ~/3d-souls-bench/<stamp> on the laptop,
 # serves it on 127.0.0.1:8130 there, runs tools/bench/laptop-bench.mjs inside `lt run 3d-souls-low` (one test at a
 # time across projects; exit 76 = on battery, no measurement), copies the JSON back and removes the copy.
 # REAL=1 is passed through (a real full-screen window on the desktop instead of a headless Mutter).
 set -euo pipefail
-out=${1:?out.json}; qualities=${2:-normal,ultra}; opts=${3:-'{}'}
+out=${1:?out.json}; qualities=${2:-normal}; opts=${3:-'{}'}
 host=${LAPTOP:-uni-laptop}; SIZE=${SIZE:-1920x1080}
 root=$(cd "$(dirname "$0")/../.." && pwd)
 stamp=$(date +%Y%m%d-%H%M%S)-$$

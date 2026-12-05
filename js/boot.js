@@ -238,14 +238,12 @@ window.visualViewport?.addEventListener('resize', () => { if (canvas.clientWidth
   catch (e) { /* no matchMedia: window resizes still apply */ }
 })();
 resize();
-autoQuality.firstRun();   // first launch only: the preset this machine should start on (js/autoquality.js)
 applySettings();
 $('version').textContent = VERSION;
 // The replay door's page (/watch) opens the viewer, never the title, the showcase or the sparring scene.
 if (bootReplay?.enabled) bootReplay.boot();
 else {
 Game.showMenu('main');
-autoQuality.show();
 // Straight to the title, no showcase at launch (Aleix, 2026-12-04: "straight menu, super fast load"; the title's Tutorial
 // still plays it). No one is sent into a tutorial (pass 233: the lessons live on Story's level 0, js/levels/gull-rock.js);
 // a player from before the sparring scene is still offered it at launch (js/sparring.js).

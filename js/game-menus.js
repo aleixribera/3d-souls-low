@@ -183,20 +183,11 @@ Object.assign(Game, {
       toggle('camera', 'Camera motion', 'cameraMotion', 'Swing and shake from attacks, rolls and impacts. Off for a steadier view.'),
       slider('camera', 'Camera speed', 'sensitivity', 1, 10, 'How fast the mouse and the right stick turn the camera.'),
       toggle('camera', 'Invert camera', 'invert', '', v => v === true),
-      { size: 'set', cat: 'graphics', name: 'Quality', kind: 'cycle', value: autoQuality.label(settings.graphics),
-        desc: 'Auto picks for this machine. Ultra adds real shadows and volumetric light; Low suits integrated graphics.',
-        adjust: d => {
-          const c = autoQuality.choices(), i = Math.max(0, c.indexOf(settings.graphics));
-          settings.graphics = c[(i + d + c.length) % c.length];
-          if (settings.graphics === 'auto') autoQuality.recheck();
-        } },
-      { size: 'set', cat: 'graphics', name: 'Check graphics again', desc: autoQuality.summary(), info: true,
-        go: () => { settings.graphics = 'auto'; autoQuality.recheck(); saveSettings(); applySettings(); this.showMenu('options', true); } },
       toggle('graphics', 'FPS counter', 'fpsCounter', '', v => v === true),
       slider('sound', 'Volume', 'volume', 0, 10, ''),
       slider('sound', 'Music', 'music', 0, 10, ''),
       { name: 'Reset to defaults', size: 'foot', desc: '', go: () => {
-        const graphics = settings.graphics;   // the quality stays: changing it rebuilds the shaders, and Auto already chose it
+        const graphics = settings.graphics;   // the preset stays (a test's Bare): changing it rebuilds the shaders
         Object.assign(settings, readSettings(null), { graphics, keys: settings.keys });   // the keys have their own reset (Controls)
         saveSettings(); applySettings(); this.showMenu('options', true);
       } },

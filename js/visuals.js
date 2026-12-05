@@ -30,9 +30,9 @@ const reducedMotion = (() => {
   return fn;
 })();
 // What a preset draws on a screen of pixel ratio `dpr`. The scene is always drawn at the screen's own resolution: no
-// preset or Auto choice draws below it (Aleix, 2026-11-13). The speed comes from elsewhere: the soft buffers (bloom,
+// preset draws below it (Aleix, 2026-11-13). The speed comes from elsewhere: the soft buffers (bloom,
 // ambient occlusion, light) stop at the preset's `softRatio` (`soft`: their share of the drawn size), and a dense
-// screen's small pixels take the preset's `denseMsaa`. Shared with the Auto graphics test (js/quality-benchmark.js).
+// screen's small pixels take the preset's `denseMsaa`.
 function qualityDraw(q, dpr) {
   const ratio = dpr > 0 ? dpr : 1;
   return { ratio, soft: Math.min(1, q.softRatio / ratio), msaa: ratio >= VIS.denseScreen ? q.denseMsaa : q.msaa };
@@ -46,31 +46,17 @@ function checkVisualData(need, num) {
   const tri = v => Array.isArray(v) && v.length === 3 && v.every(num);
   const amount = (v, max = 2) => num(v) && v >= 0 && v <= max;
   const Q = VIS.quality;
-  const auto = VIS.autoQuality;
   need(num(VIS.denseScreen) && VIS.denseScreen > 1, 'CONFIG.VISUALS.denseScreen: the pixel ratio (> 1) from which a screen is dense.');
-  need(auto && ['passes', 'rounds', 'warmFrames', 'referenceWidth', 'referenceHeight', 'phoneWidth']
-    .every(k => Number.isInteger(auto[k]) && auto[k] > 0)
-    && auto.frameMs && num(auto.frameMs.ultra) && auto.frameMs.ultra > 0, 'CONFIG.VISUALS.autoQuality: invalid benchmark, resolution or hardware thresholds.');
-  need(auto.stage && Object.values(auto.stage).every(v => num(v) && v > 0) && auto.stage.aoScale <= 1
-    && auto.camera && tri(auto.camera.position) && tri(auto.camera.look) && auto.camera.near > 0 && auto.camera.far > auto.camera.near,
-    'CONFIG.VISUALS.autoQuality: invalid 3D scene or camera tuning.');
-  need(Array.isArray(AUTO_QUALITY_SCENE.actors) && AUTO_QUALITY_SCENE.actors.every(a => a.model in MODEL_DEFS && num(a.scale) && a.scale > 0 && num(a.bulk) && a.bulk > 0 && num(a.x) && num(a.z)),
-    'AUTO_QUALITY_SCENE: invalid benchmark actor or model reference.');
-  for (const key of ['software', 'integrated', 'capableIntegrated', 'strong']) {
-    let valid = typeof auto[key] === 'string' && auto[key].length > 0;
-    try { new RegExp(auto[key]); } catch (e) { valid = false; }
-    need(valid, `CONFIG.VISUALS.autoQuality.${key} must be a valid GPU-name pattern.`);
-  }
-  need(Q && Q.normal && Q.ultra && Q.bare && Object.values(Q).every(q => q.label.toLowerCase() in Q && Q[q.label.toLowerCase()] === q && typeof q.hidden === 'boolean'), 'CONFIG.VISUALS.quality needs "normal", "ultra" and "bare" presets, each keyed by its label in lower case, with hidden (true / false).');
+  need(Q && Q.normal && Q.bare && Object.keys(Q).length === 2 && !Q.normal.hidden && Q.bare.hidden === true && Object.values(Q).every(q => q.label.toLowerCase() in Q && Q[q.label.toLowerCase()] === q), 'CONFIG.VISUALS.quality: the one preset for players, "normal", and the hidden test preset "bare", each keyed by its label in lower case.');
   if (Q && Q.normal) for (const [n, q] of Object.entries(Q)) {   // every preset lists the same keys
     for (const k of Object.keys(Q.normal)) need(k in q, `CONFIG.VISUALS.quality.${n} is missing "${k}".`);
     for (const k of Object.keys(q)) need(k in Q.normal, `CONFIG.VISUALS.quality.${n}: unknown key "${k}" (not in "normal").`);
   }
   for (const [n, q] of Object.entries(Q || {}))
     need(num(q.softRatio) && q.softRatio >= 1 && num(q.bloomScale) && q.bloomScale > 0 && q.bloomScale <= 1 && Number.isInteger(q.lights) && q.lights >= 1
-      && typeof q.antialias === 'boolean' && typeof q.simpleSurfaces === 'boolean' && typeof q.glows === 'boolean' && typeof q.ultra === 'boolean' && typeof q.fxaa === 'boolean'
+      && typeof q.antialias === 'boolean' && typeof q.simpleSurfaces === 'boolean' && typeof q.glows === 'boolean' && typeof q.fxaa === 'boolean'
       && Number.isInteger(q.msaa) && q.msaa >= 0 && Number.isInteger(q.denseMsaa) && q.denseMsaa >= 0 && q.denseMsaa <= q.msaa && num(q.particles) && q.particles >= 0 && num(q.embers) && q.embers >= 0,
-      `CONFIG.VISUALS.quality.${n}: softRatio (>= 1), bloomScale (0..1], lights (whole, >= 1), msaa and denseMsaa (whole, >= 0, denseMsaa <= msaa), particles and embers (>= 0), antialias, simpleSurfaces, glows, ultra and fxaa (true / false).`);
+      `CONFIG.VISUALS.quality.${n}: softRatio (>= 1), bloomScale (0..1], lights (whole, >= 1), msaa and denseMsaa (whole, >= 0, denseMsaa <= msaa), particles and embers (>= 0), antialias, simpleSurfaces, glows and fxaa (true / false).`);
   for (const [name, q] of Object.entries(Q)) {
     const prefix = `CONFIG.VISUALS.quality.${name}`;
     for (const key of ['combatFx', 'proceduralFire', 'reflections', 'shadows', 'ao', 'volumetrics', 'refraction'])
@@ -1542,7 +1528,7 @@ const visuals = (() => {
       if (quality !== previous) KIT.prewarm();   // cancel menu work for a superseded preset, including Ultra -> Normal (one restart)
       grade.uniforms.uVig.value = quality.vignette ? VIS.vignette.strength : 0;
       grade.uniforms.uVigSoft.value = VIS.vignette.softness;
-      grade.uniforms.uGrain.value = quality.grain ? (quality.ultra ? VIS.grain.ultra : VIS.grain.amount) : 0;
+      grade.uniforms.uGrain.value = quality.grain ? VIS.grain.amount : 0;
       this.resize(canvas.clientWidth || window.innerWidth, canvas.clientHeight || window.innerHeight);   // the canvas box, as boot.js resize()
       applyCounts();
       if (stage && Game.player && Game.mode !== 'menu') this.warmUp(Game.cam);   // each quality draws through its own path, with its own shaders (from the title: at the next start)

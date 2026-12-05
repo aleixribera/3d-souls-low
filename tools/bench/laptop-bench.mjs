@@ -2,7 +2,7 @@
 // WebSocket, no dependency. Runs ON the laptop, inside `~/laptop-test/lt run 3d-souls-low ...` (tools/bench/laptop.sh
 // sets that up from the PC). Adapted from duty-shooter's laptop driver.
 //   node laptop-bench.mjs <gameUrl> <out.json> [width=1920] [height=1080]
-//   QUALITIES="normal,ultra"  presets to measure, each in a fresh page load (the canvas's antialias is fixed at load)
+//   QUALITIES="normal"  presets to measure, each in a fresh page load (the canvas's antialias is fixed at load)
 //   OPTS='{"levels":"all","fights":["kings-blade"]}'  passed to __bench (tools/bench/bench-page.js)
 //   REAL=1  a real full-screen window on the owner's desktop session, instead of a headless Mutter of its own
 // rAF runs unthrottled (layout.frame_rate=0), so frame times are the machine's, not the 60 Hz timer's.
@@ -13,7 +13,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const [url, out, w = '1920', h = '1080'] = process.argv.slice(2);
-const qualities = (process.env.QUALITIES || 'normal,ultra').split(',');
+const qualities = (process.env.QUALITIES || 'normal').split(',');
 const opts = process.env.OPTS_FILE ? readFileSync(process.env.OPTS_FILE, 'utf8') : process.env.OPTS || '{}';
 const benchSrc = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'bench-page.js'), 'utf8');
 const port = 9334;

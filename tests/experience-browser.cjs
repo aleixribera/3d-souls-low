@@ -178,7 +178,7 @@ const { createServer } = require('../server/index.cjs');
     assert.deepEqual(steady, { refused: true, steady: true, enabled: true });
 
     // Inspect the actual game at each quality; these captures retain the established art direction.
-    for (const quality of ['bare', 'normal', 'ultra']) {
+    for (const quality of ['bare', 'normal']) {
       await page.evaluate(quality => {
         settings.graphics = quality; applySettings(); Game.startLevel('corvel'); Game.loading = 0;
         document.getElementById('loading').classList.remove('show');

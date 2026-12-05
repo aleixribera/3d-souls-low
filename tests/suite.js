@@ -3909,122 +3909,54 @@
     }
   });
 
-  // ---- v6.0 the Ultra preset ----------------------------------------------------------------------------------------
+  // ---- the graphics preset (one since pass 411: Normal; Bare for the tests) ------------------------------------------
   // Quality changes made here go back to the player's own setting afterwards.
   const restoreQuality = () => { applySettings.graphics = undefined; applySettings(); };
   const ultraWarnings = () => [...warned].filter(w => w.startsWith('Ultra'));
-  test('Auto quality: loaded game scripts use the current release cache key', () => {
+  test('Release: loaded game scripts use the current release cache key', () => {
     const scripts = [...document.scripts].filter(s => s.src && new URL(s.src).pathname.includes('/js/'));
     expect.ok(scripts.length > 0, 'game scripts loaded');
     // A page served by server/index.cjs adds its build hash (the arena-build meta) to the release stamp.
     const build = document.querySelector('meta[name="arena-build"]')?.content, stamp = VERSION.slice(1) + (build ? `-${build}` : '');
     for (const script of scripts) expect.ok(new URL(script.src).searchParams.get('v') === stamp, `${script.src}: current release`);
   });
-  test('Auto quality: explicit menu recheck replaces cached detection and applies Auto', () => {
+  test('Graphics: one preset, Normal, and no quality choice in Options', () => {
+    const Q = CONFIG.VISUALS.quality, keys = Object.keys(Q.normal).sort().join();
+    expect.ok(Object.keys(Q).filter(k => !Q[k].hidden).join() === 'normal', 'Normal is the only preset players get');
+    for (const [n, q] of Object.entries(Q)) expect.ok(Object.keys(q).sort().join() === keys, `${n}: same keys as normal`);
     const saved = settings.graphics, from = Game.optionsFrom;
     try {
-      const before = autoQuality.result(); settings.graphics = 'normal';
       Game.optionsFrom = 'main'; Game.showMenu('options');
-      const item = Game.menuItems.find(i => i.name === 'Check graphics again');
-      expect.ok(!!item && typeof item.go === 'function', 'fresh-check action exists');
-      item.go();
-      expect.ok(settings.graphics === 'auto', 'explicit action selects Auto');
-      const after = autoQuality.result();
-      expect.ok(after && after !== before && after.checkedAt > 0 && after.version === VERSION, 'new result belongs to this release');
-      expect.ok(visuals.quality() === CONFIG.VISUALS.quality[after.pick], 'new recommendation is applied');
-    } finally { settings.graphics = saved; saveSettings(); Game.optionsFrom = from; restoreQuality(); }
+      const graphics = Game.menuItems.filter(i => i.cat === 'graphics' && i.size === 'set').map(i => i.name);
+      expect.ok(!graphics.includes('Quality') && !graphics.some(n => /graphics again/i.test(n)), `no preset choice (${graphics.join(', ')})`);
+      for (const old of ['ultra', 'auto']) { settings.graphics = old; expect.ok(graphicsPreset() === 'normal', `a stray ${old} draws as Normal`); }
+    } finally { settings.graphics = saved; Game.optionsFrom = from; Game.showMenu('main'); }
   });
-  test('Auto quality: older integrated GPUs play Normal while modern integrated GPUs may prove Ultra', () => {
-    const ready = { frames: { ultra: 3 }, cores: 8, memory: 8 };
-    for (const name of ['Intel UHD Graphics 620', 'Intel HD Graphics 520', 'AMD Radeon(TM) Graphics', 'Radeon Vega 8 Graphics', 'Google SwiftShader'])
-      expect.ok(autoQuality.recommend({ ...ready, name }).pick === 'normal', `${name}: Normal`);
-    for (const name of ['Intel Iris Xe Graphics', 'AMD Radeon 780M'])
-      expect.ok(autoQuality.recommend({ ...ready, name }).pick === 'ultra', `${name}: Ultra when it measures under budget`);
-    expect.ok(autoQuality.recommend({ ...ready, name: 'WebKit WebGL', cores: 4, memory: 4 }).pick === 'ultra', 'a masked fast adapter qualifies by measured frames, despite privacy-limited hints');
-    expect.ok(autoQuality.choices().join() === 'auto,normal,ultra', 'Options offers Auto, Normal and Ultra');
-  });
-  test('Auto quality: dedicated GPUs qualify by real frame cost instead of browser CPU hints', () => {
-    const ready = { name: 'NVIDIA GeForce RTX 5060', frames: { ultra: 6 }, cores: 4, memory: 4 };
-    for (const screen of [{ width: 1280, height: 720, pixelRatio: 1 }, { width: 1920, height: 1080, pixelRatio: 2 }, { width: 3840, height: 2160, pixelRatio: 1 }])
-      expect.ok(autoQuality.recommend({ ...ready, ...screen }).pick === 'ultra', 'already measured frame costs are never scaled a second time');
-    expect.ok(autoQuality.recommend({ ...ready, frames: { ultra: 24 } }).pick === 'normal', 'a slow Ultra test plays Normal');
-    expect.ok(autoQuality.recommend({ ...ready, frames: {} }).pick === 'normal', 'failed measurements remain safe');
-  });
-  test('Auto quality: recommendation reasons identify measured limits and failures', () => {
-    const r = autoQuality.recommend({ name: 'RTX 5060', frames: { ultra: 24 } });
-    expect.ok(r.reason === 'ultra-over-budget', 'Normal reason names the Ultra frame limit');
-    expect.ok(autoQuality.recommend({ name: 'RTX 5060', frames: {} }).reason === 'ultra-test-failed', 'failed Ultra is distinguishable');
-    expect.ok(autoQuality.summary().includes('Detected GPU:'), 'Options exposes the actual detected adapter');
-    const saved = settings.graphics;
-    try { for (const preset of ['normal', 'ultra', 'bare']) { settings.graphics = preset; expect.ok(autoQuality.effective() === preset, 'manual choice remains authoritative'); } }
-    finally { settings.graphics = saved; }
-  });
-  test('Auto quality: 3D benchmark restores the renderer and leaves every live actor untouched', () => {
-    const roots = [...scene.children], player = Game.player, enemies = Game.enemies, detail = KIT.detail();
-    const target = renderer.getRenderTarget(), viewport = renderer.getViewport(new THREE.Vector4()), shadows = renderer.shadowMap.enabled;
-    // An unrelated earlier draw must not make a valid graphics check fail.
-    renderer.getContext().bindTexture(-1, null);
-    const result = qualityBenchmark.measure('normal', { width: 640, height: 360, pixelRatio: 1 });
-    expect.ok(Number.isFinite(result.ms) && result.frames > 0 && result.method === 'synchronized-3d-frames', 'real frames were measured');
-    expect.ok(result.width === 640 && result.height === 360, 'actual candidate resolution is measured');
-    expect.ok(result.drawCalls > 20 && result.triangles > 10000, 'characters and 3D geometry actually issue draws, rather than an empty target');
-    expect.ok(Game.player === player && Game.enemies === enemies, 'live actors unchanged');
-    expect.ok(scene.children.length === roots.length && scene.children.every((o, i) => o === roots[i]), 'no benchmark roots left in the live scene');
-    expect.ok(renderer.getRenderTarget() === target && renderer.getViewport(new THREE.Vector4()).equals(viewport), 'render target and viewport restored');
-    expect.ok(renderer.shadowMap.enabled === shadows && JSON.stringify(KIT.detail()) === JSON.stringify(detail), 'shadows and model detail restored');
-    const draw = renderer.render; let failed = false;
-    try {
-      renderer.render = function(s, c) {
-        if (s.children.length > CONFIG.VISUALS.autoQuality.stage.propCount) throw new Error('injected benchmark failure');
-        return draw.call(this, s, c);
-      };
-      try { qualityBenchmark.measure('normal', { width: 640, height: 360, pixelRatio: 1 }); } catch (e) { failed = true; }
-    } finally { renderer.render = draw; }
-    expect.ok(failed && scene.children.length === roots.length && scene.children.every((o, i) => o === roots[i]), 'failed rendering also releases all temporary roots');
-    expect.ok(renderer.getRenderTarget() === target && renderer.shadowMap.enabled === shadows, 'failure restores the renderer');
-  });
-  test('Ultra: the presets share their keys and reserve sculpted anatomy for Ultra', () => {
-    const Q = CONFIG.VISUALS.quality, keys = Object.keys(Q.normal).sort().join();
-    for (const [n, q] of Object.entries(Q)) expect.ok(Object.keys(q).sort().join() === keys, `${n}: same keys as normal`);
-    expect.ok(Q.ultra && Q.ultra.ultra === true && !Q.normal.ultra && !Q.bare.ultra, 'ultra on Ultra only');
-    expect.ok(autoQuality.choices()[0] === 'auto' && autoQuality.choices().includes('ultra'), 'the Graphics option offers Auto first, and Ultra');
-    const saved = settings.graphics;
-    settings.graphics = 'auto';
-    expect.ok(autoQuality.effective() in Q && autoQuality.label('auto').startsWith('Auto ('), 'Auto resolves to a real preset and names it');
-    settings.graphics = saved;
-  });
-  test('Normal: every one of Ultra\'s effects, toned down, never switched off, at native resolution', () => {
-    const V = CONFIG.VISUALS, { bare, normal, ultra } = V.quality, C = V.cinematic;
+  test('Normal: the old Ultra effects on, at the native resolution of the screen', () => {
+    const V = CONFIG.VISUALS, { bare, normal } = V.quality, C = V.cinematic;
     for (const key of ['post', 'bloom', 'glows', 'shafts', 'combatFx', 'reflections', 'ao', 'volumetrics', 'refraction', 'proceduralFire', 'baked'])
-      expect.ok(normal[key] && ultra[key], `${key}: on in Normal as in Ultra`);
-    expect.ok(!normal.shadows && ultra.shadows && !bare.baked, 'Normal takes the moon\'s shadows from baked light, Ultra from its shadow map');
-    expect.ok(!bare.post && !bare.combatFx && !bare.shadows && bare.hidden && !normal.hidden && !ultra.hidden, 'Bare: the plain test preset, never offered');
+      expect.ok(normal[key], `${key}: on in Normal`);
+    expect.ok(!bare.post && !bare.combatFx && !bare.shadows && !bare.baked && bare.hidden && !normal.hidden, 'Bare: the plain test preset, never offered');
     expect.ok(normal.msaa > 0 || normal.fxaa, 'Normal smooths its edges (MSAA or FXAA)');
-    expect.ok(normal.lights <= ultra.lights && V.scenery.density.normal <= V.scenery.density.ultra, 'Normal: no more lights or scenery than Ultra');
-    for (const key of ['shadowMap', 'aoSamples', 'scatterLights', 'moonSteps', 'cloudLayers'])
-      expect.ok(C.normal[key] > 0 && C.normal[key] <= C.ultra[key], `cinematic ${key}: toned down, not off`);
-    for (const q of [bare, normal, ultra]) for (const dpr of [0.8, 1, 1.25, 1.5, 2, 3]) {
+    for (const key of ['aoSamples', 'scatterLights', 'moonSteps', 'cloudLayers']) expect.ok(C.normal[key] > 0, `cinematic ${key}: on`);
+    for (const q of [bare, normal]) for (const dpr of [0.8, 1, 1.25, 1.5, 2, 3]) {
       const d = qualityDraw(q, dpr);
       expect.ok(d.ratio === dpr, `${q.label} at pixel ratio ${dpr}: the scene at the screen's own resolution`);
       expect.ok(d.soft === Math.min(1, q.softRatio / dpr) && d.msaa === (dpr >= CONFIG.VISUALS.denseScreen ? q.denseMsaa : q.msaa), `${q.label} at ${dpr}: soft buffers and MSAA`);
     }
-    expect.ok(normal.modelDetail.tex === 1 && ultra.modelDetail.tex === 1, 'native textures');
-    expect.ok(CONFIG.VISUALS.grain.amount <= 0.006 && CONFIG.VISUALS.grain.ultra <= CONFIG.VISUALS.grain.amount, 'fine grain preserves material detail');
+    expect.ok(normal.modelDetail.tex === 1, 'native textures');
+    expect.ok(CONFIG.VISUALS.grain.amount <= 0.006, 'fine grain preserves material detail');
   });
-  test('High models: hero subdivision sits between Low and Ultra without implicitly changing anatomy', () => {
+  test('Models: Normal builds the hero finer than Bare, and anatomy has its own cache entry', () => {
     const was = KIT.detail(), Q = CONFIG.VISUALS.quality;
     try {
-      for (const id of ['wanderer']) {   // (the player is the young pirate since pass 246, Blender to his cutlass: one detail. Old Ostrey left in v7.58.0, the Castellans in v7.60.0, the Ringer in pass 42, Hollis in pass 44: all Blender now, one detail)
+      for (const id of ['wanderer']) {
         KIT.setDetail(Q.bare.modelDetail); const low = KIT.modelParts(id);
         KIT.setDetail(Q.normal.modelDetail); const high = KIT.modelParts(id);
-        KIT.setDetail(Q.ultra.modelDetail); const ultra = KIT.modelParts(id);
-        expect.ok(low.tris < high.tris && high.tris < ultra.tris, `${id}: intermediate triangle count`);
-        KIT.setDetail({ ...Q.normal.modelDetail, anatomy: true });
+        expect.ok(low.tris < high.tris, `${id}: finer on Normal (${low.tris} < ${high.tris})`);
+        KIT.setDetail({ ...Q.normal.modelDetail, anatomy: !Q.normal.modelDetail.anatomy });
         expect.ok(KIT.modelParts(id) !== high, `${id}: anatomy has its own cache entry`);
       }
-      KIT.setDetail(Q.bare.modelDetail); const low = KIT.modelParts('hollowSoldier');
-      KIT.setDetail(Q.normal.modelDetail);
-      expect.ok(KIT.modelParts('hollowSoldier') === low, 'ordinary enemies reuse base geometry');
     } finally { KIT.setDetail(was); }
   });
   test('High loading: small scene warm-up keeps live targets full-size and restores hidden phase visibility', () => {
@@ -4053,9 +3985,10 @@
       const p = Game.player, e = Game.duel, state = [p.hp, e.hp, e.cracks, p.x, e.x];
       const at = { x: p.x, y: p.y + 1, z: p.z };
       ultraFx.sparkBurst(at, 100); ultraFx.bloodSpray(at, [1, 0, 0], 100);
-      expect.ok(ultraFx.info().sparks === 55 && ultraFx.info().drops === 55, '55% burst density');
+      const B = CONFIG.VISUALS.fxBudgets.normal, n = Math.round(100 * B.density);
+      expect.ok(ultraFx.info().sparks === n && ultraFx.info().drops === n, `${n}% burst density`);
       ultraFx.sparkBurst(at, 10000);
-      expect.ok(ultraFx.info().sparks === Math.floor(CONFIG.VISUALS.ultra.sparks.max * 0.55), 'bounded live capacity');
+      expect.ok(ultraFx.info().sparks === Math.floor(CONFIG.VISUALS.ultra.sparks.max * B.capacity), 'bounded live capacity');
       ultraBoss.IMPACT.blaze(e.x, e.y, e.z, 3, { el: FX_ELEMENTS.fire, scale: 1 }, e);
       const warnings = ultraWarnings().length;
       for (let i = 0; i < 12; i++) Game.render(1, STEP);
@@ -4113,16 +4046,16 @@
       window.setTimeout = fn => { callbacks.push(fn); return 0; };
       ultraBoss.IMPACT.toll(Game.duel.x, Game.duel.y, Game.duel.z, 2, { el: FX_ELEMENTS.toll, scale: 1 });
       window.setTimeout = schedule;
-      A.visuals.setQuality('ultra');
+      A.visuals.setQuality('bare'); A.visuals.setQuality('normal');
       const rings = ultraBoss.info().rings;
       for (const callback of callbacks) callback();
       expect.ok(callbacks.length === 3 && ultraBoss.info().rings === rings, 'stale delayed rings are discarded');
     } finally { window.setTimeout = schedule; restoreQuality(); }
   });
-  test('Ultra: a storm of combat events is drawn without errors and never touches the fight', () => {
+  test('Effects: a storm of combat events is drawn without errors and never touches the fight', () => {
     Game.startFight('ostrey'); Game.loading = 0; sim.begin();
     try {
-      A.visuals.setQuality('ultra');
+      A.visuals.setQuality('normal');
       const p = Game.player, e = Game.enemies[0], hp = [p.hp, e.hp, e.cracks], at = { x: e.x, y: e.y + 1.4, z: e.z }, warn0 = ultraWarnings().length;
       events.emit('strike', { strike: { damage: 53 }, attacker: p, target: e, at, blocked: false });
       events.emit('strike', { strike: { damage: 40 }, attacker: e, target: p, at: { x: p.x, y: p.y + 1.2, z: p.z }, blocked: true });
@@ -4150,31 +4083,9 @@
       }
     }
   });
-  for (const id of ['hale', 'kindlingTree']) test(`Ultra: Hale and the Kindling Tree fight 15 s with every effect on, no effect failing: ${id}`, () => {
-    try {   // one test per boss, so CI's shards can split them
-      A.visuals.setQuality('ultra');
-      Game.startFight(id); Game.loading = 0; sim.begin();
-      const warn0 = ultraWarnings().length;
-      sim.seconds(15, 3);
-      expect.ok(ultraWarnings().length === warn0, `${id}: no effect failed (${ultraWarnings().join('; ')})`);
-      expect.ok(Number.isFinite(Game.enemies[0].x), `${id}: the fight runs`);
-    } finally { restoreQuality(); }
-  });
-  test('Ultra models: every model builds at Ultra detail, with more triangles', () => {
-    const base = {}, was = KIT.detail();
+  test('Effects: stable scenes are not rescanned and new actors are prepared on their first draw', () => {
     try {
-      KIT.setDetail({ geo: 1, tex: 1 });
-      for (const id of Object.keys(MODEL_DEFS)) base[id] = KIT.modelParts(id).tris;
-      KIT.setDetail(CONFIG.VISUALS.ultra.models);
-      for (const id of Object.keys(MODEL_DEFS)) {
-        const fixed = (KIT.resolve(id).parts || []).some(p => p.use === 'baked');   // a Blender mesh has one detail (its own or one it `extends`)
-        expect.ok(KIT.modelParts(id).tris > (fixed ? 0 : base[id]), `${id}: more triangles at Ultra detail`);
-      }
-    } finally { KIT.setDetail(was); }
-  });
-  test('Ultra performance: stable scenes are not rescanned and new actors are prepared on their first draw', () => {
-    try {
-      A.visuals.setQuality('ultra'); Game.startLevel('test-crowd'); Game.loading = 0; sim.begin();
+      A.visuals.setQuality('normal'); Game.startLevel('test-crowd'); Game.loading = 0; sim.begin();
       Game.render(1, STEP);
       const sweeps = ultraPost.info().sweeps;
       for (let i = 0; i < 16; i++) Game.render(1, STEP);
@@ -4182,16 +4093,14 @@
       const e = sim.spawn('harpooner', Game.player.x + 3, Game.player.z);
       Game.render(1, STEP);
       expect.ok(ultraPost.info().sweeps > sweeps, 'new scene membership refreshes the cache');
-      let casters = 0; e.rig.root.traverse(o => { if (o.isMesh && o.castShadow) casters++; });
-      expect.above(casters, 0, 'the new actor casts shadows immediately');
       let cubeShadows = 0; scene.traverse(o => { if (o.isPointLight && o.castShadow) cubeShadows++; });
       expect.ok(cubeShadows === 0, 'no six-face point-light shadow renders');
     } finally { restoreQuality(); }
   });
-  test('Ultra performance: model indices stay in bounds and compact vertex data preserves every triangle', () => {
+  test('Models: indices stay in bounds and compact vertex data preserves every triangle', () => {
     const was = KIT.detail();
     try {
-      KIT.setDetail(CONFIG.VISUALS.ultra.models);
+      KIT.setDetail(CONFIG.VISUALS.quality.normal.modelDetail);
       for (const id of Object.keys(MODEL_DEFS)) {
         const built = KIT.modelParts(id); let triangles = 0, vertices = 0, indices = 0;
         for (const { geo } of built.parts) {
@@ -4206,9 +4115,9 @@
       }
     } finally { KIT.setDetail(was); }
   });
-  test('Ultra performance: particle uploads cover only live data and empty pools upload nothing', () => {
+  test('Effects: particle uploads cover only live data and empty pools upload nothing', () => {
     try {
-      A.visuals.setQuality('ultra'); Game.startLevel('test-crowd'); sim.begin();
+      A.visuals.setQuality('normal'); Game.startLevel('test-crowd'); sim.begin();
       const pool = ultraFx.sparks, pos = pool.mesh.geometry.attributes.position;
       pool.clear(); const version = pos.version;
       pool.update(STEP, camera.position);
@@ -4221,9 +4130,9 @@
       expect.ok(pool.count() === 0 && !pool.mesh.visible, 'mass expiry empties the pool');
     } finally { restoreQuality(); }
   });
-  test('Ultra performance: flash feedback shares the grade and effects clear on quality and level changes', () => {
+  test('Effects: flash feedback shares the grade and effects clear on quality and level changes', () => {
     try {
-      A.visuals.setQuality('ultra'); Game.startLevel('test-crowd'); sim.begin();
+      A.visuals.setQuality('normal'); Game.startLevel('test-crowd'); sim.begin();
       const grade = A.visuals.passes.grade;
       expect.ok(A.visuals.composer.passes[A.visuals.composer.passes.length - 1] === grade, 'no extra full-screen lens pass');
       ultraPost.pulse({ flash: 0.4, hurt: 0.7, color: 0xff0000 });
@@ -4231,29 +4140,12 @@
       Game.render(1, STEP);
       expect.above(grade.uniforms.uFlash.value, 0, 'flash still draws');
       expect.above(grade.uniforms.uHurt.value, 0, 'hurt feedback still draws');
-      A.visuals.setQuality('normal');
+      A.visuals.setQuality('bare');
       expect.ok(grade.uniforms.uFlash.value === 0 && grade.uniforms.uHurt.value === 0, 'feedback restored without waiting for a frame');
       expect.ok(ultraFx.info().motes === 0 && ultraFx.info().ribbons === 0, 'old particles and owners released');
-      A.visuals.setQuality('ultra'); ultraFx.test('souls');
+      A.visuals.setQuality('normal'); ultraFx.test('souls');
       Game.startLevel('test-courtyard');
       expect.ok(ultraFx.info().motes === 0, 'particles from the old level do not carry over');
-    } finally { restoreQuality(); }
-  });
-  test('Ultra loading: boss effect meshes are prepared before attacks and duplicate lights stay off', () => {
-    try {
-      A.visuals.setQuality('ultra'); sim.begin();
-      for (const [id, field] of [['rootbound', 'spectral'], ['kindlingTree', 'holySigil'], ['agathe', 'stormMeshes']]) {
-        Game.startFight(id);
-        const e = Game.enemies[0];
-        expect.ok(!!e.rig[field], `${id}: its attack effect is ready at the end of loading`);
-        let enabled = 0;
-        scene.traverse(o => { if (o.userData.legacyEffectLight && o.visible) enabled++; });
-        expect.ok(enabled === 0, `${id}: no legacy light can change Ultra's shader light count`);
-      }
-      A.visuals.setQuality('bare');
-      let enabledLow = 0;
-      scene.traverse(o => { if (o.userData.legacyEffectLight && o.visible) enabledLow++; });
-      expect.ok(enabledLow === 0, 'Low uses the bounded shared effect-light pool instead of per-effect lights');
     } finally { restoreQuality(); }
   });
   test('Camera feel: a blow taken moves the drawn camera only, and the option turns it off', () => {
@@ -4693,7 +4585,7 @@
     try {
       for (const ratio of [1.5, 2]) {
         Object.defineProperty(window, 'devicePixelRatio', { value: ratio, configurable: true });
-        for (const name of ['bare', 'normal', 'ultra']) {
+        for (const name of ['bare', 'normal']) {
           A.visuals.setQuality(name);
           const size = renderer.getDrawingBufferSize(new THREE.Vector2()), q = CONFIG.VISUALS.quality[name];
           expect.ok(size.x === Math.floor(innerWidth * ratio) && size.y === Math.floor(innerHeight * ratio), `${name} at ${ratio}x: ${size.x}x${size.y}, the screen's own pixels`);

@@ -7,7 +7,7 @@ const http = require('node:http');
 const { chromium } = require('./browser.cjs');
 const root = path.resolve(process.env.AUDIT_ROOT || path.join(__dirname, '..'));
 const output = path.resolve(process.argv[2] || '.scratch/high-quality');
-const variants = (process.argv[3] || 'bare,normal,no-reflections,base-geometry,fire,full-warmup,ultra').split(',');
+const variants = (process.argv[3] || 'bare,normal,no-reflections,base-geometry,fire,full-warmup').split(',');
 const scenes = ['gull-rock', 'test-town', 'corvel', 'hale', 'tree-ablaze'];
 fs.mkdirSync(output, { recursive: true });
 const server = http.createServer((req, res) => {
@@ -27,7 +27,7 @@ const server = http.createServer((req, res) => {
   let hardware;
   try {
     for (const dpr of (process.env.AUDIT_DPR || '1,2').split(',').map(Number)) for (const variant of variants) {
-      const quality = ['bare', 'ultra'].includes(variant) ? variant : 'normal';
+      const quality = variant === 'bare' ? variant : 'normal';
       const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: dpr });
       const page = await context.newPage();
       page.on('pageerror', e => errors.push({ variant, dpr, error: e.message }));

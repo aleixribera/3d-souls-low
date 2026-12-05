@@ -295,8 +295,8 @@ function validateData({ visual = true } = {}) {
       'CONFIG.VISUALS.abilityFx.ults2: every number above 0 (all 26 of them), see under 1, drop shorter than CONFIG.abilities.ult.sky.');
     const U3 = CONFIG.VISUALS.abilityFx.ults3;   // Ultimates III's look (js/legend-fx-5.js)
     need(U3 && Object.values(U3).every(x => num(x) && x > 0) && U3.see < 1 && U3.half <= 1 && Number.isInteger(U3.riders) && Number.isInteger(U3.spearmen)
-      && Number.isInteger(U3.ranks) && U3.close > 0.45 && Object.keys(U3).length === 19,
-      'CONFIG.VISUALS.abilityFx.ults3: every number above 0 (all 19 of them), close over 0.45 s (the circle draws from 0.45 s), see under 1, half at most 1, riders, spearmen and ranks whole numbers.');
+      && Number.isInteger(U3.ranks) && U3.close > 0.45 && Object.keys(U3).length === 18,
+      'CONFIG.VISUALS.abilityFx.ults3: every number above 0 (all 18 of them), close over 0.45 s (the circle draws from 0.45 s), see under 1, half at most 1, riders, spearmen and ranks whole numbers.');
     const SF = CONFIG.VISUALS.abilityFx.story;   // Story's four's look (js/story-fx.js)
     need(SF && Object.values(SF).every(x => num(x) && x > 0) && SF.half <= 1 && SF.bellMin <= 1 && Object.keys(SF).length === 10,
       'CONFIG.VISUALS.abilityFx.story: every number above 0 (all 10 of them), half and bellMin at most 1.');

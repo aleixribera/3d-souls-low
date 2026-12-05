@@ -39,7 +39,7 @@ const NODE = ['bot-behavior', 'hushfall-blockout', 'hushfall-noise', 'hushfall-b
   'foe-armour', 'foe-mechanics', 'startup', 'pose-via', 'body-check', 'boss-pages', 'vesper', 'blade-commons',
   'guard-commons', 'mirror-shard', 'rare-perks', 'rare-triggers', 'rally', 'strike-shapes', 'strike-flashy', 'guard-self',
   'guard-boss', 'summons-one', 'legendaries-one', 'legendaries-two', 'ultimates-one', 'ultimates-two',
-  'ultimates-three', 'story-four', 'fight-tally', 'autoquality', 'experience', 'deployment',
+  'ultimates-three', 'story-four', 'fight-tally', 'experience', 'deployment',
   'corvel-placement', 'corvel-rail', 'foe-hold-ground', 'foe-moves', 'original-names', 'arena-kit', 'arena-kit-rooms', 'arena-kit-shapes', 'corvel-crew',
   'corvel-foe-figures', 'straw-dummy-mesh', 'story-foe-might', 'combat-feel', 'mash-answer', 'way-finding', 'hookrock-blockout', 'hookrock-foe-figures', 'hushfall-foe-figures', 'hushfall-foes', 'mosshorn-foe-figures', 'corvel-kinds',
   'rock-edge', 'pre-push', 'judge-round', 'counter-target', 'mosshorn-blockout'];

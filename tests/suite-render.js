@@ -97,7 +97,7 @@
     try {
       start('corvel');
       const live = KIT.modelParts(PLAYER_DEF.look.model);   // the player's body was built at the current detail
-      const other = JSON.stringify(was) === JSON.stringify(Q.ultra.modelDetail) ? Q.normal.modelDetail : Q.ultra.modelDetail;
+      const other = JSON.stringify(was) === JSON.stringify(Q.bare.modelDetail) ? Q.normal.modelDetail : Q.bare.modelDetail;
       KIT.setDetail(other);
       const temp = KIT.modelParts('oswinFirstCrown');
       let freed = 0; for (const p of temp.parts) p.geo.addEventListener('dispose', () => freed++);
@@ -119,10 +119,10 @@
   test('Render audit: reduced motion softens screen flashes and stops refraction (option or OS setting)', () => {
     const saved = settings.cameraMotion, R = CONFIG.VISUALS.reducedMotion;
     try {
-      visuals.setQuality('ultra'); start('corvel'); frames(1);
+      visuals.setQuality('normal'); start('corvel'); frames(1);
       const flashNow = () => visuals.passes.grade.uniforms.uFlash.value;
       const measure = () => {
-        visuals.setQuality('ultra'); frames(1);   // clears pulses and waves
+        visuals.setQuality('bare'); visuals.setQuality('normal'); frames(1);   // clears pulses and waves
         ultraPost.pulse({ flash: 1, color: 0xffffff, hurt: 1 }); ultraPost.wave(Game.player, 1, 1);
         const waves = ultraPost.info().waves; frames(1);
         return { flash: flashNow(), waves };

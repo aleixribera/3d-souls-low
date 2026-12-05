@@ -245,8 +245,10 @@ const DEFAULT_SETTINGS = Object.freeze({ v: 3, sensitivity: 5, invert: false, hu
   graphics: CONFIG.VISUALS.defaultQuality, volume: 5, music: 6, cameraMotion: true, lessons: true, fpsCounter: true, practiceFight: 1, keys: Object.freeze({}) });
 // The operating system asks for reduced motion: camera motion starts off until the player chooses otherwise.
 const prefersReducedMotion = () => { try { return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
-// Saved graphics choices from before the two presets (pass 57): Low and High both became Normal.
-const OLD_GRAPHICS = Object.freeze({ low: 'normal', high: 'normal' });
+// Saved graphics choices from before the one preset: Low and High (pass 57), then Auto and Ultra (pass 411) all became Normal.
+const OLD_GRAPHICS = Object.freeze({ low: 'normal', high: 'normal', auto: 'normal', ultra: 'normal' });
+// The preset to draw with: the saved one (the tests' hidden `bare` included), else Normal.
+const graphicsPreset = () => settings.graphics in CONFIG.VISUALS.quality ? settings.graphics : CONFIG.VISUALS.defaultQuality;
 function readSettings(value) {
   const clean = { ...DEFAULT_SETTINGS, keys: {} };
   if (prefersReducedMotion()) clean.cameraMotion = false;
@@ -260,7 +262,7 @@ function readSettings(value) {
   const v = Number.isFinite(value.v) ? value.v : 0;
   if (clean.volume === 8 && v < 2) clean.volume = 5;   // v7.14: the old default 8 became 5, once (not a later choice of 8)
   if (v < 3) clean.fpsCounter = true;   // pass 414 (Aleix): the counter shows by default; an Off saved before then was the old default, so it turns on once
-  if (['auto', ...Object.keys(CONFIG.VISUALS.quality)].includes(value.graphics)) clean.graphics = value.graphics;
+  if (Object.hasOwn(CONFIG.VISUALS.quality, value.graphics || '')) clean.graphics = value.graphics;
   else if (typeof value.graphics === 'string' && Object.hasOwn(OLD_GRAPHICS, value.graphics)) clean.graphics = OLD_GRAPHICS[value.graphics];
   if (CONFIG.practice.fights.includes(value.practiceFight)) clean.practiceFight = value.practiceFight;   // Practice's Speed
   if (value.keys && typeof value.keys === 'object') {   // known slots, keys an action may take, no key twice
