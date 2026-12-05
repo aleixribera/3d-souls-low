@@ -48,7 +48,7 @@ for j in range(16):                                                     # shaggy
 shag(r, [(0, 1.0, 0.1), (0, 1.35, 0.85)], 0.1, 0.015, 12, 2)
 put('chest', 'ruff', surface(r, 240))
 bl = fb('belly', [(0, 0.7, 0.2), (0, 0.9, 0.7)], 0.15)
-bl.add(E((0, 0.8, 0.5), (0.15, 0.13, 0.17)), 0.0); bl.clip(Prim(lambda x, y, z: z - 0.86, np.array((-9, -9, -9)), np.array((9, 9, 9))), 0.02)   # a pale throat and chest underneath
+bl.add(E((0, 0.82, 0.55), (0.2, 0.17, 0.2)), 0.0); bl.clip(Prim(lambda x, y, z: z - 0.9, np.array((-9, -9, -9)), np.array((9, 9, 9))), 0.02)   # a pale throat and chest underneath
 put('chest', 'belly', surface(bl, 120))
 
 # ---- the rump and tail (spin bone) --------------------------------------------------------------------------------
@@ -69,11 +69,11 @@ shag(n, [nk, hb], 0.15)
 put('neck', 'fur', surface(n, 160))
 cd = lerp(nk, hb, 0.45); ax = (hb - nk) / np.linalg.norm(hb - nk)
 co = fb('iron', [cd], 0.5, 0.0055)
-cl = fb('collar', [cd], 0.4, 0.006); cl.add(RING(cd, ax, 0.23, 0.065), 0.0); put('neck', 'collar', surface(cl, 160))   # (pass 383) a broad red leather collar
+cl = fb('collar', [cd], 0.45, 0.006); cl.add(RING(cd, ax, 0.26, 0.08), 0.0); put('neck', 'collar', surface(cl, 160))   # (pass 383) a broad red leather collar
 perp = np.cross(ax, (1, 0, 0)); perp /= np.linalg.norm(perp)
 for i in range(8):                                                     # spikes round it
     a = i / 8 * math.tau; dv = math.cos(a) * np.array((1.0, 0, 0)) + math.sin(a) * perp
-    co.add(C(cd + dv * 0.27, cd + dv * 0.42, 0.04, 0.004), 0.01)
+    co.add(C(cd + dv * 0.3, cd + dv * 0.5, 0.045, 0.004), 0.01)
 p = cd - perp * 0.2 * np.sign(perp[1] or 1)                             # the lead's broken end, under the throat
 for i in range(5):
     q = p + np.array((0.03 * (-1) ** i, -0.09, 0.02)); co.add(C(p, q, 0.016, 0.016), 0.0); p = q
@@ -81,34 +81,34 @@ put('neck', 'iron', surface(co, 200, 2, 1))
 
 # ---- the head: broad and blunt, small burning eyes, folded ears, a rusted cage muzzle (head bone) ---------------------
 up = Fg.at('head', (0, 1, 0)) - hb; fw = Fg.at('head', (0, 0, 1)) - hb
-hc = hb + up * 0.08 + fw * 0.2; mz = hc + fw * 0.26 - up * 0.06
-bm = fb('belly', [mz], 0.2, 0.005); bm.add(E(mz + fw * 0.05 - up * 0.05, (0.12, 0.08, 0.12)), 0.0); put('head', 'belly', surface(bm, 80))   # (pass 383) a pale muzzle under the cage
-h = fb('fur', [hc, mz + fw * 0.15], 0.25, 0.006)
-h.add(E(hc, (0.21, 0.18, 0.19)), 0.0)                                   # the broad skull
-h.add(C(hc + fw * 0.05 - up * 0.03, mz + fw * 0.1, 0.13, 0.1), 0.05)    # the blunt muzzle
+hc = hb + up * 0.06 + fw * 0.26; mz = hc + fw * 0.3 - up * 0.08   # (pass 401) the head bigger and thrust out ahead of the chest, so head-on it is a dog's face, not the chest's block
+bm = fb('belly', [mz], 0.3, 0.005); bm.add(E(mz + fw * 0.06 - up * 0.06, (0.16, 0.11, 0.16)), 0.0); put('head', 'belly', surface(bm, 80))   # (pass 383) a pale muzzle under the cage
+h = fb('fur', [hc, mz + fw * 0.15], 0.55, 0.006)
+h.add(E(hc, (0.27, 0.22, 0.23)), 0.0)                                   # the broad skull
+h.add(C(hc + fw * 0.05 - up * 0.03, mz + fw * 0.1, 0.17, 0.13), 0.05)    # the blunt muzzle
 for s in (-1, 1):
-    h.add(E(hc + np.array((s * 0.1, 0, 0)) - up * 0.06 + fw * 0.08, (0.08, 0.07, 0.09)), 0.04)   # jowls
-    h.add(CH([hc + np.array((s * 0.12, 0, 0)) + up * 0.1, hc + np.array((s * 0.2, 0, 0)) + up * 0.06 - fw * 0.04, hc + np.array((s * 0.22, 0, 0)) - up * 0.04 - fw * 0.02], [0.05, 0.04, 0.02], 0.02), 0.02)   # folded ears
-    h.sub(S(hc + np.array((s * 0.085, 0, 0)) + up * 0.05 + fw * 0.15, 0.04), 0.02)   # deep sockets under a heavy brow
+    h.add(E(hc + np.array((s * 0.14, 0, 0)) - up * 0.08 + fw * 0.1, (0.11, 0.09, 0.11)), 0.04)   # heavy jowls
+    h.add(CH([hc + np.array((s * 0.15, 0, 0)) + up * 0.14 - fw * 0.02, hc + np.array((s * 0.24, 0, 0)) + up * 0.3 - fw * 0.06, hc + np.array((s * 0.3, 0, 0)) + up * 0.42 - fw * 0.08], [0.075, 0.055, 0.015], 0.02), 0.02)   # (pass 401) ears pricked up and out: a dog's outline head-on
+    h.sub(S(hc + np.array((s * 0.11, 0, 0)) + up * 0.06 + fw * 0.2, 0.05), 0.02)   # deep sockets under a heavy brow
 put('head', 'fur', surface(h, 300))
-ey = fb('eye', [hc, mz + fw * 0.2], 0.15, 0.004); dk = ey.copy('dark'); tt = ey.copy('teeth'); ns = ey.copy('nose')
+ey = fb('eye', [hc, mz + fw * 0.2], 0.3, 0.004); dk = ey.copy('dark'); tt = ey.copy('teeth'); ns = ey.copy('nose')
 for s in (-1, 1):
-    ey.add(S(hc + np.array((s * 0.09, 0, 0)) + up * 0.05 + fw * 0.15, 0.042), 0.0)
-    dk.add(CH([hc + np.array((s * 0.14, 0, 0)) + up * 0.1 + fw * 0.13, hc + np.array((s * 0.04, 0, 0)) + up * 0.075 + fw * 0.16], [0.02, 0.025], 0.0), 0.0)   # a scowling brow
+    ey.add(S(hc + np.array((s * 0.115, 0, 0)) + up * 0.06 + fw * 0.2, 0.058), 0.0)
+    dk.add(CH([hc + np.array((s * 0.19, 0, 0)) + up * 0.14 + fw * 0.17, hc + np.array((s * 0.05, 0, 0)) + up * 0.1 + fw * 0.22], [0.026, 0.032], 0.0), 0.0)   # a scowling brow
     for t in (0.0, 0.5):   # fangs out over the lip
-        tt.add(C(mz + np.array((s * (0.06 + t * 0.02), 0, 0)) - up * 0.05 + fw * (0.08 - t * 0.08), mz + np.array((s * (0.06 + t * 0.02), 0, 0)) - up * 0.13 + fw * (0.08 - t * 0.08), 0.018, 0.003), 0.0)
-ns.add(E(mz + fw * 0.12 + up * 0.02, (0.06, 0.04, 0.035)), 0.0)
-dk.add(C(mz - up * 0.05 + fw * 0.1 + np.array((-0.1, 0, 0)), mz - up * 0.05 + fw * 0.1 + np.array((0.1, 0, 0)), 0.018, 0.018), 0.0)   # the mouth's line
+        tt.add(C(mz + np.array((s * (0.08 + t * 0.03), 0, 0)) - up * 0.06 + fw * (0.12 - t * 0.1), mz + np.array((s * (0.08 + t * 0.03), 0, 0)) - up * 0.19 + fw * (0.12 - t * 0.1), 0.026, 0.004), 0.0)
+ns.add(E(mz + fw * 0.16 + up * 0.03, (0.08, 0.055, 0.045)), 0.0)
+dk.add(C(mz - up * 0.06 + fw * 0.13 + np.array((-0.14, 0, 0)), mz - up * 0.06 + fw * 0.13 + np.array((0.14, 0, 0)), 0.024, 0.024), 0.0)   # the mouth's line
 put('head', 'eye', surface(ey, 50, 2, 1)); put('head', 'dark', surface(dk, 70, 2, 1)); put('head', 'teeth', surface(tt, 60, 2, 1)); put('head', 'nose', surface(ns, 40, 2, 1))
-cg = fb('rust', [mz, hc], 0.3, 0.0055)                                  # the cage muzzle: hoops round the snout and bars along it, like his bucket helm
+cg = fb('rust', [mz, hc], 0.36, 0.0055)                                  # the cage muzzle: hoops round the snout and bars along it, like his bucket helm
 for t in (0.0, 0.5, 1.0):
-    cc = lerp(hc + fw * 0.12, mz + fw * 0.14, t); rr = 0.17 - 0.03 * t
-    cg.add(RING(cc, fw, rr, 0.016), 0.0)
-for i in range(6):
-    a = i / 6 * math.tau + 0.3; dv = math.cos(a) * np.array((1.0, 0, 0)) + math.sin(a) * up
-    cg.add(C(hc + fw * 0.12 + dv * 0.165, mz + fw * 0.15 + dv * 0.14, 0.014, 0.014), 0.0)
-cg.add(C(hc + fw * 0.12 + up * 0.16, hc - fw * 0.1 + up * 0.2, 0.02, 0.02), 0.0)   # the strap over the skull
-put('head', 'rust', surface(cg, 300, 2, 1))
+    cc = lerp(hc + fw * 0.14, mz + fw * 0.2, t); rr = 0.215 - 0.04 * t
+    cg.add(RING(cc, fw, rr, 0.032), 0.0)   # (pass 401, judges) thick hoops, drawn light steel (MODEL_DEFS.hrHound `rust`)
+for i in range(5):
+    a = i / 5 * math.tau + math.pi / 2; dv = math.cos(a) * np.array((1.0, 0, 0)) + math.sin(a) * up
+    cg.add(C(hc + fw * 0.14 + dv * 0.21, mz + fw * 0.21 + dv * 0.175, 0.028, 0.028), 0.0)
+cg.add(C(hc + fw * 0.14 + up * 0.21, hc - fw * 0.12 + up * 0.24, 0.026, 0.026), 0.0)   # the strap over the skull
+put('head', 'rust', surface(cg, 420, 2, 1))
 
 # ---- the forelegs (arms): heavy forearms, big splayed paws -------------------------------------------------------------
 for s, k in ((1, 'L'), (-1, 'R')):

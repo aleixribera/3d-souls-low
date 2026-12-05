@@ -71,7 +71,7 @@ if (!duel || !outArg || !(seconds > 0) || drops.some(d => !(d.at >= 0 && d.share
     for (const m of moments) {
       await at(m.t);
       if (m.demo) await page.evaluate(name => window.__kitDemos[name](), m.demo);
-      else if (m.drop) await page.evaluate(share => { const e = Game.enemies.find(e => e.isBoss()); e.hp = Math.min(e.hp, e.def.hp * share); e.checkPhaseAt(); }, m.drop);
+      else if (m.drop) await page.evaluate(share => { const e = Game.enemies.find(e => e.isBoss()) || Game.enemies[0]; e.hp = Math.min(e.hp, e.def.hp * share); if (e.checkPhaseAt) e.checkPhaseAt(); }, m.drop);   // (pass 401) a miniboss's duel too
       else await page.screenshot({ path: out.replace(/\.mp4$/, `-${m.still}.jpg`), type: 'jpeg', quality: 75 });
     }
     await at(seconds + 0.5);

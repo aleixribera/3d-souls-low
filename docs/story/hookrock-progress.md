@@ -143,3 +143,33 @@ sides a riot (7 of 13: flood, gallery, mess, kitchens, gale, bend, landing; the 
 - **Whom each rioter is after:** once you join a riot (strike one, or walk in), a red "!" stands over each foe after
   you; one still on a rival has none (`riot.onPlayer`, js/foe-kit-fx.js; explained once by its mark line).
   `docs/scorecard/now/riot-fight-3.jpg`.
+
+## The fights finished (pass 401)
+
+- **The looks** (BACKLOG `Cut (pass 383)`): the Hound's head bigger and thrust out ahead of its chest, ears pricked, a
+  pale steel cage muzzle with thick bars and a pale chest blaze, so head-on it is a dog's face, not a brown block; the
+  Bolter burly (shoulders 0.27 -> 0.32, roped arms, big fists) with broad long shivs; the Turnkey in a full greatcoat
+  with padded shoulders and a short cape, a brass band on his stovepipe, a rust belt, and a brass key with a big ring
+  bow and stepped teeth; the Chain Gang's ball round, smooth and steel, hung out wide of the bodies.
+- Judges (3 blind, bar `hookrock-foes-401`): told apart 3/3; finished 0/3 in round 1 (the Hound's cage, the key "a club
+  or oar", the ball "a lumpy blob"); one recheck: 4 of 5 gaps FIXED, the last (the Turnkey's coat plain from behind)
+  called POLISH, not blocking. Frames: `docs/scorecard/now/hookrock-foes-*.jpg`.
+- **The miniboss's own idea** (the sheet's "Favourite"): below half his bar the Trusty holds his doll's cage up and
+  screams for Bertil (1.5 s), and Bertil's blow falls out of the storm on the spot marked under you (a `bolt`; roll
+  off the mark). Data only (`trustyCall`, `hpBelow: 0.5`). Clip: `docs/scorecard/now/hookrock-trusty.mp4` and stills.
+- Tried and backed out: the Laundry as a riot against the Trusty (two convicts on him). The convicts never landed a
+  blow on him in `tools/riot-clip.cjs .scratch/trusty hr-laundry 40`, and fattening the bodies' spacing (leans 1.0)
+  for the sweep stopped the flood riot's blows too (in-page `Riot:` 1 blow in 12 s): a foe's reach to a rival stops at
+  the rival's body, not its figure. BACKLOG.
+- **Bertil in his yard:** `might` { damage 1.4, health 1.8, pace 1.35, rest 0.7 } (was damage 0.7: he fell at the
+  first try 15 times in 16). `CLIMB=1 node tools/story-curve.cjs 16 --level=hookrock`: tries 4.0 (the 3-6 band of a
+  late island), the climb's foes 1-36% each, the Trusty 0.34 of Bertil's toll. Below damage 1.4 the tries stayed under
+  2 at any health or pace (damage 0.75-1.1 with health 1.7-2.5: tries 1.2-1.5), so his blows sit at the Story cap of a
+  third (median); the climb's "4-5 blows" check fails with it, and four lone fights (cells, stair, gallery-end,
+  wall-walk) stay under a tenth of his toll.
+- `tools/island-walk.cjs hookrock` (laptop, `ARENA_FAST=8`): every fight walked in, settled and out, both checkpoints
+  set; it fails on the way to the yard, the player falling at (0.9, -6.6) y 40.4 off the landing (no level change in
+  this pass), so the walk never reached Bertil. Next pass on the island.
+- `glitch-sweep fights --level=hookrock` (laptop): main before this pass overlap 11, foes inside 10; after, overlap 5
+  (the Turnkey parried and staggered: his key and bow reach 1.0-1.3 m past his body) and foes inside 1. With leans 1.0
+  it read 0 and 0, but that spacing stopped the riots' blows (above). Open: the Turnkey's reach, without wider bodies.

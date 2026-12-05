@@ -1,0 +1,20 @@
+  ok: hookrock is a Story level in the page
+  ok: hr-cells: walked in, 1 foe(s) there, settled, walked out
+  ok: hr-flood: walked in, 2 foe(s) there, settled, walked out
+  ok: hr-stair: walked in, 1 foe(s) there, settled, walked out
+  ok: hr-gallery: walked in, 2 foe(s) there, settled, walked out
+  ok: hr-gallery-end: walked in, 1 foe(s) there, settled, walked out
+  ok: hr-laundry: walked in, 1 foe(s) there, settled, walked out
+  ok: hr-laundry: its checkpoint is set
+  ok: hr-mess: walked in, 2 foe(s) there, settled, walked out
+  ok: hr-kitchens: walked in, 2 foe(s) there, settled, walked out
+  ok: hr-gale: walked in, 3 foe(s) there, settled, walked out
+  ok: hr-bend: walked in, 2 foe(s) there, settled, walked out
+  ok: hr-wall-walk: walked in, 1 foe(s) there, settled, walked out
+  ok: hr-light-foot: walked in, 2 foe(s) there, settled, walked out
+  ok: hr-landing: walked in, 2 foe(s) there, settled, walked out
+  ok: hr-landing: its checkpoint is set
+  FAIL: the way to hr-bertil: the player fell at 0.9, -6.6, 40.4
+  FAIL: walked up the last stair to the boss (hr-bertil); scenes played: hr-opening, hr-bertil-in
+  ok: console clean
+walked 594 m, shore to boss, in 123 s of game time (fights settled by script)

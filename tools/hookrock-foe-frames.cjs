@@ -82,6 +82,7 @@ const FIGHTS = [['cells', 'hrBolter'], ['flood', 'hrChainGang'], ['stair', 'hrHo
       // 10 m back from the foe, away from the fight's way out: where the player comes in from
       let fx = at.x - 10, fz = at.z;
       if (at.way) { const dx = at.x - at.way[0], dz = at.z - at.way[1], l = Math.hypot(dx, dz) || 1; fx = at.x + dx / l * 10; fz = at.z + dz / l * 10; }
+      { const dx = at.x - fx, dz = at.z - fz, l = Math.hypot(dx, dz) || 1; fx += dz / l * 2.2; fz -= dx / l * 2.2; }   // (pass 401) a step aside: the player stood in front of the foe
       await stand(fx, fz, at.x, at.z); await page.waitForTimeout(900); await stand(fx, fz, at.x, at.z); await page.waitForTimeout(150);
       await shot(`fight-${spot}`);
     }

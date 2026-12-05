@@ -5,7 +5,7 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 
 ## Story (S4's polish)
 - Cut (pass 385): clean slate's last: Story's four (S6 replaces), `hollow`/`rogue` (~60 tests' foes).
-- Cut (pass 383): Hook Rock foes finished 0/3: Hound a block head-on, Turnkey and Bolter thin (`docs/story/hookrock-progress.md`).
+- Found (pass 401): riot reach stops at a rival's body: wider bodies stop riot blows; Laundry riot v Trusty never landed.
 - Found (pass 337, polish): the Harpooner's red facings smear at the game camera; skins one red-brown in town light.
 - Found (pass 350, fresh play, `docs/scorecard/now/fresh-*.jpg`): a speaker can show as dots in his own scene (beach
   Harpooner, `fresh-21`); Odo talks under dots behind his Harpooner (`fresh-35`, framing). A death in the market fight sends you back to the beach (its checkpoint is at its way out).

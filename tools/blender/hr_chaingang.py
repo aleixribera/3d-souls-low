@@ -116,13 +116,13 @@ links(ak, np.array((OFF - 0.17, 0.14, 0.0)), np.array((-OFF + 0.17, 0.14, 0.0)),
 put('spin', 'iron', surface(ak, 150, 2, 1))
 
 # ---- the huge iron ball on its thick chain, in the right-hand man's fist (the weapon bone) -------------------------------
-wr = Fg.wrist('R'); top = wr + (0, -0.08, 0.04); bc = wr + (-0.08, -0.53, 0.2)   # held short: at rest (arm hung straight) it clears the floor
-fl = fb('iron', [top, bc], 0.14, 0.006); links(fl, top, bc + (0, 0.26, 0), 3, r=0.06)
+wr = Fg.wrist('R'); top = wr + (0, -0.08, 0.04); bc = wr + (-0.3, -0.38, 0.12)   # (pass 401) hung out wide of the bodies, so it reads (judges 383: "the ball lost by the bodies")   # held short: at rest (arm hung straight) it clears the floor
+fl = fb('iron', [top, bc], 0.16, 0.006); links(fl, top, bc + (0, 0.34, 0), 3, r=0.07)
 put('weapon', 'iron', surface(fl, 220, 2, 1))
-bl = fb('ball', [bc], 0.45, 0.008); bl.add(S(bc, 0.28)); bl.add(RING(bc + (0, 0.27, 0), (0, 0, 1), 0.06, 0.022), 0.0)
-for d in ((1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1), (0, -1, 0), (0.7, 0.7, 0), (-0.7, 0.7, 0), (0, 0.7, 0.7)):   # studs
-    dv = np.array(d, float); dv /= np.linalg.norm(dv)
-    bl.add(C(bc + dv * 0.24, bc + dv * 0.4, 0.09, 0.012), 0.02)
+bl = fb('ball', [bc], 0.6, 0.008); bl.add(S(bc, 0.36)); bl.add(RING(bc + (0, 0.35, 0), (0, 0, 1), 0.07, 0.026), 0.0)
+# (pass 401, judges: "a lumpy flat blob, not an iron ball") round and smooth: a band of rivets round its middle, no spikes
+for i in range(10):
+    a = i / 10 * math.tau; bl.add(S(bc + np.array((0.36 * math.cos(a), 0, 0.36 * math.sin(a))), 0.035), 0.01)
 put('weapon', 'ball', surface(bl, 520))
 
 names = Fg.bake(5950)

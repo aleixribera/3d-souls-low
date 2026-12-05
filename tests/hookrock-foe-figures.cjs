@@ -57,7 +57,8 @@ assert.ok(S.hrTurnkey.h > 2.6 && S.hrTurnkey.h > S.hrBolter.h && S.hrTurnkey.w <
 assert.ok(S.hrChainGang.w > 1.8 && S.hrChainGang.w > S.hrChainGang.h * 0.75, `the Chain Gang wide and low (${S.hrChainGang.w.toFixed(2)} wide, ${S.hrChainGang.h.toFixed(2)} tall)`);
 assert.ok(M.hrHound.gait === 'four' && M.hrHound.posture.chest[0] > 1.2, 'the Hound stands on four legs, its chest level');
 assert.ok(M.hrBolter.posture.chest[0] > 0.6 && M.hrBolter.limbs.armL.len > 1.3, 'the Bolter crouched, his arms to his knees');
-assert.ok(S.hrTrusty.h > 2.8 && S.hrTrusty.w > S.hrTurnkey.w * 1.5, `the Trusty the biggest (${S.hrTrusty.h.toFixed(2)} m)`);
+// (pass 401) the Turnkey 1.25x, not 1.5x: his fuller coat, the key's bow and his lamp widen him (judges 383: "thin")
+assert.ok(S.hrTrusty.h > 2.8 && S.hrTrusty.w > S.hrTurnkey.w * 1.25, `the Trusty the biggest (${S.hrTrusty.h.toFixed(2)} m, ${S.hrTrusty.w.toFixed(2)} wide; the Turnkey ${S.hrTurnkey.w.toFixed(2)})`);
 // Hook Rock's fights wear them: every kind the island places is its own foe now
 const L = vm.createContext({ ENEMY_BY_ID: D });
 vm.runInContext(fs.readFileSync(path.join(root, 'js/levels/hookrock-foes.js'), 'utf8') + ';this.K = HOOKROCK_KINDS', L);

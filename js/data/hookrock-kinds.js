@@ -34,7 +34,8 @@
   // ---- the figures ------------------------------------------------------------------------------------------------
   MODEL_DEFS.hrBolter = {
     ...MOON, faction: 'ashen', budget: 'enemy', fit: 1.0,
-    proportions: { shoulderX: 0.27, torsoW: 0.2, torsoD: 0.15, armR: 0.05, legR: 0.07, headR: 0.11, handR: 0.06, footLen: 0.26 },
+    proportions: { shoulderX: 0.32, torsoW: 0.26, torsoD: 0.2, armR: 0.07, legR: 0.08, headR: 0.13,   // (pass 401) burlier: judges 383 "thin beside Bertil"
+     handR: 0.06, footLen: 0.26 },
     limbs: { armL: { len: 1.45 }, armR: { len: 1.45 } },   // arms to his knees (tools/blender/hr_bolter.py ARM)
     posture: { chest: [0.85, 0, 0], neck: [0.05, 0, 0], head: [-0.85, 0, 0], armL: [-0.25, 0, -0.12], armR: [-0.25, 0, 0.12], elbowL: [-0.35, 0, 0], elbowR: [-0.35, 0, 0] },
     // (pass 383) bare to the waist, a red rag bandana and the torn shirt knotted round him: told from the striped
@@ -50,13 +51,14 @@
   };
   MODEL_DEFS.hrTurnkey = {
     ...MOON, faction: 'ashen', budget: 'enemy', fit: 1.0,
-    proportions: { shoulderX: 0.26, torsoW: 0.17, torsoD: 0.12, armR: 0.05, legR: 0.07, headR: 0.12, handR: 0.05, footLen: 0.28 },
+    proportions: { shoulderX: 0.31, torsoW: 0.25, torsoD: 0.18, armR: 0.08, legR: 0.08, headR: 0.12,   // (pass 401) a fuller greatcoat
+     handR: 0.05, footLen: 0.28 },
     limbs: { armL: { len: 1.15 }, armR: { len: 1.15 } },
     posture: { head: [-0.1, 0, 0], elbowL: [-0.25, 0, 0], elbowR: [-0.4, 0, 0] },
     materials: { skin: { tex: 'rotSkin', tint: 0xb0a080, decay: 0.2 }, eye: { tex: 'archerCanvas', tint: 0xffffff, decay: 0 }, dark: { tex: 'ashSoot', tint: 0x1a100c, decay: 0.2 },
       coat: { tex: 'abbeyLinen', tint: 0x5a7ad0, decay: 0.15, rim: 0.4 }, apron: { tex: 'crackedLeather', tint: 0xd8682a, decay: 0.2, lift: 0.3 },   // Bertil's slate coat and rust apron (giant-skeleton.js), (pass 383) brighter to read at night
       cap: flat('ashSoot', 0x1e2234), trousers: flat('ashSoot', 0x24283a), boots: flat('ashSoot', 0x1a1412), brass: { tex: 'wornGilt', tint: 0xffc840, decay: 0.1, rim: 0.5, lift: 0.3 },
-      iron: IRON, key: { tex: 'rustedIron', tint: 0xe08a44, decay: 0.2, rim: 0.4, lift: 0.35 }, lamp: { glow: 0xffb040 }, belt: flat('crackedLeather', 0x3a2214, 0.2) },
+      iron: IRON, key: { tex: 'wornGilt', tint: 0xffc850, decay: 0.1, rim: 0.6, lift: 0.4 }, lamp: { glow: 0xffb040 }, belt: { tex: 'crackedLeather', tint: 0xd8682a, decay: 0.1, lift: 0.35 } },   // (pass 401, judges) the key bright brass: in rust it read as a wooden club; the belt his apron's rust, so the coat breaks from behind
     body: nobody,
     parts: parts('hrturn:', { head: ['skin', 'eye', 'dark', 'cap', 'brass'], neck: ['skin'], chest: ['coat', 'brass'], spin: ['coat', 'apron', 'belt', 'iron'], armL: ['coat'], armR: ['coat'],
       elbowL: ['coat', 'skin', 'iron', 'lamp'], elbowR: ['coat', 'skin'], legL: ['trousers'], legR: ['trousers'], kneeL: ['trousers', 'boots'], kneeR: ['trousers', 'boots'], weapon: ['key'] }),
@@ -71,7 +73,7 @@
     // (pass 383) one hunched mass under one wooden yoke: a fused striped back, two heads out front, a huge spiked ball
     materials: { skin: { tex: 'paleSkin', tint: 0xd09060, decay: 0.15, value: 1.1 }, skin2: { tex: 'rotSkin', tint: 0xa06038, decay: 0.15, value: 1.1 },
       eye: { tex: 'archerCanvas', tint: 0xffffff, decay: 0 }, dark: { tex: 'ashSoot', tint: 0x1a100c, decay: 0.2 }, teeth: flat('abbeyLinen', 0xf0e8d0),
-      hair: flat('ashSoot', 0x1a1210), stripe: STRIPE, black: BLACK, iron: IRON, ball: { tex: 'ashSoot', tint: 0x6a7280, decay: 0, steel: true, rim: 1, lift: 0.25 },
+      hair: flat('ashSoot', 0x1a1210), stripe: STRIPE, black: BLACK, iron: IRON, ball: { tex: 'dentedSteel', tint: 0x8a94a4, decay: 0, steel: true, rim: 1, lift: 0.3 },
       wood: { tex: 'paviseWood', tint: 0xd8944a, decay: 0.1, lift: 0.3 }, wool: { tex: 'rottenCloth', tint: 0xe8301c, decay: 0.1, lift: 0.35 },
       brass: { tex: 'wornGilt', tint: 0xffc840, decay: 0.1, rim: 0.5, lift: 0.3 } },
     body: nobody,
@@ -87,7 +89,7 @@
     limbs: { armL: { len: 1.72 }, armR: { len: 1.72 } },
     posture: { chest: [1.38, 0, 0], neck: [-0.55, 0, 0], head: [-0.75, 0, 0], armL: [-1.36, 0, 0], armR: [-1.36, 0, 0], elbowL: [0.12, 0, 0], elbowR: [0.12, 0, 0] },
     materials: { fur: { tex: 'margitFur', tint: 0xd09050, decay: 0.15, rim: 0.4, value: 1.5 }, ruff: { tex: 'abbeyLinen', tint: 0x8a7a6a, decay: 0.2, rim: 0.4 },   // Bertil's hump; (pass 383) a warm tan to read at night
-      belly: { tex: 'margitFur', tint: 0xe0c098, decay: 0.15, value: 1.2 }, rust: { tex: 'rustedIron', tint: 0xe0803c, decay: 0.2, rim: 0.4, lift: 0.3 },   // his bucket helm's rust
+      belly: { tex: 'margitFur', tint: 0xe0c098, decay: 0.15, value: 1.2 }, rust: { tex: 'dentedSteel', tint: 0xdfe4ec, decay: 0.05, steel: true, rim: 0.8, lift: 0.4 },   // (pass 401, judges: the rust cage did not read on the dark face) pale steel
       iron: { ...IRON, tint: 0x8a909c, lift: 0.2 }, collar: { tex: 'crackedLeather', tint: 0xd02818, decay: 0.15, lift: 0.35 }, eye: { glow: 0xff6a28 }, dark: { tex: 'ashSoot', tint: 0x1a100c, decay: 0 }, teeth: flat('abbeyLinen', 0xf0e8d0), nose: flat('ashSoot', 0x101010) },
     body: nobody,
     parts: parts('hrhound:', { chest: ['fur', 'ruff', 'belly'], spin: ['fur', 'ruff'], neck: ['fur', 'iron', 'collar'], head: ['fur', 'eye', 'dark', 'teeth', 'nose', 'rust', 'belly'],
@@ -129,11 +131,13 @@
   const palmBack = { armL: [0.3, 0, -0.2], elbowL: [-1.3, 0, 0], spin: [0, 0.3, 0], armR: [-0.3, 0, 0] };
   const palmOut = { lean: 0.15, armL: [-1.5, 0, 0.1], elbowL: [-0.05, 0, 0], spin: [0, -0.2, 0], armR: [-0.3, 0, 0] };
   const keyUp = { lean: -0.1, armL: [-1.2, 0, 0.1], elbowL: [-0.1, 0, 0], armR: [-2.9, 0, 0.1], elbowR: [-0.7, 0, 0], chest: [-0.12, 0, 0] };
-  const keyDown = { crouch: 0.15, lean: 0.3, armL: [-0.4, 0, 0], armR: [-1.0, 0, 0], elbowR: [-0.1, 0, 0], chest: [0.2, 0, 0] };
+  // (pass 401) his key comes down nearer him (lean 0.3 -> 0.2, `driven` 0.5 -> 0.25): in recovery it passed 0.59 m into a
+  // Bolter in front of him (tools/glitch-sweep.cjs `figure past body`)
+  const keyDown = { crouch: 0.2, lean: 0.2, armL: [-0.4, 0, 0], armR: [-1.0, 0, 0], elbowR: [-0.1, 0, 0], chest: [0.15, 0, 0] };
   ATTACK_POSES.turnkeyPress = { ease: E4, lag: { weapon: 0.06 }, hits: [{ windup: palmBack, strike: palmOut }, { windup: keyUp, strike: keyDown, follow: { ...keyDown, crouch: 0.2 } }] };
   // Key in the Floor: the key hoisted high in both hands, then driven down into the stones before him and turned
   const hoist = { lean: -0.15, chest: [-0.2, 0, 0], armR: [-3.0, 0, 0.1], elbowR: [-0.5, 0, 0], armL: [-2.9, 0, -0.3], elbowL: [-0.7, 0, 0] };
-  const driven = { crouch: 0.4, lean: 0.5, chest: [0.3, 0, 0], armR: [-0.7, 0, 0.1], elbowR: [-0.05, 0, 0], armL: [-0.7, 0, -0.3], elbowL: [-0.2, 0, 0] };
+  const driven = { crouch: 0.45, lean: 0.25, chest: [0.2, 0, 0], armR: [-0.7, 0, 0.1], elbowR: [-0.05, 0, 0], armL: [-0.7, 0, -0.3], elbowL: [-0.2, 0, 0] };
   ATTACK_POSES.turnkeyFloor = { ease: { ...E4, active: 'inQuad' }, lag: { weapon: 0.08 }, hits: [{ windup: hoist, strike: driven, follow: { ...driven, spin: [0, 0.4, 0] } }] };
   // The Chain Gang's sweep: both lean back, the ball out wide and wound round, then swung through at the shins
   const wound = { lean: -0.15, spin: [0, -1.0, 0], armR: [-0.3, 0, 1.3], elbowR: [-0.1, 0, 0], weapon: [0, 0, 0.6] };
@@ -170,6 +174,11 @@
   const palmsBack = { crouch: 0.15, spin: [0, 0, 0], armL: [0.5, 0, -0.3], elbowL: [-1.5, 0, 0], armR: [0.5, 0, 0.3], elbowR: [-1.5, 0, 0] };
   const shoved = { crouch: 0.1, lean: 0.35, armL: [-1.5, 0, 0.2], elbowL: [-0.1, 0, 0], armR: [-1.5, 0, -0.2], elbowR: [-0.1, 0, 0] };
   ATTACK_POSES.trustyShove = { ease: E4, hits: [{ windup: palmsBack, strike: shoved, follow: { ...shoved, lean: 0.4 } }] };
+  // (pass 401) Calls for Bertil (the sheet's "Favourite"): the doll's cage held up high in both hands and his head thrown
+  // back to scream at the storm (the tell, 1.5 s), then hunched over it as Bertil's blow falls on the marked spot
+  const screaming = { lean: -0.2, chest: [-0.3, 0, 0], head: [-0.5, 0, 0], armR: [-3.0, 0, 0.15], elbowR: [-0.2, 0, 0], armL: [-2.7, 0, -0.35], elbowL: [-0.4, 0, 0], weapon: [-0.6, 0, 0] };
+  const cradled = { crouch: 0.3, lean: 0.25, chest: [0.3, 0, 0], head: [0.2, 0, 0], armR: [-1.0, 0, 0.2], elbowR: [-0.9, 0, 0], armL: [-1.0, 0, -0.2], elbowL: [-1.2, 0, 0] };
+  ATTACK_POSES.trustyCall = { ease: { ...E4, windup: 'outCubic' }, hits: [{ windup: screaming, strike: cradled, follow: { ...cradled, crouch: 0.35 } }] };
 
   // ---- the foes ---------------------------------------------------------------------------------------------------
   // (pass 383) Each body fits its figure at its scale (tools/glitch-sweep.cjs --level=hookrock, `fights`: no figure pressed
@@ -178,6 +187,8 @@
   // (pass 393) the Bolter's lean 0.5 -> 0.65, the Turnkey's 0.4 -> 0.9: their blows at a rioting foe reached 0.6-1.1 m past
   // (tools/glitch-sweep.cjs `figure past body`, at a foe).
   // (pass 397) `reel`: their parried reels reached past that (Bolter 0.56, Chain Gang 0.7, Hound 0.5 m, the same measure).
+  // (pass 401) bodies kept as pass 397 left them: wider spacing for the fatter figures (leans 1.0) cut the riots' blows at
+  // each other (in-page `Riot:` 1 blow in 12 s), as a foe's reach to a rival stops at its body, not its figure (BACKLOG).
   const glint = (...hits) => hits.map(i => ({ event: 'glint', parry: true, ...(i ? { hit: i } : {}) }));
   const foe = { flinchTime: 0.2, staggerTime: 1.2, parriedTime: 1.8, noRepeat: 1 };
   const BOLTER = { ...foe, id: 'hrBolter', model: 'hrBolter', name: 'Bolter',
@@ -243,7 +254,7 @@
         box: { w: 1.2, h: 1.2, d: 1.8, fwd: 1.6, y: 0.9 } },
     ] };
   const TRUSTY = { ...foe, id: 'hrTrusty', model: 'hrTrusty', name: 'the Trusty', duel: true,
-    description: 'Bertil\'s favourite prisoner, his doll in a cage. Jump or roll the cage swung round him; roll out of his stamps; deflect his shove.',
+    description: 'Bertil\'s favourite prisoner, his doll in a cage. Jump or roll the cage swung round him; roll out of his stamps; deflect his shove. Hurt, he screams for Bertil: step off the mark.',
     scale: 1.85, bulk: 1.3, radius: 0.85, bodyRadius: 1.25, front: 0.45, lean: 0.5, color: 0xf4f2ea, weapon: 'club', idle: 'still', flinchTime: 0, staggerTime: 1.3,
     hp: 760, poise: 170, speed: 2.3, turnRate: 3.2, trackRate: 1.6, approach: 0.6, kite: 0, cooldown: [1.3, 2.0],
     // (pass 387) he stays by his doll: a slow waddle, then a rush at whoever steps near it (he fights alone, no riot)
@@ -258,6 +269,12 @@
         recovery: 1.4, damage: 18, heavy: true, poise: 50, knock: 6, lunge: 0.4, range: 3.0, box: { w: 4.4, h: 1.0, d: 4.4, fwd: 0.4, y: 0.4 } },
       { id: 'trustyShove', name: 'Shove Off', anim: 'shove', pose: 'trustyShove', tracking: { rate: 2.6, commit: 0.7 }, markers: glint(0), chance: 1.1,
         hits: [{ startup: 0.6, active: 0.14, follow: 0.2 }], recovery: 0.9, damage: 16, poise: 40, knock: 12, lunge: 1.4, range: 2.6, box: { w: 1.8, h: 2.0, d: 1.8, fwd: 1.3, y: 1.2 } },
+      // (pass 401) the miniboss's own idea, the sheet's "Favourite": below half his bar he holds up the doll and screams
+      // for Bertil, and Bertil's blow comes down out of the storm on the spot marked under his target (a bolt: the mark
+      // follows, then holds; step off it).
+      { id: 'trustyCall', name: 'Calls for Bertil', anim: 'overhead', pose: 'trustyCall', hpBelow: 0.5, noParry: true, rollOnly: true, tracking: { rate: 1.4, commit: 0.4 }, chance: 0.9, range: 16,
+        hits: [{ startup: 1.5, active: 0.2, follow: 0.4, bolt: { lock: 0.7 }, impact: { ring: 3.0, crack: 1.8, dust: 18, shake: 0.12 } }], recovery: 1.6,
+        damage: 30, heavy: true, poise: 60, knock: 9, lunge: 0, box: { w: 3.2, h: 3.0, d: 3.2, fwd: 0, y: 1.5 } },
     ] };
   for (const d of [BOLTER, TURNKEY, CHAIN_GANG, HOUND, TRUSTY]) { ENEMY_DEFS.push(d); ENEMY_BY_ID[d.id] = d; }
 }

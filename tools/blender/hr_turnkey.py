@@ -16,7 +16,7 @@ SB.OPEN[0] = 0
 COL = {'skin': (0.62, 0.55, 0.42), 'eye': (1, 1, 1), 'dark': (0.01, 0.01, 0.012), 'coat': (0.16, 0.2, 0.3), 'apron': (0.5, 0.24, 0.1),
        'cap': (0.05, 0.055, 0.07), 'trousers': (0.08, 0.09, 0.12), 'boots': (0.03, 0.02, 0.015), 'brass': (0.85, 0.6, 0.2),
        'iron': (0.18, 0.19, 0.22), 'key': (0.6, 0.32, 0.12), 'lamp': (1.0, 0.6, 0.2), 'belt': (0.12, 0.06, 0.03)}
-SX, ARM = 0.26, 1.15
+SX, ARM = 0.31, 1.15   # (pass 401) shoulders 0.26 -> 0.31 and a fuller coat: judges 383 called him thin beside Bertil
 Fg = Figure('hrturn:', COL, SX=SX, arm=ARM, posture={})
 put = Fg.put
 
@@ -36,36 +36,38 @@ cp.sub(C(hc + (0, 3.35 * u, -0.05 * u), hc + (0, 3.9 * u, -0.05 * u), 0.7 * u, 0
 put('head', 'cap', surface(cp, 160))
 bd = fld('brass', (-0.15, 1.85, -0.15), (0.15, 2.1, 0.2), 0.004)
 bd.add(BX(hc + (0, 1.25 * u, 0.86 * u), (0.22 * u, 0.2 * u, 0.04 * u), 0.02 * u))                         # a brass badge on the cap
-put('head', 'brass', surface(bd, 40, 2, 1))
-n = fld('skin', (-0.1, 1.5, -0.1), (0.1, 1.75, 0.1)); n.add(C((0, 1.5, 0), (0, 1.72, 0.0), 0.06, 0.055)); put('neck', 'skin', surface(n, 60))
+bd.add(CYL(hc + (0, 0.8 * u, -0.05 * u), hc + (0, 1.15 * u, -0.05 * u), 0.98 * u), 0.0); bd.sub(CYL(hc + (0, 0.7 * u, -0.05 * u), hc + (0, 1.25 * u, -0.05 * u), 0.86 * u), 0.0)   # (pass 401) a brass band round the stovepipe: his head reads from behind
+put('head', 'brass', surface(bd, 110, 2, 1))
+n = fld('skin', (-0.1, 1.5, -0.1), (0.1, 1.75, 0.1)); n.add(C((0, 1.5, 0), (0, 1.72, 0.0), 0.08, 0.07)); put('neck', 'skin', surface(n, 60))
 
 # ---- the coat: Bertil's slate, narrow shoulders, a tall collar, long skirts to the shin; a rust leather apron ----------
-ch = fld('coat', (-0.4, 0.95, -0.25), (0.4, 1.78, 0.25))
-ch.add(E((0, 1.33, 0), (0.2, 0.28, 0.13)))                                                              # a narrow chest
-ch.add(E((0, 1.08, 0), (0.17, 0.15, 0.12)), 0.08)
-for s in (-1, 1): ch.add(S((s * SX * 0.92, 1.53, 0), 0.075), 0.08)                                     # bony shoulders
-ch.add(C((0, 1.5, -0.03), (0, 1.66, -0.05), 0.1, 0.125), 0.03)                                          # the collar, standing up behind his jaw
-ch.sub(C((0, 1.55, 0.02), (0, 1.75, 0.04), 0.07, 0.1), 0.0)
+ch = fld('coat', (-0.55, 0.9, -0.35), (0.55, 1.8, 0.35))
+ch.add(E((0, 1.33, 0), (0.27, 0.3, 0.19)))                                                              # (pass 401) a barrel chest in the greatcoat
+ch.add(E((0, 1.08, 0), (0.23, 0.17, 0.17)), 0.08)
+for s in (-1, 1): ch.add(S((s * SX * 0.95, 1.53, 0), 0.11), 0.08)                                      # padded shoulders
+ch.add(E((0, 1.5, -0.02), (0.4, 0.09, 0.24)), 0.06)                                                     # a short shoulder cape over them
+ch.add(C((0, 1.5, -0.03), (0, 1.68, -0.05), 0.12, 0.145), 0.03)                                          # the collar, standing up behind his jaw
+ch.sub(C((0, 1.55, 0.02), (0, 1.75, 0.04), 0.085, 0.11), 0.0)
 ch.sub(BX((0, 1.66, 0.12), (0.06, 0.1, 0.08)), 0.02)
 put('chest', 'coat', surface(ch, 330))
-bt = fld('brass', (-0.2, 1.0, 0.0), (0.2, 1.6, 0.25), 0.004)
-for y in (1.12, 1.24, 1.36, 1.48): bt.add(S((0, y, 0.125 if y > 1.2 else 0.115), 0.018))
+bt = fld('brass', (-0.2, 1.0, 0.0), (0.2, 1.6, 0.3), 0.004)
+for y in (1.12, 1.24, 1.36, 1.48): bt.add(S((0, y, 0.19 if y > 1.2 else 0.17), 0.026))
 put('chest', 'brass', surface(bt, 60, 2, 1))
-sk = fld('coat', (-0.4, 0.2, -0.3), (0.4, 1.12, 0.3))
-sk.add(C((0, 1.08, 0), (0, 0.32, -0.02), 0.17, 0.3), 0.04)                                              # the skirts, flaring to the shin
-sk.sub(C((0, 1.0, 0), (0, 0.2, -0.02), 0.13, 0.27), 0.0)                                                 # hollow: the legs swing inside
+sk = fld('coat', (-0.5, 0.2, -0.4), (0.5, 1.12, 0.4))
+sk.add(C((0, 1.08, 0), (0, 0.32, -0.02), 0.235, 0.36), 0.04)                                              # the skirts, flaring to the shin
+sk.sub(C((0, 1.0, 0), (0, 0.2, -0.02), 0.195, 0.33), 0.0)                                                 # hollow: the legs swing inside
 sk.sub(BX((0, 0.6, 0.3), (0.04, 0.4, 0.15)), 0.02)                                                       # open down the front
 put('spin', 'coat', surface(sk, 360))
-ap = fld('apron', (-0.35, 0.12, -0.1), (0.35, 1.25, 0.4))
-ap.add(C((0, 1.1, 0), (0, 0.2, -0.02), 0.195, 0.335), 0.0)                                               # the apron, a shell over the skirts' front, past their hem
-ap.sub(C((0, 1.2, 0), (0, 0.1, -0.02), 0.175, 0.33), 0.0)
-ap.clip(Prim(lambda x, y, z: np.maximum(np.abs(x) - 0.2, y + 0.04), np.array((-9, -9, -9)), np.array((9, 9, 9))), 0.01)
+ap = fld('apron', (-0.45, 0.12, -0.1), (0.45, 1.25, 0.5))
+ap.add(C((0, 1.1, 0), (0, 0.2, -0.02), 0.26, 0.395), 0.0)                                               # the apron, a shell over the skirts' front, past their hem
+ap.sub(C((0, 1.2, 0), (0, 0.1, -0.02), 0.24, 0.39), 0.0)
+ap.clip(Prim(lambda x, y, z: np.maximum(np.abs(x) - 0.26, y + 0.04), np.array((-9, -9, -9)), np.array((9, 9, 9))), 0.01)
 put('spin', 'apron', surface(ap, 120, 4, 2))
-bl = fld('belt', (-0.3, 0.98, -0.25), (0.3, 1.14, 0.25))
-bl.add(CYL((0, 1.02, 0), (0, 1.1, 0), 0.19)); bl.sub(CYL((0, 0.98, 0), (0, 1.14, 0), 0.165))
+bl = fld('belt', (-0.35, 0.98, -0.3), (0.35, 1.14, 0.3))
+bl.add(CYL((0, 1.02, 0), (0, 1.1, 0), 0.255)); bl.sub(CYL((0, 0.98, 0), (0, 1.14, 0), 0.225))
 put('spin', 'belt', surface(bl, 90, 4, 2))
-mn = fld('iron', (0.05, 0.45, -0.3), (0.5, 1.05, 0.3), 0.005)                                           # the ring of manacles at his left hip
-c0 = np.array((0.24, 0.95, 0.02))
+mn = fld('iron', (0.1, 0.45, -0.3), (0.6, 1.05, 0.3), 0.005)                                           # the ring of manacles at his left hip
+c0 = np.array((0.31, 0.95, 0.02))
 for i in range(12):
     a0, a1 = i / 12 * math.tau, (i + 1) / 12 * math.tau
     mn.add(C(c0 + (0.03 * math.sin(a0), -0.14 + 0.14 * math.cos(a0), 0.14 * math.sin(a0)), c0 + (0.03 * math.sin(a1), -0.14 + 0.14 * math.cos(a1), 0.14 * math.sin(a1)), 0.018, 0.018))
@@ -80,38 +82,42 @@ put('spin', 'iron', surface(mn, 220, 2, 1))
 for s, k in ((1, 'L'), (-1, 'R')):
     sh, el, wr = Fg.J('arm' + k), Fg.J('elbow' + k), Fg.wrist(k)
     a = fld('coat', tuple(np.minimum(sh, el) - 0.12), tuple(np.maximum(sh, el) + 0.12))
-    a.add(C(sh, el + (0, -0.02, 0), 0.07, 0.055), 0.02); put('arm' + k, 'coat', surface(a, 90))
+    a.add(C(sh, el + (0, -0.02, 0), 0.1, 0.08), 0.02); put('arm' + k, 'coat', surface(a, 90))
     b = fld('coat', tuple(np.minimum(el, wr) - 0.12), tuple(np.maximum(el, wr) + 0.12))
-    b.add(C(el + (0, 0.03, 0), lerp(el, wr, 0.82), 0.056, 0.064), 0.02); put('elbow' + k, 'coat', surface(b, 90))
+    b.add(C(el + (0, 0.03, 0), lerp(el, wr, 0.82), 0.08, 0.095), 0.02); put('elbow' + k, 'coat', surface(b, 90))   # a deep turned-back cuff
     h = fld('skin', tuple(wr - 0.12), tuple(wr + 0.12), 0.005)
-    h.add(E(wr + (0, -0.04, 0.0), (0.04, 0.065, 0.055)), 0.0); h.add(C(lerp(el, wr, 0.8), wr, 0.035, 0.04), 0.02)
+    h.add(E(wr + (0, -0.04, 0.0), (0.055, 0.08, 0.07)), 0.0); h.add(C(lerp(el, wr, 0.8), wr, 0.045, 0.05), 0.02)
     put('elbow' + k, 'skin', surface(h, 70))
 
 # ---- the legs: dark trousers, heavy black boots ------------------------------------------------------------------------
 for s, k in ((1, 'L'), (-1, 'R')):
     hp, kn = Fg.J('leg' + k), Fg.J('knee' + k); an = kn + (0, -0.38, 0)
     a = fld('trousers', tuple(np.minimum(hp, kn) - 0.12), tuple(np.maximum(hp, kn) + 0.12))
-    a.add(C(hp + (0, 0.05, 0), kn, 0.085, 0.06), 0.02); put('leg' + k, 'trousers', surface(a, 80))
+    a.add(C(hp + (0, 0.05, 0), kn, 0.1, 0.075), 0.02); put('leg' + k, 'trousers', surface(a, 80))
     b = fld('trousers', tuple(np.minimum(kn, an) - 0.12), tuple(np.maximum(kn, an) + 0.12))
-    b.add(C(kn + (0, 0.04, 0), an + (0, 0.15, 0), 0.06, 0.045), 0.02); put('knee' + k, 'trousers', surface(b, 70))
+    b.add(C(kn + (0, 0.04, 0), an + (0, 0.15, 0), 0.075, 0.06), 0.02); put('knee' + k, 'trousers', surface(b, 70))
     bo = fld('boots', tuple(an + (-0.12, -0.12, -0.15)), tuple(an + (0.12, 0.25, 0.3)))
-    bo.add(C(an + (0, -0.02, 0), an + (0, 0.18, 0), 0.055, 0.058), 0.0)
-    bo.add(E(an + (0, -0.03, 0.08), (0.06, 0.045, 0.13)), 0.03)
+    bo.add(C(an + (0, -0.02, 0), an + (0, 0.2, 0), 0.07, 0.075), 0.0)
+    bo.add(E(an + (0, -0.03, 0.08), (0.075, 0.05, 0.15)), 0.03)
     bo.clip(Prim(lambda x, y, z: -z, np.array((-9, -9, -9)), np.array((9, 9, 9))))
     put('knee' + k, 'boots', surface(bo, 90))
 
 # ---- the key (weapon bone): a giant rust key along +z through the right fist, its bow behind, its bit the striking end -
 wr = Fg.wrist('R'); kz = wr + (0, -0.05, 0)
-ky = fld('key', tuple(kz + (-0.2, -0.42, -0.55)), tuple(kz + (0.2, 0.25, 1.25)))
+ky = fld('key', tuple(kz + (-0.36, -0.62, -0.82)), tuple(kz + (0.36, 0.36, 1.3)))
 ky.add(C(kz + (0, 0, -0.18), kz + (0, 0, 1.05), 0.065, 0.058), 0.0)                                           # the shank
-for i in range(16):                                                                                          # the bow, a ring behind the fist
-    a0, a1 = i / 16 * math.tau, (i + 1) / 16 * math.tau; cc = kz + (0, 0, -0.3)
-    ky.add(C(cc + (0, 0.15 * math.cos(a0), 0.15 * math.sin(a0)), cc + (0, 0.15 * math.cos(a1), 0.15 * math.sin(a1)), 0.04, 0.04), 0.01)
-ky.add(C(kz + (0, 0.12, -0.3), kz + (0, -0.12, -0.3), 0.022, 0.022), 0.01)                                    # its crossed ring
-ky.add(C(kz + (0, 0, -0.42), kz + (0, 0, -0.18), 0.022, 0.022), 0.01)
-ky.add(BX(kz + (0, -0.18, 0.92), (0.05, 0.18, 0.14), 0.012), 0.01)                                            # the bit, a toothed flag
-ky.sub(BX(kz + (0, -0.22, 0.92), (0.05, 0.04, 0.03)), 0.0)
-ky.add(C(kz + (0, 0, 0.6), kz + (0, 0, 0.66), 0.05, 0.05), 0.01)                                             # a collar on the shank
+# (pass 401) the bow twice the size, in two crossed rings so it reads as a key's head from the front and the side (judges 383: "the key a pole")
+cc = kz + (0, 0, -0.36)
+for i in range(16):
+    a0, a1 = i / 16 * math.tau, (i + 1) / 16 * math.tau
+    ky.add(C(cc + (0, 0.2 * math.cos(a0), 0.2 * math.sin(a0)), cc + (0, 0.2 * math.cos(a1), 0.2 * math.sin(a1)), 0.05, 0.05), 0.01)
+    ky.add(C(cc + (0.2 * math.cos(a0), 0.2 * math.sin(a0), 0), cc + (0.2 * math.cos(a1), 0.2 * math.sin(a1), 0), 0.045, 0.045), 0.01)
+# (pass 401, judges: "a club or an oar") the bit, stepped teeth standing well out of the shank, in two planes so it reads
+# from any side
+for (dy, dx) in ((-1, 0),):   # (pass 401) one plane: teeth out sideways too swung 1.7 m past his body when parried (glitch sweep)
+    for j, (ln, zz) in enumerate(((0.36, 0.98), (0.24, 0.84), (0.42, 0.7))):
+        ky.add(BX(kz + (dx * ln / 2, dy * ln / 2, zz), (0.055 if dy else ln / 2, ln / 2 if dy else 0.055, 0.055), 0.01), 0.01)
+ky.add(C(kz + (0, 0, 0.55), kz + (0, 0, 0.63), 0.1, 0.1), 0.01)                                             # a collar on the shank
 put('weapon', 'key', surface(ky, 300, 4, 2))
 
 # ---- the lamp in his left hand: an iron cage round a burning core, hung below the fist (pass 383: half again as big,

@@ -164,7 +164,9 @@ const HOOKROCK = (() => {
       why: F.why || `a stand-in at the ${S.id}`, enemies };
   };
   const BERTIL = [2, 52, 46];
-  const bertilZone = { id: 'hr-bertil', might: { damage: 0.7 }, view: { distance: 1.25 }, trigger: YARD, floor: 52, way: { x: 2, z: 52, along: 'x', width: 10 },
+  // (pass 401) a late island's boss: 3-6 tries for a new player (PLAN S5; tools/story-curve.cjs --level=hookrock). At 0.7 he
+  // fell at the first try 15 times in 16; Story tunes with these multipliers, never his stats (Rush shares them).
+  const bertilZone = { id: 'hr-bertil', might: { damage: 1.4, health: 1.8, pace: 1.35, rest: 0.7 }, view: { distance: 1.25 }, trigger: YARD, floor: 52, way: { x: 2, z: 52, along: 'x', width: 10 },
     why: 'Big Bertil in his exercise yard, the storm on the summit',
     enemies: [{ enemy: 'giant', spawn: { x: BERTIL[0], y: BERTIL[1], z: BERTIL[2], yaw: r3(face(BERTIL[0], BERTIL[2], [0, 28])) } }] };
 
