@@ -18,13 +18,7 @@ declare -A V=(
   [trees]='{"density":1}'
 )
 export WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
-own=$(readlink -f /proc/$$/fd/9 2>/dev/null)
-for s in "$HOME"/remote-tests/.slot*; do
-  [ -e "$s" ] && [ "$(readlink -f "$s")" != "$own" ] || continue
-  exec {fd}>>"$s"
-  flock -n "$fd" || { echo "cost: waiting for $(cat "$s")"; flock "$fd"; }
-  echo "perf-bench (the laptop to itself) since $(date +%R)" > "$s"
-done
+. tools/bench/hold-laptop.sh
 gdbus call --session --dest org.gnome.ScreenSaver --object-path /org/gnome/ScreenSaver --method org.gnome.ScreenSaver.SetActive false >/dev/null
 for n in ${*:-base msaa models fx ao air lights stone trees base}; do
   shots=corvel,rush; [ "$n" = base ] && shots=blank-webgl,corvel,rush

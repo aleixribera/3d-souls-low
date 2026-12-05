@@ -87,7 +87,7 @@ function instruments({ quality, who }) {
   // hold: ticks still skipped after the loading screen goes. Every callback of a frame gets that frame's start time, so
   // the tick that runs after work finished under the screen (in the same frame) would date the next frame from before it.
   let last = 0, hold = 0;
-  // --programs also counts what each frame sends the GPU (texture and buffer uploads, mipmaps), for its first 3 s:
+  // --programs also counts what each frame sends the GPU (texture and buffer uploads, mipmaps; every frame since pass 424):
   // a hitch whose main thread is idle shows what the GPU was given (pass 301).
   const up = { n: 0, px: 0, mip: 0, buf: 0 };
   if (who && typeof WebGL2RenderingContext !== 'undefined') {
@@ -131,7 +131,7 @@ function instruments({ quality, who }) {
       } R.tex.push(tex - R.t0); R.geo.push(geo - R.g0);
       R.p0 = programs; R.t0 = tex; R.g0 = geo;
       R.calls.push(info ? info.render.calls : 0);
-      if (who && now - R.t < 3000 && (up.px > 50000 || up.mip || up.buf > 100000)) (R.gl = R.gl || []).push([+(now - R.t).toFixed(0), up.n, Math.round(up.px / 1000) + 'kpx', up.mip + ' mip', Math.round(up.buf / 1000) + 'kB']);
+      if (who && (!R.gl || R.gl.length < 120) && (up.px > 50000 || up.mip || up.buf > 100000)) (R.gl = R.gl || []).push([+(now - R.t).toFixed(0), up.n, Math.round(up.px / 1000) + 'kpx', up.mip + ' mip', Math.round(up.buf / 1000) + 'kB']);
       up.n = up.px = up.mip = up.buf = 0;
       R.at.push(+now.toFixed(1));
     }
@@ -191,6 +191,144 @@ async function traced(browser, page, fn) {
   const ms = gc.map(e => e.dur / 1000);
   return { value, gc: { count: gc.length, totalMs: round(ms.reduce((a, b) => a + b, 0)), maxMs: round(Math.max(0, ...ms)),
     major: gc.filter(e => e.name === 'MajorGC').length, over5ms: ms.filter(v => v > 5).length } };
+}
+
+// --gputrace (pass 424): a Chromium trace of every process (the GPU process and the compositor too) over a play
+// stretch, and per slow frame what ran there. The page stamps console.timeStamp('bench-t0') as its clock starts, so its
+// frames (performance.now()) line up with the trace's clock. Writes <out>.json (the summary); GPUCATS=a,b sets the categories.
+const GPU_CATS = process.env.GPUCATS ? process.env.GPUCATS.split(',') : ['gpu', 'gpu.angle', 'gpu.service', 'viz', 'toplevel', 'devtools.timeline', 'blink.user_timing'];
+async function gpuTraced(browser, page, fn, out) {
+  // Streamed (ReportEvents) and kept only as slices of 0.5 ms or more plus the names and the stamp: the whole trace of a
+  // 30 s Corvel walk passes the 512 MB a string can hold.
+  const cdp = await browser.newBrowserCDPSession(), ev = [];
+  cdp.on('Tracing.dataCollected', ({ value }) => { for (const e of value) if (e.ph === 'M' || e.ph === 'B' || e.ph === 'E' || (e.ph === 'X' && e.dur >= 500) || e.name === 'TimeStamp' || e.name === 'bench-t0') ev.push(e); });
+  const done = new Promise(r => cdp.once('Tracing.tracingComplete', r));
+  await cdp.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: GPU_CATS, recordMode: 'recordContinuously', traceBufferSizeInKb: 1 << 20 } });
+  const rec = await fn();
+  // stamped after the stretch (one before it can come before the renderer records), with a mark as a second clock
+  await page.evaluate(() => { window.__benchT0 = performance.now(); console.timeStamp('bench-t0'); performance.mark('bench-t0'); });
+  await new Promise(r => setTimeout(r, 300));
+  await cdp.send('Tracing.end'); await done; await cdp.detach().catch(() => {});
+  const pageT0 = await page.evaluate(() => window.__benchT0);
+  rec.gpu = gpuSummary(ev, rec, pageT0);
+  fs.writeFileSync(out + '.json', JSON.stringify(rec.gpu, null, 1));
+  // what was kept, with the stretch's frames, for a look of one's own (zcat <out>.events.json.gz)
+  fs.writeFileSync(out + '.events.json.gz', require('node:zlib').gzipSync(JSON.stringify({ pageT0, t0page: rec.t0page, at: rec.at, dt: rec.dt, ev })));
+  return rec;
+}
+function gpuSummary(ev, rec, pageT0) {
+  const names = {}, procs = {};
+  for (const e of ev) if (e.ph === 'M') { if (e.name === 'thread_name') names[e.pid + ':' + e.tid] = e.args.name; if (e.name === 'process_name') procs[e.pid] = e.args.name; }
+  const stamp = ev.find(e => e.name === 'TimeStamp' && e.args && e.args.data && e.args.data.message === 'bench-t0') || ev.find(e => e.name === 'bench-t0');
+  if (!stamp) return { error: 'no bench-t0 stamp in the trace', names: [...new Set(ev.map(e => e.name))].slice(0, 200) };
+  const toTrace = pageMs => stamp.ts + (pageMs - pageT0) * 1000;
+  // Complete slices (X, and B/E paired per thread) off the renderer's main thread: where a frame's time went.
+  const spans = [], open = {};
+  for (const e of ev) {
+    const th = (procs[e.pid] || e.pid) + '/' + (names[e.pid + ':' + e.tid] || e.tid);
+    if (e.ph === 'X' && e.dur >= 500) spans.push([e.ts, e.ts + e.dur, th, e.name]);
+    else if (e.ph === 'B') (open[e.pid + ':' + e.tid] = open[e.pid + ':' + e.tid] || []).push(e);
+    else if (e.ph === 'E') { const b = (open[e.pid + ':' + e.tid] || []).pop(); if (b && e.ts - b.ts >= 500) spans.push([b.ts, e.ts, th, b.name]); }
+  }
+  const t0 = toTrace(rec.t0page), t1 = toTrace(rec.at[rec.at.length - 1]);
+  const inRun = spans.filter(s => s[1] > t0 && s[0] < t1);
+  const sum = (list, a, b) => { const m = {}; for (const [s, e, th, n] of list) { const o = Math.min(e, b) - Math.max(s, a); if (o > 0) { const k = th + ' | ' + n; m[k] = (m[k] || 0) + o / 1000; } } return m; };
+  const top = (m, n, scale = 1) => Object.entries(m).map(([k, v]) => [k, +(v * scale).toFixed(2)]).sort((x, y) => y[1] - x[1]).slice(0, n);
+  const whole = sum(inRun, t0, t1), frames = rec.dt.length;
+  const slow = [];
+  rec.dt.forEach((dt, i) => {
+    if (dt <= 25 || slow.length >= 30) return;
+    const b = toTrace(rec.at[i]), a = b - dt * 1000;
+    slow.push({ at: Math.round(rec.at[i] - rec.t0page), ms: Math.round(dt), top: top(sum(inRun.filter(s => s[1] > a && s[0] < b), a, b), 12) });
+  });
+  return { frames, perFrame: top(whole, 40, 1 / frames), slow };
+}
+
+// --gpuparts S (pass 424): where the GPU's frame goes on a tour screen, by the GPU's own clock. The tour's walk is played
+// for S s, then the game goes on drawing where it stands while each part of the scene is left out of the frame in turn
+// (layer 0 off for the frame), its GPU time read with EXT_disjoint_timer_query_webgl2 round visuals.draw. Median ms of
+// each variant; the plain frame is measured between them, its spread is the noise. Page code: no closure over Node.
+async function gpuParts() {
+  const gl = __arena.renderer.getContext(), ext = gl.getExtension('EXT_disjoint_timer_query_webgl2');
+  if (!ext) return { error: 'no EXT_disjoint_timer_query_webgl2' };
+  if (Game.player) Game.player.hp = Game.player.maxHp = 1e9;
+  const tris = o => { let n = 0; o.traverse(q => { if ((q.isMesh || q.isPoints) && q.geometry) { const g = q.geometry; n += (g.index ? g.index.count : g.attributes.position ? g.attributes.position.count : 0) * (q.isInstancedMesh ? q.count : 1) / 3; } }); return Math.round(n / 1000); };
+  const sets = { plain: [] };
+  sets.foes = Game.enemies.filter(e => e.rig).map(e => e.rig.root);
+  const transp = [], opaque = [];
+  scene.traverse(o => { if ((o.isMesh || o.isPoints || o.isSprite || o.isLine) && o.material) (([].concat(o.material)).some(m => m.transparent) ? transp : opaque).push(o); });
+  sets.transparent = transp;
+  sets.allScene = [scene];
+  // the heaviest group under the scene (the level, pass 424: 10 of Corvel's 16 ms), then its own parts and its
+  // meshes by material kind
+  const big = [...scene.children].sort((a, b) => tris(b) - tris(a))[0];
+  sets['stage ' + (big.name || big.type) + ' ' + tris(big) + 'k'] = [big];
+  const parts = [...big.children].map(c => [c, tris(c)]).sort((a, b) => b[1] - a[1]);
+  for (const [c, t] of parts.slice(0, 12)) sets[(c.name || c.type) + '#' + c.id + ' ' + t + 'k ' + c.children.length + 'ch'] = [c];
+  const byKind = {};
+  big.traverse(o => { if (!(o.isMesh || o.isPoints) || !o.material) return; const m = [].concat(o.material)[0]; const k = 'kind ' + (m.type === 'ShaderMaterial' ? 'Shader:' + (m.name || (m.fragmentShader || '').length) : m.type) + (m.transparent ? ' transp' : ''); (byKind[k] = byKind[k] || []).push(o); });
+  for (const [k, L] of Object.entries(byKind).sort((a, b) => b[1].length - a[1].length).slice(0, 10)) sets[k + ' x' + L.length] = L;
+  // swaps: the stage's lit (Standard) meshes drawn with a flat material (raster and vertex cost only) or depth only
+  const std = byKind[Object.keys(byKind).find(k => k.startsWith('kind MeshStandardMaterial') && !k.includes('transp'))] || [];
+  const flat = new THREE.MeshBasicMaterial({ color: 0x777777 }), depthOnly = new THREE.MeshBasicMaterial({ colorWrite: false });
+  const swaps = { 'std flat': flat, 'std depth only': depthOnly };
+  // shader variants of the stage's lit materials (clones compiled with one change), what each part of the shading costs
+  const variant = (name, xform) => {
+    const map = new Map();
+    for (const o of std) { const m = [].concat(o.material)[0]; if (map.has(m)) continue;
+      const c = m.clone(), ob = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
+      c.onBeforeCompile = (sh, r) => { if (ob) ob.call(m, sh, r); xform(sh); }; c.customProgramCacheKey = () => key + '|' + name; map.set(m, c); }
+    return map;
+  };
+  const LB = THREE.ShaderChunk.lights_fragment_begin;
+  const pointSkip = LB.replace('getPointLightInfo( pointLight, geometryPosition, directLight );', 'if ( pointLight.color.r + pointLight.color.g + pointLight.color.b > 0.0 ) { getPointLightInfo( pointLight, geometryPosition, directLight );')
+    .replace(/(RE_Direct\( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight \);)/, '$1 }');
+  const triOld = /return texture2D\(wSide, vWPos\.zy \* wScaleSide\)\.rgb \* n\.x \+ texture2D\(wTop, vWPos\.xz \* wScaleTop\)\.rgb \* n\.y\s*\+ texture2D\(wSide, vWPos\.xy \* wScaleSide\)\.rgb \* n\.z;/;
+  const triNew = `vec2 uA = vWPos.zy * wScaleSide, uB = vWPos.xz * wScaleTop, uC = vWPos.xy * wScaleSide; vec2 aX = dFdx(uA), aY = dFdy(uA), bX = dFdx(uB), bY = dFdy(uB), cX = dFdx(uC), cY = dFdy(uC);
+  vec3 s = vec3(0.0); if (n.x > 0.0) s += textureGrad(wSide, uA, aX, aY).rgb * n.x; if (n.y > 0.0) s += textureGrad(wTop, uB, bX, bY).rgb * n.y; if (n.z > 0.0) s += textureGrad(wSide, uC, cX, cY).rgb * n.z; return s;`;
+  const variants = {
+    'std point lights skipped at 0': variant('v1', sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_begin>', pointSkip); }),
+    'std no point lights (3 at 0)': variant('v2', sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_begin>', LB.replace('#if ( NUM_POINT_LIGHTS > 0 ) && defined( RE_Direct )', '#if 0')); }),
+    'std triplanar skips 0 weights': variant('v3', sh => { sh.fragmentShader = sh.fragmentShader.replace(triOld, triNew); }),
+    'std simple surface (look)': variant('v4', sh => { sh.fragmentShader = '#define W_SIMPLE\n' + sh.fragmentShader; }),
+    'std no relief (look)': variant('v5', sh => { sh.fragmentShader = sh.fragmentShader.replace('if (wRelief > 0.0) {', 'if (false) {'); }),
+    'std no baked (look)': variant('v6', sh => { sh.fragmentShader = '#undef BAKED_LIGHT\n' + sh.fragmentShader.replace(/#ifdef BAKED_LIGHT/g, '#if 0').replace(/#if defined\( BAKED_LIGHT \)/g, '#if 0'); }),
+  };
+  for (const k of Object.keys(variants)) { swaps[k] = variants[k]; sets[k] = []; }
+  for (const k of Object.keys(swaps)) sets[k] = [];
+  const lightInfo = { point: 0, visible: 0, lit: 0, spot: 0, dir: 0, hemi: 0 };
+  scene.traverse(o => { if (o.isPointLight) { lightInfo.point++; if (o.visible) { lightInfo.visible++; if (o.intensity > 0) lightInfo.lit++; } } if (o.isSpotLight && o.visible) lightInfo.spot++; if (o.isDirectionalLight && o.visible) lightInfo.dir++; if (o.isHemisphereLight && o.visible) lightInfo.hemi++; });
+  const stdKeys = new Set(); for (const o of std.slice(0, 40)) { const pr = __arena.renderer.properties.get([].concat(o.material)[0]); if (pr && pr.currentProgram) stdKeys.add(String(pr.currentProgram.cacheKey).split(',').slice(0, 60).join(',').slice(0, 400)); }
+  lightInfo.stdPrograms = stdKeys.size; lightInfo.stdKey = [...stdKeys][0] || '';
+  const q = [], res = {}; let cur = null, hidden = [], swapped = [];
+  const begin = () => {
+    for (const o of sets[cur] || []) o.traverse(x => { hidden.push([x, x.layers.mask]); x.layers.mask = 0; });   // each object tests its own layers
+    if (swaps[cur]) for (const o of std) { swapped.push([o, o.material]); o.material = swaps[cur] instanceof Map ? swaps[cur].get([].concat(o.material)[0]) || o.material : swaps[cur]; }
+    const query = gl.createQuery(); gl.beginQuery(ext.TIME_ELAPSED_EXT, query); q.push([query, cur]);
+  };
+  const end = () => {
+    gl.endQuery(ext.TIME_ELAPSED_EXT);
+    for (const [o, m] of hidden) o.layers.mask = m; hidden = [];
+    for (const [o, m] of swapped) o.material = m; swapped = [];
+    for (let i = q.length - 1; i >= 0; i--) {
+      const [query, name] = q[i];
+      if (!gl.getQueryParameter(query, gl.QUERY_RESULT_AVAILABLE)) continue;
+      if (!gl.getParameter(ext.GPU_DISJOINT_EXT)) (res[name] = res[name] || []).push(gl.getQueryParameter(query, gl.QUERY_RESULT) / 1e6);
+      gl.deleteQuery(query); q.splice(i, 1);
+    }
+  };
+  const H = visuals.hooks; H.beforeDraw.push(() => { if (cur) begin(); }); H.afterDraw.push(() => { if (cur) end(); });
+  const order = [];
+  for (const k of Object.keys(sets)) if (k !== 'plain') order.push('plain', k);
+  order.push('plain');
+  const frames = n => new Promise(r => { let i = 0; const f = () => (++i >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+  for (const k of order) { cur = k; await frames(45); }
+  cur = null; await frames(10);
+  const med = L => { const s = [...L].sort((a, b) => a - b); return +s[s.length >> 1].toFixed(2); };
+  const out = {};
+  for (const k of Object.keys(res)) out[k] = [med(res[k]), res[k].length, +Math.min(...res[k]).toFixed(2), +Math.max(...res[k]).toFixed(2)];
+  out.lights = lightInfo;
+  return out;
 }
 
 // A CPU profile's heaviest functions: by self time, and by total time (self plus everything it called).
@@ -712,7 +850,8 @@ async function main() {
         const rec = __bench.stop(); rec.trace = trace; return rec;
       }, { seconds, at });
       // --spikes: what ran in each frame over 25 ms (spikesOf), from a CPU profile of the stretch.
-      const prof = async fn => {
+      const prof = async (fn, name) => {
+        if (flag('gputrace') && name) return gpuTraced(browser, P.page, fn, path.join(outDir, `${label}-${name}-gpu`));
         if (!flag('spikes')) return fn();
         await P.cdp.send('Profiler.enable'); await P.cdp.send('Profiler.setSamplingInterval', { interval: 500 }); await P.cdp.send('Profiler.start');
         const pageStart = await P.page.evaluate(() => performance.now());
@@ -724,13 +863,14 @@ async function main() {
         await toTitle(P.page);
         TOUR.loads[id] = await enter(`storyRun.draft('${id}')`, `Game.mode === 'play' && Game.loading <= 0 && Game.level && Game.level.id === '${id}'`);
         console.log(`tour load ${id}: ${TOUR.loads[id]} ms`);
-        keepT(id, await prof(() => play(30)));
+        if (flag('gpuparts')) { await play(+opt('gpuparts', '14')); TOUR.gpuparts = TOUR.gpuparts || {}; TOUR.gpuparts[id] = await P.page.evaluate(gpuParts); save(); console.log(`gpuparts ${id}: ` + JSON.stringify(TOUR.gpuparts[id])); return; }
+        keepT(id, await prof(() => play(30), id));
       };
       if (want('gull-rock')) await story('gull-rock');
       if (want('corvel') || want('corvel-captain')) await story('corvel');
       // Corvel's Captain: Brann on his ship's deck, from the pier's end before the gangway (x 94-100; tools/corvel-play.cjs
       // GANGWAY), walked onto it: his entrance and his fight.
-      if (want('corvel-captain')) keepT('corvel-captain', await prof(() => play(30, [103, -44, 3])));
+      if (want('corvel-captain')) keepT('corvel-captain', await prof(() => play(30, [103, -44, 3]), 'corvel-captain'));
       await P.page.evaluate(() => { try { storyRun.quit(); } catch (e) { Game.showMenu('main'); } });
       // Boss Rush alone: the lobby, Start, the run to control, then its first fight.
       await toTitle(P.page);
@@ -747,7 +887,7 @@ async function main() {
         return Math.round(performance.now() - t0);
       }).catch(e => ({ error: String(e).slice(0, 200) }));
       if (rushAt === null) { /* not in --screens */ }
-      else if (typeof rushAt === 'number') { TOUR.loads.rush = rushAt; console.log(`tour load rush: ${rushAt} ms`); keepT('rush', await prof(() => play(40))); }
+      else if (typeof rushAt === 'number') { TOUR.loads.rush = rushAt; console.log(`tour load rush: ${rushAt} ms`); keepT('rush', await prof(() => play(40), 'rush')); }
       else TOUR.rushError = rushAt.error;
       await P.page.evaluate(() => { try { multiplayer.leave && multiplayer.leave(); } catch (e) { /* none */ } });
       const sc = Object.values(TOUR.screens);

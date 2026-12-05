@@ -74,7 +74,15 @@ uniform float bkMoonOn, bkGain;
       `vec3 irradiance = getAmbientLightIrradiance( ambientLightColor );\n#ifdef BAKED_LIGHT\n\tirradiance += bkCol * ( 1.0 - bkS ) * ${B.fill.toFixed(3)};\n#endif`);
   if (patched === SAMPLE + begin || !patched.includes('bkMoon;') || !patched.includes('bkS > 0.002') || !patched.includes('( 1.0 - bkS )'))
     throw new Error('baked light: three.js lights chunk changed; js/baked-light.js needs updating');
-  C.lights_fragment_begin = patched;
+  // (pass 424) A point light at zero (the pooled effect lights between flashes: Corvel's three, all dark) is skipped,
+  // not shaded to nothing: its share is exactly zero either way, and the loop was 3-4 of Corvel's 16 GPU ms on the
+  // laptop (docs/speed.md). They stay in the scene, so the programs never change as one lights.
+  const POINT = 'getPointLightInfo( pointLight, geometryPosition, directLight );';
+  const RE = 'RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );';
+  const at = patched.indexOf(POINT), end = patched.indexOf(RE, at);
+  if (at < 0 || end < 0 || patched.indexOf(POINT, at + 1) >= 0) throw new Error('baked light: three.js point light loop changed; js/baked-light.js needs updating');
+  C.lights_fragment_begin = patched.slice(0, at) + 'if ( any( notEqual( pointLight.color, vec3( 0.0 ) ) ) ) {\n\t\t' + POINT
+    + patched.slice(at + POINT.length, end + RE.length) + '\n\t\t}' + patched.slice(end + RE.length);
 
   // ---- the volume ---------------------------------------------------------------------------------------------------
   let vol = null;   // { nx, ny, nz, cell, ox, oy, oz, solid, rgb, dir, moon, texA, texB, def, baked: Map(light -> intensity) }

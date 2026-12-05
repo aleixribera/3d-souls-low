@@ -285,6 +285,9 @@
   /* (pass 418) Hidden, still laid out: shown again after a scene, a display: none HUD was styled and laid out whole in
      one frame (Gull Rock's opening end, 100-117 ms on the laptop, docs/speed.md). */
   #hud.hidden { visibility: hidden; }
+  /* (pass 424) Painted once under a level's loading screen, above it and all but transparent: the browser's first raster
+     of the HUD cost 83-183 ms on the laptop's GPU wherever it first showed (Gull Rock's opening end; docs/speed.md). */
+  #hud.warming { visibility: visible !important; opacity: 0.001; z-index: 10; }
   /* Layout: everything but the overhead tags and the vignette lives on #stage, a box of "design pixels" scaled by
      --u (set from the window size by hud.layout) and pinned to the top-left corner, so the anchors below keep
      their corners and their proportions on any window size or aspect ratio. Each anchor is a flex column: its

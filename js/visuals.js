@@ -309,8 +309,16 @@ vec3 wTri() {
   return sampled;
 #else
   vec3 n = pow(abs(normalize(vWNrm)), vec3(6.0)); n /= n.x + n.y + n.z;
-  return texture2D(wSide, vWPos.zy * wScaleSide).rgb * n.x + texture2D(wTop, vWPos.xz * wScaleTop).rgb * n.y
-       + texture2D(wSide, vWPos.xy * wScaleSide).rgb * n.z;
+  // (pass 424) A side whose weight is exactly 0 (a wall's top, a square wall's other side) is not read: the same sum
+  // with fewer reads, 2.5 of Corvel's 16 GPU ms on the laptop (docs/speed.md). Read with the coordinates' own slopes,
+  // taken before the branches, so a read inside one samples the mip level a plain read would.
+  vec2 uX = vWPos.zy * wScaleSide, uY = vWPos.xz * wScaleTop, uZ = vWPos.xy * wScaleSide;
+  vec2 dXx = dFdx(uX), dXy = dFdy(uX), dYx = dFdx(uY), dYy = dFdy(uY), dZx = dFdx(uZ), dZy = dFdy(uZ);
+  vec3 sum = vec3(0.0);
+  if (n.x > 0.0) sum += textureGrad(wSide, uX, dXx, dXy).rgb * n.x;
+  if (n.y > 0.0) sum += textureGrad(wTop, uY, dYx, dYy).rgb * n.y;
+  if (n.z > 0.0) sum += textureGrad(wSide, uZ, dZx, dZy).rgb * n.z;
+  return sum;
 #endif
 }
 `;

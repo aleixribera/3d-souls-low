@@ -92,6 +92,11 @@ const hud = {
     for (const el of [this.died, this.won, this.complete, this.rested]) el.classList.remove('show');
     this.buildTexts(game);
     this.layout();
+    // (pass 424) The HUD painted while the loading screen still covers the level (#hud.warming), until it lifts: its first
+    // raster stalled the laptop's GPU 83-183 ms in play (Gull Rock's opening end). Not the first time only: a level
+    // reached later shows other parts (a boss bar), and the warm frames cost nothing a player sees.
+    const covered = document.getElementById('loading');   // a reset in play (a respawn) never blinks the HUD out
+    if (covered && covered.classList.contains('show')) { this.warmFrames = 0; this.root.classList.add('warming'); }
   },
   showRested(text = 'RESTED') { if (this.rested.textContent !== text) this.rested.textContent = text; this.restedTimer = CONFIG.rest.messageTime; },
   // The controls panel (pass 183, PLAN Now 5b): a player's first CONFIG.hud.controlsTipsFights fights, each counted when
@@ -483,6 +488,7 @@ const hud = {
     this.sub.classList.toggle('show', !!s && s.show);
   },
   update(game, dt) {
+    if (this.warmFrames >= 0 && (++this.warmFrames > 2 && game.loading <= 0 || game.manualClock)) { this.warmFrames = -1; this.root.classList.remove('warming'); }
     if (game.kind === 'bossBattle') { this.updateTags(game, dt); bossBattle.drawHud(game); return; }
     const H = CONFIG.hud, t = game.target(), e = t && (t.isBoss() || t.def.bossBar || t.def.duel) ? t : null;   // the top bar: bosses, duels (pass 306) and the great mannequins
     const p = game.player;

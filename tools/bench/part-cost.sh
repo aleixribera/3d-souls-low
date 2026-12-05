@@ -37,16 +37,14 @@ declare -A V=(
   [stone]='{"cinematic":{"weatheredEnv":true}}'
   [nocard]="{\"js\":\"$CSS '#lesson { display: none !important }'; document.head.appendChild(st)\"}"
   [noanim]="{\"js\":\"$CSS '#lesson, #lesson * { animation: none !important; transition: none !important }'; document.head.appendChild(st)\"}"
+  [hudop]="{\"js\":\"$CSS '#hud.hidden { visibility: visible !important; opacity: 0 !important }'; document.head.appendChild(st)\"}"
+  [hudwill]="{\"js\":\"$CSS '#hud { will-change: opacity } #hud.hidden { visibility: visible !important; opacity: 0 !important }'; document.head.appendChild(st)\"}"
+  [hudshown]="{\"js\":\"$CSS '#hud.hidden { visibility: visible !important }'; document.head.appendChild(st)\"}"
+  [noglow]='{"each":"if (!window.__g) { window.__g = []; scene.traverse(o => { if (o.isSprite && o.renderOrder === 5) __g.push(o); }); } for (const o of __g) o.visible = false;"}'
   [noshade]="{\"js\":\"$CSS '#lesson, #lesson * { box-shadow: none !important; text-shadow: none !important }'; document.head.appendChild(st)\"}"
 )
 export WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
-own=$(readlink -f /proc/$$/fd/9 2>/dev/null)
-for s in "$HOME"/remote-tests/.slot*; do
-  [ -e "$s" ] && [ "$(readlink -f "$s")" != "$own" ] || continue
-  exec {fd}>>"$s"
-  flock -n "$fd" || { echo "cost: waiting for $(cat "$s")"; flock "$fd"; }
-  echo "perf-bench (the laptop to itself) since $(date +%R)" > "$s"
-done
+. tools/bench/hold-laptop.sh
 gdbus call --session --dest org.gnome.ScreenSaver --object-path /org/gnome/ScreenSaver --method org.gnome.ScreenSaver.SetActive false >/dev/null
 rm -f .scratch/perf/$TAG-*.json
 i=0

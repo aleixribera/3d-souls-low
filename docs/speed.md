@@ -18,6 +18,58 @@ The game cannot remove those, so the gate counts a screen's frames over 25 ms ag
 run, and its 1% low against 57 or the blank page's, if lower. Candidates on the machine (root, Aleix's): the panel's
 self refresh (`i915.enable_psr=0` on the kernel line), and Firefox left open during runs.
 
+## Pass 424: Corvel's stalls were the GPU's shading; Gull Rock's was the HUD's first paint
+
+Two new tools on the laptop (both `remote-test --pull .scratch/perf -- bash tools/perf-headed.sh --only tour --screens <s> ...`):
+- `--gputrace`: a Chromium trace of every process over each play stretch (GPU process, compositor), and per slow frame
+  what ran there (`.scratch/perf/<label>-<screen>-gpu.json`, events in `.events.json.gz`).
+- `--gpuparts S --unlocked`: the tour's walk for S s, then the GPU's own time per frame (timer queries round the draw)
+  with each part of the scene left out in turn, and the level's lit materials drawn with one shader change each.
+
+What the trace showed:
+- **Unlocked, the 4 Hz beat is the driver's queue, not a stall:** the page runs frames ahead until Mesa blocks in
+  `eglMakeCurrent` for 55-85 ms while the GPU catches up. Every screen does it unlocked (Gull Rock too), so pass 418's
+  unlocked beat says only "GPU-bound". With vsync, Corvel's 33 ms frames had both CPU threads half idle (rAF 10 ms, GPU
+  process 4-6 ms): the GPU itself, at 16-18 ms a frame.
+- **Where Corvel's GPU frame went** (`--gpuparts 14`, median ms, plain 16.1-18.6): the post alone 4.3-5.6; every foe 1;
+  the level's 119 lit (Standard) meshes 8 (drawn flat or depth-only: same as hidden, so it is their shading, not
+  raster). Their shader, one change at a time: the 3 pooled point lights, all at intensity 0, skipped -4; the stone's
+  three-sided read skipping sides of weight 0 -2.5; one-sided stone (a look change) -1.6; no relief -1; no baked light 0.
+- **Gull Rock's 6.8 s frame** was the GPU process flushing the browser's first raster of the HUD (107 ms in
+  `RasterDecoderImpl::DoEndRasterCHROMIUM::Flush`), not the 3D view: the glide back already draws the game camera's
+  view. Shown through the opening, the HUD moved the stall to the frame it first showed; at opacity 0 it was never
+  painted and the stall stayed.
+
+Shipped (both exact: the same sum, fewer terms):
+- Point lights at zero skip their shading (`js/baked-light.js`); lights are never hidden, so no program changes.
+- The stone's three-sided read skips a side of weight 0, read with the coordinates' own slopes (`js/visuals.js`).
+- The HUD is painted under each level's loading screen, above it at opacity 0.001, until the screen lifts (`js/hud.js`,
+  `#hud.warming`).
+- `tools/bench/hold-laptop.sh`: the bench holds the laptop by waiting on every busy slot at once (one at a time let
+  other passes' jobs take freed slots: a 1-minute run waited 30 min).
+
+P1's tour, vsync, `p1-424` (same command as `p1-418`): frames over 25 ms / 1% low / worst ms.
+
+| screen | p1-418 | p1-424 |
+|---|---|---|
+| blank WebGL page (floor) | 4 / 48.8 / 33 | 3 / 48.2 / 50 |
+| menus | 1 / 47.9 / 33 | 3 / 39.9 / 33 |
+| Gull Rock, 30 s | 3 / 38.4 / 100 | 3 / 51.1 / 33 |
+| Corvel, 30 s | 31 / 22.0 / 233 | 3 / 32.6 / 233 |
+| Corvel's Captain, 30 s | 5 / 44.8 / 50 | 3 / 51.1 / 33 |
+| Boss Rush fight alone, 40 s | 4 / 51.1 / 33 | 4 / 51.1 / 33 |
+
+Loads: first visit 1124 ms, title again 857, Gull Rock 1317, Corvel 2467, Rush 1243.
+
+- Corvel's walk now misses only the machine's 10 s beat (13.6, 23.6 s). Its one long frame is the first in play (233 ms
+  here, 300 in `p1-424a`, none in `p1-424b`): pass 301's "first sight of the town", the GPU process busy in WebGL
+  commands for 116 ms (`gt6` trace). Next for P1.
+- Menus' 3 frames are the first key's (42-226 ms into the stretch: `audio.init`, "Where the frames go" 4).
+- Gull Rock's 33 ms frames at 5.7 and 6.8 s: one missed refresh each where it was 100-183 ms.
+- Look: `--only shots --quality normal`, old shaders against new (`--baseline`): Corvel, Gull Rock, a King's Blade fight
+  and both showcase views within the limits (mean 1.6-2.7, edge jitter only); the test town's one block over sits
+  behind the tutorial panel on the moving smoke sky.
+
 ## Pass 418: what Corvel's frame costs, and two cuts
 
 Each part of Corvel's frame cut on its own (`remote-test --pull .scratch/perf -- bash tools/bench/part-cost.sh`: the
