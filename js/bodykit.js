@@ -1500,7 +1500,7 @@ const KIT = (() => {
       { name: 'elbowL', parent: 'armL', at: [0, -0.3 * la, 0] }, { name: 'elbowR', parent: 'armR', at: [0, -0.3 * ra, 0] },
       { name: 'weapon', parent: 'elbowR', at: [0, -0.3 * ra, 0] },
     ];
-    for (const [name, b] of Object.entries(M.bones || {})) spec.push({ name, parent: b.parent, at: b.at });
+    for (const [name, b] of Object.entries(M.bones || {})) spec.push({ name, parent: b.parent, at: b.at, widen: b.widen === 'chest' });   // (pass 405) `widen: 'chest'`: its pieces broaden with a stature's chest
     return spec;
   }
 
@@ -1570,10 +1570,10 @@ const KIT = (() => {
       else now[n] = o.clone().sub(old[parentOf[n]]).add(now[parentOf[n]]);   // carried with its parent
       if (n === 'head') now[n].y += neck;   // a longer neck: the head (and all it carries) raised out of the shoulders
     }
-    const v = new V3();
+    const v = new V3(), widened = new Set(spec.filter(b => b.widen).map(b => b.name));   // a model's own bone worn as the chest's (a frame on his back)
     // a part's vertices (in the old rest pose's model space) moved to the new one; normals bent with a stretch
     function map(bone, pos, nor) {
-      const kind = STATURE_HEIGHT.has(bone) || chainOf(bone) === 'height' ? 'height' : bone === 'chest' ? 'chest' : bone === 'neck' ? 'neck' : /^arm[LR]$/.test(bone) ? 'upperArm' : /^elbow[LR]$/.test(bone) ? 'fore' : 'rigid';
+      const kind = STATURE_HEIGHT.has(bone) || chainOf(bone) === 'height' ? 'height' : bone === 'chest' || widened.has(bone) ? 'chest' : bone === 'neck' ? 'neck' : /^arm[LR]$/.test(bone) ? 'upperArm' : /^elbow[LR]$/.test(bone) ? 'fore' : 'rigid';
       const d = now[bone].clone().sub(old[bone]);
       for (let i = 0; i < pos.count; i++) {
         v.fromBufferAttribute(pos, i); let ky = 1;
@@ -1725,7 +1725,7 @@ const KIT = (() => {
     // (pass 315) a model's own bone hangs from a bone named before it, or from the root (`parent: null`: it never moves)
     { const seen = ['tip', 'spin', 'chest', 'neck', 'head', 'armL', 'armR', 'elbowL', 'elbowR', 'legL', 'legR', 'kneeL', 'kneeR', 'weapon'];
       for (const [n, b] of Object.entries(M.bones || {})) {
-        if (!(b && (b.parent === null || seen.includes(b.parent)) && Array.isArray(b.at) && b.at.length === 3 && b.at.every(Number.isFinite))) bad(`bone "${n}" needs a parent (a bone before it, or null for the root) and at: [x, y, z].`);
+        if (!(b && (b.parent === null || seen.includes(b.parent)) && Array.isArray(b.at) && b.at.length === 3 && b.at.every(Number.isFinite) && (b.widen === undefined || (b.widen === 'chest' && b.parent === 'chest')))) bad(`bone "${n}" needs a parent (a bone before it, or null for the root) and at: [x, y, z]; widen: 'chest' only on a bone hung from the chest.`);
         seen.push(n);
       } }
     if ('breathFrom' in M && !known(M.breathFrom)) bad(`breathFrom names unknown bone "${M.breathFrom}".`);
@@ -1757,8 +1757,8 @@ const KIT = (() => {
       bad('hum needs a bone, at [x, y, z], a color and a size above 0.');   // pass 68
     for (const c of M.anim?.cloth || []) if (!known(c.bone)) bad(`anim.cloth names unknown bone "${c.bone}" (a model's own \`bones\` replace the ones it extends).`);
     for (const c of M.anim?.cloth || []) if ('plumb' in c && !(typeof c.plumb === 'number' && c.plumb >= 0 && c.plumb <= 1)) bad('anim.cloth plumb is a share from 0 to 1.');   // pass 143
-    for (const h of M.anim?.hang || []) if (!(M.bones && h.bone in M.bones && h.k > 0 && h.damp >= 0 && h.gain >= 0))
-      bad('anim.hang lists { bone (one of the model bones), k above 0, damp and gain 0 or more }.');
+    for (const h of M.anim?.hang || []) if (!(M.bones && h.bone in M.bones && h.k > 0 && h.damp >= 0 && h.gain >= 0 && (h.level === undefined || (typeof h.level === 'number' && h.level >= 0 && h.level <= 1))))
+      bad('anim.hang lists { bone (one of the model bones), k above 0, damp and gain 0 or more, level 0 to 1 if given }.');
     for (const s of M.anim?.spin || []) if (!(M.bones && s.bone in M.bones && ['x', 'y', 'z'].includes(s.axis) && typeof s.speed === 'number' && Number.isFinite(s.speed) && (s.revealMul === undefined || (typeof s.revealMul === 'number' && s.revealMul > 0))))
       bad('anim.spin lists { bone (one of the model bones), axis (x, y or z), speed (rad/s), revealMul? (> 0) }.');
     if ('grip' in M) {   // (pass 53) a two-handed haft on a weapon built in Blender
@@ -1811,7 +1811,7 @@ const KIT = (() => {
     rig.bodyMats = []; rig.mats = []; rig.glows = []; rig.fadeMats = [];
     const makeMat = (spec, blend = false) => {
       let m;
-      if ('glow' in spec) m = new THREE.MeshBasicMaterial({ color: new THREE.Color(spec.glow).multiplyScalar(1.6), transparent: true });
+      if ('glow' in spec) m = new THREE.MeshBasicMaterial({ color: new THREE.Color(spec.glow).multiplyScalar(1.6), transparent: true, side: spec.double ? THREE.DoubleSide : THREE.FrontSide });   // (pass 405) `double`: an unlit lining seen from inside (the Bell Warden's black bell mouth)
       else {
         m = TEXLIB.material(spec.tex, { tint: spec.tint, decay: spec.decay, size: texSize(spec) }).clone();
         m.side = spec.double ? THREE.DoubleSide : THREE.FrontSide; addDissolve(m, rim * (spec.rim ?? 1), rig.dissolve, front, rimColor); seeThrough(m, rig.see);   // `rim`: a broad sheet seen edge-on would take the whole rim light

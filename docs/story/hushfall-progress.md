@@ -144,9 +144,24 @@ Zone ids are `hf-<spot>`. 25 foes in 13 fights (Hook Rock's block-out: 22).
     Carillon's robe and torso read as a block-out, the dog's mane a smooth ring and its green like paint.
   - glitch-sweep fights 0; island-walk shore to Warden 679 m, result shows.
 
+- **Pass 405, the finish (pass 2 of "Hushfall's fights finished").**
+  - Robes end above the ankle over shins and feet: the Echo bare shins and sandals, the Timekeeper white leggings and
+    tabi, the Carillon bare verdigris legs (`skirt.to` raised to each hem). The Carillon's skirt: ridged and grooved
+    folds, a wrap panel crossing the front, a gold hem band; a sternum, collarbones and obliques on his torso; ink bands
+    round his upper arms. The dog's mane: rings of separate carved curls with dark hollows (`deep`), gilt bronze, not fur;
+    its body a deeper worn verdigris.
+  - The Bell Warden: the bell's throat lined to the lip and drawn unlit black (`void` a `glow` slot, now `double`); the
+    striker head a cool pale with its own light (`weaponGlow`); the bell and frame on a `frame` bone that turns with his
+    torso and keeps a fifth of his lean (`anim.hang` `level`, `widen: 'chest'` keeps the stature's width).
+  - Judges (`hf-foes-405`, `hf-warden-405`, three fresh, game camera, Corvel crew and Bertil as reference): foes 2/3
+    finished, Warden 2/3 finished. Polish named: the Echo's near-blank face, the dog's simple face, the Warden's mitt hands.
+  - Rush curve, Warden alone 24 trials: 21/24, taken 69, win 40 s, the same as main. Boss framing alone: 0 hidden in 5
+    of 7 desktop runs; main also fails 1 run in 2 (10/60), the bot's fight varies.
+  - glitch-sweep fights 0. camera-walk hidden 6 (as since pass 371, the place's walls). fresh-play stalls after hf-hall:
+    cut to BACKLOG. Frames: `docs/islands/hushfall/final/`.
+
 ## Next
 
-1. The judges' open finish gaps (BACKLOG, pass 402): feet under the robes, the Carillon's robe folds, the dog's mane.
 2. The level tools (`camera-walk`, `glitch-sweep`, `fresh-play`, `story-curve`) reading this level, once pass 366's
    level-wide tools land; then `tests/way-finding.cjs` gets the island.
 3. The Bell Warden's model to its 14,000-triangle budget (S4b), before the island ships.

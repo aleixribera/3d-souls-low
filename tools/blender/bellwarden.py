@@ -177,8 +177,9 @@ def bell_rim(bm):   # the lip: a thick gold ring round the black mouth, and one 
     inner = [[bm.verts.new(G(*bell_at(k / 22 * math.tau, h, -l))) for k in range(22)] for h, l in ((BL + .005, -.045), (BL + .005, .03), (BL - .05, .045))]
     bridge(bm, inner, True, False)
 hard('chest__gold.1', bell_rim, outward=lambda c: BT + BAX * min(max((Vector(c) - BT).dot(BAX), 0), BL - .2))
-def bell_mouth(bm):   # its throat: black, so the mouth reads as a hole behind his head
-    lathe(bm, BT + BAX * .1, BAX, [(0, .05), (.3, br(.4) - .03), (BL - .14, br(BL - .1) - .035)], 18)
+def bell_mouth(bm):   # its throat: black (unlit in the game), so the mouth reads as a hole behind his head; (pass 405) lined
+    # right out to the gold lip, so no lit bronze shows inside the mouth (judges 381: "the bell's mouth looks brown")
+    lathe(bm, BT + BAX * .1, BAX, [(0, .05), (.3, br(.4) - .03), (BL - .14, br(BL - .1) - .03), (BL - .045, br(BL - .045) - .022)], 18)
 hard('chest__void', bell_mouth)
 def bell_wraps(bm):   # the bell silenced: a band of cloth wound round it, rope across its mouth, torn tails
     for h, w in ((.32 * BS, .09),):

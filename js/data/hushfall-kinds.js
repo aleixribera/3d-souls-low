@@ -50,7 +50,7 @@
     body: nobody,
     parts: parts('hfecho:', { head: ['mask', 'dark'], neck: ['skin'], chest: ['robe', 'sash', 'skin', 'beads'], spin: ['robe', 'sash'], armL: ['robe'], armR: ['robe'],
       elbowL: ['robe', 'skin'], elbowR: ['robe', 'skin'], kneeL: ['skin', 'dark'], kneeR: ['skin', 'dark'], weapon: ['wood', 'bronze'] }),
-    softJoints: soft, skirt: { from: 0.95, to: 0.06, take: 0.85, width: 0.14 }, weapon: null, eyes: null, edgeTell: { slot: 'bronze', size: 0.5, along: 1 }, anim,
+    softJoints: soft, skirt: { from: 0.95, to: 0.28, take: 0.85, width: 0.14 }, weapon: null, eyes: null, edgeTell: { slot: 'bronze', size: 0.5, along: 1 }, anim,
   };
   MODEL_DEFS.hfTimekeeper = {
     ...DAWN, faction: 'ashen', budget: 'enemy', fit: 1.0,
@@ -63,7 +63,7 @@
     body: nobody,
     parts: parts('hftime:', { head: ['skin', 'eye', 'dark', 'beard', 'gold', 'straw'], neck: ['skin'], chest: ['robe', 'stole', 'drum', 'cord', 'dark'], spin: ['robe', 'stole'],
       armL: ['robe'], armR: ['robe'], elbowL: ['robe', 'skin', 'wood'], elbowR: ['robe', 'skin'], kneeL: ['beard', 'dark'], kneeR: ['beard', 'dark'], weapon: ['wood', 'gold'] }),
-    softJoints: soft, skirt: { from: 0.95, to: 0.06, take: 0.85, width: 0.2 }, weapon: null, eyes: null, edgeTell: { slot: 'gold', size: 0.4, along: 1 }, anim,
+    softJoints: soft, skirt: { from: 0.95, to: 0.26, take: 0.85, width: 0.2 }, weapon: null, eyes: null, edgeTell: { slot: 'gold', size: 0.4, along: 1 }, anim,
   };
   // The Temple Dog on four legs, as Hook Rock's Hound stands (`gait: 'four'`): the chest pitched level, the arms its forelegs
   MODEL_DEFS.hfDog = {
@@ -73,10 +73,13 @@
     posture: { chest: [1.38, 0, 0], neck: [-0.75, 0, 0], head: [-0.65, 0, 0], armL: [-1.36, 0, 0], armR: [-1.36, 0, 0], elbowL: [0.12, 0, 0], elbowR: [0.12, 0, 0] },
     // (pass 402, the judges' "the dog's green is flat") verdigris on the body, the legs and paws dark old bronze, as a
     // weathered temple bronze greens on top and stays dark below
-    materials: { bronze: { tex: 'bellBronze', tint: 0x6f9c88, decay: 0.75, rim: 0.3 }, patina: { tex: 'bellBronze', tint: 0x5e4428, decay: 0.6, rim: 0.3 }, mane: { tex: 'margitFur', tint: 0xf0b850, decay: 0.15, lift: 0.3 },
+    // (pass 405, "green like paint") a deeper, worn verdigris; the mane's curls gilt bronze, carved, not fur
+    materials: { bronze: { tex: 'bellBronze', tint: 0x5a9480, decay: 0.95, rim: 0.5 }, patina: { tex: 'bellBronze', tint: 0x5e4428, decay: 0.6, rim: 0.3 },
+      mane: { tex: 'bellBronze', tint: 0xf2c060, decay: 0.3, lift: 0.25 },
+      deep: { tex: 'bellBronze', tint: 0x5a3010, decay: 0.7 },   // (pass 405) the hollows behind the mane's carved curls
       eye: EYE, dark: DARK, teeth: flat('abbeyLinen', 0xf4eedc), gold: GOLD },
     body: nobody,
-    parts: parts('hfdog:', { chest: ['bronze', 'mane'], spin: ['bronze', 'mane'], neck: ['bronze', 'gold'], head: ['bronze', 'mane', 'eye', 'dark', 'teeth'],
+    parts: parts('hfdog:', { chest: ['bronze', 'mane', 'deep'], spin: ['bronze', 'mane'], neck: ['bronze', 'gold'], head: ['bronze', 'mane', 'deep', 'eye', 'dark', 'teeth'],
       armL: ['bronze'], armR: ['bronze'], elbowL: ['bronze', 'dark'], elbowR: ['bronze', 'dark'], legL: ['bronze'], legR: ['bronze'], kneeL: ['bronze'], kneeR: ['bronze'] }, [])
       .map(p => (p.slot === 'bronze' && /^(arm|elbow|leg|knee)/.test(p.bone) ? { ...p, slot: 'patina' } : p)),   // the legs' bronze drawn dark
     softJoints: { neck: 0.12, armL: 0.12, armR: 0.12, legL: 0.12, legR: 0.12 }, weapon: null, eyes: null, anim,
@@ -86,12 +89,13 @@
     proportions: { shoulderX: 0.42, torsoW: 0.36, torsoD: 0.3, armR: 0.11, legR: 0.13, headR: 0.12, handR: 0.11, footLen: 0.32 },
     limbs: { armL: { len: 1.2 }, armR: { len: 1.2 } },
     posture: { chest: [0.15, 0, 0], head: [-0.1, 0, 0], armL: [-0.1, 0, -0.2], armR: [-0.1, 0, 0.2], elbowL: [-0.3, 0, 0], elbowR: [-0.5, 0, 0] },
-    materials: { skin: VERD, eye: EYE, dark: DARK, gold: GOLD, robe: ROBE, timber: WOOD, bell: BRONZE, rope: GOLD, iron: flat('ashSoot', 0x2a2a30, 0.3),
+    materials: { skin: VERD, eye: EYE, dark: DARK, gold: GOLD, robe: { ...ROBE, value: 1.25 }, timber: WOOD, bell: BRONZE,   // (pass 405) his robe a step lighter, so its folds band in the light
+      rope: GOLD, iron: flat('ashSoot', 0x2a2a30, 0.3),
       bellA: BRONZE, bellB: BRONZE, bellC: BRONZE, bellD: BRONZE, bellE: BRONZE },   // pass 402: each back bell its own slot, hidden once cut
     body: nobody,
     parts: parts('hfcar:', { head: ['skin', 'eye', 'dark', 'gold'], neck: ['skin'], chest: ['skin', 'robe', 'timber', 'bellA', 'bellB', 'bellC', 'bellD', 'bellE', 'rope'], spin: ['robe', 'rope', 'gold'],
-      armL: ['skin'], armR: ['skin'], elbowL: ['skin', 'gold'], elbowR: ['skin', 'gold'], kneeL: ['skin', 'dark'], kneeR: ['skin', 'dark'], weapon: ['timber', 'bell', 'iron', 'rope'] }),
-    softJoints: soft, skirt: { from: 0.95, to: 0.06, take: 0.85, width: 0.22 }, weapon: null, eyes: null, edgeTell: { slot: 'bell', size: 0.7, along: 1 }, anim,
+      armL: ['skin', 'dark'], armR: ['skin', 'dark'], elbowL: ['skin', 'gold'], elbowR: ['skin', 'gold'], kneeL: ['skin', 'dark'], kneeR: ['skin', 'dark'], weapon: ['timber', 'bell', 'iron', 'rope'] }),
+    softJoints: soft, skirt: { from: 0.95, to: 0.32, take: 0.85, width: 0.22 }, weapon: null, eyes: null, edgeTell: { slot: 'bell', size: 0.7, along: 1 }, anim,
   };
 
   // ---- their wind-ups and blows (added to each figure's posture) -----------------------------------------------------
