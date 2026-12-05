@@ -13,9 +13,9 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
   readers and 1x plays once per item, at its end, with the diff review; scripted plays at `ARENA_FAST`. Check:
   minutes per item met over the last 10 items (coach 275: 57 min, $14.6).
 - **Tests stay short** (Aleix, 2026-12-05: "if not, the game just gets stuck on long tests"): CI under 8 min,
-  the node group under 60 s, any one check a pass runs under 2 min, waits on CI or a lock counted as test time. A
+  the node group under 60 s, any one check a pass runs under 2 min, waits on CI or a lock count. A
   check over its budget is cut down in the pass that sees it; every coach run names the slowest checks and the next
-  free slot shortens one. Check: test and wait minutes per pass (`docs/passes.csv`) fall, never rise, week on week.
+  free slot shortens one. First, a Speed pass cuts today's. Check: test and wait minutes per pass (`docs/passes.csv`) fall week on week.
 - **Nothing waits on Aleix:** "if I find something I will tell you". Taste picks are the judges', each with a
   `Call:` line; what he finds when he plays comes in first in line. The level-1 gate is open (2026-12-05: "WE ARE
   READY TO START WORKING ON THE OTHER LEVELS"); his notes' shared fixes land in the kit every island uses.
