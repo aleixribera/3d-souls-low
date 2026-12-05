@@ -1,0 +1,14 @@
+courtesy             floor     0  hidden    0  held hand's worst gap 0  windup@0.02 hidden
+salute               floor     0  hidden    0  held hand's worst gap 0  
+measure              floor     0  hidden 0.03  held hand's worst gap 0  windup@0.17 hidden, active@0.00 hidden
+pavane               floor     0  hidden 0.02  held hand's worst gap 0  windup@0.20 hidden
+longTable            floor -0.24  hidden 0.18  held hand's worst gap 0  windup@0.25 hidden, windup@0.35 hidden, windup@0.45 hidden, windup@0.55 hidden, windup@0.65 hidden, windup@0.75 hidden
+judgement            floor -0.15  hidden    0  held hand's worst gap 0  active@0.20 sinks 0.07, active@0.30 sinks 0.14, active@0.17 sinks 0.10
+turnCloak            floor     0  hidden 0.04  held hand's worst gap 0  active@0.02 hidden
+largesse             floor     0  hidden    0  held hand's worst gap 0  
+holdStill            floor     0  hidden    0  held hand's worst gap 0  
+courtesy2            floor     0  hidden    0  held hand's worst gap 0  
+giltCracks           floor     0  hidden 0.41  held hand's worst gap 0  active@0.03 hidden, active@0.13 hidden, active@0.23 hidden, active@0.33 hidden, active@0.43 hidden, active@0.53 hidden
+callHome             floor     0  hidden 0.04  held hand's worst gap 0  windup@0.17 hidden, active@0.02 hidden
+ravenous             floor -0.27  hidden 0.15  held hand's worst gap 0  active@0.17 hidden, active@0.27 hidden, active@0.37 hidden, active@0.47 hidden, windup@0.08 hidden, windup@0.18 hidden
+feast                floor -1.72  hidden 0.14  held hand's worst gap 0  windup@0.15 sinks 0.14, windup@0.25 sinks 0.30, windup@0.58 hidden, windup@0.68 hidden, windup@0.78 hidden, windup@0.88 hidden

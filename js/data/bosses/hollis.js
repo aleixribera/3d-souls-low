@@ -19,50 +19,52 @@
 // dips the point), worked out into the weapon bone's angle by the loop after the poses, as for the Ringer.
 
 // ---- his figure: built in Blender (tools/blender/hollis.py), one piece per bone ----------------------------------------
-// A gold-leaf mask of a face with a thin smile, silver hair under a regent's fillet; a standing crimson collar over a fur
-// roll; a gilt cuirass with the steward's chain and the city's sun; crimson sleeves, layered gilt pauldrons, gilt
-// vambraces, the left hand open; a crimson robe hemmed in gold over gilt faulds; a crimson mantle to the floor (three
-// bones that swing); gilt greaves and pointed sabatons; the Sword of State, a long bright blade with curled quillons and a
-// crowned pommel. Seams of fire in the mask and cuirass (`burn`) show only while he burns.
+// (pass 439, PLAN S4b) sculpted on tools/blender/toon_rig.py, as the King's Blade: a gaunt governor, his face a gold mask
+// grown over the skin (a smile too wide, two black hollows with embers in them, a curled gold moustache) under a white
+// wound turban with a gold band, a teal jewel and plume; a fan of gold-leaf blades behind his head; a deep indigo kaftan
+// open to the waist on gilded ribs, a teal standing collar and sash, bell sleeves with gilt cuffs, a gilt pauldron with
+// Aurel's sun on his right, his left hand long gold claws, white trousers. Aurel's rule is on him (docs/story/aurel-progress.md:
+// what holds still turns to gold): the gilt has climbed him from the feet, his slippers and shins gold and the kaftan
+// gilded solid to an uneven line at his knees. A broad kilij, curved, swelling near its point. Seams of fire in the
+// mask, the ribs and the fan (`burn`) show only while he burns.
 MODEL_DEFS.regentHollis = {
-  extends: 'ironKnight', faction: 'ironbound', budget: 'boss', fit: 1.0, limbSides: 8, rim: 0.55,
-  proportions: { shoulderX: 0.38, torsoW: 0.24, torsoD: 0.18, armR: 0.07, legR: 0.09, headR: 0.12, handR: 0.065, footLen: 0.34 },
+  extends: 'hollowBase', faction: 'ironbound', budget: 'boss', fit: 1.0, limbSides: 8, rim: 0.55,
+  limbs: {},   // both arms the rig's own length: the figure is built with both elbows at 1.25
+  proportions: { shoulderX: 0.36, torsoW: 0.22, torsoD: 0.15, armR: 0.06, legR: 0.08, headR: 0.13, handR: 0.06, footLen: 0.34 },
   posture: { chest: [-0.05, 0, 0], neck: [0.02, 0, 0], head: [-0.08, 0, 0], elbowL: [-0.25, 0, 0], elbowR: [-0.3, 0, 0] },   // upright, chin up
-  materials: {   // (pass 293) bright and bold in cel: gold flesh and leaf over a dark teal kaftan, the card's white and teal; his hollows black
-    gold: { tex: 'wornGilt', tint: 0xffd060, decay: 0.25, rim: 0.6 },
-    robe: { tex: 'midnightCloth', tint: 0x1c5a60, decay: 0.35, double: true, rim: 0.5 },   // a dark teal kaftan, so his gold reads against it
-    cloth: { tex: 'abbeyLinen', tint: 0xf4f0e6, decay: 0.3 },
-    teal: { tex: 'duelistVelvet', tint: 0x22e0c4, decay: 0.25, double: true, rim: 0.4 },
-    dark: { tex: 'crackedLeather', tint: 0x140c0a, decay: 0.6 },
-    blade: { tex: 'dentedSteel', tint: 0xf6e2a8, decay: 0.2, rim: 0.6, steel: true },   // gilded steel, banded as steel in cel
+  materials: {   // bright and bold in cel: gold flesh and leaf over a deep indigo kaftan (a dark texture: in cel a tint sets hue only)
+    mask: { tex: 'abbeyLinen', tint: 0xf4cc58, decay: 0.05, rim: 0.7 },   // his face: the brightest gold on him (a clean texture: wornGilt went copper in warm light)
+    gold: { tex: 'abbeyLinen', tint: 0xe0b445, decay: 0.12, rim: 0.6 },
+    gilt: { tex: 'wornGilt', tint: 0xd8b048, decay: 0.2, rim: 0.5 },    // the gilt that climbed him, a step darker and worn
+    robe: { tex: 'midnightCloth', tint: 0x23307a, decay: 0.3, rim: 0.4 },   // indigo brocade (pass 293's judge: flat saturated blue read as a toy)
+    turban: { tex: 'abbeyLinen', tint: 0xf2ece0, decay: 0.25, rim: 0.3 },
+    cloth: { tex: 'abbeyLinen', tint: 0xe8e2d4, decay: 0.3 },
+    teal: { tex: 'abbeyLinen', tint: 0x22b8a0, decay: 0.15, rim: 0.4 },   // a clean texture: duelistVelvet read black on the sash
+    dark: { tex: 'crackedLeather', tint: 0x0c0806, decay: 0.2 },
+    eye: { glow: 0xffb040 },   // embers deep in the mask's hollows
+    blade: { tex: 'dentedSteel', tint: 0xf6e8c0, decay: 0.15, rim: 0.8, steel: true },   // gilded steel, banded as steel in cel
+    grip: { tex: 'crackedLeather', tint: 0x2a1810, decay: 0.2 },
     burn: { glow: 0xff6a20, burn: true },
-    eye: { glow: 0xffc860 },
   },
-  bones: {
-    loinF: { parent: 'spin', at: [0, -0.02, 0.2] }, loinB: { parent: 'spin', at: [0, -0.02, -0.2] },
-    capeA: { parent: 'chest', at: [0, 0.58, -0.26] }, capeB: { parent: 'capeA', at: [0, -0.44, -0.04] }, capeC: { parent: 'capeB', at: [0, -0.44, -0.03] },
-  },
+  bones: {},   // no loincloths, no mantle: the kaftan's skirts move as cloth (`skirt`)
   body: { torso: null, pelvis: null, arms: null, legs: null, head: null, neck: null, hands: null, feet: null },
   parts: Object.entries({
-    head: ['gold', 'gold.1', 'gold.2', 'dark', 'cloth', 'teal', 'burn'], chest: ['robe', 'gold', 'gold.1', 'gold.2', 'teal', 'dark', 'burn'],
-    spin: ['robe', 'teal'], loinF: ['robe', 'gold', 'teal'], loinB: ['robe', 'gold'], capeA: ['robe', 'teal'], capeB: ['robe'], capeC: ['robe'],
-    armL: ['robe', 'gold'], armR: ['robe', 'gold', 'gold.1'], elbowL: ['robe', 'teal', 'gold'], elbowR: ['robe', 'teal', 'gold'],
-    legL: ['cloth'], legR: ['cloth'], kneeL: ['cloth', 'gold'], kneeR: ['cloth', 'gold'],
-    weapon: ['blade', 'gold', 'teal'],   // (its fuller's fire, weapon__burn, is left out: a weapon piece is never hidden)
-  }).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `hollis:${bone}__${s}`, bone, slot: s.split('.')[0], tile: 0.42,
+    head: ['mask', 'eye', 'dark', 'gold', 'turban', 'teal', 'burn'], neck: ['gold'], chest: ['gold', 'robe', 'teal', 'burn'],
+    spin: ['robe', 'gilt', 'teal', 'cloth'], armL: ['robe'], armR: ['robe'], elbowL: ['robe', 'gold'], elbowR: ['robe', 'gold'],
+    legL: ['cloth'], legR: ['cloth'], kneeL: ['gilt'], kneeR: ['gilt'],
+    weapon: ['blade', 'gold', 'grip'],
+  }).flatMap(([bone, list]) => list.map(s => ({ use: 'baked', mesh: `hollis:${bone}__${s}`, bone, slot: s, tile: 0.42,
     ...(bone === 'weapon' ? { weapon: true } : {}) }))),
-  weapon: null,          // the Sword of State is part of the figure (the `weapon: true` pieces above)
-  weaponRest: 1.3,       // at rest its point is low before his right foot (the `sway` idle)
-  // (pass 143, docs/bosses/system.md 4) the wind-up's tell sits on the Sword of State's edge near its point, never over
-  // his gilt and crimson: a heavy's halo grows there.
+  weapon: null,          // the kilij is part of the figure (the `weapon: true` pieces above)
+  weaponRest: 1.0,       // at rest its point is low before his right foot (the `sway` idle); (pass 439) 1.0, not 1.3: every wind-up from it dragged the point through the floor
+  // (pass 143, docs/bosses/system.md 4) the wind-up's tell sits on the kilij's edge near its point, never over his gilt
   edgeTell: { slot: 'blade', size: 0.55, along: 0.86 },
-  eyes: { color: 0xffd070, size: 0.016, spread: 0.034, at: [0, 0.115, 0.088] },   // (pass 293) embers deep in the mask's hollows
+  softJoints: { chest: 0.3, neck: 0.08, armL: 0.12, armR: 0.12, elbowL: 0.1, elbowR: 0.1, legL: 0.16, legR: 0.16, kneeL: 0.12, kneeR: 0.12 },
+  skirt: { from: 0.9, to: 0.1, take: 0.7, width: 0.12 },   // the kaftan's skirts move as cloth over his legs
+  eyes: null,            // the embers are modelled in the hollows (`eye`)
   anim: {
     idle: { breathRate: 0.7, breath: 0.012, headDrift: 0.03, sway: 0.008, twitch: 0 }, walk: { twist: 0.06, roll: 0.03, headNod: 0.02, elbow: 0.1, drag: 0.05 },
-    flinch: { head: 0.3, chest: 0.3, arms: 0.25 }, death: { buckle: 0.8, slump: 0.9 },
-    cloth: [{ bone: 'loinF', gain: 0.1, k: 60, damp: 5.4, flutter: 0.03 }, { bone: 'loinB', gain: 0.14, k: 52, damp: 5, flutter: 0.04 },
-      { bone: 'capeA', gain: 0.12, k: 40, damp: 4.4, flutter: 0.03, plumb: 0.7, max: 0.4, sideways: 0.5 }, { bone: 'capeB', gain: 0.16, k: 34, damp: 3.8, flutter: 0.04, max: 0.3, sideways: 0.5 },
-      { bone: 'capeC', gain: 0.2, k: 28, damp: 3.2, flutter: 0.06, max: 0.3, sideways: 0.5 }],
+    flinch: { head: 0.3, chest: 0.3, arms: 0.25 }, death: { buckle: 0.8, slump: 0.9 }, cloth: [],
   },
 };
 
@@ -71,7 +73,7 @@ MODEL_DEFS.regentHollis = {
   const swing = { windup: 'inOutCubic', active: 'outExpo', follow: 'outCubic', recovery: 'inOutCubic' };
   // Gilt echoes are drawn by his left hand: it opens toward the hanging line and closes as it cuts.
   const bow = { crouch: 0.12, lean: 0.35, legL: [-0.2, 0, 0], legR: [0.35, 0, 0], chest: [0.4, 0, 0], neck: [0.25, 0, 0], head: [0.2, 0, 0],
-    armR: [0.35, 0, -0.35], elbowR: [-0.15, 0, 0], pitch: 1.3, armL: [-0.7, 0, -0.5], elbowL: [-1.9, 0, 0] };
+    armR: [0.35, 0, -0.35], elbowR: [-0.15, 0, 0], pitch: 0.8, armL: [-0.7, 0, -0.5], elbowL: [-1.9, 0, 0] };
   const present = { crouch: 0.05, lean: -0.05, legL: [-0.3, 0, 0], legR: [0.2, 0, 0], spin: [0, 0.2, 0], chest: [-0.08, 0.1, 0], head: [-0.1, 0, 0],
     armR: [-0.3, 0, -0.15], elbowR: [-0.3, 0, 0], pitch: 1.1, armL: [-1.3, 0, 0.4], elbowL: [-0.6, 0, 0] };
   const closeHand = { ...present, crouch: 0.12, lean: 0.06, head: [0.08, 0, 0], armL: [-1.0, 0, 0.15], elbowL: [-1.4, 0, 0] };   // (pass 143) he leans into the closing
@@ -130,7 +132,7 @@ MODEL_DEFS.regentHollis = {
   // The Long Table: a deep coil, the point trailing on the floor behind his right heel; a sweep at the knees, wide as a
   // banquet. He rises, and lays his open hand along it: it is swept again.
   const coil = { crouch: 0.42, lean: 0.35, legL: [-0.7, 0, 0], kneeL: [0.6, 0, 0], legR: [0.6, 0, 0], kneeR: [0.5, 0, 0], spin: [0, -1.2, 0], chest: [0.25, -0.3, 0],
-    neck: [0, 0.6, 0], head: [-0.2, 0.5, 0], armR: [0.2, 0, -0.7], elbowR: [-0.1, 0, 0], pitch: 1.0, armL: [-0.8, 0, 0.6], elbowL: [-0.5, 0, 0] };
+    neck: [0, 0.6, 0], head: [-0.2, 0.5, 0], armR: [0.2, 0, -0.7], elbowR: [-0.1, 0, 0], pitch: 0.35, armL: [-0.8, 0, 0.6], elbowL: [-0.5, 0, 0] };
   const laid = { ...coil, spin: [0, 1.1, 0], chest: [0.25, 0.35, 0], neck: [0, -0.3, 0], head: [-0.1, -0.4, 0], armR: [-0.9, 0, 0.9], elbowR: [0, 0, 0], pitch: 0.85,
     armL: [0.2, 0, 0.9], elbowL: [-0.2, 0, 0] };
   const host = { crouch: 0.15, lean: 0.05, legL: [-0.35, 0, 0], legR: [0.3, 0, 0], spin: [0, 0.3, 0], chest: [0, 0.1, 0],
@@ -138,14 +140,14 @@ MODEL_DEFS.regentHollis = {
   ATTACK_POSES.hollisLongTable = { ease: { ...swing, windup: 'inOutSine' }, lag: { weapon: 0.1 },
     hits: [{ windup: coil, strike: laid, follow: { ...laid, spin: [0, 1.3, 0] } }, echo(host, { ...host, armL: [-0.9, 0, 0.2] })] };
 
-  // The Judgement: both hands high, the blade laid back behind his head; brought straight down. He steps off it with his
+  // The Judgement: both hands high, the blade raised over his head; brought straight down. He steps off it with his
   // hand on his breast and bows his head, and it falls again.
   const high = { crouch: 0.08, lean: -0.15, legL: [-0.45, 0, 0], legR: [0.3, 0, 0], chest: [-0.25, 0, 0], head: [0.05, 0, 0],
-    armR: [-2.9, 0, 0.15], elbowR: [-0.9, 0, 0], pitch: -3.3, armL: [-2.7, 0, -0.25], elbowL: [-1.0, 0, 0] };
+    armR: [-2.9, 0, 0.15], elbowR: [-0.9, 0, 0], pitch: -2.4, armL: [-2.7, 0, -0.25], elbowL: [-1.0, 0, 0] };   // (pass 439, bars-1) the blade stood up over his head, its tell in sight, not laid behind it
   const down = { crouch: 0.32, lean: 0.45, legL: [-0.75, 0, 0], legR: [0.5, 0, 0], chest: [0.4, 0, 0], head: [0.1, 0, 0],
     armR: [-1.0, 0, 0.05], elbowR: [0, 0, 0], pitch: 0.5, armL: [-1.0, 0, -0.1], elbowL: [-0.2, 0, 0] };
   const nod = { crouch: 0.08, lean: 0.2, legL: [-0.1, 0, 0], legR: [0.3, 0, 0], chest: [0.25, 0, 0], neck: [0.2, 0, 0], head: [0.15, 0, 0],
-    armR: [-0.2, 0, -0.2], elbowR: [-0.1, 0, 0], pitch: 1.3, armL: [-0.8, 0, -0.6], elbowL: [-1.7, 0, 0] };
+    armR: [-0.2, 0, -0.2], elbowR: [-0.1, 0, 0], pitch: 0.9, armL: [-0.8, 0, -0.6], elbowL: [-1.7, 0, 0] };
   ATTACK_POSES.hollisJudgement = { ease: { windup: 'inOutSine', active: 'inQuad', follow: 'outCubic', recovery: 'inOutCubic' }, lag: { weapon: 0.1 },
     hits: [{ windup: high, strike: down, follow: { ...down, crouch: 0.35, lean: 0.5 } }, echo({ ...nod, head: [0.05, 0, 0] }, { ...nod, head: [0.4, 0, 0] })] };
 
@@ -167,13 +169,25 @@ MODEL_DEFS.regentHollis = {
     hits: [{ windup: breast, strike: flung, follow: flungOn },
       echo({ ...flungOn, lean: 0.05, crouch: 0.06, head: [-0.1, 0, 0], armL: [-1.45, 0, 0.2], elbowL: [-0.25, 0, 0] }, { ...flungOn, crouch: 0.16, lean: 0.24, armL: [-0.9, 0, 0.1], elbowL: [-1.5, 0, 0] })] };
 
+  // Hold Still (pass 439, Aurel's rule: what holds still turns to gold): stand still before him and he sits you for your
+  // portrait. His sword arm thrust straight out, the kilij pointed level at you, his head bowed to sight down it, his
+  // clawed hand held up open beside his face (the tell, his alone); then a long gliding step and the blade drawn level across at your neck, on round past you. The
+  // line hangs in gold and cuts again: keep moving.
+  const sight = { crouch: 0.08, lean: 0.05, legL: [-0.35, 0, 0], legR: [0.3, 0, 0], spin: [0, -0.45, 0], chest: [0, -0.2, 0], neck: [0.15, 0.25, 0], head: [0.2, 0.3, 0.1],
+    armR: [-1.5, 0, 0], elbowR: [-0.1, 0, 0], pitch: 0, armL: [-1.9, 0, 0.35], elbowL: [-1.5, 0, 0] };
+  const glide = { crouch: 0.32, lean: 0.42, legL: [-1.0, 0, 0], kneeL: [0.5, 0, 0], legR: [0.6, 0, 0], spin: [0, 0.75, 0], chest: [0.15, 0.4, 0], neck: [0, -0.25, 0], head: [0, -0.3, 0],
+    armR: [-1.45, 0, 0.5], elbowR: [-0.05, 0, 0], pitch: 0.1, armL: [0.5, 0, 0.6], elbowL: [-0.4, 0, 0] };
+  const glideOn = { ...glide, spin: [0, 1.0, 0], chest: [0.15, 0.55, 0], armR: [-1.4, 0, 0.75] };
+  ATTACK_POSES.hollisHoldStill = { ease: { windup: 'outCubic', active: 'outExpo', follow: 'outCubic', recovery: 'inOutCubic' }, lag: { weapon: 0.08, armR: 0.04 },
+    hits: [{ windup: sight, strike: glide, follow: glideOn }, echo(present, closeHand)] };
+
   // The Pavane (pass 143): a court dance in three measures. His left hand offered at shoulder height, palm down, as if to
   // be kissed, the sword held low behind his right hip, its point trailing back (the tell). The greeting: a step and a
   // quick cut rising out of it at your face; the turn: he turns on his heel and the blade comes round at the waist; the
   // bow: a step in, a cut from high on his right down across you, and he ends it bowed low. The bow's line hangs; he rises
   // with his hand open to it, and it cuts again.
   const offer = { crouch: 0.05, lean: -0.1, legL: [-0.15, 0, 0], legR: [0.2, 0, 0], spin: [0, -0.4, 0], chest: [-0.1, -0.15, 0], neck: [-0.05, 0, 0], head: [-0.15, 0.25, 0],
-    armR: [0.5, 0, -0.3], elbowR: [-0.2, 0, 0], pitch: 2.3, armL: [-1.4, 0, 0.3], elbowL: [-0.3, 0, 0] };
+    armR: [0.5, 0, -0.3], elbowR: [-0.2, 0, 0], pitch: -3.75, armL: [-1.4, 0, 0.3], elbowL: [-0.3, 0, 0] };
   const greet = { crouch: 0.2, lean: 0.25, legL: [-0.6, 0, 0], kneeL: [0.4, 0, 0], legR: [0.4, 0, 0], spin: [0, 0.4, 0], chest: [0.15, 0.25, 0], head: [-0.05, -0.2, 0],
     armR: [-1.3, 0, 0.2], elbowR: [-0.1, 0, 0], pitch: -0.2, armL: [-0.5, 0, 0.5], elbowL: [-0.6, 0, 0] };
   // (pass 143, the bars-1 round) wound only part way round, so the mantle does not swing over him before the turn
@@ -195,7 +209,7 @@ MODEL_DEFS.regentHollis = {
   // The Gilt Cracks (the phase opener): he clutches his mask, doubled over, the sword dragging; then throws his head back
   // and his arms wide, and the hunger bursts out of him along the floor.
   const clutch = { crouch: 0.25, lean: 0.45, legL: [-0.3, 0, 0], legR: [0.4, 0, 0], chest: [0.5, 0, 0], neck: [0.3, 0, 0], head: [0.3, 0.2, 0],
-    armL: [-2.0, 0, -0.7], elbowL: [-2.3, 0, 0], armR: [0.1, 0, -0.3], elbowR: [-0.2, 0, 0], pitch: 1.4 };
+    armL: [-2.0, 0, -0.7], elbowL: [-2.3, 0, 0], armR: [0.1, 0, -0.3], elbowR: [-0.2, 0, 0], pitch: 0.4 };
   const burst = { crouch: 0.05, lean: -0.3, legL: [-0.2, 0, 0.1], legR: [0.2, 0, -0.1], chest: [-0.4, 0, 0], neck: [-0.3, 0, 0], head: [-0.5, 0, 0],
     armL: [-0.3, 0, 1.3], elbowL: [-0.1, 0, 0], armR: [-0.3, 0, -1.3], elbowR: [-0.1, 0, 0], pitch: 0.3 };
   ATTACK_POSES.hollisGiltCracks = { ease: { windup: 'inOutSine', active: 'outExpo', follow: 'outCubic', recovery: 'inOutCubic' },
@@ -204,13 +218,13 @@ MODEL_DEFS.regentHollis = {
   // Ravenous: hunched low, looking up at you, the point scraping the floor; four quick cuts, left and right, stepping in.
   // He reaches for the second where it hangs, and closes his fist on it.
   const hunch = { crouch: 0.35, lean: 0.5, legL: [-0.5, 0, 0], legR: [0.45, 0, 0], chest: [0.45, 0, 0], neck: [-0.2, 0, 0], head: [-0.35, 0, 0] };
-  const fromR = { ...hunch, spin: [0, -0.8, 0], armR: [-0.9, 0, -0.9], elbowR: [-0.2, 0, 0], pitch: 0.3, armL: [-0.7, 0, 0.5], elbowL: [-0.8, 0, 0] };
-  const toL = { ...hunch, spin: [0, 0.8, 0], armR: [-1.1, 0, 0.8], elbowR: [0, 0, 0], pitch: 0.3, armL: [-0.4, 0, 0.7], elbowL: [-0.4, 0, 0] };
+  const fromR = { ...hunch, spin: [0, -0.8, 0], armR: [-0.9, 0, -0.9], elbowR: [-0.2, 0, 0], pitch: 0.12, armL: [-0.7, 0, 0.5], elbowL: [-0.8, 0, 0] };
+  const toL = { ...hunch, spin: [0, 0.8, 0], armR: [-1.1, 0, 0.8], elbowR: [0, 0, 0], pitch: 0.12, armL: [-0.4, 0, 0.7], elbowL: [-0.4, 0, 0] };
   const toR = { ...fromR, armR: [-1.1, 0, -0.9], elbowR: [0, 0, 0] };
   // (pass 143) each cut drops him into it and turns him on past it (the body check: they stopped dead on the strike)
   const cutL = { ...toL, crouch: 0.43, lean: 0.56 }, cutR = { ...toR, crouch: 0.43, lean: 0.56 };
   const onL = { ...cutL, crouch: 0.45, spin: [0, 1.0, 0], chest: [0.5, 0.2, 0] }, onR = { ...cutR, crouch: 0.45, spin: [0, -1.0, 0], chest: [0.5, -0.2, 0] };
-  const grasp = { ...hunch, crouch: 0.25, lean: 0.3, armR: [-0.4, 0, -0.3], elbowR: [-0.2, 0, 0], pitch: 1.0, armL: [-1.3, 0, 0.35], elbowL: [-0.2, 0, 0] };
+  const grasp = { ...hunch, crouch: 0.25, lean: 0.3, armR: [-0.4, 0, -0.3], elbowR: [-0.2, 0, 0], pitch: 0.7, armL: [-1.3, 0, 0.35], elbowL: [-0.2, 0, 0] };
   ATTACK_POSES.hollisRavenous = { ease: { windup: 'inOutCubic', active: 'outExpo', follow: 'outQuad', recovery: 'inOutCubic' }, lag: { weapon: 0.08, armR: 0.05 },
     hits: [{ windup: fromR, strike: cutL, follow: onL }, { windup: toL, strike: cutR, follow: onR }, { windup: toR, strike: cutL, follow: onL },
       { windup: { ...toL, crouch: 0.4 }, strike: { ...cutR, crouch: 0.48, lean: 0.62 }, follow: { ...onR, crouch: 0.5, lean: 0.64, spin: [0, -1.1, 0] } }, echo(grasp, { ...grasp, armL: [-0.8, 0, 0], elbowL: [-1.4, 0, 0] })] };
@@ -263,6 +277,7 @@ MODEL_DEFS.regentHollis = {
   const CHOP = { w: 1.6, h: 3.2, d: 4.2, fwd: 2.3, y: 1.2 };
   const SHOWER = { w: 4.6, h: 2.6, d: 6.0, fwd: 9.0, y: 1.3 };     // where you stand when he is far off
   const GREET = { w: 1.8, h: 2.0, d: 3.6, fwd: 2.0, y: 1.4 };      // the Pavane's quick cut rising at your face
+  const NECK = { w: 4.6, h: 1.0, d: 3.4, fwd: 1.8, y: 1.4 };       // Hold Still's level cut, at the neck
   const BOW = { w: 2.6, h: 2.8, d: 3.8, fwd: 2.1, y: 1.2 };        // ... and its cut down across you into the bow
   const HOLLIS = {
     id: 'hollis', model: 'regentHollis', name: 'Hollis, the Gilded Governor',
@@ -277,11 +292,11 @@ MODEL_DEFS.regentHollis = {
     defaultPhases: ['gracious', 'hungry'],
     phases: {
       gracious: { hp: 2600,
-        attacks: ['courtesy', 'salute', 'measure', 'pavane', 'longTable', 'judgement', 'turnCloak', 'largesse', 'salutePunish'] },
+        attacks: ['courtesy', 'salute', 'measure', 'pavane', 'longTable', 'judgement', 'turnCloak', 'largesse', 'holdStill'] },
       // Past the worst of his hurt the gilt cracks: his cuts hang as embers, and the hunger calls them home.
       hungry: { at: 0.55, name: 'Hollis, the Gilt Cracked', opener: 'giltCracks', ignite: true, echoColor: 0xff7a30,
         cooldown: [1.12, 2.24], approach: 0.8, kite: 0.05, speed: 3.3, trackRate: 2.3,
-        attacks: ['courtesy2', 'salute', 'measure', 'pavane', 'longTable', 'judgement', 'turnCloak', 'largesse', 'salutePunish',
+        attacks: ['courtesy2', 'salute', 'measure', 'pavane', 'longTable', 'judgement', 'turnCloak', 'largesse', 'holdStill',
                   'giltCracks', 'callHome', 'ravenous', 'feast'] },
     },
     attacks: [
@@ -336,10 +351,12 @@ MODEL_DEFS.regentHollis = {
         hits: [{ startup: 1.0, active: 0.1, follow: 0.5, damage: 6, box: { w: 1.2, h: 1.6, d: 1.2, fwd: 1.0, y: 1.2 } },
                { startup: 0.95, active: 0.2, follow: 0.3, box: SHOWER, ...echo(0, 'field') }], recovery: 1.76,
         damage: 26, poise: 30, knock: 5, lunge: 0, range: 12, box: SHOWER },
-      // Drinking where he can see it: the salute's thrust, sooner and longer.
-      { id: 'salutePunish', signal: 'blue', name: 'The Salute', anim: 'thrust', pose: 'hollisSalute', when: 'healing', tracking: { rate: 3.4, commit: 0.8 }, chance: 3, markers: glint(0),
-        hits: [{ startup: 0.6, active: 0.16, follow: 0.35 }], recovery: 1.6,
-        damage: 32, poise: 55, knock: 8, lunge: 4.6, range: 6.5, box: THRUST },
+      // Hold Still (pass 439, replacing the flask era's punish for drinking): stand still before him and he sights down the
+      // kilij at you, then glides in with a level cut at your neck; its line hangs and cuts again. Counter it, or keep moving.
+      { id: 'holdStill', signal: 'blue', name: 'Hold Still', anim: 'sweep', pose: 'hollisHoldStill', when: 'still', tracking: { rate: 3.0, commit: 0.8 }, chance: 3, markers: glint(0),
+        hits: [{ startup: 1.0, active: 0.16, follow: 0.45, hold: { at: 0.7, time: [0.2, 0.6], chance: 0.4 } },
+               { startup: 0.55, active: 0.14, follow: 0.2, damage: 22, ...echo(0, 'sweep') }], recovery: 1.6,
+        damage: 32, poise: 50, knock: 7, lunge: 3.6, range: 6.5, box: NECK },
       // ---- hungry ---------------------------------------------------------------------------------------------------------
       // The Courtesy, answered: the rising cut and one down across it; both hang, an X, and cut again in turn.
       { id: 'courtesy2', signal: 'blue', name: 'The Courtesy', anim: 'sweep', pose: 'hollisCourtesy2', tracking: { rate: 2.6, commit: 0.65 }, markers: glint(0, 1),

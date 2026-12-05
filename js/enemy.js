@@ -29,6 +29,8 @@ const REACTIONS = {
   behind: (e, p, rel) => Math.abs(rel) > CONFIG.ai.reactions.behind,
   flank: (e, p, rel) => rel > CONFIG.ai.reactions.flank[0] && rel < CONFIG.ai.reactions.flank[1],
   healing: (e, p) => p.state === PS.USE_ITEM,
+  // pass 439 (Hollis, Aurel's rule): the player it fights has stood still for CONFIG.ai.reactions.still s (Enemy.step)
+  still: (e, p) => e.prey === p && e.preyStill >= CONFIG.ai.reactions.still,
   staggered: (e, p) => p.state === PS.STAGGER || p.state === ES.STAGGER,
   shielded: e => e.blockTime < CONFIG.ai.reactions.shielded,
   struck: e => e.struckTime < CONFIG.ai.reactions.struck,   // v5.9: a blow landed on it just now (Malenia's counter-kick)
@@ -211,6 +213,7 @@ class Enemy {
     this.guardHits = 0; this.bashDue = false;        // pass 327: blows its shield took in a run (its guard's `bash`)
     this.rallyLeft = 0; this.rallyRate = 1; this.rallyRest = 0;   // pass 327: rallied (s left, rest rate) and its own shout's rest (a def's `rally`)
     this.struckTime = Infinity;                      // time since a blow last landed on it (the `struck` reaction, v5.9)
+    this.preyStill = 0; this.prey = null;            // s the player it fights (`prey`) has stood still (the `still` reaction, pass 439)
     this.fed = null;                                 // pass 402, a def's `mimic`: the string last landed on it ({ rank, n, answer })
     this.cut = [];                                   // pass 402, a def's `backBells`: the attacks whose bells are cut off (ids)
     this.resonance = 0;                              // a def's `resonance` (pass 68): how full of the blows it took it is
@@ -561,6 +564,12 @@ class Enemy {
       this.leanK = clamp(this.leanK + (out ? dt : -dt) / CONFIG.player.ahead.ramp, 0, 1); }
     if (d.reel) this.reelK = clamp((this.reelK || 0) + (this.state === ES.PARRIED ? dt : -dt) / CONFIG.player.ahead.ramp, 0, 1);
     this.chainTime += dt; this.blockTime += dt; this.struckTime += dt; this.shotClock += dt;
+    if (player) {   // how long the player it fights has stood still (the `still` reaction): slower than `stillPace` m/s, on its feet
+      const moved = this.preyX === undefined ? Infinity : Math.hypot(player.x - this.preyX, player.z - this.preyZ);
+      this.preyX = player.x; this.preyZ = player.z; this.prey = player;
+      // it counts only while it is not attacking itself: standing to wait out a blow is not standing still for it
+      this.preyStill = moved > CONFIG.ai.reactions.stillPace * dt || player.grounded === false ? 0 : this.in('attacking') ? this.preyStill : this.preyStill + dt;
+    }
     if (this.rallyLeft > 0) this.rallyLeft = Math.max(0, this.rallyLeft - dt);
     if (this.rallyRest > 0) this.rallyRest -= dt;
     if (this.bashDue && this.blockTime > (d.guard?.bash?.gap ?? 0)) { this.bashDue = false; this.guardHits = 0; }   // the string stopped: the bash stays in
@@ -1064,6 +1073,7 @@ class Enemy {
     this.attack = attack; this.hitIndex = 0; this.stepIn = false; this.holdLeft = null; this.holdH = this.holdC = 0; this.leapHit = -1; this.blinkHit = -1; this.burrowHit = -1; this.setState(ES.WINDUP);
     this.attackNo++;
     if (this.sealed > 0 && this.sealBy) { this.sealed = 0; this.sealNo = this.attackNo; }   // Binding Seal: this one is spent on nothing
+    this.preyStill = 0;   // pass 439: any blow it starts answers your standing; it must see you stand still again
     if (attack.when === 'braced') { this.bashDue = false; this.guardHits = 0; }
     if (attack.when === 'mimic') { events.emit('foeMimic', { enemy: this, attack, string: this.fed }); this.fed = null; }   // pass 402: given back once
     if (attack.when === 'rally') this.rallyRest = this.def.rally.every;

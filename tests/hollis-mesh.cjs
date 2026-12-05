@@ -1,5 +1,5 @@
 'use strict';
-// Hollis's baked figure (pass 293, tools/blender/hollis.py): the data's invariants. Every piece faces outward
+// Hollis's baked figure (pass 293, rebuilt in pass 439, tools/blender/hollis.py): the data's invariants. Every piece faces outward
 // (its triangles wind the way its normals point: the game culls back faces, and a revolve about a reversed axis once came
 // out inside-out, a hollow wire), the whole stays inside a boss's triangle budget, and every piece the model names exists.
 // Rebuild: blender -b --factory-startup -P tools/blender/run_asset.py -- hollis --export; node tools/pack-baked.cjs hollis
@@ -35,5 +35,5 @@ assert.ok(total <= 14000, `Hollis stays inside a boss's 14000 triangles (${total
 const want = (fs.readFileSync(path.join(root, 'js', 'data', 'bosses', 'hollis.js'), 'utf8').match(/parts: Object\.entries\(\{[\s\S]*?\}\)\.flatMap/) || [''])[0];
 assert.ok(want, 'the model definition names its parts');
 for (const [, bone, list] of want.matchAll(/(\w+): \[([^\]]*)\]/g))
-  for (const slot of list.match(/'([\w.]+)'/g).map(q => q.slice(1, -1))) assert.ok(names.includes(`hollis:${bone}__${slot}`), `kingsBlade:${bone}__${slot} is baked`);
+  for (const slot of list.match(/'([\w.]+)'/g).map(q => q.slice(1, -1))) assert.ok(names.includes(`hollis:${bone}__${slot}`), `hollis:${bone}__${slot} is baked`);
 console.log(`hollis mesh: ${names.length} pieces, ${total} triangles, every piece faces outward, every part the model names baked`);

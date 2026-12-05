@@ -798,7 +798,7 @@ const CONFIG = {
         holdGround: { margin: 1.5 },
         // Reactions (an attack's `when`, v5.3): `behind` past this angle (rad) from its facing; `flank` between these
         // angles at its left (rad, + is left).
-        reactions: { behind: 2.2, flank: [0.6, 1.9], shielded: 0.8, struck: 0.6 } },
+        reactions: { behind: 2.2, flank: [0.6, 1.9], shielded: 0.8, struck: 0.6, still: 2.0, stillPace: 0.5 } },   // still (pass 439): s stood still, slower than stillPace m/s
   // Fights with several (pass 273, Aleix's note 7, docs/story/aleix-play-2026-12-04.md: "they overwhelm the player"):
   // attack turns (js/crowd.js) in every Story level and any level with `turns`, whose own `turns` overrides these (the
   // first island one turn and three fighters). `at` turns at once per player; `gap` s from a blow's end to the next

@@ -41,6 +41,8 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 - Cut (pass 435): Ostrey's figure judge FAIL (3/3, 2 rechecks): coat and arms read as faceted slabs; sculpt him in SDF (`sdf_sculpt.py`). Brann's Wheel: tiny red tell under a big cyan ring (bars 3/3).
 - Kindling Tree (pass 295, 6/10 vs Elden Ring): face above the game camera; bigger eye glow, lower face.
 - Cut (pass 378): player animations, stance 1/3 (cutlass hidden in front), thrust lost in its flash; freeflow's animation pass takes it.
+- Cut (pass 439): Hollis's figure judge FAIL 3/3 x3 (`docs/bosses/hollis-439/`): flat fan spikes, slab pauldrons, stiff rest pose. Bars-1 fails: Agathe's Gale Reap, Brann's Captain's Furrow, Aldric's Sweep.
+- Found (pass 439): online, a stalled player reads as still to Hold Still.
 - Cut (pass 358): Big Bertil's look, 5/5/5 vs Elden Ring: "a chunky toy" (barrel torso, short legs, mitten hands, round pauldrons). Next: a lean hunched torso, knuckled fists, angular pauldrons, a flared coat skirt; a darker key tell.
 - Open: King's Blade (269) red parry tell read as fire, rime whitens him.
 - Brann (judges 344): at fight distance the hook side still reads as a pale blob (pauldron and hook, the brightest
@@ -77,8 +79,6 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 - Cut (pass 360): Agathe's look 5/5/5 (was 4). Left: the coat a stiff tube from the front (no hunch at the game camera), block
   hands, the gaff read only by its glow (a bigger dark iron hook), the hat hiding her face in Hook and Haul's low sweep (the pose).
 - Ringer (pass 298): her phone-width Rush clip timed out on the laptop (SIZE=390x844 rush-clip); recheck she reads at phone width.
-- Hollis (pass 293): the judge's gap (5/10): his mask reads as a white blob under the turban at the game camera (a darker,
-  smaller turban or a glow in the hollows), and the kaftan is flat saturated blue (a darker, worn brocade); phone-width check not run.
 - Oswin (296): a firework volley at range (the Royal Salute, rockets in a fan) was cut: a projectile counts as unparried
   and crowned he'd pass a quarter. His model is 16.6k triangles (budget 14k). Weapon probe: the slam poses still sink
   the sceptre's head into the floor, as the axe's did. Judge's gap: thin cylinder body, reads part jester.

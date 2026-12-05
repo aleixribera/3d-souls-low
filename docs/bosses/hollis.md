@@ -1,5 +1,20 @@
 # Hollis, the Gilded Governor
 
+**Pass 439, a new model and Aurel on him** (PLAN S4b): pass 293's figure was boxes (its judge: flat saturated blocks, the
+face a white blob under the turban), so he is sculpted again on `tools/blender/toon_rig.py`, the King's Blade's method
+(signed distance fields per colour area, smoothed, decimated; 13.7k triangles): a gaunt governor, a gold mask grown over
+the face with a smile too wide and embers in black hollows, a curled gold moustache, a smaller wound turban with a gold
+band, a teal jewel and plume, a fan of eleven rounded gold leaves behind his head, an indigo kaftan open on gilded ribs,
+bell sleeves with gilt cuffs, a gilt pauldron with the sun, long gold claws on his left hand, curled gold slippers and a
+broad kilij swelling near its point. Aurel's rule (`docs/story/aurel-progress.md`: what holds still turns to gold) is on
+him: the gilt has climbed him from the feet, his kaftan gold to an uneven line at the knees. The mantle (and the
+`bars-1` gap it caused) is gone; the skirts move as cloth (`skirt`). The flask era's punish (the Salute at someone
+drinking) is replaced by **Hold Still**: stand still before him (`when: 'still'`, `CONFIG.ai.reactions.still`) and he
+points the kilij level at you and sights down it, glides in with a level cut at your neck, and its line hangs and cuts again. Frames:
+`docs/bosses/hollis-439/`. Figure judge vs GG Strive: FAIL 3/3 in each of three rounds (last: flat fan spikes, slab pauldrons,
+stiff rest pose; BACKLOG). bars-1: Hold Still and Courtesy pass; the Judgement's blade was raised over his head after its tell
+hid behind it. Rush: fight 0 36/48, fight 6 15/48 (main 39 and 17), bot numbers left.
+
 **Pass 293, the boss rework** (Aleix, 2026-12-04: "make them scary like the old elden ring bosses"): the Regent's figure
 redrawn as STORY.md 7's governor who wanted to be gold and got it, from the world card (`docs/story/world/07-hollis.png`):
 the card's white turban, teal plume and jewel, curled moustache, gold kaftan, teal sash and scimitar kept, executed as a
@@ -63,7 +78,7 @@ a fan of gold-leaf blades standing behind his head, a gold kaftan open to gilded
 long tails, a narrow gilt train torn at the hem, white trousers and curled gold slippers; a broad gilt kilij, curved
 and swelling near its point. From 20 m: the fan round his head, the turban and plume, the curved blade.
 
-## Moveset (12 attacks, 14 entries; 5 strings)
+## Moveset (13 attacks, 14 entries; 5 strings)
 
 | Attack | Tell (his own pose) | Answer | Punishes |
 | --- | --- | --- | --- |
@@ -72,10 +87,11 @@ and swelling near its point. From 20 m: the fan round his head, the turban and p
 | Taking Your Measure | the sword wound back level at his hip, eyes over his shoulder | parry, parry, step out | keeping just out of reach |
 | The Pavane | his left hand offered palm down, the sword trailing behind his hip | parry three, step out of the bow's line | rolling after the first |
 | The Long Table | a deep coil, the point on the floor behind his heel | jump or roll each sweep | standing close |
-| The Judgement | both hands high, the blade behind his head; held | parry on its fall, step out of the echo | rolling early |
+| The Judgement | both hands high, the blade raised over his head; held | parry on its fall, step out of the echo | rolling early |
 | The Turning Cloak | a look over his shoulder | parry or roll | standing behind |
 | Largesse | the sword stood on its point, his hand drawn to his breast | leave the gold before his fingers curl | standing off |
 | The Gilt Cracks (opener) | the mask clutched in his left hand, doubled over | roll the burst | standing near at the change |
+| Hold Still | his sword arm thrust straight out, the kilij level at you, his head bowed to sight down it, his claws held up by his face | parry the glide, step out of its line | standing still |
 | Called Home | his open hand held out, palm up, the blade high behind | parry, then get out of the line sideways | standing in line with him |
 | Ravenous | hunched low, looking up, the point scraping the floor | parry four, step out | rolling once |
 | The Feast | the sword raised point-down in both hands; the leap | parry the blade, leave the gilt round him | keeping your distance |
