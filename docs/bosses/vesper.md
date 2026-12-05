@@ -11,6 +11,15 @@ pose `vesperLens`): the glaive raised level overhead, a ring of light and four p
 at you and every prism fires (roll the lines). Mesh invariants: `tests/vesper-mesh.cjs` (13,917 triangles). Rush, 24
 default-bot fights: 19/24 in 65 s before, 20/24 in 64 s after.
 
+**Pass 355, her look's second pass** (judges at 5/10: "a robed mage", "the face too small to read"). Her head, mask, veil
+and crown grown 1.32x about the head bone (`HEAD_K`, the eyes moved with it); scale 2.1 to 2.4 (her reach is absolute; her height, so the vertical hit test, grows 14%); the
+royal-blue robe a deep midnight (`indigo` hue toward grey, `value` .55), the veil darker, the plate blackened (`steel`
+value .42); a mid-tone star-chart tabard down her front (`vellum`); 790 triangles cut from rings, the dial, the
+pauldrons and the veil (13,917 to 13,137). Her pier scene's close shot looks up at her mask past the glaive.
+Judges (`gemini-look`, three fresh, at the game camera and her two pier shots): 6/5/6, SCORE 2/3, FACE 3/3, COSTUME 3/3,
+met. Sheets: `vesper-355-before.jpg`, `vesper-355-after.jpg`; pier `docs/scorecard/now/glide-cv-gemini-s260.jpg`, `-s420.jpg`.
+Open (BACKLOG): a shin crosses the tabard in striding wind-ups; the eclipse's violet blurs her in the Lunar Tempest.
+
 
 The fourteenth and last boss of the roster through the system (`system.md`; PLAN item 6). Boss Rush's one contrast boss,
 not in Story. Data: `js/data/bosses/vesper.js` (boss id `vesper`, model `paleMeridian`); model: `tools/blender/vesper.py`;

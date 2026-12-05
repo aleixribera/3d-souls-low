@@ -23,7 +23,7 @@
 // 4.71 to her left, 1.57 to her right); `grip: false` frees her left hand for prism commands.
 
 // ---- her figure: built in Blender (tools/blender/vesper.py), one piece per bone ----------------------------------------
-const VESPER_TILE = { silver: 0.35, trim: 0.35, indigo: 0.32, silk: 0.28, hair: 0.3 };
+const VESPER_TILE = { silver: 0.35, trim: 0.35, indigo: 0.32, silk: 0.28, hair: 0.3, vellum: 0.3 };
 MODEL_DEFS.paleMeridian = {
   extends: 'ironKnight', faction: 'ironbound', budget: 'boss', fit: 1.0, limbSides: 8, rim: 0.6,
   proportions: { shoulderX: 0.36, torsoW: 0.23, torsoD: 0.17, armR: 0.062, legR: 0.084, headR: 0.12, handR: 0.058, footLen: 0.33 },
@@ -31,11 +31,12 @@ MODEL_DEFS.paleMeridian = {
   hidden: ['eclipse'],   // revealed in Phase 2 (Vesper, the Eclipsed)
   materials: {
     silver:  { tex: 'astralSilver', tint: 0xe6eef8, decay: 0.18, rim: 0.7 },
-    steel:   { tex: 'dentedSteel', tint: 0x4a5270, decay: 0.3, rim: 0.6 },   // (pass 300) dark steel armour: her white face and the gold crown read against it
+    steel:   { tex: 'dentedSteel', tint: 0x4a5270, decay: 0.3, rim: 0.6, value: 0.42 },   // (pass 355) blackened steel, not lavender: the plate sits a step under the vellum and the face
     trim:    { tex: 'astralSilver', tint: 0xffd47a, decay: 0.12, rim: 0.75 },   // (pass 300) gold: the crown, the lens, the cuffs
-    hair:    { tex: 'midnightCloth', tint: 0xf4f6ff, decay: 0.1, double: true, rim: 0.6 },
+    hair:    { tex: 'midnightCloth', tint: 0xf4f6ff, decay: 0.1, double: true, rim: 0.6, value: 0.45 },   // (pass 355) a dark veil framing the pale mask
     light:   { glow: 0xffe6a0 },   // (pass 300) the crown of light's rays
-    indigo:  { tex: 'midnightCloth', tint: 0xffffff, decay: 0.2, double: true, rim: 0.45 },
+    indigo:  { tex: 'midnightCloth', tint: 0xffe8c0, decay: 0.2, double: true, rim: 0.45, value: 0.55 },   // (pass 355) deep midnight, not royal blue: the pale face, the vellum and the gold carry the read
+    vellum:  { tex: 'astralSilver', tint: 0xd8d0c0, decay: 0.15, double: true, rim: 0.5, value: 0.72 },   // (pass 355) the star-chart tabard down her front, a mid tone under the face (judges: the white panel pulled the eye)
     silk:    { tex: 'midnightCloth', tint: 0xd8e0ff, decay: 0.18, double: true, rim: 0.5 },
     dark:    { tex: 'crackedLeather', tint: 0x262a3a, decay: 0.45 },
     blade:   { tex: 'dentedSteel', tint: 0xf4f8ff, decay: 0.12, rim: 0.85, steel: true },   // (pass 153) the crescents banded as steel in cel
@@ -55,7 +56,7 @@ MODEL_DEFS.paleMeridian = {
     haloA: ['trim', 'light', 'eclipse'],
     haloB: ['trim', 'crystal', 'eclipse'],
     spin: ['indigo', 'steel', 'trim'],
-    loinF: ['indigo', 'trim'], loinB: ['indigo', 'trim'],
+    loinF: ['vellum', 'trim'], loinB: ['indigo', 'trim'],
     capeA: ['indigo'], capeB: ['indigo'], capeC: ['indigo', 'trim'],
     armL: ['indigo', 'steel'], armR: ['indigo', 'steel'],
     elbowL: ['steel', 'silver.1', 'silver.2', 'indigo', 'trim'], elbowR: ['steel', 'silver.1', 'silver.2', 'indigo', 'trim'],
@@ -70,7 +71,7 @@ MODEL_DEFS.paleMeridian = {
   weapon: null,          // the Meridian Glaive is baked on the weapon bone
   grip: { span: [-0.52, 0.62], rest: [-1.18, 0.14, 0.0] },
   weaponRest: -0.95,
-  eyes: { color: 0xbfeaff, size: 0.015, spread: 0.03, at: [0, 0.116, 0.08], halo: 0.6 },   // (pass 300, judge: the face too small to read) burning eyes in the hollow sockets
+  eyes: { color: 0xbfeaff, size: 0.02, spread: 0.04, at: [0, 0.153, 0.1], halo: 0.7 },   // (pass 355) moved with the head, grown 1.32x about its bone (tools/blender/vesper.py HEAD_K)
   edgeTell: { slot: 'blade', size: 0.5, along: 0.9 },   // (pass 153) her wind-ups glow on the crescent, not as a wash behind her body
   tells: { hand: { bone: 'elbowL', at: [0, -0.34, 0.06], size: 0.7 } },
   halos: [
@@ -275,7 +276,7 @@ MODEL_DEFS.paleMeridian = {
   const VESPER = {
     id: 'vesper', model: 'paleMeridian', name: 'Gemini, the Lightkeeper',
     description: 'The Lightkeeper of Starspire, who stole the sky and keeps the stars in her lens. Her twin-crescent glaive plants floating silver prisms across the arena; when she raises her hand, every prism locks its sightline and fires a piercing lance of light at once. Deflect her blade and counter her to shatter the prisms. Past half her strength the eclipse opens: she steps through silver glass, and the sky cuts in crossfire.',
-    scale: 2.1, bulk: 0.96, radius: 0.72, color: 0x304068, weapon: 'spear', idle: 'sway',
+    scale: 2.4, bulk: 0.96, radius: 0.72, color: 0x304068, weapon: 'spear', idle: 'sway',
     visual: { skin: 0xd0dce8, roughness: 0.45, rim: 0.9 },
     // Tuned to the 1x Boss Rush base pace (measured with tools/rush-curve.cjs against Hollis & the roster).
     hp: 2950, poise: 210, speed: 3.35, turnRate: 3.8, trackRate: 2.2, approach: 0.68, kite: 0.14,

@@ -11,7 +11,9 @@
 // glide back's middle. Exit 1 when a glide has a cut, through or inside step.
 // --yaw=<deg>: the play camera turned that far off the walk as he walks in (a sideways walk never swings it, pass 325),
 // as when a fight left it there.
-// Usage: node tools/browser-lock.cjs run <pass> -- node tools/scene-glide.cjs [--tag=before] [--no-shots] [--only=cv-brann] [--yaw=90]
+// --at=<step,...>: a frame at those steps of the scene too (60 a second from its start), as glide-<scene>-s<step>.jpg: a
+// figure's own shots (pass 355: Gemini on the pier, --only=cv-gemini --at=260,420).
+// Usage: node tools/browser-lock.cjs run <pass> -- node tools/scene-glide.cjs [--tag=before] [--no-shots] [--only=cv-brann] [--yaw=90] [--at=260]
 require('../tests/low-priority.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -21,7 +23,7 @@ const { createServer } = require('../server/index.cjs');
 const flags = process.argv.slice(2), flag = n => (flags.find(f => f.startsWith(`--${n}=`)) || '').slice(n.length + 3);
 const yawOff = (+flag('yaw') || 0) * Math.PI / 180, tag = flag('tag') + (flag('yaw') ? `-yaw${flag('yaw')}` : ''), shots = !flags.includes('--no-shots'), only = flag('only');
 const out = process.env.OUT ? path.resolve(process.env.OUT) : path.join(__dirname, '..', 'docs', 'scorecard', 'now');
-const NEAR = 0.3;
+const NEAR = 0.3, AT = flag('at').split(',').filter(Boolean).map(Number);
 // where each scene is walked into from: [x, z, y hint, toward x, toward z] (the fights' ways in, tools/camera-walk.cjs)
 const FROM = {
   'cv-intro-beach': [-1, -87.4, 0], 'cv-intro-quay': [32, -39, 0], 'cv-intro-elite': [160.1, 95.3, 12], 'cv-intro-fort': [193.2, -6.1, 16],
@@ -138,10 +140,10 @@ function install(NEAR) {
       await page.evaluate(() => { __sg.collect(); __sg.st = { n: 0, prev: Game.cam.pos.clone(), cut: 0, through: 0, inside: 0, jerk: 0, steps: { in: 0, back: 0 }, first: {} }; });
       let r;
       do {
-        r = await page.evaluate(() => __sg.run([15]));
+        r = await page.evaluate(at => __sg.run([15, ...at]), AT);
         if (r.active && shots) {
           await page.evaluate(() => Game.render(1, CONFIG.step));
-          const at = r.n === 15 ? 'start' : 'back';
+          const at = r.n === 15 ? 'start' : AT.includes(r.n) ? 's' + r.n : 'back';
           await page.screenshot({ path: path.join(out, `glide-${id}-${at}${tag ? '-' + tag : ''}.jpg`), type: 'jpeg', quality: 82 });
         }
       } while (r.active);

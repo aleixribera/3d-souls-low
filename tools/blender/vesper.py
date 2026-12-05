@@ -1,6 +1,6 @@
 # Vesper, the Pale Meridian (Boss Rush / Practice): watcher of the glass observatory who measured the sky long after the
 # stars went out. One rigid mesh per game bone (js/rig.js skeleton at scale 1), named vesper:<bone>__<piece>[.n]. The
-# game scales her 1.92x. Rest pose: upright, arms hanging. Game axes (x = figure's left, y up, z forward), through G().
+# game scales her 2.4x (pass 355). Rest pose: upright, arms hanging. Game axes (x = figure's left, y up, z forward), through G().
 # Bones at rest: spin (0, .95, 0), chest (0, 1.0, 0), neck (0, 1.62, 0), head (0, 1.69, 0); arms at x +-.36, y 1.55,
 # elbows y 1.25, wrists .95; hips x +-.15, y .90, knees .45. Weapon (the Meridian Glaive) on `weapon` (origin right wrist,
 # haft along +z at y = WR - .045 for Rig.holdHaft). Extra bones: loinF (0, .93, .2), loinB (0, .93, -.2), capeA/B/C
@@ -21,7 +21,8 @@ begin({
     'trim':    (0.95, 0.76, 0.32),
     'hair':    (0.94, 0.95, 1.00),
     'light':   (1.00, 0.92, 0.62),
-    'indigo':  (0.10, 0.12, 0.36),
+    'indigo':  (0.06, 0.07, 0.18),     # (pass 355) a deep midnight, so her pale face, vellum front and gold carry the read
+    'vellum':  (0.80, 0.80, 0.86),     # (pass 355) the pale star-chart tabard down her front: a value break in the robe
     'silk':    (0.24, 0.28, 0.44),
     'dark':    (0.07, 0.08, 0.13),
     'blade':   (0.88, 0.93, 0.98),
@@ -100,7 +101,7 @@ def hair(bm):
         if math.cos(t) > .55: continue                                  # the face stays clear
         tube(bm, pts, [.036, .040, .034, .006], 7)
     blob(bm, (0, 1.885, -.040), .090, (1.0, .55, 1.0), 2)          # the parting, over the crown
-soft('head__hair', hair, 520, voxel=.010)
+soft('head__hair', hair, 440, voxel=.010)
 
 def crown_rays(bm):
     # a gold circlet and eleven rays, the right three snapped short: a crown that was once whole
@@ -120,6 +121,17 @@ def mask_eclipse(bm):
     for s in (-1, 1):
         tube(bm, [(s * .034, 1.806, .080), (s * .056, 1.770, .070), (s * .060, 1.720, .050)], [.0032, .0038, .0022], 4)
 hard('head__eclipse', mask_eclipse)
+
+# (pass 355, judges: "the face too small to read at the camera") the whole head, mask, veil and crown, grown about the
+# head bone, so the porcelain face is the brightest, biggest shape a player sees on her. The eyes in js/data/bosses/vesper.js
+# move with it (HEAD_K).
+HEAD_K = 1.32
+def grow_head():
+    piv = G(0, 1.69, 0)
+    for ob in pieces:
+        if ob.name.startswith('vesper:head__'):
+            for v in ob.data.vertices: v.co = piv + (v.co - piv) * HEAD_K
+grow_head()
 
 # ==== CHEST: fitted silver cuirass, sculpted gorget, sternum astrolabe dial, winged high collar, indigo coat ================
 CUI = [
@@ -141,9 +153,9 @@ def cui_at(a, y, out=0.0):
 
 def chest_dial(bm):
     c = cui_at(0, 1.36, .008)
-    p = arcpts((0, 1.36, c.z + .004), (.064, .064), 0, math.tau, 18, 'xy')
+    p = arcpts((0, 1.36, c.z + .004), (.064, .064), 0, math.tau, 14, 'xy')
     tube(bm, p, [.0075] * len(p), 4)
-    p2 = arcpts((0, 1.36, c.z + .005), (.038, .038), 0, math.tau, 14, 'xy')
+    p2 = arcpts((0, 1.36, c.z + .005), (.038, .038), 0, math.tau, 10, 'xy')
     tube(bm, p2, [.0045] * len(p2), 4)
     for k in range(8):
         t = k / 8 * math.tau
@@ -151,8 +163,8 @@ def chest_dial(bm):
         tube(bm, [(math.sin(t) * r0, 1.36 + math.cos(t) * r0, c.z + .004),
                   (math.sin(t) * r1, 1.36 + math.cos(t) * r1, c.z + .002)], [.006, .002], 4)
     # Gorget rim & shoulder filigree ribs
-    g = arcpts((0, 1.655, -.004), (.078, .074), 0, math.tau, 18, 'xz')
-    tube(bm, g, [.007] * len(g), 5)
+    g = arcpts((0, 1.655, -.004), (.078, .074), 0, math.tau, 14, 'xz')
+    tube(bm, g, [.007] * len(g), 4)
     for s in (-1, 1):
         pts = [tuple(cui_at(s * (.78 - .48 * k / 5), 1.53 - .40 * k / 5, .008)) for k in range(6)]
         tube(bm, pts, [.008, .007, .006, .006, .005, .005], 5)
@@ -213,9 +225,9 @@ hard('chest__trim.1', collar_trim)
 # round a broken gold ring, and the lens where she keeps the stars, a ring of seven caught stars ===========================
 def sun_ring(bm):
     cx, cy, cz = HALO_C
-    p = arcpts((cx, cy, cz), (.50, .50), -2.85, 2.85, 40, 'xy')        # broken at the bottom, behind her neck
-    tube(bm, p, [.022] * len(p), 5)
-    p2 = arcpts((cx, cy, cz - .02), (.56, .56), -2.6, 2.2, 26, 'xy')   # an outer ring, snapped on her right
+    p = arcpts((cx, cy, cz), (.50, .50), -2.85, 2.85, 30, 'xy')        # broken at the bottom, behind her neck
+    tube(bm, p, [.022] * len(p), 4)
+    p2 = arcpts((cx, cy, cz - .02), (.56, .56), -2.6, 2.2, 20, 'xy')   # an outer ring, snapped on her right
     tube(bm, p2, [.010] * len(p2), 4)
 hard('haloA__trim', sun_ring)
 
@@ -300,7 +312,7 @@ def front_tabard_at(u, v):
     fold = .018 * math.sin(u * 15) * (v ** .75)
     z = .192 + .062 * v - .40 * x * x + fold
     return (x, y, z)
-hard('loinF__indigo', lambda bm: sheet(bm, 12, 7, lambda u, v: front_tabard_at(u, v * .95)), outward=(0, .5, -.3))
+hard('loinF__vellum', lambda bm: sheet(bm, 12, 7, lambda u, v: front_tabard_at(u, v * .95)), outward=(0, .5, -.3))
 hard('loinF__trim', lambda bm: sheet(bm, 12, 1, lambda u, v: Vector(front_tabard_at(u, .89 + .06 * v)) + Vector((0, 0, .007))), outward=(0, .5, -.3))
 
 def back_skirt_at(u, v):
@@ -346,13 +358,13 @@ for s, n in ((1, 'L'), (-1, 'R')):
         # Smooth, sweeping gothic-celestial crescent shoulder mantle (distinct from ribbed knight pauldrons!)
         a0, a1 = (-.30, math.pi + .30) if s > 0 else (-math.pi - .30, .30)
         # Single sculpted elongated dome sweeping gracefully down the upper arm with a sharp outer crescent ridge
-        shell(bm, (x - s * .018, 1.515, 0), .128, .118, .132, -.55, 1.40, a0, a1, nu=14, nv=6,
+        shell(bm, (x - s * .018, 1.515, 0), .128, .118, .132, -.55, 1.40, a0, a1, nu=11, nv=5,
               warp=lambda p, a, e: (p[0] + s * .038 * math.exp(-((e - .2) / .45) ** 2),
                                     p[1] - .035 * max(0, -math.sin(e)),
                                     p[2]))
         if s > 0:
             # Left shoulder: soaring swept-back lunar crescent wing crest
-            shell(bm, (x + .078, 1.625, -.028), .118, .165, .096, -.25, 1.30, .35, 2.75, nu=12, nv=5,
+            shell(bm, (x + .078, 1.625, -.028), .118, .165, .096, -.25, 1.30, .35, 2.75, nu=10, nv=4,
                   warp=lambda p, a, e: (p[0] + .055 * max(0, math.sin(e)),
                                         p[1] + .048 * max(0, math.sin(e)),
                                         p[2] - .042 * max(0, math.sin(e))))

@@ -387,7 +387,7 @@ const CORVEL = (() => {
           // from his side (he faces you, so he falls across the shot), far enough back for all of him
           { time: 2.4, around: 'cv-brann', fall: 0.3, from: [10, 6, 3], to: [8.6, 5.2, 2.6], look: [0, 1.8, 0], lookTo: [0, 0.7, 0] },
           { time: 3, glideIn: 1.3, from: [96, 9, -50], to: [97.5, 7.4, -48.5], look: [108, 4.8, -40], lookTo: [108, 5, -40], title: 'Gemini, the Lightkeeper' },
-          { time: 2.6, from: [103, 4.8, -43.5], to: [103.6, 4.9, -43], look: [108, 5.4, -40], line: 'One down. Twelve to go, and then me.' },
+          { time: 2.6, from: [102.4, 5.6, -41.2], to: [102.9, 5.7, -40.9], look: [108, 6.9, -40], line: 'One down. Twelve to go, and then me.' },   // (pass 355) low, up at her mask: she stands 2.4x, her face near 7.4 m
           { time: 2.4, glideIn: 1.2, from: [96, 9, -42], to: [94, 8.6, -39], look: [87, 6, -28], lookTo: [87, 6, -26] },
         ] },
       ],
