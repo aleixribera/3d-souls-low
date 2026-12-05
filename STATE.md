@@ -12,7 +12,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 294 (Bosses): Aldric reworked; awaits Aleix.
 - 358, 360 (Bosses): looks cut 5/5/5: Bertil "a toy", Agathe "a stiff tube" (BACKLOG).
 - 313/315 (Story): tutorial met, Gull Rock a yard (`js/course.js`).
-- Story: S1-S3, S7 met; S4 under way; S5 recipe met (365).
+- Story: S1-S3, S7 met; S4 under way; S5 recipe met (365); S5 tools (366).
 - Aleix's notes (`docs/story/aleix-play-2026-12-04.md`): 1-9, 16, 17, 19 met (272-279).
 - Notes 12-13 part (283): no gates, ways lit, scenes glide back to the goal's glow, ship scene after each boss
   (`tests/way-finding.cjs`); open: reader 7/13, the squares (`docs/story/way-finding.md`).
@@ -27,7 +27,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Works
 
-- Glitch sweep (268): `tools/glitch-sweep.cjs`. Camera walk (278): `tools/camera-walk.cjs`.
+- Glitch sweep, camera walk, fresh-play, story-curve: `--level=<id>` (366).
 - Weapon check (239): `weaponFloor`; `node tools/weapon-probe.cjs <bossId>`.
 - Boss animation (pass 111): `via` in-between keys and `POSE_LIBRARY` (`js/data/pose-library.js`), checked by
   `tests/pose-via.cjs`; `tools/motion/` (clip to MediaPipe landmarks to rig fit to via keys); boss strips

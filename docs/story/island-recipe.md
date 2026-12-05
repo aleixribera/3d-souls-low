@@ -75,6 +75,8 @@ in a tool names an island. Two optional fields, both validated at load:
 - `approach: [x, z, facing]` on a zone: where `camera-walk --fight` and `glitch-sweep fights` put the player. Without
   it, 12 m from its first foe toward the way out of the fight before, facing him. Give one where that point lands
   somewhere wrong (Brann's: on the gangway, not the pier).
+- `ground: { room, from, gap, way }` on a zone: the arena `glitch-sweep roam --zone=<zone>` walks for real, rail by
+  rail and corner by corner (Brann's deck). Give one to every boss arena.
 
 Browsers through `node tools/browser-lock.cjs run <pass> -- <cmd>` (or `remote-test --pull docs/scorecard/now <cmd>`):
 - `node tools/camera-walk.cjs --level=<id> [--phone] [--fight=<zone> --secs=25] [--at=<step>,... --tag=before]`:
@@ -83,6 +85,8 @@ Browsers through `node tools/browser-lock.cjs run <pass> -- <cmd>` (or `remote-t
 - `node tools/glitch-sweep.cjs [walk] [zfight] [fights] --level=<id>`: camera inside geometry along the way
   (each fight's way in, or `walk` on a level without fights), z-fighting, figures pressed into each other in each
   fight (the boss's entrance, a boss a scene casts, left out). Exit 1 over `BARS`; `.scratch/glitch-sweep.json`.
+  `--zone=<zone>` (its level found from the data) fights only that zone, entrance included; with `roam` and a
+  `ground`, the player walks its arena: falls, rails, posts, air under the feet, stuck.
 - `node tools/fresh-play.cjs --level=<id>`: a draft of the island from its start, walked (A* on its floor) and
   fought by the test bot to its boss's fall and the result: stuck, falls, fight sizes, quiet stretches, a forced death
   at the first checkpoint, text overlaps, console. Frames `fresh-*.jpg` and `fresh-play.txt` in `OUT` (default
