@@ -191,7 +191,8 @@ side by side, and each should feel like the main event.
   also allows the player to move the camera, keep both systems working always"). The game is taught and fully playable
   with two hands on the keyboard (2026-12-04: "Keep these keybinds, 2 hands on the keyboard"), the camera turning
   itself; with a mouse, its buttons attack and counter and it turns the camera, the automatic camera easing back when
-  it rests. Neither is ever required.
+  it rests. Neither is ever required. A controller is as well supported, in the layout of the Batman and Shadow of War
+  games ("controller should be very well supported, copy Batman and Shadow of War inputs").
 - **A camera that never fights the player,** as in the Souls games: never cut off around corners, on stairs or in
   tight places (Aleix, 2026-12-04: "look at souls gameplay and see how the camera facilitates movement"). Every
   scene glides back to the play camera with no cut and leaves the player facing the objective ("smoothly

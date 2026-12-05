@@ -55,6 +55,17 @@ better way, never the goals (one system, no magic healing, fair signals, keyboar
   page keeps its fake lock, `js/boot.js`). Phone and pad keep their own controls.
 - The tutorial shows the keys of whichever the player last used (a mouse click shows mouse prompts).
 
+## Controller, as well supported as the keyboard (Aleix, 2026-12-05)
+
+- "Also, controller should be very well supported, copy Batman and Shadow of War inputs." Their layout (Xbox names;
+  the same buttons on a PlayStation pad):
+  - **X** attack (zips, as J); **Y** counter (as L), held to block; **B** the combo special (as E: stun, takedown);
+    **A** jump, and A twice quickly the dodge/roll (their evade), Shift's job; **left stick** move, **right stick**
+    the camera (as the mouse: eases back to automatic when it rests); **RB** interact, light a lantern; **Start** pause.
+  - The pad's current bindings in `js/input.js` move to this layout; no mouse or key needed anywhere, menus included.
+- Prompts and the tutorial show pad buttons when a pad was last used; rumble on landed hits, counters and takedowns
+  (light, off with reduced motion). Check: the tutorial and Corvel played start to finish on a pad alone.
+
 ## Signals: one colour language, taught
 
 - Aleix: "there is nothing that teaches the dodge/block colors red/blue. I think we should get rid of this mechanic,
