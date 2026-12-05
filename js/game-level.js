@@ -39,15 +39,21 @@ function levelMight(L, e, own) {
 //          takes the dash held (Player.update)
 // A fight opts in (its zone): `hear` (0-4: its foes hear a noise within its reach x hear; a Temple Dog's 2.5, asleep 0.6)
 // and `still` (true: stepping into its ground does not wake them; noise, a foe that sees you, or a blow does). Any other
-// source (a bell's toll) calls noise.make. Emits `noise` ({ x, y, z, r, kind }) for the view and `alert` for each foe it woke.
+// source (a bell's toll) calls noise.make. Emits `noise` ({ x, y, z, r, kind, shown }) for the view and `alert` for each foe it woke.
+// (pass 457, Aleix's note 5 of 2026-12-05 night: "Improve the detection areas for all enemies everywhere") Every Story
+// level hears by default: a level without its own `noise` runs CONFIG.noise.story, where every foe hears at its `hear`
+// (no zone needs to opt in), a fight's blows bring the foes near it that had not noticed, and a foe's cry as it notices
+// calls its friends. Only a level's own noise is drawn as rings (`shown`); `noise: false` turns hearing off.
 const noise = (() => {
   const heard = [];   // the noises made since the last step (reused); `make` queues only while a level with noise runs
   let n = 0, on = null;
   const bodies = new Map();   // per player (its id, else the body): where it stood last step, mid-dodge, the run's clock;
                               // kept here, as the lobby rebuilds its players' stand-ins every tick (review, pass 388)
   const nearest = (list, x, z) => { let b = null, d = Infinity; for (const p of list) { if (!p.alive()) continue; const q = Math.hypot(p.x - x, p.z - z); if (q < d) { d = q; b = p; } } return b; };
+  // The noise level `L` runs on: its own, or (a Story level) the default; null for none.
+  const of = L => !L || L.noise === false ? null : L.noise || (L.story ? CONFIG.noise.story : null);
   function make(x, y, z, r, kind) {
-    if (typeof events !== 'undefined') events.emit('noise', { x, y, z, r, kind });
+    if (typeof events !== 'undefined') events.emit('noise', { x, y, z, r, kind, shown: !on || !!on.noise });
     if (!on) return;
     const q = heard[n] || (heard[n] = {}); n++;
     q.x = x; q.y = y; q.z = z; q.r = r; q.kind = kind;
@@ -57,7 +63,7 @@ const noise = (() => {
   // A `still` zone's fighters wake on entering only once one of them is up; any other zone's wake as ever.
   const stirs = z => !z.still || z.actors.some(a => a.alive() && !unaware(a));
   function step(level, enemies, players, dt) {
-    const N = level && level.noise;
+    const N = of(level);
     if (!N) { on = null; n = 0; return; }
     if (on !== level) { on = level; bodies.clear(); }
     for (const p of players) {
@@ -84,8 +90,9 @@ const noise = (() => {
       const q = heard[i], by = nearest(players, q.x, q.z);
       if (!by) break;
       for (const e of enemies) {
-        if (!(e.hear > 0) || !e.alive() || !unaware(e)) continue;
-        if (Math.hypot(e.x - q.x, e.y - q.y, e.z - q.z) > q.r * e.hear) continue;
+        const hear = e.hear > 0 ? e.hear : level.noise ? 0 : N.hear;   // its zone's hearing; on the default, every foe's
+        if (!(hear > 0) || !e.alive() || !unaware(e)) continue;
+        if (Math.hypot(e.x - q.x, e.y - q.y, e.z - q.z) > q.r * hear) continue;
         if (e.wake(by)) {
           e.huntTime = Math.max(e.huntTime || 0, N.hunt || 0);
           e.noiseUp = true;   // drawn by a noise: its own cry is the alert's, not a second noise
@@ -96,7 +103,7 @@ const noise = (() => {
     }
     n = 0;   // heard; a noise made between steps (a bell's toll) waits for the next one
   }
-  return { step, make, stirs, unaware };
+  return { step, make, stirs, unaware, of };
 })();
 
 // ---- Bells (pass 391; docs/islands/hushfall/sheet.md "The bells fight on your side, fairly", CONFIG.bells) -------------

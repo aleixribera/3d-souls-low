@@ -250,7 +250,7 @@ const AUREL = (() => {
     placeSpot('customs', PL.customs, ST['quay-customs'], ST['customs-souk']),
     placeSpot('souk', PL.souk, ST['customs-souk'], ST['souk-square']),
     placeSpot('square', PL.square, ST['souk-square'], ST['square-mint'], { r: 18 }),
-    placeSpot('mint', PL.mint, ST['square-mint'], ST['mint-bazaar'], { r: 18, lantern: lanternOn(ST['mint-bazaar'], 8) }),
+    placeSpot('mint', PL.mint, ST['square-mint'], ST['mint-bazaar'], { r: 18, lantern: lanternOn(ST['mint-bazaar'], 3.5) }),   // (pass 457, note 6) at the stair's foot, where every way up passes
     placeSpot('bazaar', PL.bazaar, ST['mint-bazaar'], ST.alley),
     { id: 'alley', at: ST.alley.mid, y: 6, r: 7, from: ST.alley.from, trigger: ST.alley.outline, way: { x: r3(ST.alley.to[0] + ST.alley.dir[0] * 2), z: r3(ST.alley.to[1] + ST.alley.dir[1] * 2), along: r3(Math.atan2(ST.alley.dir[0], -ST.alley.dir[1])), width: 16 } },
     placeSpot('caravan', PL.caravan, ST.alley, ST['caravan-landing'], { r: 16 }),

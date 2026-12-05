@@ -733,7 +733,7 @@ globalThis.host = (() => {
     if (typeof lampLight !== 'undefined' && lampLight.on(Game)) lampLight.update(Game, CONFIG.step, true);   // (pass 447) the lamps turn here, their clock told to every browser (js/lamp-light.js)
     if (typeof drill !== 'undefined' && drill.on(Game) && living.length) drill.update(Game, CONFIG.step, living);   // (pass 431) a zone's ranks keep their caller's time (js/drill.js)
     if (Game.level.gilt) gilt.step(Game.level, Game.enemies, [], CONFIG.step);   // (pass 433) the gilt: foes gild here; each browser gilds its own player (multiplayer.js)
-    if (Game.level.noise) noise.step(Game.level, Game.enemies, players, CONFIG.step);   // (pass 388) a level's `noise`: what is heard wakes foes (js/game-level.js)
+    if (noise.of(Game.level)) noise.step(Game.level, Game.enemies, players, CONFIG.step);   // (pass 388) a level's `noise`: what is heard wakes foes (js/game-level.js)
     if (Game.level.heat) groundHeat.step(Game.level, Game.enemies, players, CONFIG.step, []);   // (pass 437) the ground's heat: vents planted and foes burned here; each browser burns its own player (multiplayer.js)
     if (Game.level.wind) wind.step(Game.level, Game.enemies, [], CONFIG.step);   // (pass 432) the gusts: foes pushed here; each browser pushes its own player (multiplayer.js)
     for (const z of Game.zones) {

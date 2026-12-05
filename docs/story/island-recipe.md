@@ -132,6 +132,10 @@ Node only (no browser):
   unseen. Each mark over a foe is explained where it first shows, or cut (note 6).
 - **Fight sizes:** the island's call under freeflow: crowds around a few specials, sized by the place and the fight
   (the old "1 or 2 at once" rule is gone, 2026-12-05). Each foe stands where the place explains it and hides no other in a scene shot (note 7). Check: `fresh-play`'s fight sizes; a frame per shot.
+- **Foes notice as people would** (Aleix's note 5, 2026-12-05 night): every foe sees ahead and hears a run, a fight's
+  blows and a friend's cry (the Story default, `CONFIG.noise.story`; an island's own `noise` replaces it); none waits
+  idle while a friend is hit nearby, none appears out of nothing in view. Check: `node tools/foe-sense.cjs <id>` (late,
+  idle, popped), driven to none; each event names the foe and where.
 - **The weapon check** on every new foe: grip, angle through the swing, the hit where the weapon is. Check:
   `node tools/weapon-probe.cjs <id>` and `tools/weapon-sheet.cjs`; `tools/door-probe.cjs <id>` for reach into the player.
 - **The model:** Blender from the closest finished figure; built with
@@ -161,6 +165,10 @@ Node only (no browser):
   cost too much walking (usually one mid-level, more on a big island); lit with F, the only full refill (no heals);
   foes before it stay dead, foes after it return. Why: VISION. Check: `tests/story-checkpoints.cjs`; `fresh-play`'s `respawn`. If a
   death costs a walk long enough to feel like a chore (pass 338 found one), shorten the stretch first.
+- **Each lantern on the way** (note 6, 2026-12-05 night: "easy to miss and sometimes on weird places"): beside the line
+  every player walks between two fights, at a place that explains a lamp (a camp, a gate, a shrine, a landing), its glow
+  seen from the approach. Check: `fresh-play --pass-by` (part of `tools/foe-sense.cjs`) lights every lantern without
+  walking to one; a missed one is listed with where the walk came closest.
 
 ## 7. Camera shots and glides
 

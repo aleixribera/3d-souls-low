@@ -99,8 +99,10 @@ const lanternView = (() => {
       const k = still ? 0 : Math.sin(t * 9 + P.seed) * 0.5 + Math.sin(t * 23 + P.seed * 1.7) * 0.3;
       const level = (P.lit ? 1 : C.dim) * (1 + k * C.flicker) + P.flare * 0.8;
       P.glassMat.color.copy(P.color).multiplyScalar(level * (P.lit ? 2.2 : 1.2));   // past white lit, so bloom catches it
-      const s = C.glow * (P.lit ? 1 : 0.55) * (1 + P.flare * (still ? 0.3 : 1)) * (1 + k * C.flicker * 0.5);
-      P.glow.scale.setScalar(s); P.glow.material.opacity = P.lit ? 0.85 : 0.55;
+      const near = C.glow * (P.lit ? 1 : 0.7) * (1 + P.flare * (still ? 0.3 : 1)) * (1 + k * C.flicker * 0.5);
+      // (pass 457, note 6) seen from afar: the halo keeps a size on screen however far off, an ember down the way
+      const far = camera.position.distanceTo(P.g.position) * C.far * (1 + k * C.flicker * 0.5);
+      P.glow.scale.setScalar(Math.max(near, far)); P.glow.material.opacity = P.lit ? 0.85 : 0.7;
     }
   }
   Game.renderHooks.push(render);

@@ -101,6 +101,20 @@
     const brann = zone('cv-brann').actors[0];
     expect.ok(brann && brann.alive() && brann.def.id === 'pillagerCaptain' && Math.abs(brann.home.y - 5) < 0.6, 'Brann waits on his own deck');
   }));
+  // (pass 457, Aleix's note 6: "Lanterns are easy to miss") walked past, an unlit lantern catches without a stop
+  test('Corvel: a lantern catches as he walks past it, not from afar, not with a foe on him', () => aside(() => {
+    start();
+    const order = L().gated.map(g => g.id);
+    for (const id of order.slice(0, order.indexOf('cv-square') + 1)) win(id);
+    const b = lantern('cv-square'), R = CONFIG.lantern.pass, out = Math.atan2(b.spawn.x - b.x, b.spawn.z - b.z);
+    const at = d => [b.x + Math.sin(out) * d, b.z + Math.cos(out) * d];
+    const [fx, fz] = at(R + 3); sim.place(fx, fz, world.floorY(fx, fz, 40)); sim.step(10);
+    expect.ok(!b.lit, `${R + 3} m off it stays unlit`);
+    Game.player.hp = Math.floor(Game.player.maxHp / 2);
+    const [nx, nz] = at(R - 1.5); sim.place(nx, nz, world.floorY(nx, nz, 40)); sim.step(3);
+    expect.ok(b.lit && storyRun.run.checkpoint === 'cv-square', 'passing within its reach lights it: the checkpoint');
+    expect.ok(Game.player.hp === Game.player.maxHp && Game.player.state !== PS.REST, 'health full, and he walks on (no rest)');
+  }));
   test('Corvel: the first lantern plays its short scene once, and teaches itself', () => aside(() => {
     start();
     const order = L().gated.map(g => g.id);

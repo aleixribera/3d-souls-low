@@ -691,10 +691,16 @@ class Enemy {
         const hx = this.home.x - this.x, hz = this.home.z - this.z, hd = Math.hypot(hx, hz);
         // Back to the chase only well inside its leash (else it flickers in place, alerting every step).
         if (engage && playerFromHome <= this.homeLeash * CONFIG.ai.leashResume) { this.setState(ES.CHASE); break; }
+        // (pass 457, note 5) never home past him: one he walks up to turns and fights a while, past its leash
+        if (sees && reach && dist <= V.close && !this.arena) { this.huntTime = Math.max(this.huntTime, V.closeHunt); this.setState(ES.CHASE); break; }
         // (pass 407) No nearer home in E.returnGiveUp s (it walks straight: another floor or a wall between): set back home.
         if (this.stateTime <= dt || hd < this.homeBest - 0.3) { this.homeBest = hd; this.homeSince = this.stateTime; }
         const lost = this.stateTime - this.homeSince > E.returnGiveUp && !(this.pinned > 0);   // a pinned one has its place put back after its step
-        if (lost) { this.x = this.px = this.home.x; this.z = this.pz = this.home.z; this.y = this.py = this.home.y; this.vx = this.vz = 0; }
+        // (pass 457, note 5: never "appearing out of nothing") set home only out of the player's sight range; near him, where
+        // it stands becomes its post, so nobody sees it blink back
+        const seen = lost && Math.hypot(player.x - this.x, player.z - this.z) < CONFIG.cull.enemyRange;
+        if (seen) { this.home.x = this.x; this.home.z = this.z; this.home.y = this.y; }
+        else if (lost) { this.x = this.px = this.home.x; this.z = this.pz = this.home.z; this.y = this.py = this.home.y; this.vx = this.vz = 0; }
         if (lost || hd < E.homeArrive) {   // home: the fight is over, its guard whole again (js/finisher.js)
           this.yaw = this.home.yaw; this.setState(this.home.state); FoeMoves.home(this);
           this.posture = 0;

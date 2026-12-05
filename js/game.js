@@ -193,9 +193,24 @@ const Game = {
   // the kills so far stay down. Nothing comes back to life (no respawn as a bonfire's): its zone's fight is just won. The
   // Story frame keeps the checkpoint and the save (js/story-run.js, the 'rest' event); online the server keeps the
   // party's (js/lobby-sim.js), and this only heals this body.
-  restAtLantern(p, b) {
+  // (pass 457, Aleix's note 6 of 2026-12-05 night: "Lanterns are easy to miss") An unlit lantern catches as the player
+  // walks past it, within CONFIG.lantern.pass m of its post on its floor with no foe on him: lit, health full, his
+  // checkpoint, as F would, but he walks on (no rest). F still rests at a lit one. Alone only (online keeps its own).
+  passLantern() {
+    const p = this.player;
+    if (this.kind !== 'level' || !p.alive() || !p.isFree() || (typeof multiplayer !== 'undefined' && multiplayer.active())) return;
+    const R = CONFIG.lantern.pass;
+    for (const b of world.bonfires) {
+      if (!b.lantern || b.lit || Math.hypot(b.x - p.x, b.z - p.z) > R || Math.abs(world.floorY(b.x, b.z, b.y) - p.y) >= CONFIG.height.reach) continue;
+      if (this.enemies.some(e => !e.training && e.alive() && e.awake() && !e.in('unaware') && Math.hypot(e.x - p.x, e.z - p.z) < CONFIG.rest.blockRange && !gateBetween(e, p))) return;
+      this.restAtLantern(p, b, true);
+      return;
+    }
+  },
+  restAtLantern(p, b, passing = false) {
     const first = !b.lit;
-    p.refill(); p.vx = p.vz = 0; p.setState(PS.REST);
+    p.refill();
+    if (!passing) { p.vx = p.vz = 0; p.setState(PS.REST); }
     b.lit = true;
     if (!(typeof multiplayer !== 'undefined' && multiplayer.active())) {
       this.spawn = { ...b.spawn };
@@ -316,6 +331,7 @@ const Game = {
     }
     this.updateLock(dt);
     if (input.peek('rest') && this.restWins()) { input.consume('rest'); this.tryRest(); }
+    else this.passLantern();   // (pass 457) an unlit lantern on the way catches as he passes
     const live = this.enemies.filter(e => e.alive());
     const alerting = this.kind === 'level' && this.level.alert;
     const unaware = alerting ? new Set(live.filter(e => e.in('unaware') || e.state === ES.DORMANT)) : null;
@@ -339,7 +355,7 @@ const Game = {
     arenaKit.step(this, dt, this.kind === 'level' ? null : p, [p]);   // the arena kit (js/arena-kit.js); a level's own rules burn its player
     if (this.kind === 'level' && this.level.bells) bells.step(this.level, this.enemies, this.allies(), dt, this.zones);   // (pass 391) a level's `bells`; its toll is a noise, heard below
     if (this.kind === 'level' && this.level.gilt) gilt.step(this.level, this.enemies, this.allies(), dt);   // (pass 433) a level's gilt: what holds still turns to gold (js/gilt.js)
-    if (this.kind === 'level' && this.level.noise) noise.step(this.level, this.enemies, this.allies(), dt);   // (pass 388) a level's `noise` (js/game-level.js)
+    if (this.kind === 'level' && noise.of(this.level)) noise.step(this.level, this.enemies, this.allies(), dt);   // (pass 388) a level's `noise` (js/game-level.js)
     if (this.kind === 'level' && this.level.heat) groundHeat.step(this.level, this.enemies, this.allies(), dt);   // (pass 437) a level's `heat`: the mountain breathes, a lava channel flooding on its beat (js/ground-heat.js)
     if (this.kind === 'level' && this.level.wind) wind.step(this.level, this.enemies, this.allies(), dt);   // (pass 432) a level's gusts (js/wind.js), taking effect from the next step's movement
     if (alerting) this.spreadAlert(unaware);

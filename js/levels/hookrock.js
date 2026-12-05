@@ -144,7 +144,7 @@ const HOOKROCK = (() => {
     { id: 'gallery-end', at: [76, 32], y: 10, trigger: GALLERY_N, from: [78, 6], way: { x: 75, z: 46, along: 'x', width: 22 } },
     // the miniboss; checkpoint 1 at the top of the Laundry Stair, his gallery behind you
     { id: 'laundry', at: [70, 70], y: 10, trigger: LAUNDRY, from: [75, 46], way: { x: 44, z: 74, along: 'z', width: 16 },
-      lantern: { x: 47, z: 74, yaw: r3(-E) } },
+      lantern: { x: 47, z: 71, yaw: r3(-E) } },   // (pass 457, note 6) 3 m nearer the walk out: it went by 7 m off
     { id: 'mess', at: [2, 80], y: 18, trigger: MESS, from: [28, 74], way: { x: -29, z: 80, along: 'z', width: 30 } },
     { id: 'kitchens', at: [-48, 74], y: 18, trigger: KITCHENS, from: [-29, 80], way: { x: -58, z: 48, along: 'x', width: 16 } },
     { id: 'gale', at: [-64, 12], y: 26, trigger: GALE_N, from: [-58, 30], way: { x: -64, z: -6, along: 'x', width: 30 } },

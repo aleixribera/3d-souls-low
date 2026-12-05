@@ -1262,9 +1262,9 @@ function validateData({ visual = true } = {}) {
     need(RA && ['hold', 'drain'].every(k => num(RA[k]) && RA[k] > 0) && ['light', 'heavy', 'counter', 'opening', 'bossCounter'].every(k => num(RA[k]) && RA[k] >= 0 && RA[k] < 1)
       && (!RA.lastChance || (num(RA.lastChance.left) && RA.lastChance.left > 0 && RA.lastChance.left < 1 && num(RA.lastChance.grace) && RA.lastChance.grace >= 0)),
       'CONFIG.rally: hold (s) and drain (a share of the bar a second) above 0; light, heavy, counter, opening and bossCounter shares of the bar, 0 or more and under 1; lastChance (or null) { left: a share of the bar above 0 and under 1, grace: s }.');
-    need(LA && ['ahead', 'range', 'dim', 'glow'].every(k => num(LA[k]) && LA[k] > 0) && num(LA.flicker) && LA.flicker >= 0 && LA.flicker < 1 && LA.ahead < LA.range
+    need(LA && ['ahead', 'range', 'dim', 'glow', 'far', 'pass'].every(k => num(LA[k]) && LA[k] > 0) && num(LA.flicker) && LA.flicker >= 0 && LA.flicker < 1 && LA.ahead < LA.range
       && LA.looks && Object.values(LA.looks).length && Object.values(LA.looks).every(l => l && hex(l.glass) && Object.values(l).every(hex)),
-      'CONFIG.lantern: ahead (under range), range, dim and glow above 0, flicker 0 to under 1; each look a set of hex colours with its glass.');
+      'CONFIG.lantern: ahead (under range), range, dim, glow, far and pass above 0, flicker 0 to under 1; each look a set of hex colours with its glass.');
     const GS = CONFIG.fx && CONFIG.fx.guardCrackShake, burst = b => b && num(b.color) && Number.isInteger(b.count) && b.count >= 0 && num(b.speed) && b.speed >= 0;
     need(F.shake && num(F.shake.time) && F.shake.time >= 0 && num(F.shake.amp) && F.shake.amp >= 0
       && num(F.camera.push) && F.camera.push >= 0 && F.camera.push < 1 && num(F.camera.lower) && F.bursts && ['enter', 'exit', 'step'].every(k => burst(F.bursts[k]))
@@ -1367,7 +1367,7 @@ function validateData({ visual = true } = {}) {
         `${where}: wind takes calm and gust ([min, max] s, 0 to 60), push (m/s: the player's share of it under his walk, so he can always walk into it), fling (m/s², 0 to 60), first (s), dirs ([rad]), seed (whole), mills ([[x, z, tall, yaw?]], js/wind-view.js) and flags ([[x, z, y]]).`);
       need(W.gust && W.gust[0] > CONFIG.wind.rise + CONFIG.wind.fall - 1e-9 || !Array.isArray(W.gust), `${where}: a gust blows longer than it takes to rise and fall (CONFIG.wind).`);
     }
-    if ('noise' in L) {   // (pass 388) what a level's players are heard doing (js/game-level.js noise)
+    if ('noise' in L && L.noise !== false) {   // (pass 388) what a level's players are heard doing (js/game-level.js noise); false: deaf (pass 457)
       const N = L.noise, keys = ['run', 'roll', 'blow', 'shout', 'hunt', 'creep', 'toll'];
       need(N && typeof N === 'object' && Object.keys(N).every(k => keys.includes(k)) && Object.values(N).every(v => typeof v === 'number' && v >= 0 && v <= 120),
         `${where}: noise takes only ${keys.join(', ')}, each a number from 0 to 120 (m; hunt in s).`);
@@ -1508,7 +1508,10 @@ function validateData({ visual = true } = {}) {
   need(AI.kite >= 0 && AI.kite <= 1 && AI.leashResume > 0 && AI.leashResume <= 1 && Se.speedMul > 0 && nonNeg(Se.arrive) && nonNeg(Se.look) && Se.max > 0,
     'CONFIG.ai: kite must be 0..1, leashResume above 0 and at most 1, search.speedMul and search.max above 0, search.arrive and search.look 0 or more.');
   need(CONFIG.enemy.returnGiveUp > 0, 'CONFIG.enemy.returnGiveUp (s a foe walking home may get no nearer) must be above 0.');   // (pass 407)
-  need(Vi.cone > 0 && Vi.cone <= Math.PI && nonNeg(Vi.near), 'CONFIG.vision: cone must be above 0 and at most pi (rad), near 0 or more.');
+  need(Vi.cone > 0 && Vi.cone <= Math.PI && nonNeg(Vi.near) && nonNeg(Vi.close) && nonNeg(Vi.closeHunt), 'CONFIG.vision: cone must be above 0 and at most pi (rad), near, close and closeHunt 0 or more.');
+  { const NS = CONFIG.noise.story;   // (pass 457) a Story level's hearing by default (js/game-level.js noise)
+    need(NS && ['run', 'roll', 'blow', 'shout', 'hunt'].every(k => nonNeg(NS[k]) && NS[k] <= 120) && NS.hear > 0 && NS.hear <= 4,
+      'CONFIG.noise.story: run, roll, blow, shout and hunt from 0 to 120 (m; hunt in s), hear above 0 and at most 4.'); }
   const Pl = CONFIG.player, Mo = Pl.momentum;
   need(Mo && num(Mo.carryTime) && Mo.carryTime > 0 && num(Mo.flowSteer) && Mo.flowSteer > 0 && num(Mo.flowOut) && Mo.flowOut >= 0 && Mo.flowOut <= 1,
     'CONFIG.player.momentum: carryTime (s) and flowSteer (rad/s) above 0, flowOut from 0 to 1 (of the recovery).');

@@ -113,7 +113,8 @@ const GUSTSTRAIT = (() => {
   const spot = (id, o = {}) => { const P = PL[id], i = ORDER.indexOf(id), inW = i > 0 ? WALKS[ORDER[i - 1]] : null;
     return { id, at: P.c, y: P.y, r: 12, from: inW ? inW.to : [P.c[0] - 14, P.c[1] - 6], trigger: P.outline, way: way(WALKS[id], 14), ...o }; };
   // a lantern `back` m before the way on and `side` m to its left, off the line the player walks (pass 432's camera walk: one on it hid him)
-  const lanternOut = (id, back = 4, side = 4) => { const W = WALKS[id]; return { x: r3(W.from[0] - W.dir[0] * back - W.dir[1] * side), z: r3(W.from[1] - W.dir[1] * back + W.dir[0] * side), yaw: r3(Math.atan2(W.dir[0], W.dir[1])) }; };
+  // but beside it, so the walk passes it (pass 457, note 6: at 4 m aside the walk to the vane went by it unlit)
+  const lanternOut = (id, back = 4, side = 2) => { const W = WALKS[id]; return { x: r3(W.from[0] - W.dir[0] * back - W.dir[1] * side), z: r3(W.from[1] - W.dir[1] * back + W.dir[0] * side), yaw: r3(Math.atan2(W.dir[0], W.dir[1])) }; };
   const SPOTS = [
     spot('quay', { at: [8, 3] }),
     spot('tollgate'), spot('mill-1'), spot('lock-1', { r: 10 }), spot('weigh'),

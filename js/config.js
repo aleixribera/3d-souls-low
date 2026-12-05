@@ -361,7 +361,10 @@ const CONFIG = {
   // `stone` a moss-grown stone lamp (Mosshorn), `buoy` a striped buoy lamp on a pile (Hook Rock), `bell` a lamp hung
   // under a small bronze bell (Hushfall). `glass`: the flame's colour; `dim` its brightness unlit (seen from afar all the
   // same), 1 lit; `glow` the halo's size (m) lit.
-  lantern: { ahead: 1.8, range: 2.6, dim: 0.35, glow: 3.2, flicker: 0.08,
+  // (pass 457, note 6: "Lanterns are easy to miss") `far`: its halo never looks smaller than at this many m per m of
+  // distance, so an unlit one reads from the approach as a warm point down the way; `pass`: m from its post an unlit one
+  // catches as the player walks by (Game.passLantern)
+  lantern: { ahead: 1.8, range: 2.6, dim: 0.5, glow: 3.2, flicker: 0.08, far: 0.07, pass: 6,
     looks: { post: { wood: 0x4a3222, iron: 0x24221f, glass: 0xffb24a },
              stone: { stone: 0x7c7a6c, moss: 0x4e6a3a, glass: 0xffc05a },
              buoy: { buoy: 0xb8312a, band: 0xe8e0cc, iron: 0x24221f, wood: 0x3e2a1c, glass: 0xffa840 },
@@ -734,7 +737,10 @@ const CONFIG = {
   alert: { radius: 14 },
   // (pass 388) A level's `noise` (js/game-level.js): a run is heard once it is past `runAbove` x walking pace, every
   // `runEvery` s (a move faster than `runBelow` m/s is a respawn or a checkpoint, not a run); the view draws each noise as a faint ring as wide as it carries (`ring`: its colour and opacity).
-  noise: { runAbove: 1.12, runBelow: 30, runEvery: 0.5, ring: { color: 0xf4ecd8, peak: 0.16 } },
+  noise: { runAbove: 1.12, runBelow: 30, runEvery: 0.5, ring: { color: 0xf4ecd8, peak: 0.16 },
+    // (pass 457) a Story level without its own `noise` hears this (m as a level's; `hear`: every foe's share of it):
+    // a run heard close by, a fight's blows a little further, a foe's cry as it notices calling its friends round it
+    story: { run: 7, roll: 5, blow: 12, shout: 16, hunt: 6, hear: 1 } },
   // (pass 431) the drill's count, seen (js/drill.js, js/boot.js): a ring at the caller's feet each beat, `r` m; the count's last beat, the call, wider and gold
   drill: { ring: { r: 2.2, call: 4.5, color: 0xf2e6c8, callColor: 0xffc850, peak: 0.2 } },
   // (pass 447) a level's lamps (js/lamp-light.js): the server tells its lamp clock to every browser each `sync` s
@@ -788,7 +794,9 @@ const CONFIG = {
   riot: { start: 22, near: 6, notice: 1.6, brawl: 0.4, floor: 0.35, harm: 1, padSlack: 0.25, pace: 2.5 },
   // Unaware enemies (idle, patrolling or walking home) see the player only within `cone` rad either side of their
   // facing (or within `near` m, bumping into them). Once fighting, or searching, they see all round.
-  vision: { cone: 1.1, near: 1.2 },
+  // (pass 457, note 5) `close`: m within which a foe walking home turns on a player it sees, past its leash too, and
+  // hunts him `closeHunt` s (no foe walks home past him); a fresh-play counted foes on their way home ignoring him at arm's length
+  vision: { cone: 1.1, near: 1.2, close: 5, closeHunt: 5 },
   // Enemy attack choice (js/enemy.js). An attack's chance is its own `chance` per second, else the default for its
   // kind below (an attack of several kinds takes the lowest). Once its cooldown is over, an enemy facing the player
   // strikes at once if a basic close attack (no `minRange`, no kind below) reaches, picking among its close attacks in

@@ -280,7 +280,7 @@ const CORVEL = (() => {
     { id: 'market', at: [60, 20], y: 0, r: 16, trigger: MARKET, from: [35, 6], way: { x: 65, z: 47, along: 'x', width: 14 } },
     { id: 'stair-head', at: [65, 64], y: 6, r: 10, trigger: TERRACE, from: [65, 56], way: { x: 66, z: 72, along: 'x', width: 30 } },
     { id: 'square', at: [65, 90], y: 6, r: 18, trigger: SQUARE, from: [66, 74], way: { x: 104, z: 87, along: 'z', width: 14 },
-      lantern: { x: 108, z: 87, yaw: E } },
+      lantern: { x: 108, z: 89.5, yaw: E } },   // (pass 457, note 6) nearer the climb out of the square: the walk went by 6.5 m off
     { id: 'elite', at: [172, 92], y: 12, r: 20, trigger: CHURCH, from: [142, 87], way: { x: 189, z: 64, along: 'x', width: 14 } },
     { id: 'cliff', at: [189, 38], y: 14.36, yAt: z => r3(16 - 4 * (z - 20) / 44), r: 12, trigger: poly(ROAD), from: [189, 62], way: { x: 189, z: 21, along: 'x', width: 14 } },
     { id: 'fort', at: [195, -24], y: 16, r: 20, trigger: FORT, from: [189, 16], way: { x: 166, z: -42, along: 'z', width: 20 } },
