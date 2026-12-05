@@ -221,7 +221,7 @@ const Game = {
     z.spawned = true; z.fight = null;   // its fight starts over (zoneFighter)
     const fresh = z.members.map(m => [m, this.placementKey({ ...m, ...m.spawn }, z.id + '/')])
       .filter(([, key]) => !this.cleared.has(key) && !kept.some(a => a.key === key))
-      .map(([m, key]) => this.onRoad(new Enemy(ENEMY_BY_ID[m.enemy], { ...this.spawnSpec({ ...m, ...m.spawn }, m.behavior || 'gated'), zone: z.id, key, boss: m.boss, drop: m.drop, hidden: m.hidden, side: m.side,
+      .map(([m, key]) => this.onRoad(new Enemy(ENEMY_BY_ID[m.enemy], { ...this.spawnSpec({ ...m, ...m.spawn }, m.behavior || 'gated'), zone: z.id, key, boss: m.boss, drop: m.drop, hidden: m.hidden, side: m.side, rank: m.rank,
         hear: m.hear ?? z.hear, still: z.still, toll: m.toll, rise: m.rise,
         arena: m.arena ? z.trigger : null }), z.might));
     z.actors = [...kept, ...fresh];
@@ -298,6 +298,7 @@ const Game = {
     const alerting = this.kind === 'level' && this.level.alert;
     const unaware = alerting ? new Set(live.filter(e => e.in('unaware') || e.state === ES.DORMANT)) : null;
     p.update(dt, mv, live, this.lock);
+    if (typeof drill !== 'undefined' && drill.on(this)) drill.update(this, dt, p);   // (pass 431) a zone's ranks keep their caller's time (js/drill.js)
     if (typeof riot !== 'undefined' && riot.on(this)) riot.update(this, dt, p);   // (pass 387) a zone's riot: its sides fight each other first (js/riot.js)
     else {
       crowd.update(this, dt);

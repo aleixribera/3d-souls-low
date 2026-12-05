@@ -1033,6 +1033,14 @@ function validateData({ visual = true } = {}) {
     // side -1..1, attack: a plain attack }], one plain attack never on a bell; `pincer` (rad) on a when: 'pincer' attack
     // with a cue to its own kind's same attack.
     const PA = PLAYER_DEF.moveset.attacks, plain = (d.attacks || []).filter(a => a && !a.when);
+    if ('drill' in d) {   // (pass 431) its part in a rank's drill (js/drill.js): a marine with its volleys, or the rank's caller
+      const Dr = d.drill, vs = Dr && Dr.volleys;
+      need(!!Dr && !isBossDef(d) && (Dr.role === 'rank' ? Object.keys(Dr).every(k => k === 'role' || k === 'volleys') && Array.isArray(vs) && vs.length > 0
+          && vs.every(id => (d.attacks || []).some(a => a && a.id === id && a.when === 'volley')) && plain.length > 0
+        : Dr.role === 'caller' && Object.keys(Dr).every(k => k === 'role' || k === 'quicken') && (!('quicken' in Dr) || (num(Dr.quicken) && Dr.quicken >= 0 && Dr.quicken < 1))),
+        `Enemy "${d.id}": drill is { role: 'rank', volleys: [its when: 'volley' attack ids] } (with a plain attack for when its rank breaks) or { role: 'caller', quicken (0 to under 1) }, never on a boss.`);
+    }
+    need(!(d.attacks || []).some(a => a && a.when === 'volley') || (d.drill && d.drill.role === 'rank'), `Enemy "${d.id}": a when: 'volley' attack is a rank marine's (its def's drill), ordered on its caller's count.`);
     if ('mimic' in d) {
       const M = d.mimic, ids = S => (Array.isArray(S.answer) ? S.answer : [S.answer]);
       need(!!M && ['gap', 'wait', 'keep'].every(k => num(M[k]) && M[k] > 0) && M.keep > M.wait && Array.isArray(M.strings) && M.strings.length > 0
@@ -1865,6 +1873,16 @@ function validateRooms(L, where, need, num, visual = true) {
     for (const m of g.enemies || []) if ('toll' in m) need(num(m.toll) && m.toll >= 0.2 && m.toll <= 6 && !!L.bells, `${tag}: a foe's toll is how long a bell's toll downs it, 0.2-6 s, in a level with bells.`);   // (pass 391)
     if ('floor' in g) need(num(g.floor), `${tag}: floor is the y a player fights it on.`);
     need(Array.isArray(g.enemies) && g.enemies.length > 0, `${tag}: needs at least one enemy.`);
+    if ('drill' in g) {   // (pass 431) its ranks keep time (js/drill.js): every ranked foe's rank has a caller
+      const Dr = g.drill, ranked = (g.enemies || []).filter(m => 'rank' in m), roleOf = m => ENEMY_BY_ID[m.enemy] && ENEMY_BY_ID[m.enemy].drill && ENEMY_BY_ID[m.enemy].drill.role;
+      need(!!Dr && ['beat', 'step', 'gap', 'hold', 'wheel', 'back'].every(k => num(Dr[k]) && Dr[k] >= 0) && Dr.beat >= 0.3 && Dr.gap > 0 && Number.isInteger(Dr.count) && Dr.count >= 2,
+        `${tag}: drill needs beat (s, 0.3 or more), count (2 beats or more), step, gap, hold, wheel and back (m, rad, m: 0 or more).`);
+      const names = new Set(ranked.map(m => m.rank));
+      need(ranked.length > 0 && [...names].every(n => ranked.some(m => m.rank === n && roleOf(m) === 'caller') && ranked.some(m => m.rank === n && roleOf(m) === 'rank')),
+        `${tag}: each rank its drill names has a caller and a marine (an enemy whose def's drill role is caller or rank).`);
+    }
+    for (const m of g.enemies || []) if ('rank' in m) need('drill' in g && typeof m.rank === 'string' && /^[a-z][a-zA-Z0-9]*$/.test(m.rank) && !!(ENEMY_BY_ID[m.enemy] && ENEMY_BY_ID[m.enemy].drill),
+      `${tag}: a foe's rank is a word naming its rank in its zone's drill (a zone with drill), on a foe whose def has a drill role.`);
     if ('riot' in g) {   // (pass 387) its sides fight each other first (js/riot.js; CONFIG.riot has each field's default)
       const R = g.riot, share = v => num(v) && v >= 0 && v <= 1, sides = new Set((g.enemies || []).map(m => m.side).filter(Boolean));
       need(R === true || (R && typeof R === 'object' && Object.keys(R).every(k => k in CONFIG.riot && k !== 'padSlack' && k !== 'pace') && (!('near' in R) || (num(R.near) && R.near >= 2 && R.near <= 20))

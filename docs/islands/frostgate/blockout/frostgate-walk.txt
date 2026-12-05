@@ -1,0 +1,15 @@
+  ok: frostgate is a Story level in the page
+  ok: landing: walked in, 0 foe(s) there, settled, walked out
+  ok: lanes: walked in, 0 foe(s) there, settled, walked out
+  ok: frigate: walked in, 0 foe(s) there, settled, walked out
+  ok: quay: walked in, 0 foe(s) there, settled, walked out
+  ok: ravelin: walked in, 0 foe(s) there, settled, walked out
+  ok: moat: walked in, 0 foe(s) there, settled, walked out
+  ok: rampart: walked in, 0 foe(s) there, settled, walked out
+  ok: bastion: walked in, 0 foe(s) there, settled, walked out
+  ok: yard: walked in, 0 foe(s) there, settled, walked out
+  ok: walked up the last stair to the boss (fg-blade); scenes played: fg-blade
+  ok: the boss stands in his arena (kingsBlade, 0.9 m from the player)
+  ok: the result shows once he falls
+  FAIL: console clean: Model "fgMarine": skirt needs from above to (heights in m at rest, to 0 or more and below the knees' 0.45), take in (0, 1] and width above 0. | Model "fgSkater": skirt needs from above to (heights in m at rest, to 0 or more and below the knees' 0.45), take in (0, 1] and width above 0. | Model "fgMarine": skirt needs from above to (heights in m at rest, to 0 or more and below the knees' 0.45), take in (0, 1] and width above 0.
+walked 530 m, shore to boss, in 149 s of game time (fights settled by script)

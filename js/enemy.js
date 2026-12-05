@@ -44,6 +44,8 @@ const REACTIONS = {
   // pass 402 (the Temple Dogs' Pincer): one of its own kind, free and in this attack's range, stands across the player
   // from it (at least `pincer` rad round); the attack's `cue` brings that one in with it
   pincer: (e, p, rel, a) => !!a && !!pincerMate(e, p, a),
+  // pass 431 (Frostgate's ranks): never chosen by the foe itself; its rank's caller orders it on the count (js/drill.js)
+  volley: () => false,
 };
 function pincerMate(e, p, a) {
   if (!p) return null;
@@ -184,6 +186,7 @@ class Enemy {
     this.home = { x: opts.x, y: opts.y ?? 0, z: opts.z, yaw: opts.yaw, state: B.home };
     this.path = opts.path || null; this.pathZ = opts.z; this.pathDir = 1;
     this.zone = opts.zone ?? null; this.key = opts.key ?? null;
+    this.rank = opts.rank ?? null; this.drillOrder = null;   // (pass 431) the rank it marches in, and its caller's order (js/drill.js)
     this.side = opts.side ?? null; this.riotPrey = null;   // (pass 387) its side in its zone's riot, and the foe it fights there (js/riot.js)
     this.arena = opts.arena ?? null;   // a zone member with `arena: true` (v5.1): sees the player only inside its zone's trigger
     this.hear = opts.hear || 0; this.still = !!opts.still;
@@ -439,6 +442,7 @@ class Enemy {
   // The shield drops as it steps in to strike, once within a step of its shortest reach (and stays down through the swing).
   guarding() {
     if (!this.def.guard || !ENEMY_GROUPS.guarding.has(this.state)) return false;
+    if (this.rank !== null && typeof drill !== 'undefined' && !drill.holds(this, typeof Game !== 'undefined' ? Game : null)) return false;   // (pass 431) a rank's shield wall stands only while its rank does
     if (this.def.beat && this.def.beat.guard && !(this.fightingPlayer() && this.beatNear() <= this.def.beat.guard)) return false;   // (pass 395) a guard held only on its beat
     return !(this.state === ES.CHASE && this.stepIn && this.playerDist <= this.attackReach.short + this.def.guard.lowerReach);
   }
@@ -706,6 +710,11 @@ class Enemy {
         }
         if (sightLost(this, player)) { this.stepIn = false; this.searchLook = 0; this.setState(ES.SEARCH); break; }
         this.lastSeen = { x: player.x, z: player.z };
+        if (this.rank !== null && typeof drill !== 'undefined') {   // (pass 431) in its rank: its place in the line, the call's volley (js/drill.js)
+          const o = drill.order(this, typeof Game !== 'undefined' ? Game : null, player, dist, dt);
+          if (o && o.attack) { this.yaw = toPlayer; this.beginAttack(o.attack); break; }
+          if (o) { [tx, tz] = o.vel; break; }
+        }
         this.yaw = turnToward(this.yaw, toPlayer, d.turnRate * this.moveRate() * (this.respace > 0 ? CONFIG.bossMove.respace.turn : 1) * dt);
         this.cooldown -= dt * crowd.cooldownRate(this) * this.pace * this.rest * (this.rallyLeft > 0 ? this.rallyRate : 1) * (this.riotPrey === player ? CONFIG.riot.pace : 1);   // slower while other enemies are mid-attack; quicker rallied; (pass 387) quicker on a riot's prey
         if (!reach) {   // too far above or below: an archer shoots from where it stands, the rest go to the brink and wait
