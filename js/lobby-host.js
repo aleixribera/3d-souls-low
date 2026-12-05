@@ -558,6 +558,8 @@
           claim(p, `parry/${msg.enemy}/${msg.serial}/${msg.hit}`)) sim.parry(p.id, msg);
       } else if (msg.type === 'dodged') {   // pass 85: a perfect dodge, for the counter that follows
         if (net.id(msg.enemy) && Number.isSafeInteger(msg.serial) && claim(p, `dodged/${msg.enemy}/${msg.serial}`)) sim.dodged(p.id, msg);
+      } else if (msg.type === 'takedown') {   // pass 420: the stun key's takedown, the combo counted here (Simulation.takedown)
+        if (net.id(msg.enemy) && claim(p, `takedown/${msg.enemy}/${msg.seq}`)) sim.takedown(p.id, msg);
       } else if (msg.type === 'finisherEnd') {   // pass 100: the Finishing Blow the server granted (Simulation.hit) has ended
         if (net.id(msg.enemy)) sim.endFinisher(p.id, msg.enemy);
       } else if (msg.type === 'ability') {   // an ability's trigger only this player's browser sees (ABILITY_CLAIMS)

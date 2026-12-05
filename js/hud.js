@@ -153,6 +153,30 @@ const hud = {
       this.dashPips[i].classList.toggle('ready', k >= 1);
     }
   },
+  // The combo (pass 420, CONFIG.combo; js/player.js comboLanded): the count from the second blow, a bump on each new one
+  // (none with reduced motion), the meter toward the takedown, and once it is full the stun key's takedown named. A broken
+  // combo keeps its last count, reddened, while it fades. Written only when something changes.
+  syncCombo(p) {
+    if (!this.comboEl) {
+      this.comboEl = $('pCombo'); this.comboN = $('pComboN'); this.comboFill = $('pComboFill'); this.comboKey = $('pComboKey');
+      this.comboShown = -1; this.comboReady = null; this.comboOn = null; this.comboKeyText = '';
+    }
+    const n = p.alive() ? p.combo : 0, on = n >= 2;
+    if (on !== this.comboOn) { this.comboOn = on; this.comboEl.classList.toggle('on', on); this.comboEl.classList.toggle('broken', !on && this.comboShown >= 2); }
+    if (on && n !== this.comboShown) {
+      this.comboN.textContent = n;
+      if (n > this.comboShown && !reducedMotion()) { this.comboN.classList.remove('bump'); void this.comboN.offsetWidth; this.comboN.classList.add('bump'); }
+      this.comboFill.style.width = Math.min(1, p.comboToward() / CONFIG.combo.takedown) * 100 + '%';
+    }
+    if (on) this.comboShown = n;
+    const ready = on && p.takedownReady();
+    if (ready !== this.comboReady) { this.comboReady = ready; this.comboEl.classList.toggle('ready', ready); }
+    if (ready) {
+      const code = usingPad() ? ACTIONS.stun.find(isPadCode) : (usingMouse() && mouseCode('stun')) || ACTIONS.stun.find(isKeyCode);
+      const k = keyLabel(code);
+      if (k !== this.comboKeyText) { this.comboKeyText = k; this.comboKey.textContent = k; }
+    }
+  },
   // The number keys (pass 87): one square per key, bottom centre (pass 96, Aleix), shown once any key holds an ability. A held one shows
   // its icon over a charge that fills from below and its bound key; a full one lights. Written only when a step changes.
   syncAbilityKeys(p) {
@@ -382,6 +406,7 @@ const hud = {
     if ((this.pHp.dataset.iron || '') !== iron) { if (iron) this.pHp.dataset.iron = iron; else delete this.pHp.dataset.iron; }
     this.syncDashes(p);
     this.syncAbilityKeys(p);
+    this.syncCombo(p);
 
     // Screen edge: a steady red at low health, beating with the heart; a flare when a blow lands.
     // Reduced motion (js/visuals.js): the low-health edge holds steady and the hurt flare is softer.

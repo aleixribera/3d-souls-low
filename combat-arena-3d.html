@@ -361,6 +361,24 @@
   #pDash i.ready { box-shadow: 0 0 0 1px #000000b8, 0 0 5px #ffffff70; }
   /* Ringing Steel (pass 114): a banked free dash, a short bone bar after the charges. */
   #pDash.banked::after { content: ''; flex: 0 0 9px; height: 3px; background: #cfc8b6; box-shadow: 0 0 0 1px #000000b8; }
+  /* The combo (pass 420, CONFIG.combo): the count of blows landed, a slim gilt meter under it filling toward the takedown;
+     full, it glows and names the stun key. It shows from the second blow and fades as the combo breaks. */
+  #pCombo { position: relative; display: grid; grid-template-columns: auto auto 1fr; align-items: end; column-gap: 3px; row-gap: 4px; width: 320px;
+    margin-top: 10px; font-family: Georgia, 'Times New Roman', serif; color: #f4ead2; opacity: 0; transition: opacity 0.35s; pointer-events: none; }
+  #pCombo.on { opacity: 1; transition: opacity 0.12s; }
+  #pComboN { font-size: 34px; line-height: 0.9; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -1px;
+    text-shadow: 0 2px 0 #000, 0 0 10px #000000c0; transform-origin: left bottom; }
+  #pComboN.bump { animation: comboBump 0.18s ease-out; }
+  #pComboX { font-size: 18px; line-height: 1; color: #d9b968; text-shadow: 0 1px 0 #000, 0 0 6px #000; padding-bottom: 2px; }
+  #pComboMeter { grid-column: 1 / -1; grid-row: 2; width: 150px; height: 3px; background: #ffffff22; box-shadow: 0 0 0 1px #000000b8; }
+  #pComboFill { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #a8843a, #f2d68a); transition: width 0.1s linear; }
+  #pComboReady { grid-column: 3; grid-row: 1; align-self: end; justify-self: start; margin-left: 12px; padding-bottom: 3px; font-size: 14px;
+    letter-spacing: 0.5px; color: #f2d68a; text-shadow: 0 1px 0 #000, 0 0 6px #000; display: none; }
+  #pComboReady .key { margin-right: 7px; }
+  #pCombo.ready #pComboReady { display: inline-block; }
+  #pCombo.ready #pComboMeter { box-shadow: 0 0 0 1px #000000b8, 0 0 9px 1px #f2c45a90; }
+  #pCombo.broken #pComboN { color: #d8786a; }
+  @keyframes comboBump { 0% { transform: scale(1.22); } 100% { transform: scale(1); } }
   /* Rally (pass 409, CONFIG.rally): the player's trail is the grey part a blow took, won back by landing blows. */
   #pHpTrail { background: linear-gradient(#bdb9b0, #7d796f); transition: width 0.12s linear; }
 
@@ -975,6 +993,8 @@ if (location.pathname.endsWith('/') || /\.[^/]+$/.test(location.pathname))   // 
         <div id="pMove">
           <div id="pDash" aria-hidden="true"></div>
         </div>
+        <div id="pCombo" aria-hidden="true"><span id="pComboN"></span><span id="pComboX">×</span>
+          <span id="pComboMeter"><i id="pComboFill"></i></span><span id="pComboReady"><span class="key" id="pComboKey"></span>Takedown</span></div>
       </div>
       <button id="storySkip" type="button" data-tap hidden><span class="key" id="storySkipKey"></span><span id="storySkipText"></span></button>
       <aside id="controlsTips" class="hud-tip" aria-label="Basic controls" hidden>

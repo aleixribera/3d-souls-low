@@ -1,0 +1,144 @@
+'use strict';
+// The combo, the stun and the takedown (pass 420, docs/combat-freeflow.md "Combo" and "Inputs"; CONFIG.combo,
+// Player.comboLanded / flowPick / pressAttack, Enemy.stunned, Simulation.takedown). In a crowd of 8, attack pressed
+// over and over at random foes: every landed blow counts, on any foe; the strikes widen as the count climbs, with
+// finishers thrown in by themselves; far foes get the far moves. A blow taken breaks the count, and so does a pause.
+// The stun reels a shielded foe the attack only clangs on; with the combo ready the same key is the takedown, which
+// downs a crowd foe and heals. Online the server counts the combo itself before it grants a takedown.
+// node tests/combo.cjs
+require('./low-priority.cjs');
+const assert = require('node:assert/strict');
+const { createSimulation } = require('../server/headless.cjs');
+const sim = createSimulation({ seed: 420 });
+sim.start('arena', 'hollow', Array(7).fill('hollow'));
+const g = name => sim.inspect().Game.update.constructor(`return ${name}`)();
+const CONFIG = g('CONFIG'), Player = g('Player'), PLAYER_DEF = g('PLAYER_DEF'), PS = g('PS'), ES = g('ES'), events = g('events');
+const K = CONFIG.combo, A = PLAYER_DEF.moveset.attacks, dt = CONFIG.step, Game = sim.inspect().Game, foes = Game.enemies;
+let seed = 420; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const pressed = new Set();
+const body = () => { const p = new Player(PLAYER_DEF, 0, 0, 0); p.ctl = { consume: a => pressed.delete(a), isHeld: () => false, peek: a => pressed.has(a) }; return p; };
+const still = foe => { foe.update = () => {}; foe.step = () => {}; };
+foes.forEach(still);
+const ring = (p, near = 2, far = 6) => (p.x = p.z = 0, foes).forEach((e, i) => {   // the crowd round the player (back in the middle, clear of the walls), each a little off its slot
+  const a = i / foes.length * Math.PI * 2 + (rnd() - 0.5) * 0.5, r = near + rnd() * (far - near);
+  e.x = p.x + Math.sin(a) * r; e.z = p.z + Math.cos(a) * r; e.y = p.y;
+  if (!e.alive() || e.hp < e.def.hp / 2) { e.hp = e.def.hp; e.setState(ES.IDLE); }
+});
+// One press of `action` with a push toward a random foe, played out to the end of the blow; the blows landed are
+// counted as the game's resolveCombat counts them.
+function swing(p, action, mv = null) {
+  swing.turned = 0;
+  const a = rnd() * Math.PI * 2; mv = mv || { x: Math.sin(a), z: Math.cos(a), has: rnd() > 0.15 };
+  pressed.add(action);
+  let started = null;
+  for (let i = 0; i < 240; i++) {
+    p.savePrev(); p.update(dt, mv, foes, null);
+    if (!started && (p.state === PS.ATTACK || p.state === PS.EXECUTE)) started = p.state === PS.ATTACK ? p.attack.id : 'takedown';
+    if (p.hitbox) for (const e of foes) if (e.alive() && !p.hitbox.hit.has(e) && p.hitbox.overlaps(e)) {
+      p.hitbox.markHit(e); const res = e.takeHit(p.hitbox.payload, p); if (!res.blocked) p.comboLanded(e); else swing.turned++;
+    }
+    if (started && p.state !== PS.ATTACK && p.state !== PS.EXECUTE) break;
+  }
+  p.vx = p.vz = 0;
+  return started;
+}
+
+// 1. A long run of attacks through the crowd: the count climbs on every landed blow, the moves widen, finishers come in.
+{
+  const p = body(), seen = [], byCount = [];
+  let turned = 0;
+  for (let n = 0; n < 48; n++) {
+    ring(p);
+    const before = p.combo, id = swing(p, 'light');
+    assert.ok(id, `press ${n}: a blow was swung`);
+    // a foe struck too often in a run turns the next blow (CONFIG.enemy.mash: switch foes); every other blow counts
+    assert.ok(p.combo > before || swing.turned > 0, `press ${n}: the blow (${id}) landed and counted (${before} -> ${p.combo})`);
+    if (p.combo === before) turned++;
+    seen.push(id); byCount.push([before, id]);
+  }
+  assert.ok(turned <= 4, `few blows turned by a mashed foe (${turned})`);
+  const early = new Set(byCount.filter(([c]) => c < 3).map(([, id]) => id)), late = new Set(byCount.filter(([c]) => c >= 16).map(([, id]) => id));
+  const fins = seen.filter(id => A[id].combo && A[id].combo.finisher);
+  console.log(`48 presses, combo ${p.combo}; moves under 3: ${[...early].join(' ')}; past 16: ${[...late].join(' ')}; finishers ${fins.length}: ${[...new Set(fins)].join(' ')}`);
+  assert.ok(p.combo >= 44, `the landed presses counted (${p.combo})`);
+  assert.ok(late.size > early.size + 2, `the set of moves widens as the combo climbs (${early.size} -> ${late.size})`);
+  assert.ok(fins.length >= Math.floor(48 / (K.finisherEvery + 1)) - 1, `finishers come in by themselves (${fins.length})`);
+  assert.ok(new Set(fins).size >= 3 && fins.includes('leapSpin'), 'the finishers grow: the leaping spin comes once the count is high');
+  for (let i = 1; i < seen.length; i++) assert.notEqual(seen[i], seen[i - 1], `never the same move twice running (${seen[i]} at ${i})`);
+  // far foes: a long zip takes a move made for the distance
+  const farPicks = new Set();
+  for (let n = 0; n < 8; n++) { ring(p, 5.5, 6.8); const id = swing(p, 'light', { x: 0, z: 0, has: false }); farPicks.add(id); }
+  assert.ok([...farPicks].some(id => A[id].combo && A[id].combo.reach === 'far'), `a far foe gets a far move (${[...farPicks].join(' ')})`);
+  // a blow taken breaks it
+  let broke = null; const off = events.on ? null : null; void off;
+  const hit = { damage: 5, knock: 0, attackId: 'x', heavy: false, poise: 0 };
+  events.on('comboBreak', d => { if (d.player === p) broke = d.why; });
+  p.takeHit(hit, foes[0]);
+  assert.equal(p.combo, 0, 'a blow taken breaks the combo'); assert.equal(broke, 'hit');
+  // a pause breaks it
+  ring(p); swing(p, 'light'); assert.ok(p.combo > 0);
+  for (let t = 0; t < K.keep + 0.2; t += dt) p.update(dt, { x: 0, z: 0, has: false }, foes, null);
+  assert.equal(p.combo, 0, `nothing landed for ${K.keep} s: the combo is lost`);
+}
+
+// 2. The stun: a shielded foe turns a blow; the stun reels him open, through the shield.
+{
+  sim.start('arena', 'pillagerBrute');
+  const e = sim.inspect().Game.enemies[0]; still(e);
+  const p = new Player(PLAYER_DEF, e.x, e.z + e.radius + 1.2, Math.PI, e.y);
+  e.yaw = Math.atan2(p.x - e.x, p.z - e.z); e.setState(ES.CHASE);
+  assert.ok(e.guarding(), 'the Brute has his door up');
+  const light = g('makeStrike')(A.light), stun = g('makeStrike')(A.stun);
+  assert.equal(e.takeHit(light, p).blocked, true, 'a cut clangs off the door');
+  const hp = e.hp, res = e.takeHit(stun, p);
+  assert.ok(!res.blocked && res.stunned && e.state === ES.STAGGER, 'the stun reels him open through the door');
+  assert.ok(hp - e.hp > 0 && hp - e.hp <= A.stun.damage, 'little damage');
+  for (let t = 0; t < K.stun.time - 0.1; t += dt) e.stateTime += dt;
+  assert.equal(e.state, ES.STAGGER, 'still reeling until the stun runs out');
+  assert.equal(e.takeHit(light, p).blocked, undefined, 'reeling, the cut lands');
+}
+
+// 3. The key: E alone is the stun; with the combo ready it is the takedown, which downs a crowd foe and heals.
+{
+  sim.start('arena', 'hollow', Array(3).fill('hollow'));
+  const crowd = sim.inspect().Game.enemies; crowd.forEach(still);
+  const p = body(); p.x = crowd[0].x; p.z = crowd[0].z + crowd[0].radius + 2; p.y = crowd[0].y; p.yaw = Math.PI;
+  crowd.slice(1).forEach((e, i) => { e.x = p.x + 30 + i * 3; e.z = p.z; });
+  const e = crowd[0], toward = { x: 0, z: -1, has: true };
+  pressed.add('stun'); p.update(dt, toward, crowd, null);
+  assert.equal(p.state, PS.ATTACK, 'E alone swings the stun'); assert.equal(p.attack.id, 'stun');
+  p.setState(PS.IDLE);
+  p.combo = K.takedown; p.hp = p.maxHp / 2;
+  const hp0 = p.hp;
+  pressed.add('stun'); p.update(dt, toward, crowd, null);
+  assert.equal(p.state, PS.EXECUTE, 'with the combo ready, E is the takedown');
+  for (let i = 0; i < 300 && p.state === PS.EXECUTE; i++) p.update(dt, toward, crowd, null);
+  assert.ok(!e.alive(), 'the takedown downs the crowd foe');
+  assert.ok(p.hp >= hp0 + p.maxHp * CONFIG.finisher.heal - 1e-6, 'and heals a chunk');
+  assert.equal(p.takedownReady(), false, 'the takedown spends the count toward the next');
+  assert.equal(p.combo, K.takedown, 'the combo itself goes on');
+}
+
+// 4. Online: the server counts the combo itself; a takedown claim without it is refused, with it granted, and a blow
+// taken (an accepted `landed`) starts the count again. Range-checked as any contact.
+{
+  sim.start('arena', 'hollow', ['rogue']);   // (different kinds: an arena's partners share their kind's net id)
+  const crowd = sim.inspect().Game.enemies, e = crowd[0];
+  const pose = (x, z) => ({ id: 'a', x, z, y: e.y, yaw: 0, hp: 120, state: 'idle', stateTime: 0, grounded: true, attack: null, attackT: 0, charge: 0, chargeT: 0, walkPhase: 0 });
+  const stand = () => { sim.setPlayers([pose(e.x - 1.2, e.z)]); sim.tick(1 / 60); };
+  stand();
+  assert.equal(sim.takedown('a', { enemy: e.netId }), false, 'no combo: no takedown');
+  let landed = 0;
+  for (let i = 0; i < 400 && landed < K.takedown; i++) { stand(); if (i % 12 === 0 && sim.hit('a', { enemy: e.netId, attack: 'light', charge: 0, swing: 's' + i })) { landed++; e.hp = e.def.hp; } }
+  assert.equal(landed, K.takedown, 'blows landed at swing pace');
+  sim.setPlayers([pose(e.x - 40, e.z)]); for (let i = 0; i < 40; i++) sim.tick(1 / 60);
+  assert.equal(sim.takedown('a', { enemy: e.netId }), false, 'out of reach: refused');
+  assert.equal(sim.takedown('a', { enemy: 'nobody' }), false, 'no such foe: refused');
+  sim.setPlayers([pose(e.x - 3, e.z)]); sim.tick(1 / 60);
+  assert.equal(sim.takedown('a', { enemy: e.netId }), true, 'in reach with the combo: granted');
+  assert.equal(e.state, ES.EXECUTED, 'the foe is held for the blow');
+  assert.equal(sim.takedown('a', { enemy: crowd[1].netId }), false, 'the count is spent: no second one');
+  sim.endFinisher('a', e.netId);
+  assert.ok(!e.alive(), 'the takedown downs a crowd foe');
+}
+console.log('combo: ok');

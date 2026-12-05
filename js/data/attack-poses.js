@@ -430,3 +430,110 @@ ATTACK_POSES.puppetSpin = {
               armR: [-1.45, 0, -1.1], elbowR: [0, 0, 0], armL: [-0.2, 0, 1.05], elbowL: [-0.2, 0, 0] },
   }],
 };
+
+// ---- The freeflow combo's own moves (pass 420, docs/combat-freeflow.md "Combo"; js/data/player.js `combo`) -------------
+// The combo widens as it climbs: a kick and the thrust join the cuts, then a rising cut and the far moves (a leap and a
+// slide that carry the zip into the blow), and its finishers end in a leaping spin. Each keyed for the game camera behind
+// and above him: the blade kept out to his right where it is seen, the body thrown into every blow.
+// Side kick: the hips wound and the knee chambered, then the leg snaps out wide to his side through the foe, the body
+// leaning off it, the sword arm flung out for balance (out to the side so the camera behind him sees it).
+ATTACK_POSES.playerKick = {
+  ease: { windup: 'outCubic', active: 'outExpo', follow: 'outCubic', recovery: 'inOutCubic' },
+  lag: { legR: 0, kneeR: 0.05, armR: 0.02, weapon: 0.04 },
+  hits: [{
+    windup: { crouch: 0.08, lean: -0.05, legL: [0.05, 0, 0], kneeL: [0.3, 0, 0], legR: [-0.8, 0, -0.52], kneeR: [1.9, 0, 0],
+              spin: [0, 0.55, 0], chest: [-0.05, 0.3, -0.1], neck: [0, -0.3, 0], head: [0.05, -0.3, 0],
+              armR: [-0.6, 0, 1.1], elbowR: [-0.7, 0, 0], weapon: [-0.2, 0, 0.3], armL: [-0.7, 0, -0.6], elbowL: [-1.1, 0, 0] },
+    strike: { crouch: 0.05, lean: -0.1, legL: [0.1, 0, 0], kneeL: [0.2, 0, 0], legR: [-0.45, 0, -1.3], kneeR: [0.05, 0, 0],
+              spin: [0, -0.55, 0], chest: [-0.1, -0.35, 0.35], neck: [0, 0.3, 0], head: [0.1, 0.35, -0.2],
+              armR: [-0.3, 0, 1.4], elbowR: [-0.3, 0, 0], weapon: [-0.1, 0, 0.3], armL: [-0.5, 0, -1.0], elbowL: [-0.5, 0, 0] },
+    follow: { crouch: 0.08, lean: -0.06, legL: [0.08, 0, 0], kneeL: [0.25, 0, 0], legR: [-0.35, 0, -0.91], kneeR: [1.1, 0, 0],
+              spin: [0, -0.7, 0], chest: [-0.08, -0.4, 0.25], neck: [0, 0.35, 0], head: [0.08, 0.4, -0.15],
+              armR: [-0.35, 0, 1.3], elbowR: [-0.4, 0, 0], weapon: [-0.15, 0, 0.3], armL: [-0.5, 0, -0.9], elbowL: [-0.7, 0, 0] },
+  }],
+};
+// Rising cut: sunk to one knee's depth with the blade low behind him at his right, then up through the foe from hip to
+// sky, the body rising and turning into it, ending high on his toes with the blade over his head.
+ATTACK_POSES.playerRising = {
+  ease: { windup: 'outCubic', active: 'outExpo', follow: 'outQuad', recovery: 'inOutCubic' },
+  hits: [{
+    windup: { crouch: 0.42, lean: 0.35, legL: [-0.9, 0, 0], kneeL: [0.9, 0, 0], legR: [0.6, 0, 0], kneeR: [1.0, 0, 0],
+              spin: [0, -0.75, 0], chest: [0.15, -0.4, 0.05], neck: [0, 0.4, 0], head: [-0.15, 0.45, 0],
+              armR: [0.75, 0, -0.35], elbowR: [-0.3, 0, 0], weapon: [1.4, 0, 0.2], armL: [-0.6, 0, 0.45], elbowL: [-1.0, 0, 0] },
+    strike: { crouch: 0, lean: -0.12, legL: [-0.35, 0, 0], kneeL: [0.1, 0, 0], legR: [0.35, 0, 0], kneeR: [0.15, 0, 0],
+              spin: [0, 0.5, 0], chest: [-0.3, 0.35, -0.1], neck: [-0.15, -0.2, 0], head: [-0.3, -0.2, 0],
+              armR: [-2.2, 0, 0.35], elbowR: [-0.1, 0, 0], weapon: [-0.4, 0, -0.2], armL: [0.3, 0, 0.6], elbowL: [-0.3, 0, 0] },
+    follow: { crouch: 0, lean: -0.16, legL: [-0.32, 0, 0], kneeL: [0.12, 0, 0], legR: [0.32, 0, 0], kneeR: [0.15, 0, 0],
+              spin: [0, 0.6, 0], chest: [-0.34, 0.4, -0.12], neck: [-0.15, -0.25, 0], head: [-0.3, -0.25, 0],
+              armR: [-2.35, 0, 0.45], elbowR: [-0.2, 0, 0], weapon: [-0.6, 0, -0.25], armL: [0.35, 0, 0.65], elbowL: [-0.25, 0, 0] },
+  }],
+};
+// Leaping cut (a far move: the zip carries him through the air, `hop`): gathered and up with both hands over his head,
+// the body arched back in the air, then down with the whole weight, landing deep in a split stance with the blade
+// driven through and low before him.
+ATTACK_POSES.playerLeap = {
+  ease: { windup: 'outCubic', active: 'inQuad', follow: 'outCubic', recovery: 'inOutCubic' },
+  hits: [{
+    windup: { crouch: 0.05, lean: -0.25, legL: [-0.9, 0, 0], kneeL: [1.5, 0, 0], legR: [0.25, 0, 0], kneeR: [1.4, 0, 0],
+              spin: [0, -0.2, 0], chest: [-0.45, -0.1, 0], neck: [-0.2, 0, 0], head: [-0.15, 0.05, 0],
+              armR: [-3.0, 0, -0.25], elbowR: [-0.75, 0, 0], weapon: [-0.6, 0, 0], armL: [-2.7, 0, 0.35], elbowL: [-0.8, 0, 0] },
+    strike: { crouch: 0.36, lean: 0.42, legL: [-0.95, 0, 0], kneeL: [0.7, 0, 0], legR: [0.7, 0, 0], kneeR: [0.6, 0, 0],
+              spin: [0, 0.1, 0], chest: [0.5, 0.05, 0], neck: [0.15, 0, 0], head: [0.1, 0, 0],
+              armR: [-0.55, 0, 0.1], elbowR: [0.05, 0, 0], weapon: [1.0, 0, 0], armL: [-0.5, 0, -0.2], elbowL: [-0.1, 0, 0] },
+    follow: { crouch: 0.4, lean: 0.46, legL: [-1.0, 0, 0], kneeL: [0.75, 0, 0], legR: [0.75, 0, 0], kneeR: [0.6, 0, 0],
+              spin: [0, 0.12, 0], chest: [0.55, 0.05, 0], neck: [0.18, 0, 0], head: [0.12, 0, 0],
+              armR: [-0.4, 0, 0.1], elbowR: [0.1, 0, 0], weapon: [1.15, 0, 0], armL: [-0.35, 0, -0.2], elbowL: [-0.05, 0, 0] },
+  }],
+};
+// Slide cut (a far move): down onto his back hip as the zip carries him, the lead leg out straight along the deck and the
+// free hand trailing on it, the blade swept flat across the foe's legs from his left to out past his right.
+ATTACK_POSES.playerSlide = {
+  ease: { windup: 'outCubic', active: 'outExpo', follow: 'outQuad', recovery: 'inOutCubic' },
+  lag: { weapon: 0.08, armR: 0.04, elbowR: 0.06 },
+  hits: [{
+    windup: { crouch: 0.5, lean: -0.3, legL: [-1.35, 0, 0], kneeL: [0.15, 0, 0], legR: [0.2, 0, 0.1], kneeR: [1.9, 0, 0],
+              spin: [0, 0.7, 0], chest: [0.05, 0.4, 0.15], neck: [0, -0.35, 0], head: [0.15, -0.35, 0],
+              armR: [-0.85, 0, 1.0], elbowR: [-1.0, 0, 0], weapon: [0.9, 0, 0.6], armL: [0.35, 0, 0.55], elbowL: [-0.2, 0, 0] },
+    strike: { crouch: 0.52, lean: -0.28, legL: [-1.4, 0, 0], kneeL: [0.1, 0, 0], legR: [0.2, 0, 0.1], kneeR: [1.95, 0, 0],
+              spin: [0, -0.6, 0], chest: [0.12, -0.45, 0.2], neck: [0, 0.35, 0], head: [0.15, 0.4, 0],
+              armR: [-1.15, 0, -1.4], elbowR: [0.05, 0, 0], weapon: [1.25, 0, -0.4], armL: [0.45, 0, 0.6], elbowL: [-0.15, 0, 0] },
+    follow: { crouch: 0.5, lean: -0.24, legL: [-1.35, 0, 0], kneeL: [0.15, 0, 0], legR: [0.2, 0, 0.1], kneeR: [1.9, 0, 0],
+              spin: [0, -0.75, 0], chest: [0.12, -0.55, 0.22], neck: [0, 0.4, 0], head: [0.15, 0.45, 0],
+              armR: [-1.0, 0, -1.55], elbowR: [0.08, 0, 0], weapon: [1.3, 0, -0.45], armL: [0.45, 0, 0.6], elbowL: [-0.15, 0, 0] },
+  }],
+};
+// Leaping spin (the combo's top finisher, `hop`): crouched and wound to his left, up into the air turning a whole time
+// round (the body's turn at the feet, `tip`), the blade out flat at arm's length through everyone close, down into a deep
+// low stance, the blade swept out behind him.
+ATTACK_POSES.playerLeapSpin = {
+  ease: { windup: 'outCubic', active: 'linear', follow: 'outCubic', recovery: 'inOutCubic' },
+  lag: { weapon: 0.04, armR: 0.03, elbowR: 0.04, chest: 0.02, neck: 0.03, head: 0.03 },
+  hits: [{
+    windup: { tip: [0, 0.8, 0], crouch: 0.32, lean: 0.1, legL: [-0.45, 0, 0], kneeL: [0.7, 0, 0], legR: [0.35, 0, 0], kneeR: [0.8, 0, 0],
+              spin: [0, 0.4, 0], chest: [0.05, 0.35, 0.05], neck: [0, -0.3, 0], head: [0, -0.35, 0],
+              armR: [-0.6, 0, 1.2], elbowR: [-0.9, 0, 0], weapon: [0.9, 0, 0.5], armL: [-0.4, 0, -0.5], elbowL: [-0.9, 0, 0] },
+    strike: { tip: [0, -2 * Math.PI + 0.2, 0], crouch: 0.05, lean: 0.05, legL: [-0.6, 0, 0], kneeL: [1.3, 0, 0], legR: [0.2, 0, 0], kneeR: [1.4, 0, 0],
+              spin: [0, -0.3, 0], chest: [0.05, -0.3, 0], neck: [0, 0.2, 0], head: [0, 0.2, 0],
+              armR: [-1.45, 0, -1.4], elbowR: [0.05, 0, 0], weapon: [0.4, 0, -0.4], armL: [-0.3, 0, 1.1], elbowL: [-0.2, 0, 0] },
+    follow: { tip: [0, -2 * Math.PI + 0.05, 0], crouch: 0.42, lean: 0.3, legL: [-1.1, 0, 0], kneeL: [0.6, 0, 0], legR: [0.9, 0, 0], kneeR: [0.3, 0, 0],
+              spin: [0, -0.5, 0], chest: [0.15, -0.45, 0.1], neck: [0, 0.4, 0], head: [0.05, 0.45, 0],
+              armR: [-1.0, 0, -1.6], elbowR: [0.08, 0, 0], weapon: [1.2, 0, -0.4], armL: [0.55, 0, 0.7], elbowL: [-0.3, 0, 0] },
+  }],
+};
+// The stun (E): a pommel strike. The sword hand drawn back by his ribs, the point laid back past his shoulder, then the
+// hilt punched straight into the foe's face with a short hop step and the shoulder behind it; the free arm flung back.
+ATTACK_POSES.playerStun = {
+  ease: { windup: 'outCubic', active: 'outExpo', follow: 'outCubic', recovery: 'inOutCubic' },
+  lag: { armR: 0, elbowR: 0.02, weapon: 0.02 },
+  hits: [{
+    windup: { crouch: 0.16, lean: -0.05, legL: [-0.2, 0, 0], legR: [0.25, 0, 0], kneeR: [0.3, 0, 0], spin: [0, -0.6, 0], chest: [-0.1, -0.35, 0],
+              neck: [0, 0.35, 0], head: [0, 0.4, 0], armR: [0.35, 0, -0.35], elbowR: [-2.1, 0, 0], weapon: [-1.6, 0, 0],
+              armL: [-1.0, 0, 0.4], elbowL: [-0.9, 0, 0] },
+    strike: { crouch: 0.12, lean: 0.32, legL: [-0.6, 0, 0], kneeL: [0.25, 0, 0], legR: [0.45, 0, 0], kneeR: [0.1, 0, 0], spin: [0, 0.55, 0],
+              chest: [0.25, 0.4, 0], neck: [0.05, -0.3, 0], head: [0.05, -0.35, 0], armR: [-1.55, 0, 0.15], elbowR: [-0.05, 0, 0],
+              weapon: [-1.5, 0, 0], armL: [0.6, 0, 0.6], elbowL: [-0.3, 0, 0] },
+    follow: { crouch: 0.14, lean: 0.34, legL: [-0.62, 0, 0], kneeL: [0.28, 0, 0], legR: [0.47, 0, 0], kneeR: [0.12, 0, 0], spin: [0, 0.6, 0],
+              chest: [0.28, 0.45, 0], neck: [0.05, -0.32, 0], head: [0.05, -0.38, 0], armR: [-1.45, 0, 0.18], elbowR: [-0.1, 0, 0],
+              weapon: [-1.45, 0, 0], armL: [0.65, 0, 0.65], elbowL: [-0.25, 0, 0] },
+  }],
+};

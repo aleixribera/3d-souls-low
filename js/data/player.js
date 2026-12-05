@@ -30,7 +30,7 @@ const PLAYER_DEF = {
   // 2.75x a light (was 2.25x), and the Finishing Blow came down to about 8% of a bar (CONFIG.finisher.damage). Poses borrowed from the enemies' (enemyStab, enemySpin, enemyThrust) and the string's are stand-ins until
   // the moves get their own key poses (track A, PLAN.md item 3c).
   moveset: {
-    ground: { light: 'light', heavy: 'heavy' },        // input action -> attack id
+    ground: { light: 'light', heavy: 'heavy', stun: 'stun' },   // input action -> attack id (the stun: E; its takedown, Player.pressAttack)
     air: { light: 'jumpLight', heavy: 'jumpHeavy' },
     dash: { light: 'dashLight', heavy: 'dashHeavy' },  // an attack pressed in a dash (CONFIG.player.dashAttackFrom)
     counter: { light: 'counter' },   // pressed while a riposte is open (a perfect dodge, an opening deflect)
@@ -42,43 +42,75 @@ const PLAYER_DEF = {
       // 0.07 / 0.07 / 0.08 and the thrust 0.09 (they had come down to 0.06-0.08; a judge read the hits as light).
       // The light string: diagonal -> backhand -> overhead -> thrust (`next`: the attack a press during this one chains
       // into). A heavy pressed at any point of it is that point's own finisher instead of a charged heavy.
-      light: { id: 'light', mark: { kind: 'slash', tilt: 0.6 },  poseScale: 1.3, flow: true, anim: 'sweep', pose: 'lightDiagonal', hits: [{ startup: 0.34, active: 0.1, follow: 0.14 }], recovery: 0.42,
+      light: { id: 'light', combo: { from: 0, reach: 'any' },  mark: { kind: 'slash', tilt: 0.6 },  poseScale: 1.3, flow: true, anim: 'sweep', pose: 'lightDiagonal', hits: [{ startup: 0.34, active: 0.1, follow: 0.14 }], recovery: 0.42,
                next: { light: 'light2', heavy: 'finisher1' },
                markers: [{ at: 'windup', t: 0.7, event: 'sound', sound: 'swingLight', vel: 0.55 }, { at: 'active', t: 0, event: 'glint' }],
                damage: 42, poise: 22, knock: 3, lunge: 2.4, hitstop: 0.07, riposte: { damage: 2.4 },
                box: { w: 2.0, h: 1.6, d: 1.9, fwd: 1.25, y: 1.1 } },
-      light2: { id: 'light2', mark: { kind: 'slash', tilt: -0.6 },  poseScale: 1.3, flow: true, anim: 'sweep', pose: 'playerBackhand', hits: [{ startup: 0.3, active: 0.1, follow: 0.14 }], recovery: 0.46,
+      light2: { id: 'light2', combo: { from: 0, reach: 'near' },  mark: { kind: 'slash', tilt: -0.6 },  poseScale: 1.3, flow: true, anim: 'sweep', pose: 'playerBackhand', hits: [{ startup: 0.3, active: 0.1, follow: 0.14 }], recovery: 0.46,
                 next: { light: 'light3', heavy: 'finisher2' },
                 markers: [{ at: 'windup', t: 0.65, event: 'sound', sound: 'swingLight', vel: 0.55 }, { at: 'active', t: 0, event: 'glint' }],
                 damage: 42, poise: 22, knock: 3, lunge: 2.2, hitstop: 0.07, riposte: { damage: 2.4 },
                 box: { w: 2.0, h: 1.6, d: 1.9, fwd: 1.25, y: 1.1 } },
-      light3: { id: 'light3', mark: { kind: 'smash' },  poseScale: 1.3, flow: true, anim: 'overhead', pose: 'lightOverhead', hits: [{ startup: 0.38, active: 0.11, follow: 0.16 }], recovery: 0.52,
+      light3: { id: 'light3', combo: { from: 0, reach: 'any' },  mark: { kind: 'smash' },  poseScale: 1.3, flow: true, anim: 'overhead', pose: 'lightOverhead', hits: [{ startup: 0.38, active: 0.11, follow: 0.16 }], recovery: 0.52,
                 next: { light: 'light4', heavy: 'finisher3' },
                 markers: [{ at: 'windup', t: 0.75, event: 'sound', sound: 'swingLight', vel: 0.65 }, { at: 'active', t: 0, event: 'glint' }],
                 damage: 46, poise: 22, knock: 3, lunge: 2.6, hitstop: 0.08, riposte: { damage: 2.4 },
                 box: { w: 1.4, h: 2.2, d: 2.2, fwd: 1.35, y: 1.2 } },
-      light4: { id: 'light4', mark: { kind: 'pierce' },  poseScale: 1.3, flow: true, stringEnd: true, anim: 'stab', pose: 'enemyStab', hits: [{ startup: 0.4, active: 0.11, follow: 0.16 }], recovery: 0.66,
+      light4: { id: 'light4', combo: { from: 3, reach: 'any' },  mark: { kind: 'pierce' },  poseScale: 1.3, flow: true, stringEnd: true, anim: 'stab', pose: 'enemyStab', hits: [{ startup: 0.4, active: 0.11, follow: 0.16 }], recovery: 0.66,
                 next: { heavy: 'finisher4' },
                 markers: [{ at: 'windup', t: 0.7, event: 'sound', sound: 'swingLight', vel: 0.75 }, { at: 'active', t: 0, event: 'glint' }],
                 damage: 56, poise: 26, knock: 4, lunge: 3.4, hitstop: 0.09, riposte: { damage: 2.4 },
                 box: { w: 1.2, h: 1.6, d: 2.8, fwd: 1.6, y: 1.1 } },
       // Finishers: the heavy at each point of the string, each its own move, bigger the later it comes.
-      finisher1: { id: 'finisher1', mark: { kind: 'arc' },  poseScale: 1.15, anim: 'sweep', pose: 'playerSpin', feel: 'heavy', hits: [{ startup: 0.4, active: 0.13, follow: 0.14 }], recovery: 0.56,
+      finisher1: { id: 'finisher1', combo: { from: 0, finisher: true },  mark: { kind: 'arc' },  poseScale: 1.15, anim: 'sweep', pose: 'playerSpin', feel: 'heavy', hits: [{ startup: 0.4, active: 0.13, follow: 0.14 }], recovery: 0.56,
                    markers: [{ at: 'windup', t: 0.7, event: 'sound', sound: 'swingHeavy', vel: 0.7 }, { at: 'active', t: 0, event: 'glint' }],
                    damage: 72, poise: 40, knock: 5, lunge: 2.4, hitstop: 0.1, riposte: { damage: 2 },
                    box: { w: 3.4, h: 1.8, d: 3.0, fwd: 0.6, y: 1.1 } },
-      finisher2: { id: 'finisher2', mark: { kind: 'pierce' },  poseScale: 1.15, anim: 'stab', pose: 'enemyThrust', feel: 'heavy', hits: [{ startup: 0.42, active: 0.13, follow: 0.16 }], recovery: 0.6,
+      finisher2: { id: 'finisher2', combo: { from: 4, finisher: true },  mark: { kind: 'pierce' },  poseScale: 1.15, anim: 'stab', pose: 'enemyThrust', feel: 'heavy', hits: [{ startup: 0.42, active: 0.13, follow: 0.16 }], recovery: 0.6,
                    markers: [{ at: 'windup', t: 0.7, event: 'sound', sound: 'swingHeavy', vel: 0.75 }, { at: 'active', t: 0, event: 'glint' }],
                    damage: 84, poise: 46, knock: 6, lunge: 6.5, hitstop: 0.11, riposte: { damage: 2 },
                    box: { w: 1.2, h: 1.8, d: 3.4, fwd: 1.9, y: 1.1 } },
-      finisher3: { id: 'finisher3', mark: { kind: 'smash' },  poseScale: 1.15, anim: 'overhead', pose: 'heavyOverhead', feel: 'heavy', hits: [{ startup: 0.48, active: 0.14, follow: 0.2 }], recovery: 0.64,
+      finisher3: { id: 'finisher3', combo: { from: 8, finisher: true },  mark: { kind: 'smash' },  poseScale: 1.15, anim: 'overhead', pose: 'heavyOverhead', feel: 'heavy', hits: [{ startup: 0.48, active: 0.14, follow: 0.2 }], recovery: 0.64,
                    markers: [{ at: 'windup', t: 0.75, event: 'sound', sound: 'swingHeavy', vel: 0.85 }, { at: 'active', t: 0, event: 'glint' }],
                    damage: 100, poise: 56, knock: 7, lunge: 3.4, hitstop: 0.13, riposte: { damage: 2 },
                    box: { w: 1.3, h: 2.6, d: 2.8, fwd: 1.55, y: 1.3 } },
-      finisher4: { id: 'finisher4', mark: { kind: 'arc' },  poseScale: 1.15, anim: 'sweep', pose: 'playerSpin', feel: 'heavy', hits: [{ startup: 0.52, active: 0.17, follow: 0.2 }], recovery: 0.72,
+      finisher4: { id: 'finisher4', combo: { from: 12, finisher: true },  mark: { kind: 'arc' },  poseScale: 1.15, anim: 'sweep', pose: 'playerSpin', feel: 'heavy', hits: [{ startup: 0.52, active: 0.17, follow: 0.2 }], recovery: 0.72,
                    markers: [{ at: 'windup', t: 0.75, event: 'sound', sound: 'swingHeavy', vel: 1 }, { at: 'active', t: 0, event: 'glint' }],
                    damage: 124, poise: 70, knock: 9, lunge: 3, hitstop: 0.16, riposte: { damage: 2 },
                    box: { w: 3.8, h: 2.2, d: 3.6, fwd: 0.7, y: 1.2 } },
+      // The freeflow combo's own moves (pass 420, docs/combat-freeflow.md "Combo"): `combo` opts an attack into the combo's
+      // picks (Player.flowPick): `from` the combo count it comes in at, `reach` near (the foe close), far (a zip longer than
+      // CONFIG.combo.far: the move carries the distance) or any, and `finisher` the ones the combo throws in by itself.
+      // `hop` (drawn only, js/player-pose.js): m the body leaves the deck, up through the wind-up, down by `land` of the strike.
+      kick: { id: 'kick', combo: { from: 3, reach: 'near' }, flow: true, mark: { kind: 'smash' }, poseScale: 1.15, anim: 'stab', pose: 'playerKick', hits: [{ startup: 0.24, active: 0.09, follow: 0.12 }], recovery: 0.36,
+              markers: [{ at: 'windup', t: 0.6, event: 'sound', sound: 'swingLight', vel: 0.5 }],
+              damage: 36, poise: 30, knock: 6, lunge: 2.0, hitstop: 0.08, riposte: { damage: 2.4 },
+              box: { w: 1.6, h: 1.4, d: 2.0, fwd: 1.2, y: 0.9 } },
+      risingCut: { id: 'risingCut', combo: { from: 7, reach: 'near' }, flow: true, mark: { kind: 'slash', tilt: 1.3 }, poseScale: 1.2, anim: 'overhead', pose: 'playerRising', hits: [{ startup: 0.3, active: 0.1, follow: 0.16 }], recovery: 0.44,
+                   markers: [{ at: 'windup', t: 0.7, event: 'sound', sound: 'swingLight', vel: 0.7 }, { at: 'active', t: 0, event: 'glint' }],
+                   damage: 50, poise: 30, knock: 3, lunge: 2.4, hitstop: 0.09, riposte: { damage: 2.4 },
+                   box: { w: 1.6, h: 2.4, d: 2.0, fwd: 1.3, y: 1.2 } },
+      leapCut: { id: 'leapCut', combo: { from: 2, reach: 'far' }, flow: true, mark: { kind: 'smash' }, poseScale: 1.15, hop: { h: 0.85, land: 0.8 }, anim: 'overhead', pose: 'playerLeap', hits: [{ startup: 0.36, active: 0.11, follow: 0.18 }], recovery: 0.46,
+                 markers: [{ at: 'windup', t: 0.6, event: 'sound', sound: 'swingHeavy', vel: 0.6 }, { at: 'active', t: 0, event: 'glint' }],
+                 damage: 52, poise: 34, knock: 4, lunge: 2.6, hitstop: 0.1, riposte: { damage: 2.4 },
+                 box: { w: 1.5, h: 2.4, d: 2.3, fwd: 1.35, y: 1.0 } },
+      slideCut: { id: 'slideCut', combo: { from: 7, reach: 'far' }, flow: true, mark: { kind: 'slash', tilt: 0.1 }, poseScale: 1.1, anim: 'sweep', pose: 'playerSlide', hits: [{ startup: 0.3, active: 0.1, follow: 0.16 }], recovery: 0.46,
+                  markers: [{ at: 'windup', t: 0.5, event: 'sound', sound: 'swingLight', vel: 0.7 }, { at: 'active', t: 0, event: 'glint' }],
+                  damage: 48, poise: 34, knock: 3, lunge: 3.0, hitstop: 0.09, riposte: { damage: 2.4 },
+                  box: { w: 2.2, h: 1.4, d: 2.0, fwd: 1.2, y: 0.6 } },
+      // The top finisher: up and a whole turn in the air, the blade through everyone close, down low.
+      leapSpin: { id: 'leapSpin', combo: { from: 16, finisher: true }, mark: { kind: 'arc' }, poseScale: 1.1, feel: 'heavy', hop: { h: 1.0, land: 0.95 }, anim: 'sweep', pose: 'playerLeapSpin', hits: [{ startup: 0.34, active: 0.22, follow: 0.2 }], recovery: 0.6,
+                  markers: [{ at: 'windup', t: 0.7, event: 'sound', sound: 'swingHeavy', vel: 1 }, { at: 'active', t: 0, event: 'glint' }],
+                  damage: 130, poise: 70, knock: 8, lunge: 2.2, hitstop: 0.15, riposte: { damage: 2 },
+                  box: { w: 4.0, h: 2.4, d: 3.8, fwd: 0.5, y: 1.1 } },
+      // The stun (E, pass 420; docs/combat-freeflow.md "Inputs"): a quick pommel strike that reels any foe but a boss open
+      // (`stun`: through a raised shield and an armoured swing, Enemy.stunned) for CONFIG.combo.stun.time; little damage.
+      // Pressed with the combo at CONFIG.combo.takedown it is the takedown instead (Player.pressAttack).
+      stun: { id: 'stun', stun: true, mark: { kind: 'smash' }, poseScale: 1.15, anim: 'stab', pose: 'playerStun', hits: [{ startup: 0.16, active: 0.09, follow: 0.12 }], recovery: 0.3,
+              markers: [{ at: 'windup', t: 0.5, event: 'sound', sound: 'swingLight', vel: 0.45 }],
+              damage: 12, poise: 0, knock: 1.5, lunge: 2.2, hitstop: 0.1,
+              box: { w: 1.8, h: 1.8, d: 1.9, fwd: 1.1, y: 1.1 } },
       // Heavy: hold the button to stop at `charge.at` of the wind-up, coiling for up to `hold` s; up to `mul` x damage and
       // `postureMul` x posture (a full charge is a skill move).
       heavy: { id: 'heavy', mark: { kind: 'smash', tilt: 0.12 },  poseScale: 1.15, anim: 'overhead', pose: 'heavyOverhead', hits: [{ startup: 0.56, active: 0.14, follow: 0.22 }], recovery: 0.6,

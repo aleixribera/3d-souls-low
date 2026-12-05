@@ -1141,7 +1141,7 @@ const multiplayer = (() => {
       else if (d.type === 'revive') presentRevive(d);
       else if (d.type === 'noise') events.emit('noise', d);   // (pass 391) a Story level's noise ring, as alone
       else if (d.type === 'bell') bells.present(Game.level, d);   // (pass 391) its bells: a toll's wave downs this player here
-      else if (d.type === 'finisher' && d.player === self) startFinisher(d.enemy);   // pass 100: the server granted this player's Finishing Blow
+      else if (d.type === 'finisher' && d.player === self) startFinisher(d.enemy, d.takedown === true);   // pass 100: the server granted this player's Finishing Blow
       else if (d.type === 'pressRefused' && d.player === self) Game.player.pressRefused(d.key);   // nothing came of the press: its charge back
       else if (d.type === 'opened' && d.player === self) {   // this player's blow broke a stance or a wind-up: a counter (as solo)
         const e = Game.enemies.find(e => e.netId === d.enemy);
@@ -1371,7 +1371,7 @@ const multiplayer = (() => {
     command('hit', { enemy: e.netId, attack: strike.attackId, swing: hitIds.get(hb), charge: strike.charge || 0, riposte: strike.riposte });
     const counter = e.counterAgainst(Game.player, strike.attackId);   // a counter stance turns it, or a breaker breaks it open (pass 55)
     // The shield's own answer (pass 316: the striker's blade bounces on it, Player.rebound, so it must be the server's).
-    const blocked = (counter !== 'break' && e.shieldTurns(strike.attackId, Game.player)) || counter === 'turn';
+    const blocked = !(strike.stun && !e.isBoss()) && ((counter !== 'break' && e.shieldTurns(strike.attackId, Game.player)) || counter === 'turn');   // (pass 420) the stun opens a shield
     e.recoil = 1;
     if (blocked) e.clang(); else e.tint = 1;
     if (!blocked && strike.riposte && strike.attackId === PLAYER_DEF.moveset.counter.light) {
@@ -1401,6 +1401,9 @@ const multiplayer = (() => {
   function door(d) { publishPose(); command('door', { door: d.id }); }
   function dodged(e) { publishPose(); command('dodged', { enemy: e.netId, serial: e.netSerial }); }   // the dash pose goes first
   function lifesteal(e) { command('lifesteal', { enemy: e.netId, serial: e.netSerial, hitIndex: e.hitIndex }); }
+  // (pass 420) The stun key's takedown, claimed: the server counts this player's landed blows itself and grants it
+  // (Simulation.takedown) with the `finisher` event, as a Finishing Blow.
+  function takedown(e) { command('takedown', { enemy: e.netId }); }
   function landed(e) { command('landed', { enemy: e.netId, serial: e.netSerial, hitIndex: e.hitIndex }); }   // its blow struck me (pass 77: an attack it would learn; pass 203: any, for the long recovery)
   // An ability's trigger only this browser sees (ABILITY_CLAIMS, js/abilities.js): the server checks it and fires.
   // The pose that shows it (drinking, landing, rolling, this low) goes first: the server waits only C.claimWait s for
@@ -1414,10 +1417,10 @@ const multiplayer = (() => {
       ...(when === 'ward' && Number.isFinite(ctx.damage) ? { damage: ctx.damage } : {}) });   // Mirror Ward: the blow it took (held to that enemy's heaviest)
   }
   // The server granted this player's Finishing Blow on enemy `id` (Simulation.hit): run it here (js/finisher.js).
-  function startFinisher(id) {
+  function startFinisher(id, takedown = false) {
     const e = Game.enemies.find(e => e.netId === id), p = Game.player;
     if (!e || !p.alive() || p.exec) { if (e) command('finisherEnd', { enemy: id }); return; }   // nothing to run it: let the server end it
-    grantedEnemy = id; finisher.start(p, e); grantedEnemy = null;
+    grantedEnemy = id; finisher.start(p, e, { takedown }); grantedEnemy = null;
     if (!p.exec) command('finisherEnd', { enemy: id });
   }
   el('lobbyLeave').onclick = () => leave(); el('lobbyResume').onclick = hide;
@@ -1496,7 +1499,7 @@ const multiplayer = (() => {
   }
   events.on('finisherEnd', d => { if (active() && d.player === Game.player) command('finisherEnd', { enemy: d.enemy.netId }); });
   Game.renderHooks.push(render);
-  return { join, playAlone, restart: () => control('restart'), leave, show, hide, active, peek, heartbeat, activity, update, hit, parry, dodged, lifesteal, landed, pad, door,
+  return { join, playAlone, restart: () => control('restart'), leave, show, hide, active, peek, heartbeat, activity, update, hit, parry, dodged, lifesteal, landed, takedown, pad, door,
     // Story with friends (PLAN S7): join the lobby, and as its leader start Story level `id` for the party.
     playStory(id) { storyWanted = id; if (connected && self === leader && !session) control('start', { kind: 'story', id }); else join(); },
     get story() { return connected ? session?.story || null : null; },

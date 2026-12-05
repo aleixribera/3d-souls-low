@@ -227,7 +227,8 @@ const ANIM_SETTINGS = {
                 // (`counterFade`): the judges saw the counter's first frames "washed out by the dodge's glow".
                 // (pass 341) 0.3 and bluer (was 0.55, 0xd8ecff): a fresh play's dash-into step still went white round the body
                 dodge: { life: 0.5, opacity: 0.3, color: 0xa8ccff }, counterFade: 4,
-                finisher: { life: 0.35, opacity: 0.45, color: 0xff3a22, perStep: 1 } },   // pass 103: a Finishing Blow's flash steps, red to keep its colour in stopped time
+                finisher: { life: 0.35, opacity: 0.45, color: 0xff3a22, perStep: 1 },   // pass 103: a Finishing Blow's flash steps, red to keep its colour in stopped time
+                flow: { life: 0.34, opacity: 0.42, color: 0xffc860 } },   // pass 420: a zip with the combo past the takedown's count, gold
   walkBlendRate: 8,        // how fast the walk layer fades in and out (1/s)
   deathBuckleTime: 0.45,   // s for the knees to give way
   walkStates: ['chase', 'patrol', 'return'],   // enemy states that count as walking

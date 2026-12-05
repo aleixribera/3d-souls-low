@@ -47,15 +47,16 @@ const finisher = (() => {
     return out;
   }
 
-  // Start the Finishing Blow on `e` (solo: the counter's hit reported it; online: the server granted it).
-  function start(p, e) {
+  // Start the Finishing Blow on `e` (solo: the counter's hit reported it; online: the server granted it). `takedown`
+  // (pass 420, the stun key with the combo ready): the same blow, and a foe that is no boss goes down to it.
+  function start(p, e, { takedown = false } = {}) {
     if (net() && multiplayer.grantedEnemy !== e.netId) return;   // online only the server grants it
     if (!p.alive() || p.state === PS.HELD || !e.alive()) return;
     p.buffer = null; p.comboFrom = null; p.chainPose = null; p.hitbox = null;
     p.attack = p.def.moveset.attacks.finisher; p.attackT = 0; p.charge = 2; p.closeCounter();
     p.vx = p.vz = p.kx = p.kz = 0;
     p.exec = { enemy: e, impact: false, lethal: false, resolved: false, step: -1, duration: duration(p.attack),
-               from: { x: p.x, z: p.z }, steps: stepPoints(p, e) };
+               from: { x: p.x, z: p.z }, steps: stepPoints(p, e), takedown };
     e.hitbox = null; e.vx = e.vz = e.kx = e.kz = 0; e.exec = p.exec;
     e.setState(ES.EXECUTED);
     p.setState(PS.EXECUTE);
@@ -84,7 +85,7 @@ const finisher = (() => {
   }
 
   function impact(p, X) {
-    const e = X.enemy, C = CONFIG.finisher, dmg = damageFor(e, p.kit.mods.finisher);
+    const e = X.enemy, C = CONFIG.finisher, dmg = X.takedown && !isBossLike(e) ? e.hp : damageFor(e, p.kit.mods.finisher);
     X.impact = true;
     X.lethal = !e.training && e.hp - dmg <= 0;   // a dummy never falls
     if (!net()) e.hp = Math.max(1, e.hp - dmg);   // the bar empties only when the attack lets it
@@ -93,7 +94,7 @@ const finisher = (() => {
     if (p.alive()) p.hp = Math.min(p.hpCap(), p.hp + p.maxHp * C.heal);
     e.stunHealed = (e.stuns || 0) + 1;   // (pass 409) the reel a survivor falls into next is no stun's opening: this was its heal (online too, where the frames bring the reel)
     const y = e.y + e.height * 0.55, fx = Math.sin(p.yaw), fz = Math.cos(p.yaw);
-    events.emit('finisher', { player: p, enemy: e, damage: dmg, lethal: X.lethal,
+    events.emit('finisher', { player: p, enemy: e, damage: dmg, lethal: X.lethal, takedown: X.takedown,
       at: { x: e.x, y, z: e.z }, exit: { x: e.x + fx * e.radius, y, z: e.z + fz * e.radius } });
     const clad = p.kit && p.kit.perks['finisher/unshaken'];   // Ironclad: for its time no blow staggers the striker
     if (clad && p.alive()) { p.perk.unshaken = clad.time; events.emit('abilityPerk', { body: p, perk: 'finisher/unshaken' }); }

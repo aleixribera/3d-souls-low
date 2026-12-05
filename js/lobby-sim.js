@@ -20,7 +20,10 @@ globalThis.host = (() => {
   let botSerial = 0, wipeOnly = false, acting = null;
   const crowdClocks = new Map();
   // Contact plausibility state, per run: hit budgets per player/enemy and each player's last accepted parry (riposte).
-  const hitBudget = new Map(), lastParry = new Map(), spentOpening = new Map();   // spentOpening: the opening a player's counter used (one counter each)
+  const hitBudget = new Map(), lastParry = new Map(), spentOpening = new Map();
+  // (pass 420) Each player's combo as the server counts it ({ n, spent, at }): its own accepted blows, broken by a blow it
+  // accepted landing on them or CONFIG.combo.keep s with none; a takedown claim needs it (Simulation.takedown).
+  const combos = new Map();   // spentOpening: the opening a player's counter used (one counter each)
   const defended = new Map();   // recent accepted defence identities; retries cannot open another counter
   function firstDefence(kind, id, msg, hit) {
     for (const [key, at] of defended) if (time - at > C.historySeconds + C.claimWait) defended.delete(key);
@@ -296,7 +299,7 @@ globalThis.host = (() => {
     epoch++; time = 0; completedFor = 0; fought = 0; eventList = []; bolts = []; flying.length = 0; shotsFired.length = 0; history = []; players = []; trails.clear();
     damage = new Map(); closed = false; deaths = new Map(); fightBots = new Set();
     feats = new Map(); lastHit = null; killer = null; embers.clear(); risen.length = 0;
-    hitBudget.clear(); lastParry.clear(); spentOpening.clear(); defended.clear(); sleeping = false; settleCheck = 0;
+    hitBudget.clear(); lastParry.clear(); spentOpening.clear(); combos.clear(); defended.clear(); sleeping = false; settleCheck = 0;
     wipeOnly = !!d && isBossDef(d);
     if (!keepAbilities) { owned.clear(); offers.clear(); }
     kits.clear(); perks.clear(); lastDodge.clear(); stepDodge.clear(); cycloneAt.clear(); dashAt.clear(); pendingClaims.length = 0;
@@ -924,7 +927,7 @@ globalThis.host = (() => {
     abilityOwlLanded(e, strike, result);
     if (!Number.isFinite(e.hp)) e.hp = hp;   // a bar can never become NaN (alive yet unkillable)
     creditDamage(id, hp - e.hp); noteDamage(e, id, hp - e.hp);
-    if (!result.blocked) gainCharge(id, pressGain(strike)); else abilityBlocked(perkOf(id), e, strike);
+    if (!result.blocked) { gainCharge(id, pressGain(strike)); comboOf(id).n++; combos.get(id).at = time; } else abilityBlocked(perkOf(id), e, strike);
     if (riposte && !result.blocked) {
       const enemies = spent && spent.opening === opening && spent.swing === swing ? spent.enemies : new Set();
       enemies.add(e.netId); spentOpening.set(id, { opening, swing, enemies });
@@ -941,6 +944,26 @@ globalThis.host = (() => {
     if (riposte && !result.blocked && kit.whens.has('counter')) abilityPowers.trigger(id, holderOf(id), kit, 'counter', { enemy: e });   // Pyre
     if (e.cracks > cracks && kit.whens.has('crack')) abilityPowers.trigger(id, holderOf(id), kit, 'crack', { enemy: e });   // Shatter Guard
     if (result.finisher) beginFinisher(id, e);
+    return true;
+  }
+  // (pass 420) Player `id`'s combo now: broken once CONFIG.combo.keep s (and the claims' slack) passed with no blow landed.
+  function comboOf(id) {
+    let c = combos.get(id);
+    if (!c || time - c.at > CONFIG.combo.keep + C.riposteSlack + C.contactWindow) combos.set(id, c = { n: 0, spent: 0, at: time });
+    return c;
+  }
+  // The takedown (pass 420, the stun key with the combo ready; Player.takedown): granted as a Finishing Blow that downs a
+  // foe that is no boss, when this player's own blows the server accepted since their last hurt or takedown reach
+  // CONFIG.combo.takedown (less `serverSlack` for claims lost on the way), and the foe stood within the zip's reach of
+  // them. One takedown spends the count, so the hit budget (spendHit) paces them.
+  function takedown(id, msg) {
+    const e = enemy(msg.enemy), p = players.find(p => p.id === id), K = CONFIG.combo;
+    if (!p || !p.alive() || !e || !e.alive() || e.netExec || e.training || e.invulnerable()) return false;
+    const c = comboOf(id);
+    if (c.n - c.spent < K.takedown - K.serverSlack) return false;
+    if (!within(p, e, CONFIG.player.zip.range + (e.bodyRadius ?? e.radius), [-Infinity, Infinity])) return false;
+    c.spent = c.n; sleeping = false;
+    beginFinisher(id, e, true);
     return true;
   }
   // The enemy whose blow (attack `msg.serial`, out lately: winding up or striking) could have reached player `p`, or null.
@@ -1015,14 +1038,14 @@ globalThis.host = (() => {
   // The Finishing Blow (js/finisher.js), granted here: player `id`'s counter landed on a guard cracked to the last
   // (Enemy.takeHit). The foe is held until their browser says the blow ended (endFinisher) or its time is up, and the
   // browser is told to run it (the `finisher` event). Its damage is the server's, dealt as it ends.
-  function beginFinisher(id, e) {
+  function beginFinisher(id, e, takedown = false) {
     const duration = finisher.duration(PLAYER_DEF.moveset.attacks.finisher);
-    const damage = finisher.damageFor(e, kitOf(id).mods.finisher);
+    const damage = takedown && !e.isBoss() ? e.hp : finisher.damageFor(e, kitOf(id).mods.finisher);   // (pass 420) a takedown downs a crowd foe
     if (!Number.isFinite(damage) || e.netExec) return;
     e.netExec = { player: id, until: time + duration + C.historySeconds, damage }; sleeping = false;
     e.hitbox = null; e.vx = e.vz = e.kx = e.kz = 0; e.setState(ES.EXECUTED); e.forgetAll();   // held: no step runs it here
     feat(id).finishers++; gainCharge(id, CONFIG.abilities.press.gain.finisher + abilityKeysFor(kitOf(id), 'finisher'));   // Tithe's too
-    eventList.push({ type: 'finisher', player: id, enemy: e.netId });
+    eventList.push({ type: 'finisher', player: id, enemy: e.netId, ...(takedown ? { takedown: true } : {}) });
   }
   function finishFinisher(e) {
     const { damage, player } = e.netExec; e.netExec = null;
@@ -1046,12 +1069,12 @@ globalThis.host = (() => {
     const e = enemy(msg.enemy), p = players.find(p => p.id === id), a = e?.attack, h = a && Number.isSafeInteger(msg.hitIndex) && a.hits[msg.hitIndex];
     if (!h || !p || !p.alive() || e.netAttack !== msg.serial) return;
     const box = h.box || a.box, reach = (box ? reachOf(box) : 0) + p.radius;
-    if (within(p, e, reach, [-Infinity, Infinity], s => s.attack === msg.serial && s.hit === msg.hitIndex)) e.landedOn();
+    if (within(p, e, reach, [-Infinity, Infinity], s => s.attack === msg.serial && s.hit === msg.hitIndex)) { e.landedOn(); combos.delete(id); }   // (pass 420) a blow taken breaks the combo
   }
   return { addBot, removeBot, clearBots, botFrames, botList, botsDown, catalog, calling, newRun, weeklyRun, weekOf, weekPool, pinWeek, weekAbilities, offerSeed, setRushFight, describe, start, setPlayers, registerPlayer, noteDeath, fightTally, tick,
     fall, dropEmber: id => embers.delete(id), takeRisen: () => risen.splice(0), get fightKiller() { return killer; },
     // A fallen player's bar as they rise, raised by their reviver's Kindred Ember (`by`), never over full.
-    reviveHealth: (id, by) => maxHpOf(id) * Math.min(1, CONFIG.revive.health + ((by && kitOf(by).perks['revive/reviveHeal']) || { heal: 0 }).heal), frame, hit, parry, dodged, endFinisher, lifesteal, landed,
+    reviveHealth: (id, by) => maxHpOf(id) * Math.min(1, CONFIG.revive.health + ((by && kitOf(by).perks['revive/reviveHeal']) || { heal: 0 }).heal), frame, hit, parry, dodged, takedown, endFinisher, lifesteal, landed,
     playerMaxHp: PLAYER_DEF.stats.maxHp,
     offerAbilities, setGear, hasGear, poolOf: id => gear.has(id) ? [...gear.get(id)] : null, settleAbilities, pickAbility, giveAbilities, kitOf, maxHpOf, notePose, abilityClaim, vanishOf: id => perkOf(id).vanish,
     offerSize, abilityPickTime: CONFIG.abilities.pickTime, abilityPickHold: CONFIG.abilities.pickHold, abilityFirst: CONFIG.abilities.first,

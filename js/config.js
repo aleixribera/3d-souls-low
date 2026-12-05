@@ -330,6 +330,14 @@ const CONFIG = {
   // a boss reeling from a stun (ES.STAGGER) heals that share of the bar, once a stun. The Finishing Blow's heal:
   // CONFIG.finisher.heal. The one full refill is a lantern (`lantern`).
   rally: { hold: 4, drain: 0.12, light: 0.05, heavy: 0.09, counter: 0.12, opening: 0.15 },
+  // The combo (pass 420, docs/combat-freeflow.md "Combo"; Player.comboLanded, js/data/player.js `combo`): each blow the
+  // player lands counts, on any foe; a blow taken breaks it, and so does `keep` s with nothing landed. The strikes
+  // widen and grow flashier as it climbs (each move's `flow.from`), a finisher comes in by itself after `finisherEvery`
+  // plain strikes, and a zip longer than `far` m takes a move made for the distance. `takedown` blows landed since the
+  // last takedown ready the stun key's takedown (E: the Finishing Blow on the foe it picks, a crowd foe downed at once).
+  // `stun`: s a foe the stun lands on reels open (a shield or an armoured swing no bar to it). `serverSlack`: blows the
+  // server may have refused (a lost claim) that it still lets a takedown count. Picked by play (pass 420's Call lines).
+  combo: { keep: 2.4, finisherEvery: 4, far: 3.2, takedown: 8, stun: { time: 1.5 }, serverSlack: 2 },
   // Lanterns (pass 409, js/lanterns.js): a level's checkpoints. A zone's `lantern` ({ x, z, yaw }: where a death brings the
   // player back) has its post `ahead` m on along its yaw, on the way; lit or rested at with the interact key from within
   // `range` m (no foe awake within CONFIG.rest.blockRange), it refills health and becomes the checkpoint. Its look is the

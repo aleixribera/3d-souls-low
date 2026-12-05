@@ -307,7 +307,8 @@ const ABILITY_POWERS = {
 // The heavies that end a light string: every attack some attack's `next.heavy` leads to (Iron Cyclone's `comboHeavy`).
 let comboHeavies = null;
 function isComboHeavy(a) {
-  if (!comboHeavies) comboHeavies = new Set(Object.values(PLAYER_DEF.moveset.attacks).map(x => x.next && x.next.heavy).filter(Boolean));
+  if (!comboHeavies) comboHeavies = new Set([...Object.values(PLAYER_DEF.moveset.attacks).map(x => x.next && x.next.heavy).filter(Boolean),
+    ...Object.values(PLAYER_DEF.moveset.attacks).filter(x => x.combo && x.combo.finisher).map(x => x.id)]);   // (pass 420) the combo's own finishers too
   return !!a && comboHeavies.has(a.id);
 }
 const SUMMONS = new Set(['seven', 'twin', 'shadeClone', 'hound', 'guardian', 'lancer', 'fox', 'lantern', 'crows', 'archer', 'hawk', 'owl', 'ronin', 'serpent', 'puppet', 'bear', 'mantis']);

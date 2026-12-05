@@ -123,9 +123,9 @@ function validateData({ visual = true } = {}) {
     need(L && num(L.rise) && num(L.hold) && num(L.fall) && num(L.drop) && num(L.min) && L.ref > 0 && Number.isFinite(L.lean), 'ANIM_SETTINGS.land: rise, hold and fall (s), drop (m), min (0 to 1), ref (m/s) and lean (rad).');
     need(Object.entries(A.playerEase || {}).every(([ph, e]) => MARKER_PHASES.includes(ph) && e in EASE), `ANIM_SETTINGS.playerEase: phases ${MARKER_PHASES.join(', ')}, easings from EASE.`);
     const G = A.afterimage, look = g => g && num(g.life) && num(g.opacity) && Number.isInteger(g.color) && g.color >= 0 && g.color <= 0xffffff;
-    need(G && look(G) && look(G.dodge) && look(G.finisher) && Number.isInteger(G.finisher.perStep) && G.finisher.perStep >= 1 && G.finisher.perStep <= G.pool && num(G.core) && num(G.inLine) && G.cover > 0 && Array.isArray(G.clear) && G.clear.length === 2 && G.clear[0] >= 0 && G.clear[1] > G.clear[0] && Number.isInteger(G.pool) && G.pool >= 1 && G.pool <= 12 && G.gap > 0
+    need(G && look(G) && look(G.dodge) && look(G.finisher) && look(G.flow) && Number.isInteger(G.finisher.perStep) && G.finisher.perStep >= 1 && G.finisher.perStep <= G.pool && num(G.core) && num(G.inLine) && G.cover > 0 && Array.isArray(G.clear) && G.clear.length === 2 && G.clear[0] >= 0 && G.clear[1] > G.clear[0] && Number.isInteger(G.pool) && G.pool >= 1 && G.pool <= 12 && G.gap > 0
       && Object.keys(CONFIG.VISUALS.fxBudgets).every(b => Number.isInteger(G.perDash && G.perDash[b]) && G.perDash[b] >= 1 && G.perDash[b] <= G.pool) && Number.isFinite(G.counterFade) && G.counterFade >= 1,
-      'ANIM_SETTINGS.afterimage: counterFade 1 or more; pool (1 to 12 figures), gap (m), core and inLine (0 to 1), cover (m), clear ([from, to] m), life and opacity (0 to 1), a colour, perDash per effect budget (1 to pool), and the same look for `dodge` and `finisher` (its perStep: copies a flash step, 1 to pool).');
+      'ANIM_SETTINGS.afterimage: counterFade 1 or more; pool (1 to 12 figures), gap (m), core and inLine (0 to 1), cover (m), clear ([from, to] m), life and opacity (0 to 1), a colour, perDash per effect budget (1 to pool), and the same look for `dodge`, `finisher` and `flow` (pass 420) (its perStep: copies a flash step, 1 to pool).');
     const Sw = A.swing;
     need(Sw && Math.abs(Sw.lean) < 0.5 && Sw.load >= 0 && Sw.load <= 1 && Sw.twist >= 0 && Sw.twist < 0.8 && Sw.reach >= 0 && Sw.reach <= 1 && Sw.sway >= 0 && Sw.sway < 0.3,
       'ANIM_SETTINGS.swing: lean (under 0.5 rad), load (0 to 1), twist (0 to 0.8 rad), reach (0 to 1), sway (0 to 0.3 rad).');   // (pass 218)
@@ -1109,7 +1109,22 @@ function validateData({ visual = true } = {}) {
     need(a.flow === undefined || a.flow === true, `Player attack "${a.id}": flow must be true or left out.`);
     need(a.stringEnd === undefined || a.stringEnd === true, `Player attack "${a.id}": stringEnd (the last blow of a full string: Ember Lick) must be true or left out.`);
     for (const [action, id] of Object.entries(a.next || {})) need(id in M.attacks && action in M.ground, `Player attack "${a.id}": next.${action} -> "${id}" is not a ground action and attack.`);
+    // (pass 420) the combo's picks, a leap's flight and the stun
+    const K = a.combo;
+    need(K === undefined || (K && Number.isInteger(K.from) && K.from >= 0 && (K.finisher === true ? K.reach === undefined : (K.finisher === undefined && ['near', 'far', 'any'].includes(K.reach)))),
+      `Player attack "${a.id}": combo is { from: a whole count of 0 or more, reach: near, far or any } or { from, finisher: true }.`);
+    need(a.hop === undefined || (num(a.hop.h) && a.hop.h > 0 && a.hop.h <= 2 && num(a.hop.land) && a.hop.land > 0 && a.hop.land <= 1 && a.hits.length === 1),
+      `Player attack "${a.id}": hop is { h: m above 0, at most 2, land: a share in (0, 1] of the strike }, on a one-hit attack.`);
+    need(a.stun === undefined || (a.stun === true && !a.combo), `Player attack "${a.id}": stun must be true or left out, and no combo pick.`);
   }
+  { const K = CONFIG.combo, A = Object.values(M.attacks).filter(a => a.combo);
+    need(K && ['keep', 'far'].every(k => num(K[k]) && K[k] > 0) && [K.finisherEvery, K.takedown].every(v => Number.isInteger(v) && v >= 1)
+      && Number.isInteger(K.serverSlack) && K.serverSlack >= 0 && K.serverSlack < K.takedown && K.stun && num(K.stun.time) && K.stun.time > 0,
+      'CONFIG.combo: keep and far above 0, finisherEvery and takedown whole numbers 1 or more, serverSlack a whole number under takedown, stun.time above 0.');
+    need(M.attacks[M.ground.light].combo && A.some(a => !a.combo.finisher && a.combo.from === 0 && a.combo.reach !== 'far') && A.some(a => a.combo.finisher && a.combo.from === 0)
+      && A.some(a => !a.combo.finisher && a.combo.reach !== 'near' && a.combo.from === 0),
+      'Player moveset: the combo needs the opener among its picks, a near and a far-reaching strike and a finisher open from a count of 0.');
+    need(M.ground.stun && M.attacks[M.ground.stun] && M.attacks[M.ground.stun].stun === true, 'Player moveset: ground.stun is the stun attack (stun: true).'); }
   const PC = CONFIG.pace;   // a boss's pace and Boss Rush's curve (v7.65.0): it only ever speeds a boss up
   need(PC && num(PC.boss) && PC.boss >= 1 && num(PC.rise) && PC.rise >= 0 && num(PC.scale) && PC.scale > 0 && num(PC.max) && PC.max >= PC.boss
     && num(PC.tell) && PC.tell >= 0 && num(PC.tellFloor) && PC.tellFloor > 0 && PC.tellFloor <= 1 && Number.isInteger(PC.warm) && PC.warm >= 0 && num(PC.warmFrom) && PC.warmFrom > 0 && PC.warmFrom <= 1

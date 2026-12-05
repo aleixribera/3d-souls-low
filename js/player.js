@@ -52,6 +52,10 @@ class Player {
     // Rally (pass 409, CONFIG.rally): health a blow took that landing blows can still win back, the s it holds before it
     // drains, and the health seen last step (so any loss is noticed, whatever took it).
     this.rally = 0; this.rallyHold = 0; this.rallyHp = this.hp;
+    // The combo (pass 420, CONFIG.combo): blows landed in a run (`combo`), s since the last (`comboIdle`), the count the
+    // last takedown spent (`comboSpent`), plain strikes since the last finisher (`flowSince`), the moves picked lately
+    // (`flowLast`, so the next one differs) and the picks' own seed (the same presses pick the same moves).
+    this.combo = 0; this.comboIdle = 0; this.comboSpent = 0; this.flowSince = 0; this.flowLast = []; this.flowSeed = 420;
     this.savePrev();
   }
   // Boss Rush's abilities (ABILITIES): the kit of the ids held (one per pick, repeated by upgrades), with the health
@@ -225,6 +229,69 @@ class Player {
   // A full refill (a lantern): health to the top, nothing left grey.
   refill() { this.hp = this.lastHp = this.rallyHp = this.hpCap(); this.rally = 0; this.rallyHold = 0; }
   refillItems() { for (const [id, it] of Object.entries(this.inventory)) if (ITEMS[id].refillOnRest) it.count = it.max; }
+  // ---- The combo (pass 420, docs/combat-freeflow.md "Combo"; CONFIG.combo) ----------------------------------------------
+  // A blow of this body's landed on a foe (resolveCombat; not turned by a guard): the count climbs, on any foe.
+  comboLanded(e) {
+    if (!this.alive()) return;
+    this.combo++; this.comboIdle = 0;
+    events.emit('combo', { player: this, n: this.combo, enemy: e, ready: this.takedownReady() });
+  }
+  // The combo is lost: a blow taken (`hit`), nothing landed for CONFIG.combo.keep s (`time`), a death or a rest.
+  breakCombo(why) {
+    if (this.combo > 0) events.emit('comboBreak', { player: this, n: this.combo, why });
+    this.combo = 0; this.comboIdle = 0; this.comboSpent = 0; this.flowSince = 0; this.flowLast.length = 0;
+  }
+  // Blows landed since the last takedown, toward the next (CONFIG.combo.takedown).
+  comboToward() { return Math.max(0, this.combo - this.comboSpent); }
+  takedownReady() { return this.comboToward() >= CONFIG.combo.takedown; }
+  // A step of the combo's clock: it holds through a blow under way or a takedown, then breaks after `keep` s with none landed.
+  comboStep(dt) {
+    if (!(this.combo > 0)) return;
+    this.comboIdle += dt;
+    if (this.comboIdle > CONFIG.combo.keep && this.state !== PS.ATTACK && this.state !== PS.EXECUTE) this.breakCombo('time');
+  }
+  // The next strike of the combo (CONFIG.combo; each attack's `combo`): the moves its count has opened, the far ones when
+  // the zip is long, never the one just thrown; every `finisherEvery` plain strikes a finisher comes in by itself, the
+  // flashiest the count allows more often than not. Picked by the body's own seed, so the same play picks the same moves.
+  flowPick(dist) {
+    const C = CONFIG.combo, A = this.def.moveset.attacks, n = this.combo, far = dist > C.far;
+    const rnd = () => (this.flowSeed = (this.flowSeed * 16807) % 2147483647) / 2147483647;
+    if (this.flowSince >= C.finisherEvery) {
+      const fin = Object.values(A).filter(a => a.combo && a.combo.finisher && a.combo.from <= n && !this.flowLast.includes(a.id))
+        .sort((a, b) => b.combo.from - a.combo.from);
+      if (fin.length) return fin[fin.length > 1 && rnd() < 0.35 ? 1 : 0];
+    }
+    let pool = Object.values(A).filter(a => a.combo && !a.combo.finisher && a.combo.from <= n && (a.combo.reach === 'any' || a.combo.reach === (far ? 'far' : 'near')));
+    if (!pool.length) pool = Object.values(A).filter(a => a.combo && !a.combo.finisher && a.combo.from <= n);
+    const fresh = pool.filter(a => !this.flowLast.includes(a.id));
+    if (fresh.length) pool = fresh;
+    // the newest moves the count has opened come up a little more often, so a climbing combo shows them
+    let sum = 0; for (const a of pool) sum += 1 + a.combo.from / 4;
+    let r = rnd() * sum;
+    for (const a of pool) if ((r -= 1 + a.combo.from / 4) <= 0) return a;
+    return pool[pool.length - 1];
+  }
+  // A strike the combo picked has started: it counts toward the next finisher (a finisher starts the count again).
+  flowStarted(a) {
+    if (!a.combo) return;
+    this.flowSince = a.combo.finisher ? 0 : this.flowSince + 1;
+    this.flowLast.unshift(a.id); if (this.flowLast.length > 2) this.flowLast.length = 2;
+  }
+  // The foe the stun key's takedown goes to, with the combo ready (the zip's pick: the pushed direction, else the nearest),
+  // or null. Never a foe already held, untouchable, or one no blow can hurt (a dummy).
+  takedownTarget(mv, enemies) {
+    if (!this.takedownReady()) return null;
+    const e = this.zipTarget(mv, enemies);
+    return e && e.alive() && !e.training && !e.invulnerable() && e.state !== ES.EXECUTED ? e : null;
+  }
+  // The takedown (pass 420): the Finishing Blow on `e` (js/finisher.js), a crowd foe downed by it; it spends the combo's
+  // count toward the next. Online the server checks the claim and grants it (Simulation.takedown).
+  takedown(e) {
+    this.comboSpent = this.combo; this.buffer = null;
+    events.emit('takedown', { player: this, enemy: e });
+    if (typeof multiplayer !== 'undefined' && multiplayer.active()) { multiplayer.takedown(e); return; }
+    finisher.start(this, e, { takedown: true });
+  }
 
   // A dash needs a whole charge (Last Breath, Hunter's Pace: none; Ringing Steel's banked dash: that).
   canRoll() { return this.dashes >= 1 || this.freeDash() || this.perk.bank > 0; }
@@ -526,10 +593,20 @@ class Player {
   }
   // The attack an input starts: with a riposte open (a perfect dodge, an opening deflect), the counter; else the
   // follow-up of a combo still running (or just ended), else the opener.
-  nextAttack(action) {
+  // (pass 420) The attack key in freeflow: the combo picks each strike (flowPick) from the distance to the foe it zips to.
+  nextAttack(action, mv = null, enemies = null) {
     const M = this.def.moveset, from = this.comboFrom;
     if (this.riposte > 0 && M.counter && M.counter[action]) return M.attacks[M.counter[action]];
+    if (action === 'light' && M.attacks[M.ground.light].combo) {
+      const e = mv && enemies ? this.zipTarget(mv, enemies) : null;
+      return this.flowPick(e ? Math.hypot(e.x - this.x, e.z - this.z) - (e.bodyRadius ?? e.radius ?? 0) : 0);
+    }
     return M.attacks[(from && from.next && from.next[action]) || M.ground[action]];
+  }
+  // An attack key pressed (or kept in the buffer) now: the stun key with the combo ready is the takedown; else the blow it picks.
+  pressAttack(action, mv, face, enemies) {
+    if (action === 'stun') { const e = this.takedownTarget(mv, enemies); if (e) { this.takedown(e); return; } }
+    this.startAttack(this.nextAttack(action, mv, enemies), mv, face, enemies);
   }
   // The flash step's motion: across the active phase at the one speed that covers flashDist, passing through bodies
   // (`phasing`: no body push); then out of it at no more than `exit` m/s, a skid to a stop through the follow-through.
@@ -554,6 +631,7 @@ class Player {
     this.zip = ze ? { e: ze, t: 0, arrived: false, from: Math.hypot(ze.x - this.x, ze.z - this.z) } : null;
     if (ze) { this.yaw = Math.atan2(ze.x - this.x, ze.z - this.z); events.emit('zip', { player: this, enemy: ze, dist: this.zip.from }); }
     this.buffer = null; this.comboFrom = null; this.chainPose = null;
+    this.flowStarted(a);
   }
   // The zip's motion (CONFIG.player.zip): straight at the foe, turned to him, fast enough to meet him as the blow comes
   // out (at most `speed`); arrived, it follows him through the wind-up, then holds its ground: no slide past him.
@@ -587,7 +665,7 @@ class Player {
     if (this.pressDeflect()) { this.startGuard(); return true; }
     const queued = this.buffer && this.buffer.action;
     for (const action of Object.keys(M.ground)) {
-      if (queued === action || this.ctl.consume(action)) { this.startAttack(this.nextAttack(action), mv, face, enemies); return true; }
+      if (queued === action || this.ctl.consume(action)) { this.pressAttack(action, mv, face, enemies); return true; }
     }
     for (const [id, item] of Object.entries(ITEMS)) {
       if (this.item(id).count > 0 && this.ctl.consume(item.action)) { this.useItem(id); return true; }
@@ -615,6 +693,7 @@ class Player {
     this.refillDashes(dt);
     this.poolStep(dt);
     this.rallyStep(dt);
+    this.comboStep(dt);
     if (this.rewind && this.alive()) { if (this.kit !== NO_KIT) this.abilityStep(dt); this.rewindStep(dt); return; }   // Hourglass's glide: nothing else moves the body
     if (this.trail) this.trailStep(dt);
     if (this.blink && this.alive()) { if (this.kit !== NO_KIT) this.abilityStep(dt); this.blinkStep(dt); return; }   // Counterstep's step: nothing else moves the body
@@ -775,7 +854,7 @@ class Player {
         }
         if (this.cancellable() && (this.buffer && this.buffer.action === 'block' ? (this.armDeflect(), true) : this.pressDeflect())) { if (tl.phase === PHASE.RECOVERY) this.bail(false); this.startGuard(); break; }
         if (tl.phase === PHASE.RECOVERY && !this.rebounded && this.buffer && this.buffer.action !== 'roll' && this.buffer.action !== 'block') {
-          this.comboFrom = a; this.startAttack(this.nextAttack(this.buffer.action), mv, face, enemies); this.chainPose = attackEndPose(a); break;
+          this.comboFrom = a; this.pressAttack(this.buffer.action, mv, face, enemies); if (this.state === PS.ATTACK) this.chainPose = attackEndPose(a); break;
         }
         // A string let go with movement held flows straight into the run (it can still be picked up: comboGrace).
         const flowOut = a.flow && mv.has && !this.buffer && tl.phase === PHASE.RECOVERY && tl.p >= C.momentum.flowOut;
@@ -951,7 +1030,7 @@ class Player {
   die() {
     if (this.exec) finisher.abandon(this); if (this.held) this.releaseHold(false); this.blink = null; this.rewind = null; this.dive = null;
     if (this.trail) { this.trail.n = 0; this.trail.acc = 0; }   // Hourglass never reaches back past a death
-    this.hp = 0; this.hitbox = null; this.setState(PS.DEAD);
+    this.hp = 0; this.hitbox = null; this.breakCombo('death'); this.setState(PS.DEAD);
   }
   // After moving: death in a pit, or damage from a hard landing (a brief stumble if it doesn't kill).
   checkFall() {
@@ -1072,6 +1151,7 @@ class Player {
     const floor = this.floorHp(), saved = floor > 0 && damage > 0 && !blocked && this.hp - damage < floor;   // Unbroken: no blow takes you below its floor
     if (floor > 0 && !saved) damage = Math.min(damage, Math.max(0, this.hp - floor));   // a guarded chip holds at it too, unsaid
     this.hp = saved ? Math.min(this.hp, floor) : Math.max(0, this.hp - damage);
+    if (!blocked && damage > 0) this.breakCombo('hit');   // (pass 420) a blow taken breaks the combo
     if (saved) events.emit('abilityPerk', { body: this, perk: 'press/undying', saved: true });
     if (damage > 0) this.root = 0;   // a blow taken ends a held strike (js/abilities.js ends its thrusts too)
     if (this.state === PS.HELD) {   // already in a grip: the blow hurts, but nothing throws you out of it

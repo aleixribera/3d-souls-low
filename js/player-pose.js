@@ -73,6 +73,16 @@ function swingCarry(r, a, tt) {
     r.tip.rotation.z -= Math.sign(turn) * S.sway * carry;
   }
 }
+// A leaping move's flight (pass 420, an attack's `hop`: { h m, land }): drawing only. The body leaves the deck through the
+// back half of the wind-up, eased up to `h` m as the strike begins, and comes down by `land` of the strike, falling
+// faster as it goes. The shadow stays on the deck (Rig.place), so the leap reads at the game camera.
+function hopLift(r, a, tt) {
+  const H = a.hop, h = a.hits[0], w = h.startup, act = h.active;
+  let y = 0;
+  if (tt < w) { const u = clamp((tt / w - 0.35) / 0.65, 0, 1); y = H.h * EASE.outCubic(u); }
+  else if (tt < w + act) { const u = clamp((tt - w) / (act * H.land), 0, 1); y = H.h * (1 - u * u); }
+  r.spin.position.y += y;
+}
 // The hip's height over one foot, in leg segments: thigh at `a`, knee bent `k`, the body tipped by atan(tn) at the feet.
 function footReach(a, k, tn) { return Math.cos(a) + Math.cos(a + k) - (Math.sin(a) + Math.sin(a + k)) * tn; }
 // A landing with weight (pass 92): the knees give under the fall and come back up (visual clock `ldAge` on the rig).
@@ -329,6 +339,7 @@ Player.prototype.pose = function (tt, ctx) {
         const k = ch ? this.chargeT / ch.hold : 0;
         glint = poseAttackKeys(r, this.attack, at, k, this.chainPose, ANIM_SETTINGS.playerEase);
         swingCarry(r, this.attack, at);   // (pass 218) the body's weight into the blow and the swing carried on past it
+        if (this.attack.hop) hopLift(r, this.attack, at);   // (pass 420) a leaping move leaves the deck
         // (pass 253) the sword arm carried out to his right, so the game's camera behind him sees the blade (an overhead
         // fell hidden in front of his chest); (pass 363) the free hand a counterweight to the cut, or on the grip
         const OHS = ANIM_SETTINGS.offHand;

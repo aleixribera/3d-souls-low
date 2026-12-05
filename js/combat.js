@@ -14,7 +14,7 @@ function makeStrike(attack, riposte = false, charge = 0) {
   return {
     attackId: attack.id, air: !!attack.air, riposte, rollOnly: !!attack.rollOnly, shove: !!attack.shove, charge,
     damage: attack.damage * (R.damage || 1) * mul, poise: attack.poise * (R.poise || 1) * mul,
-    knock: attack.knock, destined: !!attack.destined, heavy: !!attack.heavy,
+    knock: attack.knock, destined: !!attack.destined, heavy: !!attack.heavy, stun: !!attack.stun,
     hitstop: hitstop * (riposte ? CONFIG.parry.riposteHitstop : 1) * hsMul,
   };
 }
@@ -204,7 +204,7 @@ function resolveCombat(game) {
     p.hitbox.markHit(e);
     const cracks = e.cracks, stunned = e.isBoss() && e.state === ES.STAGGER;   // a boss reeling from a stun: the opening heals (pass 409)
     const res = net ? multiplayer.hit(e, base) : e.takeHit(strike, p);
-    if (!res.blocked) p.rallyLanded(strike, e, stunned);   // rally: landing blows wins back lost health (CONFIG.rally)
+    if (!res.blocked) { p.rallyLanded(strike, e, stunned); p.comboLanded(e); }   // rally: landing blows wins back lost health (CONFIG.rally); (pass 420) the combo climbs
     if (!net) abilityOwlLanded(e, strike, res);
     // Enemy contacts were captured before this hit. A landed counter cancels that blow even in this same step;
     // ordinary simultaneous swings still trade. The server also cancels the string for every teammate.
