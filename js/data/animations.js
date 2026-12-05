@@ -156,7 +156,7 @@ const ANIM_SETTINGS = {
   // The blade lit through a blow (pass 425, the combo's judges: "the blade is a thin line"): from `lead` of the wind-up's
   // end through the follow-through the cutlass burns `color` at `emissive`, fading over `fade` of the recovery; a combo
   // deep in its count burns up to `flow` times more (the same climb as the hit marks', js/hit-marks.js).
-  bladeLit: { color: 0xfff4dc, emissive: 1.1, lead: 0.35, fade: 0.5, flow: 0.8 },
+  bladeLit: { color: 0xfff4dc, emissive: 1.5, lead: 0.35, fade: 0.5, flow: 0.8 },
   counterGlow: { color: 0xcfe6ff, emissive: 2.4, min: 0.45, glint: 0.85, flare: 2.2, flareTime: 0.3, bone: 0xf0e2c4 },   // bone: Breaker's added time
   // The counter, impossible to miss (pass 95, js/counter-fx.js). As the window opens: the screen's edges dim (`dim`:
   // peak darkness, in and out s) while it lasts; the foe shows an open mark at its chest (`mark`: size m, s); the blade
@@ -238,7 +238,7 @@ const ANIM_SETTINGS = {
                 // (pass 341) 0.3 and bluer (was 0.55, 0xd8ecff): a fresh play's dash-into step still went white round the body
                 dodge: { life: 0.5, opacity: 0.3, color: 0xa8ccff }, counterFade: 4, stunFade: 14,   // (pass 425) the stun's: its hammer seen clean
                 finisher: { life: 0.35, opacity: 0.45, color: 0xff3a22, perStep: 1 },   // pass 103: a Finishing Blow's flash steps, red to keep its colour in stopped time
-                flow: { life: 0.34, opacity: 0.42, color: 0xffc860 } },   // pass 420: a zip with the combo past the takedown's count, gold
+                flow: { life: 0.26, opacity: 0.26, color: 0xffc860 } },   // pass 420: a zip with the combo past the takedown's count, gold; (pass 425, the judges: "gold ghosts bury him") fainter, shorter
   walkBlendRate: 8,        // how fast the walk layer fades in and out (1/s)
   deathBuckleTime: 0.45,   // s for the knees to give way
   walkStates: ['chase', 'patrol', 'return'],   // enemy states that count as walking

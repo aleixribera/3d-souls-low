@@ -1792,6 +1792,7 @@ const KIT = (() => {
     for (const [k, v] of Object.entries(M.materials)) if ('rim' in v && !(typeof v.rim === 'number' && v.rim >= 0 && v.rim <= 2)) bad(`material "${k}": rim must be a number from 0 to 2.`);
     for (const [k, v] of Object.entries(M.materials)) if ('value' in v && !(typeof v.value === 'number' && v.value >= 0.2 && v.value <= 1.5 && !('glow' in v))) bad(`material "${k}": value must be a number from 0.2 to 1.5 (not on a glow).`);   // (pass 324)
     for (const [k, v] of Object.entries(M.materials)) if ('lift' in v && !(typeof v.lift === 'number' && v.lift > 0 && v.lift <= 1 && !('glow' in v))) bad(`material "${k}": lift must be a number above 0, at most 1 (not on a glow).`);
+    if ('bladeWidth' in M && !(typeof M.bladeWidth === 'number' && M.bladeWidth >= 1 && M.bladeWidth <= 3)) bad('bladeWidth (the blade drawn broader across, its length kept) must be a number from 1 to 3.');   // (pass 425)
     if ('weaponGlow' in M && !(Number.isInteger(M.weaponGlow) && M.weaponGlow >= 0 && M.weaponGlow <= 0xffffff)) bad('weaponGlow (the blade own light) must be a colour, 0x000000 to 0xffffff.');
     if ('ink' in M && !(M.ink && typeof M.ink.width === 'number' && M.ink.width > 0 && M.ink.width <= 0.05 && Array.isArray(M.ink.slots) && M.ink.slots.length
       && M.ink.slots.every(sl => M.materials[sl] && !('glow' in M.materials[sl])) && (!('color' in M.ink) || (Number.isInteger(M.ink.color) && M.ink.color >= 0 && M.ink.color <= 0xffffff))))
@@ -1848,6 +1849,7 @@ const KIT = (() => {
     rig.weaponMat = mainSlot ? weaponMats[mainSlot] : new THREE.MeshStandardMaterial();
     if (!mainSlot) rig.mats.push(rig.weaponMat);
     rig.weaponBase = new THREE.Color(0xffffff);
+    if (M.bladeWidth) rig.bladeWidth = M.bladeWidth;   // (pass 425) drawn by js/player-pose.js (the sheath's scale)
     if (M.weaponGlow) rig.weaponGlow = new THREE.Color(M.weaponGlow);   // (pass 253) a blade that keeps a little light of its own, so it never reads black from behind (js/rig.js setFlash)
     // Bones (THREE.Bone, one skeleton per body) and the shared skinned geometry: one mesh per material.
     rig.root = new THREE.Group();

@@ -111,18 +111,21 @@ const MOVES = (process.env.MOVES || 'light,light2,light3,kick,light4,risingCut,l
     if (what === 'all' || what === 'flow') {
       // ---- flow: a combo through the crowd, the HUD's count climbing ----
       await page.evaluate(() => {
-        const C = window.__cs, p = Game.player; C.home(); C.log.length = 0;
+        const C = window.__cs, p = Game.player; C.home(); C.log.length = 0; p.breakCombo('sheet');   // (pass 425) from 0: the moves above had climbed it
         const crowd = Game.enemies.filter(e => e.def.id !== 'doorBrute');
         crowd.forEach((e, i) => { C.revive(e); C.put(e, -1.2 + i * 0.6, i % 2 ? 5.2 : 2.6); });
         Game.enemies.find(e => e.def.id === 'doorBrute').x = 40;
         C.crowd = crowd; C.k = 0; C.step(30);
       });
-      const want = new Set([3, 7, 12, 17, 22]);
-      for (let press = 0; press < 26; press++) {
+      const want = new Set([3, 7, 12, 17, 22]); let wantNow = null;
+      for (let press = 0; press < 30; press++) {
         const r = await page.evaluate(() => {
           const C = window.__cs, p = Game.player;
           // the next foe round the ring, near and far by turns, the crowd kept round the player as he travels
-          C.crowd.forEach((e, i) => { C.revive(e); if (Math.hypot(e.x - p.x, e.z - p.z) > 7.5) C.put(e, Math.random() * 6.28, 2.6 + (i % 3)); });
+          // (pass 425) re-placed only ahead of him as the camera sees him, never between the camera and him (a foe there is
+          // drawn see-through and read as a ghost nearest the camera)
+          const fwd = Math.atan2(p.x - camera.position.x, p.z - camera.position.z);
+          C.crowd.forEach((e, i) => { C.revive(e); if (Math.hypot(e.x - p.x, e.z - p.z) > 7.5) C.put(e, fwd + (Math.random() - 0.5) * 2.4, 2.6 + (i % 3)); });
           const e = C.crowd[C.k++ % C.crowd.length], dx = e.x - p.x, dz = e.z - p.z, l = Math.hypot(dx, dz) || 1;
           C.mv = { x: dx / l, z: dz / l, has: true }; C.press('light');
           let n = 0; for (; n < 12; n++) { C.step(1); if (p.state === PS.ATTACK) break; }
@@ -132,7 +135,10 @@ const MOVES = (process.env.MOVES || 'light,light2,light3,kick,light4,risingCut,l
           C.step(3);
           return { combo: p.combo, id: C.id };
         });
-        if (want.has(press)) await page.screenshot({ path: path.join(dir, `combo-flow-${press}.jpg`), type: 'jpeg', quality: 82 });
+        // (pass 425) each count's frame on a plain cut, so the frames set like beside like as the count climbs (a finisher
+        // that falls on one waits for the next press)
+        if (want.has(press)) wantNow = press;
+        if (wantNow !== null && /^light\d?$/.test(r.id || '')) { await page.screenshot({ path: path.join(dir, `combo-flow-${wantNow}.jpg`), type: 'jpeg', quality: 82 }); console.log(`frame ${wantNow}: ${r.id} at combo ${r.combo}`); wantNow = null; }
         await page.evaluate(() => { const C = window.__cs, p = Game.player; C.mv = null; for (let n = 0; n < 60 && p.state === PS.ATTACK; n++) { C.step(1); if (p.attackPhase() === PHASE.RECOVERY) break; } });
         console.log(`press ${press}: ${r.id}, combo ${r.combo}`);
       }

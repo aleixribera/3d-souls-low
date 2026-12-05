@@ -1522,7 +1522,9 @@ class Enemy {
     const s = Math.sin(this.yaw), c = Math.cos(this.yaw);
     this.recoil = 1; this.recoilF = (dx * s + dz * c) / d; this.recoilS = (dz * s - dx * c) / d;
     this.recoilK = strike.riposte && !strike.power ? CONFIG.fx.counterRecoil : 1;   // a counter rocks it harder (pass 312b)
-    this.tint = 1;
+    // (pass 425, the combo's judges: "the target's white hit-flash covers the fight") a combo's plain blow flashes it less
+    const fa = strike.attackId && !strike.riposte ? PLAYER_DEF.moveset.attacks[strike.attackId] : null;
+    this.tint = fa && fa.flow ? CONFIG.fx.flowTint : 1;
     if (this.training) {   // flash and recoil only
       // A dummy with a `refill` runs down to empty and takes nothing more until it is full again (updateTraining).
       if (!this.emptyTime) this.hp = Math.max(this.def.refill ? 0 : 1, this.hp - strike.damage);

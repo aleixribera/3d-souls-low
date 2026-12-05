@@ -486,10 +486,11 @@ ATTACK_POSES.playerKick = {
     windup: { crouch: 0.08, lean: -0.05, legL: [0.05, 0, 0], kneeL: [0.3, 0, 0], legR: [-0.8, 0, -0.52], kneeR: [1.9, 0, 0],
               spin: [0, 0.55, 0], chest: [-0.05, 0.3, -0.1], neck: [0, -0.3, 0], head: [0.05, -0.3, 0],
               armR: [-0.6, 0, 1.1], elbowR: [-0.7, 0, 0], weapon: [-0.2, 0, 0.3], armL: [-0.7, 0, -0.6], elbowL: [-1.1, 0, 0] },
-    strike: { crouch: 0.05, lean: -0.1, legL: [0.1, 0, 0], kneeL: [0.2, 0, 0], legR: [-1.05, 0, -1.25], kneeR: [0.05, 0, 0],
+    strike: { crouch: 0.05, lean: -0.14, legL: [0.1, 0, 0], kneeL: [0.2, 0, 0], legR: [-1.15, 0, -1.45], kneeR: [0, 0, 0],
               spin: [0, -0.55, 0], chest: [-0.1, -0.35, 0.35], neck: [0, 0.3, 0], head: [0.1, 0.35, -0.2],
               armR: [-0.3, 0, 1.4], elbowR: [-0.3, 0, 0], weapon: [-0.1, 0, 0.3], armL: [-0.5, 0, -1.0], elbowL: [-0.5, 0, 0] },
-    follow: { crouch: 0.08, lean: -0.06, legL: [0.08, 0, 0], kneeL: [0.25, 0, 0], legR: [-0.85, 0, -0.95], kneeR: [1.1, 0, 0],
+    // (pass 425, the combo's judges: "the kick doesn't read from behind") the leg stays out, straight, through the follow-through
+    follow: { crouch: 0.08, lean: -0.12, legL: [0.08, 0, 0], kneeL: [0.25, 0, 0], legR: [-1.1, 0, -1.35], kneeR: [0.1, 0, 0],
               spin: [0, -0.7, 0], chest: [-0.08, -0.4, 0.25], neck: [0, 0.35, 0], head: [0.08, 0.4, -0.15],
               armR: [-0.35, 0, 1.3], elbowR: [-0.4, 0, 0], weapon: [-0.15, 0, 0.3], armL: [-0.5, 0, -0.9], elbowL: [-0.7, 0, 0] },
   }],

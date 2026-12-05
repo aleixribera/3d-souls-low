@@ -427,7 +427,10 @@ Player.prototype.pose = function (tt, ctx) {
   const shWant = this.sheathed && free ? 1 : 0;
   r.sheathK = shWant ? Math.min(1, (r.sheathK || 0) + Math.min(ctx.dt || 0, 0.1) / 0.18) : 0;
   if (r.sheathK !== r.sheathWas) {
-    r.sheathWas = r.sheathK; r.weapon.scale.setScalar(Math.max(1e-3, 1 - r.sheathK));
+    // (pass 425, the combo's judges: "the blade is a thin line") the model's `bladeWidth`: the cutlass drawn broader and
+    // thicker across its blade (the weapon bone's x and y), its length kept
+    const s = Math.max(1e-3, 1 - r.sheathK), bw = r.bladeWidth || 1;
+    r.sheathWas = r.sheathK; r.weapon.scale.set(s * bw, s * bw, s);
     for (const m of r.weaponMeshes || []) m.visible = r.sheathK < 1;
   }
   const cw = counterGlow(this, r);

@@ -327,14 +327,16 @@ void main() {
   // does at 60 fps, not by the wall clock (which left a band hanging over the whole swing in every filmed strip).
   const ribbons = Array.from({ length: T.max }, () => makeRibbon()), ribbonOf = new Map(); let ribbonClock = 0;
   const smears = Array.from({ length: T.smear.max }, () => makeRibbon(true)), smearOf = new Map();
-  const playerTrailOut = [0, 0];   // no allocation per frame (AGENTS rule 9)
+  const playerTrailOut = [0, 0, 0];   // colour, boost, flow (0 to 1); no allocation per frame (AGENTS rule 9)
+  const mixHex = (x, y, k) => { let o = 0; for (let sh = 16; sh >= 0; sh -= 8) { const u = (x >> sh) & 255, v = (y >> sh) & 255; o |= Math.round(u + (v - u) * k) << sh; } return o; };
   function trailColor(b) {
     if (b instanceof Player) {
       const own = hooks.playerTrail && hooks.playerTrail(b);
       if (own) return own;
       // (pass 425) a combo deep in its count draws a brighter ribbon: the flow shows as it climbs (js/hit-marks.js's climb)
       const flow = Math.min(1, (b.combo || 0) / (2.5 * CONFIG.combo.takedown));
-      playerTrailOut[0] = b.attack && (b.attack.feel === 'heavy' || b.attack.charge) ? T.playerHeavy : T.player; playerTrailOut[1] = T.playerBoost * (1 + T.playerFlow * flow);
+      // and it warms from white toward gold (`playerFlowColor`) and hangs longer (`playerFlowLife`), so the count's climb shows on the cut itself
+      playerTrailOut[0] = b.attack && (b.attack.feel === 'heavy' || b.attack.charge) ? T.playerHeavy : mixHex(T.player, T.playerFlowColor, flow); playerTrailOut[1] = T.playerBoost * (1 + T.playerFlow * flow); playerTrailOut[2] = flow;
       return playerTrailOut;
     }
     const a = b.attack, own = hooks.trail && hooks.trail(b);
@@ -686,7 +688,7 @@ void main() {
       if (r) {
         const K = ANIM_SETTINGS.counterFx.trail, own = counter ? null : trailColor(b), shape = !isP && hooks.trailShape ? hooks.trailShape(b) : null;
         if (wt) r.windupLife = wt.life;   // kept after the release, so the whirl's fan fades at its own pace, not cut short
-        const life = r.windupLife || (counter ? T.life * K.life : shape ? shape.life : isP ? T.playerLife : T.life), from = shape ? 1.2 - 0.95 * shape.edge : isP && !counter ? T.playerFrom : 0.25;
+        const life = r.windupLife || (counter ? T.life * K.life : shape ? shape.life : isP ? T.playerLife * (1 + T.playerFlowLife * (own && own[2] || 0)) : T.life), from = shape ? 1.2 - 0.95 * shape.edge : isP && !counter ? T.playerFrom : 0.25;
         if (!r.update(act, b.rig, ribbonClock, own ? own[0] : K.color, own ? own[1] : K.boost, life, from, wt, isP && !counter ? T.playerLead : 0)) { r.owner = null; r.windupLife = 0; ribbonOf.delete(b); }
       }
       // (pass 121) a boss's `trail.smear`: the blade's head (that share of it from the tip) smeared over its last frames

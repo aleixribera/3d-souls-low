@@ -42,24 +42,26 @@ const PLAYER_DEF = {
       // 0.07 / 0.07 / 0.08 and the thrust 0.09 (they had come down to 0.06-0.08; a judge read the hits as light).
       // The light string: diagonal -> backhand -> overhead -> thrust (`next`: the attack a press during this one chains
       // into). A heavy pressed at any point of it is that point's own finisher instead of a charged heavy.
+      // (pass 425, the combo's judges: "white flashes bury him") the plain cuts carry no glint star: their lit blade
+      // (ANIM_SETTINGS.bladeLit) is the steel's light; the star is kept for the finishers, so they read heavier
       light: { id: 'light', combo: { from: 0, reach: 'any' },  mark: { kind: 'slash', tilt: 0.6 },  poseScale: 1.3, flow: true, anim: 'sweep', pose: 'playerDiagonal', hits: [{ startup: 0.34, active: 0.1, follow: 0.14 }], recovery: 0.42,
                next: { light: 'light2', heavy: 'finisher1' },
-               markers: [{ at: 'windup', t: 0.7, event: 'sound', sound: 'swingLight', vel: 0.55 }, { at: 'active', t: 0, event: 'glint' }],
+               markers: [{ at: 'windup', t: 0.7, event: 'sound', sound: 'swingLight', vel: 0.55 }],
                damage: 42, poise: 22, knock: 3, lunge: 2.4, hitstop: 0.07, riposte: { damage: 2.4 },
                box: { w: 2.0, h: 1.6, d: 1.9, fwd: 1.25, y: 1.1 } },
       light2: { id: 'light2', combo: { from: 0, reach: 'near' },  mark: { kind: 'slash', tilt: -0.6 },  poseScale: 1.3, flow: true, anim: 'sweep', pose: 'playerBackhand', hits: [{ startup: 0.3, active: 0.1, follow: 0.14 }], recovery: 0.46,
                 next: { light: 'light3', heavy: 'finisher2' },
-                markers: [{ at: 'windup', t: 0.65, event: 'sound', sound: 'swingLight', vel: 0.55 }, { at: 'active', t: 0, event: 'glint' }],
+                markers: [{ at: 'windup', t: 0.65, event: 'sound', sound: 'swingLight', vel: 0.55 }],
                 damage: 42, poise: 22, knock: 3, lunge: 2.2, hitstop: 0.07, riposte: { damage: 2.4 },
                 box: { w: 2.0, h: 1.6, d: 1.9, fwd: 1.25, y: 1.1 } },
       light3: { id: 'light3', combo: { from: 0, reach: 'any' },  mark: { kind: 'smash' },  poseScale: 1.3, flow: true, anim: 'overhead', pose: 'lightOverhead', hits: [{ startup: 0.38, active: 0.11, follow: 0.16 }], recovery: 0.52,
                 next: { light: 'light4', heavy: 'finisher3' },
-                markers: [{ at: 'windup', t: 0.75, event: 'sound', sound: 'swingLight', vel: 0.65 }, { at: 'active', t: 0, event: 'glint' }],
+                markers: [{ at: 'windup', t: 0.75, event: 'sound', sound: 'swingLight', vel: 0.65 }],
                 damage: 46, poise: 22, knock: 3, lunge: 2.6, hitstop: 0.08, riposte: { damage: 2.4 },
                 box: { w: 1.4, h: 2.2, d: 2.2, fwd: 1.35, y: 1.2 } },
       light4: { id: 'light4', combo: { from: 3, reach: 'any' },  mark: { kind: 'pierce' },  poseScale: 1.2, flow: true, stringEnd: true, anim: 'stab', pose: 'playerLunge', hits: [{ startup: 0.4, active: 0.11, follow: 0.16 }], recovery: 0.66,
                 next: { heavy: 'finisher4' },
-                markers: [{ at: 'windup', t: 0.7, event: 'sound', sound: 'swingLight', vel: 0.75 }, { at: 'active', t: 0, event: 'glint' }],
+                markers: [{ at: 'windup', t: 0.7, event: 'sound', sound: 'swingLight', vel: 0.75 }],
                 damage: 56, poise: 26, knock: 4, lunge: 3.4, hitstop: 0.09, riposte: { damage: 2.4 },
                 box: { w: 1.2, h: 1.6, d: 2.8, fwd: 1.6, y: 1.1 } },
       // Finishers: the heavy at each point of the string, each its own move, bigger the later it comes.

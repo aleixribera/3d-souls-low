@@ -46,22 +46,21 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 - Brann (judges 344): at fight distance the hook side still reads as a pale blob (pauldron and hook, the brightest
   thing on him) and the bill hand as a red block; try a darker pauldron and a bigger glove.
 ## Combat and online
-- Found (pass 420, combo judges, `combo-*.jpg`): player dark on the floor, blade a thin line; cuts alike, poses lean
-  on effects; takedown slash off the blade; clang no recoil; pommel hidden by its afterimage.
+- Cut (pass 425, combo ANIM and GROWTH): at the game camera the plain cuts are one hunched crouch, mitten hands, the
+  cutlass a short streak; the real version is distinct upright cuts and a combo whose cuts grow with the count.
+- Found (pass 425): one light press can start a second blow (stance test waits it out); a foe in front turns him blue.
 - Camera (343): Brann's deck brazier needs a box (`docs/camera.md`).
 - Found (pass 211, 217): spikes strike with no flinch (`loseHp`); a kicked barrel stops at a room seam and passes
   through solids; kit blows give no damage credit online.
 
-- Found (2026-12-05, game-feel guides from the gamedev-skills and threejs-game-skills packs, checked against the code;
-  the combat rework may have chosen some on purpose, so measure with `tools/feel-compare.cjs` first):
+- Found (2026-12-05, game-feel guides; measure with `tools/feel-compare.cjs` first):
   1. Enemy wind-ups make no sound: `attackStart` reaches only the HUD (`js/hud.js`); swings sound at ACTIVE
      (`js/audio.js` attackPhase). A short rising cue on the wind-up, pitched by size, so new players learn timing by ear.
   2. Struck bodies barely react, bosses not at all (`js/impact.js` jitter only): a drawing-only squash pop on the rig
      (about 1.06/0.94 over 0.15 s along the blow), bigger for heavy blows.
   3. Screen shake is a fresh random offset each frame, the strongest wins (`js/game.js` shake, `js/game-view.js`):
      trauma (events add, decays) with shake = trauma squared, from summed sines, biased along the blow.
-  4. Light blows pause the whole world 0.07-0.11 s (`js/data/player.js`, `js/game.js`); guides say 0.04-0.06 s and
-     only attacker and target frozen (Boss Rush already freezes per body, `js/lobby-sim.js`).
+  4. Light blows pause the whole world (`js/game.js`); guides: shorter, attacker and target only (as `js/lobby-sim.js`).
   5. Sound ignores slow motion (`js/dodge-moment.js`, `js/kill-moment.js`): drop pitch and close the mix low-pass a
      little while they run.
   6. Camera motion is on or off (`js/input.js` cameraMotion): a 0-100 % slider, so new players turn it down, not off.

@@ -939,7 +939,7 @@ const CONFIG = {
          toasts: { portcullis: 'The gate opens', barricade: 'The barricade falls', shortcut: 'A shortcut opens', trapWarning: 'The floor trembles…',
                    saveFailed: 'Progress could not be saved. Closing this page may lose progress.', abilityGiven: '{name}: key {key}' } },
   fx: { tintTime: 0.22, particleLife: 0.5, particleCount: 180, particleGravity: 12,
-        recoilTime: 0.25, recoilLean: 0.26, counterRecoil: 2.2, clangRecoil: 0.45, counterTint: 0.35, windupGlowTime: 0.08, crackTime: 0.5, idleBlendRate: 5, haftBlendRate: 9,
+        recoilTime: 0.25, recoilLean: 0.26, counterRecoil: 2.2, clangRecoil: 0.45, counterTint: 0.35, flowTint: 0.4, windupGlowTime: 0.08, crackTime: 0.5, idleBlendRate: 5, haftBlendRate: 9,
         trailDrain: 0.22, deadTargetTime: 1.5,
         tagRange: 22, tagGap: 0.22,   // overhead enemy health bars: max distance, height above the head
         // (pass 351) the share of a figure's resting top its idle (breath, nod, an animator's random phase) may lift it by:
@@ -1632,8 +1632,9 @@ const CONFIG = {
                 // (pass 259, the judges: "the white flare covers the blade") `playerLead`: that share of a player ribbon's and
                 // smear's life, the stretch still over the blade, fades in from clear, so the cutlass shows through its own trail
                 // (pass 425, the combo's judges: "the blade is a thin line" on the plain cuts) a longer, brighter ribbon over
-                // more of the blade, in sooner; `playerFlow`: up to that many times brighter deep in a combo
-                playerLife: 0.34, playerSmear: 0.3, playerLead: 0.45, playerFrom: 0.45, playerFlow: 0.9,
+                // more of the blade, in sooner; `playerFlow`: up to that many times brighter deep in a combo, warming to `playerFlowColor`
+                // and lasting up to `playerFlowLife` longer (the recheck: "counts 4, 13 and 24 look alike")
+                playerLife: 0.34, playerSmear: 0.3, playerLead: 0.45, playerFrom: 0.45, playerFlow: 0.9, playerFlowColor: 0xffb02a, playerFlowLife: 0.9,
                 playerHeavy: 0xffc878 },   // (pass 202) a heavy blow's ribbon, warm: each hit lands its own way
       trailColors: { varn: 0xff7a3a },
       // Boss auras: motes per second round a living boss, in its colour (`auraColors` by enemy id, else `aura`); a burning

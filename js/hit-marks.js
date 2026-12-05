@@ -64,8 +64,8 @@ const hitMarks = (() => {
       const g = ultraFx.groundBelow(t.x, t.y, t.z);
       // (pass 425, the combo's judges: "at count 4 the strike already makes a big dust cloud" over the player) a plain
       // overhead's dust starts small and grows with the count; a heavy's stays big
-      const dk = heavy ? 1 : 0.45 + 0.55 * flow;
-      ultraFx.dustRing(t.x, g, t.z, Math.max(3, Math.round(K.dust.puffs * dk)), K.dust.radius * M.big * (heavy ? 1.4 : 0.6 + 0.4 * flow), undefined, heavy ? 1.3 : 0.5 + 0.4 * flow);
+      const dk = heavy ? 1 : 0.4 + 0.3 * flow;
+      ultraFx.dustRing(t.x, g, t.z, Math.max(3, Math.round(K.dust.puffs * dk)), K.dust.radius * M.big * (heavy ? 1.4 : 0.6 + 0.2 * flow), undefined, heavy ? 1.3 : 0.5 + 0.2 * flow);
       if (heavy) ultraFx.mark(t.x, g, t.z, P.color, K.dust.scorch * M.big, 0.8, 0.7);
     } else {
       ultraFx.sparkBurst(at, n, kind, [dir[2], 0.2, -dir[0]], 0.3, M.kind === 'arc' ? 1.2 : 1);

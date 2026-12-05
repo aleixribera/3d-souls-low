@@ -254,8 +254,8 @@ function validateData({ visual = true } = {}) {
       `Ability ${b.id}: heal a share above 0, at most 1, and CONFIG.abilities.summons.lantern a shot speed.`);
   }
   if (visual) { const T = CONFIG.VISUALS.ultra.trails;   // the player's ribbon and smear (pass 187)
-    need(num(T.playerLife) && T.playerLife > 0 && T.playerLife <= 1 && num(T.playerSmear) && T.playerSmear >= 0 && T.playerSmear <= 1 && num(T.playerLead) && T.playerLead >= 0 && T.playerLead < 1 && num(T.playerFrom) && T.playerFrom >= 0 && T.playerFrom < 1.2 && num(T.playerFlow) && T.playerFlow >= 0 && T.playerFlow <= 3 && Number.isInteger(T.smear.max) && T.smear.max >= 1,
-      'CONFIG.VISUALS.ultra.trails: playerLife above 0 up to 1 s, playerSmear a share of the blade 0 to 1, playerLead a share of the life 0 to under 1, playerFrom 0 to under 1.2 along the blade, playerFlow 0 to 3, smear.max a whole number from 1.'); }
+    need(num(T.playerLife) && T.playerLife > 0 && T.playerLife <= 1 && num(T.playerSmear) && T.playerSmear >= 0 && T.playerSmear <= 1 && num(T.playerLead) && T.playerLead >= 0 && T.playerLead < 1 && num(T.playerFrom) && T.playerFrom >= 0 && T.playerFrom < 1.2 && num(T.playerFlow) && T.playerFlow >= 0 && T.playerFlow <= 3 && Number.isInteger(T.playerFlowColor) && num(T.playerFlowLife) && T.playerFlowLife >= 0 && T.playerFlowLife <= 2 && Number.isInteger(T.smear.max) && T.smear.max >= 1,
+      'CONFIG.VISUALS.ultra.trails: playerLife above 0 up to 1 s, playerSmear a share of the blade 0 to 1, playerLead a share of the life 0 to under 1, playerFrom 0 to under 1.2 along the blade, playerFlow 0 to 3, playerFlowColor a colour, playerFlowLife 0 to 2, smear.max a whole number from 1.'); }
   if (visual) { const U = CONFIG.VISUALS.ultra, D = U.deflect, C = U.crack, lit = q => q && num(q.light) && q.light >= 0 && q.light <= 12 && num(q.range) && q.range > 0 && num(q.flare) && q.flare > 0;   // (pass 341)
     need(lit(D) && lit(C) && num(D.pulse) && D.pulse >= 0 && D.pulse <= 0.06,
       'CONFIG.VISUALS.ultra.deflect and crack: light 0 to 12, range and flare above 0; the screen pulse of a deflect 0 to 0.06 (more washes the scene out, tools/flash-meter.cjs).'); }
@@ -1396,8 +1396,8 @@ function validateData({ visual = true } = {}) {
     need(Ms && Number.isInteger(Ms.hits) && Ms.hits >= 2 && [Ms.gap, Ms.reach, Ms.areaBonus].every(v => num(v) && v >= 0) && Ms.recoverCut >= 0 && Ms.recoverCut <= 1,
       'CONFIG.enemy.mash: hits a whole number 2 or more, gap, reach and areaBonus 0 or more, recoverCut from 0 to 1.');
     const Re = CONFIG.enemy.react, Fx = CONFIG.fx;   // pass 312b: hit reactions by weight, and a counter's flinch
-    need(Re && num(Re.heavyFlinch) && Re.heavyFlinch >= 1 && num(Re.heavyPush) && Re.heavyPush >= 0 && num(Fx.counterRecoil) && Fx.counterRecoil >= 1 && num(Fx.counterTint) && Fx.counterTint >= 0 && Fx.counterTint <= 1,
-      'CONFIG.enemy.react: heavyFlinch 1 or more, heavyPush 0 or more; CONFIG.fx.counterRecoil 1 or more, counterTint 0 to 1.');
+    need(Re && num(Re.heavyFlinch) && Re.heavyFlinch >= 1 && num(Re.heavyPush) && Re.heavyPush >= 0 && num(Fx.counterRecoil) && Fx.counterRecoil >= 1 && num(Fx.counterTint) && Fx.counterTint >= 0 && Fx.counterTint <= 1 && num(Fx.flowTint) && Fx.flowTint >= 0 && Fx.flowTint <= 1,
+      'CONFIG.enemy.react: heavyFlinch 1 or more, heavyPush 0 or more; CONFIG.fx.counterRecoil 1 or more, counterTint and flowTint 0 to 1.');
     const Ar = CONFIG.enemy.armour, Rb = CONFIG.player.rebound;   // pass 316: hyper-armour and the clang
     need(Ar && num(Ar.from) && Ar.from >= 0 && Ar.from <= 1 && num(Ar.recoil) && Ar.recoil >= 0 && Rb && [Rb.push, Rb.hitstop, Rb.time].every(v => num(v) && v >= 0) && Rb.time > 0 && num(Fx.clangRecoil) && Fx.clangRecoil >= 0,
       'CONFIG.enemy.armour: from 0 to 1, recoil 0 or more; CONFIG.player.rebound: push, hitstop 0 or more, time above 0; CONFIG.fx.clangRecoil 0 or more.');
