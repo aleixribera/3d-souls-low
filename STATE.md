@@ -18,6 +18,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Notes 18, 10, mashing (282); movement 2 (305, `docs/combat-feel-2026-12-04.md`).
 - Combat: 319, 325, 326, 327, 331 unreleased; 331 foe marks: bash 3/3, rope 3/3, rally break cut.
 - 364 (Story, notes 7, 8, 12): met (`docs/story/deck-364/`).
+- 393 (Broken): foe bodies fit figures; sweep Corvel 0, Hook Rock 5.
 - 386 (Story, note 9): met, Powder Monkey at stair-head and fort; rails unjumpable (`railGuard`).
 - Pass 329 (Story): groups tuned; next `docs/level1-rebuild-progress.md`. Broken: `corvel-foe-figures` (334 Brute tris).
 - S4 left: notes 11-13, 15; judges; popup. UI style met (323).
@@ -83,8 +84,8 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 ## Broken
 
 - Release (318): fixed; a green main CI run publishes a version players lack (container.yaml catch-up). Flaky once: reconnect-browser "menu recovery".
-- Corvel glitch sweep: the Harpooner pressed into the player, `overlap` 41-92 a run, bar 0 (386).
-- Not in CI: `lobby-polish-browser` (flaky), `experience-browser` (320x568). Flaky once: `revive` (164).
+- Hook Rock sweep: `overlap` 5 (Bolter parried reel), bar 0 (393).
+- Not in CI: `lobby-polish-browser` (flaky), `experience-browser` (320x568).
 
 ## Needs Aleix
 
