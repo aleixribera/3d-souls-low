@@ -11,10 +11,10 @@
 // the bill burns), and where the burning bill lands, fires stay on the floor and burn (a hit's `fire`,
 // Enemy.noteFires, drawn by js/ground-fire.js). Step out of them; he fills his court with them.
 //
-// Every wind-up is his own. The haft levelled low at the hip, drawn back (the thrust); the bill raised high over his right
-// shoulder (three cuts); the bill heaved up behind his head, his back arched (the cleave); the bill laid out low on his
-// right, the hook turned toward you (the hook); wound right round, his back half to you (the reaping wheel); sunk in a deep
-// crouch, the bill heaved behind his head (the boarding leap); the haft gripped short, a look back over his shoulder (haft
+// Every wind-up is his own. The haft levelled low at the hip, drawn back (the thrust); the bill drawn out level past his
+// left shoulder, his weight back (three cuts, pass 349); the bill raised high off his right shoulder, his back arched (the
+// cleave, pass 349); the bill laid out low on his right, the hook turned toward you (the hook); wound right round, his back
+// half to you (the reaping wheel); sunk in a deep crouch, the bill held level across over his head (the boarding leap); the haft gripped short, a look back over his shoulder (haft
 // back). Lit: the bill raised to the sky and the wrap catching (kindling); the bill swung back low on his right, burning
 // (the firebrand). He holds the haft in his fist and hook (the model's `grip`, Rig.holdHaft): each key pose says where it
 // points, `haft: [pitch, yaw, roll]` in his chest's heading (pitch 0 level ahead, -1.57 straight up, positive dips the
@@ -113,8 +113,8 @@
   ATTACK_POSES.pillagerThrust = { ease: { windup: 'inOutSine', active: 'outExpo', follow: 'outQuad', recovery: 'inOutCubic' }, lag: { weapon: 0.06 },
     hits: [{ windup: hip, strike: driven, follow: followOn(hip, driven, { legR: [0.65, 0, 0] }) }] };
 
-  // Three Cuts: the bill raised high over his right shoulder; cut down across to his left knee, back up across to his
-  // right shoulder, then heaved overhead and brought straight down.
+  // Three Cuts: (pass 349) the bill drawn out level past his left shoulder; cut across and up to his right shoulder, cocked
+  // out wide there and back down across to his left knee, then heaved overhead and brought straight down.
   // (pass 346) cocked out wide to his right at the game camera, the blade beside him, not behind his hat: from in front it
   // read as the Cleave's raise, a parry tell looking like a roll one
   const highRight = { crouch: 0.1, lean: -0.1, legL: [-0.45, 0, 0], legR: [0.35, 0, 0], spin: [0, -0.9, 0], chest: [-0.1, -0.45, 0], neck: [0, 0.3, 0], head: [0, 0.4, 0],
@@ -129,16 +129,24 @@
   // (pass 66) The third cut ends square on, feet wide, the bill stopped at knee height straight ahead of him.
   const chopped = { crouch: 0.16, lean: 0.04, legL: [-0.6, 0, -0.12], legR: [0.45, 0, 0.12], chest: [0.08, 0, 0], neck: [-0.1, 0, 0], head: [0.05, 0, 0],
     armR: [-1.05, 0, 0.05], elbowR: [-0.1, 0, 0], haft: [0.26, 0, 3.14], armL: [-0.95, 0, -0.05], elbowL: [-0.3, 0, 0] };
-  ATTACK_POSES.pillagerThreeCuts = { ease: swing, lag: { weapon: 0.08, armR: 0.03 },
-    hits: [{ windup: highRight, strike: lowLeft, follow: followOn(highRight, lowLeft) }, { windup: { ...lowLeft, crouch: 0.2 }, strike: upRight, follow: followOn(lowLeft, upRight, { crouch: 0.22 }) },
+  // (pass 349) It opens wound low and wide, not raised (judges 346: from behind the player the Cleave's raise and this
+  // wind-up read alike): sunk on bent knees, his weight back, turned to his left with the bill drawn out level at his
+  // shoulder past his left side, the blade clear of his body where the player doesn't cover him (a low coil at the hip read
+  // small behind the player, judges 349); the first cut sweeps across and up to his right shoulder, the second back down.
+  const drawnLeft = { crouch: 0.32, lean: -0.16, legL: [-0.55, 0, -0.15], kneeL: [0.5, 0, 0], legR: [0.7, 0, 0.18], kneeR: [0.3, 0, 0], spin: [0, 0.9, 0], chest: [-0.08, 0.5, 0], neck: [0, -0.55, 0], head: [-0.1, -0.65, 0],
+    armR: [-1.4, 0, 1.1], elbowR: [-0.2, 0, 0], haft: [-0.25, 0.35, 3.9], armL: [-1.2, 0, 0.9], elbowL: [-0.5, 0, 0] };
+  ATTACK_POSES.pillagerThreeCuts = { ease: { ...swing, windup: 'coil' }, lag: { weapon: 0.08, armR: 0.03 },
+    hits: [{ windup: drawnLeft, strike: upRight, follow: followOn(drawnLeft, upRight) }, { windup: highRight, strike: lowLeft, follow: followOn(highRight, lowLeft, { crouch: 0.22 }) },
       { windup: heave, strike: chopped, follow: followOn(heave, chopped, { crouch: 0.2 }) }] };
 
-  // Overhead Cleave: the bill heaved up and back behind his head, his back arched, held; brought down into the floor
+  // Overhead Cleave: the bill heaved up high off his right shoulder, his back arched, held; brought down into the floor
   // ahead with all his weight.
   // (pass 115, the judge's round 2: "tips back from the ankles like a stiff plank") The hips stay over his feet and sink, the
   // knees bend, the hips and shoulders coil to the bill's side, and the arch is in his upper back: the blow unwinds from there.
-  const arched = { crouch: 0.22, lean: -0.1, legL: [-0.6, 0, 0], kneeL: [0.35, 0, 0], legR: [0.45, 0, 0], kneeR: [0.3, 0, 0], spin: [0, -0.35, 0], chest: [-0.55, -0.2, 0], neck: [-0.1, 0.25, 0], head: [-0.05, 0.25, 0],
-    armR: [-3.0, 0, 0.1], elbowR: [-0.5, 0, 0], haft: [-2.2, 0, 3.14], armL: [-2.9, 0, -0.1], elbowL: [-0.6, 0, 0] };   // (pass 346) the anchor held high over the hat, its blade seen above it from in front (haft -2.75 hid it behind him)
+  // (pass 349) raised high and wide off his right shoulder, clear of his hat (judges 346: straight up behind the hat it hid,
+  // and read as the Cuts' wind-up)
+  const arched = { crouch: 0.2, lean: -0.08, legL: [-0.6, 0, 0], kneeL: [0.35, 0, 0], legR: [0.45, 0, 0], kneeR: [0.3, 0, 0], spin: [0, -0.3, 0], chest: [-0.35, -0.2, 0], neck: [-0.1, 0.2, 0], head: [-0.05, 0.25, 0],
+    armR: [-2.6, 0, -1.3], elbowR: [-0.25, 0, 0], haft: [-0.95, -1.2, 3.14], armL: [-2.1, 0, -0.5], elbowL: [-0.5, 0, 0] };
   // (pass 66) It ends with the blade buried in the floor ahead, his back bent over the haft and his eyes up at you; then he
   // wrenches it out, haft twisting.
   const cleft = { crouch: 0.3, lean: 0.62, legL: [-1.0, 0, 0], kneeL: [0.5, 0, 0], legR: [0.7, 0, 0], kneeR: [0.15, 0, 0], chest: [0.55, 0, 0], neck: [-0.2, 0, 0], head: [-0.3, 0, 0],
@@ -149,12 +157,15 @@
   // first while the arms and bill trail, elbows bent, and whip through at the end; on impact his weight keeps going, the
   // body sinking over the haft and the head dropping, before he wrenches the blade out.
   const load = { t: 0.9, rel: true, crouch: 0.04, lean: -0.08, chest: [-0.12, 0, 0], head: [-0.08, 0, 0] };
-  // (pass 303) the Boarding Leap: the anchor's heave from a deep crouch, the spring held; the landing buries him lower.
-  const sprung = { ...arched, crouch: 0.5, lean: 0.12, legL: [-1.0, 0, 0], kneeL: [1.0, 0, 0], legR: [0.2, 0, 0], kneeR: [0.9, 0, 0] };
+  // (pass 303) the Boarding Leap: from a deep crouch, the spring held; the landing buries him lower. (pass 349) the bill held
+  // level across over his head in both hands, a bar, not the Cleave's raise off his shoulder (judges 349: its descent read
+  // as the Cleave's).
+  const sprung = { ...arched, crouch: 0.5, lean: 0.12, legL: [-1.0, 0, 0], kneeL: [1.0, 0, 0], legR: [0.2, 0, 0], kneeR: [0.9, 0, 0], spin: [0, 0, 0], chest: [-0.3, 0, 0], neck: [-0.1, 0, 0], head: [-0.1, 0, 0],
+    armR: [-2.8, 0, 0.35], elbowR: [-0.5, 0, 0], haft: [-0.2, 1.45, 4.7], armL: [-2.8, 0, -0.35], elbowL: [-0.5, 0, 0] };
   const landed = { ...cleft, crouch: 0.42, lean: 0.7, kneeL: [0.8, 0, 0], kneeR: [0.5, 0, 0], haft: [0.02, 0, 3.14] };   // (pass 346) lower than the cleave's: the head on the deck, not through it
   ATTACK_POSES.pillagerBoard = { ease: { windup: 'inOutSine', active: 'inQuad', follow: 'outCubic', recovery: 'inOutCubic' }, lag: { weapon: 0.08, head: 0.05 },
     hits: [{ windup: sprung, strike: landed, follow: followOn(sprung, landed) }] };
-  ATTACK_POSES.pillagerCleave = { ease: { windup: 'inOutSine', active: 'inQuad', follow: 'outCubic', recovery: 'inOutCubic' }, lag: { weapon: 0.08, chest: 0.03, neck: 0.04, head: 0.05 },   // the follow-through carries the strike's speed on: a long chest lag stalled it a frame (tests/pose-via.cjs)
+  ATTACK_POSES.pillagerCleave = { ease: { windup: 'coil', active: 'inQuad', follow: 'outCubic', recovery: 'inOutCubic' }, lag: { weapon: 0.08, chest: 0.03, neck: 0.04, head: 0.05 },   // the follow-through carries the strike's speed on: a long chest lag stalled it a frame (tests/pose-via.cjs)
     hits: [{ windup: arched, strike: cleft, follow: wrenched, via: {
       windup: [...POSE_LIBRARY.haftOverheadRaise.keys, load],   // (pass 111) the raise as a person does it (js/data/pose-library.js)
       active: [{ t: 0.4, rel: true, crouch: 0.06, lean: 0.18, chest: [0.32, 0, 0], head: [0.12, 0, 0], armR: [-0.55, 0, 0], armL: [-0.5, 0, 0], elbowR: [-0.5, 0, 0], elbowL: [-0.45, 0, 0], haft: [-0.45, 0, 0] },

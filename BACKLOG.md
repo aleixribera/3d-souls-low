@@ -82,10 +82,11 @@ which R5a and R5 replace).
 - Oswin (296): a firework volley at range (the Royal Salute, rockets in a fan) was cut: a projectile counts as unparried
   and crowned he'd pass a quarter. His model is 16.6k triangles (budget 14k). Weapon probe: the slam poses still sink
   the sceptre's head into the floor, as the axe's did. Judge's gap: thin cylinder body, reads part jester.
-- Cut (pass 312b): the counter's readable first frames (no held pose; the dodge's glow and the foe's tint wash them out); judges 0/3 on it, 3/3 preferred the new build (`docs/combat-rework.md`).
+- Cut (pass 312b): the counter's readable first frames (the dodge's glow and the foe's tint wash them out; `docs/combat-rework.md`).
 
-- Later, not now: a crew mode, a bigger-scale game with a crew, after the main story (Aleix, from PLAN: "let's not think about that now").
+- Later, not now: a crew mode, after the main story (Aleix: "let's not think about that now").
 - Cut (pass 332): skeleton bosses tall, 6/10 (Warden 5, Ostrey 4-5); gap: Warden's thin chest, Ostrey's square shoulders.
 - `stature` (js/bodykit.js, pass 328) not yet on: Agathe, Aldric, Castellans, Bertil, Hollis, Kindling Tree, Oswin, Ringer, Gemini (King's Blade man-sized on purpose; Antlered Hunger four-legged).
 - Cut (pass 345): camera hidden on Brann's gangway (merged stone mesh, no box), Gemini's start by the stern house, the market's low wall (`docs/camera.md`).
 - Found (pass 347): a Brute's door swing still passes through a Harpooner beside him (glitch-sweep `foeInside`, dock, noisy 6-64 a run).
+- Cut (pass 349): Brann scary 6/6/7: not threatening (warm-lit, small), leap apex under the boss bar.

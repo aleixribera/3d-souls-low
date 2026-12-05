@@ -36,8 +36,8 @@ only bright metal, the rags under the head the one warm colour until they burn.
 | Attack | Tell (his own pose) | Answer | Punishes |
 | --- | --- | --- | --- |
 | Harpoon Charge (Dashing Thrust) | haft levelled at the hip, drawn back | parry | backing off |
-| Cut the Rigging (Three Cuts) | bill raised over his right shoulder | parry each | mashing |
-| Drop Anchor! (Overhead Cleave) | bill heaved behind his head, back arched, held | roll | greed after a combo |
+| Cut the Rigging (Three Cuts) | (pass 349) turned to his left, weight back, the bill drawn out level past his left shoulder | parry each | mashing |
+| Drop Anchor! (Overhead Cleave) | (pass 349) bill raised high off his right shoulder, clear of the hat, held | roll | greed after a combo |
 | Reel In (the Hook, then the Chop) | bill laid out low on his right, hook toward you | roll the hook; parry the chop | standing at mid range |
 | Hard to Port! (the Reaping Wheel) | wound right round, back half to you | roll, then roll or jump the low return | circling him |
 | Boarding Leap! (pass 303, replaces Keelhaul) | sunk in a deep crouch, bill heaved behind his head, from 4.5 m+ | roll late | backing off |
@@ -94,3 +94,16 @@ new and a skilled player at Corvel's might) and seen at the game camera on his d
   All three: from behind the player, the Cleave's raise and Cut the Rigging's wind-up read alike, the bill hidden behind
   his hat and the player's body covering his middle; the Leap is the one that reads (airborne against the sky).
 - Tried and dropped: his Story zone's pace 1.6 to 1.25 (longer punish windows) took the bot's wins to 62/64.
+
+**Pass 349** (Track: Bosses, pass 2 of "scary, readable, fair"): his three dangerous wind-ups are three shapes from the
+game camera (`docs/bosses/brann-349-before.jpg`, `-after.jpg`; `tools/brann-tells.cjs`, `ONLY=2` for one moment).
+- Drop Anchor!: the bill raised high and wide off his right shoulder, its blade clear of the hat (was straight up behind it).
+- Cut the Rigging: opens turned to his left on bent knees, weight back, the bill drawn out level at his shoulder past his
+  left side with its red parry glint; the first cut now rises across to his right shoulder, the second comes back down.
+- Boarding Leap!: in the air the bill is held level across over his head (it had the Cleave's raise).
+- Both the Cleave and the Cuts wind up on the `coil` ease: into the pose fast, then held, so the peak stands still to read.
+  Timings, boxes and damage are unchanged: the bot fights the same (Story 28/32, Rush 47/48, the fight log identical to
+  main's).
+- Judges (scary and readable, 2 of 3 at 7): 6/6/7, then rechecks 6 and 5. Not met; cut. No judge now mixes up the Cleave
+  and the Cuts. Left: he does not look threatening (lit the warm orange of the deck and sky, 1.3-1.5x the player on
+  screen), the leap's apex sits under the boss bar, the Cuts' opener held out to the side rather than pulled back.

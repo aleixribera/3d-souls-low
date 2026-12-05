@@ -5,6 +5,7 @@
 // peak), the blow landing on the player (left standing in reach, unkillable) and its follow-through. A frame is the
 // drawn game, nothing staged but where the two stand.
 //   node tools/browser-lock.cjs run <pass> -- node tools/brann-tells.cjs <out dir> [sheet.jpg] [attackId,...]
+// ONLY=2 (pass 349): only those moments (indices, comma-separated), to try a pose in a few seconds.
 // The sheet (ffmpeg on PATH): one row per attack, five frames across, 448 px each.
 require('../tests/low-priority.cjs');
 const fs = require('node:fs');
@@ -18,7 +19,9 @@ const IDS = (process.argv[4] || 'captainOverhead,captainCombo,captainBoard').spl
 // how far the player stands from him for each (the leap only comes from 4.5 m)
 const NEAR = { captainBoard: 7, captainBoardLit: 7, captainThrust: 6 };
 // the moments, all of the first hit (a string's opening tell is the one a player reads first): [hit, state, share]
-const MOMENTS = [[0, 'windup', 0.3], [0, 'windup', 0.65], [0, 'windup', 0.97], [0, 'active', 0.6], [0, 'follow', 0.9]];
+const ALL_MOMENTS = [[0, 'windup', 0.3], [0, 'windup', 0.65], [0, 'windup', 0.97], [0, 'active', 0.6], [0, 'follow', 0.9]];
+// ONLY=2[,3]: only those moments (by index), to try a pose quickly
+const MOMENTS = process.env.ONLY ? process.env.ONLY.split(',').map(Number).map(i => ALL_MOMENTS[i]) : ALL_MOMENTS;
 fs.mkdirSync(out, { recursive: true });
 (async () => {
   const app = createServer({ dev: true }); await new Promise(r => app.server.listen(0, '127.0.0.1', r));
