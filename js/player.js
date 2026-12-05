@@ -10,6 +10,7 @@ const diveEase = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 *
 const makeInventory = list => Object.fromEntries(list.map(it => [it.item, { count: it.count, max: it.max }]));
 // Vanishing Step ends on these: an attack begun or a drink.
 const VANISH_ENDS = new Set([PS.ATTACK, PS.JUMP_ATTACK, PS.USE_ITEM]);
+const RUN_KEEPS = new Set([PS.IDLE, PS.WALK, PS.ROLL, PS.JUMP, PS.FALL]);   // states the run survives (setState, pass 326)
 
 class Player {
   constructor(def, x, z, yaw, y = 0) {
@@ -139,10 +140,12 @@ class Player {
     return Math.min(G.max, G.swing + G.perSpeed * speed + G.runSwing * run);
   }
   savePrev() { this.px = this.x; this.py = this.y; this.pz = this.z; this.pyaw = this.yaw; }
+  // The feet's pace on a full push now: walk, run, or between while the run builds or eases (CONFIG.player.run, pass 326).
+  runSpeed() { const C = CONFIG.player, k = clamp(this.runK || 0, 0, 1); return C.walkSpeed + (C.run.speed - C.walkSpeed) * k * k * (3 - 2 * k); }
   setState(s) {
     if (s !== PS.FALL) this.dropped = false;
     if (this.perk && this.perk.vanish > 0 && VANISH_ENDS.has(s)) { this.perk.vanish = 0; events.emit('abilityPerk', { body: this, perk: 'vanish/end' }); }   // Vanishing Step: an attack or a drink ends it
-    if (s !== PS.IDLE && s !== PS.WALK) this.runLeft = this.walkFor = 0;   // the run lives only on the feet: a flinch, a fall or a death ends it
+    if (!RUN_KEEPS.has(s)) this.runLeft = this.runK = this.stillFor = 0;   // a flinch, a blow, a drink or a death ends the run; a dash or a jump carries it (pass 326)
     this.state = s; this.stateTime = 0;
   }
   // Vanishing Step's untouchable, unseen time: the owner's perk clock, else a teammate's pose (`vanishLeft`).
@@ -548,26 +551,29 @@ class Player {
           if (this.state !== PS.IDLE) this.setState(PS.IDLE);
           break;
         }
-        // The run (CONFIG.player.run): dash held on the move, or a dash pressed with no charge left, keeps it going.
-        // A dash pressed with none left runs on instead; the press stays live, so a charge back within the input
-        // buffer still dashes (review, pass 282).
+        // The run (CONFIG.player.run; pass 326, Aleix: "the run mechanic is kind of broken"): a full push builds from the
+        // walk into the run over `build` s, with no wait, as long as no awake foe is within `calm` m and nothing is locked
+        // on (a fight is fought at walking pace). Dash held, or a dash pressed with no charge left, runs anywhere, built in
+        // `quick` s; its press stays live, so a charge back within the input buffer still dashes (review, pass 282). A
+        // lighter push or a fight eases back down over `ease` s; a gap in the input under `gap` s (a key swapped, a stick
+        // through its centre) keeps it. Speed: walk + (run - walk) x smoothstep(runK).
         if (mv.has && !this.canRoll() && ((this.buffer && this.buffer.action === 'roll') || this.ctl.peek('roll'))) this.runLeft = C.run.hold;
-        if (this.tryGroundAction(mv, face, enemies)) { this.runLeft = 0; this.walkFor = 0; break; }
+        if (this.tryGroundAction(mv, face, enemies)) break;
         if (mv.has && this.ctl.isHeld('roll')) this.runLeft = C.run.hold;
-        // (pass 310b, Aleix: "the current sprint isn't intuitive for a new player") Out of a fight, walking on breaks
-        // into the run by itself after `auto` s: no key to learn. A living foe within `calm` m keeps the walk.
-        if (mv.has && C.run.auto && mv.x * mv.x + mv.z * mv.z > 0.56) {   // a full push only: a light tilt keeps walking
-          this.walkFor = (this.walkFor || 0) + dt;
-          if (this.walkFor >= C.run.auto) {
-            let near = false;
-            for (const e of enemies) if (e.alive() && !e.figure && !e.offstage && !e.in('unaware') && Math.hypot(e.x - this.x, e.z - this.z) < C.run.calm) { near = true; break; }
-            if (!near) this.runLeft = C.run.hold;
-          }
-        } else this.walkFor = 0;
         this.runLeft = mv.has ? Math.max(0, (this.runLeft || 0) - dt) : 0;
-        const ws = this.runLeft > 0 ? C.run.speed : C.walkSpeed;
+        let calm = false;   // out of a fight: no lock, no awake foe within run.calm m
+        if (mv.has) {
+          this.stillFor = 0;
+          calm = !lock;
+          if (calm) for (const e of enemies) if (e.alive() && !e.figure && !e.offstage && !e.in('unaware') && Math.hypot(e.x - this.x, e.z - this.z) < C.run.calm) { calm = false; break; }
+          const want = this.runLeft > 0 || (calm && mv.x * mv.x + mv.z * mv.z > C.run.push * C.run.push);   // a light tilt keeps walking
+          const k = this.runK || 0;
+          this.runK = want ? Math.min(1, k + dt / (this.runLeft > 0 ? C.run.quick : C.run.build)) : Math.max(0, k - dt / C.run.ease);
+        } else if ((this.stillFor = (this.stillFor || 0) + dt) > C.run.gap) this.runK = 0;
+        const ws = this.runSpeed();
         if (mv.has && face === null) this.yaw = turnToward(this.yaw, Math.atan2(mv.x, mv.z), C.turnRate * dt);
-        approachVel(this, mv.x * ws, mv.z * ws, (mv.has ? C.accel : C.decel) * dt);
+        const push = calm ? C.run.start + (1 - C.run.start) * Math.min(1, Math.hypot(this.vx, this.vz) / C.walkSpeed) : 1;   // out of a fight a step off eases in; in one it stays sharp
+        approachVel(this, mv.x * ws, mv.z * ws, (mv.has ? C.accel * push : C.decel) * dt);
         const next = mv.has ? PS.WALK : PS.IDLE;
         if (next !== this.state) this.setState(next);
         break;
@@ -586,7 +592,8 @@ class Player {
         }
         if (mv.has) {
           if (face === null) this.yaw = turnToward(this.yaw, Math.atan2(mv.x, mv.z), C.turnRate * C.airTurnMul * dt);
-          approachVel(this, mv.x * C.walkSpeed, mv.z * C.walkSpeed, C.airControl * dt);
+          const as = this.runSpeed();   // a running jump keeps the run's pace (pass 326: it fell to a walk in the air)
+          approachVel(this, mv.x * as, mv.z * as, C.airControl * dt);
         }
         if (this.state === PS.JUMP && this.vy <= 0) this.setState(PS.FALL);
         break;

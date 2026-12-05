@@ -15,6 +15,20 @@ const { EffectComposer, RenderPass, UnrealBloomPass, ShaderPass, OutputPass, Pas
 const rand = (a, b) => a + Math.random() * (b - a);
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+// Keys' direction, eased like a thumb on a stick (CONFIG.input.keySteer, pass 326): `s` keeps { a (rad, null: none),
+// idle (s) }; (ix, iy) the keys now (-1..1 each, 0 0: none). Returns the eased unit direction, or null when let go.
+function steerKeys(s, ix, iy, dt) {
+  const K = CONFIG.input.keySteer;
+  if (!ix && !iy) { if ((s.idle = (s.idle || 0) + dt) > K.gap) s.a = null; return null; }
+  const t = Math.atan2(ix, iy);
+  s.idle = 0;
+  if (s.a == null) s.a = t;
+  else {
+    const d = Math.atan2(Math.sin(t - s.a), Math.cos(t - s.a));
+    s.a = Math.abs(d) > K.snap ? t : s.a + d * (1 - Math.exp(-dt / K.ease));
+  }
+  return { x: Math.sin(s.a), y: Math.cos(s.a) };
+}
 const ease = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const angDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 const turnToward = (cur, target, maxStep) => cur + clamp(angDiff(target, cur), -maxStep, maxStep);

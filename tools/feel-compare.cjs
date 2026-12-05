@@ -60,9 +60,18 @@ const HUMAN = [
   ...tap(9000, 'KeyJ'), ...tap(9700, 'KeyJ'), ...tap(10500, 'ShiftLeft'),
   ...tap(11300, 'KeyK'), ...tap(12600, 'KeyJ'), ...tap(13300, 'KeyJ'),
 ];
+// RUN=1 (pass 326, Aleix: "the run mechanic is kind of broken"; "the movement feels too robotic with wasd"): two hands
+// on the keys, no fight near, from where the foe stood: a run built from rest, a loop of eight key changes (W, W+D, D,
+// D+S, S, S+A, A, A+W), a stop, then a run with a dash and a jump out of it, and a stop.
+const RUN = [
+  [0, 'down', 'KeyW'], [700, 'down', 'KeyD'], [1000, 'up', 'KeyW'], [1500, 'down', 'KeyS'], [1800, 'up', 'KeyD'],
+  [2300, 'down', 'KeyA'], [2600, 'up', 'KeyS'], [3100, 'down', 'KeyW'], [3400, 'up', 'KeyA'], [3900, 'up', 'KeyW'],
+  [5000, 'down', 'KeyS'], ...tap(5500, 'ShiftLeft'), ...tap(6200, 'Space'), [6900, 'up', 'KeyS'],
+]
 if (process.env.MOVE) SCRIPT.splice(0, SCRIPT.length, ...MOVE.sort((a, b) => a[0] - b[0]));
+else if (process.env.RUN) SCRIPT.splice(0, SCRIPT.length, ...RUN.sort((a, b) => a[0] - b[0]));
 else if (process.env.HUMAN) SCRIPT.splice(0, SCRIPT.length, ...HUMAN.sort((a, b) => a[0] - b[0]));
-const END = 14800;
+const END = process.env.RUN ? 8000 : 14800;
 
 if (require.main === module && process.argv[2] === '--summarise') {   // re-read earlier runs: --summarise <a.json> ...
   for (const f of process.argv.slice(3)) { const { pressLog, ...S } = summarise(JSON.parse(fs.readFileSync(f, 'utf8'))); console.log(path.basename(f), JSON.stringify(S)); }
@@ -78,13 +87,14 @@ if (require.main === module && process.argv[2] === '--summarise') {   // re-read
   });
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const url = `http://127.0.0.1:${server.address().port}/combat-arena-3d.html`;
-  const browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const browser = await chromium.launch({ ...(process.platform === 'win32' ? { channel: 'msedge' } : {}), headless: true });
   const dir = out + '.video';
   try {
     const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, recordVideo: { dir, size: { width: 1280, height: 720 } } });
     const page = await context.newPage(), errors = [], t0 = Date.now();
     page.on('pageerror', e => errors.push(e.message.slice(0, 200)));
-    if (process.env.MOVE) await page.addInitScript(() => { window.__move = true; });
+    if (process.env.MOVE || process.env.RUN) await page.addInitScript(() => { window.__move = true; });
+    if (process.env.RUN) await page.addInitScript(() => { window.__run = true; });
     await page.addInitScript(() => {
       localStorage.setItem('combat-arena-3d.settings', JSON.stringify({ graphics: 'normal', volume: 0, lessons: false }));
       localStorage.setItem('combat-arena-3d.controlsTips', '9');
@@ -105,6 +115,7 @@ if (require.main === module && process.argv[2] === '--summarise') {   // re-read
         p.vx = p.vz = 0; p.savePrev();
         foe.maxHp *= 20; foe.hp = foe.maxHp;
       }
+      if (foe && window.__run) { p.x = foe.x; p.z = foe.z; p.savePrev(); }   // the arena's middle, room to run
       if (foe && window.__move) { foe.update = function () {}; foe.x += Math.sin(p.yaw + Math.PI) * 40; foe.z += Math.cos(p.yaw + Math.PI) * 40; foe.savePrev && foe.savePrev(); }
       setInterval(() => { if (p.alive()) p.hp = p.maxHp; }, 50);
       const take = p.takeHit.bind(p); p.takeHit = (s, ...rest) => take({ ...s, damage: Math.min(s.damage, p.hp - 1) }, ...rest);

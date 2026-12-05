@@ -20,7 +20,11 @@ const CONFIG = {
   companion: { spawnOffset: 1.5, nameGap: 0.3, separationShare: 0.85, respawnDelay: 4.8,
                targetHysteresis: 0.8 },   // an enemy switches between the human and the companion only for a target this much closer   // solo level companion placement, name and return
   gravity: 30,
-  input: { buffer: 0.2 },   // seconds a press is remembered; the clock stops during hit-pauses
+  input: { buffer: 0.2,   // seconds a press is remembered; the clock stops during hit-pauses
+    // (pass 326, Aleix: "the movement feels too robotic with wasd") Keys steer like a stick: the direction swings to a
+    // new key's over about `ease` s (time constant) instead of jumping 45 or 90 degrees; past `snap` rad (a turn back) it
+    // goes at once, and a gap with no key under `gap` s keeps it (steerKeys, js/helpers.js).
+    keySteer: { ease: 0.06, snap: 2.4, gap: 0.15 } },
   camera: {
     fov: 55, lookHeight: 1.5,
     lead: 0.45,           // m the aim leads ahead of the player at full speed (unlocked), so the view opens where they go
@@ -135,11 +139,17 @@ const CONFIG = {
     // `speed` for as long as it is held, or `hold` s after the last press. No i-frames, no dash attack out of it: in a
     // fight it gives nothing a dodge doesn't. `stride`: the gait (js/player-pose.js playerGait): leg swing in rad by
     // speed (`swing` + `perSpeed` m/s, at most `max`); feet planted (the stride matches the speed: Player.gaitRate).
-    // (pass 310b) `auto`: s of walking on, out of a fight (no living foe within `calm` m), before the run starts by itself.
-    run: { speed: 6.8, hold: 0.5, auto: 1.2, calm: 16 },
-    // (pass 305) a run's stride on top (`runSwing`), its chest pitched forward (`runLean` rad); a turn banks `bank` rad per
+    // (pass 326, Aleix: "the run mechanic is kind of broken, doesn't feel nice"; was: a run 1.2 s into a walk, switched
+    // on in 6 frames, lost to a dash, a jump or one empty input frame) A full push (stick past `push`, or a key) builds
+    // from walk into run over `build` s at once, out of a fight (no awake foe within `calm` m, nothing locked on); a dash
+    // held builds it in `quick` s anywhere; a lighter push or a fight eases it back over `ease` s; an input gap under `gap`
+    // s keeps it. Like God of War's: full push runs out of a fight, a fight is walked; Player.runSpeed. `start`: out of a
+    // fight, a step off from standing pushes at that share of `accel`, the whole of it by walking pace (judges: "standing to full
+    // stride in one frame").
+    run: { speed: 6.8, hold: 0.5, push: 0.75, build: 0.75, quick: 0.15, ease: 0.5, gap: 0.15, calm: 16, start: 0.55 },
+    // (pass 305) a run's stride on top (`runSwing`), its chest pitched forward (`runLean` rad; pass 326: 0.55 -> 0.38, judges 2/3: "a deep crouch" once the run came at once); a turn banks `bank` rad per
     // (rad/s x m/s), at most `bankMax`; a stop's braking step and a start's push-off, `time` s long, strongest at `peak`.
-    gait: { swing: 0.12, perSpeed: 0.09, max: 0.86, leg: 0.9, runSwing: 0.16, runLean: 0.55, bank: 0.006, bankMax: 0.28,
+    gait: { swing: 0.12, perSpeed: 0.09, max: 0.86, leg: 0.9, runSwing: 0.16, runLean: 0.38, bank: 0.006, bankMax: 0.28,
       brake: { time: 0.34, peak: 0.07 }, push: { time: 0.24, peak: 0.06 } },
     airTurnMul: 0.4,       // turning while airborne, as a fraction of turnRate
     blockSpeedMul: 0.45,   // guarded shuffle: facing stays fixed (or on the lock target) while moving

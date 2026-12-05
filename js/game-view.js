@@ -180,8 +180,15 @@ Object.assign(Game, {
   moveInput() {
     let ix = (input.isHeld('right') ? 1 : 0) - (input.isHeld('left') ? 1 : 0);
     let iy = (input.isHeld('up') ? 1 : 0) - (input.isHeld('down') ? 1 : 0), mag = 1;
+    const quad = (a, b) => (a > 0) - (a < 0) + 3 * ((b > 0) - (b < 0));
+    let held = quad(ix, iy);   // the keys as pressed (not as eased), for the view they keep (below)
+    const ks = this.keySteer || (this.keySteer = { a: null, idle: 0 });
+    if (input.peek('roll') || input.peek('light') || input.peek('heavy')) ks.a = null;   // a dash or a blow goes where the keys say now (review)
+    const keys = steerKeys(ks, ix, iy, CONFIG.step);   // eased, not snapped
+    if (keys) { ix = keys.x; iy = keys.y; }
     if (!ix && !iy) { ix = gamepad.move.x; iy = gamepad.move.y; mag = Math.min(1, Math.hypot(ix, iy)); }
     if (!ix && !iy && typeof touch !== 'undefined') { ix = touch.move.x; iy = touch.move.y; mag = Math.min(1, Math.hypot(ix, iy)); }   // the touch stick (js/touch.js)
+    if (!keys) held = quad(ix, iy);
     if (!ix && !iy) { this.moveHeld = 0; return { x: 0, z: 0, has: false }; }
     // Up on the stick is up the screen, locked on too (pass 305, Aleix: "a weird camera/movement combo ... makes every
     // single aspect of the game frustrating"): it went along the player-target line while the lock-on camera stands
@@ -192,7 +199,6 @@ Object.assign(Game, {
     // Unlocked, a held direction keeps the view it was pressed in (pass 305, pass 304's lead: holding right curved the
     // path 190 degrees in 3 s, as the camera swung behind the new facing and turned "right" with it, a spiral). A new
     // direction, or turning the view by mouse or stick, takes the view afresh.
-    const held = (ix > 0) - (ix < 0) + 3 * ((iy > 0) - (iy < 0));
     if (held !== this.moveHeld || this.lookMoved || this.moveYaw === undefined) { this.moveHeld = held; this.moveYaw = c.yaw; }
     this.lookMoved = false;
     const yaw = this.lock && Math.hypot(vx, vz) > 0.1 ? Math.atan2(vx, vz) : this.moveYaw;
