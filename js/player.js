@@ -573,7 +573,9 @@ class Player {
         } else if ((this.stillFor = (this.stillFor || 0) + dt) > C.run.gap) this.runK = 0;
         const ws = this.runSpeed();
         if (mv.has && face === null) this.yaw = turnToward(this.yaw, Math.atan2(mv.x, mv.z), C.turnRate * dt);
-        const push = calm ? C.run.start + (1 - C.run.start) * Math.min(1, Math.hypot(this.vx, this.vz) / C.walkSpeed) : 1;   // out of a fight a step off eases in; in one it stays sharp
+        // Out of a fight a step off from standing eases in; in one it stays sharp, and so does the step out of a blow's
+        // recovery (comboTimer: a blow just ended), which flows straight into the walk (pass 333: it crept out at 2.2 m/s).
+        const push = calm && !(this.comboTimer > 0) ? C.run.start + (1 - C.run.start) * Math.min(1, Math.hypot(this.vx, this.vz) / C.walkSpeed) : 1;
         approachVel(this, mv.x * ws, mv.z * ws, (mv.has ? C.accel * push : C.decel) * dt);
         const next = mv.has ? PS.WALK : PS.IDLE;
         if (next !== this.state) this.setState(next);

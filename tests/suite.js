@@ -5735,7 +5735,9 @@
     // Pass 308: it lets go only at momentum.flowOut (0.8) of the recovery, not 0.3: the string is committed.
     expect.ok(left >= 0 && p.attackT < whole * STEP - a.recovery * 0.1, `with movement held it lets go into the run before its recovery ends (${p.attackT.toFixed(2)} of ${(whole * STEP).toFixed(2)} s)`);
     sim.step(8);
-    expect.ok(p.state === PS.WALK && speed() > run * 0.6, `and runs on (${p.state}, ${speed().toFixed(2)} m/s)`);
+    // Pass 326: a blow ends the run (setState's RUN_KEEPS), so it lets go into the walk and the run builds again from there;
+    // `run` above is a real run since then (6.5 m/s, was the 4.3 m/s walk). Pass 333: that step out stays sharp.
+    expect.ok(p.state === PS.WALK && speed() > CONFIG.player.walkSpeed * 0.6, `and moves on (${p.state}, ${speed().toFixed(2)} m/s)`);
     sim.move(null);
   });
   test('Low performance: native resolution and dormant post targets stay small', () => {
