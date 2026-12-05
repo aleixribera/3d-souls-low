@@ -21,7 +21,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - S4 left: notes 11-13, 15; judges; popup. UI style met (323).
 - S4b: Antlered Hunger (288), Bertil (289, 358), King's Blade (291, BACKLOG). 9 to go.
 - Judge won: Agathe, Ringer, Tree, Gemini, Ostrey, Hollis, Oswin, Castellans, Bertil.
-- Speed (301): P1 2/2. Open: Gull Rock first frame, card (`docs/speed.md`). Node tests (309): 138 -> ~66 s, budget 60.
+- Speed (301): P1 2/2. Open: Gull Rock first frame, card (`docs/speed.md`). Tests: `docs/test-time.md` (368).
 - Rush waits on S4, then restarts at R5a; bug fixes only until then.
 
 ## Works
