@@ -8,6 +8,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 428+438 (Freeflow combo): met; judges 3/3 (ANIM on recheck); E with no target stuns.
 - 443 (Music): Wreck Throne met; 6 to go.
 - 444 (S5 Bellbrawl): playable (ring ropes); not a reskin. Open: rings too big for fights, music.
+- 446 (S5 Brassdeep): playable (air line); not a reskin. Open: overlap, music.
 - 441 (S5 Stormhold): playable (storm's mark); not a reskin. Open: sweep overlap, music, places.
 - 442 (S4b figure kit): `docs/bosses/figure-method.md`; King's Blade 0/3 (BACKLOG).
 - 440 (S5 Confetti Key): playable (the parade); not a reskin. Open: houses, sweep overlap, music.
@@ -18,8 +19,6 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 432+445 (S5 Gust Strait, 2 of 2): met; not a reskin. Open: music.
 - 422+430 (Freeflow tutorial, Corvel proof): part. Judge played (`tools/judge-play.cjs`): TUTORIAL, VERBS, FUN pass; CLEAR fail (crowd camera).
 - 412+421+429 (Freeflow camera): open fights met; 429: wall-pinned unseen blows 12/55 -> 3/63; beach wall open.
-- 417 (Tools, no fixed limits): met (`docs/story/climb-417.txt`).
-- 410 (Freeflow inputs): met (`js/data/actions.js`).
 - 415+423+427 (S5 Hushfall): to the Warden; places cut (427): basalt tops, column cliffs, red huts; reader FAIL, no sea drop (BACKLOG).
 - 378 (Combat, note 11, 2 of 2): guard out front, overhead lifted, run arm swings; judges 6/6/6, stance and thrust cut (BACKLOG).
 - 294: Aldric reworked, awaits Aleix.
