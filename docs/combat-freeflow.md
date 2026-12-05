@@ -128,6 +128,14 @@ should be very well supported, copy Batman and Shadow of War inputs").
 - Check: a fresh reader who never played plays it on the keyboard alone, finishes every task with no help, and then
   uses the zip, a counter, a dodge on red and a takedown unprompted in Corvel's first crowd fight.
 
+## Corvel's foes, reworked (Aleix, 2026-12-05)
+
+- "Make sure the enemies in Corvel get reworked too, especially the door shield, I hate that enemy." Every Corvel foe
+  is redone for freeflow, not only re-tuned: its moves, its signals, its place in a crowd. The Brute with the plank
+  door goes as he is: whatever comes in his place must be fun to beat in a crowd, opened by the stun, a counter or a
+  vault to his back in a moment, never a wall the player hits for ages. Check: a fresh reader plays each Corvel foe
+  in a crowd and names none as a chore; the door Brute's replacement gets three fresh judges asked "fun or annoying?".
+
 ## Order
 
 1. The core on Corvel first: zip, signals, combo, healing, lanterns, camera; Corvel's fights re-tuned to it (more

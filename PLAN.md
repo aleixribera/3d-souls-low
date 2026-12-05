@@ -48,7 +48,7 @@ Done: P, S1-S3, S4a, S4c, S7, R1-R4.
 **While Aleix is out (2026-12-05 evening), in order; each its own pass where files don't overlap:**
 1. Mosshorn's door opens to players (its track is in), with its push.
 2. Freeflow's core (S4): inputs; zip and strike travel; blue/red signals; combo, stun, takedown; rally healing,
-   lanterns, flasks out; the crowd camera. Then the tutorial redone, Corvel re-tuned, released.
+   lanterns, flasks out; the crowd camera. Then the tutorial redone, Corvel's foes reworked (door Brute first), out.
 3. Alongside, on other files: Normal the only preset (P1); island places, boss models, music and scenes.
 - **Nothing freeflow replaces gets work:** block, guard, lock-on, flasks, heavy, fight tuning and boss tries on any
   island wait for the core. An item a newer VISION rule or doc replaces goes to BACKLOG.
