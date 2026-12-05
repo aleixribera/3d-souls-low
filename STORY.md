@@ -9,10 +9,9 @@ What this file holds: the premise, the player, the 14 villains (who they are now
 fight keeps), who is met early, and the order. The characters' look is in the cards below (Bright and Bold);
 each island's palette comes with its level.
 
-Directions: 2-3 per character, named in each entry below; the one picked is marked "Picked". Every figure has a card
-in `docs/story/world/<nn>-<name>.png`, sculpted by `tools/blender/toon_figures.py` (pass 232) to Aleix's simpler bar
-(VISION "Exceptional models": a clear silhouette, a few big shapes and colours, one or two signature details, a real
-grip on the weapon) and passed by three fresh judges. They are the look for the in-game models, not those models yet.
+Directions: 2-3 per character, named in each entry below; the one picked is marked "Picked". A character's look is
+its reworked model as the game draws it (the old simple cards were removed in pass 373 so they steer nothing:
+`docs/clean-slate.md`), held to VISION "Exceptional models".
 
 Sizes (Aleix, 2026-12-03: "bosses should be big almost always"): the player is 1.55 m. Every boss is big except the
 King's Blade, the rival, who stays a man's size. Where a new size changes a fight (reach, hitbox, the camera on a boss
