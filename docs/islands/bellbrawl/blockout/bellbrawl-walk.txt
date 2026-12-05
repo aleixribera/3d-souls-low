@@ -1,0 +1,17 @@
+  ok: bellbrawl is a Story level in the page
+  ok: weighin: walked in, 3 foe(s) there, settled, walked out
+  ok: street: walked in, 5 foe(s) there, settled, walked out
+  ok: tea: walked in, 5 foe(s) there, settled, walked out
+  ok: kitchen: walked in, 5 foe(s) there, settled, walked out
+  ok: dice: walked in, 5 foe(s) there, settled, walked out
+  ok: twins: walked in, 7 foe(s) there, settled, walked out
+  ok: barrel: walked in, 5 foe(s) there, settled, walked out
+  ok: drum: walked in, 7 foe(s) there, settled, walked out
+  ok: market: walked in, 8 foe(s) there, settled, walked out
+  ok: bridge: walked in, 9 foe(s) there, settled, walked out
+  ok: line: walked in, 12 foe(s) there, settled, walked out
+  ok: walked up the last stair to the boss (bb-champ); scenes played: bb-opening, bb-ringer
+  ok: the boss stands in his arena (ringer, 12.0 m from the player)
+  ok: the result shows once he falls
+  ok: console clean
+walked 423 m, shore to boss, in 724 s of game time (fights settled by script)

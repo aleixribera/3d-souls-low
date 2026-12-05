@@ -79,10 +79,32 @@ the Cannonball and one right before the champion's ring. The way on is the lit g
 
 ## The door
 
-An earlier island's end sails here (STORY "The order": Bellbrawl is tier 5). Stormhold (pass 441, tier 5) sails home
-to Corvel, so its end (`sh-door`) now sails here, as pass 436 chained the Wreck Throne on Frostgate; Bellbrawl's own
-end sails home to Corvel until a later island takes it.
+An earlier island's end sails here (STORY "The order": Bellbrawl is tier 5). Stormhold's end was taken by Brassdeep
+(pass 446), whose end sailed on to Starspire, the finale; pass 444 chained Bellbrawl between them: Brassdeep's end
+(`bd-door`) sails here, and Bellbrawl's (`bb-door`, at the champion's junk's bow) sails on to Starspire.
+
+## The fights (pass 444 block-out)
+
+| Ring | Place | Shape | Who |
+|---|---|---|---|
+| weighin | the weigh-in raft at the jetty | square | challengers: the ropes taught |
+| street | the lantern street on the quay, stalls along it | long six-sided | challengers |
+| tea | the tea barge, its pavilion beside | eight-sided | kickers and challengers |
+| kitchen | the cook boat, stoves on pontoons | five-sided | a kicker, challengers |
+| dice | the gambling junk (her whole deck, her mast a post in the ring) | hull | a heavyweight, punters |
+| twins | two junks lashed into one long ring | notched | heavyweight, kicker, crowd |
+| barrel | the Cannonball's round raft | twelve-sided | the Cannonball and his seconds |
+| drum | the drum boat's bow, the great drum beside | triangle | kickers, a heavyweight, crowd |
+| market | the market raft between stalls | L | two heavyweights, a kicker, crowd |
+| bridge | the lantern bridge, poles along it | long six-sided | kickers and a crowd |
+| line | the challengers' junk | hull | every kind, the biggest crowd |
+| champ | the champion's junk, the bell gantry over her ring | square on a deck | the Ringer |
+
+The crowd is more than Brassdeep's before it and under Starspire's, the finale (tests/bellbrawl-blockout.cjs).
 
 ## Log
 
-- **Pass 444:** the plan (this file).
+- **Pass 444:** the plan (this file); then the island to playable in one pass: the block-out (eleven rings, the
+  champion's junk), the rule (js/ring-ropes.js, its view js/ring-ropes-view.js, tests/bellbrawl-ropes.cjs), four
+  Blender fighters (tools/blender/bb_*.py, tests/bellbrawl-foe-figures.cjs), the town's pieces (tools/blender/bb_places.py),
+  junks in js/sea-dress.js, the door chain. Island walk shore to boss clean (docs/islands/bellbrawl/blockout/).

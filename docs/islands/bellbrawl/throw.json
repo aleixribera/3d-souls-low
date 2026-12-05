@@ -1,0 +1,33 @@
+{
+ "size": "full",
+ "shots": [
+  {
+   "name": "throw-0",
+   "level": "bellbrawl",
+   "at": [
+    0,
+    6,
+    1,
+    0
+   ],
+   "wait": 500
+  },
+  {
+   "name": "throw-1",
+   "eval": "const p = Game.player, z = Game.zones.find(q => q.id === 'bb-weighin'); for (const e of z.actors) { e.wake && e.wake(p); } const fs = z.actors.filter(e => e.alive()); const e = fs.sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0]; e.x = p.x + 0.4; e.z = p.z + 1.6; if (fs[1]) { fs[1].x = p.x - 1; fs[1].z = p.z + 3; } events.emit('strike', { strike: { damage: 1, attackId: PLAYER_DEF.moveset.ground.heavy }, attacker: p, target: e, at: { x: e.x, y: e.y, z: e.z }, blocked: false }); return 1;",
+   "wait": 250
+  },
+  {
+   "name": "throw-2",
+   "wait": 250
+  },
+  {
+   "name": "throw-3",
+   "wait": 300
+  },
+  {
+   "name": "throw-4",
+   "wait": 400
+  }
+ ]
+}
