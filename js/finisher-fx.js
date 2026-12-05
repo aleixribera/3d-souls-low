@@ -105,7 +105,7 @@ const finisherFx = (() => {
     if (made) return;
     made = true; textures();
     // A crack set per cracked foe: up to three cracks on its body.
-    for (let i = 0; i < 4; i++) sets.push({ foe: null, s: [0, 1, 2].map(j => sprite(CRACKS[j], 11, true)), level: 0, shown: [0, 0, 0], pop: [9, 9, 9], since: 0, gone: Infinity, flare: 0, burst: Infinity });
+    for (let i = 0; i < 4; i++) sets.push({ foe: null, s: [0, 1, 2].map(j => sprite(CRACKS[j], 11, true)), level: 0, strain: 9, shown: [0, 0, 0], pop: [9, 9, 9], since: 0, gone: Infinity, flare: 0, burst: Infinity });
     for (let i = 0; i < 4; i++) cuts.push({ core: sprite(BLADE, 14, false), glow: sprite(BLADE, 13, false), age: Infinity, rot: 0, h: 0.6, side: 0, len: 2 });
     const geo = new THREE.PlaneGeometry(1, 1);
     for (let i = 0; i < 4; i++) {
@@ -153,17 +153,35 @@ const finisherFx = (() => {
   // ---- events ----
   const at = { x: 0, y: 0, z: 0 };
   const chestOf = e => { at.x = e.x; at.y = e.y + (e.height || 1.8) * 0.6; at.z = e.z; return at; };
+  function setFor(e, strain = false) {
+    let set = sets.find(q => q.foe === e);
+    if (!set) {
+      // a strain takes only a free set or one with no crack: it never hides another foe's real cracks
+      set = strain ? sets.find(q => !q.foe) || sets.find(q => q.level === 0) : sets.find(q => !q.foe) || sets.reduce((x, y) => (y.since > x.since ? y : x));
+      if (!set) return null;
+      set.foe = e; set.level = 0; set.gone = Infinity; set.burst = Infinity; set.flare = 0; set.strain = 9;
+      for (let i = 0; i < 3; i++) { set.shown[i] = 0; set.pop[i] = 9; set.s[i].visible = false; }
+    }
+    return set;
+  }
+  // Posture (pass 319): a deflect's share of the next crack shows as that crack opening part way, a hairline that grows
+  // with each deflect, and a small hot spark: the guard is giving before it cracks.
+  events.on('guardStrain', d => {
+    const e = d.enemy;
+    if (!e) return;
+    make();
+    const set = setFor(e, true);
+    if (!set) return;
+    set.strain = 0; set.since = 0;
+    if (fxOn()) ultraFx.flare(chestOf(e), S().crack.hot, 0.5 + 0.3 * d.posture, 0.12);
+  });
   events.on('guardCrack', d => {
     const e = d.enemy;
     if (!e) return;
     make();
     let set = sets.find(q => q.foe === e);
     if (!(d.cracks > 0)) { if (set && set.level > 0) { set.level = 0; set.gone = 0; } return; }
-    if (!set) {
-      set = sets.find(q => !q.foe) || sets.reduce((x, y) => (y.since > x.since ? y : x));
-      set.foe = e; set.level = 0; set.gone = Infinity; set.burst = Infinity; set.flare = 0;
-      for (let i = 0; i < 3; i++) { set.shown[i] = 0; set.pop[i] = 9; set.s[i].visible = false; }
-    }
+    if (!set) set = setFor(e);
     const was = set.level;
     set.level = Math.min(3, d.cracks); set.since = 0; set.gone = Infinity;
     for (let i = was; i < Math.min(3, set.level + (set.level >= 2 ? 1 : 0)); i++) set.pop[i] = 0;   // the second crack opens two more
@@ -269,18 +287,22 @@ const finisherFx = (() => {
       const breath = calm ? 1 : 1 + K.breath * Math.sin(t * Math.PI * 2 * K.pulse);
       set.flare = Math.max(0, set.flare - real * 0.6);
       const want = set.burst !== Infinity ? 3 : set.gone !== Infinity ? 3 : Math.min(3, set.level + (set.level >= 2 ? 1 : 0));
+      // the next crack opened part way by the deflects' posture (pass 319), only while the guard stands
+      const part = set.burst === Infinity && set.gone === Infinity && alive && want < 3 ? clamp(e.posture || 0, 0, 1) : 0;
+      if (set.level === 0 && part <= 0 && set.burst === Infinity && set.gone === Infinity) { set.foe = null; for (const s of set.s) s.visible = false; continue; }
+      set.strain += real;
       for (let i = 0; i < 3; i++) {
-        const s = set.s[i];
-        if (i >= want) { s.visible = false; continue; }
+        const s = set.s[i], partial = i === want && part > 0;
+        if (i >= want && !partial) { s.visible = false; continue; }
         set.pop[i] += real;
-        const pop = set.pop[i], grow = pop < K.pop ? outBack(clamp(pop / K.pop, 0, 1)) : 1, hot = Math.exp(-pop * 6);
+        const pop = partial ? set.strain : set.pop[i], grow = (pop < K.pop ? outBack(clamp(pop / K.pop, 0, 1)) : 1) * (partial ? K.strain[0] + K.strain[1] * part : 1), hot = Math.exp(-pop * 6);
         const P = PLACES[i], lvl = i === 0 ? 0.75 + 0.25 * Math.min(set.level, 2) : 0.7;
         const size = K.size * big * lvl * grow * (set.burst !== Infinity ? 1 + 0.9 * (1 - outK) : 1);
         v.copy(toCam).multiplyScalar(radius * K.depth).add(chest).addScaledVector(right, P[0] * radius * 1.6).addScaledVector(up, P[1] * h * 0.5);
         s.position.copy(v); s.scale.set(size, size, 1); s.material.rotation = i * 2.1 + 0.4;
         col.setHex(tone).lerp(col2.setHex(K.hot), Math.min(1, hot + set.flare));
         const bright = K.boost * breath * (1 + 1.6 * hot + 0.8 * set.flare) * outK;
-        s.material.color.copy(col).multiplyScalar(bright); s.material.opacity = Math.min(1, outK * 1.2);
+        s.material.color.copy(col).multiplyScalar(bright); s.material.opacity = Math.min(1, outK * 1.2) * (partial ? 0.8 : 1);
         s.visible = true;
       }
     }

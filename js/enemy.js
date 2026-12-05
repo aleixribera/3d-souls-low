@@ -171,7 +171,8 @@ class Enemy {
     this.ranged = def.attacks.some(a => a.projectile);   // an archer: shoots from where it stands (js/projectiles.js)
     this.hp = def.hp; this.poise = def.poise; this.poiseTimer = 0; this.tint = 0; this.walkPhase = 0;
     this.chainTime = Infinity;                       // time since the last landed hit (a boss's anti-mash)
-    this.cracks = 0; this.crackTime = 0;             // its guard's cracks (js/finisher.js) and time since the last counter on it
+    this.cracks = 0; this.crackTime = 0; this.posture = 0;   // posture: a deflect's share of the next crack (pass 319)
+               // its guard's cracks (js/finisher.js) and time since the last counter on it
     this.frozen = 0;   // s left stopped in time (Time Rift, js/abilities.js): no step, no blow, hit as it stands
     this.kneel = 0; this.kneelFor = 0;   // the Bell of Waking: s left of a hold spent on one knee (drawn as a kneel, not a bubble), of `kneelFor`
     this.pinned = 0;   // s left pinned where it stands (Heaven's Lance, Frozen Lotus: abilityPin): swings in place, never moved
@@ -569,6 +570,7 @@ class Enemy {
         if (engage && playerFromHome <= this.homeLeash * CONFIG.ai.leashResume) { this.setState(ES.CHASE); break; }
         if (hd < E.homeArrive) {   // home: the fight is over, its guard whole again (js/finisher.js)
           this.yaw = this.home.yaw; this.setState(this.home.state);
+          this.posture = 0;
           if (this.cracks > 0) { this.cracks = 0; events.emit('guardCrack', { enemy: this, cracks: 0 }); }
           break;
         }

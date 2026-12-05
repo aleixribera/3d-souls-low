@@ -26,6 +26,9 @@ const netView = {
     e.vx = s.vx; e.vy = s.vy; e.vz = s.vz;
     e.hp = s.hp; e.poise = s.poise; e.frozen = s.frozen || 0; if ((s.kneel || 0) > (e.kneel || 0)) e.kneelFor = s.kneel; e.kneel = s.kneel || 0;
     e.sealed = s.sealed || 0; e.sealNo = s.seal ? s.serial : -1;   // Binding Seal: its strip, and the attack it spends
+    if (e.postureSeen && (s.posture || 0) > (e.posture || 0) + 1e-6 && (s.cracks || 0) === e.cracks)   // pass 319: a deflect's share of a crack
+      events.emit('guardStrain', { enemy: e, posture: s.posture, by: 'server' });
+    e.posture = s.posture || 0; e.postureSeen = true;   // a fight joined part way: its share shows with no flare
     if ((s.cracks || 0) !== e.cracks) {   // pass 100: the server's cracks; `by` the striker (this player, or another's id)
       const grew = (s.cracks || 0) > e.cracks;
       e.cracks = s.cracks || 0; e.crack = e.cracks ? 1 : 0;

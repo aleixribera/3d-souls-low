@@ -71,6 +71,7 @@ const finisher = (() => {
     if (X.resolved) return;
     X.resolved = true; e.exec = null;
     if (net()) return;
+    e.posture = 0;
     if (e.cracks) { e.cracks = 0; events.emit('guardCrack', { enemy: e, cracks: 0 }); }
     if (e.state !== ES.EXECUTED) return;
     if (X.lethal) { e.hp = 0; if (!e.outlast()) e.die(); }
@@ -172,6 +173,17 @@ const finisher = (() => {
 // A counter landed on `e` from `from` (Enemy.takeHit; online on the server only). Cracks its guard, or, with
 // CONFIG.finisher.cracks cracks already in it, returns true: the Finishing Blow is due.
 // Hitboxes and server spent openings prevent duplicate counter contacts.
+// A deflect's share of a crack (pass 319, CONFIG.finisher.deflect): `last`, the string's last blow, fills a whole one.
+// The share that runs over 1 cracks the guard and is spent. Solo from resolveCombat, online the server (Simulation.parry).
+function deflectPosture(e, from, last) {
+  if ((e.training && !e.def.crackable) || e.state === ES.EXECUTED) return false;
+  if (e.cracks >= CONFIG.finisher.cracks) return false;
+  e.posture = (e.posture || 0) + (last ? 1 : CONFIG.finisher.deflect);
+  if (e.posture < 1 - 1e-6) { events.emit('guardStrain', { enemy: e, posture: e.posture, by: from }); return false; }
+  e.posture = Math.max(0, e.posture - 1);
+  crackGuard(e, from);
+  return true;
+}
 function crackGuard(e, from) {
   const C = CONFIG.finisher, who = from && from.id != null ? from.id : from;
   if ((e.training && !e.def.crackable) || e.state === ES.EXECUTED) return false;   // a `crackable` dummy cracks (level 0)

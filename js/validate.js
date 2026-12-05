@@ -89,8 +89,8 @@ function validateData({ visual = true } = {}) {
       && Cg.flare >= 0 && Cg.flare <= 4 && num(Cg.flareTime),
       'ANIM_SETTINGS.counterGlow: a colour and a bone colour, emissive (above 0, at most 4), min (0 to 1), glint (0 to 1), flare (0 to 4) and flareTime (s).');
     const Rbp = A.rebound;   // pass 316: the clang's bounce
-    need(Rbp && Rbp.snap > 0 && Rbp.snap < 1 && ['lean', 'arm', 'armOut', 'elbow', 'head', 'blade'].every(k => Number.isFinite(Rbp[k]) && Math.abs(Rbp[k]) <= 2),
-      'ANIM_SETTINGS.rebound: snap (0 to 1) and lean, arm, armOut, elbow, head and blade (rad, at most 2 either way).');
+    need(Rbp && Rbp.snap > 0 && Rbp.snap < 1 && ['lean', 'arm', 'armOut', 'elbow', 'head', 'blade', 'step', 'knee', 'trail', 'crouch'].every(k => Number.isFinite(Rbp[k]) && Math.abs(Rbp[k]) <= 2),
+      'ANIM_SETTINGS.rebound: snap (0 to 1) and lean, arm, armOut, elbow, head, blade, step, knee, trail and crouch (rad, at most 2 either way).');
     const Cf = A.counterFx, hex = c => Number.isInteger(c) && c >= 0 && c <= 0xffffff, pos = v => typeof v === 'number' && v > 0 && v < 20;
     const Hm = A.hitMarks, hmOk = P => P && hex(P.color) && pos(P.length) && pos(P.width) && P.show > 0 && P.show < 1 && pos(P.boost) && Number.isInteger(P.sparks) && P.sparks >= 0;
     need(Hm && hmOk(Hm.light) && hmOk(Hm.heavy) && Hm.draw > 0 && Hm.draw < Hm.light.show && Hm.dust && Number.isInteger(Hm.dust.puffs) && pos(Hm.dust.radius) && pos(Hm.dust.scorch) && Hm.flatBelow >= 0 && Hm.flatBelow < 1 && Math.abs(Hm.flatTilt) < 1.6,
@@ -104,7 +104,7 @@ function validateData({ visual = true } = {}) {
       'ANIM_SETTINGS.counterFx: dim (peak 0 to 0.8, in and out s), mark (size m, time s, colour), trail (colour, boost, life at least 1), cut (length, thin < wide m, show s, colour, sparks and arcSparks counts, tilt rad), aura (colour, size, boost, min 0 to 1, breath under 0.5, pulse under 3 Hz, body 0 to 1, in and out s, ring colour and from > to m).');
     const Ff = A.finisherFx, Fk = Ff && Ff.crack, Fz = Ff && Ff.freeze, Fc = Ff && Ff.cut, unit = v => typeof v === 'number' && v >= 0 && v <= 1;
     need(Fk && pos(Fk.size) && unit(Fk.depth) && pos(Fk.boost) && [Fk.color, Fk.hot].every(hex) && num(Fk.pop) && Fk.breath >= 0 && Fk.breath < 0.5
-      && Fk.pulse > 0 && Fk.pulse < 3 && pos(Fk.out) && pos(Fk.burstTime)
+      && Fk.pulse > 0 && Fk.pulse < 3 && pos(Fk.out) && pos(Fk.burstTime) && Array.isArray(Fk.strain) && Fk.strain.length === 2 && Fk.strain.every(v => num(v) && v > 0) && Fk.strain[0] + Fk.strain[1] <= 1
       && Fz && unit(Fz.sat) && unit(Fz.vignette) && unit(Fz.dark) && Fz.dark < 1 && unit(Fz.hold) && num(Fz.in) && num(Fz.out) && unit(Fz.kick) && unit(Fz.flash)
       && Array.isArray(Fz.tint) && Fz.tint.length === 3 && Fz.tint.every(v => v >= 0 && v <= 2) && hex(Fz.flashColor)
       && Ff.streak && pos(Ff.streak.width) && num(Ff.streak.life) && unit(Ff.streak.held) && hex(Ff.streak.color)
@@ -113,7 +113,7 @@ function validateData({ visual = true } = {}) {
       && Ff.burst && pos(Ff.burst.size) && num(Ff.burst.time) && hex(Ff.burst.color) && Number.isInteger(Ff.burst.sparks) && unit(Ff.burst.flash)
       && Ff.burst.light >= 0 && Ff.burst.light <= 20 && ['parry', 'ember'].includes(Ff.burst.kind) && hex(Ff.burst.flashColor) && unit(Ff.burst.tint)
       && Ff.camera && Ff.camera.swing >= 0 && Ff.camera.swing < 1.2 && num(Ff.camera.back) && unit(Ff.camera.punch) && pos(Ff.camera.punchRate),
-      'ANIM_SETTINGS.finisherFx: crack (size, depth 0 to 1, boost, colour, hot colour, pop s, breath under 0.5, pulse under 3 Hz, out and burstTime s), freeze (sat, vignette, hold, kick and flash 0 to 1, dark 0 to under 1, in and out s, tint [r, g, b] 0 to 2, flashColor), streak (width, life s, held 0 to 1, colour), cut (length, thin < wide m, held 0 to 1, show and delay s, colour, glow colour, heights 0 to 1, tilts rad), burst (size, time s, colour, sparks, flash 0 to 1, light 0 to 20, kind parry or ember, flashColor, tint 0 to 1) and camera (swing under 1.2 rad, back s, punch 0 to 1, punchRate 1/s).');
+      'ANIM_SETTINGS.finisherFx: crack (size, depth 0 to 1, boost, colour, hot colour, pop s, breath under 0.5, pulse under 3 Hz, out and burstTime s, strain [base, per posture] summing to at most 1), freeze (sat, vignette, hold, kick and flash 0 to 1, dark 0 to under 1, in and out s, tint [r, g, b] 0 to 2, flashColor), streak (width, life s, held 0 to 1, colour), cut (length, thin < wide m, held 0 to 1, show and delay s, colour, glow colour, heights 0 to 1, tilts rad), burst (size, time s, colour, sparks, flash 0 to 1, light 0 to 20, kind parry or ember, flashColor, tint 0 to 1) and camera (swing under 1.2 rad, back s, punch 0 to 1, punchRate 1/s).');
     const St = A.stance;
     need(St && St.near > 0 && St.ease > 0 && St.drop >= 0 && St.drop < 0.3 && Math.abs(St.lean) < 0.6 && rot(St.pose) && rot(St.legs),
       'ANIM_SETTINGS.stance: near (m), ease (s), drop (0 to 0.3 m), lean (under 0.6 rad), and a pose and legs of [x, y, z] per bone.');
@@ -123,8 +123,8 @@ function validateData({ visual = true } = {}) {
     need(Object.entries(A.playerEase || {}).every(([ph, e]) => MARKER_PHASES.includes(ph) && e in EASE), `ANIM_SETTINGS.playerEase: phases ${MARKER_PHASES.join(', ')}, easings from EASE.`);
     const G = A.afterimage, look = g => g && num(g.life) && num(g.opacity) && Number.isInteger(g.color) && g.color >= 0 && g.color <= 0xffffff;
     need(G && look(G) && look(G.dodge) && look(G.finisher) && Number.isInteger(G.finisher.perStep) && G.finisher.perStep >= 1 && G.finisher.perStep <= G.pool && num(G.core) && num(G.inLine) && G.cover > 0 && Array.isArray(G.clear) && G.clear.length === 2 && G.clear[0] >= 0 && G.clear[1] > G.clear[0] && Number.isInteger(G.pool) && G.pool >= 1 && G.pool <= 12 && G.gap > 0
-      && Object.keys(CONFIG.VISUALS.fxBudgets).every(b => Number.isInteger(G.perDash && G.perDash[b]) && G.perDash[b] >= 1 && G.perDash[b] <= G.pool),
-      'ANIM_SETTINGS.afterimage: pool (1 to 12 figures), gap (m), core and inLine (0 to 1), cover (m), clear ([from, to] m), life and opacity (0 to 1), a colour, perDash per effect budget (1 to pool), and the same look for `dodge` and `finisher` (its perStep: copies a flash step, 1 to pool).');
+      && Object.keys(CONFIG.VISUALS.fxBudgets).every(b => Number.isInteger(G.perDash && G.perDash[b]) && G.perDash[b] >= 1 && G.perDash[b] <= G.pool) && Number.isFinite(G.counterFade) && G.counterFade >= 1,
+      'ANIM_SETTINGS.afterimage: counterFade 1 or more; pool (1 to 12 figures), gap (m), core and inLine (0 to 1), cover (m), clear ([from, to] m), life and opacity (0 to 1), a colour, perDash per effect budget (1 to pool), and the same look for `dodge` and `finisher` (its perStep: copies a flash step, 1 to pool).');
     const Sw = A.swing;
     need(Sw && Math.abs(Sw.lean) < 0.5 && Sw.load >= 0 && Sw.load <= 1 && Sw.twist >= 0 && Sw.twist < 0.8 && Sw.reach >= 0 && Sw.reach <= 1 && Sw.sway >= 0 && Sw.sway < 0.3,
       'ANIM_SETTINGS.swing: lean (under 0.5 rad), load (0 to 1), twist (0 to 0.8 rad), reach (0 to 1), sway (0 to 0.3 rad).');   // (pass 218)
@@ -1006,6 +1006,7 @@ function validateData({ visual = true } = {}) {
       && ['base', 'mul', 'bossMul', 'bossCap'].every(k => num(F.damage[k]) && F.damage[k] > 0) && F.damage.bossCap <= 0.5
       && num(F.heal) && F.heal >= 0 && F.heal < 1 && num(F.camera.rate) && F.camera.rate > 0,
       'CONFIG.finisher: cracks and steps whole numbers 1 or more, the other numbers 0 or more, damage above 0 with bossCap at most 0.5, heal under 1.');
+    need(num(F.deflect) && F.deflect > 0 && F.deflect < 1, 'CONFIG.finisher.deflect: the share a deflect fills of a crack, above 0 and under 1.');
     const GS = CONFIG.fx && CONFIG.fx.guardCrackShake, burst = b => b && num(b.color) && Number.isInteger(b.count) && b.count >= 0 && num(b.speed) && b.speed >= 0;
     need(F.shake && num(F.shake.time) && F.shake.time >= 0 && num(F.shake.amp) && F.shake.amp >= 0
       && num(F.camera.push) && F.camera.push >= 0 && F.camera.push < 1 && num(F.camera.lower) && F.bursts && ['enter', 'exit', 'step'].every(k => burst(F.bursts[k]))

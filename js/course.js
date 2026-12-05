@@ -37,7 +37,7 @@ const course = (() => {
   function begin(g, i) {
     run.i = i; run.t = scratch(); run.done = 0; run.swingT = 0; run.far = 0; run.hint = ''; run.hintT = 0;
     const S = COURSE_STEPS[i], p = g.player;
-    for (const e of dummies(g)) { e.hp = e.def.hp; e.cracks = 0; }   // whole again for each step
+    for (const e of dummies(g)) { e.hp = e.def.hp; e.cracks = 0; e.posture = 0; }   // whole again for each step
     if (p && p.alive()) {
       const fl = p.inventory && p.inventory.flask; if (fl) fl.count = fl.max;
       p.hp = S.hurt ? Math.round(p.maxHp * S.hurt) : p.maxHp; p.lastHp = p.hp;

@@ -81,7 +81,7 @@ const showcase = (() => {
     e.pace = rushPace(S.pace.won) * times('pace'); e.rest = B.rest * times('rest'); e.chain = B.chain * times('chain');
     e.breakGrow = CONFIG.endless.breakGrow; e.kin = [e];
     e.hp = Math.round(e.def.hp * f.health);
-    e.cracks = f.cracks || 0; e.crackTime = 0; e.crackBy = null;   // its guard as the fight is joined (js/finisher.js)
+    e.cracks = f.cracks || 0; e.crackTime = 0; e.crackBy = null; e.posture = 0;   // its guard as the fight is joined (js/finisher.js)
     if (i > 0) e.rig.root.visible = e.rig.shadow.visible = false;
     return e;
   }

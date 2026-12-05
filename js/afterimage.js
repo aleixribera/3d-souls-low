@@ -72,9 +72,12 @@ const afterimage = (() => {
   function render(game) {
     if (!pool.length) return;
     const dt = effectSlots.dt(), A = ANIM_SETTINGS.afterimage, p = game.player, r = p && p.rig;
+    // The counter's own swing (pass 319, docs/combat-rework.md fault 8): once its flash step has landed, the copies the
+    // dodge and the step left clear `counterFade` x as fast, so the cut is drawn on the body, not through pale ghosts.
+    const countering = !!(p && p.state === PS.ATTACK && p.payload && p.payload.riposte && !p.phasing), fade = countering ? A.counterFade : 1;
     for (const g of pool) {
       if (!g.rig.root.visible) continue;
-      g.age += dt;
+      g.age += dt * fade;
       const k = 1 - g.age / g.life;
       if (k <= 0) { g.rig.root.visible = false; continue; }
       g.mat.opacity = g.peak * k * k * near(g, r);

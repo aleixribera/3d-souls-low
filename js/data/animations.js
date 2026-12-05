@@ -140,7 +140,9 @@ const ANIM_SETTINGS = {
   // which runs from 1 as the window opens down to `min` as it shuts; the blade's glint held at `glint` of that.
   // Pass 95: it flares as the window opens, `flare` times brighter on top, easing off over `flareTime` s.
   // The clang's bounce (pass 316, Player.rebound): out over `snap` of CONFIG.player.rebound.time, then eased home; rad.
-  rebound: { snap: 0.14, lean: 0.34, arm: 1.3, armOut: 0.45, elbow: 0.5, head: 0.26, blade: 0.8 },
+  // step (pass 319, fault 9: "the body gives little ground"): the rear leg steps back `step` rad, its knee `knee`, the
+  // front leg trails `trail`, the hips drop `crouch` to catch the push.
+  rebound: { snap: 0.14, lean: 0.34, arm: 1.3, armOut: 0.45, elbow: 0.5, head: 0.26, blade: 0.8, step: 0.55, knee: 0.45, trail: 0.25, crouch: 0.12 },
   counterGlow: { color: 0xcfe6ff, emissive: 2.4, min: 0.45, glint: 0.85, flare: 2.2, flareTime: 0.3, bone: 0xf0e2c4 },   // bone: Breaker's added time
   // The counter, impossible to miss (pass 95, js/counter-fx.js). As the window opens: the screen's edges dim (`dim`:
   // peak darkness, in and out s) while it lasts; the foe shows an open mark at its chest (`mark`: size m, s); the blade
@@ -187,7 +189,7 @@ const ANIM_SETTINGS = {
   //   (`color`), as the cel style draws its outlines; they open red, with no white star and no screen flash.
   finisherFx: {
     crack: { size: 1.3, depth: 0.8, boost: 2.0, color: 0xff7a2a, hot: 0xfff2d8, pop: 0.18, breath: 0.12, pulse: 1.1,
-             out: 0.45, burstTime: 0.3 },
+             out: 0.45, burstTime: 0.3, strain: [0.55, 0.45] },   // strain (pass 319): a part-opened crack's size, [base, + per posture]
     freeze: { sat: 0.8, vignette: 0.18, dark: 0.15, hold: 0.06, in: 0.07, out: 0.4, kick: 0.12, flash: 0, tint: [1, 1, 1], flashColor: 0xdfe8ff },
     streak: { width: 0.1, color: 0xff5a3c, life: 0.2, held: 0.25 },
     cut: { length: 2.6, thin: 0.03, wide: 0.07, held: 0.9, show: 0.9, color: 0xff4a2a, glow: 0x0c0507, delay: 0.03,
@@ -213,7 +215,9 @@ const ANIM_SETTINGS = {
   // is lit at its edges and `core` of that across its middle, and fades in as the body leaves it (`clear`: from, to m);
   // one nearer the camera that covers the body on screen keeps `inLine` of its brightness (bodies `cover` m round).
   afterimage: { pool: 8, gap: 0.55, life: 0.28, opacity: 0.7, core: 0.2, clear: [0.35, 0.9], inLine: 0.12, cover: 0.5, color: 0x9cc8ff, perDash: { bare: 2, normal: 5, ultra: 7 },
-                dodge: { life: 0.5, opacity: 0.8, color: 0xd8ecff },
+                // pass 319: a perfect dodge's copies 0.55 bright (was 0.8), and all clear 4x as fast once the counter swings
+                // (`counterFade`): the judges saw the counter's first frames "washed out by the dodge's glow".
+                dodge: { life: 0.5, opacity: 0.55, color: 0xd8ecff }, counterFade: 4,
                 finisher: { life: 0.35, opacity: 0.45, color: 0xff3a22, perStep: 1 } },   // pass 103: a Finishing Blow's flash steps, red to keep its colour in stopped time
   walkBlendRate: 8,        // how fast the walk layer fades in and out (1/s)
   deathBuckleTime: 0.45,   // s for the knees to give way

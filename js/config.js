@@ -182,7 +182,8 @@ const CONFIG = {
     // The swing ends at once into its recovery, the string with it (no chain out of it, so a swing into a guard is the
     // thing to stop doing), the body is pushed back `push` m/s and the game holds `hitstop` s. A dash or a deflect still
     // comes out at once (cancelFrom), so defence stays reachable; `time` s is the visual bounce.
-    rebound: { push: 8, hitstop: 0.09, time: 0.45 },
+    // Pass 319 (fault 9, the judges: "not thrown back"): push 11 (was 8), about 1.6 m of ground given under a step back.
+    rebound: { push: 11, hitstop: 0.09, time: 0.45 },
     comboGrace: 0.35,            // after an attack ends, a press this soon still continues its string
     // Drinking on the move: a flask is drunk walking at `drinkSpeedMul` of walking speed; a blow that lands cuts it short.
     drinkSpeedMul: 0.55,
@@ -217,6 +218,10 @@ const CONFIG = {
     // Pass 312 (the combat rework; Aleix: "a timed deflect that breaks posture"): a string deflected to its last blow cracks
     // the guard too, so two whole exchanges (deflect and counter, twice) break it, not three; three cracks (was two,
     // counters alone).
+    // Pass 319 (docs/combat-rework.md fault 6): every deflect builds posture. A deflected blow fills `deflect` of a crack
+    // (the string's last blow a whole one, as before), and a full share cracks the guard. A long string deflected blow by
+    // blow breaks a guard sooner than one blow deflected; mashing the guard key gains nothing (the deflect's spamLock).
+    deflect: 0.35,
     cracks: 3, steps: 3, past: 1.4,   // the cracks' look: ANIM_SETTINGS.finisherFx (js/finisher-fx.js)
     // Damage: `mul` times `base` for normal enemies (90); `bossMul` times `base` for bosses (24 x 11 = 264, about 8% of a
     // boss's bar, about 9 light blows; was 480, a seventh of a bar: pass 173, PLAN "Last", attacking pays), never above
@@ -329,7 +334,9 @@ const CONFIG = {
            // `rest` times as fast and its follow-ups come as at `chain` times its pace (Enemy.rest / chain, which Boss
            // Rush's modifiers multiply). Wind-ups, strikes and recoveries keep their own timing: every tell stays as told.
            // Pass 96: 1.3 and 1.4 (were 1.15 and 1.25), as only heavy blows stagger the player now and a block never breaks.
-           press: { rest: 1.3, chain: 1.4 },
+           // Pass 319 (the combat rework, fault 7): 1.15 and 1.25 again, as the player's blows are slower (a string's hit every
+           // 0.58 s, was 0.38): the duel's gaps breathe at the player's new pace; foes still punish a recovery (CONFIG.enemy.punish).
+           press: { rest: 1.15, chain: 1.25 },
            // Every boss's blows, bolts and fires deal this share of their own damage, everywhere (pass 173, PLAN "Last": a
            // full-health player falls to 3-4 clean boss hits early in a run; as the player's own blows rose 1.9x).
            bossDamage: 1.25,

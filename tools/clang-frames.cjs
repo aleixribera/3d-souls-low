@@ -6,6 +6,8 @@
 //   clang   a light blow into a Shield Warden's raised shield
 //   cut     the same blow into a Hollow Soldier's body (the hit, to set beside the clang)
 //   armour  a light blow into a Hollow Soldier late in its own wind-up (past CONFIG.enemy.armour.from)
+//   counter a perfect dodge of a Hollow Soldier's blow, then the counter (contact: the counter's strike)
+//   posture two deflects' posture on a Hollow Soldier (pass 319, deflectPosture; contact is the second): run with AT=0,...
 // Saves <outDir>/<scene>-<k>.png for each offset (steps from contact) and <outDir>/<scene>.png, the row of them.
 //
 //   node tools/clang-frames.cjs [scene=clang] [outDir=.scratch/clang]   env: SIZE=1280x720 AT=-8,0,3,8,16
@@ -20,6 +22,14 @@ const { createServer } = require('../server/index.cjs');
 
 const [SCENE = 'clang', outDir = '.scratch/clang'] = process.argv.slice(2);
 const [W, H] = (process.env.SIZE || '1280x720').split('x').map(Number);
+const LEAD = `(${((sim, G, A, e, p) => {
+  const a = e.def.attacks[0]; e.cooldown = 0; e.beginAttack(a);
+  const go = () => { sim.step(1); G.render(1, A.CONFIG.step); };
+  for (let i = 0; i < 120 && !(e.state === ES.WINDUP && e.stateTime >= a.hits[0].startup - 0.04); i++) go();
+  sim.press('roll');
+  for (let i = 0; i < 40 && !(p.riposte > 0); i++) go();
+  sim.press('light');
+}).toString()})`;   // the counter scene: a dash on the beat of its blow, then the counter
 const AT = (process.env.AT || '-8,0,3,8,16').split(',').map(Number);
 
 (async () => {
@@ -33,7 +43,7 @@ const AT = (process.env.AT || '-8,0,3,8,16').split(',').map(Number);
     await page.goto(url); await page.waitForFunction(() => window.__arenaReady && window.__arena.tests, null, { timeout: 120000 });
     await page.evaluate(() => { document.getElementById('publicLobby')?.classList.add('hidden'); });
     // Set the scene and run to the contact step; returns the steps taken to it.
-    const contact = await page.evaluate(scene => {
+    const contact = await page.evaluate(([scene, lead]) => {
       const A = window.__arena, { sim } = A.tests, G = A.Game;
       G.startLevel('test-crowd'); sim.begin(); sim.clearEnemies(); sim.place(20, 0); G.loading = 0;
       document.getElementById('controlsTips')?.remove(); document.getElementById('loading')?.classList.remove('show');
@@ -44,20 +54,22 @@ const AT = (process.env.AT || '-8,0,3,8,16').split(',').map(Number);
       p.yaw = Math.atan2(e.x - p.x, e.z - p.z); G.lockTarget = e; G.updateCamera(0, true);
       let met = false; A.events.on('strike', d => { if (d.attacker === p) met = true; });
       sim.step(30, 1);
-      sim.press('light');
+      const strain = () => { for (let i = 0; i < 2; i++) if (typeof deflectPosture === 'function') deflectPosture(e, p, false); };
+      if (scene === 'posture') { strain(); return 0; }
+      if (scene === 'counter') { e.cooldown = 0; (0, eval)(lead)(sim, G, A, e, p); } else sim.press('light');
       if (scene === 'armour') {   // its wind-up timed so the blow meets it past armour.from
         const a = e.def.attacks[0], h = a.hits[0];
         e.beginAttack(a); e.stateTime = h.startup * 0.15;
       }
       let n = 0; while (!met && n < 120) { sim.step(1); G.render(1, A.CONFIG.step); n++; }
       return n;
-    }, SCENE);
+    }, [SCENE, LEAD]);
     const shots = [];
     let at = 0;
     // Frames before contact need the run again: restart the scene and stop short.
     for (const k of AT) {
       const want = contact + k;
-      await page.evaluate(([scene, steps]) => {
+      await page.evaluate(([scene, steps, lead]) => {
         const A = window.__arena, { sim } = A.tests, G = A.Game;
         G.startLevel('test-crowd'); sim.begin(); sim.clearEnemies(); sim.place(20, 0); G.loading = 0;
         document.getElementById('controlsTips')?.remove(); document.getElementById('loading')?.classList.remove('show');
@@ -67,11 +79,13 @@ const AT = (process.env.AT || '-8,0,3,8,16').split(',').map(Number);
         e.hp = 1e6;
         p.yaw = Math.atan2(e.x - p.x, e.z - p.z); G.lockTarget = e; G.updateCamera(0, true);
         sim.step(30, 1);
-        sim.press('light');
+        if (scene === 'posture') { for (let i = 0; i < 2; i++) if (typeof deflectPosture === 'function') deflectPosture(e, p, false); }
+        else if (scene === 'counter') { e.cooldown = 0; (0, eval)(lead)(sim, G, A, e, p); }
+        else sim.press('light');
         if (scene === 'armour') { const a = e.def.attacks[0], h = a.hits[0]; e.beginAttack(a); e.stateTime = h.startup * 0.15; }
         for (let i = 0; i < steps; i++) { sim.step(1); G.render(1, A.CONFIG.step); }
         G.hitstop = 0; G.render(1, A.CONFIG.step);
-      }, [SCENE, want]);
+      }, [SCENE, want, LEAD]);
       await page.waitForTimeout(50);
       const file = path.join(outDir, `${SCENE}-${String(at++)}.png`);
       fs.writeFileSync(file, await page.screenshot({ type: 'png' }));

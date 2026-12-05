@@ -341,6 +341,8 @@ Player.prototype.pose = function (tt, ctx) {
     r.tip.rotation.x -= B.lean * k; r.armR.rotation.x -= B.arm * k; r.armR.rotation.z -= B.armOut * k; r.head.rotation.x -= B.head * k;
     if (r.elbowR) r.elbowR.rotation.x -= B.elbow * k;
     r.weapon.rotation.x -= B.blade * k;
+    r.crouch(B.crouch * k); r.legR.rotation.x += B.step * k; r.legL.rotation.x -= B.trail * k;   // a step back to take the push (pass 319)
+    if (r.kneeR) r.kneeR.rotation.x += B.knee * k;
   }
   const cw = counterGlow(this, r);
   if (r.anim) r.anim.updatePlayer(this, tt, ctx, glint, true);   // a modelled body's secondary motion (js/animator.js), visual only

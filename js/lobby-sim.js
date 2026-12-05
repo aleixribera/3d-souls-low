@@ -854,7 +854,7 @@ globalThis.host = (() => {
     const result = { epoch, time, complete: Game.complete, fought: Math.floor(fought * 10 + 1e-6) / 10,
       enemies: Game.enemies.map(e => ({
       id: e.netId, def: e.baseDef.id, x: e.x, y: e.y, z: e.z, yaw: e.yaw, state: e.state, stateTime: e.stateTime,
-      hp: e.hp, phase: e.phase, cracks: e.cracks, crackBy: e.crackBy ?? null, poise: e.poise, frozen: e.frozen, kneel: e.kneel || 0,
+      hp: e.hp, phase: e.phase, cracks: e.cracks, crackBy: e.crackBy ?? null, posture: e.posture || 0, poise: e.poise, frozen: e.frozen, kneel: e.kneel || 0,
       attack: e.attack?.id || null, serial: e.netAttack, hitIndex: e.hitIndex, hitbox: !!e.hitbox,
       ...netTargetOf(e), grounded: e.grounded, walkPhase: e.walkPhase, leaping: e.leaping,
       holdLeft: e.holdLeft || 0, retreatHop: e.retreatHop || 0, blinkLeft: e.blinkLeft || 0,
@@ -970,9 +970,11 @@ globalThis.host = (() => {
     sleeping = false;
     const opened = hit === a.hits.length - 1;
     if (opened && e.netAttack === msg.serial) e.getParried();
-    // A string deflected to its last blow cracks the guard (pass 312), once, however many players deflect that blow.
-    const blow = msg.serial + ':' + hit;
-    if (opened && e.deflectCrack !== blow) { e.deflectCrack = blow; crackGuard(e, p); }
+    // Every deflect builds posture, the string's last blow a whole crack (passes 312, 319), once a blow however many
+    // players deflect it.
+    // Every blow of the attack already counted is kept (a late claim for an earlier blow counts nothing).
+    if (!e.deflectBlows || e.deflectBlows.serial !== msg.serial) e.deflectBlows = { serial: msg.serial, hits: new Set() };
+    if (!e.deflectBlows.hits.has(hit)) { e.deflectBlows.hits.add(hit); deflectPosture(e, p, opened); }
     lastParry.set(id, time);
     // Kindling's too; Iron Stance's untimed deflect (the browser says so) gives the Guard key nothing, as on its body.
     feat(id).parries++; gainCharge(id, CONFIG.abilities.press.gain.deflect + abilityKeysFor(kitOf(id), 'parry'), msg.stance === true ? 'guard' : null);
@@ -1018,7 +1020,7 @@ globalThis.host = (() => {
   function finishFinisher(e) {
     const { damage, player } = e.netExec; e.netExec = null;
     creditDamage(player, Math.min(e.hp, damage)); noteDamage(e, player, Math.min(e.hp, damage));
-    e.hp = Math.max(0, e.hp - damage); e.cracks = 0;
+    e.hp = Math.max(0, e.hp - damage); e.cracks = 0; e.posture = 0;
     if (e.hp <= 0) { if (!e.outlast()) e.die(); }
     else { e.poise = e.def.poise; e.setState(ES.STAGGER); }
     const kit = kitOf(player), holder = holderOf(player);   // Petal Storm: round the finished foe, as it reels or falls

@@ -170,9 +170,9 @@ function resolveCombat(game) {
       const net = typeof multiplayer !== 'undefined' && multiplayer.active(), db = p.deflectedBlow;
       const again = !!db && db.enemy === target && db.key === key;   // a stance deflecting the same blow step after step
       const res = net ? multiplayer.parry(target, untimed) : target.getDeflected();
-      // A string deflected to its last blow cracks the guard (pass 312, Aleix: "a timed deflect that breaks posture"), once
-      // a blow; online the server does (Simulation.parry).
-      if (!net && !again && res.last) crackGuard(target, p);
+      // Every deflect builds posture (pass 319; pass 312: a string deflected to its last blow cracks the guard), once a
+      // blow; online the server does (Simulation.parry).
+      if (!net && !again) deflectPosture(target, p, res.last);
       p.deflected(target, key, res.opened);
       p.gainCharge(CONFIG.abilities.press.gain.deflect + abilityKeysFor(p.kit, 'parry'), untimed ? 'guard' : null);   // Kindling's too
       if (untimed && p.perk.stance > 0) events.emit('abilityPerk', { body: p, perk: 'stance/deflect', target });   // Oath Guard's answers are its own

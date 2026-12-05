@@ -513,6 +513,7 @@ function registerAudioListeners() {
     audio.play('hitFlesh', { vel: 1, pos: d.at, pitch: big(d.enemy) * 0.8, delay: 0.02 });
   });
   on('guardCrack', d => { if (d.cracks > 0) audio.play('guardCrack', { vel: 0.8 + 0.2 * d.cracks, pos: chest(d.enemy), pitch: big(d.enemy) * (1 + 0.14 * (d.cracks - 1)) }); });
+  on('guardStrain', d => audio.play('guardCrack', { vel: 0.35 + 0.3 * d.posture, pos: chest(d.enemy), pitch: big(d.enemy) * 1.25 }));   // pass 319: a deflect's share
   on('dodge', d => audio.play('dodge', { vel: 0.6, pos: d.player && d.player !== Game.player ? spot(d.player) : null }));
   on('enemyDeath', d => audio.play('enemyDeath', { pos: chest(d.enemy), pitch: big(d.enemy), vel: clamp(0.5 * ((d.enemy.def && d.enemy.def.scale) || 1), 0.4, 1) }));
   on('playerDeath', () => { audio.play('playerDeath'); audio.play('hurtMoan', { vel: 1, pitch: 0.9, delay: 0.05 }); });
