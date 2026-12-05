@@ -9,10 +9,14 @@ const t0 = Date.now(), step = name => console.log(`[${((Date.now() - t0) / 1000)
   const app = createServer({ dev: true, firstPick: false });
   pinRush(app, ['ostrey']);
   await new Promise(resolve => app.server.listen(0, '127.0.0.1', resolve));
-  const browser = await chromium.launch({ channel: 'msedge', headless: true });
+  // Each player gets a browser of its own, as two friends on two machines do (pass 352): two game pages in one headless
+  // browser share its GPU process, and beside a page in a fight each shader program a loading page links waited 0.25-0.8 s
+  // (91 programs: the joiner's load 2.9 s in its own browser, 50-56 s beside the other here; ~140 s on CI's software GL).
+  const browsers = [];
   const errors = [], suspended = new WeakSet();
   const url = 'http://127.0.0.1:' + app.server.address().port + '/combat-arena-3d.html#dev';
   async function player(name) {
+    const browser = await chromium.launch({ channel: 'msedge', headless: true }); browsers.push(browser);
     const context = await browser.newContext({ viewport: { width: 1000, height: 700 } });
     const page = await context.newPage();
     await page.routeWebSocket('**/lobby', route => {
@@ -141,6 +145,6 @@ const t0 = Date.now(), step = name => console.log(`[${((Date.now() - t0) / 1000)
     // check had passed (v7.193.0, run 44870837769). Each close gets 10 s, then the process ends on its own result.
     step('teardown');
     const bounded = p => Promise.race([p.catch(() => {}), new Promise(r => setTimeout(r, 10000).unref())]);
-    await bounded(browser.close()); await bounded(app.close());
+    await Promise.all(browsers.map(b => bounded(b.close()))); await bounded(app.close());
   }
 })().catch(e => { console.error(e); process.exitCode = 1; }).finally(() => process.exit());
