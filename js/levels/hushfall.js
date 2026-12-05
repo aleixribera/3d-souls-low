@@ -315,7 +315,8 @@ const HUSHFALL = (() => {
       par: { time: 1200, damage: 400 },
       twoCheckpoints: true,
       tries: [3, 6],   // (pass 402) tier 2's band (PLAN S5: boss tries rise 2-4 to 3-6)
-      doors: [{ id: 'hf-to-corvel', x: 66, z: 420.6, yaw: r3(PI), to: 'corvel', trigger: [64.4, 67.6, 419, 421] }],
+      // Out of the bell court, on to the next island in the road (pass 431: Frostgate, for every player).
+      doors: [{ id: 'hf-to-corvel', x: 66, z: 420.6, yaw: r3(PI), to: 'frostgate', trigger: [64.4, 67.6, 419, 421] }],
       cutscenes: [
         // The opening: from your shoulder out along the pillars into the fog, then up to the bell court on the tall one.
         { id: 'hf-opening', at: 'start', then: { goal: [SPANS['shore-gate'].from[0], 3.2, SPANS['shore-gate'].from[1]] }, shots: [
