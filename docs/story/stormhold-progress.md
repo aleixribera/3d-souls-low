@@ -134,3 +134,10 @@ Zone ids are `sh-<spot>`; every fight is under the storm (`storm: true`). Who st
 - **Pass 441, the door.** The Wreck Throne's end went to Ember Isle (pass 437) while this pass ran, and Ember Isle's to
   Confetti Key (pass 440); Confetti Key's end, the last of tier 4, sails here now. Call: the crowd grew to stay above
   Confetti Key's, the island before it (the harbour the biggest, the chapel, fish racks and lofts one more each).
+- **Pass 441, the first reader.** Given every earlier island's frames: not a reskin (PASS, narrowly: the night, rain,
+  steep roofs and lighthouse are nobody else's) and the idea changes play (PASS: who to hand it to and when, every few
+  seconds; no earlier rule steers a choice of target). Its biggest giveaway: every fight stood on the same stone
+  flagstones as Ember Isle's village and Hushfall's shore, and fair-weather clouds over an endless storm. Call: the
+  walks, yards and the deck are planks now (`ground: 'boards'`, a new surface of long boards side by side), the sky low
+  black-blue cloud, and the crown and its floor ring thicker and brighter so the wearer reads in a crowd. Override: if
+  the next reader still names the floor, the walks need real stilts under them (sea-dress `decks`, which takes rects).

@@ -26,7 +26,7 @@ void main() {
     m.rotation.x = -Math.PI / 2; m.visible = false; m.frustumCulled = false; m.renderOrder = order; scene.add(m); pooledFx.push(m);
     return m;
   };
-  const crown = ring(0.72, 3), halo = ring(0.88, 3), floor = ring(0.93, 2);
+  const crown = ring(0.5, 3), halo = ring(0.7, 3), floor = ring(0.9, 2);
   // the bolt: segments of a soft strip, white at its spine (as js/storm-rend.js draws Agathe's)
   const tex = (() => {
     const c = document.createElement('canvas'); c.width = 32; c.height = 4;

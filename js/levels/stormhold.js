@@ -25,8 +25,8 @@ const STORMHOLD = (() => {
     return P.map(([x, z]) => { const d = Math.hypot(x - c[0], z - c[1]) || 1; return [r3(x + (x - c[0]) / d * g), r3(z + (z - c[1]) / d * g)]; }); };
 
   // ---- The palette: night in the storm. Wet black boardwalk, black rock, slate sea; her yellow oilskins carry the colour ----
-  const boards = { floor: 0x5a4a3c, wall: 0x2e2620 }, rock = { floor: 0x45474e, wall: 0x2a2c32 }, shingle = { floor: 0x5c5a58, wall: 0x34322e };
-  const yard = { floor: 0x4e4438, wall: 0x2a221c }, deck = { floor: 0x6a5240, wall: 0x3a2a1e };
+  const boards = { floor: 0x5a4a3c, wall: 0x2e2620, ground: 'boards' }, rock = { floor: 0x45474e, wall: 0x2a2c32 }, shingle = { floor: 0x5c5a58, wall: 0x34322e };
+  const yard = { floor: 0x4e4438, wall: 0x2a221c, ground: 'boards' }, deck = { floor: 0x6a5240, wall: 0x3a2a1e, ground: 'boards' };
   // railGuard (as Frostgate's): bodies meet every rail 3 m higher than drawn, so no knock or bolt throws one into the sea.
   const R_ = 'rail', O_ = 'open', railHeight = 0.9, railGuard = 3, KERB = 0.5;
 
@@ -170,7 +170,9 @@ const STORMHOLD = (() => {
       far: 900, land, pieces, pieceColors,
       boats: [[-86, -48, 0.3], [70, 4, 2.6], [84, 18, 1.4]],   // your boat on the shingle; whaleboats at the harbour
       islands: [[-260, 120, 60, 40, 30, 0.6], [240, 60, 50, 46, 26, 0.6], [200, 420, 70, 60, 34, 0.6], [-200, 380, 50, 40, 30, 0.6]],
-      clouds: [[-120, 70, 200, 160, 0], [180, 76, 260, 170, 1], [-40, 64, 460, 150, 2], [260, 70, -40, 140, 3]],
+      // the storm's own sky: low black-blue cloud over the whole bay, never a fair-weather puff
+      clouds: [[-120, 62, 200, 200, 0, 0x262a36], [180, 66, 260, 210, 1, 0x2c303c], [-40, 58, 460, 190, 2, 0x22263a], [260, 62, -40, 180, 3, 0x2a2e3a],
+        [-20, 70, 40, 220, 4, 0x1e2230], [-200, 64, -120, 190, 5, 0x262a36], [120, 68, -160, 200, 6, 0x2c303c]],
       colors: { wall: 0x34363c, weed: 0x2e3e3a, coping: 0x4a4c54, rock: 0x3a3c44, rock2: 0x30323a, rock3: 0x4a4c54, grass: 0x3a4a3c,
         plank: 0x5a4a3c, plank2: 0x4e4034, plank3: 0x665444, dark: 0x1e1812, pile: 0x2e241a, beam: 0x3a2c20, bollard: 0x2a2624, post: 0x3a2c20, rope: 0xa89068,
         port: 0x141018, boat: 0x4a3a2c, boatSeat: 0x7a5a3a, wheel: 0x5a4028, island: 0x2a2e34, islandTop: 0x3a443c,

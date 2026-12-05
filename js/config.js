@@ -1082,6 +1082,7 @@ const CONFIG = {
         tiles: { rows: [1 / 16, 1 / 16], slab: [0.06, 0.1], shade: [0.82, 1.12], joint: 1.6, cracks: 2, freq: 12 },
         sand: { rows: null, cracks: 0, freq: 28 },   // (pass 329) fine grain, no joints: a beach (a room's `ground: 'sand'`)
         rock: { rows: null, cracks: 11, freq: 5 },   // (pass 427) weathered bedrock: broad mottling and cracks, no joints (Hushfall's pillar tops)
+        planks: { rows: [1 / 8, 1 / 8], slab: [0.55, 1.1], shade: [0.68, 1.16], joint: 2.6, cracks: 0, freq: 22 },   // (pass 441) a boardwalk: long planks side by side, each its own shade (Stormhold's stilt-walks)
       },
       kinds: {
         stone: { side: 'wall', top: 'floor', tileSide: 3, tileTop: 4, detail: 0.5, crack: 0.3, grimeColor: 0x9a9286,
@@ -1096,6 +1097,8 @@ const CONFIG = {
                  grimeHeight: 0.4, mossColor: 0x000000, moss: 0, roughVar: 0.15, rustColor: 0x000000, rust: 0, relief: 0 },
         basalt: { side: 'rock', top: 'rock', tileSide: 4, tileTop: 7, detail: 0.8, crack: 0.6, grimeColor: 0x8a8478,
                   grimeHeight: 0.5, mossColor: 0x6a7058, moss: 0.25, roughVar: 0.3, rustColor: 0x000000, rust: 0, relief: 0 },
+        boards: { side: 'planks', top: 'planks', tileSide: 2.4, tileTop: 2.4, detail: 0.6, crack: 0, grimeColor: 0x3a342c,
+                  grimeHeight: 0.3, mossColor: 0x3a4a3a, moss: 0.2, roughVar: 0.25, rustColor: 0x000000, rust: 0, relief: 0.2 },   // (pass 441) a room's `ground: 'boards'`
         roof:  { side: 'tiles', top: 'tiles', tileSide: 2.2, tileTop: 2.2, detail: 0.6, crack: 0.2, grimeColor: 0x6a6058,
                  grimeHeight: 0.01, mossColor: 0x4a5438, moss: 0.3, roughVar: 0.3, rustColor: 0x000000, rust: 0, relief: 0.25 },
       },
@@ -1122,7 +1125,7 @@ const CONFIG = {
     // `fade` s after it closes. A boss's binding circle (a phase's `tether`, js/tether.js): its line `width` m, the
     // flash and `dust` when it breaks.
     ringWave: { color: 0xf0e2c0, opacity: 0.8, fade: 0.3, pool: 6 },
-    stormMark: { color: 0xbfe0ff, warnColor: 0xff4a3a, warn: 1.2, bolt: 0xd8ecff, crown: 0.62, lift: 0.55, spin: 2.2, floor: 0.32, floorWarn: 0.8,   // (pass 441) the storm's mark (js/storm-mark-view.js): its crown, its splash ring, its bolt
+    stormMark: { color: 0xbfe0ff, warnColor: 0xff4a3a, warn: 1.2, bolt: 0xd8ecff, crown: 0.7, lift: 0.45, spin: 2.2, floor: 0.45, floorWarn: 0.8,   // (pass 441) the storm's mark (js/storm-mark-view.js): its crown, its splash ring, its bolt
       height: 22, jitter: 2.2, width: 0.22, life: 0.3 },
     mendRing: { color: 0xffc860, opacity: 0.85, width: 0.16, pad: 0.45, pool: 8, glow: [0.45, 0.9], glowColor: 0xfff2c0, glowH: 2.8, glowW: 0.6, thread: 0.08 },   // (pass 436) a foe falling mending (js/mend-view.js): a gold clock round it, closing as it mends, a glow rising off it (dim to bright as it nears standing; a reader: "make a mending body loud from across the deck"), a thread from a raiser's lantern
     // A ground area attack's whole reach on the floor from the start of its wind-up (js/area-marks.js, CONFIG.area, pass 93):
