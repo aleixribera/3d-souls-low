@@ -11,19 +11,11 @@ Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the
 
 ## Tracks (Aleix, 2026-12-03; this overrides the skill's one pass at a time)
 
-- Two tracks: Story (S items) and Boss Rush (R items), each taking its own PLAN items in order. A track waits on the
-  other only where an item says so (R5 waits on S4).
-- **Story** may run several passes at once, each on separate files (a different item, or a split of one item whose
-  files don't overlap; the brief names its files). **Rush** runs one pass at a time.
-- **Level 1 perfect first** (Aleix, 2026-12-04: "unless we get a perfect level 1, we don't build anything else for the
-  story mode"): Story passes work only on the Captain's island (Gull Rock, Corvel) and the systems in it; no S4b boss
-  models, no new islands, until he calls level 1 done.
-- **Level 1 rebuild and combat rework** (Aleix, 2026-12-04 night: "spend all night (and tomorrow too, until I tell you
-  to stop basically) working on this"): first in line for Story and Combat, over PLAN's other items; the brief is
-  `docs/level1-rebuild.md`. Tracks: `Story` (Corvel layout; foes; tutorial), `Combat`, `Bosses`.
-- **The boss rework** (Aleix, 2026-12-04: "ALL BOSSES REWORKED. Following the older scarier \"boss\" style, like the
-  elden ring bosses, with today's improvements"; one agent per boss, overriding "Level 1 perfect first" for bosses):
-  `Track: Bosses`, each pass owns one boss's files. Blender: `BROWSER_LOCK=<main checkout>/.scratch/blender.lock
+- Tracks take PLAN items in order: Freeflow first (PLAN "Now", `docs/combat-freeflow.md`), Story (S), Boss Rush (R),
+  Speed (P). A track waits on another only where an item says so.
+- Any track may run several passes at once when their files don't overlap (the brief names its files); no fixed
+  number per track (VISION "no fixed limits", 2026-12-05).
+- **Bosses** (`Track: Bosses`): each pass owns one boss's files. Blender: `BROWSER_LOCK=<main checkout>/.scratch/blender.lock
   BROWSER_SLOTS=2 node tools/browser-lock.cjs run <n> -- blender -b ...` (two at once on this PC).
 - **Browsers past the PC's two go to the laptop** (why: 132 min of browser-lock waits in one hour, 2026-12-04):
   both slots held (`node tools/browser-lock.cjs status`), run it there: `remote-test --pull <out dir> <cmd>` (6 slots).
@@ -33,7 +25,7 @@ Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the
 - **More at once, and a Speed track** (Aleix, 2026-12-04: "Run more passes at the same time if you want, as long as it
   makes sense and they won't trip over each other, also, the laptop is open for testing! Make things load fast, 0
   stutters in the entire game, menus, etc, and locked 60 fps on the laptop."): passes past PLAN's four run when their
-  files don't overlap; a third track, Speed (`Track: Speed`, one pass at a time), owns load time, stutters and fps,
+  files don't overlap; a Speed track (`Track: Speed`) owns load time, stutters and fps,
   measured on the Fedora laptop (`remote-test`), never the look. Browsers past this PC's two go to the laptop.
 - **Music, a pass of its own** (Aleix, 2026-12-05: "make it a separate subagent, don't overload one subagent with the
   entire island"): once an island's pass lands (a Story level built, or one rebuilt so its mood changed), the loop
