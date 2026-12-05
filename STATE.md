@@ -8,7 +8,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 348 (Combat camera, 345's cuts): foe in front a pale halftone, judges 2/3, 3/3; gangway hidden 6 to 0; met (`docs/camera-348/`).
 - 337/340 (Story): level 1 foes met 6/7/7; bars and tells over each foe's top (`docs/story/foes/`).
 - 294 (Bosses): Aldric reworked; awaits Aleix.
-- 355 (Bosses): Gemini's look met 6/5/6 (`docs/bosses/vesper.md`).
+- 355/356 (Bosses): Gemini 6/5/6, glaive off floor; shin open (`docs/bosses/vesper.md`).
 - 353 (Bosses): Brann 2.5x, cold rim, leap in frame; scary 4/4/4 cut, after preferred.
 - 332 (Bosses): `stature` 2 of 2 cut: shaped legs, necks, fitted coat; Warden 5/5/5, Ostrey 4/4/5 (`docs/bosses/stature-332.jpg`).
 - 313/315 (Story): tutorial met, Gull Rock a yard (`js/course.js`).
@@ -21,7 +21,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Pass 329 (Story): groups tuned; next `docs/level1-rebuild-progress.md`. Broken: `corvel-foe-figures` (334 Brute tris).
 - S4 left: notes 11-13, 15; judges; popup. UI style met (323).
 - S4b: Antlered Hunger (288), Bertil (289), King's Blade (291, BACKLOG). 9 to go.
-- Bosses judge won: Agathe, Ringer, Tree, Gemini, Ostrey, Hollis, Oswin, Castellans, Bertil.
+- Judge won: Agathe, Ringer, Tree, Gemini, Ostrey, Hollis, Oswin, Castellans, Bertil.
 - Speed (301): P1 2/2. Open: Gull Rock first frame, card (`docs/speed.md`). Node tests (309): 138 -> ~66 s, budget 60.
 - Rush stopped at R5 (219): waits on S4, R6 after; bug fixes only.
 - Phone (Now 4): awaits Aleix's iPhone.
