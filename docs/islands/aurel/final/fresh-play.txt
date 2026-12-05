@@ -1,0 +1,94 @@
+Fresh player, aurel (desktop, keyboard)
+  ok: Aurel loads (a draft)
+    frame fresh-01-aurel-landing-view.jpg
+    frame fresh-02-aurel-landing-view-2.jpg
+    frame fresh-03-aurel-landed.jpg
+  t 0 s: fight au-quay wakes, 3 awake; walked 0 s since the last fight's end
+    frame fresh-04-fight-quay.jpg
+    t 30 s: fight toward undefined at 15.6,0,0.6
+  t 34 s: fight au-quay over in 34 s (peak 3 at once)
+  t 42 s: fight au-customs wakes, 4 awake; walked 8 s since the last fight's end
+    frame fresh-05-fight-customs.jpg
+    t 72 s: fight toward au-customs at -15.9,0,31.9
+  t 100 s: every foe of au-customs went back to its post, the fight not won (it wakes again on the next approach)
+  t 100 s: fight au-customs wakes, 1 awake; walked 66 s since the last fight's end
+    frame fresh-06-fight-customs.jpg
+  t 109 s: fight au-customs over in 9 s (peak 1 at once)
+  t 114 s: fight au-souk wakes, 3 awake; walked 5 s since the last fight's end
+    frame fresh-07-fight-souk.jpg
+    t 144 s: fight toward au-souk at 5.4,0,102.1
+  t 146 s: fight au-souk over in 32 s (peak 3 at once)
+  t 149 s: fight au-square wakes, 4 awake; walked 3 s since the last fight's end
+    frame fresh-08-fight-square.jpg
+    t 179 s: fight toward au-square at -0.5,3,145.1
+    t 209 s: fight toward au-square at -10.2,3,146.3
+  t 228 s: fight au-square over in 79 s (peak 4 at once)
+  t 235 s: fight au-mint wakes, 5 awake; walked 7 s since the last fight's end
+    frame fresh-09-fight-mint.jpg
+    t 265 s: fight toward au-mint at 30.3,3,172.8
+    t 295 s: fight toward au-mint at 21.8,3,162.4
+  t 315 s: every foe of au-mint went back to its post, the fight not won (it wakes again on the next approach)
+  t 316 s: fight au-mint wakes, 1 awake; walked 88 s since the last fight's end
+    frame fresh-10-fight-mint.jpg
+  t 319 s: every foe of au-mint went back to its post, the fight not won (it wakes again on the next approach)
+  t 320 s: fight au-mint wakes, 1 awake; walked 92 s since the last fight's end
+    frame fresh-11-fight-mint.jpg
+  t 335 s: fight au-mint over in 15 s (peak 1 at once)
+  t 339 s: lantern au-mint lit: health full true
+    frame fresh-12-checkpoint-mint.jpg
+  t 344 s: fight au-bazaar wakes, 5 awake; walked 9 s since the last fight's end
+    frame fresh-13-fight-bazaar.jpg
+  ok: a death in au-bazaar (past checkpoint au-mint): the fights before stay won (5), its foes all stand again (true), full health (true), back at the checkpoint 43,190 (true)
+  t 344 s: forced a death in au-bazaar (past checkpoint au-mint): the fights before stay won (5), its foes all stand again (true), full health (true), back at the checkpoint 43,190 (true)
+    frame fresh-14-respawn-at-checkpoint.jpg
+  t 348 s: fight au-bazaar wakes, 5 awake; walked 4 s since the last fight's end
+    frame fresh-15-fight-bazaar.jpg
+    t 378 s: fight toward au-bazaar at 20.2,6,227.1
+  t 395 s: fight au-bazaar over in 47 s (peak 5 at once)
+  t 399 s: fight au-alley wakes, 2 awake; walked 4 s since the last fight's end
+    frame fresh-16-fight-alley.jpg
+  t 422 s: fight au-alley over in 22 s (peak 2 at once)
+  t 425 s: fight au-caravan wakes, 5 awake; walked 4 s since the last fight's end
+    frame fresh-17-fight-caravan.jpg
+    t 455 s: fight toward au-caravan at 61.5,6,242.1
+  t 479 s: every foe of au-caravan went back to its post, the fight not won (it wakes again on the next approach)
+  t 480 s: fight au-caravan wakes, 2 awake; walked 59 s since the last fight's end
+    frame fresh-18-fight-caravan.jpg
+  t 500 s: fight au-caravan over in 19 s (peak 2 at once)
+  t 506 s: fight au-landing wakes, 2 awake; walked 7 s since the last fight's end
+    frame fresh-19-fight-landing.jpg
+    t 536 s: fight toward au-landing at 81.5,10,291.2
+  t 551 s: fight au-landing over in 45 s (peak 2 at once)
+  t 557 s: fight au-terrace wakes, 7 awake; walked 5 s since the last fight's end
+    frame fresh-20-fight-terrace.jpg
+    t 587 s: fight toward au-terrace at 72.3,12,318.6
+  t 600 s: every foe of au-terrace went back to its post, the fight not won (it wakes again on the next approach)
+  t 602 s: fight au-terrace wakes, 5 awake; walked 51 s since the last fight's end
+    frame fresh-21-fight-terrace.jpg
+    t 632 s: fight toward au-terrace at 61.6,14,323.7
+  t 643 s: every foe of au-terrace went back to its post, the fight not won (it wakes again on the next approach)
+  t 643 s: fight au-terrace wakes, 1 awake; walked 92 s since the last fight's end
+    frame fresh-22-fight-terrace.jpg
+  t 659 s: fight au-terrace over in 16 s (peak 1 at once)
+  t 663 s: fight au-gate wakes, 4 awake; walked 3 s since the last fight's end
+    frame fresh-23-fight-gate.jpg
+  t 685 s: fight au-gate over in 22 s (peak 4 at once)
+  t 687 s: lantern au-gate lit: health full true
+    frame fresh-24-checkpoint-gate.jpg
+  t 691 s: scene au-hollis starts, camera at 26.58,16.88,391.07 looking at 27.00,16.50,396.62, yaw -6.18, player 27.00,15.00,396.16
+    frame fresh-25-scene-au-hollis-start.jpg
+    frame fresh-26-scene-au-hollis.jpg
+    scene au-hollis over at 693 s
+  t 693 s: fight au-hollis wakes, 1 awake; walked 8 s since the last fight's end
+    frame fresh-27-fight-hollis.jpg
+    t 723 s: fight toward au-hollis at 28.8,15,419.9
+    t 753 s: fight toward au-hollis at 25.6,15,421
+    t 783 s: fight toward au-hollis at 18.1,15,410.2
+    t 813 s: fight toward au-hollis at 19,15,429.2
+    t 843 s: fight toward au-hollis at 12,15,428
+  t 843 s: fight au-hollis SETTLED by script past 150 s
+    frame fresh-28-win-result.jpg
+  ok: Hollis, the Gilded Governor falls, the result: rank S, 913 s; 0 deaths; 845 s on Aurel; checkpoints au-mint, au-gate
+  ok: console clean
+fresh-play: all ok
+exit 0
