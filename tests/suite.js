@@ -172,10 +172,12 @@
   // One test per level (and per duel below), so CI's shards can split these long walks between them.
   for (const L of allLevels()) test(`regression: every level loads and runs 10 s with rendering: ${L.id}`, () => {
     Game.startLevel(L.id); sim.begin();
-    const p = Game.player, y0 = p.y;
-    sim.seconds(10, 6);
+    // (pass 398) the floor holds him wherever he stands at rest: sampled each half second he idles, since a level's first
+    // foe may reach him in the 10 s (Mosshorn's rim crewman, pass 396, holds him up off the floor in his grab)
+    const p = Game.player, y0 = p.y, off = [];
+    for (let i = 1; i <= 20; i++) { sim.seconds(0.5, 6); if (p.state === PS.IDLE && Math.abs(p.y - y0) > 0.01) off.push(`${i / 2} s: ${p.y.toFixed(2)}`); }
     expect.ok(p.alive() || L.id !== 'test-training', `${L.id}: player died standing still`);
-    expect.near(p.y, y0, 0.01, `${L.id}: player height at rest`);
+    expect.ok(!off.length, `${L.id}: player height at rest ${y0.toFixed(2)} (${off.join(', ')})`);
     expect.ok(Number.isFinite(Game.cam.pos.y), `${L.id}: camera position is finite`);
   });
   test('ability grounds: the duel arena and a mannequin; B opens the list, a click wears an ability, Fire sets one off', () => {
