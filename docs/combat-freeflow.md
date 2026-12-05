@@ -6,6 +6,37 @@ combat; VISION carries the rules, this file the whole design. His answers are qu
 which he confirmed. It holds no numbers on purpose: the pass that builds a piece knows more and picks them by play. Like everything we write, it is a reference: the Loop may change the details if play proves a
 better way, never the goals (one system, no magic healing, fair signals, keyboard only).
 
+## Batman parity (Aleix, 2026-12-05 night, after playing v7.309.0)
+
+His words: "Make all combat and movement feel more like Batman. Some previous rules set by me might be holding it
+back, don't stop until the movement and combat are the same, not batman weapons of course, but the core gameplay."
+The goal: a player who knows the Arkham games feels at home in our moment-to-moment fighting and moving within a
+minute: same rhythm, same rules, same forgiveness. Our weapons, world, foes and bosses stay ours. Where an older rule
+here, in VISION or in any doc gets in the way of that feel, the feel wins and the rule goes to BACKLOG with a `Call:`
+line. The work keeps going until that check passes, not until a list is done.
+
+- **The counter window is the signal** ("in Batman and Shadow of war the counter window is literally as long as the
+  indicator is visible, whereas for us, it's still only the older window, the actual attack, which can be
+  confusing"). While the blue sign shows, L counters, for its whole time on screen; the sign appears exactly when the
+  window opens and goes exactly when it closes. Bosses' blue glow the same.
+- **The counter is instant** ("pressing the counter automatically counters, no delay, no matter if the player is
+  doing the attack animation"). L on a live blue cancels whatever the player is doing (a strike, a combo move, a
+  recovery) and counters at once. No queue, no wait for a cancel point.
+- **Shorter zip** ("the reach of the attack is too far, a bit unrealistic, turn it down a little bit"): a little
+  shorter than now, still carrying the player into foes a few steps off. The pass picks the distance by play.
+- **Normal, understandable mechanics** ("I don't really understand all combat mechanics, revise them and make them
+  more normal"). Revise every combat mechanic against Arkham's core set (strike, counter, evade and vault, stun,
+  combo takedown, ground finish): keep what maps onto it, reshape what is close, cut what a newcomer can't explain
+  after the tutorial. Check: a fresh reader who just finished the tutorial explains every mechanic they met in
+  Corvel in a plain sentence, and none surprises them.
+- **Teach E, not the middle button** ("Don't teach middle mouse, teach E"): the tutorial and every prompt show E for
+  the stun and takedown, mouse or not; the middle button still works, untaught.
+- **Movement like Arkham:** running, turning, stopping, vaulting low cover, dropping and climbing ledges, the dodge
+  and the vault over foes, all with Arkham's momentum and flow; the camera follows it the same way.
+- **Check:** the pass records the same scenes (a crowd fight with counters mid-combo, a run across a level) in our
+  game, and a blind judge given reference clips or descriptions of Arkham's combat and movement names nothing that
+  plays differently in the core loop (weapons and looks aside). Its worst gap is the next pass's first job.
+
 ## One system for every foe
 
 - "Don't change the combat between different enemy types, one single combat system, and the bosses also follow it,
@@ -38,7 +69,8 @@ better way, never the goals (one system, no magic healing, fair signals, keyboar
 - **No heavy attack: K goes** (Aleix, 2026-12-05: "I am thinking about removing the "K" heavy attack aswell" ... "Yes").
   One attack key; weight comes from finishers the combo throws in by itself every few strikes; stuns and knockdowns
   move to the E special; tough or shielded foes break to a counter, a dodge to their back, or the special.
-- **L (or right mouse button):** tapped on a **blue** signal, counters (on a boss the same tap is the parry). No block.
+- **L (or right mouse button):** tapped while a **blue** signal shows, counters at once, mid-strike too (on a boss
+  the same tap is the parry). No block.
 - **Shift:** dash/roll, the dodge for **red** attacks. **Space:** jump, also clears a red sweep.
 - **E:** the stun, any time; with a high combo, the takedown (freed by removing manual heals).
 - **F:** light and rest at a lantern, talk, read.

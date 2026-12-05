@@ -44,10 +44,10 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
 ## Now
 
 Done: P, S1-S3, S4a, S4c, S7, R1-R4.
-**While Aleix is out (2026-12-05 evening), in order; each its own pass where files don't overlap:**
-1. Mosshorn's door opens to players (its track is in), with its push.
-2. Freeflow's core (S4): inputs; zip and strike travel; blue/red signals; combo, stun, takedown; rally healing,
-   lanterns, flasks out; the crowd camera. Then the tutorial redone, Corvel's foes reworked (door Brute first), out.
+**First: Batman parity** (Aleix, 2026-12-05 night: "don't stop until the movement and combat are the same"):
+`docs/combat-freeflow.md` "Batman parity" (counter as long as the sign, instant; shorter zip; normal mechanics; teach E;
+few cutscenes; Arkham movement). Runs until its check passes, beside the islands.
+**Then** (Mosshorn's door and freeflow's core shipped, v7.309.0):
 3. **Every island fully built by tomorrow** (Aleix, 2026-12-05: "We need all islands fully built by tomorrow,
    manage to accomplish it bro!"): alongside the core, on other files, all of S5 at once as far as files, browser
    slots, Blender and the laptop allow: places, foes, boss model (S4b), music, scenes, door. Fights tuned once the

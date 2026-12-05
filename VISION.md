@@ -40,7 +40,9 @@ side by side, and each should feel like the main event.
 - **The world** (Aleix, 2026-12-03): "less castle/souls and more pirate/one piece". The whole world feels like
   islands and pirates, but not everyone is a pirate and not every town is a pirate town: each island has its own
   style, coherent inside, varied from the next. The Souls gameplay stays; the Souls look goes (no gothic castles,
-  undead or gloom). The player is a young pirate, in both modes. His coat stays brown (Aleix, 2026-12-03, on the card's blue: "Keep the current brownish color"); he stands to
+  undead or gloom). Since 2026-12-05 the gameplay of combat and movement is the Batman Arkham games' core, ours in
+  weapons and world ("Make all combat and movement feel more like Batman ... don't stop until the movement and combat
+  are the same"); the Souls part that stays is the bosses' challenge, each attack with its own tell. The player is a young pirate, in both modes. His coat stays brown (Aleix, 2026-12-03, on the card's blue: "Keep the current brownish color"); he stands to
   scale with the world, his hat modest (Aleix, on his first play: "the character is too big
   compared to everything else, the pirate hat is too big and obnoxious"), and he carries no shield (Aleix,
   2026-12-05: "Remove the shield from the player, refine its animations"). Every boss gets a new look made for this world (a
@@ -180,7 +182,9 @@ side by side, and each should feel like the main event.
   enemy, even if it isn't right in front of the player"). "Don't change the combat between different enemy types, one single combat
   system, and the bosses also follow it, but they get adjusted." One colour language, taught: blue is countered (L),
   red is dodged or jumped; crowd foes show it over the head, bosses only on their weapon glow ("keep the bosses weapon
-  glows as the only signals"). The tutorial teaches all of it on the tutorial island already built ("re-do the whole
+  glows as the only signals"). The counter works as long as the sign shows, and at once, even mid-strike ("pressing
+  the counter automatically counters, no delay"). The mechanics are few and normal: a newcomer understands each
+  ("I don't really understand all combat mechanics, revise them and make them more normal"). The tutorial teaches all of it on the tutorial island already built ("re-do the whole
   tutorial ... don't remake that").
 - **Manageable for friends playing for the first time, on a laptop.**
 - **Fully playable on the phone,** from the same link, in landscape, installed from the home screen; phone and PC
@@ -236,7 +240,8 @@ side by side, and each should feel like the main event.
   correctly"): held with the right grip, swung by the arm, at the right angle through every attack, striking where
   they are seen.
 - **The story is secondary, never forced** (Aleix, 2026-12-03). Short, epic, dynamic cutscenes are allowed: a
-  villain's entrance, an ambush, a taunt; each skippable after its first viewing. No opening showcase: the game
+  villain's entrance, an ambush, a taunt; each skippable after its first viewing. Few, saved for moments that earn
+  one (Aleix, 2026-12-05: "Don't spam cutscenes everywhere"): play is never stopped for a shot it doesn't need. No opening showcase: the game
   starts straight at the menu (Aleix, 2026-12-04: "the starting showcase animation can be removed, straight menu,
   super fast load").
 - **Learn from the best.** Take what works and what is acclaimed in popular, praised games (the Batman Arkham
