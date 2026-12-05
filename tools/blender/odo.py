@@ -43,7 +43,7 @@ sk.add(ellipsoid(H(0, -0.32, -0.7), (1.0 * u, 0.72 * u, 0.5 * u)), 0.2 * u)     
 ey, dk = B.F['eye'], B.F['dark']
 for sx in (-1, 1):   # the eyes brought out to the face's new front, under the shelf
     c = H(sx * 0.36, -0.97, 0.06)
-    ey.add(ellipsoid(c, (0.2 * u, 0.08 * u, 0.17 * u)), 0.0)
+    ey.add(ellipsoid(c, (0.24 * u, 0.08 * u, 0.2 * u)), 0.0)   # (pass 334) bigger whites
     dk.add(ellipsoid(c + v3((sx * -0.02 * u, -0.06 * u, -0.01 * u)), (0.09 * u, 0.05 * u, 0.12 * u)), 0.0)
 sc = sk.copy('scarf'); sc.a = sc.a - np.float32(0.13 * u)   # the kerchief: the crown's own shape grown a cloth's thickness,
 sc.clip(Prim(lambda x, y, z: (hz + 0.42 * u - 0.55 * np.maximum(y - hy, 0)) - z, H(-9, -9, 9), H(9, 9, -9)), 0.03 * u)   # tied low over the brow and the back of the skull

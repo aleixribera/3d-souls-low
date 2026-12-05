@@ -26,7 +26,7 @@ SB.OPEN[0] = 0
 COL = {'skin': (0.2, 0.06, 0.03), 'eye': (1, 1, 1), 'dark': (0.01, 0.005, 0.004), 'beard': (0.02, 0.01, 0.006), 'cap': (0.012, 0.014, 0.02),
        'vest': (0.69, 0.05, 0.023), 'sash': (0.89, 0.55, 0.1), 'trousers': (0.07, 0.025, 0.01), 'boots': (0.02, 0.01, 0.006),
        'door': (0.03, 0.2, 0.75), 'iron': (0.02, 0.02, 0.025), 'brass': (0.85, 0.55, 0.12), 'rope': (0.32, 0.17, 0.06), 'char': (0.01, 0.008, 0.006),
-       'burn': (1.0, 0.6, 0.15)}
+       'burn': (1.0, 0.6, 0.15), 'stripe': (0.92, 0.88, 0.8)}
 R = Rig('dbrute:', COL)
 SX = 0.44
 h = 2.0
@@ -72,7 +72,22 @@ def opening(x, y, z):   # open down the front, wide over the belly
 vest.sub(Prim(opening, P(-0.5, 0.8, 0.6), P(0.5, 1.7, 0.0)), 0.01)   # (game z .6 ahead: Blender's front)
 bod.clip(Prim(lambda x, y, z: opening(x, y + 0.08, z) - 0.035, P(-9, -9, 9), P(9, 9, -9)))           # the skin under it: only what the opening shows (no low-poly skin poking through the cloth)
 up, down = cut(surface(bod, 170), P(0, WAIST, 0), (0, 0, 1)); R.put('chest', 'skin', up); R.put('spin', 'skin', down)
-up, down = cut(surface(vest, 220), P(0, WAIST, 0), (0, 0, 1)); R.put('chest', 'vest', up); R.put('spin', 'vest', down)
+vob = surface(vest, 220)
+# (pass 334, the judges on pass 330: "a red mass behind a flat door") broad white bands round the red waistcoat, Brann's
+# sailors' stripes: his body breaks into stripes at the game camera instead of one red lump beside the door. Cut from the
+# waistcoat's own surface (its faces in each band, lifted 12 mm along their normals), so they lie on it exactly.
+sob = crew_lib.dup(vob); sob.name = 'stripe'; bm = bmesh.new(); bm.from_mesh(sob.data); bm.normal_update()
+inb = lambda zz: any(abs(zz - zc) < 0.05 for zc in (1.12, 1.32, 1.52))
+for zc in (1.12, 1.32, 1.52):   # clean edges: the waistcoat's faces split along each band's top and bottom first
+    for zz in (zc - 0.05, zc + 0.05):
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], dist=1e-6, plane_co=Vector((0, 0, zz)), plane_no=Vector((0, 0, 1)))
+bm.normal_update()
+bmesh.ops.delete(bm, geom=[f for f in bm.faces if not inb(f.calc_center_median().z)], context='FACES')
+for v in bm.verts: v.co += v.normal * 0.012
+bm.to_mesh(sob.data); bm.free()
+mat = bpy.data.materials.get('stripe') or bpy.data.materials.new('stripe'); sob.data.materials.clear(); sob.data.materials.append(mat)
+up, down = cut(vob, P(0, WAIST, 0), (0, 0, 1)); R.put('chest', 'vest', up); R.put('spin', 'vest', down)
+up, down = cut(sob, P(0, WAIST, 0), (0, 0, 1)); R.put('chest', 'stripe', up); R.put('spin', 'stripe', down)
 sa = F('sash'); rows = B.torso_rows(0.03 * h); z = 0.95
 sa.add(band(rows, z, 0.06))
 rx = float(np.interp(z, [r[0] for r in rows], [r[1] for r in rows])); xt = rx * 0.78
@@ -123,23 +138,30 @@ def slab(role, c, half, bevel=0.012):
     bmesh.ops.translate(bm, vec=Vector(c), verts=bm.verts)
     bmesh.ops.bevel(bm, geom=bm.edges[:], offset=bevel, segments=1, affect='EDGES')
     return TP.mesh_from(bm, role, 0, 0)
-for i in range(4):   # four planks side by side, the bevels their grooves; the two on his right burnt short, charred at the top
-    x0 = -W / 2 + (i + 0.5) * W / 4; top = H / 2 - (0.16, 0.07, 0.0, 0.02)[i]; burnt = 0.06 if i < 2 else 0.0
-    R.put('elbowL', 'door', slab('door', D(x0, (top - burnt - H / 2) / 2, 0), (W / 8, (top - burnt + H / 2) / 2, T / 2)))
-    if burnt: R.put('elbowL', 'char', slab('char', D(x0, top - burnt / 2, 0), (W / 8 - 0.004, burnt / 2, T / 2 - 0.003), 0.01))
-for yy in (0.4, -0.46):   # two iron straps across the front
-    ir.add(rbox(D(0, yy, T / 2 + 0.01), (W / 2 + 0.01, 0.016, 0.055), rad=0.01), 0.0)
-# (pass 321, the judges: "a flat blue board") an iron rim round three sides (the burnt top left open), studs along the
-# straps, and iron spikes hammered out through the face, so the door reads as a weapon at the game camera
-for sx in (-1, 1): ir.add(rbox(D(sx * (W / 2 + 0.005), -0.04, 0), (0.03, T / 2 + 0.02, H / 2 - 0.06), rad=0.012), 0.0)   # rbox halves: x, depth, height
-ir.add(rbox(D(0, -H / 2 + 0.03, 0), (W / 2 + 0.03, T / 2 + 0.02, 0.035), rad=0.012), 0.0)
-for yy in (0.4, -0.46):
-    for xx in np.linspace(-W / 2 + 0.08, W / 2 - 0.08, 5): ir.add(sphere(D(xx, yy, T / 2 + 0.03), 0.026), 0.008)
-for xx, yy in ((-0.24, 0.12), (0.0, -0.18), (0.24, 0.16), (-0.2, -0.62), (0.22, -0.6), (0.02, 0.5)):
-    ir.add(cone(D(xx, yy, T / 2), D(xx, yy, T / 2 + 0.22), 0.05, 0.004), 0.01)
-br.add(sphere(D(0.26, -0.04, T / 2 + 0.03), 0.04), 0.0)                                                 # the knocker's boss
-pts = [D(0.26 + 0.1 * math.sin(a), -0.14 - 0.1 * math.cos(a), T / 2 + 0.035) for a in np.linspace(0, math.tau, 13)]
-for a, b in zip(pts, pts[1:]): br.add(cone(a, b, 0.02, 0.02), 0.01)                                     # its ring
+# (pass 334, the judges on pass 330: "a flat door", "a flat blue board") a house door with a shape: five painted planks with
+# dark gaps between them over a black backing, an arched top, three broad iron bands studded with big rivets, a small
+# barred window high up, the knocker, and four iron spikes hammered out through it. Each part big enough to read at the
+# game camera's ~150 px door.
+NP = 5; GAP = 0.02; PW = (W - GAP * (NP - 1)) / NP
+def top_of(x): return H / 2 - 0.16 * (2 * x / W) ** 2          # the arch: the middle plank tallest
+ir.add(rbox(D(0, -0.04, -0.012), (W / 2 - 0.02, 0.028, H / 2 - 0.1), rad=0.01), 0.0)   # the dark backing the gaps show
+for i in range(NP):
+    x0 = -W / 2 + PW / 2 + i * (PW + GAP); top = top_of(x0) - (0.09 if i == 0 else 0.0)   # the plank on his right burnt short
+    R.put('elbowL', 'door', slab('door', D(x0, (top - H / 2) / 2, 0), (PW / 2, (top + H / 2) / 2, T / 2), 0.007))
+    if i == 0: R.put('elbowL', 'char', slab('char', D(x0, top + 0.03, 0), (PW / 2 - 0.004, 0.03, T / 2 - 0.003), 0.01))
+for yy in (0.18, -0.2, -0.52):   # three broad iron bands across the front, wrapped round the edges
+    ir.add(rbox(D(0, yy, 0.0), (W / 2 + 0.02, T / 2 + 0.018, 0.045), rad=0.012), 0.0)
+    for xx in np.linspace(-W / 2 + 0.07, W / 2 - 0.07, 4): ir.add(sphere(D(xx, yy, T / 2 + 0.03), 0.035), 0.01)   # big rivets
+wy = 0.43   # the barred window: a dark square in the planks, framed in iron, two bars across
+R.put('elbowL', 'char', slab('char', D(0, wy, T / 2 + 0.004), (0.13, 0.11, 0.012), 0.008))
+for sx in (-1, 1): ir.add(rbox(D(sx * 0.14, wy, T / 2 + 0.012), (0.02, 0.018, 0.13), rad=0.008), 0.0)
+for sz in (-1, 1): ir.add(rbox(D(0, wy + sz * 0.12, T / 2 + 0.012), (0.16, 0.018, 0.02), rad=0.008), 0.0)
+for xx in (-0.045, 0.045): ir.add(rbox(D(xx, wy, T / 2 + 0.02), (0.014, 0.014, 0.11), rad=0.006), 0.0)
+for xx, yy in ((-0.24, -0.04), (0.24, -0.36), (-0.22, -0.36), (0.0, -0.04)):
+    ir.add(cone(D(xx, yy, T / 2), D(xx, yy, T / 2 + 0.26), 0.06, 0.005), 0.012)
+br.add(sphere(D(0.27, 0.0, T / 2 + 0.03), 0.045), 0.0)                                                 # the knocker's boss
+pts = [D(0.27 + 0.11 * math.sin(a), -0.1 - 0.11 * math.cos(a), T / 2 + 0.04) for a in np.linspace(0, math.tau, 13)]
+for a, b in zip(pts, pts[1:]): br.add(cone(a, b, 0.026, 0.026), 0.01)                                     # its ring
 rp.add(rbox(D(0, 0, -T / 2 - 0.03), (W / 2 - 0.05, 0.03, 0.05), rad=0.015), 0.0)                      # the brace on its back
 brace = [D(-0.02, 0.0, -T / 2 - 0.03), P(SX, FY, 0.18), P(SX, FY, -0.12)]                               # the bar his fist closes round
 rp.add(chain(brace, [0.05, 0.035, 0.035], 0.02), 0.02)
@@ -148,7 +170,7 @@ for zz, yy in ((0.0, EL - 0.12),):   # the rope round his forearm, tied to the b
     rp.add(chain([P(SX, yy, 0.12), D(-0.02, 0.18, -T / 2 - 0.03)], [0.03, 0.03], 0.01), 0.01)
 R.put('elbowL', 'iron', surface(ir, 260, 2, 1)); R.put('elbowL', 'brass', surface(br, 50, 2, 1)); R.put('elbowL', 'rope', surface(rp, 64, 4, 2))
 bf = {}
-for i, (x, y, s) in enumerate(((-W / 2 + 0.09, H / 2 - 0.2, 0.6), (-W / 2 + 0.29, H / 2 - 0.12, 0.45))):   # the burnt planks still burning
+for i, (x, y, s) in enumerate(((-W / 2 + 0.09, H / 2 - 0.25, 0.6), (-W / 2 + 0.26, H / 2 - 0.12, 0.4))):   # the burnt planks still burning
     TP.fire(bf, D(x, y, 0), s, seed=20 + i, n=2)
 for f in bf.values(): R.put('elbowL', 'burn', surface(f, 70, 2, 1))
 

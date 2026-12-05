@@ -31,26 +31,29 @@
   MODEL_DEFS.crewHarpooner = {
     faction: 'ashen', budget: 'enemy', fit: 1.0,
     proportions: { shoulderX: 0.3, torsoW: 0.18, torsoD: 0.13, armR: 0.05, legR: 0.08, headR: 0.1, handR: 0.05, footLen: 0.28 },
-    posture: { chest: [0.12, 0, 0], neck: [0.08, 0, 0], head: [-0.24, 0, 0], elbowL: [-0.5, 0, 0], elbowR: [-0.6, 0, 0] },   // a whaler's stoop, chin up so his face meets the camera (pass 321: -0.06 hid it under the cap)
+    // (pass 334, the judges on pass 330: "a stiff mannequin near the player's size", "placeholder") rebuilt as a whaler in
+    // yellow oilskins (tools/blender/harpooner.py) on long legs and arms: tall and lean, not a big man scaled up
+    stature: { legs: 1.38, arms: 1.22, shoulders: 1.06, waist: 0.84, head: 0.84, hem: 0.75, thighs: 0.95, neck: 0.07 },
+    posture: { chest: [0.05, 0, 0], neck: [0.06, 0, 0], head: [-0.18, 0, 0], elbowL: [-0.5, 0, 0], elbowR: [-0.6, 0, 0] },   // upright, a lean forward of the neck only (the stoop read as a crouch)   // a whaler's stoop, chin up so his face meets the camera (pass 321: -0.06 hid it under the cap)
     materials: {
       skin: { tex: 'paleSkin', tint: 0xb87048, decay: 0.15 }, eye: { tex: 'archerCanvas', tint: 0xffffff, decay: 0 }, dark: { tex: 'ashSoot', tint: 0x1a100c, decay: 0.2 },
-      cap: flat('ashSoot', BLACK), hair: flat('ashSoot', 0x1a1210),   /* (pass 321) a texture keeps its own brightness and takes only the tint's hue (js/textures.js bake): black on linen drew pale orange */ jacket: flat('abbeyLinen', RED), shirt: flat('abbeyLinen', WHITE), stripe: flat('abbeyLinen', RED),
-      sash: flat('wornGilt', GOLD), brass: { tex: 'wornGilt', tint: 0xf2b040, decay: 0, rim: 0.4 }, trousers: flat('ashSoot', 0x24303a)   /* (pass 330, both judges: the bright green hip patch pulled the eye off the harpoon) */, boots: flat('ashSoot', 0x1a120e),
-      rope: { tex: 'crackedLeather', tint: 0xc89850, decay: 0.1 }, wood: { tex: 'paviseWood', tint: 0xd8a860, decay: 0.1 },
+      cap: flat('abbeyLinen', 0xf0b818), hair: flat('ashSoot', 0x1a1210),   /* (pass 321) a texture keeps its own brightness and takes only the tint's hue (js/textures.js bake): black on linen drew pale orange */ jacket: flat('abbeyLinen', 0xf0b818), shirt: flat('ashSoot', 0x202a3c), stripe: flat('abbeyLinen', RED),   /* (pass 334) yellow oilskins over a dark jersey */
+      sash: flat('abbeyLinen', RED), brass: { tex: 'wornGilt', tint: 0xf2b040, decay: 0, rim: 0.4 }, trousers: flat('ashSoot', 0x24303a)   /* (pass 330, both judges: the bright green hip patch pulled the eye off the harpoon) */, boots: flat('ashSoot', 0x1a120e),
+      rope: { tex: 'crackedLeather', tint: 0x6a4020, decay: 0.1 }, wood: { tex: 'paviseWood', tint: 0xd8a860, decay: 0.1 },
       iron: { tex: 'dentedSteel', tint: 0xd0d4dc, decay: 0.1, steel: true }, rag: flat('abbeyLinen', RED),
     },
     body: { torso: null, pelvis: null, arms: null, legs: null, head: null, neck: null, hands: null, feet: null },
     parts: Object.entries({
-      head: ['skin', 'eye', 'dark', 'hair', 'cap', 'brass'], neck: ['skin'], chest: ['shirt', 'stripe', 'jacket', 'brass', 'rope'],
-      spin: ['shirt', 'stripe', 'jacket', 'sash', 'trousers', 'wood', 'iron', 'rope'], armL: ['jacket'], armR: ['jacket'], elbowL: ['jacket', 'skin'], elbowR: ['jacket', 'skin'],
+      head: ['skin', 'eye', 'dark', 'hair', 'cap', 'brass'], neck: ['skin'], chest: ['shirt', 'jacket', 'brass', 'rope', 'rag'],
+      spin: ['shirt', 'jacket', 'sash', 'trousers', 'wood', 'iron', 'rope'], armL: ['jacket'], armR: ['jacket'], elbowL: ['jacket', 'skin'], elbowR: ['jacket', 'skin'],
       legL: ['trousers'], legR: ['trousers'], kneeL: ['trousers', 'boots'], kneeR: ['trousers', 'boots'], weapon: ['wood', 'iron', 'rope', 'rag'],
     }).flatMap(([bone, list]) => harp(bone, list)),
     softJoints: { chest: 0.3, neck: 0.1, armL: 0.15, armR: 0.15, elbowL: 0.12, elbowR: 0.12, legL: 0.15, legR: 0.15, kneeL: 0.12, kneeR: 0.12 },
-    skirt: { from: 0.68, to: 0.42, take: 0.85, width: 0.12 },   // (pass 330) his long coat's tails move as cloth over his thighs (bodykit, as the Roof Rat's), from below the reel (rigid, 0.71 m up)
+    skirt: { from: 0.68, to: 0.3, take: 0.85, width: 0.12 },   // (pass 334) to the coat's new hem   // (pass 330) his long coat's tails move as cloth over his thighs (bodykit, as the Roof Rat's), from below the reel (rigid, 0.71 m up)
     weapon: null, eyes: null,
     grip: { span: [0.3, 0.75], gap: 0.3, held: true, rest: [-0.7, 0.75, 0] },   // at rest the head raised high before him and across, so it reads past his body from behind you
     weaponRest: -0.4,
-    weaponFloor: { at: 1.58, r: 0.04 },   // the barbed head comes down on the stones in the Reel In's reap and rests there (tools/weapon-probe.cjs: it sank 0.43 m)
+    weaponFloor: { at: 1.86, r: 0.05 },   // (pass 334) the longer harpoon's head   // the barbed head comes down on the stones in the Reel In's reap and rests there (tools/weapon-probe.cjs: it sank 0.43 m)
     edgeTell: { slot: 'iron', size: 0.55, along: 0.95 },   // the wind-up glints on the barbed head
     anim: { attackMul: 1, idle: { breathRate: 1.3, breath: 0.025, headDrift: 0.08, sway: 0.03, twitch: 0.1 },
       walk: { twist: 0.18, roll: 0.06, headNod: 0.06, elbow: 0.3, drag: 0 }, flinch: { head: 1, chest: 1, arms: 0.6 }, death: { buckle: 1, slump: 1 } },
@@ -64,7 +67,7 @@
   MODEL_DEFS.crewMate = {
     extends: 'ashExecutioner',
     materials: { ...X.materials,
-      skin: { tex: 'rotSkin', tint: 0x8a5034, decay: 0.15 }, scarf: flat('crackedLeather', RED), hair: flat('ashSoot', BLACK), plumage: flat('crackedLeather', NAVY),   // (pass 314, judges: black was "one dark mass", white "a shapeless bright blob", tan "muddled") one navy coat, the red sash and gold trim on it
+      skin: { tex: 'rotSkin', tint: 0x8a5034, decay: 0.15 }, scarf: flat('abbeyLinen', RED), hair: flat('ashSoot', BLACK), plumage: flat('abbeyLinen', 0x2c58c0),   // (pass 334, the judges on pass 330: "a dark lump", the kerchief and beard unread) a bright red kerchief over a cobalt mantle: three bold blocks, apart from the yellow Harpooner and the striped Brute
      
       // (pass 321, the judge: "a flat royal-blue blob") a texture keeps its own brightness and takes the tint's hue only
       // (js/textures.js bake): navy on pale linen drew cobalt; on the darker leather it is navy
@@ -81,6 +84,7 @@
       ...['blade', 'haft', 'iron', 'leather', 'sash'].map(s => ({ use: 'baked', mesh: `mateaxe:weapon__${s}`, bone: 'weapon', slot: s, tile: 0.42, weapon: true }))],
     weapon: null, eyes: null,
     posture: { ...X.posture, head: [-0.12, -0.05, 0] },   // chin up: his face to the camera
+    stature: { head: 1.32, shoulders: 1.1, arms: 1.04 },   // (pass 334) a big head on a broad frame: his face, kerchief and beard read at the game camera
     grip: { span: [0.2, 0.44], gap: 0.2, held: true, rest: [-0.6, 0.95, 3.14] },   // the right fist low by the knob, the left up the haft; at rest slanted up across him, the head out past his left shoulder
     weaponRest: -0.9,
     weaponFloor: { at: 0.72, r: 0.1 },   // the head's root stays on the stones when the leap lands; the edge may bite (it sank 0.52 m)
@@ -93,11 +97,16 @@
   // spiked through. The game scales him past the Harpooner (DOOR_BRUTE.scale).
   const PB = MODEL_DEFS.pillagerBrute;
   MODEL_DEFS.crewDoorBrute = { ...PB,
-    posture: { ...PB.posture, head: [-0.32, 0, 0] },   // the hunch kept, the chin up: the plain Brute's head looks at the floor and hides his face from the camera
+    posture: { ...PB.posture, head: [-0.32, 0, 0] },
+    stature: { head: 1.15, shoulders: 1.1 },   // (pass 334) his face bigger over the door, the hulk's shoulders broader   // the hunch kept, the chin up: the plain Brute's head looks at the floor and hides his face from the camera
     // (pass 321) a texture keeps its own brightness and takes only the tint's hue (js/textures.js bake): the plain Brute's
     // dark tints on pale linen and pale skin drew a salmon body and a skin-coloured beard ("an orange lump"). Dark bases.
-    materials: { ...PB.materials, skin: { tex: 'rotSkin', tint: 0x9a6040, decay: 0.15 }, beard: { tex: 'ashSoot', tint: 0x2a1a12, decay: 0 } },
-    parts: PB.parts.map(p => ({ ...p, mesh: p.mesh.replace(/^brute:/, 'dbrute:') })).concat([{ use: 'baked', mesh: 'dbrute:armR__iron', bone: 'armR', slot: 'iron', tile: 0.42 }]),
+    // (pass 334, the judges on pass 330: "a red mass behind a flat door") white bands on his red waistcoat; the door painted
+    // a brighter blue (a texture keeps its own brightness: the dark wood drew navy), five planks over a dark backing, an arched top, a barred window
+    materials: { ...PB.materials, skin: { tex: 'rotSkin', tint: 0x9a6040, decay: 0.15 }, beard: { tex: 'ashSoot', tint: 0x2a1a12, decay: 0 },
+      stripe: flat('abbeyLinen', WHITE), door: { tex: 'abbeyLinen', tint: 0x3a7ee0, decay: 0.12 } },
+    parts: PB.parts.map(p => ({ ...p, mesh: p.mesh.replace(/^brute:/, 'dbrute:') })).concat([{ use: 'baked', mesh: 'dbrute:armR__iron', bone: 'armR', slot: 'iron', tile: 0.42 },
+      { use: 'baked', mesh: 'dbrute:chest__stripe', bone: 'chest', slot: 'stripe', tile: 0.42 }]),
   };
 
   // The Harpooner's jab: the shaft drawn back low at his hip, then both arms driven out straight, the head at your chest.
@@ -178,7 +187,7 @@
   const HARPOONER = { ...officer,
     id: 'harpooner', model: 'crewHarpooner', name: 'Harpooner',
     description: 'Brann\'s harpooner. His line reels you in: dash to cut it. Parry his charge; roll his low hook, then parry the chop.',
-    scale: 1.48, bulk: 1.15, radius: 0.52, bodyRadius: 0.68, color: 0xd8402a, weapon: 'spear', idle: 'guard',   // (pass 321, the judge: "the same size as the player") 1.32 to 1.45; (pass 330: "barely taller than the player") 1.48 with a tall hat and a long coat: 3.1 to his hat's crown, the player's figure 1.95 (measured in the game), so 2.8 m to a 1.8 m player; the frames' distance shrank him
+    scale: 1.45, bulk: 1.15, radius: 0.52, bodyRadius: 0.68, color: 0xd8402a, weapon: 'spear', idle: 'guard',   // (pass 321, the judge: "the same size as the player") 1.32 to 1.45; (pass 330: "barely taller than the player") 1.48 with a tall hat and a long coat: 3.1 to his hat's crown, the player's figure 1.95 (measured in the game), so 2.8 m to a 1.8 m player; the frames' distance shrank him; (pass 334) 1.45 on his stature's long legs: 3.05 m of body, the tallest of the crew (the Brute is the widest)
     hp: 260, poise: 100, speed: 3.0, turnRate: 4.5, trackRate: 2.0, approach: 0.3, kite: 0.35,
     cooldown: [1.2, 2.0],
     attacks: [

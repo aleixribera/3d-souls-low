@@ -85,6 +85,22 @@ let AT = [80, 13], FROM = [80, 5], YAW = 0;
     }, [FROM, YAW]);
     await page.waitForTimeout(3000); await shot('foe-lineup.jpg');
     await page.evaluate(() => clearInterval(window.__row));
+    // (pass 334) each foe alone at the game camera, on guard 4.5 m ahead of the player, facing him (foe-<id>-stand.jpg):
+    // the frame a judge reads the figure from, nothing between it and the camera
+    for (const id of ['harpooner', 'doorBrute', 'firstMate']) {
+      await stage([id]);
+      await page.evaluate(([FROM, YAW]) => {
+        const p = Game.player, e = Game.enemies.find(q => q.alive() && q.zone === 'cv-market'); Game.setLock(e);
+        window.__row = setInterval(() => {
+          const fx = Math.sin(YAW), fz = Math.cos(YAW);
+          p.x = p.px = FROM[0]; p.z = p.pz = FROM[1]; p.vx = p.vz = 0;
+          const x = FROM[0] + fx * 4.5 + fz * 0.6, z = FROM[1] + fz * 4.5 - fx * 0.6;
+          e.x = e.px = x; e.z = e.pz = z; e.vx = e.vz = 0; e.yaw = Math.atan2(p.x - x, p.z - z); e.cooldown = 9;
+        }, 16);
+      }, [FROM, YAW]);
+      await page.waitForTimeout(2500); await shot(`foe-${id}-stand.jpg`);
+      await page.evaluate(() => clearInterval(window.__row));
+    }
     const only = !!process.env.LINEUP_ONLY;   // LINEUP_ONLY=1: only foe-lineup.jpg
     for (const [id, moves] of only ? [] : SUBJECTS) {
       log.push(`${id}: staged ${await stage([id])}`);

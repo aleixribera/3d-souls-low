@@ -24,14 +24,17 @@ import toon_props as TP
 import sdf_blender as SB
 
 SB.OPEN[0] = 0
-COL = {'skin': (0.62, 0.3, 0.17), 'eye': (1, 1, 1), 'dark': (0.01, 0.005, 0.004), 'cap': (0.012, 0.014, 0.02), 'hair': (0.012, 0.01, 0.01),
-       'jacket': (0.69, 0.05, 0.023), 'shirt': (0.9, 0.86, 0.78), 'stripe': (0.69, 0.05, 0.023), 'sash': (0.89, 0.55, 0.1), 'brass': (0.85, 0.55, 0.12),
-       'trousers': (0.02, 0.33, 0.24), 'boots': (0.02, 0.01, 0.006), 'rope': (0.55, 0.38, 0.17),
+# (pass 334, the judges on pass 330: "placeholder", "a stiff mannequin the player's size") rebuilt as a whaler in oilskins:
+# a long yellow oilskin coat and sou'wester (his colour block, apart from the red Brute and navy Odo), a dark jersey, Brann's
+# red as a kerchief and a sash, a lean frame on long legs (MODEL_DEFS.crewHarpooner's `stature`), a longer harpoon.
+COL = {'skin': (0.55, 0.3, 0.18), 'eye': (1, 1, 1), 'dark': (0.01, 0.005, 0.004), 'cap': (0.85, 0.58, 0.04), 'hair': (0.012, 0.01, 0.01),
+       'jacket': (0.85, 0.58, 0.04), 'shirt': (0.03, 0.04, 0.07), 'stripe': (0.69, 0.05, 0.023), 'sash': (0.69, 0.05, 0.023), 'brass': (0.85, 0.55, 0.12),
+       'trousers': (0.04, 0.05, 0.07), 'boots': (0.02, 0.01, 0.006), 'rope': (0.36, 0.2, 0.08),
        'wood': (0.42, 0.24, 0.1), 'iron': (0.5, 0.52, 0.56), 'rag': (0.69, 0.05, 0.023)}
 R = Rig('harp:', COL)
 SX = 0.3
 h = 2.0
-B = body(h, SX, head=0.098, chest=0.1, waist=0.08, hips=0.088, depth=0.72, belly=0.0, hand=1.5, limb=0.78, fore=0.82, leg_r=0.74)
+B = body(h, SX, head=0.09, chest=0.096, waist=0.066, hips=0.076, depth=0.7, belly=0.0, hand=1.45, limb=0.7, fore=0.74, leg_r=0.66)
 def F(name): return B.field(name)
 
 # ---- the head: long and gaunt, a hooked nose, a drooping black moustache; a black knit cap and a long queue -------------
@@ -69,20 +72,21 @@ R.put('neck', 'skin', surface(neck, 40))
 
 # ---- the body: a striped sailor's shirt under a short open red jacket, the gold sash, a coil of line across him ----------
 sh = F('shirt'); B.torso(sh, 0.012 * h); above_y(sh, 0.86); below_y(sh, 1.58)
-st = F('stripe'); trs = B.torso_rows(0.02 * h)
-for z in (1.0, 1.13, 1.26, 1.39): st.add(band(trs, z, 0.032))
-for f in (sh, st): f.clip(Prim(lambda x, y, z: np.abs(x) - 0.13, P(-9, -9, 9), P(9, 9, -9)))   # the strip the jacket shows
-for f, slot, keep in ((sh, 'shirt', 110), (st, 'stripe', 130)):
+for f in (sh,): f.clip(Prim(lambda x, y, z: np.abs(x) - 0.13, P(-9, -9, 9), P(9, 9, -9)))   # the strip the coat shows: a dark jersey
+for f, slot, keep in ((sh, 'shirt', 110),):
     up, down = cut(surface(f, keep, 4, 2), P(0, WAIST, 0), (0, 0, 1)); R.put('chest', slot, up); R.put('spin', slot, down)
 jk = F('jacket'); tr = B.torso_rows(0.03 * h)
 # (pass 330) the jacket grown into a long whaler's coat to the shin, flared and open down the front: his silhouette a
 # coat's, longer and heavier than the player's (the tails ride his hips, `skirt` in MODEL_DEFS.crewHarpooner)
-jk.add(ellipse_loft(smooth_rows([(0.42, tr[1][1] * 1.55, tr[1][2] * 1.5, -0.02), (0.7, tr[1][1] * 1.3, tr[1][2] * 1.28, 0.0), (0.88, tr[1][1] * 1.12, tr[1][2] * 1.12, 0.0),
-                                 (1.02, tr[1][1] * 1.08, tr[1][2] * 1.08, 0.0)] + [r for r in tr if r[0] > 1.06]), (P(-1, 0.38, 1), P(1, 2.0, -1))))
+jk.add(ellipse_loft(smooth_rows([(0.3, tr[1][1] * 1.9, tr[1][2] * 1.75, -0.03), (0.6, tr[1][1] * 1.42, tr[1][2] * 1.35, 0.0), (0.88, tr[1][1] * 1.12, tr[1][2] * 1.12, 0.0),
+                                 (1.02, tr[1][1] * 1.08, tr[1][2] * 1.08, 0.0)] + [r for r in tr if r[0] > 1.06]), (P(-1, 0.26, 1), P(1, 2.0, -1))))
 for s in (-1, 1): jk.add(sphere(P(s * SX * 0.92, 1.5, 0.0), 0.085), 0.06)
-jk.add(cone(P(0, 1.5, -0.02), P(0, 1.63, -0.03), 0.14, 0.12), 0.03)                                     # a turned-up collar
+jk.add(cone(P(0, 1.48, -0.02), P(0, 1.68, -0.02), 0.13, 0.15), 0.03)                                     # a tall turned-up collar
+def vent(x, y, z):   # (pass 334) the coat split up the back from the hem: two tails that swing apart
+    return np.maximum(np.abs(x) - 0.03 * np.clip((0.78 - z) / 0.48, 0, 1) - 0.004, np.maximum(-y - 0.02, z - 0.78))
+jk.sub(Prim(vent, P(-0.5, 0.2, 0.0), P(0.5, 0.8, -0.6)), 0.008)
 def slit(x, y, z):
-    w = 0.045 + 0.09 * np.clip((1.62 - z) / 0.6, 0, 1) ** 0.8
+    w = 0.045 + 0.13 * np.clip((1.62 - z) / 0.9, 0, 1) ** 0.8
     return np.maximum(np.abs(x) - w, y + 0.03)
 jk.sub(Prim(slit, P(-0.5, 0.35, 0.7), P(0.5, 1.75, 0.0)), 0.01)
 up, down = cut(surface(jk, 200), P(0, WAIST + 0.06, 0), (0, 0, 1)); R.put('chest', 'jacket', up); R.put('spin', 'jacket', down)
@@ -98,6 +102,14 @@ rx = float(np.interp(z, [r[0] for r in srows], [r[1] for r in srows])); xt = rx 
 sa.add(sphere(v3((xt, -rx * 0.5, z)), 0.05), 0.03)
 sa.add(chain([v3((xt, -rx * 0.55, z)), v3((xt * 1.1, -rx * 0.58, z - 0.17)), v3((xt * 1.14, -rx * 0.5, z - 0.32))], [0.045, 0.05, 0.035], 0.03), 0.03)
 R.put('spin', 'sash', surface(sa, 110))
+# (pass 334) Brann's red at his throat: a kerchief knotted under the jaw, its two ends flying over the coat's front
+sc = F('rag'); nrows = B.torso_rows(0.03 * h)
+sc.add(cone(P(0, 1.5, -0.01), P(0, 1.6, -0.015), 0.1, 0.085), 0.02)
+sc.add(sphere(P(0.02, 1.5, 0.1), 0.045), 0.02)
+sc.add(ellipsoid(P(0, 1.43, 0.115), (0.085, 0.035, 0.085)), 0.03)   # the kerchief's bib over the jersey
+sc.add(chain([v3(P(0.02, 1.5, 0.1)), v3(P(0.06, 1.38, 0.16)), v3(P(0.1, 1.24, 0.17))], [0.04, 0.035, 0.015], 0.01), 0.02)
+sc.add(chain([v3(P(0.0, 1.5, 0.1)), v3(P(-0.04, 1.4, 0.15)), v3(P(-0.05, 1.3, 0.16))], [0.035, 0.03, 0.012], 0.01), 0.02)
+R.put('chest', 'rag', surface(sc, 90))
 # the harpoon line, coiled and slung from his left shoulder to his right hip: a thick hoop round him and the coil's turns at his hip
 rp = F('rope'); lrows = B.torso_rows(0.05 * h)
 loft = ellipse_loft(lrows, (P(-1, 0.8, 1), P(1, 1.7, -1)))
@@ -141,13 +153,13 @@ for k, side, bone in (('r', -1, 'R'), ('l', 1, 'L')):
 # ---- the harpoon (the weapon bone): along +z through the right fist ------------------------------------------------------
 BX, BY = -SX, WR - 0.045
 def W(z, dy=0.0, dx=0.0): return tuple(P(BX + dx, BY + dy, z))
-BUTT, SOCK, TIP = -0.62, 1.18, 1.62
-R.put('weapon', 'wood', TP.tube('wood', [W(z) for z in np.linspace(BUTT, SOCK + 0.02, 7)], [0.036, 0.037, 0.038, 0.038, 0.037, 0.035, 0.034], seg=10, subd=1))
+BUTT, SOCK, TIP = -0.8, 1.42, 1.95   # (pass 334) longer: past his hat when he holds it up
+R.put('weapon', 'wood', TP.tube('wood', [W(z) for z in np.linspace(BUTT, SOCK + 0.02, 7)], [0.04, 0.042, 0.043, 0.043, 0.042, 0.04, 0.038], seg=10, subd=1))
 R.put('weapon', 'iron', TP.revolve('iron', [(0.0, 0.0), (0.03, 0.01), (0.03, 0.07), (0.0, 0.08)], c=W(BUTT - 0.06), axis=tuple(P(0, 0, 1)), seg=10, subd=1))   # the butt's iron cap
 R.put('weapon', 'iron', TP.revolve('iron', [(0.042, 0.0), (0.046, 0.03), (0.034, 0.12), (0.02, 0.2), (0.017, 0.32)], c=W(SOCK - 0.08), axis=tuple(P(0, 0, 1)), seg=10, subd=1))   # socket and shank
-R.put('weapon', 'iron', TP.blade('iron', [W(SOCK + 0.22 + 0.034 * i) for i in range(9)], [0.016, 0.07, 0.1, 0.094, 0.078, 0.058, 0.04, 0.02, 0.003], tuple(P(0, 1, 0)), thick=0.02))   # the head
+R.put('weapon', 'iron', TP.blade('iron', [W(SOCK + 0.22 + 0.045 * i) for i in range(9)], [0.02, 0.09, 0.13, 0.12, 0.1, 0.075, 0.05, 0.025, 0.003], tuple(P(0, 1, 0)), thick=0.026))   # the head
 for s in (-1, 1):   # two barbs swept back from the head's base
-    R.put('weapon', 'iron', TP.tube('iron', [W(SOCK + 0.3, dy=0.0), W(SOCK + 0.23, dy=0.08 * s), W(SOCK + 0.12, dy=0.15 * s)], [0.026, 0.018, 0.005], seg=6, subd=1))
+    R.put('weapon', 'iron', TP.tube('iron', [W(SOCK + 0.3, dy=0.0), W(SOCK + 0.22, dy=0.11 * s), W(SOCK + 0.08, dy=0.2 * s)], [0.032, 0.022, 0.006], seg=6, subd=1))
 from sdf_sculpt import Grid
 lo, hi = np.array(P(BX - 0.12, BY - 0.25, SOCK - 0.5)), np.array(P(BX + 0.12, BY + 0.1, SOCK))
 rg = Field(Grid(np.minimum(lo, hi) - 0.03, np.maximum(lo, hi) + 0.03, 0.006), 'rag')   # a red rag knotted under the socket, its ends flying (its own grid: out past the body's)
