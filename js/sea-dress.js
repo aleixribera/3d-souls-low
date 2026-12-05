@@ -712,9 +712,12 @@ void main() {
     for (const [x, z, r, top] of H.stacks || []) shapedLand(G, H, { outline: Array.from({ length: 9 }, (_, i) => { const a = i / 9 * Math.PI * 2, k = 0.8 + 0.4 * hash(x + i, z - i);
       return [x + Math.cos(a) * r * k, z + Math.sin(a) * r * k]; }), top, kind: 'rock', stack: true }, seaY, []);
     if (H.columns && H.columns.crowns) crowns(G, H, def);
+    let foam = 0;   // (review, pass 436) the foam's slots go to the sailing ships first; a wreck has one only if any are left
+    const order = (H.ships || []).map((S, i) => i).sort((a, b) => !!H.ships[a].wreck - !!H.ships[b].wreck);
+    const slot = new Map(order.map(i => [i, foam++]));
     (H.ships || []).forEach((S, i) => {
       const g = ship(G, S, H, seaY), fwd = new THREE.Vector3(Math.sin(S.yaw), 0, Math.cos(S.yaw));
-      const along = Math.abs(fwd.x) > Math.abs(fwd.z), hull = st.sea.hulls[i];   // the sea's foam knows the first MAX_HULLS
+      const along = Math.abs(fwd.x) > Math.abs(fwd.z), hull = st.sea.hulls[slot.get(i)];   // the sea's foam knows the first MAX_HULLS
       if (hull) hull.set(S.at[0], S.at[1], along ? S.len / 2 : S.beam / 2, along ? S.beam / 2 : S.len / 2);
       st.ships.push({ id: S.id, group: g, base: g.position.clone(), fwd, hull, hx: S.at[0], hz: S.at[1], bob: !S.burning && !S.room && !S.wreck, seed: i * 1.7 });
     });

@@ -186,7 +186,7 @@ const FROSTGATE = (() => {
       par: { time: 1300, damage: 450 },
       twoCheckpoints: true,
       tries: [4, 7],   // tier 3: a step past tier 2's 3-6 (PLAN S5: boss tries rise island by island)
-      doors: [{ id: 'fg-door', x: 42, z: 326.6, yaw: r3(PI), to: 'corvel', trigger: [40.4, 43.6, 325, 327] }],
+      doors: [{ id: 'fg-door', x: 42, z: 326.6, yaw: r3(PI), to: 'wreckthrone', trigger: [40.4, 43.6, 325, 327] }],   // (pass 436) on to the Wreck Throne, tier 4
       cutscenes: [
         // The opening: from your shoulder over the ice to the ships locked in it, then up to the fort's walls.
         { id: 'fg-opening', at: 'start', then: { goal: [4, 1.2, 34] }, shots: [

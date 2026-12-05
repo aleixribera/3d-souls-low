@@ -190,7 +190,7 @@ class Enemy {
     this.side = opts.side ?? null; this.riotPrey = null;   // (pass 387) its side in its zone's riot, and the foe it fights there (js/riot.js)
     this.arena = opts.arena ?? null;   // a zone member with `arena: true` (v5.1): sees the player only inside its zone's trigger
     this.hear = opts.hear || 0; this.still = !!opts.still;
-    this.rise = opts.rise || null; this.mending = false; this.raiseT = 0;   // (pass 436) its zone member's `rise` ({ time, hp }): beaten, it falls mending and stands again unless finished down (fallMending)
+    this.rise = opts.rise || null; this.mending = false; this.riseDue = false; this.raiseT = 0; this.raiseOf = null;   // (pass 436) its zone member's `rise` ({ time, hp }): beaten, it falls mending and stands again unless finished down (fallMending)
     this.toll = opts.toll || 0;   // (pass 391) its zone member's `toll`: s a bell's toll downs it (js/game-level.js bells); 0 stands through it   // (pass 388) its zone's `hear` and `still`: a level's noise wakes it (js/game-level.js noise)
     this.hidden = !!opts.hidden;       // (pass 274) a zone member out of sight (`hidden: true`): no zone wake or alert stirs it through a wall
     this.lastSeen = null;                            // where it last saw the player: searching, it walks there
@@ -389,11 +389,11 @@ class Enemy {
   // bar (the STAGGER step). A `raise` foe (js/foe-moves.js) stands it up at once (riseNow). True: it lives on.
   fallMending() {
     this.hitbox = null; this.hp = 0; this.kx = this.kz = 0;
-    this.setState(ES.STAGGER); this.downFor = this.rise.time; this.mending = true;
+    this.setState(ES.STAGGER); this.downFor = this.rise.time; this.mending = true; this.riseDue = false;
     events.emit('foeMending', { enemy: this, time: this.rise.time });
     return true;
   }
-  riseNow() { if (this.mending && this.state === ES.STAGGER) this.downFor = Math.min(this.downFor, this.stateTime); }
+  riseNow() { if (this.mending && this.state === ES.STAGGER) this.riseDue = true; }   // (review) stands at its next step, its mend kept till then (the clock drawn)
   // Debug (Level 5 tools): empty the current health bar at once, as if the last blow landed.
   // Lifesteal (def `lifesteal: { flat, pct }`, v5.9, Malenia): each blow that connects heals `flat` + `pct` of the bar.
   lifesteal() {
@@ -466,7 +466,7 @@ class Enemy {
   }
   // (pass 391) A bell's toll (js/game-level.js bells): down `t` s, no damage, its swing lost; awake after. True when it took.
   knockDown(t) {
-    if (!this.alive() || !this.grounded || [ES.EXECUTED, ES.PHASE, ES.RETREAT, ES.GONE, ES.LEAP].includes(this.state)) return false;
+    if (!this.alive() || this.mending || !this.grounded || [ES.EXECUTED, ES.PHASE, ES.RETREAT, ES.GONE, ES.LEAP].includes(this.state)) return false;
     if (this.hiding || (this.def.moves && typeof FoeMoves !== 'undefined' && FoeMoves.buried(this))) return false;   // (review, pass 391) out of reach under cover
     this.hitbox = null; this.setState(ES.STAGGER); this.downFor = t;
     events.emit('knockedDown', { body: this, time: t });
@@ -848,7 +848,8 @@ class Enemy {
         if (this.stateTime >= (this.flinchFor || d.flinchTime)) { this.cooldown = Math.max(this.cooldown, d.cooldown[0]); this.setState(ES.CHASE); this.regroup(dist); }
         break;
       case ES.STAGGER:
-        if (this.stateTime >= (this.downFor || this.stunFor || d.staggerTime)) {
+        if (this.riseDue || this.stateTime >= (this.downFor || this.stunFor || d.staggerTime)) {
+          this.riseDue = false;
           if (this.mending) { this.mending = false; this.hp = Math.max(1, Math.round(d.hp * this.rise.hp)); events.emit('foeRose', { enemy: this }); }   // (pass 436) up again, mended
           this.poise = d.poise; this.cooldown = d.cooldown[0]; this.setState(ES.CHASE);
         }
@@ -1548,7 +1549,7 @@ class Enemy {
     this.hitbox = null; this.setState(ES.STAGGER); this.stunFor = S.time || CONFIG.combo.stun.time;
     events.emit('foeStunned', { enemy: this, time: this.stunFor });
     // the burst spares a foe held in a Finishing Blow (EXECUTED, netExec online), one that can't be hurt, and an elite above its `after`
-    if (S.burst) for (const k of this.kin || []) if (k !== this && k.alive() && !k.isBoss() && !k.invulnerable() && !k.netExec && k.state !== ES.EXECUTED
+    if (S.burst) for (const k of this.kin || []) if (k !== this && k.alive() && !k.mending && !k.isBoss() && !k.invulnerable() && !k.netExec && k.state !== ES.EXECUTED
       && !(k.def.stun && k.def.stun.after && k.hp > k.def.hp * k.def.stun.after) && Math.hypot(k.x - this.x, k.z - this.z) <= S.burst.range) {
       k.hitbox = null; k.setState(ES.STAGGER); k.stunFor = S.burst.time; events.emit('foeStunned', { enemy: k, time: k.stunFor });
     }

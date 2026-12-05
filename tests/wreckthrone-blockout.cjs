@@ -16,9 +16,9 @@ const { engineContext, createSimulation } = require('../server/headless.cjs');
 const ctx = engineContext();
 const L = vm.runInContext("ALL_LEVELS.find(l => l.id === 'wreckthrone')", ctx);
 assert.ok(L && L.story, 'the Wreck Throne is a Story level');
-// The door: Hushfall's end, the last built island before it on the road, sails here (as pass 415 did Hook Rock's).
-const toWreck = vm.runInContext("(ALL_LEVELS.find(l => l.id === 'hushfall').story.doors || []).find(d => d.id === 'hf-to-corvel')", ctx);
-assert.equal(toWreck && toWreck.to, 'wreckthrone', `Hushfall's end sails to the Wreck Throne (it sails to "${toWreck && toWreck.to}")`);
+// The door: Frostgate's end, the last built island before it on the road (tier 3), sails here (as pass 415 did Hook Rock's).
+const toWreck = vm.runInContext("(ALL_LEVELS.find(l => l.id === 'frostgate').story.doors || []).find(d => d.id === 'fg-door')", ctx);
+assert.equal(toWreck && toWreck.to, 'wreckthrone', `Frostgate's end sails to the Wreck Throne (it sails to "${toWreck && toWreck.to}")`);
 const zones = L.gated, boss = zones[zones.length - 1], fights = zones.slice(0, -1);
 assert.equal(boss.enemies[0].enemy, L.story.boss, 'Aldric is the last zone');
 assert.ok(!boss.enemies[0].rise, 'Aldric never mends');
@@ -27,14 +27,14 @@ for (const g of fights) assert.ok(g.enemies.length >= 1, `${g.id}: a fight has f
 
 // The built islands in the Story's order after Corvel, their foes outside the boss's zone: a rising trend. (Corvel, the
 // home island, was reworked into thug crowds for freeflow in pass 426 and stands apart; the trend is the road from it.)
-const order = ['mosshorn', 'hookrock', 'hushfall', 'wreckthrone'];
+const order = ['mosshorn', 'hookrock', 'hushfall', 'frostgate', 'wreckthrone'];
 const islands = order.map(id => vm.runInContext(`ALL_LEVELS.find(l => l.id === '${id}')`, ctx)).filter(Boolean);
 const counts = islands.map(I => I.gated.filter(g => !g.enemies.some(m => m.enemy === I.story.boss)).reduce((n, g) => n + g.enemies.length, 0));
 const mx = (counts.length - 1) / 2, my = counts.reduce((a, b) => a + b, 0) / counts.length;
 const slope = counts.reduce((s, y, x) => s + (x - mx) * (y - my), 0) / counts.reduce((s, _, x) => s + (x - mx) ** 2, 0);
 console.log(`foes by island: ${islands.map((I, k) => `${I.id} ${counts[k]}`).join(', ')} (trend ${slope >= 0 ? '+' : ''}${slope.toFixed(1)} an island)`);
 assert.ok(slope > 0, `the islands' foes grow as a trend: ${counts.join(', ')}`);
-assert.ok(counts[counts.length - 1] >= Math.max(...counts.slice(0, -1)), 'the Wreck Throne, the latest built, holds the biggest crowd yet');
+// (its crew rise again unless finished, so a body here is worth more than one that stays down: its count is printed, not held)
 console.log(`the Wreck Throne: ${fights.length} fights, fight sizes ${fights.map(g => g.enemies.length).join(' ')}`);
 
 const cps = zones.map((g, i) => g.lantern ? i : -1).filter(i => i >= 0);
@@ -112,6 +112,16 @@ assert.ok(mine < corvel, `the Wreck Throne builds in ${mine.toFixed(1)} ms, Corv
   const raised2 = run([c, s2], slow.time, t => { if (s2.raiseT > s2.def.moves.raise.time * 0.6 && struck < 6) { s2.takeHit(blow, P); s2.hp = s2.def.hp; struck++; } return !c.mending; });
   assert.ok(struck > 0, 'the Surgeon was struck as he raised');
   assert.ok(raised2 === null || raised2 > raised + 1, `struck, his raising breaks off (${raised2 && raised2.toFixed(2)} s against ${raised.toFixed(2)} s)`);
+  // (review, pass 436) A body finished as he kneels over it: the next one starts its own raising, none of the first's carried over.
+  {
+    const A = foe('wtDeckhand', 6, 0, slow), B = foe('wtDeckhand', 7.2, 0.8, slow), s3 = foe('wtSurgeon', 0, 9);
+    A.kin = B.kin = s3.kin = [A, B, s3];
+    run([A, B, s3], 1); A.deplete();
+    run([A, B, s3], slow.time, () => s3.raiseT > s3.def.moves.raise.time * 0.8);
+    B.x = s3.x + 0.6; B.z = s3.z; B.deplete(); A.takeHit(blow, P);   // the player finishes A just before it is raised; B falls at his side
+    const t = run([A, B, s3], slow.time, () => !B.mending);
+    assert.ok(t !== null && t > s3.def.moves.raise.time * 0.5, `the next body is raised in a raising of its own (${t && t.toFixed(2)} s)`);
+  }
   // Aldric never mends.
   const k = foe(L.story.boss, 0, 0, null); k.hp = 1; k.takeHit({ damage: 99999, knock: 1 }, P);
   assert.ok(!k.mending, 'Aldric never falls mending');

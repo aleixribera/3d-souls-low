@@ -1373,10 +1373,10 @@ const multiplayer = (() => {
     command('hit', { enemy: e.netId, attack: strike.attackId, swing: hitIds.get(hb), charge: strike.charge || 0, riposte: strike.riposte });
     const counter = e.counterAgainst(Game.player, strike.attackId);   // a counter stance turns it, or a breaker breaks it open (pass 55)
     // The shield's own answer (pass 316: the striker's blade bounces on it, Player.rebound, so it must be the server's).
-    const blocked = !(strike.stun && !e.isBoss()) && ((counter !== 'break' && e.shieldTurns(strike.attackId, Game.player)) || counter === 'turn');   // (pass 420) the stun opens a shield
+    const blocked = !e.mending && !(strike.stun && !e.isBoss()) && ((counter !== 'break' && e.shieldTurns(strike.attackId, Game.player)) || counter === 'turn');   // (pass 420) the stun opens a shield
     e.recoil = 1;
     if (blocked) e.clang(); else e.tint = 1;
-    if (!blocked && strike.riposte && strike.attackId === PLAYER_DEF.moveset.counter.light) {
+    if (!blocked && !e.mending && strike.riposte && strike.attackId === PLAYER_DEF.moveset.counter.light) {   // (pass 436) a fallen, mending foe: the server finishes it
       // Health is client-owned: stop the struck string immediately, as on a last-hit deflect, while the claim travels.
       const known = e.learned.length;
       e.getParried(false); e.parriedFor = CONFIG.parry.counterReel;   // a counter's reel: no Torchboy's panic

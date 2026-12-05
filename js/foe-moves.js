@@ -174,7 +174,8 @@ const FoeMoves = (() => {
     const R = e.def.moves.raise;
     let to = null, best = R.range;
     for (const k of e.kin || []) if (k !== e && k.mending && k.alive()) { const d = Math.hypot(k.x - e.x, k.z - e.z); if (d < best) { best = d; to = k; } }
-    if (!to) { e.raiseT = 0; return false; }
+    if (!to) { e.raiseT = 0; e.raiseOf = null; return false; }
+    if (to !== e.raiseOf) { e.raiseT = 0; e.raiseOf = to; }   // (review) a new body starts its own raising
     e.yaw = turnToward(e.yaw, Math.atan2(to.x - e.x, to.z - e.z), e.def.turnRate * dt);
     if (best > CONFIG.enemy.raiseReach) {
       const k = e.def.speed * R.speed / best; V[0] = (to.x - e.x) * k; V[1] = (to.z - e.z) * k; e.raiseT = 0;

@@ -2149,8 +2149,8 @@ function validateHarbour(L, where, need, num, visual) {
     `${tag}: a deck's piles is true or false, its bollards a list of [x, z].`);
   for (const Sh of H.ships || []) need(['hull', 'wale', 'trim', 'castle', 'sail', 'flag', 'window', 'spar', 'rope'].every(k => hex(Sh[k])) && (!('stripe' in Sh) || hex(Sh.stripe))
     && (!('mast' in Sh) || (num(Sh.mast) && Sh.mast > 4)) && (!('mastAt' in Sh) || (num(Sh.mastAt) && Math.abs(Sh.mastAt) <= 0.4)) && (!('list' in Sh) || (num(Sh.list) && Math.abs(Sh.list) < 0.6)) && (!('burning' in Sh) || typeof Sh.burning === 'boolean')
-    && (!('wreck' in Sh) || Sh.wreck === true) && (!('keel' in Sh) || (Sh.wreck && num(Sh.keel) && Sh.keel > 0)) && (!('pitch' in Sh) || (Sh.wreck && num(Sh.pitch) && Math.abs(Sh.pitch) < 0.6)),
-    `${tag} ship "${Sh.id}": hull, wale, trim, castle, sail, flag, window, spar and rope colours (stripe optional), mast above 4 m, mastAt within 0.4 of the middle, list under 0.6, burning true or false; wreck true, and only a wreck has keel (m, above 0) and pitch (under 0.6).`);
+    && (!('wreck' in Sh) || (Sh.wreck === true && !Sh.burning)) && (!('keel' in Sh) || (Sh.wreck && num(Sh.keel) && Sh.keel > 0)) && (!('pitch' in Sh) || (Sh.wreck && num(Sh.pitch) && Math.abs(Sh.pitch) < 0.6)),
+    `${tag} ship "${Sh.id}": hull, wale, trim, castle, sail, flag, window, spar and rope colours (stripe optional), mast above 4 m, mastAt within 0.4 of the middle, list under 0.6, burning true or false; wreck true (never burning), and only a wreck has keel (m, above 0) and pitch (under 0.6).`);
   for (const k of ['boats', 'islands', 'clouds']) need(!(k in H) || (Array.isArray(H[k]) && H[k].every(a => Array.isArray(a) && a.every(num))), `${tag}: ${k} must be a list of number lists.`);
   need(!('fires' in H) || (Array.isArray(H.fires) && H.fires.every(f => Array.isArray(f) && f.length === 4 && f.every(num) && f[3] > 0)), `${tag}: fires must be a list of [x, z, y, size above 0].`);
 }

@@ -143,7 +143,7 @@ const WRECKTHRONE = (() => {
       ...(S.lantern ? { lantern: S.lantern } : {}), why: (F.why || `a stand-in on the ${S.id}`).slice(0, 90), enemies };
   };
   const ALDRIC = [THRONE.c[0] + 1, THRONE.y, THRONE.c[1] + 6];
-  const bossZone = { id: 'wt-throne', might: { damage: 1.1, health: 1.1 }, view: { distance: 1.3 }, trigger: THRONE.outline, floor: THRONE.y,
+  const bossZone = { id: 'wt-throne', might: { damage: 1.25, health: 1.1 }, view: { distance: 1.3 }, trigger: THRONE.outline, floor: THRONE.y,
     way: { x: THRONE.c[0], z: THRONE.c[1] + 15, along: 'x', width: 6 }, why: 'Aldric on his throne deck, at the top of the stack',
     enemies: [{ enemy: 'varn', spawn: { x: ALDRIC[0], y: ALDRIC[1], z: ALDRIC[2], yaw: r3(face(ALDRIC[0], ALDRIC[2], PLANKS.crown.to)) } }] };
 
@@ -207,7 +207,7 @@ const WRECKTHRONE = (() => {
       boss: 'varn', lantern: 'post',
       par: { time: 1300, damage: 450 },
       twoCheckpoints: true,
-      tries: [3, 6],
+      tries: [5, 8],   // tier 4: a step past Frostgate's 4-7
       doors: [{ id: 'wt-to-corvel', x: THRONE.c[0], z: THRONE.c[1] + 15.5, yaw: 0, to: 'emberisle', trigger: [THRONE.c[0] - 1.6, THRONE.c[0] + 1.6, THRONE.c[1] + 14.5, THRONE.c[1] + 16.5] }],
       cutscenes: [
         // The opening: from your shoulder over the graveyard's surf, then up the stack to the throne and the star's glow.

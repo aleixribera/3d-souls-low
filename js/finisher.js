@@ -75,7 +75,7 @@ const finisher = (() => {
     e.posture = 0;
     if (e.cracks) { e.cracks = 0; events.emit('guardCrack', { enemy: e, cracks: 0 }); }
     if (e.state !== ES.EXECUTED) return;
-    if (X.lethal) { e.hp = 0; if (!e.outlast()) e.die(); }
+    if (X.lethal || e.mending) { e.hp = 0; if (!e.outlast()) e.die(); }   // (pass 436) begun on a fallen, mending foe: it finishes him
     else {
       e.poise = e.def.poise;
       e.kx -= Math.sin(e.yaw) * C.push; e.kz -= Math.cos(e.yaw) * C.push;
