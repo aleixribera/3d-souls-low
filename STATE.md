@@ -3,14 +3,12 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
+- Pass 362 (Story): notes 4-6 of 12-05 (ship, dash attack, foe marks), pass 1; check: fresh readers of `tools/fresh-play.cjs` frames go to the wheel, dash-attack in fight 1, name every foe mark.
 - 354 (Speed): calling-browser a browser per player; half 4.5 -> 2m40s; met.
-- 352 (Speed): reconnect-browser a browser per player; joiner 50 -> 3 s; met.
 - 348 (Combat camera, 345's cuts): foe in front a pale halftone, judges 2/3, 3/3; gangway hidden 6 to 0; met (`docs/camera-348/`).
 - 337/340 (Story): level 1 foes met 6/7/7; bars and tells over each foe's top (`docs/story/foes/`).
 - 294 (Bosses): Aldric reworked; awaits Aleix.
 - 358, 360 (Bosses): looks cut 5/5/5: Bertil "a toy", Agathe "a stiff tube" (BACKLOG).
-- 359 (Broken): see-through test's pixel on Brann's darker coat (353) fixed; CI green.
-- 355-357 (Bosses): Gemini 6/5/6; glaive off floor; tabard shin .60 -> 0; met.
 - 353 (Bosses): Brann 2.5x, cold rim, leap in frame; scary 4/4/4 cut, after preferred.
 - 332 (Bosses): `stature` 2 of 2 cut: shaped legs, necks, fitted coat; Warden 5/5/5, Ostrey 4/4/5 (`docs/bosses/stature-332.jpg`).
 - 313/315 (Story): tutorial met, Gull Rock a yard (`js/course.js`).
