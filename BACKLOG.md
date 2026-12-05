@@ -49,6 +49,7 @@ which R5a and R5 replace).
 - Open: King's Blade (269) red parry tell read as fire, rime whitens him; Hunger (257) forelegs apelike head-on, steep back.
 - Brann polish (judges 342): lavender breeches, the off-hand hook unclear, the hat a spiky mass mid-swing, blocky hands.
 ## Combat and online
+- Camera (343): dither a foe between camera and player; Brann's deck brazier needs a box (`docs/camera.md`).
 - Cut (pass 331): Odo's broken rally read in one strip. The shatter and the crewmate in shot pass; a row showing the break then a later landed rally read as "the shout went through" (`tools/foe-kit-frames.cjs rally`): judge the break and the landed rally as separate rows.
 - Found (pass 211, 217): spikes strike with no flinch (`loseHp`); a kicked barrel stops at a room seam and passes
   through solids; kit blows give no damage credit online.

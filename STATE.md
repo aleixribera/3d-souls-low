@@ -3,13 +3,13 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-- Pass 338 (Story): fresh play of level 1 met; +2 checkpoints (`tools/fresh-play.cjs`, `docs/story/level1/morning-sheet.jpg`).
-- 335 (Combat camera): foe kept clear close in, judges 3/3; gangway, pier stair, foreground wall open (`docs/camera.md`).
+- 338 (Story): fresh play of level 1 met; +2 checkpoints (`tools/fresh-play.cjs`).
+- 343 (Combat camera) 1 of 2: pier stair fixed, glides clamped; open: gangway, foe fade (`docs/camera.md`).
 - Pass 337 (Story): level 1 foes met, 6/7/7. Pass 340: bars, lock mark, tells over each foe's drawn top;
   his face lit; met (`docs/story/foes/bars-340.jpg`, `tells-340.jpg`).
-- Pass 294 (Bosses): Aldric reworked; awaiting Aleix.
+- 294 (Bosses): Aldric reworked; awaits Aleix.
 - Pass 342 (Bosses): Brann's front reads at sunset, 1 of 1: met, judges 6/6/6 (`atmosphere.front`, `docs/bosses/brann-342.jpg`).
-- Pass 332 (Bosses): `stature` 2 of 2 cut: shaped legs, necks, fitted coat; Warden 5/5/5, Ostrey 4/4/5 (`docs/bosses/stature-332.jpg`).
+- 332 (Bosses): `stature` 2 of 2 cut: shaped legs, necks, fitted coat; Warden 5/5/5, Ostrey 4/4/5 (`docs/bosses/stature-332.jpg`).
 - 313/315 (Story): tutorial met, Gull Rock a yard (`js/course.js`).
 - Story: S1-S3, S7 met; S4 under way.
 - Aleix's notes (`docs/story/aleix-play-2026-12-04.md`): 1-9, 16, 17, 19 met (272-279).
