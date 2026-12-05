@@ -186,7 +186,11 @@ const CONFIG = {
     // (pass 305) a run's stride on top (`runSwing`), its chest pitched forward (`runLean` rad; pass 326: 0.55 -> 0.38, judges 2/3: "a deep crouch" once the run came at once); a turn banks `bank` rad per
     // (rad/s x m/s), at most `bankMax`; a stop's braking step and a start's push-off, `time` s long, strongest at `peak`.
     gait: { swing: 0.12, perSpeed: 0.09, max: 0.86, leg: 0.9, runSwing: 0.16, runLean: 0.38, bank: 0.006, bankMax: 0.28,
-      brake: { time: 0.34, peak: 0.07 }, push: { time: 0.24, peak: 0.06 } },
+      brake: { time: 0.34, peak: 0.07 }, push: { time: 0.24, peak: 0.06 },
+      // (pass 378) the free arm at a full run (js/player-pose.js playerGait): swings `swing` rad each way, held `out` rad
+      // from his side and `outBack` more at the back of its swing (clear of the coat from behind), the elbow bent `bend`
+      // rad, `bendFwd` more as it comes forward
+      arm: { swing: 1.3, out: 0.22, outBack: 0.4, bend: 0.75, bendFwd: 0.45 } },
     airTurnMul: 0.4,       // turning while airborne, as a fraction of turnRate
     blockSpeedMul: 0.45,   // guarded shuffle: facing stays fixed (or on the lock target) while moving
     jumpVelocity: 8.2, airControl: 9,

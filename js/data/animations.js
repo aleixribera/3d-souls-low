@@ -59,12 +59,15 @@ const ANIM_SETTINGS = {
   // angles were solved on the wanderer's model for a hilt point and blade direction, then checked in frames.
   deflect: {
     rise: 0.045, hold: 0.07, fall: 0.16, drop: 0.15,
-    // (pass 363, Aleix: "Remove the shield from the player, refine its animations") a two-handed high guard: the cutlass
-    // across before his face, the hilt at his right, the tip rising past his left shoulder, its edge to the blow, and
-    // the free hand's palm under its spine half way up (`offHand.guard`, reached by js/player-pose.js offHandReach), its flat to the camera, so
-    // from the camera behind him the blade crosses his outline above both shoulders. Arm and blade angles solved for
-    // the hilt point and blade direction (as pass 94's), then checked in frames.
-    pose: { armR: [-1.25, -0.27, 0.66], elbowR: [-1.55, 0, 0], weapon: [2.83, 0.94, -3.18], armL: [-1.2, 0, 0.4], elbowL: [-1.2, 0, 0],
+    // (pass 363, Aleix: "Remove the shield from the player, refine its animations") a two-handed guard, the free hand's
+    // palm under the blade's spine (`offHand.guard`, reached by js/player-pose.js offHandReach). (pass 378, the blind
+    // judge: "covering his head with his arms", the blade hidden behind his hat) an angled cross-guard held out in front
+    // of him: the hilt before his breastbone at shoulder height, 0.45 m out, the blade rising at 40 degrees past his
+    // left shoulder and tipped a little back, edge up and out to the blow, flat to the camera, so from the game camera
+    // behind him the blade stands clear of his outline beside the head (its pixels seen there 44 -> 175 at 640x480:
+    // tools/anim-strip.cjs states, "parry"). Arm and blade angles solved in the game for that hilt point and blade
+    // frame, then checked in frames (docs/player-378/).
+    pose: { armR: [-0.87, -0.03, 0.93], elbowR: [-0.89, 0, 0], weapon: [1.74, 1.09, -3.09], armL: [-1.2, 0, 0.4], elbowL: [-1.2, 0, 0],
             chest: [0.05, -0.15, 0], head: [0, 0.1, 0], spin: [0.05, -0.1, 0], legL: [-0.45, 0, 0.06], kneeL: [0.7, 0, 0], legR: [0.4, 0, -0.06], kneeR: [0.6, 0, 0] },   // knees braced (pass 94)
     // Pass 99 (two fresh judges, the Sekiro deflect as the reference): the blow knocks the sword arm and blade out and
     // aside (3 frames in) while the torso gives only a little, and `rebound` starts `delay` s after it, during the hold,
@@ -76,7 +79,7 @@ const ANIM_SETTINGS = {
                      tip: [-0.12, 0, 0.12], spin: [-0.2, -0.38, -0.12], armL: [0.55, 0, 0.95], elbowL: [-0.35, 0, 0],   // (pass 363) the free hand knocked off the blade, flung out behind at his left for balance; the cutlass knocked up and out wide over his right shoulder from the high guard
                      legL: [-0.12, 0, 0.06], kneeL: [0.2, 0, 0], legR: [0.62, 0, -0.1], kneeR: [0.5, 0, 0] },
              rebound: { delay: 0.06, rise: 0.07, hold: 0.01, fall: 0.3, drop: 0.07,
-                        pose: { armR: [-1.25, -0.27, 0.66], elbowR: [-1.55, 0, 0], weapon: [2.83, 0.94, -3.18], armL: [-1.2, 0, 0.4], elbowL: [-1.2, 0, 0],
+                        pose: { armR: [-0.87, -0.03, 0.93], elbowR: [-0.89, 0, 0], weapon: [1.74, 1.09, -3.09], armL: [-1.2, 0, 0.4], elbowL: [-1.2, 0, 0],
                                 chest: [0.1, -0.15, 0], head: [0, 0.1, 0], tip: [0.03, 0, 0], spin: [0.05, -0.1, 0],   // back behind the guard (the hand finds the spine again)
                                 legL: [-0.6, 0, 0.1], kneeL: [0.85, 0, 0], legR: [0.5, 0, -0.1], kneeR: [0.7, 0, 0] } } },   // wide and low
   },
@@ -92,7 +95,7 @@ const ANIM_SETTINGS = {
                     armR: [-0.6, 0, -0.7], elbowR: [-0.4, 0, 0], weapon: [-0.6, -0.5, 0.5], armL: [-0.75, 0.2, 0.3], elbowL: [-1.25, 0, 0] },
             legs: { legL: [-0.4, 0, 0.12], kneeL: [0.2, 0, 0], legR: [0.38, 0, -0.1], kneeR: [0.35, 0, 0] } },
   guard: { drop: 0.05,
-           pose: { armR: [-1.25, -0.27, 0.66], elbowR: [-1.55, 0, 0], weapon: [2.83, 0.94, -3.18], armL: [-1.2, 0, 0.4], elbowL: [-1.2, 0, 0] } },   // (pass 363) the deflect's: the two-handed high guard
+           pose: { armR: [-0.87, -0.03, 0.93], elbowR: [-0.89, 0, 0], weapon: [1.74, 1.09, -3.09], armL: [-1.2, 0, 0.4], elbowL: [-1.2, 0, 0] } },   // (pass 363, 378) the deflect's: the angled two-handed cross-guard
   // (pass 253, the young pirate) at rest and walking, added onto the pose (js/player-pose.js restPose): the cutlass low
   // and out from his right hip, clear of the coat from the camera behind him. (pass 363) The free arm hangs easy, a
   // little out from the coat, the forearm loose and forward.
@@ -111,7 +114,7 @@ const ANIM_SETTINGS = {
              by: { playerBackhand: { armL: [0.7, 0, 0.75], elbowL: [-0.45, 0, 0] }, enemyStab: { armL: [0.8, 0, 0.55], elbowL: [-0.35, 0, 0] },
                    enemyThrust: { armL: [0.8, 0, 0.55], elbowL: [-0.35, 0, 0] } },
              twoHand: ['lightOverhead', 'heavyOverhead', 'finisherStrike'],
-             fist: [-0.01, -0.28, 0.01], pole: [0.7, -1, -0.4], guard: [0, 0.13, 0.55], grip: [0, -0.02, -0.17] },
+             fist: [-0.01, -0.28, 0.01], pole: [0.7, -1, -0.4], guard: [0, 0.1, 0.3], grip: [0, -0.02, -0.17] },
   // The dash's key pose (pass 92, the blind judge: "a long, low, leaning lunge"): in `rise` s the front leg reaches far
   // ahead, the back leg stretches out behind and the hips sink between them (as far as the front foot stays planted),
   // the torso pitches `lean` rad forward and the body `tip` rad at the feet, both arms and the blade trail; held to

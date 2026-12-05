@@ -4316,13 +4316,14 @@
     if (r.glint) {   // a modelled body: the blade from its hilt to its glint, in the body's own frame (x: the off side)
       r.root.updateMatrixWorld(true); inv.copy(r.root.matrixWorld).invert();
       const hilt = r.weapon.getWorldPosition(v).applyMatrix4(inv), d = r.glint.sprite.getWorldPosition(w).applyMatrix4(inv).sub(hilt).normalize();
-      // (pass 363, no shield: was the pot-lid raised at the off side, pass 253) a two-handed high guard: the hilt before
-      // his face at the sword side, the blade rising across to the off side, the free hand on its spine. Heights at his
-      // drawn size (pass 259: cut down to a person's size).
-      const ds = PLAYER_DEF.look.drawScale, O = ANIM_SETTINGS.offHand;
+      // (pass 363, no shield: was the pot-lid raised at the off side, pass 253) two hands on the blade, the free one on
+      // its spine. (pass 378, a blind judge: "covering his head with his arms") an angled cross-guard held out in front
+      // of him, not over the face: the hilt at shoulder height well out in front, the blade rising at about 40 degrees
+      // across to the off side, so it stands clear of the head from the camera behind him. The body's own frame.
+      const O = ANIM_SETTINGS.offHand;
       const gap = r.elbowL.localToWorld(new THREE.Vector3(...O.fist)).distanceTo(r.weapon.localToWorld(new THREE.Vector3(...O.guard)));
-      expect.ok(hilt.y > 1.5 * ds && hilt.x < 0 && d.x > 0.6 && d.y > 0.2 && gap < 0.05,
-        `the held guard raises the cutlass across his face in both hands (hilt ${hilt.x.toFixed(2)}, ${hilt.y.toFixed(2)}; dir ${d.x.toFixed(2)}, ${d.y.toFixed(2)}; free hand ${gap.toFixed(3)} m off the blade)`);
+      expect.ok(hilt.y > 1.15 && hilt.y < 1.6 && hilt.z > 0.3 && Math.abs(hilt.x) < 0.2 && d.x > 0.5 && d.y > 0.4 && gap < 0.05,
+        `the held guard holds the cutlass out before his chest, angled up across to his off side, in both hands (hilt ${hilt.x.toFixed(2)}, ${hilt.y.toFixed(2)}, ${hilt.z.toFixed(2)}; dir ${d.x.toFixed(2)}, ${d.y.toFixed(2)}; free hand ${gap.toFixed(3)} m off the blade)`);
     }
     sim.release('block'); sim.step(30, 1);
     const glow = () => r.weaponMat.emissive.b, plain = glow();

@@ -257,7 +257,11 @@ function playerGait(r, p, dt, yaw) {
   r.spin.rotation.y += s * (0.07 + 0.16 * run) * on;
   r.tip.rotation.x += G.runLean * run;
   r.head.rotation.x -= 0.6 * G.runLean * run;   // eyes kept ahead
-  r.armL.rotation.x -= s * 1.3 * run; r.armL.rotation.z += 0.08 * run;   // the free arm pumps
+  // the free arm pumps, elbow bent like a runner's; (pass 378, the blind judge: "the free arm never swings in the run")
+  // it swings out from his side as it goes back, so the fist clears the coat's outline from the camera behind him
+  const back = Math.max(0, -s), G2 = G.arm;
+  r.armL.rotation.x -= s * G2.swing * run; r.armL.rotation.z += (G2.out + G2.outBack * back) * run;
+  if (r.elbowL) r.elbowL.rotation.x -= (G2.bend + G2.bendFwd * Math.max(0, s)) * run;
   r.armR.rotation.x += (0.75 + 0.35 * s) * run; r.armR.rotation.z -= 0.12 * run;   // the blade trails behind at a run, swinging with the stride
   // the turn: bank into the curve, the head leading
   const turn = r.gaitYaw == null || !(dt > 0) ? 0 : angDiff(yaw, r.gaitYaw) / dt;

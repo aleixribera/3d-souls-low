@@ -71,12 +71,15 @@ const ATTACK_POSES = {
     hits: [{
       windup: { crouch: 0.14, lean: -0.08, legL: [-0.3, 0, 0], kneeL: [0.15, 0, 0], legR: [0.3, 0, 0], kneeR: [0.3, 0, 0],
                 spin: [0, -0.5, 0], chest: [-0.3, -0.35, 0], neck: [-0.1, 0.3, 0], head: [-0.05, 0.35, 0],
-                armR: [-2.6, 0, -0.2], elbowR: [-0.5, 0, 0], weapon: [-0.3, 0, 0], armL: [-2.2, 0, 0.1], elbowL: [-0.9, 0, 0] },
-      strike: { crouch: 0.24, lean: 0.32, legL: [-0.5, 0, 0], legR: [0.35, 0, 0], spin: [0, 0.1, 0], chest: [0.45, 0.05, 0],
-                neck: [0.2, 0, 0], head: [0.1, 0, 0], armR: [-0.7, 0, 0.15], elbowR: [0.1, 0, 0], weapon: [0.85, 0, 0],
+                armR: [-2.5, 0, -0.35], elbowR: [-0.5, 0, 0], weapon: [-0.5, 0, 0], armL: [-2.2, 0, 0.1], elbowL: [-0.9, 0, 0] },
+      // (pass 378, the blind judge: the overhead's blade fell hidden in front of him, the body folded over it) the cut
+      // comes down off his right shoulder and stops with the arms out and the blade forward at his right, the chest only
+      // a little over it, so the camera behind him sees the blade (its share seen at the blow 36% -> 90%)
+      strike: { crouch: 0.24, lean: 0.15, legL: [-0.5, 0, 0], legR: [0.35, 0, 0], spin: [0, 0.1, 0], chest: [0.2, 0.05, 0],
+                neck: [0.1, 0, 0], head: [0.1, 0, 0], armR: [-1.05, 0, -0.4], elbowR: [0, 0, 0], weapon: [0.35, 0, 0],
                 armL: [-0.5, 0, -0.2], elbowL: [-0.2, 0, 0] },
-      follow: { crouch: 0.26, lean: 0.36, legL: [-0.52, 0, 0], legR: [0.36, 0, 0], spin: [0, 0.12, 0], chest: [0.55, 0.05, 0],
-                neck: [0.25, 0, 0], head: [0.12, 0, 0], armR: [-0.35, 0, 0.15], elbowR: [0.15, 0, 0], weapon: [1.1, 0, 0],
+      follow: { crouch: 0.26, lean: 0.2, legL: [-0.52, 0, 0], legR: [0.36, 0, 0], spin: [0, 0.12, 0], chest: [0.3, 0.05, 0],
+                neck: [0.12, 0, 0], head: [0.12, 0, 0], armR: [-0.8, 0, -0.35], elbowR: [0.15, 0, 0], weapon: [0.6, 0, 0],
                 armL: [-0.25, 0, -0.2], elbowL: [-0.1, 0, 0] },
     }],
   },

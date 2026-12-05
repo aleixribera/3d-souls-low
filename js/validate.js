@@ -1254,6 +1254,9 @@ function validateData({ visual = true } = {}) {
     'CONFIG.player.momentum: carryTime (s) and flowSteer (rad/s) above 0, flowOut from 0 to 1 (of the recovery).');
   need(Pl.ahead && [Pl.ahead.roll, Pl.ahead.attack].every(v => nonNeg(v) && v <= 1) && num(Pl.ahead.ramp) && Pl.ahead.ramp > 0 && Pl.ahead.ramp <= 0.5,
     'CONFIG.player.ahead: roll and attack (m) from 0 to 1, ramp (s) above 0 up to 0.5.');
+  const GA = Pl.gait && Pl.gait.arm;   // (pass 378) the free arm at a run
+  need(GA && num(GA.swing) && GA.swing > 0 && [GA.out, GA.outBack, GA.bend, GA.bendFwd].every(v => nonNeg(v) && v <= 2),
+    'CONFIG.player.gait.arm: swing (rad) above 0; out, outBack, bend and bendFwd (rad) from 0 to 2.');
   // The pass-85 moveset: dash charges, the counter after a perfect dodge, the dash attack, drinking on the move.
   need(Number.isInteger(Pl.dashCharges) && Pl.dashCharges >= 1 && [Pl.dashRefill, Pl.counterTime, Pl.drinkSpeedMul].every(v => num(v) && v > 0)
     && nonNeg(Pl.dashAttackFrom) && Pl.dashAttackFrom < Pl.rollTime && Pl.rollIFrames < Pl.rollTime && nonNeg(Pl.comboGrace),
