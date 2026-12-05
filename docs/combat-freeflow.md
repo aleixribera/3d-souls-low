@@ -33,6 +33,9 @@ line. The work keeps going until that check passes, not until a list is done.
   combo takedown, ground finish): keep what maps onto it, reshape what is close, cut what a newcomer can't explain
   after the tutorial. Check: a fresh reader who just finished the tutorial explains every mechanic they met in
   Corvel in a plain sentence, and none surprises them.
+- **No three-counter finisher** (Aleix: "I think the 3 deflects/breaking for the attack that now has its own "E"
+  letter isn't needed anymore"). The old path to the Finishing Blow (three deflects or counters break a foe, then
+  the finisher) goes; the takedown on E is its only way in. Its tutorial step, HUD marks and tests go with it.
 - **Teach E, not the middle button** ("Don't teach middle mouse, teach E"): the tutorial and every prompt show E for
   the stun and takedown, mouse or not; the middle button still works, untaught.
 - **A held key survives a scene** (Aleix: "Maintaining a movement key, showing the cutscene, then resuming, the key
