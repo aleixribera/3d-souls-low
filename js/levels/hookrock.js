@@ -147,7 +147,8 @@ const HOOKROCK = (() => {
       checkpoint: { x: 0, z: 15, yaw: 0 } },
   ];
   const fill = typeof HOOKROCK_FOES !== 'undefined' ? HOOKROCK_FOES : {};
-  const standIn = kind => (typeof HOOKROCK_KINDS !== 'undefined' && HOOKROCK_KINDS[kind] && HOOKROCK_KINDS[kind].standIn) || 'hollow';
+  const K = kind => (typeof HOOKROCK_KINDS !== 'undefined' && HOOKROCK_KINDS[kind]) || {};
+  const standIn = kind => { const k = K(kind); return (k.enemy && typeof ENEMY_BY_ID !== 'undefined' && ENEMY_BY_ID[k.enemy] ? k.enemy : k.standIn) || 'hollow'; };   // (pass 380) its own foe
   const zoneOf = S => {
     const F = fill[S.id] || { foes: [{ kind: 'bolter', at: [0, 0] }] }, toward = face(S.at[0], S.at[1], S.from);
     // `at` is [across the way in, toward it] from the spot, so a fight reads the same whichever way its place turns

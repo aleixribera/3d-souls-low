@@ -65,3 +65,19 @@ was encoded on this PC from its frames.)
 
 The riot rule as data on a spot; the four kinds as behaviour data; the hand sweeps and the torn roof; the Trusty;
 Bertil's new moveset; storm light and rain; the island added to the tools that still read only Corvel (pass 366).
+
+## Step 3, its own foes (pass 380, 1 of 2)
+
+Five Blender figures (`tools/blender/hr_*.py` on `tools/blender/hookrock_kit.py`, packed in `js/baked/hookrock-foes.js`),
+worn by `js/data/hookrock-kinds.js` and placed in every fight in place of the stand-ins (`HOOKROCK_KINDS[kind].enemy`):
+Bolter 2,885 triangles (crouched, arms to the knees, two shivs), Turnkey 2,936 (gaunt, stovepipe, key, lamp, apron),
+Chain Gang 5,856 (two bodies on one skeleton: two enemies' budget), Hound 2,964 (four legs, `gait: 'four'`, cage
+muzzle), the Trusty 4,011 (a boss's budget: the miniboss; his doll in a cage on a chain). Simple attacks with tells
+each (no riot yet). Checks: `node tests/hookrock-foe-figures.cjs`; frames `node tools/hookrock-foe-frames.cjs`
+(`docs/scorecard/now/hookrock-foes-*.jpg`). Each sculpt's stance preview: `tools/blender/out/previews/hr_*-stance.png`.
+
+Judges (3 blind, lineup + fights beside Bertil): told apart 1/3, finished 0/3. Their gaps, for pass 2:
+- The Chain Gang reads as two separate slim striped men, "the same kind twice"; with the Bolter, three striped humans
+  told apart by stripes, not build. Make the gang one mass: bigger, wider, hunched together, the chain and ball huge.
+- All five small, dark and low in detail next to Bertil's layered props and saturated colour: bigger heads and faces,
+  bolder colour blocks (the warders' rust and slate brighter), layered props (keys, lamps, cuffs) that read at 10 m.

@@ -5,7 +5,7 @@
 // owns who stands there. Keyed by spot id, as js/levels/corvel-foes.js.
 // Each entry: `why` (one line, what they are doing there), `foes` ({ kind, at: [dx, dz] m from the spot's centre,
 // yaw? }), `might` (the zone's might, js/game-level.js).
-// `kind` is the sheet's foe; until foe behaviour is data (PLAN S5) each stands in as the closest built foe (`STAND_IN`).
+// `kind` is the sheet's foe, each its own built foe since pass 380 (HOOKROCK_KINDS[kind].enemy).
 // The riot (the island's one big idea): every fight of two or three is the prisoners (Chain Gang, Bolter) against
 // Bertil's warders (Turnkey, Hound). Their sides' rule comes with the foes; here each foe's `side` says which.
 // 13 fights, 22 foes (Corvel 9 and 15; Mosshorn's sheet 12 and 19): five of 1, seven of 2, one of 3.
@@ -27,11 +27,12 @@ const HOOKROCK_FOES = (() => {
     landing: { why: 'riot: a Bolter and a Turnkey on the landing below the lamp', foes: [{ kind: B, at: [-3, 0] }, { kind: T, at: [3, 2] }] },
   };
 })();
-// The built foe each kind stands in as until it is built (PLAN S5: foe behaviour becomes data), and its side in a riot.
+// Each kind's own foe (pass 380, js/data/hookrock-kinds.js), and its side in a riot. `standIn` is the built foe it stood
+// in as before (pass 370), kept for a kind whose foe is missing.
 const HOOKROCK_KINDS = {
-  chainGang: { name: 'Chain Gang', standIn: 'doorBrute', side: 'prisoners' },   // wide and low, two men on one chain
-  bolter: { name: 'Bolter', standIn: 'roofRat', side: 'prisoners' },           // crouched, long-armed, runs the bars
-  turnkey: { name: 'Turnkey', standIn: 'sentinel', side: 'warders' },          // tall and gaunt, stovepipe and key
-  hound: { name: 'Hound', standIn: 'gargoyle', side: 'warders' },              // four legs, low and long, a muzzle cage
-  trusty: { name: 'the Trusty', standIn: 'firstMate', side: 'prisoners' },     // the miniboss
+  chainGang: { name: 'Chain Gang', enemy: 'hrChainGang', standIn: 'doorBrute', side: 'prisoners' },   // wide and low, two men on one chain
+  bolter: { name: 'Bolter', enemy: 'hrBolter', standIn: 'roofRat', side: 'prisoners' },              // crouched, long-armed, runs the bars
+  turnkey: { name: 'Turnkey', enemy: 'hrTurnkey', standIn: 'sentinel', side: 'warders' },             // tall and gaunt, stovepipe and key
+  hound: { name: 'Hound', enemy: 'hrHound', standIn: 'gargoyle', side: 'warders' },                   // four legs, low and long, a muzzle cage
+  trusty: { name: 'the Trusty', enemy: 'hrTrusty', standIn: 'firstMate', side: 'prisoners' },        // the miniboss
 };
