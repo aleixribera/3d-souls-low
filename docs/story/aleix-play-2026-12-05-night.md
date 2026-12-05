@@ -24,6 +24,13 @@ keyboard alone, mouse and pad all working.
 4. **"Miniboss is easily skippable and easy to pass by."** Fixed: the miniboss stands across the way, in an arena
    the path runs through, and the way on opens only when he falls.
 
+## Hook Rock
+
+- **"The fights between them are pathetic, they don't deal enough damage to each other."** The riot's two sides
+  barely hurt each other. Fixed: when foes fight each other the blows are real, with real damage, hit reactions and
+  falls, so the riot visibly thins out and turning one side on the other is a real tactic. Check: a recorded riot
+  where the player stands back; bodies drop on both sides and a fresh viewer calls it a brawl, not a dance.
+
 ## Every level
 
 0. **"Enemies from the Hook level are animated wrong, their bodies spin."** The same spin as Mosshorn's mushroom and
