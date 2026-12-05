@@ -47,6 +47,8 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 - Brann (judges 344): at fight distance the hook side still reads as a pale blob (pauldron and hook, the brightest
   thing on him) and the bill hand as a red block; try a darker pauldron and a bigger glove.
 ## Combat and online
+- Found (pass 420, combo judges, `combo-*.jpg`): player dark on the floor, blade a thin line; cuts alike, poses lean
+  on effects; takedown slash off the blade; clang no recoil; pommel hidden by its afterimage.
 - Camera (343): Brann's deck brazier needs a box (`docs/camera.md`).
 - Found (pass 211, 217): spikes strike with no flinch (`loseHp`); a kicked barrel stops at a room seam and passes
   through solids; kit blows give no damage credit online.

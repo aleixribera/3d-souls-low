@@ -119,12 +119,12 @@ function swing(p, action, mv = null) {
   assert.equal(p.combo, K.takedown, 'the combo itself goes on');
 }
 
-// 4. Online: the server counts the combo itself; a takedown claim without it is refused, with it granted, and a blow
-// taken (an accepted `landed`) starts the count again. Range-checked as any contact.
+// 4. Online: the server counts the combo itself; a takedown claim without it is refused, with it granted. Range- and
+// level-checked as any contact.
 {
   sim.start('arena', 'hollow', ['rogue']);   // (different kinds: an arena's partners share their kind's net id)
   const crowd = sim.inspect().Game.enemies, e = crowd[0];
-  const pose = (x, z) => ({ id: 'a', x, z, y: e.y, yaw: 0, hp: 120, state: 'idle', stateTime: 0, grounded: true, attack: null, attackT: 0, charge: 0, chargeT: 0, walkPhase: 0 });
+  const pose = (x, z, y = e.y) => ({ id: 'a', x, z, y, yaw: 0, hp: 120, state: 'idle', stateTime: 0, grounded: true, attack: null, attackT: 0, charge: 0, chargeT: 0, walkPhase: 0 });
   const stand = () => { sim.setPlayers([pose(e.x - 1.2, e.z)]); sim.tick(1 / 60); };
   stand();
   assert.equal(sim.takedown('a', { enemy: e.netId }), false, 'no combo: no takedown');
@@ -134,6 +134,8 @@ function swing(p, action, mv = null) {
   sim.setPlayers([pose(e.x - 40, e.z)]); for (let i = 0; i < 40; i++) sim.tick(1 / 60);
   assert.equal(sim.takedown('a', { enemy: e.netId }), false, 'out of reach: refused');
   assert.equal(sim.takedown('a', { enemy: 'nobody' }), false, 'no such foe: refused');
+  sim.setPlayers([pose(e.x - 3, e.z, e.y + CONFIG.player.zip.levelGap + 8)]); sim.tick(1 / 60);   // (past the contact slack lag allows)
+  assert.equal(sim.takedown('a', { enemy: e.netId }), false, 'a foe on another level: refused');
   sim.setPlayers([pose(e.x - 3, e.z)]); sim.tick(1 / 60);
   assert.equal(sim.takedown('a', { enemy: e.netId }), true, 'in reach with the combo: granted');
   assert.equal(e.state, ES.EXECUTED, 'the foe is held for the blow');

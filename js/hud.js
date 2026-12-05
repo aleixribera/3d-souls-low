@@ -159,7 +159,7 @@ const hud = {
   syncCombo(p) {
     if (!this.comboEl) {
       this.comboEl = $('pCombo'); this.comboN = $('pComboN'); this.comboFill = $('pComboFill'); this.comboKey = $('pComboKey');
-      this.comboShown = -1; this.comboReady = null; this.comboOn = null; this.comboKeyText = '';
+      this.comboShown = -1; this.comboReady = null; this.comboOn = null; this.comboKeyText = ''; this.comboKeyAt = 0; this.comboDevice = null;
     }
     const n = p.alive() ? p.combo : 0, on = n >= 2;
     if (on !== this.comboOn) { this.comboOn = on; this.comboEl.classList.toggle('on', on); this.comboEl.classList.toggle('broken', !on && this.comboShown >= 2); }
@@ -171,7 +171,8 @@ const hud = {
     if (on) this.comboShown = n;
     const ready = on && p.takedownReady();
     if (ready !== this.comboReady) { this.comboReady = ready; this.comboEl.classList.toggle('ready', ready); }
-    if (ready) {
+    if (ready && (input.device !== this.comboDevice || this.clock >= this.comboKeyAt)) {   // the key's label as the ability keys': on a device change, else once a second
+      this.comboDevice = input.device; this.comboKeyAt = this.clock + 1;
       const code = usingPad() ? ACTIONS.stun.find(isPadCode) : (usingMouse() && mouseCode('stun')) || ACTIONS.stun.find(isKeyCode);
       const k = keyLabel(code);
       if (k !== this.comboKeyText) { this.comboKeyText = k; this.comboKey.textContent = k; }

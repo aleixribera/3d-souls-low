@@ -96,6 +96,15 @@ should be very well supported, copy Batman and Shadow of War inputs").
 
 - Clean hits build a combo count on the HUD; a hit taken breaks it. At a set count E unlocks the special: a takedown
   of one foe or a throw that downs several. The existing executions are its payoff.
+- Built (pass 420): `CONFIG.combo`, `Player.comboLanded / flowPick / pressAttack` (`js/player.js`). The attack key's
+  light picks from a pool tagged `combo: { from, reach }` in `js/data/player.js` (kick, rising cut, leap, slide join
+  as the count climbs; far foes get the leap and slide), never the same move twice running; every few strikes a
+  finisher comes by itself (`combo.finisher`), the leaping spin once the count is high. Marks, sparks and the zip's
+  afterimage grow with the count. E is the stun (`stun: true`, `Enemy.stunned`): through any guard or armour on a
+  foe that is no boss, which reels; on a boss it is a heavy blow. With the count ready E is the takedown: the
+  Finishing Blow, lethal on a crowd foe, a boss's finisher damage on a boss, healing as executions do. Online the
+  server counts accepted hits itself (`Simulation.takedown`, range and level checked). Frames:
+  `node tools/combo-sheet.cjs <dir> moves|flow` (`docs/scorecard/now/combo-*.jpg`); test `tests/combo.cjs`.
 
 ## Healing, no magic
 

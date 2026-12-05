@@ -953,15 +953,18 @@ globalThis.host = (() => {
     return c;
   }
   // The takedown (pass 420, the stun key with the combo ready; Player.takedown): granted as a Finishing Blow that downs a
-  // foe that is no boss, when this player's own blows the server accepted since their last hurt or takedown reach
-  // CONFIG.combo.takedown (less `serverSlack` for claims lost on the way), and the foe stood within the zip's reach of
-  // them. One takedown spends the count, so the hit budget (spendHit) paces them.
+  // foe that is no boss, when this player's own blows the server accepted since their last takedown (with no
+  // pause longer than the combo keeps) reach CONFIG.combo.takedown, less `serverSlack` for claims lost on the way, and the
+  // foe stood within the zip's reach on their level. One takedown spends the count, so the hit budget (spendHit) paces
+  // them. A blow taken breaks the count in the browser only: the hurt is the client's own claim (rule 7), and a server
+  // that broke it on `landed` (sent for blows a dome or a ward stops too) would refuse takedowns the HUD shows ready.
   function takedown(id, msg) {
     const e = enemy(msg.enemy), p = players.find(p => p.id === id), K = CONFIG.combo;
-    if (!p || !p.alive() || !e || !e.alive() || e.netExec || e.training || e.invulnerable()) return false;
-    const c = comboOf(id);
+    if (!p || !p.alive() || !e || !e.alive() || e.netExec || e.training || e.npc || !e.awake() || e.invulnerable()) return false;
+    const c = comboOf(id), Z = CONFIG.player.zip;
     if (c.n - c.spent < K.takedown - K.serverSlack) return false;
-    if (!within(p, e, CONFIG.player.zip.range + (e.bodyRadius ?? e.radius), [-Infinity, Infinity])) return false;
+    // as far as the zip reaches, on his own level (feet within the zip's levelGap, as the client's pick)
+    if (!within(p, e, Z.range, [e.height - Z.levelGap, Z.levelGap])) return false;
     c.spent = c.n; sleeping = false;
     beginFinisher(id, e, true);
     return true;
@@ -1069,7 +1072,7 @@ globalThis.host = (() => {
     const e = enemy(msg.enemy), p = players.find(p => p.id === id), a = e?.attack, h = a && Number.isSafeInteger(msg.hitIndex) && a.hits[msg.hitIndex];
     if (!h || !p || !p.alive() || e.netAttack !== msg.serial) return;
     const box = h.box || a.box, reach = (box ? reachOf(box) : 0) + p.radius;
-    if (within(p, e, reach, [-Infinity, Infinity], s => s.attack === msg.serial && s.hit === msg.hitIndex)) { e.landedOn(); combos.delete(id); }   // (pass 420) a blow taken breaks the combo
+    if (within(p, e, reach, [-Infinity, Infinity], s => s.attack === msg.serial && s.hit === msg.hitIndex)) e.landedOn();
   }
   return { addBot, removeBot, clearBots, botFrames, botList, botsDown, catalog, calling, newRun, weeklyRun, weekOf, weekPool, pinWeek, weekAbilities, offerSeed, setRushFight, describe, start, setPlayers, registerPlayer, noteDeath, fightTally, tick,
     fall, dropEmber: id => embers.delete(id), takeRisen: () => risen.splice(0), get fightKiller() { return killer; },

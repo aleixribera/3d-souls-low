@@ -107,7 +107,7 @@ const PLAYER_DEF = {
       // The stun (E, pass 420; docs/combat-freeflow.md "Inputs"): a quick pommel strike that reels any foe but a boss open
       // (`stun`: through a raised shield and an armoured swing, Enemy.stunned) for CONFIG.combo.stun.time; little damage.
       // Pressed with the combo at CONFIG.combo.takedown it is the takedown instead (Player.pressAttack).
-      stun: { id: 'stun', stun: true, mark: { kind: 'smash' }, poseScale: 1.15, anim: 'stab', pose: 'playerStun', hits: [{ startup: 0.16, active: 0.09, follow: 0.12 }], recovery: 0.3,
+      stun: { id: 'stun', stun: true, feel: 'heavy', mark: { kind: 'smash' }, poseScale: 1.15, anim: 'stab', pose: 'playerStun', hits: [{ startup: 0.16, active: 0.09, follow: 0.12 }], recovery: 0.3,
               markers: [{ at: 'windup', t: 0.5, event: 'sound', sound: 'swingLight', vel: 0.45 }],
               damage: 12, poise: 0, knock: 1.5, lunge: 2.2, hitstop: 0.1,
               box: { w: 1.8, h: 1.8, d: 1.9, fwd: 1.1, y: 1.1 } },

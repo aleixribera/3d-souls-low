@@ -146,12 +146,16 @@ const MOVES = (process.env.MOVES || 'light,light2,light3,kick,light4,risingCut,l
       await page.evaluate(() => {
         const C = window.__cs, p = Game.player; C.home(); C.park(); p.breakCombo('test');
         const B = Game.enemies.find(e => e.def.id === 'doorBrute'); C.revive(B); C.put(B, 0.2, 2.6); B.setState(ES.CHASE); C.step(20); C.home(); Game.updateCamera(0, true); C.step(4);
-        C.mv = { x: Math.sin(0.2), z: Math.cos(0.2), has: true }; C.press('light'); C.step(40); C.mv = null; C.step(30);
+        // each frame on the step its blow meets him ('strike' on the Brute), one step on for the mark to show
+        C.met = null; if (!C.watch) { C.watch = true; events.on('strike', d => { if (d.target === B) C.met = d.blocked ? 'clang' : 'struck'; }); }
+        C.until = (n, want) => { for (let i = 0; i < n && C.met !== want; i++) C.step(1); C.step(1); };
+        B.setState(ES.CHASE); B.stepIn = false; B.thinkOff = B.update; B.update = () => {};   // held, door up (close in, he lowers it to step in)
+        C.mv = { x: Math.sin(0.2), z: Math.cos(0.2), has: true }; C.press('light'); C.until(60, 'clang'); C.mv = null; B.update = B.thinkOff;
       });
       await page.screenshot({ path: path.join(dir, 'combo-stun-1-clang.jpg'), type: 'jpeg', quality: 82 });
-      await page.evaluate(() => { const C = window.__cs, B = Game.enemies.find(e => e.def.id === 'doorBrute'); C.mv = { x: Math.sin(0.2), z: Math.cos(0.2), has: true }; C.press('stun'); C.step(22); C.mv = null; });
+      await page.evaluate(() => { const C = window.__cs, p = Game.player; for (let n = 0; n < 60 && p.state === PS.ATTACK; n++) C.step(1); C.step(10); C.met = null; C.mv = { x: Math.sin(0.2), z: Math.cos(0.2), has: true }; C.press('stun'); C.until(40, 'struck'); C.mv = null; });
       await page.screenshot({ path: path.join(dir, 'combo-stun-2-pommel.jpg'), type: 'jpeg', quality: 82 });
-      await page.evaluate(() => window.__cs.step(30));
+      await page.evaluate(() => window.__cs.step(24));
       await page.screenshot({ path: path.join(dir, 'combo-stun-3-reeling.jpg'), type: 'jpeg', quality: 82 });
       console.log('events:\n  ' + (await page.evaluate(() => window.__cs.log)).join('\n  '));
     }

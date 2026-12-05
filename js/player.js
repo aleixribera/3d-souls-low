@@ -282,7 +282,7 @@ class Player {
   takedownTarget(mv, enemies) {
     if (!this.takedownReady()) return null;
     const e = this.zipTarget(mv, enemies);
-    return e && e.alive() && !e.training && !e.invulnerable() && e.state !== ES.EXECUTED ? e : null;
+    return e && e.alive() && !e.training && !e.npc && !e.invulnerable() && e.state !== ES.EXECUTED ? e : null;
   }
   // The takedown (pass 420): the Finishing Blow on `e` (js/finisher.js), a crowd foe downed by it; it spends the combo's
   // count toward the next. Online the server checks the claim and grants it (Simulation.takedown).
@@ -603,10 +603,12 @@ class Player {
     }
     return M.attacks[(from && from.next && from.next[action]) || M.ground[action]];
   }
-  // An attack key pressed (or kept in the buffer) now: the stun key with the combo ready is the takedown; else the blow it picks.
+  // An attack key pressed (or kept in the buffer) now: the stun key with the combo ready is the takedown; else the blow it
+  // picks. True when a blow started here (a takedown online waits for the server's grant).
   pressAttack(action, mv, face, enemies) {
-    if (action === 'stun') { const e = this.takedownTarget(mv, enemies); if (e) { this.takedown(e); return; } }
+    if (action === 'stun') { const e = this.takedownTarget(mv, enemies); if (e) { this.takedown(e); return false; } }
     this.startAttack(this.nextAttack(action, mv, enemies), mv, face, enemies);
+    return true;
   }
   // The flash step's motion: across the active phase at the one speed that covers flashDist, passing through bodies
   // (`phasing`: no body push); then out of it at no more than `exit` m/s, a skid to a stop through the follow-through.
@@ -854,7 +856,7 @@ class Player {
         }
         if (this.cancellable() && (this.buffer && this.buffer.action === 'block' ? (this.armDeflect(), true) : this.pressDeflect())) { if (tl.phase === PHASE.RECOVERY) this.bail(false); this.startGuard(); break; }
         if (tl.phase === PHASE.RECOVERY && !this.rebounded && this.buffer && this.buffer.action !== 'roll' && this.buffer.action !== 'block') {
-          this.comboFrom = a; this.pressAttack(this.buffer.action, mv, face, enemies); if (this.state === PS.ATTACK) this.chainPose = attackEndPose(a); break;
+          this.comboFrom = a; if (this.pressAttack(this.buffer.action, mv, face, enemies)) this.chainPose = attackEndPose(a); else this.comboFrom = null; break;
         }
         // A string let go with movement held flows straight into the run (it can still be picked up: comboGrace).
         const flowOut = a.flow && mv.has && !this.buffer && tl.phase === PHASE.RECOVERY && tl.p >= C.momentum.flowOut;

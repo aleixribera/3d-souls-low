@@ -22,7 +22,7 @@
 //   finisherEnd { player, enemy }            the striker is back in control
 const finisher = (() => {
   const isBossLike = e => e.isBoss();
-  const SWALLOWED = ['roll', 'parry', 'jump', 'light', 'heavy', 'rest'];
+  const SWALLOWED = ['roll', 'parry', 'jump', 'light', 'heavy', 'stun', 'rest'];
   const net = () => typeof multiplayer !== 'undefined' && multiplayer.active();
 
   // `more`: the striker's Headsman ability (its kit's `finisher`).

@@ -71,7 +71,7 @@ for (const kind of ['parry', 'dodged']) {
     const payload = { attackId: riposte ? 'counter' : 'light', damage: 1, poise: 0, knock: 0, hitstop: 0, riposte };
     const box = (owner, strike) => ({ owner, payload: strike, overlaps: () => true, markHit() {}, center: () => ({ x: e.x, y: e.y + 1, z: e.z }) });
     const p = { id: 'a', x: e.x, y: e.y, z: e.z + 1, height: 2, hp: 120, deflect: 0, kit,
-      alive: () => true, invulnerable: () => false, takeHit() { this.hp -= 10; return {}; }, openCounter() {}, rallyLanded() {} };
+      alive: () => true, invulnerable: () => false, takeHit() { this.hp -= 10; return {}; }, openCounter() {}, rallyLanded() {}, comboLanded() {} };
     p.hitbox = box(p, payload); e.hitbox = box(e, { ...payload, riposte: false });
     const game = { player: p, enemies: [e], hitstop: 0 };
     const context = { CONFIG, NO_KIT: kit, game, gateBetween: () => false, abilityStrike: (k, perk, foe, s) => s, abilityOwlStrike: (foe, s) => s, abilityOwlLanded() {}, abilityBlocked() {},
