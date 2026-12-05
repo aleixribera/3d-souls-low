@@ -8,6 +8,9 @@
 //   they spring back, a ring of dust where it met them: the player sees which rope threw him, and where.
 // - A flying body (thrown, or off the ropes) trails dust along the floor every `trail` s: its path reads from across
 //   the ring (pass 444's reader: a thrown foe "simply appeared" by the far rope).
+// - A thrown foe's drawn body leaves the floor and lies back along its flight (head first the way it flies), easing back
+//   down once it lands: the second reader saw the throw "drift and stand like any staggered enemy". Drawing only: the
+//   rig's root is tilted and lifted after it is placed, its shadow left on the floor; nothing in the simulation moves.
 // Built once per level in two InstancedMeshes (strands in two halves each, so a bow is a V; posts); a bow only rewrites
 // the matrices of its own segment. Nothing allocated per frame; nothing flashes.
 const ringRopesView = (() => {
@@ -15,7 +18,7 @@ const ringRopesView = (() => {
   const strandGeo = new THREE.CylinderGeometry(1, 1, 1, 5, 1, true); strandGeo.translate(0, 0.5, 0);
   const postGeo = new THREE.CylinderGeometry(0.85, 1, 1, 8); postGeo.translate(0, 0.5, 0);
   const mat = () => new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, metalness: 0 });
-  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), a = new THREE.Vector3(), b = new THREE.Vector3(), d = new THREE.Vector3(), s = new THREE.Vector3(), col = new THREE.Color();
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), qy = new THREE.Quaternion(), ax = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), d = new THREE.Vector3(), s = new THREE.Vector3(), col = new THREE.Color();
   let built = null;   // { level, strands, posts, segs: [{ ax, az, bx, bz, nx, nz, y, base }], ringAt: Map(zone id -> first seg), bow: Float32Array, at: Float32Array, live }
 
   function clear() {
@@ -74,11 +77,32 @@ const ringRopesView = (() => {
   // the trail: a puff under each flying body every C.trail s (Map.forEach with a bound callback: nothing allocated)
   let trailT = 0;
   const trailOne = (F, b) => { groundFx.puff(b.x, b.z, C.trailDust, b.y || 0, 0.5); };
+  // the flung pose: body -> { k (0 on the floor .. 1 flying), ax, az (the tilt axis) }
+  const flung = new Map();
+  function pose(game, F, dt) {
+    if (F) for (const [b, f] of F) {
+      if (f.self || b === game.player || !b.rig) continue;
+      let P = flung.get(b); if (!P) flung.set(b, P = { k: 0, ax: 0, az: 0 });
+      const sp = Math.hypot(f.vx, f.vz) || 1; P.ax = f.vz / sp; P.az = -f.vx / sp;   // up x the flight: tilts the head the way it flies
+    }
+    if (!flung.size) return;
+    const e = 1 - Math.exp(-C.ease * dt);
+    for (const [b, P] of flung) {
+      const R = b.rig.root, on = F && F.has(b) && b.alive();
+      P.k += ((on ? 1 : 0) - P.k) * e;
+      if (P.k < 0.01 || !R.parent) { R.rotation.x = R.rotation.z = 0; flung.delete(b); continue; }
+      const yaw = R.rotation.y;
+      qy.setFromAxisAngle(UP, yaw); ax.set(P.ax, 0, P.az);
+      R.quaternion.setFromAxisAngle(ax, C.tilt * P.k).multiply(qy);
+      R.position.y += C.lift * Math.sin(Math.PI * 0.5 * P.k);
+    }
+  }
   function render(game) {
     const on = typeof ringRopes !== 'undefined' && ringRopes.on(game);
-    if (!on) { if (built) clear(); return; }
+    if (!on) { if (built) clear(); for (const [b] of flung) if (b.rig) b.rig.root.rotation.x = b.rig.root.rotation.z = 0; flung.clear(); return; }
     if (!built || built.level !== game.level) build(game);
     const F = ringRopes.flying(game);
+    pose(game, F, game.renderDt || 0);
     trailT += game.renderDt || 0;
     if (trailT >= C.trail) { trailT = 0; if (F && F.size && typeof groundFx !== 'undefined') F.forEach(trailOne); }
     if (!built.live.size) return;

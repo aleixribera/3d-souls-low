@@ -108,3 +108,13 @@ The crowd is more than Brassdeep's before it and under Starspire's, the finale (
   champion's junk), the rule (js/ring-ropes.js, its view js/ring-ropes-view.js, tests/bellbrawl-ropes.cjs), four
   Blender fighters (tools/blender/bb_*.py, tests/bellbrawl-foe-figures.cjs), the town's pieces (tools/blender/bb_places.py),
   junks in js/sea-dress.js, the door chain. Island walk shore to boss clean (docs/islands/bellbrawl/blockout/).
+- **Pass 444, playable:** fresh-play shore to the Ringer's fall clean (rank B, one death, nothing stuck;
+  docs/islands/bellbrawl/fresh/); camera walk clean; glitch sweep walk clean, z-fight within its bar. The fresh reader:
+  not a reskin. Its first read said the throw could not be seen (red ropes on red decks, the foe "simply appeared" by
+  the far rope), so the ropes went white-red-white, bow wide with a ring of dust, and a thrown body trails dust; its
+  second read said the flight still looked like a walk, so a thrown foe's drawn body now leaves the floor and lies back
+  along its flight (docs/islands/bellbrawl/throw/).
+- **Open:** the line fight (the biggest crowd) settled by script in fresh-play past the bot's patience: a real player
+  should be checked there for length once the freeflow core's tuning lands. The far junks' decks read greenish in one
+  early frame; the sky and hemisphere colours were changed, not yet confirmed from that angle. Bellbrawl's music is
+  the Music pass's.

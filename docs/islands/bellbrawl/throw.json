@@ -14,28 +14,36 @@
   },
   {
    "name": "throw-1",
-   "eval": "const p = Game.player, z = Game.zones.find(q => q.id === 'bb-weighin'); const fs = z.actors.filter(e => e.alive()); for (const e of fs) { e.wake && e.wake(p); e.cooldown = 3; } const e = fs[0]; e.x = p.x + 2.4; e.z = p.z + 3.2; e.kx = e.kz = 0; if (fs[1]) { fs[1].x = p.x + 5.4; fs[1].z = p.z + 7.2; } if (fs[2]) { fs[2].x = p.x - 4; fs[2].z = p.z + 9; } events.emit('strike', { strike: { damage: 1, attackId: PLAYER_DEF.moveset.ground.heavy }, attacker: p, target: e, at: { x: e.x, y: e.y, z: e.z }, blocked: false }); return 1;",
+   "eval": "const p = Game.player, z = Game.zones.find(q => q.id === 'bb-weighin'); const fs = z.actors.filter(e => e.alive()); for (const e of fs) { e.wake && e.wake(p); e.cooldown = 3; } const e = fs[0]; e.x = p.x - 1.6; e.z = p.z + 0.9; e.kx = e.kz = 0; if (fs[1]) { fs[1].x = p.x + 3.2; fs[1].z = p.z - 0.6; } if (fs[2]) { fs[2].x = p.x + 3; fs[2].z = p.z + 6; } Game.timeScale = 0.3; events.emit('strike', { strike: { damage: 1, attackId: PLAYER_DEF.moveset.ground.heavy }, attacker: p, target: e, at: { x: e.x, y: e.y, z: e.z }, blocked: false }); return 1;",
    "wait": 150
   },
   {
    "name": "throw-2",
-   "wait": 150
+   "wait": 180
   },
   {
    "name": "throw-3",
-   "wait": 150
+   "wait": 180
   },
   {
    "name": "throw-4",
-   "wait": 150
+   "wait": 180
   },
   {
    "name": "throw-5",
-   "wait": 200
+   "wait": 180
   },
   {
    "name": "throw-6",
-   "wait": 300
+   "wait": 180
+  },
+  {
+   "name": "throw-7",
+   "wait": 180
+  },
+  {
+   "name": "throw-8",
+   "wait": 180
   }
  ]
 }
