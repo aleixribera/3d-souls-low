@@ -3,6 +3,7 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
+- 443 (Music): Wreck Throne met; 6 to go.
 - 444 (S5 Bellbrawl): building.
 - 442 (S4b figure kit): kit shipped (`docs/bosses/figure-method.md`); King's Blade judge 0/3, mask face (BACKLOG).
 - 440 (S5 Confetti Key): playable (the parade); fresh-play to Oswin's fall; not a reskin. Open: houses, sweep overlap, music.
@@ -15,7 +16,6 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 412+421 (Freeflow camera, 2 of 2): met. Crowd wide, duel/boss close, sidestep, note 13.
 - 417 (Tools, no fixed limits): met (`docs/story/climb-417.txt`).
 - 410 (Freeflow inputs, 1 of 1): met. Keys, mouse, pad on named actions (`js/data/actions.js`); `tests/input-schemes-browser.cjs`.
-- 399 (Music): S5 island, boss tracks met.
 - 415+423+427 (S5 Hushfall): to the Warden; places cut (427): basalt tops, column cliffs, red huts; reader FAIL, no sea drop (BACKLOG).
 - 378 (Combat, note 11, 2 of 2): guard out front, overhead lifted, run arm swings; judges 6/6/6, stance and thrust cut (BACKLOG).
 - 294: Aldric reworked, awaits Aleix.

@@ -107,6 +107,88 @@
       "seconds": 90,
       "seed": 7301,
       "end": 86.03
+    },
+    "wreckthrone": {
+      "file": "island-wreck-throne.mp3",
+      "caption": "melancholy instrumental slow sea waltz played by a ghostly old ship's band, wheezing out of tune concertina, slow weary fiddle, low cello, creaking timbers and rope, a slow ticking clock, distant cracked ship's bell, red gold sunset over a graveyard of shipwrecks, old sailors who refuse to die, bittersweet, stubborn, haunting folk game soundtrack",
+      "bpm": 84,
+      "key": "E minor",
+      "seconds": 90,
+      "seed": 8102,
+      "end": 86.83
+    },
+    "boss-aldric": {
+      "file": "boss-aldric.mp3",
+      "caption": "grand instrumental boss battle for a dying pirate king on his throne, regal minor key anthem, pipe organ, pounding timpani, heavy brass fanfares, fast ticking clock percussion, heartbeat bass drum, frantic strings, desperate old tyrant clinging to life, gilded and decaying, dark orchestral game soundtrack",
+      "bpm": 138,
+      "key": "B minor",
+      "seconds": 100,
+      "seed": 8202,
+      "end": 95.91
+    },
+    "frostgate": {
+      "file": "island-frostgate.mp3",
+      "caption": "crisp instrumental military march in a frozen navy fortress, precise snare drum cadence, fife and piccolo melody, pompous brass band, glockenspiel and celesta like ice, sleigh bells, stomping boots in step, cold winter morning, disciplined and a little comic, adventure game soundtrack",
+      "bpm": 116,
+      "key": "Bb major",
+      "seconds": 90,
+      "seed": 8301
+    },
+    "boss-kingsblade": {
+      "file": "boss-kings-blade.mp3",
+      "caption": "tense elegant instrumental sword duel, rapid staccato strings, harpsichord, snare drum rolls, a solo trumpet calling the challenge, icy celesta, clashing cymbals, precise and cold, a duel of equals on a frozen parade ground, baroque orchestral action game soundtrack",
+      "bpm": 144,
+      "key": "G minor",
+      "seconds": 100,
+      "seed": 8401
+    },
+    "emberisle": {
+      "file": "island-ember-isle.mp3",
+      "caption": "hot restless instrumental volcano island music, hollow polynesian log drums, slit drums, deep didgeridoo drone, low volcanic rumble, crackling fire, bright wooden marimba melody, fire walkers dancing on hot ground, urgent, keep moving, primal tropical adventure game soundtrack",
+      "bpm": 108,
+      "key": "D minor",
+      "seconds": 90,
+      "seed": 8501
+    },
+    "boss-kindling": {
+      "file": "boss-kindling-tree.mp3",
+      "caption": "colossal instrumental boss battle against an ancient burning tree, erupting volcano, thundering log drums and giant timpani, roaring low brass, wailing wordless female choir, didgeridoo, deep earthquake rumble, crackling flames, primeval and overwhelming, epic orchestral game soundtrack",
+      "bpm": 140,
+      "key": "D minor",
+      "seconds": 100,
+      "seed": 8601
+    },
+    "confettikey": {
+      "file": "island-confetti-key.mp3",
+      "caption": "festive instrumental carnival street parade, brass band with trumpets and trombones, samba batucada drums, surdo and whistles, calliope organ, cowbell, a procession marching past, colourful dusk with lanterns and confetti, joyful but relentless, never stops, carnival game soundtrack",
+      "bpm": 124,
+      "key": "F major",
+      "seconds": 90,
+      "seed": 8701
+    },
+    "boss-oswin": {
+      "file": "boss-oswin.mp3",
+      "caption": "pompous instrumental boss battle for a self crowned carnival king, grandiose brass band coronation march turned frantic, blaring trumpets fanfare, crashing cymbals, snare rolls, steam calliope organ, firework bangs and crackles, ridiculous and dangerous, triumphant, comic epic game soundtrack",
+      "bpm": 148,
+      "key": "C major",
+      "seconds": 100,
+      "seed": 8801
+    },
+    "stormhold": {
+      "file": "island-stormhold.mp3",
+      "caption": "brooding instrumental nordic folk in an endless storm at a whaling village, droning hardanger fiddle, low whistle, slow bodhran frame drum, rolling thunder, howling wind and rain, deep cello, a lonely lighthouse, cold, dark and stormy, celtic nordic game soundtrack",
+      "bpm": 92,
+      "key": "C# minor",
+      "seconds": 90,
+      "seed": 8901
+    },
+    "boss-agathe": {
+      "file": "boss-mother-agathe.mp3",
+      "caption": "relentless instrumental storm boss battle against a whaling matriarch, crashing thunder, driving bodhran and tom drums, furious hardanger fiddle runs, low brass, howling sea wind, lightning strikes, a hook that never lets go, fierce and stormy, nordic folk orchestral action game soundtrack",
+      "bpm": 150,
+      "key": "C# minor",
+      "seconds": 100,
+      "seed": 9001
     }
   }
 }

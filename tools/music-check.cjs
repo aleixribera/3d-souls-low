@@ -1,5 +1,5 @@
 // The music in the running game (js/music.js), headless: the title's track in the menus, Gull Rock's, Corvel's, and
-// the boss track once Corvel's boss wakes close by; Mosshorn's, Hook Rock's and Hushfall's, their bosses' and minibosses', and real sound coming out of the mix (an analyser on it, so a silent
+// the boss track once Corvel's boss wakes close by; every S5 island's (MUSIC.bossLevels), their bosses' and minibosses', and real sound coming out of the mix (an analyser on it, so a silent
 // <audio>, a CORS-blocked one, fails). Screenshots of Options' Sound page at desktop and phone width.
 //   node tools/browser-lock.cjs run music -- node tools/music-check.cjs [--out .scratch/music-check]
 const path = require('path'), fs = require('fs');
@@ -70,8 +70,9 @@ const out = path.resolve(arg('--out', '.scratch/music-check')); fs.mkdirSync(out
         report.boss = { state: await state(), rms: await listen() };
         await page.screenshot({ path: path.join(out, 'corvel-boss-desktop.jpg'), quality: 80 });
 
-        // The S5 islands (pass 399): each its own track, its boss's, and a miniboss's where MUSIC.foes names one.
-        for (const id of ['mosshorn', 'hookrock', 'hushfall']) {
+        // The S5 islands (pass 399; every island with a boss track since pass 443): each its own track, its boss's,
+        // and a miniboss's where MUSIC.foes names one.
+        for (const id of await page.evaluate(() => Object.keys(MUSIC.bossLevels))) {
           await page.evaluate(i => Game.startLevel(i), id);
           await page.waitForFunction(i => Game.mode === 'play' && Game.level.id === i, id, { timeout: 60000 });
           const want = await page.evaluate(i => ({ level: MUSIC.levels[i], boss: MUSIC.bossLevels[i] }), id);

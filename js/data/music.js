@@ -34,10 +34,15 @@ const MUSIC = {
     hushfall: { file: 'island-hushfall.mp3', gain: 0.7, title: 'Hushfall: near silence, a singing bowl, wooden fish, flute, a bell' },
     'boss-warden': { file: 'boss-bell-warden.mp3', gain: 1, title: 'The Bell Warden: a great bell every bar, war drums, chanting' },
     carillon: { file: 'miniboss-carillon.mp3', gain: 0.95, title: 'The Carillon: a frantic peal of five bells' },
+    // pass 443: the Wreck Throne; captions from docs/story/<island>-progress.md, STORY.md and the sheets
+    wreckthrone: { file: 'island-wreck-throne.mp3', gain: 0.85, title: "The Wreck Throne: a ghostly ship band's slow waltz, concertina, a ticking clock" },
+    'boss-aldric': { file: 'boss-aldric.mp3', gain: 1, title: "Aldric: a dying king's anthem, pipe organ, timpani, a racing clock" },
   },
   cues: { title: 'title', level: 'island', boss: 'boss', arena: 'boss' },
-  levels: { 'gull-rock': 'island', corvel: 'raid', mosshorn: 'mosshorn', hookrock: 'hookrock', hushfall: 'hushfall' },
-  bossLevels: { mosshorn: 'boss-hunger', hookrock: 'boss-bertil', hushfall: 'boss-warden' },
+  levels: { 'gull-rock': 'island', corvel: 'raid', mosshorn: 'mosshorn', hookrock: 'hookrock', hushfall: 'hushfall',
+    wreckthrone: 'wreckthrone' },
+  bossLevels: { mosshorn: 'boss-hunger', hookrock: 'boss-bertil', hushfall: 'boss-warden',
+    wreckthrone: 'boss-aldric' },
   // A miniboss with a track of its own, by its foe's id (an island's built miniboss; a stand-in gets none).
   foes: { hrTrusty: 'trusty', hfCarillon: 'carillon' },
 };
