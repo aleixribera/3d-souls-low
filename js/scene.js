@@ -249,15 +249,18 @@ function buildHall(L) {
 function buildRooms(L) {
   const G = new THREE.Group(), gates = [], C = CONFIG.rooms, H = CONFIG.height, TR = terrainFor(L);
   const traps = (L.traps || []).map(t => ({ ...t, region: trapRoom(TR, t) }));
-  const mats = new Map();
-  const matsFor = src => {
-    if (!mats.has(src)) mats.set(src, {
-      floor: new THREE.MeshStandardMaterial({ color: src.floor ?? 0x3a3733, roughness: 0.95 }),
-      wall: new THREE.MeshStandardMaterial({ color: src.wall ?? 0x4a453e, roughness: 0.9 }),
-    });
+  // (pass 419) one material per colour, not per room: two rooms of one stone meeting on a plane (a shared wall, wall tops
+  // side by side) drew the same pixels from two materials and flickered (glitch-sweep zfight, Hook Rock's cells)
+  const mats = new Map(), matOf = (key, make) => { if (!mats.has(key)) mats.set(key, make()); return mats.get(key); };
+  const matsFor = room => {
+    const floorKey = `floor|${room.floor ?? ''}|${room.ground ?? ''}`, fresh = !mats.has(floorKey);
+    const M = {
+      floor: matOf(floorKey, () => new THREE.MeshStandardMaterial({ color: room.floor ?? 0x3a3733, roughness: 0.95 })),
+      wall: matOf(`wall|${room.wall ?? ''}`, () => new THREE.MeshStandardMaterial({ color: room.wall ?? 0x4a453e, roughness: 0.9 })),
+    };
     // (pass 329) a room's own `ground` (a surface kind: sand, not flagstones) on its floor; the rest weather as stone
-    if (src.ground && typeof weather === 'function') weather(mats.get(src).floor, src.ground);
-    return mats.get(src);
+    if (fresh && room.ground && typeof weather === 'function') weather(M.floor, room.ground);
+    return M;
   };
   // A box as it collides; a turned one (`ob`, pass 241) turned with it. `grow` widens it, `y0`/`y1` override its band.
   const boxOf = (b, mat, shrinkTop = 0, grow = 0, y0 = b.y0, y1 = b.y1 - shrinkTop) => {

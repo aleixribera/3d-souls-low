@@ -92,4 +92,4 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 - Found (pass 395): a `posture` with no `chest` lets the chest drift (the Echo folded double); hrTurnkey too.
 - Hushfall (415), after freeflow: the bot wins few fights (most settled at 90 s, 3-10 deaths); Carillon parried figure into the blow (sweep overlap 0-5). Reader: flat terraces, not the board's pillars and rope bridges; bell frames alike. Echo/dog faces, Warden's mitts.
 - After freeflow (407): boss tries at 64 fights: Brann 1.1, Hunger 1.5 (400's 4.0: 8 fights' noise), Bertil 3.0. Retune then.
-- Hook Rock (407): z-fight 10 pairs in built walls (gate wall z -94, wall x 14 by the yard, a y 18 floor); one flat grey-blue, "another blue level" after Mosshorn (fresh reader).
+- Hook Rock (419): no storm, the reader's worst find after its palette: no rain, wet sheen or wind ("a calm grey terrace"); open terraces near Hushfall's. zfight 2 left (stair ends against rock, z -38 and x 44).

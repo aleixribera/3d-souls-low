@@ -14,7 +14,7 @@
 //   ships    [{ id, at: [x, z], yaw, len, beam, deck, colours..., burning, list }]: a lofted hull (bow along `yaw`, its deck
 //            at y `deck`), a wale, gun ports, a mast with two yards and a bellied sail, stays and a flag. `burning`: blackened,
 //            listing by `list` (radians), its sail burnt to rags, fire along the deck and smoke over it.
-//   boats    [[x, z, yaw]]: rowboats.   islands: [[x, z, w, h, d, haze]] far off.   clouds: true.
+//   boats    [[x, z, yaw]]: rowboats.   islands: [[x, z, w, h, d, haze]] far off.   clouds: [[x, y, z, w, seed, colour?]].
 //   fires    [[x, z, y, size]]: a town burning far across the water (pass 233, Gull Rock's Corvel): a glow at y and a dark
 //            plume of cloud puffs rising from it, `size` m across, read at a distance where smoke particles are specks.
 // The Story's helm (story.helm.at) gets its wheel, on the ship it stands on (lit once the level is done: a halo, the wheel
@@ -477,9 +477,9 @@ void main() {
   }
   const cloudTexs = new Map();   // one per seed, kept for the page's life (a stage frees materials, not textures)
   function clouds(G, list) {
-    for (const [x, y, z, w, seed] of list) {
+    for (const [x, y, z, w, seed, color] of list) {   // (pass 419) an optional colour: a storm's grey clouds
       if (!cloudTexs.has(seed)) cloudTexs.set(seed, cloudTex(seed + 1));
-      const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTexs.get(seed), fog: false, depthWrite: false, transparent: true }));
+      const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTexs.get(seed), color: color ?? 0xffffff, fog: false, depthWrite: false, transparent: true }));
       m.position.set(x, y, z); m.scale.set(w, w / 2, 1); m.renderOrder = -1; G.add(m);
     }
   }

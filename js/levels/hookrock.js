@@ -65,26 +65,31 @@ const HOOKROCK = (() => {
   const GALE_N = [[-50, 30], [-66, 30], [-76, 20], [-80, -4], [-79.4, -6], [-48.4, -6]];
   const GALE_S = [[-79.4, -6], [-72, -30], [-60, -54], [-40, -58], [-40, -42], [-48, -16], [-48.4, -6]];
 
-  // Wet whitewash and grey stone (the sheet's palette): each floor a shade of slate, lighter as you climb.
-  const cellStone = { floor: 0x4a4e54, wall: 0x6e7278 }, wetStone = { floor: 0x5a6068, wall: 0x8a9098 };
-  const whitewash = { floor: 0x646a70, wall: 0xb4b8bc }, yardStone = { floor: 0x6c7076, wall: 0x9a9ea4 };
+  // Wet whitewash and grey stone (the sheet's palette): each floor a shade of stone, lighter as you climb.
+  // (pass 419) a fresh reader: "one flat grey-blue, another blue level after Mosshorn". The stone is the sheet's own
+  // neutral wet grey (flagstones #7a7e7c, whitewash #c4c4bc), not slate blue; the cold is the storm sky's, the warmth
+  // the lamps' (`lamp` below) in the cells, the mess, the kitchens and the lamp room.
+  // the yard's walls are the lamp room's whitewash: where its stair meets both, one stone (glitch-sweep zfight)
+  const cellStone = { floor: 0x56564f, wall: 0x8c8a82 }, wetStone = { floor: 0x64655f, wall: 0xa09e96 };
+  const whitewash = { floor: 0x6e6e68, wall: 0xc4c4bc }, yardStone = { floor: 0x74746c, wall: 0xc4c4bc };
+  const lamp = { light: 0xffa04a, dim: true };
   const room = (id, outline, y, look, edges, o = {}) => ({ id, outline, ...(y ? { y } : {}), open: true, ...look, edges, railHeight, railGuard, ...o });
   const rooms = [
-    room('cell', CELL, 0, cellStone, [W_, W_, W_, O_, W_, W_], { height: 10 }),
-    room('deep-cells', DEEP, 0, cellStone, [W_, W_, O_, W_, W_, O_, W_, O_, W_, W_], { height: 10 }),
+    room('cell', CELL, 0, { ...cellStone, ...lamp }, [W_, W_, W_, O_, W_, W_], { height: 10 }),
+    room('deep-cells', DEEP, 0, { ...cellStone, ...lamp }, [W_, W_, O_, W_, W_, O_, W_, O_, W_, W_], { height: 10 }),
     room('cell-across', ACROSS, 0, cellStone, [O_, W_, W_, W_], { height: 10 }),
     room('flood-hall', FLOOD, 0, wetStone, [R_, R_, R_, R_, O_, W_, W_, O_], { height: 8 }),
     room('gallery-one', GALLERY, 10, whitewash, [O_, R_, R_, R_, O_, W_, W_, W_, W_], { height: 8 }),
     // the Trusty's gallery: poles for the sheets on their lines
     room('laundry', LAUNDRY, 10, whitewash, [O_, R_, R_, R_, R_, O_, W_, W_], { height: 8,
       pillars: [[62, 66, 0.5], [82, 57, 0.5], [82, 72, 0.5], [70, 82, 0.5], [58, 78, 0.5]], pillarHeight: 4 }),
-    room('mess-hall', MESS, 18, whitewash, [W_, O_, W_, R_, R_, O_, W_, W_], { height: 8 }),
-    room('kitchens', KITCHENS, 18, wetStone, [O_, R_, R_, R_, O_, K_, K_], { height: 8 }),
+    room('mess-hall', MESS, 18, { ...whitewash, ...lamp }, [W_, O_, W_, R_, R_, O_, W_, W_], { height: 8 }),
+    room('kitchens', KITCHENS, 18, { ...wetStone, ...lamp }, [O_, R_, R_, R_, O_, K_, K_], { height: 8 }),
     room('gale-walls', GALE, 26, wetStone, [O_, R_, R_, R_, R_, R_, O_, K_, K_], { height: 8 }),
     room('wall-walk', WALK, 34, wetStone, [R_, O_, K_, O_], { height: 8 }),
     room('light-foot', FOOT, 34, wetStone, [R_, R_, R_, K_, O_, K_, O_], { height: 8 }),
     room('landing', LANDING, 42, whitewash, [R_, O_, R_, R_, K_, O_, K_, R_], { height: 6 }),
-    room('lamp-room', LAMP, 48, whitewash, [W_, O_, W_, W_, W_, O_, W_, W_], { height: 6 }),
+    room('lamp-room', LAMP, 48, { ...whitewash, ...lamp }, [W_, O_, W_, W_, W_, O_, W_, W_], { height: 6 }),
     room('yard', YARD, 52, yardStone, [W_, O_, W_, R_, R_, R_, R_, R_], { height: 6,
       pillars: [[-8, 39.5, 3], [11, 38.5, 3], [-10, 49.5, 3], [13.5, 46.5, 3]], pillarHeight: 3 }),
   ];
@@ -95,7 +100,7 @@ const HOOKROCK = (() => {
     { id: 'bend-stair', rect: BEND_STAIR, axis: 'x', from: 26, to: 34, stairs: true, height: 8, edges: { s: R_, n: K_ }, railHeight, railGuard, ...wetStone },
     { id: 'light-stair', rect: LIGHT_STAIR, axis: 'z', from: 34, to: 42, stairs: true, height: 6, edges: { e: R_, w: R_ }, railHeight, railGuard, ...whitewash },
     { id: 'lamp-stair', rect: LAMP_STAIR, axis: 'z', from: 42, to: 48, stairs: true, height: 6, edges: { e: W_, w: W_ }, ...whitewash },
-    { id: 'yard-stair', rect: YARD_STAIR, axis: 'z', from: 48, to: 52, stairs: true, height: 6, edges: { e: W_, w: W_ }, ...yardStone },
+    { id: 'yard-stair', rect: YARD_STAIR, axis: 'z', from: 48, to: 52, stairs: true, height: 6, edges: { e: W_, w: W_ }, ...whitewash },
   ];
   // What a fight plays round: the Mess Hall's tables (the Chain Gang's chain snags on them; stalls stand in), the
   // Kitchens' hearth, the yard's stone blocks (Bertil's Hide and Seek; its pillars), and the lighthouse's tower over the
@@ -107,7 +112,7 @@ const HOOKROCK = (() => {
   ];
   // ---- The stack in the sea: one rock per tier, each under its floors ----
   const harbour = {
-    sea: { y: -1.6, shallow: 0x4a8a96, mid: 0x2a5a6e, deep: 0x16303e, foam: 0xe8eef2, mark: 0xb8c8d0, marks: 0.45, centre: [10, 0], size: 1000, fade: [160, 420] },
+    sea: { y: -1.6, shallow: 0x2e5258, mid: 0x1e3a42, deep: 0x101c22, foam: 0xdfe4e0, mark: 0xa0b0b0, marks: 0.45, centre: [10, 0], size: 1000, fade: [160, 420] },
     land: [
       { outline: [[-24, -110], [8, -110], [44, -96], [60, -104], [86, -102], [94, -80], [96, -40], [96, 20], [94, 66], [82, 92], [58, 98], [2, 106],
         [-30, 100], [-56, 98], [-72, 78], [-70, 48], [-84, -4], [-76, -34], [-62, -60], [-30, -68], [-24, -94]], top: -0.03, kind: 'rock' },
@@ -121,10 +126,11 @@ const HOOKROCK = (() => {
       { outline: YARD, top: 51.9, kind: 'rock' },
     ],
     islands: [[-260, -300, 80, 24, 34, 0.4], [320, -220, 60, 18, 28, 0.5], [-300, 200, 70, 20, 30, 0.45]],
-    clouds: [[-80, 96, -260, 200, 0], [160, 104, -240, 190, 1], [-240, 92, 40, 180, 2], [300, 110, 160, 170, 3], [40, 120, 260, 190, 4]],
-    colors: { wall: 0x7a7e84, weed: 0x34503e, coping: 0x9a9ea4, rock: 0x5a5e64, rock2: 0x4e5258, rock3: 0x686c72, grass: 0x5a625e,
+    // (pass 419) storm clouds, not fair-weather puffs: the clouds' sixth number is their colour
+    clouds: [[-80, 96, -260, 200, 0, 0x6c6a66], [160, 104, -240, 190, 1, 0x74726e], [-240, 92, 40, 180, 2, 0x66645f], [300, 110, 160, 170, 3, 0x74726e], [40, 120, 260, 190, 4, 0x6c6a66]],
+    colors: { wall: 0x8c8a82, weed: 0x34503e, coping: 0xc4c4bc, rock: 0x5e5c56, rock2: 0x504e4a, rock3: 0x6c6a64, grass: 0x5a6050,
       plank: 0x6a5a48, plank2: 0x5e4e3e, plank3: 0x766452, dark: 0x2a2a2e, pile: 0x3e3a36, beam: 0x4e4438, bollard: 0x2e2e32, post: 0x4e4438, rope: 0xa89878,
-      port: 0x1e1e22, boat: 0x5a4a3a, boatSeat: 0x766452, wheel: 0x5e4a36, island: 0x3a4a44, islandTop: 0x56605a,
+      port: 0x1e1e22, boat: 0x5a4a3a, boatSeat: 0x766452, wheel: 0x5e4a36, island: 0x3a3e3a, islandTop: 0x52564e,
       charred: 0x2a2624, charredWale: 0x4a2a22, charredDeck: 0x342c26, charredSail: 0x3a3430, fireGlow: 0xffa040 },
   };
 
@@ -187,11 +193,14 @@ const HOOKROCK = (() => {
     [-28, 80], [-48, 74], [-58, 50], [-58, 28], [-64, 12], [-64, -6], [-60, -34], [-42, -50], [-24, -50], [-14, -50], [10, -50], [6, -40], [6, -16, 42],
     [0, -6, 42], [0, 2, 42], [0, 14, 48], [0, 26, 51], [2, 40, 52]];
 
-  const atmosphere = { background: 0x5c6670, fog: 0x606a74, fogDensity: 0.005,
-    moon: { color: 0xe4e8f0, intensity: 2.4, position: [30, 90, -40] }, ambient: { color: 0x8a94a4, intensity: 1.4 },
-    hemi: { sky: 0xa4b0c0, ground: 0x3a3a3e, intensity: 0.8 }, exposure: 0.6, rim: 0xc8d4e8, dust: 0, embers: 0, debris: 0,
-    grade: { shadowTint: [0.9, 0.96, 1.1], highlightTint: [1.0, 1.0, 1.02], saturation: 0.95 },
-    sky: { zenith: 0x3a4452, sun: 0xd8dce4, sunDir: [0.3, 0.8, -0.4] }, surface: { moss: 0.3, grime: 0.5 } };
+  // (pass 419) a storm at noon over wet grey stone: a charcoal sky and dark clouds, a pale neutral daylight, warm lamp
+  // light in the rooms and on the figures' rims; the stone itself cool (a reader saw cream walls near Hushfall's). Mosshorn is blue-teal night, Hushfall cream fog,
+  // Corvel an orange sunset: this one is grey and white with orange lamps.
+  const atmosphere = { background: 0x464a4c, fog: 0x5e605e, fogDensity: 0.0055,
+    moon: { color: 0xe8ecec, intensity: 2.5, position: [30, 90, -40] }, ambient: { color: 0x909496, intensity: 1.35 },
+    hemi: { sky: 0xb4b2aa, ground: 0x443e38, intensity: 0.8 }, exposure: 0.62, rim: 0xffc890, dust: 0, embers: 0, debris: 0,
+    grade: { shadowTint: [0.96, 1.0, 1.03], highlightTint: [1.0, 1.0, 0.99], saturation: 0.9 },
+    sky: { zenith: 0x2a2e32, sun: 0xd4d0c6, sunDir: [0.3, 0.8, -0.4] }, surface: { moss: 0.25, grime: 0.6 } };
 
   const start = { x: 0, z: -100 };
   return {
