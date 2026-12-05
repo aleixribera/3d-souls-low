@@ -28,6 +28,17 @@ function flinchPose(r, stagger, p, tt, k = 1) {
   r.spin.rotation.z = Math.sin(tt * 8.5) * 0.13 * (0.4 + back);
   r.armL.rotation.set(-0.5 * back, 0, 0.9 * back); r.armR.rotation.set(-0.7 * back, 0, -0.8 * back); r.head.rotation.x = -0.35 * back;
 }
+// Reeling from the stun for `t` s (pass 438, ANIM_SETTINGS.stunReel; BACKLOG "Cut (pass 428)": the foe's reaction carries
+// the stun at the game camera): thrown back at the ankles with the head snapped back and both arms (a shield, a door with
+// them) flung wide, held a beat, then slumped dazed, head lolling and arms hanging, swaying (still under reduced motion),
+// and up into its guard over the last `out` s. Drawing only.
+function stunReelPose(r, tt, t, calm) {
+  const S = ANIM_SETTINGS.stunReel, out = 1 - ease(clamp((tt - (t - S.out)) / S.out, 0, 1));
+  const slump = ease(clamp((tt - S.hold) / S.settle, 0, 1)), back = (S.pop + (1 - S.pop) * ease(clamp(tt / S.snap, 0, 1))) * (1 - slump);   // `pop` of it at once: the hit-pause holds the first frame
+  if (back > 0.001) applyKeyPose(r, S.back, back * out);
+  if (slump > 0.001) applyKeyPose(r, S.slump, slump * out);
+  if (!calm) { const w = Math.sin(tt * S.sway) * S.swayAmp * slump * out; r.head.rotation.z += w; r.spin.rotation.z += w * 0.4; r.tip.rotation.z += w * 0.3; }
+}
 // (pass 391) Downed by a bell's toll for `t` s: thrown forward onto hands and knees in 0.2 s, head down, up again in the last 0.4 s.
 function downPose(r, tt, t) {
   const k = ease(clamp(tt / 0.2, 0, 1)) * ease(clamp((t - tt) / 0.4, 0, 1));

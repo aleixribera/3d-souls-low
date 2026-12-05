@@ -157,4 +157,18 @@ function swing(p, action, mv = null) {
   pressed.add('stun'); p.update(dt, push, [thug, dummy], null);
   assert.equal(p.state, PS.EXECUTE, `the stun key is the takedown on the thug (${p.state})`);
 }
+// 6. The combo full with no foe to take down (pass 438; pass 430's fresh player believed a takedown had landed when the
+// combo filled as the last foe fell): E is the plain stun, seen, and the HUD names the takedown only with a foe in reach.
+{
+  sim.start('arena', 'hollow', ['hollow', 'hollow']);
+  const [a, b] = sim.inspect().Game.enemies; [a, b].forEach(still);
+  const p = body(); p.x = 0; p.z = 0; p.y = a.y; p.yaw = 0; p.combo = K.takedown;
+  a.x = 0; a.z = 2; b.x = 40; b.z = 40;
+  assert.equal(p.takedownInReach([a, b]), true, 'a foe at hand: the takedown is offered');
+  a.hp = 0; a.setState(ES.DEAD);
+  assert.equal(p.takedownInReach([a, b]), false, 'the last foe at hand fallen, the other far: no takedown offered');
+  pressed.add('stun'); p.update(dt, { x: 0, z: 1, has: true }, [a, b], null);
+  assert.equal(p.state, PS.ATTACK, `E with nothing to take down swings the stun (${p.state})`); assert.equal(p.attack.id, 'stun');
+  assert.equal(p.takedownReady(), true, 'and the count is kept for the next foe');
+}
 console.log('combo: ok');

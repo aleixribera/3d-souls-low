@@ -169,7 +169,8 @@ const hud = {
       this.comboFill.style.width = Math.min(1, p.comboToward() / CONFIG.combo.takedown) * 100 + '%';
     }
     if (on) this.comboShown = n;
-    const ready = on && p.takedownReady();
+    // (pass 438) the takedown named only with a foe it can take at hand: a full combo as the last foe falls is the plain stun
+    const ready = on && p.takedownInReach(Game.enemies);
     if (ready !== this.comboReady) { this.comboReady = ready; this.comboEl.classList.toggle('ready', ready); }
     if (ready && (input.device !== this.comboDevice || this.clock >= this.comboKeyAt)) {   // the key's label as the ability keys': on a device change, else once a second
       this.comboDevice = input.device; this.comboKeyAt = this.clock + 1;

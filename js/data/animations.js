@@ -30,8 +30,9 @@ const ANIM_SECONDARY = {
   default:  { windup: { chest: [-0.15, 0, 0], neck: [-0.05, 0, 0] }, strike: { chest: [0.2, 0, 0], neck: [0.1, 0, 0] } },
 };
 // (pass 428) the combo's own figures (js/data/attack-poses.js): each keys its own free arm and blade line, so the offHand
-// guard and the blade's push out (ANIM_SETTINGS.offHand) leave them alone.
-const COMBO_POSES = ['playerStun', 'comboDiagonal', 'comboBackhand', 'comboOverhead', 'comboThrust', 'comboSpin', 'comboSpin2', 'comboLeapSmash'];
+// guard and the blade's push out (ANIM_SETTINGS.offHand) leave them alone; (pass 438) so do the kick, leap, slide and
+// leaping spin, whose endings key their own free arm.
+const COMBO_POSES = ['playerStun', 'playerKick', 'playerLeap', 'playerSlide', 'playerLeapSpin', 'comboDiagonal', 'comboBackhand', 'comboOverhead', 'comboThrust', 'comboSpin', 'comboSpin2', 'comboLeapSmash'];
 const ANIM_SETTINGS = {
   maxClothDt: 0.04,        // longest physics step of the cloth springs (s)
   clothClamp: 1.1,         // furthest a cloth strip may swing (rad), a chain of strips all told (pass 92)
@@ -159,7 +160,20 @@ const ANIM_SETTINGS = {
   // front leg trails `trail`, the hips drop `crouch` to catch the push.
   // (pass 425, the combo's judges: "the clang has a spark but no recoil") thrown further: the arm and blade flung up and
   // back off the guard, the body rocked back a full step, so the bounce reads at the game camera
-  rebound: { snap: 0.14, lean: 0.45, arm: 1.75, armOut: 0.6, elbow: 0.6, head: 0.3, blade: 1.1, step: 0.7, knee: 0.5, trail: 0.3, crouch: 0.14 },
+  // (pass 438) the blade held where it met the guard, `cut` of the strike on from the contact, let go as the bounce falls
+  // below `release` of its strength (js/player-pose.js)
+  rebound: { cut: 0.12, release: 0.5, snap: 0.14, lean: 0.45, arm: 1.75, armOut: 0.6, elbow: 0.6, head: 0.3, blade: 1.1, step: 0.7, knee: 0.5, trail: 0.3, crouch: 0.14 },
+  // A foe reeling from the stun (pass 438, js/character.js stunReelPose): `back` (thrown back, arms flung wide), `pop` of it
+  // at once and the rest in `snap` s,
+  // held to `hold` s, then over `settle` s into `slump` (dazed, head lolling), swaying at `sway` rad/s by `swayAmp` rad,
+  // up into its guard over the last `out` s of the stun.
+  stunReel: { pop: 0.6, snap: 0.09, hold: 0.32, settle: 0.3, out: 0.22, sway: 6, swayAmp: 0.14,
+              back: { tip: [-0.42, 0, 0], crouch: 0.06, chest: [-0.3, 0, 0], neck: [-0.2, 0, 0], head: [-0.55, 0, 0],
+                      armL: [-1.3, 0, 1.25], elbowL: [-0.3, 0, 0], armR: [-1.3, 0, -1.25], elbowR: [-0.3, 0, 0],
+                      legR: [0.45, 0, 0], kneeR: [0.35, 0, 0], legL: [-0.2, 0, 0] },
+              slump: { crouch: 0.16, lean: 0.25, chest: [0.25, 0, 0], neck: [0.2, 0, 0], head: [0.45, 0, 0.2],
+                       armL: [0.15, 0, 0.25], elbowL: [-0.2, 0, 0], armR: [0.15, 0, -0.25], elbowR: [-0.2, 0, 0],
+                       kneeL: [0.25, 0, 0], kneeR: [0.25, 0, 0], weapon: [0.6, 0, 0] } },
   // The blade lit through a blow (pass 425, the combo's judges: "the blade is a thin line"): from `lead` of the wind-up's
   // end through the follow-through the cutlass burns `color` at `emissive`, fading over `fade` of the recovery; a combo
   // deep in its count burns up to `flow` times more (the same climb as the hit marks', js/hit-marks.js).
@@ -175,7 +189,7 @@ const ANIM_SETTINGS = {
   hitMarks: {
     light: { color: 0xe6f2ff, length: 1.6, width: 0.045, show: 0.2, boost: 1.6, sparks: 16 },
     heavy: { color: 0xffbe5a, length: 2.5, width: 0.08, show: 0.32, boost: 1.9, sparks: 34 },
-    stunFlare: { color: 0xfff0d0, size: 1.4 },   // (pass 428) the stun's blunt star at the pommel's contact (js/hit-marks.js stunBurst)
+    stunFlare: { color: 0xfff0d0, size: 1.4, wave: 0.7, dust: 8 },   // (pass 428) the stun's blunt star at contact (js/hit-marks.js stunBurst); (pass 438) its shock's strength and the dust puffs at the foe's feet
     draw: 0.04, dust: { puffs: 10, radius: 1.1, scorch: 2.2 },
     flatBelow: 0.04, flatTilt: 0.12,   // a thrust whose path spans less than that much of the screen's width is drawn at flatTilt rad
     // (pass 425, the combo's judges: "a stun the eye can see") a stunned foe wears a ring of `stars` small stars over its

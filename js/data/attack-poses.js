@@ -563,25 +563,69 @@ ATTACK_POSES.playerLeapSpin = {
               armR: [-1.0, 0, -1.6], elbowR: [0.08, 0, 0], weapon: [1.2, 0, -0.4], armL: [0.55, 0, 0.7], elbowL: [-0.3, 0, 0] },
   }],
 };
-// The stun (E): a pommel strike. The sword hand drawn back by his ribs, the point laid back past his shoulder, then the
-// hilt punched straight into the foe's face with a short hop step and the shoulder behind it; the free arm flung back.
+// The stun (E): a shoulder barge (pass 438; BACKLOG "Cut (pass 428)": from the camera behind him the pommel punch read as a
+// raised hand). He drops his weight and turns his left shoulder to the foe, the free forearm braced across his chest and
+// the blade swung back out to his right, then drives the whole body in at the ankles, shoulder first: from behind, a
+// body tipped hard forward into the foe with the blade flung out behind it, a shape no cut makes.
 ATTACK_POSES.playerStun = {
-  // (pass 428, the stun's judges: "arm tucked by his chest, no thrust") upright, and the punch goes out at arm's length:
-  // the blade hanging straight down from the fist (laid along the arm it read as a sword raised to the sky), the fist driven out past his right side into the foe (where the camera behind him sees it), the elbow locked, the shoulder behind it and the free arm flung back the other way.
-  ease: { windup: 'outCubic', active: 'inCubic', follow: 'outCubic', recovery: 'inOutCubic' },
-  lag: { armR: 0, elbowR: 0.03, weapon: 0.03 },
+  ease: { windup: 'outCubic', active: 'outExpo', follow: 'outCubic', recovery: 'inOutCubic' },
+  lag: { armR: 0.04, elbowR: 0.06, weapon: 0.08 },
   hits: [{
-    // the hand already on its way out as the wind-up ends: a big body meets the pommel the moment it starts, and the
-    // hit-pause holds that frame, so it must already read as a punch
-    windup: { crouch: 0.03, lean: -0.04, legL: [-0.2, 0, 0], legR: [0.2, 0, 0], kneeR: [0.1, 0, 0], spin: [0, 0.1, 0], chest: [-0.04, 0.05, 0.03],
-              neck: [0, 0, 0], head: [0, 0, 0], armR: [-1.25, 0, -0.75], elbowR: [-0.6, 0, 0], weapon: [3.0, 0, 0],
-              armL: [-1.3, 0, 0.35], elbowL: [-0.2, 0, 0] },
-    strike: { crouch: 0.06, lean: 0.06, legL: [-0.4, 0, 0], kneeL: [0.25, 0, 0], legR: [0.3, 0, 0], kneeR: [0.05, 0, 0], spin: [0, 0.3, 0],
-              chest: [0.02, 0.15, 0], neck: [0, -0.2, 0], head: [0, -0.25, 0], armR: [-1.4, 0, -0.55], elbowR: [0, 0, 0],
-              weapon: [3.0, 0, 0], armL: [0.6, 0, 0.9], elbowL: [-0.1, 0, 0] },
-    follow: { crouch: 0.07, lean: 0.07, legL: [-0.42, 0, 0], kneeL: [0.26, 0, 0], legR: [0.32, 0, 0], kneeR: [0.05, 0, 0], spin: [0, 0.33, 0],
-              chest: [0.02, 0.17, 0], neck: [0, -0.22, 0], head: [0, -0.27, 0], armR: [-1.38, 0, -0.57], elbowR: [-0.05, 0, 0],
-              weapon: [3.0, 0, 0], armL: [0.65, 0, 0.95], elbowL: [-0.05, 0, 0] },
+    // the gather (an in-between key), then the wind-up ends already driving in: a big body meets the shoulder the moment
+    // the strike starts, and the hit-pause holds that frame, so it must already read as the barge
+    windup: { crouch: 0.08, lean: 0.12, tip: [0.2, 0, 0], legL: [-0.55, 0, 0.04], kneeL: [0.45, 0, 0], legR: [0.45, 0, -0.06], kneeR: [0.15, 0, 0],
+              spin: [0, -1.0, 0], chest: [0.1, -0.3, 0], neck: [0, 0.58, 0], head: [0.08, 0.62, 0],
+              armL: [-0.85, 0, -0.05], elbowL: [-1.85, 0, 0], armR: [0.9, 0, -1.1], elbowR: [-0.15, 0, 0], weapon: [0.35, 0, 0] },
+    via: { windup: [{ t: 0.45, crouch: 0.12, lean: 0.02, tip: [0.02, 0, 0], legL: [-0.2, 0, 0.04], kneeL: [0.4, 0, 0], legR: [0.25, 0, -0.06], kneeR: [0.35, 0, 0],
+                      spin: [0, -0.85, 0], chest: [0.06, -0.25, 0], neck: [0, 0.5, 0], head: [0, 0.55, 0],
+                      armL: [-0.5, 0, 0.15], elbowL: [-1.95, 0, 0], armR: [0.5, 0, -0.6], elbowR: [-0.4, 0, 0], weapon: [0.6, 0, 0] }] },
+    strike: { crouch: 0.06, lean: 0.18, tip: [0.32, 0, 0], legL: [-0.7, 0, 0.04], kneeL: [0.45, 0, 0], legR: [0.55, 0, -0.06], kneeR: [0.05, 0, 0],
+              spin: [0, -1.05, 0], chest: [0.12, -0.3, 0], neck: [0, 0.6, 0], head: [0.1, 0.65, 0],
+              armL: [-0.95, 0, -0.1], elbowL: [-1.8, 0, 0], armR: [1.0, 0, -1.15], elbowR: [-0.1, 0, 0], weapon: [0.3, 0, 0] },
+    follow: { crouch: 0.06, lean: 0.2, tip: [0.34, 0, 0], legL: [-0.72, 0, 0.04], kneeL: [0.46, 0, 0], legR: [0.57, 0, -0.06], kneeR: [0.05, 0, 0],
+              spin: [0, -1.1, 0], chest: [0.13, -0.32, 0], neck: [0, 0.62, 0], head: [0.1, 0.67, 0],
+              armL: [-0.97, 0, -0.1], elbowL: [-1.78, 0, 0], armR: [1.05, 0, -1.2], elbowR: [-0.1, 0, 0], weapon: [0.3, 0, 0] },
+  }],
+};
+// Endings that read (pass 438; the combo's judges, pass 428: "the kick, leap, slide and leaping spin still end low"). Any
+// crouch bends the knees hard (a small drop of the hips is a deep bend, Rig.crouch) and the fighting stance the recovery
+// eases into is crouched itself, so a move that lands low reads as a kneel to its end. Each now finishes on a tall shape
+// of its own, legs straight under him, held into the recovery (an in-between key, `via`) before the guard takes him: the
+// leaping cut and the leaping spin rise out of the landing with the blade raised high, the slide springs up with the
+// blade flung out flat to his right; the kick keeps its leg out through the follow-through (pass 425), then plants and
+// stands with the blade out low at his right.
+{
+  const end = (pose, E, hold) => { const h = ATTACK_POSES[pose].hits[0]; if (!hold) h.follow = { ...E }; const { tip, ...held } = E; h.via = { recovery: [{ t: hold || 0.3, ...held }] }; };
+  end('playerKick', { crouch: 0, lean: -0.04, legL: [-0.15, 0, 0.06], kneeL: [0.05, 0, 0], legR: [0.18, 0, -0.08], kneeR: [0.05, 0, 0],
+    spin: [0, -0.35, 0], chest: [-0.04, -0.2, 0], neck: [0, 0.2, 0], head: [0, 0.22, 0],
+    armR: [-0.95, 0, -1.15], elbowR: [0, 0, 0], weapon: [0.95, 0, 0], armL: [-1.2, 0, 0.45], elbowL: [-0.3, 0, 0] }, 0.3);
+  end('playerLeap', { crouch: 0, lean: -0.06, legL: [-0.3, 0, 0.12], kneeL: [0.05, 0, 0], legR: [0.3, 0, -0.12], kneeR: [0.05, 0, 0],
+    spin: [0, -0.25, 0], chest: [-0.1, -0.1, 0], neck: [-0.05, 0.1, 0], head: [-0.08, 0.1, 0],
+    armR: [-2.5, 0, -0.65], elbowR: [-0.1, 0, 0], weapon: [-0.3, 0, 0], armL: [-0.3, 0, 1.1], elbowL: [-0.15, 0, 0] });
+  end('playerSlide', { crouch: 0, lean: -0.02, legL: [-0.25, 0, 0.1], kneeL: [0.05, 0, 0], legR: [0.25, 0, -0.1], kneeR: [0.05, 0, 0],
+    spin: [0, -0.55, 0], chest: [0, -0.35, 0], neck: [0, 0.35, 0], head: [0, 0.4, 0],
+    armR: [-1.5, 0, -1.2], elbowR: [0, 0, 0], weapon: [1.4, 0, 0], armL: [0.25, 0, 1.05], elbowL: [-0.1, 0, 0] });
+  end('playerLeapSpin', { tip: [0, -2 * Math.PI + 0.05, 0], crouch: 0, lean: -0.08, legL: [-0.38, 0, 0.2], kneeL: [0.05, 0, 0], legR: [0.32, 0, -0.2], kneeR: [0.05, 0, 0],
+    spin: [0, -0.3, 0], chest: [-0.12, -0.15, 0], neck: [-0.05, 0.15, 0], head: [-0.1, 0.15, 0],
+    armR: [-2.65, 0, -0.9], elbowR: [-0.15, 0, 0], weapon: [0, 0, 0], armL: [-0.4, 0, 1.2], elbowL: [-0.2, 0, 0] });
+}
+// The takedown (pass 438, the combo's judges: "the takedown reads as a dark crouched hunch"): the Finishing Blow's timing
+// with a figure of its own for the combo's payoff, tall where the counter's draw cut crouches (js/finisher.js
+// executePose). Up on his toes with the blade raised high over his hat in both hands, then driven down through the foe
+// in a long stride, rising out of it with the blade flung out to his right: a tall line, then a T, from behind.
+ATTACK_POSES.takedownStrike = {
+  ease: { windup: 'outCubic', active: 'outExpo', follow: 'outCubic', recovery: 'inOutCubic' },
+  lag: { weapon: 0.08, armR: 0.04, elbowR: 0.06 },
+  hits: [{
+    windup: { crouch: 0, lean: -0.15, tip: [-0.05, 0, 0], legL: [-0.15, 0, 0.05], legR: [0.12, 0, -0.05], kneeR: [0.05, 0, 0],
+              spin: [0, -0.2, 0], chest: [-0.25, -0.1, 0], neck: [-0.1, 0.1, 0], head: [-0.15, 0.1, 0],
+              armR: [-3.0, 0, -0.35], elbowR: [-0.3, 0, 0], weapon: [-0.15, 0, 0], armL: [-2.6, 0, 0.45], elbowL: [-0.5, 0, 0] },
+    strike: { crouch: 0.1, lean: 0.22, tip: [0.12, 0, 0], legL: [-0.55, 0, 0.05], kneeL: [0.35, 0, 0], legR: [0.4, 0, -0.05], kneeR: [0.05, 0, 0],
+              spin: [0, 0.1, 0], chest: [0.15, 0.05, 0], neck: [0.1, 0, 0], head: [0.05, 0, 0],
+              armR: [-1.05, 0, -0.2], elbowR: [0, 0, 0], weapon: [1.1, 0, 0], armL: [-0.9, 0, 0.3], elbowL: [-0.4, 0, 0] },
+    follow: { crouch: 0.02, lean: 0, legL: [-0.4, 0, 0.08], kneeL: [0.1, 0, 0], legR: [0.35, 0, -0.08], kneeR: [0.05, 0, 0],
+              spin: [0, -0.4, 0], chest: [-0.05, -0.3, 0], neck: [0, 0.3, 0], head: [0, 0.35, 0],
+              armR: [-1.45, 0, -1.2], elbowR: [0, 0, 0], weapon: [1.4, 0, 0], armL: [0.3, 0, 1.0], elbowL: [-0.1, 0, 0] },
   }],
 };
 

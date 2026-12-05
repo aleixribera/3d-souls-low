@@ -109,6 +109,12 @@ should be very well supported, copy Batman and Shadow of War inputs").
   (`combo*` poses, `js/data/attack-poses.js`); the count draws them small and clean on a fresh combo and wide on a long
   one (`ANIM_SETTINGS.comboGrowth`, drawing only); finishers turn (one spin, then two), leap and lunge in the air. The
   young pirate's sleeves cut close, his fists a person's size, his cutlass longer (`tools/blender/young_pirate.py`).
+- The stun seen from behind (pass 438): a shoulder barge (`playerStun`), the body tipped hard into the foe with the blade
+  flung out behind; the foe is thrown back with its arms (and shield or door) flung wide, then slumps dazed
+  (`stunReelPose`, `ANIM_SETTINGS.stunReel`), a shock and dust at contact. A cut turned by a guard holds the blade where it
+  met it (`rebound.cut`) and the spark sits on the blade at the guard's face (`CONFIG.VISUALS.ultra.clang`). The kick,
+  leap, slide and leaping spin end on tall shapes of their own. The HUD names the takedown only with a foe in reach
+  (`Player.takedownInReach`); E with none is the plain stun. Frames: `node tools/combo-sheet.cjs <dir> stun`.
 
 ## Healing, no magic
 

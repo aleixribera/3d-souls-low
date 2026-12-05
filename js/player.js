@@ -287,6 +287,17 @@ class Player {
     if (!this.takedownReady()) return null;   // (the first eligible one: a dummy nearer than the foe is passed over)
     return this.zipTarget(mv, enemies, e => e.alive() && !e.training && !e.invulnerable() && e.state !== ES.EXECUTED);
   }
+  // (pass 438) Whether the stun key would be the takedown now, with any push: the combo ready and a foe it can take within
+  // the zip's reach (a full combo with none at hand is the plain stun). The HUD names the takedown only then. Allocates nothing.
+  takedownInReach(enemies) {
+    if (!this.takedownReady()) return false;
+    const Z = CONFIG.player.zip;
+    for (const e of enemies || []) {
+      if (!e.alive() || (e.awake && !e.awake()) || e.npc || e.training || e.invulnerable() || e.state === ES.EXECUTED || Math.abs((e.y || 0) - this.y) > Z.levelGap) continue;
+      if (Math.hypot(e.x - this.x, e.z - this.z) - (e.radius || 0) <= Z.range && !gateBetween(this, e)) return true;   // as findEnemies reaches (zipTarget)
+    }
+    return false;
+  }
   // The takedown (pass 420): the Finishing Blow on `e` (js/finisher.js), a crowd foe downed by it; it spends the combo's
   // count toward the next. Online the server checks the claim and grants it (Simulation.takedown).
   takedown(e) {
@@ -361,6 +372,7 @@ class Player {
     if (this.state !== PS.ATTACK || this.charge === 1 || this.rebounded) return;
     const R = CONFIG.player.rebound, a = this.attack;
     let r0 = 0; for (const h of a.hits) r0 += h.startup + h.active + (h.follow || 0);
+    this.reboundAt = this.attackT < r0 ? this.attackT : null;   // (pass 438, drawing only) where in the swing the blade met the guard (js/player-pose.js); none when it comes late (online, past the blow)
     this.attackT = Math.max(this.attackT, r0); this.hitbox = null;
     this.rebounded = true; this.reboundK = 1; this.blowTouched = true; this.whiffed = false;
     this.comboFrom = null; this.closeCounter();

@@ -7,7 +7,8 @@
 //   flow    a real combo through a crowd of six: attack pressed foe to foe (near and far), the HUD's count climbing;
 //           page frames at a few counts (combo-flow-<n>.jpg), a finisher early and one deep in it (combo-flow-finisher-low|high.jpg), the takedown with the combo ready (combo-takedown-*.jpg),
 //           and the stun on the Door Brute behind his door (combo-stun-*.jpg)
-// Usage: node tools/browser-lock.cjs run <pass> -- node tools/combo-sheet.cjs [dir=docs/scorecard/now] [moves|flow|all]
+//   stun    only those stun frames (pass 438)
+// Usage: node tools/browser-lock.cjs run <pass> -- node tools/combo-sheet.cjs [dir=docs/scorecard/now] [moves|flow|stun|all]
 //   MOVES=<id,id> a few moves only; PATCH=<file.js> run in the page first (a pose tried before it is written)
 require('../tests/low-priority.cjs');
 const fs = require('node:fs');
@@ -67,6 +68,24 @@ const MOVES = (process.env.MOVES || 'light,light2,light3,kick,light4,risingCut,l
       C.home(); C.step(30);
     });
 
+    // the stun: the Door Brute, door up, before him; a cut clangs, the stun reels him open (in `flow`, or alone: `stun`)
+    async function stunFrames() {
+      await page.evaluate(() => {
+        const C = window.__cs, p = Game.player; C.home(); C.park(); p.breakCombo('test');
+        const B = Game.enemies.find(e => e.def.id === 'doorBrute'); C.revive(B); C.put(B, 0.2, 2.6); B.setState(ES.CHASE); C.step(20); C.home(); Game.updateCamera(0, true); C.step(4);
+        // each frame on the step its blow meets him ('strike' on the Brute), one step on for the mark to show
+        C.met = null; if (!C.watch) { C.watch = true; events.on('strike', d => { if (d.target === B) C.met = d.blocked ? 'clang' : 'struck'; }); }
+        C.until = (n, want) => { for (let i = 0; i < n && C.met !== want; i++) C.step(1); C.step(1); };
+        B.setState(ES.CHASE); B.stepIn = false; B.thinkOff = B.update; B.update = () => {};
+        B.yaw -= 0.5;   // held, door up (close in, he lowers it to step in); (pass 428) turned a little so the door, not his chest, meets the cut
+        C.mv = { x: Math.sin(0.2), z: Math.cos(0.2), has: true }; C.press('light'); C.until(60, 'clang'); C.mv = null; B.update = B.thinkOff;   // (pass 428, the judges: "the cut doesn't visibly meet the door") the frame on the step after the clang, the blade at the door
+      });
+      await page.screenshot({ path: path.join(dir, 'combo-stun-1-clang.jpg'), type: 'jpeg', quality: 82 });
+      await page.evaluate(() => { const C = window.__cs, p = Game.player; for (let n = 0; n < 60 && p.state === PS.ATTACK; n++) C.step(1); C.step(10); C.met = null; C.mv = { x: Math.sin(0.2), z: Math.cos(0.2), has: true }; C.press('stun'); C.until(40, 'struck'); C.step(4); C.mv = null; /* (pass 438) the barge held at contact by the hit-pause */ });
+      await page.screenshot({ path: path.join(dir, 'combo-stun-2-barge.jpg'), type: 'jpeg', quality: 82 });
+      await page.evaluate(() => window.__cs.step(24));
+      await page.screenshot({ path: path.join(dir, 'combo-stun-3-reeling.jpg'), type: 'jpeg', quality: 82 });
+    }
     if (what === 'all' || what === 'moves') {
       // ---- moves: five moments of each, cropped round the player ----
       const rows = [];
@@ -153,24 +172,10 @@ const MOVES = (process.env.MOVES || 'light,light2,light3,kick,light4,risingCut,l
       await page.evaluate(() => window.__cs.step(26));
       await page.screenshot({ path: path.join(dir, 'combo-takedown-2.jpg'), type: 'jpeg', quality: 82 });
       await page.evaluate(() => window.__cs.step(60));
-      // the stun: the Door Brute, door up, before him; a cut clangs, the stun reels him open
-      await page.evaluate(() => {
-        const C = window.__cs, p = Game.player; C.home(); C.park(); p.breakCombo('test');
-        const B = Game.enemies.find(e => e.def.id === 'doorBrute'); C.revive(B); C.put(B, 0.2, 2.6); B.setState(ES.CHASE); C.step(20); C.home(); Game.updateCamera(0, true); C.step(4);
-        // each frame on the step its blow meets him ('strike' on the Brute), one step on for the mark to show
-        C.met = null; if (!C.watch) { C.watch = true; events.on('strike', d => { if (d.target === B) C.met = d.blocked ? 'clang' : 'struck'; }); }
-        C.until = (n, want) => { for (let i = 0; i < n && C.met !== want; i++) C.step(1); C.step(1); };
-        B.setState(ES.CHASE); B.stepIn = false; B.thinkOff = B.update; B.update = () => {};
-        B.yaw -= 0.5;   // held, door up (close in, he lowers it to step in); (pass 428) turned a little so the door, not his chest, meets the cut
-        C.mv = { x: Math.sin(0.2), z: Math.cos(0.2), has: true }; C.press('light'); C.until(60, 'clang'); C.mv = null; B.update = B.thinkOff;   // (pass 428, the judges: "the cut doesn't visibly meet the door") the frame on the step after the clang, the blade at the door
-      });
-      await page.screenshot({ path: path.join(dir, 'combo-stun-1-clang.jpg'), type: 'jpeg', quality: 82 });
-      await page.evaluate(() => { const C = window.__cs, p = Game.player; for (let n = 0; n < 60 && p.state === PS.ATTACK; n++) C.step(1); C.step(10); C.met = null; C.mv = { x: Math.sin(0.2), z: Math.cos(0.2), has: true }; C.press('stun'); C.until(40, 'struck'); C.step(4); C.mv = null; /* (pass 428) on to the punch out at arm's length: the brute's bulk meets it as it starts */ });
-      await page.screenshot({ path: path.join(dir, 'combo-stun-2-pommel.jpg'), type: 'jpeg', quality: 82 });
-      await page.evaluate(() => window.__cs.step(24));
-      await page.screenshot({ path: path.join(dir, 'combo-stun-3-reeling.jpg'), type: 'jpeg', quality: 82 });
+      await stunFrames();
       console.log('events:\n  ' + (await page.evaluate(() => window.__cs.log)).join('\n  '));
     }
+    if (what === 'stun') { await stunFrames(); console.log('events: ' + (await page.evaluate(() => window.__cs.log)).join(' | ')); }
     console.log(errors.length ? 'page errors: ' + errors.join(' | ') : 'console clean');
     if (errors.length) process.exitCode = 1;
   } finally { await browser.close(); app.server.close(); app.close?.(); }

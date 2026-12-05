@@ -84,6 +84,9 @@ function hopLift(r, a, tt) {
   r.spin.position.y += y;
 }
 // The hip's height over one foot, in leg segments: thigh at `a`, knee bent `k`, the body tipped by atan(tn) at the feet.
+// (pass 438) a move with a turn at the feet (`tip`: a spin) is not held at a clang: blending its turn back would unwind it the long way
+const TURNS = new Map();
+function turnsAtFeet(a) { let t = TURNS.get(a.pose); if (t === undefined) { t = ATTACK_POSES[a.pose].hits.some(h => ['windup', 'strike', 'follow'].some(k => h[k] && h[k].tip)); TURNS.set(a.pose, t); } return t; }
 function footReach(a, k, tn) { return Math.cos(a) + Math.cos(a + k) - (Math.sin(a) + Math.sin(a + k)) * tn; }
 // A landing with weight (pass 92): the knees give under the fall and come back up (visual clock `ldAge` on the rig).
 function landPose(p, r, dt) {
@@ -234,7 +237,9 @@ function drawCounterGlow(r, k) {
 // the cutlass burns on top of its own light, so the game camera sees steel, not a dark line; a long combo burns brighter.
 function bladeLit(p, r) {
   const B = ANIM_SETTINGS.bladeLit, a = p.attack;
-  if (p.state !== PS.ATTACK || !a || !a.pose) return;
+  // A takedown (EXECUTE) runs the finisher's clock: its blade burns through it too, long and lit (pass 438).
+  const on = p.state === PS.ATTACK || (p.state === PS.EXECUTE && p.exec && p.exec.takedown);
+  if (!on || !a || !a.pose || !a.hits) return;
   const w = a.hits[0].startup, t = p.attackT;
   let end = 0; for (let i = 0; i < a.hits.length; i++) end += a.hits[i].startup + a.hits[i].active + (a.hits[i].follow || 0);
   const k = t < w ? clamp((t / w - (1 - B.lead)) / B.lead, 0, 1) : t < end ? 1 : 1 - clamp((t - end) / (a.recovery * B.fade), 0, 1);
@@ -352,7 +357,15 @@ Player.prototype.pose = function (tt, ctx) {
         const k = ch ? this.chargeT / ch.hold : 0;
         // (pass 428) the combo's count draws its moves: a fresh combo small and clean, a long one wide (comboGrowth)
         const G = ANIM_SETTINGS.comboGrowth, amp = this.attack.combo ? G.low + (G.high - G.low) * comboFlow(this) + (this.attack.combo.finisher ? G.finisher : 0) : 1;
-        glint = poseAttackKeys(r, this.attack, at, k, this.chainPose, ANIM_SETTINGS.playerEase, amp);
+        // (pass 438; BACKLOG "Cut (pass 428)": "the clang's cut misses the door's face") a blow turned by a guard jumps its
+        // clock to the recovery (Player.rebound), which drew the blade already swung through past the guard; the drawing
+        // holds the blade where it met the guard (`cut` of the strike on from the contact) and lets it go as the bounce fades
+        const RB = ANIM_SETTINGS.rebound, hold = this.rebounded && this.reboundAt != null && !turnsAtFeet(this.attack) ? EASE.inOutSine(clamp(this.reboundK / RB.release, 0, 1)) : 0;
+        if (hold > 0.001) {
+          const tl = attackTimeline(this.attack, this.reboundAt), h = this.attack.hits[tl.hitIndex];
+          poseAttackKeys(r, this.attack, this.reboundAt + (tl.phase === PHASE.STARTUP ? 0 : RB.cut * h.active), 0, this.chainPose, ANIM_SETTINGS.playerEase, amp, hold);
+        }
+        glint = poseAttackKeys(r, this.attack, at, k, this.chainPose, ANIM_SETTINGS.playerEase, amp, 1 - hold);
         swingCarry(r, this.attack, at);   // (pass 218) the body's weight into the blow and the swing carried on past it
         if (this.attack.hop) hopLift(r, this.attack, at);   // (pass 420) a leaping move leaves the deck
         // (pass 253) the sword arm carried out to his right, so the game's camera behind him sees the blade (an overhead

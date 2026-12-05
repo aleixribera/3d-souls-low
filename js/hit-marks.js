@@ -83,6 +83,11 @@ const hitMarks = (() => {
     const r = (d.target.radius || 0.5) * 0.6;
     spot.x = d.at.x - dir[0] * r; spot.y = d.at.y; spot.z = d.at.z - dir[2] * r;
     ultraFx.flare(spot, K.stunFlare.color, K.stunFlare.size * (reducedMotion() ? 0.6 : 1));
+    // (pass 438, the barge) the blow's weight on the foe: a shock in the air where the shoulder met him (no screen flash;
+    // off under reduced motion, ultraPost.wave) and dust kicked up round his feet as he is driven back
+    if (typeof ultraPost !== 'undefined') ultraPost.wave(spot, K.stunFlare.wave, 0.8);
+    const t = d.target, g = ultraFx.groundBelow(t.x, t.y, t.z);
+    ultraFx.dustRing(t.x, g, t.z, K.stunFlare.dust, (t.radius || 0.5) * 1.6, undefined, 0.9);
   }
   const back = [0, 0, 0];
   function render() {

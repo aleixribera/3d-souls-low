@@ -198,7 +198,13 @@ function crackGuard(e, from) {
 }
 
 // The striker's pose through the Finishing Blow (from Player.pose): the `finisher` key poses. Visual only.
+// (pass 438) a takedown draws the same blow (its timing, its cuts) with its own tall figure (ATTACK_POSES.takedownStrike)
+let takedownLook = null;
 function executePose(r, p, at) {
+  if (p.exec && p.exec.takedown && p.attack && p.attack.id === 'finisher') {
+    if (!takedownLook || takedownLook.from !== p.attack) takedownLook = { ...p.attack, pose: 'takedownStrike', from: p.attack };
+    return poseAttackKeys(r, takedownLook, at);
+  }
   return poseAttackKeys(r, p.attack, at);
 }
 

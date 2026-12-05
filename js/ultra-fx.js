@@ -484,7 +484,31 @@ void main() {
     if (!on()) return;
     try { fn(d); } catch (e) { warnOnce(`Ultra effect for "${type}" failed: ${e.message}`); }
   });
-  const clangAt = new THREE.Vector3();
+  const clangDue = { w: null, t: null, k: 0, dx: 0, dz: 0 }, clangDir = [0, 0.3, 0];
+  function clangBurst(sp, k, dx, dz, mine) {
+    clangDir[0] = -dx; clangDir[2] = -dz;
+    sparkBurst(sp, Math.round((mine ? 44 : 26) + 50 * k), 'clash', clangDir, 0.35, (mine ? 1.05 : 0.8) + 0.5 * k);
+    flare(sp, 0xffd890, 1.4 + 1.6 * k); flashAt(sp, 0xffa040, 5 + 10 * k, 6 + 4 * k);
+  }
+  const clangAt = new THREE.Vector3(), bladeAt = new THREE.Vector3(), guardAt = new THREE.Vector3();
+  // Where steel meets the guard: of the foe's forearm (what a shield or a door hangs on) and its weapon, the one nearer the
+  // player's blade, out `U.clang.face` m toward him; the blade's point nearest it; the spark `onGuard` of the way onto it.
+  function clangSpot(w, t) {
+    const C = U.clang; w.updateWorldMatrix(true, false);
+    const r = t && t.rig, g = r && [r.elbowL, r.weapon].filter(Boolean);
+    clangAt.set(0, 0, C.blade[1]).applyMatrix4(w.matrixWorld);
+    if (!g || !g.length) return clangAt;
+    let best = Infinity, guard = null;
+    for (const b of g) { b.updateWorldMatrix(true, false); guardAt.setFromMatrixPosition(b.matrixWorld); const l = guardAt.distanceTo(clangAt); if (l < best) { best = l; guard = b; } }
+    guardAt.setFromMatrixPosition(guard.matrixWorld);
+    { const dx = w.matrixWorld.elements[12] - guardAt.x, dz = w.matrixWorld.elements[14] - guardAt.z, l = Math.hypot(dx, dz) || 1; guardAt.x += dx / l * C.face; guardAt.z += dz / l * C.face; }   // out to the guard's face, toward him
+    best = Infinity;
+    for (let i = 0; i <= 8; i++) {
+      bladeAt.set(0, 0, C.blade[0] + (C.blade[1] - C.blade[0]) * i / 8).applyMatrix4(w.matrixWorld);
+      const l = bladeAt.distanceTo(guardAt); if (l < best) { best = l; clangAt.copy(bladeAt); }
+    }
+    return clangAt.lerp(guardAt, C.onGuard);
+  }
   when('strike', d => {
     const dmg = d.strike.damage || 10, k = clamp((dmg - H.light) / (H.heavy - H.light), 0, 1), at = d.at, toPlayer = d.target === Game.player;
     const dir = dirOf(d.attacker, d.target);
@@ -493,9 +517,13 @@ void main() {
       const mine = d.attacker === Game.player;
       // (pass 425, the combo's judges: "the spark is at the door's corner, away from the weapon") the player's clang
       // bursts on his own blade, where steel meets the guard, not at the hit volume's contact point
-      const w = mine && d.attacker.rig && d.attacker.rig.weapon, sp = w ? (w.updateWorldMatrix(true, false), clangAt.set(0, 0, 0.85).applyMatrix4(w.matrixWorld)) : at;
-      sparkBurst(sp, Math.round((mine ? 44 : 26) + 50 * k), 'clash', [-dir[0], 0.3, -dir[2]], 0.35, (mine ? 1.05 : 0.8) + 0.5 * k);
-      flare(sp, 0xffd890, 1.4 + 1.6 * k); flashAt(sp, 0xffa040, 5 + 10 * k, 6 + 4 * k);
+      // (pass 438; BACKLOG "Cut (pass 428)": "the clang's cut misses the door's face") on the point of his blade nearest
+      // the guard that turned it (a shield or door on the foe's forearm, or its weapon), pulled onto the guard's face. The
+      // blow's step has not drawn him yet (the drawing holds his blade where it met the guard, js/player-pose.js), so his
+      // spark waits for the next drawn frame (frameUpdate), where the blade is
+      const w = mine && d.attacker.rig && d.attacker.rig.weapon;
+      if (w) { clangDue.w = w; clangDue.t = d.target; clangDue.k = k; clangDue.dx = dir[0]; clangDue.dz = dir[2]; }
+      else clangBurst(at, k, dir[0], dir[2], mine);
       puff(at.x, at.y, at.z, U.puffs.dust, 0.3, 1.0, 0.6, null, 0.25);
       if (k > 0.5) ultraPost.wave(at, 0.5 * k, 0.6);
       return;
@@ -644,6 +672,7 @@ void main() {
   // ---- each frame ------------------------------------------------------------------------------------------------------------
   const bodyFx = new WeakMap();   // per body: aura and dust timers, last state
   function clearEffects() {
+    clangDue.w = clangDue.t = null;
     for (const p of [sparks, drops, motes, puffs]) p.clear();
     chunks.length = grinding.length = 0;
     for (const r of ribbons) r.clear();
@@ -663,6 +692,7 @@ void main() {
     const active = on();
     if (!active) return;
     const dt = effectSlots.dt();
+    if (clangDue.w) { clangBurst(clangSpot(clangDue.w, clangDue.t), clangDue.k, clangDue.dx, clangDue.dz, true); clangDue.w = clangDue.t = null; }   // (pass 438) the player's clang, on his drawn blade
     const fogC = scene.fog ? scene.fog.color : col.set(0);
     for (const m of fogged) m.uniforms.uFogC.value.copy(fogC);
     const cam = camera.position;

@@ -93,13 +93,17 @@ function validateData({ visual = true } = {}) {
     need(Bl && Number.isInteger(Bl.color) && Bl.emissive > 0 && Bl.emissive <= 4 && Bl.lead > 0 && Bl.lead <= 1 && Bl.fade > 0 && Bl.fade <= 1 && Bl.flow >= 0 && Bl.flow <= 3,
       'ANIM_SETTINGS.bladeLit: a colour, emissive (above 0, at most 4), lead and fade (shares, above 0 up to 1) and flow (0 to 3).');
     const Rbp = A.rebound;   // pass 316: the clang's bounce
-    need(Rbp && Rbp.snap > 0 && Rbp.snap < 1 && ['lean', 'arm', 'armOut', 'elbow', 'head', 'blade', 'step', 'knee', 'trail', 'crouch'].every(k => Number.isFinite(Rbp[k]) && Math.abs(Rbp[k]) <= 2),
-      'ANIM_SETTINGS.rebound: snap (0 to 1) and lean, arm, armOut, elbow, head, blade, step, knee, trail and crouch (rad, at most 2 either way).');
+    need(Rbp && Rbp.snap > 0 && Rbp.snap < 1 && Rbp.cut >= 0 && Rbp.cut <= 1 && Rbp.release > 0 && Rbp.release <= 1 && ['lean', 'arm', 'armOut', 'elbow', 'head', 'blade', 'step', 'knee', 'trail', 'crouch'].every(k => Number.isFinite(Rbp[k]) && Math.abs(Rbp[k]) <= 2),
+      'ANIM_SETTINGS.rebound: snap, cut and release (0 to 1) and lean, arm, armOut, elbow, head, blade, step, knee, trail and crouch (rad, at most 2 either way).');
     const Cf = A.counterFx, hex = c => Number.isInteger(c) && c >= 0 && c <= 0xffffff, pos = v => typeof v === 'number' && v > 0 && v < 20;
     const Hm = A.hitMarks, hmOk = P => P && hex(P.color) && pos(P.length) && pos(P.width) && P.show > 0 && P.show < 1 && pos(P.boost) && Number.isInteger(P.sparks) && P.sparks >= 0;
     need(Hm && hmOk(Hm.light) && hmOk(Hm.heavy) && Hm.draw > 0 && Hm.draw < Hm.light.show && Hm.dust && Number.isInteger(Hm.dust.puffs) && pos(Hm.dust.radius) && pos(Hm.dust.scorch) && Hm.flatBelow >= 0 && Hm.flatBelow < 1 && Math.abs(Hm.flatTilt) < 1.6,
       'ANIM_SETTINGS.hitMarks: light and heavy (colour, length and width m, show under 1 s, boost, a whole count of sparks), draw (s, shorter than a light\'s show) dust (puffs, radius m, scorch m), flatBelow (0 to 1) and flatTilt (rad).');
-    need(Hm && Hm.stunFlare && hex(Hm.stunFlare.color) && pos(Hm.stunFlare.size), 'ANIM_SETTINGS.hitMarks.stunFlare: a colour and a size (m), the star at the stun hit (pass 428).');
+    need(Hm && Hm.stunFlare && hex(Hm.stunFlare.color) && pos(Hm.stunFlare.size) && Hm.stunFlare.wave >= 0 && Hm.stunFlare.wave <= 2 && Number.isInteger(Hm.stunFlare.dust) && Hm.stunFlare.dust >= 0,
+      'ANIM_SETTINGS.hitMarks.stunFlare: a colour and a size (m), the star at the stun hit (pass 428); wave (0 to 2) and a whole count of dust puffs (pass 438).');
+    const Sr = A.stunReel, srPose = q => q && typeof q === 'object' && Object.entries(q).every(([b, v]) => (b === 'crouch' || b === 'lean') ? Number.isFinite(v) : POSE_BONES.includes(b) && Array.isArray(v) && v.length === 3 && v.every(Number.isFinite));
+    need(Sr && ['snap', 'hold', 'settle', 'out'].every(k => Sr[k] > 0 && Sr[k] < 2) && Sr.snap <= Sr.hold && Sr.pop >= 0 && Sr.pop <= 1 && Sr.sway >= 0 && Sr.swayAmp >= 0 && Sr.swayAmp < 1 && srPose(Sr.back) && srPose(Sr.slump),
+      'ANIM_SETTINGS.stunReel (pass 438): pop (0 to 1), snap, hold, settle and out (s, under 2; snap no later than hold), sway (rad/s), swayAmp (rad, under 1), and back and slump key poses (bones as [x, y, z], crouch and lean numbers).');
     const Cgr = A.comboGrowth;   // pass 428: the combo's moves drawn by its count
     need(Cgr && Cgr.low > 0 && Cgr.high >= Cgr.low && Cgr.high < 3 && Cgr.finisher >= 0 && Cgr.finisher < 1,
       'ANIM_SETTINGS.comboGrowth: low (above 0) and high (at least low, under 3), the size of the moves on a fresh and a full combo, and finisher (0 to 1) on top.');
@@ -260,6 +264,9 @@ function validateData({ visual = true } = {}) {
   if (visual) { const T = CONFIG.VISUALS.ultra.trails;   // the player's ribbon and smear (pass 187)
     need(num(T.playerLife) && T.playerLife > 0 && T.playerLife <= 1 && num(T.playerSmear) && T.playerSmear >= 0 && T.playerSmear <= 1 && num(T.playerLead) && T.playerLead >= 0 && T.playerLead < 1 && num(T.playerFrom) && T.playerFrom >= 0 && T.playerFrom < 1.2 && num(T.playerFlow) && T.playerFlow >= 0 && T.playerFlow <= 3 && Number.isInteger(T.playerFlowColor) && num(T.playerFlowLife) && T.playerFlowLife >= 0 && T.playerFlowLife <= 2 && Number.isInteger(T.smear.max) && T.smear.max >= 1,
       'CONFIG.VISUALS.ultra.trails: playerLife above 0 up to 1 s, playerSmear a share of the blade 0 to 1, playerLead a share of the life 0 to under 1, playerFrom 0 to under 1.2 along the blade, playerFlow 0 to 3, playerFlowColor a colour, playerFlowLife 0 to 2, smear.max a whole number from 1.'); }
+  if (visual) { const Cl = CONFIG.VISUALS.ultra.clang;   // (pass 438) the player's clang spark
+    need(Cl && Array.isArray(Cl.blade) && Cl.blade.length === 2 && Cl.blade.every(Number.isFinite) && Cl.blade[0] >= 0 && Cl.blade[1] > Cl.blade[0] && Cl.blade[1] < 3 && Cl.onGuard >= 0 && Cl.onGuard <= 1 && Cl.face >= 0 && Cl.face < 2,
+      'CONFIG.VISUALS.ultra.clang: blade [from, to] m up the blade (rising, under 3), onGuard (0 to 1) and face (m, under 2).'); }
   if (visual) { const U = CONFIG.VISUALS.ultra, D = U.deflect, C = U.crack, lit = q => q && num(q.light) && q.light >= 0 && q.light <= 12 && num(q.range) && q.range > 0 && num(q.flare) && q.flare > 0;   // (pass 341)
     need(lit(D) && lit(C) && num(D.pulse) && D.pulse >= 0 && D.pulse <= 0.06,
       'CONFIG.VISUALS.ultra.deflect and crack: light 0 to 12, range and flare above 0; the screen pulse of a deflect 0 to 0.06 (more washes the scene out, tools/flash-meter.cjs).'); }

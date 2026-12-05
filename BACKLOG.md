@@ -48,9 +48,9 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
   thing on him) and the bill hand as a red block; try a darker pauldron and a bigger glove.
 ## Combat and online
 - Cut (pass 426, Hauler FUN): in Corvel's tight crowds (the quay) the camera presses against bodies and posts, a thug before it hiding a red wind-up; camera lane.
-- Found (430, judge CLEAR fail): same on beach/quay, player hidden. E with no foe in reach: chip stays.
-- Cut (pass 428, combo STUN after 2 rechecks): the pommel blow still reads as a raised hand, short of the brute's head,
-  and the clang's cut misses the door's face; needs a punch the camera behind him sees and the clang spark on the blade.
+- Found (430, judge CLEAR fail): same on beach/quay, player hidden.
+- Found (pass 438, combo judges, polish): the kick's ending still sits a little low; the phone's Takedown label is small;
+  a plain hit grows little with the count; finisher 1 and 4 look alike at the camera.
 - Found (pass 425): a foe in front turns him blue.
 - Camera (343): Brann's deck brazier needs a box (`docs/camera.md`).
 - Found (211, 217): spikes no flinch (`loseHp`); kicked barrels pass solids; kit blows no damage credit online.

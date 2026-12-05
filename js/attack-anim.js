@@ -119,7 +119,8 @@ const viaNames = keys => { let n = VIA_NAMES.get(keys); if (!n) { n = [...new Se
 // charge: 0..1 of a held heavy; the pose's `charge` key pose is added that much through the wind-up and unwinds
 // through the strike. fromPose: where a chained attack's first wind-up starts (the previous swing's last key pose).
 // style: easings by phase that win over the pose's own (the player's, ANIM_SETTINGS.playerEase).
-function poseAttackKeys(rig, a, tt, charge = 0, fromPose = null, style = null, amp = 1) {
+// weight (pass 438): the whole pose added that much (two calls weighted w and 1 - w blend two moments of one move).
+function poseAttackKeys(rig, a, tt, charge = 0, fromPose = null, style = null, amp = 1, weight = 1) {
   const P = ATTACK_POSES[a.pose], S = POSE_SETTINGS, tl = attackTimeline(a, tt), i = tl.hitIndex, H = P.hits;
   const after = h => h.follow || h.strike;   // where a hit leaves the body
   let from, to;
@@ -147,13 +148,13 @@ function poseAttackKeys(rig, a, tt, charge = 0, fromPose = null, style = null, a
     const f = val(from, name), g = val(to, name), k = at(name), c = cw ? val(P.charge, name) : null;
     if (name === 'haft' || name === 'grip') continue;   // a two-handed haft's (below)
     if (name === 'crouch' || name === 'lean') {
-      const v = (blend(f || 0, g || 0, k, name, -1) + (c || 0) * cw) * sc0 * amp;
+      const v = (blend(f || 0, g || 0, k, name, -1) + (c || 0) * cw) * sc0 * amp * weight;
       if (name === 'crouch') crouch = v; else lean = v;
       continue;
     }
     const bone = rig.bones ? rig.bones[name] : rig[name];
     if (!bone) continue;
-    const fz = f || [0, 0, 0], gz = g || [0, 0, 0], cz = c || [0, 0, 0], sc = name === 'tip' ? sc0 : sc0 * amp;
+    const fz = f || [0, 0, 0], gz = g || [0, 0, 0], cz = c || [0, 0, 0], sc = (name === 'tip' ? sc0 : sc0 * amp) * weight;
     // Returning to guard from past a full turn (a spin) takes the short way round; so does the first wind-up of a move
     // chained out of one (pass 428, review: a strike after the double spin unwound two turns backwards).
     const fy = to === null || (from === fromPose && from) ? angDiff(fz[1], 0) : fz[1];

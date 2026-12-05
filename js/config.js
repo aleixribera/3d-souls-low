@@ -1682,6 +1682,9 @@ const CONFIG = {
               phaseFlare: [1.8, 0.3] },   // (pass 185) a phase change's star on his chest: size (m), time (s)
       // What each blow looks like. Damage scales a hit's spray between `light` and `heavy` damage.
       hits: { light: 15, heavy: 55, drops: [10, 46], wave: 40 },
+      // (pass 438) a player's clang (js/ultra-fx.js clangSpot): sought along his blade from `blade[0]` to `blade[1]` m up it, and
+      // drawn `onGuard` of the way from that point onto the face of the guard that turned it (`face` m out from its forearm)
+      clang: { blade: [0.25, 0.95], onGuard: 0.35, face: 0.25 },
     },
   },
   // Friendly bots (v7.11, js/bot.js): a bot presses the same actions a player does. Times in s, distances in m
