@@ -41,8 +41,15 @@ const FIGHTS = [['rim', 'mhCrew'], ['hat-hill', 'mhCapman'], ['caps-a', 'mhBarre
     await page.evaluate(() => { storyCutscene.stop(); Game.worldWaiting = false; const p = Game.player; p.maxHp = p.hp = 1e7; for (const e of Game.enemies) e.notice = 0; });
     const shot = async name => { await page.screenshot({ path: path.join(out, `mosshorn-foes-${name}${tag}.jpg`), type: 'jpeg', quality: 88 }); console.log(`  ${name}`); };
     // Stand the player at (x, z) facing (lx, lz), the camera behind him; hold `hold` ms with the world running
-    const stand = (x, z, lx, lz) => page.evaluate(([x, z, lx, lz]) => { const p = Game.player, yaw = Math.atan2(lx - x, lz - z);
-      p.x = p.px = x; p.z = p.pz = z; p.y = p.py = world.floorY(x, z, 200); p.yaw = p.pyaw = yaw; p.vx = p.vz = 0;
+    // (pass 400) The stand must be on a floor: the wreck's "10 m back" was off its deck, in the air over the hole, so
+    // world.floorY gave -Infinity (no floor), the player's y went with it and every frame after it (grotto, fen-centre) came out black. A
+    // stand over nothing steps toward the foe until it finds a floor.
+    const stand = (x, z, lx, lz) => page.evaluate(([x, z, lx, lz]) => { const p = Game.player;
+      const d = Math.hypot(lx - x, lz - z) || 1;
+      for (let k = 0; k < d - 1 && !Number.isFinite(world.floorY(x, z, 200)); k += 0.5) { x += (lx - x) / (d - k) * 0.5; z += (lz - z) / (d - k) * 0.5; }
+      const y = world.floorY(x, z, 200); if (!Number.isFinite(y)) throw new Error(`no floor to stand on at ${x.toFixed(1)}, ${z.toFixed(1)}`);
+      const yaw = Math.atan2(lx - x, lz - z);
+      p.x = p.px = x; p.z = p.pz = z; p.y = p.py = y; p.yaw = p.pyaw = yaw; p.vx = p.vz = 0;
       Game.cam.yaw = yaw; Game.updateCamera(0, true); storyCutscene.stop(); }, [x, z, lx, lz]);
 
     // ---- the line-up: one of each kind in a row on the Spore Fen, across the way, the player 10 m in toward the temple --

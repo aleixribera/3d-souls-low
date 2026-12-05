@@ -1,0 +1,75 @@
+t 0 s: fight mh-rim wakes, 1 awake; walked 0 s since the last fight's end
+t 30 s: fight mh-rim over in 30 s (peak 1 at once)
+t 39 s: fight mh-hat-hill wakes, 1 awake; walked 9 s since the last fight's end
+t 62 s: fight mh-hat-hill over in 23 s (peak 1 at once)
+t 66 s: fight mh-caps-a wakes, 1 awake; walked 5 s since the last fight's end
+t 97 s: fight mh-caps-a over in 31 s (peak 1 at once)
+t 103 s: fight mh-caps-b wakes, 2 awake; walked 5 s since the last fight's end
+t 149 s: fight mh-caps-b over in 46 s (peak 2 at once)
+t 154 s: fight mh-wreck wakes, 1 awake; walked 4 s since the last fight's end
+t 192 s: checkpoint mh-wreck: health full true, heals full 4/4
+t 195 s: fight mh-wreck over in 42 s (peak 1 at once)
+t 209 s: fight mh-root-stair wakes, 1 awake; walked 13 s since the last fight's end
+t 209 s: forced a death in mh-root-stair (past checkpoint mh-wreck): the fights before stay won (5), its foes all stand again (true), full health (true), back at the checkpoint 11,-63 (true)
+t 213 s: fight mh-root-stair wakes, 1 awake; walked 4 s since the last fight's end
+t 229 s: fight mh-root-stair over in 16 s (peak 1 at once)
+t 232 s: fight mh-hollow wakes, 2 awake; walked 3 s since the last fight's end
+t 319 s: fight mh-hollow over in 86 s (peak 2 at once)
+t 322 s: fight mh-grotto wakes, 1 awake; walked 3 s since the last fight's end
+t 350 s: fight mh-grotto over in 29 s (peak 2 at once)
+t 354 s: fight mh-fen wakes, 1 awake; walked 3 s since the last fight's end
+t 354 s: death at -40,0,6.2
+t 358 s: fight mh-root-stair wakes, 1 awake; walked 8 s since the last fight's end
+t 371 s: fight mh-root-stair over in 13 s (peak 1 at once)
+t 374 s: fight mh-hollow wakes, 2 awake; walked 3 s since the last fight's end
+t 414 s: fight mh-hollow over in 40 s (peak 2 at once)
+t 420 s: fight mh-grotto wakes, 1 awake; walked 5 s since the last fight's end
+t 429 s: fight mh-grotto over in 10 s (peak 1 at once)
+t 433 s: fight mh-fen wakes, 1 awake; walked 4 s since the last fight's end
+t 447 s: fight mh-fen over in 14 s (peak 1 at once)
+t 451 s: fight mh-fen-centre wakes, 2 awake; walked 3 s since the last fight's end
+t 482 s: death at -8.4,0,34.5
+t 487 s: fight mh-root-stair wakes, 1 awake; walked 39 s since the last fight's end
+t 517 s: fight mh-root-stair over in 30 s (peak 1 at once)
+t 518 s: fight mh-hollow wakes, 2 awake; walked 1 s since the last fight's end
+t 548 s: fight mh-hollow over in 29 s (peak 2 at once)
+t 555 s: fight mh-grotto wakes, 1 awake; walked 7 s since the last fight's end
+t 572 s: fight mh-grotto over in 18 s (peak 1 at once)
+t 576 s: fight mh-fen wakes, 1 awake; walked 3 s since the last fight's end
+t 597 s: fight mh-fen over in 22 s (peak 1 at once)
+t 600 s: fight mh-fen-centre wakes, 2 awake; walked 3 s since the last fight's end
+t 654 s: fight mh-fen-centre over in 53 s (peak 2 at once)
+t 657 s: fight mh-fen-pools wakes, 2 awake; walked 3 s since the last fight's end
+t 737 s: fight mh-fen-pools over in 81 s (peak 2 at once)
+t 740 s: fight mh-temple-steps wakes, 2 awake; walked 3 s since the last fight's end
+t 761 s: checkpoint mh-temple-steps: health full true, heals full 4/4
+t 764 s: fight mh-temple-steps over in 23 s (peak 2 at once)
+t 767 s: fight mh-hunger wakes, 1 awake; walked 3 s since the last fight's end
+t 767 s: scene mh-antlers under way, camera at 24.31,2.96,5.53 looking at 15.52,1.76,0.69, yaw -33.89, player 25.94,1.20,4.99
+t 829 s: death at 10.2,1.2,-4.7
+t 830 s: fight mh-hunger wakes, 1 awake; walked 67 s since the last fight's end
+t 917 s: death at 15.6,1.2,2.5
+t 918 s: fight mh-hunger wakes, 1 awake; walked 154 s since the last fight's end
+t 1030 s: scene mh-end starts, camera at 16.90,5.21,-4.87 looking at 24.50,4.77,1.73, yaw -11.67, player 23.83,1.20,1.40
+
+fights:
+mh-rim: peak 1 awake, 30 s
+mh-hat-hill: peak 1 awake, 23 s
+mh-caps-a: peak 1 awake, 31 s
+mh-caps-b: peak 2 awake, 46 s
+mh-wreck: peak 1 awake, 42 s
+mh-root-stair: peak 1 awake, 16 s
+mh-hollow: peak 2 awake, 86 s
+mh-grotto: peak 2 awake, 29 s
+mh-root-stair: peak 1 awake, 13 s
+mh-hollow: peak 2 awake, 40 s
+mh-grotto: peak 1 awake, 10 s
+mh-fen: peak 1 awake, 14 s
+mh-root-stair: peak 1 awake, 30 s
+mh-hollow: peak 2 awake, 29 s
+mh-grotto: peak 1 awake, 18 s
+mh-fen: peak 1 awake, 22 s
+mh-fen-centre: peak 2 awake, 53 s
+mh-fen-pools: peak 2 awake, 81 s
+mh-temple-steps: peak 2 awake, 23 s
+

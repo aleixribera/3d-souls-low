@@ -149,3 +149,36 @@ Measured on PC-ALEIX, `node tests/mosshorn-blockout.cjs` (it asserts the first a
 - Left: the fen stalk catches careless runners 8 in 10 (its pace, not the others'), the Capman's cap shading, the
   grotto/wreck/fen-centre fight frames drawn black, the Crew's crown tips lighting as it learns (`js/finale.js` marks are bosses' only), the Barrelback's flip after
   two deflects and its cask roll, the Spore Puff's blur, the Yearling eating the deck's lights, the wreck's drop.
+
+## Pass 400: Mosshorn for players (recipe step 9)
+
+- **Reachable without `#dev`** (its own commit, on `wip/pass-400` until Mosshorn's track is on main: without it
+  `tests/music-islands.cjs` fails): Corvel's chart sails every player to `mosshorn` (`js/levels/corvel.js`); the old stand-in
+  room `story-hunger` stays defined only so a save made in it still loads. The save format is unchanged (no bump).
+  `tests/mosshorn-blockout.cjs` holds it; `.scratch`-free proof: a page with no `#dev`, Corvel won, its helm, the chart's
+  Mosshorn, Set sail, Mosshorn's opening (`docs/islands/mosshorn/final/mosshorn-00..03-*.jpg`).
+- **The fen stalk:** it caught 8 of 10 careless runners because the level's `walk` ran from the fen's west fight straight
+  to its centre across the temple plinth's north-west corner: the scripted runner pressed into the plinth and crept along
+  it (pace 4.6, 4.0, 3.6 all caught 6-8 of 10). The walk now goes round the corner (`P(-50, 36)`), and the leg hunts at its
+  own pace (`hunt: 4.6`). `tools/mosshorn-chase-legs.cjs 10`: careless caught caps 4/10, slide 4/10, fen 2/10, **10/30
+  (33%)**; run and hide got away 10/10 on every leg; blows glanced 4.
+- **The black frames** were the capture tool, not the game's light: `tools/mosshorn-foe-frames.cjs` stood the player 10 m
+  back from the Yearling, off the wreck's deck over the hole; `world.floorY` gave -Infinity, and every frame after it (the
+  grotto, fen-centre) drew nothing. It steps toward the foe until it finds a floor; `tools/frames.cjs` fails such a shot
+  instead of poisoning the rest. Every fight frames lit (`docs/scorecard/now/mosshorn-foes-fight-*.jpg`).
+- **The climb** (`CLIMB=1 node tools/story-curve.cjs 8 --level=mosshorn`): the second half was easier (18% a fight against
+  30%, the Yearling's 79% above). Later fights take bigger `might` (`js/levels/mosshorn-foes.js`, data only): first half
+  30%, second 32%, no fight under a tenth of the boss's; the boss 131%, **tries 4.0**. A level's band is now data:
+  `story.tries: [3, 6]` (PLAN S5; validated), which story-curve holds it to (1-3 without one). CHECKS: ok.
+- **fresh-play** (`--level=mosshorn`, laptop): rim to the Hunger's fall, **stuck 0**, no fight settled by script, console
+  clean, checkpoints mh-wreck and mh-temple-steps, the forced death keeps the fights before won; 4 deaths (2 at the boss),
+  rank C, 1033 s. Its bot kept its distance from a lone Capman (it never steps) and the grotto and fen-centre fights were
+  settled after 150 s; fresh-play now walks the floor's path up to a foe that never steps.
+- **The glitch sweep** (`walk zfight fights --level=mosshorn`): walk inside 0, close 0, stuck 0, fell 0; figures pressed
+  into the player 36 (the Hunger 27 in its recovery, a parried Capman 6, a parried Barrelback 3). The Hunger leans 1.4 m in a
+  Story fight (`lean`, pass 398's rule: Rush keeps none), the Capman and Barrelback reel 0.5 and 1.0 m when parried (`reel`):
+  `--zone` reruns: grotto 0, fen-pools 0, the Hunger 13 (all in its parried reel; a boss's `reel` would reach Rush, left).
+- Left: `camera-walk --level=mosshorn` hidden 0, cut 0, jump 0, **stair 4** (two steps each on the root slide and the Root Stair,
+  jerk 0.14-0.15 m a step: the boom closing in as the shelf above comes behind the camera); `glitch-sweep zfight` 8 coplanar pairs of 1 m² or more (bar 3,
+  white merged pieces on the shelves); a fresh reader called it **not a reskin** of Gull Rock and Corvel, and its worst find
+  is that it is too dark and all one blue: the player a black shape on a dark floor (`player-contrast-check` next).

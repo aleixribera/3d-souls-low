@@ -2004,6 +2004,10 @@ function validateStoryLevel(L, where, need, num) {
   for (const g of L.gated) need(!('checkpoint' in g) || (g.checkpoint && num(g.checkpoint.x) && num(g.checkpoint.z) && num(g.checkpoint.yaw) && Number.isFinite(T.floorY(g.checkpoint.x, g.checkpoint.z))),
     `${tag} zone "${g.id}": a checkpoint needs x, z and yaw on a floor.`);
   need(!('twoCheckpoints' in St) || St.twoCheckpoints === true, `${tag}: twoCheckpoints is true or left out.`);
+  // (pass 400, PLAN S5: "Boss tries rise 2-4 to 3-6") `tries`: the new player's tries at its boss that tools/story-curve.cjs
+  // holds it to, [fewest, most]; left out, 1-3 (the first islands').
+  need(!('tries' in St) || (Array.isArray(St.tries) && St.tries.length === 2 && St.tries.every(num) && St.tries[0] >= 1 && St.tries[1] >= St.tries[0]),
+    `${tag}: tries is [fewest, most] new-player tries at its boss, 1 or more, the most at least the fewest.`);
   // (pass 370) An island's block-out (PLAN S5, docs/story/island-recipe.md step 2): `blockout` true (reached from #dev's
   // Test grounds only, until the campaign sends players there); `views`, the scene-shot stand points (a name, at [x, z] on
   // a floor, look [x, z]).

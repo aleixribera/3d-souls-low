@@ -65,7 +65,9 @@ async function shoot(page, list, out) {
           const [x, z, y, yaw] = at.length >= 4 ? at : [at[0], at[1], undefined, at[2]];
           const p = Game.player; if (!p) return;
           if (typeof storyCutscene !== 'undefined' && storyCutscene.active) storyCutscene.stop();
-          p.x = p.px = x; p.z = p.pz = z; p.y = p.py = world.floorY(x, z, y ?? p.y);
+          // (pass 400) a stand over no floor fails its shot: a y of -Infinity (no floor) blacked out every frame after it
+          const fy = world.floorY(x, z, y ?? p.y); if (!Number.isFinite(fy)) throw new Error(`no floor at ${x}, ${z}`);
+          p.x = p.px = x; p.z = p.pz = z; p.y = p.py = fy;
           p.yaw = p.pyaw = yaw ?? p.yaw; p.vx = p.vz = 0; Game.cam.yaw = p.yaw; Game.updateCamera(0, true);
         }, s.at);
       }

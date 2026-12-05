@@ -342,6 +342,9 @@
     id: 'antlered', model: 'antleredHunger', name: 'The Antlered Hunger',
     frameTop: 1.7,   // (pass 381) its drawn figure's top over its height: the lock camera keeps it under the boss bar (CONFIG.lock.top)
     description: 'A starving stag the size of a house, the hats of the crews it ate hung on its antlers. Every move of its own you escape, it learns, and comes again changed: a mushroom lights on its antlers for each one. Break its guard and it forgets them all. Behind it, mind its kick.',
+    // (pass 400) lean: its antlers and skull stand 1.3-2.2 m past its body in the exchange (tools/glitch-sweep.cjs
+    // --zone=mh-hunger, `figure past body`): the attacking player pressed into it 27 frames. A Story fight's only (pass 398).
+    lean: 1.4,
     scale: 2.3, bulk: 1, radius: 0.95, color: 0x4a3626, weapon: 'none', idle: 'none', noRepeat: 2,   // (pass 379) 'sway' set the right foreleg to a hanging arm's angle
     visual: { skin: 0x5a4632, roughness: 0.85, rim: 0.5 },
     hp: 2600, poise: 240, speed: 3.1, turnRate: 3.4, trackRate: 1.9, approach: 0.8, kite: 0.02,

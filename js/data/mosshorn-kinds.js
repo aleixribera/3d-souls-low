@@ -169,7 +169,8 @@
   const RISE = { w: 1, h: 1.0, d: 1, fwd: 0, y: 0.5, ring: { from: 0, to: 1.6, width: 2.4, time: 0.15 } };
   const BARRELBACK = { ...foe, id: 'mhBarrelback', model: 'mhBarrelback', name: 'Barrelback',
     description: 'A hermit crab in a rum cask that only moves sideways. Keep to its small claw; deflect the great one; leave the bubbles.',
-    scale: 1.3, bulk: 1.2, radius: 1.0, bodyRadius: 1.5, front: 0.5, lean: 0.4, color: 0xd8683a, weapon: 'club', idle: 'still', flinchTime: 0,
+    // (pass 400) reel: its claw swings 0.85-0.95 m past its body as it reels from a parry (glitch-sweep --zone=mh-fen-pools: 3-9 pressed)
+    scale: 1.3, bulk: 1.2, radius: 1.0, bodyRadius: 1.5, front: 0.5, lean: 0.4, reel: 1.0, color: 0xd8683a, weapon: 'club', idle: 'still', flinchTime: 0,
     hp: 260, poise: 120, speed: 3.2, turnRate: 2.4, trackRate: 1.8, approach: 0.4, kite: 0, cooldown: [1.2, 1.9],
     // sideways only, fast, circling with its great claw toward you; it stops dead and squares up to strike
     moves: { approach: { style: 'sidestep', speed: 6 } },
@@ -185,7 +186,8 @@
     ] };
   const CAPMAN = { ...foe, id: 'mhCapman', model: 'mhCapman', name: 'Capman',
     description: 'A glow-cap that never takes a step. Side-step the glowing crack; roll out of its slam; hit its stem, not its cap.',
-    scale: 1.35, bulk: 1.3, radius: 0.9, bodyRadius: 1.4, front: 0.2, color: 0x2a6a80, weapon: 'none', idle: 'still', flinchTime: 0, staggerTime: 1.4,
+    // (pass 400) reel: its cap tips out over the player as it reels from a parry (glitch-sweep --zone=mh-grotto: 6 pressed)
+    scale: 1.35, bulk: 1.3, radius: 0.9, bodyRadius: 1.4, front: 0.2, reel: 0.5, color: 0x2a6a80, weapon: 'none', idle: 'still', flinchTime: 0, staggerTime: 1.4,
     hp: 230, poise: 140, speed: 2.0, turnRate: 2.2, trackRate: 1.6, approach: 0.5, kite: 0, cooldown: [1.3, 2.0],
     // rooted: never a step; one cap among many until you come within 5 m or strike it
     moves: { approach: { style: 'still' }, hide: { as: 'still', near: 5 } },

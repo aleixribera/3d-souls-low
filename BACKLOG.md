@@ -39,7 +39,7 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 - Aldric (294): judge picks new over old 6/10; left: blank face at the game camera, purple too bright, no phone frame (rush-clip 390x844 timed out), heavy blows sink the blade into the floor (`weapon-probe`).
 - King's Blade (pass 291; 7/10 over 269, 3/10 vs Elden Ring): the mask a pale blank at the camera (brighter eye glow, darker visor); small and slim (keep man-sized: wider pauldron and cape).
 - Hale and Harrow (pass 299): the judge's 4/10 fix was size only (now 2.05x); still open: Harrow's mixed colours (judge: one dark scheme), the moves keep their Saltgrave names, no new combined duo move, `weapon-probe hale` at the new scale.
-- Ostrey (pass 317): judge 6/10; giveaways: a boxy, short-legged body (reads squat, not towering), and the Gate Drop's and Slam's wind-ups hold the anchor out of the game camera's frame. Longer legs in `tools/blender/ostrey.py`, poses re-framed.
+- Ostrey (pass 317): judge 6/10; a boxy, short-legged body (squat, not towering), and the Gate Drop's and Slam's wind-ups hold the anchor out of the game camera's frame. Longer legs in `tools/blender/ostrey.py`, poses re-framed.
 - Kindling Tree (pass 295, charred and burning, judge picked it 8/10 but 6/10 against Elden Ring): its face (eye coals, maw) sits above the game camera and does not read; bigger, brighter eye glow and a lower face, and more wind-up frames on the final sheet (it shows 2 of 4).
 - Cut (pass 381): Bell Warden look, 5/5/5 twice. Open: bell mouth brown not black; frame tilts with his lean in Rush; striker head warm yellow.
 - Cut (pass 378): note 11's animations, judges 6/6/6 overall, stance 1/3: the stance's cutlass hides in front of him at the game camera; the thrust lost in its flash; the guard's blade short (5/10). Next: a player-only thrust, the stance blade up at his right.
@@ -92,5 +92,5 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 - Found (pass 347): a Brute's door swing still passes through a Harpooner beside him (glitch-sweep `foeInside`, dock, noisy 6-64 a run).
 - Cut (pass 353): Brann scary 4/4/4. Left: Cleave, Cuts wind-ups one pose; Cleave lands sideways; cuts unseen; ~2x player; Leap lands on camera.
 - Cut (pass 379): Hunger 4-leg moves: 0/3 "ape".
-- Cut (pass 394): Mosshorn's own foe kinds (data).
+- Mosshorn (400): camera stair 4; zfight 8; Hunger parried 13; dark.
 - Found (pass 395): a `posture` with no `chest` lets the chest drift (the Echo folded double); hrTurnkey too.

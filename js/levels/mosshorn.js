@@ -150,7 +150,8 @@ const MOSSHORN_PLAN = (() => {
   const nook = (th, y, r = 70.5, rock = 3.4) => ({ at: at3(th, r, y), r: 3.2, rock: P(th, r + rock) });   // its boulder `rock` m further out (in, if below 0)
   // (pass 396) `hunt`: the leg's pace hunting you, so a careless runner (slow to react, stopping to look back, never
   // dashing) is caught about 1 in 3 on each leg and an attentive one never (tools/mosshorn-chase-legs.cjs careless):
-  // up the caps' stair it runs harder, down the slide softer.
+  // up the caps' stair it runs harder, down the slide softer, and (pass 400) in the fen's open flat softest: at the
+  // default 5.4 it caught 8 of 10 careless runners there.
   const CHASE = [
     { id: 'glimpse', after: 'start', trigger: sector(-62, -26, 50, 66), path: [at3(172, 60, 12), at3(182, 60, 12), at3(190, 60, 12)], charges: 0, hide: [],
       what: 'From the rim: the Hunger crosses the crash site far below. Nothing to do but see it.' },
@@ -163,7 +164,7 @@ const MOSSHORN_PLAN = (() => {
     { id: 'slide-run', after: 'mh-wreck', trigger: sector(133, 200, 40, 76), path: [at3(110, 64, 30), at3(117, 64, 30)], charges: 2, hunt: 5.1,
       hide: [nook(130, 30), nook(178, 12), nook(186, 12)],
       what: 'The wreck won, it comes down the dead tree behind you: run the slide to the crash site, or hide on the way.' },
-    { id: 'fen-stalk', after: 'mh-fen', path: [at3(-40, 40, 0), at3(-20, 38, 0)], charges: 1, leave: [24, 1.2, 0],   // in at the temple door, where it fades (inside, the boss stands)
+    { id: 'fen-stalk', after: 'mh-fen', path: [at3(-40, 40, 0), at3(-20, 38, 0)], charges: 1, hunt: 4.6, leave: [24, 1.2, 0],   // in at the temple door, where it fades (inside, the boss stands)
       hide: [nook(-62, 0, 40), nook(-28, 0, 41, -3.4)],   // the fen's edge, under the north shelves
       what: 'In the fen it comes once more, then wades round into the temple. You follow it in: the boss fight ends the chase.' },
   ];
@@ -180,14 +181,15 @@ const MOSSHORN_PLAN = (() => {
   ];
   // ---- the way down, as a player walks it (the level's `walk`, read by tools/level-way.cjs and tools/mosshorn-walk.cjs) ----
   // round the wall 64 m out every 6 degrees (shelves and stairs), out onto the wreck's deck and back, then the fen and
-  // the temple: [x, z, floor y] (the floor y only marks which floor: the tools find it at or under y + 1)
+  // the temple: [x, z, floor y] (the floor y only marks which floor: the tools find it at or under y + 1). (pass 400) The
+  // fen's west fight to its centre goes round the plinth's north-west corner (bearing -50): a straight line grazed it.
   // (the top of the stretch a point is on: a stair's upper floor, so the floor found under it is the right one)
   const ys = th => th < -14 ? 48 : th < 30 ? 44 : th < 71 ? 38 : th < 111 ? 34 : th < 168 ? 30 : th < 207 ? 12 : th < 241 ? 6 : 3;
   const WALK = [];
   for (let th = -52; th <= 116; th += 6) WALK.push([...P(th, 64), ys(th)]);
   WALK.push([...P(122, 62), 30], [...P(122, 50), 30], [...P(122, 62), 30], [...P(128, 64), 30]);
   for (let th = 134; th <= 262; th += 6) WALK.push([...P(th, 64), ys(th)]);
-  WALK.push([-58, -1, 3], [-51, 0, 3], [-44, 0, 0], [...SPOTS[8].at, 0], [...SPOTS[9].at, 0], [...SPOTS[10].at, 0], [40, 4, 0], [34, 0, 0], [28, 0, 1.2], [16, 0, 1.2], [-4, 0, 1.2]);
+  WALK.push([-58, -1, 3], [-51, 0, 3], [-44, 0, 0], [...SPOTS[8].at, 0], [...P(-50, 36), 0], [...SPOTS[9].at, 0], [...SPOTS[10].at, 0], [40, 4, 0], [34, 0, 0], [28, 0, 1.2], [16, 0, 1.2], [-4, 0, 1.2]);
   return { r3, P, sector, WALL, SHELVES, S, STAIRS, FEN, NAVE, WRECK, SPOTS, CHASE, SHOTS, WALK: WALK.map(q => q.map(r3)) };
 })();
 
@@ -303,6 +305,7 @@ const MOSSHORN = (() => {
           warn: 'Run, or hide in the glowing caps.', glance: 'It can\'t be hurt here.', hidden: 'Hidden. Stay still.' },
         legs: CHASE.map(({ what, ...leg }) => ({ ...leg, hide: leg.hide.map(({ at, r }) => ({ at, r })) })) },
       par: { time: 1080, damage: 360 },
+      tries: [3, 6],   // (pass 400) PLAN S5: the tier-2 boss takes a new player 3-6 tries (tools/story-curve.cjs)
       // Out of the nave's far end, back to sea (a stand-in: the chart of tier 3 comes with its islands).
       doors: [{ id: 'mh-out', to: 'corvel', x: -24, z: 0, yaw: -E, trigger: [-26, -22, -2, 2] }],
       cutscenes: [

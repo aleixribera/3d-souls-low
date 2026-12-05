@@ -95,7 +95,22 @@ function install() {
   // the stick: toward the path's next point while walking, the bot's while a foe is awake
   F.stick = () => {
     const p = Game.player;
-    if (F.mode === 'fight') { if (p.ctl !== brain.hands) p.ctl = brain.hands; return brain.think(STEP, p, awake(), [], projectiles.live(), null).mv; }
+    if (F.mode === 'fight') {
+      if (p.ctl !== brain.hands) p.ctl = brain.hands;
+      const mv = brain.think(STEP, p, awake(), [], projectiles.live(), null).mv;
+      // (pass 400) Foes that never take a step (Mosshorn's Capman, \`approach: still\`): the bot keeps its distance and waits
+      // for a foe to come in, which this one never does (the grotto's and fen-centre's last Capman held the bot 150 s, settled
+      // by script). A player walks up to it: when every foe awake is one of these and the nearest is out of reach, the
+      // stick walks the floor's path to it (planned again every 2 s); the bot's hands still swing, block and roll.
+      const all = awake(); const near = all.slice().sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0];
+      if (near && all.every(e => e.def.moves && e.def.moves.approach && e.def.moves.approach.style === 'still') && Math.hypot(near.x - p.x, near.z - p.z) > 3.2) {
+        if (!F.toStill || F.toStill.e !== near || F.t - F.toStill.t > 2) F.toStill = { e: near, t: F.t, path: F.plan([p.x, p.z, p.y], [near.x, near.z, near.y]) || [], k: 0 };
+        const P = F.toStill.path; while (F.toStill.k < P.length - 1 && Math.hypot(P[F.toStill.k][0] - p.x, P[F.toStill.k][1] - p.z) < 1.0) F.toStill.k++;
+        const q = P[F.toStill.k] || [near.x, near.z], dx = q[0] - p.x, dz = q[1] - p.z, l = Math.hypot(dx, dz) || 1;
+        return { x: dx / l, z: dz / l, has: true };
+      }
+      return mv;
+    }
     if (p.ctl !== input) p.ctl = input;
     const P = F.path; if (!P || F.k >= P.length) return { x: 0, z: 0, has: false };
     let q = P[F.k];

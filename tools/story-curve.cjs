@@ -188,7 +188,9 @@ function printClimb(rows) {
   const last = rows.filter(r => r.isBoss).pop();
   if (last && !process.env.MASH && !process.env.SKILLED) {
     const tries = last.wins ? last.fights / last.wins : Infinity;
-    if (tries < 1 || tries > 3) fails.push(`${last.label}: a new player's tries ${tries.toFixed(1)}, not 1-3`);
+    // (pass 400) its level's own band (`story.tries`, PLAN S5: later islands 3-6), else 1-3
+    const LV = global(probe, 'ALL_LEVELS').find(l => l.id === last.level), [lo, hi] = (LV && LV.story && LV.story.tries) || [1, 3];
+    if (tries < lo || tries > hi) fails.push(`${last.label}: a new player's tries ${tries.toFixed(1)}, not ${lo}-${hi}`);
   }
   if (last) blows(last, fails);
   console.log(fails.length ? 'CHECKS FAIL:\n  ' + fails.join('\n  ') : 'CHECKS: ok');
