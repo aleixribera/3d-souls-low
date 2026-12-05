@@ -1264,6 +1264,7 @@ function validateData({ visual = true } = {}) {
       if (A.windup !== undefined) need(['gather', 'none'].includes(A.windup), `${w}.attacks.${aid}: windup is "gather" or "none".`);
       if (A.aura !== undefined) need(isCol(A.aura), `${w}.attacks.${aid}: aura must be a colour.`);
       if (A.trail !== undefined) need(trailOk(A.trail), `${w}.attacks.${aid}: trail is { edge (0 to 1), life (s, above 0, at most 1), smear (0 to 1, optional) }.`);
+      if (A.light !== undefined) need(num(A.light) && A.light >= 0 && A.light <= 1, `${w}.attacks.${aid}: light is the share of the effect light its blows cast, 0 to 1.`);   // pass 356
       if (A.burst !== undefined) need(num(A.burst) && A.burst >= 0.5 && A.burst <= 3, `${w}.attacks.${aid}: burst is an impact's size, 0.5 to 3.`);
       if (A.rope !== undefined) need(!!A.rope && isCol(A.rope.color) && num(A.rope.time) && A.rope.time > 0 && A.rope.time <= 2
         && [...(d.attacks || []), ...Object.values(d.phases || {}).flatMap(P => P.attacks || [])].some(a => a && a.id === aid && a.hits.some(h => h.pull)),

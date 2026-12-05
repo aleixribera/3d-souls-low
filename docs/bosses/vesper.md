@@ -20,6 +20,13 @@ Judges (`gemini-look`, three fresh, at the game camera and her two pier shots): 
 met. Sheets: `vesper-355-before.jpg`, `vesper-355-after.jpg`; pier `docs/scorecard/now/glide-cv-gemini-s260.jpg`, `-s420.jpg`.
 Open (BACKLOG): a shin crosses the tabard in striding wind-ups; the eclipse's violet blurs her in the Lunar Tempest.
 
+**Pass 356, clipping.** Her glaive's blade runs 1.18 to 2.25 m along its bone (5.4 m at 2.4x), so the probe's default head (1.2)
+was only its root: `node tools/weapon-probe.cjs vesper 2.15` read the tip 3.57 m under the floor in the Lunar Tempest (Waltz 1.84,
+Zenith 1.76, Crossfire 1.82, Lens .54). `weaponFloor: { at: 2.1, r: 0.17 }` rests the tip on the stones: every attack 0 at 1.2,
+at most .06 at 2.15. The Tempest's heel trail now holds the haft near level (pitch .55 to .12), else the lift tore it from her
+left hand (.22). Her Tempest's violet effect light is a third (`BOSS_FX` attack `light`). Strips: `vesper-356-strips.jpg`.
+The shin is still open: a `skirt` on loinF (bodykit weights to the legs) barely moved a shin-ahead-of-panel probe (.88 to .75).
+
 
 The fourteenth and last boss of the roster through the system (`system.md`; PLAN item 6). Boss Rush's one contrast boss,
 not in Story. Data: `js/data/bosses/vesper.js` (boss id `vesper`, model `paleMeridian`); model: `tools/blender/vesper.py`;

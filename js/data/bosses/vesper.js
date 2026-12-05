@@ -71,6 +71,7 @@ MODEL_DEFS.paleMeridian = {
   weapon: null,          // the Meridian Glaive is baked on the weapon bone
   grip: { span: [-0.52, 0.62], rest: [-1.18, 0.14, 0.0] },
   weaponRest: -0.95,
+  weaponFloor: { at: 2.1, r: 0.17 },   // (pass 356, the weapon probe) the crescent's tip comes down on the floor and rests there; the Lunar Tempest sank it 3.6 m (its root 1.7)
   eyes: { color: 0xbfeaff, size: 0.02, spread: 0.04, at: [0, 0.153, 0.1], halo: 0.7 },   // (pass 355) moved with the head, grown 1.32x about its bone (tools/blender/vesper.py HEAD_K)
   edgeTell: { slot: 'blade', size: 0.5, along: 0.9 },   // (pass 153) her wind-ups glow on the crescent, not as a wash behind her body
   tells: { hand: { bone: 'elbowL', at: [0, -0.34, 0.06], size: 0.7 } },
@@ -223,7 +224,7 @@ MODEL_DEFS.paleMeridian = {
   // sprinter's lunge, the glaive trailed back behind her right heel; a low rising sweep, a backhand, a spinning reverse
   // cleave, then the moon rises: crouched under the blade, point down, and cut straight up.
   const heelTrail = { crouch: 0.44, lean: 0.42, legL: [-0.78, 0, 0], kneeL: [0.6, 0, 0], legR: [0.62, 0, 0], spin: [0, 0.55, 0], chest: [0.32, 0.2, 0], head: [-0.25, -0.5, 0],
-    armR: [-0.25, 0, -0.35], elbowR: [-0.1, 0, 0], haft: [0.55, -2.35, 4.71], armL: [-0.55, 0, -0.45], elbowL: [-0.9, 0, 0] };
+    armR: [-0.25, 0, -0.35], elbowR: [-0.1, 0, 0], haft: [0.12, -2.35, 4.71], armL: [-0.55, 0, -0.45], elbowL: [-0.9, 0, 0] };   // (pass 356) the haft trailed near level: `weaponFloor` lifts it so, and pitched down the left hand lost it (0.22)
   const lowSweep = { crouch: 0.38, lean: 0.3, legL: [-0.65, 0, 0], kneeL: [0.48, 0, 0], legR: [0.55, 0, 0], spin: [0, 1.05, 0], chest: [0.22, 0.35, 0], head: [0, -0.45, 0],
     armR: [-1.05, 0, 0.85], elbowR: [0, 0, 0], haft: [0.44, 0.85, 4.71], armL: [-0.75, 0, 0.45], elbowL: [-0.5, 0, 0] };
   const moonDraw = { crouch: 0.46, lean: 0.36, legL: [-0.72, 0, 0], kneeL: [0.6, 0, 0], legR: [0.5, 0, 0], spin: [0, 0.25, 0], chest: [0.34, 0.1, 0], head: [-0.3, 0, 0],

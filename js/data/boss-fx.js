@@ -12,7 +12,8 @@
 // Checked at load (js/validate.js): every boss, phase and attack named here must exist.
 // `rope: { color, time }` (an attack's, pass 231): a hit that hauls its victim in (`pull`) draws a taut rope from the blade to
 // them for `time` s once it lands. `burst: <size>` (an attack's, pass 231): each of its blows throws the element's impact
-// where it lands, as it strikes (drawing only; a blow round the body rolls a wave out from it).
+// where it lands, as it strikes (drawing only; a blow round the body rolls a wave out from it). `light` (an attack's, pass 356):
+// the share (0 to 1) of the effect light its wind-ups and blows cast round the boss (js/effect-lighting.js).
 const BOSS_FX_IMPACTS = ['quake', 'pillar', 'blaze', 'geyser', 'bloom', 'void', 'gale', 'roar', 'toll', 'shatter', 'prism', 'splash', 'spores', 'lime', 'rime'];
 const FX_ELEMENTS = {
   // core: the hot centre of its light; glow: its colour; mote: the dust it sheds; trail: its swing ribbon; sparks: a spark
@@ -159,5 +160,6 @@ const BOSS_FX = {
     eclipseOpen: { element: 'eclipse', impact: 'prism', aura: 0xb874ff, windup: 'gather' },
     mirrorStep: { element: 'eclipse', impact: 'gale' },
     eclipseCross: { element: 'eclipse', impact: 'prism', windup: 'gather' },
-    lunarTempest: { element: 'eclipse', impact: 'prism' } } },
+    // (pass 356) the string held its violet light on her through four blows and washed her out: a third of it
+    lunarTempest: { element: 'eclipse', impact: 'prism', light: 0.3 } } },
 };

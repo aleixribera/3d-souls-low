@@ -43,7 +43,7 @@ which R5a and R5 replace).
 - Ostrey (pass 317): judge 6/10; giveaways: a boxy, short-legged body (reads squat, not towering), and the Gate Drop's and Slam's wind-ups hold the anchor out of the game camera's frame. Longer legs in `tools/blender/ostrey.py`, poses re-framed.
 - Kindling Tree (pass 295, charred and burning, judge picked it 8/10 but 6/10 against Elden Ring): its face (eye coals, maw) sits above the game camera and does not read; bigger, brighter eye glow and a lower face, and more wind-up frames on the final sheet (it shows 2 of 4).
 - Cut (pass 320): the Bell Warden to 6/10 vs Elden Ring. Pass 320 reached 5/10. Giveaway: short squat legs (pass 332 shaped them, Warden 5/5/5); next, tattered robe mass below the waist.
-- Gemini (355 met, 6/5/6): a shin crosses the tabard in strides; eclipse violet blurs the Lunar Tempest; regal more than scary at rest; probe sinks grew (lunarTempest 1.67).
+- Gemini (356): a shin crosses the tabard in strides (Tempest, Mirror Step, Waltz, Turn Arc); a `skirt` on loinF barely helped (shin .75 m ahead of the panel's front at its height); try a split tabard (two flaps on the legs) in `tools/blender/vesper.py`. Regal at rest.
 - Big Bertil (pass 289, grinning rusted helm, hunched; judge picked it over 261 but 4/10 vs Elden Ring): taller, broader upper body (a bigger hump and pauldron), the phone width unchecked (rush-clip SIZE=390x844 times out on the card picker), front frame after the pauldron.
 - Open: King's Blade (269) red parry tell read as fire, rime whitens him; Hunger (257) forelegs apelike head-on, steep back.
 - Brann (judges 344): at fight distance the hook side still reads as a pale blob (pauldron and hook, the brightest

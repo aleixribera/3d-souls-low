@@ -92,7 +92,8 @@ const effectLighting = (() => {
       const a = e.attack, hit = a.hits[e.hitIndex] || a.hits[0], look = ultraBoss.look(e);
       const element = a.breath ? 'fire' : a.sphere ? 'black' : a.spectral ? (a.spectral === 'aeonia' || a.spectral === 'phantom' ? 'rot' : 'holy') : look && look.name;
       if (!C.elements.includes(element)) continue;
-      const power = C.intensity * (e.state === ES.ACTIVE ? C.active : C.windup + (1 - C.windup) * clamp(e.stateTime / hit.startup, 0, 1));
+      const power = C.intensity * (e.state === ES.ACTIVE ? C.active : C.windup + (1 - C.windup) * clamp(e.stateTime / hit.startup, 0, 1))
+        * ((look && look.a && look.a.light) ?? 1);   // (pass 356) an attack's `light` share (BOSS_FX)
       const tint = FX_ELEMENTS[element].glow;
       if (e.rig.holySigil && e.rig.holySigil.g.visible) {
         e.rig.holySigil.g.getWorldPosition(tip); offer(p, e, tip, tint, power * C.sigil);
