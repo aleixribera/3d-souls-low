@@ -39,7 +39,7 @@ const NODE = ['bot-behavior', 'textures', 'boss-pace', 'bot', 'gull-rock-shape',
   'summons-one', 'summons-two', 'summons-three', 'legendaries-one', 'legendaries-two', 'ultimates-one',
   'ultimates-two', 'ultimates-three', 'story-four', 'fight-tally', 'autoquality', 'experience', 'deployment',
   'network-load', 'story-checkpoints', 'story-placements', 'release', 'original-names', 'arena-kit',
-  'arena-kit-rooms', 'arena-kit-shapes', 'corvel-crew', 'straw-dummy-mesh', 'story-foe-might', 'attack-turns', 'combat-feel',
+  'arena-kit-rooms', 'arena-kit-shapes', 'corvel-crew', 'corvel-foe-figures', 'straw-dummy-mesh', 'story-foe-might', 'attack-turns', 'combat-feel',
   'mash-answer', 'way-finding', 'rock-edge', 'pre-push', 'judge-round', 'counter-target'];
 // The browser group: the in-page suite and the smoke files, the browser tests CI runs (.github/workflows). Every other
 // Playwright file (*-browser.cjs, onboarding) is the extra group: run by name or --group extra, on a machine with a GPU.

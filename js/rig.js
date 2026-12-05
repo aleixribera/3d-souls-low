@@ -86,7 +86,7 @@ class Rig {
     this.armL.rotation.set(-0.1, 0, 0); this.armR.rotation.set(-0.4, 0, 0);
     this.weapon.rotation.set(0.5, 0, 0);
     if (this.rest) for (const [bone, r] of this.rest) bone.rotation.set(r[0], r[1], r[2]);   // a model's resting posture
-    if (this.grip) { const G = this.grip; this.haftNow[0] = G.rest[0]; this.haftNow[1] = G.rest[1]; this.haftNow[2] = G.rest[2]; this.gripW = 0; }
+    if (this.grip) { const G = this.grip; this.haftNow[0] = G.rest[0]; this.haftNow[1] = G.rest[1]; this.haftNow[2] = G.rest[2]; this.gripW = G.held ? 1 : 0; }
   }
   walk(phase, amount) {
     const s = Math.sin(phase) * amount;

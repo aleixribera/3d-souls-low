@@ -21,25 +21,113 @@
   const flat = (tex, tint) => ({ tex, tint, decay: 0 });
   const RED = 0xd8402a, GOLD = 0xf2c45a, BLACK = 0x1c2029, WHITE = 0xf4ecd8, NAVY = 0x23407a;
 
-  // The Harpooner: the gaunt duelist's frame, a black plumed hat, Brann's red coat, a sea-green sash; a harpoon in both hands.
+  // (pass 314, BACKLOG pass 311: the duelist's frame recoloured, a judge's "stick-figure mannequin", 4/10) The Harpooner,
+  // his own Blender figure (tools/blender/harpooner.py, js/baked/corvel-foes.js) built as Brann's crew are: lanky, a gaunt
+  // hooked-nose face and a drooping moustache under a black whaler's cap, a long queue, a striped shirt under a short red
+  // jacket, Brann's gold sash, a coil of line across his chest, sea-green sailor's trousers; the harpoon in both hands
+  // (`grip`, Rig.holdHaft; `held`: in his guard too), the butt behind his right fist, his left hand well up the shaft
+  // (a judge: "held in one hand near the butt" when the left could take the shaft beside the right).
+  const harp = (bone, list) => list.map(s => ({ use: 'baked', mesh: `harp:${bone}__${s}`, bone, slot: s, tile: 0.42, ...(bone === 'weapon' ? { weapon: true } : {}) }));
   MODEL_DEFS.crewHarpooner = {
-    extends: 'paleDuelist',
-    materials: { ...MODEL_DEFS.paleDuelist.materials,
-      skin: { tex: 'paleSkin', tint: 0xe09a70, decay: 0.15 }, cloth: flat('abbeyLinen', RED), plume: flat('ashSoot', BLACK),
-      trim: flat('wornGilt', GOLD), leather: flat('crackedLeather', 0x1f8a6e), iron: { tex: 'dentedSteel', tint: 0xc8ccd4, decay: 0.2 } },
-    parts: MODEL_DEFS.paleDuelist.parts.filter(p => p.use !== 'dagger'),
-    weapon: { use: 'spear', slots: { blade: 'blade', grip: 'leather', guard: 'iron' } },
+    faction: 'ashen', budget: 'enemy', fit: 1.0,
+    proportions: { shoulderX: 0.3, torsoW: 0.18, torsoD: 0.13, armR: 0.05, legR: 0.08, headR: 0.1, handR: 0.05, footLen: 0.28 },
+    posture: { chest: [0.12, 0, 0], neck: [0.08, 0, 0], head: [-0.06, 0, 0], elbowL: [-0.5, 0, 0], elbowR: [-0.6, 0, 0] },   // a whaler's stoop, eyes up
+    materials: {
+      skin: { tex: 'paleSkin', tint: 0xb87048, decay: 0.15 }, eye: { tex: 'archerCanvas', tint: 0xffffff, decay: 0 }, dark: { tex: 'ashSoot', tint: 0x1a100c, decay: 0.2 },
+      cap: flat('ashSoot', BLACK), hair: flat('abbeyLinen', 0x1a1210), jacket: flat('abbeyLinen', RED), shirt: flat('abbeyLinen', WHITE), stripe: flat('abbeyLinen', RED),
+      sash: flat('wornGilt', GOLD), brass: { tex: 'wornGilt', tint: 0xf2b040, decay: 0, rim: 0.4 }, trousers: flat('abbeyLinen', 0x1f8a6e), boots: flat('ashSoot', 0x1a120e),
+      rope: { tex: 'crackedLeather', tint: 0xc89850, decay: 0.1 }, wood: { tex: 'paviseWood', tint: 0xd8a860, decay: 0.1 },
+      iron: { tex: 'dentedSteel', tint: 0xd0d4dc, decay: 0.1, steel: true }, rag: flat('abbeyLinen', RED),
+    },
+    body: { torso: null, pelvis: null, arms: null, legs: null, head: null, neck: null, hands: null, feet: null },
+    parts: Object.entries({
+      head: ['skin', 'eye', 'dark', 'hair', 'cap', 'brass'], neck: ['skin'], chest: ['shirt', 'stripe', 'jacket', 'brass', 'rope'],
+      spin: ['shirt', 'stripe', 'jacket', 'sash', 'trousers'], armL: ['jacket'], armR: ['jacket'], elbowL: ['jacket', 'skin'], elbowR: ['jacket', 'skin'],
+      legL: ['trousers'], legR: ['trousers'], kneeL: ['trousers', 'boots'], kneeR: ['trousers', 'boots'], weapon: ['wood', 'iron', 'rope', 'rag'],
+    }).flatMap(([bone, list]) => harp(bone, list)),
+    softJoints: { chest: 0.3, neck: 0.1, armL: 0.15, armR: 0.15, elbowL: 0.12, elbowR: 0.12, legL: 0.15, legR: 0.15, kneeL: 0.12, kneeR: 0.12 },
+    weapon: null, eyes: null,
+    grip: { span: [0.3, 0.75], gap: 0.3, held: true, rest: [-0.7, 0.75, 0] },   // at rest the head raised high before him and across, so it reads past his body from behind you
+    weaponRest: -0.4,
+    weaponFloor: { at: 1.58, r: 0.04 },   // the barbed head comes down on the stones in the Reel In's reap and rests there (tools/weapon-probe.cjs: it sank 0.43 m)
+    edgeTell: { slot: 'iron', size: 0.55, along: 0.95 },   // the wind-up glints on the barbed head
+    anim: { attackMul: 1, idle: { breathRate: 1.3, breath: 0.025, headDrift: 0.08, sway: 0.03, twitch: 0.1 },
+      walk: { twist: 0.18, roll: 0.06, headNod: 0.06, elbow: 0.3, drag: 0 }, flinch: { head: 1, chest: 1, arms: 0.6 }, death: { buckle: 1, slump: 1 } },
   };
   // First Mate Odo: the executioner's broad bare-armed frame as a bosun: navy breeches and sleeves, a white shirt, Brann's
   // red sash and gold trim, a black beard and hair; a boarding axe. Bigger than the two types, smaller than his Captain,
-  // and nothing of the Captain's coat, hat or bill, so he reads as his own man.
+  // and nothing of the Captain's coat, hat or bill, so he reads as his own man. (pass 314, BACKLOG pass 311: "his one-handed
+  // grip at the haft's end reads weightless") The axe is Blender's now (tools/blender/mate_axe.py), long-hafted and
+  // bearded, held in both hands as Brann holds his bill (`grip`), in his guard too.
+  const X = MODEL_DEFS.ashExecutioner;
   MODEL_DEFS.crewMate = {
     extends: 'ashExecutioner',
-    materials: { ...MODEL_DEFS.ashExecutioner.materials,
-      skin: { tex: 'execSkin', tint: 0xc88660, decay: 0.15 }, hair: flat('ashSoot', BLACK), plumage: flat('ashSoot', BLACK),
+    materials: { ...X.materials,
+      skin: { tex: 'execSkin', tint: 0xc88660, decay: 0.15 }, hair: flat('ashSoot', BLACK), plumage: flat('abbeyLinen', NAVY),   // (pass 314, judges: black was "one dark mass", white "a shapeless bright blob", tan "muddled") one navy coat, the red sash and gold trim on it
+     
       sleeve: flat('abbeyLinen', NAVY), sash: flat('abbeyLinen', RED), cord: flat('wornGilt', GOLD), skirt: flat('abbeyLinen', NAVY),
-      trim: flat('wornGilt', GOLD), leather: flat('crackedLeather', 0x3a2214), darkLeather: flat('ashSoot', 0x1a120e) },
+      trim: flat('wornGilt', GOLD), leather: flat('crackedLeather', 0x3a2214), darkLeather: flat('ashSoot', 0x1a120e),
+      blade: { tex: 'dentedSteel', tint: 0xdde2ea, decay: 0.1, steel: true }, haft: { tex: 'paviseWood', tint: 0x7a4a26, decay: 0.15 }, iron: flat('ashSoot', 0x24262c) },
+    parts: [...X.parts, ...['blade', 'haft', 'iron', 'leather', 'sash'].map(s => ({ use: 'baked', mesh: `mateaxe:weapon__${s}`, bone: 'weapon', slot: s, tile: 0.42, weapon: true }))],
+    weapon: null,
+    grip: { span: [0.2, 0.44], gap: 0.2, held: true, rest: [-0.6, 0.95, 3.14] },   // the right fist low by the knob, the left up the haft; at rest slanted up across him, the head out past his left shoulder
+    weaponRest: -0.9,
+    weaponFloor: { at: 0.72, r: 0.1 },   // the head's root stays on the stones when the leap lands; the edge may bite (it sank 0.52 m)
+    edgeTell: { slot: 'blade', size: 0.6, along: 0.85 },
   };
+
+  // The Harpooner's jab: the shaft drawn back low at his hip, then both arms driven out straight, the head at your chest.
+  const drawn = { crouch: 0.18, legL: [-0.45, 0, 0], legR: [0.45, 0, 0], spin: [0, -0.5, 0], chest: [0, -0.25, 0], neck: [0, 0.3, 0], head: [0, 0.35, 0],
+    armR: [-0.3, 0, -0.2], elbowR: [-1.3, 0, 0], armL: [-0.9, 0, -0.3], elbowL: [-0.8, 0, 0], haft: [0.12, 0.6, 0] };
+  const jabbed = { crouch: 0.16, lean: 0.22, legL: [-0.75, 0, 0], kneeL: [0.4, 0, 0], legR: [0.55, 0, 0], spin: [0, 0.35, 0], chest: [0.05, 0.1, 0], neck: [0, -0.2, 0], head: [0, -0.2, 0],
+    armR: [-1.3, 0, 0.1], elbowR: [-0.2, 0, 0], armL: [-1.35, 0, -0.2], elbowL: [-0.25, 0, 0], haft: [0.14, -0.6, 0] };
+  // (pass 314, the judge: "the harpoon becomes a stub", "the thrust points off to the side") the haft's yaw is in the chest's
+  // heading, which the hips' and chest's twist turn: each key turns it back by that twist, so the head drives at you.
+  ATTACK_POSES.harpoonJab = { ease: { windup: 'inOutSine', active: 'outExpo', follow: 'outQuad', recovery: 'inOutCubic' }, lag: { weapon: 0.05 },
+    hits: [{ windup: drawn, strike: jabbed, follow: { ...jabbed, lean: 0.26, crouch: 0.18 } }] };
+  // The Harpoon Charge: drawn right back, low over his back foot, then the whole reach of him behind the head as he runs in.
+  const cocked = { ...drawn, crouch: 0.26, lean: -0.05, legL: [-0.55, 0, 0], legR: [0.6, 0, 0], spin: [0, -0.7, 0], chest: [-0.05, -0.3, 0],
+    armR: [0.1, 0, -0.25], elbowR: [-1.4, 0, 0], armL: [-1.1, 0, -0.35], elbowL: [-0.6, 0, 0], haft: [-0.05, 0.85, 0] };
+  const lunged = { ...jabbed, crouch: 0.2, lean: 0.3, legL: [-0.9, 0, 0], kneeL: [0.55, 0, 0], legR: [0.65, 0, 0], spin: [0, 0.45, 0], chest: [0.08, 0.15, 0],
+    armR: [-1.45, 0, 0.15], elbowR: [-0.05, 0, 0], armL: [-1.5, 0, -0.2], elbowL: [-0.1, 0, 0], haft: [0.12, -0.8, 0] };
+  // Reel In: the harpoon laid out low on his right, the barbs at your shins, swept across before him (the reap); then
+  // heaved up over his head and driven down where it leaves you. (a judge, on Agathe's scythe keys: "the harpoon points away")
+  const laidLow = { crouch: 0.34, lean: 0.25, legL: [-0.4, 0, 0], legR: [0.5, 0, 0], spin: [0, -0.7, 0], chest: [0.15, -0.25, 0], neck: [0, 0.35, 0], head: [0.1, 0.4, 0],
+    armR: [-0.5, 0, -0.5], elbowR: [-0.3, 0, 0], armL: [-0.8, 0, -0.2], elbowL: [-0.6, 0, 0], haft: [0.35, 0.35, 0] };
+  const reaped = { crouch: 0.4, lean: 0.35, legL: [-0.7, 0, 0], kneeL: [0.4, 0, 0], legR: [0.5, 0, 0], spin: [0, 0.5, 0], chest: [0.3, 0.2, 0], neck: [0, -0.2, 0], head: [0.1, -0.25, 0],
+    armR: [-1.0, 0, 0.4], elbowR: [-0.1, 0, 0], armL: [-0.7, 0, 0.4], elbowL: [-0.4, 0, 0], haft: [0.4, -0.55, 0] };
+  const reelUp = { crouch: 0.1, lean: -0.15, legL: [-0.45, 0, 0], legR: [0.35, 0, 0], chest: [-0.25, 0, 0], head: [-0.05, 0, 0],
+    armR: [-2.7, 0, 0.1], elbowR: [-0.7, 0, 0], armL: [-2.5, 0, -0.15], elbowL: [-0.8, 0, 0], haft: [-1.9, 0, 0] };
+  const speared = { crouch: 0.3, lean: 0.45, legL: [-0.8, 0, 0], legR: [0.5, 0, 0], chest: [0.35, 0, 0], head: [0.1, 0, 0],
+    armR: [-1.1, 0, 0], elbowR: [-0.05, 0, 0], armL: [-1.0, 0, -0.1], elbowL: [-0.2, 0, 0], haft: [0.45, 0, 0] };
+  ATTACK_POSES.harpoonReel = { ease: { windup: 'inOutSine', active: 'outExpo', follow: 'outCubic', recovery: 'inOutCubic' }, lag: { weapon: 0.08 },
+    hits: [{ windup: laidLow, strike: reaped, follow: { ...reaped, spin: [0, 0.65, 0] } }, { windup: reelUp, strike: speared, follow: { ...speared, crouch: 0.34 } }] };
+  ATTACK_POSES.harpoonCharge = { ease: { windup: 'inOutSine', active: 'outExpo', follow: 'outQuad', recovery: 'inOutCubic' }, lag: { weapon: 0.06 },
+    hits: [{ windup: cocked, strike: lunged, follow: { ...lunged, lean: 0.34 } }] };
+  // Odo's chop: the axe swung up over his right shoulder in both hands, then down across you to his left knee.
+  const shouldered = { crouch: 0.12, lean: -0.08, legL: [-0.45, 0, 0], legR: [0.35, 0, 0], spin: [0, -0.5, 0], chest: [-0.1, -0.25, 0], neck: [0, 0.25, 0], head: [0, 0.3, 0],
+    armR: [-2.4, 0, -0.4], elbowR: [-0.9, 0, 0], armL: [-1.9, 0, -0.3], elbowL: [-1.0, 0, 0], haft: [-1.4, -0.4, 3.14] };
+  const chopped = { crouch: 0.2, lean: 0.3, legL: [-0.6, 0, 0], legR: [0.45, 0, 0], spin: [0, 0.3, 0], chest: [0.25, 0.2, 0], neck: [0, -0.15, 0], head: [0, -0.2, 0],
+    armR: [-1.0, 0, 0.3], elbowR: [-0.1, 0, 0], armL: [-0.9, 0, 0.2], elbowL: [-0.3, 0, 0], haft: [0.3, -0.42, 3.14] };   // (a judge: the blade landed beside you) turned back by his twist
+  ATTACK_POSES.mateChopPose = { ease: { windup: 'inOutSine', active: 'outExpo', follow: 'outQuad', recovery: 'inOutCubic' }, lag: { weapon: 0.07 },
+    hits: [{ windup: shouldered, strike: chopped, follow: { ...chopped, crouch: 0.24, lean: 0.34 } }] };
+  // ... and again, straight overhead: heaved up behind his head, brought down square before him.
+  const heaved = { crouch: 0.1, lean: -0.2, legL: [-0.45, 0, 0], legR: [0.35, 0, 0], chest: [-0.3, 0, 0], head: [-0.05, 0, 0],
+    armR: [-2.9, 0, 0.1], elbowR: [-0.9, 0, 0], armL: [-2.7, 0, -0.15], elbowL: [-1.0, 0, 0], haft: [-2.4, 0, 3.14] };
+  const split = { crouch: 0.26, lean: 0.4, legL: [-0.7, 0, 0], legR: [0.5, 0, 0], chest: [0.35, 0, 0], head: [0.1, 0, 0],
+    armR: [-1.0, 0, 0.05], elbowR: [-0.1, 0, 0], armL: [-0.95, 0, -0.05], elbowL: [-0.3, 0, 0], haft: [0.3, 0, 3.14] };
+  ATTACK_POSES.mateOverheadPose = { ease: { windup: 'inOutSine', active: 'inQuad', follow: 'outCubic', recovery: 'inOutCubic' }, lag: { weapon: 0.07 },
+    hits: [{ windup: heaved, strike: split, follow: { ...split, crouch: 0.3 } }] };
+  // Cut the Rigging, his way: down across you from his right shoulder to his left knee, back up across, then heaved overhead
+  // and straight down. (pass 314, the judge: on the Captain's bill keys "the axe sticks out sideways") Each strike's haft
+  // is turned back by his twist, so the head crosses before him, at you, not out behind his hip.
+  const acrossLow = { crouch: 0.16, lean: 0.2, legL: [-0.55, 0, 0], legR: [0.4, 0, 0], spin: [0, 0.6, 0], chest: [0.15, 0.3, 0], neck: [0, -0.25, 0], head: [0, -0.3, 0],
+    armR: [-0.9, 0, 0.7], elbowR: [-0.1, 0, 0], armL: [-0.5, 0, 0.5], elbowL: [-0.6, 0, 0], haft: [0.35, -0.8, 3.9] };
+  const acrossUp = { crouch: 0.12, lean: 0.05, legL: [-0.5, 0, 0], legR: [0.4, 0, 0], spin: [0, -0.6, 0], chest: [-0.05, -0.3, 0], neck: [0, 0.3, 0], head: [0, 0.35, 0],
+    armR: [-1.9, 0, -0.6], elbowR: [-0.2, 0, 0], armL: [-1.4, 0, -0.4], elbowL: [-0.6, 0, 0], haft: [-0.6, 0.55, 0.8] };
+  ATTACK_POSES.mateCutsPose = { ease: { windup: 'inOutSine', active: 'outExpo', follow: 'outQuad', recovery: 'inOutCubic' }, lag: { weapon: 0.07 },
+    hits: [{ windup: shouldered, strike: acrossLow, follow: { ...acrossLow, crouch: 0.2 } }, { windup: { ...acrossLow, crouch: 0.2 }, strike: acrossUp, follow: { ...acrossUp, crouch: 0.14 } },
+      { windup: heaved, strike: split, follow: { ...split, crouch: 0.3 } }] };
 
   // The Brute's door swung right round: the door arm out flat at his side, wound back, then one whole turn of him.
   const doorOut = { crouch: 0.2, lean: 0.1, legL: [-0.3, 0, 0], legR: [0.35, 0, 0], spin: [0, -1.1, 0], chest: [0.1, -0.3, 0], neck: [0, 0.6, 0], head: [0, 0.5, 0],
@@ -60,17 +148,17 @@
     cooldown: [1.2, 2.0],
     attacks: [
       // Jab: quick, at reach. It branches: a late second jab, the charge if you backed off, the butt if you went round.
-      { id: 'harpJab', name: 'Jab', anim: 'stab', pose: 'enemyStab', tracking: { rate: 3, commit: 0.7 }, markers: glint(0),
+      { id: 'harpJab', name: 'Jab', anim: 'stab', pose: 'harpoonJab', tracking: { rate: 3, commit: 0.7 }, markers: glint(0),
         hits: [{ startup: 0.5, active: 0.12, follow: 0.14 }], recovery: 0.7, damage: 15, poise: 18, knock: 3, lunge: 2.0, range: 2.9, box: { w: 0.8, h: 1.1, d: 2.6, fwd: 1.5, y: 1.1 },
         followUps: [{ attack: 'harpHaftBack', if: 'behind', chance: 0.7 }, { attack: 'harpCharge', if: 'far', chance: 0.45 }, { attack: 'harpJab2', if: 'near', chance: 0.4 }] },
       // The second jab, held a beat longer: it comes only after a jab.
-      { id: 'harpJab2', name: 'Jab, Again', anim: 'stab', pose: 'enemyStab', tracking: { rate: 3, commit: 0.75 }, markers: glint(0), chance: 0,
+      { id: 'harpJab2', name: 'Jab, Again', anim: 'stab', pose: 'harpoonJab', tracking: { rate: 3, commit: 0.75 }, markers: glint(0), chance: 0,
         hits: [{ startup: 0.62, active: 0.12, follow: 0.16 }], recovery: 0.8, damage: 17, poise: 20, knock: 4, lunge: 2.2, range: 3.0, box: { w: 0.8, h: 1.1, d: 2.6, fwd: 1.5, y: 1.1 } },
       // Harpoon Charge, smaller: the dash and the spike at full reach. Parry it.
-      { id: 'harpCharge', name: 'Harpoon Charge', anim: 'thrust', pose: 'enemyThrust', tracking: { rate: 2.6, commit: 0.4 }, markers: glint(0), minRange: 4, dash: { speed: 10, from: 0.45 }, chance: 1.4,
+      { id: 'harpCharge', name: 'Harpoon Charge', anim: 'thrust', pose: 'harpoonCharge', tracking: { rate: 2.6, commit: 0.4 }, markers: glint(0), minRange: 4, dash: { speed: 10, from: 0.45 }, chance: 1.4,
         hits: [{ startup: 1.0, active: 0.16, follow: 0.2 }], recovery: 1.1, damage: 26, poise: 40, knock: 6, lunge: 2.5, range: 9, box: { w: 1.0, h: 1.4, d: 2.8, fwd: 1.7, y: 1.1 } },
       // Reel In, smaller: laid out low, the hook swept at your shins and hauled in (roll it), then a chop where it lands you (parry it).
-      { id: 'harpReel', name: 'Reel In', anim: 'sweep', pose: 'agatheHookHaul', tracking: { rate: 2.6, commit: 0.65 }, markers: glint(1), chance: 0.8,
+      { id: 'harpReel', name: 'Reel In', anim: 'sweep', pose: 'harpoonReel', tracking: { rate: 2.6, commit: 0.65 }, markers: glint(1), chance: 0.8,
         hits: [{ startup: 1.05, active: 0.16, follow: 0.3, pull: 1.2, damage: 9, box: { w: 4.2, h: 1.0, d: 3.0, fwd: 1.8, y: 0.55 } },
                { startup: 0.45, active: 0.14, follow: 0.3, still: true }], recovery: 1.2,
         damage: 24, poise: 36, knock: 5, lunge: 0.8, range: 3.6, box: { w: 1.4, h: 2.6, d: 3.0, fwd: 1.7, y: 1.1 } },
@@ -78,7 +166,7 @@
       { id: 'harpHaftBack', name: 'Off My Deck!', anim: 'thrust', pose: 'pillagerHaftBack', when: 'behind', tracking: { rate: 1, commit: 0.3 }, chance: 4,
         hits: [{ startup: 0.55, active: 0.14, follow: 0.25 }], recovery: 1.0, damage: 14, poise: 34, knock: 8, lunge: 0, range: 2.4, box: { w: 1.4, h: 1.6, d: 2.0, fwd: -1.2, y: 1.1 } },
       // No Drinking on Deck!, smaller: drinking where he can see it, the charge, sooner.
-      { id: 'harpPunish', name: 'No Drinking on Deck!', anim: 'thrust', pose: 'enemyThrust', when: 'healing', chance: 3, tracking: { rate: 3, commit: 0.6 }, markers: glint(0), dash: { speed: 10, from: 0.45 },
+      { id: 'harpPunish', name: 'No Drinking on Deck!', anim: 'thrust', pose: 'harpoonCharge', when: 'healing', chance: 3, tracking: { rate: 3, commit: 0.6 }, markers: glint(0), dash: { speed: 10, from: 0.45 },
         hits: [{ startup: 0.8, active: 0.16, follow: 0.2 }], recovery: 1.1, damage: 20, poise: 40, knock: 6, lunge: 2.5, range: 9, box: { w: 1.0, h: 1.4, d: 2.8, fwd: 1.7, y: 1.1 } },
     ],
   };
@@ -124,14 +212,14 @@
     hp: 820, poise: 170, speed: 2.6, turnRate: 3.6, trackRate: 1.8, approach: 0.6, kite: 0.1,
     cooldown: [1.2, 1.8], staggerTime: 1.3,
     attacks: [
-      // Chop: quick, the axe short in one hand. A late second, the wheel if you went round him, the leap if you ran.
-      { id: 'mateChop', name: 'Chop', anim: 'chop', pose: 'hollowSwing', tracking: { rate: 3, commit: 0.7 }, markers: glint(0),
+      // Chop: quick, the axe swung in both hands. A late second, the wheel if you went round him, the leap if you ran.
+      { id: 'mateChop', name: 'Chop', anim: 'chop', pose: 'mateChopPose', tracking: { rate: 3, commit: 0.7 }, markers: glint(0),
         hits: [{ startup: 0.5, active: 0.12, follow: 0.16 }], recovery: 0.7, damage: 16, poise: 24, knock: 4, lunge: 1.8, range: 2.5, box: { w: 1.8, h: 1.6, d: 2.2, fwd: 1.3, y: 1.0 },
         followUps: [{ attack: 'mateHaftBack', if: 'behind', chance: 0.7 }, { attack: 'mateWheel', if: 'flank', chance: 0.5 }, { attack: 'mateChop2', if: 'near', chance: 0.45 }] },
-      { id: 'mateChop2', name: 'Chop, Again', anim: 'chop', pose: 'hollowOverhead', tracking: { rate: 3, commit: 0.75 }, markers: glint(0), chance: 0,
+      { id: 'mateChop2', name: 'Chop, Again', anim: 'chop', pose: 'mateOverheadPose', tracking: { rate: 3, commit: 0.75 }, markers: glint(0), chance: 0,
         hits: [{ startup: 0.65, active: 0.12, follow: 0.2 }], recovery: 0.85, damage: 20, poise: 30, knock: 5, lunge: 1.8, range: 2.6, box: AXE_CHOP },
       // Cut the Rigging: down across, back up across, then a held beat and straight down. Parry all three.
-      { id: 'mateCuts', name: 'Cut the Rigging', anim: 'sweep', pose: 'pillagerThreeCuts', tracking: { rate: 3.2, commit: 0.75 }, markers: glint(0, 1, 2),
+      { id: 'mateCuts', name: 'Cut the Rigging', anim: 'sweep', pose: 'mateCutsPose', tracking: { rate: 3.2, commit: 0.75 }, markers: glint(0, 1, 2),
         hits: [{ startup: 0.75, active: 0.14, follow: 0.18 }, { startup: 0.45, active: 0.14, follow: 0.18 },
                { startup: 0.85, active: 0.16, follow: 0.3, box: AXE_CHOP, damage: 24, hold: { at: 0.6, time: [0.2, 0.55], chance: 0.5, creep: 0.25 } }],
         recovery: 1.0, damage: 18, poise: 28, knock: 5, lunge: 1.6, range: 2.8, box: AXE_CUT },

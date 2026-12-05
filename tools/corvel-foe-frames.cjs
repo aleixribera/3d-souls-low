@@ -2,7 +2,8 @@
 // Corvel's special foes (pass 311, js/data/corvel-officers.js) in the real page, headless Edge on Normal, in Corvel's
 // market at the game camera: each type and the elite fought by the test bot (foe-<id>.jpg), each of its moves begun in
 // front of the player and caught as it strikes (foe-<id>-<attack>.jpg), a fight of two and the fight of three
-// (foe-two.jpg, foe-three.jpg: who is swinging, who circles), and a phone-width frame (foe-phone.jpg). The player is kept
+// (foe-two.jpg, foe-three.jpg: who is swinging, who circles), a phone-width frame (foe-phone.jpg) and the three side by
+// side as they come on (foe-lineup.jpg). The player is kept
 // alive, the foes near full health. Placement is the market's for every subject: pass 310's map has the real spots.
 // Usage: node tools/browser-lock.cjs run <pass> -- node tools/corvel-foe-frames.cjs [dir=docs/story/foes]
 require('../tests/low-priority.cjs');
@@ -63,13 +64,37 @@ const AT = [80, 13], FROM = [80, 5];   // the market: the foes' centre and where
       window.__keep = setInterval(() => { for (const e of z.actors) if (e.alive()) e.hp = Math.max(e.hp, e.maxHp * 0.9); }, 100);
       return z.actors.map(e => e.def.id);
     }, [ids, AT, FROM]);
-    for (const [id, moves] of SUBJECTS) {
+    // (pass 314) the three side by side at the game camera as they come on: the Harpooner, the Brute, Odo (foe-lineup.jpg)
+    log.push(`lineup: staged ${await stage(['harpooner', 'doorBrute', 'firstMate'])}`);
+    await page.evaluate(() => {   // held in a row 5 m ahead of the player, clear of the market's cart, facing him, on guard; the camera on the Brute
+      const p = Game.player, row = Game.enemies.filter(e => e.alive() && e.zone === 'cv-market');
+      Game.setLock(row[1]);
+      window.__row = setInterval(() => {
+        p.x = p.px = 83; p.z = p.pz = 4; p.vx = p.vz = 0;
+        row.forEach((e, i) => { const x = 83 + (i - 1) * 2.9, z = 9; e.x = e.px = x; e.z = e.pz = z; e.vx = e.vz = 0; e.yaw = Math.atan2(p.x - x, p.z - z); e.cooldown = 9; });
+      }, 16);
+    });
+    await page.waitForTimeout(3000); await shot('foe-lineup.jpg');
+    await page.evaluate(() => clearInterval(window.__row));
+    const only = !!process.env.LINEUP_ONLY;   // LINEUP_ONLY=1: only foe-lineup.jpg
+    for (const [id, moves] of only ? [] : SUBJECTS) {
       log.push(`${id}: staged ${await stage([id])}`);
       await page.evaluate(() => { window.__bot = true; });
       await page.waitForTimeout(4000);
       await shot(`foe-${id}.jpg`);
       for (const m of moves) {
         if (!await page.evaluate(() => Game.enemies.some(q => q.alive() && q.zone === 'cv-market'))) await stage([id]);
+        // (pass 314) from the market's clear side, the player facing up the square and the foe ahead: the camera settles
+        // behind him first, so no stall or cart stands between it and the blow
+        const place = m => {
+          window.__bot = false;
+          const e = Game.enemies.find(q => q.alive() && q.zone === 'cv-market'), p = Game.player, a = e.def.attacks.find(x => x.id === m);
+          const d = a.minRange ? a.minRange + 1.5 : 2.4;
+          p.vx = p.vz = 0; p.x = p.px = 83; p.z = p.pz = 4; p.y = p.py = world.floorY(83, 4, 0); p.yaw = 0;
+          e.x = e.px = p.x + Math.sin(p.yaw) * d; e.z = e.pz = p.z + Math.cos(p.yaw) * d; e.vx = e.vz = 0;
+          e.yaw = Math.atan2(p.x - e.x, p.z - e.z); e.cooldown = 9; Game.setLock(e);
+        };
+        await page.evaluate(place, m); await page.waitForTimeout(700); await page.evaluate(place, m); await page.waitForTimeout(700);
         const ok = await page.evaluate(m => {
           window.__bot = false;
           const e = Game.enemies.find(q => q.alive() && q.zone === 'cv-market'), p = Game.player, a = e.def.attacks.find(x => x.id === m);
@@ -91,7 +116,7 @@ const AT = [80, 13], FROM = [80, 5];   // the market: the foes' centre and where
         await page.setViewportSize({ width: 1280, height: 720 }); await page.waitForTimeout(400);
       }
     }
-    for (const [name, ids] of [['two', ['harpooner', 'doorBrute']], ['three', ['doorBrute', 'harpooner', 'harpooner']]]) {
+    for (const [name, ids] of only ? [] : [['two', ['harpooner', 'doorBrute']], ['three', ['doorBrute', 'harpooner', 'harpooner']]]) {
       log.push(`${name}: staged ${await stage(ids)}`);
       await page.evaluate(() => { window.__bot = true; window.__most = 0; window.__watch = setInterval(() => {
         const n = Game.enemies.filter(e => e.alive() && (e.state === 'windup' || e.state === 'active')).length; window.__most = Math.max(window.__most, n); }, 16); });

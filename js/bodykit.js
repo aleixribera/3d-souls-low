@@ -1647,6 +1647,7 @@ const KIT = (() => {
       if (!(G && Array.isArray(G.span) && G.span.length === 2 && G.span.every(n) && G.span[0] < G.span[1] && Array.isArray(G.rest) && G.rest.length === 3 && G.rest.every(n) && ['y', 'gap', 'fist'].every(k => !(k in G) || n(G[k])))) bad("grip needs span [from, to] (where the left hand may hold the haft, along it from the fist), rest [pitch, yaw, roll], and optional y (the haft's line off the wrist, in the haft's frame), fist (the fist's middle below the wrist) and gap.");
       else if (('fist' in G && !(G.fist >= 0 && G.fist < 0.2)) || ('gap' in G && !(G.gap >= 0 && G.gap < Math.max(G.span[1], -G.span[0])))) bad('grip.fist must be from 0 to 0.2 and grip.gap at least 0 and less than the far end of span (either side of the fist).');
       if (!M.parts.some(o => o.weapon)) bad('grip needs a weapon built into the figure (weapon: true parts).');
+      if ('held' in G && typeof G.held !== 'boolean') bad('grip.held must be true or false (true: the left hand holds the haft at rest too).');   // pass 314
       if (!(M.posture && M.posture.elbowR && M.posture.elbowL)) bad('grip needs posture.elbowR and posture.elbowL (Rig.holdHaft turns the forearms from them every frame).');
     }
     if (M.eyes && 'flare' in M.eyes && !(typeof M.eyes.flare === 'number' && M.eyes.flare > 0 && M.eyes.flare <= 3 && (M.eyes.halo ?? 0.45) > 0)) bad('eyes.flare (how much their halo grows in a wind-up) must be a number above 0, up to 3, on eyes with a halo.');   // pass 303
@@ -1771,7 +1772,7 @@ const KIT = (() => {
     rig.rest = Object.entries(M.posture || {}).map(([b, r]) => [rig.bones[b], r]);
     rig.armLRest = M.holdArmL ? M.posture.armL[0] : null;   // (pass 243, opt-in) a raised left arm the walk keeps (Rig.walk)
     rig.foreRest = M.gait === 'four' ? [M.posture.armL[0], M.posture.armR[0]] : null;   // (pass 257, opt-in) forelegs the walk swings about their stance
-    if (M.grip) { rig.grip = { y: -0.045, gap: 0.2, fist: 0.06, ...M.grip }; rig.gripWrist = rig.weapon.position.clone(); rig.haftNow = [...M.grip.rest]; rig.gripW = 0; rig.gripZ = 0; rig.haftW = 1; }   // (pass 53, opt-in) a two-handed haft: Rig.holdHaft
+    if (M.grip) { rig.grip = { y: -0.045, gap: 0.2, fist: 0.06, ...M.grip }; rig.gripWrist = rig.weapon.position.clone(); rig.haftNow = [...M.grip.rest]; rig.gripW = M.grip.held ? 1 : 0; rig.gripZ = 0; rig.haftW = 1; }   // (pass 53, opt-in) a two-handed haft: Rig.holdHaft
     if (M.weaponFloor) rig.weaponFloor = M.weaponFloor;   // (pass 239, opt-in) Rig.keepOffFloor
     rig.warnGlow = makeWarnGlow(); rig.weapon.add(rig.warnGlow);
     // (pass 55, opt-in) the wind-up halo on the shield, for hits whose blow is the shield's (`tell: 'shield'`); (pass 72) on

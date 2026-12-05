@@ -166,7 +166,8 @@ function poseAttackKeys(rig, a, tt, charge = 0, fromPose = null, style = null) {
     for (let j = 0; j < 3; j++) rig.haftNow[j] = blend(hf[j], hg[j], k, 'haft', j);
     // (pass 242, the weapon judges: "the hook never visibly braces the haft") the left hand takes hold in the first half
     // of the change and lets go only in its second half, so it is on the haft for most of a blow, not drifting to it
-    const g0 = from && from.grip !== false ? 1 : 0, g1 = to && to.grip !== false ? 1 : 0;
+    // (pass 314) `grip.held`: the guard holds it in both hands too (a spearman's, an axeman's), so a missing key pose keeps hold
+    const free = G.held ? 1 : 0, g0 = from ? (from.grip !== false ? 1 : 0) : free, g1 = to ? (to.grip !== false ? 1 : 0) : free;
     rig.gripW = lerp(g0, g1, g1 > g0 ? Math.min(1, 2 * k) : Math.max(0, 2 * k - 1));
   }
   let glint = 0;
