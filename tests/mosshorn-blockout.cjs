@@ -2,8 +2,9 @@
 // Mosshorn's block-out (pass 369; js/levels/mosshorn.js, docs/story/mosshorn-progress.md), in the engine as the game and
 // the server run it:
 // - Corvel's chart sails to it for every player (pass 400);
-// - the data passes its check; the level is a Story level whose boss is the Antlered Hunger, with two checkpoints;
-// - it grows: more foes in all than Corvel (VISION: each island more than the last); fights of 1 and 2, one or two of 3;
+// - the data passes its check; the level is a Story level whose boss is the Antlered Hunger, a lantern right before him;
+// - its counts and fight sizes printed against Corvel's, never pinned (pass 417, VISION: no fixed limits; the islands'
+//   growth is a trend, checked in tests/hushfall-blockout.cjs);
 // - one road down: the walk's points, sampled every metre along the shelves and stairs, are all on a floor, each lower
 //   than or level with the last (never a rise past a step), from the rim to the nave;
 // - no floor hangs over another (the hole's shelves never reach over the fen), every fight spot and every foe stand
@@ -24,7 +25,8 @@ assert.equal(errors.length, 0, `the game's data passes its check:\n${errors.join
 
 const L = run(`STORY_LEVELS.find(l => l.id === 'mosshorn')`), C = run(`STORY_LEVELS.find(l => l.id === 'corvel')`);
 assert.ok(L && L.story && L.story.boss === 'antlered', 'Mosshorn is a Story level, its boss the Antlered Hunger');
-assert.equal(L.story.twoCheckpoints, true, 'two checkpoints, the second right before the boss (validated)');
+const bossAt = L.gated.findIndex(g => g.enemies.some(m => m.enemy === L.story.boss));
+assert.ok(bossAt > 0 && L.gated[bossAt - 1].lantern, 'a lantern (a checkpoint) in the zone right before the boss');
 // (pass 400) Reached by every player, not only #dev (this context has no location): Corvel's chart sails to it, and the
 // old stand-in room stays only so a save made in it still loads.
 const toMoss = C.story.doors.find(d => d.island === 'Mosshorn');
@@ -32,11 +34,8 @@ assert.equal(toMoss && toMoss.to, 'mosshorn', `Corvel's chart sails to the built
 assert.ok(run(`!!STORY_LEVELS.find(l => l.id === 'story-hunger')`), 'the old stand-in room still loads a save made in it');
 const foes = Ls => Ls.gated.filter(g => !g.enemies.some(m => m.enemy === Ls.story.boss)).map(g => g.enemies.length);
 const mine = foes(L), corvel = foes(C), sum = a => a.reduce((s, n) => s + n, 0);
-assert.ok(sum(mine) > sum(corvel), `more foes than Corvel: ${sum(mine)} against ${sum(corvel)}`);
-assert.ok(mine.length > corvel.length, `more fights than Corvel: ${mine.length} against ${corvel.length}`);
-assert.ok(mine.every(n => n >= 1 && n <= 3) && mine.filter(n => n === 3).length <= 2, `fights of 1 to 3, at most two of 3: ${mine}`);
-const ones = mine.filter(n => n === 1).length, twos = mine.filter(n => n === 2).length;
-assert.ok(Math.abs(ones - twos) <= 2, `fights of 1 and of 2 at about equal count: ${ones} and ${twos}`);
+assert.ok(mine.every(n => n >= 1), `every fight has foes: ${mine}`);
+console.log(`Mosshorn: ${mine.length} fights, ${sum(mine)} foes, sizes ${mine.join(' ')} (Corvel: ${corvel.length} fights, ${sum(corvel)} foes)`);   // measured, a guide (pass 417)
 
 // One road down: points along the walk, every metre.
 const road = run(`(() => {

@@ -1,0 +1,47 @@
+no node_modules
+
+real	1m17.238s
+user	0m0.000s
+sys	0m0.015s
+hookrock   the way: first half  13%, second half  17%, boss 105%
+hushfall   hf-shore         lost  23%  falls  0/8  hp  500  time 22s  0.14 of the boss's
+hushfall   hf-gate          lost  38%  falls  0/8  hp  510  time 42s  0.23 of the boss's
+hushfall   hf-lantern       lost  29%  falls  0/8  hp 1000  time 73s  0.17 of the boss's
+hushfall   hf-cells         lost  28%  falls  0/8  hp  600  time 39s  0.17 of the boss's
+hushfall   hf-long-bridge   lost  38%  falls  0/8  hp  510  time 42s  0.23 of the boss's
+hushfall   hf-belfry        lost  44%  falls  0/8  hp 1200  time 51s  0.27 of the boss's
+hushfall   hf-kitchen       lost  44%  falls  1/8  hp 1050  time 92s  0.27 of the boss's
+hushfall   hf-hall          lost  32%  falls  0/8  hp 1000  time 73s  0.20 of the boss's
+hushfall   hf-twin-bridges  lost  50%  falls  1/8  hp  638  time 43s  0.31 of the boss's
+hushfall   hf-scriptorium   lost  42%  falls  0/8  hp 1250  time 92s  0.26 of the boss's
+hushfall   hf-stair-1       lost  24%  falls  0/8  hp  750  time 57s  0.15 of the boss's
+hushfall   hf-stair-2       lost  35%  falls  0/8  hp  810  time 65s  0.22 of the boss's
+hushfall   hf-last-gate     lost  50%  falls  2/8  hp 1188  time 98s  0.30 of the boss's
+hushfall   bellWarden       lost 163%  falls  3/8  hp 5200  time 142s  wins 5/8  tries 1.6
+hushfall   the way: first half  33%, second half  40%, boss 163%
+pillagerCaptain: his blows take 6%-33% of a full bar (median 20%, the most: captainOverhead); a full player survives 4 median blows; fires none
+antlered: his blows take 16%-33% of a full bar (median 23%, the most: leap); a full player survives 4 median blows; fires on
+giant: his blows take 12%-33% of a full bar (median 33%, the most: sweep); a full player survives 2 median blows; fires on
+bellWarden: his blows take 13%-33% of a full bar (median 24%, the most: wardenBow); a full player survives 4 median blows; fires on
+corvel     boss pillagerCaptain wins  88%  tries 1.1  survives 4 median blows
+mosshorn   boss antlered       wins  63%  tries 1.6 (guide 3-6)  survives 4 median blows
+hookrock   boss giant          wins  63%  tries 1.6  survives 2 median blows
+hushfall   boss bellWarden     wins  63%  tries 1.6 (guide 3-6)  survives 4 median blows
+first boss forgiving: pillagerCaptain survives 4 median blows, later bosses at most 4
+harder than the last: antlered wins  63% against pillagerCaptain's  88% (noise  43%)
+harder than the last: giant wins  63% against antlered's  63% (noise  48%)
+harder than the last: bellWarden wins  63% against giant's  63% (noise  48%)
+foes grow as a trend: corvel 15, mosshorn 20, hookrock 22, hushfall 25 (+3.2 a level)
+CHECKS FAIL:
+  corvel cv-quay:   0%, under a tenth of the boss's 108%
+  mosshorn mh-rim:   3%, under a tenth of the boss's 100%
+  mosshorn mh-root-stair:   8%, under a tenth of the boss's 100%
+  mosshorn mh-fen:   4%, under a tenth of the boss's 100%
+  hookrock hr-cells:   0%, under a tenth of the boss's 105%
+  hookrock hr-stair:   0%, under a tenth of the boss's 105%
+  hookrock hr-gallery-end:   3%, under a tenth of the boss's 105%
+  hookrock hr-kitchens:   7%, under a tenth of the boss's 105%
+  hookrock hr-wall-walk:   0%, under a tenth of the boss's 105%
+  pillagerCaptain: a full player survives 4 of his median blows, no more than a later boss's 4
+
+[exited with code 0]

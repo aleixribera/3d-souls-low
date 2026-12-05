@@ -2,9 +2,10 @@
 // Hook Rock's block-out (pass 370, PLAN S5, docs/story/island-recipe.md step 2), in the engine as the game and the
 // server load it:
 // - it is behind #dev: a blockout level no door or campaign leads to (the chart's Hook Rock is still the stand-in room);
-// - 13 fights and Bertil's yard, 22 foes (more than Mosshorn's 19), fights of 1 and 2 about equal, one of 3;
+// - its fights and Bertil's yard last; its counts and fight sizes printed, never pinned (pass 417, VISION: no fixed
+//   limits; the foes' growth across islands is a trend, checked in tests/hushfall-blockout.cjs);
 // - every fight of two or three is a riot: both sides in it (js/levels/hookrock-foes.js `side`);
-// - two checkpoints, the second in the zone right before Bertil's; no gates, every zone a lit way;
+// - a lantern (a checkpoint) in the zone right before Bertil's (VISION: one before the boss always); no gates, every zone a lit way;
 // - its load stays cheap (recipe step 2): its file's work at load no more than Corvel's, its terrain within twice his.
 // node tests/hookrock-blockout.cjs
 const assert = require('node:assert/strict');
@@ -20,11 +21,10 @@ assert.ok(!leadsHere.includes('hookrock'), 'no door, chart or skip leads players
 
 const FOES = run('HOOKROCK_FOES'), KINDS = run('HOOKROCK_KINDS');
 const fights = L.gated.filter(g => g.id !== 'hr-bertil');
-assert.equal(fights.length, 13, '13 fights before the boss');
+assert.ok(fights.length > 0, 'fights before the boss');
 assert.equal(L.gated[L.gated.length - 1].id, 'hr-bertil', 'Bertil last');
 const sizes = Object.values(FOES).map(F => F.foes.length), total = sizes.reduce((a, b) => a + b, 0);
-assert.equal(total, 22, '22 foes (Corvel 15, Mosshorn 19)');
-assert.ok(sizes.filter(n => n === 3).length === 1 && Math.abs(sizes.filter(n => n === 1).length - sizes.filter(n => n === 2).length) <= 2, `fight sizes ${sizes}`);
+console.log(`Hook Rock: ${fights.length} fights, ${total} foes, fight sizes ${sizes.join(' ')}`);   // measured, a guide (pass 417)
 for (const [id, F] of Object.entries(FOES)) {
   for (const f of F.foes) assert.ok(KINDS[f.kind], `${id}: kind ${f.kind} is one of the island's`);
   const z = fights.find(g => g.id === `hr-${id}`);
@@ -34,7 +34,7 @@ for (const [id, F] of Object.entries(FOES)) {
   assert.equal(sides.size, 2, `${id}: a riot has both sides in it`);
 }
 const cps = L.gated.map((g, i) => g.lantern ? i : -1).filter(i => i >= 0);
-assert.equal(cps.map(i => L.gated[i].id).join(), 'hr-laundry,hr-landing', 'lanterns (the checkpoints) after the Trusty and before Bertil');
+assert.ok(cps.includes(L.gated.length - 2), `a lantern right before Bertil (lanterns at ${cps.map(i => L.gated[i].id).join(', ')})`);
 for (const g of L.gated) { assert.ok(!g.gate, `${g.id}: no gate`); assert.ok(g.way, `${g.id}: a lit way on`); }
 
 // Load: the level file's own work, which runs in every simulation a test builds (pass 309), against Corvel's; and its
