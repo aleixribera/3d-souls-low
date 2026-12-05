@@ -203,6 +203,37 @@
     expect.ok(at() === 'move', `a new game starts at MOVE (${at()})`);
   }));
 
+  // (pass 430) the rally step closes on the first blow that wins health back: the grey still left must hold until the next
+  // card, never drain to black under the seal (it read as health lost); the takedown's wound shows no grey (its heal is the lesson)
+  test('Gull Rock: the rally step\'s grey holds until the step closes', () => aside(() => {
+    start();
+    course.jump(course.steps().indexOf('rally')); sim.step(2);
+    expect.ok(P().rally > 0, `the wound shows grey (${P().rally})`);
+    sim.until(() => P().rallyHold <= 0, CONFIG.rally.hold + 1); sim.seconds(0.5);   // a player slow to strike: the grey already draining
+    DO.rally();
+    const g0 = P().rally;
+    expect.ok(course.state.done && g0 > 0, `done with grey still to win (${g0.toFixed(1)}, done ${course.state.done})`);
+    let low = g0;
+    sim.until(() => { if (at() !== 'rally') return true; low = Math.min(low, P().rally); return false; }, CONFIG.course.done + 1);
+    expect.ok(low >= g0 - 1e-6, `the grey held through the seal (${g0.toFixed(1)} to ${low.toFixed(1)})`);
+    sim.step(2);
+    expect.ok(P().rally < 1e-6 && P().hp < P().maxHp, `the takedown's wound is plainly lost, its heal to come (grey ${P().rally.toFixed(1)}, hp ${P().hp})`);
+  }));
+
+  // (pass 430, the fresh judge) a dummy at the player's elbow, plain on screen beside him, swings: the course reads what
+  // the camera shows, not the bearing from the player (a dummy beside him read as behind, "Face the dummy", no blow)
+  test('Gull Rock: a dummy beside the player, on screen, swings at him', () => aside(() => {
+    start();
+    course.jump(course.steps().indexOf('jump')); sim.step(2);
+    const e = nearest(), p = P();
+    sim.place(e.x - 1.6, e.z); p.yaw = 0; sim.step(1);   // the dummy 1.6 m to his side, he faces +z
+    Game.cam.yaw = p.yaw; Game.updateCamera(0, true); Game.render(1, CONFIG.step);
+    const cam = Game.cam, fx = cam.look.x - cam.pos.x, fz = cam.look.z - cam.pos.z, dx = e.x - cam.pos.x, dz = e.z - cam.pos.z;
+    const fromCam = Math.abs(Math.atan2(dx * -fz + dz * fx, dx * fx + dz * fz));
+    expect.ok(fromCam < CONFIG.course.view, `the dummy is on screen (${fromCam.toFixed(2)} rad off the view's centre; ${Math.abs(Game.screenAngle(e)).toFixed(2)} from the player)`);
+    expect.ok(sim.until(() => e.state === ES.WINDUP, CONFIG.course.gap + 1.5) >= 0, `it winds up at him (${e.state}; hint "${course.state.hint}")`);
+  }));
+
   // (pass 422 review) the takedown's dock thug: no plain blow downs him before the combo is full, and once the course is
   // done a death in the yard brings him back no more
   test('Gull Rock: the takedown\'s thug falls only to the takedown, and stays gone after the course', () => aside(() => {

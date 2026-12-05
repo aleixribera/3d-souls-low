@@ -2172,9 +2172,9 @@ function validateStoryLevel(L, where, need, num) {
   // Level 0's course (pass 313, js/course.js): no boss and no fights, its dummies; the course is the level, won when done.
   if (L.course) need(L.course === true && !('boss' in St) && L.gated.length === 0 && (L.dispersed || []).some(d => d.behavior === 'sparring' && ENEMY_BY_ID[d.enemy] && ENEMY_BY_ID[d.enemy].crackable)
     && Array.isArray(COURSE_STEPS) && COURSE_STEPS.every(s => typeof s.id === 'string' && (!s.lesson || s.lesson in LESSONS) && (s.lesson || (s.title && s.keys && s.text)) && (s.on || s.check || (s.lesson && (LESSONS[s.lesson].on || LESSONS[s.lesson].check)))
-      && (!('hurt' in s) || (num(s.hurt) && s.hurt > 0 && s.hurt < 1)) && (!('swings' in s) || ['blue', 'red', 'mixed'].includes(s.swings)) && (!('stub' in s) || s.stub === true) && (!('foe' in s) || s.foe === true))
+      && (!('hurt' in s) || (num(s.hurt) && s.hurt > 0 && s.hurt < 1)) && (!('grey' in s) || (s.grey === true && 'hurt' in s)) && (!('swings' in s) || ['blue', 'red', 'mixed'].includes(s.swings)) && (!('stub' in s) || s.stub === true) && (!('foe' in s) || s.foe === true))
     && (!St.helm || (typeof COURSE_SAIL === 'object' && COURSE_SAIL.title && COURSE_SAIL.keys && typeof COURSE_SAIL.text === 'function')),
-    `${tag}: a course level is true, has no boss and no zones, and at least one crackable straw dummy (behavior sparring); each step an id, a lesson or its own title, keys and text, a way to be done, a hurt share in (0, 1), swings 'blue', 'red' or 'mixed', stub and foe true or left out.`);
+    `${tag}: a course level is true, has no boss and no zones, and at least one crackable straw dummy (behavior sparring); each step an id, a lesson or its own title, keys and text, a way to be done, a hurt share in (0, 1), grey true (with a hurt) or left out, swings 'blue', 'red' or 'mixed', stub and foe true or left out.`);
   else need(St.boss in ENEMY_BY_ID && L.gated.some(g => g.enemies.some(m => m.enemy === St.boss)), `${tag}: boss must name an enemy that stands in one of its zones.`);
   if (L.course && Array.isArray(COURSE_STEPS) && COURSE_STEPS.some(s => s.foe)) {   // (pass 422) a step's foe: the level's own, a real foe
     const F = L.courseFoe;

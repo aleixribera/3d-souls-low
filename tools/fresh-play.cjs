@@ -38,7 +38,7 @@ const short = id => id.replace(/^[^-]+-/, '');   // a zone's or a scene's id wit
 
 // In the page: the planner, the walker and the fighter, all on the test clock.
 function install() {
-  const F = window.__fresh = { log: [], deaths: 0, checkpoints: [], n: 0 };
+  const F = window.__fresh = { log: [], deaths: 0, checkpoints: [], n: 0, verbs: { zip: 0, takedown: 0 } };
   const { sim } = __arena.tests, STEP = CONFIG.step;
   events.on('playerDeath', () => { F.deaths++; F.died = true; });
   events.on('storyCheckpoint', d => { F.checkpoints.push(d.zone); F.newCp = d.zone; });
@@ -104,7 +104,23 @@ function install() {
     const p = Game.player;
     if (F.mode === 'fight') {
       if (p.ctl !== brain.hands) p.ctl = brain.hands;
-      const mv = brain.think(STEP, p, awake(), [], projectiles.live(), null).mv;
+      let mv = brain.think(STEP, p, awake(), [], projectiles.live(), null).mv;
+      // (pass 430) The freeflow verbs a player has (docs/combat-freeflow.md), which the bot of the Souls duel never used:
+      // with the combo full, the stun key is the takedown on the nearest foe; a foe out of reach but within the zip's,
+      // and not winding up, is leapt to by pushing toward him and attacking. Without them a crowd of Corvel's last fights
+      // took the bot past its time (the fort 187 s, the Powder Monkey darting out of its reach the last minute and more).
+      // Only on a step the bot chose nothing of its own (no press, no hold): a dodge or a counter it just chose stays its.
+      const H = brain.hands, chose = H.held.size > 0 || ['attack', 'stun', 'dodge', 'counter', 'jump', 'heavy'].some(a => H.peek(a));
+      if (p.isFree() && !chose) {
+        const foes = awake().filter(e => !e.figure), dist = e => Math.hypot(e.x - p.x, e.z - p.z) - p.radius - e.radius;
+        const near = foes.sort((a, b) => dist(a) - dist(b))[0];
+        const coming = foes.some(e => e.state === ES.WINDUP && dist(e) < 4);
+        if (near && !coming) {
+          const d = dist(near), to = { x: (near.x - p.x) / (Math.hypot(near.x - p.x, near.z - p.z) || 1), z: (near.z - p.z) / (Math.hypot(near.x - p.x, near.z - p.z) || 1), has: true };
+          if (p.takedownReady() && d < CONFIG.combo.far) { mv = to; brain.hands.press('stun'); F.verbs.takedown++; }
+          else if (d > 2.2 && d < CONFIG.player.zip.range - 0.5 && Math.abs(near.y - p.y) < CONFIG.player.zip.levelGap) { mv = to; brain.hands.press('attack'); F.verbs.zip++; }
+        }
+      }
       // (pass 400) Foes that never take a step (Mosshorn's Capman, \`approach: still\`): the bot keeps its distance and waits
       // for a foe to come in, which this one never does (the grotto's and fen-centre's last Capman held the bot 150 s, settled
       // by script). A player walks up to it: when every foe awake is one of these and the nearest is out of reach, the
@@ -416,7 +432,8 @@ const SECS = `(s => { const { sim } = __arena.tests; for (let i = 0, n = Math.ro
       else if (b.kind === 'result') { await page.evaluate(() => window.__secs(1)); await shot('win-result'); break; }
       else if (b.kind === 'done') { await page.evaluate(() => __arena.tests.sim.until(() => storyResult.open, 30)); await shot('win-result'); break; }
     }
-    const res = await page.evaluate(() => ({ open: storyResult.open, r: storyRun.run.result, deaths: __fresh.deaths, t: __fresh.t, cps: __fresh.checkpoints }));
+    const res = await page.evaluate(() => ({ open: storyResult.open, r: storyRun.run.result, deaths: __fresh.deaths, t: __fresh.t, cps: __fresh.checkpoints, verbs: __fresh.verbs }));
+    note(`freeflow verbs pressed by the bot: ${res.verbs.zip} zips, ${res.verbs.takedown} takedowns`);
     step(res.open, `${bossName} falls, the result: ${res.r ? `rank ${res.r.rank}, ${res.r.time.toFixed(0)} s` : 'none'}; ${res.deaths} deaths; ${res.t.toFixed(0)} s on ${here.name}; checkpoints ${res.cps.join(', ')}`);
     step(!errors.length, `console clean${errors.length ? ': ' + [...new Set(errors)].join(' | ') : ''}`);
     fs.writeFileSync(path.join(out, 'fresh-play.txt'), [...notes, '', 'fights:', ...fights, '', ...failed.map(f => 'FAIL: ' + f)].join('\n') + '\n');

@@ -1,0 +1,201 @@
+judge-play: gull-rock, 2026-12-05T19:14:28.805Z
+act 1: wait:0.2
+  -> 001.jpg t 0.2 s, hp 100%, card course:0 "MOVE"
+act 2: w:0.8 a wait:0.3 d wait:0.3
+  -> 002.jpg t 1.7 s, hp 100%, card course:0 "MOVE"
+act 3: s:1.0 a:0.1 wait:0.5 d:0.1 wait:0.5
+  t 1.8 [gull-rock move] COURSE step done: move
+  -> 003.jpg t 3.9 s, hp 100%, card course:1 "ATTACK"
+act 4: s:0.6
+  -> 004.jpg t 4.5 s, hp 100%, card course:1 "ATTACK"
+act 5: s:1.2
+  -> 005.jpg t 5.7 s, hp 100%, card course:1 "ATTACK"
+act 6: d+j:0.3 wait:0.5
+  t 5.7 [gull-rock attack] ZIP to dummy (2.2 m)
+  -> 006.jpg t 6.5 s, hp 100%, card course:1 "ATTACK / 1 of 3"
+act 7: w+j:0.3 wait:0.5
+  t 6.5 [gull-rock attack] ZIP to dummy (5.0 m)
+  -> 007.jpg t 7.3 s, hp 100%, card course:1 "ATTACK / 2 of 3"
+act 8: a:1.0
+  -> 008.jpg t 8.4 s, hp 100%, card course:1 "ATTACK / 2 of 3"
+act 9: s:1.5
+  t 9.4 [gull-rock attack] combo broken
+  -> 009.jpg t 9.9 s, hp 100%, card course:1 "ATTACK / 2 of 3"
+act 10: w+a+j:0.3 wait:0.5
+  t 9.9 [gull-rock attack] ZIP to dummy (2.8 m)
+  t 10.2 [gull-rock attack] COURSE step done: attack
+  -> 010.jpg t 10.7 s, hp 100%, card course:1 "ATTACK"
+act 11: wait:1.0
+  -> 011.jpg t 11.7 s, hp 100%, card course:2 "COUNTER"
+act 12: wait:0.5
+  -> 012.jpg t 12.2 s, hp 100%, card course:2 "COUNTER"
+act 13: l wait:0.6
+  t 12.2 [gull-rock counter] counter key pressed
+  t 12.2 [gull-rock counter] COUNTER on dummy
+  t 12.2 [gull-rock counter] COURSE step done: counter
+  t 12.4 [gull-rock counter] ZIP to dummy (1.3 m)
+  -> 013.jpg t 12.9 s, hp 100%, card course:2 "COUNTER"
+act 14: wait:1.0
+  -> 014.jpg t 13.9 s, hp 100%, card course:3 "DODGE"
+act 15: wait:0.4
+  -> 015.jpg t 14.3 s, hp 100%, card course:3 "DODGE"
+act 16: w+shift:0.2 wait:0.6
+  -> 016.jpg t 15.1 s, hp 100%, card course:3 "DODGE"
+act 17: s:0.8
+  t 15.2 [gull-rock dodge] combo broken
+  t 15.7 [gull-rock dodge] COURSE step done: dodge
+  t 15.7 [gull-rock dodge] red blow from dummy cleared by a dodge
+  -> 017.jpg t 15.9 s, hp 100%, card course:3 "DODGE"
+act 18: wait:1.0
+  -> 018.jpg t 17.0 s, hp 100%, card course:4 "JUMP"
+act 19: wait:0.4
+  -> 019.jpg t 17.4 s, hp 100%, card course:4 "JUMP"
+act 20: wait:0.15 space wait:0.8
+  -> 020.jpg t 18.4 s, hp 100%, card course:4 "JUMP"
+act 21: wait:0.2
+  -> 021.jpg t 18.6 s, hp 100%, card course:4 "JUMP"
+act 22: space wait:0.8
+  t 18.8 [gull-rock jump] COURSE step done: jump
+  t 18.8 [gull-rock jump] red blow from dummy cleared by a jump
+  -> 022.jpg t 19.4 s, hp 100%, card course:4 "JUMP"
+act 23: wait:1.0
+  -> 023.jpg t 20.4 s, hp 100%, card course:5 "BLUE OR RED"
+act 24: wait:0.15
+  -> 024.jpg t 20.6 s, hp 100%, card course:5 "BLUE OR RED"
+act 25: shift wait:0.6
+  -> 025.jpg t 21.2 s, hp 100%, card course:5 "BLUE OR RED"
+act 26: wait:0.5
+  -> 026.jpg t 21.7 s, hp 100%, card course:5 "BLUE OR RED"
+act 27: shift wait:0.5
+  t 21.8 [gull-rock mixed] red blow from dummy cleared by a dodge
+  -> 027.jpg t 22.3 s, hp 100%, card course:5 "BLUE OR RED / 1 of 4"
+act 28: s:0.5
+  -> 028.jpg t 22.8 s, hp 100%, card course:5 "BLUE OR RED / 1 of 4"
+act 29: l wait:0.4
+  t 22.8 [gull-rock mixed] counter key pressed
+  t 22.8 [gull-rock mixed] COUNTER on dummy
+  t 23.0 [gull-rock mixed] ZIP to dummy (2.9 m)
+  t 23.0 [gull-rock mixed] red blow from dummy cleared by a dodge
+  -> 029.jpg t 23.2 s, hp 100%, card course:5 "BLUE OR RED / Red can't be countered"
+act 30: wait:0.4
+  -> 030.jpg t 23.6 s, hp 100%, card course:5 "BLUE OR RED / Red can't be countered"
+act 31: wait:0.6
+  -> 031.jpg t 24.2 s, hp 100%, card course:5 "BLUE OR RED / Red can't be countered"
+act 32: s:0.6
+  -> 032.jpg t 24.9 s, hp 100%, card course:5 "BLUE OR RED / Red can't be countered"
+act 33: l wait:0.5
+  t 24.9 [gull-rock mixed] counter key pressed
+  t 24.9 [gull-rock mixed] COUNTER on dummy
+  t 25.0 [gull-rock mixed] ZIP to dummy (3.1 m)
+  -> 033.jpg t 25.4 s, hp 100%, card course:5 "BLUE OR RED / Red can't be countered"
+act 34: wait:0.8
+  -> 034.jpg t 26.2 s, hp 100%, card course:5 "BLUE OR RED / 3 of 4"
+act 35: wait:0.4
+  -> 035.jpg t 26.6 s, hp 100%, card course:5 "BLUE OR RED / 3 of 4"
+act 36: wait:0.1 shift wait:0.7
+  -> 036.jpg t 27.5 s, hp 100%, card course:5 "BLUE OR RED / 3 of 4"
+act 37: shift wait:0.7
+  t 27.8 [gull-rock mixed] combo broken
+  t 27.8 [gull-rock mixed] HIT TAKEN from dummy (red)
+  t 28.1 [gull-rock mixed] red blow from dummy cleared by a dodge
+  -> 037.jpg t 28.2 s, hp 93%, card course:5 "BLUE OR RED / Red: dodge or jump"
+act 38: wait:0.4
+  -> 038.jpg t 28.6 s, hp 93%, card course:5 "BLUE OR RED / Red: dodge or jump"
+act 39: wait:0.3
+  -> 039.jpg t 28.9 s, hp 93%, card course:5 "BLUE OR RED / Red: dodge or jump"
+act 40: wait:0.4
+  -> 040.jpg t 29.3 s, hp 93%, card course:5 "BLUE OR RED / Red: dodge or jump"
+act 41: wait:1.0
+  -> 041.jpg t 30.4 s, hp 93%, card course:5 "BLUE OR RED / Red: dodge or jump"
+act 42: space wait:0.8
+  t 30.9 [gull-rock mixed] HIT TAKEN from dummy (red)
+  t 31.1 [gull-rock mixed] red blow from dummy cleared by a jump
+  -> 042.jpg t 31.2 s, hp 87%, card course:5 "BLUE OR RED / Red: dodge or jump"
+act 43: wait:0.8
+  -> 043.jpg t 32.0 s, hp 87%, card course:5 "BLUE OR RED / Red: dodge or jump"
+act 44: wait:0.25
+  -> 044.jpg t 32.3 s, hp 87%, card course:5 "BLUE OR RED / Red: dodge or jump"
+act 45: wait:0.3
+  -> 045.jpg t 32.6 s, hp 87%, card course:5 "BLUE OR RED / Red: dodge or jump"
+act 46: wait:0.5
+  -> 046.jpg t 33.1 s, hp 87%, card course:5 "BLUE OR RED / Red: dodge or jump"
+act 47: l wait:1.0
+  t 33.1 [gull-rock mixed] counter key pressed
+  t 33.1 [gull-rock mixed] COUNTER on dummy
+  t 33.1 [gull-rock mixed] COURSE step done: mixed
+  t 33.3 [gull-rock mixed] ZIP to dummy (1.3 m)
+  t 33.4 [gull-rock mixed] rallied health back
+  -> 047.jpg t 34.1 s, hp 99%, card course:5 "BLUE OR RED / Red: dodge or jump"
+act 48: wait:1.0
+  -> 048.jpg t 35.2 s, hp 55%, card course:6 "RALLY"
+act 49: a+j:0.2 j wait:0.2 j wait:0.4
+  t 35.5 [gull-rock rally] rallied health back
+  t 35.5 [gull-rock rally] COURSE step done: rally
+  t 35.8 [gull-rock rally] ZIP to dummy (0.8 m)
+  -> 049.jpg t 36.0 s, hp 60%, card course:6 "RALLY"
+act 50: wait:1.0
+  t 36.2 [gull-rock rally] rallied health back
+  -> 050.jpg t 37.0 s, hp 55%, card course:7 "TAKEDOWN"
+act 51: wait:0.6
+  -> 051.jpg t 37.6 s, hp 55%, card course:7 "TAKEDOWN"
+act 52: a+j:0.3 wait:0.3
+  t 37.6 [gull-rock takedown] ZIP to cvThug (4.0 m)
+  -> 052.jpg t 38.3 s, hp 55%, card course:7 "TAKEDOWN"
+act 53: a+j:0.2 wait:0.2 j wait:0.3
+  t 38.4 [gull-rock takedown] ZIP to cvThug (2.3 m)
+  t 38.4 [gull-rock takedown] combo broken
+  t 38.4 [gull-rock takedown] HIT TAKEN from cvThug (blue)
+  t 38.9 [gull-rock takedown] ZIP to cvThug (1.7 m)
+  -> 053.jpg t 39.0 s, hp 49%, card course:7 "TAKEDOWN"
+act 54: s+shift:0.2 wait:0.3
+  t 39.2 [gull-rock takedown] rallied health back
+  -> 054.jpg t 39.5 s, hp 54%, card course:7 "TAKEDOWN"
+act 55: j wait:0.25 j wait:0.25
+  t 39.5 [gull-rock takedown] ZIP to cvThug (2.1 m)
+  t 39.8 [gull-rock takedown] rallied health back
+  -> 055.jpg t 40.1 s, hp 55%, card course:7 "TAKEDOWN"
+act 56: j wait:0.25 j wait:0.25
+  t 40.2 [gull-rock takedown] ZIP to cvThug (2.1 m)
+  -> 056.jpg t 40.6 s, hp 55%, card course:7 "TAKEDOWN"
+act 57: j wait:0.3 j wait:0.3
+  t 40.9 [gull-rock takedown] ZIP to cvThug (1.9 m)
+  -> 057.jpg t 41.3 s, hp 55%, card course:7 "TAKEDOWN"
+act 58: wait:0.1
+  -> 058.jpg t 41.4 s, hp 55%, card course:7 "TAKEDOWN"
+act 59: d+shift:0.2 wait:0.4
+  -> 059.jpg t 42.0 s, hp 55%, card course:7 "TAKEDOWN"
+act 60: a+j:0.3 wait:0.3
+  t 42.0 [gull-rock takedown] ZIP to dummy (6.9 m)
+  -> 060.jpg t 42.6 s, hp 55%, card course:7 "TAKEDOWN"
+act 61: d+w+j:0.3 wait:0.3
+  t 42.8 [gull-rock takedown] ZIP to cvThug (6.8 m)
+  t 43.2 [gull-rock takedown] combo 5
+  -> 061.jpg t 43.2 s, hp 55%, card course:7 "TAKEDOWN"
+act 62: j wait:0.3 j wait:0.3
+  t 43.5 [gull-rock takedown] ZIP to cvThug (2.1 m)
+  -> 062.jpg t 43.9 s, hp 55%, card course:7 "TAKEDOWN"
+act 63: e wait:0.5
+  t 44.2 [gull-rock takedown] ZIP to cvThug (1.7 m)
+  t 44.4 [gull-rock takedown] STUN lands on cvThug
+  -> 063.jpg t 44.4 s, hp 55%, card course:7 "TAKEDOWN"
+act 64: wait:0.8
+  -> 064.jpg t 45.2 s, hp 55%, card course:7 "TAKEDOWN"
+act 65: e wait:0.8
+  t 45.2 [gull-rock takedown] ZIP to cvThug (1.7 m)
+  t 45.4 [gull-rock takedown] combo 8 READY
+  t 45.4 [gull-rock takedown] STUN lands on cvThug
+  -> 065.jpg t 46.1 s, hp 55%, card course:7 "TAKEDOWN / Combo full: Stun now"
+act 66: e wait:1.5
+  t 46.1 [gull-rock takedown] TAKEDOWN on cvThug
+  t 46.6 [gull-rock takedown] COURSE step done: takedown
+  t 47.3 [gull-rock takedown] foe down: cvThug
+  -> 066.jpg t 47.6 s, hp 75%, card course:7 "TAKEDOWN / Combo full: Stun now"
+act 67: wait:1.5
+  t 47.7 [gull-rock over] COURSE over
+  t 48.1 [gull-rock over] combo broken
+  -> 067.jpg t 49.1 s, hp 75%, card - ""
+act 68: wait:1.5
+  -- scene gr-boat played
+  -> 068.jpg t 56.3 s, hp 75%, card - ""
+act 69: wait:1.0
+  -> 069.jpg t 57.3 s, hp 75%, card course:sail "SET SAIL"

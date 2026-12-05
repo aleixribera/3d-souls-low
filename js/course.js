@@ -44,7 +44,10 @@ const course = (() => {
     if (!live(S)) { run.over = true; events.emit('courseDone', {}); events.emit('levelComplete'); return; }   // the last steps retired or stubs: the course ends here, the player left as he was (no card for them, not one frame)
     for (const e of dummies(g)) { e.hp = e.def.hp; e.cracks = 0; e.posture = 0; }   // whole again for each step
     if (p && p.alive()) {
-      p.hp = S.hurt ? Math.round(p.maxHp * S.hurt) : p.maxHp; p.lastHp = p.hp;
+      // (pass 430) a fresh bar first (the last step's grey, held through its seal, goes); a `grey` step's wound shows whole
+      // as grey to win back, any other's as health plainly lost (the takedown's: its heal is what that step shows)
+      p.refill();
+      if (S.hurt) { p.hp = p.lastHp = Math.round(p.maxHp * S.hurt); if (!S.grey) p.rallyHp = p.hp; }
     }
   }
   // (pass 422) A step with a `foe`: the level's `courseFoe`, a real foe of the crowd, comes into the yard for it, and
@@ -89,6 +92,9 @@ const course = (() => {
     if (!p || !p.alive() || g.mode !== 'play') return;
     if (typeof storyCutscene !== 'undefined' && storyCutscene.active) return;
     if (run.done > 0) {
+      // (pass 430) a done step's grey holds until the next step begins: the rally step closes on the first blow that wins
+      // health back, and grey left to drain under its seal read as health lost (the fresh reader)
+      if (p.rally > 0) p.rallyHold = Math.max(p.rallyHold, 2 * dt);
       if ((run.done -= dt) > 0) return;
       if (run.i + 1 < COURSE_STEPS.length) begin(g, run.i + 1);
       else { run.over = true; events.emit('courseDone', {}); events.emit('levelComplete'); }
@@ -108,15 +114,20 @@ const course = (() => {
       // A dummy whose blow reaches the player: its hit box's far edge (js/data/enemies.js `box`), not its listed range.
       // (pass 422) Only one the camera shows (within `view` rad of straight ahead): a blow swung from behind the player
       // hides its sign, the thing the step teaches (the blind reader: "I'd have to guess which dummy is attacking").
+      // (pass 430) Seen from the camera, not from the player: Game.screenAngle is the bearing from the player, so a dummy
+      // right beside him, plain on screen, read as behind and never swung (the fresh judge, told "Face the dummy" with the
+      // dummy at his elbow, stood a dozen tries).
       let near = null, nd = Infinity, behind = false;
+      const cam = g.cam, fx = cam.look.x - cam.pos.x, fz = cam.look.z - cam.pos.z;
       for (const e of dummies(g)) {
         const reach = reachOf(e, S) + p.radius, d = Math.hypot(e.x - p.x, e.z - p.z);
         if (d > reach || d >= nd) continue;
-        if (Math.abs(g.screenAngle(e)) > C().view) { behind = true; continue; }
+        const dx = e.x - cam.pos.x, dz = e.z - cam.pos.z;
+        if (Math.abs(Math.atan2(dx * -fz + dz * fx, dx * fx + dz * fz)) > C().view) { behind = true; continue; }
         near = e; nd = d;
       }
       run.far = near ? 0 : run.far + dt;
-      if (run.far >= C().farHint) { t.hint = behind ? 'Face the dummy' : 'Step up to a dummy'; run.far = -C().farHint; }
+      if (run.far >= C().farHint) { t.hint = behind ? 'Walk to a dummy you can see' : 'Step up to a dummy'; run.far = -C().farHint; }
       run.swingT = near && near.state === ES.IDLE ? run.swingT + dt : 0;   // `gap` s of the dummy at rest between blows
       if (near && run.swingT >= C().gap && swingAt(near, p, S)) run.swingT = 0;
     }
@@ -133,6 +144,9 @@ const course = (() => {
 
   // ---- the card (drawing only) -----------------------------------------------------------------------------------
   let drawn = '';
+  // (pass 430) The line under the card: a hint while it lasts, else the step's count so far (`t.count`, "2 of 3"), kept
+  // while the step is open (the fresh judge read the count timing out as his progress lost).
+  const line = () => run.hintT > 0 ? run.hint : (run.t && run.t.count) || '';
   const playing = g => g.mode === 'play' && g.loading <= 0 && !!g.player && g.player.alive() && g.player.state !== PS.EXECUTE
     && !(typeof hud !== 'undefined' && hud.helpOpen()) && !(typeof storyCutscene !== 'undefined' && storyCutscene.active);
   // The course over, its level's helm open and not yet taken (no chart, no sail): the last card, COURSE_SAIL.
@@ -143,7 +157,7 @@ const course = (() => {
     if (!box) return;
     const sail = owns(g) && toSail(g), S = sail ? COURSE_SAIL : step(), on = !!S && owns(g) && playing(g), still = reducedMotion();
     const device = lessons.onTouch() ? 'touch' : input.device;
-    const sig = on ? `${sail ? 'sail' : run.i}|${device}|${input.bindings}|${!sail && run.done > 0}|${!sail && run.hintT > 0 ? run.hint : ''}|${still}` : '';
+    const sig = on ? `${sail ? 'sail' : run.i}|${device}|${input.bindings}|${!sail && run.done > 0}|${!sail ? line() : ''}|${still}` : '';
     if (sig === drawn) return;
     const was = drawn; drawn = sig;
     if (!on && !was) return;
@@ -158,7 +172,7 @@ const course = (() => {
         if (fresh) lessons.restartAnim(box);
       }
       box.classList.toggle('done', !sail && run.done > 0);
-      $('lessonHint').textContent = !sail && run.hintT > 0 ? run.hint : '';
+      $('lessonHint').textContent = !sail ? line() : '';
       lessons.teach(lessons.onTouch() && (sail || !(run.done > 0)) ? lessons.touchIds(cardOf(S).keys) : []);
     } else { box.classList.remove('done'); delete box.dataset.lesson; lessons.teach([]); }
   }

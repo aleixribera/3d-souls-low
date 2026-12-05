@@ -8,10 +8,12 @@
 //   lesson       a card of js/data/lessons.js whose title, keys, text and completion it takes, unless it gives its own
 //   title, keys, text()   its own card (keys as a lesson's: action ids, 'move', 'camera')
 //   on(type, d, t, g) / check(g, t)   done on an event, or polled each step (`t`: the step's scratch, as a lesson's,
-//                plus `n`, a count of its own); either may set `t.hint`, one short line under the card
+//                plus `n`, a count of its own); either may set `t.hint`, one short line under the card a while, or
+//                `t.count`, the progress line kept under it while the step is open (pass 430)
 //   swings       'blue', 'red' or 'mixed': the straw dummy within its blow's reach of the player swings that colour at
 //                them, again and again, while it shows (its sign over its head as a crowd foe's)
 //   hurt         the player's health is set to this share of the bar as it begins (a wound to heal)
+//   grey         the wound shows as grey, health a blow took that landing blows win back (rally); else plainly lost
 //   stub         passed over, unseen: its move is still another pass's to land
 //   foe          the level's `courseFoe`, a real foe, comes into the yard for it and fights (kept on his feet until the
 //                step's move downs him)
@@ -67,7 +69,7 @@ const COURSE_STEPS = [
     on: (type, d, t, g) => {
       if (type !== 'strike' || !courseBy(d, g) || !onDummy(d) || d.strike.riposte) return false;
       (t.flags.hit = t.flags.hit || new Set()).add(d.target);
-      const n = t.flags.hit.size; t.hint = n < 3 ? `${n} of 3` : '';
+      const n = t.flags.hit.size; t.count = n < 3 ? `${n} of 3` : '';
       return n >= 3;
     } },
   // The blue sign: a tapped counter turns the blow and strikes back at once (pass 408).
@@ -105,12 +107,12 @@ const COURSE_STEPS = [
       const ok = !b.hit && (b.red ? b.rolled || b.jumped : b.countered);
       if (ok) t.n++;
       else if (b.hit) t.hint = b.red ? 'Red: dodge or jump' : 'Blue: counter';
-      if (ok && t.n < COURSE_DRILL) t.hint = `${t.n} of ${COURSE_DRILL}`;
+      if (ok) t.count = t.n < COURSE_DRILL ? `${t.n} of ${COURSE_DRILL}` : '';
       return t.n >= COURSE_DRILL;
     } },
   // Rally (pass 409): health lost shows grey on the bar a while; blows landed win it back. The step opens on a wound, and
   // one left to drain away comes back so the grey is always there to win.
-  { id: 'rally', title: 'RALLY', keys: ['attack'], hurt: COURSE_WOUND, text: () => 'Hits leave grey on your bar. Strike fast to win it back.',
+  { id: 'rally', title: 'RALLY', keys: ['attack'], hurt: COURSE_WOUND, grey: true, text: () => 'Hits leave grey on your bar. Strike fast to win it back.',
     on: (type, d, t, g) => type === 'rallied' && courseBy(d, g),
     check: (g, t) => {
       const p = g.player;
@@ -121,7 +123,7 @@ const COURSE_STEPS = [
   // The combo's takedown (pass 420: blows landed fill the combo; with it full the stun key takes a foe down, healing a
   // chunk) on the first real foe, a dock thug ashore: he fights back blue and red, so the combo is built as in a crowd.
   // Opens on a wound, so the takedown's heal shows on the bar. Done as his takedown's cuts land (`finisher`).
-  { id: 'takedown', title: 'TAKEDOWN', keys: ['attack', 'stun'], foe: true, hurt: COURSE_WOUND, text: () => 'Land blows to fill the combo, then Stun to take him down and heal.',
+  { id: 'takedown', title: 'TAKEDOWN', keys: ['attack', 'stun'], foe: true, hurt: COURSE_WOUND, text: () => 'Land blows on the thug to fill the combo, then Stun to take him down and heal.',
     on: (type, d, t, g) => type === 'finisher' && courseBy(d, g) && !!d.takedown,
     check: (g, t) => {
       const ready = g.player.takedownReady();
