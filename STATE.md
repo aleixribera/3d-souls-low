@@ -7,11 +7,11 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 449 (Broken): blockout costs timed in turns (`tests/level-cost.cjs`), S walk on clear ground; met.
 - 428+438 (Freeflow combo): met; judges 3/3 (ANIM on recheck); E with no target stuns.
 - 443 (Music): Wreck Throne met; 6 to go.
-- 444 (S5 Bellbrawl): building.
+- 444 (S5 Bellbrawl): playable (ring ropes); not a reskin. Open: rings too big for fights, music.
 - 441 (S5 Stormhold): playable (storm's mark); not a reskin. Open: sweep overlap, music, places.
 - 442 (S4b figure kit): `docs/bosses/figure-method.md`; King's Blade 0/3 (BACKLOG).
-- 440 (S5 Confetti Key): playable (the parade); fresh-play to Oswin's fall; not a reskin. Open: houses, sweep overlap, music.
-- 437 (S5 Ember Isle): playable (the mountain's flood, not stillness: Aurel's); fresh-play to the tree; not a reskin. Open: overlap, crowds, music.
+- 440 (S5 Confetti Key): playable (the parade); not a reskin. Open: houses, sweep overlap, music.
+- 437 (S5 Ember Isle): playable (the flood); fresh-play clean; not a reskin. Open: overlap, crowds, music.
 - 436 (S5 Wreck Throne): playable; fresh-play clean; not a reskin. Open: places, music.
 - 433 (S5 Aurel): playable (gilt), not a reskin. Open: zfight.
 - 431 (S5 Frostgate): playable (the drill); fresh-play clean; not a reskin. Open: line wraps on the call, places, music.
