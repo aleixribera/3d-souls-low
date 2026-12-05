@@ -31,6 +31,9 @@ line. The work keeps going until that check passes, not until a list is done.
   Corvel in a plain sentence, and none surprises them.
 - **Teach E, not the middle button** ("Don't teach middle mouse, teach E"): the tutorial and every prompt show E for
   the stun and takedown, mouse or not; the middle button still works, untaught.
+- **A held key survives a scene** (Aleix: "Maintaining a movement key, showing the cutscene, then resuming, the key
+  should still move the character"): a key, stick or button held through a cutscene, pause or menu moves the player
+  the moment play resumes, no release and re-press. Check: a scripted play holds W through a scene and moves at once.
 - **Movement like Arkham:** running, turning, stopping, vaulting low cover, dropping and climbing ledges, the dodge
   and the vault over foes, all with Arkham's momentum and flow; the camera follows it the same way.
 - **Check:** the pass records the same scenes (a crowd fight with counters mid-combo, a run across a level) in our
