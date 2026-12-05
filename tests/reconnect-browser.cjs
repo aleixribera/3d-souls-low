@@ -47,14 +47,14 @@ const t0 = Date.now(), step = name => console.log(`[${((Date.now() - t0) / 1000)
     const p = Game.player; input.clear(); Game.setLock(null); Game.retarget = false;
     p.x = Game.spawn.x + 1; p.z = Game.spawn.z; p.y = world.floorY(p.x, p.z, Game.spawn.y); p.yaw = 0.7;
     p.vx = p.vy = p.vz = 0; p.grounded = true; p.setState(PS.IDLE); p.savePrev();
-    p.hp = 61; p.item('flask').count = 1;
+    p.hp = 61;
     progress.setName('Remembered knight');
-    return { x: p.x, y: p.y, z: p.z, hp: p.hp, flasks: p.item('flask').count };
+    return { x: p.x, y: p.y, z: p.z, hp: p.hp };
   });
   const assertSaved = async (page, saved) => {
     const current = await page.evaluate(() => {
       const p = Game.player;
-      return { x: p.x, y: p.y, z: p.z, hp: p.hp, flasks: p.item('flask').count };
+      return { x: p.x, y: p.y, z: p.z, hp: p.hp };
     });
     for (const [key, value] of Object.entries(saved)) assert.ok(Math.abs(current[key] - value) < 0.05, key + ' is recovered: ' + current[key] + '/' + value);
     assert.equal(await page.evaluate(() => progress.name), 'Remembered knight');
@@ -86,9 +86,9 @@ const t0 = Date.now(), step = name => console.log(`[${((Date.now() - t0) / 1000)
     assert.equal(await a.evaluate(() => multiplayer.info.self), oldId, 'thaw/recovery retains identity');
     const saved = await save(a);
     // The next pose carries it; on a loaded CI runner a page's frames (and so its poses) can stall for seconds (v7.x, 2026-12-04:
-    // a 5 s wait missed the flask while a joiner's load took 128 s), so the waits on a pose allow 20 s.
-    for (const until = Date.now() + 20000; app.clients.get(oldId).pose?.flasks !== 1 && Date.now() < until;) await a.waitForTimeout(50);
-    assert.equal(app.clients.get(oldId).pose.flasks, 1);
+    // a 5 s wait missed the pose while a joiner's load took 128 s), so the waits on a pose allow 20 s.
+    for (const until = Date.now() + 20000; app.clients.get(oldId).pose?.hp !== 61 && Date.now() < until;) await a.waitForTimeout(50);
+    assert.equal(app.clients.get(oldId).pose.hp, 61);
 
     step('transport failure');
     // A transport failure restores personal state once, rather than creating a full-health character.
@@ -122,10 +122,10 @@ const t0 = Date.now(), step = name => console.log(`[${((Date.now() - t0) / 1000)
 
     step('leave and removal');
     // Deliberate leave/removal cancels retries but keeps the run and saved resources.
-    // The pose carrying the spent flask reaches the server before the leave (the rejoin restores what it last heard).
-    await a.evaluate(() => { Game.player.item('flask').count = 0; });
-    for (const until = Date.now() + 20000; app.clients.get(oldId).pose?.flasks !== 0 && Date.now() < until;) await a.waitForTimeout(50);
-    assert.equal(app.clients.get(oldId).pose.flasks, 0);
+    // The pose carrying a blow taken (pass 409: was a spent flask) reaches the server before the leave (the rejoin restores what it last heard).
+    await a.evaluate(() => { Game.player.hp = 40; });
+    for (const until = Date.now() + 20000; app.clients.get(oldId).pose?.hp !== 40 && Date.now() < until;) await a.waitForTimeout(50);
+    assert.equal(app.clients.get(oldId).pose.hp, 40);
     await a.evaluate(() => multiplayer.leave());
     app.clients.get(friendId).ws.close(1008, 'Removed by the lobby leader.');
     await b.waitForFunction(() => !multiplayer.connected); await wait(1200);
@@ -136,7 +136,7 @@ const t0 = Date.now(), step = name => console.log(`[${((Date.now() - t0) / 1000)
     assert.ok(app.sim.state.time > emptyAt + 0.1, 'the empty lobby keeps simulating');
     step('rejoin'); await a.bringToFront(); await a.evaluate(() => multiplayer.join()); await ready(a);
     assert.equal(await a.evaluate(() => multiplayer.info.self), oldId);
-    await assertSaved(a, { ...saved, flasks: 0 });
+    await assertSaved(a, { ...saved, hp: 40 });
     assert.equal(app.session.epoch, epoch);
     assert.deepEqual(errors, []);
     console.log('Browsers: lone frozen leader/new active joiner, live empty run, same identity/name/resources across transport loss, reload, menu recovery and explicit leave; retries and removal passed.');

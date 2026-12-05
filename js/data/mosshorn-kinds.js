@@ -29,7 +29,8 @@
   const anim = { attackMul: 1, idle: { breathRate: 1.2, breath: 0.025, headDrift: 0.08, sway: 0.03, twitch: 0.1 },
     walk: { twist: 0.15, roll: 0.05, headNod: 0.06, elbow: 0.3, drag: 0 }, flinch: { head: 1, chest: 1, arms: 0.6 }, death: { buckle: 1, slump: 1 } };
   // A cool teal rim off the hole's glow-caps, so each outline parts from the night (Hook Rock's lesson, pass 383)
-  const CAPLIGHT = { rim: 1.5, rimColor: 0x9ff0e8 };
+  // (pass 404) `front` 0.45: the level's light from the player's side (atmosphere.front) finds them at night
+  const CAPLIGHT = { rim: 1.5, rimColor: 0x9ff0e8, front: 0.45 };
   const soft = { chest: 0.25, neck: 0.1, armL: 0.12, armR: 0.12, elbowL: 0.1, elbowR: 0.1, legL: 0.12, legR: 0.12, kneeL: 0.1, kneeR: 0.1 };
   const BONE = { tex: 'abbeyLinen', tint: 0xeee4c8, decay: 0.15, rim: 0.4, lift: 0.25 };
 

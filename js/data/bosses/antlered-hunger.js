@@ -47,7 +47,7 @@
     armR: ['shank'], elbowR: ['shank', 'bone'], legR: ['shank', 'mane'], kneeR: ['shank', 'hoof'],
   };
   MODEL_DEFS.antleredHunger = {
-    faction: 'hunger', budget: 'boss', fit: 1, limbSides: 8, rim: 0.3,
+    faction: 'hunger', budget: 'boss', fit: 1, limbSides: 8, rim: 0.3, front: 0.45,   // (pass 404) Mosshorn's light from the player's side (atmosphere.front; Rush's arenas have none)
     proportions: { shoulderX: 0.4, torsoW: 0.3, torsoD: 0.22, armR: 0.07, legR: 0.09, headR: 0.13, handR: 0.08, footLen: 0.4 },
     limbs: { armL: { len: 1.35 }, armR: { len: 1.35 } },
     // (pass 379) its stance on four legs, a stag's: the barrel level from the rump to the withers, the forelegs straight

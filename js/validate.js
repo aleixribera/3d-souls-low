@@ -175,7 +175,7 @@ function validateData({ visual = true } = {}) {
   need(num(CONFIG.camera.railTop) && CONFIG.camera.railTop >= 0, 'CONFIG.camera.railTop (m) 0 or more.');
   need(num(CONFIG.camera.propMargin) && CONFIG.camera.propMargin >= 0 && CONFIG.camera.propMargin <= CONFIG.camera.wallMargin, 'CONFIG.camera.propMargin (m) from 0 to wallMargin.');
   { const Cg = CONFIG.camera.group; need(Cg && [Cg.range, Cg.pull, Cg.pullRate, Cg.turnRate, Cg.maxYaw, Cg.backRate].every(v => num(v) && v > 0) && num(Cg.near) && Cg.near >= 0 && num(Cg.maxPull) && Cg.maxPull >= 0 && Cg.edge > 0 && Cg.edge <= 1, 'CONFIG.camera.group: range, pull, pullRate, turnRate, maxYaw, backRate positive; near and maxPull 0 or more; edge above 0 to 1.'); }
-  { const Cb = CONFIG.camera.boom; need(Cb && [Cb.inRate, Cb.outRate, Cb.heightRate, Cb.hardMargin, Cb.hardFloor, Cb.lift, Cb.liftGain, Cb.pivotRate].every(v => num(v) && v > 0) && num(Cb.ahead) && Cb.ahead >= 0 && num(Cb.aheadSlack) && Cb.aheadSlack >= 0 && Cb.hardMargin <= CONFIG.camera.wallMargin && num(Cb.uphill) && Cb.uphill >= 0 && Cb.uphill <= 1.5, 'CONFIG.camera.boom: uphill 0 to 1.5; inRate, outRate, heightRate (1/s), hardMargin, hardFloor and lift (m) and liftGain positive, hardMargin no more than wallMargin; ahead (s) and aheadSlack 0 or more.'); }
+  { const Cb = CONFIG.camera.boom; need(Cb && [Cb.inRate, Cb.outRate, Cb.slew, Cb.heightRate, Cb.hardMargin, Cb.hardFloor, Cb.lift, Cb.liftGain, Cb.pivotRate].every(v => num(v) && v > 0) && num(Cb.ahead) && Cb.ahead >= 0 && num(Cb.aheadSlack) && Cb.aheadSlack >= 0 && Cb.hardMargin <= CONFIG.camera.wallMargin && num(Cb.uphill) && Cb.uphill >= 0 && Cb.uphill <= 1.5, 'CONFIG.camera.boom: uphill 0 to 1.5; inRate, outRate, heightRate (1/s), slew (1/s), hardMargin, hardFloor and lift (m) and liftGain positive, hardMargin no more than wallMargin; ahead (s) and aheadSlack 0 or more.'); }
   need(CONFIG.camera.shake && num(CONFIG.camera.shake.scale) && CONFIG.camera.shake.scale >= 0 && CONFIG.camera.shake.scale <= 1 && num(CONFIG.camera.shake.hz) && CONFIG.camera.shake.hz > 0 && CONFIG.camera.shake.hz <= 12, 'CONFIG.camera.shake: scale 0 to 1, hz above 0 to 12.');
   { const Fo = CONFIG.camera.follow, Wy = Fo && Fo.way;   // (pass 361) the free camera's follow and its turn to the way on
     need(Fo && ['heading', 'rate', 'full', 'respond', 'accel', 'back', 'minSpeed', 'start'].every(k => num(Fo[k]) && Fo[k] > 0) && num(Fo.dead) && Fo.dead >= 0 && Fo.dead < Fo.full && Fo.back < Math.PI
@@ -540,6 +540,14 @@ function validateData({ visual = true } = {}) {
     && num(BP.slack) && BP.slack >= 0 && BP.slack < 1 && num(BP.reachSlack) && BP.reachSlack >= 0 && num(BP.botReach) && BP.botReach > 0 && num(BP.botHeal) && BP.botHeal > 0 && BP.botHeal <= 1,
     'CONFIG.abilities.press: gain { hit above 0; skill, deflect, dodge, finisher 0 or more }, range above 0, slack from 0 to under 1, reachSlack 0 or more, botReach above 0, botHeal above 0 up to 1.');
   for (const key of ABILITY_KEYS) need(ABILITIES.some(b => b.key === key), `Abilities: key ${key} needs at least one ability to fill it.`);
+  // (pass 410) the hand-look lock release and the pad's rumble
+  { const Mo = CONFIG.mouse, Gp = CONFIG.gamepad, Ru = Gp && Gp.rumble;
+    need(Mo && num(Mo.unlock) && Mo.unlock > 0 && num(Mo.unlockFade) && Mo.unlockFade > 0 && Gp && num(Gp.unlock) && Gp.unlock > Gp.flick && Gp.unlock <= 1
+      && num(Gp.unlockHold) && Gp.unlockHold > 0 && Ru && ['hit', 'counter', 'takedown'].every(k => Array.isArray(Ru[k]) && Ru[k].length === 3 && Ru[k].every(x => num(x) && x >= 0 && x <= 1)),
+      'CONFIG.mouse.unlock and unlockFade above 0; CONFIG.gamepad.unlock above flick and at most 1, unlockHold above 0, rumble hit/counter/takedown each [seconds, strong, weak] from 0 to 1.'); }
+  // (pass 410) every older action name stands for a named action the devices bind (js/data/actions.js, js/input.js)
+  for (const [old, a] of Object.entries(ACTION_ALIASES)) need(typeof a === 'string' && old !== a && !(a in ACTION_ALIASES)
+    && (!visual || (Object.hasOwn(DEFAULT_ACTIONS, a) && !Object.hasOwn(DEFAULT_ACTIONS, old))), `ACTION_ALIASES ${old}: must name an action of DEFAULT_ACTIONS (js/input.js), itself no alias.`);
   if (visual) ABILITY_KEYS.forEach((k, i) => need(Object.hasOwn(DEFAULT_ACTIONS, `ability${i + 1}`), `Key ${k}: no ability${i + 1} binding (js/input.js).`));
   // Levels and crates (js/data/crates.js): xp, levels, odds, the roll and the starter set.
   const CR = CRATES, whole0 = x => Number.isInteger(x) && x >= 0;
@@ -1138,6 +1146,13 @@ function validateData({ visual = true } = {}) {
       && num(F.heal) && F.heal >= 0 && F.heal < 1 && num(F.camera.rate) && F.camera.rate > 0,
       'CONFIG.finisher: cracks and steps whole numbers 1 or more, the other numbers 0 or more, damage above 0 with bossCap at most 0.5, heal under 1.');
     need(num(F.deflect) && F.deflect > 0 && F.deflect < 1, 'CONFIG.finisher.deflect: the share a deflect fills of a crack, above 0 and under 1.');
+    // (pass 409) rally and the lanterns (no flasks: docs/combat-freeflow.md "Healing, no magic")
+    const RA = CONFIG.rally, LA = CONFIG.lantern, hex = v => Number.isInteger(v) && v >= 0 && v <= 0xffffff;
+    need(RA && ['hold', 'drain'].every(k => num(RA[k]) && RA[k] > 0) && ['light', 'heavy', 'counter', 'opening'].every(k => num(RA[k]) && RA[k] >= 0 && RA[k] < 1),
+      'CONFIG.rally: hold (s) and drain (a share of the bar a second) above 0; light, heavy, counter and opening shares of the bar, 0 or more and under 1.');
+    need(LA && ['ahead', 'range', 'dim', 'glow'].every(k => num(LA[k]) && LA[k] > 0) && num(LA.flicker) && LA.flicker >= 0 && LA.flicker < 1 && LA.ahead < LA.range
+      && LA.looks && Object.values(LA.looks).length && Object.values(LA.looks).every(l => l && hex(l.glass) && Object.values(l).every(hex)),
+      'CONFIG.lantern: ahead (under range), range, dim and glow above 0, flicker 0 to under 1; each look a set of hex colours with its glass.');
     const GS = CONFIG.fx && CONFIG.fx.guardCrackShake, burst = b => b && num(b.color) && Number.isInteger(b.count) && b.count >= 0 && num(b.speed) && b.speed >= 0;
     need(F.shake && num(F.shake.time) && F.shake.time >= 0 && num(F.shake.amp) && F.shake.amp >= 0
       && num(F.camera.push) && F.camera.push >= 0 && F.camera.push < 1 && num(F.camera.lower) && F.bursts && ['enter', 'exit', 'step'].every(k => burst(F.bursts[k]))
@@ -1234,7 +1249,7 @@ function validateData({ visual = true } = {}) {
         `CONFIG.bells: the wave stays on a spot longer than ${A.dash} of a dash's i-frames; a dash through it must get through.`);
       need((B.ring - 1) / P.walkSpeed + A.locked <= B.shake + B.wave + 1e-6, `CONFIG.bells: a walk from the bell's foot (1 m), started CONFIG.area.locked s late, must leave the ring before the wave reaches its edge.`);
     }
-    if ('story' in L || (L.gated || []).some(g => 'checkpoint' in g)) validateStoryLevel(L, where, need, num);   // the Story frame (PLAN S2)
+    if ('story' in L || (L.gated || []).some(g => 'checkpoint' in g || 'lantern' in g)) validateStoryLevel(L, where, need, num);   // the Story frame (PLAN S2)
     // (pass 366, PLAN S5) the tools that walk a level (tools/camera-walk.cjs, tools/glitch-sweep.cjs): `walk` the way a player
     // takes across it, points [x, z] or [x, z, floor y], each on a floor; a zone's `approach` [x, z, facing] where a player
     // stands to walk into its fight (tools; left out: 12 m from its first foe toward the way out of the fight before).
@@ -1363,6 +1378,9 @@ function validateData({ visual = true } = {}) {
   if (visual) {
     checkVisualData(need, num);   // optional look fields (section 9b)
     checkRealmData(need, num);    // levels' set pieces (js/realms.js, v7.0)
+    for (const id of Object.keys(MODEL_DEFS)) { const M = KIT.resolve(id); for (const [name, L] of Object.entries(M.looks || {}))   // (pass 413) a model's own colour looks, inherited ones too
+      need(!(name in MODEL_VARIANTS) && !!L && typeof L === 'object' && Object.entries(L).every(([sl, m]) => sl in (M.materials || {}) && m && typeof m.tex === 'string' && Number.isFinite(m.tint)),
+        `Model "${id}": look "${name}" may only recolour its own material slots ({ tex, tint }) and not share a name with MODEL_VARIANTS.`); }
     for (const [id, M] of Object.entries(MODEL_DEFS)) for (const o of M.parts || [])   // models built in Blender (js/baked.js)
       if (o.use === 'baked') need(o.mesh in BAKED, `Model "${id}": baked mesh "${o.mesh}" is not packed (run node tools/pack-baked.cjs).`);
     // A baked model sets every body piece to null; a model extending it without its own `body` would lose its limbs.
@@ -1523,7 +1541,7 @@ function validateLessons(L, where, need) {
       if (keys[0] === 'hurt') need(v > 0 && v < 1, `${tag}: hurt is a fraction of the bar.`);
       if (keys[0] === 'held') need(v === true, `${tag}: held must be true.`);
       if (keys[0] === 'zone') need((L.gated || []).some(z => z.id === v), `${tag}: no zone "${v}" in this level.`);
-      if (keys[0] === 'near') need((L.bonfires || []).some(b => b.id === v), `${tag}: no bonfire "${v}" in this level.`);
+      if (keys[0] === 'near') need((L.bonfires || []).some(b => b.id === v) || (L.gated || []).some(z => z.id === v && z.lantern), `${tag}: no bonfire or lantern "${v}" in this level.`);
       if (keys[0] === 'enemy') need(v in ENEMY_BY_ID, `${tag}: no enemy "${v}".`);
       if (keys[0] === 'glint') need(v === 'red' || v === 'blue', `${tag}: glint is red or blue.`);
       if (keys[0] === 'kneel') need(v === true, `${tag}: kneel must be true.`);
@@ -2007,16 +2025,17 @@ function validateHarbour(L, where, need, num, visual) {
 }
 
 // A Story frame level (PLAN S2, js/story-run.js): a rooms level with `story` { boss, par, doors, cutscenes }; a zone may
-// be a checkpoint ({ x, z, yaw } on a floor, outside its own trigger's foes' reach is the level's call); with
+// have a lantern (pass 409, the checkpoints: { x, z, yaw } on a floor, where a death brings the player back; its post
+// CONFIG.lantern.ahead m on along the yaw, on a floor within a step of it; the level's `story.lantern` its look); with
 // `twoCheckpoints` (pass 266, Aleix: "one checkpoint before the boss always, and only another one in the middle of the
-// level") exactly two zones are, the last of them the zone right before the boss's, the other before it; each door leads to
+// level") exactly two zones have one, the last of them the zone right before the boss's, the other before it; each door leads to
 // another Story level; each cutscene plays at the start or in a trigger, its shots moving between [x, y, z] points.
 function validateStoryLevel(L, where, need, num) {
   const St = L.story, tag = `${where} story`;
   const rectOk = r => Array.isArray(r) && r.length === 4 && r.every(num) && r[0] < r[1] && r[2] < r[3];
   const pt = v => Array.isArray(v) && v.length === 3 && v.every(num);
   const ok = L.layout === 'rooms' && !!St && typeof St === 'object';
-  need(ok, `${tag}: only a rooms level carries a story block, and every zone checkpoint needs one.`);
+  need(ok, `${tag}: only a rooms level carries a story block, and every zone lantern needs one.`);
   if (!ok) return;
   const T = terrainFor(L);
   // Level 0's course (pass 313, js/course.js): no boss and no fights, its dummies; the course is the level, won when done.
@@ -2029,8 +2048,14 @@ function validateStoryLevel(L, where, need, num) {
   need(St.par && num(St.par.time) && St.par.time > 0 && num(St.par.damage) && St.par.damage > 0, `${tag}: par needs time (s) and damage, both above 0.`);
   // A zone's `why` (pass 234): one line on why its foes stand where they do, drawn on the island's sketch map.
   for (const g of L.gated) need(!('why' in g) || (typeof g.why === 'string' && g.why.trim().length > 0 && g.why.length <= 90), `${tag} zone "${g.id}": why is one line of at most 90 characters.`);
-  for (const g of L.gated) need(!('checkpoint' in g) || (g.checkpoint && num(g.checkpoint.x) && num(g.checkpoint.z) && num(g.checkpoint.yaw) && Number.isFinite(T.floorY(g.checkpoint.x, g.checkpoint.z))),
-    `${tag} zone "${g.id}": a checkpoint needs x, z and yaw on a floor.`);
+  for (const g of L.gated) need(!('checkpoint' in g), `${tag} zone "${g.id}": checkpoint is no longer a field (pass 409): a zone's lantern is its checkpoint.`);
+  for (const g of L.gated) {
+    if (!('lantern' in g)) continue;
+    const Lt = g.lantern, ok2 = Lt && num(Lt.x) && num(Lt.z) && num(Lt.yaw), fy = ok2 ? T.floorY(Lt.x, Lt.z, Lt.y ?? Infinity) : NaN;
+    const A = CONFIG.lantern.ahead, py = ok2 ? T.floorY(Lt.x + Math.sin(Lt.yaw) * A, Lt.z + Math.cos(Lt.yaw) * A, fy + 1) : NaN;
+    need(ok2 && Number.isFinite(fy) && Number.isFinite(py) && Math.abs(py - fy) <= 1, `${tag} zone "${g.id}": a lantern needs x, z and yaw on a floor, its post ${A} m on along the yaw on a floor within 1 m of it.`);
+  }
+  need(!('lantern' in St) || Object.hasOwn(CONFIG.lantern.looks, St.lantern), `${tag}: lantern is one of CONFIG.lantern.looks (${Object.keys(CONFIG.lantern.looks).join(', ')}).`);
   need(!('twoCheckpoints' in St) || St.twoCheckpoints === true, `${tag}: twoCheckpoints is true or left out.`);
   // (pass 400, PLAN S5: "Boss tries rise 2-4 to 3-6") `tries`: the new player's tries at its boss that tools/story-curve.cjs
   // holds it to, [fewest, most]; left out, 1-3 (the first islands').
@@ -2044,8 +2069,8 @@ function validateStoryLevel(L, where, need, num) {
   need(!('views' in L) || (Array.isArray(L.views) && L.views.every(v => v && typeof v.name === 'string' && v.name.length > 0 && onFloor2(v.at) && xz(v.look))
     && new Set(L.views.map(v => v.name)).size === L.views.length), `${tag}: views is a list of { name (its own), at: [x, z] on a floor, look: [x, z] }.`);
   if (St.twoCheckpoints) {
-    const at = L.gated.map((g, i) => g.checkpoint ? i : -1).filter(i => i >= 0), boss = L.gated.findIndex(g => g.enemies.some(m => m.enemy === St.boss));
-    need(at.length === 2 && boss > 0 && at[1] === boss - 1, `${tag}: exactly two zones are checkpoints, the last the zone right before the boss's (zones ${at.map(i => L.gated[i].id).join(', ') || 'none'}).`);
+    const at = L.gated.map((g, i) => g.lantern ? i : -1).filter(i => i >= 0), boss = L.gated.findIndex(g => g.enemies.some(m => m.enemy === St.boss));
+    need(at.length === 2 && boss > 0 && at[1] === boss - 1, `${tag}: exactly two zones have lanterns, the last the zone right before the boss's (zones ${at.map(i => L.gated[i].id).join(', ') || 'none'}).`);
   }
   const F = CONFIG.storyRun.foes;
   need(F && ['damage', 'pace', 'rest', 'health'].every(k => num(F[k]) && F[k] > 0), 'CONFIG.storyRun.foes: damage, pace, rest and health, each above 0.');
@@ -2087,8 +2112,10 @@ function validateStoryLevel(L, where, need, num) {
   need(Array.isArray(St.cutscenes), `${tag}: cutscenes must be a list.`);
   for (const c of St.cutscenes || []) {
     need(typeof c.id === 'string' && !ids.has(c.id), `${tag}: a cutscene needs its own id.`); ids.add(c.id);
-    need((c.at === 'start' || c.at === 'end') !== ('trigger' in c) && (!('trigger' in c) || rectOk(c.trigger) || (isPoly(c.trigger) && c.trigger.every(p => p.every(num)))),
-      `${tag} cutscene "${c.id}": plays at 'start', at 'end' or in a trigger (a rect or a polygon), one of them.`);
+    // (pass 409) or at a lantern's first lighting (`lantern`: the zone id of a lantern of the level)
+    need([c.at === 'start' || c.at === 'end', 'trigger' in c, 'lantern' in c].filter(Boolean).length === 1 && (!('trigger' in c) || rectOk(c.trigger) || (isPoly(c.trigger) && c.trigger.every(p => p.every(num))))
+      && (!('lantern' in c) || L.gated.some(g => g.id === c.lantern && g.lantern)),
+      `${tag} cutscene "${c.id}": plays at 'start', at 'end', in a trigger (a rect or a polygon) or as a lantern of the level is first lit, one of them.`);
     need(!('figures' in c) || (Array.isArray(c.figures) && c.figures.every(f => f && f.enemy in ENEMY_BY_ID && pt(f.at) && num(f.yaw))),
       `${tag} cutscene "${c.id}": figures must be a list of { enemy, at: [x, y, z], yaw }.`);
     // (pass 283) `then` may leave the player where they are (no `at`) and face its `goal`, the objective js/story-goal.js lights.

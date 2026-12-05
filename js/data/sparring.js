@@ -39,20 +39,13 @@ const SPARRING_DRILLS = [
   { id: 'finisher', name: 'Finisher', keys: ['light', 'light', 'heavy'], swings: false,
     demo: { time: 2.8, steps: [{ at: 0.2, press: 'light' }, { at: 0.75, press: 'light' }, { at: 1.3, press: 'heavy' }] },
     check: g => g.player.state === PS.ATTACK && !!g.player.attack && /^finisher/.test(g.player.attack.id) },
-  { id: 'deflect', name: 'Deflect', keys: ['block'], swings: true,
-    demo: { time: SPARRING_SWING + 1.2, steps: [{ at: 0.2, swing: true }, { at: 0.12 + SPARRING_SWING, press: 'block' }] },
+  { id: 'deflect', name: 'Deflect', keys: ['counter'], swings: true,
+    demo: { time: SPARRING_SWING + 1.2, steps: [{ at: 0.2, swing: true }, { at: 0.12 + SPARRING_SWING, press: 'counter' }] },
     on: (type, d, t, g) => type === 'parry' && sparBy(d, g) },
-  { id: 'riposte', name: 'Riposte', keys: ['block', 'light'], swings: true,
-    demo: { time: SPARRING_SWING + 1.6, steps: [{ at: 0.2, swing: true }, { at: 0.12 + SPARRING_SWING, press: 'block' }, { at: 0.5 + SPARRING_SWING, press: 'light' }] },
+  { id: 'riposte', name: 'Riposte', keys: ['counter', 'light'], swings: true,
+    demo: { time: SPARRING_SWING + 1.6, steps: [{ at: 0.2, swing: true }, { at: 0.12 + SPARRING_SWING, press: 'counter' }, { at: 0.5 + SPARRING_SWING, press: 'light' }] },
     on: (type, d, t, g) => type === 'strike' && d.attacker === g.player && !!d.strike.riposte && t.from === 'deflect' },
   { id: 'ability', name: 'Abilities', keys: ['ability1', 'ability2', 'ability3', 'ability4'], swings: false, ability: 'wind-blade',
     demo: { time: 2.2, steps: [{ at: 0.4, press: 'ability1' }] },
     on: (type, d, t, g) => type === 'abilityPress' && d.body === g.player },
-  { id: 'flask', name: 'Drink on the move', keys: ['flask', 'move'], swings: false, hurt: 0.55,
-    demo: { time: 2.4, steps: [{ at: 0.2, move: 'right' }, { at: 0.35, press: 'flask' }, { at: 1.7, move: null }] },
-    check: (g, t) => {
-      const p = g.player;
-      if (p.state === PS.USE_ITEM && Math.hypot(p.vx, p.vz) > 1) t.moved = true;
-      return !!t.moved && p.state !== PS.USE_ITEM;
-    } },
 ];

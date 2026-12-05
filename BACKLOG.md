@@ -41,15 +41,13 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 - Hale and Harrow (pass 299): 4/10, size fixed; open: Harrow's mixed colours, Saltgrave move names, no duo move, `weapon-probe hale`.
 - Ostrey (pass 317): judge 6/10; a boxy, short-legged body (squat, not towering), and the Gate Drop's and Slam's wind-ups hold the anchor out of the game camera's frame. Longer legs in `tools/blender/ostrey.py`, poses re-framed.
 - Kindling Tree (pass 295, 6/10 vs Elden Ring): face above the game camera; bigger eye glow, lower face.
-- Cut (pass 378): note 11's animations, 6/6/6, stance 1/3: cutlass hidden in front, thrust lost in its flash, guard blade short.
-- Cut (pass 403): Hook Rock sweep 0 pressed: parried foes' figures 1.1-1.5 m into the player's blow (past the 1 m reel cap), 0-34 a run.
+- Cut (pass 378): player animations, stance 1/3 (cutlass hidden in front), thrust lost in its flash; freeflow's animation pass takes it.
 - Cut (pass 358): Big Bertil's look, 5/5/5 vs Elden Ring: "a chunky toy" (barrel torso, short legs, mitten hands, round pauldrons). Next: a lean hunched torso, knuckled fists, angular pauldrons, a flared coat skirt; a darker key tell.
 - Open: King's Blade (269) red parry tell read as fire, rime whitens him.
 - Brann (judges 344): at fight distance the hook side still reads as a pale blob (pauldron and hook, the brightest
   thing on him) and the bill hand as a red block; try a darker pauldron and a bigger glove.
 ## Combat and online
 - Camera (343): Brann's deck brazier needs a box (`docs/camera.md`).
-- Cut (pass 331): Odo's broken rally: judge the break and the landed rally as separate rows (`tools/foe-kit-frames.cjs rally`).
 - Found (pass 211, 217): spikes strike with no flinch (`loseHp`); a kicked barrel stops at a room seam and passes
   through solids; kit blows give no damage credit online.
 
@@ -83,16 +81,14 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 - Oswin (296): a firework volley at range (the Royal Salute, rockets in a fan) was cut: a projectile counts as unparried
   and crowned he'd pass a quarter. His model is 16.6k triangles (budget 14k). Weapon probe: the slam poses still sink
   the sceptre's head into the floor, as the axe's did. Judge's gap: thin cylinder body, reads part jester.
-- Cut (pass 312b): the counter's readable first frames (the dodge's glow and the foe's tint wash them out; `docs/combat-rework.md`).
 
 - Later, not now: a crew mode, after the main story (Aleix: "let's not think about that now").
 - Cut (pass 332): skeleton bosses tall, 6/10 (Warden 5, Ostrey 4-5); gap: Warden's thin chest, Ostrey's square shoulders.
 - `stature` (js/bodykit.js, 328) off: Aldric, Castellans, Hollis, Kindling Tree, Oswin, Ringer, Gemini (not King's Blade, Hunger: by design).
 - Camera, left by 348: Gemini's start (stern house), market low wall, gangway head 2 hidden steps, halftone inner lines (`docs/camera.md`).
-- Found (pass 347): a Brute's door swing still passes through a Harpooner beside him (glitch-sweep `foeInside`, dock, noisy 6-64 a run).
 - Cut (pass 353): Brann scary 4/4/4: wind-ups one pose, Cleave sideways, cuts unseen, Leap on camera.
 - Cut (pass 379): Hunger 4-leg moves: 0/3 "ape".
-- Mosshorn (400): camera stair 4; zfight 8; Hunger parried 13; dark.
+- After freeflow: Hunger parried press (404: `reel` 1: 0); swing smear.
 - Found (pass 395): a `posture` with no `chest` lets the chest drift (the Echo folded double); hrTurnkey too.
 - Cut (pass 405): Hushfall whole-island checks. fresh-play stalls after hf-hall (wakes at landing, then walks to hf-shore forever); camera-walk hidden 6 (as since 371); fresh reader vs Gull Rock/Corvel/Mosshorn not run. Polish: Echo's blank face, dog's simple face, Warden's mitt hands.
 - After freeflow (407): boss tries at 64 fights: Brann 1.1, Hunger 1.5 (400's 4.0: 8 fights' noise), Bertil 3.0. Retune then.

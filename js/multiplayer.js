@@ -721,11 +721,10 @@ const multiplayer = (() => {
   }
   function buildControls() {
     const rows = [
-      ['Move', moveLabel()], ['Look around', usingPad() ? 'Right stick' : `It ${KEYBOARD_CAMERA}`],   // (pass 274) the keyboard way
-      ['Light attack', keyBind('light')], ['Heavy attack (hold to charge)', keyBind('heavy')],
-      ['Dodge', keyBind('roll')], ['Jump', keyBind('jump')],
-      ['Block (hold)', keyBind('block')], ['Deflect (tap as it lands)', keyBind(usingPad() ? 'parry' : 'block')],
-      ['Abilities', abilityLabel()], ['Lock on / off', keyBind('lock')], ['Heal with flask', keyBind('flask')],
+      ['Move', moveLabel()], ['Look around', usingPad() ? 'Right stick' : usingMouse() ? 'Mouse' : `It ${KEYBOARD_CAMERA}`],   // (pass 410) the device used last
+      ['Attack', keyBind('attack')], ['Counter (tap as it lands)', keyBind('counter')],
+      ['Dodge', keyBind('dodge')], ['Jump', keyBind('jump')], ['Stun', keyBind('stun')],
+      ['Abilities', abilityLabel()],
       ['Game menu', systemLabel('pause')],
     ];
     const list = el('lobbyControlsList'); list.textContent = '';
@@ -1192,16 +1191,15 @@ const multiplayer = (() => {
     hud.toast(d.by === self ? `You revived ${whom}` : `${who} revived ${whom}`);
   }
   // Reconnect is the only time personal resources come back from the server. Ordinary frames never reconcile them.
-  // Resume at the saved position without replaying an old attack, roll, flask or execution animation.
+  // Resume at the saved position without replaying an old attack, roll or execution animation.
   function restorePlayer(s) {
-    if (!s || !['x', 'y', 'z', 'yaw', 'hp', 'flasks'].every(key => ArenaNet.finite(s[key]))) return;
+    if (!s || !['x', 'y', 'z', 'yaw', 'hp'].every(key => ArenaNet.finite(s[key]))) return;
     const p = Game.player;
     for (const key of ['x', 'y', 'z', 'yaw']) p[key] = s[key];
     p.dive = null; p.diveGrace = 0; p.rewind = null;   // no flight or glide carried over the reconnect
     p.hp = clamp(s.hp, 0, p.maxHp);
-    p.item('flask').count = clamp(Math.floor(s.flasks), 0, p.item('flask').max);
     for (const key of ['doomTime', 'doomDrain']) if (ArenaNet.finite(s[key]) && s[key] >= 0) p[key] = s[key];
-    p.grounded = !!s.grounded; p.peak = p.y; p.lastHp = p.hp;   // no health lost by coming back
+    p.grounded = !!s.grounded; p.peak = p.y; p.lastHp = p.rallyHp = p.hp; p.rally = 0;   // no health lost by coming back
     p.huntArmed = false;   // a fight's once-only perks aren't won again by coming back (Hunter's Pace, Ash Veil)
     const veil = p.kit.perks['low/veil']; if (veil && p.hp <= p.maxHp * veil.below) p.perk.veil = 2;
     for (const key of ['vx', 'vy', 'vz']) p[key] = !p.grounded && ArenaNet.finite(s[key]) ? s[key] : 0;
@@ -1210,7 +1208,7 @@ const multiplayer = (() => {
   }
   function capturePose(p) {
     return { ...ArenaNet.bodyPose(p),
-      flasks: p.item('flask').count, doomTime: p.doomTime, doomDrain: p.doomDrain,
+      doomTime: p.doomTime, doomDrain: p.doomDrain,
       view: session.teamWipeOnly && p.alive() ? lastView : null };
   }
   function heartbeat(now) {
@@ -1288,6 +1286,7 @@ const multiplayer = (() => {
         events.emit('gateOpened', { gate: g, shortcut: !z });
       }
       if (frame.checkpoint && ArenaNet.finite(frame.checkpoint.x) && ArenaNet.finite(frame.checkpoint.z)) Game.spawn = { ...frame.checkpoint };
+      if (typeof frame.reached === 'string') { const b = world.bonfires.find(b => b.lantern && b.id === frame.reached); if (b) b.lit = true; }   // (pass 409) the party's lantern
     }
     if (frame.complete && !Game.complete) {
       Game.complete = true; updateRoster();
@@ -1328,6 +1327,7 @@ const multiplayer = (() => {
     } else if (Game.hitstop > 0) { Game.hitstop = Math.max(0, Game.hitstop - dt); input.hold(dt); }
     else {
       if (Game.mode === 'play') Game.updateLock(dt);
+      if (Game.mode === 'play' && session.story && input.peek('rest') && Game.restWins()) { input.consume('rest'); Game.tryRest(); }   // (pass 409) a lantern heals this body
       p.update(dt, Game.mode === 'play' ? Game.moveInput() : { x: 0, z: 0, has: false }, Game.enemies.filter(e => e.alive()), Game.lock);
       // The server owns enemy positions. Other players have no body blocking.
       for (const e of Game.enemies) if (e.state !== ES.EXECUTED) separatePair(p, e, 1);

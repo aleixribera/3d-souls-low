@@ -1,0 +1,13 @@
+Pass 413: the Dock Thug and the Anchor Hauler, blind judges (node tools/judge-round.cjs, check corvel-kinds-413, bar 3e008e85f5)
+Images: docs/scorecard/now/corvel-kinds-lineup.jpg, docs/scorecard/now/corvel-kinds-crowd.jpg, docs/story/foes/hauler-board.jpg
+
+Round 1, 3 judges: FINISHED 0/3, FUN 1/3.
+  Blocking: the thug half the Harpooner's height (a cabin boy, 3 judges); the thug plainer than the finished foes (no
+  readable face, a stick club, six identical copies); the wind-up glows the opposite colour to the signs (2 judges).
+  Fixed: the thug scaled 1.0 -> 1.4 (2.9 m), a black watch cap, bigger face, a gold sash, a fat belaying pin; the frames
+  page swaps today's glow colours to freeflow's (blue counter, red dodge) until pass 408's signal fields land.
+Re-check 1 (fresh judge): 5/6 fixed; still open: faces mostly blank, all six thugs the same shirt.
+  Fixed: MODEL_DEFS.cvThug.looks (navy-striped with a red cap, faded cream with red stripes), picked per placement.
+Re-check 2 (fresh judge): 6/6 fixed -> MET. FINISHED PASS, FUN PASS.
+  Polish left: the thug stands about three quarters of the Harpooner in his crouch; the Hauler's red glow and skin
+  merge in the middle of a pack; storyboard cell 5 cuts the Hauler at the frame's edge.

@@ -201,8 +201,8 @@ function audit(scope) {
       await walks(s, 'online');
       await page.waitForTimeout(1200);
       await check(page, 'online', '#hud');
-      // A corner tip showing (the flask's) pushes the party list down: they never overlap.
-      await page.evaluate(() => { const t = document.getElementById('healingTip'); t.hidden = false; t.classList.remove('hidden'); });
+      // A corner tip showing (the controls box) pushes the party list down: they never overlap.
+      await page.evaluate(() => { const t = document.getElementById('controlsTips'); t.hidden = false; t.classList.remove('hidden'); });
       await page.waitForTimeout(300);
       const gap = await page.evaluate(() => document.getElementById('onlineParty').getBoundingClientRect().top - document.getElementById('aTL').getBoundingClientRect().bottom);
       step(gap >= 0, `online: the party list sits under the corner's bars and tips (${gap.toFixed(0)} px)`);

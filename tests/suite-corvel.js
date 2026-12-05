@@ -57,36 +57,58 @@
     expect.ok(saved === null, 'no Story save written by the draft');
   }));
 
-  test('Corvel: five checkpoints in order, the last right before Brann; a death goes back to the last one reached', () => aside(() => {
+  // (pass 409) Lanterns are the checkpoints (docs/combat-freeflow.md): two on Corvel, lit with F, each a full heal.
+  const lantern = id => world.bonfires.find(b => b.lantern && b.id === id);
+  function light(id) {
+    const b = lantern(id); sim.place(b.spawn.x, b.spawn.z, world.floorY(b.spawn.x, b.spawn.z, 40));
+    sim.step(2); sim.until(() => !storyCutscene.active, 10);
+    sim.press('rest'); sim.step(3); expect.ok(b.lit, `${id}: lit with F`);
+    sim.until(() => !storyCutscene.active, 10); sim.seconds(CONFIG.rest.time + 0.2); return b;
+  }
+  test('Corvel: two lanterns, the square and the pier before Brann; lit with F, a full heal; a death goes back to the last one lit', () => aside(() => {
     start();
-    const order = L().gated.map(g => g.id), cps = L().gated.filter(g => g.checkpoint).map(g => g.id);
-    expect.ok(cps.join() === 'cv-market,cv-square,cv-elite,cv-fort,cv-dock' && order.indexOf('cv-dock') === order.indexOf('cv-brann') - 1,
-      `checkpoints after the market, the town square, the elite, the fort and the pier, the last right before Brann (${cps})`);
-    for (const g of L().gated.filter(q => q.checkpoint)) {   // (pass 338) each stands on open floor, out of every fight's ring
-      const c = g.checkpoint, y = world.floorY(c.x, c.z, 40), q = { x: c.x, z: c.z, px: c.x, pz: c.z, y, py: y, radius: Game.player.radius, height: Game.player.height, grounded: true };
+    const order = L().gated.map(g => g.id), lit = L().gated.filter(g => g.lantern).map(g => g.id);
+    expect.ok(lit.join() === 'cv-square,cv-dock' && order.indexOf('cv-dock') === order.indexOf('cv-brann') - 1,
+      `lanterns at the town square and the pier, the last right before Brann (${lit})`);
+    for (const id of lit) {   // (pass 338) each stands on open floor, out of every fight's ring
+      const c = lantern(id).spawn, y = world.floorY(c.x, c.z, 40), q = { x: c.x, z: c.z, px: c.x, pz: c.z, y, py: y, radius: Game.player.radius, height: Game.player.height, grounded: true };
       clampToWorld(q);
-      expect.ok(y > world.killY + 0.3 && Math.hypot(q.x - c.x, q.z - c.z) < 0.02, `${g.id}'s checkpoint (${c.x}, ${c.z}) stands on open floor`);
-      expect.ok(Game.zones.every(z => z.actors.every(a => Math.hypot(a.home.x - c.x, a.home.z - c.z) > 12)), `${g.id}'s checkpoint is 12 m from every foe's post`);
+      expect.ok(y > world.killY + 0.3 && Math.hypot(q.x - c.x, q.z - c.z) < 0.02, `${id}'s lantern (${c.x}, ${c.z}) stands on open floor`);
+      expect.ok(Game.zones.every(z => z.actors.every(a => Math.hypot(a.home.x - c.x, a.home.z - c.z) > 12)), `${id}'s lantern is 12 m from every foe's post`);
     }
-    const flask = () => Game.player.inventory.flask;
-    for (const id of order.slice(0, order.indexOf('cv-elite') + 1)) {
-      flask().count = 0; Game.player.hp = 1;
-      win(id);
-      if (cps.includes(id))
-        expect.ok(storyRun.run.checkpoint === id && flask().count === flask().max && Game.player.hp === Game.player.maxHp, `${id}: the checkpoint, health and flasks full`);
-    }
-    // Past the elite's checkpoint, into the cliff road's fight, then a death.
+    for (const id of order.slice(0, order.indexOf('cv-square') + 1)) win(id);
+    Game.player.hp = 1;
+    sim.place(Game.player.x, Game.player.z); sim.step(30);
+    expect.ok(Game.player.hp === 1, 'nothing refills health between fights');
+    light('cv-square');
+    expect.ok(storyRun.run.checkpoint === 'cv-square' && Game.player.hp === Game.player.maxHp, "the square's lantern: the checkpoint, health full");
+    // Past it, through the elite and into the cliff road's fight, then a death.
+    win('cv-elite');
     const cliff = zone('cv-cliff'); sim.place(cliff.actors[0].home.x, cliff.actors[0].home.z + 6, cliff.actors[0].home.y); sim.step(30);
     cliff.actors[0].hp = 0; cliff.actors[0].die(); sim.step(10);
     die();
-    const p = Game.player, cp = L().gated.find(g => g.id === 'cv-elite').checkpoint;
-    expect.near(Math.hypot(p.x - cp.x, p.z - cp.z), 0, 0.3, 'back at the last checkpoint reached (the church square\'s way out)');
-    expect.ok(['cv-beach', 'cv-quay', 'cv-market', 'cv-stair-head', 'cv-square', 'cv-elite'].every(id => zone(id).actors.every(a => !a.alive())), 'every foe before it stays dead');
-    expect.ok(['cv-cliff', 'cv-fort', 'cv-dock'].every(id => zone(id).actors.length && zone(id).actors.every(a => a.alive())), 'every foe after it stands again, the one killed too');
-    for (const id of ['cv-cliff', 'cv-fort', 'cv-dock']) win(id);
-    expect.ok(storyRun.run.checkpoint === 'cv-dock', 'the pier\'s checkpoint, at the gangway, before Brann');
+    const p = Game.player, cp = lantern('cv-square').spawn;
+    expect.near(Math.hypot(p.x - cp.x, p.z - cp.z), 0, 0.3, 'back at the last lantern lit (the town square)');
+    expect.ok(p.hp === p.maxHp, 'health full');
+    expect.ok(['cv-beach', 'cv-quay', 'cv-market', 'cv-stair-head', 'cv-square'].every(id => zone(id).actors.every(a => !a.alive())), 'every foe before it stays dead');
+    expect.ok(['cv-elite', 'cv-cliff', 'cv-fort', 'cv-dock'].every(id => zone(id).actors.length && zone(id).actors.every(a => a.alive())), 'every foe after it stands again, those killed too');
+    for (const id of ['cv-elite', 'cv-cliff', 'cv-fort', 'cv-dock']) win(id);
+    light('cv-dock');
+    expect.ok(storyRun.run.checkpoint === 'cv-dock', "the pier's lantern, at the gangway, before Brann");
     const brann = zone('cv-brann').actors[0];
     expect.ok(brann && brann.alive() && brann.def.id === 'pillagerCaptain' && Math.abs(brann.home.y - 5) < 0.6, 'Brann waits on his own deck');
+  }));
+  test('Corvel: the first lantern plays its short scene once, and teaches itself', () => aside(() => {
+    start();
+    const order = L().gated.map(g => g.id);
+    for (const id of order.slice(0, order.indexOf('cv-square') + 1)) win(id);
+    const b = lantern('cv-square'); sim.place(b.spawn.x, b.spawn.z, world.floorY(b.spawn.x, b.spawn.z, 40)); sim.step(2);
+    expect.ok(Game.canRest(), 'F lights it from where you stand');
+    sim.press('rest'); sim.step(3);
+    expect.ok(storyCutscene.active && storyCutscene.id === 'cv-lantern', `its scene plays (${storyCutscene.id})`);
+    sim.until(() => !storyCutscene.active, 10); sim.seconds(CONFIG.rest.time + 0.2);
+    sim.press('rest'); sim.step(3);
+    expect.ok(!storyCutscene.active, 'once: resting again plays nothing');
   }));
 
   // (pass 341) A fresh play saw the fort's foes walk home mid-fight up to 3 times (tools/fresh-play.cjs): their posts
@@ -107,7 +129,8 @@
   test('Corvel: his entrance on the gangway; Gemini watches him fall; the result; the helm, the chart, the sail out', () => aside(() => {
     start();
     for (const g of L().gated) if (g.id !== 'cv-brann') win(g.id);
-    expect.ok(storyRun.run.checkpoint === 'cv-dock', 'the pier\'s checkpoint saves');
+    light('cv-dock');
+    expect.ok(storyRun.run.checkpoint === 'cv-dock', "the pier's lantern saves");
     sim.place(103, -44, 3);
     sim.move(-1, 0); const walked = sim.until(() => storyCutscene.active, 6) >= 0; sim.move(null);
     expect.ok(walked && storyCutscene.id === 'cv-brann', `his entrance plays as you walk onto the gangway (${Game.player.x.toFixed(1)}, ${Game.player.z.toFixed(1)})`);

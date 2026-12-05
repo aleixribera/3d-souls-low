@@ -139,7 +139,9 @@ function install() {
     if (F.k === P.length - 1 && l < 0.6) { F.k = P.length; return { x: 0, z: 0, has: false }; }
     return { x: dx / l, z: dz / l, has: true };
   };
-  // The next goal: the first fight not won, its first foe's post (Brann's on his deck: the gangway's scene wakes him on the way).
+  // The next goal: the first fight not won, its first foe's post (Brann's on his deck: the gangway's scene wakes him on the way);
+  // (pass 409) before it, a won room's lantern not yet lit: walked to and lit with F, as a player does on the way.
+  const lanternOf = id => world.bonfires.find(b => b.lantern && b.id === id);
   F.next = () => {
     const L = Game.level;
     for (const g of L.gated) { const z = Game.zones.find(q => q.id === g.id); if (!z.gate.open) {
@@ -147,7 +149,9 @@ function install() {
       // (pass 407) a live foe away from its post (a riot that drifted, a leash cut short) is walked to where it stands:
       // the bot stood at an empty post for hours (Hook Rock's gallery, Hushfall's shore)
       if (a.alive() && Math.hypot(a.x - a.home.x, a.z - a.home.z) > 4) return { id: g.id, to: [a.x, a.z, a.y] };
-      return { id: g.id, to: [a.home.x, a.home.z, a.home.y || 0] }; } }
+      return { id: g.id, to: [a.home.x, a.home.z, a.home.y || 0] }; }
+      const b = g.lantern && lanternOf(g.id);
+      if (b && !b.lit) return { id: g.id + ' lantern', lantern: g.id, to: [b.spawn.x, b.spawn.z, b.y] }; }
     return null;
   };
   // Run up to `secs` of game; stops early on a beat: a scene starts, a fight wakes or ends, a checkpoint, a death, stuck.
@@ -180,6 +184,7 @@ function install() {
         F.goal = g; F.path = F.plan([p.x, p.z, p.y], g.to); F.k = 0; F.best = Infinity; F.still = 0;
         if (!F.path) { beats.push({ kind: 'noPath', goal: g }); break; } }
       if (F.poke) { F.still = 0; continue; }   // walking up to strike a foe that never wakes (F.stick)
+      if (F.goal.lantern) { const b = Game.canRest(); if (b && b.id === F.goal.lantern && !b.lit && p.isFree()) { sim.press('rest'); F.path = null; continue; } }
       const left = (F.path.length - F.k) + Math.hypot(F.path[Math.min(F.k, F.path.length - 1)][0] - p.x, F.path[Math.min(F.k, F.path.length - 1)][1] - p.z);
       if (left < F.best - 0.05) { F.best = left; F.still = 0; } else F.still += STEP;
       if (F.still > 4) { beats.push({ kind: 'stuck', at: [p.x, p.y, p.z].map(v => +v.toFixed(1)), goal: F.goal.id }); F.still = 0; break; }
@@ -373,7 +378,7 @@ const SECS = `(s => { const { sim } = __arena.tests; for (let i = 0, n = Math.ro
           await page.evaluate(() => window.__secs(1));
           const after = await page.evaluate(z => ({ open: Game.zones.filter(q => q.gate.open).map(q => q.id), back: Game.zones.filter(q => z.split('+').includes(q.id)).every(q => q.actors.every(a => a.alive())),
             hp: Game.player.hp === Game.player.maxHp, at: [Game.player.x, Game.player.z].map(v => +v.toFixed(0)) }), zoneIds);
-          const cpAt = await page.evaluate(id => { const c = Game.level.gated.find(g => g.id === id).checkpoint; return [c.x, c.z]; }, cpFirst);
+          const cpAt = await page.evaluate(id => { const c = world.bonfires.find(b => b.lantern && b.id === id).spawn; return [c.x, c.z]; }, cpFirst);
           const home = Math.hypot(after.at[0] - cpAt[0], after.at[1] - cpAt[1]) < 1.5;
           const line = `a death in ${zoneIds} (past checkpoint ${cpFirst}): the fights before stay won (${after.open.length}), its foes all stand again (${after.back}), full health (${after.hp}), back at the checkpoint ${after.at} (${home})`;
           step(before.open.every(id => after.open.includes(id)) && after.back && after.hp && home, line); note(`t ${t.toFixed(0)} s: forced ${line}`);
@@ -390,8 +395,8 @@ const SECS = `(s => { const { sim } = __arena.tests; for (let i = 0, n = Math.ro
         note(`t ${t.toFixed(0)} s: fight ${fight ? fight.zones : '?'} SETTLED by script past ${LIMIT} s`);
         await page.evaluate(() => { for (const e of Game.enemies) if (e.alive() && !e.figure && !e.in('unaware') && e.zone) { e.hp = 0; e.die(); } });
       } else if (b.kind === 'checkpoint') {
-        const s = await page.evaluate(() => ({ hp: Game.player.hp === Game.player.maxHp, flasks: Game.player.inventory.flask ? Game.player.inventory.flask.count + "/" + Game.player.inventory.flask.max : "none" }));
-        note(`t ${t.toFixed(0)} s: checkpoint ${b.id}: health full ${s.hp}, heals full ${s.flasks}`);
+        const s = await page.evaluate(() => ({ hp: Game.player.hp === Game.player.maxHp }));
+        note(`t ${t.toFixed(0)} s: lantern ${b.id} lit: health full ${s.hp}`);
         if (!cpFirst) cpFirst = b.id;
         await page.evaluate(() => window.__secs(0.5)); await shot(`checkpoint-${short(b.id)}`);
       } else if (b.kind === 'death') {

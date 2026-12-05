@@ -10,12 +10,12 @@
 //   The fish quay (y 0)    north along the bay's west side, 20 m wide.
 //   The market (y 0)       at the bay's head, open to the water.
 //   The terrace (y 6)      up a 14 m stair from the market's north side.
-//   The town square (y 6)  the burning town round it; a checkpoint where the street climbs out of it.
+//   The town square (y 6)  the burning town round it; the first lantern where the street climbs out of it.
 //   The street (y 6 to 12) east, a long climb.
-//   The church square (y 12) the elite's arena; its bell tower comes down in the fight. A checkpoint on its way out.
+//   The church square (y 12) the elite's arena; its bell tower comes down in the fight.
 //   The cliff road (y 12 to 16) south along the east arm, a causeway over the shore.
 //   The fort (y 16)        the harbour fort on the headland: the level's one fight of three.
-//   The pier stair (y 16 to 3) and the stone pier into the bay: a checkpoint at the gangway.
+//   The pier stair (y 16 to 3) and the stone pier into the bay: the second lantern at the gangway.
 //   His ship (y 5)         Brann on his deck at sunset.
 // Fight places are named spots (`SPOTS`); who stands in them is pass 311's `CORVEL_FOES` (js/levels/corvel-foes.js),
 // keyed by spot id, with plain stand-ins here until it lands. Every spot keeps room for 1-3 big foes and the camera.
@@ -270,26 +270,22 @@ const CORVEL = (() => {
   };
 
   // ---- Fight spots (pass 311 fills them: CORVEL_FOES[id]) ----
-  // y the floor's height there; from: where the player comes in (foes face it); way: the way on, lit once the spot is won.
+  // y the floor's height there; from: where the player comes in (foes face it); way: the way on, lit once the spot is won;
+  // lantern (pass 409, the checkpoints: VISION, one in the middle and one right before the boss): where a death brings you
+  // back once it is lit, its post on the way on (js/world.js levelLanterns). The market's, the church square's and the
+  // fort's checkpoints (passes 338-348) went with the flasks: rally heals between them.
   const SPOTS = [
     { id: 'beach', at: [5, -80], y: 0, r: 14, trigger: BEACH, from: [-4, -94], way: { x: 32, z: -61, along: 'x', width: 16 } },
     { id: 'quay', at: [32, -30], y: 0, r: 10, trigger: QUAY, from: [32, -58], way: { x: 35, z: 3, along: 'x', width: 24 } },
-    // (pass 338) a checkpoint at the foot of the town stair: without it a new player's death at the stair head or in the
-    // square sent him back to the beach, four fights and two minutes behind (tools/fresh-play.cjs)
-    { id: 'market', at: [60, 20], y: 0, r: 16, trigger: MARKET, from: [35, 6], way: { x: 65, z: 47, along: 'x', width: 14 },
-      checkpoint: { x: 65, z: 41, yaw: 0 } },
+    { id: 'market', at: [60, 20], y: 0, r: 16, trigger: MARKET, from: [35, 6], way: { x: 65, z: 47, along: 'x', width: 14 } },
     { id: 'stair-head', at: [65, 64], y: 6, r: 10, trigger: TERRACE, from: [65, 56], way: { x: 66, z: 72, along: 'x', width: 30 } },
     { id: 'square', at: [65, 90], y: 6, r: 18, trigger: SQUARE, from: [66, 74], way: { x: 104, z: 87, along: 'z', width: 14 },
-      checkpoint: { x: 108, z: 87, yaw: E } },
-    { id: 'elite', at: [172, 92], y: 12, r: 20, trigger: CHURCH, from: [142, 87], way: { x: 189, z: 64, along: 'x', width: 14 },
-      checkpoint: { x: 189, z: 66, yaw: r3(Math.PI) } },   // on the church square's side of the road's mouth, out of the cliff fight
+      lantern: { x: 108, z: 87, yaw: E } },
+    { id: 'elite', at: [172, 92], y: 12, r: 20, trigger: CHURCH, from: [142, 87], way: { x: 189, z: 64, along: 'x', width: 14 } },
     { id: 'cliff', at: [189, 38], y: 14.36, yAt: z => r3(16 - 4 * (z - 20) / 44), r: 12, trigger: poly(ROAD), from: [189, 62], way: { x: 189, z: 21, along: 'x', width: 14 } },
-    // (pass 338) and one at the head of the pier stair: a death at the pier fight cost the cliff road and the fort again
-    // (five foes, 2-2.5 minutes; tools/fresh-play.cjs died there three times)
-    { id: 'fort', at: [195, -24], y: 16, r: 20, trigger: FORT, from: [189, 16], way: { x: 166, z: -42, along: 'z', width: 20 },
-      checkpoint: { x: 171, z: -42, yaw: r3(-E) } },
+    { id: 'fort', at: [195, -24], y: 16, r: 20, trigger: FORT, from: [189, 16], way: { x: 166, z: -42, along: 'z', width: 20 } },
     { id: 'dock', at: [124, -42], y: 3, r: 12, trigger: PIER, from: [136, -42], way: { x: 101, z: -44, along: 'z', width: 13 },   // (pass 348) the pier's end, wide of the gangway: on it, its bowls hid the player from a camera beside him (tools/camera-walk.cjs)
-      checkpoint: { x: 104, z: -44, yaw: r3(-E) } },
+      lantern: { x: 104, z: -44, yaw: r3(-E) } },
   ];
   // Stand-ins until pass 311's file lands: its sizes (beach 1, quay 1, market 2, stair-head 1, square 2 | elite 1 | cliff 2, fort 3, dock 2).
   const STAND_IN = { beach: 1, quay: 1, market: 2, 'stair-head': 1, square: 2, elite: 1, cliff: 2, fort: 3, dock: 2 };
@@ -308,7 +304,7 @@ const CORVEL = (() => {
     });
     const { foes: _f, might, why, intro: _i, ...extra } = F;   // anything else pass 311 sets (a view) rides on the zone; its `intro` becomes a scene (next slice)
     return { id: `cv-${S.id}`, might: might || { damage: 0.7 }, view: { distance: S.r >= 16 ? 1.2 : 1 }, trigger: S.trigger, way: S.way,
-      ...(S.checkpoint ? { checkpoint: S.checkpoint } : {}), ...(S.y >= 12 && S.id !== 'cliff' ? { floor: S.y } : {}),
+      ...(S.lantern ? { lantern: S.lantern } : {}), ...(S.y >= 12 && S.id !== 'cliff' ? { floor: S.y } : {}),
       why: why || `stand-in foes at the ${S.id} until pass 311's are placed`, ...extra, enemies };
   };
   // A fight's scene (Aleix: "a shot from the player to the thing that matters at the start of a scene"; pass 311's
@@ -355,7 +351,7 @@ const CORVEL = (() => {
     turns: { at: 1, fighters: 3 },   // one attack turn at a time, three foes in a fight at most (CONFIG.turns; pass 311 relies on it)
     name: 'Corvel, burning',
     description: 'The Pillager Captain\'s crew is sacking the harbour town. Cross the island to his ship.',
-    help: 'Checkpoints save on their own as you go: the market, the town square, the church square, the fort, the pier.',
+    help: 'Light the lanterns on the way: the town square, the pier. A lantern heals you fully, and you wake there if you fall.',
     wallHeight: 6, gateHeight: 3.2, gateThickness: 0.5,
     atmosphere, townLook, rooms, ramps, blocks, houses, props, harbour,
     start: { ...start, yaw: r3(face(start.x, start.z, [60, -30])) },   // the bay, his ship and the burning town in one view
@@ -369,13 +365,15 @@ const CORVEL = (() => {
     // (pass 392, Game.nearSight) walking up to them, the camera turns to his gangway's foot, then (after him) her wheel
     sights: [{ id: 'gangway', x: 100, z: -44, r: 14 }, { id: 'helm', x: 87, z: -26, r: 8 }],
     bonfires: [],
+    // (pass 409) the lantern's lesson, at the first one (Aleix: "a small tutorial (in-game, not on the tutorial island)")
+    lessons: [{ lesson: 'lantern', when: { near: 'cv-square' } }],
     gated: [...SPOTS.map(zoneOf), brannZone],
     dispersed: [],
     shifts: [
       { id: 'tower-falls', at: { zone: 'cv-elite', time: 15 }, warn: 3, hazards: [{ id: 'tower-front', rect: [188, 202, 98, 114], y: 12, dps: 14 }] },
     ],
     story: {
-      boss: 'pillagerCaptain',
+      boss: 'pillagerCaptain', lantern: 'post',
       par: { time: 900, damage: 300 },
       doors: [
         { id: 'cv-to-mosshorn', to: 'mosshorn', island: 'Mosshorn', at: [0.46, 0.22] },   // (pass 400) the built island, for everyone
@@ -396,6 +394,12 @@ const CORVEL = (() => {
           { time: 2.4, from: [-7, 3.6, -96], to: [-5, 5, -93], look: [72, 12, -30], lookTo: [68, 16, 90] },
         ] },
         ...intros,
+        // (pass 409) The first lantern lit (Aleix: "a short cinematic works for the first introduced one"): close on its
+        // flame catching, then up the street it lights, toward the church square; it leaves you beside it, facing on.
+        { id: 'cv-lantern', lantern: 'cv-square', then: { at: [108, 87], goal: [142, 13.2, 87] }, shots: [
+          { time: 2.2, from: [107.2, 7.6, 84.6], to: [107.8, 7.9, 85.2], look: [109.8, 8.6, 87], lookTo: [109.8, 8.7, 87], line: 'Lit. If I fall, I wake here.' },
+          { time: 2.4, glideIn: 0.9, from: [106, 9.4, 89.6], to: [107, 10.6, 90.4], look: [128, 10, 87], lookTo: [142, 13, 87] },
+        ] },
         // His entrance (the old wharf's, pass 252, on his own deck now): as you step onto the gangway, him at the deck's
         // far end in the low sun, then closer; it leaves you at the gangway's head, facing him.
         { id: 'cv-brann', trigger: poly(GANGWAY), cast: 'cv-brann', then: { at: [92.5, -44], goal: [BRANN[0], 6.6, BRANN[2]] }, shots: [

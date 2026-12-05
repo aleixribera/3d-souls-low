@@ -6,31 +6,39 @@
 // see js/gamepad.js) and the touch controls' buttons ('TouchLight', js/touch.js).
 // Movement and the camera on a gamepad come from the sticks (Game.moveInput, gamepad.js); a right-stick
 // flick presses 'PadFlickL' or 'PadFlickR'.
-// The default layout (PLAN.md, the player rework's controls): WASD, Shift dodge, Space jump, J light, K heavy, L block
-// and deflect, 1-4 the abilities, Q lock-on and Tab to switch, E flask, F interact. A laptop keyboard plays it all; the
-// mouse is never needed. The player changes any of these keys on the Controls screen (BIND_SLOTS, settings.keys).
-// ACTIONS always holds the live bindings, rebuilt from DEFAULT_ACTIONS by applyBindings().
+// Three ways to play, all always on, no setting to switch (pass 410; docs/combat-freeflow.md "Inputs", Aleix's table):
+// each maps onto the named actions of js/data/actions.js, which is all the combat code reads.
+// - Keyboard alone: WASD move, J attack, L counter, Shift dodge, Space jump, E stun (the takedown with a high combo),
+//   F interact, 1-4 the abilities; the camera turns itself, I brings it behind.
+// - Keyboard and mouse: the same keys, with the left button attacking, the right one countering, the middle one
+//   stunning, and the mouse turning the camera (js/game-view.js mouseLook; the automatic camera eases back once it rests).
+// - Controller, in the Batman / Shadow of War layout: X attack, Y counter, B dodge, A jump, RT stun, RB interact, the
+//   D-pad the abilities, the left stick moves, the right one turns the camera and R3 brings it behind.
+// No block, no heavy, no lock-on keys (Aleix; the flasks went in pass 409): those actions keep only their touch buttons until the freeflow
+// rework retires them, so nothing on a keyboard, mouse or pad presses them (`bound`).
+// The player changes any key on the Controls screen (BIND_SLOTS, settings.keys). ACTIONS always holds the live bindings,
+// rebuilt from DEFAULT_ACTIONS by applyBindings(), with each older name (ACTION_ALIASES) sharing its action's list.
 const DEFAULT_ACTIONS = Object.freeze({
   up: ['KeyW', 'ArrowUp'], down: ['KeyS', 'ArrowDown'], left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'],
-  jump: ['Space', 'PadA', 'TouchJump'], roll: ['ShiftLeft', 'ShiftRight', 'PadB', 'TouchDodge'],
-  light: ['KeyJ', 'Mouse0', 'PadRB', 'TouchLight'], heavy: ['KeyK', 'Mouse2', 'PadRT', 'TouchHeavy'],   // no Ctrl anywhere: the browser keeps Ctrl+W
-  // Block and deflect share one key: held, it guards; tapped as a blow lands, it turns the blow aside. Until the
-  // moveset has a deflect of its own, the parry stands in for it: a press of a key bound to both counts as a parry only
-  // while the player already guards (input.guarding), so a tap raises the guard for one step and the player's own rule
-  // (a parry from the guard commits only when a blow is about to land) does the rest. A tap with nothing coming is a
-  // short block, never a whiffed parry. The pad keeps its own parry button.
-  block: ['KeyL', 'PadLB', 'TouchBlock'], parry: ['PadLT', 'KeyL', 'TouchBlock'],
+  attack: ['KeyJ', 'Mouse0', 'PadX', 'TouchLight'],   // no Ctrl anywhere: the browser keeps Ctrl+W
+  // A press arms the counter (on a boss, the parry: Player.pressDeflect); it counters a blow that lands within it.
+  counter: ['KeyL', 'Mouse2', 'PadY', 'TouchBlock'],
+  dodge: ['ShiftLeft', 'ShiftRight', 'PadB', 'TouchDodge'], jump: ['Space', 'PadA', 'TouchJump'],
+  stun: ['KeyE', 'Mouse1', 'PadRT'],   // any time; with a high combo, the takedown (no touch button yet: the phone keeps its own)
+  interact: ['KeyF', 'PadRB', 'TouchInteract'],   // one interact key: light a lantern, talk, read
   // The four ability keys (Strike, Guard, Summon, Ultimate), bound here so they can be changed and shown; what each
   // fires is the moveset's (a press of `ability1`..`ability4`).
   ability1: ['Digit1', 'PadUp', 'TouchAbility1'], ability2: ['Digit2', 'PadRight', 'TouchAbility2'], ability3: ['Digit3', 'PadDown', 'TouchAbility3'], ability4: ['Digit4', 'PadLeft', 'TouchAbility4'],
-  lock: ['KeyQ', 'PadR3', 'TouchLock'], switchTarget: ['Tab', 'PadFlickL', 'PadFlickR'], flask: ['KeyE', 'PadX', 'TouchFlask'],
-  rest: ['KeyF', 'PadY', 'TouchInteract'], talk: ['KeyF', 'PadY', 'TouchInteract'],   // one interact key: rest at a fire, talk, read
-  // (pass 325, Aleix: "the game is meant to be played with 2 hands on the keyboard") the camera by keys, over the attack
-  // keys: U and O turn it, I brings it round behind the player (js/game-view.js keyLook)
-  camLeft: ['KeyU'], camRight: ['KeyO'], recenter: ['KeyI'],
+  recenter: ['KeyI', 'PadR3'],   // the camera round behind the player (js/game-view.js keyLook)
+  // Retired from the keyboard, mouse and pad (above), until the rework removes them from the moveset: each keeps only
+  // its touch button (the phone's controls are unchanged) and a locked view's flicks, while a boss fight still locks on.
+  // On touch the counter still shares the block's button, so there a tap counters only from the guard (live).
+  heavy: ['TouchHeavy'], block: ['TouchBlock'], lock: ['TouchLock'], switchTarget: ['PadFlickL', 'PadFlickR'], camLeft: [], camRight: [],
 });
 const ACTIONS = {};
+function aliasActions() { for (const [old, a] of Object.entries(ACTION_ALIASES)) ACTIONS[old] = ACTIONS[a]; }
 for (const [a, codes] of Object.entries(DEFAULT_ACTIONS)) ACTIONS[a] = [...codes];
+aliasActions();
 // Keys handled directly by the key handler rather than through ACTIONS. No action can take them.
 const SYSTEM_KEYS = { pause: 'Escape', restart: 'KeyR', help: 'F1' };
 const SYSTEM_PAD = { pause: 'PadStart', restart: 'PadBack' };   // gamepad equivalents (handled in gamepad.js)
@@ -43,23 +51,25 @@ const isPadCode = c => c.startsWith('Pad');
 const isTouchCode = c => c.startsWith('Touch');   // a button of the touch controls (js/touch.js)
 const isKeyCode = c => !c.startsWith('Mouse') && !isPadCode(c) && !isTouchCode(c);   // a keyboard key
 // The keys a player can change, in the Controls screen's order. A slot is one keyboard key shared by its actions
-// (block and deflect; rest, talk and read). The mouse buttons, the spare keys (arrows, right Shift) and the pad's
+// Slot ids are what settings.keys saves, so they keep their old names ('light', 'roll'). The mouse buttons, the spare keys (arrows, right Shift) and the pad's
 // buttons stay, except that a spare a slot takes over leaves the action it was a spare for.
 const BIND_SLOTS = [
   { id: 'up', name: 'Move forward', actions: ['up'] }, { id: 'down', name: 'Move back', actions: ['down'] },
   { id: 'left', name: 'Move left', actions: ['left'] }, { id: 'right', name: 'Move right', actions: ['right'] },
-  { id: 'roll', name: 'Dodge', actions: ['roll'] }, { id: 'jump', name: 'Jump', actions: ['jump'] },
-  { id: 'light', name: 'Light attack', actions: ['light'] }, { id: 'heavy', name: 'Heavy attack', actions: ['heavy'], desc: 'Hold to charge.' },
-  { id: 'block', name: 'Block and deflect', actions: ['block', 'parry'], desc: 'Hold to block; tap as a blow lands to deflect.' },
-  { id: 'lock', name: 'Lock on', actions: ['lock'], desc: 'Boss fights lock on by themselves.' },
-  { id: 'switchTarget', name: 'Switch target', actions: ['switchTarget'] },
-  { id: 'interact', name: 'Interact', actions: ['rest', 'talk'], desc: 'Rest at a fire, talk, read.' },
+  { id: 'light', name: 'Attack', actions: ['attack'] },
+  { id: 'block', name: 'Counter', actions: ['counter'], desc: 'Tap as a blue blow lands.' },
+  { id: 'roll', name: 'Dodge', actions: ['dodge'], desc: 'Toward a foe, vault over him.' }, { id: 'jump', name: 'Jump', actions: ['jump'] },
+  { id: 'stun', name: 'Stun', actions: ['stun'], desc: 'With a high combo, the takedown.' },
+  { id: 'interact', name: 'Interact', actions: ['interact'], desc: 'Light a lantern, talk, read.' },
   { id: 'ability1', name: 'Ability 1', actions: ['ability1'] }, { id: 'ability2', name: 'Ability 2', actions: ['ability2'] },
   { id: 'ability3', name: 'Ability 3', actions: ['ability3'] }, { id: 'ability4', name: 'Ability 4', actions: ['ability4'] },
-  { id: 'flask', name: 'Flask', actions: ['flask'] },
-  { id: 'camLeft', name: 'Turn camera left', actions: ['camLeft'], alt: ['KeyY', 'Digit7'] }, { id: 'camRight', name: 'Turn camera right', actions: ['camRight'], alt: ['KeyP', 'Digit9'] },
-  { id: 'recenter', name: 'Camera behind', actions: ['recenter'], alt: ['KeyH', 'Digit8'] },   // (the camera slots: `alt`, the key each takes when a player's saved keys already hold its own)
+  { id: 'recenter', name: 'Camera behind', actions: ['recenter'], alt: ['KeyH', 'Digit8'] },   // (`alt`: the key it takes when a player's saved keys already hold its own)
 ];
+// An action the keyboard can press (a key, or a mouse button beside it): the keyboard alone plays everything, so an
+// action it cannot press is a retired one (the heavy, block, lock-on), whose lesson or tutorial step is
+// passed over (doable) until the freeflow rework removes it.
+const bound = action => (ACTIONS[action] || []).some(c => isKeyCode(c) || c.startsWith('Mouse'));
+const doable = keys => (keys || []).every(k => { const a = typeof k === 'object' ? k.action : k; return a === 'move' || a === 'camera' || bound(a); });
 const slotDefault = s => DEFAULT_ACTIONS[s.actions[0]].find(isKeyCode);
 const slotKey = s => (settings.keys && settings.keys[s.id]) || slotDefault(s);
 // A key a player may give an action: any keyboard key but the system ones and the modifiers the browser keeps.
@@ -74,6 +84,7 @@ function applyBindings() {
     ACTIONS[a] = codes.map(c => own && c === slotDefault(own) ? slotKey(own) : c)
       .filter(c => !taken.has(c) || taken.get(c).actions.includes(a));
   }
+  aliasActions();
   GAME_CODES.clear();
   for (const c of [].concat(...Object.values(ACTIONS), Object.values(SYSTEM_KEYS))) GAME_CODES.add(c);
   input.bindings++;
@@ -95,7 +106,7 @@ function resetBindings() { settings.keys = {}; saveSettings(); applyBindings(); 
 // Labels built from the live bindings: "[ j / LMB ]" (keyboard first, then mouse), or "[ Space ]".
 const KEY_LABELS = { Space: 'Space', ShiftLeft: 'Shift', ShiftRight: 'Shift',
   Tab: 'Tab', Escape: 'Esc', Enter: 'Enter', Equal: '=', Minus: '-', NumpadAdd: 'Num +', NumpadSubtract: 'Num -',
-  ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Mouse0: 'LMB', Mouse2: 'RMB', Mouse3: 'Side mouse', Mouse4: 'Side mouse',
+  ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Mouse0: 'LMB', Mouse1: 'Middle mouse', Mouse2: 'RMB', Mouse3: 'Side mouse', Mouse4: 'Side mouse',
 };
 // A pad button's name on the pad in hand (gamepad.family): PlayStation's shapes, or Xbox's letters.
 const PAD_NAMES = {
@@ -113,36 +124,42 @@ function padFamily(ids) {
 }
 const padName = code => PAD_NAMES.any[code] || (PAD_NAMES[typeof gamepad !== 'undefined' && gamepad.family] || PAD_NAMES.ps)[code];
 function keyLabel(code) {
+  if (!code) return '';   // an action with nothing on this device (a retired one): no label
   if (isPadCode(code)) return padName(code) || code;
   if (KEY_LABELS[code]) return KEY_LABELS[code];
   if (code.startsWith('Key')) return code.slice(3).toLowerCase();
   if (code.startsWith('Digit')) return code.slice(5);
   return code;
 }
-// Labels follow the device used last (input.device): gamepad buttons after a gamepad press, keys otherwise.
+// Labels follow the device used last (input.device): gamepad buttons after a gamepad press, the mouse's buttons after a
+// click in play (keys where the mouse has none), keys otherwise.
 const usingPad = () => input.device === 'pad';
+const usingMouse = () => input.device === 'mouse';
+const mouseCode = action => ACTIONS[action].find(c => c.startsWith('Mouse'));
 // extraMouse: a mouse input bound outside ACTIONS (the wheel), shown after the key.
 function bindLabel(action, extraMouse) {
   const codes = ACTIONS[action];
   const pad = codes.filter(isPadCode);
   if (usingPad() && pad.length) return `[ ${pad.map(keyLabel).join(' / ')} ]`;
   const key = codes.find(isKeyCode), mouse = codes.find(c => c.startsWith('Mouse'));
-  const parts = [keyLabel(key)];
+  const parts = key ? [keyLabel(key)] : [];
   if (mouse) parts.push(keyLabel(mouse)); else if (extraMouse) parts.push(extraMouse);
   return `[ ${parts.join(' / ')} ]`;
 }
 // (pass 274, Aleix: "2 hands on the keyboard") What the game teaches: the keyboard's key alone ("[ J ]"), the pad's on a pad.
-// The mouse buttons still work and the Controls screen still lists them; no lesson or tip asks for them.
-const keyBind = action => usingPad() ? bindLabel(action) : `[ ${keyLabel(ACTIONS[action].find(isKeyCode) || '')} ]`;
-// The keyboard's camera: it swings round behind you as you walk, and lock-on holds a foe in view (js/game-view.js).
-const KEYBOARD_CAMERA = 'turns behind you as you walk; lock on keeps a foe in view';
+// (pass 410) A player who plays with the mouse (input.device 'mouse') is taught its buttons: "[ LMB ]", keys for the rest.
+const keyBind = action => usingPad() ? bindLabel(action)
+  : `[ ${keyLabel(usingMouse() && mouseCode(action) || ACTIONS[action].find(isKeyCode) || '')} ]`;
+// The keyboard's camera: it swings round behind you as you walk and frames a fight (js/game-view.js).
+const KEYBOARD_CAMERA = 'turns behind you as you walk and frames the fight';
+const cameraLabel = () => usingPad() ? 'Right stick' : usingMouse() ? '[ Mouse ]' : '';
 const moveLabel = () => usingPad() ? '[ Left stick ]' : `[ ${['up', 'left', 'down', 'right'].map(a => keyLabel(ACTIONS[a][0])).join(' ')} ]`;
 const systemLabel = name => `[ ${keyLabel(usingPad() && SYSTEM_PAD[name] || SYSTEM_KEYS[name])} ]`;
 const menuLabel = name => usingPad() ? keyLabel(MENU_PAD[name]) : MENU_KEYS[name].map(keyLabel).join('/');
 // A changeable key's label on the Controls screen: "J / LMB", "Shift"; on a controller its button ("Left stick" to move).
 function slotLabel(s) {
   const a = s.actions[0];
-  if (usingPad()) return ['up', 'down', 'left', 'right'].includes(a) ? 'Left stick'   // a pad parries on its own trigger: both shown
+  if (usingPad()) return ['up', 'down', 'left', 'right'].includes(a) ? 'Left stick'
     : [...new Set(s.actions.map(x => bindLabel(x).replace(/^\[\s*|\s*\]$/g, '')))].join(', ');
   const key = keyLabel(slotKey(s)), mouse = ACTIONS[a].find(c => c.startsWith('Mouse'));
   return (key.length === 1 ? key.toUpperCase() : key) + (mouse ? ` / ${keyLabel(mouse)}` : '');
@@ -156,14 +173,12 @@ const abilityLabel = () => usingPad() ? '[ D-pad ]' : `[ ${[1, 2, 3, 4].map(n =>
 function controlRows(online) {
   const pad = usingPad();
   return [
-    ['Move', moveLabel(), ''], ['Camera', pad ? 'Right stick' : '', pad ? '' : KEYBOARD_CAMERA],
-    ['Dodge', keyBind('roll'), ''], ['Jump', keyBind('jump'), ''],
-    ['Light attack', keyBind('light'), ''], ['Heavy attack', keyBind('heavy'), 'hold to charge'],
-    ['Jump attack', '', 'Light or heavy while airborne'],
-    ['Block', keyBind('block'), 'hold'], ['Deflect', keyBind(pad ? 'parry' : 'block'), 'tap as the blow lands'],
-    ['Abilities', abilityLabel(), ''],
-    ['Lock on', keyBind('lock'), 'boss fights lock on by themselves'], ['Switch target', keyBind('switchTarget'), 'while locked on'],
-    ['Flask', keyBind('flask'), ''], ['Interact', keyBind('rest'), 'rest, talk, read'],
+    ['Move', moveLabel(), ''], ['Camera', cameraLabel(), pad || usingMouse() ? 'rest it and the camera turns itself' : KEYBOARD_CAMERA],
+    ['Camera behind', keyBind('recenter'), ''],
+    ['Attack', keyBind('attack'), 'zips into the foe you push toward'], ['Counter', keyBind('counter'), 'tap as a blue blow lands'],
+    ['Dodge', keyBind('dodge'), 'red blows; toward a foe, vault over him'], ['Jump', keyBind('jump'), ''],
+    ['Stun', keyBind('stun'), 'with a high combo, the takedown'],
+    ['Abilities', abilityLabel(), ''], ['Interact', keyBind('interact'), 'light a lantern, talk, read'],
     online ? ['Lobby', systemLabel('restart'), ''] : ['Restart', systemLabel('restart'), 'twice'],
     [online ? 'Game menu' : 'Pause', systemLabel('pause'), ''],
     ...(pad ? [] : [['Help', `[ ${keyLabel(SYSTEM_KEYS.help)} ]`, '']]),   // F1 has no pad button
@@ -171,10 +186,17 @@ function controlRows(online) {
 }
 
 const input = {
-  device: 'keyboard',   // 'keyboard' (keys and mouse) or 'pad': the last one used, for button labels
+  device: 'keyboard',   // 'keyboard', 'mouse' (keys with the mouse) or 'pad': the last one used, for button labels
   suspended: false,     // a blurred/hidden page must not poll held controller inputs back into play
   // Set the device used last; announces a change so labels can follow.
   use(device) { if (device !== this.device) { this.device = device; events.emit('device', { device }); } },
+  // A key pressed: the keyboard, unless the mouse is in use and the key is one both share (moving, dodging, jumping, stun,
+  // interact): a mouse player walks with WASD, so only a key the mouse does itself (J, L, the camera keys)
+  // brings the keyboard's prompts back.
+  useKey(code) {
+    if (this.device === 'mouse' && !['attack', 'counter', 'recenter'].some(a => ACTIONS[a].includes(code))) return;
+    this.use('keyboard');
+  },
   held: new Set(),
   pressed: new Map(),   // code -> time of press (s); each press is consumed at most once
   // The buffer ages on simulation time (advanced once per fixed step by the loop in js/boot.js), not the wall clock:
@@ -186,12 +208,12 @@ const input = {
   up(code) { this.held.delete(code); },
   bindings: 0,          // bumped on every change of the key bindings (applyBindings), so drawn key caps can follow
   isHeld(action) { return ACTIONS[action].some(c => this.held.has(c)); },
-  // The local player is guarding (the block key's deflect, DEFAULT_ACTIONS above).
+  // The local player is guarding (a counter code shared with block counts only from the guard: touch's, since pass 410).
   guarding() { return typeof Game !== 'undefined' && !!Game.player && Game.player.ctl === this && Game.player.state === PS.BLOCK; },
   // The codes that press `action` now: a parry key shared with block only while guarding.
   live(action) {
     const codes = ACTIONS[action];
-    return action === 'parry' && !this.guarding() ? codes.filter(c => !ACTIONS.block.includes(c)) : codes;
+    return actionName(action) === 'counter' && !this.guarding() ? codes.filter(c => !ACTIONS.block.includes(c)) : codes;
   },
   // The code of the action's most recent buffered press (e.g. which flick switched target), or null.
   pressedCode(action) {

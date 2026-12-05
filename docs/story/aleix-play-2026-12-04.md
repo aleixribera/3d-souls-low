@@ -1,5 +1,7 @@
 # Aleix's second play of the Captain's island (2026-12-04)
 
+> History. Its numbers (hits, heals, checkpoints) no longer bind: VISION holds the goals now, without numbers (Aleix, 2026-12-05).
+
 One full play of Corvel on v7.290.0. His words are quoted as he wrote them; the check under each says how a pass
 proves it met. PLAN S4 puts this list first: "All of this is from a single level play session, imagine how many
 more things can be fixed, no more levels get built until we fix all of this."

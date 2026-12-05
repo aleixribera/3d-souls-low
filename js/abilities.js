@@ -11,7 +11,7 @@
 
 // The commons' numbers. `less` cuts its Player number by the fraction; the rest raise theirs.
 const ABILITY_MODS = { damage: 'more', maxHp: 'more', counterWindow: 'more',
-  parryWindow: 'more', dashRefill: 'more', rollIFrames: 'more', flaskSpeed: 'more', chargeSpeed: 'more', riposte: 'more',
+  parryWindow: 'more', dashRefill: 'more', rollIFrames: 'more', rally: 'more', chargeSpeed: 'more', riposte: 'more',
   finisher: 'more' };
 // The rares' perks, as `when/then`, and the numbers each level of one gives:
 //   dodge/flashBehind: a perfect dodge (a roll's i-frames take a blow) flash-steps its holder behind the attacker
@@ -50,7 +50,7 @@ const ABILITY_MODS = { damage: 'more', maxHp: 'more', counterWindow: 'more',
 //   fightStart/freeDash: the fight begins (the holder first moves or acts): dashes cost no charge for `time` s.
 //   revive/reviveHeal:   a friend this holder revives rises with `heal` more of their bar (the server's, a party's only).
 // Batch 5 (the rares' new triggers), drawn by js/rare-strike-fx.js:
-//   flask/unshaken:   a drink begun: for `time` s no blow flinches, staggers, knocks back or cuts a drink short (its
+//   finisher/unshaken: a Finishing Blow's cuts open: for `time` s no blow flinches, staggers or knocks back (its
 //                     damage lands all the same). Perk clock `unshaken`.
 //   summonHit/empower: a blow of the holder's summon that strikes on its own (SUMMON_STRIKERS) marks that enemy for
 //                     CONFIG.abilities.mark.keep s: the holder's next landed blow on it does `damage` more. A new mark
@@ -68,7 +68,7 @@ const ABILITY_PERKS = {
   'press/rewind': ['charge', 'time'],
   'parry/freeDash': ['cooldown'], 'low/veil': ['below', 'cut'], 'hurt/ironSkin': ['cut', 'time'], 'parry/keys': ['charge'],
   'finisher/keys': ['charge'], 'ready/empower': ['damage'], 'fightStart/freeDash': ['time'], 'revive/reviveHeal': ['heal'],
-  'flask/unshaken': ['time'], 'summonHit/empower': ['damage'], 'ready/overcharge': ['damage'],
+  'finisher/unshaken': ['time'], 'summonHit/empower': ['damage'], 'ready/overcharge': ['damage'],
 };
 // The `abilityPerk` cues of the commons' perks: drawn in bone ink (js/common-fx.js), never a camera kick (camera-feel.js).
 const COMMON_PERKS = new Set(['parry/freeDash', 'freeDash/spent', 'low/veil', 'veil/spent', 'hurt/ironSkin', 'ironSkin/glance',
@@ -105,7 +105,7 @@ function abilityHeal(p, share, perk, target = null) {
 //                        m of its body's edge. A new cage on the same enemy starts afresh.
 //   counter/pyre:        a counter of the holder's that lands (a riposte's blow) lights a pillar of fire under the enemy
 //                        for `time` s, burning it every `every` s.
-//   flask/twin:          a summon. Drinking a flask calls an ember twin of the holder for `time` s; every blow the
+//   finisher/twin:       a summon. A Finishing Blow calls an ember twin of the holder for `time` s; every blow the
 //                        holder lands in that time, the twin lands too, on the enemy's far side: `share` of its
 //                        damage.
 //   press/hound:         a summon (a rare's, key 3). Pressed, a grave hound comes out of the holder's shadow for `time`
@@ -218,7 +218,7 @@ function abilityHeal(p, share, perk, target = null) {
 //                        take-off, once every `cooldown` s.
 // Batch 3 (the guard and the run):
 //   block/thorns:        an enemy's blow on the raised guard, from within `thornReach` m: thorns hit that enemy.
-//   flask/burnHits:      a flask lights the holder's next `hits` landed blows (perk clocks `burn`, renewed, not added):
+//   finisher/burnHits:   a Finishing Blow lights the holder's next `hits` landed blows (perk clocks `burn`, renewed, not added):
 //                        each burns its enemy for `damage` more, told as a `strike`.
 //   crack/shards:        a blow of the holder's cracks an enemy's guard: `shardDelay` s later its shards cut it.
 // Batch 5 (the rares' new triggers), drawn in blue ink by js/rare-strike-fx.js:
@@ -272,7 +272,7 @@ const ABILITY_POWERS = {
   'dodge/freeze': ['time', 'radius', 'cooldown'], 'parry/blades': ['time', 'every', 'damage', 'cooldown'],
   'low/bloodMoon': ['below', 'time', 'damage', 'drain'], 'parry/flare': ['damage', 'cooldown'],
   'hits/spark': ['hits', 'damage'], 'hits/bladeCage': ['hits', 'time', 'every', 'damage'],
-  'counter/pyre': ['time', 'every', 'damage', 'cooldown'], 'flask/twin': ['time', 'share', 'draw', 'cooldown'],
+  'counter/pyre': ['time', 'every', 'damage', 'cooldown'], 'finisher/twin': ['time', 'share', 'draw', 'cooldown'],
   'press/hound': ['charge', 'time', 'every', 'damage', 'draw'], 'low/guardian': ['below', 'time', 'every', 'damage', 'draw'],
   'press/lancer': ['charge', 'time', 'every', 'damage', 'draw'], 'press/fox': ['charge', 'time', 'every', 'damage', 'draw'],
   'press/lantern': ['charge', 'time', 'every', 'damage', 'heal'],
@@ -293,7 +293,7 @@ const ABILITY_POWERS = {
   'press/bellToll': ['charge', 'time', 'damage'],
   'dashPast/spark': ['damage', 'cooldown'], 'stringEnd/lick': ['damage'], 'fullHeavy/molten': ['damage'],
   'dashStrike/lateCut': ['damage'], 'dodge/afterimage': ['damage'], 'jump/whirl': ['damage', 'cooldown'],
-  'block/thorns': ['damage', 'cooldown'], 'flask/burnHits': ['hits', 'damage'], 'crack/shards': ['damage'],
+  'block/thorns': ['damage', 'cooldown'], 'finisher/burnHits': ['hits', 'damage'], 'crack/shards': ['damage'],
   'parryShot/reflect': ['damage'], 'press/husk': ['charge', 'time', 'damage'], 'press/seal': ['charge', 'time'],
   'counter/wave': ['damage', 'reach', 'width', 'cooldown'], 'land/crescent': ['damage', 'cooldown'], 'comboHeavy/cyclone': ['damage', 'radius', 'cooldown'],
   'finisher/petals': ['damage', 'radius'], 'cast/ghostBlade': ['hits', 'damage'],
@@ -360,7 +360,7 @@ function summonStart(s, e, body) {
 // `ward` (Mirror Ward): a blow bounced off the pane; `answer` (Waiting Blade): a blow met in the stance. Each names the
 // enemy and its attack, checked as a dodge's is (struckNear), against the server's own clock of that press.
 // `dash` (Thunder God Step): every dash, with its path, checked as Spark Step's is; the server finds what it crossed.
-const ABILITY_CLAIMS = ['land', 'dodge', 'low', 'flask', 'press', 'dashPast', 'jump', 'block', 'parryShot', 'comboHeavy', 'ward', 'answer', 'dash'];
+const ABILITY_CLAIMS = ['land', 'dodge', 'low', 'press', 'dashPast', 'jump', 'block', 'parryShot', 'comboHeavy', 'ward', 'answer', 'dash'];
 // The enemy a dash from `from` to `to` (each { x, z }) went past (Spark Step's `dashPast`): the nearest live one whose
 // body's edge came within `gap` m of the path at a point strictly between its ends (past it, not into it), else null.
 function dashPastOf(from, to, enemies, gap = CONFIG.abilities.commons.pastGap) {
@@ -863,7 +863,7 @@ const abilityPowers = (() => {
     switch (pw.then) {
       case 'blast': for (const o of enemies) if (near(o, x, y, z, v.radius)) wound(o, v.damage, holder, pw.id); break;
       case 'flare': case 'spark': case 'lick': case 'molten': case 'thorns': wound(e, v.damage, holder, pw.id); break;
-      case 'burnHits': if (body && body.perk) { body.perk.burn = v.hits; body.perk.burnV = v; } break;   // a new flask renews the count
+      case 'burnHits': if (body && body.perk) { body.perk.burn = v.hits; body.perk.burnV = v; } break;   // a new Finishing Blow renews the count
       case 'shards': running.push({ pw, holder, body, enemy: e, left: 1, next: CONFIG.abilities.commons.shardDelay, n: 0 }); break;
       case 'reflect': running.push({ pw, holder, body, enemy: e, left: 1, next: flight, n: 0 }); break;
       case 'whirl': for (const o of enemies) if (near(o, x, y, z, CONFIG.abilities.commons.whirlRadius)) wound(o, v.damage, holder, pw.id); break;

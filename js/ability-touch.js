@@ -9,7 +9,7 @@
 //   Keen Edge      a white glint runs hilt to tip along the blade as each swing goes active, brighter by level.
 //   Iron Blood     the health bar's iron frame (js/hud.js); bone sparks off the forearm when it is picked.
 //   Light Step     an ink feather flicks off the heel each time a dash charge comes back (`dashReady`).
-//   Quick Draught  an amber glint on the flask as the drink starts.
+//   Second Wind    an amber glint at the hand as rally wins health back.
 //   Breaker        the counter glow turns bone white for the time it added (js/player-pose.js).
 //   Keen Eye       a thin ring at the feet as a blow enters the deflect window (one every `ring.gap` s at most).
 //   Cold Riposte   a frost crust along the counter's cut, shedding flakes.
@@ -107,10 +107,10 @@ const abilityTouch = (() => {
     F.age = 0; F.bx = -fx; F.bz = -fz; F.x = p.x - fx * 0.2; F.y = p.y + 0.18; F.z = p.z - fz * 0.2; F.spin = Math.random() < 0.5 ? 1 : -1;
     F.s.material.rotation = 0; F.s.material.opacity = 1; F.s.visible = true;
   });
-  // ---- Quick Draught: the flask's glint as the drink starts ----
-  events.on('itemUsed', d => {
+  // ---- Second Wind (was Quick Draught): an amber glint at the hand as rally wins health back ----
+  events.on('rallied', d => {
     const p = d.player, m = mods(p);
-    if (d.item !== 'flask' || !mine(p) || !m || !(m.flaskSpeed > 0) || !p.rig) return;
+    if (!mine(p) || !m || !(m.rally > 0) || !p.rig) return;
     make();
     const Q = oldest(flares); Q.age = 0; Q.body = p;
     Q.s.material.color.setHex(T().flask.color).multiplyScalar(2); Q.s.visible = true;

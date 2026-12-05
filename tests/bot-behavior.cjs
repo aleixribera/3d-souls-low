@@ -460,14 +460,13 @@ part(4, () => {
       atWall ? 'a forward path into the arena wall falls back to an escape' : 'the bot sometimes rolls straight toward the boss');
   }
 
-  // An aid, not a carry (pass 32): a lone bot does not press harder once its party has fallen, and a hurt bot with no
-  // flask left, or the boss's mark while someone else can fight it, takes no greedy trade.
-  function riskOver(seconds, { allies = [], hp = 1, flasks = null, target, person = false } = {}) {
+  // An aid, not a carry (pass 32): a lone bot does not press harder once its party has fallen, and a hurt bot (no flask to
+  // drink back since pass 409), or the boss's mark while someone else can fight it, takes no greedy trade.
+  function riskOver(seconds, { allies = [], hp = 1, target, person = false } = {}) {
     const { sim, b, p, e } = waiting('giant', 'tobin');
     if (person) allies = [{ botId: null, x: e.x, z: e.z - e.radius - 2, radius: 0.4, alive: () => true }];
     b.brain = sim.inspect().bot.create({ ...b.profile, greed: 1, forward: 0 }, seeded(5)); p.ctl = b.brain.hands;
     p.z = e.z + e.radius + p.radius + 0.5; e.cooldown = 30; p.hp = p.maxHp * hp;
-    if (flasks !== null) p.item('flask').count = flasks;
     e.netTarget = target === undefined ? null : target === 'me' ? p.botId : target;
     let risked = false, late = false;
     for (let i = 0; i < seconds * 60; i++) {
@@ -481,7 +480,7 @@ part(4, () => {
     assert.ok(alone.risked && withHuman.risked, 'a healthy greedy bot takes greedy trades');
     assert.equal(riskOver(18).late, withHuman.late, 'a bot with no living person beside it is no greedier than one with');
     assert.equal(riskOver(18, { hp: 0.15 }).risked, false, 'a badly hurt bot takes no greedy trade');
-    assert.equal(riskOver(18, { hp: 0.3, flasks: 0 }).risked, false, 'a hurt bot with no flask left takes no greedy trade');
+    assert.equal(riskOver(18, { hp: 0.3 }).risked, false, 'a hurt bot takes no greedy trade: nothing to drink back');
     assert.equal(riskOver(18, { target: 'me', person: true }).risked, false, "the boss's mark gives way when someone else can fight it");
     assert.ok(riskOver(18, { target: 'me' }).risked, "alone, the boss's mark still fights");
   }

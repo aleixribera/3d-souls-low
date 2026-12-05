@@ -80,20 +80,24 @@ for (const id of ['riptide', 'moonfall-cut', 'iron-cyclone', 'petal-storm', 'iro
   for (let i = 0; i < 90 && c.state === PS.ATTACK; i++) c.update(1 / 60, { x: 0, z: 0, has: false }, [], null);
   assert.deepEqual(heard, [], 'a plain heavy: nothing');
 
-  // Ironclad: a flask begun, the blows that land in its time hurt but never knock or flinch; after, they do again.
-  const t = holder(['ironclad'], 2), T = v('ironclad').time, blow = { damage: 10, knock: 6, poise: 0, heavy: true };
-  t.inventory.flask = t.inventory.flask || { count: 1 }; t.inventory.flask.count = Math.max(1, t.inventory.flask.count);
-  t.useItem('flask');
-  near(t.perk.unshaken, T, 'its time starts with the drink');
-  assert.ok(perks.some(p => p.body === t && p.perk === 'flask/unshaken'), 'told');
+  // Ironclad (pass 409: on the Finishing Blow, the flasks went): as its cuts open, the blows that land in its time hurt but
+  // never knock or flinch; after, they do again.
+  const t = holder(['ironclad'], 2), T = v('ironclad').time, blow = { damage: 10, knock: 6, poise: 0, heavy: true }, still = { x: 0, z: 0, has: false };
+  const told = () => perks.some(p => p.body === t && p.perk === 'finisher/unshaken');
+  t.ctl = new Proxy({}, { get: () => () => false });
+  g('finisher').start(t, e);
+  for (let i = 0; i < 240 && !told(); i++) t.update(1 / 60, still, [e], null);
+  assert.ok(told(), 'told'); assert.ok(Math.abs(t.perk.unshaken - T) < 0.05, `its time starts as the cuts open: ${t.perk.unshaken}`);
+  for (let i = 0; i < 240 && t.state === PS.EXECUTE; i++) t.update(1 / 60, still, [e], null);
+  t.execGrace = 0; t.setState(PS.IDLE);
   const hp = t.hp; t.takeHit(blow, e);
   near(hp - t.hp, 10, 'the damage lands');
-  assert.equal(t.state, PS.USE_ITEM, 'the drink goes on'); assert.equal(t.kx, 0, 'no knock'); assert.equal(t.kz, 0, 'no knock');
+  assert.notEqual(t.state, PS.STAGGER, 'no stagger'); assert.equal(t.kx, 0, 'no knock'); assert.equal(t.kz, 0, 'no knock');
   assert.ok(perks.some(p => p.body === t && p.perk === 'unshaken/glance' && p.at), 'the glance told, with where from');
   g('abilityClocks')(t.perk, T + 0.01);
   t.takeHit(blow, e); assert.equal(t.state, PS.STAGGER, 'after its time a heavy staggers again');
-  const plain = holder([], 2); plain.inventory.flask.count = 1; plain.useItem('flask');
-  plain.takeHit(blow, e); assert.equal(plain.state, PS.STAGGER, 'without it a heavy cuts the drink');
+  const plain = holder([], 2);
+  plain.takeHit(blow, e); assert.equal(plain.state, PS.STAGGER, 'without it a heavy staggers');
 
   // Hunting Call: the summon's blow marks the boss; the holder's next landed blow on it does more, once.
   fresh();

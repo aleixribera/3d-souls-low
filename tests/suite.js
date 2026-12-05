@@ -457,7 +457,7 @@
       // The Ember Twin: its own model's ash, cracks and eyes, in ink; it stands on one frame.
       p.grantAbilities(['ember-twin']); wipe();
       const n2 = count();
-      abilityPowers.trigger('self', p, p.kit, 'flask', { enemy: e, x: p.x, y: p.y, z: p.z });
+      abilityPowers.trigger('self', p, p.kit, 'finisher', { enemy: e, x: p.x, y: p.y, z: p.z });
       for (let i = 0; i < 60; i++) sim.step(1, 1);
       const slots = new Set(); let inkedTwin = false;
       scene.traverse(o => { if (o.isMesh && o.visible && o.material && o.material.uniforms && o.material.uniforms.uInk && o.material.uniforms.uStone) { inkedTwin = true; slots.add(o.material.uniforms.uGlow.value); } });
@@ -1236,18 +1236,6 @@
       expect.ok(p.attack && p.attack.id === id, `${action} from the air: ${p.attack && p.attack.id}`);
     }
   });
-  test('pass 85 drinking: on the move, slower; a hit cuts the drink short', () => {
-    Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies(); sim.place(20, 0);
-    const p = Game.player; p.hp = p.maxHp * 0.3; sim.move(1, 0);
-    sim.press('flask'); sim.step(10);
-    const x0 = p.x; sim.step(10);
-    expect.ok(p.state === PS.USE_ITEM && p.x - x0 > 0.2, `walks while drinking (${(p.x - x0).toFixed(2)} m in 1/6 s)`);
-    expect.ok(Math.hypot(p.vx, p.vz) <= CONFIG.player.walkSpeed * CONFIG.player.drinkSpeedMul + 0.01, 'and slower');
-    sim.move(null);
-    const e = sim.spawn('hollow', p.x + 1.5, p.z); quiet(e);
-    p.takeHit(makeStrike(e.def.attacks[0]), e);
-    expect.ok(p.state !== PS.USE_ITEM, `a hit cuts the drink short (${p.state})`);
-  });
   test('pass 85 deflect: a block tap on the beat turns a blow; a mid-string one leaves the string going, the last opens it', () => {
     Game.startFight('pillagerCaptain'); sim.begin(); sturdy(Game.player); log.length = 0;
     const p = Game.player, e = Game.duel, combo = e.def.attacks.find(a => a.hits.length === 3), hp0 = p.hp;
@@ -1429,9 +1417,9 @@
     sim.press('light'); sim.until(() => p.attack && p.attackPhase() === PHASE.ACTIVE, 1); Game.render(1, STEP);
     expect.ok(T().glints === 1, `Keen Edge: a glint runs along the blade (${JSON.stringify(T())})`);
     sim.until(() => p.isFree(), 2);
-    // Quick Draught: the flask's glint.
-    A.events.emit('itemUsed', { item: 'flask', player: p }); Game.render(1, STEP);
-    expect.ok(T().flares === 1, 'Quick Draught: a glint on the flask');
+    // Second Wind (pass 409, was Quick Draught): a glint as rally wins health back.
+    A.events.emit('rallied', { player: p, amount: 5 }); Game.render(1, STEP);
+    expect.ok(T().flares === 1, 'Second Wind: a glint as rally wins health back');
     // Breaker: the glow's last share turns bone white.
     p.riposte = 1; Game.render(1, STEP); const early = p.rig.cwBone;
     p.riposte = 0.02; Game.render(1, STEP);
@@ -1573,10 +1561,10 @@
       fire('petal-storm', 'petals', { x: e.x, y: e.y, z: e.z });
       for (let i = 0; i < 12; i++) Game.render(1, STEP);
       expect.ok(R().petals >= 8 && played.includes('abilityPetals'), `Petal Storm: petals whirl (${R().petals})`);
-      p.inventory.flask.count = Math.max(1, p.inventory.flask.count); p.useItem('flask'); Game.render(1, STEP);
+      p.perk.unshaken = p.kit.perks['finisher/unshaken'].time; A.events.emit('abilityPerk', { body: p, perk: 'finisher/unshaken' }); Game.render(1, STEP);   // a Finishing Blow's (js/finisher.js impact)
       expect.ok(p.perk.unshaken > 0 && R().shell && played.includes('abilityClank'), 'Ironclad: a shell of plates');
-      p.takeHit({ damage: 1, knock: 6, poise: 0, heavy: true }, e); Game.render(1, STEP);
-      expect.ok(p.state === PS.USE_ITEM && R().pops > 0, `a heavy glances off; the drink goes on (${p.state})`);
+      const s0 = p.state; p.takeHit({ damage: 1, knock: 6, poise: 0, heavy: true }, e); Game.render(1, STEP);
+      expect.ok(p.state === s0 && R().pops > 0, `a heavy glances off; he does not flinch (${s0} to ${p.state})`);
       fire('grave-hound', 'hound', { strike: 1, mark: true });
       expect.ok(R().mark, 'Hunting Call: the boss marked');
       events.emit('strike', { strike: { damage: 1 }, attacker: p, target: e, at: { x: e.x, y: e.y + 1, z: e.z }, blocked: false }); Game.render(1, STEP);
@@ -1800,7 +1788,7 @@
       else if (name === 'right') sim.move(-Math.cos(yaw), Math.sin(yaw));
       else sim.move(null);
     };
-    for (const D of A.SPARRING_DRILLS) {
+    for (const D of A.SPARRING_DRILLS.filter(x => doable(x.keys))) {   // (pass 410) a retired move's drill is passed over
       const acts = new Set();
       expect.ok(S.state.drill === D.id && S.state.phase === 'show', `${D.id}: shown first (${JSON.stringify(S.state)})`);
       Game.render(1, STEP);
@@ -2436,18 +2424,20 @@
     }
   };
   const shown = id => (document.getElementById(id) || {}).textContent || '';
-  test('block: L holds block; the side mouse buttons and Ctrl do not', () => {
+  // (pass 410, docs/combat-freeflow.md "Inputs": no block) L, RMB and the pad's Y counter; held, they never block.
+  test('counter: L, RMB and Y arm the counter and never block; the side mouse buttons and Ctrl do nothing', () => {
     input.use('keyboard');   // key labels in the prompt, whatever an earlier gamepad test left
     const p = trainingAt('sparring');
-    for (const code of ['KeyL']) {
+    for (const code of ['KeyL', 'Mouse2', 'PadY']) {
+      sim.step(30); log.length = 0;
       input.down(code); sim.step(2);
-      expect.ok(p.state === PS.BLOCK, `${code} blocks (state ${p.state})`);
+      expect.ok(p.state !== PS.BLOCK && p.deflect > 0, `${code} arms the counter, no block (state ${p.state}, armed ${p.deflect})`);
+      sim.step(20); expect.ok(p.state !== PS.BLOCK, `${code} held: still no block`);
       input.up(code); sim.step(2);
-      expect.ok(p.state !== PS.BLOCK, `${code} let go`);
     }
     for (const code of ['ControlLeft', 'ControlRight', 'Mouse3', 'Mouse4']) {
-      input.down(code); sim.step(2);
-      expect.ok(p.state !== PS.BLOCK, `${code} does not block`);
+      sim.step(30); input.down(code); sim.step(2);
+      expect.ok(p.state !== PS.BLOCK && !(p.deflect > 0), `${code} does nothing`);
       input.up(code);
     }
     for (const button of [3, 4]) for (const type of ['mousedown', 'mouseup', 'auxclick']) {
@@ -2456,23 +2446,26 @@
       expect.ok(ev.defaultPrevented, `side button ${button} ${type}: the browser does not go back or forward`);
     }
     withLessons(() => {
-      trainingAt(null, 'test-crowd'); A.lessons.show('block'); Game.render(1, STEP);
+      trainingAt(null, 'test-crowd'); A.lessons.show('parry'); Game.render(1, STEP);
       const caps = [...document.querySelectorAll('#lessonKeys kbd')].map(k => k.textContent).join(' ');
-      expect.ok(caps === 'L', `the BLOCK card shows only L: "${caps}"`);
+      expect.ok(caps === 'L', `the DEFLECT card shows only L: "${caps}"`);
     })();
-    const row = [...document.querySelectorAll('#helpTable tr')].find(r => r.cells[0].textContent.startsWith('Block'));
-    expect.ok(row && row.cells[1].textContent === '[ l ] hold', `help panel: "${row && row.cells[1].textContent}"`);
+    hud.buildTexts(Game);
+    const row = [...document.querySelectorAll('#helpTable tr')].find(r => r.cells[0].textContent === 'Counter');
+    expect.ok(row && /^\[ l \]/.test(row.cells[1].textContent), `help panel: "${row && row.cells[1].textContent}"`);
+    expect.ok(![...document.querySelectorAll('#helpTable tr')].some(r => /^(Block|Heavy attack|Lock on|Flask)/.test(r.cells[0].textContent)), 'no block, heavy, lock-on or flask rows');
   });
   // Aleix's note 16 (2026-12-04): "Why tf do you tell the player to use the mouse to look around ... 2 hands on the
   // keyboard because of the "l" key". On a keyboard no card, tip or help line asks for the mouse; the binds are as they were.
   test('the keyboard way: no lesson, tip or help asks for the mouse; L blocks and deflects as before', () => {
     const mouse = /mouse|LMB|RMB|click/i, D = DEFAULT_ACTIONS;
-    expect.ok(D.block[0] === 'KeyL' && D.parry.includes('KeyL') && D.light.includes('KeyJ') && D.light.includes('Mouse0') && D.heavy.includes('Mouse2') && D.lock[0] === 'KeyQ',
-      'the key binds unchanged (the mouse buttons still work)');
+    expect.ok(D.counter[0] === 'KeyL' && ACTIONS.parry === ACTIONS.counter && D.attack.includes('KeyJ') && D.attack.includes('Mouse0') && D.counter.includes('Mouse2')
+      && D.stun.includes('KeyE') && D.stun.includes('Mouse1') && !bound('lock') && !bound('heavy') && !bound('block'),
+      'the keys of the Inputs table (the mouse buttons beside them); lock-on, heavy and block on no key');
     input.use('keyboard');
     withLessons(() => {
       trainingAt(null, 'test-crowd');
-      for (const id of Object.keys(A.LESSONS || LESSONS)) {
+      for (const id of Object.keys(A.LESSONS || LESSONS).filter(id => doable((A.LESSONS || LESSONS)[id].keys))) {   // (pass 410) a retired move's card never shows
         A.lessons.show(id); Game.render(1, STEP);
         const keys = [...document.querySelectorAll('#lessonKeys kbd')].map(k => k.textContent).join(' '), words = $('lessonText').textContent + ' ' + $('lessonKeys').textContent;
         expect.ok(keys.length > 0 && !mouse.test(words), `${id}: "${keys}" / "${words}"`);
@@ -2482,7 +2475,7 @@
     })();
     hud.buildTexts(Game);
     const tips = $('controlsTipsRows').textContent, help = $('helpTable').textContent;
-    expect.ok(!mouse.test(tips) && /Block \/ deflect\s*\[?\s*l/i.test(tips), `the corner tips: the keyboard alone, block on L (${tips})`);
+    expect.ok(!mouse.test(tips) && /Counter\s*\[?\s*l/i.test(tips), `the corner tips: the keyboard alone, counter on L (${tips})`);
     expect.ok(!mouse.test(help), `the help panel asks for no mouse (${help.slice(0, 200)})`);
   });
   // ---- the player rework's controls (PLAN.md): the laptop layout, keys moved in Controls, the block key's deflect ----
@@ -2501,8 +2494,9 @@
   });
   test('Controls: the laptop layout, and a key moved in Controls (swaps, spares, refusals, saved)', () => {
     const has = (a, c) => ACTIONS[a].includes(c);
-    expect.ok(has('roll', 'ShiftLeft') && has('jump', 'Space') && has('light', 'KeyJ') && has('heavy', 'KeyK') && has('block', 'KeyL')
-      && has('lock', 'KeyQ') && has('switchTarget', 'Tab') && has('flask', 'KeyE') && has('rest', 'KeyF') && has('talk', 'KeyF'), 'Shift, Space, J, K, L, Q, Tab, E, F');
+    expect.ok(has('roll', 'ShiftLeft') && has('jump', 'Space') && has('light', 'KeyJ') && has('counter', 'KeyL') && has('parry', 'KeyL')
+      && has('stun', 'KeyE') && has('rest', 'KeyF') && has('talk', 'KeyF') && has('interact', 'KeyF') && has('recenter', 'KeyI'), 'Shift, Space, J, L, E, F, I (pass 410)');
+    expect.ok(!['KeyK', 'KeyQ', 'Tab', 'KeyU', 'KeyO'].some(c => GAME_CODES.has(c)), 'K, Q, Tab, U and O are free');
     expect.ok([1, 2, 3, 4].every(n => has(`ability${n}`, `Digit${n}`)), 'the number row holds the four ability keys');
     expect.ok(!GAME_CODES.has('KeyC') && !GAME_CODES.has('KeyG'), 'the old block and flask keys are gone');
     try {
@@ -2510,15 +2504,15 @@
       const p = trainingAt(null); tap('KeyX'); sim.step();
       expect.ok(p.state === PS.ROLL, `X pressed: a dodge (${p.state})`);
       expect.ok(bindKey('jump', 'KeyX') && has('jump', 'KeyX') && has('roll', 'Space') && !has('roll', 'KeyX'), 'a held key swaps over');
-      expect.ok(bindKey('flask', 'ArrowUp') && has('flask', 'ArrowUp') && !has('up', 'ArrowUp') && has('up', 'KeyW'), 'a spare taken leaves its action');
-      expect.ok(bindKey('block', 'KeyI') && ACTIONS.block[0] === 'KeyI' && has('parry', 'KeyI') && !has('parry', 'KeyL'), 'the deflect follows the block key');
+      expect.ok(bindKey('stun', 'ArrowUp') && has('stun', 'ArrowUp') && !has('up', 'ArrowUp') && has('up', 'KeyW'), 'a spare taken leaves its action');
+      expect.ok(bindKey('block', 'KeyK') && ACTIONS.counter[0] === 'KeyK' && has('parry', 'KeyK') && !has('parry', 'KeyL'), 'the counter key moves (its old name follows)');
       expect.ok(!bindKey('light', 'Escape') && !bindKey('light', 'KeyR') && !bindKey('light', 'F1') && !bindKey('light', 'ControlLeft'), 'Esc, R, F1 and Ctrl stay the game\'s');
       const back = readSettings(JSON.parse(localStorage.getItem(SETTINGS_KEY)));
       const sorted = k => JSON.stringify(Object.entries(k).sort());
       expect.ok(sorted(back.keys) === sorted(settings.keys), `saved and read back (${JSON.stringify(back.keys)})`);
       expect.ok(Object.keys(readSettings({ keys: { roll: 'KeyW' } }).keys).length === 0, 'a saved clash is dropped');
-      { const k = readSettings({ keys: { light: 'KeyU' } }).keys;   // (pass 325) a key saved before the camera keys came
-        expect.ok(k.light === 'KeyU' && k.camLeft === 'KeyY', `a saved key on U stays; the camera key takes its spare (${JSON.stringify(k)})`); }
+      { const k = readSettings({ keys: { light: 'KeyI' } }).keys;   // (pass 325) a key saved before the camera keys came
+        expect.ok(k.light === 'KeyI' && k.recenter === 'KeyH', `a saved key on I stays; the camera key takes its spare (${JSON.stringify(k)})`); }
     } finally { resetBindings(); }
     expect.ok(Object.keys(DEFAULT_ACTIONS).every(a => JSON.stringify(ACTIONS[a]) === JSON.stringify(DEFAULT_ACTIONS[a])), 'Reset keys: the defaults again');
   });
@@ -2567,7 +2561,7 @@
     Game.setLock(null); Game.retarget = false; sim.step(3);
     expect.ok(!Game.lock, 'an ordinary foe does not');
   });
-  // Pass 213 (PLAN R3): the abilities held without a key show during a fight, under the flasks, a square each with its
+  // Pass 213 (PLAN R3): the abilities held without a key show during a fight, under the health bar, a square each with its
   // level past the first; the keyed ones stay in the number keys' row; one acting lights its square.
   test('held abilities: the ones without a key show in the fight', () => {
     Game.startFight('pillagerCaptain'); Game.loading = 0; sim.begin();
@@ -2763,7 +2757,8 @@
     sim.step(5, 1); Game.setLock(null);   // the near ones had their one-time auto lock-on: start unlocked
     return out;
   };
-  const tab = () => { sim.press('switchTarget'); sim.step(1, 1); return Game.lock; };
+  // (pass 410) Tab is on no key now (docs/combat-freeflow.md "Inputs"); its rule stays while lock-on does, pressed here by a stand-in Tab
+  const tab = () => { ACTIONS.switchTarget.push('Tab'); try { input.down('Tab'); input.up('Tab'); sim.step(1, 1); } finally { ACTIONS.switchTarget.pop(); } return Game.lock; };
   // (pass 273, Aleix's note 7) Facing +x, the screen's right is +z.
   let edgeSounds = 0; A.events.on('edgeMark', () => edgeSounds++);
   test('switch target: Tab goes round the screen to the right, wraps to the far left, and holds while foes move', () => {
@@ -3402,15 +3397,16 @@
 
 
   // ---- v4.1 the HUD ------------------------------------------------------------------------------------------------
+  // (pass 409) the trail is rally (CONFIG.rally): the grey health landing blows can still win back, held, then drained.
   test('HUD: a lost health bar keeps its trail, then drains it; the vitals dim when calm and light at a threat', () => {
-    Game.startLevel('test-town'); sim.begin(); sim.step(0.2); Game.render(1, STEP);
-    const H = CONFIG.hud, p = Game.player, hud = A.hud;
-    p.hp = p.maxHp * 0.5; Game.render(1, STEP);
+    Game.startLevel('test-town'); sim.begin(); sim.clearEnemies(); sim.step(0.2); Game.render(1, STEP);
+    const H = CONFIG.hud, R = CONFIG.rally, p = Game.player, hud = A.hud;
+    p.hp = p.maxHp * 0.5; sim.step(1); Game.render(1, STEP);
     expect.near(parseFloat(hud.pHpFill.style.width), 50, 1, 'the bar drops at once');
     expect.above(parseFloat(hud.pHpTrail.style.width), 95, 'the trail stays where it was');
-    for (let i = 0; i < Math.ceil(H.trailHold / STEP) + 2; i++) Game.render(1, STEP);
-    expect.above(parseFloat(hud.pHpTrail.style.width), 85, 'the trail waits through its hold');
-    for (let i = 0; i < 60 * 3; i++) Game.render(1, STEP);
+    sim.seconds(R.hold - 0.3); Game.render(1, STEP);
+    expect.above(parseFloat(hud.pHpTrail.style.width), 95, 'the trail waits through its hold');
+    sim.seconds(0.5 / R.drain + 1); Game.render(1, STEP);
     expect.near(parseFloat(hud.pHpTrail.style.width), 50, 1, 'then it drains down to the bar');
     p.hp = p.maxHp; sim.clearEnemies(); hud.idle = H.calmDelay + 1;
     for (let i = 0; i < 60 * (H.calmFadeOut + 1); i++) { hud.idle = H.calmDelay + 1; Game.render(1, STEP); }
@@ -3655,7 +3651,7 @@
     storyResult.show({ name: 'Test', time: 60, damage: 10, rank: 'B' }, null); storyResult.close();
     storyChart.show([{ id: 'a', island: 'A', boss: 'B', at: [0.5, 0.3] }], { here: { name: 'H', at: [0.2, 0.5] } }, null, null); storyChart.close();
     const off = [];
-    for (const sel of ['#lesson', '#controlsTips', '#healingTip', '#groupTip', '#prompt', '#talk', '#subtitle', '#storySkip', '#eBars', '#helpHint', '#storyResult', '#storyChart'])
+    for (const sel of ['#lesson', '#controlsTips', '#groupTip', '#prompt', '#talk', '#subtitle', '#storySkip', '#eBars', '#helpHint', '#storyResult', '#storyChart'])
       for (const el of [document.querySelector(sel), ...document.querySelectorAll(`${sel} *`)]) {
         if (!el || el.tagName === 'svg' || el.closest('svg') || el.tagName === 'CANVAS') continue;
         const f = norm(getComputedStyle(el).fontFamily); if (!faces.includes(f)) off.push(`${el.id || el.className || el.tagName}: ${f}`);
@@ -3730,10 +3726,10 @@
       until('PadDown', 'Controls'); press('PadA');
       const binding = name => { const row = [...document.querySelectorAll('#menuSide .menu-binds .bind')].find(r => r.querySelector('.n').textContent === name); return row && row.querySelector('.v').textContent; };
       const fixed = name => { const row = [...document.querySelectorAll('#menuSide .menu-controls div')].find(r => r.firstChild.textContent === name); return row && row.lastChild.textContent; };
-      expect.ok(Game.screen === 'controls' && on() === 'Back' && binding('Dodge') === '◯' && binding('Light attack') === 'R1',
-        `Controls lists the pad's buttons, starting on Back (${Game.screen}, ${on()}: Dodge ${binding('Dodge')}, Light ${binding('Light attack')})`);
-      expect.ok(binding('Block and deflect') === 'L1, L2' && !fixed('Help'), `the pad's own deflect trigger, F1 left out (${binding('Block and deflect')})`);
-      input.use('keyboard'); expect.ok(binding('Dodge') === 'Shift' && binding('Block and deflect') === 'L' && fixed('Help') === 'F1', `the keys after a key press (${binding('Dodge')}, ${binding('Block and deflect')})`);
+      expect.ok(Game.screen === 'controls' && on() === 'Back' && binding('Dodge') === '◯' && binding('Attack') === '☐',
+        `Controls lists the pad's buttons, starting on Back (${Game.screen}, ${on()}: Dodge ${binding('Dodge')}, Attack ${binding('Attack')})`);
+      expect.ok(binding('Counter') === '△' && binding('Stun') === 'R2' && binding('Interact') === 'R1' && !fixed('Help'), `the Batman layout, F1 left out (${binding('Counter')}, ${binding('Stun')}, ${binding('Interact')})`);
+      input.use('keyboard'); expect.ok(binding('Dodge') === 'Shift' && binding('Counter') === 'L / RMB' && fixed('Help') === 'F1', `the keys after a key press (${binding('Dodge')}, ${binding('Counter')})`);
       input.use('pad');
       press('PadB'); expect.ok(Game.screen === 'more', 'B leaves Controls for More');
       until('PadDown', 'Changelog'); press('PadA');
@@ -3843,16 +3839,16 @@
     for (const [id, want] of [['harpooner', 'hurt'], ['doorBrute', 'hurt'], ['pillagerBrute', 'hurt'], ['giant', 'boss'], ['pillagerCaptain', 'boss'], ['bellWarden', 'boss'], ['varn', 'boss']]) {
       Game.startFight(id); Game.loading = 0; sim.begin(); sturdy(Game.player);
       const p = Game.player, e = Game.duel, max = e.def.hp, D = CONFIG.finisher.damage;
-      p.maxHp = 200; p.hp = 100;
+      p.maxHp = 200; p.hp = 100; p.rally = 0; p.rallyHp = p.hp;   // (pass 409) no grey to win back: only the Finishing Blow's heal
       if (want === 'hurt') e.hp = Math.max(e.hp, 300);   // the counter that starts it lands first (82.5 since pass 173)
       cracked(e); counterOn(e, p);
       sim.until(() => p.state === PS.EXECUTE, 1);
       expect.ok(p.state === PS.EXECUTE, `${id}: the Finishing Blow starts`);
-      const hpAt = e.hp;
+      const hpAt = e.hp, mine = p.hp;   // (a boss's stun may already have healed its opening share)
       sim.until(() => p.state !== PS.EXECUTE, 5);
       const off = hpAt - e.hp, should = want === 'hurt' ? D.base * D.mul : Math.min(D.base * D.bossMul, max * D.bossCap);
       expect.ok(e.alive() && Math.abs(off - should) < 0.01, `${id}: ${off.toFixed(0)} off its bar (${should.toFixed(0)})`);
-      expect.near(p.hp, 100 + 200 * CONFIG.finisher.heal, 0.01, `${id}: the player heals`);
+      expect.near(p.hp, mine + 200 * CONFIG.finisher.heal, 0.01, `${id}: the player heals`);
       expect.ok(e.state !== ES.EXECUTED, `${id}: let go (${e.state})`);
     }
   });
@@ -4874,7 +4870,7 @@
   test('World hints: the player\'s own key over the foe to strike, deflect a red blow or dodge a blue one, until learned', () => {
     const H = CONFIG.hints, W = A.worldHints, el = document.getElementById('worldHint');
     let kept = null; try { kept = localStorage.getItem(H.storageKey); } catch (e) { /* none */ }
-    const wasLessons = settings.lessons, wasBlock = [...ACTIONS.block];
+    const wasLessons = settings.lessons, wasBlock = ACTIONS.counter;
     try {
       W.forget(); settings.lessons = true; input.use('keyboard');   // key labels, whatever a pad test used last
       Game.startLevel('test-crowd'); Game.loading = 0; sim.begin(); sim.clearEnemies(); sturdy(Game.player);
@@ -4890,9 +4886,9 @@
       e.stateTime = hit.startup - H.lead * 0.5; s = show();
       expect.ok(s && s.kind === 'deflect' && s.key === 'L', `a red blow about to land: Deflect, L (${s && s.kind} ${s && s.key})`);
       e.holdLeft = 1; expect.ok(!show(), 'a held blow: not yet, its delay still to come'); e.holdLeft = null;
-      ACTIONS.block = ['KeyP', 'PadLB']; s = show();
+      ACTIONS.counter = ['KeyP', 'PadY']; s = show();
       expect.ok(s && s.key === 'P', `a rebound key shows at once (${s && s.key})`);
-      ACTIONS.block = wasBlock;
+      ACTIONS.counter = wasBlock;
       e.attack = { ...red, hits: red.hits.map(h => ({ ...h, noParry: true })) }; s = show();
       expect.ok(s && s.kind === 'dodge' && s.key === 'Shift' && s.word === 'Dash', `a blue blow: Dash, Shift (${s && s.kind} ${s && s.key})`);
       e.attack = red;
@@ -4905,7 +4901,7 @@
       expect.ok(show() && W.shown.kind === 'attack', 'on again: Attack, not yet learned');
       e.setState(ES.LURK); expect.ok(!show(), 'a foe lying in wait gives nothing away'); e.setState(ES.CHASE);
     } finally {
-      settings.lessons = wasLessons; ACTIONS.block = wasBlock;
+      settings.lessons = wasLessons; ACTIONS.counter = wasBlock;
       try { if (kept === null) localStorage.removeItem(H.storageKey); else localStorage.setItem(H.storageKey, kept); } catch (e) { /* none */ }
       W.reload();
     }
@@ -4922,8 +4918,9 @@
       const as = (state, attack = null) => { p.attack = attack; p.setState(state); return show(); };
       const blow = id => events.emit('strike', { strike: makeStrike(M[id]), attacker: p, target: e, at: e, blocked: false });
       let s = as(PS.ATTACK, M.light);
-      expect.ok(s && s.kind === 'finisher' && s.key === 'K' && s.word === 'Heavy', `mid-string: Heavy, K (${s && s.kind} ${s && s.key} ${s && s.word})`);
-      s = as(PS.ATTACK, M.light4); expect.ok(s && s.kind === 'finisher', 'the string\'s last light too');
+      // (pass 410) the heavy is on no key now (docs/combat-freeflow.md "Inputs"): its hint never shows
+      expect.ok(!s || s.kind !== 'finisher', `mid-string: no Heavy hint, the heavy is retired (${s && s.kind} ${s && s.key} ${s && s.word})`);
+      s = as(PS.ATTACK, M.light4); expect.ok(!s || s.kind !== 'finisher', 'nor on the last light of the string');
       s = as(PS.ATTACK, M.finisher1); expect.ok(!s || s.kind !== 'finisher', 'not during a finisher');
       s = as(PS.ROLL); expect.ok(s && s.kind === 'dashAttack' && s.key === 'J' && s.word === 'Dash attack', `in a dash: Dash attack, J (${s && s.kind})`);
       s = as(PS.JUMP); expect.ok(s && s.kind === 'jumpAttack' && s.key === 'J' && s.word === 'Jump attack', `in the air: Jump attack, J (${s && s.kind})`);

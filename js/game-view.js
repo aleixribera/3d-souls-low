@@ -107,6 +107,7 @@ Object.assign(Game, {
   // enemy's first encounter and the next target after a kill (nearest the middle of the screen).
   updateLock(dt) {
     const p = this.player;
+    this.lookPush = (this.lookPush || 0) * Math.exp(-CONFIG.mouse.unlockFade * dt);   // (pass 410) only a deliberate look lets a lock go (handLook)
     // A tap on a foe (js/touch.js) locks onto it, if it may be locked now.
     const tapped = this.tapLock; this.tapLock = null;
     if (tapped && tapped !== this.lock && this.lockable().some(c => c.e === tapped)) { this.retarget = true; this.setLock(tapped); events.emit('lock'); }
@@ -210,8 +211,17 @@ Object.assign(Game, {
     return { x: x / l * mag, z: z / l * mag, has: true };
   },
 
+  // (pass 410, docs/combat-freeflow.md "Inputs": no lock-on keys) Looking round by hand takes the camera: a lock (a foe's
+  // first sight, a boss fight's) lets go once the mouse has moved `M.unlock` px, or the right stick is pushed past
+  // `CONFIG.gamepad.unlock`, as Q's letting go did (no automatic pick after it).
+  handLook(amount, limit) {
+    if (!this.lock) { this.lookPush = 0; return true; }
+    if ((this.lookPush = (this.lookPush || 0) + amount) < limit) return false;
+    this.setLock(null); this.retarget = false; this.lookPush = 0;
+    return true;
+  },
   mouseLook(dx, dy) {
-    if (this.mode !== 'play' || this.lock) return;   // no mouse camera while locked on
+    if (this.mode !== 'play' || !this.handLook(Math.abs(dx) + Math.abs(dy), CONFIG.mouse.unlock)) return;
     const M = CONFIG.mouse, s = settings.sensitivity;
     this.cam.yaw -= dx * M.yawPerPx * s; if (dx) this.lookMoved = true;
     this.cam.pitch = clamp(this.cam.pitch + dy * M.pitchPerPx * s * (settings.invert ? -1 : 1), M.pitchMin, M.pitchMax);
@@ -379,7 +389,7 @@ Object.assign(Game, {
   },
   // Right stick (x, y in -1..1, y down), once per rendered frame: turns the camera like the mouse.
   stickLook(x, y, dt) {
-    if (this.mode !== 'play' || this.lock) return;
+    if (this.mode !== 'play' || !this.handLook(Math.hypot(x, y) >= CONFIG.gamepad.unlock ? 1 : 0, 1)) return;
     const G = CONFIG.gamepad, M = CONFIG.mouse, s = settings.sensitivity / 5;
     this.cam.yaw -= x * G.lookYaw * s * dt; if (x) this.lookMoved = true;
     this.cam.pitch = clamp(this.cam.pitch + y * G.lookPitch * s * dt * (settings.invert ? -1 : 1), M.pitchMin, M.pitchMax);
@@ -468,8 +478,12 @@ Object.assign(Game, {
     c.lift = snap || c.lift === undefined ? (lifted ? B.lift : 0) : c.lift + ((lifted ? B.lift : 0) - c.lift) * (1 - Math.exp(-B.heightRate * dt));
     // (pass 325, Aleix: "no harsh movements") a critically damped spring, not an exponential: a wall coming into the boom
     // starts the pull-in gently instead of with a jump in speed (the hard limit below still holds the camera off walls)
+    // (pass 404) what it wants moves at most `slew` shares a second: a shelf coming behind the camera on a stair (Mosshorn's
+    // root slide) dropped it by half the boom in one step, and the spring's first pull jumped the camera's speed 0.14 m a
+    // step (tools/camera-walk.cjs `stair`, bar 0.06). A wall cutting in still holds it at once (the hard limit below).
+    if (snap || c.want === undefined) c.want = want; else c.want += clamp(want - c.want, -B.slew * dt, B.slew * dt);
     if (snap) { c.boom = want; c.boomV = 0; }
-    else { const w = want < c.boom ? B.inRate : B.outRate, v = c.boomV || 0; c.boomV = v + (w * w * (want - c.boom) - 2 * w * v) * dt; c.boom = Math.max(0, c.boom + c.boomV * dt); }
+    else { const w = c.want < c.boom ? B.inRate : B.outRate, v = c.boomV || 0; c.boomV = v + (w * w * (c.want - c.boom) - 2 * w * v) * dt; c.boom = Math.max(0, c.boom + c.boomV * dt); }
     // height: eased toward the floor and roof margins at the camera's own place, never inside them by the hard ones
     const cy0 = base + (height + c.lift) * Math.max(c.boom, 0.5) + (1 - c.boom) * K.closeRaise;
     let x = piv.x + ox * c.boom, z = piv.z + oz * c.boom;

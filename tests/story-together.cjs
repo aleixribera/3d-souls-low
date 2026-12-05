@@ -1,7 +1,7 @@
 'use strict';
 // Story with friends (PLAN S7): the lobby plays a Story level for the party on its simulation, and checks every claim
 // as Boss Rush does (AGENTS.md rule 7). Two players on the greybox: a blow from across the room changes nothing, one
-// swing lands once, each zone's gate lifts when its fighters fall and moves everyone's checkpoint; a party wipe brings
+// swing lands once, each zone's gate lifts when its fighters fall; a lantern lit moves everyone's checkpoint; a party wipe brings
 // the level back from that checkpoint with the won rooms kept; the level is won; a door is taken only from its doorway
 // and takes everyone on; a level that isn't Story's, or a start from someone not leading, is refused.
 const assert = require('node:assert/strict');
@@ -92,15 +92,18 @@ async function peer(origin, name) {
     assert.equal(full - h1.hp, PD.moveset.attacks.light.damage, 'one swing, one blow');
     console.log('A blow out of reach was refused; a swing claimed twice landed once.');
 
-    // The first room together: its gate lifts for everyone and its checkpoint becomes the party's.
+    // The first room together: its gate lifts for everyone; its lantern, lit as one of them walks up to it (pass 409),
+    // becomes the party's checkpoint.
     await clear('gb-pair', a, b);
     await until(() => zone('gb-pair').gate.open, 2000, 'the first gate');
-    const cp = zone('gb-pair').checkpoint;
+    const cp = zone('gb-pair').lantern;
+    place(a, cp.x, cp.z); await seen(a, cp.x, cp.z);
+    await until(() => app.sim.inspect().world.bonfires.some(l => l.lantern && l.id === 'gb-pair' && l.lit), 2000, 'the lantern lit');
     for (const p of [a, b]) {
-      const f = await p.next('frame', 5000, m => (m.frame.gates || []).some(g => g.id === 'gb-pair' && g.open));
-      assert.deepEqual([f.frame.checkpoint.x, f.frame.checkpoint.z, f.frame.reached], [cp.x, cp.z, 'gb-pair'], `${p.name} sees the new checkpoint`);
+      const f = await p.next('frame', 5000, m => m.frame.reached === 'gb-pair');
+      assert.deepEqual([f.frame.checkpoint.x, f.frame.checkpoint.z, f.frame.reached], [cp.x, cp.z, 'gb-pair'], `${p.name} sees the lantern's checkpoint`);
     }
-    console.log('The first room fell to both players; its gate and checkpoint reached both.');
+    console.log('The first room fell to both players; its gate and lantern reached both.');
     // A friend joining now starts where the party stands: at its checkpoint, the first room won.
     const c = await peer(origin, 'Cole'); peers.push(c);
     const late = (await c.next('start')).session;

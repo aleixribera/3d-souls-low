@@ -37,17 +37,17 @@ const NODE = ['bot-behavior', 'hushfall-blockout', 'hushfall-noise', 'hushfall-b
   'fair-attacks', 'attack-turns', 'boss-attention', 'summons-two', 'release', 'summons-three', 'net-timing',
   'multiplayer', 'lobby-host', 'lobby-leader', 'fair-to-player', 'run-shows', 'counters', 'hit-reactions',
   'foe-armour', 'foe-mechanics', 'startup', 'pose-via', 'body-check', 'boss-pages', 'vesper', 'blade-commons',
-  'guard-commons', 'mirror-shard', 'rare-perks', 'rare-triggers', 'strike-shapes', 'strike-flashy', 'guard-self',
+  'guard-commons', 'mirror-shard', 'rare-perks', 'rare-triggers', 'rally', 'strike-shapes', 'strike-flashy', 'guard-self',
   'guard-boss', 'summons-one', 'legendaries-one', 'legendaries-two', 'ultimates-one', 'ultimates-two',
   'ultimates-three', 'story-four', 'fight-tally', 'autoquality', 'experience', 'deployment',
   'corvel-placement', 'corvel-rail', 'foe-hold-ground', 'foe-moves', 'original-names', 'arena-kit', 'arena-kit-rooms', 'arena-kit-shapes', 'corvel-crew',
-  'corvel-foe-figures', 'straw-dummy-mesh', 'story-foe-might', 'combat-feel', 'mash-answer', 'way-finding', 'hookrock-blockout', 'hookrock-foe-figures', 'hushfall-foe-figures', 'hushfall-foes', 'mosshorn-foe-figures',
+  'corvel-foe-figures', 'straw-dummy-mesh', 'story-foe-might', 'combat-feel', 'mash-answer', 'way-finding', 'hookrock-blockout', 'hookrock-foe-figures', 'hushfall-foe-figures', 'hushfall-foes', 'mosshorn-foe-figures', 'corvel-kinds',
   'rock-edge', 'pre-push', 'judge-round', 'counter-target', 'mosshorn-blockout'];
 // The browser group: the in-page suite and the smoke files, the browser tests CI runs (.github/workflows). Every other
 // Playwright file (*-browser.cjs, onboarding) is the extra group: run by name or --group extra, on a machine with a GPU.
 // CI never ran them, and on origin/main at v7.222.0 boss-battle, onboarding, multiplayer, rush-alone and summons-party
 // fail and lobby-polish and revive are flaky (test-speed pass, 2026-11-21); rush-alone was fixed and joined CI in pass 184.
-const BROWSER = ['solo-browser', 'startup-browser', 'alone-browser', 'calling-browser', 'reconnect-browser', 'rush-alone-browser'];
+const BROWSER = ['solo-browser', 'startup-browser', 'alone-browser', 'calling-browser', 'reconnect-browser', 'rush-alone-browser', 'input-schemes-browser'];
 const BROWSER_EXTRA = ['onboarding'];   // Playwright suites that are not named *-browser.cjs
 // Run only when named: benchmarks, long duels, and checks that need a running container.
 const OPTIONAL = {

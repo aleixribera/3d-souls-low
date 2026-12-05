@@ -3,22 +3,26 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-- 414 (UI): FPS counter on by default met; old Off saves on once (settings v3).
-- 406 (Camera, note 13, 1 of 2): settle behind facing met (spot turn 1.08 s, stop 0.22 s; was never); tutorial reader 2 hard (block 1st swing, switch). 392's sights kept.
+- 413 (Corvel foes): met.
+- 410 (Freeflow inputs, 1 of 1): met. Keys, mouse, pad on named actions (`js/data/actions.js`); `tests/input-schemes-browser.cjs`.
+- 409 (Freeflow heal): met. No flasks, rally, lanterns (`tests/rally.cjs`). Rush wins 83 to 93%.
+- 416 (Broken): 405's red CI fixed: striker light fades under the warning.
+- 414 (UI): FPS counter on by default met.
+- 406 (Camera, note 13, 1 of 2): settle behind facing met; tutorial reader 2 hard (block, switch). 392's sights kept.
 - 399 (Music): S5 island, boss tracks met.
-- 400 (S5 Mosshorn): careless 10/30, fresh stuck 0, tries 4.0; door `wip/pass-400` after 399's track; stair 4.
+- 404 (S5 Mosshorn, 2 of 2): met; door on main (c94b86b9), lit (reader: not dark), camwalk 0, zfight 1.
 - Hushfall: 405 finish met: feet, Carillon robe, dog mane, Warden mouth/frame/striker; judges 2/3 and 2/3; sweep 0; fresh-play stall cut (BACKLOG).
 - 378 (Combat, note 11, 2 of 2): guard out front, overhead lifted, run arm swings; judges 6/6/6, stance and thrust cut (BACKLOG).
-- S5 block-outs, #dev (`docs/story/<island>-progress.md`): 370 Hook Rock met (383 foes; 387 riot met, sweep overlap 24 vs 2); Hushfall 371-391 bells met;
+- S5 block-outs, #dev (`docs/story/<island>-progress.md`): 370 Hook Rock met (383 foes; 387 riot met); Hushfall 371-391 bells met;
   369 Mosshorn met; chase 389+394+396 met (`chase-legs.txt`).
 - 294 (Bosses): Aldric reworked, awaits Aleix.
 - Story: S1-S3, S7 met; S4 under way; S5 recipe met (365); S5 tools (366); foe moves met (374).
 - Notes 12-13 part (283): no gates, ways lit, scenes glide back to the goal's glow, ship scene after each boss
-  (`tests/way-finding.cjs`); open: reader 7/13, the squares (`docs/story/way-finding.md`).
+  (`tests/way-finding.cjs`); open: reader 7/13, squares.
 - Notes 18, 10, mashing (282); movement 2 (305, `docs/combat-feel-2026-12-04.md`).
 - Combat: 319, 325, 326, 327, 331 unreleased; 331 foe marks: bash 3/3, rope 3/3, rally break cut.
 - 407 (S5 Hook Rock ready, 1 of 2): door ok, `wip/pass-407`; camwalk 0; tries Brann 1.1, Hunger 1.5, Bertil 3.0 (BACKLOG); fresh-play stall cut.
-- Pass 329 (Story): groups tuned; next `docs/level1-rebuild-progress.md`. Broken: `corvel-foe-figures` (334 Brute tris).
+- Pass 329 (Story): groups tuned; Broken: `corvel-foe-figures` (334 Brute tris).
 - S4 left: notes 11-13, 15; judges; popup. UI style met (323).
 - 381 (Bosses, Warden 2 of 2): on main with 376; lock camera frames tall bosses whole (`frameTop`); look 5/5/5: cut.
 - S4b: Antlered Hunger (288; 375 met to the sheet; 379 four legs, moves cut), Bertil (289, 358), King's Blade (291, BACKLOG). 9 to go.
@@ -36,9 +40,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Baked figures (`js/baked/*.js`, triangle counts in each `docs/<name>-model-*.md`): wanderer, Hollow Soldier, Ashen
   Lancer, Rogue, Undead Knight, Pale Duelist, Shield Warden, Rampart Bowman, Toll Wisp, Executioner, Shover,
   Antlered Hunger, Gargoyle, Empty Sentinel, Pillager Captain, Bell Warden, Giant Skeleton, Aldric (`burn: true`),
-  his crew (`tests/corvel-crew.cjs`). Checked by
-  the in-page `model` filter, `Shover`, `Bowman`, `Wisp`, `Ultra performance` and
-  validation at load.
+  his crew (`tests/corvel-crew.cjs`). Checked in-page (`model`, `Shover`, `Bowman`, `Wisp`) and at load.
 - Skilled bot (189): `tools/skilled-bot.cjs`, `rush-curve.cjs replay`.
 - A kit grows the bosses' bars a step a fight (191, 192), its blows late in a run (193): `CONFIG.endless.might*`, `rushGrowth`, `rushBlows`; `tests/rush-flow.cjs`.
 - Fair to the player (pass 209): `windupRate` parry lead, `pressRefused`, `landedOn`; `tests/fair-to-player.cjs`.
@@ -50,7 +52,6 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Menus (216, 222, 267): `MENU_SCENES` by id; in-page `Menus:`; `tools/menu-path.cjs`, `menu-frames`, `menu-perf`.
 - Boss Rush (pass 65-73): `calling`, `offerAbilities`, `RUSH`, `CONFIG.endless`, `rushHealth`, `pickHold`
   (`js/lobby-sim.js`); `tests/calling.cjs`, `calling-browser.cjs`, `rush-alone-browser.cjs` (CI smoke since pass 184). Weekly: `tests/weekly.cjs`.
-- Old Story (30-82, off the title 262): in-page `Story`, `Church`, `Story road:`.
 - Replays (104): `server/replays.cjs`, viewer `js/replay.js` (tailnet door, homelab :3083); `tools/replays.cjs`; `tests/server-replays.cjs`.
 - Abilities and crates (pass 107, v7.162.0): `js/data/crates.js`, `js/progress.js` (save `v` 2), `js/crate-screen.js`;
   `tests/crates.cjs`. Plain commons' touches (pass 109): `js/ability-touch.js`; in-page `plain commons`. Blade commons (pass 112): `js/common-fx.js`; `tests/blade-commons.cjs`, in-page `blade commons`. Guard commons (114, 117): `tests/guard-commons.cjs`, `mirror-shard.cjs`.

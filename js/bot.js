@@ -11,15 +11,16 @@
 // The Guard presses a bot keeps for a wound (a heal, a pool, a rewind) or for a wind-up coming close (js/data/abilities.js `then`).
 const GUARD_HURT = new Set(['heal', 'pool', 'rewind']), GUARD_BRACE = new Set(['stance', 'root', 'undying', 'armour', 'ward', 'wait', 'dome', 'husk']);
 
-// The interface Player reads from `input`, keyed by action name. Presses age on the bot's own clock.
+// The interface Player reads from `input`, keyed by action name (an older name and its action are one: actionName,
+// js/data/actions.js). Presses age on the bot's own clock.
 class BotHands {
   constructor() { this.time = 0; this.held = new Set(); this.pressed = new Map(); }
   tick(dt) { this.time += dt; }
-  press(action) { this.pressed.set(action, this.time); }
-  hold(action, on) { if (on) this.held.add(action); else this.held.delete(action); }
-  isHeld(action) { return this.held.has(action); }
-  peek(action) { return this.pressed.has(action) && this.time - this.pressed.get(action) <= CONFIG.input.buffer; }
-  consume(action) { if (!this.peek(action)) return false; this.pressed.delete(action); return true; }
+  press(action) { this.pressed.set(actionName(action), this.time); }
+  hold(action, on) { if (on) this.held.add(actionName(action)); else this.held.delete(actionName(action)); }
+  isHeld(action) { return this.held.has(actionName(action)); }
+  peek(action) { action = actionName(action); return this.pressed.has(action) && this.time - this.pressed.get(action) <= CONFIG.input.buffer; }
+  consume(action) { if (!this.peek(action)) return false; this.pressed.delete(actionName(action)); return true; }
   pressedCode() { return null; }
   clear() { this.held.clear(); this.pressed.clear(); }
 }
@@ -244,7 +245,7 @@ const bot = (() => {
     const seen = new WeakMap();   // enemy -> { key, at, plan, done }: what was decided about its current blow
     let target = null, side = profile.side, sideTimer = span(C.strafeSwitch, rng), heavyHold = 0, jumpPlan = 0;
     let wasAlive = new WeakSet(), cheer = 0;
-    let tacticId = null, tacticTimer = 0, tacticDuration = 1, quietTime = 0, healWait = 0, lastHp = 0, lastTargetHp = 0;
+    let tacticId = null, tacticTimer = 0, tacticDuration = 1, quietTime = 0, lastHp = 0, lastTargetHp = 0;
     let resetLeft = 0, resetPending = false, decisionLeft = 0, jumpRest = 0, punishLeft = 0, comboChoice = null, counterTake = null;
     let finishChoice = null, dashPlan = null, dashRest = 0;   // pass 88: a string's finisher, a dash attack under way
     let lastAttacking = false, lastMove = null, lastMoveTime = 0;
@@ -529,7 +530,7 @@ const bot = (() => {
         // A new fight (the first opponent, or one after a quiet spell) draws a new temperament.
         if (nextTarget && (!mood || quietSince >= C.fightGap)) newFight();
         quietSince = 0; stringSeen = -Infinity; wasString = false;
-        quietTime = healWait = tacticTimer = resetLeft = decisionLeft = punishLeft = 0; tacticId = null;
+        quietTime = tacticTimer = resetLeft = decisionLeft = punishLeft = 0; tacticId = null;
         resetPending = false; burstLeft = newBurst(); comboChoice = null; lastAttacking = false;
         riskLeft = 0; riskWait = span(R.interval, rng);
         lastHp = me.hp; lastTargetHp = nextTarget?.hp;
@@ -545,11 +546,11 @@ const bot = (() => {
       }
       navigator.reset();
       const e = target, to = flat(e.x - me.x, e.z - me.z), gap = edge(me, e);
-      // Caution (CONFIG.bot.caution): hurt, or out of flasks and not far from it, or the enemy's mark while someone
-      // else is there to fight it. A wary bot trades nothing and goes in only for a real opening, from farther out.
-      const CA = C.caution, flask = me.item('flask'), health = me.hp / me.maxHp;
+      // Caution (CONFIG.bot.caution): hurt (below `dry`: no flasks since pass 409, nothing to drink back), or the enemy's
+      // mark while someone else is there to fight it. A wary bot trades nothing and goes in only for a real opening, from farther out.
+      const CA = C.caution, health = me.hp / me.maxHp;
       const company = allies.some(a => a.alive() && Number.isFinite(a.x) && Math.hypot(a.x - e.x, a.z - e.z) <= CA.company);
-      const careful = health < CA.below || flask.count === 0 && health < CA.dry, shy = company && huntedBy(e, me, allies);
+      const careful = health < CA.below || health < CA.dry, shy = company && huntedBy(e, me, allies);
       wary = careful || shy; steady = careful;
       const roomy = (careful ? CA.spacing : 0) + (shy ? CA.hunted : 0);
       const spare = C.safety + (wary ? CA.safety : 0);   // s left over after its own swing before a blow could open
@@ -607,8 +608,6 @@ const bot = (() => {
       const pressing = rescue || !shy && quietTime >= patience;   // hurt, or beside a person, it waits longer before forcing an exchange
       const tactic = BOT_TACTICS[pressing || greedy ? 'pressure' : tacticId];
       const settled = 1 - tacticTimer / tacticDuration >= tactic.commitAt;
-      const needsHeal = me.hp < me.maxHp * profile.healBelow && flask.count > 0;
-      healWait = needsHeal ? healWait + dt : 0;
       // The target's string: wait it out from past its reach, then go in a human beat (goIn) after it ends.
       const str = stringOf(e, me);
       if (str) {
@@ -676,14 +675,13 @@ const bot = (() => {
       }
 
       // ---- 2. The window: how long until any nearby enemy could hurt it ----
-      let window = Infinity, incomingWindow = Infinity, healWindow = Infinity;
+      let window = Infinity, incomingWindow = Infinity;
       for (const o of enemies) if (o.alive() && level(o, me) && !gateBetween(o, me)) {
         const safe = opening(o, me);
         window = Math.min(window, safe);
         if (o.state === ES.WINDUP || o.state === ES.ACTIVE) incomingWindow = Math.min(incomingWindow, safe);
-        if (needsHeal) healWindow = Math.min(healWindow, opening(o, me, 'heal'));
       }
-      if (bolt) { window = Math.min(window, bolt.eta); incomingWindow = Math.min(incomingWindow, bolt.eta); healWindow = Math.min(healWindow, bolt.eta); }
+      if (bolt) { window = Math.min(window, bolt.eta); incomingWindow = Math.min(incomingWindow, bolt.eta); }
 
       // A charged heavy being held: let go once charged enough, or when the window closes.
       const heavy = A().heavy;
@@ -703,17 +701,6 @@ const bot = (() => {
       if (me.state === PS.ROLL && me.riposte > 0 && !me.buffer && !str && gap <= C.reach + C.dashIn.counterReach) {
         const fits = act => window > commit(A()[me.def.moveset.counter[act]]) + C.safety;
         if (fits('light')) hands.press('light');
-      }
-
-      // ---- 3. Heal when hurt and safe; back off first ----
-      if (needsHeal) {
-        if (me.isFree() && healWindow > ITEMS.flask.useTime + C.safety + 0.5 && (healWindow > C.healWindow + ITEMS.flask.useTime || gap > C.healGap)) {
-          hands.press('flask'); healWait = 0; return { mv: idle, lock: e };
-        }
-        // A boss may never grant a drink at range. After a brief retreat, fight to earn one instead of fleeing forever.
-        // With the enemy on someone else, keep backing off until it grants one.
-        if (!greedy && (healWait < C.healRetreatTime || company && !huntedBy(e, me, allies)) && healWindow < C.healWindow + ITEMS.flask.useTime)
-          return { mv: room(me, e, allies, strafe(me, to, gap, C.healGap + 2, 0.3)), lock: e };
       }
 
       // ---- 4. Offence ----

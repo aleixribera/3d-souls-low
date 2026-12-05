@@ -4,7 +4,7 @@
 // progress run here, even when the lobby leader has a slow or backgrounded tab.
 globalThis.host = (() => {
   let epoch = 0, time = 0, attackSerial = 0, bolts = [], eventList = [], history = [];
-  let players = [], checkpoint = null, reached = null;   // reached: a Story level's last checkpoint zone (PLAN S7)
+  let players = [], checkpoint = null, reached = null;   // reached: a Story level's last lantern lit (its zone id; PLAN S7, pass 409)
   let completedFor = 0;
   let fought = 0;   // s of this fight played (not held for loading, not after the last enemy fell): Boss Rush's clock
   let damage = new Map(), closed = false, deaths = new Map(), fightBots = new Set();   // this fight's damage, falls and bots (`closed`: the fight is won, its numbers kept)
@@ -289,8 +289,8 @@ globalThis.host = (() => {
     if (kept) {   // as storyRun.restore: the won zones open and empty, the party at the last checkpoint
       for (const z of Game.zones) if (kept.zones.includes(z.id)) { z.gate.open = true; z.gate.lift = 1; z.beaten = true; z.actors = []; }
       Game.enemies = Game.enemies.filter(e => !(e.zone && kept.zones.includes(e.zone)));   // a won zone's fighters and those tied to it
-      const cp = kept.checkpoint && Game.zones.find(z => z.id === kept.checkpoint);
-      if (cp) checkpoint = { ...cp.checkpoint, y: world.floorY(cp.checkpoint.x, cp.checkpoint.z, cp.checkpoint.y) };
+      const cp = kept.checkpoint && world.bonfires.find(b => b.lantern && b.id === kept.checkpoint);
+      if (cp) { cp.lit = true; checkpoint = { ...cp.spawn, y: world.floorY(cp.spawn.x, cp.spawn.z, cp.y) }; }
     }
     for (const e of Game.enemies) { e.netId = enemyId(e); e.netAttack = 0; e.netTarget = null; }
     epoch++; time = 0; completedFor = 0; fought = 0; eventList = []; bolts = []; flying.length = 0; shotsFired.length = 0; history = []; players = []; trails.clear();
@@ -311,7 +311,7 @@ globalThis.host = (() => {
   function keptProgress(L, from) {
     const strs = a => Array.isArray(a) ? a.filter(s => typeof s === 'string') : [];
     const zones = strs(from?.zones).filter(id => L.gated.some(z => z.id === id));
-    const cp = typeof from?.checkpoint === 'string' && zones.includes(from.checkpoint) && L.gated.find(z => z.id === from.checkpoint && z.checkpoint) ? from.checkpoint : null;
+    const cp = typeof from?.checkpoint === 'string' && zones.includes(from.checkpoint) && L.gated.find(z => z.id === from.checkpoint && z.lantern) ? from.checkpoint : null;
     return { zones, cleared: strs(from?.cleared), checkpoint: cp };
   }
   // What a party wipe keeps (PLAN S7, as a death alone: storyRun's checkpoint): the zones won, every placement killed in
@@ -589,9 +589,6 @@ globalThis.host = (() => {
       // a bounce is held to the struck attack's heaviest blow (the browser says which of its blows it was)
       const top = Math.max(0, ...struckAttack.hits.map(h => h.damage || struckAttack.damage || 0)) * (e.damageMul || 1);
       abilityPowers.trigger(id, body, kit, msg.when, { enemy: e, damage: Number.isFinite(msg.damage) ? Math.min(msg.damage, top) : top, yaw: p.yaw });
-    } else if (msg.when === 'flask') {
-      if (p.state !== PS.USE_ITEM) return wait();
-      abilityPowers.trigger(id, body, kit, 'flask', {});
     } else {
       const pw = kit.powers.find(q => q.when === 'low');
       if (!pw || !(body.hp > 0 && body.hp <= body.maxHp * pw.v.below)) return wait();
@@ -718,8 +715,9 @@ globalThis.host = (() => {
     completedFor = Game.complete ? completedFor + dt : 0;
     if (Game.complete && !closed) { closed = true; killer = lastHit; embers.clear(); }
   }
-  // A Story level's rules for the party (PLAN S7; Game.updateLevel alone): a zone's gate lifts once its fighters fall, and
-  // its `checkpoint` becomes everyone's (the kills so far stay down, as storyRun.checkpoint); a shortcut opens once
+  // A Story level's rules for the party (PLAN S7; Game.updateLevel alone): a zone's gate lifts once its fighters fall; a
+  // lantern (pass 409) anyone living comes within CONFIG.lantern.range of is lit for the party and becomes everyone's
+  // checkpoint (the kills so far stay down; each player's own key there heals only them, Game.restAtLantern); a shortcut opens once
   // anyone reaches its far side. `wakeZones` wakes a zone's fighters while anyone stands in it.
   function levelStep() {
     const living = players.filter(p => p.alive());
@@ -736,11 +734,11 @@ globalThis.host = (() => {
       }
       if ((z.beaten || z.actors.length && z.actors.every(e => !e.alive())) && !z.gate.open) {
         z.gate.open = true; z.gate.lift = 1; eventList.push({ type: 'gateOpened', id: z.id });
-        if (z.checkpoint) {
-          reached = z.id; checkpoint = { ...z.checkpoint, y: world.floorY(z.checkpoint.x, z.checkpoint.z, z.checkpoint.y) };
-          for (const e of Game.enemies) if (!e.alive() && e.key) Game.cleared.add(e.key);
-        }
       }
+    }
+    for (const b of world.bonfires) if (b.lantern && !b.lit && living.some(p => Math.hypot(p.x - b.x, p.z - b.z) <= CONFIG.lantern.range && Math.abs(p.y - world.floorY(b.x, b.z, b.y)) <= CONFIG.height.reach)) {
+      b.lit = true; reached = b.id; checkpoint = { ...b.spawn, y: world.floorY(b.spawn.x, b.spawn.z, b.y) };
+      for (const e of Game.enemies) if (!e.alive() && e.key) Game.cleared.add(e.key);
     }
     for (const g of world.gates) if (!g.open && g.opensFrom && living.some(p => inRect(g.opensFrom, p.x, p.z) && Math.abs(p.y - g.y) <= CONFIG.height.reach)) {
       g.open = true; g.lift = 1; eventList.push({ type: 'gateOpened', id: g.id, shortcut: true });
@@ -1030,7 +1028,7 @@ globalThis.host = (() => {
     creditDamage(player, Math.min(e.hp, damage)); noteDamage(e, player, Math.min(e.hp, damage));
     e.hp = Math.max(0, e.hp - damage); e.cracks = 0; e.posture = 0;
     if (e.hp <= 0) { if (!e.outlast()) e.die(); }
-    else { e.poise = e.def.poise; e.setState(ES.STAGGER); }
+    else { e.poise = e.def.poise; e.setState(ES.STAGGER); e.stunHealed = e.stuns; }   // (pass 409) no opening heal on top of the blow's
     const kit = kitOf(player), holder = holderOf(player);   // Petal Storm: round the finished foe, as it reels or falls
     if (holder && holder.alive() && kit.whens.has('finisher')) abilityPowers.trigger(player, holder, kit, 'finisher', { enemy: e, x: e.x, y: e.y, z: e.z });
   }
@@ -1058,7 +1056,6 @@ globalThis.host = (() => {
     offerSize, abilityPickTime: CONFIG.abilities.pickTime, abilityPickHold: CONFIG.abilities.pickHold, abilityFirst: CONFIG.abilities.first,
     rushPar, rushHealth, rushBars, rushGrowth, rushBlows, partyMight, swiftExtra: CONFIG.swift.extra,
     abilities: () => Object.fromEntries(owned), abilityOffer: id => offers.get(id) || null,
-    playerMaxFlasks: PLAYER_DEF.inventory.find(it => it.item === 'flask').max,
     arenaWipeDelay: CONFIG.death.respawnDelay,
     get state() { return { epoch, time, checkpoint, complete: Game.complete, completedFor, fought }; },
     storyLevel: id => { const L = storyLevel(id); return L ? { id: L.id, name: L.name, course: L.course === true, doors: L.story.doors.map(d => ({ id: d.id, to: d.to, trigger: JSON.parse(JSON.stringify(d.trigger || L.story.helm.trigger)) })) } : null; },

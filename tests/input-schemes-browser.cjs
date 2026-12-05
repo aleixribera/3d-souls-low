@@ -1,0 +1,203 @@
+'use strict';
+// The three ways to play, all always on (pass 410; docs/combat-freeflow.md "Inputs"), each driven alone in the real page
+// in Corvel's first fight (the beach Harpooner): the keyboard by Playwright's keys; the mouse by mouse events on the
+// canvas, under the scripted page's own pointer lock (js/boot.js: a page with navigator.webdriver never takes the real
+// one, which would trap the PC's mouse); the controller through a stubbed navigator.getGamepads (a standard-mapping Xbox
+// pad), so the real poll runs every frame. Each scheme moves, attacks, counters, dodges, jumps, stuns, interacts and
+// turns the camera, and the HUD's prompts show its own keys. With the mouse and the right stick, the camera then rests:
+// it must hold for the rest time and come back to the automatic camera by a glide, never a jump.
+// ARENA_SHOTS=<dir> saves the HUD's tips for each scheme (input-<scheme>.jpg). Exit 1 on a failed check.
+// Usage: node tools/browser-lock.cjs run <pass> -- node tests/input-schemes-browser.cjs
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const fs = require('node:fs');
+const { chromium } = require('./browser.cjs');
+const { createServer } = require('../server/index.cjs');
+
+const SHOTS = process.env.ARENA_SHOTS || null;
+const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
+
+(async () => {
+  const app = createServer({ dev: true });
+  await new Promise(resolve => app.server.listen(0, '127.0.0.1', resolve));
+  const browser = await chromium.launch({ channel: 'msedge', headless: true }), errors = [];
+  const page = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
+  page.on('pageerror', e => errors.push(e.message));
+  await page.addInitScript(() => {
+    localStorage.setItem('combat-arena-3d.settings', JSON.stringify({ graphics: 'bare', volume: 0, music: 0 }));
+    localStorage.setItem('combatArena.sparring', JSON.stringify({ done: true }));
+    const pad = { index: 0, id: 'Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)', connected: true, mapping: 'standard',
+      timestamp: 0, buttons: Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })), axes: [0, 0, 0, 0] };
+    window.__pad = pad;
+    navigator.getGamepads = () => [{ ...pad, buttons: pad.buttons.map(b => ({ ...b })), axes: [...pad.axes] }];
+  });
+  const frames = n => page.evaluate(n => new Promise(r => { let k = 0; const f = () => ++k >= n ? r() : requestAnimationFrame(f); requestAnimationFrame(f); }), n);
+  let failures = 0;
+  const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) failures++; };
+  try {
+    await page.goto(`http://127.0.0.1:${app.server.address().port}/combat-arena-3d.html#dev`);
+    await page.waitForFunction(() => window.__arenaReady, null, { timeout: 120000 });
+    // Corvel as a Story run, its opening stopped; the player 6 m from the beach Harpooner, woken, facing him. A watcher
+    // each frame keeps the player whole (a test of the hands, not of the fight) and records what happened.
+    await page.evaluate(() => storyRun.begin('corvel'));
+    await page.waitForFunction(() => Game.level && Game.level.id === 'corvel' && Game.loading <= 0 && Game.zones.some(q => q.id === 'cv-beach'), null, { timeout: 60000 })
+      .catch(async e => { console.log(await page.evaluate(() => JSON.stringify({ mode: Game.mode, screen: Game.screen, level: Game.level && Game.level.id, loading: Game.loading, zones: (Game.zones || []).map(z => z.id), cut: storyCutscene.active }))); throw e; });
+    await page.evaluate(() => {
+      if (storyCutscene.active) storyCutscene.stop();
+      Game.worldWaiting = false;
+      const z = Game.zones.find(q => q.id === 'cv-beach'), e = z.actors[0], p = Game.player;
+      p.x = p.px = e.home.x; p.z = p.pz = e.home.z - 6; p.y = p.py = world.floorY(p.x, p.z, e.home.y);
+      p.vx = p.vz = p.vy = 0; p.yaw = p.pyaw = 0; Game.updateCamera(0, true);
+      const rec = window.__rec = { states: new Set(), events: new Set(), yaws: [] };
+      for (const ev of ['deflectPress', 'parry']) events.on(ev, d => { if (d.player === Game.player) rec.events.add(ev); });
+      (function watch() {
+        requestAnimationFrame(watch);
+        const q = Game.player; if (!q) return;
+        if (q.alive() && q.hp < q.maxHp) q.hp = q.maxHp;
+        rec.states.add(q.state); rec.yaws.push([performance.now(), Game.cam.yaw, Game.mouseHold]);
+      })();
+    });
+    // the Harpooner's own scene plays as the player stands near: stopped each time it starts, until 3 s pass without one
+    await page.evaluate(() => new Promise(r => { let calm = 0; const t = setInterval(() => { if (storyCutscene.active) { storyCutscene.stop(); calm = 0; } else if (++calm > 30) { clearInterval(t); r(); } }, 100); }));
+    await frames(20);
+    check(await page.evaluate(() => Game.mode === 'play' && Game.level.id === 'corvel' && Game.zones.find(q => q.id === 'cv-beach').actors[0].alive()),
+      'in play on Corvel, the beach Harpooner standing');
+    const reset = () => page.evaluate(() => { window.__rec.states.clear(); window.__rec.events.clear(); window.__rec.yaws.length = 0; });
+    const seen = () => page.evaluate(() => ({ states: [...window.__rec.states], events: [...window.__rec.events] }));
+    const pos = () => page.evaluate(() => ({ x: Game.player.x, z: Game.player.z, yaw: Game.cam.yaw }));
+    const idle = () => page.waitForFunction(() => Game.player.isFree() && Game.player.grounded, null, { timeout: 5000 }).catch(() => {});
+    // A press the combat code has no answer for yet (the stun, interact out of reach) still reaches its named action.
+    const buffered = action => page.evaluate(a => input.peek(a), action);
+    // One action by the scheme's own input, then what the player did.
+    async function act(name, press, want) {
+      let r, s, ok;
+      for (let attempt = 0; attempt < 2 && !ok; attempt++) {   // a second go only if the Harpooner's blow cut the first short
+        await idle(); await reset();
+        r = await press();
+        await frames(12);
+        s = await seen();
+        ok = want.state ? s.states.includes(want.state) : want.event ? s.events.includes(want.event) : r === true;
+        if (!ok && !s.states.some(x => x === 'hurt' || x === 'stagger')) break;
+      }
+      check(ok, `${name}: ${JSON.stringify(want)} (states ${s.states.join(' ')}; events ${s.events.join(' ') || '-'})`);
+    }
+    async function tips(scheme, want) {
+      await page.evaluate(() => { hud.buildTexts(Game); hud.controlsTips.hidden = false; });
+      const t = await page.evaluate(() => [...document.querySelectorAll('#controlsTipsRows div')].map(r => r.textContent).join(' | '));
+      check(want.every(w => t.includes(w)), `${scheme} prompts: ${t}`);
+      const device = await page.evaluate(() => input.device);
+      check(device === scheme, `the device used last is ${device}`);
+      if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, `input-${scheme}.jpg`), quality: 80 }); }
+    }
+    // After the view was turned by hand (mouse or stick), run diagonally: the camera holds its yaw for the rest time
+    // (CONFIG.mouse.holdTime), then the automatic follow brings it round behind the run, each frame a small step.
+    async function restsAndEasesBack(scheme, turn) {
+      await turn(); await reset();
+      await page.keyboard.down('KeyW'); await page.keyboard.down('KeyD');
+      await page.waitForTimeout(4000);
+      await page.keyboard.up('KeyW'); await page.keyboard.up('KeyD');
+      const r = await page.evaluate(() => window.__rec.yaws);
+      const t0 = r[0][0], hold = r.find(y => y[2] <= 0), start = r[0][1];
+      const held = r[0][2] > 1 && r.filter(y => y[2] > 0.05).every(y => Math.abs(y[1] - start) < 0.02);
+      const moved = Math.abs(r[r.length - 1][1] - start);
+      // a glide, never a snap: its fastest turn over any 0.1 s (the frames' own timing is uneven headless) stays within
+      // the camera's own glides together (the run's follow and the fight's framing can turn at once); a cut is a jump of
+      // the whole angle in one frame
+      let speed = 0, jump = 0;
+      for (let i = 1, k = 0; i < r.length; i++) {
+        jump = Math.max(jump, Math.abs(r[i][1] - r[i - 1][1]));
+        while (r[i][0] - r[k][0] > 100) k++;
+        if (k > 0 && r[i][0] - r[k - 1][0] >= 100) speed = Math.max(speed, Math.abs(r[i][1] - r[k - 1][1]) / ((r[i][0] - r[k - 1][0]) / 1000));
+      }
+      const cap = await page.evaluate(() => 1.25 * (CONFIG.camera.follow.rate + CONFIG.camera.group.turnRate));
+      check(held && hold && (hold[0] - t0) / 1000 > 1 && moved > 0.05 && speed < cap && jump < 0.2,
+        `${scheme} rests: held ${held} for ${hold ? ((hold[0] - t0) / 1000).toFixed(2) : '?'} s, then turned ${moved.toFixed(2)} rad back behind the run, at most ${speed.toFixed(2)} rad/s (a snap past ${cap.toFixed(1)}; biggest frame ${jump.toFixed(3)} rad)`);
+      await idle();
+    }
+
+    // ---- keyboard alone ----
+    console.log('-- keyboard alone');
+    let a = await pos();
+    await page.keyboard.down('KeyW'); await page.waitForTimeout(500); await page.keyboard.up('KeyW');
+    let b = await pos();
+    check(Math.hypot(b.x - a.x, b.z - a.z) > 0.5, `W moves (${Math.hypot(b.x - a.x, b.z - a.z).toFixed(2)} m)`);
+    const key = code => async () => { await page.keyboard.down(code); await frames(3); await page.keyboard.up(code); };
+    await act('J attacks', key('KeyJ'), { state: PS_ATTACK() });
+    await act('L counters', key('KeyL'), { event: 'deflectPress' });
+    await act('Shift dodges', key('ShiftLeft'), { state: 'roll' });
+    await act('Space jumps', key('Space'), { state: 'jump' });
+    await act('E stuns', async () => { await page.keyboard.down('KeyE'); const r = await buffered('stun'); await page.keyboard.up('KeyE'); return r; }, {});
+    await act('F interacts', async () => { await page.keyboard.down('KeyF'); const r = await buffered('interact'); await page.keyboard.up('KeyF'); return r; }, {});
+    // (the lock a foe's first sight still takes goes with the freeflow camera; here it is let go as Q did)
+    await page.evaluate(() => { Game.setLock(null); Game.retarget = false; Game.cam.yaw = Game.player.yaw + 1.2; });
+    await key('KeyI')(); await page.waitForTimeout(1500);
+    b = await page.evaluate(() => Math.abs(angDiff(Game.player.yaw, Game.cam.yaw)));
+    check(b < 0.15, `I brings the camera behind (${b.toFixed(2)} rad off his back)`);
+    await tips('keyboard', ['Attackj', 'Counterl', 'DodgeShift', 'JumpSpace', 'Stune']);
+
+    // ---- keyboard and mouse ----
+    console.log('-- keyboard and mouse');
+    const mouse = (type, button = 0, extra = {}) => page.evaluate(({ type, button, extra }) => {
+      const target = type === 'mousemove' ? document : document.getElementById('view');
+      target.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, button, buttons: type === 'mousedown' ? 1 << button : 0, ...extra }));
+    }, { type, button, extra });
+    const click = button => async () => { await mouse('mousedown', button); await frames(3); await mouse('mouseup', button); };
+    await click(0)();   // the first click takes the pointer lock and does nothing else
+    await frames(5);
+    const lock = await page.evaluate(() => ({ held: document.pointerLockElement === document.getElementById('view'),
+      fake: !/\[native code\]/.test(Function.prototype.toString.call(Element.prototype.requestPointerLock)), webdriver: navigator.webdriver, mode: Game.mode }));
+    check(lock.held && lock.fake && lock.webdriver && lock.mode === 'play', `the click takes the page's own pointer lock, never the real one (${JSON.stringify(lock)})`);
+    await act('LMB attacks', click(0), { state: PS_ATTACK() });
+    await act('RMB counters', click(2), { event: 'deflectPress' });
+    await act('Middle button stuns', async () => { await mouse('mousedown', 1); const r = await buffered('stun'); await mouse('mouseup', 1); return r; }, {});
+    await act('Shift dodges', key('ShiftLeft'), { state: 'roll' });
+    await act('Space jumps', key('Space'), { state: 'jump' });
+    check(await page.evaluate(() => input.device) === 'mouse', 'walking and dodging on the keys keeps the mouse\'s prompts');
+    a = await pos();
+    for (let i = 0; i < 10; i++) { await mouse('mousemove', 0, { movementX: 60, movementY: 0 }); await frames(1); }
+    b = await pos();
+    check(Math.abs(angDiff(a.yaw, b.yaw)) > 0.2 && !(await page.evaluate(() => Game.lock)), `the mouse turns the camera (${angDiffN(a.yaw, b.yaw).toFixed(2)} rad), any lock let go`);
+    await tips('mouse', ['AttackLMB', 'CounterRMB', 'StunMiddle mouse', 'DodgeShift']);
+    await restsAndEasesBack('mouse', async () => { for (let i = 0; i < 6; i++) { await mouse('mousemove', 0, { movementX: -60, movementY: 0 }); await frames(1); } });
+    await page.evaluate(() => document.exitPointerLock());
+    await frames(3);
+    if (await page.evaluate(() => Game.mode === 'pause')) await page.evaluate(() => Game.resume());   // leaving the lock pauses, as Escape does
+    await frames(5);
+
+    // ---- controller ----
+    console.log('-- controller');
+    const btn = (b, on) => page.evaluate(({ b, on }) => { window.__pad.buttons[b] = { pressed: on, touched: on, value: on ? 1 : 0 }; window.__pad.timestamp = performance.now(); }, { b, on });
+    const axes = v => page.evaluate(v => { window.__pad.axes = v; window.__pad.timestamp = performance.now(); }, v);
+    const pad = name => async () => { await btn(PAD[name], true); await frames(4); await btn(PAD[name], false); };
+    a = await pos();
+    await axes([0, -1, 0, 0]); await page.waitForTimeout(500); await axes([0, 0, 0, 0]); await frames(4);
+    b = await pos();
+    check(Math.hypot(b.x - a.x, b.z - a.z) > 0.8, `the left stick moves (${Math.hypot(b.x - a.x, b.z - a.z).toFixed(2)} m)`);
+    await act('X attacks', pad('x'), { state: PS_ATTACK() });
+    await act('Y counters', pad('y'), { event: 'deflectPress' });
+    await act('B dodges', pad('b'), { state: 'roll' });
+    await act('A jumps', pad('a'), { state: 'jump' });
+    await act('RT stuns', async () => { await btn(PAD.rt, true); await frames(3); const r = await buffered('stun'); await btn(PAD.rt, false); return r; }, {});
+    await act('RB interacts', async () => { await btn(PAD.rb, true); await frames(3); const r = await buffered('interact'); await btn(PAD.rb, false); return r; }, {});
+    await page.evaluate(() => { Game.cam.yaw = Game.player.yaw + 1.2; });
+    await pad('r3')(); await page.waitForTimeout(1500);
+    b = await page.evaluate(() => Math.abs(angDiff(Game.player.yaw, Game.cam.yaw)));
+    check(b < 0.15, `R3 brings the camera behind (${b.toFixed(2)} rad off his back)`);
+    a = await pos();
+    await axes([0, 0, 1, 0]); await page.waitForTimeout(400);
+    b = await pos();
+    check(Math.abs(angDiff(a.yaw, b.yaw)) > 0.2, `the right stick turns the camera (${angDiffN(a.yaw, b.yaw).toFixed(2)} rad)`);
+    await tips('pad', ['AttackX', 'CounterY', 'DodgeB', 'JumpA', 'StunRT']);
+    await restsAndEasesBack('pad', async () => { await axes([0, 0, -1, 0]); await page.waitForTimeout(300); await axes([0, 0, 0, 0]); await frames(2); });
+    check(!errors.length, `no page errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
+  } finally {
+    await browser.close();
+    app.server.close();
+  }
+  console.log(failures ? `${failures} check(s) failed` : 'Input schemes: keyboard alone, keyboard and mouse, controller: all passed');
+  process.exit(failures ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
+
+function PS_ATTACK() { return 'attack'; }
+function angDiff(a, b) { let d = (b - a) % (2 * Math.PI); if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; return d; }
+function angDiffN(a, b) { return Math.abs(angDiff(a, b)); }

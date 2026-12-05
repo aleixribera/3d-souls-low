@@ -7,7 +7,7 @@
 //   js/levels/corvel-foes.js (CORVEL_FOES, by spot) under Corvel's rules, with a fairness line per fight size and each
 //   foe's longest run of one move.
 //    TURNS=0: the turns off, for a before-and-after. MASH=1: the
-//   player only walks at the nearest foe and mashes light attack (no block, no dodge, no flask): note 3's masher.
+//   player only walks at the nearest foe and mashes light attack (no block, no dodge): note 3's masher.
 // Fails (exit 1) when, with one turn at a time, two foes' blows came within CONFIG.turns.gap s or two attacked at once.
 const { createSimulation } = require('../server/headless.cjs');
 const level = process.argv[2] || 'corvel', fights = Number(process.argv[3] || 4), off = process.env.TURNS === '0';
@@ -46,7 +46,6 @@ for (const z of ZONES) {
     sim.start('arena', ids[0], ids.slice(1)); sim.setPlayers([]);
     const { Game, players } = sim.inspect(), body = players[0], crowd = G(sim, 'crowd'), ES = G(sim, 'ES'), storyFoeMight = G(sim, 'storyFoeMight');
     delete body.botId;
-    body.inventory.flask.max = body.inventory.flask.count = process.env.MASH ? 0 : G(sim, 'CONFIG').storyRun.flasks;
     const m = z.might || {};
     for (const e of Game.enemies) { const s = storyFoeMight(L, e) || {}; e.setMight({ pace: (m.pace ?? 1) * (s.pace ?? 1), health: (m.health ?? 1) * (s.health ?? 1), damage: (m.damage ?? 1) * (s.damage ?? 1), rest: s.rest ?? 1 }); }
     crowd.forLevel = off ? null : L; crowd.ruleLevel = undefined;

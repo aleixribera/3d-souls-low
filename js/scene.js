@@ -512,7 +512,10 @@ function buildRockFaces(G, rocks, L) {
       const cols = Math.max(1, Math.round(len / C.step)), rows = Math.max(3, Math.round(top / C.row));
       // a column of the face: points from the foot to the crest, then the lip going back
       const column = c => {
-        const d = a0 + len * c / cols, bx = L0.x0 + ux * d, bz = L0.z0 + uz * d, f = floor(bx, bz);
+        // (pass 404) the two end columns 10 cm in from the run's ends: an end's closing fan stood in the plane of the floor
+        // slab's own side there (Mosshorn's shelves: three z-fights of 10-12 m2, tools/glitch-sweep.cjs zfight); 2 and 4 cm met a
+        // rail's and its cap's ends, which stand a hair proud
+        const ins = Math.min(0.1, len * 0.25), d = c === 0 ? a0 + ins : c === cols ? a1 - ins : a0 + len * c / cols, bx = L0.x0 + ux * d, bz = L0.z0 + uz * d, f = floor(bx, bz);
         const end = c === 0 || c === cols, h = top * (1 - C.ragged / 2 + C.ragged * rockNoise(bx * 0.45, bz * 0.45)) * (end ? 0.8 : 1);
         const shelf = rockNoise(bx * 0.25 + 7, bz * 0.25) > 0.5 ? C.ledge : 0, at = Math.max(2, Math.round(rows * (0.4 + 0.25 * rockNoise(bz * 0.3, bx * 0.3))));   // never at the foot
         const pts = [];

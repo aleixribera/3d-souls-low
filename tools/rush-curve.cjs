@@ -150,11 +150,10 @@ function fight(boss, won, seed, partners = [], mods = [], as = null) {
   };
   global(sim, 'events').on('finisher', d => { if (d.enemy.isBoss()) { split.finisher += d.damage; struck += d.damage; } });
   // How often the stand-in deflects, opens a counter and lands one (pass 174): counters' share is their count times their worth.
-  const count = { deflects: 0, opens: 0, counters: 0, hits: 0, dodges: 0, dashes: 0, drinks: 0 };
+  const count = { deflects: 0, opens: 0, counters: 0, hits: 0, dodges: 0, dashes: 0 };
   global(sim, 'events').on('parry', d => { if (d.player === body) count.deflects++; });
   global(sim, 'events').on('dodge', d => { if (d.player === body) count.dodges++; });
   global(sim, 'events').on('dash', d => { if (d.player === body) count.dashes++; });
-  global(sim, 'events').on('itemUsed', d => { if (d.player === body && d.item === 'flask') count.drinks++; });
   global(sim, 'events').on('counterOpen', d => { if (d.player === body) count.opens++; });
   global(sim, 'events').on('strike', d => { if (d.attacker === body && !d.blocked && d.strike && d.strike.riposte && d.target && d.target.isBoss && d.target.isBoss()) count.counters++;
     if (d.attacker === body && !d.blocked && d.strike && !d.strike.power && d.target && d.target.isBoss && d.target.isBoss()) count.hits++; });

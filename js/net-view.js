@@ -20,6 +20,7 @@ const netView = {
     e.x = lerp(s.x, q.x, alpha); e.y = lerp(s.y, q.y, alpha); e.z = lerp(s.z, q.z, alpha);
     e.yaw = s.yaw + angDiff(q.yaw, s.yaw) * alpha;
     e.state = s.state;
+    if (s.state === ES.STAGGER && priorState !== ES.STAGGER) e.stuns = (e.stuns || 0) + 1;   // (pass 409) a stun's opening heals once (Player.rallyLanded)
     e.stateTime = s.state === q.state && s.serial === q.serial && s.hitIndex === q.hitIndex
       ? lerp(s.stateTime, q.stateTime, alpha) : s.stateTime + Math.max(0, since);
     e.holdLeft = s.holdLeft; e.retreatHop = s.retreatHop; e.blinkLeft = s.blinkLeft;
@@ -78,7 +79,7 @@ const netView = {
     p.state = a.state; p.stateTime = a.stateTime + Math.max(0, since); p.hp = a.hp; p.attackT = a.attackT + (a.charge === 1 ? 0 : Math.max(0, since));
     p.attack = ArenaNet.own(PLAYER_DEF.moveset.attacks, a.attack) || null; p.charge = a.charge; p.chargeT = a.chargeT + (a.charge === 1 ? Math.max(0, since) : 0); p.walkPhase = lerp(a.walkPhase, b.walkPhase, f);
     p.vx = a.vx; p.vy = a.vy; p.vz = a.vz;
-    p.usingItem = ITEMS.flask; p.landTime = a.landTime; p.stunTime = a.stunTime; p.vanishLeft = Math.max(0, (a.vanish || 0) - Math.max(0, since));
+    p.usingItem = null; p.landTime = a.landTime; p.stunTime = a.stunTime; p.vanishLeft = Math.max(0, (a.vanish || 0) - Math.max(0, since));
     p.activeAt = a.activeAt < 0 ? Infinity : a.activeAt;
     p.exec = a.execEnemy ? { enemy: Game.enemies.find(e => e.netId === a.execEnemy), aim: 0 } : null;
     if ([PS.ATTACK, PS.JUMP_ATTACK, PS.LAND, PS.EXECUTE].includes(p.state) && !p.attack) p.state = PS.IDLE;

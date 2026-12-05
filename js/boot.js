@@ -37,7 +37,8 @@ function registerListeners() {
   };
   events.on('trapWarning', d => { Game.addShake(d.trap.warning + CONFIG.fx.trap.rumble, CONFIG.fx.trap.jolt); trapDust(d.trap, false); });
   events.on('trapSprung', d => trapDust(d.trap, true));
-  events.on('device', () => { hud.buildTexts(Game); Game.showMenuHint(); couchScale(); });   // labels follow keyboard or gamepad
+  events.on('device', () => { hud.buildTexts(Game); Game.showMenuHint(); couchScale(); });   // labels follow keyboard, mouse or gamepad
+  gamepad.listen();   // the pad's rumble on landed blows, counters and takedowns
   registerVisualListeners();
   registerHudListeners();
   spectral.attach();   // spectral weapons drawn for `spectral` attacks
@@ -85,7 +86,7 @@ window.addEventListener('keydown', ev => {
     if (code === 'Escape') { ev.preventDefault(); if (!ev.repeat) multiplayer.lobbyBack(); }
     return;
   }
-  input.use('keyboard');
+  input.useKey(code);   // the keyboard's prompts, unless a mouse player only walked or dodged
   if (multiplayer.spectatorKey(ev)) return;
   if (abilityLab.key(ev)) return;   // B: the ability grounds' list
   if (code === SYSTEM_KEYS.help) {
@@ -158,7 +159,7 @@ let pointerCaptureFailed = false;
 document.addEventListener('pointerlockerror', () => { pointerCaptureFailed = true; });
 canvas.addEventListener('mousedown', ev => {
   if (bootReplay?.enabled) return;   // a replay's camera is dragged, never captured
-  input.use('keyboard');
+  input.use('mouse');   // (pass 410) the mouse's prompts: LMB attack, RMB counter, the mouse's camera
   if (multiplayer.spectatorMode) return;
   if (Game.mode !== 'play') return;
   ev.preventDefault();
@@ -179,7 +180,8 @@ for (const type of ['mousedown', 'mouseup', 'auxclick'])
   window.addEventListener(type, ev => { if (ev.button === 3 || ev.button === 4) ev.preventDefault(); });
 document.addEventListener('mousemove', ev => {
   // Moving the mouse in a menu brings the pointer back (after a gamepad hid it).
-  if (!document.pointerLockElement && Game.mode !== 'play' && Math.abs(ev.movementX) + Math.abs(ev.movementY) > 3) input.use('keyboard');
+  // (a click, not a move, makes the mouse the device in play: a player looking with it and striking with J keeps J's prompts)
+  if (!document.pointerLockElement && Game.mode !== 'play' && input.device === 'pad' && Math.abs(ev.movementX) + Math.abs(ev.movementY) > 3) input.use('mouse');
   if (document.pointerLockElement === canvas) Game.mouseLook(ev.movementX, ev.movementY);
 });
 // Leaving pointer capture (the browser uses Escape for this) opens the pause menu.

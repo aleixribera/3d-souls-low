@@ -31,7 +31,7 @@
   {"pattern": "tools/(glitch-sweep)\\.cjs", "name": "{1}", "fail": "(?m)^FAIL:|^\\w*Error"},
   {"pattern": "tools/(feel-compare)\\.cjs", "name": "{1}", "fail": "(?m)^\\w*Error|^page errors:"},
   {"pattern": "tools/(lock-camera)\\.cjs", "name": "{1}", "fail": "(?m)^FAIL:|^page errors:|^\\w*Error"},
-  {"pattern": "tools/(hookrock-foe-frames|hushfall-foe-frames|mosshorn-foe-frames)\\.cjs", "name": "{1}", "fail": "(?m)^page errors:|^\\w*Error"},
+  {"pattern": "tools/(hookrock-foe-frames|hushfall-foe-frames|mosshorn-foe-frames|corvel-kinds-frames)\\.cjs", "name": "{1}", "fail": "(?m)^page errors:|^\\w*Error"},
   {"pattern": "tools/frames\\.cjs", "name": "frames batch", "fail": "(?m)^\\s+FAIL "},
   {"pattern": "tools/(laptop-browsers)\\.cjs", "name": "{1}", "fail": "(?m)^\\s+failed: "},
   {"pattern": "tools/(boss-framing)\\.cjs", "name": "{1}", "fail": "(?m)^FAIL:|^\\w*Error"},

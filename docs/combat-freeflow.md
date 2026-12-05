@@ -3,7 +3,7 @@
 Set with Aleix in a grilling session on 2026-12-05, after v7.307.0 ("Corvel, finished"). His opening: "I think the
 combat and camera should be more like the batman and shadow of war games". It replaces the Souls duel as the game's
 combat; VISION carries the rules, this file the whole design. His answers are quoted; the rest is Main's proposal,
-which he confirmed. Like everything we write, it is a reference: the Loop may change the details if play proves a
+which he confirmed. It holds no numbers on purpose: the pass that builds a piece knows more and picks them by play. Like everything we write, it is a reference: the Loop may change the details if play proves a
 better way, never the goals (one system, no magic healing, fair signals, keyboard only).
 
 ## One system for every foe
@@ -13,7 +13,7 @@ better way, never the goals (one system, no magic healing, fair signals, keyboar
 - **Fights:** a few special foes (the island's real threats), with more crowd foes around them: "normal enemies
   accompany the special enemies, more overall enemies on each level, weaker than the special ones". Each island has
   its own crowd foe that fits it (dock thugs, prisoners, novices), quick to beat, still a finished model; it counts as
-  one of the island's foe kinds. Crowd fights hold about 5-10 foes.
+  one of the island's foe kinds.
 - **Danger:** a crowd foe's hit is small; a flow broken by many hits hurts. The specials and bosses are the threat.
   The player rarely dies to the crowd alone.
 
@@ -27,7 +27,7 @@ better way, never the goals (one system, no magic healing, fair signals, keyboar
   animation to impact the enemy, even if it isn't right in front of the player"). An attack with a foe in reach
   (pushed toward, or the nearest when no direction is held) carries the player into him with the swing itself: the
   animation travels, turns and lands the blow on his body, whatever the angle. Only with no foe in reach does a swing
-  hit air. Check: in a crowd of 8, 50 scripted presses of J with random directions: every press with a foe in reach
+  hit air. Check: scripted presses in a crowd with random directions: every press with a foe in reach
   lands, the player's body travels with the strike (no slide after it), frames of three long zips.
 - **Animations that look superb** (Aleix, 2026-12-05: "the player animations should be super cool and well built,
   striking between different enemies, the combo gets longer"). The combo is not a fixed 3-hit string: it keeps going as
@@ -69,13 +69,18 @@ should be very well supported, copy Batman and Shadow of War inputs").
   one of the triggers", Q4; "Stun into R2 maybe"), so jump and dodge never wait on a double tap.
 - **Vault** (Q6): a dodge toward a foe in reach vaults over him.
 - **Camera keys** (Q5): U and O go; I stays as "camera behind". Mouse look and the right stick take the camera while
-  they move; when they rest (about 1.5 s) the automatic camera eases back in, never a snap; a fight's framing keeps
+  they move; when they rest the automatic camera eases back in, never a snap; a fight's framing keeps
   every foe in view. Pointer lock on a click in play (the scripted page keeps its fake lock, `js/boot.js`).
 - **Lock-on and flask keys** go (Q, Tab, R3 lock, E flask).
 - Prompts and the tutorial show the keys of whatever the player last used. Pad rumble on landed hits, counters and
   takedowns (light, off with reduced motion). Phone touch controls follow the same actions.
 - Check: the tutorial and Corvel played start to finish three times, on the keyboard alone, with the mouse, on a pad
   alone; no step asks for another device; the key-binding menu lists exactly these actions.
+- Built (pass 410): the named actions are `js/data/actions.js` (older names alias them); `js/input.js` binds every
+  device to them; retired moves (heavy, block, lock-on) keep only their touch buttons, and their lessons, tutorial
+  steps and drills are passed over until the rework removes them. Moving the mouse or holding the right stick lets a
+  lock go. Proof: `node tests/input-schemes-browser.cjs` (each scheme alone in Corvel's first fight). Still to do
+  elsewhere: the stun itself (pass 408), and the automatic lock on a foe's first sight (the camera item).
 
 ## Signals: one colour language, taught
 
@@ -114,7 +119,7 @@ should be very well supported, copy Batman and Shadow of War inputs").
 - Wide in a crowd, framing the fight; close behind the player against one foe or a boss. Always glides, never cuts.
 - Aleix: "I also don't like how the current camera always tends to turn as soon as you move left, even if you wanted
   to keep looking straight". A tap of A or D is a sidestep: the player moves sideways still facing on, the camera
-  holds. Only a direction held for about 0.7 s, or a real turn, swings it, slowly. In a fight it frames the crowd and
+  holds. Only a held direction or a real turn swings it, slowly. In a fight it frames the crowd and
   never chases the player's facing. When he stops or turns on the spot, it straightens behind where he faces (note 13).
   Main and the Loop work out the exact rule ("figure it out"); the check is in `docs/story/aleix-play-2026-12-05.md`.
 

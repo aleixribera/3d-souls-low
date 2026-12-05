@@ -33,7 +33,7 @@ for (const boss of bosses) {
     resolutions.push(time); damageTaken.push(taken);
     fallen.push(bodies.filter(b => !b.alive()).length); struck.push(hit.size);
     if (result === 'win') { wins++; times.push(time); hpLeft.push(p.hp); }
-    else if (process.env.VERBOSE) console.log(`  ${boss} #${t}: ${result} at ${time.toFixed(0)}s, boss hp ${Game.enemies.map(e => Math.round(e.hp)).join('/')}, flasks ${p.item('flask').count}`);
+    else if (process.env.VERBOSE) console.log(`  ${boss} #${t}: ${result} at ${time.toFixed(0)}s, boss hp ${Game.enemies.map(e => Math.round(e.hp)).join('/')}, rally ${Math.round(p.rally)}`);
   }
   const avg = a => a.length ? (a.reduce((x, y) => x + y, 0) / a.length).toFixed(0) : '-';
   const line = `${boss.padEnd(18)} ${wins}/${trials} wins  ${JSON.stringify(why)}  win avg ${avg(times)}s  resolve avg/max ${avg(resolutions)}/${Math.max(...resolutions).toFixed(0)}s  damage taken ${avg(damageTaken)}  hp left ${avg(hpLeft)}  longest lull ${longestIdle.toFixed(1)}s` +

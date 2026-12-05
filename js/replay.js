@@ -425,7 +425,7 @@ const replayView = (() => {
   function makeUi() {
     const css = document.createElement('style');
     css.textContent = `
-    body.replay-view #aTL,body.replay-view #controlsTips,body.replay-view #healingTip,body.replay-view #groupTip,body.replay-view #died,body.replay-view #won,
+    body.replay-view #aTL,body.replay-view #controlsTips,body.replay-view #groupTip,body.replay-view #died,body.replay-view #won,
     body.replay-view #complete,body.replay-view #prompt,body.replay-view #talk,body.replay-view #lesson,body.replay-view #help,body.replay-view #rested,
     body.replay-view #worldHint,body.replay-view #sparCard,body.replay-view #menu,body.replay-view #version,body.replay-view #counterDim,
     body.replay-view #fpsCounter,body.replay-view #helpHint,body.replay-view #confirm,body.replay-view #loadPad{display:none!important}

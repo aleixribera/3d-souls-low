@@ -12,14 +12,15 @@
 //   fight          a move for a fight: shown only with a foe awake near; once the fight round you is over it goes,
 //                  on screen or waiting its turn
 //                  (CONFIG.lessons.fightRange, `calm`; pass 238: cards a player never did sat over the next fight)
-//   ready(g)       optional: the card shows only while its move can be made (two foes to switch between, a flask and a
-//                  wound to drink for); one on screen that can no longer be done steps aside
+//   ready(g)       optional: the card shows only while its move can be made (two foes to switch between); one on screen
+//                  that can no longer be done steps aside
 // A card is done by doing its move while it shows. Learned lessons are kept per player (CONFIG.lessons.storageKey).
 const lessonBy = (d, g) => d.attacker === g.player || d.player === g.player;
 const LESSONS = {
   move: { title: 'MOVE', keys: ['move', 'camera'],
     text: () => usingPad() ? 'Walk with the left stick. Turn the view with the right.'
       : typeof touch !== 'undefined' && touch.enabled ? 'Walk with your left thumb. Drag on the right to turn the view.'   // a phone (pass 233)
+      : usingMouse() ? 'Walk. Move the mouse to turn the view.'   // (pass 410) the mouse's camera
       : 'Walk. The view swings round behind you as you go.',   // (pass 274, Aleix) both hands on the keyboard: no mouse
     check: (g, t) => t.dist >= 5 },
   roll: { title: 'DASH', keys: ['roll'], text: () => 'Dash out of harm.',   // (pass 279) one idea a card: the bars under your health count the dashes
@@ -46,19 +47,20 @@ const LESSONS = {
     } },
   jumpAttack: { fight: true, title: 'JUMP ATTACK', keys: ['jump', 'heavy'], text: () => 'Jump at a foe, then strike in the air to come down on it.',
     on: (type, d, t, g) => type === 'strike' && lessonBy(d, g) && !!d.strike.air },
-  flask: { title: 'HEAL', keys: ['flask'], urgent: true, text: () => 'Drink from your flask. You can walk as you drink; a hit cuts it short.',
-    ready: g => { const f = g.player.item('flask'); return !!f && f.count > 0 && g.player.hp < g.player.maxHp; },
-    on: (type, d, t, g) => type === 'itemUsed' && d.item === 'flask' && d.player === g.player },
   stance: { fight: true, title: 'BREAK ITS STANCE', keys: ['heavy'], text: () => 'Armoured foes shrug off light blows. Heavies and finishers bring them to their knees.',
     on: type => type === 'postureBreak' || type === 'executionEnd' },
   execute: { fight: true, title: 'EXECUTE', keys: ['light'], urgent: true, text: () => 'It kneels. Step close to its front and strike to finish it.',
     on: (type, d, t, g) => type === 'executionEnd' && d.player === g.player },
   // The block key tapped as a red-glinting blow lands (one key: held it blocks, tapped it deflects).
-  parry: { fight: true, title: 'DEFLECT', keys: ['block'], text: () => 'Tap, don\'t hold, just as a blow lands to turn it aside.',
+  parry: { fight: true, title: 'DEFLECT', keys: ['counter'], text: () => 'Tap, don\'t hold, just as a blow lands to turn it aside.',
     on: (type, d, t, g) => type === 'parry' && lessonBy(d, g) },
   rest: { title: 'BONFIRE', keys: ['rest'], arrow: true,
-    text: () => 'Rest to heal and refill your flasks. You return here if you fall, and foes you beat stay down.',
+    text: () => 'Rest to heal. You return here if you fall, and foes you beat stay down.',
     on: type => type === 'rest' },
+  // (pass 409) Corvel's first lantern (docs/combat-freeflow.md: the lesson lives on Corvel, at the first one): no arrow, its
+  // own light shows it.
+  lantern: { title: 'LANTERN', keys: ['rest'], text: () => 'Light it to heal fully. You wake here if you fall.',
+    on: (type, d) => type === 'rest' && !!d.lantern },
   // (pass 279) words that stay true however the next foe is picked: the key moves the lock on to the next one.
   switch: { fight: true, title: 'SWITCH TARGET', keys: ['switchTarget'], urgent: true, text: () => 'More than one foe. Move your lock to the next.',
     ready: g => !!g.lock && g.lockCandidates().length >= 2,
@@ -107,7 +109,7 @@ const LESSONS = {
 //   { glint: 'red' | 'blue' }  a foe within CONFIG.lessons.seeRange winds up an attack of that colour
 //   { kneel: true }            a foe within reach kneels, open to an execution
 //   { group: n }               locked on, with n or more foes in sight
-//   { hurt: fraction }         health below that fraction of the bar, with a flask left
+//   { hurt: fraction }         health below that fraction of the bar
 //   { after: lesson id }       right after that lesson of the same level is done (or learned)
 //   { held: true }             in a foe's grip (Player.seize)
 //   { cracked: n }             a foe within CONFIG.lessons.seeRange with its guard cracked n or more times (js/finisher.js)

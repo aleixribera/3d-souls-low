@@ -153,8 +153,8 @@ function checkVisualData(need, num) {
         && opt(a, 'grade', m => m && opt(m, 'shadowTint', tri) && opt(m, 'highlightTint', tri) && opt(m, 'saturation', amount) && opt(m, 'contrast', amount))),
         `${w}: areas must be a list of { rooms (of the level), and any of fog, fogDensity, moon { color, intensity }, ambient { color, intensity }, hemi { sky, ground, intensity }, exposure, grade }.`);
     }
-    if ('front' in A) need(A.front && isCol(A.front.color) && amount(A.front.intensity, 3) && Object.keys(A.front).every(k => k === 'color' || k === 'intensity'),
-      `${w}: front (a light from the player's side on the figures that take it) needs a colour and an intensity (0..3).`);
+    if ('front' in A) need(A.front && isCol(A.front.color) && amount(A.front.intensity, 5) && Object.keys(A.front).every(k => k === 'color' || k === 'intensity'),
+      `${w}: front (a light from the player's side on the figures that take it) needs a colour and an intensity (0..5).`);
     if ('hemi' in A) need(A.hemi && isCol(A.hemi.sky) && isCol(A.hemi.ground) && amount(A.hemi.intensity, 5), `${w}: hemi needs sky and ground colours and an intensity (0..5).`);
     if ('grade' in A) {
       for (const k of ['shadowTint', 'highlightTint']) if (k in A.grade) need(tri(A.grade[k]), `${w}: grade.${k} must be [r, g, b].`);

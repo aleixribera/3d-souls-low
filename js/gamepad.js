@@ -4,8 +4,10 @@
 // ============================================================================
 // Polled once per rendered frame (see frame() in boot.js). Buttons become codes ('PadRB') fed into the
 // same `input` as keys, so buffering and consuming work unchanged; ACTIONS says what each code does.
-// The left stick gives analog movement (Game.moveInput), the right stick turns the camera, or flicks
-// between targets while locked on. In menus the D-pad or left stick moves, A confirms, B goes back.
+// The left stick gives analog movement (Game.moveInput), the right stick turns the camera (the automatic camera eases
+// back once it rests: CONFIG.mouse.holdTime), or flicks between targets while a boss fight is locked on. In play the
+// buttons are the Batman / Shadow of War layout (js/input.js DEFAULT_ACTIONS); in menus the D-pad or left stick moves,
+// A confirms, B goes back.
 // Button indices of the standard mapping.
 const PAD_BUTTONS = ['PadA', 'PadB', 'PadX', 'PadY', 'PadLB', 'PadRB', 'PadLT', 'PadRT', 'PadBack', 'PadStart',
                      'PadL3', 'PadR3', 'PadUp', 'PadDown', 'PadLeft', 'PadRight'];
@@ -107,7 +109,8 @@ const gamepad = {
       else input.down(c);
     }
     const C = CONFIG.gamepad, rx = this.look.x, ry = this.look.y;
-    if (Game.lock) {
+    this.pushT = Game.lock && Math.hypot(rx, ry) >= C.unlock ? (this.pushT || 0) + dt : 0;
+    if (Game.lock && this.pushT < C.unlockHold) {   // (pass 410) a flick switches; held past `unlock`, the stick takes the camera (Game.stickLook)
       // Flick: a sideways push past `flick` after resting near the centre switches target that way.
       const mag = Math.hypot(rx, ry);
       if (mag < C.flickReset) this.flickArmed = true;
@@ -132,6 +135,26 @@ const gamepad = {
     if (!dir || (this.menuTimer -= dt) > 0) return null;
     this.menuTimer = C.menuRepeat;
     return dir;
+  },
+  // (pass 410, docs/combat-freeflow.md "Inputs") A light rumble on the pad in hand for a blow the player lands, a counter
+  // and a takedown (CONFIG.gamepad.rumble: seconds and strengths), only while it is the device in use and never with
+  // reduced motion. listen() is called once events exist (js/boot.js).
+  rumble(kind) {
+    const R = CONFIG.gamepad.rumble[kind];
+    if (!R || input.device !== 'pad' || (typeof reducedMotion === 'function' && reducedMotion())) return;
+    let p = null;
+    try { p = navigator.getGamepads ? navigator.getGamepads()[this.activeIndex] : null; } catch (e) { return; }
+    const v = p && p.vibrationActuator;
+    if (v && typeof v.playEffect === 'function') {
+      try { const done = v.playEffect('dual-rumble', { duration: R[0] * 1000, strongMagnitude: R[1], weakMagnitude: R[2] }); if (done && done.catch) done.catch(() => {}); }
+      catch (e) { /* a pad without rumble */ }
+    }
+  },
+  listen() {
+    const mine = b => typeof Game !== 'undefined' && b === Game.player;
+    events.on('strike', d => { if (mine(d.attacker) && !d.blocked) this.rumble('hit'); });
+    events.on('parry', d => { if (mine(d.player)) this.rumble('counter'); });
+    events.on('finisher', d => { if (mine(d.player)) this.rumble('takedown'); });
   },
   // A screen that opens under a held stick or D-pad (a run's end while running) takes no step from it until it is let go.
   holdSteps() { this.stepHeld = true; this.menuDir = null; },

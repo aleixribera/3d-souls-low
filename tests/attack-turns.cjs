@@ -23,7 +23,6 @@ function fight(ids, { bots = 1, level = 'corvel', seconds = 30, seed = 4100, mas
   for (let i = 0; i < bots; i++) sim.addBot();
   sim.start('arena', ids[0], ids.slice(1)); sim.setPlayers([]);
   const { Game, players } = sim.inspect(), crowd = G(sim, 'crowd'), ES = G(sim, 'ES');
-  if (mash || idle) for (const p of players) p.inventory.flask.max = p.inventory.flask.count = 0;
   crowd.forLevel = level ? G(sim, 'ALL_LEVELS').find(l => l.id === level) : null; crowd.ruleLevel = undefined;
   const out = { late: 0, minGap: Infinity, busy: 0, busyEach: 0, engaged: 0, lost: 0, blows: 0, targets: new Set() }, was = new Map(), last = new Map();
   const hp = new Map(players.map(p => [p, p.hp]));

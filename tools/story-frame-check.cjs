@@ -104,15 +104,15 @@ function audit(scope) {
     await walk(900);
     const x1 = await page.evaluate(() => Game.player.x);
     step(x1 - x0 > 1, `control is back: the player walks (${(x1 - x0).toFixed(1)} m)`);
-    // Room one: won, a checkpoint. Then a death in room two returns there.
+    // Room one: won, its lantern lit with F (pass 409). Then a death in room two returns there.
     await put(page, 30, 8); await settle(page, 'gb-pair');
+    await page.evaluate(() => { const b = world.bonfires.find(l => l.lantern && l.id === 'gb-pair'); __arena.tests.sim.place(b.spawn.x, b.spawn.z); __arena.tests.sim.step(2); __arena.tests.sim.press('rest'); });
     await page.waitForFunction(() => storyRun.run.checkpoint === 'gb-pair', null, { timeout: 10000 });
-    await page.evaluate(() => { Game.player.inventory.flask.count = 0; });
     await put(page, 60, -10);
     await page.evaluate(() => { const p = Game.player; p.hp = 0; p.setState(PS.DEAD); Game.onPlayerDeath(); });
     await page.waitForFunction(() => Game.player.alive() && Game.player.hp === Game.player.maxHp, null, { timeout: 20000 });
-    const back = await page.evaluate(() => ({ x: Game.player.x, z: Game.player.z, f: Game.player.inventory.flask.count }));
-    step(Math.hypot(back.x - 37, back.z) < 0.5 && back.f === 2, `a death returns to the cleared room with 2 flasks (${back.x.toFixed(1)}, ${back.z.toFixed(1)}; ${back.f})`);
+    const back = await page.evaluate(() => { const b = world.bonfires.find(l => l.lantern && l.id === 'gb-pair'); return { x: Game.player.x, z: Game.player.z, d: Math.hypot(Game.player.x - b.spawn.x, Game.player.z - b.spawn.z) }; });
+    step(back.d < 0.5, `a death returns to the lantern, health full (${back.x.toFixed(1)}, ${back.z.toFixed(1)})`);
     await shot('checkpoint');
     // Room two, then the Captain's hall: his entrance plays on the way in.
     await put(page, 60, 10); await settle(page, 'gb-group');

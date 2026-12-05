@@ -25,8 +25,8 @@ assert.ok(fights.filter(g => g.enemies.length === 3).length <= 2, 'at most two f
 
 assert.equal(boss.enemies[0].enemy, 'bellWarden', 'the Bell Warden is the last zone');
 assert.equal(L.story.twoCheckpoints, true);
-const cps = zones.map((g, i) => g.checkpoint ? i : -1).filter(i => i >= 0);
-assert.equal(cps.length, 2, 'two checkpoints');
+const cps = zones.map((g, i) => g.lantern ? i : -1).filter(i => i >= 0);
+assert.equal(cps.length, 2, 'two lanterns (the checkpoints, pass 409)');
 assert.equal(cps[1], zones.length - 2, 'the second right before the boss');
 assert.ok(cps[0] >= 3 && cps[0] <= zones.length - 5, 'the first mid-level');
 

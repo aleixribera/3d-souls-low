@@ -15,18 +15,16 @@
 //   hitbox); `pose` (an ATTACK_POSES id, js/data/attack-poses.js) draws it from key poses; markers: [{ at: 'windup' |
 //   'active' | 'follow' | 'recovery', t: 0..1 through that phase, hit?: index, event: 'sound' | 'shake' | 'glint', ... }].
 
-// A flask is drunk on the move (pass 85, CONFIG.player.drinkSpeedMul), quicker than before (was 1.3 s), and a landed
-// blow cuts it short.
-const ITEMS = {
-  flask: { name: 'Flask', action: 'flask', useTime: 0.95, heal: 45, healStart: 0.25, healDuration: 0.55, refillOnRest: true },
-};
+// Items used from the inventory (an `action` key; PS.USE_ITEM while used): none since pass 409 (freeflow, Aleix: "Let's
+// make it no magic"): the flask went; health comes back by fighting (CONFIG.rally) and at lanterns.
+const ITEMS = {};
 
 const PLAYER_DEF = {
   name: 'Knight', radius: 0.36,
   look: { scale: 1.0, drawScale: 0.92, bulk: 1.0, color: 0xb59a5a, weapon: 'sword', weaponColor: 0xb8bcc4, model: 'youngPirate',
           visual: { skin: 0x8a867c, skinMetal: 0.15, roughness: 0.7 } },   // helmed knight
   stats: { maxHp: 120 },
-  inventory: [{ item: 'flask', count: 4, max: 4 }],
+  inventory: [],
   // The moveset since the player rework (pass 85, PLAN.md "First, urgent"): no attack costs anything. Pass 173 (PLAN
   // "Last", attacking pays): every blow deals 1.9x what it did (a light about 1% of a boss's bar, was 0.5%), the counter
   // 2.75x a light (was 2.25x), and the Finishing Blow came down to about 8% of a bar (CONFIG.finisher.damage). Poses borrowed from the enemies' (enemyStab, enemySpin, enemyThrust) and the string's are stand-ins until

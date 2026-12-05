@@ -15,7 +15,7 @@ const worldHints = (() => {
   const H = () => CONFIG.hints, $ = id => document.getElementById(id);
   // kind: what it teaches, the action whose key it shows, the word under it.
   // A number key's kind is its key (ABILITY_KEYS); its word is the held ability's name.
-  const KINDS = { attack: { action: 'light', word: 'Attack' }, deflect: { action: 'block', word: 'Deflect' }, dodge: { action: 'roll', word: 'Dash' },
+  const KINDS = { attack: { action: 'light', word: 'Attack' }, deflect: { action: 'counter', word: 'Deflect' }, dodge: { action: 'roll', word: 'Dash' },
     finisher: { action: 'heavy', word: 'Heavy' },   // (pass 279: 'Finisher' read as the Finishing Blow, another key)
     dashAttack: { action: 'light', word: 'Dash attack' }, jumpAttack: { action: 'light', word: 'Jump attack' },
     counter: { action: 'light', word: 'Counter' } };
@@ -48,11 +48,12 @@ const worldHints = (() => {
   events.on('rest', () => { counterBody = null; }); visuals.hooks.stage.push(() => { counterBody = null; });
   events.on('counterOpen', d => { if (mine(d.player) && counterBody !== d.player) { counterBody = d.player; counterHint = true; } });
 
-  // The key as a keycap: the keyboard's key (no mouse button: the hint is for a laptop), or the controller's button.
+  // The key as a keycap: the keyboard's key, the mouse's button for a player using it (pass 410), or the controller's
+  // button. A retired action (no key) shows nothing.
   function keyText(action) {
     const codes = ACTIONS[action];
     if (usingPad()) { const pad = codes.find(isPadCode); return pad ? keyLabel(pad) : ''; }
-    const k = codes.find(isKeyCode) || codes[0];
+    const k = usingMouse() && codes.find(c => c.startsWith('Mouse')) || codes.find(isKeyCode);
     if (!k) return '';
     const label = keyLabel(k);
     return label.length === 1 ? label.toUpperCase() : label;

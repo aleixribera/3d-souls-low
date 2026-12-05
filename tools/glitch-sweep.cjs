@@ -174,6 +174,11 @@ function install({ FOOT, STUCK }) {
       for (const t of list) for (const s of near) {
         if (s.i <= t.i) continue;   // each pair once; a merged mesh's own pieces too (a deck's planks over its board)
         if (t.n.dot(s.n) < 0.999 || Math.abs(t.dd - s.dd) > 0.003) continue;
+        // (pass 404) one material with no texture and no vertex colours: its shading is a function of the world position and
+        // normal alone (js/visuals.js weather() reads vWPos), so both draw the same pixel and nothing flickers (rail tops
+        // under their caps, the caps' own corner wedges round a curved shelf: Mosshorn's three)
+        const tm = matOf(t.o); if (tm === matOf(s.o) && !Array.isArray(t.o.material) && !t.o.instanceColor && !s.o.instanceColor && !tm.vertexColors
+          && !['map', 'normalMap', 'emissiveMap', 'alphaMap', 'aoMap', 'bumpMap'].some(k => tm[k])) continue;
         const u = Math.abs(t.n.y) < 0.9 ? new THREE.Vector3(0, 1, 0).cross(t.n).normalize() : new THREE.Vector3(1, 0, 0).cross(t.n).normalize(), v2 = new THREE.Vector3().crossVectors(t.n, u);
         const A = box(t, u, v2), B = box(s, u, v2), ox = Math.min(A[1], B[1]) - Math.max(A[0], B[0]), oy = Math.min(A[3], B[3]) - Math.max(A[2], B[2]);
         if (ox < 0.05 || oy < 0.05) continue;

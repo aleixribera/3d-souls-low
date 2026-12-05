@@ -8,7 +8,7 @@
 //   on(type, d, t, g) / check(g, t)   done on an event, or polled each step (`t`: the step's scratch, as a lesson's,
 //                plus `n`, a count of its own); either may set `t.hint`, one short line under the card
 //   swings       a straw dummy within its blow's reach of the player swings at them, again and again, while it shows
-//   hurt         the player's health is set to this share of the bar as it begins (a flask to drink, a wound to heal)
+//   hurt         the player's health is set to this share of the bar as it begins (a wound to heal)
 //   dummies      the least number of dummies it needs in lock range (switching target)
 // Each card one short sentence (the design rule book's TYP-04). Nothing here names a time: every timing is the dummies' and the player's own data (pass 312 still tunes them).
 const courseBy = (d, g) => d.attacker === g.player || d.player === g.player;
@@ -54,7 +54,6 @@ const COURSE_STEPS = [
     } },
   { id: 'switch', lesson: 'switch', dummies: 2, text: () => 'Lock on, then move your lock to the next dummy.',
     on: type => type === 'switchTarget' },
-  { id: 'flask', lesson: 'flask', hurt: 0.5, text: () => 'Drink from your flask, even on the move.' },
 ];
 // (pass 362, Aleix: "the ship is not intuitive ... we have to add something that makes the player know it must go there and
 // interact") The course done and its boat's scene over, one last card stays until her helm's chart opens: where to go.
