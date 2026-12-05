@@ -1,0 +1,16 @@
+t 0 s: fight hr-cells wakes, 1 awake; walked 0 s since the last fight's end
+t 6 s: fight hr-cells over in 6 s (peak 1 at once)
+t 13 s: fight hr-flood wakes, 2 awake; walked 6 s since the last fight's end
+t 163 s: fight hr-flood SETTLED by script past 150 s
+t 166 s: fight hr-flood over in 153 s (peak 2 at once)
+t 174 s: fight hr-stair wakes, 1 awake; walked 9 s since the last fight's end
+t 200 s: fight hr-stair over in 26 s (peak 1 at once)
+t 201 s: fight hr-gallery wakes, 2 awake; walked 1 s since the last fight's end
+t 208 s: every foe of hr-gallery went back to its post, the fight not won (it wakes again on the next approach)
+
+fights:
+hr-cells: peak 1 awake, 6 s
+hr-flood: peak 2 awake, 153 s
+hr-stair: peak 1 awake, 26 s
+
+FAIL: Big Bertil, the Gaoler falls, the result: none; 0 deaths; 11818 s on Hook Rock; checkpoints 

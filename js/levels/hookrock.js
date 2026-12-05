@@ -26,7 +26,7 @@
 //   The Lamp Room (y 48)       right before the boss.
 //   The Yard (y 52)            the summit, 40 x 28 m, the lighthouse biting into its east corner: Big Bertil.
 // Fight places are named spots (`SPOTS`); who stands in them is js/levels/hookrock-foes.js, keyed by spot id.
-// Behind #dev until the campaign reaches it (Test grounds: blockout levels); the chart's Hook Rock is still the stand-in room.
+// Reached by every player out of Mosshorn's nave (pass 407, its `mh-out` door); Corvel's chart still offers the stand-in room.
 // Loaded after js/levels/hookrock-foes.js and js/levels/story-greybox.js (it adds itself to STORY_LEVELS).
 const HOOKROCK = (() => {
   const r3 = v => Math.round(v * 1000) / 1000, E = Math.PI / 2;
@@ -192,10 +192,10 @@ const HOOKROCK = (() => {
 
   const start = { x: 0, z: -100 };
   return {
-    id: 'hookrock', layout: 'rooms', alert: true, cull: true, wakeZones: true, blockout: true,
+    id: 'hookrock', layout: 'rooms', alert: true, cull: true, wakeZones: true,
     turns: { at: 1, fighters: 3 },
-    name: 'Hook Rock, block-out',
-    description: 'Big Bertil\'s prison stack in plain stone: climb out of your cell to his yard on the summit.',
+    name: 'Hook Rock',
+    description: 'Big Bertil\'s prison on a rock in the storm. Climb out of your cell to his yard on the summit.',
     help: 'Checkpoints save on their own: the top of the Laundry Stair, the lamp room.',
     wallHeight: 8, gateHeight: 3.2, gateThickness: 0.5,
     atmosphere, rooms, ramps, blocks, props, harbour, views, walk,

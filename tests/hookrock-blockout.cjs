@@ -14,9 +14,11 @@ const { engineContext } = require('../server/headless.cjs');
 const ctx = engineContext({ seed: 5 });
 const run = code => vm.runInContext(code, ctx);
 const L = run("STORY_LEVELS.find(l => l.id === 'hookrock')");
-assert.ok(L && L.blockout === true, 'hookrock is a blockout level');
-const leadsHere = run("ALL_LEVELS.flatMap(l => (l.story && l.story.doors || []).map(d => d.to)).concat(ALL_LEVELS.map(l => l.story && l.story.skip))");
-assert.ok(!leadsHere.includes('hookrock'), 'no door, chart or skip leads players to the block-out');
+assert.ok(L && L.story && L.story.boss === 'giant' && !L.blockout, 'hookrock is a Story level for players, Bertil its boss');
+// (pass 407) Reached in the road's order: Mosshorn's nave door sails on to it, for every player (this context has no #dev).
+const M = run("STORY_LEVELS.find(l => l.id === 'mosshorn')"), out = M.story.doors.find(d => d.id === 'mh-out');
+assert.equal(out && out.to, 'hookrock', `Mosshorn's end sails on to Hook Rock (it sails to "${out && out.to}")`);
+assert.ok(run("!!STORY_LEVELS.find(l => l.id === 'story-giant')"), 'the old stand-in room still loads a save made in it');
 
 const FOES = run('HOOKROCK_FOES'), KINDS = run('HOOKROCK_KINDS');
 const fights = L.gated.filter(g => g.id !== 'hr-bertil');

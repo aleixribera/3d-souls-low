@@ -17,6 +17,7 @@
   {"pattern": "tools/(menu-directions)\\.cjs", "name": "frames {1}", "fail": null},
   {"pattern": "tools/(kit-play)\\.cjs", "name": "play {1}", "fail": "(?m)^page errors:"},
   {"pattern": "tools/(corvel-play|fresh-play)\\.cjs", "name": "play {1}", "fail": "(?m)^\\s+FAIL: "},
+  {"pattern": "tools/island-door\\.cjs", "name": "island door", "fail": "(?m)^\\s+FAIL: "},
   {"pattern": "tools/flash-meter\\.cjs", "name": "flash meter", "fail": "(?m)NOT DONE|not reached|page error"},
   {"pattern": "tools/(several-foes)\\.cjs", "name": "play {1}", "fail": "(?m)^\\s+FAIL: "},
   {"pattern": "tools/(fight-turns)\\.cjs", "name": "sim {1}", "fail": "(?m)FAIL$"},

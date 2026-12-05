@@ -306,8 +306,8 @@ const MOSSHORN = (() => {
         legs: CHASE.map(({ what, ...leg }) => ({ ...leg, hide: leg.hide.map(({ at, r }) => ({ at, r })) })) },
       par: { time: 1080, damage: 360 },
       tries: [3, 6],   // (pass 400) PLAN S5: the tier-2 boss takes a new player 3-6 tries (tools/story-curve.cjs)
-      // Out of the nave's far end, back to sea (a stand-in: the chart of tier 3 comes with its islands).
-      doors: [{ id: 'mh-out', to: 'corvel', x: -24, z: 0, yaw: -E, trigger: [-26, -22, -2, 2] }],
+      // Out of the nave's far end, on to the next island in the road (pass 407: Hook Rock, for every player).
+      doors: [{ id: 'mh-out', to: 'hookrock', x: -24, z: 0, yaw: -E, trigger: [-26, -22, -2, 2] }],
       cutscenes: [
         // The rim: down the hole to the temple, the goal you will circle down to; back to you facing the first fight.
         { id: 'mh-opening', at: 'start', then: { goal: [SPOTS[0].at[0], 49.2, SPOTS[0].at[1]] }, shots: [
