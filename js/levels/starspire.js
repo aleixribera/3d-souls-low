@@ -23,8 +23,9 @@ const STARSPIRE = (() => {
     return P.map(([x, z]) => { const d = Math.hypot(x - c[0], z - c[1]) || 1; return [r3(x + (x - c[0]) / d * g), r3(z + (z - c[1]) / d * g)]; }); };
 
   // ---- The palette: the stolen night. Pale moonstone and silver flags under a deep indigo sky; the lamps' warm gold ----
-  const moon = { floor: 0x9a9aa6, wall: 0x6a6a7c }, flags = { floor: 0x8c8c9e, wall: 0x5e5e72 }, wet = { floor: 0x707282, wall: 0x4c4c5c };
-  const glassFloor = { floor: 0xa0a8c4, wall: 0x66708e }, gallery = { floor: 0xb0a890, wall: 0x6a6450 };
+  // (pass 447) dark stone, so a beam's gold reads on it at the game camera (pale floors drowned it)
+  const moon = { floor: 0x6c6c7c, wall: 0x50506a }, flags = { floor: 0x646478, wall: 0x4a4a60 }, wet = { floor: 0x585a6c, wall: 0x40404e };
+  const glassFloor = { floor: 0x707890, wall: 0x50587a }, gallery = { floor: 0xb0a890, wall: 0x6a6450 };
   // railGuard (as the other islands'): bodies meet every rail 3 m higher than drawn, so no knock or throw clears a rail
   // off the ridge into the cloud.
   const R_ = 'rail', O_ = 'open', railHeight = 1.0, railGuard = 3;
@@ -101,7 +102,8 @@ const STARSPIRE = (() => {
   // at: the spot's centre; y its floor; r its clear radius; trigger the ground that wakes it; from: where the player comes
   // in (foes face it); way: the way on, lit once it is won; lantern: a checkpoint on its way out; lamps: its light
   // (js/lamp-light.js), each `lamp` [x, z, how] standing at the place's edge on a pillar `high` m over its floor.
-  const lamp = (x, z, y, o) => ({ at: [x, z], y, ...o });
+  // widths read by the game camera: a beam wide enough to hold a body or two of the crowd as it passes (`wide`)
+  const wide = 1.3, lamp = (x, z, y, o) => ({ at: [x, z], y, ...o, width: r3(o.width * wide) });
   const SPOTS = [
     { id: 'jetty', at: [0, 6], y: 1, r: 12, from: [-2, -10], trigger: JETTY, way: { x: 4, z: 32, along: 'x', width: 8 },
       lamps: [lamp(15, 6, 6, { turn: 0.45, width: 0.85, reach: 30, arms: 2 })] },

@@ -112,3 +112,18 @@ The block-out (`js/levels/starspire.js` SPOTS; who stands there: `js/levels/star
   because it is Gemini's own theme (light taken, light turned on you) made into the climb, and it asks a question no
   island asked: whether a blow can land at all, decided by a light that moves on its own. Override: if a reader finds
   the glass reads as "foes that block a lot", the beam needs to be louder and the glance plainer.
+- **Pass 447, block-out to playable.** Eleven fights up a rising road (floors climb from the jetty to the gallery), the
+  biggest crowd last, a lantern before the Lamplighter and before Gemini; Stormhold's pier sails here. Walk: every spot
+  walked in and out, both scenes played, Gemini reached (`docs/islands/starspire/blockout/starspire-walk.txt`). Calls:
+  - The night: a near-black indigo sky with the sun under the horizon, a cloud sea far out to each side and below the
+    upper places, none beside the jetty (the first frames had bright puffs filling the view and a gold sky).
+  - Floors: dark stone. On the first pale floors the beam's gold wedge drowned at the game camera (a fresh reader:
+    "a faint pale wash on a pale floor"); dark stone and a louder wedge make the light the brightest thing in a fight.
+  - Beam widths: every lamp a third wider than first set, so a passing beam holds a body or two of the crowd; the
+    reader saw crowds with nobody lit. Override: if fights go flat (everything lit at once), narrow them again.
+  - Glass with no light left (a zone with no lamps whose carrier has fallen, or a foe in no zone) can be broken: the
+    orrery's glass after the Lamplighter falls. Without it the court could never be won (review).
+  - Online: a browser predicts the ring off the glass as the server will judge it, and the server allows a lamp's turn
+    over `CONFIG.lamps.lag` s, so a blow the browser drew in the beam's edge still lands there (review).
+  - Reader (given every earlier island's frames): not a reskin (closest: Aurel's gold mark, Stormhold's night),
+    changes play ("every swing first asks: which foes are in the beam now, and where will it be next").
