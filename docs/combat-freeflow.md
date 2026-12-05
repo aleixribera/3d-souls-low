@@ -3,7 +3,7 @@
 Set with Aleix in a grilling session on 2026-12-05, after v7.307.0 ("Corvel, finished"). His opening: "I think the
 combat and camera should be more like the batman and shadow of war games". It replaces the Souls duel as the game's
 combat; VISION carries the rules, this file the whole design. His answers are quoted; the rest is Main's proposal,
-which he confirmed. Like everything we write, it is a reference: the Loop may change the details if play proves a
+which he confirmed. Every number below (seconds, foe counts, test sizes) is a starting point, never a rule. Like everything we write, it is a reference: the Loop may change the details if play proves a
 better way, never the goals (one system, no magic healing, fair signals, keyboard only).
 
 ## One system for every foe
