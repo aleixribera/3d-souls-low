@@ -1326,6 +1326,7 @@ function validateData({ visual = true } = {}) {
   const Se = AI.search, Vi = CONFIG.vision;
   need(AI.kite >= 0 && AI.kite <= 1 && AI.leashResume > 0 && AI.leashResume <= 1 && Se.speedMul > 0 && nonNeg(Se.arrive) && nonNeg(Se.look) && Se.max > 0,
     'CONFIG.ai: kite must be 0..1, leashResume above 0 and at most 1, search.speedMul and search.max above 0, search.arrive and search.look 0 or more.');
+  need(CONFIG.enemy.returnGiveUp > 0, 'CONFIG.enemy.returnGiveUp (s a foe walking home may get no nearer) must be above 0.');   // (pass 407)
   need(Vi.cone > 0 && Vi.cone <= Math.PI && nonNeg(Vi.near), 'CONFIG.vision: cone must be above 0 and at most pi (rad), near 0 or more.');
   const Pl = CONFIG.player, Mo = Pl.momentum;
   need(Mo && num(Mo.carryTime) && Mo.carryTime > 0 && num(Mo.flowSteer) && Mo.flowSteer > 0 && num(Mo.flowOut) && Mo.flowOut >= 0 && Mo.flowOut <= 1,

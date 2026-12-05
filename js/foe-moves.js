@@ -91,8 +91,15 @@ const FoeMoves = (() => {
   // A step along an arc round the player: `inn` m/s in toward them, `side` m/s round them (+: the bearing grows). The
   // velocity that lands it on the arc after `dt` (a straight step along the tangent would drift it outward).
   function arc(e, player, dist, a, inn, side, dt, out) {
+    // (pass 407) the arc runs round the bodies' true distance: `dist` is less a riot prey's pad (js/riot.js pad, the reach
+    // to a wider body), and aimed at that, every step pulled the foe in by the pad (25-40 m/s into its prey)
+    dist = Math.hypot(e.x - player.x, e.z - player.z);
     const r = Math.max(0.3, dist - inn * dt), b = a + side * dt / Math.max(0.3, dist);
     out[0] = (player.x + Math.sin(b) * r - e.x) / dt; out[1] = (player.z + Math.cos(b) * r - e.z) / dt;
+    // (pass 407) and never faster than the move itself (a net under the above: Hook Rock's riots slid a Turnkey and two
+    // darting Bolters along the Gale Walls at 40 m/s, off its sea side).
+    const top = Math.hypot(inn, side), v = Math.hypot(out[0], out[1]);
+    if (v > top && v > 0) { out[0] *= top / v; out[1] *= top / v; }
     return out;
   }
 

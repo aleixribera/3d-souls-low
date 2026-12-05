@@ -106,7 +106,9 @@ function install() {
       // by script). A player walks up to it: when every foe awake is one of these and the nearest is out of reach, the
       // stick walks the floor's path to it (planned again every 2 s); the bot's hands still swing, block and roll.
       const all = awake(); const near = all.slice().sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0];
-      if (near && all.every(e => e.def.moves && e.def.moves.approach && e.def.moves.approach.style === 'still') && Math.hypot(near.x - p.x, near.z - p.z) > 3.2) {
+      // (pass 407) So with a riot's foes busy with each other (riot.prey): they never come for the player, who joins in.
+      const aloof = e => (e.def.moves && e.def.moves.approach && e.def.moves.approach.style === 'still') || (typeof riot !== 'undefined' && !!riot.prey(e));
+      if (near && all.every(aloof) && Math.hypot(near.x - p.x, near.z - p.z) > 3.2) {
         if (!F.toStill || F.toStill.e !== near || F.t - F.toStill.t > 2) F.toStill = { e: near, t: F.t, path: F.plan([p.x, p.z, p.y], [near.x, near.z, near.y]) || [], k: 0 };
         const P = F.toStill.path; while (F.toStill.k < P.length - 1 && Math.hypot(P[F.toStill.k][0] - p.x, P[F.toStill.k][1] - p.z) < 1.0) F.toStill.k++;
         const q = P[F.toStill.k] || [near.x, near.z], dx = q[0] - p.x, dz = q[1] - p.z, l = Math.hypot(dx, dz) || 1;
@@ -127,6 +129,9 @@ function install() {
     const L = Game.level;
     for (const g of L.gated) { const z = Game.zones.find(q => q.id === g.id); if (!z.gate.open) {
       const a = z.actors.find(e => e.alive()) || z.actors[0];
+      // (pass 407) a live foe away from its post (a riot that drifted, a leash cut short) is walked to where it stands:
+      // the bot stood at an empty post for hours (Hook Rock's gallery, Hushfall's shore)
+      if (a.alive() && Math.hypot(a.x - a.home.x, a.z - a.home.z) > 4) return { id: g.id, to: [a.x, a.z, a.y] };
       return { id: g.id, to: [a.home.x, a.home.z, a.home.y || 0] }; } }
     return null;
   };

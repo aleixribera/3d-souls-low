@@ -196,3 +196,23 @@ sides a riot (7 of 13: flood, gallery, mess, kitchens, gale, bend, landing; the 
   20%; the Hunger 1.7, 23%; Bertil 4.0, 33% (2 blows from one-from-death). It climbs, and Bertil sits in the plan's
   3-6 band for a late island; 401 found lower damage drops him under 2 tries (here damage 1.15, health 2.2: 2.0). Not
   tuned. The Hunger under its 2-4 band is Mosshorn's.
+
+## Ready for players, and the stall (pass 407)
+
+- **The door:** Mosshorn's nave door (`mh-out`) sails on to Hook Rock for every player; the island leaves Test grounds'
+  block-outs ("Hook Rock"). `node tools/island-door.cjs --from=mosshorn --door=mh-out`: Mosshorn won, the player walks
+  into the door, Hook Rock loads in the Story, saved there, its opening plays, console clean (`docs/islands/hookrock/final/door-*`).
+- **The riot's fling** (js/foe-moves.js `arc`): a darting or circling foe aims at a point on an arc round its target,
+  and in a riot it was given the distance less the prey's pad (js/riot.js `pad`), so each step pulled it in by the pad
+  (25-40 m/s); body separation pushed the pair apart and both slid along the Gale Walls, the Turnkey off the sea side, the
+  Bolters onto the next floor. The arc now runs on the true distance, and never faster than the move itself.
+  `.scratch`-style probe (moves per step of hr-gale's three): 179 steps over 0.15 m before, none over 0.3 m after.
+- **Walk-home** (js/enemy.js RETURN, `CONFIG.enemy.returnGiveUp` 4 s): a foe walking home that gets no nearer for 4 s
+  (it walks straight: another floor or a wall between) is set back at home, so a fight is never left unwinnable.
+- **fresh-play's bot** walks to a live foe away from its post (it stood at an empty post for 11,800 s), and joins a
+  riot whose foes are busy with each other (riot.prey) as it already walked up to `still` foes. Flood, kitchens and gale
+  riots were settled by script at 150 s before; now 41-61 s each.
+- `fresh-play --level=hookrock`: stuck 0, Bertil falls, console clean (`docs/islands/hookrock/final/fresh-play.txt`).
+  `camera-walk --level=hookrock` (laptop): 652 m, hidden/cut/jump/stair 0.
+- Boss tries at 64 fights (`tools/story-curve.cjs 64 --level=<id>`), not tuned (freeflow replaces it): Brann 1.1, the
+  Hunger 1.5, Bertil 3.0. Pass 400's 4.0 for the Hunger was 8 fights' noise.

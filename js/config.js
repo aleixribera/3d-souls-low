@@ -397,6 +397,9 @@ const CONFIG = {
            riseTime: 1.5, leapVelocity: 6.5, leapSpeed: 6.5, leapTime: 0.5,
            ambushHop: 2.4,      // (pass 252) a zone's ambusher springing down onto its `drop` rises this many m first, over its cover
            patrolSpeedMul: 0.42, returnSpeedMul: 0.8, homeArrive: 0.6,
+           // (pass 407) a foe walking home that gets no nearer for this many s (it walks straight, so another floor or a wall
+           // between holds it forever and its fight is never won) is set back at home
+           returnGiveUp: 4,
            transition: 3,       // a refilled boss phase's kneel (s) when its phase sets no `transition`
            retreatSpeed: 24,    // a `boss.retreat` leap's top speed (m/s) when it sets no `speed`
            followReach: 1,      // `flank` / `behind` follow-ups reach this many m past the attack's range
