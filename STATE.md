@@ -3,6 +3,7 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
+- Pass 373 (Story, S5 clean slate, 1 of 2): old road, foes, models, tests, drafts out (`docs/clean-slate.md`); check: game loads, Story runs Gull Rock then Corvel, Rush every boss, lobby tests, CI green.
 - 363 (Combat, note 11, 1 of 2): no shield anywhere; two-hand guard; deflects read on 3 levels (`docs/player-363/`). Judge 4/10: guard "arms over head". Next: blade outside his outline.
 - Pass 367 (Story, S5): tier 2 sheets from boss renders (`docs/islands/`); met, for the loop's critique.
 - 362 (Story): notes 4-6 met (readers): dash step used, lit wheel and SET SAIL card (boat 7/10), foe marks named 8-9/10. Open: camera faced away from the boat after its scene (fresh-play).
@@ -79,7 +80,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Broken
 
-- Release (318): red releases (11 of 14) were their commits' red CI (others' breaks, shard 4's punish roll, the reconnect blink). Fixed; a green main CI run now publishes a version players lack (container.yaml catch-up). v7.301-v7.303 live by 00:48 (tag to players 14-16 min, their own CI). Flaky once: reconnect-browser "menu recovery" (friend dropped, local 1 of 3).
+- Release (318): red releases were their commits' red CI; fixed, a green main CI run publishes a version players lack (container.yaml catch-up). Flaky once: reconnect-browser "menu recovery".
 - Not in CI: `lobby-polish-browser` (flaky), `experience-browser` (320x568). Flaky once: `revive` (164). Both Rush smoke flakes hardened (271).
 
 ## Needs Aleix
