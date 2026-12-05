@@ -814,7 +814,7 @@ const CONFIG = {
          toastTime: 3.2, maxToasts: 3, controlsTipsTime: 30,
          controlsTipsFights: 2,   // pass 183: the controls panel shows in a player's first this-many fights, then steps aside
          online: { noticeTime: 7 },
-         text: { restBlocked: 'Enemies too close to rest', controller: 'Best played with a controller',
+         text: { restBlocked: 'Enemies too close to rest', controller: 'Keyboard or controller',
                  // One shows under YOU DIED, at random.
                  deathTips: ['Tip: you have three dashes. Spent, they come back one at a time.',
                              'Tip: dash through a strike as it lands, not before, and counter while time slows.',

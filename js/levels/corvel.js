@@ -266,14 +266,20 @@ const CORVEL = (() => {
   const SPOTS = [
     { id: 'beach', at: [5, -80], y: 0, r: 14, trigger: BEACH, from: [-4, -94], way: { x: 32, z: -61, along: 'x', width: 16 } },
     { id: 'quay', at: [32, -30], y: 0, r: 10, trigger: QUAY, from: [32, -58], way: { x: 35, z: 3, along: 'x', width: 24 } },
-    { id: 'market', at: [60, 20], y: 0, r: 16, trigger: MARKET, from: [35, 6], way: { x: 65, z: 47, along: 'x', width: 14 } },
+    // (pass 338) a checkpoint at the foot of the town stair: without it a new player's death at the stair head or in the
+    // square sent him back to the beach, four fights and two minutes behind (tools/fresh-play.cjs)
+    { id: 'market', at: [60, 20], y: 0, r: 16, trigger: MARKET, from: [35, 6], way: { x: 65, z: 47, along: 'x', width: 14 },
+      checkpoint: { x: 65, z: 41, yaw: 0 } },
     { id: 'stair-head', at: [65, 64], y: 6, r: 10, trigger: TERRACE, from: [65, 56], way: { x: 66, z: 72, along: 'x', width: 30 } },
     { id: 'square', at: [65, 90], y: 6, r: 18, trigger: SQUARE, from: [66, 74], way: { x: 104, z: 87, along: 'z', width: 14 },
       checkpoint: { x: 108, z: 87, yaw: E } },
     { id: 'elite', at: [172, 92], y: 12, r: 20, trigger: CHURCH, from: [142, 87], way: { x: 189, z: 64, along: 'x', width: 14 },
       checkpoint: { x: 189, z: 66, yaw: r3(Math.PI) } },   // on the church square's side of the road's mouth, out of the cliff fight
     { id: 'cliff', at: [189, 38], y: 14.36, yAt: z => r3(16 - 4 * (z - 20) / 44), r: 12, trigger: poly(ROAD), from: [189, 62], way: { x: 189, z: 21, along: 'x', width: 14 } },
-    { id: 'fort', at: [195, -24], y: 16, r: 20, trigger: FORT, from: [189, 16], way: { x: 166, z: -42, along: 'z', width: 20 } },
+    // (pass 338) and one at the head of the pier stair: a death at the pier fight cost the cliff road and the fort again
+    // (five foes, 2-2.5 minutes; tools/fresh-play.cjs died there three times)
+    { id: 'fort', at: [195, -24], y: 16, r: 20, trigger: FORT, from: [189, 16], way: { x: 166, z: -42, along: 'z', width: 20 },
+      checkpoint: { x: 171, z: -42, yaw: r3(-E) } },
     { id: 'dock', at: [124, -42], y: 3, r: 12, trigger: PIER, from: [136, -42], way: { x: 98, z: -44, along: 'z', width: 6 },
       checkpoint: { x: 104, z: -44, yaw: r3(-E) } },
   ];
@@ -327,7 +333,7 @@ const CORVEL = (() => {
     turns: { at: 1, fighters: 3 },   // one attack turn at a time, three foes in a fight at most (CONFIG.turns; pass 311 relies on it)
     name: 'Corvel, burning',
     description: 'The Pillager Captain\'s crew is sacking the harbour town. Cross the island to his ship.',
-    help: 'Checkpoints save on their own as you go: the town square, the church square, the pier.',
+    help: 'Checkpoints save on their own as you go: the market, the town square, the church square, the fort, the pier.',
     wallHeight: 6, gateHeight: 3.2, gateThickness: 0.5,
     atmosphere, townLook, rooms, ramps, blocks, houses, props, harbour,
     start: { ...start, yaw: r3(face(start.x, start.z, [60, -30])) },   // the bay, his ship and the burning town in one view

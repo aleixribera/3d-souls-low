@@ -7,6 +7,10 @@ which R5a and R5 replace).
 ## Story (S4's polish)
 - Found (pass 337, foes met 6/7/7, polish only): the Harpooner's face still a dark blob under his hat and his red
   facings read as smears at the game camera; every foe's health bar sits across his face; skins go one red-brown in the town's light.
+- Found (pass 338, `tools/fresh-play.cjs`, frames `docs/scorecard/now/fresh-*.jpg`): fort foes walk home mid-fight
+  (3 times in a run); scene starts glide from inside walls (`fresh-45-scene-cv-brann-start`, `-48-...gemini-start`);
+  shields and bodies cover the player in 2-3 foe fights (`-41`, `-43`; camera, 335's); the end: Gemini unintroduced,
+  Brann's fall unseen (`-49`); tutorial hit flashes wash out the screen (`-13` to `-15`).
 - Find (pass 321): `js/textures.js` bake keeps a texture's brightness, takes only the tint's hue: dark tints on pale
   textures draw light (Old Hob's beard on `abbeyLinen` skin-orange). Move to dark bases (`ashSoot`, `rotSkin`).
 - Open (pass 278, camera): Corvel's house fronts, balconies and trim are drawn past their collision boxes, so the camera
@@ -48,12 +52,8 @@ which R5a and R5 replace).
 
 ## Combat and online
 - Cut (pass 331): Odo's broken rally read in one strip. The shatter and the crewmate in shot pass; a row showing the break then a later landed rally read as "the shout went through" (`tools/foe-kit-frames.cjs rally`): judge the break and the landed rally as separate rows.
-- Found (pass 262): `tools/touch-check.cjs practice` fails a different step each run (the boss moves between the frame
-  read and the tap): pause the boss, or retry the step.
 - Found (pass 211, 217): spikes strike with no flinch (`loseHp`); a kicked barrel stops at a room seam and passes
   through solids; kit blows give no damage credit online.
-- Other games' names left in code (pass 176): Margit, Malenia, `destined`, Black Blade, Tarnished, Mohg, Morgott and
-  others, mostly comments and old tests; clear, then add to `docs/old-names.txt`.
 
 - Found (2026-12-05, game-feel guides from the gamedev-skills and threejs-game-skills packs, checked against the code;
   the combat rework may have chosen some on purpose, so measure with `tools/feel-compare.cjs` first):
@@ -72,8 +72,6 @@ which R5a and R5 replace).
      with the fight (low health, posture break).
 
 ## Menus
-- Find (267, `tools/menu-perf.cjs --profile`): a fresh browser's first lobby open drops a 100 ms frame; first press 46
-  ms in `audio.init` (P1's).
 - Deferred (pass 228's design-audit, `docs/design-audit/2026-12-03b.md`): F07 (Tutorial buried in More), F08 (which
   mode plays with friends), F11 (Story's Begin says nothing), F16, F17, type scale F20, F22; the lobby's mode stepper
   has no label.

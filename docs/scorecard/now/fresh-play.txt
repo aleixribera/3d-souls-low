@@ -1,0 +1,38 @@
+t 0 s: fight cv-beach wakes, 1 awake; walked 0 s since the last fight's end
+t 23 s: fight cv-beach over in 23 s (peak 1 at once)
+t 30 s: fight cv-quay wakes, 1 awake; walked 7 s since the last fight's end
+t 59 s: fight cv-quay over in 29 s (peak 1 at once)
+t 66 s: fight cv-market wakes, 2 awake; walked 7 s since the last fight's end
+t 104 s: checkpoint cv-market: health full true, heals full 4/4
+t 107 s: fight cv-market over in 40 s (peak 2 at once)
+t 116 s: fight cv-stair-head wakes, 1 awake; walked 9 s since the last fight's end
+t 116 s: forced a death in cv-stair-head (past checkpoint cv-market): the fights before stay won (3), its foes all stand again (true), full health (true), back at the checkpoint 65,41 (true)
+t 118 s: fight cv-stair-head wakes, 1 awake; walked 2 s since the last fight's end
+t 136 s: fight cv-stair-head over in 18 s (peak 1 at once)
+t 140 s: fight cv-square wakes, 1 awake; walked 4 s since the last fight's end
+t 151 s: checkpoint cv-square: health full true, heals full 4/4
+t 154 s: fight cv-square over in 14 s (peak 1 at once)
+t 165 s: fight cv-elite wakes, 2 awake; walked 11 s since the last fight's end
+t 256 s: checkpoint cv-elite: health full true, heals full 4/4
+t 259 s: fight cv-elite over in 94 s (peak 2 at once)
+t 265 s: fight cv-cliff wakes, 2 awake; walked 6 s since the last fight's end
+t 296 s: fight cv-cliff over in 31 s (peak 2 at once)
+t 303 s: fight cv-fort wakes, 3 awake; walked 7 s since the last fight's end
+t 440 s: checkpoint cv-fort: health full true, heals full 4/4
+t 443 s: fight cv-fort over in 140 s (peak 3 at once)
+t 451 s: fight cv-dock wakes, 2 awake; walked 8 s since the last fight's end
+t 523 s: checkpoint cv-dock: health full true, heals full 4/4
+t 526 s: fight cv-dock over in 75 s (peak 2 at once)
+t 536 s: fight cv-brann wakes, 1 awake; walked 10 s since the last fight's end
+
+fights:
+cv-beach: peak 1 awake, 23 s
+cv-quay: peak 1 awake, 29 s
+cv-market: peak 2 awake, 40 s
+cv-stair-head: peak 1 awake, 18 s
+cv-square: peak 1 awake, 14 s
+cv-elite: peak 2 awake, 94 s
+cv-cliff: peak 2 awake, 31 s
+cv-fort: peak 3 awake, 140 s
+cv-dock: peak 2 awake, 75 s
+

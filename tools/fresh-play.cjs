@@ -1,0 +1,323 @@
+'use strict';
+// The fresh player's level 1 (pass 338, docs/level1-rebuild.md): a new save played the way Aleix will in the morning, at
+// desktop size (1280x720), keyboard only, in the real page (headless Edge, Normal):
+//   the title by keys (Story, Begin), Gull Rock's opening, every tutorial step (idle first: the step must wait for the
+//   move, then done through the player's own keys by the course driver), the boat, the helm, Set sail; then the whole of
+//   Corvel with no teleport: the player walks the way (the stick held toward the next point of a path planned on the
+//   walkable floor, A* as tools/camera-walk.cjs), and every fight that wakes is fought by the test bot on the player's
+//   hands (as tools/corvel-play.cjs); a death goes back to the checkpoint and walks in again. To Brann's fall and the result.
+// The game runs on the test clock (stepped at 60 Hz, as the in-page tests do): the same game, and no frame is lost to load.
+// A frame at every beat: docs/scorecard/now/fresh-<nn>-<beat>.jpg, and a log (fresh-play.txt) of what a new player meets:
+//   stuck     no progress along the way for 4 s (the player is moved on to the path's next point, and it is said)
+//   fall      below the level's killY, or a death with no foe awake
+//   fights    each fight's size (foes awake at once at its peak) and time; settled by script past its limit (said so)
+//   quiet     the seconds walked between one fight's end and the next one's start (an empty stretch is a long one)
+//   overlap   two visible pieces of on-screen text whose boxes cross, at each frame
+//   respawn   at the first checkpoint after the first fight past it: a death there brings back its foes, not the ones before
+//   errors    page errors and console errors
+// Exit 1 on a failed step or a page error.
+// Usage: node tools/browser-lock.cjs run <pass> -- node tools/fresh-play.cjs [--no-death] [--limit=<s per fight>]
+require('../tests/low-priority.cjs');
+const fs = require('node:fs');
+const path = require('node:path');
+const { chromium } = require('../tests/browser.cjs');
+const { createServer } = require('../server/index.cjs');
+
+const flags = process.argv.slice(2), flag = n => (flags.find(f => f.startsWith(`--${n}=`)) || '').slice(n.length + 3);
+const out = process.env.OUT ? path.resolve(process.env.OUT) : path.join(__dirname, '..', 'docs', 'scorecard', 'now');
+const LIMIT = +flag('limit') || 150, forceDeath = !flags.includes('--no-death');
+
+// In the page: the planner, the walker and the fighter, all on the test clock.
+function install() {
+  const F = window.__fresh = { log: [], deaths: 0, checkpoints: [], n: 0 };
+  const { sim } = __arena.tests, STEP = CONFIG.step;
+  events.on('playerDeath', () => { F.deaths++; F.died = true; });
+  events.on('storyCheckpoint', d => { F.checkpoints.push(d.zone); F.newCp = d.zone; });
+  const G = 0.5;
+  F.plan = (from, to) => {   // A* over 0.5 m cells of walkable floor (tools/camera-walk.cjs)
+    const p = Game.player, r = p.radius + 0.15, key = (i, j, y) => `${i},${j},${Math.round(y * 2)}`;
+    const fits = (x, z, y) => { const q = { x, z, px: x, pz: z, y, py: y, radius: r, height: p.height, grounded: true }; clampToWorld(q); return Math.hypot(q.x - x, q.z - z) < 0.02; };
+    const y0 = world.floorY(from[0], from[1], from[2] + 1);
+    let goal = null;
+    for (let rr = 0; rr <= 8 && !goal; rr++) for (let di = -rr; di <= rr && !goal; di++) for (let dj = -rr; dj <= rr && !goal; dj++) {
+      if (Math.max(Math.abs(di), Math.abs(dj)) !== rr) continue;
+      const i = Math.round(to[0] / G) + di, j = Math.round(to[1] / G) + dj, y = world.floorY(i * G, j * G, (to[2] ?? 40) + 1);
+      if (y > -1e6 && y > world.killY + 0.3 && fits(i * G, j * G, y)) goal = [i, j];
+    }
+    if (!goal) return null;
+    const start = { i: Math.round(from[0] / G), j: Math.round(from[1] / G), y: y0, g: 0, prev: null };
+    const h = n => Math.hypot(n.i - goal[0], n.j - goal[1]) * G, seen = new Map([[key(start.i, start.j, y0), start]]);
+    const heap = [], f = n => n.g + h(n);
+    const push = n => { n.f = f(n); heap.push(n); let i = heap.length - 1; while (i) { const up = (i - 1) >> 1; if (heap[up].f <= heap[i].f) break; [heap[up], heap[i]] = [heap[i], heap[up]]; i = up; } };
+    const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0;
+      for (;;) { const a = 2 * i + 1, b = a + 1; let m = i; if (a < heap.length && heap[a].f < heap[m].f) m = a; if (b < heap.length && heap[b].f < heap[m].f) m = b; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
+    push(start);
+    let best = null, n = 0;
+    while (heap.length && n++ < 800000) {
+      const c = pop();
+      if (c.closed) continue; c.closed = true;
+      if (c.i === goal[0] && c.j === goal[1]) { best = c; break; }
+      for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
+        if (!di && !dj) continue;
+        const i = c.i + di, j = c.j + dj, x = i * G, z = j * G, y = world.groundAt(x, z, c.y + 0.6);
+        if (!(y > -1e6) || y < world.killY + 0.3 || Math.abs(y - c.y) > 0.6) continue;
+        const k = key(i, j, y), old = seen.get(k), g = c.g + Math.hypot(di, dj) * G;
+        if (old && (old.closed || old.g <= g)) continue;
+        if (!old && !fits(x, z, y)) { seen.set(k, { closed: true }); continue; }
+        const nn = { i, j, y, g, prev: c }; seen.set(k, nn); push(nn);
+      }
+    }
+    if (!best) return null;
+    const pts = []; for (let c = best; c; c = c.prev) pts.push([c.i * G, c.j * G, c.y]);
+    return pts.reverse();
+  };
+  const brain = bot.create(BOT_PROFILES[0]);
+  const awake = () => Game.enemies.filter(e => e.alive() && !e.figure && !e.in('unaware') && e.zone);
+  F.awake = () => awake().length;
+  // the stick: toward the path's next point while walking, the bot's while a foe is awake
+  F.stick = () => {
+    const p = Game.player;
+    if (F.mode === 'fight') { if (p.ctl !== brain.hands) p.ctl = brain.hands; return brain.think(STEP, p, awake(), [], projectiles.live(), null).mv; }
+    if (p.ctl !== input) p.ctl = input;
+    const P = F.path; if (!P || F.k >= P.length) return { x: 0, z: 0, has: false };
+    let q = P[F.k];
+    while (F.k < P.length - 1 && Math.hypot(q[0] - p.x, q[1] - p.z) < 1.0) q = P[++F.k];
+    const dx = q[0] - p.x, dz = q[1] - p.z, l = Math.hypot(dx, dz) || 1;
+    if (F.k === P.length - 1 && l < 0.6) { F.k = P.length; return { x: 0, z: 0, has: false }; }
+    return { x: dx / l, z: dz / l, has: true };
+  };
+  // The next goal: the first fight not won, its first foe's post (Brann's: up the gangway onto his deck).
+  F.next = () => {
+    const L = Game.level;
+    for (const g of L.gated) { const z = Game.zones.find(q => q.id === g.id); if (!z.gate.open) {
+      if (g.id === 'cv-brann') return { id: g.id, to: [87, -50, 5] };
+      const a = z.actors.find(e => e.alive()) || z.actors[0]; return { id: g.id, to: [a.home.x, a.home.z, a.home.y] }; } }
+    return null;
+  };
+  // Run up to `secs` of game; stops early on a beat: a scene starts, a fight wakes or ends, a checkpoint, a death, stuck.
+  F.run = secs => {
+    const p = Game.player, beats = [];
+    for (let i = 0, n = Math.round(secs / STEP); i < n; i++) {
+      const cut = storyCutscene.active, cutId = storyCutscene.id;
+      sim.step(1);
+      F.t = (F.t || 0) + STEP;
+      if (++F.n % 3 === 0) Game.render(1, 3 * STEP);   // the camera, its glides and the HUD's timers move as drawn (every 3rd step: 20 fps)
+      if (storyCutscene.active && storyCutscene.id !== cutId) { beats.push({ kind: 'scene', id: storyCutscene.id }); break; }
+      if (cut && !storyCutscene.active) { beats.push({ kind: 'sceneEnd', id: cutId }); break; }
+      if (storyResult.open) { beats.push({ kind: 'result' }); break; }
+      if (F.newCp) { beats.push({ kind: 'checkpoint', id: F.newCp }); F.newCp = null; break; }
+      if (F.died) { F.died = false; beats.push({ kind: 'death', awake: F.awake(), at: [p.x, p.y, p.z].map(v => +v.toFixed(1)), fall: p.y < world.killY + 1 }); break; }
+      if (storyCutscene.active) continue;
+      const n2 = F.awake();
+      if (F.mode !== 'fight' && n2) { F.mode = 'fight'; F.fight = { t0: F.t, peak: n2, zones: [...new Set(awake().map(e => e.zone.id || e.zone))] }; beats.push({ kind: 'fight', n: n2, zones: F.fight.zones }); break; }
+      if (F.mode === 'fight') {
+        F.fight.peak = Math.max(F.fight.peak, n2);
+        for (const e of awake()) { const id = e.zone.id || e.zone; if (!F.fight.zones.includes(id)) F.fight.zones.push(id); }
+        F.calm = n2 ? 0 : (F.calm || 0) + STEP;
+        if (!n2 && F.calm > 3) { F.calm = 0; const home = F.fight.zones.some(id => { const z = Game.zones.find(q => q.id === id); return z && !z.gate.open; }); F.mode = 'walk'; F.path = null; beats.push(home ? { kind: 'leash', zones: F.fight.zones } : { kind: 'fightEnd', secs: +(F.t - F.fight.t0).toFixed(0), peak: F.fight.peak, zones: F.fight.zones }); F.quiet0 = F.t; break; }
+        if (n2 && !F.fight.settled && F.t - F.fight.t0 > F.limit) { F.fight.settled = true; beats.push({ kind: 'limit' }); break; }
+        continue;
+      }
+      // walking: progress check
+      if (!F.path) { const g = F.next(); if (!g) { beats.push({ kind: 'done' }); break; }
+        F.goal = g; F.path = F.plan([p.x, p.z, p.y], g.to); F.k = 0; F.best = Infinity; F.still = 0;
+        if (!F.path) { beats.push({ kind: 'noPath', goal: g }); break; } }
+      const left = (F.path.length - F.k) + Math.hypot(F.path[Math.min(F.k, F.path.length - 1)][0] - p.x, F.path[Math.min(F.k, F.path.length - 1)][1] - p.z);
+      if (left < F.best - 0.05) { F.best = left; F.still = 0; } else F.still += STEP;
+      if (F.still > 4) { beats.push({ kind: 'stuck', at: [p.x, p.y, p.z].map(v => +v.toFixed(1)), goal: F.goal.id }); F.still = 0; break; }
+      if (F.k >= F.path.length) { F.path = null; }   // at the post and no fight woke: plan again (the next goal)
+      if (p.y < world.killY + 0.5) { beats.push({ kind: 'fall', at: [p.x, p.y, p.z].map(v => +v.toFixed(1)) }); break; }
+    }
+    return beats;
+  };
+  // Every piece of visible on-screen text, and the pairs whose boxes cross (not one inside the other's own box tree).
+  F.overlaps = () => {
+    const els = [...document.querySelectorAll('body *')].filter(e => {
+      if (!e.childNodes.length || ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) return false;
+      const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) return false;
+      for (let v = e; v && v !== document.body; v = v.parentElement) { const s = getComputedStyle(v); if (s.display === 'none' || s.visibility === 'hidden' || +s.opacity < 0.15) return false; }
+      return true;
+    });
+    const hits = [];
+    for (let i = 0; i < els.length; i++) for (let j = i + 1; j < els.length; j++) {
+      const a = els[i], b = els[j]; if (a.contains(b) || b.contains(a)) continue;
+      const r = a.getBoundingClientRect(), s = b.getBoundingClientRect();
+      const w = Math.min(r.right, s.right) - Math.max(r.left, s.left), h = Math.min(r.bottom, s.bottom) - Math.max(r.top, s.top);
+      if (w > 4 && h > 4) hits.push(`"${a.textContent.trim().slice(0, 30)}" x "${b.textContent.trim().slice(0, 30)}"`);
+    }
+    return hits;
+  };
+}
+
+const SECS = `(s => { const { sim } = __arena.tests; for (let i = 0, n = Math.round(s / CONFIG.step); i < n; i++) { sim.step(1); if (i % 3 === 2) Game.render(1, 3 * CONFIG.step); } })`;
+(async () => {
+  fs.mkdirSync(out, { recursive: true });
+  for (const f of fs.readdirSync(out)) if (/^fresh-\d\d/.test(f)) fs.rmSync(path.join(out, f));
+  const app = createServer({ dev: true }); await new Promise(r => app.server.listen(0, '127.0.0.1', r));
+  const url = `http://127.0.0.1:${app.server.address().port}/combat-arena-3d.html#dev`;
+  const browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const failed = [], notes = [];
+  const step = (cond, what) => { if (!cond) failed.push(what); console.log(`  ${cond ? 'ok' : 'FAIL'}: ${what}`); };
+  const note = s => { notes.push(s); console.log('  ' + s); };
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  const page = await ctx.newPage(), errors = [];
+  page.on('pageerror', e => errors.push(e.message.slice(0, 200)));
+  page.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|favicon/.test(m.text())) errors.push('console: ' + m.text().slice(0, 200)); });
+  await page.addInitScript(() => {   // a new save: nothing but the settings a first start writes (lessons on)
+    if (sessionStorage.getItem('fresh')) return; sessionStorage.setItem('fresh', '1');
+    localStorage.clear();
+    localStorage.setItem('combat-arena-3d.settings', JSON.stringify({ graphics: 'normal', volume: 0, lessons: true }));
+    localStorage.setItem('combatArena.showcase', JSON.stringify({ seen: '9.9.9', at: Date.now() }));
+  });
+  let nShot = 0;
+  const shot = async beat => {
+    const name = `fresh-${String(++nShot).padStart(2, '0')}-${beat.replace(/[^a-z0-9-]+/gi, '-')}.jpg`;
+    await page.evaluate(() => { if (Game.manualClock) Game.render(1, CONFIG.step); }); await page.waitForTimeout(120);
+    await page.evaluate(() => { if (Game.manualClock) Game.render(1, CONFIG.step); });
+    await page.screenshot({ path: path.join(out, name), type: 'jpeg', quality: 80 });
+    const ov = await page.evaluate(() => window.__fresh ? __fresh.overlaps() : []);
+    if (ov.length) note(`overlap at ${name}: ${ov.slice(0, 3).join('; ')}`);
+    console.log(`    frame ${name}`);
+  };
+  try {
+    console.log('Fresh player, level 1 (desktop, keyboard)');
+    await page.goto(url); await page.waitForFunction(() => window.__arenaReady && window.__arena.tests && window.__arena.tests.course, null, { timeout: 120000 });
+    await page.evaluate(() => { if (typeof showcase !== 'undefined' && showcase.running) showcase.stop(); Game.showMenu('main'); });
+    await page.waitForTimeout(800); await shot('title');
+    for (let i = 0; i < 8 && await page.evaluate(() => Game.menuItems[Game.selected].name) !== 'Story'; i++) await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => Game.screen === 'storyRun', null, { timeout: 15000 });
+    await page.waitForTimeout(500); await shot('story-menu');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => storyRun.active() && Game.level.id === 'gull-rock' && Game.loading <= 0, null, { timeout: 90000 });
+    step(true, 'a new save: Story, Begin by Enter, Gull Rock loads');
+    // The test clock from here on.
+    await page.evaluate(install);
+    await page.evaluate(`window.__secs = ${SECS}`);
+    await page.evaluate(() => { __arena.tests.sim.begin(); Game.loading = 0; $('loading').classList.remove('show'); });
+    if (await page.evaluate(() => storyCutscene.active)) {
+      await page.evaluate(() => window.__secs(2.5)); await shot('gull-opening');
+      await page.evaluate(() => __arena.tests.sim.until(() => !storyCutscene.active, 20));
+    }
+    await page.evaluate(() => __arena.tests.sim.step(30));   // the course: the driver's own stick (sim.move) while it runs
+    await shot('gull-yard');
+    const ids = await page.evaluate(() => course.steps());
+    for (const [i, id] of ids.entries()) {
+      await page.evaluate(() => window.__secs(0.8));
+      const c = await page.evaluate(() => ({ title: $('lessonTitle').textContent, show: $('lesson').classList.contains('show') }));
+      await page.waitForTimeout(700);   // the card's fade in (0.35 s) runs on the real clock
+      await shot(`tut-${String(i + 1).padStart(2, '0')}-${id}`);
+      const idle = await page.evaluate(() => { const b = course.state.step; window.__secs(4); return b === course.state.step && !course.state.done; });
+      const r = await page.evaluate(id => { if (course.state.step !== id) return { ok: false, now: course.state.step };
+        const ok = __arena.tests.course.do(id); __arena.tests.sim.until(() => course.state.step !== id || course.state.over, 4); return { ok, now: course.state.over ? 'over' : course.state.step }; }, id);
+      step(c.show && idle && r.ok, `tutorial ${id}: card "${c.title}", idle 4 s stays, done by the move (now ${r.now})`);
+    }
+    const boat = await page.evaluate(() => { const { sim } = __arena.tests; const got = sim.until(() => storyCutscene.active && storyCutscene.id === 'gr-boat', 8) >= 0; sim.seconds(1.5); return got; });
+    if (boat) await shot('gull-boat');
+    await page.evaluate(() => { const { sim } = __arena.tests; sim.until(() => !storyCutscene.active, 10); sim.step(10); });
+    const sail = await page.evaluate(() => {
+      const { sim } = __arena.tests, H = Game.level.story.helm, J = Game.level.rooms.find(r => r.id === 'jetty'), G = Game.level.rooms.find(r => r.id === 'gangway');
+      const mid = r => [(r.rect[0] + r.rect[1]) / 2, (r.rect[2] + r.rect[3]) / 2], gw = mid(G), a = J.turn;
+      for (const [x, z] of [[J.rect[0] + 3, mid(J)[1] + 0.3], [gw[0] + Math.sin(a) * 1.6, gw[1] - Math.cos(a) * 1.6], gw, [gw[0] - Math.sin(a) * 2, gw[1] + Math.cos(a) * 2], H.at]) sim.walkTo(x, z, 0.4, 12);
+      sim.step(4); return storyChart.open;
+    });
+    step(sail, 'the boat, then walked to her helm: the chart opens');
+    await shot('gull-chart');
+    await page.keyboard.press('Enter');
+    await page.evaluate(() => { const { sim } = __arena.tests; if (!storyCutscene.active) { storyChart.choose(0); document.querySelector('#storyChart .sail').click(); } });
+    await page.evaluate(() => __arena.tests.sim.until(() => Game.level.id === 'corvel', 20));
+    await page.waitForFunction(() => Game.level.id === 'corvel', null, { timeout: 60000 });
+    for (let i = 0; i < 300 && await page.evaluate(() => Game.loading > 0 || Game.worldWaiting); i++) await page.waitForTimeout(100);   // the real clock: the opening must not play unseen
+    await page.evaluate(() => { Game.worldWaiting = false; Game.loading = 0; $('loading').classList.remove('show'); $('fade').classList.remove('show'); });
+    step(await page.evaluate(() => Game.level.id === 'corvel'), 'Set sail: Corvel loads');
+    // Corvel: the walker and the fighter
+    await page.evaluate(lim => { Game.moveInput = __fresh.stick; __fresh.mode = 'walk'; __fresh.path = null; __fresh.limit = lim; __fresh.t = 0; }, LIMIT);
+    if (await page.evaluate(() => storyCutscene.active)) {
+      await page.evaluate(() => window.__secs(3)); await shot('corvel-landing-view');
+      await page.evaluate(() => window.__secs(4)); await shot('corvel-landing-view-2');
+      await page.evaluate(() => __arena.tests.sim.until(() => !storyCutscene.active, 30));
+    }
+    await page.evaluate(() => window.__secs(0.6)); await shot('corvel-landed');
+    const fights = []; let fight = null, deathForced = false, quietFrom = 0, cpFirst = null, sceneShots = 0;
+    for (let guard = 0; guard < 400; guard++) {
+      const beats = await page.evaluate(() => __fresh.run(30));
+      const t = await page.evaluate(() => __fresh.t);
+      if (!beats.length) {
+        const s = await page.evaluate(() => ({ mode: __fresh.mode, goal: __fresh.goal && __fresh.goal.id, p: [Game.player.x, Game.player.y, Game.player.z].map(v => +v.toFixed(1)) }));
+        console.log(`    t ${t.toFixed(0)} s: ${s.mode} toward ${s.goal} at ${s.p}`);
+        continue;
+      }
+      let b = beats[0];
+      if (b.kind === 'leash') { note(`t ${t.toFixed(0)} s: every foe of ${b.zones.join('+')} went back to its post, the fight not won (it wakes again on the next approach)`); fight = null; continue; }
+      if (b.kind === 'scene') {
+        await page.evaluate(() => window.__secs(0.25)); await shot(`scene-${b.id}-start`);
+        await page.evaluate(() => window.__secs(1.6)); await shot(`scene-${b.id}`);
+        sceneShots++;
+      } else if (b.kind === 'sceneEnd') {
+        console.log(`    scene ${b.id} over at ${t.toFixed(0)} s`);
+      } else if (b.kind === 'fight') {
+        const zoneIds = b.zones.join('+');
+        note(`t ${t.toFixed(0)} s: fight ${zoneIds} wakes, ${b.n} awake; walked ${(t - quietFrom).toFixed(0)} s since the last fight's end`);
+        fight = { zones: zoneIds, t0: t, shot: false };
+        await page.evaluate(() => window.__secs(0.4));
+        const intro = await page.evaluate(() => storyCutscene.active && storyCutscene.id);
+        if (intro) {   // the fight's own scene, from you to him
+          await shot(`scene-${intro}-start`); await page.evaluate(() => window.__secs(1.6)); await shot(`scene-${intro}`);
+          await page.evaluate(() => { const { sim } = __arena.tests; for (let i = 0; i < 1800 && storyCutscene.active; i++) { sim.step(1); if (i % 3 === 2) Game.render(1, 3 * CONFIG.step); } });
+        }
+        await page.evaluate(() => window.__secs(3));
+        await shot(`fight-${zoneIds.replace(/cv-/g, '')}`); fight.shot = true;
+        // The checkpoint check, once: the first fight past the first checkpoint, a death mid-fight
+        if (forceDeath && !deathForced && cpFirst && !zoneIds.includes('brann')) {
+          deathForced = true;
+          const before = await page.evaluate(cp => ({ open: Game.zones.filter(z => z.gate.open).map(z => z.id), cp }), cpFirst);
+          await page.evaluate(() => { const F = __fresh; F.mode = 'walk'; F.path = []; F.k = 0; Game.player.die(); });   // the stick let go
+          await page.evaluate(() => __arena.tests.sim.until(() => Game.player.alive() && !storyCutscene.active, 20));
+          await page.evaluate(() => window.__secs(1));
+          const after = await page.evaluate(z => ({ open: Game.zones.filter(q => q.gate.open).map(q => q.id), back: Game.zones.filter(q => z.split('+').includes(q.id)).every(q => q.actors.every(a => a.alive())),
+            hp: Game.player.hp === Game.player.maxHp, at: [Game.player.x, Game.player.z].map(v => +v.toFixed(0)) }), zoneIds);
+          const cpAt = await page.evaluate(id => { const c = Game.level.gated.find(g => g.id === id).checkpoint; return [c.x, c.z]; }, cpFirst);
+          const home = Math.hypot(after.at[0] - cpAt[0], after.at[1] - cpAt[1]) < 1.5;
+          const line = `a death in ${zoneIds} (past checkpoint ${cpFirst}): the fights before stay won (${after.open.length}), its foes all stand again (${after.back}), full health (${after.hp}), back at the checkpoint ${after.at} (${home})`;
+          step(before.open.every(id => after.open.includes(id)) && after.back && after.hp && home, line); note(`t ${t.toFixed(0)} s: forced ${line}`);
+          await page.evaluate(() => { __fresh.deaths--; }); quietFrom = await page.evaluate(() => __fresh.t);
+          await shot('respawn-at-checkpoint');
+          await page.evaluate(() => { __fresh.mode = 'walk'; __fresh.path = null; __fresh.died = false; });
+          fight = null;
+        }
+      } else if (b.kind === 'fightEnd') {
+        fights.push(`${b.zones.join('+')}: peak ${b.peak} awake, ${b.secs} s`);
+        note(`t ${t.toFixed(0)} s: fight ${b.zones.join('+')} over in ${b.secs} s (peak ${b.peak} at once)`);
+        quietFrom = t; fight = null;
+      } else if (b.kind === 'limit') {
+        note(`t ${t.toFixed(0)} s: fight ${fight ? fight.zones : '?'} SETTLED by script past ${LIMIT} s`);
+        await page.evaluate(() => { for (const e of Game.enemies) if (e.alive() && !e.figure && !e.in('unaware') && e.zone) { e.hp = 0; e.die(); } });
+      } else if (b.kind === 'checkpoint') {
+        const s = await page.evaluate(() => ({ hp: Game.player.hp === Game.player.maxHp, flasks: Game.player.inventory.flask ? Game.player.inventory.flask.count + "/" + Game.player.inventory.flask.max : "none" }));
+        note(`t ${t.toFixed(0)} s: checkpoint ${b.id}: health full ${s.hp}, heals full ${s.flasks}`);
+        if (!cpFirst) cpFirst = b.id;
+        await page.evaluate(() => window.__secs(0.5)); await shot(`checkpoint-${b.id.slice(3)}`);
+      } else if (b.kind === 'death') {
+        note(`t ${t.toFixed(0)} s: death at ${b.at}${b.awake ? '' : ' with no foe awake'}${b.fall ? ' (a fall)' : ''}`);
+        if (!b.awake || b.fall) failed.push(`death outside a fight at ${b.at}`);
+        await page.evaluate(() => __arena.tests.sim.until(() => Game.player.alive() && !storyCutscene.active, 20));
+        await page.evaluate(() => { __fresh.mode = 'walk'; __fresh.path = null; });
+        fight = null;
+      } else if (b.kind === 'stuck') {
+        note(`t ${t.toFixed(0)} s: STUCK at ${b.at} toward ${b.goal}`); await shot(`stuck-${b.goal.slice(3)}`);
+        failed.push(`stuck at ${b.at}`);
+        await page.evaluate(() => { const F = __fresh, q = F.path[Math.min(F.k + 4, F.path.length - 1)]; __arena.tests.sim.place(q[0], q[1], q[2] + 0.5); F.k = Math.min(F.k + 4, F.path.length - 1); });
+      } else if (b.kind === 'fall') { note(`FALL at ${b.at}`); failed.push(`fall at ${b.at}`); await shot('fall'); break; }
+      else if (b.kind === 'noPath') { note(`no path to ${b.goal.id}`); failed.push(`no path to ${b.goal.id}`); break; }
+      else if (b.kind === 'result') { await page.evaluate(() => window.__secs(1)); await shot('win-result'); break; }
+      else if (b.kind === 'done') { await page.evaluate(() => __arena.tests.sim.until(() => storyResult.open, 30)); await shot('win-result'); break; }
+    }
+    const res = await page.evaluate(() => ({ open: storyResult.open, r: storyRun.run.result, deaths: __fresh.deaths, t: __fresh.t, cps: __fresh.checkpoints }));
+    step(res.open, `Brann falls, the result: ${res.r ? `rank ${res.r.rank}, ${res.r.time.toFixed(0)} s` : 'none'}; ${res.deaths} deaths; ${res.t.toFixed(0)} s on Corvel; checkpoints ${res.cps.join(', ')}`);
+    step(!errors.length, `console clean${errors.length ? ': ' + [...new Set(errors)].join(' | ') : ''}`);
+    fs.writeFileSync(path.join(out, 'fresh-play.txt'), [...notes, '', 'fights:', ...fights, '', ...failed.map(f => 'FAIL: ' + f)].join('\n') + '\n');
+  } catch (e) { failed.push(e.message.split('\n')[0]); console.log('  FAIL: ' + e.stack); }
+  finally { await ctx.close(); await browser.close(); app.server.close(); app.close?.(); }
+  console.log(failed.length ? `fresh-play: ${failed.length} failed` : 'fresh-play: all ok');
+  process.exit(failed.length ? 1 : 0);
+})();

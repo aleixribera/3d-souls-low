@@ -57,11 +57,17 @@
     expect.ok(saved === null, 'no Story save written by the draft');
   }));
 
-  test('Corvel: three checkpoints in order, the last right before Brann; a death goes back to the last one reached', () => aside(() => {
+  test('Corvel: five checkpoints in order, the last right before Brann; a death goes back to the last one reached', () => aside(() => {
     start();
     const order = L().gated.map(g => g.id), cps = L().gated.filter(g => g.checkpoint).map(g => g.id);
-    expect.ok(cps.join() === 'cv-square,cv-elite,cv-dock' && order.indexOf('cv-dock') === order.indexOf('cv-brann') - 1,
-      `checkpoints after the town square, the elite and the pier, the last right before Brann (${cps})`);
+    expect.ok(cps.join() === 'cv-market,cv-square,cv-elite,cv-fort,cv-dock' && order.indexOf('cv-dock') === order.indexOf('cv-brann') - 1,
+      `checkpoints after the market, the town square, the elite, the fort and the pier, the last right before Brann (${cps})`);
+    for (const g of L().gated.filter(q => q.checkpoint)) {   // (pass 338) each stands on open floor, out of every fight's ring
+      const c = g.checkpoint, y = world.floorY(c.x, c.z, 40), q = { x: c.x, z: c.z, px: c.x, pz: c.z, y, py: y, radius: Game.player.radius, height: Game.player.height, grounded: true };
+      clampToWorld(q);
+      expect.ok(y > world.killY + 0.3 && Math.hypot(q.x - c.x, q.z - c.z) < 0.02, `${g.id}'s checkpoint (${c.x}, ${c.z}) stands on open floor`);
+      expect.ok(Game.zones.every(z => z.actors.every(a => Math.hypot(a.home.x - c.x, a.home.z - c.z) > 12)), `${g.id}'s checkpoint is 12 m from every foe's post`);
+    }
     const flask = () => Game.player.inventory.flask;
     for (const id of order.slice(0, order.indexOf('cv-elite') + 1)) {
       flask().count = 0; Game.player.hp = 1;

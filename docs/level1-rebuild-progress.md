@@ -22,7 +22,7 @@ x east, z north, y the floor, r the clear radius for foes and camera. Foe counts
 |---|---|---|---|---|---|
 | beach | 5, -80 | 0 | 14 | the landing beach | 1 |
 | quay | 32, -30 | 0 | 10 | the fish quay, 20 m wide | 1 |
-| market | 60, 20 | 0 | 16 | the market at the bay's head | 2 |
+| market | 60, 20 | 0 | 16 | the market at the bay's head; checkpoint at the stair's foot (65, 41) | 2 |
 | stair-head | 65, 64 | 6 | 10 | the terrace at the top of the 14 m town stair | 1 |
 | square | 65, 90 | 6 | 18 | the burning town square; checkpoint at its way out (108, 87) | 2 |
 | elite | 172, 92 | 12 | 20 | the church square; the bell tower falls 15 s in; checkpoint at its way out (189, 66) | 1 (First Mate Odo) |
@@ -35,7 +35,8 @@ Zone ids are `cv-<spot>`. A spot's foes face where the player comes in unless `C
 
 ## Checkpoints
 
-Three, automatic: winning the square, the elite and the pier fight each set the checkpoint there (`checkpoint` on the
+Five, automatic: winning the market (pass 338: at the foot of the town stair), the square, the elite, the fort (pass 338:
+at the head of the pier stair) and the pier fight each set the checkpoint there (`checkpoint` on the
 zone, `js/story-run.js`). Reaching one fills health (pass 310) and flasks; foes before it stay dead; foes after it stand
 again on a death. Test: `node tests/solo-browser.cjs "Corvel"`.
 
