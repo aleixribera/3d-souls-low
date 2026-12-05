@@ -42,6 +42,11 @@ combat and player fixes reach Boss Rush too, its balance held (`tools/rush-curve
    try cool shit out." For this island: at least one Corvel foe whose threat is its movement, not its health.
 10. "I really like the idea of the miniboss in each level. Future levels can even have 2! ... I liked the boosting
     this miniboss does, keep exploring new ideas." (A VISION rule; Corvel's miniboss stays.)
+12. "I don't like how some enemies just walk slightly back and then you can't hit them, they should push you back
+    through attacks, danger, them parrying, blocking, not by moving centimeters out." No foe backs off a few steps
+    to dodge the player's reach. Check: a scripted fight against every Corvel foe type: no foe steps back out of the
+    player's reach more than once per 10 s unless it is a ranged foe keeping its distance or a dash on its tell;
+    foes answer pressure with attacks, blocks and parries (each seen in the log).
 
 ## The player
 

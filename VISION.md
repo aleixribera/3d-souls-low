@@ -89,7 +89,9 @@ side by side, and each should feel like the main event.
     their attacks, innovate, think outside the box, try cool shit out, take inspiration from hundreds of games").
     Every level has a miniboss, some two ("I really like the idea of the miniboss in each level. Future levels can
     even have 2! Really go wild with the enemies"). Each foe stands where it makes sense and never hides another in
-    a scene shot.
+    a scene shot. A foe holds its ground with attacks, danger, blocks and parries, never by stepping just out of reach
+    (Aleix, 2026-12-05: "they should push you back through attacks, danger, them parrying, blocking, not by moving
+    centimeters out").
   - Hard but fair: challenging and rewarding, harder level by level, the foes more varied; never a setback that makes
     the player want to quit. Foes are a real threat on the way, not flies, and the boss is the peak (Aleix,
     2026-12-03, after his first play of Corvel: "The enemies couldn't be any easier, they are flies, but I get to the
