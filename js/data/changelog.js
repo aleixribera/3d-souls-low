@@ -6,6 +6,7 @@
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.300.0', title: 'Straw dummies on Gull Rock', text: 'The yard\'s training dummies are real straw dummies now: a post in a cairn, a bound straw body, a sack head, and a wooden practice arm whose red padded end swings at you.' },
   { version: 'v7.299.0', title: 'Weight and a new yard', text: 'Combat is slower and heavier: every blow commits you, but a dodge or block you press always comes out. Foes punish a whiffed swing. A new tutorial yard teaches every move on straw dummies, one step at a time. Captain Brann, Aldric, the King\'s Blade and Big Bertil are reworked and scarier. Holding a direction runs straight, the counter after a deflect hits the foe you deflected, and the game opens straight on the title.' },
   { version: 'v7.298.0', title: 'Weightier blows', text: 'Your light attack now holds its wind-up a beat before it strikes. The counter cuts past the foe\'s side, where you can see it land with a spark and a flinch. Deflecting a whole string cracks the foe\'s guard, and a heavy blow sends a foe reeling back.' },
   { version: 'v7.297.0', title: 'Camera and the Hunger', text: 'A camera that rounds corners and takes stairs smoothly, fairer fights, a darker town, a scarier Antlered Hunger.' },
