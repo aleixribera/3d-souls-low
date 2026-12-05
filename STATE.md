@@ -3,7 +3,7 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-- Pass 314 (Story): Corvel's foes all Blender, Odo's axe two-handed; judge 6/6 (`docs/story/foes/`). Next: faces.
+- Pass 321 (Story): Corvel foes' faces, pass 1 of 2: judge 4/5/3 (Harp/Brute/Odo); next: Odo's head, Harp size, door clips.
 - Pass 294 (Bosses): Aldric reworked; awaiting Aleix.
 - Pass 317 (Bosses): Ostrey rework 2 met (6/10), v7.302.0.
 - Pass 320 (Bosses): Bell Warden 2 at 5/10, cut.
