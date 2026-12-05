@@ -5564,10 +5564,12 @@
       const sx = Math.round((v.x + 1) / 2 * (W - 1)), sy = Math.round((v.y + 1) / 2 * (H - 1));
       const shot = show => { for (const t of twins) t.visible = show; renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, camera); renderer.readRenderTargetPixels(rt, sx, sy, 1, 1, px); renderer.setRenderTarget(null); return [...px.slice(0, 3)]; };
       const hidden = shot(false), seen = shot(true); rt.dispose();
-      // (pass 259) the pixel turns to the see-through blue: at the player's new drawn size his chest sits over the boss's
-      // bright red coat, so it is the colour that changes, not only the brightness
+      // (pass 259) the pixel turns to the see-through blue, so it is the colour that changes, not only the brightness.
+      // (pass 359) The twin is opaque, so the pixel is its blue whatever the boss wears there. Since pass 353 Brann's coat
+      // is darker with a cold rim, the pixel under it is dark and a little blue (11,7,9 to 13,18,31 by draw state), and a
+      // lead of 60 over its blue sat 0-2 units from failing: the twin's own blue is asked for, and a lead of 40.
       const blue = c => c[2] - Math.max(c[0], c[1]);
-      expect.ok(blue(seen) > blue(hidden) + 60 && Math.abs(seen[0] - hidden[0]) + Math.abs(seen[1] - hidden[1]) + Math.abs(seen[2] - hidden[2]) > 80,
+      expect.ok(blue(seen) > 50 && blue(seen) > blue(hidden) + 40 && Math.abs(seen[0] - hidden[0]) + Math.abs(seen[1] - hidden[1]) + Math.abs(seen[2] - hidden[2]) > 80,
         `the player's chest shows through the boss (${hidden} without, ${seen} with)`);
       Game.render(1, STEP); p.rig.setOpacity(0.5); playerXray.sync(Game);   // posing sets the opacity back each frame: fade it after
       expect.ok(playerXray.showing === 0, 'a body fading out takes its twins with it');
