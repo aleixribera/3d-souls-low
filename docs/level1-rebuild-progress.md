@@ -6,13 +6,12 @@ by each pass on it (Story track; geometry, checkpoints, travel and camera). Foes
 
 ## How it is built
 
-- The new island is its own level, `corvel-isle` (`js/levels/corvel-isle.js`), beside today's `corvel` until it is
-  whole and proven; then it takes Corvel's id and place in the Story (and `js/levels/corvel.js` goes). It borrows
-  Corvel's town look and house kit.
+- Since pass 310c the island is Corvel itself (`js/levels/corvel.js`, id `corvel`), the Story's level 1; the old town
+  (passes 264-306) is retired, in git history. It keeps the old town's look and house kit.
 - Walkable ground: Corvel 7,042 m2, the island 21,060 m2 (3.0x), in open places joined by 14-20 m wide ways.
 - Maps: before `docs/story/level1/map-before.jpg`, after `docs/story/level1/map-after.jpg`
-  (`node tools/corvel-plan.cjs corvel-isle`, then copy `docs/scorecard/now/corvel-isle-plan.jpg`).
-- Frames at the game camera per zone: `node tools/browser-lock.cjs run <n> -- node tools/corvel-frames.cjs isle`
+  (`node tools/corvel-plan.cjs corvel`, then copy `docs/scorecard/now/corvel-plan.jpg`).
+- Frames at the game camera per zone: `node tools/browser-lock.cjs run <n> -- node tools/corvel-frames.cjs`
   writes `docs/scorecard/now/isle-frame-<place>.jpg`.
 
 ## Fight spots (agreed with pass 311)
@@ -38,7 +37,7 @@ Zone ids are `cv-<spot>`. A spot's foes face where the player comes in unless `C
 
 Three, automatic: winning the square, the elite and the pier fight each set the checkpoint there (`checkpoint` on the
 zone, `js/story-run.js`). Reaching one fills health (pass 310) and flasks; foes before it stay dead; foes after it stand
-again on a death. Test: `node tests/solo-browser.cjs "Corvel isle"`.
+again on a death. Test: `node tests/solo-browser.cjs "Corvel"`.
 
 ## Done
 
@@ -64,30 +63,41 @@ again on a death. Test: `node tests/solo-browser.cjs "Corvel isle"`.
   - The quay's sheds lowered: the burning town shows over them from the beach. The fort has guns along its sea walls
     (a new `cannon` prop, js/town.js and js/data/props.js).
 
+- Pass 310c:
+  - The fort is a fort: bare stone walls with merlons (a room's `battlements`), two gate towers either side of the cliff road.
+  - Every scene glides from the player and back (Aleix, 2026-12-05): `js/story-cutscene.js` eases the first shot in from
+    the play camera, as it already eased the last one back, and turns the view on the shortest arc (no whip round).
+    Test: "Story frame: no scene starts or ends on a cut" plays every Story scene.
+  - The swap: the island is `corvel`; the old town, `js/levels/corvel-isle.js` and `tests/suite-corvel-isle.js` are gone.
+    His entrance (`cv-brann`) plays on the gangway; Gemini's scene (`cv-gemini`) on the pier when he falls; then the
+    helm on his deck, the chart, the sail. Pass 309's bounds-first `fit` is in (the same houses, hashed).
+  - Full bot run (`tools/corvel-play.cjs`, taught the island): every fight fought, all steps ok, no deaths, rank B in
+    693 s. The bot won 7 of 10 fights (Brann in 100 s); the market, the square and the fort (2-3 foes) ran out its
+    120 s and were settled by script. Walk from the last checkpoint to each fight after it: 50, 37, 28, 89, 12 m, so
+    checkpoint travel is not needed (the auto-run covers 89 m in about 13 s).
+  - Camera walk (762 m, the stairs walked both ways): hidden 3, cut 5, jump 13, stair 97 (the old town: hidden 194,
+    cut 44, jump 48, stair 17). Stairs are the worst: the 13 m pier stair (a 11 deg turn at x 161) and the town stair.
+  - Pass 304's camera work is dropped: its boxes and its 5 failing tests were the old town's.
+
 ## Next (in order; one slice a pass, each proven in frames)
 
 Linear (Aleix, 2026-12-05: "Quit the shortcuts, remove that idea from your plan, it just confuses, this is now a
 linear game"): one road, no loops or shortcuts back.
 
-1. Merge `corvel-isle` to main once main's CI is green, if pass 310b could not (it is a separate level).
-2. The fort still reads as a town square: its sides are drawn as house fronts. Give it fort walls (plain stone,
-   crenellations, a gate in its north wall where the road comes in) and towers you can see are a fort's.
-3. Travel between reached checkpoints (a signal fire at each checkpoint; a menu of the lit ones), if a playtest shows
-   the walk back is long. With the auto-run it may not be needed: measure the walk from each checkpoint first.
-4. The beach's floor reads as paving: sand (a floor look without tiles) and wrecks on the shore.
-5. The inner cliffs (HILL6/12/16 outlines) are still straight lines seen from the sea: make them organic where they face
+1. The beach's floor reads as paving: sand (a floor look without tiles) and wrecks on the shore.
+2. The inner cliffs (HILL6/12/16 outlines) are still straight lines seen from the sea: make them organic where they face
    the water, without pushing over a lower floor.
-6. Take pass 309's bounds-first `fit` (js/levels/corvel.js) into this file's copy of the house kit (each simulation's
-   setup: 309 measured 140 ms to 60 ms for Corvel).
-7. A full landing-to-boss run with every fight fought by the bot (`tools/corvel-play.cjs` taught the new level's
-   places), and the camera walk's numbers on `corvel-isle`.
-8. Swap: `corvel-isle` becomes `corvel` (tests in `tests/suite-corvel.js`, `tools/corvel-play.cjs` and the frames tool
-   move to the new places), then judges on the frames. Gull Rock's tutorial text on running (hold dash) may need the
-   auto-run added.
+3. The camera on stairs (97 steps over the bar, mostly the pier stair) and Brann's mainmast, which stands between the
+   camera and him on his deck (`docs/scorecard/now/corvel-brann.jpg`).
+4. The bot loses the 2-3 foe fights on time (market, square, fort): with pass 311, check whether a person wins them.
+5. Retarget the old town's tools still on its points: brightness-check, corvel-views, corvel-foe-frames, glitch-sweep,
+   several-foes, camera-clips, perf-bench's Corvel stop.
+6. Brann's entrance plays on the whole gangway even with the pier pair still up (there are no gates): fine for a
+   linear road, but a run past them reaches him with two foes behind.
 
 ## How to run and measure
 
 - Data check: `node -e` with `server/headless.cjs` `engineContext()` and `validateData({ visual: false })` (see
   `.scratch/isle-check.cjs` in pass 310's commit message), or load the page with `#dev`.
 - Frame rate on the Fedora laptop: `remote-test node tools/isle-fps.cjs` (median and p99 frame times per place).
-- Camera walk: `node tools/browser-lock.cjs run <n> -- node tools/camera-walk.cjs --level=corvel-isle --no-shots`.
+- Camera walk: `node tools/browser-lock.cjs run <n> -- node tools/camera-walk.cjs --no-shots` (a fight: `--fight=cv-fort`).

@@ -22,6 +22,17 @@ const storyCutscene = (() => {
   const SKIPPERS = ['light', 'heavy', 'roll', 'jump'];
   const v3 = (a, b, k, out) => out.set(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k);
   const ease = k => k * k * (3 - 2 * k);
+  // A glide between two camera poses: the position along the line, the view turned on the shortest arc (its look point
+  // at a blended distance), so it never whips round when the two look points pass near the camera. No allocation.
+  const dA = new THREE.Vector3(), dB = new THREE.Vector3(), fullQ = new THREE.Quaternion(), turnQ = new THREE.Quaternion(), noTurn = new THREE.Quaternion();
+  function blend(posA, lookA, posB, lookB, k, outPos, outLook) {
+    dA.subVectors(lookA, posA); dB.subVectors(lookB, posB);
+    const la = dA.length() || 1, lb = dB.length() || 1;
+    dA.divideScalar(la); dB.divideScalar(lb);
+    fullQ.setFromUnitVectors(dA, dB); turnQ.slerpQuaternions(noTurn, fullQ, k);
+    dA.applyQuaternion(turnQ).multiplyScalar(la + (lb - la) * k);
+    outPos.lerpVectors(posA, posB, k); outLook.addVectors(outPos, dA);
+  }
 
   function readSeen() {
     if (seen) return seen;
@@ -84,7 +95,10 @@ const storyCutscene = (() => {
   function placeThen(def) {
     const P = Game.player, then = def.then;
     if (P && then && P.alive()) {
-      if (then.at) { P.x = P.px = then.at[0]; P.z = P.pz = then.at[1]; P.y = P.py = world.floorY(P.x, P.z, P.y); }
+      if (then.at) {   // onto a floor up to a step above (a gangway's head); none found keeps the height
+        P.x = P.px = then.at[0]; P.z = P.pz = then.at[1];
+        const y = world.floorY(P.x, P.z, P.y + 2); if (Number.isFinite(y)) P.y = P.py = y;
+      }
       const yaw = then.yaw ?? (then.goal ? Math.atan2(then.goal[0] - P.x, then.goal[2] - P.z) : P.yaw);
       P.yaw = P.pyaw = yaw; P.vx = P.vz = 0;
     }
@@ -136,8 +150,7 @@ const storyCutscene = (() => {
       v3(s.from, s.to, k, c.pos);
       v3(s.look, s.lookTo || s.look, k, c.look);
       if (cur.shot === 0 && cur.lead && cur.t < cur.lead.time) {   // the glide in from the play camera
-        const g = ease(cur.t / cur.lead.time);
-        c.pos.lerpVectors(cur.lead.pos, c.pos, g); c.look.lerpVectors(cur.lead.look, c.look, g);
+        blend(cur.lead.pos, cur.lead.look, c.pos, c.look, ease(cur.t / cur.lead.time), c.pos, c.look);
       }
       const line = s.line || '';
       if (overlay.line.textContent !== line) overlay.line.textContent = line;
@@ -152,7 +165,7 @@ const storyCutscene = (() => {
       if (cur.from) {   // the glide back: from the last shot's camera to the play camera's, eased
         cur.glide += dt;
         const k = ease(clamp(cur.glide / S().glide, 0, 1));
-        c.pos.lerpVectors(cur.from.pos, cur.to.pos, k); c.look.lerpVectors(cur.from.look, cur.to.look, k);
+        blend(cur.from.pos, cur.from.look, cur.to.pos, cur.to.look, k, c.pos, c.look);
         const bar = `${(11 * (1 - k)).toFixed(2)}vh`;   // the bars draw back with it, on the game's clock (a pause holds both)
         for (const b of overlay.bars) b.style.height = bar;
         if (cur.glide >= S().glide) { finish(false); return false; }

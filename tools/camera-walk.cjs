@@ -22,7 +22,7 @@
 // docs/scorecard/now/camera-<name>[-<tag>].mp4 (a fight records all of it). --lock: a foe walks the path 3.5 m ahead
 // of the player (its own fighting held), locked on, so a corner is turned in lock-on.
 // Usage: node tools/browser-lock.cjs run <pass> -- node tools/camera-walk.cjs [--level=corvel|gull-rock] [--phone]
-//   [--no-shots] [--at=1200,3400] [--tag=before] [--fight=cv-ambush --secs=25] [--clip=stairs --from=900 --to=1500] [--lock]
+//   [--no-shots] [--at=1200,3400] [--tag=before] [--fight=cv-elite --secs=25] [--clip=stairs --from=900 --to=1500] [--lock]
 require('../tests/low-priority.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -40,12 +40,16 @@ const BARS = { hidden: 0, cut: 0, jump: 0, stair: 0, off: 0, small: 0, veiled: 0
 // The way, in order: points the player walks to (x, z), each reached by the planned path. A stair is walked down and
 // back up: its two ends (js/levels/<level>.js `ramps`, 2 m out onto the floors they join).
 const ROUTES = {
-  corvel: [[33, -48], [45.6, -39], [57, 2], [79, 23.5], [79, 37], [79, 23.5], [79, 37], [80, 39], [36, 46.4],
-    [37.2, 62.6], [41.8, 75.9], [37.2, 62.6], [41.8, 75.9], [40.8, 75.6], [60.5, 79], [60.5, 90.5], [73.5, 91.5],
-    [81.5, 92.6], [81.5, 78.4], [81.5, 92.6], [74.5, 93], [121.5, 91], [143.8, 41.7], [143.8, 15.7], [143.8, 41.7], [143.8, 15.7], [131, 4]],
-  // (glitch-sweep FIGHTS) each fight's way in: x, z, floor y, facing
-  fights: { 'cv-quay': [45.6, -39, 0, 0.5], 'cv-market': [57, 2, 0, 1.1], 'cv-rope': [80, 37, 4, -Math.PI / 2], 'cv-ambush': [36, 46.4, 4, 0],
-    'cv-well': [40.8, 75.6, 8, 0], 'cv-church': [74.5, 93, 12, 0.6], 'cv-loot': [121.5, 91, 12, Math.PI / 2] },
+  // (pass 310c) the big island: the beach, the quay, the market, up the stair (and down and up again) to the square,
+  // the street up to the church, the elite's yard, down the cliff road (and back up and down) past the fort's gate,
+  // the fort, down the pier stair (and up and down again), the pier, up the gangway onto his deck.
+  corvel: [[-6, -92], [5, -80], [32, -30], [60, 20], [65, 44], [65, 60], [65, 44], [65, 60], [65, 90], [102, 87], [142, 87],
+    [172, 92], [189, 66], [189, 18], [189, 66], [189, 18], [195, -24], [168, -42], [135, -42], [168, -42], [135, -42],
+    [124, -42], [102, -44], [90, -44], [87, -50]],
+  // each fight's way in: x, z, floor y, facing (12 m from its first foe toward the way out of the fight before)
+  fights: { 'cv-beach': [-1, -87.4, 0, 0.5], 'cv-quay': [32, -39, 0, 0], 'cv-market': [48.3, 15.7, 0, 0.8], 'cv-stair-head': [65, 54.5, 6, 0],
+    'cv-square': [63.9, 82.2, 6, -0.2], 'cv-elite': [160.1, 95.3, 12, 1.4], 'cv-cliff': [187.9, 53.9, 14, -3], 'cv-fort': [193.2, -6.1, 16, 3],
+    'cv-dock': [133.5, -39.1, 3, -1.5], 'cv-brann': [95.5, -46.5, 5, -2.4] },
   'gull-rock': [[2.5, 0.5], [6, -2], [13, -2], [6, 5], [2.5, 0.5]],   // (pass 313) the yard, round its dummies
 };
 

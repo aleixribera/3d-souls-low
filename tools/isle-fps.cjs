@@ -1,13 +1,13 @@
 'use strict';
-// The big island's frame rate (pass 310, js/levels/corvel-isle.js; Aleix: "locked 60 fps on the laptop"): headless
+// The big island's frame rate (pass 310, js/levels/corvel.js; Aleix: "locked 60 fps on the laptop"): headless
 // Chromium on Normal at 1280x720, 1x, the player standing at each place's way in looking into it (the frames tool's
 // places), its foes awake; 4 s of real frames each after a 1.5 s settle, two rounds. Prints, per place, the median frame
 // time, the 99th-percentile one and the share of frames over 20 ms; exit 1 past 17.5 ms median or 2% over 20 ms.
-// Run it where it counts, on the Fedora laptop: remote-test node tools/isle-fps.cjs [--level=corvel-isle]
+// Run it where it counts, on the Fedora laptop: remote-test node tools/isle-fps.cjs [--level=corvel]
 require('../tests/low-priority.cjs');
 const { chromium } = require('../tests/browser.cjs');
 const { createServer } = require('../server/index.cjs');
-const level = (process.argv.find(a => a.startsWith('--level=')) || '--level=corvel-isle').slice(8);
+const level = (process.argv.find(a => a.startsWith('--level=')) || '--level=corvel').slice(8);
 // --probe: at the given places (--only=fort,deck), the same 4 s again with one thing taken away each time, to find
 // what the frame time goes on: shadows, far meshes (over 90 m from the camera), point lights, points and sprites.
 const probe = process.argv.includes('--probe'), only = ((process.argv.find(a => a.startsWith('--only=')) || '').slice(7)).split(',').filter(Boolean);

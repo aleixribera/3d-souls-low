@@ -174,7 +174,8 @@
   // Every scene of every Story level, played from the play camera: its first frame is the play camera, it never moves
   // faster than a glide on the way out of play or back in, and the play camera that follows starts where it left off.
   test('Story frame: no scene starts or ends on a cut; the camera glides from the player and back', () => aside(() => {
-    const c = Game.cam, P = new THREE.Vector3(), Q = new THREE.Vector3(), cap = 3;   // m per 1/60 s step: a cut jumps further
+    const c = Game.cam, P = new THREE.Vector3(), Q = new THREE.Vector3(), cap = 3, turnCap = 6;   // m and degrees per 1/60 s step: a cut jumps further
+    const aim = (pos, look) => new THREE.Vector3().subVectors(look, pos).normalize(), turn = (a, b) => THREE.MathUtils.radToDeg(a.angleTo(b));
     for (const L of A.ALL_LEVELS.filter(l => l.story && (l.story.cutscenes || []).length)) {
       Game.startLevel(L.id); sim.begin();
       for (const cut of L.story.cutscenes) {
@@ -188,16 +189,16 @@
         expect.ok(c.pos.distanceTo(P) < 0.05 && c.look.distanceTo(Q) < 0.05, `${L.id} ${cut.id}: opens on the play camera (${c.pos.distanceTo(P).toFixed(2)} m)`);
         let worst = 0, where = '', shot = 0, n = 0;
         for (; n < 60 * 120; n++) {
-          P.copy(c.pos);
+          P.copy(c.pos); Q.copy(c.look);
           const on = storyCutscene.step(CONFIG.step);
-          const d = c.pos.distanceTo(P);
-          if ((storyCutscene.shot === shot || !on) && d > worst) { worst = d; where = storyCutscene.gliding ? 'the glide back' : `shot ${shot} at ${storyCutscene.shotTime.toFixed(2)} s`; }
+          const d = Math.max(c.pos.distanceTo(P), turn(aim(P, Q), aim(c.pos, c.look)) * cap / turnCap);   // where it stands and where it looks (in degrees, scaled to the cap)
+          if ((storyCutscene.shot === shot || !on) && d > worst) { worst = d; where = (storyCutscene.gliding ? "the glide back" : `shot ${shot} at ${storyCutscene.shotTime.toFixed(2)} s`) + ` [step ${n}, moved ${c.pos.distanceTo(P).toFixed(2)} m, now shot ${storyCutscene.shot}]`; }
           shot = storyCutscene.shot;   // a cut between two of its own shots is the scene's own (not into or out of play)
           if (!on) break;
         }
-        P.copy(c.pos); Game.updateCamera(CONFIG.step, false);
-        const after = c.pos.distanceTo(P);
-        expect.ok(!storyCutscene.active && worst < cap && after < 0.5, `${L.id} ${cut.id}: no jump on the way in or back (fastest ${worst.toFixed(2)} m a step in ${where}; ${after.toFixed(2)} m into play)`);
+        P.copy(c.pos); Q.copy(c.look); Game.updateCamera(CONFIG.step, false);
+        const after = Math.max(c.pos.distanceTo(P), turn(aim(P, Q), aim(c.pos, c.look)) * cap / turnCap);
+        expect.ok(!storyCutscene.active && worst < cap && after < 0.5, `${L.id} ${cut.id}: no jump on the way in or back (fastest ${worst.toFixed(2)} of ${cap} a step in ${where}; ${after.toFixed(2)} into play; metres, or degrees / 2)`);
       }
     }
   }));

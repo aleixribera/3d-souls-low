@@ -26,6 +26,6 @@ const MUSIC = {
     boss:    { file: 'boss-pirate-battle.mp3', gain: 1, title: 'A boss fight: brass, drums and strings' },
   },
   cues: { title: 'title', level: 'island', boss: 'boss', arena: 'boss' },
-  levels: { 'gull-rock': 'island', corvel: 'raid', 'corvel-isle': 'raid' },
+  levels: { 'gull-rock': 'island', corvel: 'raid' },
   bossLevels: {},
 };
