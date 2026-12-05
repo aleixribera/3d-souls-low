@@ -90,5 +90,6 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 - `stature` (js/bodykit.js, 328) off: Aldric, Castellans, Hollis, Kindling Tree, Oswin, Ringer, Gemini (not King's Blade, Hunger: by design).
 - Camera, left by 348: Gemini's start (stern house), market low wall, gangway head 2 hidden steps, halftone inner lines (`docs/camera.md`).
 - Found (pass 347): a Brute's door swing still passes through a Harpooner beside him (glitch-sweep `foeInside`, dock, noisy 6-64 a run).
-- Cut (pass 353): Brann scary 4/4/4 (after preferred 3/3). Left: Cleave, Cuts wind-ups one pose; Cleave lands sideways; cuts unseen; ~2x player; Leap lands on camera.
-- Cut (pass 379): Hunger 4-leg moves: 0/3 "ape" (`docs/bosses/hunger-379/`).
+- Cut (pass 353): Brann scary 4/4/4. Left: Cleave, Cuts wind-ups one pose; Cleave lands sideways; cuts unseen; ~2x player; Leap lands on camera.
+- Cut (pass 379): Hunger 4-leg moves: 0/3 "ape".
+- Cut (pass 394): Mosshorn's own foe kinds (data).
