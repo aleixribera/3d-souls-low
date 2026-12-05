@@ -10,8 +10,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 362 (Story): notes 4-6 met (readers): dash step used, lit wheel and SET SAIL card (boat 7/10), foe marks named 8-9/10. Open: camera faced away from the boat after its scene (fresh-play).
 - 337/340 (Story): level 1 foes met 6/7/7; bars and tells over each foe's top (`docs/story/foes/`).
 - 294 (Bosses): Aldric reworked; awaits Aleix.
-- 358, 360 (Bosses): looks cut 5/5/5: Bertil "a toy", Agathe "a stiff tube" (BACKLOG).
-- 313/315 (Story): tutorial met, Gull Rock a yard (`js/course.js`).
+- 358, 360 (Bosses): Bertil, Agathe looks cut 5/10 (BACKLOG).
 - Story: S1-S3, S7 met; S4 under way; S5 recipe met (365); S5 tools (366).
 - Aleix's notes (`docs/story/aleix-play-2026-12-04.md`): 1-9, 16, 17, 19 met (272-279).
 - Notes 12-13 part (283): no gates, ways lit, scenes glide back to the goal's glow, ship scene after each boss
@@ -20,6 +19,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - Combat: 319, 325, 326, 327, 331 unreleased; 331 foe marks: bash 3/3, rope 3/3, rally break cut.
 - Pass 329 (Story): groups tuned; next `docs/level1-rebuild-progress.md`. Broken: `corvel-foe-figures` (334 Brute tris).
 - S4 left: notes 11-13, 15; judges; popup. UI style met (323).
+- 376 (Bosses): Bell Warden rebuilt, judges 4-5: cut. On `wip/pass-376` (CI red).
 - S4b: Antlered Hunger (288; 375 met to Mosshorn's sheet), Bertil (289, 358), King's Blade (291, BACKLOG). 9 to go.
 - Judge won: Agathe, Ringer, Tree, Gemini, Ostrey, Hollis, Oswin, Castellans, Bertil.
 - Speed (301): P1 2/2. Open: Gull Rock first frame, card (`docs/speed.md`). Tests: `docs/test-time.md` (368).
