@@ -53,6 +53,7 @@ const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
       if (storyCutscene.active) storyCutscene.stop();
       Game.worldWaiting = false;
       const z = Game.zones.find(q => q.id === 'cv-beach'), e = z.actors[0], p = Game.player;
+      for (const t of z.actors.slice(1)) { t.hp = 0; t.die(); }   // (pass 426) the Harpooner alone: his dock hands down, so no thug's blow cuts a press short
       p.x = p.px = e.home.x; p.z = p.pz = e.home.z - 6; p.y = p.py = world.floorY(p.x, p.z, e.home.y);
       p.vx = p.vz = p.vy = 0; p.yaw = p.pyaw = 0; Game.updateCamera(0, true);
       const rec = window.__rec = { states: new Set(), events: new Set(), yaws: [] };
