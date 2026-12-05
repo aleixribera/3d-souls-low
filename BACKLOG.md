@@ -5,8 +5,8 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 which R5a and R5 replace).
 
 ## Story (S4's polish)
-- Cut (pass 330): Corvel's foes at a shipped game's bar (6/10), judges 3/4/4: Harpooner a stiff mannequin near the
-  player's size on screen, Brute a red mass behind a flat door, Odo a dark lump; frames still read the door in the player.
+- Pass 334 gaps (foes pass 2; `docs/story/foes/foe-*-stand.jpg`), judges 4/5/5: Harpooner one flat yellow, no
+  coat layers, face a blob; Brute's door a flat bright-blue slab (grain, wear, thickness); Odo's fringe noisy, legs thin.
 - Find (pass 321): `js/textures.js` bake keeps a texture's brightness, takes only the tint's hue: dark tints on pale
   textures draw light (Old Hob's beard on `abbeyLinen` skin-orange). Move to dark bases (`ashSoot`, `rotSkin`).
 - Open (pass 278, camera): Corvel's house fronts, balconies and trim are drawn past their collision boxes, so the camera

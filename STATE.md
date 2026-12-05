@@ -5,7 +5,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 ## Now
 - Pass 335 (Combat camera): pass 2 of 2; check: locked foe not covered (`lock-camera` cover), gangway hidden <= 4, keys 0 deg, jerk at 325.
 - 324 (Story): S4 off the ground met, at the line.
-- Pass 330 (Story): Corvel foes' look 2/2: judges 3/4/4, cut; door stops at the player (`door-probe`).
+- Pass 334 (Story): level 1 foes rebuilt, 1 of 2: judges 4/5/5, 6/10 not met; next BACKLOG `Pass 334 gaps`.
 - Pass 294 (Bosses): Aldric reworked; awaiting Aleix.
 - Pass 317 (Bosses): Ostrey rework 2 met (6/10), v7.302.0.
 - Pass 332 (Bosses): `stature` 2 of 2 cut: shaped legs, necks, fitted coat; Warden 5/5/5, Ostrey 4/4/5 (`docs/bosses/stature-332.jpg`).
