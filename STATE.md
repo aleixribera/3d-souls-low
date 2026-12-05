@@ -6,7 +6,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 436 (S5 Wreck Throne): building; fresh-play to the boss.
 - 433 (S5 Aurel): building.
 - 431 (S5 Frostgate): building.
-- 422 (Freeflow tutorial): part. Course redone to the takedown on a thug; no combo-full mark (420 HUD); Corvel transfer unproven.
+- 422+430 (Freeflow tutorial, Corvel proof): part. Judge played (`tools/judge-play.cjs`): TUTORIAL, VERBS, FUN pass; CLEAR fail (crowd camera).
 - 428 (Freeflow combo): part. Upright cuts grow with the count; ANIM, GROWTH, HUD 3/3, STUN 1/3 (BACKLOG Cut 428).
 - 408 (Freeflow attack): met. No lock-on, zip, `signal` on all attacks.
 - 412+421 (Freeflow camera, 2 of 2): met. Crowd wide, duel/boss close, sidestep, note 13; circlers in frame, 0 blind blows; pier stair clean.
@@ -24,7 +24,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
   (`tests/way-finding.cjs`); open: reader 7/13, squares.
 - Notes 18, 10, mashing (282); movement 2 (305).
 - 419 (S5 Hook Rock look): met.
-- 426 (Corvel's foes, 1 of 2): none met. Thug crowds, door Brute out; Hauler WALL fixed, FUN open (camera, BACKLOG); verbs unproven.
+- 426 (Corvel's foes, 1 of 2): Thug crowds, door Brute out; Hauler WALL fixed, FUN pass (430).
 - S4 left: notes 11-13, 15; judges; popup. UI style met (323).
 - S4b: Antlered Hunger (288; 375 met to the sheet; 379 four legs, moves cut), Bertil (289, 358), King's Blade (434 wip), Ostrey (435 `wip/pass-435`). 9 to go.
 - Judge won: Agathe, Ringer, Tree, Gemini, Ostrey, Hollis, Oswin, Castellans, Bertil
