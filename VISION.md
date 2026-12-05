@@ -54,13 +54,11 @@ side by side, and each should feel like the main event.
   it build the pancake island"), with a `Call:` line. Nothing old steers a new island: old levels, old foes, old
   references and drafts that are not the new world are removed, not left to copy ("clean everything that can
   influence future islands, all references, old levels, old enemies, etc").
-  Islands grow: each has more foes in all than the one before, and as the count grows so does the number of foe
-  kinds, so a bigger island never goes stale (Aleix, 2026-12-05: "each island gets bigger than the last in terms of
-  total enemies, eventually, once islands get more enemies, add one more type of enemy to not make it become
-  stale"). How many kinds an island has is the loop's pick for that island, two or ten ("some might just be a
-  2-enemy type if the loop chooses that's the best option, while others could have 10"), never a number fixed up
-  front: it falls out of the level's design and changes while the island is built ("it's not a fixed number, it is
-  just a consequence of level design"). The same holds for the foe total. Combat and bosses come first; the story is secondary and never forced, told the way an action anime tells it.
+  Islands grow: each has more foes in all than the one before (Aleix, 2026-12-05: "each island gets bigger than the
+  last in terms of total enemies"). The number of foe kinds has no link to that count: it falls out of each island's
+  design, is the loop's pick and changes while the island is built ("Clear distinction: More enemies, correct. NOT
+  MORE ENEMY TYPES ... the 12th island might have 7873425 enemies, and only 2 enemy types, and the first island
+  might have 3 enemies with 3 enemy types, that's fine"). Combat and bosses come first; the story is secondary and never forced, told the way an action anime tells it.
   - The same player combat as Boss Rush.
   - Bosses are villains with big personalities. The key ones are met early, in a scene that makes the player want to
     go and beat them; others are found and beaten within their own level, as most villains in a long anime are.
