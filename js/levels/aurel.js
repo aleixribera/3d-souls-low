@@ -90,14 +90,14 @@ const AUREL = (() => {
     // Call: each end runs IN m into its place (o.in): where a place's curved rim met a street's side at a graze, its wall
     // stood inside the street (the data check, pass 433); those two streets run further in, where the others' walls would.
     const IN = o.in || 3, look = o.look || paving;
-    const flat = (pid, t0, t1, y) => { const R = { ...piece(pid, t0, t1, look), y, open: true, height: 8, edges: { n: W_, s: W_, e: 'open', w: 'open' }, railHeight, railGuard };
+    const flat = (pid, t0, t1, y) => { const R = { ...piece(pid, t0, t1, look), y, open: true, height: 7.8, edges: { n: W_, s: W_, e: 'open', w: 'open' }, railHeight, railGuard };
       rooms.push(R); raise(y, turnedCorners(R.rect, R.turn)); };
     if (A.y === B.y) flat(id, tA - IN, tB + IN, A.y);
     else {
       const run = Math.abs(B.y - A.y) / 0.42, mid = (tA + tB) / 2, r0 = Math.max(tA + 1, mid - run / 2), r1 = Math.min(tB - 1, mid + run / 2);
       flat(`${id}-a`, tA - IN, r0, A.y); flat(`${id}-b`, r1, tB + IN, B.y);
-      ramps.push({ ...piece(id, r0, r1, look), axis: 'x', from: A.y, to: B.y, stairs: true, height: 8, edges: { n: W_, s: W_ } });
-      land.push({ outline: grow(turnedCorners(piece(id, r0, r1, look).rect, turn), 1), top: Math.min(A.y, B.y) - 0.1, kind: 'rock' });
+      ramps.push({ ...piece(id, r0, r1, look), axis: 'x', from: A.y, to: B.y, stairs: true, height: 7.8, edges: { n: W_, s: W_ } });
+      land.push({ outline: grow(turnedCorners(piece(id, r0, r1, look).rect, turn), 1), top: Math.min(A.y, B.y) - 0.1 - 0.01 * (land.length % 2), kind: 'rock' });   // two stairs' ground on one height overlap: a cm apart
     }
     const corners = t => { const [x, z] = at(t); return [[r3(x - nx * w / 2), r3(z - nz * w / 2)], [r3(x + nx * w / 2), r3(z + nz * w / 2)]]; };
     const [p0, p1] = corners(tA), [q0, q1] = corners(tB);
@@ -206,7 +206,9 @@ const AUREL = (() => {
     ], solid);
     // Every house stands on the ground under the city, its roof where it was: no house hangs over the drop behind a
     // raised place (its front's doors and shops start at the floor it faces: js/town.js).
-    for (const H of houses) { H.eaves = r3(H.eaves + H.y + 0.1); H.y = -0.1; }
+    // Call (pass 433, the glitch sweep's z-fight): the foot a hair under the street ground and the plateaus (-0.1, -0.13),
+    // and the roofs a few cm off the walls' tops and off each neighbour's, so no two faces share a plane.
+    houses.forEach((H, i) => { H.eaves = r3(H.eaves + H.y + 0.16 + 0.02 * (i % 4)); H.y = -0.15; });
     for (const H of houses) H.flat = true;   // the whole city flat-roofed (js/town.js flatRoof)
     return houses;
   };
@@ -228,20 +230,21 @@ const AUREL = (() => {
 
   // ---- The sea, the land ----
   land.push({ outline: ISLAND, top: -0.03, kind: 'rock' });
-  for (const [y, pts] of Object.entries(rise)) land.push({ outline: grow(hull(pts), 1.5).map(p => p.map(r3)), top: r3(+y - 0.1), kind: 'rock' });
+  // (its top a little under the houses' ground storey's, which stand on the sea-level ground: never one plane)
+  for (const [y, pts] of Object.entries(rise)) land.push({ outline: grow(hull(pts), 1.5).map(p => p.map(r3)), top: r3(+y - 0.13), kind: 'rock' });
 
   // ---- Fight spots (AUREL_FOES fills them) ----
   // at: the spot's centre; y its floor; r its clear radius; trigger the ground that wakes it; from where the player comes
   // in (foes face it); way: the way on, lit once it is won (its line across the next street's mouth, 3 m into the place).
   const way = (S, w) => ({ x: r3(S.from[0] - S.dir[0] * 3), z: r3(S.from[1] - S.dir[1] * 3), along: r3(Math.atan2(S.dir[0], -S.dir[1])), width: w });
   const placeSpot = (id, P, inS, outS, o = {}) => ({ id, at: P.c, y: P.y, r: 14, from: inS ? inS.to : [P.c[0], P.c[1] - 10], trigger: P.outline, way: way(outS, outS.w + 3), ...o });
-  const lanternOn = S => ({ x: r3(S.from[0] - S.dir[0] * 4), z: r3(S.from[1] - S.dir[1] * 4), yaw: r3(Math.atan2(S.dir[0], S.dir[1])) });
+  const lanternOn = (S, back = 4) => ({ x: r3(S.from[0] - S.dir[0] * back), z: r3(S.from[1] - S.dir[1] * back), yaw: r3(Math.atan2(S.dir[0], S.dir[1])) });
   const SPOTS = [
     placeSpot('quay', PL.quay, null, ST['quay-customs'], { at: [0, 2] }),
     placeSpot('customs', PL.customs, ST['quay-customs'], ST['customs-souk']),
     placeSpot('souk', PL.souk, ST['customs-souk'], ST['souk-square']),
     placeSpot('square', PL.square, ST['souk-square'], ST['square-mint'], { r: 18 }),
-    placeSpot('mint', PL.mint, ST['square-mint'], ST['mint-bazaar'], { r: 18, lantern: lanternOn(ST['mint-bazaar']) }),
+    placeSpot('mint', PL.mint, ST['square-mint'], ST['mint-bazaar'], { r: 18, lantern: lanternOn(ST['mint-bazaar'], 8) }),
     placeSpot('bazaar', PL.bazaar, ST['mint-bazaar'], ST.alley),
     { id: 'alley', at: ST.alley.mid, y: 6, r: 7, from: ST.alley.from, trigger: ST.alley.outline, way: { x: r3(ST.alley.to[0] + ST.alley.dir[0] * 2), z: r3(ST.alley.to[1] + ST.alley.dir[1] * 2), along: r3(Math.atan2(ST.alley.dir[0], -ST.alley.dir[1])), width: 16 } },
     placeSpot('caravan', PL.caravan, ST.alley, ST['caravan-landing'], { r: 16 }),

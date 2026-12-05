@@ -549,7 +549,7 @@ function desertFront(G, S, b0, eaves, M, windowMat, rnd, gr) {
       sideBox(G, S, 0.9, 0.1, 0.2, M.plaster, a, wy - 0.68, gr + 0.1);           // the sill
     }
   }
-  sideBox(G, S, S.len + 0.1, 0.2, 0.12, M.roof, (S.a0 + S.a1) / 2, eaves - 0.45, gr + 0.05);   // the tile band
+  sideBox(G, S, S.len - 0.04, 0.2, 0.12, M.roof, (S.a0 + S.a1) / 2, eaves - 0.45 + (rnd() - 0.5) * 0.1, gr + 0.05);   // the tile band (its own height a house)
 }
 // (pass 433, Aurel) A flat roof behind a parapet (`H.flat`), with a dome on a drum where the house has `dome`; a flat
 // tower (`minaret`) gets a balcony, a slim lantern and a dome under a gold finial. Its height is js/terrain.js houseRoof.
@@ -569,7 +569,8 @@ function flatRoof(G, H, M, r, eaves, rnd) {
     return;
   }
   const P = 0.8, t = 0.28;   // the parapet
-  for (const [pw, pd, x, z] of [[w + 0.1, t, cx, r[2] + t / 2], [w + 0.1, t, cx, r[3] - t / 2], [t, d, r[0] + t / 2, cz], [t, d, r[1] - t / 2, cz]])
+  // (inside the house's own rect: a neighbour's parapet of the same height never shares a face with it)
+  for (const [pw, pd, x, z] of [[w - 0.02, t, cx, r[2] + t / 2], [w - 0.02, t, cx, r[3] - t / 2], [t, d - 0.02, r[0] + t / 2, cz], [t, d - 0.02, r[1] - t / 2, cz]])
     townBox(G, pw, P, pd, M.plaster, x, eaves + P / 2, z);
   if (R) { const dr = R - 0.25; townCyl(G, dr, dr, 0.7, 18, M.plaster, cx, eaves + 0.35, cz); dome(cx, eaves + 0.7, cz, dr); }
   else if (w * d > 40 && rnd() < 0.4) townBox(G, 2.2, 2.1, 2.2, M.plaster, cx + (rnd() - 0.5) * (w - 3), eaves + 1.05, cz + (rnd() - 0.5) * (d - 3));   // the stair's hut
