@@ -185,8 +185,9 @@ const CONFIG = {
           // (pass 381, BACKLOG: at fight range the Bell Warden's head and bell sat behind the boss bar) a locked foe stays whole:
           // its top (`height` x its `frameTop`, js/enemy.js) under `room` of the screen's upper half (the bar above it), the
           // player's feet above `feet` of its lower half. The view tilts up first; when both can't fit, it pulls back, up
-          // to `pull` m more (js/game-view.js lockTop).
-          top: { room: 0.58, feet: 0.88, pull: 6 } },
+          // to `pull` m more (js/game-view.js lockTop). (pass 450) Its weapon's highest point counts too, `weapon` m over it
+          // (held toward the camera, it stands nearer than the body the framing measures), and a boss framed after a look by hand.
+          top: { room: 0.58, feet: 0.88, pull: 6, weapon: 0.5 } },
   player: {
     // The player rework (pass 85, PLAN.md "First, urgent"): no stamina for anything. Pass 96 (PLAN.md "No hidden
     // meters"): no guard bar and no poise either; a blow flinches for `hurtTime`, an attack marked `heavy` staggers for

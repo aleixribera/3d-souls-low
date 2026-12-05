@@ -2619,6 +2619,27 @@
     expect.near(small.d, small0.d, 0.01, 'a hollow 2.4 m off: no pull back');
     expect.near(small.y, small0.y, 0.01, 'and no tilt');
   });
+  test('boss camera: let go by a look of the mouse, the boss close in front stays whole, his top and weapon under the boss bar (pass 450)', () => {
+    // (Aleix on v7.309.0, "Boss not visible when playing": Brann close in front, only his legs on screen, his weapon's glow
+    // behind the bar; a look by hand had let the boss's frame go, and the free camera framed only the player)
+    Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
+    sim.place(22, 0); const p = Game.player; p.yaw = Math.PI / 2;
+    const T = CONFIG.lock.top, e = sim.spawn('pillagerCaptain', 24.2, 0, undefined, -Math.PI / 2);
+    e.discovered = true; e.step = function (dt) { this.stateTime += dt; }; e.fightingPlayer = () => true;
+    Game.cam.yaw = Math.PI / 2; Game.setLock(e); Game.updateCamera(0, true);
+    for (let i = 0; i < 60; i++) Game.updateCamera(STEP, false);
+    Game.mode = 'play'; Game.handLook(1e9, 1); e.bossLocked = true;   // the mouse moved: the frame let go for this fight
+    expect.ok(!Game.lock, 'set up: a look by hand lets the boss go');
+    for (let i = 0; i < 240; i++) { Game.updateLock(STEP); Game.updateCamera(STEP, false); }
+    expect.ok(!Game.lock, 'and it stays let go');
+    const cam = Game.viewCam(); e.rig?.root.updateMatrixWorld(true);
+    const top = new THREE.Vector3(e.x, e.y + e.frameTop, e.z).project(cam).y;
+    expect.ok(top <= T.room + 0.03, `his top sits under the bar's line (${top.toFixed(2)}, at most ${T.room})`);
+    const weapon = Game.weaponTop(e);
+    expect.ok(weapon > -Infinity, 'his weapon is drawn and measured');
+    { const w = new THREE.Vector3(e.x, weapon, e.z).project(cam).y; expect.ok(w <= T.room + 0.03, `and his weapon's top (${w.toFixed(2)})`); }
+    expect.ok(new THREE.Vector3(p.x, p.y, p.z).project(cam).y >= -T.feet - 0.03, 'and the player\'s feet stay in the frame');
+  });
   test('lock-on camera: it rests near the player-target line on a shoulder, keeps its side, and changes side only when carried past (pass 325)', () => {
     Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
     sim.place(10, 0); Game.player.yaw = Math.PI / 2;

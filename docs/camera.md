@@ -472,3 +472,25 @@ gangway, then W walks up it).
   start (24, -60) still hides him on `camera-walk`: the walk passes a hand's width from the wall's slanted end and the
   boom has to turn half a right angle in about half a second; this pass's changes are fight-only, so the walk's counts
   are the same (hidden 4, cut 2, jump 1). The fix likely sits in the level's corner or the walk's path.
+
+## Pass 450: the whole boss in view, by hand too
+
+- **The bug** (Aleix on v7.309.0, "Boss not visible when playing", `docs/story/aleix-shots/2026-12-05-brann-offscreen.webp`):
+  Brann close in front, his legs on screen, his head and weapon behind the boss bar. Freeflow frames a boss by itself
+  (the lock), and a look by hand (`handLook`: the mouse or the stick) lets that frame go for the rest of the fight. The
+  free camera then framed only the player, and pass 381's framing (`lockTop`: tilt, then pull back) never ran. A tall
+  window (his was 661 x 951) made it worse.
+- **What changed** (`js/game-view.js`): unlocked, the nearest boss fighting him (`frameBoss`) still gets `lockTop`'s
+  tilt and pull-back through the framing springs, weighted by how squarely the view faces him (behind the camera, none).
+  The framing's top is now the higher of `frameTop` and the boss's drawn weapon now (`weaponTop`: each weapon mesh's few
+  farthest bind-pose points carried through its bones), plus `CONFIG.lock.top.weapon` (held toward the camera, a weapon
+  stands nearer than the body the framing measures). Ostrey's, Agathe's, Vesper's and Brann's weapons stood over the bar
+  even locked.
+- **Measured** (`tools/boss-framing.cjs practice level`, every boss, three ranges, desktop, phone and a tall 660 x 950
+  window; `HAND=1` lets the frame go by hand; the weapon now counts, and a fail is any range):
+  by hand 28 of 144 rows clear -> 144; locked 117 -> 144. Brann in Corvel by hand, close, tall window: top -345 px (behind
+  the bar), weapon -615 -> top 105, weapon 105. Frames `docs/scorecard/now/framing-corvel-{desktop,phone,tall}-hand-450.jpg`,
+  before `framing-corvel-tall-hand-before450.jpg`.
+- Review fixes: the free camera's boss is one the lock could take (awake, no closed gate between), and the weapon counts
+  for bosses only.
+- In-page `boss camera: let go by a look of the mouse` fails on the old camera, passes now.

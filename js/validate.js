@@ -642,8 +642,8 @@ function validateData({ visual = true } = {}) {
     'CONFIG.lock needs side (rad, 0 to under pi/2: the lock-on camera off the player-target line) and sideFlip (rad, 0 or more).');
   need(['shoulder', 'raise', 'lookUp', 'lookUpMax', 'leapFrame', 'leapDist'].every(k => num(LK[k]) && LK[k] >= 0) && ['yawOmega', 'rateSmooth', 'maxTurn', 'maxAccel', 'releaseDamp', 'frameOmega'].every(k => num(LK[k]) && LK[k] > 0),
     'CONFIG.lock: shoulder (m), raise, lookUp, lookUpMax, leapFrame, leapDist 0 or more; yawOmega, rateSmooth, maxTurn, maxAccel, releaseDamp, frameOmega positive (pass 325).');
-  need(LK.top && ['room', 'feet'].every(k => num(LK.top[k]) && LK.top[k] > 0 && LK.top[k] < 1) && num(LK.top.pull) && LK.top.pull >= 0,
-    'CONFIG.lock.top: room and feet between 0 and 1 (shares of half the screen), pull 0 or more m (pass 381).');
+  need(LK.top && ['room', 'feet'].every(k => num(LK.top[k]) && LK.top[k] > 0 && LK.top[k] < 1) && num(LK.top.pull) && LK.top.pull >= 0 && num(LK.top.weapon) && LK.top.weapon >= 0,
+    'CONFIG.lock.top: room and feet between 0 and 1 (shares of half the screen), pull and weapon 0 or more m (pass 381, 450).');
   need(LK.clear && ['head', 'body', 'chest', 'foeBody', 'margin', 'side', 'up'].every(k => num(LK.clear[k]) && LK.clear[k] >= 0) && LK.clear.margin > 0 && LK.clear.chest <= 1,
     'CONFIG.lock.clear needs head, body (m), chest (0..1 of the foe), foeBody, margin (rad, above 0), side and up (m), none negative (pass 335).');
   need(ST && num(ST.lock) && ST.lock > 0 && ST.lock < 1 && num(ST.minTell) && ST.minTell > 0, 'CONFIG.storm needs lock (0 to 1) and minTell (s).');

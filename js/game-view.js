@@ -600,7 +600,7 @@ Object.assign(Game, {
     out.pull = out.lift = 0;
     if (!p || !T) return out;
     const half = Math.tan(CONFIG.camera.fov * Math.PI / 360), fit = Math.atan(T.room * half) + Math.atan(T.feet * half), aFeetRoom = Math.atan(T.feet * half);
-    const topY = t.y + (t.frameTop ?? t.height), hr = CONFIG.zoom.heightRatio + pitch, fr = CONFIG.lock.frame;
+    const topY = Math.max(t.y + (t.frameTop ?? t.height), (t.isBoss() ? this.weaponTop(t) + T.weapon : -Infinity)), hr = CONFIG.zoom.heightRatio + pitch, fr = CONFIG.lock.frame;
     const near = Math.max(0.5, sep - (t.bodyRadius ?? t.radius) * 0.5);   // its top leans toward us: taken at the front of its body
     // a wall that held the boom short last frame (`boomLen`, m) caps where the camera can stand: framed there, and no
     // pull back past it (review 381: a share of the boom ratcheted the pull to its most against a wall)
@@ -619,6 +619,39 @@ Object.assign(Game, {
     if (tilt > 0) out.lift = (out.camY + hl * Math.tan(aView + tilt) - aimY) * keep;
     out.pull *= keep;
     return out;
+  },
+  // (pass 450, Aleix: Brann's weapon glow, the boss's only signal, off the top of the frame) The highest point of a boss's
+  // drawn weapon now (m, world): each weapon mesh's few farthest points in its bind pose (along the axes and the
+  // diagonals, found once), carried through its bones. -Infinity with no weapon drawn (the server's simulation has none).
+  weaponTop(t) {
+    const r = t.rig;
+    let top = -Infinity;
+    if (!r || !r.weaponMeshes) return top;
+    const v = this._wv || (this._wv = new THREE.Vector3());
+    for (const m of r.weaponMeshes) {
+      if (!m.visible || !m.isSkinnedMesh) continue;
+      const P = m.geometry.attributes.position;
+      if (!m.userData.tipIx) {
+        const D = [[1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 1, 1], [1, 1, -1], [1, -1, 1], [-1, 1, 1]], ix = new Set();
+        for (const d of D) { let lo = 0, hi = 0, a = Infinity, b = -Infinity;
+          for (let i = 0; i < P.count; i++) { const q = P.getX(i) * d[0] + P.getY(i) * d[1] + P.getZ(i) * d[2]; if (q < a) { a = q; lo = i; } if (q > b) { b = q; hi = i; } }
+          ix.add(lo); ix.add(hi); }
+        m.userData.tipIx = [...ix];
+      }
+      for (const i of m.userData.tipIx) { v.fromBufferAttribute(P, i); m.applyBoneTransform(i, v); v.applyMatrix4(m.matrixWorld); if (v.y > top) top = v.y; }
+    }
+    return top;
+  },
+  // (pass 450) The boss the unlocked camera keeps whole: the nearest living boss fighting him within the lock's range.
+  frameBoss() {
+    const p = this.player, R = trackingRange(CONFIG.lock.range);
+    let best = null, bd = Infinity;
+    for (const e of this.enemies) {
+      if (!e.alive() || !e.isBoss() || e.figure || !e.fightingPlayer() || !e.awake()) continue;
+      const d = Math.hypot(e.x - p.x, e.z - p.z);
+      if (d < R && d < bd && !closedGateBetween(p, e)) { best = e; bd = d; }   // as the lock lets one go (updateLock)
+    }
+    return best;
   },
   updateCamera(dt, snap) {
     if (this.kind === 'bossBattle') { this.cam.fovAdd = 0; bossBattle.updateCamera(this, dt, snap); return; }   // (pass 429) placeBoom's widening is the room levels' own
@@ -682,7 +715,18 @@ Object.assign(Game, {
           const a = clamp(w * w * err - 2 * w * (v - c.lineRate), -Lk.maxAccel, Lk.maxAccel);
           c.yawV = clamp(v + a * dt, -Lk.maxTurn, Lk.maxTurn); c.yaw += c.yawV * dt;
         }
-      } else { c.lineOf = null; c.lineRate = 0; }
+      } else {
+        c.lineOf = null; c.lineRate = 0;
+        // (pass 450, Aleix on v7.309.0: "Boss not visible when playing", Brann close in front with only his legs on screen)
+        // A look by hand lets the boss's frame go (handLook) and the camera his to turn, but the boss stays whole: a boss
+        // fighting him keeps his top under the boss bar and the player's feet in the frame (lockTop's tilt and pull-back),
+        // weighted by how squarely the view faces the boss, so a boss behind the camera moves nothing
+        const b = this.frameBoss();
+        if (b) {
+          const dx = b.x - p.x, dz = b.z - p.z, sep = Math.hypot(dx, dz), w = clamp(Math.cos(angDiff(Math.atan2(dx, dz), c.yaw)), 0, 1);
+          if (w > 0) { const top = this.lockTop(b, sep, dist, base, pitch, 0, look.y); gd = top.pull * w; gy = top.lift * w; }
+        }
+      }
       if (snap || c.frSnap === undefined) { Object.assign(fr, { x: gx, z: gz, y: gy, d: gd, w: gw, sh: gsh, h: gh, vx: 0, vz: 0, vy: 0, vd: 0, vw: 0, vsh: 0, vh: 0 }); c.frSnap = 1; }
       else {
         const w = Lk.frameOmega, q = (k, g) => { const vk = 'v' + k; fr[vk] += (w * w * (g - fr[k]) - 2 * w * fr[vk]) * dt; fr[k] += fr[vk] * dt; };
