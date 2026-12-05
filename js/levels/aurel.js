@@ -208,7 +208,9 @@ const AUREL = (() => {
     // raised place (its front's doors and shops start at the floor it faces: js/town.js).
     // Call (pass 433, the glitch sweep's z-fight): the foot a hair under the street ground and the plateaus (-0.1, -0.13),
     // and the roofs a few cm off the walls' tops and off each neighbour's, so no two faces share a plane.
-    houses.forEach((H, i) => { H.eaves = r3(H.eaves + H.y + 0.16 + 0.02 * (i % 4)); H.y = -0.15; });
+    const onTop = e => [0, 0.8].some(f => Math.abs(((e - f) % 1 + 1) % 1) < 0.01 || Math.abs(((e - f) % 1 + 1) % 1 - 1) < 0.01);   // a wall's top (y + 8, a street's y + 7.8)
+    houses.forEach((H, i) => { H.eaves = r3(H.eaves + H.y + 0.16 + 0.02 * (i % 4)); if (onTop(H.eaves)) H.eaves = r3(H.eaves + 0.03); H.y = -0.15;
+      H.rect = [r3(H.rect[0] + 0.04), r3(H.rect[1] - 0.04), r3(H.rect[2] + 0.04), r3(H.rect[3] - 0.04)]; });   // its fronts a hair behind a room's wall face, not on it
     for (const H of houses) H.flat = true;   // the whole city flat-roofed (js/town.js flatRoof)
     return houses;
   };
@@ -226,6 +228,10 @@ const AUREL = (() => {
     { kind: 'awningStall', x: 16, z: 220, yaw: 2.2, color: 3, y: 6 }, { kind: 'awningStall', x: 38, z: 220, yaw: -0.9, color: 0, y: 6 },
     { kind: 'cart', x: 92, z: 250, yaw: 1.1, y: 6 }, { kind: 'palm', x: 66, z: 262, y: 6 }, { kind: 'barrels', x: 96, z: 262, yaw: 0.2, y: 6 },
     { kind: 'palm', x: 40, z: 344, y: 14 }, { kind: 'palm', x: 62, z: 330, y: 14 },
+    // the Governor's court: palms along its colonnade between the pools, his gold heaped by its sides (the fight's
+    // middle stays open; a fresh reader found the court the plainest frame of the island)
+    ...[[-4, 410], [-4, 432], [54, 412], [52, 430], [18, 438], [32, 438]].map(([x, z]) => ({ kind: 'palm', x, z, y: 15 })),
+    { kind: 'loot', x: -2, z: 426, yaw: 0.6, y: 15 }, { kind: 'loot', x: 52, z: 421, yaw: -0.5, y: 15 }, { kind: 'barrels', x: -8, z: 421, yaw: 0.2, y: 15 },
   ];
 
   // ---- The sea, the land ----

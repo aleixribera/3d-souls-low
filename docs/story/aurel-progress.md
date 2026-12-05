@@ -110,3 +110,15 @@ Calls (picked by testing, never targets):
 ## Log
 
 - **Pass 433, the plan.**
+- **Pass 433, built from nothing to playable.** Block-out (12 places, one road up from the quay to the court, 150 baked
+  flat-roofed houses with domes and minarets, `tools/aurel-houses.cjs`), the gilt (`js/gilt.js`, online too: frames carry
+  it), five foes in Blender (`tools/blender/au_*.py`, packed `js/baked/aurel-foes.js`), Hushfall's door sails here.
+  Checked: island-door all ok (`docs/islands/aurel/door`); fresh-play shore to Hollis's fall, 0 deaths, stuck 0,
+  console clean, but Hollis settled by script past 150 s (the bot wins slowly: tuning after freeflow); gilt frames
+  (`docs/islands/aurel/frames`); a fresh reader: not a reskin (PASS), the idea changes play (PASS, only just: the live
+  fight frames show no gilt); its weakest frame was the bare court, since dressed with palms and gold.
+  Glitch sweep: z-fight 49 pairs down to 19 (houses' feet, roofs and fronts a hair off the floors', walls' and each
+  other's planes); left: one alley wall against a house at the caravan and the town's timber door frames (shared code).
+  Camera walk: one jump a hair over the bar at the mint's mouth to the bazaar street, against the wall (open).
+  Open: the online shatter and burst events are not sent to clients (the gilt itself is); Ember Isle's plan (pass 437,
+  "the ground answers stillness") overlaps this idea: one of the two should change its answer to standing still.
