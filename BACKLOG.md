@@ -36,7 +36,7 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 
 ## S4b (boss models)
 - Aldric (294): judge picks new over old 6/10; left: blank face at the game camera, purple too bright, no phone frame (rush-clip 390x844 timed out), heavy blows sink the blade into the floor (`weapon-probe`).
-- King's Blade (pass 291; 7/10 over 269, 3/10 vs Elden Ring): the mask a pale blank at the camera (brighter eye glow, darker visor); small and slim (keep man-sized: wider pauldron and cape).
+- King's Blade (434, 1 of 2): figure judge vs Guilty Gear 0/4: boxy chest, column limbs, stump feet, disc shield; the Long Lunge's parry bloom covers him.
 - Hale and Harrow (pass 299): 4/10, size fixed; open: Harrow's mixed colours, Saltgrave move names, no duo move, `weapon-probe hale`.
 - Cut (pass 435): Ostrey's figure judge FAIL (3/3, 2 rechecks): coat and arms read as faceted slabs; sculpt him in SDF (`sdf_sculpt.py`). Brann's Wheel: tiny red tell under a big cyan ring (bars 3/3).
 - Kindling Tree (pass 295, 6/10 vs Elden Ring): face above the game camera; bigger eye glow, lower face.
@@ -44,7 +44,6 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 - Cut (pass 439): Hollis's figure judge FAIL 3/3 x3 (`docs/bosses/hollis-439/`): flat fan spikes, slab pauldrons, stiff rest pose. Bars-1 fails: Agathe's Gale Reap, Brann's Captain's Furrow, Aldric's Sweep.
 - Found (pass 439): online, a stalled player reads as still to Hold Still.
 - Cut (pass 358): Big Bertil's look, 5/5/5 vs Elden Ring: "a chunky toy" (barrel torso, short legs, mitten hands, round pauldrons). Next: a lean hunched torso, knuckled fists, angular pauldrons, a flared coat skirt; a darker key tell.
-- Open: King's Blade (269) red parry tell read as fire, rime whitens him.
 - Brann (judges 344): at fight distance the hook side still reads as a pale blob (pauldron and hook, the brightest
   thing on him) and the bill hand as a red block; try a darker pauldron and a bigger glove.
 ## Combat and online

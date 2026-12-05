@@ -2,6 +2,7 @@
  "attacks": {
   "oathGuard": {
    "id": "oathGuard",
+   "signal": "blue",
    "anim": "thrust",
    "pose": "kbOath",
    "tracking": {
@@ -50,6 +51,7 @@
   },
   "theAnswer": {
    "id": "theAnswer",
+   "signal": "blue",
    "anim": "sweep",
    "pose": "kbAnswer",
    "tracking": {
@@ -101,6 +103,7 @@
   },
   "keepingRiver": {
    "id": "keepingRiver",
+   "signal": "blue",
    "anim": "sweep",
    "pose": "kbRiver",
    "tracking": {
@@ -189,6 +192,7 @@
   },
   "kingsReach": {
    "id": "kingsReach",
+   "signal": "blue",
    "anim": "thrust",
    "pose": "kbReach",
    "tracking": {
@@ -240,6 +244,7 @@
   },
   "shieldWall": {
    "id": "shieldWall",
+   "signal": "blue",
    "anim": "bash",
    "pose": "kbWall",
    "tracking": {
@@ -305,6 +310,7 @@
   },
   "crownsWeight": {
    "id": "crownsWeight",
+   "signal": "blue",
    "anim": "chop",
    "pose": "kbCrown",
    "tracking": {
@@ -363,6 +369,7 @@
   },
   "givesGround": {
    "id": "givesGround",
+   "signal": "blue",
    "anim": "sweep",
    "pose": "kbGround",
    "when": "struck",
@@ -426,6 +433,7 @@
   },
   "theTurn": {
    "id": "theTurn",
+   "signal": "blue",
    "anim": "sweep",
    "pose": "kbTurn",
    "when": "behind",
@@ -457,6 +465,7 @@
   },
   "rimStrike": {
    "id": "rimStrike",
+   "signal": "blue",
    "anim": "bash",
    "pose": "kbRim",
    "when": "flank",
@@ -488,8 +497,53 @@
     "y": 1.1
    }
   },
+  "skateCut": {
+   "id": "skateCut",
+   "signal": "red",
+   "anim": "sweep",
+   "pose": "kbSkate",
+   "noParry": true,
+   "tracking": {
+    "rate": 2.6,
+    "commit": 0.5
+   },
+   "chance": 0.8,
+   "minRange": 4,
+   "dash": {
+    "speed": 11,
+    "from": 0.3
+   },
+   "hits": [
+    {
+     "startup": 1,
+     "active": 0.3,
+     "follow": 0.4
+    }
+   ],
+   "recovery": 1.7,
+   "followUps": [
+    {
+     "attack": "theTurn",
+     "if": "behind",
+     "chance": 0.5
+    }
+   ],
+   "damage": 30,
+   "poise": 50,
+   "knock": 8,
+   "lunge": 0,
+   "range": 9,
+   "box": {
+    "w": 4,
+    "h": 0.8,
+    "d": 2.6,
+    "fwd": 1.4,
+    "y": 0.4
+   }
+  },
   "reachPunish": {
    "id": "reachPunish",
+   "signal": "blue",
    "anim": "thrust",
    "pose": "kbReach",
    "when": "healing",
@@ -527,6 +581,7 @@
   },
   "torchTaken": {
    "id": "torchTaken",
+   "signal": "red",
    "anim": "chop",
    "pose": "kbTorch",
    "noParry": true,
@@ -587,6 +642,7 @@
   },
   "corvel": {
    "id": "corvel",
+   "signal": "red",
    "anim": "chop",
    "pose": "kbCorvel",
    "noParry": true,
@@ -670,6 +726,7 @@
   },
   "hungerCuts": {
    "id": "hungerCuts",
+   "signal": "blue",
    "anim": "sweep",
    "pose": "kbHunger",
    "tracking": {
@@ -769,6 +826,7 @@
   },
   "emberLeap": {
    "id": "emberLeap",
+   "signal": "blue",
    "anim": "chop",
    "pose": "kbLeap",
    "tracking": {
@@ -818,6 +876,7 @@
   },
   "shieldBurns": {
    "id": "shieldBurns",
+   "signal": "blue",
    "anim": "stomp",
    "pose": "kbShieldBurns",
    "when": "flank",
@@ -901,9 +960,10 @@
  "boss": {
   "id": "kingsBlade",
   "model": "kingsBlade",
-  "scale": 1.05,
+  "frameTop": 1.22,
+  "scale": 1.2,
   "bulk": 1,
-  "radius": 0.58,
+  "radius": 0.66,
   "weapon": "sword",
   "idle": "sway",
   "hp": 3000,
@@ -993,6 +1053,7 @@
      "givesGround",
      "theTurn",
      "rimStrike",
+     "skateCut",
      "reachPunish"
     ]
    },
@@ -1014,6 +1075,7 @@
      "hungerCuts",
      "emberLeap",
      "shieldBurns",
+     "skateCut",
      "kingsReach",
      "crownsWeight",
      "keepingRiver",

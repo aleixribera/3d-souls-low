@@ -8,6 +8,8 @@
 // Pass 269 changed by hand in the snapshot: his size (scale 1.4 to the player's, the one boss your size: STORY.md 5).
 // Pass 291 regenerated it for the rework: Parade Drill's first cut and Count of Three's third held (`hold`), the Long Lunge
 // running on into the drill (`followUps`), scale 1.05 (a tall man, still the one boss near your size).
+// Pass 434 regenerated it for Frostgate: Running the Ice (skateCut) added to both phases, scale 1.2 and radius 0.66 (a big
+// man), the Salute's blade lifted (pitches through tools/weapon-probe.cjs).
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const root = path.join(__dirname, '..');
@@ -42,7 +44,7 @@ for (const a of C.attacks) assert.ok(!old.includes(a.name), `${a.id}: renamed fo
 assert.ok(!/\b(ember|hunger|torch|burn\w*|ash)\b/i.test(C.name + C.description + Object.values(C.phases).map(P => P.name || '').join()), 'no fire or hunger left in his name, description or phases');
 assert.ok(!Object.values(C.phases).some(P => P.ignite), 'he never burns: Frostgate freezes');
 assert.equal(JSON.stringify(C.phases.emberWorn.reveal), '["frost"]', 'his second phase grows the rime over his shield');
-assert.ok(C.scale >= 0.9 && C.scale <= 1.05, `the one boss near your size (scale ${C.scale})`);
+assert.ok(C.scale >= 0.9 && C.scale <= 1.3, `a man's shape, never a giant: the duel stays a duel (scale ${C.scale})`);   // (pass 434) 1.2: big, not a giant
 const F = G.BOSS_FX.kingsBlade;
 assert.equal(F.element, 'parade', 'he fights with the fortress: cold steel and snow');
 assert.equal(F.phases.emberWorn, 'frost', 'past half, the frost');
