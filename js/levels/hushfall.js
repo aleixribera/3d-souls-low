@@ -305,6 +305,7 @@ const HUSHFALL = (() => {
       // style board's sea pillars; at -1.6 the pillar tops read as terraces a step over the water)
       sea: { y: -16, shallow: 0x6aa8b4, mid: 0x3a7a9c, deep: 0x24507a, foam: 0xf4f4ee, mark: 0xe0eef0, marks: 0.3, centre: [60, 200], size: 1400, fade: [220, 640] },
       far: 900,
+      islands: [[-360, 240, 60, 20, 30, 0.5]], fires: [[400, -260, 16, 8]],
       land, bridges: BRIDGES,
       stacks: STACKS,
       // (pass 427) every rock a cluster of basalt columns, their tops weathered pale (js/sea-dress.js basaltLand)

@@ -277,6 +277,7 @@ const FROSTGATE = (() => {
       sea: { y: -1.2, shallow: 0x8ab4c8, mid: 0x5a8aa8, deep: 0x2e5a80, foam: 0xf2f6fa, mark: 0xe8f0f6, marks: 0.5, centre: [10, 160], size: 1200, fade: [200, 600] },
       far: 900, land, ships, pieces, pieceColors,
       boats: [[-6, -26, 0.2]],   // your boat, drawn up at the ice's edge
+      fires: [[-420, -60, 18, 8]],
       islands: [[-260, 120, 60, 40, 30, 0.6], [240, 60, 50, 46, 26, 0.6], [200, 420, 70, 60, 34, 0.6], [-200, 420, 50, 40, 30, 0.6]],
       clouds: [[-120, 90, 200, 160, 0], [180, 96, 260, 170, 1], [-40, 84, 460, 150, 2], [260, 90, -40, 140, 3]],
       colors: { wall: 0x8a8c96, weed: 0x6a7a88, coping: 0xb4b8c2, rock: 0xd4e4ee, rock2: 0xbcd0de, rock3: 0xe6f0f6, grass: 0xdce6ee,

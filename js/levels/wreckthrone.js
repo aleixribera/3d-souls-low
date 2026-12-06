@@ -274,6 +274,7 @@ const WRECKTHRONE = (() => {
       far: 900,
       land, bridges: BRIDGES, pieces, pieceColors,
       ships: [...WRECKS.map(W => W.ship), ...heaped, ...lying],
+      fires: [[-380, -260, 18, 8]],
       islands: [[-260, 300, 60, 40, 30, 0.6], [280, 160, 50, 36, 24, 0.6], [200, -200, 60, 30, 30, 0.65], [-240, -120, 70, 30, 40, 0.5]],
       clouds: [[-200, 80, 260, 170, 0], [200, 96, 300, 180, 1], [-300, 70, -40, 150, 2], [300, 90, -80, 150, 3]],
       colors: { wall: 0x4a3a30, weed: 0x2e4a3a, coping: 0x6a5a48, rock: 0x3a2c24, rock2: 0x2e241e, rock3: 0x4a3828, grass: 0x4e5a3c,

@@ -200,6 +200,7 @@ const BELLBRAWL = (() => {
       sea: { y: -1.2, shallow: 0x2a5a5a, mid: 0x1a4048, deep: 0x0e2a34, foam: 0xd8e8e0, mark: 0xc8d8d0, marks: 0.45, centre: [90, 80], size: 1200, fade: [220, 620] },
       far: 900, land, ships, pieces, pieceColors,
       boats: [[-2, -20, 0.1], [20, 10, 1.2], [60, 14, 2.2], [176, 30, 0.6]],   // your boat at the jetty; sampans moored round the raft
+      fires: [[420, -200, 18, 8]],
       islands: [[-240, 160, 60, 40, 30, 0.6], [300, 40, 50, 46, 26, 0.6], [220, 360, 70, 60, 34, 0.6], [-160, 340, 50, 40, 30, 0.6]],
       clouds: [[-120, 80, 200, 160, 0], [200, 84, 260, 170, 1], [-40, 72, 420, 150, 2], [300, 80, -40, 140, 3]],
       colors: { wall: 0x4a4440, weed: 0x2a3a34, coping: 0x7a6e62, rock: 0x3a3a3a, rock2: 0x32302e, rock3: 0x4a4644, grass: 0x3a4a3a,

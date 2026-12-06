@@ -191,6 +191,7 @@ const CONFETTIKEY = (() => {
       sea: { y: -1.2, shallow: 0x7a6aa0, mid: 0x4a3a7a, deep: 0x241a4a, foam: 0xf8d0e8, mark: 0xf0c0e0, marks: 0.4, centre: [130, 70], size: 1200, fade: [220, 620] },
       far: 900, land, ships: [],
       boats: [[-4, -18, 0.2]],   // your boat at the quay
+      fires: [[-400, -200, 18, 8]],
       islands: [[-240, -80, 60, 40, 30, 0.6], [260, -120, 50, 46, 26, 0.6], [380, 160, 70, 60, 34, 0.6], [-160, 260, 50, 40, 30, 0.6]],
       clouds: [[-120, 70, -200, 160, 0], [180, 76, -260, 170, 1], [-40, 64, 360, 150, 2], [360, 70, 40, 140, 3]],
       colors: { wall: 0x8a6a7a, weed: 0x5a4a6a, coping: 0xd8b8c8, rock: 0x7a6a7a, rock2: 0x6a5a6a, rock3: 0x8a7a8a, grass: 0x6a8a5a,

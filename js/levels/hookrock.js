@@ -125,6 +125,7 @@ const HOOKROCK = (() => {
       { rect: [-10, 10, 12, 28], top: 47.9, kind: 'rock' },
       { outline: YARD, top: 51.9, kind: 'rock' },
     ],
+    fires: [[-360, -260, 16, 8]],
     islands: [[-260, -300, 80, 24, 34, 0.4], [320, -220, 60, 18, 28, 0.5], [-300, 200, 70, 20, 30, 0.45]],
     // (pass 419) storm clouds, not fair-weather puffs: the clouds' sixth number is their colour
     clouds: [[-80, 96, -260, 200, 0, 0x6c6a66], [160, 104, -240, 190, 1, 0x74726e], [-240, 92, 40, 180, 2, 0x66645f], [300, 110, 160, 170, 3, 0x74726e], [40, 120, 260, 190, 4, 0x6c6a66]],

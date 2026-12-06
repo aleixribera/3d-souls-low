@@ -171,6 +171,7 @@ const STORMHOLD = (() => {
       sea: { y: -1.2, shallow: 0x3a5a6a, mid: 0x26404e, deep: 0x16283a, foam: 0xd8e2ea, mark: 0xc8d4de, marks: 0.6, centre: [-10, 60], size: 1200, fade: [200, 600] },
       far: 900, land, pieces, pieceColors,
       boats: [[-86, -48, 0.3], [70, 4, 2.6], [84, 18, 1.4]],   // your boat on the shingle; whaleboats at the harbour
+      fires: [[-420, -200, 18, 8]],
       islands: [[-260, 120, 60, 40, 30, 0.6], [240, 60, 50, 46, 26, 0.6], [200, 420, 70, 60, 34, 0.6], [-200, 380, 50, 40, 30, 0.6]],
       // the storm's own sky: low black-blue cloud over the whole bay, never a fair-weather puff
       clouds: [[-120, 62, 200, 200, 0, 0x262a36], [180, 66, 260, 210, 1, 0x2c303c], [-40, 58, 460, 190, 2, 0x22263a], [260, 62, -40, 180, 3, 0x2a2e3a],

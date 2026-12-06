@@ -243,7 +243,7 @@ const MOSSHORN = (() => {
       under(sh.rim, -62, -26), under(sh['hat-hill'], -26, 16), under(sh['caps-a'], 16, 60), under(sh['caps-b'], 60, 101),
       under(sh['wreck-root'], 101, 134), under(sh.crash, 134, 194), under(sh.hollow, 194, 232), under(sh.grotto, 232, 284),
     ],
-    ships: [], boats: [], fires: [], islands: [], clouds: [],
+    ships: [], boats: [], fires: [[-380, 120, 16, 8]], islands: [[-340, -260, 70, 22, 34, 0.45], [360, 200, 60, 18, 30, 0.5]], clouds: [],
     colors: { wall: 0x3a4a48, weed: 0x3e6a4a, coping: 0x4a5a56, rock: 0x2e3e40, rock2: 0x263438, rock3: 0x3a4c4a, grass: 0x3e5a46,
       plank: 0x6a4a30, plank2: 0x5a3e28, plank3: 0x7a5636, dark: 0x1a1410, pile: 0x3a2a1c, beam: 0x4a3424, bollard: 0x2a2a2a, post: 0x4a3424, rope: 0x8a7a5a,
       port: 0x1a1410, boat: 0x4a3424, boatSeat: 0x6a4a30, wheel: 0x5a3a24, island: 0x2e3e40, islandTop: 0x3e5a46,

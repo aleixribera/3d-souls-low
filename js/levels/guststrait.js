@@ -215,6 +215,7 @@ const GUSTSTRAIT = (() => {
       far: 900,
       land, decks, pieces,
       pieceColors: { iron: 0x16161a, paint: 0xf2f0ea, tar: 0x2a2018, timber: 0x5a3e28, navy: 0x1e3a70, navy2: 0x142850, dark: 0x1a2028, red: 0xc8281c },
+      fires: [[-440, 300, 18, 8]],
       islands: [[-200, 220, 60, 50, 26, 0.6], [260, -200, 80, 40, 30, 0.6], [620, 200, 70, 60, 34, 0.65], [200, 380, 90, 50, 30, 0.7], [-160, -180, 60, 40, 30, 0.5]],
       clouds: [[-60, 110, 160, 190, 0], [160, 120, 260, 200, 1], [360, 100, -80, 170, 2], [500, 110, 200, 180, 3], [100, 130, -160, 200, 4]],
       colors: { wall: 0x8e4a38, weed: 0x3a5a4a, coping: 0xeae6dc, rock: 0x6a6a64, rock2: 0x5a5a56, rock3: 0x7a7a72, grass: 0x6a8a58,

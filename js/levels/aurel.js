@@ -308,6 +308,7 @@ const AUREL = (() => {
     harbour: {
       sea: { y: -1.6, shallow: 0x5ad0d0, mid: 0x2a9ac8, deep: 0x1a5ca8, foam: 0xffffff, mark: 0xe0f6ff, marks: 0.3, centre: [0, -80], size: 1200, fade: [180, 520] },
       land,
+      fires: [[420, 140, 18, 8]],
       islands: [[-260, -260, 70, 22, 30, 0.4], [280, -220, 60, 18, 26, 0.5], [-320, 120, 90, 30, 40, 0.4]],
       clouds: [[-120, 110, -200, 140, 0], [200, 120, -260, 160, 1], [300, 100, 200, 150, 2]],
       colors: { wall: 0xc8b898, weed: 0x6a8a5a, coping: 0xe0d0b0, rock: 0xc89a64, rock2: 0xb88a58, rock3: 0xd8aa74, grass: 0x9a9a5a,

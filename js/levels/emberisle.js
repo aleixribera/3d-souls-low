@@ -207,6 +207,7 @@ const EMBERISLE = (() => {
       sea: { y: -1.6, shallow: 0x58b8b0, mid: 0x2a7890, deep: 0x1a4a6a, foam: 0xf4f0e8, mark: 0xe0ecec, marks: 0.3, centre: [0, 0], size: 1400, fade: [220, 640] },
       far: 900,
       land,
+      fires: [[380, -260, 22, 9]],
       islands: [[-260, 200, 50, 60, 30, 0.6], [280, -120, 40, 46, 24, 0.6], [200, 320, 60, 70, 30, 0.65], [-200, -300, 44, 52, 26, 0.7]],
       clouds: [[-120, 110, 300, 170, 0], [180, 116, 380, 180, 1], [-260, 100, 120, 150, 2], [300, 110, -60, 150, 3]],
       colors: { wall: 0x3a2e2c, weed: 0x2e4a30, coping: 0x5a4a44, rock: 0x2a2224, rock2: 0x221c1e, rock3: 0x3a2e2c, grass: 0x4a3c36,
