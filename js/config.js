@@ -81,6 +81,7 @@ const CONFIG = {
     // spread up to `lockPull`; the foe whose turn it is moves the lock's rest at up to `lockTurn` rad/s, at most `maxYaw`,
     // easing back at `backRate`.
     group: { range: 10, near: 3, pull: 0.45, maxPull: 6, lockPull: 3, pullRate: 1.2, edge: 0.75, margin: 0.3, gain: 2, turnRate: 1.1, turnEase: 3,
+             flankFov: 2.5, flankN: 2,   // (pass 485) foes engaged behind the player (past 90 deg) widen the view by up to flankFov deg, full at flankN of them (eased at wideRate)
              duelDead: 0.22, crowd: 3, pair: 0.6, wideRate: 1.2, centre: 0.4, wide: 1.6, raise: 0.12, lockTurn: 2.4, maxYaw: 0.9, backRate: 0.8,
              // (pass 429, js/game-view.js placeBoom) in a fight the view looks at most `down` rad under level: a boom crushed
              // short slides the aim ahead along the view, at most `reach` m, so the crowd before him stays in the frame; the
@@ -303,7 +304,9 @@ const CONFIG = {
     // bit") `range` 5.5, was 7.5: still into a foe a few steps off, no longer across half a street.
     // (pass 453, Aleix: "if any enemy is inside my attack range, target it") no cone: every foe within `range` is a
     // target whatever the facing; the push only picks which (`angleWeight`).
-    zip: { range: 5.5, angleWeight: 12, levelGap: 1.6, speed: 20, gap: 0.1, arrive: 0.12, wait: 0.42 },
+    // heldReach / heldCone (pass 485, Shadow of War's magnet): with a direction held and no foe in `range`, a foe up to `heldReach` m
+    // further out inside `heldCone` rad of that direction is zipped to, so a gap between two foes is crossed, not walked.
+    zip: { range: 5.5, angleWeight: 12, levelGap: 1.6, speed: 20, gap: 0.1, arrive: 0.12, wait: 0.42, heldReach: 1.6, heldCone: 0.5 },
     // The vault (pass 408, docs/combat-freeflow.md "Inputs"): a dash pushed toward a foe whose body is within `range` m and
     // `cone` rad of the push goes over him: the dash passes through his body and the figure arcs `lift` m over it (drawn only).
     vault: { range: 2.6, cone: 0.6, lift: 1.25 },

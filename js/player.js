@@ -614,6 +614,15 @@ class Player {
       const score = c.d + (mv.has ? c.ang * Z.angleWeight : 0);
       if (score < bestScore) { bestScore = score; best = c.e; }
     }
+    // (pass 485, Shadow of War's magnet) nothing in reach, a direction held: the foe up to `heldReach` m further out, inside
+    // `heldCone` of that direction, so the body carries across a gap toward the foe the player is pushing at
+    if (!best && mv.has && Z.heldReach > 0) {
+      for (const c of findEnemies(this, enemies || [], { range: Z.range + Z.heldReach, cone: Z.heldCone, yaw: want, surface: true })) {
+        if (c.e.npc || Math.abs((c.e.y || 0) - this.y) > Z.levelGap || (ok && !ok(c.e))) continue;
+        const score = c.d + c.ang * Z.angleWeight;
+        if (score < bestScore) { bestScore = score; best = c.e; }
+      }
+    }
     return best;
   }
   // Where the zip stops: `gap` m off the foe's body, or where the blade's box centres if that is further.

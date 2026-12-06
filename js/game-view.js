@@ -496,7 +496,7 @@ Object.assign(Game, {
     // crushed on his back, the foes beside him fell outside a frame only a few metres across
     // only with the boom crushed (review 429: a short zoom, a cramped zone's view or a Finishing Blow's push-in is near by choice)
     const crushed = clamp((T.search.below - c.boom) / T.search.below * 2, 0, 1) * (1 - clamp(c.finK || 0, 0, 1));
-    const wideWant = T.fov * c.tightW * crushed * clamp(1 - Math.hypot(x - p.x, z - p.z) / T.near, 0, 1);
+    const wideWant = T.fov * c.tightW * crushed * clamp(1 - Math.hypot(x - p.x, z - p.z) / T.near, 0, 1) + CONFIG.camera.group.flankFov * (c.flankW || 0);
     c.fovAdd = snap || c.fovAdd === undefined ? wideWant : c.fovAdd + (wideWant - c.fovAdd) * (1 - Math.exp(-T.fovRate * dt));
     if (snap) c.look.copy(look);
     else c.look.lerp(look, 1 - Math.exp(-this.lookRate() * dt));
@@ -537,9 +537,10 @@ Object.assign(Game, {
   frameFight(dt, snap, dist, look) {
     const G = CONFIG.camera.group, c = this.cam, p = this.player, cw = c.crowd || (c.crowd = { w: 0, x: 0, z: 0 });
     const q = rate => snap ? 1 : 1 - Math.exp(-rate * dt);
-    if (typeof camera === 'undefined' || !p) { c.groupPull = 0; c.frameYaw = 0; c.fightN = 0; cw.w = cw.x = cw.z = 0; return 0; }
+    if (typeof camera === 'undefined' || !p) { c.groupPull = 0; c.frameYaw = 0; c.fightN = 0; c.flankW = 0; cw.w = cw.x = cw.z = 0; return 0; }
     if (!p.alive()) {   // eased out, never dropped at once
       c.groupPull = (c.groupPull || 0) * Math.exp(-G.pullRate * dt); c.frameYaw = 0; c.fightN = 0;
+      c.flankW = (c.flankW || 0) * (1 - q(G.wideRate));
       c.frameV = (c.frameV || 0) * (1 - q(G.turnEase)); c.yaw += c.frameV * dt;   // a turn under way runs out
       cw.w *= 1 - q(G.wideRate); cw.x *= 1 - q(G.wideRate); cw.z *= 1 - q(G.wideRate); look.x += cw.x; look.z += cw.z;
       return c.groupPull;
@@ -559,6 +560,9 @@ Object.assign(Game, {
       if (Math.abs(a) > lim) shift = Math.sign(a) * (Math.abs(a) - lim);   // a > 0: it stands where the yaw grows
     }
     c.fightN = lock ? 0 : n;
+    // (pass 485) foes behind him: the view widens for them, eased at wideRate; they are framed, never snapped to
+    const flankers = lock || typeof crowd === 'undefined' ? 0 : crowd.flankCount(this.enemies, p, c.yaw, G.range);
+    c.flankW = snap || c.flankW === undefined ? clamp(flankers / G.flankN, 0, 1) : c.flankW + (clamp(flankers / G.flankN, 0, 1) - c.flankW) * q(G.wideRate);
     // the crowd's weight, and the aim drawn toward its middle
     const wWant = lock || n < 2 ? 0 : n >= G.crowd ? 1 : G.pair;
     cw.w += (wWant - cw.w) * q(G.wideRate);
