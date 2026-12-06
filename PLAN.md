@@ -43,10 +43,12 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
 
 ## Now
 
-Done: P, S1-S3, S4a, S4c, S7, R1-R4.
-**This morning, 2026-12-06: P1 on the laptop** ("Make sure the performance is locked at 60 fps on the laptop today
-morning, that's the only test that can run on the laptop"): the laptop runs P1's measures only; every other check
-stays on this PC.
+Done: P, P1 (60 fps on laptop, v7.311.0), S1-S3, S4a, S4c, S7, R1-R4.
+**Auto-lit lanterns** (Aleix, 2026-12-06: "Make the lanterns not interactible with f, but an amination and cutscene
+auto-happens when the player beats that zones's enemies and he would naturally go to the lantern."): remove F prompt
+on lanterns everywhere; after zone clear, walking to the lantern auto-plays a smooth lighting animation + cutscene and
+refills health/checkpoint. Check: in-page + island walk proving no F prompt, auto-light only after zone clear, smooth
+camera return, checkpoint works.
 **Also first: Batman parity** (Aleix, 2026-12-05 night: "don't stop until the movement and combat are the same"):
 `docs/combat-freeflow.md` "Batman parity" and `docs/story/aleix-play-2026-12-05-night.md`. Runs until its check passes, beside the islands.
 **Then every island fully built** (Aleix, 2026-12-05: "We need all islands fully built by tomorrow"): all of S5
@@ -107,11 +109,9 @@ player and 2 as a newcomer; a second round fixes what they show.
 
 ### Speed track
 
-**P1. Fast, smooth, locked** (Aleix, 2026-12-04: "Make things load fast, 0 stutters in the entire game, menus, etc,
-and locked 60 fps on the laptop."), measured on the Fedora laptop (`remote-test`), the whole game.
-Check, logged per screen in `docs/speed.md` and kept by a test: every load under 3 s, a first visit's title too; no
-frame over 25 ms in a scripted run through every menu, a Story level and a Rush fight; 60 fps held, 1% lows 57 or
-better, on Normal (now the only preset) at 100% scale. Then it holds: each release runs it.
+**P1. Fast, smooth, locked** (done, v7.311.0; kept on every release). Measured on the Fedora laptop (`remote-test`),
+logged in `docs/speed.md`: every load under 3 s, no frame over 25 ms across menus/Story/Rush, 60 fps held (1% lows
+57+) on Normal at 100% scale.
 
 ## Balance targets (Aleix, 2026-11-21)
 

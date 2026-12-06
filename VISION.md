@@ -129,10 +129,13 @@ side by side, and each should feel like the main event.
     the boss rush, instead, use the 0,x damage multipliers"). Nothing hurts the player unseen (on the fire: "right
     now I only noticed because I looked at my health bar").
   - Checkpoints are lanterns the player sees and lights, and nothing heals by magic (Aleix, 2026-12-05: "health
-    magically restores to full and heals aswell. Let's make it no magic"). One always right before the boss ("On
-    checkpoint before the boss always"); the rest where a death would cost too much walking, usually one mid-level,
-    more on a big island (Aleix, 2026-12-05 vetting: as many as needed). Each on the path, seen from afar, hard to
-    skip; the first one gets a short scene and an in-game lesson. A lantern is the only
+    magically restores to full and heals aswell. Let's make it no magic"). Lanterns are never F-interactable: once
+    the player beats that zone's enemies and naturally goes to the lantern, a short animation and cutscene light it
+    automatically (Aleix, 2026-12-06: "Make the lanterns not interactible with f, but an amination and cutscene
+    auto-happens when the player beats that zones's enemies and he would naturally go to the lantern."). One always
+    right before the boss ("On checkpoint before the boss always"); the rest where a death would cost too much
+    walking, usually one mid-level, more on a big island (Aleix, 2026-12-05 vetting: as many as needed). Each on the
+    path, seen from afar, hard to skip; the first one gets a short scene and an in-game lesson. A lantern is the only
     full refill. No manual heals: health comes back by fighting ("a heal-by-fighting system would be good, not just
     waiting, breaking the flow"), though a boss fight needs a real way back ("Bosses are too hard compared to
     everything else, I cannot keep up with only the passive heal, solve that", 2026-12-05 night): rally (lost health won back by hitting back), takedowns, a boss's stun opening.
