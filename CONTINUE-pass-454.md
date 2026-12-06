@@ -1,5 +1,5 @@
 # CONTINUE: Batman parity, movement (pass 454): Arkham context moves (vault low cover, climb ledges) and their proof
-Updated 2026-12-06 00:50 by pass 454 (parked on Aleix's pause). If this was updated in the last hour, someone may be on it: ask before taking over.
+Updated 2026-12-06 10:45 by pass 454 (resumed). If this was updated in the last hour, someone may be on it: ask before taking over.
 
 How to use this file (for any agent or person):
 1. Read it all, then carry on from "Next". You need nothing else: not the old chat, not a transcript.
@@ -38,15 +38,18 @@ draws no "moves differently" find, and the level checks below stay clean.
     any level), `node tools/move-sheet.cjs <dir> [vault,climb,drop,stop,turn]` (frames at the game camera; VAULT=x,z,yaw).
 
 ## Next
-1. Rerun (it was cut by the pause): `node tests/input-schemes-browser.cjs`, then the level checks on Corvel and Aurel:
-   `node tools/camera-walk.cjs --level=corvel`, `node tools/glitch-sweep.cjs walk --level=corvel --no-shots` (same for
-   aurel) and `ARENA_FAST=8 node tools/fresh-play.cjs --level=corvel --no-death`. Fix anything the vault causes.
-2. The move sheet's vault frame put the camera in front of the player at (25.5,-3); try VAULT=25,-40.5,1.57 for a
-   clean frame at the game camera; check the vault and climb poses look finished there.
-3. Squash wip/pass-454 onto main with Call lines: vaultMax, depth, climbMax, dwell, times picked by test.
-4. Blind judge: the move sheet plus a written description of Arkham's movement; its worst gap is the next job.
-5. Report Next for others: the camera pulls in close during a climb and can end in front during a vault (camera pass);
-   no level has climbable ledges or much low cover on its running lines (island passes; the engine reads them generically).
+0. Since the resume (2026-12-06): rebased on main; in-page 'held through|running into low cover' pass; input-schemes-browser
+   passes; camera-walk on Corvel FAILS (hidden 4, cut 2, jump 1 at 24.4,-60 and 94.3,4.9,-44): no vault spot is near
+   either, so likely not this branch: run the same walk on origin/main to compare (a detached worktree of origin/main).
+   Plant-and-pivot on a reversal at a run (CONFIG.player.pivot, Player.update, brakePose held in js/player-pose.js)
+   committed on the branch; `node tests/move-momentum.cjs` fails before, passes after.
+1. Glitch sweep (walk) and fresh-play on Corvel, then move-sheet (`node tools/browser-lock.cjs run 454 -- node tools/move-sheet.cjs .scratch/moves`;
+   the default vault spot is now 25,-40.5 facing +x, camera behind).
+2. Squash onto main with Call lines (vaultMax, depth, climbMax, dwell, times, pivot speed/angle/spin), push.
+3. Blind judge: .scratch/arkham-movement.md (a description of Arkham's movement), the move sheet and `node tools/move-trace.cjs`
+   numbers; fix its worst gap, repeat until it names nothing that moves differently.
+4. Report Next for others: the camera pulls in close during a climb (camera pass 450); no level has climbable ledges
+   (the engine reads them generically from terrain floors; island passes build them).
 
 ## How to run and measure
 - Worktree: `node tools/pass-worktree.cjs add 454 origin/wip/pass-454`.
