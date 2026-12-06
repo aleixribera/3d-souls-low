@@ -34,8 +34,9 @@ changed 4 times, this can't be. ONLY 1 SONG PER LEVEL. The boss has ITS OWN SONG
 with a more exciting/suspenseful rhythm, but keep it similar to the level's song, check all levels."): audit `js/music.js`,
 `js/data/music.js`, `js/game.js`, `js/story-run.js`, and every Story level so a level plays ONLY its 1 level track
 throughout (no mid-level/combat/zone track swaps), switching only to the boss's own song for the boss fight (optional
-subtle miniboss rhythm/energy variation keeping the same song). Check: fail-before/pass-after test walking every Story
-level verifying exactly 1 level track + 1 boss track, zero extra switches.
+subtle miniboss rhythm/energy variation keeping the same song), and make every music transition a smooth crossfade with
+no abrupt cuts (Aleix, 2026-12-07: "Also make all music transitions way smoother."). Check: fail-before/pass-after test
+walking every Story level verifying 1 level track + 1 boss track, zero extra switches, and smooth crossfades.
 **Linear Story transitions, foreshadowing & enemy variety** (Aleix, 2026-12-06: "there should always be a straight up
 cinematic and to the next level, start loading it lazily as soon as the boss falls, and no island choice, linear story,
 and we need more future island foreshadowing inside the other levels, and more enemy variety between islands."): drop
