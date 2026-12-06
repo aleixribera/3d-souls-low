@@ -48,6 +48,9 @@ Done: P, P1, S1-S3, S4a, S4c, S7, R1-R4, Auto-lit lanterns, Music all islands+bo
 be visible from very far away, do this quickly and push it quickly"): raise enemy visibility/cull/LOD/zone-activation
 draw distance so foes stay visible from very far across every island (keeping 60 fps). Check: in-page far-enemy
 visibility test + push & release immediately on green CI.
+**Miniboss top health bar** (Aleix, 2026-12-06: "Miniboss health bar should always appear on top, same as boss, even
+when other enemies are around"): always show a miniboss's health bar at the top of the HUD like a boss whenever engaged,
+even alongside crowd foes. Check: in-page HUD test with miniboss + crowd foes proving top bar stays visible.
 **First: Shadow of War combat & camera pass** (Aleix, 2026-12-06: "I want you to do another full combat and camera pass,
 getting closer to Middle Earth Shadow of War. You have full control over what stays and what drops. Remember, some
 established systems might be wrong, and reworking them is fine."): rework any combat/camera system fighting Shadow of
