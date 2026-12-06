@@ -124,11 +124,32 @@
     expect.ok(storyRun.doors.every(d => d.panel.material.color.getHex() === 0xffd9a0) && storyRun.doors[0].name === 'Bell Warden', 'the doors open, named for the next boss');
     storyRun.quit(); storyRun.resume();
     expect.ok(storyRun.run.resultSeen && storyRun.doors.every(d => d.panel.material.color.getHex() === 0xffd9a0) && !storyResult.open, 'Continue after the result: the doors stand open, no result again');
+    // (pass 481, linear Story) the way on is the level's next island, its first door: it loads on its own, no walk to the door
     const door = A.ALL_LEVELS.find(l => l.id === R.first).story.doors[0];
-    sim.place((door.trigger[0] + door.trigger[1]) / 2, (door.trigger[2] + door.trigger[3]) / 2);
-    expect.ok(sim.until(() => Game.level.id === door.to, 3) >= 0, `walking into the door loads ${door.to}`);
+    expect.ok(sim.until(() => Game.level.id === door.to, 3) >= 0, `the way on loads ${door.to} with no walk to the door`);
     expect.ok(storyRun.active() && storyRun.data.level === door.to && storyRun.data.best[R.first], 'as a Story run, saved, the last level\'s best kept');
     expect.ok(storyRun.run.time === 0 && !storyRun.run.done, 'its own clock from zero');
+  }));
+
+  // (pass 481, linear Story) the boss falls: the next island starts preloading at once; the result, then the way on loads it
+  // straight away, the chart never opens and the player never walks to a door.
+  test('Story frame: a boss kill preloads the next island; the way on loads it at once, no chart, no walk back', () => aside(() => {
+    const next = A.ALL_LEVELS.find(l => l.id === R.first).story.doors[0].to;
+    start();
+    for (const id of ['gb-pair', 'gb-group']) win(id);
+    sim.place(84, 0); sim.step(2);
+    sim.until(() => !storyCutscene.active, 6);
+    expect.ok(storyRun.preload === null, 'nothing preloads while the boss stands');
+    win('gb-boss');
+    expect.ok(storyRun.preload && storyRun.preload.id === next && storyRun.preload.state !== 'used', `the boss's fall starts the next island preloading (${JSON.stringify(storyRun.preload)})`);
+    expect.ok(sim.until(() => storyRun.preload.state === 'ready', 5) >= 0, 'the preload runs its chunks to ready');
+    let chart = false;
+    expect.ok(sim.until(() => { if (storyChart.open) chart = true; return storyResult.open; }, R.resultDelay + 2) >= 0, 'the result shows after a beat');
+    expect.ok(!chart, 'no island chart opens under the result');
+    document.querySelector('#storyResult .ui-primary').click();
+    expect.ok(sim.until(() => { if (storyChart.open) chart = true; return Game.level.id === next; }, 8) >= 0, `the way on loads ${next} by itself`);
+    expect.ok(!chart && !storyChart.open, 'the chart never opened: no island choice, no walk back to the helm or doors');
+    expect.ok(storyRun.preload.state === 'used' && storyRun.active() && storyRun.data.level === next, 'the preloaded island is the one that loaded');
   }));
 
   test('Story frame: Continue rebuilds the last checkpoint', () => aside(() => {

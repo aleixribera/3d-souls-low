@@ -15,6 +15,10 @@
 //   their `trigger`, or when the last zone falls, before the result (`at: 'end'`); the world holds while one plays. A
 //   cutscene's `figures` ([{ enemy, at: [x, y, z], yaw }]) stand in it while it plays and are gone after (pass 217: Gemini
 //   on the gate tower, watching).
+// - Linear Story (pass 481): a level's next island is its first door (`story.doors[0]`); the instant its last zone falls the
+//   next island starts preloading (`preloadNext`, readable as `storyRun.preload`), and once the result closes the level's
+//   `sail` scene plays (or a plain fade, with no sail) and the next island loads. No chart, no walk back to the helm or
+//   the doors. A finale (no next island) and an online party keep the doors and the helm (below).
 // - A level with a `helm` (PLAN S4: your ship at the dock in place of doors): once the result is closed, stepping onto the
 //   helm opens the chart (js/story-chart.js) of the islands in reach, the level's doors; Set sail plays the level's `sail`
 //   scene, its ship (`sail.ship`, js/sea-dress.js draws it) and the player on it moving `sail.distance` m along its bow,
@@ -39,6 +43,8 @@ const storyRun = (() => {
   let leaving = null;           // a door walked into: { door, t }
   let sailing = null;           // the sail scene playing: { door, t, len, ship, distance, offset, x, z, fwd }
   let helmOff = false;          // the chart was closed: the helm waits until the player steps off it
+  let departing = null;         // (pass 481) linear Story: the next island's door, the way on once the result closes
+  let preload = null;           // (pass 481) the next island, loading from the boss's fall: { id, state, done, of }
   let data = null, status = 'none', storageOk = true, restoring = false;
   let menuBack = 'main';
   // Online (PLAN S7, friends as the crew): the lobby's simulation owns the level (js/lobby-sim.js), so this frame keeps the
@@ -106,7 +112,7 @@ const storyRun = (() => {
   function holding() { return active() && (storyCutscene.active || storyResult.open || storyChart.open || !!sailing || !!leaving); }
   function end() {
     if (!on) return;
-    on = false; leaving = null; online = false; doorAsked = null; sailing = null; helmOff = false; draft = false;
+    on = false; leaving = null; online = false; doorAsked = null; sailing = null; helmOff = false; draft = false; departing = null;
     storyCutscene.stop(); storyResult.hide(); storyChart.hide(); clearFigures(); skipButton(false); storyChase.end();
   }
   // The skip (level 0): its button shown while the player plays the level, never under a cutscene, the chart or a fade.
@@ -142,6 +148,8 @@ const storyRun = (() => {
     on = true; def = L; leaving = null; body = null;
     run = { time: 0, damage: 0, checkpoint: null, lit: [], zones: [], played: new Set(), done: false, doneFor: 0, resultSeen: false, result: null };
     Game.startLevel(id);
+    // (pass 481) The preloaded island is the one loading (marked used); any other visit drops a preload that was never for it.
+    preload = preload && preload.id === id ? { ...preload, state: 'used' } : null;
     restoring = true;
     try {
       if (from) restore(from);
@@ -149,6 +157,8 @@ const storyRun = (() => {
       doors.build(L);
       doors.open(run.resultSeen);   // a visit saved after its result: the doors stand open
     } finally { restoring = false; }
+    // (pass 481) A linear visit saved after its result (a Continue, a reload): the way on is the sail, as it was when the result closed.
+    if (from && run.resultSeen && !online && linearNext(L)) departing = linearNext(L);
     const opening = !from && !online && (L.story.cutscenes || []).find(c => c.at === 'start');
     if (opening) play(opening);
     save();
@@ -284,6 +294,7 @@ const storyRun = (() => {
     if (p === body && p.hp < lastHp) { run.damage += lastHp - p.hp; lastHp = p.hp; }   // a blow taken on the killing step
     run.done = true; run.doneFor = 0;
     run.result = { name: def.name, time: run.time, damage: run.damage, ...storyRank(run.time, run.damage, def.story.par) };
+    if (!online) preloadNext();   // (pass 481) the next island starts loading from the fall
     if (online || draft) return;   // a party's result is the visit's, never this save's best; a draft's is no one's
     const best = { ...(data ? data.best : {}) }, was = best[def.id];
     if (!was || run.result.score > storyRank(was.time, was.damage, def.story.par).score)
@@ -292,7 +303,48 @@ const storyRun = (() => {
     save();
   }
   function showResult() {
-    storyResult.show(run.result, () => { run.resultSeen = true; doors.open(true); wayOn(); save(); });
+    storyResult.show(run.result, () => onward());
+  }
+  // (pass 481) The result is closed (or there was none, a tutorial): linear Story sails on to the next island at once; a finale
+  // and an online party keep the way on as it was (the wayOn glow, the doors and the helm).
+  function onward() {
+    run.resultSeen = true; doors.open(true);
+    const next = !online && linearNext();
+    if (next) departing = next; else wayOn();
+    save();
+  }
+  // (pass 481) A level's next island: its first door (story.doors[0]) when that door names a Story level; null at the finale.
+  function linearNext(L = def) {
+    const d = L && L.story.doors && L.story.doors[0];
+    return d && levelOf(d.to) ? d : null;
+  }
+  // (pass 481) The way on, linear: the level's sail scene when it has one (setSail, the ship's scene, then the island loads), else a
+  // plain fade straight into the next island.
+  function depart(d) {
+    const ship = def.story.sail && def.harbour && def.harbour.ships.find(s => s.id === def.story.sail.ship);
+    if (ship) { setSail(d); return; }
+    leaving = { door: d, t: 0 }; $('fade').classList.add('show'); save(); events.emit('storyDoor', { door: d.id, to: d.to });
+  }
+  // (pass 481) The next island's load, from the boss's fall: a queue of small chunks of the next level's definitions, one chunk
+  // per fixed step while the result and the sail play (so it never hitches the victory). The world itself is still built by
+  // Game.startLevel when the player goes through. storyRun.preload reads it: { id, state: 'warming' | 'ready' | 'used', done, of }.
+  const preloadWarms = [
+    N => levelOf(N.id),
+    N => ENEMY_BY_ID[N.story.boss] || null,
+    N => (N.story.doors || []).map(d => levelOf(d.to)),
+  ];
+  let preloadLevel = null;   // the level the queue is for
+  function preloadNext() {
+    const door = linearNext(), N = door && levelOf(door.to);   // the next island's level (its door names it)
+    preloadLevel = N;
+    preload = N ? { id: N.id, state: 'warming', done: 0, of: preloadWarms.length } : null;
+  }
+  // One chunk, from step(): a failed chunk is no load (the level builds as it would), and the queue ends at 'ready'.
+  function preloadStep() {
+    if (!preload || preload.state !== 'warming' || !preloadLevel) return;
+    try { preloadWarms[preload.done](preloadLevel); } catch (err) { /* a warm that fails is no load */ }
+    const done = preload.done + 1;
+    preload = { ...preload, done, state: done >= preload.of ? 'ready' : 'warming' };
   }
   // (pass 455, STORY.md "How it is told") A level won with no closing scene: the camera turns to the way on (its helm,
   // else its door) and the goal's glow stands there, as a scene's end leaves them, with no scene to stop play for.
@@ -312,6 +364,7 @@ const storyRun = (() => {
   function step(game, dt) {
     if (!on) return false;
     if (!active()) { end(); return false; }
+    preloadStep();   // (pass 481) one chunk of the next island's preload per step
     skipButton(!!skipLevel() && game.mode === 'play' && !holding() && !(run.done && def.story.result === false));
     if (holding()) {   // frozen as in a hit-pause: every body's last step is this one, so drawing holds still
       for (const a of game.allies()) a.savePrev(); for (const e of game.enemies) e.savePrev();
@@ -350,12 +403,15 @@ const storyRun = (() => {
       const fin = (def.story.cutscenes || []).find(c => c.at === 'end'), wait = fin && !online && !run.played.has(fin.id) && 'delay' in fin ? fin.delay : S().resultDelay;
       if (run.doneFor >= wait && p.alive() && p.state !== PS.EXECUTE) {   // (pass 341) a closing scene's `delay`: his fall still under way
         if (fin && !online && !run.played.has(fin.id)) { play(fin); return true; }   // the closing scene first, then the result
-        if (def.story.result === false) { run.resultSeen = true; doors.open(true); wayOn(); save(); }   // a tutorial (level 0): no rank, the way on opens
+        if (def.story.result === false) onward();   // a tutorial (level 0): no rank, the way on opens
         else { showResult(); return true; }
       }
     }
+    if (departing && run.resultSeen && p.alive() && !sailing && !leaving) {   // (pass 481) linear: the way on, no chart
+      const d = departing; departing = null; depart(d); return true;
+    }
     const helm = def.story.helm;
-    if (run.resultSeen && p.alive() && helm && !sailing && !leaving) {   // the helm: the chart of the islands in reach
+    if (run.resultSeen && p.alive() && helm && !sailing && !leaving && (online || !linearNext())) {   // the helm: the chart of the islands in reach
       const on = inArea(helm.trigger, p.x, p.z);
       if (on && !helmOff) { openChart(); return true; }
       if (!on) helmOff = false;
@@ -476,6 +532,8 @@ const storyRun = (() => {
   const api = {
     step, screens, begin, end, active, holding, save, load, erase, storyRank, skip,
     get skipTo() { return skipLevel(); },   // level 0's skip: the level it goes to, while it can be taken
+    get preload() { return preload; },      // (pass 481) the next island loading from the boss's fall, or null (a finale, none yet)
+    linearNext: () => linearNext(),         // (pass 481) the next island's door of the level being played, or null
     get run() { return run; }, get data() { return data; }, get status() { return status; }, get doors() { return doors.list; },
     // The ship sailing out (js/sea-dress.js draws it there): { ship, offset } or null.
     get sail() { return sailing; },   // { ship, offset, ... }: read, never written, by the drawing
