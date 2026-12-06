@@ -43,14 +43,16 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
 
 ## Now
 
-Done: P, P1, S1-S3, S4a, S4c, S7, R1-R4, Auto-lit lanterns, Music all islands+bosses (v7.316.0), Ghost hitboxes + Out-of-combat regen + Starspire light linger (v7.317.0).
+Done: P, P1, S1-S3, S4a, S4c, S7, R1-R4, Auto-lanterns, Music all islands+bosses (v7.316), Ghost hitboxes + Starspire linger (v7.317).
 **URGENT (now): Increase enemy draw distance** (Aleix, 2026-12-06: "Increase enemy draw distance, enemies should always
-be visible from very far away, do this quickly and push it quickly"): raise enemy visibility/cull/LOD/zone-activation
-draw distance so foes stay visible from very far across every island (keeping 60 fps). Check: in-page far-enemy
-visibility test + push & release immediately on green CI.
+be visible from very far away, do this quickly and push it quickly"): raise enemy visibility/cull distance across every
+island (keep 60 fps). Check: in-page far-enemy visibility test + release on green CI.
 **Miniboss top health bar** (Aleix, 2026-12-06: "Miniboss health bar should always appear on top, same as boss, even
-when other enemies are around"): always show a miniboss's health bar at the top of the HUD like a boss whenever engaged,
-even alongside crowd foes. Check: in-page HUD test with miniboss + crowd foes proving top bar stays visible.
+when other enemies are around"): show miniboss top bar whenever engaged, even with crowd foes. Check: in-page HUD test.
+**Slow drip auto-heal** (Aleix, 2026-12-06: "make the auto-heal work even when on combat, but paused when attacking or
+taking damage, and it resumes after 6 seconds of not combat, but an enemy engaged should not matter. The heal should be
+much slower always"): remove the engaged-enemy blocker on regen (pause only on player attack or taking damage, resume
+after a quiet spell), and slow the drip rate substantially. Check: in-page regen test with engaged enemy + HUD trail.
 **First: Shadow of War combat & camera pass** (Aleix, 2026-12-06: "I want you to do another full combat and camera pass,
 getting closer to Middle Earth Shadow of War. You have full control over what stays and what drops. Remember, some
 established systems might be wrong, and reworking them is fine."): rework any combat/camera system fighting Shadow of
@@ -60,11 +62,8 @@ at once as far as files and machines allow: places, foes, boss model (S4b), musi
 
 ### Story track
 
-**S4. The Captain's island, built to the bar.** Released as "Corvel, finished" (v7.307.0); now rebuilt on
-freeflow (`docs/combat-freeflow.md`, its order), which replaces the old combat notes (2026-12-04 notes 11-13, 15:
-their goals carry over: combat feel, crowds, a camera that keeps player and foes in view in tight streets). Aleix's
-third play's open notes too (`docs/story/aleix-play-2026-12-05.md`). Rush gets the same, its balance held
-(`tools/rush-curve.cjs`). Check:
+**S4. The Captain's island, built to the bar.** Rebuilt on freeflow (`docs/combat-freeflow.md`) + Aleix's third play
+notes (`docs/story/aleix-play-2026-12-05.md`); Rush gets the same, balance held (`tools/rush-curve.cjs`). Check:
 - the tutorial and Corvel played start to finish on keyboard alone, mouse, pad and touch, console clean, frames; the
   weapon check on him and every foe; no white blowout, flicker, z-fighting or camera cut (`tools/camera-walk.cjs`);
 - a fresh new-player reader finishes the tutorial unhelped and then zips, counters blue, dodges red and lands a

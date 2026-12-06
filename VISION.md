@@ -144,8 +144,12 @@ side by side, and each should feel like the main event.
     health at a checkpoint. No manual flasks: in combat, health comes back by fighting ("a heal-by-fighting system
     would be good, not just waiting, breaking the flow"), with rally, takedowns, and boss stun openings keeping boss
     fights fair ("Bosses are too hard compared to everything else, I cannot keep up with only the passive heal, solve
-    that", 2026-12-05 night); outside combat, natural health regeneration kicks in after a while (Aleix, 2026-12-06:
-    "I think natural health regeneration for the player after a while outside combat is a great idea.").
+    that", 2026-12-05 night); natural health regeneration drips health back very slowly even while enemies are targeting
+    you, pausing only when you attack or take damage and resuming after a quiet spell without engaging (Aleix,
+    2026-12-06: "We should make the auto-heal work even when on combat, but paused when attacking or taking damage, and
+    it resumes after 6 seconds of not combat, but an enemy engaged should not matter. The heal should be much slower
+    always, and we get this feeling of health dripping up even when enemies are targeting us as long as we don't
+    engage.").
     Design: `docs/combat-freeflow.md`.
   - Each level ends with a result: time, damage taken, a rank from S to D.
   - Progression is the player's own skill and a very small set of hand-crafted permanent Story abilities, fewer than
