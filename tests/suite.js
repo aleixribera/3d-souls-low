@@ -2490,7 +2490,8 @@
       for (const id of Object.keys(A.LESSONS || LESSONS).filter(id => doable((A.LESSONS || LESSONS)[id].keys))) {   // (pass 410) a retired move's card never shows
         A.lessons.show(id); Game.render(1, STEP);
         const keys = [...document.querySelectorAll('#lessonKeys kbd')].map(k => k.textContent).join(' '), words = $('lessonText').textContent + ' ' + $('lessonKeys').textContent;
-        expect.ok(keys.length > 0 && !mouse.test(words), `${id}: "${keys}" / "${words}"`);
+        const L = (A.LESSONS || LESSONS)[id];   // (pass 458) a `noKeys` card has nothing to press: its keys row stays empty
+        expect.ok((L.noKeys ? keys.length === 0 : keys.length > 0) && !mouse.test(words), `${id}: "${keys}" / "${words}"`);
       }
       A.lessons.show('move'); Game.render(1, STEP);
       expect.ok([...document.querySelectorAll('#lessonKeys kbd')].map(k => k.textContent).join('') === 'WASD', 'the move card: WASD alone');
@@ -2946,8 +2947,11 @@
   test('props: carts, stalls and the fountain stop the player and enemies; an enemy walks round the fountain to the player', () => {
     const p = town(); sturdy(p);
     expect.ok(propAt(28, 9) && propAt(28, -9) && propAt(20, 0) && propAt(8, 8) && propAt(14, -10), 'the cart, stall, fountain, well and crates are solid');
+    // (pass 454) the cart stands 1.3 m: low cover, so a run into it vaults it (Player.climbProbe) instead of stopping there;
+    // the stall's awning is noClimb and still stops him. Walking through it would be the bug.
+    const vaults = []; const seeVault = d => vaults.push(d.kind); A.events.on('climb', seeVault);
     sim.place(28, 5); sim.move(0, 1); sim.seconds(2); sim.move(null);
-    expect.below(p.z, propAt(28, 9).z0, `walked into the cart: stopped at z ${p.z.toFixed(2)}`);
+    expect.ok(vaults[0] === 'vault' && p.z > propAt(28, 9).z1, `walked into the cart: vaulted over it (${vaults[0]}, now at z ${p.z.toFixed(2)})`);
     sim.place(28, -5); sim.move(0, -1); sim.seconds(2); sim.move(null);
     expect.above(p.z, propAt(28, -9).z1, `walked into the stall: stopped at z ${p.z.toFixed(2)}`);
     sim.place(20, 7); p.yaw = Math.PI;
