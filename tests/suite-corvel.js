@@ -165,7 +165,7 @@
     at(189, 50); keep(4);   // 30 m out: gone
     expect.ok(fort.actors.every(a => !a.fightingPlayer()), `30 m out, they give up and walk home (${fort.actors.map(a => a.state)})`);
   }));
-  test('Corvel: his entrance on the gangway; Gemini watches him fall; the result; the helm, the chart, the sail out', () => aside(() => {
+  test('Corvel: his entrance on the gangway; Gemini watches him fall; the result; the sail out on its own, to the next island', () => aside(() => {
     start();
     for (const g of L().gated) if (g.id !== 'cv-brann') win(g.id);
     light('cv-dock');
@@ -194,24 +194,15 @@
     const end = L().story.cutscenes.find(c => c.id === 'cv-gemini').then;
     expect.ok(Math.hypot(P.x - end.at[0], P.z - end.at[1]) < 0.3 && Math.abs(P.y - 5) < 0.6 && storyGoal.shown, `it leaves you on his deck, the helm's glow lit (${P.x.toFixed(1)}, ${P.z.toFixed(1)})`);
     expect.ok(sim.until(() => storyResult.open, 2) >= 0, 'then the result');
-    document.querySelector('#storyResult .ui-primary').click();
-    const H = L().story.helm;
-    expect.ok(!storyChart.open, 'no chart before the helm');
-    sim.place(H.at[0], H.at[1], 5); sim.step(2);
-    expect.ok(storyChart.open && storyRun.holding(), 'at the helm the chart opens and the world holds');
-    expect.ok(storyChart.text.includes('Mosshorn') && storyChart.text.includes('Hook Rock') && storyChart.text.includes('Hushfall'), `the islands in reach: ${storyChart.text.replace(/\s+/g, ' ')}`);
-    document.querySelector('#storyChart .back').click();
-    sim.step(5);
-    expect.ok(!storyChart.open, 'Not yet closes it, and it stays closed while the player stands at the helm');
-    sim.place(H.at[0], H.at[1] - 8, 5); sim.step(2); sim.place(H.at[0], H.at[1], 5); sim.step(2);
-    expect.ok(storyChart.open, 'stepping off the helm and back on opens it again');
-    storyChart.choose(2);
     const x0 = P.x, z0 = P.z;
-    document.querySelector('#storyChart .sail').click();
-    expect.ok(storyCutscene.active && storyCutscene.id === 'cv-sail', 'Set sail plays the sail out');
+    document.querySelector('#storyResult .ui-primary').click();
+    // (pass 481, linear Story) the result closed is the way on: the sail out plays on its own, no island chart, no walk to the helm
+    expect.ok(sim.until(() => storyCutscene.active && storyCutscene.id === 'cv-sail', 3) >= 0, 'closing the result, the sail out plays on its own');
+    sim.step(2);
+    expect.ok(!storyChart.open, 'no island chart: linear Story sails on to the next island');
     sim.seconds(2.5);
     expect.ok(storyRun.sail && storyRun.sail.offset > 1 && Math.hypot(P.x - x0, P.z - z0) > 1, `she pulls away with the player aboard (offset ${storyRun.sail && storyRun.sail.offset.toFixed(1)})`);
-    expect.ok(sim.until(() => Game.level.id === 'story-bell', 12) >= 0, 'then Hushfall, the island chosen, loads');
+    expect.ok(sim.until(() => Game.level.id === 'mosshorn', 12) >= 0, 'then Mosshorn, the next island (its first door), loads');
     expect.ok(storyRun.data.best.corvel, 'Corvel\'s best is kept');
   }));
 
