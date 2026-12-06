@@ -1,7 +1,7 @@
 # Iterate: Combat Arena 3D
 
 Model: opus, effort medium
-Workers: haiku (via haiku-worker, <100k cap); [frontier] items on Antigravity starter
+Workers: haiku (via haiku-worker, <100k cap); on Haiku rate/usage limit, wait quietly and never burn Antigravity quota (Aleix, 2026-12-06); `[frontier]` items only when tagged by Aleix
 Skill synced: 4bde8a2
 Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the game is played online).
 
