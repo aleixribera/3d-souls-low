@@ -971,8 +971,8 @@ function validateData({ visual = true } = {}) {
       if (M && M.watch !== undefined) need(M.watch && Object.keys(M.watch).every(k => ['below', 'still', 'moving'].includes(k)) && num(M.watch.below) && M.watch.below > 0 && M.watch.below <= 4
         && num(M.watch.still) && M.watch.still > 0 && M.watch.still <= 4 && num(M.watch.moving) && M.watch.moving >= 0 && M.watch.moving <= 4,
         `${tag}.watch needs below (m/s, above 0 to 4), still (above 0 to 4) and moving (0 to 4).`);
-      if (M && M.riot !== undefined) need(M.riot && Object.keys(M.riot).every(k => k === 'prey') && ['nearest', 'weakest', 'strongest'].includes(M.riot.prey),
-        `${tag}.riot is { prey: nearest, weakest or strongest } (whom it goes for in a riot, js/riot.js).`);
+      if (M && M.riot !== undefined) need(M.riot && Object.keys(M.riot).every(k => k === 'prey' || k === 'dmg') && ['nearest', 'weakest', 'strongest'].includes(M.riot.prey ?? 'nearest') && (M.riot.dmg === undefined || (num(M.riot.dmg) && M.riot.dmg > 0 && M.riot.dmg <= 3)),
+        `${tag}.riot is { prey: nearest, weakest or strongest, dmg: 0 to 3 (its blows on rivals in a riot, js/riot.js) }.`);
       if (A !== undefined) {
         const keys = { walk: [], stalk: ['speed', 'burst'], dart: ['speed', 'time', 'rest', 'side'], sidestep: ['speed'], circle: ['speed', 'flip'], still: [] }[A && A.style];
         need(!!keys && Object.keys(A).every(k => k === 'style' || keys.includes(k)), `${tag}.approach.style is walk, stalk, dart, sidestep, circle or still, with only its own fields.`);
@@ -1487,8 +1487,8 @@ function validateData({ visual = true } = {}) {
   if (visual) need(LEVEL_LAYOUTS.every(k => k in BUILDERS), 'Every layout in LEVEL_LAYOUTS (js/terrain.js) needs a stage builder in BUILDERS (js/scene.js).');
   need(LEVEL_LAYOUTS.includes(ARENA.layout) && ARENA.enemyStart && ARENA.playerStart, 'Arena: needs a layout, playerStart and enemyStart.');
   { const Ri = CONFIG.riot, sh = v => typeof v === 'number' && v >= 0 && v <= 1;   // (pass 387) js/riot.js
-    need(Ri.near >= 2 && Ri.start >= Ri.near && Ri.start <= 60 && Ri.notice >= 0 && Ri.notice <= 5 && sh(Ri.brawl) && sh(Ri.floor) && sh(Ri.harm) && Ri.padSlack >= 0 && Ri.padSlack <= 1 && Ri.pace >= 1 && Ri.pace <= 4,
-      'CONFIG.riot: near 2 m+, start from near to 60 m, notice up to 5 s, brawl, floor and harm 0 to 1, padSlack 0 to 1 m, pace 1 to 4.'); }
+    need(Ri.near >= 2 && Ri.start >= Ri.near && Ri.start <= 60 && Ri.notice >= 0 && Ri.notice <= 5 && sh(Ri.brawl / 3) && sh(Ri.floor) && sh(Ri.harm / 3) && Ri.padSlack >= 0 && Ri.padSlack <= 1 && Ri.pace >= 1 && Ri.pace <= 4,
+      'CONFIG.riot: near 2 m+, start from near to 60 m, notice up to 5 s, floor 0 to 1, brawl and harm 0 to 3 (pass 456: harder on each other than on the player), padSlack 0 to 1 m, pace 1 to 4.'); }
   const Cu = CONFIG.cull;
   need(Number.isInteger(Cu.maxLights) && Cu.maxLights >= 1 && Cu.lightRange > 0 && Cu.fadeBand > 0 && Cu.enemyRange > Math.max(...Object.values(CONFIG.notice)),
     'CONFIG.cull: maxLights must be a whole number of at least 1, ranges above 0, and enemyRange beyond every notice range.');
@@ -2028,8 +2028,8 @@ function validateRooms(L, where, need, num, visual = true) {
       const R = g.riot, share = v => num(v) && v >= 0 && v <= 1, sides = new Set((g.enemies || []).map(m => m.side).filter(Boolean));
       need(R === true || (R && typeof R === 'object' && Object.keys(R).every(k => k in CONFIG.riot && k !== 'padSlack' && k !== 'pace') && (!('near' in R) || (num(R.near) && R.near >= 2 && R.near <= 20))
         && (!('start' in R) || (num(R.start) && R.start >= (R.near ?? CONFIG.riot.near) && R.start <= 60))
-        && (!('notice' in R) || (num(R.notice) && R.notice >= 0 && R.notice <= 5)) && ['brawl', 'floor', 'harm'].every(k => !(k in R) || share(R[k]))),
-        `${tag}: riot is true or { start (m, near to 60), near (m, 2 to 20), notice (s, up to 5), brawl, floor, harm (each 0 to 1) }.`);
+        && (!('notice' in R) || (num(R.notice) && R.notice >= 0 && R.notice <= 5)) && ['brawl', 'floor', 'harm'].every(k => !(k in R) || share(k === 'floor' ? R[k] : R[k] / 3))),
+        `${tag}: riot is true or { start (m, near to 60), near (m, 2 to 20), notice (s, up to 5), floor (0 to 1), brawl, harm (each 0 to 3) }.`);
       need(sides.size >= 2 && (g.enemies || []).every(m => m.side), `${tag}: a riot needs every enemy on a side, and two sides or more.`);
     }
     for (const m of g.enemies || []) {
@@ -2393,9 +2393,10 @@ function validateStoryLevel(L, where, need, num) {
     const C = St.chase || {}, E = ENEMY_BY_ID[C.enemy], HABITS = ['run', 'hide', 'roll', 'jump'], K = CONFIG.chase;
     const areaOk = a => rectOk(a) || (isPoly(a) && a.every(p => p.every(num)));
     const onFloor3 = v => pt(v) && Math.abs(T.floorY(v[0], v[2], v[1] + 1) - v[1]) < 0.6;
-    need(K && ['show', 'windup', 'overshoot', 'rushTime', 'reach', 'high', 'knock', 'turn', 'lose', 'hunt', 'sniff', 'fade', 'clear', 'glance', 'told'].every(k => num(K[k]) && K[k] > 0) && num(K.damage) && K.damage > 0 && K.damage <= 1
+    need(K && ['show', 'windup', 'overshoot', 'rushTime', 'reach', 'high', 'knock', 'turn', 'lose', 'hunt', 'sniff', 'fade', 'clear', 'glance', 'told', 'arrive', 'burstFrom', 'burstTime', 'call', 'bound', 'hop', 'boundLen', 'goneAt', 'shakeNear'].every(k => num(K[k]) && K[k] > 0)
+      && K.shake && num(K.shake.quake) && K.shake.quake > 0 && Array.isArray(K.shake.land) && K.shake.land.length === 2 && K.shake.land.every(v => num(v) && v > 0) && [K.quakeBurst, K.landBurst].every(b => b && num(b.color) && Number.isInteger(b.count) && b.count > 0 && num(b.speed) && b.speed > 0) && num(K.damage) && K.damage > 0 && K.damage <= 1
       && Number.isInteger(K.prints) && K.prints > 0 && K.glanceBurst && num(K.glanceBurst.color) && Number.isInteger(K.glanceBurst.count) && num(K.glanceBurst.speed),
-      'CONFIG.chase: show, windup, overshoot, rushTime, reach, high, knock, turn, lose, hunt, sniff, fade, clear, glance and told above 0; damage (a share of the bar) in (0, 1]; prints a whole number above 0; glanceBurst { color, count, speed }.');
+      'CONFIG.chase: show, windup, overshoot, rushTime, reach, high, knock, turn, lose, hunt, sniff, fade, clear, glance, told, arrive, burstFrom, burstTime, call, bound, hop, boundLen, goneAt and shakeNear above 0; shake { quake, land: [s, amp] } above 0, quakeBurst and landBurst { color, count, speed } (count and speed above 0); damage (a share of the bar) in (0, 1]; prints a whole number above 0; glanceBurst { color, count, speed }.');
     need(!!E && (E.attacks || []).some(a => a.id === C.charge && Array.isArray(a.hits) && a.hits.length > 0), `${tag} chase: enemy names an enemy and charge one of its attacks with hits (the charge is drawn with it).`);
     const B = L.gated.find(g => g.id === C.boss), BD = B && B.enemies[0] && ENEMY_BY_ID[B.enemies[0].enemy];
     need(!!BD, `${tag} chase: boss names one of the level's zones (its fighters wait unseen until the chase is over).`);

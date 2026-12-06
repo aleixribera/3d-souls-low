@@ -196,7 +196,7 @@
     scale: 1.6, bulk: 1, radius: 0.6, bodyRadius: 0.9, front: 0.45, lean: 0.8, reel: 0.6, color: 0xf4f2ea, weapon: 'sword', idle: 'guard',
     hp: 170, poise: 60, speed: 3.6, turnRate: 6, trackRate: 2.6, approach: 0.2, kite: 0.3, cooldown: [1.0, 1.6],
     // (pass 387) hard cuts left and right, working round your side; in a riot he goes for whoever is losing
-    moves: { approach: { style: 'dart', speed: 7, time: 0.3, rest: [0.25, 0.7], side: 0.8 }, flank: { at: Math.PI / 2, weight: 0.3 }, riot: { prey: 'weakest' } },
+    moves: { approach: { style: 'dart', speed: 7, time: 0.3, rest: [0.25, 0.7], side: 0.8 }, flank: { at: Math.PI / 2, weight: 0.3 }, riot: { prey: 'weakest', dmg: 1.6 } },
     attacks: [
       { id: 'boltFlurry', signal: 'blue', name: 'Shiv Flurry', anim: 'stab', pose: 'bolterFlurry', tracking: { rate: 3, commit: 0.7 }, markers: glint(3),
         hits: [{ startup: 0.45, active: 0.1, follow: 0.06 }, { startup: 0.35, active: 0.1, follow: 0.06 }, { startup: 0.35, active: 0.1, follow: 0.06 }, { startup: 0.45, active: 0.12, follow: 0.16 }],
@@ -212,7 +212,7 @@
     scale: 1.55, bulk: 1, radius: 0.6, bodyRadius: 0.9, front: 0.35, lean: 1.0, color: 0x3a4664, weapon: 'club', idle: 'still',
     hp: 240, poise: 110, speed: 2.4, turnRate: 4, trackRate: 1.8, approach: 0.5, kite: 0.1, cooldown: [1.3, 2.0],
     // (pass 387) a slow measured walk, then a long stride in with the key; in a riot he takes the biggest convict
-    moves: { approach: { style: 'stalk', speed: 0.7, burst: 1.5 }, riot: { prey: 'strongest' } },
+    moves: { approach: { style: 'stalk', speed: 0.7, burst: 1.5 }, riot: { prey: 'strongest', dmg: 0.6 } },
     attacks: [
       { id: 'turnPress', signal: 'blue', name: 'Press and Strike', anim: 'chop', pose: 'turnkeyPress', tracking: { rate: 2.6, commit: 0.7 }, markers: glint(1),
         hits: [{ startup: 0.5, active: 0.12, follow: 0.14, damage: 6 }, { startup: 0.9, active: 0.14, follow: 0.24 }],
@@ -226,7 +226,7 @@
     scale: 1.75, bulk: 1, radius: 1.1, bodyRadius: 1.65, front: 0.4, reel: 0.95, color: 0xf4f2ea, weapon: 'club', idle: 'still', flinchTime: 0, staggerTime: 1.3,
     hp: 380, poise: 160, speed: 2.0, turnRate: 2.6, trackRate: 1.6, approach: 0.5, kite: 0, cooldown: [1.4, 2.1],
     // (pass 387) two men hauling one chain: a heavy shuffle, a lurch in; in a riot they fall on whoever is nearest
-    moves: { approach: { style: 'stalk', speed: 0.8, burst: 1.3 }, riot: { prey: 'nearest' } },
+    moves: { approach: { style: 'stalk', speed: 0.8, burst: 1.3 }, riot: { prey: 'nearest', dmg: 1.6 } },
     attacks: [
       { id: 'gangSweep', signal: 'red', name: 'Chain Sweep', anim: 'sweep', pose: 'gangSweep', noParry: true, tracking: { rate: 1.8, commit: 0.55 },
         hits: [{ startup: 1.0, active: 0.22, follow: 0.2 }], recovery: 1.2, damage: 20, poise: 40, knock: 6, lunge: 0.3, range: 3.2, box: { w: 5.0, h: 0.8, d: 4.0, fwd: 1.0, y: 0.35 } },
@@ -242,7 +242,7 @@
     scale: 1.6, bulk: 1, radius: 0.75, bodyRadius: 1.1, front: 0.55, lean: 1.0, reel: 0.5, color: 0x8a7458, weapon: 'none', idle: 'still',
     hp: 190, poise: 70, speed: 4.2, turnRate: 6, trackRate: 2.6, approach: 0.2, kite: 0.1, cooldown: [1.0, 1.7],
     // (pass 387) it circles and works round to your back; in a riot it pins the prisoner nearest it
-    moves: { approach: { style: 'circle', speed: 0.9, flip: [1.2, 2.6] }, flank: { at: Math.PI, weight: 0.4 }, riot: { prey: 'nearest' } },
+    moves: { approach: { style: 'circle', speed: 0.9, flip: [1.2, 2.6] }, flank: { at: Math.PI, weight: 0.4 }, riot: { prey: 'nearest', dmg: 0.6 } },
     attacks: [
       { id: 'houndBite', signal: 'blue', name: 'Bite', anim: 'thrust', pose: 'houndBite', tracking: { rate: 3, commit: 0.7 }, markers: glint(0),
         hits: [{ startup: 0.5, active: 0.12, follow: 0.14 }], recovery: 0.7, damage: 14, poise: 20, knock: 3, lunge: 1.6, range: 2.4, box: { w: 1.0, h: 1.2, d: 1.8, fwd: 1.7, y: 1.0 } },

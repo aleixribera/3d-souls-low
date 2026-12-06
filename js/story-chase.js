@@ -24,6 +24,10 @@
 //   }
 //
 // A leg starts once its `after` zone is won ('start': as play begins) and, with a `trigger`, the player is inside it.
+// (pass 456, Aleix: "I thought it was an enemy bug", the Hunger popping in and out) Every arrival and leave reads as its
+// choice: it comes with the ground shaking (CONFIG.chase.arrive s of quake, unseen), then bursts in with a leap from
+// `burstFrom` m back to the path's first point; it goes with a call (`call` s, turned away), then bounds off at `bound`
+// m/s in leaps `hop` m high, and fades only once `goneAt` m off (or at its leave point), out in the dark.
 // One leg runs at a time, in order. Its hunter shows at the path's first point and holds (CONFIG.chase.show), walks the
 // path, then hunts the player; within `stalk.at` m it lowers its head (the tell) and charges in a line past where the
 // player stood. A charge escaped by a roll (its invulnerable moment) or a jump is that habit; one that simply missed is
@@ -93,12 +97,15 @@ const storyChase = (() => {
   function setState(c, s) { c.state = s; c.t = 0; }
   function startLeg(L, i) {
     const p0 = L.path[0];
-    leg = { def: L, i, state: 'show', t: 0, x: p0[0], y: p0[1], z: p0[2], yaw: 0, charges: L.charges, node: 1, aim: null, run: 0,
-      dodged: null, hunted: 0, fade: 1, gone: false, moved: 0 };
-    const p = Game.player;
+    leg = { def: L, i, state: 'arrive', t: 0, x: p0[0], y: p0[1], z: p0[2], yaw: 0, charges: L.charges, node: 1, aim: null, run: 0,
+      dodged: null, hunted: 0, fade: 1, gone: false, moved: 0, hop: 0, unseen: true };
+    const p = Game.player, C = K();
     if (p) leg.yaw = Math.atan2(p.x - leg.x, p.z - leg.z);
+    // it bursts in from behind its first point, away from the player
+    leg.from = [p0[0] - Math.sin(leg.yaw) * C.burstFrom, p0[1], p0[2] - Math.cos(leg.yaw) * C.burstFrom]; leg.to = p0;
+    leg.x = leg.from[0]; leg.z = leg.from[2];
     leg.px = leg.x; leg.py = leg.y; leg.pz = leg.z; leg.pyaw = leg.yaw;
-    events.emit('chaseShow', { leg: L.id, x: leg.x, y: leg.y, z: leg.z, charges: L.charges });
+    events.emit('chaseArrive', { leg: L.id, x: p0[0], y: p0[1], z: p0[2], time: C.arrive });
   }
   function finish() {
     if (leg.nook) events.emit('chaseHidden', { leg: leg.def.id, nook: null });
@@ -110,8 +117,8 @@ const storyChase = (() => {
   function leave(c, why) {
     if (why) see(why);
     setState(c, 'leave');
-    const p = Game.player;
-    c.awayYaw = p ? Math.atan2(c.x - p.x, c.z - p.z) : c.yaw;
+    c.bounded = 0;
+    events.emit('chaseCall', { leg: c.def.id, x: c.x, y: c.y, z: c.z });   // (pass 456) its call: it goes by its own choice
   }
   const hiddenAt = (L, p) => L.hide.find(h => Math.hypot(p.x - h.at[0], p.z - h.at[2]) <= h.r && Math.abs(p.y - h.at[1]) < 2.5) || null;
 
@@ -153,8 +160,8 @@ const storyChase = (() => {
       if (!fed.has(e) && e.alive() && e.in('unaware') && revealed()) { fed.add(e); feed(e, habits.length); }
     }
     if (!p || game.worldWaiting) return;
-    // (pass 396) the sword sheathed while it hunts you (drawing reads it: js/player-pose.js); a blow draws it
-    p.sheathed = !!leg && leg.def.charges > 0 && leg.state !== 'leave';
+    // (pass 456, Aleix: "Player hides the sword???") Pass 396 sheathed the sword while it hunted you, and a sheath the
+    // body has none of reads as the blade vanishing; the hunt is danger, so the cutlass stays in his hand.
     if (leg) leg.px = leg.x, leg.py = leg.y, leg.pz = leg.z, leg.pyaw = leg.yaw;
     if (!leg) {
       const i = def.legs.findIndex(l => !done.has(l.id));
@@ -168,16 +175,26 @@ const storyChase = (() => {
     if (!p.alive()) { finish(); return; }
     const toP = Math.hypot(p.x - c.x, p.z - c.z);
     // (pass 394) A blow at it glances: it cannot be fought in a leg (each swing once, while it is there to be hit).
-    if (p.hitbox && c.glanced !== p.hitbox && c.state !== 'leave' && toP <= C.glance && Math.abs(p.y - c.y) < C.high) {
+    if (p.hitbox && c.glanced !== p.hitbox && c.state !== 'leave' && c.state !== 'arrive' && toP <= C.glance && Math.abs(p.y - c.y) < C.high) {
       c.glanced = p.hitbox;
       events.emit('chaseGlance', { leg: L.id, x: c.x, y: c.y, z: c.z, px: p.x, pz: p.z });
     }
     const hunting = c.state === 'path' || c.state === 'hunt' || c.state === 'aim' || c.state === 'rush' || c.state === 'turn';
     // (pass 396) In a nook while it hunts: told at once ("Hidden"), the nook's caps lit, until you step out or it goes.
-    const nook = L.charges > 0 && c.state !== 'leave' ? hiddenAt(L, p) : null;
+    const nook = L.charges > 0 && c.state !== 'leave' && c.state !== 'arrive' ? hiddenAt(L, p) : null;
     if (nook !== (c.nook || null)) { c.nook = nook; events.emit('chaseHidden', { leg: L.id, nook }); }
     if (hunting && c.state !== 'rush' && nook) { setState(c, 'sniff'); see('hide'); return; }
     switch (c.state) {
+      case 'arrive': {   // (pass 456) the ground shakes, unseen; then it leaps in to its first point
+        if (c.t < C.arrive) break;
+        c.unseen = false;
+        const u = Math.min(1, (c.t - C.arrive) / C.burstTime), A = c.from, B = c.to;
+        const x = A[0] + (B[0] - A[0]) * u, z = A[2] + (B[2] - A[2]) * u;
+        c.moved = Math.hypot(x - c.x, z - c.z); c.x = x; c.z = z; c.y = B[1]; c.hop = 4 * C.hop * u * (1 - u);
+        c.yaw = Math.atan2(B[0] - A[0], B[2] - A[2]) || c.yaw;
+        if (u >= 1) { c.hop = 0; setState(c, 'show'); events.emit('chaseShow', { leg: L.id, x: c.x, y: c.y, z: c.z, charges: L.charges }); }
+        break;
+      }
       case 'show':
         c.yaw = Math.atan2(p.x - c.x, p.z - c.z);
         if (c.t >= C.show) setState(c, 'path');
@@ -234,13 +251,28 @@ const storyChase = (() => {
       case 'sniff':   // it lost you at the hiding place: it noses about, then goes
         if (c.t >= C.sniff) leave(c, null);
         break;
-      case 'leave': {
-        if (L.leave) { if (moveTo(c, L.leave[0], L.leave[1], L.leave[2], S.speed, dt)) c.fade = Math.max(0, c.fade - dt / C.fade); }
+      case 'leave': {   // (pass 456) it turns away and calls, then bounds off into the dark; faded only once far off
+        // no leave point: back the way it came (its path's points in reverse, then where it burst in from), so it keeps
+        // to the road and the shelves instead of a straight line off into a cliff or out over the hole
+        const back = L.leave ? null : c.back || (c.back = [...L.path.slice(0, c.node).reverse(), c.from || L.path[0]]);
+        if (c.t < C.call) { const q = L.leave || back[0]; c.yaw += angDiff(Math.atan2(q[0] - c.x, q[2] - c.z), c.yaw) * Math.min(1, dt * 8); c.hop = 0; break; }
+        let there = false;
+        if (L.leave) there = moveTo(c, L.leave[0], L.leave[1], L.leave[2], C.bound, dt);
         else {
-          c.yaw = c.awayYaw; c.x += Math.sin(c.yaw) * S.speed * dt; c.z += Math.cos(c.yaw) * S.speed * dt; c.moved = S.speed * dt;
-          const g = floorNear(c.x, c.z, c.y); if (g !== null) c.y = g;
-          c.fade = Math.max(0, c.fade - dt / C.fade);
+          const q = back[0];
+          if (moveTo(c, q[0], q[1], q[2], C.bound, dt) && back.length > 1) back.shift();
+          else if (back.length === 1 && Math.hypot(q[0] - c.x, q[2] - c.z) < 0.01) {
+            // (pass 456) the road's end is not the way out: it keeps bounding straight on, away from you, past the
+            // ridge and into the dark, and only fades once `goneAt` m off (never stopped in plain view at its burst-in point)
+            // (it fades while it bounds on: `there` stays false, so it never stops and fades in place)
+            if (!c.out) { const dx = c.x - p.x, dz = c.z - p.z, dl = Math.hypot(dx, dz) || 1; c.out = [dx / dl, dz / dl]; }
+            back[0] = [c.x + c.out[0] * 8, c.y, c.z + c.out[1] * 8];
+          }
         }
+        const was = Math.floor(c.bounded / C.boundLen); c.bounded += c.moved;
+        c.hop = there ? 0 : C.hop * Math.abs(Math.sin(Math.PI * c.bounded / C.boundLen));
+        if (Math.floor(c.bounded / C.boundLen) > was && c.fade >= 1) events.emit('chaseBound', { leg: L.id, x: c.x, y: c.y, z: c.z });   // a landing
+        if (there || toP >= C.goneAt) c.fade = Math.max(0, c.fade - dt / C.fade);
         if (c.fade <= 0 || c.t > 20) finish();
         break;
       }
@@ -309,7 +341,7 @@ const storyChase = (() => {
       body.chargeAttack = body.attackById(def.charge);
     }
     const a = clamp(game.renderAlpha ?? 1, 0, 1), c = leg, e = body;
-    const x = lerp(c.px, c.x, a), y = lerp(c.py, c.y, a), z = lerp(c.pz, c.z, a), yaw = c.pyaw + angDiff(c.yaw, c.pyaw) * a;
+    const x = lerp(c.px, c.x, a), y = lerp(c.py, c.y, a) + (c.hop || 0), z = lerp(c.pz, c.z, a), yaw = c.pyaw + angDiff(c.yaw, c.pyaw) * a;
     walk += c.moved * 2.6 / (e.def.scale || 1) * (game.renderDt / CONFIG.step);
     e.walkPhase = walk; e.vx = Math.sin(c.yaw) * c.moved / CONFIG.step; e.vz = Math.cos(c.yaw) * c.moved / CONFIG.step;
     const st = c.state === 'aim' ? ES.WINDUP : c.state === 'rush' ? ES.ACTIVE : c.moved > 0 ? ES.CHASE : ES.IDLE;
@@ -318,6 +350,7 @@ const storyChase = (() => {
     e.rig.place(x, y, z, yaw, world.groundAt(x, z, y + 0.05));
     e.pose(tt, { t: performance.now() / 1000, dt: game.renderDt, yaw, px: game.player.x, pz: game.player.z });
     if (c.fade < 1) e.rig.setOpacity(c.fade);
+    if (c.unseen) { e.rig.root.visible = false; e.rig.shadow.visible = false; }   // (pass 456) still under the shaking ground's cover
   }
   if (typeof Game !== 'undefined' && Game.renderHooks && typeof document !== 'undefined') {
     Game.renderHooks.push(render);
@@ -328,7 +361,21 @@ const storyChase = (() => {
       try { spawnBurst({ x: d.x, y: d.y + 0.3, z: d.z }, L.burst); print(d.x, d.y, d.z); audio.play('hungerLearn', { pos: { x: d.x, y: d.y + 1, z: d.z }, vel: 0.8 }); } catch (err) { /* never breaks the step */ }
     });
     // (pass 394) A leg that charges: the first one says what to do; a blow at it sparks off with a guard's clang.
-    events.on('chaseShow', d => { if (d.charges > 0) notice('warn'); });
+    events.on('chaseShow', d => {
+      if (d.charges > 0) notice('warn');
+      try { spawnBurst({ x: d.x, y: d.y + 0.3, z: d.z }, K().landBurst); shakeNear(d, K().shake.land[0], K().shake.land[1]); audio.play('hungerCall', { pos: { x: d.x, y: d.y + 2, z: d.z }, vel: 1 }); } catch (err) { /* never breaks the step */ }
+    });
+    // (pass 456) a shake felt where the player is: full at its side, none `shakeNear` m off (the glimpse's leg is far below)
+    const shakeNear = (d, time, amp) => {
+      const p = Game.player, k = p ? clamp(1 - Math.hypot(p.x - d.x, p.z - d.z) / K().shakeNear, 0, 1) : 0;
+      if (k > 0) Game.addShake(time, amp * k);
+    };
+    // (pass 456) The hunt reads as a hunt: the ground shakes before it bursts in; it calls as it goes and its bounds thud off.
+    events.on('chaseArrive', d => {
+      try { shakeNear(d, d.time, K().shake.quake); audio.play('hungerQuake', { pos: { x: d.x, y: d.y, z: d.z }, vel: 1 }); spawnBurst({ x: d.x, y: d.y + 0.2, z: d.z }, K().quakeBurst); } catch (err) { /* never breaks the step */ }
+    });
+    events.on('chaseCall', d => { try { audio.play('hungerCall', { pos: { x: d.x, y: d.y + 2, z: d.z }, vel: 0.9 }); } catch (err) { /* never breaks the step */ } });
+    events.on('chaseBound', d => { try { spawnBurst({ x: d.x, y: d.y + 0.2, z: d.z }, K().quakeBurst); } catch (err) { /* never breaks the step */ } });
     // (pass 396) In a nook: said every time ("Hidden. Stay still.", held), and that nook's caps lit white-cyan until you leave it.
     events.on('chaseHidden', d => {
       for (const g of hideMarks) { const on = !!d.nook && g.userData.nook === d.nook; for (const m of g.children) if (m.geometry === capGeo) m.material = on ? capLit : capMat; }
@@ -350,5 +397,6 @@ const storyChase = (() => {
     get leg() { return leg ? { id: leg.def.id, state: leg.state, x: leg.x, y: leg.y, z: leg.z, charges: leg.charges } : null; },
     get habits() { return [...habits]; }, get prints() { return prints.filter(m => m.parent).length; }, get done() { return [...done]; }, get released() { return released; }, get def() { return def; },
     HABITS,
+    __leg: () => leg, __leave: () => { if (leg) leave(leg, null); },   // tests (tests/mosshorn-chase.cjs)
   };
 })();

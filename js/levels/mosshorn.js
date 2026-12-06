@@ -125,8 +125,11 @@ const MOSSHORN_PLAN = (() => {
     spot('caps-a', P(44, 61), 38, S['caps-a'].outline, P(30, 64), wayAt(63, 64, 14)),
     spot('caps-b', P(86, 61), 34, S['caps-b'].outline, P(72, 64), wayAt(104, 64, 14)),
     // the miniboss, on the wreck's deck; won, you wake at the crash site 18 m below (checkpoint 1)
-    spot('wreck', P(122, 46), 30, turnedCorners(WRECK.rect, WRECK.turn), P(122, 60), wayAt(140, 64, 14),
-      { lantern: { x: P(170, 64)[0], z: P(170, 64)[1], yaw: 0 } }),
+    // (pass 456, Aleix: "Miniboss is easily skippable and easy to pass by") he stands across the road where it meets the
+    // wreck, the road and the deck his arena, and the way on is the wreck's own timbers heaped across the road, which
+    // topple only when he falls
+    spot('wreck', P(124, 61), 30, sector(108, 137, 34, 73), P(106, 64), wayAt(140, 64, 14),
+      { lantern: { x: P(170, 64)[0], z: P(170, 64)[1], yaw: 0 }, gate: { ...wayAt(138, 65.5, 16), style: 'barricade' } }),
     spot('root-stair', P(201, 64), 9, turnedCorners(STAIRS[5].rect, STAIRS[5].turn), P(190, 64), wayAt(206, 64, 16), { yAt: stairY(STAIRS[5]) }),
     spot('hollow', P(219, 60), 6, S.hollow.outline, P(208, 64), wayAt(235, 64, 14)),
     spot('grotto', P(254, 61), 3, S.grotto.outline, P(242, 64), { x: -51, z: 0, along: 'z', width: 12 }),
@@ -260,7 +263,7 @@ const MOSSHORN = (() => {
     });
     const { foes: _f, might, why, ...extra } = F;
     return { id: `mh-${Sp.id}`, might: might || { damage: 0.7 }, view: { distance: 1.1 }, trigger: Sp.trigger, way: Sp.way,
-      ...(Sp.lantern ? { lantern: Sp.lantern } : {}), why: why || `stand-in foes at the ${Sp.id}`, ...extra, enemies };
+      ...(Sp.lantern ? { lantern: Sp.lantern } : {}), ...(Sp.gate ? { gate: Sp.gate } : {}), why: why || `stand-in foes at the ${Sp.id}`, ...extra, enemies };
   };
   const HUNGER = [-14, 1.2, 0];
   const hungerZone = { id: 'mh-hunger', might: { damage: 0.7, pace: 1.4, health: 1.1 }, view: { distance: 1.35 },

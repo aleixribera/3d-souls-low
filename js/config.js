@@ -414,7 +414,12 @@ const CONFIG = {
   // (pass 396) Its notices (warn, glance, hidden) hold `told` s on screen: read while running.
   chase: { show: 1.4, windup: 0.75, overshoot: 7, rushTime: 2.4, reach: 2.2, high: 2.6, damage: 0.3, knock: 9, turn: 0.9,
            lose: 12, hunt: 16, sniff: 1.8, fade: 1.2, clear: 0.35, glance: 4.2, prints: 12, told: 5,
-           glanceBurst: { color: 0xf4f8ff, count: 26, speed: 6.5 } },
+           glanceBurst: { color: 0xf4f8ff, count: 26, speed: 6.5 },
+           // (pass 456) its comings and goings (js/story-chase.js): quake s unseen, a leap in from burstFrom m over burstTime s;
+           // call s turned away, then bounds at bound m/s, hop m high every boundLen m, fading once goneAt m off
+           // its quake and landing shake the screen in full at its side, fading to nothing `shakeNear` m off
+           arrive: 1.3, burstFrom: 9, burstTime: 0.55, call: 0.9, bound: 12, hop: 1.1, boundLen: 5, goneAt: 44, shakeNear: 40,
+           shake: { quake: 0.1, land: [0.3, 0.14] }, quakeBurst: { color: 0x6a5a40, count: 18, speed: 3 }, landBurst: { color: 0x7a6a48, count: 34, speed: 5 } },
   // Bolts (js/projectiles.js): a pool of `max`, each `length` m, leaving the bow at `muzzle` of the archer's
   // height and aimed at `aimAt` of the target's; gone after `life` s. Speed, arc and size are per attack.
   projectile: { max: 24, length: 0.7, color: 0x8a7458, glow: 0xffd8a0, glowSize: 0.6, muzzle: 0.72, aimAt: 0.6, life: 4 },
@@ -783,11 +788,16 @@ const CONFIG = {
   // (pass 387) A zone's `riot` (js/riot.js), each field a default its zone may set: it starts when the player comes
   // within `start` m on its floor (inside the foes' notice, so it is under way when they could see him), and its sides
   // fight each other until the player stays within `near` m of one for `notice` s (walks in) or strikes one. Till then a
-  // blow between them does `brawl` of its damage and never takes a foe below `floor` of its bar (they don't finish each
-  // other while the player watches); once broken, `harm` of it.
+  // blow between them does `brawl` of its damage and never takes a foe below `floor` of its bar; once broken, `harm` of it.
+  // (pass 456, Aleix: "The fights between them are pathetic, they don't deal enough damage to each other") A riot is a
+  // real fight: their blows land on each other harder than on the player, and they kill each other, so a riot left alone
+  // thins out and turning the sides on each other is a tactic (Shadow of War's rivalries). Call in the commit.
   // `padSlack` (m): added to a prey's body when a foe measures its reach to it (riot.pad). `pace`: how many times as fast
   // a foe's cooldown runs on a riot's prey (a brawl reads by its blows: one every few seconds didn't).
-  riot: { start: 22, near: 6, notice: 1.6, brawl: 0.4, floor: 0.35, harm: 1, padSlack: 0.25, pace: 2.5 },
+  // Call: (pass 456) brawl and harm 1.6 -> 2.4: riots now land real blows on both sides (riot-stand: 13-48 a blow). Not yet
+  // enough: at 2.4 and at 3 the prisoners fall and the warders (Turnkey 300 hp, Hound 238) never do in riot-stand's 30 s zones;
+  // the gap is the warders' heavier blows (44-48 vs 13-15), which live in the enemy data, not here.
+  riot: { start: 22, near: 6, notice: 1.6, brawl: 2.4, floor: 0, harm: 2.4, padSlack: 0.25, pace: 2.5 },
   // Unaware enemies (idle, patrolling or walking home) see the player only within `cone` rad either side of their
   // facing (or within `near` m, bumping into them). Once fighting, or searching, they see all round.
   vision: { cone: 1.1, near: 1.2 },

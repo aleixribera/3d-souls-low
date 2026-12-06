@@ -32,8 +32,9 @@
 //     watch  { below, still, moving }   (pass 433, Aleix's Aurel: what holds still turns to gold) it moves at `still` times
 //                                  its pace while the player stands still (slower than `below` m/s), `moving` times while he
 //                                  moves: Aurel's Gilded Guard creaks forward while you run and rushes the moment you stop
-//     riot   { prey }              (pass 387) whom it goes for in a riot (a zone's `riot`, js/riot.js): `nearest`, `weakest`
-//                                  (whoever is losing: the lowest share of its bar) or `strongest` (the biggest bar)
+//     riot   { prey, dmg }        (pass 387) whom it goes for in a riot (a zone's `riot`, js/riot.js): `nearest`, `weakest`
+//                                  (whoever is losing: the lowest share of its bar) or `strongest` (the biggest bar);
+//                                  `dmg` (pass 456) times the damage of its blows on rivals there (default 1)
 //   }
 //
 // Note 12 (VISION, Aleix 2026-12-05: "push you back through attacks, danger, them parrying, blocking, not by moving

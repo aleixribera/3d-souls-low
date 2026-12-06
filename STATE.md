@@ -4,7 +4,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
 - 454 (movement): held keys fixed; vault/climb parked on `wip/pass-454`.
-- 456 (night notes 0-4, 7): parked on `wip/pass-456` (CONTINUE-pass-456.md); spin cause found, fix not on main.
+- 456 (night notes 0-4, 7): met; spin fixed (posture bone reset), Hook Rock riots kill both sides, Yearling bars road, cutlass drawn, Hunger arrival/leave HUNT.
 - 459 (places 2: Frostgate, Wreck Throne): parked on `wip/pass-459`.
 - 460 (places 2): parked on `wip/pass-460`.
 - 457 (notes 5-6): parked on wip/pass-457 (CONTINUE-pass-457.md).
@@ -33,7 +33,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 426 (Corvel's foes, 1 of 2): Thug crowds, door Brute out; Hauler WALL fixed, FUN pass (430).
 - S4 left: notes 11-13, 15; judges; popup. UI style met (323).
 - S4b: Antlered Hunger (288, 375, 379), Bertil (289, 358), King's Blade (442), Ostrey (435 `wip/pass-435`), Hollis (439 FAIL), Oswin (448). 8 to go.
-- 451 (Speed P1): P1 laptop: met on the loosened gate (Aleix: merge as it is); lone 33-50 ms frames left as machine noise.
+- 451 (Speed P1): P1 laptop: met on the loosened gate (Aleix: merge as it is).
 - Rush: waits on S4, then R5a.
 
 ## Works

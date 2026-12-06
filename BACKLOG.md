@@ -4,13 +4,12 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 (the 2026-12-04 review's cuts).
 
 ## Story (S4's polish)
+- Found (pass 456): Hook Rock Chain Gang riot sweeps miss in flood/mess; Hunger close reveal clips antlers.
+- Call (pass 456, Aleix's freedom note): Mosshorn's miniboss holds a barricade across the road (the wreck's timbers),
+  against notes 12-13's "no gates": a skippable miniboss was the worse fault. Override: should every island's miniboss bar the way?
 - Cut (pass 385): clean slate's last: Story's four (S6 replaces), `hollow`/`rogue` (~60 tests' foes).
-- Found (pass 401): riot reach stops at a rival's body: wider bodies stop riot blows; Laundry riot v Trusty never landed.
-- Found (pass 337, polish): the Harpooner's red facings smear at the game camera; skins one red-brown in town light.
 - Found (pass 350, fresh play, `docs/scorecard/now/fresh-*.jpg`): a speaker can show as dots in his own scene (beach
   Harpooner, `fresh-21`); Odo talks under dots behind his Harpooner (`fresh-35`, framing). A death in the market fight sends you back to the beach (its checkpoint is at its way out).
-- Find (pass 321): `js/textures.js` bake keeps a texture's brightness, takes only the tint's hue: dark tints on pale
-  textures draw light (Old Hob's beard on `abbeyLinen` skin-orange). Move to dark bases (`ashSoot`, `rotSkin`).
 - Open (pass 278, 421, 429, camera): Corvel's walk (`camera-walk --level=corvel`) still hides him at the beach wall
   (24,-60, the walk brushing the wall's slanted end) and a drawn plank at 94,-44; likely a level-corner or walk-path fix.
   Tight crowds (429, `crowd-camera --only=pinned`): most blows now open in frame; a Hauler at the market corner can

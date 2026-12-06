@@ -2865,6 +2865,26 @@
     const d0 = Math.hypot(e.x - 30, e.z + 11); sim.seconds(1);
     expect.ok(e.state === ES.CHASE || Math.hypot(e.x - 30, e.z + 11) < d0 - 0.5, 'walking to where it last saw the player, or back on it');
   });
+  // (pass 456, Aleix's play of v7.309.0: "weird spin instead of normal animations", Mosshorn's mushroom and crab, Hook Rock's
+  // foes) A model whose posture left out its chest or elbows kept every frame's poses added on the last: the body wound up.
+  test('figures: every pose bone starts each frame from rest: no foe winds up into a spin', () => {
+    const seen = new Set(), wound = [];
+    for (const d of A.ENEMY_DEFS) {
+      if (!d.model || seen.has(d.model) || !MODEL_DEFS[d.model]) continue;
+      seen.add(d.model);
+      const r = new Rig({ scale: 1, bulk: 1, model: d.model }), P = KIT.resolve(d.model).posture || {};   // as built, `extends` resolved
+      for (const b of ['chest', 'elbowL', 'elbowR', 'kneeL', 'kneeR']) if (r.bones && r.bones[b]) r.bones[b].rotation.set(1.3, 2.1, -0.7);
+      r.reset();
+      for (const b of ['chest', 'elbowL', 'elbowR', 'kneeL', 'kneeR']) {
+        const bone = r.bones && r.bones[b]; if (!bone) continue;
+        const want = P[b] || [0, 0, 0], got = [bone.rotation.x, bone.rotation.y, bone.rotation.z];
+        if (got.some((v, k) => Math.abs(v - want[k]) > 1e-6)) wound.push(`${d.model}.${b}`);
+      }
+      r.dispose();
+    }
+    expect.ok(seen.size > 30, `figures checked: ${seen.size}`);
+    expect.ok(!wound.length, `bones a reset left wound: ${wound.join(', ')}`);
+  });
   test('v4.2.4 bosses: the wind-up glow lights the weapon only; boss strikes are short enough to roll through', () => {
     for (const id of ['giant', 'pillagerCaptain', 'bellWarden']) {
       const e = new A.Enemy(A.ENEMY_BY_ID[id], { x: 0, z: 0, yaw: 0, behavior: 'gated' }), r = e.rig;
@@ -4724,6 +4744,36 @@
   // Hook Rock's Flood Hall (a Chain Gang against a Turnkey). `from`: the player on the road, `away` m from the two.
   const riotLog = [];
   A.events.on('strike', ev => riotLog.push(ev));
+  // (pass 456, Aleix's play of v7.309.0: "Miniboss is easily skippable and easy to pass by") Mosshorn's Yearling stands
+  // across the road; the wreck's timbers bar the way on, anywhere across the road, until he falls.
+  test('Mosshorn: the Yearling bars the road; the way on opens only when he falls', () => {
+    Game.startLevel('mosshorn'); sim.begin(); Game.worldWaiting = false;
+    const p = Game.player, z = Game.zones.find(q => q.id === 'mh-wreck'), g = z.gate, D = Math.PI / 180, Y = z.enemies[0].spawn.y + 1;
+    const deg = () => Math.atan2(p.x, p.z) / D, at = (th, r) => [r * Math.sin(th * D), r * Math.cos(th * D)];
+    const gateDeg = Math.atan2(g.x, g.z) / D, gateR = Math.hypot(g.x, g.z);
+    // the barricade's width is on the level's gate data (the scene's gate record has none)
+    const gw = Game.level.gated.find(q => q.id === 'mh-wreck').gate.width;
+    expect.ok(gw > 0, `the barricade has a width (${gw})`);
+    expect.ok(g.style === 'barricade' && !g.open, 'a barricade, shut');
+    // walk on toward the stair from 10 degrees short of it, across the whole width of the road; each try must end alive,
+    // on the road's floor and up against the barricade, so only the barricade can be what held him
+    const walkOn = r => {
+      sim.place(...at(gateDeg - 10, r), Y); p.maxHp = p.hp = 1e9; let most = -1e9;
+      sim.until(() => { const th = deg() * D; sim.move(Math.cos(th), -Math.sin(th)); p.hp = p.maxHp; most = Math.max(most, deg()); return deg() > gateDeg + 2; }, 8); sim.move(null);
+      // the road rises toward the stair, so his height is checked against the floor under him, not against where he began
+      return { r, th: deg(), most, alive: p.alive(), dy: Math.abs(p.y - world.floorY(p.x, p.z, z.floor)) };
+    };
+    const tries = [-0.9, -0.5, 0, 0.5, 0.9].map(k => walkOn(gateR + k * gw / 2));
+    const said = tries.map(t => `${t.r.toFixed(0)} m: ${t.th.toFixed(1)}° (most ${t.most.toFixed(1)}°, ${t.alive ? 'alive' : 'DEAD'}, dy ${t.dy.toFixed(1)})`).join(', ');
+    expect.ok(tries.every(t => t.th < gateDeg), `the way on holds while he stands (the barricade at ${gateDeg.toFixed(1)}°; ${said})`);
+    expect.ok(tries.every(t => t.alive && t.dy < 1.5 && t.most > gateDeg - 3), `each try reached the barricade alive on the road (${said})`);
+    expect.ok(z.actors.some(e => e.alive()), 'he still stands');
+    for (const e of z.actors) if (e.alive()) e.takeHit({ ...makeStrike(A.PLAYER_DEF.moveset.attacks.light), damage: 1e7 }, p);
+    sim.seconds(3);
+    expect.ok(g.open, 'the barricade falls with him');
+    const after = walkOn(gateR);
+    expect.above(after.th, gateDeg, 'and the way on is open');
+  });
   const riotFight = (away = 14) => {
     Game.startLevel('hookrock'); sim.begin(); Game.worldWaiting = false;
     const z = Game.zones.find(q => q.id === 'hr-flood'), [a, b] = z.actors, mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2;
@@ -4731,15 +4781,17 @@
     sim.place(at[0], at[1], z.floor); riotLog.length = 0;
     return { z, gang: z.actors.find(e => e.side === 'prisoners'), key: z.actors.find(e => e.side === 'warders') };
   };
-  test('Riot: its two sides fight each other while the player keeps off, and never finish each other', () => {
+  test('Riot: its two sides fight each other while the player keeps off, and one kills the other', () => {
     const { z, gang, key } = riotFight(), p = Game.player, hp0 = p.hp;
     sim.seconds(12);
     const between = riotLog.filter(ev => ev.riot && ev.attacker !== p && ev.target !== p);
     expect.ok(gang.riotPrey === key && key.riotPrey === gang, `each on the other (${gang.riotPrey && gang.riotPrey.def.id}, ${key.riotPrey && key.riotPrey.def.id})`);
     expect.ok(between.some(ev => ev.attacker === gang) && between.some(ev => ev.attacker === key), `both land blows on each other (${between.length} blows)`);
     expect.ok(gang.hp < gang.def.hp && key.hp < key.def.hp, `both hurt (${gang.hp.toFixed(0)}/${gang.def.hp}, ${key.hp.toFixed(0)}/${key.def.hp})`);
-    expect.ok(gang.hp >= gang.def.hp * CONFIG.riot.floor - 1e-6 && key.hp >= key.def.hp * CONFIG.riot.floor - 1e-6, 'neither below the floor while the riot holds');
     expect.ok(!z.riotState.broken && p.hp === hp0, `the player untouched, the riot whole (${z.riotState.broken}, hp ${p.hp})`);
+    // (pass 456, Aleix: "they don't deal enough damage to each other") left alone, the riot thins: a body drops
+    for (let t = 0; t < 40 && gang.alive() && key.alive(); t++) sim.seconds(1);
+    expect.ok(!gang.alive() || !key.alive(), `one of them falls to the other (${gang.hp.toFixed(0)}/${gang.def.hp}, ${key.hp.toFixed(0)}/${key.def.hp})`);
   });
   // (pass 403) a foe's blow reaches a rival as far as it reaches the player: past the rival's wider body and what it
   // leans out toward the striker, the space js/combat.js separatePair keeps them apart by (pass 398's Torchboy fire).
