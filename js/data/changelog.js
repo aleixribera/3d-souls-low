@@ -6,6 +6,7 @@
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.314.0', title: 'Nine island & boss tracks and calmer combat camera', text: 'Personalized music added for Stormhold, Mother Agathe, Ember Isle, The Kindling Tree, Frostgate, The King\'s Blade, Confetti Key, Oswin, and Aurel, plus a steadier combat camera that eases through thin posts and wall cuts.' },
   { version: 'v7.313.0', title: 'Fluid movement, auto-lit lanterns, and foe sense', text: 'Vault over low cover, climb ledges, and plant-and-pivot turns in combat; zone lanterns now light automatically when foes are cleared with no prompt, and foe sense guides you across islands.' },
   { version: 'v7.312.0', title: 'Batman-style freeflow combat, fewer cutscenes, Frostgate and Wreck Throne rebuilt', text: 'Countering is now instant whenever the blue sign shows, with 360-degree zip targeting and E stun/takedown. Cutscenes now only play where they earn their place, and Frostgate and Wreck Throne got their full custom place kits.' },
   { version: 'v7.311.0', title: 'Faster 60 fps play, spin bug fixed, tougher riots', text: 'Smoother 60 fps and faster menus/loading, foes no longer spin, Hook Rock riots drop bodies on both sides, Mosshorn\'s Yearling bars the road until beaten, cutlass stays drawn, and the Antlered Hunger leaps in and bounds off.' },
