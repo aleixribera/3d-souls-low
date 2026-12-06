@@ -49,6 +49,7 @@ window.__sense = (() => {
     const gap = S.steps - (S.lastSteps ?? S.steps) > Math.round(dt / CONFIG.step) + 1; S.lastSteps = S.steps;
     S.first = S.seen.size > 0 && !gap;   // the first sample only notes what stands drawn as the level opens
     const p = Game.player, quietNow = quiet(), cam = Game.cam && Game.cam.pos, eye = cam && { x: cam.x, y: cam.y, z: cam.z, height: 0 };
+    const lastP = S.lastP; S.lastP = { x: p.x, z: p.z };
     for (const e of Game.enemies) {
       // late: close, its floor, plain view, unnoticed
       if (!quietNow && counts(e) && unaware(e) && !S.lateDone.has(e)) {
@@ -69,14 +70,16 @@ window.__sense = (() => {
       // a foe under the floor by its own move (a burrow, js/foe-moves.js) shows its dig: not a pop
       const buried = !!(e.def.moves && typeof FoeMoves !== 'undefined' && FoeMoves.buried(e));
       const vis = !!(e.alive() && e.rig && e.rig.root && e.rig.root.visible && !e.offstage), was = S.seen.get(e);
-      S.seen.set(e, { vis, x: e.x, z: e.z, buried });
+      S.seen.set(e, { vis, x: e.x, z: e.z, buried, asleep: !!e.asleep, offstage: !!e.offstage });
       if (quietNow || !eye || e.npc || e.figure || !S.first || buried || (was && was.buried)) continue;
       const appear = vis && (!was || !was.vis), vanish = !vis && was && was.vis && e.alive() && !e.offstage;
       // a jump: further than a moment's walk; in a fight, further than a blow throws it (a barge, a heavy)
       const jump = vis && was && was.vis && Math.hypot(e.x - was.x, e.z - was.z) > (unaware(e) ? JUMP : FIGHT_JUMP);
       if (!appear && !vanish && !jump) continue;
       if (Math.hypot(e.x - p.x, e.z - p.z) > POP || !Game.inView(e) || gateBetween(eye, e)) continue;
-      S.popped.push({ t: +S.t.toFixed(1), foe: name(e), at: at(e), how: appear ? 'appeared' : vanish ? 'vanished' : 'jumped', state: e.state, moved: was ? +Math.hypot(e.x - was.x, e.z - was.z).toFixed(1) : null, dist: +Math.hypot(e.x - p.x, e.z - p.z).toFixed(1) });
+      S.popped.push({ t: +S.t.toFixed(1), foe: name(e), at: at(e), how: appear ? 'appeared' : vanish ? 'vanished' : 'jumped', state: e.state, moved: was ? +Math.hypot(e.x - was.x, e.z - was.z).toFixed(1) : null, dist: +Math.hypot(e.x - p.x, e.z - p.z).toFixed(1),
+        // why it was hidden: culled asleep, a scene's cast offstage; and how far the player came since the last sample (a zip, a dash)
+        wasAsleep: !!(was && was.asleep), wasOffstage: !!(was && was.offstage), playerMoved: lastP ? +Math.hypot(p.x - lastP.x, p.z - lastP.z).toFixed(1) : null });
     }
   }
   // FOE_SENSE_DEAF (tools/foe-sense.cjs): the game as before pass 457's hearing, for a before-and-after reading

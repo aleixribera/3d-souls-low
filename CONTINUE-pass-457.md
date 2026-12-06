@@ -1,5 +1,5 @@
 # CONTINUE: pass 457, foes notice as people would and lanterns on the way (Aleix's notes 5 and 6, 2026-12-05 night)
-Updated 2026-12-06 morning by pass 457 (resumed). If this was updated in the last hour, someone may be on it: ask before taking over.
+Updated 2026-12-06 12:00 by pass 457 (parked: Aleix paused the loop). If this was updated in the last hour, someone may be on it: ask before taking over.
 
 How to use this file (for any agent or person):
 1. Read it all, then carry on from "Next". You need nothing else: not the old chat, not a transcript.
@@ -39,7 +39,7 @@ on the Fedora laptop) prints `all clean`, the in-page Corvel lantern tests pass,
   burrows, blows throwing foes) and need a re-read.
 
 ## Next
-0. (morning) Rebased on main; the three Corvel lantern tests pass; Hook Rock clean (late 0, idle 0, popped 0, lanterns 2 of 2). The laptop is the Speed pass's: run the sweep here, two halves under browser-lock. `tools/lantern-frames.cjs` frames each lantern from where the walk first saw it (fresh-play records `from`).
+0. (12:00, parked) The PC sweep never ran: the browser slots were held by a trial for 90 min and the lock gave up; then Aleix paused the loop. `tools/foe-sense.js` now records for each pop whether the foe was culled asleep or a scene's cast offstage and how far the player moved since the last sample (`wasAsleep`, `wasOffstage`, `playerMoved`): read those first. Suspected cause if `wasAsleep` with a big `playerMoved`: a zip crossing the cull edge (CONFIG.cull.enemyRange, Game.sleeps); fix idea: draw sleepers (posed once, not updated) out to a farther draw range. Earlier (morning) Rebased on main; the three Corvel lantern tests pass; Hook Rock clean (late 0, idle 0, popped 0, lanterns 2 of 2). Run the sweep on the laptop if the loop allows, else here in two halves: `PAR=1 node tools/browser-lock.cjs run 457 -- node tools/foe-sense.cjs <ids...>` each. Then `node tools/browser-lock.cjs run 457 -- node tools/lantern-frames.cjs` for the approach frames. `tools/lantern-frames.cjs` frames each lantern from where the walk first saw it (fresh-play records `from`).
 1. (done) Run the in-page tests: `node tools/browser-lock.cjs run 457 -- node tests/solo-browser.cjs "Corvel: two lanterns|Corvel: a lantern catches|Corvel: the first lantern"`.
    Watch: "nothing refills health between fights" may now see the square's lantern catch if the player stands within its pass reach.
 2. Rerun the sweep: `remote-test --timeout 95 --pull .scratch/sense node tools/foe-sense.cjs`. Read each island's
