@@ -344,8 +344,10 @@ Object.assign(Game, {
     const S = CONFIG.camera.group.tight.search, G = CONFIG.camera.group, c = this.cam, p = this.player;
     const on = c.fightN > 0 && this.mouseHold <= 0 && !c.recenter && p.alive() ? clamp((S.below - boomAt(c.yaw)) / S.below * 2, 0, 1) : 0;
     c.tightA = (c.tightA || 0) + (on - (c.tightA || 0)) * (1 - Math.exp(-S.ease * dt));
-    // (pass 462c) not zeroed at once: the turn runs out at the framing's own rate, so a boom freed or a hand's turn never jerks
-    if (c.tightA < 0.01 || this.mouseHold > 0 || c.recenter) {
+    // the hand takes the camera at once (review 429): while the mouse or stick holds it, no turn is left to run on (pass 471b: a
+    // pad rest drifted 1.9 rad). Otherwise (pass 462c) a boom freed or a recenter runs its turn out at the framing's own rate
+    if (this.mouseHold > 0) { c.tightV = 0; return; }
+    if (c.tightA < 0.01 || c.recenter) {
       c.tightT = c.yaw; c.tightV = (c.tightV || 0) * Math.exp(-G.turnEase * dt);
       if (Math.abs(c.tightV) < 1e-4) c.tightV = 0;
       c.yaw += c.tightV * dt; return;
@@ -591,13 +593,17 @@ Object.assign(Game, {
     } else {
       // (pass 429) a boom crushed by a wall: tightFrame turns the camera, this framing gives way to it (`tightA`)
       // (pass 462c) the shift it turns for glides (a foe joining, a second attacker taking the lead, the duel's dead band all
-      // stepped it); the hand's turn or a recenter lets it run out through the same ease, never zeroed at once
-      const sWant = this.mouseHold > 0 || c.recenter || !n ? 0 : shift;
-      c.shiftS = (c.shiftS || 0) + (sWant - (c.shiftS || 0)) * q(G.turnEase);
-      const v = clamp(c.shiftS * G.gain, -G.turnRate, G.turnRate) * (1 - (c.tightA || 0));
-      c.frameV = (c.frameV || 0) + (v - (c.frameV || 0)) * q(G.turnEase);
-      if (Math.abs(c.frameV) < 1e-4 && !v) c.frameV = 0;
-      c.yaw += c.frameV * dt;
+      // stepped it); a recenter lets it run out through the same ease. The hand's turn (mouseHold) takes it at once (pass 471b:
+      // the framing kept turning for a while under a resting pad, which the CI rest check caught)
+      if (this.mouseHold > 0) { c.shiftS = 0; c.frameV = 0; }
+      else {
+        const sWant = c.recenter || !n ? 0 : shift;
+        c.shiftS = (c.shiftS || 0) + (sWant - (c.shiftS || 0)) * q(G.turnEase);
+        const v = clamp(c.shiftS * G.gain, -G.turnRate, G.turnRate) * (1 - (c.tightA || 0));
+        c.frameV = (c.frameV || 0) + (v - (c.frameV || 0)) * q(G.turnEase);
+        if (Math.abs(c.frameV) < 1e-4 && !v) c.frameV = 0;
+        c.yaw += c.frameV * dt;
+      }
     }
     if (!shift || !lock) c.frameYaw = (c.frameYaw || 0) * Math.exp(-G.backRate * dt);
     return c.groupPull;
