@@ -79,6 +79,11 @@ function validateData({ visual = true } = {}) {
           && (s.revealMul === undefined || (Number.isFinite(s.revealMul) && s.revealMul > 0)),
           `Model "${id}": spin needs bone (string), axis ('x'|'y'|'z'), non-zero speed (rad/s), and optional positive revealMul.`);
     }
+    { const CK = A.climb, r3c = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);   // (pass 454) context moves' keys
+      need(CK && ['vault', 'climb'].every(k => Array.isArray(CK[k]) && CK[k].length >= 2 && CK[k][0].at === 0 && CK[k][CK[k].length - 1].at === 1
+        && CK[k].every((q, i, all) => (i === 0 || q.at > all[i - 1].at) && ['legL', 'legR', 'armL', 'armR', 'weapon'].every(b => r3c(q[b]))
+          && ['kneeL', 'kneeR', 'elbowL', 'elbowR', 'lean', 'tip', 'head', 'roll', 'crouch'].every(b => Number.isFinite(q[b])))),
+        'ANIM_SETTINGS.climb: vault and climb keys (at least two, `at` rising from 0 to 1), each with [x, y, z] for legL, legR, armL, armR and weapon, and kneeL, kneeR, elbowL, elbowR, lean, tip, head, roll and crouch.'); }
     const Da = A.dash, L = A.land, r3 = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
     const Dk = Da && Da.keys;
     need(Da && num(Da.rise) && Da.lift >= 0 && Da.lift <= 0.3 && Array.isArray(Dk) && Dk.length >= 2 && Dk[0].at === 0 && Dk[Dk.length - 1].at === 1
@@ -638,6 +643,13 @@ function validateData({ visual = true } = {}) {
   need(['lead', 'hold', 'grace'].every(k => num(CONFIG.parry[k]) && CONFIG.parry[k] >= 0), 'CONFIG.parry: lead, hold and grace (s, 0 or more): the counter window and its sign (pass 453).');
   need(ZP && ['range', 'angleWeight', 'levelGap', 'speed', 'gap', 'arrive', 'wait'].every(k => num(ZP[k]) && ZP[k] >= 0) && ZP.speed > 0 && !('cone' in ZP) && ZP.speed * CONFIG.step < PLAYER_DEF.radius + CONFIG.height.railThickness,
     'CONFIG.player.zip needs range (no cone since pass 453: any foe in reach is a target), angleWeight, levelGap, gap, arrive, wait (0 or more) and a speed above 0 that moves less than a body and a rail in a step (no tunnelling).');
+  { const K = CONFIG.player.climb;   // (pass 454) context moves
+    need(K && ['dwell', 'vaultMax', 'depth', 'clear', 'vaultTime', 'climbMax', 'climbTime', 'climbPerM', 'keep'].every(k => num(K[k]) && K[k] >= 0) && K.vaultTime > 0 && K.climbTime > 0
+      && K.pull > 0 && K.pull < 1 && K.vaultMax > CONFIG.height.stepUp && K.climbMax >= K.vaultMax,
+      'CONFIG.player.climb: times (s) and heights (m) 0 or more (vaultTime and climbTime above 0), pull between 0 and 1, vaultMax above height.stepUp and climbMax at least vaultMax.'); }
+  { const P = CONFIG.player.pivot;   // (pass 454) the plant-and-pivot (Player.update)
+    need(P && ['speed', 'angle', 'spin', 'done'].every(k => num(P[k]) && P[k] > 0) && P.angle < Math.PI && P.spin >= 1,
+      'CONFIG.player.pivot: speed (m/s), angle and done (rad) above 0, angle under pi, spin (x turnRate) 1 or more.'); }
   const VT = CONFIG.player.vault;
   need(VT && ['range', 'cone', 'lift'].every(k => num(VT[k]) && VT[k] > 0), 'CONFIG.player.vault needs range (m), cone (rad) and lift (m), all above 0.');
   need(num(LK.side) && LK.side >= 0 && LK.side < Math.PI / 2 && num(LK.sideFlip) && LK.sideFlip >= 0,
@@ -1878,6 +1890,7 @@ function validateRooms(L, where, need, num, visual = true) {
   for (const P of Array.isArray(L.props) ? L.props : []) {
     const tag = `${where} prop "${P && P.kind}" at (${P && P.x}, ${P && P.z})`;
     check(P && P.kind in PROP_KINDS && (!visual || P.kind in PROP_LOOKS), `${tag}: unknown prop kind "${P && P.kind}" (known: ${Object.keys(PROP_KINDS).join(', ')}).`);
+    check(!P || !(P.kind in PROP_KINDS) || [undefined, true].includes(PROP_KINDS[P.kind].noClimb), `${tag}: prop kind "${P && P.kind}": noClimb is true or left out.`);
     if (!P) continue;
     check(num(P.x) && num(P.z) && (!('y' in P) || num(P.y)), `${tag}: x and z (and y, if given) must be numbers.`);
     check(!('yaw' in P) || num(P.yaw), `${tag}: yaw must be an angle in radians.`);

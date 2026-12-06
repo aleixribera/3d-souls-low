@@ -218,6 +218,9 @@ const CONFIG = {
       // from his side and `outBack` more at the back of its swing (clear of the coat from behind), the elbow bent `bend`
       // rad, `bendFwd` more as it comes forward
       arm: { swing: 1.3, out: 0.22, outBack: 0.4, bend: 0.75, bendFwd: 0.45 } },
+    // (pass 454, Arkham's plant-and-pivot; Player.update) a push more than `angle` rad off a body moving faster than
+    // `speed` m/s holds his facing while he brakes; below it he swings round at `spin` x turnRate until within `done` rad.
+    pivot: { speed: 1.6, angle: 2.0, spin: 3, done: 0.25 },
     airTurnMul: 0.4,       // turning while airborne, as a fraction of turnRate
     blockSpeedMul: 0.45,   // guarded shuffle: facing stays fixed (or on the lock target) while moving
     jumpVelocity: 8.2, airControl: 9,
@@ -291,6 +294,13 @@ const CONFIG = {
     // The vault (pass 408, docs/combat-freeflow.md "Inputs"): a dash pushed toward a foe whose body is within `range` m and
     // `cone` rad of the push goes over him: the dash passes through his body and the figure arcs `lift` m over it (drawn only).
     vault: { range: 2.6, cone: 0.6, lift: 1.25 },
+    // Context moves (pass 454, docs/combat-freeflow.md "Batman parity": Arkham's run-into vault and climb, no key of their
+    // own). Pushing into something for `dwell` s that the move clears: low cover (its top no more than `vaultMax` m up,
+    // no deeper than `depth` m, our own floor beyond) is vaulted over in at least `vaultTime` s, arcing `clear` m over its
+    // top; a ledge with a floor on it up to `climbMax` m is climbed in `climbTime` s plus `climbPerM` s a metre, the pull
+    // up taking `pull` of it. The run's speed carries out of a vault, `keep` of the walk out of a climb.
+    climb: { dwell: 0.08, vaultMax: 1.35, depth: 1.65, clear: 0.12, vaultTime: 0.4, climbMax: 2.05, climbTime: 0.42, climbPerM: 0.16,
+             pull: 0.58, keep: 0.7 },
   },
   // Ground pound visuals (no gameplay effect). Pools are fixed; the oldest effect is reused first.
   groundPound: { maxRings: 6, maxCracks: 6, maxDust: 60, ringTime: 0.45, crackTime: 4, crackFade: 1.5,

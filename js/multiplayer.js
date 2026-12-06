@@ -1200,7 +1200,7 @@ const multiplayer = (() => {
     if (!s || !['x', 'y', 'z', 'yaw', 'hp'].every(key => ArenaNet.finite(s[key]))) return;
     const p = Game.player;
     for (const key of ['x', 'y', 'z', 'yaw']) p[key] = s[key];
-    p.dive = null; p.diveGrace = 0; p.rewind = null;   // no flight or glide carried over the reconnect
+    p.dive = null; p.diveGrace = 0; p.rewind = null; p.climb = null;   // no flight or glide carried over the reconnect
     p.hp = clamp(s.hp, 0, p.maxHp);
     for (const key of ['doomTime', 'doomDrain']) if (ArenaNet.finite(s[key]) && s[key] >= 0) p[key] = s[key];
     p.grounded = !!s.grounded; p.peak = p.y; p.lastHp = p.rallyHp = p.hp; p.rally = 0;   // no health lost by coming back

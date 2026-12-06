@@ -45,6 +45,19 @@ function dashPose(r, tt, rollTime) {
   r.lean(keyCurve(K, i, s, 'lean', -1)); r.tip.rotation.x += tip; r.head.rotation.x += keyCurve(K, i, s, 'head', -1);
 }
 const DASH_LIMBS = ['armR', 'armL', 'weapon'];
+// (pass 454) A context move's hand keys (ANIM_SETTINGS.climb), `u` of the way through: set outright, as the dash is.
+const CLIMB_LIMBS = ['legL', 'legR', 'armR', 'armL', 'weapon'];
+function climbPose(r, kind, u) {
+  const K = ANIM_SETTINGS.climb[kind] || ANIM_SETTINGS.climb.vault;
+  let i = 0; while (i < K.length - 2 && u > K[i + 1].at) i++;
+  const s = clamp((u - K[i].at) / (K[i + 1].at - K[i].at), 0, 1);
+  for (const b of CLIMB_LIMBS) r[b].rotation.set(keyCurve(K, i, s, b, 0), keyCurve(K, i, s, b, 1), keyCurve(K, i, s, b, 2));
+  r.kneeL.rotation.x = keyCurve(K, i, s, 'kneeL', -1); r.kneeR.rotation.x = keyCurve(K, i, s, 'kneeR', -1);
+  if (r.elbowL) { r.elbowL.rotation.x += keyCurve(K, i, s, 'elbowL', -1); r.elbowR.rotation.x += keyCurve(K, i, s, 'elbowR', -1); }
+  r.spin.position.y -= Math.max(0, keyCurve(K, i, s, 'crouch', -1));
+  r.lean(keyCurve(K, i, s, 'lean', -1)); r.tip.rotation.x += keyCurve(K, i, s, 'tip', -1); r.tip.rotation.z += keyCurve(K, i, s, 'roll', -1);
+  r.head.rotation.x += keyCurve(K, i, s, 'head', -1);
+}
 // The swing's weight (pass 218, PLAN R1; ANIM_SETTINGS.swing): on top of an attack's key poses, the body leans into the
 // blow as it lands and the hips and chest carry on turning the way the cut went for a beat after it, then settle
 // through the recovery, so a swing reads as thrown by the whole body rather than stopped at the arm. The turn's way is
@@ -345,7 +358,18 @@ Player.prototype.pose = function (tt, ctx) {
     case PS.WALK:
       playerGait(r, this, ctx.dt, ctx.yaw); restPose(r, 1); r.weightLean(this.vx, this.vz, ctx.yaw, ctx.dt); stancePose(this, r, ctx.dt, false);
       if (r.gaitStart) pushPose(r, this.stateTime);
+      {   // (pass 454) the plant of a pivot (Player.update, CONFIG.player.pivot): the braking step held while he plants, let go as he swings round
+        const B = C.gait.brake, d = ctx.dt || 0;
+        if (this.pivot) r.pivotT = r.pivotT > 0 ? Math.min(r.pivotT + d, B.peak) : Math.max(d, 1e-3);
+        else if (r.pivotT > 0) r.pivotT = r.pivotT + d >= B.time ? 0 : r.pivotT + d;
+        if (r.pivotT > 0) brakePose(r, r.pivotT, C.run.speed);
+      }
       break;
+    case PS.CLIMB: {   // (pass 454) its own clock; a teammate's or a replay's from the pose it sent (climbLen, climbUp)
+      const Cl = this.climb, len = this.climbLen > 0 ? this.climbLen : C.climb.vaultTime;
+      climbPose(r, Cl ? Cl.kind : this.climbUp ? 'climb' : 'vault', Cl ? clamp((Cl.t + (tt - this.stateTime)) / Cl.time, 0, 1) : clamp(tt / len, 0, 1));
+      break;
+    }
     case PS.JUMP: case PS.FALL:
       r.legL.rotation.x = -0.5; r.legR.rotation.x = 0.3; r.kneeL.rotation.x = 0.9; r.kneeR.rotation.x = 0.5; r.armL.rotation.x = -0.9; r.armR.rotation.x = -0.9; break;
     case PS.ROLL: dashPose(r, tt, C.rollTime);   // the dash: a long, low, leaning lunge, blade trailing

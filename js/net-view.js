@@ -85,6 +85,7 @@ const netView = {
     p.vx = a.vx; p.vy = a.vy; p.vz = a.vz;
     p.usingItem = null; p.landTime = a.landTime; p.stunTime = a.stunTime; p.vanishLeft = Math.max(0, (a.vanish || 0) - Math.max(0, since));
     p.activeAt = a.activeAt < 0 ? Infinity : a.activeAt;
+    p.climbLen = a.climbLen || 0; p.climbUp = a.climbUp || 0;   // (pass 454) a vault or a climb, drawn only (js/player-pose.js)
     p.exec = a.execEnemy ? { enemy: Game.enemies.find(e => e.netId === a.execEnemy), aim: 0 } : null;
     if ([PS.ATTACK, PS.JUMP_ATTACK, PS.LAND, PS.EXECUTE].includes(p.state) && !p.attack) p.state = PS.IDLE;
   },

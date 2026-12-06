@@ -204,6 +204,35 @@
     document.querySelector('#storyCut .skip').click();
     expect.ok(!storyCutscene.active, 'a click or a tap on Skip ends it too');
   }));
+  // (pass 454, docs/combat-freeflow.md "Batman parity": Arkham's movement) Run into low cover: he vaults it; run into a
+  // ledge with a floor on it: he climbs it; a wall too high: neither; walk off the ledge: he drops and runs on.
+  // No key of their own. Built on open ground by the spawn, taken away after.
+  test('Story frame: running into low cover vaults it, into a ledge climbs it, off it drops; a high wall stops him', () => aside(() => {
+    start();
+    const p = Game.player, x = p.x + 0.5, z = p.z, y = p.y, S = world.solids, R = world.regions, added = [], kinds = [];
+    const seen = d => kinds.push(d.kind); events.on('climb', seen);
+    const solid = (x0, x1, h) => { const o = { x0, x1, z0: z - 2, z1: z + 2, y0: y, y1: y + h, kind: 'wall' }; S.push(o); added.push([S, o]); return o; };
+    const go = (secs) => { sim.place(x, z, y + 0.1); p.yaw = Math.PI / 2; sim.move(1, 0); sim.seconds(secs); sim.move(null); };
+    try {
+      expect.ok([1, 2, 3, 4, 6].every(d => Math.abs(world.groundAt(x + d, z, y) - y) < 0.05) && !S.some(s => s.x1 > x && s.x0 < x + 7 && s.z1 > z - 2.5 && s.z0 < z + 2.5 && s.y1 > y + 0.4), 'open flat ground ahead of the spawn to build on');
+      const wall = solid(x + 1.5, x + 1.8, 0.95);
+      go(1.6);
+      expect.ok(kinds[0] === 'vault' && p.x > x + 1.8 + p.radius && Math.abs(p.y - y) < 0.1, `waist-high cover: vaulted over (${kinds[0]}, at ${(p.x - x).toFixed(2)} m)`);
+      wall.y1 = y + 3; kinds.length = 0;
+      go(1.2);
+      expect.ok(!kinds.length && p.x < x + 1.5, 'a wall above his head: no move, he stays this side');
+      S.splice(S.indexOf(wall), 1);
+      const top = y + 1.7, ledge = { rect: [x + 1.5, x + 4, z - 2, z + 2], floorAt: () => top, open: true, pits: [] };
+      R.push(ledge); added.push([R, ledge]); solid(x + 1.5, x + 4, 1.7);
+      kinds.length = 0; sim.place(x, z, y + 0.1); p.yaw = Math.PI / 2; sim.move(1, 0); sim.until(() => kinds.length && p.state !== PS.CLIMB, 3); sim.move(null); sim.step(5);
+      expect.ok(kinds[0] === 'climb' && Math.abs(p.y - top) < 0.1 && p.x > x + 1.5, `a ledge at chest height with a floor on it: climbed onto (${kinds[0]}, y ${(p.y - y).toFixed(2)} m)`);
+      sim.move(1, 0); sim.until(() => !p.grounded, 3); sim.until(() => p.grounded, 3); sim.step(2); sim.move(null);
+      expect.ok(Math.abs(p.y - y) < 0.1 && p.in('free'), 'walked off its far edge: he drops to the floor and runs on');
+    } finally {
+      const hs = events.handlers.climb; if (hs) hs.splice(hs.indexOf(seen), 1);
+      for (const [arr, o] of added) { const i = arr.indexOf(o); if (i >= 0) arr.splice(i, 1); }
+    }
+  }));
   // Aleix (2026-12-05): "Maintaining a movement key, showing the cutscene, then resuming, the key should still move the
   // character." A key or a pad's stick held through a scene, and through the pause menu, moves him the moment play is back.
   test('Story frame: a movement key or stick held through a scene or a pause moves the player at once, no re-press', () => aside(() => {
