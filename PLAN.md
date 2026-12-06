@@ -43,12 +43,7 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
 
 ## Now
 
-Done: P, P1 (60 fps on laptop, v7.311.0), S1-S3, S4a, S4c, S7, R1-R4.
-**Auto-lit lanterns** (Aleix, 2026-12-06: "Make the lanterns not interactible with f, but an amination and cutscene
-auto-happens when the player beats that zones's enemies and he would naturally go to the lantern."): remove F prompt
-on lanterns everywhere; after zone clear, walking to the lantern auto-plays a smooth lighting animation + cutscene and
-refills health/checkpoint. Check: in-page + island walk proving no F prompt, auto-light only after zone clear, smooth
-camera return, checkpoint works.
+Done: P, P1 (v7.311.0), S1-S3, S4a, S4c, S7, R1-R4; Auto-lit lanterns (Pass 457, awaiting release).
 **Also first: Batman parity** (Aleix, 2026-12-05 night: "don't stop until the movement and combat are the same"):
 `docs/combat-freeflow.md` "Batman parity" and `docs/story/aleix-play-2026-12-05-night.md`. Runs until its check passes, beside the islands.
 **Then every island fully built** (Aleix, 2026-12-05: "We need all islands fully built by tomorrow"): all of S5
@@ -87,7 +82,10 @@ new idea, not hp and attacks on one walk (Aleix: "change the formula ... wildly,
 names its one big idea, changing how it plays, not looks (Aleix, 2026-12-05):
 Mosshorn a chase, the stag hunting you and learning; Hook Rock a riot to turn on both sides;
 Hushfall a silence where noise draws foes. No two islands share it. A fresh reader given every earlier island's frames fails it if it reads as a reskin or the idea doesn't change play. Its foes each fight their own
-way; its own music lands with it (`.claude/iterate.md` "Music"); through S4's check; then a push to Aleix's phone (he never gates). Boss tries rise island by island.
+way; personalized music lands with it (Aleix, 2026-12-06: "1 ndividual epic/suspense/calm song for each level, then
+one more epic and with more rhythm boss music for each boss. Personalized, so 1 music per level, and 1 music per
+boss." — `.claude/iterate.md` "Music", enforced for every built level + boss in `tests/music-islands.cjs`); through S4's
+check; then a push to Aleix's phone (he never gates). Boss tries rise island by island.
 
 **S6. Story's abilities:** 2 or 3, permanent, each won from a boss. Check: `story-curve` with and without.
 

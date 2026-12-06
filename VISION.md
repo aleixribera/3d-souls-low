@@ -260,6 +260,11 @@ side by side, and each should feel like the main event.
   "Always show the FPS counter by default").
   The menus are fresh and bright and show what the game is about, drawn live from the game's own models, so a new
   model shows there with no work on the menu (Aleix, 2026-12-03).
+- **Personalized music for every level and every boss** (Aleix, 2026-12-06: "1 ndividual epic/suspense/calm song for
+  each level, then one more epic and with more rhythm boss music for each boss. Personalized, so 1 music per level,
+  and 1 music per boss."): every built Story level has its own bespoke exploration/level track (epic, suspenseful, or
+  calm to match that island), and every boss has its own bespoke, more epic, higher-rhythm boss track — never shared
+  or optional.
 - **Smooth on integrated graphics:** at least 60 fps on the Normal preset, locked on the Fedora laptop, with no
   stutter anywhere and fast loads (Aleix, 2026-12-04: "Make things load fast, 0 stutters in the entire game, menus, etc, and locked 60 fps on the laptop."). One preset, Normal, for everyone (Aleix, 2026-12-05: "Make normal the only quality
   preset available, and it should run at a locked 60 fps on the laptop"); Ultra and the preset menu go. Models may be as detailed as they need to be within that. No preset ever renders below 100% render
