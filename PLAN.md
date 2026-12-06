@@ -9,19 +9,13 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
   is open for testing. A track waits on another only where an item says so.
 - **Usage stop** (Aleix, 2026-12-06: "This loop pauses at 95% usage, and then it only runs the passes I say, for
   example small fixes"): at 95% of the plan's usage the loop starts no pass of its own; only ones Aleix asks for.
-- **Fast passes** ("cut the time to 1/10th"; "there was a lot of bloat"): a pass is as short as its work allows. One test and one frame while working; judges,
-  readers and 1x plays once per item, at its end, with the diff review; scripted plays at `ARENA_FAST`. Passes whose files don't overlap run at once, browsers over the PC's two slots and the laptop; a
-  pass ships on its own checks and never waits on CI (a red CI goes first). Check: minutes per item met.
-- **Tests stay short** (Aleix: "the game just gets stuck on long tests"): CI under 8 min,
-  the node group under 60 s, any one check a pass runs under 2 min, waits on CI or a lock count. A
-  check over its budget is cut down in the pass that sees it; each coach run names the slowest, the next free slot
-  shortens one. Browser checks fast: one warm browser per pass, frames batched, the laptop holding all it can.
+- **Fast passes & short tests:** 1 test + 1 frame while working; judges/readers/1x plays once per item at the end;
+  scripted plays at `ARENA_FAST`; CI < 8 min, node group < 60 s, any check < 2 min. Never wait on CI (red CI goes first).
 - **Nothing waits on Aleix:** "if I find something I will tell you". Taste picks are the judges', each with a
   `Call:` line; what he finds when he plays comes in first in line. The level-1 gate is open (2026-12-05: "WE ARE
   READY TO START WORKING ON THE OTHER LEVELS"); his notes' shared fixes land in the kit every island uses.
-- **A more organic world** ("a bit more organic world", yet "some squared things are fine, like a normal town"):
-  any outline at any angle; the way across an island winds; props break up square places; each boss's arena sized to it ("don't be afraid to have larger arenas for
-  the bosses, or smaller"), the camera fitted. Check: no top-down map shows a bare symmetric box or circle; arena sizes vary.
+- **A more organic world:** any outline/angle; winding routes; props break up square places; boss arenas sized to each
+  boss, camera fitted. Check: no top-down map shows a bare symmetric box or circle; arena sizes vary.
 - **Weapons behave** (Aleix): a weapon check on every new or changed figure at the game
   camera: grip, swing angle, the hit where the weapon is.
 - **The story is a starting point** ("allow it to deviate"), its island list a draft (VISION).
@@ -44,6 +38,10 @@ when other enemies are around"): show miniboss top bar whenever engaged, even wi
 taking damage, and it resumes after 6 seconds of not combat, but an enemy engaged should not matter. The heal should be
 much slower always"): remove the engaged-enemy blocker on regen (pause only on player attack or taking damage, resume
 after a quiet spell), and slow the drip rate substantially. Check: in-page regen test with engaged enemy + HUD trail.
+**Shorter lantern kneel** (Aleix, 2026-12-06: "For the lamp animation, it is too long counting the kneel, the character
+should kneel while the cutscene is playing, and when it ends, the player moves freely again."): overlap the kneel inside
+the lantern cutscene so player control returns the instant the cutscene ends. Check: in-page lantern test verifying
+kneel runs during cutscene and player moves freely on cutscene end.
 **Blue & red indicators on ALL attacks (bosses included)** (Aleix, 2026-12-06: "all blue attacks in the game should have
 the indicator, also the boss' blue attacks, all of them." + "Also the same for red attacks"): show the overhead blue/red
 indicator on every blue and red attack across crowd foes, minibosses, and every boss (Story + Boss Rush). Check: in-page

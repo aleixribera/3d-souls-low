@@ -142,7 +142,10 @@ side by side, and each should feel like the main event.
     magically restores to full and heals aswell. Let's make it no magic"). Lanterns are never F-interactable: once
     the player beats that zone's enemies and naturally goes to the lantern, a short animation and cutscene light it
     automatically (Aleix, 2026-12-06: "Make the lanterns not interactible with f, but an amination and cutscene
-    auto-happens when the player beats that zones's enemies and he would naturally go to the lantern."). One always
+    auto-happens when the player beats that zones's enemies and he would naturally go to the lantern."), with the kneel
+    happening during the cutscene itself so the player moves freely as soon as the cutscene ends (Aleix, 2026-12-06:
+    "For the lamp animation, it is too long counting the kneel, the character should kneel while the cutscene is
+    playing, and when it ends, the player moves freely again."). One always
     right before the boss ("On checkpoint before the boss always"); the rest where a death would cost too much
     walking, usually one mid-level, more on a big island (Aleix, 2026-12-05 vetting: as many as needed). Each on the
     path, seen from afar, hard to skip; the first one gets a short scene and an in-game lesson. A lantern refills
