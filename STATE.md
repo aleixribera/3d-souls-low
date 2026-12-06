@@ -4,11 +4,11 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
 - 462 (Shadow of War combat & camera): part 1 landed (450 + thin ramp + wall-cut cap; 26/26 camera suite). Next: Corvel gangway gunwale gap (`js/sea-dress.js`), crowd pull-back (`crowd-camera`), then combat rework + parity judge + curves.
-- Shipped v7.311-v7.313: P1 (451), combat/night (453, 456, 458), vault/climb (454), scenes (455), auto-lit lanterns & foe sense (457), Frostgate/Wreck Throne places (459).
+- Shipped v7.311-v7.314: P1 (451), combat/night (453, 456, 458), vault/climb (454), scenes (455), auto-lit lanterns & foe sense (457), Frostgate/Wreck Throne places (459), 9 island/boss tracks (443) + calmer combat camera (462 part 1).
 - 460 (places 2: Confetti Key, Aurel): parked on `wip/pass-460`.
 - 447 (S5 Starspire): parked on `wip/pass-447`.
 - 452 (S4b figure kit, 1 of 2): parked on `wip/pass-452` (its CONTINUE.md); check: Oswin's figure judge; 0/3 so far.
-- 443 (Music, 1/level + 1/boss): 9 tracks landed (Stormhold, Mother Agathe, Ember Isle, Kindling Tree, Frostgate, King's Blade, Confetti Key, Oswin, Aurel); 4 islands + bosses left (`tools/music/CONTINUE.md`), then tighten `tests/music-islands.cjs`.
+- 443 (Music, 1/level + 1/boss): 11 tracks landed (Stormhold, Mother Agathe, Ember Isle, Kindling Tree, Frostgate, King's Blade, Confetti Key, Oswin, Aurel, Hollis, Gust Strait); 3 islands + bosses left (`tools/music/CONTINUE.md`), then tighten `tests/music-islands.cjs`.
 - 461 (figure kit, video): parked on wip/pass-461; unrendered.
 - 444 (S5 Bellbrawl): playable (ring ropes); not a reskin. Open: rings too big for fights, music.
 - 446 (S5 Brassdeep): playable (air line); not a reskin. Open: overlap, music.
