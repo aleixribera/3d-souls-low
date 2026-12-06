@@ -1,5 +1,5 @@
 # CONTINUE: music pass 443 (each new island its own looping track, a boss track where the boss deserves one)
-Updated 2026-12-06 16:40 by pass 443 (Haiku worker, branch haiku/pass-443). If this was updated in the last hour, someone may be on it: ask before taking over.
+Updated 2026-12-06 17:20 by pass 443 batch 2 (Haiku worker, branch haiku/pass-443-b2). If this was updated in the last hour, someone may be on it: ask before taking over.
 
 How to use this file (for any agent or person):
 1. Read it all, then carry on from "Next". You need nothing else: not the old chat, not a transcript.
@@ -20,7 +20,7 @@ How to use this file (for any agent or person):
 ## Rules (never break)
 - Files owned: `assets/music/`, `tools/music/tracks.json`, `js/data/music.js` (and the island loop in
   `tools/music-check.cjs`). Never touch level files. Never release or tag.
-- ACE-Step only when Aleix's PC is free (he said: not the full PC until midnight; paused for the night 2026-12-06).
+- ACE-Step runs single-threaded on this PC's GPU, approved by Main 2026-12-06 (the earlier midnight pause was stale).
   No sound may play on the PC; browsers headless only, or on the laptop (`remote-test --pull .scratch/music-check node tools/music-check.cjs`).
 - Each track must sound like its own place: caption from the island's look, big idea, boss and mood
   (`docs/story/<island>-progress.md`, STORY.md, `docs/islands/<id>/`).
@@ -40,22 +40,27 @@ How to use this file (for any agent or person):
   - Frostgate (`island-frostgate.mp3`, seed 8301, seam 1.9 dB; nearest raid 1.90), wired as `levels.frostgate`.
     NOT yet heard in the game: music-check only walks bossLevels and Gull Rock's loop, so frostgate's level track is
     checked by listen.py and tests/music-islands.cjs only. Hear it on the laptop, or extend music-check to walk levels.
-- `node tests/music-islands.cjs` currently FAILS, by design of the queue: 6 built islands still have no track:
-  guststrait, aurel, confettikey, brassdeep, bellbrawl, starspire.
+- On this branch (haiku/pass-443-b2), made, listen-clean and named in `js/data/music.js`:
+  - Frostgate's boss, The King's Blade (`boss-kingsblade.mp3`, seed 8401, 96.6 s, seam 4.9 dB, clip 0, nearest
+    hookrock 1.18). Wired as `bossLevels.frostgate`. (File renamed from tracks.json's old `boss-kings-blade.mp3`.)
+  - Confetti Key (`island-confetti-key.mp3`, seed 8701, seam -3.6 dB, clip 0, nearest emberisle 1.50). Wired as
+    `levels.confettikey`. Not heard in the game yet: music-check walks bossLevels and Gull Rock only.
+  - Frostgate's level track is still not heard by music-check (same reason). Hear both on the laptop, or extend
+    music-check to walk levels.
+- `node tests/music-islands.cjs` still FAILS, by design of the queue: 5 built islands have no track yet:
+  guststrait, aurel, brassdeep, bellbrawl, starspire.
 
 ## Next
-1. Generate the rest (one take each; a boss take runs ~9 min, an island ~6 min on this GPU when VRAM is shared):
-   `uv run --project C:/Users/Aleix/Documents/CLAUDE/ace-step python -u tools/music/make-music.py boss-kingsblade confettikey boss-oswin aurel boss-hollis guststrait boss-ostrey bellbrawl boss-ringer brassdeep boss-hale --takes 1 --ace C:/Users/Aleix/Documents/CLAUDE/ace-step`
-   Takes land in `.scratch/music/<id>-<seed>.wav`. (boss-kingsblade is Frostgate's boss; its track is not yet named in
-   `bossLevels`: Frostgate's boss is the level's `bossLevels.frostgate`, to be wired with it.)
+1. Generate the rest (one take each; a boss take runs ~10 min, an island ~5 min on this GPU):
+   `uv run --project C:/Users/Aleix/Documents/CLAUDE/ace-step python -u tools/music/make-music.py boss-oswin aurel boss-hollis guststrait boss-ostrey bellbrawl boss-ringer brassdeep boss-hale --takes 1 --ace C:/Users/Aleix/Documents/CLAUDE/ace-step`
+   Takes land in `.scratch/music/<id>-<seed>.wav`.
 2. Starspire is built and has no track: write its caption (and its boss's, Gemini the Lightkeeper, STORY.md 14)
    into tracks.json first, new seeds (9901, 10001), and add it to the run.
 3. Cut each take: `python tools/music/make-music.py --pick <id>=<seed>`, then `python tools/music/listen.py <id>`.
    A seam over 9 dB or clipping: make another take (`--takes 2`, it tries seed and seed+1) and pick the cleaner.
    Note: listen.py's "head dB" column is the level of the loop's head; the seam is the column just before "nearest".
-4. Name each in `js/data/music.js` (`tracks`, `levels`, `bossLevels`); level ids: confettikey, aurel, guststrait,
-   bellbrawl, brassdeep, starspire; bosses: boss-kingsblade (frostgate), boss-oswin, boss-hollis, boss-ostrey,
-   boss-ringer, boss-hale, Gemini (starspire).
+4. Name each in `js/data/music.js` (`tracks`, `levels`, `bossLevels`); level ids: aurel, guststrait, bellbrawl,
+   brassdeep, starspire; bosses: boss-oswin, boss-hollis, boss-ostrey, boss-ringer, boss-hale, Gemini (starspire).
 5. `node tests/music-islands.cjs` passes once all of the above are named; then music-check on the laptop; merge to main;
    update STATE.md "Now" line 443. Then tighten `tests/music-islands.cjs` as described under "Goal".
 

@@ -136,12 +136,13 @@
       "end": 87.15
     },
     "boss-kingsblade": {
-      "file": "boss-kings-blade.mp3",
+      "file": "boss-kingsblade.mp3",
       "caption": "tense elegant instrumental sword duel, rapid staccato strings, harpsichord, snare drum rolls, a solo trumpet calling the challenge, icy celesta, clashing cymbals, precise and cold, a duel of equals on a frozen parade ground, baroque orchestral action game soundtrack",
       "bpm": 144,
       "key": "G minor",
       "seconds": 100,
-      "seed": 8401
+      "seed": 8401,
+      "end": 96.62
     },
     "emberisle": {
       "file": "island-ember-isle.mp3",
@@ -167,7 +168,8 @@
       "bpm": 124,
       "key": "F major",
       "seconds": 90,
-      "seed": 8701
+      "seed": 8701,
+      "end": 86.59
     },
     "boss-oswin": {
       "file": "boss-oswin.mp3",
