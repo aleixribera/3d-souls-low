@@ -177,7 +177,8 @@
       "bpm": 148,
       "key": "C major",
       "seconds": 100,
-      "seed": 8801
+      "seed": 8801,
+      "end": 95.11
     },
     "stormhold": {
       "file": "island-stormhold.mp3",
@@ -203,7 +204,8 @@
       "bpm": 104,
       "key": "A minor",
       "seconds": 90,
-      "seed": 9101
+      "seed": 9101,
+      "end": 85.3
     },
     "boss-hollis": {
       "file": "boss-hollis.mp3",

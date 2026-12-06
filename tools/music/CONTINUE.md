@@ -1,5 +1,5 @@
 # CONTINUE: music pass 443 (each new island its own looping track, a boss track where the boss deserves one)
-Updated 2026-12-06 17:20 by pass 443 batch 2 (Haiku worker, branch haiku/pass-443-b2). If this was updated in the last hour, someone may be on it: ask before taking over.
+Updated 2026-12-06 by pass 443 batch 3 (Haiku worker, branch haiku/pass-443-b3). If this was updated in the last hour, someone may be on it: ask before taking over.
 
 How to use this file (for any agent or person):
 1. Read it all, then carry on from "Next". You need nothing else: not the old chat, not a transcript.
@@ -47,20 +47,26 @@ How to use this file (for any agent or person):
     `levels.confettikey`. Not heard in the game yet: music-check walks bossLevels and Gull Rock only.
   - Frostgate's level track is still not heard by music-check (same reason). Hear both on the laptop, or extend
     music-check to walk levels.
-- `node tests/music-islands.cjs` still FAILS, by design of the queue: 5 built islands have no track yet:
-  guststrait, aurel, brassdeep, bellbrawl, starspire.
+- On this branch (haiku/pass-443-b3), made, listen-clean and named in `js/data/music.js`:
+  - Confetti Key's boss, Oswin the Carnival King (`boss-oswin.mp3`, seed 8801, 95.1 s, seam -3.6 dB, clip 0, nearest
+    raid 2.20). Wired as `bossLevels.confettikey`. Heard by music-check (`boss-oswin`, next to the awake Oswin).
+    Confetti Key now has its level track and its boss track.
+  - Aurel's exploration track (`island-aurel.mp3`, seed 9101, 85.3 s, seam 0.6 dB, clip 0, nearest boss-warden 1.19).
+    Wired as `levels.aurel`. NOT yet heard in the game: music-check walks bossLevels and Gull Rock only.
+- `node tests/music-islands.cjs` still FAILS, by design of the queue: 4 built islands have no track yet:
+  guststrait, bellbrawl, brassdeep, starspire.
 
 ## Next
 1. Generate the rest (one take each; a boss take runs ~10 min, an island ~5 min on this GPU):
-   `uv run --project C:/Users/Aleix/Documents/CLAUDE/ace-step python -u tools/music/make-music.py boss-oswin aurel boss-hollis guststrait boss-ostrey bellbrawl boss-ringer brassdeep boss-hale --takes 1 --ace C:/Users/Aleix/Documents/CLAUDE/ace-step`
+   `uv run --project C:/Users/Aleix/Documents/CLAUDE/ace-step python -u tools/music/make-music.py boss-hollis guststrait boss-ostrey bellbrawl boss-ringer brassdeep boss-hale --takes 1 --ace C:/Users/Aleix/Documents/CLAUDE/ace-step`
    Takes land in `.scratch/music/<id>-<seed>.wav`.
 2. Starspire is built and has no track: write its caption (and its boss's, Gemini the Lightkeeper, STORY.md 14)
    into tracks.json first, new seeds (9901, 10001), and add it to the run.
 3. Cut each take: `python tools/music/make-music.py --pick <id>=<seed>`, then `python tools/music/listen.py <id>`.
    A seam over 9 dB or clipping: make another take (`--takes 2`, it tries seed and seed+1) and pick the cleaner.
    Note: listen.py's "head dB" column is the level of the loop's head; the seam is the column just before "nearest".
-4. Name each in `js/data/music.js` (`tracks`, `levels`, `bossLevels`); level ids: aurel, guststrait, bellbrawl,
-   brassdeep, starspire; bosses: boss-oswin, boss-hollis, boss-ostrey, boss-ringer, boss-hale, Gemini (starspire).
+4. Name each in `js/data/music.js` (`tracks`, `levels`, `bossLevels`); level ids: guststrait, bellbrawl,
+   brassdeep, starspire; bosses: boss-hollis, boss-ostrey, boss-ringer, boss-hale, Gemini (starspire).
 5. `node tests/music-islands.cjs` passes once all of the above are named; then music-check on the laptop; merge to main;
    update STATE.md "Now" line 443. Then tighten `tests/music-islands.cjs` as described under "Goal".
 

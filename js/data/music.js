@@ -45,12 +45,15 @@ const MUSIC = {
     'boss-kingsblade': { file: 'boss-kingsblade.mp3', gain: 1, title: "The King's Blade: a tense baroque sword duel, staccato strings, harpsichord, snare rolls, a trumpet challenge" },
     // pass 443 batch 2: Confetti Key's parade; caption from tools/music/tracks.json
     confettikey: { file: 'island-confetti-key.mp3', gain: 0.85, title: 'Confetti Key: a festive carnival street parade, brass band, samba drums, calliope, whistles' },
+    // pass 443 batch 3: Oswin's boss fight and Aurel's golden port; captions from tools/music/tracks.json
+    'boss-oswin': { file: 'boss-oswin.mp3', gain: 1, title: 'Oswin, the self-crowned carnival king: a pompous coronation march turned frantic, trumpet fanfare, calliope, fireworks' },
+    aurel: { file: 'island-aurel.mp3', gain: 0.85, title: 'Aurel: a shimmering golden desert port at noon, oud melody, santur, darbuka, chimes, fountains' },
   },
   cues: { title: 'title', level: 'island', boss: 'boss', arena: 'boss' },
   levels: { 'gull-rock': 'island', corvel: 'raid', mosshorn: 'mosshorn', hookrock: 'hookrock', hushfall: 'hushfall',
-    wreckthrone: 'wreckthrone', stormhold: 'stormhold', emberisle: 'emberisle', frostgate: 'frostgate', confettikey: 'confettikey' },
+    wreckthrone: 'wreckthrone', stormhold: 'stormhold', emberisle: 'emberisle', frostgate: 'frostgate', confettikey: 'confettikey', aurel: 'aurel' },
   bossLevels: { mosshorn: 'boss-hunger', hookrock: 'boss-bertil', hushfall: 'boss-warden',
-    wreckthrone: 'boss-aldric', stormhold: 'boss-agathe', emberisle: 'boss-kindling', frostgate: 'boss-kingsblade' },
+    wreckthrone: 'boss-aldric', stormhold: 'boss-agathe', emberisle: 'boss-kindling', frostgate: 'boss-kingsblade', confettikey: 'boss-oswin' },
   // A miniboss with a track of its own, by its foe's id (an island's built miniboss; a stand-in gets none).
   foes: { hrTrusty: 'trusty', hfCarillon: 'carillon' },
 };
