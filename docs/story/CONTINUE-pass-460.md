@@ -59,6 +59,20 @@ How to use this file (for any agent or person):
 6. One review subagent on `git diff -W origin/main...HEAD`; update docs/story/confettikey-progress.md and
    aurel-progress.md logs; STATE line; push to main; delete this file and the index line.
 
+## Findings (Haiku worker, 2026-12-06; not fixed yet)
+- Aurel zfight 16 (baseline). Experiments, each a full sweep, all reverted:
+  - wallFront line (town.js dressTownStreets, `bare` stretches) disabled: 16 -> 7. So 9 pairs come from wallFront.
+  - wallFront shop depth g0 0.09 -> 0.25: 16 -> 17 (same pairs). Depth alone is not the cause.
+  - shopFront plinth (M.stone, town.js ~656) removed: 16 -> 14 (the two 8a8072 pairs at y 0.4 go).
+  - plinth height 0.4 -> 0.37: still 16 (the pairs move with it). Plinth top is coplanar with something else at its top.
+  - Remaining 7 pairs are timber (6a4a2a/5a3a24) vs plaster/e0c890 etc. at y 6-18: upper house framing, not wallFront.
+  - Two 5a5650 (roof) pairs at y 8.22 near (-28,41.6) and (-30.8,56.7); plus one at (62.9,13.8,250).
+- Confetti Key zfight is now 22 pairs, not 2 (the 132 carnival houses added pairs). Largest: #ffffff/#ffffff 1596 m2 at
+  290,-4.2,104 (harbour edge, lower-town land outline ends at x=290); 2e1a3a/e8c050 at 33.96,7,5 (28.7 m2).
+- Camera jump (step 2392) and the two blockout tests were not re-run after the rebake; blockout tests pass as of this note.
+- Verified: `node tests/aurel-blockout.cjs` ok; `node tests/confettikey-blockout.cjs` ok; `npm run test:node` 126/126
+  (node group over its 60 s budget: 2m08s, see .scratch/test-logs/summary.txt).
+
 ## How to run and measure
 - Bake: `node tools/bake-houses.cjs confettikey` / `aurel` (after any layout or place change); `--check` in tests.
 - Frames: `node tools/browser-lock.cjs run <n> -- node tools/frames.cjs docs/islands/confettikey/places/shots.json --out <dir>`.
