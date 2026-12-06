@@ -32,7 +32,7 @@ const exists = name => fs.existsSync(path.join(testsDir, name + '.cjs'));
 
 // Pure Node tests (no Playwright). security-*/server-* files are picked up as other work adds them.
 // The slowest files first (a machine with no times.json yet, as CI, still starts them first; see the sort below).
-const NODE = ['bot-behavior', 'hushfall-blockout', 'hushfall-noise', 'hushfall-bells', 'aurel-blockout', 'aurel-gilt', 'aurel-foe-figures', 'textures', 'bot', 'boss-pace', 'weekly', 'crates', 'calling', 'revive', 'rush-flow',
+const NODE = ['bot-behavior', 'hushfall-blockout', 'hushfall-noise', 'foe-sense', 'hushfall-bells', 'aurel-blockout', 'aurel-gilt', 'aurel-foe-figures', 'textures', 'bot', 'boss-pace', 'weekly', 'crates', 'calling', 'revive', 'rush-flow',
   'arena-wipe', 'network-load', 'lobby-continuity', 'bot-temperament', 'abilities', 'gull-rock-shape', 'shore-field',
   'fair-attacks', 'attack-turns', 'boss-attention', 'summons-two', 'release', 'summons-three', 'net-timing',
   'multiplayer', 'lobby-host', 'lobby-leader', 'fair-to-player', 'run-shows', 'counters', 'hit-reactions',

@@ -59,15 +59,16 @@
     expect.ok(saved === null, 'no Story save written by the draft');
   }));
 
-  // (pass 409) Lanterns are the checkpoints (docs/combat-freeflow.md): two on Corvel, lit with F, each a full heal.
+  // (pass 409) Lanterns are the checkpoints (docs/combat-freeflow.md): two on Corvel, each a full heal. (pass 458) lit by
+  // walking up to them once their zone is beaten, never with F.
   const lantern = id => world.bonfires.find(b => b.lantern && b.id === id);
   function light(id) {
     const b = lantern(id); sim.place(b.spawn.x, b.spawn.z, world.floorY(b.spawn.x, b.spawn.z, 40));
     sim.step(2); sim.until(() => !storyCutscene.active, 10);
-    sim.press('rest'); sim.step(3); expect.ok(b.lit, `${id}: lit with F`);
+    sim.step(3); expect.ok(b.lit, `${id}: lit on its own as he walks up to it`);
     sim.until(() => !storyCutscene.active, 10); sim.seconds(CONFIG.rest.time + 0.2); return b;
   }
-  test('Corvel: two lanterns, the square and the pier before Brann; lit with F, a full heal; a death goes back to the last one lit', () => aside(() => {
+  test('Corvel: two lanterns, the square and the pier before Brann; lit on their own as he walks up, a full heal; a death goes back to the last one lit', () => aside(() => {
     start();
     const order = L().gated.map(g => g.id), lit = L().gated.filter(g => g.lantern).map(g => g.id);
     expect.ok(lit.join() === 'cv-square,cv-dock' && order.indexOf('cv-dock') === order.indexOf('cv-brann') - 1,
@@ -101,17 +102,36 @@
     const brann = zone('cv-brann').actors[0];
     expect.ok(brann && brann.alive() && brann.def.id === 'pillagerCaptain' && Math.abs(brann.home.y - 5) < 0.6, 'Brann waits on his own deck');
   }));
-  test('Corvel: the first lantern plays its short scene once, and teaches itself', () => aside(() => {
+  // (pass 457, Aleix's note 6: "Lanterns are easy to miss") walked past, an unlit lantern catches without a stop
+  test('Corvel: a lantern catches as he walks past it, not from afar, not with a foe on him', () => aside(() => {
     start();
     const order = L().gated.map(g => g.id);
     for (const id of order.slice(0, order.indexOf('cv-square') + 1)) win(id);
+    const b = lantern('cv-square'), R = CONFIG.lantern.pass, out = Math.atan2(b.spawn.x - b.x, b.spawn.z - b.z);
+    const at = d => [b.x + Math.sin(out) * d, b.z + Math.cos(out) * d];
+    const [fx, fz] = at(R + 3); sim.place(fx, fz, world.floorY(fx, fz, 40)); sim.step(10);
+    expect.ok(!b.lit, `${R + 3} m off it stays unlit`);
+    Game.player.hp = Math.floor(Game.player.maxHp / 2);
+    const [nx, nz] = at(R - 1.5); sim.place(nx, nz, world.floorY(nx, nz, 40)); sim.step(3);
+    expect.ok(b.lit && storyRun.run.checkpoint === 'cv-square', 'passing within its reach lights it: the checkpoint');
+    expect.ok(Game.player.hp === Game.player.maxHp && Game.player.state === PS.REST, 'health full, and he holds the rest pose as its flare plays (pass 458 review)');
+  }));
+  // (pass 458, Aleix 2026-12-06: no F on a lantern) its zone's foes alive: walking up to it does not light it, and F does
+  // nothing there; beaten, walking up lights it on its own with its scene, once.
+  test('Corvel: the first lantern lights on its own once its foes are beaten, its scene plays once, F does nothing', () => aside(() => {
+    start();
+    const order = L().gated.map(g => g.id);
+    for (const id of order.slice(0, order.indexOf('cv-square'))) win(id);
     const b = lantern('cv-square'); sim.place(b.spawn.x, b.spawn.z, world.floorY(b.spawn.x, b.spawn.z, 40)); sim.step(2);
-    expect.ok(Game.canRest(), 'F lights it from where you stand');
+    expect.ok(!b.lit && !Game.canRest(), "its foes alive: it stays unlit, and no prompt shows");
     sim.press('rest'); sim.step(3);
+    expect.ok(!b.lit, 'F at it does nothing');
+    win('cv-square'); sim.place(b.spawn.x + 0.5, b.spawn.z, world.floorY(b.spawn.x, b.spawn.z, 40)); sim.step(3);
+    expect.ok(b.lit, 'its foes beaten: walking up to it lights it on its own');
     expect.ok(storyCutscene.active && storyCutscene.id === 'cv-lantern', `its scene plays (${storyCutscene.id})`);
     sim.until(() => !storyCutscene.active, 10); sim.seconds(CONFIG.rest.time + 0.2);
-    sim.press('rest'); sim.step(3);
-    expect.ok(!storyCutscene.active, 'once: resting again plays nothing');
+    sim.place(b.spawn.x, b.spawn.z, world.floorY(b.spawn.x, b.spawn.z, 40)); sim.step(3);
+    expect.ok(!storyCutscene.active, 'once: a lit lantern plays nothing again');
   }));
 
   // (pass 421) Walking down the pier stair, his head sank under the landing behind him; it read as a roof over the camera

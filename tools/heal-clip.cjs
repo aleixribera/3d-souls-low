@@ -4,7 +4,7 @@
 // game stepped by hand at 60 Hz, the real HUD drawn), three beats in one clip:
 //   rally     a crewman's blows take health: the loss stays on the bar in grey; three light blows landed win it back
 //   takedown  hurt, a Finishing Blow on the crewman heals a chunk of the bar
-//   lantern   the town square's lantern, walked up to and lit with F: its short scene, the lesson card, the bar full
+//   lantern   the town square's lantern, lit as you walk up to it (pass 458: no key): its short scene, the lesson card, the bar full
 // Logs the health at each beat; frames at 30 fps into docs/scorecard/now/heal-409.mp4 and stills (heal-rally-hit.jpg,
 // heal-rally-won.jpg, heal-takedown.jpg, heal-lantern-scene.jpg, heal-lantern-lit.jpg, heal-phone.jpg at 844x390). Exit 1 if a beat does not heal.
 //   node tools/browser-lock.cjs run <pass> -- node tools/heal-clip.cjs [--no-clip]
@@ -78,7 +78,7 @@ const root = path.join(__dirname, '..'), out = path.join(root, 'docs', 'scorecar
   await play(150);
   const after = await state(); log.push(`takedown: ${before} to ${after.hp} (+${(after.hp - before).toFixed(1)}, ${(100 * (after.hp - before) / after.max).toFixed(0)}% of the bar)`); await still('takedown');
   await play(60);
-  // 3. The town square's lantern: walked up to, lit with F; its scene; the bar full.
+  // 3. The town square's lantern: walked up to, lit on its own (pass 458); its scene; the bar full.
   const L0 = await page.evaluate(() => {
     const b = world.bonfires.find(q => q.lantern && q.id === 'cv-square'), p = Game.player, back = 6, sx = b.spawn.x - Math.sin(b.spawn.yaw) * back, sz = b.spawn.z - Math.cos(b.spawn.yaw) * back;
     for (const z of Game.zones) if (z.id === 'cv-square') for (const a of z.actors) if (a.alive()) { a.hp = 0; a.die(); }

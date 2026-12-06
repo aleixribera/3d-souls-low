@@ -158,9 +158,10 @@ const Game = {
     const z = this.zones.find(q => q.id === b.litBy);
     return !!z && z.gate.open;
   },
+  // A lantern is never rested at or prompted for: it lights by itself (pass 458, passLantern).
   nearBonfire() {
     const p = this.player;
-    return world.bonfires.find(b => this.bonfireLit(b) && Math.hypot(b.x - p.x, b.z - p.z) < CONFIG.rest.range
+    return world.bonfires.find(b => !b.lantern && this.bonfireLit(b) && Math.hypot(b.x - p.x, b.z - p.z) < CONFIG.rest.range
       && Math.abs(world.floorY(b.x, b.z, b.y) - p.y) < CONFIG.height.reach) || null;
   },
   // The bonfire the player could rest at right now, or null (none near, or an enemy is closing in).
@@ -176,7 +177,6 @@ const Game = {
   tryRest() {
     const p = this.player, b = this.canRest();
     if (!b || !p.isFree()) return;
-    if (b.lantern) { this.restAtLantern(p, b); return; }
     if (typeof multiplayer !== 'undefined' && multiplayer.active()) return;   // online is Boss Rush: no bonfires
     p.hp = p.maxHp; p.vx = p.vz = 0;
     p.setState(PS.REST);
@@ -190,20 +190,45 @@ const Game = {
     hud.showRested();
     events.emit('rest', { bonfire: b });
   },
-  // A lantern (pass 409, CONFIG.lantern): lit or rested at, health full and it is where a death brings the player back;
-  // the kills so far stay down. Nothing comes back to life (no respawn as a bonfire's): its zone's fight is just won. The
-  // Story frame keeps the checkpoint and the save (js/story-run.js, the 'rest' event); online the server keeps the
-  // party's (js/lobby-sim.js), and this only heals this body.
+  // A lantern (pass 409, CONFIG.lantern): lit, health full, and it is where a death brings the player back; the kills so
+  // far stay down. Nothing comes back to life (no respawn as a bonfire's): its zone's fight is just won. The Story frame
+  // keeps the checkpoint and the save (js/story-run.js, the 'rest' event, which plays its scene once); online the server
+  // keeps the party's (js/lobby-sim.js), and this only heals this body.
+  // (pass 458, Aleix 2026-12-06: "Make the lanterns not interactible with f ... an animation and cutscene auto-happens when
+  // the player beats that zone's enemies and he would naturally go to the lantern") A lantern is never lit by F: it lights
+  // by itself once its zone is clear (lanternClear) and the player walks up to it (within CONFIG.lantern.pass m, on its
+  // floor, with no foe on him). Alone only (online keeps its own).
+  passLantern() {
+    const p = this.player;
+    if (this.kind !== 'level' || !p.alive() || !p.isFree() || (typeof multiplayer !== 'undefined' && multiplayer.active())) return;
+    const R = CONFIG.lantern.pass;
+    for (const b of world.bonfires) {
+      if (!b.lantern || b.lit || Math.hypot(b.x - p.x, b.z - p.z) > R || Math.abs(world.floorY(b.x, b.z, b.y) - p.y) >= CONFIG.height.reach) continue;
+      if (!this.lanternClear(b)) return;
+      if (this.enemies.some(e => !e.training && e.alive() && e.awake() && !e.in('unaware') && Math.hypot(e.x - p.x, e.z - p.z) < CONFIG.rest.blockRange && !gateBetween(e, p))) return;
+      this.restAtLantern(p, b);
+      return;
+    }
+  },
+  // Its zone is won: the gate open, or no foe of the zone alive. A zone with no foes at all is clear from the start.
+  lanternClear(b) {
+    const z = this.zones.find(q => q.id === b.id);
+    if (!z || !z.members.length || z.gate.open) return true;
+    return z.spawned && !z.actors.some(a => a.alive());
+  },
   restAtLantern(p, b) {
-    const first = !b.lit;
-    p.refill(); p.vx = p.vz = 0; p.setState(PS.REST);
+    p.refill();
     b.lit = true;
+    // (pass 458, review) the player stops, turns to the lamp and holds the rest pose while its flare and scene play
+    p.vx = p.vz = p.kx = p.kz = 0;
+    p.yaw = Math.atan2(b.x - p.x, b.z - p.z);
+    p.setState(PS.REST);
     if (!(typeof multiplayer !== 'undefined' && multiplayer.active())) {
       this.spawn = { ...b.spawn };
       for (const e of this.enemies) if (!e.alive() && e.key && !e.bandMark) this.cleared.add(e.key);   // (pass 440) a band place is never beaten: who fills it is its mark's (js/parade.js)
     }
-    hud.showRested(first ? 'LANTERN LIT' : 'RESTED');
-    events.emit('rest', { bonfire: b, lantern: b, first });
+    hud.showRested('LANTERN LIT');
+    events.emit('rest', { bonfire: b, lantern: b, first: true });
   },
   // Rest or death: every enemy returns at full HP except those killed before the last rest (`cleared`: confirmed at a
   // bonfire) and beaten bosses (a boss stays beaten; v5.1). A won zone's gate stays open, but its other fighters killed
@@ -327,6 +352,7 @@ const Game = {
     }
     this.updateLock(dt);
     if (input.peek('rest') && this.restWins()) { input.consume('rest'); this.tryRest(); }
+    else this.passLantern();   // (pass 457) an unlit lantern on the way catches as he passes
     const live = this.enemies.filter(e => e.alive());
     const alerting = this.kind === 'level' && this.level.alert;
     const unaware = alerting ? new Set(live.filter(e => e.in('unaware') || e.state === ES.DORMANT)) : null;
@@ -350,7 +376,7 @@ const Game = {
     arenaKit.step(this, dt, this.kind === 'level' ? null : p, [p]);   // the arena kit (js/arena-kit.js); a level's own rules burn its player
     if (this.kind === 'level' && this.level.bells) bells.step(this.level, this.enemies, this.allies(), dt, this.zones);   // (pass 391) a level's `bells`; its toll is a noise, heard below
     if (this.kind === 'level' && this.level.gilt) gilt.step(this.level, this.enemies, this.allies(), dt);   // (pass 433) a level's gilt: what holds still turns to gold (js/gilt.js)
-    if (this.kind === 'level' && this.level.noise) noise.step(this.level, this.enemies, this.allies(), dt);   // (pass 388) a level's `noise` (js/game-level.js)
+    if (this.kind === 'level' && noise.of(this.level)) noise.step(this.level, this.enemies, this.allies(), dt);   // (pass 388) a level's `noise` (js/game-level.js)
     if (this.kind === 'level' && this.level.heat) groundHeat.step(this.level, this.enemies, this.allies(), dt);   // (pass 437) a level's `heat`: the mountain breathes, a lava channel flooding on its beat (js/ground-heat.js)
     if (this.kind === 'level' && this.level.wind) wind.step(this.level, this.enemies, this.allies(), dt);   // (pass 432) a level's gusts (js/wind.js), taking effect from the next step's movement
     if (alerting) this.spreadAlert(unaware);

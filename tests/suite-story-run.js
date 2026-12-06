@@ -36,14 +36,13 @@
   }
   const die = () => { const p = Game.player; p.hp = 0; p.setState(PS.DEAD); Game.onPlayerDeath(); sim.seconds(CONFIG.death.respawnDelay + 0.2); };
 
-  // (pass 409) Light a zone's lantern as a player does: stand where it wakes you, press the interact key.
+  // (pass 409, pass 458) Light a zone's lantern as a player does: once its zone is won, walk up to it; it lights by itself (no key).
   const lanternOf = id => world.bonfires.find(b => b.lantern && b.id === id);
   function light(id) {
     const b = lanternOf(id);
-    sim.place(b.spawn.x, b.spawn.z); sim.step(2);
-    sim.press('rest'); sim.step(3);
-    expect.ok(b.lit, `zone ${id}: its lantern lights with the interact key`);
-    sim.seconds(CONFIG.rest.time + 0.2);
+    sim.place(b.spawn.x, b.spawn.z); sim.step(3);
+    expect.ok(b.lit, `zone ${id}: its lantern lights on its own as he walks up, its foes beaten`);
+    sim.until(() => !storyCutscene.active, 10); sim.seconds(CONFIG.rest.time + 0.2);
     return b;
   }
 

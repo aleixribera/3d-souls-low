@@ -478,7 +478,7 @@ const hud = {
     const blocked = !ready && p.isFree() && p.alive() && !!b;
     this.prompt.classList.toggle('show', (ready && game.restWins()) || blocked);
     this.prompt.classList.toggle('blocked', blocked);
-    const text = blocked ? CONFIG.hud.text.restBlocked : b && b.lantern ? (b.lit ? 'Rest at the lantern' : 'Light the lantern') : this.restText;
+    const text = blocked ? CONFIG.hud.text.restBlocked : this.restText;   // (pass 458) no prompt for a lantern: it lights by itself
     if (this.promptText.textContent !== text) this.promptText.textContent = text;
   },
   // Subtitles: { name, text, show } or null. A line fades in and out; null fades everything away.

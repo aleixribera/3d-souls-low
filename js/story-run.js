@@ -241,14 +241,32 @@ const storyRun = (() => {
     storyCutscene.play(cut, { onEnd: () => { clearFigures(mine); if (cut.cast) endCast(cut); } });   // a cutscene cut short ends its own figures first
     figures.push(...mine); Game.enemies.push(...mine);
   }
-  // A lantern lit or rested at (Game.restAtLantern, its 'rest' event): the checkpoint, the zones won so far kept.
+  // A lantern lit (Game.restAtLantern, its 'rest' event): the checkpoint, the zones won so far kept.
   function lanternRest(b) {
     run.checkpoint = b.id; run.zones = openZones();
     if (!run.lit.includes(b.id)) run.lit.push(b.id);
     events.emit('storyCheckpoint', { zone: b.id, lantern: b.id });
-    const first = (def.story.cutscenes || []).find(c => c.lantern === b.id);
-    if (first && !online && !run.played.has(first.id)) play(first);   // (pass 409) the first lantern's short scene
+    // (pass 409) the lantern's own short scene, else (pass 458) the generic one: it lights as the player walks up to it,
+    // so the camera glides to its flame and back. Once per lantern on this device.
+    const cut = (def.story.cutscenes || []).find(c => c.lantern === b.id) || { id: 'lantern:' + b.id, lantern: b.id, shots: [lanternShot(b)] };
+    if (!online && !run.played.has(cut.id)) play(cut);
     save();
+  }
+  // (pass 458) The generic lantern scene: the camera at the player's shoulder, drifting to look at the flame as it catches.
+  // Its end glides back to the play camera (js/story-cutscene.js). Tuning: CONFIG.lantern.scene (m, s).
+  function lanternShot(b) {
+    const P = Game.player, S = CONFIG.lantern.scene, ux = P.x - b.x, uz = P.z - b.z, l = Math.hypot(ux, uz) || 1;
+    const ly = (b.y ?? P.y) + S.lamp;   // b.y: the floor under the lantern plus 1 m (js/world.js levelLanterns)
+    // (pass 458, review) the camera never starts inside a wall: the side offset shrinks until the eye sees both ends clear
+    const seen = q => !lineBlocked(P, { x: q[0], y: q[1], z: q[2], height: 0 }, 'all');
+    let best = null;
+    for (const k of [1, 0.6, 0.3, 0]) {
+      const sx = -uz / l * S.side * k, sz = ux / l * S.side * k, hx = -ux / l * S.near * k, hz = -uz / l * S.near * k;   // side: to the player's flank; near: in toward the lamp
+      const from = [P.x + sx, P.y + S.up, P.z + sz], to = [P.x + sx + hx, P.y + S.up - 0.4, P.z + sz + hz];
+      best = { time: S.time, from, to, look: [b.x, ly, b.z] };
+      if (seen(from) && seen(to)) break;
+    }
+    return best;
   }
   function complete() {
     if (run.done) return;

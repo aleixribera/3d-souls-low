@@ -60,7 +60,7 @@ const BIND_SLOTS = [
   { id: 'block', name: 'Counter', actions: ['counter'], desc: 'Tap while a blue sign shows.' },
   { id: 'roll', name: 'Dodge', actions: ['dodge'], desc: 'Toward a foe, vault over him.' }, { id: 'jump', name: 'Jump', actions: ['jump'] },
   { id: 'stun', name: 'Stun', actions: ['stun'], desc: 'Dazes a foe; with a high combo, the takedown.' },
-  { id: 'interact', name: 'Interact', actions: ['interact'], desc: 'Light a lantern, talk, read.' },
+  { id: 'interact', name: 'Interact', actions: ['interact'], desc: 'Talk, read.' },
   { id: 'ability1', name: 'Ability 1', actions: ['ability1'] }, { id: 'ability2', name: 'Ability 2', actions: ['ability2'] },
   { id: 'ability3', name: 'Ability 3', actions: ['ability3'] }, { id: 'ability4', name: 'Ability 4', actions: ['ability4'] },
   { id: 'recenter', name: 'Camera behind', actions: ['recenter'], alt: ['KeyH', 'Digit8'] },   // (`alt`: the key it takes when a player's saved keys already hold its own)
@@ -181,7 +181,7 @@ function controlRows(online) {
     ['Attack', keyBind('attack'), 'zips into the foe you push toward'], ['Counter', keyBind('counter'), 'tap while a blue sign shows'],
     ['Dodge', keyBind('dodge'), 'red blows; toward a foe, vault over him'], ['Jump', keyBind('jump'), ''],
     ['Stun', keyBind('stun'), 'dazes a foe; with a high combo, the takedown'],
-    ['Abilities', abilityLabel(), ''], ['Interact', keyBind('interact'), 'light a lantern, talk, read'],
+    ['Abilities', abilityLabel(), ''], ['Interact', keyBind('interact'), 'talk, read'],
     online ? ['Lobby', systemLabel('restart'), ''] : ['Restart', systemLabel('restart'), 'twice'],
     [online ? 'Game menu' : 'Pause', systemLabel('pause'), ''],
     ...(pad ? [] : [['Help', `[ ${keyLabel(SYSTEM_KEYS.help)} ]`, '']]),   // F1 has no pad button

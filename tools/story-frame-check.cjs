@@ -104,9 +104,9 @@ function audit(scope) {
     await walk(900);
     const x1 = await page.evaluate(() => Game.player.x);
     step(x1 - x0 > 1, `control is back: the player walks (${(x1 - x0).toFixed(1)} m)`);
-    // Room one: won, its lantern lit with F (pass 409). Then a death in room two returns there.
+    // Room one: won, its lantern lit by walking up to it (pass 409; pass 458: no key). Then a death in room two returns there.
     await put(page, 30, 8); await settle(page, 'gb-pair');
-    await page.evaluate(() => { const b = world.bonfires.find(l => l.lantern && l.id === 'gb-pair'); __arena.tests.sim.place(b.spawn.x, b.spawn.z); __arena.tests.sim.step(2); __arena.tests.sim.press('rest'); });
+    await page.evaluate(() => { const b = world.bonfires.find(l => l.lantern && l.id === 'gb-pair'); __arena.tests.sim.place(b.spawn.x, b.spawn.z); __arena.tests.sim.step(3); });
     await page.waitForFunction(() => storyRun.run.checkpoint === 'gb-pair', null, { timeout: 10000 });
     await put(page, 60, -10);
     await page.evaluate(() => { const p = Game.player; p.hp = 0; p.setState(PS.DEAD); Game.onPlayerDeath(); });
