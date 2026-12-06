@@ -9,7 +9,8 @@
 //   or rested at with the interact key (Game.restAtLantern), health refills, the kills so far stay dead and the run
 //   saves. A death returns the player to the last one lit at full health; the foes of rooms won since stand at their
 //   posts again. Nothing else refills health: no flasks, no refill as a zone is won (CONFIG.rally heals by fighting).
-// - When the level's last zone falls the clock stops and, after a beat, the result shows (js/story-result.js). Closing
+// - When the level's last zone falls the clock stops and, after a beat, the result shows (js/story-result.js) on a finale or an
+//   online party only; a linear Story level (pass 484) goes straight on to its next island with no scorecard. Closing
 //   it opens the level's doors, each named for the boss of the level it leads to; walking into one loads that level.
 // - Cutscenes (js/story-cutscene.js) play at the level's start (`at: 'start'`), the first time the player walks into
 //   their `trigger`, or when the last zone falls, before the result (`at: 'end'`); the world holds while one plays. A
@@ -403,7 +404,9 @@ const storyRun = (() => {
       const fin = (def.story.cutscenes || []).find(c => c.at === 'end'), wait = fin && !online && !run.played.has(fin.id) && 'delay' in fin ? fin.delay : S().resultDelay;
       if (run.doneFor >= wait && p.alive() && p.state !== PS.EXECUTE) {   // (pass 341) a closing scene's `delay`: his fall still under way
         if (fin && !online && !run.played.has(fin.id)) { play(fin); return true; }   // the closing scene first, then the result
-        if (def.story.result === false) onward();   // a tutorial (level 0): no rank, the way on opens
+        // (pass 484) no S–D scorecard on a linear Story level: a tutorial (level 0) has none, and a level with a next island goes
+        // straight on to it (the sail out, the load). Only a finale (no next island) or an online party still shows its result.
+        if (def.story.result === false || (!online && linearNext())) onward();
         else { showResult(); return true; }
       }
     }

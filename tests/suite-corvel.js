@@ -193,12 +193,12 @@
     expect.ok(!Game.enemies.some(e => e.figure), 'gone when it ends');
     const end = L().story.cutscenes.find(c => c.id === 'cv-gemini').then;
     expect.ok(Math.hypot(P.x - end.at[0], P.z - end.at[1]) < 0.3 && Math.abs(P.y - 5) < 0.6 && storyGoal.shown, `it leaves you on his deck, the helm's glow lit (${P.x.toFixed(1)}, ${P.z.toFixed(1)})`);
-    expect.ok(sim.until(() => storyResult.open, 2) >= 0, 'then the result');
     const x0 = P.x, z0 = P.z;
-    document.querySelector('#storyResult .ui-primary').click();
-    // (pass 481, linear Story) the result closed is the way on: the sail out plays on its own, no island chart, no walk to the helm
-    expect.ok(sim.until(() => storyCutscene.active && storyCutscene.id === 'cv-sail', 3) >= 0, 'closing the result, the sail out plays on its own');
+    // (pass 484, linear Story) no scorecard: the closing scene ends and the sail out plays on its own, no island chart, no walk to the helm
+    let scorecard = false;
+    expect.ok(sim.until(() => { if (storyResult.open) scorecard = true; return storyCutscene.active && storyCutscene.id === 'cv-sail'; }, 3) >= 0, 'straight after the closing scene, the sail out plays on its own');
     sim.step(2);
+    expect.ok(!scorecard && !storyResult.open, 'no S–D scorecard opens on the way to Mosshorn');
     expect.ok(!storyChart.open, 'no island chart: linear Story sails on to the next island');
     sim.seconds(2.5);
     expect.ok(storyRun.sail && storyRun.sail.offset > 1 && Math.hypot(P.x - x0, P.z - z0) > 1, `she pulls away with the player aboard (offset ${storyRun.sail && storyRun.sail.offset.toFixed(1)})`);

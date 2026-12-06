@@ -88,7 +88,9 @@
     expect.ok(storyRun.run.checkpoint === 'gb-group' && Game.player.hp === Game.player.maxHp, 'its own lantern: the checkpoint, health full');
   }));
 
-  test('Story frame: the result ranks time and damage, then a door loads the next level', () => aside(() => {
+  // (pass 484, linear Story) the boss falls: the rank is kept for the save, but no scorecard ever opens; the way on loads the
+  // next island straight away.
+  test('Story frame: the rank ranks time and damage (kept, never shown), then a boss kill loads the next level with no scorecard', () => aside(() => {
     const par = { time: 100, damage: 100 }, rank = (t, d) => storyRun.storyRank(t, d, par).rank;
     expect.ok(rank(90, 0) === 'S' && rank(100, 100) === 'S' && rank(300, 300) === 'D', 'S at par, D far past it');
     expect.ok(rank(130, 120) === 'A' && rank(140, 145) === 'B' && rank(165, 170) === 'C', `A, B and C between (${rank(130, 120)}${rank(140, 145)}${rank(165, 170)})`);
@@ -101,39 +103,25 @@
     sim.step(2);
     expect.ok(storyCutscene.active && storyCutscene.id === 'gb-captain', 'the Captain\'s entrance plays on the way in');
     sim.until(() => !storyCutscene.active, 6);
+    let scorecard = false;
     win('gb-boss');
     const r = storyRun.run;
     expect.ok(r.done && r.result && r.damage >= 30, `the clock stops at the last zone (damage ${r.damage})`);
+    expect.ok(/^[SABCD]$/.test(r.result.rank), `the rank is still worked out for the save (${r.result.rank})`);
     const counted = r.damage; Game.player.hp -= 10; sim.step(2);
     expect.ok(r.damage === counted, 'a blow after the last zone falls is not counted');
-    expect.ok(sim.until(() => storyResult.open, R.resultDelay + 1) >= 0, 'the result shows after a beat');
-    const shown = document.querySelector('#storyResult').innerText;
-    expect.ok(shown.includes(storyClock(r.result.time)) && shown.includes(String(Math.round(r.result.damage))) && /^[SABCD]$/.test(document.querySelector('#storyResult .rank').textContent),
-      `it shows the time, the damage and the rank ("${shown.replace(/\n/g, ' | ')}")`);
-    const t = r.time; sim.seconds(1);
-    expect.ok(storyResult.open && r.time === t, 'it holds the world and the clock');
-    expect.ok(storyRun.doors.length === 2 && storyRun.doors.every(d => d.panel.material.color.getHex() !== 0xffd9a0), 'the doors stand shut under it');
-    Game.pause(false);
-    const paused = Game.mode;
-    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', key: 'Enter', bubbles: true, cancelable: true }));
-    expect.ok(storyResult.open && !storyRun.run.resultSeen, `pause over it keeps its own keys: Enter goes to the menu, the result stays (${paused} -> ${Game.mode}, open ${storyResult.open}, seen ${storyRun.run.resultSeen})`);
-    if (Game.mode !== 'play') Game.resume();
-    expect.ok(hud.root.classList.contains('hidden'), 'and the HUD stays hidden under it');
-    document.querySelector('#storyResult .ui-primary').click();   // a click or a tap
-    expect.ok(!storyResult.open && r.resultSeen, 'Continue closes it');
-    expect.ok(storyRun.doors.every(d => d.panel.material.color.getHex() === 0xffd9a0) && storyRun.doors[0].name === 'Bell Warden', 'the doors open, named for the next boss');
-    storyRun.quit(); storyRun.resume();
-    expect.ok(storyRun.run.resultSeen && storyRun.doors.every(d => d.panel.material.color.getHex() === 0xffd9a0) && !storyResult.open, 'Continue after the result: the doors stand open, no result again');
+    expect.ok(!storyResult.open, 'the boss falls: no scorecard opens');
     // (pass 481, linear Story) the way on is the level's next island, its first door: it loads on its own, no walk to the door
     const door = A.ALL_LEVELS.find(l => l.id === R.first).story.doors[0];
-    expect.ok(sim.until(() => Game.level.id === door.to, 3) >= 0, `the way on loads ${door.to} with no walk to the door`);
+    expect.ok(sim.until(() => { if (storyResult.open) scorecard = true; return Game.level.id === door.to; }, 10) >= 0, `the way on loads ${door.to} with no walk to the door`);
+    expect.ok(!scorecard && !storyResult.open, 'the scorecard never opened between the boss and the next island');
     expect.ok(storyRun.active() && storyRun.data.level === door.to && storyRun.data.best[R.first], 'as a Story run, saved, the last level\'s best kept');
     expect.ok(storyRun.run.time === 0 && !storyRun.run.done, 'its own clock from zero');
   }));
 
-  // (pass 481, linear Story) the boss falls: the next island starts preloading at once; the result, then the way on loads it
-  // straight away, the chart never opens and the player never walks to a door.
-  test('Story frame: a boss kill preloads the next island; the way on loads it at once, no chart, no walk back', () => aside(() => {
+  // (pass 481/484, linear Story) the boss falls: the next island starts preloading at once; no chart, no scorecard, the way on
+  // loads it straight away and the player never walks to a door.
+  test('Story frame: a boss kill preloads the next island; the way on loads it at once, no scorecard, no chart, no walk back', () => aside(() => {
     const next = A.ALL_LEVELS.find(l => l.id === R.first).story.doors[0].to;
     start();
     for (const id of ['gb-pair', 'gb-group']) win(id);
@@ -143,12 +131,10 @@
     win('gb-boss');
     expect.ok(storyRun.preload && storyRun.preload.id === next && storyRun.preload.state !== 'used', `the boss's fall starts the next island preloading (${JSON.stringify(storyRun.preload)})`);
     expect.ok(sim.until(() => storyRun.preload.state === 'ready', 5) >= 0, 'the preload runs its chunks to ready');
-    let chart = false;
-    expect.ok(sim.until(() => { if (storyChart.open) chart = true; return storyResult.open; }, R.resultDelay + 2) >= 0, 'the result shows after a beat');
-    expect.ok(!chart, 'no island chart opens under the result');
-    document.querySelector('#storyResult .ui-primary').click();
-    expect.ok(sim.until(() => { if (storyChart.open) chart = true; return Game.level.id === next; }, 8) >= 0, `the way on loads ${next} by itself`);
+    let chart = false, scorecard = false;
+    expect.ok(sim.until(() => { if (storyChart.open) chart = true; if (storyResult.open) scorecard = true; return Game.level.id === next; }, 10) >= 0, `the way on loads ${next} by itself`);
     expect.ok(!chart && !storyChart.open, 'the chart never opened: no island choice, no walk back to the helm or doors');
+    expect.ok(!scorecard && !storyResult.open, 'no scorecard opened between the boss and the next island');
     expect.ok(storyRun.preload.state === 'used' && storyRun.active() && storyRun.data.level === next, 'the preloaded island is the one that loaded');
   }));
 
