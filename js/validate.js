@@ -1314,7 +1314,7 @@ function validateData({ visual = true } = {}) {
         && (!('variant' in m) || typeof m.variant === 'string' && (!visual || !!(MODEL_DEFS[ENEMY_BY_ID[m.enemy].model] || {}).looks && m.variant in MODEL_DEFS[ENEMY_BY_ID[m.enemy].model].looks)),
         `${where}: each foe a known enemy that is no boss, at [dx, dz] m, yaw (rad), hidden (true/false), behavior (text) and variant (one of its model's looks) if given.`);
       need(!f || !('might' in f) || f.might && Object.entries(f.might).every(([k, v]) => ['pace', 'health', 'damage', 'rest'].includes(k) && num(v) && v > 0), `${where}: might is { pace, health, damage, rest }, each a positive number.`);
-      need(!f || !('intro' in f) || f.intro && typeof f.intro.line === 'string', `${where}: intro is { line }.`);
+      need(!f || !('intro' in f), `${where}: no intro: a fight gets no scene of its own (pass 455, STORY.md "How it is told").`);
     }
   }
   const levelIds = new Set();

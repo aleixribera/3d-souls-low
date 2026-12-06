@@ -190,10 +190,9 @@ const STORMHOLD = (() => {
       // Agathe's end sails on to the next island in the road (pass 446: Brassdeep, tier 5; Brassdeep's end sails on to Starspire).
       doors: [{ id: 'sh-door', x: -29.5, z: 36, yaw: r3(-PI / 2), to: 'brassdeep', trigger: [-31, -28, 34.4, 37.6] }],
       cutscenes: [
-        // The opening: from your shoulder up to the lighthouse, then across the bay to the flensing deck under the storm.
+        // The opening: from your shoulder up to the lighthouse. (pass 455: one shot, STORY.md "How it is told")
         { id: 'sh-opening', at: 'start', then: { goal: [-75, 1.2, -16] }, shots: [
           { time: 2.8, from: [-86, 3.5, -48], to: [-85, 4, -45], look: [-76, 8, -10], lookTo: [-86, 18, 12], line: 'Stormhold. The storm takes one of you at a time.' },
-          { time: 2.6, from: [-85, 4, -45], to: [-84, 6, -43], look: [-20, 8, 30], lookTo: [-8, 6, 36] },
         ] },
         // Her entrance: off the end of the pier, her on the flensing deck, the hook in both hands.
         { id: 'sh-agathe', trigger: [14, 22, 31, 41], then: { goal: [AGATHE[0], 6, AGATHE[2]] }, shots: [

@@ -212,10 +212,9 @@ const WRECKTHRONE = (() => {
       tries: [5, 8],   // tier 4: a step past Frostgate's 4-7
       doors: [{ id: 'wt-to-corvel', x: THRONE.c[0], z: THRONE.c[1] + 15.5, yaw: 0, to: 'emberisle', trigger: [THRONE.c[0] - 1.6, THRONE.c[0] + 1.6, THRONE.c[1] + 14.5, THRONE.c[1] + 16.5] }],
       cutscenes: [
-        // The opening: from your shoulder over the graveyard's surf, then up the stack to the throne and the star's glow.
+        // The opening: from your shoulder over the graveyard's surf. (pass 455: one shot, STORY.md "How it is told")
         { id: 'wt-opening', at: 'start', then: { goal: [PLANKS.sandbar.from[0], 2.2, PLANKS.sandbar.from[1]] }, shots: [
           { time: 2.8, from: [-10, 4, -52], to: [-9, 4.6, -49], look: [0, 6, 0], lookTo: [10, 10, 40], line: 'The Wreck Throne. Nothing here stays down.' },
-          { time: 2.6, from: [-9, 4.6, -49], to: [-8, 6, -47], look: [0, 22, 80], lookTo: [THRONE.c[0], THRONE.y + 4, THRONE.c[1]] },
         ] },
         // His entrance: as you step off the last gangplank, him at his throne, then closer.
         { id: 'wt-aldric', trigger: upperHalf(PLANKS.crown.outline), then: { goal: [ALDRIC[0], THRONE.y + 3, ALDRIC[2]] }, shots: [

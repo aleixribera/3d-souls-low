@@ -6,7 +6,7 @@
 //    and any wall, house, rail or prop: never jammed into a wall or a stall.
 //  - The way in: seen from where the player walks in (the spot's `from`), no foe of a fight stands in front of a special
 //    (one figure within the other's width on the line from the player to it); thugs may stand behind thugs (pass 426).
-//  - The scene shots: in every shot of every scene that frames a foe (the intros, Brann's entrance), on the line from the
+//  - The scene shots: in every shot of every scene that frames a foe (Brann's entrance; pass 455 cut the fights' intros), on the line from the
 //    camera to its subject no other foe's figure stands (sampled at the shot's start, middle and end).
 const assert = require('node:assert/strict');
 const { createSimulation } = require('../server/headless.cjs');
@@ -64,7 +64,7 @@ for (const S of L.story.cutscenes) {
     }
   });
 }
-assert.ok(shots >= 9, `scene shots checked: ${shots}`);
+assert.ok(shots >= 6, `scene shots checked: ${shots}`);   // Brann's entrance, two shots at three times each
 
 // The way in: a fight of several seen from 12 m out toward where the player comes from (the glitch sweep's start)
 for (const [i, z] of L.gated.entries()) {

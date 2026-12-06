@@ -225,10 +225,9 @@ const BRASSDEEP = (() => {
       // (pass 444) Brassdeep's end sails on to Bellbrawl, tier 5 as it is; Bellbrawl's sails on to Starspire
       doors: [{ id: 'bd-door', x: DOOR[0], z: DOOR[1], yaw: r3(face(DOOR[0], DOOR[1], BELL.c)), to: 'bellbrawl', trigger: [DOOR[0] - 1.6, DOOR[0] + 1.6, DOOR[1] - 1.6, DOOR[1] + 1.6].map(r3) }],
       cutscenes: [
-        // The opening: from your shoulder out over the rafts and the drowned spires to the great crane on the horizon.
+        // The opening: from your shoulder out over the rafts and the drowned spires to the great crane on the horizon. (pass 455: one shot, STORY.md "How it is told")
         { id: 'bd-opening', at: 'start', then: { goal: [WALKS.landing.from[0], 2.2, WALKS.landing.from[1]] }, shots: [
           { time: 2.8, from: [-8, 5, -18], to: [-7, 5.6, -15], look: [4, 3, 20], lookTo: [0, 8, 90], line: 'Brassdeep. Nobody dives alone here.' },
-          { time: 2.6, from: [-7, 5.6, -15], to: [-6, 6.5, -13], look: [-30, 10, 300], lookTo: [BELL.c[0], 14, BELL.c[1]] },
         ] },
         // Their entrance: off the end of the causeway, the two of them on the bell's deck, the hose between them.
         { id: 'bd-sisters', trigger: [BELL_IN[0] - 6, BELL_IN[0] + 6, BELL_IN[1] - 6, BELL_IN[1] + 2].map(r3), then: { goal: [BELL.c[0], BELL.y + 3, BELL.c[1]] }, shots: [

@@ -26,8 +26,6 @@ const out = process.env.OUT ? path.resolve(process.env.OUT) : path.join(__dirnam
 const NEAR = 0.3, AT = flag('at').split(',').filter(Boolean).map(Number);
 // where each scene is walked into from: [x, z, y hint, toward x, toward z] (the fights' ways in, tools/camera-walk.cjs)
 const FROM = {
-  'cv-intro-beach': [-1, -87.4, 0], 'cv-intro-quay': [32, -39, 0], 'cv-intro-elite': [160.1, 95.3, 12], 'cv-intro-fort': [193.2, -6.1, 16],
-  'cv-intro-market': [48.3, 15.7, 0], 'cv-intro-cliff': [187.9, 53.9, 14], 'cv-intro-dock': [133.5, -39.1, 3],
   'cv-brann': [108, -44, 3, 92.5, -44],
 };
 
@@ -112,12 +110,12 @@ function install(NEAR) {
       Game.player.hp = Game.player.maxHp = 1e6;
       return Game.level.story.cutscenes.map(c => c.id);
     });
-    const order = [...scenes.filter(id => id.startsWith('cv-intro-')), 'cv-brann', 'cv-gemini'].filter(id => scenes.includes(id) && (!only || only.split(',').includes(id)));
+    const order = ['cv-brann', 'cv-gemini'].filter(id => scenes.includes(id) && (!only || only.split(',').includes(id)));
     console.log(`corvel: ${await page.evaluate(() => __sg.collect())} meshes; scenes ${order.join(', ')}`);
     for (const id of order) {
       // every fight won but this scene's own; the player walked in (or, for the closing scene, Brann falls)
       const set = await page.evaluate(([id, from, yawOff]) => {
-        const zone = id === 'cv-brann' || id === 'cv-gemini' ? 'cv-brann' : 'cv-' + id.slice('cv-intro-'.length);
+        const zone = 'cv-brann';
         for (const z of Game.zones) { if (z.id === zone || (z.id === 'cv-brann' && id !== 'cv-gemini')) continue; for (const a of z.actors) if (a.alive()) { a.hp = 0; a.die(); } }
         const p = Game.player, sim = __arena.tests.sim;
         if (id === 'cv-gemini') {   // on his deck, 6 m from him toward the gangway, the play camera behind; then he falls

@@ -218,10 +218,9 @@ const BELLBRAWL = (() => {
       tries: [5, 9],   // tier 5, beside Stormhold (PLAN S5: boss tries rise island by island)
       doors: [{ id: 'bb-door', x: 85, z: 141, yaw: r3(-PI / 2), to: 'starspire', trigger: [84, 86.5, 139.4, 142.6] }],
       cutscenes: [
-        // The opening: from your shoulder over the weigh-in ring, then across the lantern-lit raft to the champion's junk.
+        // The opening: from your shoulder over the weigh-in ring. (pass 455: one shot, STORY.md "How it is told")
         { id: 'bb-opening', at: 'start', then: { goal: [0, 2.2, 14] }, shots: [
-          { time: 2.8, from: [-4, 3.5, -20], to: [-3, 4, -17], look: [0, 3, 14], lookTo: [10, 4, 34], line: 'Bellbrawl. Every deck a ring. The ropes give back what you give them.' },
-          { time: 2.6, from: [-3, 4, -17], to: [-2, 7, -14], look: [80, 8, 90], lookTo: [104, 8, 141] },
+          { time: 3.4, from: [-4, 3.5, -20], to: [-3, 4, -17], look: [0, 3, 14], lookTo: [10, 4, 34], line: 'Bellbrawl. Every deck a ring. The ropes give back what you give them.' },
         ] },
         // Her entrance: up the gangplank onto the champion's junk, her in the ring under the bell.
         { id: 'bb-ringer', trigger: [125.5, 131, 138, 144], then: { goal: [RINGER[0], 6, RINGER[2]] }, shots: [

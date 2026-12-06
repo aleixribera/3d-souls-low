@@ -4,14 +4,14 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
 - 454 (movement): held keys fixed; vault/climb parked on `wip/pass-454`.
-- 456 (night notes 0-4, 7): met; spin fixed (posture bone reset), Hook Rock riots kill both sides, Yearling bars road, cutlass drawn, Hunger arrival/leave HUNT.
+- 456 (night notes 0-4, 7): met (v7.311.0); spin fixed, riots kill both sides, Yearling barricade, cutlass, Hunger HUNT.
 - 459 (places 2: Frostgate, Wreck Throne): parked on `wip/pass-459`.
 - 460 (places 2): parked on `wip/pass-460`.
 - 457 (notes 5-6): parked on wip/pass-457 (CONTINUE-pass-457.md).
 - 453 (Batman parity): parked on `wip/pass-453`.
-- 455 (few scenes): parked on wip/pass-455 (CONTINUE.md).
+- 455 (few scenes): met; fight intros & gr-boat cut, 1-shot openings, first-view skip, wayOn glow; reader PASS.
 - 447 (S5 Starspire): parked on `wip/pass-447`.
-- 458 (Freeflow 8-9): stun, heals; met.
+- 458 (Freeflow 8-9): met.
 - 452 (S4b figure kit, 1 of 2): parked on `wip/pass-452` (its CONTINUE.md); check: Oswin's figure judge; 0/3 so far.
 - 443 (Music): parked, wip/pass-443.
 - 461 (figure kit, video): parked on wip/pass-461; unrendered.
@@ -33,7 +33,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 426 (Corvel's foes, 1 of 2): Thug crowds, door Brute out; Hauler WALL fixed, FUN pass (430).
 - S4 left: notes 11-13, 15; judges; popup. UI style met (323).
 - S4b: Antlered Hunger (288, 375, 379), Bertil (289, 358), King's Blade (442), Ostrey (435 `wip/pass-435`), Hollis (439 FAIL), Oswin (448). 8 to go.
-- 451 (Speed P1): P1 laptop: met on the loosened gate (Aleix: merge as it is).
+- 451 (Speed P1): met (v7.311.0, Aleix: merge as it is).
 - Rush: waits on S4, then R5a.
 
 ## Works

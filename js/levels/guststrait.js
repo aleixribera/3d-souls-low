@@ -232,10 +232,9 @@ const GUSTSTRAIT = (() => {
       tries: [4, 7],   // tier 3, as Frostgate (STORY.md tiers; PLAN S5: boss tries rise tier by tier)
       doors: [{ id: 'gs-door', x: DOOR[0], z: DOOR[1], yaw: r3(face(DOOR[0], DOOR[1], [G.c[0], G.c[1]])), to: 'aurel', trigger: [DOOR[0] - 1.6, DOOR[0] + 1.6, DOOR[1] - 1, DOOR[1] + 1] }],   // (pass 433) on to Aurel, the tier's last, which sails to the Wreck Throne
       cutscenes: [
-        // The opening: from your shoulder out over the strait, the mills turning, the great lock far off.
+        // The opening: from your shoulder out over the strait, the mills turning, the great lock far off. (pass 455: one shot, STORY.md "How it is told")
         { id: 'gs-opening', at: 'start', then: { goal: [WALKS.quay.from[0], 3.6, WALKS.quay.from[1]] }, shots: [
           { time: 2.8, from: [-18, 6, -12], to: [-16, 6.6, -9], look: [40, 6, 10], lookTo: [120, 10, 10], line: 'Gust Strait. Everything here pays a toll.' },
-          { time: 2.4, from: [-16, 6.6, -9], to: [-14, 7, -7], look: [300, 14, 60], lookTo: [404, 12, 188] },
         ] },
         // His entrance: onto the great lock's south end, him on the gate, his lantern lit.
         { id: 'gs-ostrey', trigger: [GATE_IN[0] - 6, GATE_IN[0] + 6, GATE_IN[1] - 2, GATE_IN[1] + 6], then: { goal: [OSTREY[0], G.y + 3, OSTREY[2]] }, shots: [

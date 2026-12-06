@@ -221,10 +221,9 @@ const HOOKROCK = (() => {
       // Out of the yard, on to the next island in the road (pass 415: Hushfall, for every player).
       doors: [{ id: 'hr-door', x: 2, z: 54.6, yaw: r3(Math.PI), to: 'hushfall', trigger: [0.6, 3.4, 53.4, 55] }],
       cutscenes: [
-        // His hand drops you into the cell: down the shaft onto you, then up the stack to the lighthouse on the summit.
+        // His hand drops you into the cell: down the shaft onto you. (pass 455: one shot, STORY.md "How it is told")
         { id: 'hr-opening', at: 'start', then: { goal: [44, 1.2, -85] }, shots: [
           { time: 2.4, from: [0, 30, -108], to: [0, 18, -104], look: [0, 0, -100], lookTo: [0, 0.8, -99], line: 'Another one for my collection.' },
-          { time: 2.6, glideIn: 1, from: [-2, 3, -104], to: [-1, 3.4, -102], look: [0, 20, -60], lookTo: [10, 52, 30] },
         ] },
         // His entrance: up the yard stair, him in the rain at the yard's far side.
         { id: 'hr-bertil-in', trigger: YARD_STAIR, cast: 'hr-bertil', then: { at: [0, 30, 52], goal: [BERTIL[0], 56, BERTIL[2]] }, shots: [

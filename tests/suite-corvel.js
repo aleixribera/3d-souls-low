@@ -87,7 +87,7 @@
     // Past it, through the elite and into the cliff road's fight, then a death.
     win('cv-elite');
     const cliff = zone('cv-cliff'); sim.place(cliff.actors[0].home.x, cliff.actors[0].home.z + 6, cliff.actors[0].home.y); sim.step(30);
-    sim.until(() => !storyCutscene.active, 10);   // (pass 426) the cliff's fight has its own scene now
+    expect.ok(!storyCutscene.active, 'walking into a fight plays no scene (pass 455, STORY.md "How it is told")');
     cliff.actors[0].hp = 0; cliff.actors[0].die(); sim.step(10);
     die();
     const p = Game.player, cp = lantern('cv-square').spawn;

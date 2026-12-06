@@ -331,10 +331,9 @@ const HUSHFALL = (() => {
       // Out of the bell court, on to the next island in the road (pass 431: Frostgate, for every player).
       doors: [{ id: 'hf-to-corvel', x: 66, z: 420.6, yaw: r3(PI), to: 'frostgate', trigger: [64.4, 67.6, 419, 421] }],
       cutscenes: [
-        // The opening: from your shoulder out along the pillars into the fog, then up to the bell court on the tall one.
+        // The opening: from your shoulder out along the pillars into the fog. (pass 455: one shot, STORY.md "How it is told")
         { id: 'hf-opening', at: 'start', then: { goal: [SPANS['shore-gate'].from[0], 3.2, SPANS['shore-gate'].from[1]] }, shots: [
           { time: 2.8, from: [-6, 5, -14], to: [-5, 5.4, -11], look: [10, 6, 90], lookTo: [40, 8, 180], line: 'Hushfall. Every sound is answered.' },
-          { time: 2.6, from: [-5, 5.4, -11], to: [-4, 6.4, -9], look: [72, 30, 330], lookTo: [64, 44, 410] },
         ] },
         // His entrance: as you top the last stair, him in the court among the bell posts, then closer.
         { id: 'hf-warden', trigger: [56, 64, 392, 398], then: { goal: [WARDEN[0], 45, WARDEN[2]] }, shots: [

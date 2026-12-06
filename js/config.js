@@ -402,7 +402,7 @@ const CONFIG = {
   // takes more than `blowCap` of a full player bar ("a forward thrust ... does more than half my health"). The result shows `resultDelay` s after the last zone falls; its rank scores time and damage
   // against the level's par (1 at or under par, 0 at `parSpan` times it), averaged, then the first of `ranks` reached.
   storyRun: { saveKey: 'combatArena.storyRun', seenKey: 'combatArena.storyRun.seen', saveVersion: 3, first: 'gull-rock',
-              foes: { damage: 1.3, pace: 1.25, rest: 1.4, health: 1.25, minHp: 150, minPoise: 80 }, blowCap: 1 / 3, resultDelay: 1.6, glide: 1.1, parSpan: 2, goalLock: 3,   // glide: a cutscene's camera back to play (pass 283); goalLock (pass 392): m a scene's goal may lie from the foe locked on and keep the lock
+              foes: { damage: 1.3, pace: 1.25, rest: 1.4, health: 1.25, minHp: 150, minPoise: 80 }, blowCap: 1 / 3, resultDelay: 1.6, glide: 1.1, parSpan: 2, goalLock: 3, wayRise: 4, skipBeat: 0.6,   // glide: a cutscene's camera back to play (pass 283); goalLock (pass 392): m a scene's goal may lie from the foe locked on and keep the lock; wayRise (pass 455): m above the player wayOn looks for the way on's floor; skipBeat (pass 455): s before interact skips a first viewing
               ranks: [['S', 0.9], ['A', 0.72], ['B', 0.52], ['C', 0.3]], fallback: 'D' },
   // (pass 389) A level's chase (js/story-chase.js, its `story.chase`): its hunter shows and holds `show` s (the tell), lowers
   // its head `windup` s before each charge, charges at the chase's `burst` m/s `overshoot` m past where you stood (at most
@@ -1567,7 +1567,7 @@ const CONFIG = {
     markLines: { least: 2.5, hold: 5, side: 1.0, top: 0.16, storageKey: 'combatArena.markLines' },   // (pass 362) js/mark-lines.js
     helmRing: { every: 1.4, color: 0xffd27a, peak: 0.9 },   // (pass 362) a helm's `ring` on the deck (js/sea-dress.js)
     helmBeam: { radius: 0.7, color: 0xff9a20, opacity: 0.95, wheel: 0.9 },   // its `beam` of light; `wheel`: the lit wheel's glow
-    storyGoal: { color: 0xffd27a, boost: 1.5, size: 1.8, opacity: 0.75, breathe: 0.2, pulse: 3, fadeIn: 0.5, near: 3, fight: 14, least: 1.5 },
+    storyGoal: { color: 0xffd27a, boost: 1.5, size: 1.8, opacity: 0.75, breathe: 0.2, pulse: 3, fadeIn: 0.5, near: 3, fight: 14, least: 1.5, rise: 1.2 },   // rise (pass 455): m over the floor a goal set with no scene glows (js/story-run.js wayOn)
     banners: { width: 1.15, height: 3.0, topGap: 1.0, every: 2, sway: 0.07, swaySpeed: 1.1, colors: [0x4a1c1a, 0x2a2a30] },
     debris: { max: 36, interval: 2.4, radius: 8, gateBurst: 10 },   // a level's `debris` scales how often pieces fall
     // Grass: `count` clumps around the arena; in room levels `perSquareMetre` over open rooms with `grass: true`

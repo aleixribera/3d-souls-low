@@ -302,25 +302,14 @@ const CORVEL = (() => {
       const x = r3(S.at[0] + dx), z = r3(S.at[1] + dz), { enemy, at: _, yaw, ...o } = f;
       return { enemy, spawn: { x, y: S.yAt ? S.yAt(z) : S.y, z, yaw: yaw !== undefined ? yaw : r3(face(x, z, S.from)) }, ...o };
     });
-    const { foes: _f, might, why, intro: _i, ...extra } = F;   // anything else pass 311 sets (a view) rides on the zone; its `intro` becomes a scene (next slice)
+    const { foes: _f, might, why, ...extra } = F;   // anything else pass 311 sets (a view) rides on the zone
     return { id: `cv-${S.id}`, might: might || { damage: 0.7 }, view: { distance: S.r >= 16 ? 1.2 : 1 }, trigger: S.trigger, way: S.way,
       ...(S.lantern ? { lantern: S.lantern } : {}), ...(S.y >= 12 && S.id !== 'cliff' ? { floor: S.y } : {}),
       why: why || `stand-in foes at the ${S.id} until pass 311's are placed`, ...extra, enemies };
   };
-  // A fight's scene (Aleix: "a shot from the player to the thing that matters at the start of a scene"; pass 311's
-  // `intro`): as you step into the fight's place (its zone's own trigger, so the foes wake with it, at their posts), the camera stands 7 m from its first foe toward the way in, a little
-  // to the side and above, frames him while he shouts, and hands back to you facing him.
-  const intros = SPOTS.filter(S => fill[S.id] && fill[S.id].intro).map(S => {
-    const e0 = zoneOf(S).enemies[0], f = e0.spawn, def = typeof ENEMY_BY_ID !== 'undefined' && ENEMY_BY_ID[e0.enemy], k = def && def.scale > 1 ? def.scale : 1, ux0 = S.from[0] - f.x, uz0 = S.from[1] - f.z, l = Math.hypot(ux0, uz0) || 1, ux = ux0 / l, uz = uz0 / l;
-    const at = (d, side, h) => [r3(f.x + ux * d - uz * side), r3(f.y + h), r3(f.z + uz * d + ux * side)];
-    const line = fill[S.id].intro.line;
-    // `cast` (js/story-run.js): he holds his post, seen, until the scene, and stands at it through the shot
-    const hold = { from: [f.x, f.y, f.z], to: [f.x, f.y, f.z], yaw: f.yaw };
-    return { id: `cv-intro-${S.id}`, trigger: S.trigger, cast: `cv-${S.id}`, then: { goal: [f.x, r3(f.y + 1.2), f.z] }, shots: [
-      // a bigger foe (its `scale`) is framed from further back and higher, so his head stays in the shot
-      { time: 2.4, from: at(7 * k, 1.6, 2.6 * k), to: at(6.2 * k, 1.2, 2.3 * k), look: [f.x, r3(f.y + 1.5 * k), f.z], lookTo: [f.x, r3(f.y + 1.6 * k), f.z], ...(line ? { line } : {}), move: hold },
-    ] };
-  });
+  // (pass 455, Aleix: "Don't spam cutscenes everywhere") No scene before a fight: the foes' pans (pass 311's `intro`)
+  // are cut, and a fight starts as the player walks into it. Corvel's scenes: the opening, the first lantern, Brann's
+  // entrance and Gemini (STORY.md "How it is told").
   const BRANN = [87, 5, -55];
   const brannZone = { id: 'cv-brann', might: { damage: 0.7, pace: 1.6, health: 1.2, rest: 0.55, chain: 0.85, fires: false }, view: { distance: 1.25 },
     trigger: poly(DECK), floor: 5, way: { x: 87, z: -60, along: 'x', width: 10 },
@@ -388,17 +377,14 @@ const CORVEL = (() => {
       ] },
       cutscenes: [
         // The scene's start (Aleix: "a shot from the player to the thing that matters"): from your shoulder across the bay to
-        // his ship, up to the burning town, then the shot glides back to you (js/story-cutscene.js).
+        // his ship, then the shot glides back to you (js/story-cutscene.js; pass 455: the pan up the town is cut).
         { id: 'cv-opening', at: 'start', then: { goal: [32, 1.2, -60] }, shots: [
-          { time: 2.6, from: [-9, 3.2, -99], to: [-7, 3.6, -96], look: [87, 7, -44], lookTo: [87, 9, -44], line: 'His ship. Everything that shines goes aboard her.' },
-          { time: 2.4, from: [-7, 3.6, -96], to: [-5, 5, -93], look: [72, 12, -30], lookTo: [68, 16, 90] },
+          { time: 3, from: [-9, 3.2, -99], to: [-7, 3.6, -96], look: [87, 7, -44], lookTo: [87, 9, -44], line: 'His ship. Everything that shines goes aboard her.' },
         ] },
-        ...intros,
         // (pass 409) The first lantern lit (Aleix: "a short cinematic works for the first introduced one"): close on its
-        // flame catching, then up the street it lights, toward the church square; it leaves you beside it, facing on.
+        // flame catching; it leaves you beside it, facing on up the street (pass 455: the shot up it is cut).
         { id: 'cv-lantern', lantern: 'cv-square', then: { at: [108, 87], goal: [142, 13.2, 87] }, shots: [
-          { time: 2.2, from: [107.2, 7.6, 84.6], to: [107.8, 7.9, 85.2], look: [109.8, 8.6, 87], lookTo: [109.8, 8.7, 87], line: 'Lit. If I fall, I wake here.' },
-          { time: 2.4, glideIn: 0.9, from: [106, 9.4, 89.6], to: [107, 10.6, 90.4], look: [128, 10, 87], lookTo: [142, 13, 87] },
+          { time: 2.4, from: [107.2, 7.6, 84.6], to: [107.8, 7.9, 85.2], look: [109.8, 8.6, 87], lookTo: [109.8, 8.7, 87], line: 'Lit. If I fall, I wake here.' },
         ] },
         // His entrance (the old wharf's, pass 252, on his own deck now): as you step onto the gangway, him at the deck's
         // far end in the low sun, then closer; it leaves you at the gangway's head, facing him.
@@ -408,8 +394,8 @@ const CORVEL = (() => {
           { time: 2, from: [92.4, 7.5, -48.2], to: [91.8, 7.7, -49.2], look: [BRANN[0], 7.9, BRANN[2]], lookTo: [BRANN[0], 8.2, BRANN[2]],   // (pass 339) back and up: his hat in the frame
             move: { from: BRANN, to: BRANN, yaw: brannZone.enemies[0].spawn.yaw } },
         ] },
-        // The one who was watching (STORY.md, "Met early"): on the pier by the gangway when he falls; then his ship, the
-        // camera turning up to her helm, and down behind you on the deck, facing it (pass 283: the ship after a boss).
+        // The one who was watching (STORY.md, "Met early"): on the pier by the gangway when he falls; then it glides
+        // back behind you on the deck, facing her helm (pass 283: the ship after a boss; pass 455: no shot of its own).
         // (pass 341, a fresh play: "Gemini unintroduced, Brann's fall unseen") It starts as he drops: the camera glides to him
         // going down, slowed, then glides across to her on the pier, her name over her, and her line.
         { id: 'cv-gemini', at: 'end', delay: 0.3, figures: [{ enemy: 'vesper', at: [108, 3, -40], yaw: -E }],
@@ -418,7 +404,6 @@ const CORVEL = (() => {
           { time: 2.4, around: 'cv-brann', fall: 0.3, from: [10, 6, 3], to: [8.6, 5.2, 2.6], look: [0, 1.8, 0], lookTo: [0, 0.7, 0] },
           { time: 3, glideIn: 1.3, from: [96, 9, -50], to: [97.5, 7.4, -48.5], look: [108, 4.8, -40], lookTo: [108, 5, -40], title: 'Gemini, the Lightkeeper' },
           { time: 2.6, from: [102.4, 5.6, -41.2], to: [102.9, 5.7, -40.9], look: [108, 6.9, -40], line: 'One down. Twelve to go, and then me.' },   // (pass 355) low, up at her mask: she stands 2.4x, her face near 7.4 m
-          { time: 2.4, glideIn: 1.2, from: [96, 9, -42], to: [94, 8.6, -39], look: [87, 6, -28], lookTo: [87, 6, -26] },
         ] },
       ],
     },

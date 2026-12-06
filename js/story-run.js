@@ -264,7 +264,20 @@ const storyRun = (() => {
     save();
   }
   function showResult() {
-    storyResult.show(run.result, () => { run.resultSeen = true; doors.open(true); save(); });
+    storyResult.show(run.result, () => { run.resultSeen = true; doors.open(true); wayOn(); save(); });
+  }
+  // (pass 455, STORY.md "How it is told") A level won with no closing scene: the camera turns to the way on (its helm,
+  // else its door) and the goal's glow stands there, as a scene's end leaves them, with no scene to stop play for.
+  function wayOn() {
+    const P = Game.player, St = def.story;
+    if (online || !P || !P.alive() || (St.cutscenes || []).some(c => c.at === 'end')) return;
+    const d = St.doors.find(q => Number.isFinite(q.x)), at = St.helm ? St.helm.at : d ? [d.x, d.z] : null;
+    if (!at) return;
+    const y = world.floorY(at[0], at[1], P.y + S().wayRise), goal = [at[0], (Number.isFinite(y) ? y : P.y) + VIS.storyGoal.rise, at[1]];
+    const L = Game.lock;
+    if (L && Math.hypot(L.x - goal[0], L.z - goal[2]) > S().goalLock) Game.setLock(null);   // as a scene's goal lets a far lock go
+    Game.faceWay({ x: goal[0], z: goal[2] });
+    if (typeof storyGoal !== 'undefined') storyGoal.show(goal);
   }
 
   // One fixed step, before the game's: true while the world holds.
@@ -308,7 +321,7 @@ const storyRun = (() => {
       const fin = (def.story.cutscenes || []).find(c => c.at === 'end'), wait = fin && !online && !run.played.has(fin.id) && 'delay' in fin ? fin.delay : S().resultDelay;
       if (run.doneFor >= wait && p.alive() && p.state !== PS.EXECUTE) {   // (pass 341) a closing scene's `delay`: his fall still under way
         if (fin && !online && !run.played.has(fin.id)) { play(fin); return true; }   // the closing scene first, then the result
-        if (def.story.result === false) { run.resultSeen = true; doors.open(true); save(); }   // a tutorial (level 0): no rank, the way on opens
+        if (def.story.result === false) { run.resultSeen = true; doors.open(true); wayOn(); save(); }   // a tutorial (level 0): no rank, the way on opens
         else { showResult(); return true; }
       }
     }

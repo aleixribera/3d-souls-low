@@ -30,7 +30,7 @@
   function start() {
     storyRun.newGame();
     expect.ok(storyRun.active() && Game.level.id === R.first, `a new game starts ${R.first} as a Story run`);
-    expect.ok(storyCutscene.active && storyCutscene.id === 'gb-opening' && !storyCutscene.skippable, 'the opening plays, and a first viewing cannot be skipped');
+    expect.ok(storyCutscene.active && storyCutscene.id === 'gb-opening' && !storyCutscene.seenBefore, 'the opening plays, a first viewing');
     sim.until(() => !storyCutscene.active, 10);
     Game.worldWaiting = false;
   }
@@ -166,24 +166,40 @@
     }
   });
 
-  test('Story frame: a cutscene holds the world, skips only after its first viewing, and hands control back at once', () => aside(() => {
+  // (pass 455, STORY.md "How it is told") every scene skippable; a first viewing only on a deliberate skip, so a strike, dodge
+  // or jump pressed as it starts never eats it
+  test('Story frame: a cutscene holds the world, a first viewing skips only on a deliberate skip, and hands control back at once', () => aside(() => {
     storyRun.newGame();
     const p = Game.player, x0 = p.x, len = storyCutscene.length(A.ALL_LEVELS.find(l => l.id === R.first).story.cutscenes[0]);
     sim.move(1, 0); sim.step(30);
     expect.ok(storyCutscene.active && Math.abs(p.x - x0) < 1e-6, 'the player does not move while it plays');
-    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', key: 'Enter', bubbles: true, cancelable: true }));
-    expect.ok(storyCutscene.active, 'a first viewing does not skip');
-    expect.ok(document.querySelector('#storyCut').classList.contains('on') && getComputedStyle(document.querySelector('#storyCut .skip')).display === 'none', 'bars up, no skip cap');
-    const steps = sim.until(() => !storyCutscene.active, len + 2);
+    for (const a of ['light', 'roll', 'jump']) { sim.press(a); sim.step(1); }
+    for (const code of ['Space', 'KeyJ']) {   // a real press, let go (a held key stays held through scenes since 1cdc1331)
+      window.dispatchEvent(new KeyboardEvent('keydown', { code, key: code, bubbles: true, cancelable: true }));
+      window.dispatchEvent(new KeyboardEvent('keyup', { code, key: code, bubbles: true, cancelable: true }));
+    }
+    expect.ok(storyCutscene.active, 'a first viewing does not skip on a strike, a dodge or a jump');
+    expect.ok(document.querySelector('#storyCut').classList.contains('on') && getComputedStyle(document.querySelector('#storyCut .skip')).display !== 'none', 'bars up, the skip cap shown');
+    const steps = sim.until(() => !storyCutscene.active, len + 2) + 3;
     expect.near(steps * CONFIG.step, len - 30 * CONFIG.step, 0.1, 'it lasts its shots');
     sim.step(10);
     expect.above(p.x - x0, 0.1, 'control is back at once: it walks in the next steps');
     sim.move(null);
     expect.ok(storyCutscene.seen('gb-opening'), 'watched to the end: seen');
     storyRun.newGame();
-    expect.ok(storyCutscene.active && storyCutscene.skippable && getComputedStyle(document.querySelector('#storyCut .skip')).display !== 'none', 'the next time it shows the skip cap');
+    expect.ok(storyCutscene.active && storyCutscene.seenBefore && getComputedStyle(document.querySelector('#storyCut .skip')).display !== 'none', 'the next time it shows the skip cap');
+    sim.press('light'); sim.step(1);
+    expect.ok(!storyCutscene.active, 'seen before: a strike skips it');
+    storyRun.newGame(); storyCutscene.forget(); storyRun.newGame();
+    expect.ok(storyCutscene.active && !storyCutscene.seenBefore, 'forgotten: a first viewing again');
     window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', key: 'Enter', bubbles: true, cancelable: true }));
-    expect.ok(!storyCutscene.active && Game.mode === 'play', 'Enter skips it, and opens no pause');
+    expect.ok(!storyCutscene.active && Game.mode === 'play', 'Enter skips even a first viewing, and opens no pause');
+    storyRun.newGame();
+    sim.press('interact'); sim.step(1);
+    expect.ok(storyCutscene.active, 'an interact tapped as a first viewing starts (the F that lit a lantern, twice) plays on');
+    sim.step(Math.ceil(CONFIG.storyRun.skipBeat / CONFIG.step) + 1);
+    sim.press('interact'); sim.step(1);
+    expect.ok(!storyCutscene.active, "after a beat the interact key skips it (a pad's skip)");
     storyRun.newGame();
     document.querySelector('#storyCut .skip').click();
     expect.ok(!storyCutscene.active, 'a click or a tap on Skip ends it too');

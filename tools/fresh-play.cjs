@@ -311,8 +311,8 @@ const SECS = `(s => { const { sim } = __arena.tests; for (let i = 0, n = Math.ro
       step(c.show && idle && r.ok, `tutorial ${id}: card "${c.title}", idle 4 s stays, done by the move (now ${r.now})`);
     }
     if (flags.includes('--tutorial')) { if (errors.length) step(false, 'page errors: ' + errors.join(' | ')); await browser.close(); app.server.close(); console.log(failed.length ? `FAIL: ${failed.join('; ')}` : 'ok: every tutorial task'); process.exit(failed.length ? 1 : 0); }
-    // the scene the course's end plays (Gull Rock's boat), if any
-    const boat = await page.evaluate(() => { const { sim } = __arena.tests; const got = sim.until(() => storyCutscene.active, 8) >= 0; const id = storyCutscene.id; sim.seconds(1.5); return got ? id : null; });
+    // the scene the course's end plays, if any (pass 455: Gull Rock's boat has none; the camera turns to her helm)
+    const boat = await page.evaluate(() => { const { sim } = __arena.tests; sim.until(() => storyCutscene.active || storyRun.run.resultSeen, 8); const got = storyCutscene.active, id = storyCutscene.id; sim.seconds(1.5); return got ? id : null; });
     if (boat) await shot(`${tag}-${short(boat)}`);
     if (boat) { await page.evaluate(() => window.__secs(2.6)); await shot(`${tag}-${short(boat)}-helm`); }   // (pass 362) close on her lit wheel
     await page.evaluate(() => { const { sim } = __arena.tests; sim.until(() => !storyCutscene.active, 10); sim.step(10); });

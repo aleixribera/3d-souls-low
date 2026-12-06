@@ -226,10 +226,9 @@ const EMBERISLE = (() => {
       // Out over the far rim, on to the next island in the road (the door's place: across the caldera from the stair)
       doors: [{ id: 'ei-out', x: DOOR[0], z: DOOR[1], yaw: r3(face(DOOR[0], DOOR[1], [0, 0])), to: 'confettikey', trigger: [DOOR[0] - 1.6, DOOR[0] + 1.6, DOOR[1] - 1.6, DOOR[1] + 1.6].map(r3) }],
       cutscenes: [
-        // The opening: from the beach up the cone to the burning crown over the crater.
+        // The opening: from the beach up the cone to the burning crown over the crater, in one shot (pass 455, STORY.md "How it is told").
         { id: 'ei-opening', at: 'start', then: { goal: [PL.beach.c[0], PL.beach.y + 1.2, PL.beach.c[1]] }, shots: [
-          { time: 2.8, from: [start.x - 4, 6, start.z - 6], to: [start.x - 3, 6.6, start.z - 4], look: [PL.beach.c[0], 4, PL.beach.c[1]], lookTo: [0, 30, 0] },
-          { time: 2.6, from: [start.x - 3, 6.6, start.z - 4], to: [start.x - 2, 7.4, start.z - 2], look: [0, 40, 0], lookTo: [TREE[0], 52, TREE[2]], line: 'Ember Isle. Don\'t stand still.' },
+          { time: 3, from: [start.x - 4, 6, start.z - 6], to: [start.x - 2, 7.4, start.z - 2], look: [PL.beach.c[0], 4, PL.beach.c[1]], lookTo: [TREE[0], 52, TREE[2]], line: "Ember Isle. Don't stand still." },
         ] },
         // Its entrance: the tree over the rim as you top the stair.
         { id: 'ei-tree', trigger: [SPANS.caldera.to[0] - 5, SPANS.caldera.to[0] + 5, SPANS.caldera.to[1] - 5, SPANS.caldera.to[1] + 5].map(r3),

@@ -6,7 +6,7 @@
 // make sure the player performs the key action for each step"; docs/level1-rebuild.md "The tutorial"): the yard by your
 // hut on Gull Rock, the day Corvel burns across the water. One small sandy yard under the sky, three straw dummies in it,
 // your boat moored at the jetty off its east side. No foes. js/course.js runs the steps of js/data/course.js on the
-// dummies, each waiting until the player does its move; the last done, the boat's scene plays, her helm opens the chart:
+// dummies, each waiting until the player does its move; the last done, the camera turns to her lit helm (no scene, pass 455), which opens the chart:
 // Corvel; Set sail. Skippable at any moment (`story.skip`: pause, or the button on screen) straight into Corvel.
 // Loaded after js/levels/corvel.js (it adds itself to STORY_LEVELS) and before js/data/levels.js.
 // The yard's straw dummies (x east, z north): a sparring dummy's slow, told blow (js/data/enemies.js), swung only when a
@@ -134,18 +134,12 @@ const GULL_ROCK = (() => {
         { time: 3.2, from: [136, 11, -10], to: [137, 11.5, -9], look: [200, 3, 5], lookTo: [240, 4, 4] },
       ].map(JFshot) },
       cutscenes: [
-        // 01: home, and smoke on the horizon; then the yard's dummies, the drill's goal glowing on the first.
+        // 01: home, and smoke on the horizon; it glides back to you facing the yard's dummies, the drill's goal glowing on
+        // the first. (pass 455, STORY.md "How it is told": one shot, and no scene of your boat when the drill is done: her
+        // lit wheel, its beam, the card and the camera turning to her show the way, js/story-run.js wayOn)
         { id: 'gr-opening', at: 'start', then: { goal: [DUMMIES[0][0], 1.2, DUMMIES[0][1]] }, shots: [
-          { time: 3.0, from: [5, 3.2, -2], to: [7, 3.6, -1], look: [470, 30, 10], lookTo: [470, 34, 10], line: 'Corvel is burning.' },
-          { time: 2.6, from: [1, 3, 5.5], to: [2.5, 2.7, 4.6], look: [DUMMIES[0][0], 1.2, DUMMIES[0][1]], lookTo: [DUMMIES[1][0], 1.2, DUMMIES[1][1]], line: 'One last drill, then the boat.' },
+          { time: 3.4, from: [5, 3.2, -2], to: [7, 3.6, -1], look: [470, 30, 10], lookTo: [470, 34, 10], line: 'Corvel is burning. One last drill, then the boat.' },
         ] },
-        // 02 (the course done): your boat at the jetty, the way aboard (jetty, gangway, deck), then close on her lit helm
-        // and its line, then gliding back behind you. (pass 362, Aleix: the level end's glowing wheel, "do that for the
-        // tutorial and even more clear": the old shot from the sea side hid the wheel behind her sail.)
-        { id: 'gr-boat', at: 'end', then: { goal: JF3([153.4, 2.8, 4.8]) }, shots: [
-          { time: 2.6, from: [145, 8.5, -7.5], to: [147, 8, -7], look: [155.5, 0.8, 3], lookTo: [154.5, 1, 4.2] },
-          { time: 3.2, glideIn: 1.2, from: [157.4, 2.9, 0.9], to: [156.6, 2.6, 1.5], look: [153.4, 1.4, 4.8], line: 'Take the helm.' },
-        ].map(JFshot) },
       ],
     },
   };

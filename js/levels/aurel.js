@@ -329,10 +329,9 @@ const AUREL = (() => {
       tries: [3, 7],   // tier 3: past Hushfall's 3-6
       doors: [{ id: 'au-door', x: 25, z: 441.4, yaw: r3(PI), to: 'wreckthrone', trigger: [23.4, 26.6, 439.8, 441.8] }],
       cutscenes: [
-        // The opening: from the quay up the city to the domes and the palace on its rise.
+        // The opening: from the quay up the city to the domes and the palace on its rise. (pass 455: one shot, STORY.md "How it is told")
         { id: 'au-opening', at: 'start', then: { goal: [ST['quay-customs'].from[0], 1.2, ST['quay-customs'].from[1]] }, shots: [
           { time: 2.8, from: [-6, 4, -16], to: [-4, 5, -12], look: [0, 6, 60], lookTo: [20, 14, 200], line: 'Aurel. All that holds still is gold.' },
-          { time: 2.6, from: [-4, 5, -12], to: [-3, 6.5, -9], look: [40, 20, 330], lookTo: [26, 24, 420] },
         ] },
         // His entrance: as you come through the gate into his court, him among the fountains.
         { id: 'au-hollis', trigger: [courtIn[0] - 7, courtIn[0] + 7, courtIn[1] - 2, courtIn[1] + 3], then: { goal: [HOLLIS[0], 18, HOLLIS[2]] }, shots: [

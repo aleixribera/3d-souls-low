@@ -208,10 +208,9 @@ const STARSPIRE = (() => {
       tries: [6, 10],   // tier 6, the finale: past tier 5's (PLAN S5: boss tries rise island by island)
       doors: [{ id: 'ss-door', x: 0, z: 548.4, yaw: r3(PI), to: 'corvel', trigger: [-1.6, 1.6, 547, 549.2] }],   // the end of the Story: home to Corvel
       cutscenes: [
-        // The opening: from your boat up the ridge, the tower on the peak, its beam turning over the cloud.
+        // The opening: from your boat up the ridge, the tower on the peak, its beam turning over the cloud. (pass 455: one shot, STORY.md "How it is told")
         { id: 'ss-opening', at: 'start', then: { goal: [4, 2.2, 30] }, shots: [
           { time: 2.8, from: [-6, 3, -24], to: [-5, 4, -20], look: [0, 10, 60], lookTo: [0, 40, 260], line: 'Starspire. Where the stars are kept.' },
-          { time: 2.8, from: [-5, 4, -20], to: [-4, 5, -18], look: [0, 60, 420], lookTo: [0, 84, 556] },
         ] },
         // Her entrance: up the last stair, her alone on the gallery under the turning lens.
         { id: 'ss-gemini', trigger: [-4, 4, 512, 516], then: { goal: [GEMINI[0], 73, GEMINI[2]] }, shots: [

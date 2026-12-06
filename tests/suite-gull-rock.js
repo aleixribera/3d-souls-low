@@ -154,16 +154,19 @@
     }));
   }
 
-  test('Gull Rock: the course done, the boat\'s scene; her helm charts Corvel and the boat sails there', () => aside(() => {
+  // (pass 455, STORY.md "How it is told") no scene of the boat: the camera turns to her lit helm in play, its glow on it
+  test('Gull Rock: the course done, the camera turns to her helm with no scene; her helm charts Corvel and the boat sails there', () => aside(() => {
     start();
     course.jump(lastLive()); sim.step(2);
     DO[course.steps()[lastLive()]]();
-    expect.ok(sim.until(() => storyCutscene.active, CONFIG.course.done + R.resultDelay + 1) >= 0 && storyCutscene.id === 'gr-boat', 'the course done: the scene of your boat plays');
-    expect.ok(course.state.over, 'and the course is over');
-    // (pass 392, fresh-play) the course ends locked on a dummy: the scene lets it go, and play resumes facing her helm
+    expect.ok(sim.until(() => course.state.over, CONFIG.course.done + 1) >= 0 && !storyRun.run.resultSeen, 'the course done');
+    // (pass 392, fresh-play) the course ends locked on a dummy: the way on lets it go, and play goes on facing her helm
     const dummy = Game.enemies.find(e => e.alive() && !e.figure); Game.setLock(dummy); Game.retarget = true;
-    sim.until(() => !storyCutscene.active, 12); sim.step(2); Game.render(1, CONFIG.step);
-    { const P = Game.player, goal = L().story.cutscenes.find(c => c.id === 'gr-boat').then.goal, dir = Math.atan2(goal[0] - P.x, goal[2] - P.z);
+    expect.ok(sim.until(() => storyRun.run.resultSeen, R.resultDelay + 1) >= 0, 'then the way on opens');
+    expect.ok(!storyCutscene.active && !L().story.cutscenes.some(c => c.at === 'end'), 'with no scene');
+    sim.step(2); Game.render(1, CONFIG.step);
+    { const P = Game.player, goal = storyGoal.goal, H = L().story.helm, dir = Math.atan2(H.at[0] - P.x, H.at[1] - P.z);
+      expect.ok(goal && Math.hypot(goal[0] - H.at[0], goal[2] - H.at[1]) < 0.01, `the glow stands on her helm (${goal})`);
       sim.step(60);
       expect.ok(!Game.lock, `the lock on the dummy let go (${Game.lock && Game.lock.def.id})`);
       expect.below(Math.abs(angDiff(Game.cam.yaw, dir)), 0.2, `the camera faces her helm a second on (${(angDiff(Game.cam.yaw, dir) * 180 / Math.PI).toFixed(1)} deg off)`); }

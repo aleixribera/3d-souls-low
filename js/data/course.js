@@ -133,5 +133,5 @@ const COURSE_STEPS = [
     } },
 ];
 // (pass 362, Aleix: "the ship is not intuitive ... we have to add something that makes the player know it must go there and
-// interact") The course done and its boat's scene over, one last card stays until her helm's chart opens: where to go.
+// interact") The course done (pass 455: no boat scene), one last card stays until her helm's chart opens: where to go.
 const COURSE_SAIL = { id: 'sail', title: 'SET SAIL', keys: ['move'], text: () => 'Board your boat and walk onto her glowing wheel.' };
