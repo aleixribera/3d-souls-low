@@ -213,7 +213,8 @@
       "bpm": 146,
       "key": "A minor",
       "seconds": 100,
-      "seed": 9201
+      "seed": 9201,
+      "end": 96.58
     },
     "guststrait": {
       "file": "island-gust-strait.mp3",
@@ -221,7 +222,8 @@
       "bpm": 112,
       "key": "G major",
       "seconds": 90,
-      "seed": 9301
+      "seed": 9301,
+      "end": 86.65
     },
     "boss-ostrey": {
       "file": "boss-ostrey.mp3",
