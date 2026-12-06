@@ -800,17 +800,21 @@ async function main() {
       };
       // The machine's floor: a page that only clears a full-screen WebGL canvas each frame, for 30 s. What drops here is
       // the laptop's, not the game's.
-      if (want('blank-webgl')) {
+      // blank-webgl-half (pass 451): the same page drawing every other frame, as the menus' scene does
+      // (CONFIG.VISUALS.lobbyScene.fps). On the laptop's Wayland a frame that draws nothing paces the next one late:
+      // that page alone showed the menus' 1% low with an idle main thread and an empty GPU, so it is the menus' floor.
+      for (const floorName of ['blank-webgl', 'blank-webgl-half']) {
+        if (!want(floorName) && !(floorName === 'blank-webgl-half' && (want('menus') || want('menus-idle')))) continue;
         const B = await newPage(browser);
         await B.page.goto(url.replace(/combat-arena-3d\.html.*/, 'healthz')).catch(() => {});
-        const rec = await B.page.evaluate(async () => {
+        const rec = await B.page.evaluate(async every => {
           document.body.innerHTML = ''; document.body.style.margin = '0';
           const c = document.createElement('canvas'); c.width = innerWidth; c.height = innerHeight; c.style.display = 'block'; document.body.appendChild(c);
           const gl = c.getContext('webgl2'); const dt = [], at = []; let last = 0; const t0 = performance.now();
-          await new Promise(r => { const f = now => { if (last) { dt.push(now - last); at.push(now); } last = now; gl.clearColor(0.1, 0.1, 0.12, 1); gl.clear(gl.COLOR_BUFFER_BIT); if (now - t0 > 30000) r(); else requestAnimationFrame(f); }; requestAnimationFrame(f); });
+          await new Promise(r => { const f = now => { if (last) { dt.push(now - last); at.push(now); } last = now; if (dt.length % every === 0) { gl.clearColor(0.1, 0.1, 0.12, 1); gl.clear(gl.COLOR_BUFFER_BIT); } if (now - t0 > 30000) r(); else requestAnimationFrame(f); }; requestAnimationFrame(f); });
           return { dt, at, t0page: t0, prog: [], tex: [], geo: [], calls: [], longtasks: [], ms: 30000 };
-        });
-        keepT('blank-webgl', rec);
+        }, floorName === 'blank-webgl' ? 1 : 2);
+        keepT(floorName, rec);
         await B.context.close();
       }
       // A first visit: a fresh browser profile, nothing stored, to the title's first frame.
@@ -834,6 +838,12 @@ async function main() {
       console.log(`tour loads: first visit ${TOUR.loads.firstVisit.firstFrameMs} ms, again ${TOUR.loads.title.firstFrameMs} ms to the title`);
       await toTitle(P.page);
       await P.page.waitForFunction(() => typeof lobbyScene === 'undefined' || lobbyScene.ready === undefined || lobbyScene.ready, null, { timeout: 60000 }).catch(() => {});
+      // The title left alone (pass 451, only with --screens menus-idle): what the menus cost with nothing driving them.
+      if (screens && screens.has('menus-idle')) {
+        await P.page.evaluate(() => { input.suspended = false; __bench.start(); });
+        await P.page.waitForTimeout(10000);
+        keepT('menus-idle', await P.page.evaluate(() => __bench.stop()));
+      }
       // The menus, by keys, as menu-perf walks them.
       if (flag('spikes')) { await P.cdp.send('Profiler.enable'); await P.cdp.send('Profiler.setSamplingInterval', { interval: 500 }); await P.cdp.send('Profiler.start'); }
       const menuStart = await P.page.evaluate(() => performance.now());
@@ -850,7 +860,7 @@ async function main() {
         await P.page.keyboard.press('Escape'); await land(() => !multiplayer.panelOpen && Game.screen === 'main', 'Leave'); await P.page.waitForTimeout(1200);
       }
       const menuRec = await P.page.evaluate(() => __bench.stop());
-      if (flag('spikes')) menuRec.spikes = spikesOf((await P.cdp.send('Profiler.stop')).profile, menuStart, menuRec, STUTTER, 8);
+      if (flag('spikes')) menuRec.spikes = spikesOf((await P.cdp.send('Profiler.stop')).profile, menuStart, menuRec, +opt('spike-ms', STUTTER), 8);   // --spike-ms 20: the menus' near-misses too
       if (want('menus')) keepT('menus', menuRec);
       // Chosen, through the loading screen, to control: ms.
       const enter = (start, ok) => P.page.evaluate(async ({ start, ok }) => {
@@ -1027,11 +1037,13 @@ async function main() {
 // drops them on the same machine in the same run (its floor, docs/speed.md; one frame of slack for chance), and a 1% low
 // of 57 or the floor's, if lower.
 function p1Misses(T) {
-  const miss = [], floor = T.screens['blank-webgl'];
+  const miss = [];
   const perMin = s => s.over25 / (s.seconds / 60);
   for (const [k, v] of Object.entries(T.loads)) { const ms = typeof v === 'number' ? v : v && v.firstFrameMs; if (ms == null || ms > 3000) miss.push(`load ${k}: ${ms} ms (over 3000)`); }
   for (const [k, s] of Object.entries(T.screens)) {
-    if (k === 'blank-webgl' || !s.frames) continue;
+    if (k.startsWith('blank-webgl') || !s.frames) continue;
+    // The menus draw every other frame: their floor is the blank page drawing at that rate (when measured).
+    const floor = (k.startsWith('menus') && T.screens['blank-webgl-half']) || T.screens['blank-webgl'];
     const room = floor ? perMin(floor) : 0, low = Math.min(57, floor ? floor.low1 : 57);
     if (s.over25 > Math.ceil(room * s.seconds / 60) + 1) miss.push(`${k}: ${s.over25} frames over 25 ms (${perMin(s).toFixed(1)}/min, floor ${room.toFixed(1)}/min), worst ${s.max} ms`);
     if (s.low1 < low) miss.push(`${k}: 1% low ${s.low1} (target ${low})`);
