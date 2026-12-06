@@ -110,24 +110,24 @@ const STARSPIRE = (() => {
     { id: 'shrine', at: [12, 55], y: 6, r: 12, from: [4, 43], trigger: SHRINE, way: { x: 4, z: 80, along: 'x', width: 8 },
       lamps: [lamp(-5, 56, 11, { turn: 0.6, width: 0.8, reach: 34, arc: 2.2, face: r3(PI / 2) })] },
     { id: 'cloudstair', at: [-8, 101], y: 13, r: 11, from: [-1, 91], trigger: CLOUDSTAIR, way: { x: -2, z: 122, along: 'x', width: 8 },
-      lamps: [lamp(9, 100, 18, { turn: 0.6, width: 0.65, reach: 28, arms: 2 })] },   // (pass 447) two beams: a third fight, still learning
+      lamps: [lamp(9, 100, 18, { turn: 0.6, width: 0.85, reach: 28, arms: 2 })] },   // (pass 447) two beams: a third fight, still learning; wider (a beam holds the movers longer: the bot waited out 150 s here)
     { id: 'ledge', at: [11, 146], y: 20, r: 9, from: [-2, 133], trigger: LEDGE, way: { x: 18, z: 168, along: 'x', width: 8 },
-      lamps: [lamp(-8, 136, 25, { turn: 0.7, width: 0.45, reach: 34, arc: 1.4, face: r3(face(-8, 136, [14, 150])) })] },
+      lamps: [lamp(-8, 136, 25, { turn: 0.7, width: 0.6, reach: 34, arc: 1.4, face: r3(face(-8, 136, [14, 150])) })] },
     { id: 'breach', at: [0, 195], y: 29, r: 15, from: [16, 183], trigger: BREACH, way: { x: 14, z: 217, along: 'x', width: 8 },
-      lamps: [lamp(-25, 195, 34, { turn: 0.4, width: 0.45, reach: 36, arms: 3 })] },
+      lamps: [lamp(-25, 195, 34, { turn: 0.4, width: 0.6, reach: 36, arms: 3 })] },
     { id: 'orrery', at: [22, 243], y: 33, r: 16, from: [15, 229], trigger: ORRERY, way: { x: 13, z: 262, along: 'x', width: 10 },
       lantern: { x: 13, z: 256, yaw: 0 } },   // the Lamplighter's own lamp is the court's only light
     { id: 'bridge', at: [13, 282], y: 33, r: 6, from: [13, 263], trigger: BRIDGE, way: { x: 13, z: 307, along: 'x', width: 10 },
-      lamps: [lamp(22, 282, 38, { turn: 0.8, width: 0.4, reach: 28, arc: 2.4, face: r3(-PI / 2) })] },
+      lamps: [lamp(22, 282, 38, { turn: 0.8, width: 0.6, reach: 28, arc: 2.4, face: r3(-PI / 2) })] },
     { id: 'garden', at: [-2, 331], y: 40, r: 13, from: [12, 318], trigger: GARDEN, way: { x: -11, z: 354, along: 'x', width: 8 },
-      lamps: [lamp(-24, 330, 45, { turn: 0.55, width: 0.5, reach: 32, arms: 2 })] },
+      lamps: [lamp(-24, 330, 45, { turn: 0.55, width: 0.65, reach: 32, arms: 2 })] },
     { id: 'ring', at: [-2, 380], y: 47, r: 15, from: [-11, 366], trigger: RING, way: { x: 4, z: 405, along: 'x', width: 8 },
-      lamps: [lamp(-28, 378, 52, { turn: 0.5, width: 0.45, reach: 34 }), lamp(23, 382, 52, { turn: -0.6, width: 0.45, reach: 34 })] },
+      lamps: [lamp(-28, 378, 52, { turn: 0.5, width: 0.85, reach: 34 }), lamp(23, 382, 52, { turn: -0.6, width: 0.85, reach: 34 })] },
     { id: 'flank', at: [7, 429], y: 55, r: 10, from: [5, 418], trigger: FLANK, way: { x: 1, z: 448, along: 'x', width: 8 },
-      lamps: [lamp(-10, 428, 60, { turn: 1.0, width: 0.4, reach: 30, arc: 2.0, face: r3(PI / 2) })] },
+      lamps: [lamp(-10, 428, 60, { turn: 1.0, width: 0.55, reach: 30, arc: 2.0, face: r3(PI / 2) })] },
     { id: 'crown', at: [1, 476], y: 62, r: 15, from: [1, 460], trigger: CROWN, way: { x: 0, z: 503, along: 'x', width: 8 },
       lantern: { x: 0, z: 492, yaw: 0 },
-      lamps: [lamp(-28, 476, 67, { turn: 0.5, width: 0.45, reach: 36, arms: 2 }), lamp(29, 474, 67, { turn: -0.45, width: 0.45, reach: 36 })] },
+      lamps: [lamp(-28, 476, 67, { turn: 0.5, width: 0.6, reach: 36, arms: 2 }), lamp(29, 474, 67, { turn: -0.45, width: 0.6, reach: 36 })] },
   ];
 
   const KIND = { glass: 'ssGlassling', flicker: 'ssFlicker', sentinel: 'ssSentinel', lamp: 'ssLamplighter' };
