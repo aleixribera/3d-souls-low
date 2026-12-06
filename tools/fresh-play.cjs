@@ -111,8 +111,9 @@ function install() {
     const glass = foes.filter(e => e.def.glass && !e.isBoss());
     const zone = glass.length && Game.zones.find(q => q.id === glass[0].zone);
     if (!zone || !zone.lamps || !zone.lamps.length || glass.some(e => lampLight.lit(e, Game, null))) { F.lampSpot = null; return null; }
-    const near = foes.slice().sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0];
-    if (Math.hypot(near.x - p.x, near.z - p.z) <= 3) { F.lampSpot = null; return null; }   // in reach: the bot fights from here
+    // a dark glass foe in reach does not stop the walk (its blows glance off, and it follows the bot into the light);
+    // a solid foe in reach does: the bot fights that one from where it stands
+    if (foes.some(e => !e.def.glass && !e.figure && Math.hypot(e.x - p.x, e.z - p.z) <= 3)) { F.lampSpot = null; return null; }
     const fl = glass[0].y, cx = glass.reduce((s, e) => s + e.x, 0) / glass.length, cz = glass.reduce((s, e) => s + e.z, 0) / glass.length;
     const L_ = zone.lamps.map(L => ({ L, face: L.face || 0 }));
     const lit = (x, z) => {   // a floor point of the fight's height that a beam sweeps over (the sweep's reach, and an arc's swing)
@@ -158,7 +159,7 @@ function install() {
       // took the bot past its time (the fort 187 s, the Powder Monkey darting out of its reach the last minute and more).
       // Only on a step the bot chose nothing of its own (no press, no hold): a dodge or a counter it just chose stays its.
       const H = brain.hands, chose = H.held.size > 0 || ['attack', 'stun', 'dodge', 'counter', 'jump', 'heavy'].some(a => H.peek(a));
-      if (p.isFree() && !chose) {
+      if (p.isFree() && !chose && !beam) {   // (pass 473) while the walk to a lamp's light is on, the zip/takedown stays off
         const foes = awake().filter(e => !e.figure), dist = e => Math.hypot(e.x - p.x, e.z - p.z) - p.radius - e.radius;
         const near = foes.sort((a, b) => dist(a) - dist(b))[0];
         const coming = foes.some(e => e.state === ES.WINDUP && dist(e) < 4);
