@@ -43,7 +43,10 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
 
 ## Now
 
-Done: P, P1 (v7.311.0), S1-S3, S4a, S4c, S7, R1-R4, Auto-lit lanterns (v7.313.0), Music all 15 islands+14 bosses (v7.316.0).
+Done: P, P1, S1-S3, S4a, S4c, S7, R1-R4, Auto-lit lanterns, Music all islands+bosses (v7.316.0).
+**BUG (first): Invisible enemy hitboxes blocking walk** (Aleix, 2026-12-06: "On some levels, the enemies leave behind
+hidden hitboxes that don't let the player walk"): audit every Story level's enemy death/corpse/cleanup/barricade
+colliders, fix root cause, and keep a permanent fail-before/pass-after test.
 **First: Shadow of War combat & camera pass + Out-of-combat regen** (Aleix, 2026-12-06: "I want you to do another full
 combat and camera pass, getting closer to Middle Earth Shadow of War. You have full control over what stays and what
 drops. Remember, some established systems might be wrong, and reworking them is fine." + "natural health regeneration
