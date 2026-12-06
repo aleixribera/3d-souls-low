@@ -78,7 +78,9 @@ const STORMHOLD = (() => {
   // ---- The land under the floors (the sea's shader sees 12 shores at most) ----
   land.push({ outline: grow(SHORE, 2), top: -0.1, kind: 'rock' });
   land.push({ outline: [[-120, 0], [-81, -1.5], [-69, -1.5], [-58, -8], [-46, 12], [-52, 36], [-65, 36.6], [-65, 29], [-77, 29], [-77, 37.4], [-84, 38], [-120, 24]], top: 5.9, kind: 'rock' });   // clear of both stairs (camera-walk: the camera went into the rock on them)   // the point's rock, the lighthouse on its west cliff
-  land.push({ outline: [[-84, -20], [-66, -20], [-66, 4], [-84, 4]], top: -0.1, kind: 'rock' });                          // under the rock stair
+  // under the rock stair: its south edge follows the shore's grown north edge (the two share an edge, never an area; a
+  // full rectangle here overlapped the shore's ground at the same height, the zfight the sweep found, pass 469)
+  land.push({ outline: [[-84, -13.385], [-82.816, -12.174], [-66, -13.975], [-66, 4], [-84, 4]], top: -0.1, kind: 'rock' });
   land.push({ outline: [[-36, 90], [10, 92], [40, 108], [74, 104], [80, 150], [-10, 158], [-38, 140]], top: 1.0, kind: 'rock' });   // the bay's head, under the try-works and the shed
 
   // ---- The village (js/baked/stormhold-places.js, tools/blender/sh_places.py): drawn beside the walks, never on them ----
