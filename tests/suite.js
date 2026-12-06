@@ -1164,11 +1164,9 @@
     const want = h.startup + h.active + (h.follow + L.recovery) * K.whiffMul;
     expect.ok(p.whiffed && Math.abs(n * STEP - want) < 0.05, `a whiffed light takes ${(n * STEP).toFixed(2)} s (want ${want.toFixed(2)})`);
     sim.until(free, 2); sim.step(20);
-    // A dash pressed in the strike waits for it: its hitbox is live for at least one step first.
-    sim.press('light'); sim.until(() => p.state === PS.ATTACK && at().phase === PHASE.ACTIVE, 2); sim.press('roll');
-    let out = !!p.hitbox;
-    for (let i = 0; i < 60 && p.state === PS.ATTACK; i++) { sim.step(1); out = out || !!p.hitbox; }
-    expect.ok(out && p.state === PS.ROLL, `the blow came out before the buffered dash (${p.state})`);
+    // (pass 465, commit.active on) a dash pressed in the strike's own active frames cuts it at once: no live hitbox, straight into the roll.
+    sim.press('light'); sim.until(() => p.state === PS.ATTACK && at().phase === PHASE.ACTIVE, 2); sim.press('roll'); sim.step(1);
+    expect.ok(K.active === true && p.state === PS.ROLL && !p.hitbox, `a dash in the active frames cuts the blow at once (${p.state}, hitbox ${!!p.hitbox})`);
   });
   test('pass 316 clang: a blow on a shield bounces off into its recovery, the string lost and pushed back; a dash still comes out at once', () => {
     Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies(); sim.place(20, 0);

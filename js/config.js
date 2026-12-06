@@ -270,10 +270,11 @@ const CONFIG = {
     // Arkham's evade does: any wind-up (`feint` 1, was 0.25), the follow-through (`follow`) and the recovery; only the
     // strike's own frames hold, and a dodge pressed in them comes out as they end. Bailing loses the string only (no
     // `bailCost`, was 0.5 of a charge).
-    // `active` (pass 465, opt-in, OFF): true opens the strike's own frames too, so a dodge cuts the live hitbox at once
-    // (Shadow of War's "always answers"). Off because with it on Corvel's cv-elite went from 92% to 107% of a bar lost,
-    // past the boss's 103% (tools/story-curve.cjs 6 --level=corvel). Turn it on only with the elite retuned.
-    commit: { feint: 1, follow: true, active: false, cancelFrom: 0, whiffMul: 1.3, bailCost: 0,
+    // `active` (pass 465, ON): a dodge cuts the strike's own frames too, so the live hitbox goes at once (Shadow of War's
+    // "always answers"). With it on, Corvel's cv-elite rose from 92% to 107% of a bar lost, past the boss's 103%; retuned
+    // with the non-boss punish chance (punish.chance 0.6 to 0.5, boss untouched) to 101%, under the boss's 103%
+    // (tools/story-curve.cjs 6 --level=corvel: CHECKS ok).
+    commit: { feint: 1, follow: true, active: true, cancelFrom: 0, whiffMul: 1.3, bailCost: 0,
       armour: 0.3 },   // (pass 453) a heavy's wind-up keeps its armour from this share of it (pass 316; was the feint, now 1)
     // The clang (pass 316): a blow a guard turns (a shield, a mashed foe, a boss's counter stance) bounces the blade off.
     // The swing ends at once into its recovery, the string with it (no chain out of it, so a swing into a guard is the
@@ -485,7 +486,7 @@ const CONFIG = {
            // Punishing (pass 308, the combat rework): a free foe (chasing, facing the player within `arc` rad, the turns
            // allowing it) whose quickest attack reaches within its range + `reach` m answers a player's blow in its
            // follow-through or recovery at once, cooldown aside: `chance` per blow for a foe, `bossChance` for a boss.
-           punish: { chance: 0.6, bossChance: 0.4, reach: 0.6, arc: 1.0 },
+           punish: { chance: 0.5, bossChance: 0.4, reach: 0.6, arc: 1.0 },
            // Hit reactions (pass 312b): a heavy-tier blow that leaves a foe's poise whole reels it `heavyFlinch` x its
            // flinchTime and adds `heavyPush` x the blow's knock (spacing); a light one is the plain flinch.
            react: { heavyFlinch: 1.8, heavyPush: 0.6 },

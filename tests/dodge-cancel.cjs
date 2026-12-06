@@ -1,8 +1,7 @@
 'use strict';
-// Pass 465 (Shadow of War's rule: "a dodge or vault on a red cue ALWAYS answers at once"), opt-in behind
-// CONFIG.player.commit.active (off by default: Corvel's balance breaks with it on, see config.js). With it on, a dash
-// pressed in each phase of a light (wind-up, the strike's own active frames, follow-through, recovery) leaves the strike
-// at once and goes into the roll; with it off, the strike's active frames hold. node tests/dodge-cancel.cjs
+// Pass 465 (Shadow of War's rule: "a dodge or vault on a red cue ALWAYS answers at once"), on by default behind
+// CONFIG.player.commit.active. A dash pressed in each phase of a light (wind-up, the strike's own active frames,
+// follow-through, recovery) leaves the strike at once and goes into the roll. node tests/dodge-cancel.cjs
 require('./low-priority.cjs');
 const assert = require('node:assert/strict');
 const { createSimulation } = require('../server/headless.cjs');
@@ -12,8 +11,8 @@ const g = name => sim.inspect().Game.update.constructor(`return ${name}`)();
 const CONFIG = g('CONFIG'), Player = g('Player'), PLAYER_DEF = g('PLAYER_DEF'), PS = g('PS'), PHASE = g('PHASE'), attackTimeline = g('attackTimeline');
 const dt = CONFIG.step, Game = sim.inspect().Game;
 const SHIPPED = CONFIG.player.commit.active;
-assert.equal(SHIPPED, false, 'shipped default: the strike\'s active frames hold (opt-in until Corvel is retuned)');
-CONFIG.player.commit.active = true;   // the opt-in path under test; restored below
+assert.equal(SHIPPED, true, 'shipped default: a dodge cuts the strike\'s active frames too (Shadow of War, pass 465)');
+CONFIG.player.commit.active = true;   // the shipped path under test; restored below
 
 const light = PLAYER_DEF.moveset.attacks.light;
 const still = { x: 0, z: 0, has: false };
