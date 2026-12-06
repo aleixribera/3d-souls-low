@@ -1,5 +1,5 @@
 # CONTINUE: music pass 443 (each new island its own looping track, a boss track where the boss deserves one)
-Updated 2026-12-06 by pass 443 batch 6 (Haiku worker, branch haiku/pass-443-b6). If this was updated in the last hour, someone may be on it: ask before taking over.
+Updated 2026-12-06 by pass 443 batch 7 (Haiku worker, branch haiku/pass-443-b7). If this was updated in the last hour, someone may be on it: ask before taking over.
 
 How to use this file (for any agent or person):
 1. Read it all, then carry on from "Next". You need nothing else: not the old chat, not a transcript.
@@ -72,25 +72,34 @@ How to use this file (for any agent or person):
   - `node tests/music-islands.cjs` now lists only `starspire` as missing (brassdeep is no longer missing).
   - Checks: `node tests/run-all.cjs startup` passes; `node tools/browser-lock.cjs run 443 -- node tools/music-check.cjs`
     passes (headless; every bossLevels entry plays, incl. boss-ringer).
+- On this branch (haiku/pass-443-b7), made, listen-clean and named in `js/data/music.js`:
+  - Brassdeep's boss, Hale & Harrow (`boss-hale-harrow.mp3`, seed 9801, 99.2 s, seam 3.2 dB, clip 0, nearest
+    mosshorn 1.76). Wired as `bossLevels.brassdeep`. Heard by music-check (`brassdeep` then `boss-hale`).
+  - Starspire's exploration track (`island-starspire.mp3`, seed 9903, 82.8 s, seam 8.4 dB, clip 0, nearest
+    wreckthrone 1.34). Wired as `levels.starspire`. Seeds tried: 9901 (seam 15.1 dB, FAIL), 9902 (seam 1.0 dB but
+    nearest wreckthrone 0.69, too close to Wreck Throne), 9903 picked. Seam 8.4 is just under the 9 dB gate.
+    NOT yet heard in the game: music-check walks bossLevels only, and starspire has no boss entry until boss-gemini
+    lands. Hear it on the laptop, or extend music-check to walk `levels` (batch 8 can do that with Gemini).
+  - `node tests/music-islands.cjs` PASSES: all 15 built islands name their own track.
+  - Checks: `node tests/run-all.cjs startup` passes; `node tests/music-islands.cjs` passes (exit 0);
+    `node tools/browser-lock.cjs run 443 -- node tools/music-check.cjs` passes (headless; `boss-hale` plays after `brassdeep`).
 
 ## Next
-1. Generate the rest (one take each; a boss take runs ~10 min, an island ~5 min on this GPU):
-   `uv run --project C:/Users/Aleix/Documents/CLAUDE/ace-step python -u tools/music/make-music.py boss-hale --takes 1 --ace C:/Users/Aleix/Documents/CLAUDE/ace-step`
-   (Gust Strait, Ostrey, Bellbrawl, The Ringer and Brassdeep are done, see Done. Boss-hale's caption is already in tracks.json.)
-   Note: `listen.py` needs numpy: run it as `uv run --project C:/Users/Aleix/Documents/CLAUDE/ace-step python -I tools/music/listen.py <id>`
-   (the system Python has no numpy).
-   Takes land in `.scratch/music/<id>-<seed>.wav`.
-2. Starspire is built and has no track: write its caption (and its boss's, Gemini the Lightkeeper, STORY.md 14)
-   into tracks.json first, new seeds (9901, 10001), and add it to the run.
-3. Cut each take: `python tools/music/make-music.py --pick <id>=<seed>`, then `python tools/music/listen.py <id>`.
-   A seam over 9 dB or clipping: make another take (`--takes 2`, it tries seed and seed+1) and pick the cleaner.
-   Note: listen.py's "head dB" column is the level of the loop's head; the seam is the column just before "nearest".
-4. Name each in `js/data/music.js` (`tracks`, `levels`, `bossLevels`); level ids: starspire;
-   bosses: boss-hale (Brassdeep's boss, `bossLevels.brassdeep`), Gemini (starspire). Brassdeep's level and The Ringer are wired.
-   Also: brassdeep's level track is not heard by music-check yet (it walks bossLevels and Gull Rock only): extend it to
-   walk `levels`, or hear it on the laptop.
-5. `node tests/music-islands.cjs` passes once all of the above are named; then music-check on the laptop; merge to main;
-   update STATE.md "Now" line 443. Then tighten `tests/music-islands.cjs` as described under "Goal".
+Only one track is left in the queue: Gemini, the Lightkeeper (Starspire's boss, STORY.md 14).
+1. Write Gemini's caption into tools/music/tracks.json as `boss-gemini` (file `boss-gemini.mp3`, seed 10001, a boss
+   song: epic, more rhythmic; the look and one big idea from docs/story/starspire-progress.md: a lighthouse lamp,
+   prisms and reflections, an eclipse). Keep the JSON formatting (2-space indent) as it is.
+2. Generate: `uv run --project C:/Users/Aleix/Documents/CLAUDE/ace-step python -u tools/music/make-music.py boss-gemini --takes 1 --ace C:/Users/Aleix/Documents/CLAUDE/ace-step`
+   (~10 min). If the seam is over 9 dB or it clips, `--takes 2` and pick the cleaner one.
+3. Cut: `uv run --project C:/Users/Aleix/Documents/CLAUDE/ace-step python -u tools/music/make-music.py --pick boss-gemini=<seed>`,
+   then `uv run --project C:/Users/Aleix/Documents/CLAUDE/ace-step python -I tools/music/listen.py boss-gemini`.
+4. Wire `boss-gemini` into `js/data/music.js` (`tracks`, and `bossLevels.starspire`).
+5. Hear it: music-check walks `bossLevels` only, so Starspire's level track (`levels.starspire`) is still not heard in the
+   game. Extend the loop in `tools/music-check.cjs` to check `MUSIC.levels` too, then run
+   `node tools/browser-lock.cjs run 443 -- node tools/music-check.cjs` (headless only; or `remote-test --pull .scratch/music-check node tools/music-check.cjs`).
+6. Tighten `tests/music-islands.cjs` to enforce 1 unique track per built level AND 1 unique track per boss (per the
+   Goal above). Check `node tests/music-islands.cjs` and `node tests/run-all.cjs startup` pass.
+7. Then the final steps from the Goal: delete this file and its line in C:\Users\Aleix\Documents\CLAUDE\CONTINUE.md, and report.
 
 ## How to run and measure
 - See Next. listen.py columns: s, LUFS, LRA, true peak, clipped samples, quiet share, brightness, onsets/s, bpm,

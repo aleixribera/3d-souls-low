@@ -267,7 +267,17 @@
       "bpm": 134,
       "key": "G minor",
       "seconds": 100,
-      "seed": 9801
+      "seed": 9801,
+      "end": 99.19
+    },
+    "starspire": {
+      "file": "island-starspire.mp3",
+      "caption": "epic yet eerie instrumental exploration music for a climb through a night sky above the clouds toward a lighthouse, glass harmonica and celesta melody, a slow pulsing lamp-sweep rhythm on soft taiko and tubular bells, wordless distant choir hum, sparse suspenseful low strings, starlit and hushed but driving, dark celestial fantasy game soundtrack",
+      "bpm": 84,
+      "key": "B minor",
+      "seconds": 90,
+      "seed": 9903,
+      "end": 82.83
     }
   }
 }
