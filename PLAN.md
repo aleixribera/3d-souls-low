@@ -43,20 +43,15 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
 
 ## Now
 
-Done: P, P1, S1-S3, S4a, S4c, S7, R1-R4, Auto-lit lanterns, Music all islands+bosses (v7.316.0).
-**BUG (first): Invisible enemy hitboxes blocking walk** (Aleix, 2026-12-06: "On some levels, the enemies leave behind
-hidden hitboxes that don't let the player walk"): audit every Story level's enemy death/corpse/cleanup/barricade
-colliders, fix root cause, and keep a permanent fail-before/pass-after test.
-**First: Shadow of War combat & camera pass + Out-of-combat regen** (Aleix, 2026-12-06: "I want you to do another full
-combat and camera pass, getting closer to Middle Earth Shadow of War. You have full control over what stays and what
-drops. Remember, some established systems might be wrong, and reworking them is fine." + "natural health regeneration
-for the player after a while outside combat"): rework any combat/camera system fighting Shadow of War feel and add
-natural health regen after a while out of combat. Check: blind parity judge + `camera-walk.cjs` + out-of-combat regen
-in-page test + `story-curve`/`rush-curve` clean across built levels and Rush.
-**Starspire balance & lingering light beams** (Aleix, 2026-12-06: "The level starspire is extremely hard, make the light
-beams give that effect to the enemies for a short while after it is gone"): keep Starspire's light-beam effect active on
-foes briefly after the beam leaves, and retune Starspire so it is challenging but fair. Check: in-page beam-linger test
-+ `story-curve.cjs --level=starspire` + `fresh-play.cjs --level=starspire`.
+Done: P, P1, S1-S3, S4a, S4c, S7, R1-R4, Auto-lit lanterns, Music all islands+bosses (v7.316.0), Ghost hitboxes + Out-of-combat regen + Starspire light linger (v7.317.0).
+**URGENT (now): Increase enemy draw distance** (Aleix, 2026-12-06: "Increase enemy draw distance, enemies should always
+be visible from very far away, do this quickly and push it quickly"): raise enemy visibility/cull/LOD/zone-activation
+draw distance so foes stay visible from very far across every island (keeping 60 fps). Check: in-page far-enemy
+visibility test + push & release immediately on green CI.
+**First: Shadow of War combat & camera pass** (Aleix, 2026-12-06: "I want you to do another full combat and camera pass,
+getting closer to Middle Earth Shadow of War. You have full control over what stays and what drops. Remember, some
+established systems might be wrong, and reworking them is fine."): rework any combat/camera system fighting Shadow of
+War feel. Check: blind parity judge + `camera-walk.cjs` + `story-curve`/`rush-curve` clean across built levels and Rush.
 **Then every island fully built** (Aleix, 2026-12-05: "We need all islands fully built by tomorrow"): all of S5
 at once as far as files and machines allow: places, foes, boss model (S4b), music, scenes, door.
 
