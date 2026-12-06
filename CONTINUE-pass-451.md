@@ -1,5 +1,5 @@
 # CONTINUE: Speed P1 (pass 451): locked 60 fps and fast loads on the laptop, every screen
-Updated 2026-12-06 11:20 by pass 451 (loop pass, resumed). If this was updated in the last hour, someone may be on it: ask before taking over.
+Updated 2026-12-06 12:00 by pass 451 (parked: Aleix paused the loop). If this was updated in the last hour, someone may be on it: ask before taking over.
 
 How to use this file (for any agent or person):
 1. Read it all, then carry on from "Next". You need nothing else: not the old chat, not a transcript.
@@ -22,27 +22,35 @@ no stutter past the machine's floor, 1% lows held; the look unchanged (the shots
   `git push origin HEAD:main` pushes every local commit: the WIP commits once went to main by mistake and were held back).
 
 ## Done
-- Menus' first key (`js/audio.js` unlockSoon, `js/music.js` prepare) and the loading screen's settle hold
-  (`CONFIG.loading.settle`, `js/game-menus.js`, `js/validate.js`): in the worktree, uncommitted on top of main, not yet
-  measured on the tour.
-- `js/sea-dress.js` shoreField built edge by edge: byte-identical (`node tests/shore-field.cjs`, in run-all's NODE list),
-  Corvel's 576 -> 101 ms on this PC (1.3 s of its load on the laptop on battery).
-- `tools/perf-bench.cjs`: the tour plays every Story island after Corvel (`--screens islands` or an island id);
-  `--loadprof` profiles each level's load (`tour.loadProf`). `tools/perf-headed.sh` keeps a display it is given.
-- Baseline, main 07fd75a6 on AC in headless-display (`base451b`, log only; the run died at guststrait when the laptop
-  went offline): over-25 frames / 1% low: blank 1/53.7, menus 1/40.3, gull-rock 1/43.8 (123 ms first frame),
-  corvel 36/26.2 (load 4358 ms), captain 2/52.5, story-giant 1, bell 0, hunger 0, hookrock 0, mosshorn 0, hushfall 0,
-  wreckthrone 0, confettikey 3, starspire 0, frostgate 4/38.7, brassdeep 4/39.4, bellbrawl 2 (66 ms), stormhold 3,
-  emberisle 0; guststrait, aurel, rush not reached. Island loads 1.15-2.1 s.
-- Headless Vulkan `--gpuparts 14` on Corvel's start view: GPU 14.5 ms a frame; scene hidden 4.3 (the post); the level's
-  119 lit meshes ~6 ms (5.3 of it shading); foes ~0 at the start (asleep).
+- On branch, not on main (all measured on the laptop in headless-display unless noted):
+  - Menus' first key (`js/audio.js` unlockSoon, `js/music.js` prepare) and the loading screen's settle hold
+    (`CONFIG.loading.settle`, `js/game-menus.js`, `js/validate.js`).
+  - `js/sea-dress.js` shoreField built edge by edge, Float64 (review fix): byte-identical on every harbour
+    (`node tests/shore-field.cjs`, in run-all's NODE list); 1.3 s of Corvel's load on battery, 576 -> 101 ms on this PC.
+  - `js/game.js` settleSleep(): far unaware foes hidden before the world's first step. Corvel's opening and first-move
+    wait drew all 58 foes (1300+ draw calls) for ~10 s: now ~500 calls. This was most of Corvel's missed frames.
+  - `js/visuals.js` warmUp draws every mesh unculled once (uploads under the loading screen).
+  - `combat-arena-3d.html` `#loading.show` opacity 0.999: an opaque screen let the compositor skip the canvas; the
+    first frames after the lift were 100-465 ms, now at most ~60 ms in 3 of 3 runs (Gull Rock, Corvel).
+  - Tools: the tour plays every island; `--loadprof`; gpuparts draw calls, post variants, overdraw (the overdraw number
+    read 48x: suspect, not trusted); `s.slowest` per screen; `tools/perf-headed.sh` keeps a given display.
+- Review subagent on the diff: FOUND 1 (shore Float32 rounding), fixed and re-tested.
+- Before (main 07fd75a6, `base451b`): over-25 frames / 1% low: menus 1/40.3, gull-rock 1/43.8 (123 ms first frame),
+  corvel 36/26.2 (load 4358 ms), captain 2/52.5, frostgate 4/38.7, brassdeep 4/39.4, bellbrawl 2, stormhold 3,
+  confettikey 3; others 0-1. Baseline misses: Corvel, Frostgate, Brassdeep.
+- After (branch, `p451c`, stopped at the pause before rush and shots): menus 1/38.3, gull-rock 2/43.7 (89 ms),
+  corvel 1/54.5 (load ~1.9 s), captain 0/56, story-giant 1, bell 1, hunger 1 (168 ms once), hookrock 0, mosshorn 0,
+  hushfall 0, wreckthrone 0, confettikey 1, starspire 0, frostgate 0, brassdeep 2/49.1, bellbrawl 0, stormhold 0,
+  emberisle 1. Earlier full run `p451b`: rush 1/55.6 (load 1.3 s), aurel 1, guststrait 0.
+- The laptop was noisy all morning (Aleix's login: localsearch indexing, gnome-software).
 
 ## Next
-1. When the laptop answers (`ssh uni-laptop uptime`): the branch's full tour, same command as the baseline with
-   `--label p451a`, then compare per screen; take the menus/settle and shore results to main (one review subagent).
-2. Corvel's walk: find where its frames over 25 ms are (`--spikes`, `--gputrace`) and cut GPU cost without a look change.
-3. Corvel's load: what is left after the shore field (`--loadprof`): program compiles in warmUp, baked light.
-4. Gust Strait's load frames ran 33 ms; frostgate, brassdeep, stormhold a few over 25 ms: look at their spikes.
+1. Resume when the loop is unpaused: `git pull --rebase origin main` in the worktree, rerun `node tests/shore-field.cjs`
+   and the node tests touching Game.reset (corvel-placement, story-four, experience, foe-hold-ground).
+2. One full tour plus shots (command below, `--only tour,shots`); the visual check must pass (look unchanged).
+3. Push to main (`git push origin HEAD:main`), docs/speed.md "Pass 451" table filled from p451c, STATE line
+   "P1 laptop: passes" or "P1 laptop blocked by <x>" (remaining: menus' 1% low, Gull Rock's first frame, brassdeep).
+4. Then: menus' 1% low (frames of 20-25 ms in the menus, `s.slowest`), Gull Rock's first frame, one-off 150+ ms frames.
 
 ## How to run and measure
 - Tour: `remote-test --timeout 60 --pull .scratch/perf -- /home/aleix/laptop-test/headless-display -- bash tools/perf-headed.sh --label <name> --only tour --quality normal --spikes --loadprof`

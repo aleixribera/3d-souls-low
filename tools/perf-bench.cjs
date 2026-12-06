@@ -788,6 +788,8 @@ async function main() {
         const s = frameStats(rec) || { frames: 0 };
         s.over25 = rec.dt.filter(v => v > STUTTER).length;
         s.stutters = rec.dt.map((v, i) => [Math.round(rec.at[i] - rec.t0page), Math.round(v)]).filter(([, v]) => v > STUTTER).slice(0, 40);
+        // (pass 451) the slowest frames whatever their length, [ms into the stretch, ms]: what sets the 1% low
+        s.slowest = rec.dt.map((v, i) => [Math.round(rec.at[i] - rec.t0page), Math.round(v * 10) / 10]).sort((a, b) => b[1] - a[1]).slice(0, 12);
         try { s.load = +fs.readFileSync('/proc/loadavg', 'utf8').split(' ')[0]; } catch (e) { /* not Linux */ }
         if (rec.spikes) s.spikes = rec.spikes;
         if (rec.who) s.who = rec.who;

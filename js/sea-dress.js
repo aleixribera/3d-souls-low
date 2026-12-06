@@ -131,7 +131,7 @@ void main() {
     // (pass 451) The same field, built edge by edge: each outline's edges reach only the texels within SHORE_FAR of them,
     // and each row's crossings fill the insides (inPoly's own test). Texel by texel against every outline it was 1.3 s
     // of Corvel's load on the laptop; the texture is the same byte for byte (tests/shore-field.cjs).
-    const far = new Float32Array(nx * nz).fill(SHORE_FAR), inside = new Uint8Array(nx * nz);
+    const far = new Float64Array(nx * nz).fill(SHORE_FAR), inside = new Uint8Array(nx * nz);
     const xs = new Float64Array(nx), zs = new Float64Array(nz);
     for (let i = 0; i < nx; i++) xs[i] = x0 + (i + 0.5) * w / nx;
     for (let j = 0; j < nz; j++) zs[j] = z0 + (j + 0.5) * d / nz;
