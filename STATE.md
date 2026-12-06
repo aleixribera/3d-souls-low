@@ -8,7 +8,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 460 (places 2: Confetti Key, Aurel): parked on `wip/pass-460`.
 - 447 (S5 Starspire): parked on `wip/pass-447`.
 - 452 (S4b figure kit, 1 of 2): parked on `wip/pass-452`; check: Oswin's figure judge (0/3).
-- 443 (Music, 1/level + 1/boss): 17 tracks landed (`tests/music-islands.cjs` passes for all 15 built islands); only 1 boss left (`boss-gemini` for Starspire), then tighten `tests/music-islands.cjs` (`tools/music/CONTINUE.md`).
+- 443 (Music, 1/level + 1/boss): met — all 15 built Story islands and all 14 bosses have unique personalized tracks (incl. Ringer, Brassdeep, Hale, Starspire, Gemini, Captain Brann); enforced by `tests/music-islands.cjs`.
 - 461 (figure kit, video): parked on wip/pass-461; unrendered.
 - 444 (S5 Bellbrawl): playable (ring ropes); not a reskin. Open: rings too big for fights, music.
 - 446 (S5 Brassdeep): playable (air line); not a reskin. Open: overlap, music.
