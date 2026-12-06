@@ -43,7 +43,11 @@ after any load), the frames as the loading screen lifts were never over 33 ms in
 "first frame" is the world's first steps when the walk starts at once (67-83 ms, 3 of 3 runs without `--still`) and,
 in Gull Rock, the screen lifting two frames after the build (83, 100, 67 ms in its first 0.3 s, `p1-451-1`). So the
 loading screen now also waits for the level's frames to settle (`CONFIG.loading.settle`: a few frames in a row on time,
-held for at most a moment): the first full-size draws land under the card. Not yet measured (parked, see CONTINUE.md).
+held for at most a moment): the first full-size draws land under the card. Two more causes, both measured:
+- An opaque loading screen let Chrome's compositor skip the canvas, then show the level's first frames at once as it
+  lifted (100-465 ms). At opacity 0.999 nothing shows through and the worst first frame was 60 ms in 3 of 3 runs.
+- The hold counted 33-40 ms frames as calm and lifted on them (Gull Rock's 35 ms first frame in `gr3`). It now waits
+  for frames at the refresh, and Gull Rock's first frames were on time in every run after (`gr4`, `gr5`, `p451d-f`).
 
 **Corvel's crowds: the walk is over budget again (next for P1).** Pass 424 measured Corvel with 16 foes alive; pass 426's
 crowds (v7.308.0) made it 58. On the same tour Corvel now misses 61-87 refreshes in 30 s (plain runs `c451-*`,
@@ -53,8 +57,27 @@ crowds (v7.308.0) made it 58. On the same tour Corvel now misses 61-87 refreshes
   foes 0 (out of view). So the frame sits at the GPU's limit and the crowd's share on screen is about 1.6 ms of it; the
   profiles' 25-30 ms in `WebGLRenderer.render` are the main thread blocked on that GPU (native `(program)` time), not
   three.js's own work.
-- Next: cut the crowd's GPU share on screen (far crowd foes' cost) and the load (58 rigs built and warmed), then re-run
-  this table. The tour's numbers below stay as the record.
+- Found: the level's opening (its cutscene, then the world waiting for the first move) never ran the foes' sleep check,
+  so all 58 foes were drawn (about 1340 calls against about 500) until the player moved. `Game.settleSleep()` now
+  settles it at reset, respawn and while the world waits: same foes hidden as after the first step of play. The one
+  look change is that one: in the shots tool's Corvel view a far foe on the ship's deck is hidden from the first frame
+  instead of from the first step (block 14.2 against main's 8.6, under the 15 limit; every other shot identical).
+- The harbour's shore field is built edge by edge (byte-identical, `tests/shore-field.cjs`): Corvel 576 -> 101 ms of
+  its load on the PC. The warm-up now draws every mesh unculled once, so nothing first uploads in play.
+
+**The menus' 1% low is the laptop's, not the menus'.** The menus' scene draws every other frame
+(`CONFIG.VISUALS.lobbyScene.fps`). On the laptop's Wayland a frame that draws nothing paces the next one late: a blank
+page drawing every other frame (`blank-webgl-half`) gets the menus' 1% low (40.3 against 40.5) with an idle main thread
+and an empty GPU, and the menus with their scene off or at the full rate stay near 41-44. The tour now measures that
+page and gates the menus against it. The menus' rare 34-37 ms frames at the start of the walk, and Rush's 217 ms first
+frame, were the bench's own: starting the CPU sampler stalls the page a moment (the profile had no samples there). The
+bench now lets it start first; neither came back.
+
+**What is left: single missed refreshes at chance.** With the above, three full runs (`p451d`, `p451e`, `p451f`) show
+no screen missing on its own cost: each stretch has 0 or 1 frame of 33 ms in 30 s, at random times, the main thread
+idle, no new program or texture, on different screens each run (p451d: the islands clean; p451e: 9 of 16 with one).
+The blank page drops the same way in some runs (0-1 in these). The gate already let one such frame pass as chance; its
+1% low now leaves it out too, or one frame alone set a 30 s stretch under 57.
 
 ## Pass 424: Corvel's stalls were the GPU's shading; Gull Rock's was the HUD's first paint
 
@@ -283,6 +306,13 @@ The old gauntlet (old Story levels, a four-player Rush fight, the showcase), who
 5. The machine's 10 s beat (above).
 
 ## Calls
+
+- Call: the loading screen lifts after a few frames in a row at the refresh (`CONFIG.loading.settle.frame` just over one
+  60 Hz frame, capped by `max`); at the looser value it lifted on 33-40 ms frames. Override: a slower screen than 60 Hz
+  waits the cap on every load.
+- Call: the menus are gated against a blank page drawing every other frame, as their scene does; the full-rate page
+  measures what no menu does. Override: the menus' scene drawn every frame.
+- Call: the 1% low leaves out the frames over 25 ms the gate already passes as chance.
 
 - Call: the gate counts frames over 25 ms beyond the blank page's own rate, and a 1% low of 57 or the blank page's;
   the blank page alone drops 2-6 frames in 30 s (1% low 43-53), so P1's raw "no frame over 25 ms, 1% low 57" can't pass

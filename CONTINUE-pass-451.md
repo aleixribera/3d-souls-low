@@ -1,5 +1,5 @@
 # CONTINUE: Speed P1 (pass 451): locked 60 fps and fast loads on the laptop, every screen
-Updated 2026-12-06 12:10 by pass 451 (parked: Aleix paused the loop). If this was updated in the last hour, someone may be on it: ask before taking over.
+Updated 2026-12-06 13:10 by pass 451 (parked: Aleix paused the loop). If this was updated in the last hour, someone may be on it: ask before taking over.
 
 How to use this file (for any agent or person):
 1. Read it all, then carry on from "Next". You need nothing else: not the old chat, not a transcript.
@@ -45,22 +45,26 @@ no stutter past the machine's floor, 1% lows held; the look unchanged (the shots
 - The laptop was noisy all morning (Aleix's login: localsearch indexing, gnome-software).
 
 ## Next
-1. Resume: `git pull --rebase origin main` in the worktree; node tests shore-field, corvel-placement, story-four,
-   experience, foe-hold-ground, startup passed on 2026-12-06 after the last rebase.
-2. Menus' 1% low (only remaining big miss). Measured 2026-12-06 on the laptop (AC, headless-display): floor
-   (blank-webgl) 1% low 54.2; menus 40.5-40.7, 0 frames over 25 ms but many of 23-25 ms spread through the walk
-   (`screens.menus.slowest`), median draw calls 1. Lead: the menus' scene (js/lobby-scene.js) draws at
-   `CONFIG.VISUALS.lobbyScene.fps` (every other frame) through the full composer; a drawn frame likely overruns the
-   refresh on the Intel GPU, and `since < 1 / L.fps` with float dt may skip a third frame (uneven cadence). Try: the
-   scene at the display's rate or a cheaper post path in menus, measured with
-   `--only tour --screens blank-webgl,menus --quality normal` (about 50 s). Keep the look (shots tool).
-3. Gull Rock's first frame in play (intermittent 83-166 ms after the loading screen lifts).
-4. One full tour plus shots (`--only tour,shots`); the visual check must pass. Then push to main, fill docs/speed.md
-   "Pass 451" table, STATE line "P1 laptop: met ..." (keep the "Paused by" line first in "Now").
-5. Results: `remote-test --pull` was broken; scp `uni-laptop:/home/aleix/remote-tests/pass-451-*/.scratch/perf/<label>.json`.
+State 2026-12-06 13:10 (all on `wip/pass-451`, nothing on main): the fixes below are measured and the look matches
+main (shots against main's own, `--baseline /home/aleix/p451-mainshots`, saved from main 6ab7ea96 on the laptop with
+`--only shots --save-baseline --baseline /home/aleix/p451-mainshots`; every shot within limits, Corvel's far deck foe
+hidden from the first frame is the one difference). Node tests touching the change pass; the review found nothing
+blocking (its two small points fixed or checked: audio hidden-tab suspend, riot tests hookrock-blockout and
+stormhold-storm pass).
+Three full laptop runs (`p451d`, `p451e`, `p451f`, `.scratch/perf/` on the laptop worktree) are not green by the gate:
+each misses only on single 33-50 ms frames at random times (main thread idle, no new program or texture, different
+screens each run) or a 1% low of 54-56.5 against 57 where the stretch is 17.1-17.3 ms frames plus one or two of 20-25.
+Aleix was logged in and active on the laptop during these runs (his session composites on the same GPU).
+1. Decide with Main/Aleix: merge as is (game-side stutter gone; what is left is at the machine's noise), or get a
+   clean run first: rerun the full command below with Aleix's session idle or logged out (`loginctl list-sessions`
+   on the laptop shows it), then merge if green.
+2. To merge: `git pull --rebase origin main`, the node tests (shore-field, corvel-placement, story-four, experience,
+   foe-hold-ground, startup, hookrock-blockout, stormhold-storm), `git push origin HEAD:main`, docs/speed.md's Pass 451
+   section is written (add the final table), STATE line "P1 laptop: met ...", delete this file and its index line,
+   delete `wip/pass-451`, remove `/home/aleix/p451-mainshots` on the laptop.
 
 ## How to run and measure
 - Tour: `remote-test --timeout 60 --pull .scratch/perf -- /home/aleix/laptop-test/headless-display -- bash tools/perf-headed.sh --label <name> --only tour --quality normal --spikes --loadprof`
   (`--screens corvel,gull-rock,...`, `--gputrace`, `--gpuparts S --unlocked`, `--still 1.5`).
-- Baseline worktree: `.claude/worktrees/pass-451-base` (origin/main 07fd75a6 with the new tools copied in).
+- Full run with the look check: `remote-test --timeout 60 -- /home/aleix/laptop-test/headless-display -- bash tools/perf-headed.sh --label <name> --only tour,shots --quality normal --spikes --loadprof --baseline /home/aleix/p451-mainshots` (about 13 min), then `scp uni-laptop:/home/aleix/remote-tests/pass-451-511c4ba8/.scratch/perf/<name>.json .scratch/perf/` (`--pull` was broken). docs/perf/baseline is out of date (main fails it too).
 - First key: `remote-test -- bash tools/bench/first-key.sh --runs 3`.
