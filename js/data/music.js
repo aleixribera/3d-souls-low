@@ -17,7 +17,7 @@
 const MUSIC = {
   volume: 0.55,          // the music bus against the sound effects, before the Music setting
   fade: 2.4,             // seconds a crossfade takes
-  bossFadeIn: 0.9,       // a boss's track comes in faster: the fight starts now
+  bossFadeIn: 2.0,       // a boss's track and a miniboss's lift ease in over this long (pass 484: smooth, not a cut)
   bossRange: 34,         // m: a boss awake this close starts its track
   bossHold: 6,           // s the boss track stays after the boss is out of range (no flapping at the edge)
   moods: { pause: 0.45, death: 0.3 },   // the music's level while paused or dead (the mix is muffled too)

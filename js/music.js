@@ -13,7 +13,7 @@
 const music = (() => {
   const M = MUSIC;
   const slots = [], pos = {};            // pos: where each track was left, so a level's track picks up where it stopped
-  let cur = 0, setting = 0.6, bossUntil = -1, lift = 0, clock = 0, last = 0, wanted = null;   // lift: 0..1, a miniboss fighting you
+  let cur = 0, setting = 0.6, bossUntil = -1, lift = 0, mood = 1, clock = 0, last = 0, wanted = null;   // lift: 0..1, a miniboss fighting you; mood: pause/death level
   // The tracks' cache key: this script's own (the server adds its build to it, and serves files with it as immutable).
   const KEY = (() => { try { return new URL(document.currentScript.src).search; } catch (e) { return ''; } })();
 
@@ -97,8 +97,12 @@ const music = (() => {
     cur = 1 - cur;
   }
 
+  // Equal-power crossfade curve (pass 484): a slot's level 0..1 becomes its gain on a sine quarter-wave, so two tracks
+  // fading against each other keep the same loudness through the middle (sin² + cos² = 1), with no dip or bump.
+  const curve = l => Math.sin(clamp(l, 0, 1) * Math.PI / 2);
+
   function apply(s, gain) {
-    const v = s.gain ? clamp(s.level * gain, 0, 1) : clamp(s.level * gain * audio.masterLevel(), 0, 1);
+    const v = s.gain ? clamp(curve(s.level) * gain, 0, 1) : clamp(curve(s.level) * gain * audio.masterLevel(), 0, 1);
     if (Math.abs(v - s.out) < 0.0005) return;   // unchanged: nothing new on the audio clock
     s.out = v;
     if (s.gain) s.gain.gain.setTargetAtTime(v, audio.ctx.currentTime, 0.03);
@@ -119,7 +123,10 @@ const music = (() => {
     if (s && s.playing && s.el.duration > M.fade * 2 && s.el.duration - s.el.currentTime < M.fade) start(s.track, M.fade, 0, true);   // the loop
     lift += clamp((miniNear(Game) ? 1 : 0) - lift, -dt / M.bossFadeIn, dt / M.bossFadeIn);
     const boost = 1 + (M.minibossLift - 1) * lift;
-    const mood = audio.mood === 'pause' ? M.moods.pause : audio.mood === 'death' ? M.moods.death : 1;
+    // The pause and death level glides over the crossfade time too (pass 484): no step when the menu opens or closes.
+    const moodTo = audio.mood === 'pause' ? M.moods.pause : audio.mood === 'death' ? M.moods.death : 1;
+    mood += clamp(moodTo - mood, -dt / M.fade, dt / M.fade);
+
     for (const t of slots) {
       if (!t || !t.track) continue;
       t.level += clamp(t.target - t.level, -t.rate * dt, t.rate * dt);
@@ -144,7 +151,10 @@ const music = (() => {
       const s = slot(1);
       s.el.src = `assets/music/${M.tracks[M.cues.title].file}${KEY}`; s.track = M.cues.title;
     },
-    reset() { bossUntil = -1; lift = 0; },
+    reset() { bossUntil = -1; lift = 0; mood = 1; },
+    // For the tests: the equal-power curve, and the times every transition takes (seconds).
+    curve,
+    times: () => ({ fade: M.fade, bossFadeIn: M.bossFadeIn, mood: M.fade }),
     slots: () => slots.filter(Boolean),
   };
 })();

@@ -111,4 +111,31 @@ for (const L of islands) {
 // The Story's miniboss tracks (none of them has a track of its own now): every foe named is a real one.
 for (const m of M.minibosses) assert.ok(ENEMY_BY_ID[m], `miniboss ${m} is a foe`);
 
+// Smooth transitions (Aleix, pass 484): every change (menu/level, level/boss, the miniboss lift, pause, the next level)
+// is a long, equal-power crossfade. No track changes with a cut: each one ramps over the fade time at 60 frames a second.
+{
+  const T = music.times();
+  assert.ok(T.fade >= 1.8 && T.fade <= 3.5, `the crossfade is 1.8-3.5 s long (MUSIC.fade is ${T.fade})`);
+  assert.ok(T.bossFadeIn >= 1.8, `the boss crossfade is at least 1.8 s (MUSIC.bossFadeIn is ${T.bossFadeIn})`);
+  // Equal power: the outgoing and incoming gains of a pair of levels l and 1-l always add to unit power.
+  for (let i = 0; i <= 100; i++) {
+    const l = i / 100, power = music.curve(l) ** 2 + music.curve(1 - l) ** 2;
+    assert.ok(Math.abs(power - 1) < 1e-9, `equal-power at ${l}: ${power}`);
+  }
+  assert.equal(music.curve(0), 0, 'a silent slot is silent');
+  assert.ok(Math.abs(music.curve(1) - 1) < 1e-12, 'a full slot is full');
+  // Ramp over a fade at 60 fps (tick's rate: level moves 1/fade per second): the step in gain per frame stays small,
+  // and the whole move takes the fade time (no cut).
+  const frame = 1 / 60;
+  for (const secs of [T.fade, T.bossFadeIn]) {
+    let l = 0, prev = music.curve(0), maxStep = 0, frames = 0;
+    while (l < 1 && frames < 10000) { l = Math.min(1, l + frame / secs); const g = music.curve(l); maxStep = Math.max(maxStep, g - prev); prev = g; frames++; }
+    assert.ok(maxStep < 0.03, `a ${secs} s crossfade rises by at most 0.03 a frame (max ${maxStep.toFixed(4)})`);
+    assert.ok(Math.abs(frames * frame - secs) < 0.05, `a ${secs} s crossfade takes ${secs} s (took ${(frames * frame).toFixed(2)} s)`);
+  }
+  // The pause/death level glides over the crossfade time too: no step bigger than one frame's glide.
+  const glide = frame / T.mood;
+  assert.ok(glide < 0.03, `the pause/death level glides over ${T.mood} s, not in one step`);
+}
+
 console.log(`Music: one song per level in ${islands.length} Story islands (miniboss keeps the level song; only the boss has its own):\n  ${summary.join('\n  ')}`);
