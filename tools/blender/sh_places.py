@@ -83,8 +83,9 @@ finish('sh-rack:frame__post', bm, 'post', (0.3, 0.22, 0.15))
 bm = bmesh.new()
 for i in range(9):
     x = -L_ / 2 + 0.5 + i * (L_ - 1) / 8
-    for y, ln in ((H_ - 0.05, 1.1 + 0.3 * (i % 3)), (H_ - 0.9, 0.7 + 0.2 * ((i + 1) % 3))):
-        box(bm, x - 0.16, x + 0.16, y - ln, y - 0.05, -0.05, 0.05)
+    # the two strips on one post overlap in y, so each gets its own width and thickness: no two faces share a plane
+    for y, ln, hw, hz in ((H_ - 0.05, 1.1 + 0.3 * (i % 3), 0.14, 0.05), (H_ - 0.9, 0.7 + 0.2 * ((i + 1) % 3), 0.12, 0.04)):
+        box(bm, x - hw, x + hw, y - ln, y - 0.12, -hz, hz)
 finish('sh-rack:meat__meat', bm, 'meat', (0.55, 0.16, 0.12))
 
 # ---- the lighthouse ----
