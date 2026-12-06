@@ -3,10 +3,11 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-- 462+465 (Shadow of War combat/camera): parts 1-3 + Pass 465 (active-frame dodge-cancel, Corvel punish) landed in v7.318.0. Open: parity judge if needed, Corvel CLEAR judge.
-- Shipped v7.311-v7.318: P1, combat/night, vault/climb, scenes, auto-lanterns/foe sense, places, calmer camera, Corvel gangway, full soundtrack (15 islands, 14 bosses), no ghost hitboxes (463), out-of-combat regen (464), Starspire beam linger (447), crowd camera (462c), dodge cancel (465), Bellbrawl rings (466).
-- 460 (places 2: Confetti Key, Aurel): parked on `wip/pass-460` (`6b2d4fc0`, `docs/story/CONTINUE-pass-460.md`; Aurel 16 z-fight pairs, Confetti Key 22 pairs).
-- 447+470+472 (S5 Starspire): beam linger, wider lamps, 76 foes (v7.317.0); glitch sweep walk/overlap/zfight 0/0/0 (`ss-arch` + `ss-tower` fixed in 472). Open: bot beam-finding.
+- Shipped v7.311-v7.319: P1, freeflow/camera/dodge-cancel (462+465), full soundtrack, no ghost hitboxes (463), Bellbrawl rings (466), Stormhold/Starspire 0 z-fight (469+472), camera rest fix (`56b5f26b`).
+- Pending CI (`fe32d2f0`) for **v7.320.0**: 475 (miniboss top bar), 474 (enemy draw dist 200 m), 476+476b (1.25%/s auto-heal in combat, 6 s delay), 477 (blue/red overhead signs on bosses + all foes), 473 (Starspire bot exits 0).
+- Next up: lantern kneel during cutscene (`6402f095`), then linear Story boss-kill cinematic + lazy preload, foreshadowing, cross-island enemy variety (`c94869d5`).
+- 460 (places 2: Confetti Key, Aurel): `wip/pass-460` (`6b2d4fc0`, `docs/story/CONTINUE-pass-460.md`).
+- 447+470+472+473 (S5 Starspire): 76 foes, sweep 0/0/0, `fresh-play` exits 0.
 - 452 (S4b figure kit, 1 of 2): parked on `wip/pass-452`; Oswin judge 0/3.
 - 443 (Music): met (`tests/music-islands.cjs`).
 - 461 (figure kit, video): parked on `wip/pass-461`; unrendered.
