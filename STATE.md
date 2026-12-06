@@ -6,15 +6,15 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 462+465 (Shadow of War combat/camera): parts 1-3 + Pass 465 (active-frame dodge-cancel, Corvel punish) landed in v7.318.0. Open: parity judge if needed, Corvel CLEAR judge.
 - Shipped v7.311-v7.318: P1, combat/night, vault/climb, scenes, auto-lanterns/foe sense, places, calmer camera, Corvel gangway, full soundtrack (15 islands, 14 bosses), no ghost hitboxes (463), out-of-combat regen (464), Starspire beam linger (447), crowd camera (462c), dodge cancel (465), Bellbrawl rings (466).
 - 460 (places 2: Confetti Key, Aurel): parked on `wip/pass-460` (`6b2d4fc0`, `docs/story/CONTINUE-pass-460.md`; Aurel 16 z-fight pairs, Confetti Key 22 pairs).
-- 447 (S5 Starspire): beam linger, wider lamps, 76 foes (v7.317.0). Open: bot beam-finding, glitch sweep.
+- 447+470+472 (S5 Starspire): beam linger, wider lamps, 76 foes (v7.317.0); glitch sweep walk/overlap/zfight 0/0/0 (`ss-arch` + `ss-tower` fixed in 472). Open: bot beam-finding.
 - 452 (S4b figure kit, 1 of 2): parked on `wip/pass-452`; Oswin judge 0/3.
 - 443 (Music): met (`tests/music-islands.cjs`).
 - 461 (figure kit, video): parked on `wip/pass-461`; unrendered.
 - 444+466 (S5 Bellbrawl): playable (ring ropes); not a reskin; fight rings tightened (466, v7.318.0).
 - 446+467 (S5 Brassdeep): playable (air line); not a reskin; sweep walk/overlap 0/0 (467).
-- 441+469 (S5 Stormhold): playable (storm's mark); not a reskin; walk/overlap 0/0 & shore zfight fixed (469). Open: places (`sh-rack` zfight in `tools/blender/sh_places.py`).
+- 441+469+472 (S5 Stormhold): playable (storm's mark); not a reskin; walk/overlap/zfight 0/0/0 (shore 469, `sh-rack` 472). Open: places.
 - 440 (S5 Confetti Key): playable (parade). Open: houses (460).
-- 437 (S5 Ember Isle): playable (flood); fresh-play clean; not a reskin. Open: overlap, crowds.
+- 437+468 (S5 Ember Isle): playable (flood); fresh-play clean; walk & non-boss fights 0/0 overlap (468). Open: `kindlingTree` figure-vs-body overlap (2-3.4 m past radius 1.0), crowds.
 - 436 (S5 Wreck Throne): playable; fresh-play clean; places met (459).
 - 433 (S5 Aurel): playable. Open: zfight (460).
 - 431 (S5 Frostgate): playable (drill); fresh-play clean; places met (459). Open: call wrap.
