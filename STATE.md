@@ -3,22 +3,22 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-- 462 (Shadow of War combat & camera): part 1 (thin ramp, wall-cut cap) + part 2 (Corvel gangway gap; `camera-walk --level=corvel` 0 hidden/jump; 26/26 camera suite) landed. Next: crowd camera (`crowd-camera --seed=777`), then combat rework + parity judge + curves.
-- Shipped v7.311-v7.314: P1, combat/night, vault/climb, scenes, auto-lit lanterns & foe sense, Frostgate/Wreck Throne places, 9 music tracks + calmer combat camera.
+- 462 (Shadow of War combat/camera): parts 1-2 landed; part 3 parked on `wip/pass-462-crowd2` (camera 26/26, walk 0/0; traced crowd-camera fails: tight boom collapse, 2.7 m `placeBoom` jump, move jerk).
+- Shipped v7.311-v7.316: P1, combat/night, vault/climb, scenes, auto-lanterns/foe sense, places, calmer camera, Corvel gangway, full soundtrack (15 islands, 14 bosses).
 - 460 (places 2: Confetti Key, Aurel): parked on `wip/pass-460`.
 - 447 (S5 Starspire): parked on `wip/pass-447`.
 - 452 (S4b figure kit, 1 of 2): parked on `wip/pass-452`; check: Oswin's figure judge (0/3).
-- 443 (Music, 1/level + 1/boss): met — all 15 built Story islands and all 14 bosses have unique personalized tracks (incl. Ringer, Brassdeep, Hale, Starspire, Gemini, Captain Brann); enforced by `tests/music-islands.cjs`.
+- 443 (Music): met (all 15 built islands & 14 bosses have unique tracks; enforced by `tests/music-islands.cjs`).
 - 461 (figure kit, video): parked on wip/pass-461; unrendered.
-- 444 (S5 Bellbrawl): playable (ring ropes); not a reskin. Open: rings too big for fights, music.
-- 446 (S5 Brassdeep): playable (air line); not a reskin. Open: overlap, music.
-- 441 (S5 Stormhold): playable (storm's mark); not a reskin. Open: sweep overlap, music, places.
-- 440 (S5 Confetti Key): playable (the parade). Open: houses (460), music.
-- 437 (S5 Ember Isle): playable (the flood); fresh-play clean; not a reskin. Open: overlap, crowds, music.
-- 436 (S5 Wreck Throne): playable; fresh-play clean; places met (459). Open: music.
+- 444 (S5 Bellbrawl): playable (ring ropes); not a reskin. Open: rings too big for fights.
+- 446 (S5 Brassdeep): playable (air line); not a reskin. Open: overlap.
+- 441 (S5 Stormhold): playable (storm's mark); not a reskin. Open: sweep overlap, places.
+- 440 (S5 Confetti Key): playable (the parade). Open: houses (460).
+- 437 (S5 Ember Isle): playable (the flood); fresh-play clean; not a reskin. Open: overlap, crowds.
+- 436 (S5 Wreck Throne): playable; fresh-play clean; places met (459).
 - 433 (S5 Aurel): playable. Open: zfight (460).
-- 431 (S5 Frostgate): playable (drill); fresh-play clean; places met (459). Open: call wrap, music.
-- 432+445 (S5 Gust Strait): met; open: music.
+- 431 (S5 Frostgate): playable (drill); fresh-play clean; places met (459). Open: call wrap.
+- 432+445 (S5 Gust Strait): met;
 - 422+430 (Freeflow tutorial, Corvel proof): part. Judge played (`tools/judge-play.cjs`): TUTORIAL, VERBS, FUN pass; CLEAR waits on 462 crowd camera.
 - 415+423+427 (S5 Hushfall): to the Warden; places cut (427): basalt tops, column cliffs, red huts; reader FAIL, no sea drop (BACKLOG).
 - 378 (Combat, note 11): judges 6/6/6; stance/thrust cut (BACKLOG).
