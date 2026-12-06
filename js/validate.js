@@ -1519,8 +1519,9 @@ function validateData({ visual = true } = {}) {
     'CONFIG.VISUALS.baked: cell, ranges and encode above 0, maxCells a whole number from 3 to 120, maxVolume a whole number of at least 1000, cacheCells a whole number, pad, offset and fill not negative; every preset says whether it is `baked`.');
   const AI = CONFIG.ai, nonNeg = v => num(v) && v >= 0;
   need(['basic', 'dash', 'rollOnly', 'shove', 'projectile'].every(k => nonNeg(AI.chance[k])) && nonNeg(AI.approach) && AI.busyMul >= 0 && AI.busyMul <= 1 && nonNeg(AI.gap)
+    && AI.orbit && nonNeg(AI.orbit.speed) && AI.orbit.speed <= 1 && AI.orbit.flip && AI.orbit.flip[1] >= AI.orbit.flip[0] && AI.orbit.flip[0] > 0
     && nonNeg(AI.holdInset) && AI.holdMax > 0 && nonNeg(AI.holdBand) && AI.holdSpeedMul > 0 && nonNeg(AI.stepOut) && nonNeg(AI.commitReach) && nonNeg(AI.busyCooldown),
-    'CONFIG.ai: chance (basic, dash, rollOnly, shove, projectile), approach, gap, holdInset, holdBand, stepOut, commitReach and busyCooldown must be 0 or more, busyMul between 0 and 1, holdMax and holdSpeedMul above 0.');
+    'CONFIG.ai: chance (basic, dash, rollOnly, shove, projectile), approach, gap, holdInset, holdBand, stepOut, commitReach and busyCooldown must be 0 or more, busyMul between 0 and 1, holdMax and holdSpeedMul above 0; orbit {speed (0 to 1), flip [min, max] s}.');
   need(!AI.holdGround || (nonNeg(AI.holdGround.margin) && AI.holdGround.margin <= 4), 'CONFIG.ai.holdGround: { margin } m past a foe close reach, 0 to 4 (pass 364), or left out.');
   const Tn = CONFIG.turns;   // (pass 273) attack turns, js/crowd.js
   need(validTurns(Tn, num, true), 'CONFIG.turns: at and fighters whole numbers of 1 or more; gap, hold, archerGap, wait, reserve and breakerTell 0 or more; feint { chance, depth, time } 0 or more.');

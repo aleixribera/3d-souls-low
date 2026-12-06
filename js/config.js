@@ -877,7 +877,9 @@ const CONFIG = {
   // the way home only once the player is within `leashResume` of that (no flicker at the line).
   ai: { chance: { basic: 0.9, dash: 0.3, rollOnly: 0.22, shove: 0.26, projectile: 0.6 }, busyMul: 0.4, busyCooldown: 0.5, gap: 0.3,
         approach: 0.3, holdInset: 0.5, holdMax: 10, holdBand: 1, holdSpeedMul: 0.62, stepOut: 2, commitReach: 1,
-        kite: 0.35, leashResume: 0.85, search: { speedMul: 0.55, arrive: 0.8, look: 2.2, max: 9, lookRate: 1.6, lookTurn: 0.25 },
+        // (pass 488, Shadow of War's readable crowd) a waiting foe in a turn-taking group (CONFIG.turns) drifts round its place at
+        // `orbit.speed` of its speed, turning its way every `orbit.flip` s, instead of standing stiff while its turn is out.
+        kite: 0.35, leashResume: 0.85, orbit: { speed: 0.3, flip: [2.5, 4.5] }, search: { speedMul: 0.55, arrive: 0.8, look: 2.2, max: 9, lookRate: 1.6, lookTurn: 0.25 },
         // v7.0: while the player stands in a woken zone (wakeZones), its members hunt: no leash for `huntTime` s, renewed each step.
         huntTime: 0.25,
         // Spacing (pass 347, Enemy.spacingSteer): a foe (not a boss) keeps `gap` m between its body and each other foe's

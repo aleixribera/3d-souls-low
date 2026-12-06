@@ -1018,6 +1018,11 @@ class Enemy {
       if ((this.circleLeft -= dt) <= 0) { this.circleDir = -this.circleDir; this.circleLeft = rand(M.circle.flip[0], M.circle.flip[1]); }
       along = this.circleDir * M.circle.speed;
     }
+    // (pass 488) a waiting foe in a turn-taking group drifts round its place, so it reads as waiting, not as stuck.
+    if (!boss && this.orbitsWhileWaiting(dist, want)) {
+      if ((this.orbitLeft = (this.orbitLeft ?? 0) - dt) <= 0) { this.orbitDir = -(this.orbitDir || 1); this.orbitLeft = rand(A.orbit.flip[0], A.orbit.flip[1]); }
+      along += (this.orbitDir || 1) * A.orbit.speed;
+    }
     let vx = rx * out + ux * along, vz = rz * out + uz * along;
     if (!boss) { const [sx, sz] = this.spacingSteer(ux, uz); vx += sx; vz += sz; }
     const l = Math.hypot(vx, vz);
@@ -1026,6 +1031,12 @@ class Enemy {
     const mul = !boss ? 1 : this.moveRate() * (dist > want + M.close.beyond ? M.close.mul : 1) * (this.respace > 0 ? M.respace.mul : 1);
     const sp = this.def.speed * mul / Math.max(1, l);
     return [vx * sp, vz * sp];
+  }
+  // Waiting its turn in a turn-taking group, holding its distance and place (CONFIG.ai.orbit): not a boss, not stepping in,
+  // not backing off, not the turn's holder nor mid-attack. Story rules only (crowd.rules); Boss Rush keeps its balance.
+  orbitsWhileWaiting(dist, want) {
+    return this.slot !== null && !!crowd.rules() && crowd.takesTurns(this) && !this.ranged && !this.turnNext && !this.stepIn && !this.backingOff
+      && !crowd.holding(this) && Math.abs(dist - want) <= CONFIG.ai.holdBand;
   }
   // Holding its ground (pass 364, Aleix's note 12: "they should push you back through attacks, danger, them parrying,
   // blocking, not by moving centimeters out"): a melee foe (not a boss, not a ranged foe keeping its distance) never backs
