@@ -6,6 +6,7 @@
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.317.0', title: 'No ghost hitboxes, calm health regen, and Starspire light linger', text: 'Fallen and culled enemies stop blocking your movement as soon as they drop; health regenerates slowly after a brief calm spell out of combat; and Starspire\'s lamp beams now linger briefly on glass foes with wider beams and eased fights.' },
   { version: 'v7.316.0', title: 'Full personalized soundtrack for every island and boss', text: 'Finished unique exploration and boss tracks for all 15 built islands and 14 bosses, adding The Ringer, Brassdeep, Hale & Harrow, Starspire, Gemini, and Captain Brann.' },
   { version: 'v7.315.0', title: 'Four more island & boss tracks and Corvel gangway camera fix', text: 'Personalized music added for Hollis, Gust Strait, Ostrey, and Bellbrawl, plus a cut in Brann\'s ship gunwale at the Corvel gangway so the camera never loses sight of the player boarding.' },
   { version: 'v7.314.0', title: 'Nine island & boss tracks and calmer combat camera', text: 'Personalized music added for Stormhold, Mother Agathe, Ember Isle, The Kindling Tree, Frostgate, The King\'s Blade, Confetti Key, Oswin, and Aurel, plus a steadier combat camera that eases through thin posts and wall cuts.' },
