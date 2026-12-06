@@ -291,7 +291,9 @@ side by side, and each should feel like the main event.
   plays its ONE bespoke level track continuously across the whole level (exploration and normal fights — never swapping
   tracks mid-level for zones or combat!), switching only to the boss's own bespoke, more epic, higher-rhythm boss track
   for the boss fight (optional subtle rhythm/intensity lift for minibosses that stays clearly the same level song,
-  never a different song), and all music transitions crossfade smoothly with zero abrupt cuts (Aleix, 2026-12-07:
+  never a different song), lanterns/lamps never touch or reset the music (only a lamp sound effect; Aleix, 2026-12-07:
+  "Error, the music is resetting on lamps? Lamps shouldn't affect music, nothing, music keeps playing normally, lamps
+  can have a sound effect."), and all music transitions crossfade smoothly with zero abrupt cuts (Aleix, 2026-12-07:
   "Also make all music transitions way smoother.").
 - **Smooth on integrated graphics:** at least 60 fps on the Normal preset, locked on the Fedora laptop, with no
   stutter anywhere and fast loads (Aleix, 2026-12-04: "Make things load fast, 0 stutters in the entire game, menus, etc, and locked 60 fps on the laptop."). One preset, Normal, for everyone (Aleix, 2026-12-05: "Make normal the only quality
