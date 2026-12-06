@@ -465,7 +465,9 @@ Object.assign(Game, {
     if (hard < 1) { c.boom *= hard; c.boomV = 0; x = piv.x + ox * c.boom; z = piv.z + oz * c.boom; c.camY = head + (c.camY - head) * hard; }   // the point on the tested line
     // (pass 462, Aleix: "no harsh movements") a wall the boom's line meets at once still holds the boom at once (above), but the
     // drawn camera follows that at most `cutRate` m/s: a corner grazed by the line (Corvel's quay wall) cut the camera 1.1 m in a step
-    if (!snap && hard < 1 && c.pos.lengthSq() > 0) { const mx = x - c.pos.x, my = c.camY - c.pos.y, mz = z - c.pos.z, mv = Math.hypot(mx, my, mz), cap = B.cutRate * dt; if (mv > cap) { const k = cap / mv; x = c.pos.x + mx * k; c.camY = c.pos.y + my * k; z = c.pos.z + mz * k; } }
+    // (pass 462b) any other move (a yaw swing carrying the boom's foot, a boom jump) is capped at `maxSpeed` m/s: crowd-camera's
+    // quay-rail had 0.8 m in one step. A lagging spring instead was tried and cut through walls (tools/camera-walk.cjs `hidden`).
+    if (!snap && c.pos.lengthSq() > 0) { const mx = x - c.pos.x, my = c.camY - c.pos.y, mz = z - c.pos.z, mv = Math.hypot(mx, my, mz), cap = (hard < 1 ? B.cutRate : B.maxSpeed) * dt; if (mv > cap) { const k = cap / mv; x = c.pos.x + mx * k; c.camY = c.pos.y + my * k; z = c.pos.z + mz * k; } }
     c.pos.set(x, c.camY, z);
     // (pass 429) in a fight, a boom crushed short never looks steeply down on him: risen over his back (closeRaise) it
     // looked at his head from above, and the crowd in front of him stood over the top of the frame (the market's corner:
