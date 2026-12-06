@@ -53,6 +53,8 @@
     sim.place(b.spawn.x, b.spawn.z); sim.step(3);
     expect.ok(b.lit && storyCutscene.active, 'walking up lights the lantern and its scene plays');
     expect.ok(p.state === PS.REST && !p.isFree(), `the kneel holds during the scene (${p.state})`);
+    sim.seconds(1);
+    expect.ok(storyCutscene.active && p.state === PS.REST && p.stateTime > 0, `the kneel goes down during the scene (stateTime ${p.stateTime})`);
     sim.until(() => !storyCutscene.active, 10);
     expect.ok(p.state !== PS.REST && p.isFree(), `free the frame the scene ends (${p.state})`);
     sim.step(1);

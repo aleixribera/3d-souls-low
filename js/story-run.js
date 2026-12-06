@@ -222,6 +222,14 @@ const storyRun = (() => {
   }
   // (pass 341) A shot's `fall` (a share of its speed): the zone's first fighter, fallen, goes on falling through it while the
   // world holds (his death pose and fade run on his own clock), so the scene shows him go down.
+  // A lantern's scene: the kneel (js/player-pose.js, PS.REST: sin over stateTime / CONFIG.rest.time) goes down during the
+  // scene. The world holds, so its clock is ours: it runs to the kneel's peak (half the rest time) and holds there, since
+  // past it the pose would stand back up.
+  function kneelOf(cut, dt) {
+    const P = Game.player;
+    if (!cut.lantern || P.state !== PS.REST) return;
+    P.stateTime = Math.min(P.stateTime + dt, CONFIG.rest.time / 2);
+  }
   function fallOf(cut, dt) {
     const s = cut.shots[storyCutscene.shot];
     if (!s || !s.fall) return;
@@ -314,6 +322,7 @@ const storyRun = (() => {
       const cut = storyCutscene.def, going = storyCutscene.step(dt);
       if (going && cut && cut.cast && !storyCutscene.gliding) stageCast(cut, dt);   // the glide back (pass 283) holds the cast where its last shot left it
       if (going && cut && !storyCutscene.gliding) fallOf(cut, dt);
+      if (going && cut && !storyCutscene.gliding) kneelOf(cut, dt);
       if (going && cut) storyChase.scene(cut, dt);   // (pass 389) the chase's reveal: the boss's glow-caps lighting one by one
       return true;
     }
