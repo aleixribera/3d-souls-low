@@ -102,8 +102,9 @@ class AudioManager {
     this.vol = clamp(v, 0, 1);
     if (this.ctx) this.master.gain.setTargetAtTime(this.masterLevel(), this.ctx.currentTime, 0.02);
   }
-  suspend() { if (this.ctx && !this.offline && this.ctx.state === 'running') this.ctx.suspend().catch(() => {}); }
-  wake() { if (this.ctx && !this.offline && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); }
+  // `made`: a context unlockSoon made whose graph waits on a frame (a tab hidden in between goes quiet too).
+  suspend() { const c = this.ctx || this.made; if (c && !this.offline && c.state === 'running') c.suspend().catch(() => {}); }
+  wake() { const c = this.ctx || this.made; if (c && !this.offline && c.state === 'suspended') c.resume().catch(() => {}); }
 
   makeNoise(color) {
     const c = this.ctx, n = Math.floor(c.sampleRate * 2), buf = c.createBuffer(1, n, c.sampleRate), d = new Float32Array(n), r = mulberry32(color.length * 7919 + 17);

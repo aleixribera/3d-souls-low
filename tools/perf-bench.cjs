@@ -845,7 +845,7 @@ async function main() {
         keepT('menus-idle', await P.page.evaluate(() => __bench.stop()));
       }
       // The menus, by keys, as menu-perf walks them.
-      if (flag('spikes')) { await P.cdp.send('Profiler.enable'); await P.cdp.send('Profiler.setSamplingInterval', { interval: 500 }); await P.cdp.send('Profiler.start'); }
+      if (flag('spikes')) { await P.cdp.send('Profiler.enable'); await P.cdp.send('Profiler.setSamplingInterval', { interval: 500 }); await P.cdp.send('Profiler.start'); await P.page.waitForTimeout(500); }   // (pass 451) the sampler takes a moment to start: the walk's first frames had no samples
       const menuStart = await P.page.evaluate(() => performance.now());
       await P.page.evaluate(() => { input.suspended = false; __bench.start(); });
       const pick = async name => {
