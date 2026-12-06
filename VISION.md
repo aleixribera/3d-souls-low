@@ -75,8 +75,13 @@ side by side, and each should feel like the main event.
   - The same player combat as Boss Rush.
   - Bosses are villains with big personalities. The key ones are met early, in a scene that makes the player want to
     go and beat them; others are found and beaten within their own level, as most villains in a long anime are.
-  - The player picks the next island at their ship, docked at the end of the level just finished: the helm, a chart
-    of the islands in reach, a short sailing scene. No menus, no sailing gameplay.
+  - **Linear Story, straight into the next level** (Aleix, 2026-12-06, replacing the old helm/island-choice chart:
+    "I don't really like the end of the level after beating a boss, there should always be a straight up cinematic and
+    to the next level, start loading it lazily as soon as the boss falls, and no island choice, linear story, and we
+    need more future island foreshadowing inside the other levels, and more enemy variety between islands."): when a
+    boss falls, start lazily preloading the next level immediately while a short victory/transition cinematic plays
+    straight into the next island — no helm chart, no island picker, no post-boss walk-back. Earlier levels plant clear
+    foreshadowing of future islands and bosses, and enemy rosters vary strongly from island to island.
   - Levels are simple, arcade and built for combat. Most fights are out in the open, under the sky (Aleix,
     2026-12-03: "I don't want all fights to be closed spaces, in fact, I think most of them should be out in the
     open"): a square, a quay, a beach, a deck, the rooftops, each shaped by what stands in it to make the fight fun,

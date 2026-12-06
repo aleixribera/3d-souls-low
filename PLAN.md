@@ -26,20 +26,11 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
   camera: grip, swing angle, the hit where the weapon is.
 - **The story is a starting point** ("allow it to deviate"), its island list a draft (VISION).
 - **No stop point:** a track out of items tells Main, which runs the review at once; the next pass takes the plan it writes.
-- **Judges** ("refine the judges"; still-frame judges passed a game Aleix quit after 10 s):
-  - Feel and look in play are Aleix's, on a few screenshots that show exactly what changed, one moment before and
-    after, same framing (2026-12-04: "The clips are pretty useless honestly, I prefer a small number of screenshots
-    showing what changed 100%"), except the camera: "visual proof, videos". He vetoes as he plays. Stills judges judge only what stills can:
-    text size and contrast, a boss or foe reading against its arena, a figure beside a reference.
-  - A judge fails only what a player would notice at the game's camera (Aleix: "maybe they are too strict for the
-    wrong things which don't end up mattering anyways"): side strips, close-ups and the model lab never fail a step.
-  - A check or pick a judge decides gets three fresh judges in one message, 2 of 3; a fail names the gap and its fix,
-    the same pass fixes them, one fresh judge re-checks only those, twice at most, then it ships and the rest goes to
-    `BACKLOG.md` ("the whole redo of the pass is what the judges are adding"). A block-out or one attack first.
-  - Once per finished item, one fresh reader names the worst thing in the whole level or run (five additions that
-    each passed their own check made Swarm worse).
-  - A full panel each review (Main): 19 fixed frames (`docs/scorecard/panel/2026-12-04.md`) beside **The Wind Waker HD, Hi-Fi Rush, Zenless Zone Zero and Genshin Impact**
-    (never One Piece's own games), asked "which would you rather play?".
+- **Judges:** Feel and look in play are Aleix's, on a few before/after screenshots (except camera: videos). Stills
+  judges check only what stills can (text, readability, figure vs reference) and fail only what a player notices at game
+  camera. Each judge check gets 3 fresh judges (2 of 3), max 2 re-checks on named gaps, then ship & backlog the rest.
+  Once per finished item, one fresh reader names the worst thing. Full review panel (Main): 19 fixed frames beside
+  **The Wind Waker HD, Hi-Fi Rush, Zenless Zone Zero and Genshin Impact**.
 
 ## Now
 
@@ -53,6 +44,12 @@ when other enemies are around"): show miniboss top bar whenever engaged, even wi
 taking damage, and it resumes after 6 seconds of not combat, but an enemy engaged should not matter. The heal should be
 much slower always"): remove the engaged-enemy blocker on regen (pause only on player attack or taking damage, resume
 after a quiet spell), and slow the drip rate substantially. Check: in-page regen test with engaged enemy + HUD trail.
+**Linear Story transitions, foreshadowing & enemy variety** (Aleix, 2026-12-06: "there should always be a straight up
+cinematic and to the next level, start loading it lazily as soon as the boss falls, and no island choice, linear story,
+and we need more future island foreshadowing inside the other levels, and more enemy variety between islands."): drop
+the helm/island-choice chart; on boss kill, lazily preload the next level immediately and play a straight cinematic into
+the next island; add future-island foreshadowing across earlier levels and raise cross-island enemy variety. Check:
+in-page boss-kill -> lazy preload -> linear next-level transition test + foreshadowing/variety audit across built levels.
 **First: Shadow of War combat & camera pass** (Aleix, 2026-12-06: "I want you to do another full combat and camera pass,
 getting closer to Middle Earth Shadow of War. You have full control over what stays and what drops. Remember, some
 established systems might be wrong, and reworking them is fine."): rework any combat/camera system fighting Shadow of
