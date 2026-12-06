@@ -32,7 +32,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 426 (Corvel's foes, 1 of 2): Thug crowds, door Brute out; Hauler WALL fixed, FUN pass (430).
 - S4 left: notes 11-13, 15; judges; popup. UI style met (323).
 - S4b: Antlered Hunger (288, 375, 379), Bertil (289, 358), King's Blade (442), Ostrey (435 `wip/pass-435`), Hollis (439 FAIL), Oswin (448). 8 to go.
-- 451 (Speed P1): laptop back; tour running. Misses: Corvel, Frostgate, Brassdeep.
+- 451 (Speed P1): parked on `wip/pass-451`; Corvel fixed there. Left: menus 1% low, Gull Rock first frame, full run.
 - Rush: waits on S4, then R5a.
 
 ## Works
