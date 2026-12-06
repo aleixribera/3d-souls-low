@@ -324,7 +324,20 @@ class Enemy {
   // while parried) how much further its figure reaches in a parried reel (the strike's reach blending into the stumble,
   // a wide figure's twist): on top of the rest while parried, grown in and let go over the same ramp (`reelK`).
   // Its figure is struck there too (reelOut, js/combat.js Hitbox.overlaps): a blow at the opening it gave still lands.
-  reelOut() { return this.def.reel ? this.def.reel * (this.reelK || 0) : 0; }
+  // (pass 453, Batman parity: a countered foe is thrown clear, bodies never interpenetrate) every foe that is no boss
+  // reels by CONFIG.enemy.reel unless its def sets its own: the islands each patched it foe by foe.
+  reelReach() { return this.def.reel ?? (this.isBoss() ? 0 : CONFIG.enemy.reel); }
+  reelOut() { const r = this.reelReach(); return r ? r * (this.reelK || 0) : 0; }
+  // (pass 453, Arkham: a countered foe is thrown clear) countered while pressed against `from`, a foe that is no boss is
+  // knocked back to where his reeling figure stands clear of `from`'s body (a knock: CONFIG.enemy.knockFriction).
+  throwClear(from) {
+    if (!from || this.isBoss() || this.def.rooted || !this.reelReach()) return;
+    const dx = this.x - from.x, dz = this.z - from.z, d = Math.hypot(dx, dz);
+    const short = (this.bodyRadius ?? this.radius) + this.reelReach() + (from.bodyRadius ?? from.radius) - d;
+    if (short <= 0) return;
+    const ux = d > 1e-6 ? dx / d : Math.sin(from.yaw || 0), uz = d > 1e-6 ? dz / d : Math.cos(from.yaw || 0), v = short * CONFIG.enemy.knockFriction;
+    this.kx += ux * v; this.kz += uz * v;
+  }
   // (pass 398) a boss's lean holds in a Story level's fight only (a zone's: the Bell Warden pressed into the rolling player,
   // Hushfall's sweep): in Boss Rush it would keep the player's dashes and blows off him, and its fights are tuned as they
   // stand (tools/rush-curve.cjs: the Warden's damage taken 77 -> 48 with it).
@@ -564,7 +577,7 @@ class Enemy {
     if (this.stunBrace > 0) this.stunBrace -= dt;   // (pass 458) braced against a new stun (Enemy.stunned)
     if (d.lean) { const st = this.state, out = st === ES.CHASE || st === ES.WINDUP || st === ES.ACTIVE || ((st === ES.RECOVER || st === ES.HURT || st === ES.PARRIED || st === ES.STAGGER) && this.leanK > 0);
       this.leanK = clamp(this.leanK + (out ? dt : -dt) / CONFIG.player.ahead.ramp, 0, 1); }
-    if (d.reel) this.reelK = clamp((this.reelK || 0) + (this.state === ES.PARRIED ? dt : -dt) / CONFIG.player.ahead.ramp, 0, 1);
+    if (this.reelReach()) this.reelK = clamp((this.reelK || 0) + (this.state === ES.PARRIED && !this.panicking ? dt : -dt) / CONFIG.player.ahead.ramp, 0, 1);
     this.chainTime += dt; this.blockTime += dt; this.struckTime += dt; this.shotClock += dt;
     if (player) {   // how long the player it fights has stood still (the `still` reaction): slower than `stillPace` m/s, on its feet
       const moved = this.preyX === undefined ? Infinity : Math.hypot(player.x - this.preyX, player.z - this.preyZ);
@@ -1837,7 +1850,11 @@ class Enemy {
           const k = clamp((tt - W.startup * CONFIG.area.held) / 0.15, 0, 1);
           r.spin.rotation.z += Math.sin(tt * 38) * 0.025 * k; r.tip.rotation.x += Math.sin(tt * 31) * 0.015 * k;
         }
-        if (this.state === ES.WINDUP && !a.hits[this.hitIndex].echo) warn = clamp(tt / CONFIG.fx.windupGlowTime, 0, 1);   // an echo's tell is the gilt's own (js/gilt-echo.js)
+        // (pass 453, Batman parity) a blue glow shows exactly while the counter key turns the blow (counterOpen: a boss's from
+        // `lead` s before his strike, the one rule the counter reads); a red one through the wind-up, faded in
+        if (a.hits[this.hitIndex].echo) { /* an echo's tell is the gilt's own (js/gilt-echo.js) */ }
+        else if (canParryHit(a, this.hitIndex)) warn = counterOpen(this, counterWide(typeof Game !== 'undefined' ? Game.player : null)) ? 1 : 0;
+        else if (this.state === ES.WINDUP) warn = clamp(tt / CONFIG.fx.windupGlowTime, 0, 1);
         if (this.state === ES.WINDUP && a.heavy) heavy = clamp(tt / Math.max(a.hits[this.hitIndex].startup, 0.01), 0, 1);   // pass 96: the body warms through a heavy's wind-up
         break;
       }

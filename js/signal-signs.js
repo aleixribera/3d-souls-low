@@ -4,7 +4,7 @@
 // ============================================================================
 // The one colour language: blue, a counter turns it (tap the counter key); red, nothing does (dodge it, or jump a
 // sweep). A foe that is no boss shows the colour of the blow it winds up over its head, the Arkham counter sign, from
-// the wind-up's first frame until its strike is out; the same colour glows on its weapon (js/rig.js setWarning). A
+// the wind-up's first frame until its strike is out (pass 453: blue exactly the counter's window, js/combat.js counterOpen); the same colour glows on its weapon (js/rig.js setWarning). A
 // boss shows none over its head: its weapon's glow is its only sign (Aleix: "keep the bosses weapon glows as the only
 // signals"). The colour is the attack's `signal` and the hit's (canParryHit), never worked out here.
 // A training dummy shows none unless its def opts in (`signs`: Gull Rock's straw dummies, which teach the colours).
@@ -38,8 +38,9 @@ const signalSigns = (() => {
   // The colour a foe shows now, or null: 'blue' or 'red' while it winds up a blow or the blow is out.
   function signOf(e) {
     if (!e.alive() || e.npc || e.training && !e.def.signs || e.isBoss() || !e.attack || e.asleep) return null;
-    if (e.state !== ES.WINDUP && !(e.state === ES.ACTIVE && e.stateTime < S.hold)) return null;
-    return canParryHit(e.attack, e.hitIndex) ? 'blue' : 'red';
+    // (pass 453) blue exactly while the counter key turns it (counterOpen, the one rule); red over the same span
+    if (canParryHit(e.attack, e.hitIndex)) return counterOpen(e, counterWide(Game.player)) ? 'blue' : null;
+    return e.state === ES.WINDUP || e.state === ES.ACTIVE && e.stateTime < CONFIG.parry.hold ? 'red' : null;
   }
   function render(game) {
     make();

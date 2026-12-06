@@ -248,13 +248,18 @@ const CONFIG = {
     // Pass 308 (Aleix, 2026-12-04, the combat rework: "slower, committed attacks ... make the player question their
     // actions"): the string flows out into the run only near the end of its recovery (was 0.3) and steers less (was 4.5).
     momentum: { carryTime: 0.22, flowSteer: 3, flowOut: 0.8 },
-    // Commitment without stamina (pass 308, docs/combat-rework.md): a blow can be taken back into a dash or a deflect only
+    // Commitment without stamina (pass 308, docs/combat-freeflow.md "Kept from the Souls rework"): a blow can be taken back into a dash or a deflect only
     // in the first `feint` of its wind-up; past that its strike and follow-through are thrown, and the body is free again
     // from `cancelFrom` of its recovery (Aleix: responsive, no locked recovery; a dash or deflect pressed sooner is kept
     // and fires there). Bailing out of a recovery loses the string and an open counter, and a dash costs `bailCost` of a
     // charge more. A blow that touched nothing over-swings: its follow-through and recovery run `whiffMul` times as long.
     // Foes punish the recovery (CONFIG.enemy.punish).
-    commit: { feint: 0.25, cancelFrom: 0, whiffMul: 1.3, bailCost: 0.5 },
+    // (pass 453, Batman parity: "same rhythm, same rules, same forgiveness") A dodge cuts a blow short at once too, as
+    // Arkham's evade does: any wind-up (`feint` 1, was 0.25), the follow-through (`follow`) and the recovery; only the
+    // strike's own frames hold, and a dodge pressed in them comes out as they end. Bailing loses the string only (no
+    // `bailCost`, was 0.5 of a charge).
+    commit: { feint: 1, follow: true, cancelFrom: 0, whiffMul: 1.3, bailCost: 0,
+      armour: 0.3 },   // (pass 453) a heavy's wind-up keeps its armour from this share of it (pass 316; was the feint, now 1)
     // The clang (pass 316): a blow a guard turns (a shield, a mashed foe, a boss's counter stance) bounces the blade off.
     // The swing ends at once into its recovery, the string with it (no chain out of it, so a swing into a guard is the
     // thing to stop doing), the body is pushed back `push` m/s and the game holds `hitstop` s. A dash or a deflect still
@@ -278,7 +283,11 @@ const CONFIG = {
     // to `speed` m/s, turned straight at him, and stops `gap` m from his body (or where the blade's box centres, if
     // further); the wind-up's clock waits at its last step until the body arrives, for at most `wait` s. Arrived, it
     // stays put: no slide past him.
-    zip: { range: 7.5, cone: 1.1, angleWeight: 12, levelGap: 1.6, speed: 20, gap: 0.1, arrive: 0.12, wait: 0.42 },
+    // (pass 453, Batman parity; Aleix: "the reach of the attack is too far, a bit unrealistic, turn it down a little
+    // bit") `range` 5.5, was 7.5: still into a foe a few steps off, no longer across half a street.
+    // (pass 453, Aleix: "if any enemy is inside my attack range, target it") no cone: every foe within `range` is a
+    // target whatever the facing; the push only picks which (`angleWeight`).
+    zip: { range: 5.5, angleWeight: 12, levelGap: 1.6, speed: 20, gap: 0.1, arrive: 0.12, wait: 0.42 },
     // The vault (pass 408, docs/combat-freeflow.md "Inputs"): a dash pushed toward a foe whose body is within `range` m and
     // `cone` rad of the push goes over him: the dash passes through his body and the figure arcs `lift` m over it (drawn only).
     vault: { range: 2.6, cone: 0.6, lift: 1.25 },
@@ -298,7 +307,11 @@ const CONFIG = {
   // (pass 408, freeflow) The counter: on a foe that is no boss, a tap of the counter key turns a blue blow any time its
   // sign shows (its whole wind-up, `grace` s into the strike), from any side, within `counterRange` m of its body; the
   // foe reels open and the counter strike goes to it at once. A boss keeps the timed deflect (`lead`, `grace`, front only).
-  parry: { arm: 0.17, lead: 0.13, grace: 0.05, spamLock: 0.5, reach: 0.6, hitstop: 0.12, counterRange: 5,
+  // (pass 453, Batman parity; js/combat.js counterOpen) The counter window is the sign: a person's press counters a
+  // blow whose sign shows at that moment and nothing else (no `arm`, no `spamLock`: those stay for a bot's hands and
+  // Iron Stance). A foe's sign shows from his wind-up's first frame until `hold` s into the strike; a boss's blue glow
+  // from `lead` s before his strike (was 0.13, plus the 0.17 a press stayed armed) until `grace` s into it.
+  parry: { arm: 0.17, lead: 0.35, hold: 0.12, grace: 0.05, spamLock: 0.5, reach: 0.6, hitstop: 0.12, counterRange: 5,
            counterReel: 0.5, riposteTime: 1.1, riposteHitstop: 1.6, flashTime: 0.4, shakeTime: 0.22, shakeAmp: 0.08 },
   // The Finishing Blow (pass 100, js/finisher.js; it replaced the posture bar and executions). Each counter that lands
   // cracks the foe's guard, and the cracks stay until the Finishing Blow spends them (or the foe gives up the fight and
@@ -310,7 +323,7 @@ const CONFIG = {
     // Pass 312 (the combat rework; Aleix: "a timed deflect that breaks posture"): a string deflected to its last blow cracks
     // the guard too, so two whole exchanges (deflect and counter, twice) break it, not three; three cracks (was two,
     // counters alone).
-    // Pass 319 (docs/combat-rework.md fault 6): every deflect builds posture. A deflected blow fills `deflect` of a crack
+    // Pass 319 (docs/combat-freeflow.md "Kept from the Souls rework" fault 6): every deflect builds posture. A deflected blow fills `deflect` of a crack
     // (the string's last blow a whole one, as before), and a full share cracks the guard. A long string deflected blow by
     // blow breaks a guard sooner than one blow deflected; mashing the guard key gains nothing (the deflect's spamLock).
     deflect: 0.35,
@@ -428,7 +441,9 @@ const CONFIG = {
   death: { slowTime: 1.4, respawnDelay: 4.8, textDelay: 0.6, textFade: 2.2, hintDelay: 2.6 },
   debug: { slowMo: 0.25 },   // developer builds (#dev): F6 runs the game at this speed
   restartConfirmTime: 2.2,   // R must be pressed twice within this time to restart mid-fight
-  enemy: { hitstopScale: 0.0022, hitstopBase: 0.05, hitstopMax: 0.16, knockFriction: 7, accel: 14,
+  // `reel` (pass 453): m a countered foe that is no boss reels clear of the player (Enemy.reelReach), unless its def
+  // sets its own: its figure thrown back never draws inside the one who countered it.
+  enemy: { reel: 0.6, hitstopScale: 0.0022, hitstopBase: 0.05, hitstopMax: 0.16, knockFriction: 7, accel: 14,
            windupTrack: 0.7,   // fraction of the wind-up during which the enemy still turns
            counterArc: 1.0,    // a counter stance (a hit's `counter`, pass 55) turns blows from within this many rad of its front
            firstDelay: [0.6, 1.0],   // delay before a fresh enemy's first attack (an enemy can override)
@@ -1526,7 +1541,7 @@ const CONFIG = {
       stormColor: 0xa8ccff },
     // Freeflow's sign over a foe's head (pass 408, js/signal-signs.js): `size` m across, `lift` m over its drawn top,
     // swelling `grow` of its size by the strike; it stays `hold` s into the strike. Blue: countered; red: dodge or jump.
-    signalSign: { size: 0.55, lift: 0.3, grow: 0.35, hold: 0.12, pool: 12, blue: 0x3aa0ff, red: 0xff2a14 },
+    signalSign: { size: 0.55, lift: 0.3, grow: 0.35, pool: 12, blue: 0x3aa0ff, red: 0xff2a14 },
     // Floating astral prisms & light-lances (js/astral-prisms.js): pooled crystal diamonds, spinning rings, sightlines,
     // and firing lances. `eclipseColor` takes over once the caster enters a revealed/eclipse phase.
     astralPrisms: { pool: 16, color: 0x2cb4ff, core: 0xe6f8ff, eclipseColor: 0x9c46ff, eclipseCore: 0xf8e4ff,

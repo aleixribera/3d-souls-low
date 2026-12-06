@@ -1137,41 +1137,36 @@
     sim.press('roll'); sim.step(2);
     expect.ok(p.state === PS.ROLL, 'a charge came back');
   });
-  // Pass 308 (the combat rework, Aleix: "slower, committed attacks"): this test said pass 85's rule, a dash or a deflect
-  // out of the follow-through on. Now a blow is taken back only in its wind-up's first `feint`, and once thrown the body
-  // is free only from `cancelFrom` of its recovery; a blow that meets no one over-swings (`whiffMul`).
-  test('pass 308 commitment: a blow is taken back only early in its wind-up; a dash or deflect pressed in it is kept for its recovery, at a cost; a whiff runs long', () => {
+  // Pass 308 made a blow committed (taken back only early in its wind-up); pass 453 (Batman parity: "same forgiveness")
+  // gives the dodge Arkham's evade: it cuts a blow short in its wind-up, follow-through or recovery at once; only the
+  // strike's own frames hold, and a dodge pressed in them comes out as they end. A blow that meets no one over-swings.
+  test('pass 453 commitment: a dodge cuts a blow short at once but in its strike; a whiff runs long', () => {
     Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies(); sim.place(20, 0);
-    const p = Game.player, H = A.PLAYER_DEF.moveset.attacks.heavy, K = CONFIG.player.commit;
+    const p = Game.player, K = CONFIG.player.commit;
     const at = () => attackTimeline(p.attack, p.attackT), free = () => p.state === PS.IDLE || p.state === PS.WALK;
     p.flowPick = () => A.PLAYER_DEF.moveset.attacks.light;   // (pass 420) commitment, not the combo's pick: the attack key throws the plain light
-    sim.press('heavy'); sim.step(3); sim.press('roll'); sim.step(1);
-    expect.ok(p.state === PS.ROLL, `a dash early in the wind-up takes the blow back (${p.state})`);
-    sim.until(free, 2); sim.step(20);
-    sim.press('heavy'); sim.until(() => p.state === PS.ATTACK && at().phase === PHASE.STARTUP && at().p > K.feint + 0.05, 2);
+    sim.press('light'); sim.until(() => p.state === PS.ATTACK && at().phase === PHASE.STARTUP && at().p > 0.6, 2);
     sim.press('roll'); sim.step(1);
-    expect.ok(p.state === PS.ATTACK, `past the feint the wind-up is thrown (${p.state})`);
-    sim.until(() => p.state === PS.ATTACK && at().phase === PHASE.FOLLOW, 2); sim.press('roll'); sim.step(1);
-    expect.ok(p.state === PS.ATTACK, `no dash out of the follow-through (${p.state})`);
-    const charges = p.dashes; sim.until(() => p.state !== PS.ATTACK, 2);
-    expect.ok(p.state === PS.ROLL && p.attackT >= phaseSpan(H, 'recovery')[0] + H.recovery * K.cancelFrom - 0.02, `the kept dash comes out at the cancel point (${p.state}, ${p.attackT.toFixed(2)} s)`);
-    expect.ok(p.dashes < charges - 1 - K.bailCost * 0.8, `bailing out of a blow costs more of a charge (${charges.toFixed(2)} -> ${p.dashes.toFixed(2)})`);
+    expect.ok(p.state === PS.ROLL, `a dash late in the wind-up takes the blow back (${p.state})`);
     sim.until(free, 2); sim.step(20);
+    sim.press('light'); sim.until(() => p.state === PS.ATTACK && at().phase === PHASE.FOLLOW, 2);
+    const charges = p.dashes; sim.press('roll'); sim.step(1);
+    expect.ok(p.state === PS.ROLL && p.dashes > charges - 1 - 0.01, `a dash out of the follow-through at once, at one charge (${p.state}, ${charges.toFixed(2)} -> ${p.dashes.toFixed(2)})`);
+    sim.until(free, 2); sim.step(20);
+    // (pass 453, Batman parity) the counter is the sign: a press with no sign showing does nothing, and is never kept
     sim.press('light'); sim.until(() => p.state === PS.ATTACK && at().phase === PHASE.ACTIVE, 2);
     sim.press('block'); sim.step(1);
-    expect.ok(p.state === PS.ATTACK && p.buffer && p.buffer.action === 'block', `a deflect pressed in the strike is kept (${p.state})`);
-    sim.until(() => p.state !== PS.ATTACK, 2);
-    expect.ok(free() && p.deflect > 0 && at().phase === PHASE.RECOVERY, `and fires as the recovery opens, armed, with no held guard (pass 408) (${p.state}, ${p.deflect})`);
+    expect.ok(p.state === PS.ATTACK && !p.buffer && !(p.deflect > 0), `a counter pressed in the strike with no sign showing: the strike goes on, nothing kept or armed (${p.state}, ${p.buffer && p.buffer.action}, ${p.deflect})`);
     sim.until(free, 2); sim.step(20);
     // A light at the air: its follow-through and recovery run whiffMul as long.
     const L = A.PLAYER_DEF.moveset.attacks.light, h = L.hits[0];
     sim.press('light'); sim.step(1); const n = 1 + sim.until(() => p.state !== PS.ATTACK || at().done, 3);
     const want = h.startup + h.active + (h.follow + L.recovery) * K.whiffMul;
     expect.ok(p.whiffed && Math.abs(n * STEP - want) < 0.05, `a whiffed light takes ${(n * STEP).toFixed(2)} s (want ${want.toFixed(2)})`);
-    // A dash pressed late in a light's wind-up waits for the blow: its hitbox is live for at least one step first.
     sim.until(free, 2); sim.step(20);
-    sim.press('light'); sim.step(14); sim.press('roll');   // past the feint, within the buffer of the recovery
-    let out = false;
+    // A dash pressed in the strike waits for it: its hitbox is live for at least one step first.
+    sim.press('light'); sim.until(() => p.state === PS.ATTACK && at().phase === PHASE.ACTIVE, 2); sim.press('roll');
+    let out = !!p.hitbox;
     for (let i = 0; i < 60 && p.state === PS.ATTACK; i++) { sim.step(1); out = out || !!p.hitbox; }
     expect.ok(out && p.state === PS.ROLL, `the blow came out before the buffered dash (${p.state})`);
   });
@@ -1205,13 +1200,13 @@
     const e = sim.spawn('hollow', p.x, p.z + 3); quiet(e);
     const light = makeStrike(e.def.attacks.find(a => !a.heavy)), heavy = { ...light, heavy: true };
     sturdy(p);
-    sim.press('heavy'); sim.until(() => p.state === PS.ATTACK && at().phase === PHASE.STARTUP && at().p > K.feint + 0.05, 2);
+    sim.press('heavy'); sim.until(() => p.state === PS.ATTACK && at().phase === PHASE.STARTUP && at().p > K.armour + 0.05, 2);
     p.takeHit(light, e);
     expect.ok(p.state === PS.ATTACK, `the heavy goes on through a light hit (${p.state})`);
     p.takeHit(heavy, e);
     expect.ok(p.state === PS.STAGGER, `a heavy blow staggers it (${p.state})`);
     sim.until(free, 3); sim.step(20);
-    sim.press('light'); sim.until(() => p.state === PS.ATTACK && at().phase === PHASE.STARTUP && at().p > K.feint + 0.05, 2);
+    sim.press('light'); sim.until(() => p.state === PS.ATTACK && at().phase === PHASE.STARTUP && at().p > K.armour + 0.05, 2);
     p.takeHit(light, e);
     expect.ok(p.state === PS.HURT, `a light's wind-up is broken (${p.state})`);
   });
@@ -1239,19 +1234,49 @@
     expect.ok(log.includes('parry') && p.riposte > 0 && e.state !== ES.PARRIED && e.attack === combo, 'the first deflect opens a counter while the string continues');
     sim.until(() => e.hitIndex === 1, 1);
     expect.ok(p.hp === hp0, 'the turned cut never landed');
-    // The rest of the string, deflected: the last cut leaves it open, and a riposte follows.
-    log.length = 0; const n = deflectString(e, combo);
-    expect.ok(n >= 2 && e.state === ES.PARRIED && p.riposte > 0, `the last cut deflected opens it (${e.state}), a riposte is ready`);
-    sim.press('heavy'); sim.until(() => p.state === PS.ATTACK, 0.5);
-    expect.ok(p.state === PS.ATTACK && p.attack.id === 'heavy' && !p.payload.riposte, `heavy stays a normal heavy (${p.attack && p.attack.id})`);
+    // The rest of the string, deflected: the last cut leaves it open, and (pass 453) the counter strike comes out at once.
+    log.length = 0; const n = deflectString(e, combo), M = A.PLAYER_DEF.moveset;
+    expect.ok(n >= 2 && e.state === ES.PARRIED && p.state === PS.ATTACK && p.attack === M.attacks[M.counter.light],
+      `the last cut deflected opens it (${e.state}), the counter strike out with no second press (${p.attack && p.attack.id})`);
+    sim.until(() => p.isFree(), 2); sim.press('heavy'); sim.until(() => p.state === PS.ATTACK, 0.5);
+    expect.ok(p.state === PS.ATTACK && p.attack !== M.attacks[M.counter.light] && !p.payload.riposte, `heavy stays a plain blow, no counter (${p.attack && p.attack.id})`);
   });
-  test('pass 85 deflect: mashing the button deflects nothing (the spam lock)', () => {
+  // (pass 453, Batman parity: "the counter window is literally as long as the indicator is visible") A boss's blow is
+  // countered exactly while his blue glow shows: a press before it does nothing, a press while it shows turns the blow.
+  test('pass 453 counter window: the blue glow of a boss is the window, no earlier, no later', () => {
     Game.startFight('pillagerCaptain'); sim.begin(); sturdy(Game.player); log.length = 0;
-    const p = Game.player, e = Game.duel, combo = e.def.attacks.find(a => a.hits.length === 3);
+    const p = Game.player, e = Game.duel, combo = e.def.attacks.find(a => a.hits.length === 3 && canParryHit(a, 0));
     faceOff(e, p, 2); e.beginAttack(combo);
-    sim.until(() => e.state === ES.WINDUP && e.stateTime >= combo.hits[0].startup - 0.45, 2);
-    for (let i = 0; i < 10; i++) { sim.press('block'); sim.step(6); }
-    expect.ok(!log.includes('parry'), 'a press every 0.1 s through the blow deflects nothing');
+    const due = () => (combo.hits[0].startup - e.stateTime) / e.windupRate();
+    sim.until(() => e.state === ES.WINDUP && due() <= CONFIG.parry.lead + 0.15, 2);
+    expect.ok(!counterOpen(e), 'before the window: no glow');
+    sim.press('block'); sim.step(1);
+    expect.ok(!log.includes('parry'), 'a press before the glow deflects nothing');
+    sim.until(() => counterOpen(e), 1);
+    expect.ok(due() <= CONFIG.parry.lead + 1e-6 && due() > CONFIG.parry.lead - 0.05, `the window opens \`lead\` s before the strike (${due().toFixed(3)} s)`);
+    sim.step(2); sim.press('block'); sim.step(1);
+    expect.ok(log.includes('parry'), 'a press while it shows turns the blow at once');
+  });
+  // (pass 453, Batman parity: "pressing the counter automatically counters, no delay, no matter if the player is doing
+  // the attack animation") L on a foe's live blue sign cuts any blow short and counters in that same step.
+  test('pass 453 counter: instant out of a strike, the sign the whole window', () => {
+    Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies(); sim.place(12, 0);
+    const p = Game.player; sturdy(p); p.yaw = Math.PI / 2;
+    const dummy = sim.spawn('hollow', 14, 0, undefined, -Math.PI / 2), foe = sim.spawn('hollow', 12, 2.5, undefined, Math.PI);
+    const swing = foe.def.attacks.find(a => canParryHit(a, 0));
+    sim.move(1, 0); sim.press('light'); sim.until(() => p.state === PS.ATTACK && p.attackPhase() === PHASE.STARTUP, 1); sim.move(null);
+    foe.beginAttack(swing); sim.step(1);
+    expect.ok(signalSigns.signOf(foe) === 'blue' && counterOpen(foe), 'the sign shows from the first frames of the wind-up');
+    log.length = 0; sim.press('block'); sim.step(1);
+    expect.ok(log.includes('parry') && p.state === PS.ATTACK && p.attack.id === A.PLAYER_DEF.moveset.counter.light && p.zip && p.zip.e === foe,
+      `the blow cut short, the counter out at once, to the foe that swung (${log.join()}, ${p.attack && p.attack.id})`);
+    // the sign and the window end together: the last frame the sign shows still counters, the next it is gone
+    Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies(); sim.place(12, 0);
+    const q = Game.player; sturdy(q);
+    const f2 = sim.spawn('hollow', 12, 2.5, undefined, Math.PI); f2.beginAttack(swing);
+    let mismatch = 0;
+    for (let i = 0; i < 200 && f2.attack === swing; i++) { if ((signalSigns.signOf(f2) === 'blue') !== (counterTarget(q, [f2]) === f2)) mismatch++; sim.step(1); }
+    expect.ok(mismatch === 0, `the blue sign shows exactly while the counter turns the blow (${mismatch} steps differ)`);
   });
   test('pass 85 perfect dodge: a blow inside the dash opens a counter (a riposte)', () => {
     Game.startFight('pillagerCaptain'); sim.begin(); sturdy(Game.player); log.length = 0;
@@ -1866,21 +1891,20 @@
     p.grantAbilities([]); sim.step(1, 1);
     expect.ok(row.classList.contains('off'), 'no key held: hidden');
   });
-  test('input buffer: early mashing is dropped; a late press is kept and fires at the cancel point', () => {
+  test('input buffer: a late press is kept and fires at the cancel point; a dash from the follow-through waits for it', () => {
     Game.startLevel('test-training'); sim.begin();
     const p = Game.player, H = A.PLAYER_DEF.moveset.attacks.heavy, cancel = phaseSpan(H, 'recovery')[0];
-    // Pass 308: the start of a wind-up is the feint (a dash there takes the blow back), so the early press comes just past it.
-    sim.press('heavy'); sim.until(() => p.attackT > H.hits[0].startup * (CONFIG.player.commit.feint + 0.05), 60); sim.press('roll'); sim.step(2);
-    expect.ok(!p.buffer && p.state === PS.ATTACK, 'a dash pressed early in a heavy, past its feint, is dropped');
+    // (pass 453) a dash cancels any wind-up now (feint 1), so the early mashing is not dropped: it is taken at once, and the
+    // buffer below covers what waits for the cancel point.
+    sim.press('heavy'); sim.until(() => p.state === PS.ATTACK, 2);
     sim.until(() => p.state === PS.ATTACK && cancel - p.attackT < CONFIG.player.bufferWindow * 0.8, 120);
     sim.press('light'); sim.step();
     expect.ok(p.buffer && p.buffer.action === 'light', 'an attack pressed near the end is remembered');
     for (let i = 0; i < 90 && p.attack.id === 'heavy' && p.state === PS.ATTACK; i++) sim.step();
     expect.ok(p.state === PS.ATTACK && p.attack.id === 'light' && p.attackT < 0.05, 'the attack came out at the start of recovery');
+    // (pass 453, Arkham's evade) the follow-through gives way to a dash at once (CONFIG.player.commit.follow)
     sim.until(() => attackTimeline(p.attack, p.attackT).phase === PHASE.FOLLOW, 60); sim.press('roll'); sim.step();
-    expect.ok(p.state === PS.ATTACK && p.buffer && p.buffer.action === 'roll', 'a dash from the follow-through is kept for the cancel point (pass 308; was at once, pass 85)');
-    sim.until(() => p.state !== PS.ATTACK, 60);
-    expect.ok(p.state === PS.ROLL, 'and comes out there');
+    expect.ok(p.state === PS.ROLL, 'a dash from the follow-through cuts it at once');
     // A dash is shorter than the buffer window (pass 85): a press anywhere in it is kept, and chains into the next.
     sim.until(() => CONFIG.player.rollTime - p.stateTime < 0.2, 60); sim.press('roll');
     sim.until(() => p.state !== PS.ROLL, 60); sim.step();
@@ -2429,7 +2453,7 @@
     for (const code of ['KeyL', 'Mouse2', 'PadY']) {
       sim.step(30); log.length = 0;
       input.down(code); sim.step(2);
-      expect.ok(p.state !== PS.BLOCK && (p.deflect > 0 || log.includes('parry')), `${code} arms the counter (or counters the partner's blue swing at once, pass 408), no block (state ${p.state}, armed ${p.deflect}, ${log.join()})`);
+      expect.ok(p.state !== PS.BLOCK && (log.includes('deflectPress') || log.includes('parry')), `${code} is the counter (it counters the partner's blue swing at once, pass 408, or presses on nothing, pass 453), no block (state ${p.state}, ${log.join()})`);
       sim.step(20); expect.ok(p.state !== PS.BLOCK, `${code} held: still no block`);
       input.up(code); sim.step(2);
     }
@@ -3207,8 +3231,12 @@
     while (p.state !== PS.EXECUTE && tries++ < 8) {
       sim.until(() => e.state !== ES.PARRIED && e.state !== ES.WINDUP && e.state !== ES.ACTIVE && p.state === PS.IDLE, 4);
       faceOff(e, p, 2); e.beginAttack(combo); log.length = 0;
-      if (!deflectString(e, combo) || !(p.riposte > 0)) continue;
-      const before = e.cracks; sim.press('light');
+      if (!deflectString(e, combo)) continue;
+      // (pass 453) the last deflect of a boss's string opens him, and the counter strikes at once (Player.counterPress):
+      // no second press then; a counter still to come is pressed as before.
+      const auto = p.state === PS.ATTACK && !!(p.payload && p.payload.riposte);
+      if (!auto && !(p.riposte > 0)) continue;
+      const before = e.cracks; if (!auto) sim.press('light');
       sim.until(() => p.state === PS.EXECUTE || e.cracks > before, 1);
       counters++; hpAt = e.hp;
       // Pass 312: the string deflected to its last blow cracks it, and the counter again.
@@ -4065,7 +4093,8 @@
     const hang = r.anim ? Math.max(...r.anim.cloth.map(swing)) : 0;
     expect.ok(hang < 0.5, `and hangs again soon after (${hang.toFixed(2)} rad from plumb)`);
     sim.hold('block'); sim.step(3, 1);
-    expect.ok(r.spin.position.y < standHip - 0.05, `a deflect press braces the hips (${r.spin.position.y.toFixed(2)} of ${standHip.toFixed(2)} m)`);
+    // (pass 453) a counter press with no sign showing does nothing, not even a brace: only a live sign is countered
+    expect.ok(!(p.deflect > 0) && r.spin.position.y > standHip - 0.05, `a counter press on nothing does not brace (${r.spin.position.y.toFixed(2)} of ${standHip.toFixed(2)} m)`);
     p.deflectedBlow = { enemy: null, key: 'look' }; sim.step(4, 1);
     // (pass 363, no shield: was the pot-lid knocked up, pass 253) the free hand knocked off the blade's spine
     const O = ANIM_SETTINGS.offHand, gap = r.elbowL.localToWorld(new THREE.Vector3(...O.fist)).distanceTo(r.weapon.localToWorld(new THREE.Vector3(...O.guard)));

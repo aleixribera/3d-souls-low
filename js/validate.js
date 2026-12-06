@@ -634,8 +634,10 @@ function validateData({ visual = true } = {}) {
   need(num(LK.range) && num(LK.breakRange) && LK.breakRange >= LK.range && LK.edge && num(LK.edge.inset) && LK.edge.inset >= 0 && num(LK.edge.size) && LK.edge.size > 0,
     'CONFIG.lock: range and breakRange (m, breakRange the further) and edge { inset, size } (px).');
   const ZP = CONFIG.player.zip;   // (pass 408) the zip
-  need(ZP && ['range', 'cone', 'angleWeight', 'levelGap', 'speed', 'gap', 'arrive', 'wait'].every(k => num(ZP[k]) && ZP[k] >= 0) && ZP.speed > 0 && ZP.cone <= Math.PI && ZP.speed * CONFIG.step < PLAYER_DEF.radius + CONFIG.height.railThickness,
-    'CONFIG.player.zip needs range, cone (rad, to pi), angleWeight, levelGap, gap, arrive, wait (0 or more) and a speed above 0 that moves less than a body and a rail in a step (no tunnelling).');
+  need(num(CONFIG.enemy.reel) && CONFIG.enemy.reel >= 0 && CONFIG.enemy.reel <= 1, 'CONFIG.enemy.reel: m a countered foe reels clear (pass 453), 0 to 1.');
+  need(['lead', 'hold', 'grace'].every(k => num(CONFIG.parry[k]) && CONFIG.parry[k] >= 0), 'CONFIG.parry: lead, hold and grace (s, 0 or more): the counter window and its sign (pass 453).');
+  need(ZP && ['range', 'angleWeight', 'levelGap', 'speed', 'gap', 'arrive', 'wait'].every(k => num(ZP[k]) && ZP[k] >= 0) && ZP.speed > 0 && !('cone' in ZP) && ZP.speed * CONFIG.step < PLAYER_DEF.radius + CONFIG.height.railThickness,
+    'CONFIG.player.zip needs range (no cone since pass 453: any foe in reach is a target), angleWeight, levelGap, gap, arrive, wait (0 or more) and a speed above 0 that moves less than a body and a rail in a step (no tunnelling).');
   const VT = CONFIG.player.vault;
   need(VT && ['range', 'cone', 'lift'].every(k => num(VT[k]) && VT[k] > 0), 'CONFIG.player.vault needs range (m), cone (rad) and lift (m), all above 0.');
   need(num(LK.side) && LK.side >= 0 && LK.side < Math.PI / 2 && num(LK.sideFlip) && LK.sideFlip >= 0,
@@ -1532,6 +1534,8 @@ function validateData({ visual = true } = {}) {
     const Ar = CONFIG.enemy.armour, Rb = CONFIG.player.rebound;   // pass 316: hyper-armour and the clang
     need(Ar && num(Ar.from) && Ar.from >= 0 && Ar.from <= 1 && num(Ar.recoil) && Ar.recoil >= 0 && Rb && [Rb.push, Rb.hitstop, Rb.time].every(v => num(v) && v >= 0) && Rb.time > 0 && num(Fx.clangRecoil) && Fx.clangRecoil >= 0,
       'CONFIG.enemy.armour: from 0 to 1, recoil 0 or more; CONFIG.player.rebound: push, hitstop 0 or more, time above 0; CONFIG.fx.clangRecoil 0 or more.');
+    const Cm = CONFIG.player.commit;   // pass 453: a heavy's wind-up keeps its armour from this share of it
+    need(num(Cm.armour) && Cm.armour >= 0 && Cm.armour <= 1, 'CONFIG.player.commit.armour: from 0 to 1.');
     const Bp = CONFIG.enemy.press;   // pass 90: every boss presses harder
     need(Bp && num(Bp.rest) && num(Bp.chain) && Bp.rest >= 1 && Bp.rest <= 2 && Bp.chain >= 1 && Bp.chain <= 2, 'CONFIG.enemy.press: rest and chain from 1 to 2.'); }
   { const D = CONFIG.hud.damageNumbers;   // the Ability Grounds' damage numbers

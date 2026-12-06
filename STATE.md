@@ -8,7 +8,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 459 (places 2: Frostgate, Wreck Throne): parked on `wip/pass-459`.
 - 460 (places 2): parked on `wip/pass-460`.
 - 457 (notes 5-6): parked on wip/pass-457 (CONTINUE-pass-457.md).
-- 453 (Batman parity): parked on `wip/pass-453`.
+- 453 (Batman parity combat): met; blue=window, instant counter, 5.5m 360-zip, E+STUN, throwClear+corpse sep.
 - 455 (few scenes): met; fight intros & gr-boat cut, 1-shot openings, first-view skip, wayOn glow; reader PASS.
 - 447 (S5 Starspire): parked on `wip/pass-447`.
 - 458 (Freeflow 8-9): met.
@@ -23,14 +23,14 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 436 (S5 Wreck Throne): playable; fresh-play clean; not a reskin. Open: places, music.
 - 433 (S5 Aurel): playable. Open: zfight (460).
 - 431 (S5 Frostgate): playable (the drill); fresh-play clean; not a reskin. Open: line wraps on the call, places, music.
-- 432+445 (S5 Gust Strait, 2 of 2): met; not a reskin. Open: music.
+- 432+445 (S5 Gust Strait): met; open: music.
 - 422+430 (Freeflow tutorial, Corvel proof): part. Judge played (`tools/judge-play.cjs`): TUTORIAL, VERBS, FUN pass; CLEAR fail (crowd camera).
 - 412+421+429+450 (Freeflow camera): open fights met; 429: wall-pinned unseen blows 12/55 -> 3/63; 450 parked (`wip/pass-450`).
 - 415+423+427 (S5 Hushfall): to the Warden; places cut (427): basalt tops, column cliffs, red huts; reader FAIL, no sea drop (BACKLOG).
-- 378 (Combat, note 11): judges 6/6/6; stance and thrust cut (BACKLOG).
+- 378 (Combat, note 11): judges 6/6/6; stance/thrust cut (BACKLOG).
 - Story: S1-S3, S7 met; S4 under way; S5 recipe met (365); S5 tools (366); foe moves met (374).
 - Notes 12-13 part (283): no gates, ways lit, goal glow (`tests/way-finding.cjs`); open: reader 7/13, squares.
-- 426 (Corvel's foes, 1 of 2): Thug crowds, door Brute out; Hauler WALL fixed, FUN pass (430).
+- 426 (Corvel foes): Thug crowds, Hauler WALL fixed, FUN pass (430).
 - S4 left: notes 11-13, 15; judges; popup. UI style met (323).
 - S4b: Antlered Hunger (288, 375, 379), Bertil (289, 358), King's Blade (442), Ostrey (435 `wip/pass-435`), Hollis (439 FAIL), Oswin (448). 8 to go.
 - 451 (Speed P1): met (v7.311.0, Aleix: merge as it is).

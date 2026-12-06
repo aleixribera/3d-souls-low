@@ -86,6 +86,7 @@ const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
     // A pad's press arrives on the next frame's poll: true once it is buffered (a few frames at most), false after 2 s.
     const arrives = action => page.waitForFunction(a => input.peek(a), action, { timeout: 2000, polling: 'raf' }).then(() => true, () => false);
     // One action by the scheme's own input, then what the player did.
+    const COUNTER_EVENTS = ['deflectPress', 'parry'];   // (pass 453) a counter that lands shows 'parry', one that only arms 'deflectPress'
     async function act(name, press, want) {
       let r, s, ok;
       for (let attempt = 0; attempt < 2 && !ok; attempt++) {   // a second go only if the Harpooner's blow cut the first short
@@ -94,9 +95,9 @@ const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
         // up to 0.5 s of game time for the move to show (12 frames before: a buffered press that waited out a recovery
         // missed it on a fast PC, and on software GL 12 frames were up to 60 steps)
         await page.evaluate(want => new Promise(res => { const end = input.clock + 0.5, rec = window.__rec;
-          (function f() { want.state && rec.states.has(want.state) || want.event && rec.events.has(want.event) || !want.state && !want.event || input.clock >= end ? res() : requestAnimationFrame(f); })(); }), want);
+          (function f() { want.state && rec.states.has(want.state) || want.event && [].concat(want.event).some(ev => rec.events.has(ev)) || !want.state && !want.event || input.clock >= end ? res() : requestAnimationFrame(f); })(); }), want);
         s = await seen();
-        ok = want.state ? s.states.includes(want.state) : want.event ? s.events.includes(want.event) : r === true;
+        ok = want.state ? s.states.includes(want.state) : want.event ? [].concat(want.event).some(ev => s.events.includes(ev)) : r === true;
         if (!ok && !s.states.some(x => x === 'hurt' || x === 'stagger')) break;
       }
       check(ok, `${name}: ${JSON.stringify(want)} (states ${s.states.join(' ')}; events ${s.events.join(' ') || '-'})`);
@@ -183,7 +184,7 @@ const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
     }, walk.home);
     const key = code => async () => { await page.keyboard.down(code); await frames(3); await page.keyboard.up(code); };
     await act('J attacks', key('KeyJ'), { state: PS_ATTACK() });
-    await act('L counters', key('KeyL'), { event: 'deflectPress' });
+    await act('L counters', key('KeyL'), { event: COUNTER_EVENTS });
     await act('Shift dodges', key('ShiftLeft'), { state: 'roll' });
     await act('Space jumps', key('Space'), { state: 'jump' });
     await act('E stuns', async () => { await page.keyboard.down('KeyE'); await frames(2); await page.keyboard.up('KeyE'); }, { state: PS_ATTACK() });   // (pass 420) the stun is a blow
@@ -208,7 +209,7 @@ const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
       fake: !/\[native code\]/.test(Function.prototype.toString.call(Element.prototype.requestPointerLock)), webdriver: navigator.webdriver, mode: Game.mode }));
     check(lock.held && lock.fake && lock.webdriver && lock.mode === 'play', `the click takes the page's own pointer lock, never the real one (${JSON.stringify(lock)})`);
     await act('LMB attacks', click(0), { state: PS_ATTACK() });
-    await act('RMB counters', click(2), { event: 'deflectPress' });
+    await act('RMB counters', click(2), { event: COUNTER_EVENTS });
     await act('Middle button stuns', async () => { await mouse('mousedown', 1); await frames(2); await mouse('mouseup', 1); }, { state: PS_ATTACK() });
     await act('Shift dodges', key('ShiftLeft'), { state: 'roll' });
     await act('Space jumps', key('Space'), { state: 'jump' });
@@ -217,7 +218,7 @@ const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
     for (let i = 0; i < 10; i++) { await mouse('mousemove', 0, { movementX: 60, movementY: 0 }); await frames(1); }
     b = await pos();
     check(Math.abs(angDiff(a.yaw, b.yaw)) > 0.2 && !(await page.evaluate(() => Game.lock)), `the mouse turns the camera (${angDiffN(a.yaw, b.yaw).toFixed(2)} rad), any lock let go`);
-    await tips('mouse', ['AttackLMB', 'CounterRMB', 'StunMiddle mouse', 'DodgeShift']);
+    await tips('mouse', ['AttackLMB', 'CounterRMB', 'Stune', 'DodgeShift']);   // (pass 453) E taught, the middle button not
     await restsAndEasesBack('mouse', async () => { for (let i = 0; i < 6; i++) { await mouse('mousemove', 0, { movementX: -60, movementY: 0 }); await frames(1); } });
     await page.evaluate(() => document.exitPointerLock());
     // leaving the lock pauses, as Escape does, once the browser reports it; then play resumes
@@ -236,7 +237,8 @@ const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
     b = await pos();
     check(Math.hypot(b.x - a.x, b.z - a.z) > 0.8, `the left stick moves (${Math.hypot(b.x - a.x, b.z - a.z).toFixed(2)} m)`);
     await act('X attacks', pad('x'), { state: PS_ATTACK() });
-    await act('Y counters', pad('y'), { event: 'deflectPress' });
+    // (pass 453) the counter is instant: a press on a blue sign lands it ('parry'); with no sign it only arms ('deflectPress')
+    await act('Y counters', pad('y'), { event: COUNTER_EVENTS });
     await act('B dodges', pad('b'), { state: 'roll' });
     await act('A jumps', pad('a'), { state: 'jump' });
     await act('RT stuns', async () => { await btn(PAD.rt, true); await frames(4); await btn(PAD.rt, false); }, { state: PS_ATTACK() });

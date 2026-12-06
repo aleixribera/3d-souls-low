@@ -1016,7 +1016,7 @@ globalThis.host = (() => {
     // but must never cancel an unrelated new move on everybody else's screen.
     sleeping = false;
     const opened = hit === a.hits.length - 1 || !e.isBoss();   // (pass 408) a counter opens a foe that is no boss at once
-    if (opened && e.netAttack === msg.serial) e.getParried();
+    if (opened && e.netAttack === msg.serial) { e.getParried(); e.throwClear(p); }   // (pass 453) thrown clear, as in the page
     // Every deflect builds posture, the string's last blow a whole crack (passes 312, 319), once a blow however many
     // players deflect it.
     // Every blow of the attack already counted is kept (a late claim for an earlier blow counts nothing).

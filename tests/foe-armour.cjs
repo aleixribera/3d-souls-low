@@ -1,5 +1,5 @@
 'use strict';
-// Hyper-armour on a committed swing (pass 316, CONFIG.enemy.armour; docs/combat-rework.md): past `from` of its wind-up and
+// Hyper-armour on a committed swing (pass 316, CONFIG.enemy.armour; docs/combat-freeflow.md "Kept from the Souls rework"): past `from` of its wind-up and
 // through its strike, a foe keeps its swing through light blows (damage lands, no flinch, no stagger, its poise never
 // broken that way); a heavy-tier blow still breaks its poise and staggers it; early in the wind-up a light blow flinches
 // it out of the swing. And the clang on a shield: no flash on the body, a small rock. Runs the shared simulation, so

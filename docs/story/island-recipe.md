@@ -127,7 +127,7 @@ Node only (no browser):
 - **Foes hold their ground** with attacks, blocks and parries, never by stepping just out of reach (note 12). Check:
   a scripted fight per type: no back-off out of reach more than once per 10 s (a ranged foe keeping its distance and
   a dash on its tell excepted).
-- **Timings** (`docs/combat-rework.md`): a quick attack's wind-up short but always readable, a heavy one clearly
+- **Timings** (`docs/combat-freeflow.md "Kept from the Souls rework"`): a quick attack's wind-up short but always readable, a heavy one clearly
   longer, a breather after each, tuned by play. Nothing hurts
   unseen. Each mark over a foe is explained where it first shows, or cut (note 6).
 - **Fight sizes:** the island's call under freeflow: crowds around a few specials, sized by the place and the fight

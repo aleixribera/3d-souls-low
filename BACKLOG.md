@@ -55,19 +55,19 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 - Camera (343): Brann's deck brazier needs a box (`docs/camera.md`).
 - Found (211, 217): spikes no flinch (`loseHp`); kicked barrels pass solids; kit blows no damage credit online.
 
+- Open (pass 453): boss parried/chase figure reach overlap (harrow, kindlingTree); multi-counter; 0.2m corpse attack lean.
+- Call (pass 453, Batman parity, mechanics against Arkham's core set, `docs/combat-freeflow.md`): no ground takedown
+  yet (Arkham's finish on a downed foe); a perfect dodge opens a "counter" on J; dashes run on charges: cut them if
+  the post-tutorial reader can't explain them.
 - Found (2026-12-05, game-feel guides; measure with `tools/feel-compare.cjs` first):
   1. Enemy wind-ups make no sound: `attackStart` reaches only the HUD (`js/hud.js`); swings sound at ACTIVE
      (`js/audio.js` attackPhase). A short rising cue on the wind-up, pitched by size, so new players learn timing by ear.
-  2. Struck bodies barely react, bosses not at all (`js/impact.js` jitter only): a drawing-only squash pop on the rig
-     (about 1.06/0.94 over 0.15 s along the blow), bigger for heavy blows.
-  3. Screen shake is a fresh random offset each frame, the strongest wins (`js/game.js` shake, `js/game-view.js`):
-     trauma (events add, decays) with shake = trauma squared, from summed sines, biased along the blow.
-  4. Light blows pause the whole world (`js/game.js`); guides: shorter, attacker and target only (as `js/lobby-sim.js`).
-  5. Sound ignores slow motion (`js/dodge-moment.js`, `js/kill-moment.js`): drop pitch and close the mix low-pass a
-     little while they run.
-  6. Camera motion is on or off (`js/input.js` cameraMotion): a 0-100 % slider, so new players turn it down, not off.
-  7. Music: the island and boss tracks are in (`js/music.js`); next, a sting on `bossPhase` and a layer that rises
-     with the fight (low health, posture break).
+  2. Struck bodies barely react, bosses not at all (`js/impact.js` jitter only): a drawn squash pop along the blow.
+  3. Screen shake is fresh random offsets, the strongest wins: trauma squared from summed sines, along the blow.
+  4. Light blows pause the whole world: shorter, attacker and target only (as `js/lobby-sim.js`).
+  5. Sound ignores slow motion (`js/dodge-moment.js`, `js/kill-moment.js`): lower pitch, low-pass.
+  6. Camera motion: a slider, not on/off (`js/input.js` cameraMotion).
+  7. Music: a sting on `bossPhase`, a layer that rises with the fight.
 
 ## Menus
 - Deferred (pass 228's design-audit, `docs/design-audit/2026-12-03b.md`): F07 (Tutorial buried in More), F08 (which

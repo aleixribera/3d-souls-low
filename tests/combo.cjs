@@ -148,7 +148,7 @@ function swing(p, action, mv = null) {
   sim.start('arena', 'hollow', ['rogue']);
   const [thug, dummy] = sim.inspect().Game.enemies; [thug, dummy].forEach(still); dummy.training = true;
   const p = body(); p.x = 0; p.z = 0; p.y = thug.y; p.yaw = 0;
-  thug.x = 0; thug.z = 6; dummy.x = 1.4; dummy.z = 1.6; dummy.y = thug.y;   // the thug straight ahead and far, the dummy near, off to the side
+  thug.x = 0; thug.z = 5; dummy.x = 1.4; dummy.z = 1.6; dummy.y = thug.y;   // the thug straight ahead and far, the dummy near, off to the side
   const push = { x: 0, z: 1, has: true };
   assert.equal(p.zipTarget(push, [thug, dummy]), thug, 'pushed at the thug, the blow goes to him, not the nearer dummy');
   p.combo = K.takedown;

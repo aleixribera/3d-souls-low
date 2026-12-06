@@ -43,6 +43,40 @@ line. The work keeps going until that check passes, not until a list is done.
   the moment play resumes, no release and re-press. Check: a scripted play holds W through a scene and moves at once.
 - **Movement like Arkham:** running, turning, stopping, vaulting low cover, dropping and climbing ledges, the dodge
   and the vault over foes, all with Arkham's momentum and flow; the camera follows it the same way.
+- **Built (pass 453, combat):**
+  - The sign is the window: one rule, `counterOpen` (`js/combat.js`), read by the sign over a foe's head
+    (`js/signal-signs.js`), a boss's blue weapon glow (`Enemy` render) and the counter itself. A foe's sign shows from
+    his wind-up's first frame to a beat into the strike; a boss's blue glow comes on `CONFIG.parry.lead` before his
+    strike (red glows stay through the wind-up: dodge it). A person's press with no sign does nothing: no arming, no
+    spam lock (those stay for a bot's hands and Iron Stance).
+  - Instant: `Player.counterPress` runs before the input buffer; L on a live sign cuts a strike, a combo move, its
+    follow-through or recovery, a dash or a landing short and counters in the same step. A boss's string opened by
+    it gets the counter strike with no second press too.
+  - The dodge is Arkham's evade: it cuts a blow short at once too, except the strike's own frames (`CONFIG.player.commit`).
+  - Zip reach shortened (`CONFIG.player.zip.range`), and no cone: any foe in reach is a target whatever the facing
+    (`tests/freeflow-zip.cjs` presses facing away). A countered foe reels clear of the player, every foe that is no
+    boss (`CONFIG.enemy.reel`, a def's `reel` overrides), and the counter's zip stops short of the reel. Prompts and the help panel teach E for the stun, never the middle
+    button (`TAUGHT_MOUSE`, `js/input.js`); it still works.
+  - The three-counter route to the Finishing Blow: Main's own trial, apart from this work; pass 453 left it as it was.
+  - The tutorial teaches the stun on its own (a STUN step on the thug before TAKEDOWN): a post-tutorial reader knew E
+    only as the takedown, so the Powder Monkey's horn, Odo's cut swing and a low-combo E were guesses. The counter card
+    says it works mid-attack.
+  - Tests: in-page `pass 453`, `pass 85 deflect`, `counter:`, `Gull Rock course`, `Showcase`; `tests/input-schemes-browser.cjs`.
+- **The mechanics against Arkham's core set (pass 453):**
+
+  | Arkham | Ours | Call |
+  |---|---|---|
+  | Strike, freeflow between foes | J zips into the foe pushed toward; the combo picks each move | keep |
+  | Counter on the sign | L while blue shows, instant, any time | reshaped (453) |
+  | Evade, vault over a foe | Shift dodges (cuts a blow short); toward a foe vaults him | reshaped (453) |
+  | Can't-counter attacks | red: dodge or jump | keep |
+  | Cape stun | E | keep |
+  | Combo takedown | E with the combo ready | keep |
+  | Ground takedown | none yet | BACKLOG |
+  | (none) | rally: hitting back wins lost health back | keep (VISION: no magic healing) |
+  | (none) | lanterns, the bosses' Finishing Blow | keep (checkpoints; a boss's payoff) |
+  | (none) | a perfect dodge opens a J "counter"; dash charges | to the reader's check (BACKLOG) |
+
 - **Check:** the pass records the same scenes (a crowd fight with counters mid-combo, a run across a level) in our
   game, and a blind judge given reference clips or descriptions of Arkham's combat and movement names nothing that
   plays differently in the core loop (weapons and looks aside). Its worst gap is the next pass's first job.
@@ -240,6 +274,17 @@ should be very well supported, copy Batman and Shadow of War inputs").
   in a crowd and names none as a chore; the door Brute's replacement gets three fresh judges asked "fun or annoying?".
 - Built (pass 426): `docs/story/corvel-foes-freeflow.md` "As built"; Corvel's nine fights are crowds of Dock Thugs round
   the Harpooner, the Anchor Hauler, the Powder Monkey and Odo; no Corvel foe has a guard or punishes the back.
+
+## Kept from the Souls rework (passes 308-331)
+
+The rework before freeflow (`git show e990e54b:docs/combat-rework.md`) left these in the code, still live:
+- Foes' wind-ups always readable: no blow under a clear warning (`tests/corvel-kinds.cjs` and the islands' figure tests).
+- A foe's committed swing holds through light blows (hyper-armour, `CONFIG.enemy.armour`, `tests/foe-armour.cjs`).
+- Hit reactions by a blow's weight (`CONFIG.enemy.react`, `tests/hit-reactions.cjs`); a guard turns a blow with a
+  clang and the blade bounces (`CONFIG.player.rebound`).
+- Every counter builds a foe's posture; three cracks and the next counter is the Finishing Blow
+  (`CONFIG.finisher`, `tests/deflect-posture.cjs`).
+- Whiffs over-swing (`CONFIG.player.commit.whiffMul`); foes punish a recovery (`CONFIG.enemy.punish`).
 
 ## Order
 

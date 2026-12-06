@@ -1,6 +1,6 @@
 'use strict';
 // Stills of one exchange at the game's camera, lined up on the step the player's blow meets the foe (pass 316, the guard
-// clang and the foes' armour; docs/combat-rework.md). The page's own test clock (`__arena.tests.sim`, seeded) runs the
+// clang and the foes' armour; docs/combat-freeflow.md "Kept from the Souls rework"). The page's own test clock (`__arena.tests.sim`, seeded) runs the
 // fight step by step, so two builds give frames of the same moment. Camera motion off (its kicks would move the
 // picture between builds). Scenes:
 //   clang   a light blow into a Shield Warden's raised shield

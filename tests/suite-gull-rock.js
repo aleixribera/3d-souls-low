@@ -109,6 +109,16 @@
       steps('takedown', 3);
     },
     rally: () => { const e = nearest(); approach(e); for (let i = 0; i < 4 && here('rally'); i++) { sim.press('attack'); sim.seconds(0.6); } steps('rally', 1.5); },
+    // (pass 453) the dock thug dazed once by the stun key, the combo low
+    stun: () => {
+      for (let i = 0; i < 40 && here('stun'); i++) {
+        const e = Game.enemies.find(e => !e.training && e.alive()); if (!e) break;
+        if (Math.hypot(e.x - P().x, e.z - P().z) > 3) approach(e);
+        sim.move(e.x - P().x, e.z - P().z); sim.press('stun'); sim.step(3); sim.move(null);
+        sim.until(() => P().isFree(), 1.5);
+      }
+      steps('stun', 1);
+    },
   };
   const lastLive = () => course.steps().indexOf(course.live().at(-1));
   // The driver as tools/gull-rock-play.cjs uses it: does the step on screen, true once it is done.
@@ -120,7 +130,7 @@
     const ids = Game.enemies.map(e => e.def.id);
     expect.ok(ids.length === 3 && ids.every(i => i === 'strawDummy') && Game.enemies.every(e => e.training), `only the yard's dummies (${ids})`);
     expect.ok(Game.zones.length === 0 && L().rooms.filter(r => !r.unseen).length === 1 && !L().lessons, 'one place, no fights, no lesson cards but the course');
-    expect.ok(course.steps().join() === 'move,attack,counter,dodge,jump,mixed,rally,takedown', `the course, in order (${course.steps()})`);
+    expect.ok(course.steps().join() === 'move,attack,counter,dodge,jump,mixed,rally,stun,takedown', `the course, in order (${course.steps()})`);
     sim.until(() => !storyCutscene.active, 10); Game.loading = 0; sim.step(2); Game.render(1, CONFIG.step);
     expect.ok(at() === 'move' && $('lesson').classList.contains('show') && $('lessonTitle').textContent === 'MOVE', `MOVE first, on the card (${at()})`);
   }));
@@ -220,7 +230,7 @@
     sim.until(() => { if (at() !== 'rally') return true; low = Math.min(low, P().rally); return false; }, CONFIG.course.done + 1);
     expect.ok(low >= g0 - 1e-6, `the grey held through the seal (${g0.toFixed(1)} to ${low.toFixed(1)})`);
     sim.step(2);
-    expect.ok(P().rally < 1e-6 && P().hp < P().maxHp, `the takedown's wound is plainly lost, its heal to come (grey ${P().rally.toFixed(1)}, hp ${P().hp})`);
+    expect.ok(P().rally < 1e-6 && at() === 'stun', `(pass 453) the stun step next, its bar fresh with no grey (${at()}, grey ${P().rally.toFixed(1)}, hp ${P().hp})`);
   }));
 
   // (pass 430, the fresh judge) a dummy at the player's elbow, plain on screen beside him, swings: the course reads what

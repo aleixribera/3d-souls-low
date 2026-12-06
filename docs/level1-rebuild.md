@@ -45,4 +45,4 @@ What still holds: big open places, linear, foes with mechanics of their own, a s
   out at the earliest cancel point, at a cost.~~ (replaced: the counter is instant, `docs/combat-freeflow.md` "Batman parity")
 - ~~A timed deflect that breaks posture stays~~ (the counter on blue replaces it). Repeated attacks are punished, and foes are never dumb.
 - Bosses: heavy attack reworks. Movesets may be redesigned so bosses don't all fight alike.
-- Design notes and progress: `docs/combat-rework.md`.
+- Design notes and progress: `docs/combat-freeflow.md "Kept from the Souls rework"`.

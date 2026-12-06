@@ -16,6 +16,8 @@ const RUN_KEEPS = new Set([PS.IDLE, PS.WALK, PS.ROLL, PS.JUMP, PS.FALL]);   // s
 // couple of takedowns' worth of blows. Drawing reads it; the fight never does.
 function comboFlow(p) { return Math.min(1, ((p && p.combo) || 0) / (2.5 * CONFIG.combo.takedown)); }
 
+// The states the counter key cuts short at once (Player.counterPress): free, mid-blow, mid-dash, landing, a bot's guard.
+const COUNTER_FROM = new Set([PS.IDLE, PS.WALK, PS.ATTACK, PS.ROLL, PS.LAND, PS.BLOCK]);
 class Player {
   constructor(def, x, z, yaw, y = 0) {
     this.def = def;
@@ -197,7 +199,7 @@ class Player {
   isCommitted() {
     if (this.state === PS.ATTACK) {
       const tl = attackTimeline(this.attack, this.attackT), a = this.attack;
-      return tl.phase === PHASE.ACTIVE || (tl.phase === PHASE.STARTUP && (a.feel === 'heavy' || !!a.charge) && (this.charge === 1 || tl.p >= CONFIG.player.commit.feint));
+      return tl.phase === PHASE.ACTIVE || (tl.phase === PHASE.STARTUP && (a.feel === 'heavy' || !!a.charge) && (this.charge === 1 || tl.p >= CONFIG.player.commit.armour));
     }
     return this.state === PS.JUMP_ATTACK && !!this.hitbox;
   }
@@ -348,7 +350,8 @@ class Player {
   cancellable() {
     if (this.state !== PS.ATTACK || this.charge === 1) return false;
     const K = CONFIG.player.commit, tl = attackTimeline(this.attack, this.attackT);
-    if (tl.phase === PHASE.STARTUP) return tl.hitIndex === 0 && tl.p < K.feint;
+    if (tl.phase === PHASE.STARTUP) return K.feint >= 1 || tl.hitIndex === 0 && tl.p < K.feint;
+    if (tl.phase === PHASE.FOLLOW) return !!K.follow;   // (pass 453) Arkham's evade: the follow-through gives way too
     return tl.phase === PHASE.RECOVERY && tl.p >= K.cancelFrom;
   }
   // A deflect press (block, or the old parry action a bot's hands still press): armed for CONFIG.parry.arm s, unless a
@@ -362,6 +365,31 @@ class Player {
   armDeflect() {
     if (this.deflectLock <= 0) { this.deflect = CONFIG.parry.arm; events.emit('deflectPress', { player: this }); }
     this.deflectLock = CONFIG.parry.spamLock;
+  }
+  // The counter is instant (pass 453, Batman parity; Aleix: "pressing the counter automatically counters, no delay, no
+  // matter if the player is doing the attack animation"). The counter key pressed while a blow's blue sign shows
+  // (counterTarget: the sign is the window, js/combat.js counterOpen) turns it at once, whatever the body is doing (a
+  // strike, a combo move, its recovery, a dash, a landing): no queue, no cancel point. A foe that is no boss reels and
+  // the counter strike goes to him in this same step; a boss's blow is parried, and the last of his string opens him to
+  // the same counter strike.
+  // A person's press with no sign showing does nothing (the sign is the whole window); a bot's hands still arm a
+  // deflect (pressDeflect). True when the counter took this step.
+  counterPress(mv, enemies) {
+    if (!this.ctl || !this.ctl.peek || !(this.ctl.peek('block') || this.ctl.peek('parry')) || !this.alive() || !COUNTER_FROM.has(this.state) || this.blink || this.rewind || this.dive) return false;
+    const person = typeof input !== 'undefined' && this.ctl === input;
+    if (!person && !this.isFree() && this.state !== PS.BLOCK) return false;   // a bot's hands keep their old reach (the balance tools' players)
+    const target = typeof Game !== 'undefined' && enemies ? counterTarget(this, enemies) : null;
+    if (!target) { if (person) { this.ctl.consume('block'); this.ctl.consume('parry'); events.emit('deflectPress', { player: this, miss: true }); } return false; }
+    this.ctl.consume('block'); this.ctl.consume('parry');
+    if (this.state === PS.ATTACK && this.attackPhase() !== PHASE.RECOVERY) this.comboFrom = null;   // a blow cut short chains nothing
+    this.hitbox = null; this.zip = null; this.buffer = null; this.chainPose = null; this.charge = 2;
+    if (this.state !== PS.IDLE && this.state !== PS.WALK) this.setState(PS.IDLE);
+    const opened = deflectBlow(Game, this, target, true), M = this.def.moveset; this.autoCounter = null;
+    // the counter strike, a boss's too once his string is open (Arkham: the counter press is the blow): no second press.
+    // A boss's blow turned mid-string leaves the string going: the counter waits, open, so the next blow is turned too.
+    if (opened && target.alive() && this.riposte > 0 && M.counter && M.counter.light && (!target.isBoss() || target.state === ES.PARRIED))
+      this.startAttack(M.attacks[M.counter.light], mv, null, enemies);
+    return true;
   }
   // A blow bailed out of into a dash or a deflect (pass 308, CONFIG.player.commit.bailCost): the string is lost, an open
   // counter with it, and a dash spends `bailCost` of a charge on top. Desperate defence always works, at that cost.
@@ -561,7 +589,9 @@ class Player {
   zipTarget(mv, enemies, ok = null) {   // `ok`: only foes it passes (the takedown's)
     const Z = CONFIG.player.zip, want = mv.has ? Math.atan2(mv.x, mv.z) : this.yaw;
     let best = null, bestScore = Infinity;
-    for (const c of findEnemies(this, enemies || [], { range: Z.range, cone: mv.has ? Z.cone : Infinity, yaw: want, surface: true })) {
+    // (pass 453, Aleix: "Even if I'm not looking at an enemy, if any enemy is inside my attack range, target it") every
+    // foe in reach is a target, whichever way the body or camera faces; a held direction only picks which (angleWeight)
+    for (const c of findEnemies(this, enemies || [], { range: Z.range, cone: Infinity, yaw: want, surface: true })) {
       if (c.e.npc || Math.abs((c.e.y || 0) - this.y) > Z.levelGap || (ok && !ok(c.e))) continue;
       const score = c.d + (mv.has ? c.ang * Z.angleWeight : 0);
       if (score < bestScore) { bestScore = score; best = c.e; }
@@ -569,7 +599,8 @@ class Player {
     return best;
   }
   // Where the zip stops: `gap` m off the foe's body, or where the blade's box centres if that is further.
-  zipStand(a, e) { return Math.max((e.bodyRadius ?? e.radius) + (this.bodyRadius ?? this.radius) + CONFIG.player.zip.gap, Math.min(a.box.fwd, a.box.fwd + a.box.d / 2 + e.radius - 0.3)); }
+  zipStand(a, e) { return Math.max((e.bodyRadius ?? e.radius) + (e.reelOut ? e.reelOut() : 0) + (this.bodyRadius ?? this.radius) + CONFIG.player.zip.gap,   // (pass 453) a reeling foe's figure thrown back: stop short of it
+    Math.min(a.box.fwd, a.box.fwd + a.box.d / 2 + e.radius - 0.3)); }
   // Shared by ground and jump attacks: aim and the riposte bonus. Attacks cost nothing.
   beginAttack(a, mv, face, enemies) {
     // A counter goes to the foe whose blow opened it (a deflect, a perfect dodge), not to the lock's target or the facing
@@ -602,7 +633,8 @@ class Player {
     if (F) {
       let best = null;
       for (const c of findEnemies(this, enemies, { range: F.range, cone: F.cone, yaw: this.yaw, surface: true })) if (!best || c.d < best.d) best = c;
-      const R = best ? best.e.radius : 0, D = best ? best.d + R : 0, lat = R + this.radius + (F.side || 0);
+      const R = best ? best.e.radius + (best.e.reelOut ? best.e.reelOut() : 0) : 0,   // (pass 453) clear of a reeling figure too
+            D = best ? best.d + R : 0, lat = R + this.radius + (F.side || 0);
       if (best && F.side !== undefined && D > lat) {
         const off = Math.asin(lat / D), side = angDiff(this.yaw, best.dir) < 0 ? -1 : 1;
         this.yaw = best.dir + side * off;
@@ -636,7 +668,7 @@ class Player {
     const a = this.attack;
     if (tl.phase === PHASE.ACTIVE) {
       const sp = this.flashDist / a.hits[0].active;
-      this.vx = fx * sp; this.vz = fz * sp; this.phasing = true;
+      this.vx = fx * sp; this.vz = fz * sp; this.phasing = sp > 0;   // (pass 453) a step of none passes through no one
     } else if (tl.phase === PHASE.FOLLOW || tl.phase === PHASE.RECOVERY) {
       const v = Math.hypot(this.vx, this.vz);
       if (v > F.exit) { this.vx *= F.exit / v; this.vz *= F.exit / v; }
@@ -648,7 +680,12 @@ class Player {
     this.beginAttack(a, mv, face, enemies); this.setState(PS.ATTACK);
     // The zip (pass 408): a ground blow carries the body into the foe it picks; a counter into the foe it answers (its
     // flash step then runs from there); any other flash step keeps its own path.
-    const ze = a.air ? null : cf || (a.flashStep ? null : this.zipTarget(mv, enemies));
+    // (pass 453) a counter on a boss strikes where he stands: a parried boss's figure reaches ~2 m past his body, and the
+    // zip stops at the body (zipStand), so the lunge put the player inside the figure (glitch sweep, ei-tree).
+    const ze = a.air ? null : cf ? (cf.isBoss() ? null : cf) : (a.flashStep ? null : this.zipTarget(mv, enemies));
+    // (pass 453, Batman parity: a countered foe is thrown clear, bodies never interpenetrate) a counter on a foe that is
+    // no boss strikes where the zip brings it, no flash step past his flank through his reeling figure
+    if (cf && !cf.isBoss() && a.flashStep) this.flashDist = 0;
     this.zip = ze ? { e: ze, t: 0, arrived: false, from: Math.hypot(ze.x - this.x, ze.z - this.z) } : null;
     if (ze) { this.yaw = Math.atan2(ze.x - this.x, ze.z - this.z); events.emit('zip', { player: this, enemy: ze, dist: this.zip.from }); }
     this.buffer = null; this.comboFrom = null; this.chainPose = null;
@@ -710,6 +747,7 @@ class Player {
     this.execGrace = Math.max(0, this.execGrace - dt);
     if (this.doomTime > 0) this.updateDoom(dt);
     if ((this.comboTimer -= dt) <= 0) this.comboFrom = null;
+    this.counterPress(mv, enemies);   // (pass 453) before the buffer: a counter press is never queued
     this.bufferInputs();
     this.refillDashes(dt);
     this.poolStep(dt);
@@ -869,7 +907,7 @@ class Player {
         // Cancels: once the blow has landed (or missed), a dash or a deflect cuts the rest short. Recovery is where a buffered attack
         // chains the string (or a heavy ends it with that point's finisher).
         if (this.cancellable() && this.wantsRoll()) {
-          const bailed = tl.phase === PHASE.RECOVERY, had = this.dashes;
+          const bailed = tl.phase !== PHASE.STARTUP || tl.hitIndex > 0, had = this.dashes;   // (pass 453) a blow cut after it came out
           this.startRoll(mv); if (bailed) this.bail(this.dashes < had);   // a free dash (a perk's) costs no more
           break;
         }
