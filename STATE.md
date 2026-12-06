@@ -3,12 +3,12 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-- 462 (Shadow of War combat & camera rework): `pass-462-camera` running on Haiku (rebased on 450); combat rework next.
-- Shipped v7.311-v7.313: P1 (451), combat/night notes (453, 456, 458), movement vault/climb (454), scenes (455), auto-lit lanterns & foe sense (457), Frostgate/Wreck Throne places (459).
+- 462 (Shadow of War combat & camera): part 1 landed (450 + thin ramp + wall-cut cap; 26/26 camera suite). Next: Corvel gangway gunwale gap (`js/sea-dress.js`), crowd pull-back (`crowd-camera`), then combat rework + parity judge + curves.
+- Shipped v7.311-v7.313: P1 (451), combat/night (453, 456, 458), vault/climb (454), scenes (455), auto-lit lanterns & foe sense (457), Frostgate/Wreck Throne places (459).
 - 460 (places 2: Confetti Key, Aurel): parked on `wip/pass-460`.
 - 447 (S5 Starspire): parked on `wip/pass-447`.
 - 452 (S4b figure kit, 1 of 2): parked on `wip/pass-452` (its CONTINUE.md); check: Oswin's figure judge; 0/3 so far.
-- 443 (Music, 1/level + 1/boss): Stormhold, Mother Agathe, Ember Isle, Kindling Tree, Frostgate landed; batch 2 (`boss-kingsblade`, `confettikey`) running.
+- 443 (Music, 1/level + 1/boss): 9 tracks landed (Stormhold, Mother Agathe, Ember Isle, Kindling Tree, Frostgate, King's Blade, Confetti Key, Oswin, Aurel); 4 islands + bosses left (`tools/music/CONTINUE.md`), then tighten `tests/music-islands.cjs`.
 - 461 (figure kit, video): parked on wip/pass-461; unrendered.
 - 444 (S5 Bellbrawl): playable (ring ropes); not a reskin. Open: rings too big for fights, music.
 - 446 (S5 Brassdeep): playable (air line); not a reskin. Open: overlap, music.
@@ -19,8 +19,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 433 (S5 Aurel): playable. Open: zfight (460).
 - 431 (S5 Frostgate): playable (drill); fresh-play clean; places met (459). Open: call wrap, music.
 - 432+445 (S5 Gust Strait): met; open: music.
-- 422+430 (Freeflow tutorial, Corvel proof): part. Judge played (`tools/judge-play.cjs`): TUTORIAL, VERBS, FUN pass; CLEAR fail (crowd camera).
-- 412+421+429+450 (Freeflow camera): open fights met; 429: wall-pinned unseen blows 12/55 -> 3/63; 450 parked (`wip/pass-450`).
+- 422+430 (Freeflow tutorial, Corvel proof): part. Judge played (`tools/judge-play.cjs`): TUTORIAL, VERBS, FUN pass; CLEAR waits on 462 crowd camera.
 - 415+423+427 (S5 Hushfall): to the Warden; places cut (427): basalt tops, column cliffs, red huts; reader FAIL, no sea drop (BACKLOG).
 - 378 (Combat, note 11): judges 6/6/6; stance/thrust cut (BACKLOG).
 - Story: S1-S3, S7 met; S4 under way; S5 recipe met (365); S5 tools (366); foe moves met (374).
