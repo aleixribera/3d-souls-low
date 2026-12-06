@@ -101,7 +101,7 @@ register it in `tools/pack-baked.cjs` and `GAME_FILES`. New check tools get a li
 
 ## Ship and release
 
-- A release (AGENTS.md "Release") whenever a pass ships something players notice.
+- A release (AGENTS.md "Release") whenever a pass ships something players notice. Whenever the Loop cuts/ships a release (`v<version>`), message Main (`send_message`) with the version number and a 1-2 line plain-English summary of what shipped so Aleix is updated right away (Aleix, 2026-12-06).
 - Don't wait on CI after your push. While main's CI is red two runs running, the hook (`tools/pre-push.cjs`) refuses every
   code push and release tag but the fix, pushed alone with its subject starting `Fix red CI`; the rest waits on
   `wip/pass-<n>` (why: v7.258-v7.260 and v7.272-v7.278 shipped on red and never reached players, coaches 240 and 260).
