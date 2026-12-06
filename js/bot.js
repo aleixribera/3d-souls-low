@@ -595,7 +595,7 @@ const bot = (() => {
       }
       lastAttacking = attacking; lastMove = me.attack; lastMoveTime = me.attackT;
       // Circling is not progress. Only an exchange (or an untouchable transition) renews its patience.
-      if (!attackable(e) || e.in('attacking') || me.isAttacking() || me.state === PS.EXECUTE || me.state === PS.USE_ITEM || me.hp !== lastHp || e.hp !== lastTargetHp) quietTime = 0;
+      if (!attackable(e) || e.in('attacking') || me.isAttacking() || me.state === PS.EXECUTE || me.state === PS.USE_ITEM || me.hp < lastHp || e.hp !== lastTargetHp) quietTime = 0;   // health won back (regen, pass 476) is not an exchange
       else quietTime += dt;
       lastHp = me.hp; lastTargetHp = e.hp;
       riskLeft = Math.max(0, riskLeft - dt); riskWait = Math.max(0, riskWait - dt);
