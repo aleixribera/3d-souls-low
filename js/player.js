@@ -730,7 +730,7 @@ class Player {
     if (top >= ground && top - y <= K.vaultMax && this.solidTopAt(ax + uz * o, az - ux * o) === top && this.solidTopAt(ax - uz * o, az + ux * o) === top) {   // low cover: over it, to our own floor beyond
       for (let d = r + 0.25; d <= r + 0.15 + K.depth; d += 0.1) {
         const cx = this.x + ux * d, cz = this.z + uz * d;
-        if (this.solidTopAt(cx, cz, top + 0.05, top + this.height) > -Infinity) break;   // something over it (a stall's awning): no room to pass
+        if (this.solidTopAt(cx, cz, top + 0.05, top + this.height) > -Infinity || world.ceilingAt(cx, cz, y) <= top + this.height * 0.6) break;   // something over it (a stall's awning): no room to pass
         if (this.solidTopAt(cx, cz) > -Infinity) continue;   // still over it
         const lx = this.x + ux * (d + r + 0.1), lz = this.z + uz * (d + r + 0.1), f = world.groundAt(lx, lz, y + H.stepUp);
         // (no higher floor there: the face of a raised floor is no cover to vault into)
@@ -742,7 +742,8 @@ class Player {
     }
     if (ground < top || !Number.isFinite(ground)) return null;   // a wall's top or a prop's: not built to stand on
     const mx = this.x + ux * (r * 2 + 0.25), mz = this.z + uz * (r * 2 + 0.25), f = world.groundAt(mx, mz, ledge + 0.05);
-    if (Math.abs(f - ledge) < 0.1 && this.standsAt(mx, f, mz) && this.solidTopAt(ax, az, f + 0.05, f + this.height) === -Infinity) return { kind: 'climb', x: mx, y: f, z: mz, top: f };
+    if (Math.abs(f - ledge) < 0.1 && this.standsAt(mx, f, mz) && this.solidTopAt(ax, az, f + 0.05, f + this.height) === -Infinity
+      && world.ceilingAt(this.x, this.z, y) > f + this.height && world.ceilingAt(ax, az, f) > f + this.height) return { kind: 'climb', x: mx, y: f, z: mz, top: f };   // (review) the head clears any ceiling all the way up
     return null;
   }
   // Run into it: a free body pushing into something for `dwell` s that a context move clears starts that move.
@@ -763,6 +764,7 @@ class Player {
   // One step of a vault or a climb: the body follows its path (set outright: walls and bodies never turn it), then runs or walks on.
   climbStep(dt) {
     const Cl = this.climb, K = CONFIG.player.climb;
+    if (this.state === PS.CLIMB && Math.hypot(this.x - Cl.lx, this.z - Cl.lz) > 0.5) this.setState(PS.IDLE);   // (review) placed elsewhere mid-move (a scene's `then.at`), not a brush with a body: the move ends where it was put
     if (this.state !== PS.CLIMB) { this.climb = null; this.grounded = false; this.peak = this.y; this.fallHeight = 0; clampToWorld(this); return; }   // knocked out of it: falls from here (review: not from an old peak)
     Cl.t = Math.min(Cl.time, Cl.t + dt);
     const u = Cl.t / Cl.time;

@@ -46,7 +46,7 @@ draws no "moves differently" find, and the level checks below stay clean.
 1. Glitch sweep (walk) and fresh-play on Corvel, then move-sheet (`node tools/browser-lock.cjs run 454 -- node tools/move-sheet.cjs .scratch/moves`;
    the default vault spot is now 25,-40.5 facing +x, camera behind).
 2. Squash onto main with Call lines (vaultMax, depth, climbMax, dwell, times, pivot speed/angle/spin), push.
-3. Blind judge: .scratch/arkham-movement.md (a description of Arkham's movement), the move sheet and `node tools/move-trace.cjs`
+3. Blind judge: docs/judges/arkham-movement.md (a description of Arkham's movement), the move sheet and `node tools/move-trace.cjs`
    numbers; fix its worst gap, repeat until it names nothing that moves differently.
 4. Report Next for others: the camera pulls in close during a climb (camera pass 450); no level has climbable ledges
    (the engine reads them generically from terrain floors; island passes build them).

@@ -645,6 +645,9 @@ function validateData({ visual = true } = {}) {
     need(K && ['dwell', 'vaultMax', 'depth', 'clear', 'vaultTime', 'climbMax', 'climbTime', 'climbPerM', 'keep'].every(k => num(K[k]) && K[k] >= 0) && K.vaultTime > 0 && K.climbTime > 0
       && K.pull > 0 && K.pull < 1 && K.vaultMax > CONFIG.height.stepUp && K.climbMax >= K.vaultMax,
       'CONFIG.player.climb: times (s) and heights (m) 0 or more (vaultTime and climbTime above 0), pull between 0 and 1, vaultMax above height.stepUp and climbMax at least vaultMax.'); }
+  { const P = CONFIG.player.pivot;   // (pass 454) the plant-and-pivot (Player.update)
+    need(P && ['speed', 'angle', 'spin', 'done'].every(k => num(P[k]) && P[k] > 0) && P.angle < Math.PI && P.spin >= 1,
+      'CONFIG.player.pivot: speed (m/s), angle and done (rad) above 0, angle under pi, spin (x turnRate) 1 or more.'); }
   const VT = CONFIG.player.vault;
   need(VT && ['range', 'cone', 'lift'].every(k => num(VT[k]) && VT[k] > 0), 'CONFIG.player.vault needs range (m), cone (rad) and lift (m), all above 0.');
   need(num(LK.side) && LK.side >= 0 && LK.side < Math.PI / 2 && num(LK.sideFlip) && LK.sideFlip >= 0,
