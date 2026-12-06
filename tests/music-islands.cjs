@@ -67,7 +67,7 @@ for (const [track, who] of owners) {
   assert.equal(who.length, 1, `track "${track}" is shared by ${who.join(', ')}: each island and boss needs its own`);
 }
 // Every track named (here or by a foe) exists on disk.
-for (const track of [...owners.keys(), ...Object.values(M.foes)]) {
+for (const track of owners.keys()) {
   const file = path.join(__dirname, '..', 'assets', 'music', M.tracks[track].file);
   assert.ok(fs.existsSync(file), `track "${track}": ${M.tracks[track].file} is on disk in assets/music/`);
 }

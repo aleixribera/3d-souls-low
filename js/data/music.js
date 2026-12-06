@@ -10,8 +10,9 @@
 // Which track plays:
 //   menus, title, lobby                      -> cues.title
 //   a level                                  -> level.music, else levels[level.id], else cues.level
-//   a foe named in `foes` (a miniboss) fighting you within bossRange -> foes[its id], brought in as a boss's
 //   a boss (or the level's story.boss) awake within bossRange -> level.bossMusic, else bossLevels[level.id], else cues.boss
+// One song per level (pass 483): a miniboss never changes the track. While one fights you within bossRange, the level's
+// song is lifted a little (minibossLift, eased in and out); nothing else changes mid-level.
 //   Boss Rush's arena, between fights        -> cues.arena
 const MUSIC = {
   volume: 0.55,          // the music bus against the sound effects, before the Music setting
@@ -30,10 +31,8 @@ const MUSIC = {
     'boss-hunger': { file: 'boss-antlered-hunger.mp3', gain: 1, title: 'The Antlered Hunger: drums twice as fast, groaning bowed bass' },
     hookrock: { file: 'island-hook-rock.mp3', gain: 0.85, title: 'Hook Rock: a hummed work song in the rain, chains and tin cups' },
     'boss-bertil': { file: 'boss-big-bertil.mp3', gain: 1, title: 'Big Bertil: a wrong lullaby under low brass and war drums' },
-    trusty: { file: 'miniboss-trusty.mp3', gain: 0.95, title: 'The Trusty: a toy-box march gone wrong' },
     hushfall: { file: 'island-hushfall.mp3', gain: 0.7, title: 'Hushfall: near silence, a singing bowl, wooden fish, flute, a bell' },
     'boss-warden': { file: 'boss-bell-warden.mp3', gain: 1, title: 'The Bell Warden: a great bell every bar, war drums, chanting' },
-    carillon: { file: 'miniboss-carillon.mp3', gain: 0.95, title: 'The Carillon: a frantic peal of five bells' },
     // pass 443: the Wreck Throne; captions from docs/story/<island>-progress.md, STORY.md and the sheets
     wreckthrone: { file: 'island-wreck-throne.mp3', gain: 0.85, title: "The Wreck Throne: a ghostly ship band's slow waltz, concertina, a ticking clock" },
     stormhold: { file: 'island-stormhold.mp3', gain: 0.85, title: 'Stormhold: brooding nordic folk in a storm, hardanger fiddle, bodhran, thunder' },
@@ -71,6 +70,7 @@ const MUSIC = {
     wreckthrone: 'boss-aldric', stormhold: 'boss-agathe', emberisle: 'boss-kindling', frostgate: 'boss-kingsblade', confettikey: 'boss-oswin',
     aurel: 'boss-hollis', guststrait: 'boss-ostrey', bellbrawl: 'boss-ringer', brassdeep: 'boss-hale',
     starspire: 'boss-gemini', corvel: 'boss-brann' },
-  // A miniboss with a track of its own, by its foe's id (an island's built miniboss; a stand-in gets none).
-  foes: { hrTrusty: 'trusty', hfCarillon: 'carillon' },
+  // Minibosses, by their foe's id: they keep the level's song (pass 483), lifted by minibossLift while they fight you.
+  minibosses: ['hrTrusty', 'hfCarillon', 'bdIronlung'],
+  minibossLift: 1.25,    // the level song's level while a miniboss fights you (1 = no lift)
 };
