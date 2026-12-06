@@ -666,7 +666,6 @@ Object.assign(Game, {
     $('loading').classList.add('show');
     const elapsed = this.loadStarted == null ? 0 : (performance.now() - this.loadStarted) / 1000;
     this.loading = Math.max(CONFIG.loading.readyTime, CONFIG.loading.time - elapsed);
-    this.loadCalm = this.loadHeld = 0;   // tickLoading's settle
   },
   // The title card first, the work after: shows the loading screen (a level's name and line) and waits until it is on
   // screen before `fn` builds the level, so a long build never looks like a freeze. Under a hand-stepped clock (tests)
@@ -691,12 +690,8 @@ Object.assign(Game, {
   },
   tickLoading(dt) {
     if (this.loading <= 0) return;
-    const S = CONFIG.loading.settle;
-    this.loadCalm = dt <= S.frame ? (this.loadCalm || 0) + 1 : 0;   // frames in a row on time
     this.loading = Math.max(0, this.loading - dt);
     if (this.loading <= 0 && typeof TEXLIB !== 'undefined' && TEXLIB.waiting()) this.loading = 1e-3;   // textures still baking: hold
-    // (pass 451) the new level's first full-size frames still long (the GPU's first sight of it): hold, CONFIG.loading.settle
-    else if (this.loading <= 0 && this.loadCalm < S.frames && (this.loadHeld = (this.loadHeld || 0) + dt) < S.max) this.loading = 1e-3;
     if (this.loading <= 0) $('loading').classList.remove('show');
   },
   // R: instant on the death, win or level-complete screens; otherwise press twice.
