@@ -4886,6 +4886,9 @@
     };
     for (const [e, t] of [[key, gang], [gang, key]]) {
       e.leanK = t.leanK = 1; e.setState(ES.CHASE); t.setState(ES.CHASE); e.yaw = 0; t.yaw = p.yaw = Math.PI;
+      // (pass 463) setState does not tick: a foe placed far away was culled asleep (game.js sleeps), and a sleeping body
+      // is not drawn so it blocks nobody (Enemy.solidBody). Both are awake and fighting here, as a frame would leave them.
+      e.asleep = t.asleep = false;
       for (const at of e.def.attacks.filter(a => !a.projectile && (a.hits[0].box || a.box) && !(a.hits[0].box || a.box).ring)) {
         const box = at.hits[0].box || at.box, P = spare(e, p, box, () => 0);
         if (P.spare < 0) continue;   // a blow that needs its lunge to reach the player: the same for a rival
