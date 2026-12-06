@@ -31,13 +31,16 @@ Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the
   stutters in the entire game, menus, etc, and locked 60 fps on the laptop."): more passes run when their
   files don't overlap; a Speed track (`Track: Speed`) owns load time, stutters and fps,
   measured on the Fedora laptop (`remote-test`), never the look. Browsers past this PC's two go to the laptop.
-- **Music, a pass of its own** (Aleix, 2026-12-05: "make it a separate subagent, don't overload one subagent with the
-  entire island"): once an island's pass lands (a Story level built, or one rebuilt so its mood changed), the loop
-  starts a separate pass, `Track: Music`, never the island's own. It makes that island's own track, and a boss track
-  when the boss deserves one, with `tools/music/make-music.py` (ACE-Step on this PC's GPU, about 3 min a track; a
-  caption drawn from the island's look, boss and mood, added to `tools/music/tracks.json`), names them in
-  `js/data/music.js` (`levels`, `bossLevels`), and proves them with `node tools/music-check.cjs`. Met when
-  `node tests/music-islands.cjs` passes (it fails while a built island the Story reaches has no track of its own).
+- **Music, a pass of its own** (Aleix, 2026-12-05 & 2026-12-06: "make it a separate subagent, don't overload one
+  subagent with the entire island"; "1 individual epic/suspense/calm song for each level, then one more epic and with
+  more rhythm boss music for each boss. Personalized, so 1 music per level, and 1 music per boss"): once an island's
+  pass lands (a Story level built, or one rebuilt so its mood changed), the loop starts a separate pass, `Track: Music`,
+  never the island's own. Every built Story level gets its own personalized exploration/level song (epic, suspenseful,
+  or calm matching that island) AND every boss gets its own personalized, more epic, higher-rhythm boss song — never
+  shared or optional — made with `tools/music/make-music.py` (ACE-Step on this PC's GPU, about 3 min a track; captions
+  drawn from the island's look, boss and mood, added to `tools/music/tracks.json`), named in `js/data/music.js`
+  (`levels`, `bossLevels`), and proved with `node tools/music-check.cjs`. Met when `node tests/music-islands.cjs`
+  passes (enforcing a unique track for every built Story level and every boss).
 - **Island passes** (PLAN S5) follow `docs/story/island-recipe.md`, step by step; a lesson that would save the next
   island goes there (why: Corvel's 60 passes relearned tools, judges and fails, pass 365).
 - **Every brief names its track** (`Track: Story` or `Track: Rush`) and, for a Story pass running beside others,

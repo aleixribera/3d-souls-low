@@ -132,7 +132,8 @@
       "bpm": 116,
       "key": "Bb major",
       "seconds": 90,
-      "seed": 8301
+      "seed": 8301,
+      "end": 87.15
     },
     "boss-kingsblade": {
       "file": "boss-kings-blade.mp3",
@@ -148,7 +149,8 @@
       "bpm": 108,
       "key": "D minor",
       "seconds": 90,
-      "seed": 8501
+      "seed": 8501,
+      "end": 84.83
     },
     "boss-kindling": {
       "file": "boss-kindling-tree.mp3",
@@ -156,7 +158,8 @@
       "bpm": 140,
       "key": "D minor",
       "seconds": 100,
-      "seed": 8601
+      "seed": 8601,
+      "end": 96.19
     },
     "confettikey": {
       "file": "island-confetti-key.mp3",
@@ -180,7 +183,8 @@
       "bpm": 92,
       "key": "C# minor",
       "seconds": 90,
-      "seed": 8901
+      "seed": 8901,
+      "end": 83.4
     },
     "boss-agathe": {
       "file": "boss-mother-agathe.mp3",
@@ -188,7 +192,8 @@
       "bpm": 150,
       "key": "C# minor",
       "seconds": 100,
-      "seed": 9001
+      "seed": 9001,
+      "end": 97.43
     },
     "aurel": {
       "file": "island-aurel.mp3",

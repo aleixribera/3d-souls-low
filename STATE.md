@@ -3,17 +3,12 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-- 454 (movement): held keys fixed; vault/climb parked on `wip/pass-454`.
-- 456 (night notes 0-4, 7): met (v7.311.0); spin fixed, riots kill both sides, Yearling barricade, cutlass, Hunger HUNT.
-- 459 (places 2: Frostgate, Wreck Throne): met; built kits, both reader FINISHED, sweeps better than main.
-- 460 (places 2): parked on `wip/pass-460`.
-- 457 (notes 5-6): parked on wip/pass-457 (CONTINUE-pass-457.md).
-- 453 (Batman parity combat): met; blue=window, instant counter, 5.5m 360-zip, E+STUN, throwClear+corpse sep.
-- 455 (few scenes): met; fight intros & gr-boat cut, 1-shot openings, first-view skip, wayOn glow; reader PASS.
+- 462 (Shadow of War combat & camera rework): `pass-462-camera` running on Haiku (rebased on 450); combat rework next.
+- Shipped v7.311-v7.313: P1 (451), combat/night notes (453, 456, 458), movement vault/climb (454), scenes (455), auto-lit lanterns & foe sense (457), Frostgate/Wreck Throne places (459).
+- 460 (places 2: Confetti Key, Aurel): parked on `wip/pass-460`.
 - 447 (S5 Starspire): parked on `wip/pass-447`.
-- 458 (Freeflow 8-9): met.
 - 452 (S4b figure kit, 1 of 2): parked on `wip/pass-452` (its CONTINUE.md); check: Oswin's figure judge; 0/3 so far.
-- 443 (Music): parked, wip/pass-443.
+- 443 (Music, 1/level + 1/boss): Stormhold, Mother Agathe, Ember Isle, Kindling Tree, Frostgate landed; batch 2 (`boss-kingsblade`, `confettikey`) running.
 - 461 (figure kit, video): parked on wip/pass-461; unrendered.
 - 444 (S5 Bellbrawl): playable (ring ropes); not a reskin. Open: rings too big for fights, music.
 - 446 (S5 Brassdeep): playable (air line); not a reskin. Open: overlap, music.

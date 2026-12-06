@@ -36,13 +36,18 @@ const MUSIC = {
     carillon: { file: 'miniboss-carillon.mp3', gain: 0.95, title: 'The Carillon: a frantic peal of five bells' },
     // pass 443: the Wreck Throne; captions from docs/story/<island>-progress.md, STORY.md and the sheets
     wreckthrone: { file: 'island-wreck-throne.mp3', gain: 0.85, title: "The Wreck Throne: a ghostly ship band's slow waltz, concertina, a ticking clock" },
+    stormhold: { file: 'island-stormhold.mp3', gain: 0.85, title: 'Stormhold: brooding nordic folk in a storm, hardanger fiddle, bodhran, thunder' },
+    'boss-agathe': { file: 'boss-mother-agathe.mp3', gain: 1, title: 'Mother Agathe: a storm fight, driving drums, furious fiddle, lightning' },
+    emberisle: { file: 'island-ember-isle.mp3', gain: 0.85, title: 'Ember Isle: log drums, didgeridoo, marimba, a volcano breathing' },
     'boss-aldric': { file: 'boss-aldric.mp3', gain: 1, title: "Aldric: a dying king's anthem, pipe organ, timpani, a racing clock" },
+    'boss-kindling': { file: 'boss-kindling-tree.mp3', gain: 1, title: 'The Kindling Tree: a colossal burning-tree fight, log drums, timpani, roaring brass' },
+    frostgate: { file: 'island-frostgate.mp3', gain: 0.85, title: 'Frostgate: a crisp frozen military march, snare, fife, sleigh bells' },
   },
   cues: { title: 'title', level: 'island', boss: 'boss', arena: 'boss' },
   levels: { 'gull-rock': 'island', corvel: 'raid', mosshorn: 'mosshorn', hookrock: 'hookrock', hushfall: 'hushfall',
-    wreckthrone: 'wreckthrone' },
+    wreckthrone: 'wreckthrone', stormhold: 'stormhold', emberisle: 'emberisle', frostgate: 'frostgate' },
   bossLevels: { mosshorn: 'boss-hunger', hookrock: 'boss-bertil', hushfall: 'boss-warden',
-    wreckthrone: 'boss-aldric' },
+    wreckthrone: 'boss-aldric', stormhold: 'boss-agathe', emberisle: 'boss-kindling' },
   // A miniboss with a track of its own, by its foe's id (an island's built miniboss; a stand-in gets none).
   foes: { hrTrusty: 'trusty', hfCarillon: 'carillon' },
 };
