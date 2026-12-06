@@ -51,13 +51,16 @@ const MUSIC = {
     // pass 443 batch 4: Hollis's gilded boss fight and Gust Strait's windmill town; captions from tools/music/tracks.json
     'boss-hollis': { file: 'boss-hollis.mp3', gain: 1, title: 'Hollis, the vain gilded pirate lord: fast oud and qanun runs, pounding darbuka and davul, shimmering chimes' },
     guststrait: { file: 'island-gust-strait.mp3', gain: 0.85, title: 'Gust Strait: a breezy windmill town, playful clarinet and bassoon, barrel organ, pizzicato, whistling gusts' },
+    // pass 443 batch 5: Ostrey's lock-gate boss fight and Bellbrawl's fight night; captions from tools/music/tracks.json
+    'boss-ostrey': { file: 'boss-ostrey.mp3', gain: 1, title: 'Ostrey, the stubborn toll keeper: stomping tuba and bassoon, low brass, lock gate clanks, a lantern flaring into fire' },
+    bellbrawl: { file: 'island-bellbrawl.mp3', gain: 0.85, title: 'Bellbrawl: a rowdy tournament fight night, punchy erhu, lion dance drums, ring bell dings, a crowd clapping in time' },
   },
   cues: { title: 'title', level: 'island', boss: 'boss', arena: 'boss' },
   levels: { 'gull-rock': 'island', corvel: 'raid', mosshorn: 'mosshorn', hookrock: 'hookrock', hushfall: 'hushfall',
-    wreckthrone: 'wreckthrone', stormhold: 'stormhold', emberisle: 'emberisle', frostgate: 'frostgate', confettikey: 'confettikey', aurel: 'aurel', guststrait: 'guststrait' },
+    wreckthrone: 'wreckthrone', stormhold: 'stormhold', emberisle: 'emberisle', frostgate: 'frostgate', confettikey: 'confettikey', aurel: 'aurel', guststrait: 'guststrait', bellbrawl: 'bellbrawl' },
   bossLevels: { mosshorn: 'boss-hunger', hookrock: 'boss-bertil', hushfall: 'boss-warden',
     wreckthrone: 'boss-aldric', stormhold: 'boss-agathe', emberisle: 'boss-kindling', frostgate: 'boss-kingsblade', confettikey: 'boss-oswin',
-    aurel: 'boss-hollis' },
+    aurel: 'boss-hollis', guststrait: 'boss-ostrey' },
   // A miniboss with a track of its own, by its foe's id (an island's built miniboss; a stand-in gets none).
   foes: { hrTrusty: 'trusty', hfCarillon: 'carillon' },
 };

@@ -231,7 +231,8 @@
       "bpm": 136,
       "key": "E minor",
       "seconds": 100,
-      "seed": 9401
+      "seed": 9401,
+      "end": 98.99
     },
     "bellbrawl": {
       "file": "island-bellbrawl.mp3",
@@ -239,7 +240,8 @@
       "bpm": 126,
       "key": "F# minor",
       "seconds": 90,
-      "seed": 9501
+      "seed": 9501,
+      "end": 87.99
     },
     "boss-ringer": {
       "file": "boss-ringer.mp3",

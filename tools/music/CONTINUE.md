@@ -1,5 +1,5 @@
 # CONTINUE: music pass 443 (each new island its own looping track, a boss track where the boss deserves one)
-Updated 2026-12-06 by pass 443 batch 4 (Haiku worker, branch haiku/pass-443-b4). If this was updated in the last hour, someone may be on it: ask before taking over.
+Updated 2026-12-06 by pass 443 batch 5 (Haiku worker, branch haiku/pass-443-b5). If this was updated in the last hour, someone may be on it: ask before taking over.
 
 How to use this file (for any agent or person):
 1. Read it all, then carry on from "Next". You need nothing else: not the old chat, not a transcript.
@@ -58,13 +58,17 @@ How to use this file (for any agent or person):
     boss-aldric 1.63). Wired as `bossLevels.aurel`. Heard by music-check (`aurel` then `boss-hollis`, next to the awake Hollis).
   - Gust Strait's exploration track (`island-gust-strait.mp3`, seed 9301, 86.7 s, seam 0.9 dB, clip 0, nearest
     trusty 1.82). Wired as `levels.guststrait`. NOT yet heard in the game: music-check walks bossLevels and Gull Rock only.
-  - `node tests/music-islands.cjs` still FAILS, by design of the queue: 3 built islands have no track yet:
-    bellbrawl, brassdeep, starspire.
+  - Gust Strait's boss, Old Ostrey the Harbourmaster (`boss-ostrey.mp3`, seed 9401, 99.0 s, seam 0.3 dB, clip 0,
+    nearest mosshorn 2.42). Wired as `bossLevels.guststrait`. Heard by music-check (`guststrait` then `boss-ostrey`).
+  - Bellbrawl's exploration track (`island-bellbrawl.mp3`, seed 9501, 88.0 s, seam 0.4 dB, clip 0, nearest
+    confettikey 1.41). Wired as `levels.bellbrawl`. NOT yet heard in the game: music-check walks bossLevels and Gull Rock only.
+  - `node tests/music-islands.cjs` still FAILS, by design of the queue: 2 built islands have no track yet:
+    brassdeep, starspire.
 
 ## Next
 1. Generate the rest (one take each; a boss take runs ~10 min, an island ~5 min on this GPU):
-   `uv run --project C:/Users/Aleix/Documents/CLAUDE/ace-step python -u tools/music/make-music.py boss-ostrey bellbrawl boss-ringer brassdeep boss-hale --takes 1 --ace C:/Users/Aleix/Documents/CLAUDE/ace-step`
-   (Hollis and Gust Strait's level track are done, see Done. Gust Strait's BOSS, Ostrey, is still to make.)
+   `uv run --project C:/Users/Aleix/Documents/CLAUDE/ace-step python -u tools/music/make-music.py boss-ringer brassdeep boss-hale --takes 1 --ace C:/Users/Aleix/Documents/CLAUDE/ace-step`
+   (Gust Strait, Ostrey and Bellbrawl are done, see Done.)
    Note: `listen.py` needs numpy: run it as `uv run --project C:/Users/Aleix/Documents/CLAUDE/ace-step python -I tools/music/listen.py <id>`
    (the system Python has no numpy).
    Takes land in `.scratch/music/<id>-<seed>.wav`.
@@ -73,8 +77,8 @@ How to use this file (for any agent or person):
 3. Cut each take: `python tools/music/make-music.py --pick <id>=<seed>`, then `python tools/music/listen.py <id>`.
    A seam over 9 dB or clipping: make another take (`--takes 2`, it tries seed and seed+1) and pick the cleaner.
    Note: listen.py's "head dB" column is the level of the loop's head; the seam is the column just before "nearest".
-4. Name each in `js/data/music.js` (`tracks`, `levels`, `bossLevels`); level ids: bellbrawl, brassdeep,
-   starspire; bosses: boss-ostrey (Gust Strait's), boss-ringer, boss-hale, Gemini (starspire).
+4. Name each in `js/data/music.js` (`tracks`, `levels`, `bossLevels`); level ids: brassdeep,
+   starspire; bosses: boss-ringer, boss-hale, Gemini (starspire).
 5. `node tests/music-islands.cjs` passes once all of the above are named; then music-check on the laptop; merge to main;
    update STATE.md "Now" line 443. Then tighten `tests/music-islands.cjs` as described under "Goal".
 
