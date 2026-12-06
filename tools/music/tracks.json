@@ -278,6 +278,24 @@
       "seconds": 90,
       "seed": 9903,
       "end": 82.83
+    },
+    "boss-gemini": {
+      "file": "boss-gemini.mp3",
+      "caption": "epic instrumental boss battle in a lighthouse lamp room above the clouds, a lightkeeper who fires prisms of light, driving taiko and tubular bells in a rapid pulsing rhythm, shimmering glass harmonica and celesta runs, a rising choir, sweeping lens-beam brass hits, a sudden eclipse hush then a wild crescendo, celestial, relentless, dark starlit fantasy action game soundtrack",
+      "bpm": 144,
+      "key": "C# minor",
+      "seconds": 100,
+      "seed": 10001,
+      "end": 97.02
+    },
+    "boss-brann": {
+      "file": "boss-brann.mp3",
+      "caption": "loud instrumental pirate captain boss battle in a burning harbour town, a greedy raider who laughs as he fights, rapid snare rolls and stomping taiko, crashing cymbals, a hook clanking on stone, mocking brass fanfares, a church bell swinging wildly, fire crackle, boisterous and relentless, anime pirate action game soundtrack",
+      "bpm": 156,
+      "key": "F minor",
+      "seconds": 100,
+      "seed": 11001,
+      "end": 96.62
     }
   }
 }

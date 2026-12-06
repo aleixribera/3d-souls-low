@@ -60,13 +60,17 @@ const MUSIC = {
     // pass 443 batch 7: Hale & Harrow's diving-bell fight and Starspire's lamp-lit climb; captions from tools/music/tracks.json
     'boss-hale': { file: 'boss-hale-harrow.mp3', gain: 1, title: 'Hale and Harrow, the twin diving-bell sisters: growling trombones and a frantic fiddle bicker in call and response, anvil and kettle drums, a great bell tolling' },
     starspire: { file: 'island-starspire.mp3', gain: 0.85, title: 'Starspire: a night climb above the clouds toward a lighthouse, glass harmonica and celesta, a pulsing lamp-sweep rhythm, a distant choir hum' },
+    // pass 443 batch 8 (final): Gemini's lamp-room fight and Corvel's Captain Brann; captions from tools/music/tracks.json
+    'boss-gemini': { file: 'boss-gemini.mp3', gain: 1, title: 'Gemini, the Lightkeeper: an epic lighthouse-lamp boss fight, rapid taiko and tubular bells, glass harmonica runs, lens-beam brass hits, an eclipse hush and a wild crescendo' },
+    'boss-brann': { file: 'boss-brann.mp3', gain: 1, title: 'Captain Brann, the Pillager: a loud burning-harbour boss fight, snare rolls, stomping taiko, a hook clanking on stone, mocking brass, a swinging bell' },
   },
   cues: { title: 'title', level: 'island', boss: 'boss', arena: 'boss' },
   levels: { 'gull-rock': 'island', corvel: 'raid', mosshorn: 'mosshorn', hookrock: 'hookrock', hushfall: 'hushfall',
     wreckthrone: 'wreckthrone', stormhold: 'stormhold', emberisle: 'emberisle', frostgate: 'frostgate', confettikey: 'confettikey', aurel: 'aurel', guststrait: 'guststrait', bellbrawl: 'bellbrawl', brassdeep: 'brassdeep', starspire: 'starspire' },
   bossLevels: { mosshorn: 'boss-hunger', hookrock: 'boss-bertil', hushfall: 'boss-warden',
     wreckthrone: 'boss-aldric', stormhold: 'boss-agathe', emberisle: 'boss-kindling', frostgate: 'boss-kingsblade', confettikey: 'boss-oswin',
-    aurel: 'boss-hollis', guststrait: 'boss-ostrey', bellbrawl: 'boss-ringer', brassdeep: 'boss-hale' },
+    aurel: 'boss-hollis', guststrait: 'boss-ostrey', bellbrawl: 'boss-ringer', brassdeep: 'boss-hale',
+    starspire: 'boss-gemini', corvel: 'boss-brann' },
   // A miniboss with a track of its own, by its foe's id (an island's built miniboss; a stand-in gets none).
   foes: { hrTrusty: 'trusty', hfCarillon: 'carillon' },
 };
