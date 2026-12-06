@@ -88,7 +88,7 @@ const CONFIG = {
              // `search` (Game.tightFrame): crushed under `below` of its boom in a fight, the camera turns toward the heading
              // that frames most of the fight from where its boom really fits (eased in at `ease` 1/s)
              tight: { down: 0.7, reach: 6, fov: 18, near: 4, fovRate: 3,
-                      search: { below: 0.6, step: 0.25, n: 6, strike: 3, boom: 2, turn: 0.5, rate: 1.6, ease: 4 } } },
+                      search: { below: 0.6, step: 0.25, n: 6, strike: 3, boom: 2, turn: 0.5, rate: 1.6, ease: 4, soft: 2 } } },   // soft: (pass 462c) 1/s at which the heading it turns to glides to the best one (a discrete argmax jumped the turn)
     // (pass 278, js/game-view.js placeBoom, docs/story/camera.md) Room levels: the boom eases in at `inRate` and out at
     // `outRate` (1/s) toward what fits now and from where the player will be `ahead` s on (that one `aheadSlack` looser);
     // only `hardMargin` m from a wall, or `hardFloor` m from a floor or roof, moves it at once. Its height eases at `heightRate`.
@@ -99,8 +99,7 @@ const CONFIG = {
             pivotRate: 14,   // how fast (1/s) the trailing pivot closes on the player while something stands between them
             uphill: 0.7,   // (pass 392) the share of a stair's rise from him to the camera that it climbs over him
             thin: 1.2,   // (pass 450) m: in a fight, a solid its line passes through in less is let be (js/game-view.js boomFit)
-            cutRate: 9,   // (pass 462) m/s at most the drawn camera follows a wall that cut its boom (js/game-view.js placeBoom)
-            maxSpeed: 9 },   // (pass 462b) m/s at most the drawn camera moves by any other cause (js/game-view.js placeBoom)
+            cutRate: 9 },   // (pass 462) m/s at most the drawn camera follows a wall that cut its boom (js/game-view.js placeBoom)
     // (pass 227, js/game-view.js clearView) the camera swings off a boss's body (at least `minHeight` m tall, `margin` m past its
     // body) standing between it and the player, and off a wall that cuts its boom below `wall` of its length (testing
     // 1-3 `probe` rad to each side): unlocked at up to `rate` rad/s (not while the player turns it); locked, the lock rests

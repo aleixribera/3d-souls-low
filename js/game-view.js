@@ -344,7 +344,12 @@ Object.assign(Game, {
     const S = CONFIG.camera.group.tight.search, G = CONFIG.camera.group, c = this.cam, p = this.player;
     const on = c.fightN > 0 && this.mouseHold <= 0 && !c.recenter && p.alive() ? clamp((S.below - boomAt(c.yaw)) / S.below * 2, 0, 1) : 0;
     c.tightA = (c.tightA || 0) + (on - (c.tightA || 0)) * (1 - Math.exp(-S.ease * dt));
-    if (c.tightA < 0.01 || this.mouseHold > 0 || c.recenter) { c.tightV = 0; return; }   // the hand takes the camera at once (review 429)
+    // (pass 462c) not zeroed at once: the turn runs out at the framing's own rate, so a boom freed or a hand's turn never jerks
+    if (c.tightA < 0.01 || this.mouseHold > 0 || c.recenter) {
+      c.tightT = c.yaw; c.tightV = (c.tightV || 0) * Math.exp(-G.turnEase * dt);
+      if (Math.abs(c.tightV) < 1e-4) c.tightV = 0;
+      c.yaw += c.tightV * dt; return;
+    }
     const half = Math.atan(Math.tan((CONFIG.camera.fov + (c.fovAdd || 0)) * Math.PI / 360) * camera.aspect) * G.edge;   // the sim's own frame, not the drawn one's feel kicks
     let best = c.yaw, bestScore = -Infinity;
     for (let k = -S.n; k <= S.n; k++) {
@@ -357,7 +362,11 @@ Object.assign(Game, {
       }
       if (score > bestScore + 1e-6 || (Math.abs(score - bestScore) < 1e-6 && Math.abs(k) < Math.abs(angDiff(best, c.yaw)) / S.step)) { bestScore = score; best = y; }
     }
-    const want = clamp(angDiff(best, c.yaw) * G.gain, -S.rate, S.rate) * c.tightA;
+    // (pass 462c) the heading it steers to is smoothed (`soft`, 1/s): when two headings trade the lead, the argmax flipped
+    // and the turn's target jumped by a whole `step`; now the target glides there, and the turn follows it
+    if (c.tightT === undefined) c.tightT = c.yaw;
+    c.tightT += angDiff(best, c.tightT) * (1 - Math.exp(-S.soft * dt));
+    const want = clamp(angDiff(c.tightT, c.yaw) * G.gain, -S.rate, S.rate) * c.tightA;
     c.tightV = (c.tightV || 0) + clamp((want - (c.tightV || 0)) * (1 - Math.exp(-G.turnEase * dt)), -CONFIG.camera.clear.accel * dt, CONFIG.camera.clear.accel * dt);
     c.yaw += c.tightV * dt;
   },
@@ -394,7 +403,9 @@ Object.assign(Game, {
     // (pass 421) and its change capped at `accel` rad/s2: a body crossing the boom's line in a crowd (a Dock Thug) flipped
     // the push from one side to the other, a near cut (tools/crowd-camera.cjs: 0.36 deg/step against a 0.3 bar)
     push *= 1 - (c.tightA || 0);   // (pass 429) crushed in a fight: tightFrame picks the side
-    const cv = c.clearV || 0;
+    // (pass 462c) with nothing pushing, a tail under 1e-5 rad/s is zeroed (the dead band frameV has): the exponential ease
+    // never reached 0, so a fight's tail (5e-6 rad/s) swung the next view's first steps off a plain tall foe (pass 450 test)
+    const cv = push === 0 && Math.abs(c.clearV || 0) < 1e-5 ? 0 : c.clearV || 0;
     // (pass 450, "Calm in combat": never spin) in a fight it swings off a wall at `fightRate`: at `rate` the view spun round
     // the crowd at a sprint's pace in the market's corner (tools/crowd-camera.cjs calm)
     c.clearV = cv + clamp((clamp(push, -1, 1) * (c.fightN > 0 ? C.fightRate : C.rate) - cv) * (1 - Math.exp(-C.ease * dt)), -C.accel * dt, C.accel * dt);
@@ -464,10 +475,10 @@ Object.assign(Game, {
     const hard = this.boomFit(piv.x, head, piv.z, x - piv.x, c.camY - head, z - piv.z, B.hardMargin, this.fightThin());
     if (hard < 1) { c.boom *= hard; c.boomV = 0; x = piv.x + ox * c.boom; z = piv.z + oz * c.boom; c.camY = head + (c.camY - head) * hard; }   // the point on the tested line
     // (pass 462, Aleix: "no harsh movements") a wall the boom's line meets at once still holds the boom at once (above), but the
-    // drawn camera follows that at most `cutRate` m/s: a corner grazed by the line (Corvel's quay wall) cut the camera 1.1 m in a step
-    // (pass 462b) any other move (a yaw swing carrying the boom's foot, a boom jump) is capped at `maxSpeed` m/s: crowd-camera's
-    // quay-rail had 0.8 m in one step. A lagging spring instead was tried and cut through walls (tools/camera-walk.cjs `hidden`).
-    if (!snap && c.pos.lengthSq() > 0) { const mx = x - c.pos.x, my = c.camY - c.pos.y, mz = z - c.pos.z, mv = Math.hypot(mx, my, mz), cap = (hard < 1 ? B.cutRate : B.maxSpeed) * dt; if (mv > cap) { const k = cap / mv; x = c.pos.x + mx * k; c.camY = c.pos.y + my * k; z = c.pos.z + mz * k; } }
+    // drawn camera follows that at most `cutRate` m/s: a corner grazed by the line (Corvel's quay wall) cut the camera 1.1 m in a step.
+    // (pass 462c) only this cut is capped: clamping the drawn position for any other move (a yaw swing, a boom jump) moved it
+    // without its look, a turn spike (tools/camera-walk.cjs corvel, jump at step 1785). The yaw steering eases those instead.
+    if (!snap && hard < 1 && c.pos.lengthSq() > 0) { const mx = x - c.pos.x, my = c.camY - c.pos.y, mz = z - c.pos.z, mv = Math.hypot(mx, my, mz), cap = B.cutRate * dt; if (mv > cap) { const k = cap / mv; x = c.pos.x + mx * k; c.camY = c.pos.y + my * k; z = c.pos.z + mz * k; } }
     c.pos.set(x, c.camY, z);
     // (pass 429) in a fight, a boom crushed short never looks steeply down on him: risen over his back (closeRaise) it
     // looked at his head from above, and the crowd in front of him stood over the top of the frame (the market's corner:
@@ -573,14 +584,17 @@ Object.assign(Game, {
     const spread = n >= 2 ? Math.max(0, (far - G.near) * G.pull) : 0;
     const want = lock ? (n >= 2 ? clamp(spread, 0, G.lockPull) : 0) : n >= 2 ? clamp(Math.max(spread, fit) + G.wide * cw.w, 0, G.maxPull) : 0;
     c.groupPull = snap || c.groupPull === undefined ? want : c.groupPull + (want - c.groupPull) * q(G.pullRate);
-    if (snap) { c.frameYaw = 0; c.frameV = 0; }
+    if (snap) { c.frameYaw = 0; c.frameV = 0; c.shiftS = 0; }
     else if (lock) {
       c.frameV = 0;
       if (shift) c.frameYaw = clamp((c.frameYaw || 0) + clamp(shift, -G.lockTurn * dt, G.lockTurn * dt), -G.maxYaw, G.maxYaw);
     } else {
       // (pass 429) a boom crushed by a wall: tightFrame turns the camera, this framing gives way to it (`tightA`)
-      const v = this.mouseHold > 0 || c.recenter || !n ? 0 : clamp(shift * G.gain, -G.turnRate, G.turnRate) * (1 - (c.tightA || 0));
-      if (this.mouseHold > 0) c.frameV = 0;   // the mouse or the stick has it: the hand's turn alone, as the follow rests
+      // (pass 462c) the shift it turns for glides (a foe joining, a second attacker taking the lead, the duel's dead band all
+      // stepped it); the hand's turn or a recenter lets it run out through the same ease, never zeroed at once
+      const sWant = this.mouseHold > 0 || c.recenter || !n ? 0 : shift;
+      c.shiftS = (c.shiftS || 0) + (sWant - (c.shiftS || 0)) * q(G.turnEase);
+      const v = clamp(c.shiftS * G.gain, -G.turnRate, G.turnRate) * (1 - (c.tightA || 0));
       c.frameV = (c.frameV || 0) + (v - (c.frameV || 0)) * q(G.turnEase);
       if (Math.abs(c.frameV) < 1e-4 && !v) c.frameV = 0;
       c.yaw += c.frameV * dt;
