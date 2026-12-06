@@ -44,15 +44,13 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
 ## Now
 
 Done: P, S1-S3, S4a, S4c, S7, R1-R4.
-**First: Batman parity** (Aleix, 2026-12-05 night: "don't stop until the movement and combat are the same"):
-`docs/combat-freeflow.md` "Batman parity" and `docs/story/aleix-play-2026-12-05-night.md` (Mosshorn, all islands, stun,
-boss heals). Runs until its check passes, beside the islands.
-3. **Every island fully built by tomorrow** (Aleix, 2026-12-05: "We need all islands fully built by tomorrow,
-   manage to accomplish it bro!"): alongside the core, on other files, all of S5 at once as far as files, browser
-   slots, Blender and the laptop allow: places, foes, boss model (S4b), music, scenes, door. Fights tuned once the
-   core lands. Normal the only preset (P1).
-- **Nothing freeflow replaces gets work:** block, guard, lock-on, flasks, heavy, fight tuning and boss tries on any
-  island wait for the core. An item a newer VISION rule or doc replaces goes to BACKLOG.
+**This morning, 2026-12-06: P1 on the laptop** ("Make sure the performance is locked at 60 fps on the laptop today
+morning, that's the only test that can run on the laptop"): the laptop runs P1's measures only; every other check
+stays on this PC.
+**Also first: Batman parity** (Aleix, 2026-12-05 night: "don't stop until the movement and combat are the same"):
+`docs/combat-freeflow.md` "Batman parity" and `docs/story/aleix-play-2026-12-05-night.md`. Runs until its check passes, beside the islands.
+**Then every island fully built** (Aleix, 2026-12-05: "We need all islands fully built by tomorrow"): all of S5
+at once as far as files and machines allow: places, foes, boss model (S4b), music, scenes, door.
 
 ### Story track
 
