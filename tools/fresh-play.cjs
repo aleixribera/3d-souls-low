@@ -207,7 +207,7 @@ function install() {
         if (!F.path) { beats.push({ kind: 'noPath', goal: g }); break; } }
       if (F.poke) { F.still = 0; continue; }   // walking up to strike a foe that never wakes (F.stick)
       if (F.passBy) {   // (pass 457) lanterns lit only on the way: F when the prompt shows, never a walk to one
-        for (const b of world.bonfires) if (b.lantern && !b.lit) { const d = Math.hypot(b.x - p.x, b.z - p.z), m = F.lanternNear[b.id]; if (!m || d < m.d) F.lanternNear[b.id] = { d: +d.toFixed(1), at: [+p.x.toFixed(1), +p.z.toFixed(1)] }; }
+        for (const b of world.bonfires) if (b.lantern && !b.lit) { const d = Math.hypot(b.x - p.x, b.z - p.z), m = F.lanternNear[b.id]; if (!m || d < m.d) F.lanternNear[b.id] = { d: +d.toFixed(1), at: [+p.x.toFixed(1), +p.z.toFixed(1)], from: m ? m.from : null }; if (d < 22 && !F.lanternNear[b.id].from) F.lanternNear[b.id].from = [+p.x.toFixed(1), +p.z.toFixed(1), +p.y.toFixed(1)]; }   // from: where the walk first came within sight of it (its approach frame, tools/lantern-frames.cjs)
         const b = Game.canRest(); if (b && b.lantern && !b.lit && p.isFree()) { sim.press('rest'); continue; }
       }
       if (F.goal.lantern) { const b = Game.canRest(); if (b && b.id === F.goal.lantern && !b.lit && p.isFree()) { sim.press('rest'); F.path = null; continue; } }
