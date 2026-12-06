@@ -6,6 +6,7 @@
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.319.0', title: 'Steadier camera rest and cleaner Stormhold & Starspire', text: 'Holding the mouse or stick keeps the camera steady, Stormhold\'s shore and drying rack no longer flicker, and Starspire\'s arch and lighthouse band sit cleanly.' },
   { version: 'v7.318.0', title: 'Smoother crowd camera, instant dodge-cancel, and tighter Bellbrawl rings', text: 'Crowd and tight-corner camera steering now glides smoothly with capped movement speed (camera-walk clean); dodging now cuts even active swing frames immediately for snappier Shadow of War combat (with non-boss punish chance retuned for Corvel); and Bellbrawl\'s three oversized fight rings (Twins, Market, Bridge) are tightened to fit their crowds.' },
   { version: 'v7.317.0', title: 'No ghost hitboxes, calm health regen, and Starspire light linger', text: 'Fallen and culled enemies stop blocking your movement as soon as they drop; health regenerates slowly after a brief calm spell out of combat; and Starspire\'s lamp beams now linger briefly on glass foes with wider beams and eased fights.' },
   { version: 'v7.316.0', title: 'Full personalized soundtrack for every island and boss', text: 'Finished unique exploration and boss tracks for all 15 built islands and 14 bosses, adding The Ringer, Brassdeep, Hale & Harrow, Starspire, Gemini, and Captain Brann.' },
