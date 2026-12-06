@@ -3,10 +3,11 @@
 // Freeflow's signs over the head (pass 408, docs/combat-freeflow.md "Signals"; drawing only, never touches combat state)
 // ============================================================================
 // The one colour language: blue, a counter turns it (tap the counter key); red, nothing does (dodge it, or jump a
-// sweep). A foe that is no boss shows the colour of the blow it winds up over its head, the Arkham counter sign, from
-// the wind-up's first frame until its strike is out (pass 453: blue exactly the counter's window, js/combat.js counterOpen); the same colour glows on its weapon (js/rig.js setWarning). A
-// boss shows none over its head: its weapon's glow is its only sign (Aleix: "keep the bosses weapon glows as the only
-// signals"). The colour is the attack's `signal` and the hit's (canParryHit), never worked out here.
+// sweep). Every foe shows the colour of the blow it winds up over its head, the Arkham counter sign, from the
+// wind-up's first frame until its strike is out (pass 453: blue exactly the counter's window, js/combat.js counterOpen);
+// the same colour glows on its weapon (js/rig.js setWarning). Bosses too (pass 477, Aleix: "all blue attacks in the game
+// should have the indicator, also the boss' blue attacks, all of them" and the same for red): a boss keeps its weapon
+// glow beside the sign. The colour is the attack's `signal` and the hit's (canParryHit), never worked out here.
 // A training dummy shows none unless its def opts in (`signs`: Gull Rock's straw dummies, which teach the colours).
 // A fixed pool of sprites (rule 9: nothing allocated per frame); the sign swells as the blow nears, steady under
 // reduced motion, and never flashes.
@@ -37,7 +38,7 @@ const signalSigns = (() => {
   }
   // The colour a foe shows now, or null: 'blue' or 'red' while it winds up a blow or the blow is out.
   function signOf(e) {
-    if (!e.alive() || e.npc || e.training && !e.def.signs || e.isBoss() || !e.attack || e.asleep) return null;
+    if (!e.alive() || e.npc || e.training && !e.def.signs || !e.attack || e.asleep) return null;
     // (pass 453) blue exactly while the counter key turns it (counterOpen, the one rule); red over the same span
     if (canParryHit(e.attack, e.hitIndex)) return counterOpen(e, counterWide(Game.player)) ? 'blue' : null;
     return e.state === ES.WINDUP || e.state === ES.ACTIVE && e.stateTime < CONFIG.parry.hold ? 'red' : null;

@@ -1309,6 +1309,28 @@
     for (let i = 0; i < 200 && f2.attack === swing; i++) { if ((signalSigns.signOf(f2) === 'blue') !== (counterTarget(q, [f2]) === f2)) mismatch++; sim.step(1); }
     expect.ok(mismatch === 0, `the blue sign shows exactly while the counter turns the blow (${mismatch} steps differ)`);
   });
+  // (pass 477) every blue and red attack shows its overhead sign, a boss's too: a boss and a regular foe each show blue on a
+  // counterable wind-up (exactly while the counter turns it) and red on an unblockable one, and each sign sits over its head.
+  test('pass 477 signal signs: a boss and a regular foe show the overhead blue sign on a counter and red on an unblockable blow', () => {
+    Game.startFight('pillagerCaptain'); sim.begin(); sturdy(Game.player); log.length = 0;
+    const p = Game.player, boss = Game.duel, blue = boss.def.attacks.find(a => canParryHit(a, 0)), red = boss.def.attacks.find(a => !canParryHit(a, 0));
+    faceOff(boss, p, 2); boss.beginAttack(blue);
+    sim.until(() => boss.state === ES.WINDUP && counterOpen(boss), 2);
+    expect.ok(signalSigns.signOf(boss) === 'blue' && signalSigns.live().some(x => x.e === boss && x.sign === 'blue'), 'the boss shows its blue overhead sign while the counter turns its blow');
+    expect.ok(overheadY(boss) > 0 && boss.isBoss(), `the boss sign sits over its drawn top (overheadY ${overheadY(boss).toFixed(2)} m)`);
+    Game.startFight('pillagerCaptain'); sim.begin(); sturdy(Game.player);
+    const b2 = Game.duel; faceOff(b2, Game.player, 2); b2.beginAttack(red);
+    sim.until(() => b2.state === ES.WINDUP, 2);
+    expect.ok(signalSigns.signOf(b2) === 'red', 'the boss shows its red overhead sign on an unblockable wind-up');
+    Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies(); sim.place(12, 0);
+    const q = Game.player; sturdy(q);
+    const foe = sim.spawn('hollow', 12, 2.5, undefined, Math.PI), swing = foe.def.attacks.find(a => canParryHit(a, 0));
+    foe.beginAttack(swing); sim.step(1);
+    expect.ok(signalSigns.signOf(foe) === 'blue', 'a regular foe shows its blue overhead sign on a counterable wind-up');
+    const foeRed = foe.def.attacks.find(a => !canParryHit(a, 0));
+    if (foeRed) { foe.beginAttack(foeRed); sim.step(1); expect.ok(signalSigns.signOf(foe) === 'red', 'a regular foe shows its red overhead sign on an unblockable wind-up'); }
+  });
+
   test('pass 85 perfect dodge: a blow inside the dash opens a counter (a riposte)', () => {
     Game.startFight('pillagerCaptain'); sim.begin(); sturdy(Game.player); log.length = 0;
     const p = Game.player, e = Game.duel, combo = e.def.attacks.find(a => a.hits.length === 3);
