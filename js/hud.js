@@ -432,6 +432,20 @@ const hud = {
     this.calm = this.calm + Math.max(-rate, Math.min(rate, goal - this.calm));
     this.root.style.setProperty('--calm', this.calm.toFixed(3));
   },
+  // (pass 475) Which enemy the top bar shows: the target when it has the bar (a boss, a duel's foe, a great mannequin);
+  // else the nearest such enemy in targetRange, so a miniboss keeps its bar with a crowd nearer. A boss beats a miniboss,
+  // and an engaged one beats an unaware one. Null when none is near.
+  topBarFoe(game, t) {
+    const has = e => !!e && (e.isBoss() || !!e.def.bossBar || !!e.def.duel);
+    if (has(t)) return t;
+    let best = null, rank = Infinity;
+    for (const c of findEnemies(game.player, game.enemies, { range: CONFIG.level.targetRange })) {
+      if (!has(c.e)) continue;
+      const r = (c.e.isBoss() ? 0 : 2) + (c.e.fightingPlayer() ? 0 : 1);
+      if (r < rank || r === rank && c.d < best.d) { best = c; rank = r; }
+    }
+    return best ? best.e : null;
+  },
   // The boss bar, top centre: fades in with the target, trails its losses and tallies the damage of a combo. Health
   // only (pass 100: the posture bar went).
   updateBoss(e, dt) {
@@ -490,7 +504,7 @@ const hud = {
   update(game, dt) {
     if (this.warmFrames >= 0 && (++this.warmFrames > 2 && game.loading <= 0 || game.manualClock)) { this.warmFrames = -1; this.root.classList.remove('warming'); }
     if (game.kind === 'bossBattle') { this.updateTags(game, dt); bossBattle.drawHud(game); return; }
-    const H = CONFIG.hud, t = game.target(), e = t && (t.isBoss() || t.def.bossBar || t.def.duel) ? t : null;   // the top bar: bosses, duels (pass 306) and the great mannequins
+    const H = CONFIG.hud, t = game.target(), e = this.topBarFoe(game, t);
     const p = game.player;
     this.clock += dt;
     this.updateControlsTips(game, dt);

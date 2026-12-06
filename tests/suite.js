@@ -236,6 +236,22 @@
     d.takeHit(blow(d.def.hp), Game.player); Game.render(1, STEP);
     expect.ok(shown().length === 0 && d.hp >= 1, 'no numbers anywhere else, and a plain dummy still never empties');
   });
+  test('miniboss top bar: a miniboss keeps the bar at the top with regular foes nearer, shows its name and HP, and drops it once it falls', () => {
+    Game.startFight('shBrother', ['roofRat', 'roofRat']); sim.begin(); Game.render(1, STEP);
+    const [mini, c1, c2] = Game.enemies, hud = A.hud, p = Game.player, blow = damage => ({ damage, knock: 0, attackId: 'light' });
+    const place = (e, d, side = 0) => {   // in front of the player, `d` m off, `side` m across
+      e.x = e.px = p.x + Math.sin(p.yaw) * d + Math.cos(p.yaw) * side; e.z = e.pz = p.z + Math.cos(p.yaw) * d - Math.sin(p.yaw) * side; e.y = p.y;
+    };
+    place(c1, 2); place(c2, 3, 1.5); place(mini, 6);   // the regular foes are the nearest, the miniboss behind them
+    Game.lock = null; Game.render(1, STEP);
+    expect.ok(Game.target() === c1, 'the nearest regular foe is the target');
+    expect.ok(!hud.eBars.classList.contains('hidden') && hud.eName.textContent === mini.def.name, 'its top bar still shows, with its name, in a crowd');
+    expect.near(parseFloat(hud.eHp.style.width), 100, 0.1, 'and its health full');
+    mini.takeHit(blow(mini.def.hp * 0.4), p); Game.render(1, STEP);
+    expect.near(parseFloat(hud.eHp.style.width), 60, 0.1, 'its bar drops with its health');
+    mini.takeHit(blow(mini.hp), p); sim.seconds(CONFIG.fx.deadTargetTime + 0.5); Game.render(1, STEP);
+    expect.ok(!mini.alive() && hud.eBars.classList.contains('hidden'), 'the bar goes once the miniboss has fallen');
+  });
   test('summons: the Stone Guardian and the Lancer of Ash strike with moves of their own, in turn, wound up before the blow lands', () => {
     Game.startLevel('test-abilities'); sim.begin(); sim.step(2);   // the level's first step resets every power
     const p = Game.player, e = Game.enemies.find(o => o.def.id === 'greatDummy'), FX = CONFIG.VISUALS.abilityFx;
