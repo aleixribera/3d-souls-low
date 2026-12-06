@@ -657,6 +657,7 @@ async function main() {
       const profiled = async fn => {
         if (!flag('spikes')) return fn();
         await P.cdp.send('Profiler.enable'); await P.cdp.send('Profiler.setSamplingInterval', { interval: 500 }); await P.cdp.send('Profiler.start');
+        await P.page.waitForTimeout(500);   // (pass 451) starting the sampler stalls the page a moment: not the stretch's frame
         const pageStart = await P.page.evaluate(() => performance.now());
         const rec = await fn();
         const { profile } = await P.cdp.send('Profiler.stop');
