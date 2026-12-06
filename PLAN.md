@@ -28,24 +28,14 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
 
 ## Now
 
-Done: P, P1, S1-S3, S4a, S4c, S7, R1-R4, Auto-lanterns, Music all islands+bosses (v7.316), Ghost hitboxes + Starspire linger (v7.317).
-**URGENT (now): Increase enemy draw distance** (Aleix, 2026-12-06: "Increase enemy draw distance, enemies should always
-be visible from very far away, do this quickly and push it quickly"): raise enemy visibility/cull distance across every
-island (keep 60 fps). Check: in-page far-enemy visibility test + release on green CI.
-**Miniboss top health bar** (Aleix, 2026-12-06: "Miniboss health bar should always appear on top, same as boss, even
-when other enemies are around"): show miniboss top bar whenever engaged, even with crowd foes. Check: in-page HUD test.
-**Slow drip auto-heal** (Aleix, 2026-12-06: "make the auto-heal work even when on combat, but paused when attacking or
-taking damage, and it resumes after 6 seconds of not combat, but an enemy engaged should not matter. The heal should be
-much slower always"): remove the engaged-enemy blocker on regen (pause only on player attack or taking damage, resume
-after a quiet spell), and slow the drip rate substantially. Check: in-page regen test with engaged enemy + HUD trail.
-**Shorter lantern kneel** (Aleix, 2026-12-06: "For the lamp animation, it is too long counting the kneel, the character
-should kneel while the cutscene is playing, and when it ends, the player moves freely again."): overlap the kneel inside
-the lantern cutscene so player control returns the instant the cutscene ends. Check: in-page lantern test verifying
-kneel runs during cutscene and player moves freely on cutscene end.
-**Blue & red indicators on ALL attacks (bosses included)** (Aleix, 2026-12-06: "all blue attacks in the game should have
-the indicator, also the boss' blue attacks, all of them." + "Also the same for red attacks"): show the overhead blue/red
-indicator on every blue and red attack across crowd foes, minibosses, and every boss (Story + Boss Rush). Check: in-page
-test proving boss + foe blue & red attacks always show their overhead indicator.
+Done: P, P1, S1-S3, S4a, S4c, S7, R1-R4, Auto-lanterns, Music tracks (v7.316), Ghost hitboxes + Starspire linger (v7.317), Draw distance + Miniboss top bar + Slow-drip regen + Boss blue/red signs + Lantern kneel + Horizon foreshadowing (v7.320).
+**BUG (first): ONLY 1 song per level + 1 boss song across ALL levels** (Aleix, 2026-12-06: "Inside a level the music
+changed 4 times, this can't be. ONLY 1 SONG PER LEVEL. The boss has ITS OWN SONG. Maybe for the miniboss you can try
+with a more exciting/suspenseful rhythm, but keep it similar to the level's song, check all levels."): audit `js/music.js`,
+`js/data/music.js`, `js/game.js`, `js/story-run.js`, and every Story level so a level plays ONLY its 1 level track
+throughout (no mid-level/combat/zone track swaps), switching only to the boss's own song for the boss fight (optional
+subtle miniboss rhythm/energy variation keeping the same song). Check: fail-before/pass-after test walking every Story
+level verifying exactly 1 level track + 1 boss track, zero extra switches.
 **Linear Story transitions, foreshadowing & enemy variety** (Aleix, 2026-12-06: "there should always be a straight up
 cinematic and to the next level, start loading it lazily as soon as the boss falls, and no island choice, linear story,
 and we need more future island foreshadowing inside the other levels, and more enemy variety between islands."): drop

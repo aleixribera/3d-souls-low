@@ -281,11 +281,15 @@ side by side, and each should feel like the main event.
   "Always show the FPS counter by default").
   The menus are fresh and bright and show what the game is about, drawn live from the game's own models, so a new
   model shows there with no work on the menu (Aleix, 2026-12-03).
-- **Personalized music for every level and every boss** (Aleix, 2026-12-06: "1 ndividual epic/suspense/calm song for
-  each level, then one more epic and with more rhythm boss music for each boss. Personalized, so 1 music per level,
-  and 1 music per boss."): every built Story level has its own bespoke exploration/level track (epic, suspenseful, or
-  calm to match that island), and every boss has its own bespoke, more epic, higher-rhythm boss track — never shared
-  or optional.
+- **Personalized music for every level and every boss — ONLY 1 song per level** (Aleix, 2026-12-06: "1 ndividual
+  epic/suspense/calm song for each level, then one more epic and with more rhythm boss music for each boss.
+  Personalized, so 1 music per level, and 1 music per boss." + "Inside a level the music changed 4 times, this can't
+  be. ONLY 1 SONG PER LEVEL. The boss has ITS OWN SONG. Maybe for the miniboss you can try with a more
+  exciting/suspenseful rhythm, but keep it similar to the level's song, check all levels."): every built Story level
+  plays its ONE bespoke level track continuously across the whole level (exploration and normal fights — never swapping
+  tracks mid-level for zones or combat!), switching only to the boss's own bespoke, more epic, higher-rhythm boss track
+  for the boss fight (optional subtle rhythm/intensity lift for minibosses that stays clearly the same level song,
+  never a different song).
 - **Smooth on integrated graphics:** at least 60 fps on the Normal preset, locked on the Fedora laptop, with no
   stutter anywhere and fast loads (Aleix, 2026-12-04: "Make things load fast, 0 stutters in the entire game, menus, etc, and locked 60 fps on the laptop."). One preset, Normal, for everyone (Aleix, 2026-12-05: "Make normal the only quality
   preset available, and it should run at a locked 60 fps on the laptop"); Ultra and the preset menu go. Models may be as detailed as they need to be within that. No preset ever renders below 100% render
