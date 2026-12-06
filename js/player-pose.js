@@ -358,6 +358,12 @@ Player.prototype.pose = function (tt, ctx) {
     case PS.WALK:
       playerGait(r, this, ctx.dt, ctx.yaw); restPose(r, 1); r.weightLean(this.vx, this.vz, ctx.yaw, ctx.dt); stancePose(this, r, ctx.dt, false);
       if (r.gaitStart) pushPose(r, this.stateTime);
+      {   // (pass 454) the plant of a pivot (Player.update, CONFIG.player.pivot): the braking step held while he plants, let go as he swings round
+        const B = C.gait.brake, d = ctx.dt || 0;
+        if (this.pivot) r.pivotT = r.pivotT > 0 ? Math.min(r.pivotT + d, B.peak) : Math.max(d, 1e-3);
+        else if (r.pivotT > 0) r.pivotT = r.pivotT + d >= B.time ? 0 : r.pivotT + d;
+        if (r.pivotT > 0) brakePose(r, r.pivotT, C.run.speed);
+      }
       break;
     case PS.CLIMB: {   // (pass 454) its own clock; a teammate's or a replay's from the pose it sent (climbLen, climbUp)
       const Cl = this.climb, len = this.climbLen > 0 ? this.climbLen : C.climb.vaultTime;

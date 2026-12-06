@@ -218,6 +218,9 @@ const CONFIG = {
       // from his side and `outBack` more at the back of its swing (clear of the coat from behind), the elbow bent `bend`
       // rad, `bendFwd` more as it comes forward
       arm: { swing: 1.3, out: 0.22, outBack: 0.4, bend: 0.75, bendFwd: 0.45 } },
+    // (pass 454, Arkham's plant-and-pivot; Player.update) a push more than `angle` rad off a body moving faster than
+    // `speed` m/s holds his facing while he brakes; below it he swings round at `spin` x turnRate until within `done` rad.
+    pivot: { speed: 1.6, angle: 2.0, spin: 3, done: 0.25 },
     airTurnMul: 0.4,       // turning while airborne, as a fraction of turnRate
     blockSpeedMul: 0.45,   // guarded shuffle: facing stays fixed (or on the lock target) while moving
     jumpVelocity: 8.2, airControl: 9,

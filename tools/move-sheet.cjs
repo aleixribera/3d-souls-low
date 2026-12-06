@@ -6,9 +6,10 @@
 //   vault   a run into a stall's low crate wall: over it, into the run
 //   climb   a run into a ledge (built for the sheet: Corvel has none), up onto it
 //   drop    a run off that ledge: the fall and the crouched landing, on into the run
+//   start   setting off from standing into the run
 //   stop    a full run let go: the braking step
-//   turn    a full run turned back on itself: the wide, leaning turn that carries speed
-// Usage: node tools/browser-lock.cjs run <pass> -- node tools/move-sheet.cjs [dir=docs/scorecard/now] [ids=vault,climb,drop,stop,turn]
+//   turn    a full run turned back on itself: the plant, the pivot and the push off the other way
+// Usage: node tools/browser-lock.cjs run <pass> -- node tools/move-sheet.cjs [dir=docs/scorecard/now] [ids=vault,climb,drop,start,stop,turn]
 // The vault's spot is one tools/climb-spots.cjs finds on Corvel.
 require('../tests/low-priority.cjs');
 const fs = require('node:fs');
@@ -16,7 +17,7 @@ const path = require('node:path');
 const { chromium } = require('../tests/browser.cjs');
 const { createServer } = require('../server/index.cjs');
 
-const dir = path.resolve(process.argv[2] || 'docs/scorecard/now'), ids = (process.argv[3] || 'vault,climb,drop,stop,turn').split(',');
+const dir = path.resolve(process.argv[2] || 'docs/scorecard/now'), ids = (process.argv[3] || 'vault,climb,drop,start,stop,turn').split(',');
 (async () => {
   fs.mkdirSync(dir, { recursive: true });
   const app = createServer({ dev: true }); await new Promise(r => app.server.listen(0, '127.0.0.1', r));
@@ -60,11 +61,12 @@ const dir = path.resolve(process.argv[2] || 'docs/scorecard/now'), ids = (proces
       };
     });
     // V: a vault spot tools/climb-spots.cjs finds on Corvel (VAULT=x,z,yaw another), run at from `back` m before it; S an open street
-    const [vx, vz, vyaw] = (process.env.VAULT || '25.5,-3,0').split(',').map(Number), V = { x: vx, z: vz, yaw: vyaw, back: 3.5 }, S = { x: 81, z: 31 };
+    const [vx, vz, vyaw] = (process.env.VAULT || '25,-40.5,1.57').split(',').map(Number), V = { x: vx, z: vz, yaw: vyaw, back: 3.5 }, S = { x: 81, z: 31 };
     const MOVES = {
       vault: { at: [V.x - Math.sin(V.yaw) * V.back, V.z - Math.cos(V.yaw) * V.back, V.yaw], go: `C.run(${V.yaw})`, every: 4, n: 8, until: 'C.kinds.includes("vault")', lead: 4 },
       climb: { setup: `C.undo = C.ledge(${S.x - 6}, ${S.z - 6}, Math.PI, 1.75)`, at: [S.x - 6, S.z - 6, Math.PI], go: 'C.run(Math.PI)', every: 6, n: 8, until: 'C.kinds.includes("climb")', lead: 2 },
       drop: { at: [S.x - 6, S.z - 9.5, Math.PI, 2], go: 'C.run(Math.PI)', every: 5, n: 8, until: '!Game.player.grounded', lead: 3, after: 'C.undo && C.undo()' },
+      start: { at: [S.x - 2, S.z - 14, 0], go: 'C.run(0)', every: 4, n: 7 },
       stop: { at: [S.x - 2, S.z - 14, 0], go: 'C.run(0)', pre: 70, then: 'C.mv = null', every: 4, n: 7 },
       turn: { at: [S.x - 2, S.z - 14, 0], go: 'C.run(0)', pre: 60, then: 'C.run(Math.PI)', every: 5, n: 8 },
     };

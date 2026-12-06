@@ -849,7 +849,17 @@ class Player {
           this.runK = want ? Math.min(1, k + dt / (this.runLeft > 0 ? C.run.quick : C.run.build)) : Math.max(0, k - dt / C.run.ease);
         } else if ((this.stillFor = (this.stillFor || 0) + dt) > C.run.gap) this.runK = 0;
         const ws = this.runSpeed();
-        if (mv.has && face === null && !mv.side) this.yaw = turnToward(this.yaw, Math.atan2(mv.x, mv.z), C.turnRate * dt);   // (pass 412) a sidestep keeps his facing (Game.moveInput)
+        // (pass 454, Arkham's plant-and-pivot, CONFIG.player.pivot) a push turned sharply back against a run plants him: he
+        // brakes facing the way he ran, then swings round fast at the low point and pushes off, never sliding backwards
+        // facing the new way. Gentler turns arc as before.
+        if (mv.has && face === null && !mv.side) {
+          const want = Math.atan2(mv.x, mv.z), P = C.pivot, v = Math.hypot(this.vx, this.vz);
+          if (v > P.speed && Math.abs(angDiff(want, Math.atan2(this.vx, this.vz))) > P.angle) this.pivot = 1;   // planted: facing held
+          else {
+            if (this.pivot && Math.abs(angDiff(want, this.yaw)) < P.done) this.pivot = 0;
+            this.yaw = turnToward(this.yaw, want, C.turnRate * (this.pivot ? P.spin : 1) * dt);   // (pass 412) a sidestep keeps his facing (Game.moveInput)
+          }
+        } else this.pivot = 0;
         // Out of a fight a step off from standing eases in; in one it stays sharp, and so does the step out of a blow's
         // recovery (comboTimer: a blow just ended), which flows straight into the walk (pass 333: it crept out at 2.2 m/s).
         const push = calm && !(this.comboTimer > 0) ? C.run.start + (1 - C.run.start) * Math.min(1, Math.hypot(this.vx, this.vz) / C.walkSpeed) : 1;
