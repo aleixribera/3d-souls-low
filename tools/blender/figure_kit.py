@@ -56,7 +56,7 @@ def torso(B, f, pad=0.0, chest=1.0, waist=1.0, hips=1.0, traps=1.0, pecs=1.0, la
             (0.52, cw * 0.84, cw * d * 0.84, cw * d * 0.8, -0.002 * h, 2.15),  # the lower ribs
             (0.74, cw, cw * d * 0.9, cw * d * 0.84, -0.004 * h, 2.45),         # the chest: a plane in front
             (0.9, cw * 0.98, cw * d * 0.8, cw * d * 0.86, 0.0, 2.35),          # under the arms, the blades behind
-            (1.0, cw * 0.8, cw * d * 0.58, cw * d * 0.7, 0.004 * h, 2.2),      # the top of the shoulders
+            (1.0, cw * 0.66, cw * d * 0.56, cw * d * 0.68, 0.004 * h, 2.1),     # the top of the shoulders: narrow, so the traps slope (pass 461)
             (1.08, cw * 0.36, cw * d * 0.4, cw * d * 0.46, 0.006 * h, 2.0)]    # the neck's base
     rows = [(zh + t * L, rx + p, rf + p, rb + p, cy, n) for t, rx, rf, rb, cy, n in rows]
     g = Field(f.g, 'tmp')
@@ -89,14 +89,14 @@ def arm(B, f, k, pad=0.0, upper=True, fore=True, to=1.0, bulk=1.0, delt=1.0):
     if upper:
         top = sh - v3((0, 0, 0.03 * h))
         f.add(cone(top, el, 0.032 * h * L + p, 0.025 * h * L + p), 0.02 * h)
-        f.add(ell_along(sh, el, 0.22, (0.04 * h * L * delt + p, 0.043 * h * L * delt + p), 0.07 * h * L * delt, off=tuple(out * 0.006 * h)), 0.03 * h)   # deltoid: a round cap over the joint, tapering down the outside (a short one peaked like a horn, pass 452)
-        f.add(ell_along(sh, el, 0.56, (0.031 * h * L + p, 0.034 * h * L + p), 0.1 * h * L, off=tuple(fwd * 0.011 * h)), 0.02 * h)   # biceps
-        f.add(ell_along(sh, el, 0.42, (0.034 * h * L + p, 0.036 * h * L + p), 0.12 * h * L, off=tuple(-fwd * 0.012 * h)), 0.02 * h)  # triceps
+        f.add(ellipsoid(sh + out * 0.012 * h - v3((0, 0, 0.03 * h)), (0.036 * h * L * delt + p, 0.04 * h * L * delt + p, 0.05 * h * L * delt + p), frame(nrm(sh - el) * 3 + out, (0, 1, 0))), 0.035 * h)   # deltoid: a round cap over the joint, leaning out (pass 461: an ellipsoid along the bone peaked like a horn)   # deltoid: a round cap over the joint, tapering down the outside (a short one peaked like a horn, pass 452)
+        f.add(ell_along(sh, el, 0.58, (0.031 * h * L + p, 0.034 * h * L + p), 0.065 * h * L, off=tuple(fwd * 0.011 * h)), 0.025 * h)   # biceps
+        f.add(ell_along(sh, el, 0.4, (0.033 * h * L + p, 0.035 * h * L + p), 0.075 * h * L, off=tuple(-fwd * 0.012 * h)), 0.025 * h)  # triceps
     if fore:
         end = lerp(el, wr, to)
-        f.add(cone(el, end, 0.027 * h * Fo + p, (0.019 if to >= 1 else 0.023) * h * Fo + p), 0.015 * h)
+        f.add(cone(el, end, 0.025 * h * Fo + p, (0.017 if to >= 1 else 0.021) * h * Fo + p), 0.015 * h)
         if to > 0.25:
-            f.add(ell_along(el, wr, 0.22, (0.037 * h * Fo + p, 0.031 * h * Fo + p), 0.09 * h * Fo, off=tuple(out * 0.01 * h + fwd * 0.006 * h)), 0.02 * h)   # the forearm's swell
+            f.add(ell_along(el, wr, 0.24, (0.034 * h * Fo + p, 0.029 * h * Fo + p), 0.06 * h * Fo, off=tuple(out * 0.01 * h + fwd * 0.006 * h)), 0.025 * h)   # the forearm's swell
             if to >= 1: f.add(ellipsoid(wr, (0.024 * h * Fo + p, 0.016 * h * Fo + p, 0.02 * h * Fo + p)), 0.012 * h)        # a flat wrist
     return f
 
@@ -107,12 +107,12 @@ def leg(B, f, k, pad=0.0, to=1.0, frm=0.0, bulk=1.0):
     hp, kn, an = B.hipj[k], B.knee[k], B.ank[k]; fwd = v3((0, -1, 0)); out = v3((s, 0, 0))
     g = Field(f.g, 'tmp')
     g.add(cone(hp, kn, 0.058 * h * L + p, 0.033 * h * L + p))
-    g.add(ell_along(hp, kn, 0.4, (0.054 * h * L + p, 0.05 * h * L + p), 0.17 * h * L, off=tuple(fwd * 0.012 * h + out * 0.012 * h)), 0.03 * h)   # quads, sweeping out
+    g.add(ell_along(hp, kn, 0.45, (0.058 * h * L + p, 0.052 * h * L + p), 0.12 * h * L, off=tuple(fwd * 0.014 * h + out * 0.014 * h)), 0.035 * h)   # quads, sweeping out
     g.add(ell_along(hp, kn, 0.78, (0.03 * h * L + p, 0.03 * h * L + p), 0.06 * h * L, off=tuple(-out * 0.018 * h + fwd * 0.008 * h)), 0.02 * h)  # the inner teardrop
-    g.add(ell_along(hp, kn, 0.45, (0.05 * h * L + p, 0.05 * h * L + p), 0.16 * h * L, off=tuple(-fwd * 0.014 * h)), 0.03 * h)   # hamstrings
-    g.add(sphere(kn + fwd * 0.006 * h, 0.032 * h * L + p), 0.02 * h)
-    g.add(cone(kn, an, 0.031 * h * L + p, 0.02 * h * L + p), 0.02 * h)
-    g.add(ell_along(kn, an, 0.3, (0.038 * h * L + p, 0.04 * h * L + p), 0.11 * h * L, off=tuple(-fwd * 0.02 * h + out * 0.004 * h)), 0.025 * h)   # the calf, high and behind
+    g.add(ell_along(hp, kn, 0.42, (0.05 * h * L + p, 0.05 * h * L + p), 0.12 * h * L, off=tuple(-fwd * 0.014 * h)), 0.035 * h)   # hamstrings
+    g.add(sphere(kn + fwd * 0.006 * h, 0.029 * h * L + p), 0.015 * h)
+    g.add(cone(kn, an, 0.028 * h * L + p, 0.017 * h * L + p), 0.02 * h)
+    g.add(ell_along(kn, an, 0.27, (0.04 * h * L + p, 0.043 * h * L + p), 0.075 * h * L, off=tuple(-fwd * 0.022 * h + out * 0.006 * h)), 0.03 * h)   # (pass 461) a belly, not a sleeve: a muscle as long as its bone reads as a tube   # the calf, high and behind
     if frm > 0 or to < 1:
         u = nrm(an - hp); a, b = lerp(hp, an, frm), lerp(hp, an, to)
         def cut_(x, y, z):   # (pass 452) frm 0 keeps the thigh running up into the pelvis: no flat stump at the hip
@@ -303,3 +303,51 @@ class FigureRig(Rig):
         for o in list(bpy.data.objects):
             if o.get('src') and o.name not in names: bpy.data.objects.remove(o)
         return names
+
+# ---- the body first (pass 461, docs/bosses/figure-method.md "Body first, then each item alone") ----------------------
+class Doll(Exception):
+    """Raised by doll() once the bare body is baked: the build stops there (figure_render.py catches it)."""
+
+def doll(B, R, slot='skin'):
+    """The boss's bare body on its own Body, nothing worn: the doll every garment is fitted to. With FIGURE_BODY=1 in the
+    environment a boss script calls this right after its Body and stops, so the body is judged alone before any item."""
+    import os
+    if not os.environ.get('FIGURE_BODY'): return False
+    t = B.field('d_torso'); torso(B, t)
+    nk = B.field('d_neck'); neck(B, nk)
+    R.put('chest', slot, surface(t, 2600)); R.put('neck', slot, surface(nk, 300))
+    for k, bone in (('r', 'R'), ('l', 'L')):
+        a = B.field('d_up' + k); arm(B, a, k, fore=False); R.put('arm' + bone, slot, surface(a, 900))
+        fo = B.field('d_fo' + k); arm(B, fo, k, upper=False); grip_hand(B, fo, k); R.put('elbow' + bone, slot, surface(fo, 1000))
+        l = B.field('d_leg' + k); leg(B, l, k, to=0.55); R.put('leg' + bone, slot, surface(l, 1000))
+        s = B.field('d_shin' + k); boot(B, s, k, top=1.0, pad=0.0, cuff=0.0); R.put('knee' + bone, slot, surface(s, 900))
+    hd = B.field('d_head'); hd.add(ellipsoid((0, B.hy + 0.0, B.hz + 0.05 * B.rh), (0.86 * B.rh, 0.95 * B.rh, 1.05 * B.rh)))
+    hd.add(ellipsoid((0, B.hy - 0.3 * B.rh, B.hz - 0.45 * B.rh), (0.7 * B.rh, 0.7 * B.rh, 0.6 * B.rh)), 0.3 * B.rh)
+    R.put('head', slot, surface(hd, 600))
+    R.bake()
+    raise Doll()
+
+def neck(B, f, pad=0.0):
+    """A neck that reads as one: a column a little forward of the spine, wider where it meets the traps, the
+    sternocleidomastoids' V running from behind the ears to the notch between the collarbones."""
+    h = B.h; zt = B.sh_z; zh = B.hz - 0.55 * B.rh; p = pad
+    f.add(cone(v3((0, 0.012 * h, zt - 0.02 * h)), v3((0, 0.004 * h + B.hy * 0.5, zh)), 0.044 * h + p, 0.036 * h + p), 0.0)
+    for s in (-1, 1):
+        f.add(cone(v3((s * 0.03 * h, -0.004 * h + B.hy * 0.5, zh + 0.01 * h)), v3((s * 0.012 * h, -0.03 * h, zt + 0.006 * h)), 0.012 * h + p, 0.011 * h + p), 0.012 * h)
+    return f
+
+def skirt(B, f, top, hem, pad, flare=0.04, bridge=0.05, belly=0.0):
+    """A coat's skirts or a tunic's that hang over the hips and thighs (pass 461): the body's own hips and legs grown by
+    `pad`, each leg's cloth widening by `flare` to the hem and the two bridged by `bridge` (a smooth union as wide as the
+    cloth that spans the gap between the thighs), cut from `top` down to `hem`. Fitted to the legs, it reads as cloth
+    over a body; a skirt lofted on its own reads as a board (figure-method.md "Fit to the body, never a free shape")."""
+    h = B.h; g = Field(f.g, 'tmp')
+    torso(B, g, pad, belly=belly, bottom=hem - 0.02)
+    for k in 'rl':
+        hp, an = B.hipj[k], B.ank[k]; u = nrm(an - hp)
+        t = (hp[2] - hem) / max(hp[2] - an[2], 1e-3); end = hp + (an - hp) * min(t + 0.05, 1.0)
+        r0 = 0.058 * h * B.P.get('leg_r', 1.0) + pad
+        g.add(cone(hp + v3((0, 0, 0.02 * h)), end + v3((_side(k) * flare * 0.6, 0, 0)), r0, r0 + flare), bridge)
+    g.clip(Prim(lambda x, y, z: np.maximum(z - top, hem - z), v3((-9, -9, -9)), v3((9, 9, 9))), 0.004 * h)
+    f.merge(g, 0.0)
+    return f

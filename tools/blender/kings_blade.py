@@ -30,12 +30,13 @@ COL = {'mask': (0.36, 0.4, 0.47), 'skin': (0.72, 0.52, 0.44), 'eye': (0.6, 0.95,
        'boots': (0.015, 0.012, 0.012), 'steel': (0.32, 0.36, 0.43), 'plume': (0.9, 0.94, 1.0), 'shield': (0.06, 0.12, 0.42),
        'back': (0.08, 0.06, 0.05), 'blade': (0.9, 0.95, 1.0), 'grip': (0.1, 0.05, 0.03), 'frost': (0.5, 0.78, 0.98), 'fur': (0.16, 0.14, 0.13)}
 R = FK.FigureRig('kingsBlade:', COL)
-SX, EL, WR, FY = 0.35, 1.25, 0.95, 0.93
+SX, EL, WR, FY = 0.31, 1.25, 0.95, 0.93   # (pass 461) narrower: with the arms at .35 his chest stood as a box between them
 h = 2.0
-B = Body(dict(h=h, head=0.07, neck=0.026, hy=0.0, legs=0.46, shz=0.795, sw=0.165, chest=0.138, waist=0.082, hips=0.09, depth=0.74,
+B = Body(dict(h=h, head=0.07, neck=0.026, hy=0.0, legs=0.46, shz=0.795, sw=0.155, chest=0.135, waist=0.076, hips=0.09, depth=0.74,
               hand=1.4, limb=0.92, fore=1.0, leg_r=0.74, belly=0.0,
               arms={'r': dict(el=P(-SX, EL, 0.0), fist=P(-SX, FY, 0.0), a=(0, -1, 0)), 'l': dict(el=P(SX, EL, 0.0), fist=P(SX, FY, 0.0), a=(0, -1, 0))},
               stance=0.08, feet={'r': P(-0.16, 0.06, 0.0), 'l': P(0.16, 0.06, 0.0)}), roles=('mask', 'eye', 'dark'), extra=(0.24, 0.2, 0, 0.24, 0.2, 0.2))
+FK.doll(B, R)   # FIGURE_BODY=1: his bare body alone, then stop (figure-method.md "Body first")
 def F(name): return B.field(name)
 from mathutils import Vector
 def hit(obs, origin, direction):
@@ -137,10 +138,8 @@ coat = F('coat'); pad = 0.016 * h
 HEM, BELT = 0.3, 1.0
 FK.torso(B, coat, pad, bottom=BELT - 0.1)
 for s_ in (-1, 1): coat.add(sphere(P(s_ * SX * 0.93, 1.5, 0.0), 0.075), 0.06)   # the coat's shoulder seam over the arm's top ((pass 452) smaller: the judges' slab shoulders)
-rh_, dp_ = B.P['hips'] * h, B.P['depth']
-sk = F('skirt')
-srows = [(HEM - 0.06, rh_ * 2.1, rh_ * dp_ * 2.3, 0.0), (0.55, rh_ * 1.72, rh_ * dp_ * 1.95, 0.0), (0.8, rh_ * 1.38, rh_ * dp_ * 1.4, 0.0), (BELT + 0.06, rh_ * 1.1 + pad, rh_ * dp_ * 1.12 + pad, 0.0)]
-sk.add(ellipse_loft(smooth_rows(srows), (P(-1.3, HEM - 0.12, 1.3), P(1.3, BELT + 0.08, -1.3))))
+sk = F('skirt')   # (pass 461) fitted over his hips and legs and widening to the hem (FK.skirt), not a lofted bell
+FK.skirt(B, sk, BELT + 0.06, HEM - 0.06, pad + 0.01 * h, flare=0.13, bridge=0.08)
 FK.drape(sk, BELT - 0.02, HEM, n=10, depth=0.06, seed=0.7, lip=0.01)
 FK.hem(sk, HEM, n=10, amp=0.08, seed=0.7, tear=(6, 0.07))
 coat.merge(sk, 0.06)

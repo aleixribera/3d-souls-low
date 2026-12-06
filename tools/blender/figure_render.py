@@ -14,7 +14,11 @@ yaw = float(argv[2]) if len(argv) > 2 else 25.0
 H = int(argv[3]) if len(argv) > 3 else 1100
 hide = set(argv[4].split(',')) if len(argv) > 4 and argv[4] else set()
 bkit.reset()
-r = bkit.run(f"{ROOT}/tools/blender/{stem}.py")
+import figure_kit as FK0
+try: r = bkit.run(f"{ROOT}/tools/blender/{stem}.py")
+except Exception as e:   # FIGURE_BODY=1: the boss script baked its bare body and stopped (figure_kit.Doll)
+    if type(e).__name__ != 'Doll': raise
+    r = {}
 import sdf_look as L, sdf_blender as SB
 for m in (L,): importlib.reload(m)
 LIGHT = (-0.45, -0.75, 0.5)   # toward the light (Blender space): front, his right, above
@@ -85,9 +89,14 @@ gr.data.materials.append(L.toon(0x6b6560))
 lo, hi = SB.bbox(obs)
 SB.frame_cam(obs, W, H, yaw=yaw, pitch=0.08, lo=lo, hi=hi, margin=1.05)
 bpy.context.scene.camera.data.type = 'PERSP'; cam = bpy.context.scene.camera
-c = (lo + hi) / 2; a = math.radians(yaw); dist = (hi.z - lo.z) * 2.6
-cam.location = c + Vector((-math.sin(a) * dist, -math.cos(a) * dist, dist * 0.08))
-cam.rotation_euler = (c - cam.location).to_track_quat('-Z', 'Y').to_euler(); cam.data.lens = 50 * 1.0
-cam.data.sensor_fit = 'VERTICAL'; cam.data.sensor_height = 36 * (hi.z - lo.z) * 1.08 / dist * 50 / 36
-SB.render(out)
+c = (lo + hi) / 2; dist = (hi.z - lo.z) * 2.6
+# (pass 461) YAWS=25,90,180: the same figure from several sides, one PNG each (<out>-<yaw>.png): an item is checked on the
+# body from the front, the side and the back, as the item drawings in figure-method.md "Body first, then each item alone"
+yaws = [float(y) for y in os.environ['YAWS'].split(',')] if os.environ.get('YAWS') else [yaw]
+for yw in yaws:
+    a = math.radians(yw)
+    cam.location = c + Vector((-math.sin(a) * dist, -math.cos(a) * dist, dist * 0.08))
+    cam.rotation_euler = (c - cam.location).to_track_quat('-Z', 'Y').to_euler(); cam.data.lens = 50 * 1.0
+    cam.data.sensor_fit = 'VERTICAL'; cam.data.sensor_height = 36 * (hi.z - lo.z) * 1.08 / dist * 50 / 36
+    SB.render(out if len(yaws) == 1 else out[:-4] + f'-{int(yw)}.png')
 print('RESULT', {'out': out, 'tris': r.get('tris') if isinstance(r, dict) else None})

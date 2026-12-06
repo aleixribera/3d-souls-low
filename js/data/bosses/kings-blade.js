@@ -44,7 +44,7 @@
   MODEL_DEFS.kingsBlade = {
     extends: 'hollowBase', faction: 'frostgate', budget: 'boss', fit: 1.0, limbSides: 8, rim: 0.5,
     limbs: {},   // both arms the rig's own length: the figure is built with both elbows at 1.25 (hollowBase's long left arm is not his)
-    proportions: { shoulderX: 0.35, torsoW: 0.22, torsoD: 0.16, armR: 0.065, legR: 0.085, headR: 0.15, handR: 0.06, footLen: 0.32 },
+    proportions: { shoulderX: 0.31, torsoW: 0.22, torsoD: 0.16, armR: 0.065, legR: 0.085, headR: 0.15, handR: 0.06, footLen: 0.32 },
     posture: PST,
     stature: { legs: 1.25, arms: 1.05, head: 1.1, hem: 0.6, neck: 0.05 },   // (pass 452) long legs and a neck (judges 442: a doll's body, no neck)
     materials: {

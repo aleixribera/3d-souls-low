@@ -31,12 +31,13 @@ COL = {'skin': (0.85, 0.6, 0.5), 'mask': (0.95, 0.93, 0.88), 'paint': (0.75, 0.0
        'belt': (0.95, 0.93, 0.88), 'ruff': (0.95, 0.93, 0.88), 'robe': (0.75, 0.05, 0.42), 'ermine': (0.97, 0.96, 0.93), 'glove': (0.95, 0.94, 0.9),
        'breeches': (0.16, 0.05, 0.2), 'boots': (0.03, 0.025, 0.03), 'rocket': (0.85, 0.1, 0.1), 'ribbon': (0.25, 0.1, 0.5), 'burn': (1.0, 0.3, 0.7)}
 R = FK.FigureRig('oswin:', COL)
-SX, EL, FY = 0.34, 1.25, 0.93
+SX, EL, FY = 0.30, 1.25, 0.93
 h = 2.0
-B = Body(dict(h=h, head=0.07, neck=0.036, hy=0.0, legs=0.46, shz=0.795, sw=0.16, chest=0.128, waist=0.092, hips=0.098, depth=0.8,
+B = Body(dict(h=h, head=0.07, neck=0.036, hy=0.0, legs=0.46, shz=0.795, sw=0.15, chest=0.13, waist=0.072, hips=0.088, depth=0.8,
               hand=1.4, limb=0.92, fore=1.0, leg_r=0.86, belly=0.0,
               arms={'r': dict(el=P(-SX, EL, 0.0), fist=P(-SX, FY, 0.0), a=(0, -1, 0)), 'l': dict(el=P(SX, EL, 0.0), fist=P(SX, FY, 0.0), a=(0, -1, 0))},
               stance=0.08, feet={'r': P(-0.15, 0.06, 0.0), 'l': P(0.15, 0.06, 0.0)}), roles=('skin', 'eye', 'dark'), extra=(0.3, 0.3, 0, 0.3, 0.45, 0.35))
+FK.doll(B, R)   # FIGURE_BODY=1: his bare body alone, then stop (figure-method.md "Body first")
 def F(name): return B.field(name)
 def hit(obs, origin, direction):
     """Where a ray from `origin` (Blender space) first meets any of the objects, or None."""
@@ -157,13 +158,12 @@ R.put('chest', 'ruff', surface(rf, 1000, 2, 1))
 
 # ---- the tunic: a bandmaster's crimson coat over a king's paunch ---------------------------------------------------------
 coat = F('coat'); pad = 0.011 * h
+BELLY = 0.3   # (pass 461) a king's paunch that leaves the chest's V: at a half the coat read as a barrel
 BELT = 0.98; HEM = 0.56   # (pass 452) a frock's skirts to above the knee: the short tunic showed a crotch the judges read as a doll's
-FK.torso(B, coat, pad, lats=1.1, belly=0.5, bottom=BELT - 0.1)   # a king's belly, low, under a chest that still has its planes
-rh_, dp_ = B.P['hips'] * h, B.P['depth']
-sk2 = F('tails')
-srows = [(HEM - 0.04, rh_ * 1.85, rh_ * dp_ * 1.9, 0.02), ((HEM + BELT) / 2, rh_ * 1.5, rh_ * dp_ * 1.6, 0.0), (BELT - 0.04, rh_ * 1.2 + pad, rh_ * dp_ * 1.35 + pad, -0.02), (BELT + 0.06, rh_ * 1.12 + pad, rh_ * dp_ * 1.3 + pad, -0.03)]
-sk2.add(ellipse_loft(smooth_rows(srows), (P(-1.0, HEM - 0.1, 1.0), P(1.0, BELT + 0.08, -1.0))))
-FK.drape(sk2, BELT - 0.06, HEM, n=9, depth=0.075, seed=0.4, lip=0.02)
+FK.torso(B, coat, pad, lats=1.1, belly=BELLY, bottom=BELT - 0.1)   # a king's belly, low, under a chest that still has its planes
+sk2 = F('tails')   # (pass 461) the frock's skirts fitted over his hips and thighs, not a lofted bell: the bell stood off him as a board
+FK.skirt(B, sk2, BELT + 0.06, HEM - 0.04, pad + 0.012 * h, flare=0.07, bridge=0.06, belly=BELLY)
+FK.drape(sk2, BELT - 0.06, HEM, n=9, depth=0.055, seed=0.4, lip=0.02)
 FK.hem(sk2, HEM, n=9, amp=0.035, seed=0.4)
 coat.merge(sk2, 0.05)
 def tails_open(x, y, z):   # the tunic's skirts part in front below the belt, wider to the hem
@@ -177,14 +177,14 @@ R.put('chest', 'coat', up); R.put('spin', 'coat', down)
 pan = F('panel'); FK.torso(B, pan, 0.008 * h, top=BELT + 0.02, bottom=B.hip - 0.1)
 R.put('spin', 'breeches', surface(pan, 260, 3, 1))
 # a gold sash at the belt, a white crossbelt from his left shoulder to his right hip, gold frogging across the chest
-sa = F('sash'); FK.torso(B, sa, pad + 0.016 * h, belly=0.5, top=BELT + 0.05, bottom=BELT - 0.03)
+sa = F('sash'); FK.torso(B, sa, pad + 0.016 * h, belly=BELLY, top=BELT + 0.05, bottom=BELT - 0.03)
 sa.clip(Prim(lambda x, y, z: np.abs(z - (BELT + 0.01)) - 0.045, v3((-9, -9, -9)), v3((9, 9, 9))), 0.01)
 R.put('spin', 'gold', surface(sa, 320, 3, 1))
 # (pass 452) layers, so the coat reads as cloth at the game camera: on Normal the game inks only where depth jumps, so a
 # garment's form shows at the edges where one layer lies over another, not in its shading (the judges: "the torso a slab,
 # the coat rigid panels"). A magenta plastron buttoned over the tunic's chest, its edge standing proud; the sash knotted
 # at his left hip, its two ends hanging in folds.
-pl = F('plastron'); FK.torso(B, pl, pad + 0.009 * h, lats=1.1, belly=0.5, top=B.sh_z + 0.02, bottom=BELT + 0.04)
+pl = F('plastron'); FK.torso(B, pl, pad + 0.009 * h, lats=1.1, belly=BELLY, top=B.sh_z + 0.02, bottom=BELT + 0.04)
 def bib(x, y, z):   # the plastron's outline: wide across the chest, narrowing to the waist; the front only
     t = np.clip((z - BELT) / (B.sh_z - BELT), 0, 1); w = 0.07 + 0.08 * np.sin(t * 2.4) ** 0.8
     return np.maximum(np.abs(x) - w, y + 0.03)
@@ -197,7 +197,7 @@ for dx, ln in ((0.0, 0.3), (0.05, 0.24)):   # two ends from the knot, each a fla
     kt.add(chain(pts, [0.03, 0.034, 0.036, 0.038, 0.04, 0.04], 0.01), 0.02)
 kt.clip(Prim(lambda x, y, z: np.abs(y - (kn_[1] - 0.01) - 0.02 * np.sin(z * 30)) - 0.016, v3((-9, -9, -9)), v3((9, 9, 9))), 0.006)   # flat cloth, rippled
 R.put('spin', 'gold', surface(kt, 300, 3, 1))
-cb = F('crossbelt'); FK.torso(B, cb, pad + 0.012 * h, lats=1.1, belly=0.5)
+cb = F('crossbelt'); FK.torso(B, cb, pad + 0.012 * h, lats=1.1, belly=BELLY)
 nb = nrm(v3((1.0, 0, -1.15)))   # the belt's plane: from his left shoulder (x>0, high) to his right hip (x<0, low), a drum major's baldric
 cb.clip(Prim(lambda x, y, z: np.abs((x - 0.0) * nb[0] + (z - 1.26) * nb[2]) - 0.045, v3((-9, -9, -9)), v3((9, 9, 9))), 0.006)
 cb.clip(Prim(lambda x, y, z: z - 1.62, v3((-9, -9, -9)), v3((9, 9, 9))), 0.01)
@@ -228,8 +228,10 @@ for s in (-1, 1):
 # ---- the mantle: magenta velvet off his shoulders to the floor, a train behind, an ermine collar -------------------------
 MT, MH = 1.62, 0.04
 ma = small('mantle', (-0.95, 0.0, -1.05), (0.95, 1.8, 0.35), 0.0065)
-crow = [(z, rx * 1.32 + 0.06, ry * 1.5 + 0.08, cy + 0.02) for z, rx, ry, cy in B.torso_rows(0.03 * h)]
-ma.add(ellipse_loft(smooth_rows([(-0.3, 0.7, 0.64, 0.22), (0.5, 0.55, 0.45, 0.1)] + crow), (P(-1, 0.0, 1), P(1, 1.8, -1))))
+# (pass 461) fitted to his shoulders and falling behind him, not flared out to his sides: the wide mantle stood either side
+# of him as two boards (figure-method.md "Fit to the body, never a free shape")
+crow = [(z, rx * 1.12 + 0.05, ry * 1.4 + 0.07, cy + 0.03) for z, rx, ry, cy in B.torso_rows(0.03 * h)]
+ma.add(ellipse_loft(smooth_rows([(-0.3, 0.56, 0.66, 0.3), (0.5, 0.44, 0.46, 0.14)] + crow), (P(-1, 0.0, 1), P(1, 1.8, -1))))
 for s_ in (-1, 1): ma.add(sphere(P(s_ * SX * 0.95, 1.5, -0.02), 0.16), 0.1)
 FK.drape(ma, 1.5, MH, n=11, depth=0.095, seed=1.7)
 toon.shell(ma, 0.014)

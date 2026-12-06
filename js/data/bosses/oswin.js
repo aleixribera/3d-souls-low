@@ -40,10 +40,10 @@ MODEL_DEFS.oswinFirstCrown = {
   // (pass 452) a king who stands tall: long legs, a head that holds its own over the ruff (judges 448: "stiff, doll-like" on the stock legs)
   stature: { legs: 1.3, arms: 1.06, head: 1.15, hem: 1, neck: 0.03 },
   skirt: { from: 0.9, to: 0.42, take: 0.5, width: 0.12 },   // the frock's skirts move as cloth over his thighs
-  proportions: { shoulderX: 0.34, torsoW: 0.28, torsoD: 0.2, armR: 0.08, legR: 0.09, headR: 0.14, handR: 0.07, footLen: 0.32 },
+  proportions: { shoulderX: 0.3, torsoW: 0.28, torsoD: 0.2, armR: 0.08, legR: 0.09, headR: 0.14, handR: 0.07, footLen: 0.32 },
   // he looms a little: chest bowed, the masked head forward and tipped down at you
-  posture: { spin: [0, -0.12, 0.04], chest: [0.06, 0.24, -0.05], neck: [0.1, -0.06, 0], head: [-0.04, 0.12, 0.1], armL: [0.25, 0.2, 0.55], elbowL: [-1.5, 0, 0], elbowR: [-0.35, 0, 0],
-    legL: [-0.12, 0, 0.05], kneeL: [0.22, 0, 0], legR: [0.02, 0, -0.03] },   // (pass 448) a showman's lean, the free hand out from his side; (pass 452) his face turned to his left, toward the light; hips turned and shoulders turned back across them, the free fist on his hip; his weight on the right leg, the left knee eased: not a doll's stance
+  posture: { spin: [0, -0.12, 0.04], chest: [0.06, 0.24, -0.05], neck: [0.1, -0.06, 0], head: [-0.04, 0.12, 0.1], armL: [0.12, 0, 0.2], elbowL: [-0.5, 0, 0], elbowR: [-0.35, 0, 0],
+    legL: [-0.12, 0, 0.05], kneeL: [0.22, 0, 0], legR: [0.02, 0, -0.03] },   // (pass 448) a showman's lean, the free hand out from his side; (pass 452) his face turned to his left, toward the light; hips turned and shoulders turned back across them, the free arm hanging easy, out from his side and bent (pass 461: the fist meant for his hip stood out level from his shoulder); his weight on the right leg, the left knee eased: not a doll's stance
   materials: {
     skin: { tex: 'paleSkin', tint: 0xe0a088, decay: 0.2 },                   // his own face under the mask, flushed
     mask: { tex: 'abbeyLinen', tint: 0xd6cdc2, decay: 0, rim: 0.2 },         // porcelain, plain (pass 442: a mottled mask read as a blotchy face); (pass 452) a value step down: at dusk the near-white blew out flat and hid the brow and nose

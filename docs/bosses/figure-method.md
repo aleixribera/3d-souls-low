@@ -56,6 +56,38 @@ loop that repeats until it is inside (the decimator falls short of its ratio on 
 4. The blind judge: `node tools/figure-sheet.cjs <frame> <reference>` (a shipped game's finished figure, full body), three
    fresh judges, most decide. Fix the one giveaway they name and shoot again.
 
+## Body first, then each item alone (pass 461)
+
+From "Stop Asking AI for Whole Characters" (Can It Code?, YouTube, 2026), about dressing an AI-made RPG hero in
+swappable clothes. What it says:
+
+- A character asked for whole is a statue: one shell, no body under the clothes, nothing comes off. Ask for a body
+  with a skeleton first, then for every item alone.
+- Each item is drawn on that body from the front, the side and the back (so its place and size are right), then once
+  more alone, and made into a model alone.
+- Code then fits it: puts it where the drawing has it, bends it to the body so nothing floats and nothing goes
+  inside, and gives each point the bones of the skin under it, so it moves with the body.
+- Then the tricks studios use (Destiny's body split into parts, Unreal's Mutable, Cyberpunk's jeans into boots): skin
+  under clothes is never drawn; layers have an order and an outer one pushes the one under it in, but only while it
+  is on (their trousers stayed pushed in with the boots off: legs like two sticks); anything that hangs is cloth the
+  legs push aside, or it is "a stiff board" the knee goes through; the arms held a little out, so the hands don't sink
+  into the gear at the hips.
+
+What applies to a Blender-script pipeline of cel-shaded bosses:
+
+- **The doll is judged alone, before anything is worn.** Every garment here is the body grown by a pad, so the body's
+  faults come through every coat: a column torso makes a column coat, tube limbs make tube sleeves. `FIGURE_BODY=1`
+  in front of `figure_render.py -- <stem>` builds the boss's own Body bare (`figure_kit.doll`) and stops.
+- **Each item on the body from three sides.** `YAWS=25,90,180` renders the front, the side and the back in one run;
+  `hide` takes slots off to see what lies under them. An item that floats off the body or sinks into it shows from
+  the side long before a judge's front frame does.
+- **Fit to the body, never a free shape.** A coat, a sleeve, a boot shaft built from the body's own fields follows it;
+  the pieces that read as boards are the ones lofted on their own (a skirt, a mantle). Derive those from the body too.
+- **No hidden skin, layers in order.** Nothing is built under a garment, so its triangles go to what shows; an inner
+  layer is cut back where an outer one covers it, never thinned where it shows.
+- **Hanging cloth follows the legs.** In motion the model's `skirt` and `flaps` (js/bodykit.js) already give a skirt
+  the thighs' weights; the still needs the same: the cloth falls round the posed legs, not as one plank.
+
 ## What made the difference (pass 452)
 
 Every kit boss failed on the body, and the cause was as much the figure's build and the game's drawing as its sculpt:
