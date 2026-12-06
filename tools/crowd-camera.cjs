@@ -287,7 +287,7 @@ const CALM = { turn: 0.3, move: 0.03, settle: 60 };   // settle: a phase's first
     const moments = [];
     for (let i = Math.max(1, CALM.settle); i < turn.length; i++) moments.push({ i: i + 1, turnJerk: Math.abs(turn[i] - turn[i - 1]), moveJerk: Math.abs(move[i] - move[i - 1]), turn: turn[i], move: move[i] });
     const p99 = xs => { const v = [...xs].sort((a, b) => a - b); return v.length ? v[Math.floor(v.length * 0.99)] : 0; };
-    const ctx = m => { const r = rows[m.i], q = rows[Math.max(0, m.i - 10)]; return `${name}@${m.i} turn ${m.turn.toFixed(2)} deg jerk ${m.turnJerk.toFixed(2)}, move ${m.move.toFixed(3)} m jerk ${m.moveJerk.toFixed(3)} [${r.act || '-'}]${r.frozen ? ' held' : ''}${q.alive > r.alive ? ' a foe fell' : ''}`; };
+    const ctx = m => { const r = rows[m.i], q = rows[Math.max(0, m.i - 10)]; return `${name}@${m.i} turn ${m.turn.toFixed(2)} deg jerk ${m.turnJerk.toFixed(2)}, move ${m.move.toFixed(3)} m jerk ${m.moveJerk.toFixed(3)} [${r.act || '-'}]${r.frozen ? ' held' : ''}${q.alive > r.alive ? ' a foe fell' : ''} cam ${r.cam} from ${(rows[m.i - 1] || r).cam} d ${r.d && r.d.toFixed(2)} parts ${JSON.stringify(r.parts)}`; };
     return { name, steps: rows.length, turnMax: +Math.max(0, ...turn).toFixed(2), turnJerkMax: +Math.max(0, ...moments.map(m => m.turnJerk)).toFixed(3), turnJerkP99: +p99(moments.map(m => m.turnJerk)).toFixed(3),
       moveJerkMax: +Math.max(0, ...moments.map(m => m.moveJerk)).toFixed(4), moveJerkP99: +p99(moments.map(m => m.moveJerk)).toFixed(4),
       worst: [...moments].sort((a, b) => b.turnJerk / CALM.turn + b.moveJerk / CALM.move - a.turnJerk / CALM.turn - a.moveJerk / CALM.move).slice(0, 4).map(ctx) };

@@ -320,8 +320,11 @@ Object.assign(Game, {
       if (!s.low) {
         const sm = s.kind === 'prop' ? pm : m, a = segBox3(x, y, z, dx, dy, dz, s, sm);
         if (a >= f) continue;
-        if (thin > 0 && a > 0) { const b = segBox3(x + dx, y + dy, z + dz, -dx, -dy, -dz, s, sm); if (b > 0 && b < 1 && (1 - b - a) * L < thin) continue; }
-        f = a;
+        // (pass 462) continuous, not a switch: a run of `thin` m or less is let be, one of `thin * 1.5` m or more counts in full,
+        // and between the two the solid's share eases from nothing to its own (the 4.6 m boom cut at the old threshold)
+        let fa = a;
+        if (thin > 0 && a > 0) { const b = segBox3(x + dx, y + dy, z + dz, -dx, -dy, -dz, s, sm); if (b > 0 && b < 1) fa = 1 - (1 - a) * clamp(((1 - b - a) * L - thin) / (thin * 0.5), 0, 1); }
+        if (fa < f) f = fa;
       }
       else if (s.kind === 'rail') { R.x0 = s.x0; R.x1 = s.x1; R.z0 = s.z0; R.z1 = s.z1; R.y0 = s.y0; R.y1 = s.y1 + lift; R.ob = s.ob; R.poly = s.poly; f = Math.min(f, segBox3(x, y, z, dx, dy, dz, R, 0)); }
     }
@@ -460,6 +463,9 @@ Object.assign(Game, {
     // the hard limit: never past what fits with the small margins (a wall's face, not its cushion)
     const hard = this.boomFit(piv.x, head, piv.z, x - piv.x, c.camY - head, z - piv.z, B.hardMargin, this.fightThin());
     if (hard < 1) { c.boom *= hard; c.boomV = 0; x = piv.x + ox * c.boom; z = piv.z + oz * c.boom; c.camY = head + (c.camY - head) * hard; }   // the point on the tested line
+    // (pass 462, Aleix: "no harsh movements") a wall the boom's line meets at once still holds the boom at once (above), but the
+    // drawn camera follows that at most `cutRate` m/s: a corner grazed by the line (Corvel's quay wall) cut the camera 1.1 m in a step
+    if (!snap && hard < 1 && c.pos.lengthSq() > 0) { const mx = x - c.pos.x, my = c.camY - c.pos.y, mz = z - c.pos.z, mv = Math.hypot(mx, my, mz), cap = B.cutRate * dt; if (mv > cap) { const k = cap / mv; x = c.pos.x + mx * k; c.camY = c.pos.y + my * k; z = c.pos.z + mz * k; } }
     c.pos.set(x, c.camY, z);
     // (pass 429) in a fight, a boom crushed short never looks steeply down on him: risen over his back (closeRaise) it
     // looked at his head from above, and the crowd in front of him stood over the top of the frame (the market's corner:
