@@ -3,10 +3,10 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-- 462 (Shadow of War combat/camera): parts 1-2 landed; part 3 parked on `wip/pass-462-crowd2` (camera 26/26, walk 0/0; traced crowd-camera fails: tight boom collapse, 2.7 m `placeBoom` jump, move jerk).
-- Shipped v7.311-v7.316: P1, combat/night, vault/climb, scenes, auto-lanterns/foe sense, places, calmer camera, Corvel gangway, full soundtrack (15 islands, 14 bosses).
+- 462 (Shadow of War combat/camera): parts 1-2 landed; part 3 parked on `wip/pass-462-crowd2` / `wip/pass-462-crowd3` (camera 26/26, walk 0/0; open: crowd-camera walk-frame jerk, tight-spot boom collapse).
+- Shipped v7.311-v7.317: P1, combat/night, vault/climb, scenes, auto-lanterns/foe sense, places, calmer camera, Corvel gangway, full soundtrack (15 islands, 14 bosses), no ghost hitboxes (463), out-of-combat health regen (464), Starspire 1.2 s light-beam linger & balance (447).
 - 460 (places 2: Confetti Key, Aurel): parked on `wip/pass-460`.
-- 447 (S5 Starspire): parked on `wip/pass-447`.
+- 447 (S5 Starspire): light-beam 1.2 s linger, wider lamps, 76 foes landed (v7.317.0). Open: fresh-play bot beam-finding in ring/garden, glitch sweep.
 - 452 (S4b figure kit, 1 of 2): parked on `wip/pass-452`; check: Oswin's figure judge (0/3).
 - 443 (Music): met (all 15 built islands & 14 bosses have unique tracks; enforced by `tests/music-islands.cjs`).
 - 461 (figure kit, video): parked on wip/pass-461; unrendered.
