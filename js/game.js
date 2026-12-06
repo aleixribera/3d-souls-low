@@ -125,6 +125,7 @@ const Game = {
       // The player's see-through twins (js/player-xray.js) are made now, not at the first drawn frame, so warm-up compiles
       // their shader: it compiled the first time a wall covered the player (pass 301, a 117-150 ms frame on the laptop).
       if (typeof playerXray !== 'undefined') playerXray.sync(this);
+      this.settleSleep();
       visuals.warmUp(this.cam);   // include enemies: prepare their shadows and materials behind the loading screen
     } finally { for (const b of retired) b.rig.dispose(); }
   },
@@ -219,6 +220,7 @@ const Game = {
     if (typeof groundHeat !== 'undefined') groundHeat.reset();   // (pass 437) the ground cool again
     for (const z of this.zones) { const kept = z.actors.filter(a => keep.has(a)); z.actors = []; this.spawnZone(z, kept); }
     arenaKit.reset(world);   // the arena kit's shifts start over with the fight (js/arena-kit.js)
+    this.settleSleep();
   },
   // Zone enemies stand at their posts from the start (visible down the hall), and wait there until they notice the player.
   // kept: beaten bosses of the zone that stay as they are (respawnEnemies).
@@ -268,6 +270,14 @@ const Game = {
       && Math.hypot(e.x - p.x, e.z - p.z) > range;   // a far-sighted placement stays awake to see
     return e.asleep;
   },
+  // (pass 451) Every foe's sleep known before the world steps: a level's opening scene, the wait for the player's first
+  // move and a rest's or death's return draw only what play would. Before, a foe that had not stepped yet was drawn
+  // wherever it was: all 58 of Corvel's foes through its opening and wait (1300+ draw calls; its walk's missed frames
+  // on the laptop). Online the host decides (js/net-view.js).
+  settleSleep() {
+    if (typeof multiplayer !== 'undefined' && multiplayer.active()) return;
+    for (const e of this.enemies) this.sleeps(e);
+  },
   // One fixed step. Order: death sequence or hit-pause (and stop), lock-on, rest, player, enemies,
   // body separation, combat, deaths, level gates, camera, then the lesson cards (which only read).
   update(dt) {
@@ -307,6 +317,7 @@ const Game = {
         || Math.hypot(p.x - this.spawn.x, p.z - this.spawn.z) > 0.05) {
         this.worldWaiting = false;
       } else {
+        this.settleSleep();
         this.updateLock(dt);
         p.update(dt, mv, this.enemies.filter(e => e.alive()), this.lock);
         this.updateCamera(dt, false);

@@ -258,6 +258,12 @@ async function gpuParts() {
   { const c = camera.position, d = e => Math.hypot(e.x - c.x, e.z - c.z);   // (pass 451) by distance from the camera
     sets['foes past 30 m'] = Game.enemies.filter(e => e.rig && d(e) > 30).map(e => e.rig.root);
     sets['foes past 60 m'] = Game.enemies.filter(e => e.rig && d(e) > 60).map(e => e.rig.root); }
+  // (pass 451) where the draw calls come from: every skinned mesh, every figure ink shell, sprites, and each of the
+  // scene's top-level groups
+  { const sk = [], ink = [], spr = []; scene.traverse(o => { if (o.isSkinnedMesh) (o.userData.ink ? ink : sk).push(o); if (o.isSprite) spr.push(o); });
+    sets['skinned x' + sk.length] = sk; sets['figure ink x' + ink.length] = ink; sets['sprites x' + spr.length] = spr;
+    const cnt = o => { let n = 0; o.traverse(x => { if (x.isMesh || x.isSprite || x.isPoints || x.isLine) n++; }); return n; };
+    for (const c of [...scene.children].map(c => [c, cnt(c)]).sort((a, b) => b[1] - a[1]).slice(0, 14)) sets['top ' + (c[0].name || c[0].type) + '#' + c[0].id + ' ' + c[1] + 'obj'] = [c[0]]; }
   const transp = [], opaque = [];
   scene.traverse(o => { if ((o.isMesh || o.isPoints || o.isSprite || o.isLine) && o.material) (([].concat(o.material)).some(m => m.transparent) ? transp : opaque).push(o); });
   sets.transparent = transp;
@@ -299,20 +305,27 @@ async function gpuParts() {
   };
   for (const k of Object.keys(variants)) { swaps[k] = variants[k]; sets[k] = []; }
   for (const k of Object.keys(swaps)) sets[k] = [];
+  // (pass 451) the post's own passes, each left out for the frame
+  const posts = { 'post bloom off': visuals.passes.bloom, 'post grade off': visuals.passes.grade };
+  for (const k of Object.keys(posts)) sets[k] = [];
   const lightInfo = { point: 0, visible: 0, lit: 0, spot: 0, dir: 0, hemi: 0 };
   scene.traverse(o => { if (o.isPointLight) { lightInfo.point++; if (o.visible) { lightInfo.visible++; if (o.intensity > 0) lightInfo.lit++; } } if (o.isSpotLight && o.visible) lightInfo.spot++; if (o.isDirectionalLight && o.visible) lightInfo.dir++; if (o.isHemisphereLight && o.visible) lightInfo.hemi++; });
   const stdKeys = new Set(); for (const o of std.slice(0, 40)) { const pr = __arena.renderer.properties.get([].concat(o.material)[0]); if (pr && pr.currentProgram) stdKeys.add(String(pr.currentProgram.cacheKey).split(',').slice(0, 60).join(',').slice(0, 400)); }
   lightInfo.stdPrograms = stdKeys.size; lightInfo.stdKey = [...stdKeys][0] || '';
-  const q = [], res = {}, cpu = {}; let cur = null, hidden = [], swapped = [], c0 = 0;   // cpu (pass 451): the main thread's ms in the draw
+  const q = [], res = {}, cpu = {}, calls = {}; let cur = null, hidden = [], swapped = [], c0 = 0;   // cpu (pass 451): the main thread's ms in the draw
   const begin = () => {
     for (const o of sets[cur] || []) o.traverse(x => { hidden.push([x, x.layers.mask]); x.layers.mask = 0; });   // each object tests its own layers
     if (swaps[cur]) for (const o of std) { swapped.push([o, o.material]); o.material = swaps[cur] instanceof Map ? swaps[cur].get([].concat(o.material)[0]) || o.material : swaps[cur]; }
+    if (posts[cur]) posts[cur].enabled = false;
     const query = gl.createQuery(); gl.beginQuery(ext.TIME_ELAPSED_EXT, query); q.push([query, cur]);
     c0 = performance.now();
+    __arena.renderer.info.autoReset = false; __arena.renderer.info.reset();
   };
   const end = () => {
     (cpu[cur] = cpu[cur] || []).push(performance.now() - c0);
+    (calls[cur] = calls[cur] || []).push(__arena.renderer.info.render.calls); __arena.renderer.info.autoReset = true;
     gl.endQuery(ext.TIME_ELAPSED_EXT);
+    if (posts[cur]) posts[cur].enabled = true;
     for (const [o, m] of hidden) o.layers.mask = m; hidden = [];
     for (const [o, m] of swapped) o.material = m; swapped = [];
     for (let i = q.length - 1; i >= 0; i--) {
@@ -331,8 +344,29 @@ async function gpuParts() {
   cur = null; await frames(10);
   const med = L => { const s = [...L].sort((a, b) => a - b); return +s[s.length >> 1].toFixed(2); };
   const out = {};
-  for (const k of Object.keys(res)) out[k] = [med(res[k]), res[k].length, +Math.min(...res[k]).toFixed(2), +Math.max(...res[k]).toFixed(2), cpu[k] ? med(cpu[k]) : null];
+  for (const k of Object.keys(res)) out[k] = [med(res[k]), res[k].length, +Math.min(...res[k]).toFixed(2), +Math.max(...res[k]).toFixed(2), cpu[k] ? med(cpu[k]) : null, calls[k] ? med(calls[k]) : null];
   out.lights = lightInfo;
+  // (pass 451) Overdraw: how many times each covered pixel is shaded, drawn in play's order (opaque front to back), for
+  // the stage's lit meshes alone and for every opaque mesh: each fragment that passes the depth test adds one.
+  try {
+    const size = __arena.renderer.getDrawingBufferSize(new THREE.Vector2()), w = size.x >> 1, h = size.y >> 1;
+    const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.FloatType, depthBuffer: true });
+    const count = new THREE.MeshBasicMaterial({ color: new THREE.Color(1 / 64, 0, 0), blending: THREE.AdditiveBlending, depthTest: true, depthWrite: true, fog: false });
+    const px = new Float32Array(w * h * 4), R = __arena.renderer;
+    const measure = keep => {
+      const saved = []; scene.traverse(o => { saved.push([o, o.layers.mask]); });
+      for (const [o] of saved) if ((o.isMesh || o.isPoints || o.isSprite || o.isLine) && !keep.has(o)) o.layers.mask = 0;
+      const prevT = R.getRenderTarget(), prevO = scene.overrideMaterial, prevC = R.getClearColor(new THREE.Color()), prevA = R.getClearAlpha();
+      scene.overrideMaterial = count; R.setRenderTarget(rt); R.setClearColor(0, 0); R.clear(); R.render(scene, camera);
+      R.readRenderTargetPixels(rt, 0, 0, w, h, px);
+      R.setRenderTarget(prevT); scene.overrideMaterial = prevO; R.setClearColor(prevC, prevA);
+      for (const [o, m] of saved) o.layers.mask = m;
+      let n = 0, sum = 0; for (let i = 0; i < w * h; i++) { const v = px[i * 4] * 64; if (v > 0.5) { n++; sum += v; } }
+      return { cover: +(n / (w * h)).toFixed(3), shaded: +(sum / Math.max(1, n)).toFixed(2) };
+    };
+    out.overdraw = { std: measure(new Set(std)), opaque: measure(new Set(opaque.filter(o => o.isMesh && !(o.material && [].concat(o.material).some(m => m.transparent))))) };
+    rt.dispose(); count.dispose();
+  } catch (e) { out.overdraw = { error: String(e).slice(0, 200) }; }
   return out;
 }
 
@@ -849,7 +883,8 @@ async function main() {
           if (Game.player.alive()) Game.player.hp = Game.player.maxHp = 1e9;
           if (T && T.each) T.each(t);
           const boss = Game.enemies.find(e => e.isBoss && e.isBoss() && e.alive && e.alive());
-          trace.push([Math.round(now - t0), Math.round(now - last), info.render.calls, Math.round(info.render.triangles / 1000), boss ? String(boss.state || '') : '', Game.enemies.filter(e => e.alive && e.alive()).length]);
+          trace.push([Math.round(now - t0), Math.round(now - last), info.render.calls, Math.round(info.render.triangles / 1000), boss ? String(boss.state || '') : '', Game.enemies.filter(e => e.alive && e.alive()).length,
+            Game.enemies.filter(e => e.rig && e.rig.root.visible).length, Game.enemies.filter(e => e.asleep).length]);   // (pass 451) foes drawn, asleep
           last = now; info.reset();
           if (boss && Game.lock !== boss && Game.setLock) Game.setLock(boss);
           input.down('KeyW');
