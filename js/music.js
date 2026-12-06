@@ -18,22 +18,28 @@ const music = (() => {
   const KEY = (() => { try { return new URL(document.currentScript.src).search; } catch (e) { return ''; } })();
 
   const viaGraph = () => location.protocol !== 'file:';
+  // A slot's element is made at once; its way into the sound engine's graph once the engine has a context (wire), so the
+  // title's track can load before the first key (prepare).
   function slot(i) {
-    if (slots[i]) return slots[i];
-    const el = new Audio();
-    el.preload = 'auto';
-    if (viaGraph()) el.crossOrigin = 'anonymous';   // file:// refuses a CORS request for a file
-    // gen: which start() this slot is on, so a late failure of an older play() changes nothing;
-    // blocked: the browser wants a gesture first (iOS): tried again on the next tap or key (below).
-    const s = { el, gain: null, track: null, level: 0, target: 0, rate: 1, playing: false, out: -1, gen: 0, blocked: false };
-    if (viaGraph() && audio.ctx && !audio.offline) {
+    let s = slots[i];
+    if (!s) {
+      const el = new Audio();
+      el.preload = 'auto';
+      if (viaGraph()) el.crossOrigin = 'anonymous';   // file:// refuses a CORS request for a file
+      // gen: which start() this slot is on, so a late failure of an older play() changes nothing;
+      // blocked: the browser wants a gesture first (iOS): tried again on the next tap or key (below).
+      s = slots[i] = { el, gain: null, wired: false, track: null, level: 0, target: 0, rate: 1, playing: false, out: -1, gen: 0, blocked: false };
+    }
+    if (!s.wired && viaGraph() && audio.ctx && !audio.offline) {
+      s.wired = true;
       try {
-        const src = audio.ctx.createMediaElementSource(el);
+        const src = audio.ctx.createMediaElementSource(s.el);
         s.gain = audio.ctx.createGain(); s.gain.gain.value = 0;
         src.connect(s.gain); s.gain.connect(audio.mix);
+        s.el.volume = 1; s.out = -1;   // the level goes on the graph's gain from here
       } catch (e) { s.gain = null; }
     }
-    return (slots[i] = s);
+    return s;
   }
 
   // What should play now: a track id, or null to keep whatever plays (loading). `now`: the player's clock (s).
@@ -115,6 +121,14 @@ const music = (() => {
     // For the tests and tools: what plays now and how loud each slot is.
     state() { return { cue: wanted, slots: slots.filter(Boolean).map(s => ({ track: s.track, level: +s.level.toFixed(3), playing: s.playing, time: s.el.currentTime })) }; },
     pick,
+    // (pass 451) The title's track loading before the first key, on the slot its start() takes: with the page's first
+    // media element the browser also opens its audio output, which made the sound engine's first context 50 ms on the
+    // first key (tools/bench/first-key.cjs on the laptop).
+    prepare() {
+      if (slots[1] || !M.tracks[M.cues.title]) return;
+      const s = slot(1);
+      s.el.src = `assets/music/${M.tracks[M.cues.title].file}${KEY}`; s.track = M.cues.title;
+    },
     reset() { bossUntil = -1; bossTrack = null; },
     slots: () => slots.filter(Boolean),
   };
@@ -127,6 +141,7 @@ const music = (() => {
   for (const t of ['pointerdown', 'keydown', 'touchend']) addEventListener(t, unblock, true);
   const loop = ms => { requestAnimationFrame(loop); try { music.tick(ms); } catch (e) { if (!audio.warned.has('music')) { audio.warned.add('music'); console.warn('music: the player failed:', e); } } };
   requestAnimationFrame(loop);
+  addEventListener('load', () => setTimeout(() => { try { music.prepare(); } catch (e) { /* the first key starts it as before */ } }, 0), { once: true });
 })();
 
 // Checked at load (js/boot.js): every cue, level and boss track names a track, and the numbers are numbers.

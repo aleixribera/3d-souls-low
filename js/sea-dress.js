@@ -128,17 +128,38 @@ void main() {
     const b = polys.reduce((a, P) => { const q = polyBounds(P); return [Math.min(a[0], q[0]), Math.max(a[1], q[1]), Math.min(a[2], q[2]), Math.max(a[3], q[3])]; }, [Infinity, -Infinity, Infinity, -Infinity]);
     const m = SHORE_FAR + 2, x0 = b[0] - m, z0 = b[2] - m, w = b[1] - b[0] + 2 * m, d = b[3] - b[2] + 2 * m;
     const nx = Math.min(SHORE_MAX, Math.ceil(w / SHORE_CELL)), nz = Math.min(SHORE_MAX, Math.ceil(d / SHORE_CELL)), data = new Uint8Array(nx * nz);
-    const boxes = polys.map(polyBounds);
-    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
-      const x = x0 + (i + 0.5) * w / nx, z = z0 + (j + 0.5) * d / nz;
-      let best = SHORE_FAR;
-      for (let k = 0; k < polys.length && best > 0; k++) {
-        const q = boxes[k];
-        if (x < q[0] - best || x > q[1] + best || z < q[2] - best || z > q[3] + best) continue;
-        best = Math.min(best, inPoly(polys[k], x, z) ? 0 : polyDist(polys[k], x, z));
+    // (pass 451) The same field, built edge by edge: each outline's edges reach only the texels within SHORE_FAR of them,
+    // and each row's crossings fill the insides (inPoly's own test). Texel by texel against every outline it was 1.3 s
+    // of Corvel's load on the laptop; the texture is the same byte for byte (tests/shore-field.cjs).
+    const far = new Float32Array(nx * nz).fill(SHORE_FAR), inside = new Uint8Array(nx * nz);
+    const xs = new Float64Array(nx), zs = new Float64Array(nz);
+    for (let i = 0; i < nx; i++) xs[i] = x0 + (i + 0.5) * w / nx;
+    for (let j = 0; j < nz; j++) zs[j] = z0 + (j + 0.5) * d / nz;
+    const col0 = v => Math.max(0, Math.floor((v - x0) * nx / w) - 1), col1 = v => Math.min(nx - 1, Math.ceil((v - x0) * nx / w) + 1);
+    const row0 = v => Math.max(0, Math.floor((v - z0) * nz / d) - 1), row1 = v => Math.min(nz - 1, Math.ceil((v - z0) * nz / d) + 1);
+    for (const P of polys) {
+      for (let i = 0, j = P.length - 1; i < P.length; j = i++) {   // polyDist's segment distance, kept where it is nearest
+        const [ax, az] = P[j], [bx, bz] = P[i], dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz || 1;
+        const c0 = col0(Math.min(ax, bx) - SHORE_FAR), c1 = col1(Math.max(ax, bx) + SHORE_FAR);
+        const r0 = row0(Math.min(az, bz) - SHORE_FAR), r1 = row1(Math.max(az, bz) + SHORE_FAR);
+        for (let r = r0; r <= r1; r++) { const z = zs[r]; for (let c = c0; c <= c1; c++) {
+          const x = xs[c], t = clamp(((x - ax) * dx + (z - az) * dz) / l2, 0, 1), k = r * nx + c;
+          const e = Math.hypot(x - ax - dx * t, z - az - dz * t); if (e < far[k]) far[k] = e;
+        } }
       }
-      data[j * nx + i] = Math.round(best / SHORE_FAR * 255);
+      const q = polyBounds(P), cross = [];
+      for (let r = row0(q[2]); r <= row1(q[3]); r++) {   // inPoly per row: inside where an odd count of crossings lies past x
+        const z = zs[r]; cross.length = 0;
+        for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+          const [xi, zi] = P[i], [xj, zj] = P[j];
+          if ((zi > z) !== (zj > z)) cross.push((xj - xi) * (z - zi) / (zj - zi) + xi);
+        }
+        if (!cross.length) continue;
+        cross.sort((a, b) => a - b);
+        for (let c = 0, n = 0; c < nx; c++) { const x = xs[c]; while (n < cross.length && cross[n] <= x) n++; if ((cross.length - n) & 1) inside[r * nx + c] = 1; }
+      }
     }
+    for (let k = 0; k < nx * nz; k++) data[k] = inside[k] ? 0 : Math.round(far[k] / SHORE_FAR * 255);
     const tex = new THREE.DataTexture(data, nx, nz, THREE.RedFormat, THREE.UnsignedByteType);
     tex.magFilter = tex.minFilter = THREE.LinearFilter; tex.needsUpdate = true;
     return { tex, box: new THREE.Vector4(x0, z0, w, d) };

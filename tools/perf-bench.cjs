@@ -873,7 +873,10 @@ async function main() {
       };
       const story = async id => {
         await toTitle(P.page);
+        // --loadprof (pass 451): a CPU profile of the load, its heaviest functions kept (TOUR.loadProf)
+        if (flag('loadprof')) { await P.cdp.send('Profiler.enable'); await P.cdp.send('Profiler.setSamplingInterval', { interval: 500 }); await P.cdp.send('Profiler.start'); }
         TOUR.loads[id] = await enter(`storyRun.draft('${id}')`, `Game.mode === 'play' && Game.loading <= 0 && Game.level && Game.level.id === '${id}'`);
+        if (flag('loadprof')) { TOUR.loadProf = TOUR.loadProf || {}; TOUR.loadProf[id] = topFunctions((await P.cdp.send('Profiler.stop')).profile, 40); }
         TOUR.loadFrames = TOUR.loadFrames || {}; TOUR.loadFrames[id] = await P.page.evaluate(() => window.__loadFrames.slice(-16));
         console.log(`tour load ${id}: ${TOUR.loads[id]} ms, its last frames ${TOUR.loadFrames[id].join(' ')}`);
         if (flag('gpuparts')) { await play(+opt('gpuparts', '14')); TOUR.gpuparts = TOUR.gpuparts || {}; TOUR.gpuparts[id] = await P.page.evaluate(gpuParts); save(); console.log(`gpuparts ${id}: ` + JSON.stringify(TOUR.gpuparts[id])); return; }
@@ -885,6 +888,14 @@ async function main() {
       // GANGWAY), walked onto it: his entrance and his fight.
       if (want('corvel-captain')) keepT('corvel-captain', await prof(() => play(30, [103, -44, 3]), 'corvel-captain'));
       await P.page.evaluate(() => { try { storyRun.quit(); } catch (e) { Game.showMenu('main'); } });
+      // (pass 451) Every other island the Story reaches, each from its start as Gull Rock and Corvel are (PLAN P1 "the
+      // whole game"): the Story's own levels past Corvel, read from the page so a new island joins the tour by itself.
+      const islands = await P.page.evaluate(() => ALL_LEVELS.filter(l => l.story && !l.course && l.id !== 'corvel' && !/^(test-|story-greybox|style-)/.test(l.id)).map(l => l.id));
+      for (const id of islands) {
+        if (!want(id) && !(screens && screens.has('islands'))) continue;
+        await story(id);
+        await P.page.evaluate(() => { try { storyRun.quit(); } catch (e) { Game.showMenu('main'); } });
+      }
       // Boss Rush alone: the lobby, Start, the run to control, then its first fight.
       await toTitle(P.page);
       const rushAt = !want('rush') ? null : await P.page.evaluate(async () => {

@@ -1537,6 +1537,9 @@ function validateData({ visual = true } = {}) {
   { const D = CONFIG.hud.damageNumbers;   // the Ability Grounds' damage numbers
     need(Number.isInteger(D.pool) && D.pool > 0 && [D.life, D.rise, D.spread, D.big].every(v => num(v) && v > 0) && Array.isArray(D.lanes) && D.lanes.length && D.lanes.every(num),
       'CONFIG.hud.damageNumbers: pool (whole number), life, rise, spread and big above 0, and lanes (numbers).'); }
+  { const S = CONFIG.loading.settle;   // pass 451: the loading screen held for the new level's first frames
+    need(S && num(S.frame) && S.frame > 0 && Number.isInteger(S.frames) && S.frames >= 1 && num(S.max) && S.max >= 0,
+      'CONFIG.loading.settle: frame (s) above 0, frames a whole number from 1, max (s) 0 or more.'); }
   need(Array.isArray(CONFIG.hud.text.deathTips) && CONFIG.hud.text.deathTips.length > 0 && CONFIG.hud.text.deathTips.every(t => typeof t === 'string' && t),
     'CONFIG.hud.text.deathTips must be a list of tips (text).');
   const D = CONFIG.death;

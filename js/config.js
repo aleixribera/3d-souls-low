@@ -367,8 +367,10 @@ const CONFIG = {
              buoy: { buoy: 0xb8312a, band: 0xe8e0cc, iron: 0x24221f, wood: 0x3e2a1c, glass: 0xffa840 },
              bell: { wood: 0x3a2a1e, bronze: 0x9a7030, iron: 0x24221f, glass: 0xffc870 } } },
   // Loading screen (js/game.js): `time` includes work behind the title card, with at least `readyTime` after preparation,
-  // fades out over `fade` s. It carries a level tip and the controller note.
-  loading: { time: 1.4, readyTime: 0.1, fade: 0.6 },
+  // fades out over `fade` s. It carries a level tip and the controller note. (pass 451) `settle`: past its time it stays
+  // until `frames` frames in a row have each taken at most `frame` s, at most `max` s more: the first full-size draws of a
+  // new level (the GPU's first sight of it) land under the card, not in play.
+  loading: { time: 1.4, readyTime: 0.1, fade: 0.6, settle: { frame: 0.04, frames: 3, max: 1 } },
   // Hazard floors (v7.0, a level's `hazards`, js/game.js): the `hazard` event (sound, a flash of the health bar) every `tick` s.
   hazards: { tick: 0.5 },
   // The arena kit (PLAN S3, js/arena-kit.js): walls closing in slide over `close` s unless a shift says; the view's colours.
