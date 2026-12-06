@@ -219,15 +219,15 @@ class Player {
     this.rally = Math.max(0, Math.min(this.rally, this.hpCap() - this.hp));
     this.rallyHp = this.hp;
   }
-  // Natural regeneration (pass 464, CONFIG.player.regen): after `delay` s out of combat, health comes back at `rate` of the max
-  // a second, up to the ceiling. Combat is any health lost, an attack or a parry in the state, or a foe that has noticed the
-  // player (fightingPlayer: unaware and returning foes don't count). Dead bodies never regenerate.
-  regenStep(dt, enemies) {
+  // Natural regeneration (pass 464, CONFIG.player.regen; pass 476: slower, and foes no longer hold it off): after `delay` s
+  // with no attack and no damage, health comes back at `rate` of the max a second, up to the ceiling. Attacking is a swing,
+  // a jump attack, a parry or a takedown (the Finishing Blow); taking damage is any health lost. A foe that is targeting or
+  // chasing the player does not pause it. Dead bodies never regenerate.
+  regenStep(dt) {
     const R = CONFIG.player.regen;
     const hurt = this.hp < this.regenHp - 1e-9;
-    const swinging = this.state === PS.ATTACK || this.state === PS.JUMP_ATTACK || this.state === PS.PARRY;
-    const foeOn = !!enemies && enemies.some(e => e.fightingPlayer());
-    if (!this.alive() || hurt || swinging || foeOn) this.regenCalm = 0;
+    const attacking = this.state === PS.ATTACK || this.state === PS.JUMP_ATTACK || this.state === PS.PARRY || this.state === PS.EXECUTE;
+    if (!this.alive() || hurt || attacking) this.regenCalm = 0;
     else this.regenCalm += dt;
     if (this.alive() && this.regenCalm >= R.delay && this.hp < this.hpCap()) this.hp = Math.min(this.hpCap(), this.hp + this.maxHp * R.rate * dt);
     this.regenHp = this.hp;
@@ -856,7 +856,7 @@ class Player {
     this.bufferInputs();
     this.refillDashes(dt);
     this.poolStep(dt);
-    this.regenStep(dt, enemies);
+    this.regenStep(dt);
     this.rallyStep(dt);
     this.comboStep(dt);
     if (this.rewind && this.alive()) { if (this.kit !== NO_KIT) this.abilityStep(dt); this.rewindStep(dt); return; }   // Hourglass's glide: nothing else moves the body

@@ -3377,6 +3377,31 @@
 
 
   // ---- v4.1 the HUD ------------------------------------------------------------------------------------------------
+  // (pass 476) the slow drip: 1.25% a second after 6 s with no attack and no damage, even with a foe on the player; a swing
+  // or a hit pauses it at once, and it resumes 6 s after the last one.
+  test('regen: a slow drip with a foe on the player, paused by an attack or damage, resumed 6 s later', () => {
+    Game.startLevel('test-town'); sim.begin(); sim.clearEnemies(); sim.step(0.2); Game.render(1, STEP);
+    const R = CONFIG.player.regen, p = Game.player;
+    const e = sim.spawn('hollow', p.x + 9, p.z);   // nine metres off, pinned there: engaged (chasing, noticed) but never in reach
+    e.setState(ES.CHASE); e.notice = 1;
+    const pin = () => { e.x = e.px = p.x + 9; e.z = e.pz = p.z; };
+    const run = secs => { for (let i = 0; i < Math.round(secs / STEP); i++) { pin(); sim.step(1); } };
+    p.hp = p.maxHp * 0.5; p.regenHp = p.hp;
+    expect.ok(e.fightingPlayer(), 'a foe is engaged with the player');
+    run(R.delay + 0.5);
+    const h0 = p.hp; run(1);
+    expect.near((p.hp - h0) / p.maxHp, R.rate, R.rate * 0.05, 'with a foe on him, health drips up at the slow rate once 6 s have passed');
+    p.startAttack(A.PLAYER_DEF.moveset.attacks.light, { x: 0, z: 0, has: false }, null, []); const a0 = p.hp; run(1);
+    expect.ok(p.regenCalm < 1, 'an attack resets the calm');
+    expect.near(p.hp, a0, 1e-9, 'regen pauses while attacking');
+    run(4); expect.near(p.hp, a0, 1e-9, 'and stays paused in the 4 s after the swing');
+    run(3); expect.above(p.hp, a0, 'resumes once 6 s have passed since the swing');
+    const b0 = p.hp; p.hp -= p.maxHp * 0.1; const hit = p.hp; run(4);
+    expect.near(p.hp, hit, 1e-9, 'damage pauses regen (no gain in the 4 s after a hit)');
+    expect.ok(hit < b0, 'the hit took health');
+    run(3); expect.above(p.hp, hit, 'and it resumes 6 s after the damage');
+    sim.clearEnemies();
+  });
   // (pass 409) the trail is rally (CONFIG.rally): the grey health landing blows can still win back, held, then drained.
   test('HUD: a lost health bar keeps its trail, then drains it; the vitals dim when calm and light at a threat', () => {
     Game.startLevel('test-town'); sim.begin(); sim.clearEnemies(); sim.step(0.2); Game.render(1, STEP);
