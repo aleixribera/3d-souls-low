@@ -10,11 +10,10 @@ The loop's cuts and finds (`.claude/iterate.md`); the order of work is `PLAN.md`
 - Cut (pass 385): clean slate's last: Story's four (S6 replaces), `hollow`/`rogue` (~60 tests' foes).
 - Found (pass 350, fresh play, `docs/scorecard/now/fresh-*.jpg`): a speaker can show as dots in his own scene (beach
   Harpooner, `fresh-21`); Odo talks under dots behind his Harpooner (`fresh-35`, framing). A death in the market fight sends you back to the beach (its checkpoint is at its way out).
-- Open (pass 278, 421, 429, camera): Corvel's walk (`camera-walk --level=corvel`) still hides him at the beach wall
-  (24,-60, the walk brushing the wall's slanted end) and a drawn plank at 94,-44; likely a level-corner or walk-path fix.
-  Tight crowds (429, `crowd-camera --only=pinned`): most blows now open in frame; a Hauler at the market corner can
-  still wind up beside the camera before it turns, and a thug at the quay wall strike from right beside it.
-  Street widths: `docs/story/camera.md`.
+- Cut (pass 450): the market-corner Hauler stands between camera and him and winds up beside it (tight blows 2 of 9);
+  a quay-wall thug strikes from beside it (1 of 6). Calm not met: a vault roll on the quay rail cuts the camera 4.6 m
+  (the thin-solid rule in `boomFit`, `docs/camera.md`); zip attacks move it 0.1-0.16 m a step; a boss landing turns it.
+  Corvel's walk: the beach wall (24,-60) is clear, a gangway plank at 94,-44 still hides him once.
 - Found (pass 284, brightness judges): Gull Rock's gold sand is still the brightest thing on screen; small foes at
   mid range low in contrast on the floors; deeper sand read hazy (276), so it needs another route than colour.
 - Found (pass 273, several-foes clip): foes waiting their turn read as standing, the circling hard to see; the last

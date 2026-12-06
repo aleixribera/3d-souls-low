@@ -2777,7 +2777,7 @@
     for (let i = 0; i < 4; i++) { Game.update(STEP); least = Math.min(least, c.pos.distanceTo(last)); last.copy(c.pos); }
     expect.above(least, v0 * 0.3, `through the pause it still eases (${least.toFixed(4)} m a step at least, ${v0.toFixed(4)} before)`);
   });
-  test('camera: in a fight a post coming between it and him is let be; out of one it closes in (pass 450)', () => {
+  test('camera: in a fight a post coming between it and him is let be; out of one it is not left behind it (pass 450)', () => {
     Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
     const p = Game.player, c = Game.cam;
     // (tools/crowd-camera.cjs calm: knocked back past the quay's crane, the camera cut 2.5 m in one step)
@@ -2794,7 +2794,9 @@
       expect.below(most, 0.1, `in the fight it stays where it was (${most.toFixed(3)} m a step at most)`);
       foe.fightingPlayer = () => false;
       for (let i = 0; i < 120; i++) Game.updateCamera(STEP, false);
-      expect.below(Math.hypot(c.pos.x - p.x, c.pos.z - p.z), d0 / 2 + 0.3, 'out of it, the camera comes in front of the post');
+      // (the camera orbits a little sideways as it leaves the fight, so the post may no longer be on its line: then it is clear of it)
+      const dOut = Math.hypot(c.pos.x - p.x, c.pos.z - p.z), clear = Game.boomFit(p.x, 1.5, p.z, c.pos.x - p.x, c.pos.y - 1.5, c.pos.z - p.z, undefined, 0) >= 1;
+      expect.ok(dOut < d0 / 2 + 0.3 || clear, `out of it, the camera is not left behind the post (${dOut.toFixed(2)} m, ${d0.toFixed(2)} m before)`);
     } finally { world.solids.splice(world.solids.indexOf(post), 1); }
   });
   test('camera: an ordinary tall foe crossing its boom leaves it where it is (pass 450)', () => {

@@ -63,7 +63,7 @@ const TIGHT_SECS = +process.env.TIGHT_SECS || 20, LATE = 0.25;
 const WAIT = 1, SETTLE = 20;   // s the circler stands at his side first, while the camera settles on the fight (its steps off screen then are not counted); steps run before a phase's first
 const BARS = { seen: 0.85, jerk: 0.3, wider: 2.5 };   // seen: the mean share of the crowd on screen (every foe at once: reported, inFrame)
 // (pass 450) the drawn camera's calm: a step's view turn (deg) and move (m) changing by at most these from the step before
-const CALM = { turn: 0.5, move: 0.03, settle: 60 };   // settle: a phase's first steps, the camera finding the fight just set round him, are not counted
+const CALM = { turn: 0.3, move: 0.03, settle: 60 };   // settle: a phase's first steps, the camera finding the fight just set round him, are not counted
 (async () => {
   const app = createServer({ dev: true }); await new Promise(r => app.server.listen(0, '127.0.0.1', r));
   const browser = await chromium.launch({ ...(process.platform === 'win32' ? { channel: 'msedge' } : {}), headless: true });

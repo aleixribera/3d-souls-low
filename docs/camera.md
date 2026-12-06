@@ -494,3 +494,12 @@ gangway, then W walks up it).
 - Review fixes: the free camera's boss is one the lock could take (awake, no closed gate between), and the weapon counts
   for bosses only.
 - In-page `boss camera: let go by a look of the mouse` fails on the old camera, passes now.
+
+## Pass 450: calm in combat
+
+- **What Aleix saw**: "Camera when on combat still moves crazily sometimes". Two causes: the drawn camera stopped and started at a hit-pause, and it swung off ordinary foes while he attacked or rolled.
+- **Hit-pause**: the camera updates through a hit-pause (`js/game.js`, `js/boss-battle.js`), as it already did online. Before, the render kept lerping from the old place while the camera stood still, so it stopped and started.
+- **Boss only swings it**: in a fight, clearView swings the camera for a boss's body only. An ordinary foe taller than the clear height no longer pushes it off. A wall swings it slower in a fight than when he is free.
+- **Thin things on the boom**: in a fight or on a lock, a solid the boom passes clean through in a short run is ignored, so a crane leg no longer cuts the camera in a step. A post between him and the camera still counts while the camera is in front of it.
+- **Calm measure**: `tools/crowd-camera.cjs` logs the drawn camera per step (view turn, place move, and how each changes from one step to the next) and lists the worst moments with what he was doing. Its bars are judged against the recorded fights, not against a feeling.
+- **Not calm yet**: a vault roll on the quay rail (the boom snaps when a thin solid's run crosses the limit: a 4.6 m cut), zip attacks (the camera follows a lunge at once), and a boss landing. Listed in BACKLOG as `Cut (pass 450)`.
