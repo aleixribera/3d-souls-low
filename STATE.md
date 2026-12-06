@@ -3,24 +3,24 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-- 462 (Shadow of War combat/camera): parts 1-2 landed; part 3 parked on `wip/pass-462-crowd2` / `wip/pass-462-crowd3` (camera 26/26, walk 0/0; open: crowd-camera walk-frame jerk, tight-spot boom collapse).
-- Shipped v7.311-v7.317: P1, combat/night, vault/climb, scenes, auto-lanterns/foe sense, places, calmer camera, Corvel gangway, full soundtrack (15 islands, 14 bosses), no ghost hitboxes (463), out-of-combat health regen (464), Starspire 1.2 s light-beam linger & balance (447).
-- 460 (places 2: Confetti Key, Aurel): parked on `wip/pass-460`.
-- 447 (S5 Starspire): light-beam 1.2 s linger, wider lamps, 76 foes landed (v7.317.0). Open: fresh-play bot beam-finding in ring/garden, glitch sweep.
-- 452 (S4b figure kit, 1 of 2): parked on `wip/pass-452`; check: Oswin's figure judge (0/3).
-- 443 (Music): met (all 15 built islands & 14 bosses have unique tracks; enforced by `tests/music-islands.cjs`).
-- 461 (figure kit, video): parked on wip/pass-461; unrendered.
-- 444 (S5 Bellbrawl): playable (ring ropes); not a reskin. Open: rings too big for fights.
-- 446 (S5 Brassdeep): playable (air line); not a reskin. Open: overlap.
-- 441 (S5 Stormhold): playable (storm's mark); not a reskin. Open: sweep overlap, places.
-- 440 (S5 Confetti Key): playable (the parade). Open: houses (460).
-- 437 (S5 Ember Isle): playable (the flood); fresh-play clean; not a reskin. Open: overlap, crowds.
+- 462+465 (Shadow of War combat/camera): parts 1-3 + Pass 465 (active-frame dodge-cancel, Corvel punish) landed in v7.318.0. Open: parity judge if needed, Corvel CLEAR judge.
+- Shipped v7.311-v7.318: P1, combat/night, vault/climb, scenes, auto-lanterns/foe sense, places, calmer camera, Corvel gangway, full soundtrack (15 islands, 14 bosses), no ghost hitboxes (463), out-of-combat regen (464), Starspire beam linger (447), crowd camera (462c), dodge cancel (465), Bellbrawl rings (466).
+- 460 (places 2: Confetti Key, Aurel): parked on `wip/pass-460` (`6b2d4fc0`, `docs/story/CONTINUE-pass-460.md`; Aurel 16 z-fight pairs, Confetti Key 22 pairs).
+- 447 (S5 Starspire): beam linger, wider lamps, 76 foes (v7.317.0). Open: bot beam-finding, glitch sweep.
+- 452 (S4b figure kit, 1 of 2): parked on `wip/pass-452`; Oswin judge 0/3.
+- 443 (Music): met (`tests/music-islands.cjs`).
+- 461 (figure kit, video): parked on `wip/pass-461`; unrendered.
+- 444+466 (S5 Bellbrawl): playable (ring ropes); not a reskin; fight rings tightened (466, v7.318.0).
+- 446+467 (S5 Brassdeep): playable (air line); not a reskin; sweep walk/overlap 0/0 (467).
+- 441+469 (S5 Stormhold): playable (storm's mark); not a reskin; walk/overlap 0/0 & shore zfight fixed (469). Open: places (`sh-rack` zfight in `tools/blender/sh_places.py`).
+- 440 (S5 Confetti Key): playable (parade). Open: houses (460).
+- 437 (S5 Ember Isle): playable (flood); fresh-play clean; not a reskin. Open: overlap, crowds.
 - 436 (S5 Wreck Throne): playable; fresh-play clean; places met (459).
 - 433 (S5 Aurel): playable. Open: zfight (460).
 - 431 (S5 Frostgate): playable (drill); fresh-play clean; places met (459). Open: call wrap.
-- 432+445 (S5 Gust Strait): met;
-- 422+430 (Freeflow tutorial, Corvel proof): part. Judge played (`tools/judge-play.cjs`): TUTORIAL, VERBS, FUN pass; CLEAR waits on 462 crowd camera.
-- 415+423+427 (S5 Hushfall): to the Warden; places cut (427): basalt tops, column cliffs, red huts; reader FAIL, no sea drop (BACKLOG).
+- 432+445 (S5 Gust Strait): met.
+- 422+430 (Freeflow tutorial, Corvel proof): TUTORIAL, VERBS, FUN pass; CLEAR waits on 462 crowd camera.
+- 415+423+427 (S5 Hushfall): to Warden; places cut (427); reader FAIL, no sea drop (BACKLOG).
 - 378 (Combat, note 11): judges 6/6/6; stance/thrust cut (BACKLOG).
 - Story: S1-S3, S7 met; S4 under way; S5 recipe met (365); S5 tools (366); foe moves met (374).
 - Notes 12-13 part (283): no gates, ways lit, goal glow (`tests/way-finding.cjs`); open: reader 7/13, squares.
