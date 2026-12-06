@@ -8,7 +8,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 460 (places 2: Confetti Key, Aurel): parked on `wip/pass-460`.
 - 447 (S5 Starspire): parked on `wip/pass-447`.
 - 452 (S4b figure kit, 1 of 2): parked on `wip/pass-452`; check: Oswin's figure judge (0/3).
-- 443 (Music, 1/level + 1/boss): 13 tracks landed (up through Ostrey & Bellbrawl); 2 islands + 3 bosses left (`tools/music/CONTINUE.md`), then tighten `tests/music-islands.cjs`.
+- 443 (Music, 1/level + 1/boss): 15 tracks landed (up through The Ringer & Brassdeep); 1 island (Starspire) + 2 bosses (Hale, Gemini) left (`tools/music/CONTINUE.md`), then tighten `tests/music-islands.cjs`.
 - 461 (figure kit, video): parked on wip/pass-461; unrendered.
 - 444 (S5 Bellbrawl): playable (ring ropes); not a reskin. Open: rings too big for fights, music.
 - 446 (S5 Brassdeep): playable (air line); not a reskin. Open: overlap, music.
