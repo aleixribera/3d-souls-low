@@ -58,6 +58,8 @@ class Player {
     // Rally (pass 409, CONFIG.rally): health a blow took that landing blows can still win back, the s it holds before it
     // drains, and the health seen last step (so any loss is noticed, whatever took it).
     this.rally = 0; this.rallyHold = 0; this.rallyHp = this.hp;
+    // Natural regeneration (pass 464, CONFIG.player.regen): the calm seconds so far, and the health seen last step (a loss resets the calm).
+    this.regenCalm = 0; this.regenHp = this.hp;
     this.lastChanceFrom = null;   // (pass 458) the boss this body's last chance was spent on (takeHit; a lantern gives it back)
     // The combo (pass 420, CONFIG.combo): blows landed in a run (`combo`), s since the last (`comboIdle`), the count the
     // last takedown spent (`comboSpent`), plain strikes since the last finisher (`flowSince`), the moves picked lately
@@ -216,6 +218,19 @@ class Player {
     else if (this.rally > 0) this.rally = Math.max(0, this.rally - this.maxHp * R.drain * dt);
     this.rally = Math.max(0, Math.min(this.rally, this.hpCap() - this.hp));
     this.rallyHp = this.hp;
+  }
+  // Natural regeneration (pass 464, CONFIG.player.regen): after `delay` s out of combat, health comes back at `rate` of the max
+  // a second, up to the ceiling. Combat is any health lost, an attack or a parry in the state, or a foe that has noticed the
+  // player (fightingPlayer: unaware and returning foes don't count). Dead bodies never regenerate.
+  regenStep(dt, enemies) {
+    const R = CONFIG.player.regen;
+    const hurt = this.hp < this.regenHp - 1e-9;
+    const swinging = this.state === PS.ATTACK || this.state === PS.JUMP_ATTACK || this.state === PS.PARRY;
+    const foeOn = !!enemies && enemies.some(e => e.fightingPlayer());
+    if (!this.alive() || hurt || swinging || foeOn) this.regenCalm = 0;
+    else this.regenCalm += dt;
+    if (this.alive() && this.regenCalm >= R.delay && this.hp < this.hpCap()) this.hp = Math.min(this.hpCap(), this.hp + this.maxHp * R.rate * dt);
+    this.regenHp = this.hp;
   }
   // A blow this body landed on foe `e` (not blocked): it wins back some of the grey part (a counter and a heavy more), and
   // the first one on a boss reeling from a stun (`stunned`: it was in ES.STAGGER as the blow met it) heals a chunk.
@@ -840,6 +855,7 @@ class Player {
     this.bufferInputs();
     this.refillDashes(dt);
     this.poolStep(dt);
+    this.regenStep(dt, enemies);
     this.rallyStep(dt);
     this.comboStep(dt);
     if (this.rewind && this.alive()) { if (this.kit !== NO_KIT) this.abilityStep(dt); this.rewindStep(dt); return; }   // Hourglass's glide: nothing else moves the body

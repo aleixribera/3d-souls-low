@@ -1272,6 +1272,9 @@ function validateData({ visual = true } = {}) {
       && num(F.heal) && F.heal >= 0 && F.heal < 1 && num(F.camera.rate) && F.camera.rate > 0,
       'CONFIG.finisher: cracks and steps whole numbers 1 or more, the other numbers 0 or more, damage above 0 with bossCap at most 0.5, heal under 1.');
     need(num(F.deflect) && F.deflect > 0 && F.deflect < 1, 'CONFIG.finisher.deflect: the share a deflect fills of a crack, above 0 and under 1.');
+    // (pass 464) natural regeneration: the calm delay in s above 0, the rate a share of the max a second above 0 and under 1
+    const RG = CONFIG.player.regen;
+    need(RG && num(RG.delay) && RG.delay > 0 && num(RG.rate) && RG.rate > 0 && RG.rate < 1, 'CONFIG.player.regen: delay (s) above 0, and rate (a share of the max health a second) above 0 and under 1.');
     // (pass 409) rally and the lanterns (no flasks: docs/combat-freeflow.md "Healing, no magic")
     const RA = CONFIG.rally, LA = CONFIG.lantern, hex = v => Number.isInteger(v) && v >= 0 && v <= 0xffffff;
     need(RA && ['hold', 'drain'].every(k => num(RA[k]) && RA[k] > 0) && ['light', 'heavy', 'counter', 'opening', 'bossCounter'].every(k => num(RA[k]) && RA[k] >= 0 && RA[k] < 1)

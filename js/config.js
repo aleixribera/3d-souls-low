@@ -199,6 +199,12 @@ const CONFIG = {
     // in front (js/combat.js separatePair; tools/glitch-sweep.cjs fights measures the drawn figures' gap), grown in over
     // `ramp` s from the move's start, as the lean grows (all at once, a blow from contact hopped back).
     ahead: { roll: 0.5, attack: 0.3, ramp: 0.12 },
+    // Natural regeneration (pass 464, Player.regenStep; Aleix, 2026-12-06: "natural health regeneration for the player after a
+    // while outside combat"): `delay` s with no combat (no health lost, no blow landed, swung, parried or countered, no foe
+    // that has noticed the player), then `rate` of the max health a second (0.04: from empty to full in 25 s after the delay).
+    // Call: 6 s is a breather between two Story foes, not a pause to heal through; 4% a second is slow enough that a fight
+    // resumed at once still reads, and a walk to the next foe refills most of a bar. Rally, takedowns and lanterns unchanged.
+    regen: { delay: 6, rate: 0.04 },
     walkSpeed: 4.3, accel: 26, decel: 30, turnRate: 11,   // pass 90: decel 30 (a run stops in about 9 frames, was 12); pass 282: turnRate 14 -> 11, a turn that leans round instead of snapping
     // The run (pass 282, Aleix's notes 10 and 18: "dashes to move faster ... cut you short"; "the player walk is exactly
     // the same as when the game was just boxes"): dash held, or a dash pressed with no charge left while moving, runs at
