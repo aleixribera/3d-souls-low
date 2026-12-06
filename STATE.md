@@ -33,7 +33,7 @@ Working note (`.claude/iterate.md`). Cap 8,000.
 - 426 (Corvel's foes, 1 of 2): Thug crowds, door Brute out; Hauler WALL fixed, FUN pass (430).
 - S4 left: notes 11-13, 15; judges; popup. UI style met (323).
 - S4b: Antlered Hunger (288, 375, 379), Bertil (289, 358), King's Blade (442), Ostrey (435 `wip/pass-435`), Hollis (439 FAIL), Oswin (448). 8 to go.
-- 451 (Speed P1): P1 laptop blocked by machine noise: 3 runs miss only on lone 33-50 ms frames, 1% lows 54-56.5; look = main. On `wip/pass-451`.
+- 451 (Speed P1): P1 laptop: met on the loosened gate (Aleix: merge as it is); lone 33-50 ms frames left as machine noise.
 - Rush: waits on S4, then R5a.
 
 ## Works

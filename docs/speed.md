@@ -312,7 +312,8 @@ The old gauntlet (old Story levels, a four-player Rush fight, the showcase), who
   waits the cap on every load.
 - Call: the menus are gated against a blank page drawing every other frame, as their scene does; the full-rate page
   measures what no menu does. Override: the menus' scene drawn every frame.
-- Call: the 1% low leaves out the frames over 25 ms the gate already passes as chance.
+- Call: the 1% low leaves out the frames over 25 ms the gate already passes as chance. Aleix approved merging on
+  this gate (2026-12-06: "Merge as it is").
 
 - Call: the gate counts frames over 25 ms beyond the blank page's own rate, and a 1% low of 57 or the blank page's;
   the blank page alone drops 2-6 frames in 30 s (1% low 43-53), so P1's raw "no frame over 25 ms, 1% low 57" can't pass
