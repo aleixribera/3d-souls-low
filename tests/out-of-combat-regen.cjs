@@ -1,9 +1,9 @@
 'use strict';
 // Out-of-combat natural regeneration (pass 464, CONFIG.player.regen; Aleix, 2026-12-06: "natural health regeneration for
 // the player after a while outside combat is a great idea"). Checked in the headless simulation's engine:
-//   1. a wounded player with a foe that has noticed him does not regenerate, however long the fight lasts;
+//   1. (pass 476) a foe that has noticed him does not stop the regeneration: it is a slow drip at `rate` a second while engaged;
 //   2. losing health, or swinging / parrying, resets the calm: no regeneration before `delay` s after the last one;
-//   3. out of combat for `delay` s it regenerates smoothly to the full bar, and never above it;
+//   3. after `delay` s calm it regenerates smoothly, at `rate` of the max a second, to the full bar, and never above it;
 //   4. an unaware foe (not yet noticed the player) does not count as combat;
 //   5. a dead player never regenerates;
 //   6. rally's win-back and the lantern's full refill still heal as before.
@@ -30,12 +30,15 @@ function live(p, secs, foes = []) {
 }
 const cap = p => p.hpCap();
 
-// 1. A foe that has noticed the player keeps the calm from building.
+// 1. (pass 476) A foe that has noticed the player does not hold the regeneration off: it drips at `rate` while engaged.
 {
   const p = wounded(0.4), start = p.hp, foe = foeOf(ES.CHASE);
   assert.ok(foe.fightingPlayer(), 'the chasing foe is fighting the player');
-  live(p, R.delay + 5, [foe]);
-  assert.equal(p.hp, start, 'a wounded player with a foe on him does not regenerate, even after delay + 5 s');
+  live(p, R.delay + 0.5, [foe]);
+  const h0 = p.hp;
+  live(p, 1, [foe]);
+  assert.ok(h0 > start, 'a wounded player with a foe on him still regenerates once `delay` s have passed');
+  assert.ok(Math.abs((p.hp - h0) / p.maxHp - R.rate) < R.rate * 0.05, 'with a foe on him, health rises at CONFIG.player.regen.rate a second');
 }
 
 // 2. Losing health or swinging resets the calm: no regeneration before `delay` s after the last one.
@@ -55,12 +58,26 @@ const cap = p => p.hpCap();
   live(p, 2);
   assert.ok(p.hp > swung, 'once the calm has run its `delay`, health comes back');
 }
+{
+  // (pass 476) A swing pauses the drip as well, for `delay` s after it.
+  const p = wounded(0.5);
+  live(p, R.delay + 1);
+  p.startAttack(PLAYER_DEF.moveset.attacks.light, NO_MOVE, null, []);   // a real light swing
+  live(p, 0.2);
+  assert.equal(p.state, PS.ATTACK, 'the swing is under way');
+  const swung = p.hp;
+  live(p, R.delay - 1);
+  assert.equal(p.hp, swung, 'a swing pauses the regeneration for `delay` s');
+  live(p, 2);
+  assert.ok(p.hp > swung, 'and it resumes once `delay` s have passed since the swing');
+}
 
 // 3. Out of combat for `delay` s it regenerates smoothly to the full bar, never above it.
 {
   const p = wounded(0.2), cap0 = cap(p);
   let prev = p.hp, rises = 0, maxSeen = p.hp;
-  for (const hp of live(p, R.delay + 30)) {
+  // At `rate` a second (1.25%), 80% of the bar takes about 64 s after the `delay`.
+  for (const hp of live(p, R.delay + 70)) {
     assert.ok(hp >= prev - 1e-9, 'health never drops while calm');
     if (hp > prev + 1e-9) rises++;
     prev = hp; maxSeen = Math.max(maxSeen, hp);
@@ -108,4 +125,4 @@ const cap = p => p.hpCap();
   assert.equal(q.rally, 0, 'and nothing is left grey');
 }
 
-console.log(`out-of-combat-regen: a foe on the player stops it, a blow or a swing resets the calm, ${R.delay} s calm then ${R.rate * 100}% a second to full, the dead and rally/lantern unchanged`);
+console.log(`out-of-combat-regen: a foe on the player is a slow drip, a blow or a swing resets the calm, ${R.delay} s calm then ${R.rate * 100}% a second to full, the dead and rally/lantern unchanged`);
