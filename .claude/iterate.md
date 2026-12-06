@@ -1,6 +1,7 @@
 # Iterate: Combat Arena 3D
 
 Model: opus, effort medium
+Workers: haiku (via haiku-worker, <100k cap); [frontier] items on Antigravity starter
 Skill synced: 4bde8a2
 Parts: judge ("Judges"), review (weekly and mid-week, "Reviews"), incidents (the game is played online).
 

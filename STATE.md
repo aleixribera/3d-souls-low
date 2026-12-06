@@ -3,7 +3,6 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-Paused by Aleix, 2026-12-06.
 - 454 (movement): held keys fixed; vault/climb parked on `wip/pass-454`.
 - 456 (night notes 0-4, 7): parked on `wip/pass-456` (CONTINUE-pass-456.md); spin cause found, fix not on main.
 - 459 (places 2: Frostgate, Wreck Throne): parked on `wip/pass-459`.
