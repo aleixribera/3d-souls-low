@@ -119,7 +119,7 @@ const CORVEL = (() => {
   const DECK = [80, 94, -66, -22];                                        // his ship's deck, 14 by 44 m, alongside the pier's end (its bounds)
   // His ship (js/sea-dress.js draws her), her bow south to the open sea. (pass 364, Aleix's note 8: "be careful with the
   // ship arena, there are bugs") Her deck is her hull's, not a rect: the rect's bow corners stood 2 m out over the sea.
-  const SHIP = { id: 'brann-ship', room: 'deck', at: [87, -44], yaw: r3(Math.PI), len: 50, beam: 15, deck: 5, mast: 26, mastAt: 0.36 };
+  const SHIP = { id: 'brann-ship', room: 'deck', at: [87, -44], yaw: r3(Math.PI), len: 50, beam: 15, deck: 5, mast: 26, mastAt: 0.36, gangGap: [-3.4, 3.4] };   // gangGap: her band's gap where the gangway (z -47..-41) comes aboard
   const HOUSE = [80.7, 93.3, -23.1, -19.5], HOUSE_T = 0.083;              // her stern house (sea-dress: B * 0.84 wide, 3.6 deep, 2.3 m in), the deck ending at its face
   const poly = r => [[r[0], r[2]], [r[1], r[2]], [r[1], r[3]], [r[0], r[3]]];
 

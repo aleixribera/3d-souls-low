@@ -512,13 +512,20 @@ void main() {
   // (pass 364) A band round her side, `depth` tall under her gunwale's line: her wale, her gunwale's cap. They were hulls
   // of their own (hullGeo), a trough spanning her beam: a shallow one rose over the deck where her sheer lifts it (the
   // cap 0.85 m over the deck amidships, 1.5 m at the bow), unseen from above but cutting through the camera's line.
-  function bandGeo(len, beam, depth, sheer) {
-    const N = 26, pos = [], idx = [];
-    for (let i = 0; i <= N; i++) {
-      const t = i / N, z = len / 2 - t * len, b = Math.max(halfBeam(t, beam), 0.02), top = sheer * ((2 * t - 1) ** 2);
+  // (pass 462) `gap` ([z0, z1], her local z, the bow at -z): no band across it, where a gangway comes aboard. Its
+  // columns go in at the gap's edges, so the cut is exact, not a quad short or long.
+  function bandGeo(len, beam, depth, sheer, gap) {
+    const N = 26, pos = [], idx = [], zs = [];
+    for (let i = 0; i <= N; i++) zs.push(len / 2 - i / N * len);
+    if (gap) zs.push(gap[0], gap[1]);
+    zs.sort((a, b) => b - a);
+    for (const z of zs) {
+      const t = (len / 2 - z) / len, b = Math.max(halfBeam(t, beam), 0.02), top = sheer * ((2 * t - 1) ** 2);
       pos.push(-b, top, z, -b, top - depth, z, b, top - depth, z, b, top, z);
     }
-    for (let i = 0; i < N; i++) { const a = i * 4, n = a + 4;
+    for (let i = 0; i < zs.length - 1; i++) {
+      if (gap && (zs[i] + zs[i + 1]) / 2 > gap[0] && (zs[i] + zs[i + 1]) / 2 < gap[1]) continue;
+      const a = i * 4, n = a + 4;
       idx.push(a, n, a + 1, a + 1, n, n + 1);           // port side, facing out
       idx.push(a + 3, a + 2, n + 3, a + 2, n + 2, n + 3); }   // starboard side, facing out
     return indexed(pos, idx);
@@ -550,8 +557,9 @@ void main() {
     const side = wreck || S.junk ? 0.35 : 1.1, rise = wreck || S.junk ? 0.35 : sheer;   // (pass 444) a junk's too: her rings' gangplanks come aboard at her stern
     const hullC = wreck ? S.hull : burnt ? C.charred : S.hull, waleC = wreck ? S.wale : burnt ? C.charredWale : S.wale;
     const hull = mesh(g, hullGeo(L, B, side + free + 1.6, rise), lit(hullC, { side: THREE.DoubleSide })); hull.position.y = side;
-    mesh(g, bandGeo(L * 1.004, B * 1.035, 0.55, rise), lit(waleC)).position.y = -0.05;
-    mesh(g, bandGeo(L * 1.006, B * 1.04, 0.3, rise), lit(burnt ? C.charred : S.trim)).position.y = side + 0.05;   // the gunwale's cap
+    const gap = S.gangGap || null;   // (pass 462) a level's gangway: her wale and gunwale cap stop for it (Corvel's gangway hid the player)
+    mesh(g, bandGeo(L * 1.004, B * 1.035, 0.55, rise, gap), lit(waleC)).position.y = -0.05;
+    mesh(g, bandGeo(L * 1.006, B * 1.04, 0.3, rise, gap), lit(burnt ? C.charred : S.trim)).position.y = side + 0.05;   // the gunwale's cap
     const deck = mesh(g, deckGeo(L, B), lit(burnt && !wreck ? C.charredDeck : S.deckTint ?? 0xffffff, burnt && !wreck ? {} : { map: planksTexture(C) })); deck.position.y = 0.01;   // (pass 459) deckTint: her planks' own paint (a gun deck's red)
     const parts = [];
     const junk = !!S.junk, mx = S.mastX || 0;
