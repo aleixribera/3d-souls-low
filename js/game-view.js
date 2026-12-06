@@ -309,11 +309,20 @@ Object.assign(Game, {
   // (pass 343) A rail counts too, at its drawn height (`railTop` m over its box: the posts, the rope, the stone's cap) and
   // with no margin: the camera looks over a rail from above, as before, but never stands below one beside a gangway or a
   // stair with the rail between it and the player (it hid him for 6 steps on Brann's gangway, and a scene glided from there).
-  boomFit(x, y, z, dx, dy, dz, hard) {
+  // (pass 450, "Calm in combat") `thin` (m): a solid the line passes clean through in less than that (a crane's leg, a post)
+  // is let be, as Arkham lets a pillar pass in front: in a fight the boom closing in for it, or cutting in one step past
+  // it, moved the camera metres in a step (tools/crowd-camera.cjs calm, the quay's crane). One the line ends in counts.
+  boomFit(x, y, z, dx, dy, dz, hard, thin = 0) {
     const m = hard ?? CONFIG.camera.wallMargin, pm = hard ?? CONFIG.camera.propMargin, R = RAIL_BOX, lift = CONFIG.camera.railTop;
     let f = 1;
+    const L = thin > 0 ? Math.hypot(dx, dy, dz) : 0;
     for (const s of world.solids) {
-      if (!s.low) f = Math.min(f, segBox3(x, y, z, dx, dy, dz, s, s.kind === 'prop' ? pm : m));
+      if (!s.low) {
+        const sm = s.kind === 'prop' ? pm : m, a = segBox3(x, y, z, dx, dy, dz, s, sm);
+        if (a >= f) continue;
+        if (thin > 0 && a > 0) { const b = segBox3(x + dx, y + dy, z + dz, -dx, -dy, -dz, s, sm); if (b > 0 && b < 1 && (1 - b - a) * L < thin) continue; }
+        f = a;
+      }
       else if (s.kind === 'rail') { R.x0 = s.x0; R.x1 = s.x1; R.z0 = s.z0; R.z1 = s.z1; R.y0 = s.y0; R.y1 = s.y1 + lift; R.ob = s.ob; R.poly = s.poly; f = Math.min(f, segBox3(x, y, z, dx, dy, dz, R, 0)); }
     }
     for (const s of world.slabs) f = Math.min(f, segBox3(x, y, z, dx, dy, dz, s, m));
@@ -333,11 +342,7 @@ Object.assign(Game, {
     const on = c.fightN > 0 && this.mouseHold <= 0 && !c.recenter && p.alive() ? clamp((S.below - boomAt(c.yaw)) / S.below * 2, 0, 1) : 0;
     c.tightA = (c.tightA || 0) + (on - (c.tightA || 0)) * (1 - Math.exp(-S.ease * dt));
     if (c.tightA < 0.01 || this.mouseHold > 0 || c.recenter) { c.tightV = 0; return; }   // the hand takes the camera at once (review 429)
-    const vfov = (CONFIG.camera.fov + (c.fovAdd || 0)) * Math.PI / 360, half = Math.atan(Math.tan(vfov) * camera.aspect) * G.edge;   // the sim's own frame, not the drawn one's feel kicks
-    // (pass 450) the frame's height too: a foe a step from the camera's side stands under the frame's foot while it looks
-    // ahead over him (the market corner's Hauler, 20 deg off the view's middle and off screen), so a heading is scored by
-    // the view's own pitch from the camera's own height
-    const cy = c.camY ?? c.pos.y, pitch = Math.atan2(c.look.y - c.pos.y, Math.hypot(c.look.x - c.pos.x, c.look.z - c.pos.z) || 1), vhalf = vfov * G.edge;
+    const half = Math.atan(Math.tan((CONFIG.camera.fov + (c.fovAdd || 0)) * Math.PI / 360) * camera.aspect) * G.edge;   // the sim's own frame, not the drawn one's feel kicks
     let best = c.yaw, bestScore = -Infinity;
     for (let k = -S.n; k <= S.n; k++) {
       const y = c.yaw + k * S.step, fx = Math.sin(y), fz = Math.cos(y), t = boomAt(y), L = Math.max(0.3, dist * t), cx = p.x - fx * L, cz = p.z - fz * L;
@@ -345,10 +350,7 @@ Object.assign(Game, {
       for (const e of this.enemies) {
         if (!e.fightingPlayer() || e.figure || Math.hypot(e.x - p.x, e.z - p.z) > G.range) continue;
         const rx = e.x - cx, rz = e.z - cz, ahead = rx * fx + rz * fz;
-        if (!(ahead > 0.5 && Math.abs(Math.atan2(rx * fz - rz * fx, ahead)) < half && Math.abs(Math.atan2(e.y + e.height * 0.6 - cy, ahead) - pitch) < vhalf)) continue;
-        // a foe winding up or striking counts `strike`; (pass 450) so does the one whose turn is next (js/crowd.js), framed
-        // before its wind-up starts: a turn of the camera takes longer than a thug's wind-up
-        score += e.state === ES.WINDUP || e.state === ES.ACTIVE || e.turnNext ? S.strike : 1;
+        if (ahead > 0.5 && Math.abs(Math.atan2(rx * fz - rz * fx, ahead)) < half) score += e.state === ES.WINDUP || e.state === ES.ACTIVE ? S.strike : 1;
       }
       if (score > bestScore + 1e-6 || (Math.abs(score - bestScore) < 1e-6 && Math.abs(k) < Math.abs(angDiff(best, c.yaw)) / S.step)) { bestScore = score; best = y; }
     }
@@ -366,7 +368,9 @@ Object.assign(Game, {
     const fx = Math.sin(c.yaw), fz = Math.cos(c.yaw), t = boomAt(c.yaw), reach = dist * t;
     let push = 0;
     for (const e of this.enemies) {
-      if (e === lock || !e.alive() || e.height < C.minHeight) continue;
+      // (pass 450, "Calm in combat") only a boss's body swings the camera off: an ordinary foe tall enough (a Hauler, a
+      // Brute) crossing the boom mid-fight swung it round with every step he took; he is drawn see-through instead (js/foe-fade.js)
+      if (e === lock || !e.alive() || e.height < C.minHeight || !e.isBoss()) continue;
       const rx = e.x - p.x, rz = e.z - p.z, back = -(rx * fx + rz * fz), lat = rx * fz - rz * fx, r = (e.bodyRadius ?? e.radius) + C.margin;
       if (back > 0 && back < reach + r && Math.abs(lat) < r) push += (lat >= 0 ? 1 : -1) * (1 - 0.5 * Math.abs(lat) / r);
     }
@@ -388,9 +392,14 @@ Object.assign(Game, {
     // the push from one side to the other, a near cut (tools/crowd-camera.cjs: 0.36 deg/step against a 0.3 bar)
     push *= 1 - (c.tightA || 0);   // (pass 429) crushed in a fight: tightFrame picks the side
     const cv = c.clearV || 0;
-    c.clearV = cv + clamp((clamp(push, -1, 1) * C.rate - cv) * (1 - Math.exp(-C.ease * dt)), -C.accel * dt, C.accel * dt);
+    // (pass 450, "Calm in combat": never spin) in a fight it swings off a wall at `fightRate`: at `rate` the view spun round
+    // the crowd at a sprint's pace in the market's corner (tools/crowd-camera.cjs calm)
+    c.clearV = cv + clamp((clamp(push, -1, 1) * (c.fightN > 0 ? C.fightRate : C.rate) - cv) * (1 - Math.exp(-C.ease * dt)), -C.accel * dt, C.accel * dt);
     c.yaw += c.clearV * dt;
   },
+  // (pass 450) in a fight (a crowd or a lock) the boom lets thin things on its line be (boomFit `thin`); out of one it
+  // closes in for them as before (a corner walked round keeps him in sight, pass 278)
+  fightThin() { return this.cam.fightN > 0 || this.lock ? CONFIG.camera.boom.thin : 0; },
   // A camera height at (x, z): above the floor there and under the roof (or walkway) over the player's head.
   camY(x, z, y, base) {
     const K = CONFIG.camera, floor = world.groundAt(x, z, y), ceil = world.ceilingAt(x, z, base + K.lookHeight);
@@ -449,7 +458,7 @@ Object.assign(Game, {
     const y = snap || c.camY === undefined ? yWant : c.camY + (yWant - c.camY) * (1 - Math.exp(-B.heightRate * dt));
     c.camY = Math.min(Math.max(y, flo + B.hardFloor), ceil - B.hardFloor);
     // the hard limit: never past what fits with the small margins (a wall's face, not its cushion)
-    const hard = this.boomFit(piv.x, head, piv.z, x - piv.x, c.camY - head, z - piv.z, B.hardMargin);
+    const hard = this.boomFit(piv.x, head, piv.z, x - piv.x, c.camY - head, z - piv.z, B.hardMargin, this.fightThin());
     if (hard < 1) { c.boom *= hard; c.boomV = 0; x = piv.x + ox * c.boom; z = piv.z + oz * c.boom; c.camY = head + (c.camY - head) * hard; }   // the point on the tested line
     c.pos.set(x, c.camY, z);
     // (pass 429) in a fight, a boom crushed short never looks steeply down on him: risen over his back (closeRaise) it
@@ -483,7 +492,7 @@ Object.assign(Game, {
   // (ax, az ahead, `reach` of it through open floor, never through the wall beside him), that one `aheadSlack` looser.
   boomShare(x, z, h, ox, oz, head, base, ax, az, reach) {
     const B = CONFIG.camera.boom, p = this.player;
-    let f = Math.max(0, this.boomFit(x, head, z, ox, this.camY(x + ox, z + oz, base + h, base) - head, oz));
+    let f = Math.max(0, this.boomFit(x, head, z, ox, this.camY(x + ox, z + oz, base + h, base) - head, oz, undefined, this.fightThin()));
     // (pass 343) from his head as it will be there: up a stair the floor ahead is higher, and a boom from today's head
     // height started inside the steps, read 0.15 every few steps and held the camera on his back (Corvel's pier stair)
     if (ax || az) { const qx = p.x + ax * reach, qz = p.z + az * reach, g = world.groundAt(qx, qz, head), qh = g > -Infinity ? Math.max(head, g + CONFIG.camera.lookHeight) : head, rise = qh - head;

@@ -2754,34 +2754,60 @@
     const camO = Game.viewCam(); camO.updateMatrixWorld();
     for (const e of ring) { const v = new THREE.Vector3(e.x, e.y + e.height * 0.6, e.z).project(camO); expect.ok(v.z < 1 && Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1, `a foe at ${e.x}, ${e.z} in the frame (${v.x.toFixed(2)}, ${v.y.toFixed(2)})`); }
   });
-  test('camera: backed against a wall, the foe whose turn is next, at his side, is turned into the frame before it swings (pass 450)', () => {
-    Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
-    const p = Game.player, c = Game.cam;
-    // (tools/crowd-camera.cjs pinned: the market corner's Hauler wound up a step beside the camera, off screen, before it turned)
-    sim.place(0.9, 0); p.yaw = Math.PI / 2; c.yaw = Math.PI / 2; Game.setLock(null); Game.mouseHold = 0; Game.updateCamera(0, true);
-    const ring = [[4, 0], [5, 2.5], [5, -2.5], [7, 1], [7, -1]].map(([x, z]) => { const e = sim.spawn('hollow', x, z, undefined, -Math.PI / 2); e.step = function (dt) { this.stateTime += dt; }; e.fightingPlayer = () => true; return e; });
-    const side = sim.spawn('hollow', 1.2, 3.2, undefined, Math.PI); side.step = function (dt) { this.stateTime += dt; }; side.fightingPlayer = () => true;
-    Game.setLock(null);
-    const inFrame = e => { const camO = Game.viewCam(); camO.updateMatrixWorld(); const v = new THREE.Vector3(e.x, e.y + e.height * 0.6, e.z).project(camO); return v.z < 1 && Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1; };
-    for (let i = 0; i < 120; i++) Game.updateCamera(STEP, false);
-    expect.below(Math.hypot(c.pos.x - p.x, c.pos.z - p.z), 2.5, 'set up: the wall crushes the boom');
-    expect.ok(!inFrame(side), 'set up: the foe at his side stands out of the frame');
-    side.turnNext = true;   // js/crowd.js: its turn comes next
-    let t = 0; while (!inFrame(side) && t < 2) { Game.updateCamera(STEP, false); t += STEP; }
-    expect.ok(inFrame(side), `the camera turns it into the frame (${t.toFixed(2)} s)`);
-    expect.ok(ring.some(inFrame), 'and keeps some of the crowd before him');
-  });
   test('camera: a big body crossing its boom one way, then the other, turns it gently (pass 421)', () => {
     Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
     const p = Game.player, c = Game.cam;
     sim.place(10, 0); p.yaw = Math.PI / 2; Game.mouseHold = 0;
     // (a Dock Thug in a crowd: the push off it flipped sides and the swing's speed jumped, tools/crowd-camera.cjs)
     Game.setLock(null); c.yaw = Math.PI / 2; Game.updateCamera(0, true);
-    const big = sim.spawn('hollow', 7, 0.5); big.height = 3; big.step = function (dt) { this.stateTime += dt; }; big.fightingPlayer = () => false;
+    const big = sim.spawn('hollow', 7, 0.5); big.height = 3; big.isBoss = () => true; big.step = function (dt) { this.stateTime += dt; }; big.fightingPlayer = () => false;   // (pass 450) only a boss's body swings it
     let jolt = 0, lastV = 0, last = c.yaw, turned = 0;
     for (let i = 0; i < 120; i++) { if (i === 30) big.z = -0.5; Game.updateCamera(STEP, false); const w = angDiff(c.yaw, last); jolt = Math.max(jolt, Math.abs(w - lastV)); lastV = w; last = c.yaw; turned = Math.max(turned, Math.abs(c.clearV || 0)); }
     expect.above(turned, 0.3, `set up: the camera swings off him (${turned.toFixed(2)} rad/s at most)`);
     expect.below(jolt, CONFIG.camera.clear.accel * STEP * STEP + 1e-3, `its turn speed changes at most ${(jolt * 180 / Math.PI).toFixed(3)} deg a step`);
+  });
+  test('camera: it eases on through a hit-pause, never stopped dead by a landed blow (pass 450)', () => {
+    Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
+    const p = Game.player, c = Game.cam;
+    sim.place(10, 0); Game.setLock(null); Game.mouseHold = 0; Game.worldWaiting = false; Game.hitstop = 0; Game.updateCamera(0, true);
+    p.x += 1.5; p.px = p.x;   // he has moved on: the camera follows him, eased
+    Game.update(STEP); const a = c.pos.clone(); Game.update(STEP); const v0 = c.pos.distanceTo(a);
+    expect.above(v0, 1e-3, `set up: the camera is moving (${v0.toFixed(4)} m a step)`);
+    Game.hitstop = 5 * STEP; const last = c.pos.clone(); let least = Infinity;
+    for (let i = 0; i < 4; i++) { Game.update(STEP); least = Math.min(least, c.pos.distanceTo(last)); last.copy(c.pos); }
+    expect.above(least, v0 * 0.3, `through the pause it still eases (${least.toFixed(4)} m a step at least, ${v0.toFixed(4)} before)`);
+  });
+  test('camera: in a fight a post coming between it and him is let be; out of one it closes in (pass 450)', () => {
+    Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
+    const p = Game.player, c = Game.cam;
+    // (tools/crowd-camera.cjs calm: knocked back past the quay's crane, the camera cut 2.5 m in one step)
+    sim.place(10, 0); p.yaw = Math.PI / 2; c.yaw = Math.PI / 2; Game.setLock(null); Game.mouseHold = 0; Game.updateCamera(0, true);
+    const foe = sim.spawn('hollow', 13, 0, undefined, -Math.PI / 2); foe.step = function (dt) { this.stateTime += dt; }; foe.fightingPlayer = () => true;
+    for (let i = 0; i < 90; i++) Game.updateCamera(STEP, false);
+    const d0 = Math.hypot(c.pos.x - p.x, c.pos.z - p.z), mx = (c.pos.x + p.x) / 2, mz = (c.pos.z + p.z) / 2;
+    expect.ok(c.fightN > 0 && d0 > 3, `set up: a fight, the camera ${d0.toFixed(2)} m back`);
+    const post = { x0: mx - 0.2, x1: mx + 0.2, z0: mz - 0.3, z1: mz + 0.3, y0: -1, y1: 12, kind: 'prop' };
+    world.solids.push(post);
+    try {
+      let most = 0; const last = c.pos.clone();
+      for (let i = 0; i < 60; i++) { Game.updateCamera(STEP, false); most = Math.max(most, c.pos.distanceTo(last)); last.copy(c.pos); }
+      expect.below(most, 0.1, `in the fight it stays where it was (${most.toFixed(3)} m a step at most)`);
+      foe.fightingPlayer = () => false;
+      for (let i = 0; i < 120; i++) Game.updateCamera(STEP, false);
+      expect.below(Math.hypot(c.pos.x - p.x, c.pos.z - p.z), d0 / 2 + 0.3, 'out of it, the camera comes in front of the post');
+    } finally { world.solids.splice(world.solids.indexOf(post), 1); }
+  });
+  test('camera: an ordinary tall foe crossing its boom leaves it where it is (pass 450)', () => {
+    Game.startLevel('test-crowd'); sim.begin(); sim.clearEnemies();
+    const p = Game.player, c = Game.cam;
+    sim.place(10, 0); p.yaw = Math.PI / 2; Game.mouseHold = 0;
+    // (docs/combat-freeflow.md "Calm in combat": a Hauler stepping across the boom swung the camera with every step)
+    Game.setLock(null); c.yaw = Math.PI / 2; Game.updateCamera(0, true);
+    const big = sim.spawn('hollow', 7, 0.5); big.height = 3; big.step = function (dt) { this.stateTime += dt; }; big.fightingPlayer = () => false;
+    expect.ok(!big.isBoss(), 'set up: not a boss');
+    let turned = 0;
+    for (let i = 0; i < 120; i++) { if (i === 30) big.z = -0.5; Game.updateCamera(STEP, false); turned = Math.max(turned, Math.abs(c.clearV || 0)); }
+    expect.below(turned, 1e-6, `it does not swing off him (${turned.toFixed(3)} rad/s at most)`);
   });
   test('camera keeps the player in view: it swings off a boss standing on its boom, and off a wall at its back', () => {
     Game.startFight('varn'); sim.begin();
