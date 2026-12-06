@@ -1,5 +1,5 @@
 # CONTINUE: the iterate loop on 3d-souls-low; parked passes resumed, Batman parity first
-Updated 2026-12-06 10:25 by Claude (the Loop chat). If this was updated in the last hour, someone may be on it: ask before taking over.
+Updated 2026-12-06 11:58 by Claude (the Loop chat). If this was updated in the last hour, someone may be on it: ask before taking over.
 
 How to use this file (for any agent or person):
 1. Read it all, then carry on from "Next". You need nothing else: not the old chat, not a transcript.
@@ -14,6 +14,9 @@ Aleix's play notes of v7.309.0 (`docs/story/aleix-play-2026-12-05-night.md`), bu
 fully built (places, foes, boss model, music, scenes, door). Done means each item's own check passes, as PLAN says.
 
 ## Rules (never break)
+- **Paused by Aleix, 2026-12-06 11:40** (064e2fef): "reset to Neon Main/Loop + Haiku workers". Nothing runs until Aleix's
+  own message to the loop removes the pause line from STATE.md. The running passes (450, 451, 453, 454, 455, 456,
+  457, 461) were told to park on `wip/pass-<n>` with a CONTINUE-pass-<n>.md; resume each from its branch.
 - VISION.md (Aleix's words) wins; PLAN and the loop file win over the skill.
 - Aleix paused work on 2026-12-06 ~01:15: "Pause work for today, resume when I wake up and boot the pc (around 10AM)".
   Resume from about 10:00 when the PC is on (a scheduled task, `resume-3d-souls-loop`, wakes the Loop at 10:15).
