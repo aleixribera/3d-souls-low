@@ -1,5 +1,5 @@
-# CONTINUE: the iterate loop on 3d-souls-low, paused overnight; resume the parked passes and Batman parity
-Updated 2026-12-06 01:20 by Claude (the Loop chat). If this was updated in the last hour, someone may be on it: ask before taking over.
+# CONTINUE: the iterate loop on 3d-souls-low; parked passes resumed, Batman parity first
+Updated 2026-12-06 10:25 by Claude (the Loop chat). If this was updated in the last hour, someone may be on it: ask before taking over.
 
 How to use this file (for any agent or person):
 1. Read it all, then carry on from "Next". You need nothing else: not the old chat, not a transcript.
@@ -29,6 +29,9 @@ fully built (places, foes, boss model, music, scenes, door). Done means each ite
   (exception: the video below, which Aleix sent to be watched).
 
 ## Done
+- Resumed 2026-12-06 10:15 (Aleix: "Resume"); v7.310.0 cut. Running again: 456, 450, 453, 454, 455, 457, and 461 (the video
+  applied to the figure kit, carrying 452's branch). Still parked: 447, 443, 451, 459, 460 (islands, music, speed),
+  started as usage allows.
 - v7.309.0 live (freeflow combat; nine islands after Corvel). On main since: held keys survive scenes, the stun
   reworked and boss fights heal by fighting (458), the three-counter finisher cut, the boss kept whole in view (450),
   Ember Isle, Bellbrawl, Brassdeep playable, Oswin's model, Stormhold.
