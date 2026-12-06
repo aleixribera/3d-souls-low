@@ -433,6 +433,10 @@ class Enemy {
   setState(s) { if ((this.state === ES.WINDUP || this.state === ES.ACTIVE) && s !== ES.WINDUP && s !== ES.ACTIVE) this.sinceStrike = 0; if (this.fleeLeft > 0) this.fleeRest = this.def.flee.rest; this.parriedFor = null; this.panicking = false; this.fleeLeft = 0; this.punishFor = null; this.state = s; this.stateTime = 0; this.downFor = 0; this.stunFor = 0; this.leaping = false; this.blinkLeft = 0; this.markerSeen = null; if (s !== ES.CHASE) this.cued = null; if (s !== ES.LEAP) this.pouncing = false; if (s === ES.STAGGER) this.stuns = (this.stuns || 0) + 1; }   // stuns: counted for a boss's opening heal (Player.rallyLanded)
   in(group) { return ENEMY_GROUPS[group].has(this.state); }
   alive() { return this.state !== ES.DEAD && this.state !== ES.GONE; }
+  // (pass 463) Whether this body still blocks the living (js/combat.js separatePair): a corpse only while its death fade
+  // shows it. The fade ends with the body hidden (pose: root.visible = stateTime < deathFade), so a corpse past it is a
+  // ghost wall the player could not see. A GONE foe never blocks.
+  solidBody() { return this.state !== ES.GONE && (this.state !== ES.DEAD || this.stateTime < (this.def.deathFade || CONFIG.enemy.deathFade)); }
   isAttacking() { return this.in('attacking'); }
   awake() { return !this.in('hidden') && !this.hiding; }   // visible and engaged enough to be a target
   // Has noticed the player and is fighting it (alive, not a training dummy, not unaware or asleep).

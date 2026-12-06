@@ -346,7 +346,8 @@ function separatePair(a, b, shareA) {
   // (pass 453, Batman parity: bodies never overlap) a fallen foe is a corpse that the living give way to: it stays put and
   // a live body (the player too) is moved clear of it; two corpses are left to lie as they fell.
   const deadA = !a.alive(), deadB = !b.alive();
-  if (a.state === ES.GONE || b.state === ES.GONE || (deadA && deadB)) return;
+  // (pass 463) a body that is hidden blocks nobody: a GONE foe, or a corpse whose death fade has ended (solidBody)
+  if (!(a.solidBody ? a.solidBody() : true) || !(b.solidBody ? b.solidBody() : true) || (deadA && deadB)) return;
   if (deadA) { if (shareA === 1) return; shareA = 0; } else if (deadB) { if (shareA === 0) return; shareA = 1; }
   if (Math.abs(a.y - b.y) >= Math.min(a.height, b.height)) return;
   if (a.phasing) return;   // a flash step passes through (Player.flashMove)
