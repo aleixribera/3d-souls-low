@@ -44,8 +44,11 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
 ## Now
 
 Done: P, P1 (v7.311.0), S1-S3, S4a, S4c, S7, R1-R4; Auto-lit lanterns (Pass 457, awaiting release).
-**Also first: Batman parity** (Aleix, 2026-12-05 night: "don't stop until the movement and combat are the same"):
-`docs/combat-freeflow.md` "Batman parity" and `docs/story/aleix-play-2026-12-05-night.md`. Runs until its check passes, beside the islands.
+**First: Shadow of War combat & camera pass** (Aleix, 2026-12-06: "I want you to do another full combat and camera pass,
+getting closer to Middle Earth Shadow of War. You have full control over what stays and what drops. Remember, some
+established systems might be wrong, and reworking them is fine."): audit and rework any established combat/camera system
+that fights Shadow of War feel, alongside `docs/combat-freeflow.md` Batman parity. Check: blind parity judge +
+`camera-walk.cjs` + `story-curve`/`rush-curve` clean across built levels and Rush.
 **Then every island fully built** (Aleix, 2026-12-05: "We need all islands fully built by tomorrow"): all of S5
 at once as far as files and machines allow: places, foes, boss model (S4b), music, scenes, door.
 
