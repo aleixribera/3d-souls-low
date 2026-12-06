@@ -3356,7 +3356,9 @@
     sim.seconds(R.hold - 0.3); Game.render(1, STEP);
     expect.above(parseFloat(hud.pHpTrail.style.width), 95, 'the trail waits through its hold');
     sim.seconds(0.5 / R.drain + 1); Game.render(1, STEP);
-    expect.near(parseFloat(hud.pHpTrail.style.width), 50, 1, 'then it drains down to the bar');
+    // The bar may have regenerated out of combat by now (pass 464: 6 s calm delay, this wait runs ~10 s), so the trail
+    // is checked against the bar's current width, not a fixed 50%.
+    expect.near(parseFloat(hud.pHpTrail.style.width), parseFloat(hud.pHpFill.style.width), 1, 'then it drains down to the bar');
     p.hp = p.maxHp; sim.clearEnemies(); hud.idle = H.calmDelay + 1;
     for (let i = 0; i < 60 * (H.calmFadeOut + 1); i++) { hud.idle = H.calmDelay + 1; Game.render(1, STEP); }
     expect.above(hud.calm, 0.99, 'dimmed after a quiet spell');
