@@ -38,11 +38,11 @@ const BELLBRAWL = (() => {
   const TEA = ngon(49, 35, 11.5, 8, PI / 8);                                                                // the tea barge: eight sides
   const KITCHEN = ngon(48, 64, 11.5, 5, PI / 2);                                                            // the cook boat: five sides, a corner north
   const DICE = { at: [86, 62], yaw: r3(PI / 2), len: 34, beam: 17, mast: 15, mastAt: 0.3 };                                         // the gambling junk: her bow east
-  const TWINS = [[67, 80], [101, 80], [101, 104], [86, 104], [84, 101.5], [82, 104], [67, 104]];              // two junks lashed: one long ring, a seam at the bows
+  const TWINS = [[74, 80], [101, 80], [101, 104], [86, 104], [84, 101.5], [82, 104], [74, 104]];              // two junks lashed: one long ring, a seam at the bows (pass 466: the west end in 7 m)
   const BARREL = ngon(124, 92, 12.5, 12, PI / 12);                                                         // the Cannonball's round raft
   const DRUM = [[110, 68], [138, 68], [124, 43]];                                                           // the drum boat's bow: a triangle
-  const MARKET = [[140, 40], [172, 40], [172, 57], [157, 57], [157, 76], [140, 76]];                          // the market raft: an L
-  const BRIDGE = [[137, 86], [161, 86], [162, 103], [161, 120], [137, 120], [136, 103]];                     // the lantern bridge: high and long
+  const MARKET = [[140, 43], [168, 43], [168, 57], [157, 57], [157, 76], [143, 76], [143, 57], [140, 57]];     // the market raft: an L (pass 466: the bar in, its leg narrowed)
+  const BRIDGE = [[141, 86], [157, 86], [158, 103], [157, 120], [141, 120], [140, 103]];                     // the lantern bridge: high and long (pass 466: narrowed to 18 m)
   const LINE = { at: [148, 141], yaw: 0, len: 34, beam: 24, mast: 16, mastAt: 0.3 };                                                // the challengers' junk: her bow north
   const CHAMP = { at: [104, 141], yaw: r3(-PI / 2), len: 52, beam: 36, mast: 21, mastAt: 0.3, mastX: 10 };                                     // the champion's junk: her bow west
   const RING = [[92, 129], [118, 129], [118, 153], [92, 153]];                                              // the champion's ring on her deck
