@@ -177,9 +177,9 @@
     sim.step(2); Game.render(1, CONFIG.step);
     { const P = Game.player, goal = storyGoal.goal, H = L().story.helm, dir = Math.atan2(H.at[0] - P.x, H.at[1] - P.z);
       expect.ok(goal && Math.hypot(goal[0] - H.at[0], goal[2] - H.at[1]) < 0.01, `the glow stands on her helm (${goal})`);
-      sim.step(60);
+      sim.step(120);   // the way on's turn is damped from up to ~115 deg off (docs/camera.md: facing it within 2 s)
       expect.ok(!Game.lock, `the lock on the dummy let go (${Game.lock && Game.lock.def.id})`);
-      expect.below(Math.abs(angDiff(Game.cam.yaw, dir)), 0.2, `the camera faces her helm a second on (${(angDiff(Game.cam.yaw, dir) * 180 / Math.PI).toFixed(1)} deg off)`); }
+      expect.below(Math.abs(angDiff(Game.cam.yaw, dir)), 0.2, `the camera faces her helm within 2 s (${(angDiff(Game.cam.yaw, dir) * 180 / Math.PI).toFixed(1)} deg off)`); }
     expect.ok(!storyResult.open && storyRun.run.resultSeen && storyGoal.shown, 'no result screen: her helm glows, the way on open');
     expect.ok($('storySkip').hidden && $('lesson').classList.contains('show') && $('lessonTitle').textContent === COURSE_SAIL.title,
       `the skip steps aside; one card says where to go (${$('lessonTitle').textContent})`);
