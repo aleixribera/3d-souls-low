@@ -1568,7 +1568,12 @@ const visuals = (() => {
       const bodies = [], parents = new Map();
       // Upload every character mesh, including distant enemies, lore rigs and hidden boss phases, while loading.
       // Merely compiling their shaders would still leave geometry and textures to upload at their first encounter.
+      // (pass 451) And every other mesh out of the warm-up camera's view drawn too (not culled for this one draw), so its
+      // geometry and textures go up now: the opening scene's first sight of Corvel's town uploaded them in its first
+      // frame (a 300 ms frame on the laptop, pass 424's "first sight").
+      const unculled = [];
       scene.traverse(o => {
+        if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.frustumCulled && !o.isSkinnedMesh) { unculled.push(o); o.frustumCulled = false; }
         if (!o.isSkinnedMesh && !(o.isMesh && o.parent && o.parent.userData.warmUp)) return;
         bodies.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false;
         for (let p = o.parent; p && p !== scene; p = p.parent) {
@@ -1600,6 +1605,7 @@ const visuals = (() => {
         [grade.uniforms.uFlash.value, grade.uniforms.uHurt.value] = feedback;
         for (const [m, visible, pos, opacity, count] of saved) { m.visible = visible; m.position.copy(pos); m.material.opacity = opacity; if (m.isInstancedMesh) m.count = count; }
         for (const [m, visible, culled] of bodies) { m.visible = visible; m.frustumCulled = culled; }
+        for (const o of unculled) o.frustumCulled = true;
         for (const [p, visible] of parents) p.visible = visible;
         // Hidden legacy attack lights have a different light count from the warm-up frame. Compile the normal
         // idle scene too, before the first playable frame, without another full-size draw.
