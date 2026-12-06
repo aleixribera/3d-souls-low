@@ -1,5 +1,5 @@
 # CONTINUE: Speed P1 (pass 451): locked 60 fps and fast loads on the laptop, every screen
-Updated 2026-12-06 12:00 by pass 451 (parked: Aleix paused the loop). If this was updated in the last hour, someone may be on it: ask before taking over.
+Updated 2026-12-06 12:10 by pass 451 (parked: Aleix paused the loop). If this was updated in the last hour, someone may be on it: ask before taking over.
 
 How to use this file (for any agent or person):
 1. Read it all, then carry on from "Next". You need nothing else: not the old chat, not a transcript.
@@ -45,12 +45,19 @@ no stutter past the machine's floor, 1% lows held; the look unchanged (the shots
 - The laptop was noisy all morning (Aleix's login: localsearch indexing, gnome-software).
 
 ## Next
-1. Resume when the loop is unpaused: `git pull --rebase origin main` in the worktree, rerun `node tests/shore-field.cjs`
-   and the node tests touching Game.reset (corvel-placement, story-four, experience, foe-hold-ground).
-2. One full tour plus shots (command below, `--only tour,shots`); the visual check must pass (look unchanged).
-3. Push to main (`git push origin HEAD:main`), docs/speed.md "Pass 451" table filled from p451c, STATE line
-   "P1 laptop: passes" or "P1 laptop blocked by <x>" (remaining: menus' 1% low, Gull Rock's first frame, brassdeep).
-4. Then: menus' 1% low (frames of 20-25 ms in the menus, `s.slowest`), Gull Rock's first frame, one-off 150+ ms frames.
+1. Resume: `git pull --rebase origin main` in the worktree; node tests shore-field, corvel-placement, story-four,
+   experience, foe-hold-ground, startup passed on 2026-12-06 after the last rebase.
+2. Menus' 1% low (only remaining big miss). Measured 2026-12-06 on the laptop (AC, headless-display): floor
+   (blank-webgl) 1% low 54.2; menus 40.5-40.7, 0 frames over 25 ms but many of 23-25 ms spread through the walk
+   (`screens.menus.slowest`), median draw calls 1. Lead: the menus' scene (js/lobby-scene.js) draws at
+   `CONFIG.VISUALS.lobbyScene.fps` (every other frame) through the full composer; a drawn frame likely overruns the
+   refresh on the Intel GPU, and `since < 1 / L.fps` with float dt may skip a third frame (uneven cadence). Try: the
+   scene at the display's rate or a cheaper post path in menus, measured with
+   `--only tour --screens blank-webgl,menus --quality normal` (about 50 s). Keep the look (shots tool).
+3. Gull Rock's first frame in play (intermittent 83-166 ms after the loading screen lifts).
+4. One full tour plus shots (`--only tour,shots`); the visual check must pass. Then push to main, fill docs/speed.md
+   "Pass 451" table, STATE line "P1 laptop: met ..." (keep the "Paused by" line first in "Now").
+5. Results: `remote-test --pull` was broken; scp `uni-laptop:/home/aleix/remote-tests/pass-451-*/.scratch/perf/<label>.json`.
 
 ## How to run and measure
 - Tour: `remote-test --timeout 60 --pull .scratch/perf -- /home/aleix/laptop-test/headless-display -- bash tools/perf-headed.sh --label <name> --only tour --quality normal --spikes --loadprof`
