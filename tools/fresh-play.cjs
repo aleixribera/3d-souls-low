@@ -101,12 +101,57 @@ function install() {
   const down = e => e.in('unaware') || e.state === ES.DORMANT;
   const awake = () => Game.enemies.filter(e => e.alive() && !e.figure && !down(e) && e.zone && Math.hypot(e.x - Game.player.x, e.z - Game.player.z) < 40);
   F.awake = () => awake().length;
+  // (pass 473) Starspire's reflections are real only where a lamp's beam falls on them (js/lamp-light.js). The bot chased the
+  // dark ones across the floor, and out of every beam they glanced off: the ledge, the breach, the ring and the crown were
+  // settled by script at 150 s. When every awake reflection is dark and none is within reach, the stick walks to a floor
+  // point a lamp of its fight sweeps over (among the crowd), and holds there until the foes come into the light.
+  F.lampSpot = null;
+  F.beamWalk = foes => {
+    const p = Game.player, wrap = a => { a %= 2 * Math.PI; return a > Math.PI ? a - 2 * Math.PI : a < -Math.PI ? a + 2 * Math.PI : a; };
+    const glass = foes.filter(e => e.def.glass && !e.isBoss());
+    const zone = glass.length && Game.zones.find(q => q.id === glass[0].zone);
+    if (!zone || !zone.lamps || !zone.lamps.length || glass.some(e => lampLight.lit(e, Game, null))) { F.lampSpot = null; return null; }
+    const near = foes.slice().sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0];
+    if (Math.hypot(near.x - p.x, near.z - p.z) <= 3) { F.lampSpot = null; return null; }   // in reach: the bot fights from here
+    const fl = glass[0].y, cx = glass.reduce((s, e) => s + e.x, 0) / glass.length, cz = glass.reduce((s, e) => s + e.z, 0) / glass.length;
+    const L_ = zone.lamps.map(L => ({ L, face: L.face || 0 }));
+    const lit = (x, z) => {   // a floor point of the fight's height that a beam sweeps over (the sweep's reach, and an arc's swing)
+      const y = world.floorY(x, z, fl + 1);
+      if (!(y > -1e6) || Math.abs(y - fl) > 0.6) return false;
+      return L_.some(({ L, face }) => {
+        const dx = x - L.at[0], dz = z - L.at[1], d = Math.hypot(dx, dz);
+        if (d < 2 || d > L.reach - 2) return false;
+        return !L.arc || Math.abs(wrap(Math.atan2(dx, dz) - face)) <= L.arc / 2 + L.width / 2;
+      });
+    };
+    const cur = F.lampSpot;
+    if (cur && cur.zone === zone.id && F.t - cur.t < 6 && cur.path && cur.path.length) {
+      const P = cur.path; while (cur.k < P.length - 1 && Math.hypot(P[cur.k][0] - p.x, P[cur.k][1] - p.z) < 1.0) cur.k++;
+      const q = P[cur.k], dx = q[0] - p.x, dz = q[1] - p.z, l = Math.hypot(dx, dz);
+      if (cur.k === P.length - 1 && l < 0.8) return { x: 0, z: 0, has: true };   // holding in the light's way
+      return { x: dx / (l || 1), z: dz / (l || 1), has: true };
+    }
+    const spots = [];
+    for (let dx = -9; dx <= 9; dx += 1.5) for (let dz = -9; dz <= 9; dz += 1.5) {
+      const x = r3(cx + dx), z = r3(cz + dz);
+      if (lit(x, z)) spots.push({ x, z, d: Math.hypot(x - p.x, z - p.z) });
+    }
+    spots.sort((a, b) => a.d - b.d);
+    for (const s of spots.slice(0, 4)) {   // the nearest four a path reaches
+      const path = F.plan([p.x, p.z, p.y], [s.x, s.z, fl]);
+      if (path && path.length) { F.lampSpot = { zone: zone.id, to: [s.x, s.z], path, k: 0, t: F.t }; return F.beamWalk(foes); }
+    }
+    F.lampSpot = null;
+    return null;
+  };
+  const r3 = v => Math.round(v * 1000) / 1000;
   // the stick: toward the path's next point while walking, the bot's while a foe is awake
   F.stick = () => {
     const p = Game.player;
     if (F.mode === 'fight') {
       if (p.ctl !== brain.hands) p.ctl = brain.hands;
       let mv = brain.think(STEP, p, awake(), [], projectiles.live(), null).mv;
+      const beam = F.beamWalk(awake()); if (beam) mv = beam;   // (pass 473) every reflection in the dark: into a lamp's light first
       // (pass 430) The freeflow verbs a player has (docs/combat-freeflow.md), which the bot of the Souls duel never used:
       // with the combo full, the stun key is the takedown on the nearest foe; a foe out of reach but within the zip's,
       // and not winding up, is leapt to by pushing toward him and attacking. Without them a crowd of Corvel's last fights
