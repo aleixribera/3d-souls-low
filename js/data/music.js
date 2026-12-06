@@ -54,13 +54,16 @@ const MUSIC = {
     // pass 443 batch 5: Ostrey's lock-gate boss fight and Bellbrawl's fight night; captions from tools/music/tracks.json
     'boss-ostrey': { file: 'boss-ostrey.mp3', gain: 1, title: 'Ostrey, the stubborn toll keeper: stomping tuba and bassoon, low brass, lock gate clanks, a lantern flaring into fire' },
     bellbrawl: { file: 'island-bellbrawl.mp3', gain: 0.85, title: 'Bellbrawl: a rowdy tournament fight night, punchy erhu, lion dance drums, ring bell dings, a crowd clapping in time' },
+    // pass 443 batch 6: Bellbrawl's champion fight and Brassdeep's drowned salvage town; captions from tools/music/tracks.json
+    'boss-ringer': { file: 'boss-ringer.mp3', gain: 1, title: 'Ringer, the chained ring champion: a boxing bell struck again and again, lion dance drums, crashing cymbals, screaming suona, fast erhu' },
+    brassdeep: { file: 'island-brassdeep.mp3', gain: 0.85, title: 'Brassdeep: a murky salvage town on rafts over a drowned city, a hand-cranked air pump wheezing, tuba and bass clarinet, a muffled bell from below' },
   },
   cues: { title: 'title', level: 'island', boss: 'boss', arena: 'boss' },
   levels: { 'gull-rock': 'island', corvel: 'raid', mosshorn: 'mosshorn', hookrock: 'hookrock', hushfall: 'hushfall',
-    wreckthrone: 'wreckthrone', stormhold: 'stormhold', emberisle: 'emberisle', frostgate: 'frostgate', confettikey: 'confettikey', aurel: 'aurel', guststrait: 'guststrait', bellbrawl: 'bellbrawl' },
+    wreckthrone: 'wreckthrone', stormhold: 'stormhold', emberisle: 'emberisle', frostgate: 'frostgate', confettikey: 'confettikey', aurel: 'aurel', guststrait: 'guststrait', bellbrawl: 'bellbrawl', brassdeep: 'brassdeep' },
   bossLevels: { mosshorn: 'boss-hunger', hookrock: 'boss-bertil', hushfall: 'boss-warden',
     wreckthrone: 'boss-aldric', stormhold: 'boss-agathe', emberisle: 'boss-kindling', frostgate: 'boss-kingsblade', confettikey: 'boss-oswin',
-    aurel: 'boss-hollis', guststrait: 'boss-ostrey' },
+    aurel: 'boss-hollis', guststrait: 'boss-ostrey', bellbrawl: 'boss-ringer' },
   // A miniboss with a track of its own, by its foe's id (an island's built miniboss; a stand-in gets none).
   foes: { hrTrusty: 'trusty', hfCarillon: 'carillon' },
 };

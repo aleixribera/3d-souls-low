@@ -249,7 +249,8 @@
       "bpm": 152,
       "key": "F# minor",
       "seconds": 100,
-      "seed": 9601
+      "seed": 9601,
+      "end": 93.87
     },
     "brassdeep": {
       "file": "island-brassdeep.mp3",
@@ -257,7 +258,8 @@
       "bpm": 88,
       "key": "G minor",
       "seconds": 90,
-      "seed": 9701
+      "seed": 9701,
+      "end": 87.15
     },
     "boss-hale": {
       "file": "boss-hale-harrow.mp3",
