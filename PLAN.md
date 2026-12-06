@@ -44,6 +44,10 @@ when other enemies are around"): show miniboss top bar whenever engaged, even wi
 taking damage, and it resumes after 6 seconds of not combat, but an enemy engaged should not matter. The heal should be
 much slower always"): remove the engaged-enemy blocker on regen (pause only on player attack or taking damage, resume
 after a quiet spell), and slow the drip rate substantially. Check: in-page regen test with engaged enemy + HUD trail.
+**Blue & red indicators on ALL attacks (bosses included)** (Aleix, 2026-12-06: "all blue attacks in the game should have
+the indicator, also the boss' blue attacks, all of them." + "Also the same for red attacks"): show the overhead blue/red
+indicator on every blue and red attack across crowd foes, minibosses, and every boss (Story + Boss Rush). Check: in-page
+test proving boss + foe blue & red attacks always show their overhead indicator.
 **Linear Story transitions, foreshadowing & enemy variety** (Aleix, 2026-12-06: "there should always be a straight up
 cinematic and to the next level, start loading it lazily as soon as the boss falls, and no island choice, linear story,
 and we need more future island foreshadowing inside the other levels, and more enemy variety between islands."): drop
@@ -70,9 +74,8 @@ notes (`docs/story/aleix-play-2026-12-05.md`); Rush gets the same, balance held 
 - then the popup on Aleix's PC that stays until he closes it ("Corvel is ready: freeflow"), raised outside the app's
   sandbox by a one-off scheduled task (as `../rl-maps/tools/install_shortcut.ps1`), and a push to his phone.
 
-**S4p. Polish, never idle** (Aleix, 2026-12-05: "a lot to optimize and polish, a lot of menus, transitions, game
-encounters, and the island itself ... Don't let it stop working."): after S4's popup, free slots polish the island,
-its encounters, transitions, then menus (speed on P1), worst first by a fresh reader, each fix with its check.
+**S4p. Polish, never idle** (Aleix, 2026-12-05): after S4's popup, free slots polish Corvel, encounters, transitions,
+and menus, worst first by a fresh reader, each fix with its check.
 
 **S4b. The other 13 bosses' new models** (9 to go; each before its island), past the old simple sheet (Aleix, 2026-12-05: "the bosses underwent a rework"), in Blender, through every
 attack, the weapon check, big; its attacks show its island, a moveset of its own (no re-skin rule, 2026-12-05); bot numbers refit; Rush takes each.

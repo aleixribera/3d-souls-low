@@ -203,8 +203,10 @@ side by side, and each should feel like the main event.
   that might catch someone ("both batman and shadow of war move the charcter with the attack animation to impact the
   enemy, even if it isn't right in front of the player"). "Don't change the combat between different enemy types, one single combat
   system, and the bosses also follow it, but they get adjusted." One colour language, taught: blue is countered (L),
-  red is dodged or jumped; crowd foes show it over the head, bosses only on their weapon glow ("keep the bosses weapon
-  glows as the only signals"). The counter works as long as the sign shows, and at once, even mid-strike ("pressing
+  red is dodged or jumped; EVERY blue (counterable) and EVERY red (unblockable/dodge) attack in the game — crowd foes,
+  minibosses, AND every boss's blue and red attacks — shows the overhead indicator (Aleix, 2026-12-06, replacing the
+  old boss-glow-only rule: "Also, all blue attacks in the game should have the indicator, also the boss' blue attacks,
+  all of them." + "Also the same for red attacks"). The counter works as long as the sign shows, and at once, even mid-strike ("pressing
   the counter automatically counters, no delay"). The mechanics are few and normal: a newcomer understands each
   ("I don't really understand all combat mechanics, revise them and make them more normal"). The tutorial teaches all of it on the tutorial island already built ("re-do the whole
   tutorial ... don't remake that").
