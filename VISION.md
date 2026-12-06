@@ -137,10 +137,12 @@ side by side, and each should feel like the main event.
     auto-happens when the player beats that zones's enemies and he would naturally go to the lantern."). One always
     right before the boss ("On checkpoint before the boss always"); the rest where a death would cost too much
     walking, usually one mid-level, more on a big island (Aleix, 2026-12-05 vetting: as many as needed). Each on the
-    path, seen from afar, hard to skip; the first one gets a short scene and an in-game lesson. A lantern is the only
-    full refill. No manual heals: health comes back by fighting ("a heal-by-fighting system would be good, not just
-    waiting, breaking the flow"), though a boss fight needs a real way back ("Bosses are too hard compared to
-    everything else, I cannot keep up with only the passive heal, solve that", 2026-12-05 night): rally (lost health won back by hitting back), takedowns, a boss's stun opening.
+    path, seen from afar, hard to skip; the first one gets a short scene and an in-game lesson. A lantern refills
+    health at a checkpoint. No manual flasks: in combat, health comes back by fighting ("a heal-by-fighting system
+    would be good, not just waiting, breaking the flow"), with rally, takedowns, and boss stun openings keeping boss
+    fights fair ("Bosses are too hard compared to everything else, I cannot keep up with only the passive heal, solve
+    that", 2026-12-05 night); outside combat, natural health regeneration kicks in after a while (Aleix, 2026-12-06:
+    "I think natural health regeneration for the player after a while outside combat is a great idea.").
     Design: `docs/combat-freeflow.md`.
   - Each level ends with a result: time, damage taken, a rank from S to D.
   - Progression is the player's own skill and a very small set of hand-crafted permanent Story abilities, fewer than

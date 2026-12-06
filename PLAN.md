@@ -43,12 +43,17 @@ The order of work under `VISION.md`, from Main's grillings with Aleix on 2026-12
 
 ## Now
 
-Done: P, P1 (v7.311.0), S1-S3, S4a, S4c, S7, R1-R4; Auto-lit lanterns (Pass 457, awaiting release).
-**First: Shadow of War combat & camera pass** (Aleix, 2026-12-06: "I want you to do another full combat and camera pass,
-getting closer to Middle Earth Shadow of War. You have full control over what stays and what drops. Remember, some
-established systems might be wrong, and reworking them is fine."): audit and rework any established combat/camera system
-that fights Shadow of War feel, alongside `docs/combat-freeflow.md` Batman parity. Check: blind parity judge +
-`camera-walk.cjs` + `story-curve`/`rush-curve` clean across built levels and Rush.
+Done: P, P1 (v7.311.0), S1-S3, S4a, S4c, S7, R1-R4, Auto-lit lanterns (v7.313.0), Music all 15 islands+14 bosses (v7.316.0).
+**First: Shadow of War combat & camera pass + Out-of-combat regen** (Aleix, 2026-12-06: "I want you to do another full
+combat and camera pass, getting closer to Middle Earth Shadow of War. You have full control over what stays and what
+drops. Remember, some established systems might be wrong, and reworking them is fine." + "natural health regeneration
+for the player after a while outside combat"): rework any combat/camera system fighting Shadow of War feel and add
+natural health regen after a while out of combat. Check: blind parity judge + `camera-walk.cjs` + out-of-combat regen
+in-page test + `story-curve`/`rush-curve` clean across built levels and Rush.
+**Starspire balance & lingering light beams** (Aleix, 2026-12-06: "The level starspire is extremely hard, make the light
+beams give that effect to the enemies for a short while after it is gone"): keep Starspire's light-beam effect active on
+foes briefly after the beam leaves, and retune Starspire so it is challenging but fair. Check: in-page beam-linger test
++ `story-curve.cjs --level=starspire` + `fresh-play.cjs --level=starspire`.
 **Then every island fully built** (Aleix, 2026-12-05: "We need all islands fully built by tomorrow"): all of S5
 at once as far as files and machines allow: places, foes, boss model (S4b), music, scenes, door.
 
@@ -75,20 +80,14 @@ its encounters, transitions, then menus (speed on P1), worst first by a fresh re
 **S4b. The other 13 bosses' new models** (9 to go; each before its island), past the old simple sheet (Aleix, 2026-12-05: "the bosses underwent a rework"), in Blender, through every
 attack, the weapon check, big; its attacks show its island, a moveset of its own (no re-skin rule, 2026-12-05); bot numbers refit; Rush takes each.
 
-**S5. The other 13 islands** (now). Recipe: `docs/story/island-recipe.md`: the
-steps, tools, judge prompts and fails that built Corvel, so no island relearns them: how to build, never what
-("bigger, smaller, different shapes ... not just a reskin"). Its first passes also clean the slate (VISION, 2026-12-05): every
-old level, campaign, foe, model, test, reference and draft that is not the new world goes, so none can steer an
-island (Rush keeps a boss till its new one); and make the tools island-wide: camera-walk, glitch-sweep, story-curve and fresh-play read any level from
-its data; foe behaviour becomes data (how a foe moves, closes in, flanks, leaps, hides, swarms), so a new foe is a
-new idea, not hp and attacks on one walk (Aleix: "change the formula ... wildly, experiment"). Then islands fast, as many at once as don't overlap, tier 2 first, each built around its boss's reworked model. Each island's plan, before building,
-names its one big idea, changing how it plays, not looks (Aleix, 2026-12-05):
+**S5. The other 13 islands** (now). Recipe: `docs/story/island-recipe.md`: how to build, never what ("bigger, smaller,
+different shapes ... not just a reskin"); slate cleaned, tools island-wide, and foe behaviour data-driven (done: 365,
+366, 374). Build islands fast, as many at once as don't overlap, tier 2 first, each built around its boss's reworked
+model. Each island's plan, before building, names its one big idea, changing how it plays, not looks (Aleix, 2026-12-05):
 Mosshorn a chase, the stag hunting you and learning; Hook Rock a riot to turn on both sides;
 Hushfall a silence where noise draws foes. No two islands share it. A fresh reader given every earlier island's frames fails it if it reads as a reskin or the idea doesn't change play. Its foes each fight their own
-way; personalized music lands with it (Aleix, 2026-12-06: "1 ndividual epic/suspense/calm song for each level, then
-one more epic and with more rhythm boss music for each boss. Personalized, so 1 music per level, and 1 music per
-boss." — `.claude/iterate.md` "Music", enforced for every built level + boss in `tests/music-islands.cjs`); through S4's
-check; then a push to Aleix's phone (he never gates). Boss tries rise island by island.
+way; personalized 1-per-level + 1-per-boss music lands with it (VISION, enforced by `tests/music-islands.cjs`); through
+S4's check; then a push to Aleix's phone (he never gates). Boss tries rise island by island.
 
 **S6. Story's abilities:** 2 or 3, permanent, each won from a boss. Check: `story-curve` with and without.
 
