@@ -347,8 +347,8 @@ void main() {
   // (pass 427) Baked models placed by the level (`pieces`), each slot painted from `pieceColors`, all in one mesh.
   function pieces(G, H) {
     const parts = [], M = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0);
-    for (const [model, x, y, z, yaw, s = 1] of H.pieces) {
-      M.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(Y, yaw), new THREE.Vector3(s, s, s));
+    for (const [model, x, y, z, yaw, s = 1] of H.pieces) {   // s: a scale, or [x, y, z] (pass 459: a bay stretched to fit its wall)
+      M.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(Y, yaw), Array.isArray(s) ? new THREE.Vector3(...s) : new THREE.Vector3(s, s, s));
       for (const name of Object.keys(BAKED)) if (name.startsWith(model + ':')) {
         const geo = bakedGeometry(name); geo.applyMatrix4(M);
         parts.push({ geo, tint: H.pieceColors[name.split('__')[1].split('.')[0]] });
@@ -552,7 +552,7 @@ void main() {
     const hull = mesh(g, hullGeo(L, B, side + free + 1.6, rise), lit(hullC, { side: THREE.DoubleSide })); hull.position.y = side;
     mesh(g, bandGeo(L * 1.004, B * 1.035, 0.55, rise), lit(waleC)).position.y = -0.05;
     mesh(g, bandGeo(L * 1.006, B * 1.04, 0.3, rise), lit(burnt ? C.charred : S.trim)).position.y = side + 0.05;   // the gunwale's cap
-    const deck = mesh(g, deckGeo(L, B), lit(burnt && !wreck ? C.charredDeck : 0xffffff, burnt && !wreck ? {} : { map: planksTexture(C) })); deck.position.y = 0.01;
+    const deck = mesh(g, deckGeo(L, B), lit(burnt && !wreck ? C.charredDeck : S.deckTint ?? 0xffffff, burnt && !wreck ? {} : { map: planksTexture(C) })); deck.position.y = 0.01;   // (pass 459) deckTint: her planks' own paint (a gun deck's red)
     const parts = [];
     const junk = !!S.junk, mx = S.mastX || 0;
     if (!wreck && !junk) {

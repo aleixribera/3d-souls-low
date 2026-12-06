@@ -30,6 +30,8 @@ const FILES = {
   'confettikey-foes': { sources: ['ck_reveller', 'ck_tumbler', 'ck_stilt', 'ck_giant'] },   // (pass 440) Confetti Key's own foes (tools/blender/confettikey_kit.py)
   'emberisle-foes': { sources: ['ei_walker', 'ei_sprite', 'ei_bearer', 'ei_keeper'] },   // (pass 437) Ember Isle's own foes (tools/blender/hookrock_kit.py)
   'brassdeep-places': { sources: ['bd_places'] },   // (pass 446) Brassdeep's pumps, shacks, drowned spires, cranes and diving bells, placed by harbour.pieces
+  'frostgate-places': { sources: ['fg_places'] },   // (pass 459) Frostgate's barracks, parapets, scarp, sentry turrets, gatehouse, guns, flags, pack ice and stores (harbour.pieces)
+  'wreckthrone-places': { sources: ['wt_places'] },   // (pass 459) the Wreck Throne's deck furniture, stern houses and Aldric's throne (harbour.pieces)
   'brassdeep-foes': { sources: ['bd_mudlark', 'bd_bellhead', 'bd_tender', 'bd_craneman', 'bd_ironlung'] },   // (pass 446) Brassdeep's own foes (tools/blender/brassdeep_kit.py)
   'stormhold-places': { sources: ['sh_places'] },   // (pass 441) Stormhold's stilt houses, drying racks and lighthouse, placed by harbour.pieces
   'stormhold-foes': { sources: ['sh_flenser', 'sh_whaler', 'sh_gull', 'sh_stormwife', 'sh_brother'] },   // (pass 441) Stormhold's own foes (tools/blender/stormhold_kit.py)

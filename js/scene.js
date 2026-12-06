@@ -330,6 +330,7 @@ function buildRooms(L) {
     if (whole.kind === 'pillar' || whole.kind === 'prop' || whole.kind === 'house') continue;   // pillars above; props, houses: js/town.js
     if (whole.region && whole.region.src.unseen) continue;
     if (whole.block && whole.block.unseen) continue;   // (pass 364) a block another draws (a ship's stern house, js/sea-dress.js)
+    if (whole.region && whole.region.src.wallsUnseen && (whole.kind === 'wall' || whole.kind === 'post')) continue;   // (pass 459) its level's pieces draw them (Frostgate's barracks)
     if (whole.rock) { rocks.push(whole); continue; }
     const M = matsFor(whole.region ? whole.region.src : whole.block);
     for (const s of shown(whole)) {

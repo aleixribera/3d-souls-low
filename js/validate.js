@@ -1788,7 +1788,8 @@ function validateRooms(L, where, need, num, visual = true) {
     const harbourDraws = !!L.harbour && [...(L.harbour.decks || []).map(d => d.room), ...(L.harbour.ships || []).map(s => s.room), ...(L.harbour.bridges || []).flatMap(b => b.rooms || [])].includes(R.id);   // js/sea-dress.js
     if ('ground' in R && visual) check(R.ground in CONFIG.VISUALS.surfaces.kinds, `${tag}: ground names a surface kind (CONFIG.VISUALS.surfaces.kinds): ${Object.keys(CONFIG.VISUALS.surfaces.kinds).join(', ')}.`);   // (pass 329) a floor's own look, e.g. sand
     if ('unseen' in R) check(typeof R.unseen === 'boolean' && (!!L.scenery || harbourDraws), `${tag}: unseen must be true or false, and needs a level scenery (or its harbour's decks or ships) to draw the room.`);
-    if ('unseenPillars' in R) check(R.unseenPillars === true && Array.isArray(L.bells) && 'pillars' in R, `${tag}: unseenPillars (pass 423: its pillars collide but its bells' frames draw them, js/bell-view.js) is true, with pillars and a level's bells.`);
+    if ('unseenPillars' in R) check(R.unseenPillars === true && (Array.isArray(L.bells) || !!(L.harbour && L.harbour.pieces)) && 'pillars' in R, `${tag}: unseenPillars (pass 423: its pillars collide but its bells' frames draw them, js/bell-view.js; pass 459: or its level's pieces) is true, with pillars and a level's bells or pieces.`);
+    if ('wallsUnseen' in R) check(R.wallsUnseen === true && !!(L.harbour && L.harbour.pieces) && !R.unseen, `${tag}: wallsUnseen (pass 459: its walls collide but its level's pieces draw them, a barracks round a yard) is true, on a drawn room, with harbour pieces.`);
     if ('pillarSize' in R) check(num(R.pillarSize) && R.pillarSize > 0, `${tag}: pillarSize must be a positive number.`);
     if ('pillarHeight' in R) check(num(R.pillarHeight) && R.pillarHeight > H.stepUp && R.pillarHeight <= (R.height ?? L.wallHeight ?? Infinity) && 'pillars' in R,
       `${tag}: pillarHeight must be above CONFIG.height.stepUp (${H.stepUp} m), at most the room's height, with pillars to raise.`);   // v7.62.0
@@ -2227,9 +2228,9 @@ function validateHarbour(L, where, need, num, visual) {
       && (!('rise' in H.columns) || (num(H.columns.rise) && H.columns.rise >= 0))
       && (!('crowns' in H.columns) || (Array.isArray(H.columns.crowns) && H.columns.crowns.every(id => rooms.has(id) && Array.isArray(rooms.get(id).outline))))),
     `${tag}: columns (pass 427) are { width (over 0.3 m), out, drop, rise? } in m, none negative, and crowns? a list of the ids of rooms with an outline.`);
-  need(!('pieces' in H) || (Array.isArray(H.pieces) && H.pieces.every(p => Array.isArray(p) && (p.length === 5 || p.length === 6) && typeof p[0] === 'string' && p.slice(1).every(num) && (p[5] === undefined || p[5] > 0))
+  need(!('pieces' in H) || (Array.isArray(H.pieces) && H.pieces.every(p => Array.isArray(p) && (p.length === 5 || p.length === 6) && typeof p[0] === 'string' && p.slice(1, 5).every(num) && (p[5] === undefined || (num(p[5]) && p[5] > 0) || (Array.isArray(p[5]) && p[5].length === 3 && p[5].every(k => num(k) && k > 0))))
       && !!H.pieceColors && Object.values(H.pieceColors).every(hex)),
-    `${tag}: pieces (pass 427) are a list of [model, x, y, z, yaw, scale? (over 0)] with pieceColors { slot: colour }.`);
+    `${tag}: pieces (pass 427) are a list of [model, x, y, z, yaw, scale? (over 0, or [x, y, z] each over 0: pass 459, a bay stretched to its wall)] with pieceColors { slot: colour }.`);
   if (visual && Array.isArray(H.pieces) && typeof BAKED !== 'undefined') for (const [model] of H.pieces) {
     const slots = Object.keys(BAKED).filter(k => k.startsWith(model + ':')).map(k => k.split('__')[1].split('.')[0]);
     need(slots.length > 0 && slots.every(k => H.pieceColors && hex(H.pieceColors[k])), `${tag}: piece "${model}" is baked (js/baked) and pieceColors paints each of its slots (${slots.join(', ')}).`);
@@ -2239,6 +2240,7 @@ function validateHarbour(L, where, need, num, visual) {
     need(S && typeof S.id === 'string' && !ids.has(S.id) && Array.isArray(S.at) && S.at.length === 2 && S.at.every(num) && num(S.yaw)
       && ['len', 'beam', 'deck'].every(k => num(S[k]) && S[k] > 0) && S.deck > H.sea.y && (!('room' in S) || (rooms.has(S.room) && rooms.get(S.room).unseen === true)),
       `${tag} ship "${S && S.id}": an id of its own, at [x, z], yaw, len, beam and a deck above the sea; room names an unseen room.`);
+    if (S && 'deckTint' in S) need(hex(S.deckTint), `${tag} ship "${S.id}": deckTint (pass 459) is a colour her planks are painted.`);
     if (S && typeof S.id === 'string') ids.add(S.id);
   }
   if (!visual) return;
