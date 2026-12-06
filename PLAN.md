@@ -40,9 +40,11 @@ walking every Story level verifying 1 level track + 1 boss track, zero extra swi
 **Linear Story transitions, foreshadowing & enemy variety** (Aleix, 2026-12-06: "there should always be a straight up
 cinematic and to the next level, start loading it lazily as soon as the boss falls, and no island choice, linear story,
 and we need more future island foreshadowing inside the other levels, and more enemy variety between islands."): drop
-the helm/island-choice chart; on boss kill, lazily preload the next level immediately and play a straight cinematic into
-the next island; add future-island foreshadowing across earlier levels and raise cross-island enemy variety. Check:
-in-page boss-kill -> lazy preload -> linear next-level transition test + foreshadowing/variety audit across built levels.
+the helm/island-choice chart AND remove the end-of-level S/B rank scorecard (Aleix, 2026-12-07: "Remove the end level
+\"S\" or \"B\" score card, straight to the cinematic and next island"); on boss kill, lazily preload the next level
+immediately and play a straight cinematic into the next island; add future-island foreshadowing across earlier levels
+and raise cross-island enemy variety. Check: in-page boss-kill -> lazy preload -> straight cinematic -> linear next
+level (no rank card, no island choice) + foreshadowing/variety audit across built levels.
 **First: Shadow of War combat & camera pass** (Aleix, 2026-12-06: "I want you to do another full combat and camera pass,
 getting closer to Middle Earth Shadow of War. You have full control over what stays and what drops. Remember, some
 established systems might be wrong, and reworking them is fine."): rework any combat/camera system fighting Shadow of

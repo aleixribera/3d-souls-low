@@ -159,7 +159,9 @@ side by side, and each should feel like the main event.
     always, and we get this feeling of health dripping up even when enemies are targeting us as long as we don't
     engage.").
     Design: `docs/combat-freeflow.md`.
-  - Each level ends with a result: time, damage taken, a rank from S to D.
+  - No end-of-level result/rank scorecard: beating a level's boss goes straight into the transition cinematic and next
+    island (Aleix, 2026-12-07, replacing the old S-to-D rank card: "Remove the end level \"S\" or \"B\" score card,
+    straight to the cinematic and next island").
   - Progression is the player's own skill and a very small set of hand-crafted permanent Story abilities, fewer than
     four, unlocked by playing the Story, apart from Boss Rush's run abilities. No levelling, no stat sheet.
   - Built for one player; friends can join from Story's own menu (simple, not bloated) as the player's crew, and
