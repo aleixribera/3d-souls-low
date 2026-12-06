@@ -1,5 +1,5 @@
 # CONTINUE: Batman parity, movement (pass 454): Arkham context moves (vault low cover, climb ledges) and their proof
-Updated 2026-12-06 10:45 by pass 454 (resumed). If this was updated in the last hour, someone may be on it: ask before taking over.
+Updated 2026-12-06 11:45 by pass 454 (parked on Aleix's pause). If this was updated in the last hour, someone may be on it: ask before taking over.
 
 How to use this file (for any agent or person):
 1. Read it all, then carry on from "Next". You need nothing else: not the old chat, not a transcript.
@@ -38,18 +38,23 @@ draws no "moves differently" find, and the level checks below stay clean.
     any level), `node tools/move-sheet.cjs <dir> [vault,climb,drop,stop,turn]` (frames at the game camera; VAULT=x,z,yaw).
 
 ## Next
-0. Since the resume (2026-12-06): rebased on main; in-page 'held through|running into low cover' pass; input-schemes-browser
-   passes; camera-walk on Corvel FAILS (hidden 4, cut 2, jump 1 at 24.4,-60 and 94.3,4.9,-44): no vault spot is near
-   either, so likely not this branch: run the same walk on origin/main to compare (a detached worktree of origin/main).
-   Plant-and-pivot on a reversal at a run (CONFIG.player.pivot, Player.update, brakePose held in js/player-pose.js)
-   committed on the branch; `node tests/move-momentum.cjs` fails before, passes after.
-1. Glitch sweep (walk) and fresh-play on Corvel, then move-sheet (`node tools/browser-lock.cjs run 454 -- node tools/move-sheet.cjs .scratch/moves`;
-   the default vault spot is now 25,-40.5 facing +x, camera behind).
-2. Squash onto main with Call lines (vaultMax, depth, climbMax, dwell, times, pivot speed/angle/spin), push.
-3. Blind judge: docs/judges/arkham-movement.md (a description of Arkham's movement), the move sheet and `node tools/move-trace.cjs`
-   numbers; fix its worst gap, repeat until it names nothing that moves differently.
-4. Report Next for others: the camera pulls in close during a climb (camera pass 450); no level has climbable ledges
-   (the engine reads them generically from terrain floors; island passes build them).
+Since the resume (2026-12-06), all on wip/pass-454, rebased on main a68f7a67:
+- Checked: in-page 'held through|running into low cover' pass; tests/input-schemes-browser.cjs passes; npm run test:node
+  125/126 (network-load failed once under the parallel run, passes alone twice). camera-walk on Corvel: hidden 4, cut 2,
+  jump 1, jerk max 1.17, exactly pass 421's numbers on main (beach wall at the start): not this branch. glitch-sweep walk
+  on Corvel: close 2 at 16.6,-61.2; the walk only places the body and moves the camera (no Player.update), so not this branch.
+- Added: plant-and-pivot on a reversal at a run (CONFIG.player.pivot, Player.update IDLE/WALK, brake pose held in
+  js/player-pose.js); tools/move-trace.cjs (start, stop, turns, dodge in numbers); tests/move-momentum.cjs (fails before
+  the pivot, passes after); move-sheet gets a `start` row and the clean vault spot 25,-40.5 facing +x by default.
+- Review (FOUND: 3), all fixed: a scene's placement mid-move ends the move; head room over a climb's start and a vault;
+  CONFIG.player.pivot checked in validate.js.
+- Found: no level has a climbable ledge even with a reach of 3.2 m (every raised floor is behind stairs, walls or rails),
+  and bodies cannot stand on solids (props), so climbing onto crates needs an engine change: BACKLOG candidate.
+1. Browser round (was queued behind a PC hold, then the pause): `node tools/browser-lock.cjs run 454 -- bash -c "node tests/solo-browser.cjs 'held through|running into low cover|Corvel'; ARENA_FAST=8 node tools/fresh-play.cjs --level=corvel --no-death; node tools/move-sheet.cjs .scratch/moves"`.
+2. Look at .scratch/moves/move-sheet.jpg (vault, climb, drop, start, stop, turn); squash onto main with Call lines
+   (climb: vaultMax, depth, climbMax, dwell, times; pivot: speed, angle, spin, done), `git pull --rebase origin main`, `git push origin HEAD:main`.
+3. Blind judge: docs/judges/arkham-movement.md, the move sheet and `node tools/move-trace.cjs` output; fix its worst gap, repeat.
+4. Report Next for others: camera during a climb pulls in close (camera pass 450); levels need ledges for climbs (island passes).
 
 ## How to run and measure
 - Worktree: `node tools/pass-worktree.cjs add 454 origin/wip/pass-454`.
