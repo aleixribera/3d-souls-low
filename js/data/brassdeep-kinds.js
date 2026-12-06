@@ -116,7 +116,7 @@
   const RING = (from, to, width, time) => ({ w: 1, h: 0.6, d: 1, fwd: 0, y: 0.3, ground: true, ring: { from, to, width, time } });
   const MUDLARK = { ...foe, id: 'bdMudlark', model: 'bdMudlark', name: 'Mudlark', crowdFoe: true,
     description: 'A salvage diver of Brassdeep, never alone: strike his partner too, or his wounds pump back.',
-    scale: 1.35, bulk: 1, radius: 0.5, bodyRadius: 0.72, front: 0.3, lean: 0.3, color: 0xc89a52, weapon: 'spear',
+    scale: 1.35, bulk: 1, radius: 0.5, bodyRadius: 0.72, front: 0.3, lean: 0.3, color: 0xc89a52, weapon: 'spear', idle: 'sway',
     hp: 100, poise: 18, speed: 3.3, turnRate: 4.5, trackRate: 2.8, approach: 0.4, cooldown: [1.5, 2.6],
     moves: { approach: { style: 'walk' }, pack: { weight: 0.45 } },
     attacks: [
