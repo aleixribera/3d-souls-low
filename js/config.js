@@ -99,7 +99,8 @@ const CONFIG = {
             pivotRate: 14,   // how fast (1/s) the trailing pivot closes on the player while something stands between them
             uphill: 0.7,   // (pass 392) the share of a stair's rise from him to the camera that it climbs over him
             thin: 1.2,   // (pass 450) m: in a fight, a solid its line passes through in less is let be (js/game-view.js boomFit)
-            cutRate: 9 },   // (pass 462) m/s at most the drawn camera follows a wall that cut its boom (js/game-view.js placeBoom)
+            cutRate: 9,   // (pass 462) m/s at most the drawn camera follows a wall that cut its boom (js/game-view.js placeBoom)
+            cutAccel: 30 },   // (pass 462d) m/s2 the drawn camera's speed changes at most, so the cap eases in and out (no 0.15 m step at the cap)
     // (pass 227, js/game-view.js clearView) the camera swings off a boss's body (at least `minHeight` m tall, `margin` m past its
     // body) standing between it and the player, and off a wall that cuts its boom below `wall` of its length (testing
     // 1-3 `probe` rad to each side): unlocked at up to `rate` rad/s (not while the player turns it); locked, the lock rests

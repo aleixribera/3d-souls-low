@@ -478,7 +478,16 @@ Object.assign(Game, {
     // drawn camera follows that at most `cutRate` m/s: a corner grazed by the line (Corvel's quay wall) cut the camera 1.1 m in a step.
     // (pass 462c) only this cut is capped: clamping the drawn position for any other move (a yaw swing, a boom jump) moved it
     // without its look, a turn spike (tools/camera-walk.cjs corvel, jump at step 1785). The yaw steering eases those instead.
-    if (!snap && hard < 1 && c.pos.lengthSq() > 0) { const mx = x - c.pos.x, my = c.camY - c.pos.y, mz = z - c.pos.z, mv = Math.hypot(mx, my, mz), cap = B.cutRate * dt; if (mv > cap) { const k = cap / mv; x = c.pos.x + mx * k; c.camY = c.pos.y + my * k; z = c.pos.z + mz * k; } }
+    // (pass 462d) the drawn camera's velocity is eased toward the step it needs, at most `cutRate` m/s and changing at `cutAccel`
+    // m/s2: a hard per-step clamp engaged and let go in a jump (0.15 m a step at the cap, the calm bar 0.03). Also on the
+    // hard < 1 cut's own path, and on a boom that jumps with the line clear (the market's corner: 2.7 m in a step).
+    if (!snap && c.pos.lengthSq() > 0) {
+      const dx = x - c.pos.x, dy = c.camY - c.pos.y, dz = z - c.pos.z, sp = Math.hypot(dx, dy, dz);
+      const f = sp > 0 ? Math.min(sp / dt, B.cutRate) / sp : 0, A = B.cutAccel * dt;
+      const ax = clamp(dx * f - (c.vx || 0), -A, A), ay = clamp(dy * f - (c.vy || 0), -A, A), az = clamp(dz * f - (c.vz || 0), -A, A);
+      c.vx = (c.vx || 0) + ax; c.vy = (c.vy || 0) + ay; c.vz = (c.vz || 0) + az;
+      x = c.pos.x + c.vx * dt; c.camY = c.pos.y + c.vy * dt; z = c.pos.z + c.vz * dt;
+    } else { c.vx = c.vy = c.vz = 0; }
     c.pos.set(x, c.camY, z);
     // (pass 429) in a fight, a boom crushed short never looks steeply down on him: risen over his back (closeRaise) it
     // looked at his head from above, and the crowd in front of him stood over the top of the frame (the market's corner:
