@@ -228,7 +228,7 @@ const storyRun = (() => {
     const z = Game.zones.find(q => q.id === s.around), e = z && z.actors[0];
     if (e && !e.alive()) e.stateTime += dt * s.fall;
   }
-  function play(cut) {
+  function play(cut, after) {
     run.played.add(cut.id);
     if (cut.cast) {   // in place before its first shot draws (a shot before any move holds it at the first move's start)
       const e = castOf(cut), first = cut.shots.find(s => s.move);
@@ -238,7 +238,7 @@ const storyRun = (() => {
       const e = new Enemy(ENEMY_BY_ID[f.enemy], Game.spawnSpec({ spawn: { x: f.at[0], y: f.at[1], z: f.at[2], yaw: f.yaw } }, 'gated'));
       e.figure = true; return e;
     });
-    storyCutscene.play(cut, { onEnd: () => { clearFigures(mine); if (cut.cast) endCast(cut); } });   // a cutscene cut short ends its own figures first
+    storyCutscene.play(cut, { onEnd: () => { clearFigures(mine); if (cut.cast) endCast(cut); if (after) after(); } });   // a cutscene cut short ends its own figures first
     figures.push(...mine); Game.enemies.push(...mine);
   }
   // A lantern lit (Game.restAtLantern, its 'rest' event): the checkpoint, the zones won so far kept.
@@ -248,8 +248,10 @@ const storyRun = (() => {
     events.emit('storyCheckpoint', { zone: b.id, lantern: b.id });
     // (pass 409) the lantern's own short scene, else (pass 458) the generic one: it lights as the player walks up to it,
     // so the camera glides to its flame and back. Once per lantern on this device.
+    // The kneel (PS.REST, set by Game.restAtLantern) holds through the scene, its clock frozen with the world; when the
+    // scene ends the kneel ends with it, so the player moves on that frame (not CONFIG.rest.time later).
     const cut = (def.story.cutscenes || []).find(c => c.lantern === b.id) || { id: 'lantern:' + b.id, lantern: b.id, shots: [lanternShot(b)] };
-    if (!online && !run.played.has(cut.id)) play(cut);
+    if (!online && !run.played.has(cut.id)) play(cut, () => { if (Game.player.state === PS.REST) Game.player.setState(PS.IDLE); });
     save();
   }
   // (pass 458) The generic lantern scene: the camera at the player's shoulder, drifting to look at the flame as it catches.

@@ -46,6 +46,19 @@
     return b;
   }
 
+  test('Story frame: a lantern is lit kneeling through its scene; the player moves the frame it ends', () => aside(() => {
+    start();
+    win('gb-pair');
+    const b = lanternOf('gb-pair'), p = Game.player;
+    sim.place(b.spawn.x, b.spawn.z); sim.step(3);
+    expect.ok(b.lit && storyCutscene.active, 'walking up lights the lantern and its scene plays');
+    expect.ok(p.state === PS.REST && !p.isFree(), `the kneel holds during the scene (${p.state})`);
+    sim.until(() => !storyCutscene.active, 10);
+    expect.ok(p.state !== PS.REST && p.isFree(), `free the frame the scene ends (${p.state})`);
+    sim.step(1);
+    expect.ok(p.isFree(), 'and still free a frame on, without waiting out the rest time');
+  }));
+
   test('Story frame: a lit lantern is the checkpoint; a death returns there, health full, the room still won', () => aside(() => {
     start();
     expect.ok(!Game.player.inventory.flask && !Game.player.item('flask').max, 'no flasks (pass 409)');
