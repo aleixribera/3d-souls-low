@@ -15,7 +15,8 @@ const context = engineContext({ seed: 1, maxBots: 0 });
 // js/music.js is a browser script: the page's globals it touches at load are stubbed here (its loop never runs).
 context.addEventListener = () => {};
 context.requestAnimationFrame = () => 0;
-vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'music.js'), 'utf8'), context, { filename: 'js/music.js' });
+const musicSource = fs.readFileSync(path.join(__dirname, '..', 'js', 'music.js'), 'utf8');
+vm.runInContext(musicSource, context, { filename: 'js/music.js' });
 const [levels, M, ENEMY_BY_ID, music] = vm.runInContext('[ALL_LEVELS, MUSIC, ENEMY_BY_ID, music]', context);
 {
   const errors = [...vm.runInContext('validateMusic()', context)];   // a VM array: copied out so it compares as a plain list
@@ -110,6 +111,32 @@ for (const L of islands) {
 
 // The Story's miniboss tracks (none of them has a track of its own now): every foe named is a real one.
 for (const m of M.minibosses) assert.ok(ENEMY_BY_ID[m], `miniboss ${m} is a foe`);
+
+// Lamps never touch the music (Aleix, bug f5131337). Lighting a lantern is Game.restAtLantern: the player kneels in PS.REST,
+// the 'rest' event starts the lantern's scene (js/story-run.js), the scene holds the world, and the lamps turn
+// (js/lamp-light.js). None of that is an input to the picker, so the level's song keeps going through all of it: the same
+// track, no boss track, no lift, and the mode and the player that the level's mood reads stay as they were.
+{
+  const PS = vm.runInContext('PS', context);
+  for (const L of islands) {
+    const track = M.levels[L.id];
+    music.reset();
+    const sceneStates = [PS.IDLE, PS.REST, PS.IDLE];   // before the lamp, the kneel, the scene's end
+    for (const [i, state] of sceneStates.entries()) {
+      const lit = { ...game(L, []), player: { x: 0, z: 0, state, alive: () => state !== PS.DEAD }, kind: 'level', mode: 'play' };
+      assert.equal(music.pick(lit, 300 + i), track, `${L.id}: the player in state ${state} plays the level's track`);
+      assert.equal(music.miniNear(lit), false, `${L.id}: a lamp does not lift the level's song`);
+    }
+    // A lantern's scene holds the world: its foes stand still, hidden next to you, and no boss track starts.
+    const scene = game(L, (L.story.boss ? [L.story.boss] : []).map(k => foe(ENEMY_BY_ID[k], NEAR, 0, { awake: false, fighting: false })));
+    scene.player = { x: 0, z: 0, state: PS.REST, alive: () => true };
+    assert.equal(music.pick(scene, 310), track, `${L.id}: a lantern scene keeps the level track`);
+    assert.equal(music.pick(scene, 320), track, `${L.id}: and holds it through the scene`);
+    assert.equal(scene.mode, 'play', `${L.id}: a lantern never pauses the game (the mood reads the mode)`);
+  }
+  // The music module itself names no lamp, lantern, rest or cutscene: nothing in it can react to one.
+  assert.doesNotMatch(musicSource, /\b(lamp|lamps|lantern|rest|storyCutscene|PS\.REST)\b/, 'js/music.js has no lamp, lantern, rest or cutscene reference');
+}
 
 // Smooth transitions (Aleix, pass 484): every change (menu/level, level/boss, the miniboss lift, pause, the next level)
 // is a long, equal-power crossfade. No track changes with a cut: each one ramps over the fade time at 60 frames a second.
