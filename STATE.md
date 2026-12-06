@@ -3,33 +3,18 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-- Shipped v7.311-v7.320: P1, freeflow/camera/dodge-cancel (462+465), soundtrack, no ghost hitboxes (463), Bellbrawl/Stormhold/Starspire polish (466-473), enemy draw 200 m (474), miniboss bar (475), combat auto-heal (476+480), boss blue/red signs (477), lantern kneel (478), horizon foreshadowing (479).
-- Pending CI (`571bf201`) for **v7.321.0**: Linear Story boss-kill cinematic + lazy preload + no S-D scorecard (481+481b+484), cross-island enemy variety (482), 1 song/level + smooth crossfades + lamp check (483).
-- Next up: Shadow of War combat & camera pass (`PLAN.md`), Ember Isle `kindlingTree` overlap / Frostgate `call wrap`, `wip/pass-460` (Confetti Key, Aurel).
-- 460 (places 2: Confetti Key, Aurel): `wip/pass-460` (`6b2d4fc0`, `docs/story/CONTINUE-pass-460.md`).
-- 447+470+472+473 (S5 Starspire): 76 foes, sweep 0/0/0, `fresh-play` exits 0.
-- 452 (S4b figure kit, 1 of 2): parked on `wip/pass-452`; Oswin judge 0/3.
-- 443 (Music): met (`tests/music-islands.cjs`).
-- 461 (figure kit, video): parked on `wip/pass-461`; unrendered.
-- 444+466 (S5 Bellbrawl): playable (ring ropes); not a reskin; fight rings tightened (466, v7.318.0).
-- 446+467 (S5 Brassdeep): playable (air line); not a reskin; sweep walk/overlap 0/0 (467).
-- 441+469+472 (S5 Stormhold): playable (storm's mark); not a reskin; walk/overlap/zfight 0/0/0 (shore 469, `sh-rack` 472). Open: places.
-- 440 (S5 Confetti Key): playable (parade). Open: houses (460).
-- 437+468 (S5 Ember Isle): playable (flood); fresh-play clean; walk & non-boss fights 0/0 overlap (468). Open: `kindlingTree` figure-vs-body overlap (2-3.4 m past radius 1.0), crowds.
-- 436 (S5 Wreck Throne): playable; fresh-play clean; places met (459).
-- 433 (S5 Aurel): playable. Open: zfight (460).
-- 431 (S5 Frostgate): playable (drill); fresh-play clean; places met (459). Open: call wrap.
-- 432+445 (S5 Gust Strait): met.
-- 422+430 (Freeflow tutorial, Corvel proof): TUTORIAL, VERBS, FUN pass; CLEAR waits on 462 crowd camera.
-- 415+423+427 (S5 Hushfall): to Warden; places cut (427); reader FAIL, no sea drop (BACKLOG).
-- 378 (Combat, note 11): judges 6/6/6; stance/thrust cut (BACKLOG).
-- Story: S1-S3, S7 met; S4 under way; S5 recipe met (365); S5 tools (366); foe moves met (374).
-- Notes 12-13 part (283): no gates, ways lit, goal glow (`tests/way-finding.cjs`); open: reader 7/13, squares.
-- 426 (Corvel foes): Thug crowds, Hauler WALL fixed, FUN pass (430).
-- S4 left: notes 11-13, 15; judges; popup. UI style met (323).
-- S4b: Antlered Hunger (288, 375, 379), Bertil (289, 358), King's Blade (442), Ostrey (435 `wip/pass-435`), Hollis (439 FAIL), Oswin (448). 8 to go.
-- 451 (Speed P1): met (v7.311.0, Aleix: merge as it is).
-- Rush: waits on S4, then R5a.
+- Shipped v7.311-v7.321: P1, freeflow/camera/dodge-cancel (462+465), soundtrack, no ghost hitboxes (463), Bellbrawl/Stormhold/Starspire polish (466-473), draw 200 m (474), miniboss bar (475), auto-heal (476+480), blue/red signs (477), lantern kneel (478), foreshadowing (479), linear Story + no scorecard (481+481b+484), enemy variety (482), 1 song/level + crossfades (483+487), SoW zip magnet + flank camera (485).
+- On `main` post-v7.321.0: Frostgate `call wrap` fixed (486), SoW waiting-foe orbit + cancel test (488), Ember Isle `kindlingTree` pressed 361->48 (489).
+- Next: SoW combat/camera parity judge + Corvel `CLEAR`, Ember Isle `kindlingTree` (48 left) & crowds, `wip/pass-460` (Confetti Key houses, Aurel 0.012 m grid zfight + step-2392 Mint corner), S4b bosses (`wip/pass-452`, `wip/pass-461`).
+- 460 (places 2): `wip/pass-460` (`6b2d4fc0`, `docs/story/CONTINUE-pass-460.md`; 490 confirmed 0.012 m grid + step 2392 corner).
+- 447+470+472+473 (Starspire): 76 foes, sweep 0/0/0, `fresh-play` 0.
+- 452/461 (S4b figure kit): parked `wip/pass-452` (Oswin 0/3), `wip/pass-461` (unrendered).
+- 443 (Music): met (`music-islands`, `music-one-song`).
+- S5 islands: Bellbrawl (444+466), Brassdeep (446+467), Stormhold (441+469+472, open: places), Confetti Key (440, open: houses 460), Ember Isle (437+468+489, open: 48 tree frames, crowds), Wreck Throne (436+459), Aurel (433, open: zfight 460), Frostgate (431+459+486, open: sweep overlap), Gust Strait (432+445 met), Hushfall (415+423+427, reader FAIL, BACKLOG).
+- 422+430 (Freeflow tutorial/Corvel): TUTORIAL/VERBS/FUN pass; CLEAR waits on crowd camera proof.
+- Story: S1-S3, S7 met; S4 under way (notes 11-13, 15, judges, popup; UI style 323); S5 recipe/tools/foe moves met (365/366/374).
+- S4b: Antlered Hunger, Bertil, King's Blade, Ostrey (`wip/pass-435`), Hollis (FAIL), Oswin (448). 8 to go.
+- Rush: waits on S4, then R5a. Speed P1: met (v7.311.0).
 
 ## Works
 
