@@ -368,6 +368,7 @@ class Player {
     const K = CONFIG.player.commit, tl = attackTimeline(this.attack, this.attackT);
     if (tl.phase === PHASE.STARTUP) return K.feint >= 1 || tl.hitIndex === 0 && tl.p < K.feint;
     if (tl.phase === PHASE.FOLLOW) return !!K.follow;   // (pass 453) Arkham's evade: the follow-through gives way too
+    if (tl.phase === PHASE.ACTIVE) return !!K.active;   // (pass 465) the strike's own frames: a dodge or a deflect answers at once too
     return tl.phase === PHASE.RECOVERY && tl.p >= K.cancelFrom;
   }
   // A deflect press (block, or the old parry action a bot's hands still press): armed for CONFIG.parry.arm s, unless a

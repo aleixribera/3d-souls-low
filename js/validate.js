@@ -1556,6 +1556,7 @@ function validateData({ visual = true } = {}) {
       'CONFIG.enemy.armour: from 0 to 1, recoil 0 or more; CONFIG.player.rebound: push, hitstop 0 or more, time above 0; CONFIG.fx.clangRecoil 0 or more.');
     const Cm = CONFIG.player.commit;   // pass 453: a heavy's wind-up keeps its armour from this share of it
     need(num(Cm.armour) && Cm.armour >= 0 && Cm.armour <= 1, 'CONFIG.player.commit.armour: from 0 to 1.');
+    need(typeof Cm.active === 'boolean' && typeof Cm.follow === 'boolean', 'CONFIG.player.commit.active and follow: true or false (pass 465: whether a dodge cuts the strike\'s own frames, the follow-through).');
     const Bp = CONFIG.enemy.press;   // pass 90: every boss presses harder
     need(Bp && num(Bp.rest) && num(Bp.chain) && Bp.rest >= 1 && Bp.rest <= 2 && Bp.chain >= 1 && Bp.chain <= 2, 'CONFIG.enemy.press: rest and chain from 1 to 2.'); }
   { const D = CONFIG.hud.damageNumbers;   // the Ability Grounds' damage numbers
