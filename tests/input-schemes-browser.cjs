@@ -132,7 +132,10 @@ const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
         while (r[i][0] - r[k][0] > 100) k++;
         if (k > 0 && r[i][0] - r[k - 1][0] >= 100) speed = Math.max(speed, Math.abs(r[i][1] - r[k - 1][1]) / ((r[i][0] - r[k - 1][0]) / 1000));
       }
-      const cap = await page.evaluate(() => 1.25 * (CONFIG.camera.follow.rate + CONFIG.camera.group.turnRate));
+      // (pass 463) the cap covers every yaw source the free camera has: the run's follow, the fight's group framing and the
+      // tight-search turn (a boom crushed by a wall, js/game-view.js tightFrame), which the old cap left out. CI's pad rest
+      // peaked at 3.26 rad/s over the old 3.25 cap. Its jump check (below 0.2 rad a step) still catches any cut.
+      const cap = await page.evaluate(() => 1.25 * (CONFIG.camera.follow.rate + CONFIG.camera.group.turnRate + CONFIG.camera.group.tight.search.rate));
       check(held && hold && (hold[0] - t0) / 1000 > 1 && moved > 0.2 && speed < cap && jump < 0.2,
         `${scheme} rests: held ${held} for ${hold ? ((hold[0] - t0) / 1000).toFixed(2) : '?'} s, then turned up to ${moved.toFixed(2)} rad toward the automatic camera, at most ${speed.toFixed(2)} rad/s (a snap past ${cap.toFixed(1)}; biggest step ${jump.toFixed(3)} rad)`);
       await idle();
@@ -145,7 +148,8 @@ const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
     // fight's framing turns, so the walk could head into the Harpooner's body, a rock or the beach's brink. So the walk
     // starts where a body walks free every way for well past the test's distance, the foes stand pinned where they are
     // (none walks into its path or swings), and what stops it is S itself; then the player goes back to his place.
-    const walk = await page.evaluate(() => {
+    // (pass 463) the same clear ground for the controller's stick walk, which the mouse section's run left wherever it ended
+    const clearWalk = () => page.evaluate(() => {
       const p = Game.player, home = { x: p.x, z: p.z, y: p.y, yaw: p.yaw };
       const alive = Game.enemies.filter(f => f.alive());
       // a body walking 2 s from (x, z) every way (with the foes' own brink sense, stricter than the player's) gets far
@@ -170,6 +174,12 @@ const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
       Game.updateCamera(0, true);
       return { home, at };
     });
+    const restHome = home => page.evaluate(home => {   // the foes let go, the player back 6 m from the Harpooner, facing him
+      window.__pin = null;
+      const p = Game.player; p.x = p.px = home.x; p.z = p.pz = home.z; p.y = p.py = home.y; p.vx = p.vz = p.vy = 0; p.yaw = p.pyaw = home.yaw;
+      Game.updateCamera(0, true);
+    }, home);
+    const walk = await clearWalk();
     check(!!walk.at, `clear ground for the walk near (${walk.home.x.toFixed(1)}, ${walk.home.z.toFixed(1)})${walk.at ? ` at (${walk.at.x.toFixed(1)}, ${walk.at.z.toFixed(1)})` : ': none'}`);
     let a, b, walked = 0, sw;
     await idle(); await reset(); a = await pos();
@@ -177,11 +187,7 @@ const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
     b = await pos(); walked = Math.hypot(b.x - a.x, b.z - a.z); sw = await seen();
     check(walked > 0.8, `S moves (${walked.toFixed(2)} m from (${a.x.toFixed(1)}, ${a.z.toFixed(1)}), camera yaw ${a.yaw.toFixed(2)}; states ${sw.states.join(' ')})`);
     await idle();
-    await page.evaluate(home => {   // the foes let go, the player back 6 m from the Harpooner, facing him
-      window.__pin = null;
-      const p = Game.player; p.x = p.px = home.x; p.z = p.pz = home.z; p.y = p.py = home.y; p.vx = p.vz = p.vy = 0; p.yaw = p.pyaw = home.yaw;
-      Game.updateCamera(0, true);
-    }, walk.home);
+    await restHome(walk.home);
     const key = code => async () => { await page.keyboard.down(code); await frames(3); await page.keyboard.up(code); };
     await act('J attacks', key('KeyJ'), { state: PS_ATTACK() });
     await act('L counters', key('KeyL'), { event: COUNTER_EVENTS });
@@ -232,10 +238,16 @@ const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, r3: 11 };
     const btn = (b, on) => page.evaluate(({ b, on }) => { window.__pad.buttons[b] = { pressed: on, touched: on, value: on ? 1 : 0 }; window.__pad.timestamp = performance.now(); }, { b, on });
     const axes = v => page.evaluate(v => { window.__pad.axes = v; window.__pad.timestamp = performance.now(); }, v);
     const pad = name => async () => { await btn(PAD[name], true); await frames(4); await btn(PAD[name], false); };
+    // (pass 463) CI saw 0.53 m: the mouse's diagonal run before this left the player wherever it ended, so the stick walk
+    // starts on clear ground too (the foes pinned), and the player goes back to his place after it
+    const padWalk = await clearWalk();
+    check(!!padWalk.at, `clear ground for the stick walk${padWalk.at ? ` at (${padWalk.at.x.toFixed(1)}, ${padWalk.at.z.toFixed(1)})` : ': none'}`);
     a = await pos();
     await axes([0, -1, 0, 0]); await gameWait(0.5); await axes([0, 0, 0, 0]); await frames(4);
     b = await pos();
     check(Math.hypot(b.x - a.x, b.z - a.z) > 0.8, `the left stick moves (${Math.hypot(b.x - a.x, b.z - a.z).toFixed(2)} m)`);
+    await idle();
+    await restHome(padWalk.home);
     await act('X attacks', pad('x'), { state: PS_ATTACK() });
     // (pass 453) the counter is instant: a press on a blue sign lands it ('parry'); with no sign it only arms ('deflectPress')
     await act('Y counters', pad('y'), { event: COUNTER_EVENTS });
