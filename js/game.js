@@ -297,7 +297,10 @@ const Game = {
       this.updateCamera(dt, false);
       return;
     }
-    if (this.hitstop > 0) { this.hitstop -= dt; input.hold(dt); return; }   // hit-pause: both sides freeze
+    // hit-pause: both sides freeze; (pass 450, Aleix: "Camera when on combat still moves crazily sometimes") the camera
+    // eases on through it, as online (js/multiplayer.js): held still, every landed blow stopped it dead for a few frames
+    // and started it again (tools/crowd-camera.cjs calm: the worst turn and move jerks were all at a hit-pause's edges)
+    if (this.hitstop > 0) { this.hitstop -= dt; input.hold(dt); this.updateCamera(dt, false); return; }
     const mv = this.moveInput();
     if (this.worldWaiting) {
       let fresh = false;

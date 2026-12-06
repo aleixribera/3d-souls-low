@@ -80,7 +80,7 @@ const bossBattle = {
     game.player.savePrev(); for (const e of game.enemies) e.savePrev();
     c.prevPos.copy(c.pos); c.prevLook.copy(c.look);
     game.restartArm = Math.max(0, game.restartArm - dt);
-    if (game.hitstop > 0) { game.hitstop = Math.max(0, game.hitstop - dt); input.hold(dt); return; }
+    if (game.hitstop > 0) { game.hitstop = Math.max(0, game.hitstop - dt); input.hold(dt); this.updateCamera(game, dt, false); return; }   // (pass 450) the camera eases on through a hit-pause (js/game.js)
     input.hold(dt); input.pressed.clear();
     if (!this.winner) {
       const groups = new Map();

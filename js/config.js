@@ -97,13 +97,15 @@ const CONFIG = {
             slew: 7,   // (pass 404) the most the share it wants moves in a second, so the spring never starts with a jump
             ahead: 0.35, aheadSlack: 0.15, hardMargin: 0.2, hardFloor: 0.25, heightRate: 6, lift: 1.6, liftGain: 0.25,
             pivotRate: 14,   // how fast (1/s) the trailing pivot closes on the player while something stands between them
-            uphill: 0.7 },   // (pass 392) the share of a stair's rise from him to the camera that it climbs over him
-    // (pass 227, js/game-view.js clearView) the camera swings off a body (at least `minHeight` m tall, `margin` m past its
+            uphill: 0.7,   // (pass 392) the share of a stair's rise from him to the camera that it climbs over him
+            thin: 1.2 },   // (pass 450) m: in a fight, a solid its line passes through in less is let be (js/game-view.js boomFit)
+    // (pass 227, js/game-view.js clearView) the camera swings off a boss's body (at least `minHeight` m tall, `margin` m past its
     // body) standing between it and the player, and off a wall that cuts its boom below `wall` of its length (testing
     // 1-3 `probe` rad to each side): unlocked at up to `rate` rad/s (not while the player turns it); locked, the lock rests
-    // on the other side when that side's boom fits `flip` further, held `hold` s while the camera swings over.
+    // on the other side when that side's boom fits `flip` further, held `hold` s while the camera swings over. In a fight
+    // (pass 450) the unlocked swing is at most `fightRate` rad/s.
     shake: { scale: 0.6, hz: 7 },   // (pass 325, js/game.js render) a shake's tremor: its amp x `scale`, at about `hz`
-    clear: { minHeight: 2.2, margin: 0.35, wall: 0.7, probe: 0.5, rate: 2.2, flip: 0.15, hold: 1.2, ease: 6, accel: 5 },   // ease (pass 325): 1/s the unlocked swing's speed eases at; accel (pass 421): rad/s2 at most
+    clear: { minHeight: 2.2, margin: 0.35, wall: 0.7, probe: 0.5, rate: 2.2, fightRate: 0.9, flip: 0.15, hold: 1.2, ease: 6, accel: 5 },   // ease (pass 325): 1/s the unlocked swing's speed eases at; accel (pass 421): rad/s2 at most
     // Camera feel (js/camera-feel.js, drawing only; the "Camera motion" option turns it off): critically damped springs
     // of stiffness `omega` (1/s). Offsets in m, rolls in rad, fov in degrees. A swing nudges forward (`swing`, heavies
     // `heavy` and dip), a roll widens and dips, a blow taken pushes away from the attacker (scaled by damage over
