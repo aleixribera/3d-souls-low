@@ -946,8 +946,9 @@ const CONFIG = {
   props: { lookahead: 4, clearance: 0.3 },
   // Culling (levels with `cull`): a pool of `maxLights` real lights follows the nearest light sources within
   // `lightRange` of the player, each fading out over `fadeBand` m before it is dropped. Unaware enemies more than
-  // `enemyRange` m away sleep (no update, not drawn); fighting enemies always run.
-  cull: { maxLights: 8, lightRange: 45, fadeBand: 8, enemyRange: 40, noticeMargin: 6 },   // a far-sighted enemy stays awake within its notice + margin
+  // `enemyRange` m away sleep (no update, no AI); a sleeper within `drawRange` m (the camera's far plane) still stands
+  // drawn in its idle pose, so a foe is seen from far off. Fighting enemies always run.
+  cull: { maxLights: 8, lightRange: 45, fadeBand: 8, enemyRange: 40, noticeMargin: 6, drawRange: 200 },   // a far-sighted enemy stays awake within its notice + margin
   // Heights (room levels, js/terrain.js). A body walks up onto anything within `stepUp` of its feet and
   // stays on floors that drop away by at most `stepDown` per step (stairs, ramps); a bigger drop is a fall.
   // `slab`: floor and roof thickness (blocks sight and the camera). `rail`: parapet height and thickness.

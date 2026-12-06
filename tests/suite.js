@@ -962,7 +962,7 @@
     expect.ok(far.length >= 6 && far.every(e => e.asleep), `${far.length} far enemies, all asleep`);
     const patrol = Game.enemies.find(e => e.behavior === 'patrol' && e.z > 40), x0 = patrol.x;
     sim.seconds(2); Game.render(1, STEP);
-    expect.ok(patrol.x === x0, 'a sleeping patrol stays put'); expect.ok(!patrol.rig.root.visible, 'and is not drawn');
+    expect.ok(patrol.x === x0, 'a sleeping patrol stays put'); expect.ok(patrol.rig.root.visible, 'and is still drawn, standing');
     sim.place(42, 32); sim.seconds(2);
     expect.ok(!patrol.asleep && patrol.x !== x0, 'woke and moved once the player came near');
     const e = Game.zones[0].actors[0];
@@ -970,6 +970,23 @@
     sim.place(4, 0); sim.seconds(1);
     expect.above(Math.hypot(e.x - Game.player.x, e.z - Game.player.z), CONFIG.cull.enemyRange - 10, 'the chaser was far');
     expect.ok(!e.asleep && e.state !== ES.IDLE, 'a fighting enemy keeps running');
+  });
+  test('culling: a living foe far off stays drawn while asleep, and its aggro stays out of reach', () => {
+    Game.startLevel('test-courtyard'); sim.begin();
+    sim.step(2);
+    const p = Game.player, e = Game.enemies.find(f => f.alive() && !f.boss && !f.npc && f.in('unaware') && !(f.def.moves && f.def.moves.hide));   // a buried hider (under the floor until the player comes near) is hidden by design
+    expect.ok(e, 'the courtyard has an unaware foe');
+    for (const d of [120, 160, 195]) {
+      e.x = e.px = p.x + d; e.z = e.pz = p.z;   // far off (the draw range is CONFIG.cull.drawRange)
+      const state = e.state;
+      sim.step(2, 1);
+      expect.ok(e.asleep, `${d} m off: asleep, no AI`);
+      expect.ok(e.state === state && e.in('unaware'), `${d} m off: not aggroed`);
+      expect.ok(e.rig.root.visible, `${d} m off: still drawn`);
+      expect.above(CONFIG.cull.drawRange, d, 'within the draw range');
+    }
+    e.x = e.px = p.x + 260; e.z = e.pz = p.z; sim.step(2, 1);   // past the draw range: hidden to save draw calls
+    expect.ok(e.asleep && !e.rig.root.visible, 'beyond the draw range: not drawn');
   });
   test('culling: frame time on Test: Courtyard, culled and not', () => {
     const measure = def => {

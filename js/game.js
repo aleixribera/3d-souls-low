@@ -289,10 +289,11 @@ const Game = {
   // Culled levels: an unaware enemy far from the player sleeps (no update, not drawn) until the player comes
   // near or an alert wakes it. Enemies that are fighting, reeling or dying always run.
   sleeps(e) {
-    if (e.offstage) { e.asleep = false; return true; }   // a cutscene's cast waiting for its entrance (js/story-run.js): seen, never acting
+    if (e.offstage) { e.asleep = false; e.sleepPosed = false; return true; }   // a cutscene's cast waiting for its entrance (js/story-run.js): seen, never acting
     const p = this.player, range = Math.max(CONFIG.cull.enemyRange, e.notice + CONFIG.cull.noticeMargin);
     e.asleep = this.kind === 'level' && !!this.level.cull && !e.boss && e.alive() && (e.in('unaware') || e.state === ES.DORMANT)   // a boss placement never sleeps
       && Math.hypot(e.x - p.x, e.z - p.z) > range;   // a far-sighted placement stays awake to see
+    if (!e.asleep) e.sleepPosed = false;
     return e.asleep;
   },
   // (pass 451) Every foe's sleep known before the world steps: a level's opening scene, the wait for the player's first
@@ -411,7 +412,16 @@ const Game = {
     for (const b of this.enemies) put(b);
     for (const [b, q] of placed) {
       if (b === p && this.kind === 'bossBattle') { b.rig.root.visible = b.rig.shadow.visible = false; continue; }
-      if (b.asleep || (b.def && b.def.moves && FoeMoves.buried(b))) { b.rig.root.visible = b.rig.shadow.visible = false; continue; }   // (pass 374) buried: under the floor
+      if (b.def && b.def.moves && FoeMoves.buried(b)) { b.rig.root.visible = b.rig.shadow.visible = false; continue; }   // (pass 374) buried: under the floor
+      if (b.asleep) {
+        // A sleeper (no update, no AI) still stands where it is, drawn in its idle pose, out to the draw range: posed once
+        // when it falls asleep (its pose does not change while it sleeps), so far foes cost draw calls, not animation.
+        if (Math.hypot(b.x - p.x, b.z - p.z) > CONFIG.cull.drawRange) { b.rig.root.visible = b.rig.shadow.visible = false; b.sleepPosed = false; continue; }
+        b.rig.root.visible = true;   // its shadow is as its pose sets it, as awake
+        b.rig.place(q.x, q.y, q.z, q.yaw, world.groundAt(q.x, q.z, q.y + 0.05));
+        if (!b.sleepPosed) { b.pose(b.stateTime, { t, dt: frameDt, yaw: q.yaw, px: p.x, pz: p.z }); b.sleepPosed = true; }
+        continue;
+      }
       b.rig.place(q.x, q.y, q.z, q.yaw, world.groundAt(q.x, q.z, q.y + 0.05));
       const looking = this.kind === 'bossBattle' && b.battleTarget || this.player;
       b.pose(b.drawLag ? Math.max(0, b.stateTime + sub - b.drawLag) : b.stateTime + sub, { t, dt: frameDt, yaw: q.yaw, px: looking.x, pz: looking.z });   // drawLag: js/kill-moment.js
