@@ -3,9 +3,9 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-- Shipped v7.311-v7.319: P1, freeflow/camera/dodge-cancel (462+465), full soundtrack, no ghost hitboxes (463), Bellbrawl rings (466), Stormhold/Starspire 0 z-fight (469+472), camera rest fix (`56b5f26b`).
-- Pending CI (`fe32d2f0`) for **v7.320.0**: 475 (miniboss top bar), 474 (enemy draw dist 200 m), 476+476b (1.25%/s auto-heal in combat, 6 s delay), 477 (blue/red overhead signs on bosses + all foes), 473 (Starspire bot exits 0).
-- Next up: lantern kneel during cutscene (`6402f095`), then linear Story boss-kill cinematic + lazy preload, foreshadowing, cross-island enemy variety (`c94869d5`).
+- Shipped v7.311-v7.320: P1, freeflow/camera/dodge-cancel (462+465), soundtrack, no ghost hitboxes (463), Bellbrawl/Stormhold/Starspire polish (466-473), enemy draw 200 m (474), miniboss bar (475), combat auto-heal (476+480), boss blue/red signs (477), lantern kneel (478), horizon foreshadowing (479).
+- Pending CI (`571bf201`) for **v7.321.0**: Linear Story boss-kill cinematic + lazy preload + no S-D scorecard (481+481b+484), cross-island enemy variety (482), 1 song/level + smooth crossfades + lamp check (483).
+- Next up: Shadow of War combat & camera pass (`PLAN.md`), Ember Isle `kindlingTree` overlap / Frostgate `call wrap`, `wip/pass-460` (Confetti Key, Aurel).
 - 460 (places 2: Confetti Key, Aurel): `wip/pass-460` (`6b2d4fc0`, `docs/story/CONTINUE-pass-460.md`).
 - 447+470+472+473 (S5 Starspire): 76 foes, sweep 0/0/0, `fresh-play` exits 0.
 - 452 (S4b figure kit, 1 of 2): parked on `wip/pass-452`; Oswin judge 0/3.
