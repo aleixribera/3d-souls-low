@@ -2,6 +2,7 @@
   "id": "rock-fort",
   "note": "A rocky, held island of the Iron Coast: cliffs, a fort, drilled soldiers.",
   "region": "ironcoast",
+  "captains": [1, 2],
   "danger": 2,
   "radius": [240, 300],
   "height": 40,

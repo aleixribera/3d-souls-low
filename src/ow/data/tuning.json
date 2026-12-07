@@ -9,6 +9,7 @@
   "flurry": { "time": 0.15, "hitAt": 0.06, "damage": 5, "hits": 7 },
   "ground": { "time": 0.75, "reach": 2.4, "captainShare": 0.05 },
   "fear": { "radius": 11, "execute": 0.3, "blast": 0.2, "captain": 0.8, "time": [3, 6] },
+  "recruit": { "below": 0.15, "time": 8, "ashore": 2, "damage": 9, "attackEvery": 1.1 },
   "enrage": { "below": 0.5, "attackRate": 1.35, "damage": 1.2 },
   "blast": { "range": 6.0, "knockdown": 2.0, "damage": 10 },
   "crowd": { "attackers": 2, "gap": 0.35, "ringNear": 3.2, "ringFar": 6.5, "engaged": 6, "slotSpeed": 0.7 },

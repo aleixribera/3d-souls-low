@@ -39,6 +39,8 @@ export interface Save {
   trees: TreePoints;
   /** gear worn, by slot (added after v1's first saves: may be missing) */
   wear?: Worn;
+  /** recruited captains: they sail and fight with the player (may be missing in older saves) */
+  crew?: { id: string; island: string }[];
 }
 export const freshSave = (): Save => ({ v: 1, xp: 0, captains: {}, chests: [], found: [], gear: [], trees: { combat: [], will: [], sea: [] } });
 
@@ -58,6 +60,8 @@ export type WorldEvent =
   | { type: 'learned'; id: string }
   | { type: 'worn'; wear: Worn }
   | { type: 'loot'; gear: GearItem }
+  | { type: 'broken'; slot: number; id: string }
+  | { type: 'recruited'; id: string; name: string }
   | { type: 'xp'; amount: number; why: string }
   | { type: 'level'; level: number }
   | { type: 'found'; island: string; name: string; modifiers: string[] }
@@ -68,7 +72,7 @@ export type WorldEvent =
 
 /** How a blow landed: a plain strike, a counter, a flurry hit on a stunned foe, an Execution (by Might or by combo), a
  *  Might Blast, or a ground execution on a foe that is down. */
-export type HitKind = 'strike' | 'counter' | 'flurry' | 'execute' | 'blast' | 'ground';
+export type HitKind = 'strike' | 'counter' | 'flurry' | 'execute' | 'blast' | 'ground' | 'ally';
 
 /** An active foe: one of the pool's fixed slots, reused as records wake and sleep. */
 export class Foe {
@@ -86,6 +90,8 @@ export class Foe {
   stunBrace = 0; stunFor = 0;
   /** flurry hits taken in this stun; s its shield stays turned after a vault; s left terrified; enraged once (captains) */
   flurried = 0; guardOff = 0; scared = 0; enraged = false;
+  /** a captain beaten to his knees (recruit him or finish him); an ally fights for the player */
+  broken = false; ally = false; foeOf: Foe | null = null;
   def: { hp: number; stun?: StunDef } = { hp: 1 };
   sinceStrike = 99;
   constructor(slot: number) { this.slot = slot; }
@@ -133,6 +139,8 @@ export class World {
   // the active foes
   readonly pool: Foe[] = [];
   readonly active: Foe[] = [];
+  /** the player's crew on land: recruited captains, from the same pool, never in `active` (no one targets them) */
+  readonly allies: Foe[] = [];
   private readonly free: number[] = [];
   private readonly proj: Projectile[] = [];
   private sinceStart = 99;
@@ -171,7 +179,7 @@ export class World {
     const R = def.placeholder ? 14 : this.d.recipes.get(def.recipe!)!.radius[1] * 1.35;
     return { id, name: def.name, recipe: def.recipe || '', seed: def.seed || 0, x: def.x, z: def.z, placeholder: !!def.placeholder, radius: R, height: 0,
       coast: new Float32Array(0), bumps: new Float32Array(8), modifiers: [], look: { grass: '', sand: '', rock: '', trees: 0, rocks: 0, tree: '', fog: 0 },
-      sight: 1, attackRate: 1, traits: {}, pois: [], paths: [], foes: [], props: [], dock: { x: def.x, z: def.z, yaw: 0 } };
+      sight: 1, attackRate: 1, traits: {}, pois: [], paths: [], foes: [], props: [], captains: [], dock: { x: def.x, z: def.z, yaw: 0 } };
   }
 
   /** Island `id`, generated on first need. Its foes join the records. */
@@ -225,6 +233,7 @@ export class World {
     this.player(input);
     this.crowd();
     for (let i = 0; i < this.active.length; i++) this.foe(this.active[i]);
+    for (let i = 0; i < this.allies.length; i++) this.ally(this.allies[i]);
     this.separate();
     this.projectiles();
     // the player's own regeneration out of a fight
@@ -273,7 +282,7 @@ export class World {
   /** A record wakes: its foe is built from the data now (never stored). */
   activate(r: FoeRecord, k: number): Foe {
     const e = this.pool[this.free.pop()!], I = this.made.get(r.island)!;
-    const C = r.captain ? this.d.captains.get(r.captain)! : null;
+    const C = r.captain ? this.captainDef(r.captain) : null;
     const mem = C ? this.memory(C) : null;
     e.b = buildFoe(this.d, r.archetype, r.region, r.seed, I.traits, C?.weapon ? { weapon: C.weapon } : undefined);
     e.moves = this.d.movesets.get(e.b.moveset)!;
@@ -284,9 +293,9 @@ export class World {
     e.radius = 0.45 * e.b.scale * (C ? 1.2 : 1);
     e.st = FS.IDLE; e.t = 0; e.atk = null; e.cd = this.rng.range(0.3, 1.5); e.alert = false; e.calm = 0; e.engaged = false;
     e.stunBrace = 0; e.stunFor = 0; e.def = { hp: e.maxHp, stun: C ? { after: 0.0001 } : e.b.hp >= 80 ? { after: 0.5 } : undefined }; e.blows = 0; e.sinceStrike = 99;
-    e.flurried = 0; e.guardOff = 0; e.scared = 0; e.enraged = false;
+    e.flurried = 0; e.guardOff = 0; e.scared = 0; e.enraged = false; e.broken = false; e.ally = false; e.foeOf = null;
     if (C) e.def.stun = undefined;
-    this.recSlot[k] = e.slot;
+    if (k >= 0) this.recSlot[k] = e.slot;
     this.active.push(e);
     this.events.push({ type: 'build', slot: e.slot, build: e.b, captain: C?.id });
     return e;
@@ -321,7 +330,8 @@ export class World {
   }
 
   private sleep(e: Foe): void {
-    if (e.rec) this.recSlot[e.recIndex] = -1;
+    if (e.rec && e.recIndex >= 0) this.recSlot[e.recIndex] = -1;
+    if (e.ally) { const j = this.allies.indexOf(e); if (j >= 0) this.allies.splice(j, 1); }
     e.live = false; e.rec = null; e.alert = false;
     if (this.p.target === e) this.p.target = null;
     const i = this.active.indexOf(e);
@@ -460,6 +470,13 @@ export class World {
     this.events.push({ type: 'hit', slot: e.slot, dmg: n, kind });
     this.alertFoe(e);
     if (e.hp <= 0) { this.kill(e); return true; }
+    // a captain beaten low drops to his knees: recruit him (T) or finish him
+    const Rc = this.T.recruit;
+    if (e.captain && !e.broken && e.hp <= e.maxHp * Rc.below) {
+      e.broken = true; this.endAttack(e); e.st = FS.DOWN; e.t = 0; e.stunFor = Rc.time;
+      this.events.push({ type: 'broken', slot: e.slot, id: e.captain.id });
+      return false;
+    }
     // a captain pushed past half his health turns savage: faster, harder blows
     const R = this.T.enrage;
     if (e.captain && e.rules && !e.enraged && e.hp < e.maxHp * R.below) {
@@ -505,7 +522,8 @@ export class World {
     if (!best) return false;
     const e = best;
     p.target = e; p.st = PS.GROUND; p.t = 0; p.dur = T.ground.time; p.yaw = Math.atan2(e.x - p.x, e.z - p.z);
-    if (e.captain) this.hurtFoe(e, e.maxHp * T.ground.captainShare / (e.rules?.damageTaken ?? 1), 'ground');
+    if (e.captain && !e.broken) this.hurtFoe(e, e.maxHp * T.ground.captainShare / (e.rules?.damageTaken ?? 1), 'ground');
+    else if (e.captain) this.hurtFoe(e, e.hp + 1, 'ground');
     else if (this.hurtFoe(e, e.hp + 1, 'ground')) this.terrify(e.x, e.z, T.fear.execute * 0.5, T.fear.radius);
     this.landed();
     return true;
@@ -685,9 +703,12 @@ export class World {
     const T = this.T, p = this.p, s = this.ship;
     if (Math.hypot(s.x - p.x, s.z - p.z) < T.ship.boardRange) {
       p.st = PS.SAIL; p.t = 0; s.moored = ''; this.events.push({ type: 'board' });
+      for (const a of [...this.allies]) this.sleep(a);
       for (const e of this.active) if (e.alert && !e.captain) { e.alert = false; e.st = FS.HOME; e.calm = 4; }
       return;
     }
+    const kneel = this.brokenNear();
+    if (kneel) { this.recruit(kneel); return; }
     const I = p.island!;
     for (const q of I.pois) if (q.kind === 'chest' && Math.hypot(q.x - p.x, q.z - p.z) < 3 && !this.save.chests.includes(q.id)) {
       this.save.chests.push(q.id);
@@ -747,6 +768,7 @@ export class World {
     I = this.made.get(I.id)!;
     s.x = I.dock.x; s.z = I.dock.z; s.yaw = I.dock.yaw + Math.PI; s.speed = 0; s.moored = I.id;
     this.spawnAt(I);
+    this.musterCrew();
     this.events.push({ type: 'land', island: I.id });
     if (!I.placeholder && !this.save.found.includes(I.id)) {
       this.save.found.push(I.id);
@@ -809,6 +831,83 @@ export class World {
   }
 
   // ---- captains -----------------------------------------------------------------------------------------------------
+
+  /** A captain on his knees within reach, or null. */
+  brokenNear(): Foe | null {
+    const p = this.p;
+    for (const e of this.active) if (e.captain && e.broken && e.st === FS.DOWN && e.alive() && Math.hypot(e.x - p.x, e.z - p.z) < 3.2) return e;
+    return null;
+  }
+
+  /** The captain joins the player's crew: gone from his island for good, at the player's side from now on. */
+  private recruit(e: Foe): void {
+    const C = e.captain!, crew = this.save.crew || (this.save.crew = []);
+    if (!crew.some(c => c.id === C.id)) crew.push({ id: C.id, island: e.island.id });
+    if (e.rec && e.recIndex >= 0) this.recDead[e.recIndex] = this.step;
+    this.endCaptainFight('recruited');
+    this.xp(this.d.progression.rewards.captain, 'recruited');
+    this.events.push({ type: 'recruited', id: C.id, name: C.name }, { type: 'save' });
+    this.sleep(e);
+    this.musterCrew();
+  }
+
+  /** The crew comes ashore with the player (up to recruit.ashore of them), at his side. */
+  musterCrew(): void {
+    for (const a of [...this.allies]) this.sleep(a);
+    const p = this.p, I = p.island;
+    if (!I || I.placeholder || p.st === PS.SAIL) return;
+    const crew = (this.save.crew || []).slice(-this.T.recruit.ashore);
+    crew.forEach((c, i) => {
+      if (!this.free.length) return;
+      this.island(c.island);
+      const C = this.captainDef(c.id), a = p.yaw + Math.PI + (i - (crew.length - 1) / 2) * 1.2;
+      const r: FoeRecord = { id: 'crew:' + c.id, island: I.id, archetype: C.archetype, region: C.region, seed: C.seed, x: p.x + Math.sin(a) * 3, z: p.z + Math.cos(a) * 3, camp: -1, captain: C.id };
+      const e = this.activate(r, -1);
+      this.active.splice(this.active.indexOf(e), 1);
+      e.ally = true; e.alert = true; e.st = FS.CIRCLE; e.rules = null; e.maxHp = e.hp = e.maxHp * 2;
+      this.allies.push(e);
+    });
+  }
+
+  /** A crewman's step: to the nearest foe in a fight and at him, else at the player's heels. Nobody strikes back at
+   *  him yet (goal 3's first layer): he cannot fall. */
+  private ally(e: Foe): void {
+    const p = this.p, T = this.T, F = T.foe;
+    e.t += DT;
+    if (e.island !== p.island && p.island) { e.island = p.island; e.x = p.x - Math.sin(p.yaw) * 3; e.z = p.z - Math.cos(p.yaw) * 3; }
+    let t = e.foeOf && e.foeOf.alive() && e.foeOf.alert ? e.foeOf : null;
+    if (!t && this.step % 20 === e.slot % 20) {
+      let bd = 26;
+      for (const o of this.active) { if (!o.alive() || !o.alert || o.st === FS.FLEE) continue; const d = Math.hypot(o.x - e.x, o.z - e.z); if (d < bd) { bd = d; t = o; } }
+      e.foeOf = t;
+    }
+    let gx: number, gz: number, stop: number;
+    if (t) { gx = t.x; gz = t.z; stop = 1.5 + t.radius; } else { gx = p.x - Math.sin(p.yaw + 0.6) * 2.6; gz = p.z - Math.cos(p.yaw + 0.6) * 2.6; stop = 1.2; }
+    const dx = gx - e.x, dz = gz - e.z, d = Math.hypot(dx, dz);
+    if (e.st === FS.ACTIVE) {
+      if (e.t > 0.35) { e.st = FS.CIRCLE; e.t = 0; this.endAttack(e); }
+    } else if (t && d <= stop + 0.3) {
+      e.yaw = turnTo(e.yaw, Math.atan2(dx, dz), F.turn * DT);
+      if ((e.cd -= DT) <= 0) {
+        e.cd = T.recruit.attackEvery * this.rng.range(0.8, 1.2); e.st = FS.ACTIVE; e.t = 0; e.atk = e.moves.attacks.find(a => !a.projectile) || e.moves.attacks[0]; e.hit = 0;
+        this.hurtFoe(t, T.recruit.damage, 'ally');
+      }
+    }
+    const sp = d > stop ? Math.min(e.b.speed * (d > 8 ? 1.25 : 1), (d - stop) / DT) : 0;
+    e.vx = sp ? dx / d * sp : 0; e.vz = sp ? dz / d * sp : 0;
+    if (sp) { e.yaw = turnTo(e.yaw, Math.atan2(dx, dz), F.turn * DT); e.x += e.vx * DT; e.z += e.vz * DT; if (e.st !== FS.ACTIVE) e.st = FS.CIRCLE; }
+    else if (e.st === FS.CIRCLE && !t) e.st = FS.IDLE;
+    else if (e.st === FS.IDLE && t) e.st = FS.CIRCLE;
+    if (p.island) e.y = heightAt(p.island, e.x, e.z);
+  }
+
+  /** A captain by id: hand-made (captains/*.json) or generated with an island already made. */
+  captainDef(id: string): CaptainDef {
+    const C = this.d.captains.get(id);
+    if (C) return C;
+    for (const I of this.made.values()) { const G = I.captains.find(c => c.id === id); if (G) return G; }
+    throw new Error('unknown captain ' + id);
+  }
 
   memory(C: CaptainDef): CaptainMemory {
     return this.save.captains[C.id] || (this.save.captains[C.id] = freshMemory(C));
@@ -1070,14 +1169,16 @@ export class World {
     out[19] = Math.hypot(p.vx, p.vz); out[20] = this.islands.indexOf(p.island!);
     out[21] = this.captainFight ? this.captainFight.foe.slot : -1;
     out[22] = this.captainFight ? this.captainFight.foe.hp / this.captainFight.foe.maxHp : 0;
-    out[23] = p.st === PS.SAIL ? (this.dockNear(s.x, s.z) ? 1 : 0) : (Math.hypot(s.x - p.x, s.z - p.z) < T.ship.boardRange ? 2 : this.chestNear() ? 3 : 0);
+    out[23] = p.st === PS.SAIL ? (this.dockNear(s.x, s.z) ? 1 : 0) : (this.brokenNear() ? 4 : Math.hypot(s.x - p.x, s.z - p.z) < T.ship.boardRange ? 2 : this.chestNear() ? 3 : 0);
     out[24] = this.active.length; out[25] = p.dur;
     out[28] = this.executeReady() ? 1 : 0;
     let k = HEAD, n = 0;
-    for (const e of this.active) {
+    const nA = this.active.length, nAll = Math.min(T.world.maxActive, nA + this.allies.length);
+    for (let j = 0; j < nAll; j++) {
+      const e = j < nA ? this.active[j] : this.allies[j - nA];
       out[k] = e.slot; out[k + 1] = e.x; out[k + 2] = e.y; out[k + 3] = e.z; out[k + 4] = e.yaw; out[k + 5] = e.st;
       out[k + 6] = e.t; out[k + 7] = e.hp / e.maxHp; out[k + 8] = e.alive() ? e.sign(T.counter.hold) : 0;
-      out[k + 9] = Math.hypot(e.vx, e.vz); out[k + 10] = (e.alert ? 1 : 0) | (e.engaged ? 2 : 0) | (e.captain ? 4 : 0);
+      out[k + 9] = Math.hypot(e.vx, e.vz); out[k + 10] = (e.alert ? 1 : 0) | (e.engaged ? 2 : 0) | (e.captain ? 4 : 0) | (e.ally ? 8 : 0);
       out[k + 11] = e.atk ? (e.st === FS.WINDUP ? e.t / (e.atk.hits[e.hit].startup / e.b.attackRate) : 1) : 0;
       out[k + 12] = e.atk ? e.moves.attacks.indexOf(e.atk) : -1; out[k + 13] = e.b.scale;
       k += FOE_STRIDE; n++;

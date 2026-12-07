@@ -139,5 +139,26 @@ const { readData } = require('../tools/bench/ow-data.cjs');
     assert.equal(w.p.maxHp, d.tuning.player.hp + 15, 'a tough helm adds health');
     assert.ok(w.wear('', 'armour') && w.p.maxHp === d.tuning.player.hp, 'and taking it off takes it away');
   }
+  // Recruiting (goal 3): a captain beaten low kneels; T recruits him; he fights at the player's side and is gone from
+  // his island for good. Every island of a recipe with captains has generated ones, the same from the same seed.
+  {
+    const w = new World(d, { seed: 4 }), I = w.island('grimhold'), fort = I.pois.find(p => p.kind === 'fort');
+    w.teleport('grimhold', fort.x + Math.sin(I.fort.gate) * 9, fort.z + Math.cos(I.fort.gate) * 9);
+    for (let i = 0; i < 20; i++) { w.tick(idle); w.events.length = 0; }
+    const cap = w.active.find(e => e.captain && e.captain.id === 'skarn');
+    cap.hp = cap.maxHp * 0.2; cap.alert = true; cap.st = FS.CIRCLE;
+    w.p.x = cap.x - 1.5; w.p.z = cap.z; w.p.yaw = Math.PI / 2; w.p.iframes = 99;
+    const ev = [];
+    for (let i = 0; i < 60 && !cap.broken; i++) { w.tick({ mx: 1, mz: 0, press: i % 15 === 0 ? BTN.attack : 0, hold: 0 }); ev.push(...w.events); w.events.length = 0; w.p.x = cap.x - 1.5; w.p.z = cap.z; }
+    assert.ok(cap.broken && cap.st === FS.DOWN && cap.hp > 0, 'beaten low, he kneels');
+    w.tick({ ...idle, press: BTN.interact }); for (let i = 0; i < 25; i++) { ev.push(...w.events); w.events.length = 0; w.tick(idle); }
+    assert.ok(ev.some(e => e.type === 'recruited' && e.id === 'skarn'), 'T recruits him');
+    assert.deepEqual(w.save.crew, [{ id: 'skarn', island: 'grimhold' }], 'the save keeps him in the crew');
+    assert.equal(w.allies.length, 1, 'he stands at the player\'s side');
+    assert.ok(!w.active.some(e => e.captain && e.captain.id === 'skarn'), 'and is gone from his fort');
+    const gen = w.island('palmrest').captains;
+    assert.ok(gen.length >= 1 && gen.every(c => c.name && d.powers.has(c.strength) && d.powers.has(c.weakness)), 'a recipe with captains generates them, whole');
+    assert.deepEqual(new World(d, { seed: 9 }).island('palmrest').captains.map(c => c.name), gen.map(c => c.name), 'the same island gives the same captains');
+  }
   console.log('ow-sim: ok');
 })().catch(e => { console.error(e); process.exit(1); });
