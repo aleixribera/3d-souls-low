@@ -36,14 +36,14 @@ assert.deepEqual(corrupt, defaults, 'incorrect types and unknown keys cannot poi
 const saved = options(JSON.stringify({ sensitivity: 99, hudScale: 0.01, volume: -5, invert: true,
   graphics: 'bare', cameraMotion: false, screenShake: false, fps: true, hitboxes: true })).settings;
 assert.deepEqual(saved, { ...defaults, sensitivity: 10, hudScale: 0.7, volume: 0, invert: true,
-  graphics: 'bare', cameraMotion: false });
+  graphics: 'bare', cameraMotion: 0 });   // (pass 526) a saved false is the slider's 0%
 // One preset since pass 411 (Aleix, 2026-12-05): a saved Ultra or Auto, like Low and High before them, plays Normal.
 for (const old of ['low', 'high', 'auto', 'ultra']) assert.equal(options(JSON.stringify({ graphics: old })).settings.graphics, 'normal', `a saved ${old} becomes Normal`);
 for (const cameraMotion of [true, false]) for (const screenShake of [true, false]) {
-  assert.equal(options(JSON.stringify({ cameraMotion, screenShake })).settings.cameraMotion, cameraMotion && screenShake,
+  assert.equal(options(JSON.stringify({ cameraMotion, screenShake })).settings.cameraMotion, cameraMotion && screenShake ? 100 : 0,
     'either disabled legacy camera effect keeps the combined setting off');
 }
-assert.equal(options('{"screenShake":false}').settings.cameraMotion, false);
+assert.equal(options('{"screenShake":false}').settings.cameraMotion, 0);
 assert.deepEqual(options('{"fps":false,"hitboxes":false}').settings, defaults, 'retired visibility preferences are ignored');
 assert.equal(options('{"sensitivity":1e999,"volume":1e999,"hudScale":1e999}').settings.volume, defaults.volume);
 assert.equal(options('{"hudScale":1.26}').settings.hudScale, 1.3);

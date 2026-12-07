@@ -249,21 +249,27 @@ const SETTINGS_KEY = 'combat-arena-3d.settings';
 // counter's one-time switch-on below has run). `keys`: the player's own keys,
 // { slot id: code } for each BIND_SLOTS slot moved off its default (bindKey).
 const DEFAULT_SETTINGS = Object.freeze({ v: 3, sensitivity: 5, invert: false, hudScale: 1,
-  graphics: CONFIG.VISUALS.defaultQuality, volume: 5, music: 6, cameraMotion: true, lessons: true, fpsCounter: true, practiceFight: 1, keys: Object.freeze({}) });
+  graphics: CONFIG.VISUALS.defaultQuality, volume: 5, music: 6, cameraMotion: 100, lessons: true, fpsCounter: true, practiceFight: 1, keys: Object.freeze({}) });
 // The operating system asks for reduced motion: camera motion starts off until the player chooses otherwise.
 const prefersReducedMotion = () => { try { return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+// Camera motion: a percentage from 0 (off) to 100 (full, as designed). Saved booleans from before the slider: true is full,
+// false is off. The 0..1 share of it, read every frame by the camera's motions (js/camera-feel.js and the shake).
+const cameraScale = () => { const v = typeof settings !== 'undefined' && settings ? settings.cameraMotion : 100; return v === false ? 0 : Number.isFinite(v) ? clamp(v, 0, 100) / 100 : 1; };
 // Saved graphics choices from before the one preset: Low and High (pass 57), then Auto and Ultra (pass 411) all became Normal.
 const OLD_GRAPHICS = Object.freeze({ low: 'normal', high: 'normal', auto: 'normal', ultra: 'normal' });
 // The preset to draw with: the saved one (the tests' hidden `bare` included), else Normal.
 const graphicsPreset = () => settings.graphics in CONFIG.VISUALS.quality ? settings.graphics : CONFIG.VISUALS.defaultQuality;
 function readSettings(value) {
   const clean = { ...DEFAULT_SETTINGS, keys: {} };
-  if (prefersReducedMotion()) clean.cameraMotion = false;
+  if (prefersReducedMotion()) clean.cameraMotion = 0;
   if (!value || typeof value !== 'object' || Array.isArray(value)) return clean;
-  for (const key of ['invert', 'cameraMotion', 'lessons', 'fpsCounter'])
+  for (const key of ['invert', 'lessons', 'fpsCounter'])
     if (typeof value[key] === 'boolean') clean[key] = value[key];
+  // Camera motion: a saved boolean (before the slider) is full or off; a number is a percentage.
+  if (typeof value.cameraMotion === 'boolean') clean.cameraMotion = value.cameraMotion ? 100 : 0;
+  else if (Number.isFinite(value.cameraMotion)) clean.cameraMotion = Math.round(clamp(value.cameraMotion, 0, 100));
   // Preserve a steadier view when either of the former camera options was disabled.
-  if (value.screenShake === false) clean.cameraMotion = false;
+  if (value.screenShake === false) clean.cameraMotion = 0;
   for (const [key, min, max, step] of [['sensitivity', 1, 10, 1], ['hudScale', 0.7, 1.5, 0.1], ['volume', 0, 10, 1], ['music', 0, 10, 1]])
     if (Number.isFinite(value[key])) clean[key] = Math.round(clamp(value[key], min, max) / step) / (1 / step);
   const v = Number.isFinite(value.v) ? value.v : 0;

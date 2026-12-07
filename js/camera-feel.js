@@ -6,13 +6,16 @@
 // with a slight roll, a parry or a heavy hit punches in, landings dip, moving sideways leans the horizon a hair, a
 // legendary ability's power hits the view as hard as it looks, a rare's less.
 // It offsets the drawn camera after Game.render places it, so it never touches Game.cam, aim or movement. Every
-// motion is a critically damped spring (CONFIG.camera.feel), never a shake. Off with the "Camera motion" option.
+// motion is a critically damped spring (CONFIG.camera.feel), never a shake. The "Camera motion" option scales the drawn
+// offsets from 0% (none) to 100% (as designed); the springs themselves run the same, so a change takes effect smoothly.
 const cameraFeel = (() => {
   const F = CONFIG.camera.feel, w = F.omega, keys = ['x', 'y', 'z', 'roll', 'fov'];
   const pos = { x: 0, y: 0, z: 0, roll: 0, fov: 0 }, vel = { x: 0, y: 0, z: 0, roll: 0, fov: 0 }, goal = { x: 0, y: 0, z: 0, roll: 0, fov: 0 };
   const right = new THREE.Vector3(), up = new THREE.Vector3(), fwd = new THREE.Vector3();
   let prevState = null, owner = null, wasOn = true;
-  const enabled = () => settings.cameraMotion !== false;
+  // The drawn share of every motion: the option's 0..1, and none while reduced motion is asked for (reducedMotion()).
+  const scale = () => reducedMotion() ? 0 : cameraScale();
+  const enabled = () => scale() > 0;
   // An impulse that peaks near `amount` (a critically damped spring kicked at rest peaks at v0 / (w e)).
   const kick = (k, amount) => { if (enabled()) vel[k] += amount * w * Math.E; };
   // A world direction in the camera's own frame (right, forward), flattened. Written to `lc` (no array per call: this runs every frame).
@@ -174,9 +177,10 @@ const cameraFeel = (() => {
       pos[k] = goal[k] + (offset + impulse * dt) * decay;
       vel[k] = (vel[k] - w * impulse * dt) * decay;
     }
-    camera.position.addScaledVector(right, pos.x).addScaledVector(up, pos.y).addScaledVector(fwd, pos.z);
-    camera.rotateZ(clamp(pos.roll, -F.maxRoll, F.maxRoll));
-    const fov = CONFIG.camera.fov + ((game.cam && game.cam.fovAdd) || 0) + clamp(pos.fov, -F.maxFov, F.maxFov);   // (pass 429) fovAdd: the play camera's widening in a tight fight (js/game-view.js placeBoom)
+    const s = scale();   // the drawn share of the springs (0 < s <= 1 here): linear, so 50% is exactly half the offsets
+    camera.position.addScaledVector(right, pos.x * s).addScaledVector(up, pos.y * s).addScaledVector(fwd, pos.z * s);
+    camera.rotateZ(clamp(pos.roll, -F.maxRoll, F.maxRoll) * s);
+    const fov = CONFIG.camera.fov + ((game.cam && game.cam.fovAdd) || 0) + clamp(pos.fov, -F.maxFov, F.maxFov) * s;   // (pass 429) fovAdd: the play camera's widening in a tight fight (js/game-view.js placeBoom)
     if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
     camera.updateMatrixWorld();
   });

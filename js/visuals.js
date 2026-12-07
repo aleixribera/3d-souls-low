@@ -25,7 +25,7 @@ const reducedMotion = (() => {
   let query = null, forced = null;
   try { query = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null; } catch (e) { query = null; }
   const os = () => { if (forced !== null) return forced; try { return !!(query && query.matches); } catch (e) { return false; } };
-  const fn = () => (typeof settings !== 'undefined' && settings && settings.cameraMotion === false) || os();
+  const fn = () => cameraScale() === 0 || os();
   fn.force = v => { forced = v === null || v === undefined ? null : !!v; };
   return fn;
 })();

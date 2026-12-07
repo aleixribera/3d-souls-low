@@ -9,7 +9,9 @@ Object.assign(Game, {
   // ---- lock-on -----------------------------------------------------------------------------------
   setLock(e) { if (e !== this.lock && this.cam) this.cam.lockSide = 0; this.lock = e; this.lockLost = 0; this.lockHidden = 0; },   // a new target: the camera picks its side afresh
   addShake(time, amp) {
-    if (settings.cameraMotion === false) return;
+    const k = cameraScale();   // the Camera motion option's share: a smaller option is a smaller shake, none at 0
+    if (k <= 0) return;
+    amp *= k;
     if (amp * time < this.shakeAmp * this.shake) return;   // keep the stronger shake
     this.shake = this.shakeDur = time; this.shakeAmp = amp;
   },

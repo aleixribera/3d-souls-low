@@ -185,8 +185,9 @@ Object.assign(Game, {
   optionsItems() {
     const toggle = (cat, name, key, desc, on = v => v !== false) => ({ size: 'set', cat, name, kind: 'toggle', value: on(settings[key]), desc,
       adjust: d => { settings[key] = d ? d > 0 : !on(settings[key]); } });   // left is Off, right is On, Enter flips
-    const slider = (cat, name, key, min, max, desc) => ({ size: 'set', cat, name, kind: 'slider', value: settings[key], min, max, desc,
-      adjust: d => { settings[key] = clamp(Math.round(Number(settings[key])) + d, min, max); } });
+    // `step`: each press moves by it (a percentage in tens); `unit` follows the number shown.
+    const slider = (cat, name, key, min, max, desc, step = 1, unit = '') => ({ size: 'set', cat, name, kind: 'slider', value: settings[key], min, max, step, unit, desc,
+      adjust: d => { settings[key] = clamp(Math.round(Number(settings[key]) / step) * step + d * step, min, max); } });
     const back = this.optionsFrom === 'lobby' ? 'lobby' : this.optionsFrom === 'main' ? this.menuHome || 'main' : 'pause';
     return [
       ...[['game', 'Game'], ['camera', 'Camera'], ['graphics', 'Graphics'], ['sound', 'Sound']].map(([cat, name]) => ({ size: 'cat', cat, name, desc: '',
@@ -197,7 +198,7 @@ Object.assign(Game, {
       toggle('game', 'Lessons', 'lessons', 'Cards and key hints that teach the controls the first times they are needed.'),
       { size: 'set', cat: 'game', name: 'Show lessons again', desc: 'Forget which lessons you have learned, so every card shows again.',
         go: () => { lessons.forget(); worldHints.forget(); markLines.forget(); hud.forgetControlsTips(); settings.lessons = true; saveSettings(); this.showMenu('options', true); } },
-      toggle('camera', 'Camera motion', 'cameraMotion', 'Swing and shake from attacks, rolls and impacts. Off for a steadier view.'),
+      slider('camera', 'Camera motion', 'cameraMotion', 0, 100, 'Swing and shake from attacks, rolls and impacts. Off for a steadier view.', 10, '%'),
       slider('camera', 'Camera speed', 'sensitivity', 1, 10, 'How fast the mouse and the right stick turn the camera.'),
       toggle('camera', 'Invert camera', 'invert', '', v => v === true),
       toggle('graphics', 'FPS counter', 'fpsCounter', '', v => v === true),
@@ -362,8 +363,8 @@ Object.assign(Game, {
     else {
       const track = part('track', '', ev => {
         const r = track.getBoundingClientRect(), x = cur(), f = clamp((ev.clientX - r.left) / Math.max(1, r.width), 0, 1);
-        const want = Math.round(x.min + f * (x.max - x.min));
-        if (want !== x.value) this.adjust(want - x.value);
+        const want = Math.round(x.min + f * (x.max - x.min)), step = x.step || 1, moves = Math.round((want - x.value) / step);
+        if (moves) this.adjust(moves);
       });
       track.append(document.createElement('i'), document.createElement('b'));
       part('num', '');
@@ -387,7 +388,7 @@ Object.assign(Game, {
     else if (it.kind === 'text') v.children[0].textContent = it.value;
     else {
       const f = `${((it.value - it.min) / (it.max - it.min) * 100).toFixed(1)}%`;
-      v.querySelector('i').style.width = f; v.querySelector('b').style.left = f; v.querySelector('.num').textContent = it.value;
+      v.querySelector('i').style.width = f; v.querySelector('b').style.left = f; v.querySelector('.num').textContent = it.value + (it.unit || '');
     }
     b.setAttribute('aria-label', `${it.name}: ${it.kind === 'toggle' ? it.value ? 'On' : 'Off' : it.value}`);
   },
