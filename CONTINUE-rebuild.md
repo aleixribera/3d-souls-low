@@ -95,8 +95,9 @@ Plan, in order (each step leaves main green):
 
 ## Next
 - Combat into `src/sim/combat/`, one rule at a time, each with a Node test (tests/sim-combat.cjs), the src/game
-  player/enemy calling it. Done: Might, Hitbox, makeStrike, counter window + perfect dodge timing, freeflow picker, target picks (findEnemies, zipTarget, autoAim), rally + regeneration, body separation, attack phases + poise (PHASE/POISE now live in src/sim), the crowd as a typed instance (src/sim/crowd.ts), the bind table (src/systems/input/binds.ts).
-  Left: stun + flurry, executions (src/game/finisher.js), Might Blast, attack signs.
+  player/enemy calling it. Done: Might, Hitbox, makeStrike, counter window + perfect dodge timing, freeflow picker, target picks (findEnemies, zipTarget, autoAim), rally + regeneration, body separation, attack phases + poise (PHASE/POISE now live in src/sim), the crowd as a typed instance (src/sim/crowd.ts), the bind table (src/systems/input/binds.ts), the Might Blast's and the Execution's reach, the stun
+  (stun.ts), the Finishing Blow's rules (finisher.ts), the attack signs and parry rules (signs.ts).
+  Left in combat: the abilities' flurry and other powers (src/game/abilities.js) stay legacy until enemies are typed.
   Then enemies/bosses as typed instances. Replace `late.X` uses with imports
   as parts are rebuilt. tools/body-check.cjs and tools/signal-map.cjs now read the bundled engine; the old tests that still
   run single files as plain scripts (tests/classic.cjs users: input.js, gamepad.js, config.js, combat.js...) need moving

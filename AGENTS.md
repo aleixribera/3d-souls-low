@@ -19,7 +19,8 @@ are rebuilt into the core.
   - `src/sim/`: simulation rules shared by every host: pure, no DOM, no Three, no module-level state (so one copy serves
     any number of simulations, and the sim can move into a Worker). Today, in `src/sim/combat/`:
     the Might meter, a blow's reach (`hitbox.ts`), what it carries (`strike.ts`), the counter window and the perfect
-    dodge (`counter.ts`), freeflow's move picker (`freeflow.ts`), who a blow goes to (`targets.ts`), rally and regeneration (`health.ts`), body separation (`bodies.ts`), an attack's phases and poise (`timeline.ts`). And the crowd
+    dodge (`counter.ts`), the blue and red signs (`signs.ts`), the stun (`stun.ts`), the Finishing Blow's cracks, damage and steps (`finisher.ts`), freeflow's move picker (`freeflow.ts`), who a blow goes to (`targets.ts`), rally and regeneration (`health.ts`), body separation (`bodies.ts`), an attack's phases and poise (`timeline.ts`). A foe's attacks read from their data (`src/sim/enemy/attacks.ts`: chances, reach, the pick, area shapes) and Boss
+    Rush's climb (`src/sim/rush.ts`). And the crowd
     (`src/sim/crowd.ts`: places round the player, attack turns), one instance per simulation. The old game's player, enemy and combat call these.
   - `src/systems/input/binds.ts`: the bind table: every device (keyboard alone, keyboard and mouse, controller with
     its chords, touch) on the named actions; a player's saved keys resolve and swap here, pure.
@@ -75,7 +76,7 @@ are rebuilt into the core.
   `npm run typecheck`. Production: `node server/index.mjs` (serves `dist/`), or the Docker image.
 - `#dev` in the URL adds the dev tools and the in-page test suites.
 - Tests (run only what covers your change; CI runs everything on every push to main):
-  - `node tests/<name>.cjs`: one Node test. New-core tests: `camera-rig`, `sim-might`, `sim-combat`, `sim-crowd`, `input-binds`, `open-world`,
+  - `node tests/<name>.cjs`: one Node test. New-core tests: `camera-rig`, `sim-might`, `sim-combat`, `sim-crowd`, `sim-enemy`, `input-binds`, `open-world`,
     `music-one-song`.
   - `node tests/run-all.cjs <names...>`: several at once; `--group node` for the Node group.
   - `node tests/solo-browser.cjs "<filter>"`: in-page tests by name (`a|b` for either), headless Edge.

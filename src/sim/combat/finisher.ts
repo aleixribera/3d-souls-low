@@ -53,9 +53,9 @@ export function finisherDamage(e: { def: { hp: number; critMul?: number } }, bos
 
 /** The whole attack's length in sim seconds: every hit's startup, active and follow, then the recovery. */
 export function blowDuration(a: { hits: { startup: number; active: number; follow?: number }[]; recovery: number }): number {
-  let n = a.recovery;
+  let n = 0;   // summed in the old order, so the length matches it to the last digit
   for (const h of a.hits) n += h.startup + h.active + (h.follow || 0);
-  return n;
+  return n + a.recovery;
 }
 
 /** Where the flash steps end: round the foe, each through it from the side the last ended on, a little off the centre

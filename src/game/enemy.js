@@ -10,6 +10,8 @@ import { BEHAVIORS, ENEMY_GROUPS, ES, HAFT_HELD, IDLE_BLEND, PHASE, POISE, PS } 
 import { IDLE_STYLES, lookup } from './registries.js';
 import { events } from './events.js';
 import { braceStep, burstCatches, stunBraced, stunLanded, stunReel } from '../sim/index.ts';
+import * as FoeAttacks from '../sim/enemy/attacks.ts';
+import * as Rush from '../sim/rush.ts';
 import { world } from './world.js';
 import { phaseSpan, poseAttackKeys } from './attack-anim.js';
 import { applyPoise, approachVel, attackTimeline, deathPose, downPose, fallDamage, flinchPose, gateBetween, integrateBody, poseAttack, sightLost, steerAroundProps, stunReelPose, tickPoise, trackingRange } from './character.js';
@@ -18,25 +20,12 @@ import { late } from './late.js';
 // ============================================================================
 // 6. Enemy
 // ============================================================================
-const STRONG_KINDS = ['projectile', 'dash', 'rollOnly', 'shove'];   // attack kinds with their own default chance
+const STRONG_KINDS = FoeAttacks.STRONG_KINDS;   // attack kinds with their own default chance (src/sim/enemy/attacks.ts)
 let heavyColor = null;   // a heavy's wind-up tint (CONFIG.VISUALS.heavyTell), made on first use: the server draws nothing
 let finishColor = null;   // a Finishing Blow's red flash on the held foe (pass 103), made on first use
-// An enemy attack's chance per second: its own `chance`, else CONFIG.ai.chance for its kind (the lowest of its kinds).
-function attackChance(a) {
-  if (a.chance !== undefined) return a.chance;
-  const C = CONFIG.ai.chance, kinds = STRONG_KINDS.filter(k => a[k]);
-  return kinds.length ? Math.min(...kinds.map(k => C[k])) : C.basic;
-}
-// A close attack reaches from the enemy itself: no `minRange`, not a gap closer or a shot.
-const isClose = a => !a.minRange && !a.dash && !a.projectile;
-// A basic close attack (no strong kind) never waits on its chance: it strikes as soon as the enemy may attack.
-const strikesAtOnce = a => isClose(a) && !STRONG_KINDS.some(k => a[k]);
-// Its attack reach: longest and shortest range, and the longest basic close attack. Reactions (`when`) don't count:
-// they answer a situation, not a distance.
-function reachOf(attacks) {
-  const list = attacks.filter(a => !a.when), ranges = list.map(a => a.range);
-  return { long: Math.max(...ranges), short: Math.min(...ranges), close: Math.max(...list.filter(strikesAtOnce).map(a => a.range)) };
-}
+// An enemy attack's chance per second, whether it strikes at once, the set's reach: src/sim/enemy/attacks.ts.
+const attackChance = a => FoeAttacks.attackChance(a, CONFIG.ai.chance);
+const { isClose, strikesAtOnce, reachOf } = FoeAttacks;
 // Reactions (an attack's `when`, v5.3): the situations an enemy answers at once, whatever its cooldown or facing.
 //   behind: the player stands in its rear arc;  flank: close at its left (off-hand) side;
 //   healing: the player is drinking a flask or using an item;  staggered: the player reels (a broken guard);
@@ -84,100 +73,35 @@ const FOLLOW_IF = {
   behind: (e, dist, rel) => REACTIONS.behind(e, null, rel) && dist <= e.attack.range + CONFIG.enemy.followReach,
 };
 // One of `attacks`, with odds in proportion to their chances (or `weight`; null if they are all 0).
-function pickByChance(attacks, weight = attackChance) {
-  const total = attacks.reduce((s, a) => s + weight(a), 0);
-  let r = Math.random() * total;
-  return total > 0 ? attacks.find(a => (r -= weight(a)) < 0) || attacks[attacks.length - 1] : null;
-}
+const pickByChance = (attacks, weight = attackChance) => FoeAttacks.pickByChance(attacks, weight, Math.random);
 // An area attack (CONFIG.aggro, v7.35.0): a hit at least `areaWidth` m wide, or a ring round its owner. A boss facing a
-// group standing together (`grouped`, set by the server) favours these.
+// group standing together (`grouped`, set by the server) favours these. Cached per attack.
 const AREA_ATTACKS = new WeakMap();
 function isAreaAttack(a) {
-  if (!AREA_ATTACKS.has(a)) AREA_ATTACKS.set(a, (a.hits || []).some(h => { const b = h.box || a.box; return !!b && (!!b.ring || b.w >= CONFIG.aggro.areaWidth); }));
+  if (!AREA_ATTACKS.has(a)) AREA_ATTACKS.set(a, FoeAttacks.isAreaAttack(a, CONFIG.aggro.areaWidth));
   return AREA_ATTACKS.get(a);
 }
 const groupedChance = a => attackChance(a) * (isAreaAttack(a) ? CONFIG.aggro.areaMul : 1);
-// The ground hit hit `h` of attack `a` can make, about its box's centre (m): a ring's band from its first radius to the
-// last it reaches before its strike ends (`inner`, `outer`), a round burst's disc (`outer`), or a box (`hw`, `hd`: half
-// its width and depth). What js/area-marks.js draws and js/combat.js Hitbox.overlaps hits (pass 93). `out` is reused.
-const AREA_SHAPE = { shape: 'box', inner: 0, outer: 0, hw: 0, hd: 0 };
-function areaShape(a, h, out = AREA_SHAPE) {
-  const b = h.box || a.box;
-  out.inner = 0; out.hw = b.w / 2; out.hd = b.d / 2;
-  if (b.ring) {
-    const R = b.ring;
-    const end = lerp(R.from, R.to, Math.min(1, h.active / R.time));   // (pass 320) a ring may close in (an echo): the band it sweeps either way
-    out.shape = 'ring'; out.inner = Math.max(0, Math.min(R.from, end) - R.width / 2); out.outer = Math.max(R.from, end) + R.width / 2;
-  } else if (b.round) { out.shape = 'round'; out.outer = b.w / 2; }
-  else { out.shape = 'box'; out.outer = Math.hypot(b.w, b.d) / 2; }
-  return out;
-}
-// How far from its owner hit `h` of attack `a` can reach (m): a ring's outer edge, a round burst's or a box's far corner.
-function hitReach(a, h) {
-  const b = h.box || a.box;
-  if (!b) return 0;
-  if (b.ring) return areaShape(a, h).outer;
-  if (b.round) return Math.abs(b.fwd) + b.w / 2;
-  return Math.hypot(b.w / 2, Math.abs(b.fwd) + b.d / 2);
-}
-// The longest a body `r` m across stands under box `b` while it strikes for `active` s (s): the whole strike for a box;
-// for an expanding ring, the time its band takes to pass the worst-placed spot (it sits at its full size once spread).
-function areaDwell(b, active, r) {
-  if (!b.ring) return active;
-  const R = b.ring, dt = 1 / 120;
-  let worst = 0;
-  for (let d = 0; d <= Math.max(R.from, R.to) + R.width + r; d += 0.05) {
-    let under = 0;
-    for (let t = 0; t < active; t += dt) if (Math.abs(d - lerp(R.from, R.to, Math.min(1, t / R.time))) <= R.width / 2 + r) under += dt;
-    worst = Math.max(worst, under);
-  }
-  return worst;
-}
-// A ground area hit (CONFIG.area, pass 93): a ring, a `round` burst, a shockwave along the floor (`ground`) or any blow of
-// a stomp, reaching CONFIG.area.reach m or more. Not the leap slams (Aleix: unchanged), a body that rushes in (`dash`),
-// the seams' walls of fire (`erupt`: the open seams are their mark), the storm's bolts (`bolt`: their own mark), a gilt
-// echo or a shot. A burrowing rise (`burrow`) is one, marked once it stops.
+// The ground hit `h` of attack `a` covers, how far it reaches, how long a body stands under it (src/sim/enemy/attacks.ts):
+// what src/game/area-marks.js draws and Hitbox.overlaps hits (pass 93). `out` is reused.
+const AREA_SHAPE = { shape: 'box', inner: 0, outer: 0, hw: 0, hd: 0 }, REACH_SCRATCH = { ...AREA_SHAPE };
+const areaShape = (a, h, out = AREA_SHAPE) => FoeAttacks.areaShape(a, h, out);
+const hitReach = (a, h) => FoeAttacks.hitReach(a, h, REACH_SCRATCH);
+const areaDwell = FoeAttacks.areaDwell;
+// A ground area hit (CONFIG.area, pass 93), cached per attack: not the leap slams (Aleix: unchanged), a dash, the seams'
+// eruptions, the storm's bolts, a gilt echo or a shot. A burrowing rise (`burrow`) is one, marked once it stops.
 const AREA_HITS = new WeakMap();
 function areaHit(a, i) {
   if (!a || !a.hits) return false;
   let marks = AREA_HITS.get(a);
-  if (!marks) {
-    const plain = !a.projectile && !a.dash && !a.hits.some(h => h.leap);
-    marks = a.hits.map(h => {
-      const b = h.box || a.box;
-      return plain && !!b && !h.erupt && !h.bolt && !h.echo && !h.prismFire && (!!b.ring || !!b.round || !!b.ground || a.anim === 'stomp') && hitReach(a, h) >= CONFIG.area.reach;
-    });
-    AREA_HITS.set(a, marks);
-  }
+  if (!marks) { marks = FoeAttacks.areaHits(a, CONFIG.area.reach, REACH_SCRATCH); AREA_HITS.set(a, marks); }
   return !!marks[i];
 }
-// Boss Rush's pace after `won` fights (CONFIG.pace): a warm-up under every boss's own pace for the first `warm` fights,
-// then rising exponentially with the fights won past it up to `steady` won, and on from there at the rate it had reached,
-// the same step every fight (pass 90: no wall, no ease; PLAN.md item 11).
-function rushPace(won) {
-  const P = CONFIG.pace, n = Math.max(0, Number(won) || 0);
-  if (n < P.warm) return P.boss * (P.warmFrom + (1 - P.warmFrom) * n / P.warm);
-  const k = Math.exp((Math.min(n, P.steady) - P.warm) / P.scale), past = Math.max(0, n - P.steady);
-  return Math.min(P.max, P.boss * (1 + P.rise * (k - 1) + P.rise / P.scale * k * past));
-}
-// Boss Rush's par (CONFIG.swift): the target length in whole s of a fight after `won` fights won, against `bosses` at
-// once, for a party of `might` (kitMight, js/abilities.js): shorter by the kit, longer by `grown`, what the bars grew by
-// at the fight's start (rushGrowth, js/lobby-sim.js; pass 192). Never under the base pace's par for a weaker boss.
-function rushPar(won, bosses = 1, might = 0, grown = 1) {
-  const S = CONFIG.swift, base = won < CONFIG.pace.warm ? S.par : S.late, m = Math.max(0, might);
-  return Math.min(S.max, Math.round(base * Math.max(1, rushPace(won) / CONFIG.pace.boss) * (1 + S.pair * (Math.max(1, bosses) - 1)) * (Number(grown) > 0 ? Number(grown) : 1) / (1 + m)));
-}
-// Boss Rush's health share for boss `id`: its RUSH.health share in every fight, times CONFIG.endless.pairHealth when
-// `bosses` are fought at once, and CONFIG.endless.settle's shares in the fights right after the warm-up (the first
-// CONFIG.pace.warm fights; pass 168); in the warm-up, CONFIG.endless.warmHealth's share for its fight, whatever boss came.
-function rushHealth(bosses, won = Infinity, id = null) {
-  const own = id && Object.hasOwn(RUSH.health, id) ? RUSH.health[id] : 1, W = CONFIG.pace.warm, settle = CONFIG.endless.settle;
-  if (bosses > 1) return CONFIG.endless.pairHealth * own;
-  if (won < W) return own * (CONFIG.endless.warmHealth[won] ?? 1);
-  return own * (won - W < settle.length ? settle[won - W] : 1);
-}
-// A follow-up's chance at a pace (CONFIG.pace): a faster boss strings more of its moves together.
-const pacedChance = (chance, pace) => chance >= 1 || pace === 1 ? chance : 1 - Math.pow(1 - chance, pace);
+// Boss Rush's pace, par and bar shares, a follow-up's chance at a pace (CONFIG.pace, swift, endless): src/sim/rush.ts.
+const rushPace = won => Rush.rushPace(won, CONFIG.pace);
+const rushPar = (won, bosses = 1, might = 0, grown = 1) => Rush.rushPar(won, CONFIG.pace, CONFIG.swift, bosses, might, grown);
+const rushHealth = (bosses, won = Infinity, id = null) => Rush.rushHealth(id && Object.hasOwn(RUSH.health, id) ? RUSH.health[id] : 1, CONFIG.pace, CONFIG.endless, bosses, won);
+const pacedChance = Rush.pacedChance;
 
 // A heavy-tier blow (pass 312b, 316): the player's heavy, finisher, charged or jump heavy, or a foe's `heavy` attack. It
 // reels a foe further, and breaks through a committed swing's hyper-armour (CONFIG.enemy.armour).
@@ -2014,5 +1938,5 @@ function burnInFires(game, dt, body, other) {
   }
 }
 
-late.register({ get STRONG_KINDS() { return STRONG_KINDS; }, get heavyColor() { return heavyColor; }, set heavyColor(v) { heavyColor = v; }, get finishColor() { return finishColor; }, set finishColor(v) { finishColor = v; }, get attackChance() { return attackChance; }, set attackChance(v) { attackChance = v; }, get isClose() { return isClose; }, get strikesAtOnce() { return strikesAtOnce; }, get reachOf() { return reachOf; }, set reachOf(v) { reachOf = v; }, get REACTIONS() { return REACTIONS; }, get pincerMate() { return pincerMate; }, set pincerMate(v) { pincerMate = v; }, get FOLLOW_IF() { return FOLLOW_IF; }, get pickByChance() { return pickByChance; }, set pickByChance(v) { pickByChance = v; }, get AREA_ATTACKS() { return AREA_ATTACKS; }, get isAreaAttack() { return isAreaAttack; }, set isAreaAttack(v) { isAreaAttack = v; }, get groupedChance() { return groupedChance; }, get AREA_SHAPE() { return AREA_SHAPE; }, get areaShape() { return areaShape; }, set areaShape(v) { areaShape = v; }, get hitReach() { return hitReach; }, set hitReach(v) { hitReach = v; }, get areaDwell() { return areaDwell; }, set areaDwell(v) { areaDwell = v; }, get AREA_HITS() { return AREA_HITS; }, get areaHit() { return areaHit; }, set areaHit(v) { areaHit = v; }, get rushPace() { return rushPace; }, set rushPace(v) { rushPace = v; }, get rushPar() { return rushPar; }, set rushPar(v) { rushPar = v; }, get rushHealth() { return rushHealth; }, set rushHealth(v) { rushHealth = v; }, get pacedChance() { return pacedChance; }, get heavyBlow() { return heavyBlow; }, set heavyBlow(v) { heavyBlow = v; }, get Enemy() { return Enemy; }, get ageFires() { return ageFires; }, set ageFires(v) { ageFires = v; }, get fireUnder() { return fireUnder; }, set fireUnder(v) { fireUnder = v; }, get burnInFires() { return burnInFires; }, set burnInFires(v) { burnInFires = v; } });
+late.register({ get STRONG_KINDS() { return STRONG_KINDS; }, get heavyColor() { return heavyColor; }, set heavyColor(v) { heavyColor = v; }, get finishColor() { return finishColor; }, set finishColor(v) { finishColor = v; }, get attackChance() { return attackChance; }, get isClose() { return isClose; }, get strikesAtOnce() { return strikesAtOnce; }, get reachOf() { return reachOf; }, get REACTIONS() { return REACTIONS; }, get pincerMate() { return pincerMate; }, set pincerMate(v) { pincerMate = v; }, get FOLLOW_IF() { return FOLLOW_IF; }, get pickByChance() { return pickByChance; }, get AREA_ATTACKS() { return AREA_ATTACKS; }, get isAreaAttack() { return isAreaAttack; }, get groupedChance() { return groupedChance; }, get AREA_SHAPE() { return AREA_SHAPE; }, get areaShape() { return areaShape; }, get hitReach() { return hitReach; }, get areaDwell() { return areaDwell; }, get AREA_HITS() { return AREA_HITS; }, get areaHit() { return areaHit; }, get rushPace() { return rushPace; }, get rushPar() { return rushPar; }, get rushHealth() { return rushHealth; }, get pacedChance() { return pacedChance; }, get heavyBlow() { return heavyBlow; }, set heavyBlow(v) { heavyBlow = v; }, get Enemy() { return Enemy; }, get ageFires() { return ageFires; }, set ageFires(v) { ageFires = v; }, get fireUnder() { return fireUnder; }, set fireUnder(v) { fireUnder = v; }, get burnInFires() { return burnInFires; }, set burnInFires(v) { burnInFires = v; } });
 export { STRONG_KINDS, heavyColor, finishColor, attackChance, isClose, strikesAtOnce, reachOf, REACTIONS, pincerMate, FOLLOW_IF, pickByChance, AREA_ATTACKS, isAreaAttack, groupedChance, AREA_SHAPE, areaShape, hitReach, areaDwell, AREA_HITS, areaHit, rushPace, rushPar, rushHealth, pacedChance, heavyBlow, Enemy, ageFires, fireUnder, burnInFires };
