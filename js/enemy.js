@@ -63,7 +63,7 @@ function pincerMate(e, p, a) {
 const FOLLOW_IF = {
   any: () => true,
   far: (e, dist) => dist > e.attack.range,
-  near: (e, dist) => dist <= e.attack.range,
+  near: (e, dist, rel, to = e.attack) => dist <= to.range && dist >= (to.minRange || 0),   // in reach of the follow-up itself (pass 508: harpLine's 8.5 m reach let harpJab2 start at 4.3 m)
   flank: (e, dist, rel) => REACTIONS.flank(e, null, rel) && dist <= e.attack.range + CONFIG.enemy.followReach,
   behind: (e, dist, rel) => REACTIONS.behind(e, null, rel) && dist <= e.attack.range + CONFIG.enemy.followReach,
 };
@@ -1352,7 +1352,7 @@ class Enemy {
   // (`if`, FOLLOW_IF) holds and whose `chance` rolls starts at once instead of the recovery: a combo that branches.
   followUp() {
     for (const f of this.attack.followUps || []) {
-      if (!FOLLOW_IF[f.if || 'any'](this, this.playerDist, this.playerRel) || this.spent(this.attackById(f.attack)) || Math.random() >= pacedChance(f.chance, this.pace * this.chain)) continue;
+      if (!FOLLOW_IF[f.if || 'any'](this, this.playerDist, this.playerRel, this.attackById(f.attack)) || this.spent(this.attackById(f.attack)) || Math.random() >= pacedChance(f.chance, this.pace * this.chain)) continue;
       this.learn(); this.beginAttack(this.attackById(f.attack));   // the attack it chains from is over: escaped, it is learned
       return true;
     }
