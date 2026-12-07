@@ -6,6 +6,7 @@
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.324.0', title: 'Sea wharf arena for Boss Rush and Practice (R5a)', text: 'Replaced the dusk ruins with a cel-shaded dusk sea-wharf deck, railings, piles, and jetty for all Boss Rush and Practice fights (3/3 blind judge PASS; rush curve, solo, and online unchanged).' },
   { version: 'v7.323.0', title: 'Clearer HUD, clean Corvel camera, and Ember Isle spacing', text: 'Compacted the controls tips and moved the group tip out of the left combat lane, fixed Corvel camera walk under linear Story, and verified zero overlap in Ember Isle crowd fights.' },
   { version: 'v7.322.0', title: 'Frostgate wrap fix, Shadow of War crowd orbit, and Ember Isle tree spacing', text: 'Fixed Frostgate rank wrapping around the player, made waiting Story foes orbit cleanly around the fight, and widened Ember Isle\'s Kindling Tree collision envelope.' },
   { version: 'v7.321.0', title: 'Linear Story flow, one song per island, enemy variety, and Shadow of War zip & flank camera', text: 'Boss kills now lazily preload the next island and flow straight into the closing cutscene and next island with no chart or S-D scorecard. Every Story island plays one dedicated level track plus one boss track with smooth equal-power crossfades (lamps never reset music), enemy variety across all 14 built islands is expanded, and combat gains Shadow of War directional zip magnetism plus flank-aware crowd camera widening.' },
