@@ -108,6 +108,7 @@ function buildPortcullis(group, x, width, height) {
 // Layout builders: each returns { group, gates: [{ id, x, mesh, liftHeight }] } in the order of the level's gated list.
 function buildArena(A) {
   const G = new THREE.Group(), R = A.pillarRing;
+  if (A.sea) return buildArenaSea(A, G);
   addFloor(G, 0, 0, A.halfX * 2, A.halfZ * 2, A.border, A.grid);
   if (A.ruins) return buildArenaRuins(A, G);
   const t = A.wallThickness, h = A.wallHeight;
@@ -149,6 +150,63 @@ function buildArenaRuins(A, G) {
   for (let z = -pz + 6.6; z < pz - 1; z += 6.6) { pillar(-px, z); pillar(px, z); }
   G.add(new THREE.Mesh(bakedMerged(list.map(([k, ...r]) => [`arena:${k}__stone`, ...r])), MAT.wall));
   addBox(G, A.outerGround, 0.5, A.outerGround, MAT.dark, 0, -0.3, 0);
+  for (const b of A.bonfires) addBonfire(G, b.x, b.z, A.bonfireLight);
+  return { group: G, gates: [] };
+}
+// (PLAN R5a, pass 495) The arena at sea, the interim look of every Rush and Practice fight (js/levels/arena.js `sea`): a
+// wharf's plank deck inside the arena's walls (A.halfX / A.halfZ, so the collision, the bounds and the rush curve are
+// unchanged), a rail of posts round it with a gap for the jetty, the piles under the deck, a jetty out into a cel sea
+// (three flat bands: deep, a mid shallow ring, a foam line at the wharf's edge), bollards and a coil of rope. Drawing
+// only. The materials are shared (never disposed with a stage); each geometry is made once here and reused by its meshes.
+const SEA = (() => {
+  const shared = m => { m.userData.shared = true; return m; };
+  const wood = c => shared(new THREE.MeshStandardMaterial({ color: c, roughness: 0.92 }));
+  const flat = (c, k) => shared(new THREE.MeshBasicMaterial({ color: c, polygonOffset: true, polygonOffsetFactor: k }));
+  return { plank: [0x6e4c2c, 0x5d3f25, 0x7a5632, 0x654428].map(wood), dark: wood(0x2a1c12), pile: wood(0x3a2a1c), rope: wood(0xb8a47a),
+           deep: flat(0x1b3f58, -1), mid: flat(0x2b5d78, -2), foam: flat(0x8fb8c8, -3) };
+})();
+function buildArenaSea(A, G) {
+  const W = A.halfX * 2, D = A.halfZ * 2, t = A.wallThickness, h = A.wallHeight, SEA_Y = -1.6, GAP = 2.5;
+  const at = (geo, mat, x, y, z, rx = 0, ry = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); G.add(m); return m; };
+  const flatAt = (w, d, x, z, mat, y) => at(new THREE.PlaneGeometry(w, d), mat, x, y, z, -Math.PI / 2);
+  // The deck: a dark bed, the planks across the arena (0.46 m, a gap between), a dark edge board all round.
+  at(new THREE.BoxGeometry(W, 0.5, D), SEA.dark, 0, -0.25, 0);
+  const plank = new THREE.BoxGeometry(W, 0.02, 0.46);
+  for (let z = -A.halfZ + 0.25, i = 0; z < A.halfZ; z += 0.5, i++) at(plank, SEA.plank[i % SEA.plank.length], 0, 0.01, z);
+  at(new THREE.BoxGeometry(W, 0.03, 0.3), SEA.dark, 0, 0.02, A.halfZ - 0.15); at(new THREE.BoxGeometry(W, 0.03, 0.3), SEA.dark, 0, 0.02, -A.halfZ + 0.15);
+  at(new THREE.BoxGeometry(0.3, 0.03, D), SEA.dark, A.halfX - 0.15, 0.02, 0); at(new THREE.BoxGeometry(0.3, 0.03, D), SEA.dark, -A.halfX + 0.15, 0.02, 0);
+  // The sea: a deep plain, a shallow ring round the wharf, a foam line on its edge (flat, cel; no shader).
+  flatAt(900, 900, 0, 0, SEA.deep, SEA_Y);
+  const B = 14, rx = A.halfX + t / 2, rz = A.halfZ + t / 2;
+  flatAt(W + 2 * B, B, 0, A.halfZ + B / 2, SEA.mid, SEA_Y + 0.05); flatAt(W + 2 * B, B, 0, -A.halfZ - B / 2, SEA.mid, SEA_Y + 0.05);
+  flatAt(B, D, A.halfX + B / 2, 0, SEA.mid, SEA_Y + 0.05); flatAt(B, D, -A.halfX - B / 2, 0, SEA.mid, SEA_Y + 0.05);
+  flatAt(W + 1.2, 0.4, 0, A.halfZ + 0.2, SEA.foam, SEA_Y + 0.1); flatAt(W + 1.2, 0.4, 0, -A.halfZ - 0.2, SEA.foam, SEA_Y + 0.1);
+  flatAt(0.4, D + 1.2, A.halfX + 0.2, 0, SEA.foam, SEA_Y + 0.1); flatAt(0.4, D + 1.2, -A.halfX - 0.2, 0, SEA.foam, SEA_Y + 0.1);
+  // Piles under the deck's edge, out in the sea, every 4 m.
+  const pile = new THREE.CylinderGeometry(0.22, 0.22, -SEA_Y, 6); pile.translate(0, SEA_Y / 2, 0);
+  for (let z = -A.halfZ; z <= A.halfZ + 0.1; z += 4) for (const s of [-1, 1]) at(pile, SEA.pile, s * (A.halfX + 0.8), 0, z);
+  for (let x = -A.halfX; x <= A.halfX + 0.1; x += 4) for (const s of [-1, 1]) if (s < 0 || Math.abs(x) > GAP + 0.5) at(pile, SEA.pile, x, 0, s * (A.halfZ + 0.8));
+  // The rail: posts every 3 m and two rails (at the walls' height and at waist height), open for the jetty on the south side.
+  const post = new THREE.BoxGeometry(0.18, h, 0.18);
+  const railX = (z, x0, x1) => {   // a run along x at z, from x0 to x1
+    for (let x = x0; x <= x1 + 0.01; x += 3) at(post, SEA.dark, x, h / 2, z);
+    at(new THREE.BoxGeometry(x1 - x0, 0.1, 0.12), SEA.dark, (x0 + x1) / 2, h - 0.1, z); at(new THREE.BoxGeometry(x1 - x0, 0.08, 0.12), SEA.dark, (x0 + x1) / 2, 0.6, z);
+  };
+  const railZ = (x, z0, z1) => {   // a run along z at x
+    for (let z = z0; z <= z1 + 0.01; z += 3) at(post, SEA.dark, x, h / 2, z);
+    at(new THREE.BoxGeometry(0.12, 0.1, z1 - z0), SEA.dark, x, h - 0.1, (z0 + z1) / 2); at(new THREE.BoxGeometry(0.12, 0.08, z1 - z0), SEA.dark, x, 0.6, (z0 + z1) / 2);
+  };
+  railX(-rz, -rx, rx); railX(rz, -rx, -GAP); railX(rz, GAP, rx);
+  railZ(rx, -rz, rz); railZ(-rx, -rz, rz);
+  // The jetty out of the gap: planks across it, piles at its sides, bollards and a coil of rope at its end.
+  const JL = 13, jw = GAP * 2, jetPlank = new THREE.BoxGeometry(jw, 0.02, 0.46);
+  for (let z = A.halfZ + 0.25, i = 0; z < A.halfZ + JL; z += 0.5, i++) at(jetPlank, SEA.plank[i % SEA.plank.length], 0, 0.01, z);
+  at(new THREE.BoxGeometry(jw + 0.4, 0.4, 0.3), SEA.dark, 0, -0.2, A.halfZ + JL);
+  for (let z = A.halfZ + 3; z < A.halfZ + JL; z += 3) for (const s of [-1, 1]) at(pile, SEA.pile, s * (GAP - 0.3), 0, z);
+  const bollard = new THREE.CylinderGeometry(0.16, 0.2, 0.5, 8);
+  for (const s of [-1, 1]) at(bollard, SEA.dark, s * (GAP - 0.4), 0.25, A.halfZ + JL - 0.5);
+  const coil = new THREE.TorusGeometry(0.34, 0.09, 6, 14); coil.rotateX(Math.PI / 2);
+  at(coil, SEA.rope, 1.1, 0.12, A.halfZ + JL - 1.2);
   for (const b of A.bonfires) addBonfire(G, b.x, b.z, A.bonfireLight);
   return { group: G, gates: [] };
 }

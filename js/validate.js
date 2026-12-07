@@ -1339,6 +1339,9 @@ function validateData({ visual = true } = {}) {
   }
   const levelIds = new Set();
   // (pass 162) `ruins: true`: the arena's walls and columns drawn from the Blender stones (js/baked/arena-ruins.js)
+  // (PLAN R5a, pass 495) `sea: true`: the interim arena at sea (scene.js buildArenaSea) on an arena layout, on the arena's own bounds
+  for (const L of [ARENA, ...ALL_LEVELS]) if ('sea' in L) need(L.layout === 'arena' && L.sea === true && Number.isInteger(L.halfX) && Number.isInteger(L.halfZ) && L.halfX >= 4 && L.halfZ >= 4 && L.wallHeight > 0 && L.wallThickness > 0,
+    `Level "${L.id}": sea must be true, on an arena layout with whole-metre halfX/halfZ (at least 4) and a wall height and thickness for its rail.`);
   for (const L of [ARENA, ...ALL_LEVELS]) if ('ruins' in L) need(L.layout === 'arena' && L.ruins === true && L.wallHeight === 1.3 && L.wallThickness === 0.9 && Number.isInteger(L.halfX) && Number.isInteger(L.halfZ) && (!visual || ['column', 'broken', 'stump', 'drum', 'wall', 'pier'].every(k => `arena:${k}__stone` in BAKED)),
     `Level "${L.id}": ruins must be true, on an arena layout with whole-metre halfX/halfZ, the stones' 1.3 m wall height and 0.9 m thickness, and js/baked/arena-ruins.js loaded.`);
   for (const L of ALL_LEVELS) {
