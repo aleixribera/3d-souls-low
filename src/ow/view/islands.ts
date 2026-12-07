@@ -212,7 +212,7 @@ export function makeSky(haze: THREE.Color): THREE.Mesh {
 }
 
 /** The sea: one big plane that follows the camera, its waves in the vertex shader, fogged into the sky. */
-export function makeSea(): { mesh: THREE.Mesh; update(x: number, z: number, t: number): void } {
+export function makeSea(): { mesh: THREE.Mesh; update(x: number, z: number, t: number): void; tint(c: number): void } {
   const g = new THREE.PlaneGeometry(6000, 6000, 120, 120);
   g.rotateX(-Math.PI / 2);
   // Phong for the sun's glint on the swell (Lambert's sea read as flat paint)
@@ -235,12 +235,52 @@ export function makeSea(): { mesh: THREE.Mesh; update(x: number, z: number, t: n
   };
   const mesh = new THREE.Mesh(g, mat);
   mesh.frustumCulled = false;
+  const want = new THREE.Color(0x1f6286);
   return {
     mesh,
+    /** the water's colour eases toward `c` (each ring of the sea has its own) */
+    tint(c) { want.setHex(c); mat.color.lerp(want, 0.02); },
     update(x, z, t) {
       // snapped to the grid's cell so the waves never swim under the camera
       const cell = 6000 / 120, sx = Math.round(x / cell) * cell, sz = Math.round(z / cell) * cell;
       mesh.position.set(sx, 0, sz); uniforms.uOff.value.set(sx, sz); uniforms.uTime.value = t;
+    },
+  };
+}
+
+/** The storm at the edge of the sea the ship may sail: a ring of dark squalls at `radius` from the start, rain streaking
+ *  down it, lightning now and then. Drawn without the scene's fog so it shows from far off, fading in by its own. */
+export function makeStorm(): { mesh: THREE.Mesh; update(radius: number, t: number): void } {
+  const g = new THREE.CylinderGeometry(1, 1, 1, 256, 1, true);
+  g.translate(0, 0.5, 0);
+  const uniforms = { uTime: { value: 0 }, uFlash: { value: 0 } };
+  const m = new THREE.ShaderMaterial({
+    uniforms, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false,
+    vertexShader: `varying vec3 vW; varying vec2 vUv; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform float uTime; uniform float uFlash; varying vec3 vW; varying vec2 vUv;
+      float h(float n){ return fract(sin(n) * 43758.5453); }
+      void main(){
+        float a = vUv.x * 900.0, y = vUv.y;
+        float rain = smoothstep(0.55, 1.0, sin(a * 7.0 + h(floor(a * 2.0)) * 6.28) * 0.5 + 0.5) * smoothstep(0.2, 0.9, fract(y * 3.0 + uTime * 1.6 + h(floor(a * 7.0)))) ;
+        float cloud = 0.6 + 0.4 * sin(a * 0.9 + uTime * 0.2) * sin(a * 0.37 - uTime * 0.13 + y * 3.0);
+        float d = length(vW.xz - cameraPosition.xz);
+        float fade = 1.0 - smoothstep(900.0, 2600.0, d);
+        vec3 c = mix(vec3(0.13, 0.15, 0.19), vec3(0.32, 0.35, 0.42), cloud * y) + rain * 0.08 + uFlash * vec3(0.55, 0.6, 0.75) * y;
+        float alpha = (0.55 + 0.3 * cloud) * smoothstep(0.0, 0.12, y) * (1.0 - smoothstep(0.75, 1.0, y) * 0.6) * fade;
+        gl_FragColor = vec4(c, clamp(alpha + rain * 0.15 * fade, 0.0, 0.92));
+      }`,
+  });
+  const mesh = new THREE.Mesh(g, m);
+  mesh.frustumCulled = false; mesh.position.y = -5;
+  let flash = 0, next = 3;
+  return {
+    mesh,
+    update(radius, t) {
+      mesh.visible = radius > 0;
+      mesh.scale.set(radius, 300, radius);
+      if (t > next) { flash = 1; next = t + 2 + ((t * 7.13) % 5); }
+      flash = Math.max(0, flash - 0.08);
+      uniforms.uTime.value = t; uniforms.uFlash.value = flash > 0.5 ? flash : flash * 0.3;
     },
   };
 }

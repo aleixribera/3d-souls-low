@@ -1,0 +1,20 @@
+{
+  "id": "scorched-isle",
+  "note": "A burnt island of the outer rings: black rock, ash flats, dead pines, war camps everywhere.",
+  "region": "ashsea",
+  "captains": [2, 3],
+  "danger": 3,
+  "radius": [260, 340],
+  "height": 48,
+  "coastNoise": 0.34,
+  "look": { "grass": "#3f3c36", "sand": "#6e665c", "rock": "#34302f", "trees": 0.3, "rocks": 1.6, "tree": "prop-pine" },
+  "spacing": 55,
+  "campsPerKm2": 22,
+  "campSize": [5, 8],
+  "chestsPerKm2": 12,
+  "landmarksPerKm2": 6,
+  "landmarkKind": "tower",
+  "archetypes": { "raider": 3, "soldier": 3, "hulk": 2 },
+  "fort": true,
+  "modifiers": { "pool": ["war-camp", "shield-wall", "lookout-towers", "fog-bank", "war-drums", "berserk-brew", "old-ruins", "buried-hoard"], "count": [2, 3] }
+}

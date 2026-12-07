@@ -34,6 +34,19 @@ const GL = args.includes('--software') ? ['--use-angle=swiftshader', '--enable-u
       await shot(`${id}-fight`);
       await page.evaluate(() => window.__ow.bot(false));
     }
+    // the Ash Belt (goal 4): the storm that walls it off, seen from the Shallows, then its boss island
+    await page.evaluate(() => window.__ow.sailAt(-1600, 2150, Math.atan2(-2900, 3900))); await page.waitForTimeout(800);
+    await page.keyboard.down('KeyW'); await page.waitForTimeout(5000); await page.keyboard.up('KeyW');
+    await shot('ring-storm');
+    for (const [id, poi] of [['blackspire', 'fort'], ['ashbelt-0', 'camp']]) {
+      await page.evaluate(id => window.__ow.teleport(id), id); await page.waitForTimeout(2500);
+      await page.keyboard.down('KeyW'); await page.waitForTimeout(2500); await page.keyboard.up('KeyW'); await page.waitForTimeout(1200);
+      await shot(`${id}-landing`);
+      await page.evaluate(([id, poi]) => { window.__ow.teleport(id, poi); window.__ow.bot(true); }, [id, poi]);
+      await page.waitForTimeout(2200);
+      await shot(`${id}-fight`);
+      await page.evaluate(() => window.__ow.bot(false));
+    }
     if (errors.length) { console.error(errors); process.exitCode = 1; }
   } finally { await browser.close(); app.server.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

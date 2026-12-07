@@ -327,5 +327,21 @@
   "drops": {
     "foe": 0.04,
     "captainRarity": "legendary"
+  },
+  "salvage": { "kill": 2, "captain": 60, "chest": 20, "discover": 30 },
+  "ship": {
+    "hull": [
+      { "cost": 120, "desc": "Iron-banded hull: holds in the Ash Belt's swell.", "effect": { "add": { "ship.hull": 1 } } },
+      { "cost": 420, "desc": "Deepwater keel: holds in the Deep.", "effect": { "add": { "ship.hull": 1 } } }
+    ],
+    "sails": [
+      { "cost": 80, "desc": "Patched canvas: 12% faster.", "effect": { "mul": { "ship.speed": 1.12, "ship.accel": 1.15 } } },
+      { "cost": 220, "desc": "Double sails: 12% faster again, and quicker to turn.", "effect": { "mul": { "ship.speed": 1.12, "ship.turn": 1.15 } } },
+      { "cost": 480, "desc": "Storm rig: 15% faster.", "effect": { "mul": { "ship.speed": 1.15, "ship.accel": 1.2 } } }
+    ],
+    "crew": [
+      { "cost": 100, "desc": "Bunks for one more: three of the crew come ashore.", "effect": { "add": { "recruit.ashore": 1 } } },
+      { "cost": 300, "desc": "An armoury: four ashore, and they hit 25% harder.", "effect": { "add": { "recruit.ashore": 1 }, "mul": { "recruit.damage": 1.25 } } }
+    ]
   }
 }

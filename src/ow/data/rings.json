@@ -1,0 +1,10 @@
+{
+  "note": "The sea's danger rings, from the start outward. Ring k spans from ring k-1's radius to its own. The ship may enter ring k only when ring k-1's boss is beaten and its hull is at least `hull`. `islands` are generated from `seed` across the ring (hand-made islands in islands/ add to them). `region` is the ring's own take on its islands' foes.",
+  "rings": [
+    { "id": "shallows", "name": "The Shallows", "radius": 3200, "hull": 0, "boss": "skarn" },
+    { "id": "ashbelt", "name": "The Ash Belt", "radius": 6000, "hull": 1, "boss": "vorga", "region": "ashsea", "seed": 5101,
+      "islands": { "count": 6, "gap": 900, "recipes": { "scorched-isle": 3, "green-isle": 1, "rock-fort": 2 } } },
+    { "id": "deep", "name": "The Deep", "radius": 9000, "hull": 2, "region": "deepwater", "seed": 7703,
+      "islands": { "count": 8, "gap": 1100, "recipes": { "scorched-isle": 2, "green-isle": 1, "rock-fort": 2 } } }
+  ]
+}

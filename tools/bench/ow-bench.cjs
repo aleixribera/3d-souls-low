@@ -10,7 +10,8 @@
 //   density     per island, the most and mean seconds of walking at a run between places worth stopping for, along
 //               the generated paths. Check: the most is at most 60 s (the target is 30 to 60; under 30 is noted).
 //   fights      the test bot (src/ow/sim/bot.ts) in a crowd fight (16 foes of Palmrest's kinds) and the captain fight
-//               (Grimhold's fort: the captain and his garrison), TRIALS seeds each: wins and fight time; a skilled
+//               (Grimhold's fort: the captain and his garrison), and the Ash Belt boss's (Blackspire's fort, with a
+//               player of seven skill points), TRIALS seeds each: wins and fight time; a skilled
 //               bot and a new player's (its counters and dodges right 85% and 50% of the time).
 //   sim         ms per sim step with 300 active foes all fighting the bot (the worst case: a brawl of all of them),
 //               mean, p95 and max over 900 steps. Check: the mean and p95 within the step budget.
@@ -97,20 +98,25 @@ const SEA_KM = 16;
     w.teleport('palmrest', spot.x, spot.z);
     return w.spawnCrowd(n, 'palmrest', 3);
   }, crowdDone = (w, list) => list.every(e => !e.live || e.st === FS.DEAD || (e.st === FS.FLEE && !(e.scared > 0)) || !e.alert);
-  const captainSetup = w => {
-    const I = w.island('grimhold'), fort = I.pois.find(p => p.kind === 'fort');
-    w.teleport('grimhold', fort.x + Math.sin(I.fort.gate) * 9, fort.z + Math.cos(I.fort.gate) * 9);   // in the yard, by the gate
+  const fortFight = (island, kit) => w => {
+    if (kit) { w.save.xp = 1e4; for (const n of kit) w.learn(n); w.p.hp = w.p.maxHp; }
+    const I = w.island(island), fort = I.pois.find(p => p.kind === 'fort');
+    w.teleport(island, fort.x + Math.sin(I.fort.gate) * 9, fort.z + Math.cos(I.fort.gate) * 9);   // in the yard, by the gate
     for (let i = 0; i < 20; i++) w.tick({ mx: 0, mz: 0, press: 0, hold: 0 });
-    const cap = w.active.filter(e => e.captain);
+    const cap = w.active.filter(e => e.captain && (!kit || e.captain.id === I.captain));   // the boss fight ends when the boss falls
     if (!cap.length) throw new Error('the captain did not wake at the fort');
     return cap;
-  }, captainDone = (w, list) => list.length > 0 && list.every(e => e.st === FS.DEAD);
+  }, captainSetup = fortFight('grimhold'), captainDone = (w, list) => list.length > 0 && list.every(e => e.st === FS.DEAD);
   // the skilled bot (85% of counters and dodges right) and a new player's (50%)
   out.fights.crowd = fight(crowdOf(16), crowdDone, 300);
   out.fights.horde = fight(crowdOf(40), crowdDone, 400);
   out.fights.captain = fight(captainSetup, captainDone, 300);
   out.fights.crowdNovice = fight(crowdOf(16), crowdDone, 300, 0.5);
   out.fights.captainNovice = fight(captainSetup, captainDone, 300, 0.5);
+  // the Ash Belt's boss (goal 4), against a player who has come that far: seven skill points spent
+  const bossKit = ['brutal-counter', 'quick-execution', 'long-flurry', 'iron-will', 'second-wind', 'might-surge'];
+  out.fights.boss = fight(fortFight('blackspire', bossKit), captainDone, 400);
+  out.fights.bossNovice = fight(fortFight('blackspire', bossKit), captainDone, 400, 0.5);
 
   // ---- sim cost ------------------------------------------------------------------------------------------------------
   {
@@ -138,7 +144,7 @@ const SEA_KM = 16;
   out.checks.sim300 = out.sim.foes >= 300 && out.sim.meanMs <= STEP_BUDGET && out.sim.p95Ms <= STEP_BUDGET;
   out.checks.density = Object.values(out.density).every(g => g.maxGap <= 60);
   out.checks.densityNotes = Object.entries(out.density).filter(([, g]) => g.maxGap < 30).map(([id, g]) => `${id}: denser than the target (${g.maxGap} s)`);
-  out.checks.fights = out.fights.crowd.wins > 0 && out.fights.captain.wins > 0;
+  out.checks.fights = out.fights.crowd.wins > 0 && out.fights.captain.wins > 0 && out.fights.boss.wins > 0;
   // combat parity (goal 2): a skilled crowd fight uses every move at least once on average
   const PARITY = ['strike', 'counter', 'perfect', 'vault', 'stun', 'flurry', 'execute', 'ground', 'blast', 'fear'];
   out.checks.parityMissing = PARITY.filter(k => !((out.fights.crowd.moves[k] || 0) + (out.fights.horde.moves[k] || 0) >= 1));
