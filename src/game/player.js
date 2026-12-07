@@ -641,37 +641,10 @@ class Player {
     if (more > 0 && Math.floor(this.dashes) > Math.floor(was)) events.emit('dashReady', { body: this });
   }
   // Heading toward the best nearby enemy in the direction the player means to swing, or null.
-  autoAim(mv, enemies) {
-    const A = CONFIG.player.autoTarget, want = mv.has ? Math.atan2(mv.x, mv.z) : this.yaw;
-    let best = null, bestScore = Infinity;
-    for (const c of findEnemies(this, enemies, { range: A.range, cone: A.cone, yaw: want, surface: true })) {
-      const score = c.d + c.ang * A.angleWeight;
-      if (score < bestScore) { bestScore = score; best = c.dir; }
-    }
-    return best;
-  }
+  autoAim(mv, enemies) { return ArenaSim.autoAim(this, enemies, mv, CONFIG.player.autoTarget, gateBetween); }   // src/sim/combat/targets.ts
   // The foe a ground blow zips to (CONFIG.player.zip; pass 408, freeflow's "the direction picks the target"), or null.
-  zipTarget(mv, enemies, ok = null) {   // `ok`: only foes it passes (the takedown's)
-    const Z = CONFIG.player.zip, want = mv.has ? Math.atan2(mv.x, mv.z) : this.yaw;
-    let best = null, bestScore = Infinity;
-    // (pass 453, Aleix: "Even if I'm not looking at an enemy, if any enemy is inside my attack range, target it") every
-    // foe in reach is a target, whichever way the body or camera faces; a held direction only picks which (angleWeight)
-    for (const c of findEnemies(this, enemies || [], { range: Z.range, cone: Infinity, yaw: want, surface: true })) {
-      if (c.e.npc || Math.abs((c.e.y || 0) - this.y) > Z.levelGap || (ok && !ok(c.e))) continue;
-      const score = c.d + (mv.has ? c.ang * Z.angleWeight : 0);
-      if (score < bestScore) { bestScore = score; best = c.e; }
-    }
-    // (pass 485, Shadow of War's magnet) nothing in reach, a direction held: the foe up to `heldReach` m further out, inside
-    // `heldCone` of that direction, so the body carries across a gap toward the foe the player is pushing at
-    if (!best && mv.has && Z.heldReach > 0) {
-      for (const c of findEnemies(this, enemies || [], { range: Z.range + Z.heldReach, cone: Z.heldCone, yaw: want, surface: true })) {
-        if (c.e.npc || Math.abs((c.e.y || 0) - this.y) > Z.levelGap || (ok && !ok(c.e))) continue;
-        const score = c.d + c.ang * Z.angleWeight;
-        if (score < bestScore) { bestScore = score; best = c.e; }
-      }
-    }
-    return best;
-  }
+  // (pass 453) every foe in reach is a target; (pass 485, Shadow of War's magnet) a held direction reaches a little further.
+  zipTarget(mv, enemies, ok = null) { return ArenaSim.zipTarget(this, enemies || [], mv, CONFIG.player.zip, gateBetween, ok); }   // `ok`: only foes it passes (the takedown's)
   // Where the zip stops: `gap` m off the foe's body, or where the blade's box centres if that is further.
   zipStand(a, e) { return Math.max((e.bodyRadius ?? e.radius) + (e.reelOut ? e.reelOut() : 0) + (this.bodyRadius ?? this.radius) + CONFIG.player.zip.gap,   // (pass 453) a reeling foe's figure thrown back: stop short of it
     Math.min(a.box.fwd, a.box.fwd + a.box.d / 2 + e.radius - 0.3)); }

@@ -4,7 +4,7 @@
 const assert = require('node:assert/strict');
 
 (async () => {
-  const { Hitbox, makeStrike, counterOpen, bossCounterIn, strikeIn, dashOutlasts, flowPick, flowStarted } = await import('../src/sim/index.ts');
+  const { Hitbox, makeStrike, counterOpen, bossCounterIn, strikeIn, dashOutlasts, flowPick, flowStarted, findFoes, zipTarget, autoAim } = await import('../src/sim/index.ts');
 
   // --- Hitbox: a box ahead of its owner, a body cylinder, once per body.
   const owner = { x: 0, y: 0, z: 0, yaw: 0, stateTime: 0, attackNo: 4, hitIndex: 1 };
@@ -95,5 +95,25 @@ const assert = require('node:assert/strict');
   assert.ok(!seq.includes('late') && !seq.includes('plain') && !seq.includes('lunge'), 'only the moves the count has opened, near ones near');
   for (let i = 0; i < seq.length; i++) assert.equal(seq[i].startsWith('fin'), i % 5 === 4, `a finisher every ${FT.finisherEvery} plain strikes (${seq.join(' ')})`);
   assert.ok(run(flow(), 5, 3).includes('lunge'), 'a long zip opens the far moves');
-  console.log('sim-combat: hitbox reach, strikes, the counter window and the freeflow picker passed.');
+
+  // --- Targets: every foe in reach is a target; a push picks which; with none in reach, a push reaches a little further.
+  const F = (id, x, z, more = {}) => ({ id, x, z, y: 0, radius: 0.5, stateTime: 0, alive: () => true, awake: () => true, ...more });
+  const me = { x: 0, y: 0, z: 0, yaw: 0 }, open = () => false, Z = { range: 5, angleWeight: 12, levelGap: 1.6, heldReach: 2, heldCone: 0.5 };
+  const none = { has: false, x: 0, z: 0 }, east = { has: true, x: 1, z: 0 };
+  const ahead = F('ahead', 0, 3), behind = F('behind', 0, -2), right = F('right', 4, 0);
+  assert.equal(zipTarget(me, [ahead, behind, right], none, Z, open).id, 'behind', 'no push: the nearest, whichever way it stands');
+  assert.equal(zipTarget(me, [ahead, behind, right], east, Z, open).id, 'right', 'a push picks the foe that way');
+  assert.equal(zipTarget(me, [F('far', 6.5, 0)], none, Z, open), null, 'nothing in reach, no push: none');
+  assert.equal(zipTarget(me, [F('far', 6.5, 0)], east, Z, open).id, 'far', 'a push reaches a little further');
+  assert.equal(zipTarget(me, [F('wide', 4, 4.5)], east, Z, open), null, 'but only inside its cone');
+  assert.equal(zipTarget(me, [F('up', 0, 2, { y: 3 })], none, Z, open), null, 'never a foe on another level');
+  assert.equal(zipTarget(me, [F('npc', 0, 2, { npc: true })], none, Z, open), null, 'nor a bystander');
+  assert.equal(zipTarget(me, [ahead, behind], none, Z, open, e => e !== behind).id, 'ahead', '`ok` passes over a foe');
+  assert.equal(zipTarget(me, [ahead, behind], none, Z, (f, e) => e === behind).id, 'ahead', 'a wall between hides a foe');
+  assert.equal(findFoes(me, [F('dead', 0, 2, { alive: () => false, stateTime: 0.2 })], { range: 5, deadFor: 0.5 }, open).length, 1, 'a foe just fallen still counts with deadFor');
+  assert.equal(findFoes(me, [F('hid', 0, 2, { awake: () => false })], { range: 5 }, open).length, 0, 'a lurking foe is no target');
+  const aim = autoAim(me, [ahead, right], none, { range: 4, cone: 1.75, angleWeight: 1.5 }, open);
+  assert.ok(Math.abs(aim) < 1e-9, 'auto-aim: the foe ahead');
+  assert.equal(autoAim(me, [behind], none, { range: 4, cone: 1.75, angleWeight: 1.5 }, open), null, 'never behind');
+  console.log('sim-combat: hitbox reach, strikes, the counter window, the freeflow picker and target picks passed.');
 })().catch(e => { console.error(e); process.exit(1); });

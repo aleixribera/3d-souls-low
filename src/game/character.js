@@ -7,6 +7,7 @@ import { ANIMS, lookup } from './registries.js';
 import { STEER_PROPS, world } from './world.js';
 import { applyKeyPose } from './attack-anim.js';
 import { late } from './late.js';
+import { findFoes } from '../sim/index.ts';
 // ---- shared character helpers (player and enemies) -----------------------------------------------
 // Where an attack is at time t: { phase, hitIndex, p (0..1 through the phase), done }.
 function attackTimeline(a, t) {
@@ -131,19 +132,7 @@ function trackingRange(range) { return range > 0 && late.Game.level?.fullTrackin
 
 // Enemies around `from`, filtered: the one place that decides who can be targeted.
 // opts: range, cone/yaw (angle limit around a heading), surface (measure to the body's edge), deadFor.
-function findEnemies(from, enemies, { range, cone = Infinity, yaw = from.yaw, surface = false, deadFor = 0 }) {
-  const out = [];
-  for (const e of enemies) {
-    const recentlyDead = !e.alive() && e.stateTime < deadFor;
-    if ((!e.alive() && !recentlyDead) || !e.awake()) continue;
-    const dx = e.x - from.x, dz = e.z - from.z, dist = Math.hypot(dx, dz), d = surface ? dist - e.radius : dist;
-    if (d > range) continue;
-    const dir = Math.atan2(dx, dz), ang = Math.abs(angDiff(dir, yaw));
-    if (ang > cone || gateBetween(from, e)) continue;   // the costly line test last, only for bodies in range and cone
-    out.push({ e, d, dir, ang });
-  }
-  return out;
-}
+function findEnemies(from, enemies, reach) { return findFoes(from, enemies, reach, gateBetween); }   // src/sim/combat/targets.ts
 
 // Keep a body inside the current world: walls, closed gates and side alcoves.
 // Uses the body's position from the start of the step (px, pz) to know which side it came from.

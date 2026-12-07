@@ -10,3 +10,4 @@ export { Hitbox, type Frame, type HitOwner, type HitBody, type BlowBox, type Anc
 export { makeStrike, type Strike, type StrikeAttack, type StrikeTuning } from './combat/strike.ts';
 export { counterOpen, bossCounterIn, strikeIn, dashOutlasts, type Blow, type CounterTuning } from './combat/counter.ts';
 export { flowPick, flowStarted, type ComboMove, type FlowState, type FlowTuning } from './combat/freeflow.ts';
+export { findFoes, zipTarget, autoAim, angDiff, type Foe, type Seeker, type Candidate, type Reach, type Push, type ZipTuning, type AimTuning } from './combat/targets.ts';

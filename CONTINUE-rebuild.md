@@ -95,9 +95,8 @@ Plan, in order (each step leaves main green):
 
 ## Next
 - Combat into `src/sim/combat/`, one rule at a time, each with a Node test (tests/sim-combat.cjs), the src/game
-  player/enemy calling it. Done: Might, Hitbox, makeStrike, counter window + perfect dodge timing, freeflow picker.
-  Left: the bind table (src/game/input.js DEFAULT_ACTIONS, gamepad.js chords), zip target pick (Player.zipTarget,
-  autoAim), rally (Player.rallyLanded), stun + flurry, executions (src/game/finisher.js), Might Blast, attack signs,
+  player/enemy calling it. Done: Might, Hitbox, makeStrike, counter window + perfect dodge timing, freeflow picker, target picks (findEnemies, zipTarget, autoAim).
+  Left: the bind table (src/game/input.js DEFAULT_ACTIONS, gamepad.js chords), rally (Player.rallyLanded), stun + flurry, executions (src/game/finisher.js), Might Blast, attack signs,
   body separation (combat.js separatePair). Then enemies/bosses as typed instances. Replace `late.X` uses with imports
   as parts are rebuilt. Keep imported sim names out of module-level code in src/game (tools/body-check.cjs and
   tools/signal-map.cjs still run those files as plain scripts in a VM, tests/classic.cjs).

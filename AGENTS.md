@@ -19,7 +19,7 @@ are rebuilt into the core.
   - `src/sim/`: simulation rules shared by every host: pure, no DOM, no Three, no module-level state (so one copy serves
     any number of simulations, and the sim can move into a Worker). Today, in `src/sim/combat/`:
     the Might meter, a blow's reach (`hitbox.ts`), what it carries (`strike.ts`), the counter window and the perfect
-    dodge (`counter.ts`), freeflow's move picker (`freeflow.ts`). The old game's player, enemy and combat call these.
+    dodge (`counter.ts`), freeflow's move picker (`freeflow.ts`), who a blow goes to (`targets.ts`). The old game's player, enemy and combat call these.
   - `src/systems/camera/rig.ts`: the Shadow of War camera: springs, no shake, crowd widening, a boss kept under the
     boss bar, crane over walls and never inside one, follow, settle and way-on turns. Pure, tested headless.
   - `src/systems/music/`: the music state machine (`director.ts`: one song per level, a miniboss lifts it, the boss
