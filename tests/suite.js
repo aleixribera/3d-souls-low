@@ -4665,7 +4665,7 @@
       expect.ok(s && s.key === 'P', `a rebound key shows at once (${s && s.key})`);
       ACTIONS.counter = wasBlock;
       e.attack = { ...red, hits: red.hits.map(h => ({ ...h, noParry: true })) }; s = show();
-      expect.ok(s && s.kind === 'dodge' && s.key === 'Shift' && s.word === 'Dash', `a red blow: Dash, Shift (${s && s.kind} ${s && s.key})`);
+      expect.ok(s && s.kind === 'dodge' && s.key === 'Space' && s.word === 'Dash', `a red blow: Dash, Space (${s && s.kind} ${s && s.key})`);
       e.attack = red;
       for (let i = 0; i < H.learn; i++) events.emit('parry', { target: e, player: p });
       expect.ok(!show(), `deflected ${H.learn} times: the Counter hint is gone`);
