@@ -4,6 +4,7 @@ import { CONFIG } from './config.js';
 import { ACTION_ALIASES, actionName } from './data/actions.js';
 import { PS } from './states.js';
 import { late } from './late.js';
+import { DEFAULT_ACTIONS, SYSTEM_KEYS, isPadCode, isTouchCode, isKeyCode, BIND_SLOTS, slotDefault, slotKey as slotKeyOf, bindableKey, resolveBindings, bindKey as bindKeyIn } from '../systems/input/binds.ts';
 // ============================================================================
 // 3. input
 // ============================================================================
@@ -27,93 +28,34 @@ import { late } from './late.js';
 // rework retires them, so nothing on a keyboard, mouse or pad presses them (`bound`).
 // The player changes any key on the Controls screen (BIND_SLOTS, settings.keys). ACTIONS always holds the live bindings,
 // rebuilt from DEFAULT_ACTIONS by applyBindings(), with each older name (ACTION_ALIASES) sharing its action's list.
-const DEFAULT_ACTIONS = Object.freeze({
-  up: ['KeyW', 'ArrowUp'], down: ['KeyS', 'ArrowDown'], left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'],
-  attack: ['KeyJ', 'Mouse0', 'PadX', 'TouchLight'],   // no Ctrl anywhere: the browser keeps Ctrl+W
-  // A press arms the counter (on a boss, the parry: Player.pressDeflect); it counters a blow that lands within it.
-  counter: ['KeyL', 'Mouse2', 'PadY', 'TouchBlock'],
-  dodge: ['Space', 'PadA', 'TouchDodge'],   // roll away, or vault over a foe's back
-  jump: ['KeyQ', 'TouchJump'],
-  stun: ['KeyE', 'PadB'],
-  // Shadow of War's specials (pass 531): the Execution and the Might Blast spend a full Might; the ground execution
-  // (Shift + LMB, RT + X) is for a knocked-down foe (Pass B). Until then it strikes like the attack.
-  execute: ['KeyF', 'PadY+PadB'], blast: ['KeyG', 'PadX+PadA'],
-  groundExec: ['Shift+KeyJ', 'Shift+Mouse0', 'PadRT+PadX'],
-  interact: ['KeyT', 'PadRB', 'TouchInteract'],   // one interact key: light a lantern, talk, read
-  // The four ability keys (Strike, Guard, Summon, Ultimate), bound here so they can be changed and shown; what each
-  // fires is the moveset's (a press of `ability1`..`ability4`).
-  ability1: ['Digit1', 'PadUp', 'TouchAbility1'], ability2: ['Digit2', 'PadRight', 'TouchAbility2'], ability3: ['Digit3', 'PadDown', 'TouchAbility3'], ability4: ['Digit4', 'PadLeft', 'TouchAbility4'],
-  recenter: ['KeyI', 'PadR3'],   // the camera round behind the player (js/game-view.js keyLook)
-  // Retired from every device (pass 408: no lock-on, no held block, no heavy key): `heavy` and `block` stay as names a
-  // bot's hands and the tests press, on codes no device sends; the touch deflect button is the counter's alone, so a
-  // tap there always counters.
-  heavy: ['TouchHeavy'], block: ['TouchGuard'], camLeft: [], camRight: [],
-});
+// The table, the slots and how saved keys resolve: src/systems/input/binds.ts.
 const ACTIONS = {};
 function aliasActions() { for (const [old, a] of Object.entries(ACTION_ALIASES)) ACTIONS[old] = ACTIONS[a]; }
-for (const [a, codes] of Object.entries(DEFAULT_ACTIONS)) ACTIONS[a] = [...codes];
-aliasActions();
-// Keys handled directly by the key handler rather than through ACTIONS. No action can take them.
-const SYSTEM_KEYS = { pause: 'Escape', restart: 'KeyR', help: 'F1' };
+resolveBindings(null, ACTIONS);
+// The system keys (SYSTEM_KEYS, binds.ts) on a pad.
 const SYSTEM_PAD = { pause: 'PadStart', restart: 'PadBack' };   // gamepad equivalents (handled in gamepad.js)
 // Menu navigation. The gamepad's left stick also moves the selection.
 const MENU_KEYS = { up: ['KeyW', 'ArrowUp'], down: ['KeyS', 'ArrowDown'], left: ['KeyA', 'ArrowLeft'],
                     right: ['KeyD', 'ArrowRight'], confirm: ['Enter', 'KeyJ'], back: ['Escape'] };
 const MENU_PAD = { up: 'PadUp', down: 'PadDown', left: 'PadLeft', right: 'PadRight', confirm: 'PadA', back: 'PadB' };
 const GAME_CODES = new Set();   // every code the game takes in play (applyBindings fills it)
-const isPadCode = c => c.startsWith('Pad');
-const isTouchCode = c => c.startsWith('Touch');   // a button of the touch controls (js/touch.js)
-const isKeyCode = c => !c.startsWith('Mouse') && !isPadCode(c) && !isTouchCode(c);   // a keyboard key
-// The keys a player can change, in the Controls screen's order. A slot is one keyboard key shared by its actions
-// Slot ids are what settings.keys saves, so they keep their old names ('light', 'roll'). The mouse buttons, the spare keys (arrows, right Shift) and the pad's
-// buttons stay, except that a spare a slot takes over leaves the action it was a spare for.
-const BIND_SLOTS = [
-  { id: 'up', name: 'Move forward', actions: ['up'] }, { id: 'down', name: 'Move back', actions: ['down'] },
-  { id: 'left', name: 'Move left', actions: ['left'] }, { id: 'right', name: 'Move right', actions: ['right'] },
-  { id: 'light', name: 'Attack', actions: ['attack'] },
-  { id: 'block', name: 'Counter', actions: ['counter'], desc: 'Tap while a blue sign shows.' },
-  { id: 'roll', name: 'Dodge', actions: ['dodge'], desc: 'Toward a foe, vault over him.' }, { id: 'jump', name: 'Jump', actions: ['jump'] },
-  { id: 'stun', name: 'Stun', actions: ['stun'], desc: 'Dazes a foe.' },
-  { id: 'execute', name: 'Execution', actions: ['execute'], desc: 'A full Might: takes a foe down.' },
-  { id: 'blast', name: 'Might Blast', actions: ['blast'], desc: 'A full Might: a shockwave round you.' },
-  { id: 'interact', name: 'Interact', actions: ['interact'], desc: 'Talk, read.' },
-  { id: 'ability1', name: 'Ability 1', actions: ['ability1'] }, { id: 'ability2', name: 'Ability 2', actions: ['ability2'] },
-  { id: 'ability3', name: 'Ability 3', actions: ['ability3'] }, { id: 'ability4', name: 'Ability 4', actions: ['ability4'] },
-  { id: 'recenter', name: 'Camera behind', actions: ['recenter'], alt: ['KeyH', 'Digit8'] },   // (`alt`: the key it takes when a player's saved keys already hold its own)
-];
 // An action the keyboard can press (a key, or a mouse button beside it): the keyboard alone plays everything, so an
 // action it cannot press is a retired one (the heavy, block, lock-on), whose lesson or tutorial step is
 // passed over (doable) until the freeflow rework removes it.
 const bound = action => (ACTIONS[action] || []).some(c => isKeyCode(c) || c.startsWith('Mouse'));
 const doable = keys => (keys || []).every(k => { const a = typeof k === 'object' ? k.action : k; return a === 'move' || a === 'camera' || bound(a); });
-const slotDefault = s => DEFAULT_ACTIONS[s.actions[0]].find(isKeyCode);
-const slotKey = s => (settings.keys && settings.keys[s.id]) || slotDefault(s);
-// A key a player may give an action: any keyboard key but the system ones and the modifiers the browser keeps.
-const bindableKey = code => typeof code === 'string' && /^[A-Z][A-Za-z0-9]{1,20}$/.test(code) && isKeyCode(code)
-  && !Object.values(SYSTEM_KEYS).includes(code) && !/^(Control|Alt|Meta|OS|Context)/.test(code) && !/^F\d+$/.test(code)
-  && !/Enter$/.test(code);   // Enter chooses in the menus (and lets a waiting row be)
+const slotKey = s => slotKeyOf(s, settings.keys);
 // ACTIONS from the defaults and the player's keys, and GAME_CODES from ACTIONS. Called at load and on every change.
 function applyBindings() {
-  const taken = new Map(BIND_SLOTS.map(s => [slotKey(s), s]));
-  for (const [a, codes] of Object.entries(DEFAULT_ACTIONS)) {
-    const own = BIND_SLOTS.find(s => s.actions.includes(a));
-    ACTIONS[a] = codes.map(c => own && c === slotDefault(own) ? slotKey(own) : c)
-      .filter(c => !taken.has(c) || taken.get(c).actions.includes(a));
-  }
-  aliasActions();
+  resolveBindings(settings.keys, ACTIONS);
   GAME_CODES.clear();
   for (const c of [].concat(...Object.values(ACTIONS), Object.values(SYSTEM_KEYS), ['ShiftLeft', 'ShiftRight'])) GAME_CODES.add(c);   // (Shift: the modifier of groundExec)
   input.bindings++;
 }
-// Give a slot a key (the Controls screen). A key another slot holds swaps over: that slot takes this one's old key.
-// False for a key no action may take.
+// Give a slot a key (the Controls screen); a key another slot holds swaps over. False for a key no action may take.
 function bindKey(slotId, code) {
-  const s = BIND_SLOTS.find(x => x.id === slotId);
-  if (!s || !bindableKey(code)) return false;
-  const old = slotKey(s), other = BIND_SLOTS.find(x => x !== s && slotKey(x) === code);
-  const keep = (slot, key) => { if (key === slotDefault(slot)) delete settings.keys[slot.id]; else settings.keys[slot.id] = key; };
-  keep(s, code);
-  if (other) keep(other, old);
+  if (!settings.keys) settings.keys = {};
+  if (!bindKeyIn(settings.keys, slotId, code)) return false;
   saveSettings(); applyBindings();
   return true;
 }
