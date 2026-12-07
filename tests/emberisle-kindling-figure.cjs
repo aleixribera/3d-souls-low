@@ -4,7 +4,7 @@
 // declared past its radius, and it leans out while it strikes (js/enemy.js bodyAhead; js/combat.js separatePair keeps
 // the player off). The declared envelope is checked here against the validator's caps (js/validate.js: bodyRadius from
 // radius to 1.6x it; lean at most 1.5 m or 1.5x the radius). The figure-vs-body proof is the glitch sweep:
-//   ARENA_FAST=8 node tools/glitch-sweep.cjs fights --level=emberisle --no-shots   (target: ei-tree 0 pressed frames; NOT yet met, 48 at last run)
+//   ARENA_FAST=8 node tools/glitch-sweep.cjs fights --level=emberisle --no-shots   (target: ei-tree 0 pressed frames; met at pass 493: 0, and every fight's overlap 0)
 // node tests/emberisle-kindling-figure.cjs
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
