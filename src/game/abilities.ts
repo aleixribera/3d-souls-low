@@ -1,4 +1,3 @@
-// @ts-nocheck -- being typed (CONTINUE-rebuild.md); remove once the file checks clean
 // Moved from js/abilities.js by tools/migrate/to-modules.mjs.
 import { clamp } from './helpers.js';
 import { CONFIG } from './config.js';
@@ -7,6 +6,7 @@ import { ABILITY_BY_ID } from './data/abilities.js';
 import { ES, PS } from './states.js';
 import { events } from './events.js';
 import { late } from './late.js';
+import type { AbilityBody, AbilityDef, AbilityFoe, Ahead, AheadBlade, AheadSpot, AheadStance, Dome, FoeDef, Hold, Holder, Husk, Kit, Level, PerkState, PlayerAttack, Pool, Power, PowerBody, PowerCtx, PressedSlot, Running, ShadeClone, ShadeHost, Strike, Summon, SummonPlace, SummonTable } from './abilities-types.ts';
 // ============================================================================
 // Boss Rush's abilities, the engine half (v7.75.0). The data: js/data/abilities.js. The cards: js/ability-cards.js.
 // The legendaries' effects: js/ability-fx.js.
@@ -87,9 +87,9 @@ const RARE_QUIET_PERKS = new Set(['streak/step', 'streak/lost', 'hurt/armed', 'u
   'unshaken/glance', 'overcharge/step', 'root/bite', 'armour/crack', 'armour/broken', 'stance/deflect', 'vanish/end',
   'ward/bounce', 'wait/answer', 'wait/end', 'dome/stop', 'rewind/end']);
 // A key's extra points from a commons' `<when>/keys` perk (Kindling's deflect, Tithe's Finishing Blow).
-const abilityKeysFor = (kit, when) => (kit.perks[when + '/keys'] || {}).charge || 0;
+const abilityKeysFor = (kit: Kit, when: string) => (kit.perks[when + '/keys'] || {} as Level).charge || 0;
 // A heal of `share` of the bar from a perk (Grave Feast, Iron Mercy), told as that perk (`target`: the enemy it came from).
-function abilityHeal(p, share, perk, target = null) {
+function abilityHeal(p: AbilityBody, share: number, perk: string, target: AbilityFoe | null = null) {
   if (!p.alive()) return;
   p.hp = Math.min(p.hpCap(), p.hp + p.maxHp * share);
   events.emit('abilityPerk', { body: p, perk, target });
@@ -313,10 +313,10 @@ const ABILITY_POWERS = {
   'dodge/shadeClone': ['time', 'share', 'most', 'cooldown'],
 };
 // The heavies that end a light string: every attack some attack's `next.heavy` leads to (Iron Cyclone's `comboHeavy`).
-let comboHeavies = null;
-function isComboHeavy(a) {
-  if (!comboHeavies) comboHeavies = new Set([...Object.values(PLAYER_DEF.moveset.attacks).map(x => x.next && x.next.heavy).filter(Boolean),
-    ...Object.values(PLAYER_DEF.moveset.attacks).filter(x => x.combo && x.combo.finisher).map(x => x.id)]);   // (pass 420) the combo's own finishers too
+let comboHeavies: Set<string> | null = null;
+function isComboHeavy(a: { id: string } | null | undefined) {
+  if (!comboHeavies) comboHeavies = new Set([...Object.values(PLAYER_DEF.moveset.attacks as Record<string, PlayerAttack>).map(x => x.next && x.next.heavy).filter(Boolean) as string[],
+    ...Object.values(PLAYER_DEF.moveset.attacks as Record<string, PlayerAttack>).filter(x => x.combo && x.combo.finisher).map(x => x.id)]);   // (pass 420) the combo's own finishers too
   return !!a && comboHeavies.has(a.id);
 }
 const SUMMONS = new Set(['seven', 'twin', 'shadeClone', 'hound', 'guardian', 'lancer', 'fox', 'lantern', 'crows', 'archer', 'hawk', 'owl', 'ronin', 'serpent', 'puppet', 'bear', 'mantis']);
@@ -331,15 +331,15 @@ const SUMMON_SHOTS = new Set(['lantern', 'archer', 'hawk', 'bear']);
 // beside its holder whatever the enemy. It runs there at up to `speed` m/s and faces the enemy. The engine moves the real
 // one; js/summon-beasts.js, js/summon-lantern.js and js/summon-figures.js move the drawn one by the same rule. Returns the
 // distance it still has to go.
-function summonStep(s, e, body, dt) {
-  const K = CONFIG.abilities.summons, S = K[s.kind];
-  let x, z;
+function summonStep(s: SummonPlace, e: AbilityFoe | null, body: PowerBody | null, dt: number) {
+  const K = CONFIG.abilities.summons as SummonTable, S = K[s.kind];
+  let x: number, z: number;
   if (S.coil && e) { s.x = e.x; s.z = e.z; s.yaw = e.yaw || 0; return 0; }   // a serpent coiled round its enemy rides with it
   if (S.perch && body) { const yaw = body.yaw || 0, side = S.side ?? K.side; x = body.x - Math.cos(yaw) * side; z = body.z + Math.sin(yaw) * side; }   // at its holder's shoulder
   else if (e) {
     const dx = body ? e.x - body.x : Math.sin(e.yaw), dz = body ? e.z - body.z : Math.cos(e.yaw), l = Math.hypot(dx, dz) || 1;
     // a shade clone stands at its own place (`flanks`); another holder's of the same kind at its own `spread` (spreadFor)
-    const turn = (s.flank ?? S.flank) + (Number.isFinite(s.spread) ? s.spread : 0) + (S.orbit || 0) * (s.age || 0);
+    const turn = (s.flank ?? S.flank) + (Number.isFinite(s.spread) ? s.spread! : 0) + (S.orbit || 0) * (s.age || 0);
     const c = Math.cos(turn), sn = Math.sin(turn), fx = dx / l, fz = dz / l, r = (e.radius || 1) + S.gap;
     x = e.x + (fx * c - fz * sn) * r; z = e.z + (fx * sn + fz * c) * r;
   } else if (body) { x = body.x + Math.cos(body.yaw || 0) * K.side; z = body.z - Math.sin(body.yaw || 0) * K.side; }
@@ -351,11 +351,11 @@ function summonStep(s, e, body, dt) {
   return far - go;
 }
 // How long summon `kind` takes to arrive: its own `arrive` (a lancer's charge), else every summon's.
-const summonArrive = kind => CONFIG.abilities.summons[kind].arrive ?? CONFIG.abilities.summons.arrive;
+const summonArrive = (kind: string) => (CONFIG.abilities.summons as SummonTable)[kind].arrive ?? CONFIG.abilities.summons.arrive;
 // Where a summon with a `from` (the lancer) starts: `from` m off enemy `e` on its holder's side, `fromTurn` rad round
 // from them, so it charges in across the arena. Others start at their holder (or where they rise).
-function summonStart(s, e, body) {
-  const S = CONFIG.abilities.summons[s.kind];
+function summonStart(s: SummonPlace, e: AbilityFoe | null, body: PowerBody | null) {
+  const S = (CONFIG.abilities.summons as SummonTable)[s.kind];
   if (!S.from || !e) return;
   const dx = body ? body.x - e.x : Math.sin(e.yaw), dz = body ? body.z - e.z : Math.cos(e.yaw), l = Math.hypot(dx, dz) || 1;
   const c = Math.cos(S.fromTurn || 0), sn = Math.sin(S.fromTurn || 0), fx = dx / l, fz = dz / l;
@@ -372,10 +372,10 @@ function summonStart(s, e, body) {
 const ABILITY_CLAIMS = ['land', 'dodge', 'low', 'press', 'dashPast', 'jump', 'block', 'parryShot', 'comboHeavy', 'ward', 'answer', 'dash'];
 // The enemy a dash from `from` to `to` (each { x, z }) went past (Spark Step's `dashPast`): the nearest live one whose
 // body's edge came within `gap` m of the path at a point strictly between its ends (past it, not into it), else null.
-function dashPastOf(from, to, enemies, gap = CONFIG.abilities.commons.pastGap) {
+function dashPastOf(from: { x: number; z: number }, to: { x: number; z: number }, enemies: AbilityFoe[], gap = CONFIG.abilities.commons.pastGap) {
   const dx = to.x - from.x, dz = to.z - from.z, len2 = dx * dx + dz * dz;
   if (len2 < 0.25) return null;   // under half a metre: no dash to speak of
-  let best = null, near = Infinity;
+  let best: AbilityFoe | null = null, near = Infinity;
   for (const e of enemies) {
     if (!e.alive() || e.invulnerable()) continue;
     const t = ((e.x - from.x) * dx + (e.z - from.z) * dz) / len2;
@@ -387,8 +387,8 @@ function dashPastOf(from, to, enemies, gap = CONFIG.abilities.commons.pastGap) {
 }
 // Every live enemy a dash from `from` to `to` crossed (Thunder God Step): its body's edge within `gap` m of the path,
 // anywhere along it, through or beside.
-function dashCrossed(from, to, enemies, gap = CONFIG.abilities.commons.pastGap) {
-  const dx = to.x - from.x, dz = to.z - from.z, len2 = dx * dx + dz * dz, out = [];
+function dashCrossed(from: { x: number; z: number }, to: { x: number; z: number }, enemies: AbilityFoe[], gap = CONFIG.abilities.commons.pastGap) {
+  const dx = to.x - from.x, dz = to.z - from.z, len2 = dx * dx + dz * dz, out: AbilityFoe[] = [];
   for (const e of enemies) {
     if (!e.alive() || e.invulnerable() || e.netExec || e.state === ES.EXECUTED) continue;
     const t = len2 > 1e-6 ? clamp(((e.x - from.x) * dx + (e.z - from.z) * dz) / len2, 0, 1) : 0;
@@ -397,8 +397,8 @@ function dashCrossed(from, to, enemies, gap = CONFIG.abilities.commons.pastGap) 
   return out;
 }
 // The nearest live enemy whose body is within `r` m of (x, y, z) (Dust Devil's take-off), else null.
-function enemyNear(enemies, x, y, z, r) {
-  let best = null, near = Infinity;
+function enemyNear(enemies: AbilityFoe[], x: number, y: number, z: number, r: number) {
+  let best: AbilityFoe | null = null, near = Infinity;
   for (const e of enemies) {
     if (!e.alive() || e.invulnerable() || Math.abs(e.y - y) > CONFIG.height.reach) continue;
     const d = Math.hypot(e.x - x, e.z - z) - (e.radius || 0);
@@ -411,19 +411,19 @@ function enemyNear(enemies, x, y, z, r) {
 // True if it holds.
 // Black Star's hold: Time Rift's stop (`frozen`: no step, no blow, no hitbox) on enemy `e` for `time` s, unless it can't
 // be held now, is pinned by another Ultimate or rests from a hold. True if it holds.
-function abilityHold(e, time) {
+function abilityHold(e: AbilityFoe | null, time: number) {
   if (!e || !e.alive() || e.invulnerable() || e.netExec || e.state === ES.EXECUTED || e.pinned > 0 || e.holdRest > 0) return false;
   e.frozen = Math.max(e.frozen || 0, time); e.hitbox = null;
   return true;
 }
 // The Bell of Waking's kneel: Time Rift's stop on `e` for `time` s, drawn as a kneel (`kneel`, s left), with the same
 // rules as a hold. True if it kneels.
-function abilityKneel(e, time) {
+function abilityKneel(e: AbilityFoe, time: number) {
   if (!abilityHold(e, time)) return false;
   e.kneel = e.kneelFor = time;
   return true;
 }
-function abilityPin(e, time) {
+function abilityPin(e: AbilityFoe | null, time: number) {
   if (!e || !e.alive() || e.invulnerable() || e.netExec || e.state === ES.EXECUTED || e.frozen > 0 || e.holdRest > 0) return false;
   e.pinned = Math.max(e.pinned || 0, time);
   return true;
@@ -439,15 +439,15 @@ function abilityPin(e, time) {
 const ABILITY_KEYS = ['strike', 'guard', 'summon', 'ultimate'];
 const ABILITY_KEY_NAMES = { strike: 'Strike', guard: 'Guard', summon: 'Summon', ultimate: 'Ultimate' };
 // The points a landed blow of `strike` gives toward every key: more for a finisher, a full charge or a riposte.
-function pressGain(strike) {
-  const G = CONFIG.abilities.press.gain, a = PLAYER_DEF.moveset.attacks[strike.attackId];
+function pressGain(strike: Strike) {
+  const G = CONFIG.abilities.press.gain, a = (PLAYER_DEF.moveset.attacks as Record<string, PlayerAttack>)[strike.attackId];
   return G.hit + (strike.riposte || a && (a.charge && strike.charge >= 1 || a.feel === 'heavy') ? G.skill : 0);   // a charge counts only on a chargeable attack
 }
 // `n` points toward each key the kit holds, each up to its ability's `charge`.
 // Returns true when a key filled just now woke Glint (`ready/empower`, not already waiting).
 // Overcharge (`ready/overcharge`) lets a full key run on past full, up to CONFIG.abilities.overcharge.most of its charge more.
 // `skip`: a key left out (Iron Stance's untimed deflects give the Guard key nothing).
-function abilityGain(kit, st, n, skip = null) {
+function abilityGain(kit: Kit, st: PerkState, n: number, skip: string | null = null) {
   let filled = false;
   const most = kit.perks['ready/overcharge'] ? 1 + CONFIG.abilities.overcharge.most : 1;
   for (const key in kit.pressed) {
@@ -460,20 +460,20 @@ function abilityGain(kit, st, n, skip = null) {
   st.glint = 1; return true;
 }
 // Overcharge: the share (0 to 1) key `key` has filled past full, by `st`'s count (0 without the perk).
-function abilityOver(kit, st, key) {
+function abilityOver(kit: Kit, st: PerkState | null, key: string) {
   const slot = kit.pressed[key];
   if (!slot || !kit.perks['ready/overcharge'] || !st) return 0;
   return Math.max(0, Math.min(1, (st.charge[key] - slot.v.charge) / (slot.v.charge * CONFIG.abilities.overcharge.most)));
 }
 // What Overcharge raises a press by: 1 + its `damage` x the share past full.
-const abilityOverBy = (kit, over) => 1 + (over > 0 && kit.perks['ready/overcharge'] ? kit.perks['ready/overcharge'].damage * over : 0);
+const abilityOverBy = (kit: Kit, over: number) => 1 + (over > 0 && kit.perks['ready/overcharge'] ? kit.perks['ready/overcharge'].damage * over : 0);
 // The enemy a press strikes: the locked one if alive and in reach, else the nearest live one in reach (null: none).
 // One that can't be hurt now (between phases, held through a Finishing Blow) is passed over.
-function pressTarget(body, enemies, lock) {
-  const R = CONFIG.abilities.press.range, dist = e => Math.hypot(e.x - body.x, e.z - body.z) - (e.radius || 0);
-  const open = e => e.alive() && !e.netExec && e.state !== ES.EXECUTED && !e.invulnerable();
+function pressTarget(body: { x: number; z: number }, enemies: AbilityFoe[], lock: AbilityFoe | null) {
+  const R = CONFIG.abilities.press.range, dist = (e: AbilityFoe) => Math.hypot(e.x - body.x, e.z - body.z) - (e.radius || 0);
+  const open = (e: AbilityFoe) => e.alive() && !e.netExec && e.state !== ES.EXECUTED && !e.invulnerable();
   if (lock && open(lock) && dist(lock) <= R) return lock;
-  let best = null, near = R;
+  let best: AbilityFoe | null = null, near = R;
   for (const e of enemies) if (open(e) && dist(e) <= near) { near = dist(e); best = e; }
   return best;
 }
@@ -485,21 +485,21 @@ const PRESS_NEAR = new Set(['clap', 'spikes', 'flurry']);
 const PRESS_HERE = new Set(['husk', 'phoenix', 'oathShield']);
 const PRESS_TURN = new Set([...PRESS_NEAR, 'iai']);
 // The s a pressed power roots its holder in place (Player.root): its flurry, its stance; 0 for the rest.
-const pressRoot = then => then === 'flurry' ? CONFIG.abilities.flurry.time : then === 'iai' ? CONFIG.abilities.iai.stance : 0;
+const pressRoot = (then: string) => then === 'flurry' ? CONFIG.abilities.flurry.time : then === 'iai' ? CONFIG.abilities.iai.stance : 0;
 // Whether key `slot` may fire now at enemy `e` (pressTarget's): a power needing an enemy has one, and one that needs it
 // near has it within `reach` m. Else the key keeps its charge (the browser's press and the server's claim alike). The
 // server passes `slack` m more: its pose of the player lags the browser's, and a press the browser spent must not be lost.
-function pressOpen(slot, body, e, slack = 0) {
+function pressOpen(slot: PressedSlot, body: { x: number; z: number }, e: AbilityFoe | null, slack = 0) {
   if (!slot.power) return true;
   if (ON_ENEMY.has(slot.then) && !e) return false;
-  return !PRESS_NEAR.has(slot.then) || (!!e && Math.hypot(e.x - body.x, e.z - body.z) - (e.radius || 0) <= (slot.v.reach ?? CONFIG.abilities[slot.then].reach) + slack);
+  return !PRESS_NEAR.has(slot.then) || (!!e && Math.hypot(e.x - body.x, e.z - body.z) - (e.radius || 0) <= (slot.v.reach ?? (CONFIG.abilities as unknown as Record<string, { reach: number }>)[slot.then].reach) + slack);
 }
 // The input actions of the four keys, in ABILITY_KEYS order (js/input.js binds them).
 const ABILITY_ACTIONS = ['ability1', 'ability2', 'ability3', 'ability4'];
 // A pressed perk on its holder's body (Guard's): a heal, the deflecting stance, or batch 8's (ABILITY_PERKS above).
 // `holder`: who it is, for a pool (the browser's own player is 'self').
-function abilityPressPerk(p, slot, over = 0, holder = 'self') {
-  const v = slot.v, st = p.perk, tell = (more = {}) => events.emit('abilityPerk', { body: p, perk: 'press/' + slot.then, ability: slot.id, v, ...more });
+function abilityPressPerk(p: AbilityBody, slot: PressedSlot, over = 0, holder: Holder = 'self') {
+  const v = slot.v, st = p.perk, tell = (more: object = {}) => events.emit('abilityPerk', { body: p, perk: 'press/' + slot.then, ability: slot.id, v, ...more });
   switch (slot.then) {
     case 'heal': abilityHeal(p, Math.min(1, v.heal * abilityOverBy(p.kit, over)), 'press/heal'); return;
     case 'stance': st.stance = v.time; tell(); return;
@@ -525,22 +525,22 @@ function abilityPressPerk(p, slot, over = 0, holder = 'self') {
 // blast whose origin is outside it from reaching a body inside (`shelter`); a blow from inside still lands. Each realm
 // keeps its own, as the pools: the browser its own and the server's word of others', the server every one.
 const abilityDomes = (() => {
-  const list = [];
-  let last = null;   // the dome the last `crossing` met (read at once)
-  function place(holder, x, y, z, radius, time) {
+  const list: Dome[] = [];
+  let last: Dome | null = null;   // the dome the last `crossing` met (read at once)
+  function place(holder: Holder, x: number, y: number, z: number, radius: number, time: number) {
     let d = list.find(o => o.holder === holder);
-    if (!d) { if (list.length >= CONFIG.abilities.domes) list.shift(); list.push(d = {}); }
+    if (!d) { if (list.length >= CONFIG.abilities.domes) list.shift(); list.push(d = {} as Dome); }
     return Object.assign(d, { holder, x, y, z, radius, left: time, time });
   }
-  function tick(dt) { for (let i = list.length - 1; i >= 0; i--) if ((list[i].left -= dt) <= 0) list.splice(i, 1); }
-  const inside = (d, x, y, z) => (x - d.x) ** 2 + (z - d.z) ** 2 + Math.max(0, y - d.y) ** 2 < d.radius * d.radius && y > d.y - CONFIG.height.stepUp;
+  function tick(dt: number) { for (let i = list.length - 1; i >= 0; i--) if ((list[i].left -= dt) <= 0) list.splice(i, 1); }
+  const inside = (d: Dome, x: number, y: number, z: number) => (x - d.x) ** 2 + (z - d.z) ** 2 + Math.max(0, y - d.y) ** 2 < d.radius * d.radius && y > d.y - CONFIG.height.stepUp;
   // The dome that keeps a blast from (ox, oy, oz) off body `b`: b stands inside it and the origin is outside. Else null.
-  function shelter(b, ox, oy, oz) {
+  function shelter(b: { x: number; y: number; z: number }, ox: number, oy: number, oz: number) {
     for (const d of list) if (inside(d, b.x, b.y + 0.1, b.z) && !inside(d, ox, oy, oz)) return d;
     return null;
   }
   // The fraction of the segment from (x, y, z) by (dx, dy, dz) where it enters a dome from outside, else Infinity.
-  function crossing(x, y, z, dx, dy, dz) {
+  function crossing(x: number, y: number, z: number, dx: number, dy: number, dz: number) {
     let f = Infinity; last = null;
     for (const d of list) {
       if (inside(d, x, y, z) || !inside(d, x + dx, y + dy, z + dz)) continue;
@@ -558,16 +558,16 @@ const abilityDomes = (() => {
 // at most CONFIG.abilities.pools, one a holder (a new one replaces its old). Each realm keeps its own: the browser the
 // ones it heard of (its own and the server's word of others'), the server every one (its bots heal in them).
 const abilityPools = (() => {
-  const list = [];
-  function place(holder, x, y, z, radius, rate, time) {
+  const list: Pool[] = [];
+  function place(holder: Holder, x: number, y: number, z: number, radius: number, rate: number, time: number) {
     let q = list.find(o => o.holder === holder);
-    if (!q) { if (list.length >= CONFIG.abilities.pools) list.shift(); list.push(q = {}); }
+    if (!q) { if (list.length >= CONFIG.abilities.pools) list.shift(); list.push(q = {} as Pool); }
     return Object.assign(q, { holder, x, y, z, radius, rate, left: time, time });
   }
-  function tick(dt) { for (let i = list.length - 1; i >= 0; i--) if ((list[i].left -= dt) <= 0) list.splice(i, 1); }
+  function tick(dt: number) { for (let i = list.length - 1; i >= 0; i--) if ((list[i].left -= dt) <= 0) list.splice(i, 1); }
   // The share of the bar a s body `b` (holder `id`) heals now: the best pool it stands in (two never add). Its own at the
   // full rate, another's at CONFIG.abilities.shared.pool of it.
-  function rate(b, id) {
+  function rate(b: { x: number; y: number; z: number }, id: Holder) {
     let best = 0;
     for (const q of list) {
       if (Math.hypot(b.x - q.x, b.z - q.z) > q.radius || Math.abs(b.y - q.y) > CONFIG.height.stepUp) continue;
@@ -579,31 +579,31 @@ const abilityPools = (() => {
 })();
 
 // An ability's level for a list of held ids (one id per pick, repeated by its upgrades), at most its last level.
-function abilityLevel(b, held) {
+function abilityLevel(b: AbilityDef, held: readonly string[] | null | undefined) {
   let n = 0;
   for (const id of held || []) if (id === b.id) n++;
   return Math.min(n, b.levels.length);
 }
 // The numbers of ability `b` at `level` (1 = the first).
-const abilityAt = (b, level) => b.levels[clamp(level, 1, b.levels.length) - 1];
+const abilityAt = (b: AbilityDef, level: number) => b.levels[clamp(level, 1, b.levels.length) - 1];
 
 // The Guard presses the server is told of (a perk is its holder's own, but these reach others): a vanish (no target),
 // a pool (a teammate heals in it), a dome (a teammate stands in it), and the ward and the stance (the server's own clock
 // of each, against which their claims are checked).
 const GUARD_CLAIMED = new Set(['vanish', 'pool', 'ward', 'wait', 'dome']);
 const NO_MODS = Object.freeze(Object.fromEntries(Object.keys(ABILITY_MODS).map(k => [k, 0])));
-const NO_KIT = Object.freeze({ ids: Object.freeze([]), mods: NO_MODS, perks: Object.freeze({}), powers: Object.freeze([]), whens: new Set(), pressed: Object.freeze({}) });
+const NO_KIT: Kit = Object.freeze({ ids: Object.freeze([]), mods: NO_MODS, perks: Object.freeze({}), powers: Object.freeze([]), whens: new Set<string>(), pressed: Object.freeze({}) });
 // A body's kit from the ids it holds: { ids, mods: { key: fraction }, perks: { 'when/then': level numbers },
 // powers: [{ id, when, then, once, action, key, v: level numbers }], whens: the triggers it must hear (abilityReport),
 // pressed: { key: { id, then, power (true: settled where the enemies are), v } }, one a key: the first held }.
-function abilityKit(held) {
+function abilityKit(held: readonly string[] | null | undefined): Kit {
   const ids = (held || []).filter(id => Object.hasOwn(ABILITY_BY_ID, id));
   if (!ids.length) return NO_KIT;
-  const mods = { ...NO_MODS }, perks = {}, powers = [], whens = new Set(), pressed = {};
+  const mods: Record<string, number> = { ...NO_MODS }, perks: Record<string, Level> = {}, powers: Power[] = [], whens = new Set<string>(), pressed: Record<string, PressedSlot> = {};
   for (const id of new Set(ids)) {
-    const b = ABILITY_BY_ID[id], v = abilityAt(b, abilityLevel(b, ids));
+    const b = ABILITY_BY_ID[id] as AbilityDef, v = abilityAt(b, abilityLevel(b, ids));
     if (b.key) {   // a key's ability: fired by its key only (a second one for the same key, never offered, is idle)
-      if (!pressed[b.key]) pressed[b.key] = Object.freeze({ id: b.id, then: (b.perk || b.power).then, power: !!b.power, v });
+      if (!pressed[b.key]) pressed[b.key] = Object.freeze({ id: b.id, then: (b.perk || b.power)!.then, power: !!b.power, v });
       if (b.perk && pressed[b.key].id === b.id && GUARD_CLAIMED.has(b.perk.then)) whens.add('press');   // the server must hear of a vanish or a pool
       if (b.perk && pressed[b.key].id === b.id && b.perk.then === 'ward') whens.add('ward');   // the bounce, settled where the enemies are
       if (b.perk && pressed[b.key].id === b.id && b.perk.then === 'wait') whens.add('answer');   // the answering cut
@@ -620,14 +620,14 @@ function abilityKit(held) {
       if (b.power.when === 'castUltimate') whens.add('press');   // Fourfold: heard as the Ultimate's press
     }
   }
-  for (const key of Object.keys(mods)) if (ABILITY_MODS[key] === 'less') mods[key] = Math.min(mods[key], 1);
+  for (const key of Object.keys(mods)) if ((ABILITY_MODS as Record<string, string>)[key] === 'less') mods[key] = Math.min(mods[key], 1);
   return Object.freeze({ ids: Object.freeze(ids), mods: Object.freeze(mods), perks: Object.freeze(perks), powers: Object.freeze(powers), whens, pressed: Object.freeze(pressed) });
 }
 // How much a kit of `held` ids weighs on a fight (CONFIG.swift.might): each pick (a level) of an ability adds its rarity's
 // might. Boss Rush's par is divided by 1 + the party's.
-function kitMight(held) {
+function kitMight(held: readonly string[] | null | undefined) {
   let n = 0;
-  for (const id of held || []) { const b = Object.hasOwn(ABILITY_BY_ID, id) && ABILITY_BY_ID[id]; if (b) n += CONFIG.swift.might[b.rarity] || 0; }
+  for (const id of held || []) { const b = Object.hasOwn(ABILITY_BY_ID, id) && ABILITY_BY_ID[id]; if (b) n += (CONFIG.swift.might as Record<string, number>)[b.rarity] || 0; }
   return n;
 }
 // A body's perk clocks (on the Player; the server keeps one per person): s since it last lost health (`calm`, reset
@@ -640,18 +640,18 @@ function kitMight(held) {
 // (`mark`, `markT`).
 // Batch 8's: Iron Root's s left with its level (`rooted`, `rootV`), Unbroken's (`undying`), Vanishing Step's (`vanish`),
 // Ember Mail's plates and s left (`plates`, `mail`). Batch 9's: Mirror Ward's s left (`ward`), Waiting Blade's (`wait`).
-const abilityPerkState = () => ({ calm: 0, vengeance: 0, bastion: 0, streak: 0, moon: 0, moonV: null, mercy: 0, stance: 0,
+const abilityPerkState = (): PerkState => ({ calm: 0, vengeance: 0, bastion: 0, streak: 0, moon: 0, moonV: null, mercy: 0, stance: 0,
   charge: { strike: 0, guard: 0, summon: 0, ultimate: 0 }, bank: 0, ring: 0, veil: 0, iron: 0, hunt: 0, glint: 0, burn: 0, burnV: null, step: 0,
   unshaken: 0, mark: null, markT: 0, rooted: 0, rootV: null, undying: 0, vanish: 0, plates: 0, mail: 0, ward: 0, wait: 0, ink: 0, oath: 0 });
 // Losing health (any blow, a burn, a fall): the perks that wait for it. With the `body` (its owner's), the rares' cues:
 // Vengeance's blade lit (`hurt/armed`), Bloodthirst's motes scattered (`streak/lost`).
-function abilityHurt(kit, st, body) {
+function abilityHurt(kit: Kit, st: PerkState, body?: AbilityBody | null) {
   if (body && st.streak > 0 && kit.perks['streak/heal']) events.emit('abilityPerk', { body, perk: 'streak/lost' });
   st.calm = 0; st.streak = 0;
   const v = kit.perks['hurt/empower'];
   if (v) { st.vengeance = v.window; if (body) events.emit('abilityPerk', { body, perk: 'hurt/armed' }); }
 }
-function abilityClocks(st, dt) {
+function abilityClocks(st: PerkState, dt: number) {
   st.step = Math.max(0, st.step - dt); st.calm += dt; st.vengeance = Math.max(0, st.vengeance - dt); st.bastion = Math.max(0, st.bastion - dt); st.moon = Math.max(0, st.moon - dt); st.mercy = Math.max(0, st.mercy - dt);
   st.stance = Math.max(0, st.stance - dt); st.ring = Math.max(0, st.ring - dt); st.iron = Math.max(0, st.iron - dt); st.hunt = Math.max(0, st.hunt - dt);
   st.unshaken = Math.max(0, st.unshaken - dt); st.rooted = Math.max(0, st.rooted - dt); st.undying = Math.max(0, st.undying - dt);
@@ -661,7 +661,7 @@ function abilityClocks(st, dt) {
 }
 // A deflect, on the deflecting body (js/combat.js; a bot's on the server): Iron Mercy's heal, Ringing Steel's bank,
 // Kindling's cue. (Kindling's points go with the deflect's own: abilityKeysFor.)
-function abilityParried(p, target) {
+function abilityParried(p: AbilityBody, target: AbilityFoe | null) {
   const P = p.kit.perks, st = p.perk;
   const mercy = P['parry/heal'];   // Iron Mercy (a crate's)
   if (mercy && st.mercy <= 0) { st.mercy = mercy.cooldown; abilityHeal(p, mercy.heal, 'parry/heal', target); }
@@ -672,10 +672,10 @@ function abilityParried(p, target) {
 // The blow a body lands on `e`, with its kit: damage raised, and the one-shot perks it carries spent.
 // Returns `strike` itself when nothing changes it. `strike.riposte` (a counter) adds Cold Riposte. The raised blow says
 // which rares raised it, for their cues: `venge` (Vengeance), `calm` (Patience), `cracked` (Opportunist), `marked` (Hunting Call).
-function abilityStrike(kit, st, e, strike) {
+function abilityStrike(kit: Kit, st: PerkState | null, e: AbilityFoe, strike: Strike): Strike {
   if (kit === NO_KIT && !(st && st.moon > 0)) return strike;
   const m = kit.mods, P = kit.perks;
-  let more = m.damage + (strike.riposte ? m.riposte : 0), spent = 0, glint = false, venge = false, calmed = false, cracked = false, marked = false;
+  let more = m.damage + (strike.riposte ? m.riposte : 0), spent = 0, glint = false, venge = false, calmed = false, cracked = false, marked: number | false = false;
   if (P['cracked/damage'] && e.cracks > 0) { more += P['cracked/damage'].damage; cracked = true; }
   if (st) {
     const hurt = P['hurt/empower'], calm = P['unhurt/empower'];
@@ -689,7 +689,7 @@ function abilityStrike(kit, st, e, strike) {
   }
   if (!more) return strike;
   // Glint's own spend is told as its own cue (common-fx), not as the rares' empower.
-  const out = { ...strike, damage: strike.damage * (1 + more), empowered: spent > (glint ? 1 : 0) };
+  const out: Strike = { ...strike, damage: strike.damage * (1 + more), empowered: spent > (glint ? 1 : 0) };
   if (glint) out.glint = true;
   if (venge) out.venge = true;
   if (calmed) out.calm = true;
@@ -698,22 +698,22 @@ function abilityStrike(kit, st, e, strike) {
   return out;
 }
 // A raised blow that was blocked never landed: Hunting Call's mark it spent is the enemy's again.
-function abilityBlocked(st, e, strike) { if (strike.marked && st) { st.mark = e; st.markT = strike.marked; } }
+function abilityBlocked(st: PerkState | null, e: AbilityFoe, strike: Strike) { if (strike.marked && st) { st.mark = e; st.markT = strike.marked; } }
 // Night Owl: a weapon blow (a light, a heavy, a counter, a plunge: not a power's or a summon's) on an enemy an owl marked
 // does the mark's `mul` more, whoever lands it (`owl`: the mark it bursts). Settled where the enemies are owned.
-function abilityOwlStrike(e, strike) {
+function abilityOwlStrike(e: AbilityFoe | null, strike: Strike): Strike {
   const m = e && e.owlMark;
   return m && !strike.power ? { ...strike, damage: strike.damage * (1 + m.mul), owl: m } : strike;
 }
 // That blow landed (`res`: its takeHit's): the mark bursts, told to every browser (`owlBurst`). A blocked blow keeps it.
-function abilityOwlLanded(e, strike, res) {
+function abilityOwlLanded(e: AbilityFoe, strike: Strike, res: { blocked?: boolean } | null) {
   if (!strike.owl || (res && res.blocked) || e.owlMark !== strike.owl) return;
   e.owlMark = null;
   const m = strike.owl;
   events.emit('abilityPower', { power: m.power, then: 'owlBurst', holder: m.holder, body: null, enemy: e, x: e.x, y: e.y, z: e.z, v: m.v });
 }
 // A blow this body landed (not blocked): Bloodthirst's count, and the Blood Moon's drink. Returns the health it healed.
-function abilityLanded(p, strike) {
+function abilityLanded(p: AbilityBody, strike: Strike) {
   const kit = p.kit, st = p.perk, v = kit.perks['streak/heal'];
   let heal = 0;
   if (st.moon > 0 && st.moonV) heal += strike.damage * st.moonV.drain;
@@ -725,7 +725,7 @@ function abilityLanded(p, strike) {
 // A trigger on a body (`when`, an ABILITY_POWERS when or a perk's dodge): told to whoever settles it. A server bot
 // sets `onAbility` (its powers run at once); online, the browser claims it from the server (multiplayer.js); alone,
 // it runs here.
-function abilityReport(body, when, ctx) {
+function abilityReport(body: AbilityBody, when: string, ctx: PowerCtx) {
   if (!body.kit || !body.kit.whens.has(when)) return;
   if (body.onAbility) body.onAbility(when, ctx);
   else if (typeof late.multiplayer !== 'undefined' && late.multiplayer.active()) late.multiplayer.abilityClaim(when, ctx);
@@ -747,65 +747,67 @@ const DELAYED = new Set(['inkWorld', 'phoenix', 'dragon','beam', 'iceLotus', 'bo
 const abilityPowers = (() => {
   // The powers still striking (lightning, blades, a pyre, a twin's echo): { pw, holder, enemy, left, next, n }, an echo
   // with its own `damage` and `twin`.
-  const running = [];
+  const running: Running[] = [];
   // Batch 6's strikes still on their way to the ground: a line of spikes running out { pw, holder, x, y, z, ux, uz,
   // reach, width, speed, front, damage, hit (the enemies it has wounded) }, or a marked spot { pw, holder, x, y, z,
   // radius, next, damage }. Batch 7's: a thrown blade { pw, holder, x, y, z, ux, uz, len, t, time, width, passes, damage,
   // hit (a set a pass) }, or a stance { pw, holder, body, enemy, key, hold, stance, damage, reach, beat, marked (once drawn) }.
-  const ahead = [];
+  const ahead: Ahead[] = [];
   // A held strike's holder still standing where it pressed, unhurt (`hold`: its { x, z, hp } then).
-  function holding(holder, body, hold) {
+  function holding(holder: Holder, body: PowerBody | null | undefined, hold: Hold) {
     const b = (api.bodyOf && api.bodyOf(holder)) || body;
     if (!b || (b.alive && !b.alive()) || (b.hp ?? hold.hp) < hold.hp - 1e-6) return false;
     return Math.hypot(b.x - hold.x, b.z - hold.z) <= CONFIG.abilities.rootSlip;
   }
-  const ready = new Map();   // holder + '/' + ability id -> the clock time it may fire again (Infinity: once, spent)
-  const waiting = new Map();   // holder + '/' + ability id -> { holder, pw, body }: a low-health summon kept out by another
-  const counts = new Map();   // holder + '/' + ability id -> blows landed toward a `hits` power
-  const ghosts = new Map();   // holder -> Echoing Blade's armed echoes: { pw, left, until }
+  const ready = new Map<string, number>();   // holder + '/' + ability id -> the clock time it may fire again (Infinity: once, spent)
+  const waiting = new Map<string, { holder: Holder; pw: Power; body: PowerBody; kit: Kit }>();   // holder + '/' + ability id -> { holder, pw, body }: a low-health summon kept out by another
+  const counts = new Map<string, number>();   // holder + '/' + ability id -> blows landed toward a `hits` power
+  const ghosts = new Map<Holder, { pw: Power; left: number; until: number }>();   // holder -> Echoing Blade's armed echoes: { pw, left, until }
   // holder -> a summon still out: { kind, pw, body, until, n (its blows so far), x, y, z, yaw, enemy, wait (s until it
   // has arrived), bite (s to its next bite), drew (it has drawn its enemy's eye), lure (the enemy it draws now),
   // lureUntil, decoy (what that enemy fights: its place, never hurt) }.
-  const summons = new Map();
+  const summons = new Map<Holder, Summon>();
   let clock = 0;
   // holder -> Ash Husk's husk: { pw, holder, x, y, z, yaw, until, lure (the enemy it draws), drawing, began (that enemy's
   // attack on it has started: one attack only), decoy (what that enemy fights, and what its blows must meet to burst it) }.
-  const husks = new Map();
-  const summonOf = holder => { const s = summons.get(holder); return s && s.until > clock ? s : null; };
-  const twinOf = holder => { const s = summonOf(holder); return s && s.kind === 'twin' ? s : null; };
+  const husks = new Map<Holder, Husk>();
+  const summonOf = (holder: Holder) => { const s = summons.get(holder); return s && s.until > clock ? s : null; };
+  const twinOf = (holder: Holder) => { const s = summonOf(holder); return s && s.kind === 'twin' ? s : null; };
   // The decoy enemy `e` fights instead of a player while a summon draws it (null: none).
-  function decoy(e) {
+  function decoy(e: AbilityFoe) {
     for (const h of husks.values()) if (h.lure === e && h.drawing) return h.decoy;
     for (const s of summons.values()) if (s.lure === e) return s.decoy;
     return null;
   }
   // `bodyOf(holder)`: the holder's body now (the server's, whose bodies are remade each pose); else the one it was called with.
   // `perkOf(holder)`: the holder's perk clocks where its body carries none (the server's persons: Hunting Call's mark).
-  const api = { trigger, tick, reset, twinOf, summonOf, decoy, credit: null, bodyOf: null, perkOf: null, running, ahead, husks };
+  const api = { trigger, tick, reset, twinOf, summonOf, decoy, credit: null as ((holder: Holder, e: AbilityFoe, amount: number) => void) | null,
+    bodyOf: null as ((holder: Holder) => PowerBody | null) | null, perkOf: null as ((holder: Holder) => PerkState | null) | null, running, ahead, husks };
   function reset() { for (const o of late.Game.enemies || []) o.owlMark = null; abilityPools.clear(); abilityDomes.clear(); husks.clear(); running.length = 0; ahead.length = 0; ready.clear(); counts.clear(); summons.clear(); waiting.clear(); ghosts.clear(); clock = 0; }
   // A power's blow: magic, so it comes from behind the enemy's facing (a shield never takes it). Never a counter: the
   // Finishing Blow is the holder's to earn.
-  function wound(e, damage, holder, power) {
+  function wound(e: AbilityFoe, damage: number, holder: Holder, power: string) {
     if (!e.alive() || e.invulnerable() || e.netExec || e.state === ES.EXECUTED) return;
     const strike = { attackId: power, air: false, riposte: false, rollOnly: false, shove: false, charge: 0, damage, poise: damage,
       knock: 0, destined: false, hitstop: 0, power: true };
     const from = { x: e.x - Math.sin(e.yaw), y: e.y, z: e.z - Math.cos(e.yaw) };
+    // @ts-expect-error -- `res` is never read; kept as it was (typing changes nothing that runs)
     const hp = e.hp, res = e.takeHit(strike, from);
     if (!Number.isFinite(e.hp)) e.hp = hp;
     if (api.credit) api.credit(holder, e, hp - e.hp);
   }
-  const near = (e, x, y, z, r) => e.alive() && Math.hypot(e.x - x, e.z - z) - e.radius <= r && Math.abs(e.y - y) <= CONFIG.height.reach;
+  const near = (e: AbilityFoe, x: number, y: number, z: number, r: number) => e.alive() && Math.hypot(e.x - x, e.z - z) - e.radius <= r && Math.abs(e.y - y) <= CONFIG.height.reach;
   // `ctx`: { enemy } (the one parried, struck, broken or dodged), { x, y, z } (where), { action } (a jump attack's
   // input), { strike } (a landed blow's, for `hits`: what a twin echoes), { key } (a press: that key's power only),
   // { yaw } (the holder's facing, where its body carries none: the server's), { over } (a press: Overcharge's share past full).
-  function trigger(holder, body, kit, when, ctx = {}) {
+  function trigger(holder: Holder, body: PowerBody | null, kit: Kit, when: string, ctx: PowerCtx = {}) {
     if (when === 'ward' || when === 'answer') { guardAnswer(holder, body, kit, when, ctx); return; }
     if (when === 'hits') { echo(holder, body, ctx.enemy, ctx.strike); shadeEcho(holder, body, ctx.enemy, ctx.strike); burn(holder, body, kit, ctx.enemy); ghost(holder, body, kit, ctx.enemy); ink(holder, body, kit, ctx.enemy, ctx.strike); }
     if (when === 'parry') oathTurn(holder, body, kit, ctx.enemy);
     if (when === 'press' && ctx.key === 'ultimate' && kit.pressed && kit.pressed.ultimate) trigger(holder, body, kit, 'castUltimate', {});   // Fourfold
     // A press arms Echoing Blade at once; Quick Draw's only at its draw (a stance cut short gives its charge back, so
     // arming at the press would re-arm the echoes for free).
-    if (when === 'press') { const s = kit.pressed && kit.pressed[ctx.key]; if (!(s && s.power && s.then === 'iai')) cast(holder, body, kit, ctx); }
+    if (when === 'press') { const s = kit.pressed && kit.pressed[ctx.key!]; if (!(s && s.power && s.then === 'iai')) cast(holder, body, kit, ctx); }
     for (let pw of kit.powers) {
       if (pw.when !== when || (pw.action && pw.action !== ctx.action) || (pw.key && pw.key !== ctx.key)) continue;
       const key = holder + '/' + pw.id;
@@ -820,14 +822,14 @@ const abilityPowers = (() => {
         if (n < pw.v.hits) continue;
       }
       if (pw.when === 'low' && !(body && body.hp > 0 && body.hp <= body.maxHp * pw.v.below)) continue;
-      if (pw.when === 'press' && ctx.over > 0) pw = overcharged(pw, kit, ctx.over);
+      if (pw.when === 'press' && ctx.over! > 0) pw = overcharged(pw, kit, ctx.over!);
       if (fire(pw, holder, body, ctx, kit)) { ready.set(key, pw.once ? Infinity : clock + (pw.v.cooldown || 0)); if (hits) counts.set(key, 0); }
       else if (pw.when === 'low' && SUMMONS.has(pw.then) && body) waiting.set(key, { holder, pw, body, kit });   // low is told once: it waits its turn
     }
   }
   // A summon of another kind holds the field: this one may not come yet. A pressed one is its holder's choice: it
   // sends the other away (and the enemy that one drew is free).
-  function blocked(holder, pw) {
+  function blocked(holder: Holder, pw: Power) {
     const s = summons.get(holder);
     if (pw.when === 'press') { if (s && (s.kind !== pw.then || s.until <= clock)) summons.delete(holder); return false; }
     return !!s && (s.until > clock ? s.kind !== pw.then : !!s.lure);
@@ -835,27 +837,27 @@ const abilityPowers = (() => {
   // Two holders' summons of one kind stand apart (PLAN R3): a new one takes the first turn of
   // CONFIG.abilities.summons.spread (rad, added to its flank) that no other holder's live summon of that kind has; a
   // renewed one keeps its own. The Seven stand in their ring. The call's event carries it to every browser's drawing.
-  function spreadFor(holder, kind) {
+  function spreadFor(holder: Holder, kind: string) {
     const own = summons.get(holder), turns = CONFIG.abilities.summons.spread;
     if (own && own.kind === kind && own.until > clock) return own.spread || 0;
     if (kind === 'seven') return 0;
-    const taken = new Set();
+    const taken = new Set<number>();
     for (const [h, o] of summons) if (h !== holder && o.kind === kind && o.until > clock) taken.add(o.spread || 0);
     for (let round = 0; round < 16; round++) for (const t of turns) if (!taken.has(t + round * 0.8)) return t + round * 0.8;   // a fifth holder's: between them
     return 0;
   }
   // Every enemy within `width` m of the line from (fx, fz) along (ux, uz) for `reach` m, near height `fy` (`also`: struck anyway).
-  function line(fx, fy, fz, ux, uz, reach, width, damage, holder, id, also = null) {
+  function line(fx: number, fy: number, fz: number, ux: number, uz: number, reach: number, width: number, damage: number, holder: Holder, id: string, also: AbilityFoe | null = null) {
     for (const o of late.Game.enemies) {
       if (!o.alive() || Math.abs(o.y - fy) > CONFIG.height.reach) continue;
       const along = (o.x - fx) * ux + (o.z - fz) * uz, off = Math.abs((o.x - fx) * uz - (o.z - fz) * ux);
       if (o === also || along >= -o.radius && along <= reach + o.radius && off <= width + o.radius) wound(o, damage, holder, id);
     }
   }
-  function fire(pw, holder, body, ctx, kit = null) {
+  function fire(pw: Power, holder: Holder, body: PowerBody | null, ctx: PowerCtx, kit: Kit | null = null) {
     const v = pw.v, at = body || ctx.enemy;
     if (!at) return false;
-    const x = ctx.x ?? at.x, y = ctx.y ?? at.y, z = ctx.z ?? at.z, e = ctx.enemy || null, enemies = late.Game.enemies;
+    const x = ctx.x ?? at.x, y = ctx.y ?? at.y, z = ctx.z ?? at.z, e = (ctx.enemy || null)!, enemies = late.Game.enemies;   // e: every power that reads it needs one (ON_ENEMY, below)
     if (ON_ENEMY.has(pw.then) && !(e && e.alive())) return false;
     if (SUMMONS.has(pw.then) && blocked(holder, pw)) return false;
     if (pw.then === 'afterimage' && Math.hypot(e.x - x, e.z - z) - (e.radius || 0) > CONFIG.abilities.commons.imageReach) return false;   // out of the copy's reach
@@ -866,7 +868,7 @@ const abilityPowers = (() => {
     // Thunder God Step's line says how many it cut (`crossed`), or that it is cooling (`idle`): drawn the same either way.
     const cut = pw.then === 'lightningDash' && path && !ctx.idle ? dashCrossed(path.from, path.to, enemies) : null;
     const spread = SUMMONS.has(pw.then) ? spreadFor(holder, pw.then) : undefined;
-    events.emit('abilityPower', { power: pw.id, then: pw.then, holder, body, enemy: e, x, y, z, v, path, flight, yaw: ctx.yaw, over: ctx.over > 0 ? ctx.over : undefined, spread,
+    events.emit('abilityPower', { power: pw.id, then: pw.then, holder, body, enemy: e, x, y, z, v, path, flight, yaw: ctx.yaw, over: ctx.over! > 0 ? ctx.over : undefined, spread,
       idle: ctx.idle || undefined, crossed: cut ? cut.length : undefined, boss: cut ? cut.some(o => o.isBoss()) || undefined : undefined,
       first: pw.then === 'shadeClone' && !hostOut(holder) || undefined });   // a shade host's first clone (its camera kick, its impact frame)
     switch (pw.then) {
@@ -874,7 +876,7 @@ const abilityPowers = (() => {
       case 'flare': case 'spark': case 'lick': case 'molten': case 'thorns': wound(e, v.damage, holder, pw.id); break;
       case 'burnHits': if (body && body.perk) { body.perk.burn = v.hits; body.perk.burnV = v; } break;   // a new Finishing Blow renews the count
       case 'shards': running.push({ pw, holder, body, enemy: e, left: 1, next: CONFIG.abilities.commons.shardDelay, n: 0 }); break;
-      case 'reflect': running.push({ pw, holder, body, enemy: e, left: 1, next: flight, n: 0 }); break;
+      case 'reflect': running.push({ pw, holder, body, enemy: e, left: 1, next: flight!, n: 0 }); break;
       case 'whirl': for (const o of enemies) if (near(o, x, y, z, CONFIG.abilities.commons.whirlRadius)) wound(o, v.damage, holder, pw.id); break;
       case 'lateCut': running.push({ pw, holder, body, enemy: e, left: 1, next: CONFIG.abilities.commons.lateCut, n: 0 }); break;
       case 'afterimage': running.push({ pw, holder, body, enemy: e, left: 1, next: CONFIG.abilities.commons.imageDelay, n: 0, x, y, z }); break;
@@ -896,7 +898,7 @@ const abilityPowers = (() => {
         break;
       }
       case 'fist': case 'risingFire': {   // where the enemy stands now, a beat later
-        const S = CONFIG.abilities[pw.then];
+        const S = CONFIG.abilities[pw.then as 'fist' | 'risingFire'];
         ahead.push({ pw, holder, x: e.x, y: e.y, z: e.z, radius: S.radius, next: S.delay, damage: v.damage });
         break;
       }
@@ -948,11 +950,11 @@ const abilityPowers = (() => {
       case 'refillKeys': running.push({ pw, holder, body, kit, enemy: null, left: 1, next: CONFIG.abilities.refill.delay, n: 0, refill: true }); break;
       case 'twin': case 'hound': case 'guardian': case 'lancer': case 'fox': case 'lantern': case 'crows': case 'archer': case 'hawk': case 'owl':
       case 'ronin': case 'serpent': case 'puppet': case 'bear': case 'mantis': case 'seven': {
-        const out = pw.then === 'seven' ? null : summonOf(holder), from = out || at, K = CONFIG.abilities.summons;   // the Seven always rise afresh
-        const s = { kind: pw.then, pw, body, until: clock + v.time, n: out ? out.n : 0, x: from.x, y: from.y, z: from.z, yaw: from.yaw || 0,
+        const out = pw.then === 'seven' ? null : summonOf(holder), from = out || at, K = CONFIG.abilities.summons as SummonTable;   // the Seven always rise afresh
+        const s: Summon = { kind: pw.then, pw, body, until: clock + v.time, n: out ? out.n : 0, x: from.x, y: from.y, z: from.z, yaw: from.yaw || 0,
           enemy: e, wait: out ? 0 : summonArrive(pw.then), bite: 0, drew: out ? out.drew : false, parried: !!(out && out.parried), lure: out ? out.lure : null, lureUntil: out ? out.lureUntil : 0, decoy: null,
           age: out ? out.age : 0, shots: (out && out.shots) || [], spread: spreadFor(holder, pw.then) };
-        if (K[pw.then].rises && !out) summonStep(s, foeOf(s), body, 60);   // a twin or a guardian rises where it stands; a hound or a lancer runs there
+        if (K[pw.then as string].rises && !out) summonStep(s, foeOf(s), body, 60);   // a twin or a guardian rises where it stands; a hound or a lancer runs there
         else if (!out) summonStart(s, foeOf(s), body);   // a lancer from the arena's edge
         s.mark = !!(kit && kit.perks['summonHit/empower']);   // Hunting Call: its blows mark the enemy
         s.decoy = { decoy: true, holder, x: s.x, y: s.y, z: s.z, radius: K.radius, height: K[pw.then].height, state: null, alive: () => true, isAttacking: () => false };
@@ -968,7 +970,7 @@ const abilityPowers = (() => {
       case 'iceLotus': running.push({ pw, holder, enemy: e, left: Math.round(v.time / v.every), next: CONFIG.abilities.ult.lotus, n: 0, pin: true }); break;
       case 'tempest': running.push({ pw, holder, enemy: e, left: Math.round(v.time / v.every), next: CONFIG.abilities.ult.tempest, n: 0, x: e.x, y: e.y, z: e.z, storm: true }); break;
       case 'greatWave': {   // the box's foot where it was pressed, aimed at the enemy pressed on, else along the holder's facing
-        const from = body || ctx, yaw = ctx.yaw ?? (body && body.yaw) ?? 0;
+        const from = (body || ctx) as { x: number; z: number }, yaw = ctx.yaw ?? (body && body.yaw) ?? 0;   // no body: the press tells its place
         let ux = Math.sin(yaw), uz = Math.cos(yaw);
         if (e && e.alive()) { const dx = e.x - from.x, dz = e.z - from.z, l = Math.hypot(dx, dz); if (l > 1e-6) { ux = dx / l; uz = dz / l; } }
         running.push({ pw, holder, body, enemy: null, left: 1, next: CONFIG.abilities.ult.wave, n: 0, x, y, z, ux, uz, wave: true });
@@ -993,7 +995,7 @@ const abilityPowers = (() => {
       }
       case 'bellToll': running.push({ pw, holder, body, enemy: e, left: 2, next: CONFIG.abilities.story.bell, n: 0, bell: true }); break;
       case 'scarfBlade': case 'worldCut': case 'colossus': case 'legion': {   // aimed at the enemy pressed at, else along the holder's facing; fixed now
-        const from = body || ctx, yaw = ctx.yaw ?? (body && body.yaw) ?? 0;
+        const from = (body || ctx) as { x: number; z: number }, yaw = ctx.yaw ?? (body && body.yaw) ?? 0;   // no body: the press tells its place
         let ux = Math.sin(yaw), uz = Math.cos(yaw);
         if (e && e.alive()) { const dx = e.x - from.x, dz = e.z - from.z, l = Math.hypot(dx, dz); if (l > 1e-6) { ux = dx / l; uz = dz / l; } }
         const U = CONFIG.abilities.ult;
@@ -1026,19 +1028,19 @@ const abilityPowers = (() => {
     return true;
   }
   // The heaviest blow enemy `e` can deal (its attacks' hits, raised by its damage): what a claimed bounce is held to.
-  const HEAVIEST = new WeakMap();
-  function heaviest(e) {
+  const HEAVIEST = new WeakMap<FoeDef, number>();
+  function heaviest(e: AbilityFoe) {
     const def = e.baseDef || e.def;
     if (!HEAVIEST.has(def)) {
       let most = 0;
       for (const a of def.attacks || []) for (const h of (a && a.hits) || []) most = Math.max(most, h.damage || a.damage || 0);   // (phases name these by id)
       HEAVIEST.set(def, most);
     }
-    return HEAVIEST.get(def) * (e.damageMul || 1);
+    return HEAVIEST.get(def)! * (e.damageMul || 1);
   }
   // Mirror Ward's bounce (`ward`: `ctx.damage`, the blow it took, held to the enemy's heaviest) or Waiting Blade's
   // answering cut (`answer`), on the enemy whose blow it was. Each a Guard perk's: its numbers are the pressed slot's.
-  function guardAnswer(holder, body, kit, when, ctx) {
+  function guardAnswer(holder: Holder, body: PowerBody | null, kit: Kit, when: string, ctx: PowerCtx) {
     const then = when === 'ward' ? 'ward' : 'wait', e = ctx.enemy;
     const slot = kit.pressed && Object.values(kit.pressed).find(q => !q.power && q.then === then);
     if (!slot || !e || !e.alive()) return;
@@ -1072,7 +1074,7 @@ const abilityPowers = (() => {
     }
   }
   // Hundred Suns: the sheets round finished enemy `e` (or the place it fell), the first cut along the line to the holder.
-  function suns(pw, holder, body, e, x, y, z) {
+  function suns(pw: Power, holder: Holder, body: PowerBody | null, e: AbilityFoe | null, x: number, y: number, z: number) {
     const S = CONFIG.abilities.suns, cuts = CONFIG.finisher.steps, v = pw.v, at = e || { x, y, z, radius: 1 };
     const a0 = body ? Math.atan2(body.z - at.z, body.x - at.x) : 0, r0 = at.radius || 1;
     for (let k = 0; k < v.strikes; k++) {
@@ -1087,9 +1089,9 @@ const abilityPowers = (() => {
   }
   // Shade Host: a perfect dodge adds a clone to its holder's host (a summon slot of kind `shadeClone`) where the holder stood,
   // at the first free place of `flanks`; with `most` out, the oldest is renewed instead. A host is one summon.
-  function shade(pw, holder, body, e, x, y, z) {
+  function shade(pw: Power, holder: Holder, body: PowerBody | null, e: AbilityFoe | null, x: number, y: number, z: number) {
     const v = pw.v, K = CONFIG.abilities.summons;
-    let s = summonOf(holder);
+    let s = summonOf(holder) as ShadeHost | null;   // replaced below unless it is a host
     if (!s || s.kind !== 'shadeClone') {
       s = { kind: 'shadeClone', pw, body, until: 0, n: 0, x, y, z, yaw: (body && body.yaw) || 0, enemy: e, wait: 0, bite: 0, drew: true, parried: false,
         lure: null, lureUntil: 0, decoy: null, age: 0, shots: [], clones: [], spread: spreadFor(holder, 'shadeClone') };
@@ -1097,28 +1099,28 @@ const abilityPowers = (() => {
       summons.set(holder, s);
     }
     s.pw = pw; s.body = body || s.body; if (e) s.enemy = e;
-    let c;
+    let c: ShadeClone;
     if (s.clones.length >= v.most) c = s.clones.reduce((a, b) => (a.until <= b.until ? a : b));
     else {
       const used = new Set(s.clones.map(q => q.slot));
       let slot = 0; while (used.has(slot)) slot++;
-      c = { kind: 'shadeClone', slot, flank: K.shadeClone.flanks[slot % K.shadeClone.flanks.length], spread: s.spread, x, z, yaw: (body && body.yaw) || 0 };
+      c = { kind: 'shadeClone', slot, flank: K.shadeClone.flanks[slot % K.shadeClone.flanks.length], spread: s.spread, x, z, yaw: (body && body.yaw) || 0 } as ShadeClone;   // its `until` follows
       s.clones.push(c);
     }
     c.until = clock + v.time;
     s.until = Math.max(...s.clones.map(q => q.until));
     return true;
   }
-  function hostOut(holder) { const s = summonOf(holder); return !!s && s.kind === 'shadeClone' && s.clones.some(c => c.until > clock); }
+  function hostOut(holder: Holder) { const s = summonOf(holder); return !!s && s.kind === 'shadeClone' && s.clones!.some(c => c.until > clock); }
   // Every clone of a host out for `holder` strikes `e` as they did, a beat later: `share` of the blow each (`clone`: its place).
-  function shadeEcho(holder, body, e, strike) {
+  function shadeEcho(holder: Holder, body: PowerBody | null, e: AbilityFoe | null | undefined, strike: Strike | undefined) {
     const s = summonOf(holder);
     if (!s || s.kind !== 'shadeClone' || !e || !strike || !e.alive()) return;
-    for (const c of s.clones) if (c.until > clock)
+    for (const c of s.clones!) if (c.until > clock)
       running.push({ pw: s.pw, holder, body, enemy: e, left: 1, next: CONFIG.abilities.summons.shadeClone.delay, n: 0, damage: strike.damage * s.pw.v.share, twin: s, clone: c.slot });
   }
   // Bitter Draught: a landed blow of a holder whose blade burns burns `e` too, one flame spent (`strike`: its number).
-  function burn(holder, body, kit, e) {
+  function burn(holder: Holder, body: PowerBody | null, kit: Kit, e: AbilityFoe | null | undefined) {
     const st = body && body.perk;
     if (!st || !(st.burn > 0) || !st.burnV || !e || !e.alive()) return;
     const pw = kit.powers.find(q => q.then === 'burnHits'), v = st.burnV;
@@ -1128,13 +1130,13 @@ const abilityPowers = (() => {
     wound(e, v.damage, holder, pw.id);
   }
   // Overcharge: a copy of pressed power `pw` with its `damage` raised by the share `over` past full (made once a press).
-  function overcharged(pw, kit, over) {
+  function overcharged(pw: Power, kit: Kit, over: number): Power {
     const by = abilityOverBy(kit, over);
     return by > 1 && pw.v.damage ? { ...pw, v: Object.freeze({ ...pw.v, damage: pw.v.damage * by }) } : pw;
   }
   // Echoing Blade: a key fired arms the holder's echoes (`hits` of them, for CONFIG.abilities.echo.keep s; a new press
   // re-arms, never adds). Told with no enemy: every browser draws the glints round its holder's hand.
-  function cast(holder, body, kit, ctx) {
+  function cast(holder: Holder, body: PowerBody | null, kit: Kit, ctx: PowerCtx) {
     const pw = kit.powers.find(q => q.when === 'cast' && q.then === 'ghostBlade');
     if (!pw) return;
     ghosts.set(holder, { pw, left: pw.v.hits, until: clock + CONFIG.abilities.echo.keep });
@@ -1142,7 +1144,7 @@ const abilityPowers = (() => {
     events.emit('abilityPower', { power: pw.id, then: 'ghostBlade', holder, body, enemy: null, x: at.x, y: at.y, z: at.z, v: pw.v });
   }
   // A landed blow of a holder with echoes armed spends one: the same enemy is cut again `delay` s later (`strike`: its number).
-  function ghost(holder, body, kit, e) {
+  function ghost(holder: Holder, body: PowerBody | null, kit: Kit, e: AbilityFoe | null | undefined) {
     const g = ghosts.get(holder);
     if (!g || !e || !e.alive()) return;
     // Spent past its time, or the holder no longer has it: gone. Its numbers are the kit's now (a level-up counts).
@@ -1154,7 +1156,7 @@ const abilityPowers = (() => {
     running.push({ pw: g.pw, holder, body, enemy: e, left: 1, next: CONFIG.abilities.echo.delay, n, damage: g.pw.v.damage });
   }
   // Oath Guard: while its holder's `oath` clock runs, each blow it turned (a deflect) is answered with `damage` to `e`.
-  function oathTurn(holder, body, kit, e) {
+  function oathTurn(holder: Holder, body: PowerBody | null, kit: Kit, e: AbilityFoe | null | undefined) {
     const st = (api.perkOf && api.perkOf(holder)) || (body && body.perk), pw = kit.powers.find(q => q.then === 'oathShield');
     if (!st || !(st.oath > 0) || !pw || !e || !e.alive()) return;
     st.oathN = (st.oathN || 0) + 1;
@@ -1163,34 +1165,34 @@ const abilityPowers = (() => {
   }
   // The Bell's second toll on `e`: `damage`, but a boss with a phase after this one keeps every point past its phase line
   // (a mid-bar phase's `at`, else the empty bar its next phase refills): it reaches the line, never crosses it.
-  function bellBlow(e, damage) {
+  function bellBlow(e: AbilityFoe, damage: number) {
     if (!e.isBoss || !e.isBoss() || !e.phaseIds || e.lastPhase()) return damage;
-    const next = e.baseDef.phases[e.phaseIds[e.phase + 1]], line = next && next.at ? e.def.hp * next.at : 0;
+    const next = e.baseDef.phases![e.phaseIds[e.phase + 1]], line = next && next.at ? e.def.hp * next.at : 0;
     return Math.max(0, Math.min(damage, e.hp - line));
   }
   // World of Ink: while its holder's `ink` clock runs, a landed blow is painted again on `e` a beat later, `share` of it.
-  function ink(holder, body, kit, e, strike) {
+  function ink(holder: Holder, body: PowerBody | null, kit: Kit, e: AbilityFoe | null | undefined, strike: Strike | undefined) {
     const st = (api.perkOf && api.perkOf(holder)) || (body && body.perk), pw = kit.powers.find(q => q.then === 'inkWorld');
     if (!st || !(st.ink > 0) || !pw || !e || !strike || !e.alive() || !(strike.damage > 0)) return;
     running.push({ pw, holder, body, enemy: e, left: 1, next: CONFIG.abilities.ult.inkDelay, n: 0, damage: strike.damage * pw.v.share });
   }
   // A twin out for `holder` strikes `e` as they did, a beat later: `share` of the blow, with its own event.
-  function echo(holder, body, e, strike) {
+  function echo(holder: Holder, body: PowerBody | null, e: AbilityFoe | null | undefined, strike: Strike | undefined) {
     const t = twinOf(holder);
     if (!t || !e || !strike || !e.alive()) return;
     const v = t.pw.v;
     running.push({ pw: t.pw, holder, body, enemy: e, left: 1, next: ECHO_DELAY, n: 0, damage: strike.damage * v.share, twin: t });
   }
   // The enemy a summon fights: the one it was called on while it lives, else the nearest live one to its holder.
-  function foeOf(s) {
+  function foeOf(s: Summon) {
     if (s.enemy && s.enemy.alive() && late.Game.enemies.includes(s.enemy)) return s.enemy;
     const from = s.body || s;
-    let best = null, near = CONFIG.abilities.summons.near;
+    let best: AbilityFoe | null = null, near = CONFIG.abilities.summons.near;
     for (const e of late.Game.enemies) if (e.alive()) { const d = Math.hypot(e.x - from.x, e.z - from.z); if (d < near) { near = d; best = e; } }
     return (s.enemy = best);
   }
-  function summonTick(holder, s, dt) {
-    const v = s.pw.v, K = CONFIG.abilities.summons;
+  function summonTick(holder: Holder, s: Summon, dt: number) {
+    const v = s.pw.v, K = CONFIG.abilities.summons as SummonTable;
     const body = (api.bodyOf && api.bodyOf(holder)) || s.body;
     if (!body || (body.alive && !body.alive())) s.until = Math.min(s.until, clock);   // it goes with its holder
     else s.body = body;
@@ -1211,10 +1213,10 @@ const abilityPowers = (() => {
     s.age += dt;
     if (s.age > (K[s.kind].hold || 0)) summonStep(s, e, body, dt);   // a lancer forms where it starts before it charges
     if (e) s.y = e.y;
-    s.decoy.x = s.x; s.decoy.y = s.y; s.decoy.z = s.z;
+    s.decoy!.x = s.x; s.decoy!.y = s.y; s.decoy!.z = s.z;
     if (K[s.kind].coil && e) {   // a serpent is round its enemy: what it draws the eye to is its coil on its holder's side, never the enemy's own middle
       const dx = body ? body.x - e.x : Math.sin(e.yaw), dz = body ? body.z - e.z : Math.cos(e.yaw), l = Math.hypot(dx, dz) || 1, r = (e.radius || 1) + K[s.kind].gap;
-      s.decoy.x = e.x + dx / l * r; s.decoy.z = e.z + dz / l * r;
+      s.decoy!.x = e.x + dx / l * r; s.decoy!.z = e.z + dz / l * r;
     }
     if ((s.wait -= dt) > 0 || !e) return;
     // Arrived: it draws its enemy's eye once, when that enemy is between attacks and no other summon has it.
@@ -1248,10 +1250,10 @@ const abilityPowers = (() => {
       return;
     }
     // A hound bites, a guardian bashes, a lancer thrusts: whatever it is beside, every `every` s.
-    if (SUMMON_STRIKERS.has(s.kind) && (s.bite -= dt) <= 0 && Math.hypot(e.x - s.x, e.z - s.z) - (e.radius || 1) <= K[s.kind].reach) {
+    if (SUMMON_STRIKERS.has(s.kind) && (s.bite -= dt) <= 0 && Math.hypot(e.x - s.x, e.z - s.z) - (e.radius || 1) <= K[s.kind].reach!) {
       s.bite = v.every; s.n++;
       if (SUMMON_SHOTS.has(s.kind)) {   // a fireball or an arrow lands distance / `shot` s on, a dive its `dive` s (shotTick); its flight told now
-        const flight = K[s.kind].dive ?? Math.max(0.05, Math.hypot(e.x - s.x, e.z - s.z) / K[s.kind].shot);
+        const flight = K[s.kind].dive ?? Math.max(0.05, Math.hypot(e.x - s.x, e.z - s.z) / K[s.kind].shot!);
         s.shots.push({ e, t: flight, n: s.n });
         events.emit('abilityPower', { power: s.pw.id, then: s.kind, holder, body: s.body, enemy: e, x: s.x, y: s.y, z: s.z, v, strike: s.n, flight });
         return;
@@ -1265,7 +1267,7 @@ const abilityPowers = (() => {
   // A lantern's fireballs, an archer's arrows and a hawk's dives in flight: each lands on its enemy (still there and open
   // to a blow), told with the landing (`land`); a lantern's heals its holder `heal` of the bar (`heal`). A body the engine owns (the page's player, a bot) heals here; a
   // person's browser heals its own on that word (js/net-view.js). A shot that finds its enemy gone heals nothing.
-  function shotTick(holder, s, dt) {
+  function shotTick(holder: Holder, s: Summon, dt: number) {
     for (let i = s.shots.length - 1; i >= 0; i--) {
       const q = s.shots[i];
       if ((q.t -= dt) > 0) continue;
@@ -1282,7 +1284,7 @@ const abilityPowers = (() => {
       if (s.mark && st && e.alive()) { st.mark = e; st.markT = CONFIG.abilities.mark.keep; }
     }
   }
-  function tick(dt) {
+  function tick(dt: number) {
     clock += dt;
     for (const o of late.Game.enemies) if (o.owlMark && ((o.owlMark.t -= dt) <= 0 || !o.alive())) o.owlMark = null;   // an owl's mark lapses unburst
     if (husks.size) huskTick();
@@ -1307,16 +1309,16 @@ const abilityPowers = (() => {
           if (along - o.radius <= a.front && along >= -o.radius && off <= a.width + o.radius) { a.hit.add(o); wound(o, a.damage, a.holder, a.pw.id); }
         }
         if (a.front >= a.reach) ahead.splice(i, 1);
-      } else if ((a.next -= dt) <= 0) {   // the marked spot erupts
-        for (const o of late.Game.enemies) if (near(o, a.x, a.y, a.z, a.radius)) wound(o, a.damage, a.holder, a.pw.id);
+      } else if (((a as AheadSpot).next -= dt) <= 0) {   // the marked spot erupts
+        for (const o of late.Game.enemies) if (near(o, a.x, a.y, a.z, (a as AheadSpot).radius)) wound(o, a.damage, a.holder, a.pw.id);
         ahead.splice(i, 1);
       }
     }
     for (const r of running) {
       if (r.sky && r.enemy.alive() && late.Game.enemies.includes(r.enemy)) { r.x = r.enemy.x; r.y = r.enemy.y; r.z = r.enemy.z; }   // the sword follows its enemy until it drops
       if (r.star && r.n === 1) for (const o of late.Game.enemies) {   // the star draws the small ones in (a boss is held where it is)
-        if (o.isBoss() || !(o.frozen > 0) || !near(o, r.x, r.y, r.z, r.pw.v.radius)) continue;
-        const dx = r.x - o.x, dz = r.z - o.z, d = Math.hypot(dx, dz), go = Math.min(Math.max(0, d - (o.radius || 0.5)), CONFIG.abilities.ult.pull * dt);
+        if (o.isBoss() || !(o.frozen > 0) || !near(o, r.x!, r.y!, r.z!, r.pw.v.radius)) continue;   // its place: set as it arrived (n 1)
+        const dx = r.x! - o.x, dz = r.z! - o.z, d = Math.hypot(dx, dz), go = Math.min(Math.max(0, d - (o.radius || 0.5)), CONFIG.abilities.ult.pull * dt);
         if (d > 1e-6 && go > 0) { o.x += dx / d * go; o.z += dz / d * go; }
       }
     }
@@ -1327,7 +1329,7 @@ const abilityPowers = (() => {
     }
     for (let i = running.length - 1; i >= 0; i--) {
       const r = running[i];
-      let e = r.enemy;
+      let e = r.enemy!;   // read only by the kinds that were given one
       if (r.hold && !holding(r.holder, r.body, r.hold)) {   // a flurry cut short: the thrusts left are dropped
         events.emit('abilityPower', { power: r.pw.id, then: r.pw.then, holder: r.holder, body: r.body, enemy: e, x: e.x, y: e.y, z: e.z, v: r.pw.v, end: 'cut' });
         running.splice(i, 1); continue;
@@ -1388,7 +1390,7 @@ const abilityPowers = (() => {
           continue;
         }
         events.emit('abilityPower', { power: r.pw.id, then: r.pw.then, holder: r.holder, body: r.body, enemy: e.alive() ? e : null, x: r.x, y: r.y, z: r.z, v: r.pw.v, strike: 2 });
-        for (const o of late.Game.enemies) if (near(o, r.x, r.y, r.z, r.pw.v.radius)) wound(o, r.pw.v.damage, r.holder, r.pw.id);
+        for (const o of late.Game.enemies) if (near(o, r.x!, r.y!, r.z!, r.pw.v.radius)) wound(o, r.pw.v.damage, r.holder, r.pw.id);   // where it arrived (n 1)
         running.splice(i, 1); continue;
       }
       if (r.dive) {   // its holder fell mid-flight: no more passes
@@ -1420,7 +1422,7 @@ const abilityPowers = (() => {
         if (b && Math.hypot(e.x - b.x, e.z - b.z) - (e.radius || 0) > r.reach + CONFIG.abilities.press.reachSlack) { if (r.left <= 0) running.splice(i, 1); continue; }
       }
       if (r.crown !== undefined || r.cage) {   // Storm King's bolt on its point of the ring; Gale Crescent's cage cutting all inside it
-        const C = CONFIG.abilities, a = r.crown + (r.n - 1) / r.pw.v.strikes * Math.PI * 2, ring = (e.radius || 1) + C.crown.gap;
+        const C = CONFIG.abilities, a = r.crown! + (r.n - 1) / r.pw.v.strikes * Math.PI * 2, ring = (e.radius || 1) + C.crown.gap;
         const px = r.cage ? e.x : e.x + Math.cos(a) * ring, pz = r.cage ? e.z : e.z + Math.sin(a) * ring, reach = r.cage ? (e.radius || 1) + C.cage.reach : C.crown.reach;
         events.emit('abilityPower', { power: r.pw.id, then: r.pw.then, holder: r.holder, body: r.body, enemy: e, x: px, y: e.y, z: pz, v: r.pw.v, strike: r.n });
         wound(e, r.pw.v.damage, r.holder, r.pw.id);
@@ -1436,7 +1438,7 @@ const abilityPowers = (() => {
     }
   }
   // Fourfold's threads arrive: the holder's other keys stand at least `share` full (the server's count, or the body's own).
-  function refill(r) {
+  function refill(r: Extract<Running, { refill: true }>) {
     const st = (api.perkOf && api.perkOf(r.holder)) || (r.body && r.body.perk), b = (api.bodyOf && api.bodyOf(r.holder)) || r.body;
     if (!st || !st.charge || !r.kit || (b && b.alive && !b.alive())) return;
     const keys = [];
@@ -1449,11 +1451,11 @@ const abilityPowers = (() => {
   }
   // Spinning Blade's flight: its point `s` m along the way (out on even passes, back on odd); each enemy it goes by in a
   // pass is wounded once. True once it is back.
-  function bladeAt(a, t) {
+  function bladeAt(a: AheadBlade, t: number): [number, number] {
     const k = Math.min(a.passes, t / (a.time / a.passes)), p = Math.min(Math.floor(k), a.passes - 1), f = k - p;
     return [p, a.len * (p % 2 ? 1 - f : f)];
   }
-  function bladeTick(a, dt) {
+  function bladeTick(a: AheadBlade, dt: number) {
     const [p0, s0] = bladeAt(a, a.t); a.t = Math.min(a.time, a.t + dt); const [p1, s1] = bladeAt(a, a.t);
     for (let p = p0; p <= p1; p++) {
       const from = p === p0 ? s0 : (p % 2 ? a.len : 0), to = p === p1 ? s1 : (p % 2 ? 0 : a.len), lo = Math.min(from, to), hi = Math.max(from, to);
@@ -1466,8 +1468,9 @@ const abilityPowers = (() => {
     return a.t >= a.time;
   }
   // Quick Draw: the stance holds (cut short, the key gets its charge back); the draw marks the line; the beat cuts it.
-  function stanceTick(a, dt) {
-    const tell = extra => events.emit('abilityPower', { power: a.pw.id, then: 'iai', holder: a.holder, body: a.body, enemy: a.enemy,
+  function stanceTick(a: AheadStance, dt: number) {
+    const tell = (extra: object) =>
+ events.emit('abilityPower', { power: a.pw.id, then: 'iai', holder: a.holder, body: a.body, enemy: a.enemy,
       x: a.hold.x, y: a.hold.y, z: a.hold.z, v: a.pw.v, ...extra });
     if (!a.marked) {
       if (!holding(a.holder, a.body, a.hold)) {
@@ -1481,7 +1484,7 @@ const abilityPowers = (() => {
       const face = b.yaw ?? a.hold.yaw;   // its enemy gone in the stance: along the holder's facing
       const dx = live ? e.x - b.x : Math.sin(face), dz = live ? e.z - b.z : Math.cos(face), l = Math.hypot(dx, dz) || 1, ux = dx / l, uz = dz / l;
       const reach = a.reach, W = CONFIG.abilities.iai.width;
-      a.marked = late.Game.enemies.filter(o => {
+      a.marked = late.Game.enemies.filter((o: AbilityFoe) => {
         if (!o.alive() || Math.abs(o.y - b.y) > CONFIG.height.reach) return false;
         const along = (o.x - b.x) * ux + (o.z - b.z) * uz, off = Math.abs((o.x - b.x) * uz - (o.z - b.z) * ux), r = o.radius || 0;
         return along >= -r && along <= reach + r && off <= W + r;
@@ -1499,5 +1502,6 @@ const abilityPowers = (() => {
   return api;
 })();
 
+// @ts-expect-error -- its setters assign to function declarations (as tests swap them), which TS forbids and JS allows
 late.register({ get ABILITY_MODS() { return ABILITY_MODS; }, get ABILITY_PERKS() { return ABILITY_PERKS; }, get COMMON_PERKS() { return COMMON_PERKS; }, get RARE_QUIET_PERKS() { return RARE_QUIET_PERKS; }, get abilityKeysFor() { return abilityKeysFor; }, get abilityHeal() { return abilityHeal; }, set abilityHeal(v) { abilityHeal = v; }, get ABILITY_POWERS() { return ABILITY_POWERS; }, get comboHeavies() { return comboHeavies; }, set comboHeavies(v) { comboHeavies = v; }, get isComboHeavy() { return isComboHeavy; }, set isComboHeavy(v) { isComboHeavy = v; }, get SUMMONS() { return SUMMONS; }, get SUMMON_STRIKERS() { return SUMMON_STRIKERS; }, get SUMMON_SHOTS() { return SUMMON_SHOTS; }, get summonStep() { return summonStep; }, set summonStep(v) { summonStep = v; }, get summonArrive() { return summonArrive; }, get summonStart() { return summonStart; }, set summonStart(v) { summonStart = v; }, get ABILITY_CLAIMS() { return ABILITY_CLAIMS; }, get dashPastOf() { return dashPastOf; }, set dashPastOf(v) { dashPastOf = v; }, get dashCrossed() { return dashCrossed; }, set dashCrossed(v) { dashCrossed = v; }, get enemyNear() { return enemyNear; }, set enemyNear(v) { enemyNear = v; }, get abilityHold() { return abilityHold; }, set abilityHold(v) { abilityHold = v; }, get abilityKneel() { return abilityKneel; }, set abilityKneel(v) { abilityKneel = v; }, get abilityPin() { return abilityPin; }, set abilityPin(v) { abilityPin = v; }, get ABILITY_KEYS() { return ABILITY_KEYS; }, get ABILITY_KEY_NAMES() { return ABILITY_KEY_NAMES; }, get pressGain() { return pressGain; }, set pressGain(v) { pressGain = v; }, get abilityGain() { return abilityGain; }, set abilityGain(v) { abilityGain = v; }, get abilityOver() { return abilityOver; }, set abilityOver(v) { abilityOver = v; }, get abilityOverBy() { return abilityOverBy; }, get pressTarget() { return pressTarget; }, set pressTarget(v) { pressTarget = v; }, get PRESS_NEAR() { return PRESS_NEAR; }, get PRESS_HERE() { return PRESS_HERE; }, get PRESS_TURN() { return PRESS_TURN; }, get pressRoot() { return pressRoot; }, get pressOpen() { return pressOpen; }, set pressOpen(v) { pressOpen = v; }, get ABILITY_ACTIONS() { return ABILITY_ACTIONS; }, get abilityPressPerk() { return abilityPressPerk; }, set abilityPressPerk(v) { abilityPressPerk = v; }, get abilityDomes() { return abilityDomes; }, get abilityPools() { return abilityPools; }, get abilityLevel() { return abilityLevel; }, set abilityLevel(v) { abilityLevel = v; }, get abilityAt() { return abilityAt; }, get GUARD_CLAIMED() { return GUARD_CLAIMED; }, get NO_MODS() { return NO_MODS; }, get NO_KIT() { return NO_KIT; }, get abilityKit() { return abilityKit; }, set abilityKit(v) { abilityKit = v; }, get kitMight() { return kitMight; }, set kitMight(v) { kitMight = v; }, get abilityPerkState() { return abilityPerkState; }, get abilityHurt() { return abilityHurt; }, set abilityHurt(v) { abilityHurt = v; }, get abilityClocks() { return abilityClocks; }, set abilityClocks(v) { abilityClocks = v; }, get abilityParried() { return abilityParried; }, set abilityParried(v) { abilityParried = v; }, get abilityStrike() { return abilityStrike; }, set abilityStrike(v) { abilityStrike = v; }, get abilityBlocked() { return abilityBlocked; }, set abilityBlocked(v) { abilityBlocked = v; }, get abilityOwlStrike() { return abilityOwlStrike; }, set abilityOwlStrike(v) { abilityOwlStrike = v; }, get abilityOwlLanded() { return abilityOwlLanded; }, set abilityOwlLanded(v) { abilityOwlLanded = v; }, get abilityLanded() { return abilityLanded; }, set abilityLanded(v) { abilityLanded = v; }, get abilityReport() { return abilityReport; }, set abilityReport(v) { abilityReport = v; }, get ECHO_DELAY() { return ECHO_DELAY; }, get ON_ENEMY() { return ON_ENEMY; }, get DELAYED() { return DELAYED; }, get abilityPowers() { return abilityPowers; } });
 export { ABILITY_MODS, ABILITY_PERKS, COMMON_PERKS, RARE_QUIET_PERKS, abilityKeysFor, abilityHeal, ABILITY_POWERS, comboHeavies, isComboHeavy, SUMMONS, SUMMON_STRIKERS, SUMMON_SHOTS, summonStep, summonArrive, summonStart, ABILITY_CLAIMS, dashPastOf, dashCrossed, enemyNear, abilityHold, abilityKneel, abilityPin, ABILITY_KEYS, ABILITY_KEY_NAMES, pressGain, abilityGain, abilityOver, abilityOverBy, pressTarget, PRESS_NEAR, PRESS_HERE, PRESS_TURN, pressRoot, pressOpen, ABILITY_ACTIONS, abilityPressPerk, abilityDomes, abilityPools, abilityLevel, abilityAt, GUARD_CLAIMED, NO_MODS, NO_KIT, abilityKit, kitMight, abilityPerkState, abilityHurt, abilityClocks, abilityParried, abilityStrike, abilityBlocked, abilityOwlStrike, abilityOwlLanded, abilityLanded, abilityReport, ECHO_DELAY, ON_ENEMY, DELAYED, abilityPowers };
