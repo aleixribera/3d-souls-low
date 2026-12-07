@@ -58,7 +58,7 @@ const HOOKROCK = (() => {
   const LAMP_STAIR = [-6, 6, 0, 12];                                                           // 42 to 48
   const LAMP = [[-10, 12], [-6, 12], [6, 12], [10, 12], [10, 20], [6, 20], [-6, 20], [-10, 20]];
   const YARD_STAIR = [-6, 6, 20, 28];                                                          // 48 to 52
-  const YARD = [[-16, 30], [-6, 28], [6, 28], [16, 30], [22, 40], [18, 54], [-8, 56], [-18, 46]];
+  const YARD = [[-16, 30], [-6, 27.92], [6, 27.92], [16, 30], [22, 40], [18, 54], [-8, 56], [-18, 46]];
   // Two fights share a gallery each: its near and far halves.
   const GALLERY_S = [[70, -38], [86, -38], [92, -10], [90.9, 6], [66, 6], [66, -10], [70, -30]];
   const GALLERY_N = [[66, 6], [90.9, 6], [90, 20], [86, 46], [64, 46], [66, 20]];
@@ -116,13 +116,14 @@ const HOOKROCK = (() => {
     land: [
       { outline: [[-24, -110], [8, -110], [44, -96], [60, -104], [86, -102], [94, -80], [96, -40], [96, 20], [94, 66], [82, 92], [58, 98], [2, 106],
         [-30, 100], [-56, 98], [-72, 78], [-70, 48], [-84, -4], [-76, -34], [-62, -60], [-30, -68], [-24, -94]], top: -0.03, kind: 'rock' },
-      { outline: [[40, -64], [68, -60], [70, -38], [86, -38], [92, -10], [90, 20], [86, 46], [92, 66], [80, 88], [58, 94], [44, 82], [44, 66], [30, 58],
+      { outline: [[40, -64], [68, -60], [70, -37.92], [86, -37.92], [92, -10], [90, 20], [86, 46], [92, 66], [80, 88], [58, 94], [44, 82], [44, 66], [30, 58],
         [0, 52], [-30, 56], [-46, 40], [-46, -40], [-30, -62], [-6, -66]], top: 9.9, kind: 'rock' },
+      // (pass 528) the edge at z -38 sits 8 cm short of the Seaward Stair's end, so the two faces are not coplanar (a z-fight)
       { outline: [[28, 60], [28, 94], [2, 102], [-28, 96], [-52, 94], [-68, 76], [-66, 48], [-50, 48], [-40, 40], [-20, 50], [20, 52]], top: 17.9, kind: 'rock' },
-      { outline: [[-50, 30], [-66, 30], [-76, 20], [-80, -4], [-72, -30], [-60, -54], [-40, -58], [-40, -42], [-34, -36], [-34, 24]], top: 25.9, kind: 'rock' },
-      { outline: [[-24, -58], [-4, -64], [18, -66], [28, -50], [30, -10], [28, 54], [-18, 54], [-36, 30], [-36, -36], [-24, -42]], top: 33.9, kind: 'rock' },
+      { outline: [[-50, 29.92], [-66, 29.92], [-76, 20], [-80, -4], [-72, -30], [-60, -54], [-40, -58], [-40, -42], [-34, -36], [-34, 24]], top: 25.9, kind: 'rock' },
+      { outline: [[-23.92, -58], [-4, -64], [18, -66], [28, -50], [30, -10], [28, 54], [-18, 54], [-36, 30], [-36, -36], [-23.92, -42]], top: 33.9, kind: 'rock' },
       { outline: [[-12, -16], [20, -16], [22, 0], [10, 12], [-10, 12], [-14, -2]], top: 41.9, kind: 'rock' },
-      { rect: [-10, 10, 12, 28], top: 47.9, kind: 'rock' },
+      { rect: [-10, 10, 12, 27.92], top: 47.9, kind: 'rock' },
       { outline: YARD, top: 51.9, kind: 'rock' },
     ],
     fires: [[-360, -260, 16, 8]],
@@ -206,6 +207,8 @@ const HOOKROCK = (() => {
   const start = { x: 0, z: -100 };
   return {
     id: 'hookrock', layout: 'rooms', alert: true, cull: true, wakeZones: true,
+    // (pass 528) the storm breaks over the stack: rain on the stone, lightning over the summit (no camera shake)
+    realm: { lightning: { every: [9, 16], color: 0xc8dcff }, weather: [{ kind: 'rain', amount: 1.2 }] },
     turns: { at: 1, fighters: 3 },
     name: 'Hook Rock',
     description: 'Big Bertil\'s prison on a rock in the storm. Climb out of your cell to his yard on the summit.',
