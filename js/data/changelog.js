@@ -6,6 +6,7 @@
 //   title    a few words
 //   text     one to three sentences, shown under the list when the entry is selected
 const CHANGELOG = [
+  { version: 'v7.325.0', title: 'Cleaner off-balance body spacing & Frostgate polish', text: 'Off-balance foes (parried, staggered, recovering, hurt) keep their body lean clear of the player in close quarters, clearing Hook Rock\'s overlap, and Frostgate\'s frigate and ravelin ranks are cleanly spaced.' },
   { version: 'v7.324.0', title: 'Sea wharf arena for Boss Rush and Practice (R5a)', text: 'Replaced the dusk ruins with a cel-shaded dusk sea-wharf deck, railings, piles, and jetty for all Boss Rush and Practice fights (3/3 blind judge PASS; rush curve, solo, and online unchanged).' },
   { version: 'v7.323.0', title: 'Clearer HUD, clean Corvel camera, and Ember Isle spacing', text: 'Compacted the controls tips and moved the group tip out of the left combat lane, fixed Corvel camera walk under linear Story, and verified zero overlap in Ember Isle crowd fights.' },
   { version: 'v7.322.0', title: 'Frostgate wrap fix, Shadow of War crowd orbit, and Ember Isle tree spacing', text: 'Fixed Frostgate rank wrapping around the player, made waiting Story foes orbit cleanly around the fight, and widened Ember Isle\'s Kindling Tree collision envelope.' },
