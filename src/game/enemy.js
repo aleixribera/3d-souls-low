@@ -18,6 +18,7 @@ import * as Phases from '../sim/enemy/phases.ts';
 import { stepClocks } from '../sim/enemy/clocks.ts';
 import { approachStep } from '../sim/enemy/approach.ts';
 import { sight } from '../sim/enemy/sight.ts';
+import * as Hit from '../sim/enemy/hit.ts';
 import { world } from './world.js';
 import { phaseSpan, poseAttackKeys } from './attack-anim.js';
 import { applyPoise, approachVel, attackTimeline, deathPose, downPose, fallDamage, flinchPose, gateBetween, integrateBody, poseAttack, sightLost, steerAroundProps, stunReelPose, tickPoise, trackingRange } from './character.js';
@@ -1553,21 +1554,15 @@ class Enemy {
     // A def's `resonance` (pass 68): each blow that lands fills it (a heavy one more), except while it lies open
     // (parried: the counter is yours). Full, its `when: 'resonant'` answer is due (REACTIONS).
     const R = def.resonance;
-    if (R && this.state !== ES.PARRIED && !(this.resonanceRest > 0)) this.resonance = Math.min(R.max, this.resonance + (R.breakers.includes(strike.attackId) ? R.heavy : R.light));
+    if (R) this.resonance = Hit.resonanceAfter(this.resonance, R, strike.attackId, this.state === ES.PARRIED, this.resonanceRest > 0);   // src/sim/enemy/hit.ts
     // A def's `mend` (pass 75): `share` of the blow opens a wound the Ember will close (at most `cap` of the bar open at
     // once), except while he lies open (parried): the counter stays.
     const Mn = def.mend;
     // Whose wound: a body's own, by its id where it has one (the server rebuilds a player's proxy at every pose), else the
     // body itself (the solo player); a bolt's or a power's `from` is a new point each time, so those share one wound.
-    const who = !Mn || !from ? null : from.id != null ? from.id : 'hp' in from ? from : null;
-    if (Mn && this.state !== ES.PARRIED && this.hp > 0) {
-      let w = this.wounds.find(o => o.who === who && o.pool > 0) || this.wounds.find(o => o.pool <= 0);
-      if (!w) w = this.wounds.reduce((a, b) => (b.since > a.since ? b : a));   // all four open: the one left alone longest
-      const add = Math.max(0, Math.min(Mn.cap * def.hp, this.mendPool + strike.damage * Mn.share, def.hp - this.hp) - this.mendPool);
-      w.who = who; w.pool += add; w.since = 0; this.mendPool += add;
-    } else if (Mn) {   // a riposte opens none but keeps the striker's own wound open
-      const w = this.wounds.find(o => o.who === who && o.pool > 0); if (w) w.since = 0;
-    }
+    const who = !Mn ? null : Hit.woundOwner(from);
+    if (Mn && this.state !== ES.PARRIED && this.hp > 0) this.mendPool = Hit.openWound(this.wounds, who, strike.damage, this.mendPool, this.hp, def.hp, Mn);
+    else if (Mn) Hit.keepWound(this.wounds, who);   // a riposte opens none but keeps the striker's own wound open
     if (!this.def.rooted) { this.kx += kx; this.kz += kz; }   // a rooted phase (pass 50) is not knocked back either
     if (this.hp <= 0 && this.outlast()) return { died: false };   // a boss with another bar, or retreating
     if (this.hp <= 0) { this.hitbox = null; this.prisms.length = 0; this.prismBeams = null; this.setState(ES.DEAD); return { died: true }; }
@@ -1607,8 +1602,9 @@ class Enemy {
     if (armoured && !big) {   // poise untouched: lights neither wear it down nor bank a stagger for after the swing
       r = POISE.NONE; this.recoilK = CONFIG.enemy.armour.recoil;
     } else r = applyPoise(this, strike.poise, this.isCommitted() && !big, def.poise);
-    if (r === POISE.STAGGER) { this.hitbox = null; this.setState(ES.STAGGER); }
-    else if (r === POISE.FLINCH && def.flinchTime > 0 && (this.in('canFlinch') || (this.state === ES.WINDUP && !armoured))) {
+    const reaction = Hit.hitReaction(r, def.flinchTime, this.in('canFlinch'), this.state === ES.WINDUP, armoured, unaware);
+    if (reaction === 'stagger') { this.hitbox = null; this.setState(ES.STAGGER); }
+    else if (reaction === 'hurt') {
       // Hit reactions by the blow's weight (pass 312b, CONFIG.enemy.react): a heavy one (a heavy, a finisher, a charged or
       // a jump heavy) reels it longer and drives it back out of reach, a light one only flinches it where it stands.
       const R = CONFIG.enemy.react;
@@ -1617,7 +1613,7 @@ class Enemy {
       if (big && !this.def.rooted) { this.kx += kx * R.heavyPush; this.kz += kz * R.heavyPush; }
       this.setState(ES.HURT);
     }
-    else if (unaware) this.setState(ES.CHASE);
+    else if (reaction === 'chase') this.setState(ES.CHASE);
     return { died: false, finisher };
   }
 

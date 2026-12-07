@@ -12,6 +12,7 @@ const assert = require('node:assert/strict');
   const CK = await import('../src/sim/enemy/clocks.ts');
   const AP = await import('../src/sim/enemy/approach.ts');
   const SG = await import('../src/sim/enemy/sight.ts');
+  const HT = await import('../src/sim/enemy/hit.ts');
   const { CONFIG } = await import('../src/game/config.js');
 
   // --- Chances: an attack's own, else the lowest of its strong kinds', else the basic one.
@@ -247,11 +248,30 @@ const assert = require('node:assert/strict');
     assert.equal(SG.sight(e({ notice: 30, leash: 8 }), true, 10, 0, 0, 2, V, W(), out).engage, false, 'never past its leash');
     assert.equal(SG.sight(e(), false, 5, 0, 0, 2, V, W(), out).sees, false, 'a fallen player is not seen');
   }
+  // --- A landed blow: resonance, wounds, the reaction.
+  {
+    const R = { max: 10, light: 1, heavy: 3, breakers: ['heavy'] };
+    assert.equal(HT.resonanceAfter(2, R, 'light', false, false), 3); assert.equal(HT.resonanceAfter(2, R, 'heavy', false, false), 5, 'a breaker fills more');
+    assert.equal(HT.resonanceAfter(9, R, 'heavy', false, false), 10, 'capped'); assert.equal(HT.resonanceAfter(2, R, 'light', true, false), 2, 'not while it lies open');
+    const me = { id: 'p1' }, solo = { hp: 10 };
+    assert.equal(HT.woundOwner(me), 'p1'); assert.equal(HT.woundOwner(solo), solo); assert.equal(HT.woundOwner({ x: 1 }), null, "a bolt's point shares one");
+    const wounds = [0, 1, 2, 3].map(() => ({ who: null, pool: 0, since: 0 }));
+    const Mn = { share: 0.5, cap: 0.2 };
+    let pool = HT.openWound(wounds, 'p1', 20, 0, 80, 100, Mn); assert.equal(pool, 10, 'half the blow opens');
+    pool = HT.openWound(wounds, 'p1', 40, pool, 40, 100, Mn); assert.equal(pool, 20, 'at most the cap open at once');
+    assert.equal(wounds[0].pool, 20, "its own wound widens"); wounds[0].since = 5; HT.keepWound(wounds, 'p1'); assert.equal(wounds[0].since, 0, 'a counter keeps it open');
+    assert.equal(HT.hitReaction('poiseStagger', 0.3, false, false, false, false), 'stagger');
+    assert.equal(HT.hitReaction('poiseFlinch', 0.3, true, false, false, false), 'hurt');
+    assert.equal(HT.hitReaction('poiseFlinch', 0.3, false, true, true, false), null, 'its armour holds the wind-up');
+    assert.equal(HT.hitReaction('poiseFlinch', 0.3, false, true, false, false), 'hurt', 'early in a wind-up it flinches');
+    assert.equal(HT.hitReaction('poiseFlinch', 0, true, false, false, true), 'chase', 'no flinch time: an unaware one turns to fight');
+    assert.equal(HT.hitReaction('poiseNone', 0.3, true, false, false, false), null);
+  }
   // --- The legacy names read the same rules: the engine's own copy against the typed one.
   const sim = require('../server/headless.cjs').shared();
   for (const won of [0, 2, 4, 9, 20, 33]) {
     assert.equal(sim.rushPace(won), R.rushPace(won, P), `rushPace(${won})`);
     assert.equal(sim.rushPar(won, 2, 0.1, 1.2), R.rushPar(won, P, CONFIG.swift, 2, 0.1, 1.2), `rushPar(${won})`);
   }
-  console.log('sim-enemy: attack chances, reach, the pick, area shapes, Boss Rush pace, par and bar shares, spacing, the attack choice, the guard, the break-off answer, moving while holding, bars and phases, the clocks, stepping in, sight passed.');
+  console.log('sim-enemy: attack chances, reach, the pick, area shapes, Boss Rush pace, par and bar shares, spacing, the attack choice, the guard, the break-off answer, moving while holding, bars and phases, the clocks, stepping in, sight, a landed blow passed.');
 })().catch(e => { console.error(e); process.exit(1); });
