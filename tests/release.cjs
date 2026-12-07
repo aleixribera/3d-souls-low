@@ -8,7 +8,7 @@ const assert = require('node:assert/strict');
 
 const root = path.join(__dirname, '..');
 const FILES = ['tools/release.cjs', 'src/game/config.js', 'combat-arena-3d.html', 'package.json', 'server/package.json',
-  'package-lock.json', 'server/package-lock.json', 'src/game/data/changelog.js', 'STATE.md'];
+  'package-lock.json', 'server/package-lock.json', 'src/game/data/changelog.js'];
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'release-test-'));
 // No inherited GIT_DIR and the like (a hook's environment would aim every command at the real repo), the test's own
 // hooks folder, and no signing.
@@ -30,6 +30,7 @@ try {
     fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true });
     fs.copyFileSync(path.join(root, f), path.join(dir, f));
   }
+  fs.writeFileSync(path.join(dir, 'NOTES.md'), '# notes\n');   // a notes file of the test's own: a staged note must survive a refused release
   git('add', '-A'); git('commit', '-qm', 'base');
   const was = version(), [maj, min] = was.split('.'), next = `${maj}.${+min + 1}.0`;
 
@@ -42,12 +43,12 @@ try {
 
   // The commit is refused: every file is back, no tag, and the staged note is still staged.
   hook('exit 1');
-  fs.appendFileSync(path.join(dir, 'STATE.md'), 'a note\n'); git('add', 'STATE.md');
+  fs.appendFileSync(path.join(dir, 'NOTES.md'), 'a note\n'); git('add', 'NOTES.md');
   r = release('Title', 'Text');
   assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.equal(version(), was);
   assert.equal(git('tag', '--list'), '');
-  assert.equal(git('status', '--porcelain'), 'M  STATE.md');
+  assert.equal(git('status', '--porcelain'), 'M  NOTES.md');
 
   // The commit goes through: the six files alone, tagged, the subject plain and the trailer last.
   hook('exit 0');
@@ -59,7 +60,7 @@ try {
   assert.deepEqual(git('show', '--name-only', '--format=', 'HEAD').split('\n').sort(),
     ['package-lock.json', 'package.json', 'server/package-lock.json', 'server/package.json',
       'src/game/config.js', 'src/game/data/changelog.js']);
-  assert.equal(git('status', '--porcelain'), 'M  STATE.md');
+  assert.equal(git('status', '--porcelain'), 'M  NOTES.md');
   assert.match(r.stdout, new RegExp(`git push --atomic origin HEAD:main v${next}`));
 
   // Again with the tag already there (an unpushed release): refused, nothing written.

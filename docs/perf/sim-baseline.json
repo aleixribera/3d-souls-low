@@ -1,0 +1,123 @@
+{
+ "hash": "43e6fab2fef719e86f7f4b4c1d64d1b1d0566c02",
+ "story": {
+  "newPlayer": {
+   "pillagerCaptain": {
+    "winRate": 1,
+    "time": 91
+   },
+   "antlered": {
+    "winRate": 0.88,
+    "time": 120
+   },
+   "giant": {
+    "winRate": 0.88,
+    "time": 119
+   },
+   "bellWarden": {
+    "winRate": 0.88,
+    "time": 153
+   },
+   "kindlingTree": {
+    "winRate": 0.63,
+    "time": 100
+   },
+   "kingsBlade": {
+    "winRate": 1,
+    "time": 214
+   },
+   "ostrey": {
+    "winRate": 0.75,
+    "time": 167
+   },
+   "vesper": {
+    "winRate": 0.63,
+    "time": 178
+   },
+   "hale+harrow": {
+    "winRate": 0.88,
+    "time": 108
+   },
+   "oswin": {
+    "winRate": 0.63,
+    "time": 129
+   },
+   "ringer": {
+    "winRate": 0.88,
+    "time": 180
+   },
+   "hollis": {
+    "winRate": 0.38,
+    "time": 181
+   },
+   "agathe": {
+    "winRate": 0.63,
+    "time": 187
+   }
+  },
+  "skilled": {
+   "pillagerCaptain": {
+    "winRate": 1,
+    "time": 61
+   },
+   "antlered": {
+    "winRate": 1,
+    "time": 57
+   },
+   "giant": {
+    "winRate": 1,
+    "time": 79
+   },
+   "bellWarden": {
+    "winRate": 1,
+    "time": 107
+   },
+   "kindlingTree": {
+    "winRate": 1,
+    "time": 68
+   },
+   "kingsBlade": {
+    "winRate": 1,
+    "time": 143
+   },
+   "ostrey": {
+    "winRate": 1,
+    "time": 104
+   },
+   "vesper": {
+    "winRate": 1,
+    "time": 116
+   },
+   "hale+harrow": {
+    "winRate": 1,
+    "time": 71
+   },
+   "oswin": {
+    "winRate": 1,
+    "time": 92
+   },
+   "ringer": {
+    "winRate": 1,
+    "time": 109
+   },
+   "hollis": {
+    "winRate": 1,
+    "time": 115
+   },
+   "agathe": {
+    "winRate": 1,
+    "time": 124
+   }
+  }
+ },
+ "rush": {
+  "medianReached": 6,
+  "meanReached": 7.2
+ },
+ "summary": {
+  "newPlayerWinRate": 0.77,
+  "bossTimeMedian": 153,
+  "bossesOver90s": 13,
+  "rushMedianReached": 6
+ }
+}
