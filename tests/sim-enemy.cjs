@@ -32,6 +32,7 @@ const assert = require('node:assert/strict');
   assert.equal(A.pickByChance(opts, w, () => 0), opts[0]);
   assert.equal(A.pickByChance(opts, w, () => 0.3), opts[2], 'a zero weight is never picked');
   assert.equal(A.pickByChance([{ w: 0 }], w, () => 0.5), null, 'all zero: none');
+  { let draws = 0; A.pickByChance([{ w: 0 }], w, () => (draws++, 0.5)); assert.equal(draws, 1, 'one draw even then (seeded runs keep their order)'); }
 
   // --- Areas: a ring's band, a round burst, a box; which hits the floor marks.
   const out = { shape: 'box', inner: 0, outer: 0, hw: 0, hd: 0 };

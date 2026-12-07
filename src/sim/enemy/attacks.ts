@@ -62,8 +62,8 @@ export function reachOf(attacks: FoeAttack[]): { long: number; short: number; cl
 export function pickByChance<A>(attacks: A[], weight: (a: A) => number, rand: () => number): A | null {
   let total = 0;
   for (const a of attacks) total += weight(a);
+  let r = rand() * total;   // drawn even when nothing can be picked: a seeded run takes the same draws as before
   if (!(total > 0)) return null;
-  let r = rand() * total;
   for (const a of attacks) if ((r -= weight(a)) < 0) return a;
   return attacks[attacks.length - 1];
 }

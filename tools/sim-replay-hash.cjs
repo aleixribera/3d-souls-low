@@ -1,12 +1,12 @@
 'use strict';
-// Rebuild guard: three seeded 40 s fights (a bot against hollows, the Pillager Captain, a mixed crew), every foe's and
+// Rebuild guard: four seeded 40 s fights (a bot against hollows, the Pillager Captain, a mixed crew, Corvel's officers), every foe's and
 // the bot's state each half-second, hashed. A slice moved into src/sim must leave the hash unchanged: run it here and on
 // the commit before (a git worktree with node_modules linked) and compare.
 // node tools/sim-replay-hash.cjs [repo root] [out file]
 const path = require('path'), crypto = require('crypto');
 const { createSimulation } = require(path.join(process.argv[2] || path.join(__dirname, '..'), 'server/headless.cjs'));
 const out = [];
-for (const [boss, kin] of [['hollow', Array(4).fill('hollow')], ['pillagerCaptain', []], ['hollow', ['rogue', 'rogue', 'hollow']]]) {
+for (const [boss, kin] of [['hollow', Array(4).fill('hollow')], ['pillagerCaptain', []], ['hollow', ['rogue', 'rogue', 'hollow']], ['harpooner', ['doorBrute', 'firstMate', 'powderMonkey']]]) {
   const sim = createSimulation({ seed: 11 }); sim.addBot('quill'); sim.start('arena', boss, kin); sim.setPlayers([]);
   const { Game, bot, bots } = sim.inspect(), b = [...bots.values()][0];
   let seed = 17; b.brain = bot.create(b.profile, () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; }); b.body.ctl = b.brain.hands;
