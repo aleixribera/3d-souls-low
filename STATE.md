@@ -3,15 +3,15 @@
 Working note (`.claude/iterate.md`). Cap 8,000.
 
 ## Now
-- Shipped v7.311-v7.321: P1, freeflow/camera/dodge-cancel (462+465), soundtrack, no ghost hitboxes (463), Bellbrawl/Stormhold/Starspire polish (466-473), draw 200 m (474), miniboss bar (475), auto-heal (476+480), blue/red signs (477), lantern kneel (478), foreshadowing (479), linear Story + no scorecard (481+481b+484), enemy variety (482), 1 song/level + crossfades (483+487), SoW zip magnet + flank camera (485).
-- On `main` post-v7.321.0: Frostgate `call wrap` fixed (486), SoW waiting-foe orbit + cancel test (488), Ember Isle `kindlingTree` pressed 361->48 (489).
-- Next: SoW combat/camera parity judge + Corvel `CLEAR`, Ember Isle `kindlingTree` (48 left) & crowds, `wip/pass-460` (Confetti Key houses, Aurel 0.012 m grid zfight + step-2392 Mint corner), S4b bosses (`wip/pass-452`, `wip/pass-461`).
-- 460 (places 2): `wip/pass-460` (`6b2d4fc0`, `docs/story/CONTINUE-pass-460.md`; 490 confirmed 0.012 m grid + step 2392 corner).
+- Shipped v7.311-v7.322: P1, freeflow/camera/dodge-cancel (462+465), soundtrack, no ghost hitboxes (463), Bellbrawl/Stormhold/Starspire polish (466-473), draw 200 m (474), miniboss bar (475), auto-heal (476+480), blue/red signs (477), lantern kneel (478), foreshadowing (479), linear Story + no scorecard (481+481b+484), enemy variety (482), 1 song/level + crossfades (483+487), SoW zip magnet + flank camera (485), Frostgate call wrap + SoW orbit + Ember Isle tree (486+488+489, v7.322.0).
+- On `main` post-v7.322.0: Pass 491 (`storyRun.stop()` fixes `camera-walk` under linear Story, Corvel `CLEAR` PASS + SoW parity PASS by blind judge), Pass 493 (Ember Isle `kindlingTree` & crowd fights 0 overlap verified), Pass 494 (left-lane HUD occlusion cleared + `corvel-play.cjs` updated for linear Story). Cut `v7.323.0` once CI on `58a7cc28` is green!
+- Next: finish `wip/pass-460` (`63ed0ae1`: Confetti Key houses zfight 21->0 + Aurel zfight 16->0 + step 2392 camera jump), Frostgate sweep overlap, S4b bosses (`wip/pass-452`, `wip/pass-461`), and Rush `R5a` (now unlocked by Corvel `CLEAR` + SoW parity PASS!).
+- 460 (places 2): `wip/pass-460` (`63ed0ae1`, `docs/story/CONTINUE-pass-460.md`; 492 fixed sea-dress weed strip 1596 m2 pair + town.js shopFront plinth y=0.4 pairs).
 - 447+470+472+473 (Starspire): 76 foes, sweep 0/0/0, `fresh-play` 0.
 - 452/461 (S4b figure kit): parked `wip/pass-452` (Oswin 0/3), `wip/pass-461` (unrendered).
 - 443 (Music): met (`music-islands`, `music-one-song`).
-- S5 islands: Bellbrawl (444+466), Brassdeep (446+467), Stormhold (441+469+472, open: places), Confetti Key (440, open: houses 460), Ember Isle (437+468+489, open: 48 tree frames, crowds), Wreck Throne (436+459), Aurel (433, open: zfight 460), Frostgate (431+459+486, open: sweep overlap), Gust Strait (432+445 met), Hushfall (415+423+427, reader FAIL, BACKLOG).
-- 422+430 (Freeflow tutorial/Corvel): TUTORIAL/VERBS/FUN pass; CLEAR waits on crowd camera proof.
+- S5 islands: Bellbrawl (444+466), Brassdeep (446+467), Stormhold (441+469+472, open: places), Confetti Key (440, open: houses 460), Ember Isle (437+468+489+493, fights overlap 0/0 met), Wreck Throne (436+459), Aurel (433, open: zfight 460), Frostgate (431+459+486, open: sweep overlap), Gust Strait (432+445 met), Hushfall (415+423+427, reader FAIL, BACKLOG).
+- 422+430+491+494 (Freeflow tutorial/Corvel): TUTORIAL/VERBS/FUN/CLEAR PASS; Shadow of War parity PASS; HUD left-lane gap fixed (494).
 - Story: S1-S3, S7 met; S4 under way (notes 11-13, 15, judges, popup; UI style 323); S5 recipe/tools/foe moves met (365/366/374).
 - S4b: Antlered Hunger, Bertil, King's Blade, Ostrey (`wip/pass-435`), Hollis (FAIL), Oswin (448). 8 to go.
 - Rush: waits on S4, then R5a. Speed P1: met (v7.311.0).
